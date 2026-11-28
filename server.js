@@ -21,6 +21,7 @@ import {
   EXPORT_FORMATS,
   MAX_RECORDING_BYTES,
   RECORDING_EXTS,
+  VIDEO_TRANSITION_TYPES,
   buildPunchInFfmpegArgs,
   buildPunchInSplitPlan,
   buildStitchExportFfmpegArgs,
@@ -49,6 +50,7 @@ import {
   normalizeTimelineForTake,
 } from "./lib/nleTimeline.js";
 import {
+  analyzeAudioTelemetry,
   buildJumpCutVoiceClips,
   buildVoicePolishFilter,
   detectSpeechSegments,
@@ -63,6 +65,12 @@ import {
   createStageRenderSession,
   resolveSlideAspectFormat,
 } from "./lib/stageRenderer.js";
+import {
+  analyzeProjectIntelligence,
+  autoOptimizeProjectDeck,
+  buildYouTubeChaptersAndMetadata,
+  smartAutoDirectScript,
+} from "./lib/smartStudioAlgorithms.js";
 
 const BUILTIN_AUDIO_CACHE_DIR = path.join(os.tmpdir(), "khordegir-synth-audio");
 
@@ -444,6 +452,111 @@ app.get("/shared/curveMath.js", (req, res) => {
 
 app.get("/shared/nleTimeline.js", (req, res) => {
   res.sendFile(path.join(__dirname, "lib", "nleTimeline.js"));
+});
+
+app.get("/shared/smartStudioAlgorithms.js", (req, res) => {
+  res.sendFile(path.join(__dirname, "lib", "smartStudioAlgorithms.js"));
+});
+
+// Project Intelligence, Pacing & Retention Report + YouTube Chapters API
+app.get("/api/projects/:name/intelligence", (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const projDir = resolveProjectDir(req.params.name, res);
+  if (!projDir) return;
+  const yamlPath = findProjectYaml(projDir);
+  if (!yamlPath) {
+    return res.status(404).json({ error: "Project not found" });
+  }
+  let parsed = {};
+  try {
+    const raw = fs.readFileSync(yamlPath, "utf-8");
+    parsed = (yamlPath.endsWith(".json") ? JSON.parse(raw) : yaml.load(raw)) || {};
+  } catch {
+    parsed = {};
+  }
+  const slides = Array.isArray(parsed.slides) ? parsed.slides : [];
+  const manifest = readRecordingManifest(projDir);
+  const report = analyzeProjectIntelligence(slides, manifest);
+  const yt = buildYouTubeChaptersAndMetadata({
+    slides,
+    manifest,
+    title: parsed.title || path.basename(projDir),
+  });
+  res.json({
+    ok: true,
+    report,
+    youtube: yt,
+  });
+});
+
+// Smart NLP Auto-Director & 1-Click Deck Auto-Optimizer API
+app.post("/api/projects/:name/smart-direct", express.json({ limit: "2mb" }), (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const projDir = resolveProjectDir(req.params.name, res);
+  if (!projDir) return;
+  const yamlPath = findProjectYaml(projDir);
+  if (!yamlPath) {
+    return res.status(404).json({ error: "Project not found" });
+  }
+  const body = req.body && typeof req.body === "object" ? req.body : {};
+  const mode = String(body.mode || "direct"); // "direct" | "optimize"
+
+  let parsed = {};
+  try {
+    const raw = fs.readFileSync(yamlPath, "utf-8");
+    parsed = (yamlPath.endsWith(".json") ? JSON.parse(raw) : yaml.load(raw)) || {};
+  } catch {
+    parsed = { title: path.basename(projDir), theme: "khordegir-dark", slides: [] };
+  }
+  if (!Array.isArray(parsed.slides)) parsed.slides = [];
+
+  if (mode === "optimize") {
+    const incomingSlides = Array.isArray(body.slides) ? body.slides : parsed.slides;
+    const optimized = autoOptimizeProjectDeck(incomingSlides);
+    if (body.save === true) {
+      parsed.slides = optimized.slides;
+      const targetYaml = yamlPath.endsWith(".json") ? path.join(projDir, "video.yaml") : yamlPath;
+      atomicWriteText(targetYaml, yaml.dump(parsed, { lineWidth: 120, noRefs: true }));
+    }
+    const manifest = readRecordingManifest(projDir);
+    const report = analyzeProjectIntelligence(optimized.slides, manifest);
+    return res.json({
+      ok: true,
+      mode: "optimize",
+      slides: optimized.slides,
+      changesCount: optimized.changesCount,
+      report,
+    });
+  }
+
+  const rawText = String(body.text || "").trim();
+  if (!rawText) {
+    return res.status(400).json({ error: "متنی برای کارگردانی هوشمند وارد نشده است" });
+  }
+  const directed = smartAutoDirectScript(rawText);
+  if (!directed.slides.length) {
+    return res.status(400).json({ error: "نتوانستیم اسلایدی از متن استخراج کنیم" });
+  }
+
+  if (body.save === true) {
+    if (body.replace === true) {
+      parsed.slides = directed.slides;
+    } else {
+      parsed.slides.push(...directed.slides);
+    }
+    const targetYaml = yamlPath.endsWith(".json") ? path.join(projDir, "video.yaml") : yamlPath;
+    atomicWriteText(targetYaml, yaml.dump(parsed, { lineWidth: 120, noRefs: true }));
+  }
+
+  const manifest = readRecordingManifest(projDir);
+  const report = analyzeProjectIntelligence(directed.slides, manifest);
+  res.json({
+    ok: true,
+    mode: "direct",
+    slides: directed.slides,
+    summary: directed.summary,
+    report,
+  });
 });
 
 // Live broadcast room state & command endpoints
@@ -1096,6 +1209,38 @@ app.post("/api/projects/:name/recordings/:takeId/auto-trim-silence", express.jso
   }
 });
 
+app.post("/api/projects/:name/recordings/:takeId/telemetry", express.json({ limit: "512kb" }), async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const projDir = resolveProjectDir(req.params.name, res);
+  if (!projDir) return;
+  const takeId = sanitizeSegmentId(req.params.takeId);
+  if (!takeId) return res.status(400).json({ error: "Invalid take ID" });
+
+  const manifest = readRecordingManifest(projDir);
+  const take = manifest.takes.find((t) => t.id === takeId);
+  if (!take) return res.status(404).json({ error: "Take not found" });
+
+  const recDir = getRecordingsDir(projDir);
+  const targetName = sanitizeMediaFilename(take.filename || take.rawFilename);
+  const targetFile = recDir && targetName ? safeResolveInside(recDir, [targetName]) : null;
+  if (!targetFile || !fs.existsSync(targetFile)) {
+    return res.status(404).json({ error: "فایل صوتی برداشت برای آنالیز پیدا نشد" });
+  }
+
+  try {
+    const telemetry = await analyzeAudioTelemetry(targetFile);
+    take.telemetry = telemetry;
+    writeRecordingManifest(projDir, manifest);
+    res.json({
+      ok: true,
+      takeId: take.id,
+      telemetry,
+    });
+  } catch (err) {
+    res.status(500).json({ error: `خطا در آنالیز LUFS و کیفیت صدا: ${err.message}` });
+  }
+});
+
 app.delete("/api/projects/:name/recordings/:takeId", (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   const projDir = resolveProjectDir(req.params.name, res);
@@ -1375,7 +1520,10 @@ app.post("/api/projects/:name/recordings/stitch-export", express.json({ limit: "
   const captionStyle = ["none", "youtube-clean", "shorts-bold", "minimal"].includes(String(body.captionStyle || "youtube-clean"))
     ? String(body.captionStyle || "youtube-clean")
     : "youtube-clean";
-  const videoTransition = String(body.videoTransition || "fade") === "fade" ? "fade" : "cut";
+  const rawTransition = String(body.videoTransition || "fade");
+  const videoTransition = VIDEO_TRANSITION_TYPES.has(rawTransition) ? rawTransition : "fade";
+  const colorGrade = String(body.colorGrade || "none");
+  const pacingMultiplier = Math.max(0.75, Math.min(1.5, Number(body.pacingMultiplier) || 1.0));
 
   const manifest = readRecordingManifest(projDir);
   let parsedYaml = {};
@@ -1533,6 +1681,8 @@ app.post("/api/projects/:name/recordings/stitch-export", express.json({ limit: "
       globalBgm,
       subtitleFilter,
       videoTransition,
+      colorGrade,
+      pacingMultiplier,
     });
     await runFfmpeg(ffArgs, 300000);
     const outProbe = await probeMediaFile(outFile);
@@ -1546,7 +1696,10 @@ app.post("/api/projects/:name/recordings/stitch-export", express.json({ limit: "
       renderMode,
       voicePreset,
       captionStyle,
-      durationSec: outProbe.durationSec || plan.totalEstimatedSec,
+      colorGrade,
+      videoTransition,
+      pacingMultiplier,
+      durationSec: outProbe.durationSec || +(plan.totalEstimatedSec / pacingMultiplier).toFixed(2),
       sizeBytes: stats.size,
       segmentCount: segmentFiles.length,
       crossfadeSec,
@@ -1565,6 +1718,8 @@ app.post("/api/projects/:name/recordings/stitch-export", express.json({ limit: "
       voicePreset,
       captionStyle,
       videoTransition,
+      colorGrade,
+      pacingMultiplier,
     };
     manifest.exports.unshift(exportItem);
     manifest.exports = manifest.exports.slice(0, 25);

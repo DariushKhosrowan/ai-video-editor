@@ -343,11 +343,14 @@ export function createRecordingStudioModal(opts = {}) {
                   </select>
                 </label>
                 <label style="font-size:12px;display:flex;flex-direction:column;gap:4px;">
-                  <span>صداسازی استودیو (EQ + کمپرسور)</span>
+                  <span>صداسازی استودیو (EQ + کمپرسور + DSP)</span>
                   <select id="recVoicePreset" class="rec-input">
                     <option value="youtube-crisp" selected>🎙️ صدای شفاف یوتیوبی</option>
                     <option value="podcast-warm">📻 صدای گرم پادکستی</option>
                     <option value="clean-denoise">🧹 حذف نویز محیط</option>
+                    <option value="de-esser-cinema">🎬 ضد سوت «س/ش» (De-Esser سینمایی)</option>
+                    <option value="room-deverb-gate">🚪 حذف اکو و گیت سکوت اتاق</option>
+                    <option value="radio-master-punch">⚡ مسترینگ رادیویی پرقدرت (Punch)</option>
                     <option value="raw">صدا خام (بدون تغییر)</option>
                   </select>
                 </label>
@@ -367,7 +370,7 @@ export function createRecordingStudioModal(opts = {}) {
                   </select>
                 </label>
                 <label style="font-size:12px;display:flex;flex-direction:column;gap:4px;">
-                  <span>فرمت و انیمیشن گذار</span>
+                  <span>فرمت و انیمیشن گذار (Xfade)</span>
                   <div style="display:flex;gap:6px;">
                     <select id="recExportFormat" class="rec-input" style="flex:1;">
                       <option value="mp4">MP4 (H.264)</option>
@@ -375,10 +378,35 @@ export function createRecordingStudioModal(opts = {}) {
                       <option value="wav">WAV (صدا)</option>
                     </select>
                     <select id="recVideoTransition" class="rec-input" style="flex:1;" title="افکت گذار تصویری بین اسلایدها">
-                      <option value="fade" selected>✨ فید نرم</option>
-                      <option value="cut">✂ کات مستقیم</option>
+                      <option value="fade" selected>✨ فید نرم (Fade)</option>
+                      <option value="dissolve">🌫️ دیزالو (Dissolve)</option>
+                      <option value="wipeleft">⬅️ وایپ چپ (Wipe Left)</option>
+                      <option value="wiperight">➡️ وایپ راست (Wipe Right)</option>
+                      <option value="slideup">⬆️ اسلاید بالا (Slide Up)</option>
+                      <option value="circleopen">⭕ دایره بازشونده (Circle)</option>
+                      <option value="cut">✂ کات مستقیم (Cut)</option>
                     </select>
                   </div>
+                </label>
+                <label style="font-size:12px;display:flex;flex-direction:column;gap:4px;">
+                  <span>رنگ‌پردازی سینمایی (Color Grade LUT)</span>
+                  <select id="recColorGrade" class="rec-input">
+                    <option value="none" selected>🎨 رنگ طبیعی استاندارد</option>
+                    <option value="cinema-teal-orange">🎬 سینمایی تیل و نارنجی (Teal & Orange)</option>
+                    <option value="warm-studio">☀️ استودیو گرم و طلایی (Warm Studio)</option>
+                    <option value="crisp-doc">💎 مستند شفاف و کنتراست بالا (Crisp Doc)</option>
+                    <option value="vintage-film">🎞️ فیلم کلاسیک آنالوگ (Vintage Film)</option>
+                  </select>
+                </label>
+                <label style="font-size:12px;display:flex;flex-direction:column;gap:4px;">
+                  <span>شتاب ریتم کلی ویدیو (Smart Pacing)</span>
+                  <select id="recPacingSpeed" class="rec-input">
+                    <option value="0.95">0.95× (آرام‌تر و شمرده)</option>
+                    <option value="1" selected>1.00× (سرعت طبیعی ضبط)</option>
+                    <option value="1.05">1.05× (ریتم تندتر یوتیوب · +۵٪)</option>
+                    <option value="1.1">1.10× (ریتم پرانرژی · +۱۰٪)</option>
+                    <option value="1.15">1.15× (ریتم شورتس/ریلز · +۱۵٪)</option>
+                  </select>
                 </label>
                 <label style="font-size:12px;display:flex;flex-direction:column;gap:4px;">
                   <span>ابعاد تصویر</span>
@@ -400,10 +428,18 @@ export function createRecordingStudioModal(opts = {}) {
                   <span>هم‌ترازی استاندارد بلندی صدا (Loudnorm EBU R128 · -16 LUFS)</span>
                 </label>
                 <div class="rec-toolbar">
+                  <button id="recBtnShowChapters" type="button" class="rec-btn" title="تولید خودکار فصل‌بندی زمانی یوتیوب و امتیاز نگهداشت مخاطب">📑 فصل‌بندی و سئوی یوتیوب</button>
                   <button id="recBtnGenThumb" type="button" class="rec-btn" title="ساخت تصویر تامبنیل یوتیوب 1280×720 از اسلاید انتخاب‌شده">🖼️ ساخت تامبنیل یوتیوب</button>
                   <a id="recBtnDownloadSrt" class="rec-btn" href="#" target="_blank" rel="noopener">💬 دانلود زیرنویس (.SRT)</a>
                   <button id="recBtnStitchExport" type="button" class="rec-btn rec-btn-amber">🎬 مونتاژ و ساخت فایل نهایی</button>
                 </div>
+              </div>
+              <div id="recChaptersWrap" class="rec-punch-box hidden">
+                <div class="rec-toolbar" style="justify-content:space-between;">
+                  <strong id="recChaptersTitle" style="font-size:12px;color:#fcd34d;">📑 فصل‌بندی هوشمند یوتیوب (Chapters) + هشتگ‌های سئو:</strong>
+                  <button id="recBtnCopyChapters" type="button" class="rec-btn">📋 کپی توضیحات یوتیوب</button>
+                </div>
+                <textarea id="recChaptersText" class="rec-input" rows="5" readonly style="width:100%;font-size:11.5px;line-height:1.6;resize:vertical;"></textarea>
               </div>
               <div id="recThumbPreviewWrap" class="rec-thumb-wrap hidden"></div>
               <div id="recExportsList" class="rec-takes-list"></div>
@@ -454,9 +490,16 @@ export function createRecordingStudioModal(opts = {}) {
       globalBgm: backdrop.querySelector("#recGlobalBgm"),
       exportFormat: backdrop.querySelector("#recExportFormat"),
       videoTransition: backdrop.querySelector("#recVideoTransition"),
+      colorGrade: backdrop.querySelector("#recColorGrade"),
+      pacingSpeed: backdrop.querySelector("#recPacingSpeed"),
       exportRes: backdrop.querySelector("#recExportRes"),
       exportCrossfade: backdrop.querySelector("#recExportCrossfade"),
       exportNorm: backdrop.querySelector("#recExportNorm"),
+      btnShowChapters: backdrop.querySelector("#recBtnShowChapters"),
+      chaptersWrap: backdrop.querySelector("#recChaptersWrap"),
+      chaptersTitle: backdrop.querySelector("#recChaptersTitle"),
+      chaptersText: backdrop.querySelector("#recChaptersText"),
+      btnCopyChapters: backdrop.querySelector("#recBtnCopyChapters"),
       btnGenThumb: backdrop.querySelector("#recBtnGenThumb"),
       btnDownloadSrt: backdrop.querySelector("#recBtnDownloadSrt"),
       thumbPreviewWrap: backdrop.querySelector("#recThumbPreviewWrap"),
@@ -487,6 +530,8 @@ export function createRecordingStudioModal(opts = {}) {
         dom.voicePreset.value = "youtube-crisp";
         dom.captionStyle.value = "youtube-clean";
         dom.videoTransition.value = "fade";
+        if (dom.colorGrade) dom.colorGrade.value = "none";
+        if (dom.pacingSpeed) dom.pacingSpeed.value = "1";
         dom.exportNorm.checked = true;
       } else if (kind === "shorts") {
         dom.recipeShorts?.classList.add("active");
@@ -494,15 +539,18 @@ export function createRecordingStudioModal(opts = {}) {
         dom.exportRes.value = "1080x1920";
         dom.renderMode.value = "animated";
         dom.cameraMode.value = "pip";
-        dom.voicePreset.value = "youtube-crisp";
+        dom.voicePreset.value = "radio-master-punch";
         dom.captionStyle.value = "shorts-bold";
-        dom.videoTransition.value = "fade";
+        dom.videoTransition.value = "slideup";
+        if (dom.colorGrade) dom.colorGrade.value = "crisp-doc";
+        if (dom.pacingSpeed) dom.pacingSpeed.value = "1.05";
         dom.exportNorm.checked = true;
       } else if (kind === "podcast") {
         dom.recipePodcast?.classList.add("active");
         dom.exportFormat.value = "wav";
         dom.voicePreset.value = "podcast-warm";
         dom.captionStyle.value = "none";
+        if (dom.pacingSpeed) dom.pacingSpeed.value = "1";
         dom.exportNorm.checked = true;
       }
     };
@@ -510,6 +558,16 @@ export function createRecordingStudioModal(opts = {}) {
     dom.recipeShorts?.addEventListener("click", () => applyRecipe("shorts"));
     dom.recipePodcast?.addEventListener("click", () => applyRecipe("podcast"));
     dom.btnGenThumb?.addEventListener("click", () => void generateThumbnail());
+    dom.btnShowChapters?.addEventListener("click", () => void loadChaptersAndIntel());
+    dom.btnCopyChapters?.addEventListener("click", async () => {
+      if (!dom.chaptersText?.value) return;
+      try {
+        await navigator.clipboard.writeText(dom.chaptersText.value);
+        setStatus("📋 فصل‌بندی و تگ‌های سئوی یوتیوب در کلیپ‌بورد کپی شد ✓", "ok");
+      } catch {
+        dom.chaptersText.select();
+      }
+    });
 
     dom.punchModeSel.addEventListener("change", () => {
       st.punchMode = dom.punchModeSel.value === "replace_range" ? "replace_range" : "from_cursor";
@@ -1378,6 +1436,29 @@ export function createRecordingStudioModal(opts = {}) {
     }
   }
 
+  async function loadChaptersAndIntel() {
+    const proj = getProjectName();
+    if (!proj) return;
+    try {
+      setStatus("📑 در حال محاسبه امتیاز نگهداشت مخاطب و فصل‌بندی زمانی یوتیوب...", "info");
+      const resp = await fetch(`/api/projects/${encodeURIComponent(proj)}/intelligence`);
+      const json = await resp.json();
+      if (!resp.ok || !json.ok) throw new Error(json.error || "خطا در تحلیل هوشمند پروژه");
+      const intel = json.report || json.intelligence || {};
+      const ch = json.youtube || json.chapters || {};
+      if (dom.chaptersWrap) dom.chaptersWrap.classList.remove("hidden");
+      if (dom.chaptersTitle) {
+        dom.chaptersTitle.textContent = `📑 فصل‌بندی هوشمند یوتیوب · امتیاز نگهداشت: ${toFa(intel.overallScore || 0)}/۱۰۰ · سرعت گفتار: ${toFa(intel.avgWpm || 135)} کلمه/دقیقه`;
+      }
+      if (dom.chaptersText) {
+        dom.chaptersText.value = ch.chaptersText || ch.descriptionBlock || "";
+      }
+      setStatus(`📊 امتیاز نگهداشت پروژه: ${toFa(intel.overallScore || 0)} از ۱۰۰ · فصل‌بندی یوتیوب آماده کپی است ✓`, "ok");
+    } catch (err) {
+      setStatus(err.message, "err");
+    }
+  }
+
   async function generateThumbnail() {
     const proj = getProjectName();
     if (!proj || st.busyThumb) return;
@@ -1407,7 +1488,7 @@ export function createRecordingStudioModal(opts = {}) {
     if (!proj || st.busyExport) return;
     st.busyExport = true;
     dom.btnStitchExport.disabled = true;
-    setStatus("⏳ در حال رندر اسلایدهای متحرک، مسترینگ صدا، زیرنویس و مونتاژ نهایی با FFmpeg...", "info");
+    setStatus("⏳ در حال رندر اسلایدهای متحرک، مسترینگ صدا، رنگ‌پردازی، زیرنویس و مونتاژ نهایی با FFmpeg...", "info");
     try {
       const resp = await fetch(`/api/projects/${encodeURIComponent(proj)}/recordings/stitch-export`, {
         method: "POST",
@@ -1423,6 +1504,8 @@ export function createRecordingStudioModal(opts = {}) {
           captionStyle: dom.captionStyle ? dom.captionStyle.value : "youtube-clean",
           globalBgmTrack: dom.globalBgm ? dom.globalBgm.value : "",
           videoTransition: dom.videoTransition ? dom.videoTransition.value : "fade",
+          colorGrade: dom.colorGrade ? dom.colorGrade.value : "none",
+          pacingMultiplier: dom.pacingSpeed ? Number(dom.pacingSpeed.value) || 1 : 1,
         }),
       });
       const json = await resp.json();

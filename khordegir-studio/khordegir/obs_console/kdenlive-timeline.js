@@ -6,6 +6,7 @@
  */
 
 import {
+  buildSmartBgmClipForTimeline,
   computeClipEnvelopeGain,
   computeTimelineTotalDuration,
   deleteClipFromList,
@@ -37,6 +38,7 @@ export function createKdenliveTimelinePanel(opts = {}) {
   const onTimelineMutated = opts.onTimelineMutated || (() => {});
   const onRenderTimeline = opts.onRenderTimeline || (async () => {});
   const onAutoJumpCut = opts.onAutoJumpCut || (async () => {});
+  const onAnalyzeTelemetry = opts.onAnalyzeTelemetry || (async () => {});
   const onRevertToRaw = opts.onRevertToRaw || (async () => {});
   const onPlayheadChange = opts.onPlayheadChange || (() => {});
   const onToggleMultiTrackPlay = opts.onToggleMultiTrackPlay || (() => {});
@@ -54,9 +56,11 @@ export function createKdenliveTimelinePanel(opts = {}) {
     btnZoomIn: document.getElementById("nleBtnZoomIn"),
     zoomLabel: document.getElementById("nleZoomLabel"),
     btnAddBgm: document.getElementById("nleBtnAddBgm"),
+    btnSmartBgm: document.getElementById("nleBtnSmartBgm"),
     btnAddSfx: document.getElementById("nleBtnAddSfx"),
     addSfxSel: document.getElementById("nleAddSfxSel"),
     btnAutoJumpCut: document.getElementById("nleBtnAutoJumpCut"),
+    btnTelemetry: document.getElementById("nleBtnTelemetry"),
     voicePresetSel: document.getElementById("nleVoicePresetSel"),
     btnRenderMix: document.getElementById("nleBtnRenderMix"),
     btnRevertRaw: document.getElementById("nleBtnRevertRaw"),
@@ -67,6 +71,8 @@ export function createKdenliveTimelinePanel(opts = {}) {
     inspTitle: document.getElementById("nleInspTitle"),
     inspStart: document.getElementById("nleInspStart"),
     inspDur: document.getElementById("nleInspDur"),
+    inspSpeedWrap: document.getElementById("nleInspSpeedWrap"),
+    inspSpeed: document.getElementById("nleInspSpeed"),
     inspVol: document.getElementById("nleInspVol"),
     inspFadeIn: document.getElementById("nleInspFadeIn"),
     inspFadeOut: document.getElementById("nleInspFadeOut"),
@@ -273,7 +279,8 @@ export function createKdenliveTimelinePanel(opts = {}) {
       ctx.fillStyle = "#ecfdf5";
       ctx.font = "600 10.5px Vazirmatn, sans-serif";
       ctx.textAlign = "left";
-      ctx.fillText(clip.muted ? `🔇 ${clip.label}` : clip.label, x0 + 6, voiceRow.y + 15);
+      const spdTag = clip.speed && Math.abs(Number(clip.speed) - 1) > 0.01 ? ` (${Number(clip.speed)}x)` : "";
+      ctx.fillText((clip.muted ? `🔇 ${clip.label}` : clip.label) + spdTag, x0 + 6, voiceRow.y + 15);
     });
 
     // Track A2 BGM clips with trapezoid Fade-In / Fade-Out curves!
@@ -398,9 +405,13 @@ export function createKdenliveTimelinePanel(opts = {}) {
     if (els.btnSplitAtCursor) els.btnSplitAtCursor.disabled = !take;
     if (els.btnDeleteClip) els.btnDeleteClip.disabled = !sel;
     if (els.btnAddBgm) els.btnAddBgm.disabled = !take;
+    if (els.btnSmartBgm) els.btnSmartBgm.disabled = !take || st.isRendering;
     if (els.btnAddSfx) els.btnAddSfx.disabled = !take;
     if (els.btnAutoJumpCut) {
       els.btnAutoJumpCut.disabled = !take || st.isRendering;
+    }
+    if (els.btnTelemetry) {
+      els.btnTelemetry.disabled = !take || st.isRendering;
     }
     if (els.voicePresetSel) {
       els.voicePresetSel.disabled = !take || st.isRendering;
@@ -421,6 +432,9 @@ export function createKdenliveTimelinePanel(opts = {}) {
       if (take && take.hasMix) {
         els.mixBadge.textContent = "تدوین اعمال‌شده ✓ (قابل بازگشت به خام)";
         els.mixBadge.className = "perf-tag-active";
+      } else if (take && take.telemetry) {
+        els.mixBadge.textContent = `📊 ${take.telemetry.integratedLufs} LUFS · Peak ${take.telemetry.peakDb} dB`;
+        els.mixBadge.className = "perf-muted-label mono-num";
       } else {
         els.mixBadge.textContent = take ? "پیش‌نمایش غیرمخرب (نسخه خام محفوظ)" : "";
         els.mixBadge.className = "perf-muted-label";
@@ -448,6 +462,15 @@ export function createKdenliveTimelinePanel(opts = {}) {
     if (els.inspDur) {
       els.inspDur.value = String(getClipDurationSec(clip, track).toFixed(2));
       els.inspDur.disabled = track === "voice";
+    }
+    if (els.inspSpeedWrap) els.inspSpeedWrap.classList.toggle("hidden", track !== "voice");
+    if (els.inspSpeed && track === "voice") {
+      const spdStr = String(Number(clip.speed || 1));
+      if ([...els.inspSpeed.options].some((o) => Number(o.value) === Number(spdStr))) {
+        els.inspSpeed.value = [...els.inspSpeed.options].find((o) => Number(o.value) === Number(spdStr)).value;
+      } else {
+        els.inspSpeed.value = "1";
+      }
     }
     if (els.inspVol) {
       const v = track === "voice" ? (Number(clip.gain) ?? 1) : (Number(clip.volume) ?? 0.25);
@@ -600,6 +623,17 @@ export function createKdenliveTimelinePanel(opts = {}) {
     commitTimeline("add-bgm");
   }
 
+  function applySmartBgmSync() {
+    const take = getTake();
+    const tl = getTimelineSnapshot();
+    if (!take || !tl) return;
+    const selBgm = getSelectedBgmTrack();
+    const smartClip = buildSmartBgmClipForTimeline(tl, selBgm);
+    tl.bgmClips = [smartClip];
+    st.selected = { track: "bgm", id: smartClip.id };
+    commitTimeline("smart-bgm");
+  }
+
   function addSfxClipAtPlayhead() {
     const take = getTake();
     const tl = getTimelineSnapshot();
@@ -681,6 +715,7 @@ export function createKdenliveTimelinePanel(opts = {}) {
       draw();
     });
     els.btnAddBgm?.addEventListener("click", addBgmClipAtPlayhead);
+    els.btnSmartBgm?.addEventListener("click", applySmartBgmSync);
     els.btnAddSfx?.addEventListener("click", addSfxClipAtPlayhead);
     els.btnAutoJumpCut?.addEventListener("click", async () => {
       const take = getTake();
@@ -689,6 +724,23 @@ export function createKdenliveTimelinePanel(opts = {}) {
       renderInspector();
       try {
         await onAutoJumpCut(take);
+      } finally {
+        st.isRendering = false;
+        renderInspector();
+        draw();
+      }
+    });
+    els.btnTelemetry?.addEventListener("click", async () => {
+      const take = getTake();
+      if (!take || st.isRendering) return;
+      st.isRendering = true;
+      renderInspector();
+      try {
+        await onAnalyzeTelemetry(take, (recommendedPreset) => {
+          if (els.voicePresetSel && recommendedPreset && [...els.voicePresetSel.options].some((o) => o.value === recommendedPreset)) {
+            els.voicePresetSel.value = recommendedPreset;
+          }
+        });
       } finally {
         st.isRendering = false;
         renderInspector();
@@ -735,6 +787,9 @@ export function createKdenliveTimelinePanel(opts = {}) {
     }));
     els.inspDur?.addEventListener("change", () => updateSelClip((c, tr) => {
       if (tr !== "voice") c.durationSec = Math.max(0.2, Number(els.inspDur.value) || 1);
+    }));
+    els.inspSpeed?.addEventListener("change", () => updateSelClip((c, tr) => {
+      if (tr === "voice") c.speed = Math.max(0.5, Math.min(2.0, Number(els.inspSpeed.value) || 1));
     }));
     els.inspVol?.addEventListener("input", () => updateSelClip((c, tr) => {
       const v = Math.max(0, Math.min(1.5, (Number(els.inspVol.value) || 0) / 100));

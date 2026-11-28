@@ -19,6 +19,12 @@ import {
   computeSlideCoverage,
   formatClockTime,
 } from "./recording-studio-ui.js";
+import {
+  analyzeProjectIntelligence,
+  autoOptimizeProjectDeck,
+  buildYouTubeChaptersAndMetadata,
+  smartAutoDirectScript,
+} from "/shared/smartStudioAlgorithms.js";
 
 const FORMAT_DIMS = {
   "16:9": { w: 1920, h: 1080 },
@@ -131,6 +137,15 @@ const els = {
   importerModal: document.getElementById("importerModal"),
   btnCloseImporter: document.getElementById("btnCloseImporter"),
   importerText: document.getElementById("importerText"),
+  btnSmartAutoDirectReplace: document.getElementById("btnSmartAutoDirectReplace"),
+  btnSmartAutoDirectAppend: document.getElementById("btnSmartAutoDirectAppend"),
+  btnAutoOptimizeDeck: document.getElementById("btnAutoOptimizeDeck"),
+  btnAnalyzeDeckIntel: document.getElementById("btnAnalyzeDeckIntel"),
+  importerIntelBox: document.getElementById("importerIntelBox"),
+  importerIntelMetrics: document.getElementById("importerIntelMetrics"),
+  importerIntelSuggestions: document.getElementById("importerIntelSuggestions"),
+  importerChaptersOutput: document.getElementById("importerChaptersOutput"),
+  btnCopyImporterChapters: document.getElementById("btnCopyImporterChapters"),
   btnStarterPodcastDeck: document.getElementById("btnStarterPodcastDeck"),
   btnAppendImported: document.getElementById("btnAppendImported"),
   btnReplaceImported: document.getElementById("btnReplaceImported"),
@@ -2820,8 +2835,130 @@ els.btnOpenGallery.addEventListener("click", () => {
 els.btnCloseGallery.addEventListener("click", () => els.galleryModal.classList.add("hidden"));
 els.gallerySearch.addEventListener("input", renderGalleryModal);
 
-els.btnOpenImporter.addEventListener("click", () => els.importerModal.classList.remove("hidden"));
+function renderImporterIntelligenceReport() {
+  if (!state.data || !els.importerIntelBox) return;
+  const slides = Array.isArray(state.data.slides) ? state.data.slides : [];
+  const report = analyzeProjectIntelligence(slides, state.recManifest);
+  const yt = buildYouTubeChaptersAndMetadata({
+    slides,
+    manifest: state.recManifest,
+    title: state.data.title || state.projectName || "ویدیوی خرده‌گیر",
+  });
+
+  els.importerIntelBox.classList.remove("hidden");
+  if (els.importerIntelMetrics) {
+    els.importerIntelMetrics.innerHTML = "";
+    const pills = [
+      { label: `🎯 امتیاز کل نگهداشت: ${fa(report.overallScore)}/۱۰۰`, tone: report.overallScore >= 82 ? "#6ee7b7" : "#fcd34d" },
+      { label: `🎨 تنوع بصری: ${fa(report.varietyScore)}٪ (${fa(report.uniqueTemplates)} قالب)`, tone: "#93c5fd" },
+      { label: `⚡ قدرت قلاب شروع: ${fa(report.hookScore)}٪`, tone: "#fde68a" },
+      { label: `🎙️ سرعت خوانش: ${fa(report.avgWpm)} کلمه/دقیقه`, tone: "#cbd5e1" },
+      { label: `⏱️ زمان کل تخمینی: ${formatClockTime(report.totalEstimatedSec)}`, tone: "#cbd5e1" },
+    ];
+    pills.forEach((p) => {
+      const sp = document.createElement("span");
+      sp.style.cssText = `background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:999px;padding:3px 10px;font-weight:700;color:${p.tone};`;
+      sp.textContent = p.label;
+      els.importerIntelMetrics.appendChild(sp);
+    });
+  }
+
+  if (els.importerIntelSuggestions) {
+    els.importerIntelSuggestions.innerHTML = "";
+    if (!report.suggestions.length) {
+      const okEl = document.createElement("div");
+      okEl.style.color = "#6ee7b7";
+      okEl.textContent = "✅ ریتم اسلایدها، تنوع قالب‌ها، هایلایت کلمات کلیدی و چیدمان دوربین در وضعیت ایده‌آل قرار دارند.";
+      els.importerIntelSuggestions.appendChild(okEl);
+    } else {
+      report.suggestions.forEach((s) => {
+        const row = document.createElement("div");
+        const titleStrong = document.createElement("strong");
+        titleStrong.style.color = "#fcd34d";
+        titleStrong.textContent = `• ${s.title}: `;
+        const detailSpan = document.createElement("span");
+        detailSpan.textContent = s.detail;
+        row.append(titleStrong, detailSpan);
+        els.importerIntelSuggestions.appendChild(row);
+      });
+    }
+  }
+
+  if (els.importerChaptersOutput) {
+    els.importerChaptersOutput.value = yt.chaptersText;
+  }
+}
+
+els.btnOpenImporter.addEventListener("click", () => {
+  els.importerModal.classList.remove("hidden");
+  renderImporterIntelligenceReport();
+});
 els.btnCloseImporter.addEventListener("click", () => els.importerModal.classList.add("hidden"));
+
+els.btnAnalyzeDeckIntel?.addEventListener("click", () => {
+  renderImporterIntelligenceReport();
+  setStatus("گزارش هوشمندی پروژه و فصل‌بندی یوتیوب بروزرسانی شد ✓");
+});
+
+els.btnCopyImporterChapters?.addEventListener("click", async () => {
+  const txt = els.importerChaptersOutput?.value || "";
+  if (!txt) return;
+  try {
+    await navigator.clipboard.writeText(txt);
+    setStatus("فصل‌بندی یوتیوب و تگ‌های سئو کپی شد ✓");
+  } catch {
+    els.importerChaptersOutput?.select();
+    setStatus("فصل‌بندی آمادهٔ کپی است ✓");
+  }
+});
+
+const runSmartAutoDirector = (replace = true) => {
+  if (!state.data) return;
+  const raw = (els.importerText?.value || "").trim();
+  if (!raw) {
+    setStatus("لطفاً ابتدا متن خام یا مقاله خود را در کادر وارد کنید");
+    return;
+  }
+  const directed = smartAutoDirectScript(raw);
+  if (!directed.slides.length) {
+    setStatus("متنی برای کارگردانی هوشمند پیدا نشد");
+    return;
+  }
+  if (replace) {
+    state.data.slides = directed.slides;
+    state.activeIndex = 0;
+  } else {
+    state.data.slides.push(...directed.slides);
+    state.activeIndex = state.data.slides.length - directed.slides.length;
+  }
+  setDirty(true);
+  renderSlidesList();
+  renderInspector();
+  reloadStage(true);
+  renderImporterIntelligenceReport();
+  els.importerModal.classList.add("hidden");
+  setStatus(
+    `🧠 کارگردان هوشمند ${fa(directed.slides.length)} اسلاید در ${fa(directed.summary.templatesUsed.length)} قالب متنوع به همراه هایلایت و چیدمان دوربین ساخت ✓`,
+  );
+};
+
+els.btnSmartAutoDirectReplace?.addEventListener("click", () => runSmartAutoDirector(true));
+els.btnSmartAutoDirectAppend?.addEventListener("click", () => runSmartAutoDirector(false));
+
+els.btnAutoOptimizeDeck?.addEventListener("click", () => {
+  if (!state.data || !Array.isArray(state.data.slides) || !state.data.slides.length) {
+    setStatus("اسلایدی در پروژه برای بهینه‌سازی وجود ندارد");
+    return;
+  }
+  const res = autoOptimizeProjectDeck(state.data.slides);
+  state.data.slides = res.slides;
+  setDirty(true);
+  renderSlidesList();
+  renderInspector();
+  reloadStage(true);
+  renderImporterIntelligenceReport();
+  setStatus(`⚡ بهینه‌سازی هوشمند روی اسلایدها اعمال شد (${fa(res.changesCount)} بهبود در هایلایت، زمان‌بندی و چیدمان SCAM) ✓`);
+});
 
 els.btnStarterPodcastDeck.addEventListener("click", () => {
   if (!state.data) return;
@@ -2837,7 +2974,12 @@ els.btnStarterPodcastDeck.addEventListener("click", () => {
 
 const applyImportedSlides = (replace) => {
   if (!state.data || typeof window.importScript !== "function") return;
-  const imported = window.importScript(els.importerText.value || "");
+  const raw = (els.importerText.value || "").trim();
+  let imported = window.importScript(raw);
+  // If user pasted untagged text and clicked classic import, fall back to Smart Auto-Director when only 1 plain slide was produced from a multi-paragraph text
+  if (imported.length <= 1 && raw.split(/\n\s*\n+/).filter(Boolean).length >= 2 && !/\[[^\]]+\]/.test(raw)) {
+    imported = smartAutoDirectScript(raw).slides;
+  }
   if (!imported.length) {
     setStatus("متنی برای تبدیل به اسلاید پیدا نشد");
     return;

@@ -1253,6 +1253,36 @@ export function createObsPerformanceDeck(opts = {}) {
     }
   }
 
+  async function analyzeTakeTelemetry(take, onRecommendPreset = null) {
+    const proj = getProjectName();
+    if (!proj || !take) return;
+    setStatus("📊 در حال آنالیز استاندارد بلندی صدا (LUFS)، پیک دیجیتال و نویز اتاق با FFmpeg EBU R128...", "info");
+    try {
+      const resp = await fetch(
+        `/api/projects/${encodeURIComponent(proj)}/recordings/${encodeURIComponent(take.id)}/telemetry`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({}),
+        },
+      );
+      const json = await resp.json();
+      if (!resp.ok || !json.ok) throw new Error(json.error || "خطا در آنالیز صدا");
+      const tm = json.telemetry;
+      take.telemetry = tm;
+      if (typeof onRecommendPreset === "function" && tm.recommendedPreset) {
+        onRecommendPreset(tm.recommendedPreset);
+      }
+      setStatus(
+        `📊 بلندی: ${tm.integratedLufs} LUFS · پیک: ${tm.peakDb} dB · نویز کف: ${tm.noiseFloorDb} dB — ${tm.qualitySummary} ✓`,
+        "ok",
+      );
+      render();
+    } catch (err) {
+      setStatus(err.message, "err");
+    }
+  }
+
   async function revertTakeToRaw(take) {
     const proj = getProjectName();
     if (!proj || !take) return;
@@ -1322,6 +1352,7 @@ export function createObsPerformanceDeck(opts = {}) {
       },
       onRenderTimeline: renderTakeTimeline,
       onAutoJumpCut: autoJumpCutTake,
+      onAnalyzeTelemetry: analyzeTakeTelemetry,
       onRevertToRaw: revertTakeToRaw,
       onPlayheadChange(sec) {
         setCursor(sec);
