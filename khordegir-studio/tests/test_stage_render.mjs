@@ -2563,11 +2563,180 @@ test("StageLiveMic: quiet & normal speech move loudness smoothly, resumes suspen
   session.stop();
 });
 
+test("Puppet Visual Upgrade: bright wide-open resting eyelids, studio cel-shading defs, cheek blush & pupil dilation across all 5 characters", () => {
+  const { sandbox } = createStageSandbox("16:9");
+  const inst = sandbox.StageMascot.createMascotInstance(createMockElement("div"), {
+    duration: 4,
+    seed: "visual-upgrade-check",
+    puppet: {
+      character: "red_eagle",
+      paletteLock: true,
+      emotion: "neutral",
+      emotionIntensity: 1,
+    },
+  });
 
+  // 1) Resting upper eyelid clears the top of the eye sclera (<= 145) at neutral non-blinking frame so eyes are wide open
+  inst.seek(0);
+  const lidL = inst.rig.eyeL.upperLid;
+  const lidR = inst.rig.eyeR.upperLid;
+  const lidY = Number(lidL.getAttribute("y"));
+  const lidH = Number(lidL.getAttribute("height"));
+  const lidBottom = lidY + lidH;
+  assert.ok(lidBottom <= 145, `Resting upperLid bottom (${lidBottom}) must clear eye sclera top so neutral eyes are wide open`);
+  assert.ok(lidR && inst.rig.eyeL.pupilInner && inst.rig.eyeR.pupilInner, "Both eyes must include pupilInner for expressive dilation");
 
+  // 2) Studio cel-shading gradients & clip paths exist in <defs>
+  const defs = inst.rig.svg.children[0];
+  const defIds = (defs.children || []).map((n) => n.getAttribute("id") || "");
+  for (const prefix of ["mHeadShade_", "mBodyShade_", "mBeakGloss_", "mEyeScleraShade_", "mIrisGrad_", "mBlushGrad_", "mDropShadow_"]) {
+    assert.ok(defIds.some((id) => id.startsWith(prefix)), `Expected studio <defs> element with prefix ${prefix}`);
+  }
 
+  // 3) Cheek blush activates smoothly on happy emotion and resets on angry/neutral
+  assert.ok(inst.rig.cheekBlushL && inst.rig.cheekBlushR, "Rig must include cheekBlushL & cheekBlushR");
+  const neutralBlush = Number(inst.rig.cheekBlushL.getAttribute("opacity") || 0);
+  inst.setPuppetConfig({ emotion: "happy", emotionIntensity: 1 });
+  inst.seek(0.25);
+  const happyBlush = Number(inst.rig.cheekBlushL.getAttribute("opacity") || 0);
+  assert.ok(happyBlush > neutralBlush + 0.2, `Happy cheek blush (${happyBlush}) must exceed neutral (${neutralBlush})`);
 
+  // 4) Surprised emotion dilates pupils distinctly vs focused/angry
+  inst.setPuppetConfig({ emotion: "surprised", emotionIntensity: 1 });
+  inst.seek(0.25);
+  const surprisedPupil = inst.rig.eyeL.pupilInner.getAttribute("transform") || "";
+  inst.setPuppetConfig({ emotion: "angry", emotionIntensity: 1 });
+  inst.seek(0.25);
+  const angryPupil = inst.rig.eyeL.pupilInner.getAttribute("transform") || "";
+  assert.notEqual(surprisedPupil, angryPupil, "Pupil dilation must respond expressively to emotion");
 
+  // 5) Hat-aware crown plume tuck & angled angry eyelids
+  inst.setPuppetConfig({ character: "red_eagle", paletteLock: true, emotion: "angry", emotionIntensity: 1, accessories: [] });
+  inst.seek(0);
+  assert.equal(inst.rig.crownPlumeG.getAttribute("display"), "inline", "Bare Red Eagle shows 3-feather crown plume");
+  assert.ok((inst.rig.eyeL.upperLid.getAttribute("transform") || "").includes("rotate("), "Angry expression angles eyelids inward");
+  inst.setPuppetConfig({ accessories: ["top_hat"] });
+  assert.equal(inst.rig.crownPlumeG.getAttribute("display"), "none", "Wearing a hat tucks crown plume so feathers never clip hats");
 
+  // 6) All 5 characters mount cleanly with species details and owl belly toggle
+  for (const ch of ["red_eagle", "vesper_owl", "pip_pigeon", "midge_hummingbird", "barnaby_tortoise"]) {
+    inst.setPuppetConfig({ character: ch, paletteLock: ch === "red_eagle", accessories: [] });
+    inst.seek(0.5);
+    assert.equal(inst.getState().character, ch);
+  }
+  assert.ok(inst.rig.speciesLayers.owlBelly, "Vesper Owl must expose owlBelly plumage markings layer");
+});
 
+test("Eagle Beauty & Accurate 8-Viseme Speaking Form: 4-layer hinged beak, bilabial closure, digraph coarticulation & 4-band live-mic formants", () => {
+  const { sandbox, loadScript } = createFullStageEngineSandbox();
+  loadScript("stage/live-mic.js");
+  const SM = sandbox.StageMascot;
+  const LM = sandbox.StageLiveMic;
+
+  const inst = SM.createMascotInstance(createMockElement("div"), {
+    duration: 4,
+    seed: "speaking-form-8-visemes",
+    puppet: { character: "red_eagle", paletteLock: true, emotion: "happy", emotionIntensity: 1 },
+  });
+
+  // 1) True 4-layer hinged beak z-order: lowerBeakG (back) < mouthCavG (middle) < upperBeakG (front)
+  const beakKids = inst.rig.beakG.children || [];
+  const idxLower = beakKids.indexOf(inst.rig.lowerBeakG);
+  const idxCav = beakKids.indexOf(inst.rig.mouthCavG);
+  const idxUpper = beakKids.indexOf(inst.rig.upperBeakG);
+  assert.ok(idxLower >= 0 && idxCav > idxLower && idxUpper > idxCav,
+    `Beak z-order must be lowerBeakG(${idxLower}) < mouthCavG(${idxCav}) < upperBeakG(${idxUpper})`);
+
+  // Beauty elements: mFaceGlow_, mMouthDepth_, mTongueGrad_, smileCheekL/R, beakShadowEl
+  const defs = inst.rig.svg.children[0];
+  const defIds = (defs.children || []).map((n) => n.getAttribute("id") || "");
+  for (const prefix of ["mFaceGlow_", "mMouthDepth_", "mTongueGrad_"]) {
+    assert.ok(defIds.some((id) => id.startsWith(prefix)), `Expected beauty gradient ${prefix}`);
+  }
+  assert.ok(inst.rig.smileCheekL && inst.rig.smileCheekR && inst.rig.beakShadowEl, "Expected smile cheek puffs and dynamic beak shadow");
+
+  // 2) Drive all 8 distinct speaking visemes via applyLiveVoice and verify anatomical differentiation
+  const settleViseme = (vis, loudness = 0.72) => {
+    let st = null;
+    for (let i = 0; i < 24; i += 1) {
+      st = inst.applyLiveVoice({ loudness, isSpeaking: vis !== "rest", viseme: vis, pitchNorm: 0.1 }, 1 / 60);
+    }
+    return {
+      st,
+      cavOp: Number(inst.rig.mouthCavG.getAttribute("opacity") || 0),
+      tongueOp: Number(inst.rig.tongueEl.getAttribute("opacity") || 0),
+      teethOp: Number(inst.rig.teethEl.getAttribute("opacity") || 0),
+    };
+  };
+
+  const rRest = settleViseme("rest", 0.0);
+  const rClosed = settleViseme("closed", 0.65);
+  const rFV = settleViseme("f_v", 0.55);
+  const rSmall = settleViseme("small", 0.55);
+  const rETeeth = settleViseme("e_teeth", 0.65);
+  const rRoundO = settleViseme("round_o", 0.70);
+  const rOpen = settleViseme("open", 0.72);
+  const rWide = settleViseme("wide", 0.88);
+
+  // Bilabial closed & rest MUST snap shut with zero leaking mouth cavity!
+  assert.equal(rRest.st.mouthOpen, 0, "rest must keep mouthOpen = 0");
+  assert.equal(rRest.cavOp, 0, "rest must hide mouthCavG");
+  assert.equal(rClosed.st.mouthOpen, 0, "bilabial closed (M/B/P) must shut beak to 0 even with voice energy");
+  assert.equal(rClosed.cavOp, 0, "bilabial closed must hide mouthCavG");
+
+  // Width differentiation: round_o pursed narrow (< 0.85), e_teeth stretched wide (> 1.12)
+  assert.ok(rRoundO.st.mouthWidth < 0.85, `round_o mouthWidth (${rRoundO.st.mouthWidth}) must pucker < 0.85`);
+  assert.ok(rETeeth.st.mouthWidth > 1.12, `e_teeth mouthWidth (${rETeeth.st.mouthWidth}) must widen > 1.12`);
+  assert.ok(rETeeth.teethOp > 0.4, `e_teeth must reveal stylized upper rim highlight, got ${rETeeth.teethOp}`);
+  assert.ok(rFV.teethOp > 0.4 && rFV.tongueOp === 0, `f_v must show tucked upper edge without tongue`);
+
+  // Opening progression: wide > open > small > f_v > closed
+  assert.ok(rWide.st.mouthOpen > rOpen.st.mouthOpen, `wide (${rWide.st.mouthOpen}) > open (${rOpen.st.mouthOpen})`);
+  assert.ok(rOpen.st.mouthOpen > rSmall.st.mouthOpen, `open (${rOpen.st.mouthOpen}) > small (${rSmall.st.mouthOpen})`);
+  assert.ok(rSmall.st.mouthOpen > rFV.st.mouthOpen, `small (${rSmall.st.mouthOpen}) > f_v (${rFV.st.mouthOpen})`);
+  assert.ok(rOpen.cavOp === 1 && rWide.cavOp === 1 && rRoundO.cavOp === 1, "Open visemes must clearly reveal mouthCavG");
+  assert.ok(rOpen.tongueOp > 0.5 && rWide.tongueOp > 0.7, "Open/wide visemes must clearly show arched coral tongue");
+
+  // 3) Persian & English digraph coarticulation in buildTextVisemeTrack
+  const sayTrack = SM.buildTextVisemeTrack("او می گوید آفرین book see mom", 30, 4, "digraph-test");
+  const seenVis = new Set(sayTrack.frames.map((f) => f.viseme));
+  for (const v of ["rest", "closed", "round_o", "e_teeth", "wide", "f_v"]) {
+    assert.ok(seenVis.has(v), `Expected Persian/English digraph track to emit viseme "${v}", got [${[...seenVis].join(",")}]`);
+  }
+
+  // 4) Live-mic 4-band formant classifier distinguishes round_o, e_teeth, and f_v
+  const sr = 48000;
+  const nTime = 1024;
+  const nBins = 512;
+  const binHz = (sr * 0.5) / nBins;
+  const makeSine = (hz, amp) => {
+    const buf = new Float32Array(nTime);
+    for (let i = 0; i < nTime; i += 1) buf[i] = amp * Math.sin((2 * Math.PI * hz * i) / sr);
+    return buf;
+  };
+  const makeFormantSpec = (peakHz, peakDb = -10, floorDb = -88) => {
+    const spec = new Float32Array(nBins).fill(floorDb);
+    for (let b = 1; b < nBins; b += 1) {
+      const f = b * binHz;
+      if (Math.abs(f - peakHz) < 160) spec[b] = peakDb;
+    }
+    return spec;
+  };
+
+  const runLiveFormant = (peakHz, waveHz, amp) => {
+    const proc = LM.createLiveVoiceProcessor({ noiseGateDb: -58, inputGain: 1.8 });
+    const tBuf = makeSine(waveHz, amp);
+    const fBuf = makeFormantSpec(peakHz);
+    let out = null;
+    for (let i = 0; i < 6; i += 1) out = proc(tBuf, fBuf, sr, 1 / 30);
+    return out;
+  };
+
+  const liveOO = runLiveFormant(280, 175, 0.12);
+  const liveEE = runLiveFormant(1850, 210, 0.10);
+  const liveFV = runLiveFormant(4200, 3200, 0.04);
+  assert.equal(liveOO.viseme, "round_o", `Low F1 formant (280Hz) must classify as round_o, got ${liveOO.viseme}`);
+  assert.equal(liveEE.viseme, "e_teeth", `High F2 formant (1850Hz) must classify as e_teeth, got ${liveEE.viseme}`);
+  assert.equal(liveFV.viseme, "f_v", `High fricative band (4200Hz) must classify as f_v, got ${liveFV.viseme}`);
+});
 

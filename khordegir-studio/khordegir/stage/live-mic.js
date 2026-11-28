@@ -161,6 +161,8 @@
     let smoothPitchNorm = 0;
     let prevLoudness = 0;
     let gateHoldRemainMs = 0;
+    let heldViseme = "rest";
+    let visemeHoldMs = 0;
     let calibratedMedianF0 = (opts.medianF0Hz >= 65 && opts.medianF0Hz <= 500) ? Number(opts.medianF0Hz) : 0;
     let pitchSpanSemi = clamp(Number(opts.pitchSpanSemitones) || 6.0, 3.5, 10.0);
 
@@ -259,34 +261,72 @@
       const pitchDelta = clamp(((smoothPitchNorm - prevPitchNorm) / Math.max(dtSec || 0.016, 0.016)) * 0.12, -1, 1);
       prevPitchNorm = smoothPitchNorm;
 
-      let lowShare = 0.35;
-      let highShare = 0.2;
+      // 4-band vocal-tract formant analysis (B1: 80-460Hz O/U, B2: 460-1150Hz AH/AA, B3: 1150-2500Hz EE/EH, B4: 2500-6500Hz F/V/S)
+      let b1Share = 0.34;
+      let b2Share = 0.36;
+      let b3Share = 0.20;
+      let b4Share = 0.10;
+      let hasSpectrum = false;
       if (freqDbBuf && freqDbBuf.length && sampleRate) {
         const binHz = (sampleRate * 0.5) / freqDbBuf.length;
-        let eL = 0, eM = 0, eH = 0;
+        let e1 = 0, e2 = 0, e3 = 0, e4 = 0;
         for (let b = 1; b < freqDbBuf.length; b += 1) {
           const f = b * binHz;
-          if (f > 7000) break;
+          if (f > 6500) break;
           const lin = Math.pow(10, clamp(freqDbBuf[b], -100, 0) / 10);
-          if (f >= 75 && f < 480) eL += lin;
-          else if (f >= 480 && f < 1850) eM += lin;
-          else if (f >= 1850) eH += lin;
+          if (f >= 80 && f < 460) e1 += lin;
+          else if (f >= 460 && f < 1150) e2 += lin;
+          else if (f >= 1150 && f < 2500) e3 += lin;
+          else if (f >= 2500) e4 += lin;
         }
-        const tot = eL + eM + eH + 1e-12;
-        lowShare = eL / tot;
-        highShare = eH / tot;
+        const tot = e1 + e2 + e3 + e4;
+        if (tot > 1e-11) {
+          hasSpectrum = true;
+          b1Share = e1 / tot;
+          b2Share = e2 / tot;
+          b3Share = e3 / tot;
+          b4Share = e4 / tot;
+        }
       }
 
-      let viseme = "rest";
-      if (!isSpeaking) viseme = "rest";
-      else if (zcr > 0.20 && highShare > 0.28 && envLoudness < 0.55) viseme = "f_v";
-      else if (highShare >= 0.22 && envLoudness >= 0.14) viseme = "e_teeth";
-      else if (lowShare >= 0.56 && envLoudness >= 0.22) viseme = "round_o";
-      else if (envLoudness >= 0.62) viseme = "wide";
-      else if (envLoudness >= 0.30) viseme = "open";
-      else viseme = "small";
+      const dLoud = envLoudness - prevLoudness;
+      const syllableDip = isSpeaking && dLoud < -0.10 && envLoudness < 0.34;
+      const suddenOnset = isSpeaking && dLoud > 0.16;
 
-      const risingKick = Math.max(0, envLoudness - prevLoudness) * 2.2;
+      let candidateViseme = "rest";
+      if (!isSpeaking) {
+        candidateViseme = "rest";
+      } else if (syllableDip && envLoudness < 0.18) {
+        candidateViseme = "closed";
+      } else if ((zcr > 0.19 && (b4Share > 0.22 || !hasSpectrum) && envLoudness < 0.88) || (hasSpectrum && b4Share >= 0.42 && b4Share > b3Share * 1.3 && envLoudness < 0.92)) {
+        candidateViseme = "f_v";
+      } else if (hasSpectrum && b3Share >= 0.28 && b3Share >= b4Share * 0.8 && (b3Share >= 0.32 || (b3Share + b4Share >= 0.44 && b3Share > b1Share)) && envLoudness >= 0.14) {
+        candidateViseme = "e_teeth";
+      } else if (hasSpectrum && b1Share >= 0.52 && b1Share > b2Share * 1.15 && envLoudness >= 0.18) {
+        candidateViseme = "round_o";
+      } else if (envLoudness >= 0.64 || (hasSpectrum && b2Share >= 0.44 && envLoudness >= 0.50)) {
+        candidateViseme = "wide";
+      } else if (envLoudness >= 0.28) {
+        candidateViseme = "open";
+      } else {
+        candidateViseme = "small";
+      }
+
+      // 42ms viseme hold hysteresis prevents frantic 60fps mouth flicker (bypassed immediately on silence, syllable dip, or loud onset)
+      if (!isSpeaking) {
+        heldViseme = "rest";
+        visemeHoldMs = 0;
+      } else if (candidateViseme === heldViseme) {
+        visemeHoldMs = Math.max(0, visemeHoldMs - dtMs);
+      } else if (visemeHoldMs <= 0 || suddenOnset || syllableDip || heldViseme === "rest") {
+        heldViseme = candidateViseme;
+        visemeHoldMs = 42;
+      } else {
+        visemeHoldMs = Math.max(0, visemeHoldMs - dtMs);
+      }
+      const viseme = heldViseme;
+
+      const risingKick = Math.max(0, dLoud) * 2.2;
       prevLoudness = envLoudness;
       const emphasis = isSpeaking
         ? clamp((envLoudness > 0.48 ? (envLoudness - 0.34) * 1.45 : 0) + risingKick * 0.35, 0, 1)
