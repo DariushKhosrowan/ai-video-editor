@@ -310,6 +310,10 @@
     revealModes: MT.REVEAL_MODES || {},
     captionStyles: MT.CAPTION_STYLES || {},
     brandKits: MT.BRAND_KITS || {},
+    outroPresets: MT.OUTRO_PRESETS || {},
+    staggerDirections: MT.STAGGER_DIRECTIONS || {},
+    surfaceStyles: MT.SURFACE_STYLES || {},
+    stageFrames: MT.STAGE_FRAMES || {},
     textAnimations: MT.TEXT_ANIMATION_PRESETS || {},
     shapeWipes: MT.SHAPE_WIPE_PRESETS || {},
     cameraPresets: MT.CAMERA_PRESETS || {},
@@ -1774,5 +1778,96 @@
     evalParticlesAt(0);
     S.onSeek(evalParticlesAt);
   };
+
+  /* ---------------------------------------------------------- Stage Frame / Vignette Overlays */
+  FX.stageFrame = function (stage, slide, th) {
+    if (!stage) return;
+    const raw = String((slide && (slide.stageFrame || slide.stage_frame)) || "none").trim().toLowerCase();
+    if (!raw || raw === "none") return;
+
+    const col = (th && th.colors) || {};
+    const accent = col.accent || "#F5B700";
+    const layer = document.createElement("div");
+    layer.className = `stage-frame-overlay stage-frame-${raw}`;
+    layer.setAttribute("data-stage-frame", raw);
+    Object.assign(layer.style, { position: "absolute", inset: "0", pointerEvents: "none", zIndex: 42 });
+
+    if (raw === "vignette-soft") {
+      layer.style.background = "radial-gradient(ellipse 84% 80% at 50% 48%, transparent 56%, rgba(0, 0, 0, 0.56) 100%)";
+    } else if (raw === "cinema-21x9") {
+      const barH = Math.round((S.H || 1080) * 0.085);
+      const topBar = document.createElement("div");
+      const botBar = document.createElement("div");
+      Object.assign(topBar.style, { position: "absolute", left: "0", right: "0", top: "0", height: `${barH}px`, background: "#050608" });
+      Object.assign(botBar.style, { position: "absolute", left: "0", right: "0", bottom: "0", height: `${barH}px`, background: "#050608" });
+      layer.append(topBar, botBar);
+    } else if (raw === "studio-bezel") {
+      layer.style.border = `2px solid rgba(255, 255, 255, 0.14)`;
+      layer.style.margin = "18px";
+      layer.style.borderRadius = "22px";
+      layer.style.boxShadow = `inset 0 0 0 1px ${accent}22`;
+    } else if (raw === "broadcast-corner") {
+      const cornerCss = (pos) => {
+        const c = document.createElement("div");
+        Object.assign(c.style, {
+          position: "absolute", width: "48px", height: "48px",
+          borderColor: accent, borderStyle: "solid", opacity: "0.78",
+          ...pos,
+        });
+        return c;
+      };
+      layer.append(
+        cornerCss({ top: "24px", left: "24px", borderWidth: "4px 0 0 4px", borderRadius: "10px 0 0 0" }),
+        cornerCss({ top: "24px", right: "24px", borderWidth: "4px 4px 0 0", borderRadius: "0 10px 0 0" }),
+        cornerCss({ bottom: "24px", left: "24px", borderWidth: "0 0 4px 4px", borderRadius: "0 0 0 10px" }),
+        cornerCss({ bottom: "24px", right: "24px", borderWidth: "0 4px 4px 0", borderRadius: "0 0 10px 0" }),
+      );
+    }
+    stage.appendChild(layer);
+  };
+
+  /* ---------------------------------------------------------- Deterministic Slide Outro Exit Animation */
+  FX.outro = function (stage, content, slide, th, totalDur) {
+    if (!stage || !content || !S.tl) return;
+    const mode = String((slide && (slide.outro || slide.outroPreset)) || "none").trim().toLowerCase();
+    if (!mode || mode === "none") return;
+
+    const presets = MT.OUTRO_PRESETS || {};
+    const spec = presets[mode];
+    const dur = Math.max(0.28, (spec && spec.dur) || 0.48);
+    const span = Math.max(2.0, Number(totalDur) || 6);
+    const tOut = Math.max(1.2, span - dur - 0.04);
+    const W = S.W || 1920;
+    const H = S.H || 1080;
+    const col = (th && th.colors) || {};
+    const bgMain = col.bg || "#121212";
+    const accent = col.accent || "#FFD600";
+
+    if (mode === "fade-out") {
+      S.tl.to(content, { opacity: 0, duration: dur, ease: S.ease("fluid") }, tOut);
+    } else if (mode === "slide-out-ltr") {
+      S.tl.to(content, { x: -Math.round(W * 0.16), opacity: 0, duration: dur, ease: S.ease("expo") }, tOut);
+    } else if (mode === "zoom-out-soft") {
+      S.tl.to(content, { scale: 0.94, opacity: 0, duration: dur, ease: S.ease("fluid") }, tOut);
+    } else if (mode === "blur-dissolve") {
+      S.tl.to(content, { filter: "blur(10px)", opacity: 0, scale: 0.97, duration: dur, ease: S.ease("power3") }, tOut);
+    } else if (mode === "curtain-close") {
+      const halfH = Math.ceil(H / 2);
+      const top = document.createElement("div");
+      const bot = document.createElement("div");
+      Object.assign(top.style, {
+        position: "absolute", left: "0", right: "0", top: "0", height: `${halfH}px`,
+        background: bgMain, borderBottom: `4px solid ${accent}`, pointerEvents: "none", zIndex: 90,
+      });
+      Object.assign(bot.style, {
+        position: "absolute", left: "0", right: "0", bottom: "0", height: `${halfH}px`,
+        background: bgMain, borderTop: `4px solid ${accent}`, pointerEvents: "none", zIndex: 90,
+      });
+      stage.append(top, bot);
+      S.tl.fromTo(top, { y: -(halfH + 16), opacity: 0 }, { y: 0, opacity: 1, duration: dur, ease: S.ease("vox"), immediateRender: true }, tOut);
+      S.tl.fromTo(bot, { y: halfH + 16, opacity: 0 }, { y: 0, opacity: 1, duration: dur, ease: S.ease("vox"), immediateRender: true }, tOut);
+    }
+  };
 })();
+
 

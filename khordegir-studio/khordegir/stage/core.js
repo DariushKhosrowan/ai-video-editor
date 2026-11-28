@@ -757,12 +757,19 @@
         if (!Array.isArray(list) || !list.length) return 0;
         const opts = (typeof extraOrOpts === "object" && extraOrOpts !== null) ? extraOrOpts : { extra: Number(extraOrOpts) || 0 };
         const n = list.length;
-        const fromMode = opts.from || "start";
+        const fromMode = opts.from || (slide && (slide.staggerDirection || slide.stagger_direction)) || "start";
         const rawStep = opts.step != null ? A.staggerStep(opts.step) : A.staggerStep("list");
         const baseStep = +(rawStep + pacing.stepGap).toFixed(4);
         const baseAt = opts.at != null ? opts.at : A.at(role, 0, opts.extra || 0);
         const dimPrev = opts.dimPrevious != null ? Boolean(opts.dimPrevious) : pacing.dimPrevious;
         const dimTo = opts.dimTo ?? 0.54;
+        let randOrder = null;
+        if (fromMode === "random" && n > 1 && S.fx && S.fx.rngFor) {
+          const r = S.fx.rngFor(`${slide._seed || "stag"}:${n}:${role}`);
+          randOrder = Array.from({ length: n }, (_, k) => ({ k, w: r() }))
+            .sort((a, b) => a.w - b.w)
+            .map((x) => x.k);
+        }
         let maxEnd = baseAt;
         const resolvedNodes = [];
         for (let i = 0; i < n; i += 1) {
@@ -770,6 +777,7 @@
           if (fromMode === "end") orderIdx = (n - 1) - i;
           else if (fromMode === "center") orderIdx = Math.abs(i - (n - 1) / 2);
           else if (fromMode === "edges") orderIdx = Math.min(i, (n - 1) - i);
+          else if (fromMode === "random" && randOrder) orderIdx = randOrder.indexOf(i);
           const frac = n > 1 ? orderIdx / (n - 1) : 0;
           const curved = opts.curve === "ease-out" ? Math.sqrt(frac) * (n - 1) : orderIdx;
           const itemAt = +(baseAt + curved * baseStep).toFixed(4);
@@ -1181,6 +1189,8 @@
     const layout = (slide.layout || "SLIDE").toUpperCase();
     stage.className = "layout-" + layout.toLowerCase() + (isTrans ? " stage-transparent" : "");
     stage.setAttribute("data-theme-mode", (th.colors && th.colors.isDark === false) ? "light" : "dark");
+    const surfStyle = String(slide.surfaceStyle || slide.surface_style || "default").trim().toLowerCase();
+    stage.setAttribute("data-surface", surfStyle || "default");
 
     // background
     const bg = document.createElement("div"); bg.className = "bg"; stage.appendChild(bg);
@@ -1275,6 +1285,7 @@
       if (S.fx.applyMicroMotion) S.fx.applyMicroMotion(content, slide);
       if (S.fx.camera) S.fx.camera(stage, content, slide, A);
       if (S.fx.ambience) S.fx.ambience(stage, slide, A);
+      if (S.fx.stageFrame) S.fx.stageFrame(stage, slide, th);
       S.fx.grain(stage);
     }
     // Optional mascot overlay layer on any slide (in addition to mascot_talk template)
@@ -1382,6 +1393,9 @@
     const trackDur = (slide.visemeTrack && Number(slide.visemeTrack.duration)) || (slide.mascot && slide.mascot.visemeTrack && Number(slide.mascot.visemeTrack.duration)) || 0;
     const baseMin = +slide.duration ? +slide.duration : Math.max(th.clip.min, sayDur || 0, trackDur || 0);
     S._dur = Math.max(baseMin, ent + th.clip.hold);
+    if (!isTrans && S.fx && S.fx.outro) {
+      S.fx.outro(stage, content, slide, th, S._dur);
+    }
     S._lastCueIdx = -1;
     S._liveLoop = Boolean(opts.liveLoop || S._liveLoop);
     S.seek(0);

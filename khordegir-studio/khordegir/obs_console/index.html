@@ -38,6 +38,12 @@
           حالت تمرکز (F)
         </button>
 
+        <button id="btnOpenRecordingStudio" type="button" class="btn btn-amber" title="باز کردن استودیو ضبط هر اسلاید، اصلاح خطا (Punch-In) و مونتاژ نهایی">
+          🎬 استودیو ضبط و مونتاژ
+        </button>
+
+        <span id="obsRecCoverageBadge" class="ws-badge ws-standalone mono-num" title="تعداد اسلایدهای ضبط‌شده پروژه">۰ / ۰ اسلاید</span>
+
         <button id="btnOpenExport" type="button" class="btn btn-amber-outline">
           خروجی بستهٔ آفلاین OBS
         </button>
@@ -79,6 +85,14 @@
               <button id="btnModeSplit" type="button" class="view-tab" data-view="split">ترکیبی</button>
             </div>
 
+            <span id="prompterStatsPill" class="timer-pill prompter-stats-pill mono-num" title="تعداد کلمات و زمان تخمینی خوانش (۱۴۰ کلمه/دقیقه)">
+              ۰ کلمه · ۰۰:۰۰
+            </span>
+
+            <button id="btnToggleInlineEdit" type="button" class="btn btn-sm btn-ghost" title="ویرایش سریع متن اسلاید جاری (ذخیره مستقیم در video.yaml)">
+              ✎ ویرایش متن
+            </button>
+
             <span class="timer-pill">
               <span class="timer-lbl">تایمر پرده:</span>
               <strong id="actTimer" class="mono-num">۰۰:۰۰</strong>
@@ -93,6 +107,19 @@
 
         <!-- Next Step Hint -->
         <div id="nextCueBar" class="next-cue-bar">در حال آماده‌سازی...</div>
+
+        <!-- Inline Script Quick-Edit Drawer -->
+        <div id="inlineEditDrawer" class="inline-edit-drawer hidden">
+          <div class="inline-edit-head">
+            <strong>ویرایش سریع متن گفتار این اسلاید (ذخیره در video.yaml)</strong>
+            <span id="inlineEditStatus" class="muted-hint"></span>
+          </div>
+          <textarea id="inlineScriptInput" class="inline-edit-textarea" dir="rtl" rows="3" placeholder="متن گفتار اسلاید..."></textarea>
+          <div class="btn-row">
+            <button id="btnSaveInlineScript" type="button" class="btn btn-sm btn-amber">✓ ذخیره در YAML و بروزرسانی پرامپتر</button>
+            <button id="btnCancelInlineEdit" type="button" class="btn btn-sm btn-ghost">انصراف</button>
+          </div>
+        </div>
 
         <!-- Graceful Standalone Fallback Banner -->
         <div id="fallbackBanner" class="fallback-banner hidden" role="status">
@@ -117,6 +144,7 @@
               <span class="guide-line"></span>
             </div>
             <div id="prompterText" class="prompter-text"></div>
+            <div id="perfLiveHud" class="perf-live-hud hidden" role="status" aria-live="polite"></div>
 
             <div id="countdownOverlay" class="countdown-overlay hidden" role="status" aria-live="polite">
               <div class="countdown-box">
@@ -159,6 +187,7 @@
           <div class="secondary-actions">
             <div class="control-group">
               <button id="btnAutoScroll" type="button" class="btn btn-sm">▶ اسکرول خودکار</button>
+              <button id="btnVoiceSync" type="button" class="btn btn-sm" title="اسکرول هوشمند بر اساس بلندی صدای میکروفن شما (هنگام مکث متوقف می‌شود)">🎙️ همگام با صدا</button>
               <button id="btnSpeedDown" type="button" class="btn btn-sm" title="کاهش سرعت (↑)">سرعت −</button>
               <span id="speedReadout" class="readout mono-num" dir="ltr">1.2x</span>
               <button id="btnSpeedUp" type="button" class="btn btn-sm" title="افزایش سرعت (↓)">سرعت +</button>
@@ -168,10 +197,39 @@
               <button id="btnFontDown" type="button" class="btn btn-sm" title="کوچک کردن فونت (-)">فونت −</button>
               <span id="fontReadout" class="readout mono-num" dir="ltr">۴۶px</span>
               <button id="btnFontUp" type="button" class="btn btn-sm" title="بزرگ کردن فونت (+)">فونت +</button>
+              <button id="btnLhDown" type="button" class="btn btn-sm" title="فشرده‌تر کردن فاصله خطوط">خط −</button>
+              <span id="lhReadout" class="readout mono-num" dir="ltr">1.75</span>
+              <button id="btnLhUp" type="button" class="btn btn-sm" title="بازتر کردن فاصله خطوط">خط +</button>
               <button id="btnMirror" type="button" class="btn btn-sm" title="آینه افقی (M)">آینه (M)</button>
             </div>
 
             <div class="control-group">
+              <label class="field-inline compact" title="تم رنگی تله‌پرامپتر">
+                <span>تم:</span>
+                <select id="prompterThemeSelect" class="select-input compact">
+                  <option value="oled-dark">مشکی OLED استودیو</option>
+                  <option value="amber-studio">کنتراست کهربایی (Amber)</option>
+                  <option value="high-contrast">کنتراست مطلق (مشکی/سفید)</option>
+                  <option value="paper-day">کاغذ روشن (Daylight)</option>
+                  <option value="chroma-green">پرده سبز (Chroma Key)</option>
+                </select>
+              </label>
+
+              <label class="field-inline compact" title="محل خط تمرکز مطالعه">
+                <span>خط تمرکز:</span>
+                <select id="guidePosSelect" class="select-input compact">
+                  <option value="upper">یک‌سوم بالا (لنز دوربین)</option>
+                  <option value="top">بالای کادر</option>
+                  <option value="center">وسط صفحه</option>
+                </select>
+              </label>
+
+              <label class="field-inline compact" title="عرض ستون متن پرامپتر">
+                <span>عرض:</span>
+                <input id="textWidthRange" type="range" min="55" max="100" step="1" value="88" style="width:68px;accent-color:var(--amber)">
+                <span id="widthReadout" class="mono-num" dir="ltr">88%</span>
+              </label>
+
               <label class="field-inline compact">
                 <span>شمارش معکوس:</span>
                 <select id="countdownSelect" class="select-input compact">
@@ -187,14 +245,227 @@
               </label>
             </div>
           </div>
+
         </div>
+
+        <!-- Inline OBS Performance, Retake & Punch-In Studio Deck (Teleprompter stays unblocked above) -->
+        <section id="obsPerformanceDeck" class="perf-deck" aria-label="استودیو ضبط و بازضبط اسلاید در OBS">
+          <div class="perf-deck-head">
+            <div class="perf-deck-title-group">
+              <h2>استودیو اجرا، بازضبط و اصلاح زنده</h2>
+              <span class="sep" aria-hidden="true">·</span>
+              <span id="perfDeckSummary" class="perf-deck-summary mono-num">اسلاید ۱ · ۰ برداشت</span>
+            </div>
+            <div class="perf-deck-head-actions">
+              <button id="perfBtnOpenStitch" type="button" class="btn btn-sm btn-amber-outline">🎬 مونتاژ و خروجی نهایی</button>
+              <button id="perfBtnToggleDeck" type="button" class="btn btn-sm btn-ghost" aria-expanded="true">بستن پنل ▴</button>
+            </div>
+          </div>
+
+          <div id="perfDeckBody" class="perf-deck-body">
+            <!-- Quick Slide Jump Strip (click any slide to re-record or review takes with Teleprompter synced) -->
+            <div id="perfSlideStrip" class="perf-slide-strip" aria-label="انتخاب سریع اسلاید برای ضبط یا بازضبط"></div>
+
+            <!-- Live Capture & Quick Retake Controls -->
+            <div class="perf-record-bar">
+              <button id="perfBtnRecordTake" type="button" class="btn btn-sm perf-btn-rec">● ضبط برداشت جدید [R]</button>
+              <button id="perfBtnQuickRetake" type="button" class="btn btn-sm btn-secondary" title="ریست اسکرول پرامپتر و شروع فوری برداشت تازه">↺ بازضبط فوری [Shift+R]</button>
+              <button id="perfBtnFlagMistake" type="button" class="btn btn-sm" title="علامت‌گذاری لحظه خطا حین ضبط یا پخش">🚩 علامت خطا [X]</button>
+
+              <span id="perfLiveTimer" class="perf-timer mono-num" dir="ltr">00:00.0</span>
+              <div class="perf-vu-track" title="سطح صدای ورودی میکروفن"><div id="perfVuFill" class="perf-vu-fill"></div></div>
+
+              <select id="perfCaptureMode" class="select-input compact" aria-label="نوع ضبط">
+                <option value="audio">🎙️ میکروفون</option>
+                <option value="video">📹 دوربین + صدا</option>
+              </select>
+              <select id="perfCountdownSel" class="select-input compact" aria-label="شمارش معکوس ضبط">
+                <option value="0">بی‌مکث</option>
+                <option value="2" selected>۲ث آماده</option>
+                <option value="3">۳ث آماده</option>
+              </select>
+              <label class="btn btn-sm btn-ghost" style="cursor:pointer;">
+                📁 آپلود
+                <input id="perfUploadInput" type="file" accept="audio/*,video/*" style="display:none;">
+              </label>
+            </div>
+
+            <div class="perf-options-row">
+              <label class="check-inline">
+                <input id="perfChkAutoScrollRec" type="checkbox" checked>
+                <span>اسکرول خودکار پرامپتر هنگام ضبط</span>
+              </label>
+              <label class="check-inline">
+                <input id="perfChkAutoAdvance" type="checkbox">
+                <span>پرش خودکار به اسلاید بعدی پس از ذخیره (خاموش = ماندن برای برداشت‌های بیشتر)</span>
+              </label>
+            </div>
+
+            <!-- Live Performance BGM & Viral YouTuber SFX Strip -->
+            <div id="perfLiveAudioBar" class="perf-live-audio-bar">
+              <div class="perf-bgm-row">
+                <button id="perfBtnBgmToggle" type="button" class="btn btn-sm perf-btn-bgm" title="پخش/محو تدریجی موزیک پس‌زمینه حین ضبط یا پیش‌نمایش [B]">
+                  🎵 موزیک پس‌زمینه [B]
+                </button>
+                <select id="perfBgmSelect" class="select-input compact" aria-label="انتخاب موزیک پس‌زمینه" style="max-width:220px;">
+                  <option value="track:bgm-podcast-warm">گرمای پادکست استودیو</option>
+                </select>
+                <label class="field-inline compact" title="شدت صدای موزیک پس‌زمینه">
+                  <span>صدا:</span>
+                  <input id="perfBgmVolRange" type="range" min="5" max="100" step="1" value="28" style="width:74px;accent-color:#38bdf8;">
+                  <span id="perfBgmVolReadout" class="mono-num" dir="ltr">28%</span>
+                </label>
+                <label class="field-inline compact" title="مدت محو ورودی/خروجی موزیک (ثانیه)">
+                  <span>فید:</span>
+                  <input id="perfBgmFadeInp" type="number" dir="ltr" min="0" max="6" step="0.2" value="1.2" class="perf-trim-inp mono-num" style="width:50px;">
+                </label>
+                <label class="btn btn-sm btn-ghost" style="cursor:pointer;" title="آپلود فایل موزیک MP3/WAV یا افکت صوتی اختصاصی">
+                  📁 آپلود موزیک/افکت
+                  <input id="perfAudioLibUploadInput" type="file" accept=".mp3,.wav,.m4a,.ogg,.flac,.aac,.webm,audio/*" style="display:none;">
+                </label>
+                <span id="perfLiveCuesReadout" class="perf-muted-label mono-num"></span>
+              </div>
+              <div id="perfLiveSfxPads" class="perf-live-sfx-pads" aria-label="پدهای افکت صوتی سریع یوتیوبی حین ضبط"></div>
+            </div>
+
+            <video id="perfCamPreview" class="perf-cam-preview hidden" muted playsinline autoplay></video>
+            <div id="perfStatusText" class="perf-status-text hidden" role="status"></div>
+
+            <!-- Waveform & Surgical Punch-In Zone -->
+            <div class="perf-wave-panel">
+              <div class="perf-wave-toolbar">
+                <div class="perf-wave-tools-left">
+                  <button id="perfBtnPlayTake" type="button" class="btn btn-sm" disabled>▶ پخش از مکان‌نما</button>
+                  <button id="perfBtnAuditionPre" type="button" class="btn btn-sm btn-ghost" disabled title="شنیدن ۲.۵ ثانیه قبل از مکان‌نما برای تنظیم لحن">🎧 شنیدن قبل خطا</button>
+                  <span id="perfCursorReadout" class="perf-muted-label mono-num" dir="ltr">مکان‌نما: 00:00.0</span>
+                </div>
+                <div class="perf-wave-tools-right">
+                  <select id="perfPunchModeSel" class="select-input compact" aria-label="روش اصلاح خطا">
+                    <option value="from_cursor">از مکان‌نما تا آخر (From Cursor)</option>
+                    <option value="replace_range">جایگزینی بازه خطا (Replace Range)</option>
+                  </select>
+                  <label class="field-inline compact">
+                    <span>شروع:</span>
+                    <input id="perfPunchStartInp" type="number" dir="ltr" step="0.1" min="0" value="0" class="perf-trim-inp mono-num">
+                  </label>
+                  <label id="perfPunchEndWrap" class="field-inline compact hidden">
+                    <span>پایان:</span>
+                    <input id="perfPunchEndInp" type="number" dir="ltr" step="0.1" min="0.2" value="2" class="perf-trim-inp mono-num">
+                  </label>
+                  <label class="check-inline" title="پخش ۲.۵ ثانیه قبل از مکان‌نما قبل از شروع خودکار ضبط">
+                    <input id="perfChkPreRoll" type="checkbox" checked>
+                    <span>پیش‌شنوایی ۲.۵ث</span>
+                  </label>
+                  <button id="perfBtnPunchIn" type="button" class="btn btn-sm btn-amber" disabled>🔁 ضبط اصلاحی از اینجا [P]</button>
+                </div>
+              </div>
+
+              <canvas id="perfWaveCanvas" class="perf-wave-canvas" width="900" height="82"></canvas>
+              <div id="perfMarkersRow" class="perf-markers-row"></div>
+              <audio id="perfAudioPlayer" class="perf-media-player hidden" controls></audio>
+              <video id="perfVideoPlayer" class="perf-media-player hidden" controls style="max-height:170px;background:#000;"></video>
+            </div>
+
+            <!-- Kdenlive-Style Multi-Track NLE Timeline Editor -->
+            <div id="nleTimelinePanel" class="nle-panel" aria-label="تایم‌لاین تدوین چندلایه مثل Kdenlive">
+              <div class="nle-toolbar">
+                <div class="nle-tools-group">
+                  <strong class="nle-brand-title">🎞 تایم‌لاین تدوین چندلایه (NLE)</strong>
+                  <button id="nleBtnSelectTool" type="button" class="btn btn-sm btn-active" title="ابزار انتخاب، جابه‌جایی و کشیدن لبه‌های کلیپ [V]">🖱️ انتخاب [V]</button>
+                  <button id="nleBtnRazorTool" type="button" class="btn btn-sm" title="تیغ برش (Razor Blade) — کلیک روی کلیپ برای کات دو تکه [C]">✂️ تیغ کات [C]</button>
+                  <button id="nleBtnSplitAtCursor" type="button" class="btn btn-sm btn-ghost" disabled title="برش کلیپِ زیر مکان‌نما به دو بخش">✂ کات روی خط</button>
+                  <button id="nleBtnDeleteClip" type="button" class="btn btn-sm btn-ghost" disabled title="حذف کلیپ انتخاب‌شده از تایم‌لاین">🗑 حذف</button>
+                  <label class="check-inline" title="با حذف یک قطعه، کلیپ‌های بعدی خودکار به جلو کشیده شوند">
+                    <input id="nleChkRippleDelete" type="checkbox">
+                    <span>حذف پیوسته</span>
+                  </label>
+                </div>
+
+                <div class="nle-tools-group">
+                  <button id="nleBtnPlayMix" type="button" class="btn btn-sm btn-secondary" disabled>▶ پخش تدوین زنده</button>
+                  <button id="nleBtnZoomOut" type="button" class="btn btn-sm btn-ghost" title="کوچک‌نمایی تایم‌لاین">🔍−</button>
+                  <span id="nleZoomLabel" class="perf-muted-label mono-num" dir="ltr">1x</span>
+                  <button id="nleBtnZoomIn" type="button" class="btn btn-sm btn-ghost" title="بزرگ‌نمایی تایم‌لاین">🔍+</button>
+                </div>
+              </div>
+
+              <div class="nle-add-row">
+                <button id="nleBtnAddBgm" type="button" class="btn btn-sm" disabled>+ 🎵 افزودن موزیک روی مکان‌نما</button>
+                <div class="nle-sfx-add-group">
+                  <select id="nleAddSfxSel" class="select-input compact" aria-label="انتخاب افکت صوتی برای تایم‌لاین"></select>
+                  <button id="nleBtnAddSfx" type="button" class="btn btn-sm" disabled>+ 💥 افزودن افکت اینجا</button>
+                </div>
+                <button id="nleBtnAutoJumpCut" type="button" class="btn btn-sm btn-jumpcut" disabled title="شناسایی و کات غیرمخرب مکث‌ها و سکوت‌های بیش از ۰.۵ ثانیه روی لایه V1">⚡ حذف خودکار مکث‌ها</button>
+                <div class="nle-render-group">
+                  <span id="nleMixStatusBadge" class="perf-muted-label"></span>
+                  <select id="nleVoicePresetSel" class="select-input compact" aria-label="پریست بهینه‌سازی صدای استودیو" title="اکولایزر، کمپرسور و شفاف‌سازی خودکار صدا">
+                    <option value="youtube-crisp">🎙️ صدای شفاف یوتیوبی</option>
+                    <option value="podcast-warm">📻 صدای گرم پادکستی</option>
+                    <option value="clean-denoise">🧹 حذف نویز محیط</option>
+                    <option value="raw">صدای خام</option>
+                  </select>
+                  <button id="nleBtnRevertRaw" type="button" class="btn btn-sm btn-ghost hidden" disabled title="لغو میکس و بازگشت دقیق به فایل ضبط خام اولیه">↺ بازگشت به خام</button>
+                  <button id="nleBtnRenderMix" type="button" class="btn btn-sm btn-amber" disabled title="رندر نهایی با FFmpeg (بهینه‌سازی صدا + فید این/اوت نرم + کاهش خودکار موزیک + افکت‌ها)">🎬 اعمال تدوین نهایی (FFmpeg)</button>
+                </div>
+              </div>
+
+              <canvas id="nleCanvas" class="nle-canvas" height="190"></canvas>
+
+              <div id="nleInspector" class="nle-inspector">
+                <div id="nleInspEmpty" class="perf-muted-label">
+                  روی هر قطعه در تایم‌لاین کلیک کنید تا فید ورودی/خروجی، ولوم یا قطع صدا را تنظیم کنید؛ یا با ابزار تیغ [C] موزیک/صدا را کات بزنید.
+                </div>
+                <div id="nleInspFields" class="nle-insp-fields hidden">
+                  <strong id="nleInspTitle" class="nle-insp-title">—</strong>
+                  <label class="field-inline compact">
+                    <span>شروع (ث):</span>
+                    <input id="nleInspStart" type="number" dir="ltr" min="0" step="0.1" class="perf-trim-inp mono-num">
+                  </label>
+                  <label class="field-inline compact">
+                    <span>مدت (ث):</span>
+                    <input id="nleInspDur" type="number" dir="ltr" min="0.2" step="0.1" class="perf-trim-inp mono-num">
+                  </label>
+                  <label class="field-inline compact">
+                    <span>فید ورود (ث):</span>
+                    <input id="nleInspFadeIn" type="number" dir="ltr" min="0" max="8" step="0.1" class="perf-trim-inp mono-num">
+                  </label>
+                  <label class="field-inline compact">
+                    <span>فید خروج (ث):</span>
+                    <input id="nleInspFadeOut" type="number" dir="ltr" min="0" max="8" step="0.1" class="perf-trim-inp mono-num">
+                  </label>
+                  <label class="field-inline compact">
+                    <span>صدا%:</span>
+                    <input id="nleInspVol" type="range" min="0" max="150" step="5" style="width:70px;accent-color:var(--amber);">
+                  </label>
+                  <label id="nleInspDuckWrap" class="field-inline compact" title="کم‌شدن خودکار موزیک هنگام صحبت گوینده (Sidechain Ducking)">
+                    <span>کاهش زیر صدا%:</span>
+                    <input id="nleInspDuck" type="range" min="0" max="90" step="5" style="width:70px;accent-color:#38bdf8;">
+                  </label>
+                  <label class="check-inline">
+                    <input id="nleInspMute" type="checkbox">
+                    <span>بی‌صدا (Mute)</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Unlimited Takes Rack for Current Slide -->
+            <div class="perf-takes-section">
+              <div class="perf-takes-head">
+                <strong id="perfTakesCountLabel">برداشت‌های این اسلاید</strong>
+                <span class="perf-muted-label">بارها ضبط کنید، یادداشت بگذارید و بهترین برداشت را ★ فعال کنید</span>
+              </div>
+              <div id="perfTakesRack" class="perf-takes-rack"></div>
+            </div>
+          </div>
+        </section>
 
         <!-- Act Timeline -->
         <div class="timeline-section">
           <div class="timeline-head">
             <span id="totalRecordedLabel">مجموع ضبط‌شده: ۰۰:۰۰</span>
             <span class="shortcuts-hint">
-              کلیدها: PageDown / ← جلو · PageUp / → عقب · Space اسکرول · ↑/↓ سرعت · M آینه · O نمای کلی · F تمرکز · F9 اول پرده
+              کلیدها: PageDown / ← جلو · PageUp / → عقب · R ضبط اسلاید · Shift+R بازضبط فوری · B موزیک · 1..6 افکت · V انتخاب · C تیغ کات · P اصلاح · X علامت خطا
             </span>
           </div>
           <div id="actTimeline" class="act-timeline"></div>

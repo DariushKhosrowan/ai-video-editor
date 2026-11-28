@@ -44,6 +44,7 @@
         </div>
         <span id="dirtyBadge" class="dirty-badge hidden" data-i18n="unsaved">تغییرات ذخیره نشده</span>
         <button id="btnSave" type="button" class="btn btn-primary" data-i18n="saveYaml" disabled>ذخیره video.yaml</button>
+        <button id="btnOpenRecordingStudio" type="button" class="btn btn-amber" data-i18n="recordingStudio" title="ضبط هر اسلاید، اصلاح خطا (Punch-In) و مونتاژ نهایی با FFmpeg">🎬 استودیو ضبط و مونتاژ</button>
         <button id="btnSendLive" type="button" class="btn btn-live" data-i18n="sendLive" title="پخش فوری این اسلاید روی OBS Browser Source">📡 ارسال زنده OBS</button>
         <a id="linkObs" href="/obs/" class="btn btn-amber-outline" data-i18n="obsConsole">کنسول OBS و پرامپتر</a>
         <button id="btnOpenGuide" type="button" class="btn btn-ghost" data-i18n="guide" title="راهنمای کامل استودیو، میکروفن و ارسال به OBS">📖 راهنما</button>
@@ -204,6 +205,11 @@
       </p>
 
       <div class="style-grid">
+        <label class="field-group" style="grid-column:1 / -1">
+          <span>کیت برند یک‌کلیکی (Brand Kit — تم + حرکت + لوگو + زیرنویس + عروسک)</span>
+          <select id="projBrandKitSelect" class="select-ctrl"></select>
+        </label>
+
         <label class="field-group">
           <span>تم بصری کل ویدیو</span>
           <select id="projThemeSelect" class="select-ctrl"></select>
@@ -217,6 +223,26 @@
         <label class="field-group">
           <span>ترنزیشن پیش‌فرض بین اسلایدها</span>
           <select id="projTransitionSelect" class="select-ctrl"></select>
+        </label>
+
+        <label class="field-group">
+          <span>انیمیشن خروج پیش‌فرض (Outro)</span>
+          <select id="projOutroSelect" class="select-ctrl"></select>
+        </label>
+
+        <label class="field-group">
+          <span>سبک بصری کارت و قاب (Surface)</span>
+          <select id="projSurfaceSelect" class="select-ctrl"></select>
+        </label>
+
+        <label class="field-group">
+          <span>قاب و وینیت سینمایی (Stage Frame)</span>
+          <select id="projFrameSelect" class="select-ctrl"></select>
+        </label>
+
+        <label class="field-group">
+          <span>جهت ترتیب ورود آیتم‌ها (Stagger)</span>
+          <select id="projStaggerDirSelect" class="select-ctrl"></select>
         </label>
 
         <label class="field-group">

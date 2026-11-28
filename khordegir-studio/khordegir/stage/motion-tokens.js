@@ -1801,7 +1801,53 @@
     captionsStudio: "زیرنویس و کارائوکه",
     exportStudio: "خروجی و صدا (SFX)",
     timelineToggle: "تایم‌لاین",
+    recordingStudio: "🎬 استودیو ضبط و مونتاژ",
+    outroLabel: "انیمیشن خروج اسلاید (Outro)",
+    surfaceLabel: "سبک بصری کارت و قاب (Surface)",
+    frameLabel: "قاب و وینیت سینمایی (Frame)",
+    staggerDirLabel: "جهت ترتیب ورود آیتم‌ها",
   });
+  Object.assign(EDITOR_I18N.en, {
+    recordingStudio: "🎬 Recording & Stitch Studio",
+    outroLabel: "Slide Exit Animation (Outro)",
+    surfaceLabel: "Card & Frame Surface Style",
+    frameLabel: "Studio Frame & Vignette",
+    staggerDirLabel: "Stagger Reveal Direction",
+  });
+
+  /* Studio Animation Pro: Outro Exit Presets, Stagger Directions, Surface Styles & Frame Overlays */
+  const OUTRO_PRESETS = {
+    none:            { label: "بدون انیمیشن خروج (ثابت تا پایان)", labelEn: "None (Hold)",        dur: 0.0 },
+    "fade-out":      { label: "محو نرم پایانی (Soft Fade Out)",      labelEn: "Soft Fade Out",      dur: 0.45 },
+    "slide-out-ltr": { label: "خروج لغزشی به چپ (Slide Exit)",      labelEn: "Slide Exit LTR",     dur: 0.48 },
+    "zoom-out-soft": { label: "زوم‌آوت سینمایی نرم (Zoom Out)",     labelEn: "Soft Zoom Out",      dur: 0.50 },
+    "curtain-close": { label: "بسته‌شدن پرده صحنه (Curtain Close)",  labelEn: "Curtain Close",      dur: 0.52 },
+    "blur-dissolve": { label: "محو با بلور اپتیکی (Blur Dissolve)",  labelEn: "Blur Dissolve",      dur: 0.50 },
+  };
+
+  const STAGGER_DIRECTIONS = {
+    start:  { label: "از اول به آخر (پیش‌فرض)",        labelEn: "Start to End" },
+    end:    { label: "از آخر به اول (معکوس)",          labelEn: "End to Start" },
+    center: { label: "از مرکز به اطراف (Center Out)",   labelEn: "Center Out" },
+    edges:  { label: "از کناره‌ها به مرکز (Edges In)", labelEn: "Edges In" },
+    random: { label: "تصادفی قطعی (Seeded Random)",    labelEn: "Seeded Random" },
+  };
+
+  const SURFACE_STYLES = {
+    default:  { label: "پیش‌فرض تم (Theme Default)",      labelEn: "Theme Default" },
+    glass:    { label: "شیشه‌ای مات مدرن (Frosted Glass)", labelEn: "Frosted Glass" },
+    elevated: { label: "برجسته با سایه عمیق (Elevated)",  labelEn: "Deep Elevated" },
+    sharp:    { label: "سردبیری لبه‌تیز (Editorial Sharp)", labelEn: "Editorial Sharp" },
+    minimal:  { label: "مینیمال فلت (Clean Minimal)",     labelEn: "Clean Minimal" },
+  };
+
+  const STAGE_FRAMES = {
+    none:               { label: "بدون قاب اضافه (Clean Edge)",      labelEn: "None" },
+    "vignette-soft":    { label: "وینیت سینمایی نرم (Soft Vignette)", labelEn: "Soft Vignette" },
+    "cinema-21x9":      { label: "نوار لترباکس سینمایی (21:9 Cinema)", labelEn: "Cinema 21:9 Bars" },
+    "studio-bezel":     { label: "حاشیه کادر استودیو (Studio Bezel)",  labelEn: "Studio Bezel" },
+    "broadcast-corner": { label: "گوشه‌گیر پخش زنده (Viewfinder)",   labelEn: "Broadcast Viewfinder" },
+  };
 
   /* C4: 6 One-Click Curated YouTuber Brand Kits */
   const BRAND_KITS = {
@@ -1981,6 +2027,10 @@
     BRAND_KITS,
     CAPTION_STYLES,
     PLATFORM_EXPORT_PRESETS,
+    OUTRO_PRESETS,
+    STAGGER_DIRECTIONS,
+    SURFACE_STYLES,
+    STAGE_FRAMES,
     ICON_VAULT,
     EDITOR_I18N,
     MASCOT_PALETTE,

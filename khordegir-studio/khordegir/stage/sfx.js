@@ -36,6 +36,11 @@
     { id: "alert",           cat: "fx",         label: "هشدار خبر فوری",         en: "Breaking Alert",      icon: "🚨", color: "red" },
     { id: "vinyl-stop",      cat: "fx",         label: "توقف صفحه (Record Stop)",en: "Vinyl Record Stop",   icon: "💿", color: "red" },
     { id: "rimshot",         cat: "fx",         label: "ضرب طنز (Rimshot)",      en: "Comedy Rimshot",      icon: "🥁", color: "amber" },
+    { id: "vine-boom",       cat: "impact",     label: "بوم شوکه یوتیوب (Vine Boom)", en: "Vine Boom Slam",  icon: "💣", color: "red" },
+    { id: "dun-dun-dun",     cat: "sting",      label: "تنش دراماتیک (Dun Dun Dun)", en: "Dramatic Dun-Dun-Dun", icon: "🎻", color: "red" },
+    { id: "crickets",        cat: "fx",         label: "جیرجیرک سکوت طنز",        en: "Awkward Crickets",    icon: "🦗", color: "amber" },
+    { id: "airhorn-lite",    cat: "fx",         label: "بوق هیجانی کوتاه",         en: "Hype Airhorn Lite",   icon: "📣", color: "amber" },
+    { id: "sparkle-magic",   cat: "sting",      label: "درخشش جادویی ایده",       en: "Magic Sparkle Chime", icon: "🌟", color: "green" },
   ];
 
   // Auto-matched SFX map for all 40 transitions
@@ -313,6 +318,29 @@
         playTone(ac, vol * 0.68, { freq: 220, endFreq: 110, dur: 0.08, type: "triangle" });
         playTone(ac, vol * 0.68, { freq: 280, endFreq: 130, dur: 0.08, type: "triangle", delay: 0.14 });
         playNoiseSweep(ac, vol * 0.72, { dur: 0.26, f0: 2200, f1: 6400, f2: 1800, q: 1.5, crisp: true, delay: 0.24, peakAt: 0.2 });
+      } else if (kind === "vine-boom") {
+        playTone(ac, vol * 1.0, { freq: 135, endFreq: 26, dur: 0.85, type: "sine", attack: 0.004 });
+        playTone(ac, vol * 0.56, { freq: 265, endFreq: 50, dur: 0.20, type: "triangle", attack: 0.003 });
+        playNoiseSweep(ac, vol * 0.78, { dur: 0.44, f0: 120, f1: 720, f2: 85, q: 1.4, peakAt: 0.12 });
+      } else if (kind === "dun-dun-dun") {
+        playTone(ac, vol * 0.65, { freq: 196.0, endFreq: 192.0, dur: 0.18, type: "sawtooth", attack: 0.008 });
+        playTone(ac, vol * 0.65, { freq: 185.0, endFreq: 181.0, dur: 0.18, type: "sawtooth", delay: 0.22, attack: 0.008 });
+        playTone(ac, vol * 0.78, { freq: 146.83, endFreq: 140.0, dur: 0.58, type: "sawtooth", delay: 0.44, attack: 0.01 });
+        playTone(ac, vol * 0.70, { freq: 73.42, endFreq: 70.0, dur: 0.58, type: "sine", delay: 0.44, attack: 0.01 });
+      } else if (kind === "crickets") {
+        for (let c = 0; c < 3; c += 1) {
+          const baseT = c * 0.36;
+          for (let p = 0; p < 3; p += 1) {
+            playTone(ac, vol * 0.34, { freq: 4200, endFreq: 4350, dur: 0.045, type: "sine", delay: baseT + p * 0.06, attack: 0.003 });
+          }
+        }
+      } else if (kind === "airhorn-lite") {
+        playTone(ac, vol * 0.58, { freq: 523.25, endFreq: 515.0, dur: 0.24, type: "sawtooth", attack: 0.006 });
+        playTone(ac, vol * 0.46, { freq: 659.25, endFreq: 650.0, dur: 0.24, type: "sawtooth", attack: 0.006 });
+      } else if (kind === "sparkle-magic") {
+        [1046.5, 1318.5, 1567.98, 2093.0, 2637.0].forEach((f, i) => {
+          playTone(ac, vol * 0.36, { freq: f, endFreq: f * 1.03, dur: 0.28, type: "sine", delay: i * 0.045, attack: 0.006 });
+        });
       } else {
         playTone(ac, vol * 0.52, { freq: 480 * pitchMod, endFreq: 740, dur: 0.085, type: "sine" });
       }

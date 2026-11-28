@@ -1,6 +1,7 @@
 import express from "express";
 import fs from "node:fs";
 import http from "node:http";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import yaml from "js-yaml";
@@ -15,6 +16,55 @@ import {
   stepsForObs,
 } from "./lib/obsExport.js";
 import { attachLiveHub } from "./lib/liveHub.js";
+import {
+  AUDIO_LIB_EXTS,
+  EXPORT_FORMATS,
+  MAX_RECORDING_BYTES,
+  RECORDING_EXTS,
+  buildPunchInFfmpegArgs,
+  buildPunchInSplitPlan,
+  buildStitchExportFfmpegArgs,
+  buildStitchPlan,
+  computeEffectiveDuration,
+  createTakeId,
+  extractWaveformPeaks,
+  getAudioLibDir,
+  getExportsDir,
+  getRecordingsDir,
+  hydrateManifest,
+  parseResolution,
+  probeMediaFile,
+  readRecordingManifest,
+  runFfmpeg,
+  sanitizeMediaFilename,
+  sanitizeSegmentId,
+  writeRecordingManifest,
+} from "./lib/recordingStudio.js";
+import {
+  BUILTIN_BGM_TRACKS,
+  ensureBuiltinAudioFile,
+} from "./lib/audioSynth.js";
+import {
+  buildNleMixFfmpegArgs,
+  normalizeTimelineForTake,
+} from "./lib/nleTimeline.js";
+import {
+  buildJumpCutVoiceClips,
+  buildVoicePolishFilter,
+  detectSpeechSegments,
+} from "./lib/audioEnhance.js";
+import {
+  buildAssSubtitleFilter,
+  buildProjectCaptions,
+  formatAss,
+  formatSrt,
+} from "./lib/captionsBuilder.js";
+import {
+  createStageRenderSession,
+  resolveSlideAspectFormat,
+} from "./lib/stageRenderer.js";
+
+const BUILTIN_AUDIO_CACHE_DIR = path.join(os.tmpdir(), "khordegir-synth-audio");
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
@@ -387,9 +437,13 @@ app.put(
   }
 );
 
-// Shared pure curve math for browser ESM imports
+// Shared pure math & NLE timeline engines for browser ESM imports
 app.get("/shared/curveMath.js", (req, res) => {
   res.sendFile(path.join(__dirname, "lib", "curveMath.js"));
+});
+
+app.get("/shared/nleTimeline.js", (req, res) => {
+  res.sendFile(path.join(__dirname, "lib", "nleTimeline.js"));
 });
 
 // Live broadcast room state & command endpoints
@@ -544,6 +598,1003 @@ app.get("/projects/:name/img/*", (req, res) => {
   }
   if (!fs.existsSync(target) || !fs.statSync(target).isFile()) {
     return res.status(404).json({ error: "Image not found" });
+  }
+  res.sendFile(target);
+});
+
+/* ---------------------------------------------------------------- Studio Recording, Punch-In & Stitch Export API */
+app.get("/api/projects/:name/recordings", (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const projDir = resolveProjectDir(req.params.name, res);
+  if (!projDir) return;
+  if (!findProjectYaml(projDir)) {
+    return res.status(404).json({ error: "Project not found" });
+  }
+  const manifest = readRecordingManifest(projDir);
+  res.json({ ok: true, manifest: hydrateManifest(manifest, path.basename(projDir), projDir) });
+});
+
+app.post(
+  "/api/projects/:name/recordings/upload",
+  express.raw({ type: "*/*", limit: MAX_RECORDING_BYTES }),
+  async (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    const projDir = resolveProjectDir(req.params.name, res);
+    if (!projDir) return;
+    if (!findProjectYaml(projDir)) {
+      return res.status(404).json({ error: "Project not found" });
+    }
+    const body = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+    if (body.length === 0) {
+      return res.status(400).json({ error: "Empty recording body" });
+    }
+
+    const rawExt = String(req.query.ext || ".webm").trim().toLowerCase();
+    const ext = RECORDING_EXTS.has(rawExt.startsWith(".") ? rawExt : `.${rawExt}`)
+      ? (rawExt.startsWith(".") ? rawExt : `.${rawExt}`)
+      : ".webm";
+    const slideIndex = Math.max(0, Number.parseInt(String(req.query.slideIndex ?? 0), 10) || 0);
+    const stepIndex = Math.max(0, Number.parseInt(String(req.query.stepIndex ?? 0), 10) || 0);
+    const kind = String(req.query.kind || "take") === "patch" ? "patch" : "take";
+    const source = String(req.query.source || "mic").slice(0, 24);
+    const slideTitle = String(req.query.slideTitle || "").slice(0, 120);
+    const durationHintSec = Math.max(0, Number(req.query.durationHintSec) || 0);
+    let parsedMarkers = [];
+    if (req.query.markers) {
+      try {
+        const arr = JSON.parse(String(req.query.markers));
+        if (Array.isArray(arr)) parsedMarkers = arr.slice(0, 60);
+      } catch {
+        parsedMarkers = [];
+      }
+    }
+    let parsedLiveCues = null;
+    const rawLiveCues = req.headers["x-live-cues"]
+      ? Buffer.from(String(req.headers["x-live-cues"]), "base64").toString("utf8")
+      : (req.query.liveCues ? String(req.query.liveCues) : "");
+    if (rawLiveCues) {
+      try {
+        const obj = JSON.parse(rawLiveCues);
+        if (obj && typeof obj === "object") parsedLiveCues = obj;
+      } catch {
+        parsedLiveCues = null;
+      }
+    }
+
+    const recDir = getRecordingsDir(projDir);
+    fs.mkdirSync(recDir, { recursive: true });
+
+    const takeId = createTakeId(kind === "patch" ? "patch" : `s${slideIndex + 1}`);
+    const filename = sanitizeMediaFilename(`${takeId}${ext}`);
+    const targetFile = filename ? safeResolveInside(recDir, [filename]) : null;
+    if (!targetFile) {
+      return res.status(400).json({ error: "Invalid recording filename" });
+    }
+
+    atomicWriteBytes(targetFile, body);
+    const probe = await probeMediaFile(targetFile, durationHintSec);
+    const peaks = await extractWaveformPeaks(targetFile, 120);
+
+    const manifest = readRecordingManifest(projDir);
+    const projSlug = encodeURIComponent(path.basename(projDir));
+
+    // Punch-In Auto-Splice if kind === "patch" targeting an existing take
+    if (kind === "patch" && req.query.targetTakeId) {
+      const targetId = sanitizeSegmentId(req.query.targetTakeId);
+      const origTake = targetId ? manifest.takes.find((t) => t.id === targetId) : null;
+      const origSafe = origTake ? sanitizeMediaFilename(origTake.filename) : null;
+      const origFile = origSafe ? safeResolveInside(recDir, [origSafe]) : null;
+
+      if (origTake && origFile && fs.existsSync(origFile)) {
+        const punchStartSec = Math.max(0, Number(req.query.punchStartSec) || 0);
+        const punchEndSec = req.query.punchEndSec != null && req.query.punchEndSec !== ""
+          ? Number(req.query.punchEndSec)
+          : null;
+        const punchMode = String(req.query.punchMode || "from_cursor") === "replace_range"
+          ? "replace_range"
+          : "from_cursor";
+
+        const splitPlan = buildPunchInSplitPlan({
+          origDurationSec: origTake.durationSec || probe.durationSec,
+          punchStartSec,
+          punchEndSec,
+          replaceDurationSec: Math.max(0.15, probe.durationSec || durationHintSec || 1),
+          mode: punchMode,
+          crossfadeSec: 0.04,
+        });
+
+        const includeVideo = Boolean(origTake.hasVideo && probe.hasVideo);
+        const hasAudio = Boolean((origTake.hasAudio !== false) && (probe.hasAudio !== false));
+        const patchedId = createTakeId(`s${origTake.slideIndex + 1}_patch`);
+        const outExt = includeVideo ? ".mp4" : ".webm";
+        const patchedFilename = `${patchedId}${outExt}`;
+        const patchedFile = safeResolveInside(recDir, [patchedFilename]);
+
+        const args = buildPunchInFfmpegArgs({
+          origFile,
+          replaceFile: targetFile,
+          outputFile: patchedFile,
+          plan: splitPlan,
+          includeVideo,
+          hasAudio,
+          width: origTake.width || 1280,
+          height: origTake.height || 720,
+        });
+        await runFfmpeg(args);
+
+        const patchedProbe = await probeMediaFile(patchedFile);
+        const patchedPeaks = await extractWaveformPeaks(patchedFile, 120);
+        const slideTakes = manifest.takes.filter((t) => Number(t.slideIndex) === Number(origTake.slideIndex));
+        const patchedTake = {
+          id: patchedId,
+          slideIndex: origTake.slideIndex,
+          stepIndex: origTake.stepIndex || 0,
+          slideTitle: origTake.slideTitle || slideTitle,
+          takeNumber: slideTakes.length + 1,
+          filename: patchedFilename,
+          rawFilename: patchedFilename,
+          hasMix: false,
+          source: origTake.source || source,
+          durationSec: patchedProbe.durationSec || splitPlan.totalEstimatedSec,
+          trimIn: 0,
+          trimOut: patchedProbe.durationSec || splitPlan.totalEstimatedSec,
+          hasVideo: patchedProbe.hasVideo,
+          hasAudio: patchedProbe.hasAudio,
+          width: patchedProbe.width,
+          height: patchedProbe.height,
+          peaks: patchedPeaks,
+          markers: (origTake.markers || []).filter((m) => Number(m.t) < punchStartSec),
+          timeline: normalizeTimelineForTake({
+            durationSec: patchedProbe.durationSec || splitPlan.totalEstimatedSec,
+            trimIn: 0,
+            trimOut: patchedProbe.durationSec || splitPlan.totalEstimatedSec,
+          }, null),
+          approved: true,
+          patchedFromTakeId: origTake.id,
+          patchInfo: { punchMode, punchStartSec, punchEndSec, patchFile: filename },
+          createdAt: new Date().toISOString(),
+        };
+        manifest.takes.push(patchedTake);
+        manifest.activeTakeBySlide[String(origTake.slideIndex)] = patchedTake.id;
+        writeRecordingManifest(projDir, manifest);
+        const hydrated = hydrateManifest(manifest, path.basename(projDir), projDir);
+
+        return res.status(201).json({
+          ok: true,
+          take: {
+            ...patchedTake,
+            effectiveSec: computeEffectiveDuration(patchedTake),
+            mediaUrl: `/api/projects/${projSlug}/recordings/media/${encodeURIComponent(patchedTake.filename)}`,
+          },
+          manifest: hydrated,
+        });
+      }
+    }
+
+    const slideTakes = manifest.takes.filter((t) => Number(t.slideIndex) === slideIndex);
+    const newTake = {
+      id: takeId,
+      slideIndex,
+      stepIndex,
+      slideTitle,
+      takeNumber: slideTakes.length + 1,
+      filename,
+      rawFilename: filename,
+      hasMix: false,
+      source,
+      durationSec: probe.durationSec,
+      trimIn: 0,
+      trimOut: probe.durationSec,
+      hasVideo: probe.hasVideo,
+      hasAudio: probe.hasAudio,
+      width: probe.width,
+      height: probe.height,
+      peaks,
+      markers: parsedMarkers,
+      timeline: normalizeTimelineForTake({
+        durationSec: probe.durationSec,
+        trimIn: 0,
+        trimOut: probe.durationSec,
+      }, parsedLiveCues),
+      approved: req.query.setActive !== "0",
+      createdAt: new Date().toISOString(),
+    };
+    manifest.takes.push(newTake);
+    if (req.query.setActive !== "0" || !manifest.activeTakeBySlide[String(slideIndex)]) {
+      manifest.activeTakeBySlide[String(slideIndex)] = newTake.id;
+    }
+    writeRecordingManifest(projDir, manifest);
+    const hydrated = hydrateManifest(manifest, path.basename(projDir), projDir);
+
+    res.status(201).json({
+      ok: true,
+      take: {
+        ...newTake,
+        effectiveSec: computeEffectiveDuration(newTake),
+        mediaUrl: `/api/projects/${projSlug}/recordings/media/${encodeURIComponent(newTake.filename)}`,
+      },
+      manifest: hydrated,
+    });
+  }
+);
+
+app.patch("/api/projects/:name/recordings/:takeId", express.json({ limit: "2mb" }), async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const projDir = resolveProjectDir(req.params.name, res);
+  if (!projDir) return;
+  const takeId = sanitizeSegmentId(req.params.takeId);
+  if (!takeId) return res.status(400).json({ error: "Invalid take ID" });
+
+  const manifest = readRecordingManifest(projDir);
+  const take = manifest.takes.find((t) => t.id === takeId);
+  if (!take) return res.status(404).json({ error: "Take not found" });
+
+  const body = req.body && typeof req.body === "object" ? req.body : {};
+  const recDir = getRecordingsDir(projDir);
+
+  if (body.revertRaw === true && take.rawFilename) {
+    const rawSafe = sanitizeMediaFilename(take.rawFilename);
+    const rawFile = recDir && rawSafe ? safeResolveInside(recDir, [rawSafe]) : null;
+    if (!rawFile || !fs.existsSync(rawFile)) {
+      return res.status(404).json({ error: "فایل خام اصلی پیدا نشد" });
+    }
+    if (take.filename && take.filename !== take.rawFilename) {
+      const oldSafe = sanitizeMediaFilename(take.filename);
+      const oldFile = recDir && oldSafe ? safeResolveInside(recDir, [oldSafe]) : null;
+      if (oldFile && fs.existsSync(oldFile)) {
+        try { fs.unlinkSync(oldFile); } catch { /* ignore */ }
+      }
+    }
+    const rawProbe = await probeMediaFile(rawFile, take.durationSec);
+    const rawPeaks = await extractWaveformPeaks(rawFile, 120);
+    take.filename = rawSafe;
+    take.durationSec = rawProbe.durationSec || take.durationSec;
+    take.trimIn = 0;
+    take.trimOut = take.durationSec;
+    take.peaks = rawPeaks;
+    take.hasMix = false;
+    delete take.timelineRenderedAt;
+  }
+
+  const maxDur = Math.max(0.05, Number(take.durationSec) || 0.05);
+  if (body.trimIn != null && Number.isFinite(Number(body.trimIn))) {
+    take.trimIn = +Math.max(0, Math.min(maxDur - 0.05, Number(body.trimIn))).toFixed(3);
+  }
+  if (body.trimOut != null && Number.isFinite(Number(body.trimOut))) {
+    take.trimOut = +Math.max(take.trimIn + 0.05, Math.min(maxDur, Number(body.trimOut))).toFixed(3);
+  }
+  if (typeof body.approved === "boolean") take.approved = body.approved;
+  if (body.rating != null && Number.isFinite(Number(body.rating))) {
+    take.rating = Math.max(0, Math.min(3, Math.round(Number(body.rating))));
+  }
+  if (typeof body.note === "string") take.note = body.note.slice(0, 300);
+  if (Array.isArray(body.markers)) take.markers = body.markers.slice(0, 80);
+  if (body.timeline && typeof body.timeline === "object") {
+    take.timeline = normalizeTimelineForTake({
+      durationSec: take.durationSec,
+      trimIn: take.trimIn,
+      trimOut: take.trimOut,
+      timeline: body.timeline,
+    }, null);
+  }
+  if (body.setActive === true) {
+    manifest.activeTakeBySlide[String(take.slideIndex)] = take.id;
+    take.approved = true;
+  }
+
+  writeRecordingManifest(projDir, manifest);
+  const projSlug = encodeURIComponent(path.basename(projDir));
+  const hydrated = hydrateManifest(manifest, path.basename(projDir), projDir);
+  res.json({
+    ok: true,
+    take: {
+      ...take,
+      effectiveSec: computeEffectiveDuration(take),
+      mediaUrl: `/api/projects/${projSlug}/recordings/media/${encodeURIComponent(take.filename)}`,
+      hasMix: Boolean(take.hasMix && take.rawFilename),
+    },
+    manifest: hydrated,
+  });
+});
+
+app.post("/api/projects/:name/recordings/:takeId/render-timeline", express.json({ limit: "2mb" }), async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const projDir = resolveProjectDir(req.params.name, res);
+  if (!projDir) return;
+  const takeId = sanitizeSegmentId(req.params.takeId);
+  if (!takeId) return res.status(400).json({ error: "Invalid take ID" });
+
+  const manifest = readRecordingManifest(projDir);
+  const take = manifest.takes.find((t) => t.id === takeId);
+  if (!take) return res.status(404).json({ error: "Take not found" });
+
+  const recDir = getRecordingsDir(projDir);
+  const audioLibDir = getAudioLibDir(projDir);
+  const baseName = sanitizeMediaFilename(take.rawFilename || take.filename);
+  const baseFile = recDir && baseName ? safeResolveInside(recDir, [baseName]) : null;
+  if (!baseFile || !fs.existsSync(baseFile)) {
+    return res.status(404).json({ error: "فایل خام پایه برای میکس پیدا نشد" });
+  }
+  if (!take.rawFilename) take.rawFilename = baseName;
+
+  const baseProbe = await probeMediaFile(baseFile, take.durationSec);
+  const incomingTl = req.body && typeof req.body.timeline === "object" ? req.body.timeline : take.timeline;
+  const normTl = normalizeTimelineForTake({
+    durationSec: baseProbe.durationSec || take.durationSec,
+    trimIn: 0,
+    trimOut: baseProbe.durationSec || take.durationSec,
+    timeline: incomingTl,
+  }, null);
+
+  const assetById = new Map((manifest.audioLibrary || []).map((a) => [a.id, a]));
+  const bgmSources = {};
+  const sfxSources = {};
+
+  for (const b of normTl.bgmClips) {
+    if (b.muted) continue;
+    if (b.assetId && assetById.has(b.assetId)) {
+      const asset = assetById.get(b.assetId);
+      const safeAsset = sanitizeMediaFilename(asset.filename, AUDIO_LIB_EXTS);
+      const assetPath = audioLibDir && safeAsset ? safeResolveInside(audioLibDir, [safeAsset]) : null;
+      if (assetPath && fs.existsSync(assetPath)) {
+        bgmSources[`asset:${b.assetId}`] = assetPath;
+      }
+    } else if (b.trackId) {
+      try {
+        bgmSources[`track:${b.trackId}`] = ensureBuiltinAudioFile("bgm", b.trackId, BUILTIN_AUDIO_CACHE_DIR);
+      } catch {
+        // ignore invalid trackId
+      }
+    }
+  }
+
+  for (const s of normTl.sfxClips) {
+    if (s.muted) continue;
+    if (s.assetId && assetById.has(s.assetId)) {
+      const asset = assetById.get(s.assetId);
+      const safeAsset = sanitizeMediaFilename(asset.filename, AUDIO_LIB_EXTS);
+      const assetPath = audioLibDir && safeAsset ? safeResolveInside(audioLibDir, [safeAsset]) : null;
+      if (assetPath && fs.existsSync(assetPath)) {
+        sfxSources[`asset:${s.assetId}`] = assetPath;
+      }
+    } else if (s.sfxId) {
+      try {
+        sfxSources[`sfx:${s.sfxId}`] = ensureBuiltinAudioFile("sfx", s.sfxId, BUILTIN_AUDIO_CACHE_DIR);
+      } catch {
+        // ignore invalid sfxId
+      }
+    }
+  }
+
+  const includeVideo = Boolean(baseProbe.hasVideo);
+  const outExt = includeVideo ? ".mp4" : ".webm";
+  const outId = createTakeId(`mix_s${Number(take.slideIndex || 0) + 1}`);
+  const outFilename = sanitizeMediaFilename(`${outId}${outExt}`);
+  const outFile = recDir && outFilename ? safeResolveInside(recDir, [outFilename]) : null;
+  if (!outFile) {
+    return res.status(400).json({ error: "Invalid output filename" });
+  }
+
+  const voicePreset = String(req.body?.voicePreset || take.voicePreset || "raw");
+  const voicePolishFilter = buildVoicePolishFilter(voicePreset);
+
+  try {
+    const { args: ffArgs, totalDurationSec } = buildNleMixFfmpegArgs({
+      baseFile,
+      timeline: normTl,
+      bgmSources,
+      sfxSources,
+      outputFile: outFile,
+      includeVideo,
+      hasBaseAudio: baseProbe.hasAudio !== false,
+      width: baseProbe.width || take.width || 1280,
+      height: baseProbe.height || take.height || 720,
+      normalizeAudio: true,
+      voicePolishFilter,
+    });
+    await runFfmpeg(ffArgs, 240000);
+
+    if (take.filename && take.filename !== take.rawFilename && take.filename !== outFilename) {
+      const prevSafe = sanitizeMediaFilename(take.filename);
+      const prevFile = recDir && prevSafe ? safeResolveInside(recDir, [prevSafe]) : null;
+      if (prevFile && fs.existsSync(prevFile)) {
+        try { fs.unlinkSync(prevFile); } catch { /* ignore */ }
+      }
+    }
+
+    const outProbe = await probeMediaFile(outFile, totalDurationSec);
+    const outPeaks = await extractWaveformPeaks(outFile, 120);
+    take.filename = outFilename;
+    take.durationSec = outProbe.durationSec || totalDurationSec;
+    take.trimIn = 0;
+    take.trimOut = take.durationSec;
+    take.hasVideo = outProbe.hasVideo;
+    take.hasAudio = outProbe.hasAudio;
+    take.width = outProbe.width || take.width;
+    take.height = outProbe.height || take.height;
+    take.peaks = outPeaks;
+    take.hasMix = true;
+    take.voicePreset = voicePreset;
+    take.timeline = normTl;
+    take.timelineRenderedAt = new Date().toISOString();
+
+    writeRecordingManifest(projDir, manifest);
+    const projSlug = encodeURIComponent(path.basename(projDir));
+    const hydrated = hydrateManifest(manifest, path.basename(projDir), projDir);
+    res.json({
+      ok: true,
+      take: {
+        ...take,
+        effectiveSec: computeEffectiveDuration(take),
+        mediaUrl: `/api/projects/${projSlug}/recordings/media/${encodeURIComponent(take.filename)}`,
+        hasMix: true,
+      },
+      manifest: hydrated,
+    });
+  } catch (err) {
+    res.status(500).json({ error: `خطای FFmpeg در اعمال تدوین تایم‌لاین: ${err.message}` });
+  }
+});
+
+app.post("/api/projects/:name/recordings/:takeId/auto-trim-silence", express.json({ limit: "1mb" }), async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const projDir = resolveProjectDir(req.params.name, res);
+  if (!projDir) return;
+  const takeId = sanitizeSegmentId(req.params.takeId);
+  if (!takeId) return res.status(400).json({ error: "Invalid take ID" });
+
+  const manifest = readRecordingManifest(projDir);
+  const take = manifest.takes.find((t) => t.id === takeId);
+  if (!take) return res.status(404).json({ error: "Take not found" });
+
+  const recDir = getRecordingsDir(projDir);
+  const baseName = sanitizeMediaFilename(take.rawFilename || take.filename);
+  const baseFile = recDir && baseName ? safeResolveInside(recDir, [baseName]) : null;
+  if (!baseFile || !fs.existsSync(baseFile)) {
+    return res.status(404).json({ error: "فایل پایه برای تشخیص سکوت پیدا نشد" });
+  }
+  if (!take.rawFilename) take.rawFilename = baseName;
+
+  try {
+    const baseProbe = await probeMediaFile(baseFile, take.durationSec);
+    const dur = Math.max(0.2, baseProbe.durationSec || take.durationSec || 1);
+    const result = await detectSpeechSegments(baseFile, dur, {
+      minSilenceDur: req.body?.minSilenceDur ?? 0.52,
+      noiseDb: req.body?.noiseDb ?? -36,
+    });
+    const voiceClips = buildJumpCutVoiceClips(result.speechSegments, { baseTitle: "گفتار" });
+    const existingTl = take.timeline && typeof take.timeline === "object" ? take.timeline : {};
+    take.timeline = normalizeTimelineForTake({
+      durationSec: dur,
+      trimIn: 0,
+      trimOut: dur,
+      timeline: {
+        voiceClips,
+        bgmClips: Array.isArray(existingTl.bgmClips) ? existingTl.bgmClips : [],
+        sfxClips: Array.isArray(existingTl.sfxClips) ? existingTl.sfxClips : [],
+      },
+    }, null);
+
+    writeRecordingManifest(projDir, manifest);
+    const projSlug = encodeURIComponent(path.basename(projDir));
+    const hydrated = hydrateManifest(manifest, path.basename(projDir), projDir);
+    res.json({
+      ok: true,
+      cutsCount: result.silences.length,
+      keptSec: result.keptSec,
+      removedSec: result.removedSec,
+      take: {
+        ...take,
+        effectiveSec: computeEffectiveDuration(take),
+        mediaUrl: `/api/projects/${projSlug}/recordings/media/${encodeURIComponent(take.filename)}`,
+        hasMix: Boolean(take.hasMix && take.rawFilename),
+      },
+      manifest: hydrated,
+    });
+  } catch (err) {
+    res.status(500).json({ error: `خطا در تشخیص سکوت خودکار: ${err.message}` });
+  }
+});
+
+app.delete("/api/projects/:name/recordings/:takeId", (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const projDir = resolveProjectDir(req.params.name, res);
+  if (!projDir) return;
+  const takeId = sanitizeSegmentId(req.params.takeId);
+  if (!takeId) return res.status(400).json({ error: "Invalid take ID" });
+
+  const manifest = readRecordingManifest(projDir);
+  const idx = manifest.takes.findIndex((t) => t.id === takeId);
+  if (idx === -1) return res.status(404).json({ error: "Take not found" });
+
+  const [removed] = manifest.takes.splice(idx, 1);
+  const recDir = getRecordingsDir(projDir);
+  for (const cand of [removed.filename, removed.rawFilename]) {
+    if (!cand) continue;
+    const safeFile = sanitizeMediaFilename(cand);
+    const target = recDir && safeFile ? safeResolveInside(recDir, [safeFile]) : null;
+    if (target && fs.existsSync(target)) {
+      try { fs.unlinkSync(target); } catch { /* ignore */ }
+    }
+  }
+  const slideKey = String(removed.slideIndex);
+  if (manifest.activeTakeBySlide[slideKey] === removed.id) {
+    const replacement = manifest.takes.filter((t) => Number(t.slideIndex) === removed.slideIndex).pop();
+    if (replacement) manifest.activeTakeBySlide[slideKey] = replacement.id;
+    else delete manifest.activeTakeBySlide[slideKey];
+  }
+  writeRecordingManifest(projDir, manifest);
+  res.json({ ok: true, manifest: hydrateManifest(manifest, path.basename(projDir), projDir) });
+});
+
+app.get("/api/projects/:name/recordings/media/:filename", (req, res) => {
+  const projDir = resolveProjectDir(req.params.name, res);
+  if (!projDir) return;
+  const recDir = getRecordingsDir(projDir);
+  const safeFile = sanitizeMediaFilename(req.params.filename);
+  const target = recDir && safeFile ? safeResolveInside(recDir, [safeFile]) : null;
+  if (!target || !fs.existsSync(target) || !fs.statSync(target).isFile()) {
+    return res.status(404).json({ error: "Recording file not found" });
+  }
+  res.sendFile(target);
+});
+
+/* ---------------------------------------------------------------- Built-in & Custom Audio Library API */
+app.get("/api/audio-lib/builtin/:kind/:filename", (req, res) => {
+  const kind = String(req.params.kind || "").toLowerCase();
+  if (kind !== "bgm" && kind !== "sfx") {
+    return res.status(400).json({ error: "Invalid audio kind" });
+  }
+  const rawName = String(req.params.filename || "");
+  const rawId = rawName.endsWith(".wav") ? rawName.slice(0, -4) : rawName;
+  const safeId = sanitizeSegmentId(rawId);
+  if (!safeId) return res.status(400).json({ error: "Invalid audio ID" });
+  try {
+    const wavPath = ensureBuiltinAudioFile(kind, safeId, BUILTIN_AUDIO_CACHE_DIR);
+    res.setHeader("Cache-Control", "public, max-age=3600");
+    res.sendFile(wavPath);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.get("/api/projects/:name/audio-lib", (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const projDir = resolveProjectDir(req.params.name, res);
+  if (!projDir) return;
+  if (!findProjectYaml(projDir)) {
+    return res.status(404).json({ error: "Project not found" });
+  }
+  const manifest = readRecordingManifest(projDir);
+  const hydrated = hydrateManifest(manifest, path.basename(projDir), projDir);
+  res.json({
+    ok: true,
+    builtinBgm: BUILTIN_BGM_TRACKS.map((t) => ({
+      ...t,
+      mediaUrl: `/api/audio-lib/builtin/bgm/${encodeURIComponent(t.id)}.wav`,
+    })),
+    assets: hydrated.audioLibrary || [],
+  });
+});
+
+app.post(
+  "/api/projects/:name/audio-lib/upload",
+  express.raw({ type: "*/*", limit: MAX_RECORDING_BYTES }),
+  async (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    const projDir = resolveProjectDir(req.params.name, res);
+    if (!projDir) return;
+    if (!findProjectYaml(projDir)) {
+      return res.status(404).json({ error: "Project not found" });
+    }
+    const body = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+    if (body.length === 0) {
+      return res.status(400).json({ error: "Empty audio file" });
+    }
+    const kind = String(req.query.kind || "bgm") === "sfx" ? "sfx" : "bgm";
+    const rawExt = String(req.query.ext || ".mp3").trim().toLowerCase();
+    const ext = rawExt.startsWith(".") ? rawExt : `.${rawExt}`;
+    if (!AUDIO_LIB_EXTS.has(ext)) {
+      return res.status(400).json({ error: `فرمت صوتی پشتیبانی نمی‌شود: ${ext}` });
+    }
+    const label = String(req.query.label || "فایل صوتی").slice(0, 64);
+    const audioDir = getAudioLibDir(projDir);
+    fs.mkdirSync(audioDir, { recursive: true });
+    const assetId = createTakeId(kind === "sfx" ? "usfx" : "ubgm");
+    const filename = sanitizeMediaFilename(`${assetId}${ext}`, AUDIO_LIB_EXTS);
+    const targetFile = filename ? safeResolveInside(audioDir, [filename]) : null;
+    if (!targetFile) {
+      return res.status(400).json({ error: "Invalid audio filename" });
+    }
+    atomicWriteBytes(targetFile, body);
+    const probe = await probeMediaFile(targetFile, 2);
+    const manifest = readRecordingManifest(projDir);
+    const asset = {
+      id: assetId,
+      kind,
+      label,
+      filename,
+      durationSec: Math.max(0.2, probe.durationSec || 2),
+      createdAt: new Date().toISOString(),
+    };
+    manifest.audioLibrary = Array.isArray(manifest.audioLibrary) ? manifest.audioLibrary : [];
+    manifest.audioLibrary.unshift(asset);
+    writeRecordingManifest(projDir, manifest);
+    const hydrated = hydrateManifest(manifest, path.basename(projDir), projDir);
+    const hydratedAsset = (hydrated.audioLibrary || []).find((a) => a.id === assetId) || asset;
+    res.status(201).json({
+      ok: true,
+      asset: hydratedAsset,
+      audioLibrary: hydrated.audioLibrary || [],
+    });
+  }
+);
+
+app.delete("/api/projects/:name/audio-lib/:assetId", (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const projDir = resolveProjectDir(req.params.name, res);
+  if (!projDir) return;
+  const assetId = sanitizeSegmentId(req.params.assetId);
+  if (!assetId) return res.status(400).json({ error: "Invalid asset ID" });
+
+  const manifest = readRecordingManifest(projDir);
+  manifest.audioLibrary = Array.isArray(manifest.audioLibrary) ? manifest.audioLibrary : [];
+  const idx = manifest.audioLibrary.findIndex((a) => a.id === assetId);
+  if (idx === -1) return res.status(404).json({ error: "Audio asset not found" });
+
+  const [removed] = manifest.audioLibrary.splice(idx, 1);
+  const audioDir = getAudioLibDir(projDir);
+  const safeFile = sanitizeMediaFilename(removed.filename, AUDIO_LIB_EXTS);
+  const target = audioDir && safeFile ? safeResolveInside(audioDir, [safeFile]) : null;
+  if (target && fs.existsSync(target)) {
+    try { fs.unlinkSync(target); } catch { /* ignore */ }
+  }
+  writeRecordingManifest(projDir, manifest);
+  const hydrated = hydrateManifest(manifest, path.basename(projDir), projDir);
+  res.json({ ok: true, audioLibrary: hydrated.audioLibrary || [] });
+});
+
+app.get("/api/projects/:name/audio-lib/media/:filename", (req, res) => {
+  const projDir = resolveProjectDir(req.params.name, res);
+  if (!projDir) return;
+  const audioDir = getAudioLibDir(projDir);
+  const safeFile = sanitizeMediaFilename(req.params.filename, AUDIO_LIB_EXTS);
+  const target = audioDir && safeFile ? safeResolveInside(audioDir, [safeFile]) : null;
+  if (!target || !fs.existsSync(target) || !fs.statSync(target).isFile()) {
+    return res.status(404).json({ error: "Audio asset not found" });
+  }
+  res.sendFile(target);
+});
+
+app.get("/api/projects/:name/captions.srt", (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const projDir = resolveProjectDir(req.params.name, res);
+  if (!projDir) return;
+  const yamlPath = findProjectYaml(projDir);
+  if (!yamlPath) {
+    return res.status(404).json({ error: "Project not found" });
+  }
+  const manifest = readRecordingManifest(projDir);
+  let slides = [];
+  try {
+    const raw = fs.readFileSync(yamlPath, "utf-8");
+    const parsed = (yamlPath.endsWith(".json") ? JSON.parse(raw) : yaml.load(raw)) || {};
+    slides = Array.isArray(parsed.slides) ? parsed.slides : [];
+  } catch {
+    slides = [];
+  }
+  const plan = buildStitchPlan(manifest, slides, {});
+  const cues = buildProjectCaptions({ slides, segments: plan.segments });
+  const srtText = formatSrt(cues);
+  res.setHeader("Content-Type", "text/plain; charset=utf-8");
+  if (req.query.download === "1") {
+    res.setHeader("Content-Disposition", `attachment; filename="${path.basename(projDir)}_captions.srt"`);
+  }
+  res.send(srtText);
+});
+
+app.post("/api/projects/:name/thumbnail", express.json({ limit: "1mb" }), async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const projDir = resolveProjectDir(req.params.name, res);
+  if (!projDir) return;
+  const yamlPath = findProjectYaml(projDir);
+  if (!yamlPath) {
+    return res.status(404).json({ error: "Project not found" });
+  }
+
+  let parsed = {};
+  try {
+    const raw = fs.readFileSync(yamlPath, "utf-8");
+    parsed = (yamlPath.endsWith(".json") ? JSON.parse(raw) : yaml.load(raw)) || {};
+  } catch {
+    parsed = {};
+  }
+  const slides = Array.isArray(parsed.slides) ? parsed.slides : [];
+  if (!slides.length) {
+    return res.status(400).json({ error: "هیچ اسلایدی در پروژه پیدا نشد" });
+  }
+  const slideIndex = Math.max(0, Math.min(slides.length - 1, Number(req.body?.slideIndex ?? 0) || 0));
+  const slide = slides[slideIndex];
+  const expDir = getExportsDir(projDir);
+  fs.mkdirSync(expDir, { recursive: true });
+  const thumbId = createTakeId("thumb");
+  const filename = `${thumbId}.png`;
+  const target = safeResolveInside(expDir, [filename]);
+  if (!target) return res.status(400).json({ error: "Invalid thumbnail path" });
+
+  let session = null;
+  try {
+    session = await createStageRenderSession({ baseUrl: `http://127.0.0.1:${PORT}` });
+    await session.renderSlideThumbnail({
+      slide,
+      theme: parsed.theme || "khordegir-dark",
+      format: "16:9",
+      livingStage: parsed.living_stage || null,
+      projectSlug: path.basename(projDir),
+      width: 1280,
+      height: 720,
+      outputPath: target,
+    });
+    const projSlug = encodeURIComponent(path.basename(projDir));
+    res.json({
+      ok: true,
+      filename,
+      slideIndex,
+      url: `/api/projects/${projSlug}/exports/${encodeURIComponent(filename)}`,
+    });
+  } catch (err) {
+    res.status(500).json({ error: `خطا در ساخت تامبنیل یوتیوب: ${err.message}` });
+  } finally {
+    if (session) await session.close().catch(() => {});
+  }
+});
+
+app.post("/api/projects/:name/recordings/stitch-export", express.json({ limit: "1mb" }), async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const projDir = resolveProjectDir(req.params.name, res);
+  if (!projDir) return;
+  const yamlPath = findProjectYaml(projDir);
+  if (!yamlPath) {
+    return res.status(404).json({ error: "Project not found" });
+  }
+
+  const body = req.body && typeof req.body === "object" ? req.body : {};
+  const fmt = EXPORT_FORMATS.has(String(body.format || "mp4").toLowerCase())
+    ? String(body.format || "mp4").toLowerCase()
+    : "mp4";
+  const resolution = String(body.resolution || "1920x1080");
+  const crossfadeSec = Math.max(0, Math.min(0.45, Number(body.crossfadeSec ?? 0.12)));
+  const normalizeAudio = body.normalizeAudio !== false;
+  const renderMode = ["animated", "fast", "solid"].includes(String(body.renderMode || "animated"))
+    ? String(body.renderMode || "animated")
+    : "animated";
+  const cameraMode = ["auto", "pip", "cam_only", "slide_only"].includes(String(body.cameraMode || "auto"))
+    ? String(body.cameraMode || "auto")
+    : "auto";
+  const voicePreset = String(body.voicePreset || "youtube-crisp");
+  const captionStyle = ["none", "youtube-clean", "shorts-bold", "minimal"].includes(String(body.captionStyle || "youtube-clean"))
+    ? String(body.captionStyle || "youtube-clean")
+    : "youtube-clean";
+  const videoTransition = String(body.videoTransition || "fade") === "fade" ? "fade" : "cut";
+
+  const manifest = readRecordingManifest(projDir);
+  let parsedYaml = {};
+  let slides = [];
+  try {
+    const raw = fs.readFileSync(yamlPath, "utf-8");
+    parsedYaml = (yamlPath.endsWith(".json") ? JSON.parse(raw) : yaml.load(raw)) || {};
+    slides = Array.isArray(parsedYaml.slides) ? parsedYaml.slides : [];
+  } catch {
+    slides = [];
+  }
+
+  const plan = buildStitchPlan(manifest, slides, {
+    takeIds: Array.isArray(body.takeIds) ? body.takeIds : null,
+    crossfadeSec,
+  });
+  if (!plan.segments.length) {
+    return res.status(400).json({ error: "هیچ برداشت فعالی برای مونتاژ پیدا نشد. ابتدا حداقل یک اسلاید را ضبط کنید." });
+  }
+
+  const recDir = getRecordingsDir(projDir);
+  const expDir = getExportsDir(projDir);
+  const audioLibDir = getAudioLibDir(projDir);
+  fs.mkdirSync(expDir, { recursive: true });
+
+  const segmentFiles = [];
+  for (const seg of plan.segments) {
+    const safeFile = sanitizeMediaFilename(seg.filename);
+    const full = recDir && safeFile ? safeResolveInside(recDir, [safeFile]) : null;
+    if (!full || !fs.existsSync(full)) {
+      return res.status(404).json({ error: `فایل برداشت ${seg.filename} پیدا نشد` });
+    }
+    segmentFiles.push({ ...seg, filePath: full, renderedSlidePath: null });
+  }
+
+  const exportId = createTakeId("studio_export");
+  const outFilename = `${exportId}.${fmt}`;
+  const outFile = safeResolveInside(expDir, [outFilename]);
+  if (!outFile) {
+    return res.status(400).json({ error: "Invalid export filename" });
+  }
+
+  // Optional Global Project BGM resolution
+  let globalBgm = null;
+  const rawBgmSpec = String(body.globalBgmTrack || "").trim();
+  if (rawBgmSpec) {
+    let bgmPath = null;
+    if (rawBgmSpec.startsWith("asset:")) {
+      const aId = sanitizeSegmentId(rawBgmSpec.slice(6));
+      const asset = (manifest.audioLibrary || []).find((a) => a.id === aId);
+      const safeA = asset ? sanitizeMediaFilename(asset.filename, AUDIO_LIB_EXTS) : null;
+      const p = audioLibDir && safeA ? safeResolveInside(audioLibDir, [safeA]) : null;
+      if (p && fs.existsSync(p)) bgmPath = p;
+    } else {
+      const tId = sanitizeSegmentId(rawBgmSpec.startsWith("track:") ? rawBgmSpec.slice(6) : rawBgmSpec);
+      if (tId) {
+        try { bgmPath = ensureBuiltinAudioFile("bgm", tId, BUILTIN_AUDIO_CACHE_DIR); } catch {}
+      }
+    }
+    if (bgmPath) {
+      globalBgm = {
+        filePath: bgmPath,
+        volume: Math.max(0.02, Math.min(1.0, Number(body.globalBgmVolume ?? 0.20))),
+        ducking: Math.max(0, Math.min(0.95, Number(body.globalBgmDucking ?? 0.65))),
+        fadeInSec: 1.5,
+        fadeOutSec: 1.8,
+      };
+    }
+  }
+
+  const workTmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "khordegir-stitch-"));
+  let renderSession = null;
+
+  try {
+    const { width, height } = parseResolution(resolution);
+    const aspectFmt = resolveSlideAspectFormat(width, height);
+
+    // 1) Render real Khordegir animated slides for segments that display slide visuals
+    if (fmt !== "wav" && renderMode !== "solid" && slides.length > 0) {
+      const needsStage = segmentFiles.some((seg) => {
+        if (cameraMode === "cam_only") return false;
+        if (seg.hasVideo && cameraMode === "auto" && seg.layout === "CAM") return false;
+        return Boolean(slides[seg.slideIndex]);
+      });
+
+      if (needsStage) {
+        try {
+          renderSession = await createStageRenderSession({ baseUrl: `http://127.0.0.1:${PORT}` });
+          for (let i = 0; i < segmentFiles.length; i += 1) {
+            const seg = segmentFiles[i];
+            if (cameraMode === "cam_only") continue;
+            if (seg.hasVideo && cameraMode === "auto" && seg.layout === "CAM") continue;
+            const slideObj = slides[seg.slideIndex];
+            if (!slideObj) continue;
+            const slideMp4 = path.join(workTmpDir, `slide_${i}.mp4`);
+            await renderSession.renderSlideVideo({
+              slide: slideObj,
+              theme: parsedYaml.theme || "khordegir-dark",
+              format: aspectFmt,
+              livingStage: parsedYaml.living_stage || null,
+              projectSlug: path.basename(projDir),
+              width,
+              height,
+              durationSec: seg.effectiveSec,
+              outputPath: slideMp4,
+              fastMode: renderMode === "fast",
+              captureFps: 12,
+            });
+            seg.renderedSlidePath = slideMp4;
+          }
+        } catch (stageErr) {
+          console.warn("Stage visual render warning (falling back cleanly):", stageErr.message);
+        } finally {
+          if (renderSession) {
+            await renderSession.close().catch(() => {});
+            renderSession = null;
+          }
+        }
+      }
+    }
+
+    // 2) Auto-generate SRT & ASS Captions
+    const cues = buildProjectCaptions({
+      slides,
+      segments: segmentFiles,
+      maxWordsPerChunk: aspectFmt === "9:16" ? 5 : 7,
+    });
+    let subtitleFilter = "";
+    let srtFilename = null;
+    if (cues.length) {
+      const srtText = formatSrt(cues);
+      if (srtText) {
+        srtFilename = `${exportId}.srt`;
+        const srtExportFile = safeResolveInside(expDir, [srtFilename]);
+        if (srtExportFile) fs.writeFileSync(srtExportFile, srtText, "utf-8");
+      }
+      if (fmt !== "wav" && captionStyle !== "none") {
+        const assText = formatAss(cues, { width, height, stylePreset: captionStyle });
+        const assTmpFile = path.join(workTmpDir, "captions.ass");
+        fs.writeFileSync(assTmpFile, assText, "utf-8");
+        subtitleFilter = buildAssSubtitleFilter(assTmpFile);
+      }
+    }
+
+    const voicePolishFilter = buildVoicePolishFilter(voicePreset);
+    const ffArgs = buildStitchExportFfmpegArgs({
+      segmentFiles,
+      outputFile: outFile,
+      format: fmt,
+      resolution,
+      crossfadeSec,
+      normalizeAudio,
+      cameraMode,
+      voicePolishFilter,
+      globalBgm,
+      subtitleFilter,
+      videoTransition,
+    });
+    await runFfmpeg(ffArgs, 300000);
+    const outProbe = await probeMediaFile(outFile);
+    const stats = fs.statSync(outFile);
+    const projSlug = encodeURIComponent(path.basename(projDir));
+    const exportItem = {
+      id: exportId,
+      filename: outFilename,
+      format: fmt,
+      resolution,
+      renderMode,
+      voicePreset,
+      captionStyle,
+      durationSec: outProbe.durationSec || plan.totalEstimatedSec,
+      sizeBytes: stats.size,
+      segmentCount: segmentFiles.length,
+      crossfadeSec,
+      normalizeAudio,
+      srtUrl: srtFilename ? `/api/projects/${projSlug}/exports/${encodeURIComponent(srtFilename)}` : null,
+      createdAt: new Date().toISOString(),
+      url: `/api/projects/${projSlug}/exports/${encodeURIComponent(outFilename)}`,
+    };
+    manifest.stitchConfig = {
+      format: fmt,
+      crossfadeSec,
+      normalizeAudio,
+      resolution,
+      renderMode,
+      cameraMode,
+      voicePreset,
+      captionStyle,
+      videoTransition,
+    };
+    manifest.exports.unshift(exportItem);
+    manifest.exports = manifest.exports.slice(0, 25);
+    writeRecordingManifest(projDir, manifest);
+
+    res.json({
+      ok: true,
+      exportItem,
+      plan,
+      manifest: hydrateManifest(manifest, path.basename(projDir), projDir),
+    });
+  } catch (err) {
+    res.status(500).json({ error: `خطای FFmpeg در مونتاژ نهایی: ${err.message}` });
+  } finally {
+    if (renderSession) await renderSession.close().catch(() => {});
+    try { fs.rmSync(workTmpDir, { recursive: true, force: true }); } catch {}
+  }
+});
+
+app.get("/api/projects/:name/exports/:filename", (req, res) => {
+  const projDir = resolveProjectDir(req.params.name, res);
+  if (!projDir) return;
+  const expDir = getExportsDir(projDir);
+  const safeFile = sanitizeMediaFilename(req.params.filename, new Set([".mp4", ".webm", ".wav", ".png", ".jpg", ".srt"]));
+  const target = expDir && safeFile ? safeResolveInside(expDir, [safeFile]) : null;
+  if (!target || !fs.existsSync(target) || !fs.statSync(target).isFile()) {
+    return res.status(404).json({ error: "Export file not found" });
+  }
+  if (req.query.download === "1") {
+    res.setHeader("Content-Disposition", `attachment; filename="${safeFile}"`);
   }
   res.sendFile(target);
 });
