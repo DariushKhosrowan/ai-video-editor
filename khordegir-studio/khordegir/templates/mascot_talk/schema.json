@@ -141,6 +141,52 @@
     { "key": "audio", "label": "مسیر فایل صوتی (WAV/MP3)", "type": "text", "editable": false },
     { "key": "viseme_track", "label": "مسیر فایل ویزیم‌ها (JSON)", "type": "text", "editable": false },
     { "key": "prosody_track", "label": "مسیر فایل لحن صدا / پروزودی (JSON)", "type": "text", "editable": false },
+    { "key": "srt", "label": "فایل زیرنویس (SRT Captions)", "type": "text", "editable": false },
+    {
+      "key": "shot",
+      "label": "نمای دوربین (Camera Shot)",
+      "type": "select",
+      "options": [
+        ["medium", "نمای متوسط (Medium)"],
+        ["close-up", "نمای نزدیک (Close-Up)"],
+        ["wide", "نمای باز (Wide)"],
+        ["two-shot", "دونفره گفتگو (Two-Shot)"]
+      ],
+      "default": "medium",
+      "editable": false
+    },
+    {
+      "key": "background",
+      "label": "پس‌زمینه پارالاکس (Parallax Scene)",
+      "type": "select",
+      "options": [
+        ["none", "پیش‌فرض تم (Theme Default)"],
+        ["studio-desk", "میز استودیو پادکست (Studio Desk)"],
+        ["news-desk", "استودیو خبر (News Desk)"],
+        ["night-city", "شهر شبانه پارالاکس (Night City)"],
+        ["warm-library", "کتابخانه گرم (Warm Library)"],
+        ["gradient-cyclorama", "سیکلوراما استودیو (Cyclorama)"],
+        ["chroma-green", "پرده سبز کروماکی (Chroma Green)"],
+        ["transparent", "پس‌زمینه شفاف (Transparent Alpha)"]
+      ],
+      "default": "none",
+      "editable": false
+    },
+    {
+      "key": "lighting",
+      "label": "نورپردازی صحنه (Lighting Preset)",
+      "type": "select",
+      "options": [
+        ["studio", "نور استاندارد استودیو (Studio)"],
+        ["rim-light", "نور لبه‌ای سینمایی (Rim Light)"],
+        ["warm", "نور گرم طلایی (Warm Key)"],
+        ["cool", "نور سرد تحریریه (Cool Blue)"],
+        ["dramatic-noir", "نور دراماتیک نوآر (Dramatic Noir)"],
+        ["sunset-gold", "نور غروب طلایی (Sunset Gold)"]
+      ],
+      "default": "studio",
+      "editable": false
+    },
     { "key": "accents", "label": "علامت‌های کارتونی احساس (؟ / عرق / جرقه)", "type": "boolean", "default": true, "editable": false },
     {
       "key": "format",

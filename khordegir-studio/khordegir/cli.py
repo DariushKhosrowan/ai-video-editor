@@ -1,17 +1,75 @@
-"""CLI entrypoint for Khordegir Studio (offline 127.0.0.1 & batch CLI)."""
+"""CLI entrypoint for Khordegir Studio (offline 127.0.0.1 & render-farm batch CLI)."""
 
 from __future__ import annotations
 
 import argparse
 import json
+import math
+import struct
 import sys
+import tempfile
+import time
+import wave
 from pathlib import Path
 from typing import List, Optional
 
 from .index import rebuild_index
-from .mascot_lipsync import derive_prosody_path, write_calibration, write_prosody_track, write_viseme_track
-from .render import render_project
+from .mascot_lipsync import (
+    analyze_audio,
+    analyze_prosody,
+    derive_prosody_path,
+    write_calibration,
+    write_prosody_track,
+    write_viseme_track,
+)
+from .puppet_schema import normalize_puppet_config
+from .render import SUPPORTED_OUTPUT_FORMATS, render_project
 from .rig_importer import import_svg_rig_file
+
+
+def run_benchmark(duration_sec: float = 4.0, fps: int = 60) -> dict:
+    """Run a reproducible offline benchmark of lipsync, prosody, and puppet schema normalization."""
+    sr = 16000
+    n_samples = int(sr * max(1.0, float(duration_sec)))
+    with tempfile.TemporaryDirectory() as td:
+        wav_path = Path(td) / "bench.wav"
+        with wave.open(str(wav_path), "wb") as wf:
+            wf.setnchannels(1)
+            wf.setsampwidth(2)
+            wf.setframerate(sr)
+            frames = bytearray()
+            for i in range(n_samples):
+                t = i / sr
+                env = 0.55 if (int(t * 2.5) % 2 == 0) else 0.02
+                f0 = 155.0 + 45.0 * math.sin(2.0 * math.pi * 0.7 * t)
+                s = env * (0.7 * math.sin(2.0 * math.pi * f0 * t) + 0.3 * math.sin(2.0 * math.pi * f0 * 2.0 * t))
+                frames += struct.pack("<h", max(-32767, min(32767, int(s * 28000))))
+            wf.writeframes(bytes(frames))
+
+        t0 = time.perf_counter()
+        v_track = analyze_audio(wav_path, text="سلام به همه! امروز درباره طراحی کاراکتر حرف می‌زنیم.", fps=fps)
+        t_lip_ms = (time.perf_counter() - t0) * 1000.0
+
+        t1 = time.perf_counter()
+        p_track = analyze_prosody(wav_path, fps=fps)
+        t_pro_ms = (time.perf_counter() - t1) * 1000.0
+
+        t2 = time.perf_counter()
+        for _ in range(100):
+            normalize_puppet_config({"preset": "dramatic", "scene": {"shot": "close-up", "lighting": "rim-light"}})
+        t_schema_ms = (time.perf_counter() - t2) * 1000.0
+
+    n_frames = len(v_track.get("frames") or [])
+    return {
+        "durationSec": round(float(duration_sec), 2),
+        "fps": int(fps),
+        "frames": n_frames,
+        "lipsyncMs": round(t_lip_ms, 2),
+        "prosodyMs": round(t_pro_ms, 2),
+        "schema100xMs": round(t_schema_ms, 2),
+        "msPerFrameTotal": round((t_lip_ms + t_pro_ms) / max(1, n_frames), 4),
+        "prosodyFrames": len(p_track.get("frames") or []),
+    }
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -48,12 +106,26 @@ def build_parser() -> argparse.ArgumentParser:
     p_idx = sub.add_parser("index", help="Regenerate templates/_index.js and themes/_list.js")
     p_idx.add_argument("--json", action="store_true", help="Print JSON summary")
 
+    p_bench = sub.add_parser("benchmark", help="Run deterministic offline performance benchmark (60 fps lipsync + prosody + schema)")
+    p_bench.add_argument("--duration", type=float, default=4.0, help="Synthetic audio length in seconds (default: 4.0)")
+    p_bench.add_argument("--fps", type=int, default=60, help="Target FPS (default: 60)")
+
     for cmd_name in ("build", "render"):
-        p_r = sub.add_parser(cmd_name, help="Build/render a video.yaml project across 16:9, 9:16, and/or 1:1")
+        p_r = sub.add_parser(cmd_name, help="Build/render a video.yaml project across 16:9, 9:16, and/or 1:1 (render-farm ready)")
         p_r.add_argument("project", help="Path to project directory containing video.yaml")
         p_r.add_argument("-f", "--formats", default="", help="Comma-separated formats (e.g. 16:9,9:16,1:1)")
-        p_r.add_argument("--fps", type=int, default=30, help="Frame rate (default: 30)")
+        p_r.add_argument("--fps", type=int, default=30, help="Frame rate: 30 or 60 (default: 30)")
         p_r.add_argument("-o", "--out", help="Output directory (default: <project>/out)")
+        p_r.add_argument("--format-type", choices=SUPPORTED_OUTPUT_FORMATS, default="mp4", help="Output container/sequence: mp4, webm, prores, png-seq")
+        p_r.add_argument("--transparent", action="store_true", help="Render with transparent alpha channel (for WebM VP9 / ProRes 4444 / PNG sequence)")
+        p_r.add_argument("--srt", help="Optional SRT subtitle file to overlay or burn into rendered video")
+        p_r.add_argument("--captions-mode", choices=("stage", "ffmpeg"), default="stage", help="Caption rendering mode: stage (RTL HTML overlay) or ffmpeg (subtitles filter)")
+        p_r.add_argument("--slide", default="", help="Comma-separated 1-based slide indices to render (e.g. 1,3)")
+        p_r.add_argument("--start-frame", type=int, default=None, help="Inclusive start frame index for render-farm slicing")
+        p_r.add_argument("--end-frame", type=int, default=None, help="Exclusive end frame index for render-farm slicing")
+        p_r.add_argument("--shard", default=None, help="Render-farm worker shard K/N (1-based, e.g. 1/4)")
+        p_r.add_argument("--no-frame-cache", action="store_true", help="Disable static-frame render cache")
+        p_r.add_argument("--manifest", help="Optional path to write deterministic JSON render-farm manifest")
         p_r.add_argument("--dry-run", action="store_true", help="Plan outputs and OBS bundle without launching Chromium")
 
     return parser
@@ -128,10 +200,40 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(f"Indexed {len(res['templates'])} templates and {len(res['themes'])} themes.")
         return 0
 
+    if args.command == "benchmark":
+        res = run_benchmark(duration_sec=args.duration, fps=args.fps)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+
     if args.command in ("build", "render"):
         fmts = [x.strip() for x in args.formats.split(",") if x.strip()] if args.formats else None
-        res = render_project(args.project, formats=fmts, fps=args.fps, out_dir=args.out, dry_run=args.dry_run)
-        print(json.dumps({"project": res["project"], "jobs": len(res["jobs"]), "rendered": res["rendered"], "obs": res["obs"]}, ensure_ascii=False, indent=2))
+        slide_filter = [int(x.strip()) for x in args.slide.split(",") if x.strip()] if args.slide else None
+        res = render_project(
+            args.project,
+            formats=fmts,
+            fps=args.fps,
+            out_dir=args.out,
+            dry_run=args.dry_run,
+            output_format=args.format_type,
+            transparent=args.transparent,
+            srt_path=args.srt,
+            captions_mode=args.captions_mode,
+            slide_filter=slide_filter,
+            start_frame=args.start_frame,
+            end_frame=args.end_frame,
+            shard=args.shard,
+            frame_cache=not args.no_frame_cache,
+            manifest_path=args.manifest,
+        )
+        print(json.dumps({
+            "project": res["project"],
+            "jobs": len(res["jobs"]),
+            "output_format": args.format_type,
+            "transparent": args.transparent,
+            "shard": args.shard,
+            "rendered": res["rendered"],
+            "obs": res["obs"],
+        }, ensure_ascii=False, indent=2))
         return 0
 
     return 1

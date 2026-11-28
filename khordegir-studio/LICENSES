@@ -62,6 +62,17 @@ Khordegir Studio — Third-Party & Original Component Licenses
       grapheme/word segmentation (`Intl.Segmenter` standard web API with fallback). Zero external dependencies.
     - Implementation License: MIT License (same as repository `/LICENSE`).
 
+12. Puppet Phases 5–6: Shot System, Parallax Scenes, Lighting Presets, Offline SRT Parser, Transparent Alpha Export
+    (WebM VP9 / ProRes 4444 / PNG Sequence), Render-Farm Sharding, 60 fps Frame Cache, Debug Overlay, Bilingual fa/en
+    RTL/LTR UI, Golden-Frame Regression & Benchmark Suite, and Emotion/Gesture Plugin API
+    (`khordegir/srt.py`, `khordegir/render.py`, `khordegir/cli.py`, `khordegir/stage/mascot-rig.js`,
+     `khordegir/stage/motion-tokens.js`, `khordegir/templates/mascot_talk/template.js`,
+     `khordegir/editor/editor.js`, `khordegir/editor/puppet-inspector.js`, `khordegir/obs_stage/obs-stage.js`)
+    - Implementation: Pure Python stdlib & zero-dependency browser JS/SVG; invokes local `ffmpeg` (`libvpx-vp9` /
+      `prores_ks` / `libx264` / `subtitles`) when rendering video outputs. Zero cloud or API-key dependencies.
+    - Implementation License: MIT License (same as repository `/LICENSE`).
+
 Permission is hereby granted, free of charge, to any person obtaining a copy of the MIT-licensed
 components above, subject to the conditions of the repository `/LICENSE`.
+
 

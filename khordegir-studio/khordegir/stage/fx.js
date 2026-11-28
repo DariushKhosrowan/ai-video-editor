@@ -269,12 +269,13 @@
   const TRANSITIONS = Object.keys(TRANSITION_LIB);
   const TRANSITION_LABELS = {};
   const TRANSITION_CATEGORIES = {
-    classic:  { label: "کلاسیک و تحریریه", labelEn: "Classic & Editorial" },
-    push:     { label: "هل‌دادن و لغزش",   labelEn: "Push & Slide" },
-    optical:  { label: "زوم و دایره‌ای",    labelEn: "Zoom & Iris" },
-    wipe:     { label: "پاک‌شدن و هندسی",   labelEn: "Wipes & Geometry" },
-    whip:     { label: "چرخش سریع",        labelEn: "Whip Pan" },
-    creative: { label: "خلاقانه و فیلم",    labelEn: "Creative & Film FX" },
+    classic:  { label: "کلاسیک و تحریریه",     labelEn: "Classic & Editorial" },
+    push:     { label: "هل‌دادن و لغزش",       labelEn: "Push & Slide" },
+    optical:  { label: "زوم و دایره‌ای",        labelEn: "Zoom & Iris" },
+    wipe:     { label: "پاک‌شدن و هندسی",       labelEn: "Wipes & Geometry" },
+    whip:     { label: "چرخش سریع",            labelEn: "Whip Pan" },
+    creative: { label: "خلاقانه و فیلم",        labelEn: "Creative & Film FX" },
+    youtuber: { label: "سینمایی و یوتیوب وایرال", labelEn: "Viral YouTuber Cinema" },
   };
   TRANSITIONS.forEach((k) => { TRANSITION_LABELS[k] = TRANSITION_LIB[k].label; });
 
@@ -305,6 +306,14 @@
     transitionLibrary: TRANSITION_LIB,
     transitionCategories: TRANSITION_CATEGORIES,
     motionPersonalities: MT.MOTION_PERSONALITIES || {},
+    motionPacePresets: MT.MOTION_PACE_PRESETS || {},
+    revealModes: MT.REVEAL_MODES || {},
+    captionStyles: MT.CAPTION_STYLES || {},
+    brandKits: MT.BRAND_KITS || {},
+    outroPresets: MT.OUTRO_PRESETS || {},
+    staggerDirections: MT.STAGGER_DIRECTIONS || {},
+    surfaceStyles: MT.SURFACE_STYLES || {},
+    stageFrames: MT.STAGE_FRAMES || {},
     textAnimations: MT.TEXT_ANIMATION_PRESETS || {},
     shapeWipes: MT.SHAPE_WIPE_PRESETS || {},
     cameraPresets: MT.CAMERA_PRESETS || {},
@@ -534,6 +543,14 @@
       stage.appendChild(el);
       return el;
     };
+
+    // Auto-sync viral SFX cue with every non-soft-fade transition
+    if (mode !== "soft-fade" && FX.cue) {
+      const sfxName = (window.StageSFX && typeof window.StageSFX.sfxForTransition === "function")
+        ? window.StageSFX.sfxForTransition(mode)
+        : "whoosh";
+      if (sfxName) FX.cue(t0, sfxName, "transition:" + mode);
+    }
 
     /* 1. soft-fade (classic default) */
     if (mode === "soft-fade") {
@@ -922,6 +939,115 @@
         t0
       );
       if (content) S.tl.fromTo(content, { x: Math.round(24 * k), opacity: 0.4 }, { x: 0, opacity: 1, duration: dur * 0.95, ease: S.ease("fluid"), immediateRender: true }, t0 + 0.04);
+      return;
+    }
+
+    /* 33. film-burn (warm cinema 35mm organic amber burn) */
+    if (mode === "film-burn") {
+      const burn = makeOverlay("transition-film-burn", {
+        inset: "-10%",
+        background: `radial-gradient(circle at 65% 45%, rgba(255,244,214,0.95) 0%, rgba(255,140,26,0.85) 36%, rgba(196,38,18,0.62) 66%, transparent 90%)`,
+        mixBlendMode: col.isDark === false ? "normal" : "screen",
+        zIndex: 93,
+      });
+      S.tl.fromTo(burn, { scale: 0.92, x: Math.round(W * 0.14), opacity: 0.98 }, { scale: 1.24, x: -Math.round(W * 0.16), opacity: 0, duration: dur, ease: ez, immediateRender: true }, t0);
+      if (content) S.tl.fromTo(content, { scale: cap(1 + 0.025 * k), opacity: 0.25 }, { scale: 1, opacity: 1, duration: dur * 0.92, ease: S.ease("fluid"), immediateRender: true }, t0 + 0.03);
+      return;
+    }
+
+    /* 34. camera-flash (crisp paparazzi shutter + flash pop) */
+    if (mode === "camera-flash") {
+      const flash = makeOverlay("transition-camera-flash", {
+        inset: "0", background: "#FFFFFF", zIndex: 94,
+      });
+      const frame = makeOverlay("transition-camera-frame", {
+        inset: "28px", border: `4px solid ${accent}`, opacity: 0.9, zIndex: 93,
+      });
+      S.tl.fromTo(flash, { opacity: 0.98 }, { opacity: 0, duration: dur * 0.72, ease: "power3.out", immediateRender: true }, t0);
+      S.tl.fromTo(frame, { scale: 1.04, opacity: 0.9 }, { scale: 1, opacity: 0, duration: dur, ease: ez, immediateRender: true }, t0 + 0.02);
+      if (content) S.tl.fromTo(content, { scale: cap(1 + 0.032 * k), opacity: 0.4 }, { scale: 1, opacity: 1, duration: dur, ease: S.ease("snappy"), immediateRender: true }, t0);
+      return;
+    }
+
+    /* 35. paper-crumple (faceted editorial paper fold opening cleanly) */
+    if (mode === "paper-crumple") {
+      const facets = 4;
+      const fw = Math.ceil(W / facets);
+      for (let i = 0; i < facets; i++) {
+        const fold = makeOverlay("transition-paper-fold", {
+          top: "0", bottom: "0", left: (i * fw) + "px", width: (fw + 2) + "px",
+          background: i % 2 === 0 ? (col.isDark === false ? "#F4EFE4" : bgAlt) : bgMain,
+          borderRight: `2px solid ${accent}`,
+          transformOrigin: i % 2 === 0 ? "0% 50%" : "100% 50%",
+          zIndex: 91,
+        });
+        S.tl.fromTo(fold, { scaleX: 1, skewY: (i % 2 === 0 ? 4 : -4) * k, opacity: 1 }, { scaleX: 0, skewY: 0, opacity: 0, duration: dur * 0.88, ease: ez, immediateRender: true }, t0 + i * 0.03);
+      }
+      if (content) S.tl.fromTo(content, { scale: 0.97, opacity: 0.35 }, { scale: 1, opacity: 1, duration: dur, ease: S.ease("fluid"), immediateRender: true }, t0 + 0.04);
+      return;
+    }
+
+    /* 36. crt-power (retro monitor horizontal beam turn-on) */
+    if (mode === "crt-power") {
+      const matte = makeOverlay("transition-crt-matte", { inset: "0", background: "#050608", zIndex: 91 });
+      const beam = makeOverlay("transition-crt-beam", {
+        left: "0", right: "0", top: "50%", height: "8px", marginTop: "-4px",
+        background: "#FFFFFF", boxShadow: `0 0 36px ${accent}, 0 0 18px #FFFFFF`, zIndex: 92,
+      });
+      S.tl.fromTo(beam, { scaleX: 0.06, scaleY: 1, opacity: 1 }, { scaleX: 1.04, scaleY: 32, opacity: 0, duration: dur * 0.85, ease: ez, immediateRender: true }, t0);
+      S.tl.fromTo(matte, { opacity: 1 }, { opacity: 0, duration: dur * 0.7, ease: "power2.out", immediateRender: true }, t0 + dur * 0.2);
+      if (content) S.tl.fromTo(content, { scaleY: 0.08, opacity: 0.2 }, { scaleY: 1, opacity: 1, duration: dur, ease: S.ease("snappy"), immediateRender: true }, t0 + 0.05);
+      return;
+    }
+
+    /* 37. split-diagonal-slash (twin angled panels parting with accent edge) */
+    if (mode === "split-diagonal-slash") {
+      const p1 = makeOverlay("transition-diag-a", {
+        inset: "-15%", background: bgAlt, clipPath: "polygon(0 0, 100% 0, 0 100%)",
+        borderBottom: `6px solid ${accent}`, zIndex: 91,
+      });
+      const p2 = makeOverlay("transition-diag-b", {
+        inset: "-15%", background: bgMain, clipPath: "polygon(100% 0, 100% 100%, 0 100%)",
+        borderTop: `6px solid ${accent}`, zIndex: 91,
+      });
+      S.tl.fromTo(p1, { x: 0, y: 0, opacity: 1 }, { x: -Math.round(W * 0.65), y: -Math.round(H * 0.45), opacity: 0, duration: dur, ease: ez, immediateRender: true }, t0);
+      S.tl.fromTo(p2, { x: 0, y: 0, opacity: 1 }, { x: Math.round(W * 0.65), y: Math.round(H * 0.45), opacity: 0, duration: dur, ease: ez, immediateRender: true }, t0);
+      if (content) S.tl.fromTo(content, { scale: cap(1 + 0.025 * k), opacity: 0.3 }, { scale: 1, opacity: 1, duration: dur, ease: S.ease("vox"), immediateRender: true }, t0 + 0.03);
+      return;
+    }
+
+    /* 38. zoom-blur-whip (high-energy YouTube whip zoom within 1.06 cap) */
+    if (mode === "zoom-blur-whip") {
+      const streak = makeOverlay("transition-whip-streak", {
+        inset: "0",
+        background: `linear-gradient(90deg, transparent 0%, ${accent}44 35%, ${bgAlt}EE 55%, transparent 100%)`,
+        zIndex: 92,
+      });
+      S.tl.fromTo(streak, { x: W, scaleX: 1.4, opacity: 0.95 }, { x: -W, scaleX: 0.8, opacity: 0, duration: dur * 0.82, ease: ez, immediateRender: true }, t0);
+      if (content) S.tl.fromTo(content, { x: Math.round(90 * k), scale: cap(1 + 0.045 * k), opacity: 0.25 }, { x: 0, scale: 1, opacity: 1, duration: dur, ease: S.ease("snappy"), immediateRender: true }, t0);
+      return;
+    }
+
+    /* 39. ribbon-sweep (layered 3-ribbon brand color sweep) */
+    if (mode === "ribbon-sweep") {
+      const ribbons = [accent, bgAlt, bgMain];
+      ribbons.forEach((bg, idx) => {
+        const rib = makeOverlay("transition-ribbon-" + idx, {
+          inset: "0", background: bg, zIndex: 93 - idx,
+        });
+        S.tl.fromTo(rib, { x: 0, opacity: 1 }, { x: -(W + 60), opacity: idx === 0 ? 0.95 : 0.6, duration: dur * (0.76 + idx * 0.1), ease: ez, immediateRender: true }, t0 + idx * 0.045);
+      });
+      if (content) S.tl.fromTo(content, { x: Math.round(36 * k), opacity: 0.35 }, { x: 0, opacity: 1, duration: dur, ease: S.ease("fluid"), immediateRender: true }, t0 + 0.06);
+      return;
+    }
+
+    /* 40. type-cut (snappy editorial jump-cut with accent bar) */
+    if (mode === "type-cut") {
+      const bar = makeOverlay("transition-type-cut", {
+        left: "0", right: "0", bottom: "0", height: "12px", background: accent, zIndex: 92,
+      });
+      S.tl.fromTo(bar, { scaleX: 1, transformOrigin: "100% 50%", opacity: 1 }, { scaleX: 0, opacity: 0, duration: dur, ease: ez, immediateRender: true }, t0);
+      if (content) S.tl.fromTo(content, { y: Math.round(14 * k), opacity: 0.55 }, { y: 0, opacity: 1, duration: dur * 0.85, ease: S.ease("snappy"), immediateRender: true }, t0);
       return;
     }
 
@@ -1652,5 +1778,96 @@
     evalParticlesAt(0);
     S.onSeek(evalParticlesAt);
   };
+
+  /* ---------------------------------------------------------- Stage Frame / Vignette Overlays */
+  FX.stageFrame = function (stage, slide, th) {
+    if (!stage) return;
+    const raw = String((slide && (slide.stageFrame || slide.stage_frame)) || "none").trim().toLowerCase();
+    if (!raw || raw === "none") return;
+
+    const col = (th && th.colors) || {};
+    const accent = col.accent || "#F5B700";
+    const layer = document.createElement("div");
+    layer.className = `stage-frame-overlay stage-frame-${raw}`;
+    layer.setAttribute("data-stage-frame", raw);
+    Object.assign(layer.style, { position: "absolute", inset: "0", pointerEvents: "none", zIndex: 42 });
+
+    if (raw === "vignette-soft") {
+      layer.style.background = "radial-gradient(ellipse 84% 80% at 50% 48%, transparent 56%, rgba(0, 0, 0, 0.56) 100%)";
+    } else if (raw === "cinema-21x9") {
+      const barH = Math.round((S.H || 1080) * 0.085);
+      const topBar = document.createElement("div");
+      const botBar = document.createElement("div");
+      Object.assign(topBar.style, { position: "absolute", left: "0", right: "0", top: "0", height: `${barH}px`, background: "#050608" });
+      Object.assign(botBar.style, { position: "absolute", left: "0", right: "0", bottom: "0", height: `${barH}px`, background: "#050608" });
+      layer.append(topBar, botBar);
+    } else if (raw === "studio-bezel") {
+      layer.style.border = `2px solid rgba(255, 255, 255, 0.14)`;
+      layer.style.margin = "18px";
+      layer.style.borderRadius = "22px";
+      layer.style.boxShadow = `inset 0 0 0 1px ${accent}22`;
+    } else if (raw === "broadcast-corner") {
+      const cornerCss = (pos) => {
+        const c = document.createElement("div");
+        Object.assign(c.style, {
+          position: "absolute", width: "48px", height: "48px",
+          borderColor: accent, borderStyle: "solid", opacity: "0.78",
+          ...pos,
+        });
+        return c;
+      };
+      layer.append(
+        cornerCss({ top: "24px", left: "24px", borderWidth: "4px 0 0 4px", borderRadius: "10px 0 0 0" }),
+        cornerCss({ top: "24px", right: "24px", borderWidth: "4px 4px 0 0", borderRadius: "0 10px 0 0" }),
+        cornerCss({ bottom: "24px", left: "24px", borderWidth: "0 0 4px 4px", borderRadius: "0 0 0 10px" }),
+        cornerCss({ bottom: "24px", right: "24px", borderWidth: "0 4px 4px 0", borderRadius: "0 0 10px 0" }),
+      );
+    }
+    stage.appendChild(layer);
+  };
+
+  /* ---------------------------------------------------------- Deterministic Slide Outro Exit Animation */
+  FX.outro = function (stage, content, slide, th, totalDur) {
+    if (!stage || !content || !S.tl) return;
+    const mode = String((slide && (slide.outro || slide.outroPreset)) || "none").trim().toLowerCase();
+    if (!mode || mode === "none") return;
+
+    const presets = MT.OUTRO_PRESETS || {};
+    const spec = presets[mode];
+    const dur = Math.max(0.28, (spec && spec.dur) || 0.48);
+    const span = Math.max(2.0, Number(totalDur) || 6);
+    const tOut = Math.max(1.2, span - dur - 0.04);
+    const W = S.W || 1920;
+    const H = S.H || 1080;
+    const col = (th && th.colors) || {};
+    const bgMain = col.bg || "#121212";
+    const accent = col.accent || "#FFD600";
+
+    if (mode === "fade-out") {
+      S.tl.to(content, { opacity: 0, duration: dur, ease: S.ease("fluid") }, tOut);
+    } else if (mode === "slide-out-ltr") {
+      S.tl.to(content, { x: -Math.round(W * 0.16), opacity: 0, duration: dur, ease: S.ease("expo") }, tOut);
+    } else if (mode === "zoom-out-soft") {
+      S.tl.to(content, { scale: 0.94, opacity: 0, duration: dur, ease: S.ease("fluid") }, tOut);
+    } else if (mode === "blur-dissolve") {
+      S.tl.to(content, { filter: "blur(10px)", opacity: 0, scale: 0.97, duration: dur, ease: S.ease("power3") }, tOut);
+    } else if (mode === "curtain-close") {
+      const halfH = Math.ceil(H / 2);
+      const top = document.createElement("div");
+      const bot = document.createElement("div");
+      Object.assign(top.style, {
+        position: "absolute", left: "0", right: "0", top: "0", height: `${halfH}px`,
+        background: bgMain, borderBottom: `4px solid ${accent}`, pointerEvents: "none", zIndex: 90,
+      });
+      Object.assign(bot.style, {
+        position: "absolute", left: "0", right: "0", bottom: "0", height: `${halfH}px`,
+        background: bgMain, borderTop: `4px solid ${accent}`, pointerEvents: "none", zIndex: 90,
+      });
+      stage.append(top, bot);
+      S.tl.fromTo(top, { y: -(halfH + 16), opacity: 0 }, { y: 0, opacity: 1, duration: dur, ease: S.ease("vox"), immediateRender: true }, tOut);
+      S.tl.fromTo(bot, { y: halfH + 16, opacity: 0 }, { y: 0, opacity: 1, duration: dur, ease: S.ease("vox"), immediateRender: true }, tOut);
+    }
+  };
 })();
+
 

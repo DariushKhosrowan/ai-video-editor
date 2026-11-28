@@ -12,6 +12,34 @@ import re
 from typing import Any, Dict, List, Optional, Tuple
 
 PUPPET_SCHEMA_VERSION = 2
+STAGE_ZOOM_CAP = 1.06
+
+SHOT_PRESETS: Dict[str, Dict[str, Any]] = {
+    "medium":   {"label": "نمای متوسط (Medium)",       "labelEn": "Medium Shot",  "zoom": 1.00, "offsetX": 0,   "offsetY": 0,   "pushIn": 0.025},
+    "close-up": {"label": "نمای نزدیک (Close-Up)",     "labelEn": "Close-Up",     "zoom": 1.06, "offsetX": 0,   "offsetY": 44,  "pushIn": 0.00},
+    "wide":     {"label": "نمای باز (Wide)",           "labelEn": "Wide Shot",    "zoom": 0.88, "offsetX": 0,   "offsetY": -18, "pushIn": 0.04},
+    "two-shot": {"label": "دونفره گفتگو (Two-Shot)",    "labelEn": "Two-Shot",     "zoom": 0.96, "offsetX": 0,   "offsetY": -8,  "pushIn": 0.03},
+}
+
+PUPPET_BACKGROUNDS: Dict[str, Dict[str, Any]] = {
+    "none":               {"label": "پیش‌فرض تم (Theme Default)",         "labelEn": "Theme Default",      "parallax": 0.0},
+    "studio-desk":        {"label": "میز استودیو پادکست (Studio Desk)",    "labelEn": "Studio Desk",        "parallax": 1.0},
+    "news-desk":          {"label": "استودیو خبر (News Desk)",             "labelEn": "News Desk",          "parallax": 1.0},
+    "night-city":         {"label": "شهر شبانه پارالاکس (Night City)",     "labelEn": "Night City",         "parallax": 1.25},
+    "warm-library":       {"label": "کتابخانه گرم (Warm Library)",         "labelEn": "Warm Library",       "parallax": 0.95},
+    "gradient-cyclorama": {"label": "سیکلوراما استودیو (Cyclorama)",       "labelEn": "Studio Cyclorama",   "parallax": 0.7},
+    "chroma-green":       {"label": "پرده سبز کروماکی (Chroma Green)",     "labelEn": "Chroma Green",       "parallax": 0.0},
+    "transparent":        {"label": "پس‌زمینه شفاف (Transparent Alpha)",   "labelEn": "Transparent",        "parallax": 0.0},
+}
+
+LIGHTING_PRESETS: Dict[str, Dict[str, Any]] = {
+    "studio":        {"label": "نور استاندارد استودیو (Studio)",       "labelEn": "Studio Neutral",  "intensity": 0.0},
+    "rim-light":     {"label": "نور لبه‌ای سینمایی (Rim Light)",        "labelEn": "Rim Light",       "intensity": 0.85},
+    "warm":          {"label": "نور گرم طلایی (Warm Key)",             "labelEn": "Warm Key",        "intensity": 0.75},
+    "cool":          {"label": "نور سرد تحریریه (Cool Blue)",           "labelEn": "Cool Editorial",  "intensity": 0.75},
+    "dramatic-noir": {"label": "نور دراماتیک نوآر (Dramatic Noir)",    "labelEn": "Dramatic Noir",   "intensity": 0.9},
+    "sunset-gold":   {"label": "نور غروب طلایی (Sunset Gold)",         "labelEn": "Sunset Gold",     "intensity": 0.8},
+}
 
 BRAND_PALETTE: Dict[str, str] = {
     "redPrimary": "#EB1818",
@@ -88,6 +116,8 @@ DEFAULT_SECONDARY: Dict[str, Any] = {
     "crestOverlap": 0.65,
     "wingFollowThrough": 0.60,
     "squashPreserveVolume": True,
+    "headParallax": 0.75,
+    "pupilDilation": 0.65,
 }
 
 # 10 Beginner One-Click Presets (Phase 1 Item 3)
@@ -446,6 +476,8 @@ def normalize_puppet_config(
         "crestOverlap": round(_num(raw_sec.get("crestOverlap"), DEFAULT_SECONDARY["crestOverlap"], 0.0, 2.0), 3),
         "wingFollowThrough": round(_num(raw_sec.get("wingFollowThrough"), DEFAULT_SECONDARY["wingFollowThrough"], 0.0, 2.0), 3),
         "squashPreserveVolume": True if raw_sec.get("squashPreserveVolume") is None else bool(raw_sec.get("squashPreserveVolume")),
+        "headParallax": round(_num(raw_sec.get("headParallax"), DEFAULT_SECONDARY["headParallax"], 0.0, 2.0), 3),
+        "pupilDilation": round(_num(raw_sec.get("pupilDilation"), DEFAULT_SECONDARY["pupilDilation"], 0.0, 2.0), 3),
     }
 
     # Emotion & Acting defaults
@@ -501,7 +533,7 @@ def normalize_puppet_config(
     for g in merged.get("gestures") or []:
         if not isinstance(g, dict):
             continue
-        gname = str(g.get("gesture") or g.get("name") or "").strip().lower()
+        gname = str(g.get("gesture") or g.get("name") or g.get("type") or "").strip().lower()
         if gname not in GESTURE_NAMES:
             continue
         gestures.append({
@@ -584,6 +616,139 @@ def normalize_puppet_config(
         "showHud": bool(raw_live.get("showHud", False)),
     }
 
+    # Phase 5 Items 15–16: Camera Shot, Parallax Scene Background & Lighting Presets
+    raw_scene = merged.get("scene") if isinstance(merged.get("scene"), dict) else {}
+    shot_key = str(raw_scene.get("shot") or merged.get("shot") or "medium").strip().lower()
+    if shot_key not in SHOT_PRESETS:
+        shot_key = "medium"
+    shot_spec = SHOT_PRESETS[shot_key]
+    raw_push = raw_scene.get("pushIn") if raw_scene.get("pushIn") is not None else raw_scene.get("push_in")
+    push_in_default = shot_spec["pushIn"]
+    max_push = round(max(0.0, STAGE_ZOOM_CAP - shot_spec["zoom"]), 4)
+    push_in = round(_num(raw_push, min(push_in_default, max_push), 0.0, max_push), 4)
+
+    shot_timeline: List[Dict[str, Any]] = []
+    for st_cue in raw_scene.get("shotTimeline") or raw_scene.get("shot_timeline") or []:
+        if not isinstance(st_cue, dict):
+            continue
+        sk = str(st_cue.get("shot") or "medium").strip().lower()
+        if sk not in SHOT_PRESETS:
+            sk = "medium"
+        sp_spec = SHOT_PRESETS[sk]
+        sp_max_push = round(max(0.0, STAGE_ZOOM_CAP - sp_spec["zoom"]), 4)
+        st_push = st_cue.get("pushIn") if st_cue.get("pushIn") is not None else st_cue.get("push_in")
+        shot_timeline.append({
+            "t": round(max(0.0, float(st_cue.get("t", 0.0) or 0.0)), 3),
+            "shot": sk,
+            "pushIn": round(_num(st_push, min(sp_spec["pushIn"], sp_max_push), 0.0, sp_max_push), 4),
+            "blend": round(_num(st_cue.get("blend"), 0.55, 0.1, 2.5), 3),
+        })
+    shot_timeline.sort(key=lambda x: x["t"])
+
+    bg_key = str(raw_scene.get("background") or merged.get("background") or "none").strip().lower()
+    if bg_key not in PUPPET_BACKGROUNDS:
+        bg_key = "none"
+    light_key = str(raw_scene.get("lighting") or merged.get("lighting") or "studio").strip().lower()
+    if light_key not in LIGHTING_PRESETS:
+        light_key = "studio"
+    scene = {
+        "shot": shot_key,
+        "pushIn": push_in,
+        "shotTimeline": shot_timeline,
+        "background": bg_key,
+        "parallax": round(_num(raw_scene.get("parallax"), PUPPET_BACKGROUNDS[bg_key]["parallax"], 0.0, 2.0), 3),
+        "lighting": light_key,
+        "lightingIntensity": round(_num(raw_scene.get("lightingIntensity"), LIGHTING_PRESETS[light_key]["intensity"], 0.0, 1.5), 3),
+    }
+
+    # Phase 6 Item 19 & Phase 5 Item 18: Debug Overlay & Performance Cache
+    raw_debug = merged.get("debug") if isinstance(merged.get("debug"), dict) else {}
+    debug = {
+        "enabled": bool(raw_debug.get("enabled", False)),
+        "showPivots": True if raw_debug.get("showPivots") is None else bool(raw_debug.get("showPivots")),
+        "showGraphs": True if raw_debug.get("showGraphs") is None else bool(raw_debug.get("showGraphs")),
+    }
+
+    raw_perf = merged.get("performance") if isinstance(merged.get("performance"), dict) else {}
+    perf_fps = 60 if int(raw_perf.get("fps") or 30) >= 50 else 30
+    performance = {
+        "fps": perf_fps,
+        "frameCache": True if raw_perf.get("frameCache") is None else bool(raw_perf.get("frameCache")),
+    }
+
+    # Phase 6 Item 22: Declarative Plugin API for Custom Emotions & Gestures in video.yaml
+    raw_plugins = merged.get("plugins") if isinstance(merged.get("plugins"), dict) else {}
+    plugin_emotions: Dict[str, Dict[str, Any]] = {}
+    if isinstance(raw_plugins.get("emotions"), dict):
+        for ek, espec in raw_plugins["emotions"].items():
+            key = re.sub(r"[^a-z0-9_\-]", "", str(ek or "").strip().lower())
+            if not key or not isinstance(espec, dict):
+                continue
+            plugin_emotions[key] = {
+                "label": str(espec.get("label") or key),
+                "labelEn": str(espec.get("labelEn") or key),
+                "browLRot": round(_num(espec.get("browLRot"), 0.0, -32.0, 32.0), 2),
+                "browRRot": round(_num(espec.get("browRRot"), 0.0, -32.0, 32.0), 2),
+                "browLY": round(_num(espec.get("browLY"), 0.0, -24.0, 16.0), 2),
+                "browRY": round(_num(espec.get("browRY"), 0.0, -24.0, 16.0), 2),
+                "eyeScaleX": round(_num(espec.get("eyeScaleX"), 1.0, 0.7, 1.3), 3),
+                "eyeScaleY": round(_num(espec.get("eyeScaleY"), 1.0, 0.65, 1.35), 3),
+                "upperLid": round(_num(espec.get("upperLid"), 0.05, 0.0, 0.9), 3),
+                "lowerLid": round(_num(espec.get("lowerLid"), 0.02, 0.0, 0.6), 3),
+                "smugArc": round(_num(espec.get("smugArc"), 0.0, 0.0, 1.0), 3),
+                "beakSmile": round(_num(espec.get("beakSmile"), 0.0, -1.0, 1.0), 3),
+                "headTilt": round(_num(espec.get("headTilt"), 0.0, -18.0, 18.0), 2),
+                "headPitch": round(_num(espec.get("headPitch"), 0.0, -14.0, 14.0), 2),
+                "crestTilt": round(_num(espec.get("crestTilt"), 0.0, -18.0, 18.0), 2),
+                "wingPose": str(espec.get("wingPose") or "crossed"),
+                "accent": str(espec.get("accent") or "none"),
+                "blinkMult": round(_num(espec.get("blinkMult"), 1.0, 0.35, 2.2), 3),
+            }
+
+    plugin_gestures: Dict[str, Dict[str, Any]] = {}
+    if isinstance(raw_plugins.get("gestures"), dict):
+        for gk, gspec in raw_plugins["gestures"].items():
+            key = re.sub(r"[^a-z0-9_\-]", "", str(gk or "").strip().lower())
+            if not key or not isinstance(gspec, dict):
+                continue
+            plugin_gestures[key] = {
+                "label": str(gspec.get("label") or key),
+                "labelEn": str(gspec.get("labelEn") or key),
+                "defaultDur": round(_num(gspec.get("defaultDur"), 1.1, 0.25, 4.0), 3),
+                "pose": str(gspec.get("pose") or "custom"),
+                "headTilt": round(_num(gspec.get("headTilt"), 0.0, -24.0, 24.0), 2),
+                "headNod": round(_num(gspec.get("headNod"), 0.0, -20.0, 20.0), 2),
+                "wingAngle": round(_num(gspec.get("wingAngle"), 0.0, -35.0, 35.0), 2),
+                "wingLRot": round(_num(gspec.get("wingLRot"), 0.0, -45.0, 45.0), 2),
+                "wingRRot": round(_num(gspec.get("wingRRot"), 0.0, -45.0, 45.0), 2),
+                "browLift": round(_num(gspec.get("browLift"), 0.0, -18.0, 18.0), 2),
+                "bodyBounce": round(_num(gspec.get("bodyBounce"), 0.0, -16.0, 16.0), 2),
+                "crestTilt": round(_num(gspec.get("crestTilt"), 0.0, -20.0, 20.0), 2),
+            }
+
+    # Allow custom plugin emotions / gestures in slide-level emotion & gestures list
+    raw_emo_override = merged.get("emotion")
+    if raw_emo_override and str(raw_emo_override).strip().lower() in plugin_emotions:
+        emo = str(raw_emo_override).strip().lower()
+    for g in merged.get("gestures") or []:
+        if not isinstance(g, dict):
+            continue
+        gname = str(g.get("gesture") or g.get("name") or g.get("type") or "").strip().lower()
+        if gname in plugin_gestures and gname not in GESTURE_NAMES:
+            gestures.append({
+                "t": round(max(0.0, float(g.get("t", 0.0) or 0.0)), 3),
+                "gesture": gname,
+                "duration": round(_num(g.get("duration"), plugin_gestures[gname]["defaultDur"], 0.25, 4.0), 3),
+                "offset": round(_num(g.get("offset"), 0.0, -1.0, 1.0), 3),
+                "intensity": round(_num(g.get("intensity"), 1.0, 0.1, 1.5), 3),
+            })
+    gestures.sort(key=lambda x: x["t"])
+
+    plugins = {
+        "emotions": plugin_emotions,
+        "gestures": plugin_gestures,
+    }
+
     return {
         "version": PUPPET_SCHEMA_VERSION,
         "character": char_key,
@@ -609,6 +774,10 @@ def normalize_puppet_config(
         "voice": voice,
         "calibration": calibration,
         "live": live,
+        "scene": scene,
+        "debug": debug,
+        "performance": performance,
+        "plugins": plugins,
     }
 
 

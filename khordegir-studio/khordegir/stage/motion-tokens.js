@@ -388,6 +388,8 @@
     crestOverlap: 0.65,
     wingFollowThrough: 0.60,
     squashPreserveVolume: true,
+    headParallax: 0.75,
+    pupilDilation: 0.65,
   };
 
   function numClamp(v, fallback, lo, hi) {
@@ -514,6 +516,8 @@
       crestOverlap: numClamp(rawSec.crestOverlap, SECONDARY_DEFAULTS.crestOverlap, 0, 2.0),
       wingFollowThrough: numClamp(rawSec.wingFollowThrough, SECONDARY_DEFAULTS.wingFollowThrough, 0, 2.0),
       squashPreserveVolume: rawSec.squashPreserveVolume !== false,
+      headParallax: numClamp(rawSec.headParallax, SECONDARY_DEFAULTS.headParallax, 0, 2.0),
+      pupilDilation: numClamp(rawSec.pupilDilation, SECONDARY_DEFAULTS.pupilDilation, 0, 2.0),
     };
 
     const rawEmo = String(src.emotion || "").toLowerCase();
@@ -545,9 +549,9 @@
 
     const gestures = Array.isArray(src.gestures)
       ? src.gestures
-          .filter((g) => g && typeof g === "object" && GESTURES[String(g.gesture || g.name || "").toLowerCase()])
+          .filter((g) => g && typeof g === "object" && GESTURES[String(g.gesture || g.name || g.type || "").toLowerCase()])
           .map((g) => {
-            const name = String(g.gesture || g.name).toLowerCase();
+            const name = String(g.gesture || g.name || g.type).toLowerCase();
             return {
               t: Math.max(0, Number(g.t) || 0),
               gesture: name,
@@ -622,6 +626,116 @@
       showHud: Boolean(rawLive.showHud),
     };
 
+    // Phase 5 Items 15–16: Shot, Parallax Background & Lighting Presets
+    const scene = resolveSceneConfig(src.scene || {
+      shot: src.shot,
+      pushIn: src.pushIn ?? src.push_in,
+      shotTimeline: src.shotTimeline ?? src.shot_timeline,
+      background: src.background,
+      parallax: src.parallax,
+      lighting: src.lighting,
+      lightingIntensity: src.lightingIntensity,
+    });
+
+    // Phase 6 Item 19 & Phase 5 Item 18: Debug Overlay & Performance
+    const rawDebug = (src.debug && typeof src.debug === "object") ? src.debug : {};
+    const debug = {
+      enabled: Boolean(rawDebug.enabled),
+      showPivots: rawDebug.showPivots !== false,
+      showGraphs: rawDebug.showGraphs !== false,
+    };
+
+    const rawPerf = (src.performance && typeof src.performance === "object") ? src.performance : {};
+    const performance = {
+      fps: Number(rawPerf.fps) >= 50 ? 60 : 30,
+      frameCache: rawPerf.frameCache !== false,
+    };
+
+    // Phase 6 Item 22: Declarative Custom Emotions & Gestures Plugins
+    const rawPlugins = (src.plugins && typeof src.plugins === "object") ? src.plugins : {};
+    const pluginEmotions = {};
+    if (rawPlugins.emotions && typeof rawPlugins.emotions === "object") {
+      Object.keys(rawPlugins.emotions).forEach((ek) => {
+        const key = String(ek || "").trim().toLowerCase().replace(/[^a-z0-9_\-]/g, "");
+        const es = rawPlugins.emotions[ek];
+        if (!key || !es || typeof es !== "object") return;
+        pluginEmotions[key] = {
+          label: String(es.label || key),
+          labelEn: String(es.labelEn || key),
+          browLRot: numClamp(es.browLRot, 0, -32, 32),
+          browRRot: numClamp(es.browRRot, 0, -32, 32),
+          browLY: numClamp(es.browLY, 0, -24, 16),
+          browRY: numClamp(es.browRY, 0, -24, 16),
+          eyeScaleX: numClamp(es.eyeScaleX, 1.0, 0.7, 1.3),
+          eyeScaleY: numClamp(es.eyeScaleY, 1.0, 0.65, 1.35),
+          upperLid: numClamp(es.upperLid, 0.05, 0, 0.9),
+          lowerLid: numClamp(es.lowerLid, 0.02, 0, 0.6),
+          smugArc: numClamp(es.smugArc, 0, 0, 1),
+          beakSmile: numClamp(es.beakSmile, 0, -1, 1),
+          headTilt: numClamp(es.headTilt, 0, -18, 18),
+          headPitch: numClamp(es.headPitch, 0, -14, 14),
+          crestTilt: numClamp(es.crestTilt, 0, -18, 18),
+          wingPose: String(es.wingPose || "crossed"),
+          accent: String(es.accent || "none"),
+          blinkMult: numClamp(es.blinkMult, 1.0, 0.35, 2.2),
+        };
+      });
+    }
+    const pluginGestures = {};
+    if (rawPlugins.gestures && typeof rawPlugins.gestures === "object") {
+      Object.keys(rawPlugins.gestures).forEach((gk) => {
+        const key = String(gk || "").trim().toLowerCase().replace(/[^a-z0-9_\-]/g, "");
+        const gs = rawPlugins.gestures[gk];
+        if (!key || !gs || typeof gs !== "object") return;
+        pluginGestures[key] = {
+          label: String(gs.label || key),
+          labelEn: String(gs.labelEn || key),
+          defaultDur: numClamp(gs.defaultDur, 1.1, 0.25, 4.0),
+          pose: String(gs.pose || "custom"),
+          headTilt: numClamp(gs.headTilt, 0, -24, 24),
+          headNod: numClamp(gs.headNod, 0, -20, 20),
+          wingAngle: numClamp(gs.wingAngle, 0, -35, 35),
+          wingLRot: numClamp(gs.wingLRot, 0, -45, 45),
+          wingRRot: numClamp(gs.wingRRot, 0, -45, 45),
+          browLift: numClamp(gs.browLift, 0, -18, 18),
+          bodyBounce: numClamp(gs.bodyBounce, 0, -16, 16),
+          crestTilt: numClamp(gs.crestTilt, 0, -20, 20),
+        };
+      });
+    }
+    const plugins = { emotions: pluginEmotions, gestures: pluginGestures };
+
+    // Preserve plugin emotion / gesture references (declarative src.plugins OR programmatically registered via StageMascot)
+    const smApi = (typeof window !== "undefined" && window.StageMascot) ? window.StageMascot : null;
+    let resolvedEmotion = emotion;
+    if (!resolvedEmotion && src.emotion) {
+      const k = String(src.emotion).trim().toLowerCase();
+      if (pluginEmotions[k] || (smApi && typeof smApi.listEmotions === "function" && smApi.listEmotions().includes(k))) {
+        resolvedEmotion = k;
+      }
+    }
+    const extraPluginGestures = Array.isArray(src.gestures)
+      ? src.gestures
+          .filter((g) => {
+            if (!g || typeof g !== "object") return false;
+            const k = String(g.gesture || g.name || g.type || "").trim().toLowerCase();
+            if (!k || GESTURES[k]) return false;
+            return Boolean(pluginGestures[k] || (smApi && typeof smApi.listGestures === "function" && smApi.listGestures().includes(k)));
+          })
+          .map((g) => {
+            const k = String(g.gesture || g.name || g.type).trim().toLowerCase();
+            const defDur = (pluginGestures[k] && pluginGestures[k].defaultDur) || 1.1;
+            return {
+              t: Math.max(0, Number(g.t) || 0),
+              gesture: k,
+              duration: numClamp(g.duration, defDur, 0.25, 4.0),
+              offset: numClamp(g.offset, 0, -1.0, 1.0),
+              intensity: numClamp(g.intensity, 1.0, 0.1, 1.5),
+            };
+          })
+      : [];
+    const allGestures = extraPluginGestures.length ? gestures.concat(extraPluginGestures).sort((a, b) => a.t - b.t) : gestures;
+
     return {
       version: PUPPET_SCHEMA_VERSION,
       character,
@@ -635,18 +749,22 @@
       limits,
       parts,
       secondary,
-      emotion,
+      emotion: resolvedEmotion,
       emotionIntensity,
       autoEmotion,
       keyframes,
       sentences,
-      gestures,
+      gestures: allGestures,
       gaze,
       accessories,
       accessoryTimeline,
       voice,
       calibration,
       live,
+      scene,
+      debug,
+      performance,
+      plugins,
     };
   }
 
@@ -1143,33 +1261,80 @@
     note:    { maxScale: 1.00, allowOvershoot: false, anticipationPx: 0,  followThrough: 0.00, durToken: "base",       defaultEase: "silk" },
   };
 
-  /* 5 Beginner One-Click Motion Personalities (A1 & A8) */
+  /* 8 Beginner One-Click Motion Personalities (including Slow Real-Edit & Step-by-Step styles) */
   const MOTION_PERSONALITIES = {
     editorial: {
       label: "تحریریه و مستند (Editorial)", labelEn: "Editorial",
-      durScale: 1.00, staggerScale: 1.00, ease: "vox", bodyEase: "fluid",
-      overshootMult: 0.4, anticipation: false, textPreset: "rise-mask",
+      durScale: 1.00, staggerScale: 1.00, stepGap: 0.0, leadIn: 0.0, revealMode: "stagger",
+      ease: "vox", bodyEase: "fluid", overshootMult: 0.4, anticipation: false, textPreset: "rise-mask",
     },
     calm: {
       label: "آرام و سینمایی (Calm)", labelEn: "Calm",
-      durScale: 1.28, staggerScale: 1.25, ease: "silk", bodyEase: "silk",
-      overshootMult: 0.0, anticipation: false, textPreset: "editorial-blur",
+      durScale: 1.28, staggerScale: 1.28, stepGap: 0.22, leadIn: 0.12, revealMode: "paced",
+      ease: "silk", bodyEase: "silk", overshootMult: 0.0, anticipation: false, textPreset: "editorial-blur",
+    },
+    "explainer-slow": {
+      label: "توضیح آرام و گام‌به‌گام (Slow Step-by-Step)", labelEn: "Slow Explainer (Step-by-Step)",
+      durScale: 1.78, staggerScale: 2.55, stepGap: 0.95, leadIn: 0.35, revealMode: "step-by-step",
+      ease: "fluid", bodyEase: "silk", overshootMult: 0.0, anticipation: false, textPreset: "line-curtain",
+    },
+    "documentary-calm": {
+      label: "مستند سینمایی آرام (Calm Documentary)", labelEn: "Calm Documentary",
+      durScale: 1.58, staggerScale: 2.00, stepGap: 0.68, leadIn: 0.28, revealMode: "paced",
+      ease: "cinematic", bodyEase: "silk", overshootMult: 0.0, anticipation: false, textPreset: "editorial-blur",
+    },
+    "podcast-story": {
+      label: "روایت پادکستی · خیلی آرام (Podcast Story)", labelEn: "Podcast Storytelling (Ultra Slow)",
+      durScale: 2.08, staggerScale: 3.10, stepGap: 1.32, leadIn: 0.45, revealMode: "dim-previous",
+      ease: "silk", bodyEase: "silk", overshootMult: 0.0, anticipation: false, textPreset: "rise-mask",
     },
     punchy: {
       label: "پرانرژی و شورتس (Punchy)", labelEn: "Punchy",
-      durScale: 0.78, staggerScale: 0.76, ease: "snappy", bodyEase: "power4",
-      overshootMult: 1.0, anticipation: true, textPreset: "punch-scale",
+      durScale: 0.78, staggerScale: 0.76, stepGap: 0.0, leadIn: 0.0, revealMode: "stagger",
+      ease: "snappy", bodyEase: "power4", overshootMult: 1.0, anticipation: true, textPreset: "punch-scale",
     },
     playful: {
       label: "بازیگوش و پویا (Playful)", labelEn: "Playful",
-      durScale: 0.88, staggerScale: 0.85, ease: "spring", bodyEase: "back",
-      overshootMult: 1.35, anticipation: true, textPreset: "pop-clean",
+      durScale: 0.88, staggerScale: 0.85, stepGap: 0.0, leadIn: 0.0, revealMode: "stagger",
+      ease: "spring", bodyEase: "back", overshootMult: 1.35, anticipation: true, textPreset: "pop-clean",
     },
     news: {
       label: "خبری و فوری (Newsroom)", labelEn: "Newsroom",
-      durScale: 0.72, staggerScale: 0.68, ease: "sharp", bodyEase: "snappy",
-      overshootMult: 0.2, anticipation: false, textPreset: "glide-rtl",
+      durScale: 0.72, staggerScale: 0.68, stepGap: 0.0, leadIn: 0.0, revealMode: "stagger",
+      ease: "sharp", bodyEase: "snappy", overshootMult: 0.2, anticipation: false, textPreset: "glide-rtl",
     },
+  };
+
+  /* 5 Beginner One-Click Pacing Presets (controls global & per-slide animation tempo + one-by-one item delay) */
+  const MOTION_PACE_PRESETS = {
+    fast: {
+      label: "سریع · شورتس (Fast · 0.72×)", labelEn: "Fast (Shorts · 0.72x)",
+      durMult: 0.72, staggerMult: 0.72, stepGap: 0.0, leadIn: 0.0, revealMode: "stagger",
+    },
+    normal: {
+      label: "استاندارد · پخش (Normal · 1.0×)", labelEn: "Normal (Broadcast · 1.0x)",
+      durMult: 1.00, staggerMult: 1.00, stepGap: 0.0, leadIn: 0.0, revealMode: "stagger",
+    },
+    relaxed: {
+      label: "آرام و خوانا (Relaxed · 1.45×)", labelEn: "Relaxed Real Edit (1.45x)",
+      durMult: 1.45, staggerMult: 1.85, stepGap: 0.45, leadIn: 0.20, revealMode: "paced",
+    },
+    "slow-step": {
+      label: "خیلی آرام · گام‌به‌گام یکی‌یکی (Slow Step-by-Step · 1.9×)", labelEn: "Slow Step-by-Step (One by One · 1.9x)",
+      durMult: 1.90, staggerMult: 2.60, stepGap: 1.05, leadIn: 0.35, revealMode: "step-by-step",
+    },
+    "ultra-slow": {
+      label: "بسیار آرام · روایت عمیق (Ultra Slow Essay · 2.45×)", labelEn: "Ultra Slow Deep Essay (2.45x)",
+      durMult: 2.45, staggerMult: 3.25, stepGap: 1.55, leadIn: 0.48, revealMode: "dim-previous",
+    },
+  };
+
+  /* 4 Progressive Reveal Modes for lists, cards, diagrams, comparisons & passages */
+  const REVEAL_MODES = {
+    stagger:        { label: "ورود پیوسته استاندارد (Stagger)",             labelEn: "Standard Stagger" },
+    paced:          { label: "ورود آرام با مکث تنفسی (Paced)",              labelEn: "Calm Paced" },
+    "step-by-step": { label: "نمایش یکی‌یکی گام‌به‌گام (Step-by-Step)",     labelEn: "One-by-One Step Reveal" },
+    "dim-previous": { label: "تمرکز روی مورد فعال (Focus · Dim Previous)", labelEn: "Focus Spotlight (Dim Previous)" },
   };
 
   /* A2: 14 RTL-Safe Persian + English Kinetic Typography Presets */
@@ -1230,11 +1395,61 @@
     "film-flash":       { cat: "creative",  label: "فلش نگاتیو فیلم (Film Flash)",        labelEn: "Film Flash",       dur: 0.44, ease: "power4" },
     "rgb-split":        { cat: "creative",  label: "شکاف رنگی RGB (RGB Split)",           labelEn: "RGB Split",        dur: 0.44, ease: "snap" },
     "page-turn":        { cat: "creative",  label: "ورق زدن صفحه (Page Turn)",            labelEn: "Page Turn",        dur: 0.62, ease: "cinematic" },
+    // Viral YouTuber Cinema & Documentary Transitions (8 new -> 40 total)
+    "film-burn":            { cat: "youtuber", label: "سوختگی فیلم ۳۵ میلی‌متری (Film Burn)",  labelEn: "35mm Film Burn",    dur: 0.62, ease: "cinematic" },
+    "camera-flash":         { cat: "youtuber", label: "فلاش شاتر مستند (Camera Flash)",        labelEn: "Camera Flash",      dur: 0.42, ease: "power4" },
+    "paper-crumple":        { cat: "youtuber", label: "تای کاغذ تحریریه (Paper Fold)",         labelEn: "Paper Fold",        dur: 0.58, ease: "vox" },
+    "crt-power":            { cat: "youtuber", label: "روشن‌شدن مانیتور CRT (CRT Power)",      labelEn: "CRT Power On",      dur: 0.46, ease: "snap" },
+    "split-diagonal-slash": { cat: "youtuber", label: "برش مورب دوتایی (Diagonal Slash)",      labelEn: "Diagonal Slash",    dur: 0.48, ease: "snappy" },
+    "zoom-blur-whip":       { cat: "youtuber", label: "زوم ویپ سرعتی (Zoom Blur Whip)",       labelEn: "Zoom Blur Whip",    dur: 0.42, ease: "snap" },
+    "ribbon-sweep":         { cat: "youtuber", label: "روبان سه‌لایه برند (Ribbon Sweep)",     labelEn: "Brand Ribbon Sweep",dur: 0.54, ease: "vox" },
+    "type-cut":             { cat: "youtuber", label: "کات سریع ادیتوریال (Editorial Cut)",    labelEn: "Editorial Flash Cut",dur: 0.30, ease: "sharp" },
   };
 
   function resolveMotionPersonality(name) {
     const k = String(name || "editorial").trim().toLowerCase();
     return Object.assign({ name: MOTION_PERSONALITIES[k] ? k : "editorial" }, MOTION_PERSONALITIES[k] || MOTION_PERSONALITIES.editorial);
+  }
+
+  function resolveMotionPacing(slide, personality) {
+    const s = (slide && typeof slide === "object") ? slide : {};
+    const p = personality || resolveMotionPersonality(s.motionPersonality || s.motion_personality);
+    const paceKeyRaw = String(s.motionPace || s.motion_pace || "").trim().toLowerCase();
+    const hasExplicitPace = Boolean(paceKeyRaw && MOTION_PACE_PRESETS[paceKeyRaw]);
+    const paceSpec = hasExplicitPace ? MOTION_PACE_PRESETS[paceKeyRaw] : MOTION_PACE_PRESETS.normal;
+
+    // Optional Advanced speed multiplier: motionSpeed = 0.5 means 2x slower (durMult *= 2)
+    const rawSpeed = s.motionSpeed != null ? Number(s.motionSpeed) : (s.motion_speed != null ? Number(s.motion_speed) : null);
+    const speedInv = (rawSpeed != null && Number.isFinite(rawSpeed) && rawSpeed > 0)
+      ? Math.max(0.45, Math.min(3.5, 1 / rawSpeed))
+      : 1.0;
+
+    const rawStepDelay = s.stepDelay != null ? Number(s.stepDelay) : (s.step_delay != null ? Number(s.step_delay) : null);
+    const hasStepOverride = rawStepDelay != null && Number.isFinite(rawStepDelay) && rawStepDelay >= 0;
+
+    const rawReveal = String(s.revealMode || s.reveal_mode || "").trim().toLowerCase();
+    const revealMode = REVEAL_MODES[rawReveal]
+      ? rawReveal
+      : (hasExplicitPace ? paceSpec.revealMode : (p.revealMode || "stagger"));
+
+    const baseGap = hasStepOverride
+      ? Math.min(4.0, rawStepDelay)
+      : Math.max(hasExplicitPace ? paceSpec.stepGap : 0, Number(p.stepGap) || 0);
+    // If user explicitly chose step-by-step or dim-previous without setting stepDelay, ensure real breathing room
+    const stepGap = (baseGap === 0 && (revealMode === "step-by-step" || revealMode === "dim-previous"))
+      ? 0.95
+      : +(baseGap * (speedInv > 1 ? Math.min(2.0, speedInv) : 1)).toFixed(3);
+
+    return {
+      pace: hasExplicitPace ? paceKeyRaw : "normal",
+      durMult: +(paceSpec.durMult * speedInv).toFixed(3),
+      staggerMult: +(paceSpec.staggerMult * speedInv).toFixed(3),
+      stepGap,
+      leadIn: +Math.max(hasExplicitPace ? paceSpec.leadIn : 0, Number(p.leadIn) || 0).toFixed(3),
+      revealMode,
+      dimPrevious: revealMode === "dim-previous",
+      isStepByStep: revealMode === "step-by-step" || revealMode === "dim-previous" || stepGap >= 0.45,
+    };
   }
 
   function resolveTransitionTiming(mode, rawTiming) {
@@ -1324,6 +1539,461 @@
     };
   }
 
+  /* Phase 5 Items 15–16: Puppet Shot System, Parallax Backgrounds & Lighting Presets */
+  const SHOT_PRESETS = {
+    "medium":   { label: "نمای متوسط (Medium)",       labelEn: "Medium Shot", zoom: 1.00, offsetX: 0, offsetY: 0,   pushIn: 0.025 },
+    "close-up": { label: "نمای نزدیک (Close-Up)",     labelEn: "Close-Up",    zoom: 1.06, offsetX: 0, offsetY: 44,  pushIn: 0.00 },
+    "wide":     { label: "نمای باز (Wide)",           labelEn: "Wide Shot",   zoom: 0.88, offsetX: 0, offsetY: -18, pushIn: 0.04 },
+    "two-shot": { label: "دونفره گفتگو (Two-Shot)",    labelEn: "Two-Shot",    zoom: 0.96, offsetX: 0, offsetY: -8,  pushIn: 0.03 },
+  };
+
+  const PUPPET_BACKGROUNDS = {
+    "none":               { label: "پیش‌فرض تم (Theme Default)",       labelEn: "Theme Default",    parallax: 0.0 },
+    "studio-desk":        { label: "میز استودیو پادکست (Studio Desk)",  labelEn: "Studio Desk",      parallax: 1.0 },
+    "news-desk":          { label: "استودیو خبر (News Desk)",           labelEn: "News Desk",        parallax: 1.0 },
+    "night-city":         { label: "شهر شبانه پارالاکس (Night City)",   labelEn: "Night City",       parallax: 1.25 },
+    "warm-library":       { label: "کتابخانه گرم (Warm Library)",       labelEn: "Warm Library",     parallax: 0.95 },
+    "gradient-cyclorama": { label: "سیکلوراما استودیو (Cyclorama)",     labelEn: "Studio Cyclorama", parallax: 0.7 },
+    "chroma-green":       { label: "پرده سبز کروماکی (Chroma Green)",   labelEn: "Chroma Green",     parallax: 0.0 },
+    "transparent":        { label: "پس‌زمینه شفاف (Transparent Alpha)", labelEn: "Transparent",      parallax: 0.0 },
+  };
+
+  const LIGHTING_PRESETS = {
+    "studio":        { label: "نور استاندارد استودیو (Studio)",    labelEn: "Studio Neutral", intensity: 0.0,  rimColor: "#FFFFFF", tintColor: "transparent", tintAlpha: 0,    rimAlpha: 0 },
+    "rim-light":     { label: "نور لبه‌ای سینمایی (Rim Light)",     labelEn: "Rim Light",      intensity: 0.85, rimColor: "#F5B700", tintColor: "#0EA5E9",     tintAlpha: 0.06, rimAlpha: 0.75 },
+    "warm":          { label: "نور گرم طلایی (Warm Key)",          labelEn: "Warm Key",       intensity: 0.75, rimColor: "#FBBF24", tintColor: "#F59E0B",     tintAlpha: 0.14, rimAlpha: 0.45 },
+    "cool":          { label: "نور سرد تحریریه (Cool Blue)",        labelEn: "Cool Editorial", intensity: 0.75, rimColor: "#38BDF8", tintColor: "#0EA5E9",     tintAlpha: 0.14, rimAlpha: 0.48 },
+    "dramatic-noir": { label: "نور دراماتیک نوآر (Dramatic Noir)", labelEn: "Dramatic Noir",  intensity: 0.90, rimColor: "#E2E8F0", tintColor: "#09090B",     tintAlpha: 0.24, rimAlpha: 0.70 },
+    "sunset-gold":   { label: "نور غروب طلایی (Sunset Gold)",      labelEn: "Sunset Gold",    intensity: 0.80, rimColor: "#FB923C", tintColor: "#F97316",     tintAlpha: 0.16, rimAlpha: 0.62 },
+  };
+
+  function resolveSceneConfig(rawScene) {
+    const src = (rawScene && typeof rawScene === "object") ? rawScene : {};
+    const shotKey = SHOT_PRESETS[String(src.shot || "medium").trim().toLowerCase()]
+      ? String(src.shot || "medium").trim().toLowerCase()
+      : "medium";
+    const shotSpec = SHOT_PRESETS[shotKey];
+    const maxPush = Math.max(0, +(STAGE_ZOOM_CAP - shotSpec.zoom).toFixed(4));
+    const rawPush = src.pushIn ?? src.push_in;
+    const pushIn = numClamp(rawPush, Math.min(shotSpec.pushIn, maxPush), 0, maxPush);
+
+    const rawTimeline = Array.isArray(src.shotTimeline) ? src.shotTimeline : (Array.isArray(src.shot_timeline) ? src.shot_timeline : []);
+    const shotTimeline = rawTimeline
+      .filter((c) => c && typeof c === "object")
+      .map((c) => {
+        const sk = SHOT_PRESETS[String(c.shot || "medium").trim().toLowerCase()]
+          ? String(c.shot || "medium").trim().toLowerCase()
+          : "medium";
+        const sp = SHOT_PRESETS[sk];
+        const spMax = Math.max(0, +(STAGE_ZOOM_CAP - sp.zoom).toFixed(4));
+        return {
+          t: Math.max(0, Number(c.t) || 0),
+          shot: sk,
+          pushIn: numClamp(c.pushIn ?? c.push_in, Math.min(sp.pushIn, spMax), 0, spMax),
+          blend: numClamp(c.blend, 0.55, 0.1, 2.5),
+        };
+      })
+      .sort((a, b) => a.t - b.t);
+
+    const bgRaw = String(src.background || "none").trim().toLowerCase();
+    const background = PUPPET_BACKGROUNDS[bgRaw] ? bgRaw : "none";
+    const lightRaw = String(src.lighting || "studio").trim().toLowerCase();
+    const lighting = LIGHTING_PRESETS[lightRaw] ? lightRaw : "studio";
+
+    return {
+      shot: shotKey,
+      pushIn,
+      shotTimeline,
+      background,
+      parallax: numClamp(src.parallax, PUPPET_BACKGROUNDS[background].parallax, 0, 2.0),
+      lighting,
+      lightingIntensity: numClamp(src.lightingIntensity, LIGHTING_PRESETS[lighting].intensity, 0, 1.5),
+    };
+  }
+
+  /* Deterministic Shot Evaluator at time t (strictly obeys STAGE_ZOOM_CAP = 1.06) */
+  function evaluateShotAt(sceneCfg, tSec, durationSec = 6) {
+    const sc = resolveSceneConfig(sceneCfg);
+    const t = Math.max(0, Number(tSec) || 0);
+    const dur = Math.max(0.5, Number(durationSec) || 6);
+    const smooth = (u) => {
+      const x = Math.max(0, Math.min(1, u));
+      return x * x * (3 - 2 * x);
+    };
+
+    const cues = sc.shotTimeline.length
+      ? sc.shotTimeline
+      : [{ t: 0, shot: sc.shot, pushIn: sc.pushIn, blend: 0.55 }];
+
+    let cur = cues[0];
+    let prev = cur;
+    let nextT = dur;
+    for (let i = 0; i < cues.length; i += 1) {
+      if (cues[i].t <= t) {
+        prev = i > 0 ? cues[i - 1] : cues[0];
+        cur = cues[i];
+        nextT = (i + 1 < cues.length) ? cues[i + 1].t : dur;
+      }
+    }
+
+    const curSpec = SHOT_PRESETS[cur.shot] || SHOT_PRESETS.medium;
+    const prevSpec = SHOT_PRESETS[prev.shot] || curSpec;
+    const span = Math.max(0.25, nextT - cur.t);
+    const localProgress = Math.max(0, Math.min(1, (t - cur.t) / span));
+    const curZoom = Math.min(STAGE_ZOOM_CAP, curSpec.zoom + (cur.pushIn || 0) * smooth(localProgress));
+    const prevZoom = Math.min(STAGE_ZOOM_CAP, prevSpec.zoom + (prev.pushIn || 0));
+
+    let blend = 1;
+    if (cur !== prev && cur.blend > 0 && t >= cur.t && t < cur.t + cur.blend) {
+      blend = smooth((t - cur.t) / cur.blend);
+    }
+
+    const zoom = Math.min(STAGE_ZOOM_CAP, Math.max(0.75, prevZoom + (curZoom - prevZoom) * blend));
+    const offsetX = prevSpec.offsetX + (curSpec.offsetX - prevSpec.offsetX) * blend;
+    const offsetY = prevSpec.offsetY + (curSpec.offsetY - prevSpec.offsetY) * blend;
+
+    return {
+      shot: cur.shot,
+      zoom: +zoom.toFixed(5),
+      offsetX: +offsetX.toFixed(2),
+      offsetY: +offsetY.toFixed(2),
+      progress: +localProgress.toFixed(4),
+    };
+  }
+
+  /* Phase 5 Item 17: Deterministic offline SRT parser (mirrors khordegir/srt.py) */
+  function parseSrt(rawSrt) {
+    const text = String(rawSrt || "").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+    const blocks = text.trim().split(/\n{2,}/);
+    const re = /^\s*(\d{1,2}):(\d{2}):(\d{2})[,.](\d{1,3})\s*-->\s*(\d{1,2}):(\d{2}):(\d{2})[,.](\d{1,3})/;
+    const rtlRe = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/;
+    const toSec = (h, m, s, ms) => +(Number(h) * 3600 + Number(m) * 60 + Number(s) + Number(String(ms).padEnd(3, "0").slice(0, 3)) / 1000).toFixed(3);
+    const cues = [];
+    for (let i = 0; i < blocks.length; i += 1) {
+      const lines = blocks[i].split("\n").map((l) => l.trim()).filter(Boolean);
+      if (!lines.length) continue;
+      let ti = -1;
+      let mm = null;
+      for (let j = 0; j < Math.min(2, lines.length); j += 1) {
+        const hit = lines[j].match(re);
+        if (hit) { ti = j; mm = hit; break; }
+      }
+      if (!mm) continue;
+      let start = toSec(mm[1], mm[2], mm[3], mm[4]);
+      let end = toSec(mm[5], mm[6], mm[7], mm[8]);
+      if (end < start) { const tmp = start; start = end; end = tmp; }
+      const cueText = lines.slice(ti + 1).join("\n").trim();
+      if (!cueText) continue;
+      cues.push({
+        index: cues.length + 1,
+        start,
+        end,
+        text: cueText,
+        dir: rtlRe.test(cueText) ? "rtl" : "ltr",
+      });
+    }
+    cues.sort((a, b) => a.start - b.start || a.end - b.end);
+    cues.forEach((c, idx) => { c.index = idx + 1; });
+    return cues;
+  }
+
+  function activeCaptionAt(cues, tSec) {
+    if (!Array.isArray(cues) || !cues.length) return null;
+    const t = Math.max(0, Number(tSec) || 0);
+    for (let i = 0; i < cues.length; i += 1) {
+      const c = cues[i];
+      if (t >= Number(c.start || 0) && t < Number(c.end || 0)) return c;
+    }
+    return null;
+  }
+
+  /* Phase 6 Item 21: Bilingual Persian (RTL) + English (LTR) Studio UI Dictionary */
+  const EDITOR_I18N = {
+    fa: {
+      dir: "rtl",
+      lang: "fa",
+      appTitle: "خرده‌گیر استودیو",
+      ready: "آماده برای ویرایش",
+      project: "پروژه:",
+      newProject: "+ پروژه جدید",
+      theme: "تم:",
+      projectStyle: "🎨 سبک، لوگو و پادکست",
+      importer: "📄 متن به اسلاید",
+      randomAll: "🎲 تصادفی",
+      unsaved: "تغییرات ذخیره نشده",
+      saveYaml: "ذخیره video.yaml",
+      sendLive: "📡 ارسال زنده OBS",
+      obsConsole: "کنسول OBS و پرامپتر",
+      guide: "📖 راهنما",
+      slides: "اسلایدها",
+      gallery: "+ گالری قالب‌ها",
+      add: "+ افزودن",
+      layoutSlide: "تمام‌صفحه",
+      layoutScam: "اسلاید + من (SCAM)",
+      layoutCam: "فقط دوربین",
+      livingLoop: "حالت زنده (Living)",
+      camGuide: "قاب دوربین",
+      debugOverlay: "دیباگ عروسک",
+      camFree: "ناحیه دوربین آزاد",
+      reroll: "🎲 انیمیشن دیگر",
+      play: "▶ پخش",
+      pause: "⏸ مکث",
+      replay: "↺ از اول",
+      sfx: "🔊 صدا",
+      slideSettings: "تنظیمات اسلاید",
+      tabContent: "محتوا",
+      tabPuppet: "عروسک",
+      tabCurves: "منحنی و حرکت",
+      tabCallouts: "فلش و نکته",
+      tabLiving: "زنده و صدا",
+      langSwitch: "EN / LTR",
+      fpsLabel: "فریم:",
+    },
+    en: {
+      dir: "ltr",
+      lang: "en",
+      appTitle: "Khordegir Studio",
+      ready: "Ready to edit",
+      project: "Project:",
+      newProject: "+ New Project",
+      theme: "Theme:",
+      projectStyle: "🎨 Style, Logo & Podcast",
+      importer: "📄 Script to Slides",
+      randomAll: "🎲 Randomize",
+      unsaved: "Unsaved changes",
+      saveYaml: "Save video.yaml",
+      sendLive: "📡 Send Live OBS",
+      obsConsole: "OBS Console & Prompter",
+      guide: "📖 Guide",
+      slides: "Slides",
+      gallery: "+ Template Gallery",
+      add: "+ Add",
+      layoutSlide: "Full Slide",
+      layoutScam: "Slide + Cam (SCAM)",
+      layoutCam: "Camera Only",
+      livingLoop: "Living Loop",
+      camGuide: "Cam Guide",
+      debugOverlay: "Puppet Debug",
+      camFree: "Camera Zone Clear",
+      reroll: "🎲 Reroll Motion",
+      play: "▶ Play",
+      pause: "⏸ Pause",
+      replay: "↺ Replay",
+      sfx: "🔊 SFX",
+      slideSettings: "Slide Settings",
+      tabContent: "Content",
+      tabPuppet: "Puppet",
+      tabCurves: "Motion & Curves",
+      tabCallouts: "Callouts",
+      tabLiving: "Living & Audio",
+      langSwitch: "فا / RTL",
+      fpsLabel: "FPS:",
+      brandKit: "Brand Kit",
+      captionsStudio: "Captions & SRT",
+      exportStudio: "Export & SFX",
+      timelineToggle: "Timeline",
+    },
+  };
+
+  // Add fa keys cleanly
+  Object.assign(EDITOR_I18N.fa, {
+    brandKit: "کیت برند",
+    captionsStudio: "زیرنویس و کارائوکه",
+    exportStudio: "خروجی و صدا (SFX)",
+    timelineToggle: "تایم‌لاین",
+    recordingStudio: "🎬 استودیو ضبط و مونتاژ",
+    outroLabel: "انیمیشن خروج اسلاید (Outro)",
+    surfaceLabel: "سبک بصری کارت و قاب (Surface)",
+    frameLabel: "قاب و وینیت سینمایی (Frame)",
+    staggerDirLabel: "جهت ترتیب ورود آیتم‌ها",
+  });
+  Object.assign(EDITOR_I18N.en, {
+    recordingStudio: "🎬 Recording & Stitch Studio",
+    outroLabel: "Slide Exit Animation (Outro)",
+    surfaceLabel: "Card & Frame Surface Style",
+    frameLabel: "Studio Frame & Vignette",
+    staggerDirLabel: "Stagger Reveal Direction",
+  });
+
+  /* Studio Animation Pro: Outro Exit Presets, Stagger Directions, Surface Styles & Frame Overlays */
+  const OUTRO_PRESETS = {
+    none:            { label: "بدون انیمیشن خروج (ثابت تا پایان)", labelEn: "None (Hold)",        dur: 0.0 },
+    "fade-out":      { label: "محو نرم پایانی (Soft Fade Out)",      labelEn: "Soft Fade Out",      dur: 0.45 },
+    "slide-out-ltr": { label: "خروج لغزشی به چپ (Slide Exit)",      labelEn: "Slide Exit LTR",     dur: 0.48 },
+    "zoom-out-soft": { label: "زوم‌آوت سینمایی نرم (Zoom Out)",     labelEn: "Soft Zoom Out",      dur: 0.50 },
+    "curtain-close": { label: "بسته‌شدن پرده صحنه (Curtain Close)",  labelEn: "Curtain Close",      dur: 0.52 },
+    "blur-dissolve": { label: "محو با بلور اپتیکی (Blur Dissolve)",  labelEn: "Blur Dissolve",      dur: 0.50 },
+  };
+
+  const STAGGER_DIRECTIONS = {
+    start:  { label: "از اول به آخر (پیش‌فرض)",        labelEn: "Start to End" },
+    end:    { label: "از آخر به اول (معکوس)",          labelEn: "End to Start" },
+    center: { label: "از مرکز به اطراف (Center Out)",   labelEn: "Center Out" },
+    edges:  { label: "از کناره‌ها به مرکز (Edges In)", labelEn: "Edges In" },
+    random: { label: "تصادفی قطعی (Seeded Random)",    labelEn: "Seeded Random" },
+  };
+
+  const SURFACE_STYLES = {
+    default:  { label: "پیش‌فرض تم (Theme Default)",      labelEn: "Theme Default" },
+    glass:    { label: "شیشه‌ای مات مدرن (Frosted Glass)", labelEn: "Frosted Glass" },
+    elevated: { label: "برجسته با سایه عمیق (Elevated)",  labelEn: "Deep Elevated" },
+    sharp:    { label: "سردبیری لبه‌تیز (Editorial Sharp)", labelEn: "Editorial Sharp" },
+    minimal:  { label: "مینیمال فلت (Clean Minimal)",     labelEn: "Clean Minimal" },
+  };
+
+  const STAGE_FRAMES = {
+    none:               { label: "بدون قاب اضافه (Clean Edge)",      labelEn: "None" },
+    "vignette-soft":    { label: "وینیت سینمایی نرم (Soft Vignette)", labelEn: "Soft Vignette" },
+    "cinema-21x9":      { label: "نوار لترباکس سینمایی (21:9 Cinema)", labelEn: "Cinema 21:9 Bars" },
+    "studio-bezel":     { label: "حاشیه کادر استودیو (Studio Bezel)",  labelEn: "Studio Bezel" },
+    "broadcast-corner": { label: "گوشه‌گیر پخش زنده (Viewfinder)",   labelEn: "Broadcast Viewfinder" },
+  };
+
+  /* C4: 6 One-Click Curated YouTuber Brand Kits */
+  const BRAND_KITS = {
+    "khordegir-editorial": {
+      id: "khordegir-editorial",
+      label: "خرده‌گیر تحریریه (Khordegir Editorial)",
+      labelEn: "Khordegir Editorial",
+      theme: "khordegir-dark",
+      motionPersonality: "editorial",
+      transition: "curtain-rtl",
+      logoText: "خرده‌گیر",
+      logoPosition: "top-left",
+      logoMotion: "pop-spin",
+      captionStyle: "karaoke-gold",
+      puppetPreset: "lively",
+      puppetOutfit: "podcast_host",
+      puppetSkin: "classic",
+      livingBg: "studio-mix",
+      colors: { bg: "#121212", accent: "#FFD600", danger: "#E53935", text: "#FFFFFF" },
+    },
+    "vox-documentary": {
+      id: "vox-documentary",
+      label: "مستند واکس و جانی هریس (Vox Documentary)",
+      labelEn: "Vox Documentary",
+      theme: "vox-documentary",
+      motionPersonality: "editorial",
+      transition: "paper-tear",
+      logoText: "مستند تحلیلی",
+      logoPosition: "top-left",
+      logoMotion: "slide-rtl",
+      captionStyle: "broadcast-box",
+      puppetPreset: "newsreader",
+      puppetOutfit: "detective",
+      puppetSkin: "vintage",
+      livingBg: "editorial-blur",
+      colors: { bg: "#F4EFE4", accent: "#EAB308", danger: "#DC2626", text: "#141414" },
+    },
+    "magnates-noir": {
+      id: "magnates-noir",
+      label: "سینمای مالی و مستند (Magnates Noir)",
+      labelEn: "Magnates Cinema Noir",
+      theme: "magnates-noir",
+      motionPersonality: "calm",
+      transition: "film-burn",
+      logoText: "سینمای اقتصاد",
+      logoPosition: "top-right",
+      logoMotion: "float-fade",
+      captionStyle: "minimal-shadow",
+      puppetPreset: "dramatic",
+      puppetOutfit: "news_anchor",
+      puppetSkin: "midnight",
+      livingBg: "dreamy-bokeh",
+      colors: { bg: "#090A0E", accent: "#D4AF37", danger: "#EF4444", text: "#F8FAFC" },
+    },
+    "kurzgesagt-cosmos": {
+      id: "kurzgesagt-cosmos",
+      label: "علمی کیهانی (Kurzgesagt Cosmos)",
+      labelEn: "Kurzgesagt Cosmos",
+      theme: "kurzgesagt-cosmos",
+      motionPersonality: "playful",
+      transition: "ribbon-sweep",
+      logoText: "دانش کیهانی",
+      logoPosition: "top-left",
+      logoMotion: "orbit-pulse",
+      captionStyle: "shorts-pop",
+      puppetPreset: "excited",
+      puppetOutfit: "professor",
+      puppetSkin: "neon",
+      livingBg: "aurora",
+      colors: { bg: "#0C102B", accent: "#00E5FF", danger: "#FF4D6D", text: "#F8FAFC" },
+    },
+    "ali-productivity": {
+      id: "ali-productivity",
+      label: "مینیمال آموزشی (Studio Minimal)",
+      labelEn: "Creator Minimal Light",
+      theme: "ali-productivity",
+      motionPersonality: "editorial",
+      transition: "push-left",
+      logoText: "استودیو آموزش",
+      logoPosition: "top-left",
+      logoMotion: "slide-rtl",
+      captionStyle: "broadcast-box",
+      puppetPreset: "calm",
+      puppetOutfit: "default",
+      puppetSkin: "classic",
+      livingBg: "grid",
+      colors: { bg: "#F7F8FA", accent: "#2563EB", danger: "#E11D48", text: "#0F172A" },
+    },
+    "viral-shorts": {
+      id: "viral-shorts",
+      label: "وایرال شورتس و ریلز (Viral Shorts)",
+      labelEn: "Viral Shorts & Reels",
+      theme: "viral-shorts",
+      motionPersonality: "punchy",
+      transition: "whip-pan-rtl",
+      logoText: "وایرال",
+      logoPosition: "top-right",
+      logoMotion: "stamp-drop",
+      captionStyle: "shorts-pop",
+      puppetPreset: "comedian",
+      puppetOutfit: "streetwear",
+      puppetSkin: "classic",
+      livingBg: "particles",
+      colors: { bg: "#09090F", accent: "#FFD60A", danger: "#FF2A5F", text: "#FFFFFF" },
+    },
+  };
+
+  /* C5: 5 Broadcast & Viral YouTube Caption Styles (RTL-Safe Karaoke) */
+  const CAPTION_STYLES = {
+    "broadcast-box":  { label: "کادر استاندارد پخش (Broadcast Box)",     labelEn: "Broadcast Box",    karaoke: false },
+    "karaoke-gold":   { label: "کارائوکه طلایی کلمه‌به‌کلمه (Karaoke Gold)", labelEn: "Karaoke Gold",  karaoke: true },
+    "shorts-pop":     { label: "وایرال شورتس پررنگ (Viral Shorts Pop)",   labelEn: "Viral Shorts Pop", karaoke: true },
+    "minimal-shadow": { label: "سینمایی بدون کادر (Cinema Shadow)",       labelEn: "Cinema Shadow",    karaoke: false },
+    "news-ticker":    { label: "نوار خبری پایین صفحه (News Ticker)",      labelEn: "News Ticker",      karaoke: false },
+  };
+
+  /* C7: Platform Export Presets (YouTube, Shorts, Reels, Aparat, Transparent Overlay) */
+  const PLATFORM_EXPORT_PRESETS = {
+    "youtube-16x9":        { label: "یوتیوب استاندارد (YouTube 16:9 · 30fps)",       labelEn: "YouTube 16:9",          format: "16:9", fps: 30, outputFormat: "mp4",    transparent: false, lufs: -14 },
+    "youtube-60fps":       { label: "یوتیوب روان ۶۰ فریم (YouTube 16:9 · 60fps)",    labelEn: "YouTube 60fps",         format: "16:9", fps: 60, outputFormat: "mp4",    transparent: false, lufs: -14 },
+    "youtube-shorts":      { label: "یوتیوب شورتس (YouTube Shorts 9:16 · 60fps)",    labelEn: "YouTube Shorts 9:16",   format: "9:16", fps: 60, outputFormat: "mp4",    transparent: false, lufs: -14 },
+    "instagram-reels":     { label: "اینستاگرام ریلز (Instagram Reels 9:16 · 30fps)",labelEn: "Instagram Reels 9:16",  format: "9:16", fps: 30, outputFormat: "mp4",    transparent: false, lufs: -14 },
+    "aparat":              { label: "آپارات استاندارد (Aparat 16:9 · 30fps)",         labelEn: "Aparat 16:9",           format: "16:9", fps: 30, outputFormat: "mp4",    transparent: false, lufs: -14 },
+    "square-1x1":          { label: "پست مربعی (Square Feed 1:1 · 30fps)",           labelEn: "Square Feed 1:1",       format: "1:1",  fps: 30, outputFormat: "mp4",    transparent: false, lufs: -14 },
+    "puppet-overlay-webm": { label: "لایه شفاف عروسک (Transparent WebM Alpha)",      labelEn: "Transparent WebM",      format: "16:9", fps: 60, outputFormat: "webm",   transparent: true,  lufs: -16 },
+    "broadcast-prores":    { label: "پخش حرفه‌ای ProRes 4444 (Alpha MOV)",           labelEn: "ProRes 4444 Alpha",     format: "16:9", fps: 30, outputFormat: "prores", transparent: true,  lufs: -16 },
+    "png-sequence":        { label: "توالی فریم PNG شفاف (PNG Sequence)",            labelEn: "PNG Sequence",          format: "16:9", fps: 30, outputFormat: "png-seq",transparent: true,  lufs: -16 },
+    "viral-gif":           { label: "گیف متحرک شبکه‌های اجتماعی (Animated GIF)",      labelEn: "Animated GIF",          format: "1:1",  fps: 15, outputFormat: "gif",    transparent: false, lufs: -14 },
+  };
+
+  /* C3: Licence-Free Geometric SVG Icon Vault (MIT / Original Vector Paths) */
+  const ICON_VAULT = [
+    { id: "flame",     label: "آتش وایرال",   en: "Trending",   path: "M12 2c.5 4-3 6-3 10a5 5 0 0 0 10 0c0-3.5-2.5-6-4-8-.2 2-1.5 3-3 3 0-2 .5-3.5 0-5z" },
+    { id: "bolt",      label: "صاعقه سریع",   en: "Lightning",  path: "M13 2L4 14h7l-1 8 9-12h-7l1-8z" },
+    { id: "bell",      label: "زنگ اعلان",    en: "Bell",       path: "M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0" },
+    { id: "chart-up",  label: "رشد نمودار",   en: "Growth",     path: "M3 17l6-6 4 4 8-8M15 7h6v6" },
+    { id: "check",     label: "تایید راستی",  en: "Verified",   path: "M20 6L9 17l-5-5" },
+    { id: "alert",     label: "هشدار خبری",   en: "Alert",      path: "M12 3L2 20h20L12 3zm0 6v5m0 3h.01" },
+    { id: "mic",       label: "میکروفون",     en: "Podcast Mic",path: "M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM19 10v2a7 7 0 0 1-14 0v-2M12 19v3" },
+    { id: "globe",     label: "جهان و خبر",   en: "World",      path: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20" },
+    { id: "pin",       label: "سنجاق سند",    en: "Pin",        path: "M12 17v5M9 3h6l-1 7 3 3H7l3-3-1-7z" },
+    { id: "trophy",    label: "جام برنده",    en: "Trophy",     path: "M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3" },
+    { id: "bulb",      label: "ایده و نکته",  en: "Insight",    path: "M9 18h6M10 21h4M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z" },
+    { id: "clock",     label: "زمان و فوری",  en: "Timer",      path: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM12 6v6l4 2" },
+  ];
+
   function clampZoom(val, fallback = 1) {
     const n = Number(val);
     if (!Number.isFinite(n)) return Math.min(STAGE_ZOOM_CAP, Math.max(0.5, Number(fallback) || 1));
@@ -1344,11 +2014,25 @@
     EASING_FAMILIES,
     OVERSHOOT_RULES,
     MOTION_PERSONALITIES,
+    MOTION_PACE_PRESETS,
+    REVEAL_MODES,
     TEXT_ANIMATION_PRESETS,
     TRANSITION_LIBRARY,
     SHAPE_WIPE_PRESETS,
     CAMERA_PRESETS,
     AMBIENCE_PRESETS,
+    SHOT_PRESETS,
+    PUPPET_BACKGROUNDS,
+    LIGHTING_PRESETS,
+    BRAND_KITS,
+    CAPTION_STYLES,
+    PLATFORM_EXPORT_PRESETS,
+    OUTRO_PRESETS,
+    STAGGER_DIRECTIONS,
+    SURFACE_STYLES,
+    STAGE_FRAMES,
+    ICON_VAULT,
+    EDITOR_I18N,
     MASCOT_PALETTE,
     CHARACTERS,
     ACCESSORIES,
@@ -1366,9 +2050,14 @@
     DEFAULT_LIVE_HOTKEYS,
     DEFAULT_MIDI_MAP,
     resolveMotionPersonality,
+    resolveMotionPacing,
     resolveTransitionTiming,
     resolveCameraConfig,
     resolveAmbienceConfig,
+    resolveSceneConfig,
+    evaluateShotAt,
+    parseSrt,
+    activeCaptionAt,
     resolveCharacterPalette,
     resolveToneConfig,
     resolvePuppetConfig,

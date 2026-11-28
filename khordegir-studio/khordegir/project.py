@@ -17,6 +17,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from .index import load_template_entries
 from .mascot_lipsync import analyze_audio, analyze_prosody, derive_prosody_path
 from .puppet_schema import normalize_dialogue_config, normalize_puppet_config
+from .srt import load_srt_file, parse_srt
 
 try:
     import yaml as _pyyaml  # type: ignore
@@ -296,8 +297,19 @@ def load_project(
         "transition_timing",
         "motionPersonality",
         "motion_personality",
+        "motionPace",
+        "motion_pace",
+        "motionSpeed",
+        "motion_speed",
+        "stepDelay",
+        "step_delay",
+        "revealMode",
+        "reveal_mode",
         "textMotion",
         "text_motion",
+        "captionStyle",
+        "caption_style",
+        "brandKit",
         "camera",
         "cameraConfig",
         "ambience",
@@ -309,6 +321,12 @@ def load_project(
         "logo_text",
         "livingStage",
         "motionCurve",
+        "srt",
+        "fps",
+        "transparent",
+        "shot",
+        "lighting",
+        "scene",
     )
 
     for idx, raw_slide in enumerate(slides_in):
@@ -355,10 +373,20 @@ def load_project(
             if isinstance(s["puppet"].get("calibration"), dict) and s["puppet"]["calibration"].get("calibrated"):
                 active_cal = s["puppet"]["calibration"]
 
-        # Resolve audio and viseme_track
+        # Resolve audio, SRT captions, and viseme_track
         audio_path = resolve_asset_path(pdir, s.get("audio"), kind="audio")
         if audio_path is not None:
             s["_audio_path"] = str(audio_path)
+
+        srt_field = s.get("srt")
+        if isinstance(srt_field, str) and srt_field.strip():
+            srt_path = resolve_asset_path(pdir, srt_field, kind="srt")
+            if srt_path is not None:
+                s["_srt_path"] = str(srt_path)
+                if "captions" not in s:
+                    s["captions"] = load_srt_file(srt_path)
+        elif isinstance(s.get("captions"), str) and s["captions"].strip():
+            s["captions"] = parse_srt(s["captions"])
 
         vt_field = s.get("viseme_track")
         vt_path: Optional[Path] = None

@@ -1,1 +1,1 @@
-window.THEME_FILES = ["crimson-news.js", "editorial-dark.js", "emerald-slate.js", "khordegir-dark.js", "midnight-cyan.js", "nordic-frost.js", "royal-indigo.js", "warm-paper.js"];
+window.THEME_FILES = ["ali-productivity.js", "broadcast-graphite.js", "crimson-news.js", "editorial-dark.js", "emerald-slate.js", "khordegir-dark.js", "kurzgesagt-cosmos.js", "magnates-noir.js", "midnight-cyan.js", "nordic-frost.js", "persian-turquoise.js", "royal-indigo.js", "sage-botanical.js", "studio-obsidian.js", "viral-shorts.js", "vox-documentary.js", "warm-atelier.js", "warm-paper.js"];

@@ -11,6 +11,8 @@
 const STORAGE_KEY = 'khordegir_obs_console_v1';
 const PERSIAN_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
 export const VALID_VIEW_MODES = ['prompter', 'overview', 'split'];
+export const PROMPTER_THEMES = ['oled-dark', 'amber-studio', 'high-contrast', 'paper-day', 'chroma-green'];
+export const VALID_GUIDE_POSITIONS = ['upper', 'top', 'center'];
 
 export function toPersianDigits(val) {
   return String(val).replace(/\d/g, (d) => PERSIAN_DIGITS[Number(d)] ?? d);
@@ -23,9 +25,60 @@ export function formatMMSS(totalSec) {
   return toPersianDigits(`${mm}:${ss}`);
 }
 
+export function estimateStepSpeechStats(text, wpm = 140) {
+  const clean = String(text || '').replace(/\[[^\]]+\]/g, ' ').trim();
+  const words = clean ? clean.split(/\s+/).filter(Boolean).length : 0;
+  const safeWpm = Math.max(60, Math.min(260, Number(wpm) || 140));
+  const estimatedSec = words > 0 ? Math.max(1, Math.round((words / safeWpm) * 60)) : 0;
+  return {
+    words,
+    estimatedSec,
+    formattedEta: formatMMSS(estimatedSec),
+  };
+}
+
+export function stepTargetSlideIndex(step) {
+  if (!step || typeof step !== 'object') return -1;
+  if (Number.isFinite(Number(step.slideIndex)) && Number(step.slideIndex) >= 0) {
+    return Math.floor(Number(step.slideIndex));
+  }
+  if (Number.isFinite(Number(step.slide)) && Number(step.slide) > 0) {
+    return Math.floor(Number(step.slide)) - 1;
+  }
+  return -1;
+}
+
+export function buildVoiceScrollDelta(rmsLoudness, dt, scrollSpeed = 1.2, threshold = 0.04) {
+  const rms = Math.max(0, Math.min(1, Number(rmsLoudness) || 0));
+  const safeDt = Math.max(0, Math.min(0.25, Number(dt) || 0));
+  const thr = Math.max(0.005, Number(threshold) || 0.04);
+  if (rms < thr || safeDt <= 0) return 0;
+  const norm = Math.min(1.6, (rms - thr) / Math.max(0.1, 0.55 - thr) + 0.35);
+  return +(Math.max(0.2, Number(scrollSpeed) || 1.2) * 52 * norm * safeDt).toFixed(3);
+}
+
+function normalizePrefs(rawPrefs) {
+  const next = { ...rawPrefs };
+  if (!VALID_VIEW_MODES.includes(next.viewMode)) next.viewMode = 'prompter';
+  if (!PROMPTER_THEMES.includes(next.prompterTheme)) next.prompterTheme = 'oled-dark';
+  if (!VALID_GUIDE_POSITIONS.includes(next.guidePos)) next.guidePos = 'upper';
+  next.focusMode = Boolean(next.focusMode);
+  next.voiceSync = Boolean(next.voiceSync);
+  next.lineHeight = +Math.max(1.3, Math.min(2.4, Number(next.lineHeight) || 1.75)).toFixed(2);
+  next.textWidthPct = Math.round(Math.max(55, Math.min(100, Number(next.textWidthPct) || 88)));
+  next.targetWpm = Math.round(Math.max(80, Math.min(240, Number(next.targetWpm) || 140)));
+  return next;
+}
+
 export function loadSavedPrefs() {
   const defaults = {
     fontSizePx: 46,
+    lineHeight: 1.75,
+    textWidthPct: 88,
+    prompterTheme: 'oled-dark',
+    guidePos: 'upper',
+    voiceSync: false,
+    targetWpm: 140,
     mirror: false,
     focusMode: false,
     autoScroll: false,
@@ -43,12 +96,7 @@ export function loadSavedPrefs() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaults;
-    const merged = { ...defaults, ...JSON.parse(raw) };
-    if (!VALID_VIEW_MODES.includes(merged.viewMode)) {
-      merged.viewMode = 'prompter';
-    }
-    merged.focusMode = Boolean(merged.focusMode);
-    return merged;
+    return normalizePrefs({ ...defaults, ...JSON.parse(raw) });
   } catch {
     return defaults;
   }
@@ -144,12 +192,7 @@ export class TeleprompterController {
 
   updatePrefs(patch) {
     const wasAuto = this.prefs.autoScroll;
-    const nextPrefs = { ...this.prefs, ...patch };
-    if (!VALID_VIEW_MODES.includes(nextPrefs.viewMode)) {
-      nextPrefs.viewMode = 'prompter';
-    }
-    nextPrefs.focusMode = Boolean(nextPrefs.focusMode);
-    this.prefs = nextPrefs;
+    this.prefs = normalizePrefs({ ...this.prefs, ...patch });
     savePrefs(this.prefs);
     if (!wasAuto && this.prefs.autoScroll) {
       this.startAutoScrollLoop();

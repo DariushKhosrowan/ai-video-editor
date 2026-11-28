@@ -11,11 +11,24 @@ import { OBS_SCENES, ObsWebSocketClient } from './obs-ws.js';
 import {
   TeleprompterController,
   VALID_VIEW_MODES,
+  PROMPTER_THEMES,
+  VALID_GUIDE_POSITIONS,
   computeActSummaries,
   computeTotalRecordedSec,
+  estimateStepSpeechStats,
+  stepTargetSlideIndex,
+  buildVoiceScrollDelta,
   formatMMSS,
   toPersianDigits,
 } from './prompter.js';
+import { createStudioGuideModal } from '../editor/guide-modal.js';
+import {
+  createRecordingStudioModal,
+  computeSlideCoverage,
+  formatClockTime,
+  toFa,
+} from '../editor/recording-studio-ui.js';
+import { createObsPerformanceDeck } from './studio-deck.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -35,6 +48,11 @@ const els = {
   liveFloatModeSelect: $('liveFloatModeSelect'),
   chkShowLiveBadge: $('chkShowLiveBadge'),
   chkMicReactive: $('chkMicReactive'),
+  btnObsGuide: $('btnObsGuide'),
+  obsMicBridgeBox: $('obsMicBridgeBox'),
+  obsMicVal: $('obsMicVal'),
+  obsMicFill: $('obsMicFill'),
+  obsMicNotice: $('obsMicNotice'),
   ltActiveBadge: $('ltActiveBadge'),
   ltRoleInput: $('ltRoleInput'),
   ltStyleSelect: $('ltStyleSelect'),
@@ -56,6 +74,8 @@ const els = {
   btnReloadSteps: $('btnReloadSteps'),
   btnToggleDock: $('btnToggleDock'),
   btnFocusMode: $('btnFocusMode'),
+  btnOpenRecordingStudio: $('btnOpenRecordingStudio'),
+  obsRecCoverageBadge: $('obsRecCoverageBadge'),
   btnOpenExport: $('btnOpenExport'),
   cueAct: $('cueAct'),
   cueStep: $('cueStep'),
@@ -67,6 +87,13 @@ const els = {
   btnModePrompter: $('btnModePrompter'),
   btnModeOverview: $('btnModeOverview'),
   btnModeSplit: $('btnModeSplit'),
+  prompterStatsPill: $('prompterStatsPill'),
+  btnToggleInlineEdit: $('btnToggleInlineEdit'),
+  inlineEditDrawer: $('inlineEditDrawer'),
+  inlineEditStatus: $('inlineEditStatus'),
+  inlineScriptInput: $('inlineScriptInput'),
+  btnSaveInlineScript: $('btnSaveInlineScript'),
+  btnCancelInlineEdit: $('btnCancelInlineEdit'),
   actTimer: $('actTimer'),
   recBadge: $('recBadge'),
   recTimer: $('recTimer'),
@@ -91,13 +118,21 @@ const els = {
   btnActStart: $('btnActStart'),
   btnRecord: $('btnRecord'),
   btnAutoScroll: $('btnAutoScroll'),
+  btnVoiceSync: $('btnVoiceSync'),
   btnSpeedDown: $('btnSpeedDown'),
   speedReadout: $('speedReadout'),
   btnSpeedUp: $('btnSpeedUp'),
   btnFontDown: $('btnFontDown'),
   fontReadout: $('fontReadout'),
   btnFontUp: $('btnFontUp'),
+  btnLhDown: $('btnLhDown'),
+  lhReadout: $('lhReadout'),
+  btnLhUp: $('btnLhUp'),
   btnMirror: $('btnMirror'),
+  prompterThemeSelect: $('prompterThemeSelect'),
+  guidePosSelect: $('guidePosSelect'),
+  textWidthRange: $('textWidthRange'),
+  widthReadout: $('widthReadout'),
   countdownSelect: $('countdownSelect'),
   chkClickAdvance: $('chkClickAdvance'),
   totalRecordedLabel: $('totalRecordedLabel'),
@@ -152,6 +187,9 @@ let liveLowerThirdVisible = false;
 let liveChapterVisible = false;
 let sfxMuted = false;
 let sfxVolume = 0.75;
+let recManifest = null;
+let recordingStudioModal = null;
+let obsPerfDeck = null;
 
 const obs = new ObsWebSocketClient();
 
@@ -533,6 +571,10 @@ function renderPrompter() {
   renderViewMode();
   document.body.classList.toggle('mirror', Boolean(prefs.mirror));
   document.body.classList.toggle('focus-mode', isFocus);
+  document.body.dataset.prompterTheme = prefs.prompterTheme || 'oled-dark';
+  if (els.prompterWrap) {
+    els.prompterWrap.dataset.guidePos = prefs.guidePos || 'upper';
+  }
   if (els.btnFocusMode) {
     els.btnFocusMode.classList.toggle('btn-active', isFocus);
     els.btnFocusMode.setAttribute('aria-pressed', isFocus ? 'true' : 'false');
@@ -541,13 +583,24 @@ function renderPrompter() {
   els.prompterWrap.classList.toggle('clickable', Boolean(prefs.clickTextToAdvance || isFocus));
   if (!isFocus) {
     els.prompterText.style.setProperty('--fs', `${prefs.fontSizePx}px`);
+    els.prompterText.style.setProperty('--prompter-lh', String(prefs.lineHeight || 1.75));
+    els.prompterText.style.setProperty('--prompter-width', `${prefs.textWidthPct || 88}%`);
   }
   els.prompterText.style.transform = `translateY(${prompter.scrollOffset.toFixed(1)}px)`;
 
   els.fontReadout.textContent = `${toPersianDigits(prefs.fontSizePx)}px`;
+  if (els.lhReadout) els.lhReadout.textContent = Number(prefs.lineHeight || 1.75).toFixed(2);
+  if (els.widthReadout) els.widthReadout.textContent = `${prefs.textWidthPct || 88}%`;
+  if (els.textWidthRange) els.textWidthRange.value = String(prefs.textWidthPct || 88);
+  if (els.prompterThemeSelect) els.prompterThemeSelect.value = prefs.prompterTheme || 'oled-dark';
+  if (els.guidePosSelect) els.guidePosSelect.value = prefs.guidePos || 'upper';
+
   els.speedReadout.textContent = `${toPersianDigits(prefs.scrollSpeed.toFixed(1))}x`;
   els.btnAutoScroll.classList.toggle('btn-active', Boolean(prefs.autoScroll));
   els.btnAutoScroll.textContent = prefs.autoScroll ? '⏸ توقف اسکرول' : '▶ اسکرول خودکار';
+  if (els.btnVoiceSync) {
+    els.btnVoiceSync.classList.toggle('btn-active', Boolean(prefs.voiceSync));
+  }
   els.btnMirror.classList.toggle('btn-active', Boolean(prefs.mirror));
   els.chkClickAdvance.checked = Boolean(prefs.clickTextToAdvance);
   els.countdownSelect.value = String(prefs.countdownSec);
@@ -571,6 +624,7 @@ function renderPrompter() {
     els.btnPrev.disabled = true;
     renderOverview();
     renderTimelineAndTakes();
+    if (obsPerfDeck) obsPerfDeck.syncSlideContext(-1);
     return;
   }
 
@@ -602,6 +656,18 @@ function renderPrompter() {
 
   els.prompterText.textContent = step.text || '（بدون متن گفتار در این مرحله）';
   els.prompterWrap.scrollTop = 0;
+
+  if (els.prompterStatsPill) {
+    const stats = estimateStepSpeechStats(step.text || '', prefs.targetWpm || 140);
+    els.prompterStatsPill.textContent = `${toPersianDigits(stats.words)} کلمه · ${stats.formattedEta}`;
+  }
+  const targetSlideIdx = stepTargetSlideIndex(step);
+  if (els.btnToggleInlineEdit) {
+    els.btnToggleInlineEdit.disabled = targetSlideIdx < 0;
+  }
+  if (obsPerfDeck) {
+    obsPerfDeck.syncSlideContext(targetSlideIdx);
+  }
 
   if (isFocus) {
     fitFocusText();
@@ -896,6 +962,64 @@ async function loadProjectSteps(name, { preserveIndex = false, initialStep = nul
   }
 
   connectLiveHubWs();
+  if (obsPerfDeck) obsPerfDeck.refreshAudioLibrary();
+  void refreshRecordingCoverage(currentProjectName);
+}
+
+function updateRecordingCoverageUi() {
+  if (!els.obsRecCoverageBadge) return;
+  const cov = computeSlideCoverage(recManifest, projectSlides);
+  els.obsRecCoverageBadge.textContent = `${toFa(cov.coveredSlides)} / ${toFa(cov.totalSlides)} اسلاید (${formatClockTime(cov.totalEffectiveSec)})`;
+  els.obsRecCoverageBadge.className = 'ws-badge mono-num ' + (cov.coveredSlides > 0 ? 'ws-on' : 'ws-standalone');
+}
+
+async function refreshRecordingCoverage(projectName) {
+  if (!projectName) return;
+  try {
+    const resp = await fetch(`/api/projects/${encodeURIComponent(projectName)}/recordings`);
+    const json = await resp.json();
+    if (resp.ok && json.ok && currentProjectName === projectName) {
+      recManifest = json.manifest;
+      updateRecordingCoverageUi();
+      if (obsPerfDeck) obsPerfDeck.setManifest(recManifest);
+    }
+  } catch {
+    // ignore coverage fetch errors
+  }
+}
+
+async function saveInlineSlideScript() {
+  const step = prompter.currentStep();
+  const slideIdx = stepTargetSlideIndex(step);
+  if (!currentProjectName || slideIdx < 0) return;
+  const newSay = els.inlineScriptInput.value.trim();
+  els.btnSaveInlineScript.disabled = true;
+  if (els.inlineEditStatus) els.inlineEditStatus.textContent = 'در حال ذخیره در video.yaml...';
+  try {
+    const getResp = await fetch(`/api/projects/${encodeURIComponent(currentProjectName)}`);
+    const getJson = await getResp.json();
+    if (!getResp.ok || !getJson.data || !Array.isArray(getJson.data.slides)) {
+      throw new Error('ساختار پروژه یافت نشد');
+    }
+    if (!getJson.data.slides[slideIdx]) throw new Error('اسلاید متناظر یافت نشد');
+    getJson.data.slides[slideIdx].say = newSay;
+    const putResp = await fetch(`/api/projects/${encodeURIComponent(currentProjectName)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      body: JSON.stringify(getJson.data),
+    });
+    const putJson = await putResp.json();
+    if (!putResp.ok) throw new Error(putJson.error || 'خطا در ذخیره');
+    els.inlineEditDrawer.classList.add('hidden');
+    if (els.inlineEditStatus) els.inlineEditStatus.textContent = '';
+    await loadProjectSteps(currentProjectName, { preserveIndex: true });
+    const updated = prompter.currentStep();
+    if (updated) pushStepToLiveObs(updated);
+  } catch (err) {
+    if (els.inlineEditStatus) els.inlineEditStatus.textContent = 'خطا: ' + (err.message || err);
+  } finally {
+    els.btnSaveInlineScript.disabled = false;
+  }
 }
 
 async function runObsPackageExport() {
@@ -936,6 +1060,65 @@ function connectOptionalObs() {
   obs.connect(els.wsUrlInput.value, els.wsPassInput.value);
 }
 
+let obsConsoleMicSession = null;
+let obsConsoleMicChannel = null;
+
+async function syncObsConsoleMicBridge(enabled) {
+  const needMic = Boolean(enabled || prompter.prefs.voiceSync);
+  if (!els.obsMicBridgeBox) return;
+  if (!needMic) {
+    if (obsConsoleMicSession) {
+      obsConsoleMicSession.stop();
+      obsConsoleMicSession = null;
+    }
+    els.obsMicBridgeBox.classList.add('hidden');
+    if (els.obsMicFill) els.obsMicFill.style.width = '0%';
+    if (els.obsMicVal) els.obsMicVal.textContent = '0% (-80 dB)';
+    if (els.obsMicNotice) { els.obsMicNotice.classList.add('hidden'); els.obsMicNotice.textContent = ''; }
+    return;
+  }
+  els.obsMicBridgeBox.classList.remove('hidden');
+  const LM = window.StageLiveMic;
+  if (!LM || typeof LM.createLiveMicSession !== 'function') return;
+  if (!obsConsoleMicChannel && typeof BroadcastChannel === 'function') {
+    try { obsConsoleMicChannel = new BroadcastChannel('khordegir-obs-puppet'); } catch (_) {}
+  }
+  if (!obsConsoleMicSession) {
+    obsConsoleMicSession = LM.createLiveMicSession({
+      onFrame(frame, dt) {
+        const pct = Math.round(Math.max(0, Math.min(1, Number(frame.loudness) || 0)) * 100);
+        const db = Number.isFinite(Number(frame.db)) ? Number(frame.db) : -80;
+        if (els.obsMicFill) els.obsMicFill.style.width = `${pct}%`;
+        if (els.obsMicVal) els.obsMicVal.textContent = `${pct}% (${db.toFixed(0)} dB)`;
+        if (prompter.prefs.voiceSync && els.prompterText) {
+          const delta = buildVoiceScrollDelta(frame.loudness, dt, prompter.prefs.scrollSpeed);
+          if (delta > 0) {
+            prompter.scrollOffset -= delta;
+            els.prompterText.style.transform = `translateY(${prompter.scrollOffset.toFixed(1)}px)`;
+          }
+        }
+        if (els.chkMicReactive && els.chkMicReactive.checked && obsConsoleMicChannel) {
+          try { obsConsoleMicChannel.postMessage({ type: 'puppet:live_voice', sample: frame, dt }); } catch (_) {}
+        }
+      },
+      onStateChange(st) {
+        if (!els.obsMicNotice) return;
+        if (st.error) {
+          els.obsMicNotice.classList.remove('hidden');
+          els.obsMicNotice.textContent = st.error.fa || st.error.en || 'خطا در میکروفن';
+        } else if (st.silentWarning) {
+          els.obsMicNotice.classList.remove('hidden');
+          els.obsMicNotice.textContent = 'صدایی از میکروفن دریافت نمی‌شود — در تب عروسک ویرایشگر، دستگاه میکروفن یا Gain را تنظیم کنید.';
+        } else {
+          els.obsMicNotice.classList.add('hidden');
+          els.obsMicNotice.textContent = '';
+        }
+      },
+    });
+  }
+  await obsConsoleMicSession.start();
+}
+
 function sendOverlayUpdate() {
   const floatMode = els.liveFloatModeSelect ? els.liveFloatModeSelect.value : 'images-only';
   const nextLiving = Object.assign({}, projectLivingStage || {}, {
@@ -946,6 +1129,7 @@ function sendOverlayUpdate() {
     micReactive: els.chkMicReactive.checked,
   });
   projectLivingStage = nextLiving;
+  void syncObsConsoleMicBridge(els.chkMicReactive.checked);
   sendLiveCommand('overlay:set', {
     transparentBg: liveUrlTransparent,
     showLiveBadge: els.chkShowLiveBadge.checked,
@@ -1084,13 +1268,59 @@ function wireEvents() {
   };
 
   els.btnAutoScroll.onclick = () => prompter.updatePrefs({ autoScroll: !prompter.prefs.autoScroll });
+  if (els.btnVoiceSync) {
+    els.btnVoiceSync.onclick = () => {
+      const next = !prompter.prefs.voiceSync;
+      prompter.updatePrefs({ voiceSync: next });
+      void syncObsConsoleMicBridge(els.chkMicReactive ? els.chkMicReactive.checked : false);
+    };
+  }
   els.btnSpeedDown.onclick = () => prompter.updatePrefs({ scrollSpeed: Math.max(0.2, Number((prompter.prefs.scrollSpeed - 0.2).toFixed(1))) });
   els.btnSpeedUp.onclick = () => prompter.updatePrefs({ scrollSpeed: Math.min(4.0, Number((prompter.prefs.scrollSpeed + 0.2).toFixed(1))) });
   els.btnFontDown.onclick = () => prompter.updatePrefs({ fontSizePx: Math.max(20, prompter.prefs.fontSizePx - 4) });
   els.btnFontUp.onclick = () => prompter.updatePrefs({ fontSizePx: Math.min(84, prompter.prefs.fontSizePx + 4) });
+  if (els.btnLhDown) els.btnLhDown.onclick = () => prompter.updatePrefs({ lineHeight: Math.max(1.3, Number(((prompter.prefs.lineHeight || 1.75) - 0.1).toFixed(2))) });
+  if (els.btnLhUp) els.btnLhUp.onclick = () => prompter.updatePrefs({ lineHeight: Math.min(2.4, Number(((prompter.prefs.lineHeight || 1.75) + 0.1).toFixed(2))) });
+  if (els.prompterThemeSelect) {
+    els.prompterThemeSelect.onchange = (e) => prompter.updatePrefs({ prompterTheme: e.target.value });
+  }
+  if (els.guidePosSelect) {
+    els.guidePosSelect.onchange = (e) => prompter.updatePrefs({ guidePos: e.target.value });
+  }
+  if (els.textWidthRange) {
+    els.textWidthRange.oninput = (e) => prompter.updatePrefs({ textWidthPct: Number(e.target.value) });
+  }
   els.btnMirror.onclick = () => prompter.updatePrefs({ mirror: !prompter.prefs.mirror });
   els.chkClickAdvance.onchange = (e) => prompter.updatePrefs({ clickTextToAdvance: e.target.checked });
   els.countdownSelect.onchange = (e) => prompter.updatePrefs({ countdownSec: Number(e.target.value) });
+
+  // Inline Script Quick-Edit Drawer
+  if (els.btnToggleInlineEdit && els.inlineEditDrawer) {
+    els.btnToggleInlineEdit.onclick = () => {
+      const hidden = els.inlineEditDrawer.classList.toggle('hidden');
+      if (!hidden) {
+        const cur = prompter.currentStep();
+        const slideIdx = stepTargetSlideIndex(cur);
+        const slideObj = slideIdx >= 0 ? projectSlides[slideIdx] : null;
+        els.inlineScriptInput.value = (slideObj && slideObj.say) || (cur && cur.text) || '';
+        els.inlineScriptInput.focus();
+      }
+    };
+  }
+  if (els.btnCancelInlineEdit && els.inlineEditDrawer) {
+    els.btnCancelInlineEdit.onclick = () => els.inlineEditDrawer.classList.add('hidden');
+  }
+  if (els.btnSaveInlineScript) {
+    els.btnSaveInlineScript.onclick = () => void saveInlineSlideScript();
+  }
+
+  // Recording Studio modal launcher
+  const openRecForCurrentSlide = () => {
+    if (!recordingStudioModal) return;
+    const idx = stepTargetSlideIndex(prompter.currentStep());
+    void recordingStudioModal.open(idx >= 0 ? idx : 0);
+  };
+  if (els.btnOpenRecordingStudio) els.btnOpenRecordingStudio.onclick = openRecForCurrentSlide;
 
   els.wsUrlInput.value = prompter.prefs.wsUrl;
   els.wsPassInput.value = prompter.prefs.wsPassword;
@@ -1192,6 +1422,41 @@ function wireEvents() {
     } else if (e.key === 'o' || e.key === 'O') {
       e.preventDefault();
       prompter.cycleViewMode();
+    } else if ((e.key === 'r' || e.key === 'R') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (document.querySelector('#recordingStudioBackdrop:not(.hidden)')) return;
+      e.preventDefault();
+      if (e.shiftKey) {
+        obsPerfDeck?.triggerQuickRetake();
+      } else {
+        obsPerfDeck?.triggerRecordToggle();
+      }
+    } else if ((e.key === 'p' || e.key === 'P') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (document.querySelector('#recordingStudioBackdrop:not(.hidden)')) return;
+      e.preventDefault();
+      obsPerfDeck?.triggerPunchInFromCursor();
+    } else if ((e.key === 'x' || e.key === 'X') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const modalOpen = Boolean(document.querySelector('#recordingStudioBackdrop:not(.hidden)'));
+      if (modalOpen && recordingStudioModal && typeof recordingStudioModal.dropLiveMarker === 'function') {
+        recordingStudioModal.dropLiveMarker();
+      } else {
+        obsPerfDeck?.dropMarker();
+      }
+    } else if ((e.key === 'b' || e.key === 'B') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (document.querySelector('#recordingStudioBackdrop:not(.hidden)')) return;
+      e.preventDefault();
+      obsPerfDeck?.triggerBgmToggle();
+    } else if ((e.key === 'v' || e.key === 'V') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (document.querySelector('#recordingStudioBackdrop:not(.hidden)')) return;
+      e.preventDefault();
+      obsPerfDeck?.setNleTool('select');
+    } else if ((e.key === 'c' || e.key === 'C') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (document.querySelector('#recordingStudioBackdrop:not(.hidden)')) return;
+      e.preventDefault();
+      obsPerfDeck?.setNleTool('razor');
+    } else if (/^[1-6]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (document.querySelector('#recordingStudioBackdrop:not(.hidden)')) return;
+      e.preventDefault();
+      obsPerfDeck?.triggerQuickSfxIndex(Number(e.key) - 1);
     } else if (e.key === 'F9') {
       e.preventDefault();
       jumpAndSyncStep(() => prompter.jumpToActStart());
@@ -1232,7 +1497,70 @@ async function init() {
   if (q.get('auto') === '1') prompter.updatePrefs({ autoScroll: true });
 
   buildSoundboard();
+  recordingStudioModal = createRecordingStudioModal({
+    getProjectName: () => currentProjectName || '',
+    getSlides: () => projectSlides || [],
+    getActiveSlideIndex: () => Math.max(0, stepTargetSlideIndex(prompter.currentStep())),
+    getActiveStepIndex: () => prompter.currentIndex || 0,
+    onSelectSlide: (slideIdx) => {
+      const targetIdx = prompter.steps.findIndex((s) => stepTargetSlideIndex(s) === slideIdx);
+      if (targetIdx >= 0) jumpAndSyncStep(() => prompter.jumpTo(targetIdx), 'jump');
+    },
+    onManifestUpdated: (manifest) => {
+      recManifest = manifest;
+      updateRecordingCoverageUi();
+      if (obsPerfDeck) obsPerfDeck.setManifest(manifest);
+    },
+  });
+  window.__khordegirObsRecordingStudio = recordingStudioModal;
+
+  obsPerfDeck = createObsPerformanceDeck({
+    getProjectName: () => currentProjectName || '',
+    getSlides: () => projectSlides || [],
+    getSteps: () => prompter.steps || [],
+    getCurrentSlideIndex: () => Math.max(0, stepTargetSlideIndex(prompter.currentStep())),
+    getActiveStepIndex: () => prompter.currentIndex || 0,
+    onJumpToSlide: (slideIdx) => {
+      const targetIdx = prompter.steps.findIndex((s) => stepTargetSlideIndex(s) === slideIdx);
+      if (targetIdx >= 0) jumpAndSyncStep(() => prompter.jumpTo(targetIdx), 'jump');
+    },
+    onManifestUpdated: (manifest) => {
+      recManifest = manifest;
+      updateRecordingCoverageUi();
+      const modalOpen = Boolean(document.querySelector('#recordingStudioBackdrop:not(.hidden)'));
+      if (modalOpen && recordingStudioModal && typeof recordingStudioModal.refreshManifest === 'function') {
+        void recordingStudioModal.refreshManifest();
+      }
+    },
+    onOpenFullStudio: (slideIdx) => {
+      if (recordingStudioModal) void recordingStudioModal.open(slideIdx >= 0 ? slideIdx : 0);
+    },
+    onRecordingScrollControl: ({ resetScroll, autoScroll } = {}) => {
+      const patch = {};
+      if (typeof autoScroll === 'boolean') patch.autoScroll = autoScroll;
+      if (resetScroll) prompter.scrollOffset = 0;
+      prompter.updatePrefs(patch);
+      if (resetScroll && els.prompterText) {
+        els.prompterText.style.transform = 'translateY(0px)';
+      }
+    },
+  });
+  window.__khordegirObsPerfDeck = obsPerfDeck;
+
   wireEvents();
+
+  const obsGuideModal = createStudioGuideModal({
+    defaultTab: 'obs',
+    getLang: () => 'fa',
+    getProjectName: () => currentProjectName || 'default',
+  });
+  if (els.btnObsGuide) {
+    els.btnObsGuide.addEventListener('click', () => obsGuideModal.open('obs'));
+  }
+
+  if (prompter.prefs.voiceSync) {
+    void syncObsConsoleMicBridge(false);
+  }
 
   const initialStep = q.get('s') ? Number(q.get('s')) : null;
   try {

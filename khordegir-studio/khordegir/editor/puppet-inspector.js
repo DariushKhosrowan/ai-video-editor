@@ -1,6 +1,6 @@
-/* Khordegir Studio — Puppet Inspector UI (Phases 1–4: Items 1–14).
+/* Khordegir Studio — Puppet Inspector UI (Phases 1–6: Items 1–22).
    100% offline, fully deterministic, bilingual Persian + English labels.
-   Beginner one-click 10-preset library, 5 characters, 6 outfits, 7 skins + quick emotions/gestures/A-B compare at top;
+   Beginner one-click 10-preset library, 5 characters, 6 outfits, 7 skins, Shot/Background/Lighting presets at top;
    everything else organized cleanly in collapsible Advanced <details> sections. */
 
 const TOKENS = (typeof window !== "undefined" && window.StageMotionTokens) || {};
@@ -12,6 +12,10 @@ const CHARACTERS = TOKENS.CHARACTERS || {};
 const OUTFITS = TOKENS.OUTFITS || {};
 const SKINS = TOKENS.SKINS || {};
 const ACCESSORIES = TOKENS.ACCESSORIES || {};
+const SHOT_PRESETS = TOKENS.SHOT_PRESETS || {};
+const PUPPET_BACKGROUNDS = TOKENS.PUPPET_BACKGROUNDS || {};
+const LIGHTING_PRESETS = TOKENS.LIGHTING_PRESETS || {};
+const STAGE_ZOOM_CAP = TOKENS.STAGE_ZOOM_CAP || 1.06;
 const MASCOT_PALETTE = TOKENS.MASCOT_PALETTE || {};
 const resolvePuppet = TOKENS.resolvePuppetConfig || ((p) => p || {});
 const resolveCharPalette = TOKENS.resolveCharacterPalette || (() => Object.assign({}, MASCOT_PALETTE));
@@ -27,6 +31,67 @@ let compareSlots = { A: null, B: null, active: "A" };
 let activeSelectedPart = "head";
 let activePuppetMeterEls = null;
 let calRecordingCancel = null;
+let editorMicSession = null;
+let editorMicChannel = null;
+let editorLiveVoiceSink = null;
+let editorMicUiListeners = new Set();
+
+function notifyMicUiListeners(st) {
+  editorMicUiListeners.forEach((fn) => {
+    try { fn(st); } catch (_) {}
+  });
+}
+
+export function setEditorLiveVoiceSink(fn) {
+  editorLiveVoiceSink = typeof fn === "function" ? fn : null;
+}
+
+export function isEditorLiveMicRunning() {
+  return Boolean(editorMicSession && editorMicSession.isRunning && editorMicSession.isRunning());
+}
+
+export function stopEditorLiveMic() {
+  if (editorMicSession) {
+    editorMicSession.stop();
+  }
+  if (editorLiveVoiceSink) {
+    editorLiveVoiceSink({ active: false, loudness: 0, db: -80, f0Hz: 0, pitchNorm: 0, emphasis: 0, isSpeaking: false, viseme: "rest" }, 1 / 60);
+  }
+}
+
+export async function toggleEditorLiveMic(overrideCfg = null) {
+  const LM = window.StageLiveMic;
+  if (!LM || typeof LM.createLiveMicSession !== "function") {
+    return { ok: false, error: { fa: "موتور میکروفن زنده بارگذاری نشده است.", en: "StageLiveMic not loaded." } };
+  }
+  if (editorMicSession && editorMicSession.isRunning()) {
+    stopEditorLiveMic();
+    return { ok: true, running: false };
+  }
+  if (!editorMicChannel && typeof BroadcastChannel === "function") {
+    try { editorMicChannel = new BroadcastChannel("khordegir-obs-puppet"); } catch (_) {}
+  }
+  if (!editorMicSession) {
+    editorMicSession = LM.createLiveMicSession({
+      onFrame(frame, dt) {
+        updatePuppetMeter(frame);
+        if (editorLiveVoiceSink) editorLiveVoiceSink(frame, dt);
+        if (editorMicChannel) {
+          try { editorMicChannel.postMessage({ type: "puppet:live_voice", sample: frame, dt }); } catch (_) {}
+        }
+      },
+      onStateChange(st) {
+        notifyMicUiListeners(st);
+      },
+    });
+  }
+  return editorMicSession.start(overrideCfg);
+}
+
+export function updateEditorLiveMicConfig(patch) {
+  if (editorMicSession) editorMicSession.setConfig(patch);
+  else if (window.StageLiveMic && window.StageLiveMic.saveMicPrefs) window.StageLiveMic.saveMicPrefs(patch);
+}
 
 function detectPitchYINEditor(buf, sampleRate, fMin = 65, fMax = 500, threshold = 0.16) {
   const n = buf.length;
@@ -37,7 +102,7 @@ function detectPitchYINEditor(buf, sampleRate, fMin = 65, fMax = 500, threshold 
   if (tauMax <= tauMin) return 0;
   let sumSq = 0;
   for (let i = 0; i < n; i += 1) sumSq += buf[i] * buf[i];
-  if (Math.sqrt(sumSq / n) < 0.008) return 0;
+  if (Math.sqrt(sumSq / n) < 0.0025) return 0;
 
   const cmndf = new Float32Array(tauMax + 2);
   cmndf[0] = 1;
@@ -265,6 +330,7 @@ export function renderPuppetInspector({
   setStatus,
 }) {
   activePuppetMeterEls = null;
+  editorMicUiListeners.clear();
   container.innerHTML = "";
 
   const tpl = String(slide.template || "").replace(/-/g, "_");
@@ -545,6 +611,88 @@ export function renderPuppetInspector({
   styleBox.appendChild(outfitSkinRow);
   rootSec.appendChild(styleBox);
 
+  /* ---------------- 1c. Beginner Camera Shot, Scene Background & Lighting (Phase 5 Items 15 & 16) */
+  const sceneBox = document.createElement("div");
+  sceneBox.className = "float-divider-group";
+  sceneBox.innerHTML = `
+    <div class="override-head">
+      <span>نما، صحنه پارالاکس و نورپردازی</span>
+      <span class="bilingual-sub">Shot · Scene · Lighting</span>
+    </div>
+  `;
+  const curScene = Object.assign({
+    shot: "medium", pushIn: 0.025, shotTimeline: [], background: "none",
+    parallax: 0, lighting: "studio", lightingIntensity: 0,
+  }, cur.scene || {});
+
+  const shotBtnRow = document.createElement("div");
+  shotBtnRow.className = "btn-row-wrap";
+  Object.keys(SHOT_PRESETS).forEach((sk) => {
+    const sp = SHOT_PRESETS[sk];
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "tone-preset-btn" + (curScene.shot === sk ? " active" : "");
+    b.dataset.puppetShot = sk;
+    b.textContent = sp.label || sk;
+    b.addEventListener("click", () => {
+      const nextScene = Object.assign({}, curScene, { shot: sk, pushIn: sp.pushIn });
+      slide.shot = sk;
+      commit(Object.assign({}, cur, { scene: nextScene }), true);
+      onDirtyReload(false, false);
+      setStatus(`نمای دوربین روی «${sp.label || sk}» تنظیم شد ✓`);
+    });
+    shotBtnRow.appendChild(b);
+  });
+  sceneBox.appendChild(shotBtnRow);
+
+  const bgLightRow = document.createElement("div");
+  bgLightRow.className = "puppet-inline-row";
+
+  const bgSel = document.createElement("select");
+  bgSel.className = "select-ctrl compact";
+  bgSel.dataset.puppetBg = "1";
+  Object.keys(PUPPET_BACKGROUNDS).forEach((bk) => {
+    const o = document.createElement("option");
+    o.value = bk;
+    o.textContent = `صحنه: ${PUPPET_BACKGROUNDS[bk].label || bk}`;
+    bgSel.appendChild(o);
+  });
+  bgSel.value = curScene.background || "none";
+  bgSel.addEventListener("change", () => {
+    const bk = bgSel.value;
+    const bSpec = PUPPET_BACKGROUNDS[bk] || PUPPET_BACKGROUNDS.none;
+    const nextScene = Object.assign({}, curScene, { background: bk, parallax: bSpec.parallax });
+    if (bk !== "none") slide.background = bk;
+    else if (PUPPET_BACKGROUNDS[String(slide.background || "").toLowerCase()]) delete slide.background;
+    commit(Object.assign({}, cur, { scene: nextScene }), true);
+    onDirtyReload(false, false);
+    setStatus(`پس‌زمینه صحنه روی «${bSpec.label || bk}» تنظیم شد ✓`);
+  });
+
+  const lightSel = document.createElement("select");
+  lightSel.className = "select-ctrl compact";
+  lightSel.dataset.puppetLight = "1";
+  Object.keys(LIGHTING_PRESETS).forEach((lk) => {
+    const o = document.createElement("option");
+    o.value = lk;
+    o.textContent = `نور: ${LIGHTING_PRESETS[lk].label || lk}`;
+    lightSel.appendChild(o);
+  });
+  lightSel.value = curScene.lighting || "studio";
+  lightSel.addEventListener("change", () => {
+    const lk = lightSel.value;
+    const lSpec = LIGHTING_PRESETS[lk] || LIGHTING_PRESETS.studio;
+    const nextScene = Object.assign({}, curScene, { lighting: lk, lightingIntensity: lSpec.intensity });
+    slide.lighting = lk;
+    commit(Object.assign({}, cur, { scene: nextScene }), true);
+    onDirtyReload(false, false);
+    setStatus(`نورپردازی روی «${lSpec.label || lk}» تنظیم شد ✓`);
+  });
+
+  bgLightRow.append(bgSel, lightSel);
+  sceneBox.appendChild(bgLightRow);
+  rootSec.appendChild(sceneBox);
+
   /* ---------------- 2. Workflow Bar: Copy/Paste, Reset, A/B Compare, Project Default */
   const toolBar = document.createElement("div");
   toolBar.className = "puppet-ab-bar";
@@ -600,10 +748,42 @@ export function renderPuppetInspector({
   }
   rootSec.appendChild(toolBar);
 
-  /* ---------------- 3. Live Telemetry Meter */
+  /* ---------------- 3. Live Telemetry Meter + Direct Live Microphone Test */
+  const LM = window.StageLiveMic || null;
+  const savedMic = (LM && LM.loadMicPrefs) ? LM.loadMicPrefs() : {};
+  const initGain = clamp(Number(savedMic.inputGain ?? 1.8), 0.5, 6.0);
+  const initGate = clamp(Number(savedMic.noiseGateDb ?? -56), -72, -20);
+  const initAgc = savedMic.autoGainControl !== false;
+
   const meterCard = document.createElement("div");
   meterCard.className = "tone-meter-card";
   meterCard.innerHTML = `
+    <div class="live-mic-bar">
+      <div class="live-mic-head">
+        <button type="button" class="btn-mic-live" data-p="micToggleBtn">🎙️ روشن کردن میکروفن زنده (Live Mic)</button>
+        <span class="live-mic-status" data-p="micStatusBadge">خاموش</span>
+      </div>
+      <div class="live-mic-controls">
+        <select class="select-ctrl compact" data-p="micDeviceSel" aria-label="انتخاب دستگاه میکروفن / Microphone Device">
+          <option value="">میکروفن پیش‌فرض سیستم (Default Mic)</option>
+        </select>
+        <div class="live-mic-sliders">
+          <label class="live-mic-mini-slider">
+            <span>تقویت (Gain): <strong class="mono-num" dir="ltr" data-p="micGainOut">${initGain.toFixed(1)}×</strong></span>
+            <input type="range" min="0.5" max="6" step="0.1" value="${initGain}" data-p="micGainInp" aria-label="تقویت میکروفن">
+          </label>
+          <label class="live-mic-mini-slider">
+            <span>نویز گیت: <strong class="mono-num" dir="ltr" data-p="micGateOut">${initGate} dB</strong></span>
+            <input type="range" min="-72" max="-20" step="1" value="${initGate}" data-p="micGateInp" aria-label="نویز گیت میکروفن">
+          </label>
+        </div>
+        <label class="toggle-chip" style="font-size:11px">
+          <input type="checkbox" data-p="micAgcChk" ${initAgc ? "checked" : ""}>
+          <span>تنظیم خودکار بلندی میکروفن (Auto Gain · AGC)</span>
+        </label>
+      </div>
+      <div class="live-mic-notice hidden" data-p="micNotice" role="status"></div>
+    </div>
     <div class="tone-meter-row">
       <span class="tone-meter-label">بلندی صدا (Loudness)</span>
       <span class="tone-meter-val mono-num" dir="ltr" data-p="loudVal">0% (-80 dB)</span>
@@ -635,6 +815,115 @@ export function renderPuppetInspector({
     gestChip: meterCard.querySelector('[data-p="gestChip"]'),
     physChip: meterCard.querySelector('[data-p="physChip"]'),
   };
+
+  const micToggleBtn = meterCard.querySelector('[data-p="micToggleBtn"]');
+  const micStatusBadge = meterCard.querySelector('[data-p="micStatusBadge"]');
+  const micDeviceSel = meterCard.querySelector('[data-p="micDeviceSel"]');
+  const micGainInp = meterCard.querySelector('[data-p="micGainInp"]');
+  const micGainOut = meterCard.querySelector('[data-p="micGainOut"]');
+  const micGateInp = meterCard.querySelector('[data-p="micGateInp"]');
+  const micGateOut = meterCard.querySelector('[data-p="micGateOut"]');
+  const micAgcChk = meterCard.querySelector('[data-p="micAgcChk"]');
+  const micNotice = meterCard.querySelector('[data-p="micNotice"]');
+
+  const populateMicDevices = async () => {
+    if (!LM || !LM.listAudioInputDevices || !micDeviceSel) return;
+    const list = await LM.listAudioInputDevices();
+    const prev = micDeviceSel.value || savedMic.deviceId || "";
+    micDeviceSel.innerHTML = `<option value="">میکروفن پیش‌فرض سیستم (Default Mic)</option>`;
+    list.forEach((d) => {
+      const o = document.createElement("option");
+      o.value = d.deviceId;
+      o.textContent = d.label;
+      micDeviceSel.appendChild(o);
+    });
+    if (prev && list.some((d) => d.deviceId === prev)) micDeviceSel.value = prev;
+  };
+  void populateMicDevices();
+
+  const syncMicBarUi = (st = {}) => {
+    const running = st.running !== undefined ? Boolean(st.running) : isEditorLiveMicRunning();
+    if (micToggleBtn) {
+      micToggleBtn.classList.toggle("is-live", running);
+      micToggleBtn.textContent = running ? "⏹ توقف میکروفن زنده ●" : "🎙️ روشن کردن میکروفن زنده (Live Mic)";
+    }
+    if (micStatusBadge) {
+      micStatusBadge.classList.toggle("is-live", running && !st.error);
+      micStatusBadge.classList.toggle("is-err", Boolean(st.error));
+      micStatusBadge.textContent = st.error ? "خطا" : (running ? "● زنده" : "خاموش");
+    }
+    if (micNotice) {
+      if (st.error) {
+        micNotice.classList.remove("hidden", "is-warn");
+        micNotice.textContent = st.error.fa || st.error.en || "خطا در میکروفن";
+      } else if (st.suspended) {
+        micNotice.classList.remove("hidden");
+        micNotice.classList.add("is-warn");
+        micNotice.textContent = "صدای مرورگر معلق است — یک‌بار روی صفحه کلیک کنید تا میکروفن فعال شود.";
+      } else if (st.silentWarning) {
+        micNotice.classList.remove("hidden");
+        micNotice.classList.add("is-warn");
+        micNotice.textContent = "صدایی از میکروفن انتخاب‌شده دریافت نمی‌شود — میکروفن دیگری انتخاب کنید یا تقویت (Gain) را بیشتر کنید.";
+      } else {
+        micNotice.classList.add("hidden");
+        micNotice.textContent = "";
+      }
+    }
+  };
+  editorMicUiListeners.add(syncMicBarUi);
+  syncMicBarUi({ running: isEditorLiveMicRunning() });
+
+  if (micToggleBtn) {
+    micToggleBtn.addEventListener("click", async () => {
+      const res = await toggleEditorLiveMic({
+        deviceId: micDeviceSel ? micDeviceSel.value : "",
+        inputGain: parseFloat(micGainInp.value) || 1.8,
+        noiseGateDb: parseFloat(micGateInp.value) || -56,
+        autoGainControl: Boolean(micAgcChk && micAgcChk.checked),
+      });
+      await populateMicDevices();
+      if (res && !res.ok && res.error) {
+        syncMicBarUi({ running: false, error: res.error });
+        setStatus(res.error.fa || "خطا در میکروفن");
+      } else if (isEditorLiveMicRunning()) {
+        setStatus("میکروفن زنده فعال شد — صحبت کنید تا بلندی صدا و عروسک حرکت کنند 🎙️");
+      } else {
+        setStatus("میکروفن زنده متوقف شد");
+      }
+    });
+  }
+  if (micGainInp) {
+    micGainInp.addEventListener("input", () => {
+      const g = clamp(parseFloat(micGainInp.value) || 1.8, 0.5, 6.0);
+      if (micGainOut) micGainOut.textContent = `${g.toFixed(1)}×`;
+      updateEditorLiveMicConfig({ inputGain: g });
+    });
+  }
+  if (micGateInp) {
+    micGateInp.addEventListener("input", () => {
+      const db = clamp(parseFloat(micGateInp.value) || -56, -72, -20);
+      if (micGateOut) micGateOut.textContent = `${db} dB`;
+      updateEditorLiveMicConfig({ noiseGateDb: db });
+    });
+  }
+  if (micAgcChk) {
+    micAgcChk.addEventListener("change", async () => {
+      updateEditorLiveMicConfig({ autoGainControl: micAgcChk.checked });
+      if (isEditorLiveMicRunning()) {
+        stopEditorLiveMic();
+        await toggleEditorLiveMic({ autoGainControl: micAgcChk.checked });
+      }
+    });
+  }
+  if (micDeviceSel) {
+    micDeviceSel.addEventListener("change", async () => {
+      updateEditorLiveMicConfig({ deviceId: micDeviceSel.value });
+      if (isEditorLiveMicRunning()) {
+        stopEditorLiveMic();
+        await toggleEditorLiveMic({ deviceId: micDeviceSel.value });
+      }
+    });
+  }
 
   /* ---------------- 4. Quick Emotion (15) & Gesture (9) Controls (Phase 2 Items 5–6) */
   const actBox = document.createElement("div");
@@ -1295,15 +1584,22 @@ export function renderPuppetInspector({
     }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false },
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
       });
       const AC = window.AudioContext || window.webkitAudioContext;
       const ac = new AC();
+      if (ac.state === "suspended") {
+        try { await ac.resume(); } catch (_) {}
+      }
       const src = ac.createMediaStreamSource(stream);
       const analyser = ac.createAnalyser();
       analyser.fftSize = 1024;
       analyser.smoothingTimeConstant = 0;
+      const silentGain = ac.createGain();
+      silentGain.gain.value = 0;
       src.connect(analyser);
+      analyser.connect(silentGain);
+      silentGain.connect(ac.destination);
 
       const buf = new Float32Array(analyser.fftSize);
       const sampled = [];
@@ -1338,8 +1634,17 @@ export function renderPuppetInspector({
         for (let i = 0; i < buf.length; i += 1) sq += buf[i] * buf[i];
         const rms = Math.sqrt(sq / buf.length);
         const db = rms > 1e-6 ? clamp(20 * Math.log10(rms), -80, 0) : -80;
-        const f0Hz = db > -52 ? detectPitchYINEditor(buf, ac.sampleRate || 48000) : 0;
+        const f0Hz = db > -56 ? detectPitchYINEditor(buf, ac.sampleRate || 48000) : 0;
         sampled.push({ rms, db, f0Hz, pitchConf: f0Hz > 0 ? 0.85 : 0 });
+        btnRec10.textContent = `⏹ در حال ضبط (${Math.ceil((durationMs - elapsed) / 1000)}s · ${db.toFixed(0)} dB)`;
+        updatePuppetMeter({
+          loudness: clamp((db + 62) / 52, 0, 1),
+          db,
+          f0Hz,
+          pitchNorm: 0,
+          emphasis: 0,
+          isSpeaking: db > -52,
+        });
 
         if (elapsed >= durationMs) {
           calProgFill.style.width = "100%";
@@ -1635,6 +1940,274 @@ export function renderPuppetInspector({
 
   rigDet.appendChild(rigBody);
   rootSec.appendChild(rigDet);
+
+  /* ---------------- ADVANCED 8: Shot Timeline, Parallax, 60fps & Debug Overlay (Phases 5–6 Items 15–19) */
+  const camDet = document.createElement("details");
+  camDet.className = "tone-advanced";
+  camDet.innerHTML = `<summary>دوربین، پارالاکس، ۶۰ فریم و دیباگ (Advanced · Shot, 60fps & Debug)</summary>`;
+  const camBody = document.createElement("div");
+  camBody.className = "tone-advanced-body";
+
+  const shotSpecNow = SHOT_PRESETS[curScene.shot] || SHOT_PRESETS.medium || { zoom: 1.0 };
+  const maxPushAllowed = Math.max(0, +(STAGE_ZOOM_CAP - shotSpecNow.zoom).toFixed(3));
+  camBody.appendChild(mkSliderRow({
+    label: `پوش‌این نرم (Push-in · سقف ${STAGE_ZOOM_CAP}×)`,
+    min: 0,
+    max: Math.max(0.005, maxPushAllowed),
+    step: 0.005,
+    value: Math.min(maxPushAllowed, Number(curScene.pushIn) || 0),
+    fmt: (v) => `+${v.toFixed(3)}×`,
+    onChange: (v) => {
+      cur.scene = Object.assign({}, curScene, { pushIn: Math.min(maxPushAllowed, v) });
+      commit(cur, false);
+    },
+  }).row);
+
+  camBody.appendChild(mkSliderRow({
+    label: "شدت پارالاکس پس‌زمینه (Parallax Depth)",
+    min: 0, max: 2.0, step: 0.05,
+    value: Number(curScene.parallax ?? 1),
+    fmt: (v) => `${v.toFixed(2)}×`,
+    onChange: (v) => {
+      cur.scene = Object.assign({}, curScene, { parallax: v });
+      commit(cur, false);
+    },
+  }).row);
+
+  camBody.appendChild(mkSliderRow({
+    label: "شدت نورپردازی (Lighting Intensity)",
+    min: 0, max: 1.5, step: 0.05,
+    value: Number(curScene.lightingIntensity ?? 0.75),
+    fmt: (v) => `${Math.round(v * 100)}%`,
+    onChange: (v) => {
+      cur.scene = Object.assign({}, curScene, { lightingIntensity: v });
+      commit(cur, false);
+    },
+  }).row);
+
+  // Shot Timeline Cues
+  const shotTlHead = document.createElement("div");
+  shotTlHead.className = "override-head";
+  shotTlHead.innerHTML = `<span>زمان‌بندی نماها</span><span class="bilingual-sub">Shot Timeline</span>`;
+  camBody.appendChild(shotTlHead);
+
+  if (!Array.isArray(curScene.shotTimeline)) curScene.shotTimeline = [];
+  curScene.shotTimeline.forEach((cue, idx) => {
+    const row = document.createElement("div");
+    row.className = "puppet-kf-row";
+    const tIn = document.createElement("input");
+    tIn.type = "number"; tIn.step = "0.1"; tIn.min = "0"; tIn.dir = "ltr";
+    tIn.className = "text-input compact"; tIn.value = String(cue.t ?? 0);
+    tIn.addEventListener("change", () => {
+      cue.t = Math.max(0, Number(tIn.value) || 0);
+      cur.scene = curScene;
+      commit(cur, true);
+    });
+
+    const shSel = document.createElement("select");
+    shSel.className = "select-ctrl compact";
+    Object.keys(SHOT_PRESETS).forEach((sk) => {
+      const o = document.createElement("option");
+      o.value = sk; o.textContent = SHOT_PRESETS[sk].labelEn || sk;
+      shSel.appendChild(o);
+    });
+    shSel.value = cue.shot || "medium";
+    shSel.addEventListener("change", () => {
+      cue.shot = shSel.value;
+      cur.scene = curScene;
+      commit(cur, false);
+    });
+
+    const delBtn = document.createElement("button");
+    delBtn.type = "button"; delBtn.className = "btn btn-sm btn-ghost"; delBtn.textContent = "×";
+    delBtn.addEventListener("click", () => {
+      curScene.shotTimeline.splice(idx, 1);
+      cur.scene = curScene;
+      commit(cur, true);
+    });
+
+    row.append(tIn, shSel, delBtn);
+    camBody.appendChild(row);
+  });
+
+  const btnAddShotCue = document.createElement("button");
+  btnAddShotCue.type = "button";
+  btnAddShotCue.className = "btn btn-sm btn-ghost";
+  btnAddShotCue.textContent = `+ افزودن تغییر نما در t=${Number(currentTime || 0).toFixed(1)}s`;
+  btnAddShotCue.addEventListener("click", () => {
+    curScene.shotTimeline.push({
+      t: Number((Number(currentTime) || 0).toFixed(2)),
+      shot: curScene.shot === "close-up" ? "wide" : "close-up",
+      pushIn: 0.02,
+      blend: 0.55,
+    });
+    curScene.shotTimeline.sort((a, b) => a.t - b.t);
+    cur.scene = curScene;
+    commit(cur, true);
+  });
+  camBody.appendChild(btnAddShotCue);
+
+  // Performance (60fps + Frame Cache) & Debug Overlay Flags
+  const perf = Object.assign({ fps: 30, frameCache: true }, cur.performance || {});
+  const dbg = Object.assign({ enabled: false, showPivots: true, showGraphs: true }, cur.debug || {});
+
+  const perfRow = document.createElement("div");
+  perfRow.className = "btn-row-wrap";
+
+  const mkToggleChip = (txt, checked, onToggle) => {
+    const lbl = document.createElement("label");
+    lbl.className = "toggle-chip";
+    const inp = document.createElement("input");
+    inp.type = "checkbox";
+    inp.checked = Boolean(checked);
+    inp.addEventListener("change", () => onToggle(inp.checked));
+    const sp = document.createElement("span");
+    sp.textContent = txt;
+    lbl.append(inp, sp);
+    return lbl;
+  };
+
+  perfRow.append(
+    mkToggleChip("پیش‌نمایش ۶۰ فریم (60 fps)", perf.fps === 60, (on) => {
+      cur.performance = Object.assign({}, perf, { fps: on ? 60 : 30 });
+      commit(cur, false);
+      onDirtyReload(false, false);
+    }),
+    mkToggleChip("کش فریم قطعی (Frame Cache)", perf.frameCache !== false, (on) => {
+      cur.performance = Object.assign({}, perf, { frameCache: on });
+      commit(cur, false);
+    }),
+    mkToggleChip("لایه دیباگ (Debug HUD)", dbg.enabled, (on) => {
+      cur.debug = Object.assign({}, dbg, { enabled: on });
+      commit(cur, false);
+    }),
+    mkToggleChip("نقاط پیوت ۱۸گانه (Pivots)", dbg.showPivots !== false, (on) => {
+      cur.debug = Object.assign({}, dbg, { showPivots: on });
+      commit(cur, false);
+    }),
+    mkToggleChip("نمودار فنر و لحن (Graphs)", dbg.showGraphs !== false, (on) => {
+      cur.debug = Object.assign({}, dbg, { showGraphs: on });
+      commit(cur, false);
+    })
+  );
+  camBody.appendChild(perfRow);
+
+  camDet.appendChild(camBody);
+  rootSec.appendChild(camDet);
+
+  /* ---------------- ADVANCED 9: Custom Emotion & Gesture Plugin Studio (Phase 6 Item 22) */
+  const plugDet = document.createElement("details");
+  plugDet.className = "tone-advanced";
+  plugDet.innerHTML = `<summary>پلاگین احساس و ژست سفارشی (Advanced · Plugin API)</summary>`;
+  const plugBody = document.createElement("div");
+  plugBody.className = "tone-advanced-body";
+
+  const plugHint = document.createElement("div");
+  plugHint.className = "muted-hint";
+  plugHint.textContent = "احساس یا ژست اختصاصی بسازید تا مستقیماً در video.yaml (بخش puppet.plugins) ذخیره و با StageMascot.registerEmotion / registerGesture اجرا شود.";
+  plugBody.appendChild(plugHint);
+
+  const curPlugins = {
+    emotions: Object.assign({}, (cur.plugins && cur.plugins.emotions) || {}),
+    gestures: Object.assign({}, (cur.plugins && cur.plugins.gestures) || {}),
+  };
+
+  // List active custom emotions
+  const customEmoKeys = Object.keys(curPlugins.emotions);
+  const emoListRow = document.createElement("div");
+  emoListRow.className = "btn-row-wrap";
+  customEmoKeys.forEach((ek) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "tone-preset-btn" + (cur.emotion === ek ? " active" : "");
+    b.textContent = `★ ${curPlugins.emotions[ek].labelEn || ek}`;
+    b.addEventListener("click", () => {
+      commit(Object.assign({}, cur, { emotion: ek, plugins: curPlugins }), true);
+      setStatus(`احساس پلاگین «${ek}» فعال شد ✓`);
+    });
+    emoListRow.appendChild(b);
+  });
+  if (customEmoKeys.length) plugBody.appendChild(emoListRow);
+
+  const newEmoName = document.createElement("input");
+  newEmoName.type = "text"; newEmoName.dir = "ltr";
+  newEmoName.className = "text-input compact";
+  newEmoName.placeholder = "emotion id (e.g. eureka)";
+
+  const newEmoBrow = document.createElement("input");
+  newEmoBrow.type = "number"; newEmoBrow.dir = "ltr"; newEmoBrow.step = "1";
+  newEmoBrow.className = "text-input compact";
+  newEmoBrow.value = "-12"; newEmoBrow.title = "browY (-18..14)";
+
+  const btnAddPluginEmo = document.createElement("button");
+  btnAddPluginEmo.type = "button";
+  btnAddPluginEmo.className = "btn btn-sm btn-primary";
+  btnAddPluginEmo.textContent = "+ ثبت احساس پلاگین";
+  btnAddPluginEmo.addEventListener("click", () => {
+    const id = String(newEmoName.value || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+    if (!id) {
+      setStatus("لطفاً شناسه انگلیسی احساس (مثل eureka) وارد کنید.");
+      return;
+    }
+    curPlugins.emotions[id] = {
+      label: id,
+      labelEn: id,
+      browL: -10,
+      browR: 10,
+      browY: clamp(Number(newEmoBrow.value) || -10, -18, 14),
+      upperLid: 0.0,
+      lowerLid: 0.16,
+      pupilScale: 1.12,
+      headTilt: 5,
+      accent: "sparkle",
+    };
+    commit(Object.assign({}, cur, { emotion: id, plugins: curPlugins }), true);
+    setStatus(`پلاگین احساس «${id}» در video.yaml ثبت شد ✓`);
+  });
+
+  const plugEmoRow = document.createElement("div");
+  plugEmoRow.className = "puppet-inline-row";
+  plugEmoRow.append(newEmoName, newEmoBrow, btnAddPluginEmo);
+  plugBody.appendChild(plugEmoRow);
+
+  // Add custom gesture plugin
+  const newGestName = document.createElement("input");
+  newGestName.type = "text"; newGestName.dir = "ltr";
+  newGestName.className = "text-input compact";
+  newGestName.placeholder = "gesture id (e.g. victory-flap)";
+
+  const btnAddPluginGest = document.createElement("button");
+  btnAddPluginGest.type = "button";
+  btnAddPluginGest.className = "btn btn-sm btn-ghost";
+  btnAddPluginGest.textContent = "+ ثبت ژست پلاگین";
+  btnAddPluginGest.addEventListener("click", () => {
+    const id = String(newGestName.value || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+    if (!id) {
+      setStatus("لطفاً شناسه انگلیسی ژست (مثل victory-flap) وارد کنید.");
+      return;
+    }
+    curPlugins.gestures[id] = {
+      label: id,
+      labelEn: id,
+      defaultDuration: 1.1,
+      wingLRot: -26,
+      wingRRot: 26,
+      headNod: -5,
+      bodyY: -12,
+      accent: "sparkle",
+    };
+    const nextGests = (cur.gestures || []).concat([{ t: Number((Number(currentTime) || 0).toFixed(2)), type: id, duration: 1.1, intensity: 1.0 }]);
+    commit(Object.assign({}, cur, { plugins: curPlugins, gestures: nextGests }), true);
+    setStatus(`پلاگین ژست «${id}» ثبت و به خط زمان اضافه شد ✓`);
+  });
+
+  const plugGestRow = document.createElement("div");
+  plugGestRow.className = "puppet-inline-row";
+  plugGestRow.append(newGestName, btnAddPluginGest);
+  plugBody.appendChild(plugGestRow);
+
+  plugDet.appendChild(plugBody);
+  rootSec.appendChild(plugDet);
 
   container.appendChild(rootSec);
 }

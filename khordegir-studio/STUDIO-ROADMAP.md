@@ -38,3 +38,13 @@ D2. Docs: Persian + English guide, template gallery page, tutorial project.
 D3. Crash-proof project loading, schema migrations, autosave.
 
 Cycle forever: after D, re-audit motion, add templates from current YouTube/Instagram trends, and take owner feedback.
+
+## E. Art direction — "alive, artistic, beautiful" (owner 2026-11-28 00:59: "make all of the slides and the whole thing really alive and artistic and beautiful")
+Every round must raise visual quality, not just add features:
+E1. Living backgrounds on every template: slow gradients, light sweeps, parallax depth, subtle grain, seeded particles — never a dead flat frame.
+E2. Idle micro-motion: after an element lands it breathes (tiny float/scale/shimmer) so nothing freezes.
+E3. Art styles as one-click looks: editorial print, paper cut-out, neon night, watercolour wash, Persian miniature-inspired ornament, cinematic dark, playful cartoon — each a full theme (palette, fonts OFL, textures, motion personality).
+E4. Typography craft: Persian (Vazirmatn/Estedad etc., OFL) and English pairings, kerning/leading presets, highlight sweeps, animated underline flourishes.
+E5. Illustrated decor library (OSS/CC0 SVG): frames, ribbons, stamps, arrows, doodles, Persian patterns — animated draw-on.
+E6. Transitions with storytelling: match cuts, element carry-over between slides, morph of shared elements.
+E7. Visual QA round each cycle: render 3 frames per new template in 9:16/16:9, judge like an art director, fix anything ugly, cramped or static.

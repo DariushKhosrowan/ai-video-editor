@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
@@ -1302,9 +1303,25 @@ function createRichDomElement(tag, docRef) {
       return sel.split(",").some((part) => {
         const s = part.trim();
         if (s.startsWith(".")) return this.classList.contains(s.slice(1));
-        if (s.startsWith("[data-")) {
-          const key = s.slice(6, -1).replace(/-([a-z])/g, (_, c) => c.toUpperCase());
-          return this.dataset[key] !== undefined;
+        if (s.startsWith("[") && s.endsWith("]")) {
+          const inner = s.slice(1, -1);
+          const eqIdx = inner.indexOf("=");
+          if (eqIdx > 0) {
+            const attrName = inner.slice(0, eqIdx).trim();
+            const want = inner.slice(eqIdx + 1).trim().replace(/^['"]|['"]$/g, "");
+            if (this.attrs[attrName] === want) return true;
+            if (attrName.startsWith("data-")) {
+              const key = attrName.slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+              return this.dataset[key] === want;
+            }
+            return false;
+          }
+          if (this.attrs[inner] !== undefined) return true;
+          if (inner.startsWith("data-")) {
+            const key = inner.slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+            return this.dataset[key] !== undefined;
+          }
+          return false;
         }
         return this.tagName === s.toUpperCase();
       });
@@ -1469,7 +1486,7 @@ function createFullStageEngineSandbox() {
   return { sandbox, stageEl, loadScript };
 }
 
-test("Studio A1: Motion tokens, 5 personalities, overshoot protection on body/image, anticipation & enhanced A.stagger", async () => {
+test("Studio A1: Motion tokens, 8 personalities, overshoot protection on body/image, anticipation & enhanced A.stagger", async () => {
   const { sandbox } = createFullStageEngineSandbox();
   const MT = sandbox.StageMotionTokens;
   const S = sandbox.Stage;
@@ -1478,7 +1495,7 @@ test("Studio A1: Motion tokens, 5 personalities, overshoot protection on body/im
   assert.equal(Object.keys(MT.DURATION_TOKENS).length, 7);
   assert.equal(Object.keys(MT.STAGGER_TOKENS).length, 6);
   assert.ok(Object.keys(MT.EASING_FAMILIES).length >= 16);
-  assert.equal(Object.keys(MT.MOTION_PERSONALITIES).length, 5);
+  assert.equal(Object.keys(MT.MOTION_PERSONALITIES).length, 8);
   assert.equal(MT.OVERSHOOT_RULES.body.allowOvershoot, false);
   assert.equal(MT.OVERSHOOT_RULES.image.allowOvershoot, false);
   assert.equal(MT.OVERSHOOT_RULES.badge.allowOvershoot, true);
@@ -1573,12 +1590,12 @@ test("Studio A2: All 14 RTL-safe Text Animation presets preserve Persian cursive
   }
 });
 
-test("Studio A4: Transition Library 2.0 — all 32 broadcast transitions run deterministically across 3 formats within 1.06 zoom cap", async () => {
+test("Studio A4: Transition Library 3.0 — all 40 broadcast transitions run deterministically across 3 formats within 1.06 zoom cap", async () => {
   const { sandbox } = createFullStageEngineSandbox();
   const S = sandbox.Stage;
   const FX = S.fx;
 
-  assert.equal(FX.CATALOG.transitions.length, 32, `Expected 32 transitions, got ${FX.CATALOG.transitions.length}`);
+  assert.equal(FX.CATALOG.transitions.length, 40, `Expected 40 transitions, got ${FX.CATALOG.transitions.length}`);
 
   S.template({
     name: "probe_a4",
@@ -1902,9 +1919,824 @@ test("Studio B1–B7 Wave 2: All 12 new broadcast templates render & seek determ
   }
 });
 
+/* ============================================================================
+   PUPPET PHASES 5 & 6 TESTS (Items 15–22)
+   Shot system, Parallax & Lighting, SRT Captions Overlay, 60fps Frame Cache,
+   Debug Overlay, Plugin API, Bilingual fa/en i18n, Golden-Frame Visual Regression,
+   and 60fps Performance Benchmark.
+   ============================================================================ */
 
+test("Puppet Phase 5 (#15 & #16): Shot system (<=1.06 cap), parallax backdrops, lighting presets & transparent alpha across 16:9/9:16/1:1", async () => {
+  const { sandbox, loadScript } = createFullStageEngineSandbox();
+  loadScript("templates/mascot_talk/template.js");
+  const MT = sandbox.StageMotionTokens;
+  const S = sandbox.Stage;
 
+  // Shot presets & strict <= 1.06 zoom cap enforcement
+  assert.deepEqual(Object.keys(MT.SHOT_PRESETS).sort(), ["close-up", "medium", "two-shot", "wide"]);
+  assert.ok(Object.keys(MT.PUPPET_BACKGROUNDS).length >= 8);
+  assert.ok(Object.keys(MT.LIGHTING_PRESETS).length >= 6);
 
+  const shotTimeline = [
+    { t: 0.0, shot: "wide", pushIn: 0.99, blend: 0.4 },
+    { t: 1.5, shot: "medium", pushIn: 0.99, blend: 0.4 },
+    { t: 3.0, shot: "close-up", pushIn: 0.99, blend: 0.4 },
+  ];
+  for (let t = 0; t <= 4.5; t += 0.25) {
+    const ev = MT.evaluateShotAt({ shotTimeline }, t, 4.5);
+    assert.ok(ev.zoom <= 1.060001, `Shot zoom at t=${t} exceeded 1.06 cap: ${ev.zoom}`);
+  }
+  const evEarly = MT.evaluateShotAt({ shotTimeline }, 0.1, 4.5);
+  const evLate = MT.evaluateShotAt({ shotTimeline }, 4.2, 4.5);
+  assert.equal(evEarly.shot, "wide");
+  assert.equal(evLate.shot, "close-up");
+  assert.ok(evLate.zoom > evEarly.zoom, "Wide shot should zoom in smoothly toward Close-Up");
 
+  // Full mascot_talk render with parallax backdrop + rim-light across all 3 aspect ratios
+  for (const fmt of ["16:9", "9:16", "1:1"]) {
+    await S.load({
+      template: "mascot_talk",
+      title: "تست نمای دوربین و نورپردازی",
+      duration: 4.5,
+      seed: 19,
+      puppet: {
+        character: "red_eagle",
+        paletteLock: true,
+        scene: {
+          shot: "wide",
+          shotTimeline,
+          background: "studio-desk",
+          parallax: 1.2,
+          lighting: "rim-light",
+          lightingIntensity: 0.9,
+        },
+      },
+    }, { format: fmt });
 
+    const stageEl = sandbox.document.getElementById("stage");
+    const backdrop = stageEl.querySelector(".mt-scene-backdrop");
+    assert.ok(backdrop, `Expected parallax .mt-scene-backdrop in ${fmt}`);
+    const pLayers = backdrop.querySelectorAll("[data-parallax-depth]");
+    assert.ok(pLayers.length >= 2, `Expected >=2 parallax depth layers in ${fmt}`);
+
+    S.seek(0.2);
+    const shot0 = Object.assign({}, S._shotState);
+    const layer0 = pLayers[0].style.transform;
+    S.seek(3.8);
+    const shot1 = Object.assign({}, S._shotState);
+    const layer1 = pLayers[0].style.transform;
+
+    assert.ok(shot0.zoom <= 1.060001 && shot1.zoom <= 1.060001);
+    assert.notEqual(shot0.shot, shot1.shot);
+    assert.notEqual(layer0, layer1, "Parallax backdrop layers must shift deterministically over time");
+
+    // Brand Palette Lock preserved under lighting overlay (#EB1818 untouched)
+    const palNodes = stageEl.querySelectorAll("[data-pal-fill='redPrimary']");
+    assert.ok(palNodes.length > 0);
+    assert.ok(palNodes.every((n) => n.getAttribute("fill") === "#EB1818"), "Lighting must never mutate Brand Palette Lock fill #EB1818");
+  }
+
+  // Transparent background activates .stage-transparent
+  await S.load({
+    template: "mascot_talk",
+    title: "شفاف",
+    duration: 3.0,
+    puppet: { scene: { background: "transparent", lighting: "cool" } },
+  }, { format: "16:9" });
+  assert.ok(sandbox.document.getElementById("stage").classList.contains("stage-transparent"));
+});
+
+test("Puppet Phase 5 (#17 & #18): Deterministic SRT RTL/LTR captions overlay & 60 fps rig frame cache", async () => {
+  const { sandbox, loadScript } = createFullStageEngineSandbox();
+  loadScript("templates/mascot_talk/template.js");
+  const MT = sandbox.StageMotionTokens;
+  const S = sandbox.Stage;
+
+  const srtRaw = `1
+00:00:00,200 --> 00:00:01,500
+سلام! زیرنویس فارسی راست‌به‌چپ
+
+2
+00:00:01,800 --> 00:00:03,200
+Deterministic English caption line
+`;
+  const cues = MT.parseSrt(srtRaw);
+  assert.equal(cues.length, 2);
+  assert.equal(cues[0].dir, "rtl");
+  assert.equal(cues[1].dir, "ltr");
+
+  await S.load({
+    template: "mascot_talk",
+    title: "تست زیرنویس و ۶۰ فریم",
+    duration: 4.0,
+    captions: cues,
+    puppet: {
+      character: "red_eagle",
+      performance: { fps: 60, frameCache: true },
+    },
+  }, { format: "16:9", fps: 60 });
+
+  assert.equal(S.fps, 60);
+  const stageEl = sandbox.document.getElementById("stage");
+  const capBar = stageEl.querySelector(".stage-caption-bar");
+  const capText = stageEl.querySelector(".stage-caption-text");
+  assert.ok(capBar && capText, "Stage must mount .stage-caption-bar when captions are supplied");
+
+  S.seek(0.05);
+  assert.equal(capBar.style.opacity, "0");
+  S.seek(0.75);
+  assert.equal(capBar.style.opacity, "1");
+  assert.equal(capText.getAttribute("dir"), "rtl");
+  assert.ok(capText.textContent.includes("سلام"));
+  S.seek(2.3);
+  assert.equal(capBar.style.opacity, "1");
+  assert.equal(capText.getAttribute("dir"), "ltr");
+  assert.ok(capText.textContent.includes("English"));
+
+  // Verify deterministic 60 fps frame cache hits on repeat seeks and invalidation on config change
+  const inst = S._mascots[0];
+  assert.ok(inst && typeof inst.getCacheStats === "function");
+  inst.clearFrameCache();
+  S.seek(1.0);
+  S.seek(1.5);
+  const stBefore = inst.getCacheStats();
+  S.seek(1.0);
+  const stAfter = inst.getCacheStats();
+  assert.ok(stAfter.hits > stBefore.hits, "Repeat seek to cached timestamp must record a deterministic cache hit");
+  const verBefore = stAfter.version;
+  inst.setPuppetConfig({ emotion: "happy" });
+  const stInvalidated = inst.getCacheStats();
+  assert.ok(stInvalidated.version > verBefore, "Changing puppet config must increment cache version and invalidate prior entries");
+  assert.ok(stInvalidated.size <= 1, "Cache must drop prior frames on config invalidation");
+});
+
+test("Puppet Phase 6 (#19, #21, #22): Debug overlay (18 pivots + graphs), Bilingual fa/en i18n, and Plugin API", async () => {
+  const { sandbox, loadScript } = createFullStageEngineSandbox();
+  loadScript("templates/mascot_talk/template.js");
+  const MT = sandbox.StageMotionTokens;
+  const SM = sandbox.StageMascot;
+  const S = sandbox.Stage;
+
+  // #21 Bilingual EDITOR_I18N dictionary completeness
+  assert.equal(MT.EDITOR_I18N.fa.dir, "rtl");
+  assert.equal(MT.EDITOR_I18N.en.dir, "ltr");
+  assert.deepEqual(Object.keys(MT.EDITOR_I18N.fa).sort(), Object.keys(MT.EDITOR_I18N.en).sort());
+
+  // #22 Plugin API: programmatic + declarative emotion & gesture registration
+  SM.registerEmotion("laser-focus", {
+    label: "تمرکز لیزری",
+    labelEn: "Laser Focus",
+    browL: 16,
+    browR: -16,
+    browY: 6,
+    pupilScale: 0.78,
+    headTilt: -6,
+    accent: "sparkle",
+  });
+  SM.registerGesture("hero-salute", (ctx) => ({
+    wingLRot: -34 * ctx.env * ctx.intensity,
+    headNod: -7 * ctx.env * ctx.intensity,
+    bodyY: -9 * ctx.env * ctx.intensity,
+    accent: "sparkle",
+  }));
+
+  assert.ok(SM.listEmotions().includes("laser-focus"));
+  assert.ok(SM.listGestures().includes("hero-salute"));
+
+  await S.load({
+    template: "mascot_talk",
+    title: "تست دیباگ و پلاگین",
+    duration: 4.0,
+    puppet: {
+      character: "red_eagle",
+      emotion: "laser-focus",
+      gestures: [{ t: 0.5, type: "hero-salute", duration: 1.2, intensity: 1.0 }],
+      debug: { enabled: true, showPivots: true, showGraphs: true },
+      plugins: {
+        emotions: {
+          "yaml-joy": { label: "شادی یامل", labelEn: "YAML Joy", browY: -10, headTilt: 7 },
+        },
+        gestures: {
+          "yaml-wave": { label: "موج یامل", labelEn: "YAML Wave", wingRRot: 28, bodyY: -8 },
+        },
+      },
+    },
+  }, { format: "16:9" });
+
+  assert.ok(SM.listEmotions().includes("yaml-joy"));
+  assert.ok(SM.listGestures().includes("yaml-wave"));
+
+  S.seek(1.0);
+  const inst = S._mascots[0];
+  const st = inst.getState();
+  assert.equal(st.emotion, "laser-focus");
+  assert.equal(st.gesture, "hero-salute");
+  assert.ok(st.accent === "sparkle");
+
+  // #19 Debug Overlay: all 18 canonical pivot crosshairs + HUD sparklines
+  const stageEl = sandbox.document.getElementById("stage");
+  const pivotGroup = stageEl.querySelector(".m-debug-pivots");
+  assert.ok(pivotGroup && pivotGroup.getAttribute("display") !== "none", "Debug pivot overlay should be visible");
+  const partKeys = Object.keys(MT.PUPPET_PARTS);
+  assert.equal(partKeys.length, 18);
+  for (const pk of partKeys) {
+    assert.ok(stageEl.querySelector(`.m-pivot-${pk}`), `Missing debug pivot marker for part ${pk}`);
+  }
+  const debugHud = stageEl.querySelector(".mascot-debug-hud");
+  assert.ok(debugHud && debugHud.style.display === "block", "Debug HUD panel should be visible");
+  assert.ok(debugHud.innerHTML.includes("DEBUG ·") && debugHud.innerHTML.includes("pivots=18"), "Debug HUD must render spring/viseme/prosody telemetry");
+
+  // Toggle debug off cleanly via Stage.setPuppetDebug
+  S.setPuppetDebug({ enabled: false });
+  assert.equal(debugHud.style.display, "none");
+  assert.equal(pivotGroup.getAttribute("display"), "none");
+
+  // Clean unregister
+  assert.equal(SM.unregisterEmotion("laser-focus"), true);
+  assert.equal(SM.unregisterGesture("hero-salute"), true);
+  assert.equal(SM.listEmotions().includes("laser-focus"), false);
+  assert.equal(SM.listGestures().includes("hero-salute"), false);
+});
+
+test("Puppet Phase 6 (#20): Golden-Frame Visual Regression (SHA-256 bit-exact across fresh sandboxes) & 60 fps Performance Benchmark", async () => {
+  const serializeStageHash = (stageEl, extraState) => {
+    const walk = (n) =>
+      `${n.tagName}.${n.className}[${JSON.stringify(n.attrs)}|${JSON.stringify(n.style)}|${n._text}](${(n.children || []).map(walk).join(",")})`;
+    const raw = walk(stageEl) + "::" + JSON.stringify(extraState);
+    return crypto.createHash("sha256").update(raw).digest("hex");
+  };
+
+  const goldenScenarios = [
+    {
+      name: "red-eagle-closeup-rimlight-16x9",
+      format: "16:9",
+      t: 1.45,
+      slide: {
+        template: "mascot_talk",
+        title: "فریم طلایی ۱",
+        duration: 4.0,
+        seed: 2026,
+        say: "[smug] تست رگرسیون بصری قطعی.",
+        puppet: {
+          character: "red_eagle",
+          preset: "lively",
+          outfit: "journalist",
+          skin: "classic",
+          scene: { shot: "close-up", background: "studio-desk", lighting: "rim-light" },
+        },
+      },
+    },
+    {
+      name: "dialogue-twoshot-nightcity-9x16",
+      format: "9:16",
+      t: 2.1,
+      slide: {
+        template: "mascot_talk",
+        title: "فریم طلایی ۲",
+        duration: 4.0,
+        seed: 77,
+        dialogue: {
+          enabled: true,
+          turns: [
+            { t: 0, speaker: "left", emotion: "happy", listenerReaction: "nod" },
+            { t: 1.6, speaker: "right", emotion: "thinking", listenerReaction: "lean_in" },
+          ],
+          partner: { character: "vesper_owl", outfit: "scholar", skin: "winter" },
+        },
+        puppet: {
+          character: "red_eagle",
+          scene: { shot: "two-shot", background: "night-city", lighting: "cool" },
+        },
+      },
+    },
+    {
+      name: "transparent-alpha-debug-1x1",
+      format: "1:1",
+      t: 0.9,
+      slide: {
+        template: "mascot_talk",
+        title: "فریم طلایی ۳",
+        duration: 3.5,
+        seed: 314,
+        transparent: true,
+        puppet: {
+          character: "red_eagle",
+          preset: "dramatic",
+          skin: "neon",
+          scene: { shot: "medium", background: "transparent", lighting: "sunset-gold" },
+          debug: { enabled: true, showPivots: true, showGraphs: true },
+        },
+      },
+    },
+  ];
+
+  // Run every golden scenario across two completely independent VM sandboxes + out-of-order seek
+  for (const sc of goldenScenarios) {
+    const hashes = [];
+    for (let run = 0; run < 2; run += 1) {
+      const { sandbox, loadScript } = createFullStageEngineSandbox();
+      loadScript("templates/mascot_talk/template.js");
+      await sandbox.Stage.load(JSON.parse(JSON.stringify(sc.slide)), { format: sc.format, fps: 60 });
+      if (run === 1) {
+        // Scramble seek order first on run 2 to prove zero path-dependence
+        sandbox.Stage.seek(3.2);
+        sandbox.Stage.seek(0.1);
+      }
+      sandbox.Stage.seek(sc.t);
+      const stageEl = sandbox.document.getElementById("stage");
+      const rigStates = sandbox.Stage._mascots.map((m) => m.getState());
+      hashes.push(serializeStageHash(stageEl, { shot: sandbox.Stage._shotState, rigStates }));
+    }
+    assert.equal(hashes[0], hashes[1], `Golden-frame SHA-256 mismatch for scenario ${sc.name}`);
+  }
+
+  // 60 fps Performance Benchmark: 180 sequential frames (3.0 s @ 60 fps) must average < 16.6 ms/frame
+  const { sandbox, loadScript } = createFullStageEngineSandbox();
+  loadScript("templates/mascot_talk/template.js");
+  await sandbox.Stage.load({
+    template: "mascot_talk",
+    title: "بنچمارک ۶۰ فریم",
+    duration: 3.5,
+    seed: 101,
+    puppet: {
+      character: "red_eagle",
+      preset: "lively",
+      scene: { shot: "wide", background: "studio-desk", lighting: "rim-light" },
+      performance: { fps: 60, frameCache: true },
+    },
+  }, { format: "16:9", fps: 60 });
+
+  const tStart = performance.now();
+  const totalFrames = 180;
+  for (let f = 0; f < totalFrames; f += 1) {
+    sandbox.Stage.seek(f / 60);
+  }
+  const elapsedMs = performance.now() - tStart;
+  const avgFrameMs = elapsedMs / totalFrames;
+  assert.ok(avgFrameMs < 16.6, `60 fps benchmark exceeded 16.6 ms/frame budget: ${avgFrameMs.toFixed(3)} ms/frame`);
+});
+
+test("Slow Real-Edit Pacing & Step-by-Step Progressive Reveal: slow personalities, pace presets, A.stepReveal & dim-previous spotlight", async () => {
+  const { sandbox } = createFullStageEngineSandbox();
+  const MT = sandbox.StageMotionTokens;
+  const S = sandbox.Stage;
+
+  assert.equal(Object.keys(MT.MOTION_PACE_PRESETS).length, 5);
+  assert.equal(Object.keys(MT.REVEAL_MODES).length, 4);
+  assert.ok(MT.MOTION_PERSONALITIES["explainer-slow"]);
+  assert.ok(MT.MOTION_PERSONALITIES["documentary-calm"]);
+  assert.ok(MT.MOTION_PERSONALITIES["podcast-story"]);
+
+  let probe = null;
+  S.template({
+    name: "probe_slow_steps",
+    build(s, A) {
+      const title = A.text(A.root, "تست سرعت آرام", "h1");
+      A.enter(title, "title");
+      const items = [0, 1, 2, 3].map((i) => A.text(A.root, `مورد ${i + 1}`, "body"));
+      const stepTimes = [];
+      const endAt = A.stepReveal(items, {
+        role: "body",
+        at: 0.4,
+        onStep(_el, _idx, stepAt) { stepTimes.push(stepAt); },
+      });
+      probe = {
+        durBase: A.dur("base"),
+        pacing: A.pacing,
+        stepTimes,
+        endAt,
+        items,
+      };
+    },
+  });
+
+  await S.load({ template: "probe_slow_steps", motionPersonality: "punchy", motionPace: "fast" });
+  const fastDur = probe.durBase;
+  const fastEnd = probe.endAt;
+  const fastGap = probe.stepTimes[1] - probe.stepTimes[0];
+
+  await S.load({ template: "probe_slow_steps", motionPersonality: "editorial", motionPace: "normal" });
+  const normDur = probe.durBase;
+  const normEnd = probe.endAt;
+
+  await S.load({ template: "probe_slow_steps", motionPersonality: "explainer-slow", motionPace: "slow-step" });
+  const slowDur = probe.durBase;
+  const slowEnd = probe.endAt;
+  const slowGap = probe.stepTimes[1] - probe.stepTimes[0];
+
+  await S.load({ template: "probe_slow_steps", motionPersonality: "podcast-story", motionPace: "ultra-slow" });
+  const ultraDur = probe.durBase;
+  const ultraEnd = probe.endAt;
+  const ultraGap = probe.stepTimes[1] - probe.stepTimes[0];
+  const ultraDim = probe.pacing.dimPrevious;
+  const ultraSlideDur = S.duration();
+
+  assert.ok(fastDur < normDur && normDur < slowDur && slowDur < ultraDur, `Expected monotonic durations: ${fastDur} < ${normDur} < ${slowDur} < ${ultraDur}`);
+  assert.ok(fastGap < slowGap && slowGap < ultraGap, `Expected monotonic step gaps: ${fastGap} < ${slowGap} < ${ultraGap}`);
+  assert.ok(fastEnd < normEnd && normEnd < slowEnd && slowEnd < ultraEnd, `Expected monotonic sequence end times`);
+  assert.equal(ultraDim, true, "ultra-slow / podcast-story should activate dim-previous focus spotlight");
+  assert.ok(ultraSlideDur >= ultraEnd, "Stage.load must automatically extend slide duration to cover slow step-by-step reveals");
+
+  const dimTweens = S.tl._entries.filter((e) => e.to && typeof e.to.opacity === "number" && e.to.opacity > 0.4 && e.to.opacity < 0.7);
+  assert.ok(dimTweens.length >= 3, `Expected >= 3 dim-previous focus tweens, got ${dimTweens.length}`);
+
+  S.seek(1.5);
+  S.seek(4.2);
+  S.seek(1.5);
+});
+
+test("Studio Wave 3 (66 Templates Total): All 20 new diagram/passage/image/compare/YouTube templates render across 16:9, 9:16 & 1:1", async () => {
+  const { sandbox, loadScript } = createFullStageEngineSandbox();
+  const S = sandbox.Stage;
+
+  const wave3Templates = [
+    "flowchart", "funnel_diagram", "mind_map", "venn_diagram",
+    "pyramid_hierarchy", "cycle_diagram", "passage_highlight", "convey_english",
+    "book_excerpt", "pull_quote", "image_gallery", "annotated_image",
+    "corkboard", "phone_mockup", "pros_cons", "matrix_2x2",
+    "checklist_progressive", "ranking_podium", "stat_hero", "subscribe_cta",
+  ];
+
+  for (const name of wave3Templates) {
+    loadScript(`templates/${name}/template.js`);
+    assert.ok(S.templates[name], `Template ${name} failed to register`);
+    const schema = JSON.parse(fs.readFileSync(path.join(KH_DIR, "templates", name, "schema.json"), "utf8"));
+    const ex = Object.assign({ template: name, motionPace: "slow-step", seed: 19 }, schema.example || {});
+
+    for (const fmt of ["16:9", "9:16", "1:1"]) {
+      await S.load(ex, { format: fmt });
+      assert.ok(S.ready, `${name} (${fmt}) did not mark Stage ready`);
+      assert.ok(S.duration() >= 4, `${name} (${fmt}) duration too short`);
+      for (const entry of S.tl._entries) {
+        if (entry.target && entry.target.className === "content") {
+          if (entry.from && typeof entry.from.scale === "number") assert.ok(entry.from.scale <= 1.06001);
+          if (entry.to && typeof entry.to.scale === "number") assert.ok(entry.to.scale <= 1.06001);
+        }
+      }
+      S.seek(0.4);
+      S.seek(2.2);
+      S.seek(0.4);
+    }
+  }
+});
+
+test("14 Visual Themes, Viral SFX 2.0 (26 cues, transition auto-sync) & 5 Karaoke Caption Styles", async () => {
+  const { sandbox, loadScript } = createFullStageEngineSandbox();
+  const S = sandbox.Stage;
+
+  const newThemes = [
+    "vox-documentary", "magnates-noir", "kurzgesagt-cosmos",
+    "ali-productivity", "viral-shorts", "persian-turquoise",
+  ];
+  for (const th of newThemes) {
+    loadScript(`themes/${th}.js`);
+    assert.ok(S.themes[th], `Theme ${th} failed to register`);
+    S.useTheme(th);
+    assert.equal(S.theme.name, th);
+  }
+
+  loadScript("stage/sfx.js");
+  assert.ok(sandbox.StageSFX, "StageSFX must load");
+  assert.ok(sandbox.StageSFX.CATALOG.length >= 25, `Expected >= 25 viral SFX cues, got ${sandbox.StageSFX.CATALOG.length}`);
+  assert.equal(sandbox.StageSFX.sfxForTransition("camera-flash"), "shutter");
+  assert.ok(typeof sandbox.StageSFX.sfxForTransition("film-burn") === "string" && sandbox.StageSFX.sfxForTransition("film-burn").length > 0);
+
+  loadScript("templates/pull_quote/template.js");
+  await S.load({
+    template: "pull_quote",
+    quote: "تست زیرنویس کارائوکه",
+    captionStyle: "karaoke-gold",
+    captions: [
+      { index: 1, start: 0.0, end: 4.0, text: "کلمه اول کلمه دوم کلمه سوم کلمه چهارم", dir: "rtl" },
+    ],
+  }, { format: "9:16" });
+
+  S.seek(0.5);
+  assert.ok(S._captionEl && S._captionEl.className.includes("caption-style-karaoke-gold"));
+  const capInner = S._captionEl.children[0];
+  assert.ok(capInner, "Caption bar must contain .stage-caption-text child");
+  const htmlEarly = capInner.innerHTML;
+  assert.ok(htmlEarly.includes("cap-word is-active"), `Expected karaoke active word span, got: ${htmlEarly}`);
+  S.seek(3.5);
+  const htmlLate = capInner.innerHTML;
+  assert.ok(htmlLate.includes("cap-word is-active"), `Expected karaoke active word span at late time, got: ${htmlLate}`);
+  assert.notEqual(htmlEarly, htmlLate, "Karaoke active word must advance deterministically across seek(t)");
+  S.seek(0.5);
+  assert.equal(capInner.innerHTML, htmlEarly, "Karaoke highlighting must be 100% deterministic when seeking backwards");
+});
+
+test("StageLiveMic: quiet & normal speech move loudness smoothly, resumes suspended AudioContext, connects silent sink, and drives Stage puppet live", async () => {
+  const { sandbox, loadScript } = createFullStageEngineSandbox();
+  loadScript("stage/live-mic.js");
+  assert.ok(sandbox.StageLiveMic, "StageLiveMic must load");
+
+  const proc = sandbox.StageLiveMic.createLiveVoiceProcessor({
+    noiseSuppression: true,
+    noiseGateDb: -56,
+    inputGain: 1.8,
+  });
+
+  const sr = 48000;
+  const makeSine = (amp, freq = 185, len = 1024) => {
+    const b = new Float32Array(len);
+    for (let i = 0; i < len; i += 1) b[i] = amp * Math.sin((2 * Math.PI * freq * i) / sr);
+    return b;
+  };
+  const silence = new Float32Array(1024);
+
+  // 1) Silence stays near 0%
+  const fSil = proc(silence, null, sr, 1 / 60);
+  assert.equal(fSil.loudness, 0, "Silence must stay at 0 loudness");
+  assert.equal(fSil.isSpeaking, false);
+
+  // 2) Quiet laptop mic (-44 dB, amp ~ 0.009) MUST visibly register loudness & speaking!
+  let fQuiet = null;
+  for (let k = 0; k < 8; k += 1) {
+    fQuiet = proc(makeSine(0.009, 190), null, sr, 1 / 60);
+  }
+  assert.ok(fQuiet.loudness > 0.20, `Quiet mic must produce visible loudness (>0.20), got ${fQuiet.loudness}`);
+  assert.equal(fQuiet.isSpeaking, true, "Quiet mic speech must trigger isSpeaking");
+  assert.ok(fQuiet.f0Hz > 160 && fQuiet.f0Hz < 220, `YIN pitch must track quiet voice (~190Hz), got ${fQuiet.f0Hz}`);
+
+  // 3) Louder speech produces even higher loudness
+  let fLoud = null;
+  for (let k = 0; k < 8; k += 1) {
+    fLoud = proc(makeSine(0.12, 220), null, sr, 1 / 60);
+  }
+  assert.ok(fLoud.loudness > fQuiet.loudness, `Louder speech (${fLoud.loudness}) must exceed quiet speech (${fQuiet.loudness})`);
+
+  // 4) PTT mute zeroes out loudness
+  proc.setOptions({ pttEnabled: true, pttActive: false });
+  let fMuted = null;
+  for (let k = 0; k < 25; k += 1) {
+    fMuted = proc(makeSine(0.15, 200), null, sr, 1 / 60);
+  }
+  assert.ok(fMuted.loudness < 0.02 && fMuted.pttMuted === true, `PTT mute must silence loudness, got ${fMuted.loudness}`);
+
+  // 5) Error diagnostics are localized fa/en
+  const errDesc = sandbox.StageLiveMic.describeMicError({ name: "NotAllowedError" });
+  assert.ok(errDesc.fa.includes("میکروفن") && errDesc.en.includes("denied"));
+
+  // 6) Suspended AudioContext is explicitly resumed & silent zero-gain sink connects to destination
+  let resumedCalled = false;
+  let connectedToDestination = false;
+  let silentGainVal = null;
+  const fakeDest = { isDest: true };
+  class FakeAudioContext {
+    constructor() {
+      this.state = "suspended";
+      this.sampleRate = 48000;
+      this.currentTime = 0;
+      this.destination = fakeDest;
+    }
+    async resume() {
+      resumedCalled = true;
+      this.state = "running";
+    }
+    close() {}
+    createMediaStreamSource() {
+      return { connect() {}, disconnect() {} };
+    }
+    createGain() {
+      const node = {
+        gain: { value: 1, setTargetAtTime(v) { this.value = v; } },
+        connect(target) {
+          if (target === fakeDest) {
+            connectedToDestination = true;
+            silentGainVal = node.gain.value;
+          }
+        },
+        disconnect() {},
+      };
+      return node;
+    }
+    createBiquadFilter() {
+      return { type: "highpass", frequency: { value: 75 }, Q: { value: 0.7 }, connect() {}, disconnect() {} };
+    }
+    createAnalyser() {
+      return {
+        fftSize: 1024,
+        frequencyBinCount: 512,
+        smoothingTimeConstant: 0,
+        connect() {},
+        disconnect() {},
+        getFloatTimeDomainData(arr) { arr.set(makeSine(0.06, 200, arr.length)); },
+        getFloatFrequencyData(arr) { arr.fill(-50); },
+      };
+    }
+  }
+  sandbox.AudioContext = FakeAudioContext;
+  sandbox.navigator = {
+    mediaDevices: {
+      async getUserMedia() {
+        return { getAudioTracks: () => [{ label: "Test USB Mic", stop() {} }], getTracks: () => [{ stop() {} }] };
+      },
+    },
+  };
+  let capturedFrame = null;
+  sandbox.requestAnimationFrame = (cb) => {
+    if (!capturedFrame) cb(16);
+    return 1;
+  };
+  sandbox.cancelAnimationFrame = () => {};
+
+  const session = sandbox.StageLiveMic.createLiveMicSession({
+    onFrame(frame) { if (frame && frame.active) capturedFrame = frame; },
+  });
+  const startRes = await session.start({ inputGain: 2.0 });
+  assert.equal(startRes.ok, true, "LiveMicSession must start cleanly");
+  assert.equal(resumedCalled, true, "AudioContext.resume() MUST be called when suspended");
+  assert.equal(connectedToDestination, true, "Silent GainNode(0) MUST connect to destination so Chromium pulls mic frames");
+  assert.equal(silentGainVal, 0, "Silent sink gain MUST be 0 to prevent speaker feedback");
+  assert.ok(capturedFrame && capturedFrame.loudness > 0.1, `LiveMicSession frame must report live loudness > 0.1, got ${capturedFrame && capturedFrame.loudness}`);
+
+  // 7) Stage.setLiveVoice drives Red Eagle puppet & resets cleanly when turned off
+  const S = sandbox.Stage;
+  loadScript("templates/mascot_talk/template.js");
+  await S.load({ template: "mascot_talk", title: "تست زنده میکروفن", say: "سلام" }, { format: "16:9" });
+  const stLive = S.setLiveVoice(capturedFrame, 1 / 60);
+  assert.ok(stLive && stLive.loudness > 0.1, "Stage.setLiveVoice must drive mascot loudness");
+  assert.equal(S._liveVoiceActive, true);
+  S.setLiveVoice({ active: false }, 1 / 60);
+  assert.equal(S._liveVoiceActive, false);
+
+  session.stop();
+});
+
+test("Puppet Visual Upgrade: bright wide-open resting eyelids, studio cel-shading defs, cheek blush & pupil dilation across all 5 characters", () => {
+  const { sandbox } = createStageSandbox("16:9");
+  const inst = sandbox.StageMascot.createMascotInstance(createMockElement("div"), {
+    duration: 4,
+    seed: "visual-upgrade-check",
+    puppet: {
+      character: "red_eagle",
+      paletteLock: true,
+      emotion: "neutral",
+      emotionIntensity: 1,
+    },
+  });
+
+  // 1) Resting upper eyelid clears the top of the eye sclera (<= 145) at neutral non-blinking frame so eyes are wide open
+  inst.seek(0);
+  const lidL = inst.rig.eyeL.upperLid;
+  const lidR = inst.rig.eyeR.upperLid;
+  const lidY = Number(lidL.getAttribute("y"));
+  const lidH = Number(lidL.getAttribute("height"));
+  const lidBottom = lidY + lidH;
+  assert.ok(lidBottom <= 145, `Resting upperLid bottom (${lidBottom}) must clear eye sclera top so neutral eyes are wide open`);
+  assert.ok(lidR && inst.rig.eyeL.pupilInner && inst.rig.eyeR.pupilInner, "Both eyes must include pupilInner for expressive dilation");
+
+  // 2) Studio cel-shading gradients & clip paths exist in <defs>
+  const defs = inst.rig.svg.children[0];
+  const defIds = (defs.children || []).map((n) => n.getAttribute("id") || "");
+  for (const prefix of ["mHeadShade_", "mBodyShade_", "mBeakGloss_", "mEyeScleraShade_", "mIrisGrad_", "mBlushGrad_", "mDropShadow_"]) {
+    assert.ok(defIds.some((id) => id.startsWith(prefix)), `Expected studio <defs> element with prefix ${prefix}`);
+  }
+
+  // 3) Cheek blush activates smoothly on happy emotion and resets on angry/neutral
+  assert.ok(inst.rig.cheekBlushL && inst.rig.cheekBlushR, "Rig must include cheekBlushL & cheekBlushR");
+  const neutralBlush = Number(inst.rig.cheekBlushL.getAttribute("opacity") || 0);
+  inst.setPuppetConfig({ emotion: "happy", emotionIntensity: 1 });
+  inst.seek(0.25);
+  const happyBlush = Number(inst.rig.cheekBlushL.getAttribute("opacity") || 0);
+  assert.ok(happyBlush > neutralBlush + 0.2, `Happy cheek blush (${happyBlush}) must exceed neutral (${neutralBlush})`);
+
+  // 4) Surprised emotion dilates pupils distinctly vs focused/angry
+  inst.setPuppetConfig({ emotion: "surprised", emotionIntensity: 1 });
+  inst.seek(0.25);
+  const surprisedPupil = inst.rig.eyeL.pupilInner.getAttribute("transform") || "";
+  inst.setPuppetConfig({ emotion: "angry", emotionIntensity: 1 });
+  inst.seek(0.25);
+  const angryPupil = inst.rig.eyeL.pupilInner.getAttribute("transform") || "";
+  assert.notEqual(surprisedPupil, angryPupil, "Pupil dilation must respond expressively to emotion");
+
+  // 5) Hat-aware crown plume tuck & angled angry eyelids
+  inst.setPuppetConfig({ character: "red_eagle", paletteLock: true, emotion: "angry", emotionIntensity: 1, accessories: [] });
+  inst.seek(0);
+  assert.equal(inst.rig.crownPlumeG.getAttribute("display"), "inline", "Bare Red Eagle shows 3-feather crown plume");
+  assert.ok((inst.rig.eyeL.upperLid.getAttribute("transform") || "").includes("rotate("), "Angry expression angles eyelids inward");
+  inst.setPuppetConfig({ accessories: ["top_hat"] });
+  assert.equal(inst.rig.crownPlumeG.getAttribute("display"), "none", "Wearing a hat tucks crown plume so feathers never clip hats");
+
+  // 6) All 5 characters mount cleanly with species details and owl belly toggle
+  for (const ch of ["red_eagle", "vesper_owl", "pip_pigeon", "midge_hummingbird", "barnaby_tortoise"]) {
+    inst.setPuppetConfig({ character: ch, paletteLock: ch === "red_eagle", accessories: [] });
+    inst.seek(0.5);
+    assert.equal(inst.getState().character, ch);
+  }
+  assert.ok(inst.rig.speciesLayers.owlBelly, "Vesper Owl must expose owlBelly plumage markings layer");
+});
+
+test("Eagle Beauty & Accurate 8-Viseme Speaking Form: 4-layer hinged beak, bilabial closure, digraph coarticulation & 4-band live-mic formants", () => {
+  const { sandbox, loadScript } = createFullStageEngineSandbox();
+  loadScript("stage/live-mic.js");
+  const SM = sandbox.StageMascot;
+  const LM = sandbox.StageLiveMic;
+
+  const inst = SM.createMascotInstance(createMockElement("div"), {
+    duration: 4,
+    seed: "speaking-form-8-visemes",
+    puppet: { character: "red_eagle", paletteLock: true, emotion: "happy", emotionIntensity: 1 },
+  });
+
+  // 1) True 4-layer hinged beak z-order: lowerBeakG (back) < mouthCavG (middle) < upperBeakG (front)
+  const beakKids = inst.rig.beakG.children || [];
+  const idxLower = beakKids.indexOf(inst.rig.lowerBeakG);
+  const idxCav = beakKids.indexOf(inst.rig.mouthCavG);
+  const idxUpper = beakKids.indexOf(inst.rig.upperBeakG);
+  assert.ok(idxLower >= 0 && idxCav > idxLower && idxUpper > idxCav,
+    `Beak z-order must be lowerBeakG(${idxLower}) < mouthCavG(${idxCav}) < upperBeakG(${idxUpper})`);
+
+  // Beauty elements: mFaceGlow_, mMouthDepth_, mTongueGrad_, smileCheekL/R, beakShadowEl
+  const defs = inst.rig.svg.children[0];
+  const defIds = (defs.children || []).map((n) => n.getAttribute("id") || "");
+  for (const prefix of ["mFaceGlow_", "mMouthDepth_", "mTongueGrad_"]) {
+    assert.ok(defIds.some((id) => id.startsWith(prefix)), `Expected beauty gradient ${prefix}`);
+  }
+  assert.ok(inst.rig.smileCheekL && inst.rig.smileCheekR && inst.rig.beakShadowEl, "Expected smile cheek puffs and dynamic beak shadow");
+
+  // 2) Drive all 8 distinct speaking visemes via applyLiveVoice and verify anatomical differentiation
+  const settleViseme = (vis, loudness = 0.72) => {
+    let st = null;
+    for (let i = 0; i < 24; i += 1) {
+      st = inst.applyLiveVoice({ loudness, isSpeaking: vis !== "rest", viseme: vis, pitchNorm: 0.1 }, 1 / 60);
+    }
+    return {
+      st,
+      cavOp: Number(inst.rig.mouthCavG.getAttribute("opacity") || 0),
+      tongueOp: Number(inst.rig.tongueEl.getAttribute("opacity") || 0),
+      teethOp: Number(inst.rig.teethEl.getAttribute("opacity") || 0),
+    };
+  };
+
+  const rRest = settleViseme("rest", 0.0);
+  const rClosed = settleViseme("closed", 0.65);
+  const rFV = settleViseme("f_v", 0.55);
+  const rSmall = settleViseme("small", 0.55);
+  const rETeeth = settleViseme("e_teeth", 0.65);
+  const rRoundO = settleViseme("round_o", 0.70);
+  const rOpen = settleViseme("open", 0.72);
+  const rWide = settleViseme("wide", 0.88);
+
+  // Bilabial closed & rest MUST snap shut with zero leaking mouth cavity!
+  assert.equal(rRest.st.mouthOpen, 0, "rest must keep mouthOpen = 0");
+  assert.equal(rRest.cavOp, 0, "rest must hide mouthCavG");
+  assert.equal(rClosed.st.mouthOpen, 0, "bilabial closed (M/B/P) must shut beak to 0 even with voice energy");
+  assert.equal(rClosed.cavOp, 0, "bilabial closed must hide mouthCavG");
+
+  // Width differentiation: round_o pursed narrow (< 0.85), e_teeth stretched wide (> 1.12)
+  assert.ok(rRoundO.st.mouthWidth < 0.85, `round_o mouthWidth (${rRoundO.st.mouthWidth}) must pucker < 0.85`);
+  assert.ok(rETeeth.st.mouthWidth > 1.12, `e_teeth mouthWidth (${rETeeth.st.mouthWidth}) must widen > 1.12`);
+  assert.ok(rETeeth.teethOp > 0.4, `e_teeth must reveal stylized upper rim highlight, got ${rETeeth.teethOp}`);
+  assert.ok(rFV.teethOp > 0.4 && rFV.tongueOp === 0, `f_v must show tucked upper edge without tongue`);
+
+  // Opening progression: wide > open > small > f_v > closed
+  assert.ok(rWide.st.mouthOpen > rOpen.st.mouthOpen, `wide (${rWide.st.mouthOpen}) > open (${rOpen.st.mouthOpen})`);
+  assert.ok(rOpen.st.mouthOpen > rSmall.st.mouthOpen, `open (${rOpen.st.mouthOpen}) > small (${rSmall.st.mouthOpen})`);
+  assert.ok(rSmall.st.mouthOpen > rFV.st.mouthOpen, `small (${rSmall.st.mouthOpen}) > f_v (${rFV.st.mouthOpen})`);
+  assert.ok(rOpen.cavOp === 1 && rWide.cavOp === 1 && rRoundO.cavOp === 1, "Open visemes must clearly reveal mouthCavG");
+  assert.ok(rOpen.tongueOp > 0.5 && rWide.tongueOp > 0.7, "Open/wide visemes must clearly show arched coral tongue");
+
+  // 3) Persian & English digraph coarticulation in buildTextVisemeTrack
+  const sayTrack = SM.buildTextVisemeTrack("او می گوید آفرین book see mom", 30, 4, "digraph-test");
+  const seenVis = new Set(sayTrack.frames.map((f) => f.viseme));
+  for (const v of ["rest", "closed", "round_o", "e_teeth", "wide", "f_v"]) {
+    assert.ok(seenVis.has(v), `Expected Persian/English digraph track to emit viseme "${v}", got [${[...seenVis].join(",")}]`);
+  }
+
+  // 4) Live-mic 4-band formant classifier distinguishes round_o, e_teeth, and f_v
+  const sr = 48000;
+  const nTime = 1024;
+  const nBins = 512;
+  const binHz = (sr * 0.5) / nBins;
+  const makeSine = (hz, amp) => {
+    const buf = new Float32Array(nTime);
+    for (let i = 0; i < nTime; i += 1) buf[i] = amp * Math.sin((2 * Math.PI * hz * i) / sr);
+    return buf;
+  };
+  const makeFormantSpec = (peakHz, peakDb = -10, floorDb = -88) => {
+    const spec = new Float32Array(nBins).fill(floorDb);
+    for (let b = 1; b < nBins; b += 1) {
+      const f = b * binHz;
+      if (Math.abs(f - peakHz) < 160) spec[b] = peakDb;
+    }
+    return spec;
+  };
+
+  const runLiveFormant = (peakHz, waveHz, amp) => {
+    const proc = LM.createLiveVoiceProcessor({ noiseGateDb: -58, inputGain: 1.8 });
+    const tBuf = makeSine(waveHz, amp);
+    const fBuf = makeFormantSpec(peakHz);
+    let out = null;
+    for (let i = 0; i < 6; i += 1) out = proc(tBuf, fBuf, sr, 1 / 30);
+    return out;
+  };
+
+  const liveOO = runLiveFormant(280, 175, 0.12);
+  const liveEE = runLiveFormant(1850, 210, 0.10);
+  const liveFV = runLiveFormant(4200, 3200, 0.04);
+  assert.equal(liveOO.viseme, "round_o", `Low F1 formant (280Hz) must classify as round_o, got ${liveOO.viseme}`);
+  assert.equal(liveEE.viseme, "e_teeth", `High F2 formant (1850Hz) must classify as e_teeth, got ${liveEE.viseme}`);
+  assert.equal(liveFV.viseme, "f_v", `High fricative band (4200Hz) must classify as f_v, got ${liveFV.viseme}`);
+});
 
