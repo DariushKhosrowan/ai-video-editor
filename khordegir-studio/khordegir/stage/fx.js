@@ -1576,21 +1576,38 @@
     });
   };
 
-  /* ---------------------------------------------------------- A5: Deterministic Virtual Camera (Dolly, Parallax, Focus Pull, Shake) */
+  /* ---------------------------------------------------------- A5: Deterministic Virtual Camera (Dolly, Parallax, Focus Pull, Shake, Live Whole-Slide Filming) */
   FX.camera = function (stage, content, slide, A) {
     const rawCam = slide && (slide.camera || slide.cameraConfig || slide.camera_preset);
     if (!rawCam || rawCam === "none") return;
     const isMapTemplate = slide.template === "map_choropleth" || slide.allowMapCamera === true;
     const cfg = MT.resolveCameraConfig
       ? MT.resolveCameraConfig(rawCam, { allowMapCamera: isMapTemplate })
-      : { preset: "none", dolly: 0, panX: 0, panY: 0, parallax: 0, focusBlur: 0, shakeAmp: 0, shakeDecay: 0, maxZoom: 1.06 };
-    if (cfg.preset === "none" && !cfg.dolly && !cfg.panX && !cfg.panY && !cfg.focusBlur && !cfg.shakeAmp) return;
+      : { preset: "none", dolly: 0, panX: 0, panY: 0, parallax: 0, focusBlur: 0, shakeAmp: 0, shakeDecay: 0, continuous: false, wholeStage: false, zoomInOutAmp: 0, zoomSpeed: 0.52, wanderAmp: 0, wanderSpeed: 0.42, rotAmp: 0, camSeed: 0, maxZoom: 1.06 };
+    if (cfg.preset === "none" && !cfg.dolly && !cfg.panX && !cfg.panY && !cfg.focusBlur && !cfg.shakeAmp && !cfg.zoomInOutAmp && !cfg.wanderAmp) return;
 
-    const camSeed = FX.hash(`${slide._seed || "cam"}:${cfg.preset}`);
-    const p1 = ((camSeed & 0xff) / 255) * Math.PI * 2;
-    const p2 = (((camSeed >> 8) & 0xff) / 255) * Math.PI * 2;
+    const seedInput = `${slide._seed || "cam"}:${cfg.preset}:${cfg.camSeed || 0}`;
+    const camSeed = FX.hash(seedInput);
+    const rng = FX.mulberry32(camSeed);
+    const p1 = rng() * Math.PI * 2;
+    const p2 = rng() * Math.PI * 2;
+    const p3 = rng() * Math.PI * 2;
+    const p4 = rng() * Math.PI * 2;
+    const p5 = rng() * Math.PI * 2;
+    const p6 = rng() * Math.PI * 2;
+    // Incommensurate harmonic ratios so continuous zoom & drift never feel robotic or repetitive
+    const fz1 = 0.85 + rng() * 0.30;
+    const fz2 = 1.48 + rng() * 0.38;
+    const fwX1 = 0.72 + rng() * 0.25;
+    const fwX2 = 1.31 + rng() * 0.32;
+    const fwY1 = 0.64 + rng() * 0.24;
+    const fwY2 = 1.19 + rng() * 0.35;
+    const fwR = 0.54 + rng() * 0.22;
+
     const depthNodes = content ? [...content.querySelectorAll("[data-depth]")] : [];
     const bgNode = stage ? stage.querySelector(".bgimg") : null;
+    const livingBgNode = stage ? stage.querySelector(".living-stage") : null;
+    const bgBaseNode = stage ? stage.querySelector(".bg") : null;
     const durSpan = Math.max(4, Number(slide.duration) || 6);
 
     const applyCamAt = (t) => {
@@ -1598,33 +1615,85 @@
       // Smooth quintic ease across clip so dolly/pan feels like a real motorized slider
       const easeU = u * u * u * (10 - u * (15 - 6 * u));
       let sc = 1 + cfg.dolly * easeU;
-      sc = Math.max(0.94, Math.min(cfg.maxZoom, sc));
 
       let tx = cfg.panX * easeU;
       let ty = cfg.panY * easeU;
       let rot = 0;
 
+      // Continuous breathing zoom-in & zoom-out (filming camera focal breathing)
+      if (cfg.zoomInOutAmp > 0) {
+        const zt = t * (cfg.zoomSpeed || 0.52);
+        // Multi-sine breathing wave in [-1, +1] mapped to smooth in/out zoom around a safety overscan center
+        const zWave = 0.62 * Math.sin(zt * fz1 + p1) + 0.38 * Math.cos(zt * fz2 + p2);
+        // Overscan base ensures zoom-out phase still stays >= 1.002 when wholeStage/wander is active
+        const overscanBase = (cfg.wholeStage || cfg.wanderAmp > 4) ? Math.min(0.018, cfg.zoomInOutAmp * 0.45) : 0;
+        sc += overscanBase + cfg.zoomInOutAmp * 0.65 * zWave;
+      }
+
+      // Ultra-slow organic handheld camera drift & micro-rotation
+      let wanderDx = 0;
+      let wanderDy = 0;
+      if (cfg.wanderAmp > 0) {
+        const wt = t * (cfg.wanderSpeed || 0.42);
+        wanderDx = cfg.wanderAmp * (0.64 * Math.sin(wt * fwX1 + p3) + 0.36 * Math.cos(wt * fwX2 + p4));
+        wanderDy = cfg.wanderAmp * 0.82 * (0.60 * Math.cos(wt * fwY1 + p5) + 0.40 * Math.sin(wt * fwY2 + p6));
+        tx += wanderDx;
+        ty += wanderDy;
+      }
+      if (cfg.rotAmp > 0) {
+        const rt = t * (cfg.wanderSpeed || 0.42);
+        rot += cfg.rotAmp * (0.68 * Math.sin(rt * fwR + p2) + 0.32 * Math.cos(rt * (fwR * 1.618) + p5));
+      }
+
+      // Fast impact or subtle handheld shake
       if (cfg.shakeAmp > 0) {
         const decay = cfg.shakeDecay > 0 ? Math.exp(-t * cfg.shakeDecay) : 1;
         const env = cfg.shakeDecay > 0 ? decay : Math.min(1, t / 0.35);
         tx += cfg.shakeAmp * env * (0.65 * Math.sin(t * 7.4 + p1) + 0.35 * Math.sin(t * 13.8 + p2));
         ty += cfg.shakeAmp * env * 0.72 * (0.6 * Math.cos(t * 6.2 + p2) + 0.4 * Math.sin(t * 11.4 + p1));
-        rot = cfg.shakeAmp * env * 0.09 * Math.sin(t * 5.2 + p1);
+        rot += cfg.shakeAmp * env * 0.09 * Math.sin(t * 5.2 + p1);
       }
+
+      sc = Math.max(0.94, Math.min(cfg.maxZoom, sc));
 
       if (content) {
         content.style.transformOrigin = "50% 50%";
         content.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${sc.toFixed(5)}) rotate(${rot.toFixed(3)}deg)`;
         content.dataset.cameraScale = sc.toFixed(5);
+        content.dataset.cameraTx = tx.toFixed(2);
+        content.dataset.cameraTy = ty.toFixed(2);
+        content.dataset.cameraRot = rot.toFixed(3);
+      }
+
+      // Whole-Stage Filming Mode: moves background layers in realistic optical camera lock (with slight depth overscan so edges never reveal black borders)
+      if (cfg.wholeStage) {
+        const bgOverscan = Math.min(cfg.maxZoom, Math.max(1.028, sc * 1.012));
+        const bgTx = tx * 0.82;
+        const bgTy = ty * 0.82;
+        const bgRot = rot * 0.85;
+        const bgTransform = `translate3d(${bgTx.toFixed(2)}px, ${bgTy.toFixed(2)}px, 0) scale(${bgOverscan.toFixed(5)}) rotate(${bgRot.toFixed(3)}deg)`;
+        if (bgNode) {
+          bgNode.style.transformOrigin = "50% 50%";
+          bgNode.style.transform = bgTransform;
+        }
+        if (livingBgNode) {
+          livingBgNode.style.transformOrigin = "50% 50%";
+          livingBgNode.style.transform = bgTransform;
+        }
+        if (bgBaseNode) {
+          bgBaseNode.style.transformOrigin = "50% 50%";
+          bgBaseNode.style.transform = `scale(${Math.max(1.03, bgOverscan).toFixed(4)})`;
+        }
       }
 
       // Deterministic Parallax on [data-depth] nodes (-1 background, +1 foreground)
       if (cfg.parallax > 0 && depthNodes.length) {
-        const pxShift = (easeU - 0.5) * cfg.parallax;
+        const pxShift = (easeU - 0.5) * cfg.parallax + wanderDx * 0.25;
+        const pyShift = (easeU - 0.5) * cfg.parallax * 0.35 + wanderDy * 0.25;
         for (let i = 0; i < depthNodes.length; i += 1) {
           const dn = depthNodes[i];
           const dVal = Number(dn.dataset.depth) || 0;
-          dn.style.translate = `${(pxShift * dVal).toFixed(2)}px ${(pxShift * dVal * 0.35).toFixed(2)}px 0px`;
+          dn.style.translate = `${(pxShift * dVal).toFixed(2)}px ${(pyShift * dVal).toFixed(2)}px 0px`;
         }
       }
 

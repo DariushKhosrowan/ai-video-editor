@@ -1477,14 +1477,16 @@
 
   /* A5: Deterministic Virtual Camera Presets (strictly obeys STAGE_ZOOM_CAP = 1.06 except allowMapCamera) */
   const CAMERA_PRESETS = {
-    "none":            { label: "ثابت (بدون دوربین)",                   labelEn: "Static",          dolly: 0,     panX: 0,  panY: 0,  parallax: 0,   focusBlur: 0,   shakeAmp: 0 },
-    "gentle-dolly-in": { label: "دالی نرم به داخل (Gentle Dolly In)",   labelEn: "Gentle Dolly In", dolly: 0.045, panX: -8, panY: -4, parallax: 14,  focusBlur: 0,   shakeAmp: 0 },
-    "gentle-dolly-out":{ label: "دالی نرم به بیرون (Gentle Dolly Out)", labelEn: "Gentle Dolly Out",dolly: -0.045,panX: 8,  panY: 4,  parallax: 14,  focusBlur: 0,   shakeAmp: 0 },
-    "parallax-drift":  { label: "عمق پارالاکس (Parallax Drift)",        labelEn: "Parallax Drift",  dolly: 0.025, panX: 18, panY: -6, parallax: 26,  focusBlur: 0,   shakeAmp: 0 },
-    "focus-pull":      { label: "تغییر فوکوس سینمایی (Focus Pull)",     labelEn: "Focus Pull",      dolly: 0.03,  panX: -6, panY: 0,  parallax: 12,  focusBlur: 6.5, shakeAmp: 0 },
-    "handheld-subtle": { label: "دوربین دستی ظریف (Subtle Handheld)",   labelEn: "Subtle Handheld", dolly: 0.02,  panX: 6,  panY: 4,  parallax: 10,  focusBlur: 0,   shakeAmp: 2.8 },
-    "impact-shake":    { label: "ضربه کوتاه خبری (Impact Shake)",       labelEn: "Impact Shake",    dolly: 0.035, panX: 0,  panY: 0,  parallax: 8,   focusBlur: 0,   shakeAmp: 6.0, shakeDecay: 2.8 },
-    "editorial-pan":   { label: "پن تحریریه آرام (Editorial Pan)",       labelEn: "Editorial Pan",   dolly: 0.02,  panX: -24,panY: -3, parallax: 18,  focusBlur: 0,   shakeAmp: 0 },
+    "none":                { label: "ثابت (بدون دوربین)",                                           labelEn: "Static",                 dolly: 0,     panX: 0,  panY: 0,  parallax: 0,   focusBlur: 0,   shakeAmp: 0,   continuous: false, wholeStage: false, zoomInOutAmp: 0,     zoomSpeed: 0.55, wanderAmp: 0,  wanderSpeed: 0.45, rotAmp: 0 },
+    "cinema-floating-cam": { label: "🎥 فیلم‌برداری زنده از کل صحنه (زوم تنفسی + لرزش نرم تصادفی)", labelEn: "Live Whole-Slide Cam",   dolly: 0.012, panX: 0,  panY: 0,  parallax: 16,  focusBlur: 0,   shakeAmp: 0,   continuous: true,  wholeStage: true,  zoomInOutAmp: 0.032, zoomSpeed: 0.52, wanderAmp: 12, wanderSpeed: 0.42, rotAmp: 0.35 },
+    "doc-handheld-cam":    { label: "📽️ دوربین مستند زنده (موج زوم و حرکت دست آهسته)",              labelEn: "Documentary Floating Cam",dolly: 0.015, panX: 0,  panY: 0,  parallax: 20,  focusBlur: 0,   shakeAmp: 0,   continuous: true,  wholeStage: true,  zoomInOutAmp: 0.042, zoomSpeed: 0.68, wanderAmp: 18, wanderSpeed: 0.58, rotAmp: 0.55 },
+    "gentle-dolly-in":     { label: "دالی نرم به داخل (Gentle Dolly In)",                          labelEn: "Gentle Dolly In",        dolly: 0.045, panX: -8, panY: -4, parallax: 14,  focusBlur: 0,   shakeAmp: 0,   continuous: false, wholeStage: false, zoomInOutAmp: 0,     zoomSpeed: 0.50, wanderAmp: 0,  wanderSpeed: 0.40, rotAmp: 0 },
+    "gentle-dolly-out":    { label: "دالی نرم به بیرون (Gentle Dolly Out)",                        labelEn: "Gentle Dolly Out",       dolly: -0.045,panX: 8,  panY: 4,  parallax: 14,  focusBlur: 0,   shakeAmp: 0,   continuous: false, wholeStage: false, zoomInOutAmp: 0,     zoomSpeed: 0.50, wanderAmp: 0,  wanderSpeed: 0.40, rotAmp: 0 },
+    "parallax-drift":      { label: "عمق پارالاکس (Parallax Drift)",                               labelEn: "Parallax Drift",         dolly: 0.025, panX: 18, panY: -6, parallax: 26,  focusBlur: 0,   shakeAmp: 0,   continuous: false, wholeStage: false, zoomInOutAmp: 0,     zoomSpeed: 0.50, wanderAmp: 0,  wanderSpeed: 0.40, rotAmp: 0 },
+    "focus-pull":          { label: "تغییر فوکوس سینمایی (Focus Pull)",                            labelEn: "Focus Pull",             dolly: 0.03,  panX: -6, panY: 0,  parallax: 12,  focusBlur: 6.5, shakeAmp: 0,   continuous: false, wholeStage: false, zoomInOutAmp: 0,     zoomSpeed: 0.50, wanderAmp: 0,  wanderSpeed: 0.40, rotAmp: 0 },
+    "handheld-subtle":     { label: "دوربین دستی ظریف (Subtle Handheld)",                          labelEn: "Subtle Handheld",        dolly: 0.02,  panX: 6,  panY: 4,  parallax: 10,  focusBlur: 0,   shakeAmp: 2.8, continuous: false, wholeStage: false, zoomInOutAmp: 0,     zoomSpeed: 0.50, wanderAmp: 0,  wanderSpeed: 0.40, rotAmp: 0 },
+    "impact-shake":        { label: "ضربه کوتاه خبری (Impact Shake)",                              labelEn: "Impact Shake",           dolly: 0.035, panX: 0,  panY: 0,  parallax: 8,   focusBlur: 0,   shakeAmp: 6.0, shakeDecay: 2.8, continuous: false, wholeStage: false, zoomInOutAmp: 0, zoomSpeed: 0.50, wanderAmp: 0, wanderSpeed: 0.40, rotAmp: 0 },
+    "editorial-pan":       { label: "پن تحریریه آرام (Editorial Pan)",                              labelEn: "Editorial Pan",          dolly: 0.02,  panX: -24,panY: -3, parallax: 18,  focusBlur: 0,   shakeAmp: 0,   continuous: false, wholeStage: false, zoomInOutAmp: 0,     zoomSpeed: 0.50, wanderAmp: 0,  wanderSpeed: 0.40, rotAmp: 0 },
   };
 
   /* A6: Deterministic Seeded Particles & Weather Ambience Presets */
@@ -1509,6 +1511,29 @@
     const intensity = numClamp(obj.intensity, 1.0, 0.2, 1.5);
     const dollyRaw = (obj.dolly != null ? Number(obj.dolly) : spec.dolly) * intensity;
     const maxDelta = maxZoom - 1.0;
+    const zoomInOutAmp = numClamp(
+      obj.zoomInOutAmp != null ? Number(obj.zoomInOutAmp) : (spec.zoomInOutAmp || 0) * intensity,
+      0,
+      0,
+      maxDelta
+    );
+    const zoomSpeed = numClamp(obj.zoomSpeed != null ? obj.zoomSpeed : (spec.zoomSpeed || 0.52), 0.52, 0.08, 3.0);
+    const wanderAmp = numClamp(
+      obj.wanderAmp != null ? Number(obj.wanderAmp) : (spec.wanderAmp || 0) * intensity,
+      0,
+      0,
+      40
+    );
+    const wanderSpeed = numClamp(obj.wanderSpeed != null ? obj.wanderSpeed : (spec.wanderSpeed || 0.42), 0.42, 0.08, 2.5);
+    const rotAmp = numClamp(
+      obj.rotAmp != null ? Number(obj.rotAmp) : (spec.rotAmp || 0) * intensity,
+      0,
+      0,
+      2.5
+    );
+    const continuous = obj.continuous != null ? Boolean(obj.continuous) : Boolean(spec.continuous || zoomInOutAmp > 0 || wanderAmp > 0);
+    const wholeStage = obj.wholeStage != null ? Boolean(obj.wholeStage) : Boolean(spec.wholeStage);
+    const camSeed = Number.isFinite(Number(obj.camSeed)) ? Math.round(Number(obj.camSeed)) : 0;
     return {
       preset: CAMERA_PRESETS[presetKey] ? presetKey : "none",
       intensity,
@@ -1519,6 +1544,14 @@
       focusBlur: numClamp(obj.focusBlur != null ? obj.focusBlur : spec.focusBlur * intensity, 0, 0, 12),
       shakeAmp: numClamp(obj.shakeAmp != null ? obj.shakeAmp : spec.shakeAmp * intensity, 0, 0, 10),
       shakeDecay: numClamp(obj.shakeDecay != null ? obj.shakeDecay : (spec.shakeDecay || 0), 0, 0, 8),
+      continuous,
+      wholeStage,
+      zoomInOutAmp: +zoomInOutAmp.toFixed(4),
+      zoomSpeed: +zoomSpeed.toFixed(3),
+      wanderAmp: +wanderAmp.toFixed(2),
+      wanderSpeed: +wanderSpeed.toFixed(3),
+      rotAmp: +rotAmp.toFixed(3),
+      camSeed,
       allowMapCamera: allowMap,
       maxZoom,
     };

@@ -295,8 +295,12 @@
     const overshootRules = MT.OVERSHOOT_RULES || {};
     const marginX = Math.min(L.margin, Math.round(W * 0.05));
     const marginY = Math.min(L.top, Math.round(H * 0.055));
+    const isPortrait = H > W + 40;
+    const camRect = S.resolveCamRect(th, W, H);
+    const baseBottomMargin = Math.min(L.bottom, Math.round(H * 0.055));
+    const portraitScamBottomPad = (scam && isPortrait) ? (H - camRect[1] + 24) : baseBottomMargin;
     const A = {
-      slide, root, th, scam, W, H, L, format: S.format, personality, pacing,
+      slide, root, th, scam, W, H, L, format: S.format, personality, pacing, camRect,
       dur(tokenOrSec = "base") {
         const raw = typeof tokenOrSec === "number" ? tokenOrSec : (durTokens[tokenOrSec] ?? durTokens.base);
         const mc = S.slide && S.slide.motionCurve;
@@ -310,10 +314,11 @@
         return +(raw * personality.staggerScale * pacing.staggerMult * mcScale).toFixed(4);
       },
       area: {
-        x: marginX, y: marginY, w: W - 2 * marginX, h: H - marginY - Math.min(L.bottom, Math.round(H * 0.055)),
-        right: W - marginX, bottom: H - Math.min(L.bottom, Math.round(H * 0.055)),
-        left: scam ? Math.min(L.scamLeft, Math.round(W * 0.34)) : marginX,
-        camTop: (L.cam ? L.cam[1] : H * 0.68) - 40,
+        x: marginX, y: marginY, w: W - 2 * marginX, h: H - marginY - portraitScamBottomPad,
+        right: W - marginX, bottom: H - portraitScamBottomPad,
+        left: (scam && !isPortrait) ? Math.min(L.scamLeft, Math.round(W * 0.34)) : marginX,
+        camTop: camRect[1] - 32,
+        camRect,
       },
       el(tag, cls, parent, style) {
         const e = document.createElement(tag || "div");
@@ -323,14 +328,23 @@
         return e;
       },
       css(e, st) {
+        const isRootDirect = e && (e.parentElement === root || !e.parentElement) && !(e.classList && e.classList.contains("fullbleed"));
         for (const k in st) {
-          const v = st[k];
+          let v = st[k];
+          if (scam && isPortrait && isRootDirect && k === "bottom" && typeof v === "number" && v > 0 && v < portraitScamBottomPad) {
+            v = portraitScamBottomPad;
+          }
           e.style[k] = (typeof v === "number" && !/opacity|zIndex|fontWeight|lineHeight|flex/.test(k)) ? v + "px" : v;
         }
         return e;
       },
       box(parent, x, y, w, h, cls) {
-        return A.el("div", "abs " + (cls || ""), parent, { left: x, top: y, width: w, height: h });
+        let safeH = h;
+        if (scam && isPortrait && (parent === root || !parent) && typeof y === "number" && typeof h === "number") {
+          const maxH = Math.max(180, (H - portraitScamBottomPad) - y);
+          if (y + h > H - portraitScamBottomPad + 12) safeH = maxH;
+        }
+        return A.el("div", "abs " + (cls || ""), parent, { left: x, top: y, width: w, height: safeH });
       },
       text(parent, str, role, cls, style) {
         const e = A.el("div", `t-${role || "body"} ${cls || ""}`, parent, style);
@@ -1365,10 +1379,18 @@
     }
 
     // common extras: source credit + note
-    if (slide.source) { const s = A.text(content, slide.source, "caption", "source"); A.enter(s, "note"); }
-    if (slide.note) { const n = A.text(content, slide.note, "caption", "note " + (A.scam ? "note-scam" : "")); A.enter(n, "note"); }
+    const isPortraitScam = A.scam && (H > W + 40);
+    const extraBot = isPortraitScam && A.camRect ? (H - A.camRect[1] + 18) : undefined;
+    if (slide.source) {
+      const s = A.text(content, slide.source, "caption", "source", extraBot ? { bottom: extraBot } : undefined);
+      A.enter(s, "note");
+    }
+    if (slide.note) {
+      const n = A.text(content, slide.note, "caption", "note " + (A.scam ? "note-scam" : ""), extraBot ? { bottom: extraBot + (slide.source ? 36 : 0) } : undefined);
+      A.enter(n, "note");
+    }
     if (opts.camGuide || S._camGuide) {
-      const c = th.layout.cam; const cg = document.createElement("div"); cg.className = "camguide";
+      const c = S.resolveCamRect(th, W, H); const cg = document.createElement("div"); cg.className = "camguide";
       Object.assign(cg.style, {
         left: c[0] + "px", top: c[1] + "px", width: (c[2] - c[0]) + "px", height: (c[3] - c[1]) + "px",
         display: layout === "SCAM" ? "flex" : "none",
@@ -1507,15 +1529,40 @@
     S._t = t;
   };
   S.duration = () => S._dur;
+  S.resolveCamRect = function (th, wArg, hArg) {
+    const curW = Number(wArg) || W || 1920;
+    const curH = Number(hArg) || H || 1080;
+    const L = (th && th.layout) || (S.theme && S.theme.layout) || {};
+    // Portrait 9:16 (e.g., 1080x1920): dock camera box cleanly at the bottom-center of the vertical frame
+    if (curH > curW + 40) {
+      const camW = Math.round(curW * 0.44); // 475px on 1080w
+      const camH = Math.round(curH * 0.175); // 336px on 1920h
+      const x0 = Math.round((curW - camW) / 2);
+      const y1 = curH - 48;
+      const y0 = y1 - camH;
+      return [x0, y0, x0 + camW, y1];
+    }
+    // Square 1:1 (e.g., 1080x1080): proportional bottom-left dock
+    if (Math.abs(curW - curH) <= 40) {
+      const camW = Math.round(curW * 0.31);
+      const camH = Math.round(curH * 0.24);
+      return [24, curH - camH - 24, 24 + camW, curH - 24];
+    }
+    // Landscape 16:9 (1920x1080)
+    return Array.isArray(L.cam) && L.cam.length === 4 ? L.cam.slice() : [24, 740, 584, 1055];
+  };
   S.camOverlap = function () {
     if ((S.slide.layout || "").toUpperCase() !== "SCAM") return [];
-    const c = S.theme.layout.cam, st = document.getElementById("stage").getBoundingClientRect();
+    const c = S.resolveCamRect(S.theme, W, H), st = document.getElementById("stage").getBoundingClientRect();
+    const scaleX = st.width > 0 ? (W / st.width) : 1;
+    const scaleY = st.height > 0 ? (H / st.height) : 1;
     const bad = [];
     document.querySelectorAll("#stage .content *").forEach((e) => {
       if (e.closest(".fullbleed") || e.closest(".stage-annotations")) return;
       if (e.children.length && !e.matches(".frame,.card,.bubble,.bar,.t-body,.t-h1,.t-hero,.t-label,.t-caption,.t-eyebrow,.t-quote,.num,.stage-logo")) return;
       const r = e.getBoundingClientRect(); if (!r.width || !r.height) return;
-      const x0 = r.left - st.left, y0 = r.top - st.top, x1 = x0 + r.width, y1 = y0 + r.height;
+      const x0 = (r.left - st.left) * scaleX, y0 = (r.top - st.top) * scaleY;
+      const x1 = x0 + r.width * scaleX, y1 = y0 + r.height * scaleY;
       if (x0 < c[2] && x1 > c[0] && y0 < c[3] && y1 > c[1]) bad.push((e.className || e.tagName) + " " + (e.textContent || "").slice(0, 30));
     });
     return bad;

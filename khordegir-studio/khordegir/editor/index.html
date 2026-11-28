@@ -44,7 +44,8 @@
         </div>
         <span id="dirtyBadge" class="dirty-badge hidden" data-i18n="unsaved">تغییرات ذخیره نشده</span>
         <button id="btnSave" type="button" class="btn btn-primary" data-i18n="saveYaml" disabled>ذخیره video.yaml</button>
-        <button id="btnOpenRecordingStudio" type="button" class="btn btn-amber" data-i18n="recordingStudio" title="ضبط هر اسلاید، اصلاح خطا (Punch-In) و مونتاژ نهایی با FFmpeg">🎬 استودیو ضبط و مونتاژ</button>
+        <button id="btnOpenPrompterStudio" type="button" class="btn btn-ghost" title="باز کردن تله‌پرامپتر بزرگ استودیو و ضبط مستقیم اسلایدها بدون نیاز به OBS">📜 پرامپت فعال و ضبط</button>
+        <button id="btnOpenRecordingStudio" type="button" class="btn btn-amber" data-i18n="recordingStudio" title="ضبط هر اسلاید، حذف هوشمند مکث‌ها، تایم‌لاین موزیک پس‌زمینه و مونتاژ نهایی با FFmpeg">🎬 استودیو ضبط و مونتاژ</button>
         <button id="btnSendLive" type="button" class="btn btn-live" data-i18n="sendLive" title="پخش فوری این اسلاید روی OBS Browser Source">📡 ارسال زنده OBS</button>
         <a id="linkObs" href="/obs/" class="btn btn-amber-outline" data-i18n="obsConsole">کنسول OBS و پرامپتر</a>
         <button id="btnOpenGuide" type="button" class="btn btn-ghost" data-i18n="guide" title="راهنمای کامل استودیو، میکروفن و ارسال به OBS">📖 راهنما</button>
@@ -82,6 +83,7 @@
           </div>
 
           <div class="stage-tools-right">
+            <button id="btnToggleFloatingCam" type="button" class="btn btn-sm btn-ghost" title="حالت فیلم‌برداری زنده دوربین از کل صفحه اسلاید (زوم تنفسی به داخل/بیرون + لرزش نرم تصادفی قابل تنظیم)">🎥 دوربین زنده صحنه</button>
             <button id="btnFpsToggle" type="button" class="btn btn-sm btn-ghost mono-num" dir="ltr" aria-pressed="false" title="نرخ فریم پیش‌نمایش (30 / 60 fps)">30fps</button>
             <label class="toggle-chip" title="نمایش لایه دیباگ فنرها، ویزم‌ها، نمودار لحن و پیوت‌های ریگ">
               <input id="chkPuppetDebug" type="checkbox">

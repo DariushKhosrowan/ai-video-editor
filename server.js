@@ -803,41 +803,128 @@ app.post(
         const punchEndSec = req.query.punchEndSec != null && req.query.punchEndSec !== ""
           ? Number(req.query.punchEndSec)
           : null;
-        const punchMode = String(req.query.punchMode || "from_cursor") === "replace_range"
-          ? "replace_range"
-          : "from_cursor";
+        const rawPunchMode = String(req.query.punchMode || "from_cursor");
+        const punchMode = rawPunchMode === "insert_at_playhead"
+          ? "insert_at_playhead"
+          : (rawPunchMode === "replace_range" ? "replace_range" : "from_cursor");
+        const matchVoiceLevel = String(req.query.matchVoiceLevel ?? "true") !== "false";
 
+        // Check if user made live timeline cuts/deletes before recording the new insert/patch
+        let incomingTimeline = null;
+        if (req.headers["x-timeline-json"]) {
+          try {
+            incomingTimeline = JSON.parse(Buffer.from(String(req.headers["x-timeline-json"]), "base64").toString("utf-8"));
+          } catch {
+            incomingTimeline = null;
+          }
+        }
+        const activeTl = normalizeTimelineForTake({
+          ...origTake,
+          timeline: incomingTimeline || origTake.timeline,
+        }, null);
+        let sourceOrigFile = origFile;
+        let sourceOrigDur = origTake.durationSec || probe.durationSec;
+        let tempBakedVoiceFile = null;
+
+        const hasUnbakedVoiceEdits = activeTl.voiceClips.length > 1 || (
+          activeTl.voiceClips.length === 1 && (
+            Math.abs((activeTl.voiceClips[0].sourceStartSec || 0) - 0) > 0.05 ||
+            Math.abs((activeTl.voiceClips[0].sourceEndSec || sourceOrigDur) - sourceOrigDur) > 0.08
+          )
+        );
+
+        const includeVideo = Boolean(origTake.hasVideo && probe.hasVideo);
+        const hasAudio = Boolean((origTake.hasAudio !== false) && (probe.hasAudio !== false));
+        const outExt = includeVideo ? ".mp4" : ".webm";
+
+        if (hasUnbakedVoiceEdits) {
+          const rawBaseSafe = sanitizeMediaFilename(origTake.rawFilename || origTake.filename);
+          const rawBaseFile = rawBaseSafe ? safeResolveInside(recDir, [rawBaseSafe]) : origFile;
+          const bakeSrcFile = (rawBaseFile && fs.existsSync(rawBaseFile)) ? rawBaseFile : origFile;
+          tempBakedVoiceFile = safeResolveInside(recDir, [`tmp_prebake_${createTakeId("v1")}${outExt}`]);
+          if (tempBakedVoiceFile) {
+            try {
+              const voiceOnlyTl = {
+                ...activeTl,
+                bgmClips: [],
+                sfxClips: [],
+              };
+              const { args: bakeArgs, totalDurationSec: bakedDur } = buildNleMixFfmpegArgs({
+                baseFile: bakeSrcFile,
+                timeline: voiceOnlyTl,
+                bgmSources: {},
+                sfxSources: {},
+                outputFile: tempBakedVoiceFile,
+                includeVideo,
+                hasBaseAudio: hasAudio,
+                width: origTake.width || 1280,
+                height: origTake.height || 720,
+                normalizeAudio: false,
+              });
+              await runFfmpeg(bakeArgs);
+              const bakedProbe = await probeMediaFile(tempBakedVoiceFile, bakedDur);
+              sourceOrigFile = tempBakedVoiceFile;
+              sourceOrigDur = bakedProbe.durationSec || bakedDur;
+            } catch {
+              if (tempBakedVoiceFile && fs.existsSync(tempBakedVoiceFile)) {
+                try { fs.unlinkSync(tempBakedVoiceFile); } catch {}
+              }
+              tempBakedVoiceFile = null;
+            }
+          }
+        }
+
+        const replaceDurSec = Math.max(0.15, probe.durationSec || durationHintSec || 1);
         const splitPlan = buildPunchInSplitPlan({
-          origDurationSec: origTake.durationSec || probe.durationSec,
+          origDurationSec: sourceOrigDur,
           punchStartSec,
           punchEndSec,
-          replaceDurationSec: Math.max(0.15, probe.durationSec || durationHintSec || 1),
+          replaceDurationSec: replaceDurSec,
           mode: punchMode,
           crossfadeSec: 0.04,
         });
 
-        const includeVideo = Boolean(origTake.hasVideo && probe.hasVideo);
-        const hasAudio = Boolean((origTake.hasAudio !== false) && (probe.hasAudio !== false));
         const patchedId = createTakeId(`s${origTake.slideIndex + 1}_patch`);
-        const outExt = includeVideo ? ".mp4" : ".webm";
         const patchedFilename = `${patchedId}${outExt}`;
         const patchedFile = safeResolveInside(recDir, [patchedFilename]);
 
-        const args = buildPunchInFfmpegArgs({
-          origFile,
-          replaceFile: targetFile,
-          outputFile: patchedFile,
-          plan: splitPlan,
-          includeVideo,
-          hasAudio,
-          width: origTake.width || 1280,
-          height: origTake.height || 720,
-        });
-        await runFfmpeg(args);
+        try {
+          const args = buildPunchInFfmpegArgs({
+            origFile: sourceOrigFile,
+            replaceFile: targetFile,
+            outputFile: patchedFile,
+            plan: splitPlan,
+            includeVideo,
+            hasAudio,
+            width: origTake.width || 1280,
+            height: origTake.height || 720,
+            matchVoiceLevel,
+          });
+          await runFfmpeg(args);
+        } finally {
+          if (tempBakedVoiceFile && fs.existsSync(tempBakedVoiceFile)) {
+            try { fs.unlinkSync(tempBakedVoiceFile); } catch {}
+          }
+        }
 
         const patchedProbe = await probeMediaFile(patchedFile);
         const patchedPeaks = await extractWaveformPeaks(patchedFile, 120);
         const slideTakes = manifest.takes.filter((t) => Number(t.slideIndex) === Number(origTake.slideIndex));
+        const finalDur = patchedProbe.durationSec || splitPlan.totalEstimatedSec;
+
+        // Preserve BGM, SFX, and mixConfig from the active timeline (shifting clips after punchStartSec if inserting)
+        const insertShiftSec = punchMode === "insert_at_playhead" ? replaceDurSec : 0;
+        const preservedSfx = (activeTl.sfxClips || []).map((s) => ({
+          ...s,
+          timelineStartSec: Number(s.timelineStartSec || 0) >= punchStartSec
+            ? Number((Number(s.timelineStartSec || 0) + insertShiftSec).toFixed(3))
+            : Number(s.timelineStartSec || 0),
+        }));
+        const preservedBgm = (activeTl.bgmClips || []).map((b) => ({
+          ...b,
+          durationSec: Math.max(Number(b.durationSec || 1), finalDur),
+        }));
+
         const patchedTake = {
           id: patchedId,
           slideIndex: origTake.slideIndex,
@@ -848,9 +935,9 @@ app.post(
           rawFilename: patchedFilename,
           hasMix: false,
           source: origTake.source || source,
-          durationSec: patchedProbe.durationSec || splitPlan.totalEstimatedSec,
+          durationSec: finalDur,
           trimIn: 0,
-          trimOut: patchedProbe.durationSec || splitPlan.totalEstimatedSec,
+          trimOut: finalDur,
           hasVideo: patchedProbe.hasVideo,
           hasAudio: patchedProbe.hasAudio,
           width: patchedProbe.width,
@@ -858,9 +945,27 @@ app.post(
           peaks: patchedPeaks,
           markers: (origTake.markers || []).filter((m) => Number(m.t) < punchStartSec),
           timeline: normalizeTimelineForTake({
-            durationSec: patchedProbe.durationSec || splitPlan.totalEstimatedSec,
+            durationSec: finalDur,
             trimIn: 0,
-            trimOut: patchedProbe.durationSec || splitPlan.totalEstimatedSec,
+            trimOut: finalDur,
+            timeline: {
+              version: 1,
+              voiceClips: [{
+                id: "vc_1",
+                label: "صدای اصلی (تلفیق‌شده)",
+                timelineStartSec: 0,
+                sourceStartSec: 0,
+                sourceEndSec: finalDur,
+                gain: 1,
+                speed: 1,
+                fadeInSec: 0.02,
+                fadeOutSec: 0.03,
+                muted: false,
+              }],
+              bgmClips: preservedBgm,
+              sfxClips: preservedSfx,
+              mixConfig: activeTl.mixConfig,
+            },
           }, null),
           approved: true,
           patchedFromTakeId: origTake.id,
@@ -1090,6 +1195,10 @@ app.post("/api/projects/:name/recordings/:takeId/render-timeline", express.json(
 
   const voicePreset = String(req.body?.voicePreset || take.voicePreset || "raw");
   const voicePolishFilter = buildVoicePolishFilter(voicePreset);
+  const mixConfig = req.body?.mixConfig
+    ? { ...(normTl.mixConfig || {}), ...req.body.mixConfig }
+    : normTl.mixConfig;
+  normTl.mixConfig = mixConfig;
 
   try {
     const { args: ffArgs, totalDurationSec } = buildNleMixFfmpegArgs({
@@ -1104,6 +1213,7 @@ app.post("/api/projects/:name/recordings/:takeId/render-timeline", express.json(
       height: baseProbe.height || take.height || 720,
       normalizeAudio: true,
       voicePolishFilter,
+      mixConfig,
     });
     await runFfmpeg(ffArgs, 240000);
 
@@ -1171,13 +1281,33 @@ app.post("/api/projects/:name/recordings/:takeId/auto-trim-silence", express.jso
   try {
     const baseProbe = await probeMediaFile(baseFile, take.durationSec);
     const dur = Math.max(0.2, baseProbe.durationSec || take.durationSec || 1);
+    const preset = String(req.body?.preset || "balanced");
     const result = await detectSpeechSegments(baseFile, dur, {
-      minSilenceDur: req.body?.minSilenceDur ?? 0.52,
-      noiseDb: req.body?.noiseDb ?? -36,
+      preset,
+      minSilenceDur: req.body?.minSilenceDur,
+      noiseDb: req.body?.noiseDb,
+      padBeforeSec: req.body?.padBeforeSec,
+      padAfterSec: req.body?.padAfterSec,
+      adaptive: req.body?.adaptive !== false,
     });
+
+    take.silenceAnalysis = {
+      preset,
+      silences: result.silences || [],
+      speechSegments: result.speechSegments || [],
+      keptSec: result.keptSec,
+      removedSec: result.removedSec,
+      adaptiveNoiseDb: result.adaptiveNoiseDb,
+      overTrimProtected: Boolean(result.overTrimProtected),
+      analyzedAt: new Date().toISOString(),
+    };
+    if (result.telemetry) {
+      take.telemetry = result.telemetry;
+    }
+
     const voiceClips = buildJumpCutVoiceClips(result.speechSegments, { baseTitle: "گفتار" });
     const existingTl = take.timeline && typeof take.timeline === "object" ? take.timeline : {};
-    take.timeline = normalizeTimelineForTake({
+    const normTl = normalizeTimelineForTake({
       durationSec: dur,
       trimIn: 0,
       trimOut: dur,
@@ -1187,15 +1317,78 @@ app.post("/api/projects/:name/recordings/:takeId/auto-trim-silence", express.jso
         sfxClips: Array.isArray(existingTl.sfxClips) ? existingTl.sfxClips : [],
       },
     }, null);
+    take.timeline = normTl;
+
+    // Optional immediate render/bake (applyNow) so the main player & waveform immediately play the pause-free audio
+    let bakedNow = false;
+    const wantApplyNow = req.body?.applyNow === true;
+    if (wantApplyNow && result.silences.length > 0 && !result.overTrimProtected && result.removedSec >= 0.15) {
+      const includeVideo = Boolean(baseProbe.hasVideo);
+      const outExt = includeVideo ? ".mp4" : ".webm";
+      const outId = createTakeId(`autocut_s${Number(take.slideIndex || 0) + 1}`);
+      const outFilename = sanitizeMediaFilename(`${outId}${outExt}`);
+      const outFile = recDir && outFilename ? safeResolveInside(recDir, [outFilename]) : null;
+      if (outFile) {
+        const voicePreset = String(req.body?.voicePreset || take.voicePreset || "raw");
+        const voicePolishFilter = buildVoicePolishFilter(voicePreset);
+        const { args: ffArgs, totalDurationSec } = buildNleMixFfmpegArgs({
+          baseFile,
+          timeline: {
+            voiceClips,
+            bgmClips: [],
+            sfxClips: [],
+          },
+          bgmSources: {},
+          sfxSources: {},
+          outputFile: outFile,
+          includeVideo,
+          hasBaseAudio: baseProbe.hasAudio !== false,
+          width: baseProbe.width || take.width || 1280,
+          height: baseProbe.height || take.height || 720,
+          normalizeAudio: true,
+          voicePolishFilter,
+        });
+        await runFfmpeg(ffArgs, 240000);
+
+        if (take.filename && take.filename !== take.rawFilename && take.filename !== outFilename) {
+          const prevSafe = sanitizeMediaFilename(take.filename);
+          const prevFile = recDir && prevSafe ? safeResolveInside(recDir, [prevSafe]) : null;
+          if (prevFile && fs.existsSync(prevFile)) {
+            try { fs.unlinkSync(prevFile); } catch { /* ignore */ }
+          }
+        }
+
+        const outProbe = await probeMediaFile(outFile, totalDurationSec);
+        const outPeaks = await extractWaveformPeaks(outFile, 120);
+        take.filename = outFilename;
+        take.durationSec = outProbe.durationSec || totalDurationSec;
+        take.trimIn = 0;
+        take.trimOut = take.durationSec;
+        take.hasVideo = outProbe.hasVideo;
+        take.hasAudio = outProbe.hasAudio;
+        take.width = outProbe.width || take.width;
+        take.height = outProbe.height || take.height;
+        take.peaks = outPeaks;
+        take.hasMix = true;
+        take.timelineRenderedAt = new Date().toISOString();
+        bakedNow = true;
+      }
+    }
 
     writeRecordingManifest(projDir, manifest);
     const projSlug = encodeURIComponent(path.basename(projDir));
     const hydrated = hydrateManifest(manifest, path.basename(projDir), projDir);
     res.json({
       ok: true,
+      bakedNow,
       cutsCount: result.silences.length,
+      silences: result.silences,
+      speechSegments: result.speechSegments,
       keptSec: result.keptSec,
       removedSec: result.removedSec,
+      adaptiveNoiseDb: result.adaptiveNoiseDb,
+      overTrimProtected: Boolean(result.overTrimProtected),
+      telemetry: result.telemetry || take.telemetry || null,
       take: {
         ...take,
         effectiveSec: computeEffectiveDuration(take),
@@ -1566,9 +1759,18 @@ app.post("/api/projects/:name/recordings/stitch-export", express.json({ limit: "
     return res.status(400).json({ error: "Invalid export filename" });
   }
 
-  // Optional Global Project BGM resolution
+  // Optional Global Project BGM resolution with Full Timeline Range (Start, End, Source Offset, Fade-In, Fade-Out, Volume, Ducking)
   let globalBgm = null;
   const rawBgmSpec = String(body.globalBgmTrack || "").trim();
+  const bgmVolume = Math.max(0.02, Math.min(1.0, Number(body.globalBgmVolume ?? 0.20)));
+  const bgmDucking = Math.max(0, Math.min(0.95, Number(body.globalBgmDucking ?? 0.65)));
+  const bgmStartSec = Math.max(0, Number(body.globalBgmStartSec ?? 0) || 0);
+  const rawEndSec = Number(body.globalBgmEndSec);
+  const bgmEndSec = Number.isFinite(rawEndSec) && rawEndSec > 0 ? rawEndSec : 0;
+  const bgmOffsetSec = Math.max(0, Number(body.globalBgmOffsetSec ?? 0) || 0);
+  const bgmFadeInSec = Math.max(0, Math.min(15, Number(body.globalBgmFadeInSec ?? 1.5)));
+  const bgmFadeOutSec = Math.max(0, Math.min(15, Number(body.globalBgmFadeOutSec ?? 1.8)));
+
   if (rawBgmSpec) {
     let bgmPath = null;
     if (rawBgmSpec.startsWith("asset:")) {
@@ -1584,12 +1786,19 @@ app.post("/api/projects/:name/recordings/stitch-export", express.json({ limit: "
       }
     }
     if (bgmPath) {
+      const bgmVocalCarveDb = Math.max(-12, Math.min(0, Number(body.globalBgmVocalCarveDb ?? -4.5)));
+      const bgmDuckProfile = String(body.globalBgmDuckProfile || "smooth_podcast");
       globalBgm = {
         filePath: bgmPath,
-        volume: Math.max(0.02, Math.min(1.0, Number(body.globalBgmVolume ?? 0.20))),
-        ducking: Math.max(0, Math.min(0.95, Number(body.globalBgmDucking ?? 0.65))),
-        fadeInSec: 1.5,
-        fadeOutSec: 1.8,
+        volume: bgmVolume,
+        ducking: bgmDucking,
+        vocalCarveDb: bgmVocalCarveDb,
+        duckProfile: bgmDuckProfile,
+        timelineStartSec: bgmStartSec,
+        timelineEndSec: bgmEndSec > bgmStartSec + 0.1 ? bgmEndSec : undefined,
+        sourceOffsetSec: bgmOffsetSec,
+        fadeInSec: bgmFadeInSec,
+        fadeOutSec: bgmFadeOutSec,
       };
     }
   }
@@ -1699,6 +1908,7 @@ app.post("/api/projects/:name/recordings/stitch-export", express.json({ limit: "
       colorGrade,
       videoTransition,
       pacingMultiplier,
+      globalBgmTrack: rawBgmSpec,
       durationSec: outProbe.durationSec || +(plan.totalEstimatedSec / pacingMultiplier).toFixed(2),
       sizeBytes: stats.size,
       segmentCount: segmentFiles.length,
@@ -1720,6 +1930,14 @@ app.post("/api/projects/:name/recordings/stitch-export", express.json({ limit: "
       videoTransition,
       colorGrade,
       pacingMultiplier,
+      globalBgmTrack: rawBgmSpec,
+      globalBgmVolume: bgmVolume,
+      globalBgmDucking: bgmDucking,
+      globalBgmStartSec: bgmStartSec,
+      globalBgmEndSec: bgmEndSec,
+      globalBgmOffsetSec: bgmOffsetSec,
+      globalBgmFadeInSec: bgmFadeInSec,
+      globalBgmFadeOutSec: bgmFadeOutSec,
     };
     manifest.exports.unshift(exportItem);
     manifest.exports = manifest.exports.slice(0, 25);
@@ -1774,6 +1992,8 @@ for (const [alias, targetDir] of Object.entries(STATIC_ALIASES)) {
   });
   app.use(`/${alias}`, express.static(path.join(PKG_ROOT, targetDir), { fallthrough: false }));
 }
+
+app.use("/lib", express.static(path.join(__dirname, "lib"), { fallthrough: false }));
 
 // Fallback 404 JSON
 app.use((err, req, res, next) => {

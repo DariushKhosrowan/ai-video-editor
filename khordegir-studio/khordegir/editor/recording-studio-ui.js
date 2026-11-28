@@ -1,8 +1,23 @@
 /**
- * Khordegir Studio — Shared Per-Slide Recording, Mistake Punch-In & FFmpeg Stitch Studio UI
- * Plain ES module (zero dependencies), used by both /editor/ and /obs/.
- * Backed by /api/projects/:name/recordings/* (real FFmpeg splice & stitch-export).
+ * Khordegir Studio — Unified Multi-Track NLE Editor, Live On-Timeline Voice Insert (Punch-In),
+ * Rich Keyboard Shortcuts, Active Big Teleprompter, Smart Adaptive Silence Removal,
+ * Broadcast 3-Bus Smart Audio Mixer (Voice + BGM Vocal-Pocket + SFX Auto-Duck),
+ * and Master Timeline Global BGM Studio UI.
+ * Plain ES module (zero external dependencies), used by both /editor/ and /obs/.
+ * Backed by /api/projects/:name/recordings/* (real FFmpeg splice, 3-bus NLE mix, adaptive VAD & stitch-export).
  */
+
+import {
+  buildSmartBgmClipForTimeline,
+  computeClipEnvelopeGain,
+  computeTimelineTotalDuration,
+  cutRangeFromTimeline,
+  deleteClipFromList,
+  getClipDurationSec,
+  normalizeMixConfig,
+  normalizeTimelineForTake,
+  splitClipAtTime,
+} from "../../../lib/nleTimeline.js";
 
 const FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
 export const toFa = (v) => String(v ?? "").replace(/\d/g, (d) => FA_DIGITS[Number(d)] ?? d);
@@ -55,6 +70,7 @@ export function computeSlideCoverage(manifest, slides = []) {
   );
 
   const activeBySlide = {};
+  const orderedSegments = [];
   let coveredSlides = 0;
   let totalEffectiveSec = 0;
 
@@ -68,8 +84,17 @@ export function computeSlideCoverage(manifest, slides = []) {
     if (chosen) {
       activeBySlide[i] = chosen;
       coveredSlides += 1;
-      const eff = Number(chosen.effectiveSec ?? chosen.durationSec) || 0;
-      totalEffectiveSec += Math.max(0, eff);
+      const eff = Math.max(0.1, Number(chosen.effectiveSec ?? chosen.durationSec) || 0.1);
+      const startSec = +totalEffectiveSec.toFixed(2);
+      totalEffectiveSec += eff;
+      const endSec = +totalEffectiveSec.toFixed(2);
+      orderedSegments.push({
+        slideIndex: i,
+        take: chosen,
+        startSec,
+        endSec,
+        durationSec: +eff.toFixed(2),
+      });
     }
   }
 
@@ -77,18 +102,23 @@ export function computeSlideCoverage(manifest, slides = []) {
     totalSlides,
     coveredSlides,
     activeBySlide,
+    orderedSegments,
     totalEffectiveSec: +totalEffectiveSec.toFixed(2),
   };
 }
 
-export function clampPunchRange(durationSec, startSec, endSec, mode = "from_cursor") {
+export function clampPunchRange(durationSec, startSec, endSec, mode = "insert_at_playhead") {
   const dur = Math.max(0.1, Number(durationSec) || 0.1);
   const start = +Math.max(0, Math.min(dur - 0.05, Number(startSec) || 0)).toFixed(2);
-  const cleanMode = mode === "replace_range" ? "replace_range" : "from_cursor";
+  const cleanMode = mode === "replace_range"
+    ? "replace_range"
+    : (mode === "from_cursor" ? "from_cursor" : "insert_at_playhead");
   let end = dur;
   if (cleanMode === "replace_range") {
     const rawEnd = endSec != null && Number.isFinite(Number(endSec)) ? Number(endSec) : Math.min(dur, start + 2.0);
     end = +Math.max(start + 0.15, Math.min(dur, rawEnd)).toFixed(2);
+  } else if (cleanMode === "insert_at_playhead") {
+    end = start;
   }
   return { mode: cleanMode, startSec: start, endSec: +end.toFixed(2), durationSec: dur };
 }
@@ -102,20 +132,59 @@ function slideLabel(slide, index) {
   return `${toFa(index + 1)}. ${short}`;
 }
 
+function extractFullSlidePrompterScript(slide) {
+  if (!slide) return "";
+  const blocks = [];
+  if (slide.say && String(slide.say).trim()) {
+    blocks.push(String(slide.say).trim());
+  }
+  if (Array.isArray(slide.steps)) {
+    slide.steps.forEach((step, idx) => {
+      const sSay = typeof step === "string" ? step : step?.say;
+      if (sSay && String(sSay).trim()) {
+        blocks.push(`• گام ${toFa(idx + 1)}: ${String(sSay).trim()}`);
+      }
+    });
+  }
+  if (!blocks.length) {
+    const fallback = [slide.title || slide.headline || slide.article_title, slide.sub, slide.text || slide.quote]
+      .filter(Boolean)
+      .join(" — ");
+    if (fallback) blocks.push(fallback);
+  }
+  return blocks.join("\n\n");
+}
+
+function encodeTimelineBase64(timeline) {
+  try {
+    const json = JSON.stringify(timeline || {});
+    return btoa(unescape(encodeURIComponent(json)));
+  } catch {
+    return "";
+  }
+}
+
 function ensureStudioStyles() {
   if (typeof document === "undefined" || document.getElementById("recStudioInjectedCss")) return;
   const st = document.createElement("style");
   st.id = "recStudioInjectedCss";
   st.textContent = `
-    .rec-modal-backdrop { position: fixed; inset: 0; z-index: 1200; background: rgba(4, 7, 14, 0.78); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 18px; }
+    .rec-modal-backdrop { position: fixed; inset: 0; z-index: 1200; background: rgba(4, 7, 14, 0.85); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 12px; }
     .rec-modal-backdrop.hidden { display: none !important; }
-    .rec-modal-card { width: min(1240px, 96vw); max-height: 92vh; background: #0f1522; color: #f8fafc; border: 1px solid rgba(255,255,255,0.14); border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 32px 80px rgba(0,0,0,0.65); direction: rtl; font-family: "Vazirmatn", system-ui, sans-serif; }
-    .rec-modal-head { padding: 12px 18px; background: #141c2d; border-bottom: 1px solid rgba(255,255,255,0.09); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .rec-modal-head h3 { margin: 0; font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .rec-modal-card { width: min(1380px, 98vw); max-height: 95vh; background: #0f1522; color: #f8fafc; border: 1px solid rgba(255,255,255,0.14); border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 32px 80px rgba(0,0,0,0.75); direction: rtl; font-family: "Vazirmatn", system-ui, sans-serif; }
+    .rec-modal-head { padding: 10px 16px; background: #141c2d; border-bottom: 1px solid rgba(255,255,255,0.09); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .rec-modal-head h3 { margin: 0; font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
     .rec-head-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .rec-pill { background: rgba(245, 183, 0, 0.14); color: #fcd34d; border: 1px solid rgba(245, 183, 0, 0.35); border-radius: 999px; padding: 3px 10px; font-size: 11.5px; font-weight: 700; }
     .rec-pill.ok { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.4); }
-    .rec-modal-body { display: grid; grid-template-columns: 270px minmax(0, 1fr); flex: 1; min-height: 0; overflow: hidden; }
+    .rec-pill.cyan { background: rgba(56, 189, 248, 0.15); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.4); }
+
+    /* NLE Keyboard Shortcuts Bar */
+    .rec-shortcut-bar { padding: 6px 16px; background: #0b101c; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 11px; color: #94a3b8; }
+    .rec-kbd-chip { display: inline-flex; align-items: center; gap: 4px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; padding: 2px 7px; color: #cbd5e1; }
+    .rec-kbd-chip kbd { background: #1e293b; color: #fcd34d; border: 1px solid rgba(245,183,0,0.35); border-radius: 4px; padding: 0 5px; font-family: monospace; font-size: 10.5px; font-weight: 700; }
+
+    .rec-modal-body { display: grid; grid-template-columns: 255px minmax(0, 1fr); flex: 1; min-height: 0; overflow: hidden; }
     .rec-slides-rail { border-left: 1px solid rgba(255,255,255,0.09); background: #0b101b; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
     .rec-slide-btn { width: 100%; text-align: right; background: #131b2b; color: #e2e8f0; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 8px 10px; cursor: pointer; font-family: inherit; transition: border-color 0.15s, background 0.15s; display: flex; flex-direction: column; gap: 4px; }
     .rec-slide-btn:hover { background: #1a2438; }
@@ -124,31 +193,60 @@ function ensureStudioStyles() {
     .rec-slide-btn-sub { display: flex; justify-content: space-between; font-size: 11px; color: #94a3b8; }
     .rec-dot { width: 8px; height: 8px; border-radius: 50%; background: #475569; flex-shrink: 0; }
     .rec-dot.has { background: #10b981; box-shadow: 0 0 8px rgba(16,185,129,0.7); }
-    .rec-workspace { overflow-y: auto; padding: 14px 18px; display: flex; flex-direction: column; gap: 14px; }
+    .rec-workspace { overflow-y: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 12px; }
     .rec-box { background: #131b2b; border: 1px solid rgba(255,255,255,0.09); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
     .rec-box-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
     .rec-box-head h4 { margin: 0; font-size: 13.5px; font-weight: 800; color: #f8fafc; }
-    .rec-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .rec-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.14); background: #1c263b; color: #f8fafc; padding: 6px 12px; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none; }
+    .rec-toolbar { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .rec-btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.14); background: #1c263b; color: #f8fafc; padding: 5px 11px; font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; text-decoration: none; transition: background 0.15s, border-color 0.15s; }
     .rec-btn:hover:not(:disabled) { background: #26334e; }
     .rec-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .rec-btn.active { border-color: #f5b700; background: rgba(245, 183, 0, 0.22); color: #fde68a; }
     .rec-btn-amber { background: #f5b700; color: #090d14; border-color: #f5b700; }
     .rec-btn-amber:hover:not(:disabled) { background: #fbbf24; }
     .rec-btn-danger { background: #b91c1c; color: #fff; border-color: #ef4444; }
     .rec-btn-danger.pulsing { animation: recPulse 1.1s infinite; }
     .rec-btn-good { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.45); }
+    .rec-btn-cyan { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.45); }
+    .rec-btn-cyan.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
     @keyframes recPulse { 0%,100%{ box-shadow: 0 0 0 0 rgba(239,68,68,0.55);} 50%{ box-shadow: 0 0 0 8px rgba(239,68,68,0);} }
     .rec-vu-track { height: 10px; border-radius: 999px; background: #090d16; border: 1px solid rgba(255,255,255,0.08); overflow: hidden; flex: 1; min-width: 120px; }
     .rec-vu-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #10b981, #f5b700, #ef4444); transition: width 0.06s linear; }
-    .rec-script-cue { background: #0c121e; border: 1px solid rgba(255,255,255,0.08); border-radius: 9px; padding: 8px 12px; font-size: 13px; line-height: 1.65; color: #cbd5e1; max-height: 82px; overflow-y: auto; }
-    .rec-wave-wrap { position: relative; background: #090d16; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 8px; }
-    .rec-wave-canvas { width: 100%; height: 92px; display: block; cursor: crosshair; }
+    .rec-script-cue { background: #0c121e; border: 1px solid rgba(255,255,255,0.08); border-radius: 9px; padding: 8px 12px; font-size: 13px; line-height: 1.65; color: #cbd5e1; max-height: 78px; overflow-y: auto; }
+
+    /* Big Active Studio Teleprompter Mode */
+    .rec-prompter-panel { background: linear-gradient(180deg, #070b13 0%, #0d1424 100%); border: 2px solid rgba(56, 189, 248, 0.45); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 18px 46px rgba(0,0,0,0.55); }
+    .rec-prompter-panel.hidden { display: none !important; }
+    .rec-prompter-viewport { position: relative; background: #04070e; border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; height: 270px; overflow-y: auto; padding: 80px 28px 120px; scroll-behavior: smooth; }
+    .rec-prompter-viewport.mirrored { transform: scaleX(-1); }
+    .rec-prompter-focus-band { position: sticky; top: 36%; left: 0; right: 0; height: 54px; margin-top: -27px; pointer-events: none; border-top: 2px solid rgba(245, 183, 0, 0.75); border-bottom: 2px solid rgba(245, 183, 0, 0.35); background: linear-gradient(90deg, rgba(245,183,0,0.12), rgba(245,183,0,0.04)); border-radius: 6px; z-index: 2; }
+    .rec-prompter-text { position: relative; z-index: 1; color: #f8fafc; font-weight: 800; line-height: 1.85; white-space: pre-wrap; word-break: break-word; text-align: right; transition: font-size 0.12s ease; }
+    .rec-prompter-edit { width: 100%; background: #070b14; color: #f8fafc; border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 10px; padding: 12px; font-family: inherit; font-size: 15px; line-height: 1.75; resize: vertical; min-height: 130px; }
+
+    /* Smart Silence Removal Bar */
+    .rec-smart-audio-bar { background: linear-gradient(90deg, rgba(16, 185, 129, 0.10), rgba(56, 189, 248, 0.08)); border: 1px solid rgba(16, 185, 129, 0.32); border-radius: 10px; padding: 8px 11px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+    /* Unified 3-Track NLE Timeline Canvas */
+    .rec-wave-wrap { position: relative; background: #070b13; border: 1px solid rgba(56, 189, 248, 0.28); border-radius: 10px; padding: 6px; display: flex; flex-direction: column; gap: 6px; }
+    .rec-wave-canvas { width: 100%; height: 210px; display: block; cursor: crosshair; border-radius: 7px; touch-action: none; }
+    .rec-nle-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 4px 6px; background: #0c1322; border-radius: 8px; border: 1px solid rgba(255,255,255,0.07); }
+
+    /* Broadcast 3-Bus Smart Audio Mixer & Clip Inspector */
+    .rec-mixer-box { background: linear-gradient(180deg, rgba(15, 23, 42, 0.95), rgba(9, 13, 22, 0.95)); border: 1px solid rgba(56, 189, 248, 0.30); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 9px; }
+    .rec-mixer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 8px; align-items: end; }
+    .rec-clip-inspector { background: rgba(245, 183, 0, 0.07); border: 1px solid rgba(245, 183, 0, 0.28); border-radius: 8px; padding: 7px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 11.5px; }
+
+    /* Master Multi-Slide Global BGM Timeline */
+    .rec-master-bgm-box { background: #0b111e; border: 1px solid rgba(245, 183, 0, 0.30); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .rec-master-tl-canvas { width: 100%; height: 118px; display: block; background: #070b13; border: 1px solid rgba(255,255,255,0.12); border-radius: 9px; cursor: ew-resize; touch-action: none; }
+    .rec-bgm-controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; align-items: end; }
+
     .rec-markers-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .rec-marker-chip { background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.45); color: #fca5a5; border-radius: 999px; padding: 3px 9px; font-size: 11px; cursor: pointer; font-family: inherit; }
     .rec-marker-chip:hover { background: rgba(239, 68, 68, 0.3); }
-    .rec-punch-box { background: rgba(245, 183, 0, 0.06); border: 1px solid rgba(245, 183, 0, 0.25); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+    .rec-punch-box { background: linear-gradient(90deg, rgba(245, 183, 0, 0.09), rgba(239, 68, 68, 0.07)); border: 1px solid rgba(245, 183, 0, 0.38); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
     .rec-takes-list { display: flex; flex-direction: column; gap: 8px; }
-    .rec-take-row { background: #0e1422; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 9px 11px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .rec-take-row { background: #0e1422; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 8px 11px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .rec-take-row.active { border-color: #10b981; background: rgba(16, 185, 129, 0.08); }
     .rec-input { background: #090d16; color: #f8fafc; border: 1px solid rgba(255,255,255,0.14); border-radius: 7px; padding: 4px 8px; font-family: inherit; font-size: 12px; }
     .rec-stitch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
@@ -176,6 +274,7 @@ export function createRecordingStudioModal(opts = {}) {
   const getActiveStepIndex = opts.getActiveStepIndex || (() => 0);
   const onSelectSlide = opts.onSelectSlide || (() => {});
   const onManifestUpdated = opts.onManifestUpdated || (() => {});
+  const onUpdateSlideScript = opts.onUpdateSlideScript || null;
 
   const st = {
     open: false,
@@ -184,7 +283,8 @@ export function createRecordingStudioModal(opts = {}) {
     selectedTakeId: null,
     cursorSec: 0,
     rangeEndSec: 2,
-    punchMode: "from_cursor",
+    punchMode: "insert_at_playhead",
+    punchMatchVoice: true,
     recordVideo: false,
     countdownSec: 2,
     isRecording: false,
@@ -203,14 +303,56 @@ export function createRecordingStudioModal(opts = {}) {
     statusKind: "info",
     busyExport: false,
     busyThumb: false,
+    busySilenceCut: false,
+    busyTelemetry: false,
+    busyBakeMix: false,
     playheadSec: 0,
     builtinBgm: [],
+    builtinSfx: [],
     audioAssets: [],
     lastThumb: null,
+    // Big Active Teleprompter State
+    bigPrompterActive: false,
+    prompterFontSize: 34,
+    prompterSpeed: 1.0,
+    prompterVoiceSync: true,
+    prompterMirror: false,
+    prompterAutoScrolling: false,
+    prompterEditingScript: false,
+    prompterRaf: 0,
+    currentRmsLevel: 0,
+    // Per-Take Multi-Track NLE Timeline State
+    nleTool: "select", // "select" | "razor"
+    nleTimeline: null,
+    nleSelectedTrack: "voice",
+    nleSelectedClipId: null,
+    nleUndoStack: [],
+    nleDirty: false,
+    nleSaveTimer: 0,
+    nleDrag: null,
+    nlePreviewPlaying: false,
+    nlePreviewRaf: 0,
+    nlePreviewNodes: [],
+    // Master Global BGM Timeline State
+    bgmStartSec: 0,
+    bgmEndSec: 0,
+    bgmOffsetSec: 0,
+    bgmFadeInSec: 1.5,
+    bgmFadeOutSec: 1.8,
+    bgmVolumePct: 20,
+    bgmDuckingPct: 65,
+    bgmVocalCarveDb: -4.5,
+    bgmDuckProfile: "smooth_podcast",
+    bgmPreviewPlaying: false,
+    bgmPreviewAudio: null,
+    bgmPreviewRaf: 0,
+    bgmPreviewHeadSec: 0,
+    masterDragKind: null,
   };
 
   let backdrop = null;
   let dom = {};
+  let keydownBound = false;
 
   function buildDom() {
     if (backdrop) return;
@@ -225,17 +367,97 @@ export function createRecordingStudioModal(opts = {}) {
     backdrop.innerHTML = `
       <div class="rec-modal-card">
         <div class="rec-modal-head">
-          <h3 id="recStudioTitle">🎬 استودیو ضبط اسلایدها، اصلاح خطا (Punch-In) و مونتاژ نهایی</h3>
+          <h3 id="recStudioTitle">🎬 استودیو یکپارچه ضبط، تدوین سه‌لایه (NLE)، درج زنده صدا در تایم‌لاین و میکسر هوشمند</h3>
           <div class="rec-head-meta">
+            <button id="recBtnToggleBigPrompter" type="button" class="rec-btn rec-btn-cyan" title="باز کردن تله‌پرامپتر بزرگ استودیویی (میانبر: P)">📜 حالت پرامپت فعال [P]</button>
             <span id="recCoveragePill" class="rec-pill">۰ از ۰ اسلاید</span>
             <span id="recDurationPill" class="rec-pill ok mono-num" dir="ltr">00:00.0</span>
             <button id="recBtnClose" type="button" class="rec-btn">بستن ✕</button>
           </div>
         </div>
+
+        <!-- Rich NLE Keyboard Shortcuts Guide Bar -->
+        <div id="recShortcutBar" class="rec-shortcut-bar" aria-label="میانبرهای کیبورد تدوینگر">
+          <strong style="color:#fcd34d;">⌨ میانبرهای سریع ادیت:</strong>
+          <span class="rec-kbd-chip"><kbd>Space</kbd> پخش/مکث میکس</span>
+          <span class="rec-kbd-chip"><kbd>I</kbd> ضبط و درج فوری صدا در مکان‌نما</span>
+          <span class="rec-kbd-chip"><kbd>C</kbd>/<kbd>S</kbd> برش در مکان‌نما</span>
+          <span class="rec-kbd-chip"><kbd>[</kbd> <kbd>]</kbd> بازه انتخاب In/Out</span>
+          <span class="rec-kbd-chip"><kbd>X</kbd> حذف بازه [In..Out]</span>
+          <span class="rec-kbd-chip"><kbd>Del</kbd> حذف کلیپ انتخابی</span>
+          <span class="rec-kbd-chip"><kbd>←</kbd> <kbd>→</kbd> حرکت مکان‌نما</span>
+          <span class="rec-kbd-chip"><kbd>M</kbd> علامت خطا</span>
+          <span class="rec-kbd-chip"><kbd>A</kbd> حذف هوشمند مکث</span>
+          <span class="rec-kbd-chip"><kbd>P</kbd> تله‌پرامپتر</span>
+          <span class="rec-kbd-chip"><kbd>Ctrl+Z</kbd> واگرد</span>
+        </div>
+
         <div class="rec-modal-body">
           <aside id="recSlidesRail" class="rec-slides-rail" aria-label="اسلایدها"></aside>
           <section class="rec-workspace">
             <div id="recStatusBanner" class="rec-status-msg hidden"></div>
+
+            <!-- 0. Active Big Studio Teleprompter Mode -->
+            <div id="recBigPrompterPanel" class="rec-prompter-panel hidden">
+              <div class="rec-box-head">
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                  <h4 style="color:#7dd3fc;font-size:14.5px;">📜 تله‌پرامپتر بزرگ استودیو — خوانش راحت اسلاید به اسلاید</h4>
+                  <span id="recPrompterSlideBadge" class="rec-pill cyan">اسلاید ۱</span>
+                  <span id="recPrompterWordStats" class="rec-pill">۰ کلمه · ~۰ ثانیه</span>
+                </div>
+                <div class="rec-toolbar">
+                  <label style="font-size:11.5px;display:inline-flex;align-items:center;gap:4px;">
+                    قلم:
+                    <input id="recPrompterFontRange" type="range" min="22" max="62" step="2" value="34" style="width:78px;">
+                    <span id="recPrompterFontVal" class="mono-num">34px</span>
+                  </label>
+                  <label style="font-size:11.5px;display:inline-flex;align-items:center;gap:4px;">
+                    سرعت:
+                    <select id="recPrompterSpeedSel" class="rec-input">
+                      <option value="0.6">0.6× (آرام)</option>
+                      <option value="0.85">0.85×</option>
+                      <option value="1" selected>1.0× (استاندارد)</option>
+                      <option value="1.25">1.25× (تند)</option>
+                      <option value="1.6">1.6× (سریع)</option>
+                    </select>
+                  </label>
+                  <label style="font-size:11.5px;display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+                    <input id="recPrompterVoiceSync" type="checkbox" checked>
+                    <span>🎙️ اسکرول هوشمند با صدا</span>
+                  </label>
+                  <label style="font-size:11.5px;display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+                    <input id="recPrompterMirror" type="checkbox">
+                    <span>🪞 آینه</span>
+                  </label>
+                  <button id="recBtnPrompterEditScript" type="button" class="rec-btn">✎ ویرایش متن اسلاید</button>
+                </div>
+              </div>
+
+              <div id="recPrompterViewport" class="rec-prompter-viewport">
+                <div class="rec-prompter-focus-band" aria-hidden="true"></div>
+                <div id="recPrompterText" class="rec-prompter-text" style="font-size:34px;"></div>
+              </div>
+
+              <div id="recPrompterEditWrap" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+                <textarea id="recPrompterTextarea" class="rec-prompter-edit" placeholder="متن گفتار (تله‌پرامپتر) این اسلاید را اینجا بنویسید یا ویرایش کنید..."></textarea>
+                <div class="rec-toolbar" style="justify-content:flex-end;">
+                  <button id="recBtnPrompterCancelEdit" type="button" class="rec-btn">انصراف</button>
+                  <button id="recBtnPrompterSaveEdit" type="button" class="rec-btn rec-btn-amber">💾 ذخیره متن در اسلاید</button>
+                </div>
+              </div>
+
+              <div class="rec-toolbar" style="justify-content:space-between;">
+                <div class="rec-toolbar">
+                  <button id="recBtnPrompterPrevSlide" type="button" class="rec-btn">⏮ اسلاید قبلی</button>
+                  <button id="recBtnPrompterRecord" type="button" class="rec-btn rec-btn-danger">● شروع ضبط با پرامپت [R]</button>
+                  <button id="recBtnPrompterNextSlide" type="button" class="rec-btn rec-btn-good">⏭ اسلاید بعدی</button>
+                </div>
+                <div class="rec-toolbar">
+                  <button id="recBtnPrompterScrollToggle" type="button" class="rec-btn">▶ اسکرول تمرین</button>
+                  <button id="recBtnPrompterResetTop" type="button" class="rec-btn">⤒ ابتدای متن</button>
+                </div>
+              </div>
+            </div>
 
             <!-- 1. Live Per-Slide Recorder -->
             <div class="rec-box">
@@ -252,75 +474,257 @@ export function createRecordingStudioModal(opts = {}) {
                     <option value="3">۳ ثانیه شمارش</option>
                   </select>
                   <label class="rec-btn" style="cursor:pointer;">
-                    📁 آپلود فایل
+                    📁 آپلود فایل برداشت
                     <input id="recUploadFile" type="file" accept="audio/*,video/*" style="display:none;">
                   </label>
                 </div>
               </div>
-              <div id="recSlideScriptCue" class="rec-script-cue"></div>
+              <div id="recSlideScriptCue" class="rec-script-cue" title="برای باز کردن تله‌پرامپتر بزرگ کلیک کنید" style="cursor:pointer;"></div>
               <div class="rec-toolbar">
-                <button id="recBtnStartStop" type="button" class="rec-btn rec-btn-danger">● شروع ضبط این اسلاید</button>
-                <button id="recBtnFlagMistake" type="button" class="rec-btn" disabled title="در هنگام تپق یا خطا کلیک کنید تا زمانش علامت‌گذاری شود">🚩 علامت خطا (این لحظه)</button>
+                <button id="recBtnStartStop" type="button" class="rec-btn rec-btn-danger">● شروع ضبط این اسلاید [R]</button>
+                <button id="recBtnFlagMistake" type="button" class="rec-btn" disabled title="در هنگام تپق یا خطا کلید M یا این دکمه را بزنید">🚩 علامت خطا [M]</button>
                 <span id="recLiveTimer" class="rec-pill mono-num" dir="ltr">00:00.0</span>
                 <div class="rec-vu-track"><div id="recVuFill" class="rec-vu-fill"></div></div>
                 <video id="recCamLivePreview" class="rec-cam-preview hidden" muted playsinline autoplay></video>
               </div>
             </div>
 
-            <!-- 2. Waveform, Playback & Mistake Punch-In Editor -->
+            <!-- 2. Unified Multi-Track NLE Timeline Editor + Live On-Timeline Voice Insert + 3-Bus Smart Mixer -->
             <div class="rec-box">
               <div class="rec-box-head">
-                <h4>ویرایشگر موج صدا و اصلاح سریع خطا (Mistake Punch-In)</h4>
+                <h4>🎞️ میز تدوین یکپارچه سه‌لایه (NLE)، کات و حذف، درج زنده صدا در مکان‌نما و میکسر هوشمند</h4>
                 <div class="rec-toolbar">
-                  <button id="recBtnPlayTake" type="button" class="rec-btn" disabled>▶ پخش برداشت</button>
+                  <button id="recBtnPlayNleMix" type="button" class="rec-btn rec-btn-cyan" disabled title="پخش هم‌زمان گفتار تدوین‌شده + موزیک + افکت با داکینگ زنده (Space)">▶ پخش میکس زنده سه‌لایه [Space]</button>
+                  <button id="recBtnPlayTake" type="button" class="rec-btn" disabled title="پخش فایل مدیای فعلی">▶ پخش فایل</button>
                   <span id="recCursorReadout" class="rec-pill mono-num" dir="ltr">مکان‌نما: 00:00.0</span>
                 </div>
               </div>
-              <div class="rec-wave-wrap">
-                <canvas id="recWaveCanvas" class="rec-wave-canvas" width="840" height="92"></canvas>
+
+              <!-- Smart Adaptive Silence Removal & Audio Intelligence Bar -->
+              <div class="rec-smart-audio-bar">
+                <div class="rec-toolbar">
+                  <strong style="font-size:12px;color:#6ee7b7;">✂ حذف هوشمند مکث‌ها [A]:</strong>
+                  <select id="recSilencePreset" class="rec-input" title="حساسیت و سبک حذف مکث‌ها">
+                    <option value="balanced" selected>⚖️ استاندارد یوتیوب (مکث‌های > ۰.۴۵ث · پدینگ نرم)</option>
+                    <option value="natural">🌿 طبیعی پادکستی (حفظ تنفس‌ها · مکث‌های > ۰.۶۵ث)</option>
+                    <option value="youtube_fast">⚡ ریتم تند وایرال (مکث‌های > ۰.۳۴ث · پرانرژی)</option>
+                  </select>
+                  <button id="recBtnAutoTrimSilence" type="button" class="rec-btn rec-btn-good" disabled>✂ حذف هوشمند مکث‌ها [A]</button>
+                </div>
+                <div class="rec-toolbar">
+                  <button id="recBtnAnalyzeTelemetry" type="button" class="rec-btn" disabled title="اندازه‌گیری بلندی LUFS، نویز کف و پیشنهاد پریست صدا">📊 آنالیز کیفیت صدا (LUFS)</button>
+                  <button id="recBtnRevertRaw" type="button" class="rec-btn hidden" title="بازگردانی فوری برداشت به فایل خام اولیه">↩ بازگردانی به ضبط خام اولیه</button>
+                </div>
               </div>
+
+              <!-- Unified 3-Track NLE Timeline Canvas & Editing Tools -->
+              <div class="rec-wave-wrap">
+                <div class="rec-nle-toolbar">
+                  <div class="rec-toolbar">
+                    <button id="recBtnToolSelect" type="button" class="rec-btn active" title="ابزار انتخاب، حرکت و تغییر طول کلیپ (V)">🖱 انتخاب / حرکت [V]</button>
+                    <button id="recBtnToolRazor" type="button" class="rec-btn" title="ابزار تیغ برش روی هر کلیپ با کلیک (C)">🪒 تیغ برش [C]</button>
+                    <button id="recBtnSplitPlayhead" type="button" class="rec-btn" disabled title="برش کلیپ در محل مکان‌نما (S)">✂ برش در مکان‌نما [S]</button>
+                    <button id="recBtnSetIn" type="button" class="rec-btn" disabled title="تنظیم شروع بازه انتخابی در مکان‌نما ([)">[ شروع بازه</button>
+                    <button id="recBtnSetOut" type="button" class="rec-btn" disabled title="تنظیم پایان بازه انتخابی در مکان‌نما (])">] پایان بازه</button>
+                    <button id="recBtnCutRange" type="button" class="rec-btn rec-btn-danger" disabled title="کات و حذف کامل بازه انتخابی [In..Out] و چسباندن خودکار ادامه صدا (X)">✂ حذف بازه [In..Out] [X]</button>
+                    <button id="recBtnDeleteClip" type="button" class="rec-btn" disabled title="حذف کلیپ انتخاب‌شده با بستن خودکار فاصله (Delete)">🗑 حذف کلیپ [Del]</button>
+                    <button id="recBtnUndoNle" type="button" class="rec-btn" disabled title="واگرد آخرین تغییر تایم‌لاین (Ctrl+Z)">↶ واگرد [Ctrl+Z]</button>
+                  </div>
+                  <div class="rec-toolbar">
+                    <span id="recNleStatusBadge" class="rec-pill cyan">۳ لایه: V1 گفتار · A2 موزیک · A3 افکت</span>
+                  </div>
+                </div>
+
+                <canvas id="recWaveCanvas" class="rec-wave-canvas" width="960" height="210" title="تایم‌لاین سه‌لایه: V1 گفتار/ویدیو · A2 موزیک پس‌زمینه · A3 افکت صوتی (کلیک=مکان‌نما، درگ=جابه‌جایی/برش، تیغ C=کات)"></canvas>
+              </div>
+
+              <!-- Live On-Timeline Voice Recording & Instant Splice Bar -->
+              <div id="recPunchBox" class="rec-punch-box">
+                <div class="rec-toolbar" style="justify-content:space-between;">
+                  <strong style="font-size:12.5px;color:#fcd34d;">🎙️ حین ادیت می‌خواهید همین لحظه در مکان‌نما صدای جدیدی ضبط و اضافه کنید؟ (درج طبیعی با تطبیق خودکار صدا + کراس‌فید نرم):</strong>
+                  <label style="font-size:11.5px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;" title="هم‌ترازی خودکار بلندی و رنگ صدای جدید با صدای قبلی و کراس‌فید سینوسی بدون تقه">
+                    <input id="recPunchMatchVoice" type="checkbox" checked>
+                    <span style="color:#6ee7b7;font-weight:700;">🎚 تطبیق خودکار تراز و رنگ صدا + کراس‌فید نرم</span>
+                  </label>
+                </div>
+                <div class="rec-toolbar">
+                  <label style="font-size:11.5px;display:flex;align-items:center;gap:5px;">
+                    حالت درج در تایم‌لاین:
+                    <select id="recPunchModeSel" class="rec-input">
+                      <option value="insert_at_playhead" selected>➕ درج صدای جدید در مکان‌نما (Split & Ripple Insert — بدون حذف ادامه صحبت)</option>
+                      <option value="replace_range">🔁 جایگزینی فقط بازه انتخابی [In..Out] با صدای جدید (Replace Range)</option>
+                      <option value="from_cursor">⏭ جایگزینی از مکان‌نما تا انتهای اسلاید (Overwrite From Cursor)</option>
+                    </select>
+                  </label>
+                  <label style="font-size:11.5px;display:flex;align-items:center;gap:4px;">
+                    نقطه درج / شروع [In]:
+                    <input id="recPunchStartInp" type="number" dir="ltr" step="0.1" min="0" value="0" class="rec-input" style="width:72px;">
+                  </label>
+                  <label id="recPunchEndWrap" class="hidden" style="font-size:11.5px;display:flex;align-items:center;gap:4px;">
+                    پایان بازه [Out]:
+                    <input id="recPunchEndInp" type="number" dir="ltr" step="0.1" min="0.2" value="2" class="rec-input" style="width:72px;">
+                  </label>
+                  <button id="recBtnPunchIn" type="button" class="rec-btn rec-btn-amber" disabled>● ضبط و درج فوری صدا در مکان‌نما [I]</button>
+                </div>
+              </div>
+
+              <!-- Broadcast 3-Bus Smart Audio Mixer & SFX/BGM Layer Controls -->
+              <div class="rec-mixer-box">
+                <div class="rec-box-head">
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <strong style="font-size:12.5px;color:#7dd3fc;">🎛️ میکسر هوشمند سه‌لایه (ترکیب حرفه‌ای صدای اصلی گوینده + افکت صوتی + موزیک پس‌زمینه):</strong>
+                    <span class="rec-pill ok">Voice-First LUFS + Vocal-Pocket EQ + Sidechain Auto-Duck</span>
+                  </div>
+                  <div class="rec-toolbar">
+                    <select id="recNleBgmSelect" class="rec-input" title="انتخاب موزیک برای لایه A2 این اسلاید">
+                      <option value="">🎵 انتخاب موزیک اسلاید...</option>
+                    </select>
+                    <button id="recBtnAddNleBgm" type="button" class="rec-btn" disabled>+ افزودن موزیک (A2)</button>
+                    <select id="recNleSfxSelect" class="rec-input" title="انتخاب افکت صوتی برای درج در مکان‌نما (A3)">
+                      <option value="">⚡ انتخاب افکت صوتی...</option>
+                    </select>
+                    <button id="recBtnAddNleSfx" type="button" class="rec-btn" disabled>+ درج افکت در مکان‌نما (A3)</button>
+                    <label class="rec-btn" style="cursor:pointer;" title="آپلود افکت صوتی یا موزیک دلخواه">
+                      📁 آپلود افکت/صدا
+                      <input id="recUploadSfxInput" type="file" accept="audio/*" style="display:none;">
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Selected Clip Inspector -->
+                <div id="recClipInspector" class="rec-clip-inspector">
+                  <span id="recClipInspectorTitle" style="color:#fcd34d;font-weight:700;">کلیپ انتخابی: گفتار اصلی (V1)</span>
+                  <div class="rec-toolbar">
+                    <label style="display:inline-flex;align-items:center;gap:4px;">
+                      بلندی کلیپ:
+                      <input id="recClipVolRange" type="range" min="5" max="150" step="5" value="100" style="width:74px;">
+                      <span id="recClipVolVal" class="mono-num">100%</span>
+                    </label>
+                    <label style="display:inline-flex;align-items:center;gap:4px;">
+                      Fade-In:
+                      <input id="recClipFadeInInp" type="number" dir="ltr" min="0" max="10" step="0.05" value="0.02" class="rec-input" style="width:58px;">
+                    </label>
+                    <label style="display:inline-flex;align-items:center;gap:4px;">
+                      Fade-Out:
+                      <input id="recClipFadeOutInp" type="number" dir="ltr" min="0" max="10" step="0.05" value="0.04" class="rec-input" style="width:58px;">
+                    </label>
+                    <label id="recClipDuckWrap" class="hidden" style="display:inline-flex;align-items:center;gap:4px;">
+                      داکینگ زیر کلام:
+                      <input id="recClipDuckRange" type="range" min="0" max="90" step="5" value="68" style="width:68px;">
+                      <span id="recClipDuckVal" class="mono-num">68%</span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- 3-Bus Smart Mixing Parameters -->
+                <div class="rec-mixer-grid">
+                  <label style="font-size:11.5px;display:flex;flex-direction:column;gap:4px;">
+                    <span>🎙️ قدرت صدای اصلی گوینده: <strong id="recMixVoiceGainVal" class="mono-num">105%</strong></span>
+                    <input id="recMixVoiceGain" type="range" min="75" max="155" step="5" value="105">
+                  </label>
+                  <label style="font-size:11.5px;display:flex;flex-direction:column;gap:4px;" title="ایجاد حفره هوشمند در فرکانس ۱.۸۵ کیلوهرتز موزیک تا صدای گوینده کاملاً شفاف و جلو بماند">
+                    <span>🎵 حفره فرکانسی کلام در موزیک (1.85kHz): <strong id="recMixVocalCarveVal" class="mono-num">-4.5 dB</strong></span>
+                    <input id="recMixVocalCarve" type="range" min="-9" max="0" step="0.5" value="-4.5">
+                  </label>
+                  <label style="font-size:11.5px;display:flex;flex-direction:column;gap:4px;">
+                    <span>📉 پروفایل داکینگ هوشمند زیر کلام</span>
+                    <select id="recMixDuckProfile" class="rec-input">
+                      <option value="smooth_podcast" selected>📻 پادکستی نرم (حمله ۲۴ms · رهاسازی ۸۲۰ms)</option>
+                      <option value="fast_youtube">⚡ یوتیوبی سریع (حمله ۱۴ms · رهاسازی ۵۲۰ms)</option>
+                      <option value="cinematic_slow">🎬 سینمایی آرام (حمله ۴۵ms · رهاسازی ۱۱۵۰ms)</option>
+                    </select>
+                  </label>
+                  <label style="font-size:11.5px;display:flex;flex-direction:column;gap:4px;">
+                    <span>⚡ تراز کل افکت‌های صوتی (SFX Bus): <strong id="recMixSfxGainVal" class="mono-num">65%</strong></span>
+                    <input id="recMixSfxGain" type="range" min="20" max="120" step="5" value="65">
+                  </label>
+                </div>
+
+                <div class="rec-toolbar" style="justify-content:space-between;">
+                  <label style="font-size:11.5px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+                    <input id="recMixSfxSmartDuck" type="checkbox" checked>
+                    <span>🛡️ نرم‌کننده تیزی افکت (2.2kHz Tamer) + کاهش خودکار افکت هنگام صحبت گوینده (SFX Auto-Duck)</span>
+                  </label>
+                  <button id="recBtnBakeSlideMix" type="button" class="rec-btn rec-btn-amber" disabled>🎬 اعمال و پخت میکس سه‌لایه این اسلاید (FFmpeg)</button>
+                </div>
+              </div>
+
               <div id="recMediaPlayerWrap" class="hidden">
                 <audio id="recAudioPlayer" controls style="width:100%;height:34px;"></audio>
                 <video id="recVideoPlayer" controls class="hidden" style="width:100%;max-height:220px;border-radius:8px;background:#000;"></video>
               </div>
               <div id="recMarkersRow" class="rec-markers-row"></div>
-              <div id="recPunchBox" class="rec-punch-box">
-                <div class="rec-toolbar" style="justify-content:space-between;">
-                  <strong style="font-size:12.5px;color:#fcd34d;">🔁 وسط ضبط اشتباه گفتید؟ دقیقاً از روی نمودار بالا جای خطا را بزنید و اصلاحش را ضبط کنید (FFmpeg خودکار وصله می‌زند):</strong>
-                </div>
-                <div class="rec-toolbar">
-                  <label style="font-size:11.5px;display:flex;align-items:center;gap:5px;">
-                    روش اصلاح:
-                    <select id="recPunchModeSel" class="rec-input">
-                      <option value="from_cursor">از این مکان‌نما تا آخر دوباره بخوان (From Cursor)</option>
-                      <option value="replace_range">فقط همین بازه خطا را جایگزین کن (Replace Range)</option>
-                    </select>
-                  </label>
-                  <label style="font-size:11.5px;display:flex;align-items:center;gap:4px;">
-                    شروع خطا (ثانیه):
-                    <input id="recPunchStartInp" type="number" dir="ltr" step="0.1" min="0" value="0" class="rec-input" style="width:76px;">
-                  </label>
-                  <label id="recPunchEndWrap" class="hidden" style="font-size:11.5px;display:flex;align-items:center;gap:4px;">
-                    پایان خطا (ثانیه):
-                    <input id="recPunchEndInp" type="number" dir="ltr" step="0.1" min="0.2" value="2" class="rec-input" style="width:76px;">
-                  </label>
-                  <button id="recBtnPunchIn" type="button" class="rec-btn rec-btn-amber" disabled>🔁 ضبط اصلاحی از این نقطه</button>
-                </div>
-              </div>
               <div id="recTakesList" class="rec-takes-list"></div>
             </div>
 
-            <!-- 3. Multi-Slide FFmpeg + Chromium Zero-Editor Production Suite -->
+            <!-- 3. Multi-Slide FFmpeg + Master Post-Recording Global BGM Timeline Suite -->
             <div class="rec-box">
               <div class="rec-box-head">
-                <h4>🎬 مونتاژ هوشمند و خروجی نهایی استودیو (بدون نیاز به ادیتور و نرم‌افزار جانبی)</h4>
+                <h4>🎬 تایم‌لاین سراسری پس از ضبط، موزیک پس‌زمینه یکپارچه و خروجی نهایی استودیو</h4>
                 <span id="recStitchSummary" class="rec-pill">۰ بخش فعال آمادهٔ اتصال</span>
+              </div>
+
+              <!-- Master Post-Recording Multi-Slide & Global BGM Timeline Editor -->
+              <div class="rec-master-bgm-box">
+                <div class="rec-box-head">
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <strong style="font-size:13px;color:#fcd34d;">🎵 تایم‌لاین حرفه‌ای موزیک پس‌زمینه سراسری (با حفره فرکانسی کلام + داکینگ سه‌باس):</strong>
+                    <span id="recBgmTimelineBadge" class="rec-pill">کل تایم‌لاین: 00:00.0</span>
+                  </div>
+                  <div class="rec-toolbar">
+                    <label class="rec-btn" style="cursor:pointer;" title="آپلود فایل موزیک دلخواه (MP3/WAV/OGG/M4A)">
+                      📁 آپلود موزیک دلخواه
+                      <input id="recUploadBgmInput" type="file" accept="audio/*" style="display:none;">
+                    </label>
+                    <button id="recBtnPreviewMasterBgm" type="button" class="rec-btn rec-btn-good">▶ پیش‌نمایش زنده موزیک و اسلایدها</button>
+                    <button id="recBtnBgmSpanAll" type="button" class="rec-btn" title="تنظیم موزیک روی کل بازه شروع تا پایان ویدیو">↔ پوشش کل ویدیو</button>
+                  </div>
+                </div>
+
+                <canvas id="recMasterTimelineCanvas" class="rec-master-tl-canvas" width="900" height="118" title="تایم‌لاین سراسری: دستگیره‌های چپ و راست نوار موزیک را بکشید تا جای دقیق شروع، پایان، ورود و خروج موزیک تنظیم شود"></canvas>
+
+                <div class="rec-bgm-controls-grid">
+                  <label style="font-size:11.5px;display:flex;flex-direction:column;gap:4px;grid-column: span 2;">
+                    <span>انتخاب موزیک پس‌زمینه سراسری</span>
+                    <select id="recGlobalBgm" class="rec-input">
+                      <option value="">بدون موزیک سراسری (فقط صدای اسلایدها)</option>
+                    </select>
+                  </label>
+                  <label style="font-size:11.5px;display:flex;flex-direction:column;gap:4px;">
+                    <span>از کجا (شروع در ویدیو · ثانیه)</span>
+                    <input id="recBgmStartSec" type="number" dir="ltr" min="0" step="0.5" value="0" class="rec-input">
+                  </label>
+                  <label style="font-size:11.5px;display:flex;flex-direction:column;gap:4px;">
+                    <span>تا کجا (پایان در ویدیو · ۰=تا آخر)</span>
+                    <input id="recBgmEndSec" type="number" dir="ltr" min="0" step="0.5" value="0" class="rec-input">
+                  </label>
+                  <label style="font-size:11.5px;display:flex;flex-direction:column;gap:4px;">
+                    <span>ورود نرم (Fade-In ثانیه)</span>
+                    <input id="recBgmFadeInSec" type="number" dir="ltr" min="0" max="15" step="0.2" value="1.5" class="rec-input">
+                  </label>
+                  <label style="font-size:11.5px;display:flex;flex-direction:column;gap:4px;">
+                    <span>خروج نرم (Fade-Out ثانیه)</span>
+                    <input id="recBgmFadeOutSec" type="number" dir="ltr" min="0" max="15" step="0.2" value="1.8" class="rec-input">
+                  </label>
+                  <label style="font-size:11.5px;display:flex;flex-direction:column;gap:4px;">
+                    <span>آفست شروع از فایل موزیک (ثانیه)</span>
+                    <input id="recBgmOffsetSec" type="number" dir="ltr" min="0" step="0.5" value="0" class="rec-input">
+                  </label>
+                  <label style="font-size:11.5px;display:flex;flex-direction:column;gap:4px;">
+                    <span>بلندی موزیک: <strong id="recBgmVolVal" class="mono-num">20%</strong></span>
+                    <input id="recBgmVolume" type="range" min="4" max="80" step="2" value="20">
+                  </label>
+                  <label style="font-size:11.5px;display:flex;flex-direction:column;gap:4px;">
+                    <span>کاهش زیر صدای گوینده (Ducking): <strong id="recBgmDuckVal" class="mono-num">65%</strong></span>
+                    <input id="recBgmDucking" type="range" min="0" max="90" step="5" value="65">
+                  </label>
+                </div>
               </div>
 
               <div class="rec-recipes-row" aria-label="پریست‌های سریع یک‌کلیک">
                 <span style="font-size:12px;color:#fcd34d;font-weight:700;">⚡ دستور پخت فوری:</span>
                 <button id="recRecipeYoutube" type="button" class="rec-recipe-btn active">🎬 ویدیوی کامل یوتیوب (16:9)</button>
-                <button id="recRecipeShorts" type="button" class="rec-recipe-btn">📱 شورتس / ریلز (9:16)</button>
+                <button id="recRecipeShorts" type="button" class="rec-recipe-btn">📱 شورتس / ریلز عمودی (9:16)</button>
                 <button id="recRecipePodcast" type="button" class="rec-recipe-btn">🎙️ پادکست کامل (صدا + مستر)</button>
               </div>
 
@@ -361,12 +765,6 @@ export function createRecordingStudioModal(opts = {}) {
                     <option value="shorts-bold">🔥 زیرنویس درشت وایرال شورتس</option>
                     <option value="minimal">✨ زیرنویس مینیمال</option>
                     <option value="none">بدون زیرنویس چسبیده</option>
-                  </select>
-                </label>
-                <label style="font-size:12px;display:flex;flex-direction:column;gap:4px;">
-                  <span>موزیک پس‌زمینه سراسری (با کاهش خودکار زیر صدا)</span>
-                  <select id="recGlobalBgm" class="rec-input">
-                    <option value="">بدون موزیک سراسری (فقط موزیک تایم‌لاین)</option>
                   </select>
                 </label>
                 <label style="font-size:12px;display:flex;flex-direction:column;gap:4px;">
@@ -425,7 +823,7 @@ export function createRecordingStudioModal(opts = {}) {
               <div class="rec-toolbar" style="justify-content:space-between;">
                 <label style="font-size:12px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
                   <input id="recExportNorm" type="checkbox" checked>
-                  <span>هم‌ترازی استاندارد بلندی صدا (Loudnorm EBU R128 · -16 LUFS)</span>
+                  <span>هم‌ترازی استاندارد بلندی صدا (Voice-First EBU R128 · -16 LUFS)</span>
                 </label>
                 <div class="rec-toolbar">
                   <button id="recBtnShowChapters" type="button" class="rec-btn" title="تولید خودکار فصل‌بندی زمانی یوتیوب و امتیاز نگهداشت مخاطب">📑 فصل‌بندی و سئوی یوتیوب</button>
@@ -452,6 +850,28 @@ export function createRecordingStudioModal(opts = {}) {
 
     dom = {
       btnClose: backdrop.querySelector("#recBtnClose"),
+      btnToggleBigPrompter: backdrop.querySelector("#recBtnToggleBigPrompter"),
+      bigPrompterPanel: backdrop.querySelector("#recBigPrompterPanel"),
+      prompterSlideBadge: backdrop.querySelector("#recPrompterSlideBadge"),
+      prompterWordStats: backdrop.querySelector("#recPrompterWordStats"),
+      prompterFontRange: backdrop.querySelector("#recPrompterFontRange"),
+      prompterFontVal: backdrop.querySelector("#recPrompterFontVal"),
+      prompterSpeedSel: backdrop.querySelector("#recPrompterSpeedSel"),
+      prompterVoiceSync: backdrop.querySelector("#recPrompterVoiceSync"),
+      prompterMirror: backdrop.querySelector("#recPrompterMirror"),
+      btnPrompterEditScript: backdrop.querySelector("#recBtnPrompterEditScript"),
+      prompterViewport: backdrop.querySelector("#recPrompterViewport"),
+      prompterText: backdrop.querySelector("#recPrompterText"),
+      prompterEditWrap: backdrop.querySelector("#recPrompterEditWrap"),
+      prompterTextarea: backdrop.querySelector("#recPrompterTextarea"),
+      btnPrompterCancelEdit: backdrop.querySelector("#recBtnPrompterCancelEdit"),
+      btnPrompterSaveEdit: backdrop.querySelector("#recBtnPrompterSaveEdit"),
+      btnPrompterPrevSlide: backdrop.querySelector("#recBtnPrompterPrevSlide"),
+      btnPrompterRecord: backdrop.querySelector("#recBtnPrompterRecord"),
+      btnPrompterNextSlide: backdrop.querySelector("#recBtnPrompterNextSlide"),
+      btnPrompterScrollToggle: backdrop.querySelector("#recBtnPrompterScrollToggle"),
+      btnPrompterResetTop: backdrop.querySelector("#recBtnPrompterResetTop"),
+
       coveragePill: backdrop.querySelector("#recCoveragePill"),
       durationPill: backdrop.querySelector("#recDurationPill"),
       slidesRail: backdrop.querySelector("#recSlidesRail"),
@@ -466,20 +886,82 @@ export function createRecordingStudioModal(opts = {}) {
       liveTimer: backdrop.querySelector("#recLiveTimer"),
       vuFill: backdrop.querySelector("#recVuFill"),
       camLivePreview: backdrop.querySelector("#recCamLivePreview"),
+      btnPlayNleMix: backdrop.querySelector("#recBtnPlayNleMix"),
       btnPlayTake: backdrop.querySelector("#recBtnPlayTake"),
       cursorReadout: backdrop.querySelector("#recCursorReadout"),
+      silencePreset: backdrop.querySelector("#recSilencePreset"),
+      btnAutoTrimSilence: backdrop.querySelector("#recBtnAutoTrimSilence"),
+      btnAnalyzeTelemetry: backdrop.querySelector("#recBtnAnalyzeTelemetry"),
+      btnRevertRaw: backdrop.querySelector("#recBtnRevertRaw"),
+
+      // NLE Toolbar & Canvas
+      btnToolSelect: backdrop.querySelector("#recBtnToolSelect"),
+      btnToolRazor: backdrop.querySelector("#recBtnToolRazor"),
+      btnSplitPlayhead: backdrop.querySelector("#recBtnSplitPlayhead"),
+      btnSetIn: backdrop.querySelector("#recBtnSetIn"),
+      btnSetOut: backdrop.querySelector("#recBtnSetOut"),
+      btnCutRange: backdrop.querySelector("#recBtnCutRange"),
+      btnDeleteClip: backdrop.querySelector("#recBtnDeleteClip"),
+      btnUndoNle: backdrop.querySelector("#recBtnUndoNle"),
+      nleStatusBadge: backdrop.querySelector("#recNleStatusBadge"),
       waveCanvas: backdrop.querySelector("#recWaveCanvas"),
-      mediaPlayerWrap: backdrop.querySelector("#recMediaPlayerWrap"),
-      audioPlayer: backdrop.querySelector("#recAudioPlayer"),
-      videoPlayer: backdrop.querySelector("#recVideoPlayer"),
-      markersRow: backdrop.querySelector("#recMarkersRow"),
+
+      // Live Voice Insert / Punch-In
+      punchMatchVoice: backdrop.querySelector("#recPunchMatchVoice"),
       punchModeSel: backdrop.querySelector("#recPunchModeSel"),
       punchStartInp: backdrop.querySelector("#recPunchStartInp"),
       punchEndWrap: backdrop.querySelector("#recPunchEndWrap"),
       punchEndInp: backdrop.querySelector("#recPunchEndInp"),
       btnPunchIn: backdrop.querySelector("#recBtnPunchIn"),
+
+      // 3-Bus Smart Audio Mixer & Clip Inspector
+      nleBgmSelect: backdrop.querySelector("#recNleBgmSelect"),
+      btnAddNleBgm: backdrop.querySelector("#recBtnAddNleBgm"),
+      nleSfxSelect: backdrop.querySelector("#recNleSfxSelect"),
+      btnAddNleSfx: backdrop.querySelector("#recBtnAddNleSfx"),
+      uploadSfxInput: backdrop.querySelector("#recUploadSfxInput"),
+      clipInspector: backdrop.querySelector("#recClipInspector"),
+      clipInspectorTitle: backdrop.querySelector("#recClipInspectorTitle"),
+      clipVolRange: backdrop.querySelector("#recClipVolRange"),
+      clipVolVal: backdrop.querySelector("#recClipVolVal"),
+      clipFadeInInp: backdrop.querySelector("#recClipFadeInInp"),
+      clipFadeOutInp: backdrop.querySelector("#recClipFadeOutInp"),
+      clipDuckWrap: backdrop.querySelector("#recClipDuckWrap"),
+      clipDuckRange: backdrop.querySelector("#recClipDuckRange"),
+      clipDuckVal: backdrop.querySelector("#recClipDuckVal"),
+      mixVoiceGain: backdrop.querySelector("#recMixVoiceGain"),
+      mixVoiceGainVal: backdrop.querySelector("#recMixVoiceGainVal"),
+      mixVocalCarve: backdrop.querySelector("#recMixVocalCarve"),
+      mixVocalCarveVal: backdrop.querySelector("#recMixVocalCarveVal"),
+      mixDuckProfile: backdrop.querySelector("#recMixDuckProfile"),
+      mixSfxGain: backdrop.querySelector("#recMixSfxGain"),
+      mixSfxGainVal: backdrop.querySelector("#recMixSfxGainVal"),
+      mixSfxSmartDuck: backdrop.querySelector("#recMixSfxSmartDuck"),
+      btnBakeSlideMix: backdrop.querySelector("#recBtnBakeSlideMix"),
+
+      mediaPlayerWrap: backdrop.querySelector("#recMediaPlayerWrap"),
+      audioPlayer: backdrop.querySelector("#recAudioPlayer"),
+      videoPlayer: backdrop.querySelector("#recVideoPlayer"),
+      markersRow: backdrop.querySelector("#recMarkersRow"),
       takesList: backdrop.querySelector("#recTakesList"),
+
       stitchSummary: backdrop.querySelector("#recStitchSummary"),
+      bgmTimelineBadge: backdrop.querySelector("#recBgmTimelineBadge"),
+      uploadBgmInput: backdrop.querySelector("#recUploadBgmInput"),
+      btnPreviewMasterBgm: backdrop.querySelector("#recBtnPreviewMasterBgm"),
+      btnBgmSpanAll: backdrop.querySelector("#recBtnBgmSpanAll"),
+      masterTimelineCanvas: backdrop.querySelector("#recMasterTimelineCanvas"),
+      globalBgm: backdrop.querySelector("#recGlobalBgm"),
+      bgmStartSec: backdrop.querySelector("#recBgmStartSec"),
+      bgmEndSec: backdrop.querySelector("#recBgmEndSec"),
+      bgmFadeInSec: backdrop.querySelector("#recBgmFadeInSec"),
+      bgmFadeOutSec: backdrop.querySelector("#recBgmFadeOutSec"),
+      bgmOffsetSec: backdrop.querySelector("#recBgmOffsetSec"),
+      bgmVolume: backdrop.querySelector("#recBgmVolume"),
+      bgmVolVal: backdrop.querySelector("#recBgmVolVal"),
+      bgmDucking: backdrop.querySelector("#recBgmDucking"),
+      bgmDuckVal: backdrop.querySelector("#recBgmDuckVal"),
+
       recipeYoutube: backdrop.querySelector("#recRecipeYoutube"),
       recipeShorts: backdrop.querySelector("#recRecipeShorts"),
       recipePodcast: backdrop.querySelector("#recRecipePodcast"),
@@ -487,7 +969,6 @@ export function createRecordingStudioModal(opts = {}) {
       cameraMode: backdrop.querySelector("#recCameraMode"),
       voicePreset: backdrop.querySelector("#recVoicePreset"),
       captionStyle: backdrop.querySelector("#recCaptionStyle"),
-      globalBgm: backdrop.querySelector("#recGlobalBgm"),
       exportFormat: backdrop.querySelector("#recExportFormat"),
       videoTransition: backdrop.querySelector("#recVideoTransition"),
       colorGrade: backdrop.querySelector("#recColorGrade"),
@@ -512,12 +993,216 @@ export function createRecordingStudioModal(opts = {}) {
       if (ev.target === backdrop && !st.isRecording) close();
     });
 
+    // Big Active Teleprompter Wiring
+    const toggleBigPrompter = (forceState = null) => {
+      st.bigPrompterActive = forceState != null ? Boolean(forceState) : !st.bigPrompterActive;
+      dom.bigPrompterPanel.classList.toggle("hidden", !st.bigPrompterActive);
+      dom.btnToggleBigPrompter.classList.toggle("active", st.bigPrompterActive);
+      renderPrompterPanel();
+    };
+    dom.btnToggleBigPrompter.addEventListener("click", () => toggleBigPrompter());
+    dom.slideScriptCue.addEventListener("click", () => toggleBigPrompter(true));
+
+    dom.prompterFontRange.addEventListener("input", () => {
+      st.prompterFontSize = Math.max(20, Math.min(64, Number(dom.prompterFontRange.value) || 34));
+      dom.prompterFontVal.textContent = `${st.prompterFontSize}px`;
+      dom.prompterText.style.fontSize = `${st.prompterFontSize}px`;
+    });
+    dom.prompterSpeedSel.addEventListener("change", () => {
+      st.prompterSpeed = Math.max(0.4, Math.min(2.5, Number(dom.prompterSpeedSel.value) || 1.0));
+    });
+    dom.prompterVoiceSync.addEventListener("change", () => {
+      st.prompterVoiceSync = dom.prompterVoiceSync.checked;
+    });
+    dom.prompterMirror.addEventListener("change", () => {
+      st.prompterMirror = dom.prompterMirror.checked;
+      dom.prompterViewport.classList.toggle("mirrored", st.prompterMirror);
+    });
+
+    dom.btnPrompterEditScript.addEventListener("click", () => {
+      const slides = getSlides();
+      const slide = slides[st.selectedSlideIdx];
+      if (!slide) return;
+      st.prompterEditingScript = !st.prompterEditingScript;
+      dom.prompterEditWrap.classList.toggle("hidden", !st.prompterEditingScript);
+      if (st.prompterEditingScript) {
+        dom.prompterTextarea.value = String(slide.say || extractFullSlidePrompterScript(slide) || "");
+        dom.prompterTextarea.focus();
+      }
+    });
+    dom.btnPrompterCancelEdit.addEventListener("click", () => {
+      st.prompterEditingScript = false;
+      dom.prompterEditWrap.classList.add("hidden");
+    });
+    dom.btnPrompterSaveEdit.addEventListener("click", () => {
+      const slides = getSlides();
+      const slide = slides[st.selectedSlideIdx];
+      if (!slide) return;
+      const nextSay = dom.prompterTextarea.value.trim();
+      slide.say = nextSay;
+      if (typeof onUpdateSlideScript === "function") {
+        onUpdateSlideScript(st.selectedSlideIdx, nextSay);
+      }
+      st.prompterEditingScript = false;
+      dom.prompterEditWrap.classList.add("hidden");
+      setStatus("📜 متن تله‌پرامپتر این اسلاید ذخیره و به‌روزرسانی شد ✓", "ok");
+      renderWorkspace();
+    });
+
+    dom.btnPrompterPrevSlide.addEventListener("click", () => {
+      const slides = getSlides();
+      if (!slides.length) return;
+      jumpToStudioSlide(Math.max(0, st.selectedSlideIdx - 1));
+    });
+    dom.btnPrompterNextSlide.addEventListener("click", () => {
+      const slides = getSlides();
+      if (!slides.length) return;
+      jumpToStudioSlide(Math.min(slides.length - 1, st.selectedSlideIdx + 1));
+    });
+    dom.btnPrompterRecord.addEventListener("click", () => {
+      if (st.isRecording || st.isCountingDown) stopLiveRecording();
+      else void startLiveRecording(null);
+    });
+    dom.btnPrompterScrollToggle.addEventListener("click", () => {
+      if (st.prompterAutoScrolling) stopPrompterScroll();
+      else startPrompterScroll();
+    });
+    dom.btnPrompterResetTop.addEventListener("click", () => {
+      if (dom.prompterViewport) dom.prompterViewport.scrollTop = 0;
+    });
+
     dom.btnStartStop.addEventListener("click", () => {
       if (st.isRecording || st.isCountingDown) stopLiveRecording();
       else void startLiveRecording(null);
     });
     dom.btnFlagMistake.addEventListener("click", () => dropLiveMarker("نیاز به اصلاح"));
     dom.uploadFile.addEventListener("change", () => void handleExternalUpload());
+
+    // Smart Silence Removal & Telemetry Wiring
+    dom.btnAutoTrimSilence.addEventListener("click", () => void runSmartAutoTrimSilence());
+    dom.btnAnalyzeTelemetry.addEventListener("click", () => void runTakeTelemetry());
+    dom.btnRevertRaw.addEventListener("click", () => void revertTakeToRaw());
+
+    // NLE Toolbar Wiring
+    const setNleTool = (tool) => {
+      st.nleTool = tool === "razor" ? "razor" : "select";
+      dom.btnToolSelect?.classList.toggle("active", st.nleTool === "select");
+      dom.btnToolRazor?.classList.toggle("active", st.nleTool === "razor");
+      if (dom.waveCanvas) {
+        dom.waveCanvas.style.cursor = st.nleTool === "razor" ? "col-resize" : "crosshair";
+      }
+      drawWaveform();
+    };
+    dom.btnToolSelect?.addEventListener("click", () => setNleTool("select"));
+    dom.btnToolRazor?.addEventListener("click", () => setNleTool("razor"));
+    dom.btnSplitPlayhead?.addEventListener("click", () => splitAtCurrentPlayhead());
+    dom.btnSetIn?.addEventListener("click", () => setInPointAtPlayhead());
+    dom.btnSetOut?.addEventListener("click", () => setOutPointAtPlayhead());
+    dom.btnCutRange?.addEventListener("click", () => cutSelectedRangeOnTimeline());
+    dom.btnDeleteClip?.addEventListener("click", () => deleteSelectedClipOnTimeline());
+    dom.btnUndoNle?.addEventListener("click", () => undoTimelineEdit());
+    dom.btnPlayNleMix?.addEventListener("click", () => toggleLiveNleMixPlayback());
+
+    // 3-Bus Smart Audio Mixer & Clip Inspector Wiring
+    dom.btnAddNleBgm?.addEventListener("click", () => addBgmClipToSlideTimeline());
+    dom.btnAddNleSfx?.addEventListener("click", () => addSfxClipAtPlayhead());
+    dom.uploadSfxInput?.addEventListener("change", () => void handleCustomSfxUpload());
+    dom.btnBakeSlideMix?.addEventListener("click", () => void bakeSlideThreeBusMix());
+
+    const onInspectorChange = () => {
+      const sel = getSelectedNleClip();
+      if (!sel) return;
+      const { clip, track } = sel;
+      const val = Math.max(0.05, Math.min(1.5, (Number(dom.clipVolRange.value) || 100) / 100));
+      if (track === "voice") {
+        clip.gain = val;
+      } else {
+        clip.volume = val;
+      }
+      dom.clipVolVal.textContent = `${Math.round(val * 100)}%`;
+      clip.fadeInSec = Math.max(0, Math.min(10, Number(dom.clipFadeInInp.value) || 0));
+      clip.fadeOutSec = Math.max(0, Math.min(10, Number(dom.clipFadeOutInp.value) || 0));
+      if (track === "bgm" && dom.clipDuckRange) {
+        clip.ducking = Math.max(0, Math.min(0.9, (Number(dom.clipDuckRange.value) || 68) / 100));
+        dom.clipDuckVal.textContent = `${Math.round(clip.ducking * 100)}%`;
+      }
+      scheduleSaveNleTimeline();
+      drawWaveform();
+    };
+    dom.clipVolRange?.addEventListener("input", onInspectorChange);
+    dom.clipFadeInInp?.addEventListener("change", onInspectorChange);
+    dom.clipFadeOutInp?.addEventListener("change", onInspectorChange);
+    dom.clipDuckRange?.addEventListener("input", onInspectorChange);
+
+    const onMixConfigChange = () => {
+      if (!st.nleTimeline) return;
+      const voiceGain = Math.max(0.7, Math.min(1.6, (Number(dom.mixVoiceGain?.value) || 105) / 100));
+      const vocalCarve = Math.max(-9, Math.min(0, Number(dom.mixVocalCarve?.value ?? -4.5)));
+      const duckProfile = dom.mixDuckProfile?.value || "smooth_podcast";
+      const sfxGain = Math.max(0.2, Math.min(1.2, (Number(dom.mixSfxGain?.value) || 65) / 100));
+      const sfxSmart = dom.mixSfxSmartDuck ? dom.mixSfxSmartDuck.checked : true;
+
+      if (dom.mixVoiceGainVal) dom.mixVoiceGainVal.textContent = `${Math.round(voiceGain * 100)}%`;
+      if (dom.mixVocalCarveVal) dom.mixVocalCarveVal.textContent = `${vocalCarve} dB`;
+      if (dom.mixSfxGainVal) dom.mixSfxGainVal.textContent = `${Math.round(sfxGain * 100)}%`;
+
+      st.bgmVocalCarveDb = vocalCarve;
+      st.bgmDuckProfile = duckProfile;
+
+      st.nleTimeline.mixConfig = normalizeMixConfig({
+        ...(st.nleTimeline.mixConfig || {}),
+        voiceBusGain: voiceGain,
+        bgmVocalCarveDb: vocalCarve,
+        duckProfile,
+        sfxMasterGain: sfxGain,
+        sfxDuckUnderVoice: sfxSmart,
+        sfxSoftFilter: sfxSmart,
+      });
+      scheduleSaveNleTimeline();
+    };
+    [dom.mixVoiceGain, dom.mixVocalCarve, dom.mixSfxGain].forEach((el) => {
+      el?.addEventListener("input", onMixConfigChange);
+    });
+    dom.mixDuckProfile?.addEventListener("change", onMixConfigChange);
+    dom.mixSfxSmartDuck?.addEventListener("change", onMixConfigChange);
+
+    // Master Global BGM Timeline Wiring
+    dom.uploadBgmInput.addEventListener("change", () => void handleCustomBgmUpload());
+    dom.globalBgm.addEventListener("change", () => {
+      stopMasterBgmPreview();
+      drawMasterTimeline();
+    });
+    const syncBgmNumericInputs = () => {
+      st.bgmStartSec = Math.max(0, Number(dom.bgmStartSec.value) || 0);
+      st.bgmEndSec = Math.max(0, Number(dom.bgmEndSec.value) || 0);
+      st.bgmFadeInSec = Math.max(0, Math.min(15, Number(dom.bgmFadeInSec.value) || 0));
+      st.bgmFadeOutSec = Math.max(0, Math.min(15, Number(dom.bgmFadeOutSec.value) || 0));
+      st.bgmOffsetSec = Math.max(0, Number(dom.bgmOffsetSec.value) || 0);
+      st.bgmVolumePct = Math.max(4, Math.min(80, Number(dom.bgmVolume.value) || 20));
+      st.bgmDuckingPct = Math.max(0, Math.min(90, Number(dom.bgmDucking.value) || 65));
+      dom.bgmVolVal.textContent = `${st.bgmVolumePct}%`;
+      dom.bgmDuckVal.textContent = `${st.bgmDuckingPct}%`;
+      drawMasterTimeline();
+    };
+    [dom.bgmStartSec, dom.bgmEndSec, dom.bgmFadeInSec, dom.bgmFadeOutSec, dom.bgmOffsetSec].forEach((inp) => {
+      inp.addEventListener("change", syncBgmNumericInputs);
+      inp.addEventListener("input", syncBgmNumericInputs);
+    });
+    dom.bgmVolume.addEventListener("input", syncBgmNumericInputs);
+    dom.bgmDucking.addEventListener("input", syncBgmNumericInputs);
+    dom.btnBgmSpanAll.addEventListener("click", () => {
+      const cov = computeSlideCoverage(st.manifest, getSlides());
+      st.bgmStartSec = 0;
+      st.bgmEndSec = cov.totalEffectiveSec || 0;
+      dom.bgmStartSec.value = "0";
+      dom.bgmEndSec.value = String(st.bgmEndSec);
+      drawMasterTimeline();
+    });
+    dom.btnPreviewMasterBgm.addEventListener("click", () => {
+      if (st.bgmPreviewPlaying) stopMasterBgmPreview();
+      else void startMasterBgmPreview();
+    });
+    wireMasterTimelineInteraction();
 
     const applyRecipe = (kind) => {
       [dom.recipeYoutube, dom.recipeShorts, dom.recipePodcast].forEach((b) => b?.classList.remove("active"));
@@ -569,14 +1254,20 @@ export function createRecordingStudioModal(opts = {}) {
       }
     });
 
+    dom.punchMatchVoice?.addEventListener("change", () => {
+      st.punchMatchVoice = Boolean(dom.punchMatchVoice.checked);
+    });
     dom.punchModeSel.addEventListener("change", () => {
-      st.punchMode = dom.punchModeSel.value === "replace_range" ? "replace_range" : "from_cursor";
+      const val = dom.punchModeSel.value;
+      st.punchMode = val === "replace_range"
+        ? "replace_range"
+        : (val === "from_cursor" ? "from_cursor" : "insert_at_playhead");
       dom.punchEndWrap.classList.toggle("hidden", st.punchMode !== "replace_range");
       drawWaveform();
     });
     dom.punchStartInp.addEventListener("change", () => {
       const take = getSelectedTake();
-      const bounded = clampPunchRange(take?.durationSec || 10, dom.punchStartInp.value, dom.punchEndInp.value, st.punchMode);
+      const bounded = clampPunchRange(getNleTotalDuration(take), dom.punchStartInp.value, dom.punchEndInp.value, st.punchMode);
       st.cursorSec = bounded.startSec;
       dom.punchStartInp.value = String(bounded.startSec);
       drawWaveform();
@@ -584,7 +1275,7 @@ export function createRecordingStudioModal(opts = {}) {
     });
     dom.punchEndInp.addEventListener("change", () => {
       const take = getSelectedTake();
-      const bounded = clampPunchRange(take?.durationSec || 10, dom.punchStartInp.value, dom.punchEndInp.value, st.punchMode);
+      const bounded = clampPunchRange(getNleTotalDuration(take), dom.punchStartInp.value, dom.punchEndInp.value, st.punchMode);
       st.rangeEndSec = bounded.endSec;
       dom.punchEndInp.value = String(bounded.endSec);
       drawWaveform();
@@ -600,20 +1291,10 @@ export function createRecordingStudioModal(opts = {}) {
       void startLiveRecording(take.id);
     });
 
-    dom.waveCanvas.addEventListener("pointerdown", (ev) => {
-      const take = getSelectedTake();
-      if (!take) return;
-      const rect = dom.waveCanvas.getBoundingClientRect();
-      const ratio = Math.max(0, Math.min(1, (ev.clientX - rect.left) / Math.max(1, rect.width)));
-      const sec = +((take.durationSec || 1) * ratio).toFixed(2);
-      setCursor(sec);
-      const player = getActivePlayer(take);
-      if (player) {
-        try { player.currentTime = sec; } catch {}
-      }
-    });
+    wireNleCanvasInteraction();
 
     dom.btnPlayTake.addEventListener("click", () => {
+      stopLiveNleMixPlayback();
       const take = getSelectedTake();
       const player = getActivePlayer(take);
       if (!player) return;
@@ -630,8 +1311,9 @@ export function createRecordingStudioModal(opts = {}) {
     });
 
     const syncPlayerTime = (player) => {
+      if (st.nlePreviewPlaying) return;
       st.playheadSec = Number(player.currentTime) || 0;
-      dom.btnPlayTake.textContent = player.paused ? "▶ پخش برداشت" : "⏸ مکث پخش";
+      dom.btnPlayTake.textContent = player.paused ? "▶ پخش فایل" : "⏸ مکث فایل";
       drawWaveform();
     };
     [dom.audioPlayer, dom.videoPlayer].forEach((p) => {
@@ -642,6 +1324,737 @@ export function createRecordingStudioModal(opts = {}) {
     });
 
     dom.btnStitchExport.addEventListener("click", () => void runStitchExport());
+
+    if (!keydownBound) {
+      keydownBound = true;
+      window.addEventListener("keydown", handleStudioKeyDown);
+    }
+  }
+
+  /* ---------------------------------------------------------------- NLE Keyboard Shortcuts Handler */
+  function handleStudioKeyDown(ev) {
+    if (!st.open) return;
+    const tag = String(ev.target?.tagName || "").toUpperCase();
+    const isEditable = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || ev.target?.isContentEditable;
+    if (isEditable) return;
+
+    const key = ev.key;
+    const lower = key.toLowerCase();
+
+    // Ctrl+Z / Cmd+Z: Undo timeline edit
+    if ((ev.ctrlKey || ev.metaKey) && lower === "z") {
+      ev.preventDefault();
+      undoTimelineEdit();
+      return;
+    }
+    if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+
+    const take = getSelectedTake();
+    const totalDur = getNleTotalDuration(take);
+
+    if (key === " ") {
+      ev.preventDefault();
+      if (take) toggleLiveNleMixPlayback();
+    } else if (lower === "i") {
+      ev.preventDefault();
+      if (st.isRecording || st.isCountingDown) {
+        stopLiveRecording();
+      } else if (take) {
+        void startLiveRecording(take.id);
+      } else {
+        void startLiveRecording(null);
+      }
+    } else if (lower === "r") {
+      ev.preventDefault();
+      if (st.isRecording || st.isCountingDown) stopLiveRecording();
+      else void startLiveRecording(null);
+    } else if (lower === "c") {
+      ev.preventDefault();
+      if (st.nleTool !== "razor") {
+        dom.btnToolRazor?.click();
+      }
+      splitAtCurrentPlayhead();
+    } else if (lower === "v") {
+      ev.preventDefault();
+      dom.btnToolSelect?.click();
+    } else if (lower === "s") {
+      ev.preventDefault();
+      splitAtCurrentPlayhead();
+    } else if (key === "[") {
+      ev.preventDefault();
+      setInPointAtPlayhead();
+    } else if (key === "]") {
+      ev.preventDefault();
+      setOutPointAtPlayhead();
+    } else if (lower === "x") {
+      ev.preventDefault();
+      cutSelectedRangeOnTimeline();
+    } else if (key === "Delete" || key === "Backspace") {
+      ev.preventDefault();
+      deleteSelectedClipOnTimeline();
+    } else if (key === "ArrowLeft" || lower === "j") {
+      ev.preventDefault();
+      const step = ev.shiftKey ? 2.0 : 0.5;
+      setCursor(Math.max(0, st.cursorSec - step));
+    } else if (key === "ArrowRight" || lower === "l") {
+      ev.preventDefault();
+      const step = ev.shiftKey ? 2.0 : 0.5;
+      setCursor(Math.min(totalDur, st.cursorSec + step));
+    } else if (lower === "k") {
+      ev.preventDefault();
+      stopLiveNleMixPlayback();
+    } else if (lower === "m") {
+      ev.preventDefault();
+      if (st.isRecording) dropLiveMarker("نیاز به اصلاح");
+      else dropTimelineMarkerAtPlayhead();
+    } else if (lower === "p") {
+      ev.preventDefault();
+      dom.btnToggleBigPrompter?.click();
+    } else if (lower === "a") {
+      ev.preventDefault();
+      if (take && !st.busySilenceCut) void runSmartAutoTrimSilence();
+    }
+  }
+
+  /* ---------------------------------------------------------------- Per-Take 3-Track NLE Timeline Logic */
+  function ensureTakeNleTimeline(take) {
+    if (!take) {
+      st.nleTimeline = null;
+      st.nleSelectedClipId = null;
+      return null;
+    }
+    if (!st.nleTimeline || st.nleTimeline._takeId !== take.id) {
+      const norm = normalizeTimelineForTake(take, take.timeline);
+      norm._takeId = take.id;
+      st.nleTimeline = norm;
+      st.nleUndoStack = [];
+      st.nleSelectedTrack = "voice";
+      st.nleSelectedClipId = norm.voiceClips[0]?.id || null;
+      syncMixerUiFromTimeline();
+    }
+    return st.nleTimeline;
+  }
+
+  function getNleTotalDuration(take = getSelectedTake()) {
+    if (!take) return 10;
+    const tl = ensureTakeNleTimeline(take);
+    return Math.max(0.2, computeTimelineTotalDuration(tl, take.durationSec || 10));
+  }
+
+  function pushNleUndoSnapshot() {
+    if (!st.nleTimeline) return;
+    const clone = JSON.parse(JSON.stringify(st.nleTimeline));
+    st.nleUndoStack.push(clone);
+    if (st.nleUndoStack.length > 25) st.nleUndoStack.shift();
+    if (dom.btnUndoNle) dom.btnUndoNle.disabled = st.nleUndoStack.length === 0;
+  }
+
+  function undoTimelineEdit() {
+    if (!st.nleUndoStack.length || !st.nleTimeline) return;
+    const prev = st.nleUndoStack.pop();
+    const takeId = st.nleTimeline._takeId;
+    st.nleTimeline = prev;
+    st.nleTimeline._takeId = takeId;
+    if (dom.btnUndoNle) dom.btnUndoNle.disabled = st.nleUndoStack.length === 0;
+    syncMixerUiFromTimeline();
+    scheduleSaveNleTimeline();
+    drawWaveform();
+    setStatus("↶ آخرین تغییر تایم‌لاین واگرد شد ✓", "info");
+  }
+
+  function getTrackArray(tl, track) {
+    if (!tl) return [];
+    if (track === "bgm") return tl.bgmClips;
+    if (track === "sfx") return tl.sfxClips;
+    return tl.voiceClips;
+  }
+
+  function setTrackArray(tl, track, arr) {
+    if (!tl) return;
+    if (track === "bgm") tl.bgmClips = arr;
+    else if (track === "sfx") tl.sfxClips = arr;
+    else tl.voiceClips = arr;
+  }
+
+  function getSelectedNleClip() {
+    const tl = st.nleTimeline;
+    if (!tl || !st.nleSelectedClipId) return null;
+    for (const track of ["voice", "bgm", "sfx"]) {
+      const found = getTrackArray(tl, track).find((c) => c.id === st.nleSelectedClipId);
+      if (found) return { clip: found, track };
+    }
+    return tl.voiceClips[0] ? { clip: tl.voiceClips[0], track: "voice" } : null;
+  }
+
+  function syncMixerUiFromTimeline() {
+    const tl = st.nleTimeline;
+    if (!tl) return;
+    const mc = normalizeMixConfig(tl.mixConfig);
+    tl.mixConfig = mc;
+
+    if (dom.mixVoiceGain) {
+      dom.mixVoiceGain.value = String(Math.round(mc.voiceBusGain * 100));
+      if (dom.mixVoiceGainVal) dom.mixVoiceGainVal.textContent = `${Math.round(mc.voiceBusGain * 100)}%`;
+    }
+    if (dom.mixVocalCarve) {
+      dom.mixVocalCarve.value = String(mc.bgmVocalCarveDb);
+      if (dom.mixVocalCarveVal) dom.mixVocalCarveVal.textContent = `${mc.bgmVocalCarveDb} dB`;
+    }
+    if (dom.mixDuckProfile) {
+      dom.mixDuckProfile.value = mc.duckProfile;
+    }
+    if (dom.mixSfxGain) {
+      dom.mixSfxGain.value = String(Math.round(mc.sfxMasterGain * 100));
+      if (dom.mixSfxGainVal) dom.mixSfxGainVal.textContent = `${Math.round(mc.sfxMasterGain * 100)}%`;
+    }
+    if (dom.mixSfxSmartDuck) {
+      dom.mixSfxSmartDuck.checked = Boolean(mc.sfxDuckUnderVoice);
+    }
+
+    syncClipInspectorUi();
+  }
+
+  function syncClipInspectorUi() {
+    if (dom.nleStatusBadge && st.nleTimeline) {
+      const vCount = (st.nleTimeline.voiceClips || []).length;
+      const bCount = (st.nleTimeline.bgmClips || []).length;
+      const sCount = (st.nleTimeline.sfxClips || []).length;
+      dom.nleStatusBadge.textContent = `V1: ${toFa(vCount)} قطعه · A2: ${toFa(bCount)} موزیک · A3: ${toFa(sCount)} افکت`;
+    }
+    if (dom.btnUndoNle) {
+      dom.btnUndoNle.disabled = !st.nleTimeline || st.nleUndoStack.length === 0 || st.isRecording || st.isCountingDown;
+    }
+    const sel = getSelectedNleClip();
+    if (!dom.clipInspector) return;
+    if (!sel) {
+      dom.clipInspectorTitle.textContent = "کلیپی انتخاب نشده است";
+      return;
+    }
+    const { clip, track } = sel;
+    const trackBadge = track === "bgm" ? "A2 موزیک" : track === "sfx" ? "A3 افکت" : "V1 گفتار";
+    const dur = getClipDurationSec(clip, track);
+    dom.clipInspectorTitle.textContent = `کلیپ انتخابی: [${trackBadge}] ${clip.label || clip.id} (${dur.toFixed(2)}s)`;
+    const rawLevel = track === "voice" ? (clip.gain ?? 1) : (clip.volume ?? 1);
+    const volPct = Math.round((Number(rawLevel) || 1) * 100);
+    if (dom.clipVolRange) dom.clipVolRange.value = String(volPct);
+    if (dom.clipVolVal) dom.clipVolVal.textContent = `${volPct}%`;
+    if (dom.clipFadeInInp) dom.clipFadeInInp.value = String(Number(clip.fadeInSec || 0).toFixed(2));
+    if (dom.clipFadeOutInp) dom.clipFadeOutInp.value = String(Number(clip.fadeOutSec || 0).toFixed(2));
+    if (dom.clipDuckWrap) {
+      const isBgm = track === "bgm";
+      dom.clipDuckWrap.classList.toggle("hidden", !isBgm);
+      if (isBgm && dom.clipDuckRange) {
+        const duckPct = Math.round((Number(clip.ducking ?? 0.68)) * 100);
+        dom.clipDuckRange.value = String(duckPct);
+        if (dom.clipDuckVal) dom.clipDuckVal.textContent = `${duckPct}%`;
+      }
+    }
+  }
+
+  function scheduleSaveNleTimeline() {
+    const take = getSelectedTake();
+    if (!take || !st.nleTimeline) return;
+    take.timeline = JSON.parse(JSON.stringify(st.nleTimeline));
+    delete take.timeline._takeId;
+    st.nleDirty = true;
+    if (st.nleSaveTimer) clearTimeout(st.nleSaveTimer);
+    st.nleSaveTimer = setTimeout(async () => {
+      st.nleSaveTimer = 0;
+      const proj = getProjectName();
+      if (!proj || !take || !st.nleTimeline) return;
+      try {
+        const cleanTl = JSON.parse(JSON.stringify(st.nleTimeline));
+        delete cleanTl._takeId;
+        const resp = await fetch(`/api/projects/${encodeURIComponent(proj)}/recordings/${encodeURIComponent(take.id)}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ timeline: cleanTl }),
+        });
+        const json = await resp.json();
+        if (resp.ok && json.ok && json.manifest) {
+          st.manifest = json.manifest;
+          st.nleDirty = false;
+          onManifestUpdated(st.manifest);
+        }
+      } catch {
+        // silent background sync
+      }
+    }, 350);
+  }
+
+  function splitAtCurrentPlayhead() {
+    const take = getSelectedTake();
+    const tl = ensureTakeNleTimeline(take);
+    if (!take || !tl) return;
+    const track = st.nleSelectedTrack || "voice";
+    const list = getTrackArray(tl, track);
+    const t = st.cursorSec;
+    const target = list.find((c) => t > c.timelineStartSec + 0.08 && t < c.timelineStartSec + getClipDurationSec(c, track) - 0.08);
+    if (!target) {
+      setStatus("مکان‌نما را وسط یک کلیپ قرار دهید تا برش (Split) انجام شود.", "err");
+      return;
+    }
+    pushNleUndoSnapshot();
+    const res = splitClipAtTime(list, t, track);
+    if (res.didSplit) {
+      setTrackArray(tl, track, res.clips);
+      const afterClip = res.clips.find((c) => Math.abs(c.timelineStartSec - t) < 0.05) || res.clips[res.clips.length - 1];
+      st.nleSelectedClipId = afterClip?.id || st.nleSelectedClipId;
+      syncClipInspectorUi();
+      scheduleSaveNleTimeline();
+      drawWaveform();
+      setStatus(`✂ کلیپ در ثانیه ${formatClockTime(t)} به دو بخش برش خورد ✓ (می‌توانید بخش دلخواه را با Del حذف کنید یا با I صدای جدید درج کنید)`, "ok");
+    } else {
+      st.nleUndoStack.pop();
+    }
+  }
+
+  function setInPointAtPlayhead() {
+    const take = getSelectedTake();
+    if (!take) return;
+    const totalDur = getNleTotalDuration(take);
+    st.cursorSec = +Math.max(0, Math.min(totalDur - 0.1, st.cursorSec)).toFixed(2);
+    if (st.rangeEndSec <= st.cursorSec + 0.15) {
+      st.rangeEndSec = +Math.min(totalDur, st.cursorSec + 1.5).toFixed(2);
+    }
+    if (dom.punchStartInp) dom.punchStartInp.value = String(st.cursorSec);
+    if (dom.punchEndInp) dom.punchEndInp.value = String(st.rangeEndSec);
+    drawWaveform();
+    setStatus(`[ نقطه شروع بازه (In) روی ${formatClockTime(st.cursorSec)} تنظیم شد ✓`, "info");
+  }
+
+  function setOutPointAtPlayhead() {
+    const take = getSelectedTake();
+    if (!take) return;
+    const totalDur = getNleTotalDuration(take);
+    if (st.cursorSec <= 0.15) {
+      st.rangeEndSec = +Math.min(totalDur, 1.5).toFixed(2);
+    } else {
+      const prevIn = Number(dom.punchStartInp?.value) || 0;
+      if (st.cursorSec > prevIn + 0.12) {
+        st.rangeEndSec = +Math.min(totalDur, st.cursorSec).toFixed(2);
+        st.cursorSec = prevIn;
+      } else {
+        st.rangeEndSec = +Math.min(totalDur, st.cursorSec + 1.5).toFixed(2);
+      }
+    }
+    st.punchMode = "replace_range";
+    if (dom.punchModeSel) dom.punchModeSel.value = "replace_range";
+    if (dom.punchEndWrap) dom.punchEndWrap.classList.remove("hidden");
+    if (dom.punchStartInp) dom.punchStartInp.value = String(st.cursorSec);
+    if (dom.punchEndInp) dom.punchEndInp.value = String(st.rangeEndSec);
+    drawWaveform();
+    setStatus(`] بازه انتخابی [${formatClockTime(st.cursorSec)} تا ${formatClockTime(st.rangeEndSec)}] مشخص شد — با کلید X حذف کنید یا با کلید I جایگزین نمایید ✓`, "ok");
+  }
+
+  function cutSelectedRangeOnTimeline() {
+    const take = getSelectedTake();
+    const tl = ensureTakeNleTimeline(take);
+    if (!take || !tl) return;
+    const rStart = Math.min(st.cursorSec, st.rangeEndSec);
+    const rEnd = Math.max(st.cursorSec + 0.2, st.rangeEndSec);
+    pushNleUndoSnapshot();
+    const res = cutRangeFromTimeline(tl.voiceClips, rStart, rEnd, "voice", { ripple: true });
+    if (!res.didCut || !res.clips.length) {
+      st.nleUndoStack.pop();
+      setStatus("بازه انتخابی قابل حذف نیست (حداقل یک بخش از گفتار باید باقی بماند).", "err");
+      return;
+    }
+    tl.voiceClips = res.clips;
+    st.nleSelectedTrack = "voice";
+    st.nleSelectedClipId = tl.voiceClips[0]?.id || null;
+    st.rangeEndSec = +(rStart + 1.0).toFixed(2);
+    syncClipInspectorUi();
+    scheduleSaveNleTimeline();
+    drawWaveform();
+    setStatus(`✂ بازه [${formatClockTime(rStart)} تا ${formatClockTime(rEnd)}] کات و حذف شد و ادامه صدا به‌صورت یکپارچه (Ripple) به هم چسبید ✓`, "ok");
+  }
+
+  function deleteSelectedClipOnTimeline() {
+    const take = getSelectedTake();
+    const tl = ensureTakeNleTimeline(take);
+    if (!take || !tl || !st.nleSelectedClipId) return;
+    const track = st.nleSelectedTrack || "voice";
+    const list = getTrackArray(tl, track);
+    if (track === "voice" && list.length <= 1) {
+      setStatus("نمی‌توان تنها کلیپ گفتار را کامل حذف کرد؛ ابتدا با کلید S یا C بخش مورد نظر را برش دهید یا با کلید X بازه را کات کنید.", "err");
+      return;
+    }
+    pushNleUndoSnapshot();
+    const nextClips = deleteClipFromList(list, st.nleSelectedClipId, track, { ripple: track === "voice" });
+    if (nextClips.length === list.length) {
+      st.nleUndoStack.pop();
+      return;
+    }
+    setTrackArray(tl, track, nextClips);
+    st.nleSelectedClipId = nextClips[0]?.id || tl.voiceClips[0]?.id || null;
+    if (!nextClips.length) st.nleSelectedTrack = "voice";
+    syncClipInspectorUi();
+    scheduleSaveNleTimeline();
+    drawWaveform();
+    setStatus("🗑 کلیپ انتخابی حذف شد و فاصله زمانی به‌طور خودکار بسته شد ✓", "ok");
+  }
+
+  function dropTimelineMarkerAtPlayhead() {
+    const take = getSelectedTake();
+    if (!take) return;
+    const t = +Number(st.cursorSec || 0).toFixed(2);
+    const nextMarkers = Array.isArray(take.markers) ? [...take.markers] : [];
+    nextMarkers.push({ t, label: "نشانگر تدوین" });
+    take.markers = nextMarkers;
+    void patchTake(take.id, { markers: nextMarkers });
+    setStatus(`🚩 نشانگر تدوین در ثانیه ${formatClockTime(t)} ثبت شد ✓`, "ok");
+  }
+
+  function addBgmClipToSlideTimeline() {
+    const take = getSelectedTake();
+    const tl = ensureTakeNleTimeline(take);
+    if (!take || !tl) return;
+    const val = dom.nleBgmSelect?.value || "";
+    if (!val) {
+      setStatus("ابتدا یک موزیک از لیست انتخاب کنید.", "err");
+      return;
+    }
+    pushNleUndoSnapshot();
+    const isAsset = val.startsWith("asset:");
+    const id = val.slice(6);
+    const optLabel = dom.nleBgmSelect.options[dom.nleBgmSelect.selectedIndex]?.textContent || "موزیک";
+    const clip = buildSmartBgmClipForTimeline(tl, {
+      trackId: isAsset ? "bgm-podcast-warm" : id,
+      assetId: isAsset ? id : null,
+      label: optLabel.replace(/^🎵\s*|^📁\s*/, ""),
+      volume: 0.22,
+      ducking: 0.68,
+    });
+    clip.id = `b_clip_${Date.now().toString(36)}`;
+    tl.bgmClips.push(clip);
+    st.nleSelectedTrack = "bgm";
+    st.nleSelectedClipId = clip.id;
+    syncClipInspectorUi();
+    scheduleSaveNleTimeline();
+    drawWaveform();
+    setStatus(`🎵 موزیک «${clip.label}» با ورود/خروج نرم و داکینگ هوشمند به لایه A2 اضافه شد ✓`, "ok");
+  }
+
+  function addSfxClipAtPlayhead() {
+    const take = getSelectedTake();
+    const tl = ensureTakeNleTimeline(take);
+    if (!take || !tl) return;
+    const val = dom.nleSfxSelect?.value || "";
+    if (!val) {
+      setStatus("ابتدا یک افکت صوتی از لیست انتخاب کنید.", "err");
+      return;
+    }
+    pushNleUndoSnapshot();
+    const isAsset = val.startsWith("asset:");
+    const id = val.slice(isAsset ? 6 : 4);
+    const foundBuiltin = !isAsset ? (st.builtinSfx || []).find((s) => s.id === id) : null;
+    const foundAsset = isAsset ? (st.audioAssets || []).find((a) => a.id === id) : null;
+    const dur = Math.max(0.35, Number(foundBuiltin?.durationSec || foundAsset?.durationSec || 1.2));
+    const optLabel = dom.nleSfxSelect.options[dom.nleSfxSelect.selectedIndex]?.textContent || "افکت";
+    const clip = {
+      id: `s_clip_${Date.now().toString(36)}`,
+      sfxId: isAsset ? "sfx-soft-whoosh" : id,
+      assetId: isAsset ? id : null,
+      label: optLabel.replace(/^⚡\s*|^📁\s*/, ""),
+      icon: "⚡",
+      timelineStartSec: +Math.max(0, st.cursorSec).toFixed(2),
+      durationSec: +dur.toFixed(2),
+      volume: 0.65,
+      muted: false,
+    };
+    tl.sfxClips.push(clip);
+    st.nleSelectedTrack = "sfx";
+    st.nleSelectedClipId = clip.id;
+    syncClipInspectorUi();
+    scheduleSaveNleTimeline();
+    drawWaveform();
+    setStatus(`⚡ افکت «${clip.label}» در مکان‌نما (${formatClockTime(clip.timelineStartSec)}) با نرم‌کننده تیزی و داکینگ خودکار زیر کلام درج شد ✓`, "ok");
+  }
+
+  async function handleCustomSfxUpload() {
+    const file = dom.uploadSfxInput?.files?.[0];
+    if (dom.uploadSfxInput) dom.uploadSfxInput.value = "";
+    const proj = getProjectName();
+    if (!file || !proj) return;
+    const dot = file.name.lastIndexOf(".");
+    const ext = dot >= 0 ? file.name.slice(dot).toLowerCase() : ".mp3";
+    const stem = (dot >= 0 ? file.name.slice(0, dot) : file.name).slice(0, 48) || "افکت سفارشی";
+    const params = new URLSearchParams({ ext, kind: "sfx", label: stem });
+    setStatus(`در حال آپلود صدای «${stem}»...`, "info");
+    try {
+      const resp = await fetch(`/api/projects/${encodeURIComponent(proj)}/audio-lib/upload?${params.toString()}`, {
+        method: "POST",
+        body: file,
+      });
+      const json = await resp.json();
+      if (!resp.ok || !json.ok) throw new Error(json.error || "خطا در آپلود افکت");
+      st.audioAssets = json.audioLibrary || [];
+      populateGlobalBgmSelect();
+      populateNleAudioSelects();
+      if (json.asset && dom.nleSfxSelect) {
+        dom.nleSfxSelect.value = `asset:${json.asset.id}`;
+        addSfxClipAtPlayhead();
+      }
+    } catch (err) {
+      setStatus(err.message, "err");
+    }
+  }
+
+  async function bakeSlideThreeBusMix() {
+    const proj = getProjectName();
+    const take = getSelectedTake();
+    const tl = ensureTakeNleTimeline(take);
+    if (!proj || !take || !tl || st.busyBakeMix) return;
+    stopLiveNleMixPlayback();
+    st.busyBakeMix = true;
+    renderWorkspace();
+    setStatus("🎬 در حال پخت میکس سه‌لایه (Voice-First LUFS + حفره فرکانسی کلام در موزیک + داکینگ و نرم‌کننده افکت) با FFmpeg...", "info");
+    try {
+      const cleanTl = JSON.parse(JSON.stringify(tl));
+      delete cleanTl._takeId;
+      const resp = await fetch(
+        `/api/projects/${encodeURIComponent(proj)}/recordings/${encodeURIComponent(take.id)}/render-timeline`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            timeline: cleanTl,
+            mixConfig: cleanTl.mixConfig,
+            voicePreset: dom.voicePreset ? dom.voicePreset.value : "youtube-crisp",
+          }),
+        },
+      );
+      const json = await resp.json();
+      if (!resp.ok || !json.ok) throw new Error(json.error || "خطا در پخت میکس اسلاید");
+      st.manifest = json.manifest;
+      st.selectedTakeId = json.take.id;
+      st.nleTimeline = null;
+      if (dom.audioPlayer) delete dom.audioPlayer.dataset.takeId;
+      if (dom.videoPlayer) delete dom.videoPlayer.dataset.takeId;
+      onManifestUpdated(st.manifest);
+      setStatus("✅ میکس سه‌لایه این اسلاید با کیفیت استودیویی پخته و روی برداشت اعمال شد ✓", "ok");
+    } catch (err) {
+      setStatus(err.message, "err");
+    } finally {
+      st.busyBakeMix = false;
+      renderAll();
+    }
+  }
+
+  /* ---------------------------------------------------------------- Live 3-Bus Multi-Track Web Audio Preview */
+  function resolveClipMediaUrl(clip, take) {
+    if (!clip) return null;
+    if (clip.track === "voice") {
+      return take?.rawMediaUrl || take?.mediaUrl || null;
+    }
+    if (clip.assetId) {
+      const found = (st.audioAssets || []).find((a) => a.id === clip.assetId);
+      return found?.mediaUrl || null;
+    }
+    if (clip.track === "bgm" && clip.trackId) {
+      const found = (st.builtinBgm || []).find((t) => t.id === clip.trackId);
+      return found?.mediaUrl || `/api/audio-lib/builtin/bgm/${encodeURIComponent(clip.trackId)}.wav`;
+    }
+    if (clip.track === "sfx" && clip.sfxId) {
+      const found = (st.builtinSfx || []).find((s) => s.id === clip.sfxId);
+      return found?.mediaUrl || `/api/audio-lib/builtin/sfx/${encodeURIComponent(clip.sfxId)}.wav`;
+    }
+    return null;
+  }
+
+  function stopLiveNleMixPlayback() {
+    st.nlePreviewPlaying = false;
+    if (st.nlePreviewRaf) {
+      cancelAnimationFrame(st.nlePreviewRaf);
+      st.nlePreviewRaf = 0;
+    }
+    (st.nlePreviewNodes || []).forEach((node) => {
+      try { node.el.pause(); } catch {}
+    });
+    st.nlePreviewNodes = [];
+    if (dom.btnPlayNleMix) {
+      dom.btnPlayNleMix.textContent = "▶ پخش میکس زنده سه‌لایه [Space]";
+    }
+    drawWaveform();
+  }
+
+  function toggleLiveNleMixPlayback() {
+    if (st.nlePreviewPlaying) {
+      stopLiveNleMixPlayback();
+      return;
+    }
+    const take = getSelectedTake();
+    const tl = ensureTakeNleTimeline(take);
+    if (!take || !tl) return;
+    stopMasterBgmPreview();
+    if (dom.audioPlayer) try { dom.audioPlayer.pause(); } catch {}
+    if (dom.videoPlayer) try { dom.videoPlayer.pause(); } catch {}
+
+    const totalDur = getNleTotalDuration(take);
+    let headSec = st.cursorSec >= totalDur - 0.15 ? 0 : st.cursorSec;
+    st.playheadSec = headSec;
+    st.nlePreviewPlaying = true;
+    if (dom.btnPlayNleMix) {
+      dom.btnPlayNleMix.textContent = "⏸ توقف میکس زنده [Space]";
+    }
+
+    const mc = normalizeMixConfig(tl.mixConfig);
+    const allClips = [
+      ...(tl.voiceClips || []).map((c) => ({ ...c, track: "voice" })),
+      ...(tl.bgmClips || []).map((c) => ({ ...c, track: "bgm" })),
+      ...(tl.sfxClips || []).map((c) => ({ ...c, track: "sfx" })),
+    ].filter((c) => !c.muted);
+
+    const nodes = allClips.map((clip) => {
+      const url = resolveClipMediaUrl(clip, take);
+      if (!url) return null;
+      const el = new Audio(url);
+      el.loop = Boolean(clip.track === "bgm" && clip.loop !== false);
+      el.preload = "auto";
+      return { clip, el, active: false };
+    }).filter(Boolean);
+    st.nlePreviewNodes = nodes;
+
+    let lastTs = performance.now();
+    const tick = (now) => {
+      if (!st.nlePreviewPlaying) return;
+      const dt = Math.min(0.1, Math.max(0.001, (now - lastTs) / 1000));
+      lastTs = now;
+      headSec += dt;
+      st.playheadSec = headSec;
+      st.cursorSec = +headSec.toFixed(2);
+      updateCursorUi();
+
+      if (headSec >= totalDur) {
+        stopLiveNleMixPlayback();
+        return;
+      }
+
+      // Check if voice is active at current playhead (for live sidechain ducking of BGM & SFX)
+      let voiceActive = false;
+      for (const vc of (tl.voiceClips || [])) {
+        if (vc.muted) continue;
+        const vd = getClipDurationSec(vc, "voice");
+        if (headSec >= vc.timelineStartSec && headSec <= vc.timelineStartSec + vd) {
+          voiceActive = true;
+          break;
+        }
+      }
+
+      nodes.forEach((node) => {
+        const { clip, el } = node;
+        const cStart = Number(clip.timelineStartSec) || 0;
+        const cDur = getClipDurationSec(clip, clip.track);
+        const cEnd = cStart + cDur;
+        if (headSec >= cStart && headSec < cEnd) {
+          const offsetInClip = headSec - cStart;
+          const targetMediaTime = (Number(clip.sourceStartSec || clip.sourceOffsetSec || 0)) + offsetInClip;
+          let busGain = 1.0;
+          if (clip.track === "voice") {
+            busGain = mc.voiceBusGain;
+          } else if (clip.track === "bgm") {
+            const vocalPocketFactor = Math.pow(10, (mc.bgmVocalCarveDb * 0.35) / 20);
+            const duckMult = voiceActive ? (1 - (Number(clip.ducking ?? 0.68) * 0.72)) : 1.0;
+            busGain = mc.bgmMasterGain * vocalPocketFactor * duckMult;
+          } else if (clip.track === "sfx") {
+            const sfxDuckFactor = (mc.sfxDuckUnderVoice && voiceActive) ? 0.62 : 1.0;
+            busGain = mc.sfxMasterGain * sfxDuckFactor;
+          }
+          const envGain = computeClipEnvelopeGain(clip, headSec, clip.track);
+          el.volume = Math.max(0.01, Math.min(1, envGain * busGain));
+          if (!node.active) {
+            node.active = true;
+            try {
+              el.currentTime = targetMediaTime;
+              void el.play().catch(() => {});
+            } catch {}
+          }
+        } else if (node.active) {
+          node.active = false;
+          try { el.pause(); } catch {}
+        }
+      });
+
+      drawWaveform();
+      st.nlePreviewRaf = requestAnimationFrame(tick);
+    };
+    st.nlePreviewRaf = requestAnimationFrame(tick);
+  }
+
+  function jumpToStudioSlide(slideIdx) {
+    stopLiveNleMixPlayback();
+    const slides = getSlides();
+    const cov = computeSlideCoverage(st.manifest, slides);
+    const bounded = Math.max(0, Math.min(Math.max(0, slides.length - 1), Number(slideIdx) || 0));
+    st.selectedSlideIdx = bounded;
+    const activeTake = cov.activeBySlide[bounded];
+    st.selectedTakeId = activeTake ? activeTake.id : null;
+    st.nleTimeline = null;
+    st.cursorSec = 0;
+    st.playheadSec = 0;
+    if (dom.prompterViewport) dom.prompterViewport.scrollTop = 0;
+    onSelectSlide(bounded);
+    renderAll();
+  }
+
+  function startPrompterScroll() {
+    if (st.prompterAutoScrolling) return;
+    st.prompterAutoScrolling = true;
+    if (dom.btnPrompterScrollToggle) dom.btnPrompterScrollToggle.textContent = "⏸ توقف اسکرول";
+    let lastTs = performance.now();
+    const tick = (now) => {
+      if (!st.prompterAutoScrolling) return;
+      const dt = Math.min(0.1, Math.max(0.001, (now - lastTs) / 1000));
+      lastTs = now;
+      if (dom.prompterViewport) {
+        const voiceGatePassed = !st.isRecording || !st.prompterVoiceSync || st.currentRmsLevel >= 0.014;
+        if (voiceGatePassed) {
+          const pxPerSec = 28 * st.prompterSpeed * (st.prompterFontSize / 34);
+          dom.prompterViewport.scrollTop += pxPerSec * dt;
+        }
+      }
+      st.prompterRaf = requestAnimationFrame(tick);
+    };
+    st.prompterRaf = requestAnimationFrame(tick);
+  }
+
+  function stopPrompterScroll() {
+    st.prompterAutoScrolling = false;
+    if (st.prompterRaf) {
+      cancelAnimationFrame(st.prompterRaf);
+      st.prompterRaf = 0;
+    }
+    if (dom.btnPrompterScrollToggle) dom.btnPrompterScrollToggle.textContent = "▶ اسکرول تمرین";
+  }
+
+  function renderPrompterPanel() {
+    if (!dom.bigPrompterPanel) return;
+    const slides = getSlides();
+    const slide = slides[st.selectedSlideIdx] || null;
+    const rawScript = extractFullSlidePrompterScript(slide);
+    const words = rawScript.trim() ? rawScript.trim().split(/\s+/).length : 0;
+    const estSec = Math.max(2, Math.round((words / 130) * 60));
+
+    if (dom.prompterSlideBadge) {
+      dom.prompterSlideBadge.textContent = `${slideLabel(slide, st.selectedSlideIdx)} (از ${toFa(slides.length || 1)})`;
+    }
+    if (dom.prompterWordStats) {
+      dom.prompterWordStats.textContent = `${toFa(words)} کلمه · ~${toFa(estSec)} ثانیه خوانش`;
+    }
+    if (dom.prompterText) {
+      const displayScript = rawScript || "متن گفتار (say) برای این اسلاید ثبت نشده است — روی «✎ ویرایش متن اسلاید» کلیک کنید و متن پرامپت را بنویسید.";
+      dom.prompterText.textContent = displayScript;
+      dom.prompterText.style.fontSize = `${st.prompterFontSize}px`;
+    }
+    if (dom.btnPrompterPrevSlide) dom.btnPrompterPrevSlide.disabled = st.selectedSlideIdx <= 0;
+    if (dom.btnPrompterNextSlide) dom.btnPrompterNextSlide.disabled = st.selectedSlideIdx >= Math.max(0, slides.length - 1);
+    if (dom.btnPrompterRecord) {
+      dom.btnPrompterRecord.textContent = st.isRecording
+        ? "■ توقف و ذخیره ضبط اسلاید"
+        : `● شروع ضبط اسلاید ${toFa(st.selectedSlideIdx + 1)} با پرامپت [R]`;
+      dom.btnPrompterRecord.classList.toggle("pulsing", st.isRecording);
+    }
   }
 
   function setStatus(msg, kind = "info") {
@@ -673,7 +2086,8 @@ export function createRecordingStudioModal(opts = {}) {
 
   function setCursor(sec) {
     const take = getSelectedTake();
-    const bounded = clampPunchRange(take?.durationSec || 10, sec, st.rangeEndSec, st.punchMode);
+    const totalDur = getNleTotalDuration(take);
+    const bounded = clampPunchRange(totalDur, sec, st.rangeEndSec, st.punchMode);
     st.cursorSec = bounded.startSec;
     st.playheadSec = bounded.startSec;
     if (st.punchMode === "replace_range" && st.rangeEndSec <= st.cursorSec + 0.15) {
@@ -691,13 +2105,59 @@ export function createRecordingStudioModal(opts = {}) {
     }
   }
 
+  function populateNleAudioSelects() {
+    if (dom.nleBgmSelect) {
+      const prev = dom.nleBgmSelect.value;
+      dom.nleBgmSelect.innerHTML = `<option value="">🎵 انتخاب موزیک اسلاید...</option>`;
+      (st.builtinBgm || []).forEach((trk) => {
+        const opt = document.createElement("option");
+        opt.value = `track:${trk.id}`;
+        opt.textContent = `🎵 ${trk.label}`;
+        dom.nleBgmSelect.appendChild(opt);
+      });
+      (st.audioAssets || []).filter((a) => a.kind !== "sfx").forEach((asset) => {
+        const opt = document.createElement("option");
+        opt.value = `asset:${asset.id}`;
+        opt.textContent = `📁 ${asset.label}`;
+        dom.nleBgmSelect.appendChild(opt);
+      });
+      if (prev && [...dom.nleBgmSelect.options].some((o) => o.value === prev)) {
+        dom.nleBgmSelect.value = prev;
+      } else if (dom.nleBgmSelect.options.length > 1) {
+        dom.nleBgmSelect.selectedIndex = 1;
+      }
+    }
+
+    if (dom.nleSfxSelect) {
+      const prev = dom.nleSfxSelect.value;
+      dom.nleSfxSelect.innerHTML = `<option value="">⚡ انتخاب افکت صوتی...</option>`;
+      (st.builtinSfx || []).forEach((sfx) => {
+        const opt = document.createElement("option");
+        opt.value = `sfx:${sfx.id}`;
+        opt.textContent = `⚡ ${sfx.label}`;
+        dom.nleSfxSelect.appendChild(opt);
+      });
+      (st.audioAssets || []).filter((a) => a.kind === "sfx").forEach((asset) => {
+        const opt = document.createElement("option");
+        opt.value = `asset:${asset.id}`;
+        opt.textContent = `📁 ${asset.label}`;
+        dom.nleSfxSelect.appendChild(opt);
+      });
+      if (prev && [...dom.nleSfxSelect.options].some((o) => o.value === prev)) {
+        dom.nleSfxSelect.value = prev;
+      } else if (dom.nleSfxSelect.options.length > 1) {
+        dom.nleSfxSelect.selectedIndex = 1;
+      }
+    }
+  }
+
   function populateGlobalBgmSelect() {
     if (!dom.globalBgm) return;
-    const prev = dom.globalBgm.value;
+    const prev = dom.globalBgm.value || st.manifest.stitchConfig?.globalBgmTrack || "";
     dom.globalBgm.innerHTML = "";
     const noneOpt = document.createElement("option");
     noneOpt.value = "";
-    noneOpt.textContent = "بدون موزیک سراسری (فقط موزیک تایم‌لاین)";
+    noneOpt.textContent = "بدون موزیک سراسری (فقط صدای اسلایدها)";
     dom.globalBgm.appendChild(noneOpt);
 
     (st.builtinBgm || []).forEach((trk) => {
@@ -719,6 +2179,46 @@ export function createRecordingStudioModal(opts = {}) {
     }
   }
 
+  function applyManifestStitchConfigToDom() {
+    const cfg = st.manifest?.stitchConfig;
+    if (!cfg || typeof cfg !== "object") return;
+    if (cfg.globalBgmTrack && dom.globalBgm) {
+      if ([...dom.globalBgm.options].some((o) => o.value === cfg.globalBgmTrack)) {
+        dom.globalBgm.value = cfg.globalBgmTrack;
+      }
+    }
+    if (cfg.globalBgmVolume != null && dom.bgmVolume) {
+      st.bgmVolumePct = Math.round(Number(cfg.globalBgmVolume) * 100);
+      dom.bgmVolume.value = String(st.bgmVolumePct);
+      dom.bgmVolVal.textContent = `${st.bgmVolumePct}%`;
+    }
+    if (cfg.globalBgmDucking != null && dom.bgmDucking) {
+      st.bgmDuckingPct = Math.round(Number(cfg.globalBgmDucking) * 100);
+      dom.bgmDucking.value = String(st.bgmDuckingPct);
+      dom.bgmDuckVal.textContent = `${st.bgmDuckingPct}%`;
+    }
+    if (cfg.globalBgmStartSec != null && dom.bgmStartSec) {
+      st.bgmStartSec = Math.max(0, Number(cfg.globalBgmStartSec) || 0);
+      dom.bgmStartSec.value = String(st.bgmStartSec);
+    }
+    if (cfg.globalBgmEndSec != null && dom.bgmEndSec) {
+      st.bgmEndSec = Math.max(0, Number(cfg.globalBgmEndSec) || 0);
+      dom.bgmEndSec.value = String(st.bgmEndSec);
+    }
+    if (cfg.globalBgmOffsetSec != null && dom.bgmOffsetSec) {
+      st.bgmOffsetSec = Math.max(0, Number(cfg.globalBgmOffsetSec) || 0);
+      dom.bgmOffsetSec.value = String(st.bgmOffsetSec);
+    }
+    if (cfg.globalBgmFadeInSec != null && dom.bgmFadeInSec) {
+      st.bgmFadeInSec = Math.max(0, Number(cfg.globalBgmFadeInSec) || 1.5);
+      dom.bgmFadeInSec.value = String(st.bgmFadeInSec);
+    }
+    if (cfg.globalBgmFadeOutSec != null && dom.bgmFadeOutSec) {
+      st.bgmFadeOutSec = Math.max(0, Number(cfg.globalBgmFadeOutSec) || 1.8);
+      dom.bgmFadeOutSec.value = String(st.bgmFadeOutSec);
+    }
+  }
+
   async function refreshManifest() {
     const proj = getProjectName();
     if (!proj) return;
@@ -732,12 +2232,17 @@ export function createRecordingStudioModal(opts = {}) {
         const libJson = await libResp.json().catch(() => null);
         if (libJson && libJson.ok) {
           st.builtinBgm = libJson.builtinBgm || [];
+          st.builtinSfx = libJson.builtinSfx || [];
           st.audioAssets = libJson.assets || [];
           populateGlobalBgmSelect();
+          populateNleAudioSelects();
         }
       }
       if (recResp.ok && json.ok && json.manifest) {
         st.manifest = json.manifest;
+        populateGlobalBgmSelect();
+        populateNleAudioSelects();
+        applyManifestStitchConfigToDom();
         onManifestUpdated(st.manifest);
         renderAll();
       }
@@ -746,6 +2251,7 @@ export function createRecordingStudioModal(opts = {}) {
     }
   }
 
+  /* ---------------------------------------------------------------- Unified 3-Track NLE Timeline + Waveform Canvas */
   function drawWaveform() {
     const canvas = dom.waveCanvas;
     if (!canvas) return;
@@ -755,7 +2261,7 @@ export function createRecordingStudioModal(opts = {}) {
     const h = canvas.height;
     ctx.clearRect(0, 0, w, h);
 
-    ctx.fillStyle = "#090d16";
+    ctx.fillStyle = "#070b13";
     ctx.fillRect(0, 0, w, h);
 
     const take = getSelectedTake();
@@ -763,86 +2269,821 @@ export function createRecordingStudioModal(opts = {}) {
       ctx.fillStyle = "#64748b";
       ctx.font = "13px Vazirmatn, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("هنوز برداشتی برای این اسلاید ثبت نشده است — دکمه ضبط را بزنید یا فایل آپلود کنید", w / 2, h / 2 + 5);
+      ctx.fillText("هنوز برداشتی برای این اسلاید ثبت نشده است — دکمه ضبط [R] را بزنید یا فایل آپلود کنید", w / 2, h / 2 + 5);
       return;
     }
 
-    const dur = Math.max(0.1, Number(take.durationSec) || 0.1);
-    const peaks = Array.isArray(take.peaks) && take.peaks.length ? take.peaks : new Array(100).fill(0.18);
-    const barW = w / peaks.length;
+    const tl = ensureTakeNleTimeline(take);
+    const dur = getNleTotalDuration(take);
+    const rawDur = Math.max(0.1, Number(take.durationSec) || dur);
+    const peaks = Array.isArray(take.peaks) && take.peaks.length ? take.peaks : new Array(120).fill(0.22);
+    const headerW = 74;
+    const trackAreaW = Math.max(100, w - headerW);
+    const secToX = (s) => headerW + (Math.max(0, Math.min(dur, s)) / dur) * trackAreaW;
 
-    // Trim shading
-    const trimInX = ((Number(take.trimIn) || 0) / dur) * w;
-    const trimOutX = (((take.trimOut != null ? Number(take.trimOut) : dur)) / dur) * w;
-    if (trimInX > 0) {
-      ctx.fillStyle = "rgba(0,0,0,0.48)";
-      ctx.fillRect(0, 0, trimInX, h);
-    }
-    if (trimOutX < w) {
-      ctx.fillStyle = "rgba(0,0,0,0.48)";
-      ctx.fillRect(trimOutX, 0, w - trimOutX, h);
+    // Top Ruler (y: 0..22)
+    ctx.fillStyle = "#0e1627";
+    ctx.fillRect(0, 0, w, 22);
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "bold 10px Vazirmatn, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("تایم‌لاین NLE", headerW / 2, 14);
+
+    const stepSec = dur <= 8 ? 1 : dur <= 20 ? 2 : dur <= 60 ? 5 : 10;
+    ctx.font = "10px monospace";
+    ctx.strokeStyle = "rgba(255,255,255,0.14)";
+    for (let s = 0; s <= dur; s += stepSec) {
+      const x = secToX(s);
+      ctx.beginPath();
+      ctx.moveTo(x, 14);
+      ctx.lineTo(x, 22);
+      ctx.stroke();
+      if (x > headerW + 18 && x < w - 18) {
+        ctx.fillText(formatClockTime(s), x, 11);
+      }
     }
 
-    // Punch-in range highlight
-    const curX = (Math.min(dur, st.cursorSec) / dur) * w;
+    // Track Lane Geometry
+    const lanes = [
+      { key: "voice", label: "V1 گفتار", y: 24, h: 78, bg: "#0b1322", accent: "#10b981" },
+      { key: "bgm", label: "A2 موزیک", y: 106, h: 48, bg: "#0d1526", accent: "#f5b700" },
+      { key: "sfx", label: "A3 افکت", y: 158, h: 46, bg: "#0b1220", accent: "#38bdf8" },
+    ];
+
+    lanes.forEach((ln) => {
+      ctx.fillStyle = ln.bg;
+      ctx.fillRect(headerW, ln.y, trackAreaW, ln.h);
+      ctx.fillStyle = "#111a2e";
+      ctx.fillRect(0, ln.y, headerW - 2, ln.h);
+      ctx.fillStyle = st.nleSelectedTrack === ln.key ? ln.accent : "#94a3b8";
+      ctx.font = "bold 11px Vazirmatn, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(ln.label, headerW / 2, ln.y + ln.h / 2 + 4);
+    });
+
+    // Draw V1 Voice Clips with real Waveform inside each clip
+    (tl.voiceClips || []).forEach((vc) => {
+      const cDur = getClipDurationSec(vc, "voice");
+      const x1 = secToX(vc.timelineStartSec);
+      const x2 = secToX(vc.timelineStartSec + cDur);
+      const cw = Math.max(8, x2 - x1);
+      const isSel = st.nleSelectedClipId === vc.id;
+      const ly = 26;
+      const lh = 74;
+
+      ctx.fillStyle = isSel ? "rgba(16, 185, 129, 0.22)" : "rgba(16, 185, 129, 0.12)";
+      ctx.strokeStyle = isSel ? "#34d399" : "rgba(16, 185, 129, 0.45)";
+      ctx.lineWidth = isSel ? 2 : 1.2;
+      ctx.fillRect(x1, ly, cw, lh);
+      ctx.strokeRect(x1, ly, cw, lh);
+
+      // Trim handles
+      ctx.fillStyle = isSel ? "#34d399" : "rgba(52, 211, 153, 0.55)";
+      ctx.fillRect(x1, ly, 5, lh);
+      ctx.fillRect(Math.max(x1 + 5, x2 - 5), ly, 5, lh);
+
+      // Waveform bars mapped from sourceStartSec..sourceEndSec
+      const srcInRatio = Math.max(0, Math.min(1, (vc.sourceStartSec || 0) / rawDur));
+      const srcOutRatio = Math.max(srcInRatio + 0.01, Math.min(1, (vc.sourceEndSec || rawDur) / rawDur));
+      const numBars = Math.max(6, Math.min(120, Math.floor(cw / 4)));
+      const barW = (cw - 8) / numBars;
+      const volScale = Math.max(0.2, Math.min(1.4, Number(vc.gain) || 1));
+
+      for (let i = 0; i < numBars; i += 1) {
+        const pRatio = srcInRatio + (i / numBars) * (srcOutRatio - srcInRatio);
+        const pIdx = Math.min(peaks.length - 1, Math.floor(pRatio * peaks.length));
+        const amp = Math.max(0.07, Math.min(1, (Number(peaks[pIdx]) || 0.18) * volScale));
+        const bh = amp * (lh * 0.72);
+        const bx = x1 + 4 + i * barW;
+        ctx.fillStyle = isSel ? "#6ee7b7" : "#34d399";
+        ctx.fillRect(bx, ly + (lh - bh) / 2, Math.max(1.4, barW - 1.2), bh);
+      }
+
+      // Clip title
+      if (cw > 52) {
+        ctx.fillStyle = "#ecfdf5";
+        ctx.font = "bold 10.5px Vazirmatn, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(vc.label || "گفتار", x2 - 8, ly + 13);
+      }
+    });
+
+    // Draw A2 BGM Clips with envelope
+    (tl.bgmClips || []).forEach((bc) => {
+      const cDur = getClipDurationSec(bc, "bgm");
+      const x1 = secToX(bc.timelineStartSec);
+      const x2 = secToX(bc.timelineStartSec + cDur);
+      const cw = Math.max(8, x2 - x1);
+      const isSel = st.nleSelectedClipId === bc.id;
+      const ly = 108;
+      const lh = 44;
+
+      ctx.fillStyle = isSel ? "rgba(245, 183, 0, 0.25)" : "rgba(245, 183, 0, 0.14)";
+      ctx.strokeStyle = isSel ? "#fbbf24" : "rgba(245, 183, 0, 0.45)";
+      ctx.lineWidth = isSel ? 2 : 1.2;
+      ctx.fillRect(x1, ly, cw, lh);
+      ctx.strokeRect(x1, ly, cw, lh);
+
+      const fiPx = Math.min(cw * 0.45, ((bc.fadeInSec || 0.8) / dur) * trackAreaW);
+      const foPx = Math.min(cw * 0.45, ((bc.fadeOutSec || 1.2) / dur) * trackAreaW);
+      const topY = ly + 9;
+      const botY = ly + lh - 4;
+      ctx.strokeStyle = "#fde68a";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(x1, botY);
+      ctx.lineTo(x1 + fiPx, topY);
+      ctx.lineTo(x2 - foPx, topY);
+      ctx.lineTo(x2, botY);
+      ctx.stroke();
+
+      if (cw > 45) {
+        ctx.fillStyle = "#fef3c7";
+        ctx.font = "bold 10.5px Vazirmatn, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(`🎵 ${bc.label || "موزیک"} (Duck ${Math.round((bc.ducking ?? 0.68) * 100)}%)`, x2 - 7, ly + 25);
+      }
+    });
+
+    // Draw A3 SFX Clips
+    (tl.sfxClips || []).forEach((sc) => {
+      const cDur = getClipDurationSec(sc, "sfx");
+      const x1 = secToX(sc.timelineStartSec);
+      const x2 = secToX(sc.timelineStartSec + cDur);
+      const cw = Math.max(14, x2 - x1);
+      const isSel = st.nleSelectedClipId === sc.id;
+      const ly = 160;
+      const lh = 42;
+
+      ctx.fillStyle = isSel ? "rgba(56, 189, 248, 0.30)" : "rgba(56, 189, 248, 0.17)";
+      ctx.strokeStyle = isSel ? "#38bdf8" : "rgba(56, 189, 248, 0.55)";
+      ctx.lineWidth = isSel ? 2 : 1.2;
+      ctx.fillRect(x1, ly, cw, lh);
+      ctx.strokeRect(x1, ly, cw, lh);
+
+      ctx.fillStyle = "#e0f2fe";
+      ctx.font = "bold 10px Vazirmatn, sans-serif";
+      ctx.textAlign = "center";
+      const lbl = sc.label || "افکت";
+      ctx.fillText(cw > 55 ? `⚡ ${lbl}` : "⚡", x1 + cw / 2, ly + 24);
+    });
+
+    // Punch-in / Selection Range overlay
+    const curX = secToX(st.cursorSec);
     if (st.punchMode === "replace_range") {
-      const endX = (Math.min(dur, Math.max(st.cursorSec + 0.1, st.rangeEndSec)) / dur) * w;
-      ctx.fillStyle = "rgba(239, 68, 68, 0.22)";
-      ctx.fillRect(curX, 0, Math.max(4, endX - curX), h);
-    } else if (curX > 0 && curX < w) {
-      ctx.fillStyle = "rgba(245, 183, 0, 0.10)";
-      ctx.fillRect(curX, 0, w - curX, h);
-    }
-
-    // Center line
-    ctx.strokeStyle = "rgba(255,255,255,0.08)";
-    ctx.beginPath();
-    ctx.moveTo(0, h / 2);
-    ctx.lineTo(w, h / 2);
-    ctx.stroke();
-
-    // Waveform bars
-    for (let i = 0; i < peaks.length; i += 1) {
-      const amp = Math.max(0.06, Math.min(1, Number(peaks[i]) || 0));
-      const bh = amp * (h * 0.78);
-      const x = i * barW;
-      const inKeepZone = st.punchMode === "from_cursor" ? x <= curX : (x < curX || x > (st.rangeEndSec / dur) * w);
-      ctx.fillStyle = inKeepZone ? "#34d399" : "#f59e0b";
-      ctx.fillRect(x + 1, (h - bh) / 2, Math.max(1.5, barW - 2), bh);
+      const endX = secToX(Math.max(st.cursorSec + 0.15, st.rangeEndSec));
+      ctx.fillStyle = "rgba(239, 68, 68, 0.18)";
+      ctx.fillRect(curX, 24, Math.max(4, endX - curX), h - 24);
+      ctx.strokeStyle = "#ef4444";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(curX, 24, Math.max(4, endX - curX), h - 24);
+    } else if (st.punchMode === "insert_at_playhead") {
+      // Glowing green/amber insert indicator at playhead
+      ctx.fillStyle = "rgba(245, 183, 0, 0.18)";
+      ctx.fillRect(curX - 3, 24, 6, h - 24);
+    } else if (curX > headerW && curX < w) {
+      ctx.fillStyle = "rgba(245, 183, 0, 0.09)";
+      ctx.fillRect(curX, 24, w - curX, h - 24);
     }
 
     // Mistake markers
     (take.markers || []).forEach((m) => {
-      const mx = (Math.max(0, Math.min(dur, Number(m.t) || 0)) / dur) * w;
+      const mx = secToX(Number(m.t) || 0);
       ctx.strokeStyle = "#ef4444";
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
       ctx.moveTo(mx, 0);
       ctx.lineTo(mx, h);
       ctx.stroke();
       ctx.fillStyle = "#ef4444";
       ctx.beginPath();
-      ctx.arc(mx, 8, 4, 0, Math.PI * 2);
+      ctx.arc(mx, 10, 4, 0, Math.PI * 2);
       ctx.fill();
     });
 
-    // Cursor line (amber) + playhead (cyan)
+    // Cursor / Playhead line
     ctx.strokeStyle = "#fbbf24";
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.moveTo(curX, 0);
     ctx.lineTo(curX, h);
     ctx.stroke();
 
-    const phX = (Math.max(0, Math.min(dur, st.playheadSec)) / dur) * w;
+    // Playhead top cap
+    ctx.fillStyle = "#fbbf24";
+    ctx.beginPath();
+    ctx.moveTo(curX - 6, 0);
+    ctx.lineTo(curX + 6, 0);
+    ctx.lineTo(curX, 9);
+    ctx.closePath();
+    ctx.fill();
+
+    const phX = secToX(st.playheadSec);
     if (Math.abs(phX - curX) > 2) {
       ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.moveTo(phX, 0);
       ctx.lineTo(phX, h);
       ctx.stroke();
     }
+  }
+
+  function wireNleCanvasInteraction() {
+    const canvas = dom.waveCanvas;
+    if (!canvas) return;
+    const headerW = 74;
+
+    const eventToCoords = (ev) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = ((ev.clientX - rect.left) / Math.max(1, rect.width)) * canvas.width;
+      const y = ((ev.clientY - rect.top) / Math.max(1, rect.height)) * canvas.height;
+      const dur = getNleTotalDuration();
+      const trackAreaW = Math.max(100, canvas.width - headerW);
+      const sec = +Math.max(0, Math.min(dur, ((x - headerW) / trackAreaW) * dur)).toFixed(2);
+      const track = y < 24 ? "ruler" : y < 105 ? "voice" : y < 156 ? "bgm" : "sfx";
+      return { x, y, sec, dur, track, trackAreaW };
+    };
+
+    canvas.addEventListener("pointerdown", (ev) => {
+      const take = getSelectedTake();
+      const tl = ensureTakeNleTimeline(take);
+      if (!take || !tl) return;
+      const { x, sec, dur, track, trackAreaW } = eventToCoords(ev);
+      if (x < headerW) {
+        if (track !== "ruler") {
+          st.nleSelectedTrack = track;
+          drawWaveform();
+        }
+        return;
+      }
+
+      setCursor(sec);
+      const player = getActivePlayer(take);
+      if (player && !st.nlePreviewPlaying) {
+        try { player.currentTime = Math.min(take.durationSec || sec, sec); } catch {}
+      }
+
+      if (track === "ruler") {
+        st.nleDrag = { kind: "scrub" };
+        try { canvas.setPointerCapture(ev.pointerId); } catch {}
+        return;
+      }
+
+      st.nleSelectedTrack = track;
+      const list = getTrackArray(tl, track);
+      const hit = list.find((c) => {
+        const cDur = getClipDurationSec(c, track);
+        return sec >= c.timelineStartSec - 0.04 && sec <= c.timelineStartSec + cDur + 0.04;
+      });
+
+      if (hit) {
+        st.nleSelectedClipId = hit.id;
+        syncClipInspectorUi();
+
+        if (st.nleTool === "razor") {
+          splitAtCurrentPlayhead();
+          return;
+        }
+
+        const cDur = getClipDurationSec(hit, track);
+        const x1 = headerW + (hit.timelineStartSec / dur) * trackAreaW;
+        const x2 = headerW + ((hit.timelineStartSec + cDur) / dur) * trackAreaW;
+        if (Math.abs(x - x1) <= 10) {
+          pushNleUndoSnapshot();
+          st.nleDrag = { kind: "trim-start", track, clipId: hit.id };
+        } else if (Math.abs(x - x2) <= 10) {
+          pushNleUndoSnapshot();
+          st.nleDrag = { kind: "trim-end", track, clipId: hit.id };
+        } else {
+          pushNleUndoSnapshot();
+          st.nleDrag = {
+            kind: "move",
+            track,
+            clipId: hit.id,
+            offsetSec: sec - hit.timelineStartSec,
+          };
+        }
+        try { canvas.setPointerCapture(ev.pointerId); } catch {}
+      }
+      drawWaveform();
+    });
+
+    canvas.addEventListener("pointermove", (ev) => {
+      if (!st.nleDrag) return;
+      const take = getSelectedTake();
+      const tl = ensureTakeNleTimeline(take);
+      if (!take || !tl) return;
+      const { sec } = eventToCoords(ev);
+
+      if (st.nleDrag.kind === "scrub") {
+        setCursor(sec);
+        return;
+      }
+
+      const track = st.nleDrag.track;
+      const list = getTrackArray(tl, track);
+      const clip = list.find((c) => c.id === st.nleDrag.clipId);
+      if (!clip) return;
+
+      if (st.nleDrag.kind === "move") {
+        clip.timelineStartSec = +Math.max(0, sec - (st.nleDrag.offsetSec || 0)).toFixed(2);
+      } else if (st.nleDrag.kind === "trim-start") {
+        if (track === "voice") {
+          const oldEnd = clip.timelineStartSec + getClipDurationSec(clip, "voice");
+          const nextStart = +Math.max(0, Math.min(oldEnd - 0.18, sec)).toFixed(2);
+          const delta = nextStart - clip.timelineStartSec;
+          clip.timelineStartSec = nextStart;
+          clip.sourceStartSec = +Math.max(0, (clip.sourceStartSec || 0) + delta).toFixed(2);
+        } else {
+          const oldEnd = clip.timelineStartSec + getClipDurationSec(clip, track);
+          const nextStart = +Math.max(0, Math.min(oldEnd - 0.18, sec)).toFixed(2);
+          clip.durationSec = +Math.max(0.18, oldEnd - nextStart).toFixed(2);
+          clip.timelineStartSec = nextStart;
+        }
+      } else if (st.nleDrag.kind === "trim-end") {
+        const nextDur = +Math.max(0.18, sec - clip.timelineStartSec).toFixed(2);
+        if (track === "voice") {
+          clip.sourceEndSec = +Math.min(take.durationSec || 999, (clip.sourceStartSec || 0) + nextDur).toFixed(2);
+        } else {
+          clip.durationSec = nextDur;
+        }
+      }
+      syncClipInspectorUi();
+      drawWaveform();
+    });
+
+    const finishDrag = () => {
+      if (st.nleDrag && st.nleDrag.kind !== "scrub") {
+        scheduleSaveNleTimeline();
+      }
+      st.nleDrag = null;
+    };
+    canvas.addEventListener("pointerup", finishDrag);
+    canvas.addEventListener("pointercancel", finishDrag);
+  }
+
+  /* ---------------------------------------------------------------- Master Multi-Slide Global BGM Timeline */
+  function getMasterEffectiveRange() {
+    const slides = getSlides();
+    const cov = computeSlideCoverage(st.manifest, slides);
+    const totalDur = Math.max(4, cov.totalEffectiveSec || 12);
+    const startSec = Math.max(0, Math.min(totalDur - 0.3, Number(st.bgmStartSec) || 0));
+    const rawEnd = Number(st.bgmEndSec);
+    const endSec = rawEnd > startSec + 0.2 ? Math.min(totalDur, rawEnd) : totalDur;
+    const clipDur = Math.max(0.2, +(endSec - startSec).toFixed(2));
+    const fadeInSec = Math.min(clipDur * 0.48, Math.max(0, Number(st.bgmFadeInSec) || 0));
+    const fadeOutSec = Math.min(clipDur * 0.48, Math.max(0, Number(st.bgmFadeOutSec) || 0));
+    return { cov, slides, totalDur, startSec, endSec, clipDur, fadeInSec, fadeOutSec };
+  }
+
+  function drawMasterTimeline() {
+    const canvas = dom.masterTimelineCanvas;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    ctx.fillStyle = "#060a12";
+    ctx.fillRect(0, 0, w, h);
+
+    const { cov, slides, totalDur, startSec, endSec, fadeInSec, fadeOutSec } = getMasterEffectiveRange();
+    if (dom.bgmTimelineBadge) {
+      const hasTrack = Boolean(dom.globalBgm && dom.globalBgm.value);
+      dom.bgmTimelineBadge.textContent = hasTrack
+        ? `موزیک از ${formatClockTime(startSec)} تا ${formatClockTime(endSec)} (کل: ${formatClockTime(totalDur)})`
+        : `کل زمان اسلایدها: ${formatClockTime(totalDur)}`;
+    }
+
+    // Top Ruler (0 .. 18px)
+    ctx.fillStyle = "#0e1626";
+    ctx.fillRect(0, 0, w, 20);
+    ctx.strokeStyle = "rgba(255,255,255,0.12)";
+    ctx.lineWidth = 1;
+    const stepSec = totalDur <= 15 ? 2 : totalDur <= 45 ? 5 : totalDur <= 120 ? 10 : 20;
+    ctx.font = "10px monospace";
+    ctx.fillStyle = "#94a3b8";
+    ctx.textAlign = "center";
+    for (let s = 0; s <= totalDur; s += stepSec) {
+      const x = (s / totalDur) * w;
+      ctx.beginPath();
+      ctx.moveTo(x, 13);
+      ctx.lineTo(x, 20);
+      ctx.stroke();
+      if (x > 22 && x < w - 22) {
+        ctx.fillText(formatClockTime(s), x, 11);
+      }
+    }
+
+    // Track 1: Recorded Slides Sequence (y: 24..64)
+    const trk1Y = 24;
+    const trk1H = 38;
+    if (!cov.orderedSegments.length) {
+      ctx.fillStyle = "rgba(255,255,255,0.04)";
+      ctx.fillRect(4, trk1Y, w - 8, trk1H);
+      ctx.fillStyle = "#64748b";
+      ctx.font = "12px Vazirmatn, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("توالی اسلایدهای ضبط‌شده پس از ضبط هر اسلاید اینجا در تایم‌لاین سراسری نمایش داده می‌شود", w / 2, trk1Y + 23);
+    } else {
+      cov.orderedSegments.forEach((seg, idx) => {
+        const x1 = (seg.startSec / totalDur) * w;
+        const x2 = (seg.endSec / totalDur) * w;
+        const sw = Math.max(4, x2 - x1 - 2);
+        const isCurrent = seg.slideIndex === st.selectedSlideIdx;
+        ctx.fillStyle = isCurrent ? "rgba(56, 189, 248, 0.28)" : (idx % 2 === 0 ? "rgba(30, 41, 59, 0.85)" : "rgba(51, 65, 85, 0.75)");
+        ctx.strokeStyle = isCurrent ? "#38bdf8" : "rgba(255,255,255,0.18)";
+        ctx.lineWidth = isCurrent ? 1.8 : 1;
+        ctx.fillRect(x1 + 1, trk1Y, sw, trk1H);
+        ctx.strokeRect(x1 + 1, trk1Y, sw, trk1H);
+
+        if (sw > 44) {
+          ctx.fillStyle = "#f8fafc";
+          ctx.font = "bold 11px Vazirmatn, sans-serif";
+          ctx.textAlign = "right";
+          const lbl = slideLabel(slides[seg.slideIndex], seg.slideIndex);
+          const clipped = lbl.length > 18 ? `${lbl.slice(0, 18)}…` : lbl;
+          ctx.fillText(clipped, x1 + sw - 5, trk1Y + 15);
+          ctx.fillStyle = "#94a3b8";
+          ctx.font = "10px monospace";
+          ctx.textAlign = "left";
+          ctx.fillText(`${seg.durationSec.toFixed(1)}s`, x1 + 6, trk1Y + 31);
+        }
+      });
+    }
+
+    // Track 2: Global BGM Clip with Fade-In / Fade-Out Envelope & Drag Handles (y: 68..112)
+    const trk2Y = 68;
+    const trk2H = 42;
+    ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
+    ctx.fillRect(0, trk2Y, w, trk2H);
+
+    const hasBgm = Boolean(dom.globalBgm && dom.globalBgm.value);
+    const bx1 = (startSec / totalDur) * w;
+    const bx2 = (endSec / totalDur) * w;
+    const bw = Math.max(8, bx2 - bx1);
+    const fadeInPx = Math.min(bw * 0.48, (fadeInSec / totalDur) * w);
+    const fadeOutPx = Math.min(bw * 0.48, (fadeOutSec / totalDur) * w);
+    const volRatio = Math.max(0.1, Math.min(1, st.bgmVolumePct / 80));
+
+    ctx.fillStyle = hasBgm ? "rgba(245, 183, 0, 0.18)" : "rgba(148, 163, 184, 0.10)";
+    ctx.strokeStyle = hasBgm ? "#f5b700" : "rgba(148, 163, 184, 0.35)";
+    ctx.lineWidth = 1.6;
+    ctx.fillRect(bx1, trk2Y + 2, bw, trk2H - 4);
+    ctx.strokeRect(bx1, trk2Y + 2, bw, trk2H - 4);
+
+    const baseLineY = trk2Y + trk2H - 3;
+    const topLineY = baseLineY - (trk2H - 10) * volRatio;
+    ctx.fillStyle = hasBgm ? "rgba(16, 185, 129, 0.26)" : "rgba(148, 163, 184, 0.12)";
+    ctx.beginPath();
+    ctx.moveTo(bx1, baseLineY);
+    ctx.lineTo(bx1 + fadeInPx, topLineY);
+    ctx.lineTo(bx2 - fadeOutPx, topLineY);
+    ctx.lineTo(bx2, baseLineY);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = hasBgm ? "#10b981" : "#64748b";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(bx1, baseLineY);
+    ctx.lineTo(bx1 + fadeInPx, topLineY);
+    ctx.lineTo(bx2 - fadeOutPx, topLineY);
+    ctx.lineTo(bx2, baseLineY);
+    ctx.stroke();
+
+    ctx.fillStyle = "#f5b700";
+    ctx.fillRect(bx1, trk2Y + 2, 6, trk2H - 4);
+    ctx.fillRect(Math.max(bx1 + 6, bx2 - 6), trk2Y + 2, 6, trk2H - 4);
+
+    ctx.fillStyle = "#34d399";
+    ctx.beginPath();
+    ctx.arc(bx1 + fadeInPx, topLineY, 4.5, 0, Math.PI * 2);
+    ctx.arc(bx2 - fadeOutPx, topLineY, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = hasBgm ? "#fde68a" : "#94a3b8";
+    ctx.font = "bold 11px Vazirmatn, sans-serif";
+    ctx.textAlign = "center";
+    const bgmName = hasBgm
+      ? (dom.globalBgm.options[dom.globalBgm.selectedIndex]?.textContent || "موزیک پس‌زمینه")
+      : "🎵 موزیک پس‌زمینه را انتخاب یا آپلود کنید (دستگیره‌های چپ/راست = تنظیم بازه از کجا تا کجا)";
+    ctx.fillText(bgmName, bx1 + bw / 2, trk2Y + 25);
+
+    if (st.bgmPreviewPlaying) {
+      const px = (Math.max(0, Math.min(totalDur, st.bgmPreviewHeadSec)) / totalDur) * w;
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(px, 0);
+      ctx.lineTo(px, h);
+      ctx.stroke();
+    }
+  }
+
+  function wireMasterTimelineInteraction() {
+    const canvas = dom.masterTimelineCanvas;
+    if (!canvas) return;
+
+    const clientXToSec = (clientX) => {
+      const rect = canvas.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+      const { totalDur } = getMasterEffectiveRange();
+      return +(ratio * totalDur).toFixed(2);
+    };
+
+    canvas.addEventListener("pointerdown", (ev) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = ((ev.clientX - rect.left) / Math.max(1, rect.width)) * canvas.width;
+      const y = ((ev.clientY - rect.top) / Math.max(1, rect.height)) * canvas.height;
+      const { cov, totalDur, startSec, endSec } = getMasterEffectiveRange();
+
+      if (y >= 22 && y <= 64 && cov.orderedSegments.length) {
+        const clickedSec = (x / canvas.width) * totalDur;
+        const seg = cov.orderedSegments.find((s) => clickedSec >= s.startSec && clickedSec <= s.endSec + 0.05);
+        if (seg) {
+          if (ev.shiftKey) {
+            st.bgmStartSec = seg.startSec;
+            dom.bgmStartSec.value = String(st.bgmStartSec);
+            drawMasterTimeline();
+            setStatus(`🎵 شروع موزیک پس‌زمینه روی ابتدای اسلاید ${toFa(seg.slideIndex + 1)} (${formatClockTime(seg.startSec)}) تنظیم شد ✓`, "ok");
+          } else {
+            jumpToStudioSlide(seg.slideIndex);
+          }
+        }
+        return;
+      }
+
+      const bx1 = (startSec / totalDur) * canvas.width;
+      const bx2 = (endSec / totalDur) * canvas.width;
+      if (Math.abs(x - bx1) <= 14) {
+        st.masterDragKind = "start";
+      } else if (Math.abs(x - bx2) <= 14) {
+        st.masterDragKind = "end";
+      } else if (x > bx1 + 14 && x < bx2 - 14) {
+        st.masterDragKind = "move";
+        st.masterDragOffsetSec = clientXToSec(ev.clientX) - startSec;
+        st.masterDragSpanSec = endSec - startSec;
+      } else {
+        st.bgmStartSec = Math.min(endSec - 0.5, clientXToSec(ev.clientX));
+        dom.bgmStartSec.value = String(st.bgmStartSec);
+        drawMasterTimeline();
+      }
+      try { canvas.setPointerCapture(ev.pointerId); } catch {}
+    });
+
+    canvas.addEventListener("pointermove", (ev) => {
+      if (!st.masterDragKind) return;
+      const { totalDur, startSec, endSec } = getMasterEffectiveRange();
+      const sec = clientXToSec(ev.clientX);
+      if (st.masterDragKind === "start") {
+        st.bgmStartSec = +Math.max(0, Math.min(endSec - 0.4, sec)).toFixed(1);
+        dom.bgmStartSec.value = String(st.bgmStartSec);
+      } else if (st.masterDragKind === "end") {
+        st.bgmEndSec = +Math.max(startSec + 0.4, Math.min(totalDur, sec)).toFixed(1);
+        dom.bgmEndSec.value = String(st.bgmEndSec);
+      } else if (st.masterDragKind === "move") {
+        const span = Math.max(0.5, st.masterDragSpanSec || (endSec - startSec));
+        const nextStart = +Math.max(0, Math.min(totalDur - span, sec - (st.masterDragOffsetSec || 0))).toFixed(1);
+        st.bgmStartSec = nextStart;
+        st.bgmEndSec = +(nextStart + span).toFixed(1);
+        dom.bgmStartSec.value = String(st.bgmStartSec);
+        dom.bgmEndSec.value = String(st.bgmEndSec);
+      }
+      drawMasterTimeline();
+    });
+
+    const endDrag = () => { st.masterDragKind = null; };
+    canvas.addEventListener("pointerup", endDrag);
+    canvas.addEventListener("pointercancel", endDrag);
+  }
+
+  function resolveSelectedBgmMediaUrl() {
+    const val = dom.globalBgm ? dom.globalBgm.value : "";
+    if (!val) return null;
+    if (val.startsWith("track:")) {
+      const id = val.slice(6);
+      const found = (st.builtinBgm || []).find((t) => t.id === id);
+      return found?.mediaUrl || `/api/audio-lib/builtin/bgm/${encodeURIComponent(id)}.wav`;
+    }
+    if (val.startsWith("asset:")) {
+      const id = val.slice(6);
+      const found = (st.audioAssets || []).find((a) => a.id === id);
+      return found?.mediaUrl || null;
+    }
+    return null;
+  }
+
+  function stopMasterBgmPreview() {
+    st.bgmPreviewPlaying = false;
+    if (st.bgmPreviewRaf) {
+      cancelAnimationFrame(st.bgmPreviewRaf);
+      st.bgmPreviewRaf = 0;
+    }
+    if (st.bgmPreviewAudio) {
+      try { st.bgmPreviewAudio.pause(); } catch {}
+      st.bgmPreviewAudio = null;
+    }
+    if (dom.btnPreviewMasterBgm) {
+      dom.btnPreviewMasterBgm.textContent = "▶ پیش‌نمایش زنده موزیک و اسلایدها";
+    }
+    drawMasterTimeline();
+  }
+
+  async function startMasterBgmPreview() {
+    stopMasterBgmPreview();
+    stopLiveNleMixPlayback();
+    const bgmUrl = resolveSelectedBgmMediaUrl();
+    if (!bgmUrl) {
+      setStatus("ابتدا یک موزیک پس‌زمینه از لیست انتخاب یا آپلود کنید.", "err");
+      return;
+    }
+    const { totalDur, startSec, endSec, clipDur, fadeInSec, fadeOutSec } = getMasterEffectiveRange();
+    const audio = new Audio(bgmUrl);
+    audio.loop = true;
+    st.bgmPreviewAudio = audio;
+    st.bgmPreviewPlaying = true;
+    st.bgmPreviewHeadSec = startSec;
+    if (dom.btnPreviewMasterBgm) {
+      dom.btnPreviewMasterBgm.textContent = "■ توقف پیش‌نمایش موزیک";
+    }
+
+    try {
+      audio.currentTime = st.bgmOffsetSec || 0;
+      audio.volume = 0.01;
+      await audio.play();
+    } catch (err) {
+      stopMasterBgmPreview();
+      setStatus(`خطا در پخش پیش‌نمایش موزیک: ${err.message}`, "err");
+      return;
+    }
+
+    const startedAt = performance.now();
+    const baseVol = Math.max(0.02, Math.min(1, st.bgmVolumePct / 100));
+    const tick = (now) => {
+      if (!st.bgmPreviewPlaying || !st.bgmPreviewAudio) return;
+      const elapsed = (now - startedAt) / 1000;
+      const curTimelineSec = startSec + elapsed;
+      st.bgmPreviewHeadSec = curTimelineSec;
+      if (curTimelineSec >= endSec || curTimelineSec >= totalDur) {
+        stopMasterBgmPreview();
+        return;
+      }
+      let env = 1.0;
+      if (fadeInSec > 0.05 && elapsed < fadeInSec) {
+        env = Math.max(0.02, elapsed / fadeInSec);
+      }
+      const rem = clipDur - elapsed;
+      if (fadeOutSec > 0.05 && rem < fadeOutSec) {
+        env = Math.min(env, Math.max(0.01, rem / fadeOutSec));
+      }
+      st.bgmPreviewAudio.volume = Math.max(0.01, Math.min(1, baseVol * env));
+      drawMasterTimeline();
+      st.bgmPreviewRaf = requestAnimationFrame(tick);
+    };
+    st.bgmPreviewRaf = requestAnimationFrame(tick);
+    setStatus(`🎵 در حال پیش‌نمایش موزیک پس‌زمینه از ثانیه ${toFa(startSec)} تا ${toFa(endSec)} با ورود و خروج نرم...`, "ok");
+  }
+
+  async function handleCustomBgmUpload() {
+    const file = dom.uploadBgmInput?.files?.[0];
+    if (dom.uploadBgmInput) dom.uploadBgmInput.value = "";
+    const proj = getProjectName();
+    if (!file || !proj) return;
+    const dot = file.name.lastIndexOf(".");
+    const ext = dot >= 0 ? file.name.slice(dot).toLowerCase() : ".mp3";
+    const stem = (dot >= 0 ? file.name.slice(0, dot) : file.name).slice(0, 48) || "موزیک سفارشی";
+    const params = new URLSearchParams({
+      ext,
+      kind: "bgm",
+      label: stem,
+    });
+    setStatus(`در حال آپلود موزیک پس‌زمینه «${stem}»...`, "info");
+    try {
+      const resp = await fetch(`/api/projects/${encodeURIComponent(proj)}/audio-lib/upload?${params.toString()}`, {
+        method: "POST",
+        body: file,
+      });
+      const json = await resp.json();
+      if (!resp.ok || !json.ok) throw new Error(json.error || "خطا در آپلود موزیک");
+      st.audioAssets = json.audioLibrary || [];
+      populateGlobalBgmSelect();
+      populateNleAudioSelects();
+      if (json.asset && dom.globalBgm) {
+        dom.globalBgm.value = `asset:${json.asset.id}`;
+      }
+      drawMasterTimeline();
+      setStatus(`🎵 موزیک «${stem}» آپلود و روی تایم‌لاین سراسری پروژه قرار گرفت ✓`, "ok");
+    } catch (err) {
+      setStatus(err.message, "err");
+    }
+  }
+
+  /* ---------------------------------------------------------------- Smart Silence Removal & Telemetry Actions */
+  async function runSmartAutoTrimSilence() {
+    const proj = getProjectName();
+    const take = getSelectedTake();
+    if (!proj || !take || st.busySilenceCut) return;
+    stopLiveNleMixPlayback();
+    st.busySilenceCut = true;
+    const preset = dom.silencePreset ? dom.silencePreset.value : "balanced";
+    renderWorkspace();
+    setStatus("⚡ در حال تحلیل ۲ مرحله‌ای صدا (LUFS تطبیقی + پاکت انرژی گفتار) و حذف هوشمند مکث‌ها بدون آسیب به کلمات...", "info");
+    try {
+      const resp = await fetch(
+        `/api/projects/${encodeURIComponent(proj)}/recordings/${encodeURIComponent(take.id)}/auto-trim-silence`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            preset,
+            adaptive: true,
+            applyNow: true,
+          }),
+        },
+      );
+      const json = await resp.json();
+      if (!resp.ok || !json.ok) throw new Error(json.error || "خطا در حذف هوشمند مکث‌ها");
+      st.manifest = json.manifest;
+      st.selectedTakeId = json.take.id;
+      st.nleTimeline = null;
+      st.cursorSec = 0;
+      st.playheadSec = 0;
+      if (dom.audioPlayer) delete dom.audioPlayer.dataset.takeId;
+      if (dom.videoPlayer) delete dom.videoPlayer.dataset.takeId;
+      onManifestUpdated(st.manifest);
+
+      const cuts = Number(json.cutsCount || 0);
+      const rem = Number(json.removedSec || 0).toFixed(1);
+      const kept = Number(json.keptSec || 0).toFixed(1);
+      const thresh = json.adaptiveNoiseDb != null ? `${json.adaptiveNoiseDb}dB` : "تطبیقی";
+
+      if (json.overTrimProtected) {
+        setStatus(
+          `🛡️ محافظ هوشمند ضدحذف فعال شد: کل برداشت گفتار پیوسته تشخیص داده شد و هیچ بخشی از صدای شما حذف نشد (آستانه ${thresh}) ✓`,
+          "ok",
+        );
+      } else if (cuts > 0) {
+        setStatus(
+          `✂ ${toFa(cuts)} مکث (${toFa(rem)} ثانیه سکوت) با آستانه تطبیقی ${thresh} به‌صورت هوشمند حذف شد و صدای پیوسته (${toFa(kept)} ثانیه) آمادهٔ پخش است ✓`,
+          "ok",
+        );
+      } else {
+        setStatus(`مکث طولانی در این برداشت پیدا نشد (آستانه تطبیقی ${thresh}) ✓`, "ok");
+      }
+    } catch (err) {
+      setStatus(err.message, "err");
+    } finally {
+      st.busySilenceCut = false;
+      renderAll();
+    }
+  }
+
+  async function runTakeTelemetry() {
+    const proj = getProjectName();
+    const take = getSelectedTake();
+    if (!proj || !take || st.busyTelemetry) return;
+    st.busyTelemetry = true;
+    renderWorkspace();
+    setStatus("📊 در حال اندازه‌گیری استاندارد بلندی صدا (LUFS)، پیک دیجیتال و نویز محیط با FFmpeg...", "info");
+    try {
+      const resp = await fetch(
+        `/api/projects/${encodeURIComponent(proj)}/recordings/${encodeURIComponent(take.id)}/telemetry`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({}),
+        },
+      );
+      const json = await resp.json();
+      if (!resp.ok || !json.ok) throw new Error(json.error || "خطا در آنالیز صدا");
+      const tm = json.telemetry || {};
+      if (tm.recommendedPreset && dom.voicePreset) {
+        dom.voicePreset.value = tm.recommendedPreset;
+      }
+      setStatus(
+        `📊 بلندی: ${tm.integratedLufs} LUFS · پیک: ${tm.peakDb} dB · نویز کف: ${tm.noiseFloorDb} dB — ${tm.qualitySummary || "آنالیز کامل شد"} ✓`,
+        "ok",
+      );
+    } catch (err) {
+      setStatus(err.message, "err");
+    } finally {
+      st.busyTelemetry = false;
+      renderWorkspace();
+    }
+  }
+
+  async function revertTakeToRaw() {
+    const take = getSelectedTake();
+    if (!take) return;
+    stopLiveNleMixPlayback();
+    st.nleTimeline = null;
+    if (dom.audioPlayer) delete dom.audioPlayer.dataset.takeId;
+    if (dom.videoPlayer) delete dom.videoPlayer.dataset.takeId;
+    await patchTake(take.id, { revertRaw: true });
+    setStatus("↩ برداشت به فایل ضبط خام اولیه بازگردانده شد ✓", "ok");
   }
 
   function renderSlidesRail() {
@@ -870,15 +3111,7 @@ export function createRecordingStudioModal(opts = {}) {
           <span class="mono-num" dir="ltr">${activeTake ? formatClockTime(activeTake.effectiveSec ?? activeTake.durationSec) : "—"}</span>
         </div>
       `;
-      btn.addEventListener("click", () => {
-        st.selectedSlideIdx = i;
-        st.selectedTakeId = activeTake ? activeTake.id : null;
-        st.cursorSec = 0;
-        st.playheadSec = 0;
-        onSelectSlide(i);
-        renderWorkspace();
-        renderSlidesRail();
-      });
+      btn.addEventListener("click", () => jumpToStudioSlide(i));
       dom.slidesRail.appendChild(btn);
     }
   }
@@ -886,38 +3119,87 @@ export function createRecordingStudioModal(opts = {}) {
   function renderWorkspace() {
     const slides = getSlides();
     const slide = slides[st.selectedSlideIdx] || null;
-    dom.slideHeading.textContent = `ضبط و ویرایش اسلاید ${toFa(st.selectedSlideIdx + 1)}`;
-    const sayText = slide && (slide.say || (Array.isArray(slide.steps) ? slide.steps.map((x) => x?.say || x).filter(Boolean).join(" ") : ""));
-    dom.slideScriptCue.textContent = sayText || "（متن گفتار (say) برای این اسلاید نوشته نشده — می‌توانید آزاد صحبت کنید）";
+    dom.slideHeading.textContent = `ضبط و تدوین اسلاید ${toFa(st.selectedSlideIdx + 1)}`;
+    const sayText = extractFullSlidePrompterScript(slide);
+    dom.slideScriptCue.textContent = sayText
+      ? `📜 ${sayText} (کلیک یا کلید P = باز کردن تله‌پرامپتر بزرگ)`
+      : "（متن گفتار (say) برای این اسلاید نوشته نشده — کلیک کنید تا تله‌پرامپتر بزرگ و ویرایشگر متن باز شود）";
+
+    renderPrompterPanel();
 
     const take = getSelectedTake();
+    ensureTakeNleTimeline(take);
     const slideTakes = getTakesForSlide(st.selectedSlideIdx);
     const activeId = st.manifest.activeTakeBySlide?.[String(st.selectedSlideIdx)];
+    const busyRec = st.isRecording || st.isCountingDown;
 
     dom.btnPlayTake.disabled = !take;
-    dom.btnPunchIn.disabled = !take || st.isRecording || st.isCountingDown;
+    if (dom.btnPlayNleMix) dom.btnPlayNleMix.disabled = !take || busyRec;
+    if (dom.btnSplitPlayhead) dom.btnSplitPlayhead.disabled = !take || busyRec;
+    if (dom.btnSetIn) dom.btnSetIn.disabled = !take || busyRec;
+    if (dom.btnSetOut) dom.btnSetOut.disabled = !take || busyRec;
+    if (dom.btnCutRange) dom.btnCutRange.disabled = !take || busyRec;
+    if (dom.btnDeleteClip) dom.btnDeleteClip.disabled = !take || busyRec;
+    if (dom.btnUndoNle) dom.btnUndoNle.disabled = !take || st.nleUndoStack.length === 0 || busyRec;
+    if (dom.btnAddNleBgm) dom.btnAddNleBgm.disabled = !take || busyRec;
+    if (dom.btnAddNleSfx) dom.btnAddNleSfx.disabled = !take || busyRec;
+    if (dom.btnBakeSlideMix) {
+      dom.btnBakeSlideMix.disabled = !take || busyRec || st.busyBakeMix;
+      dom.btnBakeSlideMix.textContent = st.busyBakeMix
+        ? "⏳ در حال پخت میکس سه‌لایه با FFmpeg..."
+        : "🎬 اعمال و پخت میکس سه‌لایه این اسلاید (FFmpeg)";
+    }
+
+    dom.btnPunchIn.disabled = !take || busyRec;
+    if (dom.btnAutoTrimSilence) {
+      dom.btnAutoTrimSilence.disabled = !take || busyRec || st.busySilenceCut;
+      dom.btnAutoTrimSilence.textContent = st.busySilenceCut
+        ? "⏳ در حال حذف هوشمند مکث‌ها..."
+        : "✂ حذف هوشمند مکث‌ها [A]";
+    }
+    if (dom.btnAnalyzeTelemetry) {
+      dom.btnAnalyzeTelemetry.disabled = !take || busyRec || st.busyTelemetry;
+      dom.btnAnalyzeTelemetry.textContent = st.busyTelemetry
+        ? "⏳ در حال آنالیز..."
+        : "📊 آنالیز کیفیت صدا (LUFS)";
+    }
+    if (dom.btnRevertRaw) {
+      const canRevert = Boolean(take && take.hasMix && take.rawFilename && take.filename !== take.rawFilename);
+      dom.btnRevertRaw.classList.toggle("hidden", !canRevert);
+      dom.btnRevertRaw.disabled = busyRec;
+    }
 
     if (take) {
+      const totalDur = getNleTotalDuration(take);
       dom.mediaPlayerWrap.classList.remove("hidden");
       if (take.hasVideo) {
         dom.videoPlayer.classList.remove("hidden");
         dom.audioPlayer.classList.add("hidden");
-        if (dom.videoPlayer.dataset.takeId !== take.id) {
+        if (dom.videoPlayer.dataset.takeId !== take.id || dom.videoPlayer.dataset.mediaUrl !== take.mediaUrl) {
           dom.videoPlayer.dataset.takeId = take.id;
+          dom.videoPlayer.dataset.mediaUrl = take.mediaUrl;
           dom.videoPlayer.src = take.mediaUrl;
         }
       } else {
         dom.audioPlayer.classList.remove("hidden");
         dom.videoPlayer.classList.add("hidden");
-        if (dom.audioPlayer.dataset.takeId !== take.id) {
+        if (dom.audioPlayer.dataset.takeId !== take.id || dom.audioPlayer.dataset.mediaUrl !== take.mediaUrl) {
           dom.audioPlayer.dataset.takeId = take.id;
+          dom.audioPlayer.dataset.mediaUrl = take.mediaUrl;
           dom.audioPlayer.src = take.mediaUrl;
         }
       }
-      dom.punchStartInp.max = String(Math.max(0.1, (take.durationSec || 1) - 0.05).toFixed(2));
-      dom.punchEndInp.max = String((take.durationSec || 1).toFixed(2));
+      dom.punchStartInp.max = String(Math.max(0.1, totalDur - 0.05).toFixed(2));
+      dom.punchEndInp.max = String(totalDur.toFixed(2));
       dom.punchStartInp.value = String(st.cursorSec);
-      dom.punchEndInp.value = String(Math.min(take.durationSec || 1, Math.max(st.cursorSec + 0.2, st.rangeEndSec)));
+      dom.punchEndInp.value = String(Math.min(totalDur, Math.max(st.cursorSec + 0.2, st.rangeEndSec)));
+      if (dom.nleStatusBadge && st.nleTimeline) {
+        const vCount = (st.nleTimeline.voiceClips || []).length;
+        const bCount = (st.nleTimeline.bgmClips || []).length;
+        const sCount = (st.nleTimeline.sfxClips || []).length;
+        dom.nleStatusBadge.textContent = `V1: ${toFa(vCount)} قطعه · A2: ${toFa(bCount)} موزیک · A3: ${toFa(sCount)} افکت`;
+      }
+      syncClipInspectorUi();
     } else {
       dom.mediaPlayerWrap.classList.add("hidden");
     }
@@ -928,7 +3210,7 @@ export function createRecordingStudioModal(opts = {}) {
     if (markers.length) {
       const lbl = document.createElement("span");
       lbl.style.cssText = "font-size:11.5px;color:#94a3b8;";
-      lbl.textContent = "نقاط خطای علامت‌گذاری‌شده (کلیک = پرش و اصلاح):";
+      lbl.textContent = "نقاط علامت‌گذاری‌شده (کلیک = پرش مکان‌نما به نقطه اصلاح/درج):";
       dom.markersRow.appendChild(lbl);
       markers.forEach((mk) => {
         const chip = document.createElement("button");
@@ -936,7 +3218,7 @@ export function createRecordingStudioModal(opts = {}) {
         chip.className = "rec-marker-chip mono-num";
         chip.textContent = `🚩 ${formatClockTime(mk.t)} · ${mk.label || "خطا"}`;
         chip.addEventListener("click", () => {
-          setCursor(Math.max(0, Number(mk.t) - 0.3));
+          setCursor(Math.max(0, Number(mk.t) - 0.1));
           const p = getActivePlayer(take);
           if (p) try { p.currentTime = st.cursorSec; } catch {}
         });
@@ -957,11 +3239,15 @@ export function createRecordingStudioModal(opts = {}) {
 
         const info = document.createElement("div");
         info.style.cssText = "display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;";
+        const patchLabel = t.patchInfo?.punchMode === "insert_at_playhead"
+          ? "درج صدای جدید در مکان‌نما ✓"
+          : "اصلاح‌شده Punch-In ✓";
         info.innerHTML = `
           <strong>برداشت ${toFa(t.takeNumber || 1)}</strong>
           <span class="mono-num" dir="ltr">${formatClockTime(t.effectiveSec ?? t.durationSec)}</span>
           <span style="color:#94a3b8;">${t.hasVideo ? "📹 ویدیو" : "🎙️ صدا"}</span>
-          ${t.patchedFromTakeId ? '<span class="rec-pill">اصلاح‌شده Punch-In ✓</span>' : ""}
+          ${t.hasMix ? '<span class="rec-pill cyan">میکس سه‌لایه / کات مکث ✓</span>' : ""}
+          ${t.patchedFromTakeId ? `<span class="rec-pill">${patchLabel}</span>` : ""}
           ${isActive ? '<span class="rec-pill ok">فعال در مونتاژ</span>' : ""}
         `;
 
@@ -974,7 +3260,9 @@ export function createRecordingStudioModal(opts = {}) {
         selBtn.textContent = isSelected ? "در حال ویرایش" : "انتخاب";
         selBtn.disabled = Boolean(isSelected);
         selBtn.addEventListener("click", () => {
+          stopLiveNleMixPlayback();
           st.selectedTakeId = t.id;
+          st.nleTimeline = null;
           st.cursorSec = 0;
           st.playheadSec = 0;
           renderWorkspace();
@@ -1069,6 +3357,8 @@ export function createRecordingStudioModal(opts = {}) {
     dom.stitchSummary.textContent = `${toFa(cov.coveredSlides)} بخش فعال · مجموع ${formatClockTime(cov.totalEffectiveSec)}`;
     dom.btnStitchExport.disabled = cov.coveredSlides === 0 || st.busyExport;
     dom.btnStitchExport.textContent = st.busyExport ? "⏳ در حال رندر اسلایدها و مونتاژ..." : "🎬 مونتاژ و ساخت فایل نهایی";
+
+    drawMasterTimeline();
 
     dom.exportsList.innerHTML = "";
     const exList = Array.isArray(st.manifest.exports) ? st.manifest.exports : [];
@@ -1190,6 +3480,7 @@ export function createRecordingStudioModal(opts = {}) {
   async function deleteTake(takeId) {
     const proj = getProjectName();
     if (!proj) return;
+    stopLiveNleMixPlayback();
     try {
       const resp = await fetch(`/api/projects/${encodeURIComponent(proj)}/recordings/${encodeURIComponent(takeId)}`, {
         method: "DELETE",
@@ -1197,7 +3488,10 @@ export function createRecordingStudioModal(opts = {}) {
       const json = await resp.json();
       if (!resp.ok || !json.ok) throw new Error(json.error || "خطا در حذف برداشت");
       st.manifest = json.manifest;
-      if (st.selectedTakeId === takeId) st.selectedTakeId = null;
+      if (st.selectedTakeId === takeId) {
+        st.selectedTakeId = null;
+        st.nleTimeline = null;
+      }
       onManifestUpdated(st.manifest);
       setStatus("برداشت حذف شد", "info");
       renderAll();
@@ -1211,6 +3505,7 @@ export function createRecordingStudioModal(opts = {}) {
     dom.uploadFile.value = "";
     const proj = getProjectName();
     if (!file || !proj) return;
+    stopLiveNleMixPlayback();
     const dot = file.name.lastIndexOf(".");
     const ext = dot >= 0 ? file.name.slice(dot).toLowerCase() : ".webm";
     const slide = getSlides()[st.selectedSlideIdx];
@@ -1231,8 +3526,9 @@ export function createRecordingStudioModal(opts = {}) {
       if (!resp.ok || !json.ok) throw new Error(json.error || "خطا در آپلود فایل");
       st.manifest = json.manifest;
       st.selectedTakeId = json.take.id;
+      st.nleTimeline = null;
       onManifestUpdated(st.manifest);
-      setStatus("فایل برداشت با موفقیت بارگذاری و آمادهٔ ویرایش شد ✓", "ok");
+      setStatus("فایل برداشت با موفقیت بارگذاری و آمادهٔ ویرایش در تایم‌لاین سه‌لایه شد ✓", "ok");
       renderAll();
     } catch (err) {
       setStatus(err.message, "err");
@@ -1249,6 +3545,8 @@ export function createRecordingStudioModal(opts = {}) {
   }
 
   function cleanupCaptureHandles() {
+    stopPrompterScroll();
+    st.currentRmsLevel = 0;
     if (st.vuRaf) { cancelAnimationFrame(st.vuRaf); st.vuRaf = 0; }
     if (st.recTimer) { clearInterval(st.recTimer); st.recTimer = 0; }
     if (st.mediaStream) {
@@ -1268,6 +3566,8 @@ export function createRecordingStudioModal(opts = {}) {
 
   async function startLiveRecording(punchTargetTakeId = null) {
     if (st.isRecording || st.isCountingDown) return;
+    stopMasterBgmPreview();
+    stopLiveNleMixPlayback();
     if (typeof navigator === "undefined" || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       setStatus("مرورگر این محیط دسترسی به میکروفون/دوربین ندارد؛ از «آپلود فایل» استفاده کنید.", "err");
       return;
@@ -1295,7 +3595,6 @@ export function createRecordingStudioModal(opts = {}) {
         dom.camLivePreview.classList.remove("hidden");
       }
 
-      // Live VU meter via Web Audio
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (AudioCtx) {
         st.audioCtx = new AudioCtx();
@@ -1313,6 +3612,7 @@ export function createRecordingStudioModal(opts = {}) {
             sum += v * v;
           }
           const rms = Math.sqrt(sum / buf.length);
+          st.currentRmsLevel = rms;
           const pct = Math.min(100, Math.round(rms * 320));
           if (dom.vuFill) dom.vuFill.style.width = `${pct}%`;
           st.vuRaf = requestAnimationFrame(tickVu);
@@ -1328,7 +3628,7 @@ export function createRecordingStudioModal(opts = {}) {
             return;
           }
           setStatus(punchTargetTakeId
-            ? `شروع ضبط اصلاحی تا ${toFa(c)} ثانیه دیگر...`
+            ? `شروع ضبط و درج صدای جدید در مکان‌نما (${formatClockTime(st.cursorSec)}) تا ${toFa(c)} ثانیه دیگر...`
             : `شروع ضبط اسلاید تا ${toFa(c)} ثانیه دیگر...`, "info");
           await new Promise((r) => setTimeout(r, 1000));
         }
@@ -1350,14 +3650,30 @@ export function createRecordingStudioModal(opts = {}) {
 
       st.recStartedAt = Date.now();
       st.isRecording = true;
-      dom.btnStartStop.textContent = "■ توقف و ذخیره ضبط";
+      dom.btnStartStop.textContent = "■ توقف و ذخیره ضبط [R]";
       dom.btnStartStop.classList.add("pulsing");
       dom.btnFlagMistake.disabled = false;
-      dom.btnPunchIn.disabled = true;
+      if (dom.btnPunchIn) {
+        dom.btnPunchIn.disabled = false;
+        dom.btnPunchIn.textContent = punchTargetTakeId
+          ? "■ پایان ضبط و درج فوری در تایم‌لاین [I]"
+          : "● ضبط و درج فوری صدا در مکان‌نما [I]";
+      }
+      if (st.bigPrompterActive) {
+        if (dom.prompterViewport && !punchTargetTakeId) dom.prompterViewport.scrollTop = 0;
+        startPrompterScroll();
+      }
+      renderPrompterPanel();
+
+      const modeLabel = st.punchMode === "insert_at_playhead"
+        ? `در حال ضبط صدای جدید برای درج در مکان‌نما (${formatClockTime(st.cursorSec)}) بدون حذف ادامه صحبت`
+        : st.punchMode === "replace_range"
+          ? `در حال ضبط برای جایگزینی بازه [${formatClockTime(st.cursorSec)}..${formatClockTime(st.rangeEndSec)}]`
+          : `در حال ضبط اصلاحی از ثانیه ${formatClockTime(st.cursorSec)} تا انتها`;
 
       setStatus(punchTargetTakeId
-        ? "در حال ضبط اصلاحی (Punch-In)... پس از پایان صحبت دکمه توقف را بزنید"
-        : "در حال ضبط زنده... اگر اشتباه گفتید «🚩 علامت خطا» را بزنید", "ok");
+        ? `🎙️ ${modeLabel}... پس از پایان صحبت کلید I یا دکمه توقف را بزنید`
+        : "● در حال ضبط زنده... تله‌پرامپتر را بخوانید؛ اگر اشتباه گفتید کلید M یا «🚩 علامت خطا» را بزنید", "ok");
 
       st.recTimer = setInterval(() => {
         const s = (Date.now() - st.recStartedAt) / 1000;
@@ -1369,17 +3685,23 @@ export function createRecordingStudioModal(opts = {}) {
       st.isCountingDown = false;
       st.isRecording = false;
       cleanupCaptureHandles();
+      renderPrompterPanel();
       setStatus(`خطا در دسترسی به میکروفن/دوربین: ${err.message}`, "err");
     }
   }
 
   function stopLiveRecording() {
     st.isCountingDown = false;
+    stopPrompterScroll();
     if (!st.isRecording || !st.mediaRecorder) return;
     st.isRecording = false;
-    dom.btnStartStop.textContent = "● شروع ضبط این اسلاید";
+    dom.btnStartStop.textContent = "● شروع ضبط این اسلاید [R]";
     dom.btnStartStop.classList.remove("pulsing");
     dom.btnFlagMistake.disabled = true;
+    if (dom.btnPunchIn) {
+      dom.btnPunchIn.textContent = "● ضبط و درج فوری صدا در مکان‌نما [I]";
+    }
+    renderPrompterPanel();
     try {
       if (st.mediaRecorder.state !== "inactive") st.mediaRecorder.stop();
     } catch {
@@ -1402,34 +3724,44 @@ export function createRecordingStudioModal(opts = {}) {
       kind: isPatch ? "patch" : "take",
       markers: JSON.stringify(st.recMarkers || []),
     });
+    const headers = {};
     if (isPatch) {
       params.set("targetTakeId", st.punchTargetTakeId);
       params.set("punchStartSec", String(st.cursorSec));
       params.set("punchMode", st.punchMode);
+      params.set("matchVoiceLevel", String(st.punchMatchVoice !== false));
       if (st.punchMode === "replace_range") {
         params.set("punchEndSec", String(st.rangeEndSec));
+      }
+      if (st.nleTimeline) {
+        const cleanTl = JSON.parse(JSON.stringify(st.nleTimeline));
+        delete cleanTl._takeId;
+        const b64 = encodeTimelineBase64(cleanTl);
+        if (b64) headers["x-timeline-json"] = b64;
       }
     }
 
     setStatus(isPatch
-      ? "در حال برش و وصله خودکار اصلاح با FFmpeg..."
-      : "در حال ذخیره ضبط و ساخت موج صدا با FFmpeg...", "info");
+      ? "🎚 در حال تطبیق خودکار تراز صدا، کراس‌فید نرم و درج صدای جدید در تایم‌لاین با FFmpeg..."
+      : "در حال ذخیره ضبط و ساخت تایم‌لاین سه‌لایه با FFmpeg...", "info");
 
     try {
       const resp = await fetch(`/api/projects/${encodeURIComponent(proj)}/recordings/upload?${params.toString()}`, {
         method: "POST",
+        headers,
         body: blob,
       });
       const json = await resp.json();
       if (!resp.ok || !json.ok) throw new Error(json.error || "خطا در ذخیره ضبط");
       st.manifest = json.manifest;
       st.selectedTakeId = json.take.id;
+      st.nleTimeline = null;
       st.punchTargetTakeId = null;
       st.recMarkers = [];
       onManifestUpdated(st.manifest);
       setStatus(isPatch
-        ? "اصلاح با موفقیت روی فایل اصلی وصله شد و فعال گردید ✓"
-        : "ضبط با موفقیت ذخیره شد ✓", "ok");
+        ? "✅ صدای جدید با تطبیق خودکار سطح صدا و کراس‌فید نرم دقیقاً در مکان‌نما درج و یکپارچه شد ✓"
+        : "ضبط با موفقیت ذخیره و وارد تایم‌لاین سه‌لایه شد ✓ (با کلید A مکث‌ها را حذف کنید یا با کلید I بخش جدیدی درج نمایید)", "ok");
       renderAll();
     } catch (err) {
       setStatus(err.message, "err");
@@ -1486,9 +3818,11 @@ export function createRecordingStudioModal(opts = {}) {
   async function runStitchExport() {
     const proj = getProjectName();
     if (!proj || st.busyExport) return;
+    stopMasterBgmPreview();
+    stopLiveNleMixPlayback();
     st.busyExport = true;
     dom.btnStitchExport.disabled = true;
-    setStatus("⏳ در حال رندر اسلایدهای متحرک، مسترینگ صدا، رنگ‌پردازی، زیرنویس و مونتاژ نهایی با FFmpeg...", "info");
+    setStatus("⏳ در حال رندر اسلایدهای متحرک، مسترینگ Voice-First، میکس موزیک پس‌زمینه با حفره فرکانسی کلام و داکینگ هوشمند، زیرنویس و مونتاژ نهایی با FFmpeg...", "info");
     try {
       const resp = await fetch(`/api/projects/${encodeURIComponent(proj)}/recordings/stitch-export`, {
         method: "POST",
@@ -1503,6 +3837,15 @@ export function createRecordingStudioModal(opts = {}) {
           voicePreset: dom.voicePreset ? dom.voicePreset.value : "youtube-crisp",
           captionStyle: dom.captionStyle ? dom.captionStyle.value : "youtube-clean",
           globalBgmTrack: dom.globalBgm ? dom.globalBgm.value : "",
+          globalBgmVolume: +(Math.max(4, Math.min(80, st.bgmVolumePct)) / 100).toFixed(2),
+          globalBgmDucking: +(Math.max(0, Math.min(90, st.bgmDuckingPct)) / 100).toFixed(2),
+          globalBgmVocalCarveDb: st.bgmVocalCarveDb ?? -4.5,
+          globalBgmDuckProfile: st.bgmDuckProfile || "smooth_podcast",
+          globalBgmStartSec: st.bgmStartSec,
+          globalBgmEndSec: st.bgmEndSec,
+          globalBgmOffsetSec: st.bgmOffsetSec,
+          globalBgmFadeInSec: st.bgmFadeInSec,
+          globalBgmFadeOutSec: st.bgmFadeOutSec,
           videoTransition: dom.videoTransition ? dom.videoTransition.value : "fade",
           colorGrade: dom.colorGrade ? dom.colorGrade.value : "none",
           pacingMultiplier: dom.pacingSpeed ? Number(dom.pacingSpeed.value) || 1 : 1,
@@ -1512,7 +3855,7 @@ export function createRecordingStudioModal(opts = {}) {
       if (!resp.ok || !json.ok) throw new Error(json.error || "خطا در مونتاژ نهایی");
       st.manifest = json.manifest;
       onManifestUpdated(st.manifest);
-      setStatus("🎉 ویدیوی نهایی با اسلایدهای متحرک، زیرنویس و صدای مسترشده آمادهٔ پخش و دانلود است ✓", "ok");
+      setStatus("🎉 ویدیوی نهایی با اسلایدهای متحرک، میکس حرفه‌ای سه‌لایه، موزیک پس‌زمینه سراسری، زیرنویس و صدای مسترشده آمادهٔ پخش و دانلود است ✓", "ok");
       renderAll();
     } catch (err) {
       setStatus(err.message, "err");
@@ -1522,15 +3865,21 @@ export function createRecordingStudioModal(opts = {}) {
     }
   }
 
-  async function open(slideIndexOverride = null) {
+  async function open(slideIndexOverride = null, openOpts = {}) {
     buildDom();
     st.open = true;
     const slides = getSlides();
     const candidate = slideIndexOverride != null ? Number(slideIndexOverride) : Number(getActiveSlideIndex());
     st.selectedSlideIdx = Math.max(0, Math.min(Math.max(0, slides.length - 1), candidate || 0));
     st.selectedTakeId = null;
+    st.nleTimeline = null;
     st.cursorSec = 0;
     st.playheadSec = 0;
+    if (openOpts && openOpts.prompterMode != null) {
+      st.bigPrompterActive = Boolean(openOpts.prompterMode);
+      dom.bigPrompterPanel.classList.toggle("hidden", !st.bigPrompterActive);
+      dom.btnToggleBigPrompter.classList.toggle("active", st.bigPrompterActive);
+    }
     setStatus("", "info");
     backdrop.classList.remove("hidden");
     renderAll();
@@ -1539,6 +3888,8 @@ export function createRecordingStudioModal(opts = {}) {
 
   function close() {
     if (st.isRecording || st.isCountingDown) stopLiveRecording();
+    stopMasterBgmPreview();
+    stopLiveNleMixPlayback();
     cleanupCaptureHandles();
     if (dom.audioPlayer) try { dom.audioPlayer.pause(); } catch {}
     if (dom.videoPlayer) try { dom.videoPlayer.pause(); } catch {}

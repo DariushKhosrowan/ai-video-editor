@@ -98,6 +98,7 @@ const els = {
   btnUndo: document.getElementById("btnUndo"),
   btnRedo: document.getElementById("btnRedo"),
   btnSave: document.getElementById("btnSave"),
+  btnOpenPrompterStudio: document.getElementById("btnOpenPrompterStudio"),
   btnOpenRecordingStudio: document.getElementById("btnOpenRecordingStudio"),
   btnSendLive: document.getElementById("btnSendLive"),
   btnOpenGuide: document.getElementById("btnOpenGuide"),
@@ -113,6 +114,7 @@ const els = {
   stageFrame: document.getElementById("stageFrame"),
   stageCanvasPicker: document.getElementById("stageCanvasPicker"),
   camOnlyOverlay: document.getElementById("camOnlyOverlay"),
+  btnToggleFloatingCam: document.getElementById("btnToggleFloatingCam"),
   btnFpsToggle: document.getElementById("btnFpsToggle"),
   chkPuppetDebug: document.getElementById("chkPuppetDebug"),
   chkLivingLoop: document.getElementById("chkLivingLoop"),
@@ -1899,10 +1901,10 @@ function renderContentTab(container, slide) {
   trGroup.appendChild(trAdv);
   secNar.appendChild(trGroup);
 
-  // Beginner one-click Virtual Camera (8 presets, A5) + Collapsible Advanced
+  // Virtual Camera (A5) + Continuous Full-Slide Filming Camera Controls
   const camGroup = document.createElement("div");
   camGroup.className = "field-group";
-  camGroup.innerHTML = `<div class="field-label-row"><strong>دوربین مجازی (Virtual Camera · A5)</strong></div>`;
+  camGroup.innerHTML = `<div class="field-label-row"><strong>🎥 دوربین مجازی و فیلم‌برداری زنده از صحنه (Virtual Camera · A5)</strong></div>`;
   const camSel = document.createElement("select");
   camSel.className = "select-ctrl";
   const camMap = FX_CAT.cameraPresets || {};
@@ -1923,22 +1925,36 @@ function renderContentTab(container, slide) {
     else if (curCamObj) slide.camera = Object.assign({}, curCamObj, { preset: camSel.value });
     else slide.camera = camSel.value;
     setDirty(true);
+    renderInspector();
     reloadStage(true);
   });
   camGroup.appendChild(camSel);
 
+  const isContinuousPreset = curCamPreset === "cinema-floating-cam"
+    || curCamPreset === "doc-handheld-cam"
+    || Boolean(curCamObj && curCamObj.continuous);
+  if (els.btnToggleFloatingCam) {
+    els.btnToggleFloatingCam.classList.toggle("btn-amber", isContinuousPreset);
+    els.btnToggleFloatingCam.classList.toggle("btn-ghost", !isContinuousPreset);
+  }
+
   const camAdv = document.createElement("details");
   camAdv.className = "advanced-block";
   camAdv.style.marginTop = "6px";
+  if (isContinuousPreset) camAdv.open = true;
   const camAdvSum = document.createElement("summary");
-  camAdvSum.textContent = "پیشرفته: شدت، پارالاکس و فوکوس دوربین (Advanced Camera)";
-  camAdvSum.style.cssText = "cursor:pointer;font-size:12px;opacity:0.85;";
+  camAdvSum.textContent = "تنظیمات زوم تنفسی داخل/خارج، لرزش آهسته تصادفی و قاب کل اسلاید (Live Filming Cam)";
+  camAdvSum.style.cssText = "cursor:pointer;font-size:12px;opacity:0.9;color:#fcd34d;";
   camAdv.appendChild(camAdvSum);
   const camGrid = document.createElement("div");
   camGrid.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;";
   const ensureCamObj = () => {
     if (!slide.camera || typeof slide.camera !== "object") {
-      slide.camera = { preset: typeof slide.camera === "string" ? slide.camera : "gentle-dolly-in" };
+      slide.camera = {
+        preset: typeof slide.camera === "string" && slide.camera !== "none" ? slide.camera : "cinema-floating-cam",
+        continuous: true,
+        wholeStage: true,
+      };
     }
     return slide.camera;
   };
@@ -1949,6 +1965,7 @@ function renderContentTab(container, slide) {
     sp.textContent = lbl;
     const inp = document.createElement("input");
     inp.type = "number";
+    inp.dir = "ltr";
     inp.className = "text-input";
     inp.min = String(min); inp.max = String(max); inp.step = String(step); inp.placeholder = ph;
     if (curCamObj && curCamObj[key] != null) inp.value = String(curCamObj[key]);
@@ -1962,11 +1979,71 @@ function renderContentTab(container, slide) {
     w.append(sp, inp);
     return w;
   };
-  camGrid.appendChild(mkCamNum("شدت (Intensity)", "intensity", "1.0", 0.2, 1.5, 0.1));
-  camGrid.appendChild(mkCamNum("پارالاکس (Parallax px)", "parallax", "14", 0, 42, 2));
-  camGrid.appendChild(mkCamNum("فوکوس (Focus Blur)", "focusBlur", "0", 0, 12, 0.5));
-  camGrid.appendChild(mkCamNum("لرزش ظریف (Shake)", "shakeAmp", "0", 0, 10, 0.5));
+  camGrid.appendChild(mkCamNum("دامنه زوم داخل/خارج (Zoom In/Out)", "zoomInOutAmp", "0.032", 0, 0.08, 0.004));
+  camGrid.appendChild(mkCamNum("سرعت زوم تنفسی (Zoom Speed)", "zoomSpeed", "0.38", 0.08, 2.5, 0.05));
+  camGrid.appendChild(mkCamNum("دامنه لرزش/شناوری آهسته (Drift px)", "wanderAmp", "11", 0, 36, 1));
+  camGrid.appendChild(mkCamNum("سرعت لرزش آهسته (Drift Speed)", "wanderSpeed", "0.32", 0.08, 2.2, 0.05));
+  camGrid.appendChild(mkCamNum("چرخش نامحسوس دوربین (Tilt deg)", "rotAmp", "0.38", 0, 2.0, 0.05));
+  camGrid.appendChild(mkCamNum("شدت کلی حرکت (Intensity)", "intensity", "1.0", 0.2, 1.5, 0.1));
+  camGrid.appendChild(mkCamNum("پارالاکس پس‌زمینه (Parallax px)", "parallax", "16", 0, 42, 2));
+  camGrid.appendChild(mkCamNum("بذر تصادفی حرکت (Random Seed)", "camSeed", "0", 0, 99999, 1));
   camAdv.appendChild(camGrid);
+
+  const camWholeRow = document.createElement("div");
+  camWholeRow.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;";
+  const wholeChkLbl = document.createElement("label");
+  wholeChkLbl.className = "toggle-chip";
+  wholeChkLbl.style.fontSize = "11.5px";
+  const wholeChk = document.createElement("input");
+  wholeChk.type = "checkbox";
+  wholeChk.checked = curCamObj ? curCamObj.wholeStage !== false : true;
+  wholeChk.addEventListener("change", () => {
+    const c = ensureCamObj();
+    c.wholeStage = wholeChk.checked;
+    c.continuous = true;
+    setDirty(true);
+    reloadStage(true);
+  });
+  wholeChkLbl.append(wholeChk, document.createTextNode("فیلم‌برداری از کل قاب اسلاید (Whole Slide Frame)"));
+
+  const rerollCamSeedBtn = document.createElement("button");
+  rerollCamSeedBtn.type = "button";
+  rerollCamSeedBtn.className = "btn btn-sm btn-ghost";
+  rerollCamSeedBtn.textContent = "🎲 مسیر تصادفی جدید";
+  rerollCamSeedBtn.addEventListener("click", () => {
+    const c = ensureCamObj();
+    c.camSeed = Math.floor(Math.random() * 9000) + 100;
+    setDirty(true);
+    renderInspector();
+    reloadStage(true);
+    setStatus(`🎥 مسیر تصادفی جدید دوربین زنده (Seed: ${fa(c.camSeed)}) اعمال شد ✓`);
+  });
+
+  const applyAllCamBtn = document.createElement("button");
+  applyAllCamBtn.type = "button";
+  applyAllCamBtn.className = "btn btn-sm btn-amber";
+  applyAllCamBtn.textContent = "🎬 اعمال این دوربین روی کل اسلایدها";
+  applyAllCamBtn.addEventListener("click", () => {
+    const slides = (state.data && state.data.slides) || [];
+    if (!slides.length) return;
+    const baseCam = slide.camera
+      ? JSON.parse(JSON.stringify(slide.camera))
+      : { preset: "cinema-floating-cam", continuous: true, wholeStage: true, zoomInOutAmp: 0.032, zoomSpeed: 0.38, wanderAmp: 11, wanderSpeed: 0.32, rotAmp: 0.38 };
+    slides.forEach((sl, idx) => {
+      if (typeof baseCam === "object" && baseCam !== null) {
+        sl.camera = Object.assign({}, baseCam, { camSeed: (Number(baseCam.camSeed) || 101) + idx * 37 });
+      } else {
+        sl.camera = baseCam;
+      }
+    });
+    setDirty(true);
+    renderInspector();
+    reloadStage(true);
+    setStatus(`🎥 حالت دوربین فیلم‌برداری زنده روی تمام ${fa(slides.length)} اسلاید پروژه اعمال شد ✓`);
+  });
+
+  camWholeRow.append(wholeChkLbl, rerollCamSeedBtn, applyAllCamBtn);
+  camAdv.appendChild(camWholeRow);
   camGroup.appendChild(camAdv);
   secNar.appendChild(camGroup);
 
@@ -2793,11 +2870,57 @@ const recordingStudioModal = createRecordingStudioModal({
     renderSlidesList();
     if (state.activeTab === "living") renderInspector();
   },
+  onUpdateSlideScript: (slideIdx, nextSay) => {
+    const slides = (state.data && state.data.slides) || [];
+    if (slides[slideIdx]) {
+      slides[slideIdx].say = nextSay;
+      setDirty(true);
+      renderSlidesList();
+      renderInspector();
+      reloadStage(false);
+    }
+  },
 });
 window.__khordegirRecordingStudio = recordingStudioModal;
 if (els.btnOpenRecordingStudio) {
   els.btnOpenRecordingStudio.addEventListener("click", () => {
-    recordingStudioModal.open(state.activeIndex);
+    recordingStudioModal.open(state.activeIndex, { prompterMode: false });
+  });
+}
+if (els.btnOpenPrompterStudio) {
+  els.btnOpenPrompterStudio.addEventListener("click", () => {
+    recordingStudioModal.open(state.activeIndex, { prompterMode: true });
+  });
+}
+if (els.btnToggleFloatingCam) {
+  els.btnToggleFloatingCam.addEventListener("click", () => {
+    const slide = activeSlide();
+    if (!slide) return;
+    const curCam = slide.camera;
+    const isFloating = curCam === "cinema-floating-cam"
+      || (curCam && typeof curCam === "object" && (curCam.preset === "cinema-floating-cam" || curCam.continuous));
+    if (isFloating) {
+      delete slide.camera;
+      setStatus("🎥 حالت دوربین فیلم‌برداری زنده برای این اسلاید غیرفعال شد");
+    } else {
+      slide.camera = {
+        preset: "cinema-floating-cam",
+        continuous: true,
+        wholeStage: true,
+        zoomInOutAmp: 0.032,
+        zoomSpeed: 0.38,
+        wanderAmp: 11,
+        wanderSpeed: 0.32,
+        rotAmp: 0.38,
+        parallax: 16,
+      };
+      state.livingLoop = true;
+      if (els.chkLivingLoop) els.chkLivingLoop.checked = true;
+      setStatus("🎥 حالت فیلم‌برداری زنده از کل صفحه اسلاید (زوم تنفسی + لرزش نرم تصادفی) فعال شد ✓");
+    }
+    setDirty(true);
+    renderInspector();
+    reloadStage(true);
   });
 }
 
