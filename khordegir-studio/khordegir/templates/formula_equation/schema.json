@@ -1,0 +1,28 @@
+{
+  "name": "formula_equation",
+  "aliases": ["formula", "equation", "فرمول-مفهومی", "معادله-کلیدی"],
+  "order": 76,
+  "category": "آموزشی و توضیحی (Education)",
+  "label": "فرمول مفهومی و علمی (Formula Equation)",
+  "description": "نمایش ساختارمند مدل‌ها و معادلات رفتاری/علمی با ظهور پله‌ای متغیرها، عملگرها و نتیجه درخشان نهایی",
+  "fields": [
+    { "key": "eyebrow", "label": "برچسب بالا (Eyebrow)", "type": "text", "editable": true },
+    { "key": "title", "label": "عنوان مدل یا معادله (Title)", "type": "text", "required": true, "editable": true },
+    { "key": "terms", "label": "متغیرها (نماد | نام فارسی | عملگر بعدی)", "type": "list", "required": true, "editable": true },
+    { "key": "result_symbol", "label": "نماد خروجی (مثلاً B)", "type": "text", "required": true, "editable": true },
+    { "key": "result_label", "label": "نام خروجی فارسی", "type": "text", "required": true, "editable": true },
+    { "key": "takeaway", "label": "توضیح کاربردی پایین", "type": "text", "editable": true }
+  ],
+  "example": {
+    "eyebrow": "مدل رفتاری بی.جی. فاگ",
+    "title": "شکل‌گیری یک *رفتار پایدار* از چه اجزایی ساخته می‌شود؟",
+    "terms": [
+      { "symbol": "M", "label": "انگیزه درونی", "op": "×" },
+      { "symbol": "A", "label": "توانایی انجام", "op": "×" },
+      { "symbol": "P", "label": "محرک لحظه‌ای", "op": "=" }
+    ],
+    "result_symbol": "B",
+    "result_label": "وقوع رفتار",
+    "takeaway": "اگر حتی یکی از این سه متغیر صفر شود، رفتار اتفاق نمی‌افتد."
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "unit_icon_array",
+  "aliases": ["pictogram", "icon-array", "آرایه-آیکونی", "پیکتوگرام"],
+  "order": 75,
+  "category": "داده و آمار (Data & Metrics)",
+  "label": "آرایه آیکونی «X از هر N نفر» (Pictogram)",
+  "description": "ملموس‌سازی نسبت‌های انسانی و احتمالات با چیدمان آیکون‌های وکتور (انسان، سکه، لامپ، جعبه) با موج رنگی RTL",
+  "fields": [
+    { "key": "eyebrow", "label": "برچسب بالا (Eyebrow)", "type": "text", "editable": true },
+    { "key": "title", "label": "عنوان آمار (Title)", "type": "text", "required": true, "editable": true },
+    { "key": "total_icons", "label": "تعداد کل آیکون‌ها (مثلاً ۲۰)", "type": "number", "required": true, "editable": true },
+    { "key": "highlighted_count", "label": "تعداد برجسته", "type": "number", "required": true, "editable": true },
+    { "key": "icon_shape", "label": "شکل آیکون (person | coin | bulb | box)", "type": "text", "editable": true },
+    { "key": "callout", "label": "جمله نتیجه بزرگ", "type": "text", "required": true, "editable": true },
+    { "key": "note", "label": "توضیح تکمیلی", "type": "text", "editable": true }
+  ],
+  "example": {
+    "eyebrow": "مقیاس انسانی آمار",
+    "title": "از هر ۲۰ کاربر، چند نفر رمز عبور *تکراری* دارند؟",
+    "total_icons": 20,
+    "highlighted_count": 13,
+    "icon_shape": "person",
+    "callout": "۱۳ نفر از هر ۲۰ نفر (۶۵٪)",
+    "note": "استفاده از یک رمز مشترک در حساب‌های مختلف ریسک نفوذ زنجیره‌ای را به شدت بالا می‌برد."
+  }
+}

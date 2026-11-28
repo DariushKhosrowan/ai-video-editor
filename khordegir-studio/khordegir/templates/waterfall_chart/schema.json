@@ -1,0 +1,28 @@
+{
+  "name": "waterfall_chart",
+  "aliases": ["waterfall", "نمودار-آبشاری", "تغییرات-تجمعی"],
+  "order": 72,
+  "category": "داده و نمودار (Data & Charts)",
+  "label": "نمودار آبشاری تغییرات تجمعی (Waterfall Chart)",
+  "description": "نمایش گام‌به‌گام افزایش و کاهش‌ها از نقطه شروع تا نتیجه نهایی با خطوط رابط نقطه‌چین و ستون کل",
+  "fields": [
+    { "key": "eyebrow", "label": "برچسب بالا (Eyebrow)", "type": "text", "editable": true },
+    { "key": "title", "label": "عنوان تحلیل (Title)", "type": "text", "required": true, "editable": true },
+    { "key": "steps", "label": "گام‌ها (برچسب | مقدار +/-)", "type": "list", "required": true, "editable": true },
+    { "key": "total_label", "label": "عنوان ستون نهایی", "type": "text", "required": true, "editable": true },
+    { "key": "unit", "label": "واحد", "type": "text", "editable": true }
+  ],
+  "example": {
+    "eyebrow": "تحلیل سود و هزینه",
+    "title": "از *۱۰۰ واحد* درآمد ناخالص چقدر باقی می‌ماند؟",
+    "total_label": "سود خالص",
+    "unit": "واحد",
+    "steps": [
+      { "label": "فروش کل", "delta": 100, "isStart": true },
+      { "label": "هزینه تولید", "delta": -42 },
+      { "label": "تبلیغات", "delta": -18 },
+      { "label": "درآمد جانبی", "delta": 12 },
+      { "label": "مالیات", "delta": -14 }
+    ]
+  }
+}

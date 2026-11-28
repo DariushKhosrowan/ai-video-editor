@@ -1,0 +1,29 @@
+{
+  "name": "slope_chart",
+  "aliases": ["slope-graph", "نمودار-شیب", "شیب-دو-نقطه"],
+  "order": 70,
+  "category": "داده و نمودار (Data & Charts)",
+  "label": "نمودار شیب دو نقطه‌ای (Slope Chart)",
+  "description": "نمایش جهت و شدت تغییر بین دو مقطع زمانی (گذشته و حال) با رسم خطوط رابط، نقاط هدف و برجسته‌سازی مسیرها",
+  "fields": [
+    { "key": "eyebrow", "label": "برچسب بالا (Eyebrow)", "type": "text", "editable": true },
+    { "key": "title", "label": "عنوان مقایسه (Title)", "type": "text", "required": true, "editable": true },
+    { "key": "t1_label", "label": "برچسب مقطع اول (مثلاً ۱۳۹۸)", "type": "text", "required": true, "editable": true },
+    { "key": "t2_label", "label": "برچسب مقطع دوم (مثلاً ۱۴۰۳)", "type": "text", "required": true, "editable": true },
+    { "key": "series", "label": "ردیف‌ها (برچسب | مقدار اول | مقدار دوم)", "type": "list", "required": true, "editable": true },
+    { "key": "unit", "label": "واحد عددی", "type": "text", "editable": true }
+  ],
+  "example": {
+    "eyebrow": "روند دو نقطه‌ای",
+    "title": "تغییر سهم *هزینه‌های روزمره* در سبد خانوار",
+    "t1_label": "۱۳۹۵",
+    "t2_label": "۱۴۰۳",
+    "unit": "٪",
+    "series": [
+      { "label": "مسکن و اجاره", "v1": 31, "v2": 48, "highlight": true },
+      { "label": "خوراکی", "v1": 24, "v2": 29 },
+      { "label": "حمل‌ونقل", "v1": 14, "v2": 11 },
+      { "label": "فرهنگ و فراغت", "v1": 9, "v2": 4 }
+    ]
+  }
+}

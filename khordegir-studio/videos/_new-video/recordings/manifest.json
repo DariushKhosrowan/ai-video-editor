@@ -483,12 +483,23 @@
             "fadeInSec": 0.02,
             "fadeOutSec": 0.03,
             "gain": 1,
+            "speed": 1,
             "muted": false,
             "label": "صدای اصلی"
           }
         ],
         "bgmClips": [],
-        "sfxClips": []
+        "sfxClips": [],
+        "mixConfig": {
+          "voiceBusGain": 1.05,
+          "voicePresenceBoost": true,
+          "bgmVocalCarveDb": -4.5,
+          "bgmMasterGain": 1,
+          "duckProfile": "smooth_podcast",
+          "sfxMasterGain": 0.65,
+          "sfxDuckUnderVoice": 0.5,
+          "sfxSoftFilter": true
+        }
       },
       "approved": true,
       "createdAt": "2026-11-28T16:06:09.861Z"

@@ -44,7 +44,9 @@
         </div>
         <span id="dirtyBadge" class="dirty-badge hidden" data-i18n="unsaved">تغییرات ذخیره نشده</span>
         <button id="btnSave" type="button" class="btn btn-primary" data-i18n="saveYaml" disabled>ذخیره video.yaml</button>
-        <button id="btnOpenRecordingStudio" type="button" class="btn btn-amber" data-i18n="recordingStudio" title="ضبط هر اسلاید، اصلاح خطا (Punch-In) و مونتاژ نهایی با FFmpeg">🎬 استودیو ضبط و مونتاژ</button>
+        <button id="btnOpenCodeSpec" type="button" class="btn btn-amber" title="ویرایشگر جامع کد YAML اسلایدها با راهنمای هوش مصنوعی (AI Deck Spec)">💻 کد اسلایدها (AI Spec)</button>
+        <button id="btnOpenPrompterStudio" type="button" class="btn btn-ghost" title="باز کردن تله‌پرامپتر بزرگ استودیو و ضبط مستقیم اسلایدها بدون نیاز به OBS">📜 پرامپت فعال و ضبط</button>
+        <button id="btnOpenRecordingStudio" type="button" class="btn btn-amber" data-i18n="recordingStudio" title="ضبط هر اسلاید، حذف هوشمند مکث‌ها، تایم‌لاین موزیک پس‌زمینه و مونتاژ نهایی با FFmpeg">🎬 استودیو ضبط و مونتاژ</button>
         <button id="btnSendLive" type="button" class="btn btn-live" data-i18n="sendLive" title="پخش فوری این اسلاید روی OBS Browser Source">📡 ارسال زنده OBS</button>
         <a id="linkObs" href="/obs/" class="btn btn-amber-outline" data-i18n="obsConsole">کنسول OBS و پرامپتر</a>
         <button id="btnOpenGuide" type="button" class="btn btn-ghost" data-i18n="guide" title="راهنمای کامل استودیو، میکروفن و ارسال به OBS">📖 راهنما</button>
@@ -82,6 +84,7 @@
           </div>
 
           <div class="stage-tools-right">
+            <button id="btnToggleFloatingCam" type="button" class="btn btn-sm btn-ghost" title="حالت فیلم‌برداری زنده دوربین از کل صفحه اسلاید (زوم تنفسی به داخل/بیرون + لرزش نرم تصادفی قابل تنظیم)">🎥 دوربین زنده صحنه</button>
             <button id="btnFpsToggle" type="button" class="btn btn-sm btn-ghost mono-num" dir="ltr" aria-pressed="false" title="نرخ فریم پیش‌نمایش (30 / 60 fps)">30fps</button>
             <label class="toggle-chip" title="نمایش لایه دیباگ فنرها، ویزم‌ها، نمودار لحن و پیوت‌های ریگ">
               <input id="chkPuppetDebug" type="checkbox">
@@ -172,22 +175,44 @@
     </div>
   </div>
 
-  <!-- Script-to-Slides Importer Modal -->
+  <!-- Script-to-Slides Importer & Smart Auto-Director Modal -->
   <div id="importerModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="importerTitle">
     <div class="modal-card modal-wide">
       <div class="modal-head">
-        <h3 id="importerTitle">تبدیل متن اسکریپت به اسلایدهای آماده (Script Importer)</h3>
+        <h3 id="importerTitle">🧠 کارگردان هوشمند خودکار و تبدیل متن به اسلاید (Smart Auto-Director)</h3>
         <button id="btnCloseImporter" type="button" class="btn btn-sm btn-ghost">بستن</button>
       </div>
       <p class="modal-hint">
-        متن پادکست خود را با تگ‌های <code>[عنوان | ...]</code>، <code>[مقاله | ...]</code>، <code>[عدد ...]</code>، <code>[نمودار خطی | ...]</code>، <code>[جمله | ...]</code> و <code>[دوربین]</code> وارد کنید یا از دکمهٔ «ساخت اپیزود نمونهٔ پادکست» استفاده کنید.
+        می‌توانید <strong>هر متن خام، مقاله یا اسکریپت بدون تگ</strong> را وارد کنید تا «کارگردان هوشمند» خودکار اعداد، نمودارها، نقل‌قول‌ها، مقایسه‌ها، کلمات کلیدی <code>==هایلایت==</code>، چیدمان دوربین (SCAM) و افکت‌های صوتی را استخراج و صفحه‌آرایی کند؛ یا از تگ‌های دستی <code>[عنوان | ...]</code> استفاده کنید.
       </p>
-      <textarea id="importerText" class="textarea-input" dir="rtl" style="min-height:220px" placeholder="[عنوان | راز رشد پادکست‌های وایرال | قسمت جدید]&#10;سلام به همه! امروز دربارهٔ ساخت اسلایدهای زنده حرف می‌زنیم.&#10;&#10;[عدد +۳۲۰٪ | رشد مخاطب در ۹۰ روز]&#10;طبق آمار، ویدیوهایی که گرافیک پویا دارند سه برابر بیشتر دیده می‌شوند."></textarea>
+      <textarea id="importerText" class="textarea-input" dir="rtl" style="min-height:190px" placeholder="متن خام مقاله یا اسکریپت پادکست خود را اینجا بچسبانید (حتی بدون هیچ تگی!)...&#10;&#10;مثال:&#10;چرا ۷۸ درصد پادکست‌های ویدیویی در ۹۰ روز اول مخاطب بیشتری جذب می‌کنند؟&#10;طبق گزارش مؤسسه رویترز: «مخاطب امروزی به دنبال ترکیب تصویر گوینده و داده‌های بصری زنده است.»&#10;در مقایسه با پادکست صوتی سنتی، ویدیوکست نرخ نگهداشت را ۳ برابر افزایش می‌دهد."></textarea>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:8px 0;">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button id="btnSmartAutoDirectReplace" type="button" class="btn btn-amber" title="تحلیل متن خام با الگوریتم NLP و ساخت خودکار اسلایدهای متنوع + هایلایت + چیدمان دوربین">🧠 کارگردانی هوشمند متن خام (جایگزینی)</button>
+          <button id="btnSmartAutoDirectAppend" type="button" class="btn btn-ghost" title="افزودن اسلایدهای کارگردانی‌شده هوشمند به انتهای پروژه">🧠 کارگردانی هوشمند (افزودن به انتها)</button>
+          <button id="btnAutoOptimizeDeck" type="button" class="btn btn-primary" title="بهینه‌سازی خودکار اسلایدهای فعلی پروژه: هایلایت کلمات کلیدی، تنظیم ریتم، تنوع دوربین SCAM و افکت">⚡ بهینه‌سازی هوشمند اسلایدهای فعلی پروژه</button>
+        </div>
+        <button id="btnAnalyzeDeckIntel" type="button" class="btn btn-sm btn-ghost">📊 تحلیل امتیاز نگهداشت و فصل‌بندی یوتیوب</button>
+      </div>
+
+      <div id="importerIntelBox" class="hidden" style="background:rgba(15,23,42,0.85);border:1px solid rgba(245,183,0,0.3);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:12px;display:flex;flex-direction:column;gap:8px;">
+        <div id="importerIntelMetrics" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;"></div>
+        <div id="importerIntelSuggestions" style="display:flex;flex-direction:column;gap:4px;color:#cbd5e1;"></div>
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="color:#fcd34d;">📑 فصل‌بندی خودکار یوتیوب (YouTube Chapters) و تگ‌های سئو:</strong>
+            <button id="btnCopyImporterChapters" type="button" class="btn btn-sm btn-ghost">📋 کپی فصل‌بندی</button>
+          </div>
+          <textarea id="importerChaptersOutput" class="textarea-input mono-num" readonly rows="4" style="font-size:11.5px;min-height:76px;"></textarea>
+        </div>
+      </div>
+
       <div class="modal-actions between">
-        <button id="btnStarterPodcastDeck" type="button" class="btn btn-amber">🎙️ ساخت بستهٔ نمونهٔ پادکست یوتیوب</button>
+        <button id="btnStarterPodcastDeck" type="button" class="btn btn-ghost">🎙️ ساخت بستهٔ نمونهٔ پادکست یوتیوب</button>
         <div style="display:flex;gap:8px">
-          <button id="btnAppendImported" type="button" class="btn btn-ghost">افزودن به انتهای پروژه</button>
-          <button id="btnReplaceImported" type="button" class="btn btn-primary">جایگزینی اسلایدها</button>
+          <button id="btnAppendImported" type="button" class="btn btn-ghost">افزودن با تگ‌های کلاسیک</button>
+          <button id="btnReplaceImported" type="button" class="btn btn-ghost">جایگزینی با تگ‌های کلاسیک</button>
         </div>
       </div>
     </div>
@@ -339,6 +364,41 @@
       <div id="newProjectErr" class="error-box hidden"></div>
       <div class="modal-actions">
         <button id="btnCreateProject" type="button" class="btn btn-primary">ساخت پروژه</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Code Spec & Deck YAML Editor Modal -->
+  <div id="codeSpecModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="codeSpecTitle">
+    <div class="modal-card modal-xl" style="max-height:92vh;display:flex;flex-direction:column;gap:10px;">
+      <div class="modal-head">
+        <div>
+          <h3 id="codeSpecTitle" style="display:flex;align-items:center;gap:8px;">💻 کد جامع اسلایدها و مشخصات هوش مصنوعی (AI Deck Spec)</h3>
+          <p class="modal-hint" style="margin:2px 0 0 0;">کد کامل ویدیوی شما در قالب استانداردی که می‌توانید مستقیماً به هوش مصنوعی (Gemini / ChatGPT) بدهید تا ده‌ها اسلاید هوشمند بسازد.</p>
+        </div>
+        <button id="btnCloseCodeSpecModal" type="button" class="btn btn-sm btn-ghost">بستن ✕</button>
+      </div>
+
+      <div class="modal-actions between" style="margin:0;padding-bottom:6px;border-bottom:1px solid var(--border);">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button id="btnCopyAiPromptSpec" type="button" class="btn btn-amber" title="کپی پرامپت آماده به همراه کد اسلایدها جهت ارسال به هوش مصنوعی">📋 کپی پرامپت هوش مصنوعی + کد</button>
+          <button id="btnLoadSampleSpec" type="button" class="btn btn-ghost" title="بارگذاری نمونه اسلایدهای پادکست ویدیویی کامل">🪄 نمونه کد کامل استودیو</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span id="codeSpecLineCount" class="count-chip" dir="ltr">0 lines</span>
+          <button id="btnApplyCodeSpec" type="button" class="btn btn-primary" title="اعمال کد، ذخیره در پروژه و پیش‌نمایش زنده در استودیو">✅ اعمال روی اسلایدها و رندر زنده</button>
+        </div>
+      </div>
+
+      <div id="codeSpecErr" class="error-box hidden" style="margin:0;"></div>
+
+      <div style="flex:1;min-height:430px;position:relative;display:flex;flex-direction:column;">
+        <textarea id="codeSpecTextarea" dir="ltr" spellcheck="false" class="code-editor-area" style="width:100%;flex:1;min-height:430px;background:#090d16;color:#e2e8f0;font-family:'Courier New',Consolas,monospace;font-size:12.5px;line-height:1.55;padding:12px;border:1px solid rgba(255,255,255,0.14);border-radius:8px;resize:vertical;tab-size:2;white-space:pre;" placeholder="# بارگذاری کد..."></textarea>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--muted);padding-top:4px;">
+        <span>💡 راهنما: می‌توانید تمام پارامترهای دوربین مجازی (cam_shake, cam_zoom)، قالب‌ها، ترنزیشن‌ها و متن گویندگی (say) را در همین کد تنظیم کنید.</span>
+        <span id="codeSpecStatus" class="brand-sub"></span>
       </div>
     </div>
   </div>

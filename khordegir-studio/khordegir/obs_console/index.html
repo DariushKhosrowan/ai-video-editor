@@ -391,17 +391,22 @@
 
               <div class="nle-add-row">
                 <button id="nleBtnAddBgm" type="button" class="btn btn-sm" disabled>+ 🎵 افزودن موزیک روی مکان‌نما</button>
+                <button id="nleBtnSmartBgm" type="button" class="btn btn-sm" disabled title="تنظیم خودکار موزیک پس‌زمینه روی کل مدت گفتار با فید ورود/خروج و کاهش هوشمند صدا (Ducking)">✨ چیدمان هوشمند موزیک</button>
                 <div class="nle-sfx-add-group">
                   <select id="nleAddSfxSel" class="select-input compact" aria-label="انتخاب افکت صوتی برای تایم‌لاین"></select>
                   <button id="nleBtnAddSfx" type="button" class="btn btn-sm" disabled>+ 💥 افزودن افکت اینجا</button>
                 </div>
                 <button id="nleBtnAutoJumpCut" type="button" class="btn btn-sm btn-jumpcut" disabled title="شناسایی و کات غیرمخرب مکث‌ها و سکوت‌های بیش از ۰.۵ ثانیه روی لایه V1">⚡ حذف خودکار مکث‌ها</button>
+                <button id="nleBtnTelemetry" type="button" class="btn btn-sm btn-ghost" disabled title="آنالیز بلندی استاندارد صدا (LUFS)، پیک دیجیتال و نویز اتاق با FFmpeg EBU R128">📊 آنالیز LUFS صدا</button>
                 <div class="nle-render-group">
                   <span id="nleMixStatusBadge" class="perf-muted-label"></span>
-                  <select id="nleVoicePresetSel" class="select-input compact" aria-label="پریست بهینه‌سازی صدای استودیو" title="اکولایزر، کمپرسور و شفاف‌سازی خودکار صدا">
+                  <select id="nleVoicePresetSel" class="select-input compact" aria-label="پریست بهینه‌سازی صدای استودیو" title="اکولایزر، کمپرسور، دی‌اسر، گیت سکوت و مسترینگ صدا">
                     <option value="youtube-crisp">🎙️ صدای شفاف یوتیوبی</option>
                     <option value="podcast-warm">📻 صدای گرم پادکستی</option>
                     <option value="clean-denoise">🧹 حذف نویز محیط</option>
+                    <option value="de-esser-cinema">🎬 دی‌اسر سینمایی (حذف س/ش تیز)</option>
+                    <option value="room-deverb-gate">🚪 گیت سکوت + حذف پژواک اتاق</option>
+                    <option value="radio-master-punch">📻 مسترینگ رادیویی کوبنده</option>
                     <option value="raw">صدای خام</option>
                   </select>
                   <button id="nleBtnRevertRaw" type="button" class="btn btn-sm btn-ghost hidden" disabled title="لغو میکس و بازگشت دقیق به فایل ضبط خام اولیه">↺ بازگشت به خام</button>
@@ -413,7 +418,7 @@
 
               <div id="nleInspector" class="nle-inspector">
                 <div id="nleInspEmpty" class="perf-muted-label">
-                  روی هر قطعه در تایم‌لاین کلیک کنید تا فید ورودی/خروجی، ولوم یا قطع صدا را تنظیم کنید؛ یا با ابزار تیغ [C] موزیک/صدا را کات بزنید.
+                  روی هر قطعه در تایم‌لاین کلیک کنید تا فید ورودی/خروجی، سرعت پخش، ولوم یا قطع صدا را تنظیم کنید؛ یا با ابزار تیغ [C] موزیک/صدا را کات بزنید.
                 </div>
                 <div id="nleInspFields" class="nle-insp-fields hidden">
                   <strong id="nleInspTitle" class="nle-insp-title">—</strong>
@@ -424,6 +429,18 @@
                   <label class="field-inline compact">
                     <span>مدت (ث):</span>
                     <input id="nleInspDur" type="number" dir="ltr" min="0.2" step="0.1" class="perf-trim-inp mono-num">
+                  </label>
+                  <label id="nleInspSpeedWrap" class="field-inline compact" title="تغییر سرعت پخش کلیپ گفتار با حفظ زیر و بمی صدا (FFmpeg atempo)">
+                    <span>سرعت:</span>
+                    <select id="nleInspSpeed" class="select-input compact mono-num" dir="ltr">
+                      <option value="0.75">0.75x</option>
+                      <option value="0.9">0.90x</option>
+                      <option value="1" selected>1.00x</option>
+                      <option value="1.1">1.10x</option>
+                      <option value="1.2">1.20x</option>
+                      <option value="1.35">1.35x</option>
+                      <option value="1.5">1.50x</option>
+                    </select>
                   </label>
                   <label class="field-inline compact">
                     <span>فید ورود (ث):</span>

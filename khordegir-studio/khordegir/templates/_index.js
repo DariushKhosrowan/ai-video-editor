@@ -4439,6 +4439,218 @@ window.TEMPLATE_INDEX = [
   }
  },
  {
+  "name": "myth_vs_fact",
+  "js": "../templates/myth_vs_fact/template.js",
+  "schema": {
+   "name": "myth_vs_fact",
+   "aliases": [
+    "myth-vs-fact",
+    "باور-غلط-واقعیت",
+    "رد-باور"
+   ],
+   "order": 67,
+   "category": "مقایسه و فهرست (Compares & Lists)",
+   "label": "باور غلط در برابر واقعیت (Myth vs Fact)",
+   "description": "ابطال یک باور رایج با کارت قرمز و خط‌زدن خودکار + ظهور فنری واقعیت پژوهشی با هایلایت کلیدی",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "عنوان اصلی (Title)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "myth_label",
+     "label": "تیتر کارت باور غلط",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "myth_text",
+     "label": "متن باور غلط",
+     "type": "textarea",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "fact_label",
+     "label": "تیتر کارت واقعیت",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "fact_text",
+     "label": "متن واقعیت",
+     "type": "textarea",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "highlight_phrase",
+     "label": "عبارت هایلایت در واقعیت",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "source",
+     "label": "منبع / پانویس",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "افسانه‌زدایی علمی",
+    "title": "آیا جریمه دیرآمدن، *انضباط* را بیشتر می‌کند؟",
+    "myth_label": "باور رایج",
+    "myth_text": "جریمه مالی والدین، نرخ دیرآمدن را به سرعت کاهش می‌دهد.",
+    "fact_label": "یافته پژوهشی",
+    "fact_text": "جریمه حس مسئولیت اخلاقی را با «قیمت» جایگزین کرد و دیرآمدن ۲ برابر شد!",
+    "highlight_phrase": "دیرآمدن ۲ برابر شد!",
+    "source": "پژوهش گنیزی و روستیکینی — مهدکودک‌های حیفا"
+   }
+  }
+ },
+ {
+  "name": "percentage_ring",
+  "js": "../templates/percentage_ring/template.js",
+  "schema": {
+   "name": "percentage_ring",
+   "aliases": [
+    "percent-ring",
+    "حلقه-درصد",
+    "درصد-دایره‌ای"
+   ],
+   "order": 68,
+   "category": "داده و آمار (Data & Metrics)",
+   "label": "حلقه درصدی تکی یا دوتایی (Percentage Ring)",
+   "description": "نمایش فوری سهم درصدی با کمان انیمیشنی ساعتگرد، شمارنده ارقام هم‌عرض (tabular-nums) و کارت توضیح",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "عنوان شاخص (Title)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "rings",
+     "label": "حلقه‌ها (JSON یا هر خط: عنوان | درصد)",
+     "type": "list",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "note",
+     "label": "یادداشت تحلیلی پایین",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "source",
+     "label": "منبع آمار",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "رفتار مصرف‌کننده",
+    "title": "سهم خریدهای *هیجانی* در فروشگاه‌های آنلاین",
+    "rings": [
+     {
+      "label": "خرید بدون برنامه‌ریزی قبلی",
+      "percent": 78,
+      "color": "accent"
+     },
+     {
+      "label": "پشیمانی پس از ۴۸ ساعت",
+      "percent": 41,
+      "color": "danger"
+     }
+    ],
+    "note": "طراحی تایمرهای تخفیف ساختگی نرخ خرید هیجانی را نزدیک به دو برابر افزایش می‌دهد.",
+    "source": "پیمایش رفتار خرید دیجیتال ۱۴۰۳"
+   }
+  }
+ },
+ {
+  "name": "waffle_chart",
+  "js": "../templates/waffle_chart/template.js",
+  "schema": {
+   "name": "waffle_chart",
+   "aliases": [
+    "waffle",
+    "نمودار-وافلی",
+    "وافل-۱۰۰"
+   ],
+   "order": 69,
+   "category": "داده و نمودار (Data & Charts)",
+   "label": "نمودار وافلی ۱۰×۱۰ (Waffle Chart)",
+   "description": "شبکه ۱۰۰ خانه‌ای RTL که از بالا-راست به چپ پر می‌شود تا سهم دقیق از ۱۰۰٪ را بدون تحریف نشان دهد",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "عنوان نمودار (Title)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "percent",
+     "label": "درصد برجسته (۰ تا ۱۰۰)",
+     "type": "number",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "highlight_label",
+     "label": "عنوان سهم برجسته",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "rest_label",
+     "label": "عنوان سهم باقی‌مانده",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "takeaway",
+     "label": "نکته کلیدی",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "سهم ۱۰۰تایی شفاف",
+    "title": "چند درصد کاربران صفحه *اول* نتایج جستجو را ترک نمی‌کنند؟",
+    "percent": 71,
+    "highlight_label": "فقط صفحه اول را می‌بینند",
+    "rest_label": "به صفحات بعدی هم می‌روند",
+    "takeaway": "۷۱ خانه از ۱۰۰ خانه در همان صفحه نخست متوقف می‌شوند."
+   }
+  }
+ },
+ {
   "name": "counter_grid",
   "js": "../templates/counter_grid/template.js",
   "schema": {
@@ -4613,6 +4825,577 @@ window.TEMPLATE_INDEX = [
    },
    "order": 70,
    "version": 1
+  }
+ },
+ {
+  "name": "slope_chart",
+  "js": "../templates/slope_chart/template.js",
+  "schema": {
+   "name": "slope_chart",
+   "aliases": [
+    "slope-graph",
+    "نمودار-شیب",
+    "شیب-دو-نقطه"
+   ],
+   "order": 70,
+   "category": "داده و نمودار (Data & Charts)",
+   "label": "نمودار شیب دو نقطه‌ای (Slope Chart)",
+   "description": "نمایش جهت و شدت تغییر بین دو مقطع زمانی (گذشته و حال) با رسم خطوط رابط، نقاط هدف و برجسته‌سازی مسیرها",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "عنوان مقایسه (Title)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "t1_label",
+     "label": "برچسب مقطع اول (مثلاً ۱۳۹۸)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "t2_label",
+     "label": "برچسب مقطع دوم (مثلاً ۱۴۰۳)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "series",
+     "label": "ردیف‌ها (برچسب | مقدار اول | مقدار دوم)",
+     "type": "list",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "unit",
+     "label": "واحد عددی",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "روند دو نقطه‌ای",
+    "title": "تغییر سهم *هزینه‌های روزمره* در سبد خانوار",
+    "t1_label": "۱۳۹۵",
+    "t2_label": "۱۴۰۳",
+    "unit": "٪",
+    "series": [
+     {
+      "label": "مسکن و اجاره",
+      "v1": 31,
+      "v2": 48,
+      "highlight": true
+     },
+     {
+      "label": "خوراکی",
+      "v1": 24,
+      "v2": 29
+     },
+     {
+      "label": "حمل‌ونقل",
+      "v1": 14,
+      "v2": 11
+     },
+     {
+      "label": "فرهنگ و فراغت",
+      "v1": 9,
+      "v2": 4
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "dumbbell_range",
+  "js": "../templates/dumbbell_range/template.js",
+  "schema": {
+   "name": "dumbbell_range",
+   "aliases": [
+    "dumbbell",
+    "نمودار-دمبلی",
+    "شکاف-دو-مقدار"
+   ],
+   "order": 71,
+   "category": "داده و نمودار (Data & Charts)",
+   "label": "نمودار دمبلی / شکاف دو مقدار (Dumbbell Range)",
+   "description": "نمایش فاصله و شکاف عددی بین دو گروه در چند ردیف RTL با خط رابط و برچسب اختلاف (Δ)",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "عنوان شکاف (Title)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "label_a",
+     "label": "نام گروه اول (دایره پایه)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "label_b",
+     "label": "نام گروه دوم (دایره هدف)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "rows",
+     "label": "ردیف‌ها (برچسب | مقدار اول | مقدار دوم)",
+     "type": "list",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "unit",
+     "label": "واحد",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "تحلیل شکاف عملکرد",
+    "title": "فاصله *توقع کاربران* تا واقعیت پشتیبانی آنلاین",
+    "label_a": "وضعیت فعلی",
+    "label_b": "انتظار کاربران",
+    "unit": "٪",
+    "rows": [
+     {
+      "label": "پاسخ‌گویی زیر ۵ دقیقه",
+      "a": 34,
+      "b": 86
+     },
+     {
+      "label": "حل مشکل در تماس اول",
+      "a": 48,
+      "b": 79
+     },
+     {
+      "label": "شفافیت پیگیری سفارش",
+      "a": 52,
+      "b": 91
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "waterfall_chart",
+  "js": "../templates/waterfall_chart/template.js",
+  "schema": {
+   "name": "waterfall_chart",
+   "aliases": [
+    "waterfall",
+    "نمودار-آبشاری",
+    "تغییرات-تجمعی"
+   ],
+   "order": 72,
+   "category": "داده و نمودار (Data & Charts)",
+   "label": "نمودار آبشاری تغییرات تجمعی (Waterfall Chart)",
+   "description": "نمایش گام‌به‌گام افزایش و کاهش‌ها از نقطه شروع تا نتیجه نهایی با خطوط رابط نقطه‌چین و ستون کل",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "عنوان تحلیل (Title)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "steps",
+     "label": "گام‌ها (برچسب | مقدار +/-)",
+     "type": "list",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "total_label",
+     "label": "عنوان ستون نهایی",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "unit",
+     "label": "واحد",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "تحلیل سود و هزینه",
+    "title": "از *۱۰۰ واحد* درآمد ناخالص چقدر باقی می‌ماند؟",
+    "total_label": "سود خالص",
+    "unit": "واحد",
+    "steps": [
+     {
+      "label": "فروش کل",
+      "delta": 100,
+      "isStart": true
+     },
+     {
+      "label": "هزینه تولید",
+      "delta": -42
+     },
+     {
+      "label": "تبلیغات",
+      "delta": -18
+     },
+     {
+      "label": "درآمد جانبی",
+      "delta": 12
+     },
+     {
+      "label": "مالیات",
+      "delta": -14
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "gauge_meter",
+  "js": "../templates/gauge_meter/template.js",
+  "schema": {
+   "name": "gauge_meter",
+   "aliases": [
+    "gauge",
+    "عقربه-سنج",
+    "گیج-شاخص"
+   ],
+   "order": 73,
+   "category": "داده و آمار (Data & Metrics)",
+   "label": "عقربه‌سنج / گیج شاخص (Gauge Meter)",
+   "description": "نمایشگر نیم‌دایره‌ای ریسک یا وضعیت با نواحی رنگی، حرکت قطعی عقربه تا امتیاز هدف و نشان وضعیت فنری",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "عنوان شاخص (Title)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "value",
+     "label": "مقدار شاخص",
+     "type": "number",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "min_val",
+     "label": "حداقل مقیاس",
+     "type": "number",
+     "editable": true
+    },
+    {
+     "key": "max_val",
+     "label": "حداکثر مقیاس",
+     "type": "number",
+     "editable": true
+    },
+    {
+     "key": "status_label",
+     "label": "برچسب وضعیت (مثلاً منطقه هشدار)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "note",
+     "label": "توضیح پایین",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "شاخص آمادگی",
+    "title": "فشار روانی تصمیم‌گیری در خریدهای *لحظه‌ای*",
+    "value": 78,
+    "min_val": 0,
+    "max_val": 100,
+    "status_label": "ناحیه پرریسک (بالا)",
+    "note": "امتیاز بالای ۷۵ نشان‌دهنده غلبه هیجان کوتاه‌مدت بر ارزیابی منطقی است."
+   }
+  }
+ },
+ {
+  "name": "radar_spider",
+  "js": "../templates/radar_spider/template.js",
+  "schema": {
+   "name": "radar_spider",
+   "aliases": [
+    "radar",
+    "spider-chart",
+    "نمودار-راداری",
+    "نمودار-عنکبوتی"
+   ],
+   "order": 74,
+   "category": "داده و نمودار (Data & Charts)",
+   "label": "نمودار راداری / عنکبوتی (Radar Spider)",
+   "description": "مقایسه چندبعدی یک یا دو الگو روی ۵ تا ۸ محور شعاعی با رشد قطعی چندضلعی از مرکز",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "عنوان مقایسه (Title)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "series_a_name",
+     "label": "نام سری اول (طلایی)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "series_b_name",
+     "label": "نام سری دوم (آبی - اختیاری)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "axes",
+     "label": "محورها (برچسب | مقدار اول | مقدار دوم)",
+     "type": "list",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "note",
+     "label": "نکته کلیدی",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "ارزیابی چندبعدی",
+    "title": "تفاوت *تصمیم‌گیری شهودی* و تحلیلی در ۵ بُعد",
+    "series_a_name": "سیستم سریع (شهودی)",
+    "series_b_name": "سیستم کند (تحلیلی)",
+    "axes": [
+     {
+      "label": "سرعت واکنش",
+      "a": 95,
+      "b": 38
+     },
+     {
+      "label": "دقت آماری",
+      "a": 42,
+      "b": 92
+     },
+     {
+      "label": "صرفه‌جویی انرژی",
+      "a": 90,
+      "b": 30
+     },
+     {
+      "label": "مقاومت در برابر سوگیری",
+      "a": 28,
+      "b": 84
+     },
+     {
+      "label": "پایداری در بحران",
+      "a": 54,
+      "b": 88
+     }
+    ],
+    "note": "مغز برای سرعت بالا و مصرف کم انرژی به سیستم شهودی پناه می‌برد، اما هزینه آن خطای شناختی است."
+   }
+  }
+ },
+ {
+  "name": "unit_icon_array",
+  "js": "../templates/unit_icon_array/template.js",
+  "schema": {
+   "name": "unit_icon_array",
+   "aliases": [
+    "pictogram",
+    "icon-array",
+    "آرایه-آیکونی",
+    "پیکتوگرام"
+   ],
+   "order": 75,
+   "category": "داده و آمار (Data & Metrics)",
+   "label": "آرایه آیکونی «X از هر N نفر» (Pictogram)",
+   "description": "ملموس‌سازی نسبت‌های انسانی و احتمالات با چیدمان آیکون‌های وکتور (انسان، سکه، لامپ، جعبه) با موج رنگی RTL",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "عنوان آمار (Title)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "total_icons",
+     "label": "تعداد کل آیکون‌ها (مثلاً ۲۰)",
+     "type": "number",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "highlighted_count",
+     "label": "تعداد برجسته",
+     "type": "number",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "icon_shape",
+     "label": "شکل آیکون (person | coin | bulb | box)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "callout",
+     "label": "جمله نتیجه بزرگ",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "note",
+     "label": "توضیح تکمیلی",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "مقیاس انسانی آمار",
+    "title": "از هر ۲۰ کاربر، چند نفر رمز عبور *تکراری* دارند؟",
+    "total_icons": 20,
+    "highlighted_count": 13,
+    "icon_shape": "person",
+    "callout": "۱۳ نفر از هر ۲۰ نفر (۶۵٪)",
+    "note": "استفاده از یک رمز مشترک در حساب‌های مختلف ریسک نفوذ زنجیره‌ای را به شدت بالا می‌برد."
+   }
+  }
+ },
+ {
+  "name": "formula_equation",
+  "js": "../templates/formula_equation/template.js",
+  "schema": {
+   "name": "formula_equation",
+   "aliases": [
+    "formula",
+    "equation",
+    "فرمول-مفهومی",
+    "معادله-کلیدی"
+   ],
+   "order": 76,
+   "category": "آموزشی و توضیحی (Education)",
+   "label": "فرمول مفهومی و علمی (Formula Equation)",
+   "description": "نمایش ساختارمند مدل‌ها و معادلات رفتاری/علمی با ظهور پله‌ای متغیرها، عملگرها و نتیجه درخشان نهایی",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "عنوان مدل یا معادله (Title)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "terms",
+     "label": "متغیرها (نماد | نام فارسی | عملگر بعدی)",
+     "type": "list",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "result_symbol",
+     "label": "نماد خروجی (مثلاً B)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "result_label",
+     "label": "نام خروجی فارسی",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "takeaway",
+     "label": "توضیح کاربردی پایین",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "مدل رفتاری بی.جی. فاگ",
+    "title": "شکل‌گیری یک *رفتار پایدار* از چه اجزایی ساخته می‌شود؟",
+    "terms": [
+     {
+      "symbol": "M",
+      "label": "انگیزه درونی",
+      "op": "×"
+     },
+     {
+      "symbol": "A",
+      "label": "توانایی انجام",
+      "op": "×"
+     },
+     {
+      "symbol": "P",
+      "label": "محرک لحظه‌ای",
+      "op": "="
+     }
+    ],
+    "result_symbol": "B",
+    "result_label": "وقوع رفتار",
+    "takeaway": "اگر حتی یکی از این سه متغیر صفر شود، رفتار اتفاق نمی‌افتد."
+   }
   }
  },
  {

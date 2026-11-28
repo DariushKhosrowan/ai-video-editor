@@ -1,0 +1,24 @@
+{
+  "name": "waffle_chart",
+  "aliases": ["waffle", "نمودار-وافلی", "وافل-۱۰۰"],
+  "order": 69,
+  "category": "داده و نمودار (Data & Charts)",
+  "label": "نمودار وافلی ۱۰×۱۰ (Waffle Chart)",
+  "description": "شبکه ۱۰۰ خانه‌ای RTL که از بالا-راست به چپ پر می‌شود تا سهم دقیق از ۱۰۰٪ را بدون تحریف نشان دهد",
+  "fields": [
+    { "key": "eyebrow", "label": "برچسب بالا (Eyebrow)", "type": "text", "editable": true },
+    { "key": "title", "label": "عنوان نمودار (Title)", "type": "text", "required": true, "editable": true },
+    { "key": "percent", "label": "درصد برجسته (۰ تا ۱۰۰)", "type": "number", "required": true, "editable": true },
+    { "key": "highlight_label", "label": "عنوان سهم برجسته", "type": "text", "required": true, "editable": true },
+    { "key": "rest_label", "label": "عنوان سهم باقی‌مانده", "type": "text", "editable": true },
+    { "key": "takeaway", "label": "نکته کلیدی", "type": "text", "editable": true }
+  ],
+  "example": {
+    "eyebrow": "سهم ۱۰۰تایی شفاف",
+    "title": "چند درصد کاربران صفحه *اول* نتایج جستجو را ترک نمی‌کنند؟",
+    "percent": 71,
+    "highlight_label": "فقط صفحه اول را می‌بینند",
+    "rest_label": "به صفحات بعدی هم می‌روند",
+    "takeaway": "۷۱ خانه از ۱۰۰ خانه در همان صفحه نخست متوقف می‌شوند."
+  }
+}

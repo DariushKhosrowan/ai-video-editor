@@ -1758,7 +1758,7 @@ test("Studio A5 & A6: Virtual Camera (8 presets, 1.06 cap + map exception, paral
 
   const camNames = Object.keys(MT.CAMERA_PRESETS);
   const ambNames = Object.keys(MT.AMBIENCE_PRESETS);
-  assert.equal(camNames.length, 8);
+  assert.equal(camNames.length, 10);
   assert.equal(ambNames.length, 8);
 
   S.template({
@@ -1772,7 +1772,7 @@ test("Studio A5 & A6: Virtual Camera (8 presets, 1.06 cap + map exception, paral
     },
   });
 
-  // 1. All 8 camera presets enforce STAGE_ZOOM_CAP = 1.06 on standard templates
+  // 1. All 10 camera presets enforce STAGE_ZOOM_CAP = 1.06 on standard templates
   for (const preset of camNames) {
     await S.load({ template: "probe_a5_a6", camera: { preset, dolly: 0.25 }, duration: 6, seed: 42 });
     const stageEl = sandbox.document.getElementById("stage");
@@ -1781,6 +1781,15 @@ test("Studio A5 & A6: Virtual Camera (8 presets, 1.06 cap + map exception, paral
     if (preset !== "none") {
       const sc = Number(content.dataset.cameraScale);
       assert.ok(sc <= 1.06001, `Camera preset ${preset} exceeded 1.06 cap on standard slide: ${sc}`);
+    }
+    if (preset === "cinema-floating-cam" || preset === "doc-handheld-cam") {
+      S.seek(1.2);
+      const tf1 = content.style.transform;
+      S.seek(3.7);
+      const tf2 = content.style.transform;
+      assert.notEqual(tf1, tf2, `${preset} should smoothly wander/zoom over time`);
+      S.seek(1.2);
+      assert.equal(content.style.transform, tf1, `${preset} seek(t) must be deterministic`);
     }
     if (preset === "parallax-drift") {
       const depthEls = content.querySelectorAll("[data-depth]");
@@ -2738,5 +2747,116 @@ test("Eagle Beauty & Accurate 8-Viseme Speaking Form: 4-layer hinged beak, bilab
   assert.equal(liveOO.viseme, "round_o", `Low F1 formant (280Hz) must classify as round_o, got ${liveOO.viseme}`);
   assert.equal(liveEE.viseme, "e_teeth", `High F2 formant (1850Hz) must classify as e_teeth, got ${liveEE.viseme}`);
   assert.equal(liveFV.viseme, "f_v", `High fricative band (4200Hz) must classify as f_v, got ${liveFV.viseme}`);
+});
+
+test("Wave-4 Motion Primitives: springReveal (<=1.06 zoom cap), connectorLine (bezier/elbow/straight), meterArc, highlightSpan & pulseHalo", async () => {
+  const { sandbox } = createFullStageEngineSandbox();
+  const S = sandbox.Stage;
+
+  let spEl = null;
+  let hlEl = null;
+  let arcRes = null;
+  let haloEl = null;
+  let svgRef = null;
+
+  S.template({
+    name: "probe_wave4_motion",
+    build(_s, A) {
+      spEl = A.el("div", "card", A.root, { width: "220px", height: "120px" });
+      A.springReveal(spEl, { at: 0.2, dur: 0.7, maxScale: 1.4 }); // deliberately requests 1.4 to verify STAGE_ZOOM_CAP 1.06 clamping
+
+      hlEl = A.text(A.root, "تحلیل عمیق داده‌های رفتاری در اقتصاد", "h2", "abs", { left: 40, top: 200 });
+      A.highlightSpan(hlEl, "داده‌های رفتاری", { at: 0.4, dur: 0.6 });
+
+      haloEl = A.el("div", "card", A.root, { width: "100px", height: "100px" });
+      A.pulseHalo(haloEl, { dur: 3.0 });
+
+      svgRef = A.svg(A.root, 0, 0, 500, 320, "0 0 500 320");
+      A.connectorLine(svgRef, 40, 60, 260, 140, { at: 0.25, dur: 0.55, curve: "bezier" });
+      A.connectorLine(svgRef, 40, 160, 260, 240, { at: 0.35, dur: 0.55, curve: "elbow" });
+      arcRes = A.meterArc(svgRef, 380, 140, 70, 75, { at: 0.3, dur: 1.0 });
+    },
+  });
+
+  await S.load({ template: "probe_wave4_motion", duration: 4 });
+
+  // Verify springReveal clamps scale strictly <= 1.06 and is 100% deterministic out-of-order
+  S.seek(0.05);
+  assert.equal(spEl.style.opacity, "0");
+  S.seek(0.55);
+  const spMid = spEl.style.transform;
+  const scMatch = spMid.match(/scale\(([\d.]+)\)/);
+  assert.ok(scMatch && Number(scMatch[1]) <= 1.06001, `springReveal must obey 1.06 zoom cap, got ${scMatch && scMatch[1]}`);
+  S.seek(1.5);
+  S.seek(0.55);
+  assert.equal(spEl.style.transform, spMid, "springReveal seek(t) must be deterministic");
+
+  // Verify highlightSpan injects .hl-target > .hl-pen + .hl-txt
+  const pens = hlEl.querySelectorAll(".hl-pen");
+  assert.equal(pens.length, 1, "highlightSpan must wrap target phrase with .hl-pen");
+
+  // Verify connectorLine created 2 paths + 2 arrowheads and elbow uses horizontal final approach
+  const polys = svgRef.querySelectorAll("polygon");
+  assert.equal(polys.length, 2, "connectorLine should create arrowheads for both bezier and elbow connectors");
+  const elbowHeadPts = polys[1].getAttribute("points");
+  assert.ok(elbowHeadPts.startsWith("260.0,240.0 "), `Expected elbow arrow tip at (260.0,240.0), got ${elbowHeadPts}`);
+
+  // Verify meterArc resolves valid arc element
+  assert.ok(arcRes && arcRes.el && arcRes.endAt > 1.0);
+});
+
+test("Wave-4 Broadcast Templates (76 total): All 10 new templates render & seek deterministically across 16:9, 9:16, 1:1 & SCAM", async () => {
+  const { sandbox, loadScript } = createFullStageEngineSandbox();
+  const S = sandbox.Stage;
+  loadScript("templates/_index.js");
+
+  const wave4Templates = [
+    "myth_vs_fact",
+    "percentage_ring",
+    "waffle_chart",
+    "slope_chart",
+    "dumbbell_range",
+    "waterfall_chart",
+    "gauge_meter",
+    "radar_spider",
+    "unit_icon_array",
+    "formula_equation",
+  ];
+
+  for (const name of wave4Templates) {
+    loadScript(`templates/${name}/template.js`);
+  }
+
+  for (const name of wave4Templates) {
+    const schema = JSON.parse(fs.readFileSync(path.join(KH_DIR, "templates", name, "schema.json"), "utf8"));
+    for (const cfg of [
+      { format: "16:9", layout: "slide" },
+      { format: "9:16", layout: "slide" },
+      { format: "1:1", layout: "slide" },
+      { format: "16:9", layout: "scam" },
+    ]) {
+      const slide = Object.assign({}, schema.example, {
+        template: name,
+        motionPersonality: cfg.format === "9:16" ? "punchy" : "explainer-slow",
+        layout: cfg.layout,
+        seed: 76,
+      });
+      const info = await S.load(slide, { format: cfg.format });
+      assert.ok(info && info.duration >= 4, `Wave-4 template ${name} (${cfg.format}/${cfg.layout}) failed duration`);
+      assert.ok(S.tl._entries.length > 0, `Wave-4 template ${name} (${cfg.format}/${cfg.layout}) must schedule animations`);
+
+      const stageEl = sandbox.document.getElementById("stage");
+      const fieldWraps = stageEl.querySelectorAll("[data-field-wrap]");
+      assert.ok(fieldWraps.length >= 3, `Wave-4 template ${name} must register >=3 A.field wrappers, got ${fieldWraps.length}`);
+
+      const serializeTree = (node) =>
+        `${node.tagName}.${node.className}[${JSON.stringify(node.style)}:${JSON.stringify(node.attrs)}:${node._text}](${(node.children || []).map(serializeTree).join(",")})`;
+      S.seek(0.75);
+      const snapEarly = serializeTree(stageEl);
+      S.seek(3.2);
+      S.seek(0.75);
+      assert.equal(serializeTree(stageEl), snapEarly, `Wave-4 template ${name} (${cfg.format}/${cfg.layout}) seek(t) must be bit-identical`);
+    }
+  }
 });
 

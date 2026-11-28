@@ -10,7 +10,9 @@
       const isWide = A.W > A.H + 40;
       const padX = isPortrait ? 64 : (isSquare ? 68 : A.L.margin);
       const padTop = isPortrait ? 96 : (isSquare ? 64 : A.area.y);
-      const padBot = A.scam ? 110 : (isPortrait ? 120 : 84);
+      const padBot = A.scam
+        ? (isPortrait && A.area && A.area.camTop ? Math.max(380, A.H - A.area.camTop) : 110)
+        : (isPortrait ? 120 : 84);
       return { isPortrait, isSquare, isWide, padX, padTop, padBot };
     },
     /* eyebrow + title + subtitle block anchored top-right. returns {el, bottom} */

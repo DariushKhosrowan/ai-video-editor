@@ -1224,27 +1224,74 @@ export function createObsPerformanceDeck(opts = {}) {
     const proj = getProjectName();
     if (!proj || !take) return;
     pausePlayers();
-    setStatus("⚡ در حال تحلیل صدا و حذف خودکار مکث‌ها با FFmpeg...", "info");
+    setStatus("⚡ در حال تحلیل تطبیقی صدا (۲ مرحله‌ای EBU R128 + پاکت انرژی گفتار) و حذف هوشمند مکث‌ها...", "info");
     try {
       const resp = await fetch(
         `/api/projects/${encodeURIComponent(proj)}/recordings/${encodeURIComponent(take.id)}/auto-trim-silence`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ minSilenceDur: 0.52, noiseDb: -36 }),
+          body: JSON.stringify({
+            preset: "balanced",
+            adaptive: true,
+            applyNow: true,
+          }),
         },
       );
       const json = await resp.json();
       if (!resp.ok || !json.ok) throw new Error(json.error || "خطا در حذف خودکار مکث‌ها");
       st.manifest = json.manifest;
       st.selectedTakeId = json.take.id;
+      if (els.audioPlayer) delete els.audioPlayer.dataset.mediaUrl;
+      if (els.videoPlayer) delete els.videoPlayer.dataset.mediaUrl;
       onManifestUpdated(st.manifest);
       const cuts = Number(json.cutsCount || 0);
       const rem = Number(json.removedSec || 0).toFixed(1);
+      const kept = Number(json.keptSec || 0).toFixed(1);
+      const thresh = json.adaptiveNoiseDb != null ? `${json.adaptiveNoiseDb}dB` : "تطبیقی";
+      if (json.overTrimProtected) {
+        setStatus(
+          `🛡️ محافظ هوشمند فعال شد: کل فایل گفتار پیوسته تشخیص داده شد و هیچ بخشی از صدای شما حذف نشد (آستانه ${thresh}) ✓`,
+          "ok",
+        );
+      } else if (cuts > 0) {
+        setStatus(
+          json.bakedNow
+            ? `⚡ ${toFa(cuts)} مکث (${toFa(rem)} ثانیه سکوت) با آستانه تطبیقی ${thresh} حذف و فایل جدید (${toFa(kept)} ثانیه) آمادهٔ پخش شد ✓ (امکان بازگشت به فایل خام فعال است)`
+            : `⚡ ${toFa(cuts)} مکث شناسایی و ${toFa(rem)} ثانیه سکوت روی V1 کات شد — «🎬 اعمال تدوین نهایی» را بزنید ✓`,
+          "ok",
+        );
+      } else {
+        setStatus(`مکث طولانی در این برداشت پیدا نشد (آستانه تطبیقی ${thresh}) ✓`, "ok");
+      }
+      render();
+    } catch (err) {
+      setStatus(err.message, "err");
+    }
+  }
+
+  async function analyzeTakeTelemetry(take, onRecommendPreset = null) {
+    const proj = getProjectName();
+    if (!proj || !take) return;
+    setStatus("📊 در حال آنالیز استاندارد بلندی صدا (LUFS)، پیک دیجیتال و نویز اتاق با FFmpeg EBU R128...", "info");
+    try {
+      const resp = await fetch(
+        `/api/projects/${encodeURIComponent(proj)}/recordings/${encodeURIComponent(take.id)}/telemetry`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({}),
+        },
+      );
+      const json = await resp.json();
+      if (!resp.ok || !json.ok) throw new Error(json.error || "خطا در آنالیز صدا");
+      const tm = json.telemetry;
+      take.telemetry = tm;
+      if (typeof onRecommendPreset === "function" && tm.recommendedPreset) {
+        onRecommendPreset(tm.recommendedPreset);
+      }
       setStatus(
-        cuts > 0
-          ? `⚡ ${toFa(cuts)} مکث شناسایی و ${toFa(rem)} ثانیه سکوت به صورت غیرمخرب روی V1 کات شد — «🎬 اعمال تدوین نهایی» را بزنید ✓`
-          : "مکث طولانی در این برداشت پیدا نشد ✓",
+        `📊 بلندی: ${tm.integratedLufs} LUFS · پیک: ${tm.peakDb} dB · نویز کف: ${tm.noiseFloorDb} dB — ${tm.qualitySummary} ✓`,
         "ok",
       );
       render();
@@ -1322,6 +1369,7 @@ export function createObsPerformanceDeck(opts = {}) {
       },
       onRenderTimeline: renderTakeTimeline,
       onAutoJumpCut: autoJumpCutTake,
+      onAnalyzeTelemetry: analyzeTakeTelemetry,
       onRevertToRaw: revertTakeToRaw,
       onPlayheadChange(sec) {
         setCursor(sec);

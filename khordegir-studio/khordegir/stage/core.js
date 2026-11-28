@@ -295,8 +295,12 @@
     const overshootRules = MT.OVERSHOOT_RULES || {};
     const marginX = Math.min(L.margin, Math.round(W * 0.05));
     const marginY = Math.min(L.top, Math.round(H * 0.055));
+    const isPortrait = H > W + 40;
+    const camRect = S.resolveCamRect(th, W, H);
+    const baseBottomMargin = Math.min(L.bottom, Math.round(H * 0.055));
+    const portraitScamBottomPad = (scam && isPortrait) ? (H - camRect[1] + 24) : baseBottomMargin;
     const A = {
-      slide, root, th, scam, W, H, L, format: S.format, personality, pacing,
+      slide, root, th, scam, W, H, L, format: S.format, personality, pacing, camRect,
       dur(tokenOrSec = "base") {
         const raw = typeof tokenOrSec === "number" ? tokenOrSec : (durTokens[tokenOrSec] ?? durTokens.base);
         const mc = S.slide && S.slide.motionCurve;
@@ -310,10 +314,11 @@
         return +(raw * personality.staggerScale * pacing.staggerMult * mcScale).toFixed(4);
       },
       area: {
-        x: marginX, y: marginY, w: W - 2 * marginX, h: H - marginY - Math.min(L.bottom, Math.round(H * 0.055)),
-        right: W - marginX, bottom: H - Math.min(L.bottom, Math.round(H * 0.055)),
-        left: scam ? Math.min(L.scamLeft, Math.round(W * 0.34)) : marginX,
-        camTop: (L.cam ? L.cam[1] : H * 0.68) - 40,
+        x: marginX, y: marginY, w: W - 2 * marginX, h: H - marginY - portraitScamBottomPad,
+        right: W - marginX, bottom: H - portraitScamBottomPad,
+        left: (scam && !isPortrait) ? Math.min(L.scamLeft, Math.round(W * 0.34)) : marginX,
+        camTop: camRect[1] - 32,
+        camRect,
       },
       el(tag, cls, parent, style) {
         const e = document.createElement(tag || "div");
@@ -323,14 +328,23 @@
         return e;
       },
       css(e, st) {
+        const isRootDirect = e && (e.parentElement === root || !e.parentElement) && !(e.classList && e.classList.contains("fullbleed"));
         for (const k in st) {
-          const v = st[k];
+          let v = st[k];
+          if (scam && isPortrait && isRootDirect && k === "bottom" && typeof v === "number" && v > 0 && v < portraitScamBottomPad) {
+            v = portraitScamBottomPad;
+          }
           e.style[k] = (typeof v === "number" && !/opacity|zIndex|fontWeight|lineHeight|flex/.test(k)) ? v + "px" : v;
         }
         return e;
       },
       box(parent, x, y, w, h, cls) {
-        return A.el("div", "abs " + (cls || ""), parent, { left: x, top: y, width: w, height: h });
+        let safeH = h;
+        if (scam && isPortrait && (parent === root || !parent) && typeof y === "number" && typeof h === "number") {
+          const maxH = Math.max(180, (H - portraitScamBottomPad) - y);
+          if (y + h > H - portraitScamBottomPad + 12) safeH = maxH;
+        }
+        return A.el("div", "abs " + (cls || ""), parent, { left: x, top: y, width: w, height: safeH });
       },
       text(parent, str, role, cls, style) {
         const e = A.el("div", `t-${role || "body"} ${cls || ""}`, parent, style);
@@ -1073,6 +1087,189 @@
         });
         return endMax;
       },
+      /* Analytical damped harmonic spring reveal (100% deterministic under out-of-order seek(t), zero Math.random) */
+      springReveal(el, opts = {}) {
+        if (!el) return 0;
+        if (el.dataset && el.dataset.fieldWrap && el.firstElementChild) el = el.firstElementChild;
+        const at = opts.at ?? A.at(opts.role || "badge", opts.index || 0);
+        const dur = typeof opts.dur === "string" ? A.dur(opts.dur) : (opts.dur ?? A.dur("expressive"));
+        const zeta = Math.max(0.28, Math.min(0.95, Number(opts.dampingRatio) || 0.56));
+        const omega = Math.max(6, Math.min(26, Number(opts.freq) || 14));
+        const fromY = Number(opts.fromY ?? 26);
+        const fromScale = Math.max(0.55, Math.min(1.0, Number(opts.fromScale ?? 0.84)));
+        const maxScale = Math.min(S.ZOOM_CAP, Number(opts.maxScale ?? 1.055));
+        const easeSpring = (u) => {
+          if (u <= 0) return 0;
+          if (u >= 1) return 1;
+          const tau = u * dur * 1.45;
+          const wd = omega * Math.sqrt(Math.max(0.01, 1 - zeta * zeta));
+          const env = Math.exp(-zeta * omega * tau);
+          const raw = 1 - env * (Math.cos(wd * tau) + (zeta * omega / wd) * Math.sin(wd * tau));
+          return Math.min(1 + (maxScale - 1) * 2.2, Math.max(-0.2, raw));
+        };
+        const applyAt = (t) => {
+          if (t < at) {
+            el.style.opacity = "0";
+            el.style.transform = `translate3d(0px, ${fromY}px, 0px) scale(${fromScale})`;
+            return;
+          }
+          const u = dur > 0 ? Math.max(0, Math.min(1, (t - at) / dur)) : 1;
+          const p = easeSpring(u);
+          const fade = Math.min(1, u * 3.8);
+          const curY = fromY * (1 - p);
+          const curScale = Math.min(maxScale, fromScale + (1 - fromScale) * p);
+          el.style.opacity = fade.toFixed(3);
+          el.style.transform = `translate3d(0px, ${curY.toFixed(2)}px, 0px) scale(${curScale.toFixed(4)})`;
+        };
+        applyAt(0);
+        S.onSeek(applyAt);
+        S.tl.to({ _sp: 0 }, { _sp: 1, duration: dur, ease: "none" }, at);
+        if (S.fx && opts.cue !== false) S.fx.cue(at, "pop", "spring");
+        return at + dur;
+      },
+      /* Animated SVG connector (straight, elbow, or bezier) with traveling pulse bead & arrowhead */
+      connectorLine(svg, x1, y1, x2, y2, opts = {}) {
+        if (!svg) return 0;
+        const at = opts.at ?? A.at("body", 0, 0.2);
+        const dur = typeof opts.dur === "string" ? A.dur(opts.dur) : (opts.dur ?? A.dur("expressive"));
+        const strokeClr = S.color(opts.color || "accent");
+        const sw = Number(opts.strokeWidth || 4);
+        const curve = opts.curve || "bezier";
+        let d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} L ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+        let cx1 = x1, cy1 = y1, cx2 = x2, cy2 = y2;
+        if (curve === "elbow") {
+          const midX = (x1 + x2) / 2;
+          cx1 = midX; cy1 = y1;
+          cx2 = midX; cy2 = y2;
+          d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} L ${midX.toFixed(1)} ${y1.toFixed(1)} L ${midX.toFixed(1)} ${y2.toFixed(1)} L ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+        } else if (curve === "bezier") {
+          const dx = (x2 - x1) * 0.45;
+          cx1 = x1 + dx; cy1 = y1;
+          cx2 = x2 - dx; cy2 = y2;
+          d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${cx1.toFixed(1)} ${cy1.toFixed(1)} ${cx2.toFixed(1)} ${cy2.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+        }
+        const pathEl = A.svgEl(svg, "path", {
+          d,
+          fill: "none",
+          stroke: strokeClr,
+          "stroke-width": String(sw),
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+          ...(opts.dashed ? { "stroke-dasharray": "10 8" } : {}),
+        });
+        const estLen = Math.max(24, Math.hypot(x2 - x1, y2 - y1) * 1.25);
+        A.drawPath(pathEl, { at, dur, length: estLen, ease: opts.ease || "vox", cue: opts.cue !== false });
+
+        if (opts.arrow !== false) {
+          const ang = Math.atan2(y2 - cy2, x2 - cx2);
+          const sz = Number(opts.arrowSize || 13);
+          const ax1 = x2 - sz * Math.cos(ang - 0.48);
+          const ay1 = y2 - sz * Math.sin(ang - 0.48);
+          const ax2 = x2 - sz * Math.cos(ang + 0.48);
+          const ay2 = y2 - sz * Math.sin(ang + 0.48);
+          const head = A.svgEl(svg, "polygon", {
+            points: `${x2.toFixed(1)},${y2.toFixed(1)} ${ax1.toFixed(1)},${ay1.toFixed(1)} ${ax2.toFixed(1)},${ay2.toFixed(1)}`,
+            fill: strokeClr,
+            opacity: "0",
+          });
+          S.tl.fromTo(head, { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.22, ease: S.ease("back"), immediateRender: true }, at + dur * 0.82);
+        }
+        return at + dur;
+      },
+      /* Animated SVG Radial Arc / Meter Sweep (clockwise from top 12-o'clock or custom startDeg) */
+      meterArc(svg, cx, cy, r, pct, opts = {}) {
+        if (!svg) return null;
+        const at = opts.at ?? A.at("number", 0);
+        const dur = typeof opts.dur === "string" ? A.dur(opts.dur) : (opts.dur ?? A.dur("dramatic"));
+        const sw = Number(opts.strokeWidth || 22);
+        const startDeg = opts.startDeg != null ? Number(opts.startDeg) : -90;
+        const sweepMax = opts.maxDeg != null ? Number(opts.maxDeg) : 360;
+        const clampedPct = Math.max(0, Math.min(100, Number(pct) || 0));
+        const clr = S.color(opts.color || "accent");
+        const trackClr = opts.trackColor || "rgba(255,255,255,0.12)";
+        const circum = 2 * Math.PI * r;
+        const totalArcLen = circum * (sweepMax / 360);
+        const targetFill = totalArcLen * (clampedPct / 100);
+
+        const polar = (deg) => {
+          const rad = (deg * Math.PI) / 180;
+          return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+        };
+
+        let trackD = "";
+        if (sweepMax >= 359.9) {
+          // Full circle via two 180-deg arcs starting at startDeg
+          const p0 = polar(startDeg);
+          const pMid = polar(startDeg + 180);
+          trackD = `M ${p0[0].toFixed(2)} ${p0[1].toFixed(2)} A ${r} ${r} 0 1 1 ${pMid[0].toFixed(2)} ${pMid[1].toFixed(2)} A ${r} ${r} 0 1 1 ${p0[0].toFixed(2)} ${p0[1].toFixed(2)}`;
+        } else {
+          const p0 = polar(startDeg);
+          const p1 = polar(startDeg + sweepMax);
+          const large = sweepMax > 180 ? 1 : 0;
+          trackD = `M ${p0[0].toFixed(2)} ${p0[1].toFixed(2)} A ${r} ${r} 0 ${large} 1 ${p1[0].toFixed(2)} ${p1[1].toFixed(2)}`;
+        }
+
+        if (opts.showTrack !== false) {
+          A.svgEl(svg, "path", {
+            d: trackD, fill: "none", stroke: trackClr, "stroke-width": String(sw),
+            "stroke-linecap": opts.linecap || "round",
+          });
+        }
+        const arcEl = A.svgEl(svg, "path", {
+          d: trackD, fill: "none", stroke: clr, "stroke-width": String(sw),
+          "stroke-linecap": opts.linecap || "round",
+        });
+        arcEl.style.strokeDasharray = `${totalArcLen.toFixed(2)} ${circum.toFixed(2)}`;
+        arcEl.style.strokeDashoffset = totalArcLen.toFixed(2);
+        const startOffset = totalArcLen;
+        const endOffset = Math.max(0, totalArcLen - targetFill);
+        S.tl.fromTo(
+          arcEl,
+          { strokeDashoffset: startOffset },
+          { strokeDashoffset: endOffset, duration: dur, ease: S.ease(opts.ease || "power4"), immediateRender: true },
+          at
+        );
+        if (S.fx) S.fx.cue(at, "swish", "meter-arc");
+        return { el: arcEl, endAt: at + dur };
+      },
+      /* Vox-Style Editorial Highlighter Sweep on a specific substring inside a text element */
+      highlightSpan(el, phrase, opts = {}) {
+        if (!el) return 0;
+        if (el.dataset && el.dataset.fieldWrap && el.firstElementChild) el = el.firstElementChild;
+        const rawPhrase = String(phrase || "").trim();
+        const at = opts.at ?? A.at("body", 0, 0.35);
+        const dur = typeof opts.dur === "string" ? A.dur(opts.dur) : (opts.dur ?? A.dur("base"));
+        const bgClr = S.color(opts.color || "accent");
+        const html = String(el.innerHTML || el.textContent || "");
+        if (rawPhrase && html.includes(rawPhrase)) {
+          const safe = esc(rawPhrase);
+          el.innerHTML = html.replace(
+            rawPhrase,
+            `<span class="hl-target" style="position:relative;display:inline-block;padding:0 8px;border-radius:6px;z-index:1;">` +
+            `<span class="hl-pen" style="position:absolute;inset:4px 0;background:${bgClr};border-radius:6px;transform-origin:100% 50%;transform:scaleX(0);z-index:-1;"></span>` +
+            `<span class="hl-txt" style="position:relative;z-index:1;">${safe}</span></span>`
+          );
+          const pen = el.querySelectorAll ? el.querySelectorAll(".hl-pen")[0] : null;
+          const txt = el.querySelectorAll ? el.querySelectorAll(".hl-txt")[0] : null;
+          if (pen) {
+            S.tl.fromTo(pen, { scaleX: 0 }, { scaleX: 1, duration: dur, ease: S.ease("expo"), immediateRender: true }, at);
+          }
+          if (txt && opts.contrastText !== false) {
+            S.tl.to(txt, { color: opts.textColor || "#121212", duration: Math.min(0.24, dur * 0.5), ease: "power2.out" }, at + dur * 0.18);
+          }
+          if (S.fx) S.fx.cue(at, "marker", rawPhrase.slice(0, 24));
+          return at + dur;
+        }
+        return A.sweepHighlight(el, { at, dur, color: bgClr });
+      },
+      /* Ambient concentric focus pulse within zoom cap (1.06) */
+      pulseHalo(el, opts = {}) {
+        if (!el) return;
+        if (el.dataset && el.dataset.fieldWrap && el.firstElementChild) el = el.firstElementChild;
+        const dur = Math.max(2.0, Number(opts.dur || 3.4));
+        const sc = Math.min(S.ZOOM_CAP, 1.055);
+        S.amb.fromTo(el, { scale: 1, opacity: opts.fromOpacity ?? 0.55 }, { scale: sc, opacity: opts.toOpacity ?? 0.9, duration: dur, ease: "sine.inOut", yoyo: true, repeat: 99 }, 0);
+      },
       pop(el, at, i = 0) { return A.enter(el, "badge", i, 0, at != null ? { at } : null); },
       list: (v) => (S.T ? S.T.list(v) : (Array.isArray(v) ? v : [])),
       data: (v) => (S.T ? S.T.data(v) : (Array.isArray(v) ? v : [])),
@@ -1365,10 +1562,18 @@
     }
 
     // common extras: source credit + note
-    if (slide.source) { const s = A.text(content, slide.source, "caption", "source"); A.enter(s, "note"); }
-    if (slide.note) { const n = A.text(content, slide.note, "caption", "note " + (A.scam ? "note-scam" : "")); A.enter(n, "note"); }
+    const isPortraitScam = A.scam && (H > W + 40);
+    const extraBot = isPortraitScam && A.camRect ? (H - A.camRect[1] + 18) : undefined;
+    if (slide.source) {
+      const s = A.text(content, slide.source, "caption", "source", extraBot ? { bottom: extraBot } : undefined);
+      A.enter(s, "note");
+    }
+    if (slide.note) {
+      const n = A.text(content, slide.note, "caption", "note " + (A.scam ? "note-scam" : ""), extraBot ? { bottom: extraBot + (slide.source ? 36 : 0) } : undefined);
+      A.enter(n, "note");
+    }
     if (opts.camGuide || S._camGuide) {
-      const c = th.layout.cam; const cg = document.createElement("div"); cg.className = "camguide";
+      const c = S.resolveCamRect(th, W, H); const cg = document.createElement("div"); cg.className = "camguide";
       Object.assign(cg.style, {
         left: c[0] + "px", top: c[1] + "px", width: (c[2] - c[0]) + "px", height: (c[3] - c[1]) + "px",
         display: layout === "SCAM" ? "flex" : "none",
@@ -1507,15 +1712,40 @@
     S._t = t;
   };
   S.duration = () => S._dur;
+  S.resolveCamRect = function (th, wArg, hArg) {
+    const curW = Number(wArg) || W || 1920;
+    const curH = Number(hArg) || H || 1080;
+    const L = (th && th.layout) || (S.theme && S.theme.layout) || {};
+    // Portrait 9:16 (e.g., 1080x1920): dock camera box cleanly at the bottom-center of the vertical frame
+    if (curH > curW + 40) {
+      const camW = Math.round(curW * 0.44); // 475px on 1080w
+      const camH = Math.round(curH * 0.175); // 336px on 1920h
+      const x0 = Math.round((curW - camW) / 2);
+      const y1 = curH - 48;
+      const y0 = y1 - camH;
+      return [x0, y0, x0 + camW, y1];
+    }
+    // Square 1:1 (e.g., 1080x1080): proportional bottom-left dock
+    if (Math.abs(curW - curH) <= 40) {
+      const camW = Math.round(curW * 0.31);
+      const camH = Math.round(curH * 0.24);
+      return [24, curH - camH - 24, 24 + camW, curH - 24];
+    }
+    // Landscape 16:9 (1920x1080)
+    return Array.isArray(L.cam) && L.cam.length === 4 ? L.cam.slice() : [24, 740, 584, 1055];
+  };
   S.camOverlap = function () {
     if ((S.slide.layout || "").toUpperCase() !== "SCAM") return [];
-    const c = S.theme.layout.cam, st = document.getElementById("stage").getBoundingClientRect();
+    const c = S.resolveCamRect(S.theme, W, H), st = document.getElementById("stage").getBoundingClientRect();
+    const scaleX = st.width > 0 ? (W / st.width) : 1;
+    const scaleY = st.height > 0 ? (H / st.height) : 1;
     const bad = [];
     document.querySelectorAll("#stage .content *").forEach((e) => {
       if (e.closest(".fullbleed") || e.closest(".stage-annotations")) return;
       if (e.children.length && !e.matches(".frame,.card,.bubble,.bar,.t-body,.t-h1,.t-hero,.t-label,.t-caption,.t-eyebrow,.t-quote,.num,.stage-logo")) return;
       const r = e.getBoundingClientRect(); if (!r.width || !r.height) return;
-      const x0 = r.left - st.left, y0 = r.top - st.top, x1 = x0 + r.width, y1 = y0 + r.height;
+      const x0 = (r.left - st.left) * scaleX, y0 = (r.top - st.top) * scaleY;
+      const x1 = x0 + r.width * scaleX, y1 = y0 + r.height * scaleY;
       if (x0 < c[2] && x1 > c[0] && y0 < c[3] && y1 > c[1]) bad.push((e.className || e.tagName) + " " + (e.textContent || "").slice(0, 30));
     });
     return bad;

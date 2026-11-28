@@ -19,6 +19,12 @@ import {
   computeSlideCoverage,
   formatClockTime,
 } from "./recording-studio-ui.js";
+import {
+  analyzeProjectIntelligence,
+  autoOptimizeProjectDeck,
+  buildYouTubeChaptersAndMetadata,
+  smartAutoDirectScript,
+} from "/shared/smartStudioAlgorithms.js";
 
 const FORMAT_DIMS = {
   "16:9": { w: 1920, h: 1080 },
@@ -92,6 +98,17 @@ const els = {
   btnUndo: document.getElementById("btnUndo"),
   btnRedo: document.getElementById("btnRedo"),
   btnSave: document.getElementById("btnSave"),
+  btnOpenCodeSpec: document.getElementById("btnOpenCodeSpec"),
+  codeSpecModal: document.getElementById("codeSpecModal"),
+  btnCloseCodeSpecModal: document.getElementById("btnCloseCodeSpecModal"),
+  btnCopyAiPromptSpec: document.getElementById("btnCopyAiPromptSpec"),
+  btnLoadSampleSpec: document.getElementById("btnLoadSampleSpec"),
+  btnApplyCodeSpec: document.getElementById("btnApplyCodeSpec"),
+  codeSpecTextarea: document.getElementById("codeSpecTextarea"),
+  codeSpecLineCount: document.getElementById("codeSpecLineCount"),
+  codeSpecErr: document.getElementById("codeSpecErr"),
+  codeSpecStatus: document.getElementById("codeSpecStatus"),
+  btnOpenPrompterStudio: document.getElementById("btnOpenPrompterStudio"),
   btnOpenRecordingStudio: document.getElementById("btnOpenRecordingStudio"),
   btnSendLive: document.getElementById("btnSendLive"),
   btnOpenGuide: document.getElementById("btnOpenGuide"),
@@ -107,6 +124,7 @@ const els = {
   stageFrame: document.getElementById("stageFrame"),
   stageCanvasPicker: document.getElementById("stageCanvasPicker"),
   camOnlyOverlay: document.getElementById("camOnlyOverlay"),
+  btnToggleFloatingCam: document.getElementById("btnToggleFloatingCam"),
   btnFpsToggle: document.getElementById("btnFpsToggle"),
   chkPuppetDebug: document.getElementById("chkPuppetDebug"),
   chkLivingLoop: document.getElementById("chkLivingLoop"),
@@ -131,6 +149,15 @@ const els = {
   importerModal: document.getElementById("importerModal"),
   btnCloseImporter: document.getElementById("btnCloseImporter"),
   importerText: document.getElementById("importerText"),
+  btnSmartAutoDirectReplace: document.getElementById("btnSmartAutoDirectReplace"),
+  btnSmartAutoDirectAppend: document.getElementById("btnSmartAutoDirectAppend"),
+  btnAutoOptimizeDeck: document.getElementById("btnAutoOptimizeDeck"),
+  btnAnalyzeDeckIntel: document.getElementById("btnAnalyzeDeckIntel"),
+  importerIntelBox: document.getElementById("importerIntelBox"),
+  importerIntelMetrics: document.getElementById("importerIntelMetrics"),
+  importerIntelSuggestions: document.getElementById("importerIntelSuggestions"),
+  importerChaptersOutput: document.getElementById("importerChaptersOutput"),
+  btnCopyImporterChapters: document.getElementById("btnCopyImporterChapters"),
   btnStarterPodcastDeck: document.getElementById("btnStarterPodcastDeck"),
   btnAppendImported: document.getElementById("btnAppendImported"),
   btnReplaceImported: document.getElementById("btnReplaceImported"),
@@ -1884,10 +1911,10 @@ function renderContentTab(container, slide) {
   trGroup.appendChild(trAdv);
   secNar.appendChild(trGroup);
 
-  // Beginner one-click Virtual Camera (8 presets, A5) + Collapsible Advanced
+  // Virtual Camera (A5) + Continuous Full-Slide Filming Camera Controls
   const camGroup = document.createElement("div");
   camGroup.className = "field-group";
-  camGroup.innerHTML = `<div class="field-label-row"><strong>دوربین مجازی (Virtual Camera · A5)</strong></div>`;
+  camGroup.innerHTML = `<div class="field-label-row"><strong>🎥 دوربین مجازی و فیلم‌برداری زنده از صحنه (Virtual Camera · A5)</strong></div>`;
   const camSel = document.createElement("select");
   camSel.className = "select-ctrl";
   const camMap = FX_CAT.cameraPresets || {};
@@ -1908,22 +1935,36 @@ function renderContentTab(container, slide) {
     else if (curCamObj) slide.camera = Object.assign({}, curCamObj, { preset: camSel.value });
     else slide.camera = camSel.value;
     setDirty(true);
+    renderInspector();
     reloadStage(true);
   });
   camGroup.appendChild(camSel);
 
+  const isContinuousPreset = curCamPreset === "cinema-floating-cam"
+    || curCamPreset === "doc-handheld-cam"
+    || Boolean(curCamObj && curCamObj.continuous);
+  if (els.btnToggleFloatingCam) {
+    els.btnToggleFloatingCam.classList.toggle("btn-amber", isContinuousPreset);
+    els.btnToggleFloatingCam.classList.toggle("btn-ghost", !isContinuousPreset);
+  }
+
   const camAdv = document.createElement("details");
   camAdv.className = "advanced-block";
   camAdv.style.marginTop = "6px";
+  if (isContinuousPreset) camAdv.open = true;
   const camAdvSum = document.createElement("summary");
-  camAdvSum.textContent = "پیشرفته: شدت، پارالاکس و فوکوس دوربین (Advanced Camera)";
-  camAdvSum.style.cssText = "cursor:pointer;font-size:12px;opacity:0.85;";
+  camAdvSum.textContent = "تنظیمات زوم تنفسی داخل/خارج، لرزش آهسته تصادفی و قاب کل اسلاید (Live Filming Cam)";
+  camAdvSum.style.cssText = "cursor:pointer;font-size:12px;opacity:0.9;color:#fcd34d;";
   camAdv.appendChild(camAdvSum);
   const camGrid = document.createElement("div");
   camGrid.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;";
   const ensureCamObj = () => {
     if (!slide.camera || typeof slide.camera !== "object") {
-      slide.camera = { preset: typeof slide.camera === "string" ? slide.camera : "gentle-dolly-in" };
+      slide.camera = {
+        preset: typeof slide.camera === "string" && slide.camera !== "none" ? slide.camera : "cinema-floating-cam",
+        continuous: true,
+        wholeStage: true,
+      };
     }
     return slide.camera;
   };
@@ -1934,6 +1975,7 @@ function renderContentTab(container, slide) {
     sp.textContent = lbl;
     const inp = document.createElement("input");
     inp.type = "number";
+    inp.dir = "ltr";
     inp.className = "text-input";
     inp.min = String(min); inp.max = String(max); inp.step = String(step); inp.placeholder = ph;
     if (curCamObj && curCamObj[key] != null) inp.value = String(curCamObj[key]);
@@ -1947,11 +1989,71 @@ function renderContentTab(container, slide) {
     w.append(sp, inp);
     return w;
   };
-  camGrid.appendChild(mkCamNum("شدت (Intensity)", "intensity", "1.0", 0.2, 1.5, 0.1));
-  camGrid.appendChild(mkCamNum("پارالاکس (Parallax px)", "parallax", "14", 0, 42, 2));
-  camGrid.appendChild(mkCamNum("فوکوس (Focus Blur)", "focusBlur", "0", 0, 12, 0.5));
-  camGrid.appendChild(mkCamNum("لرزش ظریف (Shake)", "shakeAmp", "0", 0, 10, 0.5));
+  camGrid.appendChild(mkCamNum("دامنه زوم داخل/خارج (Zoom In/Out)", "zoomInOutAmp", "0.032", 0, 0.08, 0.004));
+  camGrid.appendChild(mkCamNum("سرعت زوم تنفسی (Zoom Speed)", "zoomSpeed", "0.38", 0.08, 2.5, 0.05));
+  camGrid.appendChild(mkCamNum("دامنه لرزش/شناوری آهسته (Drift px)", "wanderAmp", "11", 0, 36, 1));
+  camGrid.appendChild(mkCamNum("سرعت لرزش آهسته (Drift Speed)", "wanderSpeed", "0.32", 0.08, 2.2, 0.05));
+  camGrid.appendChild(mkCamNum("چرخش نامحسوس دوربین (Tilt deg)", "rotAmp", "0.38", 0, 2.0, 0.05));
+  camGrid.appendChild(mkCamNum("شدت کلی حرکت (Intensity)", "intensity", "1.0", 0.2, 1.5, 0.1));
+  camGrid.appendChild(mkCamNum("پارالاکس پس‌زمینه (Parallax px)", "parallax", "16", 0, 42, 2));
+  camGrid.appendChild(mkCamNum("بذر تصادفی حرکت (Random Seed)", "camSeed", "0", 0, 99999, 1));
   camAdv.appendChild(camGrid);
+
+  const camWholeRow = document.createElement("div");
+  camWholeRow.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;";
+  const wholeChkLbl = document.createElement("label");
+  wholeChkLbl.className = "toggle-chip";
+  wholeChkLbl.style.fontSize = "11.5px";
+  const wholeChk = document.createElement("input");
+  wholeChk.type = "checkbox";
+  wholeChk.checked = curCamObj ? curCamObj.wholeStage !== false : true;
+  wholeChk.addEventListener("change", () => {
+    const c = ensureCamObj();
+    c.wholeStage = wholeChk.checked;
+    c.continuous = true;
+    setDirty(true);
+    reloadStage(true);
+  });
+  wholeChkLbl.append(wholeChk, document.createTextNode("فیلم‌برداری از کل قاب اسلاید (Whole Slide Frame)"));
+
+  const rerollCamSeedBtn = document.createElement("button");
+  rerollCamSeedBtn.type = "button";
+  rerollCamSeedBtn.className = "btn btn-sm btn-ghost";
+  rerollCamSeedBtn.textContent = "🎲 مسیر تصادفی جدید";
+  rerollCamSeedBtn.addEventListener("click", () => {
+    const c = ensureCamObj();
+    c.camSeed = Math.floor(Math.random() * 9000) + 100;
+    setDirty(true);
+    renderInspector();
+    reloadStage(true);
+    setStatus(`🎥 مسیر تصادفی جدید دوربین زنده (Seed: ${fa(c.camSeed)}) اعمال شد ✓`);
+  });
+
+  const applyAllCamBtn = document.createElement("button");
+  applyAllCamBtn.type = "button";
+  applyAllCamBtn.className = "btn btn-sm btn-amber";
+  applyAllCamBtn.textContent = "🎬 اعمال این دوربین روی کل اسلایدها";
+  applyAllCamBtn.addEventListener("click", () => {
+    const slides = (state.data && state.data.slides) || [];
+    if (!slides.length) return;
+    const baseCam = slide.camera
+      ? JSON.parse(JSON.stringify(slide.camera))
+      : { preset: "cinema-floating-cam", continuous: true, wholeStage: true, zoomInOutAmp: 0.032, zoomSpeed: 0.38, wanderAmp: 11, wanderSpeed: 0.32, rotAmp: 0.38 };
+    slides.forEach((sl, idx) => {
+      if (typeof baseCam === "object" && baseCam !== null) {
+        sl.camera = Object.assign({}, baseCam, { camSeed: (Number(baseCam.camSeed) || 101) + idx * 37 });
+      } else {
+        sl.camera = baseCam;
+      }
+    });
+    setDirty(true);
+    renderInspector();
+    reloadStage(true);
+    setStatus(`🎥 حالت دوربین فیلم‌برداری زنده روی تمام ${fa(slides.length)} اسلاید پروژه اعمال شد ✓`);
+  });
+
+  camWholeRow.append(wholeChkLbl, rerollCamSeedBtn, applyAllCamBtn);
+  camAdv.appendChild(camWholeRow);
   camGroup.appendChild(camAdv);
   secNar.appendChild(camGroup);
 
@@ -2778,11 +2880,57 @@ const recordingStudioModal = createRecordingStudioModal({
     renderSlidesList();
     if (state.activeTab === "living") renderInspector();
   },
+  onUpdateSlideScript: (slideIdx, nextSay) => {
+    const slides = (state.data && state.data.slides) || [];
+    if (slides[slideIdx]) {
+      slides[slideIdx].say = nextSay;
+      setDirty(true);
+      renderSlidesList();
+      renderInspector();
+      reloadStage(false);
+    }
+  },
 });
 window.__khordegirRecordingStudio = recordingStudioModal;
 if (els.btnOpenRecordingStudio) {
   els.btnOpenRecordingStudio.addEventListener("click", () => {
-    recordingStudioModal.open(state.activeIndex);
+    recordingStudioModal.open(state.activeIndex, { prompterMode: false });
+  });
+}
+if (els.btnOpenPrompterStudio) {
+  els.btnOpenPrompterStudio.addEventListener("click", () => {
+    recordingStudioModal.open(state.activeIndex, { prompterMode: true });
+  });
+}
+if (els.btnToggleFloatingCam) {
+  els.btnToggleFloatingCam.addEventListener("click", () => {
+    const slide = activeSlide();
+    if (!slide) return;
+    const curCam = slide.camera;
+    const isFloating = curCam === "cinema-floating-cam"
+      || (curCam && typeof curCam === "object" && (curCam.preset === "cinema-floating-cam" || curCam.continuous));
+    if (isFloating) {
+      delete slide.camera;
+      setStatus("🎥 حالت دوربین فیلم‌برداری زنده برای این اسلاید غیرفعال شد");
+    } else {
+      slide.camera = {
+        preset: "cinema-floating-cam",
+        continuous: true,
+        wholeStage: true,
+        zoomInOutAmp: 0.032,
+        zoomSpeed: 0.38,
+        wanderAmp: 11,
+        wanderSpeed: 0.32,
+        rotAmp: 0.38,
+        parallax: 16,
+      };
+      state.livingLoop = true;
+      if (els.chkLivingLoop) els.chkLivingLoop.checked = true;
+      setStatus("🎥 حالت فیلم‌برداری زنده از کل صفحه اسلاید (زوم تنفسی + لرزش نرم تصادفی) فعال شد ✓");
+    }
+    setDirty(true);
+    renderInspector();
+    reloadStage(true);
   });
 }
 
@@ -2820,8 +2968,130 @@ els.btnOpenGallery.addEventListener("click", () => {
 els.btnCloseGallery.addEventListener("click", () => els.galleryModal.classList.add("hidden"));
 els.gallerySearch.addEventListener("input", renderGalleryModal);
 
-els.btnOpenImporter.addEventListener("click", () => els.importerModal.classList.remove("hidden"));
+function renderImporterIntelligenceReport() {
+  if (!state.data || !els.importerIntelBox) return;
+  const slides = Array.isArray(state.data.slides) ? state.data.slides : [];
+  const report = analyzeProjectIntelligence(slides, state.recManifest);
+  const yt = buildYouTubeChaptersAndMetadata({
+    slides,
+    manifest: state.recManifest,
+    title: state.data.title || state.projectName || "ویدیوی خرده‌گیر",
+  });
+
+  els.importerIntelBox.classList.remove("hidden");
+  if (els.importerIntelMetrics) {
+    els.importerIntelMetrics.innerHTML = "";
+    const pills = [
+      { label: `🎯 امتیاز کل نگهداشت: ${fa(report.overallScore)}/۱۰۰`, tone: report.overallScore >= 82 ? "#6ee7b7" : "#fcd34d" },
+      { label: `🎨 تنوع بصری: ${fa(report.varietyScore)}٪ (${fa(report.uniqueTemplates)} قالب)`, tone: "#93c5fd" },
+      { label: `⚡ قدرت قلاب شروع: ${fa(report.hookScore)}٪`, tone: "#fde68a" },
+      { label: `🎙️ سرعت خوانش: ${fa(report.avgWpm)} کلمه/دقیقه`, tone: "#cbd5e1" },
+      { label: `⏱️ زمان کل تخمینی: ${formatClockTime(report.totalEstimatedSec)}`, tone: "#cbd5e1" },
+    ];
+    pills.forEach((p) => {
+      const sp = document.createElement("span");
+      sp.style.cssText = `background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:999px;padding:3px 10px;font-weight:700;color:${p.tone};`;
+      sp.textContent = p.label;
+      els.importerIntelMetrics.appendChild(sp);
+    });
+  }
+
+  if (els.importerIntelSuggestions) {
+    els.importerIntelSuggestions.innerHTML = "";
+    if (!report.suggestions.length) {
+      const okEl = document.createElement("div");
+      okEl.style.color = "#6ee7b7";
+      okEl.textContent = "✅ ریتم اسلایدها، تنوع قالب‌ها، هایلایت کلمات کلیدی و چیدمان دوربین در وضعیت ایده‌آل قرار دارند.";
+      els.importerIntelSuggestions.appendChild(okEl);
+    } else {
+      report.suggestions.forEach((s) => {
+        const row = document.createElement("div");
+        const titleStrong = document.createElement("strong");
+        titleStrong.style.color = "#fcd34d";
+        titleStrong.textContent = `• ${s.title}: `;
+        const detailSpan = document.createElement("span");
+        detailSpan.textContent = s.detail;
+        row.append(titleStrong, detailSpan);
+        els.importerIntelSuggestions.appendChild(row);
+      });
+    }
+  }
+
+  if (els.importerChaptersOutput) {
+    els.importerChaptersOutput.value = yt.chaptersText;
+  }
+}
+
+els.btnOpenImporter.addEventListener("click", () => {
+  els.importerModal.classList.remove("hidden");
+  renderImporterIntelligenceReport();
+});
 els.btnCloseImporter.addEventListener("click", () => els.importerModal.classList.add("hidden"));
+
+els.btnAnalyzeDeckIntel?.addEventListener("click", () => {
+  renderImporterIntelligenceReport();
+  setStatus("گزارش هوشمندی پروژه و فصل‌بندی یوتیوب بروزرسانی شد ✓");
+});
+
+els.btnCopyImporterChapters?.addEventListener("click", async () => {
+  const txt = els.importerChaptersOutput?.value || "";
+  if (!txt) return;
+  try {
+    await navigator.clipboard.writeText(txt);
+    setStatus("فصل‌بندی یوتیوب و تگ‌های سئو کپی شد ✓");
+  } catch {
+    els.importerChaptersOutput?.select();
+    setStatus("فصل‌بندی آمادهٔ کپی است ✓");
+  }
+});
+
+const runSmartAutoDirector = (replace = true) => {
+  if (!state.data) return;
+  const raw = (els.importerText?.value || "").trim();
+  if (!raw) {
+    setStatus("لطفاً ابتدا متن خام یا مقاله خود را در کادر وارد کنید");
+    return;
+  }
+  const directed = smartAutoDirectScript(raw);
+  if (!directed.slides.length) {
+    setStatus("متنی برای کارگردانی هوشمند پیدا نشد");
+    return;
+  }
+  if (replace) {
+    state.data.slides = directed.slides;
+    state.activeIndex = 0;
+  } else {
+    state.data.slides.push(...directed.slides);
+    state.activeIndex = state.data.slides.length - directed.slides.length;
+  }
+  setDirty(true);
+  renderSlidesList();
+  renderInspector();
+  reloadStage(true);
+  renderImporterIntelligenceReport();
+  els.importerModal.classList.add("hidden");
+  setStatus(
+    `🧠 کارگردان هوشمند ${fa(directed.slides.length)} اسلاید در ${fa(directed.summary.templatesUsed.length)} قالب متنوع به همراه هایلایت و چیدمان دوربین ساخت ✓`,
+  );
+};
+
+els.btnSmartAutoDirectReplace?.addEventListener("click", () => runSmartAutoDirector(true));
+els.btnSmartAutoDirectAppend?.addEventListener("click", () => runSmartAutoDirector(false));
+
+els.btnAutoOptimizeDeck?.addEventListener("click", () => {
+  if (!state.data || !Array.isArray(state.data.slides) || !state.data.slides.length) {
+    setStatus("اسلایدی در پروژه برای بهینه‌سازی وجود ندارد");
+    return;
+  }
+  const res = autoOptimizeProjectDeck(state.data.slides);
+  state.data.slides = res.slides;
+  setDirty(true);
+  renderSlidesList();
+  renderInspector();
+  reloadStage(true);
+  renderImporterIntelligenceReport();
+  setStatus(`⚡ بهینه‌سازی هوشمند روی اسلایدها اعمال شد (${fa(res.changesCount)} بهبود در هایلایت، زمان‌بندی و چیدمان SCAM) ✓`);
+});
 
 els.btnStarterPodcastDeck.addEventListener("click", () => {
   if (!state.data) return;
@@ -2837,7 +3107,12 @@ els.btnStarterPodcastDeck.addEventListener("click", () => {
 
 const applyImportedSlides = (replace) => {
   if (!state.data || typeof window.importScript !== "function") return;
-  const imported = window.importScript(els.importerText.value || "");
+  const raw = (els.importerText.value || "").trim();
+  let imported = window.importScript(raw);
+  // If user pasted untagged text and clicked classic import, fall back to Smart Auto-Director when only 1 plain slide was produced from a multi-paragraph text
+  if (imported.length <= 1 && raw.split(/\n\s*\n+/).filter(Boolean).length >= 2 && !/\[[^\]]+\]/.test(raw)) {
+    imported = smartAutoDirectScript(raw).slides;
+  }
   if (!imported.length) {
     setStatus("متنی برای تبدیل به اسلاید پیدا نشد");
     return;
@@ -3049,6 +3324,306 @@ window.addEventListener("resize", resizeStage);
 if (typeof ResizeObserver === "function") {
   new ResizeObserver(resizeStage).observe(els.stageViewport);
 }
+
+/* ---------------------------------------------------------------- AI Code Spec & Deck YAML Editor */
+const AI_DECK_SPEC_HEADER = `# ==============================================================================
+# 🎬 راهنمای جامع هوش مصنوعی برای تولید و ویرایش اسلایدهای خرده‌گیر استودیو
+# KHORDEGIR STUDIO — AI VIDEO SLIDES DECK SPECIFICATION & PROMPT GUIDE
+# ==============================================================================
+# این فایل video.yaml مشخصات ساختاری، بصری، متحرک‌سازی و گویندگی کل ویدیوی شماست.
+# می‌توانید این متن راهنما و اسلایدها را کپی کرده و به هوش مصنوعی (مثل Gemini یا ChatGPT)
+# بدهید تا بر اساس موضوع شما، ۱۰ الی ۲۰ اسلاید کامل، جذاب و حرفه‌ای تولید کند.
+#
+# ------------------------------------------------------------------------------
+# ۱. مشخصات سطح ریشه (Root Deck Configuration)
+# ------------------------------------------------------------------------------
+# title: "عنوان ویدیو" (رشته فارسی)
+# theme: "editorial_gold" (یکی از ۱۸ تم حرفه‌ای زیر)
+#   - editorial_gold  : مشکی طلایی ژورنالیستی و تحلیلی (پیشنهادی پادکست‌های عمیق)
+#   - tech_cyan       : نئون سایبرپانکی و تکنولوژی (آبی فیروزه‌ای تیره)
+#   - crimson_bold    : قرمز تیره پرانرژی و خبری
+#   - slate_minimal   : خاکستری مینیمال مدرن و شیک
+#   - emerald_growth  : سبز زمردی تحلیلی مالی و رشد
+#   - purple_deep     : بنفش فضایی و خلاقانه
+#   - amber_warm      : کهربایی گرم و مستند
+#   - midnight_blue   : سرمه‌ای تاریک شرکتی
+#   - sepia_history   : تنالیته قدیمی سپیا و تاریخی
+#   - sunset_coral    : مرجانی غروب آفتاب مدرن
+#   - arctic_frost    : نقره‌ای یخ‌زده تکنولوژی
+#   - forest_vintage  : سبز خزه و نوستالژی
+#   - obsidian_luxury : کربن تیره مات لوکس
+#   - terracotta_earth: گل اخرایی و معماری
+#   - cyberpunk_pink  : صورتی ماژنتا های‌تک
+#   - cobalt_news     : آبی خبری پویا
+#   - espresso_dark   : قهوه‌ای اسپرسو گرم
+#   - neon_lime       : سبز فسفری پرانرژی یوتیوب
+#
+# resolution: "1920x1080" (افقی برای یوتیوب/پادکست) یا "1080x1920" (عمودی برای ریلز/تیک‌تاک/شورتس)
+# aspect: "16:9" یا "9:16"
+#
+# ------------------------------------------------------------------------------
+# ۲. دوربین مجازی هوشمند استودیو (Virtual Camera & Organic Motion)
+# ------------------------------------------------------------------------------
+# cam_shake: 0.25      # لرزش دست فیلمبردار (0.0 تا 1.0 - تصادفی نرم و ارگانیک)
+# cam_zoom: 0.35       # زوم به داخل و بیرون آهسته و ملایم تصادفی (0.0 تا 1.0)
+# cam_speed: 0.65      # سرعت تغییرات تصادفی دوربین (0.1 کند و پیوسته تا 2.0 تند)
+#
+# ------------------------------------------------------------------------------
+# ۳. صحنه زنده و ذرات پس‌زمینه (Living Stage & Dynamic Atmosphere)
+# ------------------------------------------------------------------------------
+# living_background: "particles"  # ذرات معلق (particles | matrix | network | dots | grid | wave)
+# living_intensity: "podcast"    # شدت حرکت (podcast | subtle | dynamic | off)
+#
+# ------------------------------------------------------------------------------
+# ۴. ساختار هر اسلاید در فهرست slides (Slide Object Properties)
+# ------------------------------------------------------------------------------
+# - template: "نام قالب" (یکی از قالب‌های تخصصی زیر)
+#   layout: "SLIDE"      # چیدمان: SLIDE (تمام‌صفحه اسلاید) | SCAM (اسلاید + وبکم گوینده) | CAM (تمام‌صفحه گوینده)
+#   say: "متن کلامی گوینده برای تله‌پرامپتر بزرگ و ضبط صدا به فارسی روان"
+#   title: "تیتر اصلی اسلاید"
+#   subtitle: "زیرتیتر یا توضیح کوتاه"
+#   badge: "برچسب کوچک بالای تیتر"
+#   bullets:             # فهرست نکات کلیدی (آرایه رشته‌ها)
+#     - "نکته اول تحلیلی"
+#     - "نکته دوم تحلیلی"
+#   takeaway: "جمع‌بندی نهایی اسلاید در یک کادر متمایز"
+#   source: "منبع یا ارجاع مقاله"
+#
+#   # پارامترهای حرکتی و ترنزیشن (Motion Tokens)
+#   motion:
+#     curve: "smooth_apple"  # منحنی شتاب: smooth_apple | elastic_pop | editorial_snappy | drift_cinematic
+#     speed: 1.0            # ضریب سرعت انیمیشن (0.5 آرام تا 2.0 تند)
+#     stagger_direction: "start_to_end" # ترتیب ورود اجزا: start_to_end | end_to_start | center_out
+#     outro: "fade_zoom_out" # نحوه خروج: fade_zoom_out | slide_up_fade | blur_dissolve
+#   transition: "fade"      # ترنزیشن ورود اسلاید: fade | slide_left | slide_right | zoom_in | whip_pan
+#
+#   # تصاویر و رسانه‌ها:
+#   img: "img/example.jpg"  # نام فایل در پوشه img پروژه
+#   image_position: "bottom_right" # center | bottom_right | bottom_left | top_right | fullscreen
+#   image_scale: 0.45       # مقیاس تصویر (0.15 تا 1.0)
+#
+# ------------------------------------------------------------------------------
+# ۵. قالب‌های پرکاربرد استودیو (Top Slide Templates)
+# ------------------------------------------------------------------------------
+# - title_hero        : اسلاید افتتاحیه با تیتر بولد، زیرتیتر و آمار کلیدی
+# - split_scam        : چیدمان ایده‌آل دو تکه برای پادکستر (کلام + اسلاید)
+# - article_zoom      : نمایش مقاله علمی / سند روزنامه با زوم سینمایی
+# - quote_editorial   : نقل‌قول ژورنالیستی بزرگ با نام و عکس گوینده
+# - data_bars         : نمودار میله‌ای مقایسه‌ای آماری با درصدها
+# - comparison_cards  : مقایسه دوبه‌دو (مزایا/معایب، قبل/بعد، A vs B)
+# - matrix_quad       : ماتریس چهارخانه‌ای ماتریس swot یا سناریوها
+# - timeline_flow     : خط زمانی رخدادهای تاریخی یا مراحل یک فرآیند
+# - code_terminal     : ترمینال برنامه‌نویسی با سینتکس هایلایت
+# - photo_gallery     : گالری چند تصویری مستند
+# - stat_highlight    : نمایش ۳ الی ۴ شاخص کلیدی عددی بزرگ
+# - steps_process     : فرآیند چندمرحله‌ای گام‌به‌گام
+# ==============================================================================`;
+
+const SAMPLE_DECK_YAML = `title: "قدرت تفکر انتقادی و تصمیم‌گیری در عصر هوش مصنوعی"
+theme: "editorial_gold"
+aspect: "16:9"
+resolution: "1920x1080"
+cam_shake: 0.25
+cam_zoom: 0.35
+cam_speed: 0.65
+living_background: "particles"
+living_intensity: "podcast"
+
+slides:
+  - template: "title_hero"
+    layout: "SLIDE"
+    badge: "اپیزود ویژه پادکست خرده‌گیر"
+    title: "مغز انسان در برابر الگوریتم‌ها"
+    subtitle: "چگونه در دنیای پر از نویز اطلاعاتی، تفکر عمیق و اصیل خود را حفظ کنیم؟"
+    say: "سلام به همه شنوندگان عزیز خرده‌گیر. امروز می‌خواهیم درباره یکی از مهم‌ترین چالش‌های عصر مدرن صحبت کنیم: حفظ قدرت تفکر مستقل و خلاق در دنیایی که تمام تصمیمات ما تحت تاثیر هوش مصنوعی قرار گرفته است."
+    takeaway: "تفکر انتقادی آخرین سنگر تمایز انسان از ماشین است."
+    motion:
+      curve: "editorial_snappy"
+      speed: 1.0
+
+  - template: "split_scam"
+    layout: "SCAM"
+    badge: "تحلیل رفتارشناختی"
+    title: "توهم تسلط بر اطلاعات"
+    subtitle: "چرا دسترسی به پاسخ‌های فوری، عمق یادگیری ما را کاهش می‌دهد؟"
+    say: "وقتی هر پاسخی با یک جستجو یا یک پرامپت در کسری از ثانیه در دسترس ماست، مغز احساس کاذب تسلط می‌کند. ما فکر می‌کنیم موضوع را فهمیده‌ایم، در حالی که فقط پیوند به اطلاعات را پیدا کرده‌ایم."
+    bullets:
+      - "کاهش بار پردازش شناختی در حافظه کاری"
+      - "ضعیف شدن تفکر تداعی‌گر و اتصالات بین‌رشته‌ای"
+      - "وابستگی بیش از حد به چارچوب‌های از پیش ساخته‌شده"
+    takeaway: "دانستن با دسترسی داشتن تفاوت بنیادی دارد."
+    motion:
+      curve: "smooth_apple"
+      speed: 1.0
+
+  - template: "quote_editorial"
+    layout: "SLIDE"
+    quote: "خطر واقعی این نیست که کامپیوترها مانند انسان‌ها فکر کنند؛ خطر این است که انسان‌ها مانند کامپیوترها فکر کنند."
+    author: "سیدنی هریس · روزنامه‌نگار و فیلسوف معاصر"
+    say: "این جمله سیدنی هریس شاید امروز بیش از هر زمان دیگری در تاریخ معنا پیدا کرده باشد. اگر ما قدرت شهود، شکاکیت سازنده و همدلی را کنار بگذاریم، خودمان را به مجریان بی‌روح کد تبدیل کرده‌ایم."
+    motion:
+      curve: "drift_cinematic"
+      speed: 0.85
+
+  - template: "data_bars"
+    layout: "SLIDE"
+    badge: "آمار پژوهش دانشگاه کمبریج ۲۰۲۵"
+    title: "تغییر نرخ تمرکز عمیق پس از ورود ابزارهای مولد"
+    subtitle: "میانگین زمان پیوسته کار عمیق (Deep Work) بر حسب دقیقه"
+    say: "نگاهی بیندازیم به این آمار خیره‌کننده. در سال‌های اخیر میانگین زمان فوکوس عمیق از ۴۵ دقیقه به کمتر از ۱۸ دقیقه کاهش پیدا کرده است. این زنگ خطری جدی برای کارهای خلاقانه است."
+    bars:
+      - label: "سال ۲۰۱۹ (پیش از ابزارهای مولد)"
+        value: 45
+        color: "#10b981"
+      - label: "سال ۲۰۲۲ (موج اول چت‌بات‌ها)"
+        value: 29
+        color: "#f5b700"
+      - label: "سال ۲۰۲۵ (اتوماسیون سراسری)"
+        value: 17
+        color: "#ef4444"
+    takeaway: "تمرکز عمیق، نادرترین و گرانبهاترین مهارت قرن بیست و یکم است."
+
+  - template: "timeline_flow"
+    layout: "SLIDE"
+    badge: "نقشه راه بقای شناختی"
+    title: "چهار گام بازسازی تمرکز و خرد شخصی"
+    subtitle: "از مصرف‌کننده منفعل به تولیدکننده خلاق"
+    say: "برای مقابله با این بحران چه می‌توان کرد؟ چهار مرحله مشخص وجود دارد: اول، ایجاد اتاق‌های سکوت اطلاعاتی؛ دوم، یادداشت‌برداری فیزیکی با دست؛ سوم، زیر سوال بردن خروجی‌های هوش مصنوعی؛ و چهارم، خلق پروژه‌های بلندمدت اصیل."
+    points:
+      - title: "۱. فستینگ داده"
+        desc: "حداقل دو ساعت در روز بدون هیچ نمایشگری"
+      - title: "۲. دیالوگ انتقادی"
+        desc: "فرضیات اولیه هوش مصنوعی را به چالش بکشید"
+      - title: "۳. تولید پیوسته"
+        desc: "نوشتن و استدلال به جای کپی کردن خلاصه دیگران"
+      - title: "۴. بازخورد انسانی"
+        desc: "بحث و گفتگوی زنده با افراد متخصص"
+    takeaway: "خرد در تقاطع تامل، تجربه زیسته و اراده شکل می‌گیرد."
+`;
+
+async function openCodeSpecModal() {
+  if (!state.projectName) return;
+  if (els.codeSpecErr) els.codeSpecErr.classList.add("hidden");
+  if (els.codeSpecStatus) els.codeSpecStatus.textContent = "";
+  if (els.codeSpecModal) els.codeSpecModal.classList.remove("hidden");
+  if (els.codeSpecTextarea) els.codeSpecTextarea.value = "# در حال دریافت مشخصات اسلایدها...";
+
+  try {
+    const resp = await fetch(`/api/projects/${encodeURIComponent(state.projectName)}`);
+    const json = await resp.json();
+    let text = json.yaml || "";
+    if (!text && state.data) {
+      text = JSON.stringify(state.data, null, 2);
+    }
+    if (!text.includes("راهنمای جامع هوش مصنوعی")) {
+      text = AI_DECK_SPEC_HEADER + "\n\n" + text;
+    }
+    if (els.codeSpecTextarea) els.codeSpecTextarea.value = text;
+    updateCodeSpecLineCount();
+  } catch (err) {
+    if (els.codeSpecErr) {
+      els.codeSpecErr.textContent = "خطا در دریافت کد: " + err.message;
+      els.codeSpecErr.classList.remove("hidden");
+    }
+  }
+}
+
+function updateCodeSpecLineCount() {
+  if (!els.codeSpecTextarea || !els.codeSpecLineCount) return;
+  const lines = (els.codeSpecTextarea.value || "").split("\n").length;
+  els.codeSpecLineCount.textContent = `${lines} خط کد (YAML)`;
+}
+
+async function copyAiPromptSpec() {
+  if (!els.codeSpecTextarea) return;
+  const code = els.codeSpecTextarea.value || "";
+  const promptText = `شما یک کارگردان حرفه‌ای موشن‌گرافیک و طراح ویدیو پادکست برای "خرده‌گیر استودیو" هستید.
+لطفاً بر اساس موضوع مشخص‌شده، یک مجموعه اسلاید کامل، جذاب و تحلیلی (حداقل ۸ الی ۱۲ اسلاید) طبق ساختار دقیق YAML زیر تولید کنید.
+
+قوانین حیاتی:
+۱. خروجی فقط و فقط باید در قالب یک بلوک کد YAML باشد (بدون متن اضافه یا توضیحات خارج از کد).
+۲. تمام اسلایدها باید دارای فیلد \`say\` به زبان فارسی روان، جذاب و رادیویی باشند تا در تله‌پرامپتر استودیو نمایش داده شوند و برای گویندگی استفاده شوند.
+۳. از قالب‌های متنوع متناسب با محتوا استفاده کنید (مانند title_hero, split_scam, quote_editorial, article_zoom, data_bars, comparison_cards, timeline_flow).
+۴. تم، رزولوشن، دوربین مجازی (cam_shake, cam_zoom, cam_speed) و ذرات پس‌زمینه را متناسب با حال و هوای موضوع تنظیم کنید.
+
+کد فعلی / مشخصات مرجع استودیو:
+\`\`\`yaml
+${code}
+\`\`\`
+`;
+
+  try {
+    await navigator.clipboard.writeText(promptText);
+    setStatus("📋 پرامپت و کد کامل هوش مصنوعی در کلیپ‌بورد کپی شد ✓");
+    if (els.codeSpecStatus) els.codeSpecStatus.textContent = "پرامپت و کد در کلیپ‌بورد کپی شد ✓";
+  } catch {
+    els.codeSpecTextarea.select();
+    document.execCommand("copy");
+    setStatus("📋 کد در کلیپ‌بورد کپی شد ✓");
+  }
+}
+
+async function applyCodeSpec() {
+  if (!els.codeSpecTextarea) return;
+  const raw = els.codeSpecTextarea.value.trim();
+  if (els.codeSpecErr) els.codeSpecErr.classList.add("hidden");
+  if (!raw) {
+    if (els.codeSpecErr) {
+      els.codeSpecErr.textContent = "متن کد خالی است.";
+      els.codeSpecErr.classList.remove("hidden");
+    }
+    return;
+  }
+  if (!state.projectName) return;
+  if (els.codeSpecStatus) els.codeSpecStatus.textContent = "در حال اعتبارسنجی و ذخیره...";
+  try {
+    const resp = await fetch(`/api/projects/${encodeURIComponent(state.projectName)}`, {
+      method: "PUT",
+      headers: { "Content-Type": "text/yaml; charset=utf-8" },
+      body: raw,
+    });
+    const json = await resp.json();
+    if (!resp.ok) {
+      if (els.codeSpecErr) {
+        els.codeSpecErr.textContent = "خطا در ساختار کد: " + (json.error || resp.status);
+        els.codeSpecErr.classList.remove("hidden");
+      }
+      if (els.codeSpecStatus) els.codeSpecStatus.textContent = "";
+      return;
+    }
+    state.data = json.data;
+    state.rawYaml = json.yaml || raw;
+    setDirty(false, false);
+    renderSlidesList();
+    renderInspector();
+    reloadStage(true);
+    setStatus("کد اسلایدها با موفقیت اعمال و ذخیره شد ✓");
+    if (els.codeSpecStatus) els.codeSpecStatus.textContent = "✅ اعمال شد و ویدیو زنده رندر شد";
+    setTimeout(() => {
+      if (els.codeSpecModal) els.codeSpecModal.classList.add("hidden");
+    }, 1100);
+  } catch (err) {
+    if (els.codeSpecErr) {
+      els.codeSpecErr.textContent = "خطا در ارتباط با سرور: " + err.message;
+      els.codeSpecErr.classList.remove("hidden");
+    }
+  }
+}
+
+function loadSampleSpec() {
+  if (!els.codeSpecTextarea) return;
+  els.codeSpecTextarea.value = AI_DECK_SPEC_HEADER + "\n\n" + SAMPLE_DECK_YAML;
+  updateCodeSpecLineCount();
+  if (els.codeSpecStatus) els.codeSpecStatus.textContent = "نمونه کد کامل بارگذاری شد (دکمه «اعمال روی اسلایدها» را بزنید)";
+}
+
+window.openCodeSpecModal = openCodeSpecModal;
+els.btnOpenCodeSpec?.addEventListener("click", openCodeSpecModal);
+els.btnCloseCodeSpecModal?.addEventListener("click", () => els.codeSpecModal.classList.add("hidden"));
+els.btnCopyAiPromptSpec?.addEventListener("click", copyAiPromptSpec);
+els.btnLoadSampleSpec?.addEventListener("click", loadSampleSpec);
+els.btnApplyCodeSpec?.addEventListener("click", applyCodeSpec);
+els.codeSpecTextarea?.addEventListener("input", updateCodeSpecLineCount);
 
 async function loadStarterAssets() {
   try {
