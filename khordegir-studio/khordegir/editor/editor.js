@@ -473,7 +473,10 @@ function startClock(fromSec, syncFrame = true) {
   clearInterval(state.playTimer);
   state.playing = true;
   state.playFrom = fromSec ?? state.currentTime;
-  if (!state.livingLoop && state.playFrom >= state.duration - 0.03) state.playFrom = 0;
+  if (state.playFrom >= state.duration - 0.05) {
+    state.playFrom = 0;
+    state.currentTime = 0;
+  }
   state.playStartedAt = performance.now();
   els.btnPlayPause.textContent = "⏸ توقف";
 
@@ -516,7 +519,12 @@ function startClock(fromSec, syncFrame = true) {
       if (!state.livingLoop) stopClock();
       return;
     }
-    state.currentTime = Math.min(state.duration, rawT);
+    if (state.livingLoop) {
+      const loopDur = Math.max(1, state.duration);
+      state.currentTime = rawT % loopDur;
+    } else {
+      state.currentTime = Math.min(state.duration, rawT);
+    }
     updateTimeUI();
   }, hasAudio ? 30 : 60);
 }
@@ -866,6 +874,7 @@ function renderSlidesList() {
       renderSlidesList();
       renderInspector();
       reloadStage(true);
+      startClock(0, true);
     });
 
     els.slidesList.appendChild(card);
@@ -3738,13 +3747,20 @@ els.btnReroll.addEventListener("click", () => {
 });
 
 els.btnPlayPause.addEventListener("click", () => {
-  if (state.playing) stopClock();
-  else startClock(state.currentTime);
+  if (state.playing) {
+    stopClock();
+  } else {
+    if (state.currentTime >= state.duration - 0.05) {
+      state.currentTime = 0;
+    }
+    startClock(state.currentTime, true);
+  }
 });
 
 els.btnReplay.addEventListener("click", () => {
   state.currentTime = 0;
-  startClock(0);
+  postSeek(0);
+  startClock(0, true);
 });
 
 els.timeScrubber.addEventListener("input", () => {

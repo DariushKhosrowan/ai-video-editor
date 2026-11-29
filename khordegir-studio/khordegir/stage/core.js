@@ -2221,7 +2221,7 @@
       });
       if (seq !== bridgeLoadSeq || (info && info.aborted)) return;
       if (d.at != null) {
-        const seekT = (d.at === 0) ? Math.max(1.8, (info && info.entrances) || 1.8) : d.at;
+        const seekT = Number(d.at) || 0;
         S.seek(seekT, false);
       } else if (d.autoPlay !== false && !S._autoPlayCancelled) {
         S.play(0, { liveLoop: d.liveLoop });

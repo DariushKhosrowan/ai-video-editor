@@ -2,7 +2,9 @@
    100% Full-Screen 1920x1080 Documentary B-Roll Camera Cuts & Multi-Photo Transitions
    (filmstrip-slide, card-deck, crossfade-kenburns, split-evidence) +
    Single Minimal Lower-Third Focal Anchor. Zero HUD clutter, zero captions by default.
-   100% deterministic on Stage.tl & Stage.onSeek, SCAM-safe, zoom strictly <= 1.05. */
+   100% deterministic on Stage.tl & Stage.onSeek, SCAM-safe, zoom strictly <= 1.05.
+   Seamless continuous cycling: photos transition endlessly with organic breathing
+   so the scene never clamps or freezes on the last picture while the presenter is speaking. */
 Stage.template({
   name: "podcast_reel",
   build(s, A) {
@@ -41,7 +43,7 @@ Stage.template({
       estSayDur,
       Math.max(12, items.length * 3.8)
     );
-    const count = items.length;
+    const count = Math.max(1, items.length);
     const segDur = totalDur / count;
     const xDur = Math.min(1.05, Math.max(0.55, segDur * 0.24));
     const slideDir = isLtr ? 1 : -1;
@@ -54,70 +56,41 @@ Stage.template({
     // 1. Full-Bleed 1920x1080 Multi-Shot Camera Canvas
     const canvas = A.el("div", "pv-canvas pr-frame fullbleed", root);
     const kenBurnsVectors = [
-      { s0: 1.0,   s1: 1.045, x0: -0.6, x1: 0.6,  y0: -0.3, y1: 0.3 },
-      { s0: 1.044, s1: 1.0,   x0: 0.7,  x1: -0.6, y0: 0.3,  y1: -0.3 },
-      { s0: 1.006, s1: 1.046, x0: -0.4, x1: 0.7,  y0: 0.4,  y1: -0.4 },
-      { s0: 1.042, s1: 1.004, x0: 0.6,  x1: -0.6, y0: -0.4, y1: 0.3 },
+      { s0: 1.008, s1: 1.045, x0: -0.6, x1: 0.6,  y0: -0.3, y1: 0.3 },
+      { s0: 1.044, s1: 1.008, x0: 0.7,  x1: -0.6, y0: 0.3,  y1: -0.3 },
+      { s0: 1.010, s1: 1.046, x0: -0.4, x1: 0.7,  y0: 0.4,  y1: -0.4 },
+      { s0: 1.042, s1: 1.006, x0: 0.6,  x1: -0.6, y0: -0.4, y1: 0.3 },
     ];
 
-    let lastImg = null;
-    let lastKb = null;
-    const lastShotIdx = count - 1;
-    const lastShotStart = Math.max(0, lastShotIdx * segDur);
+    const shotLayers = [];
+    const shotImgs = [];
 
     items.forEach((it, idx) => {
       const layer = A.el("div", "pv-shot-layer" + (idx === 0 ? " is-initial" : ""), canvas);
       layer.setAttribute("data-shot-index", String(idx));
+      layer.style.opacity = idx === 0 ? "1" : "0";
+      layer.style.zIndex = idx === 0 ? "2" : "1";
       A.field(`photo${it.slot}`, layer);
 
+      let img = null;
       if (it.src) {
-        const img = document.createElement("img");
+        img = document.createElement("img");
         img.className = "pv-shot-img";
         img.src = it.src;
         img.alt = "";
         img.onerror = () => img.remove();
         layer.appendChild(img);
         Stage._imgs.push(img);
-
-        const kb = kenBurnsVectors[idx % kenBurnsVectors.length];
-        if (idx < lastShotIdx) {
-          Stage.tl.fromTo(
-            img,
-            { scale: Stage.capZoom(kb.s0), xPercent: kb.x0, yPercent: kb.y0 },
-            { scale: Stage.capZoom(kb.s1), xPercent: kb.x1, yPercent: kb.y1, duration: segDur + xDur, ease: "none", force3D: true },
-            Math.max(0, idx * segDur - (idx > 0 ? xDur * 0.4 : 0))
-          );
-        } else {
-          lastImg = img;
-          lastKb = kb;
-        }
       }
 
-      if (idx > 0) {
-        const transAt = Math.max(0.2, idx * segDur - xDur * 0.5);
-        if (style === "filmstrip-slide" || style === "card-deck") {
-          const shiftPct = style === "card-deck" ? 6 * slideDir : 4.5 * slideDir;
-          Stage.tl.fromTo(
-            layer,
-            { opacity: 0, xPercent: shiftPct },
-            { opacity: 1, xPercent: 0, duration: xDur, ease: "power3.inOut", immediateRender: false, force3D: true },
-            transAt
-          );
-        } else {
-          Stage.tl.fromTo(
-            layer,
-            { opacity: 0 },
-            { opacity: 1, duration: xDur, ease: "sine.inOut", immediateRender: false },
-            transAt
-          );
-        }
-      }
+      shotLayers.push(layer);
+      shotImgs.push(img);
     });
 
     // Subtle bottom-only cinema scrim leaving top/center 65% crystal-clear
     A.el("div", "pv-cinema-scrim fullbleed", root);
 
-    // 2. Single Ultra-Minimal Typographic Focal Anchor (SCAM-safe lower zone)
+    // 2. Single Ultra-Minimal Typographic Focal Anchor
     const ltLeft = asp.isPortrait ? 48 : (A.scam ? Math.max(648, A.area.left + 12) : 96);
     const ltRight = asp.isPortrait ? 48 : 88;
     const ltWidth = Math.max(440, A.W - ltLeft - ltRight);
@@ -203,42 +176,95 @@ Stage.template({
       0
     );
 
+    const isSlideStyle = style === "filmstrip-slide" || style === "card-deck";
+
     const updateAtTime = (t) => {
-      const numT = Number(t) || 0;
-      const clampedT = Math.max(0, Math.min(totalDur - 0.001, numT));
-      const activeShotIdx = Math.max(0, Math.min(count - 1, Math.floor(clampedT / segDur)));
+      const numT = Math.max(0, Number(t) || 0);
+
+      if (count === 1) {
+        if (shotLayers[0]) {
+          shotLayers[0].style.opacity = "1";
+          shotLayers[0].style.zIndex = "2";
+          shotLayers[0].style.visibility = "visible";
+          shotLayers[0].style.transform = "translate3d(0, 0, 0)";
+        }
+        if (shotImgs[0]) {
+          const kb = kenBurnsVectors[0];
+          const tau = numT;
+          const cycleP = (tau % segDur) / segDur;
+          const easeP = 0.5 - 0.5 * Math.cos(cycleP * Math.PI);
+          const baseX = kb.x0 + (kb.x1 - kb.x0) * easeP;
+          const baseY = kb.y0 + (kb.y1 - kb.y0) * easeP;
+          const baseScale = kb.s0 + (kb.s1 - kb.s0) * easeP;
+          const breathX = 0.55 * Math.sin(tau * 0.42);
+          const breathY = 0.28 * Math.sin(tau * 0.28);
+          const breathScale = 0.012 * Math.sin(tau * 0.35);
+          const curScale = Stage.capZoom(Math.max(1.01, Math.min(1.048, baseScale + breathScale)));
+          shotImgs[0].style.transform = `translate3d(${(baseX + breathX).toFixed(3)}%, ${(baseY + breathY).toFixed(3)}%, 0) scale(${curScale.toFixed(5)})`;
+          shotImgs[0].style.transformOrigin = "50% 50%";
+        }
+        return;
+      }
+
+      // Continuous, infinite cycling through all photo items
+      const activeShotIdx = Math.floor(numT / segDur) % count;
+      const nextShotIdx = (activeShotIdx + 1) % count;
+      const timeInShot = numT % segDur;
+      const isCrossfading = timeInShot >= (segDur - xDur);
+      const fadeProgress = isCrossfading ? (timeInShot - (segDur - xDur)) / xDur : 0;
+      const fadeAlpha = 0.5 - 0.5 * Math.cos(fadeProgress * Math.PI);
+
       progSegs.forEach((seg, si) => {
         if (si === activeShotIdx) seg.classList.add("is-active");
         else seg.classList.remove("is-active");
       });
 
-      if (lastImg && lastKb) {
-        // Continuous, infinite organic movement for the final picture (or when teleprompter text continues)
-        // Never freezes static: gentle horizontal side-to-side sway, subtle vertical drift, and slow breathing zoom in/out
-        const tau = Math.max(0, numT - lastShotStart);
-        const progress = Math.min(1, tau / Math.max(0.1, segDur));
-        const easeP = 0.5 - 0.5 * Math.cos(progress * Math.PI);
+      const shiftPct = isSlideStyle
+        ? (style === "card-deck" ? 6 * slideDir : 4.5 * slideDir) * (1 - fadeAlpha)
+        : 0;
 
-        const baseX = lastKb.x0 + (lastKb.x1 - lastKb.x0) * easeP;
-        const baseY = lastKb.y0 + (lastKb.y1 - lastKb.y0) * easeP;
-        const baseScale = lastKb.s0 + (lastKb.s1 - lastKb.s0) * easeP;
+      shotLayers.forEach((layer, idx) => {
+        if (idx === activeShotIdx) {
+          layer.style.opacity = "1";
+          layer.style.zIndex = "2";
+          layer.style.visibility = "visible";
+          layer.style.transform = "translate3d(0, 0, 0)";
+        } else if (idx === nextShotIdx && isCrossfading) {
+          layer.style.opacity = fadeAlpha.toFixed(4);
+          layer.style.zIndex = "3";
+          layer.style.visibility = "visible";
+          layer.style.transform = isSlideStyle ? `translate3d(${shiftPct.toFixed(2)}%, 0, 0)` : "translate3d(0, 0, 0)";
+        } else {
+          layer.style.opacity = "0";
+          layer.style.zIndex = "1";
+          layer.style.visibility = "hidden";
+          layer.style.transform = "translate3d(0, 0, 0)";
+        }
+      });
 
-        // Continuous harmonic breathing waves (coprime periods: ~14.9s sway, ~20.2s zoom, ~25.1s drift)
-        // Kept strictly within [1.012, 1.048] so edges never letterbox and zoom stays comfortably under 1.05
-        const breathX = 0.75 * Math.sin(tau * 0.42);
-        const breathY = 0.35 * Math.sin(tau * 0.25);
-        const breathScale = 0.016 * Math.sin(tau * 0.31);
+      [activeShotIdx, nextShotIdx].forEach((idx) => {
+        const img = shotImgs[idx];
+        if (!img) return;
+        const kb = kenBurnsVectors[idx % kenBurnsVectors.length];
+        const tau = numT;
+        const shotProgress = Math.min(1, Math.max(0, (numT % segDur) / segDur));
+        const easeP = 0.5 - 0.5 * Math.cos(shotProgress * Math.PI);
 
-        const blendToCenter = Math.min(1, tau / Math.max(0.1, segDur));
-        const centerScale = baseScale + (1.028 - baseScale) * blendToCenter;
+        const baseX = kb.x0 + (kb.x1 - kb.x0) * easeP;
+        const baseY = kb.y0 + (kb.y1 - kb.y0) * easeP;
+        const baseScale = kb.s0 + (kb.s1 - kb.s0) * easeP;
+
+        const breathX = 0.55 * Math.sin(tau * 0.42 + idx * 1.7);
+        const breathY = 0.28 * Math.sin(tau * 0.28 + idx * 2.3);
+        const breathScale = 0.012 * Math.sin(tau * 0.35 + idx * 0.9);
 
         const curX = baseX + breathX;
         const curY = baseY + breathY;
-        const curScale = Stage.capZoom(Math.max(1.012, Math.min(1.048, centerScale + breathScale)));
+        const curScale = Stage.capZoom(Math.max(1.01, Math.min(1.048, baseScale + breathScale)));
 
-        lastImg.style.transform = `translate3d(${curX.toFixed(3)}%, ${curY.toFixed(3)}%, 0) scale(${curScale.toFixed(5)})`;
-        lastImg.style.transformOrigin = "50% 50%";
-      }
+        img.style.transform = `translate3d(${curX.toFixed(3)}%, ${curY.toFixed(3)}%, 0) scale(${curScale.toFixed(5)})`;
+        img.style.transformOrigin = "50% 50%";
+      });
     };
 
     updateAtTime(0);

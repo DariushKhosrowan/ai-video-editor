@@ -37,13 +37,13 @@ slides:
     chapter_title: Why Quietly Saying "No" Freezing the Room
     title: Why Saying *"No"* Freezes the Room
     reel_style: filmstrip-slide
-    photo1: ai_broll_s1_shot1_cafe_table.jpg
+    photo1: cafe-friends.jpg
     caption1: Turning down a friend, coworker, or invite — why does the room freeze?
-    photo2: ai_broll_s1_shot2_office_boundary.jpg
+    photo2: coworker-office-pause.jpg
     caption2: One calm sentence ("I'm good, thanks.") — no anger, no excuse
-    photo3: ai_broll_s1_shot3_cafe_table.jpg
+    photo3: dinner-party-wine.jpg
     caption3: Five quiet seconds where someone looks away or checks their phone
-    photo4: dinner-party-wine.jpg
+    photo4: restaurant-bill-table.jpg
     caption4: Three hidden forces explain why everyday boundaries feel so heavy
     duration: 16
     layout: SCAM
@@ -63,13 +63,13 @@ slides:
     title: '"I''m Good, *Thanks.*"'
     subtitle: Tracing the three forces behind the pause.
     quote: Once you spot the three forces behind that silence, saying no calmly finally stops feeling awkward.
-    image: ai_broll_s2_shot1_quiet_boundary.jpg
+    image: cafe-friends.jpg
     image_caption: Four friends at a café — when one calm sentence pauses the whole table
-    secondary_photo: ai_broll_s2_shot2_podcast_studio.jpg
+    secondary_photo: tea-ritual.jpg
     caption2: A last-minute coworker favor at the office — that five-second silence hits immediately
-    photo3: ai_broll_s2_shot3_quiet_boundary.jpg
+    photo3: calm-evening-walk.jpg
     caption3: Evening commute or dinner invite — bracing for fallout that rarely arrives
-    photo4: calm-evening-walk.jpg
+    photo4: coffee-counter-pour.jpg
     caption4: Spotting the three forces keeps your next quiet boundary calm and clear
     duration: 18.6
     layout: SCAM
@@ -83,17 +83,19 @@ slides:
     bg_blur: 0
     hide_captions: true
     broll_images:
-      - ai_broll_s2_shot1_quiet_boundary.jpg
-      - ai_broll_s2_shot2_podcast_studio.jpg
-      - ai_broll_s2_shot3_quiet_boundary.jpg
+      - cafe-friends.jpg
+      - tea-ritual.jpg
+      - calm-evening-walk.jpg
+      - coffee-counter-pour.jpg
   - template: podcast_video
     eyebrow: 03 · THE TENSION
     title: Inside Your Head vs. In the Room
     subtitle: Why a quiet boundary feels so heavy.
     broll_images:
-      - ai_broll_s3_shot1_office_boundary.jpg
-      - ai_broll_s3_shot2_cafe_table.jpg
-      - ai_broll_s3_shot3_office_boundary.jpg
+      - conference-glass-table.jpg
+      - phone-group-chat.jpg
+      - coworker-office-pause.jpg
+      - subway-evening-window.jpg
     duration: 17.3
     layout: SCAM
     say: >-
@@ -101,10 +103,10 @@ slides:
       your own head—long before a coworker or friend even blinks. Other times, the room really does tighten up.
     act: 1
     video_style: split-cinema
-    image: ai_broll_s3_shot1_office_boundary.jpg
-    secondary_photo: ai_broll_s3_shot2_cafe_table.jpg
-    photo3: ai_broll_s3_shot3_office_boundary.jpg
-    photo4: solo-voice-crowd.jpg
+    image: conference-glass-table.jpg
+    secondary_photo: phone-group-chat.jpg
+    photo3: coworker-office-pause.jpg
+    photo4: subway-evening-window.jpg
     bg_blur: 0
     hide_captions: true
   - template: podcast_video
@@ -117,13 +119,13 @@ slides:
       - Fear inside your own head — bracing for fallout from friends or coworkers that rarely arrives
       - Silent moral judgment — when one boundary feels like a verdict on everyone else
       - Standing alone — why even three agreeing voices pull hard on the fourth
-    image: ai_broll_s4_shot1_quiet_boundary.jpg
+    image: dinner-party-wine.jpg
     image_caption: Force 01 · Fear inside your own head before anyone even reacts
-    secondary_photo: ai_broll_s4_shot2_evening_street.jpg
+    secondary_photo: couple-dinner-invitation.jpg
     caption2: Everyday requests — why our brain exaggerates how badly a refusal will land
-    photo3: ai_broll_s4_shot3_quiet_boundary.jpg
+    photo3: restaurant-bill-table.jpg
     caption3: Force 02 · When one quiet boundary feels like a silent judgment on the room
-    photo4: solitary-park-bench.jpg
+    photo4: calm-coffee.jpg
     caption4: Force 03 · Standing alone against three agreeing voices at the table
     duration: 21.8
     layout: SCAM
@@ -138,9 +140,10 @@ slides:
     bg_blur: 0
     hide_captions: true
     broll_images:
-      - ai_broll_s4_shot1_quiet_boundary.jpg
-      - ai_broll_s4_shot2_evening_street.jpg
-      - ai_broll_s4_shot3_quiet_boundary.jpg
+      - dinner-party-wine.jpg
+      - couple-dinner-invitation.jpg
+      - restaurant-bill-table.jpg
+      - calm-coffee.jpg
   - template: podcast_video
     podcast_style: chapter-beat
     prefix: 'PART '
@@ -150,13 +153,13 @@ slides:
     chapter_title: Force 1 · Fear Inside Your Own Head
     title: Fear *Inside* Your Own Head
     subtitle: Why both asking and refusing feel tense.
-    image: ai_broll_s5_shot1_psychology_lab.jpg
+    image: archive-newspaper.jpg
     image_caption: Columbia campus gym walk — asking strangers to walk you to the gymnasium
-    secondary_photo: ai_broll_s5_shot2_evening_street.jpg
+    secondary_photo: documentary-film-desk.jpg
     caption2: Students predicted they would have to ask 7.2 strangers for one yes
-    photo3: ai_broll_s5_shot3_psychology_lab.jpg
+    photo3: suspect-lineup-dossier.jpg
     caption3: Behavioral lab notes — why both asking and refusing feel heavier inside our head
-    photo4: couple-dinner-invitation.jpg
+    photo4: vintage-manuscript-desk.jpg
     caption4: Flipping the lens from asking a favor to declining an everyday invite
     duration: 24
     layout: SCAM
@@ -172,9 +175,10 @@ slides:
     bg_blur: 0
     hide_captions: true
     broll_images:
-      - ai_broll_s5_shot1_psychology_lab.jpg
-      - ai_broll_s5_shot2_evening_street.jpg
-      - ai_broll_s5_shot3_psychology_lab.jpg
+      - archive-newspaper.jpg
+      - documentary-film-desk.jpg
+      - suspect-lineup-dossier.jpg
+      - vintage-manuscript-desk.jpg
   - template: podcast_video
     eyebrow: COLUMBIA · 2008
     sample: Columbia students
@@ -186,13 +190,13 @@ slides:
       Actual asks: 2.3 | accent
     caveat: Study 2 · Askers expected 3× more refusals than they faced
     source: Flynn & Lake (2008), JPSP 95(1), 128–143
-    image: ai_broll_s6_shot1_cafe_table.jpg
+    image: economic-lab.jpg
     image_caption: Columbia campus walk to the gym — predicted 7.2 vs. actual 2.3 asks
-    secondary_photo: ai_broll_s6_shot2_evening_street.jpg
+    secondary_photo: archive-newspaper.jpg
     caption2: Askers expected 3× more refusals than they actually encountered
-    photo3: ai_broll_s6_shot3_cafe_table.jpg
+    photo3: documentary-film-desk.jpg
     caption3: Askers underestimate how uncomfortable face-to-face refusal feels
-    photo4: university-lecture-seats.jpg
+    photo4: vintage-globe.jpg
     caption4: Flipping the camera — what happens when you decline an invitation?
     duration: 37.3
     layout: SCAM
@@ -213,9 +217,10 @@ slides:
     stat_label: Actual asks needed for one yes (vs. 7.2)
     hide_captions: true
     broll_images:
-      - ai_broll_s6_shot1_cafe_table.jpg
-      - ai_broll_s6_shot2_evening_street.jpg
-      - ai_broll_s6_shot3_cafe_table.jpg
+      - economic-lab.jpg
+      - archive-newspaper.jpg
+      - documentary-film-desk.jpg
+      - vintage-globe.jpg
   - template: podcast_video
     podcast_style: split-frame
     eyebrow: PILOT SURVEY · 2024
@@ -228,13 +233,13 @@ slides:
       - 'Flynn & Lake (2008): Askers miss the pressure of face-to-face refusal'
       - 'Givi & Kirk (2024): Five studies across 2,000+ participants'
       - Real couples wrote and declined genuine invitations in private ratings
-    image: ai_broll_s7_shot1_dinner_gathering.jpg
+    image: office-desk-boundary.jpg
     image_caption: 77% in the pilot survey accepted an unwanted invite out of fear
-    secondary_photo: ai_broll_s7_shot2_psychology_lab.jpg
+    secondary_photo: conference-glass-table.jpg
     caption2: Flynn & Lake (2008) — Askers miss the pressure of face-to-face refusal
-    photo3: ai_broll_s7_shot3_dinner_gathering.jpg
+    photo3: phone-group-chat.jpg
     caption3: Real couples wrote and declined genuine invitations in private ratings
-    photo4: warm-boundary-cafe.jpg
+    photo4: coworker-office-pause.jpg
     caption4: Both partners reported reactions — and decliners braced for anger that never arrived
     duration: 28.4
     layout: SCAM
@@ -250,20 +255,21 @@ slides:
     bg_blur: 0
     hide_captions: true
     broll_images:
-      - ai_broll_s7_shot1_dinner_gathering.jpg
-      - ai_broll_s7_shot2_psychology_lab.jpg
-      - ai_broll_s7_shot3_dinner_gathering.jpg
+      - office-desk-boundary.jpg
+      - conference-glass-table.jpg
+      - phone-group-chat.jpg
+      - coworker-office-pause.jpg
   - template: podcast_reel
     eyebrow: RESEARCH · 2024
     title: Inside the *Invitation* Studies
     reel_style: split-evidence
-    photo1: ai_broll_s8_shot1_dinner_gathering.jpg
+    photo1: couple-dinner.jpg
     caption1: One partner wrote a real dinner invitation; the other declined it
-    photo2: ai_broll_s8_shot2_psychology_lab.jpg
+    photo2: dinner-party-wine.jpg
     caption2: Over 2,000 participants across five controlled studies
-    photo3: ai_broll_s8_shot3_dinner_gathering.jpg
+    photo3: restaurant-bill-table.jpg
     caption3: Both sides independently rated anger, hurt, and future invitations
-    photo4: dinner-party-wine.jpg
+    photo4: cafe-friends.jpg
     caption4: Inviters were far less upset than decliners predicted
     source: Givi & Kirk (2024), JPSP 126(6), 1103–1115
     duration: 15.5
@@ -284,13 +290,13 @@ slides:
     stats: 'Pilot (51 people): 77% | accent'
     caveat: Plus five main studies — one with real couples.
     source: Givi & Kirk (2024), JPSP 126(6), 1103–1115
-    image: ai_broll_s9_shot1_cafe_table.jpg
+    image: psychology-lab.jpg
     image_caption: Decliners overestimated how upset inviters would feel (JPSP, 2024)
-    secondary_photo: ai_broll_s9_shot2_office_boundary.jpg
+    secondary_photo: columbia-campus.jpg
     caption2: Decliners focus on the bare "no" and fear losing future invitations
-    photo3: ai_broll_s9_shot3_cafe_table.jpg
+    photo3: gym-campus-stranger.jpg
     caption3: Inviters actually consider the thoughts and intentions behind the decision
-    photo4: subway-evening-window.jpg
+    photo4: university-lecture-seats.jpg
     caption4: Across 2,000+ participants, the emotional fallout was far smaller than feared
     duration: 26.6
     layout: SCAM
@@ -310,9 +316,10 @@ slides:
     stat_label: Participants across 5 invitation studies
     hide_captions: true
     broll_images:
-      - ai_broll_s9_shot1_cafe_table.jpg
-      - ai_broll_s9_shot2_office_boundary.jpg
-      - ai_broll_s9_shot3_cafe_table.jpg
+      - psychology-lab.jpg
+      - columbia-campus.jpg
+      - gym-campus-stranger.jpg
+      - university-lecture-seats.jpg
   - template: podcast_video
     eyebrow: THE MIND GAP
     title: What You *Expect* vs. Reality
@@ -338,16 +345,17 @@ slides:
     cutaway_caption: THE MIND GAP
     video_style: split-cinema
     subtitle: Inviters focus on your intentions, not the no.
-    image: ai_broll_s10_shot1_dinner_gathering.jpg
-    secondary_photo: ai_broll_s10_shot2_office_boundary.jpg
-    photo3: ai_broll_s10_shot3_dinner_gathering.jpg
-    photo4: office-desk-boundary.jpg
+    image: couple-dinner-invitation.jpg
+    secondary_photo: dinner-party-wine.jpg
+    photo3: restaurant-bill-table.jpg
+    photo4: cafe-friends.jpg
     bg_blur: 0
     hide_captions: true
     broll_images:
-      - ai_broll_s10_shot1_dinner_gathering.jpg
-      - ai_broll_s10_shot2_office_boundary.jpg
-      - ai_broll_s10_shot3_dinner_gathering.jpg
+      - couple-dinner-invitation.jpg
+      - dinner-party-wine.jpg
+      - restaurant-bill-table.jpg
+      - cafe-friends.jpg
   - template: podcast_video
     badge: HOST QUESTION · SIMPLE PUZZLE
     author: PART 02 · SILENT MORAL JUDGMENT
@@ -356,13 +364,13 @@ slides:
     items:
       - Your personal taste makes zero verdict on theirs — nobody feels judged
       - A personal boundary states what you won't do; a principled stand questions what they're doing
-    image: ai_broll_s11_shot1_quiet_boundary.jpg
+    image: columbia-campus.jpg
     image_caption: Vanilla vs. chocolate — pure preference never threatens anyone else
-    secondary_photo: ai_broll_s11_shot2_cafe_table.jpg
+    secondary_photo: gym-campus-stranger.jpg
     caption2: Your personal taste makes zero verdict on what your friends ordered
-    photo3: ai_broll_s11_shot3_quiet_boundary.jpg
+    photo3: university-lecture-seats.jpg
     caption3: A personal boundary states what you won't do without judging others
-    photo4: rainy-window-cafe.jpg
+    photo4: library-research-archive.jpg
     caption4: A principled refusal can make everyone else question what they're doing
     duration: 28
     layout: SCAM
@@ -380,9 +388,10 @@ slides:
     eyebrow: PART 02 · JUDGMENT
     hide_captions: true
     broll_images:
-      - ai_broll_s11_shot1_quiet_boundary.jpg
-      - ai_broll_s11_shot2_cafe_table.jpg
-      - ai_broll_s11_shot3_quiet_boundary.jpg
+      - columbia-campus.jpg
+      - gym-campus-stranger.jpg
+      - university-lecture-seats.jpg
+      - library-research-archive.jpg
   - template: podcast_video
     show: English Convey Podcast
     speaker: Dariush Khosrowan
@@ -402,17 +411,18 @@ slides:
       doing.
     act: 3
     broll_images:
-      - ai_broll_s12_shot1_office_boundary.jpg
-      - ai_broll_s12_shot2_quiet_boundary.jpg
-      - ai_broll_s12_shot3_office_boundary.jpg
+      - theater-stage.jpg
+      - backstage-dressing-room.jpg
+      - office-desk-boundary.jpg
+      - conference-glass-table.jpg
     bg_blur: 0
     cutaway_image: /assets/phone-group-chat.jpg
     video_style: quote-hook
     subtitle: A boundary states your limit; a stand questions theirs.
-    image: ai_broll_s12_shot1_office_boundary.jpg
-    secondary_photo: ai_broll_s12_shot2_quiet_boundary.jpg
-    photo3: ai_broll_s12_shot3_office_boundary.jpg
-    photo4: calm-evening-walk.jpg
+    image: theater-stage.jpg
+    secondary_photo: backstage-dressing-room.jpg
+    photo3: office-desk-boundary.jpg
+    photo4: conference-glass-table.jpg
     title: Personal *Boundary* vs. Moral *Stand*
     eyebrow: CORE THESIS
     hide_captions: true
@@ -425,13 +435,13 @@ slides:
       - 'Personal limit: "I''m skipping coffee so I sleep tonight"'
       - 'Principled stand: Refusing a group chat that mocks a coworker'
       - Erving Goffman (1959) offers our lens for why the room tightens
-    image: ai_broll_s13_shot1_quiet_boundary.jpg
+    image: phone-group-chat.jpg
     image_caption: A private sleep limit leaves everyone else's choice untouched
-    secondary_photo: ai_broll_s13_shot2_cafe_table.jpg
+    secondary_photo: cafe-friends.jpg
     caption2: Refusing a mocking group chat pauses the room without a lecture
-    photo3: ai_broll_s13_shot3_quiet_boundary.jpg
+    photo3: subway-evening-window.jpg
     caption3: Why refusing one workplace joke shifts the energy at the desk
-    photo4: theater-stage.jpg
+    photo4: calm-evening-walk.jpg
     caption4: Goffman (1959) reveals the unspoken stage rules every group protects
     source: Goffman (1959), The Presentation of Self in Everyday Life
     duration: 18.2
@@ -448,20 +458,21 @@ slides:
     bg_blur: 0
     hide_captions: true
     broll_images:
-      - ai_broll_s13_shot1_quiet_boundary.jpg
-      - ai_broll_s13_shot2_cafe_table.jpg
-      - ai_broll_s13_shot3_quiet_boundary.jpg
+      - phone-group-chat.jpg
+      - cafe-friends.jpg
+      - subway-evening-window.jpg
+      - calm-evening-walk.jpg
   - template: podcast_reel
     eyebrow: GOFFMAN · 1959
     title: When Someone Steps *Off-Script*
     reel_style: card-deck
-    photo1: ai_broll_s14_shot1_dinner_gathering.jpg
+    photo1: documentary-film-desk.jpg
     caption1: Front stage & back stage — we quietly maintain a shared performance
-    photo2: ai_broll_s14_shot2_office_boundary.jpg
+    photo2: suspect-lineup-dossier.jpg
     caption2: Away from the audience, people relax parts of the public act
-    photo3: ai_broll_s14_shot3_dinner_gathering.jpg
+    photo3: moral-rebel-speech.jpg
     caption3: At the table, everyone protects the unspoken definition of the room
-    photo4: documentary-film-desk.jpg
+    photo4: vintage-manuscript-desk.jpg
     caption4: One quiet "no" pauses the play until the cast adjusts
     source: Goffman (1959), The Presentation of Self in Everyday Life
     duration: 16
@@ -483,13 +494,13 @@ slides:
       - 'Front stage: Before an audience, we manage how we appear'
       - 'Back stage: Away from the crowd, people relax parts of the public act'
       - Stepping off-script leads to Monin's 2008 "moral rebel" studies
-    image: ai_broll_s15_shot1_cafe_table.jpg
+    image: dinner-party-wine.jpg
     image_caption: Front stage — managing appearances before a social audience
-    secondary_photo: ai_broll_s15_shot2_dinner_gathering.jpg
+    secondary_photo: restaurant-bill-table.jpg
     caption2: Back stage — relaxing the public act away from the crowd
-    photo3: ai_broll_s15_shot3_cafe_table.jpg
+    photo3: solo-voice-crowd.jpg
     caption3: Protecting a shared "definition of the situation" at the table
-    photo4: moral-rebel-speech.jpg
+    photo4: evening-sidewalk-cafe.jpg
     caption4: When stepping off-script turns into Monin's 2008 "moral rebel" tests
     source: Goffman (1959), The Presentation of Self in Everyday Life
     duration: 43.1
@@ -508,20 +519,21 @@ slides:
     bg_blur: 0
     hide_captions: true
     broll_images:
-      - ai_broll_s15_shot1_cafe_table.jpg
-      - ai_broll_s15_shot2_dinner_gathering.jpg
-      - ai_broll_s15_shot3_cafe_table.jpg
+      - dinner-party-wine.jpg
+      - restaurant-bill-table.jpg
+      - solo-voice-crowd.jpg
+      - evening-sidewalk-cafe.jpg
   - template: podcast_video
     eyebrow: MONIN · 2008
     title: The Rejection of *Moral Rebels*
     quote: Students who went along disliked a peer who quietly refused — while outside observers ==preferred the refuser==.
     evidence_photo: moral-rebel-speech.jpg
     photo_caption: Monin, Sawyer & Marquez (2008) — 4 studies with US undergraduates
-    secondary_photo: ai_broll_s16_shot2_podcast_studio.jpg
+    secondary_photo: restaurant-bill-table.jpg
     caption2: Outside observers admired the exact same quiet refusal
-    photo3: ai_broll_s16_shot3_psychology_lab.jpg
+    photo3: tea-ritual.jpg
     caption3: Biased three-suspect dossier task — testing principled refusal under pressure
-    photo4: university-lecture-seats.jpg
+    photo4: couple-dinner.jpg
     caption4: Compliant peers assumed the rebel silently looked down on them
     stat_value: 4 Studies
     stat_label: Expected judgment predicted the resentment
@@ -538,13 +550,14 @@ slides:
     act: 3
     video_style: stat-super
     subtitle: ''
-    image: ai_broll_s16_shot1_psychology_lab.jpg
+    image: dinner-party-wine.jpg
     bg_blur: 0
     hide_captions: true
     broll_images:
-      - ai_broll_s16_shot1_psychology_lab.jpg
-      - ai_broll_s16_shot2_podcast_studio.jpg
-      - ai_broll_s16_shot3_psychology_lab.jpg
+      - dinner-party-wine.jpg
+      - restaurant-bill-table.jpg
+      - tea-ritual.jpg
+      - couple-dinner.jpg
   - template: podcast_video
     podcast_style: split-frame
     eyebrow: CASE STUDY · 2008
@@ -555,13 +568,13 @@ slides:
       - 'Speech task: Compliant peers disliked the quiet refuser; observers preferred him'
       - 'Biased suspect task: Compliant peers liked him less; observers rated him more moral'
       - 'Third test: Compliant peers expected the rebel to look down on them'
-    image: ai_broll_s17_shot1_psychology_lab.jpg
+    image: ice-cream-parlor.jpg
     image_caption: Three-suspect burglary dossier — the rebel refused to pick from a biased lineup
-    secondary_photo: ai_broll_s17_shot2_quiet_boundary.jpg
+    secondary_photo: chocolate-vanilla.jpg
     caption2: Speech task — compliant peers disliked the refuser while observers preferred him
-    photo3: ai_broll_s17_shot3_psychology_lab.jpg
+    photo3: cafe-friends.jpg
     caption3: Outside observers rated the refuser significantly more moral
-    photo4: library-research-archive.jpg
+    photo4: calm-coffee.jpg
     caption4: Third test — compliant peers expected the rebel to look down on them
     source: Monin, Sawyer & Marquez (2008), JPSP 95(1), 76–93
     duration: 45.8
@@ -581,9 +594,10 @@ slides:
     bg_blur: 0
     hide_captions: true
     broll_images:
-      - ai_broll_s17_shot1_psychology_lab.jpg
-      - ai_broll_s17_shot2_quiet_boundary.jpg
-      - ai_broll_s17_shot3_psychology_lab.jpg
+      - ice-cream-parlor.jpg
+      - chocolate-vanilla.jpg
+      - cafe-friends.jpg
+      - calm-coffee.jpg
   - template: podcast_video
     podcast_style: split-frame
     eyebrow: STUDY LIMITS
@@ -593,13 +607,13 @@ slides:
       - Expected judgment threatens self-image in morally charged tasks (not dinner plans)
       - Writing about a personal value first removed the gap in Study 4
       - A later online replication did not repeat it — disputed over task & setting changes
-    image: ai_broll_s18_shot1_social_conformity.jpg
+    image: asch-conformity.jpg
     image_caption: Study 4 — Writing about a personal value eased defensive tension
-    secondary_photo: ai_broll_s18_shot2_cafe_table.jpg
+    secondary_photo: asch-line-cards.jpg
     caption2: Morally charged tasks vs. everyday dinner plans — scope matters
-    photo3: ai_broll_s18_shot3_social_conformity.jpg
+    photo3: psychology-lab.jpg
     caption3: Replication debate — Holubar (2015) vs. Monin (2015) on task and setting
-    photo4: solitary-park-bench.jpg
+    photo4: university-lecture-seats.jpg
     caption4: Next — why standing alone against three friends pulls hard even without judgment
     source: Holubar (2015) OSF a4fmg · Monin (2015) OSF 3s2zd
     duration: 40.4
@@ -618,9 +632,10 @@ slides:
     bg_blur: 0
     hide_captions: true
     broll_images:
-      - ai_broll_s18_shot1_social_conformity.jpg
-      - ai_broll_s18_shot2_cafe_table.jpg
-      - ai_broll_s18_shot3_social_conformity.jpg
+      - asch-conformity.jpg
+      - asch-line-cards.jpg
+      - psychology-lab.jpg
+      - university-lecture-seats.jpg
   - template: podcast_video
     podcast_style: chapter-beat
     prefix: 'PART '
@@ -630,13 +645,13 @@ slides:
     chapter_title: Force 3 · Standing Alone Against the Group
     title: Standing *Alone* at the Table
     subtitle: Matching a unanimous room pulls hard on us.
-    image: ai_broll_s19_shot1_social_conformity.jpg
+    image: asch-conformity.jpg
     image_caption: Solomon Asch (1955) — matching line lengths on simple comparison cards
-    secondary_photo: ai_broll_s19_shot2_cafe_table.jpg
+    secondary_photo: asch-line-cards.jpg
     caption2: One real participant seated beside unanimous actors at the lab table
-    photo3: ai_broll_s19_shot3_social_conformity.jpg
+    photo3: solo-voice-crowd.jpg
     caption3: Standing alone against a unanimous group pulls hard on the fourth voice
-    photo4: truthful-ally.jpg
+    photo4: psychology-lab.jpg
     caption4: How group size and a single truthful ally reshape the room
     duration: 18.6
     layout: SCAM
@@ -651,9 +666,10 @@ slides:
     bg_blur: 0
     hide_captions: true
     broll_images:
-      - ai_broll_s19_shot1_social_conformity.jpg
-      - ai_broll_s19_shot2_cafe_table.jpg
-      - ai_broll_s19_shot3_social_conformity.jpg
+      - asch-conformity.jpg
+      - asch-line-cards.jpg
+      - solo-voice-crowd.jpg
+      - psychology-lab.jpg
   - template: podcast_video
     eyebrow: ASCH · 1955
     title: Solomon Asch & the *36.8%* Shift
@@ -662,11 +678,11 @@ slides:
       wrong.
     evidence_photo: asch-line-cards.jpg
     photo_caption: Asch comparison cards A, B, C — under ordinary conditions errors were under 1%
-    secondary_photo: ai_broll_s20_shot2_psychology_lab.jpg
+    secondary_photo: asch-conformity.jpg
     caption2: Surrounded by unanimous actors, 36.8% of test answers turned wrong
-    photo3: ai_broll_s20_shot3_office_boundary.jpg
+    photo3: solo-voice-crowd.jpg
     caption3: Roughly 3/4 conformed at least once while ~1/4 never bent
-    photo4: economic-lab.jpg
+    photo4: solitary-park-bench.jpg
     caption4: Errors jumped from 3.6% (1 opponent) to 31.8% (3 opponents)
     stat_value: 36.8%
     stat_label: Test answers flipped by a unanimous group
@@ -687,13 +703,14 @@ slides:
     act: 4
     video_style: stat-super
     subtitle: ''
-    image: ai_broll_s20_shot1_office_boundary.jpg
+    image: truthful-ally.jpg
     bg_blur: 0
     hide_captions: true
     broll_images:
-      - ai_broll_s20_shot1_office_boundary.jpg
-      - ai_broll_s20_shot2_psychology_lab.jpg
-      - ai_broll_s20_shot3_office_boundary.jpg
+      - truthful-ally.jpg
+      - asch-conformity.jpg
+      - solo-voice-crowd.jpg
+      - solitary-park-bench.jpg
   - template: podcast_video
     eyebrow: GROUP SIZE · 1955
     title: The Power of *Three* Voices
@@ -706,13 +723,13 @@ slides:
     suffix: '%'
     decimals: 1
     unit: Bigger majorities beyond three voices added very little extra pull.
-    image: ai_broll_s21_shot1_psychology_lab.jpg
+    image: truthful-ally.jpg
     image_caption: Asch (1955) — Conformity jumped sharply at 3 opposing voices
-    secondary_photo: ai_broll_s21_shot2_cafe_table.jpg
+    secondary_photo: asch-conformity.jpg
     caption2: From 3.6% with 1 opponent to 31.8% with 3 unanimous opponents
-    photo3: ai_broll_s21_shot3_psychology_lab.jpg
+    photo3: warm-boundary-cafe.jpg
     caption3: Three agreeing friends at a table can start to feel like everyone
-    photo4: truthful-ally.jpg
+    photo4: solitary-park-bench.jpg
     caption4: With one truthful partner, wrong answers dropped to one-fourth as often
     source: Asch (1955), Scientific American 193(5), 31–35
     duration: 26.2
@@ -731,9 +748,10 @@ slides:
     stat_label: Error rate once 3 opponents agreed
     hide_captions: true
     broll_images:
-      - ai_broll_s21_shot1_psychology_lab.jpg
-      - ai_broll_s21_shot2_cafe_table.jpg
-      - ai_broll_s21_shot3_psychology_lab.jpg
+      - truthful-ally.jpg
+      - asch-conformity.jpg
+      - warm-boundary-cafe.jpg
+      - solitary-park-bench.jpg
   - template: podcast_video
     podcast_style: backdrop-quote
     eyebrow: THE ALLY EFFECT
@@ -760,6 +778,11 @@ slides:
     video_style: stat-super
     bg_blur: 0
     hide_captions: true
+    broll_images:
+      - truthful-ally.jpg
+      - asch-conformity.jpg
+      - warm-boundary-cafe.jpg
+      - solitary-park-bench.jpg
   - template: podcast_video
     podcast_style: split-frame
     eyebrow: HONEST CHECK
@@ -770,11 +793,11 @@ slides:
       - 'Silence from fear: hiding or bending to three loud voices'
       - 'Calm boundary: naming a clear personal limit without friction'
       - 'Principled stand: acting on core values when stakes actually matter'
-    image: ai_broll_s23_shot1_quiet_boundary.jpg
+    image: solo-voice-crowd.jpg
     image_caption: Silence from fear — bending to three loud voices in the room
-    secondary_photo: ai_broll_s23_shot2_cafe_table.jpg
+    secondary_photo: subway-evening-window.jpg
     caption2: Calm boundary — naming a clear personal limit without friction
-    photo3: ai_broll_s23_shot3_quiet_boundary.jpg
+    photo3: moral-rebel-speech.jpg
     caption3: Principled stand — acting on core values when stakes truly matter
     photo4: calm-evening-walk.jpg
     caption4: Knowing which force is driving you lets you respond with steady clarity
@@ -792,19 +815,20 @@ slides:
     bg_blur: 0
     hide_captions: true
     broll_images:
-      - ai_broll_s23_shot1_quiet_boundary.jpg
-      - ai_broll_s23_shot2_cafe_table.jpg
-      - ai_broll_s23_shot3_quiet_boundary.jpg
+      - solo-voice-crowd.jpg
+      - subway-evening-window.jpg
+      - moral-rebel-speech.jpg
+      - calm-evening-walk.jpg
   - template: podcast_reel
     eyebrow: PLAYBOOK
     chapter_title: Practical Playbook · How to Hold a Calm No
     title: Holding a *Calm* Boundary
     reel_style: crossfade-kenburns
-    photo1: ai_broll_s24_shot1_quiet_boundary.jpg
+    photo1: warm-boundary-cafe.jpg
     caption1: Pair your boundary with a warm phrase so the room stays relaxed
-    photo2: ai_broll_s24_shot2_cafe_table.jpg
+    photo2: office-desk-boundary.jpg
     caption2: State your personal limit—not a verdict on their choice
-    photo3: ai_broll_s24_shot3_quiet_boundary.jpg
+    photo3: restaurant-bill-table.jpg
     caption3: Let the five quiet seconds settle without rushing to apologize
     photo4: solitary-park-bench.jpg
     caption4: A steady voice gives others permission to be honest too
@@ -826,11 +850,11 @@ slides:
       - 'Pair a limit with a warm phrase: "I''m good, thanks — you all go ahead"'
       - State your limit, not their flaw — keep vanilla as vanilla
       - Let the five quiet seconds settle without rushing to fill them
-    image: ai_broll_s25_shot1_quiet_boundary.jpg
+    image: office-desk-boundary.jpg
     image_caption: Habit 01 · Pair your limit with a warm phrase ("I'm good, thanks — you all go ahead")
-    secondary_photo: ai_broll_s25_shot2_cafe_table.jpg
+    secondary_photo: ice-cream-parlor.jpg
     caption2: Habit 02 · State your limit, not their flaw — keep vanilla as vanilla
-    photo3: ai_broll_s25_shot3_quiet_boundary.jpg
+    photo3: coffee-counter-pour.jpg
     caption3: Habit 03 · Let the five quiet seconds pass while the script resets
     photo4: calm-evening-walk.jpg
     caption4: Make your limit clear without needing everyone else to agree
@@ -853,9 +877,10 @@ slides:
     bg_blur: 0
     hide_captions: true
     broll_images:
-      - ai_broll_s25_shot1_quiet_boundary.jpg
-      - ai_broll_s25_shot2_cafe_table.jpg
-      - ai_broll_s25_shot3_quiet_boundary.jpg
+      - office-desk-boundary.jpg
+      - ice-cream-parlor.jpg
+      - coffee-counter-pour.jpg
+      - calm-evening-walk.jpg
   - template: podcast_video
     podcast_style: backdrop-quote
     eyebrow: BACK AT THE TABLE
@@ -863,11 +888,11 @@ slides:
     title: '*"I''m Good, Thanks."*'
     subtitle: Five quiet seconds pass, and the room resets.
     quote: 'Up next: AI doesn''t feel awkwardness — yet its smooth confidence makes us agree too easily.'
-    image: ai_broll_s26_shot1_cafe_table.jpg
+    image: coffee-counter-pour.jpg
     image_caption: Back at the café table — calm clarity without drama
-    secondary_photo: ai_broll_s26_shot2_podcast_studio.jpg
+    secondary_photo: tea-ritual.jpg
     caption2: Five quiet seconds pass, someone laughs, and one friend orders tea too
-    photo3: ai_broll_s26_shot3_cafe_table.jpg
+    photo3: calm-evening-walk.jpg
     caption3: Walking away with peace of mind — no over-explaining required
     photo4: ai-glass-reflection.jpg
     caption4: Up next — how do you stay independent when smooth AI confidence nudges you?
@@ -886,9 +911,10 @@ slides:
     bg_blur: 0
     hide_captions: true
     broll_images:
-      - ai_broll_s26_shot1_cafe_table.jpg
-      - ai_broll_s26_shot2_podcast_studio.jpg
-      - ai_broll_s26_shot3_cafe_table.jpg
+      - coffee-counter-pour.jpg
+      - tea-ritual.jpg
+      - calm-evening-walk.jpg
+      - ai-glass-reflection.jpg
   - template: podcast_end
     eyebrow: UP NEXT
     chapter_title: Next Episode · AI Confidence vs Independent Thinking
@@ -902,9 +928,10 @@ slides:
     prev_video_meta: Flynn & Lake (2008) · Givi & Kirk (2024) · Monin (2008) · Asch (1955)
     cta: 'PINNED QUESTION: When did you last say "yes" just to avoid five awkward seconds?'
     broll_images:
-      - ai_broll_s27_shot1_podcast_studio.jpg
-      - ai_broll_s27_shot2_quiet_boundary.jpg
-      - ai_broll_s27_shot3_podcast_studio.jpg
+      - ai-glass-reflection.jpg
+      - broadcast-studio-mic.jpg
+      - subway-evening-window.jpg
+      - podcast-duo-table.jpg
     bg_dim: 0.54
     duration: 13.8
     layout: SCAM
@@ -915,7 +942,9 @@ slides:
     cutaway_image: /assets/ai-glass-reflection.jpg
     cutaway_caption: NEXT ON ENGLISH CONVEY PODCAST
     hide_captions: true
-    image: ai_broll_s27_shot1_podcast_studio.jpg
-    secondary_photo: ai_broll_s27_shot2_quiet_boundary.jpg
+    image: ai-glass-reflection.jpg
+    secondary_photo: broadcast-studio-mic.jpg
     bg_blur: 0
+    photo3: subway-evening-window.jpg
+    photo4: podcast-duo-table.jpg
 hide_captions: true
