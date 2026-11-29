@@ -1,0 +1,24 @@
+{
+  "name": "matrix_swot",
+  "aliases": ["swot", "تحلیل-استراتژیک-swot", "ماتریس-چهارگانه"],
+  "order": 78,
+  "category": "مستند و پادکست",
+  "label": "ماتریس تحلیل استراتژیک SWOT",
+  "description": "چهارگانه نقاط قوت، ضعف، فرصت‌ها و تهدیدها در گرید ۲×۲ با رنگ‌بندی تفکیک‌شده و ظهور گام‌به‌گام",
+  "fields": [
+    { "key": "eyebrow", "label": "برچسب بالا (Eyebrow)", "type": "text", "editable": true },
+    { "key": "title", "label": "عنوان تحلیل (Title)", "type": "text", "required": true, "editable": true },
+    { "key": "strengths", "label": "نقاط قوت (Strengths)", "type": "textarea", "required": true, "editable": true },
+    { "key": "weaknesses", "label": "نقاط ضعف (Weaknesses)", "type": "textarea", "required": true, "editable": true },
+    { "key": "opportunities", "label": "فرصت‌ها (Opportunities)", "type": "textarea", "required": true, "editable": true },
+    { "key": "threats", "label": "تهدیدها (Threats)", "type": "textarea", "required": true, "editable": true }
+  ],
+  "example": {
+    "eyebrow": "تحلیل استراتژیک",
+    "title": "ارزیابی SWOT برای *شروع کسب‌وکار دیجیتال*",
+    "strengths": "تمرکز روی ارزش‌آفرینی خالص و تیم چابک فنی",
+    "weaknesses": "سرمایه اولیه محدود و شناخت کمتر در بازار",
+    "opportunities": "رشد تقاضا برای ابزارهای هوشمند خودکار",
+    "threats": "رقابت فشرده و تغییرات سریع قوانین رگولاتوری"
+  }
+}

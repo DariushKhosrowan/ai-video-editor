@@ -1,0 +1,23 @@
+{
+  "name": "pyramid_stack",
+  "aliases": ["pyramid-tiers", "هرم-مراحل", "ساختار-هرمی"],
+  "order": 79,
+  "category": "مستند و پادکست",
+  "label": "هرم طبقاتی سلسله‌مراتب (Pyramid Stack)",
+  "description": "نمایش لایه‌های هرمی از پایه تا نوک با نوارهای عرضی متمرکز و انیمیشن ظهور گام‌به‌گام",
+  "fields": [
+    { "key": "eyebrow", "label": "برچسب بالا (Eyebrow)", "type": "text", "editable": true },
+    { "key": "title", "label": "عنوان ساختار (Title)", "type": "text", "required": true, "editable": true },
+    { "key": "tiers", "label": "لایه‌ها از بالا به پایین (عنوان | توضیح)", "type": "list", "required": true, "editable": true }
+  ],
+  "example": {
+    "eyebrow": "سلسله‌مراتب ارزش",
+    "title": "هرم نیازها و ارزش‌های *محصول دیجیتال*",
+    "tiers": [
+      { "title": "نوآوری و تمایز", "desc": "تجربه منحصربه‌فرد و ویژگی‌های ممتاز" },
+      { "title": "کارایی و سرعت", "desc": "انجام سریع و بدون اصطکاک کارها" },
+      { "title": "پایداری و امنیت", "desc": "اعتماد و نگهداری امن داده‌ها" },
+      { "title": "عملکرد پایه", "desc": "رفع نیاز اولیه و بدون باگ" }
+    ]
+  }
+}

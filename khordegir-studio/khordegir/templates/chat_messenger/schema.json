@@ -1,0 +1,23 @@
+{
+  "name": "chat_messenger",
+  "aliases": ["messenger-chat", "چت-دوطرفه", "پیام‌رسان"],
+  "order": 81,
+  "category": "شبکه‌های اجتماعی و شورتس (Social & Shorts)",
+  "label": "مکالمه پیام‌رسان دوطرفه (Messenger Chat)",
+  "description": "نمایش حباب‌های چت دوطرفه با آواتار فرستنده، نشان زمان و ظهور متوالی گام‌به‌گام",
+  "fields": [
+    { "key": "eyebrow", "label": "برچسب بالا (Eyebrow)", "type": "text", "editable": true },
+    { "key": "title", "label": "عنوان گفتگو (Title)", "type": "text", "required": true, "editable": true },
+    { "key": "messages", "label": "پیام‌ها (فرستنده: [A یا B] | متن پیام)", "type": "list", "required": true, "editable": true }
+  ],
+  "example": {
+    "eyebrow": "گفتگوی فرضی",
+    "title": "مشاوره درباره *شروع یادگیری برنامه‌نویسی*",
+    "messages": [
+      "A: سلام! از کجا باید برنامه‌نویسی رو شروع کنم؟",
+      "B: سلام! اول زبان پایتون رو یاد بگیر، خیلی روون و کاربردیه.",
+      "A: منابع رایگان سراغ داری؟",
+      "B: بله، کلی مستندات عالی و ویدیوهای آموزشی رایگان هست."
+    ]
+  }
+}

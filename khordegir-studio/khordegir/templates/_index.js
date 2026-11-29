@@ -3494,69 +3494,6 @@ window.TEMPLATE_INDEX = [
   }
  },
  {
-  "name": "book_excerpt",
-  "js": "../templates/book_excerpt/template.js",
-  "schema": {
-   "name": "book_excerpt",
-   "aliases": [
-    "book-page",
-    "بریده-کتاب",
-    "صفحه-کتاب"
-   ],
-   "order": 55,
-   "category": "متن، مقاله و آموزش (Passages & Reading)",
-   "label": "بریده کتاب و حاشیه‌نویسی (Book Excerpt)",
-   "description": "نمایش صفحه‌ای از کتاب یا مقاله با خط‌کشی متحرک زیر نکته اصلی، شماره صفحه و خلاصه گوینده",
-   "fields": [
-    {
-     "key": "book_title",
-     "label": "نام کتاب (Book Title)",
-     "type": "text",
-     "editable": true
-    },
-    {
-     "key": "chapter",
-     "label": "فصل و صفحه (Chapter / Page)",
-     "type": "text",
-     "editable": true
-    },
-    {
-     "key": "excerpt",
-     "label": "متن بریده کتاب (Excerpt)",
-     "type": "textarea",
-     "required": true,
-     "editable": true
-    },
-    {
-     "key": "key_line",
-     "label": "جمله کلیدی برجسته (Key Highlighted Line)",
-     "type": "textarea",
-     "editable": true
-    },
-    {
-     "key": "author",
-     "label": "نویسنده (Author)",
-     "type": "text",
-     "editable": true
-    },
-    {
-     "key": "commentary",
-     "label": "تحلیل کوتاه (Commentary)",
-     "type": "textarea",
-     "editable": true
-    }
-   ],
-   "example": {
-    "book_title": "تفکر، سریع و آهسته",
-    "chapter": "فصل ۱ · صفحه ۲۸",
-    "excerpt": "ذهن انسان دو سیستم دارد: سیستم اول سریع، خودکار و احساسی است؛ سیستم دوم کند، تحلیلی و نیازمند توجه آگاهانه است.",
-    "key_line": "وقتی سرعت اطلاعات بیش از حد زیاد شود، سیستم دوم خاموش می‌شود و قضاوت سطحی جای آن را می‌گیرد.",
-    "author": "دانیل کانمن",
-    "commentary": "همین قانون در ویدیو هم صادق است: سرعت آرام، فکر مخاطب را بیدار نگه می‌دارد."
-   }
-  }
- },
- {
   "name": "pull_quote",
   "js": "../templates/pull_quote/template.js",
   "schema": {
@@ -5399,6 +5336,248 @@ window.TEMPLATE_INDEX = [
   }
  },
  {
+  "name": "timeline_milestone",
+  "js": "../templates/timeline_milestone/template.js",
+  "schema": {
+   "name": "timeline_milestone",
+   "aliases": [
+    "milestone-timeline",
+    "نقاط-عطف-تاریخچه",
+    "مسیر-رشد"
+   ],
+   "order": 77,
+   "category": "مستند و پادکست",
+   "label": "نقاط عطف زمانی (Timeline Milestone)",
+   "description": "مسیر زمانی افقی یا عمودی با نقاط عطف، تاریخ‌های برجسته و خط رابط منحنی SVG که گام‌به‌گام روشن می‌شود",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "عنوان مسیر (Title)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "milestones",
+     "label": "نقاط عطف (تاریخ | عنوان | توضیح)",
+     "type": "list",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "conclusion",
+     "label": "نتیجه‌گیری پایانی",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "تاریخچه تحول استودیو",
+    "title": "مسیر رشد و توسعه فناوری *خرده‌گیر*",
+    "milestones": [
+     {
+      "date": "۱۴۰۰",
+      "title": "طرح اولیه",
+      "desc": "شکل‌گیری ایده اتوماسیون موشن‌گرافیک"
+     },
+     {
+      "date": "۱۴۰۲",
+      "title": "نسخه بتا",
+      "desc": "پشتیبانی از رندر قطعی Playwright و GSAP"
+     },
+     {
+      "date": "۱۴۰۳",
+      "title": "استودیو هوشمند",
+      "desc": "افزودن عروسک‌های سخنگو و ضبط زنده"
+     }
+    ],
+    "conclusion": "هر گام با تمرکز بر سادگی تدوین و کیفیت حرفه‌ای برداشته شده است."
+   }
+  }
+ },
+ {
+  "name": "matrix_swot",
+  "js": "../templates/matrix_swot/template.js",
+  "schema": {
+   "name": "matrix_swot",
+   "aliases": [
+    "swot",
+    "تحلیل-استراتژیک-swot",
+    "ماتریس-چهارگانه"
+   ],
+   "order": 78,
+   "category": "مستند و پادکست",
+   "label": "ماتریس تحلیل استراتژیک SWOT",
+   "description": "چهارگانه نقاط قوت، ضعف، فرصت‌ها و تهدیدها در گرید ۲×۲ با رنگ‌بندی تفکیک‌شده و ظهور گام‌به‌گام",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "عنوان تحلیل (Title)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "strengths",
+     "label": "نقاط قوت (Strengths)",
+     "type": "textarea",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "weaknesses",
+     "label": "نقاط ضعف (Weaknesses)",
+     "type": "textarea",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "opportunities",
+     "label": "فرصت‌ها (Opportunities)",
+     "type": "textarea",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "threats",
+     "label": "تهدیدها (Threats)",
+     "type": "textarea",
+     "required": true,
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "تحلیل استراتژیک",
+    "title": "ارزیابی SWOT برای *شروع کسب‌وکار دیجیتال*",
+    "strengths": "تمرکز روی ارزش‌آفرینی خالص و تیم چابک فنی",
+    "weaknesses": "سرمایه اولیه محدود و شناخت کمتر در بازار",
+    "opportunities": "رشد تقاضا برای ابزارهای هوشمند خودکار",
+    "threats": "رقابت فشرده و تغییرات سریع قوانین رگولاتوری"
+   }
+  }
+ },
+ {
+  "name": "pyramid_stack",
+  "js": "../templates/pyramid_stack/template.js",
+  "schema": {
+   "name": "pyramid_stack",
+   "aliases": [
+    "pyramid-tiers",
+    "هرم-مراحل",
+    "ساختار-هرمی"
+   ],
+   "order": 79,
+   "category": "مستند و پادکست",
+   "label": "هرم طبقاتی سلسله‌مراتب (Pyramid Stack)",
+   "description": "نمایش لایه‌های هرمی از پایه تا نوک با نوارهای عرضی متمرکز و انیمیشن ظهور گام‌به‌گام",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "عنوان ساختار (Title)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "tiers",
+     "label": "لایه‌ها از بالا به پایین (عنوان | توضیح)",
+     "type": "list",
+     "required": true,
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "سلسله‌مراتب ارزش",
+    "title": "هرم نیازها و ارزش‌های *محصول دیجیتال*",
+    "tiers": [
+     {
+      "title": "نوآوری و تمایز",
+      "desc": "تجربه منحصربه‌فرد و ویژگی‌های ممتاز"
+     },
+     {
+      "title": "کارایی و سرعت",
+      "desc": "انجام سریع و بدون اصطکاک کارها"
+     },
+     {
+      "title": "پایداری و امنیت",
+      "desc": "اعتماد و نگهداری امن داده‌ها"
+     },
+     {
+      "title": "عملکرد پایه",
+      "desc": "رفع نیاز اولیه و بدون باگ"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "mind_map_tree",
+  "js": "../templates/mind_map_tree/template.js",
+  "schema": {
+   "name": "mind_map_tree",
+   "aliases": [
+    "mindmap-tree",
+    "درخت-اندیشه",
+    "شاخه‌های-فکری"
+   ],
+   "order": 80,
+   "category": "مستند و پادکست",
+   "label": "نقشه ذهنی ساختار درختی (Mind Map)",
+   "description": "گره مرکزی با شاخه‌های انشعابی و کارت‌های ایده‌های فرعی مرتبط",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "center_title",
+     "label": "موضوع مرکزی (Center Topic)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "branches",
+     "label": "شاخه‌های فرعی (هر خط یک ایده)",
+     "type": "list",
+     "required": true,
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "ایده‌پردازی کلیدی",
+    "title": "نقشه ذهنی ساختار *محتوای ویدیویی*",
+    "center_title": "محتوای وایرال",
+    "branches": [
+     "قلاب ۳ ثانیه اول (Hook)",
+     "روایت داستان‌محور (Storytelling)",
+     "ارزش آموزشی صریح (Value)",
+     "دعوت به اقدام تمیز (CTA)"
+    ]
+   }
+  }
+ },
+ {
   "name": "quote",
   "js": "../templates/quote/template.js",
   "schema": {
@@ -5566,6 +5745,327 @@ window.TEMPLATE_INDEX = [
    "version": 1
   },
   "css": "../templates/quote/template.css"
+ },
+ {
+  "name": "chat_messenger",
+  "js": "../templates/chat_messenger/template.js",
+  "schema": {
+   "name": "chat_messenger",
+   "aliases": [
+    "messenger-chat",
+    "چت-دوطرفه",
+    "پیام‌رسان"
+   ],
+   "order": 81,
+   "category": "شبکه‌های اجتماعی و شورتس (Social & Shorts)",
+   "label": "مکالمه پیام‌رسان دوطرفه (Messenger Chat)",
+   "description": "نمایش حباب‌های چت دوطرفه با آواتار فرستنده، نشان زمان و ظهور متوالی گام‌به‌گام",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "عنوان گفتگو (Title)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "messages",
+     "label": "پیام‌ها (فرستنده: [A یا B] | متن پیام)",
+     "type": "list",
+     "required": true,
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "گفتگوی فرضی",
+    "title": "مشاوره درباره *شروع یادگیری برنامه‌نویسی*",
+    "messages": [
+     "A: سلام! از کجا باید برنامه‌نویسی رو شروع کنم؟",
+     "B: سلام! اول زبان پایتون رو یاد بگیر، خیلی روون و کاربردیه.",
+     "A: منابع رایگان سراغ داری؟",
+     "B: بله، کلی مستندات عالی و ویدیوهای آموزشی رایگان هست."
+    ]
+   }
+  }
+ },
+ {
+  "name": "podcast_guest_card",
+  "js": "../templates/podcast_guest_card/template.js",
+  "schema": {
+   "name": "podcast_guest_card",
+   "aliases": [
+    "guest-profile",
+    "پروفایل-مهمان",
+    "معرفی-مهمان-ویژه"
+   ],
+   "order": 82,
+   "category": "پادکست و گفتگو (Podcast & Talk)",
+   "label": "کارت معرفی مهمان پادکست (Guest Profile)",
+   "description": "کارت حرفه‌ای معرفی مهمان با آواتار دایره‌ای، عنوان شغلی، سوابق و نقل‌قول برجسته",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "guest_name",
+     "label": "نام مهمان (Guest Name)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "guest_title",
+     "label": "عنوان شغلی / تخصص",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "bio",
+     "label": "بیوگرافی کوتاه",
+     "type": "textarea",
+     "editable": true
+    },
+    {
+     "key": "quote",
+     "label": "نقل‌قول مهمان",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "مهمان ویژه این قسمت",
+    "guest_name": "دکتر محسن رضوانی",
+    "guest_title": "پژوهشگر اقتصاد رفتاری و علوم اعصاب",
+    "bio": "نویسنده کتاب «خطاهای ذهن در تصمیم‌گیری مالی» و استاد دانشگاه.",
+    "quote": "بزرگترین ریسک مالی، ناآگاهی از خطاهای پنهان مغز است."
+   }
+  }
+ },
+ {
+  "name": "book_excerpt",
+  "js": "../templates/book_excerpt/template.js",
+  "schema": {
+   "name": "book_excerpt",
+   "aliases": [
+    "book-quote",
+    "گزیده-کتاب",
+    "متن-منتخب-کتاب"
+   ],
+   "order": 83,
+   "category": "متن، مقاله و آموزش (Passages & Reading)",
+   "label": "گزیده کتاب و مقاله (Book Excerpt)",
+   "description": "نمایش متن منتخب کتاب با نقل‌قول بزرگ تحریریه، نام کتاب و نویسنده",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "quote",
+     "label": "متن گزیده (Quote)",
+     "type": "textarea",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "book_title",
+     "label": "نام کتاب",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "author",
+     "label": "نویسنده",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "گزیده کتاب",
+    "quote": "بیشتر شکست‌های ما در زندگی ناشی از عمل بدون فکر نیست، بلکه نتیجه عدم تمرکز روی مهم‌ترین مسئله است.",
+    "book_title": "تفکر، سریع و کند",
+    "author": "دنیل کانمن"
+   }
+  }
+ },
+ {
+  "name": "phone_app_mockup",
+  "js": "../templates/phone_app_mockup/template.js",
+  "schema": {
+   "name": "phone_app_mockup",
+   "aliases": [
+    "mobile-app",
+    "نمایش-اپلیکیشن",
+    "ماک‌آپ-گوشی"
+   ],
+   "order": 84,
+   "category": "متن، مقاله و آموزش (Passages & Reading)",
+   "label": "ماک‌آپ گوشی موبایل (Phone Mockup)",
+   "description": "قاب موبایل با رابط کاربری داخلی و برچسب‌های توضیحی ویژگی‌های اپلیکیشن",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "عنوان معرفی (Title)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "app_name",
+     "label": "نام اپلیکیشن",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "features",
+     "label": "ویژگی‌ها (هر خط یک مورد)",
+     "type": "list",
+     "required": true,
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "معرفی اپلیکیشن",
+    "title": "مدیریت مالی هوشمند با *کیف پول نو*",
+    "app_name": "کیف پول نو",
+    "features": [
+     "دسته‌بندی خودکار تراکنش‌ها",
+     "گزارش‌های نموداری پیشرفته",
+     "پیش‌بینی هزینه‌های ماه آینده"
+    ]
+   }
+  }
+ },
+ {
+  "name": "corkboard_evidence",
+  "js": "../templates/corkboard_evidence/template.js",
+  "schema": {
+   "name": "corkboard_evidence",
+   "aliases": [
+    "investigation-board",
+    "تخته-تحقیقات",
+    "مدارک-جرم"
+   ],
+   "order": 85,
+   "category": "مستند و پادکست",
+   "label": "تخته شواهد کارآگاهی (Evidence Board)",
+   "description": "تخته یادداشت و مدارک با یادداشت‌های چسبان، تصاویر پلوراید و خطوط اتصال قرمز کارآگاهی",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "عنوان پرونده (Title)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "clues",
+     "label": "مدارک و سرنخ‌ها (هر خط یک مورد)",
+     "type": "list",
+     "required": true,
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "پرونده ویژه تحلیلی",
+    "title": "ردیابی عوامل پنهان در *شکست پروژه‌ها*",
+    "clues": [
+     "عدم توافق دقیق روی اهداف در گام صفر",
+     "تغییر مکرر نیازمندی‌ها بدون تعدیل زمان",
+     "فقدان ارتباط شفاف میان تیم فنی و محصول"
+    ]
+   }
+  }
+ },
+ {
+  "name": "kanban_board",
+  "js": "../templates/kanban_board/template.js",
+  "schema": {
+   "name": "kanban_board",
+   "aliases": [
+    "kanban-board",
+    "مدیریت-وظایف",
+    "بورد-کانبن-پروژه"
+   ],
+   "order": 86,
+   "category": "مستند و پادکست",
+   "label": "بورد کانبن وظایف (Kanban Board)",
+   "description": "نمایش سه ستون وضعیت کارها (ایده، در حال اجرا، تکمیل) با کارت‌های تسک و نشانگر پیشرفت",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "عنوان بورد (Title)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "todo",
+     "label": "ایده‌ها و تودو (هر خط یک مورد)",
+     "type": "list",
+     "editable": true
+    },
+    {
+     "key": "doing",
+     "label": "در حال انجام",
+     "type": "list",
+     "editable": true
+    },
+    {
+     "key": "done",
+     "label": "تکمیل‌شده",
+     "type": "list",
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "مدیریت پروژه",
+    "title": "وضعیت پیشرفت *توسعه استودیو*",
+    "todo": [
+     "طراحی قالب جدید",
+     "بهینه‌سازی خروجی"
+    ],
+    "doing": [
+     "ضبط مستند آموزشی"
+    ],
+    "done": [
+     "موتور رندر Playwright",
+     "تنظیمات فونت RTL"
+    ]
+   }
+  }
  },
  {
   "name": "section_break",
