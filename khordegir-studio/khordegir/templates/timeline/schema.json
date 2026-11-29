@@ -20,6 +20,7 @@
       "columns": [
         ["date", "تاریخ"],
         ["text", "توضیح"],
+        ["image", "عکس (اختیاری)"],
         ["tone", "لحن (bad/good)"]
       ],
       "editable": true

@@ -1288,6 +1288,16 @@
       durScale: 2.08, staggerScale: 3.10, stepGap: 1.32, leadIn: 0.45, revealMode: "dim-previous",
       ease: "silk", bodyEase: "silk", overshootMult: 0.0, anticipation: false, textPreset: "rise-mask",
     },
+    "cinema-podcast": {
+      label: "پادکست سینمایی و عمیق (Cinema Podcast · بسیار آهسته)", labelEn: "Cinema Podcast (Luxurious Slow)",
+      durScale: 2.35, staggerScale: 3.45, stepGap: 1.55, leadIn: 0.52, revealMode: "step-by-step",
+      ease: "silk", bodyEase: "silk", overshootMult: 0.0, anticipation: false, textPreset: "editorial-blur",
+    },
+    "viral-documentary": {
+      label: "مستند وایرال یوتیوب (Viral Documentary)", labelEn: "Viral YouTube Documentary",
+      durScale: 1.95, staggerScale: 2.85, stepGap: 1.22, leadIn: 0.40, revealMode: "paced",
+      ease: "cinematic", bodyEase: "silk", overshootMult: 0.0, anticipation: false, textPreset: "line-curtain",
+    },
     punchy: {
       label: "پرانرژی و شورتس (Punchy)", labelEn: "Punchy",
       durScale: 0.78, staggerScale: 0.76, stepGap: 0.0, leadIn: 0.0, revealMode: "stagger",
@@ -1326,6 +1336,10 @@
     "ultra-slow": {
       label: "بسیار آرام · روایت عمیق (Ultra Slow Essay · 2.45×)", labelEn: "Ultra Slow Deep Essay (2.45x)",
       durMult: 2.45, staggerMult: 3.25, stepGap: 1.55, leadIn: 0.48, revealMode: "dim-previous",
+    },
+    "cinema-slow": {
+      label: "سینمایی بسیار آهسته · پادکست وایرال (Cinema Slow · 2.85×)", labelEn: "Cinema Slow Podcast (2.85x)",
+      durMult: 2.85, staggerMult: 3.65, stepGap: 1.85, leadIn: 0.56, revealMode: "step-by-step",
     },
   };
 
@@ -1841,6 +1855,8 @@
     surfaceLabel: "سبک بصری کارت و قاب (Surface)",
     frameLabel: "قاب و وینیت سینمایی (Frame)",
     staggerDirLabel: "جهت ترتیب ورود آیتم‌ها",
+    aliveTools: "✨ ابزارهای زنده پادکست",
+    livePresenter: "🖥️ ارائه زنده",
   });
   Object.assign(EDITOR_I18N.en, {
     recordingStudio: "🎬 Recording & Stitch Studio",
@@ -1848,6 +1864,8 @@
     surfaceLabel: "Card & Frame Surface Style",
     frameLabel: "Studio Frame & Vignette",
     staggerDirLabel: "Stagger Reveal Direction",
+    aliveTools: "✨ Alive Podcast Tools",
+    livePresenter: "🖥️ Live Presenter",
   });
 
   /* Studio Animation Pro: Outro Exit Presets, Stagger Directions, Surface Styles & Frame Overlays */

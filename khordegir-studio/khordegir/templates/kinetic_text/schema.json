@@ -4,16 +4,18 @@
   "order": 86,
   "category": "متن، مقاله و آموزش (Passages & Reading)",
   "label": "متن پویا و سینمایی (Kinetic Text)",
-  "description": "نمایش سینمایی و پُرتأثیر یک جملهٔ کلیدی یا قلاب شروع/پایان ویدیو با انیمیشن کلمه‌به‌کلمه و خط تأکید",
+  "description": "نمایش سینمایی و پُرتأثیر یک جملهٔ کلیدی یا قلاب شروع/پایان ویدیو با انیمیشن کلمه‌به‌کلمه، خط تأکید و تصویر همراه اختیاری",
   "fields": [
     { "key": "eyebrow", "label": "برچسب بالا (Eyebrow)", "type": "text", "editable": true },
-    { "key": "text", "label": "متن اصلی (با *تأکید* و خط جدید)", "type": "textarea", "required": true, "editable": true },
+    { "key": "text", "label": "متن اصلی (با *تأکید* و ==هایلایت==)", "type": "textarea", "required": true, "editable": true },
     { "key": "subtext", "label": "زیرمتن اختیاری (Subtext)", "type": "text", "editable": true },
+    { "key": "image", "label": "عکس همراه اختیاری (Image)", "type": "image", "editable": true },
+    { "key": "image_caption", "label": "توضیح عکس (Caption)", "type": "text", "editable": true },
     { "key": "align", "label": "چیدمان متن", "type": "select", "options": [["center", "وسط‌چین (Center)"], ["start", "شروع خط (Start)"]], "default": "center" }
   ],
   "example": {
     "eyebrow": "FOUR FRIENDS · ONE TABLE",
-    "text": "Three lean into the shot.\nOne says *\"I'm good, thanks.\"*",
+    "text": "Three lean into the shot.\nOne says ==\"I'm good, thanks.\"==",
     "align": "center",
     "layout": "SCAM"
   }

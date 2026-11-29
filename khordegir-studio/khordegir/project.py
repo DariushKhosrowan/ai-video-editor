@@ -327,6 +327,12 @@ def load_project(
         "shot",
         "lighting",
         "scene",
+        "reading_bar",
+        "bg_dim",
+        "bg_blur",
+        "film_grain",
+        "luxury_sheen",
+        "chapter_bar",
     )
 
     for idx, raw_slide in enumerate(slides_in):
@@ -346,11 +352,24 @@ def load_project(
                 s[ik] = json.loads(json.dumps(data[ik]))
 
         # Resolve image URIs for local rendering when file exists
-        for img_key in ("image", "src", "bg_image", "before_image", "after_image", "avatar", "photo1", "photo2", "photo3"):
+        for img_key in (
+            "image", "src", "bg_image", "before_image", "after_image", "avatar",
+            "cutaway_image", "evidence_photo", "secondary_photo",
+            "a_image", "b_image",
+            "photo1", "photo2", "photo3", "photo4", "photo5", "photo6",
+        ):
             if isinstance(s.get(img_key), str):
                 resolved = resolve_asset_path(pdir, s[img_key], kind="image")
                 if resolved is not None:
                     s[f"_{img_key}_path"] = str(resolved)
+        for list_key in ("events", "cards"):
+            items = s.get(list_key)
+            if isinstance(items, list):
+                for item in items:
+                    if isinstance(item, dict) and isinstance(item.get("image"), str):
+                        resolved = resolve_asset_path(pdir, item["image"], kind="image")
+                        if resolved is not None:
+                            item["_image_path"] = str(resolved)
 
         # Puppet Schema v2 normalization & project -> slide inheritance (computed before auto-analysis so calibration applies)
         slide_puppet_raw = s.get("puppet") if isinstance(s.get("puppet"), dict) else None

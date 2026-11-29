@@ -1,0 +1,33 @@
+{
+  "name": "docu_evidence",
+  "label": "سند و پرونده مستند (Documentary Evidence)",
+  "description": "گسترهٔ مستند سبک Vox / Johnny Harris با عکس آرشیوی، نقل‌قول هایلایت‌شده، عدد کلیدی و نکات شواهد گام‌به‌گام",
+  "aliases": ["docu-evidence", "evidence-spread", "سند مستند", "پرونده مستند"],
+  "fields": [
+    { "key": "eyebrow", "label": "برچسب بالا (Eyebrow)", "type": "text", "editable": true },
+    { "key": "title", "label": "عنوان اصلی (Title)", "type": "text", "editable": true },
+    { "key": "quote", "label": "نقل‌قول یا یافته کلیدی (Quote)", "type": "textarea", "editable": true },
+    { "key": "evidence_photo", "label": "تصویر سند اصلی (Evidence Photo)", "type": "image", "editable": true },
+    { "key": "photo_caption", "label": "توضیح زیر تصویر (Caption)", "type": "text", "editable": true },
+    { "key": "secondary_photo", "label": "تصویر شواهد دوم (اختیاری)", "type": "image", "editable": true },
+    { "key": "stat_value", "label": "عدد شاخص کلیدی (اختیاری)", "type": "text", "editable": true },
+    { "key": "stat_label", "label": "برچسب عدد شاخص (اختیاری)", "type": "text", "editable": true },
+    { "key": "finding_points", "label": "نکات کلیدی (هر خط یک مورد)", "type": "textarea", "editable": true },
+    { "key": "source", "label": "منبع / استناد علمی (Source)", "type": "text", "editable": true }
+  ],
+  "example": {
+    "template": "docu_evidence",
+    "eyebrow": "DOCUMENTARY EVIDENCE · ARCHIVE",
+    "title": "Why *Expected* Judgment Feels So Heavy",
+    "quote": "Those who went along expected the quiet refuser to ==look down on them== — even when the refuser never lectured anyone.",
+    "evidence_photo": "/assets/documentary-film-desk.jpg",
+    "photo_caption": "Archival behavioral study notes & experimental transcripts",
+    "secondary_photo": "/assets/psychology-lab.jpg",
+    "stat_value": "4 Studies",
+    "stat_label": "Monin, Sawyer & Marquez (2008)",
+    "finding_points": "Going along triggers defensive anticipation\nOutside observers rate the quiet refuser as more moral\nNo lecture is needed to create tension",
+    "source": "Monin, Sawyer & Marquez (2008), JPSP 95(1), 76–93",
+    "layout": "SCAM",
+    "duration": 22
+  }
+}

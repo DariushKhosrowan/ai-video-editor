@@ -10,6 +10,8 @@
     { "key": "quote", "label": "متن نقل‌قول یا تز اصلی", "type": "textarea", "required": true, "editable": true },
     { "key": "author", "label": "نویسنده / منبع (Author)", "type": "text", "editable": true },
     { "key": "role", "label": "توضیح / نقش (Role)", "type": "text", "editable": true },
+    { "key": "image", "label": "عکس همراه (اختیاری)", "type": "image", "editable": true },
+    { "key": "image_caption", "label": "توضیح عکس (اختیاری)", "type": "text", "editable": true },
     { "key": "tone", "label": "رنگ تأکید", "type": "select", "options": [["accent", "طلایی / کلیدی"], ["danger", "قرمز / هشدار"], ["good", "سبز"]], "default": "accent" }
   ],
   "example": {

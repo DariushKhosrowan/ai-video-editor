@@ -3,6 +3,7 @@ Stage.template({
   build(s, A) {
     const asp = Stage.T.aspect(A);
     const col = A.th.colors || {};
+    const isLight = col.isDark === false;
     const tone = Stage.T.tone(s.tone) || (s.tone === "good" ? "good" : "accent");
     const accentCol = A.color(tone);
     const leftEdge = asp.isPortrait ? asp.padX : A.area.left;
@@ -10,18 +11,18 @@ Stage.template({
     const botPad = asp.isPortrait ? asp.padBot : (A.scam ? 110 : 90);
     const cx = leftEdge + (A.W - leftEdge - rightEdge) * 0.5;
 
-    // Dramatic halo glow behind punch-in statement (zoom strictly within Stage.ZOOM_CAP)
+    // Dramatic radial focus vignette (zoom strictly within Stage.ZOOM_CAP)
     const halo = A.el("div", "abs", A.root, {
       left: cx + "px",
       top: "49%",
-      width: asp.isPortrait ? "640px" : "880px",
-      height: asp.isPortrait ? "340px" : "440px",
+      width: asp.isPortrait ? "640px" : "920px",
+      height: asp.isPortrait ? "340px" : "460px",
       transform: "translate(-50%, -50%)",
       borderRadius: "999px",
       pointerEvents: "none",
-      background: `radial-gradient(circle, ${accentCol}2E 0%, transparent 70%)`,
+      background: `radial-gradient(circle, ${accentCol}28 0%, transparent 70%)`,
     });
-    Stage.tl.fromTo(halo, { opacity: 0, scale: 0.72 }, { opacity: 1, scale: Stage.capZoom(1.04), duration: A.dur("expressive"), ease: Stage.ease("vox"), immediateRender: true }, 0.08);
+    Stage.tl.fromTo(halo, { opacity: 0, scale: 0.78 }, { opacity: 1, scale: Stage.capZoom(1.04), duration: A.dur("expressive"), ease: Stage.ease("vox"), immediateRender: true }, 0.08);
 
     const box = A.el("div", "col", A.root, {
       left: leftEdge,
@@ -34,33 +35,46 @@ Stage.template({
       gap: "24px",
     });
 
+    // Unboxed architectural eyebrow + hairline rule (zero pill enclosures)
     if (s.eyebrow) {
-      const ey = A.text(box, s.eyebrow, "eyebrow", "badge " + (tone === "danger" ? "dng" : "acc"), {
-        padding: "10px 24px",
-        fontSize: "24px",
-        letterSpacing: A.ltr ? "0.16em" : undefined,
+      const eyWrap = A.el("div", "", box, {
+        display: "inline-flex",
+        alignItems: "center",
+        gap: "14px",
       });
+      A.el("span", "", eyWrap, { width: "26px", height: "2px", background: accentCol });
+      const ey = A.text(eyWrap, s.eyebrow, "eyebrow", "", {
+        fontSize: "21px",
+        fontWeight: 700,
+        letterSpacing: A.ltr ? "0.2em" : undefined,
+        color: accentCol,
+      });
+      A.el("span", "", eyWrap, { width: "26px", height: "2px", background: accentCol });
       A.field("eyebrow", ey);
-      A.enter(ey, "badge", 0, 0);
+      A.enter(eyWrap, "eyebrow", 0, 0);
     }
 
-    const plate = A.el("div", "card" + (tone === "danger" ? " dng-b" : " acc-b"), box, {
+    const plate = A.el("div", "card", box, {
       position: "relative",
-      padding: asp.isPortrait ? "36px 28px" : "46px 56px",
-      borderWidth: "2px",
+      padding: asp.isPortrait ? "40px 30px" : "52px 64px",
+      background: isLight
+        ? "rgba(255,255,255,0.92)"
+        : "linear-gradient(165deg, rgba(16,22,36,0.92), rgba(9,13,22,0.95))",
+      border: `1px solid ${tone === "danger" ? "rgba(239,68,68,0.36)" : "rgba(245,183,0,0.34)"}`,
+      borderTop: `3px solid ${accentCol}`,
       display: "flex",
       flexDirection: "column",
       alignItems: "center",
-      gap: "18px",
+      gap: "22px",
       maxWidth: "96%",
-      boxShadow: `0 24px 68px rgba(0,0,0,0.48), 0 0 0 1px ${accentCol}44`,
+      boxShadow: `0 28px 72px rgba(0,0,0,0.52)`,
     });
 
     const txt = A.text(plate, s.text || "", "hero", "", {
-      fontSize: asp.isPortrait ? "64px" : (A.scam ? "78px" : "92px"),
+      fontSize: asp.isPortrait ? "64px" : (A.scam ? "80px" : "94px"),
       fontWeight: 900,
-      lineHeight: 1.16,
-      letterSpacing: A.ltr ? "-0.015em" : undefined,
+      lineHeight: 1.14,
+      letterSpacing: A.ltr ? "-0.02em" : undefined,
       color: col.text,
     });
     A.field("text", txt);
@@ -68,20 +82,22 @@ Stage.template({
     // Crisp punch-in scale reveal strictly honoring Stage zoom cap <= 1.06
     Stage.tl.fromTo(
       plate,
-      { opacity: 0, scale: 0.90, y: 24 },
-      { opacity: 1, scale: 1, y: 0, duration: A.dur("base"), ease: Stage.ease("spring"), immediateRender: true },
+      { opacity: 0, scale: 0.92, y: 20 },
+      { opacity: 1, scale: 1, y: 0, duration: 0.72, ease: Stage.ease("vox"), immediateRender: true },
       A.at("title")
     );
     if (Stage.fx) Stage.fx.cue(A.at("title"), "whoosh", String(s.text || "").slice(0, 28));
 
     if (s.caption) {
       const cap = A.text(plate, s.caption, "body", "", {
-        fontSize: asp.isPortrait ? "28px" : "32px",
-        color: col.muted,
-        maxWidth: "900px",
+        fontSize: asp.isPortrait ? "26px" : "29px",
+        color: isLight ? "rgba(15,23,42,0.74)" : "rgba(226,232,240,0.86)",
+        maxWidth: "860px",
+        paddingTop: "14px",
+        borderTop: `1px solid ${isLight ? "rgba(15,23,42,0.10)" : "rgba(255,255,255,0.10)"}`,
       });
       A.field("caption", cap);
-      A.enter(cap, "body", 0, 0.22);
+      A.enter(cap, "body", 0, 0.14);
     }
 
     A.fit(box, 0.54);

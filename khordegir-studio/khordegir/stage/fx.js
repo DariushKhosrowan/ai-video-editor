@@ -65,6 +65,8 @@
     layers: ["layered-depth", "kinetic-stage", "sweep-compose", "elastic-nodes", "cinematic-pass", "minimal-layers"],
     cam: ["cam-clean", "cam-soft", "cam-pulse", "cam-editorial", "cam-focus", "cam-minimal"],
     guest_intro: ["editorial-split", "card-float", "spotlight", "minimal-clean"],
+    podcast_topic: ["split-frame", "backdrop-quote", "chapter-beat", "spotlight"],
+    podcast_reel: ["filmstrip-slide", "split-evidence", "card-deck", "crossfade-kenburns"],
     podcast_question: ["kinetic-words", "spotlight", "glitch-pop", "editorial-mark"],
     podcast_end: ["spotlight", "kinetic-hero", "curtain-editorial", "minimal-type"],
     article_zoom: ["cinematic-push", "tilt-glide", "marker-sweep", "split-paper"],
@@ -252,6 +254,13 @@
     "marker-clip": "بریده با هایلایت ماژیک",
     "archival-paper": "بافت کاغذ تاریخی",
     "minimal-clip": "بریده روزنامه تمیز",
+    "split-frame": "نمای دو ستونه پادکست",
+    "backdrop-quote": "نقل‌قول روی پس‌زمینه",
+    "chapter-beat": "شروع بخش پادکست",
+    "filmstrip-slide": "فیلم‌استریپ لغزنده",
+    "split-evidence": "نمای دو ستونه مستند",
+    "card-deck": "دسته کارت تصویری",
+    "crossfade-kenburns": "کراس‌فید کن‌برنز",
   };
 
   const TRANSITION_LIB = MT.TRANSITION_LIBRARY || {
@@ -391,8 +400,8 @@
       else if (cardish) { from.clipPath = "inset(0% 0% 0% 100%)"; }
       else if (role === "image") { from.clipPath = "inset(0% 0% 0% 100% round 16px)"; }
     } else if (v === "blur") {
-      from.filter = "blur(10px)";
-      if (textish) from.y = 8; if (cardish) from.scale = 0.982; if (role === "image") from.scale = 1.028;
+      from.filter = "blur(4.5px)";
+      if (textish) from.y = 8; if (cardish) from.scale = 0.985; if (role === "image") from.scale = 1.024;
     } else if (v === "scale") {
       from.scale = textish ? 0.968 : role === "image" ? 1.032 : 0.96;
     }
@@ -1073,28 +1082,46 @@
 
     const badge = document.createElement("div");
     badge.className = "stage-logo stage-logo-" + ((FX.cur && FX.cur.logoMotion) || "pop-spin");
-    const posStyle = {
-      position: "absolute", display: "inline-flex", alignItems: "center", gap: "12px",
-      padding: "10px 18px", borderRadius: "14px", zIndex: 35, pointerEvents: "none",
-      background: isLight ? "rgba(255, 255, 255, 0.88)" : "rgba(18, 18, 22, 0.72)",
-      border: `1.5px solid ${isLight ? (col.cardBorder || "rgba(0,0,0,0.12)") : "rgba(255,255,255,0.14)"}`,
-      boxShadow: isLight ? "0 8px 24px rgba(0,0,0,0.08)" : "0 10px 28px rgba(0,0,0,0.45)",
-      color: col.text || "#FFFFFF",
-    };
-    const mx = Math.max(36, (L.margin || 80) * 0.65);
-    const my = Math.max(34, (L.top || 64) * 0.65);
+    const isLtr = th.dir === "ltr" || slide.dir === "ltr";
+    const textOnlyEditorial = Boolean(rawText && !rawImg);
+    const posStyle = textOnlyEditorial
+      ? {
+          position: "absolute", display: "inline-flex", alignItems: "center", gap: "12px",
+          padding: "4px 2px", borderRadius: "0px", zIndex: 46, pointerEvents: "none",
+          background: "transparent", border: "none", boxShadow: "none",
+          color: isLight ? "rgba(15,23,42,0.78)" : "rgba(248,250,252,0.82)",
+        }
+      : {
+          position: "absolute", display: "inline-flex", alignItems: "center", gap: "12px",
+          padding: "8px 14px", borderRadius: "10px", zIndex: 46, pointerEvents: "none",
+          background: isLight ? "rgba(255, 255, 255, 0.84)" : "rgba(12, 16, 26, 0.64)",
+          border: `1px solid ${isLight ? (col.cardBorder || "rgba(0,0,0,0.12)") : "rgba(255,255,255,0.14)"}`,
+          boxShadow: isLight ? "0 8px 20px rgba(0,0,0,0.06)" : "0 10px 26px rgba(0,0,0,0.38)",
+          color: col.text || "#FFFFFF",
+        };
+    const mx = Math.max(44, (L.margin || 80) * 0.65);
+    const my = Math.max(36, (L.top || 64) * 0.62);
     if (pos.includes("top")) posStyle.top = my + "px";
     else posStyle.bottom = (L.bottom || 64) + "px";
     if (pos.includes("left")) posStyle.left = mx + "px";
-    else posStyle.right = (L.margin || 80) + "px";
+    else posStyle.right = Math.max(48, (L.margin || 80) * 0.68) + "px";
 
     Object.assign(badge.style, posStyle);
+
+    if (textOnlyEditorial) {
+      const accentBar = document.createElement("span");
+      Object.assign(accentBar.style, {
+        width: "22px", height: "2px", borderRadius: "1px",
+        background: col.accent || "#F5B700", display: "inline-block", opacity: "0.9",
+      });
+      badge.appendChild(accentBar);
+    }
 
     if (rawImg) {
       const im = document.createElement("img");
       im.src = rawImg;
       im.alt = rawText || "logo";
-      Object.assign(im.style, { width: "44px", height: "44px", objectFit: "contain", borderRadius: "8px", display: "block" });
+      Object.assign(im.style, { width: "40px", height: "40px", objectFit: "contain", borderRadius: "8px", display: "block" });
       im.onerror = () => im.remove();
       badge.appendChild(im);
       S._imgs.push(im);
@@ -1102,7 +1129,16 @@
     if (rawText) {
       const txt = document.createElement("span");
       txt.textContent = String(rawText);
-      Object.assign(txt.style, { fontSize: "26px", fontWeight: 800, lineHeight: 1.2, whiteSpace: "nowrap", color: col.text || "#FFFFFF" });
+      Object.assign(txt.style, {
+        fontFamily: isLtr ? '"JetBrains Mono","Liberation Mono","Noto Sans",monospace' : '"Vazirmatn",sans-serif',
+        fontSize: textOnlyEditorial ? "17px" : "22px",
+        fontWeight: 700,
+        letterSpacing: isLtr ? "0.22em" : "0.02em",
+        lineHeight: 1.2,
+        whiteSpace: "nowrap",
+        color: isLight ? "rgba(15,23,42,0.82)" : "rgba(248,250,252,0.84)",
+        textShadow: isLight ? "none" : "0 2px 12px rgba(0,0,0,0.68)",
+      });
       badge.appendChild(txt);
     }
 
@@ -1731,9 +1767,11 @@
 
     const layer = document.createElement("div");
     layer.className = `ambience-layer ambience-${cfg.preset}`;
+    const isDustSoft = cfg.preset === "studio-dust" || cfg.preset === "gold-bokeh";
     Object.assign(layer.style, {
       position: "absolute", inset: "0", pointerEvents: "none", overflow: "hidden",
-      zIndex: cfg.preset === "celebration-confetti" || cfg.preset === "soft-rain" || cfg.preset === "gentle-snow" ? 65 : 15,
+      // Ambient studio dust/bokeh stays behind .content (z-index 10) so it never draws bright dots over text or faces
+      zIndex: cfg.preset === "celebration-confetti" || cfg.preset === "soft-rain" || cfg.preset === "gentle-snow" ? 65 : 4,
     });
     stage.appendChild(layer);
 
@@ -1743,11 +1781,34 @@
     svg.setAttribute("height", H);
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     Object.assign(svg.style, { position: "absolute", left: "0", top: "0", width: "100%", height: "100%" });
+    let softGradId = null;
+    if (isDustSoft) {
+      softGradId = `amb-soft-${cfg.preset}-${Math.floor(FX.rngFor(slide._seed || "amb")() * 1e6)}`;
+      const defs = document.createElementNS(svgNS, "defs");
+      const rg = document.createElementNS(svgNS, "radialGradient");
+      rg.setAttribute("id", softGradId);
+      const gradColor = cfg.preset === "gold-bokeh" ? accent : "#FFF3C4";
+      [
+        { o: "0%", a: "0.95" },
+        { o: "45%", a: "0.38" },
+        { o: "100%", a: "0" },
+      ].forEach((st) => {
+        const stop = document.createElementNS(svgNS, "stop");
+        stop.setAttribute("offset", st.o);
+        stop.setAttribute("stop-color", gradColor);
+        stop.setAttribute("stop-opacity", st.a);
+        rg.appendChild(stop);
+      });
+      defs.appendChild(rg);
+      svg.appendChild(defs);
+    }
     layer.appendChild(svg);
 
     const rng = FX.rngFor(`${slide._seed || "amb"}:${cfg.preset}`);
     const particles = [];
-    for (let i = 0; i < cfg.count; i += 1) {
+    const effCount = cfg.preset === "studio-dust" ? Math.min(cfg.count, 16) : cfg.count;
+    for (let i = 0; i < effCount; i += 1) {
+      const baseOp = isDustSoft ? (0.18 + rng() * 0.28) * cfg.opacity : (0.45 + rng() * 0.55) * cfg.opacity;
       const p = {
         x0: rng() * W,
         y0: rng() * H,
@@ -1757,7 +1818,7 @@
         phase: rng() * Math.PI * 2,
         freq: 0.6 + rng() * 1.6,
         spin: (rng() - 0.5) * 240,
-        op: (0.45 + rng() * 0.55) * cfg.opacity,
+        op: baseOp,
         color: confettiPalette[Math.floor(rng() * confettiPalette.length)],
       };
       let node;
@@ -1783,9 +1844,9 @@
         node.setAttribute("stroke-width", "2");
       } else {
         node = document.createElementNS(svgNS, "circle");
-        const rad = cfg.preset === "gold-bokeh" ? (18 + rng() * 44) : (cfg.preset === "gentle-snow" ? (3 + rng() * 7) : (2.2 + rng() * 5.2));
+        const rad = cfg.preset === "gold-bokeh" ? (24 + rng() * 52) : (cfg.preset === "gentle-snow" ? (3 + rng() * 7) : (4.0 + rng() * 6.5));
         node.setAttribute("r", rad.toFixed(1));
-        node.setAttribute("fill", cfg.preset === "warm-sparks" ? accent : (cfg.preset === "gentle-snow" ? "#FFFFFF" : (cfg.preset === "gold-bokeh" ? accent : (col.text || "#FFFFFF"))));
+        node.setAttribute("fill", softGradId ? `url(#${softGradId})` : (cfg.preset === "warm-sparks" ? accent : (cfg.preset === "gentle-snow" ? "#FFFFFF" : "#FFF3C4")));
       }
       node.setAttribute("opacity", p.op.toFixed(3));
       svg.appendChild(node);

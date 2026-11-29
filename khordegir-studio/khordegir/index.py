@@ -49,6 +49,8 @@ def load_template_entries(pkg_dir: Path = STUDIO_PKG_DIR) -> List[Dict[str, Any]
             }
             if (child / "template.css").is_file():
                 entry["css"] = f"../templates/{child.name}/template.css"
+            elif (child / "style.css").is_file():
+                entry["css"] = f"../templates/{child.name}/style.css"
             entries.append(entry)
 
     entries.sort(key=lambda e: (int(e["schema"].get("order", 999)), e["name"]))

@@ -29,6 +29,18 @@
       "editable": true
     },
     {
+      "key": "image",
+      "label": "عکس همراه (اختیاری)",
+      "type": "image",
+      "editable": true
+    },
+    {
+      "key": "image_caption",
+      "label": "توضیح عکس (اختیاری)",
+      "type": "text",
+      "editable": true
+    },
+    {
       "key": "numbered",
       "label": "شماره‌دار",
       "type": "select",

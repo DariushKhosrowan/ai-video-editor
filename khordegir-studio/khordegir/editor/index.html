@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>خرده‌گیر استودیو — ویرایشگر موشن‌گرافیک فارسی</title>
-  <link rel="stylesheet" href="./editor.css">
+  <link rel="stylesheet" href="./editor.css?v=20261129b">
 </head>
 <body>
   <div class="studio-shell">
@@ -33,6 +33,8 @@
         </label>
 
         <button id="btnProjectStyle" type="button" class="btn btn-ghost" data-i18n="projectStyle">🎨 سبک، لوگو و پادکست</button>
+        <button id="btnOpenAliveTools" type="button" class="btn btn-amber" data-i18n="aliveTools" title="ابزارهای سینمایی، تصاویر لغزنده پادکستی، B-Roll خودکار و همگام‌سازی ریتم گفتار">✨ ابزارهای زنده پادکست</button>
+        <button id="btnOpenLivePresenter" type="button" class="btn btn-ghost" data-i18n="livePresenter" title="ارائه تمام‌صفحه با تله‌پرامپتر شناور، پوینتر لیزری و کنترل کیبورد (Live Presenter)">🖥️ ارائه زنده</button>
         <button id="btnOpenImporter" type="button" class="btn btn-ghost" data-i18n="importer">📄 متن به اسلاید</button>
         <button id="btnRandomAll" type="button" class="btn btn-amber" data-i18n="randomAll" title="انتخاب تصادفی قطعی برای تم، سبک حرکت، ترنزیشن و لوگو">🎲 تصادفی</button>
       </div>
@@ -58,9 +60,12 @@
     <main class="workspace">
       <!-- Right Column: Slides List -->
       <aside class="pane pane-slides" aria-label="فهرست اسلایدها / Slides List">
-        <div class="pane-head">
-          <h2><span data-i18n="slides">اسلایدها</span> <span id="slidesCount" class="count-chip">۰</span></h2>
-          <button id="btnOpenGallery" type="button" class="btn btn-sm btn-amber" data-i18n="gallery">+ گالری قالب‌ها</button>
+        <div class="pane-head" style="gap:6px;">
+          <h2 style="white-space:nowrap;"><span data-i18n="slides">اسلایدها</span> <span id="slidesCount" class="count-chip">۰</span></h2>
+          <div style="display:flex;gap:4px;align-items:center;flex-shrink:0;">
+            <button id="btnOpenStoryboard" type="button" class="btn btn-sm btn-ghost" style="padding:4px 7px;font-size:11px;" title="نمای استوری‌بورد تصویری کل ویدیو (Visual Storyboard Wall)">🎞️ استوری‌بورد</button>
+            <button id="btnOpenGallery" type="button" class="btn btn-sm btn-amber" style="padding:4px 7px;font-size:11px;" data-i18n="gallery">+ گالری</button>
+          </div>
         </div>
         <div class="quick-add-bar">
           <select id="addTemplateSelect" class="select-ctrl compact" aria-label="نوع اسلاید جدید / New Slide Template"></select>
@@ -106,7 +111,7 @@
 
         <div id="stageViewport" class="stage-viewport">
           <div id="stageFrameBox" class="stage-frame-box">
-            <iframe id="stageFrame" src="../stage/stage.html" allow="microphone; autoplay" title="پیش‌نمایش صحنه"></iframe>
+            <iframe id="stageFrame" src="../stage/stage.html?v=20261129b" allow="microphone; autoplay" title="پیش‌نمایش صحنه"></iframe>
             <div id="stageCanvasPicker" class="stage-canvas-picker hidden">
               <div class="picker-banner">روی نقطهٔ دلخواه بوم کلیک کنید تا مختصات ثبت شود (Esc برای لغو)</div>
             </div>
@@ -469,19 +474,248 @@
     </div>
   </div>
 
+  <!-- Alive Podcast & Presentation Studio Tools Modal -->
+  <div id="aliveToolsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="aliveToolsTitle">
+    <div class="modal-card modal-wide alive-modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="aliveToolsTitle">✨ ابزارهای زنده پادکست و ارائه (Alive Podcast &amp; Presentation Director)</h3>
+          <p class="modal-hint" style="margin:2px 0 0 0;">
+            با یک کلیک کل پروژه را به ریتم سینمایی آهسته، تصاویر B-Roll لغزنده، ریل تصاویر پادکستی و زمان‌بندی دقیق گفتار مجهز کنید.
+          </p>
+        </div>
+        <button id="btnCloseAliveTools" type="button" class="btn btn-sm btn-ghost">بستن ✕</button>
+      </div>
+
+      <div id="aliveReportGrid" class="alive-metrics-grid"></div>
+
+      <div class="alive-actions-grid">
+        <div class="alive-tool-card alive-tool-hero">
+          <div class="alive-tool-head">
+            <strong>👑 پکیج لوکس و کامل یوتیوبر (۱ کلیک)</strong>
+            <span class="bilingual-sub">Luxury YouTuber Broadcast Suite</span>
+          </div>
+          <p class="panel-hint">اعمال همزمان ریتم <code>cinema-podcast</code>، بافت فیلم ۳۵ میلی‌متری، انعکاس نور طلایی روی کارت‌ها، نوار سرفصل بالا، نوار پیشرفت پایین، تصاویر B-Roll چندگانه و کات‌اوی‌های شناور بالای دوربین روی کل پروژه.</p>
+          <button id="btnAliveLuxuryPolish" type="button" class="btn btn-amber">✨ اعمال پکیج لوکس یوتیوبر روی کل پروژه</button>
+        </div>
+
+        <div class="alive-tool-card">
+          <div class="alive-tool-head">
+            <strong>🎬 ارتقای سینمایی آهسته و زنده</strong>
+            <span class="bilingual-sub">Slow Cinema Podcast</span>
+          </div>
+          <p class="panel-hint">فعال‌سازی شخصیت حرکتی <code>cinema-podcast</code>، ریتم بسیار آهسته، دوربین زنده، غبار استودیو، پس‌زمینه بوکه و نوار پیشرفت پایین صفحه برای تمام اسلایدها.</p>
+          <button id="btnAliveSlowUpgrade" type="button" class="btn btn-ghost">اعمال سبک سینمایی آهسته روی کل پروژه</button>
+        </div>
+
+        <div class="alive-tool-card">
+          <div class="alive-tool-head">
+            <strong>🎥 تبدیل به ویدیوی واقعی پادکست یوتیوب (Viral Podcast Video)</strong>
+            <span class="bilingual-sub">100% Full-Screen B-Roll Cuts &amp; Live Word Subtitles</span>
+          </div>
+          <p class="panel-hint">تبدیل کامل اسلایدهای ارائه‌ای به ویدیوی تمام‌صفحه پادکست (<code>podcast_video</code>) با ۴ شات دوربین ۱۹۲۰×۱۰۸۰، مانیتور کارگردانی ۴ دوربینه، زیرنویس زنده کلمه‌به‌کلمه و آمار شمارشی از صفر.</p>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
+            <button id="btnAliveConvertToViralVideo" type="button" class="btn btn-amber" style="flex:1;">🎥 تبدیل کل پروژه به ویدیوی واقعی پادکست (۱ کلیک)</button>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <select id="aliveVideoStyleSelect" class="select-ctrl" style="flex:1;min-width:160px;">
+              <option value="cinema-broll">مستند تمام‌صفحه (Full-Bleed B-Roll)</option>
+              <option value="stat-super">نمای آمار شمارشی از صفر (Viral Stat Super)</option>
+              <option value="split-cinema">نمای دو دوربینه سینمایی (Dual-Cam Split)</option>
+              <option value="quote-hook">قلاب و نقل‌قول وایرال (Viral Hook &amp; Quote)</option>
+            </select>
+            <button id="btnAliveInsertPodcastVideo" type="button" class="btn btn-primary">+ درج صحنه ویدیوی پادکست</button>
+          </div>
+        </div>
+
+        <div class="alive-tool-card">
+          <div class="alive-tool-head">
+            <strong>🖼️ تصویرسازی خودکار ۴ صحنه‌ای و B-Roll لغزنده</strong>
+            <span class="bilingual-sub">4-Scene Story Photos &amp; B-Roll</span>
+          </div>
+          <p class="panel-hint">تطبیق هوشمند موضوع و متن هر اسلاید با بانک ۲۷ تصویر مستند استودیو؛ چیدمان ۴ تصویر مرتبط در قاب اصلی اسلایدها + پس‌زمینه B-Roll لغزنده.</p>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <label class="toggle-chip">
+              <input id="chkAliveOverwritePhotos" type="checkbox">
+              <span>بازنویسی تصاویر قبلی</span>
+            </label>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button id="btnAliveEnrich4Photos" type="button" class="btn btn-amber">🎞️ غنی‌سازی ۴ تصویری اسلایدها</button>
+              <button id="btnAliveAutoIllustrate" type="button" class="btn btn-primary">افزودن B-Roll پس‌زمینه</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="alive-tool-card">
+          <div class="alive-tool-head">
+            <strong>🎞️ ساخت اسلاید تصاویر لغزنده پادکستی</strong>
+            <span class="bilingual-sub">Podcast Sliding Image Reel</span>
+          </div>
+          <p class="panel-hint">درج فوری قالب اختصاصی <code>podcast_reel</code> با ۴ تصویر سینمایی که همزمان با توضیح شما به آرامی لغزش و زوم می‌کنند.</p>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <select id="aliveReelStyleSelect" class="select-ctrl" style="flex:1;min-width:160px;">
+              <option value="filmstrip-slide">فیلم‌استریپ لغزنده (Filmstrip Slide)</option>
+              <option value="split-evidence">نمای مستند دو ستونه (Split Evidence)</option>
+              <option value="card-deck">دسته کارت تصویری (Card Deck)</option>
+              <option value="crossfade-kenburns">محو سینمایی کن‌برنز (Crossfade Ken Burns)</option>
+            </select>
+            <button id="btnAliveInsertReel" type="button" class="btn btn-amber">+ درج اسلاید ریل پادکست</button>
+          </div>
+        </div>
+
+        <div class="alive-tool-card">
+          <div class="alive-tool-head">
+            <strong>🎙️ درج اسلاید پادکست انگلیسی (Podcast Topic)</strong>
+            <span class="bilingual-sub">YouTube Podcast Topic Layout</span>
+          </div>
+          <p class="panel-hint">درج فوری قالب استاندارد کانال‌های پادکست یوتیوب (<code>podcast_topic</code>) با تیتر تحریریه، نکات شماره‌گذاری‌شده، آمار شمارشی از صفر و نوار صوتی.</p>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <select id="aliveTopicStyleSelect" class="select-ctrl" style="flex:1;min-width:160px;">
+              <option value="split-frame">نمای دو ستونه پادکست (Split Frame)</option>
+              <option value="backdrop-quote">نقل‌قول روی پس‌زمینه (Backdrop Quote)</option>
+              <option value="chapter-beat">شروع بخش پادکست (Chapter Beat)</option>
+            </select>
+            <button id="btnAliveInsertTopic" type="button" class="btn btn-amber">+ درج اسلاید پادکست</button>
+          </div>
+        </div>
+
+        <div class="alive-tool-card">
+          <div class="alive-tool-head">
+            <strong>🗂️ درج اسلاید پرونده مستند (Vox / Harris)</strong>
+            <span class="bilingual-sub">Documentary Evidence Spread</span>
+          </div>
+          <p class="panel-hint">درج قالب جدید <code>docu_evidence</code> با تصویر آرشیوی، عکس شواهد دوم، نقل‌قول هایلایت‌شده، آمار شاخص و نکات گام‌به‌گام.</p>
+          <button id="btnAliveInsertDocu" type="button" class="btn btn-amber">+ درج اسلاید پرونده مستند</button>
+        </div>
+
+        <div class="alive-tool-card">
+          <div class="alive-tool-head">
+            <strong>⏱️ همگام‌سازی مدت اسلاید با متن گفتار</strong>
+            <span class="bilingual-sub">Speech Timing Sync</span>
+          </div>
+          <p class="panel-hint">محاسبه دقیق مدت زمان هر اسلاید بر اساس تعداد کلمات تله‌پرامپتر (<code>say</code>) تا انیمیشن‌های آهسته و تصاویر لغزنده تا پایان صحبت شما ادامه یابند.</p>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <select id="aliveWpmSelect" class="select-ctrl" style="flex:1;min-width:150px;">
+              <option value="120">ریتم آرام پادکستی (120 WPM)</option>
+              <option value="135" selected>ریتم استاندارد یوتیوب (135 WPM)</option>
+              <option value="155">ریتم پرانرژی (155 WPM)</option>
+            </select>
+            <button id="btnAliveSyncSpeech" type="button" class="btn btn-ghost">همگام‌سازی همه اسلایدها</button>
+          </div>
+        </div>
+
+        <div class="alive-tool-card">
+          <div class="alive-tool-head">
+            <strong>🎬 قلاب آغازین، صفحهٔ پایان و کارت گوینده</strong>
+            <span class="bilingual-sub">Hook · End-Screen CTA · Lower-Third</span>
+          </div>
+          <p class="panel-hint">ابزارهای سریع کانال‌های یوتیوب: افزودن قلاب وایرال در اسلاید اول، اسلاید سابسکرایب انتهای ویدیو، و کارت معرفی گوینده روی فصل‌ها.</p>
+          <div class="alive-quick-row">
+            <button id="btnAliveInsertHook" type="button" class="btn btn-ghost">+ قلاب آغازین (Hook)</button>
+            <button id="btnAliveInsertEndScreen" type="button" class="btn btn-ghost">+ اسلاید پایان (End-Screen)</button>
+            <button id="btnAliveToggleLowerThirds" type="button" class="btn btn-amber">🎙️ معرفی گوینده روی فصل‌ها</button>
+          </div>
+        </div>
+
+        <div class="alive-tool-card">
+          <div class="alive-tool-head">
+            <strong>🎨 ظاهر کانال‌های مشهور یوتیوب (۱ کلیک)</strong>
+            <span class="bilingual-sub">Channel Broadcast Looks</span>
+          </div>
+          <p class="panel-hint">تغییر هماهنگ تم، کادر، بافت فیلم، نورپردازی و ریتم حرکت کل پروژه به سبک کانال‌های مرجع:</p>
+          <div class="alive-looks-grid">
+            <button type="button" class="btn btn-ghost alive-look-btn" data-look="vox-documentary">Vox / Johnny Harris</button>
+            <button type="button" class="btn btn-ghost alive-look-btn" data-look="magnates-noir">MagnatesMedia Noir</button>
+            <button type="button" class="btn btn-ghost alive-look-btn" data-look="ali-minimal">Ali Abdaal Minimal</button>
+            <button type="button" class="btn btn-ghost alive-look-btn" data-look="kurzgesagt-cosmos">Kurzgesagt Cosmos</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="alive-chapters-panel">
+        <div class="alive-tool-head">
+          <strong>📋 چپترهای آمادهٔ توضیحات یوتیوب (YouTube Chapters)</strong>
+          <button id="btnAliveCopyChapters" type="button" class="btn btn-sm btn-ghost">کپی چپترها</button>
+        </div>
+        <textarea id="aliveYoutubeChapters" class="text-area mono-num" rows="3" dir="ltr" readonly></textarea>
+      </div>
+
+      <div class="modal-actions between" style="padding-top:6px;border-top:1px solid var(--line);">
+        <span id="aliveToolsStatus" class="brand-sub"></span>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button id="btnAliveOpenStoryboard" type="button" class="btn btn-ghost">🎞️ نمای استوری‌بورد</button>
+          <button id="btnAliveLaunchPresenter" type="button" class="btn btn-primary">🖥️ شروع ارائه زنده تمام‌صفحه</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Visual Storyboard Wall Modal -->
+  <div id="storyboardModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="storyboardTitle">
+    <div class="modal-card modal-wide storyboard-modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="storyboardTitle">🎞️ استوری‌بورد تصویری پروژه (Visual Storyboard Wall)</h3>
+          <p id="storyboardSummary" class="modal-hint" style="margin:2px 0 0 0;"></p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <div id="storyboardActTabs" class="storyboard-tabs" role="tablist"></div>
+          <button id="btnCloseStoryboard" type="button" class="btn btn-sm btn-ghost">بستن ✕</button>
+        </div>
+      </div>
+      <div id="storyboardGrid" class="storyboard-grid"></div>
+    </div>
+  </div>
+
+  <!-- Live Fullscreen Presenter & Podcast Stage Overlay -->
+  <div id="livePresenterOverlay" class="presenter-overlay hidden" role="dialog" aria-modal="true" aria-label="حالت ارائه زنده / Live Presenter Mode">
+    <div id="presenterViewport" class="presenter-viewport">
+      <div id="presenterFrameBox" class="presenter-frame-box">
+        <iframe id="presenterStageFrame" src="about:blank" allow="autoplay" title="صحنه ارائه زنده"></iframe>
+      </div>
+      <div id="presenterBlackout" class="presenter-blackout hidden">
+        <span>صفحه سیاه موقت (برای بازگشت کلید B را بزنید)</span>
+      </div>
+      <div id="presenterLaserDot" class="presenter-laser-dot hidden" aria-hidden="true"></div>
+    </div>
+
+    <div id="presenterPrompterDrawer" class="presenter-prompter hidden">
+      <div class="presenter-prompter-head">
+        <span id="presenterSlideTitle">اسلاید ۱</span>
+        <span id="presenterSlideAct" class="mono-num"></span>
+      </div>
+      <div id="presenterPrompterText" class="presenter-prompter-body" dir="auto"></div>
+    </div>
+
+    <div class="presenter-hud">
+      <div class="presenter-hud-group">
+        <button id="btnPresPrev" type="button" class="btn btn-sm btn-ghost" title="اسلاید قبلی (←)">◀ قبلی</button>
+        <button id="btnPresPlay" type="button" class="btn btn-sm btn-primary" title="پخش / توقف (Space)">⏸ توقف</button>
+        <button id="btnPresNext" type="button" class="btn btn-sm btn-ghost" title="اسلاید بعدی (→)">بعدی ▶</button>
+        <span id="presenterCounter" class="presenter-counter mono-num" dir="ltr">1 / 1</span>
+      </div>
+      <div class="presenter-hud-group">
+        <button id="btnPresPrompter" type="button" class="btn btn-sm btn-amber" title="تله‌پرامپتر شناور (P)">📜 تله‌پرامپتر (P)</button>
+        <button id="btnPresLaser" type="button" class="btn btn-sm btn-ghost" title="پوینتر لیزری (L)">🔴 لیزر (L)</button>
+        <button id="btnPresBlackout" type="button" class="btn btn-sm btn-ghost" title="سیاه کردن صفحه (B)">⬛ خاموشی (B)</button>
+        <button id="btnPresExit" type="button" class="btn btn-sm btn-danger" title="خروج از ارائه زنده (Esc)">✕ خروج (Esc)</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     window.Stage = window.Stage || { themes: {}, defineTheme(t) { this.themes[t.name] = t; } };
   </script>
-  <script src="../themes/_list.js"></script>
-  <script src="../templates/_index.js"></script>
-  <script src="../stage/motion-tokens.js"></script>
-  <script src="../stage/fx.js"></script>
-  <script src="../stage/sfx.js"></script>
-  <script src="../stage/live-mic.js"></script>
-  <script src="./importer.js"></script>
+  <script src="../themes/_list.js?v=20261129b"></script>
+  <script src="../templates/_index.js?v=20261129b"></script>
+  <script src="../stage/motion-tokens.js?v=20261129b"></script>
+  <script src="../stage/fx.js?v=20261129b"></script>
+  <script src="../stage/sfx.js?v=20261129b"></script>
+  <script src="../stage/live-mic.js?v=20261129b"></script>
+  <script src="./importer.js?v=20261129b"></script>
   <script>
-    (window.THEME_FILES || []).forEach((f) => document.write('<script src="../themes/' + f + '"><\/script>'));
+    (window.THEME_FILES || []).forEach((f) => document.write('<script src="../themes/' + f + '?v=20261129b"><\/script>'));
   </script>
-  <script type="module" src="./editor.js"></script>
+  <script type="module" src="./editor.js?v=20261129b"></script>
 </body>
 </html>

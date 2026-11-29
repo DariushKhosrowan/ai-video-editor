@@ -25,6 +25,28 @@ import {
   buildYouTubeChaptersAndMetadata,
   smartAutoDirectScript,
 } from "/shared/smartStudioAlgorithms.js";
+import {
+  DEFAULT_EDITORIAL_MEDIA_CATALOG,
+  YOUTUBE_CHANNEL_LOOKS,
+  applyHostLowerThirdsToDeck,
+  applyLuxuryYouTuberPolish,
+  applySlowCinemaUpgrade,
+  applyYouTubeChannelLook,
+  autoEnrichSlidesWithMultiPhotoSequences,
+  autoIllustrateDeckWithBRoll,
+  collectSlideStoryPhotosList,
+  computeDeckAliveReport,
+  convertDeckToViralPodcastVideo,
+  countSpokenWords,
+  createDocuEvidenceSlidePreset,
+  createEndScreenCtaSlidePreset,
+  createPodcastReelSlidePreset,
+  createPodcastTopicSlidePreset,
+  createPodcastVideoSlidePreset,
+  createViralHookSlidePreset,
+  generateYouTubeChapters,
+  syncAllSlideDurationsToSpeech,
+} from "/shared/aliveStudioTools.js";
 
 const FORMAT_DIMS = {
   "16:9": { w: 1920, h: 1080 },
@@ -72,6 +94,10 @@ const state = {
   playStartedAt: 0,
   playFrom: 0,
   loadDebounce: null,
+  stageLoadSeq: 0,
+  stageLoadedOnce: false,
+  pendingAutoPlay: false,
+  pendingLoadAt: null,
   undoStack: [],
   redoStack: [],
   lastSnapshot: null,
@@ -93,6 +119,8 @@ const els = {
   btnNewProject: document.getElementById("btnNewProject"),
   btnImportProject: document.getElementById("btnImportProject"),
   btnProjectStyle: document.getElementById("btnProjectStyle"),
+  btnOpenAliveTools: document.getElementById("btnOpenAliveTools"),
+  btnOpenLivePresenter: document.getElementById("btnOpenLivePresenter"),
   btnOpenImporter: document.getElementById("btnOpenImporter"),
   btnRandomAll: document.getElementById("btnRandomAll"),
   btnLangToggle: document.getElementById("btnLangToggle"),
@@ -326,6 +354,7 @@ function buildStagePayload(slide, idx) {
   const projSeed = (state.data && Number(state.data.seed)) || 0;
   copy._seed = `${state.projectName || "demo"}:${projSeed}:${idx + 1}`;
   copy._num = idx + 1;
+  copy._totalSlides = (state.data && Array.isArray(state.data.slides)) ? state.data.slides.length : 0;
 
   if (state.data) {
     [
@@ -337,6 +366,8 @@ function buildStagePayload(slide, idx) {
       "stepDelay", "step_delay", "revealMode", "reveal_mode",
       "textMotion", "text_motion", "captionStyle", "caption_style", "brandKit",
       "camera", "cameraConfig", "ambience", "particles", "weather",
+      "reading_bar", "bg_dim", "bg_blur", "broll_style",
+      "film_grain", "luxury_sheen", "chapter_bar", "lower_third", "lowerThird", "podcast",
       "logo", "logo_motion", "logo_position", "logo_text", "livingStage", "motionCurve", "puppet",
     ].forEach((k) => {
       if (state.data[k] !== undefined && copy[k] === undefined) {
@@ -345,9 +376,38 @@ function buildStagePayload(slide, idx) {
     });
   }
 
-  ["image", "src", "bg_image", "before_image", "after_image", "avatar", "photo1", "photo2", "photo3", "photo4"].forEach((ik) => {
+  [
+    "image", "src", "bg_image", "before_image", "after_image", "avatar",
+    "cutaway_image", "evidence_photo", "secondary_photo",
+    "a_image", "b_image",
+    "photo1", "photo2", "photo3", "photo4", "photo5", "photo6",
+  ].forEach((ik) => {
     if (copy[ik]) copy[ik] = resolveImageUrl(copy[ik]);
   });
+  if (Array.isArray(copy.events)) {
+    copy.events = copy.events.map((ev) => (ev && typeof ev === "object"
+      ? {
+          ...ev,
+          ...(ev.image ? { image: resolveImageUrl(ev.image) } : {}),
+          ...(ev.photo ? { photo: resolveImageUrl(ev.photo) } : {}),
+        }
+      : ev));
+  }
+  if (Array.isArray(copy.cards)) {
+    copy.cards = copy.cards.map((c) => (c && typeof c === "object" && c.image
+      ? { ...c, image: resolveImageUrl(c.image) }
+      : c));
+  }
+  if (Array.isArray(copy.broll_images)) {
+    copy.broll_images = copy.broll_images
+      .map((item) => (typeof item === "string" ? resolveImageUrl(item) : (item && item.src ? { ...item, src: resolveImageUrl(item.src) } : item)))
+      .filter(Boolean);
+  } else if (typeof copy.broll_images === "string" && copy.broll_images.trim()) {
+    copy.broll_images = copy.broll_images
+      .split(/\r?\n|,/)
+      .map((x) => resolveImageUrl(x.trim()))
+      .filter(Boolean);
+  }
   if (copy.livingStage && typeof copy.livingStage === "object" && copy.livingStage.bgImage) {
     copy.livingStage.bgImage = resolveImageUrl(copy.livingStage.bgImage);
   }
@@ -394,7 +454,7 @@ function resizeStage() {
   els.stageFrame.style.transform = `scale(${scale})`;
 }
 
-function stopClock() {
+function stopClock(syncFrame = true) {
   state.playing = false;
   clearInterval(state.playTimer);
   state.playTimer = null;
@@ -402,7 +462,7 @@ function stopClock() {
     try { state.previewAudio.pause(); } catch (_) {}
   }
   els.btnPlayPause.textContent = "▶ پخش";
-  if (els.stageFrame.contentWindow) {
+  if (syncFrame && els.stageFrame.contentWindow) {
     els.stageFrame.contentWindow.postMessage({ cmd: "seek", t: state.currentTime, fireSfx: false }, "*");
   }
 }
@@ -494,10 +554,14 @@ function reloadStage(autoPlay = true, atSec = null) {
   els.sayDurChip.textContent = sayEst ? `گفتار: ${fa(sayEst)}ث` : "گفتار: —";
 
   if (layout === "CAM" || !els.stageFrame.contentWindow) {
+    stopClock(false);
     state.pendingAutoPlay = false;
     return;
   }
+  stopClock(false);
+  const seq = ++state.stageLoadSeq;
   state.pendingAutoPlay = Boolean(autoPlay);
+  state.pendingLoadAt = autoPlay ? 0 : (atSec ?? state.currentTime);
   const payload = buildStagePayload(slide, state.activeIndex);
   const slideFps = (payload.puppet && payload.puppet.performance && payload.puppet.performance.fps) || state.fps || 30;
   const effectiveFps = slideFps === 60 ? 60 : state.fps;
@@ -508,6 +572,7 @@ function reloadStage(autoPlay = true, atSec = null) {
   }
   els.stageFrame.contentWindow.postMessage({
     cmd: "load",
+    loadSeq: seq,
     slide: payload,
     theme: resolvedThemeName(),
     format: fmt,
@@ -516,7 +581,8 @@ function reloadStage(autoPlay = true, atSec = null) {
     liveLoop: state.livingLoop,
     sfxMuted: state.sfxMuted,
     sfxVolume: state.sfxVolume,
-    at: autoPlay ? null : (atSec ?? state.currentTime),
+    autoPlay: Boolean(autoPlay),
+    at: autoPlay ? null : state.pendingLoadAt,
   }, "*");
 }
 
@@ -528,8 +594,11 @@ function scheduleReload(autoPlay = false) {
 }
 
 window.addEventListener("message", (ev) => {
+  if (els.stageFrame && ev.source !== els.stageFrame.contentWindow) return;
   const d = ev.data || {};
   if (d.cmd === "loaded" && d.info) {
+    state.stageLoadedOnce = true;
+    if (d.loadSeq != null && d.loadSeq !== state.stageLoadSeq) return;
     state.duration = Number(d.info.duration || 6);
     state.fx = d.info.fx || {};
     state.camOverlap = Array.isArray(d.cam) ? d.cam : [];
@@ -546,11 +615,12 @@ window.addEventListener("message", (ev) => {
       els.camStatusChip.className = "status-chip ok";
     }
 
-    if (state.playing || state.pendingAutoPlay) {
+    if (state.pendingAutoPlay) {
       state.pendingAutoPlay = false;
       startClock(0, false);
     } else {
-      state.currentTime = Math.min(state.currentTime, state.duration);
+      const targetT = state.pendingLoadAt != null ? state.pendingLoadAt : state.currentTime;
+      state.currentTime = Math.min(targetT, state.duration);
       updateTimeUI();
     }
   } else if (d.cmd === "mascotTelemetry" && d.state) {
@@ -748,6 +818,18 @@ function renderSlidesList() {
       ? `<span class="slide-rec-chip mono-num" dir="ltr" title="دارای ضبط فعال">● ${formatClockTime(activeTake.effectiveSec ?? activeTake.durationSec ?? 0)}</span>`
       : "";
 
+    const storyPhotos = collectSlideStoryPhotosList(s);
+    const thumbUrls = storyPhotos.slice(0, 4).map((raw) => resolveImageUrl(raw)).filter(Boolean);
+    const slideDurSec = Math.round(Number(s.duration) || 12);
+    const sceneChipHtml = storyPhotos.length > 0
+      ? `<span class="slide-scene-chip mono-num" dir="ltr" title="${storyPhotos.length} تصویر مرتبط در این اسلاید">${storyPhotos.length} ${storyPhotos.length === 1 ? "PHOTO" : "SCENES"} · ${slideDurSec}s</span>`
+      : `<span class="slide-scene-chip is-empty mono-num" dir="ltr">${slideDurSec}s</span>`;
+    const filmstripHtml = thumbUrls.length > 0
+      ? `<div class="slide-card-thumbs" data-photo-count="${storyPhotos.length}">
+          ${thumbUrls.map((u, ti) => `<div class="slide-thumb-cell"><img src="${u}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="slide-thumb-idx mono-num">${ti + 1}</span></div>`).join("")}
+        </div>`
+      : "";
+
     card.innerHTML = `
       <div class="slide-card-top">
         <div class="slide-meta">
@@ -756,10 +838,12 @@ function renderSlidesList() {
         </div>
         <div style="display:flex;align-items:center;gap:4px">
           ${recBadgeHtml}
+          ${sceneChipHtml}
           <span class="slide-layout-pill">${String(s.layout || "SLIDE").toUpperCase()}</span>
         </div>
       </div>
       <div class="slide-title-preview">${cleanTitle}</div>
+      ${filmstripHtml}
       <div class="slide-actions">
         <button type="button" class="icon-btn" data-act="up" ${idx === 0 ? "disabled" : ""} title="بالا">▲</button>
         <button type="button" class="icon-btn" data-act="down" ${idx === slides.length - 1 ? "disabled" : ""} title="پایین">▼</button>
@@ -1136,6 +1220,267 @@ function renderLivingAndAudioTab(container, slide) {
   });
   secLive.appendChild(applyAllBtn);
   container.appendChild(secLive);
+
+  // Cinematic Sliding B-Roll Backdrop & Progress Ribbon Section
+  const secBroll = document.createElement("div");
+  secBroll.className = "inspector-section";
+  secBroll.innerHTML = `
+    <div class="section-title">
+      <span>پس‌زمینهٔ تصویری و B-Roll لغزنده</span>
+      <span class="bilingual-sub">Sliding B-Roll &amp; Progress</span>
+    </div>
+    <p class="panel-hint">چند تصویر مستند اضافه کنید تا همزمان با صحبت شما در پس‌زمینهٔ این اسلاید به آرامی لغزش و محو شوند.</p>
+  `;
+
+  const currentBroll = Array.isArray(slide.broll_images)
+    ? slide.broll_images.slice()
+    : (typeof slide.broll_images === "string"
+      ? slide.broll_images.split(/\r?\n|,/).map((x) => x.trim()).filter(Boolean)
+      : (slide.bg_image ? [slide.bg_image] : []));
+
+  const brollListEl = document.createElement("div");
+  brollListEl.className = "broll-list";
+  if (currentBroll.length === 0) {
+    const emp = document.createElement("div");
+    emp.className = "panel-hint";
+    emp.textContent = "هنوز تصویری برای پس‌زمینهٔ این اسلاید انتخاب نشده است.";
+    brollListEl.appendChild(emp);
+  } else {
+    currentBroll.forEach((srcVal, bIdx) => {
+      const row = document.createElement("div");
+      row.className = "broll-item-row";
+      const thumb = document.createElement("img");
+      thumb.src = resolveImageUrl(srcVal);
+      thumb.alt = "";
+      const lbl = document.createElement("span");
+      lbl.className = "broll-item-name";
+      lbl.textContent = String(srcVal);
+      const rm = document.createElement("button");
+      rm.type = "button";
+      rm.className = "btn btn-sm btn-ghost";
+      rm.textContent = "✕";
+      rm.title = "حذف این تصویر";
+      rm.addEventListener("click", () => {
+        const nextList = currentBroll.filter((_, i) => i !== bIdx);
+        if (nextList.length === 0) {
+          delete slide.broll_images;
+          delete slide.bg_image;
+        } else if (nextList.length === 1) {
+          delete slide.broll_images;
+          slide.bg_image = nextList[0];
+        } else {
+          delete slide.bg_image;
+          slide.broll_images = nextList;
+        }
+        setDirty(true);
+        renderLivingAndAudioTab(container, slide);
+        reloadStage(true);
+      });
+      row.appendChild(thumb);
+      row.appendChild(lbl);
+      row.appendChild(rm);
+      brollListEl.appendChild(row);
+    });
+  }
+  secBroll.appendChild(brollListEl);
+
+  const addBrollRow = document.createElement("div");
+  addBrollRow.style.display = "flex";
+  addBrollRow.style.gap = "6px";
+  const brollPickSel = document.createElement("select");
+  brollPickSel.className = "select-ctrl";
+  brollPickSel.style.flex = "1";
+  [
+    { value: "", label: "انتخاب تصویر برای افزودن به B-Roll..." },
+    ...(state.images || []).map((im) => ({ value: im, label: `📁 ${im}` })),
+    ...(state.starterAssets || []).map((a) => ({ value: a.url, label: `✨ ${a.label}` })),
+  ].forEach((optItem) => {
+    const o = document.createElement("option");
+    o.value = optItem.value;
+    o.textContent = optItem.label;
+    brollPickSel.appendChild(o);
+  });
+  const addBrollBtn = document.createElement("button");
+  addBrollBtn.type = "button";
+  addBrollBtn.className = "btn btn-sm btn-amber";
+  addBrollBtn.textContent = "+ افزودن";
+  addBrollBtn.addEventListener("click", () => {
+    const chosen = brollPickSel.value;
+    if (!chosen) return;
+    const nextList = [...currentBroll, chosen];
+    if (nextList.length === 1) {
+      slide.bg_image = nextList[0];
+      delete slide.broll_images;
+    } else {
+      slide.broll_images = nextList;
+      delete slide.bg_image;
+    }
+    setDirty(true);
+    renderLivingAndAudioTab(container, slide);
+    reloadStage(true);
+  });
+  addBrollRow.appendChild(brollPickSel);
+  addBrollRow.appendChild(addBrollBtn);
+  secBroll.appendChild(addBrollRow);
+
+  const dimRow = document.createElement("label");
+  dimRow.className = "slider-row";
+  const dimCurrent = Number(slide.bg_dim ?? (state.data && state.data.bg_dim) ?? 0.66);
+  dimRow.innerHTML = `<span>تیرگی پس‌زمینه برای خوانایی متن: <strong class="mono-num">${Math.round(dimCurrent * 100)}%</strong></span>`;
+  const dimInp = document.createElement("input");
+  dimInp.type = "range";
+  dimInp.min = "0.2";
+  dimInp.max = "0.9";
+  dimInp.step = "0.02";
+  dimInp.value = String(dimCurrent);
+  dimInp.addEventListener("input", () => {
+    slide.bg_dim = parseFloat(dimInp.value);
+    dimRow.querySelector("strong").textContent = `${Math.round(slide.bg_dim * 100)}%`;
+    setDirty(true);
+    scheduleReload(false);
+  });
+  dimRow.appendChild(dimInp);
+  secBroll.appendChild(dimRow);
+
+  const blurRow = document.createElement("label");
+  blurRow.className = "slider-row";
+  const blurCurrent = Number(slide.bg_blur ?? (state.data && state.data.bg_blur) ?? 1.6);
+  blurRow.innerHTML = `<span>عمق محو تصویر پس‌زمینه: <strong class="mono-num">${blurCurrent.toFixed(1)} px</strong></span>`;
+  const blurInp = document.createElement("input");
+  blurInp.type = "range";
+  blurInp.min = "0";
+  blurInp.max = "12";
+  blurInp.step = "0.4";
+  blurInp.value = String(blurCurrent);
+  blurInp.addEventListener("input", () => {
+    slide.bg_blur = parseFloat(blurInp.value);
+    blurRow.querySelector("strong").textContent = `${slide.bg_blur.toFixed(1)} px`;
+    setDirty(true);
+    scheduleReload(false);
+  });
+  blurRow.appendChild(blurInp);
+  secBroll.appendChild(blurRow);
+
+  const rbToggle = document.createElement("label");
+  rbToggle.className = "toggle-chip";
+  const rbChk = document.createElement("input");
+  rbChk.type = "checkbox";
+  rbChk.checked = Boolean(slide.reading_bar ?? (state.data && state.data.reading_bar));
+  rbChk.addEventListener("change", () => {
+    slide.reading_bar = rbChk.checked;
+    setDirty(true);
+    reloadStage(true);
+  });
+  rbToggle.appendChild(rbChk);
+  const rbSpan = document.createElement("span");
+  rbSpan.textContent = "نمایش نوار پیشرفت سینمایی پایین صحنه (Reading Bar)";
+  rbToggle.appendChild(rbSpan);
+  secBroll.appendChild(rbToggle);
+
+  // Luxury Cinema Switches (35mm Film Grain, Optical Gold Sheen, Top Chapter Rail)
+  const makeCinemaSwitch = (propKey, labelText) => {
+    const lbl = document.createElement("label");
+    lbl.className = "toggle-chip";
+    const chk = document.createElement("input");
+    chk.type = "checkbox";
+    chk.checked = Boolean(slide[propKey] ?? (state.data && state.data[propKey]));
+    chk.addEventListener("change", () => {
+      slide[propKey] = chk.checked;
+      setDirty(true);
+      reloadStage(true);
+    });
+    const sp = document.createElement("span");
+    sp.textContent = labelText;
+    lbl.append(chk, sp);
+    return lbl;
+  };
+  secBroll.appendChild(makeCinemaSwitch("film_grain", "بافت فیلم ۳۵ میلی‌متری (35mm Film Grain)"));
+  secBroll.appendChild(makeCinemaSwitch("luxury_sheen", "انعکاس نور طلایی روی کارت‌ها (Luxury Optical Sheen)"));
+  secBroll.appendChild(makeCinemaSwitch("chapter_bar", "نوار سرفصل فصل/اسلاید در بالای صحنه (Chapter Rail)"));
+  secBroll.appendChild(makeCinemaSwitch("lower_third", "کارت معرفی گوینده در پایین صحنه (Broadcast Lower-Third)"));
+
+  const brollStyleRow = document.createElement("div");
+  brollStyleRow.className = "field-group";
+  brollStyleRow.style.marginTop = "8px";
+  brollStyleRow.innerHTML = `<div class="field-label-row"><strong>حرکت تصاویر چندگانه پس‌زمینه (B-Roll Motion)</strong></div>`;
+  const brollStyleSel = document.createElement("select");
+  brollStyleSel.className = "select-ctrl";
+  [
+    { value: "crossfade-slide", label: "محو و لغزش کن‌برنز (Crossfade Slide)" },
+    { value: "crossfade", label: "محو نرم کلاسیک (Soft Crossfade)" },
+  ].forEach((optItem) => {
+    const o = document.createElement("option");
+    o.value = optItem.value;
+    o.textContent = optItem.label;
+    brollStyleSel.appendChild(o);
+  });
+  brollStyleSel.value = slide.broll_style || (state.data && state.data.broll_style) || "crossfade-slide";
+  brollStyleSel.addEventListener("change", () => {
+    slide.broll_style = brollStyleSel.value;
+    setDirty(true);
+    reloadStage(true);
+  });
+  brollStyleRow.appendChild(brollStyleSel);
+  secBroll.appendChild(brollStyleRow);
+
+  // Floating B-Roll Cutaway Photo (SCAM-safe above camera box on 16:9)
+  const cutGroup = document.createElement("div");
+  cutGroup.className = "field-group";
+  cutGroup.style.marginTop = "10px";
+  cutGroup.innerHTML = `<div class="field-label-row"><strong>تصویر کات‌اوی شناور بالای دوربین (Floating B-Roll Cutaway)</strong></div>`;
+  const cutSel = document.createElement("select");
+  cutSel.className = "select-ctrl";
+  [
+    { value: "", label: "بدون کات‌اوی شناور (Off)" },
+    ...(state.images || []).map((im) => ({ value: im, label: `📁 ${im}` })),
+    ...(state.starterAssets || []).map((a) => ({ value: a.url, label: `✨ ${a.label}` })),
+  ].forEach((optItem) => {
+    const o = document.createElement("option");
+    o.value = optItem.value;
+    o.textContent = optItem.label;
+    cutSel.appendChild(o);
+  });
+  cutSel.value = slide.cutaway_image || "";
+  cutSel.addEventListener("change", () => {
+    if (!cutSel.value) delete slide.cutaway_image;
+    else slide.cutaway_image = cutSel.value;
+    setDirty(true);
+    reloadStage(true);
+  });
+  cutGroup.appendChild(cutSel);
+
+  const cutCapInp = document.createElement("input");
+  cutCapInp.type = "text";
+  cutCapInp.className = "text-input";
+  cutCapInp.placeholder = "توضیح کوتاه زیر عکس کات‌اوی (Cutaway Caption)...";
+  cutCapInp.value = slide.cutaway_caption || "";
+  cutCapInp.addEventListener("input", () => {
+    if (!cutCapInp.value.trim()) delete slide.cutaway_caption;
+    else slide.cutaway_caption = cutCapInp.value;
+    setDirty(true);
+    scheduleReload(false);
+  });
+  cutGroup.appendChild(cutCapInp);
+
+  const calloutInp = document.createElement("input");
+  calloutInp.type = "text";
+  calloutInp.className = "text-input";
+  calloutInp.placeholder = "یادداشت شواهد میان‌اسلاید (Mid-Slide Callout Note)...";
+  calloutInp.value = typeof slide.callout === "string"
+    ? slide.callout
+    : (slide.callout && slide.callout.text ? slide.callout.text : "");
+  calloutInp.addEventListener("input", () => {
+    const v = calloutInp.value.trim();
+    if (!v) delete slide.callout;
+    else if (slide.callout && typeof slide.callout === "object") slide.callout.text = v;
+    else slide.callout = { label: "NOTE", text: v };
+    setDirty(true);
+    scheduleReload(false);
+  });
+  cutGroup.appendChild(calloutInp);
+  secBroll.appendChild(cutGroup);
+
+  container.appendChild(secBroll);
 
   // Audio & SFX Section
   const secSfx = document.createElement("div");
@@ -2639,7 +2984,7 @@ function openStyleModal() {
   els.projLivingIntensitySelect.value = ls.intensity || "podcast";
   const pod = state.data.podcast || {};
   els.projPodcastHost.value = pod.host || "";
-  els.projPodcastShow.value = pod.showTitle || "";
+  els.projPodcastShow.value = pod.showTitle || pod.show || "";
   els.projLogoTextInput.value = state.data.logo_text || "";
   els.styleModal.classList.remove("hidden");
 }
@@ -2693,7 +3038,7 @@ function applyStyleModal() {
   const host = els.projPodcastHost.value.trim();
   const showTitle = els.projPodcastShow.value.trim();
   if (host || showTitle) {
-    state.data.podcast = { host, showTitle };
+    state.data.podcast = { host, show: showTitle, showTitle };
   }
 
   const imgVal = els.projLogoImageSelect.value;
@@ -3288,7 +3633,9 @@ if (els.chkPuppetDebug) {
 els.chkCamGuide.addEventListener("change", () => reloadStage(false, state.currentTime));
 els.chkLivingLoop.addEventListener("change", () => {
   state.livingLoop = els.chkLivingLoop.checked;
-  reloadStage(true);
+  if (state.playing && els.stageFrame.contentWindow) {
+    els.stageFrame.contentWindow.postMessage({ cmd: "play", from: state.currentTime, liveLoop: state.livingLoop }, "*");
+  }
 });
 
 els.btnSfxMute.addEventListener("click", () => {
@@ -3575,7 +3922,7 @@ if (els.btnConfirmProjectImport) {
 }
 
 els.stageFrame.addEventListener("load", () => {
-  if (activeSlide()) reloadStage(true);
+  if (activeSlide() && !state.stageLoadedOnce) reloadStage(true);
 });
 
 window.addEventListener("resize", resizeStage);
@@ -3882,6 +4229,726 @@ els.btnCopyAiPromptSpec?.addEventListener("click", copyAiPromptSpec);
 els.btnLoadSampleSpec?.addEventListener("click", loadSampleSpec);
 els.btnApplyCodeSpec?.addEventListener("click", applyCodeSpec);
 els.codeSpecTextarea?.addEventListener("input", updateCodeSpecLineCount);
+
+/* ---------------------------------------------------------------- Alive Podcast Tools Modal & Visual Storyboard Wall */
+const aliveEls = {
+  modal: document.getElementById("aliveToolsModal"),
+  btnClose: document.getElementById("btnCloseAliveTools"),
+  reportGrid: document.getElementById("aliveReportGrid"),
+  btnLuxuryPolish: document.getElementById("btnAliveLuxuryPolish"),
+  btnSlowUpgrade: document.getElementById("btnAliveSlowUpgrade"),
+  chkOverwrite: document.getElementById("chkAliveOverwritePhotos"),
+  btnEnrich4Photos: document.getElementById("btnAliveEnrich4Photos"),
+  btnAutoIllustrate: document.getElementById("btnAliveAutoIllustrate"),
+  btnConvertToViralVideo: document.getElementById("btnAliveConvertToViralVideo"),
+  videoStyleSelect: document.getElementById("aliveVideoStyleSelect"),
+  btnInsertPodcastVideo: document.getElementById("btnAliveInsertPodcastVideo"),
+  reelStyleSelect: document.getElementById("aliveReelStyleSelect"),
+  btnInsertReel: document.getElementById("btnAliveInsertReel"),
+  topicStyleSelect: document.getElementById("aliveTopicStyleSelect"),
+  btnInsertTopic: document.getElementById("btnAliveInsertTopic"),
+  btnInsertDocu: document.getElementById("btnAliveInsertDocu"),
+  wpmSelect: document.getElementById("aliveWpmSelect"),
+  btnSyncSpeech: document.getElementById("btnAliveSyncSpeech"),
+  chaptersBox: document.getElementById("aliveYoutubeChapters"),
+  btnCopyChapters: document.getElementById("btnAliveCopyChapters"),
+  btnInsertHook: document.getElementById("btnAliveInsertHook"),
+  btnInsertEndScreen: document.getElementById("btnAliveInsertEndScreen"),
+  btnToggleLowerThirds: document.getElementById("btnAliveToggleLowerThirds"),
+  status: document.getElementById("aliveToolsStatus"),
+  btnOpenStoryboard: document.getElementById("btnAliveOpenStoryboard"),
+  btnLaunchPresenter: document.getElementById("btnAliveLaunchPresenter"),
+};
+
+function renderAliveReport() {
+  if (!aliveEls.reportGrid || !state.data) return;
+  const r = computeDeckAliveReport(state.data);
+  const mins = Math.floor(r.totalDurationSec / 60);
+  const secs = String(r.totalDurationSec % 60).padStart(2, "0");
+  const luxBadges = [
+    r.filmGrainEnabled ? "35mm" : null,
+    r.luxurySheenEnabled ? "Sheen" : null,
+    r.chapterBarEnabled ? "Chapters" : null,
+  ].filter(Boolean).join(" · ");
+  const hookCheckLabel = r.hasEarlyRealityHook
+    ? `قلاب ${r.openingDurationSec}s متصل به مخاطب ✓`
+    : `⚠️ قلاب ${r.openingDurationSec}s (نیاز به ربط سریع‌تر)`;
+  aliveEls.reportGrid.innerHTML = `
+    <div class="alive-metric-box">
+      <span class="metric-val mono-num" dir="ltr">${mins}:${secs}</span>
+      <span class="metric-lbl">مدت کل روایت (${r.totalSlides} اسلاید)</span>
+    </div>
+    <div class="alive-metric-box">
+      <span class="metric-val mono-num" dir="ltr">${r.photoPct}%</span>
+      <span class="metric-lbl">پوشش تصویری (${r.withPhotos} از ${r.totalSlides})</span>
+    </div>
+    <div class="alive-metric-box">
+      <span class="metric-val mono-num" dir="ltr">${r.multiPhotoReels} / ${r.cutawayCount}</span>
+      <span class="metric-lbl">چندتصویری لغزنده / کات‌اوی شناور</span>
+    </div>
+    <div class="alive-metric-box">
+      <span class="metric-val">${r.slowActive ? "سینمایی آهسته ✓" : "استاندارد"}</span>
+      <span class="metric-lbl">${hookCheckLabel}${luxBadges ? ` · ${luxBadges}` : ""}</span>
+    </div>
+  `;
+  if (aliveEls.chaptersBox) {
+    const yt = generateYouTubeChapters(state.data);
+    aliveEls.chaptersBox.value = yt.text || "00:00 Intro";
+  }
+}
+
+function openAliveToolsModal() {
+  if (!aliveEls.modal) return;
+  renderAliveReport();
+  if (aliveEls.status) aliveEls.status.textContent = "";
+  aliveEls.modal.classList.remove("hidden");
+}
+
+function buildActiveMediaCatalog() {
+  const projItems = (state.images || []).map((fname) => ({
+    url: fname,
+    tags: fname.replace(/\.[^.]+$/, "").split(/[-_\s]+/).filter(Boolean),
+    label: fname,
+  }));
+  return [...projItems, ...DEFAULT_EDITORIAL_MEDIA_CATALOG];
+}
+
+els.btnOpenAliveTools?.addEventListener("click", openAliveToolsModal);
+aliveEls.btnClose?.addEventListener("click", () => aliveEls.modal?.classList.add("hidden"));
+aliveEls.modal?.addEventListener("click", (ev) => {
+  if (ev.target === aliveEls.modal) aliveEls.modal.classList.add("hidden");
+});
+
+aliveEls.btnLuxuryPolish?.addEventListener("click", () => {
+  if (!state.data) return;
+  const res = applyLuxuryYouTuberPolish(state.data, buildActiveMediaCatalog(), {
+    wpm: Number(aliveEls.wpmSelect?.value) || 135,
+    overwriteImages: Boolean(aliveEls.chkOverwrite?.checked),
+  });
+  state.data = res.data;
+  setDirty(true);
+  renderSlidesList();
+  renderInspector();
+  renderAliveReport();
+  reloadStage(true);
+  if (aliveEls.status) {
+    aliveEls.status.textContent = `✅ پکیج لوکس یوتیوبر اعمال شد (${res.cutawayAdded} کات‌اوی شناور + فیلم ۳۵ میلی‌متری + سرفصل بالا).`;
+  }
+  setStatus("پکیج لوکس یوتیوبر روی کل پروژه اعمال شد ✓");
+});
+
+aliveEls.btnSlowUpgrade?.addEventListener("click", () => {
+  if (!state.data) return;
+  state.data = applySlowCinemaUpgrade(state.data, {
+    motionPersonality: "cinema-podcast",
+    motionPace: "slow-step",
+    camera: "live-filming",
+    particles: "studio-dust",
+    reading_bar: true,
+    syncSpeech: true,
+    wpm: Number(aliveEls.wpmSelect?.value) || 135,
+  });
+  setDirty(true);
+  renderSlidesList();
+  renderInspector();
+  renderAliveReport();
+  reloadStage(true);
+  if (aliveEls.status) aliveEls.status.textContent = "✅ کل پروژه به سبک سینمایی آهسته و زنده ارتقا یافت.";
+  setStatus("پروژه به سبک سینمایی آهسته پادکستی ارتقا یافت ✓");
+});
+
+aliveEls.btnConvertToViralVideo?.addEventListener("click", () => {
+  if (!state.data) return;
+  const overwrite = Boolean(aliveEls.chkOverwrite?.checked);
+  const res = convertDeckToViralPodcastVideo(state.data, buildActiveMediaCatalog(), {
+    overwriteImages: overwrite,
+  });
+  state.data = res.data;
+  setDirty(true);
+  renderSlidesList();
+  renderInspector();
+  renderAliveReport();
+  reloadStage(true);
+  if (aliveEls.status) {
+    aliveEls.status.textContent = `✅ ${res.convertedCount} اسلاید به ویدیوی تمام‌صفحه پادکست وایرال (podcast_video) با زیرنویس زنده کلمه‌به‌کلمه و ۴ شات دوربین تبدیل شد.`;
+  }
+  setStatus(`کل پروژه به ویدیوی تمام‌صفحه پادکست وایرال تبدیل شد ✓`);
+});
+
+aliveEls.btnInsertPodcastVideo?.addEventListener("click", () => {
+  if (!state.data) return;
+  if (!Array.isArray(state.data.slides)) state.data.slides = [];
+  const isEnTheme = state.data.theme === "english-convey" || state.lang === "en";
+  const newSlide = createPodcastVideoSlidePreset({
+    lang: isEnTheme ? "en" : "fa",
+    videoStyle: aliveEls.videoStyleSelect?.value || "cinema-broll",
+  });
+  const insertAt = Math.min(state.data.slides.length, state.activeIndex + 1);
+  state.data.slides.splice(insertAt, 0, newSlide);
+  state.activeIndex = insertAt;
+  setDirty(true);
+  renderSlidesList();
+  renderInspector();
+  renderAliveReport();
+  reloadStage(true);
+  if (aliveEls.status) aliveEls.status.textContent = `✅ صحنه ویدیوی تمام‌صفحه پادکست (podcast_video) در جایگاه ${insertAt + 1} اضافه شد.`;
+  setStatus("صحنه ویدیوی تمام‌صفحه پادکست اضافه شد ✓");
+});
+
+aliveEls.btnEnrich4Photos?.addEventListener("click", () => {
+  if (!state.data) return;
+  const overwrite = Boolean(aliveEls.chkOverwrite?.checked);
+  const res = autoEnrichSlidesWithMultiPhotoSequences(state.data, buildActiveMediaCatalog(), { overwrite });
+  state.data = res.data;
+  setDirty(true);
+  renderSlidesList();
+  renderInspector();
+  renderAliveReport();
+  reloadStage(true);
+  if (aliveEls.status) aliveEls.status.textContent = `✅ سکانس ۴ تصویری روایی روی ${res.enrichedCount} اسلاید تنظیم شد.`;
+  setStatus(`سکانس ۴ تصویری روایی روی ${res.enrichedCount} اسلاید اعمال شد ✓`);
+});
+
+aliveEls.btnAutoIllustrate?.addEventListener("click", () => {
+  if (!state.data) return;
+  const overwrite = Boolean(aliveEls.chkOverwrite?.checked);
+  const res = autoIllustrateDeckWithBRoll(state.data, buildActiveMediaCatalog(), { overwrite, multiPhoto: true });
+  state.data = res.data;
+  setDirty(true);
+  renderSlidesList();
+  renderInspector();
+  renderAliveReport();
+  reloadStage(true);
+  if (aliveEls.status) aliveEls.status.textContent = `✅ تصاویر B-Roll به ${res.illustratedCount} اسلاید اضافه شد.`;
+  setStatus(`تصاویر مستند B-Roll روی ${res.illustratedCount} اسلاید تنظیم شد ✓`);
+});
+
+aliveEls.btnSyncSpeech?.addEventListener("click", () => {
+  if (!state.data) return;
+  const wpm = Number(aliveEls.wpmSelect?.value) || 135;
+  const res = syncAllSlideDurationsToSpeech(state.data, wpm);
+  state.data = res.data;
+  setDirty(true);
+  renderSlidesList();
+  renderInspector();
+  renderAliveReport();
+  reloadStage(true);
+  if (aliveEls.status) aliveEls.status.textContent = `✅ زمان‌بندی ${res.updatedCount} اسلاید با سرعت ${wpm} کلمه در دقیقه همگام شد.`;
+  setStatus("مدت زمان تمام اسلایدها با متن گفتار همگام شد ✓");
+});
+
+aliveEls.btnInsertReel?.addEventListener("click", () => {
+  if (!state.data) return;
+  if (!Array.isArray(state.data.slides)) state.data.slides = [];
+  const isEnTheme = state.data.theme === "english-convey" || state.lang === "en";
+  const projPhotos = (state.images || []).slice(0, 4);
+  const presetPhotos = projPhotos.length >= 2
+    ? projPhotos
+    : ["/assets/cafe-friends.jpg", "/assets/couple-dinner.jpg", "/assets/theater-stage.jpg", "/assets/calm-coffee.jpg"];
+  const newSlide = createPodcastReelSlidePreset({
+    lang: isEnTheme ? "en" : "fa",
+    reelStyle: aliveEls.reelStyleSelect?.value || "filmstrip-slide",
+    photos: presetPhotos,
+  });
+  const insertAt = Math.min(state.data.slides.length, state.activeIndex + 1);
+  state.data.slides.splice(insertAt, 0, newSlide);
+  state.activeIndex = insertAt;
+  setDirty(true);
+  renderSlidesList();
+  renderInspector();
+  renderAliveReport();
+  reloadStage(true);
+  if (aliveEls.status) aliveEls.status.textContent = `✅ اسلاید ریل تصاویر لغزنده در جایگاه ${insertAt + 1} اضافه شد.`;
+  setStatus("اسلاید تصاویر لغزنده پادکستی اضافه شد ✓");
+});
+
+aliveEls.btnInsertTopic?.addEventListener("click", () => {
+  if (!state.data) return;
+  if (!Array.isArray(state.data.slides)) state.data.slides = [];
+  const isEnTheme = state.data.theme === "english-convey" || state.lang === "en";
+  const newSlide = createPodcastTopicSlidePreset({
+    lang: isEnTheme ? "en" : "fa",
+    podcastStyle: aliveEls.topicStyleSelect?.value || "split-frame",
+  });
+  const insertAt = Math.min(state.data.slides.length, state.activeIndex + 1);
+  state.data.slides.splice(insertAt, 0, newSlide);
+  state.activeIndex = insertAt;
+  setDirty(true);
+  renderSlidesList();
+  renderInspector();
+  renderAliveReport();
+  reloadStage(true);
+  if (aliveEls.status) aliveEls.status.textContent = `✅ اسلاید پادکست (podcast_topic) در جایگاه ${insertAt + 1} اضافه شد.`;
+  setStatus("اسلاید پادکست یوتیوب اضافه شد ✓");
+});
+
+aliveEls.btnInsertDocu?.addEventListener("click", () => {
+  if (!state.data) return;
+  if (!Array.isArray(state.data.slides)) state.data.slides = [];
+  const isEnTheme = state.data.theme === "english-convey" || state.lang === "en";
+  const newSlide = createDocuEvidenceSlidePreset({ lang: isEnTheme ? "en" : "fa" });
+  const insertAt = Math.min(state.data.slides.length, state.activeIndex + 1);
+  state.data.slides.splice(insertAt, 0, newSlide);
+  state.activeIndex = insertAt;
+  setDirty(true);
+  renderSlidesList();
+  renderInspector();
+  renderAliveReport();
+  reloadStage(true);
+  if (aliveEls.status) aliveEls.status.textContent = `✅ اسلاید پرونده مستند (docu_evidence) در جایگاه ${insertAt + 1} اضافه شد.`;
+  setStatus("اسلاید پرونده مستند اضافه شد ✓");
+});
+
+aliveEls.btnCopyChapters?.addEventListener("click", async () => {
+  const txt = aliveEls.chaptersBox?.value || "";
+  if (!txt) return;
+  try {
+    await navigator.clipboard.writeText(txt);
+    if (aliveEls.status) aliveEls.status.textContent = "✅ چپترهای یوتیوب در کلیپ‌بورد کپی شد.";
+  } catch {
+    aliveEls.chaptersBox?.select();
+    if (aliveEls.status) aliveEls.status.textContent = "چپترها انتخاب شدند — با Ctrl+C کپی کنید.";
+  }
+});
+
+aliveEls.btnInsertHook?.addEventListener("click", () => {
+  if (!state.data) return;
+  if (!Array.isArray(state.data.slides)) state.data.slides = [];
+  const isEnTheme = state.data.theme === "english-convey" || state.lang === "en";
+  const hookSlide = createViralHookSlidePreset({ lang: isEnTheme ? "en" : "fa" });
+  state.data.slides.unshift(hookSlide);
+  state.activeIndex = 0;
+  setDirty(true);
+  renderSlidesList();
+  renderInspector();
+  renderAliveReport();
+  reloadStage(true);
+  if (aliveEls.status) aliveEls.status.textContent = "✅ اسلاید قلاب آغازین (Viral Hook) به ابتدای ویدیو اضافه شد.";
+  setStatus("قلاب آغازین وایرال در اسلاید اول درج شد ✓");
+});
+
+aliveEls.btnInsertEndScreen?.addEventListener("click", () => {
+  if (!state.data) return;
+  if (!Array.isArray(state.data.slides)) state.data.slides = [];
+  const isEnTheme = state.data.theme === "english-convey" || state.lang === "en";
+  const pod = state.data.podcast || {};
+  const endSlide = createEndScreenCtaSlidePreset({
+    lang: isEnTheme ? "en" : "fa",
+    host: pod.host || "",
+    show: pod.show || pod.showTitle || "",
+  });
+  state.data.slides.push(endSlide);
+  state.activeIndex = state.data.slides.length - 1;
+  setDirty(true);
+  renderSlidesList();
+  renderInspector();
+  renderAliveReport();
+  reloadStage(true);
+  if (aliveEls.status) aliveEls.status.textContent = "✅ اسلاید پایان و دعوت به سابسکرایب در انتهای پروژه درج شد.";
+  setStatus("اسلاید پایان یوتیوب (End-Screen CTA) اضافه شد ✓");
+});
+
+aliveEls.btnToggleLowerThirds?.addEventListener("click", () => {
+  if (!state.data) return;
+  const hasAny = Array.isArray(state.data.slides)
+    && state.data.slides.some((s) => s && (s.lower_third || s.lowerThird));
+  const res = applyHostLowerThirdsToDeck(state.data, { enabled: !hasAny });
+  state.data = res.data;
+  setDirty(true);
+  renderSlidesList();
+  renderInspector();
+  renderAliveReport();
+  reloadStage(true);
+  if (aliveEls.status) {
+    aliveEls.status.textContent = res.enabled
+      ? `✅ کارت معرفی گوینده روی ${res.count} اسلاید آغازین و فصل فعال شد.`
+      : "ℹ️ کارت‌های معرفی گوینده از اسلایدها برداشته شد.";
+  }
+  setStatus(res.enabled ? "کارت معرفی گوینده روی فصل‌ها فعال شد ✓" : "کارت معرفی گوینده غیرفعال شد");
+});
+
+document.querySelectorAll(".alive-look-btn[data-look]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    if (!state.data) return;
+    const lookId = btn.getAttribute("data-look");
+    const res = applyYouTubeChannelLook(state.data, lookId);
+    state.data = res.data;
+    if (els.themeSelect && state.data.theme) els.themeSelect.value = state.data.theme;
+    setDirty(true);
+    renderSlidesList();
+    renderInspector();
+    renderAliveReport();
+    reloadStage(true);
+    const label = res.look ? res.look.labelFa : lookId;
+    if (aliveEls.status) {
+      aliveEls.status.textContent = `✅ ظاهر «${label}» روی کل پروژه اعمال شد.`;
+    }
+    setStatus(`ظاهر کانال «${label}» اعمال شد ✓`);
+  });
+});
+
+/* ---------------------------------------------------------------- Visual Storyboard Wall */
+const sbEls = {
+  btnOpen: document.getElementById("btnOpenStoryboard"),
+  modal: document.getElementById("storyboardModal"),
+  btnClose: document.getElementById("btnCloseStoryboard"),
+  summary: document.getElementById("storyboardSummary"),
+  tabs: document.getElementById("storyboardActTabs"),
+  grid: document.getElementById("storyboardGrid"),
+};
+let sbFilterAct = "all";
+
+function pickStoryboardThumb(slide) {
+  if (!slide || typeof slide !== "object") return "";
+  const cand = slide.photo1
+    || slide.evidence_photo
+    || slide.cutaway_image
+    || (Array.isArray(slide.broll_images) && slide.broll_images[0])
+    || (typeof slide.broll_images === "string" && slide.broll_images.split(/\r?\n|,/)[0]?.trim())
+    || slide.bg_image
+    || slide.image
+    || slide.src
+    || "";
+  return cand ? resolveImageUrl(cand) : "";
+}
+
+function renderStoryboardWall() {
+  if (!sbEls.grid || !state.data) return;
+  const slides = Array.isArray(state.data.slides) ? state.data.slides : [];
+  const report = computeDeckAliveReport(state.data);
+  const mins = Math.floor(report.totalDurationSec / 60);
+  const secs = String(report.totalDurationSec % 60).padStart(2, "0");
+  if (sbEls.summary) {
+    sbEls.summary.textContent = `${slides.length} اسلاید · مدت کل ${mins}:${secs} · پوشش تصویری ${report.photoPct}% · ${report.cutawayCount} کات‌اوی شناور`;
+  }
+
+  const acts = [...new Set(slides.map((s) => s && s.act).filter((a) => a != null))];
+  if (sbEls.tabs) {
+    sbEls.tabs.innerHTML = "";
+    [{ key: "all", label: `همه (${slides.length})` }, ...acts.map((a) => ({ key: String(a), label: `Act ${a}` }))].forEach((tab) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "storyboard-tab-btn" + (sbFilterAct === tab.key ? " active" : "");
+      b.textContent = tab.label;
+      b.addEventListener("click", () => {
+        sbFilterAct = tab.key;
+        renderStoryboardWall();
+      });
+      sbEls.tabs.appendChild(b);
+    });
+  }
+
+  sbEls.grid.innerHTML = "";
+  slides.forEach((slide, idx) => {
+    if (sbFilterAct !== "all" && String(slide.act ?? "") !== sbFilterAct) return;
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "sb-card" + (idx === state.activeIndex ? " active" : "");
+
+    const thumbUrl = pickStoryboardThumb(slide);
+    const rawTitle = slide.title || slide.quote || slide.text || slide.eyebrow || slide.template || `Slide ${idx + 1}`;
+    const cleanTitle = String(rawTitle).replace(/==|\*\*|\*|__|~~/g, "").replace(/\s+/g, " ").trim();
+    const dur = Math.round(Number(slide.duration) || 12);
+    const words = countSpokenWords(slide.say);
+    const extraMark = slide.template === "podcast_video"
+      ? "Viral Video"
+      : (slide.template === "podcast_reel"
+        ? "Reel"
+        : (slide.template === "docu_evidence"
+          ? "Docu"
+          : (slide.cutaway_image ? "Cutaway" : (Array.isArray(slide.broll_images) && slide.broll_images.length > 1 ? `${slide.broll_images.length}× B-Roll` : ""))));
+
+    card.innerHTML = `
+      <div class="sb-thumb">
+        ${thumbUrl ? `<img src="${thumbUrl}" alt="" referrerPolicy="no-referrer" loading="lazy">` : ""}
+        <div class="sb-thumb-scrim"></div>
+        <div class="sb-thumb-top">
+          <span class="mono-num" dir="ltr">#${String(idx + 1).padStart(2, "0")}${slide.act ? ` · Act ${slide.act}` : ""}</span>
+          <span class="mono-num" dir="ltr">${dur}s</span>
+        </div>
+        <div class="sb-thumb-bottom" dir="auto"></div>
+      </div>
+      <div class="sb-meta">
+        <span>${slide.template || "slide"}</span>
+        <span class="mono-num" dir="ltr">${extraMark ? `${extraMark} · ` : ""}${words}w</span>
+      </div>
+    `;
+    card.querySelector(".sb-thumb-bottom").textContent = cleanTitle;
+    card.addEventListener("click", () => {
+      state.activeIndex = idx;
+      state.currentTime = 0;
+      sbEls.modal?.classList.add("hidden");
+      renderSlidesList();
+      renderInspector();
+      reloadStage(true);
+    });
+    sbEls.grid.appendChild(card);
+  });
+}
+
+function openStoryboardModal() {
+  if (!sbEls.modal || !state.data) return;
+  aliveEls.modal?.classList.add("hidden");
+  sbFilterAct = "all";
+  renderStoryboardWall();
+  sbEls.modal.classList.remove("hidden");
+}
+
+sbEls.btnOpen?.addEventListener("click", openStoryboardModal);
+aliveEls.btnOpenStoryboard?.addEventListener("click", openStoryboardModal);
+sbEls.btnClose?.addEventListener("click", () => sbEls.modal?.classList.add("hidden"));
+sbEls.modal?.addEventListener("click", (ev) => {
+  if (ev.target === sbEls.modal) sbEls.modal.classList.add("hidden");
+});
+
+/* ---------------------------------------------------------------- Live Fullscreen Presenter Mode */
+const presEls = {
+  overlay: document.getElementById("livePresenterOverlay"),
+  viewport: document.getElementById("presenterViewport"),
+  frameBox: document.getElementById("presenterFrameBox"),
+  frame: document.getElementById("presenterStageFrame"),
+  blackout: document.getElementById("presenterBlackout"),
+  laserDot: document.getElementById("presenterLaserDot"),
+  prompter: document.getElementById("presenterPrompterDrawer"),
+  prompterTitle: document.getElementById("presenterSlideTitle"),
+  prompterAct: document.getElementById("presenterSlideAct"),
+  prompterText: document.getElementById("presenterPrompterText"),
+  counter: document.getElementById("presenterCounter"),
+  btnPrev: document.getElementById("btnPresPrev"),
+  btnPlay: document.getElementById("btnPresPlay"),
+  btnNext: document.getElementById("btnPresNext"),
+  btnPrompter: document.getElementById("btnPresPrompter"),
+  btnLaser: document.getElementById("btnPresLaser"),
+  btnBlackout: document.getElementById("btnPresBlackout"),
+  btnExit: document.getElementById("btnPresExit"),
+};
+
+const presState = {
+  open: false,
+  index: 0,
+  playing: true,
+  prompterOpen: true,
+  laserOn: false,
+  blackoutOn: false,
+  ready: false,
+  duration: 12,
+  currentTime: 0,
+  timer: null,
+  startedAt: 0,
+  playFrom: 0,
+};
+
+function resizePresenterFrame() {
+  if (!presState.open || !presEls.viewport || !presEls.frameBox || !presEls.frame) return;
+  const fmt = activeFormat();
+  const dims = FORMAT_DIMS[fmt] || FORMAT_DIMS["16:9"];
+  const vw = Math.max(320, presEls.viewport.clientWidth - 48);
+  const vh = Math.max(200, presEls.viewport.clientHeight - 98);
+  const scale = Math.min(vw / dims.w, vh / dims.h);
+  presEls.frameBox.style.width = Math.floor(dims.w * scale) + "px";
+  presEls.frameBox.style.height = Math.floor(dims.h * scale) + "px";
+  presEls.frame.style.width = dims.w + "px";
+  presEls.frame.style.height = dims.h + "px";
+  presEls.frame.style.transform = `scale(${scale})`;
+}
+
+function stopPresenterPlayback(syncPause = true) {
+  if (presState.timer) {
+    clearInterval(presState.timer);
+    presState.timer = null;
+  }
+  presState.playing = false;
+  if (presEls.btnPlay) presEls.btnPlay.textContent = "▶ پخش";
+  if (syncPause && presEls.frame?.contentWindow && presState.ready) {
+    presEls.frame.contentWindow.postMessage({ cmd: "seek", t: presState.currentTime, fireSfx: false }, "*");
+  }
+}
+
+function startPresenterPlayback(fromSec, syncFrame = true) {
+  if (!presState.open) return;
+  stopPresenterPlayback(false);
+  presState.playing = true;
+  if (presEls.btnPlay) presEls.btnPlay.textContent = "⏸ توقف";
+  presState.startedAt = performance.now();
+  const startFrom = fromSec != null
+    ? Number(fromSec)
+    : (presState.currentTime >= presState.duration - 0.05 ? 0 : presState.currentTime);
+  presState.playFrom = Math.max(0, startFrom);
+  presState.currentTime = presState.playFrom;
+  if (syncFrame && presEls.frame?.contentWindow && presState.ready) {
+    presEls.frame.contentWindow.postMessage({ cmd: "play", from: presState.playFrom, liveLoop: true }, "*");
+  }
+  presState.timer = setInterval(() => {
+    if (!presState.playing || !presState.open) return;
+    const elapsed = (performance.now() - presState.startedAt) / 1000;
+    presState.currentTime = Math.min(presState.duration, presState.playFrom + elapsed);
+  }, 120);
+}
+
+function loadPresenterSlide(idx) {
+  const slides = (state.data && state.data.slides) || [];
+  if (!slides.length) return;
+  stopPresenterPlayback(false);
+  presState.index = Math.max(0, Math.min(slides.length - 1, idx));
+  const slide = slides[presState.index];
+  if (presEls.counter) presEls.counter.textContent = `${presState.index + 1} / ${slides.length}`;
+  if (presEls.prompterTitle) {
+    const rawTitle = slide.title || slide.eyebrow || slide.template || `Slide ${presState.index + 1}`;
+    const cleanTitle = String(rawTitle).replace(/==|\*\*|\*|__/g, "").replace(/\s+/g, " ").trim();
+    presEls.prompterTitle.textContent = cleanTitle;
+    presEls.prompterTitle.setAttribute("dir", /[\u0600-\u06FF]/.test(cleanTitle) ? "rtl" : "ltr");
+  }
+  if (presEls.prompterAct) {
+    presEls.prompterAct.textContent = slide.act ? `Act ${slide.act}` : "";
+  }
+  if (presEls.prompterText) {
+    const say = String(slide.say || "").trim();
+    presEls.prompterText.textContent = say || "(متن گفتاری برای این اسلاید ثبت نشده است)";
+    const isFa = /[\u0600-\u06FF]/.test(say);
+    presEls.prompterText.setAttribute("dir", isFa ? "rtl" : "ltr");
+    presEls.prompterText.style.textAlign = isFa ? "right" : "left";
+  }
+
+  presState.currentTime = 0;
+  presState.duration = Math.max(6, Number(slide.duration) || 12);
+  presState.loadSeq = (presState.loadSeq || 0) + 1;
+
+  if (presEls.frame?.contentWindow && presState.ready) {
+    const payload = buildStagePayload(slide, presState.index);
+    presEls.frame.contentWindow.postMessage({
+      cmd: "load",
+      loadSeq: presState.loadSeq,
+      slide: payload,
+      theme: resolvedThemeName(),
+      format: activeFormat(),
+      camGuide: false,
+      liveLoop: true,
+      sfxMuted: state.sfxMuted,
+      sfxVolume: state.sfxVolume,
+      fps: state.fps || 30,
+      autoPlay: true,
+      at: null,
+    }, "*");
+  }
+}
+
+function openLivePresenter() {
+  if (!presEls.overlay || !state.data || !(state.data.slides || []).length) return;
+  stopClock();
+  if (els.stageFrame) els.stageFrame.style.visibility = "hidden";
+  aliveEls.modal?.classList.add("hidden");
+  presState.open = true;
+  presState.index = state.activeIndex;
+  presState.blackoutOn = false;
+  presState.laserOn = false;
+  presEls.blackout?.classList.add("hidden");
+  presEls.laserDot?.classList.add("hidden");
+  presEls.prompter?.classList.toggle("hidden", !presState.prompterOpen);
+  presEls.overlay.classList.remove("hidden");
+  resizePresenterFrame();
+
+  if (!presEls.frame.getAttribute("src") || presEls.frame.getAttribute("src") === "about:blank") {
+    presState.ready = false;
+    presEls.frame.setAttribute("src", "../stage/stage.html?presenter=1");
+  } else {
+    presState.ready = true;
+    loadPresenterSlide(presState.index);
+  }
+}
+
+function closeLivePresenter() {
+  if (!presState.open) return;
+  stopPresenterPlayback();
+  presState.open = false;
+  presState.laserOn = false;
+  presEls.laserDot?.classList.add("hidden");
+  presEls.overlay?.classList.add("hidden");
+  if (els.stageFrame) els.stageFrame.style.visibility = "";
+  if (state.activeIndex !== presState.index) {
+    state.activeIndex = presState.index;
+    renderSlidesList();
+    renderInspector();
+    reloadStage(false, 0);
+  }
+}
+
+presEls.frame?.addEventListener("load", () => {
+  const src = presEls.frame.getAttribute("src") || "";
+  if (!src || src === "about:blank") return;
+  presState.ready = true;
+  if (presState.open) loadPresenterSlide(presState.index);
+});
+
+window.addEventListener("message", (ev) => {
+  if (!presEls.frame || ev.source !== presEls.frame.contentWindow) return;
+  const msg = ev.data || {};
+  if (msg.cmd === "loaded" && msg.info) {
+    if (msg.loadSeq != null && msg.loadSeq !== presState.loadSeq) return;
+    presState.duration = Math.max(4, Number(msg.info.duration) || presState.duration);
+    if (presState.open) {
+      // Stage iframe already started playing from 0 inside cmd:"load"; only sync presenter timer without re-triggering play(0)
+      startPresenterPlayback(0, false);
+    }
+  }
+});
+
+window.addEventListener("resize", () => {
+  if (presState.open) resizePresenterFrame();
+});
+
+presEls.overlay?.addEventListener("pointermove", (ev) => {
+  if (!presState.laserOn || !presEls.laserDot) return;
+  presEls.laserDot.style.transform = `translate3d(${ev.clientX}px, ${ev.clientY}px, 0)`;
+});
+
+window.addEventListener("keydown", (ev) => {
+  if (!presState.open) return;
+  if (ev.key === "Escape") {
+    ev.preventDefault();
+    closeLivePresenter();
+  } else if (ev.key === "ArrowRight" || ev.key === "PageDown") {
+    ev.preventDefault();
+    loadPresenterSlide(presState.index + 1);
+  } else if (ev.key === "ArrowLeft" || ev.key === "PageUp") {
+    ev.preventDefault();
+    loadPresenterSlide(presState.index - 1);
+  } else if (ev.key === " ") {
+    ev.preventDefault();
+    if (presState.playing) stopPresenterPlayback();
+    else startPresenterPlayback();
+  } else if (ev.key === "p" || ev.key === "P") {
+    presState.prompterOpen = !presState.prompterOpen;
+    presEls.prompter?.classList.toggle("hidden", !presState.prompterOpen);
+  } else if (ev.key === "l" || ev.key === "L") {
+    presState.laserOn = !presState.laserOn;
+    presEls.laserDot?.classList.toggle("hidden", !presState.laserOn);
+  } else if (ev.key === "b" || ev.key === "B") {
+    presState.blackoutOn = !presState.blackoutOn;
+    presEls.blackout?.classList.toggle("hidden", !presState.blackoutOn);
+  }
+});
+
+els.btnOpenLivePresenter?.addEventListener("click", openLivePresenter);
+aliveEls.btnLaunchPresenter?.addEventListener("click", openLivePresenter);
+presEls.btnPrev?.addEventListener("click", () => loadPresenterSlide(presState.index - 1));
+presEls.btnNext?.addEventListener("click", () => loadPresenterSlide(presState.index + 1));
+presEls.btnPlay?.addEventListener("click", () => {
+  if (presState.playing) stopPresenterPlayback();
+  else startPresenterPlayback();
+});
+presEls.btnPrompter?.addEventListener("click", () => {
+  presState.prompterOpen = !presState.prompterOpen;
+  presEls.prompter?.classList.toggle("hidden", !presState.prompterOpen);
+});
+presEls.btnLaser?.addEventListener("click", () => {
+  presState.laserOn = !presState.laserOn;
+  presEls.laserDot?.classList.toggle("hidden", !presState.laserOn);
+});
+presEls.btnBlackout?.addEventListener("click", () => {
+  presState.blackoutOn = !presState.blackoutOn;
+  presEls.blackout?.classList.toggle("hidden", !presState.blackoutOn);
+});
+presEls.btnExit?.addEventListener("click", closeLivePresenter);
 
 async function loadStarterAssets() {
   try {

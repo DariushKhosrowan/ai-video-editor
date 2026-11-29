@@ -4,25 +4,28 @@
   "order": 67,
   "category": "مقایسه و فهرست (Compares & Lists)",
   "label": "باور غلط در برابر واقعیت (Myth vs Fact)",
-  "description": "ابطال یک باور رایج با کارت قرمز و خط‌زدن خودکار + ظهور فنری واقعیت پژوهشی با هایلایت کلیدی",
+  "description": "ابطال یک تصور رایج با خط‌زدن خودکار و نمایش واقعیت پژوهشی همراه با هایلایت کلیدی و عکس‌های مستند",
   "fields": [
     { "key": "eyebrow", "label": "برچسب بالا (Eyebrow)", "type": "text", "editable": true },
     { "key": "title", "label": "عنوان اصلی (Title)", "type": "text", "required": true, "editable": true },
-    { "key": "myth_label", "label": "تیتر کارت باور غلط", "type": "text", "editable": true },
-    { "key": "myth_text", "label": "متن باور غلط", "type": "textarea", "required": true, "editable": true },
-    { "key": "fact_label", "label": "تیتر کارت واقعیت", "type": "text", "editable": true },
+    { "key": "myth_label", "label": "تیتر کارت تصور/باور غلط", "type": "text", "editable": true },
+    { "key": "myth_text", "label": "متن تصور/باور غلط", "type": "textarea", "required": true, "editable": true },
+    { "key": "a_image", "label": "عکس سمت باور غلط (اختیاری)", "type": "image", "editable": true },
+    { "key": "fact_label", "label": "تیتر کارت واقعیت پژوهشی", "type": "text", "editable": true },
     { "key": "fact_text", "label": "متن واقعیت", "type": "textarea", "required": true, "editable": true },
+    { "key": "b_image", "label": "عکس سمت واقعیت (اختیاری)", "type": "image", "editable": true },
     { "key": "highlight_phrase", "label": "عبارت هایلایت در واقعیت", "type": "text", "editable": true },
+    { "key": "verdict", "label": "جمع‌بندی پایین (اختیاری)", "type": "text", "editable": true },
     { "key": "source", "label": "منبع / پانویس", "type": "text", "editable": true }
   ],
   "example": {
-    "eyebrow": "افسانه‌زدایی علمی",
-    "title": "آیا جریمه دیرآمدن، *انضباط* را بیشتر می‌کند؟",
-    "myth_label": "باور رایج",
-    "myth_text": "جریمه مالی والدین، نرخ دیرآمدن را به سرعت کاهش می‌دهد.",
-    "fact_label": "یافته پژوهشی",
-    "fact_text": "جریمه حس مسئولیت اخلاقی را با «قیمت» جایگزین کرد و دیرآمدن ۲ برابر شد!",
-    "highlight_phrase": "دیرآمدن ۲ برابر شد!",
-    "source": "پژوهش گنیزی و روستیکینی — مهدکودک‌های حیفا"
+    "eyebrow": "THE MIND GAP",
+    "title": "What decliners *expect* vs what inviters *report*",
+    "myth_label": "YOU EXPECT",
+    "myth_text": "They focus on the bare \"NO\" and stay upset.",
+    "fact_label": "INVITERS REPORT",
+    "fact_text": "They think about your intentions behind the decision.",
+    "highlight_phrase": "intentions behind the decision",
+    "layout": "SCAM"
   }
 }

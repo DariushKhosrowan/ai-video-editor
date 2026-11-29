@@ -1,0 +1,59 @@
+{
+  "name": "podcast_video",
+  "label": "ویدیوی تمام‌صفحه پادکست وایرال (Viral Podcast Video)",
+  "category": "پادکست و یوتیوب",
+  "tags": ["podcast", "viral", "youtube", "video", "broll", "captions", "cinema"],
+  "aliases": ["viral_podcast", "youtube_podcast_video", "cinema_podcast"],
+  "fields": [
+    {
+      "key": "video_style",
+      "label": "سبک کارگردانی ویدیو (Video Cut Style)",
+      "type": "select",
+      "options": [
+        ["cinema-broll", "مستند تمام‌صفحه با زیرنویس زنده (Full-Bleed Documentary B-Roll)"],
+        ["stat-super", "نمای آمار شمارشی از صفر روی ویدیو (Viral Stat Super-Graphic)"],
+        ["split-cinema", "نمای دو دوربینه سینمایی (Dual-Cam Split Cinema)"],
+        ["quote-hook", "قلاب سینمایی و نقل‌قول وایرال (Viral Hook & Quote)"]
+      ]
+    },
+    { "key": "eyebrow", "label": "سرفصل / کد صحنه (Scene Tag)", "type": "text", "editable": true },
+    { "key": "episode", "label": "شماره اپیزود / زمان (Episode / Timecode)", "type": "text", "editable": true },
+    { "key": "title", "label": "تیتر سینمایی پایین‌صفحه (Lower-Third Headline)", "type": "text", "editable": true },
+    { "key": "subtitle", "label": "جمله مکمل / نکته کلیدی (Key Takeaway Line)", "type": "textarea", "editable": true },
+    { "key": "quote", "label": "نقل‌قول یا جمله طلایی (Highlight Quote)", "type": "textarea", "editable": true },
+    { "key": "stat_value", "label": "عدد / آمار شمارشی از صفر (Count-Up Stat, e.g. 77% or 2.3x)", "type": "text", "editable": true },
+    { "key": "stat_label", "label": "توضیح آمار (Stat Label)", "type": "text", "editable": true },
+    { "key": "stat_sub", "label": "مقایسه فرعی آمار (Secondary Stat / vs. baseline)", "type": "text", "editable": true },
+    { "key": "image", "label": "شات ۱ تمام‌صفحه (Full-Screen Shot 1)", "type": "image", "editable": true },
+    { "key": "image_caption", "label": "توضیح شات ۱ (Shot 1 Caption)", "type": "text", "editable": true },
+    { "key": "secondary_photo", "label": "شات ۲ تمام‌صفحه (Full-Screen Shot 2)", "type": "image" },
+    { "key": "caption2", "label": "توضیح شات ۲ (Shot 2 Caption)", "type": "text" },
+    { "key": "photo3", "label": "شات ۳ تمام‌صفحه (Full-Screen Shot 3)", "type": "image" },
+    { "key": "caption3", "label": "توضیح شات ۳ (Shot 3 Caption)", "type": "text" },
+    { "key": "photo4", "label": "شات ۴ تمام‌صفحه (Full-Screen Shot 4)", "type": "image" },
+    { "key": "caption4", "label": "توضیح شات ۴ (Shot 4 Caption)", "type": "text" },
+    { "key": "points", "label": "نکات گام‌به‌گام سکانس‌ها (Scene Beats — هر خط یک سکانس)", "type": "textarea" },
+    { "key": "source", "label": "منبع / استناد پژوهشی (Source Credit)", "type": "text", "editable": true }
+  ],
+  "example": {
+    "video_style": "cinema-broll",
+    "eyebrow": "00:00 COLD OPEN · THE FIVE-SECOND FREEZE",
+    "episode": "EP 01",
+    "title": "Why Quietly Saying *\"No\"* Freezes the Room",
+    "subtitle": "Turning down a friend, coworker, or dinner invite with one calm sentence — and why those five seconds feel so heavy.",
+    "stat_value": "77%",
+    "stat_label": "Accepted an unwanted invite just to avoid the awkward pause",
+    "image": "/assets/cafe-friends.jpg",
+    "image_caption": "SHOT 01 · Turning down a friend or group invite at the table",
+    "secondary_photo": "/assets/coworker-office-pause.jpg",
+    "caption2": "SHOT 02 · A last-minute favor at work — holding a calm boundary",
+    "photo3": "/assets/couple-dinner.jpg",
+    "caption3": "SHOT 03 · Five quiet seconds where someone checks their phone",
+    "photo4": "/assets/podcast-duo-table.jpg",
+    "caption4": "SHOT 04 · Three hidden behavioral forces explain the tension",
+    "source": "Journal of Personality and Social Psychology · 2023",
+    "layout": "SCAM",
+    "duration": 16,
+    "say": "Think about the last time you turned someone down. A friend invites you out, or a coworker asks for a last-minute favor, and you just calmly say, I'm good, thanks. Why do the next five seconds feel so weirdly tense?"
+  }
+}

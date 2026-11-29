@@ -12,7 +12,9 @@
     { "key": "journal", "label": "نام ژورنال / کتاب (Journal)", "type": "text", "editable": true },
     { "key": "finding", "label": "یافته یا آزمایش اصلی (Finding)", "type": "textarea", "required": true, "editable": true },
     { "key": "stats", "label": "آمارها (هر خط: عنوان: مقدار | accent/danger/muted)", "type": "textarea", "editable": true },
-    { "key": "caveat", "label": "توضیح یا محدودیت مطالعه (Caveat)", "type": "text", "editable": true }
+    { "key": "caveat", "label": "توضیح یا محدودیت مطالعه (Caveat)", "type": "text", "editable": true },
+    { "key": "image", "label": "عکس همراه مطالعه (اختیاری)", "type": "image", "editable": true },
+    { "key": "image_caption", "label": "زیرنویس عکس (اختیاری)", "type": "text", "editable": true }
   ],
   "example": {
     "eyebrow": "STUDY · 2008",

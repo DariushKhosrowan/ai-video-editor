@@ -1,307 +1,641 @@
-# English Convey · Video #1 — Prepared Studio Deck with Teleprompter Scripts
+# English Convey · Episode #01 — Viral Full-Screen YouTube Video Podcast Deck
 # Source: https://github.com/DariushKhosrowan/english-convey-long-videos (video-01-saying-no)
-# Open in Khordegir Studio Editor -> Teleprompter & Recording Studio to record directly.
+# 100% Full-Screen 1920x1080 Documentary B-Roll Camera Cuts (`podcast_video`, `podcast_reel`, `podcast_end`)
+# with Live Word-by-Word Highlighted Subtitles, 4-Cam Director Monitor Strip, and Zero-to-Target Count-Up Stats.
 title: Why Quietly Saying "No" Makes Everyone Uncomfortable
 theme: english-convey
 preset: kinetic-hero
+motionPersonality: cinema-podcast
+motionPace: slow-step
 transition: soft-fade
-duration: 6
-logo_text: ENGLISH CONVEY
+camera: live-filming
+particles: studio-dust
+reading_bar: true
+film_grain: true
+luxury_sheen: true
+chapter_bar: true
+bg_dim: 0.22
+bg_blur: 0
+duration: 14
+logo_text: ENGLISH CONVEY PODCAST
 logo_position: top-right
 livingStage:
-  background: editorial-blur
-  intensity: subtle
+  bgStyle: dreamy-bokeh
+  background: dreamy-bokeh
+  intensity: podcast
+  microMotion: true
+  floatMode: images-only
+  floatAmplitude: 2
+  floatSpeed: 0.3
+  floatStyle: silk-glide
 podcast:
-  show: English Convey
+  show: English Convey Podcast
   host: Dariush Khosrowan
 copy:
   - mp4
   - png
   - prompter
 slides:
-  - template: kinetic_text
-    eyebrow: FOUR FRIENDS · ONE TABLE
-    text: |-
-      Three lean into the shot.
-      One says *"I'm good, thanks."*
-    align: center
+  - template: podcast_reel
+    eyebrow: 00:00 HOOK · EVERYDAY SILENCE
+    chapter_title: Why Quietly Saying "No" Freezing the Room
+    title: Why Quietly Saying *"No"* Makes Everyone Uncomfortable
+    reel_style: filmstrip-slide
+    photo1: cafe-friends.jpg
+    caption1: Turning down a friend, coworker, or invite — why does the room freeze?
+    photo2: calm-coffee.jpg
+    caption2: One calm sentence ("I'm good, thanks.") — no anger, no excuse
+    photo3: phone-group-chat.jpg
+    caption3: Five quiet seconds where someone looks away or checks their phone
+    photo4: couple-dinner-invitation.jpg
+    caption4: Three hidden forces explain why everyday boundaries feel so heavy
+    duration: 16
+    layout: SCAM
+    lower_third: true
+    say: >-
+      If you've ever felt guilty calmly turning down a pushy friend, coworker, or dinner invite, you already
+      know this five-second silence. Picture four friends at a café. A phone comes out to film the table.
+      Three lean in. The fourth smiles and quietly says, "I'm good, thanks." No anger. Yet the room freezes.
+      Why?
+    act: 1
+    bg_blur: 0
+  - template: podcast_video
+    podcast_style: backdrop-quote
+    eyebrow: THE 15-SECOND REALITY CHECK · WHY IT MATTERS
+    episode: 02 / 27
+    title: '"I''m Good, *Thanks.*" — And Yet Everything Tightens'
+    subtitle: Whether it's a coworker favor, a group chat, or a dinner invite, that pause hits right away.
+    quote: Once you spot the three forces behind that silence, saying no calmly finally stops feeling awkward.
+    image: cafe-friends.jpg
+    image_caption: Four friends at a café — when one calm sentence pauses the whole table
+    secondary_photo: coworker-office-pause.jpg
+    caption2: A last-minute coworker favor at the office — that five-second silence hits immediately
+    photo3: phone-group-chat.jpg
+    caption3: Evening group chat or dinner invite — bracing for fallout that rarely arrives
+    photo4: calm-evening-walk.jpg
+    caption4: Spotting the three forces keeps your next quiet boundary calm and clear
+    duration: 18.6
     layout: SCAM
     say: >-
-      Picture four friends at a café table. Someone lifts a phone to film the table for social media. Three friends lean
-      into the shot. The fourth smiles and quietly says, "I'm good, thanks." No explanation. No apology. No anger. Just
-      that calm refusal. (pause) For a moment, the conversation stops. Someone looks down at their phone. Another friend
-      looks away. Why can two quiet words make a room freeze?
+      No raised voice. No lecture. Just one calm line—and yet the air immediately shifts. Over the next few
+      minutes, we'll trace the three hidden forces behind every awkward pause—so your next quiet no stays calm
+      and clear.
     act: 1
-  - template: title_card
-    eyebrow: ENGLISH CONVEY · PSYCHOLOGY
+    cutaway_image: /assets/calm-coffee.jpg
+    cutaway_caption: THE 15-SECOND REALITY CHECK · WHY IT MATTERS
+    video_style: cinema-broll
+    bg_blur: 0
+  - template: podcast_video
+    eyebrow: ENGLISH CONVEY PODCAST · EPISODE 01
     title: Why Quietly Saying *"No"* Makes Everyone Uncomfortable
     subtitle: Three forces behind a five-second silence
+    broll_images:
+      - podcast-duo-table.jpg
+      - cafe-friends.jpg
+      - coworker-office-pause.jpg
+      - solo-voice-crowd.jpg
+    duration: 17.3
     layout: SCAM
     say: >-
-      Of course, a quiet "no" doesn't literally make everyone uncomfortable. Sometimes the heaviest tension lives inside
-      your own head. Other times, the room really does tighten up.
+      Of course, a quiet "no" doesn't literally make everyone uncomfortable. Sometimes the heaviest tension
+      lives inside your own head—long before a coworker or friend even blinks. Other times, the room really
+      does tighten up.
     act: 1
-  - template: timeline
-    title: Three forces behind the pause
-    events:
-      - date: '1'
-        text: Fear in your head
-      - date: '2'
-        text: Silent judgment
-      - date: '3'
-        text: Group pressure
+    video_style: split-cinema
+    image: podcast-duo-table.jpg
+    secondary_photo: cafe-friends.jpg
+    photo3: coworker-office-pause.jpg
+    photo4: solo-voice-crowd.jpg
+    bg_blur: 0
+  - template: podcast_video
+    podcast_style: split-frame
+    eyebrow: EPISODE ROADMAP · THREE FORCES
+    episode: 04 / 27
+    title: Three Forces Behind the *Five-Second* Pause
+    subtitle: Why a brief refusal feels heavy long before anyone argues back.
+    points:
+      - Fear inside your own head — bracing for fallout from friends or coworkers that rarely arrives
+      - Silent moral judgment — when one boundary feels like a verdict on everyone else
+      - Standing alone — why even three agreeing voices pull hard on the fourth
+    image: podcast-duo-table.jpg
+    image_caption: Force 01 · Fear inside your own head before anyone even reacts
+    secondary_photo: coworker-office-pause.jpg
+    caption2: Everyday requests — why our brain exaggerates how badly a refusal will land
+    photo3: columbia-campus.jpg
+    caption3: Force 02 · When one quiet boundary feels like a silent judgment on the room
+    photo4: solo-voice-crowd.jpg
+    caption4: Force 03 · Standing alone against three agreeing voices at the table
+    duration: 21.8
     layout: SCAM
     say: >-
-      Three forces explain that pause. Fear in your head, silent judgment, and group pressure. Let's start with the
-      person thinking about saying "no." Before anyone else reacts, you feel the discomfort first.
+      Three forces explain that five-second silence: fear inside your own head, silent judgment, and standing
+      alone in a group. Notice how Force #1 hits first—because before anyone even reacts to your "no," your
+      own brain exaggerates what will happen next. Let's look at why.
     act: 1
-  - template: chapter_card
-    prefix: 'FORCE '
-    number: '1'
+    cutaway_image: /assets/ai-glass-reflection.jpg
+    cutaway_caption: EPISODE ROADMAP · THREE FORCES
+    video_style: cinema-broll
+    bg_blur: 0
+  - template: podcast_video
+    podcast_style: chapter-beat
+    prefix: 'PART '
+    number: '01'
+    eyebrow: PART 01 · INTERNAL FRICTION
+    episode: ACT 02
+    chapter_title: Force 1 · Fear Inside Your Own Head
     title: Fear *Inside* Your Own Head
-    subtitle: Before anyone reacts, you feel it first.
+    subtitle: Before anyone else reacts, you feel the discomfort first — starting from the asker's side.
+    image: gym-campus-stranger.jpg
+    image_caption: Columbia campus gym walk — asking strangers to walk you to the gymnasium
+    secondary_photo: columbia-campus.jpg
+    caption2: Students predicted they would have to ask 7.2 strangers for one yes
+    photo3: /assets/psychology-lab.jpg
+    caption3: Behavioral lab notes — why both asking and refusing feel heavier inside our head
+    photo4: couple-dinner-invitation.jpg
+    caption4: Flipping the lens from asking a favor to declining an everyday invite
+    duration: 24
     layout: SCAM
+    lower_third: true
     say: >-
-      Look first from the asker's side. In one Columbia study, students asked strangers to walk them to the gym. Before
-      starting, they guessed they would ask 7.2 people for one yes.
+      Look first at why asking for or refusing an everyday favor feels so tense from both sides. In one
+      Columbia study, students asked strangers to walk them to the gym—and before starting, they guessed they
+      would ask 7.2 people for one yes. Why were they off by so much?
     act: 2
-  - template: study_card
+    cutaway_image: /assets/columbia-campus.jpg
+    cutaway_caption: PART 01 · INTERNAL FRICTION
+    stat_value: '01'
+    video_style: stat-super
+    bg_blur: 0
+  - template: podcast_video
     eyebrow: STUDY · 2008
     sample: Columbia students
     authors: Flynn & Lake (2008)
     journal: Journal of Personality and Social Psychology
-    finding: Find *one* stranger who will walk you to the gym. How many people will you have to ask?
+    finding: Find *one* stranger who will walk you to the gym. How many people will you ==have to ask==?
     stats: |-
       Predicted asks: 7.2 | danger
       Actual asks: 2.3 | accent
-    caveat: Study 2 · averages per participant
+    caveat: Study 2 · Askers expected 3× more refusals than they faced
     source: Flynn & Lake (2008), JPSP 95(1), 128–143
+    image: gym-campus-stranger.jpg
+    image_caption: Columbia campus walk to the gym — predicted 7.2 vs. actual 2.3 asks
+    secondary_photo: columbia-campus.jpg
+    caption2: Askers expected 3× more refusals than they actually encountered
+    photo3: /assets/psychology-lab.jpg
+    caption3: Askers underestimate how uncomfortable face-to-face refusal feels
+    photo4: couple-dinner-invitation.jpg
+    caption4: Flipping the camera — what happens when you decline an invitation?
+    duration: 37.3
     layout: SCAM
     say: >-
-      In reality, they needed an average of 2.3 people for one yes. They expected to ask roughly three times as many
-      people as needed. Why were their guesses so far off? Askers focus on the favor. They underestimate how
-      uncomfortable it feels to refuse a face-to-face request. That social pressure helps explain why people sometimes
-      agree. That was the asker's side. Now flip the camera: what happens when you turn down an invitation? That's what
-      Givi and Kirk studied.
+      In reality, they needed an average of 2.3 people for one yes. They expected to ask roughly three times
+      as many people as needed. Why were their guesses so far off? Askers focus on the favor. They
+      underestimate how uncomfortable it feels to refuse a face-to-face request. That social pressure helps
+      explain why people sometimes agree. That was the asker's side. Now flip the camera: what happens when
+      you turn down an invitation? That's what Givi and Kirk studied.
     act: 2
-  - template: split_compare
-    eyebrow: FLIP THE CAMERA
-    title: Two sides of a *no*
-    a_icon: 🙋
-    a_title: The person asking
-    a_body: |-
-      Flynn & Lake (2008)
-      Underestimate how hard refusing feels
-    a_tone: muted
-    b_icon: 🙅
-    b_title: The person saying no
-    b_body: |-
-      Givi & Kirk (2024)
-      Overestimate how badly the no will land
-    b_tone: accent
+    cutaway_image: /assets/gym-campus-stranger.jpg
+    cutaway_caption: STUDY · 2008
+    video_style: stat-super
+    subtitle: Students expected 3× more refusals than they actually faced on campus.
+    bg_blur: 0
+    title: 'Flynn & Lake (2008): *Predicted 7.2* vs. *Actual 2.3* Asks'
+    stat_value: '2.3'
+    stat_label: Actual strangers needed for one yes (vs. 7.2 predicted)
+  - template: podcast_video
+    podcast_style: split-frame
+    eyebrow: PODCAST BREAKDOWN · FLIP THE CAMERA
+    episode: 07 / 27
+    title: Two Sides of a *Quiet No*
+    subtitle: Askers underestimate how hard refusing feels — decliners overestimate how badly it lands.
+    stat_value: 77%
+    stat_label: Pilot survey (51 people) who accepted an unwanted invitation out of fear
+    points:
+      - 'Flynn & Lake (2008): Askers miss the pressure of face-to-face refusal'
+      - 'Givi & Kirk (2024): Five studies across 2,000+ participants'
+      - Real couples wrote and declined genuine invitations in private ratings
+    image: couple-dinner-invitation.jpg
+    image_caption: 77% in the pilot survey accepted an unwanted invite out of fear
+    secondary_photo: gym-campus-stranger.jpg
+    caption2: Flynn & Lake (2008) — Askers miss the pressure of face-to-face refusal
+    photo3: couple-dinner.jpg
+    caption3: Real couples wrote and declined genuine invitations in private ratings
+    photo4: warm-boundary-cafe.jpg
+    caption4: Both partners reported reactions — and decliners braced for anger that never arrived
+    duration: 28.4
     layout: SCAM
     say: >-
-      In a small pilot survey of 51 people, 77 percent said they had accepted an unwanted invitation. They feared what
-      declining would cause. Then in 2024, they reported five studies with over 2,000 participants. One study even used
-      real couples. One partner wrote a real invitation. The other was instructed to decline it. Both partners then
-      reported their reactions.
+      In a small pilot survey of 51 people, 77 percent said they had accepted an unwanted invitation. They
+      feared what declining would cause. Then in 2024, they reported five studies with over 2,000
+      participants. One study even used real couples. One partner wrote a real invitation. The other was
+      instructed to decline it. Both partners then reported their reactions.
     act: 2
-  - template: study_card
+    cutaway_image: /assets/couple-dinner.jpg
+    cutaway_caption: PODCAST BREAKDOWN · FLIP THE CAMERA
+    video_style: stat-super
+    bg_blur: 0
+  - template: podcast_reel
+    eyebrow: RESEARCH REEL · 2024
+    title: Inside the *Everyday* Invitation Studies
+    reel_style: split-evidence
+    photo1: couple-dinner-invitation.jpg
+    caption1: One partner wrote a real dinner invitation; the other declined it
+    photo2: couple-dinner.jpg
+    caption2: Over 2,000 participants across five controlled studies
+    photo3: documentary-film-desk.jpg
+    caption3: Both sides independently rated anger, hurt, and future invitations
+    photo4: warm-boundary-cafe.jpg
+    caption4: Inviters were far less upset than decliners predicted
+    source: Givi & Kirk (2024), JPSP 126(6), 1103–1115
+    duration: 15.5
+    layout: SCAM
+    say: >-
+      Picture how realistic this test was. Real couples, real invitations, and honest private ratings
+      afterward. Again and again, the person saying no braced for emotional fallout that almost never arrived.
+    act: 2
+    bg_blur: 0
+  - template: podcast_video
     eyebrow: STUDY · 2024
     sample: 5 studies · 2,000+ people
     authors: Givi & Kirk (2024)
     journal: Journal of Personality and Social Psychology
-    finding: 'Pilot survey: most had said yes to an invitation they *didn''t want*, out of fear of declining.'
+    finding: 'Pilot survey: most had said yes to an invitation they ==didn''t want==, out of fear of declining.'
     stats: 'Pilot (51 people): 77% | accent'
     caveat: Plus five main studies — one with real couples.
     source: Givi & Kirk (2024), JPSP 126(6), 1103–1115
+    image: couple-dinner.jpg
+    image_caption: Decliners overestimated how upset inviters would feel (JPSP, 2024)
+    secondary_photo: couple-dinner-invitation.jpg
+    caption2: Decliners focus on the bare "no" and fear losing future invitations
+    photo3: warm-boundary-cafe.jpg
+    caption3: Inviters actually consider the thoughts and intentions behind the decision
+    photo4: podcast-duo-table.jpg
+    caption4: Across 2,000+ participants, the emotional fallout was far smaller than feared
+    duration: 26.6
     layout: SCAM
     say: >-
-      The pattern was consistent. People saying no overestimated how upset the person inviting would feel. They also
-      overestimated how likely they were to lose future invitations. Why did they misread the reaction? People saying no
-      think the focus stays on the bare "no." But people inviting reported thinking more about the thoughts behind the
-      decision.
+      The pattern was consistent. People saying no overestimated how upset the person inviting would feel.
+      They also overestimated how likely they were to lose future invitations. Why did they misread the
+      reaction? People saying no think the focus stays on the bare "no." But people inviting reported thinking
+      more about the thoughts behind the decision.
     act: 2
-  - template: split_compare
+    cutaway_image: /assets/ai-glass-reflection.jpg
+    cutaway_caption: STUDY · 2024
+    video_style: stat-super
+    subtitle: Across 5 studies, inviters focused on the thoughts behind your decision — not the bare no.
+    bg_blur: 0
+    title: 'Givi & Kirk (2024): Why Decliners *Overestimate* Fallout'
+    stat_value: 2000+
+    stat_label: Participants across 5 controlled invitation studies (JPSP, 2024)
+  - template: podcast_video
     eyebrow: THE MIND GAP
     title: What decliners *expect* vs what inviters *report*
-    a_icon: 🔴
-    a_title: You expect
-    a_body: |-
-      They focus on the bare "NO"
-      They'll be upset
-      Fewer invites later
-    a_tone: danger
-    b_icon: 💭
-    b_title: Inviters report
-    b_body: |-
-      They think about the thoughts behind your decision
-      Less upset than you fear
-    b_tone: accent
-    verdict: Everyday invitations · scenario studies + one couples study
+    myth_label: YOU EXPECT
+    myth_text: They focus on the bare "NO" — they will feel hurt and stop inviting you.
+    a_image: phone-group-chat.jpg
+    fact_label: INVITERS REPORT
+    fact_text: They think about the intentions behind your decision — far less upset than you fear.
+    b_image: couple-dinner-invitation.jpg
+    highlight_phrase: intentions behind your decision
+    verdict: Everyday low-stakes invitations — scenario studies + one real-couples study
+    source: Givi & Kirk (2024), JPSP 126(6), 1103–1115
+    duration: 38.6
     layout: SCAM
     say: >-
-      Keep their scope in mind. These were mostly everyday, low-stakes invitations. Many were scenario studies, plus one
-      study with real couples. They did not track long-term relationship damage. Big life events or different cultures
-      may also work differently. Still, with everyday invitations, we often overestimate how negatively the other person
-      will react. So why do some rooms still freeze? That brings us to the second force. None of these studies tested
-      our exact café scene. Together, they help explain why two quiet refusals land so differently.
+      Keep their scope in mind. These were mostly everyday, low-stakes invitations—like dinner plans or
+      weekend favors, using scenario studies plus one study with real couples. They did not track long-term
+      relationship damage, and big stakes or different cultures work differently. Still, in everyday life, we
+      usually overestimate how hurt someone will feel. So if nobody is actually angry over a normal decline,
+      why do some rooms STILL turn icy? Because of Force #2—and a quick flavor puzzle makes the whole
+      difference clear.
     act: 2
-  - template: split_compare
-    eyebrow: A SIMPLE PUZZLE
-    title: Why vanilla doesn't start an *argument*
-    a_icon: 🍦
-    a_title: Vanilla
-    a_body: Your personal taste
-    a_tone: accent
-    b_icon: 🍫
-    b_title: Chocolate
-    b_body: No verdict on theirs
-    b_tone: muted
-    layout: SCAM
-    say: >-
-      You pick vanilla. Your friends pick chocolate. Nobody feels judged, because your taste doesn't question theirs.
-      Now compare that with our central idea. A personal boundary tells people what you won't do. A principled refusal
-      can make people question what they're doing.
-    act: 3
-  - template: quote_card
-    eyebrow: THE CORE IDEA
-    quote: >-
-      A personal boundary tells people what *you* won't do. A principled refusal can make people question what *they're*
-      doing.
-    author: English Convey
-    role: The thesis of this video
-    tone: accent
-    layout: SCAM
-    say: >-
-      Compare two real moments. At a café, you say, "I'm skipping coffee so I sleep tonight." That simply explains your
-      limit. Now imagine a group chat where coworkers mock a colleague. One person refuses to join. Someone replies,
-      "Come on, it's just a joke." Without lecturing anyone, that quiet refusal makes others question what they're
-      doing.
-    act: 3
-  - template: split_compare
-    eyebrow: TWO REAL MOMENTS
-    title: Boundary or *principle*?
-    a_icon: ☕
-    a_title: Personal limit
-    a_body: '"I''m skipping coffee so I sleep tonight."'
-    a_tone: accent
-    b_icon: 💬
-    b_title: Principled stand
-    b_body: Refusing to join a group chat that mocks a colleague
-    b_tone: danger
-    layout: SCAM
-    say: >-
-      Sociologist Erving Goffman offers a useful lens here. Applying his 1959 theory is our interpretation, not a lab
-      finding.
-    act: 3
-  - template: split_compare
-    eyebrow: GOFFMAN'S LENS (1959)
-    title: Social life as *theater*
-    a_icon: 🎭
-    a_title: Front stage
-    a_body: |-
-      Before an audience
-      We manage how we appear
-    a_tone: accent
-    b_icon: 🚪
-    b_title: Back stage
-    b_body: |-
-      Away from the audience
-      We relax parts of the act
-    b_tone: muted
-    verdict: Our interpretation — not a lab finding
-    source: Goffman (1959), The Presentation of Self in Everyday Life
-    layout: SCAM
-    say: >-
-      Goffman compared social life to theater. On the front stage, before an audience, we manage how we appear. Away
-      from that audience, people can relax parts of their public performance. To keep a gathering smooth, people often
-      cooperate on the surface. They protect a shared "definition of the situation," as Goffman put it. When one person
-      steps off-script, the room pauses for a beat. When does a brief pause turn into real resentment? In 2008, Monin
-      and his team studied people who refuse on principle. They called that person a "moral rebel."
-    act: 3
-  - template: lower_third
-    name: Monin, Sawyer & Marquez (2008)
-    role: 4 studies · US undergraduates · "The Rejection of Moral Rebels"
-    tag: MORAL REBELS
-    layout: SCAM
-    say: >-
-      In one study, students recorded a speech against their own view. Those who went along disliked a peer who refused.
-      Meanwhile, outside observers preferred that refuser.
-    act: 3
-  - template: split_compare
-    eyebrow: TWO STUDIES
-    title: How *outsiders* saw the refuser
-    a_icon: 🎤
-    a_title: Speech study
-    a_body: |-
-      Those who went along: disliked him
-      Observers: preferred him
-    a_tone: accent
-    b_icon: 🔎
-    b_title: Biased suspect task
-    b_body: |-
-      Those who went along: tended to like him less
-      Observers: rated him more moral, but did not significantly prefer him
-    b_tone: danger
-    source: Monin, Sawyer & Marquez (2008), JPSP 95(1), 76–93
-    layout: SCAM
-    say: >-
-      In another study, students chose the likely burglary suspect out of three. It was a racially biased suspect-choice
-      task. Information was set up to point at the only Black suspect. The rebel refused, calling it biased. People who
-      went along tended to like the refuser less. Still, the gap was smaller this time. Outside observers rated him as
-      more moral, yet did not significantly prefer him. Why did going along spark dislike? A third test pointed to an
-      explanation. People who went along expected the rebel to look down on them. That expected rejection helped explain
-      their dislike.
-    act: 3
-  - template: bullet_list
-    title: Why rebels spark dislike
+    cutaway_image: /assets/couple-dinner.jpg
+    cutaway_caption: THE MIND GAP
+    video_style: split-cinema
+    subtitle: You expect hurt and lost invites — inviters report understanding your intentions.
+    image: /assets/couple-dinner.jpg
+    secondary_photo: couple-dinner-invitation.jpg
+    photo3: couple-dinner.jpg
+    photo4: /assets/coworker-office-pause.jpg
+    bg_blur: 0
+  - template: podcast_video
+    badge: HOST QUESTION · SIMPLE PUZZLE
+    author: PART 02 · SILENT MORAL JUDGMENT
+    chapter_title: Force 2 · Silent Moral Judgment
+    title: Why does choosing ==vanilla== while your friends pick chocolate never start an argument?
     items:
-      - text: Expected judgment threatens self-image
-        tone: accent
-      - text: Writing about a personal value first removed the gap (Study 4)
-      - text: A later online replication did not repeat it — disputed
-        tone: danger
-    source: Holubar (2015) OSF a4fmg · Monin (2015) OSF 3s2zd
+      - Your personal taste makes zero verdict on theirs — nobody feels judged
+      - A personal boundary states what you won't do; a principled stand questions what they're doing
+    image: ice-cream-parlor.jpg
+    image_caption: Vanilla vs. chocolate — pure preference never threatens anyone else
+    secondary_photo: chocolate-vanilla.jpg
+    caption2: Your personal taste makes zero verdict on what your friends ordered
+    photo3: coworker-office-pause.jpg
+    caption3: A personal boundary states what you won't do without judging others
+    photo4: phone-group-chat.jpg
+    caption4: A principled refusal can make everyone else question what they're doing
+    duration: 28
     layout: SCAM
     say: >-
-      In the original study, writing first about a personal value removed that gap in liking. Still, keep two limits in
-      mind. These were morally charged tasks, not dinner plans. Also, a later online replication of that last study did
-      not repeat the result. However, it was disputed. The original author argued key details changed—both the writing
-      task and the setting. So treat that finding with caution. In Force 2, people feel judged by your refusal. In Force
-      3, nobody needs to judge you. Standing alone feels heavy by itself.
+      Suppose you pick vanilla while three friends pick chocolate. Nobody feels judged, because your taste
+      doesn't question their choice. Now compare that with saying "no" in real life: a personal boundary tells
+      people what you won't do—but a principled refusal can make everyone else question what they're doing.
+      Here's how that difference plays out in an ordinary conversation.
     act: 3
-  - template: chapter_card
-    prefix: 'FORCE '
-    number: '3'
+    cutaway_image: /assets/tea-ritual.jpg
+    cutaway_caption: Why does choosing vanilla while your friends pick chocolate neve
+    video_style: quote-hook
+    subtitle: ''
+    bg_blur: 0
+  - template: podcast_video
+    show: English Convey Podcast
+    speaker: Dariush Khosrowan
+    role: Episode 01 · Core Thesis
+    episode: EP 01 · AUDIO CLIP
+    avatar: /assets/podcast-studio-mic.jpg
+    quote: >-
+      A personal boundary tells people what *you* won't do. A principled refusal can make people ==question
+      what they're doing.==
+    text_motion: editorial-blur
+    duration: 27.1
+    layout: SCAM
+    say: >-
+      Compare two real moments. At a café, you say, "I'm skipping coffee so I sleep tonight." That simply
+      explains your limit. Now imagine a group chat where coworkers mock a colleague. One person refuses to
+      join. Someone replies, "Come on, it's just a joke." Without lecturing anyone, that quiet refusal makes
+      others question what they're doing.
+    act: 3
+    broll_images:
+      - /assets/coworker-office-pause.jpg
+      - /assets/calm-coffee.jpg
+      - /assets/phone-group-chat.jpg
+    bg_blur: 0
+    cutaway_image: /assets/phone-group-chat.jpg
+    video_style: quote-hook
+    subtitle: A personal boundary states what you won't do; a principled refusal questions what the room is doing.
+    image: /assets/phone-group-chat.jpg
+    secondary_photo: /assets/coworker-office-pause.jpg
+    photo3: /assets/calm-coffee.jpg
+    photo4: /assets/calm-evening-walk.jpg
+    title: Personal *Boundary* vs. Principled *Refusal*
+  - template: podcast_video
+    podcast_style: split-frame
+    eyebrow: HOST BREAKDOWN · TWO REAL MOMENTS
+    episode: 13 / 27
+    title: Personal *Limit* vs. Principled *Stand*
+    points:
+      - 'Personal limit: "I''m skipping coffee so I sleep tonight"'
+      - 'Principled stand: Refusing a group chat that mocks a coworker'
+      - Erving Goffman (1959) offers our lens for why the room tightens
+    image: calm-coffee.jpg
+    image_caption: A private sleep limit leaves everyone else's choice untouched
+    secondary_photo: phone-group-chat.jpg
+    caption2: Refusing a mocking group chat pauses the room without a lecture
+    photo3: coworker-office-pause.jpg
+    caption3: Why refusing one workplace joke shifts the energy at the desk
+    photo4: theater-stage.jpg
+    caption4: Goffman (1959) reveals the unspoken stage rules every group protects
+    source: Goffman (1959), The Presentation of Self in Everyday Life
+    duration: 18.2
+    layout: SCAM
+    say: >-
+      Why would refusing one joke pause an entire group chat? In 1959, sociologist Erving Goffman spotted the
+      unspoken stage rules every social group secretly protects—our interpretive lens, not a lab test, for why
+      rooms suddenly freeze.
+    act: 3
+    cutaway_image: /assets/theater-stage.jpg
+    cutaway_caption: HOST BREAKDOWN · TWO REAL MOMENTS
+    video_style: cinema-broll
+    subtitle: >-
+      Personal limit: "I'm skipping coffee so I sleep tonight",Principled stand: Refusing a group chat that
+      mocks a coworker,Erving Goffman (1959) offers our lens for why the room tightens
+    bg_blur: 0
+  - template: podcast_reel
+    eyebrow: GOFFMAN'S LENS · 1959
+    title: When Someone Steps *Off-Script*
+    reel_style: card-deck
+    photo1: theater-stage.jpg
+    caption1: Front stage & back stage — we quietly maintain a shared performance
+    photo2: backstage-dressing-room.jpg
+    caption2: Away from the audience, people relax parts of the public act
+    photo3: cafe-friends.jpg
+    caption3: At the table, everyone protects the unspoken definition of the room
+    photo4: documentary-film-desk.jpg
+    caption4: One quiet "no" pauses the play until the cast adjusts
+    source: Goffman (1959), The Presentation of Self in Everyday Life
+    duration: 16
+    layout: SCAM
+    say: >-
+      Notice the visual metaphor Goffman gives us. When a gathering runs smoothly, everyone knows their lines.
+      The moment one person steps out of character—even gently—the spotlight flickers for five quiet seconds.
+    act: 3
+    bg_blur: 0
+  - template: podcast_video
+    podcast_style: split-frame
+    eyebrow: SOCIOLOGY CLIP · GOFFMAN (1959)
+    episode: 15 / 27
+    title: Social Life as *Live Theater*
+    quote: People cooperate on the surface to protect a shared "definition of the situation."
+    points:
+      - 'Front stage: Before an audience, we manage how we appear'
+      - 'Back stage: Away from the crowd, people relax parts of the public act'
+      - Stepping off-script leads to Monin's 2008 "moral rebel" studies
+    image: theater-stage.jpg
+    image_caption: Front stage — managing appearances before a social audience
+    secondary_photo: backstage-dressing-room.jpg
+    caption2: Back stage — relaxing the public act away from the crowd
+    photo3: cafe-friends.jpg
+    caption3: Protecting a shared "definition of the situation" at the table
+    photo4: moral-rebel-speech.jpg
+    caption4: When stepping off-script turns into Monin's 2008 "moral rebel" tests
+    source: Goffman (1959), The Presentation of Self in Everyday Life
+    duration: 43.1
+    layout: SCAM
+    say: >-
+      Goffman compared social life to theater. On the front stage, before an audience, we manage how we
+      appear. Away from that audience, people can relax parts of their public performance. To keep a gathering
+      smooth, people often cooperate on the surface. They protect a shared "definition of the situation," as
+      Goffman put it. When one person steps off-script, the room pauses for a beat. When does a brief pause
+      turn into real resentment? In 2008, Monin and his team studied people who refuse on principle. They
+      called that person a "moral rebel."
+    act: 3
+    cutaway_image: /assets/theater-stage.jpg
+    cutaway_caption: SOCIOLOGY CLIP · GOFFMAN (1959)
+    video_style: split-cinema
+    subtitle: People cooperate on the surface to protect a shared "definition of the situation."
+    bg_blur: 0
+  - template: podcast_video
+    eyebrow: ARCHIVAL CASE FILE · 2008
+    title: The Rejection of *Moral Rebels*
+    quote: >-
+      Students who went along disliked a peer who quietly refused — while outside observers ==preferred the
+      refuser==.
+    evidence_photo: moral-rebel-speech.jpg
+    photo_caption: Monin, Sawyer & Marquez (2008) — 4 studies with US undergraduates
+    secondary_photo: /assets/psychology-lab.jpg
+    caption2: Outside observers admired the exact same quiet refusal
+    photo3: suspect-lineup-dossier.jpg
+    caption3: Biased three-suspect dossier task — testing principled refusal under pressure
+    photo4: documentary-film-desk.jpg
+    caption4: Compliant peers assumed the rebel silently looked down on them
+    stat_value: 4 Studies
+    stat_label: Expected moral judgment predicted the resentment
+    finding_points: |-
+      Speech task: compliant peers disliked the refuser
+      Outside observers admired the exact same quiet refusal
+      People who went along assumed the rebel looked down on them
+    source: Monin, Sawyer & Marquez (2008), JPSP 95(1), 76–93
+    duration: 13.8
+    layout: SCAM
+    say: >-
+      In one study, students recorded a speech against their own view. Those who went along disliked a peer
+      who refused. Meanwhile, outside observers preferred that refuser.
+    act: 3
+    video_style: stat-super
+    subtitle: >-
+      Students who went along disliked a peer who quietly refused — while outside observers ==preferred the
+      refuser==.
+    image: moral-rebel-speech.jpg
+    bg_blur: 0
+  - template: podcast_video
+    podcast_style: split-frame
+    eyebrow: CASE STUDY · MONIN ET AL. (2008)
+    episode: 17 / 27
+    title: How *Insiders* vs. *Outsiders* Saw the Refuser
+    quote: Expected rejection threatens self-image — even when the refuser never lectures anyone.
+    points:
+      - 'Speech task: Compliant peers disliked the quiet refuser; observers preferred him'
+      - 'Biased suspect task: Compliant peers liked him less; observers rated him more moral'
+      - 'Third test: Compliant peers expected the rebel to look down on them'
+    image: suspect-lineup-dossier.jpg
+    image_caption: Three-suspect burglary dossier — the rebel refused to pick from a biased lineup
+    secondary_photo: moral-rebel-speech.jpg
+    caption2: Speech task — compliant peers disliked the refuser while observers preferred him
+    photo3: /assets/archive-newspaper.jpg
+    caption3: Outside observers rated the refuser significantly more moral
+    photo4: documentary-film-desk.jpg
+    caption4: Third test — compliant peers expected the rebel to look down on them
+    source: Monin, Sawyer & Marquez (2008), JPSP 95(1), 76–93
+    duration: 45.8
+    layout: SCAM
+    say: >-
+      In another study, students chose the likely burglary suspect out of three. It was a racially biased
+      suspect-choice task. Information was set up to point at the only Black suspect. The rebel refused,
+      calling it biased. People who went along tended to like the refuser less. Still, the gap was smaller
+      this time. Outside observers rated him as more moral, yet did not significantly prefer him. Why did
+      going along spark dislike? A third test pointed to an explanation. People who went along expected the
+      rebel to look down on them. That expected rejection helped explain their dislike.
+    act: 3
+    cutaway_image: /assets/suspect-lineup-dossier.jpg
+    cutaway_caption: CASE STUDY · MONIN ET AL. (2008)
+    video_style: cinema-broll
+    subtitle: Expected rejection threatens self-image — even when the refuser never lectures anyone.
+    bg_blur: 0
+  - template: podcast_video
+    podcast_style: split-frame
+    eyebrow: STUDY LIMITS · HANDLE WITH CARE
+    episode: 18 / 27
+    title: Why Rebels Spark Dislike — *And the Caveats*
+    points:
+      - Expected judgment threatens self-image in morally charged tasks (not dinner plans)
+      - Writing about a personal value first removed the gap in Study 4
+      - A later online replication did not repeat it — disputed over task & setting changes
+    image: journal-writing-desk.jpg
+    image_caption: Study 4 — Writing about a personal value eased defensive tension
+    secondary_photo: suspect-lineup-dossier.jpg
+    caption2: Morally charged tasks vs. everyday dinner plans — scope matters
+    photo3: documentary-film-desk.jpg
+    caption3: Replication debate — Holubar (2015) vs. Monin (2015) on task and setting
+    photo4: solo-voice-crowd.jpg
+    caption4: Next — why standing alone against three friends pulls hard even without judgment
+    source: Holubar (2015) OSF a4fmg · Monin (2015) OSF 3s2zd
+    duration: 40.4
+    layout: SCAM
+    say: >-
+      In the original study, writing first about a personal value removed that gap in liking. Still, keep two
+      limits in mind. These were morally charged tasks, not dinner plans—and a later online replication did
+      not repeat it, though the original author argued the task and setting changed. So treat it carefully.
+      Notice what Force #2 explains: people tighten up when they feel silently judged. Yet even when ZERO
+      moral judgment exists, Force #3 explains why standing alone against three friends STILL pulls hard on
+      your chest.
+    act: 3
+    cutaway_image: /assets/solo-voice-crowd.jpg
+    cutaway_caption: STUDY LIMITS · HANDLE WITH CARE
+    video_style: cinema-broll
+    subtitle: >-
+      Expected judgment threatens self-image in morally charged tasks (not dinner plans),Writing about a
+      personal value first removed the gap in Study 4,A later online replication did not repeat it — disputed
+      over task & setting changes
+    bg_blur: 0
+  - template: podcast_video
+    podcast_style: chapter-beat
+    prefix: 'PART '
+    number: '03'
+    eyebrow: PART 03 · GROUP CONFORMITY
+    episode: ACT 04
+    chapter_title: Force 3 · Standing Alone Against the Group
     title: Standing *Alone*
-    subtitle: Nobody needs to judge you. It still feels heavy.
+    subtitle: Nobody needs to judge you morally. Matching a unanimous room pulls hard on us anyway.
+    image: asch-line-cards.jpg
+    image_caption: Solomon Asch (1955) — matching line lengths on simple comparison cards
+    secondary_photo: asch-conformity.jpg
+    caption2: One real participant seated beside unanimous actors at the lab table
+    photo3: solo-voice-crowd.jpg
+    caption3: Standing alone against a unanimous group pulls hard on the fourth voice
+    photo4: truthful-ally.jpg
+    caption4: How group size and a single truthful ally reshape the room
+    duration: 18.6
     layout: SCAM
+    lower_third: true
     say: >-
-      Even without moral judgment, matching the group pulls hard on us. Think back to Solomon Asch's classic line tests.
-      They ran in the early 1950s and were reported in 1955. People matched line lengths on simple cards.
+      Even without moral judgment, matching the group pulls hard on us. Think back to Solomon Asch's classic
+      line tests. They ran in the early 1950s and were reported in 1955. People matched line lengths on simple
+      cards.
     act: 4
-  - template: study_card
-    eyebrow: ASCH · 1955
-    sample: 123 people
-    authors: Solomon Asch (1955)
-    journal: Scientific American · "Opinions and Social Pressure"
-    finding: Match a line on a card. Alone it's easy. Then everyone else gives the *same wrong answer*.
-    stats: |-
-      Alone: <1% | muted
-      With the group: 36.8% | accent
-    caveat: 36.8% of answers — not of people. ~1/4 never went along; ~3/4 went along at least sometimes.
+    cutaway_image: /assets/asch-line-cards.jpg
+    cutaway_caption: PART 03 · GROUP CONFORMITY
+    stat_value: '03'
+    video_style: stat-super
+    bg_blur: 0
+  - template: podcast_video
+    eyebrow: CLASSIC EXPERIMENT · 1955
+    title: Solomon Asch & the *36.8%* Shift
+    quote: >-
+      Alone, errors were under 1%. Surrounded by actors giving the same wrong answer, ==36.8% of test
+      answers== turned wrong.
+    evidence_photo: asch-line-cards.jpg
+    photo_caption: Asch comparison cards A, B, C — under ordinary conditions errors were under 1%
+    secondary_photo: asch-conformity.jpg
+    caption2: Surrounded by unanimous actors, 36.8% of test answers turned wrong
+    photo3: solo-voice-crowd.jpg
+    caption3: Roughly 3/4 conformed at least once while ~1/4 never bent
+    photo4: /assets/economic-lab.jpg
+    caption4: Errors jumped from 3.6% (1 opponent) to 31.8% (3 opponents)
+    stat_value: 36.8%
+    stat_label: Of test answers (~3/4 conformed at least once; ~1/4 never did)
+    finding_points: |-
+      123 participants tested in the early 1950s
+      1 wrong opponent: 3.6% errors → 3 opponents: 31.8%
+      Bigger majorities beyond 3 added very little extra pull
     source: Asch (1955), Scientific American 193(5), 31–35
+    duration: 49.8
     layout: SCAM
     say: >-
-      Under ordinary conditions, people got less than 1 percent wrong. The task was obvious. Then Asch placed one real
-      participant with actors working for him. Everyone else gave the same wrong answer. Suddenly, 36.8 percent of those
-      test answers turned wrong. Notice what that number means. That is 36.8 percent of answers, not people. About one
-      quarter of participants never went along. Roughly three quarters went along at least sometimes. (pause) Watch the
-      pattern as the group grows. With one wrong opponent, errors sat at 3.6 percent. With two, they jumped to 13.6
-      percent. With three, they hit 31.8 percent. After three voices, bigger majorities added very little.
+      Under ordinary conditions, people got less than 1 percent wrong. The task was obvious. Then Asch placed
+      one real participant with actors working for him. Everyone else gave the same wrong answer. Suddenly,
+      36.8 percent of those test answers turned wrong. Notice what that number means. That is 36.8 percent of
+      answers, not people. About one quarter of participants never went along. Roughly three quarters went
+      along at least sometimes. (pause) Watch the pattern as the group grows. With one wrong opponent, errors
+      sat at 3.6 percent. With two, they jumped to 13.6 percent. With three, they hit 31.8 percent. After
+      three voices, bigger majorities added very little.
     act: 4
-  - template: stat_bars
+    video_style: stat-super
+    subtitle: >-
+      Alone, errors were under 1%. Surrounded by actors giving the same wrong answer, ==36.8% of test
+      answers== turned wrong.
+    image: asch-line-cards.jpg
+    bg_blur: 0
+  - template: podcast_video
     eyebrow: ASCH (1955)
     title: Errors by size of the wrong *majority*
     items: |-
@@ -312,78 +646,192 @@ slides:
     max: 40
     suffix: '%'
     decimals: 1
-    unit: Bigger majorities added very little.
+    unit: Bigger majorities beyond three voices added very little extra pull.
+    image: asch-conformity.jpg
+    image_caption: Asch (1955) — Conformity jumped sharply at 3 opposing voices
+    secondary_photo: asch-line-cards.jpg
+    caption2: From 3.6% with 1 opponent to 31.8% with 3 unanimous opponents
+    photo3: cafe-friends.jpg
+    caption3: Three agreeing friends at a table can start to feel like everyone
+    photo4: truthful-ally.jpg
+    caption4: With one truthful partner, wrong answers dropped to one-fourth as often
+    source: Asch (1955), Scientific American 193(5), 31–35
+    duration: 26.2
     layout: SCAM
     say: >-
-      Of course, matching lines in a lab isn't real life. Still, look back at our four friends. Three agree, and you are
-      the fourth. Through this lens, just three people can start to feel like everyone. Yet Asch found one hopeful
-      twist. With one truthful partner, people answered wrongly only one fourth as often.
+      Of course, matching lines in a lab isn't real life. Still, look back at our four friends. Three agree,
+      and you are the fourth. Through this lens, just three people can start to feel like everyone. Yet Asch
+      found one hopeful twist. With one truthful partner, people answered wrongly only one fourth as often.
     act: 4
-  - template: punch_in
-    eyebrow: THE ALLY EFFECT
-    text: '*ONE* TRUTHFUL PARTNER'
-    caption: Wrong answers only one fourth as often (Asch, 1955)
-    tone: accent
+    cutaway_image: /assets/asch-line-cards.jpg
+    cutaway_caption: ASCH (1955)
+    video_style: stat-super
+    subtitle: Three agreeing friends at a table can start to feel like everyone.
+    bg_blur: 0
+    stat_value: 31.8%
+    stat_label: Error rate with 3 unanimous opponents (up from 3.6% with 1 opponent)
+  - template: podcast_video
+    podcast_style: backdrop-quote
+    eyebrow: HOST TAKEAWAY · THE ALLY EFFECT
+    episode: 22 / 27
+    title: '*One* Truthful Partner Changes the Room'
+    subtitle: Even one voice breaking a unanimous majority makes it dramatically easier to disagree.
+    stat_value: 25%
+    stat_label: Error rate dropped to one-fourth as often with one truthful partner (Asch, 1955)
+    quote: A single steady voice dissolves the illusion that the whole table has to move as one.
+    image: truthful-ally.jpg
+    image_caption: One truthful partner cuts conformity sharply
+    secondary_photo: asch-conformity.jpg
+    caption2: Breaking unanimity drops error rates to one-fourth as often
+    photo3: warm-boundary-cafe.jpg
+    caption3: Your calm boundary can give someone else at the table permission too
+    duration: 11.5
     layout: SCAM
     say: >-
-      In our view, that holds a quiet lesson. Even one person breaking a unanimous majority can make it easier to
-      disagree.
+      In our view, that holds a quiet lesson. Even one person breaking a unanimous majority can make it easier
+      to disagree.
     act: 4
-  - template: three_cards
-    title: Not every silence comes from strength
-    cards:
-      - icon: 🙈
-        label: Silence from fear
-        text: Hiding · going along
-      - icon: 🧭
-        label: Calm boundary
-        text: A clear personal limit
-      - icon: ⚖️
-        label: Principled stand
-        text: Acting on values
+    photo4: /assets/solo-voice-crowd.jpg
+    caption4: One Truthful Partner Changes the Room
+    video_style: stat-super
+    bg_blur: 0
+  - template: podcast_video
+    podcast_style: split-frame
+    eyebrow: HONEST CHECK · TELLING THEM APART
+    episode: 23 / 27
+    title: Not Every Silence Comes From *Strength*
+    subtitle: The real skill is telling social fear apart from a calm limit or a principled stand.
+    points:
+      - 'Silence from fear: hiding or bending to three loud voices'
+      - 'Calm boundary: naming a clear personal limit without friction'
+      - 'Principled stand: acting on core values when stakes actually matter'
+    image: solo-voice-crowd.jpg
+    image_caption: Silence from fear — bending to three loud voices in the room
+    secondary_photo: warm-boundary-cafe.jpg
+    caption2: Calm boundary — naming a clear personal limit without friction
+    photo3: moral-rebel-speech.jpg
+    caption3: Principled stand — acting on core values when stakes truly matter
+    photo4: calm-evening-walk.jpg
+    caption4: Knowing which force is driving you lets you respond with steady clarity
+    duration: 30.6
     layout: SCAM
     say: >-
-      Before we wrap up, let's check ourselves honestly. Not every silence comes from strength. Sometimes we stay quiet
-      out of fear, bending to three loud voices. Other times, a sharp refusal tries to make people feel small. The real
-      skill is telling fear apart from a limit or a principle. How do you say "no" calmly, without turning coffee into a
-      debate? Here are three practical ideas inspired by the research. These habits were not tested in the studies—just
-      simple tools to try.
+      Before we turn to real phrases you can actually say tonight, let's check ourselves honestly. Not every
+      silence comes from strength. Sometimes we say yes out of social fear, bending to three loud voices.
+      Other times, a sharp refusal tries to make others feel small. Knowing which force is driving you lets
+      you use three simple habits instead—practical everyday tools inspired by the research.
     act: 4
-  - template: bullet_list
-    title: Three ideas to try *(not tested in the studies)*
-    items:
-      - Pair a limit with a warm phrase
-      - State your limit, not their flaw
-      - Let the pause settle calmly
+    cutaway_image: /assets/calm-coffee.jpg
+    cutaway_caption: HONEST CHECK · TELLING THEM APART
+    video_style: split-cinema
+    bg_blur: 0
+  - template: podcast_reel
+    eyebrow: PRACTICAL PLAYBOOK · VISUAL GUIDE
+    chapter_title: Practical Playbook · How to Hold a Calm No
+    title: Holding a *Calm* Boundary in Real Life
+    reel_style: crossfade-kenburns
+    photo1: warm-boundary-cafe.jpg
+    caption1: Pair your boundary with a warm phrase so the room stays relaxed
+    photo2: journal-writing-desk.jpg
+    caption2: State your personal limit—not a verdict on their choice
+    photo3: calm-coffee.jpg
+    caption3: Let the five quiet seconds settle without rushing to apologize
+    photo4: calm-evening-walk.jpg
+    caption4: A steady voice gives others permission to be honest too
+    duration: 14.6
     layout: SCAM
     say: >-
-      First, pair an everyday boundary with a short, warm phrase. Remember Givi and Kirk didn't test what exact words
-      you say. Still, a warm line keeps the tone friendly. Try, "I'm good, thanks—you all go ahead." Or, "I'm sitting
-      this one out tonight." Second, state your limit, not their flaw. Say, "I'm taking a break from posting," not "I
-      don't waste time online." Keep vanilla as vanilla—unless a real moral principle is at stake. Also remember stakes
-      and culture. Saying "no" to a boss differs from friends, and directness varies across cultures. Third, let the
-      quiet seconds pass without rushing to fill them. Through Goffman's lens, that brief pause just means the script
-      shifted. Keep your voice calm and steady, and let the room reset. You don't have to make everyone agree with your
-      choice. You just make your limit clear without disrespecting theirs.
+      As you picture these everyday moments, notice how little drama a calm boundary actually requires. Warm
+      tone, clear limit, and a steady five-second pause while the table resets.
     act: 5
-  - template: kinetic_text
-    eyebrow: BACK AT THE TABLE
-    text: |-
-      *"I'm good, thanks —*
-      *no coffee after noon."*
-    align: center
+    bg_blur: 0
+  - template: podcast_video
+    podcast_style: split-frame
+    eyebrow: PRACTICAL PLAYBOOK · NOT TESTED IN LABS
+    episode: 25 / 27
+    title: Three Habits to Try *(Everyday Tools)*
+    points:
+      - 'Pair a limit with a warm phrase: "I''m good, thanks — you all go ahead"'
+      - State your limit, not their flaw — keep vanilla as vanilla
+      - Let the five quiet seconds settle without rushing to fill them
+    image: warm-boundary-cafe.jpg
+    image_caption: Habit 01 · Pair your limit with a warm phrase ("I'm good, thanks — you all go ahead")
+    secondary_photo: ice-cream-parlor.jpg
+    caption2: Habit 02 · State your limit, not their flaw — keep vanilla as vanilla
+    photo3: calm-coffee.jpg
+    caption3: Habit 03 · Let the five quiet seconds pass while the script resets
+    photo4: calm-evening-walk.jpg
+    caption4: Make your limit clear without needing everyone else to agree
+    duration: 54
     layout: SCAM
     say: >-
-      Picture that café table one last time. You smile and say, "I'm good, thanks—no coffee after noon." Five quiet
-      seconds pass. Someone laughs, the talk moves on, and maybe one friend orders tea too. Human groups pressure us
-      through agreement. Next time, we test a different pressure: AI confidence. AI doesn't feel social awkwardness. Yet
-      its smooth confidence can still make us agree too easily. So how do you stay independent when the voice isn't
-      human?
+      First, pair an everyday boundary with a short, warm phrase. Remember Givi and Kirk didn't test what
+      exact words you say. Still, a warm line keeps the tone friendly. Try, "I'm good, thanks—you all go
+      ahead." Or, "I'm sitting this one out tonight." Second, state your limit, not their flaw. Say, "I'm
+      taking a break from posting," not "I don't waste time online." Keep vanilla as vanilla—unless a real
+      moral principle is at stake. Also remember stakes and culture. Saying "no" to a boss differs from
+      friends, and directness varies across cultures. Third, let the quiet seconds pass without rushing to
+      fill them. Through Goffman's lens, that brief pause just means the script shifted. Keep your voice calm
+      and steady, and let the room reset. You don't have to make everyone agree with your choice. You just
+      make your limit clear without disrespecting theirs.
     act: 5
-  - template: title_card
-    eyebrow: NEXT ON ENGLISH CONVEY
+    cutaway_image: /assets/calm-coffee.jpg
+    cutaway_caption: PRACTICAL PLAYBOOK · NOT TESTED IN LABS
+    video_style: cinema-broll
+    subtitle: >-
+      Pair a limit with a warm phrase: "I'm good, thanks — you all go ahead",State your limit, not their flaw
+      — keep vanilla as vanilla,Let the five quiet seconds settle without rushing to fill them
+    bg_blur: 0
+  - template: podcast_video
+    podcast_style: backdrop-quote
+    eyebrow: BACK AT THE TABLE · EPISODE CLOSE
+    episode: 26 / 27
+    title: '*"I''m good, thanks — no coffee after noon."*'
+    subtitle: Five quiet seconds pass. Someone laughs, the talk moves on, and maybe one friend orders tea too.
+    quote: 'Up next: AI doesn''t feel awkwardness — yet its smooth confidence makes us agree too easily.'
+    image: calm-coffee.jpg
+    image_caption: Back at the café table — calm clarity without drama
+    secondary_photo: /assets/tea-ritual.jpg
+    caption2: Five quiet seconds pass, someone laughs, and one friend orders tea too
+    photo3: calm-evening-walk.jpg
+    caption3: Walking away with peace of mind — no over-explaining required
+    photo4: ai-glass-reflection.jpg
+    caption4: Up next — how do you stay independent when smooth AI confidence nudges you?
+    duration: 36
+    layout: SCAM
+    say: >-
+      Picture that café table one last time. You smile and say, "I'm good, thanks—no coffee after noon." Five
+      quiet seconds pass. Someone laughs, the talk moves on, and maybe one friend orders tea too. Human groups
+      pressure us through agreement. Next time, we test a different pressure: AI confidence. AI doesn't feel
+      social awkwardness. Yet its smooth confidence can still make us agree too easily. So how do you stay
+      independent when the voice isn't human?
+    act: 5
+    cutaway_image: /assets/ai-glass-reflection.jpg
+    cutaway_caption: BACK AT THE TABLE · EPISODE CLOSE
+    video_style: cinema-broll
+    bg_blur: 0
+  - template: podcast_end
+    eyebrow: NEXT ON ENGLISH CONVEY PODCAST
+    chapter_title: Next Episode · AI Confidence vs Independent Thinking
     title: AI Confidence vs. *Independent Thinking*
-    subtitle: 'Comment: when did you last say "yes" just to avoid five awkward seconds?'
+    subtitle: Hosted by Dariush Khosrowan · English Convey Podcast
+    next_video_label: 01 · UP NEXT
+    next_video_title: AI Confidence vs. Independent Thinking
+    next_video_meta: Why smooth machine certainty makes us agree too easily
+    prev_video_label: 02 · IN THIS EPISODE
+    prev_video_title: Three Forces Behind a Five-Second Pause
+    prev_video_meta: Flynn & Lake (2008) · Givi & Kirk (2024) · Monin (2008) · Asch (1955)
+    cta: 'PINNED QUESTION: When did you last say "yes" just to avoid five awkward seconds?'
+    broll_images:
+      - ai-glass-reflection.jpg
+      - podcast-duo-table.jpg
+      - /assets/podcast-studio-mic.jpg
+    bg_dim: 0.54
+    duration: 13.8
     layout: SCAM
-    say: Tell me in the comments below. When did you last say "yes" just to avoid five awkward seconds?
+    say: >-
+      Tell me in the pinned comment question below—and watch the AI Confidence preview next: when did you last
+      say "yes" just to avoid five awkward seconds?
     act: 5
+    cutaway_image: /assets/ai-glass-reflection.jpg
+    cutaway_caption: NEXT ON ENGLISH CONVEY PODCAST

@@ -4,7 +4,7 @@
   "order": 91,
   "category": "داده، نمودار و آمار (Data & Charts)",
   "label": "نمودار میله‌ای افقی با هایلایت (Stat Bars)",
-  "description": "نمایش مقایسه‌ای داده‌ها به‌صورت میله‌های افقی متحرک با اعداد شمارنده و برجسته‌سازی ردیف برگزیده",
+  "description": "نمایش مقایسه‌ای داده‌ها به‌صورت میله‌های افقی متحرک با اعداد شمارنده، برجسته‌سازی ردیف برگزیده و عکس مستند همراه",
   "fields": [
     { "key": "eyebrow", "label": "برچسب بالا (Eyebrow)", "type": "text", "editable": true },
     { "key": "title", "label": "عنوان نمودار (Title)", "type": "text", "required": true, "editable": true },
@@ -13,7 +13,9 @@
     { "key": "max", "label": "حداکثر مقیاس (Max)", "type": "number", "editable": true },
     { "key": "suffix", "label": "پسوند عدد (مثل %)", "type": "text", "editable": true },
     { "key": "decimals", "label": "تعداد اعشار", "type": "number", "default": 0 },
-    { "key": "unit", "label": "توضیح / واحد پایین نمودار (Unit)", "type": "text", "editable": true }
+    { "key": "unit", "label": "توضیح / واحد پایین نمودار (Unit)", "type": "text", "editable": true },
+    { "key": "image", "label": "عکس مستند همراه (Image)", "type": "image", "editable": true },
+    { "key": "image_caption", "label": "توضیح عکس (Caption)", "type": "text", "editable": true }
   ],
   "example": {
     "eyebrow": "ASCH (1955)",

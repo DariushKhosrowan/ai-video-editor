@@ -64,6 +64,348 @@
     tone(t) {
       return { bad: "danger", red: "danger", danger: "danger", good: "accent", accent: "accent", yellow: "accent" }[t] || null;
     },
+    /* Collect all unique contextual photos + beat captions for a slide (1..6 photos) */
+    collectSlidePhotos(s, A) {
+      if (!s || typeof s !== "object") return [];
+      const resolve = (u) => {
+        if (!u || typeof u !== "string") return "";
+        const trimmed = u.trim();
+        if (!trimmed) return "";
+        return (A && typeof A.resolveUrl === "function") ? A.resolveUrl(trimmed) : trimmed;
+      };
+      const rawPoints = S.T.list(s.points || s.finding_points || s.items).map((pt) => {
+        const str = typeof pt === "string" ? pt : (pt && pt.text ? pt.text : "");
+        return String(str || "").replace(/^[0-9۰-۹]+\s*[·.)\-:]\s*/, "").trim();
+      }).filter(Boolean);
+
+      const candidates = [
+        { raw: s.image || s.evidence_photo || s.photo1, cap: s.image_caption || s.photo_caption || s.caption1 },
+        { raw: s.photo2 || s.secondary_photo, cap: s.caption2 || s.secondary_caption },
+        { raw: s.photo3, cap: s.caption3 },
+        { raw: s.photo4, cap: s.caption4 },
+        { raw: s.photo5, cap: s.caption5 },
+        { raw: s.photo6, cap: s.caption6 },
+      ];
+
+      if (Array.isArray(s.broll_images)) {
+        s.broll_images.forEach((b) => {
+          const src = typeof b === "string" ? b : (b && b.src ? b.src : "");
+          const cap = (b && typeof b === "object" && b.caption) ? b.caption : "";
+          if (src) candidates.push({ raw: src, cap });
+        });
+      } else if (typeof s.broll_images === "string" && s.broll_images.trim()) {
+        s.broll_images.split(/\r?\n|,/).map((x) => x.trim()).filter(Boolean).forEach((src) => {
+          candidates.push({ raw: src, cap: "" });
+        });
+      }
+
+      const seen = new Set();
+      const out = [];
+      for (const item of candidates) {
+        const resolved = resolve(item.raw);
+        if (!resolved || seen.has(resolved)) continue;
+        seen.add(resolved);
+        const idx = out.length;
+        const fallbackCap = rawPoints[idx]
+          || (idx === 0 ? (s.image_caption || s.photo_caption || s.subtitle || s.title || "") : (rawPoints[idx % Math.max(1, rawPoints.length)] || s.image_caption || s.photo_caption || ""));
+        out.push({
+          index: idx,
+          rawSrc: String(item.raw).trim(),
+          src: resolved,
+          caption: String(item.cap || fallbackCap || "").trim(),
+        });
+        if (out.length >= 6) break;
+      }
+      return out;
+    },
+    /* Mount a deterministic multi-photo cycling story frame with segmented progress hairlines,
+       live thumbnail strip, slow Ken Burns trajectories (<= 1.045), and beat-synchronized captions. */
+    mountStoryPhotoSequence(parent, s, A, opts = {}) {
+      const photos = (Array.isArray(opts.photos) && opts.photos.length > 0)
+        ? opts.photos
+        : S.T.collectSlidePhotos(s, A);
+      const asp = S.T.aspect(A);
+      const col = (A.th && A.th.colors) || {};
+      const isLight = col.isDark === false;
+      const isLtr = Boolean(A.ltr || s.dir === "ltr" || (A.th && A.th.dir === "ltr"));
+      const accent = A.color("accent");
+      const totalDur = Math.max(6, Number(s.duration) || 14);
+      const heightPx = opts.heightPx || 0;
+
+      const frame = A.el("div", "story-photo-seq", parent, {
+        position: "relative",
+        width: "100%",
+        height: heightPx ? (heightPx + "px") : "100%",
+        flex: heightPx ? "0 0 auto" : "1 1 0",
+        minHeight: opts.minHeight || (asp.isPortrait ? "260px" : "310px"),
+        borderRadius: opts.radius || "14px",
+        overflow: "hidden",
+        border: `1px solid ${isLight ? "rgba(15,23,42,0.14)" : "rgba(255,255,255,0.15)"}`,
+        background: isLight ? "#e2e8f0" : "#0b101b",
+        boxShadow: isLight ? "0 18px 46px rgba(15,23,42,0.14)" : "0 26px 68px rgba(0,0,0,0.52)",
+      });
+
+      if (!photos.length) {
+        A.field(opts.fieldKey || "image", frame);
+        return { frame, count: 0 };
+      }
+
+      const n = photos.length;
+      const beatDur = totalDur / n;
+      const slideLayers = [];
+      const capLayers = [];
+      const segFills = [];
+      const thumbBoxes = [];
+
+      // 1) Full-bleed stacked photo layers with gentle Ken Burns (<= 1.045)
+      const stageLayerWrap = A.el("div", "", frame, {
+        position: "absolute",
+        inset: "0",
+        overflow: "hidden",
+      });
+
+      photos.forEach((ph, idx) => {
+        const layer = A.el("div", "story-photo-layer", stageLayerWrap, {
+          position: "absolute",
+          inset: "0",
+          opacity: idx === 0 ? 1 : 0,
+          willChange: "opacity, transform",
+        });
+        const im = document.createElement("img");
+        im.src = ph.src;
+        im.alt = String(ph.caption || s.title || `Scene ${idx + 1}`);
+        im.referrerPolicy = "no-referrer";
+        Object.assign(im.style, {
+          position: "absolute",
+          inset: "0",
+          width: "100%",
+          height: "100%",
+          objectFit: "cover",
+          display: "block",
+          willChange: "transform",
+        });
+        im.onerror = () => {
+          im.style.display = "none";
+          layer.style.background = `linear-gradient(155deg, ${accent}22, rgba(12,17,29,0.95))`;
+        };
+        layer.appendChild(im);
+        S._imgs.push(im);
+
+        const dirSign = idx % 2 === 0 ? 1 : -1;
+        const startAt = idx === 0 ? 0 : Math.max(0, idx * beatDur - 0.55);
+        const spanDur = Math.min(totalDur - startAt, beatDur + 1.2);
+        S.tl.fromTo(
+          im,
+          { scale: 1.0, xPercent: -0.65 * dirSign, yPercent: -0.35 * dirSign },
+          { scale: 1.044, xPercent: 0.65 * dirSign, yPercent: 0.35 * dirSign, duration: Math.max(3, spanDur), ease: "none", force3D: true },
+          startAt
+        );
+
+        if (idx > 0) {
+          const tSwitch = +(idx * beatDur).toFixed(3);
+          const fadeDur = Math.min(1.05, Math.max(0.55, beatDur * 0.24));
+          S.tl.fromTo(
+            layer,
+            { opacity: 0 },
+            { opacity: 1, duration: fadeDur, ease: S.ease("editorial"), immediateRender: false },
+            tSwitch - fadeDur * 0.35
+          );
+          S.tl.to(
+            slideLayers[idx - 1],
+            { opacity: 0, duration: fadeDur, ease: S.ease("editorial"), immediateRender: false },
+            tSwitch - fadeDur * 0.35
+          );
+        }
+        slideLayers.push(layer);
+      });
+
+      // 2) Directional top & bottom scrims for high-contrast typography (>= 4.5:1)
+      const scrim = A.el("div", "", frame, {
+        position: "absolute",
+        inset: "0",
+        background: n > 1
+          ? "linear-gradient(180deg, rgba(6,9,15,0.68) 0%, rgba(6,9,15,0.06) 26%, rgba(6,9,15,0.12) 56%, rgba(6,9,15,0.90) 100%)"
+          : "linear-gradient(180deg, rgba(7,10,16,0.08) 42%, rgba(7,10,16,0.88) 100%)",
+        pointerEvents: "none",
+      });
+      scrim.setAttribute("data-decorative", "1");
+
+      // 3) Multi-photo top visual story rail + scene counter + live mini-thumbnails (when n >= 2)
+      let sceneCounterEl = null;
+      if (n > 1) {
+        const topHud = A.el("div", "", frame, {
+          position: "absolute",
+          top: "12px",
+          left: "16px",
+          right: "16px",
+          display: "flex",
+          flexDirection: "column",
+          gap: "8px",
+          zIndex: 6,
+          pointerEvents: "none",
+        });
+
+        const segRail = A.el("div", "", topHud, {
+          display: "flex",
+          alignItems: "center",
+          gap: "6px",
+          width: "100%",
+        });
+        for (let i = 0; i < n; i += 1) {
+          const segTrack = A.el("div", "", segRail, {
+            flex: "1 1 0",
+            height: "3px",
+            borderRadius: "1.5px",
+            background: "rgba(255,255,255,0.24)",
+            overflow: "hidden",
+          });
+          const segFill = A.el("div", "", segTrack, {
+            width: "100%",
+            height: "100%",
+            background: accent,
+            transformOrigin: isLtr ? "0% 50%" : "100% 50%",
+            transform: i === 0 ? "scaleX(0.08)" : "scaleX(0)",
+          });
+          segFills.push(segFill);
+        }
+
+        const hudMeta = A.el("div", "", topHud, {
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "10px",
+        });
+
+        sceneCounterEl = A.el("div", "tnum story-seq-counter", hudMeta, {
+          fontSize: "13px",
+          fontWeight: 700,
+          letterSpacing: isLtr ? "0.14em" : "0",
+          color: "#F8FAFC",
+          textShadow: "0 1px 6px rgba(0,0,0,0.85)",
+        });
+        sceneCounterEl.textContent = isLtr ? `SCENE 01 / 0${n}` : `صحنه ${S.fa("01")} از ${S.fa("0" + n)}`;
+
+        if (!asp.isPortrait) {
+          const thumbStrip = A.el("div", "", hudMeta, {
+            display: "flex",
+            alignItems: "center",
+            gap: "6px",
+          });
+          photos.forEach((ph, idx) => {
+            const tb = A.el("div", "story-seq-thumb", thumbStrip, {
+              width: "40px",
+              height: "25px",
+              borderRadius: "4px",
+              overflow: "hidden",
+              border: idx === 0 ? `1.5px solid ${accent}` : "1px solid rgba(255,255,255,0.28)",
+              opacity: idx === 0 ? 1 : 0.52,
+              background: "#090d16",
+              boxShadow: "0 4px 12px rgba(0,0,0,0.5)",
+            });
+            const tim = document.createElement("img");
+            tim.src = ph.src;
+            tim.alt = "";
+            tim.referrerPolicy = "no-referrer";
+            Object.assign(tim.style, { width: "100%", height: "100%", objectFit: "cover", display: "block" });
+            tim.onerror = () => { tb.style.display = "none"; };
+            tb.appendChild(tim);
+            S._imgs.push(tim);
+            thumbBoxes.push(tb);
+          });
+        }
+      }
+
+      // 4) Bottom beat-synchronized captions
+      const capWrap = A.el("div", "", frame, {
+        position: "absolute",
+        left: "18px",
+        right: "18px",
+        bottom: "14px",
+        minHeight: "28px",
+        zIndex: 6,
+        pointerEvents: "none",
+      });
+      photos.forEach((ph, idx) => {
+        const capRow = A.el("div", "story-seq-cap-row", capWrap, {
+          position: idx === 0 ? "relative" : "absolute",
+          left: "0",
+          right: "0",
+          bottom: "0",
+          display: "flex",
+          alignItems: "baseline",
+          gap: "10px",
+          opacity: idx === 0 ? 1 : 0,
+        });
+        if (n > 1) {
+          const badge = A.el("span", "tnum", capRow, {
+            fontSize: "15px",
+            fontWeight: 800,
+            color: accent,
+            letterSpacing: isLtr ? "0.10em" : "0",
+            flexShrink: 0,
+            textShadow: "0 2px 8px rgba(0,0,0,0.85)",
+          });
+          badge.textContent = isLtr ? `0${idx + 1}` : S.fa(`0${idx + 1}`);
+        }
+        const capTxt = A.el("div", "story-seq-cap-text", capRow, {
+          fontSize: opts.captionSize || "18px",
+          fontWeight: 600,
+          lineHeight: 1.35,
+          color: "#F8FAFC",
+          textShadow: "0 2px 10px rgba(0,0,0,0.85)",
+          display: "-webkit-box",
+          WebkitLineClamp: "2",
+          WebkitBoxOrient: "vertical",
+          overflow: "hidden",
+        });
+        capTxt.innerHTML = S.rich(ph.caption || s.image_caption || s.title || "");
+        if (idx === 0) A.field(opts.captionFieldKey || "image_caption", capTxt);
+        capLayers.push(capRow);
+      });
+
+      // 5) Deterministic seek hook updating segmented rail, active thumbnail, active caption, and caller callback
+      const updateSequenceAt = (t) => {
+        const clampedT = Math.max(0, Math.min(totalDur, Number(t) || 0));
+        const activeIdx = Math.min(n - 1, Math.floor(clampedT / Math.max(0.1, beatDur)));
+        if (n > 1) {
+          for (let i = 0; i < n; i += 1) {
+            const localP = i < activeIdx
+              ? 1
+              : (i > activeIdx ? 0 : Math.max(0.06, Math.min(1, (clampedT - i * beatDur) / Math.max(0.1, beatDur))));
+            if (segFills[i]) segFills[i].style.transform = `scaleX(${localP.toFixed(3)})`;
+            if (thumbBoxes[i]) {
+              thumbBoxes[i].style.opacity = i === activeIdx ? "1" : "0.5";
+              thumbBoxes[i].style.border = i === activeIdx ? `1.5px solid ${accent}` : "1px solid rgba(255,255,255,0.26)";
+            }
+            if (capLayers[i]) {
+              capLayers[i].style.opacity = i === activeIdx ? "1" : "0";
+              capLayers[i].style.position = i === activeIdx ? "relative" : "absolute";
+            }
+          }
+          if (sceneCounterEl) {
+            const numStr = `0${activeIdx + 1}`;
+            const totStr = `0${n}`;
+            sceneCounterEl.textContent = isLtr
+              ? `SCENE ${numStr} / ${totStr}`
+              : `صحنه ${S.fa(numStr)} از ${S.fa(totStr)}`;
+          }
+        }
+        if (typeof opts.onBeatChange === "function") {
+          opts.onBeatChange(activeIdx, n);
+        }
+      };
+      updateSequenceAt(0);
+      if (Array.isArray(S._seekHooks)) S._seekHooks.push(updateSequenceAt);
+
+      S.tl.fromTo(
+        frame,
+        { opacity: 0, y: 18, scale: 0.985 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.95, ease: S.ease("editorial"), immediateRender: true, force3D: true },
+        opts.enterAt ?? 0.32
+      );
+      A.field(opts.fieldKey || "image", frame);
+      return { frame, count: n, photos };
+    },
   };
 })();
 (function () {

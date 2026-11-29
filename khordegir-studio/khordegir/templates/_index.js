@@ -173,6 +173,226 @@ window.TEMPLATE_INDEX = [
   "css": "../templates/title_card/template.css"
  },
  {
+  "name": "podcast_topic",
+  "js": "../templates/podcast_topic/template.js",
+  "schema": {
+   "name": "podcast_topic",
+   "label": "اسلاید گفتگویی پادکست یوتیوب (Podcast Topic)",
+   "description": "قالب استاندارد کانال‌های پادکست انگلیسی یوتیوب با کادر عکس مستند، تیتر تحریریه، نکات شماره‌گذاری‌شده، آمار شمارشی از صفر و نوار صوتی پایین صحنه.",
+   "aliases": [
+    "podcast-topic",
+    "podcast_segment",
+    "podcast-segment",
+    "topic-card",
+    "موضوع پادکست",
+    "اسلاید پادکست"
+   ],
+   "category": "پادکست",
+   "order": 4,
+   "fields": [
+    {
+     "key": "podcast_style",
+     "label": "چیدمان اسلاید پادکست",
+     "type": "select",
+     "options": [
+      [
+       "split-frame",
+       "نمای دو ستونه استودیو (Split Frame)"
+      ],
+      [
+       "backdrop-quote",
+       "نقل‌قول و ایده محوری با پس‌زمینه (Backdrop Quote)"
+      ],
+      [
+       "chapter-beat",
+       "شروع فصل / بخش پادکست (Chapter Beat)"
+      ]
+     ],
+     "default": "split-frame",
+     "editable": true
+    },
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "episode",
+     "label": "شماره اپیزود / برچسب کناری (Episode)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "prefix",
+     "label": "پیشوند شماره بخش (در حالت Chapter Beat)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "number",
+     "label": "شماره بخش (در حالت Chapter Beat)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "تیتر اصلی موضوع (Title)",
+     "type": "textarea",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "subtitle",
+     "label": "زیرتیتر توضیحی (Subtitle)",
+     "type": "textarea",
+     "editable": true
+    },
+    {
+     "key": "quote",
+     "label": "جمله یا نقل‌قول کلیدی (اختیاری)",
+     "type": "textarea",
+     "editable": true
+    },
+    {
+     "key": "points",
+     "label": "نکات گفتگو (هر خط یک مورد)",
+     "type": "textarea",
+     "editable": true
+    },
+    {
+     "key": "stat_value",
+     "label": "عدد شاخص (شمارش از صفر، اختیاری)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "stat_label",
+     "label": "توضیح عدد شاخص (اختیاری)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "image",
+     "label": "تصویر صحنه ۱ (Image / Scene 01)",
+     "type": "image",
+     "editable": true
+    },
+    {
+     "key": "image_caption",
+     "label": "توضیح صحنه ۱ (Caption 01)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "secondary_photo",
+     "label": "تصویر صحنه ۲ (Scene 02 Photo)",
+     "type": "image",
+     "editable": true
+    },
+    {
+     "key": "caption2",
+     "label": "توضیح صحنه ۲ (Caption 02)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "photo3",
+     "label": "تصویر صحنه ۳ (Scene 03 Photo)",
+     "type": "image",
+     "editable": true
+    },
+    {
+     "key": "caption3",
+     "label": "توضیح صحنه ۳ (Caption 03)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "photo4",
+     "label": "تصویر صحنه ۴ (Scene 04 Photo)",
+     "type": "image",
+     "editable": true
+    },
+    {
+     "key": "caption4",
+     "label": "توضیح صحنه ۴ (Caption 04)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "show",
+     "label": "نام پادکست (اختیاری)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "host",
+     "label": "نام میزبان (اختیاری)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "source",
+     "label": "منبع / رفرنس (اختیاری)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "text_motion",
+     "label": "انیمیشن متن تیتر",
+     "type": "select",
+     "options": [
+      [
+       "auto",
+       "پیش‌فرض هوشمند"
+      ],
+      [
+       "editorial-blur",
+       "ظهور فوکوس نرم (Editorial Blur)"
+      ],
+      [
+       "rise-mask",
+       "بالا آمدن ماسک‌شده (Rise Mask)"
+      ],
+      [
+       "glide-rtl",
+       "ورود لغزشی نرم (Glide)"
+      ],
+      [
+       "pop-clean",
+       "تأکید تمیز (Pop Clean)"
+      ],
+      [
+       "typewriter",
+       "تایپ زنده (Typewriter)"
+      ]
+     ],
+     "default": "auto",
+     "editable": false
+    }
+   ],
+   "example": {
+    "template": "podcast_topic",
+    "podcast_style": "split-frame",
+    "eyebrow": "EPISODE 01 · TOPIC BREAKDOWN",
+    "episode": "EP 01",
+    "title": "Two Sides of a *Quiet No*",
+    "subtitle": "Askers undercount how awkward refusing feels — decliners brace for fallout that rarely arrives.",
+    "stat_value": "77%",
+    "stat_label": "Said yes to an unwanted invite just to avoid refusing",
+    "points": "Flynn & Lake (2008): Askers underestimate refusal pressure\nGivi & Kirk (2024): 5 studies across 2,000+ participants\nInviters think about intentions, not just the bare word no",
+    "image": "/assets/couple-dinner.jpg",
+    "image_caption": "Everyday dinner invitations — expected hurt vs. actual reaction",
+    "show": "English Convey Podcast",
+    "host": "Dariush Khosrowan",
+    "layout": "SCAM",
+    "duration": 20
+   },
+   "version": 1
+  }
+ },
+ {
   "name": "big_number",
   "js": "../templates/big_number/template.js",
   "schema": {
@@ -530,6 +750,18 @@ window.TEMPLATE_INDEX = [
      "key": "items",
      "label": "نکته‌های پاسخ (هر خط یکی، اختیاری)",
      "type": "list",
+     "editable": true
+    },
+    {
+     "key": "image",
+     "label": "تصویر مکمّل (اختیاری)",
+     "type": "image",
+     "editable": true
+    },
+    {
+     "key": "image_caption",
+     "label": "توضیح تصویر (اختیاری)",
+     "type": "text",
      "editable": true
     },
     {
@@ -2189,6 +2421,18 @@ window.TEMPLATE_INDEX = [
      "editable": true
     },
     {
+     "key": "image",
+     "label": "عکس همراه (اختیاری)",
+     "type": "image",
+     "editable": true
+    },
+    {
+     "key": "image_caption",
+     "label": "توضیح عکس (اختیاری)",
+     "type": "text",
+     "editable": true
+    },
+    {
      "key": "numbered",
      "label": "شماره‌دار",
      "type": "select",
@@ -3684,6 +3928,144 @@ window.TEMPLATE_INDEX = [
   }
  },
  {
+  "name": "podcast_reel",
+  "js": "../templates/podcast_reel/template.js",
+  "schema": {
+   "name": "podcast_reel",
+   "aliases": [
+    "podcast-reel",
+    "sliding-images",
+    "sliding_images",
+    "broll_reel",
+    "broll-reel",
+    "photo_reel",
+    "تصاویر لغزنده",
+    "ریل پادکست"
+   ],
+   "order": 58,
+   "category": "تصویر و داستان‌سرایی بصری (Images & Visuals)",
+   "label": "تصاویر لغزنده پادکستی (Podcast Sliding Reel)",
+   "description": "نمایش پیوسته و سینمایی ۲ تا ۶ تصویر با لغزش نرم و همگام با زمان گفتار پادکستر (فیلم‌استریپ، دو ستونه، دسته کارت و کراس‌فید کن‌برنز).",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "عنوان اصلی (Title)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "reel_style",
+     "label": "سبک حرکت تصاویر",
+     "type": "select",
+     "options": [
+      "filmstrip-slide",
+      "split-evidence",
+      "card-deck",
+      "crossfade-kenburns"
+     ],
+     "editable": true
+    },
+    {
+     "key": "photo1",
+     "label": "تصویر ۱",
+     "type": "image",
+     "editable": true
+    },
+    {
+     "key": "caption1",
+     "label": "توضیح تصویر ۱",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "photo2",
+     "label": "تصویر ۲",
+     "type": "image",
+     "editable": true
+    },
+    {
+     "key": "caption2",
+     "label": "توضیح تصویر ۲",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "photo3",
+     "label": "تصویر ۳ (اختیاری)",
+     "type": "image",
+     "editable": true
+    },
+    {
+     "key": "caption3",
+     "label": "توضیح تصویر ۳",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "photo4",
+     "label": "تصویر ۴ (اختیاری)",
+     "type": "image",
+     "editable": true
+    },
+    {
+     "key": "caption4",
+     "label": "توضیح تصویر ۴",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "photo5",
+     "label": "تصویر ۵ (اختیاری)",
+     "type": "image",
+     "editable": true
+    },
+    {
+     "key": "caption5",
+     "label": "توضیح تصویر ۵",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "photo6",
+     "label": "تصویر ۶ (اختیاری)",
+     "type": "image",
+     "editable": true
+    },
+    {
+     "key": "caption6",
+     "label": "توضیح تصویر ۶",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "source",
+     "label": "منبع / اعتبار (اختیاری)",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "PODCAST VISUAL REEL",
+    "title": "Four Friends, One *Quiet* Refusal",
+    "reel_style": "filmstrip-slide",
+    "photo1": "/assets/cafe-friends.jpg",
+    "caption1": "Four friends gathered around a warm café table",
+    "photo2": "/assets/couple-dinner.jpg",
+    "caption2": "An everyday invitation we hesitate to decline",
+    "photo3": "/assets/theater-stage.jpg",
+    "caption3": "Stepping off the unspoken social script",
+    "photo4": "/assets/calm-coffee.jpg",
+    "caption4": "Holding a calm boundary without apology"
+   }
+  }
+ },
+ {
   "name": "corkboard",
   "js": "../templates/corkboard/template.js",
   "schema": {
@@ -4388,7 +4770,7 @@ window.TEMPLATE_INDEX = [
    "order": 67,
    "category": "مقایسه و فهرست (Compares & Lists)",
    "label": "باور غلط در برابر واقعیت (Myth vs Fact)",
-   "description": "ابطال یک باور رایج با کارت قرمز و خط‌زدن خودکار + ظهور فنری واقعیت پژوهشی با هایلایت کلیدی",
+   "description": "ابطال یک تصور رایج با خط‌زدن خودکار و نمایش واقعیت پژوهشی همراه با هایلایت کلیدی و عکس‌های مستند",
    "fields": [
     {
      "key": "eyebrow",
@@ -4405,20 +4787,26 @@ window.TEMPLATE_INDEX = [
     },
     {
      "key": "myth_label",
-     "label": "تیتر کارت باور غلط",
+     "label": "تیتر کارت تصور/باور غلط",
      "type": "text",
      "editable": true
     },
     {
      "key": "myth_text",
-     "label": "متن باور غلط",
+     "label": "متن تصور/باور غلط",
      "type": "textarea",
      "required": true,
      "editable": true
     },
     {
+     "key": "a_image",
+     "label": "عکس سمت باور غلط (اختیاری)",
+     "type": "image",
+     "editable": true
+    },
+    {
      "key": "fact_label",
-     "label": "تیتر کارت واقعیت",
+     "label": "تیتر کارت واقعیت پژوهشی",
      "type": "text",
      "editable": true
     },
@@ -4430,8 +4818,20 @@ window.TEMPLATE_INDEX = [
      "editable": true
     },
     {
+     "key": "b_image",
+     "label": "عکس سمت واقعیت (اختیاری)",
+     "type": "image",
+     "editable": true
+    },
+    {
      "key": "highlight_phrase",
      "label": "عبارت هایلایت در واقعیت",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "verdict",
+     "label": "جمع‌بندی پایین (اختیاری)",
      "type": "text",
      "editable": true
     },
@@ -4443,14 +4843,14 @@ window.TEMPLATE_INDEX = [
     }
    ],
    "example": {
-    "eyebrow": "افسانه‌زدایی علمی",
-    "title": "آیا جریمه دیرآمدن، *انضباط* را بیشتر می‌کند؟",
-    "myth_label": "باور رایج",
-    "myth_text": "جریمه مالی والدین، نرخ دیرآمدن را به سرعت کاهش می‌دهد.",
-    "fact_label": "یافته پژوهشی",
-    "fact_text": "جریمه حس مسئولیت اخلاقی را با «قیمت» جایگزین کرد و دیرآمدن ۲ برابر شد!",
-    "highlight_phrase": "دیرآمدن ۲ برابر شد!",
-    "source": "پژوهش گنیزی و روستیکینی — مهدکودک‌های حیفا"
+    "eyebrow": "THE MIND GAP",
+    "title": "What decliners *expect* vs what inviters *report*",
+    "myth_label": "YOU EXPECT",
+    "myth_text": "They focus on the bare \"NO\" and stay upset.",
+    "fact_label": "INVITERS REPORT",
+    "fact_text": "They think about your intentions behind the decision.",
+    "highlight_phrase": "intentions behind the decision",
+    "layout": "SCAM"
    }
   }
  },
@@ -6080,7 +6480,7 @@ window.TEMPLATE_INDEX = [
    "order": 86,
    "category": "متن، مقاله و آموزش (Passages & Reading)",
    "label": "متن پویا و سینمایی (Kinetic Text)",
-   "description": "نمایش سینمایی و پُرتأثیر یک جملهٔ کلیدی یا قلاب شروع/پایان ویدیو با انیمیشن کلمه‌به‌کلمه و خط تأکید",
+   "description": "نمایش سینمایی و پُرتأثیر یک جملهٔ کلیدی یا قلاب شروع/پایان ویدیو با انیمیشن کلمه‌به‌کلمه، خط تأکید و تصویر همراه اختیاری",
    "fields": [
     {
      "key": "eyebrow",
@@ -6090,7 +6490,7 @@ window.TEMPLATE_INDEX = [
     },
     {
      "key": "text",
-     "label": "متن اصلی (با *تأکید* و خط جدید)",
+     "label": "متن اصلی (با *تأکید* و ==هایلایت==)",
      "type": "textarea",
      "required": true,
      "editable": true
@@ -6098,6 +6498,18 @@ window.TEMPLATE_INDEX = [
     {
      "key": "subtext",
      "label": "زیرمتن اختیاری (Subtext)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "image",
+     "label": "عکس همراه اختیاری (Image)",
+     "type": "image",
+     "editable": true
+    },
+    {
+     "key": "image_caption",
+     "label": "توضیح عکس (Caption)",
      "type": "text",
      "editable": true
     },
@@ -6120,7 +6532,7 @@ window.TEMPLATE_INDEX = [
    ],
    "example": {
     "eyebrow": "FOUR FRIENDS · ONE TABLE",
-    "text": "Three lean into the shot.\nOne says *\"I'm good, thanks.\"*",
+    "text": "Three lean into the shot.\nOne says ==\"I'm good, thanks.\"==",
     "align": "center",
     "layout": "SCAM"
    }
@@ -6185,6 +6597,18 @@ window.TEMPLATE_INDEX = [
      "label": "توضیح یا محدودیت مطالعه (Caveat)",
      "type": "text",
      "editable": true
+    },
+    {
+     "key": "image",
+     "label": "عکس همراه مطالعه (اختیاری)",
+     "type": "image",
+     "editable": true
+    },
+    {
+     "key": "image_caption",
+     "label": "زیرنویس عکس (اختیاری)",
+     "type": "text",
+     "editable": true
     }
    ],
    "example": {
@@ -6235,6 +6659,12 @@ window.TEMPLATE_INDEX = [
      "editable": true
     },
     {
+     "key": "a_image",
+     "label": "عکس کارت اول (اختیاری)",
+     "type": "image",
+     "editable": true
+    },
+    {
      "key": "a_title",
      "label": "عنوان کارت اول",
      "type": "text",
@@ -6271,6 +6701,12 @@ window.TEMPLATE_INDEX = [
      "key": "b_icon",
      "label": "آیکون کارت دوم",
      "type": "text",
+     "editable": true
+    },
+    {
+     "key": "b_image",
+     "label": "عکس کارت دوم (اختیاری)",
+     "type": "image",
      "editable": true
     },
     {
@@ -6366,6 +6802,18 @@ window.TEMPLATE_INDEX = [
     {
      "key": "role",
      "label": "توضیح / نقش (Role)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "image",
+     "label": "عکس همراه (اختیاری)",
+     "type": "image",
+     "editable": true
+    },
+    {
+     "key": "image_caption",
+     "label": "توضیح عکس (اختیاری)",
      "type": "text",
      "editable": true
     },
@@ -6597,7 +7045,7 @@ window.TEMPLATE_INDEX = [
    "order": 91,
    "category": "داده، نمودار و آمار (Data & Charts)",
    "label": "نمودار میله‌ای افقی با هایلایت (Stat Bars)",
-   "description": "نمایش مقایسه‌ای داده‌ها به‌صورت میله‌های افقی متحرک با اعداد شمارنده و برجسته‌سازی ردیف برگزیده",
+   "description": "نمایش مقایسه‌ای داده‌ها به‌صورت میله‌های افقی متحرک با اعداد شمارنده، برجسته‌سازی ردیف برگزیده و عکس مستند همراه",
    "fields": [
     {
      "key": "eyebrow",
@@ -6646,6 +7094,18 @@ window.TEMPLATE_INDEX = [
     {
      "key": "unit",
      "label": "توضیح / واحد پایین نمودار (Unit)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "image",
+     "label": "عکس مستند همراه (Image)",
+     "type": "image",
+     "editable": true
+    },
+    {
+     "key": "image_caption",
+     "label": "توضیح عکس (Caption)",
      "type": "text",
      "editable": true
     }
@@ -7308,6 +7768,10 @@ window.TEMPLATE_INDEX = [
       [
        "text",
        "توضیح"
+      ],
+      [
+       "image",
+       "عکس (اختیاری)"
       ],
       [
        "tone",
@@ -8154,8 +8618,8 @@ window.TEMPLATE_INDEX = [
   "js": "../templates/two_source_compare/template.js",
   "schema": {
    "name": "two_source_compare",
-   "label": "مقایسه دو رسانه (Two-Source Compare)",
-   "description": "مقایسه رویکرد و تیتر دو رسانه یا منبع مختلف درباره یک رویداد واحد، همراه با جمع‌بندی تحریریه.",
+   "label": "مقایسه دو پرونده / دو منبع (Two-Source Compare)",
+   "description": "مقایسه رویکرد و یافته دو مطالعه یا دو روایت مختلف درباره یک موضوع واحد، همراه با عکس‌های مستند و جمع‌بندی تحریریه.",
    "aliases": [
     "two-source-compare",
     "مقایسه-منابع",
@@ -8167,54 +8631,66 @@ window.TEMPLATE_INDEX = [
      "key": "eyebrow",
      "label": "برچسب بالا",
      "type": "text",
-     "default": "یک خبر، دو روایت",
+     "default": "یک موضوع، دو روایت",
      "editable": true
     },
     {
      "key": "title",
-     "label": "عنوان رویداد",
+     "label": "عنوان اصلی",
      "type": "text",
      "required": true,
      "editable": true
     },
     {
      "key": "left_source",
-     "label": "نام رسانه اول (راست در RTL)",
+     "label": "عنوان منبع/پرونده اول",
      "type": "text",
      "required": true,
      "editable": true
     },
     {
      "key": "left_headline",
-     "label": "تیتر رسانه اول",
+     "label": "یافته یا تیتر اول",
      "type": "textarea",
      "required": true,
      "editable": true
     },
     {
      "key": "left_angle",
-     "label": "زاویه دید رسانه اول",
+     "label": "توضیح تکمیلی اول",
      "type": "text",
      "editable": true
     },
     {
+     "key": "a_image",
+     "label": "عکس پرونده اول (اختیاری)",
+     "type": "image",
+     "editable": true
+    },
+    {
      "key": "right_source",
-     "label": "نام رسانه دوم (چپ در RTL)",
+     "label": "عنوان منبع/پرونده دوم",
      "type": "text",
      "required": true,
      "editable": true
     },
     {
      "key": "right_headline",
-     "label": "تیتر رسانه دوم",
+     "label": "یافته یا تیتر دوم",
      "type": "textarea",
      "required": true,
      "editable": true
     },
     {
      "key": "right_angle",
-     "label": "زاویه دید رسانه دوم",
+     "label": "توضیح تکمیلی دوم",
      "type": "text",
+     "editable": true
+    },
+    {
+     "key": "b_image",
+     "label": "عکس پرونده دوم (اختیاری)",
+     "type": "image",
      "editable": true
     },
     {
@@ -8222,84 +8698,19 @@ window.TEMPLATE_INDEX = [
      "label": "جمع‌بندی تحریریه (پایین)",
      "type": "text",
      "editable": true
-    },
-    {
-     "key": "preset",
-     "label": "سبک انیمیشن",
-     "type": "select",
-     "options": [
-      [
-       "auto",
-       "کلاسیک / ارث‌بری"
-      ],
-      [
-       "random",
-       "🎲 تصادفی"
-      ],
-      [
-       "headline-clash",
-       "تقابل دو تیتر"
-      ],
-      [
-       "editorial-mirror",
-       "آینه دو رسانه"
-      ],
-      [
-       "bias-delta",
-       "تحلیل زاویه دید"
-      ],
-      [
-       "minimal-sources",
-       "مقایسه ساده منابع"
-      ]
-     ],
-     "default": "headline-clash",
-     "editable": false
-    },
-    {
-     "key": "transition",
-     "label": "ترنزیشن ورود",
-     "type": "select",
-     "options": [
-      [
-       "auto",
-       "ارث‌بری"
-      ],
-      [
-       "split-curtain",
-       "پرده دوقسمتی"
-      ],
-      [
-       "editorial-push",
-       "پوش تحریریه"
-      ],
-      [
-       "soft-fade",
-       "محو نرم"
-      ]
-     ],
-     "default": "auto",
-     "editable": false
-    },
-    {
-     "key": "seed",
-     "label": "بذر تصادفی",
-     "type": "number",
-     "default": 0,
-     "editable": false
     }
    ],
    "example": {
-    "eyebrow": "یک رویداد، دو قاب خبری",
-    "title": "گزارش تورم فصل بهار چگونه تیتر شد؟",
-    "left_source": "رسانه اقتصادی الف",
-    "left_headline": "«کاهش شتاب تورم ماهانه برای سومین ماه پیاپی»",
-    "left_angle": "تمرکز بر تغییر نرخ ماهانه",
-    "right_source": "روزنامه تحلیلی ب",
-    "right_headline": "«تورم نقطه‌به‌نقطه همچنان بالای میانگین ده سال اخیر است»",
-    "right_angle": "تمرکز بر فشار معیشتی سالانه",
-    "takeaway": "هر دو آمار از یک گزارش رسمی استخراج شده‌اند، اما شاخص انتخابی روایت را تغییر می‌دهد.",
-    "layout": "SLIDE"
+    "eyebrow": "TWO STUDIES",
+    "title": "How *outsiders* saw the refuser",
+    "left_source": "SPEECH STUDY",
+    "left_headline": "Peers who went along disliked him",
+    "left_angle": "Outside observers preferred the quiet refuser",
+    "right_source": "BIASED SUSPECT TASK",
+    "right_headline": "Compliant peers liked him less",
+    "right_angle": "Observers rated him more moral, with a smaller preference gap",
+    "takeaway": "Expected judgment threatens self-image — even without a single lecture",
+    "layout": "SCAM"
    },
    "order": 240,
    "version": 1
@@ -9497,5 +9908,268 @@ window.TEMPLATE_INDEX = [
    "order": 330,
    "version": 1
   }
+ },
+ {
+  "name": "docu_evidence",
+  "js": "../templates/docu_evidence/template.js",
+  "schema": {
+   "name": "docu_evidence",
+   "label": "سند و پرونده مستند (Documentary Evidence)",
+   "description": "گسترهٔ مستند سبک Vox / Johnny Harris با عکس آرشیوی، نقل‌قول هایلایت‌شده، عدد کلیدی و نکات شواهد گام‌به‌گام",
+   "aliases": [
+    "docu-evidence",
+    "evidence-spread",
+    "سند مستند",
+    "پرونده مستند"
+   ],
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "عنوان اصلی (Title)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "quote",
+     "label": "نقل‌قول یا یافته کلیدی (Quote)",
+     "type": "textarea",
+     "editable": true
+    },
+    {
+     "key": "evidence_photo",
+     "label": "تصویر سند اصلی (Evidence Photo)",
+     "type": "image",
+     "editable": true
+    },
+    {
+     "key": "photo_caption",
+     "label": "توضیح زیر تصویر (Caption)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "secondary_photo",
+     "label": "تصویر شواهد دوم (اختیاری)",
+     "type": "image",
+     "editable": true
+    },
+    {
+     "key": "stat_value",
+     "label": "عدد شاخص کلیدی (اختیاری)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "stat_label",
+     "label": "برچسب عدد شاخص (اختیاری)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "finding_points",
+     "label": "نکات کلیدی (هر خط یک مورد)",
+     "type": "textarea",
+     "editable": true
+    },
+    {
+     "key": "source",
+     "label": "منبع / استناد علمی (Source)",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "template": "docu_evidence",
+    "eyebrow": "DOCUMENTARY EVIDENCE · ARCHIVE",
+    "title": "Why *Expected* Judgment Feels So Heavy",
+    "quote": "Those who went along expected the quiet refuser to ==look down on them== — even when the refuser never lectured anyone.",
+    "evidence_photo": "/assets/documentary-film-desk.jpg",
+    "photo_caption": "Archival behavioral study notes & experimental transcripts",
+    "secondary_photo": "/assets/psychology-lab.jpg",
+    "stat_value": "4 Studies",
+    "stat_label": "Monin, Sawyer & Marquez (2008)",
+    "finding_points": "Going along triggers defensive anticipation\nOutside observers rate the quiet refuser as more moral\nNo lecture is needed to create tension",
+    "source": "Monin, Sawyer & Marquez (2008), JPSP 95(1), 76–93",
+    "layout": "SCAM",
+    "duration": 22
+   }
+  }
+ },
+ {
+  "name": "podcast_video",
+  "js": "../templates/podcast_video/template.js",
+  "schema": {
+   "name": "podcast_video",
+   "label": "ویدیوی تمام‌صفحه پادکست وایرال (Viral Podcast Video)",
+   "category": "پادکست و یوتیوب",
+   "tags": [
+    "podcast",
+    "viral",
+    "youtube",
+    "video",
+    "broll",
+    "captions",
+    "cinema"
+   ],
+   "aliases": [
+    "viral_podcast",
+    "youtube_podcast_video",
+    "cinema_podcast"
+   ],
+   "fields": [
+    {
+     "key": "video_style",
+     "label": "سبک کارگردانی ویدیو (Video Cut Style)",
+     "type": "select",
+     "options": [
+      [
+       "cinema-broll",
+       "مستند تمام‌صفحه با زیرنویس زنده (Full-Bleed Documentary B-Roll)"
+      ],
+      [
+       "stat-super",
+       "نمای آمار شمارشی از صفر روی ویدیو (Viral Stat Super-Graphic)"
+      ],
+      [
+       "split-cinema",
+       "نمای دو دوربینه سینمایی (Dual-Cam Split Cinema)"
+      ],
+      [
+       "quote-hook",
+       "قلاب سینمایی و نقل‌قول وایرال (Viral Hook & Quote)"
+      ]
+     ]
+    },
+    {
+     "key": "eyebrow",
+     "label": "سرفصل / کد صحنه (Scene Tag)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "episode",
+     "label": "شماره اپیزود / زمان (Episode / Timecode)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "تیتر سینمایی پایین‌صفحه (Lower-Third Headline)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "subtitle",
+     "label": "جمله مکمل / نکته کلیدی (Key Takeaway Line)",
+     "type": "textarea",
+     "editable": true
+    },
+    {
+     "key": "quote",
+     "label": "نقل‌قول یا جمله طلایی (Highlight Quote)",
+     "type": "textarea",
+     "editable": true
+    },
+    {
+     "key": "stat_value",
+     "label": "عدد / آمار شمارشی از صفر (Count-Up Stat, e.g. 77% or 2.3x)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "stat_label",
+     "label": "توضیح آمار (Stat Label)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "stat_sub",
+     "label": "مقایسه فرعی آمار (Secondary Stat / vs. baseline)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "image",
+     "label": "شات ۱ تمام‌صفحه (Full-Screen Shot 1)",
+     "type": "image",
+     "editable": true
+    },
+    {
+     "key": "image_caption",
+     "label": "توضیح شات ۱ (Shot 1 Caption)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "secondary_photo",
+     "label": "شات ۲ تمام‌صفحه (Full-Screen Shot 2)",
+     "type": "image"
+    },
+    {
+     "key": "caption2",
+     "label": "توضیح شات ۲ (Shot 2 Caption)",
+     "type": "text"
+    },
+    {
+     "key": "photo3",
+     "label": "شات ۳ تمام‌صفحه (Full-Screen Shot 3)",
+     "type": "image"
+    },
+    {
+     "key": "caption3",
+     "label": "توضیح شات ۳ (Shot 3 Caption)",
+     "type": "text"
+    },
+    {
+     "key": "photo4",
+     "label": "شات ۴ تمام‌صفحه (Full-Screen Shot 4)",
+     "type": "image"
+    },
+    {
+     "key": "caption4",
+     "label": "توضیح شات ۴ (Shot 4 Caption)",
+     "type": "text"
+    },
+    {
+     "key": "points",
+     "label": "نکات گام‌به‌گام سکانس‌ها (Scene Beats — هر خط یک سکانس)",
+     "type": "textarea"
+    },
+    {
+     "key": "source",
+     "label": "منبع / استناد پژوهشی (Source Credit)",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "video_style": "cinema-broll",
+    "eyebrow": "00:00 COLD OPEN · THE FIVE-SECOND FREEZE",
+    "episode": "EP 01",
+    "title": "Why Quietly Saying *\"No\"* Freezes the Room",
+    "subtitle": "Turning down a friend, coworker, or dinner invite with one calm sentence — and why those five seconds feel so heavy.",
+    "stat_value": "77%",
+    "stat_label": "Accepted an unwanted invite just to avoid the awkward pause",
+    "image": "/assets/cafe-friends.jpg",
+    "image_caption": "SHOT 01 · Turning down a friend or group invite at the table",
+    "secondary_photo": "/assets/coworker-office-pause.jpg",
+    "caption2": "SHOT 02 · A last-minute favor at work — holding a calm boundary",
+    "photo3": "/assets/couple-dinner.jpg",
+    "caption3": "SHOT 03 · Five quiet seconds where someone checks their phone",
+    "photo4": "/assets/podcast-duo-table.jpg",
+    "caption4": "SHOT 04 · Three hidden behavioral forces explain the tension",
+    "source": "Journal of Personality and Social Psychology · 2023",
+    "layout": "SCAM",
+    "duration": 16,
+    "say": "Think about the last time you turned someone down. A friend invites you out, or a coworker asks for a last-minute favor, and you just calmly say, I'm good, thanks. Why do the next five seconds feel so weirdly tense?"
+   }
+  },
+  "css": "../templates/podcast_video/style.css"
  }
 ];

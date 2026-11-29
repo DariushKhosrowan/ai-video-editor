@@ -1028,23 +1028,30 @@
       if (activeVoiceTracker) activeVoiceTracker.setOptions(trackerConfig);
     }
 
+    const visualSlide = Object.assign({}, slide);
+    delete visualSlide.say;
+    delete visualSlide.notes;
+    delete visualSlide.teleprompter;
     const nextKey = JSON.stringify({
       theme: state.theme || "",
       layout,
       transparent,
       livingStage: slide.livingStage || null,
-      slide,
+      slide: visualSlide,
     });
     if (nextKey === lastSlideKey) return;
     lastSlideKey = nextKey;
 
+    const myLoadSeq = (renderStageFromState._seq = (renderStageFromState._seq || 0) + 1);
+    if (window.Stage && window.Stage.stop) window.Stage.stop();
     stageSlot.classList.add("is-switching");
     try {
-      await window.Stage.load(slide, {
+      const info = await window.Stage.load(slide, {
         theme: state.theme || "khordegir-dark",
         transparent,
         liveLoop: true,
       });
+      if (myLoadSeq !== renderStageFromState._seq || (info && info.aborted)) return;
       if (forceTone && window.Stage && window.Stage.setMascotTone) {
         window.Stage.setMascotTone({ preset: forceTone });
       }
@@ -1052,7 +1059,9 @@
     } catch (err) {
       console.error("obs-stage render error:", err);
     } finally {
-      stageSlot.classList.remove("is-switching");
+      if (myLoadSeq === renderStageFromState._seq) {
+        stageSlot.classList.remove("is-switching");
+      }
     }
   }
 

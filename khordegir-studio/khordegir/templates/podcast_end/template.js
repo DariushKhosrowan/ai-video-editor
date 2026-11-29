@@ -1,85 +1,195 @@
 Stage.template({
   name: "podcast_end",
   build(s, A) {
-    const th = A.th, colColors = th.colors || {};
+    const asp = Stage.T.aspect(A);
+    const th = A.th;
+    const colColors = th.colors || {};
+    const accent = colColors.accent || "#F5B700";
+    const textCol = colColors.text || "#F8FAFC";
+    const mutedCol = colColors.muted || "#94A3B8";
     const preset = (Stage.fx && Stage.fx.cur && Stage.fx.cur.preset) || "classic";
     const lively = preset !== "classic";
-    const right = A.area.x;
-    const left = A.area.left;
+    const isLtr = Boolean(A.ltr || (th && th.dir === "ltr"));
+    const isLight = colColors.isDark === false;
+    const hasBgMedia = Boolean(s.bg_image || (Array.isArray(s.broll_images) && s.broll_images.length));
 
+    if (hasBgMedia && !isLight) {
+      A.el("div", "abs fullbleed", A.root, {
+        inset: 0,
+        pointerEvents: "none",
+        background: "radial-gradient(ellipse 88% 82% at 56% 50%, rgba(7,10,18,0.56) 0%, rgba(6,9,16,0.84) 100%)",
+      });
+    }
+
+    const leftBound = asp.isPortrait ? asp.padX : A.area.left;
+    const rightBound = asp.isPortrait ? (A.W - asp.padX) : A.area.right;
+    const usableW = Math.max(460, rightBound - leftBound);
+
+    // Header band strictly constrained within [leftBound, rightBound]
     const header = A.el("div", "col", A.root, {
-      right,
-      left,
-      top: A.area.y + 10,
-      height: 290,
+      left: leftBound,
+      width: usableW,
+      top: asp.isPortrait ? A.area.y + 40 : A.area.y + 18,
+      height: asp.isPortrait ? 340 : 270,
       alignItems: "center",
       textAlign: "center",
-      gap: "14px",
+      gap: "12px",
     });
 
     if (s.eyebrow) {
-      const ey = A.text(header, s.eyebrow, "eyebrow");
+      const eyWrap = A.el("div", "", header, {
+        display: "inline-flex",
+        alignItems: "center",
+        gap: "14px",
+        paddingBottom: "4px",
+      });
+      A.el("span", "", eyWrap, {
+        width: "26px",
+        height: "2px",
+        background: accent,
+        display: "inline-block",
+      });
+      const ey = A.text(eyWrap, s.eyebrow, "eyebrow", "acc", {
+        letterSpacing: isLtr ? "0.2em" : "0.02em",
+        fontWeight: 700,
+      });
+      A.el("span", "", eyWrap, {
+        width: "26px",
+        height: "2px",
+        background: accent,
+        display: "inline-block",
+      });
       A.field("eyebrow", ey);
-      A.enter(ey, "eyebrow", 0, 0, lively ? { ease: "vox" } : {});
+      A.enter(eyWrap, "eyebrow", 0, 0, lively ? { ease: "vox" } : {});
     }
-    const tEl = A.text(header, s.title || "ممنون از همراهی شما", "hero", "", { fontSize: "74px" });
+
+    const fallbackTitle = isLtr
+      ? "Keep Thinking *Independently*"
+      : "ممنون از همراهی شما در این اپیزود";
+    const tEl = A.text(header, s.title || fallbackTitle, "hero", "", {
+      fontSize: asp.isPortrait ? "56px" : (A.scam ? "56px" : "68px"),
+      lineHeight: 1.14,
+      textWrap: "balance",
+      maxWidth: `${Math.min(1080, usableW - 24)}px`,
+    });
     A.field("title", tEl);
     if (!lively) {
       A.enter(tEl, "title");
     } else if (preset === "minimal-type") {
-      A.kinetic(tEl, { at: A.at("title"), mode: "editorial-blur", role: "title", stagger: 0.038, ease: "fluid" });
+      A.kinetic(tEl, { at: A.at("title"), mode: "editorial-blur", role: "title", stagger: 0.036, ease: "fluid" });
     } else {
-      A.kinetic(tEl, { at: A.at("title"), mode: "rise-mask", role: "title", stagger: 0.046, ease: "vox" });
-    }
-
-    if (lively && preset === "curtain-editorial") {
-      A.sweepLine(header, { width: 220, height: 6, origin: "50% 50%", at: A.at("title") + 0.14 });
+      A.kinetic(tEl, { at: A.at("title"), mode: "rise-mask", role: "title", stagger: 0.044, ease: "vox" });
     }
 
     if (s.subtitle) {
-      const subEl = A.text(header, s.subtitle, "body", "", { color: colColors.muted, fontSize: "34px" });
+      const subEl = A.text(header, s.subtitle, "body", "", {
+        color: mutedCol,
+        fontSize: asp.isPortrait ? "28px" : "26px",
+        maxWidth: `${Math.min(920, usableW - 32)}px`,
+      });
       A.field("subtitle", subEl);
-      A.enter(subEl, "body", 0, 0.15, lively ? { ease: "fluid" } : {});
+      A.enter(subEl, "body", 0, 0.14, lively ? { ease: "fluid" } : {});
     }
 
-    const slotY = A.area.y + 330;
-    const slotW = A.scam ? 540 : 720;
-    const slotH = 380;
-    const gap = 56;
-    const startX = A.scam ? left + 20 : (A.W - (slotW * 2 + gap)) / 2;
+    // Two architectural Up-Next / Series End-Screen video frames centered cleanly in [leftBound, rightBound]
+    const gap = asp.isPortrait ? 24 : 32;
+    const cols = asp.isPortrait ? 1 : 2;
+    const slotW = cols === 1
+      ? usableW
+      : Math.floor((usableW - gap) / 2);
+    const slotH = asp.isPortrait ? 240 : 320;
+    const slotY = asp.isPortrait ? (A.area.y + 410) : (A.area.y + 305);
 
-    ["ویدیوی پیشنهادی ۱", "اپیزود قبلی / بعدی"].forEach((lbl, idx) => {
-      const bx = startX + idx * (slotW + gap);
+    const cards = [
+      {
+        kicker: s.next_video_label || (isLtr ? "01 · UP NEXT" : "۰۱ · ویدیوی بعدی"),
+        title: s.next_video_title || (isLtr ? "Recommended Next Essay" : "ویدیوی پیشنهادی بعدی"),
+        meta: s.next_video_meta || (isLtr ? "Continue the series" : "ادامهٔ مجموعهٔ تحلیلی"),
+      },
+      {
+        kicker: s.prev_video_label || (isLtr ? "02 · SERIES ARCHIVE" : "۰۲ · اپیزود مرتبط"),
+        title: s.prev_video_title || (isLtr ? "Full Documentary Series" : "فهرست کامل اپیزودها"),
+        meta: s.prev_video_meta || (isLtr ? "Deep-dive episodes" : "قسمت‌های قبلی و منابع"),
+      },
+    ];
+
+    cards.forEach((item, idx) => {
+      const bx = cols === 1 ? leftBound : (leftBound + idx * (slotW + gap));
+      const by = cols === 1 ? (slotY + idx * (slotH + gap)) : slotY;
       const card = A.el("div", "card podcast-card-surface", A.root, {
         left: bx,
-        top: slotY,
+        top: by,
         width: slotW,
         height: slotH,
         display: "flex",
         flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: "12px",
-        borderStyle: "dashed",
+        justifyContent: "space-between",
+        padding: asp.isPortrait ? "22px 24px" : "26px 28px",
+        background: idx === 0
+          ? "linear-gradient(155deg, rgba(245, 183, 0, 0.12), rgba(14, 19, 32, 0.90))"
+          : "linear-gradient(155deg, rgba(255, 255, 255, 0.05), rgba(14, 19, 32, 0.88))",
+        border: idx === 0
+          ? "1px solid rgba(245, 183, 0, 0.42)"
+          : "1px solid rgba(255, 255, 255, 0.14)",
+        borderTop: `2px solid ${idx === 0 ? accent : "rgba(255,255,255,0.28)"}`,
+        borderRadius: "12px",
+        boxSizing: "border-box",
       });
-      A.text(card, "▶", "h1", "acc", { fontSize: "52px" });
-      A.text(card, lbl, "label", "mut");
-      A.enter(card, "card", idx, 0.2, lively ? { ease: "vox" } : {});
+
+      const topRow = A.el("div", "", card, {
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: "12px",
+      });
+      A.text(topRow, item.kicker, "mono", idx === 0 ? "acc" : "mut", {
+        fontSize: "17px",
+        letterSpacing: isLtr ? "0.14em" : "0.02em",
+        fontWeight: 700,
+      });
+      A.text(topRow, "▶", "h2", idx === 0 ? "acc" : "mut", {
+        fontSize: "24px",
+        lineHeight: 1,
+      });
+
+      A.text(card, item.title, "h2", "", {
+        fontSize: asp.isPortrait ? "30px" : "30px",
+        lineHeight: 1.28,
+        color: textCol,
+        fontWeight: 700,
+      });
+
+      A.text(card, item.meta, "body", "mut", {
+        fontSize: "20px",
+        borderTop: "1px solid rgba(255, 255, 255, 0.10)",
+        paddingTop: "12px",
+      });
+
+      A.enter(card, "card", idx, 0.18, lively ? { ease: "vox" } : {});
     });
 
-    const ctaText = s.cta || "عضویت در کانال + زنگوله 🔔";
-    const cta = A.el("div", "badge acc podcast-cta-pill", A.root, {
-      bottom: A.scam ? 130 : 110,
-      left: A.scam ? left + 180 : A.W / 2 - 260,
-      width: 520,
+    // Rectangular broadcast subscribe callout bar anchored cleanly with .abs inside [leftBound, rightBound]
+    const ctaText = s.cta || (isLtr
+      ? "Subscribe & Share Your Take in the Comments"
+      : "عضویت در کانال و ثبت دیدگاه شما در کامنت‌ها");
+    const ctaW = Math.min(720, usableW);
+    const cta = A.el("div", "abs", A.root, {
+      bottom: asp.isPortrait ? asp.padBot : (A.scam ? 110 : 92),
+      left: leftBound + Math.round((usableW - ctaW) / 2),
+      width: ctaW,
       textAlign: "center",
-      padding: "20px 36px",
-      fontSize: "34px",
-      borderRadius: "999px",
-      boxShadow: "0 18px 46px rgba(245, 183, 0, 0.22)",
+      padding: "16px 28px",
+      fontSize: asp.isPortrait ? "24px" : "25px",
+      fontWeight: 700,
+      color: "#0b101b",
+      background: accent,
+      borderRadius: "8px",
+      boxShadow: "0 16px 38px rgba(0, 0, 0, 0.45)",
+      letterSpacing: isLtr ? "0.02em" : "0",
+      boxSizing: "border-box",
     });
     cta.innerHTML = Stage.rich(ctaText);
-    A.enter(cta, "badge", 1, 0.45, lively ? { ease: "vox" } : {});
+    A.enter(cta, "badge", 1, 0.35, lively ? { ease: "vox" } : {});
     A.fit(header, 0.6);
   },
 });

@@ -3,6 +3,7 @@ Stage.template({
   build(s, A) {
     const asp = Stage.T.aspect(A);
     const col = A.th.colors || {};
+    const isLight = col.isDark === false;
     const h = Stage.T.header(A, s, { titleRole: "h1", fieldTitle: true, fieldEyebrow: true });
     const leftEdge = asp.isPortrait ? asp.padX : A.area.left;
     const rightEdge = asp.isPortrait ? asp.padX : A.area.x;
@@ -43,6 +44,7 @@ Stage.template({
     );
     const dec = s.decimals != null && s.decimals !== "" ? Number(s.decimals) : 0;
     const suf = s.suffix != null ? String(s.suffix) : "";
+    const hasPhoto = Boolean(s.image && !asp.isPortrait);
 
     const container = A.el("div", "abs", A.root, {
       left: leftEdge,
@@ -52,13 +54,31 @@ Stage.template({
       display: "flex",
       flexDirection: "column",
       justifyContent: "center",
-      gap: asp.isPortrait ? "24px" : "22px",
+      gap: asp.isPortrait ? "24px" : "20px",
     });
 
-    const listBox = A.el("div", "", container, {
+    const spread = hasPhoto
+      ? A.el("div", "", container, {
+        display: "grid",
+        gridTemplateColumns: "1.18fr 0.82fr",
+        gap: "28px",
+        alignItems: "stretch",
+      })
+      : container;
+
+    const barsCol = hasPhoto
+      ? A.el("div", "", spread, {
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "center",
+        gap: "18px",
+      })
+      : spread;
+
+    const listBox = A.el("div", "", barsCol, {
       display: "flex",
       flexDirection: "column",
-      gap: asp.isPortrait ? "22px" : "20px",
+      gap: asp.isPortrait ? "20px" : (hasPhoto ? "16px" : "18px"),
     });
     A.field("items", listBox);
 
@@ -70,16 +90,23 @@ Stage.template({
         (hlClean && plainLbl === hlClean)
       );
       const barTone = r.tone === "danger" ? "danger" : (isHl ? "accent" : "muted");
-      const barColor = barTone === "muted" ? (col.series && col.series[1] ? col.series[1] : "#475569") : A.color(barTone);
+      const barColor = barTone === "muted" ? (col.series && col.series[1] ? col.series[1] : "#64748B") : A.color(barTone);
       const pct = Math.max(4, Math.min(100, (Math.abs(r.value) / maxVal) * 100));
 
-      const card = A.el("div", "card" + (isHl ? (barTone === "danger" ? " dng-b" : " acc-b") : ""), listBox, {
+      const card = A.el("div", "card", listBox, {
         position: "relative",
-        padding: asp.isPortrait ? "20px 24px" : "22px 30px",
+        padding: asp.isPortrait ? "22px 24px" : (hasPhoto ? "20px 26px" : "24px 32px"),
         display: "flex",
         flexDirection: "column",
-        gap: "12px",
-        boxShadow: isHl ? `0 14px 36px ${A.color("accent")}24` : undefined,
+        gap: hasPhoto ? "12px" : "14px",
+        background: isLight
+          ? "rgba(255,255,255,0.88)"
+          : (isHl
+            ? "linear-gradient(155deg, rgba(24,31,48,0.94), rgba(12,17,28,0.96))"
+            : "linear-gradient(155deg, rgba(16,22,35,0.84), rgba(11,15,24,0.88))"),
+        border: `1px solid ${isHl ? (barTone === "danger" ? "rgba(239,68,68,0.42)" : "rgba(245,183,0,0.42)") : (isLight ? "rgba(15,23,42,0.10)" : "rgba(255,255,255,0.10)")}`,
+        borderTop: isHl ? `2.5px solid ${barColor}` : undefined,
+        boxShadow: isHl ? "0 20px 48px rgba(0,0,0,0.42)" : undefined,
       });
 
       const topLine = A.el("div", "", card, {
@@ -89,36 +116,50 @@ Stage.template({
         gap: "16px",
       });
 
-      A.text(topLine, r.label, "h2", "", {
-        fontSize: asp.isPortrait ? "30px" : "34px",
+      const leftLbl = A.el("div", "", topLine, {
+        display: "flex",
+        alignItems: "baseline",
+        gap: "14px",
+      });
+      A.text(leftLbl, A.ltr ? `0${i + 1}` : Stage.fa(`۰${i + 1}`), "caption", "tnum", {
+        fontSize: "16px",
+        fontWeight: 700,
+        letterSpacing: A.ltr ? "0.14em" : undefined,
+        color: isHl ? barColor : col.muted,
+      });
+      A.text(leftLbl, r.label, "h2", "", {
+        fontSize: asp.isPortrait ? "30px" : (hasPhoto ? "28px" : "32px"),
+        fontWeight: 700,
         color: isHl ? col.text : (col.body || col.text),
       });
 
       const valEl = A.el("div", "t-value tnum", topLine, {
-        fontSize: asp.isPortrait ? "40px" : "48px",
-        fontWeight: 900,
+        fontSize: asp.isPortrait ? "38px" : (hasPhoto ? "38px" : "44px"),
+        fontWeight: 800,
         color: isHl ? barColor : col.text,
       });
 
       const track = A.el("div", "", card, {
+        position: "relative",
         width: "100%",
-        height: asp.isPortrait ? "22px" : "26px",
-        borderRadius: "999px",
-        background: col.isDark === false ? "rgba(0,0,0,0.08)" : "rgba(255,255,255,0.08)",
+        height: asp.isPortrait ? "10px" : "12px",
+        borderRadius: "4px",
+        background: isLight ? "rgba(15,23,42,0.08)" : "rgba(255,255,255,0.08)",
         overflow: "hidden",
       });
       const fill = A.el("div", "", track, {
         width: pct.toFixed(2) + "%",
         height: "100%",
-        borderRadius: "999px",
+        borderRadius: "4px",
         background: isHl
-          ? `linear-gradient(90deg, ${barColor}, ${barColor}CC)`
+          ? `linear-gradient(90deg, ${barColor}, ${barColor}DD)`
           : barColor,
         transformOrigin: A.originStart,
       });
 
-      const barAt = A.at("bar", i, 0.08);
-      A.enter(card, "card", i, 0);
+      const cardAt = A.at("card", i, 0);
+      const barAt = Math.max(A.at("bar", i, 0.08), +(cardAt + 0.30).toFixed(3));
+      A.enter(card, "card", i, 0, { at: cardAt });
       Stage.tl.fromTo(
         fill,
         { scaleX: 0 },
@@ -136,14 +177,31 @@ Stage.template({
       });
     });
 
-    if (s.unit) {
-      const unitEl = A.text(container, s.unit, "caption", "", {
-        fontSize: "25px",
+    if (s.unit && !hasPhoto) {
+      const unitEl = A.text(barsCol, s.unit, "caption", "", {
+        fontSize: "22px",
         color: col.muted,
-        paddingInlineStart: "6px",
+        paddingInlineStart: "4px",
       });
       A.field("unit", unitEl);
       A.enter(unitEl, "note", 0, 0.14);
+    }
+
+    if (hasPhoto && Stage.T && typeof Stage.T.mountStoryPhotoSequence === "function") {
+      Stage.T.mountStoryPhotoSequence(spread, s, A, {
+        minHeight: "380px",
+        radius: "16px",
+      });
+
+      if (s.unit) {
+        const unitEl = A.text(container, s.unit, "caption", "", {
+          fontSize: "21px",
+          color: col.muted,
+          paddingInlineStart: "4px",
+        });
+        A.field("unit", unitEl);
+        A.enter(unitEl, "note", 0, 0.14);
+      }
     }
 
     A.fit(container, 0.56);

@@ -1,7 +1,7 @@
 {
   "name": "two_source_compare",
-  "label": "مقایسه دو رسانه (Two-Source Compare)",
-  "description": "مقایسه رویکرد و تیتر دو رسانه یا منبع مختلف درباره یک رویداد واحد، همراه با جمع‌بندی تحریریه.",
+  "label": "مقایسه دو پرونده / دو منبع (Two-Source Compare)",
+  "description": "مقایسه رویکرد و یافته دو مطالعه یا دو روایت مختلف درباره یک موضوع واحد، همراه با عکس‌های مستند و جمع‌بندی تحریریه.",
   "aliases": [
     "two-source-compare",
     "مقایسه-منابع",
@@ -13,54 +13,66 @@
       "key": "eyebrow",
       "label": "برچسب بالا",
       "type": "text",
-      "default": "یک خبر، دو روایت",
+      "default": "یک موضوع، دو روایت",
       "editable": true
     },
     {
       "key": "title",
-      "label": "عنوان رویداد",
+      "label": "عنوان اصلی",
       "type": "text",
       "required": true,
       "editable": true
     },
     {
       "key": "left_source",
-      "label": "نام رسانه اول (راست در RTL)",
+      "label": "عنوان منبع/پرونده اول",
       "type": "text",
       "required": true,
       "editable": true
     },
     {
       "key": "left_headline",
-      "label": "تیتر رسانه اول",
+      "label": "یافته یا تیتر اول",
       "type": "textarea",
       "required": true,
       "editable": true
     },
     {
       "key": "left_angle",
-      "label": "زاویه دید رسانه اول",
+      "label": "توضیح تکمیلی اول",
       "type": "text",
       "editable": true
     },
     {
+      "key": "a_image",
+      "label": "عکس پرونده اول (اختیاری)",
+      "type": "image",
+      "editable": true
+    },
+    {
       "key": "right_source",
-      "label": "نام رسانه دوم (چپ در RTL)",
+      "label": "عنوان منبع/پرونده دوم",
       "type": "text",
       "required": true,
       "editable": true
     },
     {
       "key": "right_headline",
-      "label": "تیتر رسانه دوم",
+      "label": "یافته یا تیتر دوم",
       "type": "textarea",
       "required": true,
       "editable": true
     },
     {
       "key": "right_angle",
-      "label": "زاویه دید رسانه دوم",
+      "label": "توضیح تکمیلی دوم",
       "type": "text",
+      "editable": true
+    },
+    {
+      "key": "b_image",
+      "label": "عکس پرونده دوم (اختیاری)",
+      "type": "image",
       "editable": true
     },
     {
@@ -68,54 +80,19 @@
       "label": "جمع‌بندی تحریریه (پایین)",
       "type": "text",
       "editable": true
-    },
-    {
-      "key": "preset",
-      "label": "سبک انیمیشن",
-      "type": "select",
-      "options": [
-        ["auto", "کلاسیک / ارث‌بری"],
-        ["random", "🎲 تصادفی"],
-        ["headline-clash", "تقابل دو تیتر"],
-        ["editorial-mirror", "آینه دو رسانه"],
-        ["bias-delta", "تحلیل زاویه دید"],
-        ["minimal-sources", "مقایسه ساده منابع"]
-      ],
-      "default": "headline-clash",
-      "editable": false
-    },
-    {
-      "key": "transition",
-      "label": "ترنزیشن ورود",
-      "type": "select",
-      "options": [
-        ["auto", "ارث‌بری"],
-        ["split-curtain", "پرده دوقسمتی"],
-        ["editorial-push", "پوش تحریریه"],
-        ["soft-fade", "محو نرم"]
-      ],
-      "default": "auto",
-      "editable": false
-    },
-    {
-      "key": "seed",
-      "label": "بذر تصادفی",
-      "type": "number",
-      "default": 0,
-      "editable": false
     }
   ],
   "example": {
-    "eyebrow": "یک رویداد، دو قاب خبری",
-    "title": "گزارش تورم فصل بهار چگونه تیتر شد؟",
-    "left_source": "رسانه اقتصادی الف",
-    "left_headline": "«کاهش شتاب تورم ماهانه برای سومین ماه پیاپی»",
-    "left_angle": "تمرکز بر تغییر نرخ ماهانه",
-    "right_source": "روزنامه تحلیلی ب",
-    "right_headline": "«تورم نقطه‌به‌نقطه همچنان بالای میانگین ده سال اخیر است»",
-    "right_angle": "تمرکز بر فشار معیشتی سالانه",
-    "takeaway": "هر دو آمار از یک گزارش رسمی استخراج شده‌اند، اما شاخص انتخابی روایت را تغییر می‌دهد.",
-    "layout": "SLIDE"
+    "eyebrow": "TWO STUDIES",
+    "title": "How *outsiders* saw the refuser",
+    "left_source": "SPEECH STUDY",
+    "left_headline": "Peers who went along disliked him",
+    "left_angle": "Outside observers preferred the quiet refuser",
+    "right_source": "BIASED SUSPECT TASK",
+    "right_headline": "Compliant peers liked him less",
+    "right_angle": "Observers rated him more moral, with a smaller preference gap",
+    "takeaway": "Expected judgment threatens self-image — even without a single lecture",
+    "layout": "SCAM"
   },
   "order": 240,
   "version": 1

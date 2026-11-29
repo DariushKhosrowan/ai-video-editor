@@ -99,7 +99,7 @@
     const m = s.match(/\.(\d+)/);
     return m ? m[1].length : 0;
   };
-  const isLatinDigits = () => Boolean(S.theme && (S.theme.digits === "latin" || S.theme.dir === "ltr"));
+  const isLatinDigits = () => Boolean((S.slide && (S.slide.dir === "ltr" || S.slide.digits === "latin")) || (S.theme && (S.theme.digits === "latin" || S.theme.dir === "ltr")));
   S.fmt = function (v, dec = 0, thousands = true) {
     const neg = v < 0; v = Math.abs(v);
     const s = v.toFixed(dec);
@@ -243,19 +243,68 @@
   };
 
   /* ---------------------------------------------------------------- templates */
+  const TEMPLATE_ASSET_VER = "20261129c";
+  const normalizeTemplateName = S.normalizeTemplateName = (raw) =>
+    String(raw || "layers")
+      .trim()
+      .toLowerCase()
+      .replace(/\s*[-_]\s*/g, "_")
+      .replace(/\s+/g, "_");
+
   S.template = function (t) {
-    const e = (window.TEMPLATE_INDEX || []).find((x) => x.name === t.name);
-    const full = Object.assign({}, e ? e.schema : {}, t);
+    const tName = normalizeTemplateName(t && t.name);
+    const e = (window.TEMPLATE_INDEX || []).find((x) => normalizeTemplateName(x && x.name) === tName);
+    const full = Object.assign({}, e ? e.schema : {}, t, { name: tName });
     S.templates[full.name] = full;
-    (full.aliases || []).forEach((a) => (S.templates[a] = full));
+    (full.aliases || []).forEach((a) => (S.templates[normalizeTemplateName(a)] = full));
   };
   S.templateList = () => Object.values(S.templates).filter((t, i, a) => a.indexOf(t) === i);
   S.writeIncludes = function (prefix = "") {
-    (window.THEME_FILES || []).forEach((f) => document.write(`<script src="${prefix}../themes/${f}"><\/script>`));
+    (window.THEME_FILES || []).forEach((f) => document.write(`<script src="${prefix}../themes/${f}?v=${TEMPLATE_ASSET_VER}"><\/script>`));
     (window.TEMPLATE_INDEX || []).forEach((t) => {
-      if (t.css) document.write(`<link rel="stylesheet" href="${t.css}">`);
-      document.write(`<script src="${t.js}"><\/script>`);
+      if (t.css) document.write(`<link rel="stylesheet" href="${t.css}?v=${TEMPLATE_ASSET_VER}" data-tpl-css="${t.name}">`);
+      document.write(`<script src="${t.js}?v=${TEMPLATE_ASSET_VER}" data-tpl-js="${t.name}"><\/script>`);
     });
+  };
+  S.ensureTemplateLoaded = async function (rawName) {
+    const tname = normalizeTemplateName(rawName);
+    if (S.templates[tname]) return S.templates[tname];
+    if (typeof document !== "undefined" && document.readyState === "loading") {
+      await new Promise((resolve) => {
+        const done = () => {
+          document.removeEventListener("DOMContentLoaded", done);
+          window.removeEventListener("load", done);
+          resolve();
+        };
+        document.addEventListener("DOMContentLoaded", done, { once: true });
+        window.addEventListener("load", done, { once: true });
+        setTimeout(done, 1500);
+      });
+    }
+    if (S.templates[tname]) return S.templates[tname];
+    if (typeof document !== "undefined" && document.head && /^[a-z0-9_]+$/.test(tname)) {
+      const idxEntry = (window.TEMPLATE_INDEX || []).find((x) => normalizeTemplateName(x && x.name) === tname);
+      const cssHref = (idxEntry && idxEntry.css) || `../templates/${tname}/style.css`;
+      const jsSrc = (idxEntry && idxEntry.js) || `../templates/${tname}/template.js`;
+      if (!document.querySelector(`link[data-tpl-css="${tname}"]`)) {
+        const link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = `${cssHref}?v=${TEMPLATE_ASSET_VER}`;
+        link.setAttribute("data-tpl-css", tname);
+        document.head.appendChild(link);
+      }
+      await new Promise((resolve) => {
+        const sc = document.createElement("script");
+        sc.src = `${jsSrc}?v=${TEMPLATE_ASSET_VER}`;
+        sc.async = true;
+        sc.setAttribute("data-tpl-js", tname);
+        sc.onload = () => resolve();
+        sc.onerror = () => resolve();
+        document.head.appendChild(sc);
+        setTimeout(resolve, 2000);
+      });
+    }
+    return S.templates[tname] || null;
   };
 
   /* ---------------------------------------------------------------- build API given to templates */
@@ -477,10 +526,13 @@
       at(role, i = 0, extra = 0) {
         const m = M[role] || M.body || { delay: 0.2, stagger: 0.08 };
         const mc = S.slide && S.slide.motionCurve;
-        const stScale = (mc && Number.isFinite(+mc.staggerScale) ? Math.max(0.25, Math.min(2.5, +mc.staggerScale)) : 1) * personality.staggerScale * pacing.staggerMult;
-        const leadPause = (role === "eyebrow" || role === "title") ? 0 : pacing.leadIn;
-        const itemStepGap = i > 0 ? i * pacing.stepGap : 0;
-        return +(base + leadPause + (m.delay || 0) * Math.min(1.65, personality.durScale * pacing.durMult) + i * (m.stagger || 0) * stScale + itemStepGap + extra).toFixed(4);
+        const rawStScale = (mc && Number.isFinite(+mc.staggerScale) ? Math.max(0.25, Math.min(2.5, +mc.staggerScale)) : 1) * personality.staggerScale * pacing.staggerMult;
+        const stScale = Math.min(2.35, rawStScale);
+        const leadPause = (role === "eyebrow" || role === "title") ? 0 : Math.min(0.26, pacing.leadIn || 0);
+        const stepMult = (role === "card" || role === "badge" || role === "number") ? 0.36 : 0.72;
+        const cappedGap = Math.min(role === "card" ? 0.44 : 0.88, (pacing.stepGap || 0) * stepMult);
+        const itemStepGap = i > 0 ? i * cappedGap : 0;
+        return +(base + leadPause + (m.delay || 0) * Math.min(1.45, personality.durScale * pacing.durMult) + i * (m.stagger || 0) * stScale + itemStepGap + extra).toFixed(4);
       },
       /* entrance by role: eyebrow | title | body | card | bubble | badge | image | note
          A1 Motion Audit: token-driven durations, role-aware overshoot rules, slow real-edit pacing, and deterministic anticipation/follow-through */
@@ -490,9 +542,10 @@
         const rule = overshootRules[role] || overshootRules.body || { allowOvershoot: false, maxScale: 1, anticipationPx: 0, followThrough: 0, durToken: "base", defaultEase: "vox" };
         const m = Object.assign({}, M[role] || M.body, over || {});
         const mc = S.slide && S.slide.motionCurve;
-        const durScale = (mc && Number.isFinite(+mc.durationScale) ? Math.max(0.3, Math.min(2.5, +mc.durationScale)) : 1) * personality.durScale * pacing.durMult;
+        const rawDurScale = (mc && Number.isFinite(+mc.durationScale) ? Math.max(0.3, Math.min(2.5, +mc.durationScale)) : 1) * personality.durScale * pacing.durMult;
+        const durScale = Math.min(2.05, rawDurScale);
         const baseDur = m.dur != null ? (typeof m.dur === "string" ? (durTokens[m.dur] ?? 0.5) : m.dur) : (durTokens[rule.durToken] ?? 0.55);
-        const dur = +(baseDur * durScale).toFixed(3);
+        const dur = +(Math.min(1.35, baseDur * durScale)).toFixed(3);
         const explicit = over && (over.x != null || over.y != null || over.scale != null || over.clipPath != null || over.filter != null || over.rotation != null);
         let from;
         if (explicit || !S.fx) {
@@ -541,13 +594,21 @@
           S.tl.fromTo(e, mFrom, Object.assign({}, antPose, { duration: antDur, ease: "power1.in", immediateRender: true }), t);
           S.tl.to(e, Object.assign(mTo, { duration: driveDur, ease: S.ease(chosenEase) }), t + antDur);
         } else if ("opacity" in from && motionKeys.length > 0) {
-          // Decouple opacity settle (~54% of duration) from motion settle for crisp, non-ghostly entrances
-          const opDur = Math.max(0.18, Math.min(dur * 0.65, dur * 0.54));
-          S.tl.fromTo(e, { opacity: from.opacity }, { opacity: to.opacity ?? 1, duration: opDur, ease: "power2.out", immediateRender: true }, t);
+          // Decouple opacity & blur settle (~52% of duration) from transform settle so entrances stay crisp and never ghost
+          const opDur = Math.max(0.18, Math.min(0.68, dur * 0.52));
+          const crispFrom = { opacity: from.opacity };
+          const crispTo = { opacity: to.opacity ?? 1, duration: opDur, ease: "power2.out", immediateRender: true };
+          if (from.filter) {
+            crispFrom.filter = from.filter;
+            crispTo.filter = to.filter || "blur(0px)";
+          }
+          S.tl.fromTo(e, crispFrom, crispTo, t);
           const mFrom = {};
           const mTo = {};
-          motionKeys.forEach((k) => { mFrom[k] = from[k]; mTo[k] = to[k]; });
-          S.tl.fromTo(e, mFrom, Object.assign(mTo, { duration: dur, ease: S.ease(chosenEase), immediateRender: true }), t);
+          motionKeys.filter((k) => k !== "filter").forEach((k) => { mFrom[k] = from[k]; mTo[k] = to[k]; });
+          if (Object.keys(mFrom).length > 0) {
+            S.tl.fromTo(e, mFrom, Object.assign(mTo, { duration: dur, ease: S.ease(chosenEase), immediateRender: true }), t);
+          }
         } else {
           S.tl.fromTo(e, from, Object.assign(to, { duration: dur, ease: S.ease(chosenEase), immediateRender: true }), t);
         }
@@ -701,8 +762,10 @@
           return A.countText(e, Object.assign({}, opts, { at }));
         }
 
-        const dur = opts.dur != null ? A.dur(opts.dur) : A.dur(presetSpec.dur || "base");
-        const stagger = opts.stagger != null
+        const rawDur = opts.dur != null ? A.dur(opts.dur) : A.dur(presetSpec.dur || "base");
+        // Keep headline/quote word motion silky and cinematic without leaving sentences half-invisible for 5-8s under slow-step presets
+        const dur = Math.min(1.05, Math.max(0.42, rawDur));
+        const rawStagger = opts.stagger != null
           ? A.staggerStep(opts.stagger)
           : A.staggerStep(presetSpec.stagger || (mode === "glide-rtl" ? "normal" : "tight"));
         const unit = opts.unit || presetSpec.unit || "word";
@@ -745,8 +808,11 @@
         if (!units.length) return A.enter(e, opts.role || "title", 0, opts.extra || 0);
 
         if (mode === "cascade-3d") e.style.perspective = "900px";
-        const opDur = Math.max(0.15, dur * 0.5);
-        const effStagger = unit === "auto" && units.length > 14 ? Math.min(stagger, 0.022) : stagger;
+        const opDur = Math.max(0.18, Math.min(0.42, dur * 0.52));
+        const maxSpread = unit === "char" ? 0.78 : (units.length > 10 ? 0.95 : 0.82);
+        const perUnitCap = unit === "char" ? 0.024 : 0.085;
+        const spreadFit = units.length > 1 ? (maxSpread / (units.length - 1)) : rawStagger;
+        const effStagger = Math.min(rawStagger, perUnitCap, spreadFit);
 
         units.forEach((w, idx) => {
           const wt = at + idx * effStagger;
@@ -898,14 +964,15 @@
         const obj = { v: from };
         const t = o.at ?? A.at("number");
         const dur = o.dur ?? m.dur;
-        S.tl.to(obj, {
-          v: to, duration: dur, ease: S.ease(o.ease || m.ease),
-          onUpdate: () => {
-            const c = e.querySelector(".num-core");
-            if (c) c.innerHTML = esc(digFmt(hasFa(pre) ? "" : pre)) + S.fmt(obj.v, dec, th1) + esc(digFmt(hasFa(suf) ? "" : suf));
-          },
+        const renderVal = () => {
+          const c = e.querySelector(".num-core");
+          if (c) c.innerHTML = esc(digFmt(hasFa(pre) ? "" : pre)) + S.fmt(obj.v, dec, th1) + esc(digFmt(hasFa(suf) ? "" : suf));
+        };
+        S.tl.fromTo(obj, { v: from }, {
+          v: to, duration: dur, ease: S.ease(o.ease || m.ease), immediateRender: true,
+          onUpdate: renderVal,
         }, t);
-        if (core) core.innerHTML = esc(digFmt(hasFa(pre) ? "" : pre)) + S.fmt(from, dec, th1) + esc(digFmt(hasFa(suf) ? "" : suf));
+        renderVal();
         if (o.enter !== false) {
           S.tl.from(e, { opacity: 0, scale: o.scale ?? m.scale ?? 1, duration: Math.min(0.55, dur), ease: S.ease(o.enterEase || m.ease), immediateRender: true }, t);
         }
@@ -1269,10 +1336,11 @@
         const html = String(el.innerHTML || el.textContent || "");
         if (rawPhrase && html.includes(rawPhrase)) {
           const safe = esc(rawPhrase);
+          const hlOrigin = isLtr ? "0% 50%" : "100% 50%";
           el.innerHTML = html.replace(
             rawPhrase,
-            `<span class="hl-target" style="position:relative;display:inline-block;padding:0 8px;border-radius:6px;z-index:1;">` +
-            `<span class="hl-pen" style="position:absolute;inset:4px 0;background:${bgClr};border-radius:6px;transform-origin:100% 50%;transform:scaleX(0);z-index:-1;"></span>` +
+            `<span class="hl-target" style="position:relative;display:inline-block;padding:0 8px;border-radius:4px;z-index:1;">` +
+            `<span class="hl-pen" style="position:absolute;inset:3px 0;background:${bgClr};border-radius:4px;transform-origin:${hlOrigin};transform:scaleX(0);z-index:-1;"></span>` +
             `<span class="hl-txt" style="position:relative;z-index:1;">${safe}</span></span>`
           );
           const pen = el.querySelectorAll ? el.querySelectorAll(".hl-pen")[0] : null;
@@ -1386,8 +1454,13 @@
 
   /* ---------------------------------------------------------------- load / seek */
   S._imgs = [];
+  S._loadSeq = 0;
   S.load = async function (slide, opts = {}) {
-    if (opts.theme) S.useTheme(opts.theme);
+    S._loadSeq = (S._loadSeq || 0) + 1;
+    const loadSeq = S._loadSeq;
+    if (S.stop) S.stop();
+    const reqTheme = opts.theme || (slide && slide.theme);
+    if (reqTheme) S.useTheme(reqTheme);
     const th = S.theme;
     S.slide = slide = Object.assign({}, slide || {});
     if (S.tl) S.tl.kill(); if (S.amb) S.amb.kill();
@@ -1424,12 +1497,59 @@
     const isNamedPuppetBg = typeof bgs === "string" && Boolean(MT.PUPPET_BACKGROUNDS && MT.PUPPET_BACKGROUNDS[bgs.trim().toLowerCase()]);
     const bgimg = isNamedPuppetBg ? null : (typeof bgs === "string" ? bgs : (bgs.image || slide.bg_image));
     if (bgs && typeof bgs === "object" && bgs.color) bg.style.background = S.color(bgs.color);
-    if (bgimg) {
-      const wrap = document.createElement("div"); wrap.className = "bgimg"; stage.appendChild(wrap);
-      const im = document.createElement("img"); im.src = bgimg; wrap.appendChild(im); S._imgs.push(im);
+    const rawBroll = Array.isArray(slide.broll_images)
+      ? slide.broll_images
+      : (typeof slide.broll_images === "string"
+        ? slide.broll_images.split(/\r?\n|,/).map((x) => x.trim()).filter(Boolean)
+        : []);
+    const brollList = rawBroll
+      .map((item) => (typeof item === "string" ? item.trim() : (item && item.src ? String(item.src).trim() : "")))
+      .filter(Boolean);
+    const bgBlurPx = Math.max(0, Math.min(24, Number(bgs.blur ?? slide.bg_blur ?? (brollList.length > 0 ? 1.5 : 0)) || 0));
+    const isLightTheme = th.colors && th.colors.isDark === false;
+    const defaultDim = isLightTheme ? 0.52 : 0.62;
+    const dimVal = Math.max(0, Math.min(0.92, Number(bgs.dim ?? slide.bg_dim ?? defaultDim)));
+    const brollStyle = String(slide.broll_style || slide.brollStyle || "crossfade-slide").trim().toLowerCase();
+    let brollSlides = null;
+
+    const rawTplName = S.normalizeTemplateName(slide.template);
+    const skipRedundantBg = rawTplName === "podcast_video" || rawTplName === "podcast_reel";
+    if (!skipRedundantBg && brollList.length > 1) {
+      const wrap = document.createElement("div");
+      wrap.className = "bgimg broll-bg";
+      wrap.setAttribute("data-bg-layer", "1");
+      stage.appendChild(wrap);
+      brollSlides = [];
+      brollList.forEach((src, bi) => {
+        const layer = document.createElement("div");
+        layer.className = "broll-slide";
+        layer.style.opacity = bi === 0 ? "1" : "0";
+        const im = document.createElement("img");
+        im.src = src;
+        if (bgBlurPx > 0) im.style.filter = `blur(${bgBlurPx}px) saturate(1.06)`;
+        im.onerror = () => { layer.style.display = "none"; };
+        layer.appendChild(im);
+        wrap.appendChild(layer);
+        S._imgs.push(im);
+        brollSlides.push({ layer, im, idx: bi });
+      });
+      const scrim = document.createElement("div");
+      scrim.className = "bg-scrim";
+      scrim.style.opacity = String(dimVal);
+      wrap.appendChild(scrim);
+    } else if (!skipRedundantBg && (bgimg || brollList.length === 1)) {
+      const singleSrc = bgimg || brollList[0];
+      const wrap = document.createElement("div"); wrap.className = "bgimg"; wrap.setAttribute("data-bg-layer", "1"); stage.appendChild(wrap);
+      const im = document.createElement("img"); im.src = singleSrc;
+      if (bgBlurPx > 0) im.style.filter = `blur(${bgBlurPx}px) saturate(1.05)`;
+      wrap.appendChild(im); S._imgs.push(im);
       im.onerror = () => wrap.remove();
-      const d = document.createElement("div"); d.className = "dim"; d.style.opacity = bgs.dim ?? slide.bg_dim ?? 0.55; wrap.appendChild(d);
-      S.amb.fromTo(im, { scale: 1 }, { scale: 1.028, duration: Math.max(24, th.kenburns.period || 26), ease: "sine.inOut", yoyo: true, repeat: 99, force3D: true }, 0);
+      const d = document.createElement("div"); d.className = "bg-scrim"; d.style.opacity = String(dimVal); wrap.appendChild(d);
+      S.amb.fromTo(im,
+        { scale: 1.0, xPercent: -0.6 },
+        { scale: 1.045, xPercent: 0.6, duration: Math.max(22, th.kenburns.period || 26), ease: "sine.inOut", yoyo: true, repeat: 99, force3D: true },
+        0
+      );
     }
     const FXC = S.fx ? S.fx.setup(slide) : null;
     const g = th.glow ? Object.assign({}, th.glow, FXC ? { x: FXC.glowPos[0], y: FXC.glowPos[1] } : {}) : null;
@@ -1495,17 +1615,18 @@
 
     const content = document.createElement("div"); content.className = "content"; stage.appendChild(content);
     const A = makeAPI(slide, content);
-    const tname = (slide.template || "layers").replace(/-/g, "_");
-    const tpl = S.templates[tname];
+    const tname = normalizeTemplateName(slide.template || "layers");
+    const tpl = await S.ensureTemplateLoaded(tname);
     await document.fonts.ready;
     if (!tpl) {
-      A.text(content, `قالب «${slide.template}» پیدا نشد`, "h1", "abs center-all");
+      A.text(content, `قالب «${tname}» پیدا نشد`, "h1", "abs center-all");
     } else {
       try { tpl.build(slide, A); }
       catch (err) { console.error(err); A.text(content, "خطا در قالب " + tname + ": " + err.message, "body", "abs err"); }
     }
+    const isViralVideoTpl = tname === "podcast_video" || tname === "podcast_reel";
     if (S.fx) {
-      if (S.fx.logo) S.fx.logo(content, slide, A);
+      if (S.fx.logo && !isViralVideoTpl) S.fx.logo(content, slide, A);
       if (S.fx.annotations) S.fx.annotations(content, slide, A);
       S.fx.post(content);
       if (S.fx.applyMicroMotion) S.fx.applyMicroMotion(content, slide);
@@ -1593,21 +1714,25 @@
     // common extras: source credit + note
     const isPortraitScam = A.scam && (H > W + 40);
     const extraBot = isPortraitScam && A.camRect ? (H - A.camRect[1] + 18) : undefined;
-    if (slide.source) {
+    if (slide.source && !isViralVideoTpl) {
       const s = A.text(content, slide.source, "caption", "source", extraBot ? { bottom: extraBot } : undefined);
       A.enter(s, "note");
     }
-    if (slide.note) {
+    if (slide.note && !isViralVideoTpl) {
       const n = A.text(content, slide.note, "caption", "note " + (A.scam ? "note-scam" : ""), extraBot ? { bottom: extraBot + (slide.source ? 36 : 0) } : undefined);
       A.enter(n, "note");
     }
     if (opts.camGuide || S._camGuide) {
-      const c = S.resolveCamRect(th, W, H); const cg = document.createElement("div"); cg.className = "camguide";
+      const c = S.resolveCamRect(th, W, H);
+      const cg = document.createElement("div");
+      cg.className = "camguide";
       Object.assign(cg.style, {
         left: c[0] + "px", top: c[1] + "px", width: (c[2] - c[0]) + "px", height: (c[3] - c[1]) + "px",
         display: layout === "SCAM" ? "flex" : "none",
       });
-      cg.textContent = "جای دوربین"; stage.appendChild(cg);
+      const hostName = (slide.podcast && slide.podcast.host) || (stageDir === "ltr" ? "HOST CAM · LIVE PiP" : "دوربین میزبان · زنده");
+      cg.innerHTML = `<span class="camguide-pill"><span class="camguide-dot"></span>${esc(hostName)}</span>`;
+      stage.appendChild(cg);
     }
     // Transition in (default "soft-fade" matches classic .fadein)
     if (!isTrans) {
@@ -1621,17 +1746,277 @@
     }
 
     await Promise.all(S._imgs.map((im) => im.decode().catch(() => {})));
+    if (loadSeq !== S._loadSeq) return { aborted: true, duration: S._dur || 6 };
     const ent = S.tl.duration();
     S._entrances = ent;
     const sayDur = estimateSayDuration(slide);
     const trackDur = (slide.visemeTrack && Number(slide.visemeTrack.duration)) || (slide.mascot && slide.mascot.visemeTrack && Number(slide.mascot.visemeTrack.duration)) || 0;
     const baseMin = +slide.duration ? +slide.duration : Math.max(th.clip.min, sayDur || 0, trackDur || 0);
     S._dur = Math.max(baseMin, ent + th.clip.hold);
+
+    // Deterministic multi-photo sliding B-Roll backdrop timeline synced across full S._dur
+    if (brollSlides && brollSlides.length > 1) {
+      const count = brollSlides.length;
+      const segDur = Math.max(2.4, S._dur / count);
+      const xfade = Math.min(1.15, segDur * 0.28);
+      const slideShiftPx = brollStyle === "crossfade" ? 0 : (stageDir === "ltr" ? 56 : -56);
+      brollSlides.forEach((bs, bi) => {
+        const startT = bi * segDur;
+        const holdSpan = segDur + (bi < count - 1 ? xfade : 0);
+        const dirSign = bi % 2 === 0 ? 1 : -1;
+        // Gentle deterministic Ken Burns capped strictly below STAGE_ZOOM_CAP (1.06)
+        S.tl.fromTo(
+          bs.im,
+          { scale: 1.0, xPercent: -0.7 * dirSign },
+          { scale: 1.048, xPercent: 0.7 * dirSign, duration: holdSpan, ease: "none", force3D: true },
+          Math.max(0, startT - (bi > 0 ? xfade * 0.5 : 0))
+        );
+        if (bi > 0) {
+          S.tl.fromTo(
+            bs.layer,
+            { opacity: 0, x: slideShiftPx },
+            { opacity: 1, x: 0, duration: xfade, ease: "power2.inOut", force3D: true },
+            Math.max(0, startT - xfade * 0.45)
+          );
+          const prev = brollSlides[bi - 1];
+          S.tl.to(
+            prev.layer,
+            { opacity: 0, x: -slideShiftPx * 0.45, duration: xfade, ease: "power2.inOut", force3D: true },
+            Math.max(0, startT - xfade * 0.45)
+          );
+        }
+      });
+    }
+
+    // Optional deterministic cinematic reading progress bar (top or bottom edge)
+    const rbOpt = slide.reading_bar ?? slide.readingBar;
+    if (rbOpt && !isTrans) {
+      const rbPos = String(rbOpt).toLowerCase() === "top" ? "top" : "bottom";
+      const rbWrap = document.createElement("div");
+      rbWrap.className = `stage-reading-bar pos-${rbPos}`;
+      rbWrap.setAttribute("data-bg-layer", "1");
+      const rbFill = document.createElement("div");
+      rbFill.className = "stage-reading-bar-fill";
+      rbWrap.appendChild(rbFill);
+      stage.appendChild(rbWrap);
+      S.tl.fromTo(
+        rbFill,
+        { scaleX: 0 },
+        { scaleX: 1, duration: S._dur, ease: "none", force3D: true },
+        0
+      );
+    }
+
+    // Pro YouTuber Top Chapter Breadcrumb Rail (quiet editorial typography, zero pills)
+    const chOpt = slide.chapter_bar ?? slide.chapterBar;
+    if (chOpt && !isTrans && !isViralVideoTpl) {
+      const chWrap = document.createElement("div");
+      const logoPos = String(slide.logo_position || "top-right").toLowerCase();
+      const alignSide = logoPos.includes("left") ? "side-right" : "side-left";
+      chWrap.className = `stage-chapter-rail ${alignSide}`;
+      chWrap.setAttribute("data-bg-layer", "1");
+      const actLabel = slide.act ? `ACT ${slide.act}` : "";
+      const rawEyebrow = String(slide.eyebrow || "").replace(/[*~=_]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+      const rawCh = String(slide.chapter_title || "")
+        .replace(/[*~=_]/g, "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 38);
+      // Avoid repeating the slide eyebrow verbatim in the top-left breadcrumb
+      const chTitle = rawCh && rawCh.toLowerCase() !== rawEyebrow ? rawCh : "";
+      const slideIdxNum = Number(slide._num) || 0;
+      const totalSlidesNum = Number(slide._totalSlides) || 0;
+      const counterStr = slideIdxNum > 0
+        ? (totalSlidesNum > 0
+          ? `${String(slideIdxNum).padStart(2, "0")} / ${String(totalSlidesNum).padStart(2, "0")}`
+          : String(slideIdxNum).padStart(2, "0"))
+        : "";
+      const parts = [actLabel, chTitle, counterStr].filter(Boolean);
+      const txtEl = document.createElement("div");
+      txtEl.className = "stage-chapter-rail-text";
+      txtEl.textContent = parts.join(" · ");
+      const ruleEl = document.createElement("div");
+      ruleEl.className = "stage-chapter-rail-rule";
+      chWrap.appendChild(txtEl);
+      chWrap.appendChild(ruleEl);
+      stage.appendChild(chWrap);
+      S.tl.fromTo(chWrap, { opacity: 0, y: -8 }, { opacity: 1, y: 0, duration: 0.85, ease: S.ease("editorial") }, 0.12);
+      S.tl.fromTo(ruleEl, { scaleX: 0 }, { scaleX: 1, duration: 1.05, ease: S.ease("editorial") }, 0.28);
+    }
+
+    // Pro YouTuber Floating B-Roll Cutaway Frame (SCAM-safe above camera box on 16:9)
+    const cutSrc = slide.cutaway_image || slide.cutawayImage;
+    if (cutSrc && !isTrans && !(H > W + 40) && !isViralVideoTpl) {
+      const resolvedCut = A.resolveUrl ? A.resolveUrl(cutSrc) : cutSrc;
+      const cutWrap = document.createElement("div");
+      const inScamZone = layout === "SCAM" && W >= 1600;
+      cutWrap.className = `stage-cutaway-card ${inScamZone ? "pos-above-cam" : "pos-corner"}`;
+      cutWrap.setAttribute("data-bg-layer", "1");
+
+      const frameEl = document.createElement("div");
+      frameEl.className = "stage-cutaway-media";
+      const cutImg = document.createElement("img");
+      cutImg.src = resolvedCut;
+      cutImg.alt = String(slide.cutaway_caption || "B-Roll visual");
+      cutImg.referrerPolicy = "no-referrer";
+      cutImg.onerror = () => cutWrap.remove();
+      frameEl.appendChild(cutImg);
+      S._imgs.push(cutImg);
+      await cutImg.decode().catch(() => {});
+      if (loadSeq !== S._loadSeq) return { aborted: true, duration: S._dur || 6 };
+
+      const glint = document.createElement("div");
+      glint.className = "stage-cutaway-sheen";
+      frameEl.appendChild(glint);
+      cutWrap.appendChild(frameEl);
+
+      if (slide.cutaway_caption) {
+        const capBar = document.createElement("div");
+        capBar.className = "stage-cutaway-caption";
+        capBar.innerHTML = S.rich(slide.cutaway_caption);
+        cutWrap.appendChild(capBar);
+      }
+      stage.appendChild(cutWrap);
+
+      const cutAt = slide.cutaway_at != null
+        ? Math.max(0.8, Number(slide.cutaway_at))
+        : Math.min(2.6, Math.max(1.4, S._dur * 0.14));
+      S.tl.fromTo(
+        cutWrap,
+        { opacity: 0, y: 26, scale: 0.96 },
+        { opacity: 1, y: 0, scale: 1, duration: 1.35, ease: S.ease("editorial"), force3D: true },
+        cutAt
+      );
+      S.tl.fromTo(
+        cutImg,
+        { scale: 1.0, xPercent: -0.6 },
+        { scale: 1.045, xPercent: 0.6, duration: Math.max(5, S._dur - cutAt), ease: "none", force3D: true },
+        cutAt
+      );
+      S.tl.fromTo(
+        glint,
+        { xPercent: -140, opacity: 0 },
+        { xPercent: 240, opacity: 0.55, duration: 1.9, ease: "power2.inOut", force3D: true },
+        cutAt + 0.9
+      );
+    }
+
+    // Editorial Mid-Slide Evidence Callout Note (optional string or { label, text, at })
+    if (slide.callout && !isTrans && !isViralVideoTpl) {
+      const cObj = typeof slide.callout === "string" ? { text: slide.callout } : slide.callout;
+      if (cObj && cObj.text) {
+        const callWrap = document.createElement("div");
+        const inScamZone = layout === "SCAM" && W >= 1600;
+        const hasCutaway = Boolean(cutSrc && inScamZone);
+        callWrap.className = `stage-editorial-callout ${inScamZone ? (hasCutaway ? "pos-above-cam-low" : "pos-above-cam") : "pos-bottom-corner"}`;
+        callWrap.setAttribute("data-bg-layer", "1");
+        if (cObj.label) {
+          const lbl = document.createElement("div");
+          lbl.className = "stage-editorial-callout-label";
+          lbl.textContent = String(cObj.label);
+          callWrap.appendChild(lbl);
+        }
+        const body = document.createElement("div");
+        body.className = "stage-editorial-callout-body";
+        body.innerHTML = S.rich(cObj.text);
+        callWrap.appendChild(body);
+        stage.appendChild(callWrap);
+        const callAt = cObj.at != null
+          ? Math.max(1.0, Number(cObj.at))
+          : Math.min(4.2, Math.max(2.2, S._dur * 0.24));
+        S.tl.fromTo(
+          callWrap,
+          { opacity: 0, y: 18 },
+          { opacity: 1, y: 0, duration: 1.15, ease: S.ease("editorial"), force3D: true },
+          callAt
+        );
+      }
+    }
+
+    // Luxury Gold Foil Optical Light-Sweep across hero cards & photo frames
+    const sheenOpt = slide.luxury_sheen ?? slide.luxurySheen;
+    if (sheenOpt && !isTrans) {
+      const targets = [...content.querySelectorAll(".card, .pr-frame, .de-photo-frame, .de-quote-card")].slice(0, 3);
+      targets.forEach((el, idx) => {
+        if (getComputedStyle(el).position === "static") el.style.position = "relative";
+        if (getComputedStyle(el).overflow === "visible") el.style.overflow = "hidden";
+        const bar = document.createElement("div");
+        bar.className = "luxury-sheen-bar";
+        bar.setAttribute("data-decorative", "1");
+        el.appendChild(bar);
+        const startT = Math.min(S._dur * 0.55, 1.8 + idx * 1.1);
+        S.tl.fromTo(
+          bar,
+          { xPercent: -150, opacity: 0 },
+          { xPercent: 260, opacity: 0.45, duration: 2.35, ease: "power2.inOut", force3D: true },
+          startT
+        );
+      });
+    }
+
+    // Deterministic 35mm Documentary Film Grain Overlay (zero Math.random)
+    const grainOpt = slide.film_grain ?? slide.filmGrain;
+    if (grainOpt && !isTrans) {
+      const grainEl = document.createElement("div");
+      grainEl.className = "stage-film-grain";
+      grainEl.setAttribute("data-bg-layer", "1");
+      stage.appendChild(grainEl);
+      const grainOffsets = [
+        "0px 0px", "-14px 9px", "11px -17px", "-8px -12px", "16px 6px", "-12px 15px",
+      ];
+      S.onSeek((t) => {
+        const idx = Math.abs(Math.floor(t * 12)) % grainOffsets.length;
+        grainEl.style.backgroundPosition = grainOffsets[idx];
+      });
+    }
+
+    // Deterministic Broadcast Lower-Third Overlay (Host / Channel ID Card, SCAM-safe)
+    const ltOpt = slide.lower_third ?? slide.lowerThird;
+    if (ltOpt && !isTrans && !(H > W + 40) && !isViralVideoTpl) {
+      const pod = (slide.podcast && typeof slide.podcast === "object") ? slide.podcast : {};
+      const ltObj = (typeof ltOpt === "object" && ltOpt !== null) ? ltOpt : {};
+      const ltName = String(ltObj.name || ltObj.host || pod.host || slide.host || "Host").trim();
+      const ltRole = String(ltObj.role || ltObj.title || pod.show || pod.showTitle || slide.show || "").trim();
+      if (ltName) {
+        const ltWrap = document.createElement("div");
+        const inScamDock = layout === "SCAM" && W >= 1400;
+        const alignClass = inScamDock ? "pos-scam-right" : (stageDir === "ltr" ? "pos-left" : "pos-right");
+        ltWrap.className = `stage-lower-third ${alignClass}`;
+        ltWrap.setAttribute("data-bg-layer", "1");
+
+        const barEl = document.createElement("div");
+        barEl.className = "stage-lower-third-bar";
+        const bodyEl = document.createElement("div");
+        bodyEl.className = "stage-lower-third-body";
+        const nameEl = document.createElement("div");
+        nameEl.className = "stage-lower-third-name";
+        nameEl.textContent = ltName;
+        bodyEl.appendChild(nameEl);
+        if (ltRole) {
+          const roleEl = document.createElement("div");
+          roleEl.className = "stage-lower-third-role";
+          roleEl.textContent = ltRole;
+          bodyEl.appendChild(roleEl);
+        }
+        ltWrap.append(barEl, bodyEl);
+        stage.appendChild(ltWrap);
+
+        const ltAt = Math.max(0.45, Number(ltObj.at ?? 0.85));
+        const holdSec = Math.max(2.6, Math.min(8.0, Number(ltObj.hold ?? 4.8)));
+        const exitAt = Math.min(Math.max(ltAt + 1.8, S._dur - 0.75), ltAt + holdSec);
+        S.tl.fromTo(ltWrap, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.72, ease: S.ease("editorial"), immediateRender: true }, ltAt);
+        S.tl.fromTo(barEl, { scaleY: 0 }, { scaleY: 1, duration: 0.56, ease: S.ease("vox"), immediateRender: true }, ltAt + 0.08);
+        if (exitAt > ltAt + 1.2) {
+          S.tl.to(ltWrap, { opacity: 0, y: 12, duration: 0.6, ease: "power2.in" }, exitAt);
+        }
+      }
+    }
+
     if (!isTrans && S.fx && S.fx.outro) {
       S.fx.outro(stage, content, slide, th, S._dur);
     }
     S._lastCueIdx = -1;
-    S._liveLoop = Boolean(opts.liveLoop || S._liveLoop);
+    if (opts.liveLoop !== undefined) S._liveLoop = Boolean(opts.liveLoop);
     S.seek(0);
     S.ready = true;
     const fxi = S.fx ? {
@@ -1712,7 +2097,7 @@
     if (S.tl) S.tl.time(Math.min(t, S.tl.duration()), false);
     if (S.amb) {
       const ambDur = S.amb.duration();
-      const ambTime = S._liveLoop && ambDur > 0 ? (t % Math.max(20, ambDur)) : t;
+      const ambTime = S._liveLoop && ambDur > 0 && t >= ambDur ? (t % ambDur) : t;
       S.amb.time(ambTime, false);
     }
     S.updateFloat(t);
@@ -1770,7 +2155,7 @@
     const scaleY = st.height > 0 ? (H / st.height) : 1;
     const bad = [];
     document.querySelectorAll("#stage .content *").forEach((e) => {
-      if (e.closest(".fullbleed") || e.closest(".stage-annotations")) return;
+      if (e.closest(".fullbleed") || e.closest(".stage-annotations") || e.matches(".luxury-sheen-bar, .card-sheen") || e.hasAttribute("data-decorative")) return;
       if (e.children.length && !e.matches(".frame,.card,.bubble,.bar,.t-body,.t-h1,.t-hero,.t-label,.t-caption,.t-eyebrow,.t-quote,.num,.stage-logo")) return;
       const r = e.getBoundingClientRect(); if (!r.width || !r.height) return;
       const x0 = (r.left - st.left) * scaleX, y0 = (r.top - st.top) * scaleY;
@@ -1784,7 +2169,7 @@
   let raf = null;
   S.play = function (from = 0, opts = {}) {
     cancelAnimationFrame(raf);
-    const keepLiving = Boolean(opts.liveLoop || S._liveLoop);
+    const keepLiving = opts.liveLoop !== undefined ? Boolean(opts.liveLoop) : Boolean(S._liveLoop);
     const t0 = performance.now() - from * 1000;
     const loop = () => {
       const t = (performance.now() - t0) / 1000;
@@ -1799,33 +2184,43 @@
     };
     raf = requestAnimationFrame(loop);
   };
-  S.stop = () => cancelAnimationFrame(raf);
+  S.stop = () => {
+    S._autoPlayCancelled = true;
+    cancelAnimationFrame(raf);
+  };
 
   /* editor bridge */
+  let bridgeLoadSeq = 0;
   window.addEventListener("message", async (e) => {
     const d = e.data || {};
     if (d.cmd === "load") {
+      const seq = ++bridgeLoadSeq;
+      S.stop();
+      S._autoPlayCancelled = false;
       S._camGuide = !!d.camGuide;
       if (d.sfxMuted !== undefined && window.StageSFX) window.StageSFX.setMuted(d.sfxMuted);
       if (d.sfxVolume !== undefined && window.StageSFX) window.StageSFX.setVolume(d.sfxVolume);
       const info = await S.load(d.slide, {
         theme: d.theme,
         format: d.format,
+        fps: d.fps,
         camGuide: d.camGuide,
         transparent: d.transparent,
         liveLoop: d.liveLoop,
       });
+      if (seq !== bridgeLoadSeq || (info && info.aborted)) return;
       if (d.at != null) {
         const seekT = (d.at === 0) ? Math.max(1.8, (info && info.entrances) || 1.8) : d.at;
         S.seek(seekT, false);
-      } else {
+      } else if (d.autoPlay !== false && !S._autoPlayCancelled) {
         S.play(0, { liveLoop: d.liveLoop });
       }
-      parent.postMessage({ cmd: "loaded", info, cam: S.camOverlap() }, "*");
+      parent.postMessage({ cmd: "loaded", info, cam: S.camOverlap(), loadSeq: d.loadSeq }, "*");
     } else if (d.cmd === "seek") {
       S.stop();
       S.seek(d.t, Boolean(d.fireSfx));
     } else if (d.cmd === "play") {
+      if (d.liveLoop !== undefined) S._liveLoop = Boolean(d.liveLoop);
       S.play(d.from || 0, { liveLoop: d.liveLoop });
     } else if (d.cmd === "sfxConfig" && window.StageSFX) {
       if (d.muted !== undefined) window.StageSFX.setMuted(d.muted);

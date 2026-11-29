@@ -1,0 +1,83 @@
+{
+  "name": "podcast_topic",
+  "label": "اسلاید گفتگویی پادکست یوتیوب (Podcast Topic)",
+  "description": "قالب استاندارد کانال‌های پادکست انگلیسی یوتیوب با کادر عکس مستند، تیتر تحریریه، نکات شماره‌گذاری‌شده، آمار شمارشی از صفر و نوار صوتی پایین صحنه.",
+  "aliases": [
+    "podcast-topic",
+    "podcast_segment",
+    "podcast-segment",
+    "topic-card",
+    "موضوع پادکست",
+    "اسلاید پادکست"
+  ],
+  "category": "پادکست",
+  "order": 4,
+  "fields": [
+    {
+      "key": "podcast_style",
+      "label": "چیدمان اسلاید پادکست",
+      "type": "select",
+      "options": [
+        ["split-frame", "نمای دو ستونه استودیو (Split Frame)"],
+        ["backdrop-quote", "نقل‌قول و ایده محوری با پس‌زمینه (Backdrop Quote)"],
+        ["chapter-beat", "شروع فصل / بخش پادکست (Chapter Beat)"]
+      ],
+      "default": "split-frame",
+      "editable": true
+    },
+    { "key": "eyebrow", "label": "برچسب بالا (Eyebrow)", "type": "text", "editable": true },
+    { "key": "episode", "label": "شماره اپیزود / برچسب کناری (Episode)", "type": "text", "editable": true },
+    { "key": "prefix", "label": "پیشوند شماره بخش (در حالت Chapter Beat)", "type": "text", "editable": true },
+    { "key": "number", "label": "شماره بخش (در حالت Chapter Beat)", "type": "text", "editable": true },
+    { "key": "title", "label": "تیتر اصلی موضوع (Title)", "type": "textarea", "required": true, "editable": true },
+    { "key": "subtitle", "label": "زیرتیتر توضیحی (Subtitle)", "type": "textarea", "editable": true },
+    { "key": "quote", "label": "جمله یا نقل‌قول کلیدی (اختیاری)", "type": "textarea", "editable": true },
+    { "key": "points", "label": "نکات گفتگو (هر خط یک مورد)", "type": "textarea", "editable": true },
+    { "key": "stat_value", "label": "عدد شاخص (شمارش از صفر، اختیاری)", "type": "text", "editable": true },
+    { "key": "stat_label", "label": "توضیح عدد شاخص (اختیاری)", "type": "text", "editable": true },
+    { "key": "image", "label": "تصویر صحنه ۱ (Image / Scene 01)", "type": "image", "editable": true },
+    { "key": "image_caption", "label": "توضیح صحنه ۱ (Caption 01)", "type": "text", "editable": true },
+    { "key": "secondary_photo", "label": "تصویر صحنه ۲ (Scene 02 Photo)", "type": "image", "editable": true },
+    { "key": "caption2", "label": "توضیح صحنه ۲ (Caption 02)", "type": "text", "editable": true },
+    { "key": "photo3", "label": "تصویر صحنه ۳ (Scene 03 Photo)", "type": "image", "editable": true },
+    { "key": "caption3", "label": "توضیح صحنه ۳ (Caption 03)", "type": "text", "editable": true },
+    { "key": "photo4", "label": "تصویر صحنه ۴ (Scene 04 Photo)", "type": "image", "editable": true },
+    { "key": "caption4", "label": "توضیح صحنه ۴ (Caption 04)", "type": "text", "editable": true },
+    { "key": "show", "label": "نام پادکست (اختیاری)", "type": "text", "editable": true },
+    { "key": "host", "label": "نام میزبان (اختیاری)", "type": "text", "editable": true },
+    { "key": "source", "label": "منبع / رفرنس (اختیاری)", "type": "text", "editable": true },
+    {
+      "key": "text_motion",
+      "label": "انیمیشن متن تیتر",
+      "type": "select",
+      "options": [
+        ["auto", "پیش‌فرض هوشمند"],
+        ["editorial-blur", "ظهور فوکوس نرم (Editorial Blur)"],
+        ["rise-mask", "بالا آمدن ماسک‌شده (Rise Mask)"],
+        ["glide-rtl", "ورود لغزشی نرم (Glide)"],
+        ["pop-clean", "تأکید تمیز (Pop Clean)"],
+        ["typewriter", "تایپ زنده (Typewriter)"]
+      ],
+      "default": "auto",
+      "editable": false
+    }
+  ],
+  "example": {
+    "template": "podcast_topic",
+    "podcast_style": "split-frame",
+    "eyebrow": "EPISODE 01 · TOPIC BREAKDOWN",
+    "episode": "EP 01",
+    "title": "Two Sides of a *Quiet No*",
+    "subtitle": "Askers undercount how awkward refusing feels — decliners brace for fallout that rarely arrives.",
+    "stat_value": "77%",
+    "stat_label": "Said yes to an unwanted invite just to avoid refusing",
+    "points": "Flynn & Lake (2008): Askers underestimate refusal pressure\nGivi & Kirk (2024): 5 studies across 2,000+ participants\nInviters think about intentions, not just the bare word no",
+    "image": "/assets/couple-dinner.jpg",
+    "image_caption": "Everyday dinner invitations — expected hurt vs. actual reaction",
+    "show": "English Convey Podcast",
+    "host": "Dariush Khosrowan",
+    "layout": "SCAM",
+    "duration": 20
+  },
+  "version": 1
+}

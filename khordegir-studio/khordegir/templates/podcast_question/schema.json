@@ -14,6 +14,8 @@
     { "key": "author", "label": "نام پرسش‌گر (اختیاری)", "type": "text", "editable": true },
     { "key": "title", "label": "متن پرسش (*زرد* ، ==هایلایت==)", "type": "textarea", "required": true, "editable": true },
     { "key": "items", "label": "نکته‌های پاسخ (هر خط یکی، اختیاری)", "type": "list", "editable": true },
+    { "key": "image", "label": "تصویر مکمّل (اختیاری)", "type": "image", "editable": true },
+    { "key": "image_caption", "label": "توضیح تصویر (اختیاری)", "type": "text", "editable": true },
     {
       "key": "preset",
       "label": "سبک انیمیشن",

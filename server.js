@@ -101,6 +101,24 @@ const STARTER_ASSETS_META = [
   { filename: "podcast-studio-mic.jpg", label: "استودیو و میکروفون پادکست (بوکه)", category: "پادکست و استودیو" },
   { filename: "tea-ritual.jpg", label: "چای و فضای گفتگو", category: "پادکست و استودیو" },
   { filename: "aspromonte-hills.jpg", label: "مناظر طبیعی و مستند", category: "مستند" },
+  { filename: "cafe-friends.jpg", label: "میز کافه و گفتگوی دوستانه (Café Table)", category: "پادکست و استودیو" },
+  { filename: "columbia-campus.jpg", label: "محوطه دانشگاه و گفتگوی صمیمی (Campus Walk)", category: "علمی و پژوهشی" },
+  { filename: "couple-dinner.jpg", label: "میز شام و دعوت روزمره (Dinner Invitation)", category: "مستند" },
+  { filename: "theater-stage.jpg", label: "صحنه تئاتر و پشت‌صحنه (Front & Back Stage)", category: "مستند" },
+  { filename: "asch-conformity.jpg", label: "آزمایش همرنگی گروهی (Conformity Table)", category: "علمی و پژوهشی" },
+  { filename: "calm-coffee.jpg", label: "مرزبندی آرام با فنجان قهوه (Calm Coffee)", category: "پادکست و استودیو" },
+  { filename: "phone-group-chat.jpg", label: "موبایل روی میز چوبی کافه (Evening Message)", category: "مستند" },
+  { filename: "ice-cream-parlor.jpg", label: "بستنی وانیلی و شکلاتی روی مرمر (Taste Contrast)", category: "پادکست و استودیو" },
+  { filename: "solo-voice-crowd.jpg", label: "تنها در میان جمعیت در نور طلایی (Standing Alone)", category: "مستند" },
+  { filename: "journal-writing-desk.jpg", label: "دفترچه و خودنویس لوکس کنار اسپرسو (Value Journal)", category: "مقاله و سند" },
+  { filename: "ai-glass-reflection.jpg", label: "منشور شیشه‌ای و دکمه استودیوی تیتانیومی (AI & Studio)", category: "پادکست و استودیو" },
+  { filename: "documentary-film-desk.jpg", label: "میز اسناد مستند و ذره‌بین برنجی (Evidence Desk)", category: "مقاله و سند" },
+  { filename: "podcast-duo-table.jpg", label: "میز دو نفره استودیو پادکست با میکروفون (Podcast Duo Table)", category: "پادکست و استودیو" },
+  { filename: "coworker-office-pause.jpg", label: "درخواست همکار در دفتر کار و مکث آرام (Office Favor Pause)", category: "مستند" },
+  { filename: "gym-campus-stranger.jpg", label: "پرسش در مسیر باشگاه دانشگاه کلمبیا (Campus Gym Walk)", category: "علمی و پژوهشی" },
+  { filename: "suspect-lineup-dossier.jpg", label: "پرونده سه مظنون روی میز پژوهش (Three Suspects Dossier)", category: "مقاله و سند" },
+  { filename: "asch-line-cards.jpg", label: "کارت‌های مقایسه خطوط آزمایش اش ۱۹۵۵ (Asch Line Cards)", category: "علمی و پژوهشی" },
+  { filename: "calm-evening-walk.jpg", label: "قدم‌زدن آرام عصرگاهی کنار کافه (Calm Evening Boundary)", category: "پادکست و استودیو" },
 ];
 
 function hasTraversalSyntax(rawPath) {
@@ -611,6 +629,10 @@ app.get("/shared/smartStudioAlgorithms.js", (req, res) => {
 
 app.get("/shared/studioPlaybackRecording.js", (req, res) => {
   res.sendFile(path.join(__dirname, "lib", "studioPlaybackRecording.js"));
+});
+
+app.get("/shared/aliveStudioTools.js", (req, res) => {
+  res.sendFile(path.join(__dirname, "lib", "aliveStudioTools.js"));
 });
 
 // Project Intelligence, Pacing & Retention Report + YouTube Chapters API
@@ -2147,7 +2169,17 @@ app.get("/api/projects/:name/exports/:filename", (req, res) => {
   res.sendFile(target);
 });
 
-// Static mounts with trailing-slash normalization
+// Static mounts with trailing-slash normalization and fresh script revalidation
+const STATIC_MOUNT_OPTS = {
+  fallthrough: false,
+  etag: true,
+  setHeaders(res, filePath) {
+    if (/\.(js|css|html|json|yaml|yml)$/i.test(filePath)) {
+      res.setHeader("Cache-Control", "no-cache, must-revalidate");
+    }
+  },
+};
+
 for (const dir of STATIC_DIRS) {
   app.use(`/${dir}`, (req, res, next) => {
     if (req.originalUrl === `/${dir}`) {
@@ -2155,7 +2187,7 @@ for (const dir of STATIC_DIRS) {
     }
     next();
   });
-  app.use(`/${dir}`, express.static(path.join(PKG_ROOT, dir), { fallthrough: false }));
+  app.use(`/${dir}`, express.static(path.join(PKG_ROOT, dir), STATIC_MOUNT_OPTS));
 }
 
 for (const [alias, targetDir] of Object.entries(STATIC_ALIASES)) {
@@ -2165,10 +2197,10 @@ for (const [alias, targetDir] of Object.entries(STATIC_ALIASES)) {
     }
     next();
   });
-  app.use(`/${alias}`, express.static(path.join(PKG_ROOT, targetDir), { fallthrough: false }));
+  app.use(`/${alias}`, express.static(path.join(PKG_ROOT, targetDir), STATIC_MOUNT_OPTS));
 }
 
-app.use("/lib", express.static(path.join(__dirname, "lib"), { fallthrough: false }));
+app.use("/lib", express.static(path.join(__dirname, "lib"), STATIC_MOUNT_OPTS));
 
 // Fallback 404 JSON
 app.use((err, req, res, next) => {
