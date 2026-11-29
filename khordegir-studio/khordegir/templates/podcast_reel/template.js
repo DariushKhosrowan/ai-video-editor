@@ -3,8 +3,8 @@
    (filmstrip-slide, card-deck, crossfade-kenburns, split-evidence) +
    Single Minimal Lower-Third Focal Anchor. Zero HUD clutter, zero captions by default.
    100% deterministic on Stage.tl & Stage.onSeek, SCAM-safe, zoom strictly <= 1.05.
-   Seamless continuous cycling with mathematically continuous Ken Burns vectors (zero jumps)
-   and harmonic global breathing so photo transitions are buttery smooth. */
+   Seamless overlapping crossfade engine: every photo fades in cleanly from 0, runs its Ken Burns
+   animation from progress 0 to 1 over its segment, and dissolves into the next with zero jumps. */
 Stage.template({
   name: "podcast_reel",
   build(s, A) {
@@ -45,7 +45,7 @@ Stage.template({
     );
     const count = Math.max(1, items.length);
     const segDur = totalDur / count;
-    const xDur = Math.min(1.05, Math.max(0.55, segDur * 0.25));
+    const xDur = Math.min(1.2, Math.max(0.6, segDur * 0.3));
     const slideDir = isLtr ? 1 : -1;
 
     const root = A.el("div", "pv-root pr-viral-root is-minimal", A.root, { direction: dir });
@@ -56,10 +56,10 @@ Stage.template({
     // 1. Full-Bleed 1920x1080 Multi-Shot Camera Canvas
     const canvas = A.el("div", "pv-canvas pr-frame fullbleed", root);
     const baseVectors = [
-      { s0: 1.0,   s1: 1.042, x0: -0.4, x1: 0.5,  y0: -0.2, y1: 0.2 },
-      { s0: 1.042, s1: 1.010, x0: 0.5,  x1: -0.5, y0: 0.2,  y1: -0.2 },
-      { s0: 1.010, s1: 1.045, x0: -0.5, x1: 0.4,  y0: -0.2, y1: 0.3 },
-      { s0: 1.045, s1: 1.012, x0: 0.4,  x1: -0.4, y0: 0.3,  y1: -0.2 },
+      { s0: 1.0,   s1: 1.044, x0: -0.5, x1: 0.5,  y0: -0.25, y1: 0.25 },
+      { s0: 1.0,   s1: 1.042, x0: 0.5,  x1: -0.5, y0: 0.25,  y1: -0.25 },
+      { s0: 1.0,   s1: 1.045, x0: -0.4, x1: 0.5,  y0: -0.3,  y1: 0.25 },
+      { s0: 1.0,   s1: 1.043, x0: 0.5,  x1: -0.4, y0: 0.25,  y1: -0.3 },
     ];
 
     const shotLayers = [];
@@ -86,21 +86,7 @@ Stage.template({
 
       shotLayers.push(layer);
       shotImgs.push(img);
-
-      const v = baseVectors[idx % baseVectors.length];
-      if (idx > 0) {
-        const prevV = shotVectors[idx - 1];
-        shotVectors.push({
-          s0: prevV.s1,
-          s1: v.s1,
-          x0: prevV.x1,
-          x1: v.x1,
-          y0: prevV.y1,
-          y1: v.y1,
-        });
-      } else {
-        shotVectors.push(v);
-      }
+      shotVectors.push(baseVectors[idx % baseVectors.length]);
     });
 
     // Subtle bottom-only cinema scrim
@@ -207,15 +193,15 @@ Stage.template({
         if (shotImgs[0]) {
           const kb = shotVectors[0];
           const tau = numT;
-          const cycleP = (tau % segDur) / segDur;
+          const cycleP = (tau % totalDur) / totalDur;
           const easeP = 0.5 - 0.5 * Math.cos(cycleP * Math.PI);
           const baseX = kb.x0 + (kb.x1 - kb.x0) * easeP;
           const baseY = kb.y0 + (kb.y1 - kb.y0) * easeP;
           const baseScale = kb.s0 + (kb.s1 - kb.s0) * easeP;
-          const breathX = 0.45 * Math.sin(tau * 0.38);
-          const breathY = 0.22 * Math.cos(tau * 0.26);
-          const breathScale = 0.010 * Math.sin(tau * 0.32);
-          const curScale = Stage.capZoom(Math.max(1.01, Math.min(1.048, baseScale + breathScale)));
+          const breathX = 0.4 * Math.sin(tau * 0.38);
+          const breathY = 0.2 * Math.cos(tau * 0.26);
+          const breathScale = 0.008 * Math.sin(tau * 0.32);
+          const curScale = Stage.capZoom(Math.max(1.0, Math.min(1.048, baseScale + breathScale)));
           shotImgs[0].style.transform = `translate3d(${(baseX + breathX).toFixed(3)}%, ${(baseY + breathY).toFixed(3)}%, 0) scale(${curScale.toFixed(5)})`;
           shotImgs[0].style.transformOrigin = "50% 50%";
         }
@@ -223,62 +209,56 @@ Stage.template({
       }
 
       const activeShotIdx = Math.floor(numT / segDur) % count;
-      const nextShotIdx = (activeShotIdx + 1) % count;
-      const timeInShot = numT % segDur;
-      const isCrossfading = timeInShot >= (segDur - xDur);
-      const fadeProgress = isCrossfading ? (timeInShot - (segDur - xDur)) / xDur : 0;
-      const fadeAlpha = 0.5 - 0.5 * Math.cos(fadeProgress * Math.PI);
-
       progSegs.forEach((seg, si) => {
         if (si === activeShotIdx) seg.classList.add("is-active");
         else seg.classList.remove("is-active");
       });
 
-      const shiftPct = isSlideStyle
-        ? (style === "card-deck" ? 6 * slideDir : 4.5 * slideDir) * (1 - fadeAlpha)
-        : 0;
-
       shotLayers.forEach((layer, idx) => {
-        if (idx === activeShotIdx) {
-          layer.style.opacity = "1";
-          layer.style.zIndex = "2";
+        const startT = idx * segDur;
+        const relT = ((numT - startT) % totalDur + totalDur) % totalDur;
+        const totalWin = segDur + xDur;
+
+        if (relT >= 0 && relT <= totalWin) {
+          let alpha = 1;
+          if (relT < xDur) {
+            alpha = 0.5 - 0.5 * Math.cos((relT / xDur) * Math.PI);
+          } else if (relT > segDur) {
+            const outP = (relT - segDur) / xDur;
+            alpha = 0.5 + 0.5 * Math.cos(Math.min(1, outP) * Math.PI);
+          }
+          layer.style.opacity = Math.max(0, Math.min(1, alpha)).toFixed(4);
+          layer.style.zIndex = idx === activeShotIdx ? "3" : "2";
           layer.style.visibility = "visible";
-          layer.style.transform = "translate3d(0, 0, 0)";
-        } else if (idx === nextShotIdx && isCrossfading) {
-          layer.style.opacity = fadeAlpha.toFixed(4);
-          layer.style.zIndex = "3";
-          layer.style.visibility = "visible";
+
+          const shiftPct = isSlideStyle
+            ? (style === "card-deck" ? 6 * slideDir : 4.5 * slideDir) * (1 - alpha)
+            : 0;
           layer.style.transform = isSlideStyle ? `translate3d(${shiftPct.toFixed(2)}%, 0, 0)` : "translate3d(0, 0, 0)";
+
+          const img = shotImgs[idx];
+          if (img) {
+            const kb = shotVectors[idx];
+            const p = Math.min(1, Math.max(0, relT / totalWin));
+            const easeP = 0.5 - 0.5 * Math.cos(p * Math.PI);
+            const baseX = kb.x0 + (kb.x1 - kb.x0) * easeP;
+            const baseY = kb.y0 + (kb.y1 - kb.y0) * easeP;
+            const baseScale = kb.s0 + (kb.s1 - kb.s0) * easeP;
+
+            const breathX = 0.4 * Math.sin(numT * 0.38 + idx * 0.7);
+            const breathY = 0.2 * Math.cos(numT * 0.26 + idx * 0.5);
+            const breathScale = 0.008 * Math.sin(numT * 0.32 + idx * 0.3);
+
+            const curScale = Stage.capZoom(Math.max(1.0, Math.min(1.048, baseScale + breathScale)));
+            img.style.transform = `translate3d(${(baseX + breathX).toFixed(3)}%, ${(baseY + breathY).toFixed(3)}%, 0) scale(${curScale.toFixed(5)})`;
+            img.style.transformOrigin = "50% 50%";
+          }
         } else {
           layer.style.opacity = "0";
           layer.style.zIndex = "1";
           layer.style.visibility = "hidden";
           layer.style.transform = "translate3d(0, 0, 0)";
         }
-      });
-
-      [activeShotIdx, nextShotIdx].forEach((idx) => {
-        const img = shotImgs[idx];
-        if (!img) return;
-        const kb = shotVectors[idx];
-        const tau = numT;
-        const shotProgress = Math.min(1, Math.max(0, (numT % segDur) / segDur));
-        const easeP = 0.5 - 0.5 * Math.cos(shotProgress * Math.PI);
-
-        const baseX = kb.x0 + (kb.x1 - kb.x0) * easeP;
-        const baseY = kb.y0 + (kb.y1 - kb.y0) * easeP;
-        const baseScale = kb.s0 + (kb.s1 - kb.s0) * easeP;
-
-        const breathX = 0.45 * Math.sin(tau * 0.38);
-        const breathY = 0.22 * Math.cos(tau * 0.26);
-        const breathScale = 0.010 * Math.sin(tau * 0.32);
-
-        const curX = baseX + breathX;
-        const curY = baseY + breathY;
-        const curScale = Stage.capZoom(Math.max(1.01, Math.min(1.048, baseScale + breathScale)));
-
-        img.style.transform = `translate3d(${curX.toFixed(3)}%, ${curY.toFixed(3)}%, 0) scale(${curScale.toFixed(5)})`;
-        img.style.transformOrigin = "50% 50%";
       });
     };
 
