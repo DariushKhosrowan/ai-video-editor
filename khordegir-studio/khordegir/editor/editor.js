@@ -91,6 +91,7 @@ const els = {
   projectSelect: document.getElementById("projectSelect"),
   themeSelect: document.getElementById("themeSelect"),
   btnNewProject: document.getElementById("btnNewProject"),
+  btnImportProject: document.getElementById("btnImportProject"),
   btnProjectStyle: document.getElementById("btnProjectStyle"),
   btnOpenImporter: document.getElementById("btnOpenImporter"),
   btnRandomAll: document.getElementById("btnRandomAll"),
@@ -166,6 +167,21 @@ const els = {
   newProjectErr: document.getElementById("newProjectErr"),
   btnCloseNewModal: document.getElementById("btnCloseNewModal"),
   btnCreateProject: document.getElementById("btnCreateProject"),
+  importProjectModal: document.getElementById("importProjectModal"),
+  btnCloseImportProjectModal: document.getElementById("btnCloseImportProjectModal"),
+  btnLoadBaseEnIntoImport: document.getElementById("btnLoadBaseEnIntoImport"),
+  btnExportCurrentBundle: document.getElementById("btnExportCurrentBundle"),
+  importDropZone: document.getElementById("importDropZone"),
+  importFileSummary: document.getElementById("importFileSummary"),
+  importProjectFile: document.getElementById("importProjectFile"),
+  importProjectFolder: document.getElementById("importProjectFolder"),
+  importProjectName: document.getElementById("importProjectName"),
+  importProjectOverwrite: document.getElementById("importProjectOverwrite"),
+  importProjectText: document.getElementById("importProjectText"),
+  importValidationReport: document.getElementById("importValidationReport"),
+  importProjectErr: document.getElementById("importProjectErr"),
+  btnValidateProjectImport: document.getElementById("btnValidateProjectImport"),
+  btnConfirmProjectImport: document.getElementById("btnConfirmProjectImport"),
   styleModal: document.getElementById("styleModal"),
   btnCloseStyleModal: document.getElementById("btnCloseStyleModal"),
   projBrandKitSelect: document.getElementById("projBrandKitSelect"),
@@ -1260,6 +1276,7 @@ function renderContentTab(container, slide) {
     if (f.type === "textarea") {
       const ta = document.createElement("textarea");
       ta.className = "textarea-input";
+      ta.dir = "auto";
       ta.value = slide[f.key] ?? "";
       ta.addEventListener("input", () => {
         slide[f.key] = ta.value;
@@ -1271,6 +1288,7 @@ function renderContentTab(container, slide) {
     } else if (f.type === "list") {
       const ta = document.createElement("textarea");
       ta.className = "textarea-input";
+      ta.dir = "auto";
       ta.value = Array.isArray(slide[f.key]) ? slide[f.key].join("\n") : (slide[f.key] || "");
       ta.addEventListener("input", () => {
         slide[f.key] = ta.value.split("\n").map((x) => x.trim()).filter(Boolean);
@@ -1323,6 +1341,7 @@ function renderContentTab(container, slide) {
               const inp = document.createElement("input");
               inp.type = "text";
               inp.className = "text-input";
+              inp.dir = "auto";
               inp.placeholder = cLbl;
               inp.value = (rowObj && rowObj[cKey]) ?? "";
               inp.style.flex = "1";
@@ -1554,6 +1573,7 @@ function renderContentTab(container, slide) {
       const inp = document.createElement("input");
       inp.type = "text";
       inp.className = "text-input";
+      inp.dir = "auto";
       inp.value = slide[f.key] ?? "";
       inp.addEventListener("input", () => {
         slide[f.key] = inp.value;
@@ -1578,6 +1598,7 @@ function renderContentTab(container, slide) {
   sayGroup.innerHTML = `<div class="field-label-row"><strong>متن گفتار (say)</strong></div>`;
   const sayTa = document.createElement("textarea");
   sayTa.className = "textarea-input";
+  sayTa.dir = "auto";
   sayTa.placeholder = "متنی که روی تله‌پرامپتر می‌خوانید...";
   sayTa.value = slide.say || "";
   sayTa.addEventListener("input", () => {
@@ -3315,6 +3336,243 @@ els.btnCreateProject.addEventListener("click", createNewProject);
 els.newProjectName.addEventListener("keydown", (e) => {
   if (e.key === "Enter") createNewProject();
 });
+
+/* ---------------------------------------------------------------- Project Import / Export & Base Template */
+const importState = {
+  filename: "",
+  assets: [],
+};
+
+function readFileAsBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const res = String(reader.result || "");
+      const idx = res.indexOf(",");
+      resolve(idx >= 0 ? res.slice(idx + 1) : res);
+    };
+    reader.onerror = () => reject(reader.error || new Error("Failed to read file"));
+    reader.readAsDataURL(file);
+  });
+}
+
+function showImportError(msg) {
+  if (!els.importProjectErr) return;
+  if (!msg) {
+    els.importProjectErr.classList.add("hidden");
+    els.importProjectErr.textContent = "";
+    return;
+  }
+  els.importProjectErr.textContent = msg;
+  els.importProjectErr.classList.remove("hidden");
+}
+
+function renderImportValidationReport(json) {
+  if (!els.importValidationReport) return;
+  const r = json && json.report;
+  if (!r) {
+    els.importValidationReport.classList.add("hidden");
+    els.importValidationReport.innerHTML = "";
+    return;
+  }
+  const hasUnknown = Array.isArray(r.unknownTemplates) && r.unknownTemplates.length > 0;
+  const warnings = Array.isArray(r.warnings) ? r.warnings : [];
+  const existsNote = json.exists
+    ? `<span style="color:#fbbf24;font-weight:700;">⚠️ پروژه‌ای با نام «${escapeHtml(json.name)}» از قبل وجود دارد (نام دیگری انتخاب کنید یا گزینه بازنویسی را بزنید).</span>`
+    : `<span style="color:#6ee7b7;font-weight:700;">✓ آماده ساخت پروژه با نام «${escapeHtml(json.name)}»</span>`;
+  const sayInfo = r.sayCoverage
+    ? `${r.sayCoverage.withSay}/${r.sayCoverage.total} اسلاید دارای متن تله‌پرامپتر (${r.sayCoverage.percent}% · ~${r.sayCoverage.estimatedMinutes} دقیقه)`
+    : "—";
+  els.importValidationReport.innerHTML = `
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+      <strong>📊 نتیجه اعتبارسنجی پروژه (${escapeHtml(String(r.format || "yaml").toUpperCase())})</strong>
+      ${existsNote}
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;color:#e2e8f0;">
+      <span>عنوان: <strong>${escapeHtml(r.title || json.name)}</strong></span>
+      <span>تم: <code>${escapeHtml(r.theme || "khordegir-dark")}</code></span>
+      <span>تعداد اسلاید: <strong>${r.slidesCount}</strong> (${r.actsCount || 1} پرده)</span>
+      <span>تله‌پرامپتر: <strong>${escapeHtml(sayInfo)}</strong></span>
+      <span>تصاویر همراه: <strong>${r.assetsCount || 0}</strong></span>
+    </div>
+    <div style="color:#94a3b8;font-size:11.5px;">قالب‌های استفاده‌شده: ${(r.templatesUsed || []).map((t) => `<code>${escapeHtml(t)}</code>`).join(" · ")}</div>
+    ${hasUnknown ? `<div style="color:#fca5a5;">قالب‌های ناشناخته: ${r.unknownTemplates.map((t) => `<code>${escapeHtml(t)}</code>`).join(", ")}</div>` : ""}
+    ${warnings.length ? `<div style="color:#fcd34d;">هشدارها: ${warnings.map((w) => escapeHtml(w)).join(" | ")}</div>` : ""}
+  `;
+  els.importValidationReport.classList.remove("hidden");
+}
+
+function escapeHtml(s) {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+async function runProjectImportRequest(dryRun = true) {
+  showImportError("");
+  const content = (els.importProjectText && els.importProjectText.value) || "";
+  if (!content.trim()) {
+    showImportError("ابتدا فایل پروژه (video.yaml / .khordegir.json / .md) را انتخاب یا در کادر وارد کنید.");
+    return null;
+  }
+  const body = {
+    name: (els.importProjectName && els.importProjectName.value.trim()) || "",
+    filename: importState.filename || "",
+    content,
+    assets: importState.assets,
+    overwrite: Boolean(els.importProjectOverwrite && els.importProjectOverwrite.checked),
+    dryRun,
+  };
+  try {
+    const resp = await fetch("/api/projects/import", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const json = await resp.json();
+    if (!resp.ok) {
+      if (json.report) renderImportValidationReport(json);
+      showImportError(json.error || "خطا در ایمپورت پروژه");
+      return null;
+    }
+    if (json.name && els.importProjectName && !els.importProjectName.value.trim()) {
+      els.importProjectName.value = json.name;
+    }
+    renderImportValidationReport(json);
+    if (!dryRun) {
+      els.importProjectModal.classList.add("hidden");
+      await loadProjectsList(json.name);
+      setStatus(`پروژه «${json.name}» با ${fa(json.report?.slidesCount || 0)} اسلاید ایمپورت و باز شد ✓`);
+    }
+    return json;
+  } catch (err) {
+    showImportError(`خطای ارتباط با سرور: ${err.message}`);
+    return null;
+  }
+}
+
+async function handleImportedFilesList(fileList) {
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+  showImportError("");
+  importState.assets = [];
+
+  const imgRe = /\.(png|jpe?g|webp|gif|svg|avif)$/i;
+  const projectFile =
+    files.find((f) => /(^|\/)(video\.ya?ml|project\.ya?ml|project\.json)$/i.test(f.webkitRelativePath || f.name))
+    || files.find((f) => /\.(khordegir\.json|ya?ml|json|md|markdown)$/i.test(f.name))
+    || files[0];
+
+  if (!projectFile) {
+    showImportError("فایل معتبری در پوشه انتخاب‌شده پیدا نشد.");
+    return;
+  }
+
+  importState.filename = projectFile.name;
+  const text = await projectFile.text();
+  if (els.importProjectText) els.importProjectText.value = text;
+
+  const relPath = String(projectFile.webkitRelativePath || "");
+  if (relPath.includes("/") && els.importProjectName && !els.importProjectName.value.trim()) {
+    els.importProjectName.value = relPath.split("/")[0].replace(/[^a-zA-Z0-9_-]/g, "-");
+  }
+
+  const imageFiles = files.filter((f) => f !== projectFile && imgRe.test(f.name));
+  for (const imgFile of imageFiles.slice(0, 60)) {
+    const b64 = await readFileAsBase64(imgFile);
+    importState.assets.push({ filename: imgFile.name, data: b64 });
+  }
+
+  if (els.importFileSummary) {
+    els.importFileSummary.textContent = imageFiles.length > 0
+      ? `بارگذاری شد: ${projectFile.name} + ${imageFiles.length} تصویر از پوشه`
+      : `بارگذاری شد: ${projectFile.name}`;
+  }
+  await runProjectImportRequest(true);
+}
+
+if (els.btnImportProject && els.importProjectModal) {
+  els.btnImportProject.addEventListener("click", () => {
+    showImportError("");
+    if (els.importValidationReport) els.importValidationReport.classList.add("hidden");
+    els.importProjectModal.classList.remove("hidden");
+  });
+}
+if (els.btnCloseImportProjectModal && els.importProjectModal) {
+  els.btnCloseImportProjectModal.addEventListener("click", () => {
+    els.importProjectModal.classList.add("hidden");
+  });
+}
+if (els.btnLoadBaseEnIntoImport) {
+  els.btnLoadBaseEnIntoImport.addEventListener("click", async () => {
+    showImportError("");
+    const lang = state.lang === "en" ? "en" : "en";
+    try {
+      const resp = await fetch(`/api/project-template/base?lang=${lang}`);
+      const json = await resp.json();
+      if (!resp.ok) throw new Error(json.error || "Failed to load base template");
+      importState.filename = json.filename || "video.yaml";
+      importState.assets = [];
+      if (els.importProjectText) els.importProjectText.value = json.yaml;
+      if (els.importFileSummary) els.importFileSummary.textContent = `قالب پایه استودیو بارگذاری شد (${importState.filename})`;
+      await runProjectImportRequest(true);
+    } catch (err) {
+      showImportError(err.message);
+    }
+  });
+}
+if (els.btnExportCurrentBundle) {
+  els.btnExportCurrentBundle.addEventListener("click", () => {
+    if (!state.projectName) return;
+    const url = `/api/projects/${encodeURIComponent(state.projectName)}/export-bundle?download=1`;
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${state.projectName}.khordegir.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setStatus(`بسته قابل‌حمل پروژه «${state.projectName}» دانلود شد ✓`);
+  });
+}
+if (els.importProjectFile) {
+  els.importProjectFile.addEventListener("change", (ev) => {
+    handleImportedFilesList(ev.target.files);
+    ev.target.value = "";
+  });
+}
+if (els.importProjectFolder) {
+  els.importProjectFolder.addEventListener("change", (ev) => {
+    handleImportedFilesList(ev.target.files);
+    ev.target.value = "";
+  });
+}
+if (els.importDropZone) {
+  els.importDropZone.addEventListener("dragover", (ev) => {
+    ev.preventDefault();
+    els.importDropZone.style.borderColor = "#f5b700";
+    els.importDropZone.style.background = "rgba(245,183,0,0.08)";
+  });
+  els.importDropZone.addEventListener("dragleave", () => {
+    els.importDropZone.style.borderColor = "rgba(245,183,0,0.45)";
+    els.importDropZone.style.background = "#0b101d";
+  });
+  els.importDropZone.addEventListener("drop", (ev) => {
+    ev.preventDefault();
+    els.importDropZone.style.borderColor = "rgba(245,183,0,0.45)";
+    els.importDropZone.style.background = "#0b101d";
+    if (ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files.length) {
+      handleImportedFilesList(ev.dataTransfer.files);
+    }
+  });
+}
+if (els.btnValidateProjectImport) {
+  els.btnValidateProjectImport.addEventListener("click", () => runProjectImportRequest(true));
+}
+if (els.btnConfirmProjectImport) {
+  els.btnConfirmProjectImport.addEventListener("click", () => runProjectImportRequest(false));
+}
 
 els.stageFrame.addEventListener("load", () => {
   if (activeSlide()) reloadStage(true);

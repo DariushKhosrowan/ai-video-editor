@@ -99,36 +99,48 @@
     const m = s.match(/\.(\d+)/);
     return m ? m[1].length : 0;
   };
+  const isLatinDigits = () => Boolean(S.theme && (S.theme.digits === "latin" || S.theme.dir === "ltr"));
   S.fmt = function (v, dec = 0, thousands = true) {
     const neg = v < 0; v = Math.abs(v);
     const s = v.toFixed(dec);
     let [i, f] = s.split(".");
+    if (isLatinDigits()) {
+      if (thousands && i.length > 3) i = i.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      return (neg ? "-" : "") + i + (f ? "." + f : "");
+    }
     if (thousands && i.length > 3) i = i.replace(/\B(?=(\d{3})+(?!\d))/g, "٬");
     return (neg ? "-" : "") + fa(i + (f ? "٫" + f : ""));
   };
   const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const hasFa = S.hasFa = (s) => /[\u0620-\u064A\u0671-\u06D3\u06FA-\u06FF]/.test(String(s ?? ""));
 
-  /* Rich text: *accent*  ~danger~  _muted_  ==highlight==  __underline__  newline -> <br>;
-     Latin runs isolated LTR (keep latin digits); other digits become Persian. */
+  function applyRichMarkup(h) {
+    return h
+      .replace(/==([^=]+)==/g, '<span class="hl">$1</span>')
+      .replace(/__([^_]+)__/g, '<span class="ul">$1</span>')
+      .replace(/~~([^~]+)~~/g, '<span class="strike">$1</span>')
+      .replace(/\*([^*]+)\*/g, '<span class="acc">$1</span>')
+      .replace(/~([^~\n]+?)~(?![0-9])/g, '<span class="dng">$1</span>')
+      .replace(/(^|[\s(«])_([^_]+)_/g, '$1<span class="mut">$2</span>')
+      .replace(/\n/g, "<br>");
+  }
+
+  /* Rich text: *accent*  ~danger~  _muted_  ==highlight==  __underline__  ~~strike~~  newline -> <br>;
+     Latin runs isolated LTR (keep latin digits); Persian digits applied only in RTL Persian runs. */
   S.rich = function (s) {
     s = String(s ?? "");
-    if (!hasFa(s) && /[A-Za-z]/.test(s)) return `<bdi dir="ltr" class="lat">${esc(s)}</bdi>`;
+    if (!hasFa(s) && /[A-Za-z]/.test(s)) {
+      return `<bdi dir="ltr" class="lat">${applyRichMarkup(esc(s))}</bdi>`;
+    }
     let h = esc(s);
     const lat = [];
     h = h.replace(/\(?[A-Za-z][A-Za-z0-9.,&;:'’\-\/() ]*[A-Za-z0-9.)]|[A-Za-z]/g, (m) => {
       lat.push(m);
       return String.fromCharCode(0xE000 + lat.length - 1);
     });
-    h = fa(h);
-    h = h.replace(/==([^=]+)==/g, '<span class="hl">$1</span>')
-         .replace(/__([^_]+)__/g, '<span class="ul">$1</span>')
-         .replace(/~~([^~]+)~~/g, '<span class="strike">$1</span>')
-         .replace(/\*([^*]+)\*/g, '<span class="acc">$1</span>')
-         .replace(/~([^~]+)~/g, '<span class="dng">$1</span>')
-         .replace(/(^|[\s(«])_([^_]+)_/g, '$1<span class="mut">$2</span>')
-         .replace(/\n/g, "<br>")
-         .replace(/([≈+−±])\s?([۰-۹][۰-۹٫٬]*\s?[٪%]?)/g, '<bdi dir="ltr">$1$2</bdi>');
+    if (!isLatinDigits()) h = fa(h);
+    h = applyRichMarkup(h)
+      .replace(/([≈+−±])\s?([۰-۹][۰-۹٫٬]*\s?[٪%]?)/g, '<bdi dir="ltr">$1$2</bdi>');
     h = h.replace(/[\uE000-\uE0FF]/g, (m) => `<bdi dir="ltr" class="lat">${lat[m.charCodeAt(0) - 0xE000]}</bdi>`);
     return h;
   };
@@ -222,7 +234,12 @@
     if (!st) { st = document.createElement("style"); st.id = "theme-vars"; document.head.appendChild(st); }
     st.textContent = css;
     const stageEl = document.getElementById("stage");
-    if (stageEl) stageEl.setAttribute("data-theme-mode", c.isDark === false ? "light" : "dark");
+    if (stageEl) {
+      stageEl.setAttribute("data-theme-mode", c.isDark === false ? "light" : "dark");
+      const dirVal = t.dir === "ltr" ? "ltr" : "rtl";
+      stageEl.setAttribute("data-dir", dirVal);
+      stageEl.style.direction = dirVal;
+    }
   };
 
   /* ---------------------------------------------------------------- templates */
@@ -299,8 +316,16 @@
     const camRect = S.resolveCamRect(th, W, H);
     const baseBottomMargin = Math.min(L.bottom, Math.round(H * 0.055));
     const portraitScamBottomPad = (scam && isPortrait) ? (H - camRect[1] + 24) : baseBottomMargin;
+    const isLtr = Boolean((slide && slide.dir === "ltr") || (th && th.dir === "ltr"));
     const A = {
       slide, root, th, scam, W, H, L, format: S.format, personality, pacing, camRect,
+      ltr: isLtr,
+      start: isLtr ? "left" : "right",
+      end: isLtr ? "right" : "left",
+      originStart: isLtr ? "0% 50%" : "100% 50%",
+      sign: isLtr ? -1 : 1,
+      mx: (x, w = 0) => (isLtr ? (W - x - w) : x),
+      fmtNum: (v, dec = 0, thSep = true) => S.fmt(v, dec, thSep),
       dur(tokenOrSec = "base") {
         const raw = typeof tokenOrSec === "number" ? tokenOrSec : (durTokens[tokenOrSec] ?? durTokens.base);
         const mc = S.slide && S.slide.motionCurve;
@@ -855,14 +880,15 @@
         }
         return maxEnd;
       },
-      /* number counting up; tabular Persian digits; scale .92 -> 1 */
+      /* number counting up; tabular digits (Persian or Latin by theme); scale .92 -> 1 */
       count(e, o) {
         if (e && e.dataset && e.dataset.fieldWrap && e.firstElementChild) e = e.firstElementChild;
         const m = M.number || { delay: 0.2, dur: 1.15, scale: 0.92, ease: "power3" };
         const to = toNum(o.to), from = toNum(o.from ?? 0), dec = o.decimals ?? decOf(o.to), th1 = o.thousands !== false;
         const pre = o.prefix ?? "", suf = o.suffix ?? "";
+        const digFmt = (str) => (isLatinDigits() ? String(str) : fa(str));
         const html = (v) => {
-          const n = `<bdi dir="ltr" class="num-core">${esc(fa(hasFa(pre) ? "" : pre))}${S.fmt(v, dec, th1)}${esc(fa(hasFa(suf) ? "" : suf))}</bdi>`;
+          const n = `<bdi dir="ltr" class="num-core">${esc(digFmt(hasFa(pre) ? "" : pre))}${S.fmt(v, dec, th1)}${esc(digFmt(hasFa(suf) ? "" : suf))}</bdi>`;
           return (hasFa(pre) ? `<span class="num-word">${esc(pre)}</span> ` : "") + n + (hasFa(suf) ? ` <span class="num-word">${esc(suf)}</span>` : "");
         };
         e.classList.add("num");
@@ -876,10 +902,10 @@
           v: to, duration: dur, ease: S.ease(o.ease || m.ease),
           onUpdate: () => {
             const c = e.querySelector(".num-core");
-            if (c) c.innerHTML = esc(fa(hasFa(pre) ? "" : pre)) + S.fmt(obj.v, dec, th1) + esc(fa(hasFa(suf) ? "" : suf));
+            if (c) c.innerHTML = esc(digFmt(hasFa(pre) ? "" : pre)) + S.fmt(obj.v, dec, th1) + esc(digFmt(hasFa(suf) ? "" : suf));
           },
         }, t);
-        if (core) core.innerHTML = esc(fa(hasFa(pre) ? "" : pre)) + S.fmt(from, dec, th1) + esc(fa(hasFa(suf) ? "" : suf));
+        if (core) core.innerHTML = esc(digFmt(hasFa(pre) ? "" : pre)) + S.fmt(from, dec, th1) + esc(digFmt(hasFa(suf) ? "" : suf));
         if (o.enter !== false) {
           S.tl.from(e, { opacity: 0, scale: o.scale ?? m.scale ?? 1, duration: Math.min(0.55, dur), ease: S.ease(o.enterEase || m.ease), immediateRender: true }, t);
         }
@@ -1386,6 +1412,9 @@
     const layout = (slide.layout || "SLIDE").toUpperCase();
     stage.className = "layout-" + layout.toLowerCase() + (isTrans ? " stage-transparent" : "");
     stage.setAttribute("data-theme-mode", (th.colors && th.colors.isDark === false) ? "light" : "dark");
+    const stageDir = (slide.dir === "ltr" || th.dir === "ltr") ? "ltr" : "rtl";
+    stage.setAttribute("data-dir", stageDir);
+    stage.style.direction = stageDir;
     const surfStyle = String(slide.surfaceStyle || slide.surface_style || "default").trim().toLowerCase();
     stage.setAttribute("data-surface", surfStyle || "default");
 

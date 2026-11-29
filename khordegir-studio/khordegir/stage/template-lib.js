@@ -15,11 +15,11 @@
         : (isPortrait ? 120 : 84);
       return { isPortrait, isSquare, isWide, padX, padTop, padBot };
     },
-    /* eyebrow + title + subtitle block anchored top-right. returns {el, bottom} */
+    /* eyebrow + title + subtitle block anchored at reading start. returns {el, bottom} */
     header(A, s, o = {}) {
       if (!s.title && !s.eyebrow && !s.kicker && !s.subtitle) return { bottom: A.area.y };
-      const left = o.left ?? A.area.x, right = A.area.x;
-      const h = A.el("div", "col", A.root, { right, left, top: A.area.y, gap: "8px", justifyContent: "flex-start", height: o.maxH || 260 });
+      const left = o.left ?? (A.ltr && A.scam ? A.area.left : A.area.x), right = o.right ?? A.area.x;
+      const h = A.el("div", "col", A.root, { right, left, top: A.area.y, gap: "8px", justifyContent: "flex-start", height: o.maxH || 260, textAlign: "start" });
       const ey = s.eyebrow || s.kicker;
       const lively = !!(S.fx && S.fx.cur && S.fx.cur.preset && S.fx.cur.preset !== "classic");
       const explicitTextMotion = s.textMotion || s.text_motion || null;

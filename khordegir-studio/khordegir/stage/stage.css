@@ -171,3 +171,16 @@ html.stage-transparent{background:transparent!important}
 #stage[data-surface="minimal"] .card{background:transparent!important;border:1px solid var(--c-cardBorder);box-shadow:none!important;backdrop-filter:none}
 #stage.stage-transparent .stage-frame-overlay{display:none!important}
 
+/* LTR Theme Support (e.g. english-convey) */
+#stage[data-dir="ltr"]{direction:ltr;text-align:left}
+#stage[data-dir="ltr"] .num{direction:ltr}
+#stage[data-dir="ltr"] .num-core{text-align:left}
+#stage[data-dir="ltr"] .source{right:80px;left:auto;text-align:right}
+#stage[data-dir="ltr"].layout-scam .source{left:650px;right:80px;text-align:left}
+#stage[data-dir="ltr"] .note{left:80px;right:auto;text-align:left}
+#stage[data-dir="ltr"] .note-scam{left:650px;right:80px;bottom:62px;text-align:left}
+#stage[data-dir="ltr"] .hl,#stage[data-dir="ltr"] .ul,#stage[data-dir="ltr"] .strike{background-position:0% 88%}
+#stage[data-dir="ltr"] .ul{background-position:0% 100%}
+#stage[data-dir="ltr"] .strike{background-position:0% 54%}
+
+

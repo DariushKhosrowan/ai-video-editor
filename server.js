@@ -9,7 +9,14 @@ import {
   IMAGE_EXTS,
   Project,
   findProjectYaml,
+  listThemeNames,
+  loadTemplateRegistry,
 } from "./lib/project.js";
+import {
+  buildProjectExportBundle,
+  generateBaseProjectTemplate,
+  validateAndNormalizeProjectImport,
+} from "./lib/projectImporter.js";
 import {
   VALID_OS,
   exportObsPackage,
@@ -333,6 +340,150 @@ app.post("/api/projects", express.json({ limit: "1mb" }), (req, res) => {
     yaml: yamlText,
     data,
   });
+});
+
+// Download or fetch Khordegir Studio Base Project Template (video.yaml)
+app.get("/api/project-template/base", (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const lang = String(req.query.lang || "en").toLowerCase() === "fa" ? "fa" : "en";
+  const yamlText = generateBaseProjectTemplate({ lang });
+  const filename = lang === "fa" ? "khordegir-base-template-fa.video.yaml" : "khordegir-base-template-en.video.yaml";
+  if (String(req.query.download || "") === "1") {
+    res.setHeader("Content-Type", "application/x-yaml; charset=utf-8");
+    res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+    return res.send(yamlText);
+  }
+  res.json({
+    ok: true,
+    lang,
+    filename,
+    yaml: yamlText,
+  });
+});
+
+// Import project from Base Template YAML, portable .khordegir.json bundle, folder upload, or prepared Markdown script
+app.post("/api/projects/import", express.json({ limit: "30mb" }), (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const payload = req.body;
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return res.status(400).json({ error: "JSON body must be an object" });
+  }
+
+  const registry = loadTemplateRegistry(PKG_ROOT);
+  const availableThemes = listThemeNames(PKG_ROOT);
+  const parsed = validateAndNormalizeProjectImport(payload, { registry, availableThemes });
+  if (!parsed.ok) {
+    return res.status(parsed.status || 400).json({ error: parsed.error });
+  }
+
+  const targetRawName = payload.name && String(payload.name).trim()
+    ? String(payload.name).trim()
+    : parsed.suggestedName;
+  const { valid, status, error } = validateProjectName(targetRawName);
+  if (!valid) {
+    return res.status(status).json({ error });
+  }
+
+  const projDir = safeResolveInside(VIDEOS_ROOT, [valid]);
+  if (!projDir || path.dirname(projDir) !== VIDEOS_ROOT) {
+    return res.status(403).json({ error: "Invalid project path" });
+  }
+
+  const exists = Boolean(findProjectYaml(projDir) || fs.existsSync(path.join(projDir, "video.yaml")));
+  const overwrite = payload.overwrite === true;
+  const dryRun = payload.dryRun === true;
+
+  if (dryRun) {
+    return res.json({
+      ok: true,
+      dryRun: true,
+      name: valid,
+      exists,
+      report: parsed.report,
+      yaml: parsed.yamlText,
+    });
+  }
+
+  if (exists && !overwrite) {
+    return res.status(409).json({
+      error: `Project "${valid}" already exists. Enable overwrite or pick a new name.`,
+      exists: true,
+      name: valid,
+      report: parsed.report,
+    });
+  }
+
+  fs.mkdirSync(VIDEOS_ROOT, { recursive: true });
+  const imgDir = path.join(projDir, "img");
+  fs.mkdirSync(imgDir, { recursive: true });
+
+  const dstYaml = path.join(projDir, "video.yaml");
+  atomicWriteText(dstYaml, parsed.yamlText);
+
+  const writtenImages = [];
+  for (const asset of parsed.sanitizedAssets) {
+    const targetImg = safeResolveInside(imgDir, [asset.filename]);
+    if (!targetImg || path.dirname(targetImg) !== imgDir) {
+      return res.status(403).json({ error: "Invalid asset path" });
+    }
+    atomicWriteBytes(targetImg, asset.buffer);
+    writtenImages.push(asset.filename);
+  }
+
+  res.status(201).json({
+    ok: true,
+    name: valid,
+    yaml: parsed.yamlText,
+    data: parsed.data,
+    images: writtenImages,
+    report: parsed.report,
+  });
+});
+
+// Export existing project as a portable .khordegir.json bundle (YAML + img/* assets)
+app.get("/api/projects/:name/export-bundle", (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const projDir = resolveProjectDir(req.params.name, res);
+  if (!projDir) return;
+  const yamlPath = findProjectYaml(projDir);
+  if (!yamlPath) {
+    return res.status(404).json({ error: "Project not found" });
+  }
+
+  const yamlText = fs.readFileSync(yamlPath, "utf-8");
+  let data = {};
+  try {
+    data = (yamlPath.endsWith(".json") ? JSON.parse(yamlText) : yaml.load(yamlText)) || {};
+  } catch (err) {
+    return res.status(400).json({ error: `Cannot export malformed YAML: ${err.message}` });
+  }
+
+  const imgDir = path.join(projDir, "img");
+  const images = [];
+  if (fs.existsSync(imgDir) && fs.statSync(imgDir).isDirectory()) {
+    for (const file of fs.readdirSync(imgDir).sort()) {
+      if (file.startsWith(".")) continue;
+      const full = safeResolveInside(imgDir, [file]);
+      if (!full || !fs.existsSync(full) || !fs.statSync(full).isFile()) continue;
+      if (!IMAGE_EXTS.has(path.extname(file).toLowerCase())) continue;
+      images.push({ filename: file, buffer: fs.readFileSync(full) });
+    }
+  }
+
+  const projName = path.basename(projDir);
+  const bundle = buildProjectExportBundle({
+    name: projName,
+    yamlText,
+    data,
+    images,
+  });
+
+  if (String(req.query.download || "") === "1") {
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.setHeader("Content-Disposition", `attachment; filename="${projName}.khordegir.json"`);
+    return res.send(JSON.stringify(bundle, null, 2));
+  }
+  res.json(bundle);
 });
 
 // Get project

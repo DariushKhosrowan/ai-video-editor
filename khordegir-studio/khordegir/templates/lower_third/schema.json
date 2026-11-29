@@ -1,67 +1,19 @@
 {
   "name": "lower_third",
-  "label": "Lower Third",
-  "label_fa": "زیرنویس معرفی",
-  "description": "Broadcast-style name and role strip with an animated accent bar wipe; safely avoids the bottom-left camera box in SCAM layout.",
-  "category": "people",
-  "order": 75,
-  "version": 1,
-  "aliases": [
-    "lower-third",
-    "chyron",
-    "name-tag",
-    "معرفی"
-  ],
+  "aliases": ["lower-third", "citation-bar", "زیرنویس-معرفی"],
+  "order": 90,
+  "category": "پادکست و استودیو (Podcast & Studio)",
+  "label": "کارت معرفی و استناد (Lower Third)",
+  "description": "نوار معرفی و استناد پژوهشگر، مهمان یا مفهوم کلیدی با برچسب بالا، نام اصلی و توضیح تکمیلی؛ سازگار با قاب دوربین SCAM",
   "fields": [
-    {
-      "key": "name",
-      "label": "Name",
-      "type": "text",
-      "required": true
-    },
-    {
-      "key": "role",
-      "label": "Role / Title",
-      "type": "text"
-    },
-    {
-      "key": "tag",
-      "label": "Small Uppercase Tag (optional)",
-      "type": "text"
-    },
-    {
-      "key": "position",
-      "label": "Position",
-      "type": "select",
-      "options": [
-        [
-          "auto",
-          "Auto"
-        ],
-        [
-          "top",
-          "Top / Above Camera"
-        ],
-        [
-          "bottom",
-          "Bottom / Beside Camera"
-        ]
-      ],
-      "default": "auto"
-    }
+    { "key": "tag", "label": "برچسب کوتاه (Tag)", "type": "text", "editable": true },
+    { "key": "name", "label": "نام یا عنوان اصلی (Name)", "type": "text", "required": true, "editable": true },
+    { "key": "role", "label": "توضیح / سمت / منبع (Role)", "type": "textarea", "editable": true }
   ],
   "example": {
-    "name": "Solomon Asch",
-    "role": "Social psychologist · \"Opinions and Social Pressure\", 1955",
-    "tag": "RESEARCHER",
-    "position": "auto",
-    "layout": "SCAM"
-  },
-  "example_fa": {
-    "name": "سولومون اش",
-    "role": "روان‌شناس اجتماعی · «عقاید و فشار اجتماعی»، ۱۹۵۵",
-    "tag": "پژوهشگر",
-    "position": "auto",
+    "tag": "MORAL REBELS",
+    "name": "Monin, Sawyer & Marquez (2008)",
+    "role": "4 studies · US undergraduates · \"The Rejection of Moral Rebels\"",
     "layout": "SCAM"
   }
 }

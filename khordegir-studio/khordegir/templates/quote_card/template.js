@@ -1,187 +1,107 @@
 Stage.template({
   name: "quote_card",
   build(s, A) {
-    const hasImg = !!s.image;
-    const toneRole = s.tone === "info" ? "info" : (Stage.T.tone(s.tone) || "accent");
-    const toneCol = A.color(toneRole);
+    const asp = Stage.T.aspect(A);
+    const col = A.th.colors || {};
+    const tone = Stage.T.tone(s.tone) || (s.tone === "good" ? "good" : "accent");
+    const accentCol = A.color(tone);
+    const leftEdge = asp.isPortrait ? asp.padX : A.area.left;
+    const rightEdge = asp.isPortrait ? asp.padX : A.area.x;
+    const botPad = asp.isPortrait ? asp.padBot : (A.scam ? 110 : 90);
 
-    const leftBound = A.area.left;
-    const rightBound = A.L.margin;
-    const topBound = A.area.y + 16;
-    const bottomBound = A.scam ? 104 : 96;
-
-    let cardLeft = leftBound;
-    let cardRight = rightBound;
-
-    if (hasImg) {
-      const imgW = A.scam ? 350 : 460;
-      const imgH = A.scam ? 520 : 640;
-      const imgY = Math.round((topBound + (A.H - bottomBound) - imgH) / 2);
-      const gap = 44;
-
-      // End side: right in LTR, left in RTL (still >= A.area.left = 650 in SCAM)
-      const imgX = A.ltr ? (A.W - rightBound - imgW) : leftBound;
-      if (A.ltr) cardRight = rightBound + imgW + gap;
-      else cardLeft = leftBound + imgW + gap;
-
-      A.image(A.root, s.image, imgX, imgY, imgW, imgH, {
-        motion: s.motion || "breathe",
-        fit: "cover",
-        border: true,
-        radius: A.L.radius
-      });
-    }
-
-    const stageWrap = A.el("div", "abs", A.root, {
-      left: cardLeft,
-      right: cardRight,
-      top: topBound,
-      bottom: bottomBound,
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center"
-    });
-
-    const cardCls = "card" + (toneRole === "danger" ? " dng-b" : toneRole === "accent" ? " acc-b" : "");
-    const card = A.el("div", cardCls, stageWrap, {
-      width: "100%",
-      maxHeight: "100%",
-      padding: A.scam ? "42px 48px" : "56px 64px",
+    const wrap = A.el("div", "abs", A.root, {
+      left: leftEdge,
+      right: rightEdge,
+      top: asp.padTop,
+      bottom: botPad,
       display: "flex",
       flexDirection: "column",
-      alignItems: "flex-start",
-      gap: "24px",
-      position: "relative",
-      overflow: "hidden"
-    });
-
-    // Edge accent stripe along reading start
-    const stripe = A.el("div", "", card, {
-      position: "absolute",
-      top: "0px",
-      bottom: "0px",
-      [A.start]: "0px",
-      width: "6px",
-      background: toneCol,
-      transformOrigin: "top center"
-    });
-
-    // Top row: oversized quote SVG + optional eyebrow
-    const headRow = A.el("div", "", card, {
-      width: "100%",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "space-between",
-      gap: "20px"
-    });
-
-    const qFlip = A.el("div", "", headRow, {
-      position: "relative",
-      width: "68px",
-      height: "52px",
-      flexShrink: 0,
-      transform: A.ltr ? "none" : "scaleX(-1)"
-    });
-    const qMarkWrap = A.el("div", "", qFlip, {
-      position: "relative",
-      width: "68px",
-      height: "52px",
-      transformOrigin: "50% 60%"
-    });
-    const qSvg = A.svg(qMarkWrap, 0, 0, 68, 52, "0 0 68 52");
-    A.svgEl(qSvg, "path", {
-      d: "M12 50 C4 50 0 43 0 33 C0 18 11 6 27 2 L30 9 C20 13 15 20 14 27 C16 26 19 26 21 27 C27 29 30 34 30 40 C30 46 24 50 12 50 Z M50 50 C42 50 38 43 38 33 C38 18 49 6 65 2 L68 9 C58 13 53 20 52 27 C54 26 57 26 59 27 C65 29 68 34 68 40 C68 46 62 50 50 50 Z",
-      fill: toneCol
+      justifyContent: "center",
+      gap: "20px",
     });
 
     if (s.eyebrow) {
-      const eyEl = A.text(headRow, s.eyebrow, "eyebrow", "", {
-        color: toneCol,
-        letterSpacing: A.ltr ? "0.14em" : "0",
-        textAlign: "end"
+      const ey = A.text(wrap, s.eyebrow, "eyebrow", "", {
+        color: accentCol,
+        letterSpacing: A.ltr ? "0.14em" : undefined,
+        fontSize: "25px",
       });
-      A.enter(eyEl, "eyebrow", 0);
+      A.field("eyebrow", ey);
+      A.enter(ey, "eyebrow", 0, 0);
     }
 
-    // Quote text with box-constrained A.fit
-    const quoteStr = String(s.quote || "");
-    const qLen = quoteStr.length;
-    const initFont = qLen <= 85 ? (A.scam ? 50 : 58) : qLen <= 170 ? (A.scam ? 42 : 48) : (A.scam ? 35 : 40);
-    const maxQuoteH = Math.max(180, (A.H - topBound - bottomBound) - 310);
-
-    const quoteBox = A.el("div", "", card, {
-      width: "100%",
-      height: maxQuoteH + "px",
-      display: "flex",
-      alignItems: "center"
-    });
-    A.text(quoteBox, quoteStr, "quote", "", {
-      width: "100%",
-      fontSize: initFont + "px",
-      lineHeight: 1.32,
-      textAlign: "start"
-    });
-    A.fit(quoteBox, 0.5);
-    quoteBox.style.height = "auto";
-
-    // Animated drawing rule
-    const ruleHost = A.el("div", "", card, {
+    const card = A.el("div", "card" + (tone === "danger" ? " dng-b" : " acc-b"), wrap, {
       position: "relative",
-      width: "180px",
-      height: "6px",
-      flexShrink: 0
-    });
-    const ruleSvg = A.svg(ruleHost, 0, 0, 180, 6, "0 0 180 6");
-    const rulePath = A.svgEl(ruleSvg, "path", {
-      d: A.ltr ? "M 2 3 L 178 3" : "M 178 3 L 2 3",
-      stroke: toneCol,
-      "stroke-width": 4,
-      "stroke-linecap": "round",
-      fill: "none"
-    });
-
-    // Author + Source/Role block
-    const metaBox = A.el("div", "", card, {
-      width: "100%",
-      height: "110px",
+      padding: asp.isPortrait ? "36px 32px" : "44px 50px",
+      borderInlineStart: `9px solid ${accentCol}`,
       display: "flex",
       flexDirection: "column",
-      justifyContent: "flex-start",
-      gap: "6px"
+      gap: "26px",
+      overflow: "hidden",
+      textAlign: "start",
     });
-    A.text(metaBox, s.author || "", "label", "", {
-      fontSize: "34px",
-      color: A.color("text"),
-      textAlign: "start"
-    });
-    const metaSub = s.role || s.attribution || s.publication || s.detail;
-    if (metaSub) {
-      A.text(metaBox, metaSub, "body", "", {
-        fontSize: "25px",
-        color: A.color("muted"),
-        lineHeight: 1.3,
-        textAlign: "start"
-      });
-    }
-    A.fit(metaBox, 0.55);
-    metaBox.style.height = "auto";
 
-    // Entrances (never move after)
-    A.enter(card, "card", 0);
-    Stage.tl.fromTo(
-      stripe,
-      { scaleY: 0 },
-      { scaleY: 1, duration: 0.52, ease: Stage.ease("power4"), immediateRender: true },
-      A.at("card", 0) + 0.08
-    );
-    Stage.tl.fromTo(
-      qMarkWrap,
-      { opacity: 0, scale: 0.45, y: 14 },
-      { opacity: 0.95, scale: 1, y: 0, duration: 0.52, ease: Stage.ease("back"), immediateRender: true },
-      A.at("eyebrow", 0) + 0.04
-    );
-    A.enter(quoteBox, "title", 0, 0.08);
-    A.draw(rulePath, A.at("body", 0), 0.52);
-    A.enter(metaBox, "body", 1, 0.14);
-  }
+    // Subtle giant typographic quote glyph watermark
+    const mark = A.el("div", "abs", card, {
+      top: "-22px",
+      [A.end]: "28px",
+      fontSize: "210px",
+      fontWeight: 900,
+      lineHeight: 1,
+      color: accentCol,
+      opacity: 0.14,
+      pointerEvents: "none",
+      fontFamily: "Georgia, serif",
+    });
+    mark.textContent = "“";
+
+    const qEl = A.text(card, s.quote || s.text || "", "quote", "", {
+      fontSize: asp.isPortrait ? "42px" : "48px",
+      lineHeight: 1.44,
+      color: col.text,
+      position: "relative",
+      zIndex: 2,
+    });
+    A.field("quote", qEl);
+
+    A.enter(card, "card", 0, 0);
+    A.kinetic(qEl, {
+      at: A.at("title") + 0.06,
+      mode: s.textMotion || s.text_motion || "rise-mask",
+      role: "title",
+      stagger: 0.036,
+      ease: "vox",
+    });
+
+    if (s.author || s.role) {
+      const foot = A.el("div", "", card, {
+        display: "flex",
+        alignItems: "center",
+        gap: "16px",
+        paddingTop: "18px",
+        borderTop: `1px solid ${col.cardBorder || "rgba(255,255,255,0.12)"}`,
+        position: "relative",
+        zIndex: 2,
+      });
+      A.el("div", "", foot, {
+        width: "44px",
+        height: "5px",
+        borderRadius: "3px",
+        background: accentCol,
+        flexShrink: "0",
+      });
+      const attr = A.el("div", "", foot, { display: "flex", flexDirection: "column", gap: "2px" });
+      if (s.author) {
+        const au = A.text(attr, s.author, "label", "", { fontSize: "28px", color: col.text, fontWeight: 800 });
+        A.field("author", au);
+      }
+      if (s.role) {
+        const rl = A.text(attr, s.role, "caption", "", { fontSize: "23px", color: col.muted });
+        A.field("role", rl);
+      }
+      A.enter(foot, "body", 0, 0.25);
+    }
+
+    A.fit(wrap, 0.56);
+  },
 });

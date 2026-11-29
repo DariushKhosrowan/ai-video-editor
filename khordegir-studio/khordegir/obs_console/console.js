@@ -654,7 +654,11 @@ function renderPrompter() {
     els.nextCueBar.textContent = 'پایان اسکریپت';
   }
 
-  els.prompterText.textContent = step.text || '（بدون متن گفتار در این مرحله）';
+  const rawStepText = step.text || '';
+  const isLtrStep = Boolean(rawStepText) && /[A-Za-z]/.test(rawStepText) && !/[\u0600-\u06FF]/.test(rawStepText);
+  els.prompterText.dir = isLtrStep ? 'ltr' : 'rtl';
+  els.prompterText.style.textAlign = isLtrStep ? 'left' : '';
+  els.prompterText.textContent = rawStepText || '（بدون متن گفتار در این مرحله）';
   els.prompterWrap.scrollTop = 0;
 
   if (els.prompterStatsPill) {

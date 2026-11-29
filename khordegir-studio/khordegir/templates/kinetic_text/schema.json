@@ -1,82 +1,20 @@
 {
   "name": "kinetic_text",
-  "label": "Kinetic Text",
-  "label_fa": "تایپوگرافی متحرک",
-  "description": "Word-by-word kinetic typography with rise and blur-in; *emphasis* words punch in accent colour with an underline sweep.",
-  "category": "text",
-  "order": 25,
-  "version": 1,
-  "aliases": [
-    "kinetic-text",
-    "kinetic",
-    "word-reveal",
-    "تایپوگرافی"
-  ],
+  "aliases": ["kinetic-text", "kinetic", "متن-پویا"],
+  "order": 86,
+  "category": "متن، مقاله و آموزش (Passages & Reading)",
+  "label": "متن پویا و سینمایی (Kinetic Text)",
+  "description": "نمایش سینمایی و پُرتأثیر یک جملهٔ کلیدی یا قلاب شروع/پایان ویدیو با انیمیشن کلمه‌به‌کلمه و خط تأکید",
   "fields": [
-    {
-      "key": "eyebrow",
-      "label": "Eyebrow (optional)",
-      "type": "text"
-    },
-    {
-      "key": "text",
-      "label": "Sentence (*accent* ~danger~ _muted_ ==highlight==)",
-      "type": "textarea",
-      "required": true
-    },
-    {
-      "key": "align",
-      "label": "Alignment",
-      "type": "select",
-      "options": [
-        [
-          "center",
-          "Center"
-        ],
-        [
-          "start",
-          "Start (Left in LTR / Right in RTL)"
-        ]
-      ],
-      "default": "center"
-    },
-    {
-      "key": "size",
-      "label": "Text Size",
-      "type": "select",
-      "options": [
-        [
-          "auto",
-          "Auto"
-        ],
-        [
-          "xl",
-          "Extra Large"
-        ],
-        [
-          "hero",
-          "Hero"
-        ],
-        [
-          "h1",
-          "Medium (H1)"
-        ]
-      ],
-      "default": "auto"
-    }
+    { "key": "eyebrow", "label": "برچسب بالا (Eyebrow)", "type": "text", "editable": true },
+    { "key": "text", "label": "متن اصلی (با *تأکید* و خط جدید)", "type": "textarea", "required": true, "editable": true },
+    { "key": "subtext", "label": "زیرمتن اختیاری (Subtext)", "type": "text", "editable": true },
+    { "key": "align", "label": "چیدمان متن", "type": "select", "options": [["center", "وسط‌چین (Center)"], ["start", "شروع خط (Start)"]], "default": "center" }
   ],
   "example": {
-    "eyebrow": "THE CORE IDEA",
-    "text": "A boundary says what *you* won't do.\nA principle makes others ~question~ what they're doing.",
+    "eyebrow": "FOUR FRIENDS · ONE TABLE",
+    "text": "Three lean into the shot.\nOne says *\"I'm good, thanks.\"*",
     "align": "center",
-    "size": "auto",
-    "layout": "SCAM"
-  },
-  "example_fa": {
-    "eyebrow": "ایده‌ی اصلی",
-    "text": "مرزِ شخصی می‌گوید *تو* چه کاری نمی‌کنی.\nاصلِ اخلاقی دیگران را به ~تردید~ می‌اندازد.",
-    "align": "center",
-    "size": "auto",
     "layout": "SCAM"
   }
 }

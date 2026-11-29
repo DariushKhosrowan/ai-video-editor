@@ -6,9 +6,13 @@ Stage.template({
     const padX = asp.isPortrait ? 56 : A.area.x + 24;
     const leftEdge = asp.isPortrait ? 56 : A.area.left;
 
+    const numStr = A.ltr ? String(s.number || "01") : Stage.fa(String(s.number || "۰۱"));
+    const prefixStr = s.prefix != null ? String(s.prefix) : (A.ltr ? "CHAPTER " : "فصل ");
+
     // Large architectural watermark numeral with parallax depth
     const wm = A.el("div", "abs tnum", A.root, {
-      left: asp.isPortrait ? "50%" : (leftEdge + 24) + "px",
+      left: asp.isPortrait ? "50%" : (A.ltr ? undefined : (leftEdge + 24) + "px"),
+      right: (!asp.isPortrait && A.ltr) ? (padX + 24) + "px" : undefined,
       top: asp.isPortrait ? "18%" : "50%",
       transform: asp.isPortrait ? "translate(-50%, 0)" : "translate(0, -52%)",
       fontSize: asp.isPortrait ? "260px" : "360px",
@@ -16,19 +20,19 @@ Stage.template({
       color: A.color("accent"), opacity: 0.14, pointerEvents: "none",
     });
     wm.dataset.depth = "-1";
-    wm.textContent = Stage.fa(String(s.number || "۰۱"));
+    wm.textContent = numStr;
     Stage.tl.fromTo(wm, { opacity: 0, scale: 0.92 }, { opacity: 0.14, scale: 1, duration: A.dur("dramatic"), ease: Stage.ease("cinematic"), immediateRender: true }, 0.08);
 
     // Center editorial content block
     const box = A.el("div", "abs", A.root, {
       left: leftEdge, right: padX, top: "50%", transform: "translateY(-50%)",
-      display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "24px",
+      display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "24px", textAlign: "start",
     });
 
     const headRow = A.el("div", "", box, { display: "flex", alignItems: "center", gap: "18px", flexWrap: "wrap" });
-    const numPill = A.text(headRow, `فصل ${Stage.fa(String(s.number || "۰۱"))}`, "caption", "", {
+    const numPill = A.text(headRow, `${prefixStr}${numStr}`, "caption", "", {
       padding: "8px 22px", borderRadius: "10px",
-      background: A.color("accent"), color: "#111111", fontWeight: 900, fontSize: "26px",
+      background: A.color("accent"), color: "#111111", fontWeight: 900, fontSize: "26px", letterSpacing: A.ltr ? "0.08em" : undefined,
     });
     A.field("number", numPill);
     A.enter(numPill, "badge", 0, 0);

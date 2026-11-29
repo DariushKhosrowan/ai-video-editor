@@ -6068,6 +6068,382 @@ window.TEMPLATE_INDEX = [
   }
  },
  {
+  "name": "kinetic_text",
+  "js": "../templates/kinetic_text/template.js",
+  "schema": {
+   "name": "kinetic_text",
+   "aliases": [
+    "kinetic-text",
+    "kinetic",
+    "متن-پویا"
+   ],
+   "order": 86,
+   "category": "متن، مقاله و آموزش (Passages & Reading)",
+   "label": "متن پویا و سینمایی (Kinetic Text)",
+   "description": "نمایش سینمایی و پُرتأثیر یک جملهٔ کلیدی یا قلاب شروع/پایان ویدیو با انیمیشن کلمه‌به‌کلمه و خط تأکید",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "text",
+     "label": "متن اصلی (با *تأکید* و خط جدید)",
+     "type": "textarea",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "subtext",
+     "label": "زیرمتن اختیاری (Subtext)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "align",
+     "label": "چیدمان متن",
+     "type": "select",
+     "options": [
+      [
+       "center",
+       "وسط‌چین (Center)"
+      ],
+      [
+       "start",
+       "شروع خط (Start)"
+      ]
+     ],
+     "default": "center"
+    }
+   ],
+   "example": {
+    "eyebrow": "FOUR FRIENDS · ONE TABLE",
+    "text": "Three lean into the shot.\nOne says *\"I'm good, thanks.\"*",
+    "align": "center",
+    "layout": "SCAM"
+   }
+  }
+ },
+ {
+  "name": "study_card",
+  "js": "../templates/study_card/template.js",
+  "schema": {
+   "name": "study_card",
+   "aliases": [
+    "study-card",
+    "research-card",
+    "paper-card",
+    "کارت-پژوهش"
+   ],
+   "order": 87,
+   "category": "داده، نمودار و آمار (Data & Charts)",
+   "label": "کارت پژوهش علمی (Study Card)",
+   "description": "نمایش استودیویی یک مقاله یا پژوهش علمی شامل نام پژوهشگران، ژورنال، جامعهٔ آماری، یافتهٔ کلیدی و کارت‌های عددی شمارنده",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب سال/مطالعه (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "sample",
+     "label": "جامعه آماری (Sample Badge)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "authors",
+     "label": "پژوهشگران (Authors)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "journal",
+     "label": "نام ژورنال / کتاب (Journal)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "finding",
+     "label": "یافته یا آزمایش اصلی (Finding)",
+     "type": "textarea",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "stats",
+     "label": "آمارها (هر خط: عنوان: مقدار | accent/danger/muted)",
+     "type": "textarea",
+     "editable": true
+    },
+    {
+     "key": "caveat",
+     "label": "توضیح یا محدودیت مطالعه (Caveat)",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "STUDY · 2008",
+    "sample": "Columbia students",
+    "authors": "Flynn & Lake (2008)",
+    "journal": "Journal of Personality and Social Psychology",
+    "finding": "Find *one* stranger who will walk you to the gym. How many people will you have to ask?",
+    "stats": "Predicted asks: 7.2 | danger\nActual asks: 2.3 | accent",
+    "caveat": "Study 2 · averages per participant",
+    "source": "Flynn & Lake (2008), JPSP 95(1), 128–143",
+    "layout": "SCAM"
+   }
+  }
+ },
+ {
+  "name": "split_compare",
+  "js": "../templates/split_compare/template.js",
+  "schema": {
+   "name": "split_compare",
+   "aliases": [
+    "split-compare",
+    "vs-card",
+    "مقایسه-دوطرفه"
+   ],
+   "order": 88,
+   "category": "مقایسه و دوگانه (Comparison)",
+   "label": "مقایسه دوگانه با نشان VS (Split Compare)",
+   "description": "مقایسهٔ دوطرفهٔ سینمایی با آیکون، عنوان، رنگ لحن مستقل، نشان وسط VS و خط جمع‌بندی اختیاری در پایین",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "تیتر مقایسه (Title)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "a_icon",
+     "label": "آیکون کارت اول",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "a_title",
+     "label": "عنوان کارت اول",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "a_body",
+     "label": "متن کارت اول (هر خط یک نکته)",
+     "type": "textarea",
+     "editable": true
+    },
+    {
+     "key": "a_tone",
+     "label": "لحن کارت اول",
+     "type": "select",
+     "options": [
+      [
+       "accent",
+       "طلایی / کلیدی"
+      ],
+      [
+       "danger",
+       "قرمز / هشدار"
+      ],
+      [
+       "muted",
+       "خنثی"
+      ]
+     ],
+     "default": "muted"
+    },
+    {
+     "key": "b_icon",
+     "label": "آیکون کارت دوم",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "b_title",
+     "label": "عنوان کارت دوم",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "b_body",
+     "label": "متن کارت دوم (هر خط یک نکته)",
+     "type": "textarea",
+     "editable": true
+    },
+    {
+     "key": "b_tone",
+     "label": "لحن کارت دوم",
+     "type": "select",
+     "options": [
+      [
+       "accent",
+       "طلایی / کلیدی"
+      ],
+      [
+       "danger",
+       "قرمز / هشدار"
+      ],
+      [
+       "muted",
+       "خنثی"
+      ]
+     ],
+     "default": "accent"
+    },
+    {
+     "key": "verdict",
+     "label": "جمع‌بندی پایین (اختیاری)",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "THE MIND GAP",
+    "title": "What decliners *expect* vs what inviters *report*",
+    "a_icon": "🔴",
+    "a_title": "You expect",
+    "a_body": "They focus on the bare \"NO\"\nThey'll be upset\nFewer invites later",
+    "a_tone": "danger",
+    "b_icon": "💭",
+    "b_title": "Inviters report",
+    "b_body": "They think about the thoughts behind your decision\nLess upset than you fear",
+    "b_tone": "accent",
+    "verdict": "Everyday invitations · scenario studies + one couples study",
+    "layout": "SCAM"
+   }
+  }
+ },
+ {
+  "name": "quote_card",
+  "js": "../templates/quote_card/template.js",
+  "schema": {
+   "name": "quote_card",
+   "aliases": [
+    "quote-card",
+    "thesis-card",
+    "کارت-نقل-قول"
+   ],
+   "order": 89,
+   "category": "متن، مقاله و آموزش (Passages & Reading)",
+   "label": "کارت نقل‌قول و تز اصلی (Quote Card)",
+   "description": "کارت ادیتوریال ویژه برای جملهٔ محوری ویدیو یا نقل‌قول مهم با علامت نقل‌قول گرافیکی، نام نویسنده و سمت",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "quote",
+     "label": "متن نقل‌قول یا تز اصلی",
+     "type": "textarea",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "author",
+     "label": "نویسنده / منبع (Author)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "role",
+     "label": "توضیح / نقش (Role)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "tone",
+     "label": "رنگ تأکید",
+     "type": "select",
+     "options": [
+      [
+       "accent",
+       "طلایی / کلیدی"
+      ],
+      [
+       "danger",
+       "قرمز / هشدار"
+      ],
+      [
+       "good",
+       "سبز"
+      ]
+     ],
+     "default": "accent"
+    }
+   ],
+   "example": {
+    "eyebrow": "THE CORE IDEA",
+    "quote": "A personal boundary tells people what *you* won't do. A principled refusal can make people question what *they're* doing.",
+    "author": "English Convey",
+    "role": "The thesis of this video",
+    "tone": "accent",
+    "layout": "SCAM"
+   }
+  }
+ },
+ {
+  "name": "lower_third",
+  "js": "../templates/lower_third/template.js",
+  "schema": {
+   "name": "lower_third",
+   "aliases": [
+    "lower-third",
+    "citation-bar",
+    "زیرنویس-معرفی"
+   ],
+   "order": 90,
+   "category": "پادکست و استودیو (Podcast & Studio)",
+   "label": "کارت معرفی و استناد (Lower Third)",
+   "description": "نوار معرفی و استناد پژوهشگر، مهمان یا مفهوم کلیدی با برچسب بالا، نام اصلی و توضیح تکمیلی؛ سازگار با قاب دوربین SCAM",
+   "fields": [
+    {
+     "key": "tag",
+     "label": "برچسب کوتاه (Tag)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "name",
+     "label": "نام یا عنوان اصلی (Name)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "role",
+     "label": "توضیح / سمت / منبع (Role)",
+     "type": "textarea",
+     "editable": true
+    }
+   ],
+   "example": {
+    "tag": "MORAL REBELS",
+    "name": "Monin, Sawyer & Marquez (2008)",
+    "role": "4 studies · US undergraduates · \"The Rejection of Moral Rebels\"",
+    "layout": "SCAM"
+   }
+  }
+ },
+ {
   "name": "section_break",
   "js": "../templates/section_break/template.js",
   "schema": {
@@ -6207,6 +6583,149 @@ window.TEMPLATE_INDEX = [
    "version": 1
   },
   "css": "../templates/section_break/template.css"
+ },
+ {
+  "name": "stat_bars",
+  "js": "../templates/stat_bars/template.js",
+  "schema": {
+   "name": "stat_bars",
+   "aliases": [
+    "stat-bars",
+    "horizontal-bars",
+    "میله-آمار"
+   ],
+   "order": 91,
+   "category": "داده، نمودار و آمار (Data & Charts)",
+   "label": "نمودار میله‌ای افقی با هایلایت (Stat Bars)",
+   "description": "نمایش مقایسه‌ای داده‌ها به‌صورت میله‌های افقی متحرک با اعداد شمارنده و برجسته‌سازی ردیف برگزیده",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "عنوان نمودار (Title)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "items",
+     "label": "ردیف‌ها (هر خط: عنوان: مقدار)",
+     "type": "textarea",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "highlight",
+     "label": "عنوان ردیف برجسته (Highlight)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "max",
+     "label": "حداکثر مقیاس (Max)",
+     "type": "number",
+     "editable": true
+    },
+    {
+     "key": "suffix",
+     "label": "پسوند عدد (مثل %)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "decimals",
+     "label": "تعداد اعشار",
+     "type": "number",
+     "default": 0
+    },
+    {
+     "key": "unit",
+     "label": "توضیح / واحد پایین نمودار (Unit)",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "ASCH (1955)",
+    "title": "Errors by size of the wrong *majority*",
+    "items": "1 opponent: 3.6\n2 opponents: 13.6\n*3 opponents*: 31.8",
+    "highlight": "3 opponents",
+    "max": 40,
+    "suffix": "%",
+    "decimals": 1,
+    "unit": "Bigger majorities added very little.",
+    "layout": "SCAM"
+   }
+  }
+ },
+ {
+  "name": "punch_in",
+  "js": "../templates/punch_in/template.js",
+  "schema": {
+   "name": "punch_in",
+   "aliases": [
+    "punch-in",
+    "impact-card",
+    "تأکید-ضربه‌ای"
+   ],
+   "order": 92,
+   "category": "متن، مقاله و آموزش (Passages & Reading)",
+   "label": "کارت ضربه‌ای و تأکید لحظه‌ای (Punch In)",
+   "description": "لحظهٔ ضربه‌ای پُرقدرت برای برجسته‌کردن یک حقیقت یا نکتهٔ غافلگیرکننده در ویدیو با هالهٔ نوری و زیرنویس توضیحی",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "text",
+     "label": "عبارت ضربه‌ای اصلی (Text)",
+     "type": "textarea",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "caption",
+     "label": "توضیح کوتاه زیر عبارت (Caption)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "tone",
+     "label": "رنگ تأکید",
+     "type": "select",
+     "options": [
+      [
+       "accent",
+       "طلایی / کلیدی"
+      ],
+      [
+       "danger",
+       "قرمز / هشدار"
+      ],
+      [
+       "good",
+       "سبز"
+      ]
+     ],
+     "default": "accent"
+    }
+   ],
+   "example": {
+    "eyebrow": "THE ALLY EFFECT",
+    "text": "*ONE* TRUTHFUL PARTNER",
+    "caption": "Wrong answers only one fourth as often (Asch, 1955)",
+    "tone": "accent",
+    "layout": "SCAM"
+   }
+  }
  },
  {
   "name": "image_full",

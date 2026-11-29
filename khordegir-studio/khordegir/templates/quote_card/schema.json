@@ -1,106 +1,22 @@
 {
   "name": "quote_card",
-  "label": "Quote Card",
-  "label_fa": "کارت نقل‌قول",
-  "description": "Editorial pull-quote card with oversized animated quotation mark, drawing accent rule, author attribution, and optional portrait on the end side.",
-  "category": "text",
-  "order": 35,
-  "version": 1,
-  "aliases": [
-    "quote-card",
-    "pull-quote",
-    "نقل‌قول"
-  ],
+  "aliases": ["quote-card", "thesis-card", "کارت-نقل-قول"],
+  "order": 89,
+  "category": "متن، مقاله و آموزش (Passages & Reading)",
+  "label": "کارت نقل‌قول و تز اصلی (Quote Card)",
+  "description": "کارت ادیتوریال ویژه برای جملهٔ محوری ویدیو یا نقل‌قول مهم با علامت نقل‌قول گرافیکی، نام نویسنده و سمت",
   "fields": [
-    {
-      "key": "eyebrow",
-      "label": "Eyebrow (optional)",
-      "type": "text"
-    },
-    {
-      "key": "quote",
-      "label": "Quote",
-      "type": "textarea",
-      "required": true
-    },
-    {
-      "key": "author",
-      "label": "Author",
-      "type": "text",
-      "required": true
-    },
-    {
-      "key": "role",
-      "label": "Role / Publication / Year",
-      "type": "text"
-    },
-    {
-      "key": "image",
-      "label": "Portrait Image (optional)",
-      "type": "image"
-    },
-    {
-      "key": "tone",
-      "label": "Accent Colour",
-      "type": "select",
-      "options": [
-        [
-          "accent",
-          "Accent"
-        ],
-        [
-          "danger",
-          "Danger"
-        ],
-        [
-          "info",
-          "Info"
-        ]
-      ],
-      "default": "accent"
-    },
-    {
-      "key": "motion",
-      "label": "Portrait Motion",
-      "type": "select",
-      "options": [
-        [
-          "breathe",
-          "Breathe"
-        ],
-        [
-          "zoom-out",
-          "Zoom Out"
-        ],
-        [
-          "pan-left",
-          "Pan Left"
-        ],
-        [
-          "pan-right",
-          "Pan Right"
-        ],
-        [
-          "none",
-          "Static"
-        ]
-      ],
-      "default": "breathe"
-    }
+    { "key": "eyebrow", "label": "برچسب بالا (Eyebrow)", "type": "text", "editable": true },
+    { "key": "quote", "label": "متن نقل‌قول یا تز اصلی", "type": "textarea", "required": true, "editable": true },
+    { "key": "author", "label": "نویسنده / منبع (Author)", "type": "text", "editable": true },
+    { "key": "role", "label": "توضیح / نقش (Role)", "type": "text", "editable": true },
+    { "key": "tone", "label": "رنگ تأکید", "type": "select", "options": [["accent", "طلایی / کلیدی"], ["danger", "قرمز / هشدار"], ["good", "سبز"]], "default": "accent" }
   ],
   "example": {
-    "eyebrow": "MORAL REBELS",
-    "quote": "Rebels are resented when their *implicit reproach* threatens the positive self-image of individuals who did not rebel.",
-    "author": "Monin, Sawyer & Marquez",
-    "role": "Journal of Personality and Social Psychology, 2008",
-    "tone": "accent",
-    "layout": "SCAM"
-  },
-  "example_fa": {
-    "eyebrow": "یاغی‌های اخلاقی",
-    "quote": "از یاغی‌ها وقتی دلخور می‌شویم که *سرزنشِ ناگفته‌شان* تصویرِ خوبِ ما از خودمان را تهدید کند.",
-    "author": "مونین، سایر و مارکز",
-    "role": "مجله‌ی شخصیت و روان‌شناسی اجتماعی، ۲۰۰۸",
+    "eyebrow": "THE CORE IDEA",
+    "quote": "A personal boundary tells people what *you* won't do. A principled refusal can make people question what *they're* doing.",
+    "author": "English Convey",
+    "role": "The thesis of this video",
     "tone": "accent",
     "layout": "SCAM"
   }

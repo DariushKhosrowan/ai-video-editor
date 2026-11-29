@@ -233,6 +233,8 @@ function ensureStudioStyles() {
     .rec-prompter-viewport.mirrored { transform: scaleX(-1); }
     .rec-prompter-focus-band { position: sticky; top: 36%; left: 0; right: 0; height: 54px; margin-top: -27px; pointer-events: none; border-top: 2px solid rgba(245, 183, 0, 0.75); border-bottom: 2px solid rgba(245, 183, 0, 0.35); background: linear-gradient(90deg, rgba(245,183,0,0.12), rgba(245,183,0,0.04)); border-radius: 6px; z-index: 2; }
     .rec-prompter-text { position: relative; z-index: 1; color: #f8fafc; font-weight: 800; line-height: 1.85; white-space: pre-wrap; word-break: break-word; text-align: right; transition: font-size 0.12s ease; }
+    .rec-prompter-text[dir="ltr"] { text-align: left; font-family: "Inter", "Plus Jakarta Sans", system-ui, sans-serif; line-height: 1.68; }
+    .rec-script-cue[dir="ltr"] { text-align: left; font-family: "Inter", system-ui, sans-serif; }
     .rec-prompter-edit { width: 100%; background: #070b14; color: #f8fafc; border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 10px; padding: 12px; font-family: inherit; font-size: 15px; line-height: 1.75; resize: vertical; min-height: 130px; }
 
     /* Smart Silence Removal Bar */
@@ -2797,8 +2799,11 @@ export function createRecordingStudioModal(opts = {}) {
     }
     if (dom.prompterText) {
       const displayScript = rawScript || "متن گفتار (say) برای این اسلاید ثبت نشده است — روی «✎ ویرایش متن اسلاید» کلیک کنید و متن پرامپت را بنویسید.";
+      const isLtrScript = Boolean(rawScript) && /[A-Za-z]/.test(rawScript) && !/[\u0600-\u06FF]/.test(rawScript);
+      dom.prompterText.dir = isLtrScript ? "ltr" : "rtl";
       dom.prompterText.textContent = displayScript;
       dom.prompterText.style.fontSize = `${st.prompterFontSize}px`;
+      if (dom.prompterTextarea) dom.prompterTextarea.dir = isLtrScript ? "ltr" : "rtl";
     }
     if (dom.btnPrompterPrevSlide) dom.btnPrompterPrevSlide.disabled = st.selectedSlideIdx <= 0;
     if (dom.btnPrompterNextSlide) dom.btnPrompterNextSlide.disabled = st.selectedSlideIdx >= Math.max(0, slides.length - 1);
@@ -3966,8 +3971,10 @@ export function createRecordingStudioModal(opts = {}) {
     const slide = slides[st.selectedSlideIdx] || null;
     dom.slideHeading.textContent = `ضبط و تدوین اسلاید ${toFa(st.selectedSlideIdx + 1)}`;
     const sayText = extractFullSlidePrompterScript(slide);
+    const isLtrCue = Boolean(sayText) && /[A-Za-z]/.test(sayText) && !/[\u0600-\u06FF]/.test(sayText);
+    dom.slideScriptCue.dir = isLtrCue ? "ltr" : "rtl";
     dom.slideScriptCue.textContent = sayText
-      ? `📜 ${sayText} (کلیک یا کلید P = باز کردن تله‌پرامپتر بزرگ)`
+      ? (isLtrCue ? `📜 ${sayText} (Click or press P for Full Teleprompter)` : `📜 ${sayText} (کلیک یا کلید P = باز کردن تله‌پرامپتر بزرگ)`)
       : "（متن گفتار (say) برای این اسلاید نوشته نشده — کلیک کنید تا تله‌پرامپتر بزرگ و ویرایشگر متن باز شود）";
 
     renderPrompterPanel();

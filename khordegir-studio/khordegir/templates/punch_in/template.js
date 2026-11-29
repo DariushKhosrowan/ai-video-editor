@@ -1,63 +1,89 @@
 Stage.template({
   name: "punch_in",
   build(s, A) {
-    const raw = String(s.text || "").trim();
-    if (!raw) return;
-    const tone = s.tone === "good" ? "good" : (Stage.T.tone(s.tone) || (s.tone === "text" ? "accent" : "accent"));
-    const flashCol = A.color(tone);
-    const plainLen = raw.replace(/[*~_=]/g, "").length;
-    const fs = plainLen <= 8 ? (A.scam ? 156 : 196) : plainLen <= 16 ? (A.scam ? 116 : 146) : (A.scam ? 86 : 108);
+    const asp = Stage.T.aspect(A);
+    const col = A.th.colors || {};
+    const tone = Stage.T.tone(s.tone) || (s.tone === "good" ? "good" : "accent");
+    const accentCol = A.color(tone);
+    const leftEdge = asp.isPortrait ? asp.padX : A.area.left;
+    const rightEdge = asp.isPortrait ? asp.padX : A.area.x;
+    const botPad = asp.isPortrait ? asp.padBot : (A.scam ? 110 : 90);
+    const cx = leftEdge + (A.W - leftEdge - rightEdge) * 0.5;
 
-    const wrap = A.el("div", "col", A.root, {
-      left: A.area.left, right: A.L.margin, top: A.area.y, bottom: A.scam ? 110 : 100,
-      alignItems: "center", justifyContent: "center", textAlign: "center", gap: "20px", padding: "24px"
+    // Dramatic halo glow behind punch-in statement (zoom strictly within Stage.ZOOM_CAP)
+    const halo = A.el("div", "abs", A.root, {
+      left: cx + "px",
+      top: "49%",
+      width: asp.isPortrait ? "640px" : "880px",
+      height: asp.isPortrait ? "340px" : "440px",
+      transform: "translate(-50%, -50%)",
+      borderRadius: "999px",
+      pointerEvents: "none",
+      background: `radial-gradient(circle, ${accentCol}2E 0%, transparent 70%)`,
+    });
+    Stage.tl.fromTo(halo, { opacity: 0, scale: 0.72 }, { opacity: 1, scale: Stage.capZoom(1.04), duration: A.dur("expressive"), ease: Stage.ease("vox"), immediateRender: true }, 0.08);
+
+    const box = A.el("div", "col", A.root, {
+      left: leftEdge,
+      right: rightEdge,
+      top: asp.padTop,
+      bottom: botPad,
+      justifyContent: "center",
+      alignItems: "center",
+      textAlign: "center",
+      gap: "24px",
     });
 
-    if (s.eyebrow) A.enter(A.text(wrap, s.eyebrow, "eyebrow", "", { letterSpacing: A.ltr ? "0.14em" : "0" }), "eyebrow", 0);
-
-    const stage = A.el("div", "", wrap, {
-      position: "relative", width: "100%", display: "flex",
-      alignItems: "center", justifyContent: "center", padding: "20px 10px"
-    });
-
-    // Two-layer flash (single tween per element -> seek-safe burst that cools to a still ambient glow)
-    const flashOuter = A.el("div", "", stage, {
-      position: "absolute", width: A.scam ? "760px" : "980px", height: "320px",
-      pointerEvents: "none", display: "flex", alignItems: "center", justifyContent: "center"
-    });
-    const flashInner = A.el("div", "", flashOuter, {
-      width: "100%", height: "100%", borderRadius: "999px",
-      background: `radial-gradient(ellipse at center, ${flashCol} 0%, transparent 70%)`
-    });
-
-    const wordBox = A.el("div", "", stage, {
-      position: "relative", width: "100%", height: (fs * 1.4) + "px",
-      display: "flex", alignItems: "center", justifyContent: "center"
-    });
-    const wordOpacity = A.el("div", "", wordBox, { width: "100%" });
-    const wordEl = A.text(wordOpacity, raw, "hero", "", {
-      fontSize: fs + "px", lineHeight: 1.08, fontWeight: 900, textAlign: "center",
-      color: s.tone === "text" ? A.color("text") : undefined
-    });
-    wordEl.style.transformOrigin = "50% 50%";
-
-    A.fit(wordBox, 0.45);
-    wordBox.style.height = "auto";
-
-    let capEl = null;
-    if (s.caption) {
-      const capBox = A.el("div", "", wrap, { width: "100%", maxWidth: "880px", height: "86px", display: "flex", alignItems: "center", justifyContent: "center" });
-      capEl = A.text(capBox, s.caption, "body", "", { fontSize: "32px", color: A.color("muted"), textAlign: "center" });
-      A.fit(capBox, 0.55);
-      capBox.style.height = "auto";
+    if (s.eyebrow) {
+      const ey = A.text(box, s.eyebrow, "eyebrow", "badge " + (tone === "danger" ? "dng" : "acc"), {
+        padding: "10px 24px",
+        fontSize: "24px",
+        letterSpacing: A.ltr ? "0.16em" : undefined,
+      });
+      A.field("eyebrow", ey);
+      A.enter(ey, "badge", 0, 0);
     }
-    A.fit(wrap, 0.55);
 
-    const t = A.at("title", 0);
-    Stage.tl.fromTo(flashInner, { opacity: 0, scale: 0.45 }, { opacity: 1, scale: 1, duration: 0.14, ease: Stage.ease("expo"), immediateRender: true }, t + 0.02);
-    Stage.tl.fromTo(flashOuter, { opacity: 0.9, scale: 1.22 }, { opacity: 0.22, scale: 1, duration: 0.46, ease: Stage.ease("power3"), immediateRender: true }, t + 0.14);
-    Stage.tl.fromTo(wordOpacity, { opacity: 0 }, { opacity: 1, duration: 0.14, ease: Stage.ease("power4"), immediateRender: true }, t);
-    Stage.tl.fromTo(wordEl, { scale: 1.25, filter: "blur(10px)" }, { scale: 1, filter: "blur(0px)", duration: 0.40, ease: Stage.ease("expo"), immediateRender: true }, t);
-    if (capEl) A.enter(capEl, "body", 0, 0.16);
-  }
+    const plate = A.el("div", "card" + (tone === "danger" ? " dng-b" : " acc-b"), box, {
+      position: "relative",
+      padding: asp.isPortrait ? "36px 28px" : "46px 56px",
+      borderWidth: "2px",
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      gap: "18px",
+      maxWidth: "96%",
+      boxShadow: `0 24px 68px rgba(0,0,0,0.48), 0 0 0 1px ${accentCol}44`,
+    });
+
+    const txt = A.text(plate, s.text || "", "hero", "", {
+      fontSize: asp.isPortrait ? "64px" : (A.scam ? "78px" : "92px"),
+      fontWeight: 900,
+      lineHeight: 1.16,
+      letterSpacing: A.ltr ? "-0.015em" : undefined,
+      color: col.text,
+    });
+    A.field("text", txt);
+
+    // Crisp punch-in scale reveal strictly honoring Stage zoom cap <= 1.06
+    Stage.tl.fromTo(
+      plate,
+      { opacity: 0, scale: 0.90, y: 24 },
+      { opacity: 1, scale: 1, y: 0, duration: A.dur("base"), ease: Stage.ease("spring"), immediateRender: true },
+      A.at("title")
+    );
+    if (Stage.fx) Stage.fx.cue(A.at("title"), "whoosh", String(s.text || "").slice(0, 28));
+
+    if (s.caption) {
+      const cap = A.text(plate, s.caption, "body", "", {
+        fontSize: asp.isPortrait ? "28px" : "32px",
+        color: col.muted,
+        maxWidth: "900px",
+      });
+      A.field("caption", cap);
+      A.enter(cap, "body", 0, 0.22);
+    }
+
+    A.fit(box, 0.54);
+  },
 });

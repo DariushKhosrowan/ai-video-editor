@@ -1,70 +1,20 @@
 {
   "name": "punch_in",
-  "label": "Punch In",
-  "label_fa": "کوبش کلمه",
-  "description": "One giant word or short phrase slamming in from 1.25× to 1× with slight blur-in, an accent impact flash behind it, and an optional caption.",
-  "category": "text",
-  "order": 85,
-  "version": 1,
-  "aliases": [
-    "punch-in",
-    "slam",
-    "big-word",
-    "کوبش"
-  ],
+  "aliases": ["punch-in", "impact-card", "تأکید-ضربه‌ای"],
+  "order": 92,
+  "category": "متن، مقاله و آموزش (Passages & Reading)",
+  "label": "کارت ضربه‌ای و تأکید لحظه‌ای (Punch In)",
+  "description": "لحظهٔ ضربه‌ای پُرقدرت برای برجسته‌کردن یک حقیقت یا نکتهٔ غافلگیرکننده در ویدیو با هالهٔ نوری و زیرنویس توضیحی",
   "fields": [
-    {
-      "key": "eyebrow",
-      "label": "Small Eyebrow (optional)",
-      "type": "text"
-    },
-    {
-      "key": "text",
-      "label": "Giant Word / Short Phrase",
-      "type": "text",
-      "required": true
-    },
-    {
-      "key": "caption",
-      "label": "Caption Below (optional)",
-      "type": "text"
-    },
-    {
-      "key": "tone",
-      "label": "Accent Flash Colour",
-      "type": "select",
-      "options": [
-        [
-          "accent",
-          "Accent"
-        ],
-        [
-          "danger",
-          "Danger"
-        ],
-        [
-          "good",
-          "Good"
-        ],
-        [
-          "text",
-          "White / Neutral"
-        ]
-      ],
-      "default": "accent"
-    }
+    { "key": "eyebrow", "label": "برچسب بالا (Eyebrow)", "type": "text", "editable": true },
+    { "key": "text", "label": "عبارت ضربه‌ای اصلی (Text)", "type": "textarea", "required": true, "editable": true },
+    { "key": "caption", "label": "توضیح کوتاه زیر عبارت (Caption)", "type": "text", "editable": true },
+    { "key": "tone", "label": "رنگ تأکید", "type": "select", "options": [["accent", "طلایی / کلیدی"], ["danger", "قرمز / هشدار"], ["good", "سبز"]], "default": "accent" }
   ],
   "example": {
     "eyebrow": "THE ALLY EFFECT",
-    "text": "*ONE* VOICE",
-    "caption": "One truthful partner: wrong answers only one fourth as often.",
-    "tone": "accent",
-    "layout": "SCAM"
-  },
-  "example_fa": {
-    "eyebrow": "اثرِ هم‌پیمان",
-    "text": "*یک* صدا",
-    "caption": "با یک هم‌پیمانِ صادق، خطا یک‌چهارم شد.",
+    "text": "*ONE* TRUTHFUL PARTNER",
+    "caption": "Wrong answers only one fourth as often (Asch, 1955)",
     "tone": "accent",
     "layout": "SCAM"
   }
