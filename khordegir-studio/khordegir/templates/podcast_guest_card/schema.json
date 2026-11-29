@@ -1,0 +1,22 @@
+{
+  "name": "podcast_guest_card",
+  "aliases": ["guest-profile", "پروفایل-مهمان", "معرفی-مهمان-ویژه"],
+  "order": 82,
+  "category": "پادکست و گفتگو (Podcast & Talk)",
+  "label": "کارت معرفی مهمان پادکست (Guest Profile)",
+  "description": "کارت حرفه‌ای معرفی مهمان با آواتار دایره‌ای، عنوان شغلی، سوابق و نقل‌قول برجسته",
+  "fields": [
+    { "key": "eyebrow", "label": "برچسب بالا (Eyebrow)", "type": "text", "editable": true },
+    { "key": "guest_name", "label": "نام مهمان (Guest Name)", "type": "text", "required": true, "editable": true },
+    { "key": "guest_title", "label": "عنوان شغلی / تخصص", "type": "text", "required": true, "editable": true },
+    { "key": "bio", "label": "بیوگرافی کوتاه", "type": "textarea", "editable": true },
+    { "key": "quote", "label": "نقل‌قول مهمان", "type": "text", "editable": true }
+  ],
+  "example": {
+    "eyebrow": "مهمان ویژه این قسمت",
+    "guest_name": "دکتر محسن رضوانی",
+    "guest_title": "پژوهشگر اقتصاد رفتاری و علوم اعصاب",
+    "bio": "نویسنده کتاب «خطاهای ذهن در تصمیم‌گیری مالی» و استاد دانشگاه.",
+    "quote": "بزرگترین ریسک مالی، ناآگاهی از خطاهای پنهان مغز است."
+  }
+}

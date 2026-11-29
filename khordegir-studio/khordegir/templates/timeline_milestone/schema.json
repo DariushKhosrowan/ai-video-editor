@@ -1,0 +1,24 @@
+{
+  "name": "timeline_milestone",
+  "aliases": ["milestone-timeline", "نقاط-عطف-تاریخچه", "مسیر-رشد"],
+  "order": 77,
+  "category": "مستند و پادکست",
+  "label": "نقاط عطف زمانی (Timeline Milestone)",
+  "description": "مسیر زمانی افقی یا عمودی با نقاط عطف، تاریخ‌های برجسته و خط رابط منحنی SVG که گام‌به‌گام روشن می‌شود",
+  "fields": [
+    { "key": "eyebrow", "label": "برچسب بالا (Eyebrow)", "type": "text", "editable": true },
+    { "key": "title", "label": "عنوان مسیر (Title)", "type": "text", "required": true, "editable": true },
+    { "key": "milestones", "label": "نقاط عطف (تاریخ | عنوان | توضیح)", "type": "list", "required": true, "editable": true },
+    { "key": "conclusion", "label": "نتیجه‌گیری پایانی", "type": "text", "editable": true }
+  ],
+  "example": {
+    "eyebrow": "تاریخچه تحول استودیو",
+    "title": "مسیر رشد و توسعه فناوری *خرده‌گیر*",
+    "milestones": [
+      { "date": "۱۴۰۰", "title": "طرح اولیه", "desc": "شکل‌گیری ایده اتوماسیون موشن‌گرافیک" },
+      { "date": "۱۴۰۲", "title": "نسخه بتا", "desc": "پشتیبانی از رندر قطعی Playwright و GSAP" },
+      { "date": "۱۴۰۳", "title": "استودیو هوشمند", "desc": "افزودن عروسک‌های سخنگو و ضبط زنده" }
+    ],
+    "conclusion": "هر گام با تمرکز بر سادگی تدوین و کیفیت حرفه‌ای برداشته شده است."
+  }
+}

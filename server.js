@@ -458,6 +458,10 @@ app.get("/shared/smartStudioAlgorithms.js", (req, res) => {
   res.sendFile(path.join(__dirname, "lib", "smartStudioAlgorithms.js"));
 });
 
+app.get("/shared/studioPlaybackRecording.js", (req, res) => {
+  res.sendFile(path.join(__dirname, "lib", "studioPlaybackRecording.js"));
+});
+
 // Project Intelligence, Pacing & Retention Report + YouTube Chapters API
 app.get("/api/projects/:name/intelligence", (req, res) => {
   res.setHeader("Cache-Control", "no-store");
@@ -1184,6 +1188,24 @@ app.post("/api/projects/:name/recordings/:takeId/render-timeline", express.json(
     }
   }
 
+  const imageSources = {};
+  const imgDir = path.resolve(projDir, "img");
+  if (Array.isArray(normTl.imageClips)) {
+    for (const img of normTl.imageClips) {
+      if (img.muted) continue;
+      const fName = img.filename || (img.url ? path.basename(img.url) : null);
+      if (fName) {
+        const safe = sanitizeMediaFilename(fName, IMAGE_EXTS);
+        const resolved = safe ? safeResolveInside(imgDir, [safe]) : null;
+        if (resolved && fs.existsSync(resolved)) {
+          imageSources[img.filename] = resolved;
+          if (img.url) imageSources[img.url] = resolved;
+          if (img.assetId) imageSources[`asset:${img.assetId}`] = resolved;
+        }
+      }
+    }
+  }
+
   const includeVideo = Boolean(baseProbe.hasVideo);
   const outExt = includeVideo ? ".mp4" : ".webm";
   const outId = createTakeId(`mix_s${Number(take.slideIndex || 0) + 1}`);
@@ -1206,6 +1228,7 @@ app.post("/api/projects/:name/recordings/:takeId/render-timeline", express.json(
       timeline: normTl,
       bgmSources,
       sfxSources,
+      imageSources,
       outputFile: outFile,
       includeVideo,
       hasBaseAudio: baseProbe.hasAudio !== false,
@@ -1509,6 +1532,7 @@ app.get("/api/projects/:name/audio-lib", (req, res) => {
     ok: true,
     builtinBgm: BUILTIN_BGM_TRACKS.map((t) => ({
       ...t,
+      label: t.title || t.id,
       mediaUrl: `/api/audio-lib/builtin/bgm/${encodeURIComponent(t.id)}.wav`,
     })),
     assets: hydrated.audioLibrary || [],

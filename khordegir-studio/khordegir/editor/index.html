@@ -44,6 +44,7 @@
         </div>
         <span id="dirtyBadge" class="dirty-badge hidden" data-i18n="unsaved">تغییرات ذخیره نشده</span>
         <button id="btnSave" type="button" class="btn btn-primary" data-i18n="saveYaml" disabled>ذخیره video.yaml</button>
+        <button id="btnOpenCodeSpec" type="button" class="btn btn-amber" title="ویرایشگر جامع کد YAML اسلایدها با راهنمای هوش مصنوعی (AI Deck Spec)">💻 کد اسلایدها (AI Spec)</button>
         <button id="btnOpenPrompterStudio" type="button" class="btn btn-ghost" title="باز کردن تله‌پرامپتر بزرگ استودیو و ضبط مستقیم اسلایدها بدون نیاز به OBS">📜 پرامپت فعال و ضبط</button>
         <button id="btnOpenRecordingStudio" type="button" class="btn btn-amber" data-i18n="recordingStudio" title="ضبط هر اسلاید، حذف هوشمند مکث‌ها، تایم‌لاین موزیک پس‌زمینه و مونتاژ نهایی با FFmpeg">🎬 استودیو ضبط و مونتاژ</button>
         <button id="btnSendLive" type="button" class="btn btn-live" data-i18n="sendLive" title="پخش فوری این اسلاید روی OBS Browser Source">📡 ارسال زنده OBS</button>
@@ -363,6 +364,41 @@
       <div id="newProjectErr" class="error-box hidden"></div>
       <div class="modal-actions">
         <button id="btnCreateProject" type="button" class="btn btn-primary">ساخت پروژه</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Code Spec & Deck YAML Editor Modal -->
+  <div id="codeSpecModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="codeSpecTitle">
+    <div class="modal-card modal-xl" style="max-height:92vh;display:flex;flex-direction:column;gap:10px;">
+      <div class="modal-head">
+        <div>
+          <h3 id="codeSpecTitle" style="display:flex;align-items:center;gap:8px;">💻 کد جامع اسلایدها و مشخصات هوش مصنوعی (AI Deck Spec)</h3>
+          <p class="modal-hint" style="margin:2px 0 0 0;">کد کامل ویدیوی شما در قالب استانداردی که می‌توانید مستقیماً به هوش مصنوعی (Gemini / ChatGPT) بدهید تا ده‌ها اسلاید هوشمند بسازد.</p>
+        </div>
+        <button id="btnCloseCodeSpecModal" type="button" class="btn btn-sm btn-ghost">بستن ✕</button>
+      </div>
+
+      <div class="modal-actions between" style="margin:0;padding-bottom:6px;border-bottom:1px solid var(--border);">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button id="btnCopyAiPromptSpec" type="button" class="btn btn-amber" title="کپی پرامپت آماده به همراه کد اسلایدها جهت ارسال به هوش مصنوعی">📋 کپی پرامپت هوش مصنوعی + کد</button>
+          <button id="btnLoadSampleSpec" type="button" class="btn btn-ghost" title="بارگذاری نمونه اسلایدهای پادکست ویدیویی کامل">🪄 نمونه کد کامل استودیو</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span id="codeSpecLineCount" class="count-chip" dir="ltr">0 lines</span>
+          <button id="btnApplyCodeSpec" type="button" class="btn btn-primary" title="اعمال کد، ذخیره در پروژه و پیش‌نمایش زنده در استودیو">✅ اعمال روی اسلایدها و رندر زنده</button>
+        </div>
+      </div>
+
+      <div id="codeSpecErr" class="error-box hidden" style="margin:0;"></div>
+
+      <div style="flex:1;min-height:430px;position:relative;display:flex;flex-direction:column;">
+        <textarea id="codeSpecTextarea" dir="ltr" spellcheck="false" class="code-editor-area" style="width:100%;flex:1;min-height:430px;background:#090d16;color:#e2e8f0;font-family:'Courier New',Consolas,monospace;font-size:12.5px;line-height:1.55;padding:12px;border:1px solid rgba(255,255,255,0.14);border-radius:8px;resize:vertical;tab-size:2;white-space:pre;" placeholder="# بارگذاری کد..."></textarea>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--muted);padding-top:4px;">
+        <span>💡 راهنما: می‌توانید تمام پارامترهای دوربین مجازی (cam_shake, cam_zoom)، قالب‌ها، ترنزیشن‌ها و متن گویندگی (say) را در همین کد تنظیم کنید.</span>
+        <span id="codeSpecStatus" class="brand-sub"></span>
       </div>
     </div>
   </div>

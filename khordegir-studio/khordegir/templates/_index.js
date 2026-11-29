@@ -3494,69 +3494,6 @@ window.TEMPLATE_INDEX = [
   }
  },
  {
-  "name": "book_excerpt",
-  "js": "../templates/book_excerpt/template.js",
-  "schema": {
-   "name": "book_excerpt",
-   "aliases": [
-    "book-page",
-    "بریده-کتاب",
-    "صفحه-کتاب"
-   ],
-   "order": 55,
-   "category": "متن، مقاله و آموزش (Passages & Reading)",
-   "label": "بریده کتاب و حاشیه‌نویسی (Book Excerpt)",
-   "description": "نمایش صفحه‌ای از کتاب یا مقاله با خط‌کشی متحرک زیر نکته اصلی، شماره صفحه و خلاصه گوینده",
-   "fields": [
-    {
-     "key": "book_title",
-     "label": "نام کتاب (Book Title)",
-     "type": "text",
-     "editable": true
-    },
-    {
-     "key": "chapter",
-     "label": "فصل و صفحه (Chapter / Page)",
-     "type": "text",
-     "editable": true
-    },
-    {
-     "key": "excerpt",
-     "label": "متن بریده کتاب (Excerpt)",
-     "type": "textarea",
-     "required": true,
-     "editable": true
-    },
-    {
-     "key": "key_line",
-     "label": "جمله کلیدی برجسته (Key Highlighted Line)",
-     "type": "textarea",
-     "editable": true
-    },
-    {
-     "key": "author",
-     "label": "نویسنده (Author)",
-     "type": "text",
-     "editable": true
-    },
-    {
-     "key": "commentary",
-     "label": "تحلیل کوتاه (Commentary)",
-     "type": "textarea",
-     "editable": true
-    }
-   ],
-   "example": {
-    "book_title": "تفکر، سریع و آهسته",
-    "chapter": "فصل ۱ · صفحه ۲۸",
-    "excerpt": "ذهن انسان دو سیستم دارد: سیستم اول سریع، خودکار و احساسی است؛ سیستم دوم کند، تحلیلی و نیازمند توجه آگاهانه است.",
-    "key_line": "وقتی سرعت اطلاعات بیش از حد زیاد شود، سیستم دوم خاموش می‌شود و قضاوت سطحی جای آن را می‌گیرد.",
-    "author": "دانیل کانمن",
-    "commentary": "همین قانون در ویدیو هم صادق است: سرعت آرام، فکر مخاطب را بیدار نگه می‌دارد."
-   }
-  }
- },
- {
   "name": "pull_quote",
   "js": "../templates/pull_quote/template.js",
   "schema": {
@@ -4439,6 +4376,218 @@ window.TEMPLATE_INDEX = [
   }
  },
  {
+  "name": "myth_vs_fact",
+  "js": "../templates/myth_vs_fact/template.js",
+  "schema": {
+   "name": "myth_vs_fact",
+   "aliases": [
+    "myth-vs-fact",
+    "باور-غلط-واقعیت",
+    "رد-باور"
+   ],
+   "order": 67,
+   "category": "مقایسه و فهرست (Compares & Lists)",
+   "label": "باور غلط در برابر واقعیت (Myth vs Fact)",
+   "description": "ابطال یک باور رایج با کارت قرمز و خط‌زدن خودکار + ظهور فنری واقعیت پژوهشی با هایلایت کلیدی",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "عنوان اصلی (Title)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "myth_label",
+     "label": "تیتر کارت باور غلط",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "myth_text",
+     "label": "متن باور غلط",
+     "type": "textarea",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "fact_label",
+     "label": "تیتر کارت واقعیت",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "fact_text",
+     "label": "متن واقعیت",
+     "type": "textarea",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "highlight_phrase",
+     "label": "عبارت هایلایت در واقعیت",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "source",
+     "label": "منبع / پانویس",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "افسانه‌زدایی علمی",
+    "title": "آیا جریمه دیرآمدن، *انضباط* را بیشتر می‌کند؟",
+    "myth_label": "باور رایج",
+    "myth_text": "جریمه مالی والدین، نرخ دیرآمدن را به سرعت کاهش می‌دهد.",
+    "fact_label": "یافته پژوهشی",
+    "fact_text": "جریمه حس مسئولیت اخلاقی را با «قیمت» جایگزین کرد و دیرآمدن ۲ برابر شد!",
+    "highlight_phrase": "دیرآمدن ۲ برابر شد!",
+    "source": "پژوهش گنیزی و روستیکینی — مهدکودک‌های حیفا"
+   }
+  }
+ },
+ {
+  "name": "percentage_ring",
+  "js": "../templates/percentage_ring/template.js",
+  "schema": {
+   "name": "percentage_ring",
+   "aliases": [
+    "percent-ring",
+    "حلقه-درصد",
+    "درصد-دایره‌ای"
+   ],
+   "order": 68,
+   "category": "داده و آمار (Data & Metrics)",
+   "label": "حلقه درصدی تکی یا دوتایی (Percentage Ring)",
+   "description": "نمایش فوری سهم درصدی با کمان انیمیشنی ساعتگرد، شمارنده ارقام هم‌عرض (tabular-nums) و کارت توضیح",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "عنوان شاخص (Title)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "rings",
+     "label": "حلقه‌ها (JSON یا هر خط: عنوان | درصد)",
+     "type": "list",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "note",
+     "label": "یادداشت تحلیلی پایین",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "source",
+     "label": "منبع آمار",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "رفتار مصرف‌کننده",
+    "title": "سهم خریدهای *هیجانی* در فروشگاه‌های آنلاین",
+    "rings": [
+     {
+      "label": "خرید بدون برنامه‌ریزی قبلی",
+      "percent": 78,
+      "color": "accent"
+     },
+     {
+      "label": "پشیمانی پس از ۴۸ ساعت",
+      "percent": 41,
+      "color": "danger"
+     }
+    ],
+    "note": "طراحی تایمرهای تخفیف ساختگی نرخ خرید هیجانی را نزدیک به دو برابر افزایش می‌دهد.",
+    "source": "پیمایش رفتار خرید دیجیتال ۱۴۰۳"
+   }
+  }
+ },
+ {
+  "name": "waffle_chart",
+  "js": "../templates/waffle_chart/template.js",
+  "schema": {
+   "name": "waffle_chart",
+   "aliases": [
+    "waffle",
+    "نمودار-وافلی",
+    "وافل-۱۰۰"
+   ],
+   "order": 69,
+   "category": "داده و نمودار (Data & Charts)",
+   "label": "نمودار وافلی ۱۰×۱۰ (Waffle Chart)",
+   "description": "شبکه ۱۰۰ خانه‌ای RTL که از بالا-راست به چپ پر می‌شود تا سهم دقیق از ۱۰۰٪ را بدون تحریف نشان دهد",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "عنوان نمودار (Title)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "percent",
+     "label": "درصد برجسته (۰ تا ۱۰۰)",
+     "type": "number",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "highlight_label",
+     "label": "عنوان سهم برجسته",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "rest_label",
+     "label": "عنوان سهم باقی‌مانده",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "takeaway",
+     "label": "نکته کلیدی",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "سهم ۱۰۰تایی شفاف",
+    "title": "چند درصد کاربران صفحه *اول* نتایج جستجو را ترک نمی‌کنند؟",
+    "percent": 71,
+    "highlight_label": "فقط صفحه اول را می‌بینند",
+    "rest_label": "به صفحات بعدی هم می‌روند",
+    "takeaway": "۷۱ خانه از ۱۰۰ خانه در همان صفحه نخست متوقف می‌شوند."
+   }
+  }
+ },
+ {
   "name": "counter_grid",
   "js": "../templates/counter_grid/template.js",
   "schema": {
@@ -4616,6 +4765,819 @@ window.TEMPLATE_INDEX = [
   }
  },
  {
+  "name": "slope_chart",
+  "js": "../templates/slope_chart/template.js",
+  "schema": {
+   "name": "slope_chart",
+   "aliases": [
+    "slope-graph",
+    "نمودار-شیب",
+    "شیب-دو-نقطه"
+   ],
+   "order": 70,
+   "category": "داده و نمودار (Data & Charts)",
+   "label": "نمودار شیب دو نقطه‌ای (Slope Chart)",
+   "description": "نمایش جهت و شدت تغییر بین دو مقطع زمانی (گذشته و حال) با رسم خطوط رابط، نقاط هدف و برجسته‌سازی مسیرها",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "عنوان مقایسه (Title)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "t1_label",
+     "label": "برچسب مقطع اول (مثلاً ۱۳۹۸)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "t2_label",
+     "label": "برچسب مقطع دوم (مثلاً ۱۴۰۳)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "series",
+     "label": "ردیف‌ها (برچسب | مقدار اول | مقدار دوم)",
+     "type": "list",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "unit",
+     "label": "واحد عددی",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "روند دو نقطه‌ای",
+    "title": "تغییر سهم *هزینه‌های روزمره* در سبد خانوار",
+    "t1_label": "۱۳۹۵",
+    "t2_label": "۱۴۰۳",
+    "unit": "٪",
+    "series": [
+     {
+      "label": "مسکن و اجاره",
+      "v1": 31,
+      "v2": 48,
+      "highlight": true
+     },
+     {
+      "label": "خوراکی",
+      "v1": 24,
+      "v2": 29
+     },
+     {
+      "label": "حمل‌ونقل",
+      "v1": 14,
+      "v2": 11
+     },
+     {
+      "label": "فرهنگ و فراغت",
+      "v1": 9,
+      "v2": 4
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "dumbbell_range",
+  "js": "../templates/dumbbell_range/template.js",
+  "schema": {
+   "name": "dumbbell_range",
+   "aliases": [
+    "dumbbell",
+    "نمودار-دمبلی",
+    "شکاف-دو-مقدار"
+   ],
+   "order": 71,
+   "category": "داده و نمودار (Data & Charts)",
+   "label": "نمودار دمبلی / شکاف دو مقدار (Dumbbell Range)",
+   "description": "نمایش فاصله و شکاف عددی بین دو گروه در چند ردیف RTL با خط رابط و برچسب اختلاف (Δ)",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "عنوان شکاف (Title)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "label_a",
+     "label": "نام گروه اول (دایره پایه)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "label_b",
+     "label": "نام گروه دوم (دایره هدف)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "rows",
+     "label": "ردیف‌ها (برچسب | مقدار اول | مقدار دوم)",
+     "type": "list",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "unit",
+     "label": "واحد",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "تحلیل شکاف عملکرد",
+    "title": "فاصله *توقع کاربران* تا واقعیت پشتیبانی آنلاین",
+    "label_a": "وضعیت فعلی",
+    "label_b": "انتظار کاربران",
+    "unit": "٪",
+    "rows": [
+     {
+      "label": "پاسخ‌گویی زیر ۵ دقیقه",
+      "a": 34,
+      "b": 86
+     },
+     {
+      "label": "حل مشکل در تماس اول",
+      "a": 48,
+      "b": 79
+     },
+     {
+      "label": "شفافیت پیگیری سفارش",
+      "a": 52,
+      "b": 91
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "waterfall_chart",
+  "js": "../templates/waterfall_chart/template.js",
+  "schema": {
+   "name": "waterfall_chart",
+   "aliases": [
+    "waterfall",
+    "نمودار-آبشاری",
+    "تغییرات-تجمعی"
+   ],
+   "order": 72,
+   "category": "داده و نمودار (Data & Charts)",
+   "label": "نمودار آبشاری تغییرات تجمعی (Waterfall Chart)",
+   "description": "نمایش گام‌به‌گام افزایش و کاهش‌ها از نقطه شروع تا نتیجه نهایی با خطوط رابط نقطه‌چین و ستون کل",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "عنوان تحلیل (Title)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "steps",
+     "label": "گام‌ها (برچسب | مقدار +/-)",
+     "type": "list",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "total_label",
+     "label": "عنوان ستون نهایی",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "unit",
+     "label": "واحد",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "تحلیل سود و هزینه",
+    "title": "از *۱۰۰ واحد* درآمد ناخالص چقدر باقی می‌ماند؟",
+    "total_label": "سود خالص",
+    "unit": "واحد",
+    "steps": [
+     {
+      "label": "فروش کل",
+      "delta": 100,
+      "isStart": true
+     },
+     {
+      "label": "هزینه تولید",
+      "delta": -42
+     },
+     {
+      "label": "تبلیغات",
+      "delta": -18
+     },
+     {
+      "label": "درآمد جانبی",
+      "delta": 12
+     },
+     {
+      "label": "مالیات",
+      "delta": -14
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "gauge_meter",
+  "js": "../templates/gauge_meter/template.js",
+  "schema": {
+   "name": "gauge_meter",
+   "aliases": [
+    "gauge",
+    "عقربه-سنج",
+    "گیج-شاخص"
+   ],
+   "order": 73,
+   "category": "داده و آمار (Data & Metrics)",
+   "label": "عقربه‌سنج / گیج شاخص (Gauge Meter)",
+   "description": "نمایشگر نیم‌دایره‌ای ریسک یا وضعیت با نواحی رنگی، حرکت قطعی عقربه تا امتیاز هدف و نشان وضعیت فنری",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "عنوان شاخص (Title)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "value",
+     "label": "مقدار شاخص",
+     "type": "number",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "min_val",
+     "label": "حداقل مقیاس",
+     "type": "number",
+     "editable": true
+    },
+    {
+     "key": "max_val",
+     "label": "حداکثر مقیاس",
+     "type": "number",
+     "editable": true
+    },
+    {
+     "key": "status_label",
+     "label": "برچسب وضعیت (مثلاً منطقه هشدار)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "note",
+     "label": "توضیح پایین",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "شاخص آمادگی",
+    "title": "فشار روانی تصمیم‌گیری در خریدهای *لحظه‌ای*",
+    "value": 78,
+    "min_val": 0,
+    "max_val": 100,
+    "status_label": "ناحیه پرریسک (بالا)",
+    "note": "امتیاز بالای ۷۵ نشان‌دهنده غلبه هیجان کوتاه‌مدت بر ارزیابی منطقی است."
+   }
+  }
+ },
+ {
+  "name": "radar_spider",
+  "js": "../templates/radar_spider/template.js",
+  "schema": {
+   "name": "radar_spider",
+   "aliases": [
+    "radar",
+    "spider-chart",
+    "نمودار-راداری",
+    "نمودار-عنکبوتی"
+   ],
+   "order": 74,
+   "category": "داده و نمودار (Data & Charts)",
+   "label": "نمودار راداری / عنکبوتی (Radar Spider)",
+   "description": "مقایسه چندبعدی یک یا دو الگو روی ۵ تا ۸ محور شعاعی با رشد قطعی چندضلعی از مرکز",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "عنوان مقایسه (Title)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "series_a_name",
+     "label": "نام سری اول (طلایی)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "series_b_name",
+     "label": "نام سری دوم (آبی - اختیاری)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "axes",
+     "label": "محورها (برچسب | مقدار اول | مقدار دوم)",
+     "type": "list",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "note",
+     "label": "نکته کلیدی",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "ارزیابی چندبعدی",
+    "title": "تفاوت *تصمیم‌گیری شهودی* و تحلیلی در ۵ بُعد",
+    "series_a_name": "سیستم سریع (شهودی)",
+    "series_b_name": "سیستم کند (تحلیلی)",
+    "axes": [
+     {
+      "label": "سرعت واکنش",
+      "a": 95,
+      "b": 38
+     },
+     {
+      "label": "دقت آماری",
+      "a": 42,
+      "b": 92
+     },
+     {
+      "label": "صرفه‌جویی انرژی",
+      "a": 90,
+      "b": 30
+     },
+     {
+      "label": "مقاومت در برابر سوگیری",
+      "a": 28,
+      "b": 84
+     },
+     {
+      "label": "پایداری در بحران",
+      "a": 54,
+      "b": 88
+     }
+    ],
+    "note": "مغز برای سرعت بالا و مصرف کم انرژی به سیستم شهودی پناه می‌برد، اما هزینه آن خطای شناختی است."
+   }
+  }
+ },
+ {
+  "name": "unit_icon_array",
+  "js": "../templates/unit_icon_array/template.js",
+  "schema": {
+   "name": "unit_icon_array",
+   "aliases": [
+    "pictogram",
+    "icon-array",
+    "آرایه-آیکونی",
+    "پیکتوگرام"
+   ],
+   "order": 75,
+   "category": "داده و آمار (Data & Metrics)",
+   "label": "آرایه آیکونی «X از هر N نفر» (Pictogram)",
+   "description": "ملموس‌سازی نسبت‌های انسانی و احتمالات با چیدمان آیکون‌های وکتور (انسان، سکه، لامپ، جعبه) با موج رنگی RTL",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "عنوان آمار (Title)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "total_icons",
+     "label": "تعداد کل آیکون‌ها (مثلاً ۲۰)",
+     "type": "number",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "highlighted_count",
+     "label": "تعداد برجسته",
+     "type": "number",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "icon_shape",
+     "label": "شکل آیکون (person | coin | bulb | box)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "callout",
+     "label": "جمله نتیجه بزرگ",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "note",
+     "label": "توضیح تکمیلی",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "مقیاس انسانی آمار",
+    "title": "از هر ۲۰ کاربر، چند نفر رمز عبور *تکراری* دارند؟",
+    "total_icons": 20,
+    "highlighted_count": 13,
+    "icon_shape": "person",
+    "callout": "۱۳ نفر از هر ۲۰ نفر (۶۵٪)",
+    "note": "استفاده از یک رمز مشترک در حساب‌های مختلف ریسک نفوذ زنجیره‌ای را به شدت بالا می‌برد."
+   }
+  }
+ },
+ {
+  "name": "formula_equation",
+  "js": "../templates/formula_equation/template.js",
+  "schema": {
+   "name": "formula_equation",
+   "aliases": [
+    "formula",
+    "equation",
+    "فرمول-مفهومی",
+    "معادله-کلیدی"
+   ],
+   "order": 76,
+   "category": "آموزشی و توضیحی (Education)",
+   "label": "فرمول مفهومی و علمی (Formula Equation)",
+   "description": "نمایش ساختارمند مدل‌ها و معادلات رفتاری/علمی با ظهور پله‌ای متغیرها، عملگرها و نتیجه درخشان نهایی",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "عنوان مدل یا معادله (Title)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "terms",
+     "label": "متغیرها (نماد | نام فارسی | عملگر بعدی)",
+     "type": "list",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "result_symbol",
+     "label": "نماد خروجی (مثلاً B)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "result_label",
+     "label": "نام خروجی فارسی",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "takeaway",
+     "label": "توضیح کاربردی پایین",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "مدل رفتاری بی.جی. فاگ",
+    "title": "شکل‌گیری یک *رفتار پایدار* از چه اجزایی ساخته می‌شود؟",
+    "terms": [
+     {
+      "symbol": "M",
+      "label": "انگیزه درونی",
+      "op": "×"
+     },
+     {
+      "symbol": "A",
+      "label": "توانایی انجام",
+      "op": "×"
+     },
+     {
+      "symbol": "P",
+      "label": "محرک لحظه‌ای",
+      "op": "="
+     }
+    ],
+    "result_symbol": "B",
+    "result_label": "وقوع رفتار",
+    "takeaway": "اگر حتی یکی از این سه متغیر صفر شود، رفتار اتفاق نمی‌افتد."
+   }
+  }
+ },
+ {
+  "name": "timeline_milestone",
+  "js": "../templates/timeline_milestone/template.js",
+  "schema": {
+   "name": "timeline_milestone",
+   "aliases": [
+    "milestone-timeline",
+    "نقاط-عطف-تاریخچه",
+    "مسیر-رشد"
+   ],
+   "order": 77,
+   "category": "مستند و پادکست",
+   "label": "نقاط عطف زمانی (Timeline Milestone)",
+   "description": "مسیر زمانی افقی یا عمودی با نقاط عطف، تاریخ‌های برجسته و خط رابط منحنی SVG که گام‌به‌گام روشن می‌شود",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "عنوان مسیر (Title)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "milestones",
+     "label": "نقاط عطف (تاریخ | عنوان | توضیح)",
+     "type": "list",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "conclusion",
+     "label": "نتیجه‌گیری پایانی",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "تاریخچه تحول استودیو",
+    "title": "مسیر رشد و توسعه فناوری *خرده‌گیر*",
+    "milestones": [
+     {
+      "date": "۱۴۰۰",
+      "title": "طرح اولیه",
+      "desc": "شکل‌گیری ایده اتوماسیون موشن‌گرافیک"
+     },
+     {
+      "date": "۱۴۰۲",
+      "title": "نسخه بتا",
+      "desc": "پشتیبانی از رندر قطعی Playwright و GSAP"
+     },
+     {
+      "date": "۱۴۰۳",
+      "title": "استودیو هوشمند",
+      "desc": "افزودن عروسک‌های سخنگو و ضبط زنده"
+     }
+    ],
+    "conclusion": "هر گام با تمرکز بر سادگی تدوین و کیفیت حرفه‌ای برداشته شده است."
+   }
+  }
+ },
+ {
+  "name": "matrix_swot",
+  "js": "../templates/matrix_swot/template.js",
+  "schema": {
+   "name": "matrix_swot",
+   "aliases": [
+    "swot",
+    "تحلیل-استراتژیک-swot",
+    "ماتریس-چهارگانه"
+   ],
+   "order": 78,
+   "category": "مستند و پادکست",
+   "label": "ماتریس تحلیل استراتژیک SWOT",
+   "description": "چهارگانه نقاط قوت، ضعف، فرصت‌ها و تهدیدها در گرید ۲×۲ با رنگ‌بندی تفکیک‌شده و ظهور گام‌به‌گام",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "عنوان تحلیل (Title)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "strengths",
+     "label": "نقاط قوت (Strengths)",
+     "type": "textarea",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "weaknesses",
+     "label": "نقاط ضعف (Weaknesses)",
+     "type": "textarea",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "opportunities",
+     "label": "فرصت‌ها (Opportunities)",
+     "type": "textarea",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "threats",
+     "label": "تهدیدها (Threats)",
+     "type": "textarea",
+     "required": true,
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "تحلیل استراتژیک",
+    "title": "ارزیابی SWOT برای *شروع کسب‌وکار دیجیتال*",
+    "strengths": "تمرکز روی ارزش‌آفرینی خالص و تیم چابک فنی",
+    "weaknesses": "سرمایه اولیه محدود و شناخت کمتر در بازار",
+    "opportunities": "رشد تقاضا برای ابزارهای هوشمند خودکار",
+    "threats": "رقابت فشرده و تغییرات سریع قوانین رگولاتوری"
+   }
+  }
+ },
+ {
+  "name": "pyramid_stack",
+  "js": "../templates/pyramid_stack/template.js",
+  "schema": {
+   "name": "pyramid_stack",
+   "aliases": [
+    "pyramid-tiers",
+    "هرم-مراحل",
+    "ساختار-هرمی"
+   ],
+   "order": 79,
+   "category": "مستند و پادکست",
+   "label": "هرم طبقاتی سلسله‌مراتب (Pyramid Stack)",
+   "description": "نمایش لایه‌های هرمی از پایه تا نوک با نوارهای عرضی متمرکز و انیمیشن ظهور گام‌به‌گام",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "عنوان ساختار (Title)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "tiers",
+     "label": "لایه‌ها از بالا به پایین (عنوان | توضیح)",
+     "type": "list",
+     "required": true,
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "سلسله‌مراتب ارزش",
+    "title": "هرم نیازها و ارزش‌های *محصول دیجیتال*",
+    "tiers": [
+     {
+      "title": "نوآوری و تمایز",
+      "desc": "تجربه منحصربه‌فرد و ویژگی‌های ممتاز"
+     },
+     {
+      "title": "کارایی و سرعت",
+      "desc": "انجام سریع و بدون اصطکاک کارها"
+     },
+     {
+      "title": "پایداری و امنیت",
+      "desc": "اعتماد و نگهداری امن داده‌ها"
+     },
+     {
+      "title": "عملکرد پایه",
+      "desc": "رفع نیاز اولیه و بدون باگ"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "mind_map_tree",
+  "js": "../templates/mind_map_tree/template.js",
+  "schema": {
+   "name": "mind_map_tree",
+   "aliases": [
+    "mindmap-tree",
+    "درخت-اندیشه",
+    "شاخه‌های-فکری"
+   ],
+   "order": 80,
+   "category": "مستند و پادکست",
+   "label": "نقشه ذهنی ساختار درختی (Mind Map)",
+   "description": "گره مرکزی با شاخه‌های انشعابی و کارت‌های ایده‌های فرعی مرتبط",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "center_title",
+     "label": "موضوع مرکزی (Center Topic)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "branches",
+     "label": "شاخه‌های فرعی (هر خط یک ایده)",
+     "type": "list",
+     "required": true,
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "ایده‌پردازی کلیدی",
+    "title": "نقشه ذهنی ساختار *محتوای ویدیویی*",
+    "center_title": "محتوای وایرال",
+    "branches": [
+     "قلاب ۳ ثانیه اول (Hook)",
+     "روایت داستان‌محور (Storytelling)",
+     "ارزش آموزشی صریح (Value)",
+     "دعوت به اقدام تمیز (CTA)"
+    ]
+   }
+  }
+ },
+ {
   "name": "quote",
   "js": "../templates/quote/template.js",
   "schema": {
@@ -4783,6 +5745,327 @@ window.TEMPLATE_INDEX = [
    "version": 1
   },
   "css": "../templates/quote/template.css"
+ },
+ {
+  "name": "chat_messenger",
+  "js": "../templates/chat_messenger/template.js",
+  "schema": {
+   "name": "chat_messenger",
+   "aliases": [
+    "messenger-chat",
+    "چت-دوطرفه",
+    "پیام‌رسان"
+   ],
+   "order": 81,
+   "category": "شبکه‌های اجتماعی و شورتس (Social & Shorts)",
+   "label": "مکالمه پیام‌رسان دوطرفه (Messenger Chat)",
+   "description": "نمایش حباب‌های چت دوطرفه با آواتار فرستنده، نشان زمان و ظهور متوالی گام‌به‌گام",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "عنوان گفتگو (Title)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "messages",
+     "label": "پیام‌ها (فرستنده: [A یا B] | متن پیام)",
+     "type": "list",
+     "required": true,
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "گفتگوی فرضی",
+    "title": "مشاوره درباره *شروع یادگیری برنامه‌نویسی*",
+    "messages": [
+     "A: سلام! از کجا باید برنامه‌نویسی رو شروع کنم؟",
+     "B: سلام! اول زبان پایتون رو یاد بگیر، خیلی روون و کاربردیه.",
+     "A: منابع رایگان سراغ داری؟",
+     "B: بله، کلی مستندات عالی و ویدیوهای آموزشی رایگان هست."
+    ]
+   }
+  }
+ },
+ {
+  "name": "podcast_guest_card",
+  "js": "../templates/podcast_guest_card/template.js",
+  "schema": {
+   "name": "podcast_guest_card",
+   "aliases": [
+    "guest-profile",
+    "پروفایل-مهمان",
+    "معرفی-مهمان-ویژه"
+   ],
+   "order": 82,
+   "category": "پادکست و گفتگو (Podcast & Talk)",
+   "label": "کارت معرفی مهمان پادکست (Guest Profile)",
+   "description": "کارت حرفه‌ای معرفی مهمان با آواتار دایره‌ای، عنوان شغلی، سوابق و نقل‌قول برجسته",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "guest_name",
+     "label": "نام مهمان (Guest Name)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "guest_title",
+     "label": "عنوان شغلی / تخصص",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "bio",
+     "label": "بیوگرافی کوتاه",
+     "type": "textarea",
+     "editable": true
+    },
+    {
+     "key": "quote",
+     "label": "نقل‌قول مهمان",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "مهمان ویژه این قسمت",
+    "guest_name": "دکتر محسن رضوانی",
+    "guest_title": "پژوهشگر اقتصاد رفتاری و علوم اعصاب",
+    "bio": "نویسنده کتاب «خطاهای ذهن در تصمیم‌گیری مالی» و استاد دانشگاه.",
+    "quote": "بزرگترین ریسک مالی، ناآگاهی از خطاهای پنهان مغز است."
+   }
+  }
+ },
+ {
+  "name": "book_excerpt",
+  "js": "../templates/book_excerpt/template.js",
+  "schema": {
+   "name": "book_excerpt",
+   "aliases": [
+    "book-quote",
+    "گزیده-کتاب",
+    "متن-منتخب-کتاب"
+   ],
+   "order": 83,
+   "category": "متن، مقاله و آموزش (Passages & Reading)",
+   "label": "گزیده کتاب و مقاله (Book Excerpt)",
+   "description": "نمایش متن منتخب کتاب با نقل‌قول بزرگ تحریریه، نام کتاب و نویسنده",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "quote",
+     "label": "متن گزیده (Quote)",
+     "type": "textarea",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "book_title",
+     "label": "نام کتاب",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "author",
+     "label": "نویسنده",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "گزیده کتاب",
+    "quote": "بیشتر شکست‌های ما در زندگی ناشی از عمل بدون فکر نیست، بلکه نتیجه عدم تمرکز روی مهم‌ترین مسئله است.",
+    "book_title": "تفکر، سریع و کند",
+    "author": "دنیل کانمن"
+   }
+  }
+ },
+ {
+  "name": "phone_app_mockup",
+  "js": "../templates/phone_app_mockup/template.js",
+  "schema": {
+   "name": "phone_app_mockup",
+   "aliases": [
+    "mobile-app",
+    "نمایش-اپلیکیشن",
+    "ماک‌آپ-گوشی"
+   ],
+   "order": 84,
+   "category": "متن، مقاله و آموزش (Passages & Reading)",
+   "label": "ماک‌آپ گوشی موبایل (Phone Mockup)",
+   "description": "قاب موبایل با رابط کاربری داخلی و برچسب‌های توضیحی ویژگی‌های اپلیکیشن",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "عنوان معرفی (Title)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "app_name",
+     "label": "نام اپلیکیشن",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "features",
+     "label": "ویژگی‌ها (هر خط یک مورد)",
+     "type": "list",
+     "required": true,
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "معرفی اپلیکیشن",
+    "title": "مدیریت مالی هوشمند با *کیف پول نو*",
+    "app_name": "کیف پول نو",
+    "features": [
+     "دسته‌بندی خودکار تراکنش‌ها",
+     "گزارش‌های نموداری پیشرفته",
+     "پیش‌بینی هزینه‌های ماه آینده"
+    ]
+   }
+  }
+ },
+ {
+  "name": "corkboard_evidence",
+  "js": "../templates/corkboard_evidence/template.js",
+  "schema": {
+   "name": "corkboard_evidence",
+   "aliases": [
+    "investigation-board",
+    "تخته-تحقیقات",
+    "مدارک-جرم"
+   ],
+   "order": 85,
+   "category": "مستند و پادکست",
+   "label": "تخته شواهد کارآگاهی (Evidence Board)",
+   "description": "تخته یادداشت و مدارک با یادداشت‌های چسبان، تصاویر پلوراید و خطوط اتصال قرمز کارآگاهی",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "عنوان پرونده (Title)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "clues",
+     "label": "مدارک و سرنخ‌ها (هر خط یک مورد)",
+     "type": "list",
+     "required": true,
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "پرونده ویژه تحلیلی",
+    "title": "ردیابی عوامل پنهان در *شکست پروژه‌ها*",
+    "clues": [
+     "عدم توافق دقیق روی اهداف در گام صفر",
+     "تغییر مکرر نیازمندی‌ها بدون تعدیل زمان",
+     "فقدان ارتباط شفاف میان تیم فنی و محصول"
+    ]
+   }
+  }
+ },
+ {
+  "name": "kanban_board",
+  "js": "../templates/kanban_board/template.js",
+  "schema": {
+   "name": "kanban_board",
+   "aliases": [
+    "kanban-board",
+    "مدیریت-وظایف",
+    "بورد-کانبن-پروژه"
+   ],
+   "order": 86,
+   "category": "مستند و پادکست",
+   "label": "بورد کانبن وظایف (Kanban Board)",
+   "description": "نمایش سه ستون وضعیت کارها (ایده، در حال اجرا، تکمیل) با کارت‌های تسک و نشانگر پیشرفت",
+   "fields": [
+    {
+     "key": "eyebrow",
+     "label": "برچسب بالا (Eyebrow)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "عنوان بورد (Title)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "todo",
+     "label": "ایده‌ها و تودو (هر خط یک مورد)",
+     "type": "list",
+     "editable": true
+    },
+    {
+     "key": "doing",
+     "label": "در حال انجام",
+     "type": "list",
+     "editable": true
+    },
+    {
+     "key": "done",
+     "label": "تکمیل‌شده",
+     "type": "list",
+     "editable": true
+    }
+   ],
+   "example": {
+    "eyebrow": "مدیریت پروژه",
+    "title": "وضعیت پیشرفت *توسعه استودیو*",
+    "todo": [
+     "طراحی قالب جدید",
+     "بهینه‌سازی خروجی"
+    ],
+    "doing": [
+     "ضبط مستند آموزشی"
+    ],
+    "done": [
+     "موتور رندر Playwright",
+     "تنظیمات فونت RTL"
+    ]
+   }
+  }
  },
  {
   "name": "section_break",

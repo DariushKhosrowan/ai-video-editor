@@ -1,0 +1,22 @@
+{
+  "name": "kanban_board",
+  "aliases": ["kanban-board", "مدیریت-وظایف", "بورد-کانبن-پروژه"],
+  "order": 86,
+  "category": "مستند و پادکست",
+  "label": "بورد کانبن وظایف (Kanban Board)",
+  "description": "نمایش سه ستون وضعیت کارها (ایده، در حال اجرا، تکمیل) با کارت‌های تسک و نشانگر پیشرفت",
+  "fields": [
+    { "key": "eyebrow", "label": "برچسب بالا (Eyebrow)", "type": "text", "editable": true },
+    { "key": "title", "label": "عنوان بورد (Title)", "type": "text", "required": true, "editable": true },
+    { "key": "todo", "label": "ایده‌ها و تودو (هر خط یک مورد)", "type": "list", "editable": true },
+    { "key": "doing", "label": "در حال انجام", "type": "list", "editable": true },
+    { "key": "done", "label": "تکمیل‌شده", "type": "list", "editable": true }
+  ],
+  "example": {
+    "eyebrow": "مدیریت پروژه",
+    "title": "وضعیت پیشرفت *توسعه استودیو*",
+    "todo": ["طراحی قالب جدید", "بهینه‌سازی خروجی"],
+    "doing": ["ضبط مستند آموزشی"],
+    "done": ["موتور رندر Playwright", "تنظیمات فونت RTL"]
+  }
+}
