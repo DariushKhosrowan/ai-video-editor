@@ -78,6 +78,9 @@ import {
   buildYouTubeChaptersAndMetadata,
   smartAutoDirectScript,
 } from "./lib/smartStudioAlgorithms.js";
+import {
+  buildPdfFromJpegBuffers,
+} from "./lib/pdfExporter.js";
 
 const BUILTIN_AUDIO_CACHE_DIR = path.join(os.tmpdir(), "khordegir-synth-audio");
 
@@ -1884,6 +1887,106 @@ app.post("/api/projects/:name/thumbnail", express.json({ limit: "1mb" }), async 
   }
 });
 
+async function handleProjectPdfExport(req, res) {
+  res.setHeader("Cache-Control", "no-store");
+  const projDir = resolveProjectDir(req.params.name, res);
+  if (!projDir) return;
+  const yamlPath = findProjectYaml(projDir);
+  if (!yamlPath) {
+    return res.status(404).json({ error: "Project not found" });
+  }
+
+  let parsed = {};
+  try {
+    const raw = fs.readFileSync(yamlPath, "utf-8");
+    parsed = (yamlPath.endsWith(".json") ? JSON.parse(raw) : yaml.load(raw)) || {};
+  } catch {
+    parsed = {};
+  }
+
+  // Allow live unsaved project payload from POST body
+  const bodyProject = req.body && typeof req.body === "object" ? req.body : {};
+  const slides = Array.isArray(bodyProject.slides) && bodyProject.slides.length > 0
+    ? bodyProject.slides
+    : (Array.isArray(parsed.slides) ? parsed.slides : []);
+  if (!slides.length) {
+    return res.status(400).json({ error: "هیچ اسلایدی در پروژه برای ساخت PDF پیدا نشد" });
+  }
+
+  const theme = String(bodyProject.theme || parsed.theme || "khordegir-dark").trim();
+  const format = String(bodyProject.format || req.query.format || parsed.format || "16:9").trim();
+  const livingStage = bodyProject.livingStage || bodyProject.living_stage || parsed.livingStage || parsed.living_stage || null;
+  const deckTitle = String(bodyProject.title || parsed.title || path.basename(projDir)).trim();
+
+  let width = 1280;
+  let height = 720;
+  if (format === "9:16") {
+    width = 720;
+    height = 1280;
+  } else if (format === "1:1") {
+    width = 1080;
+    height = 1080;
+  }
+
+  const expDir = getExportsDir(projDir);
+  fs.mkdirSync(expDir, { recursive: true });
+  const projBase = path.basename(projDir).replace(/[^a-zA-Z0-9_-]/g, "_") || "slides";
+  const filename = `${projBase}-slides.pdf`;
+  const target = safeResolveInside(expDir, [filename]);
+  if (!target) return res.status(400).json({ error: "Invalid PDF output path" });
+
+  let session = null;
+  try {
+    session = await createStageRenderSession({ baseUrl: `http://127.0.0.1:${PORT}` });
+    const jpegBuffers = [];
+    for (let i = 0; i < slides.length; i += 1) {
+      const s = slides[i];
+      if (!s || typeof s !== "object") continue;
+      const buf = await session.renderSlideThumbnail({
+        slide: s,
+        theme,
+        format,
+        livingStage,
+        projectSlug: path.basename(projDir),
+        width,
+        height,
+        timeSec: 2.2,
+        formatExt: "jpeg",
+      });
+      jpegBuffers.push(buf);
+    }
+
+    const pdfBuf = buildPdfFromJpegBuffers(jpegBuffers, {
+      widthPx: width,
+      heightPx: height,
+      title: deckTitle,
+    });
+    fs.writeFileSync(target, pdfBuf);
+
+    if (req.method === "GET" || req.query.direct === "1") {
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+      return res.send(pdfBuf);
+    }
+
+    const projSlug = encodeURIComponent(path.basename(projDir));
+    return res.json({
+      ok: true,
+      filename,
+      pageCount: jpegBuffers.length,
+      bytes: pdfBuf.length,
+      url: `/api/projects/${projSlug}/exports/${encodeURIComponent(filename)}?download=1`,
+    });
+  } catch (err) {
+    return res.status(500).json({ error: `خطا در خروجی PDF اسلایدها: ${err.message}` });
+  } finally {
+    if (session) await session.close().catch(() => {});
+  }
+}
+
+app.post("/api/projects/:name/export-pdf", express.json({ limit: "10mb" }), handleProjectPdfExport);
+app.get("/api/projects/:name/export-pdf", handleProjectPdfExport);
+
 app.post("/api/projects/:name/recordings/stitch-export", express.json({ limit: "1mb" }), async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   const projDir = resolveProjectDir(req.params.name, res);
@@ -2158,7 +2261,7 @@ app.get("/api/projects/:name/exports/:filename", (req, res) => {
   const projDir = resolveProjectDir(req.params.name, res);
   if (!projDir) return;
   const expDir = getExportsDir(projDir);
-  const safeFile = sanitizeMediaFilename(req.params.filename, new Set([".mp4", ".webm", ".wav", ".png", ".jpg", ".srt"]));
+  const safeFile = sanitizeMediaFilename(req.params.filename, new Set([".mp4", ".webm", ".wav", ".png", ".jpg", ".srt", ".pdf"]));
   const target = expDir && safeFile ? safeResolveInside(expDir, [safeFile]) : null;
   if (!target || !fs.existsSync(target) || !fs.statSync(target).isFile()) {
     return res.status(404).json({ error: "Export file not found" });

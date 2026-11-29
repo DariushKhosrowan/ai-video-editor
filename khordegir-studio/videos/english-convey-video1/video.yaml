@@ -1,7 +1,3 @@
-# English Convey · Episode #01 — Viral Full-Screen YouTube Video Podcast Deck
-# Source: https://github.com/DariushKhosrowan/english-convey-long-videos (video-01-saying-no)
-# 100% Full-Screen 1920x1080 Documentary B-Roll Camera Cuts (`podcast_video`, `podcast_reel`, `podcast_end`)
-# with Live Word-by-Word Highlighted Subtitles, 4-Cam Director Monitor Strip, and Zero-to-Target Count-Up Stats.
 title: Why Quietly Saying "No" Makes Everyone Uncomfortable
 theme: english-convey
 preset: kinetic-hero
@@ -37,9 +33,9 @@ copy:
   - prompter
 slides:
   - template: podcast_reel
-    eyebrow: 00:00 HOOK · EVERYDAY SILENCE
+    eyebrow: 01 · THE SILENT PAUSE
     chapter_title: Why Quietly Saying "No" Freezing the Room
-    title: Why Quietly Saying *"No"* Makes Everyone Uncomfortable
+    title: Why Saying *"No"* Freezes the Room
     reel_style: filmstrip-slide
     photo1: cafe-friends.jpg
     caption1: Turning down a friend, coworker, or invite — why does the room freeze?
@@ -59,12 +55,14 @@ slides:
       Why?
     act: 1
     bg_blur: 0
+    subtitle: One calm sentence — and five quiet seconds.
+    hide_captions: true
   - template: podcast_video
     podcast_style: backdrop-quote
-    eyebrow: THE 15-SECOND REALITY CHECK · WHY IT MATTERS
+    eyebrow: 02 · REALITY CHECK
     episode: 02 / 27
-    title: '"I''m Good, *Thanks.*" — And Yet Everything Tightens'
-    subtitle: Whether it's a coworker favor, a group chat, or a dinner invite, that pause hits right away.
+    title: '"I''m Good, *Thanks.*"'
+    subtitle: Tracing the three forces behind the pause.
     quote: Once you spot the three forces behind that silence, saying no calmly finally stops feeling awkward.
     image: cafe-friends.jpg
     image_caption: Four friends at a café — when one calm sentence pauses the whole table
@@ -85,10 +83,11 @@ slides:
     cutaway_caption: THE 15-SECOND REALITY CHECK · WHY IT MATTERS
     video_style: cinema-broll
     bg_blur: 0
+    hide_captions: true
   - template: podcast_video
-    eyebrow: ENGLISH CONVEY PODCAST · EPISODE 01
-    title: Why Quietly Saying *"No"* Makes Everyone Uncomfortable
-    subtitle: Three forces behind a five-second silence
+    eyebrow: 03 · THE TENSION
+    title: Inside Your Head vs. In the Room
+    subtitle: Why a quiet boundary feels so heavy.
     broll_images:
       - podcast-duo-table.jpg
       - cafe-friends.jpg
@@ -107,12 +106,13 @@ slides:
     photo3: coworker-office-pause.jpg
     photo4: solo-voice-crowd.jpg
     bg_blur: 0
+    hide_captions: true
   - template: podcast_video
     podcast_style: split-frame
-    eyebrow: EPISODE ROADMAP · THREE FORCES
+    eyebrow: 04 · THREE FORCES
     episode: 04 / 27
-    title: Three Forces Behind the *Five-Second* Pause
-    subtitle: Why a brief refusal feels heavy long before anyone argues back.
+    title: Three Forces Behind the *Pause*
+    subtitle: Internal fear, silent judgment, and group pull.
     points:
       - Fear inside your own head — bracing for fallout from friends or coworkers that rarely arrives
       - Silent moral judgment — when one boundary feels like a verdict on everyone else
@@ -136,15 +136,16 @@ slides:
     cutaway_caption: EPISODE ROADMAP · THREE FORCES
     video_style: cinema-broll
     bg_blur: 0
+    hide_captions: true
   - template: podcast_video
     podcast_style: chapter-beat
     prefix: 'PART '
     number: '01'
-    eyebrow: PART 01 · INTERNAL FRICTION
+    eyebrow: PART 01 · INTERNAL FEAR
     episode: ACT 02
     chapter_title: Force 1 · Fear Inside Your Own Head
     title: Fear *Inside* Your Own Head
-    subtitle: Before anyone else reacts, you feel the discomfort first — starting from the asker's side.
+    subtitle: Why both asking and refusing feel tense.
     image: gym-campus-stranger.jpg
     image_caption: Columbia campus gym walk — asking strangers to walk you to the gymnasium
     secondary_photo: columbia-campus.jpg
@@ -163,11 +164,11 @@ slides:
     act: 2
     cutaway_image: /assets/columbia-campus.jpg
     cutaway_caption: PART 01 · INTERNAL FRICTION
-    stat_value: '01'
     video_style: stat-super
     bg_blur: 0
+    hide_captions: true
   - template: podcast_video
-    eyebrow: STUDY · 2008
+    eyebrow: COLUMBIA · 2008
     sample: Columbia students
     authors: Flynn & Lake (2008)
     journal: Journal of Personality and Social Psychology
@@ -197,19 +198,20 @@ slides:
     cutaway_image: /assets/gym-campus-stranger.jpg
     cutaway_caption: STUDY · 2008
     video_style: stat-super
-    subtitle: Students expected 3× more refusals than they actually faced on campus.
+    subtitle: ''
     bg_blur: 0
-    title: 'Flynn & Lake (2008): *Predicted 7.2* vs. *Actual 2.3* Asks'
+    title: '*7.2* Predicted vs. *2.3* Actual Asks'
     stat_value: '2.3'
-    stat_label: Actual strangers needed for one yes (vs. 7.2 predicted)
+    stat_label: Actual asks needed for one yes (vs. 7.2)
+    hide_captions: true
   - template: podcast_video
     podcast_style: split-frame
-    eyebrow: PODCAST BREAKDOWN · FLIP THE CAMERA
+    eyebrow: PILOT SURVEY · 2024
     episode: 07 / 27
     title: Two Sides of a *Quiet No*
-    subtitle: Askers underestimate how hard refusing feels — decliners overestimate how badly it lands.
+    subtitle: ''
     stat_value: 77%
-    stat_label: Pilot survey (51 people) who accepted an unwanted invitation out of fear
+    stat_label: Accepted an unwanted invite out of fear
     points:
       - 'Flynn & Lake (2008): Askers miss the pressure of face-to-face refusal'
       - 'Givi & Kirk (2024): Five studies across 2,000+ participants'
@@ -234,9 +236,10 @@ slides:
     cutaway_caption: PODCAST BREAKDOWN · FLIP THE CAMERA
     video_style: stat-super
     bg_blur: 0
+    hide_captions: true
   - template: podcast_reel
-    eyebrow: RESEARCH REEL · 2024
-    title: Inside the *Everyday* Invitation Studies
+    eyebrow: RESEARCH · 2024
+    title: Inside the *Invitation* Studies
     reel_style: split-evidence
     photo1: couple-dinner-invitation.jpg
     caption1: One partner wrote a real dinner invitation; the other declined it
@@ -254,8 +257,10 @@ slides:
       afterward. Again and again, the person saying no braced for emotional fallout that almost never arrived.
     act: 2
     bg_blur: 0
+    subtitle: Real couples and honest private ratings.
+    hide_captions: true
   - template: podcast_video
-    eyebrow: STUDY · 2024
+    eyebrow: GIVI & KIRK · 2024
     sample: 5 studies · 2,000+ people
     authors: Givi & Kirk (2024)
     journal: Journal of Personality and Social Psychology
@@ -282,14 +287,15 @@ slides:
     cutaway_image: /assets/ai-glass-reflection.jpg
     cutaway_caption: STUDY · 2024
     video_style: stat-super
-    subtitle: Across 5 studies, inviters focused on the thoughts behind your decision — not the bare no.
+    subtitle: ''
     bg_blur: 0
-    title: 'Givi & Kirk (2024): Why Decliners *Overestimate* Fallout'
+    title: Why Decliners *Overestimate* Fallout
     stat_value: 2000+
-    stat_label: Participants across 5 controlled invitation studies (JPSP, 2024)
+    stat_label: Participants across 5 invitation studies
+    hide_captions: true
   - template: podcast_video
     eyebrow: THE MIND GAP
-    title: What decliners *expect* vs what inviters *report*
+    title: What You *Expect* vs. Reality
     myth_label: YOU EXPECT
     myth_text: They focus on the bare "NO" — they will feel hurt and stop inviting you.
     a_image: phone-group-chat.jpg
@@ -312,17 +318,18 @@ slides:
     cutaway_image: /assets/couple-dinner.jpg
     cutaway_caption: THE MIND GAP
     video_style: split-cinema
-    subtitle: You expect hurt and lost invites — inviters report understanding your intentions.
+    subtitle: Inviters focus on your intentions, not the no.
     image: /assets/couple-dinner.jpg
     secondary_photo: couple-dinner-invitation.jpg
     photo3: couple-dinner.jpg
     photo4: /assets/coworker-office-pause.jpg
     bg_blur: 0
+    hide_captions: true
   - template: podcast_video
     badge: HOST QUESTION · SIMPLE PUZZLE
     author: PART 02 · SILENT MORAL JUDGMENT
     chapter_title: Force 2 · Silent Moral Judgment
-    title: Why does choosing ==vanilla== while your friends pick chocolate never start an argument?
+    title: Why *Vanilla* Never Starts an Argument
     items:
       - Your personal taste makes zero verdict on theirs — nobody feels judged
       - A personal boundary states what you won't do; a principled stand questions what they're doing
@@ -345,8 +352,10 @@ slides:
     cutaway_image: /assets/tea-ritual.jpg
     cutaway_caption: Why does choosing vanilla while your friends pick chocolate neve
     video_style: quote-hook
-    subtitle: ''
+    subtitle: Personal taste makes zero verdict on others.
     bg_blur: 0
+    eyebrow: PART 02 · JUDGMENT
+    hide_captions: true
   - template: podcast_video
     show: English Convey Podcast
     speaker: Dariush Khosrowan
@@ -372,17 +381,19 @@ slides:
     bg_blur: 0
     cutaway_image: /assets/phone-group-chat.jpg
     video_style: quote-hook
-    subtitle: A personal boundary states what you won't do; a principled refusal questions what the room is doing.
+    subtitle: A boundary states your limit; a stand questions theirs.
     image: /assets/phone-group-chat.jpg
     secondary_photo: /assets/coworker-office-pause.jpg
     photo3: /assets/calm-coffee.jpg
     photo4: /assets/calm-evening-walk.jpg
-    title: Personal *Boundary* vs. Principled *Refusal*
+    title: Personal *Boundary* vs. Moral *Stand*
+    eyebrow: CORE THESIS
+    hide_captions: true
   - template: podcast_video
     podcast_style: split-frame
-    eyebrow: HOST BREAKDOWN · TWO REAL MOMENTS
+    eyebrow: TWO MOMENTS
     episode: 13 / 27
-    title: Personal *Limit* vs. Principled *Stand*
+    title: Skipping Coffee vs. Stopping a *Joke*
     points:
       - 'Personal limit: "I''m skipping coffee so I sleep tonight"'
       - 'Principled stand: Refusing a group chat that mocks a coworker'
@@ -406,12 +417,11 @@ slides:
     cutaway_image: /assets/theater-stage.jpg
     cutaway_caption: HOST BREAKDOWN · TWO REAL MOMENTS
     video_style: cinema-broll
-    subtitle: >-
-      Personal limit: "I'm skipping coffee so I sleep tonight",Principled stand: Refusing a group chat that
-      mocks a coworker,Erving Goffman (1959) offers our lens for why the room tightens
+    subtitle: When a quiet refusal pauses the whole room.
     bg_blur: 0
+    hide_captions: true
   - template: podcast_reel
-    eyebrow: GOFFMAN'S LENS · 1959
+    eyebrow: GOFFMAN · 1959
     title: When Someone Steps *Off-Script*
     reel_style: card-deck
     photo1: theater-stage.jpg
@@ -430,9 +440,11 @@ slides:
       The moment one person steps out of character—even gently—the spotlight flickers for five quiet seconds.
     act: 3
     bg_blur: 0
+    subtitle: Every social group protects a shared stage.
+    hide_captions: true
   - template: podcast_video
     podcast_style: split-frame
-    eyebrow: SOCIOLOGY CLIP · GOFFMAN (1959)
+    eyebrow: SOCIOLOGY · 1959
     episode: 15 / 27
     title: Social Life as *Live Theater*
     quote: People cooperate on the surface to protect a shared "definition of the situation."
@@ -462,10 +474,11 @@ slides:
     cutaway_image: /assets/theater-stage.jpg
     cutaway_caption: SOCIOLOGY CLIP · GOFFMAN (1959)
     video_style: split-cinema
-    subtitle: People cooperate on the surface to protect a shared "definition of the situation."
+    subtitle: Cooperating to protect the shared situation.
     bg_blur: 0
+    hide_captions: true
   - template: podcast_video
-    eyebrow: ARCHIVAL CASE FILE · 2008
+    eyebrow: MONIN · 2008
     title: The Rejection of *Moral Rebels*
     quote: >-
       Students who went along disliked a peer who quietly refused — while outside observers ==preferred the
@@ -479,7 +492,7 @@ slides:
     photo4: documentary-film-desk.jpg
     caption4: Compliant peers assumed the rebel silently looked down on them
     stat_value: 4 Studies
-    stat_label: Expected moral judgment predicted the resentment
+    stat_label: Expected judgment predicted the resentment
     finding_points: |-
       Speech task: compliant peers disliked the refuser
       Outside observers admired the exact same quiet refusal
@@ -492,16 +505,15 @@ slides:
       who refused. Meanwhile, outside observers preferred that refuser.
     act: 3
     video_style: stat-super
-    subtitle: >-
-      Students who went along disliked a peer who quietly refused — while outside observers ==preferred the
-      refuser==.
+    subtitle: ''
     image: moral-rebel-speech.jpg
     bg_blur: 0
+    hide_captions: true
   - template: podcast_video
     podcast_style: split-frame
-    eyebrow: CASE STUDY · MONIN ET AL. (2008)
+    eyebrow: CASE STUDY · 2008
     episode: 17 / 27
-    title: How *Insiders* vs. *Outsiders* Saw the Refuser
+    title: How *Insiders* vs. *Outsiders* React
     quote: Expected rejection threatens self-image — even when the refuser never lectures anyone.
     points:
       - 'Speech task: Compliant peers disliked the quiet refuser; observers preferred him'
@@ -529,13 +541,14 @@ slides:
     cutaway_image: /assets/suspect-lineup-dossier.jpg
     cutaway_caption: CASE STUDY · MONIN ET AL. (2008)
     video_style: cinema-broll
-    subtitle: Expected rejection threatens self-image — even when the refuser never lectures anyone.
+    subtitle: Compliant peers feared being looked down on.
     bg_blur: 0
+    hide_captions: true
   - template: podcast_video
     podcast_style: split-frame
-    eyebrow: STUDY LIMITS · HANDLE WITH CARE
+    eyebrow: STUDY LIMITS
     episode: 18 / 27
-    title: Why Rebels Spark Dislike — *And the Caveats*
+    title: Why Rebels Spark Dislike
     points:
       - Expected judgment threatens self-image in morally charged tasks (not dinner plans)
       - Writing about a personal value first removed the gap in Study 4
@@ -562,20 +575,18 @@ slides:
     cutaway_image: /assets/solo-voice-crowd.jpg
     cutaway_caption: STUDY LIMITS · HANDLE WITH CARE
     video_style: cinema-broll
-    subtitle: >-
-      Expected judgment threatens self-image in morally charged tasks (not dinner plans),Writing about a
-      personal value first removed the gap in Study 4,A later online replication did not repeat it — disputed
-      over task & setting changes
+    subtitle: Self-affirmation removed the resentment gap.
     bg_blur: 0
+    hide_captions: true
   - template: podcast_video
     podcast_style: chapter-beat
     prefix: 'PART '
     number: '03'
-    eyebrow: PART 03 · GROUP CONFORMITY
+    eyebrow: PART 03 · CONFORMITY
     episode: ACT 04
     chapter_title: Force 3 · Standing Alone Against the Group
-    title: Standing *Alone*
-    subtitle: Nobody needs to judge you morally. Matching a unanimous room pulls hard on us anyway.
+    title: Standing *Alone* at the Table
+    subtitle: Matching a unanimous room pulls hard on us.
     image: asch-line-cards.jpg
     image_caption: Solomon Asch (1955) — matching line lengths on simple comparison cards
     secondary_photo: asch-conformity.jpg
@@ -594,11 +605,11 @@ slides:
     act: 4
     cutaway_image: /assets/asch-line-cards.jpg
     cutaway_caption: PART 03 · GROUP CONFORMITY
-    stat_value: '03'
     video_style: stat-super
     bg_blur: 0
+    hide_captions: true
   - template: podcast_video
-    eyebrow: CLASSIC EXPERIMENT · 1955
+    eyebrow: ASCH · 1955
     title: Solomon Asch & the *36.8%* Shift
     quote: >-
       Alone, errors were under 1%. Surrounded by actors giving the same wrong answer, ==36.8% of test
@@ -612,7 +623,7 @@ slides:
     photo4: /assets/economic-lab.jpg
     caption4: Errors jumped from 3.6% (1 opponent) to 31.8% (3 opponents)
     stat_value: 36.8%
-    stat_label: Of test answers (~3/4 conformed at least once; ~1/4 never did)
+    stat_label: Test answers flipped by a unanimous group
     finding_points: |-
       123 participants tested in the early 1950s
       1 wrong opponent: 3.6% errors → 3 opponents: 31.8%
@@ -630,14 +641,13 @@ slides:
       three voices, bigger majorities added very little.
     act: 4
     video_style: stat-super
-    subtitle: >-
-      Alone, errors were under 1%. Surrounded by actors giving the same wrong answer, ==36.8% of test
-      answers== turned wrong.
+    subtitle: ''
     image: asch-line-cards.jpg
     bg_blur: 0
+    hide_captions: true
   - template: podcast_video
-    eyebrow: ASCH (1955)
-    title: Errors by size of the wrong *majority*
+    eyebrow: GROUP SIZE · 1955
+    title: The Power of *Three* Voices
     items: |-
       1 opponent: 3.6
       2 opponents: 13.6
@@ -666,18 +676,19 @@ slides:
     cutaway_image: /assets/asch-line-cards.jpg
     cutaway_caption: ASCH (1955)
     video_style: stat-super
-    subtitle: Three agreeing friends at a table can start to feel like everyone.
+    subtitle: ''
     bg_blur: 0
     stat_value: 31.8%
-    stat_label: Error rate with 3 unanimous opponents (up from 3.6% with 1 opponent)
+    stat_label: Error rate once 3 opponents agreed
+    hide_captions: true
   - template: podcast_video
     podcast_style: backdrop-quote
-    eyebrow: HOST TAKEAWAY · THE ALLY EFFECT
+    eyebrow: THE ALLY EFFECT
     episode: 22 / 27
-    title: '*One* Truthful Partner Changes the Room'
-    subtitle: Even one voice breaking a unanimous majority makes it dramatically easier to disagree.
+    title: '*One* Truthful Partner Changes Everything'
+    subtitle: ''
     stat_value: 25%
-    stat_label: Error rate dropped to one-fourth as often with one truthful partner (Asch, 1955)
+    stat_label: Errors dropped to one-fourth with one ally
     quote: A single steady voice dissolves the illusion that the whole table has to move as one.
     image: truthful-ally.jpg
     image_caption: One truthful partner cuts conformity sharply
@@ -695,12 +706,13 @@ slides:
     caption4: One Truthful Partner Changes the Room
     video_style: stat-super
     bg_blur: 0
+    hide_captions: true
   - template: podcast_video
     podcast_style: split-frame
-    eyebrow: HONEST CHECK · TELLING THEM APART
+    eyebrow: HONEST CHECK
     episode: 23 / 27
-    title: Not Every Silence Comes From *Strength*
-    subtitle: The real skill is telling social fear apart from a calm limit or a principled stand.
+    title: Not Every Silence Is *Strength*
+    subtitle: Telling social fear apart from a calm limit.
     points:
       - 'Silence from fear: hiding or bending to three loud voices'
       - 'Calm boundary: naming a clear personal limit without friction'
@@ -725,10 +737,11 @@ slides:
     cutaway_caption: HONEST CHECK · TELLING THEM APART
     video_style: split-cinema
     bg_blur: 0
+    hide_captions: true
   - template: podcast_reel
-    eyebrow: PRACTICAL PLAYBOOK · VISUAL GUIDE
+    eyebrow: PLAYBOOK
     chapter_title: Practical Playbook · How to Hold a Calm No
-    title: Holding a *Calm* Boundary in Real Life
+    title: Holding a *Calm* Boundary
     reel_style: crossfade-kenburns
     photo1: warm-boundary-cafe.jpg
     caption1: Pair your boundary with a warm phrase so the room stays relaxed
@@ -745,11 +758,13 @@ slides:
       tone, clear limit, and a steady five-second pause while the table resets.
     act: 5
     bg_blur: 0
+    subtitle: Warm tone, clear limit, steady five-second pause.
+    hide_captions: true
   - template: podcast_video
     podcast_style: split-frame
-    eyebrow: PRACTICAL PLAYBOOK · NOT TESTED IN LABS
+    eyebrow: EVERYDAY TOOLS
     episode: 25 / 27
-    title: Three Habits to Try *(Everyday Tools)*
+    title: Three Simple *Boundary* Habits
     points:
       - 'Pair a limit with a warm phrase: "I''m good, thanks — you all go ahead"'
       - State your limit, not their flaw — keep vanilla as vanilla
@@ -778,16 +793,15 @@ slides:
     cutaway_image: /assets/calm-coffee.jpg
     cutaway_caption: PRACTICAL PLAYBOOK · NOT TESTED IN LABS
     video_style: cinema-broll
-    subtitle: >-
-      Pair a limit with a warm phrase: "I'm good, thanks — you all go ahead",State your limit, not their flaw
-      — keep vanilla as vanilla,Let the five quiet seconds settle without rushing to fill them
+    subtitle: Pair a warm phrase with a clear personal limit.
     bg_blur: 0
+    hide_captions: true
   - template: podcast_video
     podcast_style: backdrop-quote
-    eyebrow: BACK AT THE TABLE · EPISODE CLOSE
+    eyebrow: BACK AT THE TABLE
     episode: 26 / 27
-    title: '*"I''m good, thanks — no coffee after noon."*'
-    subtitle: Five quiet seconds pass. Someone laughs, the talk moves on, and maybe one friend orders tea too.
+    title: '*"I''m Good, Thanks."*'
+    subtitle: Five quiet seconds pass, and the room resets.
     quote: 'Up next: AI doesn''t feel awkwardness — yet its smooth confidence makes us agree too easily.'
     image: calm-coffee.jpg
     image_caption: Back at the café table — calm clarity without drama
@@ -810,8 +824,9 @@ slides:
     cutaway_caption: BACK AT THE TABLE · EPISODE CLOSE
     video_style: cinema-broll
     bg_blur: 0
+    hide_captions: true
   - template: podcast_end
-    eyebrow: NEXT ON ENGLISH CONVEY PODCAST
+    eyebrow: UP NEXT
     chapter_title: Next Episode · AI Confidence vs Independent Thinking
     title: AI Confidence vs. *Independent Thinking*
     subtitle: Hosted by Dariush Khosrowan · English Convey Podcast
@@ -835,3 +850,5 @@ slides:
     act: 5
     cutaway_image: /assets/ai-glass-reflection.jpg
     cutaway_caption: NEXT ON ENGLISH CONVEY PODCAST
+    hide_captions: true
+hide_captions: true

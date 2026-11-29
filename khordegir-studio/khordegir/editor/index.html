@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>خرده‌گیر استودیو — ویرایشگر موشن‌گرافیک فارسی</title>
-  <link rel="stylesheet" href="./editor.css?v=20261129b">
+  <link rel="stylesheet" href="./editor.css?v=20261129f">
 </head>
 <body>
   <div class="studio-shell">
@@ -47,6 +47,7 @@
         </div>
         <span id="dirtyBadge" class="dirty-badge hidden" data-i18n="unsaved">تغییرات ذخیره نشده</span>
         <button id="btnSave" type="button" class="btn btn-primary" data-i18n="saveYaml" disabled>ذخیره video.yaml</button>
+        <button id="btnExportPdf" type="button" class="btn btn-amber-outline" data-i18n="exportPdf" title="خروجی PDF باکیفیت از تمام اسلایدهای پروژه (Export All Slides as PDF)">📄 خروجی PDF اسلایدها</button>
         <button id="btnOpenCodeSpec" type="button" class="btn btn-amber" title="ویرایشگر جامع کد YAML اسلایدها با راهنمای هوش مصنوعی (AI Deck Spec)">💻 کد اسلایدها (AI Spec)</button>
         <button id="btnOpenPrompterStudio" type="button" class="btn btn-ghost" title="باز کردن تله‌پرامپتر بزرگ استودیو و ضبط مستقیم اسلایدها بدون نیاز به OBS">📜 پرامپت فعال و ضبط</button>
         <button id="btnOpenRecordingStudio" type="button" class="btn btn-amber" data-i18n="recordingStudio" title="ضبط هر اسلاید، حذف هوشمند مکث‌ها، تایم‌لاین موزیک پس‌زمینه و مونتاژ نهایی با FFmpeg">🎬 استودیو ضبط و مونتاژ</button>
@@ -111,7 +112,7 @@
 
         <div id="stageViewport" class="stage-viewport">
           <div id="stageFrameBox" class="stage-frame-box">
-            <iframe id="stageFrame" src="../stage/stage.html?v=20261129b" allow="microphone; autoplay" title="پیش‌نمایش صحنه"></iframe>
+            <iframe id="stageFrame" src="../stage/stage.html?v=20261129f" allow="microphone; autoplay" title="پیش‌نمایش صحنه"></iframe>
             <div id="stageCanvasPicker" class="stage-canvas-picker hidden">
               <div class="picker-banner">روی نقطهٔ دلخواه بوم کلیک کنید تا مختصات ثبت شود (Esc برای لغو)</div>
             </div>
@@ -510,10 +511,10 @@
 
         <div class="alive-tool-card">
           <div class="alive-tool-head">
-            <strong>🎥 تبدیل به ویدیوی واقعی پادکست یوتیوب (Viral Podcast Video)</strong>
-            <span class="bilingual-sub">100% Full-Screen B-Roll Cuts &amp; Live Word Subtitles</span>
+            <strong>🎥 تبدیل به ویدیوی مینیمال پادکست یوتیوب (Viral Minimal Podcast Video)</strong>
+            <span class="bilingual-sub">100% Full-Screen B-Roll · Minimal Title · Zero Captions</span>
           </div>
-          <p class="panel-hint">تبدیل کامل اسلایدهای ارائه‌ای به ویدیوی تمام‌صفحه پادکست (<code>podcast_video</code>) با ۴ شات دوربین ۱۹۲۰×۱۰۸۰، مانیتور کارگردانی ۴ دوربینه، زیرنویس زنده کلمه‌به‌کلمه و آمار شمارشی از صفر.</p>
+          <p class="panel-hint">تبدیل کامل اسلایدها به ویدیوی تمام‌صفحه مینیمال پادکست (<code>podcast_video</code>) با ۴ شات مستند ۱۹۲۰×۱۰۸۰، تیتر کوتاه و تمیز بدون شلوغی، حذف کامل زیرنویس‌ها و آمار شمارشی از صفر.</p>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
             <button id="btnAliveConvertToViralVideo" type="button" class="btn btn-amber" style="flex:1;">🎥 تبدیل کل پروژه به ویدیوی واقعی پادکست (۱ کلیک)</button>
           </div>
@@ -642,7 +643,8 @@
 
       <div class="modal-actions between" style="padding-top:6px;border-top:1px solid var(--line);">
         <span id="aliveToolsStatus" class="brand-sub"></span>
-        <div style="display:flex;gap:8px;align-items:center;">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button id="btnAliveExportPdf" type="button" class="btn btn-amber" title="دانلود فایل PDF چندصفحه‌ای از تمام اسلایدهای پروژه">📄 دانلود PDF کل اسلایدها</button>
           <button id="btnAliveOpenStoryboard" type="button" class="btn btn-ghost">🎞️ نمای استوری‌بورد</button>
           <button id="btnAliveLaunchPresenter" type="button" class="btn btn-primary">🖥️ شروع ارائه زنده تمام‌صفحه</button>
         </div>
@@ -706,16 +708,16 @@
   <script>
     window.Stage = window.Stage || { themes: {}, defineTheme(t) { this.themes[t.name] = t; } };
   </script>
-  <script src="../themes/_list.js?v=20261129b"></script>
-  <script src="../templates/_index.js?v=20261129b"></script>
-  <script src="../stage/motion-tokens.js?v=20261129b"></script>
-  <script src="../stage/fx.js?v=20261129b"></script>
-  <script src="../stage/sfx.js?v=20261129b"></script>
-  <script src="../stage/live-mic.js?v=20261129b"></script>
-  <script src="./importer.js?v=20261129b"></script>
+  <script src="../themes/_list.js?v=20261129f"></script>
+  <script src="../templates/_index.js?v=20261129f"></script>
+  <script src="../stage/motion-tokens.js?v=20261129f"></script>
+  <script src="../stage/fx.js?v=20261129f"></script>
+  <script src="../stage/sfx.js?v=20261129f"></script>
+  <script src="../stage/live-mic.js?v=20261129f"></script>
+  <script src="./importer.js?v=20261129f"></script>
   <script>
-    (window.THEME_FILES || []).forEach((f) => document.write('<script src="../themes/' + f + '?v=20261129b"><\/script>'));
+    (window.THEME_FILES || []).forEach((f) => document.write('<script src="../themes/' + f + '?v=20261129f"><\/script>'));
   </script>
-  <script type="module" src="./editor.js?v=20261129b"></script>
+  <script type="module" src="./editor.js?v=20261129f"></script>
 </body>
 </html>

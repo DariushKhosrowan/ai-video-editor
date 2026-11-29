@@ -127,6 +127,7 @@ const els = {
   btnUndo: document.getElementById("btnUndo"),
   btnRedo: document.getElementById("btnRedo"),
   btnSave: document.getElementById("btnSave"),
+  btnExportPdf: document.getElementById("btnExportPdf"),
   btnOpenCodeSpec: document.getElementById("btnOpenCodeSpec"),
   codeSpecModal: document.getElementById("codeSpecModal"),
   btnCloseCodeSpecModal: document.getElementById("btnCloseCodeSpecModal"),
@@ -368,6 +369,7 @@ function buildStagePayload(slide, idx) {
       "camera", "cameraConfig", "ambience", "particles", "weather",
       "reading_bar", "bg_dim", "bg_blur", "broll_style",
       "film_grain", "luxury_sheen", "chapter_bar", "lower_third", "lowerThird", "podcast",
+      "hide_captions", "hideCaptions",
       "logo", "logo_motion", "logo_position", "logo_text", "livingStage", "motionCurve", "puppet",
     ].forEach((k) => {
       if (state.data[k] !== undefined && copy[k] === undefined) {
@@ -1398,6 +1400,7 @@ function renderLivingAndAudioTab(container, slide) {
   secBroll.appendChild(makeCinemaSwitch("luxury_sheen", "انعکاس نور طلایی روی کارت‌ها (Luxury Optical Sheen)"));
   secBroll.appendChild(makeCinemaSwitch("chapter_bar", "نوار سرفصل فصل/اسلاید در بالای صحنه (Chapter Rail)"));
   secBroll.appendChild(makeCinemaSwitch("lower_third", "کارت معرفی گوینده در پایین صحنه (Broadcast Lower-Third)"));
+  secBroll.appendChild(makeCinemaSwitch("hide_captions", "مخفی کردن تمام زیرنویس‌ها و کپشن‌ها برای ظاهر مینیمال (Hide Captions)"));
 
   const brollStyleRow = document.createElement("div");
   brollStyleRow.className = "field-group";
@@ -4256,6 +4259,7 @@ const aliveEls = {
   btnInsertEndScreen: document.getElementById("btnAliveInsertEndScreen"),
   btnToggleLowerThirds: document.getElementById("btnAliveToggleLowerThirds"),
   status: document.getElementById("aliveToolsStatus"),
+  btnExportPdf: document.getElementById("btnAliveExportPdf"),
   btnOpenStoryboard: document.getElementById("btnAliveOpenStoryboard"),
   btnLaunchPresenter: document.getElementById("btnAliveLaunchPresenter"),
 };
@@ -4586,6 +4590,80 @@ document.querySelectorAll(".alive-look-btn[data-look]").forEach((btn) => {
     setStatus(`ظاهر کانال «${label}» اعمال شد ✓`);
   });
 });
+
+/* ---------------------------------------------------------------- Whole Slide Deck PDF Export */
+let pdfExportInFlight = false;
+async function exportWholeDeckAsPdf() {
+  if (pdfExportInFlight) return;
+  if (!state.projectName || !state.data || !Array.isArray(state.data.slides) || !state.data.slides.length) {
+    setStatus("پروژه‌ای برای خروجی PDF انتخاب نشده است.");
+    return;
+  }
+  pdfExportInFlight = true;
+  const origTopLabel = els.btnExportPdf ? els.btnExportPdf.textContent : "";
+  const origAliveLabel = aliveEls.btnExportPdf ? aliveEls.btnExportPdf.textContent : "";
+  const totalCount = state.data.slides.length;
+  if (els.btnExportPdf) {
+    els.btnExportPdf.disabled = true;
+    els.btnExportPdf.textContent = `⏳ ساخت PDF (${totalCount} اسلاید)...`;
+  }
+  if (aliveEls.btnExportPdf) {
+    aliveEls.btnExportPdf.disabled = true;
+    aliveEls.btnExportPdf.textContent = `⏳ در حال رندر PDF (${totalCount} اسلاید)...`;
+  }
+  if (aliveEls.status) {
+    aliveEls.status.textContent = `⏳ در حال رندر باکیفیت ${totalCount} اسلاید و ساخت فایل PDF...`;
+  }
+  setStatus(`در حال رندر تمام ${totalCount} اسلاید پروژه به فایل PDF...`);
+
+  try {
+    const resp = await fetch(`/api/projects/${encodeURIComponent(state.projectName)}/export-pdf`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: state.data.title || state.projectName,
+        theme: resolvedThemeName(),
+        format: activeFormat(),
+        livingStage: state.data.livingStage,
+        slides: state.data.slides,
+      }),
+    });
+    const json = await resp.json();
+    if (!resp.ok || !json || !json.ok || !json.url) {
+      throw new Error((json && json.error) || `خطای سرور (${resp.status})`);
+    }
+
+    const dlUrl = `${json.url}?download=1&t=${Date.now()}`;
+    const a = document.createElement("a");
+    a.href = dlUrl;
+    a.download = json.fileName || `${state.projectName}-slides.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    const kb = Math.max(1, Math.round((Number(json.sizeBytes) || 0) / 1024));
+    const msg = `✅ فایل PDF کامل (${json.pageCount} اسلاید · ${kb} KB) آماده و دانلود شد.`;
+    setStatus(msg);
+    if (aliveEls.status) aliveEls.status.textContent = msg;
+  } catch (err) {
+    const errMsg = `❌ خطا در ساخت PDF: ${err.message}`;
+    setStatus(errMsg);
+    if (aliveEls.status) aliveEls.status.textContent = errMsg;
+  } finally {
+    pdfExportInFlight = false;
+    if (els.btnExportPdf) {
+      els.btnExportPdf.disabled = false;
+      els.btnExportPdf.textContent = origTopLabel || "📄 خروجی PDF اسلایدها";
+    }
+    if (aliveEls.btnExportPdf) {
+      aliveEls.btnExportPdf.disabled = false;
+      aliveEls.btnExportPdf.textContent = origAliveLabel || "📄 دانلود PDF کل اسلایدها";
+    }
+  }
+}
+
+els.btnExportPdf?.addEventListener("click", exportWholeDeckAsPdf);
+aliveEls.btnExportPdf?.addEventListener("click", exportWholeDeckAsPdf);
 
 /* ---------------------------------------------------------------- Visual Storyboard Wall */
 const sbEls = {

@@ -1658,14 +1658,22 @@
       S._mascots.forEach((m) => { if (m && m.setDebugOverlay) m.setDebugOverlay(S._puppetDebug); });
     }
 
-    // Phase 5 Item 17: Deterministic RTL/LTR SRT Captions Overlay
+    // Phase 5 Item 17: Deterministic RTL/LTR SRT Captions Overlay (hidden when hide_captions is true or on minimal viral video templates)
+    const hideAllCaptions = Boolean(
+      slide.hide_captions === true ||
+      slide.hideCaptions === true ||
+      (slide.captions && slide.captions.enabled === false) ||
+      (isViralVideoTpl && slide.show_captions !== true)
+    );
     let captionCues = null;
-    if (Array.isArray(slide.captions) && slide.captions.length) {
-      captionCues = slide.captions;
-    } else if (typeof slide.captions === "string" && slide.captions.trim() && MT.parseSrt) {
-      captionCues = MT.parseSrt(slide.captions);
-    } else if (typeof slide.srtText === "string" && slide.srtText.trim() && MT.parseSrt) {
-      captionCues = MT.parseSrt(slide.srtText);
+    if (!hideAllCaptions) {
+      if (Array.isArray(slide.captions) && slide.captions.length) {
+        captionCues = slide.captions;
+      } else if (typeof slide.captions === "string" && slide.captions.trim() && MT.parseSrt) {
+        captionCues = MT.parseSrt(slide.captions);
+      } else if (typeof slide.srtText === "string" && slide.srtText.trim() && MT.parseSrt) {
+        captionCues = MT.parseSrt(slide.srtText);
+      }
     }
     if (captionCues && captionCues.length) {
       const capStyleKey = String(slide.captionStyle || slide.caption_style || "broadcast-box").trim().toLowerCase();
@@ -1711,14 +1719,14 @@
       S._captionEl = null;
     }
 
-    // common extras: source credit + note
+    // common extras: source credit + note (hidden when hideAllCaptions or isViralVideoTpl)
     const isPortraitScam = A.scam && (H > W + 40);
     const extraBot = isPortraitScam && A.camRect ? (H - A.camRect[1] + 18) : undefined;
-    if (slide.source && !isViralVideoTpl) {
+    if (slide.source && !isViralVideoTpl && !hideAllCaptions) {
       const s = A.text(content, slide.source, "caption", "source", extraBot ? { bottom: extraBot } : undefined);
       A.enter(s, "note");
     }
-    if (slide.note && !isViralVideoTpl) {
+    if (slide.note && !isViralVideoTpl && !hideAllCaptions) {
       const n = A.text(content, slide.note, "caption", "note " + (A.scam ? "note-scam" : ""), extraBot ? { bottom: extraBot + (slide.source ? 36 : 0) } : undefined);
       A.enter(n, "note");
     }

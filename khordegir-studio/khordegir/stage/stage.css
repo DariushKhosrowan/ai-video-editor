@@ -430,7 +430,7 @@ html.stage-transparent{background:transparent!important}
 }
 
 /* ============================================================================
-   Viral Full-Screen YouTube Podcast Video (.pv-*)
+   Ultra-Minimal Viral Full-Screen YouTube Podcast Video (.pv-*)
    Used by podcast_video and full-bleed podcast_reel templates
    ============================================================================ */
 .pv-root {
@@ -468,310 +468,78 @@ html.stage-transparent{background:transparent!important}
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 38%;
-  filter: contrast(1.05) saturate(1.06) brightness(0.96);
+  object-position: center 36%;
+  filter: contrast(1.04) saturate(1.04) brightness(0.97);
   transform-origin: 50% 45%;
   will-change: transform;
-}
-.pv-root[data-video-style="split-cinema"] .pv-shot-layer.is-split-pair .pv-shot-primary,
-.pv-root[data-video-style="split-evidence"] .pv-shot-layer.is-split-pair .pv-shot-primary {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  right: 0;
-  width: 64%;
-  overflow: hidden;
-  border-left: 2px solid rgba(245, 183, 0, 0.45);
-}
-.pv-root[data-video-style="split-cinema"] .pv-shot-layer.is-split-pair .pv-shot-secondary,
-.pv-root[data-video-style="split-evidence"] .pv-shot-layer.is-split-pair .pv-shot-secondary {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 36%;
-  overflow: hidden;
-  filter: contrast(1.06) saturate(0.92) brightness(0.84);
 }
 .pv-cinema-scrim {
   position: absolute;
   inset: 0;
   z-index: 2;
   background:
-    radial-gradient(ellipse 88% 76% at 58% 36%, rgba(5, 7, 11, 0.04) 0%, rgba(5, 7, 11, 0.24) 68%, rgba(5, 7, 11, 0.68) 100%),
     linear-gradient(180deg,
-      rgba(5, 7, 11, 0.56) 0%,
-      rgba(5, 7, 11, 0.08) 18%,
-      rgba(5, 7, 11, 0.06) 46%,
-      rgba(5, 7, 11, 0.62) 72%,
-      rgba(5, 7, 11, 0.92) 88%,
-      rgba(5, 7, 11, 0.97) 100%);
-}
-.pv-matte-top {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 76px;
-  z-index: 5;
-  background: linear-gradient(180deg, rgba(4, 6, 10, 0.82) 0%, rgba(4, 6, 10, 0) 100%);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 56px;
-}
-.pv-rec-bug {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  font-family: "JetBrains Mono", "Liberation Mono", "Vazirmatn", monospace;
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(248, 250, 252, 0.88);
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
-}
-.pv-rec-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #ef4444;
-  box-shadow: 0 0 12px #ef4444;
-}
-.pv-rec-sep {
-  color: rgba(245, 183, 0, 0.65);
-}
-.pv-rec-chapter {
-  color: var(--c-accent, #F5B700);
-}
-.pv-director-strip {
-  position: absolute;
-  top: 18px;
-  right: 56px;
-  z-index: 8;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 7px 10px;
-  border-radius: 10px;
-  background: rgba(7, 10, 16, 0.76);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
-}
-#stage[data-dir="rtl"] .pv-director-strip {
-  right: auto;
-  left: 56px;
-}
-.pv-mon-cell {
-  position: relative;
-  width: 76px;
-  height: 44px;
-  border-radius: 6px;
-  overflow: hidden;
-  background: #0a0e17;
-  border: 1.5px solid rgba(255, 255, 255, 0.16);
-  opacity: 0.52;
-}
-.pv-mon-cell.is-active {
-  opacity: 1;
-  border-color: var(--c-accent, #F5B700);
-  box-shadow: 0 0 16px rgba(245, 183, 0, 0.38);
-}
-.pv-mon-cell img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-.pv-mon-tag {
-  position: absolute;
-  top: 3px;
-  left: 4px;
-  font-family: "JetBrains Mono", "Liberation Mono", monospace;
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  padding: 1px 4px;
-  border-radius: 3px;
-  background: rgba(5, 7, 11, 0.82);
-  color: #f8fafc;
-}
-.pv-mon-cell.is-active .pv-mon-tag {
-  background: var(--c-accent, #F5B700);
-  color: #090d14;
-}
-.pv-mon-prog {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2.5px;
-  background: rgba(255, 255, 255, 0.16);
-}
-.pv-mon-prog-fill {
-  width: 100%;
-  height: 100%;
-  background: var(--c-accent, #F5B700);
-  transform-origin: 0% 50%;
-  transform: scaleX(0);
-}
-.pv-stat-super {
-  position: absolute;
-  top: 96px;
-  right: 56px;
-  z-index: 7;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  text-align: right;
-  padding: 20px 28px;
-  border-radius: 16px;
-  background: linear-gradient(145deg, rgba(8, 12, 20, 0.82), rgba(5, 8, 14, 0.68));
-  border: 1px solid rgba(245, 183, 0, 0.38);
-  border-top: 3px solid var(--c-accent, #F5B700);
-  backdrop-filter: blur(14px);
-  box-shadow: 0 26px 64px rgba(0, 0, 0, 0.62);
-  max-width: 480px;
-}
-#stage[data-dir="rtl"] .pv-stat-super {
-  right: auto;
-  left: 56px;
-  align-items: flex-start;
-  text-align: left;
-}
-.pv-stat-kicker {
-  font-family: "JetBrains Mono", "Liberation Mono", "Vazirmatn", monospace;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--c-accent, #F5B700);
-  margin-bottom: 4px;
-}
-.pv-stat-num {
-  font-family: "JetBrains Mono", "Liberation Mono", "Noto Sans Display", monospace;
-  font-size: 76px;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  color: #ffffff;
-  font-variant-numeric: tabular-nums;
-  text-shadow: 0 6px 24px rgba(0, 0, 0, 0.75);
-}
-.pv-stat-lbl {
-  margin-top: 8px;
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 1.35;
-  color: rgba(248, 250, 252, 0.92);
-}
-.pv-stat-sub {
-  margin-top: 6px;
-  font-family: "JetBrains Mono", "Liberation Mono", "Vazirmatn", monospace;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--c-accent, #F5B700);
-  opacity: 0.92;
-}
-.pv-scam-context {
-  position: absolute;
-  left: 48px;
-  top: 96px;
-  width: 520px;
-  z-index: 6;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 16px 20px;
-  border-radius: 14px;
-  background: linear-gradient(155deg, rgba(8, 12, 20, 0.8), rgba(5, 8, 14, 0.64));
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-left: 3.5px solid var(--c-accent, #F5B700);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.52);
-}
-.pv-scam-kicker {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-family: "JetBrains Mono", "Liberation Mono", "Vazirmatn", monospace;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--c-accent, #F5B700);
-}
-.pv-scam-beat-text {
-  font-size: 19px;
-  font-weight: 600;
-  line-height: 1.4;
-  color: #f8fafc;
+      rgba(4, 6, 10, 0) 0%,
+      rgba(4, 6, 10, 0) 56%,
+      rgba(4, 6, 10, 0.48) 76%,
+      rgba(4, 6, 10, 0.86) 91%,
+      rgba(4, 6, 10, 0.94) 100%);
 }
 .pv-lower-third {
   position: absolute;
-  bottom: 132px;
+  bottom: 64px;
   z-index: 7;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-}
-.pv-shot-banner {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  align-self: flex-start;
-  padding: 6px 14px;
-  border-radius: 6px;
-  background: rgba(8, 11, 18, 0.82);
-  border: 1px solid rgba(245, 183, 0, 0.42);
-  backdrop-filter: blur(10px);
-}
-.pv-shot-badge {
-  font-family: "JetBrains Mono", "Liberation Mono", "Vazirmatn", monospace;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #090d14;
-  background: var(--c-accent, #F5B700);
-  padding: 2px 8px;
-  border-radius: 4px;
-}
-.pv-shot-desc {
-  font-size: 16px;
-  font-weight: 600;
-  color: #f8fafc;
+  gap: 8px;
 }
 .pv-headline-box {
   position: relative;
-  padding-left: 20px;
-  border-left: 4px solid var(--c-accent, #F5B700);
-}
-#stage[data-dir="rtl"] .pv-headline-box {
-  padding-left: 0;
-  padding-right: 20px;
-  border-left: none;
-  border-right: 4px solid var(--c-accent, #F5B700);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 .pv-eyebrow {
   font-family: "JetBrains Mono", "Liberation Mono", "Vazirmatn", monospace;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--c-accent, #F5B700);
-  margin-bottom: 6px;
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+}
+.pv-stat-inline {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  margin: 2px 0 4px;
+}
+.pv-stat-num {
+  font-family: "JetBrains Mono", "Liberation Mono", "Noto Sans Display", monospace;
+  font-size: 74px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--c-accent, #F5B700);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 6px 28px rgba(0, 0, 0, 0.88);
+}
+.pv-stat-lbl {
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: rgba(248, 250, 252, 0.86);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
 }
 .pv-title {
   font-family: "Liberation Serif", "Georgia", "Vazirmatn", serif;
   font-weight: 700;
   line-height: 1.12;
   color: #ffffff;
-  text-shadow: 0 6px 28px rgba(0, 0, 0, 0.92), 0 2px 8px rgba(0, 0, 0, 0.85);
+  text-shadow: 0 6px 28px rgba(0, 0, 0, 0.94), 0 2px 10px rgba(0, 0, 0, 0.85);
   margin: 0;
+  max-width: 920px;
+  text-wrap: balance;
 }
 .pv-title .acc,
 .pv-title .hl {
@@ -779,73 +547,29 @@ html.stage-transparent{background:transparent!important}
   font-style: italic;
 }
 .pv-subtitle {
-  margin-top: 8px;
-  font-size: 23px;
-  font-weight: 500;
-  line-height: 1.42;
-  color: rgba(241, 245, 249, 0.92);
+  margin-top: 2px;
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1.38;
+  color: rgba(226, 232, 240, 0.86);
   text-shadow: 0 3px 16px rgba(0, 0, 0, 0.9);
-  max-width: 1040px;
+  max-width: 780px;
 }
-.pv-viral-subtitles {
-  position: absolute;
-  bottom: 32px;
-  z-index: 12;
+.pv-minimal-progress {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 13px 24px;
-  border-radius: 12px;
-  background: rgba(6, 9, 15, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  backdrop-filter: blur(14px);
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.68);
+  gap: 8px;
+  margin-top: 10px;
 }
-.pv-sub-eq {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  height: 24px;
-  flex-shrink: 0;
+.pv-prog-seg {
+  width: 28px;
+  height: 2px;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.24);
 }
-.pv-sub-eq-bar {
-  width: 3px;
-  border-radius: 2px;
+.pv-prog-seg.is-active {
+  width: 44px;
   background: var(--c-accent, #F5B700);
-  height: 8px;
-}
-.pv-sub-text {
-  font-size: 27px;
-  font-weight: 700;
-  line-height: 1.34;
-  color: rgba(248, 250, 252, 0.92);
-  letter-spacing: -0.01em;
-}
-.pv-sub-word {
-  display: inline-block;
-  padding: 1px 5px;
-  border-radius: 5px;
-  color: rgba(248, 250, 252, 0.62);
-}
-.pv-sub-word.is-past {
-  color: #ffffff;
-}
-.pv-sub-word.is-active {
-  color: #090d14;
-  background: var(--c-accent, #F5B700);
-  font-weight: 800;
-  box-shadow: 0 4px 14px rgba(245, 183, 0, 0.35);
-}
-.pv-sub-source {
-  margin-left: auto;
-  font-family: "JetBrains Mono", "Liberation Mono", "Vazirmatn", monospace;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: rgba(148, 163, 184, 0.78);
-  white-space: nowrap;
-  padding-left: 16px;
-  border-left: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 
