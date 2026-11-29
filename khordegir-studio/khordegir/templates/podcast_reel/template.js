@@ -3,8 +3,8 @@
    (filmstrip-slide, card-deck, crossfade-kenburns, split-evidence) +
    Single Minimal Lower-Third Focal Anchor. Zero HUD clutter, zero captions by default.
    100% deterministic on Stage.tl & Stage.onSeek, SCAM-safe, zoom strictly <= 1.05.
-   Seamless continuous cycling: photos transition endlessly with organic breathing
-   so the scene never clamps or freezes on the last picture while the presenter is speaking. */
+   Seamless continuous cycling with mathematically continuous Ken Burns vectors (zero jumps)
+   and harmonic global breathing so photo transitions are buttery smooth. */
 Stage.template({
   name: "podcast_reel",
   build(s, A) {
@@ -45,7 +45,7 @@ Stage.template({
     );
     const count = Math.max(1, items.length);
     const segDur = totalDur / count;
-    const xDur = Math.min(1.05, Math.max(0.55, segDur * 0.24));
+    const xDur = Math.min(1.05, Math.max(0.55, segDur * 0.25));
     const slideDir = isLtr ? 1 : -1;
 
     const root = A.el("div", "pv-root pr-viral-root is-minimal", A.root, { direction: dir });
@@ -55,15 +55,16 @@ Stage.template({
 
     // 1. Full-Bleed 1920x1080 Multi-Shot Camera Canvas
     const canvas = A.el("div", "pv-canvas pr-frame fullbleed", root);
-    const kenBurnsVectors = [
-      { s0: 1.008, s1: 1.045, x0: -0.6, x1: 0.6,  y0: -0.3, y1: 0.3 },
-      { s0: 1.044, s1: 1.008, x0: 0.7,  x1: -0.6, y0: 0.3,  y1: -0.3 },
-      { s0: 1.010, s1: 1.046, x0: -0.4, x1: 0.7,  y0: 0.4,  y1: -0.4 },
-      { s0: 1.042, s1: 1.006, x0: 0.6,  x1: -0.6, y0: -0.4, y1: 0.3 },
+    const baseVectors = [
+      { s0: 1.0,   s1: 1.042, x0: -0.4, x1: 0.5,  y0: -0.2, y1: 0.2 },
+      { s0: 1.042, s1: 1.010, x0: 0.5,  x1: -0.5, y0: 0.2,  y1: -0.2 },
+      { s0: 1.010, s1: 1.045, x0: -0.5, x1: 0.4,  y0: -0.2, y1: 0.3 },
+      { s0: 1.045, s1: 1.012, x0: 0.4,  x1: -0.4, y0: 0.3,  y1: -0.2 },
     ];
 
     const shotLayers = [];
     const shotImgs = [];
+    const shotVectors = [];
 
     items.forEach((it, idx) => {
       const layer = A.el("div", "pv-shot-layer" + (idx === 0 ? " is-initial" : ""), canvas);
@@ -85,9 +86,24 @@ Stage.template({
 
       shotLayers.push(layer);
       shotImgs.push(img);
+
+      const v = baseVectors[idx % baseVectors.length];
+      if (idx > 0) {
+        const prevV = shotVectors[idx - 1];
+        shotVectors.push({
+          s0: prevV.s1,
+          s1: v.s1,
+          x0: prevV.x1,
+          x1: v.x1,
+          y0: prevV.y1,
+          y1: v.y1,
+        });
+      } else {
+        shotVectors.push(v);
+      }
     });
 
-    // Subtle bottom-only cinema scrim leaving top/center 65% crystal-clear
+    // Subtle bottom-only cinema scrim
     A.el("div", "pv-cinema-scrim fullbleed", root);
 
     // 2. Single Ultra-Minimal Typographic Focal Anchor
@@ -189,16 +205,16 @@ Stage.template({
           shotLayers[0].style.transform = "translate3d(0, 0, 0)";
         }
         if (shotImgs[0]) {
-          const kb = kenBurnsVectors[0];
+          const kb = shotVectors[0];
           const tau = numT;
           const cycleP = (tau % segDur) / segDur;
           const easeP = 0.5 - 0.5 * Math.cos(cycleP * Math.PI);
           const baseX = kb.x0 + (kb.x1 - kb.x0) * easeP;
           const baseY = kb.y0 + (kb.y1 - kb.y0) * easeP;
           const baseScale = kb.s0 + (kb.s1 - kb.s0) * easeP;
-          const breathX = 0.55 * Math.sin(tau * 0.42);
-          const breathY = 0.28 * Math.sin(tau * 0.28);
-          const breathScale = 0.012 * Math.sin(tau * 0.35);
+          const breathX = 0.45 * Math.sin(tau * 0.38);
+          const breathY = 0.22 * Math.cos(tau * 0.26);
+          const breathScale = 0.010 * Math.sin(tau * 0.32);
           const curScale = Stage.capZoom(Math.max(1.01, Math.min(1.048, baseScale + breathScale)));
           shotImgs[0].style.transform = `translate3d(${(baseX + breathX).toFixed(3)}%, ${(baseY + breathY).toFixed(3)}%, 0) scale(${curScale.toFixed(5)})`;
           shotImgs[0].style.transformOrigin = "50% 50%";
@@ -206,7 +222,6 @@ Stage.template({
         return;
       }
 
-      // Continuous, infinite cycling through all photo items
       const activeShotIdx = Math.floor(numT / segDur) % count;
       const nextShotIdx = (activeShotIdx + 1) % count;
       const timeInShot = numT % segDur;
@@ -245,7 +260,7 @@ Stage.template({
       [activeShotIdx, nextShotIdx].forEach((idx) => {
         const img = shotImgs[idx];
         if (!img) return;
-        const kb = kenBurnsVectors[idx % kenBurnsVectors.length];
+        const kb = shotVectors[idx];
         const tau = numT;
         const shotProgress = Math.min(1, Math.max(0, (numT % segDur) / segDur));
         const easeP = 0.5 - 0.5 * Math.cos(shotProgress * Math.PI);
@@ -254,9 +269,9 @@ Stage.template({
         const baseY = kb.y0 + (kb.y1 - kb.y0) * easeP;
         const baseScale = kb.s0 + (kb.s1 - kb.s0) * easeP;
 
-        const breathX = 0.55 * Math.sin(tau * 0.42 + idx * 1.7);
-        const breathY = 0.28 * Math.sin(tau * 0.28 + idx * 2.3);
-        const breathScale = 0.012 * Math.sin(tau * 0.35 + idx * 0.9);
+        const breathX = 0.45 * Math.sin(tau * 0.38);
+        const breathY = 0.22 * Math.cos(tau * 0.26);
+        const breathScale = 0.010 * Math.sin(tau * 0.32);
 
         const curX = baseX + breathX;
         const curY = baseY + breathY;

@@ -2,8 +2,8 @@
    100% Full-Bleed 1920x1080 Documentary B-Roll Camera Cuts + Single Minimal Lower-Third Focal Anchor +
    Inline Zero-to-N Count-Up Stat. Zero clutter, zero HUD boxes, zero captions by default.
    Strictly deterministic via Stage.tl & Stage.onSeek; zoom capped <= 1.05; SCAM-safe.
-   Seamless continuous cycling: photos transition endlessly (0 -> 1 -> 2 -> ... -> 0) with organic breathing
-   so the scene never clamps or freezes on the last picture while the presenter is speaking. */
+   Seamless continuous cycling with mathematically continuous Ken Burns vectors (zero jumps)
+   and harmonic global breathing so photo transitions are buttery smooth. */
 Stage.template({
   name: "podcast_video",
   build(s, A) {
@@ -29,7 +29,7 @@ Stage.template({
     const totalDur = Math.max(Number(s.duration) || 0, estSayDur, Math.max(12, photos.length * 3.6));
     const count = Math.max(1, photos.length);
     const segDur = totalDur / count;
-    const xDur = Math.min(1.0, Math.max(0.45, segDur * 0.22));
+    const xDur = Math.min(1.0, Math.max(0.45, segDur * 0.25));
 
     const root = A.el("div", "pv-root is-minimal", A.root, { direction: dir });
     root.setAttribute("data-video-style", videoStyle);
@@ -37,15 +37,18 @@ Stage.template({
 
     // 1. Full-Bleed 1920x1080 Multi-Shot Camera Canvas
     const canvas = A.el("div", "pv-canvas fullbleed", root);
-    const kenBurnsVectors = [
-      { s0: 1.008, s1: 1.045, x0: -0.6, x1: 0.6,  y0: -0.3, y1: 0.3 },
-      { s0: 1.044, s1: 1.008, x0: 0.7,  x1: -0.6, y0: 0.3,  y1: -0.3 },
-      { s0: 1.010, s1: 1.046, x0: -0.4, x1: 0.7,  y0: 0.4,  y1: -0.4 },
-      { s0: 1.042, s1: 1.006, x0: 0.6,  x1: -0.6, y0: -0.4, y1: 0.3 },
+    
+    // Mathematically continuous Ken Burns chain: each shot's start (s0, x0, y0) matches the previous shot's end (s1, x1, y1)
+    const baseVectors = [
+      { s0: 1.0,   s1: 1.042, x0: -0.4, x1: 0.5,  y0: -0.2, y1: 0.2 },
+      { s0: 1.042, s1: 1.010, x0: 0.5,  x1: -0.5, y0: 0.2,  y1: -0.2 },
+      { s0: 1.010, s1: 1.045, x0: -0.5, x1: 0.4,  y0: -0.2, y1: 0.3 },
+      { s0: 1.045, s1: 1.012, x0: 0.4,  x1: -0.4, y0: 0.3,  y1: -0.2 },
     ];
 
     const shotLayers = [];
     const shotImgs = [];
+    const shotVectors = [];
 
     photos.forEach((p, idx) => {
       const layer = A.el("div", "pv-shot-layer" + (idx === 0 ? " is-initial" : ""), canvas);
@@ -63,12 +66,28 @@ Stage.template({
 
       shotLayers.push(layer);
       shotImgs.push(img);
+
+      const v = baseVectors[idx % baseVectors.length];
+      if (idx > 0) {
+        // Enforce exact continuity with previous shot's endpoint to eliminate any positional/scale jump
+        const prevV = shotVectors[idx - 1];
+        shotVectors.push({
+          s0: prevV.s1,
+          s1: v.s1,
+          x0: prevV.x1,
+          x1: v.x1,
+          y0: prevV.y1,
+          y1: v.y1,
+        });
+      } else {
+        shotVectors.push(v);
+      }
     });
 
-    // Subtle bottom-only cinema vignette — leaves upper 65% of photography completely untouched
+    // Subtle bottom-only cinema vignette
     A.el("div", "pv-cinema-scrim fullbleed", root);
 
-    // 2. Single Ultra-Minimal Typographic Focal Anchor (SCAM-safe lower zone)
+    // 2. Single Ultra-Minimal Typographic Focal Anchor
     const ltLeft = asp.isPortrait ? 48 : (A.scam ? Math.max(648, A.area.left + 12) : 96);
     const ltRight = asp.isPortrait ? 48 : 88;
     const ltWidth = Math.max(440, A.W - ltLeft - ltRight);
@@ -84,7 +103,6 @@ Stage.template({
 
     const headBox = A.el("div", "pv-headline-box", lowerThird);
 
-    // Clean, unboxed minimal kicker (no pills, no '//', max 32 chars)
     const rawEyebrow = Stage.plain(s.eyebrow || s.chapter_title || "").replace(/\/\/+/g, "·").trim();
     if (rawEyebrow) {
       const shortEyebrow = rawEyebrow.split("·").slice(0, 2).map((x) => x.trim()).filter(Boolean).join(" · ").slice(0, 34);
@@ -93,7 +111,6 @@ Stage.template({
       A.field("eyebrow", ey);
     }
 
-    // Optional Inline Zero-to-N Count-Up Stat (integrated directly above headline, no separate floating box)
     const rawStat = String(s.stat_value || s.statValue || s.number || "").trim();
     const isChapterNumOnly = /^0?[1-9]$/.test(rawStat) && /PART|ACT|FORCE|فصل|بخش/i.test(rawEyebrow);
     const hasResearchStat = Boolean(rawStat && !isChapterNumOnly);
@@ -127,7 +144,6 @@ Stage.template({
       }
     }
 
-    // Concise, high-impact display headline (balanced, max 2 lines)
     const rawTitle = String(s.title || s.quote || "").trim();
     const plainTitle = Stage.plain(rawTitle);
     const titlePx = asp.isPortrait
@@ -137,7 +153,6 @@ Stage.template({
     titleEl.innerHTML = Stage.rich(rawTitle);
     A.field("title", titleEl);
 
-    // Ultra-short 1-line subtitle (only if there is no inline stat and subtitle is short & clean)
     const rawSub = String(s.subtitle || "").trim();
     const plainSub = Stage.plain(rawSub).trim();
     const isCommaDump = (plainSub.match(/,/g) || []).length >= 2 && plainSub.length > 70;
@@ -149,7 +164,6 @@ Stage.template({
       A.field("subtitle", subEl);
     }
 
-    // Subtle multi-segment minimal shot hairline (zero text, zero numbers)
     const progRow = A.el("div", "pv-minimal-progress", headBox);
     const progSegs = [];
     for (let i = 0; i < count; i += 1) {
@@ -174,16 +188,16 @@ Stage.template({
           shotLayers[0].style.visibility = "visible";
         }
         if (shotImgs[0]) {
-          const kb = kenBurnsVectors[0];
+          const kb = shotVectors[0];
           const tau = numT;
           const cycleP = (tau % segDur) / segDur;
           const easeP = 0.5 - 0.5 * Math.cos(cycleP * Math.PI);
           const baseX = kb.x0 + (kb.x1 - kb.x0) * easeP;
           const baseY = kb.y0 + (kb.y1 - kb.y0) * easeP;
           const baseScale = kb.s0 + (kb.s1 - kb.s0) * easeP;
-          const breathX = 0.55 * Math.sin(tau * 0.42);
-          const breathY = 0.28 * Math.sin(tau * 0.28);
-          const breathScale = 0.012 * Math.sin(tau * 0.35);
+          const breathX = 0.45 * Math.sin(tau * 0.38);
+          const breathY = 0.22 * Math.cos(tau * 0.26);
+          const breathScale = 0.010 * Math.sin(tau * 0.32);
           const curScale = Stage.capZoom(Math.max(1.01, Math.min(1.048, baseScale + breathScale)));
           shotImgs[0].style.transform = `translate3d(${(baseX + breathX).toFixed(3)}%, ${(baseY + breathY).toFixed(3)}%, 0) scale(${curScale.toFixed(5)})`;
           shotImgs[0].style.transformOrigin = "50% 50%";
@@ -191,7 +205,7 @@ Stage.template({
         return;
       }
 
-      // Continuous, infinite cycling through all photos without ever stopping or freezing
+      // Continuous, infinite cycling through all photos with smooth crossfade and zero jump
       const activeShotIdx = Math.floor(numT / segDur) % count;
       const nextShotIdx = (activeShotIdx + 1) % count;
       const timeInShot = numT % segDur;
@@ -223,7 +237,7 @@ Stage.template({
       [activeShotIdx, nextShotIdx].forEach((idx) => {
         const img = shotImgs[idx];
         if (!img) return;
-        const kb = kenBurnsVectors[idx % kenBurnsVectors.length];
+        const kb = shotVectors[idx];
         const tau = numT;
         const shotProgress = Math.min(1, Math.max(0, (numT % segDur) / segDur));
         const easeP = 0.5 - 0.5 * Math.cos(shotProgress * Math.PI);
@@ -232,10 +246,10 @@ Stage.template({
         const baseY = kb.y0 + (kb.y1 - kb.y0) * easeP;
         const baseScale = kb.s0 + (kb.s1 - kb.s0) * easeP;
 
-        // Subtle organic breathing waves (never static, continuous sway)
-        const breathX = 0.55 * Math.sin(tau * 0.42 + idx * 1.7);
-        const breathY = 0.28 * Math.sin(tau * 0.28 + idx * 2.3);
-        const breathScale = 0.012 * Math.sin(tau * 0.35 + idx * 0.9);
+        // Unified global harmonic breathing (zero phase jumps)
+        const breathX = 0.45 * Math.sin(tau * 0.38);
+        const breathY = 0.22 * Math.cos(tau * 0.26);
+        const breathScale = 0.010 * Math.sin(tau * 0.32);
 
         const curX = baseX + breathX;
         const curY = baseY + breathY;
