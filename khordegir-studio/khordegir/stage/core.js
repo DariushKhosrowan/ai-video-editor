@@ -1747,9 +1747,12 @@
       if (S.fx && S.fx.transitionIn) {
         S.fx.transitionIn(stage, slide, th);
       } else {
-        const fade = document.createElement("div"); fade.className = "fadein"; stage.appendChild(fade);
-        if (th.clip.fade > 0) S.tl.fromTo(fade, { opacity: 1 }, { opacity: 0, duration: th.clip.fade, ease: "power1.out", immediateRender: true }, 0);
-        else fade.remove();
+        const isViralVideo = slide && (slide.template === "podcast_video" || slide.template === "podcast_reel");
+        if (!isViralVideo) {
+          const fade = document.createElement("div"); fade.className = "fadein"; stage.appendChild(fade);
+          if (th.clip.fade > 0) S.tl.fromTo(fade, { opacity: 1 }, { opacity: 0, duration: th.clip.fade, ease: "power1.out", immediateRender: true }, 0);
+          else fade.remove();
+        }
       }
     }
 
@@ -2222,6 +2225,9 @@
         S.seek(seekT, false);
       } else if (d.autoPlay !== false && !S._autoPlayCancelled) {
         S.play(0, { liveLoop: d.liveLoop });
+      } else {
+        const settledT = Math.min(S._dur || 6, Math.max(1.8, (info && info.entrances) || 1.8));
+        S.seek(settledT, false);
       }
       parent.postMessage({ cmd: "loaded", info, cam: S.camOverlap(), loadSeq: d.loadSeq }, "*");
     } else if (d.cmd === "seek") {

@@ -60,6 +60,11 @@ Stage.template({
       { s0: 1.042, s1: 1.004, x0: 0.6,  x1: -0.6, y0: -0.4, y1: 0.3 },
     ];
 
+    let lastImg = null;
+    let lastKb = null;
+    const lastShotIdx = count - 1;
+    const lastShotStart = Math.max(0, lastShotIdx * segDur);
+
     items.forEach((it, idx) => {
       const layer = A.el("div", "pv-shot-layer" + (idx === 0 ? " is-initial" : ""), canvas);
       layer.setAttribute("data-shot-index", String(idx));
@@ -75,12 +80,17 @@ Stage.template({
         Stage._imgs.push(img);
 
         const kb = kenBurnsVectors[idx % kenBurnsVectors.length];
-        Stage.tl.fromTo(
-          img,
-          { scale: Stage.capZoom(kb.s0), xPercent: kb.x0, yPercent: kb.y0 },
-          { scale: Stage.capZoom(kb.s1), xPercent: kb.x1, yPercent: kb.y1, duration: segDur + xDur, ease: "none", force3D: true },
-          Math.max(0, idx * segDur - (idx > 0 ? xDur * 0.4 : 0))
-        );
+        if (idx < lastShotIdx) {
+          Stage.tl.fromTo(
+            img,
+            { scale: Stage.capZoom(kb.s0), xPercent: kb.x0, yPercent: kb.y0 },
+            { scale: Stage.capZoom(kb.s1), xPercent: kb.x1, yPercent: kb.y1, duration: segDur + xDur, ease: "none", force3D: true },
+            Math.max(0, idx * segDur - (idx > 0 ? xDur * 0.4 : 0))
+          );
+        } else {
+          lastImg = img;
+          lastKb = kb;
+        }
       }
 
       if (idx > 0) {
@@ -188,18 +198,47 @@ Stage.template({
 
     Stage.tl.fromTo(
       lowerThird,
-      { opacity: 0, y: 18 },
-      { opacity: 1, y: 0, duration: 0.78, ease: Stage.ease("editorial"), force3D: true },
-      0.14
+      { opacity: 0, y: 14 },
+      { opacity: 1, y: 0, duration: 0.65, ease: Stage.ease("editorial"), force3D: true },
+      0
     );
 
     const updateAtTime = (t) => {
-      const clampedT = Math.max(0, Math.min(totalDur - 0.001, Number(t) || 0));
+      const numT = Number(t) || 0;
+      const clampedT = Math.max(0, Math.min(totalDur - 0.001, numT));
       const activeShotIdx = Math.max(0, Math.min(count - 1, Math.floor(clampedT / segDur)));
       progSegs.forEach((seg, si) => {
         if (si === activeShotIdx) seg.classList.add("is-active");
         else seg.classList.remove("is-active");
       });
+
+      if (lastImg && lastKb) {
+        // Continuous, infinite organic movement for the final picture (or when teleprompter text continues)
+        // Never freezes static: gentle horizontal side-to-side sway, subtle vertical drift, and slow breathing zoom in/out
+        const tau = Math.max(0, numT - lastShotStart);
+        const progress = Math.min(1, tau / Math.max(0.1, segDur));
+        const easeP = 0.5 - 0.5 * Math.cos(progress * Math.PI);
+
+        const baseX = lastKb.x0 + (lastKb.x1 - lastKb.x0) * easeP;
+        const baseY = lastKb.y0 + (lastKb.y1 - lastKb.y0) * easeP;
+        const baseScale = lastKb.s0 + (lastKb.s1 - lastKb.s0) * easeP;
+
+        // Continuous harmonic breathing waves (coprime periods: ~14.9s sway, ~20.2s zoom, ~25.1s drift)
+        // Kept strictly within [1.012, 1.048] so edges never letterbox and zoom stays comfortably under 1.05
+        const breathX = 0.75 * Math.sin(tau * 0.42);
+        const breathY = 0.35 * Math.sin(tau * 0.25);
+        const breathScale = 0.016 * Math.sin(tau * 0.31);
+
+        const blendToCenter = Math.min(1, tau / Math.max(0.1, segDur));
+        const centerScale = baseScale + (1.028 - baseScale) * blendToCenter;
+
+        const curX = baseX + breathX;
+        const curY = baseY + breathY;
+        const curScale = Stage.capZoom(Math.max(1.012, Math.min(1.048, centerScale + breathScale)));
+
+        lastImg.style.transform = `translate3d(${curX.toFixed(3)}%, ${curY.toFixed(3)}%, 0) scale(${curScale.toFixed(5)})`;
+        lastImg.style.transformOrigin = "50% 50%";
+      }
     };
 
     updateAtTime(0);

@@ -563,6 +563,11 @@
 
     /* 1. soft-fade (classic default) */
     if (mode === "soft-fade") {
+      const isViralVideo = slide && (slide.template === "podcast_video" || slide.template === "podcast_reel");
+      if (isViralVideo) {
+        // Viral podcast cuts use clean cuts rather than theatrical black fadein curtains
+        return;
+      }
       const fade = document.createElement("div");
       fade.className = "fadein";
       stage.appendChild(fade);

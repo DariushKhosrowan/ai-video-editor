@@ -81,6 +81,11 @@ import {
 import {
   buildPdfFromJpegBuffers,
 } from "./lib/pdfExporter.js";
+import {
+  expandDeckWithAiImages,
+  extractVisualConcepts,
+  generateSlideAiImages,
+} from "./lib/aiImageGenerator.js";
 
 const BUILTIN_AUDIO_CACHE_DIR = path.join(os.tmpdir(), "khordegir-synth-audio");
 
@@ -636,6 +641,80 @@ app.get("/shared/studioPlaybackRecording.js", (req, res) => {
 
 app.get("/shared/aliveStudioTools.js", (req, res) => {
   res.sendFile(path.join(__dirname, "lib", "aliveStudioTools.js"));
+});
+
+app.get("/shared/aiImageGenerator.js", (req, res) => {
+  res.sendFile(path.join(__dirname, "lib", "aiImageGenerator.js"));
+});
+
+// AI Model Capabilities & Status
+app.get("/api/ai/capabilities", (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const hasGemini = Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY.trim());
+  res.json({
+    ok: true,
+    geminiAvailable: hasGemini,
+    localModelAvailable: true,
+    defaultModel: hasGemini ? "gemini" : "local",
+    models: [
+      { id: "local", nameFa: "مدل محلی (Local AI Model · آفلاین و فوری)", nameEn: "Local Documentary AI Model (100% Offline & Instant)" },
+      ...(hasGemini ? [{ id: "gemini", nameFa: "مدل ابری جمنای (Google Gemini Imagen 3)", nameEn: "Google Gemini Imagen 3.0" }] : []),
+    ],
+  });
+});
+
+// Generate AI B-Roll Images for a specific slide
+app.post("/api/projects/:name/slides/:index/generate-ai-images", express.json({ limit: "2mb" }), async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const projDir = resolveProjectDir(req.params.name, res);
+  if (!projDir) return;
+
+  const rawIdx = Number.parseInt(String(req.params.index), 10);
+  if (!Number.isFinite(rawIdx) || rawIdx < 0) {
+    return res.status(400).json({ error: "شماره اسلاید نامعتبر است" });
+  }
+
+  const body = req.body && typeof req.body === "object" ? req.body : {};
+  const count = body.count || 3;
+  const modelChoice = String(body.model || "local").toLowerCase();
+  const customPrompt = String(body.customPrompt || "").trim();
+
+  try {
+    const result = await generateSlideAiImages({
+      projectDir: projDir,
+      slideIndex: rawIdx,
+      count,
+      modelChoice,
+      customPrompt,
+    });
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ error: `خطا در تولید تصاویر هوش مصنوعی: ${err.message}` });
+  }
+});
+
+// Generate AI B-Roll across all long slides in the project
+app.post("/api/projects/:name/generate-deck-ai-images", express.json({ limit: "2mb" }), async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const projDir = resolveProjectDir(req.params.name, res);
+  if (!projDir) return;
+
+  const body = req.body && typeof req.body === "object" ? req.body : {};
+  const modelChoice = String(body.model || "local").toLowerCase();
+  const minSpeechWords = Math.max(5, Number(body.minSpeechWords) || 16);
+  const photosPerSlide = Math.max(1, Math.min(6, Number(body.photosPerSlide) || 3));
+
+  try {
+    const result = await expandDeckWithAiImages({
+      projectDir: projDir,
+      modelChoice,
+      minSpeechWords,
+      photosPerSlide,
+    });
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ error: `خطا در تولید زنجیره تصاویر پروژه: ${err.message}` });
+  }
 });
 
 // Project Intelligence, Pacing & Retention Report + YouTube Chapters API

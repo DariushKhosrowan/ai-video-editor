@@ -500,6 +500,39 @@
           <button id="btnAliveLuxuryPolish" type="button" class="btn btn-amber">✨ اعمال پکیج لوکس یوتیوبر روی کل پروژه</button>
         </div>
 
+        <div class="alive-tool-card alive-tool-hero" style="border-color: #f59e0b; background: radial-gradient(circle at top right, rgba(245, 158, 11, 0.08), transparent 70%);">
+          <div class="alive-tool-head">
+            <strong>🤖 موتور تولید تصاویر با هوش مصنوعی بر اساس متن پرامپتر</strong>
+            <span class="bilingual-sub">Local AI Picture Model &amp; Continuous B-Roll</span>
+          </div>
+          <p class="panel-hint">
+            تولید و الصاق تصاویر جدید و باکیفیت بر پایه متن گفتار هر اسلاید. با ساخت خودکار ۳ تا ۶ تصویر مرتبط، لیست تصاویر ویدیو در طول صحبت هرگز تمام نمی‌شود و تصویر تکراری یا خسته‌کننده نشان داده نخواهد شد.
+          </p>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:8px;">
+            <label style="display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--muted);">
+              <span style="font-weight:700;color:#e2e8f0;">موتور تصویرسازی:</span>
+              <select id="aliveAiModelSelect" class="select-ctrl" style="width:100%;">
+                <option value="local">مدل محلی (Local AI Model · سریع، آفلاین و رایگان)</option>
+                <option value="gemini">مدل ابری جمنای (Google Gemini Imagen 3)</option>
+              </select>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--muted);">
+              <span style="font-weight:700;color:#e2e8f0;">تعداد تصاویر متناسب با متن:</span>
+              <select id="aliveAiPhotoCountSelect" class="select-ctrl" style="width:100%;">
+                <option value="auto">متناسب با طول گفتار تله‌پرامپتر (Auto · پیشنهادی)</option>
+                <option value="3">۳ تصویر مرتبط در هر اسلاید</option>
+                <option value="4">۴ شات سینمایی (Quad B-Roll)</option>
+                <option value="6">۶ شات پیوسته برای صحبت‌های طولانی</option>
+              </select>
+            </label>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <button id="btnAliveGenerateCurrentSlideAi" type="button" class="btn btn-amber" style="width:100%;">✨ تولید تصاویر AI برای اسلاید فعلی</button>
+            <button id="btnAliveGenerateDeckAi" type="button" class="btn btn-primary" style="width:100%;">🤖 تولید زنجیره تصاویر AI برای تمام اسلایدهای پروژه</button>
+          </div>
+          <div id="aliveAiGenStatus" class="panel-hint" style="margin-top:6px;min-height:18px;color:#f59e0b;font-weight:500;"></div>
+        </div>
+
         <div class="alive-tool-card">
           <div class="alive-tool-head">
             <strong>🎬 ارتقای سینمایی آهسته و زنده</strong>

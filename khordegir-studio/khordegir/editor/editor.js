@@ -1605,6 +1605,84 @@ function renderContentTab(container, slide) {
   secMeta.appendChild(tip);
   container.appendChild(secMeta);
 
+  // AI B-Roll Generator Quick Panel for this slide
+  const secAiGen = document.createElement("div");
+  secAiGen.className = "inspector-section ai-broll-card";
+  secAiGen.innerHTML = `
+    <div class="section-title">
+      <span>🤖 تولید تصاویر مرتبط با هوش مصنوعی (AI B-Roll)</span>
+      <span class="bilingual-sub">Local Picture Model AI</span>
+    </div>
+    <p class="panel-hint" style="margin-bottom:8px;">
+      تصاویر مستند متناسب با متن پرامپتر این اسلاید تولید کنید تا نمایش تصویر هیچ‌گاه متوقف یا تکراری نشود.
+    </p>
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">
+      <select id="inspAiModelSel" class="select-ctrl" style="flex:1;min-width:130px;font-size:11px;">
+        <option value="local">مدل محلی (سریع و آفلاین)</option>
+        <option value="gemini">مدل ابری جمنای</option>
+      </select>
+      <select id="inspAiCountSel" class="select-ctrl" style="width:110px;font-size:11px;">
+        <option value="auto">تعداد خودکار</option>
+        <option value="2">۲ تصویر</option>
+        <option value="3" selected>۳ تصویر</option>
+        <option value="4">۴ تصویر</option>
+      </select>
+      <button id="btnInspGenerateAiImages" type="button" class="btn btn-sm btn-amber" style="flex:1;min-width:140px;">
+        ✨ تولید و الصاق تصاویر AI
+      </button>
+    </div>
+    <div id="inspAiGenStatus" class="panel-hint" style="min-height:16px;color:#f59e0b;font-size:11px;"></div>
+  `;
+
+  const btnAi = secAiGen.querySelector("#btnInspGenerateAiImages");
+  const modelSel = secAiGen.querySelector("#inspAiModelSel");
+  const countSel = secAiGen.querySelector("#inspAiCountSel");
+  const statDiv = secAiGen.querySelector("#inspAiGenStatus");
+  if (state.lastAiGenMsg && state.lastAiGenSlideIdx === state.activeIndex) {
+    statDiv.textContent = state.lastAiGenMsg;
+  }
+
+  btnAi?.addEventListener("click", async () => {
+    if (!state.projectName || state.activeIndex < 0) return;
+    btnAi.disabled = true;
+    btnAi.textContent = "⏳ در حال تولید...";
+    statDiv.textContent = "در حال پردازش و رندر تصاویر مستند با هوش مصنوعی...";
+
+    try {
+      const resp = await fetch(`/api/projects/${encodeURIComponent(state.projectName)}/slides/${state.activeIndex}/generate-ai-images`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: modelSel.value,
+          count: countSel.value,
+        }),
+      });
+      const res = await resp.json();
+      if (!resp.ok) throw new Error(res.error || "خطا در تولید تصاویر");
+
+      (res.generatedImages || []).forEach((g) => {
+        if (!state.images.includes(g.filename)) state.images.push(g.filename);
+      });
+
+      state.data.slides[state.activeIndex] = res.slide;
+      state.lastAiGenMsg = `✅ ${res.count} تصویر هوش مصنوعی با موفقیت تولید و الصاق شد.`;
+      state.lastAiGenSlideIdx = state.activeIndex;
+      setDirty(true);
+      renderSlidesList();
+      renderInspector();
+      reloadStage(true);
+      setStatus(`تصاویر هوش مصنوعی برای اسلاید ${state.activeIndex + 1} تولید و الصاق شد ✓`);
+    } catch (err) {
+      statDiv.textContent = `❌ خطا: ${err.message}`;
+      setStatus(`خطا: ${err.message}`);
+    } finally {
+      btnAi.disabled = false;
+      btnAi.textContent = "✨ تولید و الصاق تصاویر AI";
+    }
+  });
+
+  container.appendChild(secAiGen);
+
   // 2. Schema-driven fields
   const secFields = document.createElement("div");
   secFields.className = "inspector-section";
@@ -4259,6 +4337,11 @@ const aliveEls = {
   btnInsertEndScreen: document.getElementById("btnAliveInsertEndScreen"),
   btnToggleLowerThirds: document.getElementById("btnAliveToggleLowerThirds"),
   status: document.getElementById("aliveToolsStatus"),
+  aiModelSelect: document.getElementById("aliveAiModelSelect"),
+  aiPhotoCountSelect: document.getElementById("aliveAiPhotoCountSelect"),
+  btnGenerateCurrentSlideAi: document.getElementById("btnAliveGenerateCurrentSlideAi"),
+  btnGenerateDeckAi: document.getElementById("btnAliveGenerateDeckAi"),
+  aiGenStatus: document.getElementById("aliveAiGenStatus"),
   btnExportPdf: document.getElementById("btnAliveExportPdf"),
   btnOpenStoryboard: document.getElementById("btnAliveOpenStoryboard"),
   btnLaunchPresenter: document.getElementById("btnAliveLaunchPresenter"),
@@ -4425,6 +4508,88 @@ aliveEls.btnAutoIllustrate?.addEventListener("click", () => {
   reloadStage(true);
   if (aliveEls.status) aliveEls.status.textContent = `✅ تصاویر B-Roll به ${res.illustratedCount} اسلاید اضافه شد.`;
   setStatus(`تصاویر مستند B-Roll روی ${res.illustratedCount} اسلاید تنظیم شد ✓`);
+});
+
+aliveEls.btnGenerateCurrentSlideAi?.addEventListener("click", async () => {
+  if (!state.projectName || !state.data || state.activeIndex < 0) return;
+  const slide = activeSlide();
+  if (!slide) return;
+
+  const modelChoice = aliveEls.aiModelSelect?.value || "local";
+  const countChoice = aliveEls.aiPhotoCountSelect?.value || "auto";
+
+  if (aliveEls.aiGenStatus) aliveEls.aiGenStatus.textContent = "⏳ در حال استخراج مفاهیم و تولید تصاویر با هوش مصنوعی...";
+  aliveEls.btnGenerateCurrentSlideAi.disabled = true;
+
+  try {
+    const resp = await fetch(`/api/projects/${encodeURIComponent(state.projectName)}/slides/${state.activeIndex}/generate-ai-images`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: modelChoice,
+        count: countChoice,
+      }),
+    });
+    const res = await resp.json();
+    if (!resp.ok) throw new Error(res.error || "خطا در تولید تصاویر");
+
+    (res.generatedImages || []).forEach((g) => {
+      if (!state.images.includes(g.filename)) state.images.push(g.filename);
+    });
+
+    state.data.slides[state.activeIndex] = res.slide;
+    setDirty(true);
+    renderSlidesList();
+    renderInspector();
+    renderAliveReport();
+    reloadStage(true);
+
+    const msg = `✅ ${res.count} تصویر هوش مصنوعی با موفقیت تولید و به اسلاید ${state.activeIndex + 1} الصاق شد.`;
+    if (aliveEls.aiGenStatus) aliveEls.aiGenStatus.textContent = msg;
+    setStatus(msg);
+  } catch (err) {
+    const errText = `❌ خطا در تولید تصاویر: ${err.message}`;
+    if (aliveEls.aiGenStatus) aliveEls.aiGenStatus.textContent = errText;
+    setStatus(errText);
+  } finally {
+    aliveEls.btnGenerateCurrentSlideAi.disabled = false;
+  }
+});
+
+aliveEls.btnGenerateDeckAi?.addEventListener("click", async () => {
+  if (!state.projectName || !state.data) return;
+  const modelChoice = aliveEls.aiModelSelect?.value || "local";
+  const countChoice = aliveEls.aiPhotoCountSelect?.value || "3";
+  const countNum = countChoice === "auto" ? 3 : Number(countChoice) || 3;
+
+  if (aliveEls.aiGenStatus) aliveEls.aiGenStatus.textContent = "⏳ در حال تولید زنجیره تصاویر هوش مصنوعی برای تمام اسلایدهای پروژه...";
+  aliveEls.btnGenerateDeckAi.disabled = true;
+
+  try {
+    const resp = await fetch(`/api/projects/${encodeURIComponent(state.projectName)}/generate-deck-ai-images`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: modelChoice,
+        photosPerSlide: countNum,
+        minSpeechWords: 12,
+      }),
+    });
+    const res = await resp.json();
+    if (!resp.ok) throw new Error(res.error || "خطا در تولید تصاویر پروژه");
+
+    await loadProject(state.projectName);
+
+    const msg = `✅ ${res.totalImagesGenerated} تصویر جدید هوش مصنوعی برای ${res.affectedSlides} اسلاید ساخته و الصاق شد.`;
+    if (aliveEls.aiGenStatus) aliveEls.aiGenStatus.textContent = msg;
+    setStatus(msg);
+  } catch (err) {
+    const errText = `❌ خطا در پردازش پروژه: ${err.message}`;
+    if (aliveEls.aiGenStatus) aliveEls.aiGenStatus.textContent = errText;
+    setStatus(errText);
+  } finally {
+    aliveEls.btnGenerateDeckAi.disabled = false;
+  }
 });
 
 aliveEls.btnSyncSpeech?.addEventListener("click", () => {

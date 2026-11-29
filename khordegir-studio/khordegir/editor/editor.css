@@ -2482,6 +2482,19 @@ html, body {
   border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 
+/* AI B-Roll & Local Picture Model Inspector Card */
+.ai-broll-card {
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  background: radial-gradient(circle at top right, rgba(245, 158, 11, 0.09), rgba(15, 21, 36, 0.88) 60%);
+  border-radius: 12px;
+  padding: 11px 13px;
+  margin-bottom: 12px;
+}
+
+.ai-broll-card .section-title {
+  color: #fde68a;
+}
+
 
 
 
