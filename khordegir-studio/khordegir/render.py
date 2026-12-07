@@ -271,14 +271,24 @@ def _prepare_stage_slide(
         elif captions_mode == "ffmpeg":
             # Avoid double-burning captions when ffmpeg subtitles filter is active
             s.pop("captions", None)
-    for img_key in ("image", "src", "bg_image"):
-        path_key = f"_{img_key}_path"
-        if path_key in s and s[path_key]:
+    # Every resolved local image (`_<key>_path` written by project.py) becomes a file:// URI so the
+    # file:// stage can load it (bare names like "cafe.jpg" would otherwise resolve next to stage.html).
+    for path_key in [k for k in list(s.keys()) if k.startswith("_") and k.endswith("_path") and k not in ("_audio_path", "_srt_path")]:
+        img_key = path_key[1:-5]
+        if s.get(path_key) and isinstance(s.get(img_key), str):
             s[img_key] = Path(s[path_key]).as_uri()
-        elif isinstance(s.get(img_key), str) and s[img_key].startswith("/assets/"):
+    for img_key in ("image", "src", "bg_image", "photo"):
+        if isinstance(s.get(img_key), str) and s[img_key].startswith("/assets/"):
             cand = PKG_DIR / "assets" / s[img_key][len("/assets/"):]
             if cand.exists():
                 s[img_key] = cand.as_uri()
+    bg = s.get("background")
+    if isinstance(bg, dict) and bg.get("_image_path"):
+        bg["image"] = Path(bg["_image_path"]).as_uri()
+    for list_key in ("events", "cards"):
+        for item in s.get(list_key) or []:
+            if isinstance(item, dict) and item.get("_image_path"):
+                item["image"] = Path(item["_image_path"]).as_uri()
     return s
 
 
@@ -299,9 +309,13 @@ def render_project(
     shard: Optional[str] = None,
     frame_cache: bool = True,
     manifest_path: Optional[str | Path] = None,
+    presenter: Optional[str] = None,
 ) -> Dict[str, Any]:
-    """Render non-CAM slides to MP4, transparent WebM, ProRes 4444, or PNG sequence."""
-    proj = load_project(project_dir, auto_lipsync=True, fps=fps)
+    """Render non-CAM slides to MP4, transparent WebM, ProRes 4444, or PNG sequence.
+
+    ``presenter="hidden"`` (or ``presenter: hidden`` in video.yaml) renders every slide full-frame with no
+    camera box, and camera-only steps get a full-frame visual instead of being skipped."""
+    proj = load_project(project_dir, auto_lipsync=True, fps=fps, presenter=presenter)
     pdir = Path(proj["dir"])
     target_out = Path(out_dir) if out_dir else (pdir / "out")
     target_out.mkdir(parents=True, exist_ok=True)
@@ -355,6 +369,7 @@ def render_project(
     if dry_run:
         return {
             "project": proj["name"],
+            "presenter": proj.get("presenter"),
             "out_dir": str(target_out),
             "obs": obs_files,
             "jobs": jobs,
@@ -471,6 +486,7 @@ def render_project(
 
     return {
         "project": proj["name"],
+        "presenter": proj.get("presenter"),
         "out_dir": str(target_out),
         "obs": obs_files,
         "jobs": jobs,

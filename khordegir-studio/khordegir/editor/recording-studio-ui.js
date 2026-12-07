@@ -1512,7 +1512,9 @@ export function createRecordingStudioModal(opts = {}) {
       dom.camGuides?.classList.toggle("hidden", !st.camSafeGuides);
     });
     dom.captureMode?.addEventListener("change", () => {
-      const withVideo = dom.captureMode.value === "video";
+      // Presenter hidden ("hide me"): record voice only, never the camera.
+    const presenterHidden = typeof document !== "undefined" && document.body && document.body.classList.contains("presenter-hidden");
+    const withVideo = dom.captureMode.value === "video" && !presenterHidden;
       dom.camControls?.classList.toggle("hidden", !withVideo);
       dom.camWrap?.classList.toggle("hidden", !withVideo);
     });

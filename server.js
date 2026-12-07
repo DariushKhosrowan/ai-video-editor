@@ -639,6 +639,10 @@ app.put(
 );
 
 // Shared pure math & NLE timeline engines for browser ESM imports
+app.get("/shared/presenter.js", (req, res) => {
+  res.type("application/javascript").sendFile(path.join(__dirname, "lib", "presenter.js"));
+});
+
 app.get("/shared/curveMath.js", (req, res) => {
   res.sendFile(path.join(__dirname, "lib", "curveMath.js"));
 });
@@ -1079,6 +1083,7 @@ app.get("/api/projects/:name/steps", (req, res) => {
       theme: pr.theme || "khordegir-dark",
       livingStage: pr.livingStage || null,
       podcast: pr.podcast || null,
+      presenter: pr.presenter || "visible",
       slides: pr.slides || [],
       steps,
       warnings: pr.warnings,

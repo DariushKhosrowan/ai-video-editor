@@ -8,6 +8,7 @@
  *   4) Optional OBS WebSocket (port 4455) hardware sync + Offline OBS Package Export
  */
 import { OBS_SCENES, ObsWebSocketClient } from './obs-ws.js';
+import { effectiveLayout, resolvePresenter } from '/shared/presenter.js';
 import {
   TeleprompterController,
   VALID_VIEW_MODES,
@@ -175,6 +176,38 @@ let currentProjectName = '';
 let currentProjectTitle = '';
 let projectTheme = 'khordegir-dark';
 let projectSlides = [];
+/* Presenter visibility ("hide me"): project value from video.yaml `presenter:`; the console toggle is a
+   per-project session override (localStorage). Hidden = every step is a full-frame SLIDE: no webcam scene,
+   no slide+me split, no transparent overlay; the prompter and voice recording work as before. */
+let projectPresenter = 'visible';
+function presenterStorageKey() { return `khordegir.presenter.${currentProjectName || '_'}`; }
+function currentPresenterMode() {
+  let override = null;
+  try { override = localStorage.getItem(presenterStorageKey()); } catch {}
+  return resolvePresenter(projectPresenter, override);
+}
+function liveLayoutFor(layout) {
+  const mode = currentPresenterMode();
+  const lay = String(layout || 'SCAM').toUpperCase();
+  if (mode === 'hidden' && lay === 'OVERLAY') return 'SLIDE';
+  return effectiveLayout(lay, mode);
+}
+function applyPresenterUi() {
+  const hidden = currentPresenterMode() === 'hidden';
+  document.body.classList.toggle('presenter-hidden', hidden);
+  const chk = document.getElementById('chkHideMe');
+  if (chk) chk.checked = hidden;
+  for (const id of ['btnSceneScam', 'btnSceneCam', 'btnSceneOverlay']) {
+    const b = document.getElementById(id);
+    if (b) { b.disabled = hidden; b.title = hidden ? 'Presenter hidden (hide me) — camera layouts are off' : ''; }
+  }
+  const cap = document.getElementById('perfCaptureMode');
+  if (cap) {
+    const vOpt = cap.querySelector('option[value="video"]');
+    if (vOpt) vOpt.disabled = hidden;
+    if (hidden && cap.value === 'video') cap.value = 'audio';
+  }
+}
 let projectLivingStage = { bgStyle: 'studio-mix', intensity: 'podcast', microMotion: true };
 let projectPodcast = null;
 let fallbackBannerDismissed = false;
@@ -266,7 +299,7 @@ function resolveActiveSlideForStep(step) {
 
 function pushStepToLiveObs(step, overrideLayout = null) {
   if (!step || !currentProjectName) return;
-  const layout = String(overrideLayout || step.layoutKey || step.layout || 'SCAM').toUpperCase();
+  const layout = liveLayoutFor(overrideLayout || step.layoutKey || step.layout || 'SCAM');
   const resolved = resolveActiveSlideForStep(step);
   const slidePayload = resolved ? resolved.slide : null;
   const slideIndex = resolved ? resolved.slideIndex : 0;
@@ -280,6 +313,7 @@ function pushStepToLiveObs(step, overrideLayout = null) {
   if (mergedLiving.bgImage) mergedLiving.bgImage = resolveLiveImageUrl(mergedLiving.bgImage);
 
   if (slidePayload) {
+    slidePayload.presenter = currentPresenterMode();
     slidePayload._seed = `${currentProjectName}:live:${slideIndex + 1}`;
     slidePayload._num = slideIndex + 1;
     slidePayload.livingStage = mergedLiving;
@@ -296,6 +330,7 @@ function pushStepToLiveObs(step, overrideLayout = null) {
     currentStepIndex: prompter.currentIndex,
     currentSlideIndex: slideIndex,
     layout,
+    presenter: currentPresenterMode(),
     theme: projectTheme,
     activeSlide: slidePayload,
     livingStage: mergedLiving,
@@ -681,7 +716,7 @@ function renderPrompter() {
   els.btnNext.disabled = prompter.currentIndex >= total - 1;
   els.btnPrev.disabled = prompter.currentIndex <= 0;
 
-  const curLayout = String(step.layoutKey || step.layout || 'SCAM').toUpperCase();
+  const curLayout = liveLayoutFor(step.layoutKey || step.layout || 'SCAM');
   for (const btn of [els.btnSceneSlide, els.btnSceneScam, els.btnSceneCam, els.btnSceneOverlay]) {
     if (btn) btn.classList.toggle('active', btn.dataset.layout === curLayout);
   }
@@ -836,7 +871,7 @@ async function syncObsToStep(step, direction = 'jump') {
   try {
     if (direction === 'next') await obs.triggerHotkey('hs_next');
     else if (direction === 'prev') await obs.triggerHotkey('hs_prev');
-    const layoutKey = step.layoutKey || step.layout || 'SCAM';
+    const layoutKey = liveLayoutFor(step.layoutKey || step.layout || 'SCAM');
     await obs.switchLayoutScene(layoutKey);
     if (step.slide > 0 && els.slidesDirInput.value.trim()) {
       await obs.setSlideImage(resolveSlideFilePath(step.slide));
@@ -935,6 +970,8 @@ async function loadProjectSteps(name, { preserveIndex = false, initialStep = nul
     floatSeed: 0,
   };
   projectPodcast = payload.podcast || null;
+  projectPresenter = payload.presenter || 'visible';
+  applyPresenterUi();
 
   els.projectSelect.value = currentProjectName;
   els.projectSubtitle.textContent = `${currentProjectTitle} · ${toPersianDigits((payload.steps || []).length)} مرحله`;
@@ -1353,10 +1390,26 @@ function wireEvents() {
     } catch {}
   };
 
+  // Presenter "hide me" toggle: session override per project (video.yaml `presenter:` is the default).
+  const chkHideMe = document.getElementById('chkHideMe');
+  if (chkHideMe) {
+    chkHideMe.onchange = () => {
+      try { localStorage.setItem(presenterStorageKey(), chkHideMe.checked ? 'hidden' : 'visible'); } catch {}
+      applyPresenterUi();
+      sendLiveCommand('presenter:set', { presenter: currentPresenterMode() });
+      const st = prompter.currentStep();
+      if (st) pushStepToLiveObs(st);
+      if (obs.getSnapshot().status === 'connected' && st) {
+        void obs.switchLayoutScene(liveLayoutFor(st.layoutKey || st.layout || 'SCAM')).catch(() => {});
+      }
+      renderPrompter();
+    };
+  }
+
   // Layout buttons ALWAYS switch live /obs-stage/ AND optional OBS WebSocket
   for (const btn of [els.btnSceneSlide, els.btnSceneScam, els.btnSceneCam, els.btnSceneOverlay]) {
     btn.onclick = () => {
-      const lay = btn.dataset.layout;
+      const lay = liveLayoutFor(btn.dataset.layout);
       if (lay === 'OVERLAY') {
         liveUrlTransparent = true;
         refreshObsSourceUrlUi();

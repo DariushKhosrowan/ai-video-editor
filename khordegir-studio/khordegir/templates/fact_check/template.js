@@ -19,8 +19,8 @@ Stage.template({
     const vSpec = VERDICTS[vKey] || VERDICTS.false;
 
     // Header eyebrow
-    const ey = A.text(A.root, s.eyebrow || "راستی‌آزمایی", "eyebrow", "abs", {
-      right: padX, top: topY, color: A.color("accent"), fontSize: "30px",
+    const ey = A.text(A.root, s.eyebrow || (A.ltr ? "FACT CHECK" : "راستی‌آزمایی"), "eyebrow", "abs", {
+      [A.ltr ? "left" : "right"]: A.ltr ? leftEdge : padX, top: topY, color: A.color("accent"), fontSize: "30px",
     });
     A.field("eyebrow", ey);
     A.enter(ey, "eyebrow");
@@ -47,7 +47,7 @@ Stage.template({
       borderBottom: `1px solid ${isLight ? "rgba(0,0,0,0.10)" : "rgba(255,255,255,0.10)"}`,
       paddingBottom: "14px",
     });
-    A.text(claimHead, "ادعای مطرح‌شده", "caption", "", { color: col.muted, fontWeight: 700, fontSize: "26px" });
+    A.text(claimHead, s.claim_label || (A.ltr ? "THE CLAIM" : "ادعای مطرح‌شده"), "caption", "", { color: col.muted, fontWeight: 700, fontSize: "26px" });
 
     const claimText = A.text(claimCard, s.claim || "", "h1", "", {
       fontSize: asp.isPortrait ? "48px" : "54px", lineHeight: 1.42,
@@ -68,10 +68,10 @@ Stage.template({
       transform: "rotate(-3deg)",
     });
     const stampFa = A.el("span", "", stampWrap, { fontSize: asp.isPortrait ? "46px" : "52px", fontWeight: 900 });
-    stampFa.textContent = s.verdict_label || vSpec.text;
+    stampFa.textContent = s.verdict_label || (A.ltr ? vSpec.en : vSpec.text);
     A.field("verdict_label", stampFa);
     const stampEn = A.el("span", "", stampWrap, { fontSize: "22px", fontWeight: 800, opacity: 0.8, letterSpacing: "0.08em", direction: "ltr" });
-    stampEn.textContent = vSpec.en;
+    stampEn.textContent = A.ltr ? "" : vSpec.en;
     A.field("verdict", stampWrap);
 
     A.enter(claimCard, "card", 0, 0, { ease: "vox" });
@@ -89,7 +89,7 @@ Stage.template({
       display: "flex", flexDirection: "column", justifyContent: "center", gap: "20px",
       borderColor: vSpec.color,
     });
-    const evTag = A.text(evCard, "سند و شواهد تحریریه", "eyebrow", "", { color: vSpec.color, fontSize: "28px" });
+    const evTag = A.text(evCard, s.evidence_label || (A.ltr ? "THE EVIDENCE" : "سند و شواهد تحریریه"), "eyebrow", "", { color: vSpec.color, fontSize: "28px" });
     A.enter(evTag, "eyebrow", 0, 0.35);
 
     const rule = A.el("div", "rule", evCard, { width: "110px", height: "5px", background: vSpec.color, transformOrigin: "100% 50%" });

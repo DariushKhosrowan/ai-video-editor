@@ -22,6 +22,8 @@ from .mascot_lipsync import (
     write_prosody_track,
     write_viseme_track,
 )
+from .lint import format_issue, lint_video
+from .presenter import PRESENTER_VALUES
 from .puppet_schema import normalize_puppet_config
 from .render import SUPPORTED_OUTPUT_FORMATS, render_project
 from .rig_importer import import_svg_rig_file
@@ -110,6 +112,19 @@ def build_parser() -> argparse.ArgumentParser:
     p_bench.add_argument("--duration", type=float, default=4.0, help="Synthetic audio length in seconds (default: 4.0)")
     p_bench.add_argument("--fps", type=int, default=60, help="Target FPS (default: 60)")
 
+    p_lint = sub.add_parser("lint", help="Check a video.yaml project (templates, fields, images, markup, layouts) before building")
+    p_lint.add_argument("folder", help="Project directory containing video.yaml")
+    p_lint.add_argument("--strict", action="store_true", help="Treat WARN as failure too")
+
+    p_st = sub.add_parser("stills", help="Fast review: one settled PNG/JPEG per slide + contact-sheet.png + slides.pdf + layout QA report")
+    p_st.add_argument("project", help="Project directory containing video.yaml")
+    p_st.add_argument("-o", "--out", help="Output directory (default: <project>/out/stills)")
+    p_st.add_argument("--presenter", choices=PRESENTER_VALUES, default=None, help="Override video.yaml presenter: visible | hidden (hide me: no camera box anywhere)")
+    p_st.add_argument("--slide", default="", help="Comma-separated 1-based slide indices")
+    p_st.add_argument("--png", action="store_true", help="Save PNG stills instead of JPEG")
+    p_st.add_argument("--no-pdf", action="store_true", help="Skip slides.pdf")
+    p_st.add_argument("--columns", type=int, default=6, help="Contact sheet columns (default 6)")
+
     for cmd_name in ("build", "render"):
         p_r = sub.add_parser(cmd_name, help="Build/render a video.yaml project across 16:9, 9:16, and/or 1:1 (render-farm ready)")
         p_r.add_argument("project", help="Path to project directory containing video.yaml")
@@ -127,6 +142,9 @@ def build_parser() -> argparse.ArgumentParser:
         p_r.add_argument("--no-frame-cache", action="store_true", help="Disable static-frame render cache")
         p_r.add_argument("--manifest", help="Optional path to write deterministic JSON render-farm manifest")
         p_r.add_argument("--dry-run", action="store_true", help="Plan outputs and OBS bundle without launching Chromium")
+        p_r.add_argument("--presenter", choices=PRESENTER_VALUES, default=None, help="Override video.yaml presenter: visible (default) | hidden = hide me: no PiP/split/webcam layer, full-frame visuals")
+        p_r.add_argument("--skip-lint", action="store_true", help="Do not run lint before building")
+        p_r.add_argument("--force", action="store_true", help="Build even when lint reports errors")
 
     return parser
 
@@ -139,6 +157,22 @@ def _load_optional_json(path_str: Optional[str]) -> Optional[dict]:
         return None
     data = json.loads(p.read_text(encoding="utf-8"))
     return data if isinstance(data, dict) else None
+
+
+def _lint_gate(args: argparse.Namespace) -> bool:
+    """Run lint before build/render. Returns True when the build may continue."""
+    if getattr(args, "skip_lint", False):
+        return True
+    folder = getattr(args, "folder", None) or getattr(args, "project", None)
+    issues = lint_video(folder)
+    errors = [i for i in issues if i[1] == "ERROR"]
+    for n, lvl, msg in issues:
+        if lvl == "ERROR":
+            print(format_issue(n, lvl, msg), file=sys.stderr)
+    if errors and not getattr(args, "force", False):
+        print(f"lint: {len(errors)} error(s) — fix them or pass --force", file=sys.stderr)
+        return False
+    return True
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -205,7 +239,32 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0
 
+    if args.command == "lint":
+        issues = lint_video(args.folder)
+        for n, lvl, msg in issues:
+            print(format_issue(n, lvl, msg))
+        n_err = sum(1 for i in issues if i[1] == "ERROR")
+        n_warn = sum(1 for i in issues if i[1] == "WARN")
+        print(f"lint: {n_err} error(s), {n_warn} warning(s), {len(issues) - n_err - n_warn} info")
+        return 1 if n_err or (args.strict and n_warn) else 0
+
+    if args.command == "stills":
+        from .stills import render_stills
+        slide_filter = [int(x.strip()) for x in args.slide.split(",") if x.strip()] if args.slide else None
+        res = render_stills(
+            args.project, out_dir=args.out, presenter=args.presenter, slide_filter=slide_filter,
+            image_format="png" if args.png else "jpg", pdf=not args.no_pdf, columns=args.columns,
+        )
+        flagged = [r for r in res["report"] if r["overflow"] or r["offstage"] or r["brokenImages"] or r["cam"]]
+        print(json.dumps({k: res.get(k) for k in ("project", "presenter", "out_dir", "contact_sheet", "pdf")}, ensure_ascii=False, indent=2))
+        print(f"stills: {len(res['stills'])} slide(s), {len(flagged)} flagged by QA (see stills_report.json)")
+        for r in flagged:
+            print(f"  slide {r['slide']:02d} {r['template']}: overflow={r['overflow'][:2]} offstage={r['offstage'][:2]} broken={r['brokenImages'][:1]} cam={r['cam'][:1]}")
+        return 0
+
     if args.command in ("build", "render"):
+        if not args.dry_run and not _lint_gate(args):
+            return 1
         fmts = [x.strip() for x in args.formats.split(",") if x.strip()] if args.formats else None
         slide_filter = [int(x.strip()) for x in args.slide.split(",") if x.strip()] if args.slide else None
         res = render_project(
@@ -224,9 +283,11 @@ def main(argv: Optional[List[str]] = None) -> int:
             shard=args.shard,
             frame_cache=not args.no_frame_cache,
             manifest_path=args.manifest,
+            presenter=args.presenter,
         )
         print(json.dumps({
             "project": res["project"],
+            "presenter": res.get("presenter"),
             "jobs": len(res["jobs"]),
             "output_format": args.format_type,
             "transparent": args.transparent,

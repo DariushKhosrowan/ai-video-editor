@@ -105,7 +105,9 @@ Stage.template({
       const sub = A.text(wrap, s.subtext, "body", "", {
         color: isLight ? "rgba(15,23,42,0.76)" : "rgba(226,232,240,0.88)",
         fontSize: asp.isPortrait ? "30px" : (hasPhoto ? "28px" : "32px"),
-        maxWidth: hasPhoto ? "98%" : "84%",
+        // centered: let the subtext be wider than a short hero line (no "Two quiet / words." wraps)
+        maxWidth: hasPhoto ? "98%" : (centered ? "1100px" : "84%"),
+        width: centered ? "max-content" : undefined,
         textShadow: hasBgMedia && !isLight ? "0 4px 18px rgba(0,0,0,0.72)" : undefined,
       });
       A.field("subtext", sub);

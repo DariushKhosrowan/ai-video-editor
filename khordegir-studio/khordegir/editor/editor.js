@@ -116,6 +116,7 @@ const els = {
   statusText: document.getElementById("statusText"),
   projectSelect: document.getElementById("projectSelect"),
   themeSelect: document.getElementById("themeSelect"),
+  presenterSelect: document.getElementById("presenterSelect"),
   btnNewProject: document.getElementById("btnNewProject"),
   btnImportProject: document.getElementById("btnImportProject"),
   btnProjectStyle: document.getElementById("btnProjectStyle"),
@@ -264,6 +265,7 @@ function applySerializedSnapshot(raw) {
   state.lastSnapshot = raw;
   setDirty(true, false);
   els.themeSelect.value = state.data.theme || "khordegir-dark";
+  syncPresenterSelect();
   renderSlidesList();
   renderInspector();
   reloadStage(true);
@@ -370,7 +372,7 @@ function buildStagePayload(slide, idx) {
       "camera", "cameraConfig", "ambience", "particles", "weather",
       "reading_bar", "bg_dim", "bg_blur", "broll_style",
       "film_grain", "luxury_sheen", "chapter_bar", "lower_third", "lowerThird", "podcast",
-      "hide_captions", "hideCaptions",
+      "hide_captions", "hideCaptions", "presenter",
       "logo", "logo_motion", "logo_position", "logo_text", "livingStage", "motionCurve", "puppet",
     ].forEach((k) => {
       if (state.data[k] !== undefined && copy[k] === undefined) {
@@ -588,7 +590,8 @@ function reloadStage(autoPlay = true, atSec = null) {
     theme: resolvedThemeName(),
     format: fmt,
     fps: effectiveFps,
-    camGuide: els.chkCamGuide.checked,
+    camGuide: els.chkCamGuide.checked && !isPresenterHidden(),
+    presenter: currentPresenter(),
     liveLoop: state.livingLoop,
     sfxMuted: state.sfxMuted,
     sfxVolume: state.sfxVolume,
@@ -653,7 +656,7 @@ async function sendActiveSlideToLiveObs() {
         type: "stage:sync",
         payload: {
           currentSlideIndex: state.activeIndex,
-          layout: String(slide.layout || "SCAM").toUpperCase(),
+          layout: isPresenterHidden() ? "SLIDE" : String(slide.layout || "SCAM").toUpperCase(),
           theme: resolvedThemeName(),
           activeSlide: payload,
           livingStage: slide.livingStage || state.data?.livingStage || undefined,
@@ -3283,6 +3286,7 @@ async function openProject(name) {
   updateUndoButtons();
 
   els.themeSelect.value = state.data.theme || "khordegir-dark";
+  syncPresenterSelect();
   els.linkObs.href = `/obs/?project=${encodeURIComponent(name)}`;
   state.recManifest = null;
   setDirty(false, false);
@@ -3369,6 +3373,31 @@ els.themeSelect.addEventListener("change", () => {
   setDirty(true);
   reloadStage(true);
 });
+
+/* Presenter visibility ("hide me"): one project-wide switch saved as `presenter:` in video.yaml.
+   hidden = no camera box / PiP / split-screen on any slide (SCAM and CAM render full-frame). */
+function currentPresenter() {
+  const PRESENTER_HIDDEN_WORDS = ["hidden", "hide", "hide-me", "hide_me", "off", "none", "no", "false", "0", "voice", "voice-only", "audio", "audio-only", "مخفی", "پنهان"];
+  const v = state.data ? state.data.presenter : undefined;
+  if (v === false) return "hidden";
+  return PRESENTER_HIDDEN_WORDS.includes(String(v ?? "").trim().toLowerCase()) ? "hidden" : "visible";
+}
+function isPresenterHidden() { return currentPresenter() === "hidden"; }
+function syncPresenterSelect() {
+  if (!els.presenterSelect) return;
+  els.presenterSelect.value = currentPresenter();
+  document.body.classList.toggle("presenter-hidden", isPresenterHidden());
+}
+if (els.presenterSelect) {
+  els.presenterSelect.addEventListener("change", () => {
+    if (!state.data) return;
+    if (els.presenterSelect.value === "hidden") state.data.presenter = "hidden";
+    else delete state.data.presenter;
+    syncPresenterSelect();
+    setDirty(true);
+    reloadStage(true);
+  });
+}
 
 els.btnUndo.addEventListener("click", undo);
 els.btnRedo.addEventListener("click", redo);
@@ -5706,6 +5735,7 @@ function loadPresenterSlide(idx) {
       theme: resolvedThemeName(),
       format: activeFormat(),
       camGuide: false,
+      presenter: currentPresenter(),
       liveLoop: true,
       sfxMuted: state.sfxMuted,
       sfxVolume: state.sfxVolume,

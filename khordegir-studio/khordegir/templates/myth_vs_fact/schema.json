@@ -16,7 +16,7 @@
     { "key": "b_image", "label": "عکس سمت واقعیت (اختیاری)", "type": "image", "editable": true },
     { "key": "highlight_phrase", "label": "عبارت هایلایت در واقعیت", "type": "text", "editable": true },
     { "key": "verdict", "label": "جمع‌بندی پایین (اختیاری)", "type": "text", "editable": true },
-    { "key": "source", "label": "منبع / پانویس", "type": "text", "editable": true }
+    { "key": "source", "label": "منبع / پانویس", "type": "text" }
   ],
   "example": {
     "eyebrow": "THE MIND GAP",

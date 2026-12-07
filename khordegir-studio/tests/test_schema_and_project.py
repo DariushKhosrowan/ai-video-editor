@@ -122,11 +122,11 @@ class TestSchemaAndProject(unittest.TestCase):
             "editor/index.html",
         ):
             html = (PKG_DIR / html_rel).read_text(encoding="utf-8")
-            mt_m = re.search(r'src="[^"]*motion-tokens\.js"', html)
+            mt_m = re.search(r'src="[^"]*motion-tokens\.js(?:\?[^"]*)?"', html)
             self.assertIsNotNone(mt_m, f"{html_rel} missing motion-tokens.js")
             assert mt_m is not None
             for target in ("core.js", "fx.js"):
-                tm = re.search(rf'src="[^"]*(?:^|/|"){re.escape(target)}"', html)
+                tm = re.search(rf'src="(?:[^"]*/)?{re.escape(target)}(?:\?[^"]*)?"', html)
                 if tm:
                     self.assertLess(mt_m.start(), tm.start(), f"motion-tokens.js must load before {target} in {html_rel}")
 
