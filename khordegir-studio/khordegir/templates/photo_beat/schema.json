@@ -1,0 +1,91 @@
+{
+  "name": "photo_beat",
+  "label": "تک‌تصویر سینمایی ۵ ثانیه‌ای (1 Photo Beat · بدون شلوغی اسلاید)",
+  "description": "یک تصویر تمام‌صفحه سینمایی با حرکت زنده (زوم / پن) و بدون هیچ قاب یا عنصر پاورپوینتی؛ متن کوتاه و خاص با فونت یوتیوبرهای وایرال فقط روی صحنه‌های انتخابی.",
+  "aliases": [
+    "photo-beat",
+    "beat",
+    "cinema-beat",
+    "تک‌تصویر",
+    "شات سینمایی"
+  ],
+  "category": "پادکست",
+  "order": 2,
+  "version": 1,
+  "fields": [
+    {
+      "key": "photo",
+      "label": "تصویر تمام‌صفحه (Single Photo)",
+      "type": "image",
+      "required": true,
+      "editable": true
+    },
+    {
+      "key": "motion",
+      "label": "حرکت سینمایی دوربین (Camera Motion)",
+      "type": "select",
+      "options": [
+        ["zoom-in", "زوم نرم به داخل (Slow Zoom In)"],
+        ["zoom-out", "زوم نرم به بیرون (Slow Zoom Out)"],
+        ["pan-right", "لغزش آرام به راست (Pan Right)"],
+        ["pan-left", "لغزش آرام به چپ (Pan Left)"],
+        ["drift-up", "حرکت آرام رو به بالا (Crane Drift)"],
+        ["static", "ثابت (Static)"]
+      ],
+      "default": "zoom-in",
+      "editable": false
+    },
+    {
+      "key": "text",
+      "label": "متن کوتاه و خاص روی تصویر (خالی = تصویر خالص بدون متن · ۲ تا ۵ کلمه)",
+      "type": "text",
+      "editable": true
+    },
+    {
+      "key": "font_style",
+      "label": "فونت وایرال یوتیوب (Viral YouTuber Font)",
+      "type": "select",
+      "options": [
+        ["viral-sans", "وایرال بولد (Montserrat Black · مثل Ali Abdaal / MrBeast)"],
+        ["cinema-impact", "کوبنده سینمایی (Anton / Bebas · مثل MagnatesMedia / Fern)"],
+        ["editorial-essay", "ادیتوریال مستند (Jakarta + Instrument Serif · مثل Johnny Harris)"]
+      ],
+      "default": "viral-sans",
+      "editable": false
+    },
+    {
+      "key": "text_position",
+      "label": "جایگاه متن کوتاه",
+      "type": "select",
+      "options": [
+        ["lower", "پایین سینمایی (Lower Cinema)"],
+        ["center", "وسط تصویر (Center Viral Punch)"]
+      ],
+      "default": "lower",
+      "editable": false
+    },
+    {
+      "key": "stat_value",
+      "label": "عدد آماری شمارشی (اختیاری، مثلاً 77%)",
+      "type": "text",
+      "editable": true
+    },
+    {
+      "key": "stat_label",
+      "label": "برچسب کوتاه کنار عدد (اختیاری)",
+      "type": "text",
+      "editable": true
+    }
+  ],
+  "example": {
+    "template": "photo_beat",
+    "layout": "SCAM",
+    "duration": 5,
+    "photo": "/assets/cafe-friends.jpg",
+    "motion": "zoom-in",
+    "font_style": "viral-sans",
+    "text_position": "lower",
+    "text": "\"I'm Good, *Thanks.*\"",
+    "say": "Picture four friends at a café table. Someone lifts a phone to film for social media."
+  }
+}

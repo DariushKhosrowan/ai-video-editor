@@ -91,6 +91,7 @@ import {
   VISUAL_STYLE_PRESETS,
   buildFullPhotoGuideMarkdown,
   buildMasterPrompt,
+  buildTemplateCodeSpec,
   extractDeckPhotoItems,
   extractYamlFromAiResponse,
   groupPhotoPrompts,
@@ -382,8 +383,13 @@ app.post("/api/projects", express.json({ limit: "1mb" }), (req, res) => {
 app.get("/api/project-template/base", (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   const lang = String(req.query.lang || "en").toLowerCase() === "fa" ? "fa" : "en";
-  const yamlText = generateBaseProjectTemplate({ lang });
-  const filename = lang === "fa" ? "khordegir-base-template-fa.video.yaml" : "khordegir-base-template-en.video.yaml";
+  const mode = String(req.query.mode || "").toLowerCase();
+  const yamlText = mode === "viral_podcast" || mode === "photo_beat"
+    ? buildTemplateCodeSpec({ language: lang, deckMode: mode })
+    : generateBaseProjectTemplate({ lang });
+  const filename = mode === "viral_podcast" || mode === "photo_beat"
+    ? `khordegir-${mode}-template-${lang}.video.yaml`
+    : (lang === "fa" ? "khordegir-base-template-fa.video.yaml" : "khordegir-base-template-en.video.yaml");
   if (String(req.query.download || "") === "1") {
     res.setHeader("Content-Type", "application/x-yaml; charset=utf-8");
     res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
@@ -669,9 +675,10 @@ app.get("/shared/beatSplitter.js", (req, res) => {
 app.post("/api/ai-master-prompt/generate", express.json({ limit: "2mb" }), (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   const body = (req.body && typeof req.body === "object") ? req.body : {};
-  const prompt = buildMasterPrompt({
+  const promptOpts = {
     language: body.language,
     deckMode: body.deckMode,
+    imageOutputMode: body.imageOutputMode,
     visualStyle: body.visualStyle,
     slideCount: body.slideCount,
     photosPerSlide: body.photosPerSlide,
@@ -680,10 +687,13 @@ app.post("/api/ai-master-prompt/generate", express.json({ limit: "2mb" }), (req,
     topicOrScript: body.topicOrScript,
     hostName: body.hostName,
     showName: body.showName,
-  });
+  };
+  const prompt = buildMasterPrompt(promptOpts);
+  const templateCode = buildTemplateCodeSpec(promptOpts);
   res.json({
     ok: true,
     prompt,
+    templateCode,
     styles: Object.values(VISUAL_STYLE_PRESETS).map((s) => ({
       id: s.id,
       label: s.label,
@@ -721,6 +731,7 @@ app.post("/api/projects/:name/split-photo-beats", express.json({ limit: "5mb" })
     targetSec: Number(body.targetSec) || 5,
     wpm: Number(body.wpm) || 145,
     fontStyle: String(body.fontStyle || "viral-sans"),
+    template: String(body.template || "viral_podcast"),
     keepEndSlide: body.keepEndSlide !== false,
   });
 
@@ -2614,6 +2625,9 @@ app.use((err, req, res, next) => {
 app.use((req, res) => {
   res.status(404).json({ error: "Not found" });
 });
+
+httpServer.keepAliveTimeout = 65000;
+httpServer.headersTimeout = 66000;
 
 httpServer.listen(PORT, HOST, () => {
   console.log(`Khordegir Studio server listening on http://${HOST}:${PORT}/editor/`);

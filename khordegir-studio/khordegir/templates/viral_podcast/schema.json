@@ -1,0 +1,122 @@
+{
+  "name": "viral_podcast",
+  "label": "پادکست وایرال یوتیوب — تک‌تصویر ۵ ثانیه‌ای (Viral Podcast Beat)",
+  "description": "قالب اختصاصی یوتیوبرهای وایرال: هر اسلاید دقیقاً یک عکس تمام‌صفحه متناسب با تله‌پرامپتر (~۵ ثانیه)، حرکت دوربین پیوسته، بدون هیچ قاب پاورپوینتی، و متن کوتاه انتخابی با فونت‌های وایرال.",
+  "aliases": [
+    "viral-podcast",
+    "youtuber-beat",
+    "youtube-viral",
+    "پادکست وایرال",
+    "ویدیوی وایرال"
+  ],
+  "category": "پادکست",
+  "order": 1,
+  "version": 1,
+  "fields": [
+    {
+      "key": "photo",
+      "label": "تصویر تمام‌صفحه این صحنه (Single Teleprompter Photo)",
+      "type": "image",
+      "required": true,
+      "editable": true
+    },
+    {
+      "key": "visual_look",
+      "label": "سبک جلوه وایرال (Viral Visual Look)",
+      "type": "select",
+      "options": [
+        ["pure-cinema", "سینمایی تمیز و زنده (Pure Animated Photo)"],
+        ["warm-essay", "گرمای مستند یوتیوب (Warm Essay Grade)"],
+        ["noir-doc", "کنتراست عمیق کارآگاهی (Dark Docu Contrast)"],
+        ["vibrant-hook", "رنگ زنده قلاب وایرال (Crisp Viral Color)"]
+      ],
+      "default": "pure-cinema",
+      "editable": false
+    },
+    {
+      "key": "motion",
+      "label": "حرکت پیوسته دوربین (Continuous Camera Motion)",
+      "type": "select",
+      "options": [
+        ["zoom-in", "زوم نرم به داخل (Slow Zoom In)"],
+        ["zoom-out", "زوم نرم به بیرون (Slow Zoom Out)"],
+        ["pan-right", "لغزش آرام به راست (Pan Right)"],
+        ["pan-left", "لغزش آرام به چپ (Pan Left)"],
+        ["drift-up", "صعود نرم سینمایی (Crane Drift Up)"],
+        ["push-drift", "زوم و لغزش مورب (Diagonal Push)"],
+        ["static", "ثابت (Static)"]
+      ],
+      "default": "zoom-in",
+      "editable": false
+    },
+    {
+      "key": "font_style",
+      "label": "فونت یوتیوبرهای وایرال (Viral Font)",
+      "type": "select",
+      "options": [
+        ["viral-sans", "Montserrat Black (Ali Abdaal / MrBeast)"],
+        ["cinema-impact", "Anton / Bebas Neue (MagnatesMedia / Fern)"],
+        ["editorial-essay", "Jakarta + Instrument Serif (Johnny Harris / Vox)"],
+        ["documentary-clean", "Plus Jakarta Sans (Cleo / Modern Essay)"]
+      ],
+      "default": "viral-sans",
+      "editable": false
+    },
+    {
+      "key": "text",
+      "label": "متن کوتاه ۲ تا ۵ کلمه‌ای (خالی = تصویر کاملاً تمیز بدون متن)",
+      "type": "text",
+      "editable": true
+    },
+    {
+      "key": "text_position",
+      "label": "موقعیت متن انتخابی",
+      "type": "select",
+      "options": [
+        ["lower", "پایین سینمایی (Lower Punch)"],
+        ["center", "مرکز تصویر (Center Viral Hook)"],
+        ["upper-side", "بالا کنار دوربین (Upper Focal)"]
+      ],
+      "default": "lower",
+      "editable": false
+    },
+    {
+      "key": "stat_value",
+      "label": "عدد آماری شمارشی (اختیاری، مثل 77%)",
+      "type": "text",
+      "editable": true
+    },
+    {
+      "key": "stat_label",
+      "label": "توضیح خیلی کوتاه کنار عدد (اختیاری)",
+      "type": "text",
+      "editable": true
+    },
+    {
+      "key": "prompt",
+      "label": "پرامپت AI ساخت تصویر بر پایه تله‌پرامپتر (AI Photo Prompt)",
+      "type": "textarea",
+      "editable": true
+    },
+    {
+      "key": "search",
+      "label": "کلیدواژه جستجوی عکس استاک (Stock Search Keywords)",
+      "type": "text",
+      "editable": true
+    }
+  ],
+  "example": {
+    "template": "viral_podcast",
+    "layout": "SCAM",
+    "duration": 5,
+    "photo": "/assets/cafe-friends.jpg",
+    "visual_look": "warm-essay",
+    "motion": "zoom-in",
+    "font_style": "viral-sans",
+    "text_position": "lower",
+    "text": "\"I'm Good, *Thanks.*\"",
+    "prompt": "Four friends laughing at a warm sunlit café table while someone holds up a smartphone to record, 35mm documentary still, zero text",
+    "search": "friends cafe table laughing smartphone",
+    "say": "Picture four friends at a café table when someone lifts a phone to film."
+  }
+}

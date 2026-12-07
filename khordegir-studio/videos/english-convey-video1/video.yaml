@@ -6,15 +6,13 @@ motionPace: slow-step
 transition: soft-fade
 camera: live-filming
 particles: studio-dust
-reading_bar: true
-film_grain: true
-luxury_sheen: true
-chapter_bar: true
+reading_bar: false
+film_grain: false
+luxury_sheen: false
+chapter_bar: false
 bg_dim: 0.22
 bg_blur: 0
 duration: 16
-logo_text: ENGLISH CONVEY PODCAST
-logo_position: top-right
 hide_captions: true
 livingStage:
   bgStyle: dreamy-bokeh
@@ -53,723 +51,2231 @@ copy:
   - mp4
   - png
   - prompter
+shot_text_mode: selective
 slides:
-  - template: podcast_reel
-    eyebrow: 01 · FIVE SECONDS OF TENSION
-    chapter_title: Part 1 · Five Seconds of Tension
-    title: '"I''m Good, *Thanks.*"'
-    subtitle: 3 friends filming · 1 quiet refusal
-    reel_style: filmstrip-slide
-    photo1: cafe-friends.jpg
-    caption1: Warm café table with four friends laughing over coffee and pastries
-    photo2: phone-group-chat.jpg
-    caption2: Someone lifts a phone to film the table for social media
-    photo3: warm-boundary-cafe.jpg
-    caption3: One calm refusal — no explanation, no apology, no anger
-    photo4: rainy-window-cafe.jpg
-    caption4: Five seconds where the conversation stops and someone looks away
-    photo5: calm-coffee.jpg
-    caption5: Why can two quiet words make an entire room freeze?
-    duration: 18
+  - template: viral_podcast
     layout: SCAM
-    lower_third: true
-    act: 1
+    duration: 3.5
+    photo: cafe-friends.jpg
+    motion: zoom-in
+    font_style: viral-sans
+    text_position: lower
+    text: '"I''m Good, *Thanks.*"'
     bg_blur: 0
     hide_captions: true
-    say: >-
-      Picture four friends at a café table. Someone lifts a phone to film the table for social media. Three friends lean
-      into the shot. The fourth smiles and quietly says, "I'm good, thanks." No explanation. No apology. No anger. Just
-      that calm refusal. (pause 2 sec) For a moment, the conversation stops. Someone looks down at their phone. Another
-      friend looks away. Why can two quiet words make a room freeze?
-    shot_text_mode: selective
-    shot_text1: '"I''m Good, *Thanks.*"'
-    shot_text2: ''
-    shot_text3: No apology. No anger.
-    shot_text4: ''
-    shot_text5: Why does a room *freeze*?
-  - template: podcast_video
-    podcast_style: backdrop-quote
-    eyebrow: 02 · THE REALITY CHECK
-    episode: 02 / 23
-    title: Why Quietly Saying *"No"* Makes Everyone Uncomfortable
-    subtitle: Inside your own head — or in the room around you.
-    quote: Sometimes the heaviest tension lives inside your own head. Other times, the room really does tighten up.
-    image: evening-sidewalk-cafe.jpg
-    secondary_photo: coworker-office-pause.jpg
-    photo3: cafe-friends.jpg
-    photo4: subway-evening-window.jpg
-    broll_images:
-      - evening-sidewalk-cafe.jpg
-      - coworker-office-pause.jpg
-      - cafe-friends.jpg
-      - subway-evening-window.jpg
-    duration: 16
-    layout: SCAM
+    prompt: >-
+      Visual editorial scene depicting: "Picture four friends at a café table.". 35mm documentary photography style,
+      natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or watermarks inside
+      the image.
+    search: picture four friends cafe table
+    say: Picture four friends at a café table.
     act: 1
-    video_style: cinema-broll
+  - template: viral_podcast
+    layout: SCAM
+    duration: 4.6
+    photo: phone-group-chat.jpg
+    motion: pan-right
+    font_style: viral-sans
+    text_position: lower
+    text: ''
     bg_blur: 0
     hide_captions: true
-    say: >-
-      Of course, a quiet "no" doesn't literally make everyone uncomfortable. Sometimes the heaviest tension lives inside
-      your own head. Other times, the room really does tighten up.
-    shot_text_mode: selective
-    shot_text1: Why Quietly Saying *"No"* Hurts
-    shot_text2: ''
-    shot_text3: Head tension vs. room tension
-    shot_text4: ''
-  - template: podcast_video
-    podcast_style: split-frame
-    eyebrow: 03 · THREE FORCES
-    episode: 03 / 23
-    title: Three Forces Behind the *Pause*
-    subtitle: Fear in your head · Silent judgment · Group pressure
-    points:
-      - Fear in your head — anticipating fallout before anyone reacts
-      - Silent judgment — when one refusal makes others question their choice
-      - Group pressure — how three agreeing voices feel like everyone
-    image: podcast-duo-table.jpg
-    secondary_photo: dinner-party-wine.jpg
-    photo3: conference-glass-table.jpg
-    photo4: solo-voice-crowd.jpg
-    broll_images:
-      - podcast-duo-table.jpg
-      - dinner-party-wine.jpg
-      - conference-glass-table.jpg
-      - solo-voice-crowd.jpg
-    duration: 14
-    layout: SCAM
+    prompt: >-
+      Visual editorial scene depicting: "Someone lifts a phone to film the table for social media.". 35mm documentary
+      photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or
+      watermarks inside the image.
+    search: someone lifts phone film table
+    say: Someone lifts a phone to film the table for social media.
     act: 1
-    video_style: cinema-broll
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.5
+    photo: warm-boundary-cafe.jpg
+    motion: zoom-out
+    font_style: viral-sans
+    text_position: lower
+    text: No apology. No anger.
     bg_blur: 0
     hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Three friends lean into the shot.". 35mm documentary photography style, natural
+      candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or watermarks inside the image.
+    search: three friends lean shot
+    say: Three friends lean into the shot.
+    act: 1
+  - template: viral_podcast
+    layout: SCAM
+    duration: 5.4
+    photo: rainy-window-cafe.jpg
+    motion: pan-left
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "The fourth smiles and quietly says, "I'm good, thanks." No explanation. No
+      apology.". 35mm documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen
+      composition, zero text or watermarks inside the image.
+    search: fourth smiles quietly good thanks
+    say: The fourth smiles and quietly says, "I'm good, thanks." No explanation. No apology.
+    act: 1
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.5
+    photo: calm-coffee.jpg
+    motion: drift-up
+    font_style: viral-sans
+    text_position: lower
+    text: Why does a room *freeze*?
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "No anger. Just that calm refusal.". 35mm documentary photography style, natural
+      candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or watermarks inside the image.
+    search: anger calm refusal
+    say: No anger. Just that calm refusal.
+    act: 1
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.7
+    photo: cafe-friends.jpg
+    motion: push-drift
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "For a moment, the conversation stops.". 35mm documentary photography style,
+      natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or watermarks inside
+      the image.
+    search: moment conversation stops
+    say: (pause 2 sec) For a moment, the conversation stops.
+    act: 1
+  - template: viral_podcast
+    layout: SCAM
+    duration: 4.1
+    photo: phone-group-chat.jpg
+    motion: zoom-in
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Someone looks down at their phone. Another friend looks away.". 35mm
+      documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition,
+      zero text or watermarks inside the image.
+    search: someone looks down phone another
+    say: Someone looks down at their phone. Another friend looks away.
+    act: 1
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.7
+    photo: rainy-window-cafe.jpg
+    motion: pan-right
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Why can two quiet words make a room freeze?". 35mm documentary photography
+      style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or watermarks
+      inside the image.
+    search: why can two quiet words
+    say: Why can two quiet words make a room freeze?
+    act: 1
+  - template: viral_podcast
+    layout: SCAM
+    duration: 4.1
+    photo: evening-sidewalk-cafe.jpg
+    motion: zoom-out
+    font_style: viral-sans
+    text_position: lower
+    text: Why Quietly Saying *"No"* Hurts
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Of course, a quiet "no" doesn't literally make everyone uncomfortable.". 35mm
+      documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition,
+      zero text or watermarks inside the image.
+    search: course quiet doesn literally everyone
+    say: Of course, a quiet "no" doesn't literally make everyone uncomfortable.
+    act: 1
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.7
+    photo: coworker-office-pause.jpg
+    motion: pan-left
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Sometimes the heaviest tension lives inside your own head.". 35mm documentary
+      photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or
+      watermarks inside the image.
+    search: sometimes heaviest tension lives inside
+    say: Sometimes the heaviest tension lives inside your own head.
+    act: 1
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.5
+    photo: cafe-friends.jpg
+    motion: drift-up
+    font_style: viral-sans
+    text_position: lower
+    text: Head tension vs. room tension
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Other times, the room really does tighten up.". 35mm documentary photography
+      style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or watermarks
+      inside the image.
+    search: other times room really tighten
+    say: Other times, the room really does tighten up.
+    act: 1
+  - template: viral_podcast
+    layout: SCAM
+    duration: 5.8
+    photo: rainy-window-cafe.jpg
+    motion: push-drift
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Three forces explain that pause. Fear in your head, silent judgment, and group
+      pressure.". 35mm documentary photography style, natural candid emotion, atmospheric depth of field, 16:9
+      widescreen composition, zero text or watermarks inside the image.
+    search: three forces explain pause fear
     say: Three forces explain that pause. Fear in your head, silent judgment, and group pressure.
-    shot_text_mode: selective
-    shot_text1: '*Three* Forces Behind the Pause'
-    shot_text2: 1. Fear inside your head
-    shot_text3: 2. Silent judgment
-    shot_text4: 3. Group pressure
-  - template: podcast_video
-    podcast_style: chapter-beat
-    prefix: 'FORCE '
-    number: '01'
-    eyebrow: PART 2 · FORCE 1
-    chapter_title: Force 1 · The Discomfort Inside Your Own Head
-    title: Fear *Inside* Your Own Head
-    subtitle: Before anyone else reacts, you feel the discomfort first.
-    image: columbia-campus.jpg
-    secondary_photo: gym-campus-stranger.jpg
-    photo3: university-lecture-seats.jpg
-    photo4: subway-evening-window.jpg
-    broll_images:
-      - columbia-campus.jpg
-      - gym-campus-stranger.jpg
-      - university-lecture-seats.jpg
-      - subway-evening-window.jpg
-    duration: 21
+    act: 1
+  - template: viral_podcast
     layout: SCAM
-    lower_third: true
-    act: 2
-    video_style: cinema-broll
+    duration: 5.4
+    photo: columbia-campus.jpg
+    motion: zoom-in
+    font_style: viral-sans
+    text_position: lower
+    text: Force 1 · Fear *Inside*
     bg_blur: 0
     hide_captions: true
-    say: >-
-      Let's start with the person thinking about saying "no." Before anyone else reacts, you feel the discomfort first.
-      Look first from the asker's side. In one Columbia study, students asked strangers to walk them to the gym. Before
-      starting, they guessed they would ask 7.2 people for one yes.
-    shot_text_mode: selective
-    shot_text1: Force 1 · Fear *Inside*
-    shot_text2: ''
-    shot_text3: Askers guess *7.2* people
-    shot_text4: ''
-  - template: podcast_video
-    eyebrow: FLYNN & LAKE · 2008
-    authors: Flynn & Lake (2008)
-    title: '*7.2* Predicted vs. *2.3* Actual Asks'
+    prompt: >-
+      Visual editorial scene depicting: "Let's start with the person thinking about saying "no." Before anyone else
+      reacts,". 35mm documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen
+      composition, zero text or watermarks inside the image.
+    search: let start person thinking saying
+    say: Let's start with the person thinking about saying "no." Before anyone else reacts,
+    act: 2
+  - template: viral_podcast
+    layout: SCAM
+    duration: 4.6
+    photo: gym-campus-stranger.jpg
+    motion: pan-right
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "you feel the discomfort first. Look first from the asker's side.". 35mm
+      documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition,
+      zero text or watermarks inside the image.
+    search: you feel discomfort first look
+    say: you feel the discomfort first. Look first from the asker's side.
+    act: 2
+  - template: viral_podcast
+    layout: SCAM
+    duration: 5.4
+    photo: archive-newspaper.jpg
+    motion: zoom-out
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "In one Columbia study, students asked strangers to walk them to the gym.". 35mm
+      documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition,
+      zero text or watermarks inside the image.
+    search: one columbia study students asked
+    say: In one Columbia study, students asked strangers to walk them to the gym.
+    act: 2
+  - template: viral_podcast
+    layout: SCAM
+    duration: 5
+    photo: subway-evening-window.jpg
+    motion: pan-left
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Before starting, they guessed they would ask 7.2 people for one yes.". 35mm
+      documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition,
+      zero text or watermarks inside the image.
+    search: before starting guessed ask people
+    say: Before starting, they guessed they would ask 7.2 people for one yes.
+    act: 2
+  - template: viral_podcast
+    layout: SCAM
+    duration: 5
+    photo: economic-lab.jpg
+    motion: drift-up
+    font_style: viral-sans
+    text_position: lower
+    text: '*7.2* Predicted vs. *2.3* Actual Asks'
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "In reality, they needed an average of 2.3 people for one yes.". 35mm
+      documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition,
+      zero text or watermarks inside the image.
+    search: reality needed average people one
+    say: In reality, they needed an average of 2.3 people for one yes.
+    act: 2
     stat_value: '2.3'
     stat_label: Actual asks needed for one yes (vs. 7.2 predicted)
-    subtitle: ''
-    source: Flynn & Lake (2008), JPSP 95(1), 128–143
-    image: gym-campus-stranger.jpg
-    secondary_photo: columbia-campus.jpg
-    photo3: psychology-lab.jpg
-    photo4: economic-lab.jpg
-    photo5: university-lecture-seats.jpg
-    broll_images:
-      - gym-campus-stranger.jpg
-      - columbia-campus.jpg
-      - psychology-lab.jpg
-      - economic-lab.jpg
-      - university-lecture-seats.jpg
-    duration: 32
+  - template: viral_podcast
     layout: SCAM
-    act: 2
-    video_style: stat-super
+    duration: 5
+    photo: columbia-campus.jpg
+    motion: push-drift
+    font_style: viral-sans
+    text_position: lower
+    text: ''
     bg_blur: 0
     hide_captions: true
-    say: >-
-      In reality, they needed an average of 2.3 people for one yes. They expected to ask roughly three times as many
-      people as needed. Why were their guesses so far off? Askers focus on the favor. They underestimate how
-      uncomfortable it feels to refuse a face-to-face request. That social pressure helps explain why people sometimes
-      agree.
-    shot_text_mode: selective
-    shot_text1: 'Predicted: *7.2* · Actual: *2.3*'
-    shot_text2: ''
-    shot_text3: Three times *off*
-    shot_text4: ''
-    shot_text5: ''
-  - template: podcast_video
-    podcast_style: split-frame
-    eyebrow: 06 · FLIP THE CAMERA
-    episode: 06 / 23
-    title: Person *Asking* vs. Person Saying *No*
-    subtitle: Flynn & Lake (2008) · Givi & Kirk (2024)
-    points:
-      - 'Person Asking: Flynn & Lake (2008)'
-      - 'Person Saying No: Givi & Kirk (2024)'
-    image: couple-dinner-invitation.jpg
-    secondary_photo: coworker-office-pause.jpg
-    photo3: phone-group-chat.jpg
-    photo4: restaurant-bill-table.jpg
-    broll_images:
-      - couple-dinner-invitation.jpg
-      - coworker-office-pause.jpg
-      - phone-group-chat.jpg
-      - restaurant-bill-table.jpg
-    duration: 18
-    layout: SCAM
+    prompt: >-
+      Visual editorial scene depicting: "They expected to ask roughly three times as many people as needed.". 35mm
+      documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition,
+      zero text or watermarks inside the image.
+    search: expected ask roughly three times
+    say: They expected to ask roughly three times as many people as needed.
     act: 2
-    video_style: split-cinema
+  - template: viral_podcast
+    layout: SCAM
+    duration: 5
+    photo: ice-cream-parlor.jpg
+    motion: zoom-in
+    font_style: viral-sans
+    text_position: lower
+    text: ''
     bg_blur: 0
     hide_captions: true
-    say: >-
-      That was the asker's side. Now flip the camera: what happens when you turn down an invitation? That's what Givi
-      and Kirk studied. In a small pilot survey of 51 people, 77 percent accepted an unwanted invitation. They feared
-      what declining would cause.
-    shot_text_mode: selective
-    shot_text1: Asking vs. Saying *No*
-    shot_text2: ''
-    shot_text3: Flip the camera
-    shot_text4: ''
-  - template: podcast_reel
-    eyebrow: GIVI & KIRK · 2024
-    title: '*2,000+* Participants & Real Couples'
+    prompt: >-
+      Visual editorial scene depicting: "Why were their guesses so far off? Askers focus on the favor.". 35mm
+      documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition,
+      zero text or watermarks inside the image.
+    search: why guesses far off askers
+    say: Why were their guesses so far off? Askers focus on the favor.
+    act: 2
+  - template: viral_podcast
+    layout: SCAM
+    duration: 4.6
+    photo: gym-campus-stranger.jpg
+    motion: pan-right
+    font_style: viral-sans
+    text_position: lower
+    text: 'Predicted: *7.2* · Actual: *2.3*'
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "They underestimate how uncomfortable it feels to refuse a face-to-face
+      request.". 35mm documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen
+      composition, zero text or watermarks inside the image.
+    search: underestimate how uncomfortable feels refuse
+    say: They underestimate how uncomfortable it feels to refuse a face-to-face request.
+    act: 2
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.7
+    photo: university-lecture-seats.jpg
+    motion: zoom-out
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "That social pressure helps explain why people sometimes agree.". 35mm
+      documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition,
+      zero text or watermarks inside the image.
+    search: social pressure helps explain why
+    say: That social pressure helps explain why people sometimes agree.
+    act: 2
+  - template: viral_podcast
+    layout: SCAM
+    duration: 7
+    photo: phone-group-chat.jpg
+    motion: pan-left
+    font_style: viral-sans
+    text_position: lower
+    text: Flip the camera
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "That was the asker's side. Now flip the camera: what happens when you turn down
+      an invitation?". 35mm documentary photography style, natural candid emotion, atmospheric depth of field, 16:9
+      widescreen composition, zero text or watermarks inside the image.
+    search: was asker side now flip
+    say: 'That was the asker''s side. Now flip the camera: what happens when you turn down an invitation?'
+    act: 2
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.5
+    photo: coworker-office-pause.jpg
+    motion: drift-up
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "That's what Givi and Kirk studied.". 35mm documentary photography style,
+      natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or watermarks inside
+      the image.
+    search: givi kirk studied
+    say: That's what Givi and Kirk studied.
+    act: 2
+  - template: viral_podcast
+    layout: SCAM
+    duration: 5.8
+    photo: economic-lab.jpg
+    motion: push-drift
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "In a small pilot survey of 51 people, 77 percent accepted an unwanted
+      invitation.". 35mm documentary photography style, natural candid emotion, atmospheric depth of field, 16:9
+      widescreen composition, zero text or watermarks inside the image.
+    search: small pilot survey people percent
+    say: In a small pilot survey of 51 people, 77 percent accepted an unwanted invitation.
+    act: 2
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.5
+    photo: couple-dinner-invitation.jpg
+    motion: zoom-in
+    font_style: viral-sans
+    text_position: lower
+    text: Asking vs. Saying *No*
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "They feared what declining would cause.". 35mm documentary photography style,
+      natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or watermarks inside
+      the image.
+    search: feared declining cause
+    say: They feared what declining would cause.
+    act: 2
+  - template: viral_podcast
+    layout: SCAM
+    duration: 4.6
+    photo: couple-dinner.jpg
+    motion: pan-right
+    font_style: viral-sans
+    text_position: lower
+    text: '*77%* Accepted Unwanted Invites'
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Then in 2024, they reported five studies with over 2,000 participants.". 35mm
+      documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition,
+      zero text or watermarks inside the image.
+    search: 2024 reported five studies 000
+    say: Then in 2024, they reported five studies with over 2,000 participants.
+    act: 2
     stat_value: 77%
     stat_label: Accepted an unwanted invite out of fear (pilot)
-    subtitle: ''
-    reel_style: split-evidence
-    photo1: couple-dinner.jpg
-    caption1: One partner wrote a real invitation; the other was instructed to decline it
-    photo2: couple-dinner-invitation.jpg
-    caption2: Five main studies with over 2,000 participants
-    photo3: dinner-party-wine.jpg
-    caption3: Both partners independently reported their reactions
-    photo4: restaurant-bill-table.jpg
-    caption4: Decliners consistently overestimated how upset the inviter would feel
-    photo5: psychology-lab.jpg
-    caption5: Decliners also overestimated the risk of losing future invitations
-    source: Givi & Kirk (2024), JPSP 126(6), 1103–1115
-    duration: 30
+  - template: viral_podcast
     layout: SCAM
+    duration: 5
+    photo: archive-newspaper.jpg
+    motion: zoom-out
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "One study even used real couples. One partner wrote a real invitation.". 35mm
+      documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition,
+      zero text or watermarks inside the image.
+    search: one study used real couples
+    say: One study even used real couples. One partner wrote a real invitation.
     act: 2
+  - template: viral_podcast
+    layout: SCAM
+    duration: 5.4
+    photo: dinner-party-wine.jpg
+    motion: pan-left
+    font_style: viral-sans
+    text_position: lower
+    text: 2,000+ participants · Real couples
     bg_blur: 0
     hide_captions: true
-    say: >-
-      Then in 2024, they reported five studies with over 2,000 participants. One study even used real couples. One
-      partner wrote a real invitation. The other was instructed to decline it. Both partners then reported their
-      reactions. The pattern was consistent. People saying no overestimated how upset the person inviting would feel.
-      They also overestimated how likely they were to lose future invitations.
-    shot_text_mode: selective
-    shot_text1: '*77%* Accepted Unwanted Invites'
-    shot_text2: ''
-    shot_text3: 2,000+ participants · Real couples
-    shot_text4: ''
-    shot_text5: ''
-  - template: podcast_video
-    eyebrow: 08 · THE MIND GAP
-    title: What You *Expect* vs. What Inviters Report
-    subtitle: Inviters think about the thoughts behind your choice.
-    source: Givi & Kirk (2024), JPSP 126(6), 1103–1115
-    image: dinner-party-wine.jpg
-    secondary_photo: couple-dinner.jpg
-    photo3: office-desk-boundary.jpg
-    photo4: vintage-globe.jpg
-    photo5: rainy-window-cafe.jpg
-    broll_images:
-      - dinner-party-wine.jpg
-      - couple-dinner.jpg
-      - office-desk-boundary.jpg
-      - vintage-globe.jpg
-      - rainy-window-cafe.jpg
-    duration: 40
-    layout: SCAM
+    prompt: >-
+      Visual editorial scene depicting: "The other was instructed to decline it. Both partners then reported their
+      reactions.". 35mm documentary photography style, natural candid emotion, atmospheric depth of field, 16:9
+      widescreen composition, zero text or watermarks inside the image.
+    search: other was instructed decline both
+    say: The other was instructed to decline it. Both partners then reported their reactions.
     act: 2
-    video_style: split-cinema
-    bg_blur: 0
-    hide_captions: true
-    say: >-
-      Why did they misread the reaction? People saying no think the focus stays on the bare "no." But people inviting
-      reported thinking more about the thoughts behind the decision. Keep their scope in mind. These were mostly
-      everyday, low-stakes invitations. Many were scenario studies, plus one study with real couples. They did not track
-      long-term relationship damage. Big life events or different cultures may also work differently. Still, with
-      everyday invitations, we often overestimate how negatively the other person will react. So why do some rooms still
-      freeze? That brings us to the second force.
-    shot_text_mode: selective
-    shot_text1: 'Expected: The bare *NO*'
-    shot_text2: ''
-    shot_text3: 'Actual: Thoughts *behind* it'
-    shot_text4: ''
-    shot_text5: ''
-  - template: podcast_video
-    eyebrow: PART 3 · FORCE 2
-    chapter_title: Force 2 · Personal Boundary vs. Principled Refusal
-    title: '*Vanilla* vs. *Chocolate*'
-    subtitle: Personal taste puts zero judgment on theirs.
-    image: ice-cream-parlor.jpg
-    secondary_photo: chocolate-vanilla.jpg
-    photo3: cafe-friends.jpg
-    photo4: calm-coffee.jpg
-    broll_images:
-      - ice-cream-parlor.jpg
-      - chocolate-vanilla.jpg
-      - cafe-friends.jpg
-      - calm-coffee.jpg
-    duration: 18
+  - template: viral_podcast
     layout: SCAM
-    lower_third: true
-    act: 3
-    video_style: split-cinema
+    duration: 6.2
+    photo: restaurant-bill-table.jpg
+    motion: drift-up
+    font_style: viral-sans
+    text_position: lower
+    text: ''
     bg_blur: 0
     hide_captions: true
-    say: >-
-      None of these studies tested our exact café scene. Together, they help explain why two quiet refusals land so
-      differently. You pick vanilla. Your friends pick chocolate. Nobody feels judged, because your taste doesn't
-      question theirs.
-    shot_text_mode: selective
-    shot_text1: '*Vanilla* vs. *Chocolate*'
-    shot_text2: ''
-    shot_text3: Personal taste ≠ judgment
-    shot_text4: ''
-  - template: podcast_video
-    eyebrow: 10 · CORE IDEA
-    title: Personal *Boundary* vs. Principled *Refusal*
-    subtitle: What you won't do vs. making others question what they're doing.
-    quote: >-
-      A personal boundary tells people what you won't do. A principled refusal can make people question what they're
-      doing.
-    image: warm-boundary-cafe.jpg
-    secondary_photo: chocolate-vanilla.jpg
-    photo3: tea-ritual.jpg
-    photo4: office-desk-boundary.jpg
-    broll_images:
-      - warm-boundary-cafe.jpg
-      - chocolate-vanilla.jpg
-      - tea-ritual.jpg
-      - office-desk-boundary.jpg
-    duration: 16
+    prompt: >-
+      Visual editorial scene depicting: "The pattern was consistent. People saying no overestimated how upset the person
+      inviting would feel.". 35mm documentary photography style, natural candid emotion, atmospheric depth of field,
+      16:9 widescreen composition, zero text or watermarks inside the image.
+    search: pattern was consistent people saying
+    say: The pattern was consistent. People saying no overestimated how upset the person inviting would feel.
+    act: 2
+  - template: viral_podcast
     layout: SCAM
-    act: 3
-    video_style: quote-hook
+    duration: 4.6
+    photo: couple-dinner.jpg
+    motion: push-drift
+    font_style: viral-sans
+    text_position: lower
+    text: ''
     bg_blur: 0
     hide_captions: true
-    say: >-
-      Now compare that with our central idea. A personal boundary tells people what you won't do. A principled refusal
-      can make people question what they're doing.
-    shot_text_mode: selective
-    shot_text1: '*Boundary* vs. *Principle*'
-    shot_text2: ''
-    shot_text3: What you won't do vs. what *they* do
-    shot_text4: ''
-  - template: podcast_video
-    eyebrow: 11 · TWO MOMENTS
-    title: Skipping *Coffee* vs. Leaving a *Group Chat*
-    subtitle: One explains your limit; the other questions the room.
-    image: coffee-counter-pour.jpg
-    secondary_photo: phone-group-chat.jpg
-    photo3: coworker-office-pause.jpg
-    photo4: conference-glass-table.jpg
-    broll_images:
-      - coffee-counter-pour.jpg
-      - phone-group-chat.jpg
-      - coworker-office-pause.jpg
-      - conference-glass-table.jpg
-    duration: 28
+    prompt: >-
+      Visual editorial scene depicting: "They also overestimated how likely they were to lose future invitations.". 35mm
+      documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition,
+      zero text or watermarks inside the image.
+    search: overestimated how likely lose future
+    say: They also overestimated how likely they were to lose future invitations.
+    act: 2
+  - template: viral_podcast
     layout: SCAM
-    act: 3
-    video_style: split-cinema
+    duration: 3.5
+    photo: office-desk-boundary.jpg
+    motion: zoom-in
+    font_style: viral-sans
+    text_position: lower
+    text: 'Actual: Thoughts *behind* it'
     bg_blur: 0
     hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Why did they misread the reaction?". 35mm documentary photography style,
+      natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or watermarks inside
+      the image.
+    search: why did misread reaction
+    say: Why did they misread the reaction?
+    act: 2
+  - template: viral_podcast
+    layout: SCAM
+    duration: 5
+    photo: dinner-party-wine.jpg
+    motion: pan-right
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "People saying no think the focus stays on the bare "no." But". 35mm documentary
+      photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or
+      watermarks inside the image.
+    search: people saying think focus stays
+    say: People saying no think the focus stays on the bare "no." But
+    act: 2
+  - template: viral_podcast
+    layout: SCAM
+    duration: 4.6
+    photo: vintage-globe.jpg
+    motion: zoom-out
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "people inviting reported thinking more about the thoughts behind the
+      decision.". 35mm documentary photography style, natural candid emotion, atmospheric depth of field, 16:9
+      widescreen composition, zero text or watermarks inside the image.
+    search: people inviting reported thinking thoughts
+    say: people inviting reported thinking more about the thoughts behind the decision.
+    act: 2
+  - template: viral_podcast
+    layout: SCAM
+    duration: 4.6
+    photo: couple-dinner.jpg
+    motion: pan-left
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Keep their scope in mind. These were mostly everyday, low-stakes invitations.".
+      35mm documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen
+      composition, zero text or watermarks inside the image.
+    search: keep scope mind mostly everyday
+    say: Keep their scope in mind. These were mostly everyday, low-stakes invitations.
+    act: 2
+  - template: viral_podcast
+    layout: SCAM
+    duration: 4.1
+    photo: couple-dinner-invitation.jpg
+    motion: drift-up
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Many were scenario studies, plus one study with real couples.". 35mm
+      documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition,
+      zero text or watermarks inside the image.
+    search: many scenario studies plus one
+    say: Many were scenario studies, plus one study with real couples.
+    act: 2
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.5
+    photo: dinner-party-wine.jpg
+    motion: push-drift
+    font_style: viral-sans
+    text_position: lower
+    text: 'Expected: The bare *NO*'
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "They did not track long-term relationship damage.". 35mm documentary
+      photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or
+      watermarks inside the image.
+    search: did not track long term
+    say: They did not track long-term relationship damage.
+    act: 2
+  - template: viral_podcast
+    layout: SCAM
+    duration: 4.1
+    photo: world-map-dark.jpg
+    motion: zoom-in
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Big life events or different cultures may also work differently.". 35mm
+      documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition,
+      zero text or watermarks inside the image.
+    search: big life events different cultures
+    say: Big life events or different cultures may also work differently.
+    act: 2
+  - template: viral_podcast
+    layout: SCAM
+    duration: 5.8
+    photo: office-desk-boundary.jpg
+    motion: pan-right
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Still, with everyday invitations, we often overestimate how negatively the
+      other person will react.". 35mm documentary photography style, natural candid emotion, atmospheric depth of field,
+      16:9 widescreen composition, zero text or watermarks inside the image.
+    search: everyday invitations often overestimate how
+    say: Still, with everyday invitations, we often overestimate how negatively the other person will react.
+    act: 2
+  - template: viral_podcast
+    layout: SCAM
+    duration: 5.8
+    photo: rainy-window-cafe.jpg
+    motion: zoom-out
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "So why do some rooms still freeze? That brings us to the second force.". 35mm
+      documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition,
+      zero text or watermarks inside the image.
+    search: why some rooms freeze brings
+    say: So why do some rooms still freeze? That brings us to the second force.
+    act: 2
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.7
+    photo: ice-cream-parlor.jpg
+    motion: pan-left
+    font_style: viral-sans
+    text_position: lower
+    text: '*Vanilla* vs. *Chocolate*'
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "None of these studies tested our exact café scene.". 35mm documentary
+      photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or
+      watermarks inside the image.
+    search: none studies tested our exact
+    say: None of these studies tested our exact café scene.
+    act: 3
+  - template: viral_podcast
+    layout: SCAM
+    duration: 5.8
+    photo: chocolate-vanilla.jpg
+    motion: drift-up
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Together, they help explain why two quiet refusals land so differently. You
+      pick vanilla.". 35mm documentary photography style, natural candid emotion, atmospheric depth of field, 16:9
+      widescreen composition, zero text or watermarks inside the image.
+    search: together help explain why two
+    say: Together, they help explain why two quiet refusals land so differently. You pick vanilla.
+    act: 3
+  - template: viral_podcast
+    layout: SCAM
+    duration: 5.4
+    photo: cafe-friends.jpg
+    motion: push-drift
+    font_style: viral-sans
+    text_position: lower
+    text: Personal taste ≠ judgment
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Your friends pick chocolate. Nobody feels judged, because your taste doesn't
+      question theirs.". 35mm documentary photography style, natural candid emotion, atmospheric depth of field, 16:9
+      widescreen composition, zero text or watermarks inside the image.
+    search: friends pick chocolate nobody feels
+    say: Your friends pick chocolate. Nobody feels judged, because your taste doesn't question theirs.
+    act: 3
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.5
+    photo: warm-boundary-cafe.jpg
+    motion: zoom-in
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Now compare that with our central idea.". 35mm documentary photography style,
+      natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or watermarks inside
+      the image.
+    search: now compare our central idea
+    say: Now compare that with our central idea.
+    act: 3
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.7
+    photo: tea-ritual.jpg
+    motion: pan-right
+    font_style: viral-sans
+    text_position: lower
+    text: What you won't do vs.
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "A personal boundary tells people what you won't do.". 35mm documentary
+      photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or
+      watermarks inside the image.
+    search: personal boundary tells people you
+    say: A personal boundary tells people what you won't do.
+    act: 3
+  - template: viral_podcast
+    layout: SCAM
+    duration: 4.1
+    photo: chocolate-vanilla.jpg
+    motion: zoom-out
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "A principled refusal can make people question what they're doing.". 35mm
+      documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition,
+      zero text or watermarks inside the image.
+    search: principled refusal can people question
+    say: A principled refusal can make people question what they're doing.
+    act: 3
+  - template: viral_podcast
+    layout: SCAM
+    duration: 8.5
+    photo: coffee-counter-pour.jpg
+    motion: pan-left
+    font_style: viral-sans
+    text_position: lower
+    text: '"No coffee tonight."'
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Compare two real moments. At a café, you say, "I'm skipping coffee so I sleep
+      tonight." That simply explains your limit.". 35mm documentary photography style, natural candid emotion,
+      atmospheric depth of field, 16:9 widescreen composition, zero text or watermarks inside the image.
+    search: compare two real moments cafe
     say: >-
       Compare two real moments. At a café, you say, "I'm skipping coffee so I sleep tonight." That simply explains your
-      limit. Now imagine a group chat where coworkers mock a colleague. One person refuses to join. Someone replies,
-      "Come on, it's just a joke." Without lecturing anyone, that quiet refusal makes others question what they're
-      doing.
-    shot_text_mode: selective
-    shot_text1: '"No coffee tonight."'
-    shot_text2: ''
-    shot_text3: Leaving a mocking *group chat*
-    shot_text4: ''
-  - template: podcast_reel
-    eyebrow: GOFFMAN · 1959
-    title: '*Front Stage* vs. *Back Stage*'
-    subtitle: Protecting a shared definition of the situation.
-    reel_style: card-deck
-    photo1: theater-stage.jpg
-    caption1: Front stage — managing public impression before an audience
-    photo2: backstage-dressing-room.jpg
-    caption2: Back stage — relaxing parts of the public performance
-    photo3: cafe-friends.jpg
-    caption3: Soft stage light subtly shifting over a casual coffee shop table
-    photo4: dinner-party-wine.jpg
-    caption4: Cooperating on the surface to keep a gathering smooth
-    photo5: documentary-film-desk.jpg
-    caption5: When one person steps off-script, the room pauses for a beat
-    source: Goffman (1959), The Presentation of Self in Everyday Life
-    duration: 36
-    layout: SCAM
+      limit.
     act: 3
+  - template: viral_podcast
+    layout: SCAM
+    duration: 4.1
+    photo: phone-group-chat.jpg
+    motion: drift-up
+    font_style: viral-sans
+    text_position: lower
+    text: ''
     bg_blur: 0
     hide_captions: true
-    say: >-
-      Sociologist Erving Goffman offers a useful lens here. Applying his 1959 theory is our interpretation, not a lab
-      finding. Goffman compared social life to theater. On the front stage, before an audience, we manage how we appear.
-      Away from that audience, people can relax parts of their public performance. To keep a gathering smooth, people
-      often cooperate on the surface. They protect a shared "definition of the situation," as Goffman put it. When one
-      person steps off-script, the room pauses for a beat.
-    shot_text_mode: selective
-    shot_text1: '*Front Stage*'
-    shot_text2: '*Back Stage*'
-    shot_text3: ''
-    shot_text4: Stepping *off-script*
-    shot_text5: ''
-  - template: podcast_video
-    eyebrow: MONIN, SAWYER & MARQUEZ · 2008
-    title: The *"Moral Rebel"* Studies
+    prompt: >-
+      Visual editorial scene depicting: "Now imagine a group chat where coworkers mock a colleague.". 35mm documentary
+      photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or
+      watermarks inside the image.
+    search: now imagine group chat where
+    say: Now imagine a group chat where coworkers mock a colleague.
+    act: 3
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.7
+    photo: coworker-office-pause.jpg
+    motion: push-drift
+    font_style: viral-sans
+    text_position: lower
+    text: Leaving a mocking *group chat*
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "One person refuses to join. Someone replies, "Come on,". 35mm documentary
+      photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or
+      watermarks inside the image.
+    search: one person refuses join someone
+    say: One person refuses to join. Someone replies, "Come on,
+    act: 3
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.5
+    photo: conference-glass-table.jpg
+    motion: zoom-in
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "it's just a joke." Without lecturing anyone,". 35mm documentary photography
+      style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or watermarks
+      inside the image.
+    search: joke without lecturing anyone
+    say: it's just a joke." Without lecturing anyone,
+    act: 3
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.7
+    photo: coffee-counter-pour.jpg
+    motion: pan-right
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "that quiet refusal makes others question what they're doing.". 35mm documentary
+      photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or
+      watermarks inside the image.
+    search: quiet refusal others question doing
+    say: that quiet refusal makes others question what they're doing.
+    act: 3
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.5
+    photo: theater-stage.jpg
+    motion: zoom-out
+    font_style: viral-sans
+    text_position: lower
+    text: '*Front Stage*'
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Sociologist Erving Goffman offers a useful lens here.". 35mm documentary
+      photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or
+      watermarks inside the image.
+    search: sociologist erving goffman offers useful
+    say: Sociologist Erving Goffman offers a useful lens here.
+    act: 3
+  - template: viral_podcast
+    layout: SCAM
+    duration: 4.6
+    photo: backstage-dressing-room.jpg
+    motion: pan-left
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Applying his 1959 theory is our interpretation, not a lab finding.". 35mm
+      documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition,
+      zero text or watermarks inside the image.
+    search: applying his 1959 theory our
+    say: Applying his 1959 theory is our interpretation, not a lab finding.
+    act: 3
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.5
+    photo: cafe-friends.jpg
+    motion: drift-up
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Goffman compared social life to theater.". 35mm documentary photography style,
+      natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or watermarks inside
+      the image.
+    search: goffman compared social life theater
+    say: Goffman compared social life to theater.
+    act: 3
+  - template: viral_podcast
+    layout: SCAM
+    duration: 5
+    photo: dinner-party-wine.jpg
+    motion: push-drift
+    font_style: viral-sans
+    text_position: lower
+    text: Stepping *off-script*
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "On the front stage, before an audience, we manage how we appear.". 35mm
+      documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition,
+      zero text or watermarks inside the image.
+    search: front stage before audience manage
+    say: On the front stage, before an audience, we manage how we appear.
+    act: 3
+  - template: viral_podcast
+    layout: SCAM
+    duration: 5
+    photo: theater-stage.jpg
+    motion: zoom-in
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Away from that audience, people can relax parts of their public performance.".
+      35mm documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen
+      composition, zero text or watermarks inside the image.
+    search: away audience people can relax
+    say: Away from that audience, people can relax parts of their public performance.
+    act: 3
+  - template: viral_podcast
+    layout: SCAM
+    duration: 4.6
+    photo: conference-glass-table.jpg
+    motion: pan-right
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "To keep a gathering smooth, people often cooperate on the surface.". 35mm
+      documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition,
+      zero text or watermarks inside the image.
+    search: keep gathering smooth people often
+    say: To keep a gathering smooth, people often cooperate on the surface.
+    act: 3
+  - template: viral_podcast
+    layout: SCAM
+    duration: 5
+    photo: backstage-dressing-room.jpg
+    motion: zoom-out
+    font_style: viral-sans
+    text_position: lower
+    text: '*Back Stage*'
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "They protect a shared "definition of the situation," as Goffman put it.". 35mm
+      documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition,
+      zero text or watermarks inside the image.
+    search: protect shared definition situation goffman
+    say: They protect a shared "definition of the situation," as Goffman put it.
+    act: 3
+  - template: viral_podcast
+    layout: SCAM
+    duration: 4.6
+    photo: rainy-window-cafe.jpg
+    motion: pan-left
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "When one person steps off-script, the room pauses for a beat.". 35mm
+      documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition,
+      zero text or watermarks inside the image.
+    search: one person steps off script
+    say: When one person steps off-script, the room pauses for a beat.
+    act: 3
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.7
+    photo: moral-rebel-speech.jpg
+    motion: drift-up
+    font_style: viral-sans
+    text_position: lower
+    text: The *"Moral Rebel"* Studies
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "When does a brief pause turn into real resentment?". 35mm documentary
+      photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or
+      watermarks inside the image.
+    search: brief pause turn real resentment
+    say: When does a brief pause turn into real resentment?
+    act: 3
     stat_value: 4 Studies
     stat_label: US undergraduates · principled refusal
-    subtitle: ''
-    source: Monin, Sawyer & Marquez (2008), JPSP 95(1), 76–93
-    image: moral-rebel-speech.jpg
-    secondary_photo: psychology-lab.jpg
-    photo3: university-lecture-seats.jpg
-    photo4: archive-newspaper.jpg
-    broll_images:
-      - moral-rebel-speech.jpg
-      - psychology-lab.jpg
-      - university-lecture-seats.jpg
-      - archive-newspaper.jpg
-    duration: 24
+  - template: viral_podcast
     layout: SCAM
-    act: 3
-    video_style: stat-super
+    duration: 5
+    photo: psychology-lab.jpg
+    motion: push-drift
+    font_style: viral-sans
+    text_position: lower
+    text: ''
     bg_blur: 0
     hide_captions: true
-    say: >-
-      When does a brief pause turn into real resentment? In 2008, Monin and his team studied people who refuse on
-      principle. They called that person a "moral rebel." In one study, students recorded a speech against their own
-      view. Those who went along disliked a peer who refused. Meanwhile, outside observers preferred that refuser.
-    shot_text_mode: selective
-    shot_text1: The *"Moral Rebel"* Studies
-    shot_text2: ''
-    shot_text3: Monin, Sawyer & Marquez (2008)
-    shot_text4: ''
-  - template: podcast_video
-    eyebrow: 14 · STUDY 1 VS. STUDY 2
-    title: Speech Task vs. *Biased Suspect* Task
-    subtitle: Compliant peers disliked the rebel; expected rejection explained why.
-    source: Monin, Sawyer & Marquez (2008), JPSP 95(1), 76–93
-    image: suspect-lineup-dossier.jpg
-    secondary_photo: moral-rebel-speech.jpg
-    photo3: documentary-film-desk.jpg
-    photo4: psychology-lab.jpg
-    photo5: library-research-archive.jpg
-    broll_images:
-      - suspect-lineup-dossier.jpg
-      - moral-rebel-speech.jpg
-      - documentary-film-desk.jpg
-      - psychology-lab.jpg
-      - library-research-archive.jpg
-    duration: 42
-    layout: SCAM
+    prompt: >-
+      Visual editorial scene depicting: "In 2008, Monin and his team studied people who refuse on principle.". 35mm
+      documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition,
+      zero text or watermarks inside the image.
+    search: 2008 monin his team studied
+    say: In 2008, Monin and his team studied people who refuse on principle.
     act: 3
-    video_style: split-cinema
+  - template: viral_podcast
+    layout: SCAM
+    duration: 4.1
+    photo: archive-newspaper.jpg
+    motion: zoom-in
+    font_style: viral-sans
+    text_position: lower
+    text: ''
     bg_blur: 0
     hide_captions: true
-    say: >-
-      In another study, students chose the likely burglary suspect out of three. It was a racially biased suspect-choice
-      task. Information was set up to point at the only Black suspect. The rebel refused, calling it biased. People who
-      went along tended to like the refuser less. Still, the gap was smaller this time. Outside observers rated him as
-      more moral, yet did not significantly prefer him. Why did going along spark dislike? A third test pointed to an
-      explanation. People who went along expected the rebel to look down on them. That expected rejection helped explain
-      their dislike.
-    shot_text_mode: selective
-    shot_text1: Speech vs. *Biased Suspect*
-    shot_text2: ''
-    shot_text3: More moral — yet liked *less*
-    shot_text4: ''
-    shot_text5: ''
-  - template: podcast_video
-    eyebrow: 15 · LIMITS & REPLICATION
-    title: Why Rebels Spark *Dislike*
-    subtitle: Expected judgment threatens self-image — handle Study 4 with care.
-    source: Holubar (2015) OSF a4fmg · Monin (2015) OSF 3s2zd
-    image: journal-writing-desk.jpg
-    secondary_photo: vintage-manuscript-desk.jpg
-    photo3: archive-newspaper.jpg
-    photo4: library-research-archive.jpg
-    broll_images:
-      - journal-writing-desk.jpg
-      - vintage-manuscript-desk.jpg
-      - archive-newspaper.jpg
-      - library-research-archive.jpg
-    duration: 30
-    layout: SCAM
+    prompt: >-
+      Visual editorial scene depicting: "They called that person a "moral rebel." In one study,". 35mm documentary
+      photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or
+      watermarks inside the image.
+    search: called person moral rebel one
+    say: They called that person a "moral rebel." In one study,
     act: 3
-    video_style: cinema-broll
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.5
+    photo: university-lecture-seats.jpg
+    motion: pan-right
+    font_style: viral-sans
+    text_position: lower
+    text: Monin, Sawyer & Marquez (2008)
     bg_blur: 0
     hide_captions: true
-    say: >-
-      In the original study, writing first about a personal value removed that gap in liking. Still, keep two limits in
-      mind. These were morally charged tasks, not dinner plans. Also, a later online replication of that last study did
-      not repeat the result. However, it was disputed. The original author argued key details changed—both the writing
-      task and the setting. So treat that finding with caution.
-    shot_text_mode: selective
-    shot_text1: Expected *Judgment*
-    shot_text2: ''
-    shot_text3: A disputed replication
-    shot_text4: ''
-  - template: podcast_video
-    podcast_style: chapter-beat
-    prefix: 'FORCE '
-    number: '03'
-    eyebrow: PART 4 · FORCE 3
-    chapter_title: Force 3 · How Three People Feel Like Everyone
-    title: Group *Pressure* & Standing Alone
-    subtitle: Feeling judged vs. simply standing alone.
-    image: solo-voice-crowd.jpg
-    secondary_photo: asch-conformity.jpg
-    photo3: asch-line-cards.jpg
-    photo4: psychology-lab.jpg
-    broll_images:
-      - solo-voice-crowd.jpg
-      - asch-conformity.jpg
-      - asch-line-cards.jpg
-      - psychology-lab.jpg
-    duration: 24
+    prompt: >-
+      Visual editorial scene depicting: "students recorded a speech against their own view.". 35mm documentary
+      photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or
+      watermarks inside the image.
+    search: students recorded speech against own
+    say: students recorded a speech against their own view.
+    act: 3
+  - template: viral_podcast
     layout: SCAM
-    lower_third: true
+    duration: 3.7
+    photo: moral-rebel-speech.jpg
+    motion: zoom-out
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Those who went along disliked a peer who refused.". 35mm documentary
+      photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or
+      watermarks inside the image.
+    search: who went along disliked peer
+    say: Those who went along disliked a peer who refused.
+    act: 3
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.5
+    photo: psychology-lab.jpg
+    motion: pan-left
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Meanwhile, outside observers preferred that refuser.". 35mm documentary
+      photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or
+      watermarks inside the image.
+    search: meanwhile outside observers preferred refuser
+    say: Meanwhile, outside observers preferred that refuser.
+    act: 3
+  - template: viral_podcast
+    layout: SCAM
+    duration: 5
+    photo: suspect-lineup-dossier.jpg
+    motion: drift-up
+    font_style: viral-sans
+    text_position: lower
+    text: Speech vs. *Biased Suspect*
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "In another study, students chose the likely burglary suspect out of three.".
+      35mm documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen
+      composition, zero text or watermarks inside the image.
+    search: another study students chose likely
+    say: In another study, students chose the likely burglary suspect out of three.
+    act: 3
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.5
+    photo: documentary-film-desk.jpg
+    motion: push-drift
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "It was a racially biased suspect-choice task.". 35mm documentary photography
+      style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or watermarks
+      inside the image.
+    search: was racially biased suspect choice
+    say: It was a racially biased suspect-choice task.
+    act: 3
+  - template: viral_podcast
+    layout: SCAM
+    duration: 4.6
+    photo: moral-rebel-speech.jpg
+    motion: zoom-in
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Information was set up to point at the only Black suspect.". 35mm documentary
+      photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or
+      watermarks inside the image.
+    search: information was set point black
+    say: Information was set up to point at the only Black suspect.
+    act: 3
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.5
+    photo: psychology-lab.jpg
+    motion: pan-right
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "The rebel refused, calling it biased.". 35mm documentary photography style,
+      natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or watermarks inside
+      the image.
+    search: rebel refused calling biased
+    say: The rebel refused, calling it biased.
+    act: 3
+  - template: viral_podcast
+    layout: SCAM
+    duration: 4.1
+    photo: library-research-archive.jpg
+    motion: zoom-out
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "People who went along tended to like the refuser less.". 35mm documentary
+      photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or
+      watermarks inside the image.
+    search: people who went along tended
+    say: People who went along tended to like the refuser less.
+    act: 3
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.5
+    photo: suspect-lineup-dossier.jpg
+    motion: pan-left
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Still, the gap was smaller this time.". 35mm documentary photography style,
+      natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or watermarks inside
+      the image.
+    search: gap was smaller time
+    say: Still, the gap was smaller this time.
+    act: 3
+  - template: viral_podcast
+    layout: SCAM
+    duration: 5.4
+    photo: moral-rebel-speech.jpg
+    motion: drift-up
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Outside observers rated him as more moral, yet did not significantly prefer
+      him.". 35mm documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen
+      composition, zero text or watermarks inside the image.
+    search: outside observers rated him moral
+    say: Outside observers rated him as more moral, yet did not significantly prefer him.
+    act: 3
+  - template: viral_podcast
+    layout: SCAM
+    duration: 5.4
+    photo: documentary-film-desk.jpg
+    motion: push-drift
+    font_style: viral-sans
+    text_position: lower
+    text: More moral — yet liked *less*
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Why did going along spark dislike? A third test pointed to an explanation.".
+      35mm documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen
+      composition, zero text or watermarks inside the image.
+    search: why did going along spark
+    say: Why did going along spark dislike? A third test pointed to an explanation.
+    act: 3
+  - template: viral_podcast
+    layout: SCAM
+    duration: 5
+    photo: economic-lab.jpg
+    motion: zoom-in
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "People who went along expected the rebel to look down on them.". 35mm
+      documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition,
+      zero text or watermarks inside the image.
+    search: people who went along expected
+    say: People who went along expected the rebel to look down on them.
+    act: 3
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.5
+    photo: library-research-archive.jpg
+    motion: pan-right
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "That expected rejection helped explain their dislike.". 35mm documentary
+      photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or
+      watermarks inside the image.
+    search: expected rejection helped explain dislike
+    say: That expected rejection helped explain their dislike.
+    act: 3
+  - template: viral_podcast
+    layout: SCAM
+    duration: 6.2
+    photo: journal-writing-desk.jpg
+    motion: zoom-out
+    font_style: viral-sans
+    text_position: lower
+    text: Expected *Judgment*
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "In the original study, writing first about a personal value removed that gap in
+      liking.". 35mm documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen
+      composition, zero text or watermarks inside the image.
+    search: original study writing first personal
+    say: In the original study, writing first about a personal value removed that gap in liking.
+    act: 3
+  - template: viral_podcast
+    layout: SCAM
+    duration: 5.8
+    photo: couple-dinner.jpg
+    motion: pan-left
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Still, keep two limits in mind. These were morally charged tasks, not dinner
+      plans.". 35mm documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen
+      composition, zero text or watermarks inside the image.
+    search: keep two limits mind morally
+    say: Still, keep two limits in mind. These were morally charged tasks, not dinner plans.
+    act: 3
+  - template: viral_podcast
+    layout: SCAM
+    duration: 5.8
+    photo: archive-newspaper.jpg
+    motion: drift-up
+    font_style: viral-sans
+    text_position: lower
+    text: A disputed replication
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Also, a later online replication of that last study did not repeat the
+      result.". 35mm documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen
+      composition, zero text or watermarks inside the image.
+    search: later online replication last study
+    say: Also, a later online replication of that last study did not repeat the result.
+    act: 3
+  - template: viral_podcast
+    layout: SCAM
+    duration: 7
+    photo: library-research-archive.jpg
+    motion: push-drift
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "However, it was disputed. The original author argued key details changed—both
+      the writing task and the setting.". 35mm documentary photography style, natural candid emotion, atmospheric depth
+      of field, 16:9 widescreen composition, zero text or watermarks inside the image.
+    search: however was disputed original author
+    say: However, it was disputed. The original author argued key details changed—both the writing task and the setting.
+    act: 3
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.5
+    photo: journal-writing-desk.jpg
+    motion: zoom-in
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "So treat that finding with caution.". 35mm documentary photography style,
+      natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or watermarks inside
+      the image.
+    search: treat finding caution
+    say: So treat that finding with caution.
+    act: 3
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.7
+    photo: solo-voice-crowd.jpg
+    motion: pan-right
+    font_style: viral-sans
+    text_position: lower
+    text: Force 3 · *Group Pressure*
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "In Force 2, people feel judged by your refusal.". 35mm documentary photography
+      style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or watermarks
+      inside the image.
+    search: force people feel judged refusal
+    say: In Force 2, people feel judged by your refusal.
     act: 4
-    video_style: cinema-broll
+  - template: viral_podcast
+    layout: SCAM
+    duration: 4.6
+    photo: asch-conformity.jpg
+    motion: zoom-out
+    font_style: viral-sans
+    text_position: lower
+    text: ''
     bg_blur: 0
     hide_captions: true
-    say: >-
-      In Force 2, people feel judged by your refusal. In Force 3, people feel uneasy simply because you're standing
-      alone. Even without moral judgment, matching the group pulls hard on us. Think back to Solomon Asch's classic line
-      tests. They ran in the early 1950s and were reported in 1955. People matched line lengths on simple cards.
-    shot_text_mode: selective
-    shot_text1: Force 3 · *Group Pressure*
-    shot_text2: ''
-    shot_text3: Standing *alone*
-    shot_text4: ''
-  - template: podcast_video
-    eyebrow: ASCH · 1955
-    title: Solomon Asch & the *36.8%* Shift
+    prompt: >-
+      Visual editorial scene depicting: "In Force 3, people feel uneasy simply because you're standing alone.". 35mm
+      documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition,
+      zero text or watermarks inside the image.
+    search: force people feel uneasy simply
+    say: In Force 3, people feel uneasy simply because you're standing alone.
+    act: 4
+  - template: viral_podcast
+    layout: SCAM
+    duration: 4.6
+    photo: asch-line-cards.jpg
+    motion: pan-left
+    font_style: viral-sans
+    text_position: lower
+    text: Standing *alone*
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Even without moral judgment, matching the group pulls hard on us.". 35mm
+      documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition,
+      zero text or watermarks inside the image.
+    search: without moral judgment matching group
+    say: Even without moral judgment, matching the group pulls hard on us.
+    act: 4
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.5
+    photo: psychology-lab.jpg
+    motion: drift-up
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Think back to Solomon Asch's classic line tests.". 35mm documentary photography
+      style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or watermarks
+      inside the image.
+    search: think back solomon asch classic
+    say: Think back to Solomon Asch's classic line tests.
+    act: 4
+  - template: viral_podcast
+    layout: SCAM
+    duration: 4.6
+    photo: solo-voice-crowd.jpg
+    motion: push-drift
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "They ran in the early 1950s and were reported in 1955.". 35mm documentary
+      photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or
+      watermarks inside the image.
+    search: ran early 1950s reported 1955
+    say: They ran in the early 1950s and were reported in 1955.
+    act: 4
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.5
+    photo: asch-conformity.jpg
+    motion: zoom-in
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "People matched line lengths on simple cards.". 35mm documentary photography
+      style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or watermarks
+      inside the image.
+    search: people matched line lengths simple
+    say: People matched line lengths on simple cards.
+    act: 4
+  - template: viral_podcast
+    layout: SCAM
+    duration: 5.8
+    photo: asch-line-cards.jpg
+    motion: pan-right
+    font_style: viral-sans
+    text_position: lower
+    text: Solomon Asch · *1955*
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Under ordinary conditions, people got less than 1 percent wrong. The task was
+      obvious.". 35mm documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen
+      composition, zero text or watermarks inside the image.
+    search: under ordinary conditions people got
+    say: Under ordinary conditions, people got less than 1 percent wrong. The task was obvious.
+    act: 4
     stat_value: 36.8%
     stat_label: Wrong answers under unanimous group pressure
-    subtitle: ''
-    source: Asch (1955), Scientific American 193(5), 31–35
-    image: asch-line-cards.jpg
-    secondary_photo: asch-conformity.jpg
-    photo3: psychology-lab.jpg
-    photo4: solo-voice-crowd.jpg
-    photo5: archive-newspaper.jpg
-    broll_images:
-      - asch-line-cards.jpg
-      - asch-conformity.jpg
-      - psychology-lab.jpg
-      - solo-voice-crowd.jpg
-      - archive-newspaper.jpg
-    duration: 36
+  - template: viral_podcast
     layout: SCAM
-    act: 4
-    video_style: stat-super
+    duration: 4.6
+    photo: coworker-office-pause.jpg
+    motion: zoom-out
+    font_style: viral-sans
+    text_position: lower
+    text: ''
     bg_blur: 0
     hide_captions: true
-    say: >-
-      Under ordinary conditions, people got less than 1 percent wrong. The task was obvious. Then Asch placed one real
-      participant with actors working for him. Everyone else gave the same wrong answer. Suddenly, 36.8 percent of those
-      test answers turned wrong. Notice what that number means. That is 36.8 percent of answers, not people. About one
-      quarter of participants never went along. Roughly three quarters went along at least sometimes. (pause 1 sec)
-    shot_text_mode: selective
-    shot_text1: Solomon Asch · *1955*
-    shot_text2: ''
-    shot_text3: Clearly wrong — yet *36.8%* followed
-    shot_text4: ''
-    shot_text5: ''
-  - template: podcast_video
-    eyebrow: 18 · GROUP SIZE
-    title: How *Three* People Feel Like Everyone
+    prompt: >-
+      Visual editorial scene depicting: "Then Asch placed one real participant with actors working for him.". 35mm
+      documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition,
+      zero text or watermarks inside the image.
+    search: asch placed one real participant
+    say: Then Asch placed one real participant with actors working for him.
+    act: 4
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.5
+    photo: psychology-lab.jpg
+    motion: pan-left
+    font_style: viral-sans
+    text_position: lower
+    text: Clearly wrong — yet *36.8%* followed
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Everyone else gave the same wrong answer.". 35mm documentary photography style,
+      natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or watermarks inside
+      the image.
+    search: everyone else gave same wrong
+    say: Everyone else gave the same wrong answer.
+    act: 4
+  - template: viral_podcast
+    layout: SCAM
+    duration: 5.8
+    photo: asch-conformity.jpg
+    motion: drift-up
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Suddenly, 36.8 percent of those test answers turned wrong. Notice what that
+      number means.". 35mm documentary photography style, natural candid emotion, atmospheric depth of field, 16:9
+      widescreen composition, zero text or watermarks inside the image.
+    search: suddenly percent test answers turned
+    say: Suddenly, 36.8 percent of those test answers turned wrong. Notice what that number means.
+    act: 4
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.5
+    photo: archive-newspaper.jpg
+    motion: push-drift
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "That is 36.8 percent of answers, not people.". 35mm documentary photography
+      style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or watermarks
+      inside the image.
+    search: percent answers not people
+    say: That is 36.8 percent of answers, not people.
+    act: 4
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.5
+    photo: asch-line-cards.jpg
+    motion: zoom-in
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "About one quarter of participants never went along.". 35mm documentary
+      photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or
+      watermarks inside the image.
+    search: one quarter participants never went
+    say: About one quarter of participants never went along.
+    act: 4
+  - template: viral_podcast
+    layout: SCAM
+    duration: 4.6
+    photo: rainy-window-cafe.jpg
+    motion: pan-right
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Roughly three quarters went along at least sometimes.". 35mm documentary
+      photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or
+      watermarks inside the image.
+    search: roughly three quarters went along
+    say: Roughly three quarters went along at least sometimes. (pause 1 sec)
+    act: 4
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.5
+    photo: asch-conformity.jpg
+    motion: zoom-out
+    font_style: viral-sans
+    text_position: lower
+    text: '*3* People = Full Pressure'
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Watch the pattern as the group grows.". 35mm documentary photography style,
+      natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or watermarks inside
+      the image.
+    search: watch pattern group grows
+    say: Watch the pattern as the group grows.
+    act: 4
     stat_value: 31.8%
     stat_label: Error rate at 3 opponents (vs. 3.6% with 1)
-    subtitle: ''
-    source: Asch (1955), Scientific American 193(5), 31–35
-    image: asch-conformity.jpg
-    secondary_photo: asch-line-cards.jpg
-    photo3: cafe-friends.jpg
-    photo4: solo-voice-crowd.jpg
-    broll_images:
-      - asch-conformity.jpg
-      - asch-line-cards.jpg
-      - cafe-friends.jpg
-      - solo-voice-crowd.jpg
-    duration: 32
+  - template: viral_podcast
     layout: SCAM
-    act: 4
-    video_style: stat-super
+    duration: 3.7
+    photo: cafe-friends.jpg
+    motion: pan-left
+    font_style: viral-sans
+    text_position: lower
+    text: ''
     bg_blur: 0
     hide_captions: true
-    say: >-
-      Watch the pattern as the group grows. With one wrong opponent, errors sat at 3.6 percent. With two, they jumped to
-      13.6 percent. With three, they hit 31.8 percent. After three voices, bigger majorities added very little. Of
-      course, matching lines in a lab isn't real life. Still, look back at our four friends. Three agree, and you are
-      the fourth. Through this lens, just three people can start to feel like everyone.
-    shot_text_mode: selective
-    shot_text1: '*3* People = Full Pressure'
-    shot_text2: ''
-    shot_text3: Nearly the whole ceiling
-    shot_text4: ''
-  - template: podcast_video
-    eyebrow: 19 · THE ALLY EFFECT
-    title: '*One* Truthful Partner Changes Everything'
+    prompt: >-
+      Visual editorial scene depicting: "With one wrong opponent, errors sat at 3.6 percent.". 35mm documentary
+      photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or
+      watermarks inside the image.
+    search: one wrong opponent errors sat
+    say: With one wrong opponent, errors sat at 3.6 percent.
+    act: 4
+  - template: viral_podcast
+    layout: SCAM
+    duration: 5.4
+    photo: asch-line-cards.jpg
+    motion: drift-up
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "With two, they jumped to 13.6 percent. With three, they hit 31.8 percent.".
+      35mm documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen
+      composition, zero text or watermarks inside the image.
+    search: two jumped percent three hit
+    say: With two, they jumped to 13.6 percent. With three, they hit 31.8 percent.
+    act: 4
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.5
+    photo: solo-voice-crowd.jpg
+    motion: push-drift
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "After three voices, bigger majorities added very little.". 35mm documentary
+      photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or
+      watermarks inside the image.
+    search: after three voices bigger majorities
+    say: After three voices, bigger majorities added very little.
+    act: 4
+  - template: viral_podcast
+    layout: SCAM
+    duration: 4.1
+    photo: asch-conformity.jpg
+    motion: zoom-in
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Of course, matching lines in a lab isn't real life.". 35mm documentary
+      photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or
+      watermarks inside the image.
+    search: course matching lines lab isn
+    say: Of course, matching lines in a lab isn't real life.
+    act: 4
+  - template: viral_podcast
+    layout: SCAM
+    duration: 5.8
+    photo: cafe-friends.jpg
+    motion: pan-right
+    font_style: viral-sans
+    text_position: lower
+    text: Nearly the whole ceiling
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Still, look back at our four friends. Three agree, and you are the fourth.".
+      35mm documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen
+      composition, zero text or watermarks inside the image.
+    search: look back our four friends
+    say: Still, look back at our four friends. Three agree, and you are the fourth.
+    act: 4
+  - template: viral_podcast
+    layout: SCAM
+    duration: 5
+    photo: asch-line-cards.jpg
+    motion: zoom-out
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Through this lens, just three people can start to feel like everyone.". 35mm
+      documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition,
+      zero text or watermarks inside the image.
+    search: through lens three people can
+    say: Through this lens, just three people can start to feel like everyone.
+    act: 4
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.5
+    photo: truthful-ally.jpg
+    motion: pan-left
+    font_style: viral-sans
+    text_position: lower
+    text: '*One* Truthful Ally'
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Yet Asch found one hopeful twist.". 35mm documentary photography style, natural
+      candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or watermarks inside the image.
+    search: yet asch found one hopeful
+    say: Yet Asch found one hopeful twist.
+    act: 4
     stat_value: 1/4
     stat_label: Wrong answers dropped to one fourth as often
-    subtitle: ''
-    source: Asch (1955), Scientific American 193(5), 31–35
-    image: truthful-ally.jpg
-    secondary_photo: asch-conformity.jpg
-    photo3: warm-boundary-cafe.jpg
-    photo4: cafe-friends.jpg
-    broll_images:
-      - truthful-ally.jpg
-      - asch-conformity.jpg
-      - warm-boundary-cafe.jpg
-      - cafe-friends.jpg
-    duration: 18
+  - template: viral_podcast
     layout: SCAM
+    duration: 5
+    photo: couple-dinner-invitation.jpg
+    motion: drift-up
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "With one truthful partner, people answered wrongly only one fourth as often.".
+      35mm documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen
+      composition, zero text or watermarks inside the image.
+    search: one truthful partner people answered
+    say: With one truthful partner, people answered wrongly only one fourth as often.
     act: 4
-    video_style: stat-super
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.5
+    photo: warm-boundary-cafe.jpg
+    motion: push-drift
+    font_style: viral-sans
+    text_position: lower
+    text: Errors dropped to a *quarter*
     bg_blur: 0
     hide_captions: true
-    say: >-
-      Yet Asch found one hopeful twist. With one truthful partner, people answered wrongly only one fourth as often. In
-      our view, that holds a quiet lesson. Even one person breaking a unanimous majority can make it easier to disagree.
-    shot_text_mode: selective
-    shot_text1: '*One* Truthful Ally'
-    shot_text2: ''
-    shot_text3: Errors dropped to a *quarter*
-    shot_text4: ''
-  - template: podcast_video
-    eyebrow: 20 · HONEST CHECK
-    title: Fear, *Boundary*, or *Principle*
-    subtitle: Not every silence comes from strength.
-    image: solitary-park-bench.jpg
-    secondary_photo: solo-voice-crowd.jpg
-    photo3: moral-rebel-speech.jpg
-    photo4: calm-evening-walk.jpg
-    broll_images:
-      - solitary-park-bench.jpg
-      - solo-voice-crowd.jpg
-      - moral-rebel-speech.jpg
-      - calm-evening-walk.jpg
-    duration: 24
-    layout: SCAM
+    prompt: >-
+      Visual editorial scene depicting: "In our view, that holds a quiet lesson.". 35mm documentary photography style,
+      natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or watermarks inside
+      the image.
+    search: our view holds quiet lesson
+    say: In our view, that holds a quiet lesson.
     act: 4
-    video_style: split-cinema
-    bg_blur: 0
-    hide_captions: true
-    say: >-
-      Before we wrap up, let's check ourselves honestly. Not every silence comes from strength. Sometimes we stay quiet
-      out of fear, bending to three loud voices. Other times, a sharp refusal tries to make people feel small. The real
-      skill is telling fear apart from a limit or a principle.
-    shot_text_mode: selective
-    shot_text1: Fear, *Boundary*, or *Principle*
-    shot_text2: ''
-    shot_text3: Name what you're actually feeling
-    shot_text4: ''
-  - template: podcast_video
-    eyebrow: PART 5 · SAYING NO CALMLY
-    chapter_title: Part 5 · Saying No Calmly
-    title: Three *Practical* Ideas to Try
-    subtitle: Pair warmth · State your limit · Let the pause settle
-    image: office-desk-boundary.jpg
-    secondary_photo: warm-boundary-cafe.jpg
-    photo3: ice-cream-parlor.jpg
-    photo4: world-map-dark.jpg
-    photo5: calm-evening-walk.jpg
-    photo6: tea-ritual.jpg
-    broll_images:
-      - office-desk-boundary.jpg
-      - warm-boundary-cafe.jpg
-      - ice-cream-parlor.jpg
-      - world-map-dark.jpg
-      - calm-evening-walk.jpg
-      - tea-ritual.jpg
-    duration: 60
+  - template: viral_podcast
     layout: SCAM
-    lower_third: true
-    act: 5
-    video_style: cinema-broll
+    duration: 5.4
+    photo: asch-conformity.jpg
+    motion: zoom-in
+    font_style: viral-sans
+    text_position: lower
+    text: ''
     bg_blur: 0
     hide_captions: true
-    say: >-
-      How do you say "no" calmly, without turning coffee into a debate? Here are three practical ideas inspired by the
-      research. These habits were not tested in the studies—just simple tools to try. First, pair an everyday boundary
-      with a short, warm phrase. Remember Givi and Kirk didn't test what exact words you say. Still, a warm line keeps
-      the tone friendly. Try, "I'm good, thanks—you all go ahead." Or, "I'm sitting this one out tonight." Second, state
-      your limit, not their flaw. Say, "I'm taking a break from posting," not "I don't waste time online." Keep vanilla
-      as vanilla—unless a real moral principle is at stake. Also remember stakes and culture. Saying "no" to a boss
-      differs from friends, and directness varies across cultures. Third, let the quiet seconds pass without rushing to
-      fill them. Through Goffman's lens, that brief pause just means the script shifted. Keep your voice calm and
-      steady, and let the room reset. You don't have to make everyone agree with your choice. You just make your limit
-      clear without disrespecting theirs.
-    shot_text_mode: selective
-    shot_text1: '*1.* Name the limit'
-    shot_text2: ''
-    shot_text3: '*2.* Drop the courtroom speech'
-    shot_text4: ''
-    shot_text5: '*3.* Notice the real stakes'
-    shot_text6: ''
-  - template: podcast_reel
-    eyebrow: 22 · BACK AT THE TABLE
-    title: '"I''m Good, Thanks—*No Coffee After Noon.*"'
-    subtitle: Five quiet seconds pass, and the room moves on.
-    reel_style: crossfade-kenburns
-    photo1: cafe-friends.jpg
-    caption1: Warm café scene continuing naturally
-    photo2: tea-ritual.jpg
-    caption2: Two friends clinking teacups and laughing
-    photo3: coffee-counter-pour.jpg
-    caption3: Five quiet seconds pass, someone laughs, and one friend orders tea too
-    photo4: calm-evening-walk.jpg
-    caption4: Calm clarity without needing everyone to agree
-    photo5: ai-glass-reflection.jpg
-    caption5: 'Next time — testing a different pressure: smooth AI confidence'
-    duration: 34
+    prompt: >-
+      Visual editorial scene depicting: "Even one person breaking a unanimous majority can make it easier to disagree.".
+      35mm documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen
+      composition, zero text or watermarks inside the image.
+    search: one person breaking unanimous majority
+    say: Even one person breaking a unanimous majority can make it easier to disagree.
+    act: 4
+  - template: viral_podcast
     layout: SCAM
-    act: 5
+    duration: 5.8
+    photo: solitary-park-bench.jpg
+    motion: pan-right
+    font_style: viral-sans
+    text_position: lower
+    text: Fear, *Boundary*, or *Principle*
     bg_blur: 0
     hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Before we wrap up, let's check ourselves honestly. Not every silence comes from
+      strength.". 35mm documentary photography style, natural candid emotion, atmospheric depth of field, 16:9
+      widescreen composition, zero text or watermarks inside the image.
+    search: before wrap let check ourselves
+    say: Before we wrap up, let's check ourselves honestly. Not every silence comes from strength.
+    act: 4
+  - template: viral_podcast
+    layout: SCAM
+    duration: 5
+    photo: solo-voice-crowd.jpg
+    motion: zoom-out
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Sometimes we stay quiet out of fear, bending to three loud voices.". 35mm
+      documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition,
+      zero text or watermarks inside the image.
+    search: sometimes stay quiet out fear
+    say: Sometimes we stay quiet out of fear, bending to three loud voices.
+    act: 4
+  - template: viral_podcast
+    layout: SCAM
+    duration: 4.6
+    photo: moral-rebel-speech.jpg
+    motion: pan-left
+    font_style: viral-sans
+    text_position: lower
+    text: Name what you're actually feeling
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Other times, a sharp refusal tries to make people feel small.". 35mm
+      documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition,
+      zero text or watermarks inside the image.
+    search: other times sharp refusal tries
+    say: Other times, a sharp refusal tries to make people feel small.
+    act: 4
+  - template: viral_podcast
+    layout: SCAM
+    duration: 5.4
+    photo: calm-evening-walk.jpg
+    motion: drift-up
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "The real skill is telling fear apart from a limit or a principle.". 35mm
+      documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition,
+      zero text or watermarks inside the image.
+    search: real skill telling fear apart
+    say: The real skill is telling fear apart from a limit or a principle.
+    act: 4
+  - template: viral_podcast
+    layout: SCAM
+    duration: 5
+    photo: tea-ritual.jpg
+    motion: push-drift
+    font_style: viral-sans
+    text_position: lower
+    text: Three *Practical* Ideas to Try
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "How do you say "no" calmly, without turning coffee into a debate?". 35mm
+      documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition,
+      zero text or watermarks inside the image.
+    search: how you say calmly without
+    say: How do you say "no" calmly, without turning coffee into a debate?
+    act: 5
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.7
+    photo: warm-boundary-cafe.jpg
+    motion: zoom-in
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Here are three practical ideas inspired by the research.". 35mm documentary
+      photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or
+      watermarks inside the image.
+    search: are three practical ideas inspired
+    say: Here are three practical ideas inspired by the research.
+    act: 5
+  - template: viral_podcast
+    layout: SCAM
+    duration: 5
+    photo: ice-cream-parlor.jpg
+    motion: pan-right
+    font_style: viral-sans
+    text_position: lower
+    text: '*2.* Drop the courtroom speech'
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "These habits were not tested in the studies—just simple tools to try.". 35mm
+      documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition,
+      zero text or watermarks inside the image.
+    search: habits not tested studies simple
+    say: These habits were not tested in the studies—just simple tools to try.
+    act: 5
+  - template: viral_podcast
+    layout: SCAM
+    duration: 4.1
+    photo: world-map-dark.jpg
+    motion: zoom-out
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "First, pair an everyday boundary with a short, warm phrase.". 35mm documentary
+      photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or
+      watermarks inside the image.
+    search: first pair everyday boundary short
+    say: First, pair an everyday boundary with a short, warm phrase.
+    act: 5
+  - template: viral_podcast
+    layout: SCAM
+    duration: 4.6
+    photo: calm-evening-walk.jpg
+    motion: pan-left
+    font_style: viral-sans
+    text_position: lower
+    text: '*3.* Notice the real stakes'
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Remember Givi and Kirk didn't test what exact words you say.". 35mm documentary
+      photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or
+      watermarks inside the image.
+    search: remember givi kirk test exact
+    say: Remember Givi and Kirk didn't test what exact words you say.
+    act: 5
+  - template: viral_podcast
+    layout: SCAM
+    duration: 4.6
+    photo: tea-ritual.jpg
+    motion: drift-up
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Still, a warm line keeps the tone friendly. Try, "I'm good,". 35mm documentary
+      photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or
+      watermarks inside the image.
+    search: warm line keeps tone friendly
+    say: Still, a warm line keeps the tone friendly. Try, "I'm good,
+    act: 5
+  - template: viral_podcast
+    layout: SCAM
+    duration: 5
+    photo: warm-boundary-cafe.jpg
+    motion: push-drift
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "thanks—you all go ahead." Or, "I'm sitting this one out tonight." Second,".
+      35mm documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen
+      composition, zero text or watermarks inside the image.
+    search: thanks you all ahead sitting
+    say: thanks—you all go ahead." Or, "I'm sitting this one out tonight." Second,
+    act: 5
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.5
+    photo: office-desk-boundary.jpg
+    motion: zoom-in
+    font_style: viral-sans
+    text_position: lower
+    text: '*1.* Name the limit'
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "state your limit, not their flaw. Say,". 35mm documentary photography style,
+      natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or watermarks inside
+      the image.
+    search: state limit not flaw say
+    say: state your limit, not their flaw. Say,
+    act: 5
+  - template: viral_podcast
+    layout: SCAM
+    duration: 5
+    photo: ice-cream-parlor.jpg
+    motion: pan-right
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: ""I'm taking a break from posting," not "I don't waste time online."". 35mm
+      documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition,
+      zero text or watermarks inside the image.
+    search: taking break posting not don
+    say: '"I''m taking a break from posting," not "I don''t waste time online."'
+    act: 5
+  - template: viral_podcast
+    layout: SCAM
+    duration: 4.6
+    photo: world-map-dark.jpg
+    motion: zoom-out
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Keep vanilla as vanilla—unless a real moral principle is at stake.". 35mm
+      documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition,
+      zero text or watermarks inside the image.
+    search: keep vanilla unless real moral
+    say: Keep vanilla as vanilla—unless a real moral principle is at stake.
+    act: 5
+  - template: viral_podcast
+    layout: SCAM
+    duration: 7.4
+    photo: calm-evening-walk.jpg
+    motion: pan-left
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Also remember stakes and culture. Saying "no" to a boss differs from friends,
+      and directness varies across cultures.". 35mm documentary photography style, natural candid emotion, atmospheric
+      depth of field, 16:9 widescreen composition, zero text or watermarks inside the image.
+    search: remember stakes culture saying boss
     say: >-
-      Picture that café table one last time. You smile and say, "I'm good, thanks—no coffee after noon." Five quiet
-      seconds pass. Someone laughs, the talk moves on, and maybe one friend orders tea too. Human groups pressure us
-      through agreement. Next time, we test a different pressure: AI confidence. AI doesn't feel social awkwardness. Yet
-      its smooth confidence can still make us agree too easily. So how do you stay independent when the voice isn't
-      human?
-    shot_text_mode: selective
-    shot_text1: '"No coffee *after noon.*"'
-    shot_text2: ''
-    shot_text3: Calm, clear, unhurried
-    shot_text4: ''
-    shot_text5: 'Next: *AI* confidence'
+      Also remember stakes and culture. Saying "no" to a boss differs from friends, and directness varies across
+      cultures.
+    act: 5
+  - template: viral_podcast
+    layout: SCAM
+    duration: 4.6
+    photo: rainy-window-cafe.jpg
+    motion: drift-up
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Third, let the quiet seconds pass without rushing to fill them.". 35mm
+      documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition,
+      zero text or watermarks inside the image.
+    search: third let quiet seconds pass
+    say: Third, let the quiet seconds pass without rushing to fill them.
+    act: 5
+  - template: viral_podcast
+    layout: SCAM
+    duration: 4.6
+    photo: theater-stage.jpg
+    motion: push-drift
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Through Goffman's lens, that brief pause just means the script shifted.". 35mm
+      documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition,
+      zero text or watermarks inside the image.
+    search: through goffman lens brief pause
+    say: Through Goffman's lens, that brief pause just means the script shifted.
+    act: 5
+  - template: viral_podcast
+    layout: SCAM
+    duration: 4.6
+    photo: warm-boundary-cafe.jpg
+    motion: zoom-in
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Keep your voice calm and steady, and let the room reset.". 35mm documentary
+      photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or
+      watermarks inside the image.
+    search: keep voice calm steady let
+    say: Keep your voice calm and steady, and let the room reset.
+    act: 5
+  - template: viral_podcast
+    layout: SCAM
+    duration: 4.1
+    photo: ice-cream-parlor.jpg
+    motion: pan-right
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "You don't have to make everyone agree with your choice.". 35mm documentary
+      photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or
+      watermarks inside the image.
+    search: you don everyone agree choice
+    say: You don't have to make everyone agree with your choice.
+    act: 5
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.7
+    photo: world-map-dark.jpg
+    motion: zoom-out
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "You just make your limit clear without disrespecting theirs.". 35mm documentary
+      photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or
+      watermarks inside the image.
+    search: you limit clear without disrespecting
+    say: You just make your limit clear without disrespecting theirs.
+    act: 5
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.5
+    photo: cafe-friends.jpg
+    motion: pan-left
+    font_style: viral-sans
+    text_position: lower
+    text: '"No coffee *after noon.*"'
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Picture that café table one last time.". 35mm documentary photography style,
+      natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or watermarks inside
+      the image.
+    search: picture cafe table one last
+    say: Picture that café table one last time.
+    act: 5
+  - template: viral_podcast
+    layout: SCAM
+    duration: 5.8
+    photo: warm-boundary-cafe.jpg
+    motion: drift-up
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "You smile and say, "I'm good, thanks—no coffee after noon." Five quiet seconds
+      pass.". 35mm documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen
+      composition, zero text or watermarks inside the image.
+    search: you smile say good thanks
+    say: You smile and say, "I'm good, thanks—no coffee after noon." Five quiet seconds pass.
+    act: 5
+  - template: viral_podcast
+    layout: SCAM
+    duration: 5.4
+    photo: tea-ritual.jpg
+    motion: push-drift
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Someone laughs, the talk moves on, and maybe one friend orders tea too.". 35mm
+      documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition,
+      zero text or watermarks inside the image.
+    search: someone laughs talk moves maybe
+    say: Someone laughs, the talk moves on, and maybe one friend orders tea too.
+    act: 5
+  - template: viral_podcast
+    layout: SCAM
+    duration: 3.5
+    photo: calm-evening-walk.jpg
+    motion: zoom-in
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Human groups pressure us through agreement.". 35mm documentary photography
+      style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or watermarks
+      inside the image.
+    search: human groups pressure through agreement
+    say: Human groups pressure us through agreement.
+    act: 5
+  - template: viral_podcast
+    layout: SCAM
+    duration: 5.8
+    photo: ai-glass-reflection.jpg
+    motion: pan-right
+    font_style: viral-sans
+    text_position: lower
+    text: 'Next: *AI* confidence'
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Next time, we test a different pressure: AI confidence. AI doesn't feel social
+      awkwardness.". 35mm documentary photography style, natural candid emotion, atmospheric depth of field, 16:9
+      widescreen composition, zero text or watermarks inside the image.
+    search: next time test different pressure
+    say: 'Next time, we test a different pressure: AI confidence. AI doesn''t feel social awkwardness.'
+    act: 5
+  - template: viral_podcast
+    layout: SCAM
+    duration: 4.6
+    photo: cafe-friends.jpg
+    motion: zoom-out
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "Yet its smooth confidence can still make us agree too easily.". 35mm
+      documentary photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition,
+      zero text or watermarks inside the image.
+    search: yet its smooth confidence can
+    say: Yet its smooth confidence can still make us agree too easily.
+    act: 5
+  - template: viral_podcast
+    layout: SCAM
+    duration: 4.6
+    photo: tea-ritual.jpg
+    motion: pan-left
+    font_style: viral-sans
+    text_position: lower
+    text: ''
+    bg_blur: 0
+    hide_captions: true
+    prompt: >-
+      Visual editorial scene depicting: "So how do you stay independent when the voice isn't human?". 35mm documentary
+      photography style, natural candid emotion, atmospheric depth of field, 16:9 widescreen composition, zero text or
+      watermarks inside the image.
+    search: how you stay independent voice
+    say: So how do you stay independent when the voice isn't human?
+    act: 5
   - template: podcast_end
     eyebrow: NEXT VIDEO
     chapter_title: Next Video · AI Confidence vs Independent Thinking
@@ -798,4 +2304,3 @@ slides:
     act: 5
     hide_captions: true
     say: Tell me in the comments below. When did you last say "yes" just to avoid five awkward seconds?
-shot_text_mode: selective

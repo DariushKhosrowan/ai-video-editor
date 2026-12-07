@@ -3,7 +3,7 @@
   "label": "ویدیوی تمام‌صفحه پادکست وایرال (Viral Podcast Video)",
   "category": "پادکست و یوتیوب",
   "tags": ["podcast", "viral", "youtube", "video", "broll", "captions", "cinema"],
-  "aliases": ["viral_podcast", "youtube_podcast_video", "cinema_podcast"],
+  "aliases": ["youtube_podcast_video", "cinema_podcast"],
   "fields": [
     {
       "key": "video_style",

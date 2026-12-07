@@ -243,7 +243,7 @@
   };
 
   /* ---------------------------------------------------------------- templates */
-  const TEMPLATE_ASSET_VER = "20261206f";
+  const TEMPLATE_ASSET_VER = "20261207a";
   const normalizeTemplateName = S.normalizeTemplateName = (raw) =>
     String(raw || "layers")
       .trim()
@@ -1523,7 +1523,7 @@
     let brollSlides = null;
 
     const rawTplName = S.normalizeTemplateName(slide.template);
-    const skipRedundantBg = rawTplName === "podcast_video" || rawTplName === "podcast_reel" || rawTplName === "photo_beat";
+    const skipRedundantBg = rawTplName === "podcast_video" || rawTplName === "podcast_reel" || rawTplName === "photo_beat" || rawTplName === "viral_podcast";
     if (!skipRedundantBg && brollList.length > 1) {
       const wrap = document.createElement("div");
       wrap.className = "bgimg broll-bg";
@@ -1634,13 +1634,13 @@
       try { tpl.build(slide, A); }
       catch (err) { console.error(err); A.text(content, "خطا در قالب " + tname + ": " + err.message, "body", "abs err"); }
     }
-    const isViralVideoTpl = tname === "podcast_video" || tname === "podcast_reel" || tname === "photo_beat";
+    const isViralVideoTpl = tname === "podcast_video" || tname === "podcast_reel" || tname === "photo_beat" || tname === "viral_podcast";
     if (S.fx) {
       if (S.fx.logo && !isViralVideoTpl) S.fx.logo(content, slide, A);
       if (S.fx.annotations) S.fx.annotations(content, slide, A);
       S.fx.post(content);
       if (S.fx.applyMicroMotion) S.fx.applyMicroMotion(content, slide);
-      if (S.fx.camera && tname !== "photo_beat") S.fx.camera(stage, content, slide, A);
+      if (S.fx.camera && tname !== "photo_beat" && tname !== "viral_podcast") S.fx.camera(stage, content, slide, A);
       if (S.fx.ambience && !isViralVideoTpl) S.fx.ambience(stage, slide, A);
       if (S.fx.stageFrame && !isViralVideoTpl) S.fx.stageFrame(stage, slide, th);
       if (!isViralVideoTpl) S.fx.grain(stage);
@@ -1757,7 +1757,7 @@
       if (S.fx && S.fx.transitionIn) {
         S.fx.transitionIn(stage, slide, th);
       } else {
-        const isViralVideo = slide && (slide.template === "podcast_video" || slide.template === "podcast_reel" || slide.template === "photo_beat");
+        const isViralVideo = slide && (slide.template === "podcast_video" || slide.template === "podcast_reel" || slide.template === "photo_beat" || slide.template === "viral_podcast");
         if (!isViralVideo) {
           const fade = document.createElement("div"); fade.className = "fadein"; stage.appendChild(fade);
           if (th.clip.fade > 0) S.tl.fromTo(fade, { opacity: 1 }, { opacity: 0, duration: th.clip.fade, ease: "power1.out", immediateRender: true }, 0);

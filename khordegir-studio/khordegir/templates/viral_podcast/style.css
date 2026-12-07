@@ -1,0 +1,171 @@
+/* Viral Podcast Beat (viral_podcast)
+   Full-bleed breathing cinema photography with viral YouTuber typography on key beats only. */
+.vp-root {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  background: #04060a;
+}
+
+.vp-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.vp-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  filter: contrast(1.03) saturate(1.05);
+}
+
+.vp-root[data-look="warm-essay"] .vp-photo {
+  filter: contrast(1.05) saturate(1.09) brightness(0.99);
+}
+
+.vp-root[data-look="noir-doc"] .vp-photo {
+  filter: contrast(1.12) saturate(0.88) brightness(0.94);
+}
+
+.vp-root[data-look="vibrant-hook"] .vp-photo {
+  filter: contrast(1.07) saturate(1.14) brightness(1.01);
+}
+
+/* Soft localized gradient ONLY behind selective typography — clean beats stay 100% un-dimmed */
+.vp-text-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.vp-text-scrim.pos-lower {
+  background: linear-gradient(
+    180deg,
+    rgba(4, 6, 10, 0) 0%,
+    rgba(4, 6, 10, 0) 56%,
+    rgba(4, 6, 10, 0.50) 76%,
+    rgba(4, 6, 10, 0.86) 93%,
+    rgba(4, 6, 10, 0.94) 100%
+  );
+}
+
+.vp-text-scrim.pos-upper-side {
+  background: linear-gradient(
+    180deg,
+    rgba(4, 6, 10, 0.86) 0%,
+    rgba(4, 6, 10, 0.44) 24%,
+    rgba(4, 6, 10, 0) 48%
+  );
+}
+
+.vp-text-scrim.pos-center {
+  background: radial-gradient(
+    ellipse 70% 42% at 50% 50%,
+    rgba(4, 6, 10, 0.72) 0%,
+    rgba(4, 6, 10, 0.32) 55%,
+    rgba(4, 6, 10, 0) 100%
+  );
+}
+
+.vp-text-anchor {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vp-stat-row {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+}
+
+.vp-stat-num {
+  font-family: "Anton", "Montserrat", "Vazirmatn", sans-serif;
+  font-size: 92px;
+  font-weight: 900;
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+  color: #ffd43b;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 36px rgba(255, 212, 59, 0.4), 0 8px 30px rgba(0, 0, 0, 0.95);
+}
+
+.vp-stat-lbl {
+  font-family: "Montserrat", "Plus Jakarta Sans", "Vazirmatn", sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: rgba(248, 250, 252, 0.96);
+  text-shadow: 0 3px 16px rgba(0, 0, 0, 0.95);
+}
+
+/* Viral Sans (Montserrat Black · Ali Abdaal / MrBeast) */
+.vp-viral-text {
+  font-family: "Montserrat", "Plus Jakarta Sans", "Vazirmatn", sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.06;
+  color: #ffffff;
+  text-shadow: 0 10px 36px rgba(0, 0, 0, 0.95), 0 2px 10px rgba(0, 0, 0, 0.92);
+  margin: 0;
+  max-width: 960px;
+  text-wrap: balance;
+}
+
+.vp-viral-text .acc,
+.vp-viral-text .hl {
+  color: #ffd43b;
+  background: none;
+  padding: 0 0.04em;
+  text-shadow: 0 0 28px rgba(255, 212, 59, 0.4), 0 8px 26px rgba(0, 0, 0, 0.96);
+}
+
+/* Cinema Impact (Anton / Bebas Neue · MagnatesMedia / Fern) */
+.vp-root[data-font-style="cinema-impact"] .vp-viral-text {
+  font-family: "Anton", "Bebas Neue", "Vazirmatn", sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  line-height: 1.02;
+}
+
+/* Editorial Essay (Jakarta + Instrument Serif italic · Johnny Harris / Vox) */
+.vp-root[data-font-style="editorial-essay"] .vp-viral-text,
+.vp-root[data-font-style="editorial-serif"] .vp-viral-text {
+  font-family: "Plus Jakarta Sans", "Montserrat", "Vazirmatn", sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.vp-root[data-font-style="editorial-essay"] .vp-viral-text .acc,
+.vp-root[data-font-style="editorial-essay"] .vp-viral-text .hl,
+.vp-root[data-font-style="editorial-serif"] .vp-viral-text .acc,
+.vp-root[data-font-style="editorial-serif"] .vp-viral-text .hl {
+  font-family: "Instrument Serif", "Vazirmatn", serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.2em;
+  letter-spacing: 0;
+}
+
+/* Documentary Clean (Plus Jakarta Sans) */
+.vp-root[data-font-style="documentary-clean"] .vp-viral-text {
+  font-family: "Plus Jakarta Sans", "Montserrat", "Vazirmatn", sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}

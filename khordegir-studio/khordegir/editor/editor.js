@@ -821,7 +821,7 @@ function renderSlidesList() {
     const card = document.createElement("div");
     card.className = "slide-card" + (idx === state.activeIndex ? " active" : "");
 
-    const isPhotoBeat = tpl === "photo_beat";
+    const isPhotoBeat = tpl === "photo_beat" || tpl === "viral_podcast";
     const titleStr = isPhotoBeat
       ? (s.text || s.stat_value || s.say || "تصویر خالص سینمایی")
       : (s.title || s.text || s.label || s.number || s.say || "اسلاید بدون عنوان");
@@ -3175,9 +3175,39 @@ function rerollAllRandom() {
 }
 
 /* ---------------------------------------------------------------- API calls */
+let openProjectAbortCtrl = null;
+
+async function fetchWithRetry(url, opts = {}, retries = 2) {
+  let lastErr;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      return await fetch(url, { credentials: "same-origin", ...opts });
+    } catch (err) {
+      if (err && err.name === "AbortError") throw err;
+      lastErr = err;
+      if (attempt < retries) {
+        const delayMs = 250 * (attempt + 1);
+        await new Promise((r) => setTimeout(r, delayMs));
+      }
+    }
+  }
+  throw lastErr;
+}
+
 async function loadProjectsList(selectName = null) {
-  const resp = await fetch("/api/projects");
-  const json = await resp.json();
+  let json;
+  try {
+    const resp = await fetchWithRetry("/api/projects");
+    if (!resp.ok) {
+      setStatus("خطا در دریافت فهرست پروژه‌ها");
+      return;
+    }
+    json = await resp.json();
+  } catch (err) {
+    if (err && err.name === "AbortError") return;
+    setStatus("خطا در ارتباط با سرور هنگام دریافت پروژه‌ها");
+    return;
+  }
   state.projects = json.projects || [];
   els.projectSelect.innerHTML = "";
 
@@ -3208,14 +3238,39 @@ async function loadProjectsList(selectName = null) {
 
 async function openProject(name) {
   if (!name) return;
+  if (openProjectAbortCtrl) {
+    try {
+      openProjectAbortCtrl.abort();
+    } catch {
+      // ignore
+    }
+  }
+  const ctrl = new AbortController();
+  openProjectAbortCtrl = ctrl;
+
   stopClock();
   setStatus(`در حال بارگذاری ${name}...`);
-  const resp = await fetch(`/api/projects/${encodeURIComponent(name)}`);
-  const json = await resp.json();
-  if (!resp.ok) {
-    setStatus("خطا در خواندن پروژه");
+
+  let resp;
+  let json;
+  try {
+    resp = await fetchWithRetry(`/api/projects/${encodeURIComponent(name)}`, {
+      signal: ctrl.signal,
+    });
+    if (ctrl.signal.aborted) return;
+    if (!resp.ok) {
+      setStatus("خطا در خواندن پروژه");
+      return;
+    }
+    json = await resp.json();
+  } catch (err) {
+    if ((err && err.name === "AbortError") || ctrl.signal.aborted) return;
+    setStatus("خطا در ارتباط با سرور هنگام باز کردن پروژه — لطفاً دوباره تلاش کنید");
     return;
+  } finally {
+    if (openProjectAbortCtrl === ctrl) openProjectAbortCtrl = null;
   }
+
   state.projectName = name;
   state.data = json.data || { title: name, theme: "khordegir-dark", slides: [] };
   if (!Array.isArray(state.data.slides)) state.data.slides = [];
@@ -3235,7 +3290,7 @@ async function openProject(name) {
   renderInspector();
   reloadStage(true);
   setStatus(`پروژه «${state.data.title || name}» آماده است`);
-  fetch(`/api/projects/${encodeURIComponent(name)}/recordings`)
+  fetch(`/api/projects/${encodeURIComponent(name)}/recordings`, { credentials: "same-origin" })
     .then((r) => (r.ok ? r.json() : null))
     .then((mj) => {
       if (mj && mj.ok && state.projectName === name) {
@@ -3262,18 +3317,22 @@ async function saveProject() {
       }
     }
   });
-  const resp = await fetch(`/api/projects/${encodeURIComponent(state.projectName)}`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json; charset=utf-8" },
-    body: JSON.stringify(cleanPayload),
-  });
-  const json = await resp.json();
-  if (!resp.ok) {
-    setStatus("خطا در ذخیره: " + (json.error || resp.status));
-    return;
+  try {
+    const resp = await fetchWithRetry(`/api/projects/${encodeURIComponent(state.projectName)}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json; charset=utf-8" },
+      body: JSON.stringify(cleanPayload),
+    }, 1);
+    const json = await resp.json().catch(() => ({}));
+    if (!resp.ok) {
+      setStatus("خطا در ذخیره: " + (json.error || resp.status));
+      return;
+    }
+    setDirty(false, false);
+    setStatus("در video.yaml ذخیره شد ✓");
+  } catch (err) {
+    setStatus("خطا در ارتباط با سرور هنگام ذخیره: " + (err?.message || "network error"));
   }
-  setDirty(false, false);
-  setStatus("در video.yaml ذخیره شد ✓");
 }
 
 async function createNewProject() {
@@ -3301,7 +3360,9 @@ async function createNewProject() {
 }
 
 /* ---------------------------------------------------------------- event wiring */
-els.projectSelect.addEventListener("change", () => openProject(els.projectSelect.value));
+els.projectSelect.addEventListener("change", () => {
+  openProject(els.projectSelect.value).catch(() => {});
+});
 els.themeSelect.addEventListener("change", () => {
   if (!state.data) return;
   state.data.theme = els.themeSelect.value;
@@ -4229,6 +4290,7 @@ const mpEls = {
   panePaste: document.getElementById("mpPanePaste"),
   panePhotos: document.getElementById("mpPanePhotos"),
   deckModeSelect: document.getElementById("mpDeckModeSelect"),
+  imageModeSelect: document.getElementById("mpImageModeSelect"),
   fontStyleSelect: document.getElementById("mpFontStyleSelect"),
   langSelect: document.getElementById("mpLangSelect"),
   styleSelect: document.getElementById("mpStyleSelect"),
@@ -4238,6 +4300,7 @@ const mpEls = {
   photosPerSlide: document.getElementById("mpPhotosPerSlide"),
   topicInput: document.getElementById("mpTopicInput"),
   masterPromptOutput: document.getElementById("mpMasterPromptOutput"),
+  btnCopyTemplateCode: document.getElementById("btnCopyTemplateCode"),
   btnCopyMasterPrompt: document.getElementById("btnCopyMasterPrompt"),
   btnGoPasteStep: document.getElementById("btnGoPasteStep"),
   btnLoadCurrentYaml: document.getElementById("btnLoadCurrentYaml"),
@@ -4253,7 +4316,8 @@ const mpEls = {
 };
 
 function syncMpDeckModeUi() {
-  const isBeat = !mpEls.deckModeSelect || mpEls.deckModeSelect.value === "photo_beat";
+  const modeVal = mpEls.deckModeSelect ? mpEls.deckModeSelect.value : "viral_podcast";
+  const isBeat = modeVal === "viral_podcast" || modeVal === "photo_beat";
   if (mpEls.photosPerSlideWrap) mpEls.photosPerSlideWrap.style.display = isBeat ? "none" : "";
   if (mpEls.slideCountLabel) {
     mpEls.slideCountLabel.textContent = isBeat ? "تعداد اسلایدهای ۵ ثانیه‌ای (تقریبی)" : "تعداد اسلایدها";
@@ -4326,7 +4390,8 @@ async function refreshMasterPromptText() {
   if (!mpEls.masterPromptOutput) return;
   syncMpDeckModeUi();
   const payload = {
-    deckMode: mpEls.deckModeSelect ? mpEls.deckModeSelect.value : "photo_beat",
+    deckMode: mpEls.deckModeSelect ? mpEls.deckModeSelect.value : "viral_podcast",
+    imageOutputMode: mpEls.imageModeSelect ? mpEls.imageModeSelect.value : "both",
     fontStyle: mpEls.fontStyleSelect ? mpEls.fontStyleSelect.value : "viral-sans",
     language: mpEls.langSelect ? mpEls.langSelect.value : "en",
     visualStyle: mpEls.styleSelect ? mpEls.styleSelect.value : "documentary",
@@ -4346,6 +4411,7 @@ async function refreshMasterPromptText() {
     const json = await resp.json();
     if (resp.ok && json.prompt) {
       mpEls.masterPromptOutput.value = json.prompt;
+      mpState.latestTemplateCode = json.templateCode || "";
     }
   } catch (err) {
     mpEls.masterPromptOutput.value = "# Error generating master prompt: " + err.message;
@@ -4551,13 +4617,24 @@ function renderGroupedPhotoPrompts() {
       promptP.className = "mp-shot-prompt";
       promptP.textContent = it.prompt;
 
+      let sayDiv = null;
+      if (it.slideSaySnippet) {
+        sayDiv = document.createElement("div");
+        sayDiv.className = "mp-shot-search";
+        sayDiv.style.opacity = "0.9";
+        const sayStrong = document.createElement("strong");
+        sayStrong.textContent = "Teleprompter: ";
+        sayDiv.append(sayStrong, document.createTextNode(`"${it.slideSaySnippet}"`));
+      }
+
       const searchDiv = document.createElement("div");
       searchDiv.className = "mp-shot-search";
       const sStrong = document.createElement("strong");
       sStrong.textContent = "Stock Search: ";
       searchDiv.append(sStrong, document.createTextNode(it.search));
 
-      info.append(meta, promptP, searchDiv);
+      if (sayDiv) info.append(meta, sayDiv, promptP, searchDiv);
+      else info.append(meta, promptP, searchDiv);
 
       const rowActions = document.createElement("div");
       rowActions.className = "mp-shot-actions";
@@ -4754,20 +4831,25 @@ mpEls.tabPaste?.addEventListener("click", () => setMasterPromptStep("paste"));
 mpEls.tabPhotos?.addEventListener("click", () => setMasterPromptStep("photos"));
 mpEls.btnGoPasteStep?.addEventListener("click", () => setMasterPromptStep("paste"));
 mpEls.btnLoadCurrentYaml?.addEventListener("click", loadCurrentProjectYamlIntoPaste);
+mpEls.btnCopyTemplateCode?.addEventListener("click", () => {
+  const code = mpState.latestTemplateCode || "";
+  if (code) copyTextSafe(code, "🧱 کد قالب آماده (Template Code) کپی شد ✓");
+});
 mpEls.btnCopyMasterPrompt?.addEventListener("click", () => {
   const txt = mpEls.masterPromptOutput ? mpEls.masterPromptOutput.value : "";
   if (txt) copyTextSafe(txt, "📋 پرامپت مستر (Master Prompt) کپی شد — حالا آن را در ChatGPT / Gemini پیست کنید ✓");
 });
-[mpEls.deckModeSelect, mpEls.fontStyleSelect, mpEls.langSelect, mpEls.styleSelect, mpEls.slideCount, mpEls.photosPerSlide].forEach((el) => {
+[mpEls.deckModeSelect, mpEls.imageModeSelect, mpEls.fontStyleSelect, mpEls.langSelect, mpEls.styleSelect, mpEls.slideCount, mpEls.photosPerSlide].forEach((el) => {
   el?.addEventListener("change", () => {
     if (el === mpEls.deckModeSelect && mpEls.slideCount) {
-      mpEls.slideCount.value = mpEls.deckModeSelect.value === "photo_beat" ? "40" : "14";
+      const m = mpEls.deckModeSelect.value;
+      mpEls.slideCount.value = (m === "viral_podcast" || m === "photo_beat") ? "40" : "14";
     }
     refreshMasterPromptText();
   });
 });
 
-// 1-Click Teleprompter 5-Second Beat Splitter (converts current deck into 1-photo-per-slide photo_beat deck)
+// 1-Click Teleprompter 5-Second Beat Splitter (converts current deck into 1-photo-per-slide viral_podcast deck)
 const btnSplitToPhotoBeats = document.getElementById("btnSplitToPhotoBeats");
 btnSplitToPhotoBeats?.addEventListener("click", async () => {
   if (!state.projectName || !state.data) return;
@@ -4780,6 +4862,7 @@ btnSplitToPhotoBeats?.addEventListener("click", async () => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         deck: state.data,
+        template: "viral_podcast",
         targetSec: 5,
         wpm: 145,
         fontStyle: mpEls.fontStyleSelect ? mpEls.fontStyleSelect.value : "viral-sans",
