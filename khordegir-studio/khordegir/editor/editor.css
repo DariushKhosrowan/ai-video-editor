@@ -2895,3 +2895,10 @@ html, body {
 
 
 
+
+/* Presenter visibility ("hide me") */
+.presenter-hidden-badge{display:none;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:rgba(242,51,59,.16);color:#ffb4b8;font-size:12px;font-weight:700;white-space:nowrap}
+body.presenter-hidden .presenter-hidden-badge{display:inline-flex}
+body.presenter-hidden #btnSceneScam,body.presenter-hidden #btnSceneCam,body.presenter-hidden #btnSceneOverlay{opacity:.35;cursor:not-allowed}
+.hide-me-toggle input{vertical-align:middle;margin-inline-end:6px}
+body.presenter-hidden #presenterSelect{color:#ffb4b8}

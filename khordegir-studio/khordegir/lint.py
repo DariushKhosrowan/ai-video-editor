@@ -16,6 +16,10 @@ COMMON_KEYS = frozenset({
     "transition", "preset", "seed", "variant", "motion",
     "background", "bg_style", "drift", "pop", "flash", "act",
     "steps", "overrides", "fx", "logo", "annotations", "livingStage",
+    "presenter", "hidden_text", "hidden_eyebrow", "hidden_image",
+    # stage-level extras read by stage/core.js for every template
+    "chapter_title", "chapter_bar", "reading_bar", "film_grain", "luxury_sheen", "hide_captions",
+    "lower_third", "podcast", "cutaway_image", "bg_dim", "bg_blur", "format", "dir",
 })
 
 VALID_LAYOUTS = frozenset({"SLIDE", "SCAM", "CAM"})
@@ -69,15 +73,27 @@ def _load_yaml(path: Path) -> Any:
 
 
 def load_transitions(fx_path: Path | None = None) -> set[str]:
-    """Parse TRANSITIONS array from stage/fx.js by regex, plus auto/random."""
+    """Transition names: legacy TRANSITIONS array in stage/fx.js, or the keys of TRANSITION_LIBRARY
+    (stage/motion-tokens.js, which fx.js now reads), plus auto/random."""
     path = fx_path or (PKG_ROOT / "stage" / "fx.js")
     transitions = {"auto", "random", "خودکار", "تصادفی"}
-    if not path.is_file():
-        return transitions
-    src = path.read_text(encoding="utf-8")
-    m = re.search(r"const\s+TRANSITIONS\s*=\s*\[([^\]]+)\]", src, re.S)
-    if m:
-        transitions.update(re.findall(r"""["']([^"']+)["']""", m.group(1)))
+    srcs = []
+    if path.is_file():
+        srcs.append(path.read_text(encoding="utf-8"))
+    mt = path.parent / "motion-tokens.js"
+    if mt.is_file():
+        srcs.append(mt.read_text(encoding="utf-8"))
+    for src in srcs:
+        m = re.search(r"const\s+TRANSITIONS\s*=\s*\[([^\]]+)\]", src, re.S)
+        if m:
+            transitions.update(re.findall(r"""["']([^"']+)["']""", m.group(1)))
+        for lib in re.finditer(r"const\s+TRANSITION_(?:LIB|LIBRARY)\s*=\s*(?:[\w.]+\s*\|\|\s*)?\{", src):
+            depth, i = 1, lib.end()
+            while i < len(src) and depth:
+                depth += {"{": 1, "}": -1}.get(src[i], 0)
+                i += 1
+            body = src[lib.end():i]
+            transitions.update(re.findall(r"""^\s*["']?([a-z0-9][a-z0-9-]*)["']?\s*:\s*\{""", body, re.M))
     return transitions
 
 
@@ -238,6 +254,12 @@ def lint_video(video_dir: str | Path, pkg_root: Path | None = None) -> list[tupl
     top_tr = doc.get("transition")
     if top_tr is not None and str(top_tr).strip() != "" and str(top_tr).strip() not in transitions:
         issues.append((0, "ERROR", f"unknown transition '{top_tr}'"))
+
+    pres = doc.get("presenter")
+    if pres is not None and str(pres).strip() != "":
+        from .presenter import normalize_presenter
+        if normalize_presenter(pres, default="?") == "?":
+            issues.append((0, "ERROR", f"invalid presenter '{pres}' (expected visible or hidden)"))
 
     slides = doc.get("slides")
     if not isinstance(slides, list) or not slides:

@@ -25,7 +25,7 @@ def test_valid_slide_and_alias(tmp_path: Path) -> None:
                     "template": "title-card",  # schema alias for title_card
                     "title": "Short *clean* title",
                     "layout": "SCAM",
-                    "transition": "whip",
+                    "transition": "whip-pan-ltr",
                     "say": "Opening narration line.",
                     "bg_style": "explainer",
                     "drift": True,

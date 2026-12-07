@@ -863,7 +863,9 @@ export function createObsPerformanceDeck(opts = {}) {
 
     pausePlayers();
     st.abortCurrentRecording = false;
-    const withVideo = Boolean(els.captureMode && els.captureMode.value === "video");
+    // Presenter hidden ("hide me"): record voice only, never the camera.
+    const presenterHidden = typeof document !== "undefined" && document.body && document.body.classList.contains("presenter-hidden");
+    const withVideo = Boolean(els.captureMode && els.captureMode.value === "video") && !presenterHidden;
     const countdown = Math.max(0, Number(els.countdownSel?.value) || 0);
     st.punchTargetTakeId = punchTargetTakeId;
     st.recMarkers = [];

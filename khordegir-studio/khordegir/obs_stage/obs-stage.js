@@ -992,14 +992,20 @@
     renderOverlays(state);
 
     const ov = state.overlay || {};
-    const transparent = forceTransparent || Boolean(ov.transparentBg);
+    const presenterHiddenEarly = window.Stage && Stage.presenterMode ? Stage.presenterMode(state.presenter) === "hidden" : state.presenter === "hidden";
+    // Hidden presenter: no webcam underneath, so the "transparent over my camera" overlay is ignored.
+    const transparent = forceTransparent || (Boolean(ov.transparentBg) && !presenterHiddenEarly);
     document.documentElement.classList.toggle("is-transparent", transparent);
     document.body.classList.toggle("is-transparent", transparent);
     if (window.Stage && window.Stage.setTransparent) {
       window.Stage.setTransparent(transparent);
     }
 
-    const layout = String(state.layout || (state.activeSlide && state.activeSlide.layout) || "SCAM").toUpperCase();
+    // Presenter hidden ("hide me"): never show a camera-only frame or reserve the camera box.
+    const presenterHidden = presenterHiddenEarly;
+    let layout = String(state.layout || (state.activeSlide && state.activeSlide.layout) || "SCAM").toUpperCase();
+    if (presenterHidden && (layout === "SCAM" || layout === "CAM")) layout = "SLIDE";
+    document.body.classList.toggle("presenter-hidden", presenterHidden);
     const isCamOnly = layout === "CAM" || !state.activeSlide;
     stageSlot.classList.toggle("is-hidden", isCamOnly);
     if (isCamOnly) {
@@ -1009,6 +1015,7 @@
 
     const slide = Object.assign({}, state.activeSlide);
     slide.layout = layout;
+    slide.presenter = presenterHidden ? "hidden" : (slide.presenter || "visible");
     if (state.livingStage) {
       slide.livingStage = Object.assign({}, slide.livingStage || {}, state.livingStage);
     }

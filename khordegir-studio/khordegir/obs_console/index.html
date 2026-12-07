@@ -275,6 +275,7 @@
               <span id="perfLiveTimer" class="perf-timer mono-num" dir="ltr">00:00.0</span>
               <div class="perf-vu-track" title="سطح صدای ورودی میکروفن"><div id="perfVuFill" class="perf-vu-fill"></div></div>
 
+              <span class="presenter-hidden-badge" title="Presenter hidden: the deck records your voice only">🙈 فقط صدا (voice only)</span>
               <select id="perfCaptureMode" class="select-input compact" aria-label="نوع ضبط">
                 <option value="audio">🎙️ میکروفون</option>
                 <option value="video">📹 دوربین + صدا</option>
@@ -523,6 +524,11 @@
               <li>برای حالت شفاف روی وب‌کم، گزینهٔ «لایهٔ شفاف روی دوربین» را بزنید.</li>
             </ol>
           </details>
+
+          <!-- Presenter visibility: hide me (no camera layer anywhere; full-frame visuals; voice still recorded) -->
+          <label class="field-block hide-me-toggle" title="Hide me: removes your camera from the whole presentation (no PiP, no split-screen, no webcam scene). Default comes from video.yaml presenter:">
+            <span><input id="chkHideMe" type="checkbox"> 🙈 مخفی کردن من (Hide me — presenter hidden)</span>
+          </label>
 
           <!-- Instant Layout Switcher for Live OBS Stage -->
           <div class="scene-buttons four-cols">

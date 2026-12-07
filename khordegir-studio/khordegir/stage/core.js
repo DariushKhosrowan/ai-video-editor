@@ -360,7 +360,9 @@
     const staggerTokens = MT.STAGGER_TOKENS || { tight: 0.028, normal: 0.048, editorial: 0.072, list: 0.085, grid: 0.064, dramatic: 0.115 };
     const overshootRules = MT.OVERSHOOT_RULES || {};
     const marginX = Math.min(L.margin, Math.round(W * 0.05));
-    const marginY = Math.min(L.top, Math.round(H * 0.055));
+    // Top chapter rail (chapter_bar) sits at y≈40–68: push template headers below it so eyebrows never collide.
+    const railOn = Boolean(slide.chapter_bar ?? slide.chapterBar) && !/^(viral_podcast|photo_beat|podcast_video|podcast_reel)$/.test(String(slide.template || ""));
+    const marginY = Math.min(L.top, Math.round(H * 0.055)) + (railOn && !(H > W + 40) ? 30 : 0);
     const isPortrait = H > W + 40;
     const camRect = S.resolveCamRect(th, W, H);
     const baseBottomMargin = Math.min(L.bottom, Math.round(H * 0.055));
@@ -1462,6 +1464,23 @@
     return C[c] || c;
   };
 
+  /* ---------------------------------------------------------------- presenter visibility ("hide me")
+     Same rule as lib/presenter.js and khordegir/presenter.py. */
+  S._presenter = "visible";
+  S.presenterMode = function (v) {
+    if (v === undefined || v === null || v === "") return "visible";
+    if (typeof v === "boolean") return v ? "visible" : "hidden";
+    if (typeof v === "object") return ("visible" in v) ? S.presenterMode(Boolean(v.visible)) : S.presenterMode(v.mode);
+    const k = String(v).trim().toLowerCase();
+    return ["hidden", "hide", "hide-me", "hide_me", "off", "none", "no", "false", "0", "voice", "voice-only", "voiceover",
+      "voice-over", "audio", "audio-only", "مخفی", "بدون-من", "بدون من", "پنهان"].includes(k) ? "hidden" : "visible";
+  };
+  S.presenterLayout = function (layout, presenter) {
+    const lay = String(layout || "SLIDE").trim().toUpperCase() || "SLIDE";
+    return (S.presenterMode(presenter) === "hidden" && (lay === "SCAM" || lay === "CAM")) ? "SLIDE" : lay;
+  };
+  S.setPresenter = function (v) { S._presenter = S.presenterMode(v); return S._presenter; };
+
   /* ---------------------------------------------------------------- load / seek */
   S._imgs = [];
   S._loadSeq = 0;
@@ -1473,6 +1492,10 @@
     if (reqTheme) S.useTheme(reqTheme);
     const th = S.theme;
     S.slide = slide = Object.assign({}, slide || {});
+    // Presenter visibility ("hide me"): hidden => no camera box anywhere (SCAM/CAM render as full-frame SLIDE).
+    const presMode = S.presenterMode(opts.presenter != null ? opts.presenter : (slide.presenter != null ? slide.presenter : S._presenter));
+    slide.presenter = presMode;
+    if (presMode === "hidden") slide.layout = S.presenterLayout(slide.layout, presMode);
     if (S.tl) S.tl.kill(); if (S.amb) S.amb.kill();
     S.tl = gsap.timeline({ paused: true }); S.amb = gsap.timeline({ paused: true });
     S._imgs = [];
@@ -1556,7 +1579,8 @@
       im.onerror = () => wrap.remove();
       const d = document.createElement("div"); d.className = "bg-scrim"; d.style.opacity = String(dimVal); wrap.appendChild(d);
       S.amb.fromTo(im,
-        { scale: 1.0, xPercent: -0.6 },
+        // start at 1.015 so the ±0.6% pan never uncovers a strip at the frame edge
+        { scale: 1.015, xPercent: -0.6 },
         { scale: 1.045, xPercent: 0.6, duration: Math.max(22, th.kenburns.period || 26), ease: "sine.inOut", yoyo: true, repeat: 99, force3D: true },
         0
       );
@@ -2219,6 +2243,7 @@
       S.stop(false);
       S._autoPlayCancelled = false;
       S._camGuide = !!d.camGuide;
+      if (d.presenter !== undefined) S.setPresenter(d.presenter);
       if (d.sfxMuted !== undefined && window.StageSFX) window.StageSFX.setMuted(d.sfxMuted);
       if (d.sfxVolume !== undefined && window.StageSFX) window.StageSFX.setVolume(d.sfxVolume);
       const info = await S.load(d.slide, {
@@ -2226,6 +2251,7 @@
         format: d.format,
         fps: d.fps,
         camGuide: d.camGuide,
+        presenter: d.presenter,
         transparent: d.transparent,
         liveLoop: d.liveLoop,
       });
@@ -2274,6 +2300,8 @@
       if (st && parent && parent !== window) {
         parent.postMessage({ cmd: "mascotTelemetry", state: st }, "*");
       }
+    } else if (d.cmd === "presenter") {
+      S.setPresenter(d.presenter);
     } else if (d.cmd === "setFps") {
       S.setFps(d.fps || 30);
     } else if (d.cmd === "puppetDebug") {

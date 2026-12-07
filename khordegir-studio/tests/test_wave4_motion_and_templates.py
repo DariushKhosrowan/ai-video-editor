@@ -75,7 +75,15 @@ class Wave4MotionAndTemplatesTests(unittest.TestCase):
             self.assertNotIn("Math.random(", js_src, f"{name} must never use Math.random()")
             for ef in editable:
                 key = ef["key"]
-                self.assertIn(f'A.field("{key}"', js_src, f"{name} must bind A.field for editable key '{key}'")
+                bound = (
+                    f'A.field("{key}"' in js_src
+                    # Stage.T.header(...) binds eyebrow/title itself when asked to
+                    or (key == "eyebrow" and "fieldEyebrow: true" in js_src)
+                    or (key == "title" and "fieldTitle: true" in js_src)
+                    # a local helper that calls A.field(key, el) with the literal key as an argument
+                    or ("A.field(key," in js_src and f'"{key}"' in js_src)
+                )
+                self.assertTrue(bound, f"{name} must bind A.field for editable key '{key}'")
 
     def test_core_js_exposes_wave4_motion_primitives(self) -> None:
         core_src = CORE_JS.read_text(encoding="utf-8")

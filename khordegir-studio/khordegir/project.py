@@ -16,6 +16,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from .index import load_template_entries
 from .mascot_lipsync import analyze_audio, analyze_prosody, derive_prosody_path
+from .presenter import apply_presenter_to_slide, resolve_project_presenter
 from .puppet_schema import normalize_dialogue_config, normalize_puppet_config
 from .srt import load_srt_file, parse_srt
 
@@ -273,8 +274,12 @@ def load_project(
     *,
     auto_lipsync: bool = True,
     fps: int = 30,
+    presenter: Optional[str] = None,
 ) -> Dict[str, Any]:
-    """Load and normalize a Khordegir project directory containing `video.yaml`."""
+    """Load and normalize a Khordegir project directory containing `video.yaml`.
+
+    ``presenter`` overrides the yaml ``presenter`` key ("visible" | "hidden"); hidden turns every
+    SCAM/CAM slide into a full-frame SLIDE (see presenter.py)."""
     pdir = Path(project_dir).resolve()
     yaml_path = pdir / "video.yaml"
     if not yaml_path.is_file():
@@ -285,6 +290,7 @@ def load_project(
 
     proj_seed = int(data.get("seed", 0) or 0)
     proj_format = str(data.get("format", "16:9") or "16:9")
+    proj_presenter = resolve_project_presenter(data, presenter)
     proj_puppet_raw = data.get("puppet") if isinstance(data.get("puppet"), dict) else None
     proj_puppet_norm = normalize_puppet_config(proj_puppet_raw) if proj_puppet_raw is not None else None
     slides_in = data.get("slides") or []
@@ -339,6 +345,7 @@ def load_project(
         if not isinstance(raw_slide, dict):
             continue
         s = json.loads(json.dumps(raw_slide))
+        apply_presenter_to_slide(s, proj_presenter)
         raw_tpl = str(s.get("template") or "quote").strip()
         tpl_norm = alias_map.get(raw_tpl) or alias_map.get(raw_tpl.replace("-", "_")) or raw_tpl.replace("-", "_")
         s["template"] = tpl_norm
@@ -353,7 +360,7 @@ def load_project(
 
         # Resolve image URIs for local rendering when file exists
         for img_key in (
-            "image", "src", "bg_image", "before_image", "after_image", "avatar",
+            "image", "src", "bg_image", "before_image", "after_image", "avatar", "photo",
             "cutaway_image", "evidence_photo", "secondary_photo",
             "a_image", "b_image",
             "photo1", "photo2", "photo3", "photo4", "photo5", "photo6",
@@ -362,6 +369,11 @@ def load_project(
                 resolved = resolve_asset_path(pdir, s[img_key], kind="image")
                 if resolved is not None:
                     s[f"_{img_key}_path"] = str(resolved)
+        bg_field = s.get("background")
+        if isinstance(bg_field, dict) and isinstance(bg_field.get("image"), str):
+            resolved = resolve_asset_path(pdir, bg_field["image"], kind="image")
+            if resolved is not None:
+                bg_field["_image_path"] = str(resolved)
         for list_key in ("events", "cards"):
             items = s.get(list_key)
             if isinstance(items, list):
@@ -482,12 +494,16 @@ def load_project(
 
         normalized_slides.append(s)
 
+    for s in normalized_slides:
+        s.setdefault("_totalSlides", len(normalized_slides))
+
     return {
         "dir": str(pdir),
         "name": pdir.name,
         "title": data.get("title", pdir.name),
         "theme": data.get("theme", "khordegir-dark"),
         "format": proj_format,
+        "presenter": proj_presenter,
         "seed": proj_seed,
         "puppet": proj_puppet_norm,
         "raw": data,

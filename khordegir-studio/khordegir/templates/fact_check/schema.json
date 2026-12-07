@@ -24,15 +24,35 @@
       "editable": true
     },
     {
+      "key": "claim_label",
+      "label": "Claim label",
+      "type": "text"
+    },
+    {
       "key": "verdict",
       "label": "حکم نهایی (Verdict)",
       "type": "select",
       "options": [
-        ["false", "نادرست (False)"],
-        ["true", "درست (True)"],
-        ["misleading", "گمراه‌کننده (Misleading)"],
-        ["mixed", "نیمه‌درست (Mixed)"],
-        ["unverified", "اثبات‌نشده (Unverified)"]
+        [
+          "false",
+          "نادرست (False)"
+        ],
+        [
+          "true",
+          "درست (True)"
+        ],
+        [
+          "misleading",
+          "گمراه‌کننده (Misleading)"
+        ],
+        [
+          "mixed",
+          "نیمه‌درست (Mixed)"
+        ],
+        [
+          "unverified",
+          "اثبات‌نشده (Unverified)"
+        ]
       ],
       "default": "false",
       "editable": true
@@ -50,6 +70,11 @@
       "editable": true
     },
     {
+      "key": "evidence_label",
+      "label": "Evidence label",
+      "type": "text"
+    },
+    {
       "key": "source",
       "label": "منبع سند (Source)",
       "type": "text",
@@ -60,12 +85,30 @@
       "label": "سبک انیمیشن",
       "type": "select",
       "options": [
-        ["auto", "کلاسیک / ارث‌بری"],
-        ["random", "🎲 تصادفی"],
-        ["verdict-stamp", "مهر حکم راستی‌آزمایی"],
-        ["evidence-split", "ادعا در برابر سند"],
-        ["editorial-audit", "بررسی تحریریه"],
-        ["minimal-check", "راستی‌آزمایی تمیز"]
+        [
+          "auto",
+          "کلاسیک / ارث‌بری"
+        ],
+        [
+          "random",
+          "🎲 تصادفی"
+        ],
+        [
+          "verdict-stamp",
+          "مهر حکم راستی‌آزمایی"
+        ],
+        [
+          "evidence-split",
+          "ادعا در برابر سند"
+        ],
+        [
+          "editorial-audit",
+          "بررسی تحریریه"
+        ],
+        [
+          "minimal-check",
+          "راستی‌آزمایی تمیز"
+        ]
       ],
       "default": "verdict-stamp",
       "editable": false
@@ -75,10 +118,22 @@
       "label": "ترنزیشن ورود",
       "type": "select",
       "options": [
-        ["auto", "ارث‌بری"],
-        ["curtain-rtl", "پرده از راست به چپ"],
-        ["paper-tear", "پاره‌شدن کاغذ تحریریه"],
-        ["soft-fade", "محو نرم"]
+        [
+          "auto",
+          "ارث‌بری"
+        ],
+        [
+          "curtain-rtl",
+          "پرده از راست به چپ"
+        ],
+        [
+          "paper-tear",
+          "پاره‌شدن کاغذ تحریریه"
+        ],
+        [
+          "soft-fade",
+          "محو نرم"
+        ]
       ],
       "default": "auto",
       "editable": false
