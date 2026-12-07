@@ -1,0 +1,231 @@
+{
+  "name": "asch_lines",
+  "label": "آزمایش خطوط اش (Asch Lines)",
+  "description": "The Asch line test as a demonstration: test (viewer picks), baseline, group answering one by one, answers grid vs people, people figures, sequential bars.",
+  "aliases": [
+    "asch",
+    "line-test"
+  ],
+  "category": "داده و پژوهش",
+  "fields": [
+    {
+      "key": "mode",
+      "label": "mode (test|baseline|group|answers|people|bars)",
+      "type": "text",
+      "required": true,
+      "editable": true
+    },
+    {
+      "key": "eyebrow",
+      "label": "eyebrow",
+      "type": "text",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "title",
+      "label": "title",
+      "type": "textarea",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "question",
+      "label": "question",
+      "type": "text",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "value",
+      "label": "number",
+      "type": "text",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "label",
+      "label": "label",
+      "type": "textarea",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "caption",
+      "label": "caption",
+      "type": "text",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "not_label",
+      "label": "what it does NOT mean",
+      "type": "text",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "groups",
+      "label": "people groups",
+      "type": "list",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "bars",
+      "label": "bars",
+      "type": "list",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "show",
+      "label": "bars visible at start",
+      "type": "text",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "source",
+      "label": "source",
+      "type": "text",
+      "required": false,
+      "editable": false
+    },
+    {
+      "key": "question_word",
+      "label": "question_word",
+      "type": "text",
+      "required": false,
+      "editable": false
+    },
+    {
+      "key": "reveal_at",
+      "label": "reveal_at",
+      "type": "text",
+      "required": false,
+      "editable": false
+    },
+    {
+      "key": "prefix",
+      "label": "prefix",
+      "type": "text",
+      "required": false,
+      "editable": false
+    },
+    {
+      "key": "suffix",
+      "label": "suffix",
+      "type": "text",
+      "required": false,
+      "editable": false
+    },
+    {
+      "key": "value_word",
+      "label": "value_word",
+      "type": "text",
+      "required": false,
+      "editable": false
+    },
+    {
+      "key": "people",
+      "label": "people",
+      "type": "text",
+      "required": false,
+      "editable": false
+    },
+    {
+      "key": "real_index",
+      "label": "real_index",
+      "type": "text",
+      "required": false,
+      "editable": false
+    },
+    {
+      "key": "answer",
+      "label": "answer",
+      "type": "text",
+      "required": false,
+      "editable": false
+    },
+    {
+      "key": "answers_word",
+      "label": "answers_word",
+      "type": "text",
+      "required": false,
+      "editable": false
+    },
+    {
+      "key": "step",
+      "label": "step",
+      "type": "text",
+      "required": false,
+      "editable": false
+    },
+    {
+      "key": "filled",
+      "label": "filled",
+      "type": "text",
+      "required": false,
+      "editable": false
+    },
+    {
+      "key": "not_word",
+      "label": "not_word",
+      "type": "text",
+      "required": false,
+      "editable": false
+    },
+    {
+      "key": "figures",
+      "label": "figures",
+      "type": "text",
+      "required": false,
+      "editable": false
+    },
+    {
+      "key": "limit",
+      "label": "limit",
+      "type": "text",
+      "required": false,
+      "editable": false
+    },
+    {
+      "key": "max",
+      "label": "max",
+      "type": "text",
+      "required": false,
+      "editable": false
+    },
+    {
+      "key": "decimals",
+      "label": "decimals",
+      "type": "text",
+      "required": false,
+      "editable": false
+    }
+  ],
+  "example": {
+    "mode": "bars",
+    "title": "Errors by size of the wrong *majority*",
+    "bars": [
+      {
+        "label": "1 opponent",
+        "value": 3.6,
+        "opponents": 1
+      },
+      {
+        "label": "2 opponents",
+        "value": 13.6,
+        "opponents": 2
+      },
+      {
+        "label": "3 opponents",
+        "value": 31.8,
+        "opponents": 3,
+        "highlight": true
+      }
+    ],
+    "say": "With one, 3.6. With two, 13.6. With three, 31.8."
+  }
+}

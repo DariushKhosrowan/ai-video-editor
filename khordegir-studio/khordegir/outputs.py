@@ -26,6 +26,27 @@ def _theme_is_ltr(theme: Any) -> bool:
     return bool(re.search(r"""dir\s*:\s*["']ltr["']""", path.read_text(encoding="utf-8")))
 
 
+_PROMPTER_EN = [
+    ('<html lang="fa" dir="rtl">', '<html lang="en" dir="ltr">'),
+    ("z-index:3;direction:rtl}", "z-index:3;direction:ltr}"),
+    ("const fa=n=>String(n).replace(/\\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);", "const fa=n=>String(n);"),
+    ('title="حالت تمرکز / حداکثر متن (F)">تمرکز (F)<', 'title="Focus mode / max text (F)">Focus (F)<'),
+    ("←/→ یا کلیک مرحله · Space اسکرول خودکار · ↑/↓ سرعت · +/- اندازه · M آینه · F تمرکز",
+     "←/→ or click: step · Space: auto-scroll · ↑/↓ speed · +/- size · M mirror · F focus"),
+    ("'خروج از تمرکز (F)':'تمرکز (F)'", "'Exit focus (F)':'Focus (F)'"),
+    ("'مرحله‌ای وجود ندارد'", "'No steps'"),
+    ("'پرده '+fa(s.act)+' · مرحله '+fa(s.n)+' از '+fa(S.length)+' · '+s.lay+(s.slide?' · اسلاید '+fa(s.slide):'')",
+     "'Act '+fa(s.act)+' · step '+fa(s.n)+' of '+fa(S.length)+' · '+s.lay+(s.slide?' · slide '+fa(s.slide):'')"),
+    ("('بعدی: '+nx.lay+(nx.slide?' '+fa(nx.slide):'')+(nx.act!=s.act?' — پایان پرده، ضبط رو قطع کن':'')):'پایان'",
+     "('Next: '+nx.lay+(nx.slide?' '+fa(nx.slide):'')+(nx.act!=s.act?' — end of act, stop recording':'')):'End'"),
+    ("let info='ضبط نشده';", "let info='not recorded';"),
+    ("info='برداشت '+fa(tk.length)+' · '+mmss(dur)", "info='take '+fa(tk.length)+' · '+mmss(dur)"),
+    ("info='در حال ضبط · '+mmss(", "info='recording · '+mmss("),
+    ("'<b>پرده '+fa(a)+'</b>'+info", "'<b>Act '+fa(a)+'</b>'+info"),
+    ("'مجموع ضبط‌شده: '+mmss(tot)+' از حدود '+", "'Recorded: '+mmss(tot)+' of about '+"),
+]
+
+
 def _prompter_html(steps: List[Dict[str, Any]], *, ltr: bool, total_hint: str = "") -> str:
     tpl_path = PKG_DIR / "obs" / "prompter_template.html"
     html = tpl_path.read_text(encoding="utf-8")
@@ -40,6 +61,9 @@ def _prompter_html(steps: List[Dict[str, Any]], *, ltr: bool, total_hint: str = 
         # English script: read left-to-right (the UI chrome stays as in the template).
         html = html.replace("text-align:right", "text-align:left")
         html = html.replace("</style>", "#txt{direction:ltr;font-family:Inter,'Segoe UI',Arial,sans-serif}</style>", 1)
+        # …and the whole page is LTR/English too (lang, timeline order, UI strings, Latin digits)
+        for a, b in _PROMPTER_EN:
+            html = html.replace(a, b)
     if total_hint:
         html = html.replace("<script>", f"<script>window.TOTAL_HINT={json.dumps(total_hint)};", 1)
     return html

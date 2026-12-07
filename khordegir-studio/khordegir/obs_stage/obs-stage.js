@@ -1051,7 +1051,10 @@
 
     const myLoadSeq = (renderStageFromState._seq = (renderStageFromState._seq || 0) + 1);
     if (window.Stage && window.Stage.stop) window.Stage.stop();
-    stageSlot.classList.add("is-switching");
+    // Cinematic edit: never dim/hard-swap — Stage.load keeps the outgoing frame as a ghost and the next beat
+    // cross-transitions through it (whip / zoom / mask / burn …), exactly like the rendered reel.
+    const cineEdit = Boolean(window.Stage && Stage.cine && Stage.cine.isOn(slide));
+    if (!cineEdit) stageSlot.classList.add("is-switching");
     try {
       const info = await window.Stage.load(slide, {
         theme: state.theme || "khordegir-dark",

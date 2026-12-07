@@ -2,6 +2,23 @@
 (function () {
   "use strict";
   const S = window.Stage;
+  /* Narration-clock helpers for "edited" templates (cinematic decks): when is a word spoken inside `say`? */
+  const _nrm = (w) => String(w || "").toLowerCase().replace(/[“”"'‘’()…\[\]*.,!?:;—–%-]+/g, "");
+  S.sayClock = function (slide, lead = 0.35, wps = 2.5) {
+    const raw = String((slide && slide.say) || "").replace(/\(pause\)/gi, " __pause__ ").split(/\s+/).filter(Boolean);
+    const words = [], at = [];
+    let c = 0;
+    raw.forEach((w) => { if (w === "__pause__") { c += 1.4; return; } words.push(_nrm(w)); at.push(lead + c); c += 1 / wps; });
+    return {
+      words, at, end: lead + c,
+      /* time the first word containing `needle` (after `from` s) is spoken, else fallback */
+      t(needle, fallback = null, from = 0) {
+        const n = _nrm(needle);
+        for (let i = 0; i < words.length; i += 1) if (at[i] >= from && n && (words[i] === n || words[i].startsWith(n) || (n.length > 3 && words[i].includes(n)))) return at[i];
+        return fallback;
+      },
+    };
+  };
   S.T = {
     /* Responsive aspect helper for 16:9, 9:16, and 1:1 multi-format layouts */
     aspect(A) {

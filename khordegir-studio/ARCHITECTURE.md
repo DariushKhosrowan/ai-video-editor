@@ -80,3 +80,22 @@ flowchart LR
 * **Reroll:** `slides[i].seed` integer; the editor's «انیمیشن دیگر» increments it.
 * **Build jobs:** `POST /api/projects/<n>/build` → `{job}`; `GET /api/jobs/<id>` → `{state, progress 0..1, outputs[]}`.
 * **Safety:** server binds 127.0.0.1 only, rejects path traversal, writes YAML via temp file + `os.replace`, returns 400 on invalid YAML without touching the file.
+
+## Cinematic edit layer (2026-12-07) — `stage/cine.js`
+`edit_style: cinematic` (top-level in video.yaml, inherited by every slide) turns a deck into one continuous edit.
+* **Ghost cut:** `Stage.load` calls `Stage.cine.capture()` before clearing `#stage` (a clone of the outgoing frame,
+  canvases copied) and `hold()` re-attaches it, so the live stage never shows a blank/“switching” frame.
+  `Stage.cine.apply()` (end of load) wraps every layer in `.cine-tx > .cine-world` and drives, from one seek hook:
+  the transition (ghost vs. incoming), the camera (per-act personality + move), parallax/DOF, kinetic words, grain/
+  vignette/letterbox. Pure function of `t` → deterministic renders.
+* **Transition choice** `Stage.cine.pick(prev, cur, history)`: explicit `cine_transition` › chapter change → `burn`
+  › `continues` → `match` › previous beat ends with “(pause)” → `cut` › shared headline word → `carry` › data beat →
+  `glitch` (≤1 in 14) › photo→photo `match|whip|zoom` › else `whip|zoom|mask|leak` (never the last two used).
+* **Timing:** words and template events use the narration clock (`Stage.sayClock(slide)`, ~150 wpm, “(pause)” =
+  1.4 s). `khordegir reel` renders beats back-to-back on one page at narration length (`reel.reel_duration`) and
+  writes the absolute cue sheet; `khordegir build` replays the previous beats (no frames) so every `slide-NN.mp4`
+  opens with the real transition; the OBS live stage (`obs_stage/obs-stage.js`) skips the dim swap for cine decks.
+* **Edit templates:** `number_morph`, `group_chat`, `evidence_doc`, `evidence_split`, `asch_lines` (root marked
+  `data-cine-keep`: the layer does not strip or re-time them).
+* **Lint:** `cine_transition` / `shot` validated; same composition (template + mode/phase) > 2 in a row warns
+  unless the beat `continues` the previous shot.

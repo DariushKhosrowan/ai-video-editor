@@ -17,6 +17,10 @@ from .render import _prepare_stage_slide
 QA_JS = r"""
 () => {
   const st = document.getElementById('stage');
+  // measure the layout itself, not the cinematic camera (push-in / parallax) that moves it on screen
+  const cams = [...document.querySelectorAll('#stage .cine-world, #stage .cine-tx')];
+  const saved = cams.map((c) => c.style.transform);
+  cams.forEach((c) => { c.style.transform = 'none'; });
   const sr = st.getBoundingClientRect();
   const sx = 1920 / (sr.width || 1920), sy = 1080 / (sr.height || 1080);
   const out = { overflow: [], offstage: [], brokenImages: [], cam: [] };
@@ -33,6 +37,7 @@ QA_JS = r"""
   });
   document.querySelectorAll('#stage img').forEach((im) => { if (im.complete && im.naturalWidth === 0) out.brokenImages.push(im.getAttribute('src') || ''); });
   if (window.Stage && Stage.camOverlap) out.cam = Stage.camOverlap();
+  cams.forEach((c, i) => { c.style.transform = saved[i]; });
   return out;
 }
 """
@@ -83,6 +88,10 @@ def render_stills(
                     [payload, proj["theme"], fmt],
                 ) or {}
                 t = _settle_time(info)
+                if info.get("cine"):
+                    # cinematic beats reveal words on the narration clock: show the frame after the last word
+                    from .reel import reel_duration
+                    t = max(t, min(float(info.get("duration") or 6) - 0.1, reel_duration(slide) - 0.15))
                 page.evaluate("t => Stage.seek(t)", t)
                 page.wait_for_timeout(60)
                 qa = page.evaluate(QA_JS)

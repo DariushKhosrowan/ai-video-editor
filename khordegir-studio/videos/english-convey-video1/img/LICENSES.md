@@ -45,6 +45,10 @@ Copied from `ai-video-editor/khordegir-studio/videos/english-convey-video1/img/`
 
 `cafe-friends, calm-coffee, dinner-party-wine, rainy-window-cafe, evening-sidewalk-cafe, coworker-office-pause, theater-stage, gym-campus-stranger, columbia-campus, couple-dinner, library-research-archive, journal-writing-desk, phone-group-chat, conference-glass-table, solo-voice-crowd, ice-cream-parlor, office-desk-boundary, university-lecture-seats, suspect-lineup-dossier, archive-newspaper, solitary-park-bench, asch-conformity, asch-line-cards, subway-evening-window, coffee-counter-pour, tea-ritual, world-map-dark, ai-glass-reflection` — same status as section 2 (AI-generated illustrations, provenance not recorded in the repo). **`asch-conformity.jpg` and `asch-line-cards.jpg` are recreations, not archival photos of Asch's lab**; the slide that uses one as a background says "Illustration (AI-generated, not an archival photo)" in its source line.
 
+## 3b. Cinematic-edit additions (2026-12-07, deck v3)
+
+`family-dinner-pause.jpg`, `office-meeting-no.jpg`, `networking-smile.jpg` — AI-generated illustrations made for this episode with Hark's image generator (1376×768, re-encoded q90). Fictional people, no real persons, no archival material; owned by the channel. Added to widen the episode's environments (family, workplace, social event) per the creative-director critique.
+
 ## 4. Credit block for the YouTube description
 
 ```

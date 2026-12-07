@@ -1,0 +1,159 @@
+{
+  "name": "evidence_split",
+  "label": "مطالعه اصلی در برابر تکرار (Evidence Split)",
+  "description": "Original study vs replication as two documents: a page edge splits the frame, verdict stamps land, then (phase why) the differences appear as labelled bridges and a caution line.",
+  "aliases": [
+    "evidence-split",
+    "original-vs-replication"
+  ],
+  "category": "داده و پژوهش",
+  "fields": [
+    {
+      "key": "phase",
+      "label": "phase (verdict|why)",
+      "type": "text",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "title",
+      "label": "title",
+      "type": "textarea",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "left_kicker",
+      "label": "left kicker",
+      "type": "text",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "left_headline",
+      "label": "left headline",
+      "type": "text",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "left_authors",
+      "label": "left authors",
+      "type": "text",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "left_finding",
+      "label": "left finding",
+      "type": "textarea",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "left_stamp",
+      "label": "left stamp",
+      "type": "text",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "right_kicker",
+      "label": "right kicker",
+      "type": "text",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "right_headline",
+      "label": "right headline",
+      "type": "text",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "right_authors",
+      "label": "right authors",
+      "type": "text",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "right_finding",
+      "label": "right finding",
+      "type": "textarea",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "right_stamp",
+      "label": "right stamp",
+      "type": "text",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "differences",
+      "label": "differences (one per line)",
+      "type": "list",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "caution",
+      "label": "caution line",
+      "type": "textarea",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "source",
+      "label": "source",
+      "type": "text",
+      "required": false,
+      "editable": false
+    },
+    {
+      "key": "left_stamp_word",
+      "label": "left_stamp_word",
+      "type": "text",
+      "required": false,
+      "editable": false
+    },
+    {
+      "key": "right_word",
+      "label": "right_word",
+      "type": "text",
+      "required": false,
+      "editable": false
+    },
+    {
+      "key": "right_stamp_word",
+      "label": "right_stamp_word",
+      "type": "text",
+      "required": false,
+      "editable": false
+    },
+    {
+      "key": "caution_word",
+      "label": "caution_word",
+      "type": "text",
+      "required": false,
+      "editable": false
+    }
+  ],
+  "example": {
+    "title": "Original vs *replication*",
+    "left_kicker": "ORIGINAL · 2008",
+    "left_headline": "Lab experiment",
+    "left_authors": "Monin et al.",
+    "left_finding": "Effect found",
+    "left_stamp": "FOUND",
+    "right_kicker": "REPLICATION · 2015",
+    "right_headline": "Online survey",
+    "right_authors": "Holubar",
+    "right_finding": "Not repeated",
+    "right_stamp": "NOT REPEATED",
+    "say": "A later replication did not repeat it."
+  }
+}
