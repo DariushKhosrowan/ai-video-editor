@@ -1,10 +1,11 @@
 /* Ultra-Minimal Podcast Sliding Image Reel (podcast_reel)
    100% Full-Screen 1920x1080 Documentary B-Roll Camera Cuts & Multi-Photo Transitions
    (filmstrip-slide, card-deck, crossfade-kenburns, split-evidence) +
-   Single Minimal Lower-Third Focal Anchor. Zero HUD clutter, zero captions by default.
+   Selective Per-Photo Short Text Overlays (only on selected photos, letting other shots breathe cleanly).
    100% deterministic on Stage.tl & Stage.onSeek, SCAM-safe, zoom strictly <= 1.05.
-   Seamless overlapping crossfade engine: every photo fades in cleanly from 0, runs its Ken Burns
-   animation from progress 0 to 1 over its segment, and dissolves into the next with zero jumps. */
+   Zero-jump continuous crossfade engine: active photo stays at opacity 1 while the incoming photo
+   dissolves cleanly on top (0 -> 1) and advances along a single continuous local age so scale, X, Y,
+   and opacity never snap or dip to black across any transition boundary. */
 Stage.template({
   name: "podcast_reel",
   build(s, A) {
@@ -12,26 +13,17 @@ Stage.template({
     const isLtr = A.th.dir === "ltr" || s.dir === "ltr";
     const dir = isLtr ? "ltr" : "rtl";
     const style = String(s.reel_style || s.reelStyle || "filmstrip-slide").trim().toLowerCase();
+    const rawTextMode = String(s.shot_text_mode || s.text_mode || "selective").trim().toLowerCase();
+    const textMode = (rawTextMode === "constant" || rawTextMode === "clean") ? rawTextMode : "selective";
 
-    // Collect 2..6 active photo items
-    const items = [];
-    for (let i = 1; i <= 6; i += 1) {
-      const p = i === 1 ? (s.photo1 || s.image) : (i === 2 ? (s.photo2 || s.secondary_photo) : s[`photo${i}`]);
-      const cap = i === 1 ? (s.caption1 || s.image_caption) : s[`caption${i}`];
-      if ((p && String(p).trim()) || (cap && String(cap).trim())) {
-        items.push({
-          slot: i,
-          src: p ? String(p).trim() : "",
-          cap: cap ? String(cap).trim() : "",
-        });
-      }
-    }
+    // Collect 2..6 active photo items (supports structured `shots` array and flat `photo1..6` + `shot_text1..6`)
+    const items = Stage.T.collectSlidePhotos(s, A);
     if (items.length === 0) {
       items.push(
-        { slot: 1, src: "/assets/cafe-friends.jpg", cap: "" },
-        { slot: 2, src: "/assets/coworker-office-pause.jpg", cap: "" },
-        { slot: 3, src: "/assets/calm-coffee.jpg", cap: "" },
-        { slot: 4, src: "/assets/podcast-duo-table.jpg", cap: "" }
+        { index: 0, slot: 1, src: "/assets/cafe-friends.jpg", caption: "", text: "", subtext: "", hasExplicitText: false },
+        { index: 1, slot: 2, src: "/assets/coworker-office-pause.jpg", caption: "", text: "", subtext: "", hasExplicitText: false },
+        { index: 2, slot: 3, src: "/assets/calm-coffee.jpg", caption: "", text: "", subtext: "", hasExplicitText: false },
+        { index: 3, slot: 4, src: "/assets/podcast-duo-table.jpg", caption: "", text: "", subtext: "", hasExplicitText: false }
       );
     }
 
@@ -45,33 +37,35 @@ Stage.template({
     );
     const count = Math.max(1, items.length);
     const segDur = totalDur / count;
-    const xDur = Math.min(1.2, Math.max(0.6, segDur * 0.3));
+    const xDur = Math.min(1.15, Math.min(segDur * 0.42, Math.max(0.55, segDur * 0.28)));
+    const lifeDur = segDur + xDur;
     const slideDir = isLtr ? 1 : -1;
 
     const root = A.el("div", "pv-root pr-viral-root is-minimal", A.root, { direction: dir });
     root.setAttribute("data-video-style", style);
     root.setAttribute("data-reel-style", style);
     root.setAttribute("data-shot-count", String(count));
+    root.setAttribute("data-text-mode", textMode);
+    root.setAttribute("data-font-style", String(s.font_style || s.fontStyle || "editorial-essay").trim().toLowerCase());
 
     // 1. Full-Bleed 1920x1080 Multi-Shot Camera Canvas
     const canvas = A.el("div", "pv-canvas pr-frame fullbleed", root);
-    const baseVectors = [
-      { s0: 1.0,   s1: 1.044, x0: -0.5, x1: 0.5,  y0: -0.25, y1: 0.25 },
-      { s0: 1.0,   s1: 1.042, x0: 0.5,  x1: -0.5, y0: 0.25,  y1: -0.25 },
-      { s0: 1.0,   s1: 1.045, x0: -0.4, x1: 0.5,  y0: -0.3,  y1: 0.25 },
-      { s0: 1.0,   s1: 1.043, x0: 0.5,  x1: -0.4, y0: 0.25,  y1: -0.3 },
+    const kbVectors = [
+      { s0: 1.006, s1: 1.044, x0: -0.55, x1: 0.55,  y0: -0.25, y1: 0.25 },
+      { s0: 1.044, s1: 1.006, x0: 0.55,  x1: -0.55, y0: 0.25,  y1: -0.25 },
+      { s0: 1.008, s1: 1.045, x0: -0.45, x1: 0.50,  y0: 0.25,  y1: -0.25 },
+      { s0: 1.043, s1: 1.007, x0: 0.50,  x1: -0.45, y0: -0.25, y1: 0.25 },
     ];
 
     const shotLayers = [];
     const shotImgs = [];
-    const shotVectors = [];
 
     items.forEach((it, idx) => {
       const layer = A.el("div", "pv-shot-layer" + (idx === 0 ? " is-initial" : ""), canvas);
       layer.setAttribute("data-shot-index", String(idx));
       layer.style.opacity = idx === 0 ? "1" : "0";
       layer.style.zIndex = idx === 0 ? "2" : "1";
-      A.field(`photo${it.slot}`, layer);
+      A.field(`photo${it.slot || (idx + 1)}`, layer);
 
       let img = null;
       if (it.src) {
@@ -86,13 +80,12 @@ Stage.template({
 
       shotLayers.push(layer);
       shotImgs.push(img);
-      shotVectors.push(baseVectors[idx % baseVectors.length]);
     });
 
-    // Subtle bottom-only cinema scrim
-    A.el("div", "pv-cinema-scrim fullbleed", root);
+    // Subtle bottom-only cinema scrim (softens on pure breathing photos without text)
+    const cinemaScrim = A.el("div", "pv-cinema-scrim fullbleed", root);
 
-    // 2. Single Ultra-Minimal Typographic Focal Anchor
+    // 2. Ultra-Minimal Typographic Focal Anchor
     const ltLeft = asp.isPortrait ? 48 : (A.scam ? Math.max(648, A.area.left + 12) : 96);
     const ltRight = asp.isPortrait ? 48 : 88;
     const ltWidth = Math.max(440, A.W - ltLeft - ltRight);
@@ -106,19 +99,30 @@ Stage.template({
       bottom: ltBottom + "px",
     });
 
-    const headBox = A.el("div", "pv-headline-box", lowerThird);
-
     const rawEyebrow = Stage.plain(s.eyebrow || s.chapter_title || "").replace(/\/\/+/g, "·").trim();
-    if (rawEyebrow) {
-      const shortEyebrow = rawEyebrow.split("·").slice(0, 2).map((x) => x.trim()).filter(Boolean).join(" · ").slice(0, 34);
-      const ey = A.el("div", "pv-eyebrow", headBox);
-      ey.textContent = shortEyebrow;
-      A.field("eyebrow", ey);
-    }
-
+    const shortEyebrow = rawEyebrow
+      ? rawEyebrow.split("·").slice(0, 2).map((x) => x.trim()).filter(Boolean).join(" · ").slice(0, 34)
+      : "";
     const rawStat = String(s.stat_value || s.statValue || s.number || "").trim();
-    if (rawStat) {
-      const statRow = A.el("div", "pv-stat-inline", headBox);
+    const rawStatLbl = Stage.plain(s.stat_label || s.statLabel || s.label || "").trim();
+    const cleanStatLbl = rawStatLbl ? rawStatLbl.replace(/\s*\([^)]*\)/g, "").trim().slice(0, 46) : "";
+    const rawTitle = String(s.title || "").trim();
+    const plainTitle = Stage.plain(rawTitle);
+    const rawSub = String(s.subtitle || "").trim();
+    const plainSub = Stage.plain(rawSub).trim();
+    const shortSub = (!rawStat && s.show_subtitle !== false && plainSub && plainSub !== plainTitle)
+      ? (() => {
+          const firstClause = plainSub.split(/(?<=[.!?؟])\s+|\s+—\s+/)[0].trim();
+          return firstClause.length > 72 ? firstClause.slice(0, 69).trim() + "..." : firstClause;
+        })()
+      : "";
+
+    const statShotIdx = Math.max(0, Math.min(count - 1, (Number(s.stat_shot) || 1) - 1));
+    const anyExplicitShotText = items.some((p) => p.hasExplicitText);
+
+    const buildStatRow = (parent) => {
+      if (!rawStat) return;
+      const statRow = A.el("div", "pv-stat-inline", parent);
       const numMatch = rawStat.match(/^([^0-9۰-۹+\-−]*?)([+\-−]?\d+(?:[.,٫]\d+)?|[۰-۹]+(?:[٫.,][۰-۹]+)?)([^0-9۰-۹]*)$/);
       const numEl = A.el("div", "pv-stat-num tnum", statRow);
       if (numMatch && A.count) {
@@ -136,49 +140,142 @@ Stage.template({
         numEl.innerHTML = Stage.rich(rawStat);
       }
       A.field("stat_value", numEl);
-
-      const rawStatLbl = Stage.plain(s.stat_label || s.statLabel || s.label || "").trim();
-      if (rawStatLbl) {
+      if (cleanStatLbl) {
         const lbl = A.el("div", "pv-stat-lbl", statRow);
-        lbl.textContent = rawStatLbl.replace(/\s*\([^)]*\)/g, "").trim().slice(0, 46);
+        lbl.textContent = cleanStatLbl;
         A.field("stat_label", lbl);
       }
-    }
+    };
 
-    const rawTitle = String(s.title || "").trim();
-    const plainTitle = Stage.plain(rawTitle);
-    const titlePx = asp.isPortrait
-      ? (plainTitle.length > 42 ? 38 : 44)
-      : (plainTitle.length > 52 ? 42 : (plainTitle.length > 36 ? 48 : 54));
-    const titleEl = A.el("h1", "pv-title", headBox, { fontSize: titlePx + "px" });
-    titleEl.innerHTML = Stage.rich(rawTitle);
-    A.field("title", titleEl);
+    const shotOverlayEls = [];
+    const shotHasText = [];
 
-    const rawSub = String(s.subtitle || "").trim();
-    const plainSub = Stage.plain(rawSub).trim();
-    if (!rawStat && s.show_subtitle !== false && plainSub && plainSub !== plainTitle) {
-      const firstClause = plainSub.split(/(?<=[.!?؟])\s+|\s+—\s+/)[0].trim();
-      const shortSub = firstClause.length > 72 ? firstClause.slice(0, 69).trim() + "..." : firstClause;
-      const subEl = A.el("div", "pv-subtitle", headBox);
-      subEl.textContent = shortSub;
-      A.field("subtitle", subEl);
-    }
+    if (textMode === "constant") {
+      const headBox = A.el("div", "pv-headline-box", lowerThird);
+      buildStatRow(headBox);
+      if (rawTitle) {
+        const titlePx = asp.isPortrait
+          ? (plainTitle.length > 36 ? 42 : 52)
+          : (plainTitle.length > 44 ? 46 : (plainTitle.length > 26 ? 56 : 66));
+        const titleEl = A.el("h1", "pv-title", headBox, { fontSize: titlePx + "px" });
+        titleEl.innerHTML = Stage.rich(rawTitle);
+        A.field("title", titleEl);
+      }
+      for (let i = 0; i < count; i += 1) {
+        shotOverlayEls.push(null);
+        shotHasText.push(true);
+      }
+    } else if (textMode === "selective") {
+      const overlayStack = A.el("div", "pv-shot-overlay-stack", lowerThird);
 
-    const progRow = A.el("div", "pv-minimal-progress", headBox);
-    const progSegs = [];
-    for (let i = 0; i < count; i += 1) {
-      const seg = A.el("span", "pv-prog-seg" + (i === 0 ? " is-active" : ""), progRow);
-      progSegs.push(seg);
+      items.forEach((it, idx) => {
+        const isStatHere = Boolean(rawStat) && idx === statShotIdx;
+        let beatText = "";
+
+        if (anyExplicitShotText) {
+          beatText = it.text || "";
+        } else {
+          if (idx === 0) {
+            beatText = rawTitle;
+          } else if (idx === 2 && it.caption && it.caption !== plainTitle && it.caption.length <= 44) {
+            beatText = it.caption;
+          }
+        }
+
+        const hasAny = Boolean(beatText || isStatHere);
+        shotHasText.push(hasAny);
+
+        if (!hasAny) {
+          shotOverlayEls.push(null);
+          return;
+        }
+
+        const ov = A.el("div", "pv-shot-overlay" + (idx === 0 ? " is-initial" : ""), overlayStack);
+        ov.setAttribute("data-overlay-shot", String(idx));
+        ov.style.opacity = idx === 0 ? "1" : "0";
+        ov.style.visibility = idx === 0 ? "visible" : "hidden";
+
+        if (isStatHere) {
+          buildStatRow(ov);
+        }
+        if (beatText) {
+          const plainBeat = Stage.plain(beatText);
+          const beatPx = asp.isPortrait
+            ? (plainBeat.length > 30 ? 42 : 52)
+            : (plainBeat.length > 36 ? 48 : (plainBeat.length > 22 ? 58 : 68));
+          const headingTag = idx === 0 ? "h1" : "div";
+          const txtEl = A.el(headingTag, "pv-title pv-shot-text", ov, { fontSize: beatPx + "px" });
+          txtEl.innerHTML = Stage.rich(beatText);
+          A.field(idx === 0 ? "title" : `shot_text${it.slot || (idx + 1)}`, txtEl);
+        }
+
+        shotOverlayEls.push(ov);
+      });
+    } else {
+      for (let i = 0; i < count; i += 1) {
+        shotOverlayEls.push(null);
+        shotHasText.push(false);
+      }
     }
 
     Stage.tl.fromTo(
       lowerThird,
       { opacity: 0, y: 14 },
-      { opacity: 1, y: 0, duration: 0.65, ease: Stage.ease("editorial"), force3D: true },
+      { opacity: 1, y: 0, duration: 0.52, ease: Stage.ease("editorial"), force3D: true },
       0
     );
 
     const isSlideStyle = style === "filmstrip-slide" || style === "card-deck";
+
+    const applyShotTransform = (img, shotCycle, ageSec) => {
+      if (!img) return;
+      const kb = kbVectors[shotCycle % kbVectors.length];
+      const p = Math.min(1, Math.max(0, ageSec / lifeDur));
+      const curX = kb.x0 + (kb.x1 - kb.x0) * p;
+      const curY = kb.y0 + (kb.y1 - kb.y0) * p;
+      const curScale = Stage.capZoom(kb.s0 + (kb.s1 - kb.s0) * p);
+      img.style.transform = `translate3d(${curX.toFixed(3)}%, ${curY.toFixed(3)}%, 0) scale(${curScale.toFixed(5)})`;
+      img.style.transformOrigin = "50% 50%";
+    };
+
+    const updateOverlays = (activeIdx, nextIdx, isCrossfading, fadeAlpha) => {
+      if (textMode === "clean") {
+        cinemaScrim.style.opacity = "0";
+        return;
+      }
+      if (textMode === "constant") {
+        cinemaScrim.style.opacity = "0.86";
+        return;
+      }
+
+      const activeHas = Boolean(shotHasText[activeIdx]);
+      const nextHas = Boolean(shotHasText[nextIdx]);
+      const textPresence = isCrossfading
+        ? ((activeHas ? (1 - fadeAlpha) : 0) + (nextHas ? fadeAlpha : 0))
+        : (activeHas ? 1 : 0);
+      cinemaScrim.style.opacity = (0.86 * textPresence).toFixed(3);
+
+      shotOverlayEls.forEach((ov, idx) => {
+        if (!ov) return;
+        if (idx === activeIdx) {
+          const op = isCrossfading ? Math.max(0, 1 - fadeAlpha * 1.15) : 1;
+          const dy = isCrossfading ? (-6 * fadeAlpha) : 0;
+          ov.style.opacity = op.toFixed(4);
+          ov.style.visibility = op > 0.005 ? "visible" : "hidden";
+          ov.style.transform = `translate3d(0, ${dy.toFixed(2)}px, 0)`;
+        } else if (idx === nextIdx && isCrossfading) {
+          const op = Math.max(0, Math.min(1, (fadeAlpha - 0.12) / 0.88));
+          const dy = 10 * (1 - op);
+          ov.style.opacity = op.toFixed(4);
+          ov.style.visibility = op > 0.005 ? "visible" : "hidden";
+          ov.style.transform = `translate3d(0, ${dy.toFixed(2)}px, 0)`;
+        } else {
+          ov.style.opacity = "0";
+          ov.style.visibility = "hidden";
+          ov.style.transform = "translate3d(0, 10px, 0)";
+        }
+      });
+    };
 
     const updateAtTime = (t) => {
       const numT = Math.max(0, Number(t) || 0);
@@ -191,68 +288,46 @@ Stage.template({
           shotLayers[0].style.transform = "translate3d(0, 0, 0)";
         }
         if (shotImgs[0]) {
-          const kb = shotVectors[0];
-          const tau = numT;
-          const cycleP = (tau % totalDur) / totalDur;
-          const easeP = 0.5 - 0.5 * Math.cos(cycleP * Math.PI);
-          const baseX = kb.x0 + (kb.x1 - kb.x0) * easeP;
-          const baseY = kb.y0 + (kb.y1 - kb.y0) * easeP;
-          const baseScale = kb.s0 + (kb.s1 - kb.s0) * easeP;
-          const breathX = 0.4 * Math.sin(tau * 0.38);
-          const breathY = 0.2 * Math.cos(tau * 0.26);
-          const breathScale = 0.008 * Math.sin(tau * 0.32);
-          const curScale = Stage.capZoom(Math.max(1.0, Math.min(1.048, baseScale + breathScale)));
-          shotImgs[0].style.transform = `translate3d(${(baseX + breathX).toFixed(3)}%, ${(baseY + breathY).toFixed(3)}%, 0) scale(${curScale.toFixed(5)})`;
+          const kb = kbVectors[0];
+          const wave = 0.5 - 0.5 * Math.cos((numT / Math.max(8, totalDur)) * Math.PI);
+          const curX = kb.x0 + (kb.x1 - kb.x0) * wave;
+          const curY = kb.y0 + (kb.y1 - kb.y0) * wave;
+          const curScale = Stage.capZoom(kb.s0 + (kb.s1 - kb.s0) * wave);
+          shotImgs[0].style.transform = `translate3d(${curX.toFixed(3)}%, ${curY.toFixed(3)}%, 0) scale(${curScale.toFixed(5)})`;
           shotImgs[0].style.transformOrigin = "50% 50%";
         }
+        updateOverlays(0, 0, false, 0);
         return;
       }
 
-      const activeShotIdx = Math.floor(numT / segDur) % count;
-      progSegs.forEach((seg, si) => {
-        if (si === activeShotIdx) seg.classList.add("is-active");
-        else seg.classList.remove("is-active");
-      });
+      const cycleIndex = Math.floor(numT / segDur);
+      const activeShotIdx = cycleIndex % count;
+      const nextShotIdx = (cycleIndex + 1) % count;
+      const timeInShot = numT - cycleIndex * segDur;
+      const crossfadeStart = segDur - xDur;
+      const isCrossfading = timeInShot >= crossfadeStart;
+      const fadeP = isCrossfading ? Math.min(1, Math.max(0, (timeInShot - crossfadeStart) / xDur)) : 0;
+      const fadeAlpha = 0.5 - 0.5 * Math.cos(fadeP * Math.PI);
+
+      const activeAge = cycleIndex === 0 ? timeInShot : (xDur + timeInShot);
+      const nextAge = isCrossfading ? (timeInShot - crossfadeStart) : 0;
+      const shiftPct = isSlideStyle
+        ? (style === "card-deck" ? 2.4 * slideDir : 1.8 * slideDir) * (1 - fadeAlpha)
+        : 0;
 
       shotLayers.forEach((layer, idx) => {
-        const startT = idx * segDur;
-        const relT = ((numT - startT) % totalDur + totalDur) % totalDur;
-        const totalWin = segDur + xDur;
-
-        if (relT >= 0 && relT <= totalWin) {
-          let alpha = 1;
-          if (relT < xDur) {
-            alpha = 0.5 - 0.5 * Math.cos((relT / xDur) * Math.PI);
-          } else if (relT > segDur) {
-            const outP = (relT - segDur) / xDur;
-            alpha = 0.5 + 0.5 * Math.cos(Math.min(1, outP) * Math.PI);
-          }
-          layer.style.opacity = Math.max(0, Math.min(1, alpha)).toFixed(4);
-          layer.style.zIndex = idx === activeShotIdx ? "3" : "2";
+        if (idx === activeShotIdx) {
+          layer.style.opacity = "1";
+          layer.style.zIndex = "2";
           layer.style.visibility = "visible";
-
-          const shiftPct = isSlideStyle
-            ? (style === "card-deck" ? 6 * slideDir : 4.5 * slideDir) * (1 - alpha)
-            : 0;
-          layer.style.transform = isSlideStyle ? `translate3d(${shiftPct.toFixed(2)}%, 0, 0)` : "translate3d(0, 0, 0)";
-
-          const img = shotImgs[idx];
-          if (img) {
-            const kb = shotVectors[idx];
-            const p = Math.min(1, Math.max(0, relT / totalWin));
-            const easeP = 0.5 - 0.5 * Math.cos(p * Math.PI);
-            const baseX = kb.x0 + (kb.x1 - kb.x0) * easeP;
-            const baseY = kb.y0 + (kb.y1 - kb.y0) * easeP;
-            const baseScale = kb.s0 + (kb.s1 - kb.s0) * easeP;
-
-            const breathX = 0.4 * Math.sin(numT * 0.38 + idx * 0.7);
-            const breathY = 0.2 * Math.cos(numT * 0.26 + idx * 0.5);
-            const breathScale = 0.008 * Math.sin(numT * 0.32 + idx * 0.3);
-
-            const curScale = Stage.capZoom(Math.max(1.0, Math.min(1.048, baseScale + breathScale)));
-            img.style.transform = `translate3d(${(baseX + breathX).toFixed(3)}%, ${(baseY + breathY).toFixed(3)}%, 0) scale(${curScale.toFixed(5)})`;
-            img.style.transformOrigin = "50% 50%";
-          }
+          layer.style.transform = "translate3d(0, 0, 0)";
+          applyShotTransform(shotImgs[idx], cycleIndex, activeAge);
+        } else if (idx === nextShotIdx && isCrossfading) {
+          layer.style.opacity = fadeAlpha.toFixed(4);
+          layer.style.zIndex = "3";
+          layer.style.visibility = "visible";
+          layer.style.transform = isSlideStyle ? `translate3d(${shiftPct.toFixed(3)}%, 0, 0)` : "translate3d(0, 0, 0)";
+          applyShotTransform(shotImgs[idx], cycleIndex + 1, nextAge);
         } else {
           layer.style.opacity = "0";
           layer.style.zIndex = "1";
@@ -260,14 +335,13 @@ Stage.template({
           layer.style.transform = "translate3d(0, 0, 0)";
         }
       });
+
+      updateOverlays(activeShotIdx, nextShotIdx, isCrossfading, fadeAlpha);
     };
 
     updateAtTime(0);
     Stage.onSeek(updateAtTime);
 
-    Stage.tl.to({}, { duration: 0.01 }, Math.max(0.5, totalDur - 0.05));
-    if (!s.duration || Number(s.duration) < totalDur) {
-      s.duration = Math.round(totalDur * 10) / 10;
-    }
+    s.duration = Math.round(totalDur * 10) / 10;
   },
 });

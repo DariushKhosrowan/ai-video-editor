@@ -356,6 +356,7 @@ function buildStagePayload(slide, idx) {
   copy._seed = `${state.projectName || "demo"}:${projSeed}:${idx + 1}`;
   copy._num = idx + 1;
   copy._totalSlides = (state.data && Array.isArray(state.data.slides)) ? state.data.slides.length : 0;
+  if (state.projectName) copy._projectName = state.projectName;
 
   if (state.data) {
     [
@@ -379,7 +380,7 @@ function buildStagePayload(slide, idx) {
   }
 
   [
-    "image", "src", "bg_image", "before_image", "after_image", "avatar",
+    "photo", "image", "src", "bg_image", "before_image", "after_image", "avatar",
     "cutaway_image", "evidence_photo", "secondary_photo",
     "a_image", "b_image",
     "photo1", "photo2", "photo3", "photo4", "photo5", "photo6",
@@ -820,7 +821,10 @@ function renderSlidesList() {
     const card = document.createElement("div");
     card.className = "slide-card" + (idx === state.activeIndex ? " active" : "");
 
-    const titleStr = s.title || s.text || s.label || s.number || s.say || "اسلاید بدون عنوان";
+    const isPhotoBeat = tpl === "photo_beat";
+    const titleStr = isPhotoBeat
+      ? (s.text || s.stat_value || s.say || "تصویر خالص سینمایی")
+      : (s.title || s.text || s.label || s.number || s.say || "اسلاید بدون عنوان");
     const cleanTitle = String(titleStr).replace(/[*~=_]/g, "").slice(0, 48);
     const cov = state.recManifest ? computeSlideCoverage(state.recManifest, slides) : null;
     const activeTake = cov && cov.activeBySlide ? cov.activeBySlide[idx] : null;
@@ -830,10 +834,12 @@ function renderSlidesList() {
 
     const storyPhotos = collectSlideStoryPhotosList(s);
     const thumbUrls = storyPhotos.slice(0, 4).map((raw) => resolveImageUrl(raw)).filter(Boolean);
-    const slideDurSec = Math.round(Number(s.duration) || 12);
-    const sceneChipHtml = storyPhotos.length > 0
-      ? `<span class="slide-scene-chip mono-num" dir="ltr" title="${storyPhotos.length} تصویر مرتبط در این اسلاید">${storyPhotos.length} ${storyPhotos.length === 1 ? "PHOTO" : "SCENES"} · ${slideDurSec}s</span>`
-      : `<span class="slide-scene-chip is-empty mono-num" dir="ltr">${slideDurSec}s</span>`;
+    const slideDurSec = Math.round((Number(s.duration) || (isPhotoBeat ? 5 : 12)) * 10) / 10;
+    const sceneChipHtml = isPhotoBeat
+      ? `<span class="slide-scene-chip mono-num" dir="ltr" title="تک‌تصویر ۵ ثانیه‌ای با حرکت ${s.motion || "zoom-in"}">${s.motion || "zoom-in"} · ${slideDurSec}s</span>`
+      : (storyPhotos.length > 0
+        ? `<span class="slide-scene-chip mono-num" dir="ltr" title="${storyPhotos.length} تصویر مرتبط در این اسلاید">${storyPhotos.length} ${storyPhotos.length === 1 ? "PHOTO" : "SCENES"} · ${slideDurSec}s</span>`
+        : `<span class="slide-scene-chip is-empty mono-num" dir="ltr">${slideDurSec}s</span>`);
     const filmstripHtml = thumbUrls.length > 0
       ? `<div class="slide-card-thumbs" data-photo-count="${storyPhotos.length}">
           ${thumbUrls.map((u, ti) => `<div class="slide-thumb-cell"><img src="${u}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="slide-thumb-idx mono-num">${ti + 1}</span></div>`).join("")}
@@ -874,7 +880,6 @@ function renderSlidesList() {
       renderSlidesList();
       renderInspector();
       reloadStage(true);
-      startClock(0, true);
     });
 
     els.slidesList.appendChild(card);
@@ -4203,25 +4208,159 @@ slides:
     takeaway: "خرد در تقاطع تامل، تجربه زیسته و اراده شکل می‌گیرد."
 `;
 
-async function openCodeSpecModal() {
-  if (!state.projectName) return;
-  if (els.codeSpecErr) els.codeSpecErr.classList.add("hidden");
-  if (els.codeSpecStatus) els.codeSpecStatus.textContent = "";
-  if (els.codeSpecModal) els.codeSpecModal.classList.remove("hidden");
-  if (els.codeSpecTextarea) els.codeSpecTextarea.value = "# در حال دریافت مشخصات اسلایدها...";
+const mpState = {
+  step: "prompt",
+  groupMode: "batch",
+  batchSize: 4,
+  missingOnly: false,
+  groups: [],
+  photoItems: [],
+  summary: null,
+  markdownGuide: "",
+  uploadTargetFilename: null,
+  promptDebounce: null,
+};
 
+const mpEls = {
+  tabPrompt: document.getElementById("mpTabBtnPrompt"),
+  tabPaste: document.getElementById("mpTabBtnPaste"),
+  tabPhotos: document.getElementById("mpTabBtnPhotos"),
+  panePrompt: document.getElementById("mpPanePrompt"),
+  panePaste: document.getElementById("mpPanePaste"),
+  panePhotos: document.getElementById("mpPanePhotos"),
+  deckModeSelect: document.getElementById("mpDeckModeSelect"),
+  fontStyleSelect: document.getElementById("mpFontStyleSelect"),
+  langSelect: document.getElementById("mpLangSelect"),
+  styleSelect: document.getElementById("mpStyleSelect"),
+  slideCountLabel: document.getElementById("mpSlideCountLabel"),
+  slideCount: document.getElementById("mpSlideCount"),
+  photosPerSlideWrap: document.getElementById("mpPhotosPerSlideWrap"),
+  photosPerSlide: document.getElementById("mpPhotosPerSlide"),
+  topicInput: document.getElementById("mpTopicInput"),
+  masterPromptOutput: document.getElementById("mpMasterPromptOutput"),
+  btnCopyMasterPrompt: document.getElementById("btnCopyMasterPrompt"),
+  btnGoPasteStep: document.getElementById("btnGoPasteStep"),
+  btnLoadCurrentYaml: document.getElementById("btnLoadCurrentYaml"),
+  photosSummary: document.getElementById("mpPhotosSummary"),
+  groupModeBatch: document.getElementById("mpGroupModeBatch"),
+  groupModeSlide: document.getElementById("mpGroupModeSlide"),
+  batchSizeSelect: document.getElementById("mpBatchSizeSelect"),
+  missingOnlyChk: document.getElementById("mpMissingOnlyChk"),
+  btnCopyAllPhotoGuide: document.getElementById("btnCopyAllPhotoGuide"),
+  btnDownloadPhotoGuide: document.getElementById("btnDownloadPhotoGuide"),
+  groupsList: document.getElementById("mpPhotoGroupsList"),
+  slotUploadInput: document.getElementById("mpSlotUploadInput"),
+};
+
+function syncMpDeckModeUi() {
+  const isBeat = !mpEls.deckModeSelect || mpEls.deckModeSelect.value === "photo_beat";
+  if (mpEls.photosPerSlideWrap) mpEls.photosPerSlideWrap.style.display = isBeat ? "none" : "";
+  if (mpEls.slideCountLabel) {
+    mpEls.slideCountLabel.textContent = isBeat ? "تعداد اسلایدهای ۵ ثانیه‌ای (تقریبی)" : "تعداد اسلایدها";
+  }
+}
+
+function mpDoneStorageKey() {
+  return `khordegir_mp_done_${state.projectName || "default"}`;
+}
+
+function loadMpDoneGroups() {
+  try {
+    const raw = localStorage.getItem(mpDoneStorageKey());
+    return new Set(JSON.parse(raw || "[]"));
+  } catch {
+    return new Set();
+  }
+}
+
+function saveMpDoneGroups(doneSet) {
+  try {
+    localStorage.setItem(mpDoneStorageKey(), JSON.stringify(Array.from(doneSet)));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+async function copyTextSafe(text, okMsg) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+  }
+  if (okMsg) {
+    setStatus(okMsg);
+    if (els.codeSpecStatus) els.codeSpecStatus.textContent = okMsg;
+  }
+}
+
+function setMasterPromptStep(step) {
+  mpState.step = step;
+  const map = [
+    ["prompt", mpEls.tabPrompt, mpEls.panePrompt],
+    ["paste", mpEls.tabPaste, mpEls.panePaste],
+    ["photos", mpEls.tabPhotos, mpEls.panePhotos],
+  ];
+  map.forEach(([key, tabBtn, pane]) => {
+    const active = key === step;
+    if (tabBtn) {
+      tabBtn.classList.toggle("active", active);
+      tabBtn.setAttribute("aria-selected", active ? "true" : "false");
+    }
+    if (pane) pane.classList.toggle("hidden", !active);
+  });
+  if (step === "prompt") {
+    refreshMasterPromptText();
+  } else if (step === "photos") {
+    refreshGroupedPhotoPrompts();
+  }
+}
+
+async function refreshMasterPromptText() {
+  if (!mpEls.masterPromptOutput) return;
+  syncMpDeckModeUi();
+  const payload = {
+    deckMode: mpEls.deckModeSelect ? mpEls.deckModeSelect.value : "photo_beat",
+    fontStyle: mpEls.fontStyleSelect ? mpEls.fontStyleSelect.value : "viral-sans",
+    language: mpEls.langSelect ? mpEls.langSelect.value : "en",
+    visualStyle: mpEls.styleSelect ? mpEls.styleSelect.value : "documentary",
+    slideCount: mpEls.slideCount ? Number(mpEls.slideCount.value) : 40,
+    photosPerSlide: mpEls.photosPerSlide ? Number(mpEls.photosPerSlide.value) : 4,
+    beatSeconds: 5,
+    topicOrScript: mpEls.topicInput ? mpEls.topicInput.value : "",
+    hostName: (state.data && state.data.podcast && state.data.podcast.host) || "Dariush Khosrowan",
+    showName: (state.data && state.data.podcast && state.data.podcast.show) || "English Convey Podcast",
+  };
+  try {
+    const resp = await fetch("/api/ai-master-prompt/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const json = await resp.json();
+    if (resp.ok && json.prompt) {
+      mpEls.masterPromptOutput.value = json.prompt;
+    }
+  } catch (err) {
+    mpEls.masterPromptOutput.value = "# Error generating master prompt: " + err.message;
+  }
+}
+
+async function loadCurrentProjectYamlIntoPaste() {
+  if (!state.projectName || !els.codeSpecTextarea) return;
+  els.codeSpecTextarea.value = "# در حال دریافت کد پروژه...";
   try {
     const resp = await fetch(`/api/projects/${encodeURIComponent(state.projectName)}`);
     const json = await resp.json();
-    let text = json.yaml || "";
-    if (!text && state.data) {
-      text = JSON.stringify(state.data, null, 2);
-    }
-    if (!text.includes("راهنمای جامع هوش مصنوعی")) {
-      text = AI_DECK_SPEC_HEADER + "\n\n" + text;
-    }
-    if (els.codeSpecTextarea) els.codeSpecTextarea.value = text;
+    els.codeSpecTextarea.value = json.yaml || "";
     updateCodeSpecLineCount();
+    if (els.codeSpecStatus) els.codeSpecStatus.textContent = "کد فعلی پروژه بارگذاری شد";
   } catch (err) {
     if (els.codeSpecErr) {
       els.codeSpecErr.textContent = "خطا در دریافت کد: " + err.message;
@@ -4230,39 +4369,256 @@ async function openCodeSpecModal() {
   }
 }
 
+async function refreshGroupedPhotoPrompts() {
+  if (!state.projectName || !mpEls.groupsList) return;
+  if (mpEls.photosSummary) mpEls.photosSummary.textContent = "در حال استخراج پرامپت‌ها و جستجوی تصاویر...";
+  try {
+    const url = `/api/projects/${encodeURIComponent(state.projectName)}/photo-prompts?mode=${encodeURIComponent(mpState.groupMode)}&batchSize=${encodeURIComponent(mpState.batchSize)}`;
+    const resp = await fetch(url);
+    const json = await resp.json();
+    if (!resp.ok) {
+      if (els.codeSpecErr) {
+        els.codeSpecErr.textContent = json.error || "خطا در دریافت پرامپت تصاویر";
+        els.codeSpecErr.classList.remove("hidden");
+      }
+      return;
+    }
+    mpState.groups = Array.isArray(json.groups) ? json.groups : [];
+    mpState.photoItems = Array.isArray(json.photoItems) ? json.photoItems : [];
+    mpState.summary = json.summary || null;
+    mpState.markdownGuide = json.markdownGuide || "";
+    renderGroupedPhotoPrompts();
+  } catch (err) {
+    if (mpEls.photosSummary) mpEls.photosSummary.textContent = "خطا: " + err.message;
+  }
+}
+
+function renderGroupedPhotoPrompts() {
+  if (!mpEls.groupsList) return;
+  const sum = mpState.summary;
+  if (mpEls.photosSummary && sum) {
+    mpEls.photosSummary.innerHTML = "";
+    const parts = [
+      `${sum.slidesCount} اسلاید`,
+      `${sum.totalPhotos} تصویر`,
+      `${sum.readyPhotos} آماده`,
+      `${sum.missingPhotos} نیازمند ساخت/جستجو`,
+      `${sum.selectiveTextCount} متن کوتاه انتخابی`,
+      `${sum.breathingPhotoCount} تصویر تمیز بدون متن`,
+    ];
+    parts.forEach((txt, idx) => {
+      if (idx > 0) {
+        const sep = document.createElement("span");
+        sep.setAttribute("aria-hidden", "true");
+        sep.textContent = "·";
+        mpEls.photosSummary.appendChild(sep);
+      }
+      const sp = document.createElement("span");
+      sp.textContent = txt;
+      mpEls.photosSummary.appendChild(sp);
+    });
+  }
+
+  if (mpEls.groupModeBatch) mpEls.groupModeBatch.classList.toggle("active", mpState.groupMode === "batch");
+  if (mpEls.groupModeSlide) mpEls.groupModeSlide.classList.toggle("active", mpState.groupMode === "slide");
+  if (mpEls.batchSizeSelect) mpEls.batchSizeSelect.style.display = mpState.groupMode === "batch" ? "" : "none";
+
+  const doneSet = loadMpDoneGroups();
+  mpEls.groupsList.innerHTML = "";
+
+  const visibleGroups = mpState.groups
+    .map((g) => {
+      const filteredItems = mpState.missingOnly ? g.items.filter((it) => !it.hasFile) : g.items;
+      return { ...g, filteredItems };
+    })
+    .filter((g) => g.filteredItems.length > 0);
+
+  if (!visibleGroups.length) {
+    const empty = document.createElement("div");
+    empty.className = "modal-hint";
+    empty.style.padding = "24px";
+    empty.style.textAlign = "center";
+    empty.textContent = mpState.missingOnly
+      ? "✅ تمام عکس‌های این پروژه آماده هستند!"
+      : "هنوز تصویری در اسلایدهای پروژه ثبت نشده است.";
+    mpEls.groupsList.appendChild(empty);
+    return;
+  }
+
+  visibleGroups.forEach((group) => {
+    const isDone = doneSet.has(group.id);
+    const card = document.createElement("section");
+    card.className = "mp-group" + (isDone ? " is-done" : "");
+
+    const head = document.createElement("div");
+    head.className = "mp-group-head";
+
+    const titleWrap = document.createElement("div");
+    titleWrap.className = "mp-group-title-wrap";
+
+    const doneLabel = document.createElement("label");
+    doneLabel.className = "mp-check-inline";
+    const doneChk = document.createElement("input");
+    doneChk.type = "checkbox";
+    doneChk.checked = isDone;
+    doneChk.addEventListener("change", () => {
+      const cur = loadMpDoneGroups();
+      if (doneChk.checked) cur.add(group.id);
+      else cur.delete(group.id);
+      saveMpDoneGroups(cur);
+      card.classList.toggle("is-done", doneChk.checked);
+    });
+    const doneSpan = document.createElement("span");
+    doneSpan.textContent = "انجام شد";
+    doneLabel.append(doneChk, doneSpan);
+
+    const titleEl = document.createElement("span");
+    titleEl.className = "mp-group-title";
+    titleEl.dir = "ltr";
+    titleEl.textContent = group.title;
+
+    const subEl = document.createElement("span");
+    subEl.className = "mp-group-sub";
+    subEl.textContent = `${group.readyCount}/${group.totalCount} آماده`;
+
+    titleWrap.append(doneLabel, titleEl, subEl);
+
+    const actions = document.createElement("div");
+    actions.className = "mp-actions-row";
+
+    const btnCopyPrompts = document.createElement("button");
+    btnCopyPrompts.type = "button";
+    btnCopyPrompts.className = "btn btn-amber btn-sm";
+    btnCopyPrompts.textContent = "📋 کپی پرامپت‌های AI این گروه";
+    btnCopyPrompts.addEventListener("click", () => {
+      copyTextSafe(group.aiBatchPrompt, `📋 پرامپت‌های ${group.title} کپی شد ✓`);
+    });
+
+    const btnCopySearch = document.createElement("button");
+    btnCopySearch.type = "button";
+    btnCopySearch.className = "btn btn-ghost btn-sm";
+    btnCopySearch.textContent = "🔍 کپی کلیدواژه‌های جستجوی گروه";
+    btnCopySearch.addEventListener("click", () => {
+      copyTextSafe(group.searchBatchText, `🔍 کلیدواژه‌های جستجوی ${group.title} کپی شد ✓`);
+    });
+
+    actions.append(btnCopyPrompts, btnCopySearch);
+    head.append(titleWrap, actions);
+
+    const body = document.createElement("div");
+    body.className = "mp-group-body";
+
+    group.filteredItems.forEach((it) => {
+      const row = document.createElement("div");
+      row.className = "mp-shot-row";
+
+      const info = document.createElement("div");
+      const meta = document.createElement("div");
+      meta.className = "mp-shot-meta";
+
+      const fileSpan = document.createElement("span");
+      fileSpan.className = "mp-shot-file";
+      fileSpan.dir = "ltr";
+      fileSpan.textContent = it.filename;
+
+      const slotSpan = document.createElement("span");
+      slotSpan.textContent = `اسلاید ${fa(it.slideNumber)} · شات ${fa(it.slot)}`;
+
+      const statusSpan = document.createElement("span");
+      statusSpan.className = it.hasFile ? "mp-status-ready" : "mp-status-needed";
+      statusSpan.textContent = it.hasFile ? "✓ موجود در پروژه" : "○ نیازمند ساخت/آپلود";
+
+      const textSpan = document.createElement("span");
+      if (it.text) {
+        textSpan.className = "mp-shot-overlay-note";
+        textSpan.textContent = `متن روی تصویر: «${it.text.replace(/[*~=]/g, "")}»`;
+      } else {
+        textSpan.className = "mp-shot-breathing-note";
+        textSpan.textContent = "تصویر خالص بدون متن";
+      }
+
+      [fileSpan, slotSpan, statusSpan, textSpan].forEach((el, i) => {
+        if (i > 0) {
+          const sep = document.createElement("span");
+          sep.setAttribute("aria-hidden", "true");
+          sep.textContent = "·";
+          meta.appendChild(sep);
+        }
+        meta.appendChild(el);
+      });
+
+      const promptP = document.createElement("p");
+      promptP.className = "mp-shot-prompt";
+      promptP.textContent = it.prompt;
+
+      const searchDiv = document.createElement("div");
+      searchDiv.className = "mp-shot-search";
+      const sStrong = document.createElement("strong");
+      sStrong.textContent = "Stock Search: ";
+      searchDiv.append(sStrong, document.createTextNode(it.search));
+
+      info.append(meta, promptP, searchDiv);
+
+      const rowActions = document.createElement("div");
+      rowActions.className = "mp-shot-actions";
+
+      const btnCopyOne = document.createElement("button");
+      btnCopyOne.type = "button";
+      btnCopyOne.className = "btn btn-ghost btn-sm";
+      btnCopyOne.textContent = "📋 کپی پرامپت";
+      btnCopyOne.addEventListener("click", () => {
+        copyTextSafe(it.prompt, `پرامپت ${it.filename} کپی شد ✓`);
+      });
+
+      const btnCopyOneSearch = document.createElement("button");
+      btnCopyOneSearch.type = "button";
+      btnCopyOneSearch.className = "btn btn-ghost btn-sm";
+      btnCopyOneSearch.textContent = "🔍 کپی جستجو";
+      btnCopyOneSearch.addEventListener("click", () => {
+        copyTextSafe(it.search, `کلیدواژه «${it.search}» کپی شد ✓`);
+      });
+
+      const btnUpload = document.createElement("button");
+      btnUpload.type = "button";
+      btnUpload.className = it.hasFile ? "btn btn-ghost btn-sm" : "btn btn-amber-outline btn-sm";
+      btnUpload.textContent = it.hasFile ? "↺ جایگزینی عکس" : "⬆️ آپلود این عکس";
+      btnUpload.addEventListener("click", () => {
+        mpState.uploadTargetFilename = it.filename;
+        if (mpEls.slotUploadInput) {
+          mpEls.slotUploadInput.value = "";
+          mpEls.slotUploadInput.click();
+        }
+      });
+
+      rowActions.append(btnCopyOne, btnCopyOneSearch, btnUpload);
+      row.append(info, rowActions);
+      body.appendChild(row);
+    });
+
+    card.append(head, body);
+    mpEls.groupsList.appendChild(card);
+  });
+}
+
+async function openCodeSpecModal(initialStep = "prompt") {
+  if (!state.projectName) return;
+  if (els.codeSpecErr) els.codeSpecErr.classList.add("hidden");
+  if (els.codeSpecStatus) els.codeSpecStatus.textContent = "";
+  if (els.codeSpecModal) els.codeSpecModal.classList.remove("hidden");
+
+  if (mpEls.langSelect && state.data) {
+    const isLtr = state.data.dir === "ltr" || state.data.theme === "english-convey";
+    mpEls.langSelect.value = isLtr ? "en" : "fa";
+  }
+
+  setMasterPromptStep(initialStep);
+  loadCurrentProjectYamlIntoPaste();
+}
+
 function updateCodeSpecLineCount() {
   if (!els.codeSpecTextarea || !els.codeSpecLineCount) return;
   const lines = (els.codeSpecTextarea.value || "").split("\n").length;
-  els.codeSpecLineCount.textContent = `${lines} خط کد (YAML)`;
-}
-
-async function copyAiPromptSpec() {
-  if (!els.codeSpecTextarea) return;
-  const code = els.codeSpecTextarea.value || "";
-  const promptText = `شما یک کارگردان حرفه‌ای موشن‌گرافیک و طراح ویدیو پادکست برای "خرده‌گیر استودیو" هستید.
-لطفاً بر اساس موضوع مشخص‌شده، یک مجموعه اسلاید کامل، جذاب و تحلیلی (حداقل ۸ الی ۱۲ اسلاید) طبق ساختار دقیق YAML زیر تولید کنید.
-
-قوانین حیاتی:
-۱. خروجی فقط و فقط باید در قالب یک بلوک کد YAML باشد (بدون متن اضافه یا توضیحات خارج از کد).
-۲. تمام اسلایدها باید دارای فیلد \`say\` به زبان فارسی روان، جذاب و رادیویی باشند تا در تله‌پرامپتر استودیو نمایش داده شوند و برای گویندگی استفاده شوند.
-۳. از قالب‌های متنوع متناسب با محتوا استفاده کنید (مانند title_hero, split_scam, quote_editorial, article_zoom, data_bars, comparison_cards, timeline_flow).
-۴. تم، رزولوشن، دوربین مجازی (cam_shake, cam_zoom, cam_speed) و ذرات پس‌زمینه را متناسب با حال و هوای موضوع تنظیم کنید.
-
-کد فعلی / مشخصات مرجع استودیو:
-\`\`\`yaml
-${code}
-\`\`\`
-`;
-
-  try {
-    await navigator.clipboard.writeText(promptText);
-    setStatus("📋 پرامپت و کد کامل هوش مصنوعی در کلیپ‌بورد کپی شد ✓");
-    if (els.codeSpecStatus) els.codeSpecStatus.textContent = "پرامپت و کد در کلیپ‌بورد کپی شد ✓";
-  } catch {
-    els.codeSpecTextarea.select();
-    document.execCommand("copy");
-    setStatus("📋 کد در کلیپ‌بورد کپی شد ✓");
-  }
+  els.codeSpecLineCount.textContent = `${lines} lines (YAML)`;
 }
 
 async function applyCodeSpec() {
@@ -4271,18 +4627,22 @@ async function applyCodeSpec() {
   if (els.codeSpecErr) els.codeSpecErr.classList.add("hidden");
   if (!raw) {
     if (els.codeSpecErr) {
-      els.codeSpecErr.textContent = "متن کد خالی است.";
+      els.codeSpecErr.textContent = "متن کد خالی است. خروجی ChatGPT / Gemini را اینجا Paste کنید.";
       els.codeSpecErr.classList.remove("hidden");
     }
     return;
   }
   if (!state.projectName) return;
-  if (els.codeSpecStatus) els.codeSpecStatus.textContent = "در حال اعتبارسنجی و ذخیره...";
+  if (els.codeSpecStatus) els.codeSpecStatus.textContent = "در حال استخراج YAML، ساخت اسلایدها و گروه‌بندی پرامپت عکس‌ها...";
   try {
-    const resp = await fetch(`/api/projects/${encodeURIComponent(state.projectName)}`, {
-      method: "PUT",
-      headers: { "Content-Type": "text/yaml; charset=utf-8" },
-      body: raw,
+    const resp = await fetch(`/api/projects/${encodeURIComponent(state.projectName)}/apply-ai-deck`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        rawText: raw,
+        groupMode: mpState.groupMode,
+        batchSize: mpState.batchSize,
+      }),
     });
     const json = await resp.json();
     if (!resp.ok) {
@@ -4295,15 +4655,23 @@ async function applyCodeSpec() {
     }
     state.data = json.data;
     state.rawYaml = json.yaml || raw;
+    if (Array.isArray(json.images)) state.images = json.images;
+    if (state.activeIndex >= (state.data.slides || []).length) state.activeIndex = 0;
     setDirty(false, false);
     renderSlidesList();
     renderInspector();
     reloadStage(true);
-    setStatus("کد اسلایدها با موفقیت اعمال و ذخیره شد ✓");
-    if (els.codeSpecStatus) els.codeSpecStatus.textContent = "✅ اعمال شد و ویدیو زنده رندر شد";
-    setTimeout(() => {
-      if (els.codeSpecModal) els.codeSpecModal.classList.add("hidden");
-    }, 1100);
+
+    mpState.groups = Array.isArray(json.groups) ? json.groups : [];
+    mpState.photoItems = Array.isArray(json.photoItems) ? json.photoItems : [];
+    mpState.summary = json.summary || null;
+    mpState.markdownGuide = json.markdownGuide || "";
+
+    const msg = `✅ ${json.summary ? json.summary.slidesCount : 0} اسلاید ساخته شد و ${mpState.groups.length} گروه پرامپت عکس استخراج شد!`;
+    setStatus(msg);
+    if (els.codeSpecStatus) els.codeSpecStatus.textContent = msg;
+    setMasterPromptStep("photos");
+    renderGroupedPhotoPrompts();
   } catch (err) {
     if (els.codeSpecErr) {
       els.codeSpecErr.textContent = "خطا در ارتباط با سرور: " + err.message;
@@ -4314,18 +4682,192 @@ async function applyCodeSpec() {
 
 function loadSampleSpec() {
   if (!els.codeSpecTextarea) return;
-  els.codeSpecTextarea.value = AI_DECK_SPEC_HEADER + "\n\n" + SAMPLE_DECK_YAML;
+  const sampleSelectiveYaml = `title: "Why Quietly Saying No Feels So Heavy"
+theme: english-convey
+dir: ltr
+preset: kinetic-hero
+motionPersonality: cinema-podcast
+motionPace: slow-step
+transition: soft-fade
+bg_blur: 0
+hide_captions: true
+shot_text_mode: selective
+podcast:
+  show: "English Convey Podcast"
+  host: "Dariush Khosrowan"
+slides:
+  - template: podcast_reel
+    eyebrow: "01 · FIVE SECONDS OF TENSION"
+    title: '"I''m Good, *Thanks.*"'
+    shot_text_mode: selective
+    layout: SCAM
+    duration: 18
+    say: >-
+      Picture four friends at a café table. Someone lifts a phone to film the table. Three lean in. The fourth smiles and quietly says, "I'm good, thanks." No explanation. No apology. For a moment, the whole room pauses.
+    shots:
+      - photo: s01-cafe-friends.jpg
+        text: '"I''m good, *thanks.*"'
+        subtext: "3 friends filming · 1 quiet refusal"
+        prompt: "Four friends laughing around a warm sunlit wooden café table over coffee and pastries, one lifting a smartphone to film, 35mm editorial documentary photography, natural ambient light, 16:9 widescreen, zero text"
+        search: "friends cafe table laughing phone"
+      - photo: s01-phone-table.jpg
+        text: ""
+        prompt: "Close-up of a smartphone placed face down beside ceramic espresso cups on a warm wooden table, soft bokeh background, 35mm documentary photography, 16:9, zero text"
+        search: "smartphone coffee table closeup"
+      - photo: s01-calm-boundary.jpg
+        text: "No apology. No anger."
+        prompt: "One calm, poised friend smiling gently across a cozy coffee shop table, relaxed confident posture, warm window light, 35mm editorial portrait, 16:9, zero text"
+        search: "calm smiling person coffee shop"
+      - photo: s01-rainy-window.jpg
+        text: ""
+        prompt: "Reflective person looking out a rainy café window holding a warm mug while friends chat softly behind, cinematic film grain, 16:9, zero text"
+        search: "person looking rainy cafe window"
+`;
+  els.codeSpecTextarea.value = sampleSelectiveYaml;
   updateCodeSpecLineCount();
-  if (els.codeSpecStatus) els.codeSpecStatus.textContent = "نمونه کد کامل بارگذاری شد (دکمه «اعمال روی اسلایدها» را بزنید)";
+  if (els.codeSpecStatus) els.codeSpecStatus.textContent = "نمونه کد با متن انتخابی و پرامپت عکس بارگذاری شد";
+}
+
+function downloadPhotoGuideMarkdown() {
+  if (!mpState.markdownGuide) return;
+  const blob = new Blob([mpState.markdownGuide], { type: "text/markdown;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${state.projectName || "podcast"}-photo-prompts-guide.md`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  if (els.codeSpecStatus) els.codeSpecStatus.textContent = "⬇️ راهنمای گروه‌بندی عکس‌ها دانلود شد ✓";
 }
 
 window.openCodeSpecModal = openCodeSpecModal;
-els.btnOpenCodeSpec?.addEventListener("click", openCodeSpecModal);
+els.btnOpenCodeSpec?.addEventListener("click", () => openCodeSpecModal("prompt"));
 els.btnCloseCodeSpecModal?.addEventListener("click", () => els.codeSpecModal.classList.add("hidden"));
-els.btnCopyAiPromptSpec?.addEventListener("click", copyAiPromptSpec);
 els.btnLoadSampleSpec?.addEventListener("click", loadSampleSpec);
 els.btnApplyCodeSpec?.addEventListener("click", applyCodeSpec);
 els.codeSpecTextarea?.addEventListener("input", updateCodeSpecLineCount);
+
+mpEls.tabPrompt?.addEventListener("click", () => setMasterPromptStep("prompt"));
+mpEls.tabPaste?.addEventListener("click", () => setMasterPromptStep("paste"));
+mpEls.tabPhotos?.addEventListener("click", () => setMasterPromptStep("photos"));
+mpEls.btnGoPasteStep?.addEventListener("click", () => setMasterPromptStep("paste"));
+mpEls.btnLoadCurrentYaml?.addEventListener("click", loadCurrentProjectYamlIntoPaste);
+mpEls.btnCopyMasterPrompt?.addEventListener("click", () => {
+  const txt = mpEls.masterPromptOutput ? mpEls.masterPromptOutput.value : "";
+  if (txt) copyTextSafe(txt, "📋 پرامپت مستر (Master Prompt) کپی شد — حالا آن را در ChatGPT / Gemini پیست کنید ✓");
+});
+[mpEls.deckModeSelect, mpEls.fontStyleSelect, mpEls.langSelect, mpEls.styleSelect, mpEls.slideCount, mpEls.photosPerSlide].forEach((el) => {
+  el?.addEventListener("change", () => {
+    if (el === mpEls.deckModeSelect && mpEls.slideCount) {
+      mpEls.slideCount.value = mpEls.deckModeSelect.value === "photo_beat" ? "40" : "14";
+    }
+    refreshMasterPromptText();
+  });
+});
+
+// 1-Click Teleprompter 5-Second Beat Splitter (converts current deck into 1-photo-per-slide photo_beat deck)
+const btnSplitToPhotoBeats = document.getElementById("btnSplitToPhotoBeats");
+btnSplitToPhotoBeats?.addEventListener("click", async () => {
+  if (!state.projectName || !state.data) return;
+  const prevLabel = btnSplitToPhotoBeats.textContent;
+  btnSplitToPhotoBeats.disabled = true;
+  btnSplitToPhotoBeats.textContent = "⏳ در حال تقسیم تله‌پرامپتر به اسلایدهای ۵ ثانیه‌ای...";
+  try {
+    const resp = await fetch(`/api/projects/${encodeURIComponent(state.projectName)}/split-photo-beats`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        deck: state.data,
+        targetSec: 5,
+        wpm: 145,
+        fontStyle: mpEls.fontStyleSelect ? mpEls.fontStyleSelect.value : "viral-sans",
+        save: false,
+      }),
+    });
+    const json = await resp.json();
+    if (!resp.ok || !json.ok || !json.data) {
+      setStatus("خطا در تقسیم به اسلایدهای ۵ ثانیه‌ای: " + (json.error || resp.status));
+      return;
+    }
+    state.data = json.data;
+    state.activeIndex = 0;
+    state.currentTime = 0;
+    setDirty(true);
+    renderSlidesList();
+    renderInspector();
+    reloadStage(true, 0);
+    const st = json.stats || {};
+    setStatus(
+      `⚡ ${fa(st.photoBeatCount || (state.data.slides || []).length)} اسلاید ۵ ثانیه‌ای (۱ عکس/اسلاید · میانگین ${st.avgDurationSec || 5}s · ${fa(st.cleanPhotoCount || 0)} تصویر خالص) ساخته شد — با Ctrl+Z قابل بازگشت ✓`
+    );
+  } catch (err) {
+    setStatus("خطا در تقسیم تله‌پرامپتر: " + err.message);
+  } finally {
+    btnSplitToPhotoBeats.disabled = false;
+    btnSplitToPhotoBeats.textContent = prevLabel;
+  }
+});
+mpEls.topicInput?.addEventListener("input", () => {
+  clearTimeout(mpState.promptDebounce);
+  mpState.promptDebounce = setTimeout(refreshMasterPromptText, 240);
+});
+
+mpEls.groupModeBatch?.addEventListener("click", () => {
+  mpState.groupMode = "batch";
+  refreshGroupedPhotoPrompts();
+});
+mpEls.groupModeSlide?.addEventListener("click", () => {
+  mpState.groupMode = "slide";
+  refreshGroupedPhotoPrompts();
+});
+mpEls.batchSizeSelect?.addEventListener("change", () => {
+  mpState.batchSize = Number(mpEls.batchSizeSelect.value) || 4;
+  refreshGroupedPhotoPrompts();
+});
+mpEls.missingOnlyChk?.addEventListener("change", () => {
+  mpState.missingOnly = Boolean(mpEls.missingOnlyChk.checked);
+  renderGroupedPhotoPrompts();
+});
+mpEls.btnCopyAllPhotoGuide?.addEventListener("click", () => {
+  if (mpState.markdownGuide) copyTextSafe(mpState.markdownGuide, "📋 راهنمای کامل گروه‌های پرامپت و جستجوی عکس‌ها کپی شد ✓");
+});
+mpEls.btnDownloadPhotoGuide?.addEventListener("click", downloadPhotoGuideMarkdown);
+
+mpEls.slotUploadInput?.addEventListener("change", async () => {
+  const file = mpEls.slotUploadInput.files && mpEls.slotUploadInput.files[0];
+  const targetName = mpState.uploadTargetFilename;
+  if (!file || !targetName || !state.projectName) return;
+  try {
+    const resp = await fetch(
+      `/api/projects/${encodeURIComponent(state.projectName)}/images?filename=${encodeURIComponent(targetName)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": file.type || "application/octet-stream" },
+        body: file,
+      }
+    );
+    const json = await resp.json();
+    if (!resp.ok) {
+      if (els.codeSpecErr) {
+        els.codeSpecErr.textContent = "خطا در آپلود تصویر: " + (json.error || resp.status);
+        els.codeSpecErr.classList.remove("hidden");
+      }
+      return;
+    }
+    if (!state.images.includes(json.filename)) state.images.push(json.filename);
+    if (els.codeSpecStatus) els.codeSpecStatus.textContent = `✅ تصویر ${json.filename} با موفقیت آپلود شد`;
+    await refreshGroupedPhotoPrompts();
+    renderSlidesList();
+    reloadStage(true);
+  } catch (err) {
+    if (els.codeSpecErr) {
+      els.codeSpecErr.textContent = "خطا در آپلود تصویر: " + err.message;
+      els.codeSpecErr.classList.remove("hidden");
+    }
+  }
+});
 
 /* ---------------------------------------------------------------- Alive Podcast Tools Modal & Visual Storyboard Wall */
 const aliveEls = {
@@ -5165,10 +5707,10 @@ window.addEventListener("keydown", (ev) => {
   if (ev.key === "Escape") {
     ev.preventDefault();
     closeLivePresenter();
-  } else if (ev.key === "ArrowRight" || ev.key === "PageDown") {
+  } else if (ev.key === "ArrowRight" || ev.key === "ArrowDown" || ev.key === "PageDown" || ev.key === "Enter") {
     ev.preventDefault();
     loadPresenterSlide(presState.index + 1);
-  } else if (ev.key === "ArrowLeft" || ev.key === "PageUp") {
+  } else if (ev.key === "ArrowLeft" || ev.key === "ArrowUp" || ev.key === "PageUp") {
     ev.preventDefault();
     loadPresenterSlide(presState.index - 1);
   } else if (ev.key === " ") {

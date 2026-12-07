@@ -16,6 +16,16 @@
         ["quote-hook", "قلاب سینمایی و نقل‌قول وایرال (Viral Hook & Quote)"]
       ]
     },
+    {
+      "key": "shot_text_mode",
+      "label": "حالت نمایش متن روی تصاویر (Text Overlay Mode)",
+      "type": "select",
+      "options": [
+        ["selective", "متن کوتاه انتخابی روی برخی تصاویر (Selective Per-Photo)"],
+        ["constant", "عنوان ثابت در کل اسلاید (Constant Slide Title)"],
+        ["clean", "فقط تصویر بدون متن (Pure Photography)"]
+      ]
+    },
     { "key": "eyebrow", "label": "سرفصل / کد صحنه (Scene Tag)", "type": "text", "editable": true },
     { "key": "episode", "label": "شماره اپیزود / زمان (Episode / Timecode)", "type": "text", "editable": true },
     { "key": "title", "label": "تیتر سینمایی پایین‌صفحه (Lower-Third Headline)", "type": "text", "editable": true },
@@ -25,13 +35,17 @@
     { "key": "stat_label", "label": "توضیح آمار (Stat Label)", "type": "text", "editable": true },
     { "key": "stat_sub", "label": "مقایسه فرعی آمار (Secondary Stat / vs. baseline)", "type": "text", "editable": true },
     { "key": "image", "label": "شات ۱ تمام‌صفحه (Full-Screen Shot 1)", "type": "image", "editable": true },
-    { "key": "image_caption", "label": "توضیح شات ۱ (Shot 1 Caption)", "type": "text", "editable": true },
+    { "key": "shot_text1", "label": "متن کوتاه روی شات ۱ (خالی = بدون متن)", "type": "text", "editable": true },
     { "key": "secondary_photo", "label": "شات ۲ تمام‌صفحه (Full-Screen Shot 2)", "type": "image" },
-    { "key": "caption2", "label": "توضیح شات ۲ (Shot 2 Caption)", "type": "text" },
+    { "key": "shot_text2", "label": "متن کوتاه روی شات ۲ (خالی = بدون متن)", "type": "text", "editable": true },
     { "key": "photo3", "label": "شات ۳ تمام‌صفحه (Full-Screen Shot 3)", "type": "image" },
-    { "key": "caption3", "label": "توضیح شات ۳ (Shot 3 Caption)", "type": "text" },
+    { "key": "shot_text3", "label": "متن کوتاه روی شات ۳ (خالی = بدون متن)", "type": "text", "editable": true },
     { "key": "photo4", "label": "شات ۴ تمام‌صفحه (Full-Screen Shot 4)", "type": "image" },
-    { "key": "caption4", "label": "توضیح شات ۴ (Shot 4 Caption)", "type": "text" },
+    { "key": "shot_text4", "label": "متن کوتاه روی شات ۴ (خالی = بدون متن)", "type": "text", "editable": true },
+    { "key": "photo5", "label": "شات ۵ تمام‌صفحه (اختیاری)", "type": "image" },
+    { "key": "shot_text5", "label": "متن کوتاه روی شات ۵ (خالی = بدون متن)", "type": "text", "editable": true },
+    { "key": "photo6", "label": "شات ۶ تمام‌صفحه (اختیاری)", "type": "image" },
+    { "key": "shot_text6", "label": "متن کوتاه روی شات ۶ (خالی = بدون متن)", "type": "text", "editable": true },
     { "key": "points", "label": "نکات گام‌به‌گام سکانس‌ها (Scene Beats — هر خط یک سکانس)", "type": "textarea" },
     { "key": "source", "label": "منبع / استناد پژوهشی (Source Credit)", "type": "text", "editable": true }
   ],

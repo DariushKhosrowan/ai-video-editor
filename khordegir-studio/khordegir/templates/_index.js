@@ -173,6 +173,135 @@ window.TEMPLATE_INDEX = [
   "css": "../templates/title_card/template.css"
  },
  {
+  "name": "photo_beat",
+  "js": "../templates/photo_beat/template.js",
+  "schema": {
+   "name": "photo_beat",
+   "label": "تک‌تصویر سینمایی ۵ ثانیه‌ای (1 Photo Beat · بدون شلوغی اسلاید)",
+   "description": "یک تصویر تمام‌صفحه سینمایی با حرکت زنده (زوم / پن) و بدون هیچ قاب یا عنصر پاورپوینتی؛ متن کوتاه و خاص با فونت یوتیوبرهای وایرال فقط روی صحنه‌های انتخابی.",
+   "aliases": [
+    "photo-beat",
+    "beat",
+    "cinema-beat",
+    "تک‌تصویر",
+    "شات سینمایی"
+   ],
+   "category": "پادکست",
+   "order": 2,
+   "version": 1,
+   "fields": [
+    {
+     "key": "photo",
+     "label": "تصویر تمام‌صفحه (Single Photo)",
+     "type": "image",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "motion",
+     "label": "حرکت سینمایی دوربین (Camera Motion)",
+     "type": "select",
+     "options": [
+      [
+       "zoom-in",
+       "زوم نرم به داخل (Slow Zoom In)"
+      ],
+      [
+       "zoom-out",
+       "زوم نرم به بیرون (Slow Zoom Out)"
+      ],
+      [
+       "pan-right",
+       "لغزش آرام به راست (Pan Right)"
+      ],
+      [
+       "pan-left",
+       "لغزش آرام به چپ (Pan Left)"
+      ],
+      [
+       "drift-up",
+       "حرکت آرام رو به بالا (Crane Drift)"
+      ],
+      [
+       "static",
+       "ثابت (Static)"
+      ]
+     ],
+     "default": "zoom-in",
+     "editable": false
+    },
+    {
+     "key": "text",
+     "label": "متن کوتاه و خاص روی تصویر (خالی = تصویر خالص بدون متن · ۲ تا ۵ کلمه)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "font_style",
+     "label": "فونت وایرال یوتیوب (Viral YouTuber Font)",
+     "type": "select",
+     "options": [
+      [
+       "viral-sans",
+       "وایرال بولد (Montserrat Black · مثل Ali Abdaal / MrBeast)"
+      ],
+      [
+       "cinema-impact",
+       "کوبنده سینمایی (Anton / Bebas · مثل MagnatesMedia / Fern)"
+      ],
+      [
+       "editorial-essay",
+       "ادیتوریال مستند (Jakarta + Instrument Serif · مثل Johnny Harris)"
+      ]
+     ],
+     "default": "viral-sans",
+     "editable": false
+    },
+    {
+     "key": "text_position",
+     "label": "جایگاه متن کوتاه",
+     "type": "select",
+     "options": [
+      [
+       "lower",
+       "پایین سینمایی (Lower Cinema)"
+      ],
+      [
+       "center",
+       "وسط تصویر (Center Viral Punch)"
+      ]
+     ],
+     "default": "lower",
+     "editable": false
+    },
+    {
+     "key": "stat_value",
+     "label": "عدد آماری شمارشی (اختیاری، مثلاً 77%)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "stat_label",
+     "label": "برچسب کوتاه کنار عدد (اختیاری)",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "template": "photo_beat",
+    "layout": "SCAM",
+    "duration": 5,
+    "photo": "/assets/cafe-friends.jpg",
+    "motion": "zoom-in",
+    "font_style": "viral-sans",
+    "text_position": "lower",
+    "text": "\"I'm Good, *Thanks.*\"",
+    "say": "Picture four friends at a café table. Someone lifts a phone to film for social media."
+   }
+  },
+  "css": "../templates/photo_beat/style.css"
+ },
+ {
   "name": "podcast_topic",
   "js": "../templates/podcast_topic/template.js",
   "schema": {
@@ -3972,14 +4101,33 @@ window.TEMPLATE_INDEX = [
      "editable": true
     },
     {
+     "key": "shot_text_mode",
+     "label": "حالت نمایش متن روی تصاویر (Text Overlay Mode)",
+     "type": "select",
+     "options": [
+      [
+       "selective",
+       "متن کوتاه انتخابی روی برخی تصاویر (Selective Per-Photo)"
+      ],
+      [
+       "constant",
+       "عنوان ثابت در کل اسلاید (Constant Slide Title)"
+      ],
+      [
+       "clean",
+       "فقط تصویر بدون متن (Pure Photography)"
+      ]
+     ]
+    },
+    {
      "key": "photo1",
      "label": "تصویر ۱",
      "type": "image",
      "editable": true
     },
     {
-     "key": "caption1",
-     "label": "توضیح تصویر ۱",
+     "key": "shot_text1",
+     "label": "متن کوتاه روی تصویر ۱ (خالی = بدون متن)",
      "type": "text",
      "editable": true
     },
@@ -3990,8 +4138,8 @@ window.TEMPLATE_INDEX = [
      "editable": true
     },
     {
-     "key": "caption2",
-     "label": "توضیح تصویر ۲",
+     "key": "shot_text2",
+     "label": "متن کوتاه روی تصویر ۲ (خالی = بدون متن)",
      "type": "text",
      "editable": true
     },
@@ -4002,8 +4150,8 @@ window.TEMPLATE_INDEX = [
      "editable": true
     },
     {
-     "key": "caption3",
-     "label": "توضیح تصویر ۳",
+     "key": "shot_text3",
+     "label": "متن کوتاه روی تصویر ۳ (خالی = بدون متن)",
      "type": "text",
      "editable": true
     },
@@ -4014,8 +4162,8 @@ window.TEMPLATE_INDEX = [
      "editable": true
     },
     {
-     "key": "caption4",
-     "label": "توضیح تصویر ۴",
+     "key": "shot_text4",
+     "label": "متن کوتاه روی تصویر ۴ (خالی = بدون متن)",
      "type": "text",
      "editable": true
     },
@@ -4026,8 +4174,8 @@ window.TEMPLATE_INDEX = [
      "editable": true
     },
     {
-     "key": "caption5",
-     "label": "توضیح تصویر ۵",
+     "key": "shot_text5",
+     "label": "متن کوتاه روی تصویر ۵ (خالی = بدون متن)",
      "type": "text",
      "editable": true
     },
@@ -4038,8 +4186,8 @@ window.TEMPLATE_INDEX = [
      "editable": true
     },
     {
-     "key": "caption6",
-     "label": "توضیح تصویر ۶",
+     "key": "shot_text6",
+     "label": "متن کوتاه روی تصویر ۶ (خالی = بدون متن)",
      "type": "text",
      "editable": true
     },
@@ -10047,6 +10195,25 @@ window.TEMPLATE_INDEX = [
      ]
     },
     {
+     "key": "shot_text_mode",
+     "label": "حالت نمایش متن روی تصاویر (Text Overlay Mode)",
+     "type": "select",
+     "options": [
+      [
+       "selective",
+       "متن کوتاه انتخابی روی برخی تصاویر (Selective Per-Photo)"
+      ],
+      [
+       "constant",
+       "عنوان ثابت در کل اسلاید (Constant Slide Title)"
+      ],
+      [
+       "clean",
+       "فقط تصویر بدون متن (Pure Photography)"
+      ]
+     ]
+    },
+    {
      "key": "eyebrow",
      "label": "سرفصل / کد صحنه (Scene Tag)",
      "type": "text",
@@ -10101,8 +10268,8 @@ window.TEMPLATE_INDEX = [
      "editable": true
     },
     {
-     "key": "image_caption",
-     "label": "توضیح شات ۱ (Shot 1 Caption)",
+     "key": "shot_text1",
+     "label": "متن کوتاه روی شات ۱ (خالی = بدون متن)",
      "type": "text",
      "editable": true
     },
@@ -10112,9 +10279,10 @@ window.TEMPLATE_INDEX = [
      "type": "image"
     },
     {
-     "key": "caption2",
-     "label": "توضیح شات ۲ (Shot 2 Caption)",
-     "type": "text"
+     "key": "shot_text2",
+     "label": "متن کوتاه روی شات ۲ (خالی = بدون متن)",
+     "type": "text",
+     "editable": true
     },
     {
      "key": "photo3",
@@ -10122,9 +10290,10 @@ window.TEMPLATE_INDEX = [
      "type": "image"
     },
     {
-     "key": "caption3",
-     "label": "توضیح شات ۳ (Shot 3 Caption)",
-     "type": "text"
+     "key": "shot_text3",
+     "label": "متن کوتاه روی شات ۳ (خالی = بدون متن)",
+     "type": "text",
+     "editable": true
     },
     {
      "key": "photo4",
@@ -10132,9 +10301,32 @@ window.TEMPLATE_INDEX = [
      "type": "image"
     },
     {
-     "key": "caption4",
-     "label": "توضیح شات ۴ (Shot 4 Caption)",
-     "type": "text"
+     "key": "shot_text4",
+     "label": "متن کوتاه روی شات ۴ (خالی = بدون متن)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "photo5",
+     "label": "شات ۵ تمام‌صفحه (اختیاری)",
+     "type": "image"
+    },
+    {
+     "key": "shot_text5",
+     "label": "متن کوتاه روی شات ۵ (خالی = بدون متن)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "photo6",
+     "label": "شات ۶ تمام‌صفحه (اختیاری)",
+     "type": "image"
+    },
+    {
+     "key": "shot_text6",
+     "label": "متن کوتاه روی شات ۶ (خالی = بدون متن)",
+     "type": "text",
+     "editable": true
     },
     {
      "key": "points",

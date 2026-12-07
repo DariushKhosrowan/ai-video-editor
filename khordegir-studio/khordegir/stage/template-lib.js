@@ -78,24 +78,66 @@
         return String(str || "").replace(/^[0-9۰-۹]+\s*[·.)\-:]\s*/, "").trim();
       }).filter(Boolean);
 
-      const candidates = [
-        { raw: s.image || s.evidence_photo || s.photo1, cap: s.image_caption || s.photo_caption || s.caption1 },
-        { raw: s.photo2 || s.secondary_photo, cap: s.caption2 || s.secondary_caption },
-        { raw: s.photo3, cap: s.caption3 },
-        { raw: s.photo4, cap: s.caption4 },
-        { raw: s.photo5, cap: s.caption5 },
-        { raw: s.photo6, cap: s.caption6 },
+      const candidates = [];
+      if (Array.isArray(s.shots) && s.shots.length > 0) {
+        s.shots.slice(0, 6).forEach((sh, i) => {
+          const obj = typeof sh === "string" ? { photo: sh } : (sh && typeof sh === "object" ? sh : {});
+          const raw = obj.photo || obj.image || obj.src || "";
+          if (!raw) return;
+          const hasExplicitText = Object.prototype.hasOwnProperty.call(obj, "text")
+            || Object.prototype.hasOwnProperty.call(obj, "overlay")
+            || Object.prototype.hasOwnProperty.call(s, `shot_text${i + 1}`);
+          const textVal = Object.prototype.hasOwnProperty.call(obj, "text")
+            ? obj.text
+            : (Object.prototype.hasOwnProperty.call(obj, "overlay") ? obj.overlay : s[`shot_text${i + 1}`]);
+          const subVal = obj.subtext || obj.subtitle || s[`shot_subtext${i + 1}`] || "";
+          candidates.push({
+            slot: i + 1,
+            raw,
+            cap: obj.caption || s[`caption${i + 1}`] || "",
+            text: textVal != null ? String(textVal).trim() : "",
+            subtext: String(subVal || "").trim(),
+            hasExplicitText,
+            prompt: String(obj.prompt || obj.image_prompt || s[`prompt${i + 1}`] || "").trim(),
+            search: String(obj.search || obj.search_query || s[`search${i + 1}`] || "").trim(),
+          });
+        });
+      }
+
+      const flatSlots = [
+        { slot: 1, raw: s.image || s.evidence_photo || s.photo1, cap: s.image_caption || s.photo_caption || s.caption1 },
+        { slot: 2, raw: s.photo2 || s.secondary_photo, cap: s.caption2 || s.secondary_caption },
+        { slot: 3, raw: s.photo3, cap: s.caption3 },
+        { slot: 4, raw: s.photo4, cap: s.caption4 },
+        { slot: 5, raw: s.photo5, cap: s.caption5 },
+        { slot: 6, raw: s.photo6, cap: s.caption6 },
       ];
+      flatSlots.forEach((f) => {
+        if (!f.raw) return;
+        const hasExplicitText = Object.prototype.hasOwnProperty.call(s, `shot_text${f.slot}`);
+        candidates.push({
+          slot: f.slot,
+          raw: f.raw,
+          cap: f.cap,
+          text: hasExplicitText ? String(s[`shot_text${f.slot}`] ?? "").trim() : "",
+          subtext: String(s[`shot_subtext${f.slot}`] || "").trim(),
+          hasExplicitText,
+          prompt: String(s[`prompt${f.slot}`] || "").trim(),
+          search: String(s[`search${f.slot}`] || "").trim(),
+        });
+      });
 
       if (Array.isArray(s.broll_images)) {
-        s.broll_images.forEach((b) => {
+        s.broll_images.forEach((b, i) => {
           const src = typeof b === "string" ? b : (b && b.src ? b.src : "");
           const cap = (b && typeof b === "object" && b.caption) ? b.caption : "";
-          if (src) candidates.push({ raw: src, cap });
+          const text = (b && typeof b === "object" && b.text != null) ? String(b.text).trim() : "";
+          const hasExplicitText = Boolean(b && typeof b === "object" && Object.prototype.hasOwnProperty.call(b, "text"));
+          if (src) candidates.push({ slot: i + 1, raw: src, cap, text, subtext: "", hasExplicitText });
         });
       } else if (typeof s.broll_images === "string" && s.broll_images.trim()) {
-        s.broll_images.split(/\r?\n|,/).map((x) => x.trim()).filter(Boolean).forEach((src) => {
-          candidates.push({ raw: src, cap: "" });
+        s.broll_images.split(/\r?\n|,/).map((x) => x.trim()).filter(Boolean).forEach((src, i) => {
+          candidates.push({ slot: i + 1, raw: src, cap: "", text: "", subtext: "", hasExplicitText: false });
         });
       }
 
@@ -110,9 +152,15 @@
           || (idx === 0 ? (s.image_caption || s.photo_caption || s.subtitle || s.title || "") : (rawPoints[idx % Math.max(1, rawPoints.length)] || s.image_caption || s.photo_caption || ""));
         out.push({
           index: idx,
+          slot: item.slot || (idx + 1),
           rawSrc: String(item.raw).trim(),
           src: resolved,
           caption: String(item.cap || fallbackCap || "").trim(),
+          text: String(item.text || "").trim(),
+          subtext: String(item.subtext || "").trim(),
+          hasExplicitText: Boolean(item.hasExplicitText),
+          prompt: String(item.prompt || "").trim(),
+          search: String(item.search || "").trim(),
         });
         if (out.length >= 6) break;
       }

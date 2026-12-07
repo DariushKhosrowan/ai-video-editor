@@ -23,6 +23,7 @@ import {
   stepsForObs,
 } from "./lib/obsExport.js";
 import { attachLiveHub } from "./lib/liveHub.js";
+import { convertDeckToPhotoBeats } from "./lib/beatSplitter.js";
 import {
   AUDIO_LIB_EXTS,
   EXPORT_FORMATS,
@@ -86,6 +87,15 @@ import {
   extractVisualConcepts,
   generateSlideAiImages,
 } from "./lib/aiImageGenerator.js";
+import {
+  VISUAL_STYLE_PRESETS,
+  buildFullPhotoGuideMarkdown,
+  buildMasterPrompt,
+  extractDeckPhotoItems,
+  extractYamlFromAiResponse,
+  groupPhotoPrompts,
+  normalizeAiDeckData,
+} from "./lib/aiMasterPrompt.js";
 
 const BUILTIN_AUDIO_CACHE_DIR = path.join(os.tmpdir(), "khordegir-synth-audio");
 
@@ -645,6 +655,211 @@ app.get("/shared/aliveStudioTools.js", (req, res) => {
 
 app.get("/shared/aiImageGenerator.js", (req, res) => {
   res.sendFile(path.join(__dirname, "lib", "aiImageGenerator.js"));
+});
+
+app.get("/shared/aiMasterPrompt.js", (req, res) => {
+  res.sendFile(path.join(__dirname, "lib", "aiMasterPrompt.js"));
+});
+
+app.get("/shared/beatSplitter.js", (req, res) => {
+  res.sendFile(path.join(__dirname, "lib", "beatSplitter.js"));
+});
+
+// Master Prompt Studio — generate customized Master Prompt for external AI models (ChatGPT / Gemini / Claude)
+app.post("/api/ai-master-prompt/generate", express.json({ limit: "2mb" }), (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const body = (req.body && typeof req.body === "object") ? req.body : {};
+  const prompt = buildMasterPrompt({
+    language: body.language,
+    deckMode: body.deckMode,
+    visualStyle: body.visualStyle,
+    slideCount: body.slideCount,
+    photosPerSlide: body.photosPerSlide,
+    beatSeconds: body.beatSeconds,
+    fontStyle: body.fontStyle,
+    topicOrScript: body.topicOrScript,
+    hostName: body.hostName,
+    showName: body.showName,
+  });
+  res.json({
+    ok: true,
+    prompt,
+    styles: Object.values(VISUAL_STYLE_PRESETS).map((s) => ({
+      id: s.id,
+      label: s.label,
+      labelFa: s.labelFa,
+    })),
+  });
+});
+
+// 1-Click Teleprompter 5-Second Beat Splitter — converts a project deck into 1-photo-per-slide photo_beat slides
+app.post("/api/projects/:name/split-photo-beats", express.json({ limit: "5mb" }), (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const projDir = resolveProjectDir(req.params.name, res);
+  if (!projDir) return;
+  const yamlPath = findProjectYaml(projDir);
+  if (!yamlPath) {
+    return res.status(404).json({ error: "Project not found" });
+  }
+
+  const body = (req.body && typeof req.body === "object") ? req.body : {};
+  let srcData = (body.deck && typeof body.deck === "object") ? body.deck : null;
+  if (!srcData) {
+    try {
+      const raw = fs.readFileSync(yamlPath, "utf-8");
+      srcData = yamlPath.endsWith(".json") ? JSON.parse(raw) : yaml.load(raw);
+    } catch (err) {
+      return res.status(400).json({ error: `Failed to read project YAML: ${err.message}` });
+    }
+  }
+
+  const normalizedInput = srcData.video
+    ? srcData
+    : { video: Object.fromEntries(Object.entries(srcData).filter(([k]) => k !== "slides")), slides: srcData.slides || [] };
+
+  const { deck, stats } = convertDeckToPhotoBeats(normalizedInput, {
+    targetSec: Number(body.targetSec) || 5,
+    wpm: Number(body.wpm) || 145,
+    fontStyle: String(body.fontStyle || "viral-sans"),
+    keepEndSlide: body.keepEndSlide !== false,
+  });
+
+  // Flatten back into Khordegir top-level video.yaml format
+  const flattened = {
+    ...(deck.video || {}),
+    slides: deck.slides,
+  };
+
+  const serializedYaml = yaml.dump(flattened, { lineWidth: 120, noRefs: true });
+  if (body.save === true) {
+    const targetYaml = yamlPath.endsWith(".json") ? path.join(projDir, "video.yaml") : yamlPath;
+    atomicWriteText(targetYaml, serializedYaml);
+  }
+
+  res.json({
+    ok: true,
+    name: path.basename(projDir),
+    data: flattened,
+    yaml: serializedYaml,
+    stats,
+  });
+});
+
+function listProjectImageFiles(projDir) {
+  const imgDir = path.join(projDir, "img");
+  if (!fs.existsSync(imgDir) || !fs.statSync(imgDir).isDirectory()) return [];
+  return fs
+    .readdirSync(imgDir)
+    .filter((f) => !f.startsWith(".") && IMAGE_EXTS.has(path.extname(f).toLowerCase()))
+    .sort();
+}
+
+// Paste raw AI output -> extract YAML, normalize selective per-photo shots, save project, and return grouped photo prompts
+app.post("/api/projects/:name/apply-ai-deck", express.json({ limit: "5mb" }), (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const projDir = resolveProjectDir(req.params.name, res);
+  if (!projDir) return;
+  const yamlPath = findProjectYaml(projDir);
+  if (!yamlPath) {
+    return res.status(404).json({ error: "Project not found" });
+  }
+
+  const body = (req.body && typeof req.body === "object") ? req.body : {};
+  const rawText = String(body.rawText || body.yaml || "").trim();
+  if (!rawText) {
+    return res.status(400).json({ error: "AI deck code is empty." });
+  }
+
+  const cleanYaml = extractYamlFromAiResponse(rawText);
+  let parsed;
+  try {
+    parsed = yaml.load(cleanYaml);
+  } catch (err) {
+    return res.status(400).json({ error: `Invalid YAML from AI output: ${err.message}` });
+  }
+
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    return res.status(400).json({ error: "AI output root must be a YAML object." });
+  }
+  if (!Array.isArray(parsed.slides) || parsed.slides.length === 0) {
+    return res.status(400).json({ error: "AI output must contain a non-empty 'slides' list." });
+  }
+
+  const normalized = normalizeAiDeckData(parsed);
+  const serializedYaml = yaml.dump(normalized, { lineWidth: 120, noRefs: true });
+  const targetYaml = yamlPath.endsWith(".json") ? path.join(projDir, "video.yaml") : yamlPath;
+  atomicWriteText(targetYaml, serializedYaml);
+
+  const existingImages = listProjectImageFiles(projDir);
+  const photoItems = extractDeckPhotoItems(normalized, existingImages);
+  const groupMode = body.groupMode === "slide" ? "slide" : "batch";
+  const batchSize = Number(body.batchSize) || 4;
+  const groups = groupPhotoPrompts(photoItems, { mode: groupMode, batchSize });
+  const markdownGuide = buildFullPhotoGuideMarkdown(normalized.title || path.basename(projDir), groups);
+
+  const selectiveTextCount = photoItems.filter((it) => Boolean(it.text)).length;
+  res.json({
+    ok: true,
+    name: path.basename(projDir),
+    yaml: serializedYaml,
+    data: normalized,
+    images: existingImages,
+    photoItems,
+    groups,
+    markdownGuide,
+    summary: {
+      slidesCount: normalized.slides.length,
+      totalPhotos: photoItems.length,
+      readyPhotos: photoItems.filter((it) => it.hasFile).length,
+      missingPhotos: photoItems.filter((it) => !it.hasFile).length,
+      selectiveTextCount,
+      breathingPhotoCount: photoItems.length - selectiveTextCount,
+    },
+  });
+});
+
+// Get step-by-step grouped photo prompts and stock search queries for the current project
+app.get("/api/projects/:name/photo-prompts", (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const projDir = resolveProjectDir(req.params.name, res);
+  if (!projDir) return;
+  const yamlPath = findProjectYaml(projDir);
+  if (!yamlPath) {
+    return res.status(404).json({ error: "Project not found" });
+  }
+
+  let data = {};
+  try {
+    const raw = fs.readFileSync(yamlPath, "utf-8");
+    data = (yamlPath.endsWith(".json") ? JSON.parse(raw) : yaml.load(raw)) || {};
+  } catch (err) {
+    return res.status(400).json({ error: `Cannot parse project YAML: ${err.message}` });
+  }
+
+  const existingImages = listProjectImageFiles(projDir);
+  const photoItems = extractDeckPhotoItems(data, existingImages);
+  const groupMode = String(req.query.mode || "batch") === "slide" ? "slide" : "batch";
+  const batchSize = Number(req.query.batchSize) || 4;
+  const groups = groupPhotoPrompts(photoItems, { mode: groupMode, batchSize });
+  const markdownGuide = buildFullPhotoGuideMarkdown(data.title || path.basename(projDir), groups);
+  const selectiveTextCount = photoItems.filter((it) => Boolean(it.text)).length;
+
+  res.json({
+    ok: true,
+    name: path.basename(projDir),
+    title: data.title || path.basename(projDir),
+    photoItems,
+    groups,
+    markdownGuide,
+    summary: {
+      slidesCount: Array.isArray(data.slides) ? data.slides.length : 0,
+      totalPhotos: photoItems.length,
+      readyPhotos: photoItems.filter((it) => it.hasFile).length,
+      missingPhotos: photoItems.filter((it) => !it.hasFile).length,
+      selectiveTextCount,
+      breathingPhotoCount: photoItems.length - selectiveTextCount,
+    },
+  });
 });
 
 // AI Model Capabilities & Status

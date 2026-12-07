@@ -24,18 +24,28 @@
       "options": ["filmstrip-slide", "split-evidence", "card-deck", "crossfade-kenburns"],
       "editable": true
     },
+    {
+      "key": "shot_text_mode",
+      "label": "حالت نمایش متن روی تصاویر (Text Overlay Mode)",
+      "type": "select",
+      "options": [
+        ["selective", "متن کوتاه انتخابی روی برخی تصاویر (Selective Per-Photo)"],
+        ["constant", "عنوان ثابت در کل اسلاید (Constant Slide Title)"],
+        ["clean", "فقط تصویر بدون متن (Pure Photography)"]
+      ]
+    },
     { "key": "photo1", "label": "تصویر ۱", "type": "image", "editable": true },
-    { "key": "caption1", "label": "توضیح تصویر ۱", "type": "text", "editable": true },
+    { "key": "shot_text1", "label": "متن کوتاه روی تصویر ۱ (خالی = بدون متن)", "type": "text", "editable": true },
     { "key": "photo2", "label": "تصویر ۲", "type": "image", "editable": true },
-    { "key": "caption2", "label": "توضیح تصویر ۲", "type": "text", "editable": true },
+    { "key": "shot_text2", "label": "متن کوتاه روی تصویر ۲ (خالی = بدون متن)", "type": "text", "editable": true },
     { "key": "photo3", "label": "تصویر ۳ (اختیاری)", "type": "image", "editable": true },
-    { "key": "caption3", "label": "توضیح تصویر ۳", "type": "text", "editable": true },
+    { "key": "shot_text3", "label": "متن کوتاه روی تصویر ۳ (خالی = بدون متن)", "type": "text", "editable": true },
     { "key": "photo4", "label": "تصویر ۴ (اختیاری)", "type": "image", "editable": true },
-    { "key": "caption4", "label": "توضیح تصویر ۴", "type": "text", "editable": true },
+    { "key": "shot_text4", "label": "متن کوتاه روی تصویر ۴ (خالی = بدون متن)", "type": "text", "editable": true },
     { "key": "photo5", "label": "تصویر ۵ (اختیاری)", "type": "image", "editable": true },
-    { "key": "caption5", "label": "توضیح تصویر ۵", "type": "text", "editable": true },
+    { "key": "shot_text5", "label": "متن کوتاه روی تصویر ۵ (خالی = بدون متن)", "type": "text", "editable": true },
     { "key": "photo6", "label": "تصویر ۶ (اختیاری)", "type": "image", "editable": true },
-    { "key": "caption6", "label": "توضیح تصویر ۶", "type": "text", "editable": true },
+    { "key": "shot_text6", "label": "متن کوتاه روی تصویر ۶ (خالی = بدون متن)", "type": "text", "editable": true },
     { "key": "source", "label": "منبع / اعتبار (اختیاری)", "type": "text", "editable": true }
   ],
   "example": {

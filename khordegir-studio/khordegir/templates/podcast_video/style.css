@@ -65,14 +65,32 @@
   flex-direction: column;
   gap: 6px;
 }
+.pv-shot-overlay-stack {
+  position: relative;
+  display: grid;
+  align-items: end;
+  min-height: 24px;
+}
+.pv-shot-overlay {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  opacity: 0;
+  will-change: opacity, transform;
+}
+.pv-shot-overlay.is-initial {
+  opacity: 1;
+}
 .pv-eyebrow {
   font-family: "JetBrains Mono", "Liberation Mono", "Vazirmatn", monospace;
-  font-size: 13px;
+  font-size: 17px;
   font-weight: 700;
-  letter-spacing: 0.16em;
+  line-height: 1.3;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--c-accent, #F5B700);
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.94);
 }
 .pv-stat-inline {
   display: flex;
@@ -81,59 +99,67 @@
   margin: 2px 0 4px;
 }
 .pv-stat-num {
-  font-family: "JetBrains Mono", "Liberation Mono", "Noto Sans Display", monospace;
-  font-size: 74px;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  color: var(--c-accent, #F5B700);
+  font-family: "Anton", "Montserrat", "Vazirmatn", sans-serif;
+  font-size: 86px;
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  color: #ffd43b;
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 6px 28px rgba(0, 0, 0, 0.88);
+  text-shadow: 0 0 32px rgba(255, 212, 59, 0.35), 0 8px 28px rgba(0, 0, 0, 0.92);
 }
 .pv-stat-lbl {
-  font-size: 19px;
-  font-weight: 500;
-  line-height: 1.3;
-  color: rgba(248, 250, 252, 0.86);
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
+  font-family: "Montserrat", "Plus Jakarta Sans", "Vazirmatn", sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: rgba(248, 250, 252, 0.94);
+  text-shadow: 0 3px 16px rgba(0, 0, 0, 0.94);
 }
 .pv-title {
-  font-family: "Liberation Serif", "Georgia", "Vazirmatn", serif;
-  font-weight: 700;
-  line-height: 1.12;
+  font-family: "Plus Jakarta Sans", "Montserrat", "Vazirmatn", sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.028em;
+  line-height: 1.08;
   color: #ffffff;
-  text-shadow: 0 6px 28px rgba(0, 0, 0, 0.94), 0 2px 10px rgba(0, 0, 0, 0.85);
+  text-shadow: 0 8px 32px rgba(0, 0, 0, 0.94), 0 2px 10px rgba(0, 0, 0, 0.88);
   margin: 0;
-  max-width: 920px;
+  max-width: 940px;
   text-wrap: balance;
 }
 .pv-title .acc,
 .pv-title .hl {
-  color: var(--c-accent, #F5B700);
+  font-family: "Instrument Serif", "Vazirmatn", serif;
+  color: #f7c948;
   font-style: italic;
-}
-.pv-subtitle {
-  margin-top: 2px;
-  font-size: 21px;
   font-weight: 400;
-  line-height: 1.38;
-  color: rgba(226, 232, 240, 0.86);
-  text-shadow: 0 3px 16px rgba(0, 0, 0, 0.9);
-  max-width: 780px;
+  font-size: 1.18em;
+  letter-spacing: 0;
+  background: none;
+  padding: 0 0.05em;
+  text-shadow: 0 0 26px rgba(247, 201, 72, 0.32), 0 6px 24px rgba(0, 0, 0, 0.95);
 }
-.pv-minimal-progress {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 10px;
+.pv-root[data-font-style="viral-sans"] .pv-title {
+  font-family: "Montserrat", "Plus Jakarta Sans", "Vazirmatn", sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.03em;
 }
-.pv-prog-seg {
-  width: 28px;
-  height: 2px;
-  border-radius: 1px;
-  background: rgba(255, 255, 255, 0.24);
+.pv-root[data-font-style="viral-sans"] .pv-title .acc,
+.pv-root[data-font-style="viral-sans"] .pv-title .hl {
+  font-family: "Montserrat", "Plus Jakarta Sans", "Vazirmatn", sans-serif;
+  font-style: normal;
+  font-weight: 900;
+  font-size: 1em;
 }
-.pv-prog-seg.is-active {
-  width: 44px;
-  background: var(--c-accent, #F5B700);
+.pv-root[data-font-style="cinema-impact"] .pv-title {
+  font-family: "Anton", "Bebas Neue", "Vazirmatn", sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+}
+.pv-root[data-font-style="cinema-impact"] .pv-title .acc,
+.pv-root[data-font-style="cinema-impact"] .pv-title .hl {
+  font-family: "Anton", "Bebas Neue", "Vazirmatn", sans-serif;
+  font-style: normal;
+  font-size: 1em;
 }

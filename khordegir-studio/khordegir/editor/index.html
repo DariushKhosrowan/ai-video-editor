@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>خرده‌گیر استودیو — ویرایشگر موشن‌گرافیک فارسی</title>
-  <link rel="stylesheet" href="./editor.css?v=20261129f">
+  <link rel="stylesheet" href="./editor.css?v=20261206f">
 </head>
 <body>
   <div class="studio-shell">
@@ -48,7 +48,7 @@
         <span id="dirtyBadge" class="dirty-badge hidden" data-i18n="unsaved">تغییرات ذخیره نشده</span>
         <button id="btnSave" type="button" class="btn btn-primary" data-i18n="saveYaml" disabled>ذخیره video.yaml</button>
         <button id="btnExportPdf" type="button" class="btn btn-amber-outline" data-i18n="exportPdf" title="خروجی PDF باکیفیت از تمام اسلایدهای پروژه (Export All Slides as PDF)">📄 خروجی PDF اسلایدها</button>
-        <button id="btnOpenCodeSpec" type="button" class="btn btn-amber" title="ویرایشگر جامع کد YAML اسلایدها با راهنمای هوش مصنوعی (AI Deck Spec)">💻 کد اسلایدها (AI Spec)</button>
+        <button id="btnOpenCodeSpec" type="button" class="btn btn-amber" title="پرامپت مستر ساخت خودکار اسلاید با ChatGPT/Gemini، جای‌گذاری کد و گروه‌بندی گام‌به‌گام پرامپت عکس‌ها">🤖 پرامپت مستر AI و اسلایدساز</button>
         <button id="btnOpenPrompterStudio" type="button" class="btn btn-ghost" title="باز کردن تله‌پرامپتر بزرگ استودیو و ضبط مستقیم اسلایدها بدون نیاز به OBS">📜 پرامپت فعال و ضبط</button>
         <button id="btnOpenRecordingStudio" type="button" class="btn btn-amber" data-i18n="recordingStudio" title="ضبط هر اسلاید، حذف هوشمند مکث‌ها، تایم‌لاین موزیک پس‌زمینه و مونتاژ نهایی با FFmpeg">🎬 استودیو ضبط و مونتاژ</button>
         <button id="btnSendLive" type="button" class="btn btn-live" data-i18n="sendLive" title="پخش فوری این اسلاید روی OBS Browser Source">📡 ارسال زنده OBS</button>
@@ -71,6 +71,11 @@
         <div class="quick-add-bar">
           <select id="addTemplateSelect" class="select-ctrl compact" aria-label="نوع اسلاید جدید / New Slide Template"></select>
           <button id="btnAddSlide" type="button" class="btn btn-sm btn-primary" data-i18n="add">+ افزودن</button>
+        </div>
+        <div class="beat-split-bar">
+          <button id="btnSplitToPhotoBeats" type="button" class="btn btn-sm btn-amber-outline" style="width:100%;" title="تقسیم خودکار تله‌پرامپتر به اسلایدهای ۵ ثانیه‌ای با ۱ عکس تمام‌صفحه، حرکت زوم/پن و بدون شلوغی اسلاید (قابل بازگشت با Ctrl+Z)">
+            ⚡ تبدیل به اسلایدهای ۵ ثانیه‌ای (۱ عکس/اسلاید)
+          </button>
         </div>
         <div id="slidesList" class="slides-list"></div>
       </aside>
@@ -112,7 +117,7 @@
 
         <div id="stageViewport" class="stage-viewport">
           <div id="stageFrameBox" class="stage-frame-box">
-            <iframe id="stageFrame" src="../stage/stage.html?v=20261129f" allow="microphone; autoplay" title="پیش‌نمایش صحنه"></iframe>
+            <iframe id="stageFrame" src="../stage/stage.html?v=20261206f" allow="microphone; autoplay" title="پیش‌نمایش صحنه"></iframe>
             <div id="stageCanvasPicker" class="stage-canvas-picker hidden">
               <div class="picker-banner">روی نقطهٔ دلخواه بوم کلیک کنید تا مختصات ثبت شود (Esc برای لغو)</div>
             </div>
@@ -440,36 +445,147 @@
     </div>
   </div>
 
-  <!-- AI Code Spec & Deck YAML Editor Modal -->
+  <!-- AI Master Prompt, Paste Deck & Step-by-Step Grouped Photo Prompts Studio Modal -->
   <div id="codeSpecModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="codeSpecTitle">
-    <div class="modal-card modal-xl" style="max-height:92vh;display:flex;flex-direction:column;gap:10px;">
+    <div class="modal-card modal-xl mp-studio-card">
       <div class="modal-head">
         <div>
-          <h3 id="codeSpecTitle" style="display:flex;align-items:center;gap:8px;">💻 کد جامع اسلایدها و مشخصات هوش مصنوعی (AI Deck Spec)</h3>
-          <p class="modal-hint" style="margin:2px 0 0 0;">کد کامل ویدیوی شما در قالب استانداردی که می‌توانید مستقیماً به هوش مصنوعی (Gemini / ChatGPT) بدهید تا ده‌ها اسلاید هوشمند بسازد.</p>
+          <h3 id="codeSpecTitle">🤖 استودیوی پرامپت مستر، ساخت خودکار اسلاید و گروه‌بندی عکس‌ها (AI Master Prompt Studio)</h3>
+          <p class="modal-hint" style="margin:3px 0 0 0;">
+            ۱) پرامپت مستر را کپی کنید و به ChatGPT / Gemini بدهید ← ۲) کد خروجی را اینجا پیست کنید تا تمام اسلایدها، تله‌پرامپتر و متن‌های انتخابی ساخته شوند ← ۳) پرامپت و جستجوی عکس‌ها را گام‌به‌گام در گروه‌های منظم دریافت کنید.
+          </p>
         </div>
         <button id="btnCloseCodeSpecModal" type="button" class="btn btn-sm btn-ghost">بستن ✕</button>
       </div>
 
-      <div class="modal-actions between" style="margin:0;padding-bottom:6px;border-bottom:1px solid var(--border);">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <button id="btnCopyAiPromptSpec" type="button" class="btn btn-amber" title="کپی پرامپت آماده به همراه کد اسلایدها جهت ارسال به هوش مصنوعی">📋 کپی پرامپت هوش مصنوعی + کد</button>
-          <button id="btnLoadSampleSpec" type="button" class="btn btn-ghost" title="بارگذاری نمونه اسلایدهای پادکست ویدیویی کامل">🪄 نمونه کد کامل استودیو</button>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <span id="codeSpecLineCount" class="count-chip" dir="ltr">0 lines</span>
-          <button id="btnApplyCodeSpec" type="button" class="btn btn-primary" title="اعمال کد، ذخیره در پروژه و پیش‌نمایش زنده در استودیو">✅ اعمال روی اسلایدها و رندر زنده</button>
-        </div>
+      <!-- Clean 3-Step Segmented Navigation -->
+      <div class="mp-step-tabs" role="tablist" aria-label="مراحل ساخت خودکار اسلاید با هوش مصنوعی">
+        <button id="mpTabBtnPrompt" type="button" role="tab" aria-selected="true" class="mp-step-tab active" data-mp-step="prompt">
+          ۱. پرامپت مستر (Master Prompt)
+        </button>
+        <button id="mpTabBtnPaste" type="button" role="tab" aria-selected="false" class="mp-step-tab" data-mp-step="paste">
+          ۲. جای‌گذاری کد AI و ساخت اسلایدها
+        </button>
+        <button id="mpTabBtnPhotos" type="button" role="tab" aria-selected="false" class="mp-step-tab" data-mp-step="photos">
+          ۳. پرامپت‌ها و جستجوی عکس (گروه‌بندی)
+        </button>
       </div>
 
       <div id="codeSpecErr" class="error-box hidden" style="margin:0;"></div>
 
-      <div style="flex:1;min-height:430px;position:relative;display:flex;flex-direction:column;">
-        <textarea id="codeSpecTextarea" dir="ltr" spellcheck="false" class="code-editor-area" style="width:100%;flex:1;min-height:430px;background:#090d16;color:#e2e8f0;font-family:'Courier New',Consolas,monospace;font-size:12.5px;line-height:1.55;padding:12px;border:1px solid rgba(255,255,255,0.14);border-radius:8px;resize:vertical;tab-size:2;white-space:pre;" placeholder="# بارگذاری کد..."></textarea>
+      <!-- STEP 1: MASTER PROMPT GENERATOR -->
+      <div id="mpPanePrompt" class="mp-pane">
+        <div class="mp-config-grid">
+          <label class="mp-field">
+            <span>حالت ساختار اسلایدها</span>
+            <select id="mpDeckModeSelect">
+              <option value="photo_beat" selected>تک‌تصویر ۵ ثانیه‌ای (۱ عکس/اسلاید · کنترل با تله‌پرامپتر)</option>
+              <option value="multi_photo">چندتصویری خودکار (۴ تا ۶ عکس در هر اسلاید)</option>
+            </select>
+          </label>
+          <label class="mp-field">
+            <span>فونت وایرال یوتیوب</span>
+            <select id="mpFontStyleSelect">
+              <option value="viral-sans" selected>Montserrat Black (Ali Abdaal / MrBeast)</option>
+              <option value="cinema-impact">Anton / Bebas (MagnatesMedia / Fern)</option>
+              <option value="editorial-essay">Jakarta + Instrument Serif (Johnny Harris / Vox)</option>
+            </select>
+          </label>
+          <label class="mp-field">
+            <span>زبان اسلایدها و تله‌پرامپتر</span>
+            <select id="mpLangSelect">
+              <option value="en">English (LTR · YouTube Essay)</option>
+              <option value="fa">فارسی (RTL · پادکست فارسی)</option>
+            </select>
+          </label>
+          <label class="mp-field">
+            <span>سبک تصویری پرامپت عکس‌ها</span>
+            <select id="mpStyleSelect">
+              <option value="documentary">عکاسی مستند ادیتوریال (Editorial Documentary)</option>
+              <option value="cartoonic">تصویرسازی کارتونی گرم پادکستی (Cartoonic Podcast)</option>
+              <option value="cinematic">فریم‌های سینمایی (Cinematic Film Stills)</option>
+              <option value="minimal_editorial">ژورنالیسم مینیمال (Minimalist Editorial)</option>
+            </select>
+          </label>
+          <label class="mp-field">
+            <span id="mpSlideCountLabel">تعداد اسلایدهای ۵ ثانیه‌ای</span>
+            <input id="mpSlideCount" type="number" min="5" max="120" value="40" />
+          </label>
+          <label class="mp-field" id="mpPhotosPerSlideWrap">
+            <span>تعداد عکس در هر اسلاید</span>
+            <input id="mpPhotosPerSlide" type="number" min="3" max="6" value="4" />
+          </label>
+        </div>
+
+        <label class="mp-field" style="margin-top:4px;">
+          <span>موضوع یا متن خام اسکریپت (اختیاری — اگر خالی بگذارید می‌توانید مستقیم داخل ChatGPT بچسبانید)</span>
+          <textarea id="mpTopicInput" rows="2" placeholder="مثلاً: Why quietly saying no makes everyone uncomfortable — یا متن کامل اسکریپت خود را اینجا پیست کنید..."></textarea>
+        </label>
+
+        <div class="mp-pane-bar">
+          <div class="mp-meta-inline">
+            <span>شامل تله‌پرامپتر کامل (say)</span>
+            <span aria-hidden="true">·</span>
+            <span>متن کوتاه انتخابی فقط روی برخی عکس‌ها</span>
+            <span aria-hidden="true">·</span>
+            <span>پرامپت AI + کلیدواژه جستجوی عکس برای تک‌تک شات‌ها</span>
+          </div>
+          <div class="mp-actions-row">
+            <button id="btnCopyMasterPrompt" type="button" class="btn btn-amber">📋 کپی پرامپت مستر (Master Prompt)</button>
+            <button id="btnGoPasteStep" type="button" class="btn btn-primary">مرحله بعد: جای‌گذاری کد خروجی AI ←</button>
+          </div>
+        </div>
+
+        <textarea id="mpMasterPromptOutput" dir="ltr" readonly spellcheck="false" class="code-editor-area mp-code-area" placeholder="در حال آماده‌سازی پرامپت مستر..."></textarea>
       </div>
 
-      <div style="display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--muted);padding-top:4px;">
-        <span>💡 راهنما: می‌توانید تمام پارامترهای دوربین مجازی (cam_shake, cam_zoom)، قالب‌ها، ترنزیشن‌ها و متن گویندگی (say) را در همین کد تنظیم کنید.</span>
+      <!-- STEP 2: PASTE AI CODE & BUILD SLIDES -->
+      <div id="mpPanePaste" class="mp-pane hidden">
+        <div class="mp-pane-bar">
+          <div class="mp-actions-row">
+            <button id="btnLoadCurrentYaml" type="button" class="btn btn-ghost">📂 بارگذاری کد فعلی پروژه</button>
+            <button id="btnLoadSampleSpec" type="button" class="btn btn-ghost">🪄 نمونه کد با متن انتخابی و پرامپت عکس</button>
+          </div>
+          <div class="mp-actions-row">
+            <span id="codeSpecLineCount" class="mp-meta-inline" dir="ltr">0 lines</span>
+            <button id="btnApplyCodeSpec" type="button" class="btn btn-primary">✅ ساخت خودکار اسلایدها و استخراج گروه‌های عکس</button>
+          </div>
+        </div>
+
+        <textarea id="codeSpecTextarea" dir="ltr" spellcheck="false" class="code-editor-area mp-code-area" placeholder="کل پاسخ ChatGPT یا Gemini (حتی با ```yaml) را همین‌جا Paste کنید و دکمه «ساخت خودکار اسلایدها» را بزنید..."></textarea>
+      </div>
+
+      <!-- STEP 3: STEP-BY-STEP GROUPED PHOTO PROMPTS & SEARCH QUERIES -->
+      <div id="mpPanePhotos" class="mp-pane hidden">
+        <div class="mp-pane-bar mp-photos-toolbar">
+          <div id="mpPhotosSummary" class="mp-meta-inline">در حال استخراج فهرست تصاویر پروژه...</div>
+          <div class="mp-actions-row">
+            <div class="mp-seg" role="group" aria-label="حالت گروه‌بندی تصاویر">
+              <button id="mpGroupModeBatch" type="button" class="mp-seg-btn active" data-mode="batch">گروه‌بندی تعدادی</button>
+              <button id="mpGroupModeSlide" type="button" class="mp-seg-btn" data-mode="slide">گروه‌بندی بر اساس اسلاید</button>
+            </div>
+            <select id="mpBatchSizeSelect" class="mp-compact-select" title="تعداد عکس در هر گروه">
+              <option value="3">۳ عکس در هر گروه</option>
+              <option value="4" selected>۴ عکس در هر گروه</option>
+              <option value="5">۵ عکس در هر گروه</option>
+              <option value="6">۶ عکس در هر گروه</option>
+              <option value="8">۸ عکس در هر گروه</option>
+            </select>
+            <label class="mp-check-inline">
+              <input id="mpMissingOnlyChk" type="checkbox" />
+              <span>فقط عکس‌های ساخته‌نشده</span>
+            </label>
+            <button id="btnCopyAllPhotoGuide" type="button" class="btn btn-ghost btn-sm">📋 کپی کل راهنما</button>
+            <button id="btnDownloadPhotoGuide" type="button" class="btn btn-amber-outline btn-sm">⬇️ دانلود راهنما (.md)</button>
+          </div>
+        </div>
+
+        <div id="mpPhotoGroupsList" class="mp-groups-scroll"></div>
+        <input id="mpSlotUploadInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" />
+      </div>
+
+      <div class="mp-footer">
+        <span>💡 نکته: در حالت «متن کوتاه انتخابی»، تنها روی عکس‌های کلیدی متن کوتاه ظاهر می‌شود و بقیه تصاویر کاملاً تمیز و سینمایی نفس می‌کشند.</span>
         <span id="codeSpecStatus" class="brand-sub"></span>
       </div>
     </div>
@@ -717,6 +833,7 @@
     <div id="presenterPrompterDrawer" class="presenter-prompter hidden">
       <div class="presenter-prompter-head">
         <span id="presenterSlideTitle">اسلاید ۱</span>
+        <span class="mono-num" style="opacity:.75;font-size:11.5px;">Enter / ↓ / → : عکس بعدی</span>
         <span id="presenterSlideAct" class="mono-num"></span>
       </div>
       <div id="presenterPrompterText" class="presenter-prompter-body" dir="auto"></div>
@@ -741,16 +858,16 @@
   <script>
     window.Stage = window.Stage || { themes: {}, defineTheme(t) { this.themes[t.name] = t; } };
   </script>
-  <script src="../themes/_list.js?v=20261129f"></script>
-  <script src="../templates/_index.js?v=20261129f"></script>
-  <script src="../stage/motion-tokens.js?v=20261129f"></script>
-  <script src="../stage/fx.js?v=20261129f"></script>
-  <script src="../stage/sfx.js?v=20261129f"></script>
-  <script src="../stage/live-mic.js?v=20261129f"></script>
-  <script src="./importer.js?v=20261129f"></script>
+  <script src="../themes/_list.js?v=20261206f"></script>
+  <script src="../templates/_index.js?v=20261206f"></script>
+  <script src="../stage/motion-tokens.js?v=20261206f"></script>
+  <script src="../stage/fx.js?v=20261206f"></script>
+  <script src="../stage/sfx.js?v=20261206f"></script>
+  <script src="../stage/live-mic.js?v=20261206f"></script>
+  <script src="./importer.js?v=20261206f"></script>
   <script>
-    (window.THEME_FILES || []).forEach((f) => document.write('<script src="../themes/' + f + '?v=20261129f"><\/script>'));
+    (window.THEME_FILES || []).forEach((f) => document.write('<script src="../themes/' + f + '?v=20261206f"><\/script>'));
   </script>
-  <script type="module" src="./editor.js?v=20261129f"></script>
+  <script type="module" src="./editor.js?v=20261206f"></script>
 </body>
 </html>

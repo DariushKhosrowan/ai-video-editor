@@ -243,7 +243,7 @@
   };
 
   /* ---------------------------------------------------------------- templates */
-  const TEMPLATE_ASSET_VER = "20261129c";
+  const TEMPLATE_ASSET_VER = "20261206f";
   const normalizeTemplateName = S.normalizeTemplateName = (raw) =>
     String(raw || "layers")
       .trim()
@@ -1368,6 +1368,16 @@
       list: (v) => (S.T ? S.T.list(v) : (Array.isArray(v) ? v : [])),
       data: (v) => (S.T ? S.T.data(v) : (Array.isArray(v) ? v : [])),
       tone: (v) => (S.T ? S.T.tone(v) : null),
+      resolveUrl(u) {
+        if (!u || typeof u !== "string") return "";
+        const clean = u.trim();
+        if (!clean) return "";
+        if (/^(https?:|file:|data:|blob:|\/projects\/|\/assets\/)/.test(clean)) return clean;
+        if (/^assets\//.test(clean)) return "/" + clean;
+        const proj = (slide && (slide._projectName || slide.projectName)) || "";
+        if (proj) return `/projects/${encodeURIComponent(proj)}/img/${encodeURIComponent(clean.replace(/^img\//, ""))}`;
+        return clean;
+      },
     };
     return A;
   }
@@ -1458,7 +1468,7 @@
   S.load = async function (slide, opts = {}) {
     S._loadSeq = (S._loadSeq || 0) + 1;
     const loadSeq = S._loadSeq;
-    if (S.stop) S.stop();
+    if (S.stop) S.stop(false);
     const reqTheme = opts.theme || (slide && slide.theme);
     if (reqTheme) S.useTheme(reqTheme);
     const th = S.theme;
@@ -1513,7 +1523,7 @@
     let brollSlides = null;
 
     const rawTplName = S.normalizeTemplateName(slide.template);
-    const skipRedundantBg = rawTplName === "podcast_video" || rawTplName === "podcast_reel";
+    const skipRedundantBg = rawTplName === "podcast_video" || rawTplName === "podcast_reel" || rawTplName === "photo_beat";
     if (!skipRedundantBg && brollList.length > 1) {
       const wrap = document.createElement("div");
       wrap.className = "bgimg broll-bg";
@@ -1624,16 +1634,16 @@
       try { tpl.build(slide, A); }
       catch (err) { console.error(err); A.text(content, "خطا در قالب " + tname + ": " + err.message, "body", "abs err"); }
     }
-    const isViralVideoTpl = tname === "podcast_video" || tname === "podcast_reel";
+    const isViralVideoTpl = tname === "podcast_video" || tname === "podcast_reel" || tname === "photo_beat";
     if (S.fx) {
       if (S.fx.logo && !isViralVideoTpl) S.fx.logo(content, slide, A);
       if (S.fx.annotations) S.fx.annotations(content, slide, A);
       S.fx.post(content);
       if (S.fx.applyMicroMotion) S.fx.applyMicroMotion(content, slide);
-      if (S.fx.camera) S.fx.camera(stage, content, slide, A);
-      if (S.fx.ambience) S.fx.ambience(stage, slide, A);
-      if (S.fx.stageFrame) S.fx.stageFrame(stage, slide, th);
-      S.fx.grain(stage);
+      if (S.fx.camera && tname !== "photo_beat") S.fx.camera(stage, content, slide, A);
+      if (S.fx.ambience && !isViralVideoTpl) S.fx.ambience(stage, slide, A);
+      if (S.fx.stageFrame && !isViralVideoTpl) S.fx.stageFrame(stage, slide, th);
+      if (!isViralVideoTpl) S.fx.grain(stage);
     }
     // Optional mascot overlay layer on any slide (in addition to mascot_talk template)
     if (slide.mascot && slide.mascot.enabled !== false && tname !== "mascot_talk" && window.StageMascot) {
@@ -1747,7 +1757,7 @@
       if (S.fx && S.fx.transitionIn) {
         S.fx.transitionIn(stage, slide, th);
       } else {
-        const isViralVideo = slide && (slide.template === "podcast_video" || slide.template === "podcast_reel");
+        const isViralVideo = slide && (slide.template === "podcast_video" || slide.template === "podcast_reel" || slide.template === "photo_beat");
         if (!isViralVideo) {
           const fade = document.createElement("div"); fade.className = "fadein"; stage.appendChild(fade);
           if (th.clip.fade > 0) S.tl.fromTo(fade, { opacity: 1 }, { opacity: 0, duration: th.clip.fade, ease: "power1.out", immediateRender: true }, 0);
@@ -1801,7 +1811,7 @@
 
     // Optional deterministic cinematic reading progress bar (top or bottom edge)
     const rbOpt = slide.reading_bar ?? slide.readingBar;
-    if (rbOpt && !isTrans) {
+    if (rbOpt && !isTrans && !isViralVideoTpl) {
       const rbPos = String(rbOpt).toLowerCase() === "top" ? "top" : "bottom";
       const rbWrap = document.createElement("div");
       rbWrap.className = `stage-reading-bar pos-${rbPos}`;
@@ -1946,7 +1956,7 @@
 
     // Luxury Gold Foil Optical Light-Sweep across hero cards & photo frames
     const sheenOpt = slide.luxury_sheen ?? slide.luxurySheen;
-    if (sheenOpt && !isTrans) {
+    if (sheenOpt && !isTrans && !isViralVideoTpl) {
       const targets = [...content.querySelectorAll(".card, .pr-frame, .de-photo-frame, .de-quote-card")].slice(0, 3);
       targets.forEach((el, idx) => {
         if (getComputedStyle(el).position === "static") el.style.position = "relative";
@@ -1967,7 +1977,7 @@
 
     // Deterministic 35mm Documentary Film Grain Overlay (zero Math.random)
     const grainOpt = slide.film_grain ?? slide.filmGrain;
-    if (grainOpt && !isTrans) {
+    if (grainOpt && !isTrans && !isViralVideoTpl) {
       const grainEl = document.createElement("div");
       grainEl.className = "stage-film-grain";
       grainEl.setAttribute("data-bg-layer", "1");
@@ -2195,8 +2205,8 @@
     };
     raf = requestAnimationFrame(loop);
   };
-  S.stop = () => {
-    S._autoPlayCancelled = true;
+  S.stop = (cancelAutoPlay = true) => {
+    if (cancelAutoPlay) S._autoPlayCancelled = true;
     cancelAnimationFrame(raf);
   };
 
@@ -2206,7 +2216,7 @@
     const d = e.data || {};
     if (d.cmd === "load") {
       const seq = ++bridgeLoadSeq;
-      S.stop();
+      S.stop(false);
       S._autoPlayCancelled = false;
       S._camGuide = !!d.camGuide;
       if (d.sfxMuted !== undefined && window.StageSFX) window.StageSFX.setMuted(d.sfxMuted);
