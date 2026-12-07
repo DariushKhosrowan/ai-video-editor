@@ -1,0 +1,101 @@
+{
+  "name": "group_chat",
+  "label": "گروه چت متحرک (Group Chat)",
+  "description": "Full-frame messaging thread: typing indicators, bubbles on the narration, reactions, seen-by, silence; prior: N continues a thread across beats.",
+  "aliases": [
+    "group-chat",
+    "messages-thread"
+  ],
+  "category": "شبکه‌های اجتماعی و شورتس (Social & Shorts)",
+  "fields": [
+    {
+      "key": "title",
+      "label": "group name",
+      "type": "text",
+      "required": true,
+      "editable": true
+    },
+    {
+      "key": "members",
+      "label": "members line",
+      "type": "text",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "messages",
+      "label": "messages (Name: text | me: text)",
+      "type": "list",
+      "required": true,
+      "editable": true
+    },
+    {
+      "key": "prior",
+      "label": "messages already shown (continuation)",
+      "type": "text",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "caption",
+      "label": "big side caption",
+      "type": "textarea",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "side",
+      "label": "caption side (left|right)",
+      "type": "text",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "silence",
+      "label": "silence marker text",
+      "type": "text",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "tag",
+      "label": "corner tag (e.g. ILLUSTRATION)",
+      "type": "text",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "avatar",
+      "label": "avatar",
+      "type": "text",
+      "required": false,
+      "editable": false
+    },
+    {
+      "key": "silence_at",
+      "label": "silence_at",
+      "type": "text",
+      "required": false,
+      "editable": false
+    },
+    {
+      "key": "caption_at",
+      "label": "caption_at",
+      "type": "text",
+      "required": false,
+      "editable": false
+    }
+  ],
+  "example": {
+    "title": "Team Lunch 🍜",
+    "members": "Maya, Leo, Sam, you",
+    "messages": [
+      "Maya: lunch at 1? 🍜",
+      "Leo: in!!",
+      "me: I'm good, thanks — enjoy!",
+      "Sam: 👍"
+    ],
+    "caption": "A short, warm *no*",
+    "say": "Lunch at one? Leo is in. I'm good, thanks. Sam says thumbs up."
+  }
+}

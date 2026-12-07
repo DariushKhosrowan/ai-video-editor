@@ -20,7 +20,11 @@ COMMON_KEYS = frozenset({
     # stage-level extras read by stage/core.js for every template
     "chapter_title", "chapter_bar", "reading_bar", "film_grain", "luxury_sheen", "hide_captions",
     "lower_third", "podcast", "cutaway_image", "bg_dim", "bg_blur", "format", "dir",
+    # cinematic edit (stage/cine.js): camera / transition / framing directives, valid on every template
+    "bg_image", "edit_style", "shot", "continues", "cine_transition", "cine_camera", "cine_letterbox", "cine_impact",
+    "cine_no_plate", "cine_no_split", "cine_no_compose", "focus_x", "focus_y", "reel_duration", "sfx",
 })
+CINE_TRANSITIONS = frozenset({"none", "cut", "match", "whip", "zoom", "mask", "leak", "burn", "glitch", "carry", "dim"})
 
 VALID_LAYOUTS = frozenset({"SLIDE", "SCAM", "CAM"})
 IMAGE_KEYS = frozenset({"image", "src", "bg_image", "icon_image", "logo"})
@@ -276,6 +280,9 @@ def lint_video(video_dir: str | Path, pkg_root: Path | None = None) -> list[tupl
     search_dirs.extend([vdir / "img", root / "assets"])
 
     prev_tpl: str | None = None
+    raw_slides_prev: Any = None
+    prev_comp: str | None = None
+    run_len = 1
     for idx, raw_slide in enumerate(slides, start=1):
         if isinstance(raw_slide, str):
             slide: dict[str, Any] = {"template": "quote", "text": raw_slide}
@@ -303,9 +310,34 @@ def lint_video(video_dir: str | Path, pkg_root: Path | None = None) -> list[tupl
                 hint = f" (did you mean '{aliases.get(close[0], close[0])}'?)" if close else ""
                 issues.append((idx, "ERROR", f"unknown template '{rt}'{hint}"))
 
-        if tpl_name and prev_tpl and tpl_name == prev_tpl:
+        # Same template more than twice in a row reads as a slideshow. A beat that `continues` the previous
+        # one (one shot carried across beats) or reframes the same photo is one continuous scene, not a repeat.
+        same_scene = bool(slide.get("continues")) or (
+            isinstance(raw_slides_prev, dict) and slide.get("photo") and slide.get("photo") == raw_slides_prev.get("photo"))
+        comp = f"{tpl_name}:{slide.get('mode') or slide.get('phase') or ''}" if tpl_name else None
+        if tpl_name and prev_tpl and comp == prev_comp:
+            run_len = run_len + 1 if not same_scene else run_len
             issues.append((idx, "INFO", f"duplicate consecutive template '{tpl_name}'"))
+            if run_len >= 3:
+                issues.append((idx, "WARN", f"template '{tpl_name}' used {run_len} times in a row — vary the composition (or mark the beat `continues: true`)"))
+        else:
+            run_len = 1
         prev_tpl = tpl_name
+        prev_comp = comp
+        raw_slides_prev = slide
+        ctr = slide.get("cine_transition")
+        if ctr is not None and str(ctr) not in CINE_TRANSITIONS:
+            issues.append((idx, "ERROR", f"unknown cine_transition '{ctr}' (expected {', '.join(sorted(CINE_TRANSITIONS))})"))
+        shot = slide.get("shot")
+        if shot is not None:
+            ok = isinstance(shot, dict) and all(isinstance(shot.get(k, {}), dict) for k in ("from", "to"))
+            if ok:
+                for k in ("from", "to"):
+                    z = (shot.get(k) or {}).get("z", 1)
+                    if not isinstance(z, (int, float)) or z < 1 or z > 2.5:
+                        ok = False
+            if not ok:
+                issues.append((idx, "ERROR", "invalid 'shot' (expected {from:{x,y,z}, to:{x,y,z}} with 1 <= z <= 2.5)"))
 
         # Layout validation
         lay = slide.get("layout")
@@ -351,7 +383,7 @@ def lint_video(video_dir: str | Path, pkg_root: Path | None = None) -> list[tupl
                         issues.append((idx, "ERROR", f"invalid value '{val}' for '{k}' (expected {', '.join(map(str, opts))})"))
 
             for k in slide:
-                if k not in allowed:
+                if k not in allowed and not k.endswith(("_word", "_at")):
                     close_k = difflib.get_close_matches(k, sorted(allowed), n=1, cutoff=0.6)
                     hint = f" (did you mean '{close_k[0]}'?)" if close_k else ""
                     issues.append((idx, "WARN", f"unknown field '{k}' for template '{tpl_name}'{hint}"))

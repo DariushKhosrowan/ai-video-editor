@@ -402,6 +402,18 @@ def render_project(
                 job_fps = int(job["fps"])
                 page = browser.new_page(viewport={"width": w, "height": h})
                 page.goto(f"{stage_uri}?format={job['format']}", wait_until="load")
+                if str(job["slide"].get("edit_style") or "") == "cinematic" and job["index"] > 1:
+                    # Cinematic edit: replay the previous beats (no frames) so this clip opens with the real
+                    # cross-transition out of the previous beat's last frame — clips cut together seamlessly in OBS.
+                    from .reel import reel_duration
+                    page.evaluate("() => Stage.cine && Stage.cine.reset()")
+                    for k in range(max(1, job["index"] - 6), job["index"]):
+                        prev = proj["slides"][k - 1]
+                        page.evaluate(
+                            "async ([slide, theme, fmt, fpsVal]) => await Stage.load(slide, { theme, format: fmt, fps: fpsVal })",
+                            [_prepare_stage_slide(prev, job["format"], fps=job_fps), proj["theme"], job["format"], job_fps],
+                        )
+                        page.evaluate("t => Stage.seek(t)", max(0.0, reel_duration(prev) - 1.0 / job_fps))
                 payload = _prepare_stage_slide(
                     job["slide"],
                     job["format"],

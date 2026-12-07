@@ -1508,7 +1508,10 @@
     const reqFps = opts.fps || slide.fps || (slide.puppet && slide.puppet.performance && slide.puppet.performance.fps);
     if (reqFps) S.fps = Math.max(12, Math.min(120, Math.round(Number(reqFps) || 30)));
     const stage = document.getElementById("stage");
+    // Cinematic edit: freeze the outgoing frame as a "ghost" so the next beat cross-transitions through it.
+    if (S.cine) S.cine.capture(stage, slide);
     stage.innerHTML = "";
+    if (S.cine) S.cine.hold(stage);
     const sceneBgPreset = (slide.puppet && slide.puppet.scene && slide.puppet.scene.background) || (typeof slide.background === "string" ? slide.background : "");
     const isTrans = !!(opts.transparent || slide.transparent || S._transparent || sceneBgPreset === "transparent");
     stage.classList.toggle("stage-transparent", isTrans);
@@ -1517,6 +1520,7 @@
 
     const layout = (slide.layout || "SLIDE").toUpperCase();
     stage.className = "layout-" + layout.toLowerCase() + (isTrans ? " stage-transparent" : "");
+    if (S.cine && S.cine.ghostNode) stage.classList.add("cine");
     stage.setAttribute("data-theme-mode", (th.colors && th.colors.isDark === false) ? "light" : "dark");
     const stageDir = (slide.dir === "ltr" || th.dir === "ltr") ? "ltr" : "rtl";
     stage.setAttribute("data-dir", stageDir);
@@ -2060,6 +2064,7 @@
     if (!isTrans && S.fx && S.fx.outro) {
       S.fx.outro(stage, content, slide, th, S._dur);
     }
+    S._cineInfo = (S.cine && !isTrans) ? S.cine.apply(stage, content, slide, th, S._dur) : null;
     S._lastCueIdx = -1;
     if (opts.liveLoop !== undefined) S._liveLoop = Boolean(opts.liveLoop);
     S.seek(0);
@@ -2081,6 +2086,7 @@
       frames: Math.round(S._dur * S.fps),
       fx: fxi,
       cues: (S.cues || []).sort((a, b) => a.t - b.t),
+      cine: S._cineInfo || null,
     };
   };
   S.setTransparent = function (flag) {

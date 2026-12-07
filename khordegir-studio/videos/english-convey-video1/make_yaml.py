@@ -284,6 +284,166 @@ BEATS = [
      dict(template="podcast_question", badge="COMMENT BELOW", author="English Convey", title="When did you last say *\"yes\"* just to avoid five awkward seconds?", image="cafe-friends.jpg")),
 ]
 
+# ------------------------------------------------------------------ v3: cinematic edit (2026-12-07)
+# The deck is played as ONE continuous edit (edit_style: cinematic — khordegir stage/cine.js): camera on every
+# beat, cross-transitions through the outgoing frame, words landing on the narration. These overrides apply the
+# creative-director critique (ChatGPT, 7.1/10 → plan for 9.0) WITHOUT touching a word of the narration:
+#  * beats 1–5 are one continuous scene inside one photo (pull back from the table → the phone → track across
+#    the three → whip to the fourth friend → slow push on her face); 93–94 return to the same table;
+#  * 13–15 one animated comparison (7.2 collapses into 2.3 → ≈3×); 21 the 51-person pilot caveat pinned as large
+#    as the 77%; 62–63 original-vs-replication as two documents; 67–74 the Asch test as a demonstration;
+#  * 25/40–42/86 real messaging interfaces; 22/45/47/48 new environments (workplace, social event, family) in
+#    place of repeated dinner/theatre photos; 77 a callback to the four friends.
+CAFE = "cafe-friends.jpg"
+
+
+def shot(x0, y0, z0, x1, y1, z1, **kw):
+    return dict(shot=dict({"from": {"x": x0, "y": y0, "z": z0}, "to": {"x": x1, "y": y1, "z": z1}}, **kw))
+
+
+FLYNN2 = FLYNN + " · Study 2"
+ASCH_SRC = "Asch (1955), Scientific American 193(5), 31–35"
+BARS = [{"label": "1 opponent", "value": 3.6, "opponents": 1, "word": "3.6"},
+        {"label": "2 opponents", "value": 13.6, "opponents": 2, "word": "13.6"},
+        {"label": "3 opponents", "value": 31.8, "opponents": 3, "word": "31.8", "highlight": True}]
+CHAT40 = ["Alex: did you see Dan's slides today 😂", "Jordan: 💀💀 the font", "Sam: someone screenshot it",
+          {"from": "me", "text": "I'm going to sit this one out.", "at": "refuses"}]
+
+CINE = {
+    1: dict(vp(CAFE, "Four friends. *One* table.", "static", "warm-essay", pos="upper-side"), **shot(47, 82, 2.1, 50, 50, 1.0)),
+    2: dict(vp(CAFE, "Phone up. *Recording.*", "static", "pure-cinema"), continues=True,
+            **shot(27, 50, 1.55, 28, 47, 1.85, badge={"screen": True, "text": "REC ● 00:03"})),
+    3: dict(vp(CAFE, "Three lean *in*…", "static", "pure-cinema"), continues=True, **shot(22, 45, 1.5, 47, 42, 1.5)),
+    4: dict(vp(CAFE, "\"I'm good, *thanks.*\"", "static", "warm-essay"), cine_transition="match",
+            **shot(47, 42, 1.5, 80, 40, 1.7, ease="whip")),
+    5: dict(vp(CAFE, "No explanation. No apology. *No anger.*", "static", "noir-doc"), cine_transition="cut",
+            **shot(80, 40, 1.7, 80, 37, 1.95)),
+    6: dict(cine_camera="lock"),
+    13: dict(template="number_morph", phase="guess", from_value="7.2", to_value="2.3", from_label="THEIR GUESS", to_label="REALITY",
+             caption="people they expected to ask for *one* yes", to_caption="people they actually needed, on average", source=FLYNN2),
+    14: dict(template="number_morph", phase="reality", from_value="7.2", to_value="2.3", from_label="THEIR GUESS", to_label="REALITY",
+             caption="people they expected to ask for *one* yes", to_caption="people they actually needed, on average", source=FLYNN2, continues=True),
+    15: dict(template="number_morph", phase="compare", from_value="7.2", to_value="2.3", from_label="THEIR GUESS", to_label="REALITY",
+             caption="people they expected to ask for *one* yes", to_caption="people they actually needed, on average",
+             ratio="≈3×", ratio_label="roughly *three times* as many asks as needed", compare_word="three", source=FLYNN2, continues=True),
+    21: dict(template="evidence_doc", paper_label="Journal of Personality and Social Psychology · 2024", paper_title="Saying no",
+             paper_authors="Givi & Kirk (2024) · pilot survey", sentence="Said *yes* to an invitation they didn't want",
+             eyebrow="PILOT SURVEY", stat="77%", stat_word="77", label="had accepted an unwanted invitation",
+             caveat_value="51", caveat_word="51", caveat="people in a small *pilot* — not \"77% of everyone\"", source=GIVI + " (pilot)"),
+    22: vp("office-meeting-no.jpg", "Afraid of what a *no* would cause", "zoom-in", "noir-doc"),
+    25: dict(template="group_chat", title="Priya", members="online", tag="ILLUSTRATION", side="left",
+             messages=["Priya: Dinner at ours Friday? 🍝", {"from": "me", "text": "Ah, I can't this time — thank you though!", "at": "saying"},
+                       {"from": "Priya", "text": "No worries at all! Next time 😊", "at": "inviting", "react": "❤️"}],
+             caption="We *overestimate* how upset they'll be", caption_at="overestimated"),
+    40: dict(template="group_chat", title="Design Team", members="Alex, Jordan, Sam, Riley, you", tag="ILLUSTRATION",
+             messages=CHAT40, caption="*One* refuses.", caption_at="refuses"),
+    41: dict(template="group_chat", title="Design Team", members="Alex, Jordan, Sam, Riley, you", tag="ILLUSTRATION", prior=4, continues=True,
+             messages=CHAT40 + [{"from": "Jordan", "text": "Come on, it's just a joke. 🙄", "at": "come", "typing": 0.6}],
+             caption="\"It's *just a joke*.\"", caption_at="joke"),
+    42: dict(template="group_chat", title="Design Team", members="Alex, Jordan, Sam, Riley, you", tag="ILLUSTRATION", prior=5, continues=True,
+             messages=CHAT40 + ["Jordan: Come on, it's just a joke. 🙄", {"from": "Sam", "text": "…yeah ok. let's drop it", "at": "question", "typing": 1.4}],
+             silence="· · ·   NO ONE TYPES   · · ·", silence_at=0.4,
+             caption="No lecture. Others start to *question* what they're doing.", caption_at="without"),
+    45: vp("networking-smile.jpg", "Front stage: we *manage* how we appear", "pan-left", "warm-essay"),
+    46: dict(template="split_compare", eyebrow="GOFFMAN'S LENS (1959)", title="Front stage, *back stage*", a_title="Front stage",
+             a_body="Before an audience\nWe manage how we appear", a_tone="accent", a_image="conference-glass-table.jpg",
+             b_title="Back stage", b_body="Away from the audience\nWe relax parts of the act", b_tone="muted", b_image="backstage-dressing-room.jpg",
+             verdict="Our interpretation — not a lab finding", source=GOFF),
+    47: vp("restaurant-bill-table.jpg", "Everyone cooperates *on the surface*", "zoom-out", "warm-essay"),
+    48: dict(template="pull_quote", eyebrow="GOFFMAN'S TERM", quote="“The definition of the *situation*”", speaker="Erving Goffman (1959)",
+             role="the shared script a gathering protects", background=bg("family-dinner-pause.jpg", 0.74)),
+    62: dict(template="evidence_split", phase="verdict", title="Did the value-writing result *replicate*?",
+             left_kicker="ORIGINAL · 2008", left_headline="Study 4 · lab experiment", left_authors="Monin, Sawyer & Marquez",
+             left_finding="Writing about a personal value first *removed the gap* in liking", left_stamp="EFFECT FOUND", left_stamp_word="last",
+             right_kicker="REPLICATION · 2015", right_headline="Online replication", right_authors="Holubar (2015)",
+             right_finding="Did *not* repeat the result", right_stamp="NOT REPEATED", right_word="later", right_stamp_word="not",
+             caution="…and that replication was itself *disputed* (Monin, 2015)", caution_word="disputed",
+             source="Holubar (2015) OSF a4fmg · Monin (2015) OSF 3s2zd"),
+    63: dict(template="evidence_split", phase="why", title="Why it's *disputed*", continues=True,
+             left_kicker="ORIGINAL · 2008", left_headline="Study 4 · lab experiment", left_authors="Monin, Sawyer & Marquez",
+             left_finding="Writing about a personal value first *removed the gap* in liking", left_stamp="EFFECT FOUND",
+             right_kicker="REPLICATION · 2015", right_headline="Online survey", right_authors="Holubar (2015)",
+             right_finding="Did *not* repeat the result", right_stamp="NOT REPEATED",
+             differences=["The writing task changed|task", "The setting changed: lab → online|setting"],
+             caution="So treat that finding with *caution*", caution_word="caution",
+             source="Holubar (2015) · Monin (2015) · Bressan (2019), Front. Psychol. 10:1884"),
+    67: dict(template="asch_lines", mode="test", eyebrow="TRY IT YOURSELF", question="Which line matches *X*?", question_word="matched", reveal_at=2.6, source=ASCH_SRC),
+    68: dict(template="asch_lines", mode="baseline", eyebrow="ORDINARY CONDITIONS", value=1, prefix="<", suffix="%", value_word="1",
+             label="wrong answers when judging alone — the task was *obvious*", source=ASCH_SRC, continues=True),
+    69: dict(template="asch_lines", mode="group", eyebrow="THE SETUP", title="Everyone else gives the *same wrong* answer", people=7, real_index=5,
+             answer="A", answers_word="everyone", step=0.28, caption="Gold = the one real participant · the others are actors working for Asch", source=ASCH_SRC),
+    70: dict(template="asch_lines", mode="answers", eyebrow="UNDER GROUP PRESSURE", value=36.8, value_word="36.8",
+             label="of those test *answers* turned wrong", source=ASCH_SRC),
+    71: dict(template="asch_lines", mode="answers", eyebrow="READ THE NUMBER RIGHT", value=36.8, filled=True, continues=True,
+             label="of the test *answers* were wrong", not_label="— not 36.8% of *people*", not_word="people", source=ASCH_SRC),
+    72: dict(template="asch_lines", mode="people", eyebrow="ASCH (1955) · PEOPLE", title="How many people *ever* went along?", figures=8,
+             groups=[{"share": 0.25, "value": "≈ 1/4", "label": "never went along", "color": "accent", "word": "quarter"},
+                     {"share": 0.75, "value": "≈ 3/4", "label": "went along at least sometimes", "color": "danger", "word": "three"}],
+             source="Asch (1955) · approximate shares of participants"),
+    73: dict(template="asch_lines", mode="bars", eyebrow="ASCH (1955) · THE GROUP GROWS", title="Errors by size of the wrong *majority*", bars=BARS, limit=1, source=ASCH_SRC),
+    74: dict(template="asch_lines", mode="bars", eyebrow="ASCH (1955) · THE GROUP GROWS", title="Errors by size of the wrong *majority*", bars=BARS, show=1,
+             source=ASCH_SRC, continues=True),
+    75: dict(cine_letterbox=True),
+    86: dict(template="group_chat", title="Friday crew 🍻", members="Maya, Leo, Sam, you", tag="TRY IT",
+             messages=["Maya: drinks after work? 🍻", "Leo: obviously", {"from": "me", "text": "I'm good, thanks — you all go ahead!", "at": "try"},
+                       {"from": "Maya", "text": "have a great night! ❤️", "at": "or"}],
+             caption="Or: \"I'm sitting this one out *tonight*.\"", caption_at="sitting"),
+    31: dict(template="kinetic_text", eyebrow="TAKEAWAY · FORCE 1", text="With everyday invitations, we often *overestimate* how negatively the other person will react.",
+             subtext="Our summary of Givi & Kirk (2024)", bg_image="wm-two-coffees-choice.jpg"),
+    38: dict(template="kinetic_text", eyebrow="THE CORE IDEA", text="A principled refusal can make people question what *they're* doing.",
+             subtext="A personal boundary only says what you won't do.", bg_image="office-desk-boundary.jpg"),
+    77: dict(image=CAFE, cine_transition="match"),
+    79: dict(template="kinetic_text", eyebrow="IN OUR VIEW", text="Even one person breaking a unanimous majority can make it *easier to disagree*.",
+             subtext="Our interpretation of Asch (1955)", bg_image="truthful-ally.jpg"),
+    87: dict(template="group_chat", title="Sam", members="online", tag="IDEA 2 · UNTESTED", side="left",
+             messages=["Sam: you haven't posted in weeks 👀",
+                       {"from": "me", "text": "I don't waste time online.", "at": "waste", "strike": True, "verdict": "✗ THEIR FLAW"},
+                       {"from": "me", "text": "I'm taking a break from posting.", "at": "taking", "verdict": "✓ YOUR LIMIT"}],
+             caption="State your *limit*, not their flaw", caption_at="state"),
+    92: dict(template="kinetic_text", eyebrow="THE GOAL", text="Make your limit *clear* — without disrespecting theirs.",
+             subtext="You don't have to make everyone agree with your choice.", bg_image="warm-boundary-cafe.jpg", cine_letterbox=True),
+    96: dict(template="kinetic_text", eyebrow="NEXT TIME", text="Smooth confidence → we *agree too easily*",
+             subtext="AI doesn't feel social awkwardness.", bg_image="wm-phone-bokeh.jpg"),
+    98: dict(template="kinetic_text", eyebrow="COMMENT BELOW", text="When did you last say *\"yes\"* just to avoid five awkward seconds?",
+             subtext="Tell me in the comments.", bg_image=CAFE),
+    88: vp("ice-cream-parlor.jpg", "Keep *vanilla* as vanilla — a taste, not a verdict", "zoom-in", "warm-essay"),
+    93: dict(vp(CAFE, "\"I'm good, thanks — *no coffee after noon.*\"", "static", "warm-essay"), cine_transition="leak",
+             **shot(80, 40, 1.7, 79, 39, 1.85)),
+    94: dict(vp(CAFE, "…and maybe one friend orders *tea* too.", "static", "warm-essay"), continues=True,
+             **shot(79, 39, 1.85, 50, 52, 1.0)),
+    95: dict(cine_transition="dim"),
+}
+
+
+# Sound design on the narration clock (listed in sound_cues.txt; the engine adds the transition cues itself).
+SFX = {
+    1: [{"type": "ambience-cafe", "t": 0, "label": "café murmur bed — one continuous room under beats 1–5"},
+        {"type": "glass-clink", "word": "table", "label": "glass clink as the table is revealed"}],
+    2: [{"type": "phone-tap", "word": "lifts", "label": "phone camera tap + record beep"}],
+    4: [{"type": "ambience-duck", "word": "good", "label": "café bed ducks as she speaks"}],
+    5: [{"type": "low-tone", "word": "no", "label": "low tonal shift under the refusal"},
+        {"type": "near-silence", "word": "anger", "label": "near silence on 'No anger'"}],
+    6: [{"type": "ambience-return", "t": 0.6, "label": "café bed creeps back, thinner"}],
+    93: [{"type": "ambience-cafe", "t": 0, "label": "the opening café bed returns (callback)"}],
+    94: [{"type": "laugh-soft", "word": "laughs", "label": "a soft laugh at the table"}],
+    95: [{"type": "ambience-fade", "t": 0, "label": "café bed fades with the light"}],
+    98: [{"type": "ambience-cafe", "t": 0, "label": "low café bed under the CTA"}],
+}
+
+
+def apply_cine(i, fields):
+    o = CINE.get(i)
+    if i in SFX:
+        o = dict(o or {}, sfx=SFX[i]) if not (o and "template" in o) else dict(o, sfx=SFX[i])
+    if not o:
+        return fields
+    if "template" in o:
+        return dict(o)
+    d = dict(fields)
+    d.update(o)
+    return d
+
+
 # ------------------------------------------------------------------ script alignment
 
 
@@ -322,8 +482,8 @@ def duration_for(say):
 def build():
     n_words = check_alignment(BEATS, SCRIPT)
     slides = []
-    for act, chapter, say, fields in BEATS:
-        d = dict(fields)
+    for i, (act, chapter, say, fields) in enumerate(BEATS, start=1):
+        d = apply_cine(i, fields)
         d["say"] = norm(say)
         d["act"] = act
         d["chapter_title"] = chapter
@@ -334,9 +494,10 @@ def build():
         "theme": "english-convey",
         "presenter": "hidden",
         "format": "16:9",
+        "edit_style": "cinematic",
         "transition": "soft-fade",
         "film_grain": True,
-        "chapter_bar": True,
+        "chapter_bar": False,
         "hide_captions": True,
         "podcast": {"show": "English Convey", "host": "Dariush Khosrowan"},
         "copy": ["mp4", "png", "prompter"],
@@ -354,7 +515,8 @@ def build():
     }
     hdr = ("# English Convey · Video #1 — GENERATED by make_yaml.py from ../script-final.md (edit make_yaml.py, then re-run).\n"
            f"# {len(slides)} beats · {n_words} spoken words · presenter: hidden (no camera box; voice still recorded).\n"
-           "# Review: python3 -m khordegir lint . && python3 -m khordegir stills .   Build: python3 -m khordegir build .\n")
+           "# Review: python3 -m khordegir lint . && python3 -m khordegir stills .   Build: python3 -m khordegir build .\n"
+           "# Edit style: cinematic (continuous edit). Preview the edit: python3 -m khordegir reel . --from 1 --to 11\n")
     (HERE / "video.yaml").write_text(hdr + yaml.safe_dump(doc, allow_unicode=True, sort_keys=False, width=130), encoding="utf-8")
     total = sum(s["duration"] for s in slides)
     photos = sorted({v for s in slides for k, v in _image_fields(s)})

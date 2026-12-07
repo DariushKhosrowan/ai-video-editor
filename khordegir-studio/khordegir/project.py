@@ -339,6 +339,7 @@ def load_project(
         "film_grain",
         "luxury_sheen",
         "chapter_bar",
+        "edit_style",
     )
 
     for idx, raw_slide in enumerate(slides_in):

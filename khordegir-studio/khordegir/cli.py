@@ -125,6 +125,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_st.add_argument("--no-pdf", action="store_true", help="Skip slides.pdf")
     p_st.add_argument("--columns", type=int, default=6, help="Contact sheet columns (default 6)")
 
+    p_reel = sub.add_parser("reel", help="Continuous cinematic edit: render a beat range back-to-back on one stage (real cross-transitions) + reel cue sheet")
+    p_reel.add_argument("project", help="Project directory containing video.yaml")
+    p_reel.add_argument("--from", dest="start", type=int, default=1, help="First beat (1-based)")
+    p_reel.add_argument("--to", dest="end", type=int, default=0, help="Last beat (default: last)")
+    p_reel.add_argument("-o", "--out", help="Output MP4 (default: <project>/out/reel-AA-BB.mp4)")
+    p_reel.add_argument("--segments", help="Render per-beat segments into this folder (resumable / render-farm)")
+    p_reel.add_argument("--beat", type=int, default=None, help="With --segments: render only this beat")
+    p_reel.add_argument("--concat", action="store_true", help="With --segments: join existing segments into --out")
+    p_reel.add_argument("--crf", type=int, default=21, help="x264 CRF of the final reel (default 21)")
+    p_reel.add_argument("--cues-only", action="store_true", help="No frames: write the reel cue sheet (<out>.cues.txt) + edit list (<out>.edl.json)")
+
     for cmd_name in ("build", "render"):
         p_r = sub.add_parser(cmd_name, help="Build/render a video.yaml project across 16:9, 9:16, and/or 1:1 (render-farm ready)")
         p_r.add_argument("project", help="Path to project directory containing video.yaml")
@@ -247,6 +258,14 @@ def main(argv: Optional[List[str]] = None) -> int:
         n_warn = sum(1 for i in issues if i[1] == "WARN")
         print(f"lint: {n_err} error(s), {n_warn} warning(s), {len(issues) - n_err - n_warn} info")
         return 1 if n_err or (args.strict and n_warn) else 0
+
+    if args.command == "reel":
+        from .reel import render_reel
+        res = render_reel(args.project, start=args.start, end=args.end or None, out=args.out, segments=args.segments,
+                          beat=args.beat, concat=args.concat, crf=args.crf, cues_only=args.cues_only)
+        total = sum(b["duration"] for b in res["plan"])
+        print(f"reel: beats {res['plan'][0]['index']}–{res['plan'][-1]['index']} · {total:.1f}s -> {res['out']}" + (f" · cues {res['cues']}" if res.get("cues") else ""))
+        return 0
 
     if args.command == "stills":
         from .stills import render_stills

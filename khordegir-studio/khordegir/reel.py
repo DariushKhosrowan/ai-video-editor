@@ -1,0 +1,169 @@
+"""Continuous "reel" render: beats played back-to-back on ONE stage, so every cut is a real cinematic
+cross-transition (the outgoing frame is the ghost the next beat moves through) — the rendered twin of the
+live OBS stage stepping with PageDown.
+
+    python3 -m khordegir reel videos/<name> --from 1 --to 11 --out preview.mp4
+    python3 -m khordegir reel videos/<name> --from 1 --to 11 --segments out/reel-seg --beat 5   # one beat (render farm / short shells)
+    python3 -m khordegir reel videos/<name> --from 1 --to 11 --segments out/reel-seg --concat --out preview.mp4
+
+Beat length on the reel = narration time (``reel_duration``): spoken words at ~150 wpm + 1.4 s per "(pause)",
+no padding hold — the picture follows the voice, not a slide timer. ``slide.reel_duration`` overrides it.
+Writes ``<out>.cues.txt``: every sound cue on the absolute reel timeline (whoosh/riser/boom per transition).
+"""
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+from .project import PKG_DIR, load_project
+from .render import _prepare_stage_slide
+
+WPS = 2.5  # words per second of calm narration (~150 wpm)
+
+
+def reel_duration(slide: Dict[str, Any]) -> float:
+    if slide.get("reel_duration"):
+        return float(slide["reel_duration"])
+    say = str(slide.get("say") or "")
+    pauses = say.count("(pause)")
+    words = len(say.replace("(pause)", " ").split())
+    return round(max(3.0, words / WPS + 0.45 + 1.4 * pauses), 2)
+
+
+def plan_reel(proj: Dict[str, Any], start: int = 1, end: Optional[int] = None) -> List[Dict[str, Any]]:
+    slides = proj["slides"]
+    end = min(len(slides), end or len(slides))
+    out, t = [], 0.0
+    for i in range(start, end + 1):
+        d = reel_duration(slides[i - 1])
+        out.append({"index": i, "start": round(t, 3), "duration": d, "template": slides[i - 1].get("template")})
+        t += d
+    return out
+
+
+_LOAD = "async ([s, th]) => { const i = await Stage.load(s, { theme: th, format: '16:9', fps: 30 }); return i; }"
+
+
+def _open(pw):
+    browser = pw.chromium.launch(headless=True)
+    page = browser.new_page(viewport={"width": 1920, "height": 1080})
+    page.goto((PKG_DIR / "stage" / "stage.html").as_uri() + "?format=16:9", wait_until="load")
+    page.evaluate("() => Stage.cine && Stage.cine.reset()")
+    return browser, page
+
+
+def _payload(slide, total):
+    p = _prepare_stage_slide(slide, "16:9", fps=30)
+    p["_totalSlides"] = total
+    return p
+
+
+def render_reel(project_dir, *, start: int = 1, end: Optional[int] = None, out: Optional[str] = None,
+                segments: Optional[str] = None, beat: Optional[int] = None, concat: bool = False,
+                fps: int = 30, crf: int = 21, cues_only: bool = False) -> Dict[str, Any]:
+    proj = load_project(project_dir, auto_lipsync=False)
+    plan = plan_reel(proj, start, end)
+    total = len(proj["slides"])
+    pdir = Path(proj["dir"])
+    out_path = Path(out) if out else pdir / "out" / f"reel-{start:02d}-{plan[-1]['index']:02d}.mp4"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    seg_dir = Path(segments) if segments else None
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        raise RuntimeError("ffmpeg not found")
+    res: Dict[str, Any] = {"plan": plan, "out": str(out_path)}
+
+    def write_cues(all_cues):
+        lines = ["# Reel sound cues — absolute seconds on the reel timeline (beat-local time in brackets).",
+                 "# Negative beat-local times start before the cut (risers lead into chapter titles).", ""]
+        for c in sorted(all_cues, key=lambda c: c["at"]):
+            lines.append(f"{c['at']:7.2f}s  beat {c['beat']:02d} [{c['t']:+.2f}s]  {c['type']:<16} {c.get('label', '')}")
+        p = out_path.with_suffix(".cues.txt")
+        p.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        return str(p)
+
+    if concat:
+        assert seg_dir is not None
+        lst = seg_dir / "concat.txt"
+        lst.write_text("".join(f"file '{(seg_dir / f'seg-{b['index']:03d}.mp4').resolve()}'\n" for b in plan), encoding="utf-8")
+        subprocess.run([ffmpeg, "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-c:v", "libx264", "-preset", "medium",
+                        "-crf", str(crf), "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out_path)], check=True,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        cues = []
+        for b in plan:
+            cf = seg_dir / f"seg-{b['index']:03d}.json"
+            if cf.exists():
+                info = json.loads(cf.read_text())
+                for c in info.get("cues", []):
+                    cues.append({"at": b["start"] + float(c["t"]), "beat": b["index"], "t": float(c["t"]), "type": c["type"], "label": c.get("label", "")})
+        res["cues"] = write_cues(cues)
+        return res
+
+    from playwright.sync_api import sync_playwright  # type: ignore
+    if cues_only:
+        # one sequential pass, no frames: the edit decisions (transition, camera) + every cue on the reel clock
+        cues, edits = [], []
+        with sync_playwright() as pw:
+            browser, page = _open(pw)
+            try:
+                for b in plan:
+                    info = page.evaluate(_LOAD, [_payload(proj["slides"][b["index"] - 1], total), proj["theme"]])
+                    page.evaluate("t => Stage.seek(t)", b["duration"] - 1 / fps)
+                    cine = info.get("cine") or {}
+                    edits.append({**b, "transition": cine.get("transition"), "camera": cine.get("camera"), "act_camera": cine.get("act")})
+                    for c in info.get("cues") or []:
+                        cues.append({"at": b["start"] + float(c["t"]), "beat": b["index"], "t": float(c["t"]), "type": c["type"], "label": c.get("label", "")})
+            finally:
+                browser.close()
+        res["cues"] = write_cues(cues)
+        res["edits"] = edits
+        out_path.with_suffix(".edl.json").write_text(json.dumps(edits, ensure_ascii=False, indent=1), encoding="utf-8")
+        return res
+    targets = [b for b in plan if beat is None or b["index"] == beat]
+    all_cues: List[Dict[str, Any]] = []
+    with sync_playwright() as pw:
+        browser, page = _open(pw)
+        try:
+            ff = None
+            if seg_dir is None:
+                ff = subprocess.Popen([ffmpeg, "-y", "-f", "image2pipe", "-vcodec", "mjpeg", "-r", str(fps), "-i", "pipe:0",
+                                       "-c:v", "libx264", "-preset", "medium", "-crf", str(crf), "-pix_fmt", "yuv420p",
+                                       "-movflags", "+faststart", str(out_path)], stdin=subprocess.PIPE,
+                                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            # warm-up: replay earlier beats without frames so transition choice + ghost match a full run
+            first = targets[0]["index"]
+            for b in plan:
+                if b["index"] >= first:
+                    break
+                page.evaluate(_LOAD, [_payload(proj["slides"][b["index"] - 1], total), proj["theme"]])
+                page.evaluate("t => Stage.seek(t)", b["duration"] - 1 / fps)
+            for b in targets:
+                info = page.evaluate(_LOAD, [_payload(proj["slides"][b["index"] - 1], total), proj["theme"]])
+                n = max(1, int(round(b["duration"] * fps)))
+                sp = None
+                if seg_dir is not None:
+                    seg_dir.mkdir(parents=True, exist_ok=True)
+                    sp = subprocess.Popen([ffmpeg, "-y", "-f", "image2pipe", "-vcodec", "mjpeg", "-r", str(fps), "-i", "pipe:0",
+                                           "-c:v", "libx264", "-preset", "fast", "-crf", "16", "-pix_fmt", "yuv420p",
+                                           str(seg_dir / f"seg-{b['index']:03d}.mp4")], stdin=subprocess.PIPE,
+                                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                sink = sp or ff
+                for f in range(n):
+                    page.evaluate("t => Stage.seek(t)", f / fps)
+                    sink.stdin.write(page.screenshot(type="jpeg", quality=92))
+                cues = info.get("cues") or []
+                for c in cues:
+                    all_cues.append({"at": b["start"] + float(c["t"]), "beat": b["index"], "t": float(c["t"]), "type": c["type"], "label": c.get("label", "")})
+                if sp is not None:
+                    sp.stdin.close(); sp.wait()
+                    (seg_dir / f"seg-{b['index']:03d}.json").write_text(json.dumps({"beat": b, "cine": info.get("cine"), "cues": cues}, ensure_ascii=False), encoding="utf-8")
+                b["cine"] = info.get("cine")
+            if ff is not None:
+                ff.stdin.close(); ff.wait()
+                res["cues"] = write_cues(all_cues)
+        finally:
+            browser.close()
+    return res

@@ -5173,8 +5173,7 @@ window.TEMPLATE_INDEX = [
     {
      "key": "source",
      "label": "منبع / پانویس",
-     "type": "text",
-     "editable": true
+     "type": "text"
     }
    ],
    "example": {
@@ -8914,6 +8913,11 @@ window.TEMPLATE_INDEX = [
      "editable": true
     },
     {
+     "key": "claim_label",
+     "label": "Claim label",
+     "type": "text"
+    },
+    {
      "key": "verdict",
      "label": "حکم نهایی (Verdict)",
      "type": "select",
@@ -8953,6 +8957,11 @@ window.TEMPLATE_INDEX = [
      "label": "شواهد و توضیح سند (Evidence)",
      "type": "textarea",
      "editable": true
+    },
+    {
+     "key": "evidence_label",
+     "label": "Evidence label",
+     "type": "text"
     },
     {
      "key": "source",
@@ -10335,6 +10344,241 @@ window.TEMPLATE_INDEX = [
   }
  },
  {
+  "name": "asch_lines",
+  "js": "../templates/asch_lines/template.js",
+  "schema": {
+   "name": "asch_lines",
+   "label": "آزمایش خطوط اش (Asch Lines)",
+   "description": "The Asch line test as a demonstration: test (viewer picks), baseline, group answering one by one, answers grid vs people, people figures, sequential bars.",
+   "aliases": [
+    "asch",
+    "line-test"
+   ],
+   "category": "داده و پژوهش",
+   "fields": [
+    {
+     "key": "mode",
+     "label": "mode (test|baseline|group|answers|people|bars)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "eyebrow",
+     "label": "eyebrow",
+     "type": "text",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "title",
+     "type": "textarea",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "question",
+     "label": "question",
+     "type": "text",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "value",
+     "label": "number",
+     "type": "text",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "label",
+     "label": "label",
+     "type": "textarea",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "caption",
+     "label": "caption",
+     "type": "text",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "not_label",
+     "label": "what it does NOT mean",
+     "type": "text",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "groups",
+     "label": "people groups",
+     "type": "list",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "bars",
+     "label": "bars",
+     "type": "list",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "show",
+     "label": "bars visible at start",
+     "type": "text",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "source",
+     "label": "source",
+     "type": "text",
+     "required": false,
+     "editable": false
+    },
+    {
+     "key": "question_word",
+     "label": "question_word",
+     "type": "text",
+     "required": false,
+     "editable": false
+    },
+    {
+     "key": "reveal_at",
+     "label": "reveal_at",
+     "type": "text",
+     "required": false,
+     "editable": false
+    },
+    {
+     "key": "prefix",
+     "label": "prefix",
+     "type": "text",
+     "required": false,
+     "editable": false
+    },
+    {
+     "key": "suffix",
+     "label": "suffix",
+     "type": "text",
+     "required": false,
+     "editable": false
+    },
+    {
+     "key": "value_word",
+     "label": "value_word",
+     "type": "text",
+     "required": false,
+     "editable": false
+    },
+    {
+     "key": "people",
+     "label": "people",
+     "type": "text",
+     "required": false,
+     "editable": false
+    },
+    {
+     "key": "real_index",
+     "label": "real_index",
+     "type": "text",
+     "required": false,
+     "editable": false
+    },
+    {
+     "key": "answer",
+     "label": "answer",
+     "type": "text",
+     "required": false,
+     "editable": false
+    },
+    {
+     "key": "answers_word",
+     "label": "answers_word",
+     "type": "text",
+     "required": false,
+     "editable": false
+    },
+    {
+     "key": "step",
+     "label": "step",
+     "type": "text",
+     "required": false,
+     "editable": false
+    },
+    {
+     "key": "filled",
+     "label": "filled",
+     "type": "text",
+     "required": false,
+     "editable": false
+    },
+    {
+     "key": "not_word",
+     "label": "not_word",
+     "type": "text",
+     "required": false,
+     "editable": false
+    },
+    {
+     "key": "figures",
+     "label": "figures",
+     "type": "text",
+     "required": false,
+     "editable": false
+    },
+    {
+     "key": "limit",
+     "label": "limit",
+     "type": "text",
+     "required": false,
+     "editable": false
+    },
+    {
+     "key": "max",
+     "label": "max",
+     "type": "text",
+     "required": false,
+     "editable": false
+    },
+    {
+     "key": "decimals",
+     "label": "decimals",
+     "type": "text",
+     "required": false,
+     "editable": false
+    }
+   ],
+   "example": {
+    "mode": "bars",
+    "title": "Errors by size of the wrong *majority*",
+    "bars": [
+     {
+      "label": "1 opponent",
+      "value": 3.6,
+      "opponents": 1
+     },
+     {
+      "label": "2 opponents",
+      "value": 13.6,
+      "opponents": 2
+     },
+     {
+      "label": "3 opponents",
+      "value": 31.8,
+      "opponents": 3,
+      "highlight": true
+     }
+    ],
+    "say": "With one, 3.6. With two, 13.6. With three, 31.8."
+   }
+  }
+ },
+ {
   "name": "docu_evidence",
   "js": "../templates/docu_evidence/template.js",
   "schema": {
@@ -10423,6 +10667,502 @@ window.TEMPLATE_INDEX = [
     "source": "Monin, Sawyer & Marquez (2008), JPSP 95(1), 76–93",
     "layout": "SCAM",
     "duration": 22
+   }
+  }
+ },
+ {
+  "name": "evidence_doc",
+  "js": "../templates/evidence_doc/template.js",
+  "schema": {
+   "name": "evidence_doc",
+   "label": "سند پژوهشی با هایلایت (Evidence Document)",
+   "description": "A study sheet slides in, a highlighter sweeps a plain-language summary, the number rises from it, and the caveat (sample size, pilot) is pinned as large as the number.",
+   "aliases": [
+    "evidence-doc",
+    "research-sheet"
+   ],
+   "category": "داده و پژوهش",
+   "fields": [
+    {
+     "key": "paper_label",
+     "label": "journal line",
+     "type": "text",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "paper_title",
+     "label": "paper title",
+     "type": "text",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "paper_authors",
+     "label": "authors",
+     "type": "text",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "sentence",
+     "label": "highlighted summary (*bold*)",
+     "type": "textarea",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "eyebrow",
+     "label": "eyebrow",
+     "type": "text",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "stat",
+     "label": "stat (e.g. 77%)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "label",
+     "label": "stat label",
+     "type": "textarea",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "caveat_value",
+     "label": "caveat number (e.g. 51)",
+     "type": "text",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "caveat",
+     "label": "caveat text",
+     "type": "textarea",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "takeaway",
+     "label": "takeaway",
+     "type": "textarea",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "source",
+     "label": "source",
+     "type": "text",
+     "required": false,
+     "editable": false
+    },
+    {
+     "key": "stat_word",
+     "label": "stat_word",
+     "type": "text",
+     "required": false,
+     "editable": false
+    },
+    {
+     "key": "caveat_word",
+     "label": "caveat_word",
+     "type": "text",
+     "required": false,
+     "editable": false
+    },
+    {
+     "key": "color",
+     "label": "color",
+     "type": "text",
+     "required": false,
+     "editable": false
+    }
+   ],
+   "example": {
+    "paper_label": "JPSP · 2024",
+    "paper_title": "Saying no",
+    "paper_authors": "Givi & Kirk",
+    "sentence": "Most respondents had accepted an *unwanted* invitation",
+    "stat": "77%",
+    "label": "had accepted an unwanted invitation",
+    "caveat_value": "51",
+    "caveat": "people · a small *pilot*",
+    "say": "In a small pilot survey of 51 people, 77 percent said yes."
+   }
+  }
+ },
+ {
+  "name": "evidence_split",
+  "js": "../templates/evidence_split/template.js",
+  "schema": {
+   "name": "evidence_split",
+   "label": "مطالعه اصلی در برابر تکرار (Evidence Split)",
+   "description": "Original study vs replication as two documents: a page edge splits the frame, verdict stamps land, then (phase why) the differences appear as labelled bridges and a caution line.",
+   "aliases": [
+    "evidence-split",
+    "original-vs-replication"
+   ],
+   "category": "داده و پژوهش",
+   "fields": [
+    {
+     "key": "phase",
+     "label": "phase (verdict|why)",
+     "type": "text",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "title",
+     "type": "textarea",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "left_kicker",
+     "label": "left kicker",
+     "type": "text",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "left_headline",
+     "label": "left headline",
+     "type": "text",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "left_authors",
+     "label": "left authors",
+     "type": "text",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "left_finding",
+     "label": "left finding",
+     "type": "textarea",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "left_stamp",
+     "label": "left stamp",
+     "type": "text",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "right_kicker",
+     "label": "right kicker",
+     "type": "text",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "right_headline",
+     "label": "right headline",
+     "type": "text",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "right_authors",
+     "label": "right authors",
+     "type": "text",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "right_finding",
+     "label": "right finding",
+     "type": "textarea",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "right_stamp",
+     "label": "right stamp",
+     "type": "text",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "differences",
+     "label": "differences (one per line)",
+     "type": "list",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "caution",
+     "label": "caution line",
+     "type": "textarea",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "source",
+     "label": "source",
+     "type": "text",
+     "required": false,
+     "editable": false
+    },
+    {
+     "key": "left_stamp_word",
+     "label": "left_stamp_word",
+     "type": "text",
+     "required": false,
+     "editable": false
+    },
+    {
+     "key": "right_word",
+     "label": "right_word",
+     "type": "text",
+     "required": false,
+     "editable": false
+    },
+    {
+     "key": "right_stamp_word",
+     "label": "right_stamp_word",
+     "type": "text",
+     "required": false,
+     "editable": false
+    },
+    {
+     "key": "caution_word",
+     "label": "caution_word",
+     "type": "text",
+     "required": false,
+     "editable": false
+    }
+   ],
+   "example": {
+    "title": "Original vs *replication*",
+    "left_kicker": "ORIGINAL · 2008",
+    "left_headline": "Lab experiment",
+    "left_authors": "Monin et al.",
+    "left_finding": "Effect found",
+    "left_stamp": "FOUND",
+    "right_kicker": "REPLICATION · 2015",
+    "right_headline": "Online survey",
+    "right_authors": "Holubar",
+    "right_finding": "Not repeated",
+    "right_stamp": "NOT REPEATED",
+    "say": "A later replication did not repeat it."
+   }
+  }
+ },
+ {
+  "name": "group_chat",
+  "js": "../templates/group_chat/template.js",
+  "schema": {
+   "name": "group_chat",
+   "label": "گروه چت متحرک (Group Chat)",
+   "description": "Full-frame messaging thread: typing indicators, bubbles on the narration, reactions, seen-by, silence; prior: N continues a thread across beats.",
+   "aliases": [
+    "group-chat",
+    "messages-thread"
+   ],
+   "category": "شبکه‌های اجتماعی و شورتس (Social & Shorts)",
+   "fields": [
+    {
+     "key": "title",
+     "label": "group name",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "members",
+     "label": "members line",
+     "type": "text",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "messages",
+     "label": "messages (Name: text | me: text)",
+     "type": "list",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "prior",
+     "label": "messages already shown (continuation)",
+     "type": "text",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "caption",
+     "label": "big side caption",
+     "type": "textarea",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "side",
+     "label": "caption side (left|right)",
+     "type": "text",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "silence",
+     "label": "silence marker text",
+     "type": "text",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "tag",
+     "label": "corner tag (e.g. ILLUSTRATION)",
+     "type": "text",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "avatar",
+     "label": "avatar",
+     "type": "text",
+     "required": false,
+     "editable": false
+    },
+    {
+     "key": "silence_at",
+     "label": "silence_at",
+     "type": "text",
+     "required": false,
+     "editable": false
+    },
+    {
+     "key": "caption_at",
+     "label": "caption_at",
+     "type": "text",
+     "required": false,
+     "editable": false
+    }
+   ],
+   "example": {
+    "title": "Team Lunch 🍜",
+    "members": "Maya, Leo, Sam, you",
+    "messages": [
+     "Maya: lunch at 1? 🍜",
+     "Leo: in!!",
+     "me: I'm good, thanks — enjoy!",
+     "Sam: 👍"
+    ],
+    "caption": "A short, warm *no*",
+    "say": "Lunch at one? Leo is in. I'm good, thanks. Sam says thumbs up."
+   }
+  }
+ },
+ {
+  "name": "number_morph",
+  "js": "../templates/number_morph/template.js",
+  "schema": {
+   "name": "number_morph",
+   "label": "عدد که به عدد دیگر تبدیل می‌شود (Number Morph)",
+   "description": "Guess vs reality as ONE continuous data animation across beats: a number counts in with people figures, then collapses into the real number, then the ratio. phase: guess | reality | compare.",
+   "aliases": [
+    "number-morph",
+    "guess-vs-reality"
+   ],
+   "category": "عدد",
+   "fields": [
+    {
+     "key": "phase",
+     "label": "phase (guess|reality|compare)",
+     "type": "text",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "from_value",
+     "label": "first number",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "to_value",
+     "label": "second number",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "from_label",
+     "label": "label of first",
+     "type": "text",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "to_label",
+     "label": "label of second",
+     "type": "text",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "caption",
+     "label": "caption under first",
+     "type": "textarea",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "to_caption",
+     "label": "caption under second",
+     "type": "textarea",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "ratio",
+     "label": "ratio hero (e.g. ≈3×)",
+     "type": "text",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "ratio_label",
+     "label": "ratio caption",
+     "type": "text",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "source",
+     "label": "source",
+     "type": "text",
+     "required": false,
+     "editable": false
+    },
+    {
+     "key": "compare_word",
+     "label": "compare_word",
+     "type": "text",
+     "required": false,
+     "editable": false
+    }
+   ],
+   "example": {
+    "phase": "reality",
+    "from_value": "7.2",
+    "to_value": "2.3",
+    "from_label": "THEIR GUESS",
+    "to_label": "REALITY",
+    "caption": "people they expected to ask",
+    "to_caption": "people they actually needed",
+    "say": "They guessed 7.2 people. In reality they needed 2.3."
    }
   }
  },
