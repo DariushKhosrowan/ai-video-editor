@@ -23,6 +23,11 @@
   let prefs = load();
   let beats = [], meta = {}, state = null, live = null, skew = 0, startedAt = Date.now() / 1000;
   window.studio = { ready: false, beat: 0, rec: null, prefs: () => prefs, lastTake: null, errors: [], session: null };
+  // Desktop app (desktop/ — Electron): the stage is recorded by a native NVENC recorder instead of the share picker +
+  // canvas + MediaRecorder. Same takes, same beat sidecar, same flags; only the capture path changes.
+  const desk = window.khordegirDesktop || null;
+  let deskCaps = null;
+  const nativeRec = () => !!(desk && deskCaps && deskCaps.ok) && prefs.source !== "window";
 
   function load() {
     let p = {};
@@ -186,11 +191,11 @@
       try {
         setStatus("Starting…");
         mic = await micStream(); cleanup.push(mic);
-        if (prefs.cam) {
+        if (prefs.cam && !nativeRec()) {
           cam = await navigator.mediaDevices.getUserMedia({ video: { deviceId: prefs.camDev ? { exact: prefs.camDev } : undefined, width: { ideal: 1280 }, height: { ideal: 720 } } });
           cleanup.push(cam);
         }
-        if (src === "tab" || src === "window") {
+        if (!nativeRec() && (src === "tab" || src === "window")) {
           const vopts = { frameRate: 30, width: { ideal: 1920 }, height: { ideal: 1080 } };
           if (src === "tab") vopts.displaySurface = "browser";
           display = await navigator.mediaDevices.getDisplayMedia({ video: vopts, audio: false, preferCurrentTab: src === "tab",
@@ -251,9 +256,12 @@
     window.studio.phase = "compose";
     // compose
     let stream;
-    const hasVideo = src !== "voice" || !!cam;
+    const nat = nativeRec();
+    const hasVideo = src !== "voice" || !!cam || (nat && !!prefs.cam);
     let canvas = null, drawTimer = 0;
-    if (hasVideo) {
+    if (nat) {
+      window.studio.captureSize = !hasVideo ? "voice" : src === "voice" ? "camera (native)" : `stage 1920x1080 (native ${deskCaps.encoder})`;
+    } else if (hasVideo) {
       canvas = document.createElement("canvas"); canvas.width = 1920; canvas.height = 1080;
       const g = canvas.getContext("2d");
       const dv = display ? Object.assign(document.createElement("video"), { muted: true, playsInline: true, srcObject: display }) : null;
@@ -283,8 +291,8 @@
       stream = new MediaStream(mic.getAudioTracks());
       window.studio.captureSize = "voice";
     }
-    const mime = pickMime(hasVideo);
-    const mr = new MediaRecorder(stream, Object.assign({ audioBitsPerSecond: 192000 }, mime ? { mimeType: mime } : {}, hasVideo ? { videoBitsPerSecond: prefs.mbps * 1e6 } : {}));
+    const mime = nat ? (hasVideo ? "video/mp4" : "audio/mp4") : pickMime(hasVideo);
+    const mr = nat ? nativeRecorder({ hasVideo, stage: src !== "voice", mic, mime }) : new MediaRecorder(stream, Object.assign({ audioBitsPerSecond: 192000 }, mime ? { mimeType: mime } : {}, hasVideo ? { videoBitsPerSecond: prefs.mbps * 1e6 } : {}));
     window.studio.phase = "server";
     // server take (fallback: keep chunks for a browser download)
     let take = null;
@@ -311,6 +319,7 @@
       stopAll() { clearInterval(drawTimer); if (!prefs.keepLive) releaseDevices(true); },
     };
     window.studio.rec = rec;
+    if (nat) mr.onstarted = () => { if (!t0.pausedAt) t0.at = performance.now(); };
     mr.ondataavailable = (ev) => {
       if (!ev.data || !ev.data.size) return;
       bytes += ev.data.size;
@@ -327,7 +336,16 @@
     };
     mr.onstop = async () => {
       await chain;
-      const duration = +rec.clock().toFixed(3);
+      let duration = +rec.clock().toFixed(3);
+      if (rec.mr.fileDuration && Math.abs(duration - rec.mr.fileDuration) < 5) {
+        // native recorder: the encoder needs a moment to open the mic and the stage, so the file starts a little after
+        // the studio clock — shift the beat times by that start-up gap so they match the file exactly
+        const gap = duration - rec.mr.fileDuration;
+        rec.events.forEach((e) => { e.t = +Math.max(0, e.t - gap).toFixed(3); });
+        rec.pauses.forEach((p) => { p.at = +Math.max(0, p.at - gap).toFixed(3); });
+        if (session && rec.seg != null) session.flags.forEach((f) => { if (f.seg === rec.seg) f.t = +Math.max(0, f.t - gap).toFixed(3); });
+        duration = +rec.mr.fileDuration.toFixed(3);
+      }
       const sidecar = { version: 1, project: meta.project, title: meta.title, started: new Date(Date.now() - duration * 1000).toISOString(),
         mime: rec.mime, source: src, capture: window.studio.captureSize, webcam: !!cam, width: hasVideo ? 1920 : 0, height: hasVideo ? 1080 : 0, fps: 30,
         total: meta.total, duration, events: rec.events, pauses: rec.pauses,
@@ -368,6 +386,46 @@
       if (mr.state === "recording") { mr.pause(); t0.pausedAt = performance.now(); rec.pauses.push({ at: +rec.clock().toFixed(3) }); $("recBadge").classList.add("paused"); $("bPause").textContent = "▶"; setStatus("Paused — K to resume"); }
       else if (mr.state === "paused") { const d = performance.now() - t0.pausedAt; t0.paused += d; t0.pausedAt = 0; rec.pauses[rec.pauses.length - 1].dur = +(d / 1000).toFixed(3); mr.resume(); $("recBadge").classList.remove("paused"); $("bPause").textContent = "❚❚"; setStatus("Recording"); }
     };
+  }
+  // MediaRecorder-shaped wrapper around the desktop app's native recorder, so the take / flags / sidecar code is shared.
+  function nativeRecorder(o) {
+    const a = {
+      state: "inactive", mimeType: o.mime, ondataavailable: null, onstop: null, onstarted: null,
+      start() {
+        const take = rec && rec.take;
+        a.state = "recording";
+        (async () => {
+          if (!take) throw new Error("the Studio server is not reachable");
+          let camLabel = "";
+          if (prefs.cam && prefs.camDev && navigator.mediaDevices) {
+            try { const d = (await navigator.mediaDevices.enumerateDevices()).find((x) => x.deviceId === prefs.camDev); camLabel = d ? d.label : ""; } catch (_) {}
+          }
+          const at = o.mic && o.mic.getAudioTracks()[0];
+          const r = await desk.recorder.start({ file: take.file, video: o.hasVideo, stage: o.stage, micLabel: at ? at.label : "",
+            cam: !!prefs.cam, camLabel, camPos: prefs.camPos, camSize: prefs.camSize, mbps: prefs.mbps });
+          if (!r || !r.ok) throw new Error((r && r.error) || "native recorder failed");
+          if (a.onstarted) a.onstarted();
+          if (a.state === "inactive") return;
+          setStatus(`Recording ${o.stage ? "the stage 1920×1080" : o.hasVideo ? "the camera" : "your voice"} · ${r.encoder || deskCaps.encoder}${r.mic ? " · mic: " + r.mic : ""}${r.micMatched === false ? " (system default)" : ""}`);
+        })().catch((e) => {
+          a.state = "inactive";
+          setStatus("Native recorder: " + e.message, true);
+          if (a.onstop) a.onstop();
+        });
+      },
+      pause() { if (a.state !== "recording") return; a.state = "paused"; desk.recorder.pause(); },
+      resume() { if (a.state !== "paused") return; a.state = "recording"; desk.recorder.resume(); },
+      stop() {
+        if (a.state === "inactive") return;
+        a.state = "inactive";
+        desk.recorder.stop().then((r) => {
+          if (r && r.ok && r.duration) a.fileDuration = r.duration;
+          if (r && !r.ok) setStatus("Native recorder: " + r.error, true);
+          else if (r && r.dropped > 30) console.warn("native recorder dropped frames:", r.dropped);
+        }).catch((e) => setStatus("Native recorder: " + e.message, true)).finally(() => { if (a.onstop) a.onstop(); });
+      },
+    };
+    return a;
   }
   function stopRecording() { if (rec && rec.mr.state !== "inactive") { setStatus("Saving…"); rec.mr.stop(); } }
 
@@ -485,7 +543,7 @@
   }
   // ---------------------------------------------------------------- devices kept live between takes
   let devs = null; // { key, mic, cam, display }
-  const devKey = () => [prefs.source, prefs.mic, prefs.clean, prefs.cam, prefs.camDev].join("|");
+  const devKey = () => [prefs.source, prefs.mic, prefs.clean, prefs.cam, prefs.camDev, nativeRec()].join("|");
   const streamAlive = (st) => !st || st.getTracks().every((t) => t.readyState === "live");
   function releaseDevices(quiet) {
     if (devs) [devs.mic, devs.cam, devs.display].forEach((st) => st && st.getTracks().forEach((t) => t.stop()));
@@ -773,6 +831,20 @@
         if (session.flags.length && prefs.flags) setStatus(`Session ${session.name} restored: ${session.flags.length} flag(s) — R continues from ⚑${session.flags.length} · Record → New session starts over`);
       }
     } catch (_) {}
+    if (desk) {
+      try {
+        deskCaps = await desk.caps();
+        window.studio.desktop = deskCaps;
+        document.body.classList.add("desktop-app");
+        if (deskCaps.ok) {
+          const lbl = `The stage — native recorder (${deskCaps.encoder}${deskCaps.gpu ? ", GPU" : ""}, no share picker)`;
+          const o = $("pSource") && $("pSource").querySelector('option[value="tab"]'); if (o) o.textContent = lbl;
+          const rd = document.querySelector('input[name=msrc][value="tab"]');
+          if (rd && rd.parentElement) rd.parentElement.lastChild.textContent = " Source: the stage (native recorder)";
+          if (!(session && session.flags.length)) setStatus(`Desktop app · ${deskCaps.gpuName || "GPU"} · stage recorder ${deskCaps.encoder}${deskCaps.gpu ? " (GPU)" : " (CPU)"} · mic recorded raw — R to record`);
+        } else setStatus("Desktop app: native recorder unavailable (" + deskCaps.error + ") — using the browser recorder", "warn");
+      } catch (e) { deskCaps = null; }
+    }
     window.studio.ready = true;
   }
   boot().catch((e) => setStatus("Studio failed to start: " + e.message, true));
