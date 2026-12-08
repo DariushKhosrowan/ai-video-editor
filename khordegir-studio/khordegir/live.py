@@ -588,6 +588,9 @@ class LiveApp:
                     return self._json(place_images(app.pdir))
                 if p == "/live/state":
                     return self._json(app.state.snapshot())
+                if p == "/live/system":  # GPU / NVENC / power, for Preferences → Check this computer
+                    from .gpu import status
+                    return self._json(status())
                 if p == "/live/meta":
                     return self._json(app.meta)
                 if p == "/live/beats":
@@ -700,7 +703,21 @@ def _looks_rtl(beats: List[Dict[str, Any]]) -> bool:
     return rtl > len(text) * 0.2
 
 
-def serve(project_dir: str | Path, host: str = "0.0.0.0", port: int = 8765) -> None:
+def open_studio_window(url: str) -> Optional[str]:
+    """Open the Studio in its own app window (no tabs, no extensions) on the high-performance (NVIDIA) GPU."""
+    from .gpu import browser_command
+    try:
+        cmd = browser_command(url)
+    except FileNotFoundError:
+        import webbrowser
+        webbrowser.open(url)
+        return None
+    from .gpu import prime_env
+    subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True, env=prime_env())
+    return cmd[0]
+
+
+def serve(project_dir: str | Path, host: str = "0.0.0.0", port: int = 8765, open_app: bool = False) -> None:
     app = LiveApp(project_dir)
     srv = app.make_server(host, port)
     port = srv.server_address[1]
@@ -713,6 +730,13 @@ def serve(project_dir: str | Path, host: str = "0.0.0.0", port: int = 8765) -> N
     print(f"  Creator Quest (game plan + master prompt): http://127.0.0.1:{port}/quest")
     print("  Keys (any window): Right/Space/PageDown = next · Left/PageUp = back · B = blank · Home/End · 12 Enter = beat 12")
     print("  Studio: R = record/stop · ? = all shortcuts · recordings go to", app.pdir / "recordings")
+    from .gpu import status as gpu_status
+    g = gpu_status()
+    print(f"  GPU: {g['nvidia'] or 'no NVIDIA GPU found'} · power {g['power']} · Finish encodes with {g['encoder']}"
+          + ("" if g["nvidia"] else ""))
+    if open_app:
+        exe = open_studio_window(f"http://127.0.0.1:{port}/studio")
+        print(f"  Opened the Studio window{' on the high-performance GPU (' + Path(exe).name + ')' if exe else ' in your browser'}")
     print("  Ctrl+C to stop.")
     try:
         srv.serve_forever()
