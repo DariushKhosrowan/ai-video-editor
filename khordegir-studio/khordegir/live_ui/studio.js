@@ -3,21 +3,24 @@
    Recording: getDisplayMedia(this tab, cropped to the stage) or a picked window, or voice only; mic via
    getUserMedia; optional webcam PiP; all composed on a 1920x1080 canvas → MediaRecorder (webm) → streamed in
    1-s chunks to POST /live/rec/append (fallback: browser download). Beat sidecar: every beat change on the
-   recording clock (pauses removed) → POST /live/rec/stop → recordings/<take>.beats.json. */
+   recording clock (pauses removed) → POST /live/rec/stop → recordings/<take>.beats.json.
+   Flags (retake from a flag): A / ⚑ Flag marks "good up to here". With flags set, Record continues from the latest
+   flag (or the one you click): the stage jumps back to that beat and everything after the flag is replaced by the
+   new part. Parts + flags live in recordings/<session>.session.json; Export → Finish session stitches them. */
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
   const DEFAULTS = {
     fs: 52, mirror: false, nextLine: true, thumb: false, layout: "side", split: 38,
     font: "Inter, 'Segoe UI', Arial, sans-serif", lh: 1.32, fg: "#f4f1ea", bg: "#0b0b0d", acc: "#ffcc4d",
-    keys: { next: "", prev: "", blank: "", record: "r, R", pause: "k, K, Pause" },
+    keys: { next: "", prev: "", blank: "", record: "r, R", pause: "k, K, Pause", flag: "a, A" },
     source: "tab", mic: "", clean: false, cam: false, camDev: "", camPos: "br", camSize: 22,
     countdown: 3, mbps: 12, prefix: "take", folder: "", sfx: false,
   };
   const LS = "khordegir_studio_prefs";
   let prefs = load();
   let beats = [], meta = {}, state = null, live = null, skew = 0, startedAt = Date.now() / 1000;
-  window.studio = { ready: false, beat: 0, rec: null, prefs: () => prefs, lastTake: null, errors: [] };
+  window.studio = { ready: false, beat: 0, rec: null, prefs: () => prefs, lastTake: null, errors: [], session: null };
 
   function load() {
     let p = {};
@@ -141,6 +144,7 @@
   async function startRecording() {
     if (rec || window.studio.countingDown) return;
     const src = prefs.source;
+    const from = resumeFlag(); // null = a fresh session
     const cleanup = [];
     let display = null, cam = null, mic = null;
     try {
@@ -178,6 +182,11 @@
     window.studio.phase = "devices-ok";
     if (testStream) { testStream.getTracks().forEach((t) => t.stop()); testStream = null; }
     meterOn(mic);
+    if (from) {
+      // put the stage + prompter back on the beat the flag was set on, so the countdown shows the right line
+      if (live) { live.go("goto", from.beat); if (state && !!state.blank !== !!from.blank) live.go("blank"); }
+      setStatus(`Continuing from ⚑${flagNo(from)} (${mmss(Math.floor(flagAbs(from)))} · beat ${from.beat}) — everything after it is replaced`);
+    }
     if (cam) { const v = $("camPreview"); v.srcObject = cam; v.hidden = false; v.play().catch(() => {}); fit(); }
     // countdown (the capture is already live so the first frame is the stage, not the share picker)
     if (prefs.countdown > 0) {
@@ -236,14 +245,23 @@
     // server take (fallback: keep chunks for a browser download)
     let take = null;
     try {
-      const r = await fetch("/live/rec/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ext: extFor(mime), name: stampName(), folder: prefs.folder }) });
+      const sname = from ? session.name : stampName();
+      const part = from ? (session.counter || session.segments.length) + 1 : 1;
+      const r = await fetch("/live/rec/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ext: extFor(mime), name: `${sname}-p${part}`, folder: prefs.folder }) });
       const j = await r.json(); if (j.ok) take = j;
+      if (take) {
+        if (from) cutAtFlag(from);
+        else session = { name: sname, counter: 0, segments: [], flags: [], started: new Date().toISOString() };
+        session.counter = part;
+        session.segments.push({ name: take.name, duration: null, keep: null });
+      }
     } catch (_) { take = null; }
+    if (!take && from) setStatus("Studio server not reachable — this take is saved on its own, not continued from the flag", true);
     const local = [];
     let chain = Promise.resolve(), uploadFailed = !take, bytes = 0;
     const t0 = { at: performance.now(), pausedAt: 0, paused: 0 };
     rec = {
-      mr, mime: mr.mimeType || mime, take, events: [], pauses: [], src,
+      mr, mime: mr.mimeType || mime, take, events: [], pauses: [], src, seg: take ? session.segments.length - 1 : null,
       clock() { const now = t0.pausedAt || performance.now(); return Math.max(0, (now - t0.at - t0.paused) / 1000); },
       mark(s) { this.events.push({ t: +this.clock().toFixed(3), beat: s.beat, blank: !!s.blank }); },
       stopAll() { clearInterval(drawTimer); cleanup.forEach((s) => s.getTracks().forEach((t) => t.stop())); },
@@ -280,17 +298,23 @@
         dl(new Blob([JSON.stringify(sidecar, null, 1)], { type: "application/json" }), base + ".beats.json");
         setStatus(`Saved by browser download: ${base}${ext} + .beats.json (${(bytes / 1e6).toFixed(1)} MB)`);
       } else {
-        setStatus(`Saved ${result.file} (${(result.bytes / 1e6).toFixed(1)} MB) + beat sidecar — Export → Finish last take → MP4`);
-        window.studio.lastTake = { name: take.name, file: result.file, sidecar: result.sidecar, bytes: result.bytes };
+        window.studio.lastTake = { name: take.name, file: result.file, sidecar: result.sidecar, bytes: result.bytes, session: session && session.name };
+        if (session && session.segments.length > 1) setStatus(`Saved part ${session.segments.length} of the session (${(result.bytes / 1e6).toFixed(1)} MB) — A flags the end as good · R retakes from the last ⚑ · Export → Finish session → MP4`);
+        else setStatus(`Saved ${result.file} (${(result.bytes / 1e6).toFixed(1)} MB) + beat sidecar — A flags it as good up to the end · Export → Finish last take → MP4`);
+      }
+      if (rec.seg != null && session && session.segments[rec.seg]) {
+        const sg = session.segments[rec.seg];
+        sg.duration = duration; sg.lastBeat = state ? state.beat : null; sg.lastBlank = !!(state && state.blank);
+        saveSession();
       }
       window.studio.lastSidecar = sidecar;
       rec.stopAll(); rec = null; window.studio.rec = null;
       document.body.classList.remove("recording"); $("recBadge").hidden = true; $("bPause").hidden = true; $("recLabel").textContent = "Record";
-      $("camPreview").hidden = true; meterOff();
+      $("camPreview").hidden = true; meterOff(); renderFlags();
       window.studio.saved = (window.studio.saved || 0) + 1;
     };
     mr.start(1000);
-    rec.mark(state || { beat: 1, blank: false });
+    rec.mark(from ? { beat: from.beat, blank: !!from.blank } : state || { beat: 1, blank: false }); // the goto may not have echoed back yet
     document.body.classList.add("recording"); $("recBadge").hidden = false; $("bPause").hidden = false; $("recLabel").textContent = "Stop";
     setStatus(`Recording ${hasVideo ? "1920×1080 (capture " + window.studio.captureSize + ")" : "voice + beat timings"} · ${rec.mime}`);
     rec.togglePause = () => {
@@ -299,6 +323,70 @@
     };
   }
   function stopRecording() { if (rec && rec.mr.state !== "inactive") { setStatus("Saving…"); rec.mr.stop(); } }
+
+  // ---------------------------------------------------------------- flags (retake from a flag)
+  // session = { name, counter, segments: [{ name, duration, keep }], flags: [{ id, seg, t, beat, blank }] }
+  // A flag is a point inside a part (seg = part index, t = seconds on that part's clock). Recording from a flag cuts
+  // that part at t (keep = t), drops the later parts and flags, and appends the new part.
+  let session = null, pickedFlag = null;
+  const segLen = (sg) => (sg.keep != null ? sg.keep : sg.duration != null ? sg.duration : 0);
+  function flagAbs(f) { let t = 0; for (let i = 0; i < f.seg; i += 1) t += segLen(session.segments[i]); return t + f.t; }
+  const sortedFlags = () => (session ? session.flags.slice().sort((a, b) => flagAbs(a) - flagAbs(b)) : []);
+  const flagNo = (f) => sortedFlags().indexOf(f) + 1;
+  function resumeFlag() {
+    const fl = sortedFlags(); if (!fl.length) return null;
+    return fl.find((f) => f.id === pickedFlag) || fl[fl.length - 1];
+  }
+  function cutAtFlag(f) {
+    const sg = session.segments[f.seg];
+    sg.keep = +f.t.toFixed(3);
+    session.flags = session.flags.filter((x) => x.seg < f.seg || (x.seg === f.seg && x.t <= f.t + 1e-6));
+    session.segments.splice(f.seg + 1);
+    pickedFlag = null;
+  }
+  function addFlag() {
+    if (window.studio.countingDown) return;
+    let f = null;
+    if (rec && rec.seg != null) {
+      f = { seg: rec.seg, t: +rec.clock().toFixed(3), beat: state ? state.beat : 1, blank: !!(state && state.blank) };
+    } else if (!rec && session && session.segments.length) {
+      const i = session.segments.length - 1, sg = session.segments[i];
+      if (sg.duration == null) { setStatus("The last part is still saving — flag again in a moment", true); return; }
+      f = { seg: i, t: segLen(sg), beat: sg.lastBeat || (state ? state.beat : 1), blank: !!sg.lastBlank };
+    } else { setStatus(rec ? "Flags need the studio server (this take is being kept in the browser)" : "Record first — then press A wherever everything so far is good", true); return; }
+    if (session.flags.some((x) => x.seg === f.seg && Math.abs(x.t - f.t) < 0.3)) { setStatus("There is already a flag here"); return; }
+    f.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    session.flags.push(f); pickedFlag = null;
+    saveSession();
+    setStatus(`⚑${flagNo(f)} at ${mmss(Math.floor(flagAbs(f)))} (beat ${f.beat}) — good up to here. ${rec ? "Keep going; " : ""}R ${rec ? "then R again " : ""}continues from the latest flag`);
+    const bf = $("bFlag"); bf.classList.remove("flash"); void bf.offsetWidth; bf.classList.add("flash");
+  }
+  function deleteFlag(id) {
+    if (!session) return;
+    session.flags = session.flags.filter((f) => f.id !== id);
+    if (pickedFlag === id) pickedFlag = null;
+    saveSession();
+  }
+  function newSession() {
+    if (rec) { setStatus("Stop the recording first", true); return; }
+    if (session) { session.closed = true; saveSession(); }
+    session = null; pickedFlag = null; renderFlags();
+    setStatus("New session — the next Record starts a fresh take (earlier parts stay in recordings/)");
+  }
+  function saveSession() {
+    window.studio.session = session;
+    renderFlags();
+    if (!session) return;
+    fetch("/live/session", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ session }) })
+      .catch(() => setStatus("Could not save the session file — flags are only in this window", true));
+  }
+  function renderFlags() {
+    const bar = $("flagBar"), fl = sortedFlags(), cur = resumeFlag();
+    bar.innerHTML = fl.map((f, i) => `<span class="flag-chip${cur && f.id === cur.id ? " on" : ""}" data-id="${f.id}" title="Click: continue the next recording from here · ×: delete">⚑${i + 1} <b>${mmss(Math.floor(flagAbs(f)))}</b> <i>beat ${f.beat}</i><button type="button" class="x" data-del="${f.id}" aria-label="delete flag">×</button></span>`).join("");
+    bar.hidden = !fl.length;
+    if (!rec) $("recLabel").textContent = cur ? `Record from ⚑${flagNo(cur)}` : "Record";
+    $("bRecord").title = cur ? `Record (R) — continues from flag ${flagNo(cur)}, replacing everything after it` : "Record (R)";
+  }
   function toggleRecord() {
     if (window.studio.countingDown) { window.studio.cancelCountdown = true; return; }
     if (rec) stopRecording(); else startRecording();
@@ -323,7 +411,7 @@
     const p = prefs;
     $("pFs").value = p.fs; $("pMirror").checked = p.mirror; $("pNextLine").checked = p.nextLine; $("pThumb").checked = p.thumb; $("pLayout").value = p.layout; $("pSplit").value = p.split;
     $("pFont").value = p.font; $("pLh").value = p.lh; $("pFg").value = p.fg; $("pBg").value = p.bg; $("pAcc").value = p.acc;
-    $("kNext").value = p.keys.next; $("kPrev").value = p.keys.prev; $("kBlank").value = p.keys.blank; $("kRecord").value = p.keys.record; $("kPause").value = p.keys.pause;
+    $("kNext").value = p.keys.next; $("kPrev").value = p.keys.prev; $("kBlank").value = p.keys.blank; $("kRecord").value = p.keys.record; $("kPause").value = p.keys.pause; $("kFlag").value = p.keys.flag;
     $("pSource").value = p.source; $("pClean").checked = p.clean; $("pCam").checked = p.cam; $("pCamPos").value = p.camPos; $("pCamSize").value = p.camSize;
     $("pCountdown").value = p.countdown; $("pMbps").value = p.mbps; $("pPrefix").value = p.prefix; $("pFolder").value = p.folder; $("pSfx").checked = p.sfx;
     $("folderHint").textContent = "Takes are saved in: " + (meta.recordings || "recordings/") + " — a relative folder is inside the project.";
@@ -342,7 +430,7 @@
     Object.assign(prefs, {
       fs: n("pFs", 52), mirror: $("pMirror").checked, nextLine: $("pNextLine").checked, thumb: $("pThumb").checked, layout: $("pLayout").value, split: n("pSplit", 38),
       font: $("pFont").value, lh: n("pLh", 1.32), fg: $("pFg").value, bg: $("pBg").value, acc: $("pAcc").value,
-      keys: { next: $("kNext").value, prev: $("kPrev").value, blank: $("kBlank").value, record: $("kRecord").value || "r, R", pause: $("kPause").value || "k, K, Pause" },
+      keys: { next: $("kNext").value, prev: $("kPrev").value, blank: $("kBlank").value, record: $("kRecord").value || "r, R", pause: $("kPause").value || "k, K, Pause", flag: $("kFlag").value || "a, A" },
       source: $("pSource").value, mic: $("pMic").value, clean: $("pClean").checked, cam: $("pCam").checked, camDev: $("pCamDev").value, camPos: $("pCamPos").value, camSize: n("pCamSize", 22),
       countdown: Math.round(n("pCountdown", 3)), mbps: n("pMbps", 12), prefix: $("pPrefix").value || "take", folder: $("pFolder").value.trim(), sfx: $("pSfx").checked,
     });
@@ -355,6 +443,7 @@
       ["→ Space PageDown ↓ Enter", "Next beat (stage + prompter, one key)"], ["← PageUp ↑ Backspace", "Previous beat"],
       ["12 then Enter (or G)", "Jump to beat 12"], ["Home / End", "First / last beat"], ["B or .", "Blank stage (toggle)"],
       ["R", "Record: start (after the countdown) / stop · during the countdown: cancel"], ["K or Pause", "Pause / resume the recording"],
+      ["A", "Flag: everything so far is good. With flags set, R records from the latest flag (click a flag chip to pick an earlier one)"],
       ["M", "Mirror prompter"], ["+ / −", "Prompter text size"], ["T", "Next-beat thumbnail"], ["F", "Stage only (record view) ↔ your layout"],
       ["L", "Beat list / jump"], ["Ctrl + ,", "Preferences"], ["?", "This help"], ["Esc", "Close menu / dialog"],
       ["Click the prompter text", "Right half = next, left half = back (phone friendly)"], ["Click the timer", "Reset timer"],
@@ -370,7 +459,8 @@
       <li>Press <kbd>R</kbd> (or the red Record button). Chrome/Edge asks to share <b>this tab</b> — choose it and click Share. After 3-2-1 you are recording the stage at 1920×1080 + your voice.</li>
       <li>Read the prompter; press <kbd>→</kbd> / <kbd>Space</kbd> / <kbd>PageDown</kbd> (or a clicker) once per beat. <kbd>K</kbd> pauses.</li>
       <li>Press <kbd>R</kbd> to stop. The take is saved in the project's <code>recordings/</code> folder with a beat-timing file.</li>
-      <li><b>Export → Finish last take → MP4</b> (or "slides re-rendered crisp" for pixel-perfect slides under your recorded voice).</li></ol>
+      <li><b>Retake from a flag:</b> whenever everything so far is good, press <kbd>A</kbd> (⚑ Flag) — while recording, or after stopping to flag the end. Press <kbd>R</kbd> and the stage jumps back to that flag's beat and you record on from there; everything after the flag is replaced. Not happy again? Press <kbd>R</kbd> again to retake from the same flag, click an earlier flag chip to go further back, or press <kbd>A</kbd> to add a new flag and continue from it. <b>Record → New session</b> starts over.</li>
+      <li><b>Export → Finish last take → MP4</b> (or "slides re-rendered crisp" for pixel-perfect slides under your recorded voice). With flags it stitches the whole session: every part cut at its flag, then the last part to the end.</li></ol>
       <p class="hint">Tip: View → Stage only (F) makes the stage fill the window while recording — sharper capture. Put the prompter on your phone (View → Prompter on your phone).</p>`);
   }
   function list(title, html) { $("listTitle").textContent = title; $("listBody").innerHTML = html; $("dlgList").showModal(); }
@@ -403,7 +493,11 @@
           $("outTitle").textContent = `${tool}: ${s.status === "done" ? "✓ done" : "✗ failed (exit " + s.code + ")"}`;
           const links = { stills: [["contact-sheet.png", "/project/contact-sheet.png"], ["slides.pdf", "/project/slides.pdf"]], cues: [["cue sheet", "/project/out/reel-01-" + String(meta.total).padStart(2, "0") + ".cues.txt"]], build: [["steps.json", "/project/out/steps.json"], ["prompter.html", "/project/out/prompter.html"]] }[tool];
           if (links) $("outLinks").innerHTML = links.map(([n, h]) => `<a href="${h}" target="_blank">${n}</a>`).join(" · ");
-          if (/^finish/.test(tool) && s.status === "done") $("outLinks").innerHTML = `<a href="/recordings/${encodeURIComponent((/\.mp4$/.test(recording) ? recording.replace(/\.mp4$/, "-final.mp4") : recording.replace(/\.webm$/, ".mp4")))}" target="_blank">open the MP4</a>`;
+          if (/^finish/.test(tool) && s.status === "done") {
+            const outName = /\.session\.json$/.test(recording) ? recording.replace(/\.session\.json$/, tool === "finish_rerender" ? "-crisp-final.mp4" : "-final.mp4")
+              : /\.mp4$/.test(recording) ? recording.replace(/\.mp4$/, "-final.mp4") : recording.replace(/\.webm$/, ".mp4");
+            $("outLinks").innerHTML = `<a href="/recordings/${encodeURIComponent(outName)}" target="_blank">open the MP4</a>`;
+          }
           return s;
         }
       }
@@ -411,12 +505,16 @@
   }
   async function recordings() {
     const j = await (await fetch("/live/recordings")).json();
-    const rows = j.recordings.map((r) => `<div class="rec-row"><span class="nm"><a href="/recordings/${encodeURIComponent(r.name)}" target="_blank">${esc(r.name)}</a> · ${(r.bytes / 1e6).toFixed(1)} MB${r.sidecar ? " · beats ✓" : ""}${r.mp4 ? " · mp4 ✓" : ""}</span>
+    const rows = j.recordings.map((r) => r.session ? `<div class="rec-row"><span class="nm">⚑ <b>${esc(r.name.replace(/\.session\.json$/, ""))}</b> · session: ${r.parts} part${r.parts === 1 ? "" : "s"}, ${r.flags} flag${r.flags === 1 ? "" : "s"} · ${(r.bytes / 1e6).toFixed(1)} MB${r.mp4 ? " · mp4 ✓" : ""}</span>
+      <button type="button" class="btn" data-fin="finish" data-rec="${esc(r.name)}">→ MP4 (stitched)</button><button type="button" class="btn" data-fin="finish_rerender" data-rec="${esc(r.name)}">→ MP4 crisp slides</button></div>`
+      : `<div class="rec-row"><span class="nm"><a href="/recordings/${encodeURIComponent(r.name)}" target="_blank">${esc(r.name)}</a> · ${(r.bytes / 1e6).toFixed(1)} MB${r.sidecar ? " · beats ✓" : ""}${r.mp4 ? " · mp4 ✓" : ""}</span>
       ${/\.(webm|mp4)$/.test(r.name) ? `<button type="button" class="btn" data-fin="finish" data-rec="${esc(r.name)}">→ MP4</button>${r.sidecar ? `<button type="button" class="btn" data-fin="finish_rerender" data-rec="${esc(r.name)}">→ MP4 crisp slides</button>` : ""}` : ""}</div>`).join("");
     list("Recordings", `<p class="hint">Folder: ${esc(j.folder)}</p>` + (rows || "<p>No takes yet — press R.</p>"));
     $("listBody").querySelectorAll("[data-fin]").forEach((b) => { b.onclick = () => { $("dlgList").close(); runTool(b.dataset.fin, b.dataset.rec); }; });
   }
   async function finishLast(tool) {
+    // a session with more than one part, or any flag, is finished as a whole (parts stitched at their flags)
+    if (session && session.segments.length && (session.segments.length > 1 || session.segments[0].keep != null)) { runTool(tool, session.name + ".session.json"); return; }
     let name = window.studio.lastTake && window.studio.lastTake.name;
     if (!name) { const j = await (await fetch("/live/recordings")).json(); const r = j.recordings.find((x) => /\.(webm|mp4)$/.test(x.name)); name = r && r.name; }
     if (!name) { setStatus("No recording yet — press R to record a take first", true); return; }
@@ -461,7 +559,7 @@
   const ACT = {
     openProject, newFromPackage: () => $("dlgNew").showModal(), prefs: (b) => openPrefs(b && b.dataset.tab), copyPrompt, checkImages,
     tool: (b) => runTool(b.dataset.tool), beats: beatsDlg, go: (b) => live && live.go(b.dataset.go), record: toggleRecord,
-    pause: () => rec && rec.togglePause(), testMic, recordings, finishLast: (b) => finishLast(b.dataset.tool), font: (b) => { prefs.fs = Math.max(20, Math.min(160, prefs.fs + +b.dataset.d)); save(); },
+    pause: () => rec && rec.togglePause(), flag: addFlag, newSession, finishSession: (b) => (session ? runTool(b.dataset.tool, session.name + ".session.json") : setStatus("No session yet — record, press A to flag, R to continue", true)), testMic, recordings, finishLast: (b) => finishLast(b.dataset.tool), font: (b) => { prefs.fs = Math.max(20, Math.min(160, prefs.fs + +b.dataset.d)); save(); },
     fullscreen: () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}),
     open: (b) => window.open(b.dataset.href, "_blank"), download: (b) => { const a = document.createElement("a"); a.href = b.dataset.href; a.download = b.dataset.name || b.dataset.href.split("/").pop(); a.click(); },
     phone, help, workflow,
@@ -476,6 +574,14 @@
   $("mWebcam").onchange = () => { prefs.cam = $("mWebcam").checked; save(); };
   $("bRecord").onclick = toggleRecord;
   $("bPause").onclick = () => rec && rec.togglePause();
+  $("bFlag").onclick = addFlag;
+  $("flagBar").addEventListener("click", (ev) => {
+    const del = ev.target.closest("[data-del]");
+    if (del) { ev.stopPropagation(); deleteFlag(del.dataset.del); return; }
+    const chip = ev.target.closest(".flag-chip"); if (!chip || rec) return;
+    pickedFlag = pickedFlag === chip.dataset.id ? null : chip.dataset.id; renderFlags();
+    const f = resumeFlag(); if (f) setStatus(`Next Record continues from ⚑${flagNo(f)} (${mmss(Math.floor(flagAbs(f)))} · beat ${f.beat})`);
+  });
   $("bNext").onclick = () => live && live.go("next");
   $("bPrev").onclick = () => live && live.go("prev");
   $("timer").onclick = () => live && live.go("reset_timer");
@@ -492,6 +598,7 @@
     let hit = true;
     if (keyIs(ev, "record")) { if (!ev.repeat) toggleRecord(); }
     else if (keyIs(ev, "pause")) { if (rec) rec.togglePause(); }
+    else if (keyIs(ev, "flag")) { if (!ev.repeat) addFlag(); }
     else if (ev.key === "m" || ev.key === "M") { prefs.mirror = !prefs.mirror; save(); }
     else if (ev.key === "+" || ev.key === "=") { prefs.fs = Math.min(160, prefs.fs + 6); save(); }
     else if (ev.key === "-" || ev.key === "_") { prefs.fs = Math.max(20, prefs.fs - 6); save(); }
@@ -514,6 +621,13 @@
     beats = data.beats; meta = data.meta;
     live = KhordegirLive.create(render);
     window.studio.live = live;
+    try {
+      const js = (await (await fetch("/live/session")).json()).session;
+      if (js && !js.closed && Array.isArray(js.segments) && js.segments.length) {
+        session = Object.assign({ flags: [], counter: js.segments.length }, js); window.studio.session = session; renderFlags();
+        if (session.flags.length) setStatus(`Session ${session.name} restored: ${session.flags.length} flag(s) — R continues from ⚑${session.flags.length} · Record → New session starts over`);
+      }
+    } catch (_) {}
     window.studio.ready = true;
   }
   boot().catch((e) => setStatus("Studio failed to start: " + e.message, true));

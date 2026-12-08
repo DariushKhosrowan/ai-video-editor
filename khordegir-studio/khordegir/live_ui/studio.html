@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Khordegir studio</title>
-<script src="/live_ui/live-sync.js?v=20261208b"></script>
-<link rel="stylesheet" href="/live_ui/studio.css?v=20261208b">
+<script src="/live_ui/live-sync.js?v=20261208c"></script>
+<link rel="stylesheet" href="/live_ui/studio.css?v=20261208c">
 </head>
 <body class="layout-side">
 <!-- ============================== menu bar ============================== -->
@@ -45,6 +45,8 @@
     <div class="drop" role="menu">
       <button data-feature="record.toggle" data-act="record">Start / stop recording<kbd>R</kbd></button>
       <button data-feature="record.pause" data-act="pause">Pause / resume<kbd>K</kbd></button>
+      <button data-feature="record.flag" data-act="flag">Flag: good up to here (record on from it)<kbd>A</kbd></button>
+      <button data-feature="record.new_session" data-act="newSession">New session (clear flags, start over)</button>
       <hr>
       <label class="radio" data-feature="record.source.tab"><input type="radio" name="msrc" value="tab"> Source: this tab (stage, cropped)</label>
       <label class="radio" data-feature="record.source.window"><input type="radio" name="msrc" value="window"> Source: pick a window / screen</label>
@@ -59,6 +61,7 @@
       <button data-feature="export.recordings" data-act="recordings">Recordings… (finish to MP4)</button>
       <button data-feature="export.finish_last" data-act="finishLast" data-tool="finish">Finish last take → MP4</button>
       <button data-feature="export.rerender_last" data-act="finishLast" data-tool="finish_rerender">Finish last take → MP4, slides re-rendered crisp</button>
+      <button data-feature="export.finish_session" data-act="finishSession" data-tool="finish">Finish session (parts stitched at their flags) → MP4</button>
       <hr>
       <button data-feature="export.stills" data-act="tool" data-tool="stills">Contact sheet + slides PDF (stills)</button>
       <button data-feature="export.cues" data-act="tool" data-tool="cues">Sound-cue sheet + edit list</button>
@@ -112,6 +115,8 @@
   <button id="bPrev" class="ctl" data-feature="controls.prev" title="Back (←)">◀</button>
   <button id="bRecord" class="ctl rec" data-feature="controls.record" title="Record (R)"><span class="dot"></span><span id="recLabel">Record</span></button>
   <button id="bPause" class="ctl" data-feature="controls.pause" title="Pause (K)" hidden>❚❚</button>
+  <button id="bFlag" class="ctl flag" data-feature="controls.flag" title="Flag (A): everything so far is good — the next Record continues from here">⚑ Flag</button>
+  <div id="flagBar" class="flag-bar" data-feature="controls.flags" hidden></div>
   <button id="bNext" class="ctl next" data-feature="controls.next" title="Next (→ / Space / PageDown)">Next ▶</button>
   <div id="meter" title="microphone level" data-feature="controls.meter"><div id="meterFill"></div></div>
   <span id="status" class="status"></span>
@@ -145,6 +150,7 @@
     <label>Blank stage <input type="text" id="kBlank" placeholder="b, ."></label>
     <label>Record start/stop <input type="text" id="kRecord" placeholder="r"></label>
     <label>Pause/resume <input type="text" id="kPause" placeholder="k, Pause"></label>
+    <label>Flag (good up to here) <input type="text" id="kFlag" placeholder="a"></label>
   </section>
   <section data-pane="recording" hidden>
     <label>Capture source <select id="pSource"><option value="tab">This tab — the stage, cropped (Chrome / Edge)</option><option value="window">Pick a window or screen</option><option value="voice">Voice + beat timings only (render slides later)</option></select></label>
@@ -174,6 +180,6 @@
   <label class="check"><input type="checkbox" id="newForce"> Overwrite an existing video.yaml</label>
   <menu><button value="cancel">Cancel</button><button id="newGo" type="button" class="primary">Create</button></menu></form></dialog>
 
-<script src="/live_ui/studio.js?v=20261208b"></script>
+<script src="/live_ui/studio.js?v=20261208c"></script>
 </body>
 </html>

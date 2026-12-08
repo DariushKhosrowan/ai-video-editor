@@ -208,6 +208,13 @@
    "selector": "[data-feature='record.pause']"
   },
   {
+   "id": "flags",
+   "before": "(new) — re-record the whole take after a mistake",
+   "after": "⚑ Flag button / Record → Flag (A): good up to here; R then records on from the latest flag (click a flag chip for an earlier one), replacing what came after; Record → New session; Export → Finish session stitches the parts",
+   "selector": "#bFlag,#flagBar,[data-feature='record.flag'],[data-feature='record.new_session'],[data-feature='export.finish_session']",
+   "key": "a"
+  },
+  {
    "id": "sources",
    "before": "(OBS)",
    "after": "Record → Source: tab / window / voice",

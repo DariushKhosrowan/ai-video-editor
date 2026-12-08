@@ -68,6 +68,18 @@ body.layout-prompter #prompterArea { width: 100%; }
 body.recording .ctl.rec { background: #5a1119; border-color: #a3212f; }
 body.recording .ctl.rec .dot { border-radius: 3px; animation: pulse 1s infinite; }
 @keyframes pulse { 50% { opacity: .35; } }
+.ctl.flag { color: var(--acc); border-color: #5a4a1c; }
+.ctl.flag.flash { animation: flagflash .6s; }
+@keyframes flagflash { 0% { background: var(--acc); color: #111; } 100% { background: #1d1d23; } }
+.flag-bar { display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto; max-width: 38vw; }
+.flag-bar[hidden] { display: none; }
+.flag-chip { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; padding: 4px 4px 4px 9px; border-radius: 999px; background: #1d1d23; border: 1px solid #3a3a43; font-size: 13px; cursor: pointer; color: #cfcac0; }
+.flag-chip b { font-variant-numeric: tabular-nums; color: #fff; }
+.flag-chip i { font-style: normal; color: #8d8a83; }
+.flag-chip.on { border-color: var(--acc); color: var(--acc); box-shadow: 0 0 0 2px rgba(255,204,77,.18); }
+.flag-chip .x { background: none; border: 0; color: #8d8a83; font-size: 15px; line-height: 1; padding: 0 5px; cursor: pointer; }
+.flag-chip .x:hover { color: #ff8a80; }
+body.recording .flag-chip { cursor: default; }
 #meter { width: 160px; height: 10px; background: #202026; border-radius: 5px; overflow: hidden; }
 #meterFill { height: 100%; width: 0; background: linear-gradient(90deg, #2ecc71 0 70%, #f1c40f 70% 88%, #e74c3c 88%); transition: width .06s linear; }
 .status { color: #9a978f; font-size: 13px; flex: 1; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
