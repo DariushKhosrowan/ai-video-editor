@@ -339,7 +339,7 @@ class LiveApp:
             return []
         return [{"name": f.name, "bytes": f.stat().st_size, "sidecar": f.with_name(f.stem + ".beats.json").is_file(),
                  "mp4": f.with_suffix(".mp4").is_file()}
-                for f in sorted(d.iterdir(), key=lambda f: f.stat().st_mtime, reverse=True) if f.suffix in (".webm", ".mp4") and not f.name.endswith(".visuals.mp4")]
+                for f in sorted(d.iterdir(), key=lambda f: f.stat().st_mtime, reverse=True) if f.suffix in (".webm", ".mp4") and not f.name.endswith((".visuals.mp4", "-final.mp4"))]
 
     def run_tool(self, tool: str, recording: str = "") -> str:
         if tool not in TOOLS:

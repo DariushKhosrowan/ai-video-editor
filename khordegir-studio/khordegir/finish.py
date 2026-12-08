@@ -105,7 +105,7 @@ def finish(recording: str, *, out: Optional[str] = None, rerender_slides: bool =
     rec = Path(recording).resolve()
     if not rec.is_file():
         raise FileNotFoundError(rec)
-    dst = Path(out) if out else rec.with_suffix(".mp4")
+    dst = Path(out) if out else (rec.with_name(rec.stem + "-final.mp4") if rec.suffix.lower() == ".mp4" else rec.with_suffix(".mp4"))
     if rerender_slides or not has_video(rec):
         return rerender(rec, dst, project, crf)
     transcode(rec, dst, crf)
