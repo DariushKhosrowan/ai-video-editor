@@ -236,10 +236,73 @@ def lint_style(doc: Dict[str, Any], cat: Optional[Dict[str, Any]] = None) -> Lis
         issues.append((0, "WARN", f"cine_freeze used {freezes} times (max 2)"))
     if slides and resolve_component(cat, slides[-1].get("template")) != "end_screen":
         issues.append((len(slides), "INFO", "last beat is not an end_screen"))
+    issues.extend(lint_retention(slides, load_style(cat["style"]).get("storytelling") or {}))
     vp = sum(1 for s in slides if resolve_component(cat, s.get("template")) == "viral_podcast")
     if slides and vp / len(slides) < 0.2:
         issues.append((0, "INFO", f"viral_podcast is {vp}/{len(slides)} beats (aim ≥ 35%)"))
     return issues
+
+
+# ------------------------------------------------------------------ retention storytelling (checkable part)
+_PROMISE = re.compile(r"\b(by the end|later (in this|on|we|you)|you'?ll (see|find out|learn|know)|we'?ll (see|get to|find|look)|stay (with me|to the end)|"
+                      r"coming up|in a (minute|moment)|wait (until|till)|i'?ll show you|keep that in mind|the answer comes|hold that thought)\b", re.I)
+_REHOOK = re.compile(r"\b(but wait|but here'?s|here'?s the (twist|catch|thing|strange part)|plot twist|turns out|and yet|until)\b", re.I)
+_LOOP = re.compile(r"\b(next|but|wait|that'?s where|that brings us|which raises|so why|what happens)\b", re.I)
+_TAGS_REHOOK = {"re-hook", "rehook", "open-loop", "question", "twist", "callback", "payoff-promise", "last-tip-tease"}
+
+
+def _secs(s: Dict[str, Any]) -> float:
+    if s.get("reel_duration"):
+        return float(s["reel_duration"])
+    say = str(s.get("say") or "")
+    return max(3.0, len(say.replace("(pause)", " ").split()) / 2.5 + 0.45 + 1.4 * say.count("(pause)"))
+
+
+def _tag(s: Dict[str, Any]) -> str:
+    return str(s.get("retention") or "").strip().lower()
+
+
+def lint_retention(slides: List[Dict[str, Any]], st: Dict[str, Any]) -> List[Tuple[int, str, str]]:
+    """WARNs for the checkable retention rules: hook length, payoff promise in the first beats, an open loop at the end
+    of every chapter, and a re-hook device at least every ~90 s (narration timing at 150 wpm, like the reel)."""
+    if not slides:
+        return []
+    cfg = st.get("lint") or {}
+    hook_max, promise_n, gap_max = float(cfg.get("hook_max_s", 40)), int(cfg.get("promise_within_beats", 10)), float(cfg.get("rehook_max_gap_s", 90))
+    out: List[Tuple[int, str, str]] = []
+    # hook = beats before the first chapter change or the first chapter_map / chapter_card
+    first_ch = slides[0].get("chapter_title")
+    hook_end = len(slides)
+    for i, s in enumerate(slides[1:], start=2):
+        if s.get("template") in ("chapter_map", "chapter_card", "chapter_overview") or (s.get("chapter_title") and s.get("chapter_title") != first_ch):
+            hook_end = i - 1
+            break
+    hook_s = sum(_secs(s) for s in slides[:hook_end])
+    if hook_s > hook_max:
+        out.append((hook_end, "WARN", f"retention: the hook (beats 1–{hook_end}) runs ~{hook_s:.0f} s — keep it under {hook_max:.0f} s"))
+    if not any(_tag(s) == "payoff-promise" or _PROMISE.search(str(s.get("say") or "")) for s in slides[:promise_n]):
+        out.append((1, "WARN", f"retention: no payoff promise in the first {promise_n} beats (name the best later moment, truthfully)"))
+    # chapter endings
+    for i in range(1, len(slides)):
+        a, b = slides[i - 1], slides[i]
+        if a.get("chapter_title") and b.get("chapter_title") and a.get("chapter_title") != b.get("chapter_title") and a.get("chapter_title") != first_ch:
+            say = str(a.get("say") or "")
+            if not ("?" in say or _tag(a) in ("open-loop", "question") or a.get("cine_tease") or _LOOP.search(say)):
+                out.append((i, "WARN", f"retention: chapter '{a.get('chapter_title')}' ends without an open loop / question beat"))
+    # re-hook gaps
+    t, last_t, last_i = 0.0, 0.0, 1
+    for i, s in enumerate(slides, start=1):
+        say = str(s.get("say") or "")
+        dev = ("?" in say or s.get("cine_tease") or s.get("cine_freeze") or _tag(s) in _TAGS_REHOOK or _REHOOK.search(say)
+               or (s.get("template") == "chapter_map" and str(s.get("mode") or "") == "enter"))
+        if dev:
+            if t - last_t > gap_max:
+                out.append((i, "WARN", f"retention: ~{t - last_t:.0f} s without a re-hook device (beats {last_i}–{i}); add a question, cine_tease or \"but wait\" every 60–90 s"))
+            last_t, last_i = t, i
+        t += _secs(s)
+    if t - last_t > gap_max:
+        out.append((len(slides), "WARN", f"retention: the last ~{t - last_t:.0f} s run without a re-hook device (beats {last_i}–{len(slides)})"))
+    return out
 
 
 # ------------------------------------------------------------------ version lock
@@ -311,6 +374,16 @@ def master_prompt(name: str = DEFAULT_STYLE) -> str:
           "- Images: every photo field uses `img/bNNN-short-slug.jpg` where NNN is the beat number (3 digits). A photo can be",
           "  reused by later beats (keep its first name)."]
     L += ["- " + r for r in cat["rules"]]
+    story = load_style(cat["style"]).get("storytelling") or {}
+    if story.get("rules"):
+        L += ["", f"{story.get('title', 'Retention storytelling')} (the script's job — the animation kit can't fix a flat script)"]
+        L += [f"{n}. {r}" for n, r in enumerate(story["rules"], start=1)]
+        if story.get("retention_map"):
+            L += ["- " + story["retention_map"]]
+        lc = story.get("lint") or {}
+        L += [f"- Tag a beat with `retention: <device>` when it carries one. The studio's lint warns when the hook runs over {lc.get('hook_max_s', 40)} s, "
+              f"there is no payoff promise in the first {lc.get('promise_within_beats', 10)} beats, a chapter ends without an open loop / question, "
+              f"or more than {lc.get('rehook_max_gap_s', 90)} s pass without a re-hook device."]
     L += ["", "Output EXACTLY these sections, in this order, with these headings (the studio parses them):", "",
           "## 1. ANGLE", "One paragraph: the angle, why it is clickable, the promise to the viewer.", "",
           "## 2. TITLES", "Five numbered title options (≤ 60 characters), then `BEST: <n>` and one line why.", "",
@@ -322,6 +395,8 @@ def master_prompt(name: str = DEFAULT_STYLE) -> str:
           "  - template: viral_podcast", "    act: 1                           # chapter number", "    chapter_title: \"THE HOOK\"   # = chapters[act-1].title",
           "    say: \"Picture four friends at a café table.\"", "    photo: img/b001-cafe-table.jpg", "    text: \"Four friends. *One* table.\"",
           "    sfx: [{type: glass-clink, word: table}]", "```", "",
+          "## 4b. RETENTION MAP", "One fenced block that starts with ```retention — one line per storytelling device, in order:",
+          "`00:04 · beat 2 · hook-consequence · the stare after \"I'm good\"` (estimate at 150 words per minute).", "",
           f"Components of `{cat['style']}` (use ONLY these; field names exactly; * = required):"]
     for n, c in core.items():
         ps = ", ".join(_param_line(k, p) for k, p in c["params"].items() if k not in PROMPT_HIDE)

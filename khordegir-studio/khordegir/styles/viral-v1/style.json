@@ -414,6 +414,10 @@
   "duration": {
    "type": "number",
    "help": "seconds (default from narration length)"
+  },
+  "retention": {
+   "type": "text",
+   "help": "Optional tag naming the storytelling device this beat carries (payoff-promise, open-loop, re-hook, callback, last-tip-tease, payoff, comment-question, silence …). Not shown on screen; `khordegir lint` uses it for the retention checks."
   }
  },
  "sfx_foley": [
@@ -454,7 +458,7 @@
   "templates/big_number/template.js": "07805c14dd3b6d18",
   "templates/bullet_list/template.js": "1ef104180d6095af",
   "templates/chapter_card/template.js": "9a7e6dedd3044173",
-  "templates/chapter_map/template.js": "31676424a14e5f63",
+  "templates/chapter_map/template.js": "006e4b265a2be2b3",
   "templates/checklist_reveal/template.js": "722144f9cbb4eba1",
   "templates/end_screen/template.js": "16b6f5fe54be8a96",
   "templates/evidence_doc/template.js": "6b10567899077821",
@@ -484,5 +488,28 @@
   "templates/viral_podcast/template.js": "7c4bcd915c952025",
   "templates/waffle_chart/template.js": "9c4fac9303a44f6d",
   "templates/zoom_to_detail/template.js": "10752dd5eed2ea49"
+ },
+ "storytelling": {
+  "title": "Retention storytelling",
+  "rules": [
+   "Tension in the first 5 s: open on the consequence (the awkward silence, the stare, the cost), not the setup or the background.",
+   "No hedging or qualifiers inside the hook (no \"might\", \"some research suggests\", \"it depends\") — move the nuance to the first chapter.",
+   "\"You\" framing + a felt physical moment by second 20 (your throat tightens, your cheeks burn, the half-second before you answer).",
+   "An explicit, TRUTHFUL payoff promise inside the hook that names the best later moment (e.g. \"…and a famous 1950s experiment shows why\") — only promise what the video really delivers.",
+   "Don't spoil every answer in the hook: name the question and the payoff, keep the explanation for later.",
+   "Open loop at the end of EVERY chapter: its last beat teases the next chapter's most surprising finding (a question, a cine_tease tag or \"but…\").",
+   "Re-hook every ~60–90 s: a question, a twist tag (cine_tease), a \"but wait\" (cine_freeze) or a new chapter opener.",
+   "Callback to the hook scene mid-video and again at the end (same people, same place, same words).",
+   "Before the practical tips, tease the LAST tip (\"…and the last one is the one nobody uses\").",
+   "End = payoff of the hook scene + one comment question + a next-episode open loop (chapter_map mode complete `next`, end_screen).",
+   "Stats are payoffs, not decorations: place them where they answer a question you raised; quote the number exactly, with its direction and comparison (e.g. \"people guessed 7.2 — it took 2.3\").",
+   "Silence beats: put \"(pause)\" right after the key refusal or the twist, so the line lands."
+  ],
+  "retention_map": "After the VIDEO.YAML block, output a short RETENTION MAP as one fenced ```retention block: one line per device, `mm:ss · beat N · device · what` (devices: hook-consequence, you-moment, payoff-promise, open-loop, re-hook, callback, last-tip-tease, payoff, comment-question, next-episode-loop, stat-payoff, silence), timestamps estimated at 150 words per minute.",
+  "lint": {
+   "hook_max_s": 40,
+   "promise_within_beats": 10,
+   "rehook_max_gap_s": 90
+  }
  }
 }

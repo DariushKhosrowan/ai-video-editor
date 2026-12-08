@@ -48,6 +48,18 @@ slides:
 5. خروجی در `videos/my-video/out/` است. برای کپی مستقیم در پوشه‌ی HarkStudio:
    `python3 -m khordegir build videos/my-video --copy-to ~/HarkStudio --copy mp4,png,steps,prompter`
 
+## ضبط داخل استودیو، بدون OBS · Record in the studio (`/studio`)
+
+۱. `python3 -m khordegir live videos/<ویدیو>` و در **Chrome یا Edge** این آدرس را باز کنید: **http://127.0.0.1:8765/studio**
+۲. نمای اصلی فقط صحنه + تله‌پرامپتر + دکمه‌های بزرگ **Record** و **Next** است؛ بقیهٔ امکانات در منوها (File · Create · Edit ·
+   Record · Export · View · Help) و **Preferences** (Ctrl+,) هستند. فهرست کامل قبل/بعد: [STUDIO-FEATURES.md](STUDIO-FEATURES.md).
+۳. **Record → Devices…**: میکروفن (و در صورت تمایل وب‌کم تصویر‌در‌تصویر)، شمارش معکوس و پوشهٔ ضبط. **Record → Test microphone**.
+۴. کلید **R** → مرورگر می‌پرسد کدام زبانه را به اشتراک بگذارد → **همین زبانه** → Share → ۳-۲-۱ → ضبط (صحنه ۱۹۲۰×۱۰۸۰ + صدای شما).
+۵. با هر **→ / Space / PageDown** یک بیت جلو بروید (صحنه و پرامپتر با هم). **K** = مکث، **12 Enter** = پرش به بیت ۱۲، **F** = فقط صحنه.
+۶. دوباره **R** = توقف. فایل در `recordings/take-….webm` ذخیره می‌شود و کنارش `….beats.json` (زمان هر بیت).
+۷. **Export → Finish last take → MP4** یا `python3 -m khordegir finish recordings/take-….webm` (با `--rerender` اسلایدها
+   دوباره با کیفیت کامل روی زمان‌بندی ضبط ساخته می‌شوند و صدای شما زیرشان می‌نشیند).
+
 ## Record live with your own teleprompter (`khordegir live`) · ضبط زنده با تله‌پرامپتر شخصی
 
 The studio stage (OBS) shows **only the visuals**; you read the narration on your **own** prompter
@@ -161,7 +173,8 @@ python3 -m khordegir new my-video --from package.md  # ۲) ساخت پروژه
 python3 -m khordegir images videos/my-video          # ۳) عکس‌ها با همان نام‌ها در drop/ → img/
 python3 -m khordegir lint videos/my-video            # ۴) بررسی؛ در صورت خطا:
 python3 -m khordegir prompt --repair videos/my-video #    متن اصلاح را به همان چت Gemini بدهید
-python3 -m khordegir live videos/my-video            # ۵) ضبط (یا reel / stills)
+python3 -m khordegir live videos/my-video            # ۵) ضبط در http://127.0.0.1:8765/studio (کلید R) — بدون OBS
+python3 -m khordegir finish videos/my-video/recordings/take-….webm   # ۶) خروجی MP4
 ```
 
 - کاتالوگ اجزا و قواعد: `khordegir/styles/viral-v1/catalog.json` · اسکیمای JSON: `video.schema.json`

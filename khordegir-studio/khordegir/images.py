@@ -175,7 +175,8 @@ def parse_package(text: str) -> Dict[str, Any]:
                 if f.lower().endswith(IMG_EXT):
                     prompts.append((f[4:] if f.startswith("img/") else f, p.strip()))
     thumb = (_fenced(text, "thumbnail") or [""])[0].strip()
-    return {"yaml": yblocks[0], "data": data, "prompts": prompts, "thumbnail": thumb}
+    retention = (_fenced(text, "retention") or [""])[0].strip()
+    return {"yaml": yblocks[0], "data": data, "prompts": prompts, "thumbnail": thumb, "retention": retention}
 
 
 def new_project(name: str, package_text: str, videos_dir: str | Path, overwrite: bool = False) -> Dict[str, Any]:
@@ -193,6 +194,8 @@ def new_project(name: str, package_text: str, videos_dir: str | Path, overwrite:
     (pdir / "package.md").write_text(package_text, encoding="utf-8")
     if pkg["prompts"]:
         (pdir / "image-prompts.txt").write_text("".join(f"img/{f} | {p}\n" for f, p in pkg["prompts"]), encoding="utf-8")
+    if pkg.get("retention"):
+        (pdir / "retention-map.txt").write_text(pkg["retention"] + "\n", encoding="utf-8")
     if pkg["thumbnail"]:
         (pdir / "thumbnail-prompt.txt").write_text(pkg["thumbnail"] + "\n", encoding="utf-8")
     q = pdir / "quest.json"

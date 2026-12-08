@@ -352,8 +352,36 @@ function resolveImageUrl(val) {
   return s;
 }
 
+/* Deck chapter list for chapter_map / progress_chip (JS twin of project.py `_inject_chapters`):
+   the project's `chapters:` list, else every distinct `chapter_title` in order. Without it the preview of a
+   chapter_map beat had no board (fixed 2026-12-08). */
+function editorDeckChapters(data) {
+  const slides = (data && Array.isArray(data.slides)) ? data.slides.filter((s) => s && typeof s === "object") : [];
+  const order = [];
+  slides.forEach((s) => { const ct = String(s.chapter_title || "").trim(); if (ct && !order.includes(ct)) order.push(ct); });
+  let chapters;
+  if (data && Array.isArray(data.chapters) && data.chapters.length) {
+    chapters = data.chapters.filter((c) => c != null).map((c) => (typeof c === "object" ? Object.assign({}, c) : { title: String(c) }));
+  } else {
+    chapters = order.map((ct) => {
+      const src = slides.find((s) => String(s.chapter_title || "").trim() === ct && (s.template === "chapter_map" || s.template === "chapter_card") && (s.image || s.bg_image));
+      const short = ct.includes("·") ? ct.split("·").pop().trim() : ct;
+      return Object.assign({ title: ct, short: short.replace(/\w\S*/g, (w) => w[0].toUpperCase() + w.slice(1).toLowerCase()) }, src ? { image: src.image || src.bg_image } : {});
+    });
+  }
+  return { chapters, order };
+}
+
 function buildStagePayload(slide, idx) {
   const copy = JSON.parse(JSON.stringify(slide || {}));
+  if (state.data && (!Array.isArray(copy._chapters) || !copy._chapters.length)) {
+    const deck = editorDeckChapters(state.data);
+    if (deck.chapters.length) {
+      copy._chapters = deck.chapters;
+      const ct = String(copy.chapter_title || "").trim();
+      if (copy._chapter_index == null && ct && deck.order.includes(ct)) copy._chapter_index = deck.order.indexOf(ct) + 1;
+    }
+  }
   const projSeed = (state.data && Number(state.data.seed)) || 0;
   copy._seed = `${state.projectName || "demo"}:${projSeed}:${idx + 1}`;
   copy._num = idx + 1;
@@ -403,6 +431,9 @@ function buildStagePayload(slide, idx) {
       ? { ...c, image: resolveImageUrl(c.image) }
       : c));
   }
+  ["chapters", "_chapters"].forEach((lk) => {
+    if (Array.isArray(copy[lk])) copy[lk] = copy[lk].map((c) => (c && typeof c === "object" && c.image ? { ...c, image: resolveImageUrl(c.image) } : c));
+  });
   if (Array.isArray(copy.broll_images)) {
     copy.broll_images = copy.broll_images
       .map((item) => (typeof item === "string" ? resolveImageUrl(item) : (item && item.src ? { ...item, src: resolveImageUrl(item.src) } : item)))

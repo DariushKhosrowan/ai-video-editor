@@ -7,3 +7,5 @@ wt/
 *.png
 !assets/fonts/
 .pytest_cache/
+recordings/
+*.webm

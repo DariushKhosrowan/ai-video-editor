@@ -1,0 +1,517 @@
+/* Khordegir studio (served by `khordegir live` at /studio): record the stage + your voice inside the browser.
+   Main view = stage + prompter + Record / Next. Everything else lives in the menu bar and Preferences.
+   Recording: getDisplayMedia(this tab, cropped to the stage) or a picked window, or voice only; mic via
+   getUserMedia; optional webcam PiP; all composed on a 1920x1080 canvas → MediaRecorder (webm) → streamed in
+   1-s chunks to POST /live/rec/append (fallback: browser download). Beat sidecar: every beat change on the
+   recording clock (pauses removed) → POST /live/rec/stop → recordings/<take>.beats.json. */
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const DEFAULTS = {
+    fs: 52, mirror: false, nextLine: true, thumb: false, layout: "side", split: 38,
+    font: "Inter, 'Segoe UI', Arial, sans-serif", lh: 1.32, fg: "#f4f1ea", bg: "#0b0b0d", acc: "#ffcc4d",
+    keys: { next: "", prev: "", blank: "", record: "r, R", pause: "k, K, Pause" },
+    source: "tab", mic: "", clean: false, cam: false, camDev: "", camPos: "br", camSize: 22,
+    countdown: 3, mbps: 12, prefix: "take", folder: "", sfx: false,
+  };
+  const LS = "khordegir_studio_prefs";
+  let prefs = load();
+  let beats = [], meta = {}, state = null, live = null, skew = 0, startedAt = Date.now() / 1000;
+  window.studio = { ready: false, beat: 0, rec: null, prefs: () => prefs, lastTake: null, errors: [] };
+
+  function load() {
+    let p = {};
+    try { p = JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch (_) { p = {}; }
+    return Object.assign({}, DEFAULTS, p, { keys: Object.assign({}, DEFAULTS.keys, p.keys || {}) });
+  }
+  function save(sync = true) {
+    try { localStorage.setItem(LS, JSON.stringify(prefs)); } catch (_) {}
+    if (sync) fetch("/live/prefs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(prefs) }).catch(() => {});
+    applyPrefs();
+  }
+  const keyList = (s) => String(s || "").split(",").map((k) => (k.trim() === "Space" || k === " " ? " " : k.trim())).filter((k, i, a) => k || (a.length === 1 && false));
+  const keyIs = (ev, name) => keyList(prefs.keys[name]).includes(ev.key);
+
+  function applyPrefs() {
+    const r = document.documentElement.style;
+    r.setProperty("--fs", prefs.fs + "px"); r.setProperty("--lh", prefs.lh); r.setProperty("--font", prefs.font);
+    r.setProperty("--fg", prefs.fg); r.setProperty("--bg", prefs.bg); r.setProperty("--acc", prefs.acc); r.setProperty("--split", prefs.split + "%");
+    document.body.classList.toggle("mirror", !!prefs.mirror);
+    document.body.classList.toggle("no-nextline", !prefs.nextLine);
+    ["side", "stack", "stage", "prompter"].forEach((l) => document.body.classList.toggle("layout-" + l, prefs.layout === l));
+    $("nextThumb").hidden = !prefs.thumb;
+    if (prefs.thumb && !$("thNext").src) $("thNext").src = "/stage?thumb=1&offset=1";
+    $("mMirror").checked = !!prefs.mirror; $("mThumb").checked = !!prefs.thumb; $("mNextLine").checked = !!prefs.nextLine; $("mWebcam").checked = !!prefs.cam;
+    document.querySelectorAll('input[name=mlayout]').forEach((i) => { i.checked = i.value === prefs.layout; });
+    document.querySelectorAll('input[name=msrc]').forEach((i) => { i.checked = i.value === prefs.source; });
+    const custom = {};
+    ["next", "prev", "blank"].forEach((a) => { const l = keyList(prefs.keys[a]); if (l.length) custom[a] = l; });
+    if (window.KhordegirLive && KhordegirLive.setBindings) KhordegirLive.setBindings(Object.keys(custom).length ? custom : null);
+    const sf = $("stageFrame");
+    const want = "/stage?studio=1" + (prefs.sfx ? "" : "&mute=1");
+    if (sf.getAttribute("src") !== want) sf.setAttribute("src", want);
+    requestAnimationFrame(fit);
+  }
+
+  // ---------------------------------------------------------------- stage fit
+  function fit() {
+    const area = $("stageArea"), box = $("stageBox");
+    if (!area.clientWidth) return;
+    const s = Math.min(area.clientWidth / 1920, area.clientHeight / 1080);
+    box.style.width = Math.floor(1920 * s) + "px"; box.style.height = Math.floor(1080 * s) + "px";
+    $("stageFrame").style.transform = `scale(${s})`;
+    const cam = $("camPreview"), w = Math.round(1920 * s * prefs.camSize / 100), m = Math.round(24 * s);
+    Object.assign(cam.style, { width: w + "px", height: Math.round(w * 9 / 16) + "px", left: "", right: "", top: "", bottom: "" });
+    const bx = box.offsetLeft, by = box.offsetTop, bw = box.offsetWidth, bh = box.offsetHeight;
+    cam.style.left = (prefs.camPos.includes("r") ? bx + bw - w - m : bx + m) + "px";
+    cam.style.top = (prefs.camPos.includes("b") ? by + bh - Math.round(w * 9 / 16) - m : by + m) + "px";
+  }
+  window.addEventListener("resize", fit);
+
+  // ---------------------------------------------------------------- prompter
+  const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  const fmtSay = (t) => esc(t || "(no narration — visual beat)").replace(/\(pause\)/gi, '<span class="pause">⏸ pause</span>');
+  const firstLine = (t) => { const m = String(t || "").match(/^.*?[.!?](\s|$)/); return (m ? m[0] : String(t || "")).replace(/\(pause\)/gi, "").trim(); };
+  function render(s) {
+    const prevBeat = state ? state.beat : null, prevBlank = state ? state.blank : null;
+    state = s; startedAt = s.startedAt; skew = s.now ? Date.now() / 1000 - s.now : skew;
+    const b = beats[s.beat - 1]; if (!b) return;
+    const nb = beats[s.beat];
+    $("beatNo").textContent = `${s.beat} / ${s.total}`;
+    $("chapter").textContent = b.chapter || "";
+    $("now").innerHTML = fmtSay(b.say);
+    $("next").textContent = nb ? firstLine(nb.say) || "(visual beat)" : "— end —";
+    document.body.classList.toggle("is-blank", !!s.blank);
+    $("read").scrollTop = 0;
+    window.studio.beat = s.beat;
+    document.title = `studio ${s.beat}/${s.total} · ${meta.title || ""}`;
+    if (rec && (s.beat !== prevBeat || !!s.blank !== !!prevBlank)) rec.mark(s);
+    markBeatList();
+  }
+  setInterval(() => {
+    const t = Math.max(0, Math.floor(Date.now() / 1000 - skew - startedAt));
+    $("timer").textContent = mmss(t);
+    if (rec) { $("recTime").textContent = mmss(Math.floor(rec.clock())); }
+  }, 250);
+  const mmss = (t) => `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
+
+  // ---------------------------------------------------------------- mic meter
+  let meterCtx = null, meterSrc = null, meterRaf = 0, testStream = null;
+  function meterOn(stream) {
+    meterOff();
+    if (!stream || !stream.getAudioTracks().length) return;
+    meterCtx = meterCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (meterCtx.state === "suspended") meterCtx.resume().catch(() => {});
+    meterSrc = meterCtx.createMediaStreamSource(stream);
+    const an = meterCtx.createAnalyser(); an.fftSize = 1024; meterSrc.connect(an);
+    const buf = new Float32Array(an.fftSize);
+    const tick = () => {
+      an.getFloatTimeDomainData(buf);
+      let sum = 0; for (let i = 0; i < buf.length; i += 1) sum += buf[i] * buf[i];
+      const db = 20 * Math.log10(Math.sqrt(sum / buf.length) + 1e-6);
+      $("meterFill").style.width = Math.max(0, Math.min(100, (db + 60) / 60 * 100)).toFixed(1) + "%";
+      $("meter").title = `microphone ${db.toFixed(0)} dBFS`;
+      meterRaf = requestAnimationFrame(tick);
+    };
+    tick();
+  }
+  function meterOff() { cancelAnimationFrame(meterRaf); if (meterSrc) try { meterSrc.disconnect(); } catch (_) {} meterSrc = null; $("meterFill").style.width = "0"; }
+  async function micStream() {
+    const c = !!prefs.clean;
+    return navigator.mediaDevices.getUserMedia({ audio: { deviceId: prefs.mic ? { exact: prefs.mic } : undefined, echoCancellation: c, noiseSuppression: c, autoGainControl: c, channelCount: 1, sampleRate: 48000 } });
+  }
+  async function testMic() {
+    try {
+      window.studio.phase = "devices-ok";
+    if (testStream) { testStream.getTracks().forEach((t) => t.stop()); testStream = null; meterOff(); setStatus("Mic test off"); return; }
+      testStream = await micStream(); meterOn(testStream); setStatus("Mic test on — speak; the bar should peak in the yellow. Record → Test microphone again to stop.");
+      fillDevices();
+    } catch (e) { setStatus("Microphone: " + e.message, true); }
+  }
+
+  // ---------------------------------------------------------------- recorder
+  let rec = null;
+  function pickMime(hasVideo) {
+    const c = hasVideo ? ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"] : ["audio/webm;codecs=opus", "audio/webm"];
+    return c.find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || "";
+  }
+  async function startRecording() {
+    if (rec || window.studio.countingDown) return;
+    const src = prefs.source;
+    const cleanup = [];
+    let display = null, cam = null, mic = null;
+    try {
+      setStatus("Starting…");
+      mic = await micStream(); cleanup.push(mic);
+      if (prefs.cam) {
+        cam = await navigator.mediaDevices.getUserMedia({ video: { deviceId: prefs.camDev ? { exact: prefs.camDev } : undefined, width: { ideal: 1280 }, height: { ideal: 720 } } });
+        cleanup.push(cam);
+      }
+      if (src === "tab" || src === "window") {
+        const vopts = { frameRate: 30, width: { ideal: 1920 }, height: { ideal: 1080 } };
+        if (src === "tab") vopts.displaySurface = "browser";
+        display = await navigator.mediaDevices.getDisplayMedia({ video: vopts, audio: false, preferCurrentTab: src === "tab",
+          selfBrowserSurface: src === "tab" ? "include" : "exclude", surfaceSwitching: "exclude", monitorTypeSurfaces: src === "tab" ? "exclude" : "include" });
+        cleanup.push(display);
+        const vt = display.getVideoTracks()[0];
+        if (src === "tab") {
+          // crop the tab to the stage (Region Capture). Element Capture would also drop overlays; crop is enough here.
+          try {
+            let done = false;
+            if (window.RestrictionTarget && vt.restrictTo) {
+              try { await vt.restrictTo(await RestrictionTarget.fromElement($("stageBox"))); done = true; } catch (_) { done = false; }
+            }
+            if (!done && window.CropTarget && vt.cropTo) { await vt.cropTo(await CropTarget.fromElement($("stageBox"))); done = true; }
+            if (!done) setStatus("This browser cannot crop to the stage — use Chrome or Edge, or View → Stage only (F)", true);
+          } catch (e) { setStatus("Stage crop unavailable (" + e.message + ") — recording the whole tab; View → Stage only (F) helps", true); }
+        }
+        vt.addEventListener("ended", () => { if (rec) stopRecording(); });
+      }
+    } catch (e) {
+      cleanup.forEach((s) => s.getTracks().forEach((t) => t.stop()));
+      setStatus("Could not start: " + e.message, true);
+      return;
+    }
+    window.studio.phase = "devices-ok";
+    if (testStream) { testStream.getTracks().forEach((t) => t.stop()); testStream = null; }
+    meterOn(mic);
+    if (cam) { const v = $("camPreview"); v.srcObject = cam; v.hidden = false; v.play().catch(() => {}); fit(); }
+    // countdown (the capture is already live so the first frame is the stage, not the share picker)
+    if (prefs.countdown > 0) {
+      window.studio.countingDown = true;
+      const cd = $("countdown"); cd.hidden = false;
+      for (let n = prefs.countdown; n >= 1; n -= 1) {
+        $("cdNum").textContent = n;
+        await new Promise((r) => setTimeout(r, 1000));
+        if (window.studio.cancelCountdown) break;
+      }
+      cd.hidden = true; window.studio.countingDown = false;
+      if (window.studio.cancelCountdown) {
+        window.studio.cancelCountdown = false;
+        cleanup.forEach((s) => s.getTracks().forEach((t) => t.stop())); $("camPreview").hidden = true; meterOff();
+        setStatus("Recording cancelled"); return;
+      }
+    }
+    window.studio.phase = "compose";
+    // compose
+    let stream;
+    const hasVideo = src !== "voice" || !!cam;
+    let canvas = null, drawTimer = 0;
+    if (hasVideo) {
+      canvas = document.createElement("canvas"); canvas.width = 1920; canvas.height = 1080;
+      const g = canvas.getContext("2d");
+      const dv = display ? Object.assign(document.createElement("video"), { muted: true, playsInline: true, srcObject: display }) : null;
+      const cv = cam ? Object.assign(document.createElement("video"), { muted: true, playsInline: true, srcObject: cam }) : null;
+      const playQ = (v) => Promise.race([v.play().catch(() => {}), new Promise((r) => setTimeout(r, 1500))]);
+      if (dv) await playQ(dv);
+      if (cv) await playQ(cv);
+      const draw = () => {
+        g.fillStyle = "#000"; g.fillRect(0, 0, 1920, 1080);
+        if (dv && dv.videoWidth) {
+          const s = Math.min(1920 / dv.videoWidth, 1080 / dv.videoHeight), w = dv.videoWidth * s, h = dv.videoHeight * s;
+          g.drawImage(dv, (1920 - w) / 2, (1080 - h) / 2, w, h);
+        }
+        if (cv && cv.videoWidth) {
+          const full = !dv, W = full ? 1920 : Math.round(1920 * prefs.camSize / 100), H = full ? 1080 : Math.round(W * 9 / 16), m = 36;
+          const x = full ? 0 : (prefs.camPos.includes("r") ? 1920 - W - m : m), y = full ? 0 : (prefs.camPos.includes("b") ? 1080 - H - m : m);
+          const sr = Math.max(W / cv.videoWidth, H / cv.videoHeight), sw = W / sr, sh = H / sr;
+          g.save(); if (!full) { g.beginPath(); (g.roundRect ? g.roundRect(x, y, W, H, 18) : g.rect(x, y, W, H)); g.clip(); }
+          g.drawImage(cv, (cv.videoWidth - sw) / 2, (cv.videoHeight - sh) / 2, sw, sh, x, y, W, H); g.restore();
+        }
+      };
+      draw(); drawTimer = setInterval(draw, 1000 / 30); // interval, not rAF: keeps drawing if the window loses focus
+      stream = canvas.captureStream(30);
+      mic.getAudioTracks().forEach((t) => stream.addTrack(t));
+      window.studio.captureSize = display ? (() => { const st = display.getVideoTracks()[0].getSettings(); return `${st.width}x${st.height}`; })() : "camera";
+    } else {
+      stream = new MediaStream(mic.getAudioTracks());
+      window.studio.captureSize = "voice";
+    }
+    const mime = pickMime(hasVideo);
+    const mr = new MediaRecorder(stream, Object.assign({ audioBitsPerSecond: 192000 }, mime ? { mimeType: mime } : {}, hasVideo ? { videoBitsPerSecond: prefs.mbps * 1e6 } : {}));
+    window.studio.phase = "server";
+    // server take (fallback: keep chunks for a browser download)
+    let take = null;
+    try {
+      const r = await fetch("/live/rec/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ext: "webm", name: stampName(), folder: prefs.folder }) });
+      const j = await r.json(); if (j.ok) take = j;
+    } catch (_) { take = null; }
+    const local = [];
+    let chain = Promise.resolve(), uploadFailed = !take, bytes = 0;
+    const t0 = { at: performance.now(), pausedAt: 0, paused: 0 };
+    rec = {
+      mr, mime: mr.mimeType || mime, take, events: [], pauses: [], src,
+      clock() { const now = t0.pausedAt || performance.now(); return Math.max(0, (now - t0.at - t0.paused) / 1000); },
+      mark(s) { this.events.push({ t: +this.clock().toFixed(3), beat: s.beat, blank: !!s.blank }); },
+      stopAll() { clearInterval(drawTimer); cleanup.forEach((s) => s.getTracks().forEach((t) => t.stop())); },
+    };
+    window.studio.rec = rec;
+    mr.ondataavailable = (ev) => {
+      if (!ev.data || !ev.data.size) return;
+      bytes += ev.data.size;
+      if (uploadFailed) { local.push(ev.data); return; }
+      const blob = ev.data;
+      chain = chain.then(async () => {
+        for (let a = 0; a < 3; a += 1) {
+          try { const r = await fetch(`/live/rec/append?id=${take.id}`, { method: "POST", body: blob }); if (r.ok) return; } catch (_) {}
+          await new Promise((r) => setTimeout(r, 400));
+        }
+        uploadFailed = true; local.push(blob);
+        setStatus("Server not reachable — the rest of this take is kept in the browser and downloaded when you stop", true);
+      });
+    };
+    mr.onstop = async () => {
+      await chain;
+      const duration = +rec.clock().toFixed(3);
+      const sidecar = { version: 1, project: meta.project, title: meta.title, started: new Date(Date.now() - duration * 1000).toISOString(),
+        mime: rec.mime, source: src, capture: window.studio.captureSize, webcam: !!cam, width: hasVideo ? 1920 : 0, height: hasVideo ? 1080 : 0, fps: 30,
+        total: meta.total, duration, events: rec.events, pauses: rec.pauses,
+        note: "t = seconds on the recording clock (pauses removed) when the stage showed `beat`." };
+      let result = null;
+      if (take) {
+        try { const r = await fetch(`/live/rec/stop?id=${take.id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sidecar }) }); result = await r.json(); } catch (_) { result = null; }
+      }
+      if (!take || uploadFailed || !result || !result.ok) {
+        const base = take ? take.name.replace(/\.webm$/, "") + (take && uploadFailed ? "-tail" : "") : stampName();
+        dl(new Blob(local, { type: rec.mime || "video/webm" }), base + ".webm");
+        dl(new Blob([JSON.stringify(sidecar, null, 1)], { type: "application/json" }), base + ".beats.json");
+        setStatus(`Saved by browser download: ${base}.webm + .beats.json (${(bytes / 1e6).toFixed(1)} MB)`);
+      } else {
+        setStatus(`Saved ${result.file} (${(result.bytes / 1e6).toFixed(1)} MB) + beat sidecar — Export → Finish last take → MP4`);
+        window.studio.lastTake = { name: take.name, file: result.file, sidecar: result.sidecar, bytes: result.bytes };
+      }
+      window.studio.lastSidecar = sidecar;
+      rec.stopAll(); rec = null; window.studio.rec = null;
+      document.body.classList.remove("recording"); $("recBadge").hidden = true; $("bPause").hidden = true; $("recLabel").textContent = "Record";
+      $("camPreview").hidden = true; meterOff();
+      window.studio.saved = (window.studio.saved || 0) + 1;
+    };
+    mr.start(1000);
+    rec.mark(state || { beat: 1, blank: false });
+    document.body.classList.add("recording"); $("recBadge").hidden = false; $("bPause").hidden = false; $("recLabel").textContent = "Stop";
+    setStatus(`Recording ${hasVideo ? "1920×1080 (capture " + window.studio.captureSize + ")" : "voice + beat timings"} · ${rec.mime}`);
+    rec.togglePause = () => {
+      if (mr.state === "recording") { mr.pause(); t0.pausedAt = performance.now(); rec.pauses.push({ at: +rec.clock().toFixed(3) }); $("recBadge").classList.add("paused"); $("bPause").textContent = "▶"; setStatus("Paused — K to resume"); }
+      else if (mr.state === "paused") { const d = performance.now() - t0.pausedAt; t0.paused += d; t0.pausedAt = 0; rec.pauses[rec.pauses.length - 1].dur = +(d / 1000).toFixed(3); mr.resume(); $("recBadge").classList.remove("paused"); $("bPause").textContent = "❚❚"; setStatus("Recording"); }
+    };
+  }
+  function stopRecording() { if (rec && rec.mr.state !== "inactive") { setStatus("Saving…"); rec.mr.stop(); } }
+  function toggleRecord() {
+    if (window.studio.countingDown) { window.studio.cancelCountdown = true; return; }
+    if (rec) stopRecording(); else startRecording();
+  }
+  const stampName = () => { const d = new Date(), p = (n) => String(n).padStart(2, "0"); return `${(prefs.prefix || "take").replace(/[^\w.-]+/g, "-")}-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`; };
+  function dl(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 5000); }
+
+  // ---------------------------------------------------------------- devices
+  async function fillDevices() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+    const ds = await navigator.mediaDevices.enumerateDevices();
+    const fill = (sel, kind, cur) => {
+      sel.innerHTML = '<option value="">System default</option>' + ds.filter((d) => d.kind === kind).map((d, i) => `<option value="${esc(d.deviceId)}">${esc(d.label || kind + " " + (i + 1))}</option>`).join("");
+      sel.value = cur || "";
+    };
+    fill($("pMic"), "audioinput", prefs.mic); fill($("pCamDev"), "videoinput", prefs.camDev);
+  }
+
+  // ---------------------------------------------------------------- dialogs
+  function setStatus(t, bad) { $("status").textContent = t; $("status").style.color = bad ? "#ff8a80" : ""; if (bad) window.studio.errors.push(t); }
+  function openPrefs(tab) {
+    const p = prefs;
+    $("pFs").value = p.fs; $("pMirror").checked = p.mirror; $("pNextLine").checked = p.nextLine; $("pThumb").checked = p.thumb; $("pLayout").value = p.layout; $("pSplit").value = p.split;
+    $("pFont").value = p.font; $("pLh").value = p.lh; $("pFg").value = p.fg; $("pBg").value = p.bg; $("pAcc").value = p.acc;
+    $("kNext").value = p.keys.next; $("kPrev").value = p.keys.prev; $("kBlank").value = p.keys.blank; $("kRecord").value = p.keys.record; $("kPause").value = p.keys.pause;
+    $("pSource").value = p.source; $("pClean").checked = p.clean; $("pCam").checked = p.cam; $("pCamPos").value = p.camPos; $("pCamSize").value = p.camSize;
+    $("pCountdown").value = p.countdown; $("pMbps").value = p.mbps; $("pPrefix").value = p.prefix; $("pFolder").value = p.folder; $("pSfx").checked = p.sfx;
+    $("folderHint").textContent = "Takes are saved in: " + (meta.recordings || "recordings/") + " — a relative folder is inside the project.";
+    fillDevices();
+    showTab(tab || "prompter");
+    $("dlgPrefs").showModal();
+  }
+  function showTab(t) {
+    document.querySelectorAll("#dlgPrefs .tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === t));
+    document.querySelectorAll("#dlgPrefs [data-pane]").forEach((s) => { s.hidden = s.dataset.pane !== t; });
+  }
+  document.querySelectorAll("#dlgPrefs .tabs button").forEach((b) => { b.onclick = () => showTab(b.dataset.tab); });
+  $("prefsSave").onclick = (ev) => {
+    ev.preventDefault();
+    const n = (id, d) => (Number.isFinite(parseFloat($(id).value)) ? parseFloat($(id).value) : d);
+    Object.assign(prefs, {
+      fs: n("pFs", 52), mirror: $("pMirror").checked, nextLine: $("pNextLine").checked, thumb: $("pThumb").checked, layout: $("pLayout").value, split: n("pSplit", 38),
+      font: $("pFont").value, lh: n("pLh", 1.32), fg: $("pFg").value, bg: $("pBg").value, acc: $("pAcc").value,
+      keys: { next: $("kNext").value, prev: $("kPrev").value, blank: $("kBlank").value, record: $("kRecord").value || "r, R", pause: $("kPause").value || "k, K, Pause" },
+      source: $("pSource").value, mic: $("pMic").value, clean: $("pClean").checked, cam: $("pCam").checked, camDev: $("pCamDev").value, camPos: $("pCamPos").value, camSize: n("pCamSize", 22),
+      countdown: Math.round(n("pCountdown", 3)), mbps: n("pMbps", 12), prefix: $("pPrefix").value || "take", folder: $("pFolder").value.trim(), sfx: $("pSfx").checked,
+    });
+    save(); $("dlgPrefs").close(); setStatus("Preferences saved");
+  };
+  $("prefsReset").onclick = () => { prefs = JSON.parse(JSON.stringify(DEFAULTS)); save(); $("dlgPrefs").close(); openPrefs(); };
+
+  function help() {
+    const rows = [
+      ["→ Space PageDown ↓ Enter", "Next beat (stage + prompter, one key)"], ["← PageUp ↑ Backspace", "Previous beat"],
+      ["12 then Enter (or G)", "Jump to beat 12"], ["Home / End", "First / last beat"], ["B or .", "Blank stage (toggle)"],
+      ["R", "Record: start (after the countdown) / stop · during the countdown: cancel"], ["K or Pause", "Pause / resume the recording"],
+      ["M", "Mirror prompter"], ["+ / −", "Prompter text size"], ["T", "Next-beat thumbnail"], ["F", "Stage only (record view) ↔ your layout"],
+      ["L", "Beat list / jump"], ["Ctrl + ,", "Preferences"], ["?", "This help"], ["Esc", "Close menu / dialog"],
+      ["Click the prompter text", "Right half = next, left half = back (phone friendly)"], ["Click the timer", "Reset timer"],
+    ];
+    $("helpBody").innerHTML = '<div class="help-grid">' + rows.map(([k, v]) => `<div>${k.split(" ").map((x) => (/^(or|then|half|the|prompter|text|timer|Click|\(or|G\))$/.test(x) ? x : `<kbd>${esc(x)}</kbd>`)).join(" ")}</div><div>${esc(v)}</div>`).join("") + "</div>" +
+      '<p class="hint">Custom keys: File → Preferences → Keys. The /prompter page (phone) and /stage window use the same keys.</p>';
+    $("dlgHelp").showModal();
+  }
+  function workflow() {
+    list("How to record a video here", `<ol>
+      <li><b>Edit → Lint deck</b> — must say 0 errors.</li>
+      <li><b>Record → Devices…</b> pick your microphone (and webcam if you want picture-in-picture). <b>Record → Test microphone</b>: speak, the bar should reach the yellow.</li>
+      <li>Press <kbd>R</kbd> (or the red Record button). Chrome/Edge asks to share <b>this tab</b> — choose it and click Share. After 3-2-1 you are recording the stage at 1920×1080 + your voice.</li>
+      <li>Read the prompter; press <kbd>→</kbd> / <kbd>Space</kbd> / <kbd>PageDown</kbd> (or a clicker) once per beat. <kbd>K</kbd> pauses.</li>
+      <li>Press <kbd>R</kbd> to stop. The take is saved in the project's <code>recordings/</code> folder with a beat-timing file.</li>
+      <li><b>Export → Finish last take → MP4</b> (or "slides re-rendered crisp" for pixel-perfect slides under your recorded voice).</li></ol>
+      <p class="hint">Tip: View → Stage only (F) makes the stage fill the window while recording — sharper capture. Put the prompter on your phone (View → Prompter on your phone).</p>`);
+  }
+  function list(title, html) { $("listTitle").textContent = title; $("listBody").innerHTML = html; $("dlgList").showModal(); }
+
+  function beatsDlg() {
+    const render = (q) => {
+      q = (q || "").toLowerCase();
+      $("beatList").innerHTML = beats.filter((b) => !q || (b.say + " " + b.template + " " + b.chapter).toLowerCase().includes(q))
+        .map((b) => `<li data-n="${b.num}" class="${state && b.num === state.beat ? "cur" : ""}"><b>${b.num}</b><i>${esc(b.template || "")}</i><span>${esc(b.say || "(visual beat)")}</span></li>`).join("");
+    };
+    render(""); $("beatSearch").value = "";
+    $("beatSearch").oninput = () => render($("beatSearch").value);
+    $("dlgBeats").showModal();
+    const cur = $("beatList").querySelector(".cur"); if (cur) cur.scrollIntoView({ block: "center" });
+  }
+  $("beatList").addEventListener("click", (ev) => { const li = ev.target.closest("li"); if (li) { live.go("goto", +li.dataset.n); $("dlgBeats").close(); } });
+  function markBeatList() { if ($("dlgBeats").open) $("beatList").querySelectorAll("li").forEach((li) => li.classList.toggle("cur", state && +li.dataset.n === state.beat)); }
+
+  async function runTool(tool, recording) {
+    $("outTitle").textContent = "Running: " + tool + (recording ? " " + recording : ""); $("outBody").textContent = "…"; $("outLinks").innerHTML = "";
+    $("dlgOut").showModal();
+    try {
+      const r = await fetch("/live/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tool, recording }) });
+      const j = await r.json(); if (!j.ok) throw new Error(j.error);
+      for (;;) {
+        await new Promise((res) => setTimeout(res, 700));
+        const s = await (await fetch("/live/run/" + j.job)).json();
+        $("outBody").textContent = s.output || "…"; $("outBody").scrollTop = 1e9;
+        if (s.status !== "running") {
+          $("outTitle").textContent = `${tool}: ${s.status === "done" ? "✓ done" : "✗ failed (exit " + s.code + ")"}`;
+          const links = { stills: [["contact-sheet.png", "/project/contact-sheet.png"], ["slides.pdf", "/project/slides.pdf"]], cues: [["cue sheet", "/project/out/reel-01-" + String(meta.total).padStart(2, "0") + ".cues.txt"]], build: [["steps.json", "/project/out/steps.json"], ["prompter.html", "/project/out/prompter.html"]] }[tool];
+          if (links) $("outLinks").innerHTML = links.map(([n, h]) => `<a href="${h}" target="_blank">${n}</a>`).join(" · ");
+          if (/^finish/.test(tool) && s.status === "done") $("outLinks").innerHTML = `<a href="/recordings/${encodeURIComponent(recording.replace(/\.webm$/, ".mp4"))}" target="_blank">open the MP4</a>`;
+          return s;
+        }
+      }
+    } catch (e) { $("outBody").textContent = "✗ " + e.message; return null; }
+  }
+  async function recordings() {
+    const j = await (await fetch("/live/recordings")).json();
+    const rows = j.recordings.map((r) => `<div class="rec-row"><span class="nm"><a href="/recordings/${encodeURIComponent(r.name)}" target="_blank">${esc(r.name)}</a> · ${(r.bytes / 1e6).toFixed(1)} MB${r.sidecar ? " · beats ✓" : ""}${r.mp4 ? " · mp4 ✓" : ""}</span>
+      ${r.name.endsWith(".webm") ? `<button type="button" class="btn" data-fin="finish" data-rec="${esc(r.name)}">→ MP4</button>${r.sidecar ? `<button type="button" class="btn" data-fin="finish_rerender" data-rec="${esc(r.name)}">→ MP4 crisp slides</button>` : ""}` : ""}</div>`).join("");
+    list("Recordings", `<p class="hint">Folder: ${esc(j.folder)}</p>` + (rows || "<p>No takes yet — press R.</p>"));
+    $("listBody").querySelectorAll("[data-fin]").forEach((b) => { b.onclick = () => { $("dlgList").close(); runTool(b.dataset.fin, b.dataset.rec); }; });
+  }
+  async function finishLast(tool) {
+    let name = window.studio.lastTake && window.studio.lastTake.name;
+    if (!name) { const j = await (await fetch("/live/recordings")).json(); const r = j.recordings.find((x) => x.name.endsWith(".webm")); name = r && r.name; }
+    if (!name) { setStatus("No recording yet — press R to record a take first", true); return; }
+    runTool(tool, name);
+  }
+  async function openProject() {
+    const j = await (await fetch("/live/projects")).json();
+    list("Open project", j.projects.map((p) => `<div class="rec-row"><span class="nm">${p.current ? "▸ " : ""}${esc(p.name)}</span>${p.current ? "<i>open</i>" : `<button type="button" class="btn" data-open="${esc(p.name)}">Open</button>`}</div>`).join("") +
+      '<p class="hint">Projects next to this one (videos/). New ones: File → New video from Master-Prompt package.</p>');
+    $("listBody").querySelectorAll("[data-open]").forEach((b) => { b.onclick = async () => {
+      const r = await (await fetch("/live/open", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: b.dataset.open }) })).json();
+      if (r.ok) location.reload(); else setStatus(r.error, true);
+    }; });
+  }
+  $("newGo").onclick = async () => {
+    const r = await (await fetch("/quest/ingest", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: $("newName").value || "new-video", text: $("newText").value, force: $("newForce").checked }) })).json();
+    $("dlgNew").close();
+    if (r.ok) { setStatus("Created " + (r.dir || r.yaml || $("newName").value) + " — File → Open project to switch to it"); } else setStatus("New video: " + r.error, true);
+  };
+  async function copyPrompt() {
+    try { const t = await (await fetch("/quest/prompt")).text(); await navigator.clipboard.writeText(t); setStatus(`Master prompt copied (${t.length.toLocaleString()} characters) — paste it into Gemini`); }
+    catch (e) { setStatus("Copy failed (" + e.message + ") — open Create → Creator Quest and use its Copy button", true); }
+  }
+  async function checkImages() {
+    try { const j = await (await fetch("/quest/images")).json(); list("Images", `<p>${j.expected - j.missing.length}/${j.expected} placed</p><pre>${j.missing.map((m) => "✗ img/" + esc(m)).join("\n") || "✓ every image is in place"}</pre>`); }
+    catch (e) { setStatus("Images: " + e.message, true); }
+  }
+  function phone() {
+    const u = `http://${meta.lan || location.hostname}:${location.port}/prompter`;
+    list("Prompter on your phone", `<p>Same Wi-Fi, open:</p><p style="font-size:22px"><a href="${u}" target="_blank">${esc(u)}</a></p><p class="hint">It follows this studio beat for beat; tap right/left half = next/back. M = mirror.</p>`);
+  }
+
+  // ---------------------------------------------------------------- menus
+  const menus = [...document.querySelectorAll(".menu")];
+  const closeMenus = () => menus.forEach((m) => m.classList.remove("open"));
+  menus.forEach((m) => {
+    const top = m.querySelector(".mtop");
+    top.addEventListener("click", (ev) => { ev.stopPropagation(); const was = m.classList.contains("open"); closeMenus(); if (!was) m.classList.add("open"); });
+    top.addEventListener("mouseenter", () => { if (menus.some((x) => x.classList.contains("open")) && !m.classList.contains("open")) { closeMenus(); m.classList.add("open"); } });
+  });
+  document.addEventListener("click", (ev) => { if (!ev.target.closest(".drop")) closeMenus(); });
+  const ACT = {
+    openProject, newFromPackage: () => $("dlgNew").showModal(), prefs: (b) => openPrefs(b && b.dataset.tab), copyPrompt, checkImages,
+    tool: (b) => runTool(b.dataset.tool), beats: beatsDlg, go: (b) => live && live.go(b.dataset.go), record: toggleRecord,
+    pause: () => rec && rec.togglePause(), testMic, recordings, finishLast: (b) => finishLast(b.dataset.tool), font: (b) => { prefs.fs = Math.max(20, Math.min(160, prefs.fs + +b.dataset.d)); save(); },
+    fullscreen: () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}),
+    open: (b) => window.open(b.dataset.href, "_blank"), download: (b) => { const a = document.createElement("a"); a.href = b.dataset.href; a.download = b.dataset.name || b.dataset.href.split("/").pop(); a.click(); },
+    phone, help, workflow,
+  };
+  window.studio.act = (name, el) => ACT[name](el);
+  document.querySelectorAll("[data-act]").forEach((b) => b.addEventListener("click", () => { closeMenus(); ACT[b.dataset.act](b); }));
+  document.querySelectorAll("input[name=mlayout]").forEach((i) => i.addEventListener("change", () => { prefs.layout = i.value; save(); }));
+  document.querySelectorAll("input[name=msrc]").forEach((i) => i.addEventListener("change", () => { prefs.source = i.value; save(); }));
+  $("mMirror").onchange = () => { prefs.mirror = $("mMirror").checked; save(); };
+  $("mThumb").onchange = () => { prefs.thumb = $("mThumb").checked; save(); };
+  $("mNextLine").onchange = () => { prefs.nextLine = $("mNextLine").checked; save(); };
+  $("mWebcam").onchange = () => { prefs.cam = $("mWebcam").checked; save(); };
+  $("bRecord").onclick = toggleRecord;
+  $("bPause").onclick = () => rec && rec.togglePause();
+  $("bNext").onclick = () => live && live.go("next");
+  $("bPrev").onclick = () => live && live.go("prev");
+  $("timer").onclick = () => live && live.go("reset_timer");
+  $("read").addEventListener("click", (ev) => live && live.go(ev.clientX > $("read").getBoundingClientRect().left + $("read").clientWidth / 2 ? "next" : "prev"));
+  document.addEventListener("khordegir-live-digits", (ev) => { $("jumpBuf").hidden = !ev.detail; $("jumpBuf").textContent = "→ beat " + ev.detail; });
+
+  let lastLayout = null;
+  window.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") { closeMenus(); return; }
+    const tag = (ev.target && ev.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || document.querySelector("dialog[open]")) return;
+    if ((ev.ctrlKey || ev.metaKey) && ev.key === ",") { ev.preventDefault(); openPrefs(); return; }
+    if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    let hit = true;
+    if (keyIs(ev, "record")) { if (!ev.repeat) toggleRecord(); }
+    else if (keyIs(ev, "pause")) { if (rec) rec.togglePause(); }
+    else if (ev.key === "m" || ev.key === "M") { prefs.mirror = !prefs.mirror; save(); }
+    else if (ev.key === "+" || ev.key === "=") { prefs.fs = Math.min(160, prefs.fs + 6); save(); }
+    else if (ev.key === "-" || ev.key === "_") { prefs.fs = Math.max(20, prefs.fs - 6); save(); }
+    else if (ev.key === "t" || ev.key === "T") { prefs.thumb = !prefs.thumb; save(); }
+    else if (ev.key === "f" || ev.key === "F") { if (prefs.layout === "stage") { prefs.layout = lastLayout && lastLayout !== "stage" ? lastLayout : "side"; } else { lastLayout = prefs.layout; prefs.layout = "stage"; } save(false); }
+    else if (ev.key === "l" || ev.key === "L") beatsDlg();
+    else if (ev.key === "?") help();
+    else hit = false;
+    if (hit) ev.preventDefault(); // stops live-sync from also acting on a re-bound key
+  }, true);
+
+  // ---------------------------------------------------------------- boot
+  async function boot() {
+    try {
+      const sp = await (await fetch("/live/prefs")).json();
+      if (sp && Object.keys(sp).length && !localStorage.getItem(LS)) { prefs = Object.assign({}, DEFAULTS, sp, { keys: Object.assign({}, DEFAULTS.keys, sp.keys || {}) }); save(false); }
+    } catch (_) {}
+    applyPrefs();
+    const data = await (await fetch("/live/beats")).json();
+    beats = data.beats; meta = data.meta;
+    live = KhordegirLive.create(render);
+    window.studio.live = live;
+    window.studio.ready = true;
+  }
+  boot().catch((e) => setStatus("Studio failed to start: " + e.message, true));
+})();

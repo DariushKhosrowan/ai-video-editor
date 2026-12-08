@@ -164,6 +164,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_live.add_argument("project", help="Project directory containing video.yaml")
     p_live.add_argument("--host", default="0.0.0.0", help="Bind address (default 0.0.0.0 so a phone on the same Wi-Fi can open the prompter)")
     p_live.add_argument("--port", type=int, default=8765, help="Port (default 8765)")
+    p_fin = sub.add_parser("finish", help="Studio recording (.webm from /studio Record) -> MP4; --rerender re-renders the slides crisp on the take's beat timings + your recorded audio")
+    p_fin.add_argument("recording", help="recordings/<take>.webm (its <take>.beats.json sidecar sits next to it)")
+    p_fin.add_argument("-o", "--out", default=None, help="Output MP4 (default: next to the recording)")
+    p_fin.add_argument("--rerender", action="store_true", help="Re-render visuals crisp from the beat sidecar and lay the recorded audio under them")
+    p_fin.add_argument("--project", default=None, help="Project folder (default: read from the sidecar)")
+    p_fin.add_argument("--crf", type=int, default=18, help="x264 CRF (default 18)")
 
     for cmd_name in ("build", "render"):
         p_r = sub.add_parser(cmd_name, help="Build/render a video.yaml project across 16:9, 9:16, and/or 1:1 (render-farm ready)")
@@ -351,6 +357,13 @@ def main(argv: Optional[List[str]] = None) -> int:
             print("DIFF", e)
         print("golden: REPRODUCED" if not errs else f"golden: {len(errs)} difference(s)")
         return 0 if not errs else 1
+    if args.command == "finish":
+        from .finish import finish
+        res = finish(args.recording, out=args.out, rerender_slides=args.rerender, project=args.project, crf=args.crf)
+        print(f"✓ {res['out']}" + (f"  (beats {res['beats']})" if res.get("beats") else ""))
+        if res.get("note"):
+            print("  note:", res["note"])
+        return 0
     if args.command == "live":
         from .live import serve
         serve(args.project, host=args.host, port=args.port)

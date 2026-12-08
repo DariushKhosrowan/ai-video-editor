@@ -37,6 +37,22 @@ Rules
 - On-screen text ≤ 9 words; mark ONE key word with *stars*.
 - Last beat: end_screen.
 
+Retention storytelling (the script's job — the animation kit can't fix a flat script)
+1. Tension in the first 5 s: open on the consequence (the awkward silence, the stare, the cost), not the setup or the background.
+2. No hedging or qualifiers inside the hook (no "might", "some research suggests", "it depends") — move the nuance to the first chapter.
+3. "You" framing + a felt physical moment by second 20 (your throat tightens, your cheeks burn, the half-second before you answer).
+4. An explicit, TRUTHFUL payoff promise inside the hook that names the best later moment (e.g. "…and a famous 1950s experiment shows why") — only promise what the video really delivers.
+5. Don't spoil every answer in the hook: name the question and the payoff, keep the explanation for later.
+6. Open loop at the end of EVERY chapter: its last beat teases the next chapter's most surprising finding (a question, a cine_tease tag or "but…").
+7. Re-hook every ~60–90 s: a question, a twist tag (cine_tease), a "but wait" (cine_freeze) or a new chapter opener.
+8. Callback to the hook scene mid-video and again at the end (same people, same place, same words).
+9. Before the practical tips, tease the LAST tip ("…and the last one is the one nobody uses").
+10. End = payoff of the hook scene + one comment question + a next-episode open loop (chapter_map mode complete `next`, end_screen).
+11. Stats are payoffs, not decorations: place them where they answer a question you raised; quote the number exactly, with its direction and comparison (e.g. "people guessed 7.2 — it took 2.3").
+12. Silence beats: put "(pause)" right after the key refusal or the twist, so the line lands.
+- After the VIDEO.YAML block, output a short RETENTION MAP as one fenced ```retention block: one line per device, `mm:ss · beat N · device · what` (devices: hook-consequence, you-moment, payoff-promise, open-loop, re-hook, callback, last-tip-tease, payoff, comment-question, next-episode-loop, stat-payoff, silence), timestamps estimated at 150 words per minute.
+- Tag a beat with `retention: <device>` when it carries one. The studio's lint warns when the hook runs over 40 s, there is no payoff promise in the first 10 beats, a chapter ends without an open loop / question, or more than 90 s pass without a re-hook device.
+
 Output EXACTLY these sections, in this order, with these headings (the studio parses them):
 
 ## 1. ANGLE
@@ -66,6 +82,10 @@ slides:
     text: "Four friends. *One* table."
     sfx: [{type: glass-clink, word: table}]
 ```
+
+## 4b. RETENTION MAP
+One fenced block that starts with ```retention — one line per storytelling device, in order:
+`00:04 · beat 2 · hook-consequence · the stare after "I'm good"` (estimate at 150 words per minute).
 
 Components of `viral-v1` (use ONLY these; field names exactly; * = required):
 - `viral_podcast` — Full-bleed photo + short kinetic caption. The workhorse: ≥35% of beats. Fields: photo*, visual_look (pure-cinema|warm-essay|noir-doc|vibrant-hook), motion (zoom-in|zoom-out|pan-right|pan-left|drift-up|push-drift|static), font_style (viral-sans|cinema-impact|editorial-essay|documentary-clean), text, text_position (lower|center|upper-side), stat_value, stat_label.
@@ -102,6 +122,7 @@ Optional on ANY beat:
 - `source`: citation for any fact on screen
 - `align`: kinetic_text alignment Options: start, center.
 - `duration`: seconds (default from narration length)
+- `retention`: Optional tag naming the storytelling device this beat carries (payoff-promise, open-loop, re-hook, callback, last-tip-tease, payoff, comment-question, silence …). Not shown on screen; `khordegir lint` uses it for the retention checks.
 - `sfx` types: airhorn-lite, alert, bell-notify, boom, bubble, card, cash-ding, click-mech, countdown-beep, crickets, ding, dun-dun-dun, glitch-zap, paper-slide, paper-tear, pop, rimshot, riser-cinematic, shutter, sparkle-magic, stamp-thud, success-chord, sweep, swish, swoosh-reverse, typewriter-key, vine-boom, vinyl-stop, whoosh, whoosh-silk, whoosh-whip; cue-sheet foley: ambience-cafe, ambience-duck, ambience-return, ambience-fade, glass-clink, phone-tap, low-tone, near-silence, laugh-soft.
 
 Few-shot (real beats from a finished deck — copy the SHAPE, not the content):

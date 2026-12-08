@@ -33,12 +33,15 @@ def reel_duration(slide: Dict[str, Any]) -> float:
     return round(max(3.0, words / WPS + 0.45 + 1.4 * pauses), 2)
 
 
-def plan_reel(proj: Dict[str, Any], start: int = 1, end: Optional[int] = None) -> List[Dict[str, Any]]:
+def plan_reel(proj: Dict[str, Any], start: int = 1, end: Optional[int] = None,
+              durations: Optional[Dict[int, float]] = None) -> List[Dict[str, Any]]:
+    """``durations`` (beat → seconds) overrides the narration estimate — used by ``khordegir finish
+    --rerender`` to lay the crisp visuals on the beat timings of a studio recording."""
     slides = proj["slides"]
     end = min(len(slides), end or len(slides))
     out, t = [], 0.0
     for i in range(start, end + 1):
-        d = reel_duration(slides[i - 1])
+        d = round(float(durations[i]), 3) if durations and durations.get(i) else reel_duration(slides[i - 1])
         out.append({"index": i, "start": round(t, 3), "duration": d, "template": slides[i - 1].get("template")})
         t += d
     return out
@@ -63,9 +66,10 @@ def _payload(slide, total):
 
 def render_reel(project_dir, *, start: int = 1, end: Optional[int] = None, out: Optional[str] = None,
                 segments: Optional[str] = None, beat: Optional[int] = None, concat: bool = False,
-                fps: int = 30, crf: int = 21, cues_only: bool = False) -> Dict[str, Any]:
+                fps: int = 30, crf: int = 21, cues_only: bool = False,
+                durations: Optional[Dict[int, float]] = None) -> Dict[str, Any]:
     proj = load_project(project_dir, auto_lipsync=False)
-    plan = plan_reel(proj, start, end)
+    plan = plan_reel(proj, start, end, durations)
     total = len(proj["slides"])
     pdir = Path(proj["dir"])
     out_path = Path(out) if out else pdir / "out" / f"reel-{start:02d}-{plan[-1]['index']:02d}.mp4"

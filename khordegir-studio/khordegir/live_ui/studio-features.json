@@ -1,0 +1,260 @@
+{
+ "_doc": "Before/after feature inventory of the studio reorganisation (2026-12-08). Every feature that existed before (prompter page, stage page, Creator Quest, live CLI tools) must stay reachable in /studio. tests/test_studio_record.py asserts each `selector` exists and each `key` works; STUDIO-FEATURES.md is the human-readable copy.",
+ "features": [
+  {
+   "id": "next",
+   "before": "prompter: Next ▶ button; keys → Space PageDown ↓ Enter n",
+   "after": "big Next ▶ button; Edit menu; same keys",
+   "selector": "#bNext",
+   "key": "ArrowRight",
+   "prompter_ids": [
+    "bNext"
+   ]
+  },
+  {
+   "id": "prev",
+   "before": "prompter: ◀ Back button; keys ← PageUp ↑ Backspace p",
+   "after": "◀ button; Edit → Previous beat; same keys",
+   "selector": "[data-feature='edit.prev']",
+   "key": "ArrowLeft",
+   "prompter_ids": [
+    "bPrev"
+   ]
+  },
+  {
+   "id": "first_last",
+   "before": "keys Home / End",
+   "after": "Edit → First / Last beat; same keys",
+   "selector": "[data-feature='edit.first'],[data-feature='edit.last']",
+   "key": "End"
+  },
+  {
+   "id": "jump",
+   "before": "(none — server action only)",
+   "after": "Edit → Beat list / jump (L); type 12 + Enter",
+   "selector": "[data-feature='edit.jump']"
+  },
+  {
+   "id": "blank",
+   "before": "prompter: Blank (B) button; keys B .",
+   "after": "View → Blank stage; B / .",
+   "selector": "[data-feature='view.blank']",
+   "key": "b",
+   "prompter_ids": [
+    "bBlank"
+   ]
+  },
+  {
+   "id": "font",
+   "before": "prompter: A− / A+ buttons; keys − +",
+   "after": "View → text bigger / smaller; Preferences → Prompter; − +",
+   "selector": "[data-feature='view.font_up'],[data-feature='view.font_down']",
+   "key": "+",
+   "prompter_ids": [
+    "bMinus",
+    "bPlus"
+   ]
+  },
+  {
+   "id": "mirror",
+   "before": "prompter: Mirror (M); ?mirror=1",
+   "after": "View → Mirror prompter; Preferences; M",
+   "selector": "[data-feature='view.mirror']",
+   "key": "m",
+   "prompter_ids": [
+    "bMirror"
+   ]
+  },
+  {
+   "id": "thumbs",
+   "before": "prompter: Thumbs (T) — now + next stage thumbnails",
+   "after": "the main view IS the live stage; View → Next-beat thumbnail; T",
+   "selector": "[data-feature='view.next_thumb']",
+   "key": "t",
+   "prompter_ids": [
+    "bThumbs"
+   ]
+  },
+  {
+   "id": "next_line",
+   "before": "prompter: next beat's first line (always on)",
+   "after": "prompter panel; View → Next line preview",
+   "selector": "[data-feature='view.next_line']"
+  },
+  {
+   "id": "timer",
+   "before": "prompter: elapsed timer, click = reset",
+   "after": "menu bar timer (click = reset); Edit → Reset timer",
+   "selector": "#timer,[data-feature='edit.reset_timer']",
+   "prompter_ids": [
+    "timer"
+   ]
+  },
+  {
+   "id": "tap",
+   "before": "prompter: tap right/left half = next/back",
+   "after": "same on the studio prompter panel (and /prompter)",
+   "selector": "[data-feature='prompter.tap']",
+   "prompter_ids": [
+    "read"
+   ]
+  },
+  {
+   "id": "status",
+   "before": "prompter header: beat N/total, chapter, STAGE BLANK tag, connection dot",
+   "after": "menu bar right side",
+   "selector": "#beatNo,#chapter,#blankTag,#conn",
+   "prompter_ids": [
+    "beatNo",
+    "chapter",
+    "blankTag",
+    "conn"
+   ]
+  },
+  {
+   "id": "stage_page",
+   "before": "/stage (OBS Browser Source)",
+   "after": "unchanged; View → Pop-out stage window",
+   "selector": "[data-feature='view.popout_stage']"
+  },
+  {
+   "id": "prompter_page",
+   "before": "/prompter (2nd screen / phone)",
+   "after": "unchanged; View → Prompter page; View → Prompter on your phone (LAN URL)",
+   "selector": "[data-feature='view.prompter_page'],[data-feature='view.phone']"
+  },
+  {
+   "id": "quest",
+   "before": "/quest Creator Quest",
+   "after": "Create → Creator Quest",
+   "selector": "[data-feature='create.quest']"
+  },
+  {
+   "id": "copy_prompt",
+   "before": "Quest: Copy master prompt",
+   "after": "Create → Copy master prompt",
+   "selector": "[data-feature='create.copy_prompt']"
+  },
+  {
+   "id": "ingest",
+   "before": "Quest: Ingest package / + New video; CLI `khordegir new --from`",
+   "after": "File → New video from package; Create → Ingest package",
+   "selector": "[data-feature='file.new'],[data-feature='create.ingest']"
+  },
+  {
+   "id": "check_images",
+   "before": "Quest: Check images now; CLI `khordegir images`",
+   "after": "Create → Check images now / Images report",
+   "selector": "[data-feature='create.check_images'],[data-feature='create.images_report']"
+  },
+  {
+   "id": "export_quest",
+   "before": "Quest: Export quest.json",
+   "after": "File → Export quest.json",
+   "selector": "[data-feature='file.export_quest']"
+  },
+  {
+   "id": "lint",
+   "before": "CLI `khordegir lint`",
+   "after": "Edit → Lint deck",
+   "selector": "[data-feature='edit.lint']"
+  },
+  {
+   "id": "stills",
+   "before": "CLI `khordegir stills` (contact sheet + PDF)",
+   "after": "Export → Contact sheet + slides PDF",
+   "selector": "[data-feature='export.stills']"
+  },
+  {
+   "id": "cues",
+   "before": "CLI `khordegir reel --cues-only`",
+   "after": "Export → Sound-cue sheet + edit list",
+   "selector": "[data-feature='export.cues']"
+  },
+  {
+   "id": "build",
+   "before": "CLI `khordegir build`",
+   "after": "Export → Build slide clips + steps.json + prompter.html",
+   "selector": "[data-feature='export.build']"
+  },
+  {
+   "id": "golden",
+   "before": "CLI `khordegir golden`",
+   "after": "Export → Reproducibility check",
+   "selector": "[data-feature='export.golden']"
+  },
+  {
+   "id": "export_yaml",
+   "before": "(open the file)",
+   "after": "File → Export video.yaml / steps.json",
+   "selector": "[data-feature='file.export_yaml'],[data-feature='file.export_steps']"
+  },
+  {
+   "id": "open_project",
+   "before": "restart `khordegir live <other project>`",
+   "after": "File → Open project",
+   "selector": "[data-feature='file.open']"
+  },
+  {
+   "id": "record",
+   "before": "(OBS)",
+   "after": "big Record button; Record menu; R",
+   "selector": "#bRecord,[data-feature='record.toggle']"
+  },
+  {
+   "id": "pause",
+   "before": "(OBS)",
+   "after": "❚❚ button while recording; Record → Pause; K",
+   "selector": "[data-feature='record.pause']"
+  },
+  {
+   "id": "sources",
+   "before": "(OBS)",
+   "after": "Record → Source: tab / window / voice",
+   "selector": "[data-feature='record.source.tab'],[data-feature='record.source.window'],[data-feature='record.source.voice']"
+  },
+  {
+   "id": "webcam",
+   "before": "(OBS)",
+   "after": "Record → Webcam picture-in-picture; Preferences → Recording",
+   "selector": "[data-feature='record.webcam']"
+  },
+  {
+   "id": "mic",
+   "before": "(OBS)",
+   "after": "mic level meter; Record → Test microphone; Preferences → Recording (devices, countdown, folder)",
+   "selector": "#meter,[data-feature='record.test_mic'],[data-feature='record.devices']"
+  },
+  {
+   "id": "finish",
+   "before": "(OBS file)",
+   "after": "Export → Recordings… / Finish last take → MP4 (+ crisp re-render)",
+   "selector": "[data-feature='export.recordings'],[data-feature='export.finish_last'],[data-feature='export.rerender_last']"
+  },
+  {
+   "id": "layouts",
+   "before": "(fixed)",
+   "after": "View → 4 layouts; F = stage only",
+   "selector": "[data-feature='view.layout.side'],[data-feature='view.layout.stack'],[data-feature='view.layout.stage'],[data-feature='view.layout.prompter']"
+  },
+  {
+   "id": "fullscreen",
+   "before": "(browser F11)",
+   "after": "View → Full screen",
+   "selector": "[data-feature='view.fullscreen']"
+  },
+  {
+   "id": "prefs",
+   "before": "prompter: font size + mirror + thumbs in localStorage",
+   "after": "File → Preferences (Ctrl+,): fonts, colours, mirror, keys, mic/cam, countdown, folder — localStorage + <project>/studio-prefs.json",
+   "selector": "[data-feature='file.prefs']"
+  },
+  {
+   "id": "help",
+   "before": "prompter footer key hint",
+   "after": "Help → Keyboard shortcuts (?) / How to record",
+   "selector": "[data-feature='help.shortcuts'],[data-feature='help.workflow']",
+   "key": "?"
+  }
+ ]
+}
