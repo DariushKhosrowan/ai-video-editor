@@ -291,6 +291,68 @@ class Recorder:
         f.write_text(json.dumps(session, ensure_ascii=False, indent=1), encoding="utf-8")
         return {"file": str(f), "name": f.name}
 
+    # ---- timeline (choose a flag precisely): waveform peaks + beat events per part, and a seekable copy of the part
+    PEAKS_PER_SEC = 100
+
+    def _part(self, part: str) -> Path:
+        f = self.folder / Path(str(part or "")).name
+        if not part or not f.is_file() or f.suffix.lower() not in (".mp4", ".webm", ".m4a", ".wav"):
+            raise FileNotFoundError(f"no such part: {part!r}")
+        return f
+
+    def timeline_part(self, part: str) -> Dict[str, Any]:
+        """``{name, duration, peaks: [0..255 every 10 ms], events}`` for one recorded part, cached next to it in
+        ``recordings/.timeline/`` (rebuilt when the part changes)."""
+        from array import array
+        from .finish import _ffmpeg
+        f = self._part(part)
+        st = f.stat()
+        cache_dir = self.folder / ".timeline"; cache_dir.mkdir(exist_ok=True)
+        cache = cache_dir / (f.name + ".json")
+        stamp = f"{st.st_size}:{int(st.st_mtime)}"
+        if cache.is_file():
+            try:
+                c = json.loads(cache.read_text(encoding="utf-8"))
+                if c.get("stamp") == stamp:
+                    c["events"] = self._events(f)
+                    return c
+            except (ValueError, OSError):
+                pass
+        rate = 4000
+        r = subprocess.run([_ffmpeg(), "-v", "error", "-i", str(f), "-vn", "-ac", "1", "-ar", str(rate), "-f", "s16le", "pipe:1"],
+                           capture_output=True)
+        a = array("h"); a.frombytes(r.stdout[: len(r.stdout) // 2 * 2])
+        step = rate // self.PEAKS_PER_SEC
+        peaks = []
+        for i in range(0, len(a), step):
+            ch = a[i:i + step]
+            peaks.append(min(255, (max(max(ch), -min(ch)) * 255) // 32767) if ch else 0)
+        out = {"name": f.name, "stamp": stamp, "duration": round(len(a) / rate, 3), "pps": self.PEAKS_PER_SEC, "peaks": peaks}
+        cache.write_text(json.dumps(out), encoding="utf-8")
+        out["events"] = self._events(f)
+        return out
+
+    @staticmethod
+    def _events(f: Path) -> List[Dict[str, Any]]:
+        side = f.with_name(f.stem + ".beats.json")
+        try:
+            return json.loads(side.read_text(encoding="utf-8")).get("events", [])
+        except (OSError, ValueError):
+            return []
+
+    def seekable(self, part: str) -> Path:
+        """A copy of the part with a seek index (MediaRecorder files have none), remuxed once without re-encoding."""
+        from .finish import _ffmpeg
+        f = self._part(part)
+        out = self.folder / ".timeline" / f.name
+        out.parent.mkdir(exist_ok=True)
+        if not out.is_file() or out.stat().st_mtime < f.stat().st_mtime:
+            tmp = out.with_name("tmp-" + out.name)
+            args = ["-movflags", "+faststart"] if f.suffix.lower() in (".mp4", ".m4a") else []
+            subprocess.run([_ffmpeg(), "-v", "error", "-y", "-i", str(f), "-c", "copy", *args, str(tmp)], check=True, capture_output=True)
+            tmp.replace(out)
+        return out
+
     def preroll(self, part: str, t: float, n: float) -> bytes:
         """The last ``n`` seconds of a session part before ``t`` (voice only, AAC/MP4) — played before a retake so the
         new part picks up the same tone and pace."""
@@ -440,7 +502,38 @@ class LiveApp:
                 ctype = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
                 if ctype.startswith("text/") or ctype in ("application/javascript",):
                     ctype += "; charset=utf-8"
-                self._send(200, path.read_bytes(), ctype)
+                size = path.stat().st_size
+                m = re.match(r"bytes=(\d*)-(\d*)$", self.headers.get("Range", "") or "")
+                if not m or (not m.group(1) and not m.group(2)):
+                    if size <= 8 << 20:
+                        return self._send(200, path.read_bytes(), ctype, {"Accept-Ranges": "bytes"})
+                    a, b, code = 0, size - 1, 200
+                else:  # byte ranges, so <video> can seek inside long recordings
+                    if m.group(1):
+                        a = int(m.group(1)); b = min(size - 1, int(m.group(2))) if m.group(2) else size - 1
+                    else:
+                        a = max(0, size - int(m.group(2))); b = size - 1
+                    if a >= size or a > b:
+                        return self._send(416, b"", "text/plain", {"Content-Range": f"bytes */{size}"})
+                    code = 206
+                self.send_response(code)
+                self.send_header("Content-Type", ctype)
+                self.send_header("Content-Length", str(b - a + 1))
+                self.send_header("Accept-Ranges", "bytes")
+                self.send_header("Cache-Control", "no-store")
+                if code == 206:
+                    self.send_header("Content-Range", f"bytes {a}-{b}/{size}")
+                self.end_headers()
+                try:
+                    with path.open("rb") as fh:
+                        fh.seek(a); left = b - a + 1
+                        while left > 0:
+                            chunk = fh.read(min(1 << 20, left))
+                            if not chunk:
+                                break
+                            self.wfile.write(chunk); left -= len(chunk)
+                except (BrokenPipeError, ConnectionResetError):
+                    pass
 
             def do_OPTIONS(self):
                 self._send(204, b"", "text/plain", {"Access-Control-Allow-Methods": "GET, POST",
@@ -461,6 +554,14 @@ class LiveApp:
                     return self._json({"projects": app.projects()})
                 if p == "/live/session":
                     return self._json({"session": app.recorder.last_session()})
+                if p in ("/live/timeline", "/live/seekable"):
+                    qs = dict(x.split("=", 1) for x in url.query.split("&") if "=" in x)
+                    try:
+                        if p == "/live/timeline":
+                            return self._json(app.recorder.timeline_part(unquote(qs.get("part", ""))))
+                        return self._file(app.recorder.seekable(unquote(qs.get("part", ""))))
+                    except (FileNotFoundError, RuntimeError, subprocess.CalledProcessError) as e:
+                        return self._json({"ok": False, "error": str(e)}, 404)
                 if p == "/live/preroll":
                     qs = dict(x.split("=", 1) for x in url.query.split("&") if "=" in x)
                     try:
