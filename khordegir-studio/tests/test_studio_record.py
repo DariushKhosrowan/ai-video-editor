@@ -272,8 +272,101 @@ def test_studio_records_webm_and_beat_sidecar(source, tmp_path):
     assert errs == [], errs
     f = Path(take["file"])
     assert f.parent == proj.resolve() / "recordings" and f.stat().st_size > 1000
-    assert f.read_bytes()[:4] == b"\x1a\x45\xdf\xa3"  # EBML / WebM
+    head = f.read_bytes()[:12]
+    assert head[:4] == b"\x1a\x45\xdf\xa3" or head[4:8] == b"ftyp"  # WebM (EBML) or MP4 (Chrome 126+ records MP4 first)
     side = json.loads(Path(take["sidecar"]).read_text())
     assert [e["beat"] for e in side["events"]] == [1, 2, 3, 4]
     assert side["duration"] > 2 and len(side["pauses"]) == 1 and side["source"] == source
     assert all(b2["t"] > a["t"] for a, b2 in zip(side["events"], side["events"][1:]))
+
+
+# ------------------------------------------------------------------ flags: retake from a flag
+def test_session_plan_and_merged_sidecar():
+    from khordegir.finish import merge_sidecars, session_plan
+    sess = {"segments": [{"name": "a-p1.mp4", "duration": 6, "keep": 4}, {"name": "a-p2.mp4", "duration": 5, "keep": 0},
+                         {"name": "a-p3.mp4", "duration": 5, "keep": 2.5}, {"name": "a-p4.mp4", "duration": 4, "keep": None}]}
+    plan = session_plan(sess)
+    assert [p["name"] for p in plan] == ["a-p1.mp4", "a-p3.mp4", "a-p4.mp4"]  # a part retaken from its very start is dropped
+    assert [p["offset"] for p in plan] == [0.0, 4.0, 6.5]
+    side = lambda d: {"duration": d, "events": [{"t": 0, "beat": 1}, {"t": d / 2, "beat": 2}], "pauses": []}  # noqa: E731
+    m = merge_sidecars([(side(6), 4, 0.0), (side(5), 2.5, 4.0), (side(4), None, 6.5)])
+    assert [(e["t"], e["beat"]) for e in m["events"]] == [(0.0, 1), (3.0, 2), (4.0, 1), (6.5, 1), (8.5, 2)]
+    assert m["duration"] == 10.5
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="ffmpeg not installed")
+def test_finish_stitches_a_flagged_session(tmp_path):
+    import subprocess
+    from khordegir.finish import finish
+    for name, dur, col in (("s-p1.mp4", 6, "red"), ("s-p2.mp4", 5, "green")):
+        subprocess.run(["ffmpeg", "-y", "-f", "lavfi", "-i", f"color=c={col}:s=640x360:r=30:d={dur}", "-f", "lavfi", "-i", f"sine=d={dur}",
+                        "-c:v", "libx264", "-c:a", "aac", "-shortest", str(tmp_path / name)], check=True, capture_output=True)
+        (tmp_path / name.replace(".mp4", ".beats.json")).write_text(json.dumps({"duration": dur, "events": [{"t": 0, "beat": 1}]}))
+    (tmp_path / "s.session.json").write_text(json.dumps({"name": "s", "segments": [{"name": "s-p1.mp4", "duration": 6, "keep": 3.5},
+                                                                                {"name": "s-p2.mp4", "duration": 5, "keep": None}]}))
+    res = finish(str(tmp_path / "s.session.json"))
+    out = Path(res["out"])
+    assert out.name == "s-final.mp4" and res["parts"] == 2
+    dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(out)],
+                               capture_output=True, text=True).stdout)
+    assert abs(dur - 8.5) < 0.2
+    assert json.loads((tmp_path / "s-final.beats.json").read_text())["duration"] == 8.5
+
+
+def test_session_endpoints(tmp_path):
+    from khordegir.live import Recorder
+    r = Recorder(tmp_path / "recordings")
+    assert r.last_session() is None
+    r.save_session({"name": "take-1", "segments": [{"name": "take-1-p1.mp4", "duration": 3}], "flags": [{"seg": 0, "t": 2.0, "beat": 4}]})
+    assert r.last_session()["flags"][0]["beat"] == 4
+    with pytest.raises(ValueError):
+        r.save_session({"name": "../"})
+
+
+@needs_browser
+@needs_deck
+def test_studio_retake_from_flag(tmp_path):
+    """record → A (flag at beat 3) → more beats → R stop → R: continues from the flag (stage back on beat 3, the part
+    after the flag is cut) → A on the new part → stop → the session file holds 2 parts, the first cut at the flag."""
+    proj = tmp_path / DECK.name
+    shutil.copytree(DECK, proj, ignore=shutil.ignore_patterns("out", "exports", "golden", "recordings"))
+    app = LiveApp(proj)
+    srv, base = _serve(app)
+    errs, where = [], {"n": 0}
+    try:
+        with sync_playwright() as pw:
+            b = pw.chromium.launch(args=FAKE_MEDIA)
+            ctx = b.new_context(viewport={"width": 1600, "height": 900}, permissions=["microphone", "camera"])
+            pg = ctx.new_page(); _collect(pg, errs, "studio", where)
+            pg.add_init_script("localStorage.setItem('khordegir_studio_prefs', JSON.stringify({source: 'voice', countdown: 0, cam: false}))")
+            pg.goto(base + "/studio")
+            pg.wait_for_function("window.studio && studio.ready && studio.beat === 1", timeout=30000)
+            pg.keyboard.press("r"); pg.wait_for_function("!!window.studio.rec", timeout=20000)
+            for n in (2, 3):
+                time.sleep(0.7); pg.keyboard.press("ArrowRight"); pg.wait_for_function(f"studio.beat === {n}", timeout=10000)
+            time.sleep(0.8); pg.keyboard.press("a")  # good up to here (beat 3)
+            assert pg.evaluate("studio.session.flags.length") == 1
+            for n in (4, 5):
+                time.sleep(0.5); pg.keyboard.press("ArrowRight"); pg.wait_for_function(f"studio.beat === {n}", timeout=10000)
+            time.sleep(0.5); pg.keyboard.press("r"); pg.wait_for_function("window.studio.saved >= 1", timeout=30000)
+            assert "⚑1" in pg.inner_text("#recLabel")
+            pg.keyboard.press("r"); pg.wait_for_function("!!window.studio.rec", timeout=20000)
+            pg.wait_for_function("studio.beat === 3", timeout=10000)  # stage jumped back to the flag's beat
+            time.sleep(0.6); pg.keyboard.press("ArrowRight"); pg.wait_for_function("studio.beat === 4", timeout=10000)
+            time.sleep(0.6); pg.keyboard.press("a")
+            time.sleep(0.4); pg.keyboard.press("r"); pg.wait_for_function("window.studio.saved >= 2", timeout=30000)
+            sess = pg.evaluate("studio.session")
+            assert pg.locator("#flagBar .flag-chip").count() == 2
+            pg.locator("#flagBar .flag-chip").first.click()  # pick the first flag again
+            assert "⚑1" in pg.inner_text("#recLabel")
+            b.close()
+    finally:
+        srv.shutdown()
+    assert errs == [], errs
+    assert len(sess["segments"]) == 2 and len(sess["flags"]) == 2
+    f1 = sess["flags"][0]
+    assert sess["segments"][0]["keep"] == f1["t"] and f1["beat"] == 3 and sess["segments"][0]["duration"] > f1["t"]
+    disk = json.loads((proj / "recordings" / f"{sess['name']}.session.json").read_text())
+    assert len(disk["segments"]) == 2
+    side2 = json.loads((proj / "recordings" / (disk["segments"][1]["name"].rsplit(".", 1)[0] + ".beats.json")).read_text())
+    assert side2["events"][0]["beat"] == 3 and [e["beat"] for e in side2["events"]][-1] == 4
