@@ -218,6 +218,13 @@
    ]
   },
   {
+   "id": "timeline",
+   "before": "(new) — flags only at the moment you press A",
+   "after": "⏱ Timeline / Record → Timeline (T) / double-click a flag chip: video preview, waveform, labelled beats, flags; scrub, play (Space/J/K/L), frame step (←/→), beat (↑/↓) and pause (, .) jumps, zoom (+/−/0, Ctrl+wheel), snap to beats & pauses (Shift = free), Flag here (M/double-click), drag flags, Delete, Record from here (R)",
+   "selector": "#bTimeline,#dlgTimeline,#kTimeline,[data-feature='record.timeline']",
+   "key": "t"
+  },
+  {
    "id": "retake_beat",
    "before": "(new) — stop, delete, start over",
    "after": "Record → Retake this beat (X) / phone prompter ↺: stops and records again from the moment the current beat came on screen; optional retake countdown + pre-roll (Preferences → Flags & retakes)",

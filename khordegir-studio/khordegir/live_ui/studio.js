@@ -14,7 +14,7 @@
   const DEFAULTS = {
     fs: 52, mirror: false, nextLine: true, thumb: false, layout: "side", split: 38,
     font: "Inter, 'Segoe UI', Arial, sans-serif", lh: 1.32, fg: "#f4f1ea", bg: "#0b0b0d", acc: "#ffcc4d",
-    keys: { next: "", prev: "", blank: "", record: "r, R", pause: "k, K, Pause", flag: "a, A", flagPrev: "[", flagNext: "]", retake: "x, X" },
+    keys: { next: "", prev: "", blank: "", record: "r, R", pause: "k, K, Pause", flag: "a, A", flagPrev: "[", flagNext: "]", retake: "x, X", timeline: "t, T" },
     source: "tab", mic: "", clean: false, cam: false, camDev: "", camPos: "br", camSize: 22,
     countdown: 3, mbps: 12, prefix: "take", folder: "", sfx: false, flags: true,
     keepLive: true, autoFlag: false, retakeCountdown: 2, preroll: 0, levelWarn: true,
@@ -466,6 +466,17 @@
     if (pickedFlag === id) pickedFlag = null;
     saveSession();
   }
+  function openTimeline(at) {
+    if (!prefs.flags) { setStatus("Flags are off — turn them on in Record → Flags", true); return; }
+    if (window.KhordegirTimeline) window.KhordegirTimeline.open(at);
+  }
+  // the timeline (timeline.js) works on the session through this
+  window.studio.api = {
+    session: () => session, beats: () => beats, sortedFlags, flagAbs, flagNo, resumeFlag, makeFlag, deleteFlag, saveSession, setStatus,
+    pick: (id) => { pickedFlag = id; renderFlags(); },
+    recording: () => !!rec || !!window.studio.countingDown,
+    startRecording: () => startRecording(),
+  };
   function newSession() {
     if (rec || window.studio.countingDown) { setStatus("Stop the recording first", true); return; }
     if (session) { session.closed = true; saveSession(); }
@@ -493,6 +504,7 @@
     const bar = $("flagBar"), fl = sortedFlags(), cur = resumeFlag();
     bar.innerHTML = fl.map((f, i) => `<span class="flag-chip k-${f.kind || "flag"}${cur && f.id === cur.id ? " on" : ""}${f.id === newestFlag ? " fresh" : ""}" data-id="${f.id}" title="${f.kind === "auto" ? "Auto flag (beat change)" : f.kind === "beat" ? "Beat retake point" : "Flag"} · click: continue the next recording from here · ×: delete">${f.kind === "beat" ? "↺" : "⚑"}${i + 1} <b>${mmss(Math.floor(flagAbs(f)))}.${Math.floor((flagAbs(f) % 1) * 10)}</b> <i>beat ${f.beat}</i><button type="button" class="x" data-del="${f.id}" aria-label="delete flag">×</button></span>`).join("");
     bar.hidden = !fl.length || !prefs.flags;
+    $("bTimeline").disabled = !session || !session.segments.length || !!rec;
     newestFlag = null;
     if (cur) { const on = bar.querySelector(".flag-chip.on"); if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "nearest" }); }
     $("recFlags").textContent = prefs.flags && fl.length ? ` ⚑${fl.length}` : "";
@@ -523,7 +535,7 @@
     const p = prefs;
     $("pFs").value = p.fs; $("pMirror").checked = p.mirror; $("pNextLine").checked = p.nextLine; $("pThumb").checked = p.thumb; $("pLayout").value = p.layout; $("pSplit").value = p.split;
     $("pFont").value = p.font; $("pLh").value = p.lh; $("pFg").value = p.fg; $("pBg").value = p.bg; $("pAcc").value = p.acc;
-    $("kNext").value = p.keys.next; $("kPrev").value = p.keys.prev; $("kBlank").value = p.keys.blank; $("kRecord").value = p.keys.record; $("kPause").value = p.keys.pause; $("kFlag").value = p.keys.flag; $("kFlagPrev").value = p.keys.flagPrev; $("kFlagNext").value = p.keys.flagNext; $("pFlags").checked = !!p.flags; $("kRetake").value = p.keys.retake;
+    $("kNext").value = p.keys.next; $("kPrev").value = p.keys.prev; $("kBlank").value = p.keys.blank; $("kRecord").value = p.keys.record; $("kPause").value = p.keys.pause; $("kFlag").value = p.keys.flag; $("kFlagPrev").value = p.keys.flagPrev; $("kFlagNext").value = p.keys.flagNext; $("pFlags").checked = !!p.flags; $("kRetake").value = p.keys.retake; $("kTimeline").value = p.keys.timeline || "t, T";
     $("pKeepLive").checked = !!p.keepLive; $("pAutoFlag").checked = !!p.autoFlag; $("pRetakeCd").value = p.retakeCountdown; $("pPreroll").value = p.preroll; $("pLevelWarn").checked = !!p.levelWarn;
     $("pSource").value = p.source; $("pClean").checked = p.clean; $("pCam").checked = p.cam; $("pCamPos").value = p.camPos; $("pCamSize").value = p.camSize;
     $("pCountdown").value = p.countdown; $("pMbps").value = p.mbps; $("pPrefix").value = p.prefix; $("pFolder").value = p.folder; $("pSfx").checked = p.sfx;
@@ -543,7 +555,7 @@
     Object.assign(prefs, {
       fs: n("pFs", 52), mirror: $("pMirror").checked, nextLine: $("pNextLine").checked, thumb: $("pThumb").checked, layout: $("pLayout").value, split: n("pSplit", 38),
       font: $("pFont").value, lh: n("pLh", 1.32), fg: $("pFg").value, bg: $("pBg").value, acc: $("pAcc").value,
-      keys: { next: $("kNext").value, prev: $("kPrev").value, blank: $("kBlank").value, record: $("kRecord").value || "r, R", pause: $("kPause").value || "k, K, Pause", flag: $("kFlag").value || "a, A", flagPrev: $("kFlagPrev").value || "[", flagNext: $("kFlagNext").value || "]", retake: $("kRetake").value || "x, X" },
+      keys: { next: $("kNext").value, prev: $("kPrev").value, blank: $("kBlank").value, record: $("kRecord").value || "r, R", pause: $("kPause").value || "k, K, Pause", flag: $("kFlag").value || "a, A", flagPrev: $("kFlagPrev").value || "[", flagNext: $("kFlagNext").value || "]", retake: $("kRetake").value || "x, X", timeline: $("kTimeline").value || "t, T" },
       source: $("pSource").value, mic: $("pMic").value, clean: $("pClean").checked, cam: $("pCam").checked, camDev: $("pCamDev").value, camPos: $("pCamPos").value, camSize: n("pCamSize", 22),
       countdown: Math.round(n("pCountdown", 3)), mbps: n("pMbps", 12), prefix: $("pPrefix").value || "take", folder: $("pFolder").value.trim(), sfx: $("pSfx").checked, flags: $("pFlags").checked,
       keepLive: $("pKeepLive").checked, autoFlag: $("pAutoFlag").checked, retakeCountdown: Math.max(0, Math.round(n("pRetakeCd", 2))),
@@ -561,6 +573,7 @@
       ["R", "Record: start (after the countdown) / stop · during the countdown: cancel"], ["K or Pause", "Pause / resume the recording"],
       ["A", "Flag: everything so far is good. With flags set, R records on from the latest flag (Preferences → Recording → Flags turns this on/off)"],
       ["[ / ]", "Pick an earlier / later flag for the next Record (or click a flag chip)"],
+      ["T", "Timeline: scrub the session, see the waveform and beats, place or drag flags precisely, Record from here"],
       ["X", "Retake this beat: stop and record again from the moment the current beat came on screen"],
       ["M", "Mirror prompter"], ["+ / −", "Prompter text size"], ["T", "Next-beat thumbnail"], ["F", "Stage only (record view) ↔ your layout"],
       ["L", "Beat list / jump"], ["Ctrl + ,", "Preferences"], ["?", "This help"], ["Esc", "Close menu / dialog"],
@@ -679,7 +692,7 @@
   const ACT = {
     openProject, newFromPackage: () => $("dlgNew").showModal(), prefs: (b) => openPrefs(b && b.dataset.tab), copyPrompt, checkImages,
     tool: (b) => runTool(b.dataset.tool), beats: beatsDlg, go: (b) => live && live.go(b.dataset.go), record: toggleRecord,
-    pause: () => rec && rec.togglePause(), flag: addFlag, newSession, flagPrev: () => pickFlag(-1), flagNext: () => pickFlag(1), deleteLastFlag, retakeBeat, releaseDevices: () => (rec ? setStatus("Stop the recording first", true) : releaseDevices(false)),
+    pause: () => rec && rec.togglePause(), flag: addFlag, newSession, flagPrev: () => pickFlag(-1), flagNext: () => pickFlag(1), deleteLastFlag, retakeBeat, timeline: () => openTimeline(), releaseDevices: () => (rec ? setStatus("Stop the recording first", true) : releaseDevices(false)),
     toggleFlags: () => { prefs.flags = !prefs.flags; save(); setStatus(prefs.flags ? "Flags on — A marks a good point, R continues from it" : "Flags off — every Record is a fresh, separate take"); },
     finishSession: (b) => (rec ? setStatus("Stop the recording first", true) : session ? runTool(b.dataset.tool, session.name + ".session.json") : setStatus("No session yet — record, press A to flag, R to continue", true)), testMic, recordings, finishLast: (b) => finishLast(b.dataset.tool), font: (b) => { prefs.fs = Math.max(20, Math.min(160, prefs.fs + +b.dataset.d)); save(); },
     fullscreen: () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}),
@@ -698,10 +711,12 @@
   $("bRecord").onclick = toggleRecord;
   $("bPause").onclick = () => rec && rec.togglePause();
   $("bFlag").onclick = addFlag;
+  $("bTimeline").onclick = () => openTimeline();
   $("flagBar").addEventListener("click", (ev) => {
     const del = ev.target.closest("[data-del]");
     if (del) { ev.stopPropagation(); deleteFlag(del.dataset.del); return; }
     const chip = ev.target.closest(".flag-chip"); if (!chip || rec) return;
+    if (ev.detail === 2) { const f = session && session.flags.find((x) => x.id === chip.dataset.id); if (f) openTimeline(flagAbs(f)); return; }
     pickedFlag = pickedFlag === chip.dataset.id ? null : chip.dataset.id; renderFlags();
     const f = resumeFlag(); if (f) setStatus(`Next Record continues from ⚑${flagNo(f)} (${mmss(Math.floor(flagAbs(f)))} · beat ${f.beat})`);
   });
@@ -725,6 +740,7 @@
     else if (keyIs(ev, "pause")) { if (rec) rec.togglePause(); }
     else if (keyIs(ev, "flag")) { if (!ev.repeat) addFlag(); }
     else if (keyIs(ev, "retake")) { if (!ev.repeat) retakeBeat(); }
+    else if (prefs.flags && keyIs(ev, "timeline")) { if (!ev.repeat) openTimeline(); }
     else if (prefs.flags && keyIs(ev, "flagPrev")) pickFlag(-1);
     else if (prefs.flags && keyIs(ev, "flagNext")) pickFlag(1);
     else if (ev.key === "m" || ev.key === "M") { prefs.mirror = !prefs.mirror; save(); }

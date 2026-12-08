@@ -89,7 +89,7 @@
     if (!opts.noKeys) window.addEventListener("keydown", (ev) => {
       const tag = (ev.target && ev.target.tagName) || "";
       const typing = (tag === "INPUT" && !/^(checkbox|radio|button)$/i.test(ev.target.type || "")) || tag === "TEXTAREA" || tag === "SELECT";
-      if (typing || ev.defaultPrevented) return;
+      if (typing || ev.defaultPrevented || document.querySelector("dialog.timeline[open]")) return;
       if (!ev.ctrlKey && !ev.metaKey && !ev.altKey && /^[0-9]$/.test(ev.key)) {
         if (Date.now() - digitsAt > 2000) digits = "";
         digits = (digits + ev.key).slice(-3); digitsAt = Date.now();

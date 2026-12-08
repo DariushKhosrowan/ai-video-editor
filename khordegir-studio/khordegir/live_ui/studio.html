@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Khordegir studio</title>
-<script src="/live_ui/live-sync.js?v=20261208e"></script>
-<link rel="stylesheet" href="/live_ui/studio.css?v=20261208e">
+<script src="/live_ui/live-sync.js?v=20261208f"></script>
+<link rel="stylesheet" href="/live_ui/studio.css?v=20261208f">
 </head>
 <body class="layout-side">
 <!-- ============================== menu bar ============================== -->
@@ -48,6 +48,7 @@
       <hr>
       <label class="check" data-feature="record.flags_toggle"><input type="checkbox" id="mFlags"> Flags: retake from a good point</label>
       <button data-feature="record.flag" data-act="flag" class="needs-flags">Flag: good up to here (record on from it)<kbd>A</kbd></button>
+      <button data-feature="record.timeline" data-act="timeline" class="needs-flags">Timeline — choose a flag precisely…<kbd>T</kbd></button>
       <button data-feature="record.retake_beat" data-act="retakeBeat" class="needs-flags">Retake this beat (record again from its start)<kbd>X</kbd></button>
       <button data-feature="record.flag_prev" data-act="flagPrev" class="needs-flags">Pick earlier flag<kbd>[</kbd></button>
       <button data-feature="record.flag_next" data-act="flagNext" class="needs-flags">Pick later flag<kbd>]</kbd></button>
@@ -123,6 +124,7 @@
   <button id="bPrev" class="ctl" data-feature="controls.prev" title="Back (←)">◀</button>
   <button id="bRecord" class="ctl rec" data-feature="controls.record" title="Record (R)"><span class="dot"></span><span id="recLabel">Record</span></button>
   <button id="bPause" class="ctl" data-feature="controls.pause" title="Pause (K)" hidden>❚❚</button>
+  <button id="bTimeline" class="ctl tlbtn needs-flags" data-feature="controls.timeline" title="Timeline (T): choose a flag precisely" disabled>⏱ Timeline</button>
   <button id="bFlag" class="ctl flag" data-feature="controls.flag" title="Flag (A): everything so far is good — the next Record continues from here">⚑ Flag</button>
   <div id="flagBar" class="flag-bar" data-feature="controls.flags" hidden></div>
   <button id="bNext" class="ctl next" data-feature="controls.next" title="Next (→ / Space / PageDown)">Next ▶</button>
@@ -162,6 +164,7 @@
     <label>Pick earlier flag <input type="text" id="kFlagPrev" placeholder="["></label>
     <label>Pick later flag <input type="text" id="kFlagNext" placeholder="]"></label>
     <label>Retake this beat <input type="text" id="kRetake" placeholder="x"></label>
+    <label>Timeline <input type="text" id="kTimeline" placeholder="t"></label>
   </section>
   <section data-pane="recording" hidden>
     <label>Capture source <select id="pSource"><option value="tab">This tab — the stage, cropped (Chrome / Edge)</option><option value="window">Pick a window or screen</option><option value="voice">Voice + beat timings only (render slides later)</option></select></label>
@@ -201,6 +204,55 @@
   <label class="check"><input type="checkbox" id="newForce"> Overwrite an existing video.yaml</label>
   <menu><button value="cancel">Cancel</button><button id="newGo" type="button" class="primary">Create</button></menu></form></dialog>
 
-<script src="/live_ui/studio.js?v=20261208e"></script>
+
+<dialog id="dlgTimeline" class="timeline" data-feature="record.timeline_dialog" aria-label="Timeline">
+  <header class="tl-head">
+    <b id="tlTitle">Timeline</b>
+    <span class="tl-hint">Click or drag to scrub · drag a flag's head to move it · double-click = flag · Shift = no snapping · Ctrl+wheel = zoom</span>
+    <button type="button" id="tlClose" class="tl-x" title="Close (Esc)">×</button>
+  </header>
+  <div class="tl-top">
+    <video id="tlVideo" playsinline preload="auto"></video>
+    <div class="tl-info">
+      <div class="tl-tc"><span id="tlTime">00:00.00</span><small> / <span id="tlTotal">00:00.00</span></small></div>
+      <div class="tl-sub"><span id="tlWhere"></span> · <span id="tlFrame"></span></div>
+      <div class="tl-say" id="tlSay"></div>
+      <div class="tl-picked" id="tlPicked"></div>
+      <div class="tl-actions">
+        <button type="button" id="tlFlag" class="tl-flag" title="Flag at the playhead (M / A / Enter / double-click)">⚑ Flag here</button>
+        <button type="button" id="tlDel" title="Delete the flag at the playhead, else the chosen one (Delete)">Delete flag</button>
+        <button type="button" id="tlRecord" class="tl-rec" title="Flag here and record on from it, replacing everything after (R)">● Record from here</button>
+      </div>
+    </div>
+  </div>
+  <div class="tl-transport">
+    <button type="button" id="tlStart" title="Start (Home)">⇤</button>
+    <button type="button" id="tlPrevFlag" title="Previous flag ([)">⚑◀</button>
+    <button type="button" id="tlPrevBeat" title="Previous beat start (↑)">◀◀</button>
+    <button type="button" id="tlPrevPause" title="Previous pause (,)">⏸◀</button>
+    <button type="button" id="tlBack1" title="Back 1 s (Shift+←)">−1s</button>
+    <button type="button" id="tlBackF" title="Back 1 frame (←)">−1f</button>
+    <button type="button" id="tlPlay" class="tl-play" title="Play / pause (Space, K) · J back 2 s and play · L play">▶</button>
+    <button type="button" id="tlFwdF" title="Forward 1 frame (→)">+1f</button>
+    <button type="button" id="tlFwd1" title="Forward 1 s (Shift+→)">+1s</button>
+    <button type="button" id="tlNextPause" title="Next pause (.)">▶⏸</button>
+    <button type="button" id="tlNextBeat" title="Next beat start (↓)">▶▶</button>
+    <button type="button" id="tlNextFlag" title="Next flag (])">▶⚑</button>
+    <button type="button" id="tlEnd" title="End (End)">⇥</button>
+    <span class="tl-sep"></span>
+    <label class="tl-snap" title="Snap to beat starts (S toggles snapping)"><input type="checkbox" id="tlSnapBeats" checked> Snap beats</label>
+    <label class="tl-snap" title="Snap to pauses in your voice — the cleanest places to cut"><input type="checkbox" id="tlSnapPauses" checked> Snap pauses</label>
+    <span class="tl-sep"></span>
+    <button type="button" id="tlZoomOut" title="Zoom out (−)">−</button>
+    <input type="range" id="tlZoom" min="1.386" max="6.397" step="0.01" title="Zoom">
+    <button type="button" id="tlZoomIn" title="Zoom in (+)">+</button>
+    <button type="button" id="tlFit" title="Fit the whole session (0)">Fit</button>
+    <span class="tl-hover" id="tlHover"></span>
+  </div>
+  <div id="tlScroll" class="tl-scroll" tabindex="0"><canvas id="tlCanvas"></canvas><div id="tlSpacer" class="tl-spacer"></div></div>
+  <div id="tlLoading" class="tl-loading" hidden>Reading the waveform…</div>
+</dialog>
+<script src="/live_ui/studio.js?v=20261208f"></script>
+<script src="/live_ui/timeline.js?v=20261208f"></script>
 </body>
 </html>
