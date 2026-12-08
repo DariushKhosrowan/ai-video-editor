@@ -48,7 +48,9 @@ from .project import PKG_DIR, load_project
 LIVE_DIR = PKG_DIR / "live_ui"
 MASTER_PROMPT = Path(__file__).resolve().parent.parent / "MASTER-PROMPT.md"
 
-ACTIONS = ("next", "prev", "first", "last", "goto", "blank", "unblank", "reset_timer")
+ACTIONS = ("next", "prev", "first", "last", "goto", "blank", "unblank", "reset_timer", "flag", "retake")
+# "flag" / "retake" are recording cues (from a phone prompter, a clicker on the stage window …): they do not move the
+# beat; they bump ``cue`` so the /studio page that is recording sets a flag / retakes the current beat.
 
 
 class LiveState:
@@ -61,13 +63,14 @@ class LiveState:
         self.beat = 1          # 1-based
         self.blank = False
         self.seq = 0
+        self.cue = {"n": 0, "kind": ""}
         self.started_at = time.time()
         self._lock = threading.Lock()
         self._subs: List[queue.Queue] = []
 
     def snapshot(self) -> Dict[str, Any]:
         return {"beat": self.beat, "total": self.total, "blank": self.blank, "seq": self.seq,
-                "startedAt": self.started_at, "now": time.time()}
+                "startedAt": self.started_at, "now": time.time(), "cue": dict(self.cue)}
 
     def apply(self, action: str, beat: Optional[int] = None) -> Dict[str, Any]:
         action = str(action or "").lower()
@@ -94,7 +97,9 @@ class LiveState:
                 self.blank = False
             elif action == "reset_timer":
                 self.started_at = time.time()
-            changed = (self.beat, self.blank) != old or action == "reset_timer"
+            elif action in ("flag", "retake"):
+                self.cue = {"n": self.cue["n"] + 1, "kind": action}
+            changed = (self.beat, self.blank) != old or action in ("reset_timer", "flag", "retake")
             if changed:
                 self.seq += 1
             snap = self.snapshot()
@@ -286,6 +291,22 @@ class Recorder:
         f.write_text(json.dumps(session, ensure_ascii=False, indent=1), encoding="utf-8")
         return {"file": str(f), "name": f.name}
 
+    def preroll(self, part: str, t: float, n: float) -> bytes:
+        """The last ``n`` seconds of a session part before ``t`` (voice only, AAC/MP4) — played before a retake so the
+        new part picks up the same tone and pace."""
+        f = self.folder / Path(part).name
+        if not part or not f.is_file():
+            raise FileNotFoundError(f"no such part: {part!r}")
+        t, n = max(0.0, float(t)), max(0.5, min(15.0, float(n)))
+        start = max(0.0, t - n)
+        if t - start < 0.2:
+            raise ValueError("nothing before this point")
+        from .finish import _ffmpeg
+        r = subprocess.run([_ffmpeg(), "-v", "error", "-ss", f"{start:.3f}", "-i", str(f), "-t", f"{t - start:.3f}", "-vn",
+                            "-c:a", "aac", "-b:a", "128k", "-f", "mp4", "-movflags", "frag_keyframe+empty_moov", "pipe:1"],
+                           capture_output=True, check=True)
+        return r.stdout
+
     def last_session(self) -> Optional[Dict[str, Any]]:
         if not self.folder.is_dir():
             return None
@@ -440,6 +461,13 @@ class LiveApp:
                     return self._json({"projects": app.projects()})
                 if p == "/live/session":
                     return self._json({"session": app.recorder.last_session()})
+                if p == "/live/preroll":
+                    qs = dict(x.split("=", 1) for x in url.query.split("&") if "=" in x)
+                    try:
+                        data = app.recorder.preroll(unquote(qs.get("part", "")), float(qs.get("t", 0)), float(qs.get("n", 3)))
+                    except (ValueError, FileNotFoundError, RuntimeError, subprocess.CalledProcessError) as e:
+                        return self._json({"ok": False, "error": str(e)}, 404)
+                    return self._send(200, data, "audio/mp4")
                 if p == "/live/recordings":
                     return self._json({"folder": str(app.recorder.folder), "recordings": app.recordings()})
                 if p.startswith("/live/run/"):
