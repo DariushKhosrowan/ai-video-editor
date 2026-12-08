@@ -4,6 +4,9 @@
 
 ---
 
+> **Recording with your own teleprompter?** `python3 -m khordegir live videos/<name>` — stage for OBS + prompter on a 2nd screen/phone, one key (Right/PageDown) advances both. Steps: [README-fa.md](README-fa.md#record-live-with-your-own-teleprompter-khordegir-live--ضبط-زنده-با-تله‌پرامپتر-شخصی).
+
+
 ## ۱. نصب و باز کردن آسان با یک کلیک (Easy Install & 1-Click Open)
 
 ### نصب اولیه (فقط یک‌بار):

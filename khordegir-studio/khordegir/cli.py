@@ -136,6 +136,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_reel.add_argument("--crf", type=int, default=21, help="x264 CRF of the final reel (default 21)")
     p_reel.add_argument("--cues-only", action="store_true", help="No frames: write the reel cue sheet (<out>.cues.txt) + edit list (<out>.edl.json)")
 
+    p_live = sub.add_parser("live", help="Record live: studio stage (OBS) + your own teleprompter, synced by one keypress (Right/Space/PageDown)")
+    p_live.add_argument("project", help="Project directory containing video.yaml")
+    p_live.add_argument("--host", default="0.0.0.0", help="Bind address (default 0.0.0.0 so a phone on the same Wi-Fi can open the prompter)")
+    p_live.add_argument("--port", type=int, default=8765, help="Port (default 8765)")
+
     for cmd_name in ("build", "render"):
         p_r = sub.add_parser(cmd_name, help="Build/render a video.yaml project across 16:9, 9:16, and/or 1:1 (render-farm ready)")
         p_r.add_argument("project", help="Path to project directory containing video.yaml")
@@ -265,6 +270,11 @@ def main(argv: Optional[List[str]] = None) -> int:
                           beat=args.beat, concat=args.concat, crf=args.crf, cues_only=args.cues_only)
         total = sum(b["duration"] for b in res["plan"])
         print(f"reel: beats {res['plan'][0]['index']}–{res['plan'][-1]['index']} · {total:.1f}s -> {res['out']}" + (f" · cues {res['cues']}" if res.get("cues") else ""))
+        return 0
+
+    if args.command == "live":
+        from .live import serve
+        serve(args.project, host=args.host, port=args.port)
         return 0
 
     if args.command == "stills":

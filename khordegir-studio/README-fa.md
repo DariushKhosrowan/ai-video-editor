@@ -48,6 +48,24 @@ slides:
 5. خروجی در `videos/my-video/out/` است. برای کپی مستقیم در پوشه‌ی HarkStudio:
    `python3 -m khordegir build videos/my-video --copy-to ~/HarkStudio --copy mp4,png,steps,prompter`
 
+## Record live with your own teleprompter (`khordegir live`) · ضبط زنده با تله‌پرامپتر شخصی
+
+The studio stage (OBS) shows **only the visuals**; you read the narration on your **own** prompter
+(second monitor, phone or tablet). One key in either window moves both together.
+
+1. Start: `python3 -m khordegir live videos/english-convey-video1` (from `khordegir-studio/`). It prints:
+   `Stage  http://127.0.0.1:8765/stage` · `Prompter http://127.0.0.1:8765/prompter` · `Phone http://<LAN-IP>:8765/prompter`
+2. OBS → Sources → **+ Browser** → URL = the stage URL, 1920×1080, tick "Control audio via OBS" if you want the SFX.
+3. Open the prompter URL on your second screen (or the LAN URL on a phone/tablet on the same Wi-Fi).
+4. Press **Right / Space / PageDown** (or a presenter clicker) to go to the next beat; **Left / PageUp** = back,
+   **B** = blank the stage, **Home/End** = first/last. Works in either window (or tap Next/Back, or the right/left half of the text on a phone).
+5. Start recording in OBS and read. The prompter shows beat N/total, chapter, timer (click to reset), the next line
+   dimmed, now/next thumbnails; **M** mirror (glass prompter), **+/−** font size, **T** thumbnails on/off.
+
+Sync = Server-Sent Events from a tiny stdlib server (`khordegir/live.py`), with a BroadcastChannel relay between
+pages of the same browser. Narration comes from `video.yaml` (same `say` as `steps.json`); the static `prompter.html`
+from `build` still works. Port in use? `--port 9000`.
+
 ## قالب‌ها (۴۶ قالب آماده)
 فهرست کامل با تصویر و فیلدها: [`khordegir/gallery/GALLERY.md`](khordegir/gallery/GALLERY.md) — اسم‌ها:
 - **اصلی و پایه:** `title_card` `big_number` `image_text` `bar_chart` `bullet_list` `line_chart` `compare` `counter_grid` `quote` `section_break` `image_full` `three_cards` `chat` `timeline` `chart` (از فایل JSON) `layers` (طرح لایه‌ای JSON) `cam` `article_zoom` `icon_grid` `quote_photo` `stat_split` `mascot_talk`
