@@ -370,3 +370,132 @@ def test_studio_retake_from_flag(tmp_path):
     assert len(disk["segments"]) == 2
     side2 = json.loads((proj / "recordings" / (disk["segments"][1]["name"].rsplit(".", 1)[0] + ".beats.json")).read_text())
     assert side2["events"][0]["beat"] == 3 and [e["beat"] for e in side2["events"]][-1] == 4
+
+
+def test_live_state_recording_cues():
+    from khordegir.live import LiveState
+    st = LiveState(5)
+    st.apply("next")
+    s1 = st.apply("flag")
+    assert s1["beat"] == 2 and s1["cue"] == {"n": 1, "kind": "flag"}
+    s2 = st.apply("retake")
+    assert s2["cue"] == {"n": 2, "kind": "retake"} and s2["seq"] > s1["seq"]
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="ffmpeg not installed")
+def test_preroll_clip(tmp_path):
+    import subprocess
+    from khordegir.live import Recorder
+    r = Recorder(tmp_path / "recordings"); r.folder.mkdir(parents=True)
+    subprocess.run(["ffmpeg", "-y", "-f", "lavfi", "-i", "sine=d=6", "-c:a", "aac", str(r.folder / "t-p1.mp4")], check=True, capture_output=True)
+    data = r.preroll("t-p1.mp4", 5.0, 3)
+    clip = tmp_path / "pre.mp4"; clip.write_bytes(data)
+    dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(clip)],
+                               capture_output=True, text=True).stdout or 0)
+    assert 2.7 < dur < 3.3
+    with pytest.raises(FileNotFoundError):
+        r.preroll("../etc/passwd", 2, 2)
+
+
+@needs_browser
+@needs_deck
+def test_studio_retake_beat_keeps_share_and_cues_and_toggle(tmp_path):
+    """tab capture: X retakes the current beat without a second share prompt (devices kept live); a ⚑ cue from the
+    phone prompter sets a flag; with Flags switched off, R records plain separate takes and A does nothing."""
+    proj = tmp_path / DECK.name
+    shutil.copytree(DECK, proj, ignore=shutil.ignore_patterns("out", "exports", "golden", "recordings"))
+    app = LiveApp(proj)
+    srv, base = _serve(app)
+    errs, where = [], {"n": 0}
+    try:
+        with sync_playwright() as pw:
+            b = pw.chromium.launch(args=FAKE_MEDIA + ["--auto-select-tab-capture-source-by-title=studio"])
+            ctx = b.new_context(viewport={"width": 1600, "height": 900}, permissions=["microphone", "camera"])
+            pg = ctx.new_page(); _collect(pg, errs, "studio", where)
+            pg.add_init_script("""localStorage.setItem('khordegir_studio_prefs', JSON.stringify({source: 'tab', countdown: 0, retakeCountdown: 0, cam: false}));
+              window.__shares = 0; const gdm = navigator.mediaDevices.getDisplayMedia.bind(navigator.mediaDevices);
+              navigator.mediaDevices.getDisplayMedia = (o) => { window.__shares += 1; return gdm(o); };""")
+            pg.goto(base + "/studio")
+            pg.wait_for_function("window.studio && studio.ready && studio.beat === 1", timeout=30000)
+            pg.keyboard.press("r"); pg.wait_for_function("!!window.studio.rec", timeout=20000)
+            for n in (2, 3):
+                time.sleep(0.7); pg.keyboard.press("ArrowRight"); pg.wait_for_function(f"studio.beat === {n}", timeout=10000)
+            time.sleep(1.0)
+            _post(base + "/live/go", {"action": "flag"})  # ⚑ from the phone prompter
+            pg.wait_for_function("studio.session && studio.session.flags.length === 1", timeout=10000)
+            time.sleep(0.6); pg.keyboard.press("x")  # retake beat 3
+            pg.wait_for_function("window.studio.saved >= 1 && !!window.studio.rec && studio.session.segments.length === 2", timeout=30000)
+            assert pg.evaluate("studio.beat") == 3
+            time.sleep(0.8); pg.keyboard.press("r"); pg.wait_for_function("window.studio.saved >= 2", timeout=30000)
+            sess = pg.evaluate("studio.session"); shares = pg.evaluate("window.__shares")
+            # switch Flags off: no flag UI, A ignored, R = a fresh take
+            pg.click(".menu[data-menu=record] .mtop"); pg.click("[data-feature='record.flags_toggle']")
+            assert pg.evaluate("document.body.classList.contains('no-flags')") and not pg.locator("#bFlag").is_visible()
+            assert pg.inner_text("#recLabel") == "Record"
+            pg.keyboard.press("r"); pg.wait_for_function("!!window.studio.rec", timeout=20000)
+            time.sleep(0.8); pg.keyboard.press("a"); time.sleep(0.3); pg.keyboard.press("r")
+            pg.wait_for_function("window.studio.saved >= 3", timeout=30000)
+            assert pg.evaluate("studio.session") is None and "-p1" in pg.evaluate("studio.lastTake.name")
+            b.close()
+    finally:
+        srv.shutdown()
+    assert errs == [], errs
+    assert shares == 1, "the retake re-asked to share the tab"
+    first, second = sess["segments"]
+    beat_flag = [f for f in sess["flags"] if f["kind"] == "beat"][0]
+    assert beat_flag["beat"] == 3 and first["keep"] == beat_flag["t"] and first["duration"] > beat_flag["t"]
+    side2 = json.loads((proj / "recordings" / (second["name"].rsplit(".", 1)[0] + ".beats.json")).read_text())
+    assert side2["events"][0]["beat"] == 3
+
+
+@needs_browser
+@needs_deck
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="ffmpeg not installed")
+def test_studio_auto_flags_preroll_and_finish_session(tmp_path):
+    """auto flag on every beat → [ picks an earlier flag → R plays the pre-roll, then records on → Finish session
+    stitches part 1 (cut at the flag) + part 2 into one MP4 whose length is keep + part 2."""
+    import subprocess
+    proj = tmp_path / DECK.name
+    shutil.copytree(DECK, proj, ignore=shutil.ignore_patterns("out", "exports", "golden", "recordings"))
+    app = LiveApp(proj)
+    srv, base = _serve(app)
+    errs, where = [], {"n": 0}
+    try:
+        with sync_playwright() as pw:
+            b = pw.chromium.launch(args=FAKE_MEDIA + ["--auto-select-tab-capture-source-by-title=studio"])
+            ctx = b.new_context(viewport={"width": 1600, "height": 900}, permissions=["microphone", "camera"])
+            pg = ctx.new_page(); _collect(pg, errs, "studio", where)
+            pg.add_init_script("localStorage.setItem('khordegir_studio_prefs', JSON.stringify({source: 'tab', countdown: 0, cam: false, autoFlag: true, preroll: 1}))")
+            pg.goto(base + "/studio")
+            pg.wait_for_function("window.studio && studio.ready && studio.beat === 1", timeout=30000)
+            pg.keyboard.press("r"); pg.wait_for_function("!!window.studio.rec", timeout=20000)
+            for n in (2, 3, 4):
+                time.sleep(0.9); pg.keyboard.press("ArrowRight"); pg.wait_for_function(f"studio.beat === {n}", timeout=10000)
+            time.sleep(0.8); pg.keyboard.press("r"); pg.wait_for_function("window.studio.saved >= 1", timeout=30000)
+            assert pg.evaluate("studio.session.flags.length") == 3 and pg.locator("#flagBar .flag-chip.k-auto").count() == 3
+            pg.keyboard.press("["); assert "⚑2" in pg.inner_text("#recLabel")  # flag 2 = beat 3 came on screen
+            pg.keyboard.press("r")
+            pg.wait_for_function("document.getElementById('countdown').classList.contains('preroll')", timeout=15000)
+            pg.wait_for_function("!!window.studio.rec", timeout=20000)
+            assert pg.evaluate("studio.beat") == 3
+            time.sleep(1.5); pg.keyboard.press("r"); pg.wait_for_function("window.studio.saved >= 2", timeout=30000)
+            sess = pg.evaluate("studio.session")
+            b.close()
+        j = _post(base + "/live/run", {"tool": "finish", "recording": sess["name"] + ".session.json"})["job"]
+        for _ in range(200):
+            s = json.loads(_NOPROXY.open(base + f"/live/run/{j}").read())
+            if s["status"] != "running":
+                break
+            time.sleep(0.5)
+        assert s["status"] == "done", s["output"]
+    finally:
+        srv.shutdown()
+    assert errs == [], errs
+    first, second = sess["segments"]
+    assert first["keep"] is not None and first["keep"] < first["duration"] and len(sess["flags"]) == 2
+    out = proj / "recordings" / f"{sess['name']}-final.mp4"
+    dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(out)],
+                               capture_output=True, text=True).stdout)
+    assert abs(dur - (first["keep"] + second["duration"])) < 0.6, (dur, first, second)
+    merged = json.loads((proj / "recordings" / f"{sess['name']}-final.beats.json").read_text())
+    assert [e["beat"] for e in merged["events"]][:3] == [1, 2, 3] and len(merged["parts"]) == 2
