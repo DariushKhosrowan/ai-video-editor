@@ -132,9 +132,12 @@
   // ---------------------------------------------------------------- recorder
   let rec = null;
   function pickMime(hasVideo) {
-    const c = hasVideo ? ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"] : ["audio/webm;codecs=opus", "audio/webm"];
+    // MP4 first (Chrome/Edge 126+ record H.264/AAC natively); WebM only as fallback.
+    const c = hasVideo ? ["video/mp4;codecs=avc1.640028,mp4a.40.2", "video/mp4;codecs=avc1,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"]
+                       : ["audio/mp4;codecs=mp4a.40.2", "audio/mp4", "audio/webm;codecs=opus", "audio/webm"];
     return c.find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || "";
   }
+  function extFor(m) { return /mp4/.test(m || "") ? "mp4" : "webm"; }
   async function startRecording() {
     if (rec || window.studio.countingDown) return;
     const src = prefs.source;
@@ -233,7 +236,7 @@
     // server take (fallback: keep chunks for a browser download)
     let take = null;
     try {
-      const r = await fetch("/live/rec/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ext: "webm", name: stampName(), folder: prefs.folder }) });
+      const r = await fetch("/live/rec/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ext: extFor(mime), name: stampName(), folder: prefs.folder }) });
       const j = await r.json(); if (j.ok) take = j;
     } catch (_) { take = null; }
     const local = [];
@@ -272,10 +275,10 @@
         try { const r = await fetch(`/live/rec/stop?id=${take.id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sidecar }) }); result = await r.json(); } catch (_) { result = null; }
       }
       if (!take || uploadFailed || !result || !result.ok) {
-        const base = take ? take.name.replace(/\.webm$/, "") + (take && uploadFailed ? "-tail" : "") : stampName();
-        dl(new Blob(local, { type: rec.mime || "video/webm" }), base + ".webm");
+        const ext = "." + extFor(rec.mime); const base = take ? take.name.replace(/\.(webm|mp4)$/, "") + (take && uploadFailed ? "-tail" : "") : stampName();
+        dl(new Blob(local, { type: rec.mime || "video/webm" }), base + ext);
         dl(new Blob([JSON.stringify(sidecar, null, 1)], { type: "application/json" }), base + ".beats.json");
-        setStatus(`Saved by browser download: ${base}.webm + .beats.json (${(bytes / 1e6).toFixed(1)} MB)`);
+        setStatus(`Saved by browser download: ${base}${ext} + .beats.json (${(bytes / 1e6).toFixed(1)} MB)`);
       } else {
         setStatus(`Saved ${result.file} (${(result.bytes / 1e6).toFixed(1)} MB) + beat sidecar — Export → Finish last take → MP4`);
         window.studio.lastTake = { name: take.name, file: result.file, sidecar: result.sidecar, bytes: result.bytes };
@@ -400,7 +403,7 @@
           $("outTitle").textContent = `${tool}: ${s.status === "done" ? "✓ done" : "✗ failed (exit " + s.code + ")"}`;
           const links = { stills: [["contact-sheet.png", "/project/contact-sheet.png"], ["slides.pdf", "/project/slides.pdf"]], cues: [["cue sheet", "/project/out/reel-01-" + String(meta.total).padStart(2, "0") + ".cues.txt"]], build: [["steps.json", "/project/out/steps.json"], ["prompter.html", "/project/out/prompter.html"]] }[tool];
           if (links) $("outLinks").innerHTML = links.map(([n, h]) => `<a href="${h}" target="_blank">${n}</a>`).join(" · ");
-          if (/^finish/.test(tool) && s.status === "done") $("outLinks").innerHTML = `<a href="/recordings/${encodeURIComponent(recording.replace(/\.webm$/, ".mp4"))}" target="_blank">open the MP4</a>`;
+          if (/^finish/.test(tool) && s.status === "done") $("outLinks").innerHTML = `<a href="/recordings/${encodeURIComponent((/\.mp4$/.test(recording) ? recording.replace(/\.mp4$/, "-final.mp4") : recording.replace(/\.webm$/, ".mp4")))}" target="_blank">open the MP4</a>`;
           return s;
         }
       }
@@ -409,13 +412,13 @@
   async function recordings() {
     const j = await (await fetch("/live/recordings")).json();
     const rows = j.recordings.map((r) => `<div class="rec-row"><span class="nm"><a href="/recordings/${encodeURIComponent(r.name)}" target="_blank">${esc(r.name)}</a> · ${(r.bytes / 1e6).toFixed(1)} MB${r.sidecar ? " · beats ✓" : ""}${r.mp4 ? " · mp4 ✓" : ""}</span>
-      ${r.name.endsWith(".webm") ? `<button type="button" class="btn" data-fin="finish" data-rec="${esc(r.name)}">→ MP4</button>${r.sidecar ? `<button type="button" class="btn" data-fin="finish_rerender" data-rec="${esc(r.name)}">→ MP4 crisp slides</button>` : ""}` : ""}</div>`).join("");
+      ${/\.(webm|mp4)$/.test(r.name) ? `<button type="button" class="btn" data-fin="finish" data-rec="${esc(r.name)}">→ MP4</button>${r.sidecar ? `<button type="button" class="btn" data-fin="finish_rerender" data-rec="${esc(r.name)}">→ MP4 crisp slides</button>` : ""}` : ""}</div>`).join("");
     list("Recordings", `<p class="hint">Folder: ${esc(j.folder)}</p>` + (rows || "<p>No takes yet — press R.</p>"));
     $("listBody").querySelectorAll("[data-fin]").forEach((b) => { b.onclick = () => { $("dlgList").close(); runTool(b.dataset.fin, b.dataset.rec); }; });
   }
   async function finishLast(tool) {
     let name = window.studio.lastTake && window.studio.lastTake.name;
-    if (!name) { const j = await (await fetch("/live/recordings")).json(); const r = j.recordings.find((x) => x.name.endsWith(".webm")); name = r && r.name; }
+    if (!name) { const j = await (await fetch("/live/recordings")).json(); const r = j.recordings.find((x) => /\.(webm|mp4)$/.test(x.name)); name = r && r.name; }
     if (!name) { setStatus("No recording yet — press R to record a take first", true); return; }
     runTool(tool, name);
   }
