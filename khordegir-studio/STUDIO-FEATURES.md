@@ -1,0 +1,45 @@
+# Studio feature inventory — before / after the menu reorganisation (2026-12-08)
+
+`khordegir live <project>` → **http://127.0.0.1:8765/studio** is the one studio window: a minimal main view (stage + prompter +
+big **Record** and **Next**) and every other feature in the menu bar (File · Create · Edit · Record · Export · View · Help) or
+**Preferences** (Ctrl+,). Nothing was removed: `/stage`, `/prompter` and `/quest` still work exactly as before.
+`tests/test_studio_record.py` asserts every row below is still reachable (machine copy: `khordegir/live_ui/studio-features.json`).
+
+| ✓ | Feature | Before | After (where it lives now) |
+|---|---|---|---|
+| ☑ | next | prompter: Next ▶ button; keys → Space PageDown ↓ Enter n | big Next ▶ button; Edit menu; same keys |
+| ☑ | prev | prompter: ◀ Back button; keys ← PageUp ↑ Backspace p | ◀ button; Edit → Previous beat; same keys |
+| ☑ | first_last | keys Home / End | Edit → First / Last beat; same keys |
+| ☑ | jump | (none — server action only) | Edit → Beat list / jump (L); type 12 + Enter |
+| ☑ | blank | prompter: Blank (B) button; keys B . | View → Blank stage; B / . |
+| ☑ | font | prompter: A− / A+ buttons; keys − + | View → text bigger / smaller; Preferences → Prompter; − + |
+| ☑ | mirror | prompter: Mirror (M); ?mirror=1 | View → Mirror prompter; Preferences; M |
+| ☑ | thumbs | prompter: Thumbs (T) — now + next stage thumbnails | the main view IS the live stage; View → Next-beat thumbnail; T |
+| ☑ | next_line | prompter: next beat's first line (always on) | prompter panel; View → Next line preview |
+| ☑ | timer | prompter: elapsed timer, click = reset | menu bar timer (click = reset); Edit → Reset timer |
+| ☑ | tap | prompter: tap right/left half = next/back | same on the studio prompter panel (and /prompter) |
+| ☑ | status | prompter header: beat N/total, chapter, STAGE BLANK tag, connection dot | menu bar right side |
+| ☑ | stage_page | /stage (OBS Browser Source) | unchanged; View → Pop-out stage window |
+| ☑ | prompter_page | /prompter (2nd screen / phone) | unchanged; View → Prompter page; View → Prompter on your phone (LAN URL) |
+| ☑ | quest | /quest Creator Quest | Create → Creator Quest |
+| ☑ | copy_prompt | Quest: Copy master prompt | Create → Copy master prompt |
+| ☑ | ingest | Quest: Ingest package / + New video; CLI `khordegir new --from` | File → New video from package; Create → Ingest package |
+| ☑ | check_images | Quest: Check images now; CLI `khordegir images` | Create → Check images now / Images report |
+| ☑ | export_quest | Quest: Export quest.json | File → Export quest.json |
+| ☑ | lint | CLI `khordegir lint` | Edit → Lint deck |
+| ☑ | stills | CLI `khordegir stills` (contact sheet + PDF) | Export → Contact sheet + slides PDF |
+| ☑ | cues | CLI `khordegir reel --cues-only` | Export → Sound-cue sheet + edit list |
+| ☑ | build | CLI `khordegir build` | Export → Build slide clips + steps.json + prompter.html |
+| ☑ | golden | CLI `khordegir golden` | Export → Reproducibility check |
+| ☑ | export_yaml | (open the file) | File → Export video.yaml / steps.json |
+| ☑ | open_project | restart `khordegir live <other project>` | File → Open project |
+| ☑ | record | (OBS) | big Record button; Record menu; R |
+| ☑ | pause | (OBS) | ❚❚ button while recording; Record → Pause; K |
+| ☑ | sources | (OBS) | Record → Source: tab / window / voice |
+| ☑ | webcam | (OBS) | Record → Webcam picture-in-picture; Preferences → Recording |
+| ☑ | mic | (OBS) | mic level meter; Record → Test microphone; Preferences → Recording (devices, countdown, folder) |
+| ☑ | finish | (OBS file) | Export → Recordings… / Finish last take → MP4 (+ crisp re-render) |
+| ☑ | layouts | (fixed) | View → 4 layouts; F = stage only |
+| ☑ | fullscreen | (browser F11) | View → Full screen |
+| ☑ | prefs | prompter: font size + mirror + thumbs in localStorage | File → Preferences (Ctrl+,): fonts, colours, mirror, keys, mic/cam, countdown, folder — localStorage + <project>/studio-prefs.json |
+| ☑ | help | prompter footer key hint | Help → Keyboard shortcuts (?) / How to record |

@@ -2794,6 +2794,10 @@
   "duration": {
    "type": "number",
    "help": "seconds (default from narration length)"
+  },
+  "retention": {
+   "type": "text",
+   "help": "Optional tag naming the storytelling device this beat carries (payoff-promise, open-loop, re-hook, callback, last-tip-tease, payoff, comment-question, silence …). Not shown on screen; `khordegir lint` uses it for the retention checks."
   }
  },
  "sfx": {

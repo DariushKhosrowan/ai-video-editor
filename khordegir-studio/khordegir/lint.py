@@ -27,6 +27,8 @@ COMMON_KEYS = frozenset({
     "cine_slam", "cine_tease", "chapter_total",
     # viral-v1 devices (stage/cine.js) + style kit
     "cine_tease_pos", "cine_freeze", "cine_subscribe", "progress_chip",
+    # retention storytelling tag (catalog.lint_retention; never rendered)
+    "retention",
 })
 CINE_TRANSITIONS = frozenset({"none", "cut", "match", "whip", "zoom", "mask", "leak", "burn", "glitch", "carry", "dim"})
 

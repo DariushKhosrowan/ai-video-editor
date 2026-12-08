@@ -11,6 +11,14 @@ A tiny stdlib HTTP server (no extra deps) serves two pages and one shared "curre
                     the next beat's first line dimmed, beat N/total, chapter, elapsed timer, now/next
                     thumbnails, mirror toggle, font size ±. Works on a 2nd monitor or a phone on the same Wi-Fi.
 
+* ``/studio``    — record inside the studio (no OBS): the stage full-size + the prompter + one big Record button.
+                    Captures the stage (this tab, cropped to the stage, 1920×1080) + your microphone (+ optional
+                    webcam picture-in-picture) with MediaRecorder, 3-2-1 countdown, R = start/stop, pause, mic meter,
+                    device pickers; streams the .webm into ``<project>/recordings/`` (fallback: browser download) and
+                    writes ``<take>.beats.json`` (when each beat advanced). ``khordegir finish <take>.webm`` → MP4.
+                    Every studio feature lives in its menu bar (File · Create · Edit · Record · Export · View · Help)
+                    and the Preferences dialog (saved in the browser and in ``<project>/studio-prefs.json``).
+
 Sync: every page subscribes to ``/live/events`` (Server-Sent Events) and posts keys to ``/live/go``.
 Pages opened in the same browser also relay over ``BroadcastChannel`` so they stay in lock-step even if
 the server hiccups. Right / Space / PageDown / ↓ = next · Left / PageUp / ↑ / Backspace = back ·
@@ -22,9 +30,14 @@ from __future__ import annotations
 import json
 import mimetypes
 import queue
+import re
 import socket
+import subprocess
+import sys
 import threading
 import time
+import uuid
+from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -168,8 +181,105 @@ def lan_ip() -> str:
         s.close()
 
 
+PREFS_FILE = "studio-prefs.json"
+# Studio menu tools: id -> (label, khordegir CLI args; {p} = project dir, {r} = recording path)
+TOOLS: Dict[str, List[str]] = {
+    "lint": ["lint", "{p}"],
+    "images": ["images", "{p}"],
+    "stills": ["stills", "{p}"],
+    "build": ["build", "{p}"],
+    "cues": ["reel", "{p}", "--cues-only"],
+    "golden": ["golden", "{p}", "--no-browser"],
+    "finish": ["finish", "{r}"],
+    "finish_rerender": ["finish", "{r}", "--rerender"],
+}
+
+
+class Jobs:
+    """Background `python -m khordegir …` runs started from the studio menus (lint, stills/PDF, finish …)."""
+
+    def __init__(self) -> None:
+        self.jobs: Dict[str, Dict[str, Any]] = {}
+        self._lock = threading.Lock()
+
+    def start(self, args: List[str], cwd: Path) -> str:
+        jid = uuid.uuid4().hex[:10]
+        job: Dict[str, Any] = {"id": jid, "args": args, "status": "running", "output": "", "code": None, "started": time.time()}
+        with self._lock:
+            self.jobs[jid] = job
+
+        def run() -> None:
+            try:
+                p = subprocess.Popen([sys.executable, "-m", "khordegir", *args], cwd=str(cwd), stdout=subprocess.PIPE,
+                                     stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+                assert p.stdout is not None
+                for line in p.stdout:
+                    job["output"] = (job["output"] + line)[-20000:]
+                job["code"] = p.wait()
+                job["status"] = "done" if job["code"] == 0 else "failed"
+            except OSError as e:
+                job["output"] += f"\n{e}"
+                job["status"] = "failed"
+
+        threading.Thread(target=run, daemon=True).start()
+        return jid
+
+    def get(self, jid: str) -> Optional[Dict[str, Any]]:
+        return self.jobs.get(jid)
+
+
+_SAFE = re.compile(r"[^A-Za-z0-9._-]+")
+
+
+class Recorder:
+    """Takes streamed from /studio: chunks are appended as they arrive, so a crash loses at most a few seconds."""
+
+    def __init__(self, folder: Path) -> None:
+        self.folder = folder
+        self.base = folder.parent
+        self.open: Dict[str, Path] = {}
+        self._lock = threading.Lock()
+
+    def start(self, ext: str = "webm", name: str = "", folder: str = "") -> Dict[str, Any]:
+        if folder:  # Preferences → Recording folder (absolute, or relative to the project)
+            f = Path(folder).expanduser()
+            self.folder = f if f.is_absolute() else self.base / f
+        self.folder.mkdir(parents=True, exist_ok=True)
+        ext = "mp4" if str(ext).lower() == "mp4" else "webm"
+        base = _SAFE.sub("-", name).strip("-.") or "take-" + datetime.now().strftime("%Y%m%d-%H%M%S")
+        path = self.folder / f"{base}.{ext}"
+        k = 2
+        while path.exists():
+            path = self.folder / f"{base}-{k}.{ext}"; k += 1
+        path.write_bytes(b"")
+        rid = uuid.uuid4().hex[:12]
+        with self._lock:
+            self.open[rid] = path
+        return {"id": rid, "file": str(path), "name": path.name}
+
+    def append(self, rid: str, data: bytes) -> int:
+        path = self.open.get(rid)
+        if not path:
+            raise KeyError("unknown recording id")
+        with self._lock, path.open("ab") as f:
+            f.write(data)
+        return path.stat().st_size
+
+    def stop(self, rid: str, sidecar: Dict[str, Any]) -> Dict[str, Any]:
+        path = self.open.pop(rid, None)
+        if not path:
+            raise KeyError("unknown recording id")
+        side = path.with_name(path.stem + ".beats.json")
+        side.write_text(json.dumps(sidecar, ensure_ascii=False, indent=1), encoding="utf-8")
+        return {"file": str(path), "bytes": path.stat().st_size, "sidecar": str(side)}
+
+
 class LiveApp:
     def __init__(self, project_dir: str | Path):
+        self.jobs = Jobs()
+        self._load(project_dir)
+
+    def _load(self, project_dir: str | Path) -> None:
         self.proj = load_project(project_dir, auto_lipsync=False)
         self.pdir = Path(self.proj["dir"]).resolve()
         self.extra: Dict[str, Path] = {}
@@ -182,7 +292,66 @@ class LiveApp:
             "format": self.proj.get("format") or "16:9",
             "dir": "ltr" if ltr or not _looks_rtl(self.beats) else "rtl",
             "total": len(self.beats),
+            "project": str(self.pdir),
+            "name": self.pdir.name,
+            "lan": lan_ip(),
         }
+        self.recorder = Recorder(self.pdir / "recordings")
+        pf = str(self.prefs().get("folder") or "")
+        if pf:
+            f = Path(pf).expanduser()
+            self.recorder.folder = f if f.is_absolute() else self.pdir / f
+        self.meta["recordings"] = str(self.recorder.folder)
+
+    # ---- studio helpers
+    def prefs(self) -> Dict[str, Any]:
+        f = self.pdir / PREFS_FILE
+        try:
+            return json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {}
+        except ValueError:
+            return {}
+
+    def save_prefs(self, prefs: Dict[str, Any]) -> None:
+        (self.pdir / PREFS_FILE).write_text(json.dumps(prefs, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    def projects(self) -> List[Dict[str, str]]:
+        out = []
+        for d in sorted(self.pdir.parent.iterdir()):
+            if d.is_dir() and ((d / "video.yaml").is_file() or (d / "video.yml").is_file()):
+                out.append({"name": d.name, "dir": str(d), "current": d.resolve() == self.pdir})
+        return out
+
+    def open_project(self, name: str) -> None:
+        target = (self.pdir.parent / name).resolve()
+        if target.parent != self.pdir.parent.resolve() or not target.is_dir():
+            raise ValueError(f"no project {name!r} next to {self.pdir.name}")
+        self.extra = {}
+        old = self.state
+        self._load(target)
+        # keep the SSE subscribers: move them onto the new state and tell them
+        self.state._subs = old._subs
+        self.state.seq = old.seq + 1
+        self.state.apply("first")
+
+    def recordings(self) -> List[Dict[str, Any]]:
+        d = self.recorder.folder
+        if not d.is_dir():
+            return []
+        return [{"name": f.name, "bytes": f.stat().st_size, "sidecar": f.with_name(f.stem + ".beats.json").is_file(),
+                 "mp4": f.with_suffix(".mp4").is_file()}
+                for f in sorted(d.iterdir(), key=lambda f: f.stat().st_mtime, reverse=True) if f.suffix in (".webm", ".mp4") and not f.name.endswith(".visuals.mp4")]
+
+    def run_tool(self, tool: str, recording: str = "") -> str:
+        if tool not in TOOLS:
+            raise ValueError(f"unknown tool {tool!r}")
+        rec = ""
+        if "{r}" in TOOLS[tool]:
+            f = (self.recorder.folder / Path(recording).name)
+            if not f.is_file():
+                raise ValueError(f"recording not found: {recording!r}")
+            rec = str(f)
+        args = [a.replace("{p}", str(self.pdir)).replace("{r}", rec) for a in TOOLS[tool]]
+        return self.jobs.start(args, PKG_DIR.parent)
 
     def handler(self):
         app = self
@@ -224,8 +393,21 @@ class LiveApp:
                 p = unquote(url.path)
                 if p in ("/", "/index.html"):
                     return self._send(302, b"", "text/plain", {"Location": "/prompter"})
-                if p in ("/stage", "/prompter", "/quest"):
+                if p in ("/stage", "/prompter", "/quest", "/studio"):
                     return self._file(LIVE_DIR / f"{p[1:]}.html")
+                if p == "/record":
+                    return self._send(302, b"", "text/plain", {"Location": "/studio"})
+                if p == "/live/prefs":
+                    return self._json(app.prefs())
+                if p == "/live/projects":
+                    return self._json({"projects": app.projects()})
+                if p == "/live/recordings":
+                    return self._json({"folder": str(app.recorder.folder), "recordings": app.recordings()})
+                if p.startswith("/live/run/"):
+                    job = app.jobs.get(p[len("/live/run/"):])
+                    return self._json(job) if job else self._json({"error": "no such job"}, 404)
+                if p.startswith("/recordings/"):
+                    return self._safe(app.recorder.folder, p[len("/recordings/"):])
                 if p == "/quest/prompt":
                     return self._send(200, MASTER_PROMPT.read_bytes(), "text/markdown; charset=utf-8")
                 if p == "/quest/state":
@@ -286,6 +468,33 @@ class LiveApp:
             def do_POST(self):
                 url = urlparse(self.path)
                 n = int(self.headers.get("Content-Length") or 0)
+                qs = dict(x.split("=", 1) for x in url.query.split("&") if "=" in x)
+                if url.path == "/live/rec/append":
+                    try:
+                        size = app.recorder.append(qs.get("id", ""), self.rfile.read(n) if n else b"")
+                        return self._json({"ok": True, "bytes": size})
+                    except KeyError as e:
+                        return self._json({"ok": False, "error": str(e)}, 404)
+                if url.path in ("/live/rec/start", "/live/rec/stop", "/live/prefs", "/live/run", "/live/open"):
+                    try:
+                        body = json.loads(self.rfile.read(n) or b"{}")
+                        if url.path == "/live/rec/start":
+                            return self._json({"ok": True, **app.recorder.start(body.get("ext") or "webm", str(body.get("name") or ""), str(body.get("folder") or ""))})
+                        if url.path == "/live/rec/stop":
+                            side = body.get("sidecar") or {}
+                            side.setdefault("project", str(app.pdir))
+                            return self._json({"ok": True, **app.recorder.stop(qs.get("id", ""), side)})
+                        if url.path == "/live/prefs":
+                            app.save_prefs(body if isinstance(body, dict) else {})
+                            return self._json({"ok": True})
+                        if url.path == "/live/run":
+                            return self._json({"ok": True, "job": app.run_tool(str(body.get("tool")), str(body.get("recording") or ""))})
+                        app.open_project(str(body.get("name") or ""))
+                        return self._json({"ok": True, "meta": app.meta})
+                    except KeyError as e:
+                        return self._json({"ok": False, "error": str(e)}, 404)
+                    except (ValueError, TypeError, OSError) as e:
+                        return self._json({"ok": False, "error": str(e)}, 400)
                 if url.path in ("/quest/state", "/quest/ingest"):
                     try:
                         body = json.loads(self.rfile.read(n) or b"{}")
@@ -327,11 +536,13 @@ def serve(project_dir: str | Path, host: str = "0.0.0.0", port: int = 8765) -> N
     port = srv.server_address[1]
     ip = lan_ip()
     print(f"khordegir live · {app.meta['title']} · {app.meta['total']} beats")
+    print(f"  STUDIO (record here, no OBS):          http://127.0.0.1:{port}/studio")
     print(f"  Stage (OBS Browser Source, 1920x1080): http://127.0.0.1:{port}/stage")
     print(f"  Prompter (this PC / 2nd monitor):      http://127.0.0.1:{port}/prompter")
     print(f"  Prompter (phone/tablet, same Wi-Fi):   http://{ip}:{port}/prompter")
     print(f"  Creator Quest (game plan + master prompt): http://127.0.0.1:{port}/quest")
-    print("  Keys (either window): Right/Space/PageDown = next · Left/PageUp = back · B = blank · Home/End")
+    print("  Keys (any window): Right/Space/PageDown = next · Left/PageUp = back · B = blank · Home/End · 12 Enter = beat 12")
+    print("  Studio: R = record/stop · ? = all shortcuts · recordings go to", app.pdir / "recordings")
     print("  Ctrl+C to stop.")
     try:
         srv.serve_forever()

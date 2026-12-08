@@ -65,14 +65,15 @@
     beats = data.beats; meta = data.meta;
     Stage.useTheme(meta.theme);
     if (meta.format) Stage.setFormat(meta.format);
-    if (thumb && Stage.sfx && Stage.sfx.mute) Stage.sfx.mute(true);
+    // thumbnails and the studio (unless Preferences → "play stage sound effects") stay silent: SFX would bleed into the mic
+    if ((thumb || q.get("mute") === "1") && window.StageSFX && window.StageSFX.setMuted) window.StageSFX.setMuted(true);
     let pending = null, busy = false;
     const pump = async () => {
       if (busy || !pending) return;
       busy = true; const s = pending; pending = null;
       await show(s); busy = false; pump();
     };
-    KhordegirLive.create((s) => { pending = s; pump(); });
+    KhordegirLive.create((s) => { pending = s; pump(); }, { passive: thumb || q.get("studio") === "1" });
   });
 })();
 </script>

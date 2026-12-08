@@ -9,37 +9,54 @@
     ArrowLeft: "prev", PageUp: "prev", ArrowUp: "prev", Backspace: "prev", p: "prev", P: "prev",
     b: "blank", B: "blank", ".": "blank", Home: "first", End: "last",
   };
+  // Optional custom bindings (studio Preferences): { next: ["ArrowRight", ...], prev: [...], blank: [...], ... }.
+  let custom = null;
+  try { const raw = localStorage.getItem("khordegir_live_keys"); if (raw) custom = JSON.parse(raw); } catch (_) { custom = null; }
+  function setBindings(map) {
+    custom = map && typeof map === "object" ? map : null;
+    try { if (custom) localStorage.setItem("khordegir_live_keys", JSON.stringify(custom)); else localStorage.removeItem("khordegir_live_keys"); } catch (_) {}
+  }
   function actionForKey(ev) {
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return null;
+    if (custom) {
+      for (const a of Object.keys(custom)) if (Array.isArray(custom[a]) && custom[a].includes(ev.key)) return a;
+    }
     return KEY_ACTIONS[ev.key] || null;
   }
 
-  function create(onState) {
+  // opts.passive: no EventSource of its own (embedded stage in /studio, prompter thumbnails). Browsers allow only
+  // ~6 open HTTP/1.1 connections per host, so every embedded page holding an SSE stream starved the key POSTs once
+  // a studio, a prompter (2 thumbnails) and a stage were open together. Passive pages read /live/state once and then
+  // follow the BroadcastChannel, which every SSE page re-broadcasts to.
+  function create(onState, opts) {
+    opts = opts || {};
     let state = null;
     const bc = typeof BroadcastChannel === "function" ? new BroadcastChannel("khordegir-live") : null;
     function accept(s) {
       if (!s || typeof s.beat !== "number") return;
       if (state && s.seq < state.seq && s.startedAt === state.startedAt) return; // stale
+      if (state && s.seq === state.seq && s.startedAt === state.startedAt && s.beat === state.beat && s.blank === state.blank) return; // duplicate relay
       state = s;
       onState(s);
     }
     if (bc) bc.onmessage = (ev) => {
       const m = ev.data || {};
       if (m.type === "state") accept(m.state);
-      else if (m.type === "local" && state) localApply(m.action, false);
+      else if (m.type === "local" && state) localApply(m.action, false, m.beat);
     };
     // Offline fallback (server down): apply locally and relay to sibling pages.
-    function localApply(action, relay) {
+    function localApply(action, relay, beat) {
       if (!state) return;
       const s = Object.assign({}, state);
       if (action === "next") { s.beat = Math.min(s.total, s.beat + 1); s.blank = false; }
       else if (action === "prev") { s.beat = Math.max(1, s.beat - 1); s.blank = false; }
       else if (action === "first") { s.beat = 1; s.blank = false; }
       else if (action === "last") { s.beat = s.total; s.blank = false; }
+      else if (action === "goto" && beat) { s.beat = Math.max(1, Math.min(s.total, beat)); s.blank = false; }
       else if (action === "blank") s.blank = !s.blank;
       s.seq += 1;
       state = s; onState(s);
-      if (relay && bc) bc.postMessage({ type: "local", action });
+      if (relay && bc) bc.postMessage({ type: "local", action, beat });
     }
     async function go(action, beat) {
       try {
@@ -47,18 +64,43 @@
           body: JSON.stringify({ action, beat }) });
         const s = await r.json();
         if (s && s.ok) { accept(s); if (bc) bc.postMessage({ type: "state", state: s }); }
-      } catch (_) { localApply(action, true); }
+      } catch (_) { localApply(action, true, beat); }
     }
     function connect() {
+      if (opts.passive) {
+        fetch("/live/state").then((r) => r.json()).then(accept).catch(() => {});
+        return null;
+      }
       const es = new EventSource("/live/events");
-      es.onmessage = (ev) => { try { accept(JSON.parse(ev.data)); } catch (_) {} };
+      es.onmessage = (ev) => {
+        try {
+          const s = JSON.parse(ev.data); const before = state;
+          accept(s);
+          if (bc && state === s && state !== before) bc.postMessage({ type: "state", state: s });
+        } catch (_) {}
+      };
       es.onerror = () => { document.documentElement.classList.add("live-offline"); };
       es.onopen = () => { document.documentElement.classList.remove("live-offline"); };
       return es;
     }
-    window.addEventListener("keydown", (ev) => {
+    // Jump: type the beat number, then Enter (or G). Digits time out after 2 s; plain Enter = next.
+    let digits = "", digitsAt = 0;
+    if (!opts.noKeys) window.addEventListener("keydown", (ev) => {
       const tag = (ev.target && ev.target.tagName) || "";
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || ev.defaultPrevented) return;
+      if (!ev.ctrlKey && !ev.metaKey && !ev.altKey && /^[0-9]$/.test(ev.key)) {
+        if (Date.now() - digitsAt > 2000) digits = "";
+        digits = (digits + ev.key).slice(-3); digitsAt = Date.now();
+        document.dispatchEvent(new CustomEvent("khordegir-live-digits", { detail: digits }));
+        return;
+      }
+      if (digits && Date.now() - digitsAt <= 2000 && (ev.key === "Enter" || ev.key === "g" || ev.key === "G")) {
+        ev.preventDefault();
+        const n = parseInt(digits, 10); digits = "";
+        document.dispatchEvent(new CustomEvent("khordegir-live-digits", { detail: "" }));
+        if (n >= 1) go("goto", n);
+        return;
+      }
       const a = actionForKey(ev);
       if (!a) return;
       ev.preventDefault();
@@ -67,5 +109,5 @@
     connect();
     return { go, get state() { return state; } };
   }
-  window.KhordegirLive = { create, actionForKey, KEY_ACTIONS };
+  window.KhordegirLive = { create, actionForKey, setBindings, KEY_ACTIONS };
 })();

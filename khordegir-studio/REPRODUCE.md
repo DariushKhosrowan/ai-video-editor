@@ -27,11 +27,32 @@ python3 -m khordegir images videos/my-video        # validates + crops to 1920x1
 python3 -m khordegir lint videos/my-video
 python3 -m khordegir prompt --repair videos/my-video
 python3 -m khordegir stills videos/my-video        # contact-sheet.png + slides.pdf
-# 5. record / render
-python3 -m khordegir live videos/my-video          # OBS stage + teleprompter, one keypress per beat
+# 5. record / render — in the studio, no OBS (details: "Record in the studio" below)
+python3 -m khordegir live videos/my-video          # open http://127.0.0.1:8765/studio → R = record, → = next beat
+python3 -m khordegir finish videos/my-video/recordings/take-….webm             # → MP4 (1080p30, H.264 + AAC)
+python3 -m khordegir finish videos/my-video/recordings/take-….webm --rerender  # crisp re-rendered slides + your voice
 python3 -m khordegir reel videos/my-video --from 1 --to 12   # or render the continuous edit
 python3 -m khordegir golden videos/my-video --update         # snapshot = proof it rebuilds identically
 ```
+
+## Record in the studio (no OBS)
+
+1. `python3 -m khordegir live videos/my-video` → open **http://127.0.0.1:8765/studio** in **Chrome or Edge** (Windows: same).
+   Main view = the stage + your prompter + **Record** and **Next**. Everything else is in the menu bar (File · Create ·
+   Edit · Record · Export · View · Help) and **Preferences** (Ctrl+,) — inventory: `STUDIO-FEATURES.md`.
+2. **Edit → Lint deck** (0 errors). **Record → Devices…** pick the microphone (optional webcam PiP, countdown, folder);
+   **Record → Test microphone** — speak, the meter should reach the yellow.
+3. Press **R** → the browser asks to share **this tab** → Share → 3-2-1 → recording: the stage, cropped from the tab and
+   composed at 1920×1080 30 fps (+ webcam PiP), and your microphone (browser voice processing off by default).
+4. Read; press **→ / Space / PageDown** (or a clicker) once per beat. **K** pauses. **12 Enter** jumps to beat 12.
+   For the sharpest capture press **F** (stage only) and read from your phone (`View → Prompter on your phone`).
+5. **R** stops. The take streams into `videos/my-video/recordings/take-YYYYMMDD-HHMMSS.webm` while you record (if the
+   server is unreachable the browser downloads it), next to `…beats.json` — the time every beat appeared on the
+   recording clock (pauses removed).
+6. **Export → Finish last take → MP4**, or `khordegir finish <take>.webm [--rerender]`. `--rerender` re-renders the
+   slides with the reel renderer at exactly the recorded beat timings and lays your recorded audio under them —
+   pixel-perfect slides whatever the capture size (Record → Source "voice + beat timings" records only the voice and
+   always finishes this way). A take that went back/jumped is re-rendered per beat with a warning (sync can drift there).
 
 ## The kit
 
@@ -54,8 +75,26 @@ schedules it at that word (≈150 wpm clock), so text never has to be timed by h
 `python3 -m khordegir catalog --check` compares sha256 of the engine files and every component template with the
 lock recorded at freeze time (`style.json → lock`). The test suite runs it. If you change the engine:
 keep `viral-v1` files untouched and create `styles/viral-v2/` (then `catalog --freeze --style viral-v2`).
+Bug fixes inside a frozen kit are allowed when they do not change a single frame of a valid deck; re-freeze and log
+them here. **2026-12-08 · `chapter_map`**: a host that rendered slides straight from YAML (studio editor preview, OBS
+stage) did not inject the deck's `_chapters`, so the board had zero chapters and `build` threw
+"Cannot read properties of undefined (reading 'image')". The template now takes `chapters` → `_chapters` →
+`Stage._deckChapters` → a list synthesized from `current`/`title`, never indexes past it, and the hosts now inject
+`_chapters` (editor `buildStagePayload`, Node `liveHub`, `lib/project.js deckChapters`). Frames with chapters are
+unchanged; lock re-frozen. Same day: the giant outline numeral on an `enter` card now shows `number` (the eyebrow's
+number) instead of `current` — "FORCE 01" no longer sits on a giant "02" (only the chapter-opener cards change).
 Randomness: none at render time — camera moves, grain and transition choice are seeded per beat
 (`<project>:<seed>:<beat>`), so the same yaml gives the same frames.
+
+## Retention storytelling (script rules)
+
+`style.json → storytelling` holds 12 rules (tension in 5 s, no hedging in the hook, "you" + felt moment by 20 s, a
+truthful payoff promise, no spoilers, an open loop at every chapter end, a re-hook every 60–90 s, callbacks, tease the
+last tip, hook payoff + comment question + next-episode loop at the end, exact directional stats, `(pause)` after the
+twist). `khordegir prompt` writes them into MASTER-PROMPT.md / Creator Quest and asks Gemini for a ```retention map
+(`retention-map.txt` after `khordegir new`). `khordegir lint` warns: hook > 40 s, no payoff promise in the first 10
+beats, a chapter ending without an open loop / question, > 90 s without a re-hook device. Optional beat tag
+`retention: <device>` helps the checks.
 
 ## Golden test
 

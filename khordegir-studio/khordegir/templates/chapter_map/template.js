@@ -23,8 +23,18 @@ Stage.template({
     const back = (u) => { u = clamp(u, 0, 1); const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2); };
     const res = (p) => (p && typeof A.resolveUrl === "function" ? A.resolveUrl(p) : p);
     const mode = String(s.mode || (s.current ? "enter" : "overview"));
-    let chapters = Array.isArray(s.chapters) && s.chapters.length ? s.chapters : (Array.isArray(s._chapters) ? s._chapters : []);
-    chapters = chapters.map((c) => (typeof c === "string" ? { title: c } : (c || {})));
+    // Chapter list, most specific first: the slide's own `chapters`, the deck list the loader injects
+    // (`_chapters`, project.py / editor / live), a host-provided `Stage._deckChapters`, else synthesized.
+    // Never trust the list to be long enough for `current` (fix 2026-12-08: a host that did not inject
+    // `_chapters` — the Node studio preview, OBS stage — crashed with "Cannot read properties of undefined").
+    const pick = (a) => (Array.isArray(a) ? a.filter((c) => c != null && c !== "") : []);
+    let chapters = pick(s.chapters);
+    if (!chapters.length) chapters = pick(s._chapters);
+    if (!chapters.length) chapters = pick(S._deckChapters);
+    chapters = chapters.map((c) => (typeof c === "object" ? Object.assign({}, c) : { title: String(c) }));
+    const want = Math.max(Number(s.current) || 0, mode === "enter" ? 1 : 0);
+    while (chapters.length < want) chapters.push({ title: chapters.length + 1 === want && s.title ? String(s.title) : `${String(s.prefix || "Chapter")} ${chapters.length + 1}` });
+    if (!chapters.length) chapters.push({ title: String(s.title || s.caption || "Chapter 1") });
     const N = Math.max(1, chapters.length);
     const cur = clamp(Number(s.current) || (mode === "complete" ? N : 1), 1, N);
 
@@ -58,7 +68,7 @@ Stage.template({
     const nodes = [];
     for (let i = 0; i < M; i += 1) {
       const ghost = i >= N;
-      const c = ghost ? { title: String(s.next), short: String(s.next) } : chapters[i];
+      const c = ghost ? { title: String(s.next), short: String(s.next) } : (chapters[i] || {});
       const p = pts[i];
       const n = A.el("div", "cm-node", world, { position: "absolute", left: (p.x - CW / 2) + "px", top: (p.y - CH / 2) + "px", width: CW + "px", height: CH + "px", borderRadius: "18px", overflow: "hidden",
         background: "#0d1422", boxShadow: "0 24px 60px rgba(0,0,0,.6)", border: ghost ? "3px dashed rgba(248,250,252,.45)" : "3px solid rgba(248,250,252,.14)", transformOrigin: "50% 50%" });
@@ -91,7 +101,7 @@ Stage.template({
       if (img) { im = document.createElement("img"); im.src = res(img); im.alt = ""; Object.assign(im.style, { position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover", transformOrigin: "60% 45%" }); im.onerror = () => im.remove(); card.appendChild(im); if (S._imgs) S._imgs.push(im); }
       A.el("div", "", card, { position: "absolute", inset: "0", background: "linear-gradient(90deg,rgba(5,8,14,.9) 0%,rgba(5,8,14,.62) 52%,rgba(5,8,14,.25) 100%)" });
       const big = A.el("div", "", card, { position: "absolute", right: "6%", top: "50%", transform: "translateY(-50%)", font: "900 560px/0.8 Anton,'Bebas Neue',Montserrat,sans-serif", color: "transparent", WebkitTextStroke: "2px rgba(245,183,0,.24)" });
-      big.textContent = String(cur).padStart(2, "0");
+      big.textContent = String(s.number || cur).padStart(2, "0"); // = the eyebrow number (was `current`: "FORCE 01" over a giant "02")
       const box = A.el("div", "", card, { position: "absolute", left: "128px", right: "640px", top: "50%", transform: "translateY(-55%)" });
       const pre = A.el("div", "t-eyebrow", box, { font: "800 30px/1 Inter,sans-serif", letterSpacing: ".24em", color: accent, marginBottom: "26px" });
       pre.textContent = `${String(s.prefix || "CHAPTER").toUpperCase()} ${String(s.number || cur).padStart(2, "0")}`;
@@ -152,12 +162,13 @@ Stage.template({
         const pf = segFrac(Math.max(0, done - 1)) + (segFrac(done) - segFrac(Math.max(0, done - 1))) * smooth((t - 0.5) / 0.7);
         fill.setAttribute("stroke-dashoffset", (L * (1 - (done === 0 ? 0 : pf))).toFixed(1));
         const u = smoother((t - tFly) / 1.0);
-        const tgt = pts[done];
+        const tgt = pts[Math.min(done, pts.length - 1)] || full;
         cam = { x: lerp(full.x, tgt.x, u), y: lerp(full.y, tgt.y, u), z: logLerp(full.z, zNode, u) };
         // the node's photo becomes the full-frame card while the camera lands
         const k = smooth((t - tFly - 0.65) / 0.4);
+        if (!card) return;
         card.style.opacity = k.toFixed(3);
-        const P = card._parts;
+        const P = card._parts || {};
         if (P.im) P.im.style.transform = `scale(${(1.08 + 0.05 * smoother((t - tFly) / Math.max(2, total - tFly))).toFixed(4)})`;
         const tx = (e, d0) => { if (!e) return; const q = smooth((t - tFly - 0.8 - d0) / 0.5); e.style.opacity = q.toFixed(3); e.style.transform = `translateY(${((1 - q) * 28).toFixed(1)}px)`; };
         tx(P.pre, 0); tx(P.h, 0.12); tx(P.sub, 0.3);
@@ -165,7 +176,7 @@ Stage.template({
         eb.style.opacity = (smooth(t / 0.4) * (1 - smooth((t - tFly) / 0.4))).toFixed(3);
       } else { // complete
         const u = smoother(t / 1.4);
-        const last = pts[N - 1];
+        const last = pts[Math.min(N, pts.length) - 1] || full;
         cam = { x: lerp(last.x, full.x, u), y: lerp(last.y, full.y, u), z: logLerp(2.2, full.z, u) };
         nodes.forEach((o) => {
           if (o.ghost) {

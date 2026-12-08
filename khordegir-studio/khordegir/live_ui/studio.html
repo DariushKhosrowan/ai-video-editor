@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khordegir studio</title>
+<script src="/live_ui/live-sync.js?v=20261208b"></script>
+<link rel="stylesheet" href="/live_ui/studio.css?v=20261208b">
+</head>
+<body class="layout-side">
+<!-- ============================== menu bar ============================== -->
+<nav id="menubar" role="menubar" aria-label="Studio menu">
+  <span class="brand">Khordegir <b>Studio</b></span>
+  <div class="menu" data-menu="file"><button class="mtop" aria-haspopup="true">File</button>
+    <div class="drop" role="menu">
+      <button data-feature="file.open" data-act="openProject">Open project…</button>
+      <button data-feature="file.new" data-act="newFromPackage">New video from Master-Prompt package…</button>
+      <hr>
+      <button data-feature="file.export_yaml" data-act="download" data-href="/project/video.yaml">Export video.yaml</button>
+      <button data-feature="file.export_quest" data-act="download" data-href="/quest/state" data-name="quest.json">Export quest.json</button>
+      <button data-feature="file.export_steps" data-act="download" data-href="/project/out/steps.json">Export steps.json (OBS step list)</button>
+      <hr>
+      <button data-feature="file.prefs" data-act="prefs">Preferences…<kbd>Ctrl+,</kbd></button>
+    </div></div>
+  <div class="menu" data-menu="create"><button class="mtop">Create</button>
+    <div class="drop" role="menu">
+      <button data-feature="create.quest" data-act="open" data-href="/quest">Creator Quest (game plan)</button>
+      <button data-feature="create.copy_prompt" data-act="copyPrompt">Copy master prompt</button>
+      <button data-feature="create.ingest" data-act="newFromPackage">Ingest package (new video)…</button>
+      <hr>
+      <button data-feature="create.check_images" data-act="checkImages">Check images now</button>
+      <button data-feature="create.images_report" data-act="tool" data-tool="images">Images report (missing / drop-ins)</button>
+    </div></div>
+  <div class="menu" data-menu="edit"><button class="mtop">Edit</button>
+    <div class="drop" role="menu">
+      <button data-feature="edit.jump" data-act="beats">Beat list / jump…<kbd>L</kbd></button>
+      <button data-feature="edit.first" data-act="go" data-go="first">First beat<kbd>Home</kbd></button>
+      <button data-feature="edit.last" data-act="go" data-go="last">Last beat<kbd>End</kbd></button>
+      <button data-feature="edit.prev" data-act="go" data-go="prev">Previous beat<kbd>←</kbd></button>
+      <hr>
+      <button data-feature="edit.lint" data-act="tool" data-tool="lint">Lint deck (0 errors before recording)</button>
+      <button data-feature="edit.reset_timer" data-act="go" data-go="reset_timer">Reset timer</button>
+    </div></div>
+  <div class="menu" data-menu="record"><button class="mtop">Record</button>
+    <div class="drop" role="menu">
+      <button data-feature="record.toggle" data-act="record">Start / stop recording<kbd>R</kbd></button>
+      <button data-feature="record.pause" data-act="pause">Pause / resume<kbd>K</kbd></button>
+      <hr>
+      <label class="radio" data-feature="record.source.tab"><input type="radio" name="msrc" value="tab"> Source: this tab (stage, cropped)</label>
+      <label class="radio" data-feature="record.source.window"><input type="radio" name="msrc" value="window"> Source: pick a window / screen</label>
+      <label class="radio" data-feature="record.source.voice"><input type="radio" name="msrc" value="voice"> Source: voice + beat timings (render later)</label>
+      <hr>
+      <label class="check" data-feature="record.webcam"><input type="checkbox" id="mWebcam"> Webcam picture-in-picture</label>
+      <button data-feature="record.test_mic" data-act="testMic">Test microphone (level meter)</button>
+      <button data-feature="record.devices" data-act="prefs" data-tab="recording">Devices, countdown & folder…</button>
+    </div></div>
+  <div class="menu" data-menu="export"><button class="mtop">Export</button>
+    <div class="drop" role="menu">
+      <button data-feature="export.recordings" data-act="recordings">Recordings… (finish to MP4)</button>
+      <button data-feature="export.finish_last" data-act="finishLast" data-tool="finish">Finish last take → MP4</button>
+      <button data-feature="export.rerender_last" data-act="finishLast" data-tool="finish_rerender">Finish last take → MP4, slides re-rendered crisp</button>
+      <hr>
+      <button data-feature="export.stills" data-act="tool" data-tool="stills">Contact sheet + slides PDF (stills)</button>
+      <button data-feature="export.cues" data-act="tool" data-tool="cues">Sound-cue sheet + edit list</button>
+      <button data-feature="export.build" data-act="tool" data-tool="build">Build slide clips + steps.json + prompter.html</button>
+      <button data-feature="export.golden" data-act="tool" data-tool="golden">Reproducibility check (golden)</button>
+    </div></div>
+  <div class="menu" data-menu="view"><button class="mtop">View</button>
+    <div class="drop" role="menu">
+      <label class="radio" data-feature="view.layout.side"><input type="radio" name="mlayout" value="side"> Stage + prompter side by side</label>
+      <label class="radio" data-feature="view.layout.stack"><input type="radio" name="mlayout" value="stack"> Stage above prompter</label>
+      <label class="radio" data-feature="view.layout.stage"><input type="radio" name="mlayout" value="stage"> Stage only (record view)<kbd>F</kbd></label>
+      <label class="radio" data-feature="view.layout.prompter"><input type="radio" name="mlayout" value="prompter"> Prompter only</label>
+      <hr>
+      <label class="check" data-feature="view.mirror"><input type="checkbox" id="mMirror"> Mirror prompter<kbd>M</kbd></label>
+      <button data-feature="view.font_up" data-act="font" data-d="6">Prompter text bigger<kbd>+</kbd></button>
+      <button data-feature="view.font_down" data-act="font" data-d="-6">Prompter text smaller<kbd>−</kbd></button>
+      <label class="check" data-feature="view.next_thumb"><input type="checkbox" id="mThumb"> Next-beat thumbnail<kbd>T</kbd></label>
+      <label class="check" data-feature="view.next_line"><input type="checkbox" id="mNextLine"> Next line preview</label>
+      <hr>
+      <button data-feature="view.blank" data-act="go" data-go="blank">Blank stage (toggle)<kbd>B</kbd></button>
+      <button data-feature="view.fullscreen" data-act="fullscreen">Full screen</button>
+      <button data-feature="view.popout_stage" data-act="open" data-href="/stage">Pop-out stage window (OBS Browser Source URL)</button>
+      <button data-feature="view.prompter_page" data-act="open" data-href="/prompter">Prompter page (2nd screen)</button>
+      <button data-feature="view.phone" data-act="phone">Prompter on your phone (LAN URL)…</button>
+    </div></div>
+  <div class="menu" data-menu="help"><button class="mtop">Help</button>
+    <div class="drop" role="menu">
+      <button data-feature="help.shortcuts" data-act="help">Keyboard shortcuts<kbd>?</kbd></button>
+      <button data-feature="help.workflow" data-act="workflow">How to record a video here</button>
+    </div></div>
+  <span class="grow"></span>
+  <span id="recBadge" class="rec-badge" hidden>● REC <b id="recTime">00:00</b></span>
+  <span id="jumpBuf" class="jumpbuf" hidden></span>
+  <span id="beatNo" class="beat">– / –</span>
+  <span id="chapter" class="chap"></span>
+  <span id="blankTag" class="blank-tag">STAGE BLANK</span>
+  <span id="conn" title="server connection">●</span>
+  <span id="timer" title="Click to reset" data-feature="view.timer">00:00</span>
+</nav>
+
+<!-- ============================== main view ============================== -->
+<main id="main">
+  <section id="stageArea"><div id="stageBox"><iframe id="stageFrame" title="stage" src="about:blank"></iframe></div>
+    <!-- outside #stageBox on purpose: the tab capture is restricted to #stageBox, the PiP is composited on the canvas -->
+    <video id="camPreview" muted playsinline hidden></video></section>
+  <section id="prompterArea"><div id="read" data-feature="prompter.tap"><div id="now">Loading…</div><div id="next"></div></div>
+    <div id="nextThumb" hidden><div class="lbl">NEXT</div><div class="th"><iframe id="thNext" title="next" loading="lazy"></iframe></div></div></section>
+</main>
+
+<footer id="controls">
+  <button id="bPrev" class="ctl" data-feature="controls.prev" title="Back (←)">◀</button>
+  <button id="bRecord" class="ctl rec" data-feature="controls.record" title="Record (R)"><span class="dot"></span><span id="recLabel">Record</span></button>
+  <button id="bPause" class="ctl" data-feature="controls.pause" title="Pause (K)" hidden>❚❚</button>
+  <button id="bNext" class="ctl next" data-feature="controls.next" title="Next (→ / Space / PageDown)">Next ▶</button>
+  <div id="meter" title="microphone level" data-feature="controls.meter"><div id="meterFill"></div></div>
+  <span id="status" class="status"></span>
+</footer>
+
+<div id="countdown" hidden><span id="cdNum">3</span></div>
+
+<!-- ============================== dialogs ============================== -->
+<dialog id="dlgPrefs" class="wide"><form method="dialog">
+  <h2>Preferences</h2>
+  <div class="tabs"><button type="button" data-tab="prompter" class="on">Prompter</button><button type="button" data-tab="look">Fonts &amp; colours</button><button type="button" data-tab="keys">Keys</button><button type="button" data-tab="recording">Recording</button></div>
+  <section data-pane="prompter">
+    <label>Text size (px) <input type="number" id="pFs" min="20" max="160" step="2"></label>
+    <label class="check"><input type="checkbox" id="pMirror"> Mirror (beam-splitter glass)</label>
+    <label class="check"><input type="checkbox" id="pNextLine"> Show next line</label>
+    <label class="check"><input type="checkbox" id="pThumb"> Show next-beat thumbnail</label>
+    <label>Layout <select id="pLayout"><option value="side">Side by side</option><option value="stack">Stage above prompter</option><option value="stage">Stage only</option><option value="prompter">Prompter only</option></select></label>
+    <label>Prompter width (side by side, %) <input type="number" id="pSplit" min="25" max="70" step="1"></label>
+  </section>
+  <section data-pane="look" hidden>
+    <label>Prompter font <select id="pFont"><option value="Inter, 'Segoe UI', Arial, sans-serif">Inter / Segoe UI</option><option value="Georgia, 'Times New Roman', serif">Georgia (serif)</option><option value="Verdana, Tahoma, sans-serif">Verdana (wide)</option><option value="'Atkinson Hyperlegible', Arial, sans-serif">Atkinson Hyperlegible</option><option value="Vazirmatn, Tahoma, sans-serif">Vazirmatn (Persian)</option></select></label>
+    <label>Line height <input type="number" id="pLh" min="1" max="2.2" step="0.05"></label>
+    <label>Text colour <input type="color" id="pFg"></label>
+    <label>Background <input type="color" id="pBg"></label>
+    <label>Accent (pause marks, beat number) <input type="color" id="pAcc"></label>
+  </section>
+  <section data-pane="keys" hidden>
+    <p class="hint">Comma-separated key names as the browser reports them (ArrowRight, PageDown, " " for Space, b …). Empty = default. Applies to the studio, the prompter and the stage window.</p>
+    <label>Next <input type="text" id="kNext" placeholder="ArrowRight, Space, PageDown, ArrowDown, Enter, n"></label>
+    <label>Back <input type="text" id="kPrev" placeholder="ArrowLeft, PageUp, ArrowUp, Backspace, p"></label>
+    <label>Blank stage <input type="text" id="kBlank" placeholder="b, ."></label>
+    <label>Record start/stop <input type="text" id="kRecord" placeholder="r"></label>
+    <label>Pause/resume <input type="text" id="kPause" placeholder="k, Pause"></label>
+  </section>
+  <section data-pane="recording" hidden>
+    <label>Capture source <select id="pSource"><option value="tab">This tab — the stage, cropped (Chrome / Edge)</option><option value="window">Pick a window or screen</option><option value="voice">Voice + beat timings only (render slides later)</option></select></label>
+    <label>Microphone <select id="pMic"></select></label>
+    <label class="check"><input type="checkbox" id="pClean"> Browser noise suppression / echo cancel (off = natural voice)</label>
+    <label class="check"><input type="checkbox" id="pCam"> Webcam picture-in-picture</label>
+    <label>Camera <select id="pCamDev"></select></label>
+    <label>PiP corner <select id="pCamPos"><option value="br">bottom right</option><option value="bl">bottom left</option><option value="tr">top right</option><option value="tl">top left</option></select></label>
+    <label>PiP size (% of width) <input type="number" id="pCamSize" min="10" max="45" step="1"></label>
+    <label>Countdown (seconds, 0 = none) <input type="number" id="pCountdown" min="0" max="10" step="1"></label>
+    <label>Video bitrate (Mbps) <input type="number" id="pMbps" min="2" max="40" step="1"></label>
+    <label>File name prefix <input type="text" id="pPrefix" placeholder="take"></label>
+    <label>Recording folder <input type="text" id="pFolder" placeholder="recordings (inside the project)"></label>
+    <label class="check"><input type="checkbox" id="pSfx"> Play stage sound effects in the studio (they can bleed into your mic)</label>
+    <p class="hint" id="folderHint"></p>
+  </section>
+  <menu><button value="cancel" type="submit">Cancel</button><button id="prefsReset" type="button">Reset to defaults</button><button id="prefsSave" value="save" class="primary">Save</button></menu>
+</form></dialog>
+
+<dialog id="dlgHelp" class="wide"><form method="dialog"><h2>Keyboard shortcuts</h2><div id="helpBody"></div><menu><button class="primary">Close</button></menu></form></dialog>
+<dialog id="dlgBeats" class="wide"><form method="dialog"><h2>Beats</h2><input type="search" id="beatSearch" placeholder="Search narration or template…"><ol id="beatList"></ol><menu><button class="primary">Close</button></menu></form></dialog>
+<dialog id="dlgOut" class="wide"><form method="dialog"><h2 id="outTitle">Output</h2><pre id="outBody"></pre><div id="outLinks"></div><menu><button class="primary">Close</button></menu></form></dialog>
+<dialog id="dlgList" class="wide"><form method="dialog"><h2 id="listTitle"></h2><div id="listBody"></div><menu><button class="primary">Close</button></menu></form></dialog>
+<dialog id="dlgNew" class="wide"><form method="dialog"><h2>New video from a Master-Prompt package</h2>
+  <label>Folder name <input type="text" id="newName" placeholder="my-next-video"></label>
+  <label>Paste Gemini's whole answer (or a bare video.yaml)<textarea id="newText" rows="12"></textarea></label>
+  <label class="check"><input type="checkbox" id="newForce"> Overwrite an existing video.yaml</label>
+  <menu><button value="cancel">Cancel</button><button id="newGo" type="button" class="primary">Create</button></menu></form></dialog>
+
+<script src="/live_ui/studio.js?v=20261208b"></script>
+</body>
+</html>
