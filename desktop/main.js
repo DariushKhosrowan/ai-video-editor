@@ -165,6 +165,14 @@ async function openEditor() {
   } catch (e) { dialog.showErrorBox("Editor", e.message); }
 }
 
+let gpuCrashes = 0;
+function gpuStatusLine() {
+  try {
+    const f = app.getGPUFeatureStatus();
+    return `compositing ${f.gpu_compositing}, rasterization ${f.rasterization}, webgl ${f.webgl}`;
+  } catch (_) { return "unknown"; }
+}
+
 async function showDiagnostics() {
   const caps = await recorder.capabilities();
   let gpuInfo = {};
@@ -172,6 +180,7 @@ async function showDiagnostics() {
   const mics = await require("./lib/devices").listMics();
   const detail = [
     `GPU (rendering): ${gpu.describeGpu(gpuInfo)}${gpuEnv.nvidia ? " — NVIDIA offload on" : ""}`,
+    `GPU compositing: ${gpuStatusLine()}${gpuCrashes ? ` — GPU process crashed ${gpuCrashes}×` : ""}`,
     `Recorder encoder: ${caps.ok ? caps.encoder + (caps.gpu ? " (GPU)" : " (CPU)") : "unavailable — " + caps.error}`,
     `Microphone (default source): ${mics.default || "?"}`,
     `Microphones: ${mics.sources.map((s) => s.description).join(", ") || "none found (is pactl installed?)"}`,
@@ -230,6 +239,12 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(async () => {
     config = readConfig();
     log(`start v${app.getVersion()} packaged=${IS_PACKAGED} nvidia=${gpuEnv.nvidia} studioRoot=${STUDIO_ROOT}`);
+    app.on("child-process-gone", (_e, d) => {
+      if (d.type !== "GPU") return;
+      gpuCrashes += 1;
+      log(`GPU process gone (${d.reason}, code ${d.exitCode}) ×${gpuCrashes} — set KHORDEGIR_GPU=auto or KHORDEGIR_OZONE=wayland to try another mode`);
+    });
+    setTimeout(() => log(`gpu: ${gpuStatusLine()}`), 4000);
     servers = new Servers({ studioRoot: STUDIO_ROOT, repoRoot: REPO_ROOT, log, lan: config.lan !== false });
     recorder = new NativeRecorder({ ffmpeg: process.env.KHORDEGIR_FFMPEG || config.ffmpeg || "ffmpeg", log, forceEncoder: process.env.KHORDEGIR_ENCODER || config.encoder || "" });
     recorder.capabilities().catch(() => {});

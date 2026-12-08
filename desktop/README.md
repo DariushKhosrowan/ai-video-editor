@@ -42,9 +42,15 @@ present on PipeWire desktops), NVIDIA driver for GPU encoding.
 | Variable | Meaning |
 |---|---|
 | `KHORDEGIR_GPU=nvidia\|auto\|off` | `nvidia` (default) forces PRIME offload when an NVIDIA driver is loaded; `auto` leaves it to the system; `off` disables GPU rendering |
+| `KHORDEGIR_OZONE=x11\|wayland` | on NVIDIA the app runs on X11 (XWayland) because Chromium's GPU process crashes on NVIDIA + Wayland and falls back to slow software rendering; `wayland` to try native Wayland |
 | `KHORDEGIR_ENCODER=h264_nvenc\|h264_vaapi\|libx264` | force an encoder instead of auto-detect |
 | `KHORDEGIR_PYTHON=/path/to/python3` | Python for the Studio server (default: `.venv` in the repo, else `python3`) |
 | `KHORDEGIR_FFMPEG=/path/to/ffmpeg` | a different ffmpeg build |
+
+## If it feels slow
+
+*App → Diagnostics* must say `GPU compositing: compositing enabled` with no GPU crashes. The log is at
+`~/.config/Khordegir Studio/logs/khordegir-studio.log` (lines `gpu:` and `GPU process gone`).
 
 ## Packages (AppImage / .deb)
 

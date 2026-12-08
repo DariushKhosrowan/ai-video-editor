@@ -32,6 +32,11 @@ if [ "$(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns 2>/dev/null |
   fi
 fi
 
+# NVIDIA + Wayland makes Chromium's GPU process crash and fall back to slow software rendering — run on X11 (XWayland).
+if [ -e /proc/driver/nvidia/version ] && [ "${KHORDEGIR_GPU:-nvidia}" = "nvidia" ] && [ "${KHORDEGIR_OZONE:-x11}" != "wayland" ]; then
+  EXTRA+=("--ozone-platform=x11")
+fi
+
 ARGS=()
 for a in "$@"; do
   if [ -d "$a" ]; then ARGS+=("$(cd "$a" && pwd)"); else ARGS+=("$a"); fi
