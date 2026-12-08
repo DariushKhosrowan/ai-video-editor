@@ -285,10 +285,11 @@ def _prepare_stage_slide(
     bg = s.get("background")
     if isinstance(bg, dict) and bg.get("_image_path"):
         bg["image"] = Path(bg["_image_path"]).as_uri()
-    for list_key in ("events", "cards"):
-        for item in s.get(list_key) or []:
-            if isinstance(item, dict) and item.get("_image_path"):
-                item["image"] = Path(item["_image_path"]).as_uri()
+    for list_key in ("events", "cards", "panels"):
+        for item in (s.get(list_key) or []) if isinstance(s.get(list_key), list) else []:
+            for ik in ("image", "photo"):
+                if isinstance(item, dict) and item.get(f"_{ik}_path"):
+                    item[ik] = Path(item[f"_{ik}_path"]).as_uri()
     return s
 
 

@@ -44,7 +44,8 @@ Stage.template({
 
     if (mode === "test" || mode === "baseline" || mode === "group") {
       const small = mode !== "test";
-      const C = mkCards(small ? 120 : 320, small ? 190 : 260, small ? 0.42 : 1);
+      const G0 = mode === "test" && Number(s.guess_hold) > 0;
+      const C = mkCards(small ? 120 : (G0 ? 170 : 320), small ? 190 : (G0 ? 250 : 260), small ? 0.42 : (G0 ? 0.92 : 1));
       const tIn = 0.2;
       hooks.push((t) => {
         const p = small ? 1 : smooth((t - tIn) / 0.6);
@@ -54,18 +55,34 @@ Stage.template({
       if (mode === "test") {
         const q = A.el("div", "", root, { position: "absolute", left: "0", right: "0", bottom: "110px", textAlign: "center", font: "800 46px Inter,sans-serif", color: text });
         q.innerHTML = S.rich(s.question || "Which line matches *X*?");
-        const cd = A.el("div", "", root, { position: "absolute", right: "150px", top: "300px", font: "900 160px/1 Montserrat,sans-serif", color: accent, opacity: 0 });
-        const tQ = at(s.question_word || "matched", 0.8), tAns = Math.max(tQ + 2.0, Number(s.reveal_at) || 0);
+        const G = Number(s.guess_hold) || 0; // live-feel "pause and guess": a real n-second countdown before the reveal
+        const step = G ? G / 3 : 0.6;
+        const cd = A.el("div", "", root, { position: "absolute", right: G ? "130px" : "150px", top: G ? "330px" : "300px", width: G ? "300px" : "auto", height: G ? "300px" : "auto", font: "900 160px/300px Montserrat,sans-serif", textAlign: "center", color: accent, opacity: 0 });
+        let ring = null, gp = null;
+        if (G) {
+          cd.innerHTML = '<svg width="300" height="300" style="position:absolute;left:0;top:0;transform:rotate(-90deg)"><circle cx="150" cy="150" r="128" fill="rgba(5,7,11,.55)" stroke="rgba(248,250,252,.18)" stroke-width="14"/><circle class="al-ring" cx="150" cy="150" r="128" fill="none" stroke="' + accent + '" stroke-width="14" stroke-linecap="round" stroke-dasharray="804.2" stroke-dashoffset="0"/></svg><span class="al-n" style="position:relative"></span>';
+          ring = cd.querySelector(".al-ring");
+          gp = A.el("div", "", root, { position: "absolute", left: "170px", right: "120px", top: "130px", textAlign: "left", font: "900 52px/1.1 Montserrat,Inter,sans-serif", color: "#fff", opacity: 0, textShadow: "0 6px 30px rgba(0,0,0,.7)" });
+          gp.innerHTML = S.rich(s.guess_prompt || "Pause & guess — *A, B or C?*");
+          const chip = A.el("span", "", gp, { display: "inline-block", marginLeft: "26px", verticalAlign: "middle", font: "800 30px/1 Inter,sans-serif", color: "#0B1220", background: "#F8FAFC", padding: "12px 22px", borderRadius: "999px" });
+          chip.textContent = s.guess_cta || "Comment your answer";
+        }
+        const tQ = at(s.question_word || "matched", 0.8), tAns = Math.max(tQ + 2.0 + G, Number(s.reveal_at) || 0);
+        const span = G || 1.8;
         hooks.push((t) => {
           q.style.opacity = smooth((t - tQ) / 0.4).toFixed(3);
-          const left = tAns - t; const n = Math.ceil(left / 0.6);
-          cd.style.opacity = left > 0 && left < 1.8 ? "1" : "0"; cd.textContent = String(Math.max(1, Math.min(3, n)));
-          cd.style.transform = `scale(${(1 + 0.3 * ((left / 0.6) % 1)).toFixed(3)})`;
+          const left = tAns - t; const n = Math.ceil(left / step);
+          const on = left > 0 && left < span;
+          cd.style.opacity = on ? smooth((span - left) / 0.25).toFixed(3) : "0";
+          const num = String(Math.max(1, Math.min(3, n)));
+          if (G) { cd.querySelector(".al-n").textContent = num; ring.setAttribute("stroke-dashoffset", (804.2 * (1 - Math.max(0, left) / G)).toFixed(1)); const pq = smooth((span - left) / 0.4) * (left > -0.2 ? 1 : 0); gp.style.opacity = pq.toFixed(3); gp.style.transform = `translateY(${((1 - pq) * -20).toFixed(1)}px)`; }
+          else cd.textContent = num;
+          const ph = (left / step) % 1; cd.style.transform = `scale(${(1 + (G ? 0.08 : 0.3) * Math.pow(ph, 3)).toFixed(3)})`;
           const r = smooth((t - tAns) / 0.35);
           C.opts[2].l.style.background = r > 0.5 ? accent : "#111827"; C.opts[2].t.style.color = r > 0.5 ? "#B45309" : "#111827";
           C.X.l.style.background = r > 0.5 ? accent : "#111827";
         });
-        if (S.fx && S.fx.cue) { S.fx.cue(tAns - 1.8, "countdown-beep", "3"); S.fx.cue(tAns - 1.2, "countdown-beep", "2"); S.fx.cue(tAns - 0.6, "countdown-beep", "1"); S.fx.cue(tAns, "ding", "C"); }
+        if (S.fx && S.fx.cue) { S.fx.cue(tAns - 3 * step, "countdown-beep", "3"); S.fx.cue(tAns - 2 * step, "countdown-beep", "2"); S.fx.cue(tAns - step, "countdown-beep", "1"); S.fx.cue(tAns, "ding", "C"); }
       } else {
         C.opts[2].l.style.background = accent; C.X.l.style.background = accent;
       }

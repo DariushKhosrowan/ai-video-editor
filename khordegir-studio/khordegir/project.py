@@ -375,14 +375,15 @@ def load_project(
             resolved = resolve_asset_path(pdir, bg_field["image"], kind="image")
             if resolved is not None:
                 bg_field["_image_path"] = str(resolved)
-        for list_key in ("events", "cards"):
+        for list_key in ("events", "cards", "panels"):
             items = s.get(list_key)
             if isinstance(items, list):
                 for item in items:
-                    if isinstance(item, dict) and isinstance(item.get("image"), str):
-                        resolved = resolve_asset_path(pdir, item["image"], kind="image")
-                        if resolved is not None:
-                            item["_image_path"] = str(resolved)
+                    for ik in ("image", "photo"):
+                        if isinstance(item, dict) and isinstance(item.get(ik), str):
+                            resolved = resolve_asset_path(pdir, item[ik], kind="image")
+                            if resolved is not None:
+                                item[f"_{ik}_path"] = str(resolved)
 
         # Puppet Schema v2 normalization & project -> slide inheritance (computed before auto-analysis so calibration applies)
         slide_puppet_raw = s.get("puppet") if isinstance(s.get("puppet"), dict) else None

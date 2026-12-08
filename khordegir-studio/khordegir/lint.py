@@ -23,11 +23,13 @@ COMMON_KEYS = frozenset({
     # cinematic edit (stage/cine.js): camera / transition / framing directives, valid on every template
     "bg_image", "edit_style", "shot", "continues", "cine_transition", "cine_camera", "cine_letterbox", "cine_impact",
     "cine_no_plate", "cine_no_split", "cine_no_compose", "focus_x", "focus_y", "reel_duration", "sfx",
+    # retention layer: word slams / tease tags (must quote the narration), chapter scrubber
+    "cine_slam", "cine_tease", "chapter_total",
 })
 CINE_TRANSITIONS = frozenset({"none", "cut", "match", "whip", "zoom", "mask", "leak", "burn", "glitch", "carry", "dim"})
 
 VALID_LAYOUTS = frozenset({"SLIDE", "SCAM", "CAM"})
-IMAGE_KEYS = frozenset({"image", "src", "bg_image", "icon_image", "logo"})
+IMAGE_KEYS = frozenset({"image", "src", "bg_image", "icon_image", "logo", "photo"})
 IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".avif")
 
 TITLE_KEYS = frozenset({"title", "a_title", "b_title", "article_title", "eyebrow", "heading"})
@@ -328,6 +330,20 @@ def lint_video(video_dir: str | Path, pkg_root: Path | None = None) -> list[tupl
         ctr = slide.get("cine_transition")
         if ctr is not None and str(ctr) not in CINE_TRANSITIONS:
             issues.append((idx, "ERROR", f"unknown cine_transition '{ctr}' (expected {', '.join(sorted(CINE_TRANSITIONS))})"))
+        # on-screen retention text must quote the narration (never invent spoken words)
+        _say_n = re.sub(r"[^a-z0-9' ]+", " ", str(slide.get("say") or "").lower().replace("’", "'"))
+        _say_w = set(_say_n.split())
+        _sl = slide.get("cine_slam")
+        for _x in (_sl if isinstance(_sl, list) else ([_sl] if _sl else [])):
+            _w = (_x.get("word") if isinstance(_x, dict) else _x) or ""
+            _wn = re.sub(r"[^a-z0-9' ]+", " ", str(_w).lower().replace("’", "'")).strip()
+            if _wn and not all(any(sw == p or sw.startswith(p) for sw in _say_w) for p in _wn.split()):
+                issues.append((idx, "ERROR", f"cine_slam word '{_w}' is not in the narration (say)"))
+        _te = slide.get("cine_tease")
+        if _te:
+            _tn = " ".join(re.sub(r"[^a-z0-9' ]+", " ", str(_te).lower().replace("’", "'")).split())
+            if _tn not in " ".join(_say_n.split()):
+                issues.append((idx, "ERROR", f"cine_tease '{_te}' must be a phrase of the narration (say)"))
         shot = slide.get("shot")
         if shot is not None:
             ok = isinstance(shot, dict) and all(isinstance(shot.get(k, {}), dict) for k in ("from", "to"))

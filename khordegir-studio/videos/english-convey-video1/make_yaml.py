@@ -415,6 +415,112 @@ CINE = {
 }
 
 
+# ------------------------------------------------------------------ v4 (2026-12-08): retention edit
+# * montage: every card / split / bullet layout becomes a full-bleed sequence cut on the narration word
+# * cine_slam: pattern interrupt every ~20–40 s — a SPOKEN word slams full-frame (zoom punch + hit)
+# * cine_tease: the narration's own question / twist pinned as a YouTube-style tag
+# * chapter scrubber on chapter cards, Asch "pause & guess" countdown, left-aligned kinetic type
+def mt(panels, eyebrow=None, source=None, **kw):
+    d = dict(template="montage", panels=[dict(zip(("photo", "text", "at", "kicker"), p)) if isinstance(p, tuple) else p for p in panels], **kw)
+    for k in list(d["panels"]):
+        for kk in [x for x, v in k.items() if v is None]:
+            k.pop(kk)
+    if eyebrow:
+        d["eyebrow"] = eyebrow
+    if source:
+        d["source"] = source
+    return d
+
+
+V4 = {
+    5: dict(text="Just that calm *refusal.*", cine_slam=[dict(word="explanation", text="No explanation.", size=150, color="white", hold=0.55),
+                                                        dict(word="apology", text="No apology.", size=150, color="white", hold=0.55),
+                                                        dict(word="anger", text="No anger.", size=190, hold=0.75)]),
+    3: dict(cine_slam=[dict(word="three", text="Three", size=200, hold=0.6)]),
+    9: dict(cine_slam=[dict(word="tighten", text="tighten", hold=0.8)]),
+    10: mt([("rainy-window-cafe.jpg", "Fear in your *head*", None, "Force 1"),
+            ("theater-stage.jpg", "Silent *judgment*", "silent", "Force 2"),
+            ("wm-street-crowd.jpg", "Group *pressure*", "group", "Force 3")], eyebrow="Three forces"),
+    16: dict(cine_tease="Why were their guesses so far off?"),
+    17: dict(align="start", cine_slam=[dict(word="refuse", text="refuse", hold=0.8)]),
+    19: mt([("gym-campus-stranger.jpg", "The asker *underestimates* how hard refusing feels", None, "The asker's side"),
+            ("couple-dinner-invitation.jpg", "Now flip the camera: *you* turn down an invitation", "flip", "Flip the camera")],
+           source="Flynn & Lake (2008) · Givi & Kirk (2024)"),
+    24: mt([("couple-dinner-invitation.jpg", "One partner wrote a *real* invitation", "partner", "Real couples"),
+            ("couple-dinner.jpg", "The other was told to *decline* it", "other", "Real couples"),
+            ("journal-writing-desk.jpg", "Both reported their *reactions*", "both", "Real couples")],
+           source="Givi & Kirk (2024), JPSP 126(6), 1103–1115"),
+    26: dict(cine_slam=[dict(word="overestimated", text="Overestimated", size=170, hold=0.8)]),
+    27: dict(cine_tease="Why did they misread the reaction?"),
+    # 28–31: one continuous visual model instead of four explanatory cards
+    28: mt([dict(photo="phone-group-chat.jpg", kind="echo", kicker="What you imagine", text="You expect them to dwell on the bare *\"no\"*",
+                 echoes=["\"wow, ok then\"", "\"they don't like us\"", "\"never inviting again\"", "\"so rude\""],
+                 reply="\"No worries — next time!\"", collapse_at="thoughts"),
+            ], source="Givi & Kirk (2024), JPSP 126(6), 1103–1115", cine_transition="zoom"),
+    29: mt([("wm-book-stack.jpg", "Mostly everyday, *low-stakes* invitations", "everyday", "Keep the scope in mind"),
+            ("wm-notebook-writing.jpg", "Many *scenario* studies…", "scenario", "Keep the scope in mind"),
+            ("couple-dinner.jpg", "…plus one study with *real couples*", "couples", "Keep the scope in mind")],
+           source="Givi & Kirk (2024), JPSP 126(6), 1103–1115", continues=True, cine_transition="whip"),
+    30: mt([("wm-library-reading-room.jpg", "No long-term *relationship* tracking", None, "What it didn't test"),
+            ("world-map-dark.jpg", "Big life events or other *cultures* may differ", "big", "What it didn't test")], cine_transition="whip"),
+    31: dict(align="start"),
+    36: mt([("ice-cream-parlor.jpg", "*Vanilla* — your personal taste", None, "A simple puzzle"),
+            ("chocolate-vanilla.jpg", "No verdict on *theirs*", "taste", "A simple puzzle")]),
+    37: dict(align="start"),
+    38: dict(align="start", cine_slam=[dict(word="question", text="question", hold=0.75)]),
+    92: dict(align="start"),
+    54: mt([("suspect-lineup-dossier.jpg", "Pick the likely burglar — out of *three*", None, "Study 2"),
+            ("archive-newspaper.jpg", "A racially *biased* suspect-choice task", "racially", "Study 2")],
+           source="Monin, Sawyer & Marquez (2008), JPSP 95(1), 76–93"),
+    60: mt([("wm-notebook-writing.jpg", "Writing about a personal value first *removed the gap*", None, "Study 4")],
+           source="Monin, Sawyer & Marquez (2008), JPSP 95(1), 76–93"),
+    89: mt([("coworker-office-pause.jpg", "A *boss* is not your friends", "boss", "Context matters"),
+            ("world-map-dark.jpg", "Directness varies across *cultures*", "directness", "Context matters")], eyebrow="Context matters"),
+    44: dict(cine_slam=[dict(word="theater", text="theater", hold=0.8)]),
+    46: mt([("conference-glass-table.jpg", "Front stage: we *manage* how we appear", None, "Goffman's lens (1959)"),
+            ("backstage-dressing-room.jpg", "Back stage: we *relax* parts of the act", "relax", "Our interpretation — not a lab finding")],
+           source="Goffman (1959), The Presentation of Self in Everyday Life"),
+    49: dict(cine_slam=[dict(word="off-script", text="off-script", size=200, hold=0.8)]),
+    53: mt([("university-lecture-seats.jpg", "Went along: *disliked* the peer who refused", None, "Study 1 · the speech"),
+            ("moral-rebel-speech.jpg", "Outside observers: *preferred* that refuser", "outside", "Groups not randomly assigned")],
+           source="Monin, Sawyer & Marquez (2008), JPSP 95(1), 76–93"),
+    57: mt([("university-lecture-seats.jpg", "Went along: liked him less — a *smaller* gap", None, "Study 2 · results"),
+            ("moral-rebel-speech.jpg", "Observers: *more moral*, yet not significantly preferred", "moral", "Study 2 · results")],
+           source="Monin, Sawyer & Marquez (2008), JPSP 95(1), 76–93"),
+    58: dict(cine_tease="Why did going along spark dislike?"),
+    59: dict(align="start"),
+    61: mt([("suspect-lineup-dossier.jpg", "Morally charged tasks — *not* dinner plans", "morally", "Two limits")]),
+    62: dict(cine_tease="However, it was disputed."),
+    67: dict(guess_hold=3, guess_prompt="Pause & guess — *A, B or C?*", guess_cta="Comment your answer below", reel_duration=6.6),
+    75: dict(align="start"),
+    78: dict(cine_tease="Yet Asch found one hopeful twist."),
+    79: dict(align="start"),
+    80: dict(cine_slam=[dict(word="strength", text="strength", hold=0.8)]),
+    81: mt([("solo-voice-crowd.jpg", "Silence from *fear* — bending to three loud voices", None, "Check yourself"),
+            ("coworker-office-pause.jpg", "A *sharp* refusal — trying to make people feel small", "sharp", "Check yourself")]),
+    82: mt([("wm-lone-bench-fog.jpg", "*Fear* — hiding, going along", "fear", "Tell them apart"),
+            ("wm-teacup.jpg", "A *limit* — a clear personal boundary", "limit", "Tell them apart"),
+            ("wm-opera-auditorium.jpg", "A *principle* — acting on values", "principle", "Tell them apart")]),
+    84: mt([("warm-boundary-cafe.jpg", "Pair a limit with a *warm* phrase", "three", "Idea 1 · untested"),
+            ("office-desk-boundary.jpg", "State your *limit*, not their flaw", "inspired", "Idea 2 · untested"),
+            ("wm-tea-pot-table.jpg", "Let the pause settle *calmly*", "tested", "Idea 3 · untested")], eyebrow="Not tested in the studies"),
+    85: dict(align="start"),
+    88: dict(cine_slam=[dict(word="vanilla", text="vanilla", hold=0.8)]),
+    91: dict(align="start"),
+    96: dict(align="start"),
+    98: dict(align="start"),
+}
+for _k in (11, 33, 64, 83):
+    V4[_k] = dict(chapter_total=5)
+for _k, _v in V4.items():
+    if "template" in _v:
+        CINE[_k] = _v
+    elif _k in CINE:
+        CINE[_k] = dict(CINE[_k], **_v)
+    else:
+        CINE[_k] = _v
+
+
 # Sound design on the narration clock (listed in sound_cues.txt; the engine adds the transition cues itself).
 SFX = {
     1: [{"type": "ambience-cafe", "t": 0, "label": "café murmur bed — one continuous room under beats 1–5"},
