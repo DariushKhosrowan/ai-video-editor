@@ -33,6 +33,7 @@ from urllib.parse import quote, unquote, urlparse
 from .project import PKG_DIR, load_project
 
 LIVE_DIR = PKG_DIR / "live_ui"
+MASTER_PROMPT = Path(__file__).resolve().parent.parent / "MASTER-PROMPT.md"
 
 ACTIONS = ("next", "prev", "first", "last", "goto", "blank", "unblank", "reset_timer")
 
@@ -223,8 +224,18 @@ class LiveApp:
                 p = unquote(url.path)
                 if p in ("/", "/index.html"):
                     return self._send(302, b"", "text/plain", {"Location": "/prompter"})
-                if p in ("/stage", "/prompter"):
+                if p in ("/stage", "/prompter", "/quest"):
                     return self._file(LIVE_DIR / f"{p[1:]}.html")
+                if p == "/quest/prompt":
+                    return self._send(200, MASTER_PROMPT.read_bytes(), "text/markdown; charset=utf-8")
+                if p == "/quest/state":
+                    q = app.pdir / "quest.json"
+                    st = json.loads(q.read_text(encoding="utf-8")) if q.exists() else {}
+                    st["video"] = app.pdir.name
+                    return self._json(st)
+                if p == "/quest/images":
+                    from .images import place_images
+                    return self._json(place_images(app.pdir))
                 if p == "/live/state":
                     return self._json(app.state.snapshot())
                 if p == "/live/meta":
@@ -274,9 +285,21 @@ class LiveApp:
 
             def do_POST(self):
                 url = urlparse(self.path)
+                n = int(self.headers.get("Content-Length") or 0)
+                if url.path in ("/quest/state", "/quest/ingest"):
+                    try:
+                        body = json.loads(self.rfile.read(n) or b"{}")
+                        if url.path == "/quest/state":
+                            (app.pdir / "quest.json").write_text(json.dumps(body, ensure_ascii=False, indent=1), encoding="utf-8")
+                            return self._json({"ok": True})
+                        from .images import new_project
+                        res = new_project(str(body.get("name") or "new-video"), str(body.get("text") or ""), app.pdir.parent,
+                                          overwrite=bool(body.get("force")))
+                        return self._json({"ok": True, **res})
+                    except (ValueError, TypeError, FileExistsError, OSError) as e:
+                        return self._json({"ok": False, "error": str(e)}, 400)
                 if url.path != "/live/go":
                     return self._send(404, b"not found", "text/plain")
-                n = int(self.headers.get("Content-Length") or 0)
                 try:
                     body = json.loads(self.rfile.read(n) or b"{}")
                     snap = app.state.apply(body.get("action"), body.get("beat"))
@@ -307,6 +330,7 @@ def serve(project_dir: str | Path, host: str = "0.0.0.0", port: int = 8765) -> N
     print(f"  Stage (OBS Browser Source, 1920x1080): http://127.0.0.1:{port}/stage")
     print(f"  Prompter (this PC / 2nd monitor):      http://127.0.0.1:{port}/prompter")
     print(f"  Prompter (phone/tablet, same Wi-Fi):   http://{ip}:{port}/prompter")
+    print(f"  Creator Quest (game plan + master prompt): http://127.0.0.1:{port}/quest")
     print("  Keys (either window): Right/Space/PageDown = next · Left/PageUp = back · B = blank · Home/End")
     print("  Ctrl+C to stop.")
     try:

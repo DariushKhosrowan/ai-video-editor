@@ -134,3 +134,17 @@ from `build` still works. Port in use? `--port 9000`.
 
 مستندات فنی: [ARCHITECTURE.md](ARCHITECTURE.md) · [HANDOFF.md](HANDOFF.md) · [ROADMAP.md](ROADMAP.md) · [LICENSES](LICENSES)
 
+
+## Creator Quest — from idea to published video (5 steps)
+
+1. **Open the quest:** `python3 -m khordegir live videos/<any-video>` → open `http://127.0.0.1:8765/quest`
+   (or open `khordegir/live_ui/quest.html` directly). XP, streak, weekly goal and "next tiny step" guide you.
+2. **Generate the package (free):** quest step 2 → *Copy master prompt* → paste into
+   [Google AI Studio](https://aistudio.google.com) → paste Gemini's answer back → *Ingest package*.
+   Same from the terminal: `python3 -m khordegir new <name> --from package.md` (`MASTER-PROMPT.md` is the prompt).
+3. **Make the images:** generate each prompt in `videos/<name>/image-prompts.txt` (16:9) and save it with the
+   exact file name (e.g. `b012-office-meeting.jpg`, any image format) into `videos/<name>/drop/`.
+4. **Place them:** `python3 -m khordegir images videos/<name>` — lists what's missing, validates size/aspect and
+   crops every drop-in to 1920×1080 into `img/`. Repeat until "all placed ✓".
+5. **Build → record → publish:** `khordegir lint` / `stills` → `khordegir live videos/<name>` (OBS stage + phone
+   prompter) → upload with the description, chapters, tags and pinned comment from `package.md`.

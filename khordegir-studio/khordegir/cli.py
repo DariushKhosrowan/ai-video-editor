@@ -136,6 +136,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_reel.add_argument("--crf", type=int, default=21, help="x264 CRF of the final reel (default 21)")
     p_reel.add_argument("--cues-only", action="store_true", help="No frames: write the reel cue sheet (<out>.cues.txt) + edit list (<out>.edl.json)")
 
+    p_img = sub.add_parser("images", help="List the image files a deck expects, which are missing, and place drop-ins (validated, cropped to 1920x1080)")
+    p_img.add_argument("project", help="Project directory containing video.yaml")
+    p_img.add_argument("--drop", default=None, help="Folder with new images saved under the expected names (default <project>/drop)")
+    p_img.add_argument("--fit-existing", action="store_true", help="Also crop/resize files already in img/ to 1920x1080")
+    p_img.add_argument("--json", action="store_true", help="Print the report as JSON")
+    p_new = sub.add_parser("new", help="Create videos/<name>/ from a Master-Prompt package (Gemini answer to MASTER-PROMPT.md)")
+    p_new.add_argument("name", help="Folder name for the new video (slug)")
+    p_new.add_argument("--from", dest="src", required=True, help="package.md (Gemini's whole answer) or a bare video.yaml")
+    p_new.add_argument("--videos", default="videos", help="Parent folder for projects (default ./videos)")
+    p_new.add_argument("--force", action="store_true", help="Overwrite an existing video.yaml")
     p_live = sub.add_parser("live", help="Record live: studio stage (OBS) + your own teleprompter, synced by one keypress (Right/Space/PageDown)")
     p_live.add_argument("project", help="Project directory containing video.yaml")
     p_live.add_argument("--host", default="0.0.0.0", help="Bind address (default 0.0.0.0 so a phone on the same Wi-Fi can open the prompter)")
@@ -270,6 +280,24 @@ def main(argv: Optional[List[str]] = None) -> int:
                           beat=args.beat, concat=args.concat, crf=args.crf, cues_only=args.cues_only)
         total = sum(b["duration"] for b in res["plan"])
         print(f"reel: beats {res['plan'][0]['index']}–{res['plan'][-1]['index']} · {total:.1f}s -> {res['out']}" + (f" · cues {res['cues']}" if res.get("cues") else ""))
+        return 0
+
+    if args.command == "images":
+        from .images import place_images, print_report
+        res = place_images(args.project, drop=args.drop, fit_existing=args.fit_existing)
+        if args.json:
+            print(json.dumps(res, ensure_ascii=False, indent=1))
+        else:
+            print_report(res)
+        return 1 if res["missing"] else 0
+
+    if args.command == "new":
+        from .images import new_project
+        res = new_project(args.name, Path(args.src).read_text(encoding="utf-8"), args.videos, overwrite=args.force)
+        print(f"new: {res['dir']} · {res['beats']} beats · {len(res['images'])} images expected · {res['prompts']} image prompts")
+        if res["images_without_prompt"]:
+            print("  no prompt for: " + ", ".join(res["images_without_prompt"][:10]))
+        print(f"  next: save the images into {res['dir']}/drop/ then  python3 -m khordegir images {res['dir']}")
         return 0
 
     if args.command == "live":
