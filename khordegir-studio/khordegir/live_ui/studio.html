@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Khordegir studio</title>
-<script src="/live_ui/live-sync.js?v=20261208f"></script>
-<link rel="stylesheet" href="/live_ui/studio.css?v=20261208f">
+<script src="/live_ui/live-sync.js?v=20261208g"></script>
+<link rel="stylesheet" href="/live_ui/studio.css?v=20261208g">
 </head>
 <body class="layout-side">
 <!-- ============================== menu bar ============================== -->
@@ -175,7 +175,15 @@
     <label>PiP corner <select id="pCamPos"><option value="br">bottom right</option><option value="bl">bottom left</option><option value="tr">top right</option><option value="tl">top left</option></select></label>
     <label>PiP size (% of width) <input type="number" id="pCamSize" min="10" max="45" step="1"></label>
     <label>Countdown (seconds, 0 = none) <input type="number" id="pCountdown" min="0" max="10" step="1"></label>
-    <label>Video bitrate (Mbps) <input type="number" id="pMbps" min="2" max="40" step="1"></label>
+    <fieldset class="perf" data-feature="record.performance"><legend>Performance</legend>
+    <label>Quality <select id="pQuality"><option value="1080p30">1080p · 30 fps (recommended)</option><option value="720p30">720p · 30 fps (lightest, for slower laptops)</option><option value="1080p24">1080p · 24 fps</option><option value="720p24">720p · 24 fps</option><option value="1080p60">1080p · 60 fps (fast computers)</option><option value="720p60">720p · 60 fps</option></select></label>
+    <label>Encoder <select id="pEncoder"><option value="auto">Auto — hardware if this computer has one</option><option value="h264">H.264 (MP4)</option><option value="h264webm">H.264 (WebM)</option><option value="vp8">VP8 (light software)</option><option value="vp9">VP9 (heavy software)</option></select></label>
+    <label>Video bitrate (Mbps, 0 = auto) <input type="number" id="pMbps" min="0" max="40" step="0.5"></label>
+    <label class="check"><input type="checkbox" id="pDirect"> Record the capture directly when there is no webcam picture-in-picture (much lighter — no per-frame redraw)</label>
+    <label class="check"><input type="checkbox" id="pPerfWarn"> Warn while recording if frames or audio are being dropped</label>
+    <p><button type="button" id="bPerfCheck">Check this computer</button></p>
+    <p class="hint" id="perfHint" style="white-space: pre-line"></p>
+    </fieldset>
     <label>File name prefix <input type="text" id="pPrefix" placeholder="take"></label>
     <label>Recording folder <input type="text" id="pFolder" placeholder="recordings (inside the project)"></label>
     <label class="check"><input type="checkbox" id="pKeepLive"> Keep mic, camera &amp; screen share live between takes (next take and retakes start instantly, no share picker)</label>
@@ -252,7 +260,7 @@
   <div id="tlScroll" class="tl-scroll" tabindex="0"><canvas id="tlCanvas"></canvas><div id="tlSpacer" class="tl-spacer"></div></div>
   <div id="tlLoading" class="tl-loading" hidden>Reading the waveform…</div>
 </dialog>
-<script src="/live_ui/studio.js?v=20261208f"></script>
-<script src="/live_ui/timeline.js?v=20261208f"></script>
+<script src="/live_ui/studio.js?v=20261208g"></script>
+<script src="/live_ui/timeline.js?v=20261208g"></script>
 </body>
 </html>

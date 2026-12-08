@@ -16,8 +16,9 @@
     font: "Inter, 'Segoe UI', Arial, sans-serif", lh: 1.32, fg: "#f4f1ea", bg: "#0b0b0d", acc: "#ffcc4d",
     keys: { next: "", prev: "", blank: "", record: "r, R", pause: "k, K, Pause", flag: "a, A", flagPrev: "[", flagNext: "]", retake: "x, X", timeline: "t, T" },
     source: "tab", mic: "", clean: false, cam: false, camDev: "", camPos: "br", camSize: 22,
-    countdown: 3, mbps: 12, prefix: "take", folder: "", sfx: false, flags: true,
+    countdown: 3, mbps: 0, prefix: "take", folder: "", sfx: false, flags: true,
     keepLive: true, autoFlag: false, retakeCountdown: 2, preroll: 0, levelWarn: true,
+    quality: "1080p30", encoder: "auto", direct: true, perfWarn: true, perfV: 1,
   };
   const LS = "khordegir_studio_prefs";
   let prefs = load();
@@ -27,7 +28,8 @@
   function load() {
     let p = {};
     try { p = JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch (_) { p = {}; }
-    return Object.assign({}, DEFAULTS, p, { keys: Object.assign({}, DEFAULTS.keys, p.keys || {}) });
+    if (!p.perfV && p.mbps === 12) p.mbps = 0; // the old fixed 12 Mbps default → Auto (sized to the quality)
+    return Object.assign({}, DEFAULTS, p, { keys: Object.assign({}, DEFAULTS.keys, p.keys || {}), perfV: 1 });
   }
   function save(sync = true) {
     try { localStorage.setItem(LS, JSON.stringify(prefs)); } catch (_) {}
@@ -115,30 +117,34 @@
   function meterOn(stream) {
     meterOff();
     if (!stream || !stream.getAudioTracks().length) return;
-    meterCtx = meterCtx || new (window.AudioContext || window.webkitAudioContext)();
+    // "playback" latency: the meter needs no low-latency audio thread, and a relaxed one leaves the CPU to the recorder
+    try { meterCtx = meterCtx || new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "playback" }); }
+    catch (_) { meterCtx = meterCtx || new (window.AudioContext || window.webkitAudioContext)(); }
     if (meterCtx.state === "suspended") meterCtx.resume().catch(() => {});
     meterSrc = meterCtx.createMediaStreamSource(stream);
     const an = meterCtx.createAnalyser(); an.fftSize = 1024; meterSrc.connect(an);
-    const buf = new Float32Array(an.fftSize);
+    const buf = new Float32Array(an.fftSize), fill = $("meterFill"), box = $("meter");
+    let lastW = "", lastTitleAt = 0;
     const tick = () => {
-      an.getFloatTimeDomainData(buf);
-      let sum = 0; for (let i = 0; i < buf.length; i += 1) sum += buf[i] * buf[i];
+      if (document.hidden) return;
+      an.getFloatTimeDomainData(buf); // one read gives both the level and the peak
+      let sum = 0, peak = 0;
+      for (let i = 0; i < buf.length; i += 1) { const v = buf[i]; sum += v * v; const a = v < 0 ? -v : v; if (a > peak) peak = a; }
       const db = 20 * Math.log10(Math.sqrt(sum / buf.length) + 1e-6);
-      $("meterFill").style.width = Math.max(0, Math.min(100, (db + 60) / 60 * 100)).toFixed(1) + "%";
-      $("meter").title = `microphone ${db.toFixed(0)} dBFS`;
-      levelWatch(an, db);
-      meterRaf = requestAnimationFrame(tick);
+      const w = Math.max(0, Math.min(100, (db + 60) / 60 * 100)).toFixed(0) + "%";
+      if (w !== lastW) { fill.style.width = w; lastW = w; }
+      const now = performance.now();
+      if (now - lastTitleAt > 500) { box.title = `microphone ${db.toFixed(0)} dBFS`; lastTitleAt = now; }
+      levelWatch(peak, db);
     };
+    meterRaf = setInterval(tick, 50); // 20 Hz is smooth for a meter and a fraction of the work of every frame
     tick();
   }
   // Preferences → "Warn about clipping / silence" while recording
   let clipAt = 0, clipMsgAt = 0, silentSince = 0, silenceWarned = false;
-  const peakBuf = new Float32Array(1024);
-  function levelWatch(an, db) {
+  function levelWatch(peak, db) {
     if (!rec || !prefs.levelWarn || rec.mr.state !== "recording") { $("meter").classList.remove("clip"); silentSince = 0; return; }
     const now = performance.now();
-    an.getFloatTimeDomainData(peakBuf);
-    let peak = 0; for (let i = 0; i < peakBuf.length; i += 1) peak = Math.max(peak, Math.abs(peakBuf[i]));
     if (peak >= 0.985) {
       clipAt = now; $("meter").classList.add("clip");
       if (now - clipMsgAt > 5000) { clipMsgAt = now; setStatus("⚠ Microphone is clipping — move back a little or lower the input gain", "warn"); }
@@ -148,10 +154,11 @@
       else if (!silenceWarned && now - silentSince > 8000) { silenceWarned = true; setStatus("⚠ No sound from the microphone for 8 s — muted, or the wrong device?", "warn"); }
     } else { silentSince = 0; silenceWarned = false; }
   }
-  function meterOff() { cancelAnimationFrame(meterRaf); if (meterSrc) try { meterSrc.disconnect(); } catch (_) {} meterSrc = null; $("meterFill").style.width = "0"; $("meter").classList.remove("clip"); }
+  function meterOff() { clearInterval(meterRaf); if (meterSrc) try { meterSrc.disconnect(); } catch (_) {} meterSrc = null; $("meterFill").style.width = "0"; $("meter").classList.remove("clip"); }
   async function micStream() {
     const c = !!prefs.clean;
-    return navigator.mediaDevices.getUserMedia({ audio: { deviceId: prefs.mic ? { exact: prefs.mic } : undefined, echoCancellation: c, noiseSuppression: c, autoGainControl: c, channelCount: 1, sampleRate: 48000 } });
+    return navigator.mediaDevices.getUserMedia({ audio: { deviceId: prefs.mic ? { exact: prefs.mic } : undefined, echoCancellation: c, noiseSuppression: c, autoGainControl: c, channelCount: { ideal: 1 } } });
+    // no forced sampleRate: forcing 48 kHz on a 44.1 kHz mic adds a resampler, a common source of clicks and dropouts
   }
   async function testMic() {
     try {
@@ -164,6 +171,103 @@
 
   // ---------------------------------------------------------------- recorder
   let rec = null;
+  // ---------------------------------------------------------------- performance: quality, encoder, health
+  const QUALITY = { "1080p30": [1920, 1080, 30], "720p30": [1280, 720, 30], "1080p24": [1920, 1080, 24], "720p24": [1280, 720, 24], "1080p60": [1920, 1080, 60], "720p60": [1280, 720, 60] };
+  const quality = () => QUALITY[prefs.quality] || QUALITY["1080p30"];
+  const autoMbps = (w, h, fps) => Math.max(2, Math.round(8 * (w * h * fps) / (1920 * 1080 * 30) * 10) / 10); // 8 Mbps at 1080p30
+  const videoMbps = () => { const [w, h, f] = quality(); return prefs.mbps > 0 ? prefs.mbps : autoMbps(w, h, f); };
+  // cheapest first when there is no hardware encoder: H.264 (OpenH264) and VP8 are far lighter than VP9 in software
+  const ENCODERS = {
+    h264: { label: "H.264 (MP4)", mimes: ["video/mp4;codecs=avc1.640028,mp4a.40.2", "video/mp4;codecs=avc1,mp4a.40.2", "video/mp4"], probe: 'video/mp4;codecs="avc1.640028"' },
+    h264webm: { label: "H.264 (WebM)", mimes: ["video/webm;codecs=h264,opus", "video/webm;codecs=avc1,opus"], probe: 'video/mp4;codecs="avc1.640028"' },
+    vp8: { label: "VP8", mimes: ["video/webm;codecs=vp8,opus"], probe: 'video/webm;codecs="vp8"' },
+    vp9: { label: "VP9", mimes: ["video/webm;codecs=vp9,opus"], probe: 'video/webm;codecs="vp09.00.40.08"' },
+  };
+  const encCache = {};
+  async function chooseEncoder(hasVideo) {
+    if (!hasVideo) return { mime: pickMime(false), label: "audio", hw: null };
+    const [w, h, fps] = quality(), key = [prefs.encoder, w, h, fps].join("|");
+    if (encCache[key]) return encCache[key];
+    const supported = (e) => e.mimes.find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
+    const order = prefs.encoder !== "auto" && ENCODERS[prefs.encoder] ? [prefs.encoder] : ["h264", "h264webm", "vp8", "vp9"];
+    const found = [];
+    for (const id of order) {
+      const e = ENCODERS[id], mime = supported(e);
+      if (!mime) continue;
+      let info = null;
+      try {
+        if (navigator.mediaCapabilities && navigator.mediaCapabilities.encodingInfo)
+          info = await navigator.mediaCapabilities.encodingInfo({ type: "record", video: { contentType: e.probe, width: w, height: h, bitrate: videoMbps() * 1e6, framerate: fps } });
+      } catch (_) { info = null; }
+      found.push({ id, mime, label: e.label, hw: info ? !!info.powerEfficient : null, smooth: info ? !!info.smooth : null });
+    }
+    const pick = found.find((f) => f.hw) || found.find((f) => f.smooth) || found[0] || { id: "", mime: pickMime(true), label: "browser default", hw: null };
+    encCache[key] = pick;
+    return pick;
+  }
+  async function checkComputer() {
+    const out = [], [w, h, fps] = quality();
+    for (const id of Object.keys(ENCODERS)) {
+      const e = ENCODERS[id], mime = e.mimes.find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
+      if (!mime) { out.push(`${e.label}: not available`); continue; }
+      let info = null;
+      try { info = await navigator.mediaCapabilities.encodingInfo({ type: "record", video: { contentType: e.probe, width: w, height: h, bitrate: videoMbps() * 1e6, framerate: fps } }); } catch (_) {}
+      out.push(`${e.label}: ${info ? (info.powerEfficient ? "hardware ✓" : "software") + (info.smooth ? ", smooth" : ", may stutter") : "available"}`);
+    }
+    Object.keys(encCache).forEach((k) => delete encCache[k]);
+    const pick = await chooseEncoder(true);
+    const cores = navigator.hardwareConcurrency || "?", mem = navigator.deviceMemory ? `${navigator.deviceMemory} GB+` : "?";
+    let gl = "unknown";
+    try {
+      const c = document.createElement("canvas").getContext("webgl", { powerPreference: "high-performance" });
+      const dbg = c && c.getExtension("WEBGL_debug_renderer_info");
+      gl = (dbg ? c.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : c && c.getParameter(c.RENDERER)) || "unknown";
+    } catch (_) {}
+    let sys = null;
+    try { sys = await (await fetch("/live/system")).json(); } catch (_) {}
+    let gpuLine = `Drawing on: ${gl}`;
+    if (sys) {
+      gpuLine += ` · NVIDIA: ${sys.nvidia || "none found"} · power: ${sys.power} · Finish/export encodes with ${sys.encoder === "h264_nvenc" ? "NVENC (NVIDIA)" : "the CPU (x264)"}`;
+      if (sys.nvidia && !/nvidia|geforce|rtx|quadro/i.test(gl)) gpuLine += `\n⚠ The studio is drawing on the integrated GPU, not your ${sys.nvidia} — start it with "khordegir studio <project>" (or "khordegir live <project> --open") to use the NVIDIA card`;
+    }
+    const tip = pick.hw ? "" : (h > 720 || fps > 30 ? " — no hardware encoder at this quality: 720p 30 will run much lighter." : " — software encoding: keep the webcam off for the lightest recording.");
+    return `${prefs.quality.replace("p", "p ")} fps · ${videoMbps()} Mbps · ${cores} CPU threads · memory ${mem}\n${gpuLine}\n${out.join(" · ")}\nWill use: ${pick.label}${pick.hw ? " (hardware)" : pick.hw === false ? " (software)" : ""}${tip}`;
+  }
+  window.studio.checkComputer = checkComputer;
+  // live health check while recording: dropped video frames, lost audio, a blocked page
+  function healthWatch(stream) {
+    const at = stream.getAudioTracks()[0], vt = stream.getVideoTracks()[0];
+    const h = { videoFrames: 0, videoDropped: 0, audioLostMs: 0, stalls: 0, worstStallMs: 0 };
+    const snap = () => {
+      const a = at && at.stats, v = vt && vt.stats;
+      return { a: a ? { tot: a.totalFramesDuration || 0, del: a.deliveredFramesDuration || 0 } : null,
+               v: v ? { tot: v.totalFrames || 0, del: v.deliveredFrames || 0, dis: v.discardedFrames || 0 } : null };
+    };
+    let base = snap(), last = performance.now(), warnedAt = 0;
+    const lag = setInterval(() => { // event-loop stall: the page could not run for a while
+      const now = performance.now(), d = now - last - 250; last = now;
+      if (d > 120) { h.stalls += 1; h.worstStallMs = Math.max(h.worstStallMs, Math.round(d)); }
+    }, 250);
+    const check = setInterval(() => {
+      if (!rec || rec.mr.state !== "recording") { base = snap(); return; }
+      const cur = snap();
+      let dropFrac = 0, lostMs = 0;
+      if (cur.v && base.v) {
+        const tot = cur.v.tot - base.v.tot, bad = (cur.v.tot - cur.v.del) - (base.v.tot - base.v.del) + (cur.v.dis - base.v.dis);
+        h.videoFrames += Math.max(0, tot); h.videoDropped += Math.max(0, bad); dropFrac = tot > 0 ? bad / tot : 0;
+      }
+      if (cur.a && base.a) { lostMs = Math.max(0, ((cur.a.tot - cur.a.del) - (base.a.tot - base.a.del)) * 1000); h.audioLostMs += lostMs; }
+      base = cur;
+      const now = performance.now();
+      if (prefs.perfWarn && now - warnedAt > 12000 && (dropFrac > 0.08 || lostMs > 40)) {
+        warnedAt = now;
+        const what = lostMs > 40 ? `audio dropped ${Math.round(lostMs)} ms` : `${Math.round(dropFrac * 100)}% of video frames dropped`;
+        setStatus(`⚠ This computer is struggling (${what}) — Preferences → Recording → Quality 720p 30 and webcam off make it much lighter`, "warn");
+      }
+    }, 2000);
+    return { h, stop() { clearInterval(lag); clearInterval(check); return h; } };
+  }
+
   function pickMime(hasVideo) {
     // MP4 first (Chrome/Edge 126+ record H.264/AAC natively); WebM only as fallback.
     const c = hasVideo ? ["video/mp4;codecs=avc1.640028,mp4a.40.2", "video/mp4;codecs=avc1,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"]
@@ -187,11 +291,15 @@
         setStatus("Starting…");
         mic = await micStream(); cleanup.push(mic);
         if (prefs.cam) {
-          cam = await navigator.mediaDevices.getUserMedia({ video: { deviceId: prefs.camDev ? { exact: prefs.camDev } : undefined, width: { ideal: 1280 }, height: { ideal: 720 } } });
+          // a picture-in-picture only needs a small frame; full frame only when the camera is the whole picture
+          const [qw, qh, qf] = quality(), pip = src === "tab" || src === "window";
+          cam = await navigator.mediaDevices.getUserMedia({ video: { deviceId: prefs.camDev ? { exact: prefs.camDev } : undefined,
+            width: { ideal: pip ? 960 : qw }, height: { ideal: pip ? 540 : qh }, frameRate: { ideal: Math.min(qf, 30) } } });
           cleanup.push(cam);
         }
         if (src === "tab" || src === "window") {
-          const vopts = { frameRate: 30, width: { ideal: 1920 }, height: { ideal: 1080 } };
+          const [qw, qh, qf] = quality();
+          const vopts = { frameRate: { ideal: qf, max: qf }, width: { ideal: qw }, height: { ideal: qh } };
           if (src === "tab") vopts.displaySurface = "browser";
           display = await navigator.mediaDevices.getDisplayMedia({ video: vopts, audio: false, preferCurrentTab: src === "tab",
             selfBrowserSurface: src === "tab" ? "include" : "exclude", surfaceSwitching: "exclude", monitorTypeSurfaces: src === "tab" ? "exclude" : "include" });
@@ -252,39 +360,55 @@
     // compose
     let stream;
     const hasVideo = src !== "voice" || !!cam;
-    let canvas = null, drawTimer = 0;
-    if (hasVideo) {
-      canvas = document.createElement("canvas"); canvas.width = 1920; canvas.height = 1080;
-      const g = canvas.getContext("2d");
+    let canvas = null, drawTimer = 0, direct = false;
+    const [QW, QH, QF] = quality();
+    // Fastest path: one picture and no picture-in-picture → hand the capture track straight to the encoder.
+    // No canvas, no per-frame copy on the page's thread; Finish scales it to 1920×1080 anyway.
+    const only = display && !cam ? display.getVideoTracks()[0] : cam && !display ? cam.getVideoTracks()[0] : null;
+    if (hasVideo && only && prefs.direct) {
+      try { await only.applyConstraints({ frameRate: { ideal: QF, max: QF }, width: { max: QW }, height: { max: QH } }); } catch (_) { /* keep the track as it is */ }
+      stream = new MediaStream([only, ...mic.getAudioTracks()]);
+      direct = true;
+      const st = only.getSettings();
+      window.studio.captureSize = `${st.width || "?"}x${st.height || "?"}`;
+    } else if (hasVideo) {
+      canvas = document.createElement("canvas"); canvas.width = QW; canvas.height = QH;
+      const g = canvas.getContext("2d", { alpha: false, desynchronized: true }) || canvas.getContext("2d");
       const dv = display ? Object.assign(document.createElement("video"), { muted: true, playsInline: true, srcObject: display }) : null;
       const cv = cam ? Object.assign(document.createElement("video"), { muted: true, playsInline: true, srcObject: cam }) : null;
       const playQ = (v) => Promise.race([v.play().catch(() => {}), new Promise((r) => setTimeout(r, 1500))]);
       if (dv) await playQ(dv);
       if (cv) await playQ(cv);
+      const k = QW / 1920; // layout below is in 1920-wide units
       const draw = () => {
-        g.fillStyle = "#000"; g.fillRect(0, 0, 1920, 1080);
         if (dv && dv.videoWidth) {
-          const s = Math.min(1920 / dv.videoWidth, 1080 / dv.videoHeight), w = dv.videoWidth * s, h = dv.videoHeight * s;
-          g.drawImage(dv, (1920 - w) / 2, (1080 - h) / 2, w, h);
-        }
+          const sc = Math.min(QW / dv.videoWidth, QH / dv.videoHeight), w = dv.videoWidth * sc, h = dv.videoHeight * sc;
+          if (w < QW || h < QH) { g.fillStyle = "#000"; g.fillRect(0, 0, QW, QH); }
+          g.drawImage(dv, (QW - w) / 2, (QH - h) / 2, w, h);
+        } else { g.fillStyle = "#000"; g.fillRect(0, 0, QW, QH); }
         if (cv && cv.videoWidth) {
-          const full = !dv, W = full ? 1920 : Math.round(1920 * prefs.camSize / 100), H = full ? 1080 : Math.round(W * 9 / 16), m = 36;
-          const x = full ? 0 : (prefs.camPos.includes("r") ? 1920 - W - m : m), y = full ? 0 : (prefs.camPos.includes("b") ? 1080 - H - m : m);
+          const full = !dv, W = full ? QW : Math.round(QW * prefs.camSize / 100), H = full ? QH : Math.round(W * 9 / 16), m = Math.round(36 * k);
+          const x = full ? 0 : (prefs.camPos.includes("r") ? QW - W - m : m), y = full ? 0 : (prefs.camPos.includes("b") ? QH - H - m : m);
           const sr = Math.max(W / cv.videoWidth, H / cv.videoHeight), sw = W / sr, sh = H / sr;
-          g.save(); if (!full) { g.beginPath(); (g.roundRect ? g.roundRect(x, y, W, H, 18) : g.rect(x, y, W, H)); g.clip(); }
+          g.save(); if (!full) { g.beginPath(); (g.roundRect ? g.roundRect(x, y, W, H, Math.round(18 * k)) : g.rect(x, y, W, H)); g.clip(); }
           g.drawImage(cv, (cv.videoWidth - sw) / 2, (cv.videoHeight - sh) / 2, sw, sh, x, y, W, H); g.restore();
         }
       };
-      draw(); drawTimer = setInterval(draw, 1000 / 30); // interval, not rAF: keeps drawing if the window loses focus
-      stream = canvas.captureStream(30);
+      draw(); drawTimer = setInterval(draw, 1000 / QF); // interval, not rAF: keeps drawing if the window loses focus
+      stream = canvas.captureStream(QF);
       mic.getAudioTracks().forEach((t) => stream.addTrack(t));
       window.studio.captureSize = display ? (() => { const st = display.getVideoTracks()[0].getSettings(); return `${st.width}x${st.height}`; })() : "camera";
     } else {
       stream = new MediaStream(mic.getAudioTracks());
       window.studio.captureSize = "voice";
     }
-    const mime = pickMime(hasVideo);
-    const mr = new MediaRecorder(stream, Object.assign({ audioBitsPerSecond: 192000 }, mime ? { mimeType: mime } : {}, hasVideo ? { videoBitsPerSecond: prefs.mbps * 1e6 } : {}));
+    window.studio.directCapture = direct;
+    const enc = await chooseEncoder(hasVideo);
+    window.studio.encoder = enc;
+    const mime = enc.mime;
+    let mr;
+    try { mr = new MediaRecorder(stream, Object.assign({ audioBitsPerSecond: 160000 }, mime ? { mimeType: mime } : {}, hasVideo ? { videoBitsPerSecond: Math.round(videoMbps() * 1e6) } : {})); }
+    catch (e) { mr = new MediaRecorder(stream); } // a codec the browser advertised but refused: its default still records
     window.studio.phase = "server";
     // server take (fallback: keep chunks for a browser download)
     let take = null;
@@ -309,6 +433,7 @@
       clock() { const now = t0.pausedAt || performance.now(); return Math.max(0, (now - t0.at - t0.paused) / 1000); },
       mark(s) { this.events.push({ t: +this.clock().toFixed(3), beat: s.beat, blank: !!s.blank }); },
       stopAll() { clearInterval(drawTimer); if (!prefs.keepLive) releaseDevices(true); },
+      health: healthWatch(stream),
     };
     window.studio.rec = rec;
     mr.ondataavailable = (ev) => {
@@ -329,7 +454,8 @@
       await chain;
       const duration = +rec.clock().toFixed(3);
       const sidecar = { version: 1, project: meta.project, title: meta.title, started: new Date(Date.now() - duration * 1000).toISOString(),
-        mime: rec.mime, source: src, capture: window.studio.captureSize, webcam: !!cam, width: hasVideo ? 1920 : 0, height: hasVideo ? 1080 : 0, fps: 30,
+        mime: rec.mime, source: src, capture: window.studio.captureSize, webcam: !!cam, width: hasVideo ? QW : 0, height: hasVideo ? QH : 0, fps: QF,
+        encoder: enc.label + (enc.hw ? " (hardware)" : enc.hw === false ? " (software)" : ""), direct, health: rec.health.stop(),
         total: meta.total, duration, events: rec.events, pauses: rec.pauses,
         note: "t = seconds on the recording clock (pauses removed) when the stage showed `beat`." };
       let result = null;
@@ -353,6 +479,9 @@
         saveSession();
       }
       window.studio.lastSidecar = sidecar;
+      const hl = sidecar.health;
+      if (hl && (hl.audioLostMs > 40 || (hl.videoFrames && hl.videoDropped / hl.videoFrames > 0.05)))
+        setStatus(`Saved — but this take lost ${hl.audioLostMs > 40 ? Math.round(hl.audioLostMs) + " ms of audio" : Math.round(100 * hl.videoDropped / hl.videoFrames) + "% of video frames"}. Preferences → Recording → Quality 720p 30 is much lighter`, "warn");
       rec.stopAll(); rec = null; window.studio.rec = null;
       document.body.classList.remove("recording"); $("recBadge").hidden = true; $("bPause").hidden = true; $("recLabel").textContent = "Record";
       if (!devs) { $("camPreview").hidden = true; meterOff(); }
@@ -363,7 +492,7 @@
     mr.start(1000);
     rec.mark(from ? { beat: from.beat, blank: !!from.blank } : state || { beat: 1, blank: false }); // the goto may not have echoed back yet
     document.body.classList.add("recording"); $("recBadge").hidden = false; $("bPause").hidden = false; $("recLabel").textContent = "Stop";
-    setStatus(`Recording ${hasVideo ? "1920×1080 (capture " + window.studio.captureSize + ")" : "voice + beat timings"} · ${rec.mime}`);
+    setStatus(`Recording ${hasVideo ? `${QW}×${QH} ${QF} fps (capture ${window.studio.captureSize}${direct ? ", direct" : ", composed"})` : "voice + beat timings"} · ${enc.label}${enc.hw ? " hardware" : enc.hw === false ? " software" : ""}`);
     rec.togglePause = () => {
       if (mr.state === "recording") { mr.pause(); t0.pausedAt = performance.now(); rec.pauses.push({ at: +rec.clock().toFixed(3) }); $("recBadge").classList.add("paused"); $("bPause").textContent = "▶"; setStatus("Paused — K to resume"); }
       else if (mr.state === "paused") { const d = performance.now() - t0.pausedAt; t0.paused += d; t0.pausedAt = 0; rec.pauses[rec.pauses.length - 1].dur = +(d / 1000).toFixed(3); mr.resume(); $("recBadge").classList.remove("paused"); $("bPause").textContent = "❚❚"; setStatus("Recording"); }
@@ -485,7 +614,7 @@
   }
   // ---------------------------------------------------------------- devices kept live between takes
   let devs = null; // { key, mic, cam, display }
-  const devKey = () => [prefs.source, prefs.mic, prefs.clean, prefs.cam, prefs.camDev].join("|");
+  const devKey = () => [prefs.source, prefs.mic, prefs.clean, prefs.cam, prefs.camDev, prefs.quality].join("|");
   const streamAlive = (st) => !st || st.getTracks().every((t) => t.readyState === "live");
   function releaseDevices(quiet) {
     if (devs) [devs.mic, devs.cam, devs.display].forEach((st) => st && st.getTracks().forEach((t) => t.stop()));
@@ -538,7 +667,8 @@
     $("kNext").value = p.keys.next; $("kPrev").value = p.keys.prev; $("kBlank").value = p.keys.blank; $("kRecord").value = p.keys.record; $("kPause").value = p.keys.pause; $("kFlag").value = p.keys.flag; $("kFlagPrev").value = p.keys.flagPrev; $("kFlagNext").value = p.keys.flagNext; $("pFlags").checked = !!p.flags; $("kRetake").value = p.keys.retake; $("kTimeline").value = p.keys.timeline || "t, T";
     $("pKeepLive").checked = !!p.keepLive; $("pAutoFlag").checked = !!p.autoFlag; $("pRetakeCd").value = p.retakeCountdown; $("pPreroll").value = p.preroll; $("pLevelWarn").checked = !!p.levelWarn;
     $("pSource").value = p.source; $("pClean").checked = p.clean; $("pCam").checked = p.cam; $("pCamPos").value = p.camPos; $("pCamSize").value = p.camSize;
-    $("pCountdown").value = p.countdown; $("pMbps").value = p.mbps; $("pPrefix").value = p.prefix; $("pFolder").value = p.folder; $("pSfx").checked = p.sfx;
+    $("pCountdown").value = p.countdown; $("pMbps").value = p.mbps || 0;
+    $("pQuality").value = p.quality; $("pEncoder").value = p.encoder; $("pDirect").checked = !!p.direct; $("pPerfWarn").checked = !!p.perfWarn; $("perfHint").textContent = ""; $("pPrefix").value = p.prefix; $("pFolder").value = p.folder; $("pSfx").checked = p.sfx;
     $("folderHint").textContent = "Takes are saved in: " + (meta.recordings || "recordings/") + " — a relative folder is inside the project.";
     fillDevices();
     showTab(tab || "prompter");
@@ -557,12 +687,18 @@
       font: $("pFont").value, lh: n("pLh", 1.32), fg: $("pFg").value, bg: $("pBg").value, acc: $("pAcc").value,
       keys: { next: $("kNext").value, prev: $("kPrev").value, blank: $("kBlank").value, record: $("kRecord").value || "r, R", pause: $("kPause").value || "k, K, Pause", flag: $("kFlag").value || "a, A", flagPrev: $("kFlagPrev").value || "[", flagNext: $("kFlagNext").value || "]", retake: $("kRetake").value || "x, X", timeline: $("kTimeline").value || "t, T" },
       source: $("pSource").value, mic: $("pMic").value, clean: $("pClean").checked, cam: $("pCam").checked, camDev: $("pCamDev").value, camPos: $("pCamPos").value, camSize: n("pCamSize", 22),
-      countdown: Math.round(n("pCountdown", 3)), mbps: n("pMbps", 12), prefix: $("pPrefix").value || "take", folder: $("pFolder").value.trim(), sfx: $("pSfx").checked, flags: $("pFlags").checked,
+      countdown: Math.round(n("pCountdown", 3)), mbps: Math.max(0, n("pMbps", 0)), quality: $("pQuality").value, encoder: $("pEncoder").value, direct: $("pDirect").checked, perfWarn: $("pPerfWarn").checked, prefix: $("pPrefix").value || "take", folder: $("pFolder").value.trim(), sfx: $("pSfx").checked, flags: $("pFlags").checked,
       keepLive: $("pKeepLive").checked, autoFlag: $("pAutoFlag").checked, retakeCountdown: Math.max(0, Math.round(n("pRetakeCd", 2))),
       preroll: Math.max(0, Math.min(15, n("pPreroll", 0))), levelWarn: $("pLevelWarn").checked,
     });
     if (!prefs.keepLive && devs && !rec) releaseDevices(true);
     save(); $("dlgPrefs").close(); setStatus("Preferences saved");
+  };
+  $("bPerfCheck").onclick = async (ev) => {
+    ev.preventDefault(); $("perfHint").textContent = "Checking…";
+    const keep = { quality: prefs.quality, encoder: prefs.encoder, mbps: prefs.mbps };
+    Object.assign(prefs, { quality: $("pQuality").value, encoder: $("pEncoder").value, mbps: Math.max(0, parseFloat($("pMbps").value) || 0) });
+    try { $("perfHint").textContent = await checkComputer(); } finally { Object.assign(prefs, keep); }
   };
   $("prefsReset").onclick = () => { prefs = JSON.parse(JSON.stringify(DEFAULTS)); save(); $("dlgPrefs").close(); openPrefs(); };
 

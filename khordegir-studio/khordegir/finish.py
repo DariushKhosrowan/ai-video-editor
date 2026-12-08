@@ -69,7 +69,8 @@ def has_video(rec: Path) -> bool:
 
 def transcode(rec: Path, out: Path, crf: int = 18) -> Path:
     vf = "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,fps=30"
-    subprocess.run([_ffmpeg(), "-y", "-i", str(rec), "-vf", vf, "-c:v", "libx264", "-preset", "medium", "-crf", str(crf),
+    from .gpu import encoder_args
+    subprocess.run([_ffmpeg(), "-y", "-i", str(rec), "-vf", vf, *encoder_args(crf, "medium", _ffmpeg()),
                     "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(out)],
                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return out
@@ -191,7 +192,8 @@ def stitch_session(session_file: str | Path, out: Optional[str | Path] = None, c
         vf = "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,fps=30,setsar=1,format=yuv420p"
         chains = [f"[{i}:v:0]{vf},setpts=PTS-STARTPTS[v{i}];[{i}:a:0]aresample=48000,aformat=channel_layouts=stereo,asetpts=PTS-STARTPTS[a{i}]" for i in range(n)]
         graph = ";".join(chains) + ";" + "".join(f"[v{i}][a{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=1[v][a]"
-        args += ["-filter_complex", graph, "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "medium", "-crf", str(crf),
+        from .gpu import encoder_args
+        args += ["-filter_complex", graph, "-map", "[v]", "-map", "[a]", *encoder_args(crf, "medium", _ffmpeg()),
                  "-pix_fmt", "yuv420p", "-r", "30"]
     else:
         chains = [f"[{i}:a:0]aresample=48000,aformat=channel_layouts=stereo,asetpts=PTS-STARTPTS[a{i}]" for i in range(n)]

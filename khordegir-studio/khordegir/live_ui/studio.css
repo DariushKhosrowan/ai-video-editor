@@ -161,3 +161,7 @@ dialog.timeline::backdrop { background: rgba(0,0,0,.6); }
 #tlCanvas { position: sticky; left: 0; display: block; touch-action: none; }
 .tl-spacer { height: 1px; }
 .tl-loading { position: absolute; left: 50%; bottom: 60px; transform: translateX(-50%); background: #1c1c22; padding: 6px 12px; border-radius: 8px; font-size: 13px; }
+
+/* preferences: performance */
+#dlgPrefs fieldset.perf { border: 1px solid #2e2e37; border-radius: 8px; padding: 8px 12px; margin: 8px 0; display: grid; gap: 8px; }
+#dlgPrefs fieldset.perf legend { padding: 0 6px; color: var(--acc, #ffcc4d); font-weight: 600; }

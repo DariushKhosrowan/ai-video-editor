@@ -164,6 +164,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_live.add_argument("project", help="Project directory containing video.yaml")
     p_live.add_argument("--host", default="0.0.0.0", help="Bind address (default 0.0.0.0 so a phone on the same Wi-Fi can open the prompter)")
     p_live.add_argument("--port", type=int, default=8765, help="Port (default 8765)")
+    p_live.add_argument("--open", action="store_true", help="Open the Studio in its own window on the high-performance (NVIDIA) GPU")
+    p_stu = sub.add_parser("studio", help="Start the live server AND open the Studio in its own window on the NVIDIA GPU (same as live --open)")
+    p_stu.add_argument("project", help="Project directory containing video.yaml")
+    p_stu.add_argument("--host", default="0.0.0.0", help="Bind address (default 0.0.0.0)")
+    p_stu.add_argument("--port", type=int, default=8765, help="Port (default 8765)")
+    p_gpu = sub.add_parser("gpu", help="Show the NVIDIA GPU, NVENC and power state; --prefer-nvidia makes Chrome/Edge use the NVIDIA GPU (Windows)")
+    p_gpu.add_argument("--prefer-nvidia", action="store_true", help="Windows: set Chrome and Edge to 'High performance' in Settings → Display → Graphics")
     p_fin = sub.add_parser("finish", help="Studio recording (.webm from /studio Record) -> MP4; --rerender re-renders the slides crisp on the take's beat timings + your recorded audio")
     p_fin.add_argument("recording", help="recordings/<take>.webm (its <take>.beats.json sidecar sits next to it), or recordings/<session>.session.json to stitch a flagged session")
     p_fin.add_argument("-o", "--out", default=None, help="Output MP4 (default: next to the recording)")
@@ -364,9 +371,18 @@ def main(argv: Optional[List[str]] = None) -> int:
         if res.get("note"):
             print("  note:", res["note"])
         return 0
-    if args.command == "live":
+    if args.command in ("live", "studio"):
         from .live import serve
-        serve(args.project, host=args.host, port=args.port)
+        serve(args.project, host=args.host, port=args.port, open_app=args.command == "studio" or bool(getattr(args, "open", False)))
+        return 0
+    if args.command == "gpu":
+        from . import gpu
+        print(json.dumps(gpu.status(), indent=2))
+        if args.prefer_nvidia:
+            done = [exe for exe in gpu._browser_candidates() if gpu.prefer_high_performance(exe)]
+            print("High performance GPU set for: " + (", ".join(done) if done else "nothing (Windows only, or Chrome/Edge not found)"))
+            if done:
+                print("Close every Chrome/Edge window and open them again for it to take effect.")
         return 0
 
     if args.command == "stills":
