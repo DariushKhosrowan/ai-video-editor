@@ -499,3 +499,114 @@ def test_studio_auto_flags_preroll_and_finish_session(tmp_path):
     assert abs(dur - (first["keep"] + second["duration"])) < 0.6, (dur, first, second)
     merged = json.loads((proj / "recordings" / f"{sess['name']}-final.beats.json").read_text())
     assert [e["beat"] for e in merged["events"]][:3] == [1, 2, 3] and len(merged["parts"]) == 2
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="ffmpeg not installed")
+def test_timeline_part_peaks_and_seekable(tmp_path):
+    import subprocess
+    from khordegir.live import Recorder
+    r = Recorder(tmp_path / "recordings"); r.folder.mkdir(parents=True)
+    # 1 s tone, 1 s silence, 1 s tone
+    subprocess.run(["ffmpeg", "-y", "-f", "lavfi", "-i", "sine=f=440:d=1", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono:d=1",
+                    "-f", "lavfi", "-i", "sine=f=440:d=1", "-filter_complex", "[0][1][2]concat=n=3:v=0:a=1", "-c:a", "aac",
+                    str(r.folder / "s-p1.mp4")], check=True, capture_output=True)
+    (r.folder / "s-p1.beats.json").write_text(json.dumps({"events": [{"t": 0, "beat": 1}, {"t": 1.5, "beat": 2}]}))
+    info = r.timeline_part("s-p1.mp4")
+    assert 2.9 < info["duration"] < 3.2 and info["pps"] == 100 and info["events"][1]["beat"] == 2
+    pk = info["peaks"]
+    assert max(pk[20:80]) > 20 and max(pk[120:180]) < 3 and max(pk[220:280]) > 20  # sine = 1/8 full scale
+    assert r.timeline_part("s-p1.mp4")["peaks"] == pk  # cached
+    seek = r.seekable("s-p1.mp4")
+    assert seek.is_file() and seek.parent.name == ".timeline"
+    with pytest.raises(FileNotFoundError):
+        r.timeline_part("../../secret.mp4")
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="ffmpeg not installed")
+def test_range_requests(tmp_path):
+    import urllib.request
+    proj = tmp_path / DECK.name
+    shutil.copytree(DECK, proj, ignore=shutil.ignore_patterns("out", "exports", "golden", "recordings"))
+    app = LiveApp(proj)
+    app.recorder.folder.mkdir(parents=True, exist_ok=True)
+    (app.recorder.folder / "x.mp4").write_bytes(bytes(range(256)) * 40)
+    srv, base = _serve(app)
+    try:
+        req = urllib.request.Request(base + "/recordings/x.mp4", headers={"Range": "bytes=10-19"})
+        resp = _NOPROXY.open(req)
+        assert resp.status == 206 and resp.headers["Content-Range"] == "bytes 10-19/10240" and resp.read() == bytes(range(10, 20))
+        resp = _NOPROXY.open(urllib.request.Request(base + "/recordings/x.mp4", headers={"Range": "bytes=-4"}))
+        assert resp.read() == bytes(range(252, 256))
+        assert len(_NOPROXY.open(base + "/recordings/x.mp4").read()) == 10240
+    finally:
+        srv.shutdown()
+
+
+@needs_browser
+@needs_deck
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="ffmpeg not installed")
+def test_studio_timeline(tmp_path):
+    """record two beats → T opens the timeline (waveform, beats, flags) → keys move the playhead and set / drag / delete
+    flags → R in the timeline records on from the playhead."""
+    proj = tmp_path / DECK.name
+    shutil.copytree(DECK, proj, ignore=shutil.ignore_patterns("out", "exports", "golden", "recordings"))
+    app = LiveApp(proj)
+    srv, base = _serve(app)
+    errs, where = [], {"n": 0}
+    try:
+        with sync_playwright() as pw:
+            b = pw.chromium.launch(args=FAKE_MEDIA + ["--auto-select-tab-capture-source-by-title=studio"])
+            ctx = b.new_context(viewport={"width": 1600, "height": 950}, permissions=["microphone", "camera"])
+            pg = ctx.new_page(); _collect(pg, errs, "studio", where)
+            pg.add_init_script("localStorage.setItem('khordegir_studio_prefs', JSON.stringify({source: 'tab', countdown: 0, retakeCountdown: 0, cam: false}))")
+            pg.goto(base + "/studio")
+            pg.wait_for_function("window.studio && studio.ready && studio.beat === 1", timeout=30000)
+            pg.keyboard.press("r"); pg.wait_for_function("!!window.studio.rec", timeout=20000)
+            for n in (2, 3):
+                time.sleep(1.2); pg.keyboard.press("ArrowRight"); pg.wait_for_function(f"studio.beat === {n}", timeout=10000)
+            time.sleep(1.2); pg.keyboard.press("r"); pg.wait_for_function("window.studio.saved >= 1", timeout=30000)
+            beat_before = pg.evaluate("studio.beat")
+            pg.keyboard.press("t")
+            pg.wait_for_function("studio.timeline.open && studio.timeline.parts.length === 1 && studio.timeline.parts[0].peaks.length > 100", timeout=30000)
+            tl = pg.evaluate("({total: studio.timeline.total, head: studio.timeline.head, ev: studio.timeline.parts[0].events.length})")
+            assert tl["total"] > 3 and abs(tl["head"] - tl["total"]) < 0.05 and tl["ev"] >= 3
+            pg.keyboard.press("Home"); assert pg.evaluate("studio.timeline.head") == 0
+            pg.keyboard.press("ArrowDown"); pg.keyboard.press("ArrowDown")  # → start of beat 3
+            h3 = pg.evaluate("studio.timeline.head")
+            ev3 = pg.evaluate("studio.timeline.parts[0].events.find(e => e.beat === 3).t")
+            assert abs(h3 - ev3) < 0.01
+            pg.keyboard.press("ArrowLeft"); pg.keyboard.press("ArrowLeft"); pg.keyboard.press("ArrowLeft")  # 3 frames back
+            assert abs(pg.evaluate("studio.timeline.head") - (h3 - 0.1)) < 0.005
+            pg.keyboard.press("m")
+            f = pg.evaluate("studio.session.flags[0]")
+            assert f["beat"] == 2 and abs(f["t"] - (h3 - 0.1)) < 0.01 and pg.evaluate("studio.beat") == beat_before  # stage untouched
+            # drag the flag's head to the start of beat 2 (snaps to it)
+            box = pg.locator("#tlCanvas").bounding_box()
+            st = pg.evaluate("({pps: studio.timeline.pps, scroll: studio.timeline.scroll, e2: studio.timeline.parts[0].events.find(e => e.beat === 2).t})")
+            fx = box["x"] + f["t"] * st["pps"] - st["scroll"] + 3
+            tx = box["x"] + st["e2"] * st["pps"] - st["scroll"] + 4
+            pg.mouse.move(fx, box["y"] + 7); pg.mouse.down(); pg.mouse.move((fx + tx) / 2, box["y"] + 7, steps=4); pg.mouse.move(tx, box["y"] + 7, steps=4); pg.mouse.up()
+            f2 = pg.evaluate("studio.session.flags[0]")
+            assert abs(f2["t"] - st["e2"]) < 0.01 and f2["beat"] == 2, (f2, st)
+            # play a moment, then pause
+            pg.keyboard.press("Home"); pg.keyboard.press("Space"); time.sleep(1.2); pg.keyboard.press("Space")
+            assert pg.evaluate("studio.timeline.head") > 0.4
+            # delete flag at playhead, then make one at the beat-3 start and record from it
+            pg.keyboard.press("ArrowDown"); pg.keyboard.press("Delete")
+            assert pg.evaluate("studio.session.flags.length") == 0
+            pg.keyboard.press("ArrowDown"); pg.keyboard.press("r")
+            pg.wait_for_function("!!window.studio.rec && !studio.timeline.open", timeout=20000)
+            assert pg.evaluate("studio.beat") == 3
+            time.sleep(1.0); pg.keyboard.press("r"); pg.wait_for_function("window.studio.saved >= 2", timeout=30000)
+            sess = pg.evaluate("studio.session")
+            pg.keyboard.press("t"); pg.wait_for_function("studio.timeline.open && studio.timeline.parts.length === 2", timeout=30000)
+            total2 = pg.evaluate("studio.timeline.total")
+            pg.screenshot(path=str(tmp_path / "timeline.png"))
+            pg.keyboard.press("Escape"); assert not pg.evaluate("studio.timeline.open")
+            b.close()
+    finally:
+        srv.shutdown()
+    assert errs == [], errs
+    first, second = sess["segments"]
+    assert abs(first["keep"] - ev3) < 0.01
+    assert abs(total2 - (first["keep"] + second["duration"])) < 0.3
