@@ -45,7 +45,7 @@ def test_subscribers_all_receive_same_beat():
 def test_beats_keep_narration_and_stage_payload_has_no_script():
     proj = load_project(DECK, auto_lipsync=False)
     beats = build_beats(proj)
-    assert len(beats) == len(proj["slides"]) == 98
+    assert len(beats) == len(proj["slides"]) == 83
     for b, s in zip(beats, proj["slides"]):
         assert b["say"] == str(s.get("say") or "").strip()      # narration untouched
         dump = json.dumps(b["slide"])
@@ -90,7 +90,7 @@ def test_server_end_to_end_two_clients_same_beat():
         assert get("/stage/core.js")[0] == 200                   # stage runtime served from the package
         assert get("/project/img/cafe-friends.jpg")[0] == 200   # deck images served
         data = json.loads(get("/live/beats")[1])
-        assert data["meta"]["dir"] == "ltr" and data["meta"]["total"] == 98
+        assert data["meta"]["dir"] == "ltr" and data["meta"]["total"] == 83
         with pytest.raises(urllib.error.HTTPError) as e:
             get("/project/../../../../etc/passwd".replace("..", "%2e%2e"))
         assert e.value.code in (403, 404)

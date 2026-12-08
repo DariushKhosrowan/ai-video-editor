@@ -1130,6 +1130,16 @@
      "type": "string",
      "required": false,
      "help": "comment call-to-action chip"
+    },
+    "plateau_label": {
+     "type": "string",
+     "required": false,
+     "help": "plateau note over the bars (bars mode, e.g. 'After three: very little more')"
+    },
+    "plateau_at": {
+     "type": "string",
+     "required": false,
+     "help": "narration word when the plateau note fades in (bars mode; default: visible from the start)"
     }
    },
    "example": {

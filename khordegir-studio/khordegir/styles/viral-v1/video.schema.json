@@ -335,6 +335,12 @@
         },
         "guess_cta": {
          "description": "comment call-to-action chip"
+        },
+        "plateau_label": {
+         "description": "plateau note over the bars (bars mode, e.g. 'After three: very little more')"
+        },
+        "plateau_at": {
+         "description": "narration word when the plateau note fades in (bars mode; default: visible from the start)"
         }
        }
       }

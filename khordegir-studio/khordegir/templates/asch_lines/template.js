@@ -165,8 +165,8 @@ Stage.template({
       const max = Number(s.max) || 40;
       const show = Math.max(0, Number(s.show) || 0);
       const chart = A.el("div", "", root, { position: "absolute", left: "140px", right: "140px", top: "260px", height: "620px" });
-      const plateau = s.plateau_label ? A.el("div", "", root, { position: "absolute", right: "140px", top: "200px", font: "800 30px Inter,sans-serif", color: muted }) : null;
-      if (plateau) plateau.textContent = s.plateau_label;
+      const plateau = s.plateau_label ? A.el("div", "", root, { position: "absolute", right: "140px", top: "186px", font: "900 46px Inter,sans-serif", color: "#FFD600", letterSpacing: "-0.01em", textShadow: "0 4px 24px rgba(0,0,0,.6)" }) : null;
+      if (plateau) { plateau.textContent = s.plateau_label; const tp = s.plateau_at ? at(s.plateau_at, 0.4) : -1; hooks.push((t) => { const q = tp < 0 ? 1 : smooth((t - tp) / 0.45); plateau.style.opacity = q.toFixed(3); plateau.style.transform = `translateY(${((1 - q) * 18).toFixed(1)}px)`; }); }
       items.forEach((b, i) => {
         const y = i * 200;
         const lab = A.el("div", "", chart, { position: "absolute", left: "0", top: (y + 40) + "px", width: "340px", font: "800 40px/1.1 Inter,sans-serif", color: text });
