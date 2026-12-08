@@ -35,6 +35,7 @@ big **Record** and **Next**) and every other feature in the menu bar (File · Cr
 | ☑ | open_project | restart `khordegir live <other project>` | File → Open project |
 | ☑ | record | (OBS) | big Record button; Record menu; R |
 | ☑ | pause | (OBS) | ❚❚ button while recording; Record → Pause; K |
+| ☑ | flags | (new) — re-record the whole take after a mistake | ⚑ Flag button / Record → Flag (A): good up to here · R records on from the latest flag (click a flag chip to pick an earlier one), replacing everything after it · Record → New session · Export → Finish session stitches the parts (`<session>.session.json` → `<session>-final.mp4`) |
 | ☑ | sources | (OBS) | Record → Source: tab / window / voice |
 | ☑ | webcam | (OBS) | Record → Webcam picture-in-picture; Preferences → Recording |
 | ☑ | mic | (OBS) | mic level meter; Record → Test microphone; Preferences → Recording (devices, countdown, folder) |
