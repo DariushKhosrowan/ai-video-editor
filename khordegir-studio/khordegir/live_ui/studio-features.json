@@ -210,9 +210,40 @@
   {
    "id": "flags",
    "before": "(new) — re-record the whole take after a mistake",
-   "after": "⚑ Flag button / Record → Flag (A): good up to here; R then records on from the latest flag (click a flag chip for an earlier one), replacing what came after; Record → New session; Export → Finish session stitches the parts",
-   "selector": "#bFlag,#flagBar,[data-feature='record.flag'],[data-feature='record.new_session'],[data-feature='export.finish_session']",
-   "key": "a"
+   "after": "⚑ Flag button / Record → Flag (A) / phone prompter ⚑: good up to here; R records on from the latest flag ([ ] or a chip click picks an earlier one), replacing what came after; Delete last flag; Record → New session; Export → Finish session stitches the parts. On/off: Record → Flags or Preferences → Flags & retakes",
+   "selector": "#bFlag,#flagBar,#mFlags,#pFlags,[data-feature='record.flag'],[data-feature='record.flag_prev'],[data-feature='record.flag_next'],[data-feature='record.flag_delete'],[data-feature='record.new_session'],[data-feature='export.finish_session']",
+   "key": "a",
+   "prompter_ids": [
+    "bCueFlag"
+   ]
+  },
+  {
+   "id": "retake_beat",
+   "before": "(new) — stop, delete, start over",
+   "after": "Record → Retake this beat (X) / phone prompter ↺: stops and records again from the moment the current beat came on screen; optional retake countdown + pre-roll (Preferences → Flags & retakes)",
+   "selector": "[data-feature='record.retake_beat'],#pRetakeCd,#pPreroll,#kRetake",
+   "key": "x",
+   "prompter_ids": [
+    "bCueRetake"
+   ]
+  },
+  {
+   "id": "auto_flag",
+   "before": "(new)",
+   "after": "Preferences → Flags & retakes → Flag every beat automatically",
+   "selector": "#pAutoFlag"
+  },
+  {
+   "id": "keep_live",
+   "before": "(new) — every take re-asks to share the tab",
+   "after": "Preferences → Recording → Keep mic, camera & screen share live between takes; Record → Release mic, camera & screen share",
+   "selector": "#pKeepLive,[data-feature='record.release']"
+  },
+  {
+   "id": "level_warn",
+   "before": "(new)",
+   "after": "Preferences → Recording → warn when the mic clips (red meter ring) or is silent for 8 s",
+   "selector": "#pLevelWarn,#meter"
   },
   {
    "id": "sources",

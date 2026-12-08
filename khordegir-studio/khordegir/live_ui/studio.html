@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Khordegir studio</title>
-<script src="/live_ui/live-sync.js?v=20261208c"></script>
-<link rel="stylesheet" href="/live_ui/studio.css?v=20261208c">
+<script src="/live_ui/live-sync.js?v=20261208e"></script>
+<link rel="stylesheet" href="/live_ui/studio.css?v=20261208e">
 </head>
 <body class="layout-side">
 <!-- ============================== menu bar ============================== -->
@@ -45,8 +45,14 @@
     <div class="drop" role="menu">
       <button data-feature="record.toggle" data-act="record">Start / stop recording<kbd>R</kbd></button>
       <button data-feature="record.pause" data-act="pause">Pause / resume<kbd>K</kbd></button>
-      <button data-feature="record.flag" data-act="flag">Flag: good up to here (record on from it)<kbd>A</kbd></button>
-      <button data-feature="record.new_session" data-act="newSession">New session (clear flags, start over)</button>
+      <hr>
+      <label class="check" data-feature="record.flags_toggle"><input type="checkbox" id="mFlags"> Flags: retake from a good point</label>
+      <button data-feature="record.flag" data-act="flag" class="needs-flags">Flag: good up to here (record on from it)<kbd>A</kbd></button>
+      <button data-feature="record.retake_beat" data-act="retakeBeat" class="needs-flags">Retake this beat (record again from its start)<kbd>X</kbd></button>
+      <button data-feature="record.flag_prev" data-act="flagPrev" class="needs-flags">Pick earlier flag<kbd>[</kbd></button>
+      <button data-feature="record.flag_next" data-act="flagNext" class="needs-flags">Pick later flag<kbd>]</kbd></button>
+      <button data-feature="record.flag_delete" data-act="deleteLastFlag" class="needs-flags">Delete last flag</button>
+      <button data-feature="record.new_session" data-act="newSession" class="needs-flags">New session (clear flags, start over)</button>
       <hr>
       <label class="radio" data-feature="record.source.tab"><input type="radio" name="msrc" value="tab"> Source: this tab (stage, cropped)</label>
       <label class="radio" data-feature="record.source.window"><input type="radio" name="msrc" value="window"> Source: pick a window / screen</label>
@@ -55,13 +61,15 @@
       <label class="check" data-feature="record.webcam"><input type="checkbox" id="mWebcam"> Webcam picture-in-picture</label>
       <button data-feature="record.test_mic" data-act="testMic">Test microphone (level meter)</button>
       <button data-feature="record.devices" data-act="prefs" data-tab="recording">Devices, countdown & folder…</button>
+      <button data-feature="record.flag_prefs" data-act="prefs" data-tab="retakes">Flags & retakes options…</button>
+      <button data-feature="record.release" data-act="releaseDevices">Release mic, camera & screen share</button>
     </div></div>
   <div class="menu" data-menu="export"><button class="mtop">Export</button>
     <div class="drop" role="menu">
       <button data-feature="export.recordings" data-act="recordings">Recordings… (finish to MP4)</button>
       <button data-feature="export.finish_last" data-act="finishLast" data-tool="finish">Finish last take → MP4</button>
       <button data-feature="export.rerender_last" data-act="finishLast" data-tool="finish_rerender">Finish last take → MP4, slides re-rendered crisp</button>
-      <button data-feature="export.finish_session" data-act="finishSession" data-tool="finish">Finish session (parts stitched at their flags) → MP4</button>
+      <button data-feature="export.finish_session" data-act="finishSession" class="needs-flags" data-tool="finish">Finish session (parts stitched at their flags) → MP4</button>
       <hr>
       <button data-feature="export.stills" data-act="tool" data-tool="stills">Contact sheet + slides PDF (stills)</button>
       <button data-feature="export.cues" data-act="tool" data-tool="cues">Sound-cue sheet + edit list</button>
@@ -93,7 +101,7 @@
       <button data-feature="help.workflow" data-act="workflow">How to record a video here</button>
     </div></div>
   <span class="grow"></span>
-  <span id="recBadge" class="rec-badge" hidden>● REC <b id="recTime">00:00</b></span>
+  <span id="recBadge" class="rec-badge" hidden>● REC <b id="recTime">00:00</b><i id="recFlags"></i></span>
   <span id="jumpBuf" class="jumpbuf" hidden></span>
   <span id="beatNo" class="beat">– / –</span>
   <span id="chapter" class="chap"></span>
@@ -127,7 +135,7 @@
 <!-- ============================== dialogs ============================== -->
 <dialog id="dlgPrefs" class="wide"><form method="dialog">
   <h2>Preferences</h2>
-  <div class="tabs"><button type="button" data-tab="prompter" class="on">Prompter</button><button type="button" data-tab="look">Fonts &amp; colours</button><button type="button" data-tab="keys">Keys</button><button type="button" data-tab="recording">Recording</button></div>
+  <div class="tabs"><button type="button" data-tab="prompter" class="on">Prompter</button><button type="button" data-tab="look">Fonts &amp; colours</button><button type="button" data-tab="keys">Keys</button><button type="button" data-tab="recording">Recording</button><button type="button" data-tab="retakes">Flags &amp; retakes</button></div>
   <section data-pane="prompter">
     <label>Text size (px) <input type="number" id="pFs" min="20" max="160" step="2"></label>
     <label class="check"><input type="checkbox" id="pMirror"> Mirror (beam-splitter glass)</label>
@@ -151,6 +159,9 @@
     <label>Record start/stop <input type="text" id="kRecord" placeholder="r"></label>
     <label>Pause/resume <input type="text" id="kPause" placeholder="k, Pause"></label>
     <label>Flag (good up to here) <input type="text" id="kFlag" placeholder="a"></label>
+    <label>Pick earlier flag <input type="text" id="kFlagPrev" placeholder="["></label>
+    <label>Pick later flag <input type="text" id="kFlagNext" placeholder="]"></label>
+    <label>Retake this beat <input type="text" id="kRetake" placeholder="x"></label>
   </section>
   <section data-pane="recording" hidden>
     <label>Capture source <select id="pSource"><option value="tab">This tab — the stage, cropped (Chrome / Edge)</option><option value="window">Pick a window or screen</option><option value="voice">Voice + beat timings only (render slides later)</option></select></label>
@@ -164,8 +175,18 @@
     <label>Video bitrate (Mbps) <input type="number" id="pMbps" min="2" max="40" step="1"></label>
     <label>File name prefix <input type="text" id="pPrefix" placeholder="take"></label>
     <label>Recording folder <input type="text" id="pFolder" placeholder="recordings (inside the project)"></label>
+    <label class="check"><input type="checkbox" id="pKeepLive"> Keep mic, camera &amp; screen share live between takes (next take and retakes start instantly, no share picker)</label>
+    <label class="check"><input type="checkbox" id="pLevelWarn"> Warn while recording when the mic clips or goes silent</label>
     <label class="check"><input type="checkbox" id="pSfx"> Play stage sound effects in the studio (they can bleed into your mic)</label>
     <p class="hint" id="folderHint"></p>
+  </section>
+  <section data-pane="retakes" hidden>
+    <label class="check"><input type="checkbox" id="pFlags"> <span><b>Flags</b> — press <kbd>A</kbd> to mark "good up to here"; Record then continues from the latest flag and replaces what came after (off = every Record is a fresh, separate take)</span></label>
+    <label class="check"><input type="checkbox" id="pAutoFlag"> Flag every beat automatically (each Next marks everything before it as good — retake from any beat)</label>
+    <label>Countdown before a retake (seconds, 0 = none) <input type="number" id="pRetakeCd" min="0" max="10" step="1"></label>
+    <label>Pre-roll before a retake (seconds, 0 = off) <input type="number" id="pPreroll" min="0" max="15" step="0.5"></label>
+    <p class="hint">Pre-roll plays the last seconds you recorded before the flag, then recording starts the moment it ends — so your voice picks up in the same tone and pace. Use headphones, or the speaker sound can reach your mic.</p>
+    <p class="hint">Keys: <kbd>A</kbd> flag · <kbd>X</kbd> retake this beat · <kbd>[</kbd> <kbd>]</kbd> pick an earlier / later flag · R records on from the chosen flag. The phone prompter has ⚑ Flag and ↺ Retake beat buttons too. Every part and flag is kept in <code>recordings/&lt;session&gt;.session.json</code>; Export → Finish session stitches them into one MP4.</p>
   </section>
   <menu><button value="cancel" type="submit">Cancel</button><button id="prefsReset" type="button">Reset to defaults</button><button id="prefsSave" value="save" class="primary">Save</button></menu>
 </form></dialog>
@@ -180,6 +201,6 @@
   <label class="check"><input type="checkbox" id="newForce"> Overwrite an existing video.yaml</label>
   <menu><button value="cancel">Cancel</button><button id="newGo" type="button" class="primary">Create</button></menu></form></dialog>
 
-<script src="/live_ui/studio.js?v=20261208c"></script>
+<script src="/live_ui/studio.js?v=20261208e"></script>
 </body>
 </html>

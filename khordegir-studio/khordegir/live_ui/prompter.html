@@ -68,6 +68,8 @@
   <button id="bPlus">A+</button>
   <button id="bMirror">Mirror (M)</button>
   <button id="bThumbs">Thumbs (T)</button>
+  <button id="bCueFlag" title="Flag: good up to here (the studio that is recording sets it)">⚑ Flag</button>
+  <button id="bCueRetake" title="Retake this beat: the studio stops and records again from the start of the current beat">↺ Retake beat</button>
   <span class="keys">→ / Space / PageDown next · ← / PageUp back · B blank · M mirror · +/− size</span>
 </footer>
 <script>
@@ -118,6 +120,8 @@
     $("bNext").onclick = () => live.go("next");
     $("bPrev").onclick = () => live.go("prev");
     $("bBlank").onclick = () => live.go("blank");
+    $("bCueFlag").onclick = () => live.go("flag");
+    $("bCueRetake").onclick = () => live.go("retake");
     $("timer").onclick = () => live.go("reset_timer");
     // Tap right/left half of the text on a phone = next/back.
     $("read").addEventListener("click", (ev) => live.go(ev.clientX > innerWidth / 2 ? "next" : "prev"));

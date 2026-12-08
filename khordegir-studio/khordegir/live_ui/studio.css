@@ -80,6 +80,8 @@ body.recording .ctl.rec .dot { border-radius: 3px; animation: pulse 1s infinite;
 .flag-chip .x { background: none; border: 0; color: #8d8a83; font-size: 15px; line-height: 1; padding: 0 5px; cursor: pointer; }
 .flag-chip .x:hover { color: #ff8a80; }
 body.recording .flag-chip { cursor: default; }
+body.no-flags #bFlag, body.no-flags #flagBar, body.no-flags .needs-flags { display: none !important; }
+#recFlags { font-style: normal; color: var(--acc); margin-left: 6px; }
 #meter { width: 160px; height: 10px; background: #202026; border-radius: 5px; overflow: hidden; }
 #meterFill { height: 100%; width: 0; background: linear-gradient(90deg, #2ecc71 0 70%, #f1c40f 70% 88%, #e74c3c 88%); transition: width .06s linear; }
 .status { color: #9a978f; font-size: 13px; flex: 1; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -115,3 +117,12 @@ dialog .primary { background: var(--acc); color: #111; border-color: var(--acc);
 .help-grid kbd { margin: 0 4px 0 0; }
 .rec-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid #25252c; }
 .rec-row .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+
+/* flags & retakes */
+.flag-chip.k-auto { font-size: 12px; padding-top: 2px; padding-bottom: 2px; opacity: .8; }
+.flag-chip.k-beat { border-style: dashed; }
+.flag-chip.fresh { animation: chipin .7s ease-out; }
+@keyframes chipin { 0% { transform: scale(1.35); background: var(--acc); color: #111; } 100% { transform: none; } }
+#meter.clip { box-shadow: 0 0 0 2px #e74c3c; }
+#countdown.preroll span { font-size: 140px; opacity: .85; }
+dialog kbd { background: #26262e; border: 1px solid #3a3a43; border-radius: 4px; padding: 0 5px; font-size: 12px; }

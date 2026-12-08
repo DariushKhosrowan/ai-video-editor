@@ -35,7 +35,8 @@
     function accept(s) {
       if (!s || typeof s.beat !== "number") return;
       if (state && s.seq < state.seq && s.startedAt === state.startedAt) return; // stale
-      if (state && s.seq === state.seq && s.startedAt === state.startedAt && s.beat === state.beat && s.blank === state.blank) return; // duplicate relay
+      if (state && s.seq === state.seq && s.startedAt === state.startedAt && s.beat === state.beat && s.blank === state.blank
+          && ((s.cue || {}).n || 0) === ((state.cue || {}).n || 0)) return; // duplicate relay
       state = s;
       onState(s);
     }
@@ -87,7 +88,8 @@
     let digits = "", digitsAt = 0;
     if (!opts.noKeys) window.addEventListener("keydown", (ev) => {
       const tag = (ev.target && ev.target.tagName) || "";
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || ev.defaultPrevented) return;
+      const typing = (tag === "INPUT" && !/^(checkbox|radio|button)$/i.test(ev.target.type || "")) || tag === "TEXTAREA" || tag === "SELECT";
+      if (typing || ev.defaultPrevented) return;
       if (!ev.ctrlKey && !ev.metaKey && !ev.altKey && /^[0-9]$/.test(ev.key)) {
         if (Date.now() - digitsAt > 2000) digits = "";
         digits = (digits + ev.key).slice(-3); digitsAt = Date.now();
