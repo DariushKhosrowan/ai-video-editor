@@ -35,6 +35,12 @@ big **Record** and **Next**) and every other feature in the menu bar (File · Cr
 | ☑ | open_project | restart `khordegir live <other project>` | File → Open project |
 | ☑ | record | (OBS) | big Record button; Record menu; R |
 | ☑ | pause | (OBS) | ❚❚ button while recording; Record → Pause; K |
+| ☑ | flags | (new) — re-record the whole take after a mistake | ⚑ Flag button / Record → Flag (A) / phone prompter ⚑: good up to here · R records on from the latest flag (`[` `]` or a chip click picks an earlier one), replacing everything after it · Delete last flag · Record → New session · Export → Finish session stitches the parts (`<session>.session.json` → `<session>-final.mp4`) · on/off: Record → Flags, Preferences → Flags & retakes |
+| ☑ | timeline | (new) — flags only where you pressed A | ⏱ Timeline / Record → Timeline (T) / double-click a flag chip: video preview + waveform + labelled beats + flags · scrub, Space/J/K/L play, ←/→ frame, Shift ±1 s, ↑/↓ beat starts, , / . pauses, [ ] flags · zoom +/−/0, Ctrl+wheel · snap to beats & voice pauses (Shift = free) · M / double-click = flag here · drag a flag's head to move it · Delete · R = record from here |
+| ☑ | retake_beat | (new) — stop, delete, start over | Record → Retake this beat (X) / phone prompter ↺: stop and record again from the moment the current beat came on screen; retake countdown + optional pre-roll (hear your last seconds first) |
+| ☑ | auto_flag | (new) | Preferences → Flags & retakes → Flag every beat automatically (retake from any beat) |
+| ☑ | keep_live | (new) — every take re-asked to share the tab | Preferences → Recording → Keep mic, camera & screen share live between takes · Record → Release mic, camera & screen share |
+| ☑ | level_warn | (new) | Preferences → Recording → warn when the mic clips (red ring on the meter) or stays silent for 8 s |
 | ☑ | sources | (OBS) | Record → Source: tab / window / voice |
 | ☑ | webcam | (OBS) | Record → Webcam picture-in-picture; Preferences → Recording |
 | ☑ | mic | (OBS) | mic level meter; Record → Test microphone; Preferences → Recording (devices, countdown, folder) |
