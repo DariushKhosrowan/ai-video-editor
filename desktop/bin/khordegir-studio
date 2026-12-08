@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Khordegir Studio desktop app launcher (from a git checkout).
+#   desktop/bin/khordegir-studio                      # last project
+#   desktop/bin/khordegir-studio videos/my-video      # a specific project
+# Env: KHORDEGIR_GPU=nvidia|auto|off · KHORDEGIR_ENCODER=h264_nvenc|h264_vaapi|libx264 · KHORDEGIR_PYTHON=/path/python3
+set -e
+DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
+
+if [ ! -x "$DIR/node_modules/.bin/electron" ]; then
+  echo "First run: installing the desktop app (Electron)…"
+  (cd "$DIR" && npm install --no-audit --no-fund)
+fi
+
+# Hybrid laptops: render on the NVIDIA card (PRIME offload). Harmless on NVIDIA-only desktops.
+if [ -e /proc/driver/nvidia/version ] && [ "${KHORDEGIR_GPU:-nvidia}" = "nvidia" ]; then
+  export __NV_PRIME_RENDER_OFFLOAD="${__NV_PRIME_RENDER_OFFLOAD:-1}"
+  export __GLX_VENDOR_LIBRARY_NAME="${__GLX_VENDOR_LIBRARY_NAME:-nvidia}"
+  export __VK_LAYER_NV_optimus="${__VK_LAYER_NV_optimus:-NVIDIA_only}"
+  for f in /usr/share/glvnd/egl_vendor.d/10_nvidia.json /etc/glvnd/egl_vendor.d/10_nvidia.json; do
+    if [ -f "$f" ] && [ -z "${__EGL_VENDOR_LIBRARY_FILENAMES:-}" ]; then export __EGL_VENDOR_LIBRARY_FILENAMES="$f"; fi
+  done
+fi
+
+# Ubuntu 23.10+ blocks unprivileged user namespaces; Electron then needs its SUID sandbox helper
+# (install-linux.sh sets it up with sudo). Without it, fall back to --no-sandbox (the app only loads its own local pages).
+EXTRA=()
+SANDBOX="$DIR/node_modules/electron/dist/chrome-sandbox"
+if [ "$(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns 2>/dev/null || echo 0)" = "1" ] && [ -f "$SANDBOX" ]; then
+  if [ "$(stat -c '%u %a' "$SANDBOX")" != "0 4755" ]; then
+    echo "note: Electron sandbox helper not set up (run desktop/install-linux.sh once) — starting with --no-sandbox"
+    EXTRA+=("--no-sandbox")
+  fi
+fi
+
+ARGS=()
+for a in "$@"; do
+  if [ -d "$a" ]; then ARGS+=("$(cd "$a" && pwd)"); else ARGS+=("$a"); fi
+done
+exec "$DIR/node_modules/.bin/electron" "${EXTRA[@]}" "$DIR" "${ARGS[@]}"

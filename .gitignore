@@ -9,3 +9,7 @@ wt/
 .pytest_cache/
 recordings/
 *.webm
+desktop/node_modules/
+desktop/dist/
+!desktop/build/icon.png
+.parts/

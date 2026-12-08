@@ -1,0 +1,271 @@
+"use strict";
+/* Khordegir Studio — desktop app (Linux first).
+   One window, no browser: starts the Studio server itself, runs on the NVIDIA GPU, and records the stage with
+   its own NVENC recorder (no share picker) while taking the microphone raw from PipeWire / PulseAudio. */
+const path = require("path");
+const fs = require("fs");
+const gpu = require("./lib/gpu");
+
+const gpuEnv = gpu.applyGpuEnvironment(); // before Electron starts the GPU process
+
+const { app, BrowserWindow, Menu, dialog, ipcMain, shell, session, desktopCapturer } = require("electron");
+const { Servers } = require("./lib/servers");
+const { NativeRecorder } = require("./lib/recorder");
+
+gpu.applyChromiumSwitches(app);
+app.setName("Khordegir Studio");
+
+const IS_PACKAGED = app.isPackaged;
+const REPO_ROOT = IS_PACKAGED ? path.join(process.resourcesPath, "app-root") : path.resolve(__dirname, "..");
+const STUDIO_ROOT = IS_PACKAGED ? path.join(process.resourcesPath, "khordegir-studio") : path.join(REPO_ROOT, "khordegir-studio");
+
+// ---------------------------------------------------------------- config + log
+const CONFIG_FILE = () => path.join(app.getPath("userData"), "config.json");
+function readConfig() { try { return JSON.parse(fs.readFileSync(CONFIG_FILE(), "utf8")); } catch (_) { return {}; } }
+function writeConfig(c) { fs.mkdirSync(path.dirname(CONFIG_FILE()), { recursive: true }); fs.writeFileSync(CONFIG_FILE(), JSON.stringify(c, null, 1)); }
+let config = {};
+let logStream = null;
+function log(line) {
+  const s = `${new Date().toISOString()} ${line}\n`;
+  if (!logStream) {
+    try { const d = path.join(app.getPath("userData"), "logs"); fs.mkdirSync(d, { recursive: true }); logStream = fs.createWriteStream(path.join(d, "khordegir-studio.log"), { flags: "a" }); } catch (_) {}
+  }
+  if (logStream) logStream.write(s);
+  if (!IS_PACKAGED) process.stdout.write(s);
+}
+
+// ---------------------------------------------------------------- projects
+const isProject = (d) => { try { return fs.existsSync(path.join(d, "video.yaml")) || fs.existsSync(path.join(d, "video.yml")); } catch (_) { return false; } };
+function defaultProject() {
+  const home = path.join(app.getPath("home"), "KhordegirStudio", "videos");
+  if (IS_PACKAGED) {
+    // the AppImage is read-only: projects live in ~/KhordegirStudio/videos (seeded with the starter project once)
+    const seed = path.join(STUDIO_ROOT, "videos", "_new-video");
+    try { if (!fs.existsSync(path.join(home, "_new-video")) && fs.existsSync(seed)) fs.cpSync(seed, path.join(home, "_new-video"), { recursive: true }); } catch (e) { log(`seed project: ${e.message}`); }
+  }
+  const roots = IS_PACKAGED ? [home] : [path.join(STUDIO_ROOT, "videos"), home];
+  for (const r of roots) {
+    let dirs = [];
+    try { dirs = fs.readdirSync(r).map((n) => path.join(r, n)).filter(isProject); } catch (_) { continue; }
+    dirs.sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs);
+    const real = dirs.filter((d) => !path.basename(d).startsWith("_"));
+    if (real.length || dirs.length) return (real[0] || dirs[0]);
+  }
+  return "";
+}
+async function chooseProject(parent) {
+  const r = await dialog.showOpenDialog(parent || undefined, {
+    title: "Open a Khordegir project (the folder that holds video.yaml)",
+    defaultPath: config.project ? path.dirname(config.project) : path.join(STUDIO_ROOT, "videos"),
+    properties: ["openDirectory"],
+  });
+  if (r.canceled || !r.filePaths[0]) return "";
+  if (!isProject(r.filePaths[0])) { dialog.showErrorBox("Not a project", "That folder has no video.yaml."); return ""; }
+  return r.filePaths[0];
+}
+
+// ---------------------------------------------------------------- app state
+let servers = null;
+let recorder = null;
+let mainWin = null, editorWin = null;
+let quitting = false;
+
+function windowIcon() {
+  const p = path.join(__dirname, "build", "icon.png");
+  return fs.existsSync(p) ? p : undefined;
+}
+
+function createMainWindow() {
+  const b = config.bounds || { width: 1600, height: 960 };
+  mainWin = new BrowserWindow({
+    ...b, minWidth: 960, minHeight: 600, show: false, backgroundColor: "#0b0b0d", title: "Khordegir Studio", icon: windowIcon(),
+    autoHideMenuBar: true,
+    webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, sandbox: false, backgroundThrottling: false, spellcheck: false },
+  });
+  if (config.maximized) mainWin.maximize();
+  mainWin.once("ready-to-show", () => mainWin.show());
+  const saveBounds = () => { if (!mainWin || mainWin.isDestroyed()) return; config.maximized = mainWin.isMaximized(); if (!config.maximized && !mainWin.isFullScreen()) config.bounds = mainWin.getBounds(); writeConfig(config); };
+  mainWin.on("close", saveBounds);
+  mainWin.on("closed", () => { mainWin = null; if (!quitting) app.quit(); });
+  mainWin.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith(servers.studioUrl) || url.startsWith(servers.editorUrl || "\0")) {
+      return { action: "allow", overrideBrowserWindowOptions: { autoHideMenuBar: true, backgroundColor: "#0b0b0d", icon: windowIcon(), webPreferences: { backgroundThrottling: false } } };
+    }
+    shell.openExternal(url); return { action: "deny" };
+  });
+  mainWin.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(splashHtml("Starting the Studio…"))}`);
+}
+
+function splashHtml(msg) {
+  return `<!doctype html><meta charset=utf-8><body style="margin:0;height:100vh;display:grid;place-items:center;background:#0b0b0d;color:#f4f1ea;font:16px Inter,Segoe UI,sans-serif"><div style="text-align:center"><div style="font-size:28px;font-weight:800;color:#ffcc4d;margin-bottom:12px">Khordegir Studio</div><div>${msg}</div></div>`;
+}
+
+async function openProject(dir) {
+  if (!dir) return;
+  if (recorder && recorder.job) { dialog.showErrorBox("Recording", "Stop the recording before switching projects."); return; }
+  config.project = dir; writeConfig(config);
+  if (mainWin) mainWin.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(splashHtml("Opening " + path.basename(dir) + "…"))}`);
+  try {
+    const base = await servers.startStudio(dir);
+    log(`studio at ${base} for ${dir}`);
+    await mainWin.loadURL(`${base}/studio`);
+    await recorder.warmStage(base).catch((e) => log(`warm stage: ${e.message}`));
+    if (process.env.KHORDEGIR_E2E_RECORD) selfTest(Number(process.env.KHORDEGIR_E2E_RECORD) || 4);
+  } catch (e) {
+    log(e.message);
+    const r = await dialog.showMessageBox(mainWin, { type: "error", title: "Studio did not start", message: "The Studio server did not start.", detail: e.message, buttons: ["Open another project…", "Retry", "Quit"], defaultId: 1 });
+    if (r.response === 0) return openProject(await chooseProject(mainWin));
+    if (r.response === 1) return openProject(dir);
+    app.quit();
+  }
+}
+
+/* `KHORDEGIR_E2E_RECORD=6 npm start` — record N seconds through the real Studio page (R, wait, next beat, R),
+   print the take and its streams, and quit. Used by CI and by "does recording work on this machine?". */
+async function selfTest(secs) {
+  const wc = mainWin.webContents;
+  const js = (code) => wc.executeJavaScript(code, true);
+  const key = (k) => js(`window.dispatchEvent(new KeyboardEvent("keydown", { key: ${JSON.stringify(k)}, bubbles: true }))`);
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  let result = { ok: false };
+  try {
+    for (let i = 0; i < 100 && !(await js("!!(window.studio && window.studio.ready)")); i += 1) await sleep(100);
+    await js('localStorage.setItem("khordegir_studio_prefs", JSON.stringify(Object.assign(JSON.parse(localStorage.getItem("khordegir_studio_prefs")||"{}"), {countdown:0, source:"tab", cam:false})))');
+    wc.reload();
+    await sleep(500);
+    for (let i = 0; i < 100 && !(await js("!!(window.studio && window.studio.ready)")); i += 1) await sleep(100);
+    const saved0 = await js("window.studio.saved || 0");
+    await key("r");
+    await sleep(secs * 500);
+    await js("window.studio.live && window.studio.live.go('next')");
+    if (process.env.KHORDEGIR_E2E_PAUSE) { await key("k"); await sleep(1500); await key("k"); }
+    await sleep(secs * 500);
+    await key("r");
+    for (let i = 0; i < 300 && (await js("window.studio.saved || 0")) === saved0; i += 1) await sleep(100);
+    const take = await js("window.studio.lastTake");
+    const errors = await js("window.studio.errors");
+    const status = await js("document.getElementById('status').textContent");
+    let probe = "";
+    if (take && take.file) {
+      probe = await new Promise((r) => require("child_process").execFile("ffprobe", ["-v", "error", "-show_entries", "stream=codec_type,codec_name,width,height,r_frame_rate,sample_rate,channels:format=duration", "-of", "json", take.file], (e, o) => r(e ? String(e) : o)));
+    }
+    result = { ok: !!(take && take.bytes > 0), take, errors, status, probe: (() => { try { return JSON.parse(probe); } catch (_) { return probe; } })(), captureSize: await js("window.studio.captureSize") };
+  } catch (e) { result.error = e.stack || String(e); }
+  process.stdout.write("E2E_RESULT " + JSON.stringify(result) + "\n");
+  app.quit();
+}
+
+async function openEditor() {
+  try {
+    const base = await servers.startEditor();
+    if (editorWin && !editorWin.isDestroyed()) { editorWin.focus(); return; }
+    editorWin = new BrowserWindow({ width: 1500, height: 920, title: "Khordegir Editor", backgroundColor: "#0b0b0d", autoHideMenuBar: true, icon: windowIcon(), webPreferences: { backgroundThrottling: false, contextIsolation: true } });
+    editorWin.on("closed", () => { editorWin = null; });
+    editorWin.loadURL(`${base}/editor/`);
+  } catch (e) { dialog.showErrorBox("Editor", e.message); }
+}
+
+async function showDiagnostics() {
+  const caps = await recorder.capabilities();
+  let gpuInfo = {};
+  try { gpuInfo = await app.getGPUInfo("basic"); } catch (_) {}
+  const mics = await require("./lib/devices").listMics();
+  const detail = [
+    `GPU (rendering): ${gpu.describeGpu(gpuInfo)}${gpuEnv.nvidia ? " — NVIDIA offload on" : ""}`,
+    `Recorder encoder: ${caps.ok ? caps.encoder + (caps.gpu ? " (GPU)" : " (CPU)") : "unavailable — " + caps.error}`,
+    `Microphone (default source): ${mics.default || "?"}`,
+    `Microphones: ${mics.sources.map((s) => s.description).join(", ") || "none found (is pactl installed?)"}`,
+    `Python: ${servers.python}`,
+    `Studio server: ${servers.studio.alive() ? servers.studioUrl : "stopped"}`,
+    `Project: ${config.project || "—"}`,
+    `Log: ${path.join(app.getPath("userData"), "logs", "khordegir-studio.log")}`,
+  ].join("\n");
+  dialog.showMessageBox(mainWin, { type: "info", title: "Diagnostics", message: "Khordegir Studio", detail, buttons: ["OK", "Open GPU report"] })
+    .then((r) => { if (r.response === 1) { const w = new BrowserWindow({ width: 1000, height: 800, title: "GPU report" }); w.loadURL("chrome://gpu"); } });
+}
+
+function buildMenu() {
+  const t = [
+    { label: "App", submenu: [
+      { label: "Open project…", accelerator: "CmdOrCtrl+O", click: async () => openProject(await chooseProject(mainWin)) },
+      { label: "Slide editor", accelerator: "CmdOrCtrl+E", click: openEditor },
+      { label: "Open recordings folder", click: () => { if (config.project) shell.openPath(path.join(config.project, "recordings")); } },
+      { type: "separator" },
+      { label: "Restart Studio server", click: () => openProject(config.project) },
+      { label: "Diagnostics", click: showDiagnostics },
+      { type: "separator" },
+      { role: "quit" },
+    ] },
+    { label: "View", submenu: [{ role: "reload" }, { role: "toggleDevTools" }, { type: "separator" }, { role: "resetZoom" }, { role: "zoomIn" }, { role: "zoomOut" }, { type: "separator" }, { role: "togglefullscreen" }] },
+  ];
+  Menu.setApplicationMenu(Menu.buildFromTemplate(t));
+}
+
+// ---------------------------------------------------------------- IPC (window.khordegirDesktop)
+const fromStudio = (e) => !!(servers && e.senderFrame && e.senderFrame.url.startsWith(servers.studioUrl));
+function guard(fn) {
+  return async (e, ...args) => {
+    if (!fromStudio(e)) return { ok: false, error: "not allowed" };
+    try { return await fn(...args); } catch (err) { log(`ipc error: ${err.stack || err}`); return { ok: false, error: err.message }; }
+  };
+}
+ipcMain.handle("kd:caps", guard(async () => {
+  const caps = await recorder.capabilities();
+  let gpuName = "";
+  try { gpuName = gpu.describeGpu(await app.getGPUInfo("basic")); } catch (_) {}
+  return Object.assign({}, caps, { gpuName, nvidia: gpuEnv.nvidia, version: app.getVersion() });
+}));
+ipcMain.handle("kd:rec:start", guard((opts) => recorder.start(Object.assign({}, opts, { baseUrl: servers.studioUrl }))));
+ipcMain.handle("kd:rec:pause", guard(() => recorder.pause()));
+ipcMain.handle("kd:rec:resume", guard(() => recorder.resume()));
+ipcMain.handle("kd:rec:stop", guard(() => recorder.stop()));
+ipcMain.handle("kd:mics", guard(() => require("./lib/devices").listMics()));
+
+// ---------------------------------------------------------------- lifecycle
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.on("second-instance", () => { if (mainWin) { if (mainWin.isMinimized()) mainWin.restore(); mainWin.focus(); } });
+
+  app.whenReady().then(async () => {
+    config = readConfig();
+    log(`start v${app.getVersion()} packaged=${IS_PACKAGED} nvidia=${gpuEnv.nvidia} studioRoot=${STUDIO_ROOT}`);
+    servers = new Servers({ studioRoot: STUDIO_ROOT, repoRoot: REPO_ROOT, log, lan: config.lan !== false });
+    recorder = new NativeRecorder({ ffmpeg: process.env.KHORDEGIR_FFMPEG || config.ffmpeg || "ffmpeg", log, forceEncoder: process.env.KHORDEGIR_ENCODER || config.encoder || "" });
+    recorder.capabilities().catch(() => {});
+
+    // mic / camera for our own pages only; the share picker is replaced by the native recorder
+    const ses = session.defaultSession;
+    const ours = (url) => /^http:\/\/(127\.0\.0\.1|localhost):\d+\//.test(String(url || ""));
+    ses.setPermissionRequestHandler((wc, perm, cb, details) => cb(ours(details.requestingUrl || wc.getURL()) && ["media", "display-capture", "clipboard-sanitized-write", "clipboard-read", "fullscreen", "notifications"].includes(perm)));
+    ses.setPermissionCheckHandler((wc, perm, origin) => ours(origin) && ["media", "display-capture", "clipboard-sanitized-write", "clipboard-read", "fullscreen"].includes(perm));
+    // "Pick a window / screen" source still works: the first screen, or the system picker where the desktop offers one (Wayland portal)
+    ses.setDisplayMediaRequestHandler(async (req, cb) => {
+      try {
+        const sources = await desktopCapturer.getSources({ types: ["screen", "window"] });
+        cb(sources[0] ? { video: sources[0] } : {});
+      } catch (e) { log(`display media: ${e.message}`); cb({}); }
+    }, { useSystemPicker: true });
+
+    buildMenu();
+    createMainWindow();
+    let project = process.argv.slice(IS_PACKAGED ? 1 : 2).find((a) => !a.startsWith("-") && isProject(path.resolve(a)));
+    project = project ? path.resolve(project) : (config.project && isProject(config.project) ? config.project : defaultProject());
+    if (!project) project = await chooseProject(mainWin);
+    if (!project) { dialog.showErrorBox("No project", "Choose a project folder (the one that holds video.yaml) to start."); app.quit(); return; }
+    await openProject(project);
+  });
+
+  app.on("before-quit", (e) => {
+    if (quitting) return;
+    quitting = true;
+    e.preventDefault();
+    (async () => {
+      try { if (recorder) await recorder.shutdown(); } catch (_) {}
+      try { if (servers) await servers.stopAll(); } catch (_) {}
+      app.exit(0);
+    })();
+  });
+  app.on("window-all-closed", () => app.quit());
+  for (const sig of ["SIGINT", "SIGTERM"]) process.on(sig, () => app.quit());
+}

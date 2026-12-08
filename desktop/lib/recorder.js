@@ -1,0 +1,244 @@
+"use strict";
+/* Native stage recorder: no share picker, no MediaRecorder, no canvas.
+
+   An off-screen BrowserWindow renders /stage at exactly 1920x1080 (GPU-accelerated, kept warm, synced to the
+   current beat over the same SSE feed the studio uses). While recording, its frames are pushed at a steady 30 fps
+   into ffmpeg, which encodes them with NVENC and records the microphone straight from PulseAudio / PipeWire. */
+const fs = require("fs");
+const path = require("path");
+const { spawn, execFile } = require("child_process");
+const { BrowserWindow } = require("electron");
+const { buildRecordArgs, buildFinalizeArgs, concatList, encoderProbeArgs, ENCODERS } = require("./ffargs");
+const devices = require("./devices");
+
+const FPS = 30;
+
+function probeEncoder(ffmpeg, encoder) {
+  return new Promise((resolve) => {
+    execFile(ffmpeg, encoderProbeArgs(encoder), { timeout: 15000 }, (err) => resolve(!err));
+  });
+}
+
+class NativeRecorder {
+  constructor({ ffmpeg = "ffmpeg", log = () => {}, forceEncoder = "" } = {}) {
+    this.ffmpeg = ffmpeg;
+    this.log = log;
+    this.forceEncoder = forceEncoder;
+    this.caps = null;
+    this.stageWin = null;
+    this.stageUrl = "";
+    this.latest = null;
+    this.frameSize = null;
+    this.job = null; // { opts, parts: [], seg: {proc, pump}, state }
+  }
+
+  async capabilities() {
+    if (this.caps) return this.caps;
+    const caps = { ok: false, encoder: "", gpu: false, ffmpeg: this.ffmpeg, error: "" };
+    const okFf = await new Promise((r) => execFile(this.ffmpeg, ["-hide_banner", "-version"], { timeout: 5000 }, (e) => r(!e)));
+    if (!okFf) { caps.error = "ffmpeg not found — sudo apt install ffmpeg"; this.caps = caps; return caps; }
+    const order = this.forceEncoder ? [this.forceEncoder] : ENCODERS;
+    for (const enc of order) {
+      if (await probeEncoder(this.ffmpeg, enc)) { caps.encoder = enc; break; }
+    }
+    if (!caps.encoder) { caps.error = "no working H.264 encoder in ffmpeg"; this.caps = caps; return caps; }
+    caps.gpu = caps.encoder !== "libx264";
+    caps.ok = true;
+    this.caps = caps;
+    this.log(`recorder: encoder ${caps.encoder}`);
+    return caps;
+  }
+
+  /** Keep the off-screen stage loaded so Record starts instantly. */
+  async warmStage(baseUrl) {
+    const url = `${baseUrl}/stage?studio=1&mute=1&capture=1`;
+    if (this.stageWin && !this.stageWin.isDestroyed() && this.stageUrl === url) return;
+    this.disposeStage();
+    const win = new BrowserWindow({
+      show: false, width: 1920, height: 1080, useContentSize: true, frame: false, transparent: false,
+      backgroundColor: "#000000", paintWhenInitiallyHidden: true,
+      webPreferences: { offscreen: true, backgroundThrottling: false, contextIsolation: true, sandbox: true, zoomFactor: 1 },
+    });
+    win.setContentSize(1920, 1080);
+    win.webContents.setFrameRate(FPS);
+    win.webContents.setAudioMuted(true);
+    win.webContents.on("paint", (_e, _dirty, image) => {
+      if (!this.job || image.isEmpty()) return;
+      const s = image.getSize();
+      if (!s.width || !s.height) return;
+      if (this.frameSize && (s.width !== this.frameSize.w || s.height !== this.frameSize.h) && this.job.seg) return; // size is fixed per segment
+      this.latest = image.toBitmap();
+      if (this.job) this.job.paints = (this.job.paints || 0) + 1;
+      this.frameSize = { w: s.width, h: s.height };
+      if (this.firstFrame) { const f = this.firstFrame; this.firstFrame = null; f(); }
+    });
+    win.webContents.on("render-process-gone", (_e, d) => { this.log(`stage renderer gone: ${d.reason}`); this.stageWin = null; });
+    this.stageWin = win; this.stageUrl = url;
+    await win.loadURL(url).catch((e) => this.log(`stage load: ${e.message}`));
+    win.webContents.stopPainting(); // idle: no GPU work until Record
+  }
+
+  disposeStage() {
+    if (this.stageWin && !this.stageWin.isDestroyed()) this.stageWin.destroy();
+    this.stageWin = null; this.stageUrl = "";
+  }
+
+  async _waitFirstFrame() {
+    const wc = this.stageWin.webContents;
+    wc.startPainting();
+    if (this.latest && this.frameSize) return; // resume: last frame is still valid
+    await new Promise((resolve) => { this.firstFrame = resolve; wc.invalidate(); setTimeout(() => { if (this.firstFrame) { this.firstFrame = null; resolve(); } }, 2000); });
+    if (!this.frameSize || !this.latest) throw new Error("the stage did not paint — is the studio server running?");
+  }
+
+  /**
+   * opts: { file, video, stage, micLabel, cam, camLabel, camPos, camSize, mbps, baseUrl }
+   */
+  async start(opts) {
+    if (this.job) throw new Error("already recording");
+    const caps = await this.capabilities();
+    if (!caps.ok) throw new Error(caps.error);
+    if (!opts || !opts.file) throw new Error("no take file");
+    const mic = await devices.resolveMic(opts.micLabel);
+    const camDevice = opts.cam ? devices.resolveCam(opts.camLabel) : null;
+    if (opts.cam && !camDevice) this.log("recorder: webcam requested but no /dev/video* found — recording without it");
+    const partsDir = path.join(path.dirname(opts.file), ".parts", path.basename(opts.file).replace(/\.[^.]+$/, ""));
+    fs.mkdirSync(partsDir, { recursive: true });
+    this.job = { opts: Object.assign({}, opts, { mic, camDevice }), parts: [], partsDir, seg: null, state: "starting", dropped: 0, written: 0 };
+    try {
+      if (opts.stage) {
+        if (opts.baseUrl) await this.warmStage(opts.baseUrl);
+        if (!this.stageWin) throw new Error("stage window unavailable");
+        await this._waitFirstFrame();
+      }
+      await this._startSegment();
+      this.job.state = "recording";
+      return { ok: true, encoder: caps.encoder, mic: mic.description, micMatched: mic.matched, cam: camDevice || "", frame: this.frameSize };
+    } catch (e) {
+      await this._abort();
+      throw e;
+    }
+  }
+
+  async _startSegment() {
+    const j = this.job, o = j.opts;
+    const out = path.join(j.partsDir, `part-${String(j.parts.length + 1).padStart(3, "0")}.mkv`);
+    const args = buildRecordArgs({
+      out, encoder: this.caps.encoder, fps: FPS, mbps: o.mbps, mic: o.mic.source,
+      frame: o.stage ? this.frameSize : null,
+      cam: o.camDevice ? { device: o.camDevice, pos: o.camPos, size: o.camSize } : null,
+    });
+    this.log(`ffmpeg ${args.join(" ")}`);
+    const proc = spawn(this.ffmpeg, args, { stdio: [o.stage ? "pipe" : "ignore", "ignore", "pipe"] });
+    let errTail = "", started = false;
+    const seg = { proc, out, pump: null, exited: null, errTail: () => errTail };
+    seg.exited = new Promise((resolve) => proc.on("exit", (code, sig) => resolve({ code, sig })));
+    const ready = new Promise((resolve, reject) => {
+      const t = setTimeout(() => { started = true; resolve(); }, 3000);
+      proc.stderr.on("data", (d) => {
+        const s = String(d); errTail = (errTail + s).slice(-4000);
+        if (!started && /frame=|size=|time=/.test(s)) { started = true; clearTimeout(t); resolve(); }
+      });
+      proc.on("error", (e) => { clearTimeout(t); reject(e); });
+      seg.exited.then(({ code }) => { if (!started) { clearTimeout(t); reject(new Error(`ffmpeg exited (${code}): ${errTail.trim().split("\n").slice(-3).join(" | ")}`)); } });
+    });
+    if (o.stage) {
+      proc.stdin.on("error", () => {});
+      seg.pump = this._pump(proc);
+    }
+    j.seg = seg;
+    j.parts.push(out);
+    await ready;
+  }
+
+  /** Steady 30 fps: write the newest stage frame every 1/30 s; drop (never queue) if ffmpeg is behind. */
+  _pump(proc) {
+    const j = this.job;
+    const frameMs = 1000 / FPS;
+    let next = performance.now(), busy = false, alive = true;
+    const tick = () => {
+      if (!alive) return;
+      const now = performance.now();
+      if (this.latest && !busy && proc.stdin.writable) {
+        const ok = proc.stdin.write(this.latest);
+        j.written += 1;
+        if (!ok) { busy = true; proc.stdin.once("drain", () => { busy = false; }); }
+      } else if (busy) j.dropped += 1;
+      next += frameMs;
+      if (now - next > 500) next = now + frameMs; // fell far behind (suspend?) — resync, ffmpeg's wall clock keeps A/V aligned
+      setTimeout(tick, Math.max(0, next - performance.now()));
+    };
+    tick();
+    return { stop() { alive = false; } };
+  }
+
+  async _endSegment() {
+    const seg = this.job && this.job.seg;
+    if (!seg) return;
+    this.job.seg = null;
+    if (seg.pump) seg.pump.stop();
+    try { if (seg.proc.stdin) seg.proc.stdin.end(); } catch (_) {}
+    setTimeout(() => { try { seg.proc.kill("SIGINT"); } catch (_) {} }, 120);
+    const killer = setTimeout(() => { try { seg.proc.kill("SIGKILL"); } catch (_) {} }, 10000);
+    const r = await seg.exited;
+    clearTimeout(killer);
+    if (!fs.existsSync(seg.out) || fs.statSync(seg.out).size < 1024) {
+      this.job.parts = this.job.parts.filter((p) => p !== seg.out);
+      this.log(`segment empty (${r.code}/${r.sig}): ${seg.errTail().slice(-500)}`);
+    }
+  }
+
+  async pause() {
+    if (!this.job || this.job.state !== "recording") return { ok: false };
+    this.job.state = "paused";
+    await this._endSegment();
+    if (this.stageWin && !this.stageWin.isDestroyed()) this.stageWin.webContents.stopPainting();
+    return { ok: true };
+  }
+
+  async resume() {
+    if (!this.job || this.job.state !== "paused") return { ok: false };
+    if (this.job.opts.stage) await this._waitFirstFrame();
+    await this._startSegment();
+    this.job.state = "recording";
+    return { ok: true };
+  }
+
+  async stop() {
+    const j = this.job;
+    if (!j) return { ok: false, error: "not recording" };
+    j.state = "stopping";
+    await this._endSegment();
+    if (this.stageWin && !this.stageWin.isDestroyed()) this.stageWin.webContents.stopPainting();
+    this.job = null; this.latest = null; this.frameSize = null;
+    if (!j.parts.length) return { ok: false, error: "nothing was recorded" };
+    const listFile = path.join(j.partsDir, "parts.txt");
+    fs.writeFileSync(listFile, concatList(j.parts));
+    const tmp = path.join(path.dirname(j.opts.file), `.tmp-${path.basename(j.opts.file)}`);
+    const args = buildFinalizeArgs(j.parts, listFile, tmp, !j.opts.stage && !j.opts.camDevice);
+    const res = await new Promise((resolve) => execFile(this.ffmpeg, args, { timeout: 10 * 60 * 1000 }, (err, _o, se) => resolve({ err, se })));
+    if (res.err) return { ok: false, error: `could not finalise the take (segments kept in ${j.partsDir}): ${String(res.se).slice(-300)}` };
+    fs.renameSync(tmp, j.opts.file);
+    fs.rmSync(j.partsDir, { recursive: true, force: true });
+    try { fs.rmdirSync(path.dirname(j.partsDir)); } catch (_) {}
+    const bytes = fs.statSync(j.opts.file).size;
+    const ffprobe = /ffmpeg$/.test(this.ffmpeg) ? this.ffmpeg.replace(/ffmpeg$/, "ffprobe") : "ffprobe";
+    const duration = await new Promise((resolve) => execFile(ffprobe, ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", j.opts.file], { timeout: 20000 },
+      (err, out) => resolve(err ? null : Number(String(out).trim()) || null)));
+    this.log(`take saved ${j.opts.file} (${bytes} bytes, frames ${j.written}, dropped ${j.dropped}, paints ${j.paints || 0})`);
+    return { ok: true, file: j.opts.file, bytes, duration, frames: j.written, dropped: j.dropped };
+  }
+
+  async _abort() {
+    try { await this._endSegment(); } catch (_) {}
+    this.job = null; this.latest = null; this.frameSize = null;
+    if (this.stageWin && !this.stageWin.isDestroyed()) this.stageWin.webContents.stopPainting();
+  }
+
+  async shutdown() {
+    if (this.job) { try { await this.stop(); } catch (_) {} }
+    this.disposeStage();
+  }
+}
+
+module.exports = { NativeRecorder };
