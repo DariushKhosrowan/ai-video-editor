@@ -2,7 +2,7 @@
 feature inventory, `khordegir finish` timing, and the retention-storytelling lint.
 
 The browser tests need Playwright + Chromium (`python3 -m playwright install chromium`); they are skipped otherwise.
-The full deck sweep (98 beats × forward + backward + jumps × file:// and served) takes a few minutes.
+The full deck sweep (83 beats × forward + backward + jumps × file:// and served) takes a few minutes.
 """
 import json
 import os
@@ -217,7 +217,7 @@ def test_every_beat_served_stage_prompter_studio_zero_console_errors():
             for k in "64":
                 studio.keyboard.press(k)
             studio.keyboard.press("Enter"); at(64)
-            for n in (50, 11, 95, 33, 83, 10, 98, 1):
+            for n in (50, 11, 77, 33, 83, 10, 81, 1):
                 app.state.apply("goto", n); at(n)
             app.state.apply("goto", 64)  # open a fresh stage mid-deck
             mid = ctx.new_page(); mid.set_viewport_size({"width": 1920, "height": 1080}); _collect(mid, errs, "stage-mid", where)

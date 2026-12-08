@@ -27,9 +27,10 @@ def test_deck_montage_panels_resolve_and_lint_clean():
     assert [i for i in lint_video(DECK) if i[1] in ("ERROR", "WARN") and not str(i[2]).startswith("retention:")] == []
     proj = load_project(DECK, auto_lipsync=False)
     montages = [s for s in proj["slides"] if s["template"] == "montage"]
-    assert len(montages) >= 12
+    assert len(montages) >= 10
     for s in montages:
         for p in s["panels"]:
             assert p.get("_photo_path") and Path(p["_photo_path"]).is_file(), p
-    g = proj["slides"][66]
-    assert g["template"] == "asch_lines" and g.get("guess_hold") == 3
+    g = proj["slides"][63]  # v9 beat 64: Asch bars with the plateau note
+    assert g["template"] == "asch_lines" and g.get("plateau_label") and g.get("plateau_at") == "bigger"
+    assert [i for i in lint_video(DECK) if i[1] in ("ERROR", "WARN")] == []  # v9: retention-clean too

@@ -224,6 +224,20 @@
       "type": "text",
       "required": false,
       "editable": true
+    },
+    {
+      "key": "plateau_label",
+      "label": "plateau note over the bars (bars mode, e.g. 'After three: very little more')",
+      "type": "text",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "plateau_at",
+      "label": "narration word when the plateau note fades in (bars mode; default: visible from the start)",
+      "type": "text",
+      "required": false,
+      "editable": true
     }
   ],
   "example": {

@@ -49,7 +49,7 @@ def test_version_lock_holds():
 
 def test_style_defaults_and_chapters_are_applied():
     proj = load_project(DECK, auto_lipsync=False)
-    s = proj["slides"][10]
+    s = proj["slides"][11]  # v9 beat 12: chapter 2 opener
     assert proj["style"] == "viral-v1"
     assert s["edit_style"] == "cinematic" and s["progress_chip"] is True
     assert s["template"] == "chapter_map" and s.get("cine_camera") == "lock"

@@ -83,6 +83,7 @@ stage) did not inject the deck's `_chapters`, so the board had zero chapters and
 `_chapters` (editor `buildStagePayload`, Node `liveHub`, `lib/project.js deckChapters`). Frames with chapters are
 unchanged; lock re-frozen. Same day: the giant outline numeral on an `enter` card now shows `number` (the eyebrow's
 number) instead of `current` — "FORCE 01" no longer sits on a giant "02" (only the chapter-opener cards change).
+**2026-12-08 · `asch_lines` `plateau_label` / `plateau_at`** (documented in schema + catalog): the bars-mode plateau note is now a readable accent line (46 px, yellow) that can fade in on a narration word (`plateau_at`). The field was undocumented and unused by any frozen deck, so no existing frame changes; lock re-frozen. The golden deck `videos/english-convey-video1` is now narration v9 (83 beats, recurring AI-illustrated café cast `img/ill-*.jpg`); `golden/` re-snapshotted.
 Randomness: none at render time — camera moves, grain and transition choice are seeded per beat
 (`<project>:<seed>:<beat>`), so the same yaml gives the same frames.
 

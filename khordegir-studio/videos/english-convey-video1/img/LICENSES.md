@@ -43,7 +43,7 @@ Copied from `ai-video-editor/khordegir-studio/videos/english-convey-video1/img/`
 
 ## 3. Studio library (`khordegir/assets/*.jpg`, referenced by bare name)
 
-`cafe-friends, calm-coffee, dinner-party-wine, rainy-window-cafe, evening-sidewalk-cafe, coworker-office-pause, theater-stage, gym-campus-stranger, columbia-campus, couple-dinner, library-research-archive, journal-writing-desk, phone-group-chat, conference-glass-table, solo-voice-crowd, ice-cream-parlor, office-desk-boundary, university-lecture-seats, suspect-lineup-dossier, archive-newspaper, solitary-park-bench, asch-conformity, asch-line-cards, subway-evening-window, coffee-counter-pour, tea-ritual, world-map-dark, ai-glass-reflection` — same status as section 2 (AI-generated illustrations, provenance not recorded in the repo). **`asch-conformity.jpg` and `asch-line-cards.jpg` are recreations, not archival photos of Asch's lab**; the slide that uses one as a background says "Illustration (AI-generated, not an archival photo)" in its source line.
+`cafe-friends, calm-coffee, dinner-party-wine, rainy-window-cafe, evening-sidewalk-cafe, coworker-office-pause, theater-stage, gym-campus-stranger, columbia-campus, couple-dinner, library-research-archive, journal-writing-desk, phone-group-chat, conference-glass-table, solo-voice-crowd, ice-cream-parlor, office-desk-boundary, university-lecture-seats, suspect-lineup-dossier, archive-newspaper, solitary-park-bench, asch-conformity, asch-line-cards, subway-evening-window, coffee-counter-pour, tea-ritual, world-map-dark, ai-glass-reflection, psychology-lab` — same status as section 2 (AI-generated illustrations, provenance not recorded in the repo). **`asch-conformity.jpg` and `asch-line-cards.jpg` are recreations, not archival photos of Asch's lab**; the slide that uses one as a background says "Illustration (AI-generated, not an archival photo)" in its source line.
 
 ## 3b. Cinematic-edit additions (2026-12-07, deck v3)
 
@@ -81,3 +81,9 @@ Photos (Wikimedia Commons):
 - People walking on a street in Copenhagen.jpg — Øyvind Holmstad — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:People_walking_on_a_street_in_Copenhagen.jpg
 - SCSU Dukes Gym SW entrance 1.JPG — Ammodramus — CC0 — https://commons.wikimedia.org/wiki/File:SCSU_Dukes_Gym_SW_entrance_1.JPG
 ```
+
+## 5. Recurring café cast — v9 hook illustrations (2026-12-08, AI-generated)
+`ill-cafe-phone-raised`, `ill-cafe-freeze`, `ill-ava-im-good`, `ill-eyes-on-menu`, `ill-unwanted-yes`, `ill-asch-room`, `ill-asch-ally`, `ill-cafe-laugh` —
+generated for this channel with Hark's image model (one reference still → seven follow-ups for character continuity), cropped to 1920×1080.
+No third-party rights; label them as illustrations (the Asch-room stills are **not** archival photos). Cast: Leo (teal denim jacket, films),
+Priya (sage cardigan), Sam (coral hoodie, the menu), Ava (mustard sweater, says "I'm good, thanks").
