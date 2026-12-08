@@ -610,3 +610,69 @@ def test_studio_timeline(tmp_path):
     first, second = sess["segments"]
     assert abs(first["keep"] - ev3) < 0.01
     assert abs(total2 - (first["keep"] + second["duration"])) < 0.3
+
+
+@needs_browser
+@needs_deck
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="ffmpeg not installed")
+@pytest.mark.parametrize("quality,cam", [("720p30", False), ("720p30", True)])
+def test_studio_performance_paths(tmp_path, quality, cam):
+    """No webcam → the capture track goes straight to the encoder (no canvas); webcam PiP → composed at the chosen
+    quality. Encoder auto-picked, health recorded in the sidecar, Finish still gives 1920×1080."""
+    import subprocess
+    proj = tmp_path / DECK.name
+    shutil.copytree(DECK, proj, ignore=shutil.ignore_patterns("out", "exports", "golden", "recordings"))
+    app = LiveApp(proj)
+    srv, base = _serve(app)
+    errs, where = [], {"n": 0}
+    try:
+        with sync_playwright() as pw:
+            b = pw.chromium.launch(args=FAKE_MEDIA + ["--auto-select-tab-capture-source-by-title=studio"])
+            ctx = b.new_context(viewport={"width": 1600, "height": 900}, permissions=["microphone", "camera"])
+            pg = ctx.new_page(); _collect(pg, errs, "studio", where)
+            prefs = {"source": "tab", "countdown": 0, "cam": cam, "quality": quality, "mbps": 12}  # old saved default → auto
+            pg.add_init_script(f"localStorage.setItem('khordegir_studio_prefs', JSON.stringify({json.dumps(prefs)}))")
+            pg.goto(base + "/studio")
+            pg.wait_for_function("window.studio && studio.ready", timeout=30000)
+            hint = pg.evaluate("studio.checkComputer()")
+            assert "Will use:" in hint and "720p" in hint and "3.6 Mbps" in hint and "Drawing on:" in hint, hint
+            pg.keyboard.press("r"); pg.wait_for_function("!!window.studio.rec", timeout=20000)
+            time.sleep(2.5)
+            assert pg.evaluate("studio.directCapture") is (not cam)
+            assert pg.evaluate("studio.encoder.label")
+            pg.keyboard.press("r"); pg.wait_for_function("window.studio.saved >= 1", timeout=30000)
+            sc = pg.evaluate("studio.lastSidecar"); take = pg.evaluate("studio.lastTake")
+            b.close()
+    finally:
+        srv.shutdown()
+    assert errs == [], errs
+    assert sc["fps"] == 30 and sc["width"] == 1280 and sc["direct"] is (not cam) and "health" in sc and sc["encoder"]
+    assert set(sc["health"]) >= {"videoFrames", "videoDropped", "audioLostMs", "stalls"}
+    f = Path(take["file"]); f = f if f.is_absolute() else proj / f
+    probe = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,width,height", "-of", "json", str(f)], capture_output=True, text=True)
+    streams = json.loads(probe.stdout)["streams"]
+    v = [s for s in streams if s["codec_type"] == "video"][0]
+    assert v["width"] <= 1280 and v["height"] <= 720
+    assert any(s["codec_type"] == "audio" for s in streams)
+
+
+def test_gpu_policy_and_args(monkeypatch):
+    from khordegir import gpu
+    monkeypatch.setenv("KHORDEGIR_GPU", "cpu")
+    assert gpu.encoder_args(18)[:2] == ["-c:v", "libx264"] and not gpu.use_nvenc()
+    monkeypatch.setenv("KHORDEGIR_GPU", "nvidia")
+    monkeypatch.setattr(gpu, "nvenc", lambda ffmpeg=None: True)
+    a = gpu.encoder_args(18, "medium")
+    assert a[:2] == ["-c:v", "h264_nvenc"] and a[a.index("-cq") + 1] == "19" and a[a.index("-preset") + 1] == "p5"
+    monkeypatch.setenv("KHORDEGIR_GPU", "auto")
+    monkeypatch.setattr(gpu, "power", lambda: "battery")
+    assert not gpu.use_nvenc()
+    monkeypatch.setattr(gpu, "power", lambda: "ac")
+    assert gpu.use_nvenc()
+    monkeypatch.setattr(gpu, "nvidia", lambda: "NVIDIA GeForce RTX 3060 Laptop GPU")
+    monkeypatch.setattr(gpu.sys, "platform", "linux")
+    env = gpu.prime_env({})
+    assert env["__NV_PRIME_RENDER_OFFLOAD"] == "1" and env["__GLX_VENDOR_LIBRARY_NAME"] == "nvidia"
+    assert gpu.power.__call__() == "ac"
+    st = gpu.status()
+    assert st["nvidia"].startswith("NVIDIA") and st["encoder"] == "h264_nvenc"
