@@ -5,25 +5,57 @@
   "aliases": [
     "podcast-end",
     "outro",
-    "end-screen",
     "پایان پادکست",
     "پایان"
   ],
   "category": "پادکست",
   "fields": [
-    { "key": "eyebrow", "label": "تیتر کوچک بالا", "type": "text", "editable": true },
-    { "key": "title", "label": "جملهٔ خداحافظی / دعوت", "type": "text", "required": true, "editable": true },
-    { "key": "subtitle", "label": "لینک یا آیدی کانال", "type": "text", "editable": true },
-    { "key": "cta", "label": "متن دکمهٔ سابسکرایب", "type": "text", "editable": false },
+    {
+      "key": "eyebrow",
+      "label": "تیتر کوچک بالا",
+      "type": "text",
+      "editable": true
+    },
+    {
+      "key": "title",
+      "label": "جملهٔ خداحافظی / دعوت",
+      "type": "text",
+      "required": true,
+      "editable": true
+    },
+    {
+      "key": "subtitle",
+      "label": "لینک یا آیدی کانال",
+      "type": "text",
+      "editable": true
+    },
+    {
+      "key": "cta",
+      "label": "متن دکمهٔ سابسکرایب",
+      "type": "text",
+      "editable": false
+    },
     {
       "key": "preset",
       "label": "سبک انیمیشن",
       "type": "select",
       "options": [
-        ["auto", "کلاسیک / ارث‌بری"],
-        ["random", "🎲 تصادفی"],
-        ["spotlight", "نورپردازی متمرکز"],
-        ["kinetic-hero", "تایپ کینتیک سینمایی"]
+        [
+          "auto",
+          "کلاسیک / ارث‌بری"
+        ],
+        [
+          "random",
+          "🎲 تصادفی"
+        ],
+        [
+          "spotlight",
+          "نورپردازی متمرکز"
+        ],
+        [
+          "kinetic-hero",
+          "تایپ کینتیک سینمایی"
+        ]
       ],
       "default": "auto",
       "editable": false

@@ -1,0 +1,57 @@
+{
+ "name": "end_screen",
+ "label": "End screen (question + 2 video slots + subscribe)",
+ "aliases": [
+  "end-screen",
+  "endscreen"
+ ],
+ "category": "podcast",
+ "description": "YouTube end-screen layout for the last 10–20 s: the closing question left, two video slots right (next episode + one more), a round subscribe slot.",
+ "fields": [
+  {
+   "key": "question",
+   "label": "question",
+   "type": "textarea",
+   "editable": true,
+   "required": true,
+   "max_len": 110
+  },
+  {
+   "key": "eyebrow",
+   "label": "eyebrow",
+   "type": "text",
+   "editable": true,
+   "default": "COMMENT BELOW"
+  },
+  {
+   "key": "videos",
+   "label": "[{title, image, label}] max 2",
+   "type": "list",
+   "editable": true,
+   "max_items": 2
+  },
+  {
+   "key": "subscribe",
+   "label": "subscribe",
+   "type": "text",
+   "editable": true,
+   "default": "SUBSCRIBE"
+  },
+  {
+   "key": "image",
+   "label": "image",
+   "type": "image",
+   "editable": true
+  }
+ ],
+ "example": {
+  "template": "end_screen",
+  "question": "When did you last say *\"yes\"* just to avoid five awkward seconds?",
+  "videos": [
+   {
+    "title": "AI Confidence vs. Independent Thinking",
+    "image": "ai-glass-reflection.jpg"
+   }
+  ]
+ }
+}

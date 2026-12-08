@@ -25,6 +25,8 @@ COMMON_KEYS = frozenset({
     "cine_no_plate", "cine_no_split", "cine_no_compose", "focus_x", "focus_y", "reel_duration", "sfx",
     # retention layer: word slams / tease tags (must quote the narration), chapter scrubber
     "cine_slam", "cine_tease", "chapter_total",
+    # viral-v1 devices (stage/cine.js) + style kit
+    "cine_tease_pos", "cine_freeze", "cine_subscribe", "progress_chip",
 })
 CINE_TRANSITIONS = frozenset({"none", "cut", "match", "whip", "zoom", "mask", "leak", "burn", "glitch", "carry", "dim"})
 
@@ -438,4 +440,7 @@ def lint_video(video_dir: str | Path, pkg_root: Path | None = None) -> list[tupl
             if not _find_image(ref, search_dirs, root):
                 issues.append((idx, "ERROR", f"missing image file '{ref}'"))
 
+    if doc.get("style"):
+        from .catalog import lint_style
+        issues.extend(lint_style(doc))
     return issues

@@ -1499,7 +1499,7 @@
     if (S.tl) S.tl.kill(); if (S.amb) S.amb.kill();
     S.tl = gsap.timeline({ paused: true }); S.amb = gsap.timeline({ paused: true });
     S._imgs = [];
-    S._seekHooks = [];
+    S._seekHooks = []; S._timeWarp = null; S._warpUntil = 0;
     S._mascots = [];
     S._liveVoiceActive = false;
     S._clipSeq = 0;
@@ -2145,7 +2145,10 @@
     }
   };
   S.seek = function (t, fireSfx = false) {
-    if (S.tl) S.tl.time(Math.min(t, S.tl.duration()), false);
+    // viral-v1 "but wait" freeze-frame (cine_freeze): template time holds still inside the freeze window;
+    // hooks registered after the template (the cinematic layer) keep the real clock.
+    const tw = typeof S._timeWarp === "function" ? S._timeWarp(t) : t;
+    if (S.tl) S.tl.time(Math.min(tw, S.tl.duration()), false);
     if (S.amb) {
       const ambDur = S.amb.duration();
       const ambTime = S._liveLoop && ambDur > 0 && t >= ambDur ? (t % ambDur) : t;
@@ -2154,7 +2157,7 @@
     S.updateFloat(t);
     if (Array.isArray(S._seekHooks)) {
       for (let i = 0; i < S._seekHooks.length; i += 1) {
-        try { S._seekHooks[i](t); } catch (_) { /* keep deterministic seek resilient */ }
+        try { S._seekHooks[i](i < (S._warpUntil || 0) ? tw : t); } catch (_) { /* keep deterministic seek resilient */ }
       }
     }
     if (S._mascots.length && window.parent && window.parent !== window) {

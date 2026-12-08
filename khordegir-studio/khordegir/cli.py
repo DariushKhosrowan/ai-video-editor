@@ -146,6 +146,20 @@ def build_parser() -> argparse.ArgumentParser:
     p_new.add_argument("--from", dest="src", required=True, help="package.md (Gemini's whole answer) or a bare video.yaml")
     p_new.add_argument("--videos", default="videos", help="Parent folder for projects (default ./videos)")
     p_new.add_argument("--force", action="store_true", help="Overwrite an existing video.yaml")
+    p_cat = sub.add_parser("catalog", help="Write the style kit's catalog.json + video.schema.json (single source of truth); --freeze / --check the version lock")
+    p_cat.add_argument("--style", default="viral-v1", help="Style kit name (default viral-v1)")
+    p_cat.add_argument("--freeze", action="store_true", help="Record the current engine/template hashes as the style's lock")
+    p_cat.add_argument("--check", action="store_true", help="Fail if an engine file changed since the style was frozen")
+    p_cat.add_argument("--json", action="store_true", help="Print the catalog JSON")
+    p_pr = sub.add_parser("prompt", help="Generate MASTER-PROMPT.md (and Creator Quest's copy) from the style catalog; --repair <folder> prints the lint-fix prompt")
+    p_pr.add_argument("--style", default="viral-v1", help="Style kit name (default viral-v1)")
+    p_pr.add_argument("-o", "--out", default=None, help="Output path (default khordegir-studio/MASTER-PROMPT.md + live_ui/quest.html)")
+    p_pr.add_argument("--repair", default=None, metavar="FOLDER", help="Print the repair prompt with this project's lint errors")
+    p_gold = sub.add_parser("golden", help="Reproducibility check: rebuild the deck from video.yaml and compare with <project>/golden (steps, edit list, cues, frames)")
+    p_gold.add_argument("project", help="Project directory containing video.yaml")
+    p_gold.add_argument("--golden", default=None, help="Snapshot folder (default <project>/golden)")
+    p_gold.add_argument("--update", action="store_true", help="Write the snapshot instead of comparing")
+    p_gold.add_argument("--no-browser", action="store_true", help="Only compare steps.json (no Chromium)")
     p_live = sub.add_parser("live", help="Record live: studio stage (OBS) + your own teleprompter, synced by one keypress (Right/Space/PageDown)")
     p_live.add_argument("project", help="Project directory containing video.yaml")
     p_live.add_argument("--host", default="0.0.0.0", help="Bind address (default 0.0.0.0 so a phone on the same Wi-Fi can open the prompter)")
@@ -300,6 +314,43 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"  next: save the images into {res['dir']}/drop/ then  python3 -m khordegir images {res['dir']}")
         return 0
 
+    if args.command == "catalog":
+        from . import catalog as _cat
+        if args.freeze:
+            lock = _cat.freeze(args.style)
+            print(f"froze {args.style}: {len(lock)} files locked")
+        if args.check:
+            bad = _cat.check_lock(args.style)
+            for b in bad:
+                print("LOCK", b)
+            if bad:
+                print(f"{args.style} output may differ: revert these files or freeze a new style version")
+                return 1
+            print(f"{args.style}: lock OK")
+            return 0
+        out = _cat.write_artifacts(args.style)
+        if args.json:
+            print(json.dumps(_cat.build_catalog(args.style), ensure_ascii=False, indent=1))
+        else:
+            print(json.dumps(out, indent=1))
+        return 0
+    if args.command == "prompt":
+        from . import catalog as _cat
+        if args.repair:
+            print(_cat.repair_prompt(args.repair))
+            return 0
+        print(_cat.write_prompt(args.style, args.out))
+        return 0
+    if args.command == "golden":
+        from . import golden as _g
+        if args.update:
+            print("golden snapshot written:", _g.write(args.project, args.golden))
+            return 0
+        errs = _g.compare(args.project, args.golden, browser=not args.no_browser)
+        for e in errs:
+            print("DIFF", e)
+        print("golden: REPRODUCED" if not errs else f"golden: {len(errs)} difference(s)")
+        return 0 if not errs else 1
     if args.command == "live":
         from .live import serve
         serve(args.project, host=args.host, port=args.port)

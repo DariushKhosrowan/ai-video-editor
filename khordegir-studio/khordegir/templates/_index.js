@@ -1128,7 +1128,6 @@ window.TEMPLATE_INDEX = [
    "aliases": [
     "podcast-end",
     "outro",
-    "end-screen",
     "پایان پادکست",
     "پایان"
    ],
@@ -10600,6 +10599,300 @@ window.TEMPLATE_INDEX = [
   }
  },
  {
+  "name": "bad_vs_good",
+  "js": "../templates/bad_vs_good/template.js",
+  "schema": {
+   "name": "bad_vs_good",
+   "label": "Bad vs good (scribble, X stamp, green check)",
+   "aliases": [
+    "dont_do_this",
+    "bad-vs-good",
+    "wrong_right"
+   ],
+   "category": "compare",
+   "description": "The wrong idea lands as a card, gets scribbled over with an X stamp and shoved aside; the right idea slides in with a green check. Times follow bad_at / good_at words.",
+   "fields": [
+    {
+     "key": "bad",
+     "label": "the wrong idea (quote or claim)",
+     "type": "textarea",
+     "editable": true,
+     "required": true,
+     "max_len": 80
+    },
+    {
+     "key": "good",
+     "label": "the right idea",
+     "type": "textarea",
+     "editable": true,
+     "required": true,
+     "max_len": 80
+    },
+    {
+     "key": "bad_label",
+     "label": "bad_label",
+     "type": "text",
+     "editable": true,
+     "default": "WRONG"
+    },
+    {
+     "key": "good_label",
+     "label": "good_label",
+     "type": "text",
+     "editable": true,
+     "default": "RIGHT"
+    },
+    {
+     "key": "title",
+     "label": "title",
+     "type": "text",
+     "editable": true,
+     "max_len": 60
+    },
+    {
+     "key": "eyebrow",
+     "label": "eyebrow",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "image",
+     "label": "dim background photo",
+     "type": "image",
+     "editable": true
+    },
+    {
+     "key": "bad_at",
+     "label": "bad_at",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "good_at",
+     "label": "good_at",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "source",
+     "label": "source",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "template": "bad_vs_good",
+    "bad": "\"36.8% of people conformed\"",
+    "good": "36.8% of the *answers* were wrong",
+    "bad_label": "Not this",
+    "good_label": "This",
+    "good_at": "answers"
+   }
+  }
+ },
+ {
+  "name": "chapter_map",
+  "js": "../templates/chapter_map/template.js",
+  "schema": {
+   "name": "chapter_map",
+   "label": "Chapter map / roadmap board",
+   "aliases": [
+    "roadmap",
+    "chapter-map",
+    "big_picture",
+    "big-picture"
+   ],
+   "category": "structure",
+   "description": "The video's roadmap as one board of chapter cards on a path. mode overview: the board builds (intro). mode enter: zoom out to the board, finished chapters get a check and dim, camera flies into the current chapter which becomes the full-frame chapter title card with a CHAPTER n/N scrubber (use at every chapter start, instead of chapter_card). mode complete: pull back, every chapter ticks done, optional `next` ghost node (end of video). chapters default to the deck's chapter_title list.",
+   "fields": [
+    {
+     "key": "mode",
+     "label": "overview | enter | complete",
+     "type": "select",
+     "editable": true,
+     "options": [
+      "overview",
+      "enter",
+      "complete"
+     ],
+     "default": "enter"
+    },
+    {
+     "key": "current",
+     "label": "chapter number to enter (1-based)",
+     "type": "number",
+     "editable": true,
+     "min": 1,
+     "max": 9
+    },
+    {
+     "key": "chapters",
+     "label": "[{title, short, image, subtitle}] — default: the deck's chapter_title values in order",
+     "type": "list",
+     "editable": true
+    },
+    {
+     "key": "prefix",
+     "label": "label before the number (CHAPTER / FORCE / PART)",
+     "type": "text",
+     "editable": true,
+     "default": "CHAPTER"
+    },
+    {
+     "key": "number",
+     "label": "number shown on the title card (default = current)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "entered chapter title (default chapters[current].title)",
+     "type": "text",
+     "editable": true,
+     "max_len": 60
+    },
+    {
+     "key": "subtitle",
+     "label": "one short line under the title",
+     "type": "textarea",
+     "editable": true,
+     "max_len": 80
+    },
+    {
+     "key": "image",
+     "label": "background photo of the entered title card",
+     "type": "image",
+     "editable": true
+    },
+    {
+     "key": "reveal_words",
+     "label": "overview: one narration word per chapter that pops its node",
+     "type": "list",
+     "editable": true
+    },
+    {
+     "key": "fly_at",
+     "label": "word (or seconds) when the camera flies into the chapter",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "next",
+     "label": "complete: title of the next episode (ghost node)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "eyebrow",
+     "label": "eyebrow",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "caption",
+     "label": "caption",
+     "type": "textarea",
+     "editable": true,
+     "max_len": 70
+    },
+    {
+     "key": "caption_at",
+     "label": "caption_at",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "template": "chapter_map",
+    "mode": "enter",
+    "current": 2,
+    "prefix": "FORCE",
+    "number": "1",
+    "title": "Fear *Inside* Your Own Head",
+    "subtitle": "Before anyone reacts, you feel it first.",
+    "image": "wm-woman-portrait-dusk.jpg"
+   }
+  }
+ },
+ {
+  "name": "checklist_reveal",
+  "js": "../templates/checklist_reveal/template.js",
+  "schema": {
+   "name": "checklist_reveal",
+   "label": "Checklist reveal / recap stack",
+   "aliases": [
+    "recap_stack",
+    "checklist-reveal",
+    "recap"
+   ],
+   "category": "list",
+   "description": "Items tick one by one on the narration (✓ yes, ✗ no, → todo); earlier items dim. Also the recap_stack device: a quick 'so far' of previous points before the next chapter, ending on a question taken from the narration.",
+   "fields": [
+    {
+     "key": "items",
+     "label": "[{text, at, tone yes|no|todo}] or 'text|word' (2–5 items)",
+     "type": "list",
+     "editable": true,
+     "required": true,
+     "max_items": 5
+    },
+    {
+     "key": "title",
+     "label": "title",
+     "type": "text",
+     "editable": true,
+     "max_len": 60
+    },
+    {
+     "key": "eyebrow",
+     "label": "eyebrow",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "image",
+     "label": "image",
+     "type": "image",
+     "editable": true
+    },
+    {
+     "key": "question",
+     "label": "closing line — a phrase of the narration",
+     "type": "text",
+     "editable": true,
+     "max_len": 70
+    },
+    {
+     "key": "question_at",
+     "label": "question_at",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "source",
+     "label": "source",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "template": "recap_stack",
+    "eyebrow": "So far",
+    "items": [
+     {
+      "text": "Askers *underestimate* how hard refusing feels",
+      "tone": "yes"
+     },
+     {
+      "text": "Decliners *overestimate* the backlash",
+      "tone": "yes"
+     }
+    ],
+    "question": "So why do some rooms still *freeze*?"
+   }
+  }
+ },
+ {
   "name": "docu_evidence",
   "js": "../templates/docu_evidence/template.js",
   "schema": {
@@ -10688,6 +10981,67 @@ window.TEMPLATE_INDEX = [
     "source": "Monin, Sawyer & Marquez (2008), JPSP 95(1), 76–93",
     "layout": "SCAM",
     "duration": 22
+   }
+  }
+ },
+ {
+  "name": "end_screen",
+  "js": "../templates/end_screen/template.js",
+  "schema": {
+   "name": "end_screen",
+   "label": "End screen (question + 2 video slots + subscribe)",
+   "aliases": [
+    "end-screen",
+    "endscreen"
+   ],
+   "category": "podcast",
+   "description": "YouTube end-screen layout for the last 10–20 s: the closing question left, two video slots right (next episode + one more), a round subscribe slot.",
+   "fields": [
+    {
+     "key": "question",
+     "label": "question",
+     "type": "textarea",
+     "editable": true,
+     "required": true,
+     "max_len": 110
+    },
+    {
+     "key": "eyebrow",
+     "label": "eyebrow",
+     "type": "text",
+     "editable": true,
+     "default": "COMMENT BELOW"
+    },
+    {
+     "key": "videos",
+     "label": "[{title, image, label}] max 2",
+     "type": "list",
+     "editable": true,
+     "max_items": 2
+    },
+    {
+     "key": "subscribe",
+     "label": "subscribe",
+     "type": "text",
+     "editable": true,
+     "default": "SUBSCRIBE"
+    },
+    {
+     "key": "image",
+     "label": "image",
+     "type": "image",
+     "editable": true
+    }
+   ],
+   "example": {
+    "template": "end_screen",
+    "question": "When did you last say *\"yes\"* just to avoid five awkward seconds?",
+    "videos": [
+     {
+      "title": "AI Confidence vs. Independent Thinking",
+      "image": "ai-glass-reflection.jpg"
+     }
+    ]
    }
   }
  },
@@ -11455,5 +11809,196 @@ window.TEMPLATE_INDEX = [
    }
   },
   "css": "../templates/podcast_video/style.css"
+ },
+ {
+  "name": "quote_highlight",
+  "js": "../templates/quote_highlight/template.js",
+  "schema": {
+   "name": "quote_highlight",
+   "label": "Quote with marker highlights",
+   "aliases": [
+    "marker_quote",
+    "quote-highlight"
+   ],
+   "category": "text",
+   "description": "A quote or document line on paper (or dark); marker-pen highlights sweep across the *starred* words exactly when the narrator says them.",
+   "fields": [
+    {
+     "key": "quote",
+     "label": "the quote; *stars* = highlighted words",
+     "type": "textarea",
+     "editable": true,
+     "required": true,
+     "max_len": 140
+    },
+    {
+     "key": "highlights",
+     "label": "extra words to highlight",
+     "type": "list",
+     "editable": true
+    },
+    {
+     "key": "speaker",
+     "label": "speaker",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "role",
+     "label": "role",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "eyebrow",
+     "label": "eyebrow",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "image",
+     "label": "image",
+     "type": "image",
+     "editable": true
+    },
+    {
+     "key": "paper",
+     "label": "paper",
+     "type": "boolean",
+     "editable": true,
+     "default": true
+    },
+    {
+     "key": "source",
+     "label": "source",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "template": "quote_highlight",
+    "eyebrow": "Goffman's term",
+    "quote": "“The definition of the *situation*”",
+    "speaker": "Erving Goffman (1959)"
+   }
+  }
+ },
+ {
+  "name": "zoom_to_detail",
+  "js": "../templates/zoom_to_detail/template.js",
+  "schema": {
+   "name": "zoom_to_detail",
+   "label": "Zoom to detail (photo/document callout)",
+   "aliases": [
+    "callout",
+    "photo_callout",
+    "zoom-to-detail"
+   ],
+   "category": "media",
+   "description": "Full photo or document, then on the narration word the camera pushes into a detail; a hand-drawn circle (or box) draws around it, an arrow + label points at it, the rest darkens.",
+   "fields": [
+    {
+     "key": "image",
+     "label": "photo or document scan",
+     "type": "image",
+     "editable": true,
+     "required": true
+    },
+    {
+     "key": "focus",
+     "label": "{x, y} detail position in % of the image",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "zoom",
+     "label": "1–2.5",
+     "type": "number",
+     "editable": true,
+     "default": 1.8,
+     "min": 1,
+     "max": 2.5
+    },
+    {
+     "key": "radius",
+     "label": "circle radius px",
+     "type": "number",
+     "editable": true,
+     "default": 150,
+     "min": 60,
+     "max": 360
+    },
+    {
+     "key": "shape",
+     "label": "circle | box",
+     "type": "select",
+     "editable": true,
+     "options": [
+      "circle",
+      "box"
+     ],
+     "default": "circle"
+    },
+    {
+     "key": "label",
+     "label": "callout text next to the arrow",
+     "type": "text",
+     "editable": true,
+     "max_len": 40
+    },
+    {
+     "key": "label_side",
+     "label": "label_side",
+     "type": "select",
+     "editable": true,
+     "options": [
+      "left",
+      "right"
+     ]
+    },
+    {
+     "key": "at",
+     "label": "narration word that triggers the zoom",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "eyebrow",
+     "label": "eyebrow",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "caption",
+     "label": "caption",
+     "type": "textarea",
+     "editable": true,
+     "max_len": 90
+    },
+    {
+     "key": "caption_at",
+     "label": "caption_at",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "source",
+     "label": "source",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "template": "zoom_to_detail",
+    "image": "asch-line-cards.jpg",
+    "focus": {
+     "x": 62,
+     "y": 48
+    },
+    "zoom": 1.7,
+    "label": "Which line *matches*?",
+    "at": "cards"
+   }
+  }
  }
 ];
