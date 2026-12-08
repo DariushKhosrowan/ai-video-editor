@@ -72,5 +72,5 @@ def test_quest_page_embeds_master_prompt():
     mp = (ROOT / "MASTER-PROMPT.md").read_text(encoding="utf-8")
     assert mp.strip()[:60] in html and "@@MASTER_PROMPT@@" not in html
     assert (ROOT / "khordegir" / "live_ui" / "quest.html").read_text(encoding="utf-8") == html, "run build_quest_html()"
-    for sec in ("## 4. VIDEO.YAML", "```images", "## 7. DESCRIPTION", "## 11. SHORTS", "img/b012-office-meeting.jpg"):
+    for sec in ("## 4. VIDEO.YAML", "```images", "## 7. DESCRIPTION", "## 11. SHORTS", "img/b001-cafe-table.jpg"):
         assert sec in mp

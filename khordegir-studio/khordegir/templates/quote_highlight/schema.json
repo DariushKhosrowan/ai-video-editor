@@ -1,0 +1,69 @@
+{
+ "name": "quote_highlight",
+ "label": "Quote with marker highlights",
+ "aliases": [
+  "marker_quote",
+  "quote-highlight"
+ ],
+ "category": "text",
+ "description": "A quote or document line on paper (or dark); marker-pen highlights sweep across the *starred* words exactly when the narrator says them.",
+ "fields": [
+  {
+   "key": "quote",
+   "label": "the quote; *stars* = highlighted words",
+   "type": "textarea",
+   "editable": true,
+   "required": true,
+   "max_len": 140
+  },
+  {
+   "key": "highlights",
+   "label": "extra words to highlight",
+   "type": "list",
+   "editable": true
+  },
+  {
+   "key": "speaker",
+   "label": "speaker",
+   "type": "text",
+   "editable": true
+  },
+  {
+   "key": "role",
+   "label": "role",
+   "type": "text",
+   "editable": true
+  },
+  {
+   "key": "eyebrow",
+   "label": "eyebrow",
+   "type": "text",
+   "editable": true
+  },
+  {
+   "key": "image",
+   "label": "image",
+   "type": "image",
+   "editable": true
+  },
+  {
+   "key": "paper",
+   "label": "paper",
+   "type": "boolean",
+   "editable": true,
+   "default": true
+  },
+  {
+   "key": "source",
+   "label": "source",
+   "type": "text",
+   "editable": true
+  }
+ ],
+ "example": {
+  "template": "quote_highlight",
+  "eyebrow": "Goffman's term",
+  "quote": "“The definition of the *situation*”",
+  "speaker": "Erving Goffman (1959)"
+ }
+}

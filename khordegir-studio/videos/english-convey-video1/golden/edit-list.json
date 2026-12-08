@@ -1,0 +1,98 @@
+[
+ {
+  "index": 1,
+  "start": 0.0,
+  "duration": 3.25,
+  "template": "viral_podcast",
+  "transition": "none",
+  "camera": "track"
+ },
+ {
+  "index": 2,
+  "start": 3.25,
+  "duration": 4.85,
+  "template": "viral_podcast",
+  "transition": "match",
+  "camera": "push-in"
+ },
+ {
+  "index": 3,
+  "start": 8.1,
+  "duration": 3.0,
+  "template": "viral_podcast",
+  "transition": "match",
+  "camera": "track"
+ },
+ {
+  "index": 4,
+  "start": 11.1,
+  "duration": 4.05,
+  "template": "viral_podcast",
+  "transition": "match",
+  "camera": "pull-back"
+ },
+ {
+  "index": 5,
+  "start": 15.15,
+  "duration": 5.85,
+  "template": "viral_podcast",
+  "transition": "cut",
+  "camera": "push-in"
+ },
+ {
+  "index": 6,
+  "start": 21.0,
+  "duration": 6.85,
+  "template": "viral_podcast",
+  "transition": "cut",
+  "camera": "lock"
+ },
+ {
+  "index": 7,
+  "start": 27.85,
+  "duration": 4.05,
+  "template": "hook_title",
+  "transition": "zoom",
+  "camera": "push-in"
+ },
+ {
+  "index": 8,
+  "start": 31.9,
+  "duration": 8.05,
+  "template": "title_card",
+  "transition": "whip",
+  "camera": "track"
+ },
+ {
+  "index": 9,
+  "start": 39.95,
+  "duration": 3.65,
+  "template": "viral_podcast",
+  "transition": "leak",
+  "camera": "push-in"
+ },
+ {
+  "index": 10,
+  "start": 43.6,
+  "duration": 6.05,
+  "template": "chapter_map",
+  "transition": "mask",
+  "camera": "lock"
+ },
+ {
+  "index": 11,
+  "start": 49.65,
+  "duration": 7.65,
+  "template": "chapter_map",
+  "transition": "burn",
+  "camera": "lock"
+ },
+ {
+  "index": 12,
+  "start": 57.3,
+  "duration": 8.05,
+  "template": "lower_third",
+  "transition": "whip",
+  "camera": "push-in"
+ }
+]

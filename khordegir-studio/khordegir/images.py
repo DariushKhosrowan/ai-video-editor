@@ -186,7 +186,10 @@ def new_project(name: str, package_text: str, videos_dir: str | Path, overwrite:
         raise FileExistsError(f"{pdir}/video.yaml exists (use --force to overwrite)")
     for sub in ("img", "drop"):
         (pdir / sub).mkdir(parents=True, exist_ok=True)
-    (pdir / "video.yaml").write_text(pkg["yaml"].strip() + "\n", encoding="utf-8")
+    ytxt = pkg["yaml"].strip() + "\n"
+    if not pkg["data"].get("style"):  # the master prompt's kit: lock the look even if Gemini dropped the line
+        ytxt = "style: viral-v1\n" + ytxt
+    (pdir / "video.yaml").write_text(ytxt, encoding="utf-8")
     (pdir / "package.md").write_text(package_text, encoding="utf-8")
     if pkg["prompts"]:
         (pdir / "image-prompts.txt").write_text("".join(f"img/{f} | {p}\n" for f, p in pkg["prompts"]), encoding="utf-8")

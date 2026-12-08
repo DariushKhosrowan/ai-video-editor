@@ -1,0 +1,92 @@
+# From "Why Quietly Saying No Makes Everyone Uncomfortable" (English Convey, style viral-v1)
+- template: viral_podcast            # cold open: one photo, the camera travels inside it across beats
+  act: 1
+  chapter_title: THE PAUSE
+  say: Picture four friends at a café table.
+  photo: img/b001-cafe-friends.jpg
+  text: Four friends. *One* table.
+  shot: {from: {x: 47, y: 82, z: 2.1}, to: {x: 50, y: 50, z: 1.0}}
+  sfx: [{type: glass-clink, word: table}]
+- template: viral_podcast
+  act: 1
+  chapter_title: THE PAUSE
+  say: No explanation. No apology. No anger. Just that calm refusal. (pause)
+  photo: img/b001-cafe-friends.jpg
+  continues: true
+  text: Just that calm *refusal.*
+  cine_slam: [{word: explanation, text: No explanation., color: white}, {word: anger, text: No anger.}]
+- template: chapter_map              # intro: the roadmap board builds as the chapters are named
+  act: 1
+  chapter_title: THE PAUSE
+  say: Three forces explain that pause. Fear in your head, silent judgment, and group pressure.
+  mode: overview
+  reveal_words: [pause, fear, silent, group]
+  caption: Three forces behind the *pause*
+- template: chapter_map              # every chapter start: zoom out, tick done chapters, fly into the next
+  act: 2
+  chapter_title: FORCE 1 · FEAR IN YOUR HEAD
+  say: Let's start with the person thinking about saying "no." Before anyone else reacts, you feel the discomfort first.
+  mode: enter
+  current: 2
+  prefix: FORCE
+  number: "1"
+  title: Fear *Inside* Your Own Head
+  subtitle: Before anyone reacts, you feel it first.
+  image: img/b011-woman-portrait-dusk.jpg
+- template: number_morph
+  act: 2
+  chapter_title: FORCE 1 · FEAR IN YOUR HEAD
+  say: Before starting, they guessed they would ask 7.2 people for one yes.
+  phase: guess
+  from_value: "7.2"
+  to_value: "2.3"
+  caption: people they expected to ask for *one* yes
+  source: Flynn & Lake (2008), JPSP 95(1), 128–143
+- template: recap_stack              # before the next chapter: what we learned, then the question
+  act: 2
+  chapter_title: FORCE 1 · FEAR IN YOUR HEAD
+  say: So why do some rooms still freeze?
+  eyebrow: So far · Force 1
+  items: [{text: Askers *underestimate* how hard refusing feels}, {text: Decliners *overestimate* the backlash}]
+  question: So why do some rooms still *freeze*?
+  question_at: freeze
+- template: zoom_to_detail
+  act: 3
+  chapter_title: FORCE 2 · SILENT JUDGMENT
+  say: Sociologist Erving Goffman offers a useful lens here. Applying his 1959 theory is our interpretation, not a lab finding.
+  image: img/b043-opera-auditorium.jpg
+  focus: {x: 50, y: 42}
+  label: Erving *Goffman*
+  at: lens
+  caption: Our interpretation — *not* a lab finding
+  caption_at: interpretation
+- template: evidence_split
+  act: 3
+  chapter_title: FORCE 2 · SILENT JUDGMENT
+  say: Also, a later online replication of that last study did not repeat the result. However, it was disputed.
+  phase: verdict
+  title: Did the value-writing result *replicate*?
+  left_kicker: ORIGINAL · 2008
+  left_headline: Study 4 · lab experiment
+  left_finding: Writing about a personal value first *removed the gap* in liking
+  left_stamp: EFFECT FOUND
+  right_kicker: REPLICATION · 2015
+  right_headline: Online replication
+  right_finding: Did *not* repeat the result
+  right_stamp: NOT REPEATED
+  cine_freeze: {word: however, text: Wait — disputed}
+- template: bad_vs_good
+  act: 4
+  chapter_title: FORCE 3 · GROUP PRESSURE
+  say: Notice what that number means. That is 36.8 percent of answers, not people.
+  bad: “36.8% of *people* conformed”
+  good: 36.8% of the test *answers* were wrong
+  bad_label: Not this
+  good_label: This
+  good_at: answers
+- template: end_screen
+  act: 5
+  chapter_title: SAYING NO CALMLY
+  say: Tell me in the comments below. When did you last say "yes" just to avoid five awkward seconds?
+  question: When did you last say *"yes"* just to avoid five awkward seconds?
+  videos: [{title: AI Confidence vs. *Independent Thinking*, image: img/b097-ai-glass.jpg, label: Next episode}]

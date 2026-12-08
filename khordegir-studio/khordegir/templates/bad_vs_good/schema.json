@@ -1,0 +1,88 @@
+{
+ "name": "bad_vs_good",
+ "label": "Bad vs good (scribble, X stamp, green check)",
+ "aliases": [
+  "dont_do_this",
+  "bad-vs-good",
+  "wrong_right"
+ ],
+ "category": "compare",
+ "description": "The wrong idea lands as a card, gets scribbled over with an X stamp and shoved aside; the right idea slides in with a green check. Times follow bad_at / good_at words.",
+ "fields": [
+  {
+   "key": "bad",
+   "label": "the wrong idea (quote or claim)",
+   "type": "textarea",
+   "editable": true,
+   "required": true,
+   "max_len": 80
+  },
+  {
+   "key": "good",
+   "label": "the right idea",
+   "type": "textarea",
+   "editable": true,
+   "required": true,
+   "max_len": 80
+  },
+  {
+   "key": "bad_label",
+   "label": "bad_label",
+   "type": "text",
+   "editable": true,
+   "default": "WRONG"
+  },
+  {
+   "key": "good_label",
+   "label": "good_label",
+   "type": "text",
+   "editable": true,
+   "default": "RIGHT"
+  },
+  {
+   "key": "title",
+   "label": "title",
+   "type": "text",
+   "editable": true,
+   "max_len": 60
+  },
+  {
+   "key": "eyebrow",
+   "label": "eyebrow",
+   "type": "text",
+   "editable": true
+  },
+  {
+   "key": "image",
+   "label": "dim background photo",
+   "type": "image",
+   "editable": true
+  },
+  {
+   "key": "bad_at",
+   "label": "bad_at",
+   "type": "text",
+   "editable": true
+  },
+  {
+   "key": "good_at",
+   "label": "good_at",
+   "type": "text",
+   "editable": true
+  },
+  {
+   "key": "source",
+   "label": "source",
+   "type": "text",
+   "editable": true
+  }
+ ],
+ "example": {
+  "template": "bad_vs_good",
+  "bad": "\"36.8% of people conformed\"",
+  "good": "36.8% of the *answers* were wrong",
+  "bad_label": "Not this",
+  "good_label": "This",
+  "good_at": "answers"
+ }
+}

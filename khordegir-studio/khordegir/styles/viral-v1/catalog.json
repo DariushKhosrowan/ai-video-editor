@@ -1,0 +1,2868 @@
+{
+ "style": "viral-v1",
+ "version": "1.0.0",
+ "frozen": "2026-12-08",
+ "description": "Faceless documentary / viral-podcast look: continuous cinematic edit, full-bleed photos, word-timed kinetic type, roadmap board, retention devices on the narration clock.",
+ "project_defaults": {
+  "edit_style": "cinematic",
+  "presenter": "hidden",
+  "format": "16:9",
+  "transition": "soft-fade",
+  "film_grain": true,
+  "chapter_bar": false,
+  "hide_captions": true,
+  "progress_chip": true
+ },
+ "components": {
+  "viral_podcast": {
+   "role": "b-roll",
+   "use": "Full-bleed photo + short kinetic caption. The workhorse: ≥35% of beats.",
+   "devices": [
+    "b-roll",
+    "ken burns",
+    "kinetic caption"
+   ],
+   "defaults": {},
+   "tier": "core",
+   "aliases": [
+    "viral-podcast",
+    "youtuber-beat",
+    "youtube-viral"
+   ],
+   "description": "قالب اختصاصی یوتیوبرهای وایرال: هر اسلاید دقیقاً یک عکس تمام‌صفحه متناسب با تله‌پرامپتر (~۵ ثانیه)، حرکت دوربین پیوسته، بدون هیچ قاب پاورپوینتی، و متن کوتاه انتخابی با فونت‌های وایرال.",
+   "params": {
+    "photo": {
+     "type": "string",
+     "required": true
+    },
+    "visual_look": {
+     "type": "string",
+     "required": false,
+     "default": "pure-cinema",
+     "options": [
+      "pure-cinema",
+      "warm-essay",
+      "noir-doc",
+      "vibrant-hook"
+     ]
+    },
+    "motion": {
+     "type": "string",
+     "required": false,
+     "default": "zoom-in",
+     "options": [
+      "zoom-in",
+      "zoom-out",
+      "pan-right",
+      "pan-left",
+      "drift-up",
+      "push-drift",
+      "static"
+     ]
+    },
+    "font_style": {
+     "type": "string",
+     "required": false,
+     "default": "viral-sans",
+     "options": [
+      "viral-sans",
+      "cinema-impact",
+      "editorial-essay",
+      "documentary-clean"
+     ]
+    },
+    "text": {
+     "type": "string",
+     "required": false
+    },
+    "text_position": {
+     "type": "string",
+     "required": false,
+     "default": "lower",
+     "options": [
+      "lower",
+      "center",
+      "upper-side"
+     ]
+    },
+    "stat_value": {
+     "type": "string",
+     "required": false
+    },
+    "stat_label": {
+     "type": "string",
+     "required": false
+    },
+    "prompt": {
+     "type": "string",
+     "required": false
+    },
+    "search": {
+     "type": "string",
+     "required": false
+    }
+   },
+   "example": {
+    "template": "viral_podcast",
+    "layout": "SCAM",
+    "duration": 5,
+    "photo": "/assets/cafe-friends.jpg",
+    "visual_look": "warm-essay",
+    "motion": "zoom-in",
+    "font_style": "viral-sans",
+    "text_position": "lower",
+    "text": "\"I'm Good, *Thanks.*\"",
+    "prompt": "Four friends laughing at a warm sunlit café table while someone holds up a smartphone to record, 35mm documentary still, zero text",
+    "search": "friends cafe table laughing smartphone",
+    "say": "Picture four friends at a café table when someone lifts a phone to film."
+   }
+  },
+  "montage": {
+   "role": "sequence",
+   "use": "2–3 full-bleed photos cut ON the narration words in `at`. Use instead of lists, comparisons, 'three things'. kind: echo = imagined reactions multiply then collapse into the real reply.",
+   "devices": [
+    "montage",
+    "split-screen comparison",
+    "list as cuts"
+   ],
+   "defaults": {},
+   "tier": "core",
+   "aliases": [
+    "sequence",
+    "montage-sequence"
+   ],
+   "description": "One beat cut as a fast documentary sequence: each panel is a full-bleed photo with a short kinetic caption; panels whip in on the narration word in `at`. kind: echo = imagined reactions multiply behind an invitation and collapse into the real reply. Replaces three-card / split / bullet layouts in cinematic decks.",
+   "params": {
+    "panels": {
+     "type": "array",
+     "required": true,
+     "help": "panels [{photo, text, kicker, at, stat, kind, echoes, reply, collapse_at}]"
+    },
+    "eyebrow": {
+     "type": "string",
+     "required": false
+    },
+    "source": {
+     "type": "string",
+     "required": false,
+     "help": "source line"
+    }
+   },
+   "example": {
+    "template": "montage",
+    "say": "Fear in your head, silent judgment, and group pressure.",
+    "panels": [
+     {
+      "photo": "rainy-window-cafe.jpg",
+      "text": "Fear in your *head*"
+     },
+     {
+      "photo": "theater-stage.jpg",
+      "text": "Silent *judgment*",
+      "at": "silent"
+     },
+     {
+      "photo": "wm-street-crowd.jpg",
+      "text": "Group *pressure*",
+      "at": "group"
+     }
+    ]
+   }
+  },
+  "kinetic_text": {
+   "role": "takeaway",
+   "use": "A takeaway line over a photo; `align: start` for left-aligned type.",
+   "devices": [
+    "kinetic typography"
+   ],
+   "defaults": {},
+   "tier": "core",
+   "aliases": [
+    "kinetic-text",
+    "kinetic"
+   ],
+   "description": "نمایش سینمایی و پُرتأثیر یک جملهٔ کلیدی یا قلاب شروع/پایان ویدیو با انیمیشن کلمه‌به‌کلمه، خط تأکید و تصویر همراه اختیاری",
+   "params": {
+    "eyebrow": {
+     "type": "string",
+     "required": false
+    },
+    "text": {
+     "type": "string",
+     "required": true
+    },
+    "subtext": {
+     "type": "string",
+     "required": false
+    },
+    "image": {
+     "type": "string",
+     "required": false
+    },
+    "image_caption": {
+     "type": "string",
+     "required": false
+    },
+    "align": {
+     "type": "string",
+     "required": false,
+     "default": "center",
+     "options": [
+      "center",
+      "start"
+     ]
+    }
+   },
+   "example": {
+    "eyebrow": "FOUR FRIENDS · ONE TABLE",
+    "text": "Three lean into the shot.\nOne says ==\"I'm good, thanks.\"==",
+    "align": "center",
+    "layout": "SCAM"
+   }
+  },
+  "hook_title": {
+   "role": "hook",
+   "use": "The big question after the cold open.",
+   "devices": [
+    "hook question"
+   ],
+   "defaults": {},
+   "tier": "core",
+   "aliases": [
+    "hook-title"
+   ],
+   "description": "تیتر آغازین پرانرژی برای شورتس، ریلز و شروع یوتیوب با تأکید دو رنگ، عدد قلاب اختیاری و حرکت کینتیک سریع.",
+   "params": {
+    "kicker": {
+     "type": "string",
+     "required": false,
+     "default": "نکته‌ای که کمتر گفته می‌شود"
+    },
+    "title": {
+     "type": "string",
+     "required": true
+    },
+    "accent_line": {
+     "type": "string",
+     "required": false
+    },
+    "subtext": {
+     "type": "string",
+     "required": false
+    },
+    "stat": {
+     "type": "string",
+     "required": false
+    },
+    "preset": {
+     "type": "string",
+     "required": false,
+     "default": "punch-hook",
+     "options": [
+      "auto",
+      "random",
+      "punch-hook",
+      "split-slam",
+      "vertical-viral",
+      "minimal-hook"
+     ]
+    },
+    "transition": {
+     "type": "string",
+     "required": false,
+     "default": "auto",
+     "options": [
+      "auto",
+      "whip-pan-up",
+      "zoom-through-in",
+      "film-flash",
+      "soft-fade"
+     ]
+    },
+    "seed": {
+     "type": "number",
+     "required": false,
+     "default": 0
+    }
+   },
+   "example": {
+    "kicker": "در ۳ ثانیه ببینید",
+    "title": "چرا ۹۰٪ ویدیوها قبل از ثانیه پنجم",
+    "accent_line": "رد می‌شوند؟",
+    "subtext": "سه خطای ساده که با یک تغییر کوچک حل می‌شود",
+    "stat": "۹۰٪",
+    "layout": "SLIDE"
+   }
+  },
+  "title_card": {
+   "role": "title",
+   "use": "The episode title card (once, after the hook).",
+   "devices": [
+    "title card"
+   ],
+   "defaults": {},
+   "tier": "core",
+   "aliases": [
+    "title-card"
+   ],
+   "description": "یک عنوان بزرگ با تیتر کوچک و زیرعنوان؛ می‌تواند روی یک عکس تمام‌صفحه‌ی تیره باشد. برای شروع ویدیو یا شروع هر بخش.",
+   "params": {
+    "eyebrow": {
+     "type": "string",
+     "required": false
+    },
+    "title": {
+     "type": "string",
+     "required": true
+    },
+    "subtitle": {
+     "type": "string",
+     "required": false
+    },
+    "image": {
+     "type": "string",
+     "required": false
+    },
+    "dim": {
+     "type": "number",
+     "required": false,
+     "default": 0.55
+    },
+    "align": {
+     "type": "string",
+     "required": false,
+     "default": "bottom",
+     "options": [
+      "bottom",
+      "center"
+     ]
+    },
+    "preset": {
+     "type": "string",
+     "required": false,
+     "default": "auto",
+     "options": [
+      "auto",
+      "random",
+      "kinetic-hero",
+      "spotlight",
+      "curtain-editorial",
+      "split-contrast",
+      "minimal-type",
+      "glitch-pop"
+     ]
+    },
+    "transition": {
+     "type": "string",
+     "required": false,
+     "default": "auto",
+     "options": [
+      "auto",
+      "random",
+      "soft-fade",
+      "curtain-rtl",
+      "accent-slash",
+      "iris-rise",
+      "split-curtain",
+      "diagonal-wipe",
+      "zoom-iris",
+      "shutter-bars"
+     ]
+    },
+    "seed": {
+     "type": "number",
+     "required": false,
+     "default": 0
+    }
+   },
+   "example": {
+    "eyebrow": "یک سؤال ساده",
+    "title": "پول می‌دی یا به *پلیس* زنگ می‌زنی؟",
+    "subtitle": "قانونی که پشت همه‌ی باج‌گیری‌ها هست",
+    "image": "",
+    "layout": "SLIDE"
+   }
+  },
+  "chapter_map": {
+   "role": "structure",
+   "use": "The roadmap board. overview (intro, cards pop on `reveal_words`), enter (EVERY chapter start: zoom out, tick finished chapters, fly into the current one = chapter title card), complete (end: all ticked + `next` ghost node).",
+   "devices": [
+    "roadmap",
+    "big-picture board",
+    "chapter cards",
+    "progress bar"
+   ],
+   "defaults": {
+    "cine_camera": "lock"
+   },
+   "tier": "core",
+   "aliases": [
+    "roadmap",
+    "chapter-map",
+    "big_picture",
+    "big-picture"
+   ],
+   "description": "The video's roadmap as one board of chapter cards on a path. mode overview: the board builds (intro). mode enter: zoom out to the board, finished chapters get a check and dim, camera flies into the current chapter which becomes the full-frame chapter title card with a CHAPTER n/N scrubber (use at every chapter start, instead of chapter_card). mode complete: pull back, every chapter ticks done, optional `next` ghost node (end of video). chapters default to the deck's chapter_title list.",
+   "params": {
+    "mode": {
+     "type": "string",
+     "required": false,
+     "default": "enter",
+     "options": [
+      "overview",
+      "enter",
+      "complete"
+     ],
+     "help": "overview | enter | complete"
+    },
+    "current": {
+     "type": "number",
+     "required": false,
+     "min": 1,
+     "max": 9,
+     "help": "chapter number to enter (1-based)"
+    },
+    "chapters": {
+     "type": "array",
+     "required": false,
+     "help": "[{title, short, image, subtitle}] — default: the deck's chapter_title values in order"
+    },
+    "prefix": {
+     "type": "string",
+     "required": false,
+     "default": "CHAPTER",
+     "help": "label before the number (CHAPTER / FORCE / PART)"
+    },
+    "number": {
+     "type": "string",
+     "required": false,
+     "help": "number shown on the title card (default = current)"
+    },
+    "title": {
+     "type": "string",
+     "required": false,
+     "max_len": 60,
+     "help": "entered chapter title (default chapters[current].title)"
+    },
+    "subtitle": {
+     "type": "string",
+     "required": false,
+     "max_len": 80,
+     "help": "one short line under the title"
+    },
+    "image": {
+     "type": "string",
+     "required": false,
+     "help": "background photo of the entered title card"
+    },
+    "reveal_words": {
+     "type": "array",
+     "required": false,
+     "help": "overview: one narration word per chapter that pops its node"
+    },
+    "fly_at": {
+     "type": "string",
+     "required": false,
+     "help": "word (or seconds) when the camera flies into the chapter"
+    },
+    "next": {
+     "type": "string",
+     "required": false,
+     "help": "complete: title of the next episode (ghost node)"
+    },
+    "eyebrow": {
+     "type": "string",
+     "required": false
+    },
+    "caption": {
+     "type": "string",
+     "required": false,
+     "max_len": 70
+    },
+    "caption_at": {
+     "type": "string",
+     "required": false
+    }
+   },
+   "example": {
+    "template": "chapter_map",
+    "mode": "enter",
+    "current": 2,
+    "prefix": "FORCE",
+    "number": "1",
+    "title": "Fear *Inside* Your Own Head",
+    "subtitle": "Before anyone reacts, you feel it first.",
+    "image": "wm-woman-portrait-dusk.jpg"
+   }
+  },
+  "big_number": {
+   "role": "stat",
+   "use": "One big number with caption + source.",
+   "devices": [
+    "stat counter"
+   ],
+   "defaults": {},
+   "tier": "core",
+   "aliases": [
+    "big-number",
+    "counter"
+   ],
+   "description": "یک عدد خیلی بزرگ که از صفر می‌شمارد (مثل ۸۰٪) با یک جمله زیرش؛ اختیاری با عکس کنارش.",
+   "params": {
+    "number": {
+     "type": "string",
+     "required": true
+    },
+    "prefix": {
+     "type": "string",
+     "required": false
+    },
+    "suffix": {
+     "type": "string",
+     "required": false
+    },
+    "from": {
+     "type": "number",
+     "required": false,
+     "default": 0
+    },
+    "color": {
+     "type": "string",
+     "required": false,
+     "default": "accent",
+     "options": [
+      "accent",
+      "danger",
+      "text"
+     ]
+    },
+    "eyebrow": {
+     "type": "string",
+     "required": false
+    },
+    "caption": {
+     "type": "string",
+     "required": false
+    },
+    "detail": {
+     "type": "string",
+     "required": false
+    },
+    "image": {
+     "type": "string",
+     "required": false
+    },
+    "motion": {
+     "type": "string",
+     "required": false,
+     "default": "breathe",
+     "options": [
+      "breathe",
+      "zoom-out",
+      "pan-left",
+      "pan-right",
+      "none"
+     ]
+    },
+    "preset": {
+     "type": "string",
+     "required": false,
+     "default": "auto",
+     "options": [
+      "auto",
+      "random",
+      "slam-count",
+      "halo-pulse",
+      "bar-meter",
+      "dual-split",
+      "kinetic-stat",
+      "minimal-count"
+     ]
+    },
+    "transition": {
+     "type": "string",
+     "required": false,
+     "default": "auto",
+     "options": [
+      "auto",
+      "random",
+      "soft-fade",
+      "curtain-rtl",
+      "accent-slash",
+      "iris-rise",
+      "split-curtain",
+      "diagonal-wipe",
+      "zoom-iris",
+      "shutter-bars"
+     ]
+    },
+    "seed": {
+     "type": "number",
+     "required": false,
+     "default": 0
+    }
+   },
+   "example": {
+    "number": "80",
+    "suffix": "٪",
+    "color": "danger",
+    "caption": "شرکت‌هایی که باج دادند، دوباره هدف حمله قرار گرفتند",
+    "detail": "نظرسنجی از نزدیک به ۱٬۵۰۰ مدیر امنیت",
+    "source": "Cybereason, 2022",
+    "layout": "SCAM"
+   }
+  },
+  "number_morph": {
+   "role": "stat",
+   "use": "Guess vs reality as one continuous animation across 1–3 beats (phase guess → reality → compare, mark later phases `continues: true`).",
+   "devices": [
+    "stat counter",
+    "guess vs reality"
+   ],
+   "defaults": {},
+   "tier": "core",
+   "aliases": [
+    "number-morph",
+    "guess-vs-reality"
+   ],
+   "description": "Guess vs reality as ONE continuous data animation across beats: a number counts in with people figures, then collapses into the real number, then the ratio. phase: guess | reality | compare.",
+   "params": {
+    "phase": {
+     "type": "string",
+     "required": false,
+     "help": "phase (guess|reality|compare)"
+    },
+    "from_value": {
+     "type": "string",
+     "required": true,
+     "help": "first number"
+    },
+    "to_value": {
+     "type": "string",
+     "required": true,
+     "help": "second number"
+    },
+    "from_label": {
+     "type": "string",
+     "required": false,
+     "help": "label of first"
+    },
+    "to_label": {
+     "type": "string",
+     "required": false,
+     "help": "label of second"
+    },
+    "caption": {
+     "type": "string",
+     "required": false,
+     "help": "caption under first"
+    },
+    "to_caption": {
+     "type": "string",
+     "required": false,
+     "help": "caption under second"
+    },
+    "ratio": {
+     "type": "string",
+     "required": false,
+     "help": "ratio hero (e.g. ≈3×)"
+    },
+    "ratio_label": {
+     "type": "string",
+     "required": false,
+     "help": "ratio caption"
+    },
+    "source": {
+     "type": "string",
+     "required": false
+    },
+    "compare_word": {
+     "type": "string",
+     "required": false
+    }
+   },
+   "example": {
+    "phase": "reality",
+    "from_value": "7.2",
+    "to_value": "2.3",
+    "from_label": "THEIR GUESS",
+    "to_label": "REALITY",
+    "caption": "people they expected to ask",
+    "to_caption": "people they actually needed",
+    "say": "They guessed 7.2 people. In reality they needed 2.3."
+   }
+  },
+  "evidence_doc": {
+   "role": "evidence",
+   "use": "A study 'uncovered': paper page, the key sentence highlighted, the stat + caveat pinned.",
+   "devices": [
+    "document reveal"
+   ],
+   "defaults": {},
+   "tier": "core",
+   "aliases": [
+    "evidence-doc",
+    "research-sheet"
+   ],
+   "description": "A study sheet slides in, a highlighter sweeps a plain-language summary, the number rises from it, and the caveat (sample size, pilot) is pinned as large as the number.",
+   "params": {
+    "paper_label": {
+     "type": "string",
+     "required": false,
+     "help": "journal line"
+    },
+    "paper_title": {
+     "type": "string",
+     "required": false,
+     "help": "paper title"
+    },
+    "paper_authors": {
+     "type": "string",
+     "required": false,
+     "help": "authors"
+    },
+    "sentence": {
+     "type": "string",
+     "required": true,
+     "help": "highlighted summary (*bold*)"
+    },
+    "eyebrow": {
+     "type": "string",
+     "required": false
+    },
+    "stat": {
+     "type": "string",
+     "required": true,
+     "help": "stat (e.g. 77%)"
+    },
+    "label": {
+     "type": "string",
+     "required": false,
+     "help": "stat label"
+    },
+    "caveat_value": {
+     "type": "string",
+     "required": false,
+     "help": "caveat number (e.g. 51)"
+    },
+    "caveat": {
+     "type": "string",
+     "required": false,
+     "help": "caveat text"
+    },
+    "takeaway": {
+     "type": "string",
+     "required": false
+    },
+    "source": {
+     "type": "string",
+     "required": false
+    },
+    "stat_word": {
+     "type": "string",
+     "required": false
+    },
+    "caveat_word": {
+     "type": "string",
+     "required": false
+    },
+    "color": {
+     "type": "string",
+     "required": false
+    }
+   },
+   "example": {
+    "paper_label": "JPSP · 2024",
+    "paper_title": "Saying no",
+    "paper_authors": "Givi & Kirk",
+    "sentence": "Most respondents had accepted an *unwanted* invitation",
+    "stat": "77%",
+    "label": "had accepted an unwanted invitation",
+    "caveat_value": "51",
+    "caveat": "people · a small *pilot*",
+    "say": "In a small pilot survey of 51 people, 77 percent said yes."
+   }
+  },
+  "evidence_split": {
+   "role": "evidence",
+   "use": "Original vs replication as two documents with stamps (phase verdict → why, `differences` as 'label|word').",
+   "devices": [
+    "split-screen comparison",
+    "document reveal"
+   ],
+   "defaults": {},
+   "tier": "core",
+   "aliases": [
+    "evidence-split",
+    "original-vs-replication"
+   ],
+   "description": "Original study vs replication as two documents: a page edge splits the frame, verdict stamps land, then (phase why) the differences appear as labelled bridges and a caution line.",
+   "params": {
+    "phase": {
+     "type": "string",
+     "required": false,
+     "help": "phase (verdict|why)"
+    },
+    "title": {
+     "type": "string",
+     "required": false
+    },
+    "left_kicker": {
+     "type": "string",
+     "required": false,
+     "help": "left kicker"
+    },
+    "left_headline": {
+     "type": "string",
+     "required": false,
+     "help": "left headline"
+    },
+    "left_authors": {
+     "type": "string",
+     "required": false,
+     "help": "left authors"
+    },
+    "left_finding": {
+     "type": "string",
+     "required": false,
+     "help": "left finding"
+    },
+    "left_stamp": {
+     "type": "string",
+     "required": false,
+     "help": "left stamp"
+    },
+    "right_kicker": {
+     "type": "string",
+     "required": false,
+     "help": "right kicker"
+    },
+    "right_headline": {
+     "type": "string",
+     "required": false,
+     "help": "right headline"
+    },
+    "right_authors": {
+     "type": "string",
+     "required": false,
+     "help": "right authors"
+    },
+    "right_finding": {
+     "type": "string",
+     "required": false,
+     "help": "right finding"
+    },
+    "right_stamp": {
+     "type": "string",
+     "required": false,
+     "help": "right stamp"
+    },
+    "differences": {
+     "type": "array",
+     "required": false,
+     "help": "differences (one per line)"
+    },
+    "caution": {
+     "type": "string",
+     "required": false,
+     "help": "caution line"
+    },
+    "source": {
+     "type": "string",
+     "required": false
+    },
+    "left_stamp_word": {
+     "type": "string",
+     "required": false
+    },
+    "right_word": {
+     "type": "string",
+     "required": false
+    },
+    "right_stamp_word": {
+     "type": "string",
+     "required": false
+    },
+    "caution_word": {
+     "type": "string",
+     "required": false
+    }
+   },
+   "example": {
+    "title": "Original vs *replication*",
+    "left_kicker": "ORIGINAL · 2008",
+    "left_headline": "Lab experiment",
+    "left_authors": "Monin et al.",
+    "left_finding": "Effect found",
+    "left_stamp": "FOUND",
+    "right_kicker": "REPLICATION · 2015",
+    "right_headline": "Online survey",
+    "right_authors": "Holubar",
+    "right_finding": "Not repeated",
+    "right_stamp": "NOT REPEATED",
+    "say": "A later replication did not repeat it."
+   }
+  },
+  "group_chat": {
+   "role": "scene",
+   "use": "Real messaging UI; messages appear on narration words (`at`), typing dots, reactions, `strike`/`verdict` for wrong/right replies.",
+   "devices": [
+    "chat screen"
+   ],
+   "defaults": {},
+   "tier": "core",
+   "aliases": [
+    "group-chat",
+    "messages-thread"
+   ],
+   "description": "Full-frame messaging thread: typing indicators, bubbles on the narration, reactions, seen-by, silence; prior: N continues a thread across beats.",
+   "params": {
+    "title": {
+     "type": "string",
+     "required": true,
+     "help": "group name"
+    },
+    "members": {
+     "type": "string",
+     "required": false,
+     "help": "members line"
+    },
+    "messages": {
+     "type": "array",
+     "required": true,
+     "help": "messages (Name: text | me: text)"
+    },
+    "prior": {
+     "type": "string",
+     "required": false,
+     "help": "messages already shown (continuation)"
+    },
+    "caption": {
+     "type": "string",
+     "required": false,
+     "help": "big side caption"
+    },
+    "side": {
+     "type": "string",
+     "required": false,
+     "help": "caption side (left|right)"
+    },
+    "silence": {
+     "type": "string",
+     "required": false,
+     "help": "silence marker text"
+    },
+    "tag": {
+     "type": "string",
+     "required": false,
+     "help": "corner tag (e.g. ILLUSTRATION)"
+    },
+    "avatar": {
+     "type": "string",
+     "required": false
+    },
+    "silence_at": {
+     "type": "string",
+     "required": false
+    },
+    "caption_at": {
+     "type": "string",
+     "required": false
+    }
+   },
+   "example": {
+    "title": "Team Lunch 🍜",
+    "members": "Maya, Leo, Sam, you",
+    "messages": [
+     "Maya: lunch at 1? 🍜",
+     "Leo: in!!",
+     "me: I'm good, thanks — enjoy!",
+     "Sam: 👍"
+    ],
+    "caption": "A short, warm *no*",
+    "say": "Lunch at one? Leo is in. I'm good, thanks. Sam says thumbs up."
+   }
+  },
+  "asch_lines": {
+   "role": "demo",
+   "use": "Interactive line-test demonstration (modes test/baseline/group/answers/people/bars); `guess_hold` = pause-and-guess countdown.",
+   "devices": [
+    "pause and guess",
+    "interactive demo",
+    "bar chart"
+   ],
+   "defaults": {},
+   "tier": "core",
+   "aliases": [
+    "asch",
+    "line-test"
+   ],
+   "description": "The Asch line test as a demonstration: test (viewer picks), baseline, group answering one by one, answers grid vs people, people figures, sequential bars.",
+   "params": {
+    "mode": {
+     "type": "string",
+     "required": true,
+     "help": "mode (test|baseline|group|answers|people|bars)"
+    },
+    "eyebrow": {
+     "type": "string",
+     "required": false
+    },
+    "title": {
+     "type": "string",
+     "required": false
+    },
+    "question": {
+     "type": "string",
+     "required": false
+    },
+    "value": {
+     "type": "string",
+     "required": false,
+     "help": "number"
+    },
+    "label": {
+     "type": "string",
+     "required": false
+    },
+    "caption": {
+     "type": "string",
+     "required": false
+    },
+    "not_label": {
+     "type": "string",
+     "required": false,
+     "help": "what it does NOT mean"
+    },
+    "groups": {
+     "type": "array",
+     "required": false,
+     "help": "people groups"
+    },
+    "bars": {
+     "type": "array",
+     "required": false
+    },
+    "show": {
+     "type": "string",
+     "required": false,
+     "help": "bars visible at start"
+    },
+    "source": {
+     "type": "string",
+     "required": false
+    },
+    "question_word": {
+     "type": "string",
+     "required": false
+    },
+    "reveal_at": {
+     "type": "string",
+     "required": false
+    },
+    "prefix": {
+     "type": "string",
+     "required": false
+    },
+    "suffix": {
+     "type": "string",
+     "required": false
+    },
+    "value_word": {
+     "type": "string",
+     "required": false
+    },
+    "people": {
+     "type": "string",
+     "required": false
+    },
+    "real_index": {
+     "type": "string",
+     "required": false
+    },
+    "answer": {
+     "type": "string",
+     "required": false
+    },
+    "answers_word": {
+     "type": "string",
+     "required": false
+    },
+    "step": {
+     "type": "string",
+     "required": false
+    },
+    "filled": {
+     "type": "string",
+     "required": false
+    },
+    "not_word": {
+     "type": "string",
+     "required": false
+    },
+    "figures": {
+     "type": "string",
+     "required": false
+    },
+    "limit": {
+     "type": "string",
+     "required": false
+    },
+    "max": {
+     "type": "string",
+     "required": false
+    },
+    "decimals": {
+     "type": "string",
+     "required": false
+    },
+    "guess_hold": {
+     "type": "string",
+     "required": false,
+     "help": "seconds of 'pause & guess' countdown before the reveal (test mode)"
+    },
+    "guess_prompt": {
+     "type": "string",
+     "required": false,
+     "help": "on-screen guess prompt"
+    },
+    "guess_cta": {
+     "type": "string",
+     "required": false,
+     "help": "comment call-to-action chip"
+    }
+   },
+   "example": {
+    "mode": "bars",
+    "title": "Errors by size of the wrong *majority*",
+    "bars": [
+     {
+      "label": "1 opponent",
+      "value": 3.6,
+      "opponents": 1
+     },
+     {
+      "label": "2 opponents",
+      "value": 13.6,
+      "opponents": 2
+     },
+     {
+      "label": "3 opponents",
+      "value": 31.8,
+      "opponents": 3,
+      "highlight": true
+     }
+    ],
+    "say": "With one, 3.6. With two, 13.6. With three, 31.8."
+   }
+  },
+  "zoom_to_detail": {
+   "role": "callout",
+   "use": "Push into a detail of a photo/document with a hand-drawn circle/box + arrow + label.",
+   "devices": [
+    "zoom to detail",
+    "circle callout",
+    "arrow callout"
+   ],
+   "defaults": {},
+   "tier": "core",
+   "aliases": [
+    "callout",
+    "photo_callout",
+    "zoom-to-detail"
+   ],
+   "description": "Full photo or document, then on the narration word the camera pushes into a detail; a hand-drawn circle (or box) draws around it, an arrow + label points at it, the rest darkens.",
+   "params": {
+    "image": {
+     "type": "string",
+     "required": true,
+     "help": "photo or document scan"
+    },
+    "focus": {
+     "type": "string",
+     "required": false,
+     "help": "{x, y} detail position in % of the image"
+    },
+    "zoom": {
+     "type": "number",
+     "required": false,
+     "default": 1.8,
+     "min": 1,
+     "max": 2.5,
+     "help": "1–2.5"
+    },
+    "radius": {
+     "type": "number",
+     "required": false,
+     "default": 150,
+     "min": 60,
+     "max": 360,
+     "help": "circle radius px"
+    },
+    "shape": {
+     "type": "string",
+     "required": false,
+     "default": "circle",
+     "options": [
+      "circle",
+      "box"
+     ],
+     "help": "circle | box"
+    },
+    "label": {
+     "type": "string",
+     "required": false,
+     "max_len": 40,
+     "help": "callout text next to the arrow"
+    },
+    "label_side": {
+     "type": "string",
+     "required": false,
+     "options": [
+      "left",
+      "right"
+     ]
+    },
+    "at": {
+     "type": "string",
+     "required": false,
+     "help": "narration word that triggers the zoom"
+    },
+    "eyebrow": {
+     "type": "string",
+     "required": false
+    },
+    "caption": {
+     "type": "string",
+     "required": false,
+     "max_len": 90
+    },
+    "caption_at": {
+     "type": "string",
+     "required": false
+    },
+    "source": {
+     "type": "string",
+     "required": false
+    }
+   },
+   "example": {
+    "template": "zoom_to_detail",
+    "image": "asch-line-cards.jpg",
+    "focus": {
+     "x": 62,
+     "y": 48
+    },
+    "zoom": 1.7,
+    "label": "Which line *matches*?",
+    "at": "cards"
+   }
+  },
+  "bad_vs_good": {
+   "role": "compare",
+   "use": "Wrong idea scribbled + ✗ stamp, right idea slides in with ✓.",
+   "devices": [
+    "bad vs good",
+    "don't say this / say this"
+   ],
+   "defaults": {},
+   "tier": "core",
+   "aliases": [
+    "dont_do_this",
+    "bad-vs-good",
+    "wrong_right"
+   ],
+   "description": "The wrong idea lands as a card, gets scribbled over with an X stamp and shoved aside; the right idea slides in with a green check. Times follow bad_at / good_at words.",
+   "params": {
+    "bad": {
+     "type": "string",
+     "required": true,
+     "max_len": 80,
+     "help": "the wrong idea (quote or claim)"
+    },
+    "good": {
+     "type": "string",
+     "required": true,
+     "max_len": 80,
+     "help": "the right idea"
+    },
+    "bad_label": {
+     "type": "string",
+     "required": false,
+     "default": "WRONG"
+    },
+    "good_label": {
+     "type": "string",
+     "required": false,
+     "default": "RIGHT"
+    },
+    "title": {
+     "type": "string",
+     "required": false,
+     "max_len": 60
+    },
+    "eyebrow": {
+     "type": "string",
+     "required": false
+    },
+    "image": {
+     "type": "string",
+     "required": false,
+     "help": "dim background photo"
+    },
+    "bad_at": {
+     "type": "string",
+     "required": false
+    },
+    "good_at": {
+     "type": "string",
+     "required": false
+    },
+    "source": {
+     "type": "string",
+     "required": false
+    }
+   },
+   "example": {
+    "template": "bad_vs_good",
+    "bad": "\"36.8% of people conformed\"",
+    "good": "36.8% of the *answers* were wrong",
+    "bad_label": "Not this",
+    "good_label": "This",
+    "good_at": "answers"
+   }
+  },
+  "checklist_reveal": {
+   "role": "list",
+   "use": "Items tick one by one on their words; as `recap_stack` (alias) = quick recap before the next chapter ending on a question.",
+   "devices": [
+    "checklist",
+    "recap stack"
+   ],
+   "defaults": {},
+   "tier": "core",
+   "aliases": [
+    "recap_stack",
+    "checklist-reveal",
+    "recap"
+   ],
+   "description": "Items tick one by one on the narration (✓ yes, ✗ no, → todo); earlier items dim. Also the recap_stack device: a quick 'so far' of previous points before the next chapter, ending on a question taken from the narration.",
+   "params": {
+    "items": {
+     "type": "array",
+     "required": true,
+     "max_items": 5,
+     "help": "[{text, at, tone yes|no|todo}] or 'text|word' (2–5 items)"
+    },
+    "title": {
+     "type": "string",
+     "required": false,
+     "max_len": 60
+    },
+    "eyebrow": {
+     "type": "string",
+     "required": false
+    },
+    "image": {
+     "type": "string",
+     "required": false
+    },
+    "question": {
+     "type": "string",
+     "required": false,
+     "max_len": 70,
+     "help": "closing line — a phrase of the narration"
+    },
+    "question_at": {
+     "type": "string",
+     "required": false
+    },
+    "source": {
+     "type": "string",
+     "required": false
+    }
+   },
+   "example": {
+    "template": "recap_stack",
+    "eyebrow": "So far",
+    "items": [
+     {
+      "text": "Askers *underestimate* how hard refusing feels",
+      "tone": "yes"
+     },
+     {
+      "text": "Decliners *overestimate* the backlash",
+      "tone": "yes"
+     }
+    ],
+    "question": "So why do some rooms still *freeze*?"
+   }
+  },
+  "quote_highlight": {
+   "role": "quote",
+   "use": "Quote on paper with marker highlights sweeping over *starred* words as they are spoken.",
+   "devices": [
+    "quote highlight",
+    "marker highlight"
+   ],
+   "defaults": {},
+   "tier": "core",
+   "aliases": [
+    "marker_quote",
+    "quote-highlight"
+   ],
+   "description": "A quote or document line on paper (or dark); marker-pen highlights sweep across the *starred* words exactly when the narrator says them.",
+   "params": {
+    "quote": {
+     "type": "string",
+     "required": true,
+     "max_len": 140,
+     "help": "the quote; *stars* = highlighted words"
+    },
+    "highlights": {
+     "type": "array",
+     "required": false,
+     "help": "extra words to highlight"
+    },
+    "speaker": {
+     "type": "string",
+     "required": false
+    },
+    "role": {
+     "type": "string",
+     "required": false
+    },
+    "eyebrow": {
+     "type": "string",
+     "required": false
+    },
+    "image": {
+     "type": "string",
+     "required": false
+    },
+    "paper": {
+     "type": "boolean",
+     "required": false,
+     "default": true
+    },
+    "source": {
+     "type": "string",
+     "required": false
+    }
+   },
+   "example": {
+    "template": "quote_highlight",
+    "eyebrow": "Goffman's term",
+    "quote": "“The definition of the *situation*”",
+    "speaker": "Erving Goffman (1959)"
+   }
+  },
+  "end_screen": {
+   "role": "outro",
+   "use": "Last beat: closing question + 2 video slots + subscribe circle.",
+   "devices": [
+    "end screen"
+   ],
+   "defaults": {},
+   "tier": "core",
+   "aliases": [
+    "end-screen",
+    "endscreen"
+   ],
+   "description": "YouTube end-screen layout for the last 10–20 s: the closing question left, two video slots right (next episode + one more), a round subscribe slot.",
+   "params": {
+    "question": {
+     "type": "string",
+     "required": true,
+     "max_len": 110
+    },
+    "eyebrow": {
+     "type": "string",
+     "required": false,
+     "default": "COMMENT BELOW"
+    },
+    "videos": {
+     "type": "array",
+     "required": false,
+     "max_items": 2,
+     "help": "[{title, image, label}] max 2"
+    },
+    "subscribe": {
+     "type": "string",
+     "required": false,
+     "default": "SUBSCRIBE"
+    },
+    "image": {
+     "type": "string",
+     "required": false
+    }
+   },
+   "example": {
+    "template": "end_screen",
+    "question": "When did you last say *\"yes\"* just to avoid five awkward seconds?",
+    "videos": [
+     {
+      "title": "AI Confidence vs. Independent Thinking",
+      "image": "ai-glass-reflection.jpg"
+     }
+    ]
+   }
+  },
+  "pull_quote": {
+   "role": "quote",
+   "use": "A spoken line pulled out large.",
+   "devices": [
+    "pull quote"
+   ],
+   "defaults": {},
+   "tier": "extra",
+   "aliases": [
+    "editorial-quote"
+   ],
+   "description": "نقل‌قول بزرگ تایپوگرافی با گیومه گرافیکی، ورود آرام کلمه‌به‌کلمه، نام گوینده و زمینه",
+   "params": {
+    "eyebrow": {
+     "type": "string",
+     "required": false
+    },
+    "quote": {
+     "type": "string",
+     "required": true
+    },
+    "speaker": {
+     "type": "string",
+     "required": false
+    },
+    "role": {
+     "type": "string",
+     "required": false
+    }
+   },
+   "example": {
+    "eyebrow": "جمله کلیدی این فصل",
+    "quote": "طراحی خوب یعنی حذف کردن هر چیز اضافی تا *تنها پیام اصلی* در آرامش نفس بکشد.",
+    "speaker": "دیتر رامس",
+    "role": "طراح صنعتی و نظریه‌پرداز طراحی"
+   }
+  },
+  "lower_third": {
+   "role": "label",
+   "use": "Name/role label over a photo (a person or study).",
+   "devices": [
+    "lower third"
+   ],
+   "defaults": {},
+   "tier": "extra",
+   "aliases": [
+    "lower-third",
+    "citation-bar"
+   ],
+   "description": "نوار معرفی و استناد پژوهشگر، مهمان یا مفهوم کلیدی با برچسب بالا، نام اصلی و توضیح تکمیلی؛ سازگار با قاب دوربین SCAM",
+   "params": {
+    "tag": {
+     "type": "string",
+     "required": false
+    },
+    "name": {
+     "type": "string",
+     "required": true
+    },
+    "role": {
+     "type": "string",
+     "required": false
+    }
+   },
+   "example": {
+    "tag": "MORAL REBELS",
+    "name": "Monin, Sawyer & Marquez (2008)",
+    "role": "4 studies · US undergraduates · \"The Rejection of Moral Rebels\"",
+    "layout": "SCAM"
+   }
+  },
+  "punch_in": {
+   "role": "emphasis",
+   "use": "One or two words punched in full-frame.",
+   "devices": [
+    "punch-in"
+   ],
+   "defaults": {},
+   "tier": "extra",
+   "aliases": [
+    "punch-in",
+    "impact-card"
+   ],
+   "description": "لحظهٔ ضربه‌ای پُرقدرت برای برجسته‌کردن یک حقیقت یا نکتهٔ غافلگیرکننده در ویدیو با هالهٔ نوری و زیرنویس توضیحی",
+   "params": {
+    "eyebrow": {
+     "type": "string",
+     "required": false
+    },
+    "text": {
+     "type": "string",
+     "required": true
+    },
+    "caption": {
+     "type": "string",
+     "required": false
+    },
+    "tone": {
+     "type": "string",
+     "required": false,
+     "default": "accent",
+     "options": [
+      "accent",
+      "danger",
+      "good"
+     ]
+    }
+   },
+   "example": {
+    "eyebrow": "THE ALLY EFFECT",
+    "text": "*ONE* TRUTHFUL PARTNER",
+    "caption": "Wrong answers only one fourth as often (Asch, 1955)",
+    "tone": "accent",
+    "layout": "SCAM"
+   }
+  },
+  "image_text": {
+   "role": "b-roll",
+   "use": "Photo + title + short text.",
+   "devices": [],
+   "defaults": {},
+   "tier": "extra",
+   "aliases": [
+    "image-text"
+   ],
+   "description": "یک عکس در قاب گرد (آرام نفس می‌کشد) و کنارش تیتر کوچک، عنوان، متن و چند نکته.",
+   "params": {
+    "image": {
+     "type": "string",
+     "required": true
+    },
+    "eyebrow": {
+     "type": "string",
+     "required": false
+    },
+    "title": {
+     "type": "string",
+     "required": false
+    },
+    "text": {
+     "type": "string",
+     "required": false
+    },
+    "points": {
+     "type": "array",
+     "required": false
+    },
+    "motion": {
+     "type": "string",
+     "required": false,
+     "default": "breathe",
+     "options": [
+      "breathe",
+      "zoom-out",
+      "pan-left",
+      "pan-right",
+      "none"
+     ]
+    },
+    "fit": {
+     "type": "string",
+     "required": false,
+     "default": "cover",
+     "options": [
+      "cover",
+      "contain"
+     ]
+    },
+    "shape": {
+     "type": "string",
+     "required": false,
+     "default": "portrait",
+     "options": [
+      "portrait",
+      "landscape"
+     ]
+    },
+    "preset": {
+     "type": "string",
+     "required": false,
+     "default": "auto",
+     "options": [
+      "auto",
+      "random",
+      "editorial-split",
+      "kenburns-drift",
+      "card-float",
+      "frame-mask",
+      "accent-bar",
+      "cinema-wide"
+     ]
+    },
+    "transition": {
+     "type": "string",
+     "required": false,
+     "default": "auto",
+     "options": [
+      "auto",
+      "random",
+      "soft-fade",
+      "curtain-rtl",
+      "accent-slash",
+      "iris-rise",
+      "split-curtain",
+      "diagonal-wipe",
+      "zoom-iris",
+      "shutter-bars"
+     ]
+    },
+    "seed": {
+     "type": "number",
+     "required": false,
+     "default": 0
+    }
+   },
+   "example": {
+    "image": "",
+    "eyebrow": "بی. اف. اسکینر، ۱۹۵۷",
+    "title": "پاداشِ گاه‌به‌گاه",
+    "text": "سرسخت‌ترین رفتار وقتی ساخته می‌شه که *فقط گاهی* جواب بگیره",
+    "source": "Ferster & Skinner, 1957",
+    "layout": "SCAM"
+   }
+  },
+  "split_compare": {
+   "role": "compare",
+   "use": "Two sides with photos (a_*/b_*).",
+   "devices": [
+    "split-screen comparison"
+   ],
+   "defaults": {},
+   "tier": "extra",
+   "aliases": [
+    "split-compare",
+    "vs-card"
+   ],
+   "description": "مقایسهٔ دوطرفهٔ سینمایی با آیکون، عنوان، رنگ لحن مستقل، نشان وسط VS و خط جمع‌بندی اختیاری در پایین",
+   "params": {
+    "eyebrow": {
+     "type": "string",
+     "required": false
+    },
+    "title": {
+     "type": "string",
+     "required": true
+    },
+    "a_icon": {
+     "type": "string",
+     "required": false
+    },
+    "a_image": {
+     "type": "string",
+     "required": false
+    },
+    "a_title": {
+     "type": "string",
+     "required": true
+    },
+    "a_body": {
+     "type": "string",
+     "required": false
+    },
+    "a_tone": {
+     "type": "string",
+     "required": false,
+     "default": "muted",
+     "options": [
+      "accent",
+      "danger",
+      "muted"
+     ]
+    },
+    "b_icon": {
+     "type": "string",
+     "required": false
+    },
+    "b_image": {
+     "type": "string",
+     "required": false
+    },
+    "b_title": {
+     "type": "string",
+     "required": true
+    },
+    "b_body": {
+     "type": "string",
+     "required": false
+    },
+    "b_tone": {
+     "type": "string",
+     "required": false,
+     "default": "accent",
+     "options": [
+      "accent",
+      "danger",
+      "muted"
+     ]
+    },
+    "verdict": {
+     "type": "string",
+     "required": false
+    }
+   },
+   "example": {
+    "eyebrow": "THE MIND GAP",
+    "title": "What decliners *expect* vs what inviters *report*",
+    "a_icon": "🔴",
+    "a_title": "You expect",
+    "a_body": "They focus on the bare \"NO\"\nThey'll be upset\nFewer invites later",
+    "a_tone": "danger",
+    "b_icon": "💭",
+    "b_title": "Inviters report",
+    "b_body": "They think about the thoughts behind your decision\nLess upset than you fear",
+    "b_tone": "accent",
+    "verdict": "Everyday invitations · scenario studies + one couples study",
+    "layout": "SCAM"
+   }
+  },
+  "myth_vs_fact": {
+   "role": "compare",
+   "use": "Myth stamped, fact revealed.",
+   "devices": [
+    "myth vs fact"
+   ],
+   "defaults": {},
+   "tier": "extra",
+   "aliases": [
+    "myth-vs-fact"
+   ],
+   "description": "ابطال یک تصور رایج با خط‌زدن خودکار و نمایش واقعیت پژوهشی همراه با هایلایت کلیدی و عکس‌های مستند",
+   "params": {
+    "eyebrow": {
+     "type": "string",
+     "required": false
+    },
+    "title": {
+     "type": "string",
+     "required": true
+    },
+    "myth_label": {
+     "type": "string",
+     "required": false
+    },
+    "myth_text": {
+     "type": "string",
+     "required": true
+    },
+    "a_image": {
+     "type": "string",
+     "required": false
+    },
+    "fact_label": {
+     "type": "string",
+     "required": false
+    },
+    "fact_text": {
+     "type": "string",
+     "required": true
+    },
+    "b_image": {
+     "type": "string",
+     "required": false
+    },
+    "highlight_phrase": {
+     "type": "string",
+     "required": false
+    },
+    "verdict": {
+     "type": "string",
+     "required": false
+    },
+    "source": {
+     "type": "string",
+     "required": false
+    }
+   },
+   "example": {
+    "eyebrow": "THE MIND GAP",
+    "title": "What decliners *expect* vs what inviters *report*",
+    "myth_label": "YOU EXPECT",
+    "myth_text": "They focus on the bare \"NO\" and stay upset.",
+    "fact_label": "INVITERS REPORT",
+    "fact_text": "They think about your intentions behind the decision.",
+    "highlight_phrase": "intentions behind the decision",
+    "layout": "SCAM"
+   }
+  },
+  "mistake_vs_correct": {
+   "role": "compare",
+   "use": "Wrong vs right phrasing.",
+   "devices": [
+    "bad vs good"
+   ],
+   "defaults": {},
+   "tier": "extra",
+   "aliases": [
+    "mistake-vs-correct"
+   ],
+   "description": "مقایسه آموزشی یک اشتباه پرتکرار (با خط‌زدن متحرک) در کنار روش صحیح و نکته اجرایی.",
+   "params": {
+    "eyebrow": {
+     "type": "string",
+     "required": false,
+     "default": "نکته آموزشی"
+    },
+    "title": {
+     "type": "string",
+     "required": true
+    },
+    "wrong_label": {
+     "type": "string",
+     "required": false,
+     "default": "اشتباه رایج"
+    },
+    "wrong_text": {
+     "type": "string",
+     "required": true
+    },
+    "right_label": {
+     "type": "string",
+     "required": false,
+     "default": "روش درست"
+    },
+    "right_text": {
+     "type": "string",
+     "required": true
+    },
+    "tip": {
+     "type": "string",
+     "required": false
+    },
+    "preset": {
+     "type": "string",
+     "required": false,
+     "default": "cross-to-check",
+     "options": [
+      "auto",
+      "random",
+      "cross-to-check",
+      "split-fix",
+      "coach-callout",
+      "minimal-fix"
+     ]
+    },
+    "transition": {
+     "type": "string",
+     "required": false,
+     "default": "auto",
+     "options": [
+      "auto",
+      "push-left",
+      "split-curtain",
+      "soft-fade"
+     ]
+    },
+    "seed": {
+     "type": "number",
+     "required": false,
+     "default": 0
+    }
+   },
+   "example": {
+    "eyebrow": "اصول ارائه مؤثر",
+    "title": "چطور نمودار را روی صفحه توضیح دهیم؟",
+    "wrong_label": "اشتباه رایج",
+    "wrong_text": "پر کردن اسلاید با ۶ نمودار هم‌زمان و خواندن تک‌تک عددهای جدول با سرعت بالا.",
+    "right_label": "روش درست",
+    "right_text": "نمایش یک پیام اصلی، برجسته‌کردن یک عدد کلیدی و دادن ۲ ثانیه مکث برای درک مخاطب.",
+    "tip": "قاعده طلایی: هر اسلاید فقط یک ایده اصلی دارد، نه یک گزارش کامل.",
+    "layout": "SLIDE"
+   }
+  },
+  "stat_bars": {
+   "role": "stat",
+   "use": "Horizontal bars with highlight.",
+   "devices": [
+    "bar chart"
+   ],
+   "defaults": {},
+   "tier": "extra",
+   "aliases": [
+    "stat-bars",
+    "horizontal-bars"
+   ],
+   "description": "نمایش مقایسه‌ای داده‌ها به‌صورت میله‌های افقی متحرک با اعداد شمارنده، برجسته‌سازی ردیف برگزیده و عکس مستند همراه",
+   "params": {
+    "eyebrow": {
+     "type": "string",
+     "required": false
+    },
+    "title": {
+     "type": "string",
+     "required": true
+    },
+    "items": {
+     "type": "string",
+     "required": true
+    },
+    "highlight": {
+     "type": "string",
+     "required": false
+    },
+    "max": {
+     "type": "number",
+     "required": false
+    },
+    "suffix": {
+     "type": "string",
+     "required": false
+    },
+    "decimals": {
+     "type": "number",
+     "required": false,
+     "default": 0
+    },
+    "unit": {
+     "type": "string",
+     "required": false
+    },
+    "image": {
+     "type": "string",
+     "required": false
+    },
+    "image_caption": {
+     "type": "string",
+     "required": false
+    }
+   },
+   "example": {
+    "eyebrow": "ASCH (1955)",
+    "title": "Errors by size of the wrong *majority*",
+    "items": "1 opponent: 3.6\n2 opponents: 13.6\n*3 opponents*: 31.8",
+    "highlight": "3 opponents",
+    "max": 40,
+    "suffix": "%",
+    "decimals": 1,
+    "unit": "Bigger majorities added very little.",
+    "layout": "SCAM"
+   }
+  },
+  "percentage_ring": {
+   "role": "stat",
+   "use": "Rings for shares.",
+   "devices": [],
+   "defaults": {},
+   "tier": "extra",
+   "aliases": [
+    "percent-ring"
+   ],
+   "description": "نمایش فوری سهم درصدی با کمان انیمیشنی ساعتگرد، شمارنده ارقام هم‌عرض (tabular-nums) و کارت توضیح",
+   "params": {
+    "eyebrow": {
+     "type": "string",
+     "required": false
+    },
+    "title": {
+     "type": "string",
+     "required": true
+    },
+    "rings": {
+     "type": "array",
+     "required": true
+    },
+    "note": {
+     "type": "string",
+     "required": false
+    },
+    "source": {
+     "type": "string",
+     "required": false
+    }
+   },
+   "example": {
+    "eyebrow": "رفتار مصرف‌کننده",
+    "title": "سهم خریدهای *هیجانی* در فروشگاه‌های آنلاین",
+    "rings": [
+     {
+      "label": "خرید بدون برنامه‌ریزی قبلی",
+      "percent": 78,
+      "color": "accent"
+     },
+     {
+      "label": "پشیمانی پس از ۴۸ ساعت",
+      "percent": 41,
+      "color": "danger"
+     }
+    ],
+    "note": "طراحی تایمرهای تخفیف ساختگی نرخ خرید هیجانی را نزدیک به دو برابر افزایش می‌دهد.",
+    "source": "پیمایش رفتار خرید دیجیتال ۱۴۰۳"
+   }
+  },
+  "waffle_chart": {
+   "role": "stat",
+   "use": "100-cell waffle for a percent.",
+   "devices": [],
+   "defaults": {},
+   "tier": "extra",
+   "aliases": [
+    "waffle"
+   ],
+   "description": "شبکه ۱۰۰ خانه‌ای RTL که از بالا-راست به چپ پر می‌شود تا سهم دقیق از ۱۰۰٪ را بدون تحریف نشان دهد",
+   "params": {
+    "eyebrow": {
+     "type": "string",
+     "required": false
+    },
+    "title": {
+     "type": "string",
+     "required": true
+    },
+    "percent": {
+     "type": "number",
+     "required": true
+    },
+    "highlight_label": {
+     "type": "string",
+     "required": true
+    },
+    "rest_label": {
+     "type": "string",
+     "required": false
+    },
+    "takeaway": {
+     "type": "string",
+     "required": false
+    }
+   },
+   "example": {
+    "eyebrow": "سهم ۱۰۰تایی شفاف",
+    "title": "چند درصد کاربران صفحه *اول* نتایج جستجو را ترک نمی‌کنند؟",
+    "percent": 71,
+    "highlight_label": "فقط صفحه اول را می‌بینند",
+    "rest_label": "به صفحات بعدی هم می‌روند",
+    "takeaway": "۷۱ خانه از ۱۰۰ خانه در همان صفحه نخست متوقف می‌شوند."
+   }
+  },
+  "two_source_compare": {
+   "role": "compare",
+   "use": "Two sources side by side.",
+   "devices": [],
+   "defaults": {},
+   "tier": "extra",
+   "aliases": [
+    "two-source-compare"
+   ],
+   "description": "مقایسه رویکرد و یافته دو مطالعه یا دو روایت مختلف درباره یک موضوع واحد، همراه با عکس‌های مستند و جمع‌بندی تحریریه.",
+   "params": {
+    "eyebrow": {
+     "type": "string",
+     "required": false,
+     "default": "یک موضوع، دو روایت"
+    },
+    "title": {
+     "type": "string",
+     "required": true
+    },
+    "left_source": {
+     "type": "string",
+     "required": true
+    },
+    "left_headline": {
+     "type": "string",
+     "required": true
+    },
+    "left_angle": {
+     "type": "string",
+     "required": false
+    },
+    "a_image": {
+     "type": "string",
+     "required": false
+    },
+    "right_source": {
+     "type": "string",
+     "required": true
+    },
+    "right_headline": {
+     "type": "string",
+     "required": true
+    },
+    "right_angle": {
+     "type": "string",
+     "required": false
+    },
+    "b_image": {
+     "type": "string",
+     "required": false
+    },
+    "takeaway": {
+     "type": "string",
+     "required": false
+    }
+   },
+   "example": {
+    "eyebrow": "TWO STUDIES",
+    "title": "How *outsiders* saw the refuser",
+    "left_source": "SPEECH STUDY",
+    "left_headline": "Peers who went along disliked him",
+    "left_angle": "Outside observers preferred the quiet refuser",
+    "right_source": "BIASED SUSPECT TASK",
+    "right_headline": "Compliant peers liked him less",
+    "right_angle": "Observers rated him more moral, with a smaller preference gap",
+    "takeaway": "Expected judgment threatens self-image — even without a single lecture",
+    "layout": "SCAM"
+   }
+  },
+  "fact_check": {
+   "role": "evidence",
+   "use": "Claim + verdict + evidence.",
+   "devices": [
+    "fact check"
+   ],
+   "defaults": {},
+   "tier": "extra",
+   "aliases": [
+    "fact-check"
+   ],
+   "description": "نمایش ادعا در برابر سند و شواهد به همراه مهر حکم متحرک (درست، نادرست، گمراه‌کننده، نیمه‌درست یا اثبات‌نشده).",
+   "params": {
+    "eyebrow": {
+     "type": "string",
+     "required": false,
+     "default": "راستی‌آزمایی"
+    },
+    "claim": {
+     "type": "string",
+     "required": true
+    },
+    "claim_label": {
+     "type": "string",
+     "required": false,
+     "help": "Claim label"
+    },
+    "verdict": {
+     "type": "string",
+     "required": false,
+     "default": "false",
+     "options": [
+      "false",
+      "true",
+      "misleading",
+      "mixed",
+      "unverified"
+     ]
+    },
+    "verdict_label": {
+     "type": "string",
+     "required": false
+    },
+    "evidence": {
+     "type": "string",
+     "required": false
+    },
+    "evidence_label": {
+     "type": "string",
+     "required": false,
+     "help": "Evidence label"
+    },
+    "source": {
+     "type": "string",
+     "required": false
+    },
+    "preset": {
+     "type": "string",
+     "required": false,
+     "default": "verdict-stamp",
+     "options": [
+      "auto",
+      "random",
+      "verdict-stamp",
+      "evidence-split",
+      "editorial-audit",
+      "minimal-check"
+     ]
+    },
+    "transition": {
+     "type": "string",
+     "required": false,
+     "default": "auto",
+     "options": [
+      "auto",
+      "curtain-rtl",
+      "paper-tear",
+      "soft-fade"
+     ]
+    },
+    "seed": {
+     "type": "number",
+     "required": false,
+     "default": 0
+    }
+   },
+   "example": {
+    "eyebrow": "بررسی ادعای پرانتشار",
+    "claim": "«مصرف قهوه در شب باعث توقف کامل رشد مغز بزرگسالان می‌شود.»",
+    "verdict": "false",
+    "evidence": "پژوهش‌های عصب‌شناسی نشان می‌دهد کافئین فقط کیفیت خواب عمیق را کاهش می‌دهد و هیچ مدرکی مبنی بر توقف رشد مغز وجود ندارد.",
+    "source": "Journal of Sleep Research · 2024",
+    "layout": "SLIDE"
+   }
+  },
+  "bullet_list": {
+   "role": "list",
+   "use": "Short bullet list.",
+   "devices": [],
+   "defaults": {},
+   "tier": "extra",
+   "aliases": [
+    "list",
+    "bullets"
+   ],
+   "description": "چند مورد که یکی‌یکی وارد می‌شوند؛ با شماره یا بدون آن، یک یا دو ستون.",
+   "params": {
+    "eyebrow": {
+     "type": "string",
+     "required": false
+    },
+    "title": {
+     "type": "string",
+     "required": false
+    },
+    "items": {
+     "type": "array",
+     "required": true
+    },
+    "image": {
+     "type": "string",
+     "required": false
+    },
+    "image_caption": {
+     "type": "string",
+     "required": false
+    },
+    "numbered": {
+     "type": "string",
+     "required": false,
+     "default": "true",
+     "options": [
+      "true",
+      "false"
+     ]
+    },
+    "columns": {
+     "type": "string",
+     "required": false,
+     "default": "1",
+     "options": [
+      "1",
+      "2"
+     ]
+    },
+    "preset": {
+     "type": "string",
+     "required": false,
+     "default": "auto",
+     "options": [
+      "auto",
+      "random",
+      "stagger-cards",
+      "cascade-rows",
+      "timeline-rail",
+      "pill-grid",
+      "spotlight-focus",
+      "minimal-clean"
+     ]
+    },
+    "transition": {
+     "type": "string",
+     "required": false,
+     "default": "auto",
+     "options": [
+      "auto",
+      "random",
+      "soft-fade",
+      "curtain-rtl",
+      "accent-slash",
+      "iris-rise",
+      "split-curtain",
+      "diagonal-wipe",
+      "zoom-iris",
+      "shutter-bars"
+     ]
+    },
+    "seed": {
+     "type": "number",
+     "required": false,
+     "default": 0
+    }
+   },
+   "example": {
+    "title": "سه سؤالِ قبل از کوتاه اومدن",
+    "items": [
+     "کی زیر فشاره و کی داره از بقیه خرج می‌کنه؟",
+     "اولین بارشه یا تبدیل به عادت شده؟",
+     "پناه و اهرم داری یا واقعاً ~گروگانِ بقایی؟~"
+    ],
+    "layout": "SLIDE"
+   }
+  },
+  "three_cards": {
+   "role": "list",
+   "use": "Three photo cards.",
+   "devices": [],
+   "defaults": {},
+   "tier": "extra",
+   "aliases": [
+    "three-cards",
+    "cards"
+   ],
+   "description": "سه (یا دو تا پنج) کارت کنار هم، هر کدام با عکس یا نماد و یک برچسب. اختیاری: یک عکس مشترک بالای کارت‌ها.",
+   "params": {
+    "title": {
+     "type": "string",
+     "required": false
+    },
+    "image": {
+     "type": "string",
+     "required": false
+    },
+    "cards": {
+     "type": "array",
+     "required": false
+    },
+    "preset": {
+     "type": "string",
+     "required": false,
+     "default": "auto",
+     "options": [
+      "auto",
+      "random",
+      "trio-cascade",
+      "elastic-fan",
+      "spotlight-cards",
+      "floating-trio",
+      "sweep-grid",
+      "minimal-cards"
+     ]
+    },
+    "transition": {
+     "type": "string",
+     "required": false,
+     "default": "auto",
+     "options": [
+      "auto",
+      "random",
+      "soft-fade",
+      "curtain-rtl",
+      "accent-slash",
+      "iris-rise",
+      "split-curtain",
+      "diagonal-wipe",
+      "zoom-iris",
+      "shutter-bars"
+     ]
+    },
+    "seed": {
+     "type": "number",
+     "required": false,
+     "default": 0
+    }
+   },
+   "example": {
+    "title": "",
+    "image": "",
+    "cards": [
+     {
+      "label": "مشتری",
+      "icon": "🧾"
+     },
+     {
+      "label": "همکار",
+      "icon": "💼"
+     },
+     {
+      "label": "کارفرما",
+      "icon": "🏢"
+     }
+    ],
+    "layout": "SCAM"
+   }
+  },
+  "quote_card": {
+   "role": "quote",
+   "use": "Quote card with photo.",
+   "devices": [],
+   "defaults": {},
+   "tier": "extra",
+   "aliases": [
+    "quote-card",
+    "thesis-card"
+   ],
+   "description": "کارت ادیتوریال ویژه برای جملهٔ محوری ویدیو یا نقل‌قول مهم با علامت نقل‌قول گرافیکی، نام نویسنده و سمت",
+   "params": {
+    "eyebrow": {
+     "type": "string",
+     "required": false
+    },
+    "quote": {
+     "type": "string",
+     "required": true
+    },
+    "author": {
+     "type": "string",
+     "required": false
+    },
+    "role": {
+     "type": "string",
+     "required": false
+    },
+    "image": {
+     "type": "string",
+     "required": false
+    },
+    "image_caption": {
+     "type": "string",
+     "required": false
+    },
+    "tone": {
+     "type": "string",
+     "required": false,
+     "default": "accent",
+     "options": [
+      "accent",
+      "danger",
+      "good"
+     ]
+    }
+   },
+   "example": {
+    "eyebrow": "THE CORE IDEA",
+    "quote": "A personal boundary tells people what *you* won't do. A principled refusal can make people question what *they're* doing.",
+    "author": "English Convey",
+    "role": "The thesis of this video",
+    "tone": "accent",
+    "layout": "SCAM"
+   }
+  },
+  "study_card": {
+   "role": "evidence",
+   "use": "Study summary card.",
+   "devices": [],
+   "defaults": {},
+   "tier": "extra",
+   "aliases": [
+    "study-card",
+    "research-card",
+    "paper-card"
+   ],
+   "description": "نمایش استودیویی یک مقاله یا پژوهش علمی شامل نام پژوهشگران، ژورنال، جامعهٔ آماری، یافتهٔ کلیدی و کارت‌های عددی شمارنده",
+   "params": {
+    "eyebrow": {
+     "type": "string",
+     "required": false
+    },
+    "sample": {
+     "type": "string",
+     "required": false
+    },
+    "authors": {
+     "type": "string",
+     "required": true
+    },
+    "journal": {
+     "type": "string",
+     "required": false
+    },
+    "finding": {
+     "type": "string",
+     "required": true
+    },
+    "stats": {
+     "type": "string",
+     "required": false
+    },
+    "caveat": {
+     "type": "string",
+     "required": false
+    },
+    "image": {
+     "type": "string",
+     "required": false
+    },
+    "image_caption": {
+     "type": "string",
+     "required": false
+    }
+   },
+   "example": {
+    "eyebrow": "STUDY · 2008",
+    "sample": "Columbia students",
+    "authors": "Flynn & Lake (2008)",
+    "journal": "Journal of Personality and Social Psychology",
+    "finding": "Find *one* stranger who will walk you to the gym. How many people will you have to ask?",
+    "stats": "Predicted asks: 7.2 | danger\nActual asks: 2.3 | accent",
+    "caveat": "Study 2 · averages per participant",
+    "source": "Flynn & Lake (2008), JPSP 95(1), 128–143",
+    "layout": "SCAM"
+   }
+  },
+  "podcast_question": {
+   "role": "outro",
+   "use": "Question for the comments.",
+   "devices": [],
+   "defaults": {},
+   "tier": "extra",
+   "aliases": [
+    "podcast-question",
+    "qa"
+   ],
+   "description": "نمایش پرسش مخاطب، موضوع بحث یا چالش اصلی اپیزود با هایلایت وکتور و نکات پاسخ.",
+   "params": {
+    "badge": {
+     "type": "string",
+     "required": false
+    },
+    "author": {
+     "type": "string",
+     "required": false
+    },
+    "title": {
+     "type": "string",
+     "required": true
+    },
+    "items": {
+     "type": "array",
+     "required": false
+    },
+    "image": {
+     "type": "string",
+     "required": false
+    },
+    "image_caption": {
+     "type": "string",
+     "required": false
+    },
+    "preset": {
+     "type": "string",
+     "required": false,
+     "default": "auto",
+     "options": [
+      "auto",
+      "random",
+      "kinetic-words",
+      "spotlight",
+      "glitch-pop"
+     ]
+    }
+   },
+   "example": {
+    "badge": "پرسش کلیدی اپیزود",
+    "author": "ارسالی از شنوندگان پادکست",
+    "title": "چرا با وجود ==هوشمندتر شدن==، هنوز در دام باج‌گیری عاطفی می‌افتیم؟",
+    "items": [
+     "واکنش فوری مغز به تهدید کوتاه‌مدت",
+     "خطای هزینهٔ غرق‌شده در روابط کاری"
+    ],
+    "layout": "SCAM"
+   }
+  },
+  "chapter_card": {
+   "role": "structure",
+   "use": "Legacy chapter opener (prefer chapter_map mode enter).",
+   "devices": [],
+   "defaults": {},
+   "tier": "extra",
+   "aliases": [
+    "chapter-card"
+   ],
+   "description": "بازکنندهٔ تمیز هر فصل از پادکست یا مستند با شماره فصل بزرگ، رسم خط هندسی و زمان بخش",
+   "params": {
+    "prefix": {
+     "type": "string",
+     "required": false,
+     "help": "Label before the number (CHAPTER / FORCE / PART)"
+    },
+    "number": {
+     "type": "string",
+     "required": false
+    },
+    "title": {
+     "type": "string",
+     "required": false
+    },
+    "subtitle": {
+     "type": "string",
+     "required": false
+    },
+    "timestamp": {
+     "type": "string",
+     "required": false
+    }
+   },
+   "example": {
+    "number": "۰۳",
+    "title": "چرا *انگیزه‌های پنهان* همه‌چیز را عوض می‌کنند؟",
+    "subtitle": "نگاهی به سه آزمایش واقعی در اقتصاد رفتاری و سیاست‌گذاری عمومی",
+    "timestamp": "۱۲:۴۰ — بخش سوم"
+   }
+  }
+ },
+ "directives": {
+  "cine_slam": {
+   "type": "list",
+   "help": "[{word, text, size, hold, color: white}] — a SPOKEN word slams full-frame (zoom punch + boom). word must be in say. ≤3 per beat, about one every 20–40 s."
+  },
+  "cine_tease": {
+   "type": "text",
+   "help": "A phrase copied exactly from say, pinned as a red YouTube-style tag (the question / twist)."
+  },
+  "cine_tease_pos": {
+   "type": "select",
+   "options": [
+    "top-right",
+    "top-right-low",
+    "top-left",
+    "bottom-right"
+   ],
+   "help": "where the tease tag sits (avoid a top title)"
+  },
+  "cine_freeze": {
+   "type": "object",
+   "help": "{word, text: 'WAIT.', hold: 1.4} — 'but wait' record-scratch freeze-frame on a spoken word. ≤2 per video."
+  },
+  "cine_subscribe": {
+   "type": "object",
+   "help": "{word, text: SUBSCRIBE} — subscribe/like reminder chip. Exactly once, 30–50% into the video."
+  },
+  "cine_transition": {
+   "type": "select",
+   "options": [
+    "cut",
+    "match",
+    "whip",
+    "zoom",
+    "mask",
+    "leak",
+    "burn",
+    "glitch",
+    "carry",
+    "dim"
+   ],
+   "help": "force the cut into this beat (default: chosen by the engine, deterministic)"
+  },
+  "cine_camera": {
+   "type": "select",
+   "options": [
+    "push-in",
+    "pull-back",
+    "track",
+    "crane",
+    "dutch",
+    "lock"
+   ],
+   "help": "camera move"
+  },
+  "cine_letterbox": {
+   "type": "boolean",
+   "help": "cinema bars for a dramatic beat"
+  },
+  "shot": {
+   "type": "object",
+   "help": "{from:{x,y,z}, to:{x,y,z}, ease: whip} — camera path inside one photo (1 ≤ z ≤ 2.5); chain beats with continues: true for one continuous scene"
+  },
+  "continues": {
+   "type": "boolean",
+   "help": "this beat continues the previous one (same scene / same graphic)"
+  },
+  "sfx": {
+   "type": "list",
+   "help": "[{type, word | t, label}] sound cues on spoken words"
+  },
+  "source": {
+   "type": "text",
+   "help": "citation for any fact on screen"
+  },
+  "align": {
+   "type": "select",
+   "options": [
+    "start",
+    "center"
+   ],
+   "help": "kinetic_text alignment"
+  },
+  "duration": {
+   "type": "number",
+   "help": "seconds (default from narration length)"
+  }
+ },
+ "sfx": {
+  "engine": [
+   "airhorn-lite",
+   "alert",
+   "bell-notify",
+   "boom",
+   "bubble",
+   "card",
+   "cash-ding",
+   "click-mech",
+   "countdown-beep",
+   "crickets",
+   "ding",
+   "dun-dun-dun",
+   "glitch-zap",
+   "paper-slide",
+   "paper-tear",
+   "pop",
+   "rimshot",
+   "riser-cinematic",
+   "shutter",
+   "sparkle-magic",
+   "stamp-thud",
+   "success-chord",
+   "sweep",
+   "swish",
+   "swoosh-reverse",
+   "typewriter-key",
+   "vine-boom",
+   "vinyl-stop",
+   "whoosh",
+   "whoosh-silk",
+   "whoosh-whip"
+  ],
+  "foley_cue_sheet": [
+   "ambience-cafe",
+   "ambience-duck",
+   "ambience-return",
+   "ambience-fade",
+   "glass-clink",
+   "phone-tap",
+   "low-tone",
+   "near-silence",
+   "laugh-soft"
+  ]
+ },
+ "transitions": [
+  "cut",
+  "match",
+  "whip",
+  "zoom",
+  "mask",
+  "leak",
+  "burn",
+  "glitch",
+  "carry",
+  "dim"
+ ],
+ "rules": [
+  "Every beat has `say` (narration, 8–30 words, one idea) and exactly ONE visual change.",
+  "viral_podcast ≥ 35% of beats; never the same template 3 times in a row unless `continues: true`.",
+  "Pattern interrupt every 20–40 s: cine_slam, a number, a chat screen, a montage, a zoom_to_detail or a chapter_map.",
+  "Intro: chapter_map mode overview once the chapters are named. Each chapter start: chapter_map mode enter (current = chapter number). Near the end: chapter_map mode complete (optional `next`).",
+  "Before a new chapter you may recap with recap_stack (2–3 items, question = a phrase of say).",
+  "cine_slam word / cine_tease phrase / cine_freeze word MUST appear in that beat's say. Never invent spoken words.",
+  "cine_subscribe exactly once in the video (30–50% through). cine_freeze at most twice.",
+  "On-screen text ≤ 9 words; mark ONE key word with *stars*.",
+  "Last beat: end_screen."
+ ]
+}

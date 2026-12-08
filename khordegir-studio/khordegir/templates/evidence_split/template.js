@@ -70,7 +70,7 @@ Stage.template({
       L.stamp.style.opacity = Math.min(1, Math.max(0, sl) * 2).toFixed(3); L.stamp.style.transform = `rotate(-8deg) scale(${(2 - Math.max(0, sl)).toFixed(3)})`;
       title.style.opacity = (cont ? 1 : smooth((t - 0.2) / 0.5)).toFixed(3);
       const dim = bridges.length ? smooth((t - (bridges[0].at || 1) + 0.3) / 0.6) : 0;
-      [L.doc, R.doc].forEach((d) => { d.style.filter = `brightness(${(1 - 0.45 * dim).toFixed(3)})`; });
+      [L.doc, R.doc].forEach((d) => { d.style.filter = `brightness(${(1 - 0.6 * dim).toFixed(3)}) blur(${(2.5 * dim).toFixed(2)}px)`; });
       bridges.forEach((b) => { const q = back((t - b.at) / 0.45); b.b.style.opacity = Math.min(1, Math.max(0, q) * 2).toFixed(3); b.chip.style.transform = `scale(${Math.max(0, q).toFixed(3)})`; });
       if (caution) { const q = smooth((t - tCaution) / 0.6); caution.style.opacity = q.toFixed(3); caution.style.transform = `translateY(${((1 - q) * 24).toFixed(1)}px)`; }
     });

@@ -148,3 +148,25 @@ from `build` still works. Port in use? `--port 9000`.
    crops every drop-in to 1920×1080 into `img/`. Repeat until "all placed ✓".
 5. **Build → record → publish:** `khordegir lint` / `stills` → `khordegir live videos/<name>` (OBS stage + phone
    prompter) → upload with the description, chapters, tags and pinned comment from `package.md`.
+
+
+## ویدیوی جدید در ۵ قدم — کیت سبک `viral-v1` (بازتولیدپذیر)
+
+هر ویدیوی جدید فقط **داده** است: یک `video.yaml` + عکس‌ها. همهٔ انیمیشن‌ها، ترنزیشن‌ها، حرکت دوربین، صداها و
+چیدمان‌ها از کیت منجمد `viral-v1` می‌آیند و دیگر برای هر ویدیو دوباره ساخته نمی‌شوند. جزئیات: [REPRODUCE.md](REPRODUCE.md).
+
+```bash
+python3 -m khordegir prompt                          # ۱) پرامپت اصلی (از کاتالوگ ساخته می‌شود) → AI Studio → package.md
+python3 -m khordegir new my-video --from package.md  # ۲) ساخت پروژه
+python3 -m khordegir images videos/my-video          # ۳) عکس‌ها با همان نام‌ها در drop/ → img/
+python3 -m khordegir lint videos/my-video            # ۴) بررسی؛ در صورت خطا:
+python3 -m khordegir prompt --repair videos/my-video #    متن اصلاح را به همان چت Gemini بدهید
+python3 -m khordegir live videos/my-video            # ۵) ضبط (یا reel / stills)
+```
+
+- کاتالوگ اجزا و قواعد: `khordegir/styles/viral-v1/catalog.json` · اسکیمای JSON: `video.schema.json`
+- قفل نسخه: `python3 -m khordegir catalog --check` — اگر موتور تغییر کند، `viral-v1` دست نمی‌خورد و `viral-v2` ساخته می‌شود.
+- اثبات بازتولید: `python3 -m khordegir golden videos/english-convey-video1` → `golden: REPRODUCED`
+- اجزای جدید: نقشهٔ فصل‌ها `chapter_map` (نمای کلی، ورود به هر فصل با زوم، پایان با تیک همهٔ فصل‌ها)،
+  `zoom_to_detail`، `bad_vs_good`، `checklist_reveal`/`recap_stack`، `quote_highlight`، `end_screen`،
+  و روی هر بیت: `cine_freeze` («صبر کن!»)، `cine_subscribe`، چیپ پیشرفت فصل.

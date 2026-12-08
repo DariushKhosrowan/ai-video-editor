@@ -276,6 +276,7 @@
   C.apply = function (stage, content, slide, th, dur) {
     if (!C.isOn(slide)) { C.prevSlide = null; C.ghostNode = null; return null; }
     ensureDefs();
+    const hooks0 = Array.isArray(S._seekHooks) ? S._seekHooks.length : 0; // template hooks (time-warpable)
     const tname = tplOf(slide);
     const act = Number(slide.act) || 1;
     const r = rngFor(`${slide._seed || slide.say || tname}:cine`);
@@ -530,7 +531,10 @@
       const el = document.createElement("div"); el.className = "cine-tease";
       el.innerHTML = `<b style="display:inline-block;width:0;height:0;border-left:16px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent;margin-right:14px;vertical-align:middle"></b>`;
       el.appendChild(document.createTextNode(ph));
-      Object.assign(el.style, { position: "absolute", right: "86px", top: "54px", zIndex: "446", pointerEvents: "none", font: "800 30px/1 Inter,Montserrat,sans-serif", maxWidth: "760px", whiteSpace: "nowrap", color: "#fff",
+      const tp = String(slide.cine_tease_pos || (slide.progress_chip ? "top-right-low" : "top-right"));
+      const pos = tp === "bottom-right" ? { right: "86px", bottom: "150px" } : tp === "top-left" ? { left: "86px", top: "54px" } : tp === "top-right-low" ? { right: "86px", top: "118px" } : { right: "86px", top: "54px" };
+      Object.assign(el.style, pos);
+      Object.assign(el.style, { position: "absolute", zIndex: "446", pointerEvents: "none", font: "800 30px/1 Inter,Montserrat,sans-serif", maxWidth: "760px", whiteSpace: "nowrap", color: "#fff",
         background: "#E0242F", padding: "14px 22px 14px 20px", borderRadius: "8px", boxShadow: "0 14px 40px rgba(0,0,0,.45)", opacity: "0", transformOrigin: "0 50%" });
       stage.appendChild(el); cue(t0 - 0.8, "riser-cinematic", "tease tag (short riser into the question)");
       tease = { el, t0 };
@@ -553,7 +557,62 @@
       wrap.append(lab, bar); stage.appendChild(wrap);
       scrub = { wrap, f: fills[cur - 1] };
     }
+    // viral-v1 devices on any beat:
+    //   cine_freeze     — "but wait": record-scratch freeze-frame on a spoken word (template time holds, frame
+    //                     desaturates, pause bars + a red tag), then the beat resumes
+    //   cine_subscribe  — one subscribe/like reminder chip, bottom-left, popping on a spoken word
+    //   progress_chip   — small corner chip "n/N · chapter" on every beat (set once at project level)
+    let freeze = null;
+    if (slide.cine_freeze && ck2) {
+      const o = typeof slide.cine_freeze === "string" ? { word: slide.cine_freeze } : slide.cine_freeze;
+      const t0 = o.t != null ? Number(o.t) : ck2.t(String(o.word || ""), null);
+      if (t0 != null) {
+        const hold = Math.max(0.6, Number(o.hold) || 1.4);
+        S._timeWarp = (t) => (t < t0 ? t : (t < t0 + hold ? t0 : t - hold));
+        S._warpUntil = hooks0;
+        const veil = document.createElement("div");
+        Object.assign(veil.style, { position: "absolute", inset: "0", zIndex: "443", pointerEvents: "none", opacity: "0", backdropFilter: "grayscale(1) contrast(1.15) brightness(.8)", background: "rgba(10,12,18,.18)" });
+        const tag = document.createElement("div");
+        tag.innerHTML = `<span style="display:inline-block;width:12px;height:38px;background:#fff;margin-right:8px;vertical-align:middle"></span><span style="display:inline-block;width:12px;height:38px;background:#fff;margin-right:22px;vertical-align:middle"></span>`;
+        tag.appendChild(document.createTextNode(String(o.text || "WAIT.").toUpperCase()));
+        Object.assign(tag.style, { position: "absolute", left: "86px", top: "86px", zIndex: "446", pointerEvents: "none", font: "900 64px/1 Anton,'Bebas Neue',Montserrat,sans-serif", letterSpacing: ".04em", color: "#fff", background: "#E0242F", padding: "18px 30px", borderRadius: "8px", opacity: "0", transformOrigin: "0 50%", boxShadow: "0 18px 50px rgba(0,0,0,.5)" });
+        stage.append(veil, tag);
+        cue(t0 - 0.02, "vinyl-stop", "but wait — freeze frame");
+        freeze = { veil, tag, t0, hold };
+      }
+    }
+    let subChip = null;
+    if (slide.cine_subscribe && ck2) {
+      const o = typeof slide.cine_subscribe === "string" ? { word: slide.cine_subscribe } : (slide.cine_subscribe === true ? {} : slide.cine_subscribe);
+      const t0 = o.t != null ? Number(o.t) : (ck2.t(String(o.word || ""), 1.0) ?? 1.0);
+      const el = document.createElement("div");
+      el.innerHTML = `<span style="display:inline-block;background:#E0242F;color:#fff;border-radius:6px;padding:12px 18px;margin-right:16px">&#9654;&nbsp; ${String(o.text || "SUBSCRIBE")}</span><span style="vertical-align:middle;opacity:.9">${String(o.sub || "if this helped")}</span>`;
+      Object.assign(el.style, { position: "absolute", left: "86px", bottom: "86px", zIndex: "446", pointerEvents: "none", font: "900 28px/1 Inter,Montserrat,sans-serif", letterSpacing: ".06em", color: "#fff", background: "rgba(10,12,18,.82)", padding: "12px 22px 12px 12px", borderRadius: "14px", opacity: "0", boxShadow: "0 14px 40px rgba(0,0,0,.5)", transformOrigin: "0 100%" });
+      stage.appendChild(el); cue(t0, "click-mech", "subscribe chip");
+      subChip = { el, t0, hold: Number(o.hold) || 3.2 };
+    }
+    let pchip = null;
+    if (slide.progress_chip && Array.isArray(slide._chapters) && slide._chapters.length && tname !== "chapter_map" && !chapter) {
+      const N = slide._chapters.length, k = Number(slide._chapter_index) || 1;
+      const el = document.createElement("div");
+      const ttl = String((slide._chapters[k - 1] || {}).short || (slide._chapters[k - 1] || {}).title || "").replace(/\*/g, "");
+      el.innerHTML = `<span style="color:#F5B700">${k}</span><span style="opacity:.6">/${N}</span><span style="opacity:.45;margin:0 10px">·</span>${ttl}`;
+      const segs = document.createElement("div"); Object.assign(segs.style, { display: "flex", gap: "4px", height: "4px", marginTop: "8px" });
+      for (let i = 1; i <= N; i += 1) { const g = document.createElement("div"); Object.assign(g.style, { flex: "1", borderRadius: "2px", background: i < k ? "#F5B700" : (i === k ? "#E0242F" : "rgba(248,250,252,.3)") }); segs.appendChild(g); }
+      el.appendChild(segs);
+      Object.assign(el.style, { position: "absolute", right: "86px", top: "50px", zIndex: "446", pointerEvents: "none", font: "800 20px/1 Inter,Montserrat,sans-serif", letterSpacing: ".12em", textTransform: "uppercase", color: "#F8FAFC", background: "rgba(8,10,16,.55)", padding: "10px 14px 10px", borderRadius: "8px", maxWidth: "520px", whiteSpace: "nowrap", overflow: "hidden", opacity: "0" });
+      stage.appendChild(el); pchip = el;
+    }
     S.onSeek((t) => {
+      if (freeze) {
+        const a = t - freeze.t0, on = a >= 0 && a < freeze.hold;
+        const q = on ? Math.min(1, a / 0.06) * (1 - smooth((a - freeze.hold + 0.18) / 0.18)) : 0;
+        freeze.veil.style.opacity = q.toFixed(3);
+        const k = on ? easeOutBack(a / 0.25) : 0;
+        freeze.tag.style.opacity = q.toFixed(3); freeze.tag.style.transform = `scale(${(0.6 + 0.4 * k).toFixed(3)}) rotate(-2deg)`;
+      }
+      if (subChip) { const a = t - subChip.t0; const q = a < 0 ? 0 : (a < subChip.hold ? easeOutBack(a / 0.35) : 1 - smooth((a - subChip.hold) / 0.3)); subChip.el.style.opacity = Math.min(1, Math.max(0, q)).toFixed(3); subChip.el.style.transform = `scale(${(0.7 + 0.3 * Math.max(0, Math.min(1.1, q))).toFixed(3)})`; }
+      if (pchip) pchip.style.opacity = (0.95 * smooth((t - 0.4) / 0.5)).toFixed(3);
       slams.forEach((m) => {
         const a = t - m.t0;
         if (a < 0 || a > m.hold + 0.35) { m.el.style.opacity = "0"; m.dimL.style.opacity = "0"; return; }

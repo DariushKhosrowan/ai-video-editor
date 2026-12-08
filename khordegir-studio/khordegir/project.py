@@ -287,6 +287,10 @@ def load_project(
 
     data = load_yaml(yaml_path.read_text(encoding="utf-8"))
     alias_map = build_alias_map()
+    style = None
+    if data.get("style"):
+        from .catalog import apply_style
+        style = apply_style(data)  # frozen preset: project defaults + per-component defaults (never overrides the yaml)
 
     proj_seed = int(data.get("seed", 0) or 0)
     proj_format = str(data.get("format", "16:9") or "16:9")
@@ -340,6 +344,8 @@ def load_project(
         "luxury_sheen",
         "chapter_bar",
         "edit_style",
+        "progress_chip",
+        "hide_captions",
     )
 
     for idx, raw_slide in enumerate(slides_in):
@@ -375,7 +381,7 @@ def load_project(
             resolved = resolve_asset_path(pdir, bg_field["image"], kind="image")
             if resolved is not None:
                 bg_field["_image_path"] = str(resolved)
-        for list_key in ("events", "cards", "panels"):
+        for list_key in ("events", "cards", "panels", "chapters", "videos"):
             items = s.get(list_key)
             if isinstance(items, list):
                 for item in items:
@@ -498,6 +504,7 @@ def load_project(
 
     for s in normalized_slides:
         s.setdefault("_totalSlides", len(normalized_slides))
+    _inject_chapters(pdir, data, normalized_slides)
 
     return {
         "dir": str(pdir),
@@ -510,4 +517,43 @@ def load_project(
         "puppet": proj_puppet_norm,
         "raw": data,
         "slides": normalized_slides,
+        "style": data.get("style"),
     }
+
+
+def _inject_chapters(pdir: Path, data: Dict[str, Any], slides: List[Dict[str, Any]]) -> None:
+    """Deck chapter list for chapter_map / progress_chip: the project's `chapters:` list, else every distinct
+    `chapter_title` in order (image = the first chapter_map/chapter_card picture of that chapter)."""
+    chaps: List[Dict[str, Any]] = []
+    explicit = data.get("chapters") if isinstance(data.get("chapters"), list) else None
+    order: List[str] = []
+    for s in slides:
+        ct = str(s.get("chapter_title") or "").strip()
+        if ct and ct not in order:
+            order.append(ct)
+    if explicit:
+        chaps = [dict(c) if isinstance(c, dict) else {"title": str(c)} for c in explicit]
+    else:
+        for ct in order:
+            img = None
+            for s in slides:
+                if str(s.get("chapter_title") or "").strip() != ct:
+                    continue
+                if s.get("template") in ("chapter_map", "chapter_card"):
+                    bg = s.get("background") if isinstance(s.get("background"), dict) else {}
+                    img = s.get("image") or s.get("bg_image") or bg.get("image")
+                    if img:
+                        break
+            chaps.append({"title": ct, "short": ct.split("·")[-1].strip().title() if "·" in ct else ct.title(), **({"image": img} if img else {})})
+    for c in chaps:
+        if isinstance(c.get("image"), str):
+            r = resolve_asset_path(pdir, c["image"], kind="image")
+            if r is not None:
+                c["_image_path"] = str(r)
+    if not chaps:
+        return
+    for s in slides:
+        ct = str(s.get("chapter_title") or "").strip()
+        s["_chapters"] = json.loads(json.dumps(chaps))
+        if ct in order:
+            s["_chapter_index"] = order.index(ct) + 1
