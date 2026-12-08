@@ -10551,6 +10551,27 @@ window.TEMPLATE_INDEX = [
      "type": "text",
      "required": false,
      "editable": false
+    },
+    {
+     "key": "guess_hold",
+     "label": "seconds of 'pause & guess' countdown before the reveal (test mode)",
+     "type": "text",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "guess_prompt",
+     "label": "on-screen guess prompt",
+     "type": "text",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "guess_cta",
+     "label": "comment call-to-action chip",
+     "type": "text",
+     "required": false,
+     "editable": true
     }
    ],
    "example": {
@@ -11060,6 +11081,61 @@ window.TEMPLATE_INDEX = [
     ],
     "caption": "A short, warm *no*",
     "say": "Lunch at one? Leo is in. I'm good, thanks. Sam says thumbs up."
+   }
+  }
+ },
+ {
+  "name": "montage",
+  "js": "../templates/montage/template.js",
+  "schema": {
+   "name": "montage",
+   "label": "Montage sequence (full-bleed panels on the narration)",
+   "description": "One beat cut as a fast documentary sequence: each panel is a full-bleed photo with a short kinetic caption; panels whip in on the narration word in `at`. kind: echo = imagined reactions multiply behind an invitation and collapse into the real reply. Replaces three-card / split / bullet layouts in cinematic decks.",
+   "aliases": [
+    "sequence",
+    "montage-sequence"
+   ],
+   "category": "media",
+   "fields": [
+    {
+     "key": "panels",
+     "label": "panels [{photo, text, kicker, at, stat, kind, echoes, reply, collapse_at}]",
+     "type": "list",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "eyebrow",
+     "label": "eyebrow",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "source",
+     "label": "source line",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "template": "montage",
+    "say": "Fear in your head, silent judgment, and group pressure.",
+    "panels": [
+     {
+      "photo": "rainy-window-cafe.jpg",
+      "text": "Fear in your *head*"
+     },
+     {
+      "photo": "theater-stage.jpg",
+      "text": "Silent *judgment*",
+      "at": "silent"
+     },
+     {
+      "photo": "wm-street-crowd.jpg",
+      "text": "Group *pressure*",
+      "at": "group"
+     }
+    ]
    }
   }
  },

@@ -100,6 +100,11 @@ slides:
       x: 47
       y: 42
       z: 1.5
+  cine_slam:
+  - word: three
+    text: Three
+    size: 200
+    hold: 0.6
   say: Three friends lean into the shot.
   act: 1
   chapter_title: THE PAUSE
@@ -136,7 +141,7 @@ slides:
   visual_look: noir-doc
   font_style: viral-sans
   text_position: lower
-  text: No explanation. No apology. *No anger.*
+  text: Just that calm *refusal.*
   cine_transition: cut
   shot:
     from:
@@ -147,6 +152,21 @@ slides:
       x: 80
       y: 37
       z: 1.95
+  cine_slam:
+  - word: explanation
+    text: No explanation.
+    size: 150
+    color: white
+    hold: 0.55
+  - word: apology
+    text: No apology.
+    size: 150
+    color: white
+    hold: 0.55
+  - word: anger
+    text: No anger.
+    size: 190
+    hold: 0.75
   sfx:
   - type: low-tone
     word: 'no'
@@ -201,22 +221,28 @@ slides:
   font_style: viral-sans
   text_position: lower
   text: Sometimes the room *tightens*.
+  cine_slam:
+  - word: tighten
+    text: tighten
+    hold: 0.8
   say: Other times, the room really does tighten up.
   act: 1
   chapter_title: THE PAUSE
   duration: 4.6
-- template: three_cards
-  title: Three forces behind the *pause*
-  cards:
-  - icon: '1'
-    label: Fear in your head
-    image: rainy-window-cafe.jpg
-  - icon: '2'
-    label: Silent judgment
-    image: theater-stage.jpg
-  - icon: '3'
-    label: Group pressure
-    image: wm-street-crowd.jpg
+- template: montage
+  panels:
+  - photo: rainy-window-cafe.jpg
+    text: Fear in your *head*
+    kicker: Force 1
+  - photo: theater-stage.jpg
+    text: Silent *judgment*
+    at: silent
+    kicker: Force 2
+  - photo: wm-street-crowd.jpg
+    text: Group *pressure*
+    at: group
+    kicker: Force 3
+  eyebrow: Three forces
   say: Three forces explain that pause. Fear in your head, silent judgment, and group pressure.
   act: 1
   chapter_title: THE PAUSE
@@ -229,6 +255,7 @@ slides:
   background:
     image: wm-woman-portrait-dusk.jpg
     dim: 0.55
+  chapter_total: 5
   say: Let's start with the person thinking about saying "no." Before anyone else reacts, you feel the discomfort first.
   act: 2
   chapter_title: FORCE 1 · FEAR IN YOUR HEAD
@@ -296,6 +323,7 @@ slides:
   font_style: viral-sans
   text_position: lower
   text: Askers focus on the *favor*.
+  cine_tease: Why were their guesses so far off?
   say: Why were their guesses so far off? Askers focus on the favor.
   act: 2
   chapter_title: FORCE 1 · FEAR IN YOUR HEAD
@@ -305,6 +333,11 @@ slides:
   text: How uncomfortable it feels to *refuse* face-to-face
   bg_image: wm-two-hands-coffee.jpg
   source: Flynn & Lake (2008), JPSP 95(1), 128–143
+  align: start
+  cine_slam:
+  - word: refuse
+    text: refuse
+    hold: 0.8
   say: They underestimate how uncomfortable it feels to refuse a face-to-face request.
   act: 2
   chapter_title: FORCE 1 · FEAR IN YOUR HEAD
@@ -320,21 +353,16 @@ slides:
   act: 2
   chapter_title: FORCE 1 · FEAR IN YOUR HEAD
   duration: 5.0
-- template: split_compare
-  eyebrow: FLIP THE CAMERA
-  title: Two sides of a *no*
-  a_title: The person asking
-  a_body: 'Flynn & Lake (2008)
-
-    Underestimate how hard refusing feels'
-  a_tone: muted
-  a_image: gym-campus-stranger.jpg
-  b_title: The person saying no
-  b_body: 'Givi & Kirk (2024)
-
-    Overestimate how badly the no will land'
-  b_tone: accent
-  b_image: couple-dinner-invitation.jpg
+- template: montage
+  panels:
+  - photo: gym-campus-stranger.jpg
+    text: The asker *underestimates* how hard refusing feels
+    kicker: The asker's side
+  - photo: couple-dinner-invitation.jpg
+    text: 'Now flip the camera: *you* turn down an invitation'
+    at: flip
+    kicker: Flip the camera
+  source: Flynn & Lake (2008) · Givi & Kirk (2024)
   say: 'That was the asker''s side. Now flip the camera: what happens when you turn down an invitation?'
   act: 2
   chapter_title: FORCE 1 · FEAR IN YOUR HEAD
@@ -391,18 +419,20 @@ slides:
   act: 2
   chapter_title: FORCE 1 · FEAR IN YOUR HEAD
   duration: 5.9
-- template: three_cards
-  title: The *real couples* study
-  cards:
-  - icon: '1'
-    label: One partner wrote a real invitation
-    image: couple-dinner-invitation.jpg
-  - icon: '2'
-    label: The other was told to decline it
-    image: couple-dinner.jpg
-  - icon: '3'
-    label: Both reported their reactions
-    image: journal-writing-desk.jpg
+- template: montage
+  panels:
+  - photo: couple-dinner-invitation.jpg
+    text: One partner wrote a *real* invitation
+    at: partner
+    kicker: Real couples
+  - photo: couple-dinner.jpg
+    text: The other was told to *decline* it
+    at: other
+    kicker: Real couples
+  - photo: journal-writing-desk.jpg
+    text: Both reported their *reactions*
+    at: both
+    kicker: Real couples
   source: Givi & Kirk (2024), JPSP 126(6), 1103–1115
   say: One study even used real couples. One partner wrote a real invitation. The other was instructed to decline it. Both partners
     then reported their reactions.
@@ -436,6 +466,11 @@ slides:
   font_style: viral-sans
   text_position: lower
   text: Fewer invites later? *Overestimated.*
+  cine_slam:
+  - word: overestimated
+    text: Overestimated
+    size: 170
+    hold: 0.8
   say: They also overestimated how likely they were to lose future invitations.
   act: 2
   chapter_title: FORCE 1 · FEAR IN YOUR HEAD
@@ -447,50 +482,62 @@ slides:
   font_style: cinema-impact
   text_position: center
   text: Focus on the bare *"no"*?
+  cine_tease: Why did they misread the reaction?
   say: Why did they misread the reaction? People saying no think the focus stays on the bare "no."
   act: 2
   chapter_title: FORCE 1 · FEAR IN YOUR HEAD
   duration: 8.4
-- template: split_compare
-  eyebrow: THE MIND GAP
-  title: What decliners *expect* vs what inviters *report*
-  a_title: You expect
-  a_body: They focus on the bare "NO"
-  a_tone: danger
-  a_image: phone-group-chat.jpg
-  b_title: Inviters report
-  b_body: They think about the thoughts behind your decision
-  b_tone: accent
-  b_image: warm-boundary-cafe.jpg
+- template: montage
+  panels:
+  - photo: phone-group-chat.jpg
+    kind: echo
+    kicker: What you imagine
+    text: You expect them to dwell on the bare *"no"*
+    echoes:
+    - '"wow, ok then"'
+    - '"they don''t like us"'
+    - '"never inviting again"'
+    - '"so rude"'
+    reply: '"No worries — next time!"'
+    collapse_at: thoughts
+  cine_transition: zoom
   source: Givi & Kirk (2024), JPSP 126(6), 1103–1115
   say: But people inviting reported thinking more about the thoughts behind the decision.
   act: 2
   chapter_title: FORCE 1 · FEAR IN YOUR HEAD
   duration: 6.3
-- template: bullet_list
-  eyebrow: KEEP THE SCOPE IN MIND
-  title: What Givi & Kirk *tested*
-  items:
-  - Mostly everyday, low-stakes invitations
-  - Many scenario studies + one study with real couples
-  image: wm-book-stack.jpg
+- template: montage
+  panels:
+  - photo: wm-book-stack.jpg
+    text: Mostly everyday, *low-stakes* invitations
+    at: everyday
+    kicker: Keep the scope in mind
+  - photo: wm-notebook-writing.jpg
+    text: Many *scenario* studies…
+    at: scenario
+    kicker: Keep the scope in mind
+  - photo: couple-dinner.jpg
+    text: …plus one study with *real couples*
+    at: couples
+    kicker: Keep the scope in mind
+  continues: true
+  cine_transition: whip
   source: Givi & Kirk (2024), JPSP 126(6), 1103–1115
   say: Keep their scope in mind. These were mostly everyday, low-stakes invitations. Many were scenario studies, plus one study with
     real couples.
   act: 2
   chapter_title: FORCE 1 · FEAR IN YOUR HEAD
   duration: 10.1
-- template: bullet_list
-  eyebrow: LIMITS
-  title: What it *didn't* test
-  items:
-  - text: No long-term relationship tracking
-    tone: danger
-  - text: Big life events or other cultures may differ
-    tone: danger
-  background:
-    image: wm-library-reading-room.jpg
-    dim: 0.82
+- template: montage
+  panels:
+  - photo: wm-library-reading-room.jpg
+    text: No long-term *relationship* tracking
+    kicker: What it didn't test
+  - photo: world-map-dark.jpg
+    text: Big life events or other *cultures* may differ
+    at: big
+    kicker: What it didn't test
+  cine_transition: whip
   say: They did not track long-term relationship damage. Big life events or different cultures may also work differently.
   act: 2
   chapter_title: FORCE 1 · FEAR IN YOUR HEAD
@@ -500,6 +547,7 @@ slides:
   text: With everyday invitations, we often *overestimate* how negatively the other person will react.
   subtext: Our summary of Givi & Kirk (2024)
   bg_image: wm-two-coffees-choice.jpg
+  align: start
   say: Still, with everyday invitations, we often overestimate how negatively the other person will react.
   act: 2
   chapter_title: FORCE 1 · FEAR IN YOUR HEAD
@@ -523,6 +571,7 @@ slides:
   background:
     image: wm-theatre-red-seats.jpg
     dim: 0.6
+  chapter_total: 5
   say: That brings us to the second force.
   act: 2
   chapter_title: FORCE 1 · FEAR IN YOUR HEAD
@@ -549,17 +598,15 @@ slides:
   act: 3
   chapter_title: FORCE 2 · SILENT JUDGMENT
   duration: 4.2
-- template: split_compare
-  eyebrow: A SIMPLE PUZZLE
-  title: Why vanilla doesn't start an *argument*
-  a_title: Vanilla
-  a_body: Your personal taste
-  a_tone: accent
-  a_image: ice-cream-parlor.jpg
-  b_title: Chocolate
-  b_body: No verdict on theirs
-  b_tone: muted
-  b_image: chocolate-vanilla.jpg
+- template: montage
+  panels:
+  - photo: ice-cream-parlor.jpg
+    text: '*Vanilla* — your personal taste'
+    kicker: A simple puzzle
+  - photo: chocolate-vanilla.jpg
+    text: No verdict on *theirs*
+    at: taste
+    kicker: A simple puzzle
   say: Nobody feels judged, because your taste doesn't question theirs.
   act: 3
   chapter_title: FORCE 2 · SILENT JUDGMENT
@@ -568,6 +615,7 @@ slides:
   eyebrow: THE CORE IDEA
   text: A personal boundary tells people what *you* won't do.
   bg_image: wm-latte-art-cup.jpg
+  align: start
   say: Now compare that with our central idea. A personal boundary tells people what you won't do.
   act: 3
   chapter_title: FORCE 2 · SILENT JUDGMENT
@@ -577,6 +625,11 @@ slides:
   text: A principled refusal can make people question what *they're* doing.
   subtext: A personal boundary only says what you won't do.
   bg_image: office-desk-boundary.jpg
+  align: start
+  cine_slam:
+  - word: question
+    text: question
+    hold: 0.75
   say: A principled refusal can make people question what they're doing.
   act: 3
   chapter_title: FORCE 2 · SILENT JUDGMENT
@@ -674,6 +727,10 @@ slides:
   font_style: editorial-essay
   text_position: center
   text: Social life as *theater*
+  cine_slam:
+  - word: theater
+    text: theater
+    hold: 0.8
   say: Goffman compared social life to theater.
   act: 3
   chapter_title: FORCE 2 · SILENT JUDGMENT
@@ -689,22 +746,15 @@ slides:
   act: 3
   chapter_title: FORCE 2 · SILENT JUDGMENT
   duration: 6.3
-- template: split_compare
-  eyebrow: GOFFMAN'S LENS (1959)
-  title: Front stage, *back stage*
-  a_title: Front stage
-  a_body: 'Before an audience
-
-    We manage how we appear'
-  a_tone: accent
-  a_image: conference-glass-table.jpg
-  b_title: Back stage
-  b_body: 'Away from the audience
-
-    We relax parts of the act'
-  b_tone: muted
-  b_image: backstage-dressing-room.jpg
-  verdict: Our interpretation — not a lab finding
+- template: montage
+  panels:
+  - photo: conference-glass-table.jpg
+    text: 'Front stage: we *manage* how we appear'
+    kicker: Goffman's lens (1959)
+  - photo: backstage-dressing-room.jpg
+    text: 'Back stage: we *relax* parts of the act'
+    at: relax
+    kicker: Our interpretation — not a lab finding
   source: Goffman (1959), The Presentation of Self in Everyday Life
   say: Away from that audience, people can relax parts of their public performance.
   act: 3
@@ -740,6 +790,11 @@ slides:
   font_style: viral-sans
   text_position: lower
   text: Off-script → the room *pauses*
+  cine_slam:
+  - word: off-script
+    text: off-script
+    size: 200
+    hold: 0.8
   say: When one person steps off-script, the room pauses for a beat.
   act: 3
   chapter_title: FORCE 2 · SILENT JUDGMENT
@@ -778,28 +833,29 @@ slides:
   act: 3
   chapter_title: FORCE 2 · SILENT JUDGMENT
   duration: 5.9
-- template: split_compare
-  eyebrow: STUDY 1 · THE SPEECH
-  title: Who liked the *rebel*?
-  a_title: Went along
-  a_body: Disliked the peer who refused
-  a_tone: danger
-  a_image: university-lecture-seats.jpg
-  b_title: Outside observers
-  b_body: Preferred that refuser
-  b_tone: accent
-  b_image: moral-rebel-speech.jpg
-  verdict: Study 1 · groups were not randomly assigned
+- template: montage
+  panels:
+  - photo: university-lecture-seats.jpg
+    text: 'Went along: *disliked* the peer who refused'
+    kicker: Study 1 · the speech
+  - photo: moral-rebel-speech.jpg
+    text: 'Outside observers: *preferred* that refuser'
+    at: outside
+    kicker: Groups not randomly assigned
   source: Monin, Sawyer & Marquez (2008), JPSP 95(1), 76–93
   say: Those who went along disliked a peer who refused. Meanwhile, outside observers preferred that refuser.
   act: 3
   chapter_title: FORCE 2 · SILENT JUDGMENT
   duration: 7.6
-- template: image_text
-  eyebrow: STUDY 2
-  title: Pick the likely burglar — out of *three*
-  text: A racially biased suspect-choice task
-  image: suspect-lineup-dossier.jpg
+- template: montage
+  panels:
+  - photo: suspect-lineup-dossier.jpg
+    text: Pick the likely burglar — out of *three*
+    kicker: Study 2
+  - photo: archive-newspaper.jpg
+    text: A racially *biased* suspect-choice task
+    at: racially
+    kicker: Study 2
   source: Monin, Sawyer & Marquez (2008), JPSP 95(1), 76–93
   say: In another study, students chose the likely burglary suspect out of three. It was a racially biased suspect-choice task.
   act: 3
@@ -828,15 +884,15 @@ slides:
   act: 3
   chapter_title: FORCE 2 · SILENT JUDGMENT
   duration: 8.4
-- template: two_source_compare
-  eyebrow: STUDY 2 · RESULTS
-  title: A *smaller* gap this time
-  left_source: WENT ALONG
-  left_headline: Tended to like the refuser less
-  left_angle: The gap was smaller than in Study 1
-  right_source: OUTSIDE OBSERVERS
-  right_headline: Rated him as more moral
-  right_angle: …yet did not significantly prefer him
+- template: montage
+  panels:
+  - photo: university-lecture-seats.jpg
+    text: 'Went along: liked him less — a *smaller* gap'
+    kicker: Study 2 · results
+  - photo: moral-rebel-speech.jpg
+    text: 'Observers: *more moral*, yet not significantly preferred'
+    at: moral
+    kicker: Study 2 · results
   source: Monin, Sawyer & Marquez (2008), JPSP 95(1), 76–93
   say: Outside observers rated him as more moral, yet did not significantly prefer him.
   act: 3
@@ -849,6 +905,7 @@ slides:
   font_style: cinema-impact
   text_position: center
   text: Why the *dislike*?
+  cine_tease: Why did going along spark dislike?
   say: Why did going along spark dislike? A third test pointed to an explanation.
   act: 3
   chapter_title: FORCE 2 · SILENT JUDGMENT
@@ -859,28 +916,27 @@ slides:
   subtext: That expected rejection helped explain their dislike.
   bg_image: wm-lone-bench-fog.jpg
   source: Monin, Sawyer & Marquez (2008), JPSP 95(1), 76–93
+  align: start
   say: People who went along expected the rebel to look down on them. That expected rejection helped explain their dislike.
   act: 3
   chapter_title: FORCE 2 · SILENT JUDGMENT
   duration: 9.3
-- template: image_text
-  eyebrow: STUDY 4
-  title: Writing about a personal value first *removed the gap*
-  image: wm-notebook-writing.jpg
+- template: montage
+  panels:
+  - photo: wm-notebook-writing.jpg
+    text: Writing about a personal value first *removed the gap*
+    kicker: Study 4
   source: Monin, Sawyer & Marquez (2008), JPSP 95(1), 76–93
   say: In the original study, writing first about a personal value removed that gap in liking.
   act: 3
   chapter_title: FORCE 2 · SILENT JUDGMENT
   duration: 7.6
-- template: bullet_list
-  eyebrow: TWO LIMITS
-  title: Treat this with *care*
-  items:
-  - text: Morally charged tasks — not dinner plans
-    tone: danger
-  background:
-    image: wm-book-stack.jpg
-    dim: 0.82
+- template: montage
+  panels:
+  - photo: suspect-lineup-dossier.jpg
+    text: Morally charged tasks — *not* dinner plans
+    at: morally
+    kicker: Two limits
   say: Still, keep two limits in mind. These were morally charged tasks, not dinner plans.
   act: 3
   chapter_title: FORCE 2 · SILENT JUDGMENT
@@ -904,6 +960,7 @@ slides:
   caution: …and that replication was itself *disputed* (Monin, 2015)
   caution_word: disputed
   source: Holubar (2015) OSF a4fmg · Monin (2015) OSF 3s2zd
+  cine_tease: However, it was disputed.
   say: Also, a later online replication of that last study did not repeat the result. However, it was disputed.
   act: 3
   chapter_title: FORCE 2 · SILENT JUDGMENT
@@ -940,6 +997,7 @@ slides:
   background:
     image: wm-lone-bench-fog.jpg
     dim: 0.5
+  chapter_total: 5
   say: In Force 2, people feel judged by your refusal. In Force 3, nobody needs to judge you.
   act: 4
   chapter_title: FORCE 3 · GROUP PRESSURE
@@ -974,6 +1032,10 @@ slides:
   question_word: matched
   reveal_at: 2.6
   source: Asch (1955), Scientific American 193(5), 31–35
+  guess_hold: 3
+  guess_prompt: Pause & guess — *A, B or C?*
+  guess_cta: Comment your answer below
+  reel_duration: 6.6
   say: People matched line lengths on simple cards.
   act: 4
   chapter_title: FORCE 3 · GROUP PRESSURE
@@ -1095,6 +1157,7 @@ slides:
   bg_image: wm-night-walkers.jpg
   source: Asch (1955), Scientific American 193(5), 31–35
   cine_letterbox: true
+  align: start
   say: After three voices, bigger majorities added very little.
   act: 4
   chapter_title: FORCE 3 · GROUP PRESSURE
@@ -1131,6 +1194,7 @@ slides:
     image: truthful-ally.jpg
     dim: 0.7
   source: Asch (1955), Scientific American 193(5), 31–35
+  cine_tease: Yet Asch found one hopeful twist.
   say: Yet Asch found one hopeful twist. With one truthful partner, people answered wrongly only one fourth as often.
   act: 4
   chapter_title: FORCE 3 · GROUP PRESSURE
@@ -1140,6 +1204,7 @@ slides:
   text: Even one person breaking a unanimous majority can make it *easier to disagree*.
   subtext: Our interpretation of Asch (1955)
   bg_image: truthful-ally.jpg
+  align: start
   say: In our view, that holds a quiet lesson. Even one person breaking a unanimous majority can make it easier to disagree.
   act: 4
   chapter_title: FORCE 3 · GROUP PRESSURE
@@ -1151,40 +1216,41 @@ slides:
   font_style: viral-sans
   text_position: lower
   text: Not every silence is *strength*
+  cine_slam:
+  - word: strength
+    text: strength
+    hold: 0.8
   say: Before we wrap up, let's check ourselves honestly. Not every silence comes from strength.
   act: 4
   chapter_title: FORCE 3 · GROUP PRESSURE
   duration: 7.2
-- template: split_compare
-  eyebrow: CHECK YOURSELF
-  title: Two ways it goes *wrong*
-  a_title: Silence from fear
-  a_body: Bending to three loud voices
-  a_tone: danger
-  a_image: solo-voice-crowd.jpg
-  b_title: A sharp refusal
-  b_body: Trying to make people feel small
-  b_tone: danger
-  b_image: coworker-office-pause.jpg
+- template: montage
+  panels:
+  - photo: solo-voice-crowd.jpg
+    text: Silence from *fear* — bending to three loud voices
+    kicker: Check yourself
+  - photo: coworker-office-pause.jpg
+    text: A *sharp* refusal — trying to make people feel small
+    at: sharp
+    kicker: Check yourself
   say: Sometimes we stay quiet out of fear, bending to three loud voices. Other times, a sharp refusal tries to make people feel small.
   act: 4
   chapter_title: FORCE 3 · GROUP PRESSURE
   duration: 11.0
-- template: three_cards
-  title: Tell them *apart*
-  cards:
-  - icon: 🙈
-    label: Fear
-    text: Hiding · going along
-    image: wm-lone-bench-fog.jpg
-  - icon: 🧭
-    label: A limit
-    text: A clear personal boundary
-    image: wm-teacup.jpg
-  - icon: ⚖️
-    label: A principle
-    text: Acting on values
-    image: wm-opera-auditorium.jpg
+- template: montage
+  panels:
+  - photo: wm-lone-bench-fog.jpg
+    text: '*Fear* — hiding, going along'
+    at: fear
+    kicker: Tell them apart
+  - photo: wm-teacup.jpg
+    text: A *limit* — a clear personal boundary
+    at: limit
+    kicker: Tell them apart
+  - photo: wm-opera-auditorium.jpg
+    text: A *principle* — acting on values
+    at: principle
+    kicker: Tell them apart
   say: The real skill is telling fear apart from a limit or a principle.
   act: 4
   chapter_title: FORCE 3 · GROUP PRESSURE
@@ -1197,18 +1263,26 @@ slides:
   background:
     image: wm-latte-art-cup.jpg
     dim: 0.55
+  chapter_total: 5
   say: How do you say "no" calmly, without turning coffee into a debate?
   act: 5
   chapter_title: SAYING NO CALMLY
   duration: 6.3
-- template: bullet_list
-  eyebrow: NOT TESTED IN THE STUDIES
-  title: Three ideas to *try*
-  items:
-  - Pair a limit with a warm phrase
-  - State your limit, not their flaw
-  - Let the pause settle calmly
-  image: wm-tea-pot-table.jpg
+- template: montage
+  panels:
+  - photo: warm-boundary-cafe.jpg
+    text: Pair a limit with a *warm* phrase
+    at: three
+    kicker: Idea 1 · untested
+  - photo: office-desk-boundary.jpg
+    text: State your *limit*, not their flaw
+    at: inspired
+    kicker: Idea 2 · untested
+  - photo: wm-tea-pot-table.jpg
+    text: Let the pause settle *calmly*
+    at: tested
+    kicker: Idea 3 · untested
+  eyebrow: Not tested in the studies
   say: Here are three practical ideas inspired by the research. These habits were not tested in the studies—just simple tools to try.
   act: 5
   chapter_title: SAYING NO CALMLY
@@ -1218,6 +1292,7 @@ slides:
   text: Pair a limit with a *warm phrase*
   subtext: Givi & Kirk didn't test what exact words you say.
   bg_image: warm-boundary-cafe.jpg
+  align: start
   say: First, pair an everyday boundary with a short, warm phrase. Remember Givi and Kirk didn't test what exact words you say.
   act: 5
   chapter_title: SAYING NO CALMLY
@@ -1270,15 +1345,25 @@ slides:
   font_style: viral-sans
   text_position: lower
   text: Keep *vanilla* as vanilla — a taste, not a verdict
+  cine_slam:
+  - word: vanilla
+    text: vanilla
+    hold: 0.8
   say: Keep vanilla as vanilla—unless a real moral principle is at stake.
   act: 5
   chapter_title: SAYING NO CALMLY
   duration: 5.9
-- template: image_text
-  eyebrow: CONTEXT MATTERS
-  title: Stakes and *culture*
-  text: A boss is not your friends · directness varies across cultures
-  image: world-map-dark.jpg
+- template: montage
+  panels:
+  - photo: coworker-office-pause.jpg
+    text: A *boss* is not your friends
+    at: boss
+    kicker: Context matters
+  - photo: world-map-dark.jpg
+    text: Directness varies across *cultures*
+    at: directness
+    kicker: Context matters
+  eyebrow: Context matters
   say: Also remember stakes and culture. Saying "no" to a boss differs from friends, and directness varies across cultures.
   act: 5
   chapter_title: SAYING NO CALMLY
@@ -1299,6 +1384,7 @@ slides:
   text: The pause just means *the script shifted*
   subtext: Calm, steady voice — let the room reset.
   bg_image: wm-red-theatre-curtain.jpg
+  align: start
   say: Through Goffman's lens, that brief pause just means the script shifted. Keep your voice calm and steady, and let the room reset.
   act: 5
   chapter_title: SAYING NO CALMLY
@@ -1309,6 +1395,7 @@ slides:
   subtext: You don't have to make everyone agree with your choice.
   bg_image: warm-boundary-cafe.jpg
   cine_letterbox: true
+  align: start
   say: You don't have to make everyone agree with your choice. You just make your limit clear without disrespecting theirs.
   act: 5
   chapter_title: SAYING NO CALMLY
@@ -1384,6 +1471,7 @@ slides:
   text: Smooth confidence → we *agree too easily*
   subtext: AI doesn't feel social awkwardness.
   bg_image: wm-phone-bokeh.jpg
+  align: start
   say: AI doesn't feel social awkwardness. Yet its smooth confidence can still make us agree too easily.
   act: 5
   chapter_title: SAYING NO CALMLY
@@ -1402,6 +1490,7 @@ slides:
   text: When did you last say *"yes"* just to avoid five awkward seconds?
   subtext: Tell me in the comments.
   bg_image: cafe-friends.jpg
+  align: start
   sfx:
   - type: ambience-cafe
     t: 0

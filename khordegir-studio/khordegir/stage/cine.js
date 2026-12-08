@@ -502,12 +502,78 @@
     }
     if (chapter && !(ghost && tr.type === "burn")) { const iw = wt.length ? wt[wt.length - 1] + 0.3 : 1.4; cue(iw, "boom", "title lands"); }
 
+    // 6b. retention layer (all text comes from the narration or the slide's own fields):
+    //   cine_slam  — pattern interrupt: a spoken word slams full-frame on its narration time (zoom punch + hit)
+    //   cine_tease — "but here's the twist" tag: a phrase of the narration pinned top-left from when it's said
+    //   chapter_card — YouTube-style chapter scrubber (segments, current one fills) + "CHAPTER n / N"
+    const ck2 = S.sayClock ? S.sayClock(slide, lead) : null;
+    const slams = (Array.isArray(slide.cine_slam) ? slide.cine_slam : (slide.cine_slam ? [slide.cine_slam] : [])).map((x) => {
+      const o = typeof x === "string" ? { word: x } : (x || {});
+      const t0 = o.t != null ? Number(o.t) : (ck2 ? ck2.t(String(o.word || ""), null) : null);
+      if (t0 == null) return null;
+      const el = document.createElement("div"); el.className = "cine-slam";
+      el.textContent = String(o.text || o.word || "").toUpperCase();
+      Object.assign(el.style, { position: "absolute", left: "0", right: "0", top: "50%", textAlign: "center", zIndex: "445", pointerEvents: "none",
+        font: `900 ${o.size || 230}px/0.9 Anton,"Bebas Neue",Montserrat,sans-serif`, letterSpacing: ".01em", color: o.color === "white" ? "#F8FAFC" : "#F5B700",
+        textShadow: "0 12px 60px rgba(0,0,0,.75), 0 0 2px rgba(0,0,0,.6)", opacity: "0", transformOrigin: "50% 50%" });
+      const dimL = document.createElement("div");
+      Object.assign(dimL.style, { position: "absolute", inset: "0", zIndex: "444", pointerEvents: "none", opacity: "0", background: "radial-gradient(ellipse 70% 45% at 50% 50%,rgba(3,5,9,.78),rgba(3,5,9,.35) 70%,rgba(3,5,9,.15))" });
+      stage.append(dimL, el);
+      cue(t0, "boom", "word slam: " + (o.word || ""));
+      return { el, dimL, t0, hold: Number(o.hold) || 0.9 };
+    }).filter(Boolean);
+    let tease = null;
+    if (slide.cine_tease && ck2) {
+      const ph = String(slide.cine_tease);
+      const firstW = ph.split(/\s+/)[0];
+      const t0 = ck2.t(firstW, 0.4);
+      const el = document.createElement("div"); el.className = "cine-tease";
+      el.innerHTML = `<b style="display:inline-block;width:0;height:0;border-left:16px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent;margin-right:14px;vertical-align:middle"></b>`;
+      el.appendChild(document.createTextNode(ph));
+      Object.assign(el.style, { position: "absolute", right: "86px", top: "54px", zIndex: "446", pointerEvents: "none", font: "800 30px/1 Inter,Montserrat,sans-serif", maxWidth: "760px", whiteSpace: "nowrap", color: "#fff",
+        background: "#E0242F", padding: "14px 22px 14px 20px", borderRadius: "8px", boxShadow: "0 14px 40px rgba(0,0,0,.45)", opacity: "0", transformOrigin: "0 50%" });
+      stage.appendChild(el); cue(t0 - 0.8, "riser-cinematic", "tease tag (short riser into the question)");
+      tease = { el, t0 };
+    }
+    let scrub = null;
+    if (chapter && slide.chapter_total) {
+      const n = Number(slide.chapter_total) || 5, cur = Number(slide.number) || 1;
+      const wrap = document.createElement("div");
+      Object.assign(wrap.style, { position: "absolute", left: "120px", right: "120px", bottom: "150px", zIndex: "447", pointerEvents: "none", opacity: "0" });
+      const lab = document.createElement("div");
+      Object.assign(lab.style, { font: "800 26px/1 Inter,sans-serif", letterSpacing: ".2em", color: "#F8FAFC", marginBottom: "16px", textShadow: "0 2px 12px rgba(0,0,0,.8)" });
+      lab.innerHTML = `CHAPTER <span style="color:#F5B700">${cur}</span> / ${n}`;
+      const bar = document.createElement("div"); Object.assign(bar.style, { display: "flex", gap: "8px", height: "8px" });
+      const fills = [];
+      for (let i = 1; i <= n; i += 1) {
+        const sg = document.createElement("div"); Object.assign(sg.style, { flex: "1", background: "rgba(248,250,252,.28)", borderRadius: "2px", overflow: "hidden" });
+        const f = document.createElement("div"); Object.assign(f.style, { height: "100%", background: "#E0242F", transformOrigin: "0 50%", transform: `scaleX(${i < cur ? 1 : 0})` });
+        sg.appendChild(f); bar.appendChild(sg); fills.push(i === cur ? f : null);
+      }
+      wrap.append(lab, bar); stage.appendChild(wrap);
+      scrub = { wrap, f: fills[cur - 1] };
+    }
+    S.onSeek((t) => {
+      slams.forEach((m) => {
+        const a = t - m.t0;
+        if (a < 0 || a > m.hold + 0.35) { m.el.style.opacity = "0"; m.dimL.style.opacity = "0"; return; }
+        const pin = easeOutExpo(a / 0.22), out = smooth((a - m.hold) / 0.3);
+        m.el.style.opacity = (Math.min(1, a / 0.08) * (1 - out)).toFixed(3);
+        m.el.style.transform = `translateY(-50%) scale(${(2.1 - 1.1 * pin + 0.15 * out).toFixed(4)})`;
+        m.el.style.filter = a < 0.22 ? `blur(${((1 - pin) * 14).toFixed(1)}px)` : (out > 0 ? `blur(${(out * 10).toFixed(1)}px)` : "none");
+        m.dimL.style.opacity = (smooth(a / 0.15) * (1 - out)).toFixed(3);
+      });
+      if (tease) { const q = easeOutExpo((t - tease.t0) / 0.5); tease.el.style.opacity = q.toFixed(3); tease.el.style.transform = `translateX(${((1 - q) * 60).toFixed(1)}px) scaleX(${(0.85 + 0.15 * q).toFixed(3)})`; }
+      if (scrub) { const q = smooth((t - 0.5) / 0.6); scrub.wrap.style.opacity = q.toFixed(3); if (scrub.f) scrub.f.style.transform = `scaleX(${easeInOutCubic((t - 0.8) / Math.max(1.2, dur - 1.6)).toFixed(4)})`; }
+    });
+
     // 7. one seek hook drives camera, parallax, DOF, words, transition and post
     const bgImgs = bgLayers;
     const rack = stage.querySelector(".bgimg img, .cine-plate img");
     const firstWordT = wt.length ? wt[0] : 1;
     const impacts = impactTpl ? words.map((w, i) => (w.dataset.emph ? wt[i] + 0.12 : null)).filter((x) => x != null).slice(0, 1) : [];
     impacts.forEach((it) => cue(it, "boom", "impact on key word"));
+    slams.forEach((m) => impacts.push(m.t0 + 0.02));
     S.onSeek((t) => {
       const c = camAt(cam, t, dur, ph);
       for (let i = 0; i < impacts.length; i += 1) {

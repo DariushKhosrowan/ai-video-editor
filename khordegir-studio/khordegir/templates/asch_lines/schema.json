@@ -203,6 +203,27 @@
       "type": "text",
       "required": false,
       "editable": false
+    },
+    {
+      "key": "guess_hold",
+      "label": "seconds of 'pause & guess' countdown before the reveal (test mode)",
+      "type": "text",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "guess_prompt",
+      "label": "on-screen guess prompt",
+      "type": "text",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "guess_cta",
+      "label": "comment call-to-action chip",
+      "type": "text",
+      "required": false,
+      "editable": true
     }
   ],
   "example": {
