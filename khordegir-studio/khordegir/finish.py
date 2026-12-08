@@ -9,6 +9,10 @@ the take (read from the beat sidecar ``<take>.beats.json`` written next to the r
 audio (your voice) under it. That gives pixel-perfect 1920×1080 visuals whatever the capture resolution was, and it
 is the way to finish a voice-only take (Record mode "voice + beat timings").
 Narration text is never touched; the sidecar only stores beat numbers and times.
+
+Flagged sessions (retake from a flag): ``khordegir finish recordings/<session>.session.json`` stitches the parts of a
+session — each part cut at the flag the next part was recorded from — into one ``<session>-final.mp4`` plus one merged
+beat sidecar, so ``--rerender`` works on a session exactly as on a single take.
 """
 from __future__ import annotations
 
@@ -100,11 +104,126 @@ def rerender(rec: Path, out: Path, project: Optional[str] = None, crf: int = 18)
     return {"out": str(out), "visuals": str(video), "beats": f"{start}-{end}", "note": note}
 
 
+# ---------------------------------------------------------------- flagged sessions (retake from a flag)
+SESSION_SUFFIX = ".session.json"
+
+
+def is_session(path: str | Path) -> bool:
+    return str(path).endswith(SESSION_SUFFIX)
+
+
+def session_plan(session: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """The parts that survive, in order: [{name, start=0, keep (seconds or None = whole part), offset}].
+
+    A part's ``keep`` is the flag time the next part was recorded from; a part with keep <= 0 is dropped.
+    ``offset`` is where the part starts on the stitched clock."""
+    out: List[Dict[str, Any]] = []
+    offset = 0.0
+    for seg in session.get("segments") or []:
+        if not isinstance(seg, dict) or not seg.get("name"):
+            continue
+        keep = seg.get("keep")
+        dur = seg.get("duration")
+        length = float(keep) if keep is not None else (float(dur) if dur is not None else None)
+        if length is not None and length <= 0.02:
+            continue
+        out.append({"name": str(seg["name"]), "keep": None if keep is None else round(float(keep), 3), "offset": round(offset, 3)})
+        offset += length or 0.0
+    return out
+
+
+def merge_sidecars(parts: List[Tuple[Dict[str, Any], Optional[float], float]]) -> Dict[str, Any]:
+    """[(sidecar, keep, offset)] -> one sidecar on the stitched clock (events after a part's cut are dropped)."""
+    events: List[Dict[str, Any]] = []
+    pauses: List[Dict[str, Any]] = []
+    total = 0.0
+    base: Dict[str, Any] = {}
+    for side, keep, offset in parts:
+        base = base or side
+        dur = float(side.get("duration") or 0)
+        length = min(dur, keep) if (keep is not None and dur) else (keep if keep is not None else dur)
+        evs = sorted((e for e in side.get("events") or [] if isinstance(e, dict)), key=lambda e: float(e.get("t") or 0))
+        for e in evs:
+            t = float(e.get("t") or 0)
+            if keep is not None and t >= keep - 1e-3 and t > 0:
+                continue
+            events.append(dict(e, t=round(offset + t, 3)))
+        for pz in side.get("pauses") or []:
+            if isinstance(pz, dict) and (keep is None or float(pz.get("at") or 0) < keep):
+                pauses.append(dict(pz, at=round(offset + float(pz.get("at") or 0), 3)))
+        total = offset + float(length or 0)
+    merged = {k: v for k, v in base.items() if k not in ("events", "pauses", "duration")}
+    merged.update({"duration": round(total, 3), "events": events, "pauses": pauses,
+                   "note": "stitched from a flagged session: t = seconds on the stitched clock."})
+    return merged
+
+
+def session_has_video(session_file: str | Path) -> bool:
+    sf = Path(session_file)
+    plan = session_plan(json.loads(sf.read_text(encoding="utf-8")))
+    return bool(plan) and has_video(sf.parent / Path(plan[0]["name"]).name)
+
+
+def stitch_session(session_file: str | Path, out: Optional[str | Path] = None, crf: int = 18) -> Dict[str, Any]:
+    """Cut every part of a flagged session at its flag and join them into one normalised MP4 + merged beat sidecar."""
+    sf = Path(session_file).resolve()
+    session = json.loads(sf.read_text(encoding="utf-8"))
+    folder = sf.parent
+    plan = session_plan(session)
+    if not plan:
+        raise ValueError("the session has no recorded parts")
+    files = []
+    for p in plan:
+        f = folder / Path(p["name"]).name
+        if not f.is_file():
+            raise FileNotFoundError(f"session part missing: {f}")
+        files.append(f)
+    base = sf.name[: -len(SESSION_SUFFIX)]
+    dst = Path(out) if out else folder / f"{base}-final.mp4"
+    video = has_video(files[0])
+    args: List[str] = [_ffmpeg(), "-y"]
+    for p, f in zip(plan, files):
+        if p["keep"] is not None:
+            args += ["-t", f"{p['keep']:.3f}"]
+        args += ["-i", str(f)]
+    n = len(files)
+    if video:
+        vf = "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,fps=30,setsar=1,format=yuv420p"
+        chains = [f"[{i}:v:0]{vf},setpts=PTS-STARTPTS[v{i}];[{i}:a:0]aresample=48000,aformat=channel_layouts=stereo,asetpts=PTS-STARTPTS[a{i}]" for i in range(n)]
+        graph = ";".join(chains) + ";" + "".join(f"[v{i}][a{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=1[v][a]"
+        args += ["-filter_complex", graph, "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "medium", "-crf", str(crf),
+                 "-pix_fmt", "yuv420p", "-r", "30"]
+    else:
+        chains = [f"[{i}:a:0]aresample=48000,aformat=channel_layouts=stereo,asetpts=PTS-STARTPTS[a{i}]" for i in range(n)]
+        graph = ";".join(chains) + ";" + "".join(f"[a{i}]" for i in range(n)) + f"concat=n={n}:v=0:a=1[a]"
+        args += ["-filter_complex", graph, "-map", "[a]"]
+    args += ["-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(dst)]
+    subprocess.run(args, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    sides = []
+    for p, f in zip(plan, files):
+        sp = sidecar_path(f)
+        side = json.loads(sp.read_text(encoding="utf-8")) if sp.is_file() else {"events": [], "duration": p["keep"] or 0}
+        sides.append((side, p["keep"], p["offset"]))
+    merged = merge_sidecars(sides)
+    merged["parts"] = [{"name": p["name"], "keep": p["keep"], "offset": p["offset"]} for p in plan]
+    merged["flags"] = session.get("flags") or []
+    sidecar_path(dst).write_text(json.dumps(merged, ensure_ascii=False, indent=1), encoding="utf-8")
+    return {"out": str(dst), "parts": len(plan), "video": video}
+
+
 def finish(recording: str, *, out: Optional[str] = None, rerender_slides: bool = False, project: Optional[str] = None,
            crf: int = 18) -> Dict[str, Any]:
     rec = Path(recording).resolve()
     if not rec.is_file():
         raise FileNotFoundError(rec)
+    if is_session(rec):
+        base = rec.name[: -len(SESSION_SUFFIX)]
+        if not rerender_slides and session_has_video(rec):
+            return stitch_session(rec, out, crf)
+        # crisp slides (or a voice-only session): stitch the parts, then re-render the slides under the stitched audio
+        stitched = stitch_session(rec, rec.with_name(base + (".stitched.mp4" if session_has_video(rec) else ".stitched.m4a")), crf)
+        dst = Path(out) if out else rec.with_name(base + ("-crisp-final.mp4" if rerender_slides else "-final.mp4"))
+        return rerender(Path(stitched["out"]), dst, project, crf)
     dst = Path(out) if out else (rec.with_name(rec.stem + "-final.mp4") if rec.suffix.lower() == ".mp4" else rec.with_suffix(".mp4"))
     if rerender_slides or not has_video(rec):
         return rerender(rec, dst, project, crf)

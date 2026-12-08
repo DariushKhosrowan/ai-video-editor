@@ -165,7 +165,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_live.add_argument("--host", default="0.0.0.0", help="Bind address (default 0.0.0.0 so a phone on the same Wi-Fi can open the prompter)")
     p_live.add_argument("--port", type=int, default=8765, help="Port (default 8765)")
     p_fin = sub.add_parser("finish", help="Studio recording (.webm from /studio Record) -> MP4; --rerender re-renders the slides crisp on the take's beat timings + your recorded audio")
-    p_fin.add_argument("recording", help="recordings/<take>.webm (its <take>.beats.json sidecar sits next to it)")
+    p_fin.add_argument("recording", help="recordings/<take>.webm (its <take>.beats.json sidecar sits next to it), or recordings/<session>.session.json to stitch a flagged session")
     p_fin.add_argument("-o", "--out", default=None, help="Output MP4 (default: next to the recording)")
     p_fin.add_argument("--rerender", action="store_true", help="Re-render visuals crisp from the beat sidecar and lay the recorded audio under them")
     p_fin.add_argument("--project", default=None, help="Project folder (default: read from the sidecar)")

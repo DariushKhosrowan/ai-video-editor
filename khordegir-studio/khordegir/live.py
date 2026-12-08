@@ -273,6 +273,30 @@ class Recorder:
         side.write_text(json.dumps(sidecar, ensure_ascii=False, indent=1), encoding="utf-8")
         return {"file": str(path), "bytes": path.stat().st_size, "sidecar": str(side)}
 
+    # ---- flagged sessions (retake from a flag): recordings/<name>.session.json lists the parts + flags
+    def save_session(self, session: Dict[str, Any]) -> Dict[str, Any]:
+        if not isinstance(session, dict):
+            raise ValueError("session must be an object")
+        name = _SAFE.sub("-", str(session.get("name") or "")).strip("-.")
+        if not name:
+            raise ValueError("session needs a name")
+        self.folder.mkdir(parents=True, exist_ok=True)
+        session = dict(session, name=name, saved=datetime.now().isoformat(timespec="seconds"))
+        f = self.folder / f"{name}.session.json"
+        f.write_text(json.dumps(session, ensure_ascii=False, indent=1), encoding="utf-8")
+        return {"file": str(f), "name": f.name}
+
+    def last_session(self) -> Optional[Dict[str, Any]]:
+        if not self.folder.is_dir():
+            return None
+        files = sorted(self.folder.glob("*.session.json"), key=lambda f: f.stat().st_mtime, reverse=True)
+        for f in files:
+            try:
+                return json.loads(f.read_text(encoding="utf-8"))
+            except ValueError:
+                continue
+        return None
+
 
 class LiveApp:
     def __init__(self, project_dir: str | Path):
@@ -337,9 +361,22 @@ class LiveApp:
         d = self.recorder.folder
         if not d.is_dir():
             return []
-        return [{"name": f.name, "bytes": f.stat().st_size, "sidecar": f.with_name(f.stem + ".beats.json").is_file(),
-                 "mp4": f.with_suffix(".mp4").is_file()}
-                for f in sorted(d.iterdir(), key=lambda f: f.stat().st_mtime, reverse=True) if f.suffix in (".webm", ".mp4") and not f.name.endswith((".visuals.mp4", "-final.mp4"))]
+        out = []
+        for f in sorted(d.iterdir(), key=lambda f: f.stat().st_mtime, reverse=True):
+            if f.name.endswith(".session.json"):
+                base = f.name[: -len(".session.json")]
+                try:
+                    sess = json.loads(f.read_text(encoding="utf-8"))
+                except ValueError:
+                    continue
+                out.append({"name": f.name, "bytes": sum((d / Path(str(x.get("name") or "")).name).stat().st_size
+                                                         for x in sess.get("segments") or [] if (d / Path(str(x.get("name") or "")).name).is_file()),
+                            "session": True, "parts": len(sess.get("segments") or []), "flags": len(sess.get("flags") or []),
+                            "sidecar": True, "mp4": (d / f"{base}-final.mp4").is_file()})
+            elif f.suffix in (".webm", ".mp4") and not f.name.endswith((".visuals.mp4", "-final.mp4", ".stitched.mp4")):
+                out.append({"name": f.name, "bytes": f.stat().st_size, "sidecar": f.with_name(f.stem + ".beats.json").is_file(),
+                            "mp4": f.with_suffix(".mp4").is_file()})
+        return out
 
     def run_tool(self, tool: str, recording: str = "") -> str:
         if tool not in TOOLS:
@@ -401,6 +438,8 @@ class LiveApp:
                     return self._json(app.prefs())
                 if p == "/live/projects":
                     return self._json({"projects": app.projects()})
+                if p == "/live/session":
+                    return self._json({"session": app.recorder.last_session()})
                 if p == "/live/recordings":
                     return self._json({"folder": str(app.recorder.folder), "recordings": app.recordings()})
                 if p.startswith("/live/run/"):
@@ -475,7 +514,7 @@ class LiveApp:
                         return self._json({"ok": True, "bytes": size})
                     except KeyError as e:
                         return self._json({"ok": False, "error": str(e)}, 404)
-                if url.path in ("/live/rec/start", "/live/rec/stop", "/live/prefs", "/live/run", "/live/open"):
+                if url.path in ("/live/rec/start", "/live/rec/stop", "/live/session", "/live/prefs", "/live/run", "/live/open"):
                     try:
                         body = json.loads(self.rfile.read(n) or b"{}")
                         if url.path == "/live/rec/start":
@@ -484,6 +523,8 @@ class LiveApp:
                             side = body.get("sidecar") or {}
                             side.setdefault("project", str(app.pdir))
                             return self._json({"ok": True, **app.recorder.stop(qs.get("id", ""), side)})
+                        if url.path == "/live/session":
+                            return self._json({"ok": True, **app.recorder.save_session(body.get("session"))})
                         if url.path == "/live/prefs":
                             app.save_prefs(body if isinstance(body, dict) else {})
                             return self._json({"ok": True})
