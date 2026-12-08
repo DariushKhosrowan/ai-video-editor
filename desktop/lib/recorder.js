@@ -67,7 +67,10 @@ class NativeRecorder {
       const s = image.getSize();
       if (!s.width || !s.height) return;
       if (this.frameSize && (s.width !== this.frameSize.w || s.height !== this.frameSize.h) && this.job.seg) return; // size is fixed per segment
-      this.latest = image.toBitmap();
+      // keep the image only; its pixels are copied out once per written frame (paints can outrun 30 fps)
+      this.latestImage = image;
+      if (!this.latest) this.latest = image.toBitmap();
+      else this.dirty = true;
       if (this.job) this.job.paints = (this.job.paints || 0) + 1;
       this.frameSize = { w: s.width, h: s.height };
       if (this.firstFrame) { const f = this.firstFrame; this.firstFrame = null; f(); }
@@ -160,6 +163,7 @@ class NativeRecorder {
       if (!alive) return;
       const now = performance.now();
       if (this.latest && !busy && proc.stdin.writable) {
+        if (this.dirty && this.latestImage) { this.latest = this.latestImage.toBitmap(); this.dirty = false; }
         const ok = proc.stdin.write(this.latest);
         j.written += 1;
         if (!ok) { busy = true; proc.stdin.once("drain", () => { busy = false; }); }
@@ -210,7 +214,7 @@ class NativeRecorder {
     j.state = "stopping";
     await this._endSegment();
     if (this.stageWin && !this.stageWin.isDestroyed()) this.stageWin.webContents.stopPainting();
-    this.job = null; this.latest = null; this.frameSize = null;
+    this.job = null; this.latest = null; this.latestImage = null; this.dirty = false; this.frameSize = null;
     if (!j.parts.length) return { ok: false, error: "nothing was recorded" };
     const listFile = path.join(j.partsDir, "parts.txt");
     fs.writeFileSync(listFile, concatList(j.parts));
@@ -231,7 +235,7 @@ class NativeRecorder {
 
   async _abort() {
     try { await this._endSegment(); } catch (_) {}
-    this.job = null; this.latest = null; this.frameSize = null;
+    this.job = null; this.latest = null; this.latestImage = null; this.dirty = false; this.frameSize = null;
     if (this.stageWin && !this.stageWin.isDestroyed()) this.stageWin.webContents.stopPainting();
   }
 

@@ -26,15 +26,29 @@ function applyGpuEnvironment(env = process.env) {
 function applyChromiumSwitches(app, env = process.env) {
   const mode = String(env.KHORDEGIR_GPU || "nvidia").toLowerCase();
   const sw = (k, v) => (v === undefined ? app.commandLine.appendSwitch(k) : app.commandLine.appendSwitch(k, v));
-  if (mode === "off") { app.disableHardwareAcceleration(); return; }
-  sw("ignore-gpu-blocklist");
-  sw("enable-gpu-rasterization");
-  sw("enable-zero-copy");
+  // never let Chromium throttle the studio or the off-screen stage while recording
   sw("disable-background-timer-throttling");
   sw("disable-renderer-backgrounding");
   sw("disable-backgrounding-occluded-windows");
-  sw("disable-features", "CalculateNativeWinOcclusion,IntensiveWakeUpThrottling");
-  if (!env.ELECTRON_OZONE_PLATFORM_HINT) sw("ozone-platform-hint", "auto");
+  const disabled = ["CalculateNativeWinOcclusion", "IntensiveWakeUpThrottling"];
+  if (mode === "off") { app.disableHardwareAcceleration(); sw("disable-features", disabled.join(",")); return; }
+  sw("ignore-gpu-blocklist");
+  sw("enable-gpu-rasterization");
+  const platform = String(env.KHORDEGIR_OZONE || "").toLowerCase();
+  if (process.platform === "linux" && nvidiaPresent() && platform !== "wayland") {
+    // NVIDIA + Wayland: Chromium's GPU process cannot import its own buffers (eglCreateImage 0x3004), crashes 3 times
+    // and falls back to SOFTWARE rendering — the cause of the lag. X11 (XWayland) is solid on NVIDIA, so use it,
+    // and keep buffers inside the GPU process (no native pixmaps / zero-copy, no Vulkan).
+    sw("ozone-platform", "x11");
+    disabled.push("Vulkan", "VaapiVideoDecoder", "VaapiVideoEncoder", "UseOzonePlatformNativePixmaps");
+    sw("disable-vulkan");
+    sw("use-gl", "angle");
+    sw("use-angle", "gl");
+  } else {
+    sw("enable-zero-copy");
+    if (!env.ELECTRON_OZONE_PLATFORM_HINT) sw("ozone-platform-hint", platform || "auto");
+  }
+  sw("disable-features", disabled.join(","));
 }
 
 function describeGpu(info) {
