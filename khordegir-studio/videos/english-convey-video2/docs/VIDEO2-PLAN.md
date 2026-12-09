@@ -82,7 +82,8 @@ Verified sources to give the script writer (open each before quoting):
 - Homish & Leonard (2007). The drinking partnership and marital satisfaction. https://ncbi.nlm.nih.gov/pmc/articles/PMC2289776/ — discrepant heavy drinking predicts lower satisfaction in first years of marriage.
 - Torvik et al. (2013), HUNT study, *Alcohol Clin Exp Res*. https://doi.org/10.1111/acer.12029 — 19,977 Norwegian couples, 15-yr follow-up; heavy drinking raised divorce hazard (men HR 1.39, women 1.41).
 - Leonard & Eiden (2007) review, Marital and family processes and alcohol. https://pmc.ncbi.nlm.nih.gov/articles/PMC2667243
-- Still to find (Phase 2, non-browser web_search OK): stages of change (Prochaska & DiClemente), relapse rates (NIDA: 40–60%, comparable to other chronic illnesses), codependency/CRAFT approach (Meyers et al.), Al-Anon, SAMHSA helpline.
+- NIDA (2020), Drugs, Brains, and Behavior — Treatment and Recovery. https://nida.nih.gov/publications/drugs-brains-behavior-science-addiction/treatment-recovery — addiction is treatable but not "cured"; relapse rates for substance use disorders 40–60% vs hypertension/asthma 50–70% (McLellan et al., JAMA 284:1689–1695, 2000). Verified 2026-12-09.
+- Still to find (Phase 2, non-browser web_search OK): stages of change (Prochaska & DiClemente), codependency/CRAFT approach (Meyers et al.), Al-Anon, SAMHSA helpline.
 
 ## 4. Image list needed (new recurring cast; reuse Video #1 cafe style `ill-*.jpg`)
 
