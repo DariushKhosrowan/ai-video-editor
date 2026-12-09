@@ -1,0 +1,241 @@
+# viral-v2 showcase — one short Persian deck that uses EVERY viral-v2 template and all six new transitions.
+# Build/preview:  python3 -m khordegir lint examples/viral-v2-showcase
+#                 python3 -m khordegir stills examples/viral-v2-showcase --presenter hidden
+#                 python3 -m khordegir reel examples/viral-v2-showcase --from 1 --to 8
+# Photos are the studio's bundled stock (khordegir/assets/…); facts are the ones the English Convey deck cites.
+title: "چرا گفتن «نه» این‌قدر سخت است؟"
+style: viral-v2
+theme: khordegir-dark
+chapters:
+  - {title: "قلاب", short: "قلاب", image: assets/cafe-friends.jpg}
+  - {title: "ترس در ذهن خودت", short: "ترس", image: assets/rainy-window-cafe.jpg}
+  - {title: "قضاوت خاموش", short: "قضاوت", image: assets/theater-stage.jpg}
+  - {title: "فشار گروه", short: "گروه", image: assets/asch-conformity.jpg}
+slides:
+  # ---------------------------------------------------------------- 1 · hook (≈ 25 s)
+  - template: parallax_photo
+    act: 1
+    chapter_title: قلاب
+    say: چهار دوست دور یک میز. یکی آرام می‌گوید نه. و میز ساکت می‌شود.
+    image: assets/cafe-friends.jpg
+    focus: {x: 45, y: 45}
+    eyebrow: یک شب معمولی
+    title: یک «نه». و *سکوت*.
+    move: push
+    cine_slam: [{word: ساکت, text: سکوت.}]
+    sfx: [{type: glass-clink, word: میز}]
+  - template: kinetic_words
+    act: 1
+    chapter_title: قلاب
+    say: گلویت خشک می‌شود. گونه‌هایت داغ. فقط یک کلمه بود.
+    text: گلویت *خشک* / فقط *یک کلمه* بود
+    image: assets/calm-coffee.jpg
+    cine_transition: punch
+  - template: question_hook
+    act: 1
+    chapter_title: قلاب
+    say: چرا یک نه ساده این‌قدر سنگین است؟ تا آخر ویدیو، با یک آزمایش معروف از دههٔ پنجاه، جوابش را می‌بینی.
+    retention: payoff-promise
+    question: چرا یک «نه» ساده این‌قدر *سنگین* است؟
+    cta: تا آخر ببین ↓
+    guess_seconds: 0
+    image: assets/cafe-friends.jpg
+  - template: chapter_overview
+    act: 1
+    chapter_title: قلاب
+    say: سه نیرو پشت این مکث است. ترس در ذهن خودت، قضاوت خاموش، و فشار گروه. بیا از اولی شروع کنیم.
+    mode: overview
+    title: نقشهٔ *راه*
+    reveal_words: [سه, ترس, قضاوت, فشار]
+  # ---------------------------------------------------------------- 2 · fear
+  - template: chapter_title
+    act: 2
+    chapter_title: ترس در ذهن خودت
+    say: نیروی اول. ترسی که قبل از اینکه کسی چیزی بگوید، در ذهن خودت ساخته می‌شود.
+    number: 2
+    title: ترس در *ذهن خودت*
+    subtitle: قبل از اینکه کسی واکنش نشان بدهد، تو آن را حس کرده‌ای.
+    image: assets/rainy-window-cafe.jpg
+  - template: define_term
+    act: 2
+    chapter_title: ترس در ذهن خودت
+    say: روان‌شناس‌ها به این می‌گویند اثر نورافکن. فکر می‌کنیم دیگران خیلی بیشتر از واقعیت به ما توجه می‌کنند.
+    term: اثر نورافکن
+    phonetic: spotlight effect
+    pos: روان‌شناسی اجتماعی
+    definition: باور به اینکه دیگران *خیلی بیشتر از واقعیت* متوجه ظاهر و اشتباه‌های ما می‌شوند.
+    highlight_at: بیشتر
+    source: Gilovich, Medvec & Savitsky (2000), JPSP 78(2)
+    cine_transition: flash
+  - template: true_false
+    act: 2
+    chapter_title: ترس در ذهن خودت
+    say: درست یا غلط؟ وقتی کسی از ما چیزی می‌خواهد، فکر می‌کنیم نه گفتن رابطه را خراب می‌کند. سه، دو، یک… غلط.
+    statement: «نه» گفتن معمولاً رابطه را *خراب* می‌کند
+    verdict: "false"
+    verdict_at: غلط
+    explanation: هزینهٔ اجتماعی «نه» را معمولاً *بیش از واقع* تخمین می‌زنیم.
+    image: assets/couple-dinner.jpg
+  - template: stat_counter
+    act: 2
+    chapter_title: ترس در ذهن خودت
+    say: در یک آزمایش، مردم فکر می‌کردند برای یک بله باید از هفت نفر بپرسند. در واقع فقط دو و سه دهم نفر کافی بود.
+    eyebrow: حدس در برابر واقعیت
+    value: "2.3"
+    label: نفر کافی بود تا یک «بله» بگیرند
+    compare_value: "7.2"
+    compare_label: حدس مردم
+    value_label: واقعیت
+    count_at: واقع
+    source: Flynn & Lake (2008), JPSP 95(1), 128–143
+  - template: but_wait
+    act: 2
+    chapter_title: ترس در ذهن خودت
+    say: اما صبر کن. اگر ترس فقط در ذهن ماست، پس چرا بعضی جمع‌ها هنوز یخ می‌زنند؟
+    sub: پس چرا بعضی جمع‌ها هنوز *یخ می‌زنند*؟
+    at: صبر
+    image: assets/cafe-friends.jpg
+    retention: open-loop
+  # ---------------------------------------------------------------- 3 · silent judgment
+  - template: chapter_title
+    act: 3
+    chapter_title: قضاوت خاموش
+    say: نیروی دوم. قضاوتی که هیچ‌کس به زبان نمی‌آورد، اما همه حسش می‌کنند.
+    number: 3
+    title: قضاوت *خاموش*
+    image: assets/theater-stage.jpg
+  - template: name_tag
+    act: 3
+    chapter_title: قضاوت خاموش
+    say: اروینگ گافمن، جامعه‌شناس کانادایی، زندگی روزمره را مثل یک صحنهٔ نمایش می‌دید.
+    name: اروینگ گافمن
+    role: جامعه‌شناس · نویسندهٔ «نمود خود در زندگی روزمره»
+    badge: "۱۹۵۹"
+    image: assets/vintage-manuscript-desk.jpg
+    at: گافمن
+  - template: quote_cinematic
+    act: 3
+    chapter_title: قضاوت خاموش
+    say: گافمن نوشت که ما همیشه در حال اجرای نقشیم، حتی وقتی فکر می‌کنیم کسی نگاه نمی‌کند.
+    quote: ما همیشه در حال *اجرای نقش* هستیم، حتی وقتی فکر می‌کنیم کسی نگاه نمی‌کند.
+    author: اروینگ گافمن
+    role: برداشت آزاد از کتاب ۱۹۵۹
+    image: assets/vintage-manuscript-desk.jpg
+    source: Goffman (1959), The Presentation of Self in Everyday Life — paraphrase
+    cine_transition: blur
+  - template: split_screen
+    act: 3
+    chapter_title: قضاوت خاموش
+    say: در خانه، سر کار، و در جمع دوستان؛ همان مکث آشنا تکرار می‌شود.
+    title: همان مکث، سه صحنه
+    panels:
+      - {image: assets/couple-dinner.jpg, label: در خانه, at: خانه}
+      - {image: assets/office-desk-boundary.jpg, label: سر کار, at: کار}
+      - {image: assets/cafe-friends.jpg, label: با دوستان, sub: سخت‌ترین «نه», at: دوستان}
+    focus: 3
+    cine_transition: push
+  - template: chapter_progress
+    act: 3
+    chapter_title: قضاوت خاموش
+    say: تا اینجا نصف راه را آمده‌ایم. اما بخش بعدی همان جایی است که همه چیز عوض می‌شود.
+    current: 3
+    image: assets/theater-stage.jpg
+  # ---------------------------------------------------------------- 4 · group pressure
+  - template: chapter_title
+    act: 4
+    chapter_title: فشار گروه
+    say: نیروی سوم. فشار گروه. و معروف‌ترین آزمایشش، در سال هزار و نهصد و پنجاه و یک.
+    number: 4
+    title: فشار *گروه*
+    subtitle: وقتی همه یک جواب غلط می‌دهند، تو چه می‌گویی؟
+    image: assets/asch-conformity.jpg
+  - template: map_pin
+    act: 4
+    chapter_title: فشار گروه
+    say: سوارتمور، پنسیلوانیا. سولومون اَش آنجا دانشجوها را در یک اتاق کوچک جمع کرد.
+    place: سوارتمور
+    region: پنسیلوانیا، آمریکا
+    lat: 39.9
+    lon: -75.35
+    fact: محل آزمایش‌های *همرنگی با جمع* سولومون اَش، ۱۹۵۱.
+    pin_at: سوارتمور
+    image: assets/columbia-campus.jpg
+    cine_transition: ink
+  - template: timeline_track
+    act: 4
+    chapter_title: فشار گروه
+    say: در ۱۹۵۱ آزمایش اَش انجام شد. در ۱۹۵۹ گافمن کتابش را نوشت. در ۲۰۰۸ فلین و لیک عدد را اندازه گرفتند. و در ۲۰۱۵ تکرار آنلاین نتیجه نداد.
+    eyebrow: ۷۰ سال پژوهش
+    title: از *اَش* تا امروز
+    current: 1
+    events:
+      - {date: "1951", title: آزمایش خطوط اَش, text: "۳۶٫۸٪ پاسخ‌ها اشتباه", at: "۱۹۵۱"}
+      - {date: "1959", title: گافمن, text: زندگی روی صحنه, at: "۱۹۵۹"}
+      - {date: "2008", title: فلین و لیک, text: "حدس ۷٫۲، واقعیت ۲٫۳", at: "۲۰۰۸"}
+      - {date: "2015", title: تکرار آنلاین, text: نتیجه تکرار نشد, at: "۲۰۱۵"}
+  - template: data_reveal
+    act: 4
+    chapter_title: فشار گروه
+    say: و اندازهٔ گروه؟ تا سه نفر بالا می‌رود و بعد از آن تقریباً ثابت می‌ماند.
+    kind: line
+    eyebrow: اندازهٔ گروه
+    title: از *سه نفر* به بعد، فشار بیشتر نمی‌شود
+    labels: ["۱ نفر", "۲ نفر", "۳ نفر", "۴ نفر", "۸ نفر", "۱۶ نفر"]
+    values: [3, 13, 32, 35, 32, 31]
+    unit: "%"
+    highlight: 3
+    note_text: از *۳ نفر* به بعد ثابت
+    note_at: ثابت
+    source: Asch (1956), Psychological Monographs 70(9) — approximate values
+  - template: annotate_text
+    act: 4
+    chapter_title: فشار گروه
+    say: به این جمله دقت کن. سی و شش و هشت دهم درصد از پاسخ‌ها اشتباه بود، نه از آدم‌ها. این تفاوت مهم است.
+    eyebrow: دقیق بخوان
+    text: در آزمایش اَش، ۳۶٫۸٪ از پاسخ‌ها اشتباه بود — نه ۳۶٫۸٪ از آدم‌ها.
+    marks:
+      - {phrase: "۳۶٫۸٪ از پاسخ‌ها", kind: circle, at: پاسخ‌ها}
+      - {phrase: "اشتباه بود", kind: highlight, at: اشتباه}
+      - {phrase: "۳۶٫۸٪ از آدم‌ها", kind: strike, at: آدم‌ها}
+      - {phrase: "آزمایش اَش", kind: arrow, at: تفاوت, note: "۱۹۵۱"}
+    source: Asch (1956)
+    cine_transition: wipe
+  - template: versus_split
+    act: 4
+    chapter_title: فشار گروه
+    say: تنها در برابر گروه. وقتی تنها بودند تقریباً هیچ‌کس اشتباه نکرد. در جمع؟ گروه برنده شد.
+    a_title: تنها
+    a_sub: بدون فشار جمع
+    b_title: در گروه
+    b_sub: با هفت هم‌دست
+    a_image: assets/solitary-park-bench.jpg
+    b_image: assets/asch-conformity.jpg
+    rows:
+      - {label: "خطای پاسخ‌ها (٪)", a: 1, b: 37, better: a}
+      - {label: "حداقل یک بار همرنگی (٪)", a: 0, b: 75, better: a}
+    winner: b
+    winner_at: برنده
+    source: Asch (1956)
+  - template: top_countdown
+    act: 4
+    chapter_title: فشار گروه
+    say: و حالا مؤثرترین راه برای گفتن نه، رتبهٔ اول. یک دلیل کوتاه، بدون عذرخواهی طولانی.
+    title: ۳ راه برای یک «نه» آرام
+    current: 1
+    items:
+      - {text: "یک دلیل کوتاه، بدون عذرخواهی", sub: "کوتاه‌ترین «نه» محترمانه‌ترینش است.", image: assets/calm-evening-walk.jpg}
+      - {text: "«بگذار فکر کنم»"}
+      - {text: "یک پیشنهاد جایگزین"}
+  - template: chapter_overview
+    act: 4
+    chapter_title: فشار گروه
+    say: پس حالا می‌دانی. ترس، قضاوت، و فشار گروه. هر سه را دیدیم.
+    mode: complete
+    title: هر *سه نیرو*
+  - template: end_screen
+    act: 4
+    chapter_title: فشار گروه
+    say: در کامنت‌ها بگو. آخرین باری که فقط برای فرار از پنج ثانیه سکوت گفتی بله، کی بود؟
+    eyebrow: در کامنت‌ها بگو
+    question: آخرین باری که فقط برای فرار از *سکوت* گفتی «بله»، کی بود؟
+    retention: comment-question

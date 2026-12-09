@@ -49,3 +49,14 @@ big **Record** and **Next**) and every other feature in the menu bar (File · Cr
 | ☑ | fullscreen | (browser F11) | View → Full screen |
 | ☑ | prefs | prompter: font size + mirror + thumbs in localStorage | File → Preferences (Ctrl+,): fonts, colours, mirror, keys, mic/cam, countdown, folder — localStorage + <project>/studio-prefs.json |
 | ☑ | help | prompter footer key hint | Help → Keyboard shortcuts (?) / How to record |
+
+## viral-v2 additions (2026-12-09) — CLI only, no new studio menu items
+
+| Feature | Where |
+|---|---|
+| Style kit `viral-v2` (default for new projects): 19 templates — `chapter_overview`, `chapter_title`, `chapter_progress`, `true_false`, `stat_counter`, `timeline_track`, `versus_split`, `top_countdown`, `question_hook`, `map_pin`, `define_term`, `name_tag`, `kinetic_words`, `annotate_text`, `parallax_photo`, `split_screen`, `but_wait`, `data_reveal`, `quote_cinematic` | `style: viral-v2` in video.yaml; the editor's template gallery lists them like any template |
+| Transitions `flash`, `blur`, `ink`, `push`, `wipe`, `punch` (+ the v1 `cut match whip zoom mask leak burn glitch carry dim`) | `cine_transition:` on a beat, or picked automatically in a viral-v2 deck |
+| Pacing lint (hook change ≤ 3 s, no static beat > 6.5 s, pattern interrupt every 20–40 s, `but_wait` ≤ 3, photo beats ≥ 35 %) | Edit → Lint deck / `khordegir lint` |
+| Master prompt for viral-v2 (Persian-first; the v1 one is `MASTER-PROMPT-viral-v1.md`) | Create → Copy master prompt / `khordegir prompt` |
+| RAEA export (optional GPU backend; not bundled, untested with real RAEA) | `khordegir raea <project> [--render]` |
+| Showcase deck using every v2 template | `examples/viral-v2-showcase/` (preview: `preview/contact-sheet.jpg`) |

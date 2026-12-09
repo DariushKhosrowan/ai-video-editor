@@ -99,3 +99,43 @@ flowchart LR
   `data-cine-keep`: the layer does not strip or re-time them).
 * **Lint:** `cine_transition` / `shot` validated; same composition (template + mode/phase) > 2 in a row warns
   unless the beat `continues` the previous shot.
+
+## Style kit viral-v2 (2026-12-09) — `styles/viral-v2/`, `stage/viral-kit.js`
+`style: viral-v2` (default for `khordegir new`, `catalog`, `prompt`) = every viral-v1 component + 19 "viral editor"
+templates + 6 transitions + a pacing validator + an optional RAEA export. `viral-v1` stays frozen and renders unchanged.
+* **Shared kit** `stage/viral-kit.js` (`Stage.VK`, loaded after `template-lib.js` by `stage/stage.html`,
+  `live_ui/stage.html`, `obs_stage/index.html`): narration clock (`VK.clock`, ≈150 wpm, "(pause)" = 1.4 s, Persian
+  punctuation/ZWNJ/ی‑ي/ک‑ك folded), RTL helpers (`VK.dirOf`, logical start/end), `VK.fit`, easing presets
+  (snap, glide, pop, spring, slam, drift, silk) and font preloading so build-time measurement is identical every run.
+  Contract: pure function of the seek time — one `Stage.onSeek` hook per template, no `Math.random`/`Date`/rAF.
+* **Templates** (`templates/<name>/`, all build on VK): structure — `chapter_overview` (modes overview / active /
+  complete), `chapter_title` (every chapter start), `chapter_progress` (2–4 s "you are here"); open loops & quizzes —
+  `question_hook`, `true_false`, `but_wait` (freeze + glitch + slam, ≤ 3 per video), `top_countdown` (reveal mode keeps
+  higher ranks as "???"); numbers & data — `stat_counter` (odometer), `data_reveal` (bar/line + callout),
+  `timeline_track` (camera dolly), `versus_split`, `map_pin`; words — `kinetic_words`, `annotate_text` (circle /
+  highlight / underline / strike / box / arrow on `at` words), `define_term`, `quote_cinematic`; photos —
+  `parallax_photo` (2.5D far/subject/near planes), `split_screen` (2–4 panels), `name_tag` (lower third).
+  Images inside `items[]` and the new `fg_image` / `map` fields are resolved by `project.py` / `render.py`.
+* **Transitions** (`stage/cine.js`): v1 set `cut match whip zoom mask leak burn glitch carry dim` + v2 `flash` (white
+  flash cut), `blur` (cross-blur), `ink` (seeded organic mask), `push` (slide push), `wipe` (edge-bar wipe), `punch`
+  (zoom punch with a seeded jolt). The v2 ones are used only when a beat has `cine_kit: v2` (set by the style) or an
+  explicit `cine_transition`; `catalog.lint_style` rejects them in a viral-v1 deck. `Stage.cine.TRANSITIONS` lists all.
+* **Pacing** (`style.json → pacing`, checked by `catalog.lint_pacing`, same 150 wpm clock as `reel`): hook — beat 1 must
+  change within ~3 s (WARN); a beat > 6.5 s with no internal event (`*_at`, `cine_slam`, list items, …) → INFO; a pattern
+  interrupt (`interrupt_templates`, `cine_slam`, `cine_freeze`) every 20–40 s (WARN past 40 s); `but_wait` ≤ 3 (WARN);
+  photo beats ≥ 35 % (INFO). Re-hook every 60–90 s and open-loop checks come from the retention lint, which now also
+  understands Persian phrasing and `?`/`؟`.
+* **Prompt** `catalog._master_prompt_v2` (styles with a `prompt` block) → `MASTER-PROMPT.md` + Creator Quest; the v1
+  prompt is `MASTER-PROMPT-viral-v1.md`. Same output sections, so `khordegir new --from package.md` is unchanged.
+* **Lock** `ENGINE_FILES` now includes `stage/viral-kit.js` and `themes/khordegir-dark.js`; both kits frozen
+  (`catalog --check` / `--style viral-v1 --check`). Log: REPRODUCE.md.
+
+## Optional RAEA backend (2026-12-09) — `khordegir/raea_export.py`
+`python3 -m khordegir raea <project> [--from N --to M] [-o dir] [--render [--frame F]]` writes `out/raea/`:
+`edit.tsx` (one self-contained React/TS composition: the beats as a `DATA` constant, one renderer per beat *kind* —
+photo, words, number, chapter, list, quiz, quote, versus, card — and every studio transition as a pure function of the
+frame), `beats.json` (same data), `public/{img,fonts}` and a README. Beat lengths = the reel's narration clock.
+Nothing else imports it. Limits: RAEA is FSL-1.1-ALv2, so it is **not bundled** — `--render` only calls the user's own
+`raea`; the export is a simplified port (the **Chromium stage stays the reference renderer**); it has **not been run
+against real RAEA** (only a test stand-in, `tests/raea_mock/`: a minimal fake `raea` package bundled with esbuild and
+rendered as static HTML in Chromium); Persian shaping/bidi in RAEA's text engine is **unverified**.

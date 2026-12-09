@@ -13,3 +13,4 @@ desktop/node_modules/
 desktop/dist/
 !desktop/build/icon.png
 .parts/
+node_modules/
