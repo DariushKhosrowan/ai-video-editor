@@ -5,3 +5,7 @@ __pycache__/
 *.pyc
 *.part.mp4
 .build-cache.json
+# Creator Quest private files: quest state, YouTube OAuth client + refresh token, stats cache
+.creator/
+**/youtube-client.json
+**/youtube-token.json

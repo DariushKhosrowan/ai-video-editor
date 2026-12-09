@@ -542,6 +542,9 @@ class LiveApp:
             def do_GET(self):
                 url = urlparse(self.path)
                 p = unquote(url.path)
+                if p.startswith("/creator/"):  # Creator Quest: streaks, XP, YouTube stats (creator_api.py)
+                    from .creator_api import handle_creator
+                    return handle_creator(self, "GET", url)
                 if p in ("/", "/index.html"):
                     return self._send(302, b"", "text/plain", {"Location": "/prompter"})
                 if p in ("/stage", "/prompter", "/quest", "/studio"):
@@ -635,6 +638,9 @@ class LiveApp:
 
             def do_POST(self):
                 url = urlparse(self.path)
+                if url.path.startswith("/creator/"):
+                    from .creator_api import handle_creator
+                    return handle_creator(self, "POST", url)
                 n = int(self.headers.get("Content-Length") or 0)
                 qs = dict(x.split("=", 1) for x in url.query.split("&") if "=" in x)
                 if url.path == "/live/rec/append":
