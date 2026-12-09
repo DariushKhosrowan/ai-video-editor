@@ -783,6 +783,7 @@
       <div><b>After</b> (Podcast voice)<audio controls preload="auto" src="${u(stem + ".voice-after.wav")}"></audio></div>
       <p><a href="${u(stem + ".voice-ab.mp3")}" target="_blank">A/B mp3 (before, then after)</a> · <a href="${u(stem + ".voice-ab.png")}" target="_blank">spectrograms</a></p>
       <img alt="before/after spectrograms" src="${u(stem + ".voice-ab.png")}"></div>`;
+    $("outBody").scrollTop = 1e9;  // the log is shorter now (players in view): keep its final ✓ lines visible
   }
   async function voiceLast(tool) {
     if (rec) { setStatus("Stop the recording first", true); return; }
