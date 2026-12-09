@@ -39,6 +39,16 @@ body.is-blank .blank-tag { display: inline-block; }
 #stageBox { isolation: isolate; transform-style: flat; position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #000; flex: none; }
 #stageFrame { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; pointer-events: none; }
 #camPreview { position: absolute; border-radius: 10px; object-fit: cover; border: 2px solid rgba(255,255,255,.3); z-index: 2; }
+#logoPreview { position: absolute; z-index: 2; pointer-events: none; height: auto; }
+body.recording #logoPreview { display: none; }
+.logo-pick { display: flex; gap: 14px; align-items: center; margin: 6px 0 10px; }
+.logo-pick img { width: 132px; height: 132px; object-fit: contain; border-radius: 8px; border: 1px solid #34343c;
+  background: repeating-conic-gradient(#2a2a31 0% 25%, #1a1a1f 0% 50%) 0 0 / 16px 16px; }
+.logo-pick .btn { margin: 4px 6px 0 0; }
+dialog .logo-pick label.file-btn { display: inline-block; cursor: pointer; margin: 4px 6px 0 0; }
+dialog .range { display: inline-flex; align-items: center; gap: 10px; }
+dialog .range input[type=range] { width: 220px; }
+dialog .range output { min-width: 3.5em; font-variant-numeric: tabular-nums; color: var(--acc, #ffcc4d); }
 #prompterArea { width: var(--split); min-width: 280px; display: flex; flex-direction: column; background: var(--bg); color: var(--fg); border-left: 1px solid var(--line); }
 #read { flex: 1; padding: 4vh 3vw; overflow: auto; display: flex; flex-direction: column; justify-content: center; cursor: pointer; font-family: var(--font); }
 body.mirror #read { transform: scaleX(-1); }

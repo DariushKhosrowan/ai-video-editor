@@ -7,7 +7,9 @@
    Flags (retake from a flag): A / ⚑ Flag marks "good up to here". With flags set, Record continues from the latest
    flag (or the one you click): the stage jumps back to that beat and everything after the flag is replaced by the
    new part. Parts + flags live in recordings/<session>.session.json; Export → Finish session stitches them.
-   Preferences → Recording → "Flags" turns the whole feature on/off (off = every Record is a fresh, separate take). */
+   Preferences → Recording → "Flags" turns the whole feature on/off (off = every Record is a fresh, separate take).
+   Logo watermark (Preferences → Logo, Export menu): bottom-right, adjustable opacity/size/margin, burned in only by
+   Export → Finish … → MP4 (khordegir finish --logo …); the stage shows a live preview of it, hidden while recording. */
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
@@ -18,6 +20,7 @@
     source: "tab", mic: "", clean: false, cam: false, camDev: "", camPos: "br", camSize: 22,
     countdown: 3, mbps: 12, prefix: "take", folder: "", sfx: false, flags: true,
     keepLive: true, autoFlag: false, retakeCountdown: 2, preroll: 0, levelWarn: true,
+    logo: true, logoFile: "", logoOpacity: 0.35, logoSize: 12, logoMargin: 2.5,
   };
   const LS = "khordegir_studio_prefs";
   let prefs = load();
@@ -53,6 +56,7 @@
     if (prefs.thumb && !$("thNext").src) $("thNext").src = "/stage?thumb=1&offset=1";
     document.body.classList.toggle("no-flags", !prefs.flags); $("mFlags").checked = !!prefs.flags;
     if (typeof renderFlags === "function" && window.studio.ready) renderFlags();
+    $("mLogo").checked = !!prefs.logo;
     $("mMirror").checked = !!prefs.mirror; $("mThumb").checked = !!prefs.thumb; $("mNextLine").checked = !!prefs.nextLine; $("mWebcam").checked = !!prefs.cam;
     document.querySelectorAll('input[name=mlayout]').forEach((i) => { i.checked = i.value === prefs.layout; });
     document.querySelectorAll('input[name=msrc]').forEach((i) => { i.checked = i.value === prefs.source; });
@@ -77,8 +81,23 @@
     const bx = box.offsetLeft, by = box.offsetTop, bw = box.offsetWidth, bh = box.offsetHeight;
     cam.style.left = (prefs.camPos.includes("r") ? bx + bw - w - m : bx + m) + "px";
     cam.style.top = (prefs.camPos.includes("b") ? by + bh - Math.round(w * 9 / 16) - m : by + m) + "px";
+    placeLogo();
   }
   window.addEventListener("resize", fit);
+
+  // ---------------------------------------------------------------- logo watermark preview (what Finish → MP4 burns in)
+  let logoDraft = null; // unsaved values while Preferences → Logo is open, so the sliders preview live
+  const logoSrc = (file, bust) => "/live/logo" + (file ? "?file=" + encodeURIComponent(file) : "") + (bust ? (file ? "&" : "?") + "v=" + bust : "");
+  function placeLogo() {
+    const L = logoDraft || prefs, img = $("logoPreview"), box = $("stageBox");
+    const want = logoSrc(L.logoFile, L.logoBust);
+    if (img.getAttribute("src") !== want) { img.setAttribute("src", want); img.onload = placeLogo; }
+    img.hidden = !L.logo || !box.offsetWidth;
+    if (img.hidden) return;
+    const bw = box.offsetWidth, bh = box.offsetHeight, w = Math.round(bw * L.logoSize / 100), m = Math.round(bw * L.logoMargin / 100);
+    const h = img.naturalWidth ? Math.round(w * img.naturalHeight / img.naturalWidth) : w;
+    Object.assign(img.style, { width: w + "px", left: (box.offsetLeft + bw - w - m) + "px", top: (box.offsetTop + bh - h - m) + "px", opacity: String(L.logoOpacity) });
+  }
 
   // ---------------------------------------------------------------- prompter
   const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
@@ -597,6 +616,9 @@
     $("pKeepLive").checked = !!p.keepLive; $("pAutoFlag").checked = !!p.autoFlag; $("pRetakeCd").value = p.retakeCountdown; $("pPreroll").value = p.preroll; $("pLevelWarn").checked = !!p.levelWarn;
     $("pSource").value = p.source; $("pClean").checked = p.clean; $("pCam").checked = p.cam; $("pCamPos").value = p.camPos; $("pCamSize").value = p.camSize;
     $("pCountdown").value = p.countdown; $("pMbps").value = p.mbps; $("pPrefix").value = p.prefix; $("pFolder").value = p.folder; $("pSfx").checked = p.sfx;
+    logoDraft = { logo: !!p.logo, logoFile: p.logoFile || "", logoOpacity: p.logoOpacity, logoSize: p.logoSize, logoMargin: p.logoMargin };
+    $("pLogo").checked = !!p.logo; $("pLogoOpacity").value = p.logoOpacity; $("pLogoSize").value = p.logoSize; $("pLogoMargin").value = p.logoMargin;
+    logoInputs();
     $("folderHint").textContent = "Takes are saved in: " + (meta.recordings || "recordings/") + " — a relative folder is inside the project.";
     fillDevices();
     showTab(tab || "prompter");
@@ -607,6 +629,29 @@
     document.querySelectorAll("#dlgPrefs [data-pane]").forEach((s) => { s.hidden = s.dataset.pane !== t; });
   }
   document.querySelectorAll("#dlgPrefs .tabs button").forEach((b) => { b.onclick = () => showTab(b.dataset.tab); });
+  function logoInputs() {
+    const d = logoDraft;
+    Object.assign(d, { logo: $("pLogo").checked, logoOpacity: +$("pLogoOpacity").value, logoSize: +$("pLogoSize").value, logoMargin: +$("pLogoMargin").value });
+    $("pLogoOpacityVal").textContent = Math.round(d.logoOpacity * 100) + "%";
+    $("pLogoSizeVal").textContent = d.logoSize + "%";
+    $("pLogoMarginVal").textContent = d.logoMargin + "%";
+    $("pLogoName").textContent = d.logoFile ? "Logo: " + d.logoFile + " (in the project folder)" : "Logo: English Convey (built in)";
+    $("pLogoImg").src = logoSrc(d.logoFile, d.logoBust);
+    $("pLogoImg").style.opacity = d.logo ? "" : ".35";
+    placeLogo();
+  }
+  ["pLogo", "pLogoOpacity", "pLogoSize", "pLogoMargin"].forEach((id) => { $(id).addEventListener("input", logoInputs); });
+  $("pLogoDefault").onclick = () => { logoDraft.logoFile = ""; logoInputs(); };
+  $("pLogoUpload").onchange = async () => {
+    const f = $("pLogoUpload").files[0]; if (!f) return;
+    try {
+      const r = await (await fetch("/live/logo?name=" + encodeURIComponent(f.name), { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: f })).json();
+      if (!r.ok) throw new Error(r.error);
+      Object.assign(logoDraft, { logoFile: r.file, logoBust: Date.now(), logo: true }); $("pLogo").checked = true; logoInputs();
+    } catch (e) { setStatus("Logo: " + e.message, true); }
+    $("pLogoUpload").value = "";
+  };
+  $("dlgPrefs").addEventListener("close", () => { logoDraft = null; placeLogo(); });
   $("prefsSave").onclick = (ev) => {
     ev.preventDefault();
     const n = (id, d) => (Number.isFinite(parseFloat($(id).value)) ? parseFloat($(id).value) : d);
@@ -618,7 +663,10 @@
       countdown: Math.round(n("pCountdown", 3)), mbps: n("pMbps", 12), prefix: $("pPrefix").value || "take", folder: $("pFolder").value.trim(), sfx: $("pSfx").checked, flags: $("pFlags").checked,
       keepLive: $("pKeepLive").checked, autoFlag: $("pAutoFlag").checked, retakeCountdown: Math.max(0, Math.round(n("pRetakeCd", 2))),
       preroll: Math.max(0, Math.min(15, n("pPreroll", 0))), levelWarn: $("pLevelWarn").checked,
+      logo: $("pLogo").checked, logoFile: logoDraft ? logoDraft.logoFile : prefs.logoFile, logoOpacity: Math.max(0, Math.min(1, n("pLogoOpacity", 0.35))),
+      logoSize: Math.max(4, Math.min(30, n("pLogoSize", 12))), logoMargin: Math.max(0, Math.min(8, n("pLogoMargin", 2.5))),
     });
+    if (logoDraft && logoDraft.logoBust) prefs.logoBust = logoDraft.logoBust;
     if (!prefs.keepLive && devs && !rec) releaseDevices(true);
     save(); $("dlgPrefs").close(); setStatus("Preferences saved");
   };
@@ -766,6 +814,7 @@
   $("mNextLine").onchange = () => { prefs.nextLine = $("mNextLine").checked; save(); };
   $("mWebcam").onchange = () => { prefs.cam = $("mWebcam").checked; save(); };
   $("mFlags").onchange = () => ACT.toggleFlags();
+  $("mLogo").onchange = () => { prefs.logo = $("mLogo").checked; save(); setStatus(prefs.logo ? "Logo watermark on — Finish → MP4 burns it in bottom-right" : "Logo watermark off"); };
   $("bRecord").onclick = toggleRecord;
   $("bPause").onclick = () => rec && rec.togglePause();
   $("bFlag").onclick = addFlag;

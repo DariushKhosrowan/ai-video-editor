@@ -43,6 +43,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 from urllib.parse import quote, unquote, urlparse
 
+from . import watermark
 from .project import PKG_DIR, load_project
 
 LIVE_DIR = PKG_DIR / "live_ui"
@@ -471,7 +472,27 @@ class LiveApp:
                 raise ValueError(f"recording not found: {recording!r}")
             rec = str(f)
         args = [a.replace("{p}", str(self.pdir)).replace("{r}", rec) for a in TOOLS[tool]]
+        if TOOLS[tool][0] == "finish":  # Preferences → Logo: watermark the finished MP4
+            args += watermark.cli_args(watermark.from_prefs(self.prefs(), self.pdir))
         return self.jobs.start(args, PKG_DIR.parent)
+
+    # ---- logo watermark (Preferences → Logo)
+    def logo_file(self, name: Optional[str] = None) -> Path:
+        """The logo the next export uses: the project's own (``logoFile``, or ``name`` while the Preferences dialog is
+        still open) or the bundled English Convey logo."""
+        prefs = self.prefs() if name is None else {"logoFile": name}
+        return watermark.custom_logo(prefs, self.pdir) or watermark.DEFAULT_LOGO
+
+    def save_logo(self, name: str, data: bytes) -> Dict[str, Any]:
+        """Store an uploaded logo as ``<project>/logo<ext>`` (replaced by the next upload of the same type)."""
+        ext = Path(name or "").suffix.lower()
+        if ext not in watermark.LOGO_EXTS:
+            raise ValueError("logo must be a PNG, WebP or JPEG image")
+        if not data or len(data) > 10 << 20:
+            raise ValueError("logo file is empty or larger than 10 MB")
+        dst = self.pdir / f"logo{ext}"
+        dst.write_bytes(data)
+        return {"file": dst.name, "bytes": len(data)}
 
     def handler(self):
         app = self
@@ -550,6 +571,9 @@ class LiveApp:
                     return self._send(302, b"", "text/plain", {"Location": "/studio"})
                 if p == "/live/prefs":
                     return self._json(app.prefs())
+                if p == "/live/logo":
+                    qs = dict(x.split("=", 1) for x in url.query.split("&") if "=" in x)
+                    return self._file(app.logo_file(unquote(qs["file"]) if "file" in qs else None))
                 if p == "/live/projects":
                     return self._json({"projects": app.projects()})
                 if p == "/live/session":
@@ -637,6 +661,11 @@ class LiveApp:
                 url = urlparse(self.path)
                 n = int(self.headers.get("Content-Length") or 0)
                 qs = dict(x.split("=", 1) for x in url.query.split("&") if "=" in x)
+                if url.path == "/live/logo":
+                    try:
+                        return self._json({"ok": True, **app.save_logo(unquote(qs.get("name", "")), self.rfile.read(n) if n else b"")})
+                    except (ValueError, OSError) as e:
+                        return self._json({"ok": False, "error": str(e)}, 400)
                 if url.path == "/live/rec/append":
                     try:
                         size = app.recorder.append(qs.get("id", ""), self.rfile.read(n) if n else b"")

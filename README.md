@@ -64,6 +64,10 @@ bash desktop/install-linux.sh --test   # نصب + یک ضبط آزمایشی ۶ 
 khordegir-studio                       # اجرا از ترمینال
 ```
 
+**واترمارک لوگو:** خروجی نهایی (Export → Finish → MP4) می‌تواند لوگو را در گوشهٔ پایین-راست، نیمه‌شفاف بگذارد؛
+شفافیت (پیش‌فرض ۳۵٪)، اندازه (پیش‌فرض ۱۲٪ عرض ویدیو) و فاصله از لبه در *Preferences → Logo* قابل تنظیم است و لوگوی پیش‌فرض
+English Convey است (`khordegir-studio/khordegir/assets/logos/`). از خط فرمان: `khordegir finish <take> --logo default --logo-opacity 0.35`.
+
 جزئیات: [`desktop/README.md`](desktop/README.md)
 
 ## نصب

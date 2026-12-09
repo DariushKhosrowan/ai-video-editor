@@ -34,6 +34,10 @@ present on PipeWire desktops), NVIDIA driver for GPU encoding.
 * Pick the mic in *File → Preferences → Recording → Microphone* — the app records that same device through PipeWire.
 * Keep *"Browser noise suppression / echo cancel"* **off** (default) for a natural voice.
 * Webcam picture-in-picture works too (the app records the camera itself via V4L2).
+* **Logo watermark**: *Export → Logo watermark on finished videos* turns it on/off; *File → Preferences → Logo* sets the
+  opacity (default 35 %), size (default 12 % of the video width), margin, and the logo file (default: the English Convey
+  logo with a transparent background). The stage shows a live preview; the logo is burned into the bottom-right corner
+  when a take is finished (*Export → Finish … → MP4*), never into the raw recording.
 * *App → Diagnostics* (menu bar, press Alt) shows the GPU the app runs on, the encoder, and the microphones found.
 * *App → Slide editor* (Ctrl+E) opens the slide editor in its own window.
 

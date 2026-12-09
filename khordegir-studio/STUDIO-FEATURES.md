@@ -45,6 +45,7 @@ big **Record** and **Next**) and every other feature in the menu bar (File · Cr
 | ☑ | webcam | (OBS) | Record → Webcam picture-in-picture; Preferences → Recording |
 | ☑ | mic | (OBS) | mic level meter; Record → Test microphone; Preferences → Recording (devices, countdown, folder) |
 | ☑ | finish | (OBS file) | Export → Recordings… / Finish last take → MP4 (+ crisp re-render) |
+| ☑ | logo | (new) — logo watermark on finished videos | Export → *Logo watermark on finished videos* (on/off) / *Logo watermark options…*; Preferences → **Logo**: on/off, opacity slider (live %, default 35 %), size (% of video width, default 12 %), margin (default 2.5 %), *Choose another logo…* (copied into the project as `logo.png`/`.webp`/`.jpg`) or *Use the English Convey logo* (default, `khordegir/assets/logos/english-convey-transparent.png`) · live preview on the stage (hidden while recording) · burned in bottom-right only by Finish → MP4 (`khordegir finish … --logo default\|<file> --logo-opacity 0.35 --logo-size 12 --logo-margin 2.5`), so raw takes stay clean · the slide editor's recording-studio export (*مونتاژ و ساخت فایل نهایی*) uses the same settings and has its own on/off + opacity + size controls |
 | ☑ | layouts | (fixed) | View → 4 layouts; F = stage only |
 | ☑ | fullscreen | (browser F11) | View → Full screen |
 | ☑ | prefs | prompter: font size + mirror + thumbs in localStorage | File → Preferences (Ctrl+,): fonts, colours, mirror, keys, mic/cam, countdown, folder — localStorage + <project>/studio-prefs.json |
