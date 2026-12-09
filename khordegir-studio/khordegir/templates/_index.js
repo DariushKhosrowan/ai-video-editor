@@ -8933,8 +8933,8 @@ window.TEMPLATE_INDEX = [
      "editable": true
     },
     {
-     "key": "source",
-     "label": "source line",
+     "key": "citation",
+     "label": "citation line on the page",
      "type": "text"
     },
     {
@@ -8957,8 +8957,69 @@ window.TEMPLATE_INDEX = [
     "text": "در این مطالعه از شرکت‌کنندگان خواسته شد پیش‌بینی کنند برای گرفتن یک پاسخ مثبت باید از چند غریبه درخواست کنند. نتایج نشان داد که شرکت‌کنندگان احتمال موافقت دیگران را تقریباً نصف مقدار واقعی تخمین زدند؛ یعنی در عمل، مردم بسیار بیشتر از آنچه فکر می‌کنیم حاضرند کمک کنند. این الگو در هر سه آزمایش تکرار شد.",
     "target": "تقریباً نصف مقدار واقعی",
     "target_at": "نصف",
-    "source": "Flynn & Lake (2008), JPSP 95(1)",
-    "image": "../assets/journal-writing-desk.jpg"
+    "image": "../assets/journal-writing-desk.jpg",
+    "citation": "Flynn & Lake (2008), JPSP 95(1)"
+   }
+  }
+ },
+ {
+  "name": "decode_fact",
+  "js": "../templates/decode_fact/template.js",
+  "schema": {
+   "name": "decode_fact",
+   "label": "Decode fact ('did you know?' glitch card: the fact decodes from scrambled glyphs)",
+   "aliases": [
+    "did_you_know",
+    "glitch_fact",
+    "brain_fact",
+    "آیا_می‌دانستی"
+   ],
+   "category": "text",
+   "order": 74,
+   "version": 1,
+   "description": "آیا می‌دانستی؟ · A glitchy 'did you know?' card: scanlines + flicker, the eyebrow glitches in with an RGB split, then on `decode_at` the fact decodes from scrambled glyphs into the real sentence (Persian letters stay joined), an optional big stat decodes beside it and the icon pulses. A fast pattern interrupt for a surprising fact.",
+   "fields": [
+    {
+     "key": "fact",
+     "label": "the fact (one sentence)",
+     "type": "textarea",
+     "required": true,
+     "editable": true,
+     "max_len": 140
+    },
+    {
+     "key": "eyebrow",
+     "label": "eyebrow (default: Did you know?)",
+     "type": "text"
+    },
+    {
+     "key": "stat",
+     "label": "big stat (optional)",
+     "type": "text"
+    },
+    {
+     "key": "stat_label",
+     "label": "stat label",
+     "type": "text"
+    },
+    {
+     "key": "icon",
+     "label": "icon (emoji, default 🧠)",
+     "type": "text"
+    },
+    {
+     "key": "decode_at",
+     "label": "word of say that starts the decode",
+     "type": "text"
+    }
+   ],
+   "example": {
+    "template": "decode_fact",
+    "say": "آیا می‌دانستی؟ مغز تو یک طرد اجتماعی را تقریباً در همان ناحیه‌ای پردازش می‌کند که درد فیزیکی را.",
+    "fact": "مغز، طرد اجتماعی را در همان ناحیه‌ای پردازش می‌کند که درد فیزیکی را.",
+    "stat": "1",
+    "stat_label": "ناحیهٔ مشترک: قشر کمربندی قدامی",
+    "decode_at": "طرد"
    }
   }
  },
@@ -9051,6 +9112,90 @@ window.TEMPLATE_INDEX = [
      }
     ],
     "note": "مغز برای سرعت بالا و مصرف کم انرژی به سیستم شهودی پناه می‌برد، اما هزینه آن خطای شناختی است."
+   }
+  }
+ },
+ {
+  "name": "countdown_clock",
+  "js": "../templates/countdown_clock/template.js",
+  "schema": {
+   "name": "countdown_clock",
+   "label": "Countdown clock (timer drains a ring, last 3 s red + shake, 'time's up' stamp)",
+   "aliases": [
+    "timer",
+    "countdown_timer",
+    "time_pressure",
+    "تایمر"
+   ],
+   "category": "number",
+   "order": 75,
+   "version": 1,
+   "description": "شمارش معکوس · Time pressure: a big digital (or analog) timer counts down inside a draining ring, each second ticks with a pulse, the last 3 seconds go red and shake, and at zero the `end_text` stamp slams. Starts on `start_at`; `run` compresses the countdown into the beat (60 s shown in 5 s). 'You have 10 seconds to decide…'",
+   "fields": [
+    {
+     "key": "seconds",
+     "label": "seconds on the clock",
+     "type": "number",
+     "required": true,
+     "min": 1
+    },
+    {
+     "key": "label",
+     "label": "line under the clock",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "title",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "start_at",
+     "label": "word of say that starts the countdown",
+     "type": "text"
+    },
+    {
+     "key": "run",
+     "label": "screen seconds the countdown takes (default: rest of the narration)",
+     "type": "number"
+    },
+    {
+     "key": "end_text",
+     "label": "stamp at zero",
+     "type": "text"
+    },
+    {
+     "key": "style",
+     "label": "style",
+     "type": "select",
+     "options": [
+      [
+       "digital",
+       "digital"
+      ],
+      [
+       "analog",
+       "analog hand"
+      ]
+     ],
+     "default": "digital"
+    },
+    {
+     "key": "image",
+     "label": "backdrop photo",
+     "type": "image"
+    }
+   ],
+   "example": {
+    "template": "countdown_clock",
+    "say": "دوستت می‌پرسد فردا کمکش می‌کنی؟ ده ثانیه وقت داری جواب بدهی. ده، نه، هشت… و تو باز می‌گویی باشه.",
+    "title": "۱۰ ثانیه برای *نه* گفتن",
+    "seconds": 10,
+    "start_at": "ثانیه",
+    "label": "و هنوز داری دنبال بهانه می‌گردی",
+    "end_text": "گفتی «باشه»"
    }
   }
  },
