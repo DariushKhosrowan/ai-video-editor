@@ -155,6 +155,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_pr.add_argument("--style", default="viral-v2", help="Style kit name (default viral-v2 → MASTER-PROMPT.md; --style viral-v1 → MASTER-PROMPT-viral-v1.md)")
     p_pr.add_argument("-o", "--out", default=None, help="Output path (default khordegir-studio/MASTER-PROMPT.md + live_ui/quest.html)")
     p_pr.add_argument("--repair", default=None, metavar="FOLDER", help="Print the repair prompt with this project's lint errors")
+    p_raea = sub.add_parser("raea", help="Optional GPU backend: export the deck as a RAEA React/TypeScript composition (edit.tsx + public/); --render runs your own `raea` if installed")
+    p_raea.add_argument("project", help="Project directory containing video.yaml")
+    p_raea.add_argument("-o", "--out", default=None, help="Output folder (default <project>/out/raea)")
+    p_raea.add_argument("--from", dest="start", type=int, default=1, help="First beat (1-based)")
+    p_raea.add_argument("--to", dest="end", type=int, default=None, help="Last beat")
+    p_raea.add_argument("--render", action="store_true", help="Also run `raea render edit.tsx` (needs RAEA installed; nothing else depends on it)")
+    p_raea.add_argument("--frame", type=int, default=None, help="With --render: render only this frame to frame.png")
     p_gold = sub.add_parser("golden", help="Reproducibility check: rebuild the deck from video.yaml and compare with <project>/golden (steps, edit list, cues, frames)")
     p_gold.add_argument("project", help="Project directory containing video.yaml")
     p_gold.add_argument("--golden", default=None, help="Snapshot folder (default <project>/golden)")
@@ -339,6 +346,16 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(json.dumps(_cat.build_catalog(args.style), ensure_ascii=False, indent=1))
         else:
             print(json.dumps(out, indent=1))
+        return 0
+    if args.command == "raea":
+        from .raea_export import export_raea, render_with_raea
+        info = export_raea(args.project, args.out, start=args.start, end=args.end)
+        print(json.dumps(info, ensure_ascii=False, indent=1))
+        if args.render:
+            r = render_with_raea(info["out"], frame=args.frame)
+            print(json.dumps(r, ensure_ascii=False, indent=1))
+            return 0 if r["ok"] else 1
+        print(f"next: cd {info['out']} && raea render edit.tsx -o frame.png --frame 45   (then: raea render edit.tsx -o deck.mp4)")
         return 0
     if args.command == "prompt":
         from . import catalog as _cat
