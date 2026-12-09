@@ -277,6 +277,12 @@
    "selector": "[data-feature='export.recordings'],[data-feature='export.finish_last'],[data-feature='export.rerender_last']"
   },
   {
+   "id": "logo",
+   "before": "(new)",
+   "after": "Export → Logo watermark on finished videos (toggle) / Logo watermark options…; Preferences → Logo: on/off, opacity, size, margin, choose a logo file (default: English Convey) — live preview on the stage, burned in bottom-right by Finish → MP4",
+   "selector": "#mLogo,[data-feature='export.logo'],#pLogo,#pLogoOpacity,#pLogoSize,#logoPreview"
+  },
+  {
    "id": "layouts",
    "before": "(fixed)",
    "after": "View → 4 layouts; F = stage only",

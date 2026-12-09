@@ -99,3 +99,9 @@ test("webcam label -> /dev/videoN (first capture node; default when no match)", 
   assert.equal(resolveCam("something else", cams), "/dev/video0");
   assert.equal(resolveCam("x", []), null);
 });
+
+test("raw takes stay clean: the logo watermark is burned in at Finish → MP4, never by the recorder", () => {
+  const a = buildRecordArgs({ out: "o.mkv", encoder: "h264_nvenc", frame: { w: 3840, h: 2160 }, mic: "m", cam: { device: "/dev/video0", pos: "br", size: 22 } });
+  assert.ok(!a.join(" ").includes("colorchannelmixer"));
+  assert.ok(!a.some((x) => /\.png$/i.test(x)));
+});

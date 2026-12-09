@@ -71,6 +71,8 @@
       <button data-feature="export.finish_last" data-act="finishLast" data-tool="finish">Finish last take → MP4</button>
       <button data-feature="export.rerender_last" data-act="finishLast" data-tool="finish_rerender">Finish last take → MP4, slides re-rendered crisp</button>
       <button data-feature="export.finish_session" data-act="finishSession" class="needs-flags" data-tool="finish">Finish session (parts stitched at their flags) → MP4</button>
+      <label class="check" data-feature="export.logo_toggle"><input type="checkbox" id="mLogo"> Logo watermark on finished videos</label>
+      <button data-feature="export.logo" data-act="prefs" data-tab="logo">Logo watermark options (opacity, size, file)…</button>
       <hr>
       <button data-feature="export.stills" data-act="tool" data-tool="stills">Contact sheet + slides PDF (stills)</button>
       <button data-feature="export.cues" data-act="tool" data-tool="cues">Sound-cue sheet + edit list</button>
@@ -115,7 +117,9 @@
 <main id="main">
   <section id="stageArea"><div id="stageBox"><iframe id="stageFrame" title="stage" src="about:blank"></iframe></div>
     <!-- outside #stageBox on purpose: the tab capture is restricted to #stageBox, the PiP is composited on the canvas -->
-    <video id="camPreview" muted playsinline hidden></video></section>
+    <video id="camPreview" muted playsinline hidden></video>
+    <!-- export preview of the logo watermark; also outside #stageBox, and hidden while recording, so it is never captured -->
+    <img id="logoPreview" alt="" src="/live/logo" hidden></section>
   <section id="prompterArea"><div id="read" data-feature="prompter.tap"><div id="now">Loading…</div><div id="next"></div></div>
     <div id="nextThumb" hidden><div class="lbl">NEXT</div><div class="th"><iframe id="thNext" title="next" loading="lazy"></iframe></div></div></section>
 </main>
@@ -137,7 +141,7 @@
 <!-- ============================== dialogs ============================== -->
 <dialog id="dlgPrefs" class="wide"><form method="dialog">
   <h2>Preferences</h2>
-  <div class="tabs"><button type="button" data-tab="prompter" class="on">Prompter</button><button type="button" data-tab="look">Fonts &amp; colours</button><button type="button" data-tab="keys">Keys</button><button type="button" data-tab="recording">Recording</button><button type="button" data-tab="retakes">Flags &amp; retakes</button></div>
+  <div class="tabs"><button type="button" data-tab="prompter" class="on">Prompter</button><button type="button" data-tab="look">Fonts &amp; colours</button><button type="button" data-tab="keys">Keys</button><button type="button" data-tab="recording">Recording</button><button type="button" data-tab="retakes">Flags &amp; retakes</button><button type="button" data-tab="logo">Logo</button></div>
   <section data-pane="prompter">
     <label>Text size (px) <input type="number" id="pFs" min="20" max="160" step="2"></label>
     <label class="check"><input type="checkbox" id="pMirror"> Mirror (beam-splitter glass)</label>
@@ -190,6 +194,17 @@
     <label>Pre-roll before a retake (seconds, 0 = off) <input type="number" id="pPreroll" min="0" max="15" step="0.5"></label>
     <p class="hint">Pre-roll plays the last seconds you recorded before the flag, then recording starts the moment it ends — so your voice picks up in the same tone and pace. Use headphones, or the speaker sound can reach your mic.</p>
     <p class="hint">Keys: <kbd>A</kbd> flag · <kbd>X</kbd> retake this beat · <kbd>[</kbd> <kbd>]</kbd> pick an earlier / later flag · R records on from the chosen flag. The phone prompter has ⚑ Flag and ↺ Retake beat buttons too. Every part and flag is kept in <code>recordings/&lt;session&gt;.session.json</code>; Export → Finish session stitches them into one MP4.</p>
+  </section>
+  <section data-pane="logo" hidden>
+    <label class="check"><input type="checkbox" id="pLogo"> <span><b>Logo watermark</b> on finished videos — bottom-right corner, semi-transparent (Export → Finish … → MP4)</span></label>
+    <div class="logo-pick"><img id="pLogoImg" alt="logo" src="/live/logo">
+      <div><p class="hint" id="pLogoName"></p>
+        <label class="btn file-btn">Choose another logo… <input type="file" id="pLogoUpload" accept="image/png,image/webp,image/jpeg" hidden></label>
+        <button type="button" class="btn" id="pLogoDefault">Use the English Convey logo</button></div></div>
+    <label>Opacity <span class="range"><input type="range" id="pLogoOpacity" min="0" max="1" step="0.05"> <output id="pLogoOpacityVal"></output></span></label>
+    <label>Size (% of the video width) <span class="range"><input type="range" id="pLogoSize" min="4" max="30" step="1"> <output id="pLogoSizeVal"></output></span></label>
+    <label>Margin from the edges (% of the width) <span class="range"><input type="range" id="pLogoMargin" min="0" max="8" step="0.5"> <output id="pLogoMarginVal"></output></span></label>
+    <p class="hint">The stage preview shows the logo where the export puts it (hidden while recording). It is burned in only when a take is finished to MP4 — your raw takes stay clean, so you can finish again with other settings. A PNG with a transparent background looks best.</p>
   </section>
   <menu><button value="cancel" type="submit">Cancel</button><button id="prefsReset" type="button">Reset to defaults</button><button id="prefsSave" value="save" class="primary">Save</button></menu>
 </form></dialog>

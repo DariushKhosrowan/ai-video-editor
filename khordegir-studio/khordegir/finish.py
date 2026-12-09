@@ -13,6 +13,9 @@ Narration text is never touched; the sidecar only stores beat numbers and times.
 Flagged sessions (retake from a flag): ``khordegir finish recordings/<session>.session.json`` stitches the parts of a
 session — each part cut at the flag the next part was recorded from — into one ``<session>-final.mp4`` plus one merged
 beat sidecar, so ``--rerender`` works on a session exactly as on a single take.
+
+Logo watermark (``--logo default|<file>``, ``--logo-opacity``, ``--logo-size``, ``--logo-margin``; Studio → Preferences →
+Logo): burned into the bottom-right corner of the finished MP4 only — see ``watermark.py``.
 """
 from __future__ import annotations
 
@@ -21,6 +24,8 @@ import shutil
 import subprocess
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+
+from . import watermark as _wm
 
 
 def _ffmpeg() -> str:
@@ -67,15 +72,21 @@ def has_video(rec: Path) -> bool:
     return bool(r.stdout.strip())
 
 
-def transcode(rec: Path, out: Path, crf: int = 18) -> Path:
+def transcode(rec: Path, out: Path, crf: int = 18, watermark: Optional[Dict[str, Any]] = None) -> Path:
     vf = "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,fps=30"
-    subprocess.run([_ffmpeg(), "-y", "-i", str(rec), "-vf", vf, "-c:v", "libx264", "-preset", "medium", "-crf", str(crf),
+    if watermark:
+        video = ["-i", watermark["file"], "-filter_complex", f"[0:v:0]{vf}[base];" + _wm.overlay_filter("[base]", 1, "[v]", watermark, 1920),
+                 "-map", "[v]", "-map", "0:a:0?"]
+    else:
+        video = ["-vf", vf]
+    subprocess.run([_ffmpeg(), "-y", "-i", str(rec), *video, "-c:v", "libx264", "-preset", "medium", "-crf", str(crf),
                     "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(out)],
                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return out
 
 
-def rerender(rec: Path, out: Path, project: Optional[str] = None, crf: int = 18) -> Dict[str, Any]:
+def rerender(rec: Path, out: Path, project: Optional[str] = None, crf: int = 18,
+             watermark: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     from .reel import render_reel
     side = load_sidecar(rec)
     pdir = Path(project or side.get("project") or rec.parent.parent)
@@ -98,7 +109,12 @@ def rerender(rec: Path, out: Path, project: Optional[str] = None, crf: int = 18)
     durations[start] += lead
     video = out.with_name(out.stem + ".visuals.mp4")
     render_reel(str(pdir), start=start, end=end, out=str(video), durations=durations, crf=crf)
-    subprocess.run([_ffmpeg(), "-y", "-i", str(video), "-i", str(rec), "-map", "0:v:0", "-map", "1:a:0?", "-c:v", "copy",
+    if watermark:  # the logo needs a re-encode of the crisp visuals; without it they are copied as rendered
+        vmap = ["-i", watermark["file"], "-filter_complex", _wm.overlay_filter("[0:v:0]", 2, "[v]", watermark, _wm.video_width(video)),
+                "-map", "[v]", "-map", "1:a:0?", "-c:v", "libx264", "-preset", "medium", "-crf", str(crf), "-pix_fmt", "yuv420p"]
+    else:
+        vmap = ["-map", "0:v:0", "-map", "1:a:0?", "-c:v", "copy"]
+    subprocess.run([_ffmpeg(), "-y", "-i", str(video), "-i", str(rec), *vmap,
                     "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(out)],
                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return {"out": str(out), "visuals": str(video), "beats": f"{start}-{end}", "note": note}
@@ -164,7 +180,8 @@ def session_has_video(session_file: str | Path) -> bool:
     return bool(plan) and has_video(sf.parent / Path(plan[0]["name"]).name)
 
 
-def stitch_session(session_file: str | Path, out: Optional[str | Path] = None, crf: int = 18) -> Dict[str, Any]:
+def stitch_session(session_file: str | Path, out: Optional[str | Path] = None, crf: int = 18,
+                   watermark: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """Cut every part of a flagged session at its flag and join them into one normalised MP4 + merged beat sidecar."""
     sf = Path(session_file).resolve()
     session = json.loads(sf.read_text(encoding="utf-8"))
@@ -191,7 +208,12 @@ def stitch_session(session_file: str | Path, out: Optional[str | Path] = None, c
         vf = "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,fps=30,setsar=1,format=yuv420p"
         chains = [f"[{i}:v:0]{vf},setpts=PTS-STARTPTS[v{i}];[{i}:a:0]aresample=48000,aformat=channel_layouts=stereo,asetpts=PTS-STARTPTS[a{i}]" for i in range(n)]
         graph = ";".join(chains) + ";" + "".join(f"[v{i}][a{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=1[v][a]"
-        args += ["-filter_complex", graph, "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "medium", "-crf", str(crf),
+        vout = "[v]"
+        if watermark:
+            args += ["-i", watermark["file"]]
+            graph += ";" + _wm.overlay_filter("[v]", n, "[vw]", watermark, 1920)
+            vout = "[vw]"
+        args += ["-filter_complex", graph, "-map", vout, "-map", "[a]", "-c:v", "libx264", "-preset", "medium", "-crf", str(crf),
                  "-pix_fmt", "yuv420p", "-r", "30"]
     else:
         chains = [f"[{i}:a:0]aresample=48000,aformat=channel_layouts=stereo,asetpts=PTS-STARTPTS[a{i}]" for i in range(n)]
@@ -212,20 +234,21 @@ def stitch_session(session_file: str | Path, out: Optional[str | Path] = None, c
 
 
 def finish(recording: str, *, out: Optional[str] = None, rerender_slides: bool = False, project: Optional[str] = None,
-           crf: int = 18) -> Dict[str, Any]:
+           crf: int = 18, watermark: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """``watermark``: a spec from ``watermark.make`` / ``watermark.from_prefs`` (None = no logo); applied to the final file only."""
     rec = Path(recording).resolve()
     if not rec.is_file():
         raise FileNotFoundError(rec)
     if is_session(rec):
         base = rec.name[: -len(SESSION_SUFFIX)]
         if not rerender_slides and session_has_video(rec):
-            return stitch_session(rec, out, crf)
+            return stitch_session(rec, out, crf, watermark)
         # crisp slides (or a voice-only session): stitch the parts, then re-render the slides under the stitched audio
         stitched = stitch_session(rec, rec.with_name(base + (".stitched.mp4" if session_has_video(rec) else ".stitched.m4a")), crf)
         dst = Path(out) if out else rec.with_name(base + ("-crisp-final.mp4" if rerender_slides else "-final.mp4"))
-        return rerender(Path(stitched["out"]), dst, project, crf)
+        return rerender(Path(stitched["out"]), dst, project, crf, watermark)
     dst = Path(out) if out else (rec.with_name(rec.stem + "-final.mp4") if rec.suffix.lower() == ".mp4" else rec.with_suffix(".mp4"))
     if rerender_slides or not has_video(rec):
-        return rerender(rec, dst, project, crf)
-    transcode(rec, dst, crf)
-    return {"out": str(dst)}
+        return rerender(rec, dst, project, crf, watermark)
+    transcode(rec, dst, crf, watermark)
+    return {"out": str(dst), **({"logo": watermark["file"]} if watermark else {})}
