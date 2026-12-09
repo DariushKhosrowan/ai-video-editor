@@ -49,6 +49,10 @@ dialog .logo-pick label.file-btn { display: inline-block; cursor: pointer; margi
 dialog .range { display: inline-flex; align-items: center; gap: 10px; }
 dialog .range input[type=range] { width: 220px; }
 dialog .range output { min-width: 3.5em; font-variant-numeric: tabular-nums; color: var(--acc, #ffcc4d); }
+.voice-ab { display: grid; gap: 8px; margin-top: 8px; }
+.voice-ab audio { display: block; width: 100%; margin-top: 4px; }
+.voice-ab img { width: 100%; border-radius: 6px; border: 1px solid #34343c; }
+#dlgOut:has(.voice-ab) #outBody { max-height: 22vh; } /* A/B result: keep the players in view, the log scrolls */
 #prompterArea { width: var(--split); min-width: 280px; display: flex; flex-direction: column; background: var(--bg); color: var(--fg); border-left: 1px solid var(--line); }
 #read { flex: 1; padding: 4vh 3vw; overflow: auto; display: flex; flex-direction: column; justify-content: center; cursor: pointer; font-family: var(--font); }
 body.mirror #read { transform: scaleX(-1); }

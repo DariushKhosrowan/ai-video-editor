@@ -283,6 +283,12 @@
    "selector": "#mLogo,[data-feature='export.logo'],#pLogo,#pLogoOpacity,#pLogoSize,#logoPreview"
   },
   {
+   "id": "podcast_voice",
+   "before": "(new)",
+   "after": "Export → Podcast voice on finished videos (toggle) / Enhance voice of the last take / Podcast voice A/B preview / options…; Recordings… → 🎙 Enhance voice, A/B per take; Preferences → Voice: on/off, preset (Podcast smart / Light clean / Studio max), strength (auto or 0-100 %), target loudness (-16 / -14 / -18 / -23 LUFS), installed AI models + GPU — khordegir enhance-voice / finish --voice",
+   "selector": "#mVoice,[data-feature='export.voice_last'],[data-feature='export.voice_preview'],[data-feature='export.voice'],#pVoice,#pVoicePreset,#pVoiceAuto,#pVoiceStrength,#pVoiceLufs,#pVoiceStatus,#pVoicePreview"
+  },
+  {
    "id": "layouts",
    "before": "(fixed)",
    "after": "View → 4 layouts; F = stage only",

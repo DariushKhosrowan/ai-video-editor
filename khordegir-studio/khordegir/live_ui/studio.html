@@ -74,6 +74,11 @@
       <label class="check" data-feature="export.logo_toggle"><input type="checkbox" id="mLogo"> Logo watermark on finished videos</label>
       <button data-feature="export.logo" data-act="prefs" data-tab="logo">Logo watermark options (opacity, size, file)…</button>
       <hr>
+      <label class="check" data-feature="export.voice_toggle"><input type="checkbox" id="mVoice"> Podcast voice on finished videos (AI clean-up, EQ, -16 LUFS)</label>
+      <button data-feature="export.voice_last" data-act="voiceLast" data-tool="voice">Enhance voice of the last take → &lt;take&gt;-voice (video copied)</button>
+      <button data-feature="export.voice_preview" data-act="voiceLast" data-tool="voice_preview">Podcast voice A/B preview (15 s, before / after)</button>
+      <button data-feature="export.voice" data-act="prefs" data-tab="voice">Podcast voice options (preset, strength, loudness)…</button>
+      <hr>
       <button data-feature="export.stills" data-act="tool" data-tool="stills">Contact sheet + slides PDF (stills)</button>
       <button data-feature="export.cues" data-act="tool" data-tool="cues">Sound-cue sheet + edit list</button>
       <button data-feature="export.build" data-act="tool" data-tool="build">Build slide clips + steps.json + prompter.html</button>
@@ -141,7 +146,7 @@
 <!-- ============================== dialogs ============================== -->
 <dialog id="dlgPrefs" class="wide"><form method="dialog">
   <h2>Preferences</h2>
-  <div class="tabs"><button type="button" data-tab="prompter" class="on">Prompter</button><button type="button" data-tab="look">Fonts &amp; colours</button><button type="button" data-tab="keys">Keys</button><button type="button" data-tab="recording">Recording</button><button type="button" data-tab="retakes">Flags &amp; retakes</button><button type="button" data-tab="logo">Logo</button></div>
+  <div class="tabs"><button type="button" data-tab="prompter" class="on">Prompter</button><button type="button" data-tab="look">Fonts &amp; colours</button><button type="button" data-tab="keys">Keys</button><button type="button" data-tab="recording">Recording</button><button type="button" data-tab="retakes">Flags &amp; retakes</button><button type="button" data-tab="logo">Logo</button><button type="button" data-tab="voice">Voice</button></div>
   <section data-pane="prompter">
     <label>Text size (px) <input type="number" id="pFs" min="20" max="160" step="2"></label>
     <label class="check"><input type="checkbox" id="pMirror"> Mirror (beam-splitter glass)</label>
@@ -205,6 +210,23 @@
     <label>Size (% of the video width) <span class="range"><input type="range" id="pLogoSize" min="4" max="30" step="1"> <output id="pLogoSizeVal"></output></span></label>
     <label>Margin from the edges (% of the width) <span class="range"><input type="range" id="pLogoMargin" min="0" max="8" step="0.5"> <output id="pLogoMarginVal"></output></span></label>
     <p class="hint">The stage preview shows the logo where the export puts it (hidden while recording). It is burned in only when a take is finished to MP4 — your raw takes stay clean, so you can finish again with other settings. A PNG with a transparent background looks best.</p>
+  </section>
+  <section data-pane="voice" hidden>
+    <label class="check"><input type="checkbox" id="pVoice"> <span><b>Podcast voice</b> on finished videos — the voice is analysed and enhanced before Export → Finish … → MP4 (off by default; raw takes stay untouched)</span></label>
+    <label>Preset <select id="pVoicePreset">
+      <option value="podcast">Podcast (smart, recommended)</option>
+      <option value="light">Light clean</option>
+      <option value="max">Studio max</option></select></label>
+    <label class="check"><input type="checkbox" id="pVoiceAuto"> Strength: automatic (from the noise / echo the analysis finds)</label>
+    <label>Strength (AI clean-up blended with the original) <span class="range"><input type="range" id="pVoiceStrength" min="0" max="1" step="0.05"> <output id="pVoiceStrengthVal"></output></span></label>
+    <label>Target loudness <select id="pVoiceLufs">
+      <option value="-16">-16 LUFS — podcast / YouTube (recommended)</option>
+      <option value="-14">-14 LUFS — YouTube reference level (louder)</option>
+      <option value="-18">-18 LUFS — quieter, more dynamic</option>
+      <option value="-23">-23 LUFS — EBU broadcast</option></select></label>
+    <p class="hint" id="pVoiceStatus">Checking the AI voice models…</p>
+    <p><button type="button" class="btn" id="pVoicePreview">A/B preview of the last take (15 s)</button> <button type="button" class="btn" id="pVoiceRun">Enhance voice of the last take now</button></p>
+    <p class="hint"><b>Podcast</b> analyses every take (noise floor, room echo, clipping, sibilance, tone, loudness) and picks the clean-up strength, EQ and compression from it. <b>Light clean</b> keeps more room tone. <b>Studio max</b> cleans hardest and adds AI super-resolution when it is installed. Lower the strength if the voice sounds processed. Every result is normalised to the target loudness with true peaks ≤ -1 dBTP. Install the AI models once with <code>bash khordegir-studio/install-voice.sh</code>; without them the ffmpeg denoiser is used.</p>
   </section>
   <menu><button value="cancel" type="submit">Cancel</button><button id="prefsReset" type="button">Reset to defaults</button><button id="prefsSave" value="save" class="primary">Save</button></menu>
 </form></dialog>

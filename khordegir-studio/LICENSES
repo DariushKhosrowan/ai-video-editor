@@ -72,6 +72,16 @@ Khordegir Studio — Third-Party & Original Component Licenses
       `prores_ks` / `libx264` / `subtitles`) when rendering video outputs. Zero cloud or API-key dependencies.
     - Implementation License: MIT License (same as repository `/LICENSE`).
 
+13. Podcast voice (`khordegir/voice_enhance.py`, `khordegir/voice_ml.py`) — optional AI voice models, NOT bundled:
+    downloaded on demand by `install-voice.sh` into ~/.cache/khordegir/voice-models; all allow commercial use.
+    - ClearerVoice-Studio `clearvoice` + MossFormer2_SE_48K / MossFormer2_SR_48K weights (Alibaba Tongyi Lab):
+      Apache License 2.0 (https://github.com/modelscope/ClearerVoice-Studio, https://huggingface.co/alibabasglab).
+    - Inworld Voice Isolator v1 (`inworld-voice-isolation`, code and weights): Apache License 2.0
+      (https://github.com/inworld-ai/voice-isolator, https://huggingface.co/inworld/voice-isolator).
+    - DeepFilterNet3 (`deepfilternet`): MIT or Apache-2.0 (https://github.com/Rikorose/DeepFilterNet).
+    - PyTorch: BSD-3-Clause. ffmpeg filters (afftdn, adeclip, deesser, acompressor, loudnorm …): LGPL/GPL per build.
+    - Implementation (analysis, decisions, DSP chain, remux): MIT License (same as repository `/LICENSE`).
+
 Permission is hereby granted, free of charge, to any person obtaining a copy of the MIT-licensed
 components above, subject to the conditions of the repository `/LICENSE`.
 
