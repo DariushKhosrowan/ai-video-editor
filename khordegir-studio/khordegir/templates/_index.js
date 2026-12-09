@@ -9274,6 +9274,85 @@ window.TEMPLATE_INDEX = [
   }
  },
  {
+  "name": "book_flip",
+  "js": "../templates/book_flip/template.js",
+  "schema": {
+   "name": "book_flip",
+   "label": "Book flip (book opens, pages riffle, the key line of the passage gets a marker)",
+   "aliases": [
+    "book",
+    "page_flip",
+    "book_quote",
+    "کتاب"
+   ],
+   "category": "document",
+   "order": 76,
+   "version": 1,
+   "description": "ورق خوردن کتاب · A book opens, a few pages turn in 3D around the spine (Persian books turn left → right), it settles on the passage and the `highlight` phrase gets a marker sweep on `highlight_at`; the facing page carries the book title / author or a photo, and the camera leans into the passage. For quoting a book or a classic study.",
+   "fields": [
+    {
+     "key": "text",
+     "label": "passage",
+     "type": "textarea",
+     "required": true,
+     "editable": true,
+     "max_len": 420
+    },
+    {
+     "key": "highlight",
+     "label": "exact phrase of the passage to mark",
+     "type": "text"
+    },
+    {
+     "key": "highlight_at",
+     "label": "word of say for the marker",
+     "type": "text"
+    },
+    {
+     "key": "book",
+     "label": "book title",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "author",
+     "label": "author",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "page",
+     "label": "page number",
+     "type": "text"
+    },
+    {
+     "key": "flips",
+     "label": "pages that turn (1–6)",
+     "type": "number",
+     "min": 1,
+     "max": 6,
+     "default": 3
+    },
+    {
+     "key": "image",
+     "label": "photo on the facing page",
+     "type": "image"
+    }
+   ],
+   "example": {
+    "template": "book_flip",
+    "say": "سال‌ها بعد، در کتابش نوشت: هر بار که بله گفتم در حالی که منظورم نه بود، تکه‌ای از وقتم را به کسی دادم که هرگز نخواسته بودش.",
+    "book": "هنر نه گفتن",
+    "author": "نویسنده: نمونه",
+    "page": "۱۴۷",
+    "text": "هر بار که «بله» گفتم در حالی که منظورم «نه» بود، تکه‌ای از وقتم را به کسی دادم که هرگز نخواسته بودش. و هر بار، کمی کمتر از خودم باقی ماند. نه گفتن بی‌ادبی نیست؛ مرزی است که به دیگران نشان می‌دهد کجا تمام می‌شوی و کجا آن‌ها شروع می‌شوند.",
+    "highlight": "تکه‌ای از وقتم را به کسی دادم",
+    "highlight_at": "تکه‌ای",
+    "flips": 3
+   }
+  }
+ },
+ {
   "name": "formula_equation",
   "js": "../templates/formula_equation/template.js",
   "schema": {
@@ -9419,6 +9498,81 @@ window.TEMPLATE_INDEX = [
      }
     ],
     "conclusion": "هر گام با تمرکز بر سادگی تدوین و کیفیت حرفه‌ای برداشته شده است."
+   }
+  }
+ },
+ {
+  "name": "vhs_archive",
+  "js": "../templates/vhs_archive/template.js",
+  "schema": {
+   "name": "vhs_archive",
+   "label": "Archive footage (VHS camcorder look or old film print, date stamp, tape noise)",
+   "aliases": [
+    "vhs",
+    "archive_footage",
+    "old_film",
+    "found_footage",
+    "آرشیو"
+   ],
+   "category": "photo",
+   "order": 77,
+   "version": 1,
+   "description": "فیلم آرشیوی · Makes a photo read as archival footage. look vhs: chroma-split ghosts, scanlines, rolling tracking band, a tape-noise tear on the cut, blinking PLAY ▶ OSD and an orange camcorder date stamp with running time. look film: sepia print, gate weave, flicker, scratches and dust, sprocket strips running past both edges. Optional caption box (place + line). Documentary 'this is how it really looked' device.",
+   "fields": [
+    {
+     "key": "image",
+     "label": "photo",
+     "type": "image",
+     "required": true
+    },
+    {
+     "key": "date",
+     "label": "date stamp (e.g. JUN 12 1998 or ۱۳۷۷/۰۳/۲۲)",
+     "type": "text"
+    },
+    {
+     "key": "time",
+     "label": "start time of the running clock (hh:mm:ss)",
+     "type": "text"
+    },
+    {
+     "key": "look",
+     "label": "look",
+     "type": "select",
+     "options": [
+      [
+       "vhs",
+       "VHS camcorder"
+      ],
+      [
+       "film",
+       "old film print"
+      ]
+     ],
+     "default": "vhs"
+    },
+    {
+     "key": "caption",
+     "label": "caption line",
+     "type": "text",
+     "editable": true,
+     "max_len": 70
+    },
+    {
+     "key": "place",
+     "label": "place line above the caption",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "template": "vhs_archive",
+    "say": "این فیلم خانوادگی مال سال هفتاد و هفت است. همه دور سفره‌اند و هیچ‌کس جرئت نمی‌کند به عمو بگوید نه.",
+    "image": "../assets/dinner-party-wine.jpg",
+    "date": "JUN 12 1998",
+    "time": "21:47:03",
+    "place": "تهران، ۱۳۷۷",
+    "caption": "مهمانی خانوادگی، ضبط‌شده با دوربین هندی‌کم"
    }
   }
  },
