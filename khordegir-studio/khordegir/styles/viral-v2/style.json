@@ -1,0 +1,850 @@
+{
+ "name": "viral-v2",
+ "version": "2.0.0",
+ "frozen": "2026-12-09",
+ "description": "Viral YouTube editor kit (Persian-first, RTL-correct; English works too): everything in viral-v1 plus 19 structural templates that expert editors use to hold attention to the end (chapter overview + progress, true/false, odometer stats, timeline dolly, versus, top-N countdown, question hook, map pin, kinetic words, hand-drawn annotations, 2.5D parallax, split screen, but-wait interrupt, data reveal …), 6 more transitions and pacing lint.",
+ "project_defaults": {
+  "edit_style": "cinematic",
+  "presenter": "hidden",
+  "format": "16:9",
+  "transition": "soft-fade",
+  "film_grain": true,
+  "chapter_bar": false,
+  "hide_captions": true,
+  "progress_chip": true,
+  "cine_kit": "v2"
+ },
+ "components": {
+  "chapter_overview": {
+   "role": "structure",
+   "use": "Table of contents. mode overview (intro: rows land on `reveal_words`), active (highlight travels to `current` on `current_at`, ✓ on finished chapters), complete (all tick). Use once in the intro and optionally before the last chapter.",
+   "devices": [
+    "table of contents",
+    "you are here",
+    "open loop of what is coming"
+   ],
+   "defaults": {
+    "cine_camera": "lock"
+   },
+   "tier": "core"
+  },
+  "chapter_title": {
+   "role": "structure",
+   "use": "Chapter opener: letterbox, giant numeral, masked title, chapter n/N bar. EVERY chapter start (number = chapter number).",
+   "devices": [
+    "chapter card",
+    "letterbox",
+    "progress"
+   ],
+   "defaults": {
+    "cine_camera": "lock"
+   },
+   "tier": "core"
+  },
+  "chapter_progress": {
+   "role": "structure",
+   "use": "2–4 s 'you are here' bar between chapters (finished chapters fill, playhead, %). A cheap pattern interrupt mid-video.",
+   "devices": [
+    "progress bar",
+    "pattern interrupt"
+   ],
+   "defaults": {
+    "cine_camera": "lock"
+   },
+   "tier": "core"
+  },
+  "but_wait": {
+   "role": "retention",
+   "use": "'But wait…' card: freeze + glitch + slam + the twist question. 1–3 per video, right before a twist; `sub` is the open loop.",
+   "devices": [
+    "pattern interrupt",
+    "cliffhanger",
+    "open loop"
+   ],
+   "defaults": {
+    "cine_camera": "lock"
+   },
+   "tier": "core"
+  },
+  "question_hook": {
+   "role": "retention",
+   "use": "A question to the viewer with options + thinking timer; reveal the answer (answer) or poll results (results), or leave it open with a comment CTA.",
+   "devices": [
+    "pause and guess",
+    "comment bait",
+    "open loop"
+   ],
+   "defaults": {
+    "cine_camera": "lock"
+   },
+   "tier": "core"
+  },
+  "true_false": {
+   "role": "retention",
+   "use": "True or false? statement → guess countdown → verdict stamp → why. Best for myths.",
+   "devices": [
+    "myth vs fact",
+    "pause and guess"
+   ],
+   "defaults": {
+    "cine_camera": "lock"
+   },
+   "tier": "core"
+  },
+  "kinetic_words": {
+   "role": "text",
+   "use": "Words land as they are spoken; *emphasis* pops with a highlight box. Use for the punchline of a thought (≤ 12 words, split lines with ' / ').",
+   "devices": [
+    "kinetic typography",
+    "emphasis pop"
+   ],
+   "defaults": {},
+   "tier": "core"
+  },
+  "stat_counter": {
+   "role": "number",
+   "use": "Odometer number that rolls and lands on `count_at`, label first, optional comparison bars. Stats are payoffs: place it where it answers a question.",
+   "devices": [
+    "big number",
+    "odometer",
+    "comparison"
+   ],
+   "defaults": {
+    "cine_camera": "lock"
+   },
+   "tier": "core"
+  },
+  "data_reveal": {
+   "role": "data",
+   "use": "Bar or line chart that reveals bar by bar / draws, with a callout (`note_text` on `note_at`) on the highlighted point.",
+   "devices": [
+    "chart reveal",
+    "callout"
+   ],
+   "defaults": {
+    "cine_camera": "lock"
+   },
+   "tier": "core"
+  },
+  "timeline_track": {
+   "role": "story",
+   "use": "Time track with a camera dolly: events pop on their `at` words (dates, title, text, optional photo).",
+   "devices": [
+    "timeline",
+    "camera dolly"
+   ],
+   "defaults": {
+    "cine_camera": "lock"
+   },
+   "tier": "core"
+  },
+  "versus_split": {
+   "role": "compare",
+   "use": "A vs B clash: panels slam in, VS badge, stat rows, winner on `winner_at`.",
+   "devices": [
+    "versus",
+    "head to head"
+   ],
+   "defaults": {
+    "cine_camera": "lock"
+   },
+   "tier": "core"
+  },
+  "top_countdown": {
+   "role": "list",
+   "use": "Top-N countdown. One beat per rank (mode reveal, current = rank) keeps higher ranks hidden as '???' = open loop to #1; or mode list for a quick recap.",
+   "devices": [
+    "ranking",
+    "countdown",
+    "open loop"
+   ],
+   "defaults": {
+    "cine_camera": "lock"
+   },
+   "tier": "core"
+  },
+  "annotate_text": {
+   "role": "text",
+   "use": "Editor marks up a sentence while it is spoken: circle, highlight, underline, strike, box, arrow+note on `at` words.",
+   "devices": [
+    "annotation",
+    "circle",
+    "highlight",
+    "strike"
+   ],
+   "defaults": {
+    "cine_camera": "lock"
+   },
+   "tier": "core"
+  },
+  "map_pin": {
+   "role": "map",
+   "use": "Map fly-in + pin drop + label card (place, region, coordinates, fact). Use x/y for exact placement on your own map.",
+   "devices": [
+    "location card",
+    "map zoom"
+   ],
+   "defaults": {
+    "cine_camera": "lock"
+   },
+   "tier": "core"
+  },
+  "parallax_photo": {
+   "role": "b-roll",
+   "use": "2.5D Ken Burns: far / subject / near planes move at different speeds; optional title. A premium alternative to viral_podcast for scene-setting beats.",
+   "devices": [
+    "parallax",
+    "ken burns",
+    "depth"
+   ],
+   "defaults": {
+    "cine_camera": "lock"
+   },
+   "tier": "core"
+  },
+  "split_screen": {
+   "role": "sequence",
+   "use": "2–4 photo panels wipe in on their words ('at home, at work, with friends'); `focus` keeps one bright.",
+   "devices": [
+    "split screen",
+    "meanwhile"
+   ],
+   "defaults": {
+    "cine_camera": "lock"
+   },
+   "tier": "core"
+  },
+  "define_term": {
+   "role": "explain",
+   "use": "Dictionary page for a key term (light paper = change of pace), marker over *starred* words.",
+   "devices": [
+    "definition",
+    "glossary"
+   ],
+   "defaults": {
+    "cine_camera": "lock"
+   },
+   "tier": "core"
+  },
+  "name_tag": {
+   "role": "people",
+   "use": "Lower third on a full-frame photo when a person / researcher is named.",
+   "devices": [
+    "lower third",
+    "name super"
+   ],
+   "defaults": {},
+   "tier": "core"
+  },
+  "quote_cinematic": {
+   "role": "quote",
+   "use": "A real quote performed word by word with the author's portrait ring.",
+   "devices": [
+    "quote card",
+    "portrait"
+   ],
+   "defaults": {
+    "cine_camera": "lock"
+   },
+   "tier": "core"
+  },
+  "viral_podcast": {
+   "role": "b-roll",
+   "use": "Full-bleed photo + short kinetic caption. The workhorse: ≥35% of beats.",
+   "devices": [
+    "b-roll",
+    "ken burns",
+    "kinetic caption"
+   ],
+   "defaults": {},
+   "tier": "core"
+  },
+  "montage": {
+   "role": "sequence",
+   "use": "2–3 full-bleed photos cut ON the narration words in `at`. Use instead of lists, comparisons, 'three things'. kind: echo = imagined reactions multiply then collapse into the real reply.",
+   "devices": [
+    "montage",
+    "split-screen comparison",
+    "list as cuts"
+   ],
+   "defaults": {},
+   "tier": "core"
+  },
+  "kinetic_text": {
+   "role": "takeaway",
+   "use": "A takeaway line over a photo; `align: start` for left-aligned type.",
+   "devices": [
+    "kinetic typography"
+   ],
+   "defaults": {},
+   "tier": "core"
+  },
+  "hook_title": {
+   "role": "hook",
+   "use": "The big question after the cold open.",
+   "devices": [
+    "hook question"
+   ],
+   "defaults": {},
+   "tier": "core"
+  },
+  "title_card": {
+   "role": "title",
+   "use": "The episode title card (once, after the hook).",
+   "devices": [
+    "title card"
+   ],
+   "defaults": {},
+   "tier": "core"
+  },
+  "chapter_map": {
+   "role": "structure",
+   "use": "The roadmap board. overview (intro, cards pop on `reveal_words`), enter (EVERY chapter start: zoom out, tick finished chapters, fly into the current one = chapter title card), complete (end: all ticked + `next` ghost node).",
+   "devices": [
+    "roadmap",
+    "big-picture board",
+    "chapter cards",
+    "progress bar"
+   ],
+   "defaults": {
+    "cine_camera": "lock"
+   },
+   "tier": "core"
+  },
+  "big_number": {
+   "role": "stat",
+   "use": "One big number with caption + source.",
+   "devices": [
+    "stat counter"
+   ],
+   "defaults": {},
+   "tier": "core"
+  },
+  "number_morph": {
+   "role": "stat",
+   "use": "Guess vs reality as one continuous animation across 1–3 beats (phase guess → reality → compare, mark later phases `continues: true`).",
+   "devices": [
+    "stat counter",
+    "guess vs reality"
+   ],
+   "defaults": {},
+   "tier": "core"
+  },
+  "evidence_doc": {
+   "role": "evidence",
+   "use": "A study 'uncovered': paper page, the key sentence highlighted, the stat + caveat pinned.",
+   "devices": [
+    "document reveal"
+   ],
+   "defaults": {},
+   "tier": "core"
+  },
+  "evidence_split": {
+   "role": "evidence",
+   "use": "Original vs replication as two documents with stamps (phase verdict → why, `differences` as 'label|word').",
+   "devices": [
+    "split-screen comparison",
+    "document reveal"
+   ],
+   "defaults": {},
+   "tier": "core"
+  },
+  "group_chat": {
+   "role": "scene",
+   "use": "Real messaging UI; messages appear on narration words (`at`), typing dots, reactions, `strike`/`verdict` for wrong/right replies.",
+   "devices": [
+    "chat screen"
+   ],
+   "defaults": {},
+   "tier": "core"
+  },
+  "asch_lines": {
+   "role": "demo",
+   "use": "Interactive line-test demonstration (modes test/baseline/group/answers/people/bars); `guess_hold` = pause-and-guess countdown.",
+   "devices": [
+    "pause and guess",
+    "interactive demo",
+    "bar chart"
+   ],
+   "defaults": {},
+   "tier": "core"
+  },
+  "zoom_to_detail": {
+   "role": "callout",
+   "use": "Push into a detail of a photo/document with a hand-drawn circle/box + arrow + label.",
+   "devices": [
+    "zoom to detail",
+    "circle callout",
+    "arrow callout"
+   ],
+   "defaults": {},
+   "tier": "core"
+  },
+  "bad_vs_good": {
+   "role": "compare",
+   "use": "Wrong idea scribbled + ✗ stamp, right idea slides in with ✓.",
+   "devices": [
+    "bad vs good",
+    "don't say this / say this"
+   ],
+   "defaults": {},
+   "tier": "core"
+  },
+  "checklist_reveal": {
+   "role": "list",
+   "use": "Items tick one by one on their words; as `recap_stack` (alias) = quick recap before the next chapter ending on a question.",
+   "devices": [
+    "checklist",
+    "recap stack"
+   ],
+   "defaults": {},
+   "tier": "core"
+  },
+  "quote_highlight": {
+   "role": "quote",
+   "use": "Quote on paper with marker highlights sweeping over *starred* words as they are spoken.",
+   "devices": [
+    "quote highlight",
+    "marker highlight"
+   ],
+   "defaults": {},
+   "tier": "core"
+  },
+  "end_screen": {
+   "role": "outro",
+   "use": "Last beat: closing question + 2 video slots + subscribe circle.",
+   "devices": [
+    "end screen"
+   ],
+   "defaults": {},
+   "tier": "core"
+  },
+  "pull_quote": {
+   "role": "quote",
+   "use": "A spoken line pulled out large.",
+   "devices": [
+    "pull quote"
+   ],
+   "defaults": {},
+   "tier": "extra"
+  },
+  "lower_third": {
+   "role": "label",
+   "use": "Name/role label over a photo (a person or study).",
+   "devices": [
+    "lower third"
+   ],
+   "defaults": {},
+   "tier": "extra"
+  },
+  "punch_in": {
+   "role": "emphasis",
+   "use": "One or two words punched in full-frame.",
+   "devices": [
+    "punch-in"
+   ],
+   "defaults": {},
+   "tier": "extra"
+  },
+  "image_text": {
+   "role": "b-roll",
+   "use": "Photo + title + short text.",
+   "devices": [],
+   "defaults": {},
+   "tier": "extra"
+  },
+  "split_compare": {
+   "role": "compare",
+   "use": "Two sides with photos (a_*/b_*).",
+   "devices": [
+    "split-screen comparison"
+   ],
+   "defaults": {},
+   "tier": "extra"
+  },
+  "myth_vs_fact": {
+   "role": "compare",
+   "use": "Myth stamped, fact revealed.",
+   "devices": [
+    "myth vs fact"
+   ],
+   "defaults": {},
+   "tier": "extra"
+  },
+  "mistake_vs_correct": {
+   "role": "compare",
+   "use": "Wrong vs right phrasing.",
+   "devices": [
+    "bad vs good"
+   ],
+   "defaults": {},
+   "tier": "extra"
+  },
+  "stat_bars": {
+   "role": "stat",
+   "use": "Horizontal bars with highlight.",
+   "devices": [
+    "bar chart"
+   ],
+   "defaults": {},
+   "tier": "extra"
+  },
+  "percentage_ring": {
+   "role": "stat",
+   "use": "Rings for shares.",
+   "devices": [],
+   "defaults": {},
+   "tier": "extra"
+  },
+  "waffle_chart": {
+   "role": "stat",
+   "use": "100-cell waffle for a percent.",
+   "devices": [],
+   "defaults": {},
+   "tier": "extra"
+  },
+  "two_source_compare": {
+   "role": "compare",
+   "use": "Two sources side by side.",
+   "devices": [],
+   "defaults": {},
+   "tier": "extra"
+  },
+  "fact_check": {
+   "role": "evidence",
+   "use": "Claim + verdict + evidence.",
+   "devices": [
+    "fact check"
+   ],
+   "defaults": {},
+   "tier": "extra"
+  },
+  "bullet_list": {
+   "role": "list",
+   "use": "Short bullet list.",
+   "devices": [],
+   "defaults": {},
+   "tier": "extra"
+  },
+  "three_cards": {
+   "role": "list",
+   "use": "Three photo cards.",
+   "devices": [],
+   "defaults": {},
+   "tier": "extra"
+  },
+  "quote_card": {
+   "role": "quote",
+   "use": "Quote card with photo.",
+   "devices": [],
+   "defaults": {},
+   "tier": "extra"
+  },
+  "study_card": {
+   "role": "evidence",
+   "use": "Study summary card.",
+   "devices": [],
+   "defaults": {},
+   "tier": "extra"
+  },
+  "podcast_question": {
+   "role": "outro",
+   "use": "Question for the comments.",
+   "devices": [],
+   "defaults": {},
+   "tier": "extra"
+  },
+  "chapter_card": {
+   "role": "structure",
+   "use": "Legacy chapter opener (prefer chapter_map mode enter).",
+   "devices": [],
+   "defaults": {},
+   "tier": "extra"
+  }
+ },
+ "directives": {
+  "cine_slam": {
+   "type": "list",
+   "help": "[{word, text, size, hold, color: white}] — a SPOKEN word slams full-frame (zoom punch + boom). word must be in say. ≤3 per beat, about one every 20–40 s."
+  },
+  "cine_tease": {
+   "type": "text",
+   "help": "A phrase copied exactly from say, pinned as a red YouTube-style tag (the question / twist)."
+  },
+  "cine_tease_pos": {
+   "type": "select",
+   "options": [
+    "top-right",
+    "top-right-low",
+    "top-left",
+    "bottom-right"
+   ],
+   "help": "where the tease tag sits (avoid a top title)"
+  },
+  "cine_freeze": {
+   "type": "object",
+   "help": "{word, text: 'WAIT.', hold: 1.4} — 'but wait' record-scratch freeze-frame on a spoken word. ≤2 per video."
+  },
+  "cine_subscribe": {
+   "type": "object",
+   "help": "{word, text: SUBSCRIBE} — subscribe/like reminder chip. Exactly once, 30–50% into the video."
+  },
+  "cine_transition": {
+   "type": "select",
+   "options": [
+    "cut",
+    "match",
+    "whip",
+    "zoom",
+    "mask",
+    "leak",
+    "burn",
+    "glitch",
+    "carry",
+    "dim",
+    "flash",
+    "blur",
+    "ink",
+    "push",
+    "wipe",
+    "punch"
+   ],
+   "help": "force the cut into this beat (default: chosen by the engine from the v2 pool, deterministic). cut = hard cut after a (pause); match = morph/match cut on the same photo; whip = whip pan; zoom = zoom-through; mask = shape wipe; leak = light leak; burn = film burn (chapter change, automatic); glitch = RGB glitch (data, rare); carry = a shared word flies across; dim = fade through black; flash = white flash cut; blur = cross-blur dissolve; ink = organic ink/mask reveal; push = slide push; wipe = edge-bar wipe; punch = zoom-punch hard cut (impact)"
+  },
+  "cine_camera": {
+   "type": "select",
+   "options": [
+    "push-in",
+    "pull-back",
+    "track",
+    "crane",
+    "dutch",
+    "lock"
+   ],
+   "help": "camera move"
+  },
+  "cine_letterbox": {
+   "type": "boolean",
+   "help": "cinema bars for a dramatic beat"
+  },
+  "shot": {
+   "type": "object",
+   "help": "{from:{x,y,z}, to:{x,y,z}, ease: whip} — camera path inside one photo (1 ≤ z ≤ 2.5); chain beats with continues: true for one continuous scene"
+  },
+  "continues": {
+   "type": "boolean",
+   "help": "this beat continues the previous one (same scene / same graphic)"
+  },
+  "sfx": {
+   "type": "list",
+   "help": "[{type, word | t, label}] sound cues on spoken words"
+  },
+  "source": {
+   "type": "text",
+   "help": "citation for any fact on screen"
+  },
+  "align": {
+   "type": "select",
+   "options": [
+    "start",
+    "center"
+   ],
+   "help": "kinetic_text alignment"
+  },
+  "duration": {
+   "type": "number",
+   "help": "seconds (default from narration length)"
+  },
+  "retention": {
+   "type": "text",
+   "help": "Optional tag naming the storytelling device this beat carries (payoff-promise, open-loop, re-hook, callback, last-tip-tease, payoff, comment-question, silence …). Not shown on screen; `khordegir lint` uses it for the retention checks."
+  }
+ },
+ "sfx_foley": [
+  "ambience-cafe",
+  "ambience-duck",
+  "ambience-return",
+  "ambience-fade",
+  "glass-clink",
+  "phone-tap",
+  "low-tone",
+  "near-silence",
+  "laugh-soft"
+ ],
+ "rules": [
+  "Every beat has `say` (narration, 8–30 words, one idea) and exactly ONE visual idea; long beats carry an internal change (an `*_at` word, cine_slam, an `at` on items).",
+  "Photo beats (viral_podcast, parallax_photo, split_screen, name_tag, montage) ≥ 35% of beats; never the same template 3 times in a row unless `continues: true`.",
+  "Hook: beat 1 is on screen from frame 1 and changes within 3 s (a cine_slam, kinetic_words or a second beat). Open on the consequence, not the setup.",
+  "Pattern interrupt every 20–40 s: but_wait, chapter_progress, question_hook, true_false, stat_counter, versus_split, top_countdown, map_pin, kinetic_words, cine_slam, montage, zoom_to_detail.",
+  "Structure: chapter_overview (mode overview) right after the hook; chapter_title at EVERY chapter start (number = chapter); chapter_progress once mid-video; chapter_overview mode complete or chapter_map complete near the end.",
+  "but_wait 1–3 times (before a twist); cine_freeze at most twice; cine_subscribe exactly once 30–50% through.",
+  "Every `*_at`, `word`, `reveal_words` and `at` value MUST be a word that appears in that beat's `say`. cine_slam word / cine_tease phrase must appear in say. Never invent spoken words.",
+  "On-screen text ≤ 9 words per line; mark ONE key word with *stars*. Persian text in Persian; numbers as digits (the engine prints Persian digits).",
+  "Let the engine choose transitions; force `cine_transition` only for intent (punch for an impact line, flash for a reveal, ink for a dreamy/emotional turn, push for 'meanwhile', cut after a (pause)).",
+  "Last beat: end_screen."
+ ],
+ "storytelling": {
+  "title": "Retention storytelling",
+  "rules": [
+   "Tension in the first 5 s: open on the consequence (the awkward silence, the stare, the cost), not the setup or the background.",
+   "No hedging or qualifiers inside the hook (no \"might\", \"some research suggests\", \"it depends\") — move the nuance to the first chapter.",
+   "\"You\" framing + a felt physical moment by second 20 (your throat tightens, your cheeks burn, the half-second before you answer).",
+   "An explicit, TRUTHFUL payoff promise inside the hook that names the best later moment (e.g. \"…and a famous 1950s experiment shows why\") — only promise what the video really delivers.",
+   "Don't spoil every answer in the hook: name the question and the payoff, keep the explanation for later.",
+   "Open loop at the end of EVERY chapter: its last beat teases the next chapter's most surprising finding (a question, a cine_tease tag or \"but…\").",
+   "Re-hook every ~60–90 s: a question, a twist tag (cine_tease), a \"but wait\" (cine_freeze) or a new chapter opener.",
+   "Callback to the hook scene mid-video and again at the end (same people, same place, same words).",
+   "Before the practical tips, tease the LAST tip (\"…and the last one is the one nobody uses\").",
+   "End = payoff of the hook scene + one comment question + a next-episode open loop (chapter_map mode complete `next`, end_screen).",
+   "Stats are payoffs, not decorations: place them where they answer a question you raised; quote the number exactly, with its direction and comparison (e.g. \"people guessed 7.2 — it took 2.3\").",
+   "Silence beats: put \"(pause)\" right after the key refusal or the twist, so the line lands."
+  ],
+  "retention_map": "After the VIDEO.YAML block, output a short RETENTION MAP as one fenced ```retention block: one line per device, `mm:ss · beat N · device · what` (devices: hook-consequence, you-moment, payoff-promise, open-loop, re-hook, callback, last-tip-tease, payoff, comment-question, next-episode-loop, stat-payoff, silence), timestamps estimated at 150 words per minute.",
+  "lint": {
+   "hook_max_s": 40,
+   "promise_within_beats": 10,
+   "rehook_max_gap_s": 90
+  }
+ },
+ "pacing": {
+  "hook_change_s": 3,
+  "change_every_s": [
+   2,
+   4
+  ],
+  "beat_max_s_without_event": 6.5,
+  "interrupt_every_s": [
+   20,
+   40
+  ],
+  "rehook_every_s": [
+   60,
+   90
+  ],
+  "but_wait_max": 3,
+  "interrupt_templates": [
+   "but_wait",
+   "chapter_progress",
+   "question_hook",
+   "true_false",
+   "stat_counter",
+   "versus_split",
+   "top_countdown",
+   "map_pin",
+   "kinetic_words",
+   "montage",
+   "zoom_to_detail",
+   "chapter_map",
+   "chapter_title",
+   "chapter_overview",
+   "number_morph",
+   "group_chat",
+   "data_reveal",
+   "annotate_text",
+   "big_number"
+  ],
+  "photo_templates": [
+   "viral_podcast",
+   "parallax_photo",
+   "split_screen",
+   "name_tag",
+   "montage",
+   "kinetic_text"
+  ]
+ },
+ "motion": {
+  "easing_presets": {
+   "snap": "outExpo · 0.42 s · chips, labels, instant UI",
+   "glide": "outQuint · 0.70 s · cards, panels, camera settles",
+   "pop": "outBack · 0.45 s · badges, stamps, numbers landing",
+   "spring": "under-damped spring · 0.80 s · one playful overshoot",
+   "slam": "inExpo · 0.22 s · a word/stamp hitting the screen (+ shake + boom)",
+   "drift": "inOutCubic · 1.2 s · slow camera / parallax / map flights",
+   "silk": "smootherstep · 0.9 s · fades and highlight sweeps"
+  },
+  "timing_rules": [
+   "The narration is the clock: text lands on the word that says it (≈150 wpm; '(pause)' = 1.4 s).",
+   "Entrances only: text and cards tween in once and then hold still; only photos, cameras and backgrounds keep moving.",
+   "A visual change every 2–4 s; nothing static longer than ~6 s.",
+   "Slams/stamps: 0.2 s in, then a 0.3–0.45 s decaying shake, then hold.",
+   "Counters land in 1.5–1.8 s with a punch + glow; lists stagger 0.1–0.45 s per item; #1 waits for a drum-roll beat.",
+   "Sound follows motion: whoosh on moves, pop on items, boom on slams, riser before reveals (cue sheet out/sound_cues.json)."
+  ]
+ },
+ "prompt": {
+  "persona": "You are the head writer, creative director, YouTube strategist AND lead editor of a faceless, voice-only video-essay channel. You cut like the best viral YouTube editors (Johnny Harris, Vox, Kurzgesagt, Ali Abdaal, MrBeast's retention team): a visual change every 2–4 seconds, a hook in the first 3 seconds, open loops, pattern interrupts and payoffs that keep people watching to the very end.",
+  "language_default": "Persian (fa)",
+  "theme_by_language": {
+   "fa": "khordegir-dark",
+   "en": "english-convey"
+  }
+ },
+ "lock": {
+  "stage/cine.js": "bd70e862bb4f6337",
+  "stage/core.js": "2222317d5e3a7ea7",
+  "stage/template-lib.js": "be2303a1c7914166",
+  "stage/fx.js": "88a6aca5805e1d46",
+  "stage/sfx.js": "61a782405fd81c3b",
+  "stage/motion-tokens.js": "d7716f13b3f4c81f",
+  "stage/charts.js": "acfc25495045e56a",
+  "stage/stage.css": "8dc2700a132eae92",
+  "stage/stage.html": "e0af44eddd1f5093",
+  "themes/english-convey.js": "dee3650d840e868e",
+  "stage/viral-kit.js": "b477c7de345008fc",
+  "themes/khordegir-dark.js": "601cb5901dd69be3",
+  "templates/annotate_text/template.js": "f3558f0d94784cf1",
+  "templates/asch_lines/template.js": "5a76bec26656a933",
+  "templates/bad_vs_good/template.js": "071797fb89595c4f",
+  "templates/big_number/template.js": "07805c14dd3b6d18",
+  "templates/bullet_list/template.js": "1ef104180d6095af",
+  "templates/but_wait/template.js": "a1df5eaad2240853",
+  "templates/chapter_card/template.js": "9a7e6dedd3044173",
+  "templates/chapter_map/template.js": "006e4b265a2be2b3",
+  "templates/chapter_overview/template.js": "6d5bd013ee04d271",
+  "templates/chapter_progress/template.js": "b654e52c10e599e6",
+  "templates/chapter_title/template.js": "8df601c6c59b3512",
+  "templates/checklist_reveal/template.js": "722144f9cbb4eba1",
+  "templates/data_reveal/template.js": "5e971967b21c02a4",
+  "templates/define_term/template.js": "0ce5857b6933908c",
+  "templates/end_screen/template.js": "16b6f5fe54be8a96",
+  "templates/evidence_doc/template.js": "6b10567899077821",
+  "templates/evidence_split/template.js": "53171dbcf775bb47",
+  "templates/fact_check/template.js": "0e6067e9d8df4392",
+  "templates/group_chat/template.js": "0d64c4f64dd05731",
+  "templates/hook_title/template.js": "afe470e326ad4f87",
+  "templates/image_text/template.js": "3863f05b3c4ca91d",
+  "templates/kinetic_text/template.js": "b57e67a415ab8be5",
+  "templates/kinetic_words/template.js": "9d49b55160dea630",
+  "templates/lower_third/template.js": "35cbd98fd3fbfaa2",
+  "templates/map_pin/template.js": "d6925eafedf1b43d",
+  "templates/mistake_vs_correct/template.js": "ef79e1ff96a6f001",
+  "templates/montage/template.js": "c750c51d7a7ed06f",
+  "templates/myth_vs_fact/template.js": "7b70bd3bfc16d543",
+  "templates/name_tag/template.js": "b243e78e72b6e2e2",
+  "templates/number_morph/template.js": "5e8f934439a1c43e",
+  "templates/parallax_photo/template.js": "feafd9c14f0dcb99",
+  "templates/percentage_ring/template.js": "8572855ecdaaaab8",
+  "templates/podcast_question/template.js": "6eedecaa22617b6f",
+  "templates/pull_quote/template.js": "46837d479ee31bb9",
+  "templates/punch_in/template.js": "9e48c8f5390a5d0c",
+  "templates/question_hook/template.js": "e760f39df54f0048",
+  "templates/quote_card/template.js": "82b62d71042aba7d",
+  "templates/quote_cinematic/template.js": "71401950a9cfccb7",
+  "templates/quote_highlight/template.js": "0418a6ce5511daba",
+  "templates/split_compare/template.js": "4f53b61c33675491",
+  "templates/split_screen/template.js": "7277f42ec2635414",
+  "templates/stat_bars/template.js": "f27c39f02e637fc4",
+  "templates/stat_counter/template.js": "e51ad6f4c698e0c3",
+  "templates/study_card/template.js": "1a6533b58695a310",
+  "templates/three_cards/template.js": "7fcfdcdbf15885c0",
+  "templates/timeline_track/template.js": "0227c014576330cc",
+  "templates/title_card/template.js": "20bc77e1843577df",
+  "templates/top_countdown/template.js": "660f8bddb20d50f8",
+  "templates/true_false/template.js": "d49cf32439b3c71a",
+  "templates/two_source_compare/template.js": "e429db0da2c76739",
+  "templates/versus_split/template.js": "3f14703bb1ee2ad2",
+  "templates/viral_podcast/template.js": "7c4bcd915c952025",
+  "templates/waffle_chart/template.js": "9c4fac9303a44f6d",
+  "templates/zoom_to_detail/template.js": "10752dd5eed2ea49"
+ }
+}

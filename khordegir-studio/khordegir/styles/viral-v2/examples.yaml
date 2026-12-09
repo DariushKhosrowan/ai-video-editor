@@ -1,0 +1,69 @@
+# Worked example — the opening hook + the first chapter of a Persian deck in style viral-v2
+# («چرا گفتن «نه» این‌قدر سخت است؟»). Copy the SHAPE (template choice, *_at words, pacing), not the content.
+- template: viral_podcast              # 0–3 s: open on the consequence, picture moves from frame 1
+  act: 1
+  chapter_title: قلاب
+  say: چهار دوست دور یک میز. یکی آرام می‌گوید «نه». و میز ساکت می‌شود.
+  photo: img/b001-cafe-table.jpg
+  text: یک «نه». و *سکوت*.
+  shot: {from: {x: 47, y: 82, z: 2.1}, to: {x: 50, y: 50, z: 1.0}}
+  cine_slam: [{word: ساکت, text: سکوت.}]
+  sfx: [{type: glass-clink, word: میز}]
+- template: kinetic_words              # 3–7 s: the felt moment, word by word
+  act: 1
+  chapter_title: قلاب
+  say: گلویت خشک می‌شود. گونه‌هایت داغ. فقط یک کلمه بود.
+  text: گلویت *خشک* / فقط *یک کلمه* بود
+  image: img/b001-cafe-table.jpg
+  cine_transition: punch
+- template: question_hook              # 7–15 s: the question + a truthful payoff promise (open loop)
+  act: 1
+  chapter_title: قلاب
+  say: چرا یک «نه» ساده این‌قدر سنگین است؟ تا آخر ویدیو، با یک آزمایش معروف از دههٔ پنجاه، جوابش را می‌بینی.
+  retention: payoff-promise
+  question: چرا یک «نه» ساده این‌قدر *سنگین* است؟
+  cta: تا آخر ببین ↓
+  guess_seconds: 0
+- template: chapter_overview           # the roadmap: rows land on the words that name them
+  act: 1
+  chapter_title: قلاب
+  say: سه نیرو پشت این مکث است. ترس در ذهن خودت، قضاوت خاموش، و فشار گروه.
+  mode: overview
+  title: نقشهٔ *راه*
+  reveal_words: [ترس, قضاوت, فشار]
+  chapters: [{title: ترس در ذهن خودت}, {title: قضاوت خاموش}, {title: فشار گروه}]
+- template: chapter_title              # EVERY chapter start
+  act: 2
+  chapter_title: ترس در ذهن خودت
+  say: نیروی اول. ترسی که قبل از اینکه کسی چیزی بگوید، در ذهن خودت ساخته می‌شود.
+  number: 1
+  title: ترس در *ذهن خودت*
+  subtitle: قبل از اینکه کسی واکنش نشان بدهد، تو آن را حس کرده‌ای.
+  image: img/b005-rainy-window.jpg
+- template: true_false                 # pattern interrupt + pause-and-guess
+  act: 2
+  chapter_title: ترس در ذهن خودت
+  say: درست یا غلط؟ مردم معمولاً از «نه» شنیدن کمتر از نه گفتن می‌ترسند. سه، دو، یک… غلط.
+  statement: مردم از «نه» *شنیدن* کمتر می‌ترسند تا از «نه» گفتن
+  verdict: "false"
+  verdict_at: غلط
+  explanation: هر دو طرف هزینهٔ «نه» را *بیش از واقع* تخمین می‌زنند.
+- template: stat_counter               # the stat is the payoff of a question
+  act: 2
+  chapter_title: ترس در ذهن خودت
+  say: مردم فکر می‌کردند برای یک «بله» باید از هفت نفر بپرسند. در واقع فقط دو و سه دهم نفر کافی بود.
+  value: "2.3"
+  label: نفر کافی بود تا یک «بله» بگیرند
+  compare_value: "7.2"
+  compare_label: حدس مردم
+  value_label: واقعیت
+  count_at: واقع
+  source: Flynn & Lake (2008), JPSP 95(1)
+- template: but_wait                   # the twist, before the chapter ends (open loop into chapter 2)
+  act: 2
+  chapter_title: ترس در ذهن خودت
+  say: اما صبر کن. اگر این‌قدر ساده است، پس چرا بعضی جمع‌ها هنوز یخ می‌زنند؟
+  sub: پس چرا بعضی جمع‌ها هنوز *یخ می‌زنند*؟
+  at: صبر
+  image: img/b001-cafe-table.jpg
+  retention: open-loop

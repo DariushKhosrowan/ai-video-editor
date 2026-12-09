@@ -34,13 +34,14 @@ def test_generated_files_are_in_sync():
     d = C.style_dir("viral-v1")
     assert json.loads((d / "catalog.json").read_text(encoding="utf-8")) == json.loads(json.dumps(cat)), "run: python3 -m khordegir catalog"
     assert json.loads((d / "video.schema.json").read_text(encoding="utf-8")) == json.loads(json.dumps(C.video_schema(cat)))
-    mp = (ROOT / "MASTER-PROMPT.md").read_text(encoding="utf-8")
-    assert mp == C.master_prompt("viral-v1"), "MASTER-PROMPT.md drifted: run python3 -m khordegir prompt"
+    # MASTER-PROMPT.md is now the viral-v2 prompt; the frozen v1 prompt lives in MASTER-PROMPT-viral-v1.md
+    mp = (ROOT / "MASTER-PROMPT-viral-v1.md").read_text(encoding="utf-8")
+    assert mp == C.master_prompt("viral-v1"), "MASTER-PROMPT-viral-v1.md drifted: run python3 -m khordegir prompt --style viral-v1"
     for n in NEW:
         assert f"`{n}`" in mp
     assert "REPAIR PROMPT" in mp and "style: viral-v1" in mp
     quest = (ROOT / "khordegir" / "live_ui" / "quest.html").read_text(encoding="utf-8")
-    assert "khordegir prompt" in quest and "chapter_map" in quest
+    assert "khordegir prompt" in quest and "chapter_map" in quest and "viral-v2" in quest
 
 
 def test_version_lock_holds():

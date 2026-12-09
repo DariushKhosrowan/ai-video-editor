@@ -29,8 +29,20 @@ COMMON_KEYS = frozenset({
     "cine_tease_pos", "cine_freeze", "cine_subscribe", "progress_chip",
     # retention storytelling tag (catalog.lint_retention; never rendered)
     "retention",
+    # viral-v2: opt-in to the v2 transition pool (style default), per-beat easing/pace hints for editors
+    "cine_kit",
 })
-CINE_TRANSITIONS = frozenset({"none", "cut", "match", "whip", "zoom", "mask", "leak", "burn", "glitch", "carry", "dim"})
+CINE_TRANSITIONS_V1 = frozenset({"none", "cut", "match", "whip", "zoom", "mask", "leak", "burn", "glitch", "carry", "dim"})
+# viral-v2 adds: flash (white flash cut), blur (cross-blur), ink (organic mask), push (slide push), wipe (edge-bar wipe),
+# punch (zoom punch). The style lint (catalog.lint_style) still limits a viral-v1 deck to the v1 list.
+CINE_TRANSITIONS = CINE_TRANSITIONS_V1 | frozenset({"flash", "blur", "ink", "push", "wipe", "punch"})
+_FA = "\u0600-\u06FF\u200c"
+
+
+def _nw(text: Any) -> str:
+    """Narration words for quote checks: lowercase Latin + Persian letters/digits (ی/ي, ک/ك folded)."""
+    t = str(text or "").lower().replace("’", "'").replace("ي", "ی").replace("ك", "ک")
+    return re.sub(r"[^a-z0-9'" + _FA + r" ]+", " ", t)
 
 VALID_LAYOUTS = frozenset({"SLIDE", "SCAM", "CAM"})
 IMAGE_KEYS = frozenset({"image", "src", "bg_image", "icon_image", "logo", "photo"})
@@ -335,17 +347,17 @@ def lint_video(video_dir: str | Path, pkg_root: Path | None = None) -> list[tupl
         if ctr is not None and str(ctr) not in CINE_TRANSITIONS:
             issues.append((idx, "ERROR", f"unknown cine_transition '{ctr}' (expected {', '.join(sorted(CINE_TRANSITIONS))})"))
         # on-screen retention text must quote the narration (never invent spoken words)
-        _say_n = re.sub(r"[^a-z0-9' ]+", " ", str(slide.get("say") or "").lower().replace("’", "'"))
+        _say_n = _nw(slide.get("say"))
         _say_w = set(_say_n.split())
         _sl = slide.get("cine_slam")
         for _x in (_sl if isinstance(_sl, list) else ([_sl] if _sl else [])):
             _w = (_x.get("word") if isinstance(_x, dict) else _x) or ""
-            _wn = re.sub(r"[^a-z0-9' ]+", " ", str(_w).lower().replace("’", "'")).strip()
+            _wn = _nw(_w).strip()
             if _wn and not all(any(sw == p or sw.startswith(p) for sw in _say_w) for p in _wn.split()):
                 issues.append((idx, "ERROR", f"cine_slam word '{_w}' is not in the narration (say)"))
         _te = slide.get("cine_tease")
         if _te:
-            _tn = " ".join(re.sub(r"[^a-z0-9' ]+", " ", str(_te).lower().replace("’", "'")).split())
+            _tn = " ".join(_nw(_te).split())
             if _tn not in " ".join(_say_n.split()):
                 issues.append((idx, "ERROR", f"cine_tease '{_te}' must be a phrase of the narration (say)"))
         shot = slide.get("shot")
