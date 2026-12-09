@@ -1,0 +1,66 @@
+{
+ "name": "red_circle",
+ "label": "Red circle + arrow callout on a photo (thumbnail-style, on the narration words)",
+ "aliases": [
+  "mrbeast_circle",
+  "circle_arrow",
+  "callout_photo",
+  "دایره_قرمز"
+ ],
+ "category": "photo",
+ "order": 65,
+ "version": 1,
+ "description": "دایره قرمز و فلش · The MrBeast / thumbnail callout: on each callout's word the camera nudges toward the spot, a thick red hand-drawn circle draws around it, a fat red arrow slams in from the open side (shake + boom) and a white outlined label lands at its tail. 1–3 callouts; coordinates in % of the frame.",
+ "fields": [
+  {
+   "key": "image",
+   "label": "photo",
+   "type": "image",
+   "required": true
+  },
+  {
+   "key": "callouts",
+   "label": "callouts [{x, y, r (radius, % of height), label, at, color red|yellow|green}]",
+   "type": "list",
+   "required": true,
+   "max_items": 3
+  },
+  {
+   "key": "title",
+   "label": "top caption (thumbnail type)",
+   "type": "text",
+   "editable": true,
+   "max_len": 40
+  },
+  {
+   "key": "zoom",
+   "label": "camera push per callout (0–0.2)",
+   "type": "number",
+   "min": 0,
+   "max": 0.2
+  }
+ ],
+ "example": {
+  "template": "red_circle",
+  "say": "به این میز نگاه کن. همه دارند می‌خندند، جز یک نفر. و لیوان دست نخورده را ببین.",
+  "image": "../assets/dinner-party-wine.jpg",
+  "title": "متوجه شدی؟",
+  "callouts": [
+   {
+    "x": 69,
+    "y": 36,
+    "r": 15,
+    "label": "جز یک نفر",
+    "at": "جز"
+   },
+   {
+    "x": 33,
+    "y": 73,
+    "r": 11,
+    "label": "دست نخورده!",
+    "at": "لیوان",
+    "color": "yellow"
+   }
+  ]
+ }
+}

@@ -6530,6 +6530,157 @@ window.TEMPLATE_INDEX = [
   }
  },
  {
+  "name": "social_post",
+  "js": "../templates/social_post/template.js",
+  "schema": {
+   "name": "social_post",
+   "label": "Social post (tweet / X card: words land on narration, metrics count up, heart pops)",
+   "aliases": [
+    "tweet",
+    "x_post",
+    "social-card",
+    "توییت"
+   ],
+   "category": "document",
+   "order": 61,
+   "version": 1,
+   "description": "پست شبکهٔ اجتماعی · A tweet/X/Threads post as on-screen evidence: the card rises, the post's words land as they are spoken, an optional photo wipes in, then replies / reposts / likes / views count up on `count_at` and the heart pops red. The card follows its own language (Persian post = RTL). Use when a real person's post IS the story.",
+   "fields": [
+    {
+     "key": "name",
+     "label": "display name",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "handle",
+     "label": "@handle",
+     "type": "text"
+    },
+    {
+     "key": "text",
+     "label": "post text (*key word*)",
+     "type": "textarea",
+     "required": true,
+     "editable": true,
+     "max_len": 280
+    },
+    {
+     "key": "avatar",
+     "label": "avatar photo (else initials)",
+     "type": "image"
+    },
+    {
+     "key": "verified",
+     "label": "verified badge",
+     "type": "select",
+     "options": [
+      [
+       "true",
+       "yes"
+      ],
+      [
+       "false",
+       "no"
+      ]
+     ],
+     "default": "true"
+    },
+    {
+     "key": "date",
+     "label": "date / time",
+     "type": "text"
+    },
+    {
+     "key": "image",
+     "label": "attached photo",
+     "type": "image"
+    },
+    {
+     "key": "replies",
+     "label": "replies (e.g. 1.2K)",
+     "type": "text"
+    },
+    {
+     "key": "reposts",
+     "label": "reposts",
+     "type": "text"
+    },
+    {
+     "key": "likes",
+     "label": "likes",
+     "type": "text"
+    },
+    {
+     "key": "views",
+     "label": "views",
+     "type": "text"
+    },
+    {
+     "key": "count_at",
+     "label": "word of say that starts the counters",
+     "type": "text"
+    },
+    {
+     "key": "skin",
+     "label": "skin",
+     "type": "select",
+     "options": [
+      [
+       "dark",
+       "dark"
+      ],
+      [
+       "light",
+       "light"
+      ]
+     ],
+     "default": "dark"
+    },
+    {
+     "key": "platform",
+     "label": "platform mark",
+     "type": "select",
+     "options": [
+      [
+       "x",
+       "X"
+      ],
+      [
+       "threads",
+       "Threads"
+      ],
+      [
+       "generic",
+       "generic"
+      ]
+     ],
+     "default": "x"
+    },
+    {
+     "key": "bg",
+     "label": "backdrop photo",
+     "type": "image"
+    }
+   ],
+   "example": {
+    "template": "social_post",
+    "say": "یک نفر فقط نوشت: امروز به رئیسم گفتم نه، و هیچ اتفاقی نیفتاد. در دو روز، چهل و دو هزار نفر لایکش کردند.",
+    "name": "سارا م.",
+    "handle": "sara_writes",
+    "date": "۲ آبان",
+    "text": "امروز به رئیسم گفتم *نه*. و هیچ اتفاقی نیفتاد.",
+    "replies": "1.8K",
+    "reposts": "9.6K",
+    "likes": "42K",
+    "views": "2.1M",
+    "count_at": "لایکش",
+    "bg": "../assets/office-desk-boundary.jpg"
+   }
+  }
+ },
+ {
   "name": "matrix_2x2",
   "js": "../templates/matrix_2x2/template.js",
   "schema": {
@@ -6608,6 +6759,111 @@ window.TEMPLATE_INDEX = [
   }
  },
  {
+  "name": "search_bar",
+  "js": "../templates/search_bar/template.js",
+  "schema": {
+   "name": "search_bar",
+   "label": "Search bar (query typed letter by letter, autocomplete, results page with a marked phrase)",
+   "aliases": [
+    "google_search",
+    "search",
+    "googling",
+    "جستجو"
+   ],
+   "category": "document",
+   "order": 62,
+   "version": 1,
+   "description": "نوار جستجو · 'Everyone was searching for it': a browser window, the query types in letter by letter with a caret, autocomplete suggestions drop (the `pick` one highlighted), then on `search_at` the page jumps to results — result count rolls, result cards rise, the `highlight` phrase gets a marker. Persian letters stay joined while typing.",
+   "fields": [
+    {
+     "key": "query",
+     "label": "query",
+     "type": "text",
+     "required": true,
+     "editable": true,
+     "max_len": 60
+    },
+    {
+     "key": "suggestions",
+     "label": "autocomplete suggestions (one per line)",
+     "type": "list",
+     "max_items": 5
+    },
+    {
+     "key": "pick",
+     "label": "which suggestion is chosen (1-based)",
+     "type": "number",
+     "min": 1,
+     "max": 5
+    },
+    {
+     "key": "results",
+     "label": "results [{title, url, snippet}]",
+     "type": "list",
+     "max_items": 3
+    },
+    {
+     "key": "highlight",
+     "label": "phrase of a snippet to mark",
+     "type": "text"
+    },
+    {
+     "key": "result_count",
+     "label": "number of results",
+     "type": "text"
+    },
+    {
+     "key": "brand",
+     "label": "wordmark (default Google)",
+     "type": "text"
+    },
+    {
+     "key": "type_at",
+     "label": "word of say that starts the typing",
+     "type": "text"
+    },
+    {
+     "key": "search_at",
+     "label": "word of say that runs the search",
+     "type": "text"
+    },
+    {
+     "key": "image",
+     "label": "backdrop photo",
+     "type": "image"
+    }
+   ],
+   "example": {
+    "template": "search_bar",
+    "say": "هر سال میلیون‌ها نفر همین را جستجو می‌کنند: چطور نه بگویم بدون اینکه ناراحت شوند؟ و جواب اول همیشه یک چیز است.",
+    "query": "چطور نه بگویم",
+    "suggestions": [
+     "چطور نه بگویم بدون اینکه ناراحت شوند",
+     "چطور نه بگویم به رئیس",
+     "چطور نه بگویم به خانواده"
+    ],
+    "pick": 1,
+    "result_count": "48200000",
+    "results": [
+     {
+      "title": "۵ راه برای نه گفتن، بدون احساس گناه",
+      "url": "www.psychologytoday.com › nein",
+      "snippet": "تحقیقات نشان می‌دهد ما واکنش منفی دیگران را بیش از واقعیت تخمین می‌زنیم؛ یک نه کوتاه و محترمانه کافی است."
+     },
+     {
+      "title": "چرا نه گفتن این‌قدر سخت است؟",
+      "url": "www.hbr.org › saying-no",
+      "snippet": "ترس از قضاوت، ریشهٔ بیشتر بله‌های ناخواسته است."
+     }
+    ],
+    "highlight": "بیش از واقعیت",
+    "type_at": "جستجو",
+    "search_at": "جواب",
+    "image": "../assets/office-desk-boundary.jpg"
+   }
+  }
+ },
+ {
   "name": "checklist_progressive",
   "js": "../templates/checklist_progressive/template.js",
   "schema": {
@@ -6659,6 +6915,220 @@ window.TEMPLATE_INDEX = [
      "پایان‌بندی هدفمند | هدایت بیننده به ویدیوی بعدی"
     ],
     "summary": "با تیک زدن همین ۵ مورد، کیفیت خروجی شما در سطح حرفه‌ای قرار می‌گیرد."
+   }
+  }
+ },
+ {
+  "name": "notification_stack",
+  "js": "../templates/notification_stack/template.js",
+  "schema": {
+   "name": "notification_stack",
+   "label": "Notification stack (lock screen fills with banners on their words, counter climbs)",
+   "aliases": [
+    "notifications",
+    "lock_screen",
+    "phone_notifications",
+    "نوتیفیکیشن"
+   ],
+   "category": "document",
+   "order": 63,
+   "version": 1,
+   "description": "اعلان‌های گوشی · A phone lock screen fills with notification banners, one per narration word: each drops in with a spring and pushes the older ones down, the phone buzzes; beside it a title and a red counter climbing to `count` (e.g. 37 unanswered messages). The 'pressure / overwhelm' device.",
+   "fields": [
+    {
+     "key": "items",
+     "label": "banners [{app, icon (emoji/letter), title, text, time, color, at}]",
+     "type": "list",
+     "required": true,
+     "max_items": 7
+    },
+    {
+     "key": "title",
+     "label": "side title",
+     "type": "text",
+     "editable": true,
+     "max_len": 60
+    },
+    {
+     "key": "count",
+     "label": "final counter value",
+     "type": "text"
+    },
+    {
+     "key": "count_label",
+     "label": "counter label",
+     "type": "text"
+    },
+    {
+     "key": "clock",
+     "label": "lock-screen time",
+     "type": "text",
+     "default": "9:41"
+    },
+    {
+     "key": "date",
+     "label": "lock-screen date",
+     "type": "text"
+    },
+    {
+     "key": "image",
+     "label": "wallpaper",
+     "type": "image"
+    },
+    {
+     "key": "side",
+     "label": "phone side",
+     "type": "select",
+     "options": [
+      [
+       "end",
+       "end (left in Persian)"
+      ],
+      [
+       "start",
+       "start"
+      ]
+     ],
+     "default": "end"
+    }
+   ],
+   "example": {
+    "template": "notification_stack",
+    "say": "اول مامان پیام داد. بعد گروه دوستان. بعد رئیس. و تا ظهر، سی و هفت پیام بی‌جواب داشتی.",
+    "title": "نمی‌توانی به همه *بله* بگویی",
+    "count": "37",
+    "count_label": "پیام بی‌جواب",
+    "clock": "11:58",
+    "date": "شنبه، ۲ آذر",
+    "image": "../assets/phone-group-chat.jpg",
+    "items": [
+     {
+      "app": "پیام‌ها",
+      "icon": "💬",
+      "title": "مامان",
+      "text": "امشب شام می‌آیی؟ همه هستند",
+      "time": "۹:۰۲",
+      "at": "مامان"
+     },
+     {
+      "app": "تلگرام",
+      "icon": "✈️",
+      "title": "گروه بچه‌ها",
+      "text": "جمعه کوه؟ تو که حتماً هستی 😅",
+      "time": "۹:۴۰",
+      "at": "گروه"
+     },
+     {
+      "app": "اسلک",
+      "icon": "#",
+      "title": "رئیس",
+      "text": "می‌شود این گزارش را تا عصر تمام کنی؟",
+      "time": "۱۰:۱۵",
+      "at": "رئیس"
+     },
+     {
+      "app": "واتس‌اپ",
+      "icon": "📞",
+      "title": "علی",
+      "text": "یک لطف کوچک دارم…",
+      "time": "۱۱:۳۰",
+      "at": "ظهر"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "comment_wall",
+  "js": "../templates/comment_wall/template.js",
+  "schema": {
+   "name": "comment_wall",
+   "label": "Comment wall (comments scroll, one lifts forward on its word, the rest blur)",
+   "aliases": [
+    "comments",
+    "youtube_comments",
+    "comment_highlight",
+    "کامنت‌ها"
+   ],
+   "category": "document",
+   "order": 64,
+   "version": 1,
+   "description": "دیوار کامنت‌ها · YouTube-style comments scroll up under a header whose count rolls; on `highlight_at` the scroll settles on ONE comment, which lifts forward (scale + accent outline, its like-count ticks up) while the rest dims and blurs. Use to quote the audience ('one of you wrote…') or show a crowd's reaction.",
+   "fields": [
+    {
+     "key": "comments",
+     "label": "comments [{user, text, likes, time, avatar}]",
+     "type": "list",
+     "required": true,
+     "max_items": 9
+    },
+    {
+     "key": "highlight",
+     "label": "comment to lift (1-based, default last)",
+     "type": "number",
+     "min": 1,
+     "max": 9
+    },
+    {
+     "key": "highlight_at",
+     "label": "word of say that lifts it",
+     "type": "text"
+    },
+    {
+     "key": "count",
+     "label": "comment count in the header",
+     "type": "text"
+    },
+    {
+     "key": "title",
+     "label": "header label",
+     "type": "text"
+    },
+    {
+     "key": "image",
+     "label": "backdrop photo",
+     "type": "image"
+    }
+   ],
+   "example": {
+    "template": "comment_wall",
+    "say": "زیر ویدیوی قبلی صدها نفر نوشتند که همین تجربه را دارند. اما یک کامنت بود که همه را ساکت کرد.",
+    "count": "1284",
+    "title": "نظر",
+    "highlight": 4,
+    "highlight_at": "کامنت",
+    "comments": [
+     {
+      "user": "@nima.k",
+      "time": "۲ روز پیش",
+      "text": "دقیقاً من! حتی برای یک قهوه هم نمی‌توانم نه بگویم 😅",
+      "likes": "312"
+     },
+     {
+      "user": "@leila_r",
+      "time": "۳ روز پیش",
+      "text": "کاش این را ده سال پیش دیده بودم.",
+      "likes": "1.2K"
+     },
+     {
+      "user": "@arash",
+      "time": "۱ روز پیش",
+      "text": "This is literally me at every family dinner.",
+      "likes": "88"
+     },
+     {
+      "user": "@maryam.s",
+      "time": "۵ ساعت پیش",
+      "text": "اولین بار که نه گفتم، فکر کردم دوستی‌مان تمام شد. فردایش خودش زنگ زد و گفت *ممنون که صادق بودی*.",
+      "likes": "4.7K"
+     },
+     {
+      "user": "@hamed",
+      "time": "۱ ساعت پیش",
+      "text": "قسمت بعدی را زودتر بگذارید لطفاً",
+      "likes": "54"
+     }
+    ]
    }
   }
  },
@@ -6716,6 +7186,76 @@ window.TEMPLATE_INDEX = [
     "first": "روایت شفاف و آرام | ۹۴ امتیاز | مهم‌ترین عامل تماشای تا پایان",
     "second": "قلاب قوی ۵ ثانیه اول | ۸۶ امتیاز | تعیین‌کننده نرخ ماندن بیننده",
     "third": "صدا و موسیقی متعادل | ۷۹ امتیاز | ایجاد حس حرفه‌ای و اعتماد"
+   }
+  }
+ },
+ {
+  "name": "red_circle",
+  "js": "../templates/red_circle/template.js",
+  "schema": {
+   "name": "red_circle",
+   "label": "Red circle + arrow callout on a photo (thumbnail-style, on the narration words)",
+   "aliases": [
+    "mrbeast_circle",
+    "circle_arrow",
+    "callout_photo",
+    "دایره_قرمز"
+   ],
+   "category": "photo",
+   "order": 65,
+   "version": 1,
+   "description": "دایره قرمز و فلش · The MrBeast / thumbnail callout: on each callout's word the camera nudges toward the spot, a thick red hand-drawn circle draws around it, a fat red arrow slams in from the open side (shake + boom) and a white outlined label lands at its tail. 1–3 callouts; coordinates in % of the frame.",
+   "fields": [
+    {
+     "key": "image",
+     "label": "photo",
+     "type": "image",
+     "required": true
+    },
+    {
+     "key": "callouts",
+     "label": "callouts [{x, y, r (radius, % of height), label, at, color red|yellow|green}]",
+     "type": "list",
+     "required": true,
+     "max_items": 3
+    },
+    {
+     "key": "title",
+     "label": "top caption (thumbnail type)",
+     "type": "text",
+     "editable": true,
+     "max_len": 40
+    },
+    {
+     "key": "zoom",
+     "label": "camera push per callout (0–0.2)",
+     "type": "number",
+     "min": 0,
+     "max": 0.2
+    }
+   ],
+   "example": {
+    "template": "red_circle",
+    "say": "به این میز نگاه کن. همه دارند می‌خندند، جز یک نفر. و دستش را ببین.",
+    "image": "../assets/dinner-party-wine.jpg",
+    "title": "متوجه شدی؟",
+    "callouts": [
+     {
+      "x": 62,
+      "y": 42,
+      "r": 16,
+      "label": "جز یک نفر",
+      "at": "جز"
+     },
+     {
+      "x": 38,
+      "y": 72,
+      "r": 11,
+      "label": "دستش!",
+      "at": "دستش",
+      "color": "yellow"
+     }
+    ]
    }
   }
  },

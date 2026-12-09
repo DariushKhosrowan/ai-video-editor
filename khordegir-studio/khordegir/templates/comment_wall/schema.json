@@ -1,0 +1,32 @@
+{
+ "name": "comment_wall",
+ "label": "Comment wall (comments scroll, one lifts forward on its word, the rest blur)",
+ "aliases": ["comments", "youtube_comments", "comment_highlight", "کامنت‌ها"],
+ "category": "document",
+ "order": 64,
+ "version": 1,
+ "description": "دیوار کامنت‌ها · YouTube-style comments scroll up under a header whose count rolls; on `highlight_at` the scroll settles on ONE comment, which lifts forward (scale + accent outline, its like-count ticks up) while the rest dims and blurs. Use to quote the audience ('one of you wrote…') or show a crowd's reaction.",
+ "fields": [
+  {"key": "comments", "label": "comments [{user, text, likes, time, avatar}]", "type": "list", "required": true, "max_items": 9},
+  {"key": "highlight", "label": "comment to lift (1-based, default last)", "type": "number", "min": 1, "max": 9},
+  {"key": "highlight_at", "label": "word of say that lifts it", "type": "text"},
+  {"key": "count", "label": "comment count in the header", "type": "text"},
+  {"key": "title", "label": "header label", "type": "text"},
+  {"key": "image", "label": "backdrop photo", "type": "image"}
+ ],
+ "example": {
+  "template": "comment_wall",
+  "say": "زیر ویدیوی قبلی صدها نفر نوشتند که همین تجربه را دارند. اما یک کامنت بود که همه را ساکت کرد.",
+  "count": "1284",
+  "title": "نظر",
+  "highlight": 4,
+  "highlight_at": "کامنت",
+  "comments": [
+   {"user": "@nima.k", "time": "۲ روز پیش", "text": "دقیقاً من! حتی برای یک قهوه هم نمی‌توانم نه بگویم 😅", "likes": "312"},
+   {"user": "@leila_r", "time": "۳ روز پیش", "text": "کاش این را ده سال پیش دیده بودم.", "likes": "1.2K"},
+   {"user": "@arash", "time": "۱ روز پیش", "text": "This is literally me at every family dinner.", "likes": "88"},
+   {"user": "@maryam.s", "time": "۵ ساعت پیش", "text": "اولین بار که نه گفتم، فکر کردم دوستی‌مان تمام شد. فردایش خودش زنگ زد و گفت *ممنون که صادق بودی*.", "likes": "4.7K"},
+   {"user": "@hamed", "time": "۱ ساعت پیش", "text": "قسمت بعدی را زودتر بگذارید لطفاً", "likes": "54"}
+  ]
+ }
+}
