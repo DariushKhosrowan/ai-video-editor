@@ -24,7 +24,7 @@
     countdown: 3, mbps: 12, prefix: "take", folder: "", sfx: false, flags: true,
     keepLive: true, autoFlag: false, retakeCountdown: 2, preroll: 0, levelWarn: true,
     logo: true, logoFile: "", logoOpacity: 0.35, logoSize: 12, logoMargin: 2.5,
-    voice: true, voicePreset: "podcast", voiceStrength: "auto", voiceLufs: -16,
+    voice: false, voicePreset: "podcast", voiceStrength: "auto", voiceLufs: -16,
   };
   const LS = "khordegir_studio_prefs";
   let prefs = load();

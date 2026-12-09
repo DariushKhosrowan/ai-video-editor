@@ -39,7 +39,7 @@ present on PipeWire desktops), NVIDIA driver for GPU encoding.
   logo with a transparent background). The stage shows a live preview; the logo is burned into the bottom-right corner
   when a take is finished (*Export → Finish … → MP4*), never into the raw recording.
 * **Podcast voice** (smart voice enhancement for a lav such as the BOYA mini): *Export → Podcast voice on finished
-  videos* (on by default) analyses the take (noise, room echo, clipping, sibilance, tone, loudness) and enhances the
+  videos* (off by default — tick it here or in *Preferences → Voice*) analyses the take (noise, room echo, clipping, sibilance, tone, loudness) and enhances the
   voice before *Finish … → MP4*: AI clean-up on the NVIDIA GPU (ClearerVoice MossFormer2 48 kHz, Apache-2.0), podcast
   EQ / de-esser / compressor, -16 LUFS with true peak ≤ -1 dBTP. *Export → Enhance voice of the last take* writes
   `<take>-voice.mp4` (video copied, not re-encoded); *Export → Podcast voice A/B preview* plays 15 s before/after with

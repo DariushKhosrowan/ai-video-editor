@@ -56,7 +56,9 @@ PRESETS: Dict[str, Dict[str, Any]] = {
 DEFAULT_PRESET = "podcast"
 DEFAULT_LUFS = -16.0
 LUFS_RANGE = (-30.0, -9.0)
-PREFS_DEFAULTS: Dict[str, Any] = {"voice": True, "voicePreset": DEFAULT_PRESET, "voiceStrength": "auto", "voiceLufs": DEFAULT_LUFS}
+# Podcast voice is OFF for Finish until the user switches it on (Preferences → Voice / Export menu), so existing
+# workflows are not surprised; preset/strength/loudness defaults apply to Enhance voice and once it is switched on.
+PREFS_DEFAULTS: Dict[str, Any] = {"voice": False, "voicePreset": DEFAULT_PRESET, "voiceStrength": "auto", "voiceLufs": DEFAULT_LUFS}
 # long-term speech spectrum of a well recorded voice, band power relative to the 600-2000 Hz band (dB), measured on
 # clean read speech; the analysis reports how far a take is from it and the EQ leans it back (bounded, never > ±4 dB)
 BANDS: Dict[str, Tuple[int, int]] = {"low": (80, 250), "mud": (250, 600), "mid": (600, 2000), "presence": (2000, 5000),
@@ -684,7 +686,7 @@ def settings_from_prefs(prefs: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def from_prefs(prefs: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-    """Voice spec for Finish → MP4, or None when Podcast voice is switched off."""
+    """Voice spec for Finish → MP4, or None when Podcast voice is switched off (the default)."""
     p = dict(PREFS_DEFAULTS, **(prefs or {}))
     return settings_from_prefs(p) if p.get("voice") else None
 

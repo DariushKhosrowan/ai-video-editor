@@ -71,7 +71,7 @@ English Convey است (`khordegir-studio/khordegir/assets/logos/`). از خط ف
 **صدای پادکست (Podcast voice):** صدای ضبط‌شده (مثلاً با میکروفون یقه‌ای BOYA mini) را هوشمند بهتر می‌کند — اول تحلیل
 (نویز، اکوی اتاق، کلیپ، «س»های تیز، رنگ صدا، بلندی)، بعد پاک‌سازی با هوش مصنوعی روی کارت NVIDIA
 (ClearerVoice MossFormer2 48kHz، مجوز Apache-2.0)، اکولایزر و دی‌اسر و کمپرسور پادکستی، و در آخر ‎-16 LUFS‎ با پیک ‎≤ -1 dBTP‎.
-ویدیو کپی می‌شود (بدون رمزگذاری دوباره). در استودیو: *Export → Enhance voice / Podcast voice A/B preview* و *Preferences → Voice*.
+ویدیو کپی می‌شود (بدون رمزگذاری دوباره). به‌طور پیش‌فرض خاموش است؛ برای Finish آن را در *Preferences → Voice* یا منوی Export روشن کنید. در استودیو: *Export → Enhance voice / Podcast voice A/B preview* و *Preferences → Voice*.
 
 ```bash
 bash khordegir-studio/install-voice.sh                       # یک‌بار: مدل‌های هوش مصنوعی صدا (CUDA روی NVIDIA)

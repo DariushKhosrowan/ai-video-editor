@@ -200,7 +200,8 @@ def test_output_names_and_codecs():
 
 def test_prefs_and_cli_args():
     assert ve.from_prefs({"voice": False}) is None
-    d = ve.from_prefs({})  # old studio-prefs.json without voice keys -> on, smart podcast preset, auto strength, -16
+    assert ve.from_prefs({}) is None  # studio-prefs.json without voice keys -> Podcast voice off for Finish (opt-in)
+    d = ve.from_prefs({"voice": True})  # switched on -> smart podcast preset, auto strength, -16
     assert d == {"preset": "podcast", "strength": None, "lufs": -16.0, "backend": "auto"}
     assert ve.cli_args(d, "--voice") == ["--voice", "podcast", "--voice-lufs", "-16"]
     m = ve.settings_from_prefs({"voice": False, "voicePreset": "max", "voiceStrength": 0.55, "voiceLufs": -14})
@@ -354,8 +355,11 @@ def test_studio_passes_voice_prefs_and_lists_takes(tmp_path):
     app.recorder.folder.mkdir(parents=True, exist_ok=True)
     (app.recorder.folder / "t.webm").write_bytes(b"x")
     app.run_tool("finish", "t.webm")
+    assert "--voice" not in started[-1]  # off by default: Finish keeps the voice as recorded
+    app.save_prefs({"voice": True})
+    app.run_tool("finish", "t.webm")
     a = started[-1]
-    assert a[a.index("--voice") + 1] == "podcast" and a[a.index("--voice-lufs") + 1] == "-16"  # on by default
+    assert a[a.index("--voice") + 1] == "podcast" and a[a.index("--voice-lufs") + 1] == "-16"  # switched on: defaults
     app.save_prefs({"voice": False, "voicePreset": "light", "voiceStrength": 0.4, "voiceLufs": -14})
     app.run_tool("finish", "t.webm")
     assert "--voice" not in started[-1]
