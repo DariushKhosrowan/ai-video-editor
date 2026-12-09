@@ -24,7 +24,7 @@ const CK = () => ((Stage.CK && Stage.CK.v === 1) ? Stage.CK : (Stage.CK = (funct
     .replace(/\n/g, "<br>");
   /* an English block: LTR island inside any page direction */
   K.en = (X, parent, text, style, cls = "") => {
-    const e = VK.div(parent, Object.assign({ direction: "ltr", unicodeBidi: "isolate", textAlign: "left", fontFamily: K.EN, textWrap: "balance" }, style || {}), cls);
+    const e = VK.div(parent, Object.assign({ direction: "ltr", unicodeBidi: "isolate", textAlign: "left", fontFamily: K.EN, textWrapStyle: "balance" }, style || {}), cls);
     e.setAttribute("dir", "ltr"); e.setAttribute("lang", "en");
     e.innerHTML = K.markEN(X, text);
     return e;
@@ -47,7 +47,7 @@ const CK = () => ((Stage.CK && Stage.CK.v === 1) ? Stage.CK : (Stage.CK = (funct
     return h.replace(/[\uE000-\uE0FF]/g, (c) => `<bdi dir="ltr" lang="en" class="ck-lat" style="font-family:${K.EN};unicode-bidi:isolate">${runs[c.charCodeAt(0) - 0xE000]}</bdi>`);
   };
   K.fa = (X, parent, text, style, cls = "") => {
-    const e = VK.div(parent, Object.assign({ direction: "rtl", unicodeBidi: "isolate", textAlign: "right", fontFamily: K.FA, textWrap: "balance" }, style || {}), cls);
+    const e = VK.div(parent, Object.assign({ direction: "rtl", unicodeBidi: "isolate", textAlign: "right", fontFamily: K.FA, textWrapStyle: "balance" }, style || {}), cls);
     e.setAttribute("dir", "rtl"); e.setAttribute("lang", "fa");
     e.innerHTML = K.markFA(X, text);
     return e;
@@ -182,6 +182,12 @@ const CK = () => ((Stage.CK && Stage.CK.v === 1) ? Stage.CK : (Stage.CK = (funct
       });
     };
     return g;
+  };
+  /* rect of el in the unscaled px of `root` (immune to a host scale or a cinematic camera on the stage) */
+  K.rel = (el, root) => {
+    const r = el.getBoundingClientRect(), q = root.getBoundingClientRect();
+    const k = (root.offsetWidth || 1920) / (q.width || 1920);
+    return { x: (r.left - q.left) * k, y: (r.top - q.top) * k, w: r.width * k, h: r.height * k };
   };
   /* times for English word spans: on the narration word when it is spoken in `say`, else evenly from t0 */
   K.times = (X, words, t0 = 0.4, step = 0.18, maxT = Infinity) => VK.wordTimes(X, words, t0, step).map((t) => Math.min(t, maxT));

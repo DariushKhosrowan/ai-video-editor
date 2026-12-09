@@ -1,0 +1,30 @@
+{
+ "name": "ec_quiz",
+ "label": "English Convey · mini quiz (countdown + reveal + XP)",
+ "aliases": ["english_quiz", "mini_quiz", "کوییز_انگلیسی"],
+ "category": "english-convey",
+ "order": 63,
+ "version": 2,
+ "description": "کوییز کوتاه · The question builds word by word, English options pop in as lettered cards, a big ring counts down 3-2-1 with beeps, then the right card fills green with a ✓, the others dim with a shake, an \"+XP\" chip bursts out and a Persian explanation settles.",
+ "fields": [
+  {"key": "question", "label": "the question (Persian or English)", "type": "textarea", "required": true, "editable": true, "max_len": 90},
+  {"key": "options", "label": "2–4 English options", "type": "list", "required": true, "max_items": 4},
+  {"key": "answer", "label": "right option (1-based)", "type": "number", "required": true, "min": 1, "max": 4},
+  {"key": "explain_fa", "label": "why (one sentence)", "type": "textarea", "editable": true, "max_len": 100},
+  {"key": "guess_seconds", "label": "countdown seconds", "type": "number", "min": 0, "max": 6, "default": 3},
+  {"key": "reveal_at", "label": "word of say that reveals the answer", "type": "text"},
+  {"key": "xp", "label": "XP shown on the reveal", "type": "number", "min": 0, "max": 999, "default": 10},
+  {"key": "eyebrow", "label": "lesson tag", "type": "text", "editable": true},
+  {"key": "image", "label": "dim background photo", "type": "image", "editable": true}
+ ],
+ "example": {
+  "template": "ec_quiz",
+  "say": "سؤال: برای شروع صحبت با یک غریبه کدام طبیعی‌تر است؟ سه، دو، یک. جواب: B.",
+  "question": "برای شروع صحبت با یک غریبه، کدام *طبیعی‌تر* است؟",
+  "options": ["Give me your name.", "Hi, I don't think we've met.", "Who are you?", "Tell me about you."],
+  "answer": 2,
+  "explain_fa": "Hi, I don't think we've met گرم و مؤدبانه است؛ بقیه دستوری یا تند به نظر می‌رسند.",
+  "reveal_at": "جواب",
+  "xp": 20
+ }
+}

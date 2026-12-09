@@ -1,0 +1,27 @@
+{
+ "name": "ec_register",
+ "label": "English Convey · usage meter (formal ↔ casual)",
+ "aliases": ["usage_meter", "formality_meter", "رسمی_خودمانی"],
+ "category": "english-convey",
+ "order": 62,
+ "version": 2,
+ "description": "رسمی یا خودمانی؟ · The meter draws in (blue = formal → orange = casual → pink = slang), then each phrase lands as a numbered card while a needle glides to its spot and drops a numbered pin (on the item's `at` word, else staggered). Formal sits on the reading-start side.",
+ "fields": [
+  {"key": "items", "label": "phrases [{text, fa, level (0–100 | formal | neutral | casual | slang), at}] (≤ 5)", "type": "list", "required": true, "max_items": 5},
+  {"key": "title", "label": "headline", "type": "text", "editable": true, "max_len": 50},
+  {"key": "formal_label", "label": "label of the formal end", "type": "text", "editable": true},
+  {"key": "casual_label", "label": "label of the casual end", "type": "text", "editable": true},
+  {"key": "eyebrow", "label": "lesson tag", "type": "text", "editable": true},
+  {"key": "image", "label": "dim background photo", "type": "image", "editable": true}
+ ],
+ "example": {
+  "template": "ec_register",
+  "say": "یک سلام، چهار لحن. Good afternoon برای جلسهٔ کاری. Hello, how are you معمولی. Hey, how's it going دوستانه. و What's up خیلی خودمانی.",
+  "items": [
+   {"text": "Good afternoon.", "fa": "جلسهٔ کاری", "level": "formal", "at": "afternoon"},
+   {"text": "Hello, how are you?", "fa": "همه‌جا", "level": "neutral", "at": "hello"},
+   {"text": "Hey, how's it going?", "fa": "دوستانه", "level": "casual", "at": "hey"},
+   {"text": "What's up?", "fa": "خیلی خودمانی", "level": "slang", "at": "what's"}
+  ]
+ }
+}

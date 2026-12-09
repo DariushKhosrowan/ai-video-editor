@@ -1,0 +1,30 @@
+{
+ "name": "ec_collocations",
+ "label": "English Convey · collocation web (hub + partner phrases, wrong ones in red)",
+ "aliases": ["collocation_web", "collocations", "با_هم_آیند"],
+ "category": "english-convey",
+ "order": 61,
+ "version": 2,
+ "description": "شبکهٔ هم‌آیندها · The key word sits in a glowing hub, then each partner phrase pops out on an ellipse around it as its curved link draws in (on the item's `at` word, else staggered). Wrong collocations (wrong: true) land in red with a dashed link, a ✗ and a strike.",
+ "fields": [
+  {"key": "center", "label": "the key word (English)", "type": "text", "required": true, "editable": true, "max_len": 18},
+  {"key": "center_fa", "label": "its Persian meaning", "type": "text", "editable": true, "max_len": 18},
+  {"key": "items", "label": "partner phrases [{text, fa, wrong, at}] (≤ 8)", "type": "list", "required": true, "max_items": 8},
+  {"key": "title", "label": "headline", "type": "text", "editable": true, "max_len": 50},
+  {"key": "eyebrow", "label": "lesson tag", "type": "text", "editable": true},
+  {"key": "image", "label": "dim background photo", "type": "image", "editable": true}
+ ],
+ "example": {
+  "template": "ec_collocations",
+  "say": "با conversation این فعل‌ها می‌آیند: start، strike up، make و keep going. ولی do a conversation غلط است.",
+  "center": "conversation",
+  "center_fa": "گفتگو",
+  "items": [
+   {"text": "start a conversation", "fa": "شروع کردن گفتگو", "at": "start"},
+   {"text": "strike up a conversation", "fa": "سرِ صحبت را باز کردن", "at": "strike"},
+   {"text": "make conversation", "fa": "حرف زدن برای پر کردن سکوت", "at": "make"},
+   {"text": "keep it going", "fa": "ادامه دادنش", "at": "keep"},
+   {"text": "do a conversation", "fa": "غلط", "wrong": true, "at": "غلط"}
+  ]
+ }
+}
