@@ -350,13 +350,16 @@ def plan(a: Dict[str, Any], preset: str = DEFAULT_PRESET, strength: Any = None, 
     residual = a.get("noise_floor", -60.0) + p["pregain"] - (0.8 * p["afftdn_nr"] if not ml else 30 * s)
     p["gate_db"] = round(_clamp(residual + 8, -55, -30), 1)
     p["expander"] = bool(P["expander"] and (rt >= 0.28 or (not ml and snr < 35)))
+    # clipped peaks leave faint broadband streaks (distortion the declipper/AI cannot fully undo): an adaptive denoiser on
+    # the band above 8 kHz only pulls them down to the floor around them; voice below 8 kHz is not touched
+    p["declip_hf_nr"] = 12 if p["declip"] else 0
     return p
 
 
 def describe_plan(p: Dict[str, Any], backend: str = "") -> List[str]:
     out = [f"preset: {p['label']} · target {p['target_lufs']:g} LUFS · true peak ≤ -1 dBTP"]
     if p["declip"]:
-        out.append("declip the flattened peaks (adeclip)")
+        out.append("declip the flattened peaks (adeclip)" + (" + smooth their streaks above 8 kHz" if p.get("declip_hf_nr") else ""))
     if p["ml"]:
         out.append(f"AI voice isolation: {backend or 'ML'} · strength {round(p['strength'] * 100)}%" + (" (auto)" if p["strength_auto"] else "")
                    + (" + speech super-resolution" if p["restore"] else ""))
@@ -386,6 +389,9 @@ def dsp_filter(p: Dict[str, Any], loudnorm: Optional[Dict[str, Any]] = None) -> 
     """The podcast chain after the (ML) cleanup. ``loudnorm``: measured values of the first pass → linear second pass;
     None → first (measuring) pass, ``print_format=json``."""
     f: List[str] = []
+    if p.get("declip_hf_nr"):  # band split (Linkwitz-Riley, sums flat) → adaptive afftdn on > 8 kHz → sum
+        f.append(f"acrossover=split=8000:order=4th[vlo][vhi];[vhi]afftdn=nr={p['declip_hf_nr']:g}:nf=-60:tn=1[vh2];"
+                 "[vlo][vh2]amix=inputs=2:normalize=0")
     if p.get("afftdn_nr"):
         f.append(f"afftdn=nr={p['afftdn_nr']:g}:nf={p['afftdn_nf']:g}")  # fixed floor from the analysis (tn=1 tracking smears speech into the estimate)
     if p.get("residual_nr"):

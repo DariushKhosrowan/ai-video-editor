@@ -177,7 +177,10 @@ def test_dsp_filter_two_pass_chain():
     order = ["highpass=f=100", "volume=6dB", "bass=g=", "equalizer=f=300", "equalizer=f=4000", "equalizer=f=7500", "agate=",
              "deesser=", "dynaudnorm=", "acompressor=", "loudnorm=I=-16:TP=-1.5"]
     pos = [one.index(x) for x in order]
-    assert pos == sorted(pos) and one.endswith("print_format=json") and "afftdn" not in one
+    assert pos == sorted(pos) and one.endswith("print_format=json") and "afftdn=nr=" not in one.split("amix")[-1]
+    # NOISY clips → its streaks above 8 kHz are smoothed first (band split, adaptive afftdn on the top band only)
+    assert p["declip"] and one.startswith("acrossover=split=8000:order=4th[vlo][vhi];[vhi]afftdn=nr=12:nf=-60:tn=1[vh2];")
+    assert "acrossover" not in ve.dsp_filter(ve.plan(CLEAN))
     meas = {"input_i": "-21.3", "input_tp": "-2.0", "input_lra": "7.1", "input_thresh": "-31.5", "target_offset": "0.2"}
     two = ve.dsp_filter(p, meas)
     assert "measured_I=-21.3:measured_TP=-2.0:measured_LRA=7.1:measured_thresh=-31.5:offset=0.2:linear=true" in two
