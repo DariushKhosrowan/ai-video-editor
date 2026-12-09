@@ -1,0 +1,98 @@
+{
+ "name": "price_tag",
+ "label": "Price tag (swinging tag, price rolls up with a cash ding + coin burst, old price struck)",
+ "aliases": [
+  "price",
+  "money_counter",
+  "cost",
+  "قیمت"
+ ],
+ "category": "number",
+ "order": 66,
+ "version": 1,
+ "description": "برچسب قیمت · 'How much does it cost?': a price tag swings in on its string and settles (damped pendulum), the price rolls up on `count_at` and lands with a cash ding and a burst of coins; an optional old price gets struck through on `strike_at`; optional product photo beside it. Money payoffs, MrBeast-style.",
+ "fields": [
+  {
+   "key": "value",
+   "label": "price",
+   "type": "text",
+   "required": true,
+   "editable": true
+  },
+  {
+   "key": "prefix",
+   "label": "prefix ($, €)",
+   "type": "text"
+  },
+  {
+   "key": "suffix",
+   "label": "currency word (تومان, dollars)",
+   "type": "text"
+  },
+  {
+   "key": "label",
+   "label": "what it is",
+   "type": "text",
+   "editable": true,
+   "max_len": 50
+  },
+  {
+   "key": "old_value",
+   "label": "old price (struck through)",
+   "type": "text"
+  },
+  {
+   "key": "strike_at",
+   "label": "word of say that strikes the old price",
+   "type": "text"
+  },
+  {
+   "key": "caption",
+   "label": "line under the tag",
+   "type": "text",
+   "editable": true
+  },
+  {
+   "key": "image",
+   "label": "product photo",
+   "type": "image"
+  },
+  {
+   "key": "count_at",
+   "label": "word of say that starts the roll",
+   "type": "text"
+  },
+  {
+   "key": "color",
+   "label": "tag color",
+   "type": "select",
+   "options": [
+    [
+     "accent",
+     "accent"
+    ],
+    [
+     "danger",
+     "danger"
+    ],
+    [
+     "good",
+     "good"
+    ]
+   ],
+   "default": "accent"
+  }
+ ],
+ "example": {
+  "template": "price_tag",
+  "say": "یک قهوه بیرون با دوستان. قیمتش؟ صد و هشتاد و پنج هزار تومان. پارسال نصف این بود.",
+  "label": "یک قهوه با دوستان",
+  "value": "185000",
+  "suffix": "تومان",
+  "old_value": "92000",
+  "strike_at": "پارسال",
+  "count_at": "قیمتش",
+  "image": "../assets/coffee-counter-pour.jpg",
+  "caption": "و هنوز سخت است بگویی *نه، امروز نمی‌آیم*."
+ }
+}

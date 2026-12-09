@@ -7236,23 +7236,23 @@ window.TEMPLATE_INDEX = [
    ],
    "example": {
     "template": "red_circle",
-    "say": "به این میز نگاه کن. همه دارند می‌خندند، جز یک نفر. و دستش را ببین.",
+    "say": "به این میز نگاه کن. همه دارند می‌خندند، جز یک نفر. و لیوان دست نخورده را ببین.",
     "image": "../assets/dinner-party-wine.jpg",
     "title": "متوجه شدی؟",
     "callouts": [
      {
-      "x": 62,
-      "y": 42,
-      "r": 16,
+      "x": 69,
+      "y": 36,
+      "r": 15,
       "label": "جز یک نفر",
       "at": "جز"
      },
      {
-      "x": 38,
-      "y": 72,
+      "x": 33,
+      "y": 73,
       "r": 11,
-      "label": "دستش!",
-      "at": "دستش",
+      "label": "دست نخورده!",
+      "at": "لیوان",
       "color": "yellow"
      }
     ]
@@ -7330,6 +7330,108 @@ window.TEMPLATE_INDEX = [
      "کاهش چشمگیر خروج بینندگان در ۶۰ ثانیه اول",
      "افزایش ۲.۳ برابری ذخیره و اشتراک‌گذاری توسط مخاطبان"
     ]
+   }
+  }
+ },
+ {
+  "name": "price_tag",
+  "js": "../templates/price_tag/template.js",
+  "schema": {
+   "name": "price_tag",
+   "label": "Price tag (swinging tag, price rolls up with a cash ding + coin burst, old price struck)",
+   "aliases": [
+    "price",
+    "money_counter",
+    "cost",
+    "قیمت"
+   ],
+   "category": "number",
+   "order": 66,
+   "version": 1,
+   "description": "برچسب قیمت · 'How much does it cost?': a price tag swings in on its string and settles (damped pendulum), the price rolls up on `count_at` and lands with a cash ding and a burst of coins; an optional old price gets struck through on `strike_at`; optional product photo beside it. Money payoffs, MrBeast-style.",
+   "fields": [
+    {
+     "key": "value",
+     "label": "price",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "prefix",
+     "label": "prefix ($, €)",
+     "type": "text"
+    },
+    {
+     "key": "suffix",
+     "label": "currency word (تومان, dollars)",
+     "type": "text"
+    },
+    {
+     "key": "label",
+     "label": "what it is",
+     "type": "text",
+     "editable": true,
+     "max_len": 50
+    },
+    {
+     "key": "old_value",
+     "label": "old price (struck through)",
+     "type": "text"
+    },
+    {
+     "key": "strike_at",
+     "label": "word of say that strikes the old price",
+     "type": "text"
+    },
+    {
+     "key": "caption",
+     "label": "line under the tag",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "image",
+     "label": "product photo",
+     "type": "image"
+    },
+    {
+     "key": "count_at",
+     "label": "word of say that starts the roll",
+     "type": "text"
+    },
+    {
+     "key": "color",
+     "label": "tag color",
+     "type": "select",
+     "options": [
+      [
+       "accent",
+       "accent"
+      ],
+      [
+       "danger",
+       "danger"
+      ],
+      [
+       "good",
+       "good"
+      ]
+     ],
+     "default": "accent"
+    }
+   ],
+   "example": {
+    "template": "price_tag",
+    "say": "یک قهوه بیرون با دوستان. قیمتش؟ صد و هشتاد و پنج هزار تومان. پارسال نصف این بود.",
+    "label": "یک قهوه با دوستان",
+    "value": "185000",
+    "suffix": "تومان",
+    "old_value": "92000",
+    "strike_at": "پارسال",
+    "count_at": "قیمتش",
+    "image": "../assets/coffee-counter-pour.jpg",
+    "caption": "و هنوز سخت است بگویی *نه، امروز نمی‌آیم*."
    }
   }
  },
@@ -7494,6 +7596,79 @@ window.TEMPLATE_INDEX = [
   }
  },
  {
+  "name": "tier_list",
+  "js": "../templates/tier_list/template.js",
+  "schema": {
+   "name": "tier_list",
+   "label": "Tier list (S/A/B/C/D rows, items fly into their tier on their words)",
+   "aliases": [
+    "tierlist",
+    "tiers",
+    "ranking_tiers",
+    "رده‌بندی"
+   ],
+   "category": "list",
+   "order": 67,
+   "version": 1,
+   "description": "تیرلیست · The S/A/B/C/D tier list: rows build in, then every item flies from below into its tier on the word that names it (arc + spring + pop). Photo tiles with captions or text chips. Great for ranking habits, products, strategies ('this one goes straight to S').",
+   "fields": [
+    {
+     "key": "items",
+     "label": "items [{text, tier, image, at}]",
+     "type": "list",
+     "required": true,
+     "max_items": 14
+    },
+    {
+     "key": "tiers",
+     "label": "tier letters (default S A B C D)",
+     "type": "text",
+     "default": "S A B C D"
+    },
+    {
+     "key": "title",
+     "label": "title",
+     "type": "text",
+     "editable": true,
+     "max_len": 50
+    }
+   ],
+   "example": {
+    "template": "tier_list",
+    "say": "راه‌های نه گفتن را رتبه‌بندی کنیم. بهانهٔ دروغ؟ دی. سکوت؟ سی. نه با توضیح کوتاه؟ آ. و نه با یک پیشنهاد جایگزین؟ مستقیم اس.",
+    "title": "راه‌های *نه* گفتن، رتبه‌بندی‌شده",
+    "items": [
+     {
+      "text": "بهانهٔ دروغ",
+      "tier": "D",
+      "at": "دروغ"
+     },
+     {
+      "text": "سکوت",
+      "tier": "C",
+      "at": "سکوت"
+     },
+     {
+      "text": "پیام نخوانده",
+      "tier": "D",
+      "at": "دی"
+     },
+     {
+      "text": "نه + توضیح کوتاه",
+      "tier": "A",
+      "at": "توضیح"
+     },
+     {
+      "text": "نه + پیشنهاد جایگزین",
+      "tier": "S",
+      "image": "../assets/calm-coffee.jpg",
+      "at": "پیشنهاد"
+     }
+    ]
+   }
+  }
+ },
+ {
   "name": "percentage_ring",
   "js": "../templates/percentage_ring/template.js",
   "schema": {
@@ -7558,6 +7733,107 @@ window.TEMPLATE_INDEX = [
     ],
     "note": "طراحی تایمرهای تخفیف ساختگی نرخ خرید هیجانی را نزدیک به دو برابر افزایش می‌دهد.",
     "source": "پیمایش رفتار خرید دیجیتال ۱۴۰۳"
+   }
+  }
+ },
+ {
+  "name": "scale_balance",
+  "js": "../templates/scale_balance/template.js",
+  "schema": {
+   "name": "scale_balance",
+   "label": "Scale / balance (items drop into two pans on their words, the beam tips to the heavier side)",
+   "aliases": [
+    "balance",
+    "weigh",
+    "scales",
+    "ترازو"
+   ],
+   "category": "compare",
+   "order": 68,
+   "version": 1,
+   "description": "ترازو · Weigh two options: a balance scale builds, the items of each side drop into their pan on their words (each landing nudges the beam), then on `tip_at` the beam tips to the heavier side with a spring, that pan glows and the verdict lands. Side a is the start side (right in Persian). Cost vs benefit, fear vs reality.",
+   "fields": [
+    {
+     "key": "a_label",
+     "label": "side a label (start side)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "b_label",
+     "label": "side b label",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "a_items",
+     "label": "side a items (\"text | at\" or {text, at})",
+     "type": "list",
+     "max_items": 4
+    },
+    {
+     "key": "b_items",
+     "label": "side b items",
+     "type": "list",
+     "max_items": 4
+    },
+    {
+     "key": "a_weight",
+     "label": "side a weight (default = item count)",
+     "type": "number"
+    },
+    {
+     "key": "b_weight",
+     "label": "side b weight",
+     "type": "number"
+    },
+    {
+     "key": "verdict",
+     "label": "verdict line",
+     "type": "text",
+     "editable": true,
+     "max_len": 80
+    },
+    {
+     "key": "tip_at",
+     "label": "word of say that tips the beam",
+     "type": "text"
+    },
+    {
+     "key": "title",
+     "label": "title",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "template": "scale_balance",
+    "say": "یک طرف، چند ثانیه معذب بودن. طرف دیگر، یک آخر هفتهٔ کامل که مال خودت نیست، و کمی حس دلخوری. حالا ببین کدام سنگین‌تر است.",
+    "title": "واقعاً کدام *سنگین‌تر* است؟",
+    "a_label": "گفتن «نه»",
+    "b_label": "گفتن «بله»",
+    "a_items": [
+     {
+      "text": "۵ ثانیه معذب بودن",
+      "at": "معذب"
+     }
+    ],
+    "b_items": [
+     {
+      "text": "یک آخر هفته از دست رفته",
+      "at": "هفتهٔ"
+     },
+     {
+      "text": "حس دلخوری",
+      "at": "دلخوری"
+     }
+    ],
+    "a_weight": 1,
+    "b_weight": 4,
+    "tip_at": "سنگین‌تر",
+    "verdict": "هزینهٔ «بله»ی ناخواسته معمولاً *بیشتر* است."
    }
   }
  },
