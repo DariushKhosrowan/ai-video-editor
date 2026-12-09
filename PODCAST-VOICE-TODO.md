@@ -20,7 +20,7 @@ Feature is implemented and was verified on a synthetic noisy take; these items r
 | ffmpeg only | -16.3 | -1.5 | 6.5 | -38.9 dBFS | 28.5 dB |
 
 ## TODO
-1. [ ] Run the full Python suite cleanly: `cd khordegir-studio && pytest -q`. Last partial run: 132 passed, 1 skipped, 1 failed (`test_studio_timeline`, timing tolerance 0.3 s vs 0.4 s under CPU load — likely flaky). Root `npm test`: 66/67 (stageRenderer fails: no headless Chromium, pre-existing). Desktop `npm test`: passed.
+1. [x] Run the full Python suite cleanly: `cd khordegir-studio && pytest -q` (nothing else running, 2026-12-09): **148 passed, 2 skipped** in 6 min 15 s (skips: numpy-only voice test under system Python, jsonschema-only style-kit test). `test_studio_timeline` passed without changes — the earlier 0.4 s miss was CPU load from a parallel job, tolerance left as is. `tests/test_podcast_voice.py` in the voice venv (has numpy): 22 passed. Root `npm test`: 66/67 (stageRenderer fails: no headless Chromium, pre-existing). Desktop `npm test`: passed.
 2. [ ] Visually check the Studio UI: Preferences > Voice tab, Export menu items, Recordings dialog buttons, A/B preview player. The Preferences screenshot did not render in headless testing.
 3. [ ] Test on a REAL BOYA mini recording on the NVIDIA machine; judge by ear with the A/B preview; measure GPU speed and VRAM; tune preset EQ/compression if needed.
 4. [ ] Decide default: Podcast voice is currently ON for every Finish. Consider default OFF or ask on first use.
