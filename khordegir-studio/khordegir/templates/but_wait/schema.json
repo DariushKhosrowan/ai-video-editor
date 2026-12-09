@@ -1,0 +1,24 @@
+{
+ "name": "but_wait",
+ "label": "But wait… (freeze, glitch, slam, twist question)",
+ "aliases": ["but-wait", "cliffhanger", "pattern_interrupt", "صبر_کن"],
+ "category": "retention",
+ "order": 8,
+ "version": 2,
+ "description": "«صبر کن…» قطع الگو · The picture freezes and drains of colour, an RGB glitch tears through it, the screen jolts, a huge «صبر کن…» slams in with a record-scratch, then the twist question lands under it — the open loop. Use 1–3 per video.",
+ "fields": [
+  {"key": "sub", "label": "the twist / question", "type": "textarea", "required": true, "editable": true, "max_len": 90},
+  {"key": "text", "label": "slam text (default: صبر کن… / BUT WAIT…)", "type": "text", "editable": true, "max_len": 18},
+  {"key": "image", "label": "frozen frame (reuse the previous beat's photo)", "type": "image"},
+  {"key": "at", "label": "word of say for the slam", "type": "text"},
+  {"key": "style", "label": "style", "type": "select", "options": [["glitch", "glitch"], ["scratch", "record scratch"]], "default": "glitch"}
+ ],
+ "example": {
+  "template": "but_wait",
+  "say": "اما صبر کن. اگر این‌قدر ساده است، چرا بعضی جمع‌ها هنوز یخ می‌زنند؟",
+  "text": "صبر کن…",
+  "sub": "پس چرا بعضی جمع‌ها هنوز *یخ می‌زنند*؟",
+  "at": "صبر",
+  "image": "../assets/cafe-friends.jpg"
+ }
+}

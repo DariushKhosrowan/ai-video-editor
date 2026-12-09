@@ -1,0 +1,30 @@
+{
+ "name": "timeline_track",
+ "label": "Timeline track (camera dolly along the years)",
+ "aliases": ["timeline-track", "timeline_v2", "history_track", "خط_زمان"],
+ "category": "story",
+ "order": 40,
+ "version": 2,
+ "description": "خط زمان با حرکت دوربین · Events pop on a time track on their words; the accent line draws to the newest event and the camera dollies so it stays in frame (reading direction: right → left in Persian). Optional photos and a final pull-back overview.",
+ "fields": [
+  {"key": "events", "label": "events [{date, title, text, image, at}]", "type": "list", "required": true, "max_items": 10},
+  {"key": "title", "label": "title", "type": "text", "editable": true, "max_len": 60},
+  {"key": "eyebrow", "label": "eyebrow", "type": "text", "editable": true},
+  {"key": "current", "label": "highlighted event (1-based)", "type": "number", "min": 0, "max": 10},
+  {"key": "overview", "label": "pull back to the whole track at the end", "type": "select", "options": [["false", "no"], ["true", "yes"]], "default": "false"},
+  {"key": "source", "label": "source", "type": "text"}
+ ],
+ "example": {
+  "template": "timeline_track",
+  "say": "در ۱۹۵۱ آزمایش اَش انجام شد. در ۱۹۵۹ گافمن کتابش را نوشت. و در ۲۰۰۸ فلین و لیک عدد را اندازه گرفتند. سال ۲۰۱۵ تکرار آزمایش شکست خورد.",
+  "eyebrow": "۷۰ سال پژوهش",
+  "title": "از *اَش* تا امروز",
+  "current": 3,
+  "events": [
+   {"date": "1951", "title": "آزمایش خطوط اَش", "text": "۳۶٫۸٪ پاسخ‌ها اشتباه بود", "at": "۱۹۵۱"},
+   {"date": "1959", "title": "گافمن: زندگی روی صحنه", "text": "ما همیشه در حال اجرا هستیم", "at": "۱۹۵۹"},
+   {"date": "2008", "title": "فلین و لیک", "text": "حدس ۷٫۲ نفر، واقعیت ۲٫۳", "at": "۲۰۰۸"},
+   {"date": "2015", "title": "تکرار آنلاین", "text": "نتیجه تکرار نشد", "at": "۲۰۱۵"}
+  ]
+ }
+}

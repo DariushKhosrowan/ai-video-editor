@@ -1,0 +1,35 @@
+{
+ "name": "map_pin",
+ "label": "Map pin / location card (fly-in, pin drop, ripples, label)",
+ "aliases": ["location", "map-pin", "place_card", "نقشه_پین"],
+ "category": "map",
+ "order": 60,
+ "version": 2,
+ "description": "کارت مکان روی نقشه · The camera flies into the place on a dark world map, a pin drops with a bounce, ripple rings pulse and a leader line draws to a label card (place, region, coordinates, one fact, optional round photo). Use x/y (% of the map image) for exact placement; lat/lon is approximate on the bundled map.",
+ "fields": [
+  {"key": "place", "label": "place name", "type": "text", "required": true, "editable": true, "max_len": 30},
+  {"key": "region", "label": "country / region", "type": "text", "editable": true},
+  {"key": "fact", "label": "one fact", "type": "textarea", "editable": true, "max_len": 110},
+  {"key": "lat", "label": "latitude (approximate on the bundled map)", "type": "number", "min": -85, "max": 85},
+  {"key": "lon", "label": "longitude", "type": "number", "min": -180, "max": 180},
+  {"key": "x", "label": "pin x in % of the map image (exact)", "type": "number", "min": 0, "max": 100},
+  {"key": "y", "label": "pin y in % of the map image (exact)", "type": "number", "min": 0, "max": 100},
+  {"key": "zoom", "label": "zoom (1–4)", "type": "number", "min": 1, "max": 4, "default": 2.4},
+  {"key": "image", "label": "round photo of the place", "type": "image"},
+  {"key": "map", "label": "map image (default: bundled dark world map)", "type": "image"},
+  {"key": "eyebrow", "label": "eyebrow", "type": "text"},
+  {"key": "pin_at", "label": "word of say that drops the pin", "type": "text"},
+  {"key": "source", "label": "source", "type": "text"}
+ ],
+ "example": {
+  "template": "map_pin",
+  "say": "داستان از تهران شروع می‌شود، شهری با بیش از نه میلیون نفر جمعیت.",
+  "place": "تهران",
+  "region": "ایران",
+  "lat": 35.69,
+  "lon": 51.39,
+  "fact": "بیش از *۹ میلیون* نفر در شهر تهران زندگی می‌کنند.",
+  "pin_at": "تهران",
+  "image": "../assets/subway-evening-window.jpg"
+ }
+}

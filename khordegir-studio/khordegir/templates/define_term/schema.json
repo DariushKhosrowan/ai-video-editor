@@ -1,0 +1,32 @@
+{
+ "name": "define_term",
+ "label": "Define a term (dictionary page, marker highlight)",
+ "aliases": ["definition", "dictionary", "glossary", "تعریف_واژه"],
+ "category": "explain",
+ "order": 35,
+ "version": 2,
+ "description": "تعریف واژه به سبک دیکشنری · A paper page (light = a change of pace between dark beats): the term wipes in large, pronunciation + part-of-speech chips land, a rule draws, the definition settles and a marker sweeps over its *starred* words; example under an accent bar; optional polaroid photo.",
+ "fields": [
+  {"key": "term", "label": "the term", "type": "text", "required": true, "editable": true, "max_len": 26},
+  {"key": "definition", "label": "definition (mark the key words with *stars*)", "type": "textarea", "required": true, "editable": true, "max_len": 160},
+  {"key": "phonetic", "label": "pronunciation (/ˈfɒnɪk/)", "type": "text"},
+  {"key": "pos", "label": "part of speech chip", "type": "text"},
+  {"key": "example", "label": "example sentence", "type": "textarea", "editable": true, "max_len": 110},
+  {"key": "paper", "label": "paper", "type": "select", "options": [["light", "light paper"], ["dark", "dark"]], "default": "light"},
+  {"key": "image", "label": "polaroid photo", "type": "image"},
+  {"key": "eyebrow", "label": "eyebrow", "type": "text"},
+  {"key": "highlight_at", "label": "word of say that starts the marker", "type": "text"},
+  {"key": "source", "label": "source", "type": "text"}
+ ],
+ "example": {
+  "template": "define_term",
+  "say": "اثر نورافکن یعنی ما فکر می‌کنیم دیگران خیلی بیشتر از واقعیت به ما توجه می‌کنند.",
+  "term": "اثر نورافکن",
+  "phonetic": "spotlight effect",
+  "pos": "روان‌شناسی اجتماعی",
+  "definition": "باور به اینکه دیگران *خیلی بیشتر از واقعیت* متوجه ظاهر و اشتباه‌های ما می‌شوند.",
+  "example": "«همه دیدند که سر کلاس جواب غلط دادم!» — احتمالاً هیچ‌کس یادش نیست.",
+  "highlight_at": "بیشتر",
+  "source": "Gilovich et al. (2000)"
+ }
+}

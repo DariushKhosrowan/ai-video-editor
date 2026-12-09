@@ -1,0 +1,40 @@
+{
+ "name": "versus_split",
+ "label": "Versus split (VS slam, stat rows, winner)",
+ "aliases": ["versus", "vs", "head_to_head", "مقایسه_رو_در_رو"],
+ "category": "compare",
+ "order": 50,
+ "version": 2,
+ "description": "مقایسهٔ رو در رو · Two angled photo panels slam in from opposite edges, a VS badge hits the seam with a flash + shake, stat rows grow bars outward from the centre, and the loser greys out when the winner is named.",
+ "fields": [
+  {"key": "a_title", "label": "side A title (reading-start side)", "type": "text", "required": true, "editable": true, "max_len": 28},
+  {"key": "b_title", "label": "side B title", "type": "text", "required": true, "editable": true, "max_len": 28},
+  {"key": "a_sub", "label": "side A subtitle", "type": "text", "editable": true, "max_len": 60},
+  {"key": "b_sub", "label": "side B subtitle", "type": "text", "editable": true, "max_len": 60},
+  {"key": "a_image", "label": "side A photo", "type": "image"},
+  {"key": "b_image", "label": "side B photo", "type": "image"},
+  {"key": "rows", "label": "stat rows [{label, a, b, better}]", "type": "list", "max_items": 4},
+  {"key": "winner", "label": "winner", "type": "select", "options": [["", "none"], ["a", "A"], ["b", "B"]]},
+  {"key": "winner_at", "label": "word of say that names the winner", "type": "text"},
+  {"key": "winner_label", "label": "winner chip text", "type": "text"},
+  {"key": "vs_text", "label": "badge text (default VS)", "type": "text"},
+  {"key": "source", "label": "source", "type": "text"}
+ ],
+ "example": {
+  "template": "versus_split",
+  "say": "قهوه در برابر چای. کافئین، قیمت و خواب را مقایسه کنیم. برندهٔ این دور؟ چای.",
+  "a_title": "قهوه",
+  "a_sub": "انرژی سریع",
+  "b_title": "چای",
+  "b_sub": "آرام و طولانی",
+  "a_image": "../assets/coffee-counter-pour.jpg",
+  "b_image": "../assets/tea-ritual.jpg",
+  "rows": [
+   {"label": "کافئین (میلی‌گرم)", "a": 95, "b": 47},
+   {"label": "اثر بر خواب", "a": 8, "b": 3, "better": "b"},
+   {"label": "قیمت هر فنجان", "a": 40, "b": 12, "better": "b"}
+  ],
+  "winner": "b",
+  "winner_at": "چای"
+ }
+}

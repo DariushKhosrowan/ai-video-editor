@@ -1,0 +1,26 @@
+{
+ "name": "chapter_title",
+ "label": "Chapter title card (letterbox, giant numeral, masked words, progress)",
+ "aliases": ["chapter-title", "chapter_opener", "عنوان_فصل"],
+ "category": "structure",
+ "order": 6,
+ "version": 2,
+ "description": "کارت شروع فصل · Chapter opener: letterbox bars, a giant outlined numeral, the kicker wipes in, the title rises word by word out of a mask, the subtitle settles and a segmented progress bar shows chapter n of N.",
+ "fields": [
+  {"key": "number", "label": "chapter number", "type": "number", "required": true, "min": 1, "max": 20},
+  {"key": "title", "label": "chapter title", "type": "text", "required": true, "editable": true, "max_len": 48},
+  {"key": "kicker", "label": "kicker (default: فصل / Chapter)", "type": "text", "editable": true},
+  {"key": "subtitle", "label": "subtitle", "type": "textarea", "editable": true, "max_len": 90},
+  {"key": "image", "label": "background photo", "type": "image", "editable": true},
+  {"key": "total", "label": "number of chapters (default: deck)", "type": "number", "min": 1, "max": 20}
+ ],
+ "example": {
+  "template": "chapter_title",
+  "say": "فصل دوم. ترسی که قبل از هر «نه» در ذهن خودمان می‌سازیم.",
+  "number": 2,
+  "total": 5,
+  "title": "ترسی که در *ذهن خودت* است",
+  "subtitle": "قبل از اینکه کسی واکنش نشان بدهد، تو آن را حس کرده‌ای.",
+  "image": "../assets/rainy-window-cafe.jpg"
+ }
+}

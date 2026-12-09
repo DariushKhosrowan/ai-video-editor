@@ -1,0 +1,413 @@
+/* Khordegir Studio — viral-kit.js (style kit viral-v2)
+
+   Shared, deterministic building blocks for the "viral editor" template family (chapter_overview, true_false,
+   stat_counter, timeline_track, versus_split, top_countdown, question_hook, map_pin, …).
+
+   Contract (same as every frozen template):
+     * pure function of the seek time t — templates register ONE Stage.onSeek hook and compute every style from t;
+       no Math.random, no Date, no requestAnimationFrame;
+     * narration clock: every `*_at` field names a word of the beat's `say`; VK.clock() returns when it is spoken
+       (≈150 wpm, "(pause)" = 1.4 s), Persian and English alike (Persian punctuation, ZWNJ, ی/ي and ک/ك folded);
+     * RTL first: VK.dirOf() picks rtl for Persian text (or slide.dir), every layout is written with logical
+       start/end so it mirrors by itself; numbers are isolated LTR with Persian digits unless the theme is Latin;
+     * 1920×1080 stage, readable on a phone: body ≥ 30 px, headlines ≥ 64 px; VK.fit() shrinks before overflowing.
+
+   Loaded after template-lib.js by every host (stage/stage.html, live_ui/stage.html, obs_stage/index.html).
+   Adding this file did not change a single frame of a viral-v1 deck (nothing in v1 calls it).                */
+(function () {
+  "use strict";
+  const S = window.Stage;
+  if (!S) return;
+  const VK = S.VK = { version: "2.0.0" };
+  /* Start loading every bundled face/weight now, so Stage.load's `await document.fonts.ready` covers them and
+     build-time measurements (VK.fit, annotate_text) never run on a fallback font → identical frames every run. */
+  try {
+    if (document.fonts && document.fonts.load) {
+      ["Vazirmatn", "Inter", "Montserrat"].forEach((f) => ["400", "700", "800", "900"].forEach((w) => { document.fonts.load(`${w} 40px "${f}"`, "ابc1").catch(() => {}); }));
+    }
+  } catch (_) { /* non-browser host */ }
+
+  /* ------------------------------------------------------------------ math + easing presets */
+  const clamp = VK.clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = VK.lerp = (a, b, u) => a + (b - a) * u;
+  const C01 = (u) => clamp(u, 0, 1);
+  const E = VK.EASE = {
+    linear: (u) => C01(u),
+    smooth: (u) => { u = C01(u); return u * u * (3 - 2 * u); },
+    smoother: (u) => { u = C01(u); return u * u * u * (u * (u * 6 - 15) + 10); },
+    outCubic: (u) => 1 - Math.pow(1 - C01(u), 3),
+    outQuart: (u) => 1 - Math.pow(1 - C01(u), 4),
+    outQuint: (u) => 1 - Math.pow(1 - C01(u), 5),
+    outExpo: (u) => (C01(u) >= 1 ? 1 : 1 - Math.pow(2, -10 * C01(u))),
+    inCubic: (u) => Math.pow(C01(u), 3),
+    inExpo: (u) => (C01(u) <= 0 ? 0 : Math.pow(2, 10 * C01(u) - 10)),
+    inOutCubic: (u) => { u = C01(u); return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; },
+    inOutExpo: (u) => { u = C01(u); if (u === 0 || u === 1) return u; return u < 0.5 ? Math.pow(2, 20 * u - 10) / 2 : (2 - Math.pow(2, -20 * u + 10)) / 2; },
+    outBack: (u, k = 1.70158) => { u = C01(u); const c3 = k + 1; return 1 + c3 * Math.pow(u - 1, 3) + k * Math.pow(u - 1, 2); },
+    /* analytic under-damped spring (no state): overshoots once, settles by u = 1 */
+    spring: (u, zeta = 0.42, w = 13) => { u = C01(u); if (u >= 1) return 1; const wd = w * Math.sqrt(1 - zeta * zeta); return 1 - Math.exp(-zeta * w * u) * (Math.cos(wd * u) + (zeta * w / wd) * Math.sin(wd * u)); },
+    anticipate: (u) => { u = C01(u); const k = 1.6; return u * u * ((k + 1) * u - k); },
+  };
+  /* Named motion presets the master prompt exposes (`ease` fields): editor vocabulary → curve + default duration */
+  VK.PRESETS = {
+    snap:   { ease: "outExpo",    dur: 0.42, use: "UI chips, labels, cuts that must feel instant" },
+    glide:  { ease: "outQuint",   dur: 0.70, use: "cards, panels, camera moves that settle softly" },
+    pop:    { ease: "outBack",    dur: 0.45, use: "badges, stamps, emojis, numbers landing" },
+    spring: { ease: "spring",     dur: 0.80, use: "playful overshoot (one bounce), list items" },
+    slam:   { ease: "inExpo",     dur: 0.22, use: "a word or stamp hitting the screen (pair with shake + boom)" },
+    drift:  { ease: "inOutCubic", dur: 1.20, use: "slow camera / parallax travel, map flights" },
+    silk:   { ease: "smoother",   dur: 0.90, use: "fades, highlight sweeps, documentary calm" },
+  };
+  VK.ease = (name) => {
+    const p = VK.PRESETS[name];
+    const f = E[(p && p.ease) || name];
+    return typeof f === "function" ? f : E.outExpo;
+  };
+  /* eased progress of a tween that starts at t0 and lasts dur */
+  VK.tw = (t, t0, dur, ease = "outExpo") => {
+    const f = typeof ease === "function" ? ease : (E[ease] || VK.ease(ease));
+    return f(dur > 0 ? (t - t0) / dur : (t >= t0 ? 1 : 0));
+  };
+  /* 1 → 0 → 1 pulse around t0 (for flashes / glows) */
+  VK.pulse = (t, t0, rise = 0.08, fall = 0.5) => (t < t0 ? E.smooth((t - t0 + rise) / rise) : 1 - E.smooth((t - t0) / fall));
+
+  /* seeded rng (mulberry32 on a FNV hash) */
+  VK.hash = (str) => { let h = 2166136261 >>> 0; const s = String(str || ""); for (let i = 0; i < s.length; i += 1) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; };
+  VK.rng = (key) => { let a = VK.hash(key) || 1; return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+  /* deterministic camera shake that decays over dur */
+  VK.shake = (t, t0, dur = 0.35, amp = 14, key = "shake") => {
+    if (t < t0 || t > t0 + dur) return { x: 0, y: 0, r: 0 };
+    const k = 1 - (t - t0) / dur, f = Math.floor((t - t0) * 60);
+    const r = VK.rng(`${key}:${f}`);
+    return { x: (r() - 0.5) * 2 * amp * k, y: (r() - 0.5) * 2 * amp * k, r: (r() - 0.5) * 1.2 * k };
+  };
+
+  /* ------------------------------------------------------------------ language + narration clock */
+  const FA_RE = /[\u0600-\u06FF]/;
+  VK.hasFa = (s) => FA_RE.test(String(s || ""));
+  VK.dirOf = (s, ...texts) => {
+    if (s && (s.dir === "ltr" || s.dir === "rtl")) return s.dir;
+    const txt = texts.filter(Boolean).map(String).join(" ") || String((s && s.say) || "");
+    if (VK.hasFa(txt)) return "rtl";
+    const th = S.theme || {};
+    if (/[A-Za-z]/.test(txt)) return "ltr";
+    return th.dir === "ltr" ? "ltr" : "rtl";
+  };
+  VK.norm = (w) => String(w || "").toLowerCase()
+    .replace(/[\u200c\u200d\u064B-\u065F\u0670]/g, "")
+    .replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه")
+    .replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+    .replace(/[“”"'‘’()…\[\]*.,!?:;—–%«»،؛؟\-]+/g, "");
+  VK.clock = function (slide, lead = 0.35, wps = 2.5) {
+    const raw = String((slide && slide.say) || "").replace(/\(pause\)/gi, " __pause__ ").split(/\s+/).filter(Boolean);
+    const words = [], at = [];
+    let c = 0;
+    raw.forEach((w) => { if (w === "__pause__") { c += 1.4; return; } words.push(VK.norm(w)); at.push(lead + c); c += 1 / wps; });
+    const find = (needle, from = 0) => {
+      const parts = String(needle || "").split(/\s+/).map(VK.norm).filter(Boolean);
+      if (!parts.length) return -1;
+      const hit = (w, n) => w === n || w.startsWith(n) || (n.length > 3 && w.includes(n)) || (n.length > 2 && VK.hasFa(n) && (w.endsWith(n) || w.startsWith(n)));
+      for (let i = 0; i < words.length; i += 1) {
+        if (at[i] < from) continue;
+        let ok = true;
+        for (let j = 0; j < parts.length && ok; j += 1) ok = i + j < words.length && hit(words[i + j], parts[j]);
+        if (ok) return i;
+      }
+      return -1;
+    };
+    return {
+      words, at, end: lead + c,
+      /* time `needle` (a word or phrase of say) is spoken, else fallback; numbers are taken as seconds */
+      t(needle, fallback = null, from = 0) {
+        if (needle == null || needle === "") return fallback;
+        if (typeof needle === "number" && isFinite(needle)) return needle;
+        if (/^\s*\d+(\.\d+)?\s*s?\s*$/.test(String(needle))) return parseFloat(needle);
+        const i = find(needle, from);
+        return i >= 0 ? at[i] : fallback;
+      },
+      has(needle) { return find(needle) >= 0; },
+    };
+  };
+
+  /* ------------------------------------------------------------------ numbers */
+  const latinDigits = (dir) => Boolean((S.slide && S.slide.digits === "latin") || (S.theme && (S.theme.digits === "latin")) || dir === "ltr");
+  VK.digits = (str, dir) => (latinDigits(dir) ? String(str) : S.fa ? S.fa(String(str)).replace(/%/g, "٪") : String(str));
+  VK.num = (v, dec = 0, dir = "rtl", thousands = true) => {
+    const neg = v < 0; const s = Math.abs(v).toFixed(dec);
+    let [i, f] = s.split(".");
+    const fa = !latinDigits(dir);
+    if (thousands && i.length > 3) i = i.replace(/\B(?=(\d{3})+(?!\d))/g, fa ? "٬" : ",");
+    const out = (neg ? "−" : "") + i + (f ? (fa ? "٫" : ".") + f : "");
+    return fa ? S.fa(out) : out;
+  };
+  VK.toNum = (v) => (S.toNum ? S.toNum(v) : parseFloat(v) || 0);
+  VK.decimalsOf = (v) => { const m = String(v ?? "").replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).match(/[.٫](\d+)/); return m ? m[1].length : 0; };
+  VK.ordinalFa = (n) => (["", "اول", "دوم", "سوم", "چهارم", "پنجم", "ششم", "هفتم", "هشتم", "نهم", "دهم"][n] || S.fa(String(n)) + "م");
+  VK.pad2 = (n, dir) => VK.digits(String(n).padStart(2, "0"), dir);
+
+  /* ------------------------------------------------------------------ DOM helpers */
+  VK.div = (parent, style, cls = "", tag = "div") => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (style) Object.assign(e.style, style);
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+  VK.rich = (el, str) => { el.innerHTML = S.rich ? S.rich(String(str ?? "")) : String(str ?? ""); return el; };
+  VK.plain = (s) => String(s ?? "").replace(/\*|~~|~|==|__/g, "");
+  const NS = "http://www.w3.org/2000/svg";
+  VK.svg = (parent, w = 1920, h = 1080, style) => {
+    const e = document.createElementNS(NS, "svg");
+    e.setAttribute("width", w); e.setAttribute("height", h); e.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    Object.assign(e.style, { position: "absolute", left: "0", top: "0", overflow: "visible", pointerEvents: "none" }, style || {});
+    parent.appendChild(e); return e;
+  };
+  VK.svgEl = (svg, tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs || {}) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; };
+  /* a stroked path whose drawn fraction is set with .draw(u) (0..1) */
+  VK.path = (svg, d, attrs = {}) => {
+    const p = VK.svgEl(svg, "path", Object.assign({ d, fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round" }, attrs));
+    let len = 0;
+    try { len = p.getTotalLength(); } catch (_) { len = 0; }
+    if (!len) len = 3000;
+    p.setAttribute("stroke-dasharray", `${len} ${len}`);
+    p.draw = (u) => { p.setAttribute("stroke-dashoffset", (len * (1 - C01(u))).toFixed(1)); };
+    p.draw(0); p.len = len;
+    return p;
+  };
+  /* hand-drawn (wobbly, seeded) shapes around a box {x,y,w,h} in stage px */
+  VK.handPath = (kind, b, key = "hand") => {
+    const r = VK.rng(key);
+    const j = (a) => (r() - 0.5) * 2 * a;
+    const { x, y, w, h } = b;
+    if (kind === "circle" || kind === "ellipse") {
+      const cx = x + w / 2, cy = y + h / 2, rx = w / 2 + 34, ry = h / 2 + 26, n = 28;
+      const a0 = -2.4 + j(0.3); let d = "";
+      for (let i = 0; i <= n + 3; i += 1) {
+        const a = a0 + (i / n) * Math.PI * 2 * 1.06;
+        const k = 1 + j(0.035) + (i > n ? 0.06 : 0);
+        d += `${i ? "L" : "M"} ${(cx + Math.cos(a) * rx * k).toFixed(1)} ${(cy + Math.sin(a) * ry * k).toFixed(1)} `;
+      }
+      return d;
+    }
+    if (kind === "box") {
+      const p = 18;
+      return `M ${x - p + j(6)} ${y - p + j(4)} L ${x + w + p + j(6)} ${y - p + j(6)} L ${x + w + p + j(5)} ${y + h + p + j(5)} L ${x - p + j(5)} ${y + h + p + j(6)} L ${x - p + j(4)} ${y - p + 10 + j(4)}`;
+    }
+    if (kind === "strike") return `M ${x - 10} ${y + h * 0.55 + j(4)} C ${x + w * 0.3} ${y + h * 0.45 + j(8)}, ${x + w * 0.7} ${y + h * 0.62 + j(8)}, ${x + w + 10} ${y + h * 0.5 + j(4)}`;
+    /* underline (default): slightly curved double pass */
+    const yy = y + h + 6;
+    return `M ${x - 6} ${yy + j(3)} C ${x + w * 0.35} ${yy + 8 + j(5)}, ${x + w * 0.65} ${yy - 4 + j(5)}, ${x + w + 8} ${yy + 4 + j(3)} M ${x + w * 0.08} ${yy + 16 + j(3)} C ${x + w * 0.4} ${yy + 20 + j(4)}, ${x + w * 0.7} ${yy + 12 + j(4)}, ${x + w * 0.94} ${yy + 18 + j(3)}`;
+  };
+  /* rect of an element in stage coordinates (stage may be CSS-scaled by a host) */
+  VK.rect = (el) => {
+    const st = document.getElementById("stage") || document.body;
+    const sr = st.getBoundingClientRect(), r = el.getBoundingClientRect();
+    const k = 1920 / (sr.width || 1920);
+    return { x: (r.left - sr.left) * k, y: (r.top - sr.top) * k, w: r.width * k, h: r.height * k };
+  };
+  /* shrink font-size until the element fits its box (build time; deterministic for a given font) */
+  /* natural (content) width: a block's scrollWidth is its box width, so measure it as inline-block */
+  const natW = (el) => {
+    const k = 1920 / (((document.getElementById("stage") || document.body).getBoundingClientRect().width) || 1920);
+    const r = document.createRange(); r.selectNodeContents(el);
+    return r.getBoundingClientRect().width * k;
+  };
+  VK.fit = (el, { maxW, maxH, min = 28 } = {}) => {
+    let fs = parseFloat(getComputedStyle(el).fontSize) || 60;
+    for (let i = 0; i < 40; i += 1) {
+      const over = (maxW && natW(el) > maxW + 1) || (maxH && el.scrollHeight > maxH + 1) || el.scrollWidth > el.clientWidth + 1;
+      if (!over || fs <= min) break;
+      fs = Math.max(min, fs * 0.94); el.style.fontSize = fs.toFixed(1) + "px";
+    }
+    return fs;
+  };
+  VK.img = (parent, src, style) => {
+    const im = document.createElement("img");
+    im.src = src; im.alt = ""; im.decoding = "sync";
+    Object.assign(im.style, { position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover" }, style || {});
+    im.onerror = () => { im.style.visibility = "hidden"; };
+    parent.appendChild(im);
+    if (S._imgs) S._imgs.push(im);
+    return im;
+  };
+  /* bundled fallback images (khordegir/assets) */
+  VK.asset = (name) => `../assets/${name}`;
+
+  /* ------------------------------------------------------------------ the per-template context */
+  VK.ctx = function (s, A, { texts = [], name = "vk" } = {}) {
+    const dir = VK.dirOf(s, ...texts);
+    const fa = dir === "rtl";
+    const th = (S.theme && (S.theme.colors || S.theme.tokens)) || {};
+    const col = (k, d) => (A && A.color ? A.color(k) : th[k]) || d;
+    const clock = VK.clock(s);
+    const res = (p) => (p && A && typeof A.resolveUrl === "function" ? A.resolveUrl(p) : p);
+    const font = fa ? "Vazirmatn, Inter, sans-serif" : "Inter, Montserrat, Vazirmatn, sans-serif";
+    const display = fa ? "Vazirmatn, sans-serif" : "Montserrat, Inter, Vazirmatn, sans-serif";
+    let hooks = 0;
+    const X = {
+      s, A, dir, fa, clock, res, font, display, name,
+      accent: col("accent", "#FFD600"), danger: col("danger", "#E53935"), good: th.good || "#22C55E",
+      text: th.text || "#F8FAFC", muted: th.muted || "#94A3B8", bg: th.bg || "#090D16", cool: "#38BDF8",
+      /* `start` / `end` sides in physical CSS terms (for absolute positioning) */
+      start: fa ? "right" : "left", end: fa ? "left" : "right", sign: fa ? -1 : 1,
+      at: (w, fb) => clock.t(w, fb),
+      cue: (t, type, label) => { if (S.fx && S.fx.cue && isFinite(t)) S.fx.cue(Math.max(0, t), type, label || name); },
+      /* minimum clip length (entrances end) — the engine adds the hold */
+      hold: (sec) => { if (S.tl) S.tl.to({}, { duration: Math.max(2.5, sec) }, 0); },
+      seek: (fn) => {
+        hooks += 1;
+        S.onSeek((t) => { try { fn(t); } catch (e) { if (window.console) console.error(`[${name}] seek`, e && e.message); } });
+      },
+      label: (en, faTxt) => (fa ? faTxt : en),
+    };
+    X.root = VK.div(A.root, {
+      position: "absolute", inset: "0", overflow: "hidden", direction: dir, fontFamily: font, color: X.text,
+      background: `radial-gradient(ellipse at 50% 38%, #172033 0%, ${X.bg} 72%)`,
+    }, `vk-root vk-${name} fullbleed`);
+    X.root.setAttribute("data-cine-keep", "1");
+    X.root.setAttribute("dir", dir);
+    return X;
+  };
+
+  /* ------------------------------------------------------------------ reusable layers */
+  /* full-frame photo plate: dim + blur + slow push (Ken Burns), or an accent-lit gradient when no photo */
+  VK.backdrop = function (X, src, { dim = 0.62, blur = 0, zoom = [1.0, 1.07], pan = [0, -18], dur = 14, glow = true } = {}) {
+    const wrap = VK.div(X.root, { position: "absolute", inset: "0", overflow: "hidden" }, "vk-plate");
+    let im = null;
+    if (src) {
+      im = VK.img(wrap, X.res(src), { transformOrigin: "50% 45%", filter: blur ? `blur(${blur}px)` : "" });
+      VK.div(wrap, { position: "absolute", inset: "0", background: `linear-gradient(180deg, rgba(5,8,14,${(dim * 0.75).toFixed(2)}) 0%, rgba(5,8,14,${dim.toFixed(2)}) 55%, rgba(5,8,14,${Math.min(0.96, dim + 0.22).toFixed(2)}) 100%)` });
+    } else if (glow) {
+      VK.div(wrap, { position: "absolute", width: "1400px", height: "1400px", left: X.fa ? "-420px" : "940px", top: "-620px", borderRadius: "50%", background: `radial-gradient(circle, ${X.accent}22 0%, transparent 62%)` });
+      VK.div(wrap, { position: "absolute", inset: "0", backgroundImage: "linear-gradient(rgba(248,250,252,.035) 2px,transparent 2px),linear-gradient(90deg,rgba(248,250,252,.035) 2px,transparent 2px)", backgroundSize: "96px 96px", maskImage: "radial-gradient(ellipse at 50% 50%, #000 30%, transparent 80%)", WebkitMaskImage: "radial-gradient(ellipse at 50% 50%, #000 30%, transparent 80%)" });
+    }
+    VK.div(wrap, { position: "absolute", inset: "0", background: "radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0,0,0,.55) 100%)" });
+    wrap.update = (t) => {
+      if (!im) return;
+      const u = E.inOutCubic(t / dur);
+      im.style.transform = `translate3d(${(pan[0] * u * X.sign).toFixed(2)}px,${(pan[1] * u).toFixed(2)}px,0) scale(${lerp(zoom[0], zoom[1], u).toFixed(4)})`;
+    };
+    wrap.img = im;
+    return wrap;
+  };
+  /* a photo in a rounded frame with its own Ken Burns */
+  VK.frame = function (X, parent, src, { x, y, w, h, radius = 28, zoom = [1.04, 1.12], pan = [-16, -8], dur = 12, shadow = true, border = true } = {}) {
+    const f = VK.div(parent, { position: "absolute", left: x + "px", top: y + "px", width: w + "px", height: h + "px", borderRadius: radius + "px", overflow: "hidden", background: "#111827",
+      boxShadow: shadow ? "0 40px 90px rgba(0,0,0,.55)" : "none", outline: border ? "2px solid rgba(255,255,255,.10)" : "none", outlineOffset: "-2px" }, "vk-frame");
+    const im = src ? VK.img(f, X.res(src)) : null;
+    f.update = (t) => { if (!im) return; const u = E.inOutCubic(t / dur); im.style.transform = `translate3d(${(pan[0] * u * X.sign).toFixed(1)}px,${(pan[1] * u).toFixed(1)}px,0) scale(${lerp(zoom[0], zoom[1], u).toFixed(4)})`; };
+    f.img = im;
+    return f;
+  };
+  /* small caps eyebrow with an accent rule that draws in */
+  VK.eyebrow = function (X, parent, text, style) {
+    const e = VK.div(parent, Object.assign({ display: "flex", alignItems: "center", gap: "18px", font: `800 ${X.fa ? 30 : 26}px/1.2 ${X.font}`, letterSpacing: X.fa ? "0" : ".2em", color: X.accent, textTransform: X.fa ? "none" : "uppercase" }, style || {}), "t-eyebrow vk-eyebrow");
+    const rule = VK.div(e, { width: "64px", height: "5px", borderRadius: "3px", background: X.accent, transformOrigin: X.fa ? "100% 50%" : "0 50%" });
+    VK.rich(VK.div(e, {}, "", "span"), text);
+    e.update = (t, t0 = 0) => { const u = VK.tw(t, t0, 0.5, "outExpo"); rule.style.transform = `scaleX(${u.toFixed(3)})`; e.style.opacity = E.smooth((t - t0) / 0.3).toFixed(3); e.style.transform = `translate3d(${((1 - u) * 24 * X.sign).toFixed(1)}px,0,0)`; };
+    return e;
+  };
+  /* per-word spans (keeps *accent* markup per word); returns [{el, word, emph}] */
+  VK.words = function (X, parent, text, { emphColor, gap = "0.28em" } = {}) {
+    const out = [];
+    const raw = String(text || "");
+    /* tokenise on spaces but keep *…* groups together */
+    const toks = raw.match(/\*[^*]+\*|~[^~]+~|\S+/g) || [];
+    toks.forEach((tk) => {
+      const emph = /^\*.*\*$/.test(tk), neg = /^~.*~$/.test(tk);
+      const inner = emph || neg ? tk.slice(1, -1) : tk;
+      inner.split(/\s+/).filter(Boolean).forEach((w) => {
+        const sp = VK.div(parent, { display: "inline-block", marginInlineEnd: gap, willChange: "transform,opacity" }, "vk-word", "span");
+        VK.rich(sp, w);
+        if (emph) sp.style.color = emphColor || X.accent;
+        if (neg) sp.style.color = X.danger;
+        out.push({ el: sp, word: VK.plain(w), emph: emph || neg });
+      });
+    });
+    return out;
+  };
+  /* times for a list of words: each word lands when spoken (if it is in say), else evenly after `t0` */
+  VK.wordTimes = function (X, words, t0 = 0.3, step = 0.16) {
+    let from = 0, last = t0 - step;
+    return words.map((w) => {
+      const i = X.clock.t(w.word, null, from);
+      let t = i != null ? i : last + step;
+      t = Math.max(t, last + 0.06);
+      if (i != null) from = i;
+      last = t; return t;
+    });
+  };
+  /* a big stamp (✓ TRUE / ✗ FALSE …) */
+  VK.stamp = function (X, parent, text, color, style) {
+    const st = VK.div(parent, Object.assign({ position: "absolute", padding: "18px 42px", border: `10px solid ${color}`, borderRadius: "22px", color, font: `900 ${X.fa ? 96 : 92}px/1 ${X.display}`,
+      letterSpacing: X.fa ? "0" : ".06em", textTransform: "uppercase", background: "rgba(8,10,16,.25)", boxShadow: `0 0 0 4px rgba(0,0,0,.15), inset 0 0 40px ${color}33`, whiteSpace: "nowrap", opacity: "0", mixBlendMode: "normal" }, style || {}), "vk-stamp");
+    VK.rich(st, text);
+    st.update = (t, t0, rot = -8) => {
+      const u = C01((t - t0) / 0.22);
+      st.style.opacity = (t < t0 ? 0 : 1).toFixed(2);
+      st.style.transform = `rotate(${rot}deg) scale(${lerp(2.4, 1, E.inExpo(u)).toFixed(3)})`;
+    };
+    return st;
+  };
+  /* circular progress ring (countdown / percentage) */
+  VK.ring = function (X, parent, { size = 180, stroke = 14, color, track = "rgba(255,255,255,.12)" } = {}) {
+    const box = VK.div(parent, { position: "absolute", width: size + "px", height: size + "px" }, "vk-ring");
+    const svg = VK.svg(box, size, size);
+    const r = (size - stroke) / 2, c = 2 * Math.PI * r;
+    VK.svgEl(svg, "circle", { cx: size / 2, cy: size / 2, r, fill: "none", stroke: track, "stroke-width": stroke });
+    const arc = VK.svgEl(svg, "circle", { cx: size / 2, cy: size / 2, r, fill: "none", stroke: color || X.accent, "stroke-width": stroke, "stroke-linecap": "round", transform: `rotate(-90 ${size / 2} ${size / 2})`, "stroke-dasharray": `${c} ${c}` });
+    const label = VK.div(box, { position: "absolute", inset: "0", display: "flex", alignItems: "center", justifyContent: "center", font: `900 ${Math.round(size * 0.42)}px/1 ${X.display}`, color: X.text });
+    box.set = (u, txt) => { arc.setAttribute("stroke-dashoffset", (c * (1 - C01(u))).toFixed(2)); if (txt != null) label.textContent = txt; };
+    box.set(0, "");
+    return box;
+  };
+  /* a pill (chip) */
+  VK.pill = function (X, parent, text, { color, bg, size = 28, style } = {}) {
+    const p = VK.div(parent, Object.assign({ display: "inline-flex", alignItems: "center", gap: "12px", padding: `${Math.round(size * 0.42)}px ${Math.round(size * 0.9)}px`, borderRadius: "999px",
+      font: `800 ${size}px/1 ${X.font}`, color: color || "#0B0F17", background: bg || X.accent, letterSpacing: X.fa ? "0" : ".08em", whiteSpace: "nowrap" }, style || {}), "vk-pill");
+    VK.rich(p, text);
+    return p;
+  };
+  /* film grain-free "light sweep" across an element (gloss) */
+  VK.sheen = function (parent) {
+    const sh = VK.div(parent, { position: "absolute", inset: "0", pointerEvents: "none", background: "linear-gradient(105deg, transparent 35%, rgba(255,255,255,.22) 50%, transparent 65%)", backgroundSize: "300% 100%", opacity: "0", mixBlendMode: "screen" }, "vk-sheen");
+    sh.update = (t, t0, dur = 0.9) => { const u = C01((t - t0) / dur); sh.style.opacity = (u > 0 && u < 1 ? 1 : 0).toFixed(2); sh.style.backgroundPosition = `${(100 - u * 100).toFixed(1)}% 0`; };
+    return sh;
+  };
+  /* apply a {o, x, y, s, r, blur} state to an element */
+  VK.set = (el, { o, x = 0, y = 0, s = 1, r = 0, blur = 0, clip } = {}) => {
+    if (o != null) el.style.opacity = C01(o).toFixed(3);
+    el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${s.toFixed(4)})${r ? ` rotate(${r.toFixed(2)}deg)` : ""}`;
+    el.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : "";
+    if (clip != null) el.style.clipPath = clip;
+  };
+  /* the standard "rise" entrance (y + fade + blur), returns the eased u */
+  VK.rise = (el, t, t0, { dist = 40, dur = 0.6, ease = "outExpo", blur = 8, scale = 0 } = {}) => {
+    const u = VK.tw(t, t0, dur, ease);
+    VK.set(el, { o: E.smooth((t - t0) / (dur * 0.5)), y: (1 - u) * dist, blur: (1 - u) * blur, s: 1 + (1 - u) * scale });
+    return u;
+  };
+  /* a reading-direction mask wipe (text that must keep its letters joined: Persian) */
+  VK.wipe = (el, t, t0, dur = 0.6, dir = "rtl", ease = "outQuint") => {
+    const u = VK.tw(t, t0, dur, ease) * 100;
+    el.style.clipPath = dir === "rtl" ? `inset(-20% 0 -20% ${(100 - u).toFixed(2)}%)` : `inset(-20% ${(100 - u).toFixed(2)}% -20% 0)`;
+    el.style.opacity = t >= t0 ? "1" : "0";
+    return u / 100;
+  };
+  /* deck chapter list, like chapter_map: slide.chapters → _chapters → Stage._deckChapters → synthesized */
+  VK.chapters = function (s, want = 0) {
+    const pick = (a) => (Array.isArray(a) ? a.filter((c) => c != null && c !== "") : []);
+    let ch = pick(s.chapters);
+    if (!ch.length) ch = pick(s._chapters);
+    if (!ch.length) ch = pick(S._deckChapters);
+    ch = ch.map((c) => (typeof c === "object" ? Object.assign({}, c) : { title: String(c) }));
+    while (ch.length < want) ch.push({ title: `${ch.length + 1}` });
+    return ch;
+  };
+  /* list items: strings or {text,…} objects; "a | b" strings split into text + sub */
+  VK.items = (v) => (Array.isArray(v) ? v : String(v || "").split(/\n/)).filter((x) => x != null && x !== "").map((x) => {
+    if (typeof x === "object") return Object.assign({}, x, { text: x.text ?? x.title ?? x.label ?? "" });
+    const [a, b] = String(x).split("|").map((p) => p.trim());
+    return { text: a, sub: b || "" };
+  });
+})();

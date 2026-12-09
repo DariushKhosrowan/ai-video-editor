@@ -261,16 +261,21 @@
     if (NUMERIC_TPL.test(tplOf(cur)) && sinceGlitch >= 14 && (Number(cur.act) || 1) >= 2) return { type: "glitch" };
     const sinceLeak = (() => { for (let i = hist.length - 1, n = 0; i >= 0; i -= 1, n += 1) if (hist[i].type === "leak") return n; return 99; })();
     let pool;
-    if (PHOTO_TPL.test(tplOf(prev)) && PHOTO_TPL.test(tplOf(cur))) pool = ["match", "whip", "zoom", "match"];
-    else pool = ["whip", "zoom", "mask", "whip", "mask", sinceLeak >= 6 ? "leak" : "zoom"];
+    const v2 = String(cur.cine_kit || "") === "v2";
+    if (PHOTO_TPL.test(tplOf(prev)) && PHOTO_TPL.test(tplOf(cur))) pool = v2 ? ["match", "whip", "zoom", "blur", "flash", "push"] : ["match", "whip", "zoom", "match"];
+    else pool = v2 ? ["whip", "zoom", "mask", "ink", "push", "wipe", "blur", sinceLeak >= 6 ? "leak" : "zoom"] : ["whip", "zoom", "mask", "whip", "mask", sinceLeak >= 6 ? "leak" : "zoom"];
     pool = pool.filter((p) => !last.includes(p));
     if (!pool.length) pool = ["mask"];
     const type = pool[Math.floor(r() * pool.length)];
     const shape = ["circle", "diagonal", "bars"][Math.floor(r() * 3)];
     return { type, shape, vertical: type === "whip" && r() < 0.25 };
   };
-  const TDUR = { none: 0, cut: 0, match: 0.32, whip: 0.5, zoom: 0.62, mask: 0.72, leak: 0.85, burn: 1.15, glitch: 0.4, carry: 0.8, dim: 1.3 };
-  const TCUE = { whip: "whoosh-whip", zoom: "whoosh", mask: "swish", leak: "whoosh-silk", glitch: "glitch-zap", carry: "swoosh-reverse" };
+  const TDUR = { none: 0, cut: 0, match: 0.32, whip: 0.5, zoom: 0.62, mask: 0.72, leak: 0.85, burn: 1.15, glitch: 0.4, carry: 0.8, dim: 1.3,
+    /* viral-v2 additions (never chosen for a viral-v1 deck: v1 lint only allows the ten above) */
+    flash: 0.45, blur: 0.6, ink: 0.85, push: 0.55, wipe: 0.6, punch: 0.3 };
+  const TCUE = { whip: "whoosh-whip", zoom: "whoosh", mask: "swish", leak: "whoosh-silk", glitch: "glitch-zap", carry: "swoosh-reverse",
+    flash: "shutter", blur: "whoosh-silk", ink: "swish", push: "whoosh", wipe: "swoosh-reverse", punch: "boom" };
+  C.TRANSITIONS = Object.keys(TDUR).filter((k) => k !== "none");
 
   /* ---------------------------------------------------------- apply to a freshly built beat */
   C.apply = function (stage, content, slide, th, dur) {
@@ -479,7 +484,18 @@
         const idx = words.indexOf(target); if (idx >= 0) wt[idx] = Math.min(wt[idx], T);
       } else tr.type = "zoom";
     }
-    if (ghost && tr.type === "mask") ghost.classList.add("under");
+    if (ghost && (tr.type === "mask" || tr.type === "ink" || tr.type === "wipe")) ghost.classList.add("under");
+    let wbar = null;
+    if (ghost && tr.type === "flash") { fxl.style.mixBlendMode = "normal"; fxl.style.background = "#fff"; }
+    if (ghost && tr.type === "wipe") {
+      wbar = document.createElement("div");
+      Object.assign(wbar.style, { position: "absolute", top: "-10%", bottom: "-10%", width: "26px", zIndex: "440", pointerEvents: "none", background: "var(--c-accent, #F5B700)", boxShadow: "0 0 60px var(--c-accent, #F5B700)", opacity: "0", transform: "skewX(-8deg)" });
+      stage.appendChild(wbar);
+    }
+    const inkR = ghost && tr.type === "ink" ? rngFor(`${slide._seed || slide.say || ""}:ink`) : null;
+    const inkPh = inkR ? [inkR() * 6.28, inkR() * 6.28, inkR() * 6.28, inkR() * 6.28] : null;
+    const inkPts = inkR ? Array.from({ length: 72 }, (_, i) => { const a = (i / 72) * Math.PI * 2; return 1 + 0.09 * Math.sin(3 * a + inkPh[0]) + 0.05 * Math.sin(5 * a + inkPh[1]) + 0.03 * Math.sin(9 * a + inkPh[2]) + 0.015 * Math.sin(17 * a + inkPh[3]); }) : null;
+    const inkC = inkR ? [30 + inkR() * 40, 35 + inkR() * 30] : null;
     if (ghost && (tr.type === "cut" || tr.type === "none")) ghost.style.display = "none";
     if (tr.type === "leak" || tr.type === "burn") {
       fxl.style.mixBlendMode = "screen";
@@ -703,6 +719,7 @@
       ghost.style.transform = ""; ghost.style.filter = ""; ghost.style.opacity = ""; ghost.style.clipPath = "";
       fxl.style.opacity = "0";
       if (flyer) flyer.style.display = done ? "none" : "";
+      if (wbar) wbar.style.opacity = "0";
       if (done) { setMB(0, 0); setRGB(0); if (tr.type === "cut" && t < 0.35) tx.style.transform = `scale(${(1.035 - 0.035 * easeOutExpo(t / 0.35)).toFixed(4)})`; return; }
       const e = easeInOutCubic(tt);
       if (tr.type === "whip") {
@@ -763,6 +780,49 @@
       } else if (tr.type === "match") {
         ghost.style.opacity = (1 - smooth(tt)).toFixed(3);
         ghost.style.transform = `scale(${(1 + 0.03 * tt).toFixed(4)})`;
+      } else if (tr.type === "flash") {
+        // white flash: the old frame burns out, the cut happens under the peak
+        const k = tt < 0.3 ? smooth(tt / 0.3) : 1 - smooth((tt - 0.3) / 0.7);
+        fxl.style.opacity = k.toFixed(3); fxl.style.transform = "";
+        ghost.style.display = tt < 0.3 ? "" : "none";
+        ghost.style.filter = `brightness(${(1 + 2 * smooth(tt / 0.3)).toFixed(3)})`;
+        tx.style.filter = `brightness(${(1 + 1.4 * (1 - smooth(tt))).toFixed(3)}) contrast(${(1 + 0.2 * (1 - tt)).toFixed(3)})`;
+        tx.style.transform = `scale(${(1.05 - 0.05 * easeOutExpo(tt)).toFixed(4)})`;
+      } else if (tr.type === "blur") {
+        // cross-blur dissolve: both frames defocus through each other
+        ghost.style.filter = `blur(${(e * 26).toFixed(1)}px)`;
+        ghost.style.opacity = (1 - smooth((tt - 0.2) / 0.6)).toFixed(3);
+        tx.style.filter = `blur(${((1 - e) * 26).toFixed(1)}px)`;
+        tx.style.opacity = smooth(tt / 0.6).toFixed(3);
+        tx.style.transform = `scale(${(1.04 - 0.04 * e).toFixed(4)})`;
+      } else if (tr.type === "ink") {
+        // organic ink / paint mask grows from a seeded point (deterministic wobbly edge)
+        const m = easeInOutCubic(tt), R = m * 150;
+        const pts = inkPts.map((k, i) => {
+          const a = (i / inkPts.length) * Math.PI * 2;
+          const w = k + 0.025 * Math.sin(a * 7 + tt * 5 + inkPh[3]);
+          return `${(inkC[0] + Math.cos(a) * R * w * 0.62).toFixed(2)}% ${(inkC[1] + Math.sin(a) * R * w).toFixed(2)}%`;
+        });
+        tx.style.clipPath = `polygon(${pts.join(",")})`;
+        ghost.style.filter = `brightness(${(1 - 0.5 * m).toFixed(3)})`;
+        ghost.style.transform = `scale(${(1 + 0.05 * m).toFixed(4)})`;
+      } else if (tr.type === "push") {
+        // slide push: both frames travel together (reading direction), a slight dip in scale mid-move
+        const dip = 1 - 0.05 * Math.sin(Math.PI * tt);
+        ghost.style.transform = `translate3d(${(-dir * 1920 * e).toFixed(1)}px,0,0) scale(${dip.toFixed(4)})`;
+        tx.style.transform = `translate3d(${(dir * 1920 * (1 - e)).toFixed(1)}px,0,0) scale(${dip.toFixed(4)})`;
+      } else if (tr.type === "wipe") {
+        // hard linear wipe with an accent edge bar
+        const m = easeInOutCubic(tt) * 100;
+        tx.style.clipPath = dir > 0 ? `inset(0 0 0 ${(100 - m).toFixed(2)}%)` : `inset(0 ${(100 - m).toFixed(2)}% 0 0)`;
+        if (wbar) { wbar.style.opacity = (tt > 0.02 && tt < 0.98 ? 1 : 0).toString(); wbar.style.left = (dir > 0 ? 1920 * (1 - m / 100) - 13 : 1920 * (m / 100) - 13).toFixed(1) + "px"; }
+      } else if (tr.type === "punch") {
+        // zoom punch: hard cut, the new frame lands oversized and snaps to 1 with a jolt
+        ghost.style.display = "none";
+        const k = easeOutExpo(tt);
+        const j = (1 - tt) * 14, f = Math.floor(t * 60);
+        const jr = rngFor(`${slide._seed}:punch:${f}`);
+        tx.style.transform = `translate3d(${((jr() - 0.5) * j).toFixed(1)}px,${((jr() - 0.5) * j).toFixed(1)}px,0) scale(${(1.16 - 0.16 * k).toFixed(4)})`;
       } else if (tr.type === "carry") {
         ghost.style.opacity = (1 - smooth(tt / 0.45)).toFixed(3);
         ghost.style.filter = `blur(${(smooth(tt / 0.5) * 10).toFixed(1)}px)`;

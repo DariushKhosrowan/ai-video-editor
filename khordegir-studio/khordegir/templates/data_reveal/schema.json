@@ -1,0 +1,37 @@
+{
+ "name": "data_reveal",
+ "label": "Data reveal (bar or line chart, counting values, callout)",
+ "aliases": ["chart_reveal", "bar_reveal", "line_reveal", "نمودار"],
+ "category": "data",
+ "order": 25,
+ "version": 2,
+ "description": "نمودار میله‌ای یا خطی با آشکارسازی · Bars grow one by one with counting values (highlight in the accent), or the line draws with a glowing head and the area fills; a callout bubble lands on the highlighted point. Categories run in the reading direction.",
+ "fields": [
+  {"key": "kind", "label": "chart", "type": "select", "options": [["bar", "bars"], ["line", "line"]], "default": "bar"},
+  {"key": "labels", "label": "category labels", "type": "list", "required": true, "max_items": 12},
+  {"key": "values", "label": "values (same order)", "type": "list", "required": true, "max_items": 12},
+  {"key": "unit", "label": "unit suffix (%, M, ×)", "type": "text"},
+  {"key": "title", "label": "title", "type": "text", "editable": true, "max_len": 60},
+  {"key": "eyebrow", "label": "eyebrow", "type": "text"},
+  {"key": "highlight", "label": "highlighted category (1-based)", "type": "number", "min": 0, "max": 12},
+  {"key": "note_text", "label": "callout text on the highlighted point", "type": "text", "max_len": 60},
+  {"key": "note_at", "label": "word of say for the callout", "type": "text"},
+  {"key": "max", "label": "axis maximum", "type": "number"},
+  {"key": "decimals", "label": "decimals", "type": "number", "min": 0, "max": 3},
+  {"key": "source", "label": "source", "type": "text"}
+ ],
+ "example": {
+  "template": "data_reveal",
+  "say": "میزان همرنگی با جمع، بسته به اندازهٔ گروه. تا سه نفر بالا می‌رود و بعد تقریباً ثابت می‌ماند.",
+  "kind": "line",
+  "eyebrow": "اندازهٔ گروه",
+  "title": "از *سه نفر* به بعد، فشار بیشتر نمی‌شود",
+  "labels": ["۱ نفر", "۲ نفر", "۳ نفر", "۴ نفر", "۸ نفر", "۱۶ نفر"],
+  "values": [3, 13, 32, 35, 32, 31],
+  "unit": "%",
+  "highlight": 3,
+  "note_text": "از *۳ نفر* به بعد ثابت",
+  "note_at": "ثابت",
+  "source": "Asch (1956)"
+ }
+}

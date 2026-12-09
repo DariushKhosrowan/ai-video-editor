@@ -1,0 +1,22 @@
+{
+ "name": "kinetic_words",
+ "label": "Kinetic words (word-by-word on the narration, emphasis pops)",
+ "aliases": ["kinetic_typography", "word_by_word", "captions_big", "تایپوگرافی_متحرک"],
+ "category": "text",
+ "order": 10,
+ "version": 2,
+ "description": "تایپوگرافی متحرک کلمه‌به‌کلمه · Each word lands when it is spoken; *emphasis* words land bigger in the accent with a sweeping highlight box and a micro shake; new lines push earlier ones up and dim them (stack) or replace them (replace).",
+ "fields": [
+  {"key": "text", "label": "the line(s) — split lines with ' / '; mark emphasis with *stars*", "type": "textarea", "required": true, "editable": true, "max_len": 120},
+  {"key": "image", "label": "background photo", "type": "image"},
+  {"key": "style", "label": "style", "type": "select", "options": [["stack", "stack (dim earlier lines)"], ["replace", "replace line by line"]], "default": "stack"},
+  {"key": "size", "label": "font size px (60–170)", "type": "number", "min": 60, "max": 170},
+  {"key": "color", "label": "text color", "type": "select", "options": [["text", "white"], ["accent", "accent"]]}
+ ],
+ "example": {
+  "template": "kinetic_words",
+  "say": "نه توضیح دادی، نه عذرخواهی کردی، نه عصبانی شدی. فقط یک نه آرام.",
+  "text": "نه توضیح، نه عذرخواهی / فقط یک *«نه»* آرام",
+  "image": "../assets/calm-coffee.jpg"
+ }
+}

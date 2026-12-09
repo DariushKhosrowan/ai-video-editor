@@ -1,0 +1,27 @@
+{
+ "name": "name_tag",
+ "label": "Name tag / lower third over a photo",
+ "aliases": ["lower-third-v2", "nametag", "name_super", "زیرنویس_نام"],
+ "category": "people",
+ "order": 70,
+ "version": 2,
+ "description": "زیرنویس نام (لوور تِرد) · Full-frame photo with a slow push; an accent bar wipes in at the lower corner, the name plate slides out of it, the role plate follows, an optional badge chip pops above. The centre of the frame stays clear.",
+ "fields": [
+  {"key": "name", "label": "name", "type": "text", "required": true, "editable": true, "max_len": 32},
+  {"key": "role", "label": "role / affiliation", "type": "text", "editable": true, "max_len": 60},
+  {"key": "badge", "label": "badge chip (e.g. 'researcher')", "type": "text"},
+  {"key": "image", "label": "full-frame photo", "type": "image", "required": true},
+  {"key": "side", "label": "side", "type": "select", "options": [["start", "reading start"], ["end", "reading end"]], "default": "start"},
+  {"key": "at", "label": "word of say that brings the tag in", "type": "text"},
+  {"key": "source", "label": "source", "type": "text"}
+ ],
+ "example": {
+  "template": "name_tag",
+  "say": "سولومون اَش، روان‌شناس لهستانی‌تبار آمریکایی، این آزمایش را در سال ۱۹۵۱ طراحی کرد.",
+  "name": "سولومون اَش",
+  "role": "روان‌شناس اجتماعی · کالج سوارتمور",
+  "badge": "۱۹۵۱",
+  "image": "../assets/university-lecture-seats.jpg",
+  "at": "سولومون"
+ }
+}
