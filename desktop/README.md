@@ -44,8 +44,11 @@ present on PipeWire desktops), NVIDIA driver for GPU encoding.
   EQ / de-esser / compressor, -16 LUFS with true peak ≤ -1 dBTP. *Export → Enhance voice of the last take* writes
   `<take>-voice.mp4` (video copied, not re-encoded); *Export → Podcast voice A/B preview* plays 15 s before/after with
   spectrograms; *Recordings…* has **🎙 Enhance voice** and **A/B** per take. *File → Preferences → Voice*: preset
-  (Podcast smart / Light clean / Studio max), strength (auto or 0-100 %), target loudness (-16 / -14 / -18 / -23 LUFS)
-  and which AI models + GPU it found. Install the AI models once (CUDA PyTorch into `<repo>/.venv`, which the app uses):
+  (Podcast smart / Light clean / Studio max) as the starting point, then **every stage** — Auto (recommended: set per take
+  from the analysis) or by hand: noise reduction, AI clean-up mix (wet/dry), echo / room reduction (WPE dereverb),
+  high-pass, warmth, presence, air, de-esser, compression / levelling, breaths & mouth clicks — target loudness
+  (-16 / -14 / -19 / -23 LUFS), true-peak ceiling (-3 … -0.5 dBTP), **↺ Reset to best (Auto)**, and which AI models + GPU
+  it found. CLI: `khordegir enhance-voice <file> --denoise 70 --warmth -2 --deess 60 --true-peak -2` (finish: `--voice-…`). Install the AI models once (CUDA PyTorch into `<repo>/.venv`, which the app uses):
   `bash desktop/install-linux.sh --voice` (or `bash khordegir-studio/install-voice.sh`). Without them the ffmpeg voice
   chain is used. From a terminal: `khordegir enhance-voice <video> --preview`.
 * *App → Diagnostics* (menu bar, press Alt) shows the GPU the app runs on, the encoder, and the microphones found.

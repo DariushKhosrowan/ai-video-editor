@@ -72,6 +72,7 @@ English Convey است (`khordegir-studio/khordegir/assets/logos/`). از خط ف
 (نویز، اکوی اتاق، کلیپ، «س»های تیز، رنگ صدا، بلندی)، بعد پاک‌سازی با هوش مصنوعی روی کارت NVIDIA
 (ClearerVoice MossFormer2 48kHz، مجوز Apache-2.0)، اکولایزر و دی‌اسر و کمپرسور پادکستی، و در آخر ‎-16 LUFS‎ با پیک ‎≤ -1 dBTP‎.
 ویدیو کپی می‌شود (بدون رمزگذاری دوباره). به‌طور پیش‌فرض خاموش است؛ برای Finish آن را در *Preferences → Voice* یا منوی Export روشن کنید. در استودیو: *Export → Enhance voice / Podcast voice A/B preview* و *Preferences → Voice*.
+**نسخه ۲:** حالت **Auto** (پیش‌فرض و بهترین) هر برداشت را تحلیل می‌کند و هر مرحله را خودش تنظیم می‌کند؛ همه‌ی مراحل قابل تنظیم‌اند: کاهش نویز، میکس هوش مصنوعی (wet/dry)، کاهش اکو/اتاق (WPE)، های‌پس، گرمی، وضوح (presence)، هوا (air)، دی‌اسر، کمپرسور، نفس و کلیک دهان، بلندی هدف (‎-14/-16/-19/-23 LUFS‎) و سقف پیک واقعی. دکمه‌ی *Reset to best* همه را به Auto برمی‌گرداند.
 
 ```bash
 bash khordegir-studio/install-voice.sh                       # یک‌بار: مدل‌های هوش مصنوعی صدا (CUDA روی NVIDIA)
@@ -79,6 +80,7 @@ cd khordegir-studio
 python3 -m khordegir enhance-voice take.mp4 --preview        # پیش‌نمایش ۱۵ ثانیه‌ای قبل/بعد
 python3 -m khordegir enhance-voice take.mp4                  # → take-voice.mp4   (--preset light|max  --target-lufs -14)
 python3 -m khordegir finish take.webm --voice podcast        # Finish با صدای بهترشده (+ لوگو)
+python3 -m khordegir enhance-voice take.mp4 --warmth -2 --deess 60 --dereverb 70 --target-lufs -14   # تنظیم دستی هر مرحله
 ```
 
 جزئیات: [`desktop/README.md`](desktop/README.md)

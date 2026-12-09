@@ -295,7 +295,7 @@ def reduce_breaths(x, db: float, sr: int = SR):
         return x, 0
     g = np.where(mask, 10 ** (-db / 20), 1.0).astype("float32")
     k = int(0.02 * sr)
-    g = np.convolve(g, np.ones(k, dtype="float32") / k, mode="same")
+    g = np.convolve(np.pad(g, (k, k), mode="edge"), np.ones(k, dtype="float32") / k, mode="same")[k:-k]  # edge-padded: no fade at the ends
     return (x * g).astype("float32"), count
 
 

@@ -152,14 +152,14 @@ def test_plan_is_smart_about_the_take():
     assert p["strength"] == 1.0 and p["strength_auto"] and p["declip"] and p["expander"] and p["leveler"]
     assert p["highpass"] == 100 and p["low_shelf"] > 0 and p["harsh_cut"] < 0 and p["deess"] > 0.5 and p["pregain"] == 6.0
     c = ve.plan(CLEAN)
-    assert c["strength"] == 0.6 and not c["declip"] and not c["expander"] and not c["leveler"] and c["highpass"] == 80
+    assert c["strength"] == 0.64 and not c["declip"] and not c["expander"] and not c["leveler"] and c["highpass"] == 80
     assert c["low_shelf"] == 0 and c["harsh_cut"] == 0 and c["deess"] < p["deess"] and c["ratio"] < p["ratio"]
     assert c["afftdn_nr"] == 0  # ML on: no FFT denoiser
 
 
 def test_plan_presets_strength_and_loudness():
     light, mx = ve.plan(NOISY, "light"), ve.plan(NOISY, "max")
-    assert light["strength"] == 0.7 and not light["expander"] and not light["leveler"] and light["ratio"] < mx["ratio"]
+    assert light["strength"] == 0.97 and not light["expander"] and not light["leveler"] and light["ratio"] < mx["ratio"]
     assert mx["restore"] and not ve.plan(NOISY, "max", ml=False)["restore"] and abs(mx["mud_cut"]) > abs(light["mud_cut"])
     assert ve.plan(NOISY, strength="0.4")["strength"] == 0.4 and not ve.plan(NOISY, strength=0.4)["strength_auto"]
     assert ve.plan(NOISY, strength=7)["strength"] == 1.0 and ve.plan(NOISY, strength="auto")["strength_auto"]
@@ -179,12 +179,13 @@ def test_dsp_filter_two_pass_chain():
     pos = [one.index(x) for x in order]
     assert pos == sorted(pos) and one.endswith("print_format=json") and "afftdn=nr=" not in one.split("amix")[-1]
     # NOISY clips → its streaks above 8 kHz are smoothed first (band split, adaptive afftdn on the top band only)
-    assert p["declip"] and one.startswith("acrossover=split=8000:order=4th[vlo][vhi];[vhi]afftdn=nr=12:nf=-60:tn=1[vh2];")
+    assert p["declip"] and one.startswith("acrossover=split=8000:order=4th[vlo][vhi];[vhi]apad=pad_len=1200,afftdn=nr=12:nf=-60:tn=1,"
+                                          "atrim=start_sample=1200,asetpts=N/SR/TB[vh2];")
     assert "acrossover" not in ve.dsp_filter(ve.plan(CLEAN))
     meas = {"input_i": "-21.3", "input_tp": "-2.0", "input_lra": "7.1", "input_thresh": "-31.5", "target_offset": "0.2"}
     two = ve.dsp_filter(p, meas)
     assert "measured_I=-21.3:measured_TP=-2.0:measured_LRA=7.1:measured_thresh=-31.5:offset=0.2:linear=true" in two
-    assert two.endswith("aresample=48000,alimiter=limit=-1.2dB:attack=3:release=60:level=disabled")
+    assert two.endswith("aresample=192000,alimiter=limit=-1.3dB:attack=3:release=60:level=disabled:latency=1,aresample=48000")
     assert "afftdn=nr=" in ve.dsp_filter(ve.plan(NOISY, ml=False))
     assert ve.extract_filter(p).endswith("adeclip=window=55:overlap=75:arorder=8:threshold=10:hsize=1000")
     assert "adeclip" not in ve.extract_filter(ve.plan(CLEAN))
@@ -205,7 +206,7 @@ def test_prefs_and_cli_args():
     assert ve.from_prefs({"voice": False}) is None
     assert ve.from_prefs({}) is None  # studio-prefs.json without voice keys -> Podcast voice off for Finish (opt-in)
     d = ve.from_prefs({"voice": True})  # switched on -> smart podcast preset, auto strength, -16
-    assert d == {"preset": "podcast", "strength": None, "lufs": -16.0, "backend": "auto"}
+    assert d == {"preset": "podcast", "strength": None, "lufs": -16.0, "backend": "auto", "true_peak": -1.0, "controls": {}}
     assert ve.cli_args(d, "--voice") == ["--voice", "podcast", "--voice-lufs", "-16"]
     m = ve.settings_from_prefs({"voice": False, "voicePreset": "max", "voiceStrength": 0.55, "voiceLufs": -14})
     assert ve.cli_args(m, "--preset") == ["--preset", "max", "--target-lufs", "-14", "--strength", "0.55"]
@@ -228,12 +229,12 @@ def test_cli_parser():
 def test_ml_backend_choice_and_licences():
     assert voice_ml.choose("auto", ["isolator", "mossformer2"]) == "mossformer2"
     assert voice_ml.choose("auto", ["isolator", "mossformer2"], isolator_fast=True) == "isolator"
-    assert voice_ml.choose("auto", ["deepfilter"]) == "deepfilter"
+    assert voice_ml.choose("auto", ["isolator"]) == "isolator" and "deepfilter" not in voice_ml.BACKENDS  # DFN3 removed in v2
     assert voice_ml.choose("isolator", ["isolator"]) == "isolator"
     with pytest.raises(RuntimeError):
         voice_ml.choose("auto", [])
     with pytest.raises(RuntimeError):
-        voice_ml.choose("deepfilter", ["mossformer2"])
+        voice_ml.choose("isolator", ["mossformer2"])
     assert all(("Apache" in v or "MIT" in v) for v in voice_ml.LICENSES.values())  # nothing non-commercial
 
 
@@ -302,13 +303,13 @@ def test_enhance_uses_the_ml_output_blended_by_strength(tmp_path, monkeypatch):
     alignment kept); the ML report is carried into the result."""
     monkeypatch.setattr(ve, "find_ml", lambda refresh=False: {"python": "py", "backends": ["mossformer2"], "cuda": False})
     seen = {}
-    def fake(src, dst, backend, device, strength, restore, ml=None):
-        seen["strength"] = strength
-        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(src), "-af", "volume=0", "-c:a", "pcm_f32le", str(dst)], check=True)
+    def fake(src, dst, backend, device, strength, restore, ml=None, **kw):
+        seen["strength"], seen["mix"] = strength, kw.get("mix")  # the worker blends: AI output (silence) · mix + input · (1-mix)
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(src), "-af", f"volume={1 - kw['mix']:g}", "-c:a", "pcm_f32le", str(dst)], check=True)
         return {"ok": True, "backend": "mossformer2", "license": "ClearerVoice MossFormer2_SE_48K (Apache-2.0)", "device": "cpu", "seconds": 0.1, "audio_seconds": 6}
     monkeypatch.setattr(ve, "run_ml", fake)
     rep = ve.enhance(_voice_wav(tmp_path / "v.wav", noise_db=-50), tmp_path / "o.wav", strength=0.5)
-    assert seen["strength"] == 0.5 and rep["ml"]["backend"] == "mossformer2" and rep["fallback"] is None
+    assert seen["strength"] == 0.5 and seen["mix"] == 0.5 and rep["ml"]["backend"] == "mossformer2" and rep["fallback"] is None
     assert rep["after"]["lufs"] == pytest.approx(-16, abs=1.0)
 
 
@@ -370,8 +371,146 @@ def test_studio_passes_voice_prefs_and_lists_takes(tmp_path):
     a = started[-1]
     assert a[:2] == ["enhance-voice", str(app.recorder.folder / "t.webm")] and a[a.index("--preset") + 1] == "light"
     assert a[a.index("--strength") + 1] == "0.4" and a[a.index("--target-lufs") + 1] == "-14"
+    app.save_prefs({"voicePreset": "podcast", "voiceDenoise": 70, "voiceWarmth": -2, "voiceTruePeak": -2, "voiceDeess": "auto"})
+    app.run_tool("voice", "t.webm")  # v2: every stage the user moved off Auto reaches the CLI, Auto stages stay out
+    a = started[-1]
+    assert a[a.index("--denoise") + 1] == "70" and a[a.index("--warmth") + 1] == "-2" and a[a.index("--true-peak") + 1] == "-2"
+    assert "--deess" not in a and "--strength" not in a
     app.run_tool("voice_preview", "t.webm")
     assert started[-1][2:4] == ["--preview", "15"]
     (app.recorder.folder / "t-voice.webm").write_bytes(b"x")
     names = {r["name"]: r for r in app.recordings()}
     assert "t-voice.webm" not in names and names["t.webm"]["voice"] and not names["t.webm"]["ab"]
+
+
+# ------------------------------------------------------------------ v2: adjustable stages + Auto mode
+def test_controls_override_auto_and_offsets_add_to_it():
+    auto = ve.plan(NOISY, ml=False)
+    m = ve.plan(NOISY, ml=False, controls={"denoise": 0, "warmth": 4, "presence": 3, "air": -2, "deess": 0, "compress": 0,
+                                           "highpass": 150, "dereverb": 500, "breath": "auto", "aiMix": "x"})
+    assert m["afftdn_nr"] == 0 and auto["afftdn_nr"] == 30  # denoise 0 → no FFT denoise at all
+    assert m["low_shelf"] > auto["low_shelf"] and m["mud_cut"] > auto["mud_cut"]  # warmer: more body, shallower de-mud
+    assert m["presence"] == pytest.approx(auto["presence"] + 3) and m["air"] == -2.0
+    assert m["deess"] == 0 and m["harsh_cut"] == 0 and m["ratio"] == 1.0 and not m["leveler"]
+    assert m["highpass"] == 150 and m["dereverb"] == 1.0 and m["controls"]["aiMix"] is None  # clamped / junk = Auto
+    f = ve.dsp_filter(m)
+    assert "highpass=f=150" in f and "deesser" not in f and "acompressor" not in f and "treble=g=-2:f=10000" in f
+    assert ve.plan(NOISY, controls={"aiMix": 40})["strength"] == 0.4 and not ve.plan(NOISY, controls={"aiMix": 40})["strength_auto"]
+    assert ve.plan(NOISY, strength=0.3, controls={"aiMix": 80})["strength"] == 0.8  # the v2 control wins over legacy strength
+    assert ve.parse_control("warmth", "auto") == 0.0 and ve.parse_control("denoise", "auto") is None and ve.parse_control("presence", 99) == 6
+
+
+def test_auto_mode_follows_the_analysis():
+    base = dict(CLEAN, snr=40.0)
+    noisier = ve.plan(dict(base, snr=25.0), ml=True)["auto"]["denoise"]
+    assert noisier > ve.plan(base)["auto"]["denoise"]
+    assert ve.plan(dict(base, rt60=0.6))["auto"]["dereverb"] > ve.plan(dict(base, rt60=0.2))["auto"]["dereverb"]
+    assert ve.plan(dict(base, rt60=0.0))["auto"]["dereverb"] == 35  # echo not measurable → moderate default for a lav
+    assert ve.plan(dict(base, lra=15.0))["auto"]["compress"] > ve.plan(dict(base, lra=4.0))["auto"]["compress"]
+    bright = dict(base, tone=dict(CLEAN["tone"], sib=5.0, presence=3.0), tilt=4.0)
+    assert ve.plan(bright)["auto"]["deess"] > ve.plan(base)["auto"]["deess"] and ve.plan(bright)["presence"] < ve.plan(base)["presence"]
+    boomy = dict(base, tone=dict(CLEAN["tone"], low=4.0, mud=3.0))
+    assert ve.plan(boomy)["highpass"] == 90 and ve.plan(boomy)["chest_cut"] < 0 and ve.plan(base)["chest_cut"] == 0
+    # a very noisy take goes fully wet (the dry trace would bring the noise back); a cleaner one keeps a dry trace
+    assert ve.plan(dict(base, snr=15.0))["strength"] == 1.0 and 0.3 <= ve.plan(dict(base, snr=50.0))["strength"] < 0.99
+    # worker tools: WPE dereverb (more taps for echoey rooms) and gentle breath ducking only when installed
+    w = ve.plan(dict(base, rt60=0.5), tools={"dereverb": True, "breath": True})
+    assert w["wpe"] and w["wpe_taps"] == 20 and 0 < w["breath_db"] <= 4 and w["declick"] and "adeclick=" in ve.dsp_filter(w)
+    n = ve.plan(dict(base, rt60=0.5))
+    assert not n["wpe"] and n["breath_db"] == 0 and n["expander"] and n["expander_db"] > w["expander_db"]
+    assert set(ve.plan(base)["auto"]) >= {"denoise", "aiMix", "dereverb", "highpass", "deess", "compress", "breath"}
+    assert any("WPE dereverb" in x for x in ve.describe_plan(w))
+
+
+def test_true_peak_and_loudness_targets():
+    p = ve.plan(NOISY, true_peak=-2, target_lufs=-19)
+    two = ve.dsp_filter(p, {"input_i": "-21", "input_tp": "-2", "input_lra": "7", "input_thresh": "-31", "target_offset": "0"})
+    assert "loudnorm=I=-19:TP=-2.5" in two and "alimiter=limit=-2.3dB" in two
+    assert ve.plan(NOISY, true_peak=-9)["true_peak"] == -3.0 and ve.plan(NOISY, true_peak="x")["true_peak"] == -1.0
+    assert ve.LUFS_CHOICES == (-14.0, -16.0, -19.0, -23.0)
+
+
+def test_prefs_controls_reach_the_cli():
+    prefs = {"voice": True, "voicePreset": "light", "voiceDenoise": 70, "voiceWarmth": 2, "voiceAir": 0, "voiceAiMix": "auto",
+             "voiceTruePeak": -2, "voiceLufs": -19}
+    v = ve.from_prefs(prefs)
+    assert v["controls"] == {"denoise": 70.0, "warmth": 2.0} and v["true_peak"] == -2.0 and v["lufs"] == -19.0
+    a = ve.cli_args(v, "--voice")
+    assert a == ["--voice", "light", "--voice-lufs", "-19", "--voice-true-peak", "-2", "--voice-denoise", "70", "--voice-warmth", "2"]
+    f = cli.build_parser().parse_args(["finish", "t.webm"] + a)
+    assert ve.controls_from_args(f, "voice-")["denoise"] == "70" and f.voice_true_peak == -2.0
+    e = cli.build_parser().parse_args(["enhance-voice", "t.webm"] + ve.cli_args(v, "--preset"))
+    assert ve.make(e.preset, e.strength, e.target_lufs, controls=ve.controls_from_args(e), true_peak=e.true_peak) == dict(v, strength=None)
+    assert set(ve.PREFS_DEFAULTS) >= {c["pref"] for c in ve.CONTROLS.values()} and ve.PREFS_DEFAULTS["voiceWarmth"] == 0
+
+
+def _np():
+    return pytest.importorskip("numpy")
+
+
+def test_breaths_are_ducked_and_vowels_untouched():
+    np = _np()
+    sr = 48000
+    rng = np.random.default_rng(1)
+    t = np.arange(int(sr * 0.3)) / sr
+    vowel = 0.3 * np.sin(np.pi * t / 0.3) ** 2 * sum(np.sin(2 * np.pi * 140 * h * t) / h for h in range(1, 30))
+    br = np.convolve(rng.standard_normal(int(sr * 0.4)), np.ones(4) / 4, "same")  # noisy, unvoiced
+    br = br / np.std(br) * 0.3 * 10 ** (-24 / 20) * np.sin(np.pi * np.arange(len(br)) / len(br))
+    gap = np.zeros(int(sr * 0.15))
+    x = np.concatenate([vowel, gap, vowel, gap, br, gap, vowel, gap, vowel, gap, br, gap, vowel])
+    x = (x + 3e-4 * rng.standard_normal(len(x))).astype("float32")
+    y, n = voice_ml.reduce_breaths(x, 8.0)
+    i0 = 2 * len(vowel) + 2 * len(gap)
+    seg = slice(i0 + 2000, i0 + len(br) - 2000)
+    assert n == 2
+    assert 10 * np.log10(np.mean(y[seg] ** 2) / np.mean(x[seg] ** 2)) == pytest.approx(-8, abs=1.0)
+    assert np.allclose(y[: len(vowel)], x[: len(vowel)], atol=1e-6)
+
+
+def test_wpe_dereverb_reduces_the_room_tail():
+    np = _np()
+    pytest.importorskip("nara_wpe")
+    sr = 48000
+    rng = np.random.default_rng(2)
+    t = np.arange(int(sr * 0.25)) / sr
+    burst = np.sin(np.pi * t / 0.25) ** 2 * rng.standard_normal(len(t))
+    gap = np.zeros(int(sr * 0.35))
+    dry = np.concatenate([np.concatenate([burst * (0.8 + 0.4 * rng.random()), gap]) for _ in range(16)])
+    ti = np.arange(int(sr * 0.6)) / sr
+    ir = rng.standard_normal(len(ti)) * np.exp(-6.9 * ti / 0.5)
+    ir[0] = 6.0
+    wet = np.convolve(dry, ir)[: len(dry)]
+    wet = (wet / np.max(np.abs(wet)) * 0.5).astype("float32")
+    y = voice_ml.dereverb_wpe(wet, 1.0, taps=20)
+    tails = np.concatenate([np.arange(k * (len(burst) + len(gap)) + len(burst) + 2400, (k + 1) * (len(burst) + len(gap))) for k in range(2, 16)])
+    drop = 10 * np.log10(np.mean(y[tails] ** 2) / np.mean(wet[tails] ** 2))
+    assert len(y) == len(wet) and drop < -2  # the late reverb between the bursts is pulled down
+    half = voice_ml.dereverb_wpe(wet, 0.5, taps=20)
+    assert np.allclose(half, 0.5 * wet + 0.5 * y, atol=1e-4)
+
+
+@needs_ffmpeg
+def test_afftdn_and_limiter_keep_the_audio_in_place(tmp_path):
+    """v1 shifted the audio: afftdn by 25 ms, alimiter by 3 ms. v2's chain is sample-aligned with its input."""
+    np = _np()
+    src = _voice_wav(tmp_path / "v.wav", noise_db=-40)
+    out = tmp_path / "o.wav"
+    p = ve.plan(NOISY, ml=False, controls={"compress": 0})
+    meas = {"input_i": "-21", "input_tp": "-2", "input_lra": "7", "input_thresh": "-31", "target_offset": "0"}
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(src), "-af", ve.dsp_filter(p, meas), "-c:a", "pcm_f32le", str(out)], check=True)
+    def read(pth):
+        r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(pth), "-f", "f32le", "-ac", "1", "-ar", "48000", "-"], capture_output=True, check=True)
+        return np.frombuffer(r.stdout, dtype="float32")
+    a, b = read(src), read(out)
+    assert abs(len(a) - len(b)) <= 2
+    n = 48000 * 2
+    c = np.correlate(b[48000:48000 + n], a[48000 - 3000:48000 + n + 3000], "valid")
+    assert abs(3000 - int(np.argmax(c))) <= 2
+
+
+@needs_ffmpeg
+def test_enhance_with_controls_and_true_peak(tmp_path, no_ml):
+    rep = ve.enhance(_voice_wav(tmp_path / "v.wav", noise_db=-40), tmp_path / "o.wav", target_lufs=-19, true_peak=-2,
+                     controls={"denoise": 60, "deess": 30, "warmth": 1.5})
+    assert rep["plan"]["controls"]["denoise"] == 60 and rep["plan"]["true_peak"] == -2
+    assert rep["after"]["lufs"] == pytest.approx(-19, abs=1.0) and rep["after"]["true_peak"] <= -1.9
