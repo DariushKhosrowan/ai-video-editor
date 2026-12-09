@@ -1,0 +1,12 @@
+# Podcast voice — optional AI voice models (khordegir enhance-voice / finish --voice).
+# One command on Linux (NVIDIA GPU auto-detected): bash khordegir-studio/install-voice.sh
+# Install PyTorch first from the index that fits the machine (the script does: CUDA wheels from PyPI on NVIDIA,
+# https://download.pytorch.org/whl/cpu otherwise). Everything below is Apache-2.0 / MIT (code and weights).
+numpy>=1.24
+soundfile>=0.12
+huggingface-hub>=0.26
+# ClearerVoice-Studio: MossFormer2_SE_48K (48 kHz denoise, default backend) + MossFormer2_SR_48K (super-resolution)
+clearvoice>=0.1.2
+# Optional extra backends (uncomment, or use install-voice.sh --isolator):
+# inworld-voice-isolation>=1.0      # Inworld Voice Isolator v1 (Apache-2.0); [fast] adds the CUDA Mamba kernels
+# deepfilternet>=0.5.6              # DeepFilterNet3 (MIT/Apache-2.0); Python <= 3.11 and torchaudio < 2.6 only

@@ -43,7 +43,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 from urllib.parse import quote, unquote, urlparse
 
-from . import watermark
+from . import voice_enhance, watermark
 from .project import PKG_DIR, load_project
 
 LIVE_DIR = PKG_DIR / "live_ui"
@@ -198,7 +198,10 @@ TOOLS: Dict[str, List[str]] = {
     "golden": ["golden", "{p}", "--no-browser"],
     "finish": ["finish", "{r}"],
     "finish_rerender": ["finish", "{r}", "--rerender"],
+    "voice": ["enhance-voice", "{r}"],  # Podcast voice on a take: <take>-voice.<ext>, video copied
+    "voice_preview": ["enhance-voice", "{r}", "--preview", "15"],  # 15 s A/B: .voice-before/-after.wav, -ab.mp3, -ab.png
 }
+VOICE_OUT = re.compile(r"-voice\.(webm|mp4|mov|mkv)$")
 
 
 class Jobs:
@@ -457,9 +460,10 @@ class LiveApp:
                                                          for x in sess.get("segments") or [] if (d / Path(str(x.get("name") or "")).name).is_file()),
                             "session": True, "parts": len(sess.get("segments") or []), "flags": len(sess.get("flags") or []),
                             "sidecar": True, "mp4": (d / f"{base}-final.mp4").is_file()})
-            elif f.suffix in (".webm", ".mp4") and not f.name.endswith((".visuals.mp4", "-final.mp4", ".stitched.mp4")):
+            elif f.suffix in (".webm", ".mp4") and not f.name.endswith((".visuals.mp4", "-final.mp4", ".stitched.mp4")) and not VOICE_OUT.search(f.name):
                 out.append({"name": f.name, "bytes": f.stat().st_size, "sidecar": f.with_name(f.stem + ".beats.json").is_file(),
-                            "mp4": f.with_suffix(".mp4").is_file()})
+                            "mp4": f.with_suffix(".mp4").is_file(), "voice": f.with_name(f.stem + "-voice" + f.suffix).is_file(),
+                            "ab": f.with_name(f.stem + ".voice-ab.mp3").is_file()})
         return out
 
     def run_tool(self, tool: str, recording: str = "") -> str:
@@ -472,9 +476,21 @@ class LiveApp:
                 raise ValueError(f"recording not found: {recording!r}")
             rec = str(f)
         args = [a.replace("{p}", str(self.pdir)).replace("{r}", rec) for a in TOOLS[tool]]
-        if TOOLS[tool][0] == "finish":  # Preferences → Logo: watermark the finished MP4
+        if TOOLS[tool][0] == "finish":  # Preferences → Logo: watermark the finished MP4; → Voice: Podcast voice first
             args += watermark.cli_args(watermark.from_prefs(self.prefs(), self.pdir))
+            args += voice_enhance.cli_args(voice_enhance.from_prefs(self.prefs()), "--voice")
+        if TOOLS[tool][0] == "enhance-voice":  # the Voice settings apply whether or not Finish uses them
+            args += voice_enhance.cli_args(voice_enhance.settings_from_prefs(self.prefs()), "--preset")
         return self.jobs.start(args, PKG_DIR.parent)
+
+    # ---- Podcast voice (Preferences → Voice)
+    def voice_status(self) -> Dict[str, Any]:
+        """What Enhance voice would use here (ML backends, GPU) — shown in Preferences → Voice."""
+        try:
+            st = voice_enhance.status()
+        except RuntimeError as e:
+            return {"ok": False, "error": str(e)}
+        return {"ok": True, **st}
 
     # ---- logo watermark (Preferences → Logo)
     def logo_file(self, name: Optional[str] = None) -> Path:
@@ -571,6 +587,8 @@ class LiveApp:
                     return self._send(302, b"", "text/plain", {"Location": "/studio"})
                 if p == "/live/prefs":
                     return self._json(app.prefs())
+                if p == "/live/voice/status":
+                    return self._json(app.voice_status())
                 if p == "/live/logo":
                     qs = dict(x.split("=", 1) for x in url.query.split("&") if "=" in x)
                     return self._file(app.logo_file(unquote(qs["file"]) if "file" in qs else None))

@@ -38,6 +38,16 @@ present on PipeWire desktops), NVIDIA driver for GPU encoding.
   opacity (default 35 %), size (default 12 % of the video width), margin, and the logo file (default: the English Convey
   logo with a transparent background). The stage shows a live preview; the logo is burned into the bottom-right corner
   when a take is finished (*Export → Finish … → MP4*), never into the raw recording.
+* **Podcast voice** (smart voice enhancement for a lav such as the BOYA mini): *Export → Podcast voice on finished
+  videos* (on by default) analyses the take (noise, room echo, clipping, sibilance, tone, loudness) and enhances the
+  voice before *Finish … → MP4*: AI clean-up on the NVIDIA GPU (ClearerVoice MossFormer2 48 kHz, Apache-2.0), podcast
+  EQ / de-esser / compressor, -16 LUFS with true peak ≤ -1 dBTP. *Export → Enhance voice of the last take* writes
+  `<take>-voice.mp4` (video copied, not re-encoded); *Export → Podcast voice A/B preview* plays 15 s before/after with
+  spectrograms; *Recordings…* has **🎙 Enhance voice** and **A/B** per take. *File → Preferences → Voice*: preset
+  (Podcast smart / Light clean / Studio max), strength (auto or 0-100 %), target loudness (-16 / -14 / -18 / -23 LUFS)
+  and which AI models + GPU it found. Install the AI models once (CUDA PyTorch into `<repo>/.venv`, which the app uses):
+  `bash desktop/install-linux.sh --voice` (or `bash khordegir-studio/install-voice.sh`). Without them the ffmpeg voice
+  chain is used. From a terminal: `khordegir enhance-voice <video> --preview`.
 * *App → Diagnostics* (menu bar, press Alt) shows the GPU the app runs on, the encoder, and the microphones found.
 * *App → Slide editor* (Ctrl+E) opens the slide editor in its own window.
 
@@ -46,6 +56,10 @@ present on PipeWire desktops), NVIDIA driver for GPU encoding.
 | Variable | Meaning |
 |---|---|
 | `KHORDEGIR_GPU=nvidia\|auto\|off` | `nvidia` (default) forces PRIME offload when an NVIDIA driver is loaded; `auto` leaves it to the system; `off` disables GPU rendering |
+| `KHORDEGIR_VOICE_PYTHON` | Python that has the Podcast voice AI models (default: this Python, then `<repo>/.venv`) |
+| `KHORDEGIR_VOICE_MODELS` | Where the voice model weights are cached (default `~/.cache/khordegir/voice-models`) |
+| `KHORDEGIR_VOICE_SEGMENT` | Seconds per piece for the Voice Isolator backend (default by GPU memory) |
+| `KHORDEGIR_VOICE_ML=off` | Never use the AI models (ffmpeg voice chain only) |
 | `KHORDEGIR_OZONE=x11\|wayland` | on NVIDIA the app runs on X11 (XWayland) because Chromium's GPU process crashes on NVIDIA + Wayland and falls back to slow software rendering; `wayland` to try native Wayland |
 | `KHORDEGIR_ENCODER=h264_nvenc\|h264_vaapi\|libx264` | force an encoder instead of auto-detect |
 | `KHORDEGIR_PYTHON=/path/to/python3` | Python for the Studio server (default: `.venv` in the repo, else `python3`) |

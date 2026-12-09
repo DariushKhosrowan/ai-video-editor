@@ -68,6 +68,19 @@ khordegir-studio                       # اجرا از ترمینال
 شفافیت (پیش‌فرض ۳۵٪)، اندازه (پیش‌فرض ۱۲٪ عرض ویدیو) و فاصله از لبه در *Preferences → Logo* قابل تنظیم است و لوگوی پیش‌فرض
 English Convey است (`khordegir-studio/khordegir/assets/logos/`). از خط فرمان: `khordegir finish <take> --logo default --logo-opacity 0.35`.
 
+**صدای پادکست (Podcast voice):** صدای ضبط‌شده (مثلاً با میکروفون یقه‌ای BOYA mini) را هوشمند بهتر می‌کند — اول تحلیل
+(نویز، اکوی اتاق، کلیپ، «س»های تیز، رنگ صدا، بلندی)، بعد پاک‌سازی با هوش مصنوعی روی کارت NVIDIA
+(ClearerVoice MossFormer2 48kHz، مجوز Apache-2.0)، اکولایزر و دی‌اسر و کمپرسور پادکستی، و در آخر ‎-16 LUFS‎ با پیک ‎≤ -1 dBTP‎.
+ویدیو کپی می‌شود (بدون رمزگذاری دوباره). در استودیو: *Export → Enhance voice / Podcast voice A/B preview* و *Preferences → Voice*.
+
+```bash
+bash khordegir-studio/install-voice.sh                       # یک‌بار: مدل‌های هوش مصنوعی صدا (CUDA روی NVIDIA)
+cd khordegir-studio
+python3 -m khordegir enhance-voice take.mp4 --preview        # پیش‌نمایش ۱۵ ثانیه‌ای قبل/بعد
+python3 -m khordegir enhance-voice take.mp4                  # → take-voice.mp4   (--preset light|max  --target-lufs -14)
+python3 -m khordegir finish take.webm --voice podcast        # Finish با صدای بهترشده (+ لوگو)
+```
+
 جزئیات: [`desktop/README.md`](desktop/README.md)
 
 ## نصب

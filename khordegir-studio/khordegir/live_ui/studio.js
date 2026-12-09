@@ -9,7 +9,10 @@
    new part. Parts + flags live in recordings/<session>.session.json; Export → Finish session stitches them.
    Preferences → Recording → "Flags" turns the whole feature on/off (off = every Record is a fresh, separate take).
    Logo watermark (Preferences → Logo, Export menu): bottom-right, adjustable opacity/size/margin, burned in only by
-   Export → Finish … → MP4 (khordegir finish --logo …); the stage shows a live preview of it, hidden while recording. */
+   Export → Finish … → MP4 (khordegir finish --logo …); the stage shows a live preview of it, hidden while recording.
+   Podcast voice (Preferences → Voice, Export menu): smart AI + DSP voice enhancement (khordegir enhance-voice /
+   finish --voice): on/off for Finish, preset, strength (auto or 0-1), target loudness; Enhance voice of a take and a
+   15-second before/after preview with players + spectrograms. */
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
@@ -21,6 +24,7 @@
     countdown: 3, mbps: 12, prefix: "take", folder: "", sfx: false, flags: true,
     keepLive: true, autoFlag: false, retakeCountdown: 2, preroll: 0, levelWarn: true,
     logo: true, logoFile: "", logoOpacity: 0.35, logoSize: 12, logoMargin: 2.5,
+    voice: true, voicePreset: "podcast", voiceStrength: "auto", voiceLufs: -16,
   };
   const LS = "khordegir_studio_prefs";
   let prefs = load();
@@ -56,7 +60,7 @@
     if (prefs.thumb && !$("thNext").src) $("thNext").src = "/stage?thumb=1&offset=1";
     document.body.classList.toggle("no-flags", !prefs.flags); $("mFlags").checked = !!prefs.flags;
     if (typeof renderFlags === "function" && window.studio.ready) renderFlags();
-    $("mLogo").checked = !!prefs.logo;
+    $("mLogo").checked = !!prefs.logo; $("mVoice").checked = !!prefs.voice;
     $("mMirror").checked = !!prefs.mirror; $("mThumb").checked = !!prefs.thumb; $("mNextLine").checked = !!prefs.nextLine; $("mWebcam").checked = !!prefs.cam;
     document.querySelectorAll('input[name=mlayout]').forEach((i) => { i.checked = i.value === prefs.layout; });
     document.querySelectorAll('input[name=msrc]').forEach((i) => { i.checked = i.value === prefs.source; });
@@ -619,6 +623,10 @@
     logoDraft = { logo: !!p.logo, logoFile: p.logoFile || "", logoOpacity: p.logoOpacity, logoSize: p.logoSize, logoMargin: p.logoMargin };
     $("pLogo").checked = !!p.logo; $("pLogoOpacity").value = p.logoOpacity; $("pLogoSize").value = p.logoSize; $("pLogoMargin").value = p.logoMargin;
     logoInputs();
+    $("pVoice").checked = !!p.voice; $("pVoicePreset").value = p.voicePreset || "podcast";
+    const vs = parseFloat(p.voiceStrength); $("pVoiceAuto").checked = !Number.isFinite(vs); $("pVoiceStrength").value = Number.isFinite(vs) ? vs : 0.85;
+    $("pVoiceLufs").value = String(p.voiceLufs || -16); if (!$("pVoiceLufs").value) $("pVoiceLufs").value = "-16";
+    voiceInputs(); voiceStatus();
     $("folderHint").textContent = "Takes are saved in: " + (meta.recordings || "recordings/") + " — a relative folder is inside the project.";
     fillDevices();
     showTab(tab || "prompter");
@@ -652,6 +660,31 @@
     $("pLogoUpload").value = "";
   };
   $("dlgPrefs").addEventListener("close", () => { logoDraft = null; placeLogo(); });
+  // ---------------------------------------------------------------- Podcast voice (Preferences → Voice)
+  function voiceInputs() {
+    const auto = $("pVoiceAuto").checked;
+    $("pVoiceStrength").disabled = auto;
+    $("pVoiceStrengthVal").textContent = auto ? "auto" : Math.round(+$("pVoiceStrength").value * 100) + "%";
+  }
+  ["pVoiceAuto", "pVoiceStrength"].forEach((id) => { $(id).addEventListener("input", voiceInputs); });
+  let voiceInfo = null;
+  async function voiceStatus() {
+    const el = $("pVoiceStatus");
+    try {
+      if (!voiceInfo) { el.textContent = "Checking the AI voice models…"; voiceInfo = await (await fetch("/live/voice/status")).json(); }
+      const v = voiceInfo;
+      if (!v.ok) throw new Error(v.error);
+      const names = { mossformer2: "MossFormer2 48 kHz", isolator: "Inworld Voice Isolator", deepfilter: "DeepFilterNet3" };
+      el.textContent = v.backends && v.backends.length
+        ? "AI voice models: " + v.backends.map((b) => names[b] || b).join(", ") + (v.restore ? " + super-resolution" : "") + " · " + (v.cuda ? "GPU " + v.gpu + (v.gpu_mem_gb ? " (" + v.gpu_mem_gb + " GB)" : "") : "CPU (no CUDA GPU found)")
+        : "No AI voice models installed — Podcast voice uses the ffmpeg denoiser + podcast chain. For the AI clean-up run once: bash khordegir-studio/install-voice.sh";
+    } catch (e) { el.textContent = "Voice status: " + e.message; }
+  }
+  const voiceSettings = () => ({ voice: $("pVoice").checked, voicePreset: $("pVoicePreset").value,
+    voiceStrength: $("pVoiceAuto").checked ? "auto" : Math.max(0, Math.min(1, +$("pVoiceStrength").value)), voiceLufs: parseFloat($("pVoiceLufs").value) || -16 });
+  // the preview/run buttons use the settings on screen: save them first so the server-side job reads them
+  $("pVoicePreview").onclick = () => { Object.assign(prefs, voiceSettings()); save(); $("dlgPrefs").close(); voiceLast("voice_preview"); };
+  $("pVoiceRun").onclick = () => { Object.assign(prefs, voiceSettings()); save(); $("dlgPrefs").close(); voiceLast("voice"); };
   $("prefsSave").onclick = (ev) => {
     ev.preventDefault();
     const n = (id, d) => (Number.isFinite(parseFloat($(id).value)) ? parseFloat($(id).value) : d);
@@ -665,6 +698,7 @@
       preroll: Math.max(0, Math.min(15, n("pPreroll", 0))), levelWarn: $("pLevelWarn").checked,
       logo: $("pLogo").checked, logoFile: logoDraft ? logoDraft.logoFile : prefs.logoFile, logoOpacity: Math.max(0, Math.min(1, n("pLogoOpacity", 0.35))),
       logoSize: Math.max(4, Math.min(30, n("pLogoSize", 12))), logoMargin: Math.max(0, Math.min(8, n("pLogoMargin", 2.5))),
+      ...voiceSettings(),
     });
     if (logoDraft && logoDraft.logoBust) prefs.logoBust = logoDraft.logoBust;
     if (!prefs.keepLive && devs && !rec) releaseDevices(true);
@@ -731,6 +765,7 @@
           $("outTitle").textContent = `${tool}: ${s.status === "done" ? "✓ done" : "✗ failed (exit " + s.code + ")"}`;
           const links = { stills: [["contact-sheet.png", "/project/contact-sheet.png"], ["slides.pdf", "/project/slides.pdf"]], cues: [["cue sheet", "/project/out/reel-01-" + String(meta.total).padStart(2, "0") + ".cues.txt"]], build: [["steps.json", "/project/out/steps.json"], ["prompter.html", "/project/out/prompter.html"]] }[tool];
           if (links) $("outLinks").innerHTML = links.map(([n, h]) => `<a href="${h}" target="_blank">${n}</a>`).join(" · ");
+          if (/^voice/.test(tool) && s.status === "done") showVoiceResult(tool, recording);
           if (/^finish/.test(tool) && s.status === "done") {
             const outName = /\.session\.json$/.test(recording) ? recording.replace(/\.session\.json$/, tool === "finish_rerender" ? "-crisp-final.mp4" : "-final.mp4")
               : /\.mp4$/.test(recording) ? recording.replace(/\.mp4$/, "-final.mp4") : recording.replace(/\.webm$/, ".mp4");
@@ -741,12 +776,27 @@
       }
     } catch (e) { $("outBody").textContent = "✗ " + e.message; return null; }
   }
+  function showVoiceResult(tool, recording) {
+    const stem = recording.replace(/\.[^.]+$/, ""), ext = (recording.match(/\.[^.]+$/) || [".mp4"])[0], u = (n) => "/recordings/" + encodeURIComponent(n) + "?v=" + Date.now();
+    if (tool === "voice") { $("outLinks").innerHTML = `<a href="${u(stem + "-voice" + ext)}" target="_blank">open ${esc(stem)}-voice${esc(ext)}</a> · finish it with Export → Recordings`; return; }
+    $("outLinks").innerHTML = `<div class="voice-ab"><div><b>Before</b> (raw take, same loudness)<audio controls preload="auto" src="${u(stem + ".voice-before.wav")}"></audio></div>
+      <div><b>After</b> (Podcast voice)<audio controls preload="auto" src="${u(stem + ".voice-after.wav")}"></audio></div>
+      <p><a href="${u(stem + ".voice-ab.mp3")}" target="_blank">A/B mp3 (before, then after)</a> · <a href="${u(stem + ".voice-ab.png")}" target="_blank">spectrograms</a></p>
+      <img alt="before/after spectrograms" src="${u(stem + ".voice-ab.png")}"></div>`;
+  }
+  async function voiceLast(tool) {
+    if (rec) { setStatus("Stop the recording first", true); return; }
+    let name = window.studio.lastTake && window.studio.lastTake.name;
+    if (!name || !/\.(webm|mp4)$/.test(name)) { const j = await (await fetch("/live/recordings")).json(); const r = j.recordings.find((x) => /\.(webm|mp4)$/.test(x.name)); name = r && r.name; }
+    if (!name) { setStatus("No recording yet — press R to record a take first", true); return; }
+    runTool(tool, name);
+  }
   async function recordings() {
     const j = await (await fetch("/live/recordings")).json();
     const rows = j.recordings.map((r) => r.session ? `<div class="rec-row"><span class="nm">⚑ <b>${esc(r.name.replace(/\.session\.json$/, ""))}</b> · session: ${r.parts} part${r.parts === 1 ? "" : "s"}, ${r.flags} flag${r.flags === 1 ? "" : "s"} · ${(r.bytes / 1e6).toFixed(1)} MB${r.mp4 ? " · mp4 ✓" : ""}</span>
       <button type="button" class="btn" data-fin="finish" data-rec="${esc(r.name)}">→ MP4 (stitched)</button><button type="button" class="btn" data-fin="finish_rerender" data-rec="${esc(r.name)}">→ MP4 crisp slides</button></div>`
       : `<div class="rec-row"><span class="nm"><a href="/recordings/${encodeURIComponent(r.name)}" target="_blank">${esc(r.name)}</a> · ${(r.bytes / 1e6).toFixed(1)} MB${r.sidecar ? " · beats ✓" : ""}${r.mp4 ? " · mp4 ✓" : ""}</span>
-      ${/\.(webm|mp4)$/.test(r.name) ? `<button type="button" class="btn" data-fin="finish" data-rec="${esc(r.name)}">→ MP4</button>${r.sidecar ? `<button type="button" class="btn" data-fin="finish_rerender" data-rec="${esc(r.name)}">→ MP4 crisp slides</button>` : ""}` : ""}</div>`).join("");
+      ${/\.(webm|mp4)$/.test(r.name) ? `<button type="button" class="btn" data-fin="finish" data-rec="${esc(r.name)}">→ MP4</button>${r.sidecar ? `<button type="button" class="btn" data-fin="finish_rerender" data-rec="${esc(r.name)}">→ MP4 crisp slides</button>` : ""}<button type="button" class="btn" data-fin="voice" data-rec="${esc(r.name)}" title="Podcast voice: AI clean-up + EQ + loudness, video copied">🎙 Enhance voice${r.voice ? " ✓" : ""}</button><button type="button" class="btn" data-fin="voice_preview" data-rec="${esc(r.name)}" title="15-second before/after">A/B</button>` : ""}</div>`).join("");
     list("Recordings", `<p class="hint">Folder: ${esc(j.folder)}</p>` + (rows || "<p>No takes yet — press R.</p>"));
     $("listBody").querySelectorAll("[data-fin]").forEach((b) => { b.onclick = () => { $("dlgList").close(); runTool(b.dataset.fin, b.dataset.rec); }; });
   }
@@ -800,7 +850,7 @@
     tool: (b) => runTool(b.dataset.tool), beats: beatsDlg, go: (b) => live && live.go(b.dataset.go), record: toggleRecord,
     pause: () => rec && rec.togglePause(), flag: addFlag, newSession, flagPrev: () => pickFlag(-1), flagNext: () => pickFlag(1), deleteLastFlag, retakeBeat, timeline: () => openTimeline(), releaseDevices: () => (rec ? setStatus("Stop the recording first", true) : releaseDevices(false)),
     toggleFlags: () => { prefs.flags = !prefs.flags; save(); setStatus(prefs.flags ? "Flags on — A marks a good point, R continues from it" : "Flags off — every Record is a fresh, separate take"); },
-    finishSession: (b) => (rec ? setStatus("Stop the recording first", true) : session ? runTool(b.dataset.tool, session.name + ".session.json") : setStatus("No session yet — record, press A to flag, R to continue", true)), testMic, recordings, finishLast: (b) => finishLast(b.dataset.tool), font: (b) => { prefs.fs = Math.max(20, Math.min(160, prefs.fs + +b.dataset.d)); save(); },
+    finishSession: (b) => (rec ? setStatus("Stop the recording first", true) : session ? runTool(b.dataset.tool, session.name + ".session.json") : setStatus("No session yet — record, press A to flag, R to continue", true)), testMic, recordings, finishLast: (b) => finishLast(b.dataset.tool), voiceLast: (b) => voiceLast(b.dataset.tool), font: (b) => { prefs.fs = Math.max(20, Math.min(160, prefs.fs + +b.dataset.d)); save(); },
     fullscreen: () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}),
     open: (b) => window.open(b.dataset.href, "_blank"), download: (b) => { const a = document.createElement("a"); a.href = b.dataset.href; a.download = b.dataset.name || b.dataset.href.split("/").pop(); a.click(); },
     phone, help, workflow,
@@ -814,6 +864,7 @@
   $("mNextLine").onchange = () => { prefs.nextLine = $("mNextLine").checked; save(); };
   $("mWebcam").onchange = () => { prefs.cam = $("mWebcam").checked; save(); };
   $("mFlags").onchange = () => ACT.toggleFlags();
+  $("mVoice").onchange = () => { prefs.voice = $("mVoice").checked; save(); setStatus(prefs.voice ? "Podcast voice on — Finish → MP4 enhances the voice first" : "Podcast voice off — finished videos keep the voice as recorded"); };
   $("mLogo").onchange = () => { prefs.logo = $("mLogo").checked; save(); setStatus(prefs.logo ? "Logo watermark on — Finish → MP4 burns it in bottom-right" : "Logo watermark off"); };
   $("bRecord").onclick = toggleRecord;
   $("bPause").onclick = () => rec && rec.togglePause();

@@ -16,14 +16,19 @@ beat sidecar, so ``--rerender`` works on a session exactly as on a single take.
 
 Logo watermark (``--logo default|<file>``, ``--logo-opacity``, ``--logo-size``, ``--logo-margin``; Studio → Preferences →
 Logo): burned into the bottom-right corner of the finished MP4 only — see ``watermark.py``.
+
+Podcast voice (``--voice podcast|light|max``, ``--voice-strength``, ``--voice-lufs``; Studio → Preferences → Voice):
+the recorded voice is analysed and enhanced first (AI clean-up + podcast EQ/dynamics + -16 LUFS), then the video is
+finished with that audio track, logo and all — see ``voice_enhance.py``. Raw takes stay untouched.
 """
 from __future__ import annotations
 
 import json
 import shutil
 import subprocess
+import tempfile
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from . import watermark as _wm
 
@@ -72,21 +77,39 @@ def has_video(rec: Path) -> bool:
     return bool(r.stdout.strip())
 
 
-def transcode(rec: Path, out: Path, crf: int = 18, watermark: Optional[Dict[str, Any]] = None) -> Path:
+def _audio_input(audio: Optional[Path], rec: Path) -> List[str]:
+    """``-i`` args for an enhanced voice track (a WAV that starts where ``rec``'s audio starts), offset like the
+    original audio so picture and voice stay in sync."""
+    if not audio:
+        return []
+    from .voice_enhance import audio_offset
+    off = audio_offset(rec)
+    return (["-itsoffset", f"{off:.6f}"] if abs(off) > 0.0005 else []) + ["-i", str(audio)]
+
+
+def transcode(rec: Path, out: Path, crf: int = 18, watermark: Optional[Dict[str, Any]] = None,
+              audio: Optional[Path] = None) -> Path:
+    """``audio``: replace the take's sound with this track (Podcast voice)."""
     vf = "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,fps=30"
+    args = [_ffmpeg(), "-y", "-i", str(rec)]
     if watermark:
-        video = ["-i", watermark["file"], "-filter_complex", f"[0:v:0]{vf}[base];" + _wm.overlay_filter("[base]", 1, "[v]", watermark, 1920),
-                 "-map", "[v]", "-map", "0:a:0?"]
+        args += ["-i", watermark["file"]]
+    args += _audio_input(audio, rec)
+    amap = ["-map", f"{2 if watermark else 1}:a:0"] if audio else ["-map", "0:a:0?"]
+    if watermark:
+        args += ["-filter_complex", f"[0:v:0]{vf}[base];" + _wm.overlay_filter("[base]", 1, "[v]", watermark, 1920), "-map", "[v]", *amap]
+    elif audio:
+        args += ["-vf", vf, "-map", "0:v:0", *amap]
     else:
-        video = ["-vf", vf]
-    subprocess.run([_ffmpeg(), "-y", "-i", str(rec), *video, "-c:v", "libx264", "-preset", "medium", "-crf", str(crf),
+        args += ["-vf", vf]
+    subprocess.run([*args, "-c:v", "libx264", "-preset", "medium", "-crf", str(crf),
                     "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(out)],
                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return out
 
 
 def rerender(rec: Path, out: Path, project: Optional[str] = None, crf: int = 18,
-             watermark: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+             watermark: Optional[Dict[str, Any]] = None, audio: Optional[Path] = None) -> Dict[str, Any]:
     from .reel import render_reel
     side = load_sidecar(rec)
     pdir = Path(project or side.get("project") or rec.parent.parent)
@@ -114,7 +137,8 @@ def rerender(rec: Path, out: Path, project: Optional[str] = None, crf: int = 18,
                 "-map", "[v]", "-map", "1:a:0?", "-c:v", "libx264", "-preset", "medium", "-crf", str(crf), "-pix_fmt", "yuv420p"]
     else:
         vmap = ["-map", "0:v:0", "-map", "1:a:0?", "-c:v", "copy"]
-    subprocess.run([_ffmpeg(), "-y", "-i", str(video), "-i", str(rec), *vmap,
+    src = _audio_input(audio, rec) if audio else ["-i", str(rec)]
+    subprocess.run([_ffmpeg(), "-y", "-i", str(video), *src, *vmap,
                     "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(out)],
                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return {"out": str(out), "visuals": str(video), "beats": f"{start}-{end}", "note": note}
@@ -233,22 +257,54 @@ def stitch_session(session_file: str | Path, out: Optional[str | Path] = None, c
     return {"out": str(dst), "parts": len(plan), "video": video}
 
 
+def _enhanced_voice(src: Path, voice: Dict[str, Any], tmp: Path, log: Optional[Callable[[str], None]]) -> Tuple[Path, Dict[str, Any]]:
+    """Podcast voice: the take's audio, enhanced, as a 48 kHz WAV in ``tmp`` (+ the report)."""
+    from . import voice_enhance as ve
+    wav = tmp / "voice.wav"
+    rep = ve.enhance(src, wav, preset=voice["preset"], strength=voice.get("strength"), target_lufs=voice["lufs"],
+                     backend=voice.get("backend") or "auto", log=log)
+    return wav, rep
+
+
 def finish(recording: str, *, out: Optional[str] = None, rerender_slides: bool = False, project: Optional[str] = None,
-           crf: int = 18, watermark: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-    """``watermark``: a spec from ``watermark.make`` / ``watermark.from_prefs`` (None = no logo); applied to the final file only."""
+           crf: int = 18, watermark: Optional[Dict[str, Any]] = None, voice: Optional[Dict[str, Any]] = None,
+           log: Optional[Callable[[str], None]] = None) -> Dict[str, Any]:
+    """``watermark``: a spec from ``watermark.make`` / ``watermark.from_prefs`` (None = no logo); applied to the final file only.
+    ``voice``: a spec from ``voice_enhance.make`` / ``voice_enhance.from_prefs`` (None = the voice as recorded); the
+    audio is enhanced before the video is finished."""
     rec = Path(recording).resolve()
     if not rec.is_file():
         raise FileNotFoundError(rec)
+    with tempfile.TemporaryDirectory(prefix="kh-finish-") as tmpd:
+        res = _finish(rec, Path(tmpd), out, rerender_slides, project, crf, watermark, voice, log)
+    return res
+
+
+def _finish(rec: Path, tmp: Path, out: Optional[str], rerender_slides: bool, project: Optional[str], crf: int,
+            watermark: Optional[Dict[str, Any]], voice: Optional[Dict[str, Any]], log: Optional[Callable[[str], None]]) -> Dict[str, Any]:
     if is_session(rec):
         base = rec.name[: -len(SESSION_SUFFIX)]
         if not rerender_slides and session_has_video(rec):
-            return stitch_session(rec, out, crf, watermark)
+            if not voice:
+                return stitch_session(rec, out, crf, watermark)
+            # stitch (picture final, logo included), then swap in the enhanced voice — the video stream is copied
+            from . import voice_enhance as ve
+            dst = Path(out) if out else rec.with_name(base + "-final.mp4")
+            st = stitch_session(rec, tmp / "stitched.mp4", crf, watermark)
+            rep = ve.enhance(st["out"], dst, preset=voice["preset"], strength=voice.get("strength"), target_lufs=voice["lufs"],
+                             backend=voice.get("backend") or "auto", log=log)
+            sidecar_path(Path(st["out"])).replace(sidecar_path(dst))
+            return dict(st, out=str(dst), voice=rep)
         # crisp slides (or a voice-only session): stitch the parts, then re-render the slides under the stitched audio
-        stitched = stitch_session(rec, rec.with_name(base + (".stitched.mp4" if session_has_video(rec) else ".stitched.m4a")), crf)
+        stitched = Path(stitch_session(rec, rec.with_name(base + (".stitched.mp4" if session_has_video(rec) else ".stitched.m4a")), crf)["out"])
         dst = Path(out) if out else rec.with_name(base + ("-crisp-final.mp4" if rerender_slides else "-final.mp4"))
-        return rerender(Path(stitched["out"]), dst, project, crf, watermark)
+        wav, rep = _enhanced_voice(stitched, voice, tmp, log) if voice else (None, None)
+        res = rerender(stitched, dst, project, crf, watermark, wav)
+        return dict(res, voice=rep) if rep else res
     dst = Path(out) if out else (rec.with_name(rec.stem + "-final.mp4") if rec.suffix.lower() == ".mp4" else rec.with_suffix(".mp4"))
+    wav, rep = _enhanced_voice(rec, voice, tmp, log) if voice else (None, None)
+    extra = {"voice": rep} if rep else {}
     if rerender_slides or not has_video(rec):
-        return rerender(rec, dst, project, crf, watermark)
-    transcode(rec, dst, crf, watermark)
-    return {"out": str(dst), **({"logo": watermark["file"]} if watermark else {})}
+        return dict(rerender(rec, dst, project, crf, watermark, wav), **extra)
+    transcode(rec, dst, crf, watermark, wav)
+    return {"out": str(dst), **({"logo": watermark["file"]} if watermark else {}), **extra}
