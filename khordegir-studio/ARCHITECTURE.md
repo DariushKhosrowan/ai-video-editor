@@ -139,3 +139,18 @@ Nothing else imports it. Limits: RAEA is FSL-1.1-ALv2, so it is **not bundled** 
 `raea`; the export is a simplified port (the **Chromium stage stays the reference renderer**); it has **not been run
 against real RAEA** (only a test stand-in, `tests/raea_mock/`: a minimal fake `raea` package bundled with esbuild and
 rendered as static HTML in Chromium); Persian shaping/bidi in RAEA's text engine is **unverified**.
+
+## Creator Quest motivation layer (2026-12-09) — `creator_quest.py`, `youtube_stats.py`, `creator_api.py`
+```mermaid
+flowchart LR
+  P[/quest page<br/>quest.src.html → quest.html/] -->|GET /creator/state · POST /creator/action| API[creator_api.py<br/>loopback-only routes]
+  API --> E[creator_quest.py<br/>XP · weekly streak + freezes · quests · loot · achievements · recap]
+  API --> Y[youtube_stats.py<br/>OAuth loopback+PKCE · Data API v3 · Analytics v2 · cache · CSV/manual]
+  Y -->|snapshot| E
+  E --> S[(.creator/quest-state.json)]
+  Y --> T[(.creator/youtube-token.json · youtube-cache.json)]
+  L[live.py] -.mounts /creator/*.-> API
+```
+The engine is pure (state dict + `Ctx(today, now, rng, snapshot)` → effects); the page only renders `view()` and
+plays effects. Stats snapshots are normalised (`channel`, `videos[]`, `period.d7/d28`, `daily[]`) whatever the source
+(YouTube, manual, CSV), so quests and achievements never care where numbers came from.

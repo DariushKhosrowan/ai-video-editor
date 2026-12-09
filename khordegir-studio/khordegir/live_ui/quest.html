@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:,">
-<title>کوئست سازنده · Creator Quest · Khordegir Studio</title>
+<title>کوئست سازنده – Creator Quest – Khordegir Studio</title>
 <!-- quest.html is GENERATED from quest.src.html (+ MASTER-PROMPT.md) by `python3 -m khordegir prompt` (images.build_quest_html). Edit the .src file. -->
 <style>
 @font-face{font-family:Vazirmatn;src:url(../fonts/Vazirmatn-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
@@ -166,12 +166,12 @@ body.nomotion *,body.nomotion *::before,body.nomotion *::after{animation:none!im
 <canvas id="fx"></canvas>
 <div class="wrap">
   <header>
-    <div class="brand">کوئستِ <b>سازنده</b><small>CREATOR QUEST · KHORDEGIR STUDIO</small></div>
+    <div class="brand">کوئستِ <b>سازنده</b><small>CREATOR QUEST – KHORDEGIR STUDIO</small></div>
     <div class="hud">
-      <div class="chip" title="استریک هفتگی (هفته‌های پیاپی با ویدیو) · Weekly upload streak"><span class="flame off" id="hflame">🔥</span><span class="big num" id="hstreak">۰</span>هفته</div>
-      <div class="chip" title="توکن یخ: یک هفته‌ی جاافتاده را خودکار پوشش می‌دهد · Freeze tokens"><span>❄️</span><span class="num" id="hfreeze">۰</span></div>
+      <div class="chip" title="استریک هفتگی (هفته‌های پیاپی با ویدیو) – Weekly upload streak"><span class="flame off" id="hflame">🔥</span><span class="big num" id="hstreak">۰</span>هفته</div>
+      <div class="chip" title="توکن یخ: یک هفته‌ی جاافتاده را خودکار پوشش می‌دهد – Freeze tokens"><span>❄️</span><span class="num" id="hfreeze">۰</span></div>
       <div class="chip lvl"><div class="row1"><span id="lvlname">سطح ۱</span><b class="num" id="lvlxp">۰ XP</b></div><div class="bar"><i id="xpbar"></i></div><div class="row2" id="xpleft"></div></div>
-      <div class="ring" title="کوئست‌های امروز · Today's quests"><svg width="64" height="64"><circle cx="32" cy="32" r="26" fill="none" stroke="#1b2230" stroke-width="7"/><circle id="ring" cx="32" cy="32" r="26" fill="none" stroke="var(--accent)" stroke-width="7" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="163.4" style="transition:stroke-dashoffset .8s"/></svg><b><span id="ringtxt" class="num">۰/۳</span><small>امروز</small></b></div>
+      <div class="ring" title="کوئست‌های امروز – Today's quests"><svg width="64" height="64"><circle cx="32" cy="32" r="26" fill="none" stroke="#1b2230" stroke-width="7"/><circle id="ring" cx="32" cy="32" r="26" fill="none" stroke="var(--accent)" stroke-width="7" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="163.4" style="transition:stroke-dashoffset .8s"/></svg><b><span id="ringtxt" class="num">۰/۳</span><small>امروز</small></b></div>
     </div>
   </header>
 
@@ -188,7 +188,7 @@ body.nomotion *,body.nomotion *::before,body.nomotion *::after{animation:none!im
       <div class="card streak" id="streakCard">
         <div class="bigflame" id="sflame">🔥</div>
         <div>
-          <div class="k">استریک هفتگی · WEEKLY STREAK</div>
+          <div class="k">استریک هفتگی – WEEKLY STREAK</div>
           <div class="count num"><span id="scount">۰</span><small>هفته‌ی پیاپی</small></div>
           <div class="weeks" id="sweeks"></div>
           <div class="note" id="snote"></div>
@@ -196,11 +196,11 @@ body.nomotion *,body.nomotion *::before,body.nomotion *::after{animation:none!im
         </div>
       </div>
       <div class="card">
-        <div class="k">امروز · DAILY</div><h2>کوئست‌های امروز</h2>
+        <div class="k">امروز – DAILY</div><h2>کوئست‌های امروز</h2>
         <div id="daily"></div><div id="rest"></div>
       </div>
       <div class="card">
-        <div class="k">این هفته · WEEKLY</div><h2>کوئست‌های هفته <span class="tag">هر کدام = یک جعبه‌ی شانسی 🎁</span></h2>
+        <div class="k">این هفته – WEEKLY</div><h2>کوئست‌های هفته <span class="tag">هر کدام = یک جعبه‌ی شانسی 🎁</span></h2>
         <div id="weekly"></div>
       </div>
       <div class="card recap" id="recap" hidden></div>
@@ -211,7 +211,7 @@ body.nomotion *,body.nomotion *::before,body.nomotion *::after{animation:none!im
   </div>
 
 
-  <div class="sec"><h2>🗺️ نقشه‌ی ویدیو</h2><span class="note">یک قدم کوچک در هر بار · ONE VIDEO AT A TIME</span></div>
+  <div class="sec"><h2>🗺️ نقشه‌ی ویدیو</h2><span class="note">یک قدم کوچک در هر بار – ONE VIDEO AT A TIME</span></div>
   <div class="videobar">
     <select id="vsel" aria-label="ویدیو"></select>
     <button class="btn ghost sm" id="vnew">+ ویدیوی تازه</button>
@@ -224,7 +224,7 @@ body.nomotion *,body.nomotion *::before,body.nomotion *::after{animation:none!im
     <div class="meta"><span id="vstage"></span><span id="vleft"></span></div>
   </div>
   <div class="card next">
-    <div><div class="k">قدم کوچک بعدی · NEXT TINY STEP</div><h3 id="ntext">…</h3><p id="nsub"></p></div>
+    <div><div class="k">قدم کوچک بعدی – NEXT TINY STEP</div><h3 id="ntext">…</h3><p id="nsub"></p></div>
     <button class="btn" id="ndo">انجام شد ✓ <span id="nxp"></span></button>
   </div>
   <div class="stages" id="stages"></div>
@@ -232,10 +232,10 @@ body.nomotion *,body.nomotion *::before,body.nomotion *::after{animation:none!im
   <div class="sec"><h2>🏅 دستاوردها</h2><span class="note num" id="achCount"></span></div>
   <div class="badges" id="badges"></div>
 
-  <div class="sec" id="rewardsSec" hidden><h2>🎁 جایزه‌ها</h2><span class="note">فقط تزئینی؛ بدون پول، بدون خرید · cosmetic only</span></div>
+  <div class="sec" id="rewardsSec" hidden><h2>🎁 جایزه‌ها</h2><span class="note">فقط تزئینی؛ بدون پول، بدون خرید – cosmetic only</span></div>
   <div class="card" id="rewards" hidden>
-    <div class="k">تم‌های استودیو · THEMES</div><div class="themes" id="themes" style="margin-top:8px"></div>
-    <div class="k" style="margin-top:16px">نکته‌های کشف‌شده · TIPS</div><div class="tips" id="tips"></div>
+    <div class="k">تم‌های استودیو – THEMES</div><div class="themes" id="themes" style="margin-top:8px"></div>
+    <div class="k" style="margin-top:16px">نکته‌های کشف‌شده – TIPS</div><div class="tips" id="tips"></div>
   </div>
 
   <div class="sec" id="setSec" hidden><h2>⚙️ تنظیمات</h2><span class="note">انگیزه‌ی سالم: هر وقت خواستی خاموشش کن</span></div>
@@ -661,16 +661,16 @@ async function play(effects, ev) {
     else if (e.type === "streak" && e.best) toast(`🔥 ${fa(e.weeks)} هفته پشت‌سرهم — رکورد خودت!`);
   }
   const pub = effects.find((e) => e.type === "publish");
-  if (pub) { SND.level(); confetti(innerWidth / 2, innerHeight * 0.4, 220); await overlay(`<div style="font-size:72px">🚀</div><div class="t1">منتشر شد!</div><div class="t2">${esc(pub.title || "ویدیوی تازه")} · +۱۵۰ XP<br>یک قدم دیگر روی استریک هفتگی.</div>`, 4200); }
+  if (pub) { SND.level(); confetti(innerWidth / 2, innerHeight * 0.4, 220); await overlay(`<div style="font-size:72px">🚀</div><div class="t1">منتشر شد!</div><div class="t2">${esc(pub.title || "ویدیوی تازه")} – +۱۵۰ XP<br>یک قدم دیگر روی استریک هفتگی.</div>`, 4200); }
   for (const e of effects.filter((e) => e.type === "loot")) await openLoot(e);
   const lv = effects.filter((e) => e.type === "levelup").pop();
-  if (lv) { SND.level(); confetti(innerWidth / 2, innerHeight * 0.45, 260); await overlay(`<div class="k">LEVEL UP · سطح بالاتر</div><div class="lv num">${fa(lv.level)}</div><div class="t1">${esc(lv.name_fa)}</div><div class="t2 en">${esc(lv.name_en)}</div>`, 4200); }
-  for (const e of effects.filter((e) => e.type === "pb")) { SND.badge(); confetti(innerWidth / 2, innerHeight * 0.3, 180); await overlay(`<div style="font-size:70px">🏅</div><div class="k">PERSONAL BEST · رکورد شخصی</div><div class="t1">${esc(e.fa)}</div><div class="t2"><b class="num" style="font-size:30px;color:var(--accent)">${fa(e.value, 1)}</b> — قبلی: ${fa(e.prev, 1)}<br>${esc(e.title || "")}</div>`, 5000); }
+  if (lv) { SND.level(); confetti(innerWidth / 2, innerHeight * 0.45, 260); await overlay(`<div class="k">LEVEL UP – سطح بالاتر</div><div class="lv num">${fa(lv.level)}</div><div class="t1">${esc(lv.name_fa)}</div><div class="t2 en">${esc(lv.name_en)}</div>`, 4200); }
+  for (const e of effects.filter((e) => e.type === "pb")) { SND.badge(); confetti(innerWidth / 2, innerHeight * 0.3, 180); await overlay(`<div style="font-size:70px">🏅</div><div class="k">PERSONAL BEST – رکورد شخصی</div><div class="t1">${esc(e.fa)}</div><div class="t2"><b class="num" style="font-size:30px;color:var(--accent)">${fa(e.value, 1)}</b> — قبلی: ${fa(e.prev, 1)}<br>${esc(e.title || "")}</div>`, 5000); }
 }
 function openLoot(e) {
   return new Promise((res) => {
     const o = document.createElement("div"); o.className = "ov";
-    o.innerHTML = `<div class="rays"></div><div class="panel"><div class="k">SURPRISE DROP · جعبه‌ی شانسی</div><div class="chest">🎁</div><div class="t2">بازش کن!</div><button class="btn">باز کن</button></div>`;
+    o.innerHTML = `<div class="rays"></div><div class="panel"><div class="k">SURPRISE DROP – جعبه‌ی شانسی</div><div class="chest">🎁</div><div class="t2">بازش کن!</div><button class="btn">باز کن</button></div>`;
     document.body.appendChild(o);
     const open = () => {
       SND.loot(); confetti(innerWidth / 2, innerHeight / 2, 140);
@@ -698,14 +698,14 @@ function renderCreator() {
   document.documentElement.dataset.theme = v.settings.theme || "gold"; document.body.classList.toggle("nomotion", !v.settings.motion);
   // HUD
   const L = v.level, st = v.streak;
-  $("#lvlname").textContent = `سطح ${fa(L.level)} · ${L.name_fa}`; $("#lvlxp").innerHTML = xpT(v.xp);
+  $("#lvlname").textContent = `سطح ${fa(L.level)} – ${L.name_fa}`; $("#lvlxp").innerHTML = xpT(v.xp);
   $("#xpbar").style.width = L.pct + "%"; $("#xpleft").innerHTML = `${xpT(L.need - L.into)} تا سطح ${fa(L.level + 1)}`;
   $("#hstreak").textContent = fa(st.current); $("#hflame").classList.toggle("off", !st.this_week_done); $("#hfreeze").textContent = fa(st.freezes);
   const dn = v.daily.filter((q) => q.done).length; $("#ringtxt").textContent = `${fa(dn)}/${fa(v.daily.length)}`; $("#ring").style.strokeDashoffset = (163.4 * (1 - dn / Math.max(1, v.daily.length))).toFixed(1);
   // streak card
   $("#scount").textContent = fa(st.current); $("#sflame").style.filter = st.current ? "" : "grayscale(1)";
   const WL = { done: "✓", frozen: "❄", missed: "·", pending: "", before: "" };
-  $("#sweeks").innerHTML = st.weeks.map((w) => `<div class="wk ${w.status}" title="${fdate(w.week, true)} · ${fa(w.uploads)} ویدیو">${w.status === "pending" ? (st.this_week_done ? "✓" : fa(st.days_left + 1)) : WL[w.status]}</div>`).join("");
+  $("#sweeks").innerHTML = st.weeks.map((w) => `<div class="wk ${w.status}" title="${fdate(w.week, true)} – ${fa(w.uploads)} ویدیو">${w.status === "pending" ? (st.this_week_done ? "✓" : fa(st.days_left + 1)) : WL[w.status]}</div>`).join("");
   $("#snote").textContent = st.this_week_done ? `این هفته ثبت شد (${fa(st.this_week)}/${fa(st.goal)}). عالی! استریک امن است.`
     : st.current ? `این هفته: ${fa(st.this_week)}/${fa(st.goal)} — ${fa(st.days_left + 1)} روز وقت داری. اگر نشد، توکن یخ ❄️ (${fa(st.freezes)}) هوایت را دارد.`
     : "استریک تازه با ویدیوی بعدی‌ات شروع می‌شود. یک قدم کوچک کافی است.";
@@ -719,14 +719,14 @@ function renderBanners() {
   const v = CQ.view, box = $("#banners"); box.innerHTML = "";
   if (v.momentum) {
     const b = document.createElement("div"); b.className = "card banner";
-    b.innerHTML = `<div class="em">🚀</div><div><div class="k">MOMENTUM · شتاب</div><h3>«${esc(v.momentum.title || "ویدیوی تازه")}» منتشر شد! ذهنت هنوز گرم است.</h3><p>همین حالا ایده‌ی ویدیوی بعدی را بنویس${v.momentum.bonus_open ? " — تا ۴۸ ساعت <b style=\"color:var(--accent)\"><bdi dir=\"ltr\">+۳۰ XP</bdi></b> جایزه‌ی شتاب" : ""}.</p></div><div class="row"><button class="btn" data-go>شروع ویدیوی بعدی</button><button class="btn ghost sm" data-later>بعداً</button></div>`;
+    b.innerHTML = `<div class="em">🚀</div><div><div class="k">MOMENTUM – شتاب</div><h3>«${esc(v.momentum.title || "ویدیوی تازه")}» منتشر شد! ذهنت هنوز گرم است.</h3><p>همین حالا ایده‌ی ویدیوی بعدی را بنویس${v.momentum.bonus_open ? " — تا ۴۸ ساعت <b style=\"color:var(--accent)\"><bdi dir=\"ltr\">+۳۰ XP</bdi></b> جایزه‌ی شتاب" : ""}.</p></div><div class="row"><button class="btn" data-go>شروع ویدیوی بعدی</button><button class="btn ghost sm" data-later>بعداً</button></div>`;
     $("[data-go]", b).onclick = async (ev) => { const t = prompt("عنوان کاری ویدیوی بعدی؟"); if (!t) return; newVideo(t); await act({ type: "start_next" }, { currentTarget: ev.currentTarget }); };
     $("[data-later]", b).onclick = () => act({ type: "dismiss", what: "momentum" });
     box.appendChild(b);
   }
   if (v.celebrations && v.celebrations.length) {
     const c = v.celebrations[v.celebrations.length - 1]; const b = document.createElement("div"); b.className = "card banner";
-    b.innerHTML = `<div class="em">🏅</div><div><div class="k">PERSONAL BEST · رکورد شخصی</div><h3>${esc(c.fa)}: <span class="num" style="color:var(--accent)">${fa(c.value, 1)}</span></h3><p>${esc(c.title || "")} — رکورد قبلی ${fa(c.prev, 1)}</p></div><button class="btn ghost sm">👏 دیدم</button>`;
+    b.innerHTML = `<div class="em">🏅</div><div><div class="k">PERSONAL BEST – رکورد شخصی</div><h3>${esc(c.fa)}: <span class="num" style="color:var(--accent)">${fa(c.value, 1)}</span></h3><p>${esc(c.title || "")} — رکورد قبلی ${fa(c.prev, 1)}</p></div><button class="btn ghost sm">👏 دیدم</button>`;
     $("button", b).onclick = () => act({ type: "dismiss", what: "celebrations" }); box.appendChild(b);
   }
 }
@@ -741,9 +741,9 @@ function renderYT() {
   const el = $("#yt"), s = CQ.stats || {}, y = CQ.yt || {}, v = CQ.view, ch = s.channel || {};
   const has = s.source && s.source !== "none" && (Object.keys(ch).length || (s.videos || []).length);
   const local = /^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname);
-  let head = `<div class="k">کانال · YOUTUBE</div>`;
-  if (y.connected) head += `<div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(ch.title || "کانال من")}</h2><span class="tag">● وصل</span></div><div class="note">به‌روزرسانی: ${ago(s.fetched_at)}${s.cached ? " (کش)" : ""} · هر ${fa(v.settings.refresh_minutes)} دقیقه</div>`;
-  else if (has) head += `<h2>${esc(ch.title || "آمار کانال")}</h2><div class="note">منبع: ${s.source === "csv" ? "فایل CSV از YouTube Studio" : "ورود دستی"} · ${ago(s.fetched_at)}</div>`;
+  let head = `<div class="k">کانال – YOUTUBE</div>`;
+  if (y.connected) head += `<div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(ch.title || "کانال من")}</h2><span class="tag">● وصل</span></div><div class="note">به‌روزرسانی: ${ago(s.fetched_at)}${s.cached ? " (کش)" : ""} – هر ${fa(v.settings.refresh_minutes)} دقیقه</div>`;
+  else if (has) head += `<h2>${esc(ch.title || "آمار کانال")}</h2><div class="note">منبع: ${s.source === "csv" ? "فایل CSV از YouTube Studio" : "ورود دستی"} – ${ago(s.fetched_at)}</div>`;
   else head += `<h2>آمار واقعی کانالت را بیاور</h2><p class="note">کوئست‌ها و دستاوردها با آمار واقعی زنده می‌شوند: «ویدیوی آخرت از میانگین ۴۸ ساعته گذشت!»</p>`;
   let body = "";
   if (s.error) body += `<p class="err">⚠️ ${esc(s.error.message || s.error.code)}</p>`;
@@ -759,9 +759,9 @@ function renderYT() {
     body += spark(s.daily);
     if ((v.insights || []).length) body += `<ul class="ins">${v.insights.map((i) => `<li class="${esc(i.tone)}">${esc(i.fa)}</li>`).join("")}</ul>`;
     const vids = (s.videos || []).slice(0, 12);
-    if (vids.length) body += `<div class="vids">${vids.map((x) => `<div class="vid"><div class="t" title="${esc(x.title)}">${esc(x.title || x.id)}</div><div class="num">${short(x.views)} 👁</div><div class="m num">${fdate(x.published)}${x.likes != null ? " · " + fa(x.likes) + " 👍" : ""}${x.comments != null ? " · " + fa(x.comments) + " 💬" : ""}${x.views_48h != null ? " · ۴۸س: " + fa(x.views_48h) : ""}</div><div class="m num">${x.avg_view_pct != null ? "تماشا " + fa(x.avg_view_pct, 0) + "٪" : ""}</div>${x.avg_view_pct != null ? `<div class="ret"><i style="width:${Math.min(100, x.avg_view_pct)}%"></i></div>` : ""}</div>`).join("")}</div>`;
+    if (vids.length) body += `<div class="vids">${vids.map((x) => `<div class="vid"><div class="t" title="${esc(x.title)}">${esc(x.title || x.id)}</div><div class="num">${short(x.views)} 👁</div><div class="m num">${fdate(x.published)}${x.likes != null ? " – " + fa(x.likes) + " 👍" : ""}${x.comments != null ? " – " + fa(x.comments) + " 💬" : ""}${x.views_48h != null ? " – ۴۸س: " + fa(x.views_48h) : ""}</div><div class="m num">${x.avg_view_pct != null ? "تماشا " + fa(x.avg_view_pct, 0) + "٪" : ""}</div>${x.avg_view_pct != null ? `<div class="ret"><i style="width:${Math.min(100, x.avg_view_pct)}%"></i></div>` : ""}</div>`).join("")}</div>`;
   }
-  if (!y.configured && !has) body += `<ol class="setup"><li>در <a href="https://console.cloud.google.com/apis/library" target="_blank" rel="noopener">Google Cloud Console</a> پروژه بساز و <b>YouTube Data API v3</b> و <b>YouTube Analytics API</b> را فعال کن.</li><li>OAuth consent screen ← External ← خودت را در <b>Test users</b> اضافه کن.</li><li>Credentials ← OAuth client ID ← <b>Desktop app</b> ← فایل JSON را دانلود کن.</li><li>ذخیره کن در <code>khordegir-studio/.creator/youtube-client.json</code> و صفحه را تازه کن.</li></ol><p class="note">راهنمای کامل: README-fa.md · بخش «کوئست سازنده». تا آن موقع: ورود دستی یا CSV.</p>`;
+  if (!y.configured && !has) body += `<ol class="setup"><li>در <a href="https://console.cloud.google.com/apis/library" target="_blank" rel="noopener">Google Cloud Console</a> پروژه بساز و <b>YouTube Data API v3</b> و <b>YouTube Analytics API</b> را فعال کن.</li><li>OAuth consent screen ← External ← خودت را در <b>Test users</b> اضافه کن.</li><li>Credentials ← OAuth client ID ← <b>Desktop app</b> ← فایل JSON را دانلود کن.</li><li>ذخیره کن در <code>khordegir-studio/.creator/youtube-client.json</code> و صفحه را تازه کن.</li></ol><p class="note">راهنمای کامل: README-fa.md – بخش «کوئست سازنده». تا آن موقع: ورود دستی یا CSV.</p>`;
   let btns = '<div class="row" style="margin-top:12px">';
   if (y.connected) btns += `<button class="btn sm" data-refresh>↻ به‌روزرسانی</button><button class="btn ghost sm" data-disc>قطع اتصال</button>`;
   else if (y.configured) btns += local ? `<a class="btn" href="/creator/yt/connect">▶ اتصال به یوتیوب</a>` : `<span class="note">برای اتصال، صفحه را روی همین کامپیوتر از <code>http://127.0.0.1:${esc(location.port)}/quest</code> باز کن.</span>`;
@@ -776,9 +776,9 @@ function renderYT() {
 function renderRecap() {
   const r = CQ.view.recap, n = CQ.view.recap_now, el = $("#recap"); el.hidden = false;
   const box = (lab, val) => `<div class="stat"><b class="num">${val}</b><span>${lab}</span></div>`;
-  el.innerHTML = `<div><div class="k">WEEKLY RECAP · مرور هفته</div><h2>هفته‌ی گذشته <span class="note">${fdate(r.week)} تا ${fdate(r.end)}</span></h2><p style="margin:0 0 10px">${esc(r.fa)}</p>
+  el.innerHTML = `<div><div class="k">WEEKLY RECAP – مرور هفته</div><h2>هفته‌ی گذشته <span class="note">${fdate(r.week)} تا ${fdate(r.end)}</span></h2><p style="margin:0 0 10px">${esc(r.fa)}</p>
     <div class="nums">${box("XP", fa(r.xp))}${box("ویدیو", fa(r.uploads))}${box("کوئست", fa(r.quests))}${box("روز فعال", fa(r.active_days))}${box("بازدید ۷ روز", r.views_7d != null ? short(r.views_7d) : "—")}${box("دستاورد", fa(r.achievements.length))}</div></div>
-    <div><div class="k">این هفته تا الان · SO FAR</div><div class="nums" style="margin-top:8px">${box("XP", fa(n.xp))}${box("ویدیو", fa(n.uploads))}${box("کوئست", fa(n.quests))}</div>
+    <div><div class="k">این هفته تا الان – SO FAR</div><div class="nums" style="margin-top:8px">${box("XP", fa(n.xp))}${box("ویدیو", fa(n.uploads))}${box("کوئست", fa(n.quests))}</div>
     <p class="note" style="margin-top:10px">💡 ${esc((CQ.view.tips.slice(-1)[0] || { fa: "هر کوئست هفتگی یک جعبه‌ی شانسی باز می‌کند." }).fa)}</p></div>`;
 }
 function renderAchievements() {
@@ -790,7 +790,7 @@ function renderRewards() {
   const v = CQ.view;
   $("#themes").innerHTML = v.themes.map((t) => `<div class="sw ${t.unlocked ? "" : "lock"} ${v.settings.theme === t.id ? "on" : ""}" data-t="${t.id}"><span style="background:linear-gradient(90deg,${SW[t.id]})"></span>${t.unlocked ? esc(t.fa) : "🔒 " + esc(t.fa)}</div>`).join("");
   $("#themes").querySelectorAll(".sw:not(.lock)").forEach((e) => { e.onclick = () => act({ type: "settings", settings: { theme: e.dataset.t } }); });
-  $("#tips").innerHTML = v.tips.length ? v.tips.map((t) => `<div>${esc(t.fa)}</div>`).join("") + `<p class="note num">${fa(v.tips.length)} از ${fa(v.tips_total)} نکته کشف شده · جعبه‌ی بعدی حداکثر ${fa(v.loot.pity_in)} قدم دیگر</p>`
+  $("#tips").innerHTML = v.tips.length ? v.tips.map((t) => `<div>${esc(t.fa)}</div>`).join("") + `<p class="note num">${fa(v.tips.length)} از ${fa(v.tips_total)} نکته کشف شده – جعبه‌ی بعدی حداکثر ${fa(v.loot.pity_in)} قدم دیگر</p>`
     : `<p class="note">هنوز نکته‌ای پیدا نشده؛ کوئست‌ها جعبه‌ی شانسی باز می‌کنند.</p>`;
 }
 function renderSettings() {
@@ -856,7 +856,7 @@ function toolPackage(el) {
     if (served) {
       try { const r = await fetch("/quest/ingest", { method: "POST", body: JSON.stringify({ name, text }) }); const j = await r.json();
         if (!j.ok) { out.textContent = "✗ " + j.error; return; }
-        lastMsg = `✓ ساخته شد: ${j.dir} · ${j.beats} بیت · ${j.images.length} تصویر برای ساختن`;
+        lastMsg = `✓ ساخته شد: ${j.dir} – ${j.beats} بیت – ${j.images.length} تصویر برای ساختن`;
       } catch (err) { out.textContent = "✗ " + err; return; }
     } else {
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/markdown" })); a.download = "package.md"; a.click();
@@ -878,14 +878,14 @@ function newVideo(t) { const k = t.toLowerCase().replace(/[^a-z0-9]+/g, "-").rep
 function render() {
   const T = allTasks(), nxt = T.find((t) => !isDone(t.key)), curStage = nxt ? nxt.st : STAGES[STAGES.length - 1], p = pct();
   $("#ntext").textContent = nxt ? nxt.text.replace("<name>", S.cur) : "ویدیو کامل شد — بعدی را شروع کن!";
-  $("#nsub").textContent = nxt ? `${nxt.st.name} · مرحله‌ی ${fa(STAGES.indexOf(nxt.st) + 1)} از ${fa(STAGES.length)}` : "همه‌ی مراحل تمام شد. افسانه‌ای.";
+  $("#nsub").textContent = nxt ? `${nxt.st.name} – مرحله‌ی ${fa(STAGES.indexOf(nxt.st) + 1)} از ${fa(STAGES.length)}` : "همه‌ی مراحل تمام شد. افسانه‌ای.";
   $("#nxp").textContent = nxt ? `+${fa(nxt.xp)}` : "";
   $("#ndo").onclick = (e) => { if (nxt) complete(nxt.key, e); else $("#vnew").click(); };
   if (!creatorOn) { const xp = S.xp || 0; let need = 100, l = 0, base = 0; while (xp >= base + need) { base += need; l += 1; need = Math.round(need * 1.35); }
     $("#lvlname").textContent = `سطح ${fa(l + 1)}`; $("#lvlxp").innerHTML = xpT(xp); $("#xpbar").style.width = (100 * (xp - base) / need).toFixed(1) + "%"; $("#xpleft").innerHTML = `${xpT(need - (xp - base))} تا سطح بعد`; }
   const vs = $("#vsel"); vs.innerHTML = Object.entries(S.videos).map(([k, v]) => `<option value="${esc(k)}" ${k === S.cur ? "selected" : ""}>${esc(v.title || k)}</option>`).join("");
   $("#vtitle").textContent = V().title || S.cur; $("#vpct").textContent = fa(p) + "٪"; $("#vbar").style.width = p + "%";
-  $("#vstage").textContent = `مرحله‌ی ${fa(STAGES.indexOf(curStage) + 1)} از ${fa(STAGES.length)} · ${curStage.name}`; $("#vleft").textContent = `${fa(T.filter((t) => !isDone(t.key)).length)} قدم کوچک مانده`;
+  $("#vstage").textContent = `مرحله‌ی ${fa(STAGES.indexOf(curStage) + 1)} از ${fa(STAGES.length)} – ${curStage.name}`; $("#vleft").textContent = `${fa(T.filter((t) => !isDone(t.key)).length)} قدم کوچک مانده`;
   const box = $("#stages"); box.innerHTML = "";
   STAGES.forEach((sg, si) => {
     const d = document.createElement("details"); d.className = "card stage" + (stageDone(sg.id) ? " done" : "") + (sg === curStage ? " cur" : "");
@@ -914,7 +914,7 @@ if (served) fetch("/quest/state").then((r) => r.ok ? r.json() : null).then((j) =
 else $("#offline").hidden = false;
 render();
 loadCreator(false).then(() => { schedule(); if (/[?&]yt=connected/.test(location.search)) { toast("🔗 یوتیوب وصل شد!"); history.replaceState(null, "", location.pathname); } });
-window.creatorQuest = { state: () => S, creator: () => CQ, complete, act, reload: loadCreator };
+window.creatorQuest = { state: () => S, creator: () => CQ, complete, act, play, reload: loadCreator };
 })();
 </script>
 </body>

@@ -195,6 +195,7 @@ from `build` still works. Port in use? `--port 9000`.
 
 1. **Open the quest:** `python3 -m khordegir live videos/<any-video>` → open `http://127.0.0.1:8765/quest`
    (or open `khordegir/live_ui/quest.html` directly). XP, streak, weekly goal and "next tiny step" guide you.
+   Without a project: `python3 -m khordegir.creator_api` → `http://127.0.0.1:8766/quest` (streaks, quests, YouTube stats — see below).
 2. **Generate the package (free):** quest step 2 → *Copy master prompt* → paste into
    [Google AI Studio](https://aistudio.google.com) → paste Gemini's answer back → *Ingest package*.
    Same from the terminal: `python3 -m khordegir new <name> --from package.md` (`MASTER-PROMPT.md` is the prompt).
@@ -205,6 +206,59 @@ from `build` still works. Port in use? `--port 9000`.
 5. **Build → record → publish:** `khordegir lint` / `stills` → `khordegir live videos/<name>` (OBS stage + phone
    prompter) → upload with the description, chapters, tags and pinned comment from `package.md`.
 
+
+## کوئست سازنده: استریک، XP و آمار واقعی یوتیوب · Creator Quest motivation layer
+
+صفحهٔ `/quest` حالا یک «بازی سازنده» است، فارسی و راست‌به‌چپ، که با آمار واقعی کانالت زنده می‌شود:
+
+* **استریک هفتگی** (نه روزانه): هر هفته (شنبه تا جمعه) که حداقل یک ویدیو منتشر کنی، استریک یکی بالا می‌رود.
+  هفتهٔ جاری تا تمام نشده «نشکسته» حساب می‌شود و یک هفتهٔ جاافتاده را **توکن یخ ❄️** خودکار پوشش می‌دهد
+  (۱ توکن در شروع، هر ۴ هفتهٔ پیاپی یک توکن تازه، حداکثر ۲). هدف هفتگی (۱ تا ۳ ویدیو) در تنظیمات.
+* **کوئست روزانه و هفتگی** (نوشتن فیلم‌نامه، ضبط، تدوین، انتشار، جواب به کامنت‌ها…). بعضی خودکار تأیید
+  می‌شوند (مثلاً «یک ویدیو منتشر کن» یا «ویدیوی آخرت از میانگین ۴۸ ساعته بگذرد»). وقتی کوئست‌های امروز تمام
+  شد، صفحه می‌گوید «بقیهٔ روز مال خودت» — بدون اعلان، بدون سرزنش.
+* **XP و سطح** با انیمیشن و صدای level-up، **دستاوردها** (اولین ویدیو، ۱۰ ویدیو، ۱٬۰۰۰ بازدید، ماندگاری بالای ۵۰٪،
+  استریک ۴ هفته، رکورد شخصی…) با نوار پیشرفت، **پیشرفت تا هدف بعدی** (مشترک / بازدید / ویدیو).
+* **جعبهٔ شانسی** 🎁: نکتهٔ سازنده، تم تزئینی صفحه یا XP اضافه — فقط تزئینی، بدون پول. هر کوئست هفتگی و هر انتشار
+  یک جعبه باز می‌کند؛ قابل خاموش‌کردن.
+* بعد از انتشار، کارت **«شتاب»**: ویدیوی بعدی را تا ۴۸ ساعت شروع کن (+۳۰ XP). **رکورد شخصی** جشن می‌گیرد و
+  **مرور هفته** خلاصهٔ هفتهٔ گذشته را نشان می‌دهد.
+
+**باز کردن:** `python3 -m khordegir.creator_api` → `http://127.0.0.1:8766/quest` (بدون پروژه)، یا
+`python3 -m khordegir live videos/<name>` → `http://127.0.0.1:8765/quest`. داده‌ها فقط روی همین کامپیوتر:
+پوشهٔ `khordegir-studio/.creator/` (در `.gitignore`؛ با `KHORDEGIR_CREATOR_DIR` عوضش کن). مسیرهای `/creator/*`
+فقط از خود کامپیوتر (127.0.0.1) جواب می‌دهند، حتی وقتی پرامپتر روی شبکهٔ محلی باز است.
+
+### وصل کردن یوتیوب (یک بار، ~۱۰ دقیقه)
+1. به [console.cloud.google.com](https://console.cloud.google.com) برو → پروژهٔ تازه بساز.
+2. **APIs & Services → Library**: هر دو را **Enable** کن: `YouTube Data API v3` و `YouTube Analytics API`.
+3. **OAuth consent screen**: نوع **External** → نام برنامه و ایمیلت → در **Scopes** این دو را اضافه کن (اختیاری ولی
+   تمیزتر): `.../auth/youtube.readonly` و `.../auth/yt-analytics.readonly` → در **Test users** ایمیل گوگل خودت را
+   (همان حسابی که کانال دارد) اضافه کن. برنامه را در حالت *Testing* نگه دار.
+4. **Credentials → Create credentials → OAuth client ID → Application type: Desktop app** → **Download JSON**.
+5. فایل را در `khordegir-studio/.creator/youtube-client.json` بگذار (یا متغیرهای محیطی
+   `KHORDEGIR_YT_CLIENT_ID` و `KHORDEGIR_YT_CLIENT_SECRET`، یا `KHORDEGIR_YT_CLIENT_FILE=/مسیر/فایل.json`).
+6. صفحهٔ کوئست را **روی همین کامپیوتر** از `http://127.0.0.1:<port>/quest` باز کن → «▶ اتصال به یوتیوب» →
+   حساب را انتخاب کن → هشدار «Google hasn't verified this app» → *Continue* (برنامهٔ خودت است) → اجازه بده.
+   توکن در `.creator/youtube-token.json` (فقط‌خواندنی برای خودت، chmod 600) ذخیره می‌شود؛ «قطع اتصال» آن را
+   باطل و پاک می‌کند.
+
+دسترسی فقط **خواندنی** است (`youtube.readonly` + `yt-analytics.readonly`). آمار هر ۱۵ دقیقه (قابل تنظیم) و با
+دکمهٔ «به‌روزرسانی» تازه می‌شود و در `.creator/youtube-cache.json` کش می‌شود. در حالت Testing گوگل توکن را بعد
+از ۷ روز باطل می‌کند؛ صفحه این را نشان می‌دهد و فقط باید دوباره «اتصال» بزنی (یا برنامه را Publish کنی).
+**بدون اتصال:** «ورود دستی» (مشترک، بازدید، آخرین ویدیو) یا «CSV از Studio»: در YouTube Studio → Analytics →
+Advanced mode → Export current view → Comma-separated values → فایل `Table data.csv` را وارد کن.
+
+**English — connecting YouTube.** (1) Google Cloud Console → new project. (2) Enable *YouTube Data API v3* and
+*YouTube Analytics API*. (3) OAuth consent screen: External, add the scopes `youtube.readonly` and
+`yt-analytics.readonly`, add your own Google account under **Test users**, keep it in Testing. (4) Credentials →
+OAuth client ID → **Desktop app** → download the JSON. (5) Save it as `khordegir-studio/.creator/youtube-client.json`
+(gitignored) or set `KHORDEGIR_YT_CLIENT_ID` / `KHORDEGIR_YT_CLIENT_SECRET` (or `KHORDEGIR_YT_CLIENT_FILE`).
+(6) Open `http://127.0.0.1:<port>/quest` on the same computer → *Connect YouTube* → accept (the "unverified app"
+screen is expected for your own test app). The local server handles the loopback redirect
+(`http://127.0.0.1:<port>/creator/yt/callback`, PKCE) and stores the refresh token in `.creator/youtube-token.json`
+(mode 600, never committed). Testing-mode tokens expire after 7 days; the page then asks you to connect again.
+Offline: manual entry or a YouTube Studio *Table data.csv* export.
 
 ## ویدیوی جدید در ۵ قدم — کیت سبک `viral-v1` (بازتولیدپذیر)
 

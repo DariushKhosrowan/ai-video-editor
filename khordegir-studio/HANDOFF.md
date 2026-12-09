@@ -6,6 +6,43 @@ OBS prompter template) live **inside** the `khordegir/` package so they ship wit
 package-data for `khordegir/**/*.{js,css,html,json,woff2,png,jpg,yaml}`. Python Playwright (sync API) is the renderer.
 See also: [ARCHITECTURE.md](ARCHITECTURE.md) · [ROADMAP.md](ROADMAP.md) · [README-fa.md](README-fa.md).
 
+## Status (2026-12-09) — branch `quest-dopamine`: Creator Quest motivation layer + YouTube stats
+* **Engine** `khordegir/creator_quest.py` (stdlib, pure functions; state `.creator/quest-state.json`, gitignored,
+  `KHORDEGIR_CREATOR_DIR` overrides): XP/levels (100 XP, ×1.35 per level, Persian level names), **weekly** upload
+  streak (Saturday weeks, goal 1–3/week; current week pending; freeze tokens: start 1, +1 per 4 kept weeks, max 2,
+  used automatically), deterministic daily (3 of 11) / weekly (publish + 2 of 6) quests, some auto-verified
+  (`auto:` rules), cosmetic variable rewards (tips / page themes / bonus XP, 25 % + pity every 4, toggle), 20
+  achievements with progress (`ACHIEVEMENTS`), milestones (subs/views/videos), personal bests (celebrated only when
+  the record-holder video changes), momentum bonus (+30 XP for starting the next video ≤ 48 h after a publish),
+  weekly recap, "rest" message when today's quests are done. `apply_action` / `ingest_stats` return *effects*
+  (xp, levelup, quest, loot, achievement, pb, publish, momentum…) that the page plays.
+* **YouTube** `khordegir/youtube_stats.py`: OAuth 2.0 installed-app flow (loopback redirect to
+  `http://127.0.0.1:<port>/creator/yt/callback`, PKCE S256, `access_type=offline`), scopes `youtube.readonly` +
+  `yt-analytics.readonly`; client from `.creator/youtube-client.json` (Google's downloaded JSON) or
+  `KHORDEGIR_YT_CLIENT_ID/SECRET` / `KHORDEGIR_YT_CLIENT_FILE`; refresh token `.creator/youtube-token.json` (0600).
+  Fetch: channels(mine) → uploads playlist → 12 recent videos (views/likes/comments/duration); Analytics: 7/28-day
+  totals (views, minutes, avg duration, avg %, subs ±), 28-day daily views, per-video metrics, first-48-hour views
+  per video. Cache `.creator/youtube-cache.json` (refresh interval from settings, default 15 min; `?force=1`).
+  Analytics failure keeps Data API stats (warning); revoked/expired token → token removed, last stats + error shown.
+  Offline: manual entry (`.creator/manual-stats.json`) and YouTube Studio *Table data.csv* import (EN + some FA headers).
+* **HTTP** `khordegir/creator_api.py`: `/creator/state|action|yt/connect|yt/callback|yt/disconnect|stats/manual|
+  stats/csv`, **loopback clients only** (403 otherwise). Mounted in `live.py` by two isolated 3-line hooks (top of
+  `do_GET` / `do_POST`); standalone `python3 -m khordegir.creator_api [--port 8766]` serves `/quest` without a project.
+* **Page** `live_ui/quest.src.html` (→ `quest.html` via `images.build_quest_html`, which `khordegir prompt` runs):
+  Persian-first RTL in Vazirmatn; HUD (weekly streak, freezes, level bar, today ring), momentum + personal-best
+  banners, streak strip (8 weeks), daily/weekly quests, channel card (milestones, 7/28-day tiles, sparkline, insights,
+  recent videos with retention bars, connect/refresh/disconnect/manual/CSV), weekly recap, the existing 12-stage video
+  plan (translated; ticks give server XP once per task), achievements, themes + tips, settings (sound, motion,
+  surprises, weekly goal, quests per day, refresh minutes). Overlays: publish, loot chest, level-up (rays + WebAudio
+  fanfare), personal best. Opened as a file it falls back to the old local-only plan + an "offline" note.
+* **Tests** `tests/test_creator_dopamine.py` (34: levels, streak/grace/freeze, quests, loot pity, momentum,
+  achievements/milestones/48-h insight/PB from stats, mocked Google OAuth + Data + Analytics, cache, revoked token,
+  CSV, HTTP routes standalone + via `live.py`, non-loopback 403, Chromium page served + file mode with no JS errors).
+  Demo data / screenshot: `python3 tests/quest_demo.py out.png [width]`.
+* **Not done**: not run against the real Google APIs (only mocked); Persian YouTube Studio CSV headers are guesses;
+  "reply to comments" quests are self-reported (read-only scopes can't verify replies); no OS notifications by design;
+  `cli.py` has no `quest` subcommand (use `python3 -m khordegir.creator_api`) to keep cli.py untouched.
+
 ## Status (2026-12-09) — branch `viral-visuals-raea`: style kit viral-v2 + optional RAEA export
 * **viral-v2** (`khordegir/styles/viral-v2/`, frozen; default for `new`/`catalog`/`prompt`): all viral-v1 components +
   19 templates — `chapter_overview`, `chapter_title`, `chapter_progress`, `true_false`, `stat_counter`, `timeline_track`,
