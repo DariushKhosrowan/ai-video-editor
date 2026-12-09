@@ -1,0 +1,35 @@
+{
+ "name": "notification_stack",
+ "label": "Notification stack (lock screen fills with banners on their words, counter climbs)",
+ "aliases": ["notifications", "lock_screen", "phone_notifications", "نوتیفیکیشن"],
+ "category": "document",
+ "order": 63,
+ "version": 1,
+ "description": "اعلان‌های گوشی · A phone lock screen fills with notification banners, one per narration word: each drops in with a spring and pushes the older ones down, the phone buzzes; beside it a title and a red counter climbing to `count` (e.g. 37 unanswered messages). The 'pressure / overwhelm' device.",
+ "fields": [
+  {"key": "items", "label": "banners [{app, icon (emoji/letter), title, text, time, color, at}]", "type": "list", "required": true, "max_items": 7},
+  {"key": "title", "label": "side title", "type": "text", "editable": true, "max_len": 60},
+  {"key": "count", "label": "final counter value", "type": "text"},
+  {"key": "count_label", "label": "counter label", "type": "text"},
+  {"key": "clock", "label": "lock-screen time", "type": "text", "default": "9:41"},
+  {"key": "date", "label": "lock-screen date", "type": "text"},
+  {"key": "image", "label": "wallpaper", "type": "image"},
+  {"key": "side", "label": "phone side", "type": "select", "options": [["end", "end (left in Persian)"], ["start", "start"]], "default": "end"}
+ ],
+ "example": {
+  "template": "notification_stack",
+  "say": "اول مامان پیام داد. بعد گروه دوستان. بعد رئیس. و تا ظهر، سی و هفت پیام بی‌جواب داشتی.",
+  "title": "نمی‌توانی به همه *بله* بگویی",
+  "count": "37",
+  "count_label": "پیام بی‌جواب",
+  "clock": "11:58",
+  "date": "شنبه، ۲ آذر",
+  "image": "../assets/phone-group-chat.jpg",
+  "items": [
+   {"app": "پیام‌ها", "icon": "💬", "title": "مامان", "text": "امشب شام می‌آیی؟ همه هستند", "time": "۹:۰۲", "at": "مامان"},
+   {"app": "تلگرام", "icon": "✈️", "title": "گروه بچه‌ها", "text": "جمعه کوه؟ تو که حتماً هستی 😅", "time": "۹:۴۰", "at": "گروه"},
+   {"app": "اسلک", "icon": "#", "title": "رئیس", "text": "می‌شود این گزارش را تا عصر تمام کنی؟", "time": "۱۰:۱۵", "at": "رئیس"},
+   {"app": "واتس‌اپ", "icon": "📞", "title": "علی", "text": "یک لطف کوچک دارم…", "time": "۱۱:۳۰", "at": "ظهر"}
+  ]
+ }
+}

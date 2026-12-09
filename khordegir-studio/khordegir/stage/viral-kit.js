@@ -411,3 +411,214 @@
     return { text: a, sub: b || "" };
   });
 })();
+
+// viral-more ─────────────────────────────────────────────────────────────────────────────────────────────────
+/* viral-more: shared helpers for the second viral-v2 template wave (headline_stack, social_post, search_bar,
+   globe_spin, flight_route, calendar_flip, decode_fact, …). Appended block — nothing above this line changed.
+   Same contract: pure functions of t, seeded randomness only, RTL-first.                                        */
+(function () {
+  "use strict";
+  const S = window.Stage;
+  if (!S || !S.VK) return;
+  const VK = S.VK, E = VK.EASE, clamp = VK.clamp;
+  VK.more = "1.0.0";
+
+  /* ---- land mask: 1.5° grid (120 rows from lat +90, 240 cols from lon −180), 1 bit per cell (Natural-Earth-
+     derived global-land-mask, public domain). Used by the dotted globe and the dotted flight map.            */
+  const LAND_B64 = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAX/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//+f//3sYAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAP9/n/////gAAAaEAZYAAAeAAAAAAAAAAAAAAAAAGn98f////8AAAPwAAAAAAAAcAAAAAAAAAAAAAADgAAOgP/////AAADAAAAAAAAAMAAAAAAAAAAAAAAA9xhhAAH///+AAAAAAAAHgAAP/8AA/AAAAAAAAAAdAAAAAAB///8AAAAAAAAYAAD//oAAAAAAAAAAAAAe8x63IAB///IAAAAAAABgDA/////wAAAAAwAEAAAA/wMf/gAf//oAAAAAAAAgHT/////z/+AABAB//wPI/+sEn4Bv//wAAAA/8AAAHf////////+D8wH/////1Q3mF4AP/4AAAAB//xif7v////////////A////////+B/gf/gAAAAH/94///f///////////GH////////wP5Af4AH4AAPx+H///////////////AAf//////9Nh+AP4ADAAA/3////////////////+AD///////8COMAHwAAAAD/P////////////////4AB/7/////4APwAAgAAAAD/P//////////////wfAAA+AH////4APzAAAAAAAH/D////////////+RhgAAAFAB////8AH/gAAAAAIAOj////////////4AHgAAAQAAv////gX/gAAAAAMBmP////////////wAPgAACAAAX////+f/4AAAAAyAwf////////////AAPAAAAAAAD////+f/uAAAAB3D//////////////8AOAAAAAAAB/////f/8AAAABHn//////////////9AIAAAAAAAB//////8wAAAAAMf//////////////9AQAAAAAAAAf/////2HAAAAAB///////////////4AAAAAAAAAAf/////+AgAAAAD///////////////4AAAAAAAAAAf//////QAAAAAB///yf//////////wAAAAAAAAAAf/////yAAAAAAB/z/gP//////////jAAAAAAAAAAf/////gAAAAAA/wY/gD/////////8HAAAAAAAAAAf////+AAAAAAA/gGfnn/////////wAAAAAAAAAAAf////+AAAAAAA/AAZ//////////1gGAAAAAAAAAAP////8AAAAAAA/ACM//////////hwEAAAAAAAAAAH////4AAAAAAAMLgAX/////////4wcAAAAAAAAAAH////4AAAAAAAN/gDC/////////wz8AAAAAAAAAAB////gAAAAAAAf/gAA/////////wLgAAAAAAAAAAA////AAAAAAAA//8YB/////////4EAAAAAAAAAAAAX///AAAAAAAB///f//////////4AAAAAAAAAAAAAf/5hAAAAAAAB//////z///////4AAAAAAAAAAAAAb/gBAAAAAAAH////8/5///////wAAAAAAAAAAAAAF/gBgAAAAAAP////+/4P//////wAAAAAAAAAAAAAE/gAAAAAAAAP////+f8wH/////gAAAAAAAAAAAAAAfgAAAAAAAAf/////P/4D/////IAAAAAAAAAAAAAAPgAQAAAAAAf/////v/8D//f/wAAAAAAAAAAAAAAAPgwOAAAAAAf/////n/4A/8P+AAAAAAAAAAAAAAAAHxwAwAAAAAf/////n/wAfwP8wAAAAAAAAAAAAAAAB/gAAAAAAAf/////z/gAfgH+AMAAAAAAAAAAAAAAAT8AAAAAAAf/////z+AAfAB/AIAAAAAAAAAAAAAAAB+AAAAAAAf/////94AAOAB/gIAAAAAAAAAAAAAAAAMAAAAAAAf//////AAAOAA/gAAAAAAAAAAAAAAAAAEBQAAAAAf/////+MAAGABHgHAAAAAAAAAAAAAAAACDfgAAAAH//////8AAHAACAAAAAAAAAAAAAAAAAABP/wAAAAH//////4AAFAAgADAAAAAAAAAAAAAAAAAP/4AAAAD//////4AABgAQABAAAAAAAAAAAAAAAAAP//gAAAA+D////wAAAAGYBwAAAAAAAAAAAAAAAAAH//wAAAAAA////wAAAADYDgAAAAAAAAAAAAAAAAAP//wAAAAAAf///AAAAABoPgQAAAAAAAAAAAAAAAAf//4AAAAAA///+AAAAAA0/OAAAAAAAAAAAAAAAAA///+AAAAAA///8AAAAAAYfASgAAAAAAAAAAAAAAA////AAAAAA///4AAAAAA8fYCYAAAAAAAAAAAAAAA////8AAAAAf//4AAAAAAODEj/AAAAAAAAAAAAAAA/////AAAAAP//wAAAAAAGAAAPgAAAAAAAAAAAAAAf////gAAAAP//wAAAAAADAABPwAAAAAAAAAAAAAAf////gAAAAH//wAAAAAAAOiAPYAAAAAAAAAAAAAAP////AAAAAH//wAAAAAAAASAAOCAAAAAAAAAAAAAP///+AAAAAH//4AAAAAAAAAEAAAAAAAAAAAAAAAAH///+AAAAAH//4AAAAAAAAAHhAAAAAAAAAAAAAAAH///8AAAAAP//4IAAAAAAAAvjAAAAAAAAAAAAAAAD///8AAAAAP//4cAAAAAAAB/jgAAAAAAAAAAAAAAA///8AAAAAP//h4AAAAAAAH/7gAAAAAAAAAAAAAAAf//4AAAAAP//B4AAAAAAAH//wAAAAAAAAAAAAAAAf//4AAAAAH/+AwIAAAAAAf//4AAAAAAAAAAAAAAAf//4AAAAAH//BwAAAAAAB///8AIAAAAAAAAAAAAAf//AAAAAAD//BwAAAAAAD///+AAAAAAAAAAAAAAAf/8AAAAAAD/+BgAAAAAAD////AAAAAAAAAAAAAAAf/4AAAAAAD/8AAAAAAAAH////AAAAAAAAAAAAAAAf/8AAAAAAD/8AAAAAAAAD////AAAAAAAAAAAAAAA//4AAAAAAB/4AAAAAAAAB////AAAAAAAAAAAAAAA//wAAAAAAA/wAAAAAAAAB////AAAAAAAAAAAAAAA//gAAAAAAA/gAAAAAAAAB/h//AAAAAAAAAAAAAAA//AAAAAAAA/AAAAAAAAAB8Av+AAAAAAAAAAAAAAA/8AAAAAAAAAAAAAAAAAAAAAP8AAQAAAAAAAAAAAB/8AAAAAAAAAAAAAAAAAAAAAH8AAIAAAAAAAAAAAB/4AAAAAAAAAAAAAAAAAAAAADQAAOAAAAAAAAAAAB/gAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAB+AAAAAAAAAAAAAAAAAAAAAAA4AAIAAAAAAAAAAAB/AAAAAAAAAAAAAAAAAAAAAAAYAAwIAAAAAAAAAAB8AAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAD4AAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAD8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKAAAAAAAAAAAAPwAAA//eDn8AAAAAAAAAAAAAAAACAAAAAAAAAAAD//+B///////wAAAAAAAAAAAAAAA/AAAAAAAACADv//8f////////+AAAAAAAAAAAAAB/gAAAABQ///////8//////////8AAAAAAAAABAAAHwAAAAH///////////////////+AAAAAAAcUD////gAAAAP///////////////////wAAAAA////////+AAAAP////////////////////AAAAHB///////4AAAAP/////////////////////gAAAD///////8wIAHA//////////////////////gAAAAP///////4AA/gD////////////////////8AAAAA/////////+AAP//////////////////////AAAAP//////////H////////////////////////8A/wD/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////";
+  let LB = null;
+  VK.LAND_STEP = 1.5;
+  VK.isLand = (lat, lon) => {
+    if (!LB) { const bin = atob(LAND_B64); LB = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i += 1) LB[i] = bin.charCodeAt(i); }
+    const r = clamp(Math.floor((90 - lat) / 1.5), 0, 119);
+    const c = ((Math.floor((lon + 180) / 1.5) % 240) + 240) % 240;
+    const k = r * 240 + c;
+    return ((LB[k >> 3] >> (7 - (k & 7))) & 1) === 1;
+  };
+  /* every land cell centre once (cached): [{lat, lon}] */
+  let LAND_PTS = null;
+  VK.landPoints = () => {
+    if (LAND_PTS) return LAND_PTS;
+    LAND_PTS = [];
+    for (let r = 0; r < 120; r += 1) for (let c = 0; c < 240; c += 1) {
+      const lat = 90 - (r + 0.5) * 1.5, lon = -180 + (c + 0.5) * 1.5;
+      if (VK.isLand(lat, lon)) LAND_PTS.push({ lat, lon });
+    }
+    return LAND_PTS;
+  };
+  /* orthographic projection around (lat0, lon0): {x, y} in unit-sphere coords, z > 0 = facing the viewer */
+  const RAD = Math.PI / 180;
+  VK.ortho = (lat, lon, lat0, lon0) => {
+    const p = lat * RAD, l = (lon - lon0) * RAD, p0 = lat0 * RAD;
+    const cp = Math.cos(p);
+    return { x: cp * Math.sin(l), y: -(Math.cos(p0) * Math.sin(p) - Math.sin(p0) * cp * Math.cos(l)), z: Math.sin(p0) * Math.sin(p) + Math.cos(p0) * cp * Math.cos(l) };
+  };
+  /* great-circle interpolation between two {lat, lon} points (u 0..1) */
+  VK.slerpGeo = (a, b, u) => {
+    const v = (q) => [Math.cos(q.lat * RAD) * Math.cos(q.lon * RAD), Math.cos(q.lat * RAD) * Math.sin(q.lon * RAD), Math.sin(q.lat * RAD)];
+    const A = v(a), B = v(b);
+    const d = Math.acos(clamp(A[0] * B[0] + A[1] * B[1] + A[2] * B[2], -1, 1));
+    if (d < 1e-6) return { lat: a.lat, lon: a.lon };
+    const sa = Math.sin((1 - u) * d) / Math.sin(d), sb = Math.sin(u * d) / Math.sin(d);
+    const x = sa * A[0] + sb * B[0], y = sa * A[1] + sb * B[1], z = sa * A[2] + sb * B[2];
+    return { lat: Math.atan2(z, Math.hypot(x, y)) / RAD, lon: Math.atan2(y, x) / RAD };
+  };
+  VK.geoDist = (a, b) => { // km, haversine
+    const dp = (b.lat - a.lat) * RAD, dl = (b.lon - a.lon) * RAD;
+    const h = Math.sin(dp / 2) ** 2 + Math.cos(a.lat * RAD) * Math.cos(b.lat * RAD) * Math.sin(dl / 2) ** 2;
+    return 2 * 6371 * Math.asin(Math.sqrt(h));
+  };
+  /* a few well-known places (lat, lon) so a deck can say place: Tehran instead of coordinates */
+  VK.PLACES = {
+    tehran: [35.69, 51.39], "تهران": [35.69, 51.39], iran: [32.4, 53.7], "ایران": [32.4, 53.7], isfahan: [32.65, 51.67], "اصفهان": [32.65, 51.67],
+    shiraz: [29.59, 52.58], "شیراز": [29.59, 52.58], mashhad: [36.3, 59.6], "مشهد": [36.3, 59.6], tabriz: [38.08, 46.29], "تبریز": [38.08, 46.29],
+    istanbul: [41.01, 28.98], "استانبول": [41.01, 28.98], dubai: [25.2, 55.27], "دبی": [25.2, 55.27], london: [51.51, -0.13], "لندن": [51.51, -0.13],
+    paris: [48.86, 2.35], "پاریس": [48.86, 2.35], berlin: [52.52, 13.4], "برلین": [52.52, 13.4], rome: [41.9, 12.5], "رم": [41.9, 12.5],
+    "new york": [40.71, -74.0], "نیویورک": [40.71, -74.0], "los angeles": [34.05, -118.24], "لس‌آنجلس": [34.05, -118.24], toronto: [43.65, -79.38], "تورنتو": [43.65, -79.38],
+    tokyo: [35.68, 139.69], "توکیو": [35.68, 139.69], beijing: [39.9, 116.4], "پکن": [39.9, 116.4], delhi: [28.61, 77.21], "دهلی": [28.61, 77.21],
+    moscow: [55.76, 37.62], "مسکو": [55.76, 37.62], cairo: [30.04, 31.24], "قاهره": [30.04, 31.24], sydney: [-33.87, 151.21], "سیدنی": [-33.87, 151.21],
+    "sao paulo": [-23.55, -46.63], "سائوپائولو": [-23.55, -46.63], "cape town": [-33.92, 18.42], "کیپ‌تاون": [-33.92, 18.42],
+  };
+  VK.geo = (o) => {
+    if (!o) return null;
+    if (o.lat != null && o.lon != null) return { lat: VK.toNum(o.lat), lon: VK.toNum(o.lon) };
+    const k = String(o.place || o.name || "").trim().toLowerCase().replace(/\u200c/g, "‌");
+    const p = VK.PLACES[k] || VK.PLACES[String(o.place || o.name || "").trim()];
+    return p ? { lat: p[0], lon: p[1] } : null;
+  };
+
+  /* ---- a 1:1 canvas layer (stage px), redrawn from t on every seek */
+  VK.canvas = (parent, w = 1920, h = 1080, style) => {
+    const c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    Object.assign(c.style, { position: "absolute", left: "0", top: "0", width: w + "px", height: h + "px" }, style || {});
+    parent.appendChild(c);
+    c.g = c.getContext("2d");
+    return c;
+  };
+
+  /* ---- text effects (single text node: Persian letters keep joining) */
+  /* typed prefix of str at progress u (by code point; ZWNJ kept with its letter) */
+  VK.typed = (str, u) => {
+    const cps = Array.from(String(str || ""));
+    const n = Math.round(clamp(u, 0, 1) * cps.length);
+    return cps.slice(0, n).join("");
+  };
+  const GLYPHS_FA = "ابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی";
+  const GLYPHS_EN = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#%&@";
+  /* decode effect: characters before the front are final, the next `band` ones are seeded noise that changes at
+     24 fps, the rest are hidden (or noise when keepLength) */
+  VK.scramble = (str, u, t, key = "scr", band = 6, keepLength = true) => {
+    const cps = Array.from(String(str || ""));
+    const front = Math.floor(clamp(u, 0, 1) * (cps.length + band));
+    const r = VK.rng(key + ":" + Math.floor(t * 24));
+    const fa = VK.hasFa(str);
+    let out = "";
+    cps.forEach((ch, i) => {
+      if (i < front - band || /\s/.test(ch)) { out += i < front - band || keepLength ? ch : ""; return; }
+      if (i < front || keepLength) { const set = fa ? GLYPHS_FA : GLYPHS_EN; out += set[Math.floor(r() * set.length)]; }
+    });
+    return out;
+  };
+  /* time of the k-th word of `say` (index into the narration clock), clamped */
+  VK.wordAt = (X, k, fb = 0) => (X.clock.at.length ? X.clock.at[clamp(k, 0, X.clock.at.length - 1)] : fb);
+
+  /* ---- paper look (cream newsprint with fibres and a soft edge burn), as CSS background */
+  VK.PAPER = "radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.35), transparent 60%), radial-gradient(ellipse at 80% 90%, rgba(120,90,40,.18), transparent 55%), repeating-linear-gradient(97deg, rgba(90,70,40,.035) 0 2px, transparent 2px 7px), #EFE6D2";
+  VK.INK = "#1A1612";
+  /* a marker highlight bar behind an inline element (sweeps in reading direction) */
+  VK.marker = (X, el, color) => {
+    el.style.backgroundImage = `linear-gradient(${color || "rgba(255,214,0,.85)"}, ${color || "rgba(255,214,0,.85)"})`;
+    el.style.backgroundRepeat = "no-repeat";
+    el.style.backgroundPosition = X.fa ? "100% 88%" : "0 88%";
+    el.style.backgroundSize = "0% 62%";
+    el.style.boxDecorationBreak = "clone"; el.style.webkitBoxDecorationBreak = "clone";
+    el.sweep = (u) => { el.style.backgroundSize = `${(clamp(u, 0, 1) * 100).toFixed(1)}% 62%`; };
+    return el;
+  };
+
+  /* ---- calendars (no Date object: civil-day arithmetic, deterministic) */
+  VK.days = (y, m, d) => { // days since 1970-01-01 (proleptic Gregorian)
+    y -= m <= 2 ? 1 : 0;
+    const era = Math.floor(y / 400), yoe = y - era * 400;
+    const doy = Math.floor((153 * (m + (m > 2 ? -3 : 9)) + 2) / 5) + d - 1;
+    const doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
+    return era * 146097 + doe - 719468;
+  };
+  VK.civil = (z) => {
+    z += 719468;
+    const era = Math.floor(z / 146097), doe = z - era * 146097;
+    const yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
+    const doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
+    const mp = Math.floor((5 * doy + 2) / 153), d = doy - Math.floor((153 * mp + 2) / 5) + 1, m = mp + (mp < 10 ? 3 : -9);
+    return [yoe + era * 400 + (m <= 2 ? 1 : 0), m, d];
+  };
+  VK.weekday = (z) => ((z % 7) + 7 + 4) % 7; // 0 = Sunday
+  VK.g2j = (gy, gm, gd) => {
+    const gdm = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+    let jy;
+    if (gy > 1600) { jy = 979; gy -= 1600; } else { jy = 0; gy -= 621; }
+    const gy2 = gm > 2 ? gy + 1 : gy;
+    let days = 365 * gy + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100) + Math.floor((gy2 + 399) / 400) - 80 + gd + gdm[gm - 1];
+    jy += 33 * Math.floor(days / 12053); days %= 12053;
+    jy += 4 * Math.floor(days / 1461); days %= 1461;
+    if (days > 365) { jy += Math.floor((days - 1) / 365); days = (days - 1) % 365; }
+    const jm = days < 186 ? 1 + Math.floor(days / 31) : 7 + Math.floor((days - 186) / 30);
+    const jd = 1 + (days < 186 ? days % 31 : (days - 186) % 30);
+    return [jy, jm, jd];
+  };
+  VK.MONTHS = {
+    jalali: ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"],
+    gregorian_fa: ["ژانویه", "فوریه", "مارس", "آوریل", "مه", "ژوئن", "ژوئیه", "اوت", "سپتامبر", "اکتبر", "نوامبر", "دسامبر"],
+    gregorian: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+  };
+  VK.WEEKDAYS = { fa: ["یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه"], en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] };
+  /* "2024-03-21" / "2024/3/21" (Gregorian) or "1403/01/01" (Jalali when year < 1700) → epoch day */
+  VK.parseDate = (str) => {
+    const m = String(str || "").replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).match(/(\d{3,4})\D+(\d{1,2})\D+(\d{1,2})/);
+    if (!m) return null;
+    let [y, mo, d] = [+m[1], +m[2], +m[3]];
+    if (y < 1700) { // Jalali → Gregorian by search around the estimate (exact, small loop)
+      const est = VK.days(y + 621, 3, 21) + (mo <= 6 ? (mo - 1) * 31 : 186 + (mo - 7) * 30) + d - 1;
+      for (let z = est - 3; z <= est + 3; z += 1) { const g = VK.civil(z), j = VK.g2j(g[0], g[1], g[2]); if (j[0] === y && j[1] === mo && j[2] === d) return z; }
+      return est;
+    }
+    return VK.days(y, mo, d);
+  };
+
+  /* ---- seeded particle field: n particles {x, y, vx, vy, r, s, e, k} for bursts/confetti */
+  VK.particles = (key, n, opts = {}) => {
+    const r = VK.rng(key), out = [];
+    for (let i = 0; i < n; i += 1) {
+      const a = (opts.angle != null ? opts.angle : -Math.PI / 2) + (r() - 0.5) * (opts.spread != null ? opts.spread : Math.PI * 2);
+      const sp = (opts.speed || 900) * (0.45 + r() * 0.8);
+      out.push({ vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, rot: (r() - 0.5) * 720, s: 0.6 + r() * 0.8, k: i, d: r() * (opts.jitter || 0), r1: r(), r2: r() });
+    }
+    return out;
+  };
+
+  /* ---- hand-drawn arrow (shaft + head) from (x1,y1) to (x2,y2): returns {shaft, head} path strings */
+  VK.arrowPath = (x1, y1, x2, y2, key = "arw", bend = 0.18, head = 46) => {
+    const r = VK.rng(key);
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1;
+    const nx = -dy / L, ny = dx / L, b = L * bend * (r() < 0.5 ? 1 : -1);
+    const cx = mx + nx * b, cy = my + ny * b;
+    const ang = Math.atan2(y2 - cy, x2 - cx);
+    const h1 = ang + Math.PI - 0.5, h2 = ang + Math.PI + 0.5;
+    return {
+      shaft: `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`,
+      head: `M ${(x2 + Math.cos(h1) * head).toFixed(1)} ${(y2 + Math.sin(h1) * head).toFixed(1)} L ${x2.toFixed(1)} ${y2.toFixed(1)} L ${(x2 + Math.cos(h2) * head).toFixed(1)} ${(y2 + Math.sin(h2) * head).toFixed(1)}`,
+    };
+  };
+  /* keep trailing punctuation with a *starred* word ("*نه*." → "*نه.*") so VK.words never strands a dot */
+  VK.glue = (str) => String(str || "").replace(/\*([^*]+)\*([.,!?؟،:;»”"…]+)/g, "*$1$2*");
+  /* initials avatar (coloured disc) for social/comment templates */
+  VK.avatar = (X, parent, name, size = 72, src) => {
+    const hue = VK.hash(name || "x") % 360;
+    const a = VK.div(parent, { width: size + "px", height: size + "px", borderRadius: "50%", flex: "0 0 auto", position: "relative", overflow: "hidden",
+      background: `linear-gradient(135deg, hsl(${hue},70%,55%), hsl(${(hue + 40) % 360},70%,40%))`, display: "flex", alignItems: "center", justifyContent: "center",
+      font: `800 ${Math.round(size * 0.42)}px/1 ${X.font}`, color: "#fff" }, "vk-avatar");
+    if (src) VK.img(a, X.res(src)); else a.textContent = Array.from(VK.plain(name || "?").replace(/^@/, "").trim())[0] || "?";
+    return a;
+  };
+})();
