@@ -7838,6 +7838,88 @@ window.TEMPLATE_INDEX = [
   }
  },
  {
+  "name": "cause_chain",
+  "js": "../templates/cause_chain/template.js",
+  "schema": {
+   "name": "cause_chain",
+   "label": "Cause → effect chain (a spark runs along the path and lights each step on its word)",
+   "aliases": [
+    "chain_reaction",
+    "cause_effect",
+    "domino",
+    "زنجیره"
+   ],
+   "category": "diagram",
+   "order": 69,
+   "version": 1,
+   "description": "زنجیرهٔ علت و معلول · Steps sit on a path in reading order (one row up to 4, a two-row snake for 5–6); a glowing spark runs along the connector and ignites each step on the word that names it (pop + glow, its text rises). The last step is the consequence (danger red by default). The 'one thing led to another' explainer device.",
+   "fields": [
+    {
+     "key": "steps",
+     "label": "steps [{text, icon (emoji/short), sub, at}]",
+     "type": "list",
+     "required": true,
+     "max_items": 6
+    },
+    {
+     "key": "title",
+     "label": "title",
+     "type": "text",
+     "editable": true,
+     "max_len": 50
+    },
+    {
+     "key": "final",
+     "label": "colour of the last step",
+     "type": "select",
+     "options": [
+      [
+       "danger",
+       "danger"
+      ],
+      [
+       "accent",
+       "accent"
+      ]
+     ],
+     "default": "danger"
+    }
+   ],
+   "example": {
+    "template": "cause_chain",
+    "say": "یک بله کوچک، فردا یک کار اضافه می‌شود. کار اضافه یعنی خستگی. خستگی یعنی دلخوری. و دلخوری، آخرش رابطه را خراب می‌کند.",
+    "title": "چطور یک «بله» کوچک بزرگ می‌شود",
+    "steps": [
+     {
+      "icon": "👍",
+      "text": "یک «بله» کوچک",
+      "at": "بله"
+     },
+     {
+      "icon": "📋",
+      "text": "کار اضافه",
+      "at": "کار"
+     },
+     {
+      "icon": "😮‍💨",
+      "text": "خستگی",
+      "at": "خستگی"
+     },
+     {
+      "icon": "😤",
+      "text": "دلخوری",
+      "at": "دلخوری"
+     },
+     {
+      "icon": "💔",
+      "text": "رابطهٔ آسیب‌دیده",
+      "at": "رابطه"
+     }
+    ]
+   }
+  }
+ },
+ {
   "name": "waffle_chart",
   "js": "../templates/waffle_chart/template.js",
   "schema": {
@@ -8077,6 +8159,93 @@ window.TEMPLATE_INDEX = [
    },
    "order": 70,
    "version": 1
+  }
+ },
+ {
+  "name": "globe_spin",
+  "js": "../templates/globe_spin/template.js",
+  "schema": {
+   "name": "globe_spin",
+   "label": "Globe spin (dotted 3D globe rotates to a place, its dots light up, label card)",
+   "aliases": [
+    "globe",
+    "earth_spin",
+    "spin_to_country",
+    "کره_زمین"
+   ],
+   "category": "map",
+   "order": 70,
+   "version": 1,
+   "description": "چرخش کره زمین · A dotted 3D globe (orthographic, shaded) spins from far away to the place, tilts to its latitude and pushes in; the place's dots light up in the accent, a pin ring pulses and a label card (place, region, fact) lands on the start side. Name a known place (Tehran / تهران, Iran / ایران, Paris, Tokyo …) or give lat/lon. The 'where in the world' opener.",
+   "fields": [
+    {
+     "key": "place",
+     "label": "known place name (or use lat/lon)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "lat",
+     "label": "latitude",
+     "type": "number"
+    },
+    {
+     "key": "lon",
+     "label": "longitude",
+     "type": "number"
+    },
+    {
+     "key": "label",
+     "label": "name on the card (default place)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "region",
+     "label": "region / subtitle",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "fact",
+     "label": "one fact",
+     "type": "textarea",
+     "editable": true,
+     "max_len": 120
+    },
+    {
+     "key": "eyebrow",
+     "label": "eyebrow",
+     "type": "text"
+    },
+    {
+     "key": "radius",
+     "label": "lit radius in degrees (country ≈ 5–12, city ≈ 2)",
+     "type": "number",
+     "min": 1,
+     "max": 30
+    },
+    {
+     "key": "from_lon",
+     "label": "start longitude of the spin",
+     "type": "number"
+    },
+    {
+     "key": "land_at",
+     "label": "word of say on which it lands",
+     "type": "text"
+    }
+   ],
+   "example": {
+    "template": "globe_spin",
+    "say": "این آزمایش نه در آمریکا، بلکه در ایران تکرار شد. با هزار و دویست دانشجو.",
+    "place": "ایران",
+    "label": "ایران",
+    "region": "تهران، شیراز و مشهد",
+    "fact": "تکرار آزمایش با *۱٬۲۰۰* دانشجو در سه شهر.",
+    "radius": 8,
+    "land_at": "ایران"
+   }
   }
  },
  {
