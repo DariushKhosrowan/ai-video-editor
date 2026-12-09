@@ -11,7 +11,8 @@
    Logo watermark (Preferences → Logo, Export menu): bottom-right, adjustable opacity/size/margin, burned in only by
    Export → Finish … → MP4 (khordegir finish --logo …); the stage shows a live preview of it, hidden while recording.
    Podcast voice (Preferences → Voice, Export menu): smart AI + DSP voice enhancement (khordegir enhance-voice /
-   finish --voice): on/off for Finish, preset, strength (auto or 0-1), target loudness; Enhance voice of a take and a
+   finish --voice): on/off for Finish, preset, every stage (Auto or manual: noise, AI mix, echo, high-pass, warmth, presence,
+   air, de-esser, compression, breaths), target loudness + true peak, "Reset to best"; Enhance voice of a take and a
    15-second before/after preview with players + spectrograms. */
 (function () {
   "use strict";
@@ -25,6 +26,8 @@
     keepLive: true, autoFlag: false, retakeCountdown: 2, preroll: 0, levelWarn: true,
     logo: true, logoFile: "", logoOpacity: 0.35, logoSize: 12, logoMargin: 2.5,
     voice: false, voicePreset: "podcast", voiceStrength: "auto", voiceLufs: -16,
+    voiceTruePeak: -1, voiceDenoise: "auto", voiceAiMix: "auto", voiceDereverb: "auto", voiceHighpass: "auto", voiceWarmth: 0, voicePresence: 0,
+    voiceAir: 0, voiceDeess: "auto", voiceCompress: "auto", voiceBreath: "auto",
   };
   const LS = "khordegir_studio_prefs";
   let prefs = load();
@@ -624,9 +627,8 @@
     $("pLogo").checked = !!p.logo; $("pLogoOpacity").value = p.logoOpacity; $("pLogoSize").value = p.logoSize; $("pLogoMargin").value = p.logoMargin;
     logoInputs();
     $("pVoice").checked = !!p.voice; $("pVoicePreset").value = p.voicePreset || "podcast";
-    const vs = parseFloat(p.voiceStrength); $("pVoiceAuto").checked = !Number.isFinite(vs); $("pVoiceStrength").value = Number.isFinite(vs) ? vs : 0.85;
     $("pVoiceLufs").value = String(p.voiceLufs || -16); if (!$("pVoiceLufs").value) $("pVoiceLufs").value = "-16";
-    voiceInputs(); voiceStatus();
+    voiceFill(p); voiceStatus();
     $("folderHint").textContent = "Takes are saved in: " + (meta.recordings || "recordings/") + " — a relative folder is inside the project.";
     fillDevices();
     showTab(tab || "prompter");
@@ -661,12 +663,49 @@
   };
   $("dlgPrefs").addEventListener("close", () => { logoDraft = null; placeLogo(); });
   // ---------------------------------------------------------------- Podcast voice (Preferences → Voice)
+  // every stage of the chain (mirrors voice_enhance.CONTROLS): amount/value = "auto" or a number, offset = dB on Auto
+  const VOICE_CONTROLS = [
+    ["denoise", "voiceDenoise", "amount", "Noise reduction", 0, 100, 5, "%", "how far the noise is pulled down (AI wet amount / FFT denoise)"],
+    ["aiMix", "voiceAiMix", "amount", "AI clean-up mix (wet/dry)", 0, 100, 5, "%", "AI output blended with the original: lower = more natural timbre"],
+    ["dereverb", "voiceDereverb", "amount", "Echo / room reduction", 0, 100, 5, "%", "WPE dereverb + expander on the tails"],
+    ["highpass", "voiceHighpass", "value", "High-pass (rumble)", 40, 200, 5, " Hz", "cuts rumble, handling noise and chest boom"],
+    ["warmth", "voiceWarmth", "offset", "Warmth (low-mids)", -6, 6, 0.5, " dB", "+ body, - boom/boxiness (150-800 Hz)"],
+    ["presence", "voicePresence", "offset", "Presence / clarity", -6, 6, 0.5, " dB", "around 4 kHz"],
+    ["air", "voiceAir", "offset", "Air (top end)", -6, 6, 0.5, " dB", "above 10 kHz"],
+    ["deess", "voiceDeess", "amount", "De-esser", 0, 100, 5, "%", "harsh s and sh"],
+    ["compress", "voiceCompress", "amount", "Compression / levelling", 0, 100, 5, "%", "evens out loud and quiet words (slow, no pumping)"],
+    ["breath", "voiceBreath", "amount", "Breaths & mouth clicks", 0, 100, 5, "%", "breaths lowered (never removed), clicks repaired"],
+  ];
+  const voiceMid = (c) => (c[2] === "offset" ? 0 : c[2] === "value" ? 80 : 50);
+  (function buildVoiceControls() {
+    $("pVoiceControls").innerHTML = VOICE_CONTROLS.map((c) => `<div class="vc" data-key="${c[0]}" title="${c[8]}">
+      <span class="vc-l">${c[3]}</span>${c[2] === "offset" ? '<span class="vc-a"></span>' : `<label class="vc-a"><input type="checkbox" id="vcAuto_${c[0]}"> Auto</label>`}
+      <input type="range" id="vc_${c[0]}" min="${c[4]}" max="${c[5]}" step="${c[6]}"><output id="vcVal_${c[0]}"></output></div>`).join("");
+    VOICE_CONTROLS.forEach((c) => { ["vc_", "vcAuto_"].forEach((p) => { const el = $(p + c[0]); if (el) el.addEventListener("input", voiceInputs); }); });
+  })();
   function voiceInputs() {
-    const auto = $("pVoiceAuto").checked;
-    $("pVoiceStrength").disabled = auto;
-    $("pVoiceStrengthVal").textContent = auto ? "auto" : Math.round(+$("pVoiceStrength").value * 100) + "%";
+    VOICE_CONTROLS.forEach((c) => {
+      const r = $("vc_" + c[0]), a = $("vcAuto_" + c[0]), v = +r.value;
+      if (a) r.disabled = a.checked;
+      $("vcVal_" + c[0]).textContent = a && a.checked ? "auto" : c[2] === "offset" ? (v === 0 ? "auto" : (v > 0 ? "+" : "") + v + c[7]) : v + c[7];
+    });
+    $("pVoiceTpVal").textContent = (+$("pVoiceTp").value).toFixed(1) + " dBTP";
   }
-  ["pVoiceAuto", "pVoiceStrength"].forEach((id) => { $(id).addEventListener("input", voiceInputs); });
+  $("pVoiceTp").addEventListener("input", voiceInputs);
+  function voiceFill(p) {
+    VOICE_CONTROLS.forEach((c) => {
+      let v = p[c[1]];
+      if (c[0] === "aiMix" && (v === undefined || v === "auto") && Number.isFinite(parseFloat(p.voiceStrength))) v = Math.round(parseFloat(p.voiceStrength) * 100); // v1 prefs
+      const num = parseFloat(v), a = $("vcAuto_" + c[0]);
+      if (a) a.checked = !Number.isFinite(num);
+      $("vc_" + c[0]).value = Number.isFinite(num) ? num : voiceMid(c);
+    });
+    $("pVoiceTp").value = Number.isFinite(parseFloat(p.voiceTruePeak)) ? p.voiceTruePeak : -1;
+    voiceInputs();
+  }
+  // "Reset to best": Auto on every stage, Podcast preset, -16 LUFS, -1 dBTP (the on/off switch for Finish is kept)
+  const voiceBest = () => Object.fromEntries(Object.entries(DEFAULTS).filter(([k]) => /^voice./.test(k)));
+  $("pVoiceBest").onclick = () => { const b = voiceBest(); $("pVoicePreset").value = b.voicePreset; $("pVoiceLufs").value = String(b.voiceLufs); voiceFill(b); setStatus("Podcast voice: every stage back to Auto (best). Save to keep it"); };
   let voiceInfo = null;
   async function voiceStatus() {
     const el = $("pVoiceStatus");
@@ -674,14 +713,21 @@
       if (!voiceInfo) { el.textContent = "Checking the AI voice models…"; voiceInfo = await (await fetch("/live/voice/status")).json(); }
       const v = voiceInfo;
       if (!v.ok) throw new Error(v.error);
-      const names = { mossformer2: "MossFormer2 48 kHz", isolator: "Inworld Voice Isolator", deepfilter: "DeepFilterNet3" };
+      const names = { mossformer2: "MossFormer2 48 kHz", isolator: "Inworld Voice Isolator" };
       el.textContent = v.backends && v.backends.length
-        ? "AI voice models: " + v.backends.map((b) => names[b] || b).join(", ") + (v.restore ? " + super-resolution" : "") + " · " + (v.cuda ? "GPU " + v.gpu + (v.gpu_mem_gb ? " (" + v.gpu_mem_gb + " GB)" : "") : "CPU (no CUDA GPU found)")
+        ? "AI voice models: " + v.backends.map((b) => names[b] || b).join(", ") + (v.restore ? " + super-resolution" : "") + (v.dereverb ? " · WPE dereverb" : " · dereverb: expander only (pip install nara-wpe)") + " · " + (v.cuda ? "GPU " + v.gpu + (v.gpu_mem_gb ? " (" + v.gpu_mem_gb + " GB)" : "") : "CPU (no CUDA GPU found)")
         : "No AI voice models installed — Podcast voice uses the ffmpeg denoiser + podcast chain. For the AI clean-up run once: bash khordegir-studio/install-voice.sh";
     } catch (e) { el.textContent = "Voice status: " + e.message; }
   }
-  const voiceSettings = () => ({ voice: $("pVoice").checked, voicePreset: $("pVoicePreset").value,
-    voiceStrength: $("pVoiceAuto").checked ? "auto" : Math.max(0, Math.min(1, +$("pVoiceStrength").value)), voiceLufs: parseFloat($("pVoiceLufs").value) || -16 });
+  const voiceSettings = () => {
+    const o = { voice: $("pVoice").checked, voicePreset: $("pVoicePreset").value, voiceStrength: "auto", voiceLufs: parseFloat($("pVoiceLufs").value) || -16,
+      voiceTruePeak: Math.max(-3, Math.min(-0.5, parseFloat($("pVoiceTp").value) || -1)) };
+    VOICE_CONTROLS.forEach((c) => {
+      const a = $("vcAuto_" + c[0]), v = Math.max(c[4], Math.min(c[5], +$("vc_" + c[0]).value));
+      o[c[1]] = a && a.checked ? "auto" : v;
+    });
+    return o;
+  };
   // the preview/run buttons use the settings on screen: save them first so the server-side job reads them
   $("pVoicePreview").onclick = () => { Object.assign(prefs, voiceSettings()); save(); $("dlgPrefs").close(); voiceLast("voice_preview"); };
   $("pVoiceRun").onclick = () => { Object.assign(prefs, voiceSettings()); save(); $("dlgPrefs").close(); voiceLast("voice"); };
@@ -851,7 +897,7 @@
     tool: (b) => runTool(b.dataset.tool), beats: beatsDlg, go: (b) => live && live.go(b.dataset.go), record: toggleRecord,
     pause: () => rec && rec.togglePause(), flag: addFlag, newSession, flagPrev: () => pickFlag(-1), flagNext: () => pickFlag(1), deleteLastFlag, retakeBeat, timeline: () => openTimeline(), releaseDevices: () => (rec ? setStatus("Stop the recording first", true) : releaseDevices(false)),
     toggleFlags: () => { prefs.flags = !prefs.flags; save(); setStatus(prefs.flags ? "Flags on — A marks a good point, R continues from it" : "Flags off — every Record is a fresh, separate take"); },
-    finishSession: (b) => (rec ? setStatus("Stop the recording first", true) : session ? runTool(b.dataset.tool, session.name + ".session.json") : setStatus("No session yet — record, press A to flag, R to continue", true)), testMic, recordings, finishLast: (b) => finishLast(b.dataset.tool), voiceLast: (b) => voiceLast(b.dataset.tool), font: (b) => { prefs.fs = Math.max(20, Math.min(160, prefs.fs + +b.dataset.d)); save(); },
+    finishSession: (b) => (rec ? setStatus("Stop the recording first", true) : session ? runTool(b.dataset.tool, session.name + ".session.json") : setStatus("No session yet — record, press A to flag, R to continue", true)), testMic, recordings, finishLast: (b) => finishLast(b.dataset.tool), voiceLast: (b) => voiceLast(b.dataset.tool), voiceBest: () => { Object.assign(prefs, voiceBest(), { voice: prefs.voice }); save(); setStatus("Podcast voice reset to best: Auto on every stage, Podcast preset, -16 LUFS, -1 dBTP"); }, font: (b) => { prefs.fs = Math.max(20, Math.min(160, prefs.fs + +b.dataset.d)); save(); },
     fullscreen: () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}),
     open: (b) => window.open(b.dataset.href, "_blank"), download: (b) => { const a = document.createElement("a"); a.href = b.dataset.href; a.download = b.dataset.name || b.dataset.href.split("/").pop(); a.click(); },
     phone, help, workflow,

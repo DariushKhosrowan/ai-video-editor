@@ -15,6 +15,7 @@
 #   ClearerVoice-Studio MossFormer2_SE_48K   denoise / voice isolation, 48 kHz     Apache-2.0   (default)
 #   ClearerVoice-Studio MossFormer2_SR_48K   speech super-resolution ("Studio max") Apache-2.0
 #   Inworld Voice Isolator v1 (--isolator)   voice isolation, 48 kHz               Apache-2.0
+#   nara-wpe (WPE dereverberation)           echo / room reduction (numpy)         MIT
 # Without any of them Podcast voice still works with the ffmpeg denoiser (afftdn) + the podcast chain.
 # ==============================================================================
 set -e

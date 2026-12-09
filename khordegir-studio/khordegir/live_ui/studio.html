@@ -77,7 +77,8 @@
       <label class="check" data-feature="export.voice_toggle"><input type="checkbox" id="mVoice"> Podcast voice on finished videos (AI clean-up, EQ, -16 LUFS)</label>
       <button data-feature="export.voice_last" data-act="voiceLast" data-tool="voice">Enhance voice of the last take → &lt;take&gt;-voice (video copied)</button>
       <button data-feature="export.voice_preview" data-act="voiceLast" data-tool="voice_preview">Podcast voice A/B preview (15 s, before / after)</button>
-      <button data-feature="export.voice" data-act="prefs" data-tab="voice">Podcast voice options (preset, strength, loudness)…</button>
+      <button data-feature="export.voice" data-act="prefs" data-tab="voice">Podcast voice options (preset, every stage, loudness)…</button>
+      <button data-feature="export.voice_best" data-act="voiceBest">Podcast voice: reset to best (Auto, -16 LUFS)</button>
       <hr>
       <button data-feature="export.stills" data-act="tool" data-tool="stills">Contact sheet + slides PDF (stills)</button>
       <button data-feature="export.cues" data-act="tool" data-tool="cues">Sound-cue sheet + edit list</button>
@@ -215,18 +216,20 @@
     <label class="check"><input type="checkbox" id="pVoice"> <span><b>Podcast voice</b> on finished videos — the voice is analysed and enhanced before Export → Finish … → MP4 (off by default; raw takes stay untouched)</span></label>
     <label>Preset <select id="pVoicePreset">
       <option value="podcast">Podcast (smart, recommended)</option>
-      <option value="light">Light clean</option>
+      <option value="light">Light clean (most natural)</option>
       <option value="max">Studio max</option></select></label>
-    <label class="check"><input type="checkbox" id="pVoiceAuto"> Strength: automatic (from the noise / echo the analysis finds)</label>
-    <label>Strength (AI clean-up blended with the original) <span class="range"><input type="range" id="pVoiceStrength" min="0" max="1" step="0.05"> <output id="pVoiceStrengthVal"></output></span></label>
     <label>Target loudness <select id="pVoiceLufs">
-      <option value="-16">-16 LUFS — podcast / YouTube (recommended)</option>
-      <option value="-14">-14 LUFS — YouTube reference level (louder)</option>
-      <option value="-18">-18 LUFS — quieter, more dynamic</option>
+      <option value="-16">-16 LUFS — podcast (Apple, most apps; recommended)</option>
+      <option value="-14">-14 LUFS — YouTube / Spotify reference (louder)</option>
+      <option value="-19">-19 LUFS — mono speech (AES), more dynamic</option>
       <option value="-23">-23 LUFS — EBU broadcast</option></select></label>
+    <label>True-peak ceiling <span class="range"><input type="range" id="pVoiceTp" min="-3" max="-0.5" step="0.5"> <output id="pVoiceTpVal"></output></span></label>
+    <fieldset class="voice-ctl"><legend>Every stage <span class="hint">— <b>Auto</b> analyses each take and sets the stage itself (recommended); untick Auto or move a tone slider off 0 to adjust</span></legend>
+      <div id="pVoiceControls"></div></fieldset>
+    <p><button type="button" class="btn" id="pVoiceBest" title="Everything back to Auto: Podcast preset, -16 LUFS, -1 dBTP">↺ Reset to best (Auto)</button></p>
     <p class="hint" id="pVoiceStatus">Checking the AI voice models…</p>
     <p><button type="button" class="btn" id="pVoicePreview">A/B preview of the last take (15 s)</button> <button type="button" class="btn" id="pVoiceRun">Enhance voice of the last take now</button></p>
-    <p class="hint"><b>Podcast</b> analyses every take (noise floor, room echo, clipping, sibilance, tone, loudness) and picks the clean-up strength, EQ and compression from it. <b>Light clean</b> keeps more room tone. <b>Studio max</b> cleans hardest and adds AI super-resolution when it is installed. Lower the strength if the voice sounds processed. Every result is normalised to the target loudness with true peaks ≤ -1 dBTP. Install the AI models once with <code>bash khordegir-studio/install-voice.sh</code>; without them the ffmpeg denoiser is used.</p>
+    <p class="hint"><b>Auto</b> analyses every take (noise floor, SNR, room echo, clipping, spectral tilt, sibilance, loudness range) and sets each stage from it, tuned for a clip-on lav like the BOYA mini. The preset is the starting point: <b>Podcast</b> (recommended), <b>Light clean</b> keeps more room tone, <b>Studio max</b> cleans hardest and adds AI super-resolution when installed. If the voice sounds processed, lower <i>AI clean-up mix</i> or <i>Noise reduction</i>; boomy → less <i>Warmth</i>; dull → more <i>Presence</i>/<i>Air</i>; harsh "s" → more <i>De-esser</i>. Every result is normalised to the target loudness with true peaks ≤ -1 dBTP. Install the AI models once with <code>bash khordegir-studio/install-voice.sh</code>; without them the ffmpeg denoiser is used.</p>
   </section>
   <menu><button value="cancel" type="submit">Cancel</button><button id="prefsReset" type="button">Reset to defaults</button><button id="prefsSave" value="save" class="primary">Save</button></menu>
 </form></dialog>

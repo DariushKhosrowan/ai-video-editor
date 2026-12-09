@@ -78,7 +78,8 @@ Khordegir Studio — Third-Party & Original Component Licenses
       Apache License 2.0 (https://github.com/modelscope/ClearerVoice-Studio, https://huggingface.co/alibabasglab).
     - Inworld Voice Isolator v1 (`inworld-voice-isolation`, code and weights): Apache License 2.0
       (https://github.com/inworld-ai/voice-isolator, https://huggingface.co/inworld/voice-isolator).
-    - DeepFilterNet3 (`deepfilternet`): MIT or Apache-2.0 (https://github.com/Rikorose/DeepFilterNet).
+    - nara-wpe (WPE dereverberation, echo / room reduction, numpy): MIT License (https://github.com/fgnt/nara_wpe).
+    - (DeepFilterNet3 support was removed in v2: not installable on Python 3.12 / torchaudio >= 2.6.)
     - PyTorch: BSD-3-Clause. ffmpeg filters (afftdn, adeclip, deesser, acompressor, loudnorm …): LGPL/GPL per build.
     - Implementation (analysis, decisions, DSP chain, remux): MIT License (same as repository `/LICENSE`).
 

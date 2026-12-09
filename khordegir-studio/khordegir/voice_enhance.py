@@ -13,19 +13,43 @@ Pipeline (each stage is chosen from an analysis of the take — nothing is appli
               CUDA GPU with its Mamba kernels) › DeepFilterNet3 (MIT/Apache-2.0)
               "Studio max" adds MossFormer2_SR_48K speech super-resolution (Apache-2.0) when it is installed.
               Blended with the original by ``strength`` so it never sounds robotic.  No ML installed → ffmpeg afftdn.
-    DSP     ─ high-pass · de-mud · low-end body · presence · de-esser · leveller · compressor · (expander for room echo)
-    loudness─ two-pass EBU R128 loudnorm to -16 LUFS (podcast / YouTube; -14 optional) + true-peak limiter at -1 dBTP
+    dereverb─ WPE (weighted prediction error, nara-wpe, MIT) in the voice worker, blended by the dereverb amount
+    DSP     ─ high-pass · mouth clicks · de-mud/chest · low-end body · presence · air · de-esser · expander · leveller · compressor
+    loudness─ two-pass EBU R128 loudnorm to -16 LUFS (podcast / YouTube; -14 optional) + 4× oversampled true-peak limiter (-1 dBTP)
     remux   ─ the original video stream is copied (no re-encode), the audio start offset is kept → A/V stays in sync
 
 Only Python's standard library and ffmpeg are needed here; the ML packages live in the voice environment
 (``install-voice.sh``) and are found on their own (this Python, ``$KHORDEGIR_VOICE_PYTHON``, ``<repo>/.venv``).
 
+Every stage is adjustable (v2). **Auto** is the default and the recommended setting: each take is analysed and every
+stage gets its own value from what was measured (tuned for a BOYA mini lav: HF hiss, chest/low-mid boom, sibilance,
+room tone). A slider set by the user overrides that stage only; the tone sliders are offsets (dB) on top of Auto.
+"Reset to best" = everything back to Auto, Podcast preset, -16 LUFS, -1 dBTP.
+
+    control    range           Auto picks it from                          what it drives
+    denoise    0-100 %         SNR vs the preset's target SNR               AI wet amount (ML) / afftdn depth (no ML)
+    aiMix      0-100 %         from denoise (≤ 97 %: a trace of the dry     AI output blended with the original
+                               voice keeps the timbre, no watery/metallic artefacts)
+    dereverb   0-100 %         RT60 estimate                                WPE dereverberation (nara-wpe, MIT) + expander
+    highpass   40-200 Hz       rumble / boom                                high-pass corner
+    warmth     -6…+6 dB        tone (low, 250-600 Hz) + chest resonance    body shelf 150 Hz, de-mud 300 Hz, chest 800 Hz
+    presence   -6…+6 dB        presence band, spectral tilt, sibilance      bell at 4 kHz
+    air        -6…+6 dB        top octave, hiss                             shelf at 10 kHz
+    deess      0-100 %         sibilance 5-10 kHz                           de-esser + static 7.5 kHz dip
+    compress   0-100 %         loudness range (LRA)                         leveller + compressor (slow, soft knee: no pumping)
+    breath     0-100 %         gentle by default (breaths stay natural)     breath ducking (numpy) + mouth-click repair (adeclick)
+    lufs       -24…-12 LUFS    -16 (podcast); -14 YouTube, -19 mono/Apple, -23 EBU broadcast
+    truePeak   -3…-0.5 dBTP    -1                                           4× oversampled limiter ceiling
+
 Studio prefs (``<project>/studio-prefs.json``, Preferences → Voice)::
 
-    voice          on/off for Finish → MP4                (default on)
-    voicePreset    podcast | light | max                  (default podcast)
-    voiceStrength  "auto" or 0 … 1 (ML blend)             (default auto)
+    voice          on/off for Finish → MP4                (default off)
+    voicePreset    podcast | light | max                  (starting point for Auto; default podcast)
     voiceLufs      target loudness, LUFS                  (default -16)
+    voiceTruePeak  true-peak ceiling, dBTP                (default -1)
+    voiceDenoise, voiceAiMix, voiceDereverb, voiceHighpass, voiceDeess, voiceCompress, voiceBreath   "auto" or a number
+    voiceWarmth, voicePresence, voiceAir                  dB offset on Auto (default 0)
+    voiceStrength  legacy (v1): "auto" or 0 … 1 — read as voiceAiMix when that is not set
 """
 from __future__ import annotations
 
@@ -45,20 +69,44 @@ from .project import PKG_DIR
 
 SR = 48000
 FRAME = 960  # 20 ms analysis frames
+# Presets are starting points for Auto: they scale what the analysis asks for (snr_target: the SNR the noise reduction
+# aims at; the rest multiply the auto amount of their stage). The user's sliders override single stages on top.
 PRESETS: Dict[str, Dict[str, Any]] = {
-    "podcast": {"label": "Podcast (smart, recommended)", "ml_max": 1.0, "eq": 1.0, "deess": 1.0, "ratio": 3.0, "level": True,
-                "expander": True, "restore": False, "residual_nr": 0},
-    "light": {"label": "Light clean", "ml_max": 0.7, "eq": 0.5, "deess": 0.6, "ratio": 2.0, "level": False,
-              "expander": False, "restore": False, "residual_nr": 0},
-    "max": {"label": "Studio max", "ml_max": 1.0, "eq": 1.25, "deess": 1.2, "ratio": 3.5, "level": True,
-            "expander": True, "restore": True, "residual_nr": 6},
+    "podcast": {"label": "Podcast (smart, recommended)", "snr_target": 58, "eq": 1.0, "deess": 1.0, "comp": 1.0, "dereverb": 1.0,
+                "breath": 1.0, "level": True, "expander": True, "restore": False},
+    "light": {"label": "Light clean (most natural)", "snr_target": 46, "eq": 0.5, "deess": 0.6, "comp": 0.6, "dereverb": 0.6,
+              "breath": 0.5, "level": False, "expander": False, "restore": False},
+    "max": {"label": "Studio max", "snr_target": 66, "eq": 1.25, "deess": 1.2, "comp": 1.2, "dereverb": 1.3,
+            "breath": 1.4, "level": True, "expander": True, "restore": True},
 }
 DEFAULT_PRESET = "podcast"
 DEFAULT_LUFS = -16.0
 LUFS_RANGE = (-30.0, -9.0)
+LUFS_CHOICES = (-14.0, -16.0, -19.0, -23.0)  # YouTube/Spotify · podcast (Apple/most apps) · mono/speech AES · EBU R128 broadcast
+DEFAULT_TP = -1.0
+TP_RANGE = (-3.0, -0.5)
+MIX_MAX = 0.99  # Auto never goes fully wet: a trace of the dry voice (≥ 40 dB down) under the AI output keeps the timbre
+NR_FULL = 42.0  # dB of noise reduction at denoise = 100 %
+# Every adjustable stage. kind: amount (0-100 %, "auto" or a number that replaces Auto), value (a number replaces
+# Auto), offset (dB added to what Auto picks; 0 = Auto). ``flag``: CLI option (``--<flag>``; ``finish``: ``--voice-<flag>``),
+# ``pref``: studio-prefs.json key.
+CONTROLS: Dict[str, Dict[str, Any]] = {
+    "denoise": {"kind": "amount", "min": 0, "max": 100, "step": 5, "unit": "%", "label": "Noise reduction", "flag": "denoise", "pref": "voiceDenoise"},
+    "aiMix": {"kind": "amount", "min": 0, "max": 100, "step": 5, "unit": "%", "label": "AI clean-up mix (wet/dry)", "flag": "ai-mix", "pref": "voiceAiMix"},
+    "dereverb": {"kind": "amount", "min": 0, "max": 100, "step": 5, "unit": "%", "label": "Echo / room reduction", "flag": "dereverb", "pref": "voiceDereverb"},
+    "highpass": {"kind": "value", "min": 40, "max": 200, "step": 5, "unit": "Hz", "label": "High-pass (rumble)", "flag": "highpass", "pref": "voiceHighpass"},
+    "warmth": {"kind": "offset", "min": -6, "max": 6, "step": 0.5, "unit": "dB", "label": "Warmth (low-mids)", "flag": "warmth", "pref": "voiceWarmth"},
+    "presence": {"kind": "offset", "min": -6, "max": 6, "step": 0.5, "unit": "dB", "label": "Presence / clarity", "flag": "presence", "pref": "voicePresence"},
+    "air": {"kind": "offset", "min": -6, "max": 6, "step": 0.5, "unit": "dB", "label": "Air (top end)", "flag": "air", "pref": "voiceAir"},
+    "deess": {"kind": "amount", "min": 0, "max": 100, "step": 5, "unit": "%", "label": "De-esser", "flag": "deess", "pref": "voiceDeess"},
+    "compress": {"kind": "amount", "min": 0, "max": 100, "step": 5, "unit": "%", "label": "Compression / levelling", "flag": "compress", "pref": "voiceCompress"},
+    "breath": {"kind": "amount", "min": 0, "max": 100, "step": 5, "unit": "%", "label": "Breaths & mouth clicks", "flag": "breath", "pref": "voiceBreath"},
+}
 # Podcast voice is OFF for Finish until the user switches it on (Preferences → Voice / Export menu), so existing
 # workflows are not surprised; preset/strength/loudness defaults apply to Enhance voice and once it is switched on.
-PREFS_DEFAULTS: Dict[str, Any] = {"voice": False, "voicePreset": DEFAULT_PRESET, "voiceStrength": "auto", "voiceLufs": DEFAULT_LUFS}
+PREFS_DEFAULTS: Dict[str, Any] = {"voice": False, "voicePreset": DEFAULT_PRESET, "voiceStrength": "auto", "voiceLufs": DEFAULT_LUFS,
+                                  "voiceTruePeak": DEFAULT_TP,
+                                  **{c["pref"]: (0 if c["kind"] == "offset" else "auto") for c in CONTROLS.values()}}
 # long-term speech spectrum of a well recorded voice, band power relative to the 600-2000 Hz band (dB), measured on
 # clean read speech; the analysis reports how far a take is from it and the EQ leans it back (bounded, never > ±4 dB)
 BANDS: Dict[str, Tuple[int, int]] = {"low": (80, 250), "mud": (250, 600), "mid": (600, 2000), "presence": (2000, 5000),
@@ -235,7 +283,9 @@ def summarize(levels: List[float], peaks: List[float], bands: Dict[str, List[flo
     rt60 = estimate_rt60(levels, noise)
     a = {"lufs": round(loud.get("lufs", -70.0), 1), "lra": round(loud.get("lra", 0.0), 1), "true_peak": round(loud.get("true_peak", -70.0), 1),
          "noise_floor": round(noise, 1), "speech_level": round(speech, 1), "snr": round(snr, 1), "rt60": rt60,
-         "clip_pct": round(clip_pct, 3), "speech_frames": len(sp), "tone": tone, "rumble": rumble}
+         "clip_pct": round(clip_pct, 3), "speech_frames": len(sp), "tone": tone, "rumble": rumble,
+         # spectral tilt against a well recorded voice: + = brighter/thinner (lav under the chin, hiss), - = darker/boomy
+         "tilt": round((tone.get("presence", 0) + tone.get("sib", 0)) / 2 - (tone.get("low", 0) + tone.get("mud", 0)) / 2, 1) if tone else 0.0}
     a["notes"] = describe(a)
     return a
 
@@ -248,10 +298,15 @@ def estimate_rt60(levels: List[float], noise: float) -> float:
     A dry lav gives ~0.1-0.2 s, a small untreated room 0.4-0.8 s."""
     dt = FRAME / SR
     t15: List[float] = []
+    # word peaks must stand well above the noise; on a noisy take (SNR ~20 dB) 25 dB is never reached, so the bar is
+    # lowered to what the take allows (≥ 14 dB; the decay is then measured over fewer dB and scaled to 15)
+    live = [x for x in levels if x > -110]
+    top = _pct(live, 98) if live else noise
+    need = max(14.0, min(25.0, top - noise - 3))
     i, n = 1, len(levels)
     while i < n - 2:
         x = levels[i]
-        if x >= noise + 25 and x >= levels[i - 1] and x > levels[i + 1]:
+        if x >= noise + need and x >= levels[i - 1] and x > levels[i + 1]:
             floor = max(noise + 6, x - 15)
             j = i + 1
             while j < n and levels[j] > floor and levels[j] <= levels[j - 1] + 1.0 and j - i < 60:
@@ -290,6 +345,9 @@ def describe(a: Dict[str, Any]) -> List[str]:
             bits.append(f"harsh sibilance ({t['sib']:+.0f} dB at 5-10 kHz)")
         if t.get("air", 0) <= -15:
             bits.append(f"top end missing ({t['air']:+.0f} dB above 10 kHz: low-bitrate or band-limited)")
+        tilt = a.get("tilt", 0.0)
+        if abs(tilt) >= 4:
+            bits.append(f"{'bright' if tilt > 0 else 'dark'} overall (tilt {tilt:+.0f} dB)")
         notes.append("tone: " + (", ".join(bits) if bits else "balanced"))
     if a["rumble"] >= -3:
         notes.append("low rumble/hum in the background → high-pass at 100 Hz")
@@ -313,70 +371,181 @@ def parse_strength(v: Any) -> Optional[float]:
     return None if math.isnan(x) else _clamp(x, 0.0, 1.0)
 
 
+def parse_control(key: str, v: Any) -> Optional[float]:
+    """One control's setting: None = Auto (offsets: 0), else the number clamped to its range."""
+    c = CONTROLS[key]
+    if v is None or (isinstance(v, str) and v.strip().lower() in ("", "auto")):
+        return 0.0 if c["kind"] == "offset" else None
+    try:
+        x = float(v)
+    except (TypeError, ValueError):
+        return 0.0 if c["kind"] == "offset" else None
+    if math.isnan(x) or math.isinf(x):
+        return 0.0 if c["kind"] == "offset" else None
+    return round(_clamp(x, c["min"], c["max"]), 2)
+
+
+def normalize_controls(controls: Optional[Dict[str, Any]]) -> Dict[str, Optional[float]]:
+    """{key: None (Auto) | number} for every control (unknown keys dropped)."""
+    c = controls or {}
+    return {k: parse_control(k, c.get(k)) for k in CONTROLS}
+
+
+def parse_true_peak(v: Any) -> float:
+    return round(_clamp(_f(v, DEFAULT_TP), *TP_RANGE), 1)
+
+
 def plan(a: Dict[str, Any], preset: str = DEFAULT_PRESET, strength: Any = None, target_lufs: float = DEFAULT_LUFS,
-         ml: bool = True) -> Dict[str, Any]:
-    """Pick every setting from the analysis + preset (pure function, unit-tested)."""
+         ml: bool = True, controls: Optional[Dict[str, Any]] = None, true_peak: Any = DEFAULT_TP,
+         tools: Optional[Dict[str, bool]] = None) -> Dict[str, Any]:
+    """Pick every setting from the analysis + preset (Auto), then apply the user's controls (pure, unit-tested).
+
+    ``controls``: {key: "auto"|number} (see CONTROLS) · ``strength``: legacy AI blend 0-1 (= aiMix/100) ·
+    ``tools``: what the voice worker can do besides ML: {"dereverb": WPE installed, "breath": numpy installed}."""
     if preset not in PRESETS:
         raise ValueError(f"unknown preset {preset!r} (podcast, light, max)")
     P = PRESETS[preset]
+    c = normalize_controls(controls)
+    legacy = parse_strength(strength)
+    if c["aiMix"] is None and legacy is not None:
+        c["aiMix"] = round(legacy * 100, 2)
+    tools = tools or {}
     snr, rt, tone = a.get("snr", 40.0), a.get("rt60", 0.0) or 0.0, a.get("tone") or {}
-    s = parse_strength(strength)
-    auto = s is None
-    if auto:  # cleaner takes get less ML so nothing of the voice is lost; noisy/echoey ones get it all
-        s = 1.0 if snr < 26 or rt >= 0.4 else 0.9 if snr < 38 else 0.75 if snr < 50 else 0.6
-        s = min(s, P["ml_max"])
-    p: Dict[str, Any] = {"preset": preset, "label": P["label"], "strength": round(s, 2), "strength_auto": auto,
-                         "target_lufs": round(_clamp(float(target_lufs), *LUFS_RANGE), 1), "ml": ml,
-                         "restore": bool(P["restore"] and ml), "declip": a.get("clip_pct", 0.0) >= 0.05}
-    # denoise without ML (ffmpeg afftdn): reduction from the SNR, noise floor from the analysis
-    # (afftdn's nf is a per-band floor: a few dB above the broadband RMS floor of the pauses works best on room noise)
-    p["afftdn_nr"] = 0 if ml else round(_clamp((45 - snr) * 1.2, 8, 30) * (0.6 + 0.4 * s), 1)
-    p["afftdn_nf"] = round(_clamp(a.get("noise_floor", -60.0) + 8, -80, -20), 1)
-    p["residual_nr"] = P["residual_nr"] if ml and snr < 38 else 0
+    sib, lra, tilt = tone.get("sib", 0.0), a.get("lra", 8.0), a.get("tilt", 0.0)
     e = P["eq"]
-    p["highpass"] = 100 if a.get("rumble", -60) >= -3 else 80 if preset != "light" else 70
-    p["low_shelf"] = round(_clamp(-tone.get("low", 0) * 0.5, 0, 4) * e, 1) if tone.get("low", 0) <= -3 else 0.0
-    p["mud_cut"] = round(-_clamp(1.5 + max(0.0, tone.get("mud", 0)) * 0.5, 1.5, 4) * e, 1)
-    sib = tone.get("sib", 0)
-    p["presence"] = round(_clamp(1.5 - tone.get("presence", 0) * 0.4 - max(0.0, sib) * 0.3, 0.5, 4) * e, 1)
-    p["deess"] = round(_clamp(0.35 + 0.08 * sib, 0.2, 0.8) * P["deess"], 2)
-    p["harsh_cut"] = round(-_clamp((sib - 1) * 0.8, 0, 5) * e, 1)  # bright lav capsules: a static dip at 7 kHz too
-    lra = a.get("lra", 8.0)
-    p["leveler"] = bool(P["level"] and lra > 8)
-    p["ratio"] = round(_clamp(P["ratio"] + (0.5 if lra > 12 else 0) - (0.5 if lra < 5 else 0), 1.5, 4.5), 1)
+    auto: Dict[str, float] = {}
+
+    # ---- noise: how many dB the preset wants it down (SNR → its target + 6 dB margin), as 0-100 % of NR_FULL
+    auto["denoise"] = round(_clamp((P["snr_target"] - snr + 6) / NR_FULL, 0.1, 1.0) * 100)
+    den = (c["denoise"] if c["denoise"] is not None else auto["denoise"]) / 100
+    nr_db = den * NR_FULL
+    # AI wet/dry: the dry voice under the AI output sits nr_db down (residual noise -nr_db); never 100 % wet on Auto
+    # (a very noisy take needs ≥ 40 dB: then the dry trace would carry audible noise/echo/crackle back in → 100 % wet)
+    auto["aiMix"] = 100 if nr_db >= 40 else round(_clamp(1 - 10 ** (-nr_db / 20), 0.3, MIX_MAX) * 100)
+    s = (c["aiMix"] if c["aiMix"] is not None else auto["aiMix"]) / 100
+    p: Dict[str, Any] = {"preset": preset, "label": P["label"], "strength": round(s, 2), "strength_auto": c["aiMix"] is None,
+                         "target_lufs": round(_clamp(float(target_lufs), *LUFS_RANGE), 1), "true_peak": parse_true_peak(true_peak),
+                         "ml": ml, "restore": bool(P["restore"] and ml), "declip": a.get("clip_pct", 0.0) >= 0.05}
+    # denoise without ML (ffmpeg afftdn): depth from the noise amount; afftdn's nf is a per-band floor, a few dB above
+    # the broadband RMS floor of the pauses works best on room noise
+    p["afftdn_nr"] = 0 if ml else round(_clamp(nr_db * 0.75, 0 if c["denoise"] is not None else 6, 30), 1)
+    p["afftdn_nf"] = round(_clamp(a.get("noise_floor", -60.0) + 8, -80, -20), 1)
+    # after the AI: a light FFT denoise on what is left — only when the user pushes noise reduction past 85 % on a
+    # noisy take (Auto never adds it: FFT denoise on top of the AI is where watery artefacts come from)
+    p["residual_nr"] = round(_clamp((den - 0.85) * 40, 0, 6), 1) if ml and snr < 38 and c["denoise"] is not None else 0
+
+    # ---- echo / room: WPE dereverb in the worker (blend = amount) + an expander on the tails between words
+    # not measurable (noisy or short take): a lav in a normal room still picks up some room → moderate default
+    auto["dereverb"] = round((_clamp((rt - 0.15) / 0.45, 0.1, 0.9) if rt > 0 else 0.35) * P["dereverb"] * 100)
+    auto["dereverb"] = min(100, auto["dereverb"])
+    d = (c["dereverb"] if c["dereverb"] is not None else auto["dereverb"]) / 100
+    p["dereverb"] = round(d, 2)
+    p["wpe"] = bool(tools.get("dereverb") and d >= 0.05)
+    p["wpe_taps"] = 20 if rt >= 0.35 else 12
+    want_exp = rt >= 0.28 or (not ml and snr < 35)
+    p["expander"] = bool(d >= 0.15 and ((P["expander"] and want_exp) or c["dereverb"] is not None and d >= 0.3))
+    p["expander_db"] = round((2 + 6 * d) if p["wpe"] else (3 + 9 * d), 1)  # WPE does most of it: a gentler expander
+
+    # ---- EQ (BOYA mini lav: chest boom / low-mid build-up, bright capsule + hiss, sibilance)
+    auto["highpass"] = 100 if a.get("rumble", -60) >= -3 else 90 if tone.get("low", 0) >= 3 else 80 if preset != "light" else 70
+    p["highpass"] = int(round(c["highpass"] if c["highpass"] is not None else auto["highpass"]))
+    w = c["warmth"] or 0.0
+    body = _clamp(-tone.get("low", 0) * 0.5, 0, 4) * e if tone.get("low", 0) <= -3 else 0.0
+    p["low_shelf"] = round(_clamp(body + max(0.0, w) * 0.6 + min(0.0, w) * 0.3, 0, 6), 1)
+    mud = -_clamp(1.5 + max(0.0, tone.get("mud", 0)) * 0.5, 1.5, 4) * e
+    p["mud_cut"] = round(_clamp(mud + max(0.0, w) * 0.4 + min(0.0, w) * 0.6, -8, 0), 1)
+    # chest resonance of a clip-on lav (~800 Hz "boxy"): a gentle dip when the low-mids are built up
+    p["chest_cut"] = round(_clamp(-(1.0 + 0.3 * max(0.0, tone.get("mud", 0) - 1.5)) * e + min(0.0, w) * 0.3, -4, 0), 1) if tone.get("mud", 0) >= 1.5 or w < 0 else 0.0
+    pres = _clamp(1.5 - tone.get("presence", 0) * 0.4 - max(0.0, sib) * 0.3 - max(0.0, tilt) * 0.1, 0.5, 4) * e
+    auto["presence_db"] = round(pres, 1)
+    p["presence"] = round(_clamp(pres + (c["presence"] or 0.0), -6, 8), 1)
+    # air: the AI takes the hiss away, so a small lift above 10 kHz brings back openness; nothing to lift when the take
+    # is band-limited, and no lift on a hissy take without AI
+    air = (1.0 * e if ml and tone.get("air", 0) > -15 and sib < 4 else 0.0) if tone else 0.0
+    auto["air_db"] = round(air, 1)
+    p["air"] = round(_clamp(air + (c["air"] or 0.0), -6, 6), 1)
+
+    # ---- de-esser (+ a static dip at 7.5 kHz for bright capsules)
+    auto["deess"] = round(_clamp(0.35 + 0.08 * sib, 0.2, 0.8) * P["deess"] * 100)
+    de = (c["deess"] if c["deess"] is not None else auto["deess"]) / 100
+    p["deess"] = round(_clamp(de, 0, 1), 2)
+    p["harsh_cut"] = round(-_clamp((sib - 1) * 0.8, 0, 5) * e * _clamp(de / max(0.01, auto["deess"] / 100), 0, 1.5), 1)
+
+    # ---- dynamics: leveller (slow) + compressor (soft knee, slow release → no pumping)
+    k0 = 0.45 + (0.15 if lra > 12 else 0.08 if lra > 8 else -0.1 if lra < 5 else 0.0)
+    auto["compress"] = round(_clamp(k0 * P["comp"], 0.2, 0.85) * 100)
+    k = (c["compress"] if c["compress"] is not None else auto["compress"]) / 100
+    p["compress"] = round(k, 2)
+    p["leveler"] = bool(P["level"] and lra > 8 and k >= 0.3) or (c["compress"] is not None and k >= 0.7 and lra > 8)
+    p["ratio"] = round(1.5 + 3.0 * k, 1) if k > 0 else 1.0
     p["pregain"] = round(_clamp(-20 - a.get("lufs", -20.0), -24, 30), 1)  # bring speech near -20 LUFS for the dynamics
     # what is left of the noise after the clean-up (at the pregain level): the expander and the leveller stay below it,
     # so pauses are pulled down rather than pumped up
-    residual = a.get("noise_floor", -60.0) + p["pregain"] - (0.8 * p["afftdn_nr"] if not ml else 30 * s)
+    residual = a.get("noise_floor", -60.0) + p["pregain"] - (0.8 * p["afftdn_nr"] if not ml else min(30.0, -20 * math.log10(max(1e-3, 1 - s))))
     p["gate_db"] = round(_clamp(residual + 8, -55, -30), 1)
-    p["expander"] = bool(P["expander"] and (rt >= 0.28 or (not ml and snr < 35)))
-    # clipped peaks leave faint broadband streaks (distortion the declipper/AI cannot fully undo): an adaptive denoiser on
-    # the band above 8 kHz only pulls them down to the floor around them; voice below 8 kHz is not touched
-    p["declip_hf_nr"] = 12 if p["declip"] else 0
+    # pauses: when the noise left after the clean-up still sits above the preset's target, an expander pulls the
+    # pauses down by the shortfall (≤ 10 dB, soft knee, 150 ms release → no chatter, words untouched)
+    speech_after = a.get("speech_level", -20.0) + p["pregain"]
+    short = P["snr_target"] - (speech_after - residual)
+    p["pause_db"] = round(_clamp(short - 4, 0, 10), 1) if P["expander"] or c["denoise"] is not None else 0.0
+    if p["pause_db"] >= 2:
+        p["expander"] = True
+        p["expander_db"] = max(p["expander_db"] if p["expander_db"] and (d >= 0.15 and want_exp) else 0.0, p["pause_db"])
+
+    # ---- breaths & mouth clicks: breaths only ducked (never removed) — gentle on Auto so speech stays human
+    auto["breath"] = round(_clamp(0.3 * P["breath"], 0, 1) * 100) if tools.get("breath") else 0
+    b = (c["breath"] if c["breath"] is not None else auto["breath"]) / 100
+    p["breath"] = round(b, 2)
+    p["breath_db"] = round(12 * b, 1) if tools.get("breath") else 0.0
+    p["declick"] = bool(b >= 0.3)
+    p["declip_hf_nr"] = 12 if p["declip"] else 0  # streaks of clipped peaks: adaptive denoise on > 8 kHz only
+
+    p["auto"] = auto
+    p["controls"] = {key: c[key] for key in CONTROLS}  # None = Auto
     return p
 
 
 def describe_plan(p: Dict[str, Any], backend: str = "") -> List[str]:
-    out = [f"preset: {p['label']} · target {p['target_lufs']:g} LUFS · true peak ≤ -1 dBTP"]
+    m = lambda key: "" if (p.get("controls") or {}).get(key) in (None, 0.0) else " (manual)"  # noqa: E731
+    out = [f"preset: {p['label']} · target {p['target_lufs']:g} LUFS · true peak ≤ {p.get('true_peak', DEFAULT_TP):g} dBTP"]
     if p["declip"]:
         out.append("declip the flattened peaks (adeclip)" + (" + smooth their streaks above 8 kHz" if p.get("declip_hf_nr") else ""))
+    if p.get("wpe"):
+        out.append(f"echo/room: WPE dereverb {round(p['dereverb'] * 100)}%{m('dereverb')}" + (f" + expander -{p['expander_db']:g} dB" if p["expander"] else ""))
+    elif p["expander"]:
+        out.append(f"pauses/room: expander -{p['expander_db']:g} dB{m('dereverb')}")
     if p["ml"]:
-        out.append(f"AI voice isolation: {backend or 'ML'} · strength {round(p['strength'] * 100)}%" + (" (auto)" if p["strength_auto"] else "")
-                   + (" + speech super-resolution" if p["restore"] else ""))
+        out.append(f"AI voice isolation: {backend or 'ML'} · mix {round(p['strength'] * 100)}%" + (" (auto)" if p["strength_auto"] else " (manual)")
+                   + (" + speech super-resolution" if p["restore"] else "") + (f" + residual denoise -{p['residual_nr']:g} dB" if p.get("residual_nr") else ""))
     else:
-        out.append(f"denoise (ffmpeg afftdn): -{p['afftdn_nr']:g} dB, noise floor {p['afftdn_nf']:g} dBFS")
-    eq = [f"high-pass {p['highpass']} Hz", f"de-mud {p['mud_cut']:g} dB @ 300 Hz", f"presence +{p['presence']:g} dB @ 4 kHz"]
+        out.append(f"denoise (ffmpeg afftdn): -{p['afftdn_nr']:g} dB{m('denoise')}, noise floor {p['afftdn_nf']:g} dBFS")
+    eq = [f"high-pass {p['highpass']} Hz{m('highpass')}", f"de-mud {p['mud_cut']:g} dB @ 300 Hz"]
+    if p.get("chest_cut"):
+        eq.append(f"chest {p['chest_cut']:g} dB @ 800 Hz")
+    eq.append(f"presence {p['presence']:+g} dB @ 4 kHz{m('presence')}")
+    if p.get("air"):
+        eq.append(f"air {p['air']:+g} dB @ 10 kHz{m('air')}")
     if p.get("harsh_cut"):
         eq.append(f"de-harsh {p['harsh_cut']:g} dB @ 7.5 kHz")
     if p["low_shelf"]:
-        eq.insert(1, f"body +{p['low_shelf']:g} dB @ 150 Hz")
+        eq.insert(1, f"body +{p['low_shelf']:g} dB @ 150 Hz{m('warmth')}")
     out.append("EQ: " + ", ".join(eq))
-    out.append(f"de-esser {round(p['deess'] * 100)}% · compressor {p['ratio']:g}:1" + (" · leveller" if p["leveler"] else "")
-               + (" · room-echo expander" if p["expander"] else ""))
+    out.append(f"de-esser {round(p['deess'] * 100)}%{m('deess')} · " + (f"compressor {p['ratio']:g}:1" if p["ratio"] > 1 else "no compressor") + m("compress")
+               + (" · leveller" if p["leveler"] else ""))
+    if p.get("breath_db") or p.get("declick"):
+        out.append("breaths " + (f"-{p['breath_db']:g} dB" if p.get("breath_db") else "untouched") + (" · mouth-click repair" if p.get("declick") else "") + m("breath"))
     return out
 
 
 # ================================================================================================ ffmpeg graphs
+AFFTDN_DELAY = 1200  # afftdn delays its output by 25 ms (1200 samples at 48 kHz): padded and trimmed back into place
+
+
+def _afftdn(opts: str) -> str:
+    """afftdn, sample-aligned with its input (keeps A/V sync and the band split phase-true)."""
+    return f"apad=pad_len={AFFTDN_DELAY},afftdn={opts},atrim=start_sample={AFFTDN_DELAY},asetpts=N/SR/TB"
+
+
 def extract_filter(p: Dict[str, Any]) -> str:
     """Decode → 48 kHz mono float (+ declip) for the ML stage / the DSP chain."""
     f = [f"aresample={SR}", "aformat=sample_fmts=flt:channel_layouts=mono"]
@@ -390,34 +559,46 @@ def dsp_filter(p: Dict[str, Any], loudnorm: Optional[Dict[str, Any]] = None) -> 
     None → first (measuring) pass, ``print_format=json``."""
     f: List[str] = []
     if p.get("declip_hf_nr"):  # band split (Linkwitz-Riley, sums flat) → adaptive afftdn on > 8 kHz → sum
-        f.append(f"acrossover=split=8000:order=4th[vlo][vhi];[vhi]afftdn=nr={p['declip_hf_nr']:g}:nf=-60:tn=1[vh2];"
+        f.append(f"acrossover=split=8000:order=4th[vlo][vhi];[vhi]{_afftdn('nr=%g:nf=-60:tn=1' % p['declip_hf_nr'])}[vh2];"
                  "[vlo][vh2]amix=inputs=2:normalize=0")
     if p.get("afftdn_nr"):
-        f.append(f"afftdn=nr={p['afftdn_nr']:g}:nf={p['afftdn_nf']:g}")  # fixed floor from the analysis (tn=1 tracking smears speech into the estimate)
+        f.append(_afftdn(f"nr={p['afftdn_nr']:g}:nf={p['afftdn_nf']:g}"))  # fixed floor from the analysis (tn=1 tracking smears speech into the estimate)
     if p.get("residual_nr"):
-        f.append(f"afftdn=nr={p['residual_nr']:g}:nf=-70")
+        f.append(_afftdn(f"nr={p['residual_nr']:g}:nf=-70"))
     f.append(f"highpass=f={p['highpass']}:poles=2")
     if p.get("pregain"):
         f.append(f"volume={p['pregain']:g}dB")
+    if p.get("declick"):  # mouth clicks / lip smacks: short impulsive bursts, repaired by AR interpolation
+        f.append(f"adeclick=window=40:overlap=75:arorder=4:threshold={_clamp(9 - 5 * p.get('breath', 0.3), 3, 8):g}:burst=2")
     if p.get("low_shelf"):
         f.append(f"bass=g={p['low_shelf']:g}:f=150:w=0.7")
     f.append(f"equalizer=f=300:t=q:w=1.2:g={p['mud_cut']:g}")
+    if p.get("chest_cut"):
+        f.append(f"equalizer=f=800:t=q:w=1.4:g={p['chest_cut']:g}")
     f.append(f"equalizer=f=4000:t=q:w=1.0:g={p['presence']:g}")
     if p.get("harsh_cut"):
         f.append(f"equalizer=f=7500:t=q:w=1.0:g={p['harsh_cut']:g}")
-    if p.get("expander"):  # room-echo tails between words pulled down by up to ~9 dB
-        f.append(f"agate=mode=downward:range=0.35:threshold={10 ** (p.get('gate_db', -38) / 20):.5f}:ratio=2:attack=5:release=150:knee=4")
-    f.append(f"deesser=i={p['deess']:g}:m=0.5:f=0.5:s=o")
+    if p.get("air"):
+        f.append(f"treble=g={p['air']:g}:f=10000:w=0.5")
+    if p.get("expander"):  # room-echo tails between words pulled down (range from the dereverb amount)
+        f.append(f"agate=mode=downward:range={10 ** (-p.get('expander_db', 9) / 20):.3f}:threshold={10 ** (p.get('gate_db', -38) / 20):.5f}"
+                 ":ratio=2:attack=5:release=150:knee=4")
+    if p.get("deess", 0) > 0:
+        f.append(f"deesser=i={p['deess']:g}:m=0.5:f=0.5:s=o")
     if p.get("leveler"):  # slow rides of the level (head turns, distance to the lav) before the compressor
-        f.append(f"dynaudnorm=f=500:g=31:p=0.5:m=4:r=0.25:s=12:t={10 ** (p.get('gate_db', -38) / 20):.5f}")
-    f.append(f"acompressor=threshold=-24dB:ratio={p['ratio']:g}:attack=8:release=140:knee=4:makeup=2")
-    ln = f"loudnorm=I={p['target_lufs']:g}:TP=-1.5:LRA=11"
+        f.append(f"dynaudnorm=f=500:g=31:p=0.5:m={2 + 4 * p.get('compress', 0.5):g}:r=0.25:s=12:t={10 ** (p.get('gate_db', -38) / 20):.5f}")
+    if p.get("ratio", 1) > 1:  # soft knee, 15 ms attack keeps the consonants, 200 ms release → no pumping
+        f.append(f"acompressor=threshold=-22dB:ratio={p['ratio']:g}:attack=15:release=200:knee=6:makeup=2")
+    tp = p.get("true_peak", DEFAULT_TP)
+    ln = f"loudnorm=I={p['target_lufs']:g}:TP={tp - 0.5:g}:LRA=11"
     if loudnorm:
         ln += (f":measured_I={loudnorm['input_i']}:measured_TP={loudnorm['input_tp']}:measured_LRA={loudnorm['input_lra']}"
                f":measured_thresh={loudnorm['input_thresh']}:offset={loudnorm['target_offset']}:linear=true")
         f.append(ln + ":print_format=summary")
+        # true-peak safety: limit at 4× the sample rate (inter-sample peaks), then back to 48 kHz
+        f.append(f"aresample={SR * 4}")
+        f.append(f"alimiter=limit={tp - 0.3:g}dB:attack=3:release=60:level=disabled:latency=1")  # latency=1: no 3 ms shift
         f.append(f"aresample={SR}")
-        f.append("alimiter=limit=-1.2dB:attack=3:release=60:level=disabled")  # safety: true peak ≤ -1 dBTP
     else:
         f.append(ln + ":print_format=json")
     return ",".join(f)
@@ -467,7 +648,7 @@ def find_ml(refresh: bool = False) -> Dict[str, Any]:
             j = json.loads((r.stdout or "").strip().splitlines()[-1])
         except (OSError, ValueError, IndexError, subprocess.TimeoutExpired):
             continue
-        if j.get("backends"):
+        if j.get("backends") or j.get("dereverb"):  # AI models, or at least the numpy tools (WPE dereverb, breaths)
             found = dict(j, python=py)
             break
     _ML_CACHE.clear(); _ML_CACHE.update(found)
@@ -475,13 +656,22 @@ def find_ml(refresh: bool = False) -> Dict[str, Any]:
 
 
 def run_ml(src: Path, dst: Path, backend: str = "auto", device: str = "auto", strength: float = 1.0, restore: bool = False,
-           ml: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+           ml: Optional[Dict[str, Any]] = None, *, mix: Optional[float] = None, dereverb: float = 0.0, taps: int = 12,
+           breath_db: float = 0.0) -> Dict[str, Any]:
+    """The voice worker: [WPE dereverb] → [AI isolation (backend 'none' = skip) → blended with the dereverbed input by
+    ``mix``] → [breath ducking]. Output sample-aligned with the input."""
     ml = ml or find_ml()
     if not ml.get("python"):
         raise RuntimeError("no ML voice backend installed")
     args = [ml["python"], "-m", "khordegir.voice_ml", str(src), str(dst), "--backend", backend, "--device", device, "--strength", f"{strength:g}"]
     if restore:
         args.append("--restore")
+    if mix is not None:
+        args += ["--mix", f"{mix:g}"]
+    if dereverb > 0:
+        args += ["--dereverb", f"{dereverb:g}", "--taps", str(int(taps))]
+    if breath_db > 0:
+        args += ["--breath-db", f"{breath_db:g}"]
     r = subprocess.run(args, capture_output=True, text=True, cwd=str(PKG_DIR.parent))
     try:
         j = json.loads((r.stdout or "").strip().splitlines()[-1])
@@ -546,10 +736,13 @@ def best_window(levels: List[float], seconds: float) -> float:
 
 def enhance(src: str | Path, out: Optional[str | Path] = None, *, preset: str = DEFAULT_PRESET, strength: Any = None,
             target_lufs: float = DEFAULT_LUFS, backend: str = "auto", device: str = "auto", start: float = 0.0,
-            duration: Optional[float] = None, log: Optional[Log] = None, keep_temp: bool = False) -> Dict[str, Any]:
+            duration: Optional[float] = None, log: Optional[Log] = None, keep_temp: bool = False,
+            controls: Optional[Dict[str, Any]] = None, true_peak: Any = DEFAULT_TP) -> Dict[str, Any]:
     """Enhance the voice of ``src`` (video or audio). Video is stream-copied; returns the report dict.
 
-    ``backend``: auto | isolator | mossformer2 | deepfilter | dsp (ffmpeg only). ``start``/``duration`` cut a piece
+    ``controls``: per-stage settings (see CONTROLS; missing/"auto" = Auto from the analysis); ``true_peak``: ceiling.
+
+    ``backend``: auto | isolator | mossformer2 | dsp (no AI; WPE dereverb / breaths still run when installed). ``start``/``duration`` cut a piece
     (the A/B preview)."""
     say = log or (lambda m: None)
     s = Path(src).resolve()
@@ -575,36 +768,42 @@ def enhance(src: str | Path, out: Optional[str | Path] = None, *, preset: str = 
         a = analyze(source)
         for n in a["notes"]:
             say("      " + n)
-        ml_info: Dict[str, Any] = {"python": None, "backends": []}
+        ml_info: Dict[str, Any] = find_ml()
         reason = ""
-        if backend != "dsp":
-            ml_info = find_ml()
-            if not ml_info.get("python"):
-                reason = ml_info.get("reason") or "no ML voice backend installed (run: bash khordegir-studio/install-voice.sh)"
-        use_ml = bool(ml_info.get("python"))
-        p = plan(a, preset, strength, target_lufs, ml=use_ml)
+        use_ml = bool(ml_info.get("python") and ml_info.get("backends")) and backend != "dsp"
+        if backend != "dsp" and not use_ml:
+            reason = ml_info.get("reason") or "no ML voice backend installed (run: bash khordegir-studio/install-voice.sh)"
+        tools = {"dereverb": bool(ml_info.get("python") and ml_info.get("dereverb")), "breath": bool(ml_info.get("python") and ml_info.get("breath"))}
+        mk = lambda ml_on: plan(a, preset, strength, target_lufs, ml=ml_on, controls=controls, true_peak=true_peak, tools=tools)  # noqa: E731
+        p = mk(use_ml)
         clean = tmp / "clean.wav"
         say("[2/5] extracting the voice at 48 kHz" + (" + declipping" if p["declip"] else "") + " …")
         _run([_ffmpeg(), "-y", "-i", str(source), "-map", "0:a:0", "-vn", "-af", extract_filter(p), "-c:a", "pcm_f32le", str(clean)])
         ml_res: Dict[str, Any] = {}
         stage_in = clean
-        if use_ml:
+        worker = use_ml or p["wpe"] or p["breath_db"] > 0
+        if worker:
             gpu = f"GPU {ml_info.get('gpu')}" if ml_info.get("cuda") and device != "cpu" else "CPU"
-            name = backend if backend != "auto" else ("isolator" if ml_info.get("isolator_fast") and "isolator" in ml_info["backends"] else ml_info["backends"][0])
-            say(f"[3/5] AI voice isolation on the {gpu} ({name}) …")
+            name = "none"
+            if use_ml:
+                name = backend if backend not in ("auto", "dsp") else ("isolator" if ml_info.get("isolator_fast") and "isolator" in ml_info["backends"] else ml_info["backends"][0])
+            what = ([f"WPE dereverb {round(p['dereverb'] * 100)}%"] if p["wpe"] else []) + ([f"AI voice isolation ({name})"] if use_ml else []) \
+                + ([f"breaths -{p['breath_db']:g} dB"] if p["breath_db"] else [])
+            say(f"[3/5] voice worker on the {gpu}: " + " → ".join(what) + " …")
             iso = tmp / "isolated.wav"
             try:
-                ml_res = run_ml(clean, iso, backend, device, p["strength"], p["restore"], ml_info)
-                say(f"      {ml_res.get('license')} · {ml_res.get('device')} · {ml_res.get('seconds')} s for {ml_res.get('audio_seconds')} s of audio"
-                    + (" · super-resolution ✓" if ml_res.get("restored") else ""))
-                mixed = tmp / "mixed.wav"
-                _run([_ffmpeg(), "-y", "-i", str(clean), "-i", str(iso), "-filter_complex", blend_filter(p["strength"]), "-map", "[a]",
-                      "-c:a", "pcm_f32le", str(mixed)])
-                stage_in = mixed
+                ml_res = run_ml(clean, iso, name if use_ml else "none", device, p["strength"], p["restore"], ml_info,
+                                mix=p["strength"] if use_ml else None, dereverb=p["dereverb"] if p["wpe"] else 0.0,
+                                taps=p["wpe_taps"], breath_db=p["breath_db"])
+                say(f"      {ml_res.get('license') or 'numpy tools'} · {ml_res.get('device')} · {ml_res.get('seconds')} s for {ml_res.get('audio_seconds')} s of audio"
+                    + (" · super-resolution ✓" if ml_res.get("restored") else "") + (f" · {ml_res['breaths']} breaths ducked" if ml_res.get("breaths") else ""))
+                stage_in = iso
             except RuntimeError as e:
                 reason = f"ML stage failed ({str(e)[:300]}) — used the ffmpeg denoiser instead"
                 use_ml = False
-                p = plan(a, preset, strength, target_lufs, ml=False)
+                tools = {"dereverb": False, "breath": False}
+                p = mk(False)
+                ml_res = {}
         if not use_ml:
             say("[3/5] " + ("DSP only (ffmpeg afftdn)" + (f": {reason}" if reason else "")))
         for line in describe_plan(p, ml_res.get("license", "")):
@@ -630,7 +829,8 @@ def enhance(src: str | Path, out: Optional[str | Path] = None, *, preset: str = 
             shutil.copy2(stage_in, dst.with_name(dst.stem + ".cleaned.wav"))
     after = measure(dst)
     rep = {"ok": True, "in": str(s), "out": str(dst), "video_copied": has_video, "analysis": a, "plan": p,
-           "ml": {k: ml_res.get(k) for k in ("backend", "license", "device", "gpu", "restored", "seconds")} if ml_res else None,
+           "ml": {k: ml_res.get(k) for k in ("backend", "license", "device", "gpu", "restored", "seconds", "dereverb", "breaths")} if ml_res.get("backend") not in (None, "none") else None,
+           "worker": {k: ml_res.get(k) for k in ("dereverb", "breaths", "seconds")} if ml_res else None,
            "fallback": reason or None, "after": after, "seconds": round(time.time() - t0, 1)}
     say(f"✓ {dst.name}: {after['lufs']:.1f} LUFS · true peak {after['true_peak']:.1f} dBTP · noise floor {after['noise_floor']:.0f} dBFS "
         f"(was {a['noise_floor']:.0f}) · SNR ≈ {after['snr']:.0f} dB (was {a['snr']:.0f}) · {rep['seconds']} s")
@@ -677,18 +877,28 @@ def spectrogram_pair(before: Path, after: Path, png: Path, width: int = 1400, he
 
 
 # ================================================================================================ prefs / CLI glue
-def make(preset: Optional[str] = DEFAULT_PRESET, strength: Any = None, lufs: Any = DEFAULT_LUFS, backend: str = "auto") -> Dict[str, Any]:
-    """A normalised voice spec for ``finish`` (None-safe)."""
+def make(preset: Optional[str] = DEFAULT_PRESET, strength: Any = None, lufs: Any = DEFAULT_LUFS, backend: str = "auto",
+         controls: Optional[Dict[str, Any]] = None, true_peak: Any = DEFAULT_TP) -> Dict[str, Any]:
+    """A normalised voice spec for ``finish`` / ``enhance`` (None-safe). ``controls`` keeps only the non-Auto stages."""
     pr = preset if preset in PRESETS else DEFAULT_PRESET
     st = parse_strength(strength)
     lu = _f(lufs, DEFAULT_LUFS)
-    return {"preset": pr, "strength": st, "lufs": round(_clamp(lu, *LUFS_RANGE), 1), "backend": backend or "auto"}
+    c = {k: v for k, v in normalize_controls(controls).items() if v is not None and not (CONTROLS[k]["kind"] == "offset" and v == 0)}
+    return {"preset": pr, "strength": st, "lufs": round(_clamp(lu, *LUFS_RANGE), 1), "backend": backend or "auto",
+            "true_peak": parse_true_peak(true_peak), "controls": c}
+
+
+def enhance_kwargs(v: Dict[str, Any]) -> Dict[str, Any]:
+    """``enhance()`` keyword arguments for a spec from ``make``."""
+    return {"preset": v["preset"], "strength": v.get("strength"), "target_lufs": v["lufs"], "backend": v.get("backend") or "auto",
+            "controls": v.get("controls") or {}, "true_peak": v.get("true_peak", DEFAULT_TP)}
 
 
 def settings_from_prefs(prefs: Dict[str, Any]) -> Dict[str, Any]:
-    """The Voice settings of the studio prefs (missing keys = defaults), on or off."""
+    """The Voice settings of the studio prefs (missing keys = defaults = Auto), on or off."""
     p = dict(PREFS_DEFAULTS, **(prefs or {}))
-    return make(p.get("voicePreset"), p.get("voiceStrength"), p.get("voiceLufs"))
+    controls = {k: p.get(c["pref"]) for k, c in CONTROLS.items()}
+    return make(p.get("voicePreset"), p.get("voiceStrength"), p.get("voiceLufs"), controls=controls, true_peak=p.get("voiceTruePeak"))
 
 
 def from_prefs(prefs: Dict[str, Any]) -> Optional[Dict[str, Any]]:
@@ -707,15 +917,37 @@ def cli_args(v: Optional[Dict[str, Any]], flag: str = "--voice") -> List[str]:
         a += [pre + "strength", f"{v['strength']:g}"]
     if v.get("backend") and v["backend"] != "auto":
         a += [pre + "backend", v["backend"]]
+    if v.get("true_peak") is not None and v["true_peak"] != DEFAULT_TP:
+        a += [pre + "true-peak", f"{v['true_peak']:g}"]
+    for k, val in (v.get("controls") or {}).items():
+        if k in CONTROLS and val is not None:
+            a += [pre + CONTROLS[k]["flag"], f"{val:g}"]
     return a
+
+
+def add_cli_args(parser: Any, prefix: str = "") -> None:
+    """The per-stage flags on an argparse parser (``prefix`` "voice-" for ``finish``)."""
+    for k, c in CONTROLS.items():
+        rng = f"{c['min']:g}…{c['max']:g} {c['unit']}"
+        what = {"amount": f"auto or {rng}", "value": f"auto or {rng}", "offset": f"{rng} on top of Auto (0 = Auto)"}[c["kind"]]
+        parser.add_argument(f"--{prefix}{c['flag']}", dest=f"{prefix.replace('-', '_')}{c['flag'].replace('-', '_')}",
+                            default=None, metavar="V", help=f"{c['label']}: {what}")
+    parser.add_argument(f"--{prefix}true-peak", dest=f"{prefix.replace('-', '_')}true_peak", type=float, default=DEFAULT_TP,
+                        metavar="DBTP", help=f"True-peak ceiling in dBTP ({TP_RANGE[0]:g}…{TP_RANGE[1]:g}, default {DEFAULT_TP:g})")
+
+
+def controls_from_args(args: Any, prefix: str = "") -> Dict[str, Any]:
+    pre = prefix.replace("-", "_")
+    return {k: getattr(args, pre + c["flag"].replace("-", "_"), None) for k, c in CONTROLS.items()}
 
 
 def status() -> Dict[str, Any]:
     """What would run here: ML backends, GPU, ffmpeg filters (``khordegir enhance-voice --check``)."""
     ml = find_ml(refresh=True)
     r = subprocess.run([_ffmpeg(), "-hide_banner", "-filters"], capture_output=True, text=True)
-    need = ("afftdn", "adeclip", "deesser", "acompressor", "loudnorm", "alimiter", "dynaudnorm", "agate", "ebur128", "astats")
+    need = ("afftdn", "adeclip", "adeclick", "deesser", "acompressor", "loudnorm", "alimiter", "dynaudnorm", "agate", "ebur128", "astats")
     missing = [f for f in need if not re.search(rf"\s{f}\s", r.stdout)]
     return {"ml_python": ml.get("python"), "backends": ml.get("backends", []), "cuda": ml.get("cuda", False), "gpu": ml.get("gpu"),
+            "dereverb": bool(ml.get("dereverb")), "breath": bool(ml.get("breath")),
             "gpu_mem_gb": ml.get("gpu_mem_gb"), "torch": ml.get("torch"), "restore": ml.get("restore", False),
             "ffmpeg_missing_filters": missing, "model_cache": os.environ.get("KHORDEGIR_VOICE_MODELS") or str(Path.home() / ".cache" / "khordegir" / "voice-models")}

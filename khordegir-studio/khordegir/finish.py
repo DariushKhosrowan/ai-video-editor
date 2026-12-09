@@ -261,8 +261,7 @@ def _enhanced_voice(src: Path, voice: Dict[str, Any], tmp: Path, log: Optional[C
     """Podcast voice: the take's audio, enhanced, as a 48 kHz WAV in ``tmp`` (+ the report)."""
     from . import voice_enhance as ve
     wav = tmp / "voice.wav"
-    rep = ve.enhance(src, wav, preset=voice["preset"], strength=voice.get("strength"), target_lufs=voice["lufs"],
-                     backend=voice.get("backend") or "auto", log=log)
+    rep = ve.enhance(src, wav, log=log, **ve.enhance_kwargs(voice))
     return wav, rep
 
 
@@ -291,8 +290,7 @@ def _finish(rec: Path, tmp: Path, out: Optional[str], rerender_slides: bool, pro
             from . import voice_enhance as ve
             dst = Path(out) if out else rec.with_name(base + "-final.mp4")
             st = stitch_session(rec, tmp / "stitched.mp4", crf, watermark)
-            rep = ve.enhance(st["out"], dst, preset=voice["preset"], strength=voice.get("strength"), target_lufs=voice["lufs"],
-                             backend=voice.get("backend") or "auto", log=log)
+            rep = ve.enhance(st["out"], dst, log=log, **ve.enhance_kwargs(voice))
             sidecar_path(Path(st["out"])).replace(sidecar_path(dst))
             return dict(st, out=str(dst), voice=rep)
         # crisp slides (or a voice-only session): stitch the parts, then re-render the slides under the stitched audio
