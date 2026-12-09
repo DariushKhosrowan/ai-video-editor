@@ -2,7 +2,8 @@
 
     python -m khordegir.voice_ml --probe                       # JSON: which backends import, CUDA/GPU
     python -m khordegir.voice_ml --download [--backend B]      # fetch the model weights into the cache
-    python -m khordegir.voice_ml in.wav out.wav --backend auto --device auto [--restore]
+    python -m khordegir.voice_ml in.wav out.wav --backend auto --device auto [--restore] [--mix 0.9]
+                                 [--dereverb 0.6 --taps 20] [--breath-db 4]     # --backend none: numpy tools only
 
 Kept apart from the Studio process on purpose: the heavy packages (torch …) only have to be installed in the voice
 environment (``install-voice.sh`` → ``<repo>/.venv``), a crash or an out-of-memory never takes the Studio down, and
@@ -18,11 +19,19 @@ Backends (all commercially usable licences — code *and* weights):
                  weights: huggingface.co/inworld/voice-isolator         CUDA GPU ≥ 10 GB with its Mamba kernels:
                                                                         without them it needs ~5-6 GB RAM per 12 s
                                                                         window and runs ~7x slower than real time)
-    deepfilter   DeepFilterNet3                                       MIT / Apache-2.0  48 kHz  (light, fast)
-                 pip install deepfilternet (Python <= 3.11; needs torchaudio < 2.6)
+    (DeepFilterNet3 was removed in v2: no wheels for Python 3.12 (deepfilterlib needs a Rust build) and its audio I/O
+     breaks on torchaudio >= 2.6 — it could not be installed or verified.)
 
     restore      ClearerVoice-Studio MossFormer2_SR_48K speech super-resolution (Apache-2.0) — optional, "Studio max":
                  rebuilds the top octave that a lav capsule / an AAC encode / the denoiser took away.
+
+numpy tools (no torch needed, run before / after the AI):
+
+    dereverb     WPE — weighted prediction error dereverberation (nara-wpe, MIT): a statistical linear-prediction
+                 filter per frequency that removes the late room reverb and keeps the direct voice; no AI artefacts.
+                 2048/512 STFT, 12 taps (dry rooms) or 20 taps (RT60 >= 0.35 s), 30 s pieces. Blended by --dereverb.
+    breaths      breath ducking: unvoiced, noise-like, quiet frames (120-900 ms) between words are lowered by
+                 --breath-db (never removed), with 20 ms ramps.
 
 The input and output are mono float WAVs at 48 kHz, sample-aligned (same length, no delay), so the caller can blend
 them with the original. Output on stdout: one JSON line {"ok": true, "backend": …, "device": …, "seconds": …}.
@@ -38,11 +47,11 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
 SR = 48000
-BACKENDS = ("mossformer2", "isolator", "deepfilter")
+BACKENDS = ("mossformer2", "isolator")
 LICENSES = {
     "isolator": "Inworld Voice Isolator v1 (Apache-2.0)",
     "mossformer2": "ClearerVoice MossFormer2_SE_48K (Apache-2.0)",
-    "deepfilter": "DeepFilterNet3 (MIT/Apache-2.0)",
+    "dereverb": "WPE dereverberation, nara-wpe (MIT)",
     "restore": "ClearerVoice MossFormer2_SR_48K (Apache-2.0)",
 }
 
@@ -69,6 +78,9 @@ def _importable(mod: str) -> bool:
 
 def probe() -> Dict[str, Any]:
     info: Dict[str, Any] = {"python": sys.executable, "torch": None, "cuda": False, "gpu": None, "gpu_mem_gb": None, "backends": [], "restore": False}
+    numpy_ok = _importable("numpy") and _importable("soundfile")
+    info["breath"] = numpy_ok
+    info["dereverb"] = numpy_ok and _importable("nara_wpe")
     if not _importable("torch"):
         return info
     try:
@@ -81,7 +93,7 @@ def probe() -> Dict[str, Any]:
     except Exception as e:  # a broken torch install is "no ML backend", not a crash
         info["error"] = f"torch: {e}"
         return info
-    for name, mod in (("mossformer2", "clearvoice"), ("isolator", "inworld.voice_isolation"), ("deepfilter", "df")):
+    for name, mod in (("mossformer2", "clearvoice"), ("isolator", "inworld.voice_isolation")):
         if _importable(mod):
             info["backends"].append(name)
     info["isolator_fast"] = bool(info["cuda"] and _importable("mamba_ssm") and (info["gpu_mem_gb"] or 0) >= 10)
@@ -183,17 +195,6 @@ def run_mossformer2(x, device: str, strength: float):
                      60.0 if device.startswith("cuda") else 30.0)
 
 
-def run_deepfilter(x, device: str, strength: float):
-    import torch
-    from df.enhance import enhance, init_df
-    model, state, _ = init_df(log_level="ERROR")
-    # strength < 1 caps the attenuation (dB) so some room tone stays: 1.0 = unlimited, 0.5 ≈ 24 dB, 0.2 ≈ 12 dB
-    lim = None if strength >= 0.95 else 6 + 36 * strength
-    with torch.inference_mode():
-        y = enhance(model, state, torch.from_numpy(x).unsqueeze(0), atten_lim_db=lim)
-    return y.squeeze(0).cpu().numpy()
-
-
 def run_restore(x, device: str):
     return segmented(lambda piece: _clearvoice("speech_super_resolution", "MossFormer2_SR_48K", piece, device), x, 60.0)
 
@@ -223,7 +224,79 @@ def segmented(fn: Callable, x, seconds: float, overlap: float = 1.0):
     return out
 
 
-RUNNERS: Dict[str, Callable] = {"isolator": run_isolator, "mossformer2": run_mossformer2, "deepfilter": run_deepfilter}
+RUNNERS: Dict[str, Callable] = {"isolator": run_isolator, "mossformer2": run_mossformer2}
+
+
+# ------------------------------------------------------------------------------------------------ numpy tools
+def dereverb_wpe(x, amount: float, taps: int = 12):
+    """WPE dereverberation (nara-wpe, MIT), blended with the input by ``amount`` (0-1). 30 s pieces keep memory flat."""
+    import numpy as np
+    from nara_wpe.utils import istft, stft
+    from nara_wpe.wpe import wpe_v8
+    size, shift = 2048, 512
+
+    def one(piece):
+        Y = stft(piece.astype("float64"), size=size, shift=shift).T[:, None, :]  # (F, 1 channel, T)
+        Z = wpe_v8(Y, taps=int(taps), delay=2, iterations=3)
+        return istft(Z[:, 0, :].T, size=size, shift=shift).astype("float32")
+    z = segmented(one, np.asarray(x, dtype="float32"), 30.0)
+    a = float(min(1.0, max(0.0, amount)))
+    return (1 - a) * x + a * z
+
+
+def breath_mask(x, sr: int = SR):
+    """Per-sample breath flags (bool array) + the number of breaths: frames (10 ms hop, 43 ms window) that are quiet
+    (14-45 dB under the speech level, above the noise), unvoiced (normalised autocorrelation < 0.35 for 70-400 Hz)
+    and noise-like (spectral flatness > 0.18 over 0.4-8 kHz), in runs of 120-900 ms."""
+    import numpy as np
+    hop, win = sr // 100, 2048
+    n = len(x)
+    nf = max(1, 1 + (n - win) // hop)
+    if n < win:
+        return np.zeros(n, dtype=bool), 0
+    idx = np.arange(win)[None, :] + hop * np.arange(nf)[:, None]
+    fr = x[idx] * np.hanning(win)[None, :]
+    rms = 10 * np.log10(np.mean(fr ** 2, axis=1) + 1e-12)
+    P = np.abs(np.fft.rfft(fr, n=2 * win, axis=1)) ** 2
+    ac = np.fft.irfft(P, axis=1)[:, :win]
+    ac = ac / (ac[:, :1] + 1e-12)
+    lo, hi = int(sr / 400), int(sr / 70)
+    voicing = ac[:, lo:hi].max(axis=1)
+    f = np.fft.rfftfreq(2 * win, 1 / sr)
+    band = (f >= 400) & (f <= 8000)
+    pb = P[:, band] + 1e-12
+    flat = np.exp(np.mean(np.log(pb), axis=1)) / np.mean(pb, axis=1)
+    live = rms[rms > -100]
+    if live.size < 10:
+        return np.zeros(n, dtype=bool), 0
+    speech, noise = np.percentile(live, 95), np.percentile(live, 10)
+    cand = (rms < speech - 14) & (rms > max(speech - 45, noise + 6)) & (voicing < 0.35) & (flat > 0.18)
+    mask = np.zeros(n, dtype=bool)
+    count, i = 0, 0
+    while i < nf:
+        if cand[i]:
+            j = i
+            while j < nf and cand[j]:
+                j += 1
+            if 12 <= j - i <= 90:
+                mask[i * hop + win // 4: min(n, (j - 1) * hop + 3 * win // 4)] = True
+                count += 1
+            i = j
+        else:
+            i += 1
+    return mask, count
+
+
+def reduce_breaths(x, db: float, sr: int = SR):
+    """Lower the breaths by ``db`` (20 ms ramps). Returns (y, count)."""
+    import numpy as np
+    mask, count = breath_mask(x, sr)
+    if not count or db <= 0:
+        return x, 0
+    g = np.where(mask, 10 ** (-db / 20), 1.0).astype("float32")
+    k = int(0.02 * sr)
+    g = np.convolve(g, np.ones(k, dtype="float32") / k, mode="same")
+    return (x * g).astype("float32"), count
 
 
 def choose(backend: str, available: List[str], isolator_fast: bool = False) -> str:
@@ -241,13 +314,37 @@ def choose(backend: str, available: List[str], isolator_fast: bool = False) -> s
     raise RuntimeError("no ML voice backend installed — run install-voice.sh (pip install -r requirements-voice.txt)")
 
 
-def process(src: str, dst: str, backend: str = "auto", device: str = "auto", strength: float = 1.0, restore: bool = False) -> Dict[str, Any]:
+def process(src: str, dst: str, backend: str = "auto", device: str = "auto", strength: float = 1.0, restore: bool = False,
+            mix: Optional[float] = None, dereverb: float = 0.0, taps: int = 12, breath_db: float = 0.0) -> Dict[str, Any]:
+    """[WPE dereverb] → [AI (backend 'none' skips it), blended with the dereverbed input by ``mix``] → [breaths]."""
     _hf_cache()
     info = probe()
-    name = choose(backend, info["backends"], info.get("isolator_fast", False))
-    dev = pick_device(device)
     x = read(src)
     t0 = time.time()
+    res: Dict[str, Any] = {"ok": True, "backend": "none", "license": None, "device": "cpu", "gpu": None, "restored": False,
+                           "dereverb": None, "breaths": 0, "audio_seconds": round(len(x) / SR, 2)}
+    if dereverb > 0:
+        if not info.get("dereverb"):
+            raise RuntimeError("WPE dereverb needs nara-wpe (pip install nara-wpe)")
+        x = fit_length(dereverb_wpe(x, dereverb, taps), len(x))
+        res["dereverb"] = LICENSES["dereverb"]
+    y = x
+    if backend != "none":
+        y = _ai(x, backend, device, restore, info, res)
+        if mix is not None:
+            m = float(min(1.0, max(0.0, mix)))
+            y = m * y + (1 - m) * x
+    if breath_db > 0:
+        y, res["breaths"] = reduce_breaths(fit_length(y, len(x)), breath_db)
+    write(dst, fit_length(y, len(x)))
+    res["seconds"] = round(time.time() - t0, 2)
+    return res
+
+
+def _ai(x, backend: str, device: str, restore: bool, info: Dict[str, Any], res: Dict[str, Any]):
+    name = choose(backend, info["backends"], info.get("isolator_fast", False))
+    dev = pick_device(device)
+    strength = 1.0
     try:
         y = RUNNERS[name](x, dev, strength)
     except RuntimeError as e:  # CUDA out of memory (long take on a small card): finish on the CPU instead
@@ -259,13 +356,11 @@ def process(src: str, dst: str, backend: str = "auto", device: str = "auto", str
         else:
             raise
     y = fit_length(y, len(x))
-    restored = False
     if restore and info["restore"]:
         y = fit_length(run_restore(y, dev), len(x))
-        restored = True
-    write(dst, y)
-    return {"ok": True, "backend": name, "license": LICENSES[name], "device": dev, "gpu": info.get("gpu") if dev.startswith("cuda") else None,
-            "restored": restored, "seconds": round(time.time() - t0, 2), "audio_seconds": round(len(x) / SR, 2)}
+        res["restored"] = True
+    res.update({"backend": name, "license": LICENSES[name], "device": dev, "gpu": info.get("gpu") if dev.startswith("cuda") else None})
+    return y
 
 
 def download(backend: str = "auto") -> Dict[str, Any]:
@@ -293,10 +388,14 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("dst", nargs="?")
     ap.add_argument("--probe", action="store_true")
     ap.add_argument("--download", action="store_true")
-    ap.add_argument("--backend", default="auto", choices=("auto", "all") + BACKENDS)
+    ap.add_argument("--backend", default="auto", choices=("auto", "all", "none") + BACKENDS)
     ap.add_argument("--device", default="auto", help="auto | cuda | cuda:1 | cpu")
     ap.add_argument("--strength", type=float, default=1.0)
     ap.add_argument("--restore", action="store_true")
+    ap.add_argument("--mix", type=float, default=None, help="AI output blended with the (dereverbed) input: 0-1")
+    ap.add_argument("--dereverb", type=float, default=0.0, help="WPE dereverb amount 0-1 (0 = off)")
+    ap.add_argument("--taps", type=int, default=12, help="WPE prediction taps (12 dry room, 20 echoey)")
+    ap.add_argument("--breath-db", type=float, default=0.0, help="lower breaths by this many dB (0 = off)")
     a = ap.parse_args(argv)
     try:
         if a.probe:
@@ -306,7 +405,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         else:
             if not (a.src and a.dst):
                 ap.error("src and dst are required")
-            res = process(a.src, a.dst, a.backend, a.device, a.strength, a.restore)
+            res = process(a.src, a.dst, a.backend, a.device, a.strength, a.restore, a.mix, a.dereverb, a.taps, a.breath_db)
     except Exception as e:  # reported as JSON so the caller can fall back to the DSP chain with a clear message
         print(json.dumps({"ok": False, "error": f"{type(e).__name__}: {e}"}))
         return 1

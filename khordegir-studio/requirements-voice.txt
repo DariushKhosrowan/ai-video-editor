@@ -7,6 +7,8 @@ soundfile>=0.12
 huggingface-hub>=0.26
 # ClearerVoice-Studio: MossFormer2_SE_48K (48 kHz denoise, default backend) + MossFormer2_SR_48K (super-resolution)
 clearvoice>=0.1.2
+# WPE dereverberation (echo / room reduction, numpy only, MIT) — Podcast voice v2
+nara-wpe>=0.0.11
 # Optional extra backends (uncomment, or use install-voice.sh --isolator):
 # inworld-voice-isolation>=1.0      # Inworld Voice Isolator v1 (Apache-2.0); [fast] adds the CUDA Mamba kernels
-# deepfilternet>=0.5.6              # DeepFilterNet3 (MIT/Apache-2.0); Python <= 3.11 and torchaudio < 2.6 only
+# (DeepFilterNet3 was removed in v2: no Python 3.12 wheels, breaks on torchaudio >= 2.6)
