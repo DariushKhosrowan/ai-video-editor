@@ -1,0 +1,25 @@
+{
+ "name": "ec_karaoke",
+ "label": "English Convey · karaoke example sentence + Persian translation",
+ "aliases": ["karaoke_sentence", "english_karaoke", "جمله_کارائوکه"],
+ "category": "english-convey",
+ "order": 57,
+ "version": 2,
+ "description": "جملهٔ نمونه کلمه‌به‌کلمه · Each English word lights up exactly when it is spoken in say (else at `pace` words/s), a ball rides over the active word and a progress bar fills; *accent* words keep a marker. Then the Persian translation lands word by word right-to-left on translation_at.",
+ "fields": [
+  {"key": "sentence", "label": "the English example sentence (*accent* the phrase) — quote it in say so it syncs", "type": "textarea", "required": true, "editable": true, "max_len": 90},
+  {"key": "translation_fa", "label": "natural Persian translation (*accent* the matching words)", "type": "textarea", "required": true, "editable": true, "max_len": 90},
+  {"key": "speaker", "label": "speaker label (default: Native speaker)", "type": "text", "editable": true},
+  {"key": "eyebrow", "label": "lesson tag", "type": "text", "editable": true},
+  {"key": "translation_at", "label": "word of say that brings in the translation", "type": "text"},
+  {"key": "pace", "label": "words per second when the sentence is not in say", "type": "number", "min": 1, "max": 5, "default": 2.6},
+  {"key": "image", "label": "dim background photo", "type": "image", "editable": true}
+ ],
+ "example": {
+  "template": "ec_karaoke",
+  "say": "گوش کن: It's so nice to finally meet you in person. یعنی چه خوب که بالاخره حضوری می‌بینمت.",
+  "sentence": "It's so nice to *finally meet you* in person.",
+  "translation_fa": "چه خوب که *بالاخره* حضوری می‌بینمت!",
+  "translation_at": "یعنی"
+ }
+}
