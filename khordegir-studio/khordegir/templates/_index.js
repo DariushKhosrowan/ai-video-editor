@@ -8672,6 +8672,73 @@ window.TEMPLATE_INDEX = [
   }
  },
  {
+  "name": "spotlight_focus",
+  "js": "../templates/spotlight_focus/template.js",
+  "schema": {
+   "name": "spotlight_focus",
+   "label": "Spotlight focus (photo dims + blurs except a spotlight that glides between spots on their words)",
+   "aliases": [
+    "spotlight",
+    "focus_blur",
+    "look_here",
+    "نورافکن"
+   ],
+   "category": "photo",
+   "order": 72,
+   "version": 1,
+   "description": "نورافکن روی عکس · 'Look here': the photo dims and blurs except a sharp spotlight that glides from spot to spot on the narration words; a ring traces each spot, its label chip lands beside it and the camera leans in. Starts fully clear so the cut never opens dark. 1–4 spots, coordinates in % of the frame.",
+   "fields": [
+    {
+     "key": "image",
+     "label": "photo",
+     "type": "image",
+     "required": true
+    },
+    {
+     "key": "spots",
+     "label": "spots [{x, y, r (% of height), label, at}]",
+     "type": "list",
+     "required": true,
+     "max_items": 4
+    },
+    {
+     "key": "dim",
+     "label": "darkness outside the spot (0–0.95)",
+     "type": "number",
+     "min": 0,
+     "max": 0.95
+    },
+    {
+     "key": "title",
+     "label": "title",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "template": "spotlight_focus",
+    "say": "در این آزمایش، همه جواب غلط را انتخاب می‌کنند. اما به این زن نگاه کن. و بعد به چهره‌اش.",
+    "image": "../assets/asch-conformity.jpg",
+    "spots": [
+     {
+      "x": 49,
+      "y": 45,
+      "r": 20,
+      "label": "شرکت‌کنندهٔ واقعی",
+      "at": "زن"
+     },
+     {
+      "x": 48.5,
+      "y": 32,
+      "r": 9,
+      "label": "تردید",
+      "at": "چهره‌اش"
+     }
+    ]
+   }
+  }
+ },
+ {
   "name": "waterfall_chart",
   "js": "../templates/waterfall_chart/template.js",
   "schema": {
@@ -8820,6 +8887,78 @@ window.TEMPLATE_INDEX = [
     "max_val": 100,
     "status_label": "ناحیه پرریسک (بالا)",
     "note": "امتیاز بالای ۷۵ نشان‌دهنده غلبه هیجان کوتاه‌مدت بر ارزیابی منطقی است."
+   }
+  }
+ },
+ {
+  "name": "magnifier_text",
+  "js": "../templates/magnifier_text/template.js",
+  "schema": {
+   "name": "magnifier_text",
+   "label": "Magnifier on text (a lens reads the page and stops on the key phrase, marker sweeps)",
+   "aliases": [
+    "magnifier",
+    "loupe",
+    "fine_print",
+    "ذره‌بین"
+   ],
+   "category": "document",
+   "order": 73,
+   "version": 1,
+   "description": "ذره‌بین روی متن · The fine print: a paper page holds a paragraph, a magnifying glass drifts along the lines as if reading, then on `target_at` glides onto the `target` phrase and holds while a marker sweeps it — in the page and, magnified 2.2×, inside the lens (a real copy of the page, Persian letters joined). Contracts, studies, terms and conditions.",
+   "fields": [
+    {
+     "key": "text",
+     "label": "paragraph",
+     "type": "textarea",
+     "required": true,
+     "editable": true,
+     "max_len": 600
+    },
+    {
+     "key": "target",
+     "label": "exact phrase of the paragraph to stop on",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "target_at",
+     "label": "word of say on which the lens lands",
+     "type": "text"
+    },
+    {
+     "key": "title",
+     "label": "page heading",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "source",
+     "label": "source line",
+     "type": "text"
+    },
+    {
+     "key": "zoom",
+     "label": "lens zoom (1.4–3.2)",
+     "type": "number",
+     "min": 1.4,
+     "max": 3.2
+    },
+    {
+     "key": "image",
+     "label": "desk backdrop",
+     "type": "image"
+    }
+   ],
+   "example": {
+    "template": "magnifier_text",
+    "say": "مقاله را خط به خط خواندیم. یک جمله در وسطش بود که همه از آن رد شده بودند: مردم تقریباً نصف واقعیت را تخمین زدند.",
+    "title": "یافته‌های پژوهش",
+    "text": "در این مطالعه از شرکت‌کنندگان خواسته شد پیش‌بینی کنند برای گرفتن یک پاسخ مثبت باید از چند غریبه درخواست کنند. نتایج نشان داد که شرکت‌کنندگان احتمال موافقت دیگران را تقریباً نصف مقدار واقعی تخمین زدند؛ یعنی در عمل، مردم بسیار بیشتر از آنچه فکر می‌کنیم حاضرند کمک کنند. این الگو در هر سه آزمایش تکرار شد.",
+    "target": "تقریباً نصف مقدار واقعی",
+    "target_at": "نصف",
+    "source": "Flynn & Lake (2008), JPSP 95(1)",
+    "image": "../assets/journal-writing-desk.jpg"
    }
   }
  },

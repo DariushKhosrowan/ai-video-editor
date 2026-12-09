@@ -1,0 +1,63 @@
+{
+ "name": "spotlight_focus",
+ "label": "Spotlight focus (photo dims + blurs except a spotlight that glides between spots on their words)",
+ "aliases": [
+  "spotlight",
+  "focus_blur",
+  "look_here",
+  "نورافکن"
+ ],
+ "category": "photo",
+ "order": 72,
+ "version": 1,
+ "description": "نورافکن روی عکس · 'Look here': the photo dims and blurs except a sharp spotlight that glides from spot to spot on the narration words; a ring traces each spot, its label chip lands beside it and the camera leans in. Starts fully clear so the cut never opens dark. 1–4 spots, coordinates in % of the frame.",
+ "fields": [
+  {
+   "key": "image",
+   "label": "photo",
+   "type": "image",
+   "required": true
+  },
+  {
+   "key": "spots",
+   "label": "spots [{x, y, r (% of height), label, at}]",
+   "type": "list",
+   "required": true,
+   "max_items": 4
+  },
+  {
+   "key": "dim",
+   "label": "darkness outside the spot (0–0.95)",
+   "type": "number",
+   "min": 0,
+   "max": 0.95
+  },
+  {
+   "key": "title",
+   "label": "title",
+   "type": "text",
+   "editable": true
+  }
+ ],
+ "example": {
+  "template": "spotlight_focus",
+  "say": "در این آزمایش، همه جواب غلط را انتخاب می‌کنند. اما به این زن نگاه کن. و بعد به چهره‌اش.",
+  "image": "../assets/asch-conformity.jpg",
+  "spots": [
+   {
+    "x": 49,
+    "y": 45,
+    "r": 20,
+    "label": "شرکت‌کنندهٔ واقعی",
+    "at": "زن"
+   },
+   {
+    "x": 48.5,
+    "y": 32,
+    "r": 9,
+    "label": "تردید",
+    "at": "چهره‌اش"
+   }
+  ]
+ }
+}

@@ -1,0 +1,68 @@
+{
+ "name": "magnifier_text",
+ "label": "Magnifier on text (a lens reads the page and stops on the key phrase, marker sweeps)",
+ "aliases": [
+  "magnifier",
+  "loupe",
+  "fine_print",
+  "ذره‌بین"
+ ],
+ "category": "document",
+ "order": 73,
+ "version": 1,
+ "description": "ذره‌بین روی متن · The fine print: a paper page holds a paragraph, a magnifying glass drifts along the lines as if reading, then on `target_at` glides onto the `target` phrase and holds while a marker sweeps it — in the page and, magnified 2.2×, inside the lens (a real copy of the page, Persian letters joined). Contracts, studies, terms and conditions.",
+ "fields": [
+  {
+   "key": "text",
+   "label": "paragraph",
+   "type": "textarea",
+   "required": true,
+   "editable": true,
+   "max_len": 600
+  },
+  {
+   "key": "target",
+   "label": "exact phrase of the paragraph to stop on",
+   "type": "text",
+   "required": true
+  },
+  {
+   "key": "target_at",
+   "label": "word of say on which the lens lands",
+   "type": "text"
+  },
+  {
+   "key": "title",
+   "label": "page heading",
+   "type": "text",
+   "editable": true
+  },
+  {
+   "key": "citation",
+   "label": "citation line on the page",
+   "type": "text"
+  },
+  {
+   "key": "zoom",
+   "label": "lens zoom (1.4–3.2)",
+   "type": "number",
+   "min": 1.4,
+   "max": 3.2
+  },
+  {
+   "key": "image",
+   "label": "desk backdrop",
+   "type": "image"
+  }
+ ],
+ "example": {
+  "template": "magnifier_text",
+  "say": "مقاله را خط به خط خواندیم. یک جمله در وسطش بود که همه از آن رد شده بودند: مردم تقریباً نصف واقعیت را تخمین زدند.",
+  "title": "یافته‌های پژوهش",
+  "text": "در این مطالعه از شرکت‌کنندگان خواسته شد پیش‌بینی کنند برای گرفتن یک پاسخ مثبت باید از چند غریبه درخواست کنند. نتایج نشان داد که شرکت‌کنندگان احتمال موافقت دیگران را تقریباً نصف مقدار واقعی تخمین زدند؛ یعنی در عمل، مردم بسیار بیشتر از آنچه فکر می‌کنیم حاضرند کمک کنند. این الگو در هر سه آزمایش تکرار شد.",
+  "target": "تقریباً نصف مقدار واقعی",
+  "target_at": "نصف",
+  "image": "../assets/journal-writing-desk.jpg",
+  "citation": "Flynn & Lake (2008), JPSP 95(1)"
+ }
+}
