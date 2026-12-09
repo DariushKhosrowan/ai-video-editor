@@ -207,6 +207,8 @@ def make_server(host: str = "127.0.0.1", port: int = 8766) -> ThreadingHTTPServe
             if p == "/quest/prompt":
                 mp = PKG_DIR.parent / "MASTER-PROMPT.md"
                 return _reply(self, 200, mp.read_bytes(), "text/markdown; charset=utf-8")
+            if p == "/quest/state":  # no project open: the page keeps per-video progress in the browser only
+                return _json(self, {})
             if p.startswith("/quest/"):  # per-video endpoints need `khordegir live <project>`
                 return _json(self, {"ok": False, "error": "open a project with khordegir live"}, 404)
             return self._static(p.lstrip("/"))

@@ -1,68 +1,164 @@
 <!doctype html>
-<html lang="en">
+<html lang="fa" dir="rtl" data-theme="gold">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Creator Quest · Khordegir Studio</title>
+<link rel="icon" href="data:,">
+<title>کوئست سازنده · Creator Quest · Khordegir Studio</title>
+<!-- quest.html is GENERATED from quest.src.html (+ MASTER-PROMPT.md) by `python3 -m khordegir prompt` (images.build_quest_html). Edit the .src file. -->
 <style>
-:root{--bg:#05070b;--panel:#0d121b;--line:#1c2433;--text:#f8fafc;--muted:#94a3b8;--accent:#f5b700;--red:#e0242f;--green:#22c55e;--r:18px}
-*{box-sizing:border-box}html,body{margin:0;background:radial-gradient(1200px 700px at 80% -10%,#1a1405 0%,transparent 60%),radial-gradient(900px 600px at -10% 110%,#0b1a2a 0%,transparent 60%),var(--bg);color:var(--text);font:16px/1.45 Inter,"Segoe UI",system-ui,sans-serif;min-height:100%}
-a{color:var(--accent)}
-.wrap{max-width:1100px;margin:0 auto;padding:22px 18px 90px}
+@font-face{font-family:Vazirmatn;src:url(../fonts/Vazirmatn-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Vazirmatn;src:url(../fonts/Vazirmatn-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Vazirmatn;src:url(../fonts/Vazirmatn-Black.woff2) format("woff2");font-weight:900;font-display:swap}
+:root{--bg:#05070b;--panel:#0d121b;--panel2:#0a0f17;--line:#1c2433;--text:#f8fafc;--muted:#94a3b8;--accent:#f5b700;--accent2:#ffdd66;--glow:rgba(245,183,0,.28);--red:#e0242f;--green:#22c55e;--ice:#7dd3fc;--r:18px;--warm:#1a1405}
+[data-theme=neon]{--accent:#22d3ee;--accent2:#a78bfa;--glow:rgba(34,211,238,.3);--warm:#071a22}
+[data-theme=sunset]{--accent:#fb7185;--accent2:#fbbf24;--glow:rgba(251,113,133,.3);--warm:#22090f}
+[data-theme=mint]{--accent:#34d399;--accent2:#bef264;--glow:rgba(52,211,153,.3);--warm:#06190f}
+[data-theme=ocean]{--accent:#38bdf8;--accent2:#818cf8;--glow:rgba(56,189,248,.3);--warm:#061325}
+[data-theme=rose]{--accent:#f472b6;--accent2:#fda4af;--glow:rgba(244,114,182,.3);--warm:#200a18}
+[data-theme=royal]{--accent:#c084fc;--accent2:#facc15;--glow:rgba(192,132,252,.3);--warm:#150a24}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;background:radial-gradient(1200px 700px at 15% -10%,var(--warm) 0%,transparent 60%),radial-gradient(900px 600px at 110% 110%,#0b1a2a 0%,transparent 60%),var(--bg);color:var(--text);font:15px/1.65 Vazirmatn,Inter,"Segoe UI",Tahoma,system-ui,sans-serif;min-height:100%}
+a{color:var(--accent)}code{font:12px ui-monospace,Menlo,monospace;background:#0a0f17;border:1px solid var(--line);border-radius:6px;padding:1px 5px;direction:ltr;unicode-bidi:isolate}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 18px 90px}
+.en{font-family:Inter,"Segoe UI",sans-serif;direction:ltr;unicode-bidi:isolate}
+.num{font-variant-numeric:tabular-nums}
+/* header + HUD */
 header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
-.brand{font:900 26px/1 Montserrat,Inter,sans-serif;letter-spacing:-.01em}.brand b{color:var(--accent)}
-.brand small{display:block;font:700 11px/1.6 Inter;letter-spacing:.22em;color:var(--muted);margin-top:6px}
-.hud{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:9px 14px;display:flex;gap:8px;align-items:center;font-weight:800;white-space:nowrap}
-.flame{font-size:20px;filter:drop-shadow(0 0 8px #ff7a00)}.flame.off{filter:grayscale(1);opacity:.45}
-.lvl{display:flex;flex-direction:column;gap:6px;min-width:190px}.lvl .bar{height:8px;background:#1b2230;border-radius:9px;overflow:hidden}
-.lvl .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#ffdd66);width:0;transition:width .6s cubic-bezier(.2,.8,.2,1)}
-.lvl span{font:800 12px Inter;letter-spacing:.14em;color:var(--muted)}
-.ring{position:relative;width:62px;height:62px}.ring svg{transform:rotate(-90deg)}.ring b{position:absolute;inset:0;display:grid;place-items:center;font:900 13px Inter;text-align:center;line-height:1.05}
-.ring b small{display:block;font:700 9px Inter;color:var(--muted);letter-spacing:.1em}
+.brand{font:900 28px/1.1 Vazirmatn}.brand b{color:var(--accent)}
+.brand small{display:block;font:700 10px/1.8 Inter;letter-spacing:.28em;color:var(--muted)}
+.hud{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 14px;display:flex;gap:8px;align-items:center;font-weight:700;white-space:nowrap}
+.chip .big{font:900 20px Vazirmatn;color:var(--accent)}
+.flame{font-size:22px;filter:drop-shadow(0 0 10px #ff7a00);display:inline-block;animation:flick 2.4s ease-in-out infinite}.flame.off{filter:grayscale(1);opacity:.45;animation:none}
+@keyframes flick{50%{transform:scale(1.08) rotate(-3deg)}}
+.lvl{display:flex;flex-direction:column;gap:4px;min-width:220px;border-radius:16px}.lvl .bar{height:9px;background:#1b2230;border-radius:9px;overflow:hidden;position:relative}
+.lvl .bar i{display:block;height:100%;background:linear-gradient(270deg,var(--accent),var(--accent2));width:0;transition:width .8s cubic-bezier(.2,.8,.2,1);margin-inline-start:0;box-shadow:0 0 14px var(--glow)}
+.lvl .row1{display:flex;justify-content:space-between;gap:10px;font-size:13px}.lvl .row1 b{color:var(--accent)}.lvl .row2{font-size:11px;color:var(--muted)}
+.ring{position:relative;width:64px;height:64px}.ring svg{transform:rotate(-90deg)}.ring b{position:absolute;inset:0;display:grid;place-items:center;font:900 13px Vazirmatn;text-align:center;line-height:1.05}
+.ring b small{display:block;font:700 9px Vazirmatn;color:var(--muted)}
+/* cards */
 .card{background:linear-gradient(180deg,#101724,#0b1019);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
-.videobar{display:flex;gap:10px;align-items:center;margin:18px 0 12px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;margin-top:16px}
+.col{display:grid;gap:16px;align-content:start}
+.k{font:800 11px Inter;letter-spacing:.22em;color:var(--accent);text-transform:uppercase}
+h2{margin:2px 0 10px;font:900 20px/1.3 Vazirmatn}h3{margin:0;font:800 16px/1.35 Vazirmatn}
+.sec{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:30px 0 10px}.sec h2{margin:0}
+.muted,.note{color:var(--muted);font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 select,input,textarea,button{font:inherit;color:inherit}
-select,input[type=text]{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.btn{background:var(--accent);color:#111;border:0;border-radius:12px;padding:11px 16px;font-weight:900;cursor:pointer;transition:transform .15s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
-.btn:hover{transform:translateY(-1px);box-shadow:0 10px 30px rgba(245,183,0,.25)}.btn:active{transform:scale(.97)}
-.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}.btn.red{background:var(--red);color:#fff}
-.progress{height:12px;background:#151c28;border-radius:9px;overflow:hidden;margin:6px 0 2px}.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--red),#ff5a3c);width:0;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+select,input[type=text],input[type=number],input[type=date]{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+.btn{background:var(--accent);color:#111;border:0;border-radius:12px;padding:10px 16px;font-weight:900;cursor:pointer;transition:transform .15s cubic-bezier(.2,.8,.2,1),box-shadow .2s;text-decoration:none;display:inline-flex;gap:6px;align-items:center}
+.btn:hover{transform:translateY(-1px);box-shadow:0 10px 30px var(--glow)}.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}.btn.red{background:var(--red);color:#fff}.btn.sm{padding:6px 11px;font-size:13px;border-radius:10px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+/* streak card */
+.streak{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;background:linear-gradient(120deg,var(--warm),#0e121a 65%)}
+.streak .bigflame{font-size:54px;line-height:1;filter:drop-shadow(0 0 18px #ff7a00)}
+.streak .count{font:900 38px/1 Vazirmatn}.streak .count small{font-size:15px;color:var(--muted);font-weight:700;margin-inline-start:6px}
+.weeks{display:flex;gap:6px;margin:10px 0 6px;flex-wrap:wrap}
+.wk{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-size:14px;background:#111827;border:1px solid var(--line);color:var(--muted)}
+.wk.done{background:linear-gradient(180deg,var(--accent),var(--accent2));color:#111;border-color:transparent;font-weight:900}
+.wk.frozen{background:#0c2233;border-color:#1e4a66;color:var(--ice)}.wk.pending{border:2px dashed var(--accent);color:var(--accent)}.wk.before{opacity:.35}
+/* quests */
+.quest{display:flex;gap:12px;align-items:center;padding:11px 12px;border-radius:14px;background:var(--panel2);border:1px solid #151d2a;margin-top:8px;transition:background .2s,transform .2s}
+.quest:hover{background:#0f1622}.quest.done{opacity:.6}.quest.done .qt{text-decoration:line-through;text-decoration-color:#4b5568}
+.quest .ic{flex:0 0 34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#151c28;font-size:17px}
+.quest.done .ic{background:var(--green);color:#04120a}
+.quest .qt{flex:1}.quest .qt small{display:block;color:var(--muted);font-size:11.5px}
+.xp{font:800 12px Vazirmatn;color:var(--accent);white-space:nowrap;direction:ltr;unicode-bidi:isolate}
+bdi{unicode-bidi:isolate}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--muted);white-space:nowrap}
+.rest{margin-top:10px;padding:10px 12px;border-radius:12px;background:#0b1d14;border:1px solid #14532d;color:#bbf7d0;font-size:13.5px}
+/* channel */
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font:900 24px/1.2 Vazirmatn}.stat span{font-size:12px;color:var(--muted)}
+.mile{margin-top:8px}.mile .lab{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}.mile .lab b{color:var(--text)}
+.bar{height:10px;background:#151c28;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(270deg,var(--accent),var(--accent2));transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;margin-top:12px}
+.tile{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 10px}.tile b{display:block;font:800 17px Vazirmatn}.tile span{font-size:11.5px;color:var(--muted)}
+.spark{width:100%;height:56px;margin-top:10px;display:block}
+.ins{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:6px}.ins li{padding:8px 10px;border-radius:10px;background:var(--panel2);border-inline-start:3px solid var(--line);font-size:13.5px}
+.ins li.win{border-color:var(--green)}.ins li.tip{border-color:var(--accent)}.ins li.info{border-color:#38bdf8}
+.vids{display:grid;gap:6px;margin-top:10px;max-height:330px;overflow:auto}
+.vid{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 10px;border-radius:10px;background:var(--panel2);font-size:13px}
+.vid .t{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vid .m{color:var(--muted);font-size:12px}
+.vid .ret{grid-column:1/-1;height:4px;background:#151c28;border-radius:4px;overflow:hidden}.vid .ret i{display:block;height:100%;background:var(--green)}
+.setup{margin:10px 0 0;padding-inline-start:20px;font-size:13.5px}.setup li{margin:3px 0}
+.err{color:#fca5a5;font-size:13px}
+/* momentum / celebrate */
+.banner{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;margin-top:16px;border-color:#3a2d00;background:linear-gradient(120deg,var(--warm),#0e121a 60%);position:relative;overflow:hidden}
+.banner .em{font-size:40px}.banner h3{font-size:18px}.banner p{margin:2px 0 0;color:var(--muted)}
+.banner::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.07) 50%,transparent 70%);transform:translateX(-100%);animation:sheen 3.5s ease-in-out infinite}
+@keyframes sheen{60%,100%{transform:translateX(100%)}}
+/* recap */
+.recap{display:grid;gap:14px;background:radial-gradient(500px 200px at 0% 0%,var(--warm),transparent),linear-gradient(180deg,#101724,#0b1019)}
+.recap .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+/* pipeline (per-video plan) */
+.videobar{display:flex;gap:10px;align-items:center;margin:12px 0;flex-wrap:wrap}
+.progress{height:12px;background:#151c28;border-radius:9px;overflow:hidden;margin:6px 0 2px}.progress i{display:block;height:100%;background:linear-gradient(270deg,var(--red),#ff5a3c);width:0;transition:width .7s cubic-bezier(.2,.8,.2,1)}
 .meta{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;font-weight:700}
-.next{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;margin:16px 0;border-color:#3a2d00;background:linear-gradient(120deg,#1b1504,#0e121a 60%)}
-.next .k{font:800 12px Inter;letter-spacing:.2em;color:var(--accent)}.next h2{margin:6px 0 2px;font:900 24px/1.15 Montserrat,Inter}.next p{margin:0;color:var(--muted)}
-.next .btn{font-size:18px;padding:16px 22px}
-.stages{display:grid;gap:12px}
-.stage{padding:0;overflow:hidden}.stage>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:46px 1fr auto;gap:14px;align-items:center;padding:16px 18px}
+.next{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;margin:12px 0}
+.next h3{font-size:20px;margin:4px 0 0}.next p{margin:0;color:var(--muted)}
+.stages{display:grid;gap:10px}
+.stage{padding:0;overflow:hidden}.stage>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:center;padding:14px 16px}
 .stage>summary::-webkit-details-marker{display:none}
-.num{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font:900 18px Montserrat;background:#151c28;border:1px solid var(--line)}
-.stage.done .num{background:var(--green);color:#04120a;border-color:transparent}.stage.cur .num{background:var(--accent);color:#111}
-.stage h3{margin:0;font:800 18px/1.2 Montserrat,Inter}.stage .sub{color:var(--muted);font-size:13px;margin-top:3px}
+.snum{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:900 17px Vazirmatn;background:#151c28;border:1px solid var(--line)}
+.stage.done .snum{background:var(--green);color:#04120a;border-color:transparent}.stage.cur .snum{background:var(--accent);color:#111}
+.stage .sub{color:var(--muted);font-size:13px;margin-top:2px}
 .mini{width:120px}.mini .progress{height:6px}
-.tasks{padding:2px 18px 18px 78px;display:grid;gap:8px}
-.task{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:#0a0f17;border:1px solid #151d2a;cursor:pointer;user-select:none;transition:background .2s}
+.tasks{padding:2px 76px 16px 16px;display:grid;gap:8px}
+.task{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--panel2);border:1px solid #151d2a;cursor:pointer;user-select:none;transition:background .2s}
 .task:hover{background:#0f1622}
 .box{flex:0 0 26px;height:26px;border-radius:8px;border:2px solid #39465c;display:grid;place-items:center;transition:all .25s cubic-bezier(.2,.8,.2,1)}
 .box svg{width:16px;height:16px;stroke:#04120a;stroke-width:3.4;fill:none;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .35s .05s cubic-bezier(.2,.8,.2,1)}
 .task.on .box{background:var(--green);border-color:var(--green);transform:scale(1.08)}.task.on .box svg{stroke-dashoffset:0}
 .task.on .t{color:var(--muted);text-decoration:line-through;text-decoration-color:#4b5568}
-.task .xp{margin-left:auto;font:800 12px Inter;color:var(--accent);white-space:nowrap}
-.tool{margin:4px 0 6px;padding:14px;border-radius:14px;background:#0a0f17;border:1px dashed #2a3548;display:grid;gap:10px}
-textarea{width:100%;min-height:140px;background:#060a10;border:1px solid var(--line);border-radius:12px;padding:12px;font:13px/1.45 ui-monospace,Menlo,monospace}
-pre.prompt{max-height:220px;overflow:auto;background:#060a10;border:1px solid var(--line);border-radius:12px;padding:12px;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;margin:0}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:10px}
-.badge{padding:12px;border-radius:14px;background:#0a0f17;border:1px solid var(--line);text-align:center;filter:grayscale(1);opacity:.4;transition:all .4s}
-.badge.got{filter:none;opacity:1;border-color:#4a3a05;background:linear-gradient(180deg,#1d1606,#0a0f17)}.badge i{font-size:30px;font-style:normal;display:block}.badge b{display:block;font-size:13px;margin-top:4px}.badge small{color:var(--muted);font-size:11px}
-h4{font:800 13px Inter;letter-spacing:.2em;color:var(--muted);margin:26px 0 8px}
-#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);background:#111827;border:1px solid #3a2d00;border-radius:16px;padding:14px 18px;font-weight:800;box-shadow:0 20px 60px rgba(0,0,0,.5);transition:transform .45s cubic-bezier(.2,.9,.2,1.2),opacity .3s;z-index:20;max-width:92vw;opacity:0}
+.task .t{flex:1}.task .xp{margin-inline-start:auto}
+.tool{margin:4px 0 6px;padding:14px;border-radius:14px;background:var(--panel2);border:1px dashed #2a3548;display:grid;gap:10px}
+textarea{width:100%;min-height:140px;background:#060a10;border:1px solid var(--line);border-radius:12px;padding:12px;font:13px/1.45 ui-monospace,Menlo,monospace;direction:ltr}
+pre.prompt{max-height:220px;overflow:auto;background:#060a10;border:1px solid var(--line);border-radius:12px;padding:12px;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;margin:0;direction:ltr;text-align:left}
+.miss{font:12px ui-monospace,monospace;color:#fca5a5;max-height:140px;overflow:auto;direction:ltr;text-align:left;white-space:pre}
+/* achievements + rewards */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.badge{padding:12px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);text-align:center;transition:all .4s;position:relative}
+.badge i{font-size:30px;font-style:normal;display:block;filter:grayscale(1);opacity:.45}.badge b{display:block;font-size:13.5px;margin-top:4px}.badge small{color:var(--muted);font-size:11.5px;display:block;min-height:34px;line-height:1.45}
+.badge .bar{height:5px;margin-top:6px}.badge.got{border-color:color-mix(in srgb,var(--accent) 40%,transparent);background:linear-gradient(180deg,var(--warm),var(--panel2))}.badge.got i{filter:none;opacity:1}
+.badge.got::after{content:"✓";position:absolute;top:8px;inset-inline-end:10px;color:var(--green);font-weight:900}
+.themes{display:flex;gap:8px;flex-wrap:wrap}
+.sw{width:92px;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;text-align:center;font-size:12.5px}
+.sw span{display:block;height:24px;border-radius:8px;margin-bottom:6px}.sw.lock{opacity:.4;cursor:not-allowed}.sw.on{outline:2px solid var(--accent);outline-offset:2px}
+.tips{display:grid;gap:6px;margin-top:10px}.tips div{padding:8px 10px;border-radius:10px;background:var(--panel2);font-size:13.5px;border-inline-start:3px solid var(--accent)}
+.settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.settings label{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
+.settings input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px}
+/* overlays + effects */
+#toast{unicode-bidi:plaintext;position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);background:#111827;border:1px solid color-mix(in srgb,var(--accent) 40%,#111);border-radius:16px;padding:12px 18px;font-weight:800;box-shadow:0 20px 60px rgba(0,0,0,.5);transition:transform .45s cubic-bezier(.2,.9,.2,1.2),opacity .3s;z-index:40;max-width:92vw;opacity:0}
 #toast.show{transform:translate(-50%,0);opacity:1}
-.xpfloat{position:fixed;font:900 22px Montserrat;color:var(--accent);pointer-events:none;z-index:30;animation:up 1.1s cubic-bezier(.2,.8,.2,1) forwards;text-shadow:0 4px 18px rgba(0,0,0,.6)}
+.xpfloat{direction:ltr;position:fixed;font:900 22px Vazirmatn;color:var(--accent);pointer-events:none;z-index:45;animation:up 1.1s cubic-bezier(.2,.8,.2,1) forwards;text-shadow:0 4px 18px rgba(0,0,0,.6)}
 @keyframes up{to{transform:translateY(-70px);opacity:0}}
-canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:25}
-.note{font-size:13px;color:var(--muted)}
-.miss{font:12px ui-monospace,monospace;color:#fca5a5;max-height:140px;overflow:auto}
-@media (max-width:700px){.tasks{padding-left:18px}.next{grid-template-columns:1fr}.mini{display:none}.lvl{min-width:140px}.brand{font-size:22px}}
+canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:50}
+.ov{position:fixed;inset:0;z-index:48;display:grid;place-items:center;background:rgba(2,4,8,.78);backdrop-filter:blur(6px);animation:fade .25s ease-out}
+@keyframes fade{from{opacity:0}}
+.ov .rays{position:absolute;width:150vmax;height:150vmax;background:repeating-conic-gradient(from 0deg,var(--glow) 0 8deg,transparent 8deg 20deg);animation:spin 14s linear infinite;mask:radial-gradient(circle,#000 0,transparent 55%);-webkit-mask:radial-gradient(circle,#000 0,transparent 55%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ov .panel{position:relative;text-align:center;padding:30px 40px;border-radius:26px;background:linear-gradient(180deg,#121a28,#0a0f17);border:1px solid color-mix(in srgb,var(--accent) 45%,#111);box-shadow:0 0 90px var(--glow);animation:pop .7s cubic-bezier(.2,1.4,.3,1) both;max-width:min(520px,92vw)}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.ov .lv{font:900 110px/1 Vazirmatn;background:linear-gradient(180deg,var(--accent2),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 8px 30px var(--glow))}
+.ov .t1{font:900 26px Vazirmatn;margin-top:6px}.ov .t2{color:var(--muted);margin:6px 0 16px}
+.chest{font-size:84px;display:inline-block;animation:shake .9s ease-in-out 2}
+@keyframes shake{20%{transform:rotate(-10deg) scale(1.05)}40%{transform:rotate(9deg)}60%{transform:rotate(-6deg) scale(1.1)}80%{transform:rotate(4deg)}}
+.rar{display:inline-block;font:800 11px Inter;letter-spacing:.2em;padding:2px 10px;border-radius:999px;margin-bottom:8px}
+.rar.common{background:#1e293b;color:#cbd5e1}.rar.rare{background:#0c4a6e;color:#7dd3fc}.rar.epic{background:#4c1d95;color:#e9d5ff}
+dialog{background:#0d121b;color:var(--text);border:1px solid var(--line);border-radius:18px;padding:20px;max-width:min(560px,94vw)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog .f{display:grid;grid-template-columns:1fr 1fr;gap:8px}dialog label{font-size:12.5px;color:var(--muted);display:grid;gap:4px}
+.offline{margin-top:16px;border-color:#3a2d00}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+@media (max-width:640px){.tasks{padding-inline-start:16px}.next,.banner{grid-template-columns:1fr}.mini{display:none}.lvl{min-width:150px}.brand{font-size:22px}.stats3{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:640px){.streak{grid-template-columns:1fr}.streak .bigflame{display:none}.quest{flex-wrap:wrap}.quest .qt{min-width:55%}.wrap{padding:14px 12px 80px}}
+body.nomotion *,body.nomotion *::before,body.nomotion *::after{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -70,37 +166,99 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:25}
 <canvas id="fx"></canvas>
 <div class="wrap">
   <header>
-    <div class="brand">Creator <b>Quest</b><small>KHORDEGIR STUDIO · ONE VIDEO AT A TIME</small></div>
+    <div class="brand">کوئستِ <b>سازنده</b><small>CREATOR QUEST · KHORDEGIR STUDIO</small></div>
     <div class="hud">
-      <div class="chip" title="Daily streak"><span class="flame" id="flame">🔥</span><span id="streak">0</span>&nbsp;day streak</div>
-      <div class="chip lvl"><span id="lvlname">LEVEL 1</span><div class="bar"><i id="xpbar"></i></div><span id="xptxt">0 XP</span></div>
-      <div class="ring" title="Weekly goal"><svg width="62" height="62"><circle cx="31" cy="31" r="26" fill="none" stroke="#1b2230" stroke-width="7"/><circle id="ring" cx="31" cy="31" r="26" fill="none" stroke="#f5b700" stroke-width="7" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="163.4" style="transition:stroke-dashoffset .8s"/></svg><b><span id="wk">0/15</span><small>WEEK</small></b></div>
+      <div class="chip" title="استریک هفتگی (هفته‌های پیاپی با ویدیو) · Weekly upload streak"><span class="flame off" id="hflame">🔥</span><span class="big num" id="hstreak">۰</span>هفته</div>
+      <div class="chip" title="توکن یخ: یک هفته‌ی جاافتاده را خودکار پوشش می‌دهد · Freeze tokens"><span>❄️</span><span class="num" id="hfreeze">۰</span></div>
+      <div class="chip lvl"><div class="row1"><span id="lvlname">سطح ۱</span><b class="num" id="lvlxp">۰ XP</b></div><div class="bar"><i id="xpbar"></i></div><div class="row2" id="xpleft"></div></div>
+      <div class="ring" title="کوئست‌های امروز · Today's quests"><svg width="64" height="64"><circle cx="32" cy="32" r="26" fill="none" stroke="#1b2230" stroke-width="7"/><circle id="ring" cx="32" cy="32" r="26" fill="none" stroke="var(--accent)" stroke-width="7" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="163.4" style="transition:stroke-dashoffset .8s"/></svg><b><span id="ringtxt" class="num">۰/۳</span><small>امروز</small></b></div>
     </div>
   </header>
 
+  <div class="card offline" id="offline" hidden>
+    <h3>حالت آفلاین</h3>
+    <p class="note">این صفحه مستقیم از فایل باز شده. نقشه‌ی ویدیو کار می‌کند؛ برای استریک، کوئست‌ها، دستاوردها و آمار یوتیوب از سرور بازش کن:
+      <code>python3 -m khordegir.creator_api</code> → <code>http://127.0.0.1:8766/quest</code> (یا <code>python3 -m khordegir live videos/&lt;name&gt;</code>).</p>
+  </div>
+
+  <div id="banners"></div>
+
+  <div class="grid" id="game" hidden>
+    <div class="col">
+      <div class="card streak" id="streakCard">
+        <div class="bigflame" id="sflame">🔥</div>
+        <div>
+          <div class="k">استریک هفتگی · WEEKLY STREAK</div>
+          <div class="count num"><span id="scount">۰</span><small>هفته‌ی پیاپی</small></div>
+          <div class="weeks" id="sweeks"></div>
+          <div class="note" id="snote"></div>
+          <div class="row" style="margin-top:8px"><button class="btn sm" id="pubBtn">🚀 ویدیو را منتشر کردم</button><span class="note" id="sbest"></span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="k">امروز · DAILY</div><h2>کوئست‌های امروز</h2>
+        <div id="daily"></div><div id="rest"></div>
+      </div>
+      <div class="card">
+        <div class="k">این هفته · WEEKLY</div><h2>کوئست‌های هفته <span class="tag">هر کدام = یک جعبه‌ی شانسی 🎁</span></h2>
+        <div id="weekly"></div>
+      </div>
+      <div class="card recap" id="recap" hidden></div>
+    </div>
+    <div class="col">
+      <div class="card" id="yt"></div>
+    </div>
+  </div>
+
+
+  <div class="sec"><h2>🗺️ نقشه‌ی ویدیو</h2><span class="note">یک قدم کوچک در هر بار · ONE VIDEO AT A TIME</span></div>
   <div class="videobar">
-    <select id="vsel" aria-label="Video"></select>
-    <button class="btn ghost" id="vnew">+ New video</button>
-    <button class="btn ghost" id="vexport" title="Save quest.json for this video">Export quest.json</button>
-    <label class="btn ghost" style="cursor:pointer">Import<input type="file" id="vimport" accept=".json" hidden></label>
+    <select id="vsel" aria-label="ویدیو"></select>
+    <button class="btn ghost sm" id="vnew">+ ویدیوی تازه</button>
+    <button class="btn ghost sm" id="vexport">خروجی quest.json</button>
+    <label class="btn ghost sm" style="cursor:pointer">ورود<input type="file" id="vimport" accept=".json" hidden></label>
   </div>
   <div class="card">
-    <div class="meta"><span id="vtitle">Video</span><span id="vpct">0%</span></div>
+    <div class="meta"><span id="vtitle">ویدیو</span><span id="vpct" class="num">۰٪</span></div>
     <div class="progress"><i id="vbar"></i></div>
-    <div class="meta"><span id="vstage">Stage 1 of 12</span><span id="vleft"></span></div>
+    <div class="meta"><span id="vstage"></span><span id="vleft"></span></div>
   </div>
-
-  <div class="card next" id="next">
-    <div><div class="k">NEXT TINY STEP</div><h2 id="ntext">…</h2><p id="nsub"></p></div>
-    <button class="btn" id="ndo">Done ✓ <span id="nxp"></span></button>
+  <div class="card next">
+    <div><div class="k">قدم کوچک بعدی · NEXT TINY STEP</div><h3 id="ntext">…</h3><p id="nsub"></p></div>
+    <button class="btn" id="ndo">انجام شد ✓ <span id="nxp"></span></button>
   </div>
-
   <div class="stages" id="stages"></div>
 
-  <h4>BADGES</h4>
+  <div class="sec"><h2>🏅 دستاوردها</h2><span class="note num" id="achCount"></span></div>
   <div class="badges" id="badges"></div>
-  <p class="note" style="margin-top:22px">Progress is saved in this browser. When opened through <code>khordegir live</code> it is also saved to the project's <code>quest.json</code>.</p>
+
+  <div class="sec" id="rewardsSec" hidden><h2>🎁 جایزه‌ها</h2><span class="note">فقط تزئینی؛ بدون پول، بدون خرید · cosmetic only</span></div>
+  <div class="card" id="rewards" hidden>
+    <div class="k">تم‌های استودیو · THEMES</div><div class="themes" id="themes" style="margin-top:8px"></div>
+    <div class="k" style="margin-top:16px">نکته‌های کشف‌شده · TIPS</div><div class="tips" id="tips"></div>
+  </div>
+
+  <div class="sec" id="setSec" hidden><h2>⚙️ تنظیمات</h2><span class="note">انگیزه‌ی سالم: هر وقت خواستی خاموشش کن</span></div>
+  <div class="card" id="settingsCard" hidden><div class="settings" id="settings"></div></div>
+
+  <p class="note" style="margin-top:22px">همه‌چیز روی همین کامپیوتر می‌ماند (<code>.creator/</code> — در git نیست). پیشرفت هر ویدیو در <code>quest.json</code> پروژه هم ذخیره می‌شود.</p>
 </div>
+
+<dialog id="manualDlg"><form method="dialog" id="manualForm">
+  <h3>ورود دستی آمار</h3><p class="note">از YouTube Studio بخوان و اینجا بنویس. خالی = بدون تغییر.</p>
+  <div class="f">
+    <label>مشترک‌ها<input type="number" min="0" name="subs"></label><label>کل بازدیدها<input type="number" min="0" name="views"></label>
+    <label>تعداد ویدیوها<input type="number" min="0" name="videos"></label><label>نام کانال<input type="text" name="title"></label>
+  </div>
+  <h3 style="margin-top:14px">آخرین ویدیو (اختیاری)</h3>
+  <div class="f">
+    <label>عنوان<input type="text" name="vtitle"></label><label>تاریخ انتشار<input type="date" name="vdate"></label>
+    <label>بازدید<input type="number" min="0" name="vviews"></label><label>بازدید ۴۸ ساعت اول<input type="number" min="0" name="v48"></label>
+    <label>میانگین درصد تماشا<input type="number" min="0" max="100" step="0.1" name="vpct"></label><label>لایک<input type="number" min="0" name="vlikes"></label>
+  </div>
+  <div class="row" style="margin-top:14px"><button class="btn" value="save">ذخیره</button><button class="btn ghost" value="cancel">انصراف</button></div>
+</form></dialog>
+<input type="file" id="csvFile" accept=".csv,text/csv" hidden>
 <div id="toast"></div>
 <script type="text/plain" id="master-prompt"># Khordegir Studio — Master Prompt · style `viral-v2` v2.0.0 (paste into Google AI Studio / Gemini / any LLM)
 
@@ -410,125 +568,299 @@ remove beats, use only the components and fields of the style. Errors (slide num
 (() => {
 "use strict";
 const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fa = (n, d = 0) => (n == null || n === "" || isNaN(n)) ? "—" : Number(n).toLocaleString("fa-IR", { maximumFractionDigits: d });
+const short = (n) => n == null ? "—" : n >= 1e6 ? fa(n / 1e6, 1) + " میلیون" : n >= 1e4 ? fa(n / 1e3, 1) + " هزار" : fa(n);
 const served = /^https?:/.test(location.protocol);
-let SERVER_VIDEO = null; let lastMsg = "";
+const xpT = (n, plus) => `<bdi dir="ltr">${plus ? "+" : ""}${fa(n)} XP</bdi>`;
+const fdate = (iso, long) => { if (!iso) return ""; const d = new Date(String(iso).slice(0, 10) + "T12:00:00"); if (isNaN(d)) return esc(iso);
+  try { return d.toLocaleDateString("fa-IR", long ? { year: "numeric", month: "long", day: "numeric" } : { month: "long", day: "numeric" }); } catch (_) { return esc(iso); } };
+let SERVER_VIDEO = null; let lastMsg = ""; let CQ = null; let creatorOn = false;
+
+/* ======================================================= per-video plan (12 stages) */
 const STAGES = [
-  {id:"topic", name:"Topic idea", sub:"Pick the one question your video answers", tasks:[
-    ["Write 3 topic ideas in one line each", 10], ["Circle the one you'd click yourself", 10], ["Say it as a question: \"Why does…?\"", 15]]},
-  {id:"package", name:"Generate your package in AI Studio", sub:"Free: Gemini writes titles, script, image prompts, SEO", tool:"package", tasks:[
-    ["Copy the master prompt", 10], ["Open AI Studio and fill in TOPIC / AUDIENCE / VOICE", 15], ["Paste Gemini's answer back here and Ingest", 40]]},
-  {id:"hook", name:"Hook & title", sub:"Win the first 15 seconds", tasks:[
-    ["Pick the best of the 5 titles (≤ 60 chars)", 15], ["Read the hook out loud — cut any slow word", 20], ["Check: does beat 5 land the question?", 15]]},
-  {id:"thumb", name:"Thumbnail", sub:"One face, one tension, ≤ 4 words", tasks:[
-    ["Generate the thumbnail image from its prompt", 20], ["Add the 2–4 word text, max contrast", 15], ["Phone test: readable at thumb size?", 15]]},
-  {id:"script", name:"Script", sub:"Every beat = one visual change", tasks:[
-    ["Read the whole script once, out loud", 25], ["Fix any beat over 30 words", 15], ["Run lint: python3 -m khordegir lint videos/<name>", 20]]},
-  {id:"images", name:"Images", sub:"Exact filenames → auto-placed at 1920×1080", tool:"images", tasks:[
-    ["Generate the first 5 images (16:9)", 20], ["Save them with the exact names into drop/", 15], ["Run: python3 -m khordegir images videos/<name>", 20], ["All images placed ✓", 30]]},
-  {id:"build", name:"Build in studio", sub:"See every beat before you record", tasks:[
-    ["Run stills: python3 -m khordegir stills videos/<name>", 20], ["Fix any beat that reads like a slide", 25], ["Preview 60 s: khordegir reel --from 1 --to 12", 20]]},
-  {id:"record", name:"Record (live prompter)", sub:"khordegir live → OBS stage + prompter", tasks:[
-    ["Start: python3 -m khordegir live videos/<name>", 10], ["Add the stage URL to OBS (Browser Source 1920×1080)", 15], ["Open the prompter on your phone", 10], ["Record chapter 1", 30], ["Record the rest", 40]]},
-  {id:"edit", name:"Edit / render", sub:"Voice + picture + sound cues", tasks:[
-    ["Lay the voice track", 20], ["Add the cues from sound_cues.txt", 20], ["Watch it once at 1.25× — cut dead air", 25]]},
-  {id:"upload", name:"Upload & SEO", sub:"Description, chapters, tags from your package", tasks:[
-    ["Upload the video + thumbnail", 20], ["Paste description with chapters", 15], ["Paste tags + set the end screen", 15]]},
-  {id:"publish", name:"Publish", sub:"Ship it", tasks:[
-    ["Schedule or publish", 40], ["Post the pinned comment", 15]]},
-  {id:"community", name:"Community & Shorts", sub:"Keep the video working for you", tasks:[
-    ["Reply to the first 10 comments", 20], ["Cut Short #1 from the package", 25], ["Cut Short #2", 20], ["Post a community poll", 15]]},
+  {id:"topic", name:"ایده‌ی موضوع", sub:"سؤالی که ویدیو جوابش را می‌دهد", tasks:[["۳ ایده‌ی موضوع، هر کدام در یک خط", 10], ["ایده‌ای را که خودت رویش کلیک می‌کردی انتخاب کن", 10], ["به شکل سؤال بنویسش: «چرا…؟»", 15]]},
+  {id:"package", name:"ساخت پکیج در AI Studio", sub:"رایگان: Gemini عنوان، فیلم‌نامه، پرامپت تصویر و سئو را می‌نویسد", tool:"package", tasks:[["پرامپت اصلی را کپی کن", 10], ["AI Studio را باز کن و TOPIC / AUDIENCE / VOICE را پر کن", 15], ["جواب Gemini را اینجا بچسبان و Ingest بزن", 40]]},
+  {id:"hook", name:"قلاب و عنوان", sub:"۱۵ ثانیه‌ی اول را ببر", tasks:[["بهترین از ۵ عنوان (≤ ۶۰ کاراکتر)", 15], ["قلاب را بلند بخوان؛ هر کلمه‌ی کند را حذف کن", 20], ["چک کن: بیت ۵ سؤال را جا می‌اندازد؟", 15]]},
+  {id:"thumb", name:"تامبنیل", sub:"یک چهره، یک تنش، حداکثر ۴ کلمه", tasks:[["تصویر تامبنیل را از پرامپتش بساز", 20], ["متن ۲ تا ۴ کلمه‌ای با کنتراست بالا", 15], ["تست گوشی: در اندازه‌ی کوچک خواناست؟", 15]]},
+  {id:"script", name:"فیلم‌نامه", sub:"هر بیت = یک تغییر تصویری", tasks:[["کل فیلم‌نامه را یک بار بلند بخوان", 25], ["هر بیت بالای ۳۰ کلمه را کوتاه کن", 15], ["lint بزن: python3 -m khordegir lint videos/<name>", 20]]},
+  {id:"images", name:"تصاویر", sub:"نام دقیق → خودکار در ۱۹۲۰×۱۰۸۰", tool:"images", tasks:[["۵ تصویر اول را بساز (۱۶:۹)", 20], ["با همان نام دقیق در پوشه‌ی drop/ ذخیره کن", 15], ["اجرا: python3 -m khordegir images videos/<name>", 20], ["همه‌ی تصاویر سر جایشان ✓", 30]]},
+  {id:"build", name:"ساخت در استودیو", sub:"قبل از ضبط هر بیت را ببین", tasks:[["stills: python3 -m khordegir stills videos/<name>", 20], ["هر بیتی را که شبیه اسلاید است درست کن", 25], ["پیش‌نمایش ۶۰ ثانیه: khordegir reel --from 1 --to 12", 20]]},
+  {id:"record", name:"ضبط (پرامپتر زنده)", sub:"khordegir live → استودیو + پرامپتر", tasks:[["شروع: python3 -m khordegir live videos/<name>", 10], ["آدرس stage را در OBS بگذار (Browser Source 1920×1080)", 15], ["پرامپتر را روی گوشی باز کن", 10], ["فصل ۱ را ضبط کن", 30], ["بقیه را ضبط کن", 40]]},
+  {id:"edit", name:"تدوین / رندر", sub:"صدا + تصویر + افکت صوتی", tasks:[["ترک صدا را بچین", 20], ["افکت‌ها را از sound_cues.txt اضافه کن", 20], ["یک بار با سرعت ۱.۲۵× ببین؛ سکوت‌های مرده را ببُر", 25]]},
+  {id:"upload", name:"آپلود و سئو", sub:"توضیحات، فصل‌ها، تگ‌ها از پکیج", tasks:[["ویدیو + تامبنیل را آپلود کن", 20], ["توضیحات را با فصل‌ها بچسبان", 15], ["تگ‌ها + end screen", 15]]},
+  {id:"publish", name:"انتشار", sub:"بفرستش بیرون", tasks:[["زمان‌بندی یا انتشار", 40], ["کامنت سنجاق‌شده را بگذار", 15]]},
+  {id:"community", name:"کامیونیتی و شورتس", sub:"بگذار ویدیو برایت کار کند", tasks:[["به ۱۰ کامنت اول جواب بده", 20], ["شورتس ۱ را از پکیج ببُر", 25], ["شورتس ۲", 20], ["یک نظرسنجی کامیونیتی بگذار", 15]]},
 ];
-const BADGES = [
-  ["first", "🌱", "First step", "Complete any task", (s) => s.total >= 1],
-  ["streak3", "🔥", "On fire", "3-day streak", (s) => s.streak >= 3],
-  ["streak7", "☄️", "Unstoppable", "7-day streak", (s) => s.streak >= 7],
-  ["package", "🧠", "Package ready", "Ingest an AI Studio package", (s) => s.stageDone("package")],
-  ["hook", "🪝", "Hook smith", "Finish Hook & title", (s) => s.stageDone("hook")],
-  ["half", "⛰️", "Halfway", "50% of a video", (s) => s.pct >= 50],
-  ["images", "🖼️", "Gallery", "All images placed", (s) => s.stageDone("images")],
-  ["record", "🎙️", "On air", "Finish recording", (s) => s.stageDone("record")],
-  ["publish", "🚀", "Published", "Publish a video", (s) => s.stageDone("publish")],
-  ["lucky", "🍀", "Lucky", "Get a surprise drop", (s) => s.lucky > 0],
-  ["week", "🏆", "Weekly hero", "Hit the weekly goal", (s) => s.week >= s.goal],
-  ["two", "🎬", "Series", "Publish 2 videos", (s) => s.published >= 2],
-];
-const LEVELS = ["Rookie", "Storyteller", "Editor", "Director", "Showrunner", "Studio Boss", "Legend"];
 const KEY = "khordegir.quest.v1";
-const today = () => new Date().toISOString().slice(0, 10);
-const weekId = () => { const d = new Date(); const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return t.getUTCFullYear() + "-W" + Math.ceil(((t - y) / 864e5 + 1) / 7); };
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (_) { S = null; }
-if (!S) S = { xp: 0, days: [], videos: { "my-first-video": { title: "My first video", done: [] } }, cur: "my-first-video", badges: [], lucky: 0, week: { id: weekId(), n: 0 }, goal: 15 };
-const save = () => { localStorage.setItem(KEY, JSON.stringify(S)); if (served && S.cur === SERVER_VIDEO) fetch("/quest/state", { method: "POST", body: JSON.stringify({ video: S.cur, ...S.videos[S.cur] }) }).catch(() => {}); };
+if (!S || !S.videos) S = { xp: 0, days: [], videos: { "my-first-video": { title: "اولین ویدیوی من", done: [] } }, cur: "my-first-video", badges: [], lucky: 0 };
+if (!S.videos[S.cur]) S.cur = Object.keys(S.videos)[0];
+const saveLocal = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} };
+const save = () => { saveLocal(); if (served && S.cur === SERVER_VIDEO) fetch("/quest/state", { method: "POST", body: JSON.stringify({ video: S.cur, ...S.videos[S.cur] }) }).catch(() => {}); };
 const V = () => S.videos[S.cur];
 const allTasks = () => STAGES.flatMap((st) => st.tasks.map((t, i) => ({ st, i, key: st.id + ":" + i, text: t[0], xp: t[1] })));
 const isDone = (k) => V().done.includes(k);
 const stageDone = (id) => STAGES.find((s) => s.id === id).tasks.every((_, i) => isDone(id + ":" + i));
-function streak() { const set = new Set(S.days); let n = 0; const d = new Date(); if (!set.has(today())) d.setDate(d.getDate() - 1); for (;;) { const k = d.toISOString().slice(0, 10); if (!set.has(k)) break; n += 1; d.setDate(d.getDate() - 1); } return n; }
-function level(xp) { let need = 100, l = 0, base = 0; while (xp >= base + need) { base += need; l += 1; need = Math.round(need * 1.35); } return { l, into: xp - base, need }; }
-const stats = () => { const T = allTasks(); const d = T.filter((t) => isDone(t.key)).length; return { total: Object.values(S.videos).reduce((a, v) => a + v.done.length, 0), streak: streak(), pct: Math.round(100 * d / T.length), lucky: S.lucky, week: S.week.n, goal: S.goal, stageDone, published: Object.values(S.videos).filter((v) => v.done.includes("publish:0")).length }; };
+const pct = () => { const T = allTasks(); return Math.round(100 * T.filter((t) => isDone(t.key)).length / T.length); };
 
-/* ---------- sound + confetti (no assets) */
+/* ======================================================= sound + confetti + toasts (no assets) */
 let AC = null;
-function ding(big) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime; (big ? [523.25, 659.25, 783.99, 1046.5] : [659.25, 987.77]).forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = "triangle"; o.frequency.value = f; g.gain.setValueAtTime(0, t + i * 0.07); g.gain.linearRampToValueAtTime(0.16, t + i * 0.07 + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.07 + 0.45); o.connect(g).connect(AC.destination); o.start(t + i * 0.07); o.stop(t + i * 0.07 + 0.5); }); } catch (_) {} }
+const prefs = () => (CQ && CQ.view.settings) || { sound: true, motion: true };
+function tone(freqs, step = 0.07, len = 0.45, vol = 0.15, type = "triangle") {
+  if (!prefs().sound) return;
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime;
+    freqs.forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; const s = t + i * step;
+      g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(vol, s + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, s + len); o.connect(g).connect(AC.destination); o.start(s); o.stop(s + len + 0.05); });
+  } catch (_) {}
+}
+const SND = { tick: () => tone([659.25, 987.77], 0.06, 0.3, 0.12), quest: () => tone([523.25, 659.25, 783.99], 0.07, 0.45),
+  level: () => { tone([392, 523.25, 659.25, 783.99, 1046.5], 0.09, 0.7, 0.16); setTimeout(() => tone([1046.5, 1318.5, 1568], 0.05, 0.9, 0.1, "sine"), 520); },
+  loot: () => tone([880, 1174.7, 1396.9, 1760], 0.05, 0.5, 0.11, "sine"), badge: () => tone([587.3, 880, 1174.7], 0.08, 0.6, 0.14) };
 const cv = $("#fx"), cx = cv.getContext("2d"); let parts = [];
 function resize() { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; }
 addEventListener("resize", resize); resize();
-function confetti(x, y, n) { const C = ["#f5b700", "#e0242f", "#22c55e", "#38bdf8", "#f8fafc"]; for (let i = 0; i < n; i += 1) { const a = Math.random() * Math.PI * 2, v = 4 + Math.random() * 9; parts.push({ x: x * devicePixelRatio, y: y * devicePixelRatio, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 7, r: Math.random() * 6, c: C[i % C.length], s: 5 + Math.random() * 7, life: 70 + Math.random() * 40 }); } if (parts.length === n) requestAnimationFrame(tick); }
+function confetti(x, y, n) { if (!prefs().motion || matchMedia("(prefers-reduced-motion: reduce)").matches) return; const C = [getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#f5b700", "#e0242f", "#22c55e", "#38bdf8", "#f8fafc"];
+  const start = !parts.length; for (let i = 0; i < n; i += 1) { const a = Math.random() * Math.PI * 2, v = 4 + Math.random() * 9; parts.push({ x: x * devicePixelRatio, y: y * devicePixelRatio, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 7, r: Math.random() * 6, c: C[i % C.length], s: 5 + Math.random() * 7, life: 70 + Math.random() * 40 }); } if (start) requestAnimationFrame(tick); }
 function tick() { cx.clearRect(0, 0, cv.width, cv.height); parts = parts.filter((p) => p.life > 0); parts.forEach((p) => { p.vy += 0.32; p.vx *= 0.985; p.x += p.vx * devicePixelRatio; p.y += p.vy * devicePixelRatio; p.r += 0.15; p.life -= 1; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.globalAlpha = Math.min(1, p.life / 30); cx.fillStyle = p.c; cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); cx.restore(); }); if (parts.length) requestAnimationFrame(tick); else cx.clearRect(0, 0, cv.width, cv.height); }
-function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 2600); }
+const toastQ = []; let toastBusy = false;
+function toast(msg) { toastQ.push(msg); if (!toastBusy) nextToast(); }
+function nextToast() { const m = toastQ.shift(); const t = $("#toast"); if (m == null) { toastBusy = false; return; } toastBusy = true; t.textContent = m; t.classList.add("show"); setTimeout(() => { t.classList.remove("show"); setTimeout(nextToast, 350); }, 2500); }
 function floatXP(x, y, txt) { const e = document.createElement("div"); e.className = "xpfloat"; e.textContent = txt; e.style.left = (x - 20) + "px"; e.style.top = (y - 20) + "px"; document.body.appendChild(e); setTimeout(() => e.remove(), 1200); }
+function overlay(html, ms) { return new Promise((res) => { const o = document.createElement("div"); o.className = "ov"; o.innerHTML = `<div class="rays"></div><div class="panel">${html}<div><button class="btn">ادامه</button></div></div>`; document.body.appendChild(o);
+  const close = () => { if (!o.isConnected) return; o.remove(); res(); }; o.onclick = (e) => { if (e.target === o || e.target.tagName === "BUTTON") close(); }; if (ms) setTimeout(close, ms); }); }
 
-const LUCK = ["Lucky drop! The algorithm smiles.", "Bonus! Momentum is a superpower.", "Critical hit! Future-you says thanks.", "Surprise XP — keep the streak warm.", "Rare drop: Creator's focus."];
+/* ======================================================= creator API */
+async function api(path, body, raw) {
+  const opt = body === undefined && raw === undefined ? {} : { method: "POST", headers: { "Content-Type": raw ? "text/csv" : "application/json" }, body: raw !== undefined ? raw : JSON.stringify(body) };
+  const r = await fetch(path, opt); const j = await r.json().catch(() => ({ ok: false, error: "HTTP " + r.status }));
+  if (!r.ok || j.ok === false) throw new Error(j.error || ("HTTP " + r.status));
+  return j;
+}
+function take(j, ev) { if (j.view) CQ = { view: j.view, stats: j.stats || (CQ && CQ.stats) || {}, yt: j.yt || (CQ && CQ.yt) || {} }; renderCreator(); if (j.effects && j.effects.length) play(j.effects, ev); }
+async function act(body, ev) { if (!creatorOn) return null; try { const j = await api("/creator/action", body); take(j, ev); return j; } catch (e) { toast("✗ " + e.message); return null; } }
+async function loadCreator(force) {
+  if (!served) return;
+  try { const j = await api("/creator/state" + (force ? "?force=1" : "")); creatorOn = true; take(j); }
+  catch (e) { creatorOn = false; $("#offline").hidden = false; $("#offline h3").textContent = "سرور کوئست در دسترس نیست"; }
+}
+
+/* ---------- effects: XP floats, quest toasts, loot chest, achievements, level-up, personal best */
+async function play(effects, ev) {
+  const r = ev && ev.currentTarget && ev.currentTarget.getBoundingClientRect ? ev.currentTarget.getBoundingClientRect() : null;
+  const x = r ? r.left + r.width / 2 : innerWidth / 2, y = r ? r.top + r.height / 2 : innerHeight / 3;
+  const xp = effects.filter((e) => e.type === "xp").reduce((a, e) => a + e.amount, 0);
+  if (xp) { floatXP(x, y, "+" + fa(xp) + " XP"); confetti(x, y, 30); SND.tick(); }
+  for (const e of effects) {
+    if (e.type === "quest") { toast((e.scope === "weekly" ? "🏆 کوئست هفته: " : "✅ کوئست: ") + e.fa); SND.quest(); confetti(x, y, 60); }
+    else if (e.type === "stage") toast("✅ مرحله تمام شد: " + e.name);
+    else if (e.type === "rest") toast("🌙 " + e.fa);
+    else if (e.type === "achievement") { toast(`${e.icon} دستاورد تازه: ${e.fa}` + (e.xp ? ` (+${fa(e.xp)} XP)` : "")); SND.badge(); confetti(innerWidth / 2, innerHeight * 0.25, 110); }
+    else if (e.type === "momentum_bonus") toast("🚀 جایزه‌ی شتاب: ویدیوی بعدی شروع شد!");
+    else if (e.type === "streak" && e.best) toast(`🔥 ${fa(e.weeks)} هفته پشت‌سرهم — رکورد خودت!`);
+  }
+  const pub = effects.find((e) => e.type === "publish");
+  if (pub) { SND.level(); confetti(innerWidth / 2, innerHeight * 0.4, 220); await overlay(`<div style="font-size:72px">🚀</div><div class="t1">منتشر شد!</div><div class="t2">${esc(pub.title || "ویدیوی تازه")} · +۱۵۰ XP<br>یک قدم دیگر روی استریک هفتگی.</div>`, 4200); }
+  for (const e of effects.filter((e) => e.type === "loot")) await openLoot(e);
+  const lv = effects.filter((e) => e.type === "levelup").pop();
+  if (lv) { SND.level(); confetti(innerWidth / 2, innerHeight * 0.45, 260); await overlay(`<div class="k">LEVEL UP · سطح بالاتر</div><div class="lv num">${fa(lv.level)}</div><div class="t1">${esc(lv.name_fa)}</div><div class="t2 en">${esc(lv.name_en)}</div>`, 4200); }
+  for (const e of effects.filter((e) => e.type === "pb")) { SND.badge(); confetti(innerWidth / 2, innerHeight * 0.3, 180); await overlay(`<div style="font-size:70px">🏅</div><div class="k">PERSONAL BEST · رکورد شخصی</div><div class="t1">${esc(e.fa)}</div><div class="t2"><b class="num" style="font-size:30px;color:var(--accent)">${fa(e.value, 1)}</b> — قبلی: ${fa(e.prev, 1)}<br>${esc(e.title || "")}</div>`, 5000); }
+}
+function openLoot(e) {
+  return new Promise((res) => {
+    const o = document.createElement("div"); o.className = "ov";
+    o.innerHTML = `<div class="rays"></div><div class="panel"><div class="k">SURPRISE DROP · جعبه‌ی شانسی</div><div class="chest">🎁</div><div class="t2">بازش کن!</div><button class="btn">باز کن</button></div>`;
+    document.body.appendChild(o);
+    const open = () => {
+      SND.loot(); confetti(innerWidth / 2, innerHeight / 2, 140);
+      const what = e.kind === "theme" ? `<div style="font-size:54px">🎨</div><div class="t1">تم تازه: ${esc(e.fa)}</div><div class="t2">از بخش «جایزه‌ها» فعالش کن.</div>`
+        : e.kind === "tip" ? `<div style="font-size:54px">💡</div><div class="t1">نکته‌ی سازنده</div><div class="t2" style="font-size:17px;color:var(--text)">${esc(e.fa)}</div>`
+        : `<div style="font-size:54px">✨</div><div class="t1">+${fa(e.amount)} XP جایزه</div><div class="t2">شانس با تو بود.</div>`;
+      $(".panel", o).innerHTML = `<span class="rar ${esc(e.rarity)}">${esc(String(e.rarity).toUpperCase())}</span>${what}<button class="btn">برداشتم</button>`;
+      $(".panel button", o).onclick = () => { o.remove(); res(); };
+    };
+    $(".panel button", o).onclick = open; setTimeout(() => { if ($(".chest", o)) open(); }, 2600);
+  });
+}
+
+/* ======================================================= creator rendering */
+const QI = { idea3: "💡", script100: "✍️", hook: "🪝", record1: "🎙️", edit10: "✂️", thumb: "🖼️", images5: "🎨", reply5: "💬", titles: "🏷️", stats: "📈", watch: "🔍",
+  publish: "🚀", daily4: "📅", short: "📱", reply20: "💬", stages3: "🗺️", beat48: "⚡", community: "📣" };
+function questRow(q, scope) {
+  const d = document.createElement("div"); d.className = "quest" + (q.done ? " done" : "");
+  d.innerHTML = `<div class="ic">${q.done ? "✓" : (QI[q.id] || "⭐")}</div><div class="qt">${esc(q.fa)}<small class="en">${esc(q.en)}</small></div>${q.auto && !q.done ? '<span class="tag">خودکار</span>' : ""}<span class="xp num">+${fa(q.xp)} XP</span>`;
+  if (!q.done && !q.auto) { const b = document.createElement("button"); b.className = "btn sm"; b.textContent = "انجام دادم"; b.onclick = (ev) => act({ type: "quest", scope, id: q.id }, { currentTarget: b }); d.appendChild(b); }
+  return d;
+}
+function renderCreator() {
+  if (!CQ) return; const v = CQ.view; $("#game").hidden = false; ["#rewardsSec", "#rewards", "#setSec", "#settingsCard"].forEach((s) => { $(s).hidden = false; });
+  document.documentElement.dataset.theme = v.settings.theme || "gold"; document.body.classList.toggle("nomotion", !v.settings.motion);
+  // HUD
+  const L = v.level, st = v.streak;
+  $("#lvlname").textContent = `سطح ${fa(L.level)} · ${L.name_fa}`; $("#lvlxp").innerHTML = xpT(v.xp);
+  $("#xpbar").style.width = L.pct + "%"; $("#xpleft").innerHTML = `${xpT(L.need - L.into)} تا سطح ${fa(L.level + 1)}`;
+  $("#hstreak").textContent = fa(st.current); $("#hflame").classList.toggle("off", !st.this_week_done); $("#hfreeze").textContent = fa(st.freezes);
+  const dn = v.daily.filter((q) => q.done).length; $("#ringtxt").textContent = `${fa(dn)}/${fa(v.daily.length)}`; $("#ring").style.strokeDashoffset = (163.4 * (1 - dn / Math.max(1, v.daily.length))).toFixed(1);
+  // streak card
+  $("#scount").textContent = fa(st.current); $("#sflame").style.filter = st.current ? "" : "grayscale(1)";
+  const WL = { done: "✓", frozen: "❄", missed: "·", pending: "", before: "" };
+  $("#sweeks").innerHTML = st.weeks.map((w) => `<div class="wk ${w.status}" title="${fdate(w.week, true)} · ${fa(w.uploads)} ویدیو">${w.status === "pending" ? (st.this_week_done ? "✓" : fa(st.days_left + 1)) : WL[w.status]}</div>`).join("");
+  $("#snote").textContent = st.this_week_done ? `این هفته ثبت شد (${fa(st.this_week)}/${fa(st.goal)}). عالی! استریک امن است.`
+    : st.current ? `این هفته: ${fa(st.this_week)}/${fa(st.goal)} — ${fa(st.days_left + 1)} روز وقت داری. اگر نشد، توکن یخ ❄️ (${fa(st.freezes)}) هوایت را دارد.`
+    : "استریک تازه با ویدیوی بعدی‌ات شروع می‌شود. یک قدم کوچک کافی است.";
+  $("#sbest").textContent = st.best ? `بهترین: ${fa(st.best)} هفته` : "";
+  $("#daily").innerHTML = ""; v.daily.forEach((q) => $("#daily").appendChild(questRow(q, "daily")));
+  $("#rest").innerHTML = v.daily_all_done ? '<div class="rest">🌙 کوئست‌های امروز تمام شد. بقیه‌ی روز مال خودت — استراحت هم بخشی از کار است.</div>' : "";
+  $("#weekly").innerHTML = ""; v.weekly.forEach((q) => $("#weekly").appendChild(questRow(q, "weekly")));
+  renderBanners(); renderYT(); renderRecap(); renderAchievements(); renderRewards(); renderSettings();
+}
+function renderBanners() {
+  const v = CQ.view, box = $("#banners"); box.innerHTML = "";
+  if (v.momentum) {
+    const b = document.createElement("div"); b.className = "card banner";
+    b.innerHTML = `<div class="em">🚀</div><div><div class="k">MOMENTUM · شتاب</div><h3>«${esc(v.momentum.title || "ویدیوی تازه")}» منتشر شد! ذهنت هنوز گرم است.</h3><p>همین حالا ایده‌ی ویدیوی بعدی را بنویس${v.momentum.bonus_open ? " — تا ۴۸ ساعت <b style=\"color:var(--accent)\"><bdi dir=\"ltr\">+۳۰ XP</bdi></b> جایزه‌ی شتاب" : ""}.</p></div><div class="row"><button class="btn" data-go>شروع ویدیوی بعدی</button><button class="btn ghost sm" data-later>بعداً</button></div>`;
+    $("[data-go]", b).onclick = async (ev) => { const t = prompt("عنوان کاری ویدیوی بعدی؟"); if (!t) return; newVideo(t); await act({ type: "start_next" }, { currentTarget: ev.currentTarget }); };
+    $("[data-later]", b).onclick = () => act({ type: "dismiss", what: "momentum" });
+    box.appendChild(b);
+  }
+  if (v.celebrations && v.celebrations.length) {
+    const c = v.celebrations[v.celebrations.length - 1]; const b = document.createElement("div"); b.className = "card banner";
+    b.innerHTML = `<div class="em">🏅</div><div><div class="k">PERSONAL BEST · رکورد شخصی</div><h3>${esc(c.fa)}: <span class="num" style="color:var(--accent)">${fa(c.value, 1)}</span></h3><p>${esc(c.title || "")} — رکورد قبلی ${fa(c.prev, 1)}</p></div><button class="btn ghost sm">👏 دیدم</button>`;
+    $("button", b).onclick = () => act({ type: "dismiss", what: "celebrations" }); box.appendChild(b);
+  }
+}
+function ago(ts) { if (!ts) return ""; const m = Math.round((Date.now() / 1000 - ts) / 60); return m < 1 ? "همین الان" : m < 60 ? `${fa(m)} دقیقه پیش` : `${fa(Math.round(m / 60))} ساعت پیش`; }
+function spark(daily) {
+  if (!daily || daily.length < 2) return ""; const vals = daily.map((d) => d.views || 0), mx = Math.max(1, ...vals), W = 300, H = 56;
+  const pts = vals.map((v, i) => [W - (i / (vals.length - 1)) * W, H - 4 - (v / mx) * (H - 10)]); // RTL: newest on the left
+  const path = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".35"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs><path d="${path} L0 ${H} L${W} ${H} Z" fill="url(#sg)"/><path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function renderYT() {
+  const el = $("#yt"), s = CQ.stats || {}, y = CQ.yt || {}, v = CQ.view, ch = s.channel || {};
+  const has = s.source && s.source !== "none" && (Object.keys(ch).length || (s.videos || []).length);
+  const local = /^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname);
+  let head = `<div class="k">کانال · YOUTUBE</div>`;
+  if (y.connected) head += `<div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(ch.title || "کانال من")}</h2><span class="tag">● وصل</span></div><div class="note">به‌روزرسانی: ${ago(s.fetched_at)}${s.cached ? " (کش)" : ""} · هر ${fa(v.settings.refresh_minutes)} دقیقه</div>`;
+  else if (has) head += `<h2>${esc(ch.title || "آمار کانال")}</h2><div class="note">منبع: ${s.source === "csv" ? "فایل CSV از YouTube Studio" : "ورود دستی"} · ${ago(s.fetched_at)}</div>`;
+  else head += `<h2>آمار واقعی کانالت را بیاور</h2><p class="note">کوئست‌ها و دستاوردها با آمار واقعی زنده می‌شوند: «ویدیوی آخرت از میانگین ۴۸ ساعته گذشت!»</p>`;
+  let body = "";
+  if (s.error) body += `<p class="err">⚠️ ${esc(s.error.message || s.error.code)}</p>`;
+  if (has) {
+    body += `<div class="stats3"><div class="stat"><b class="num">${short(ch.subs)}</b><span>مشترک</span></div><div class="stat"><b class="num">${short(ch.views)}</b><span>بازدید کل</span></div><div class="stat"><b class="num">${fa(ch.videos != null ? ch.videos : (s.videos || []).length)}</b><span>ویدیو</span></div></div>`;
+    const ML = { subs: "مشترک", views: "بازدید", videos: "ویدیو" };
+    body += (v.milestones || []).map((m) => `<div class="mile"><div class="lab"><span>هدف بعدی ${ML[m.metric]}: <b class="num">${short(m.next)}</b></span><span class="num">${fa(m.left)} مانده</span></div><div class="bar"><i style="width:${m.pct}%"></i></div></div>`).join("");
+    const p7 = (s.period || {}).d7, p28 = (s.period || {}).d28;
+    if (p7 && p7.views != null) {
+      const tl = (lab, val) => `<div class="tile"><b class="num">${val}</b><span>${lab}</span></div>`;
+      body += `<div class="tiles">${tl("بازدید ۷ روز", short(p7.views))}${tl("ساعت تماشا ۷ روز", fa((p7.minutes || 0) / 60, 1))}${tl("میانگین تماشا", fa(p7.avg_view_pct, 1) + "٪")}${tl("مشترک تازه ۷ روز", "+" + fa(p7.subs_gained || 0))}${p28 ? tl("بازدید ۲۸ روز", short(p28.views)) : ""}</div>`;
+    }
+    body += spark(s.daily);
+    if ((v.insights || []).length) body += `<ul class="ins">${v.insights.map((i) => `<li class="${esc(i.tone)}">${esc(i.fa)}</li>`).join("")}</ul>`;
+    const vids = (s.videos || []).slice(0, 12);
+    if (vids.length) body += `<div class="vids">${vids.map((x) => `<div class="vid"><div class="t" title="${esc(x.title)}">${esc(x.title || x.id)}</div><div class="num">${short(x.views)} 👁</div><div class="m num">${fdate(x.published)}${x.likes != null ? " · " + fa(x.likes) + " 👍" : ""}${x.comments != null ? " · " + fa(x.comments) + " 💬" : ""}${x.views_48h != null ? " · ۴۸س: " + fa(x.views_48h) : ""}</div><div class="m num">${x.avg_view_pct != null ? "تماشا " + fa(x.avg_view_pct, 0) + "٪" : ""}</div>${x.avg_view_pct != null ? `<div class="ret"><i style="width:${Math.min(100, x.avg_view_pct)}%"></i></div>` : ""}</div>`).join("")}</div>`;
+  }
+  if (!y.configured && !has) body += `<ol class="setup"><li>در <a href="https://console.cloud.google.com/apis/library" target="_blank" rel="noopener">Google Cloud Console</a> پروژه بساز و <b>YouTube Data API v3</b> و <b>YouTube Analytics API</b> را فعال کن.</li><li>OAuth consent screen ← External ← خودت را در <b>Test users</b> اضافه کن.</li><li>Credentials ← OAuth client ID ← <b>Desktop app</b> ← فایل JSON را دانلود کن.</li><li>ذخیره کن در <code>khordegir-studio/.creator/youtube-client.json</code> و صفحه را تازه کن.</li></ol><p class="note">راهنمای کامل: README-fa.md · بخش «کوئست سازنده». تا آن موقع: ورود دستی یا CSV.</p>`;
+  let btns = '<div class="row" style="margin-top:12px">';
+  if (y.connected) btns += `<button class="btn sm" data-refresh>↻ به‌روزرسانی</button><button class="btn ghost sm" data-disc>قطع اتصال</button>`;
+  else if (y.configured) btns += local ? `<a class="btn" href="/creator/yt/connect">▶ اتصال به یوتیوب</a>` : `<span class="note">برای اتصال، صفحه را روی همین کامپیوتر از <code>http://127.0.0.1:${esc(location.port)}/quest</code> باز کن.</span>`;
+  btns += `<button class="btn ghost sm" data-manual>✎ ورود دستی</button><button class="btn ghost sm" data-csv>⇪ CSV از Studio</button></div>`;
+  el.innerHTML = head + body + btns;
+  const q = (s2) => $(s2, el);
+  if (q("[data-refresh]")) q("[data-refresh]").onclick = async (ev) => { ev.currentTarget.disabled = true; try { take(await api("/creator/state?force=1")); toast("📈 آمار تازه شد"); } catch (e) { toast("✗ " + e.message); } };
+  if (q("[data-disc]")) q("[data-disc]").onclick = async () => { if (!confirm("اتصال یوتیوب قطع شود؟ (توکن پاک می‌شود)")) return; try { take(await api("/creator/yt/disconnect", {})); } catch (e) { toast("✗ " + e.message); } };
+  q("[data-manual]").onclick = () => $("#manualDlg").showModal();
+  q("[data-csv]").onclick = () => $("#csvFile").click();
+}
+function renderRecap() {
+  const r = CQ.view.recap, n = CQ.view.recap_now, el = $("#recap"); el.hidden = false;
+  const box = (lab, val) => `<div class="stat"><b class="num">${val}</b><span>${lab}</span></div>`;
+  el.innerHTML = `<div><div class="k">WEEKLY RECAP · مرور هفته</div><h2>هفته‌ی گذشته <span class="note">${fdate(r.week)} تا ${fdate(r.end)}</span></h2><p style="margin:0 0 10px">${esc(r.fa)}</p>
+    <div class="nums">${box("XP", fa(r.xp))}${box("ویدیو", fa(r.uploads))}${box("کوئست", fa(r.quests))}${box("روز فعال", fa(r.active_days))}${box("بازدید ۷ روز", r.views_7d != null ? short(r.views_7d) : "—")}${box("دستاورد", fa(r.achievements.length))}</div></div>
+    <div><div class="k">این هفته تا الان · SO FAR</div><div class="nums" style="margin-top:8px">${box("XP", fa(n.xp))}${box("ویدیو", fa(n.uploads))}${box("کوئست", fa(n.quests))}</div>
+    <p class="note" style="margin-top:10px">💡 ${esc((CQ.view.tips.slice(-1)[0] || { fa: "هر کوئست هفتگی یک جعبه‌ی شانسی باز می‌کند." }).fa)}</p></div>`;
+}
+function renderAchievements() {
+  const A = CQ.view.achievements; $("#achCount").textContent = `${fa(A.filter((a) => a.got).length)} از ${fa(A.length)}`;
+  $("#badges").innerHTML = A.map((a) => `<div class="badge ${a.got ? "got" : ""}" title="${esc(a.en)}"><i>${a.icon}</i><b>${esc(a.fa)}</b><small>${esc(a.desc)}</small>${a.got ? `<small style="min-height:0">${fdate(a.date, true)}</small>` : `<div class="bar"><i style="width:${a.pct}%"></i></div><small class="num" style="min-height:0">${fa(Math.min(a.cur, a.target), 1)} از ${fa(a.target)}</small>`}</div>`).join("");
+}
+const SW = { gold: "#f5b700,#ffdd66", neon: "#22d3ee,#a78bfa", sunset: "#fb7185,#fbbf24", mint: "#34d399,#bef264", ocean: "#38bdf8,#818cf8", rose: "#f472b6,#fda4af", royal: "#c084fc,#facc15" };
+function renderRewards() {
+  const v = CQ.view;
+  $("#themes").innerHTML = v.themes.map((t) => `<div class="sw ${t.unlocked ? "" : "lock"} ${v.settings.theme === t.id ? "on" : ""}" data-t="${t.id}"><span style="background:linear-gradient(90deg,${SW[t.id]})"></span>${t.unlocked ? esc(t.fa) : "🔒 " + esc(t.fa)}</div>`).join("");
+  $("#themes").querySelectorAll(".sw:not(.lock)").forEach((e) => { e.onclick = () => act({ type: "settings", settings: { theme: e.dataset.t } }); });
+  $("#tips").innerHTML = v.tips.length ? v.tips.map((t) => `<div>${esc(t.fa)}</div>`).join("") + `<p class="note num">${fa(v.tips.length)} از ${fa(v.tips_total)} نکته کشف شده · جعبه‌ی بعدی حداکثر ${fa(v.loot.pity_in)} قدم دیگر</p>`
+    : `<p class="note">هنوز نکته‌ای پیدا نشده؛ کوئست‌ها جعبه‌ی شانسی باز می‌کنند.</p>`;
+}
+function renderSettings() {
+  const s = CQ.view.settings, el = $("#settings");
+  el.innerHTML = `<label>صدا<input type="checkbox" data-k="sound" ${s.sound ? "checked" : ""}></label><label>انیمیشن و کانفتی<input type="checkbox" data-k="motion" ${s.motion ? "checked" : ""}></label>
+   <label>جعبه‌های شانسی<input type="checkbox" data-k="surprises" ${s.surprises ? "checked" : ""}></label>
+   <label>هدف انتشار در هفته<select data-k="weekly_goal">${[1, 2, 3].map((n) => `<option value="${n}" ${s.weekly_goal == n ? "selected" : ""}>${fa(n)}</option>`).join("")}</select></label>
+   <label>کوئست روزانه<select data-k="daily_count">${[1, 2, 3, 4, 5].map((n) => `<option value="${n}" ${s.daily_count == n ? "selected" : ""}>${fa(n)}</option>`).join("")}</select></label>
+   <label>به‌روزرسانی آمار (دقیقه)<select data-k="refresh_minutes">${[5, 15, 30, 60].map((n) => `<option value="${n}" ${s.refresh_minutes == n ? "selected" : ""}>${fa(n)}</option>`).join("")}</select></label>`;
+  el.querySelectorAll("[data-k]").forEach((i) => { i.onchange = () => { const val = i.type === "checkbox" ? i.checked : Number(i.value); act({ type: "settings", settings: { [i.dataset.k]: val } }).then(() => { if (i.dataset.k === "refresh_minutes") schedule(); }); }; });
+}
+$("#pubBtn").onclick = (ev) => { const t = prompt("عنوان ویدیویی که منتشر کردی؟", V().title || ""); if (t === null) return; act({ type: "publish", title: t }, { currentTarget: ev.currentTarget }); };
+$("#manualForm").addEventListener("close", () => {});
+$("#manualDlg").addEventListener("close", async () => {
+  if ($("#manualDlg").returnValue !== "save") return; const f = new FormData($("#manualForm")); const g = (k) => String(f.get(k) || "").trim();
+  const body = { channel: { subs: g("subs"), views: g("views"), videos: g("videos"), title: g("title") } };
+  if (g("vtitle")) body.videos = [{ id: "manual:" + g("vtitle"), title: g("vtitle"), published: g("vdate"), views: g("vviews"), views_48h: g("v48"), avg_view_pct: g("vpct"), likes: g("vlikes") }];
+  try { take(await api("/creator/stats/manual", body)); toast("📊 آمار ذخیره شد"); } catch (e) { toast("✗ " + e.message); }
+  $("#manualForm").reset();
+});
+$("#csvFile").onchange = async (e) => { const fl = e.target.files[0]; if (!fl) return; try { const j = await api("/creator/stats/csv", undefined, await fl.text()); take(j); toast(`📊 ${fa(j.videos)} ویدیو از CSV وارد شد`); } catch (err) { toast("✗ CSV: " + err.message); } e.target.value = ""; };
+let timer = null;
+function schedule() { clearInterval(timer); if (!creatorOn) return; const m = (CQ && CQ.view.settings.refresh_minutes) || 15; timer = setInterval(() => { if (!document.hidden) loadCreator(false); }, m * 60000); }
+document.addEventListener("visibilitychange", () => { if (!document.hidden && creatorOn && CQ && CQ.stats && CQ.stats.fetched_at && Date.now() / 1000 - CQ.stats.fetched_at > 60 * CQ.view.settings.refresh_minutes) loadCreator(false); });
+
+/* ======================================================= per-video plan: actions */
+const LUCK = ["جعبه‌ی شانسی! الگوریتم لبخند زد.", "جایزه! شتاب ابرقدرت است.", "ضربه‌ی بحرانی! خودِ آینده‌ات ممنون است."];
 function complete(key, ev) {
   if (isDone(key)) { V().done = V().done.filter((k) => k !== key); render(); save(); return; }
   const t = allTasks().find((x) => x.key === key); if (!t) return;
-  const prevLvl = level(S.xp).l, prevBadges = new Set(S.badges);
   V().done.push(key);
-  if (!S.days.includes(today())) S.days.push(today());
-  if (S.week.id !== weekId()) S.week = { id: weekId(), n: 0 };
-  S.week.n += 1;
-  let gain = t.xp; let lucky = 0;
-  if (Math.random() < 0.18) { lucky = [10, 15, 25, 25, 50][Math.floor(Math.random() * 5)]; gain += lucky; S.lucky += 1; }
-  S.xp += gain;
+  const sDone = stageDone(t.st.id);
   const r = ev && ev.currentTarget ? ev.currentTarget.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
   const x = r.left + r.width / 2, y = r.top + r.height / 2;
-  floatXP(x, y, "+" + gain + " XP");
-  const sDone = stageDone(t.st.id);
-  confetti(x, y, sDone ? 140 : 36); ding(sDone || lucky > 0);
-  const st = stats();
-  BADGES.forEach(([id, , name, , f]) => { if (!prevBadges.has(id) && f(st)) { S.badges.push(id); setTimeout(() => { toast("🏅 Badge unlocked: " + name); confetti(innerWidth / 2, innerHeight * 0.3, 120); ding(true); }, 500); } });
-  if (level(S.xp).l > prevLvl) setTimeout(() => toast("⬆️ Level up! You're now a " + LEVELS[Math.min(LEVELS.length - 1, level(S.xp).l)]), 900);
-  else if (lucky) toast("🍀 " + LUCK[Math.floor(Math.random() * LUCK.length)] + " +" + lucky + " XP");
-  else if (sDone) toast("✅ Stage cleared: " + t.st.name);
+  if (creatorOn) {
+    act({ type: "task", video: S.cur, key, xp: t.xp, stage_done: sDone, stage: t.st.name }, ev).then(() => {
+      if (key === "publish:0") act({ type: "publish", title: V().title || S.cur });
+    });
+    confetti(x, y, sDone ? 120 : 24);
+  } else {  // offline: local XP only
+    let gain = t.xp, lucky = 0; if (Math.random() < 0.18) { lucky = [10, 15, 25][Math.floor(Math.random() * 3)]; gain += lucky; }
+    S.xp = (S.xp || 0) + gain; floatXP(x, y, "+" + fa(gain) + " XP"); confetti(x, y, sDone ? 140 : 36); SND.tick();
+    if (lucky) toast("🍀 " + LUCK[Math.floor(Math.random() * LUCK.length)] + " +" + fa(lucky) + " XP"); else if (sDone) toast("✅ مرحله تمام شد: " + t.st.name);
+  }
   save(); render();
 }
-
-/* ---------- tools */
 const MP = $("#master-prompt").textContent.trim();
 function toolPackage(el) {
-  el.innerHTML = `<div class="row"><button class="btn" data-copy>Copy master prompt</button><a class="btn ghost" href="https://aistudio.google.com/prompts/new_chat" target="_blank" rel="noopener">Open AI Studio ↗</a></div>
+  el.innerHTML = `<div class="row"><button class="btn sm" data-copy>کپی پرامپت اصلی</button><a class="btn ghost sm" href="https://aistudio.google.com/prompts/new_chat" target="_blank" rel="noopener">باز کردن AI Studio ↗</a></div>
   <pre class="prompt"></pre>
-  <div class="note">Paste Gemini's whole answer below (or import the saved file). It needs the <code>\`\`\`yaml</code> block with <code>slides:</code>.</div>
-  <div class="row"><input type="text" placeholder="video folder name, e.g. why-we-say-yes" data-name style="flex:1;min-width:200px"><label class="btn ghost" style="cursor:pointer">Import file<input type="file" accept=".md,.txt,.yaml,.yml" hidden data-file></label></div>
+  <div class="note">کل جواب Gemini را این پایین بچسبان (یا فایلش را وارد کن). باید بلوک <code>\`\`\`yaml</code> با <code>slides:</code> داشته باشد.</div>
+  <div class="row"><input type="text" placeholder="نام پوشه‌ی ویدیو، مثلاً why-we-say-yes" data-name style="flex:1;min-width:200px;direction:ltr"><label class="btn ghost sm" style="cursor:pointer">وارد کردن فایل<input type="file" accept=".md,.txt,.yaml,.yml" hidden data-file></label></div>
   <textarea data-paste placeholder="Paste the package here…"></textarea>
-  <div class="row"><button class="btn red" data-ingest>Ingest package</button><span class="note" data-out></span></div>`;
+  <div class="row"><button class="btn red sm" data-ingest>Ingest پکیج</button><span class="note" data-out></span></div>`;
   $("pre", el).textContent = MP; $("[data-out]", el).textContent = lastMsg;
-  $("[data-copy]", el).onclick = async (e) => { try { await navigator.clipboard.writeText(MP); } catch (_) { const ta = document.createElement("textarea"); ta.value = MP; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); } toast("📋 Master prompt copied"); if (!isDone("package:0")) complete("package:0", e); };
+  $("[data-copy]", el).onclick = async (e) => { try { await navigator.clipboard.writeText(MP); } catch (_) { const ta = document.createElement("textarea"); ta.value = MP; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); } toast("📋 پرامپت اصلی کپی شد"); if (!isDone("package:0")) complete("package:0", e); };
   $("[data-file]", el).onchange = (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { $("[data-paste]", el).value = r.result; if (!$("[data-name]", el).value) $("[data-name]", el).value = f.name.replace(/\.[^.]+$/, ""); }; r.readAsText(f); };
   $("[data-ingest]", el).onclick = async (e) => {
     const text = $("[data-paste]", el).value, out = $("[data-out]", el);
     const name = ($("[data-name]", el).value || S.cur).trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-");
-    if (!/^\s*slides\s*:/m.test(text)) { out.textContent = "No video.yaml block found (needs a ```yaml block with slides:)."; return; }
+    if (!/^\s*slides\s*:/m.test(text)) { out.textContent = "بلوک video.yaml پیدا نشد (یک ```yaml با slides: لازم است)."; return; }
     const ev = { currentTarget: e.currentTarget };
     if (served) {
       try { const r = await fetch("/quest/ingest", { method: "POST", body: JSON.stringify({ name, text }) }); const j = await r.json();
         if (!j.ok) { out.textContent = "✗ " + j.error; return; }
-        lastMsg = `✓ Created ${j.dir} · ${j.beats} beats · ${j.images.length} images to make`;
+        lastMsg = `✓ ساخته شد: ${j.dir} · ${j.beats} بیت · ${j.images.length} تصویر برای ساختن`;
       } catch (err) { out.textContent = "✗ " + err; return; }
     } else {
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/markdown" })); a.download = "package.md"; a.click();
-      lastMsg = `Saved package.md — now run: python3 -m khordegir new ${name} --from package.md`;
+      lastMsg = `package.md ذخیره شد — حالا اجرا کن: python3 -m khordegir new ${name} --from package.md`;
     }
     if (!S.videos[name]) { S.videos[name] = { title: (text.match(/^title:\s*"?([^"\n]+)/m) || [, name])[1], done: V().done.slice() }; S.cur = name; }
     ["topic:0", "topic:1", "topic:2", "package:1"].forEach((k) => { if (!V().done.includes(k)) V().done.push(k); });
@@ -537,59 +869,52 @@ function toolPackage(el) {
   };
 }
 function toolImages(el) {
-  el.innerHTML = `<div class="note">Names come from your package's image list (e.g. <code>img/b012-office-meeting.jpg</code>). Save each image with that exact name into the video's <code>drop/</code> folder — the studio validates it and crops to 1920×1080.</div>
-  <div class="row"><button class="btn" data-check ${served ? "" : "disabled"}>Check images now</button><span class="note" data-out>${served ? "" : "Open this page via khordegir live to check from here."}</span></div><div class="miss" data-miss></div>`;
-  const b = $("[data-check]", el);
-  b.onclick = async (e) => { const ev = { currentTarget: e.currentTarget }; try { const j = await (await fetch("/quest/images")).json(); $("[data-out]", el).textContent = `${j.expected - j.missing.length}/${j.expected} placed`; $("[data-miss]", el).textContent = j.missing.map((m) => "✗ img/" + m).join("\n"); if (!j.missing.length && !isDone("images:3")) complete("images:3", ev); } catch (err) { $("[data-out]", el).textContent = "✗ " + err; } };
+  el.innerHTML = `<div class="note">نام‌ها از فهرست تصاویر پکیج می‌آیند (مثلاً <code>img/b012-office-meeting.jpg</code>). هر تصویر را با همان نام در پوشه‌ی <code>drop/</code> ویدیو بگذار — استودیو بررسی و به ۱۹۲۰×۱۰۸۰ برش می‌دهد.</div>
+  <div class="row"><button class="btn sm" data-check ${served ? "" : "disabled"}>بررسی تصاویر</button><span class="note" data-out>${served ? "" : "برای بررسی از اینجا، صفحه را از طریق khordegir live باز کن."}</span></div><div class="miss" data-miss></div>`;
+  $("[data-check]", el).onclick = async (e) => { const ev = { currentTarget: e.currentTarget }; try { const r = await fetch("/quest/images"); const j = await r.json(); if (!r.ok || j.ok === false) throw new Error(j.error || r.status); $("[data-out]", el).textContent = `${fa(j.expected - j.missing.length)} از ${fa(j.expected)} سر جایشان`; $("[data-miss]", el).textContent = j.missing.map((m) => "✗ img/" + m).join("\n"); if (!j.missing.length && !isDone("images:3")) complete("images:3", ev); } catch (err) { $("[data-out]", el).textContent = "✗ " + err.message; } };
 }
-
-/* ---------- render */
 let open = null;
+function newVideo(t) { const k = t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "video-" + Date.now(); S.videos[k] = S.videos[k] || { title: t, done: [] }; S.cur = k; open = null; save(); render(); toast("🎬 کوئست تازه شروع شد: " + t); }
 function render() {
-  const T = allTasks(), st = stats();
-  const nxt = T.find((t) => !isDone(t.key));
-  const curStage = nxt ? nxt.st : STAGES[STAGES.length - 1];
-  $("#ntext").textContent = nxt ? nxt.text : "Video complete — start the next one!";
-  $("#nsub").textContent = nxt ? `${nxt.st.name} · stage ${STAGES.indexOf(nxt.st) + 1} of ${STAGES.length}` : "Every stage cleared. Legendary.";
-  $("#nxp").textContent = nxt ? `+${nxt.xp}` : "";
+  const T = allTasks(), nxt = T.find((t) => !isDone(t.key)), curStage = nxt ? nxt.st : STAGES[STAGES.length - 1], p = pct();
+  $("#ntext").textContent = nxt ? nxt.text.replace("<name>", S.cur) : "ویدیو کامل شد — بعدی را شروع کن!";
+  $("#nsub").textContent = nxt ? `${nxt.st.name} · مرحله‌ی ${fa(STAGES.indexOf(nxt.st) + 1)} از ${fa(STAGES.length)}` : "همه‌ی مراحل تمام شد. افسانه‌ای.";
+  $("#nxp").textContent = nxt ? `+${fa(nxt.xp)}` : "";
   $("#ndo").onclick = (e) => { if (nxt) complete(nxt.key, e); else $("#vnew").click(); };
-  const L = level(S.xp);
-  $("#lvlname").textContent = `LEVEL ${L.l + 1} · ${LEVELS[Math.min(LEVELS.length - 1, L.l)].toUpperCase()}`;
-  $("#xpbar").style.width = (100 * L.into / L.need).toFixed(1) + "%"; $("#xptxt").textContent = `${S.xp} XP · ${L.need - L.into} to next`;
-  $("#streak").textContent = st.streak; $("#flame").classList.toggle("off", !S.days.includes(today()));
-  if (S.week.id !== weekId()) S.week = { id: weekId(), n: 0 };
-  $("#wk").textContent = `${Math.min(S.week.n, S.goal)}/${S.goal}`; $("#ring").style.strokeDashoffset = (163.4 * (1 - Math.min(1, S.week.n / S.goal))).toFixed(1);
-  const vs = $("#vsel"); vs.innerHTML = Object.entries(S.videos).map(([k, v]) => `<option value="${k}" ${k === S.cur ? "selected" : ""}>${(v.title || k).replace(/</g, "&lt;")}</option>`).join("");
-  $("#vtitle").textContent = V().title || S.cur; $("#vpct").textContent = st.pct + "%"; $("#vbar").style.width = st.pct + "%";
-  $("#vstage").textContent = `Stage ${STAGES.indexOf(curStage) + 1} of ${STAGES.length} · ${curStage.name}`; $("#vleft").textContent = `${T.filter((t) => !isDone(t.key)).length} tiny steps left`;
+  if (!creatorOn) { const xp = S.xp || 0; let need = 100, l = 0, base = 0; while (xp >= base + need) { base += need; l += 1; need = Math.round(need * 1.35); }
+    $("#lvlname").textContent = `سطح ${fa(l + 1)}`; $("#lvlxp").innerHTML = xpT(xp); $("#xpbar").style.width = (100 * (xp - base) / need).toFixed(1) + "%"; $("#xpleft").innerHTML = `${xpT(need - (xp - base))} تا سطح بعد`; }
+  const vs = $("#vsel"); vs.innerHTML = Object.entries(S.videos).map(([k, v]) => `<option value="${esc(k)}" ${k === S.cur ? "selected" : ""}>${esc(v.title || k)}</option>`).join("");
+  $("#vtitle").textContent = V().title || S.cur; $("#vpct").textContent = fa(p) + "٪"; $("#vbar").style.width = p + "%";
+  $("#vstage").textContent = `مرحله‌ی ${fa(STAGES.indexOf(curStage) + 1)} از ${fa(STAGES.length)} · ${curStage.name}`; $("#vleft").textContent = `${fa(T.filter((t) => !isDone(t.key)).length)} قدم کوچک مانده`;
   const box = $("#stages"); box.innerHTML = "";
   STAGES.forEach((sg, si) => {
     const d = document.createElement("details"); d.className = "card stage" + (stageDone(sg.id) ? " done" : "") + (sg === curStage ? " cur" : "");
     if (open === null ? sg === curStage : open === sg.id) d.open = true;
     const n = sg.tasks.filter((_, i) => isDone(sg.id + ":" + i)).length;
-    d.innerHTML = `<summary><div class="num">${stageDone(sg.id) ? "✓" : si + 1}</div><div><h3>${sg.name}</h3><div class="sub">${sg.sub}</div></div><div class="mini"><div class="meta"><span>${n}/${sg.tasks.length}</span><span>${sg.tasks.reduce((a, t) => a + t[1], 0)} XP</span></div><div class="progress"><i style="width:${(100 * n / sg.tasks.length).toFixed(0)}%"></i></div></div></summary><div class="tasks"></div>`;
+    d.innerHTML = `<summary><div class="snum">${stageDone(sg.id) ? "✓" : fa(si + 1)}</div><div><h3>${sg.name}</h3><div class="sub">${sg.sub}</div></div><div class="mini"><div class="meta"><span class="num">${fa(n)}/${fa(sg.tasks.length)}</span><span class="num">${fa(sg.tasks.reduce((a, t) => a + t[1], 0))} XP</span></div><div class="progress"><i style="width:${(100 * n / sg.tasks.length).toFixed(0)}%"></i></div></div></summary><div class="tasks"></div>`;
     d.addEventListener("toggle", () => { if (d.open) open = sg.id; });
     const tl = $(".tasks", d);
     if (sg.tool) { const tdiv = document.createElement("div"); tdiv.className = "tool"; (sg.tool === "package" ? toolPackage : toolImages)(tdiv); tl.appendChild(tdiv); }
     sg.tasks.forEach((t, i) => {
       const k = sg.id + ":" + i, row = document.createElement("div");
       row.className = "task" + (isDone(k) ? " on" : ""); row.setAttribute("role", "checkbox"); row.setAttribute("aria-checked", isDone(k)); row.tabIndex = 0;
-      row.innerHTML = `<div class="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><div class="t"></div><div class="xp">+${t[1]} XP</div>`;
+      row.innerHTML = `<div class="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><div class="t"></div><div class="xp num">+${fa(t[1])} XP</div>`;
       $(".t", row).textContent = t[0].replace("<name>", S.cur);
       row.onclick = (e) => complete(k, e); row.onkeydown = (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); complete(k, e); } };
       tl.appendChild(row);
     });
     box.appendChild(d);
   });
-  $("#badges").innerHTML = BADGES.map(([id, ic, name, desc]) => `<div class="badge ${S.badges.includes(id) ? "got" : ""}"><i>${ic}</i><b>${name}</b><small>${desc}</small></div>`).join("");
 }
 $("#vsel").onchange = (e) => { S.cur = e.target.value; open = null; save(); render(); };
-$("#vnew").onclick = () => { const t = prompt("Working title for the new video?"); if (!t) return; const k = t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "video-" + Date.now(); S.videos[k] = S.videos[k] || { title: t, done: [] }; S.cur = k; open = null; save(); render(); toast("🎬 New quest started: " + t); };
+$("#vnew").onclick = () => { const t = prompt("عنوان کاری ویدیوی تازه؟"); if (t) newVideo(t); };
 $("#vexport").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ video: S.cur, ...V() }, null, 1)], { type: "application/json" })); a.download = "quest.json"; a.click(); };
-$("#vimport").onchange = (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const j = JSON.parse(r.result); const k = j.video || "imported"; S.videos[k] = { title: j.title || k, done: Array.isArray(j.done) ? j.done : [] }; S.cur = k; save(); render(); toast("Imported " + k); } catch (_) { toast("Not a quest.json"); } }; r.readAsText(f); };
-if (served) fetch("/quest/state").then((r) => r.json()).then((j) => { if (j && j.video) { SERVER_VIDEO = j.video; j.done = Array.isArray(j.done) ? j.done : []; const v = S.videos[j.video] || (S.videos[j.video] = { title: j.title || j.video, done: [] }); j.done.forEach((k) => { if (!v.done.includes(k)) v.done.push(k); }); if (!S.videos[S.cur]) S.cur = j.video; render(); } }).catch(() => {});
+$("#vimport").onchange = (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const j = JSON.parse(r.result); const k = j.video || "imported"; S.videos[k] = { title: j.title || k, done: Array.isArray(j.done) ? j.done : [] }; S.cur = k; save(); render(); toast("وارد شد: " + k); } catch (_) { toast("این quest.json نیست"); } }; r.readAsText(f); };
+if (served) fetch("/quest/state").then((r) => r.ok ? r.json() : null).then((j) => { if (j && j.video) { SERVER_VIDEO = j.video; j.done = Array.isArray(j.done) ? j.done : []; const v = S.videos[j.video] || (S.videos[j.video] = { title: j.title || j.video, done: [] }); j.done.forEach((k) => { if (!v.done.includes(k)) v.done.push(k); }); if (!S.videos[S.cur]) S.cur = j.video; render(); } }).catch(() => {});
+else $("#offline").hidden = false;
 render();
-window.creatorQuest = { state: () => S, complete, stats };
+loadCreator(false).then(() => { schedule(); if (/[?&]yt=connected/.test(location.search)) { toast("🔗 یوتیوب وصل شد!"); history.replaceState(null, "", location.pathname); } });
+window.creatorQuest = { state: () => S, creator: () => CQ, complete, act, reload: loadCreator };
 })();
 </script>
 </body>

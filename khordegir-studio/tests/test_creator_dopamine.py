@@ -477,3 +477,71 @@ def test_live_server_mounts_creator_routes(tmp_path):
         assert _req(base, "/creator/action", {"type": "settings", "settings": {"sound": False}})["view"]["settings"]["sound"] is False
     finally:
         srv.shutdown(); srv.server_close(); set_hub(None)
+
+
+# ------------------------------------------------------------------ the page in headless Chromium
+def _chromium():
+    try:
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as pw:
+            pw.chromium.launch(headless=True).close()
+        return True
+    except Exception:
+        return False
+
+
+needs_browser = pytest.mark.skipif(not _chromium(), reason="headless Chromium not available")
+
+
+@needs_browser
+def test_quest_page_served_no_js_errors_and_plays_effects(tmp_path):
+    from playwright.sync_api import sync_playwright
+    import quest_demo  # tests/quest_demo.py (pytest puts tests/ on sys.path)
+    srv, base = quest_demo.serve_demo(tmp_path)
+    try:
+        with sync_playwright() as pw:
+            b = pw.chromium.launch()
+            pg = b.new_page(viewport={"width": 1280, "height": 900})
+            errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)))
+            pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+            pg.goto(base + "/quest")
+            pg.wait_for_selector("#yt .stats3")
+            assert pg.evaluate("document.documentElement.dir") == "rtl"
+            assert "خوردگیر" in pg.inner_text("#yt") and pg.locator(".badge.got").count() >= 5
+            assert pg.locator("#sweeks .wk").count() == 8 and pg.locator("#banners .banner").count() == 2
+            assert pg.evaluate("document.fonts.check('16px Vazirmatn')")
+            btn = pg.locator("#daily .quest button").first
+            btn.click()
+            pg.wait_for_function("window.creatorQuest.creator().view.daily.filter(q => q.done).length >= 2")
+            # a loot chest / level-up overlay may open; close every overlay
+            for _ in range(6):
+                if pg.locator(".ov").count() == 0:
+                    break
+                pg.locator(".ov button").first.click()
+                pg.wait_for_timeout(150)
+            pg.locator(".task").first.click()   # per-video task → server XP
+            pg.wait_for_timeout(400)
+            b.close()
+        assert errs == [], errs
+        st = json.loads((tmp_path / "quest-state.json").read_text())
+        assert any(k.endswith("|topic:0") for k in st["task_keys"])
+    finally:
+        srv.shutdown(); srv.server_close(); set_hub(None)
+
+
+@needs_browser
+def test_quest_page_offline_file_mode_no_js_errors():
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as pw:
+        b = pw.chromium.launch()
+        pg = b.new_page()
+        errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.goto((ROOT / "khordegir" / "live_ui" / "quest.html").as_uri())
+        pg.wait_for_selector("#stages .stage")
+        assert pg.is_visible("#offline") and not pg.is_visible("#game")
+        pg.locator(".task").first.click()
+        assert pg.evaluate("window.creatorQuest.state().xp") > 0
+        b.close()
+    assert errs == [], errs
