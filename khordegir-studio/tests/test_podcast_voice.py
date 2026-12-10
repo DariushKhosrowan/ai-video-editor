@@ -179,8 +179,8 @@ def test_dsp_filter_two_pass_chain():
     pos = [one.index(x) for x in order]
     assert pos == sorted(pos) and one.endswith("print_format=json") and "afftdn=nr=" not in one.split("amix")[-1]
     # NOISY clips → its streaks above 8 kHz are smoothed first (band split, adaptive afftdn on the top band only)
-    assert p["declip"] and one.startswith("acrossover=split=8000:order=4th[vlo][vhi];[vhi]apad=pad_len=1200,afftdn=nr=12:nf=-60:tn=1,"
-                                          "atrim=start_sample=1200,asetpts=N/SR/TB[vh2];")
+    assert p["declip"] and one.startswith(("acrossover=split=8000:order=4th[vlo][vhi];[vhi]apad=pad_len=1200,afftdn=nr=%g:nf=-60:tn=1,"
+                                          "atrim=start_sample=1200,asetpts=N/SR/TB[vh2];") % p["declip_hf_nr"])
     assert "acrossover" not in ve.dsp_filter(ve.plan(CLEAN))
     meas = {"input_i": "-21.3", "input_tp": "-2.0", "input_lra": "7.1", "input_thresh": "-31.5", "target_offset": "0.2"}
     two = ve.dsp_filter(p, meas)
@@ -514,3 +514,81 @@ def test_enhance_with_controls_and_true_peak(tmp_path, no_ml):
                      controls={"denoise": 60, "deess": 30, "warmth": 1.5})
     assert rep["plan"]["controls"]["denoise"] == 60 and rep["plan"]["true_peak"] == -2
     assert rep["after"]["lufs"] == pytest.approx(-19, abs=1.0) and rep["after"]["true_peak"] <= -1.9
+
+
+# ------------------------------------------------------------------ v3: hum, sibilance/pop detectors, new stages
+def _v3_bands(lv, hum=0.0, sib=-16.0, pop=0.0):
+    """Per-frame band levels: the hum probes 'hum' dB over 40/70 Hz in the pauses; 5-10 kHz 'sib' dB over the mid band in
+    speech (every 10th speech frame a burst +12 dB: the s/sh); 40 Hz 'pop' dB bursts on every 50th speech frame."""
+    b = {n: [x - 6 for x in lv] for n in ve.BANDS}
+    sp = [i for i, x in enumerate(lv) if x > -40]
+    b["sib"] = [x - 6 + sib + (12 if i in sp[::10] else 0) for i, x in enumerate(lv)]
+    b["h40"] = [x - 30 + (pop if i in sp[::50] else 0) for i, x in enumerate(lv)]
+    b["h70"] = [x - 30 for x in lv]
+    b["h50"] = [x - 30 + (hum if x < -40 else 0) for x in lv]
+    b["h60"] = [x - 30 for x in lv]
+    return b
+
+
+def test_v3_hum_sibilance_and_pop_detectors():
+    lv = _levels("n" * 20 + "s" * 80) * 4
+    quiet = ve.summarize(lv, lv, _v3_bands(lv), {"lufs": -20.0})
+    assert quiet["hum_hz"] == 0 and quiet["sib_peak"] < -3 and quiet["pop_db"] < 17
+    loud = ve.summarize(lv, lv, _v3_bands(lv, hum=15.0, sib=-10.0, pop=25.0), {"lufs": -20.0})
+    assert loud["hum_hz"] == 50 and loud["hum_db"] == pytest.approx(15, abs=0.5)
+    assert loud["sib_peak"] >= 0 and loud["pop_db"] >= 20
+    # Auto: split-band de-ess and de-plosive only on a take that needs them (v2 behaviour otherwise)
+    calm, harsh = ve.plan(dict(CLEAN, **{k: quiet[k] for k in ("sib_peak", "pop_db")})), ve.plan(dict(CLEAN, **{k: loud[k] for k in ("sib_peak", "pop_db")}))
+    assert calm["deess_dyn"] == 0 and calm["plosive"] == 0 and calm["auto"]["plosive"] == 0
+    assert harsh["deess_dyn"] > 0 and harsh["plosive"] == pytest.approx(0.1)
+    f = ve.dsp_filter(harsh)
+    assert "dfrequency=6500" in f and "dfrequency=60" in f and "dfrequency=6500" not in ve.dsp_filter(calm)
+    assert ve.plan(CLEAN, controls={"plosive": 50})["plosive"] == 0.5  # the slider still works on any take
+
+
+def test_v3_hum_notches_after_the_ai():
+    p = ve.plan(dict(CLEAN, hum_hz=60))
+    assert p["hum_hz"] == 60 and p["hum_db"] == 20
+    notches = ve.hum_filters(p)
+    assert [n.split(":")[0] for n in notches] == ["equalizer=f=60", "equalizer=f=120"]
+    assert "equalizer=f=60:" not in ve.extract_filter(p) and "equalizer=f=60:" in ve.dsp_filter(p)  # post-AI by default
+    assert "equalizer=f=60:" in ve.extract_filter(dict(p, hum_stage="pre")) and "equalizer=f=60:" not in ve.dsp_filter(dict(p, hum_stage="pre"))
+    assert ve.hum_filters(ve.plan(CLEAN)) == [] and ve.plan(CLEAN, controls={"hum": 50})["hum_hz"] == 50  # manual: 50 Hz
+    assert ve.plan(dict(CLEAN, hum_hz=60), controls={"hum": 0})["hum_hz"] == 0
+
+
+def test_v3_tube_and_expander_and_new_controls_everywhere():
+    assert ve.tube_filters(ve.plan(CLEAN)) == []  # Auto: off on Podcast
+    t = ve.tube_filters(ve.plan(CLEAN, controls={"tube": 40}))
+    assert t[0].startswith("aeval=") and "highpass=f=20" in t[1]
+    assert ve.plan(CLEAN, preset="max")["tube"] > 0
+    n = dict(CLEAN, snr=20.0, noise_floor=-45.0, speech_level=-15.0, rt60=0.5)
+    ml, dsp = ve.plan(n, ml=True), ve.plan(n, ml=False)
+    assert ml["expander"] and ml["expander_db"] >= 2 + 2  # 2 dB deeper pauses after the AI
+    for k in ("plosive", "hum", "repair", "level", "tube"):
+        assert ve.CONTROLS[k]["pref"] in ve.PREFS_DEFAULTS and ve.PREFS_DEFAULTS[ve.CONTROLS[k]["pref"]] == "auto"
+        a = cli.build_parser().parse_args(["enhance-voice", "x.wav", f"--{ve.CONTROLS[k]['flag']}", "30"])
+        assert ve.controls_from_args(a)[k] in ("30", 30, 30.0)
+    assert dsp["expander_db"] > 0
+
+
+@needs_ffmpeg
+def test_v3_lock_loudness_and_all_v3_stages_keep_sync(tmp_path):
+    np = _np()
+    src = _voice_wav(tmp_path / "v.wav", noise_db=-40)
+    out = tmp_path / "o.wav"
+    p = ve.plan(dict(NOISY, hum_hz=50, sib_peak=2.0, pop_db=22.0), ml=False, controls={"compress": 0, "tube": 30, "repair": 60})
+    assert p["hum_hz"] and p["deess_dyn"] > 0 and p["plosive"] > 0 and p["tube"] > 0
+    meas = {"input_i": "-21", "input_tp": "-2", "input_lra": "7", "input_thresh": "-31", "target_offset": "0"}
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(src), "-af", ve.dsp_filter(p, meas), "-c:a", "pcm_f32le", str(out)], check=True)
+    res = ve.lock_loudness(out, -16.0, -1.0, tmp_path)
+    m = ve.measure(out)
+    assert m["lufs"] == pytest.approx(-16.0, abs=0.15) and m["true_peak"] <= -0.9 and res["lufs"] == m["lufs"]
+    def read(pth):
+        r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(pth), "-f", "f32le", "-ac", "1", "-ar", "48000", "-"], capture_output=True, check=True)
+        return np.frombuffer(r.stdout, dtype="float32")
+    a, b = read(src), read(out)
+    assert abs(len(a) - len(b)) <= 2
+    n = 48000 * 2
+    c = np.correlate(b[48000:48000 + n], a[48000 - 3000:48000 + n + 3000], "valid")
+    assert abs(3000 - int(np.argmax(c))) <= 2  # 0 ms: no v3 stage moves the audio

@@ -73,6 +73,7 @@ English Convey است (`khordegir-studio/khordegir/assets/logos/`). از خط ف
 (ClearerVoice MossFormer2 48kHz، مجوز Apache-2.0)، اکولایزر و دی‌اسر و کمپرسور پادکستی، و در آخر ‎-16 LUFS‎ با پیک ‎≤ -1 dBTP‎.
 ویدیو کپی می‌شود (بدون رمزگذاری دوباره). به‌طور پیش‌فرض خاموش است؛ برای Finish آن را در *Preferences → Voice* یا منوی Export روشن کنید. در استودیو: *Export → Enhance voice / Podcast voice A/B preview* و *Preferences → Voice*.
 **نسخه ۲:** حالت **Auto** (پیش‌فرض و بهترین) هر برداشت را تحلیل می‌کند و هر مرحله را خودش تنظیم می‌کند؛ همه‌ی مراحل قابل تنظیم‌اند: کاهش نویز، میکس هوش مصنوعی (wet/dry)، کاهش اکو/اتاق (WPE)، های‌پس، گرمی، وضوح (presence)، هوا (air)، دی‌اسر، کمپرسور، نفس و کلیک دهان، بلندی هدف (‎-14/-16/-19/-23 LUFS‎) و سقف پیک واقعی. دکمه‌ی *Reset to best* همه را به Auto برمی‌گرداند.
+**نسخه ۳:** پنج مرحله‌ی تازه، هر کدام با Auto و اسلایدر: **De-plosive** (پاپ «پ/ب»)، **Hum removal** (وزوز برق ۵۰/۶۰ هرتز، بعد از هوش مصنوعی)، **Clicks & crackle repair**، **Level riding** و **Tube warmth** (پیش‌فرض خاموش در Podcast). دی‌اسر دوباندی و De-plosive فقط وقتی روشن می‌شوند که «س»ها یا پاپ‌ها واقعاً زیاد باشند. بلندی دقیقاً روی هدف قفل می‌شود (‎-16.0 LUFS‎). روی برداشت سخت یقه‌ای در مقایسه با نسخه ۲: کف نویز ‎-64.6‎ به‌جای ‎-62.9 dBFS‎، «س» تیز ‎+4.3‎ به‌جای ‎+8.4 dB‎، DNSMOS OVRL ‎3.03‎ به‌جای ‎2.99‎. دستور: `khordegir enhance-voice take.mp4 --preset podcast` (و `--plosive/--hum/--repair/--level/--tube`).
 
 ```bash
 bash khordegir-studio/install-voice.sh                       # یک‌بار: مدل‌های هوش مصنوعی صدا (CUDA روی NVIDIA)

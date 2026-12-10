@@ -1,5 +1,19 @@
 # Podcast voice — status and remaining tasks (handoff)
 
+## v3 (branch `voice/podcast-v3`, merged to master) — 2026-12-10
+See `docs/PODCAST-VOICE-V3-HANDOFF.md`. New De-plosive / Hum / Clicks & crackle / Level riding / Tube warmth controls,
+split-band de-ess, loudness lock (exact LUFS), harder synthetic lav benchmark (`bench/voice-v3/`).
+**Done:** hard-take noise floor regression fixed (hum notches moved after the AI + 2 dB deeper pause expander:
+-64.6 dBFS vs v2 -62.9); split-band de-ess and de-plosive now Auto only on takes with excess sibilance (`sib_peak` ≥ -3 dB)
+or pops (`pop_db` ≥ 17 dB) → bench DNSMOS ≥ v2; v3 ≥ v2 on every metric on both takes (ESTOI/STOI within 0.002 at the
+best alignment); 4 new tests (detectors, hum placement, controls/prefs/CLI, loudness lock + 0 ms sync with all v3 stages).
+**Open:**
+1. [ ] Judge v3 by ear on a REAL BOYA mini take (A/B) — all numbers so far are synthetic; check the `sib_peak` / `pop_db`
+   thresholds on real takes (they were set on two synthetic takes with ~2-4 dB margin).
+2. [ ] Rustle-specific repair (only clicks/crackle are repaired; the AI removes most rustle).
+3. [ ] Hum detector on the 20 s bench (no injected hum) fires at 9.6 dB (likely low rumble); harmless after the AI, but
+   worth a stricter probe on real takes.
+
 ## v2 (branch `feature/podcast-voice-v2`, PR "Podcast voice v2: auto-tuned, fully adjustable") — 2026-12-09
 **Done:**
 - Every stage adjustable (`voice_enhance.CONTROLS`), persisted in studio prefs (`voiceDenoise`, `voiceAiMix`, `voiceDereverb`,
