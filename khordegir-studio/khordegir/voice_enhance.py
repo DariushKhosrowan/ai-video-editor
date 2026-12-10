@@ -527,14 +527,14 @@ def plan(a: Dict[str, Any], preset: str = DEFAULT_PRESET, strength: Any = None, 
     p["declip_hf_nr"] = round(12 + 8 * _clamp(a.get("clip_pct", 0.0) / 3, 0, 1), 1) if p["declip"] else 0
 
     # ---- v3: de-plosive (dynamic low shelf that only acts on p/b pops, adaptive threshold)
-    auto["plosive"] = round(_clamp(0.5 * P.get("plosive", 1.0), 0, 1) * 100)
+    auto["plosive"] = round(_clamp(0.35 * P.get("plosive", 1.0), 0, 1) * 100)
     pl = (c["plosive"] if c["plosive"] is not None else auto["plosive"]) / 100
     p["plosive"] = round(pl, 2)
     # ---- v3: mains hum (50/60 Hz + harmonics) notched before the AI sees the voice; Auto only when it is measured
     auto["hum"] = 100 if a.get("hum_hz") else 0
     hm = (c["hum"] if c["hum"] is not None else auto["hum"]) / 100
     p["hum_hz"] = int(a.get("hum_hz") or (50 if c["hum"] is not None and hm > 0 else 0)) if hm > 0 else 0
-    p["hum_db"] = round(_clamp(6 + 24 * hm, 0, 30), 1) if p["hum_hz"] else 0.0
+    p["hum_db"] = round(_clamp(4 + 16 * hm, 0, 20), 1) if p["hum_hz"] else 0.0
     # ---- v3: clicks / crackle / rustle: adeclick (mouth clicks, crackle) + transient smoothing of clothing rustle
     auto["repair"] = round(_clamp(0.4 * P.get("repair", 1.0), 0, 1) * 100)
     rp = (c["repair"] if c["repair"] is not None else auto["repair"]) / 100
@@ -620,7 +620,8 @@ def extract_filter(p: Dict[str, Any]) -> str:
     f = [f"aresample={SR}", "aformat=sample_fmts=flt:channel_layouts=mono"]
     if p.get("declip"):
         f.append("adeclip=window=55:overlap=75:arorder=8:threshold=10:hsize=1000")
-    f += hum_filters(p)
+    if p.get("hum_stage", "pre") == "pre":
+        f += hum_filters(p)  # before the AI / FFT denoiser: hum is steady, the denoiser then works on the voice
     return ",".join(f)
 
 
@@ -629,7 +630,10 @@ def hum_filters(p: Dict[str, Any]) -> List[str]:
     hz, db = p.get("hum_hz") or 0, p.get("hum_db") or 0
     if not hz or db <= 0:
         return []
-    return [f"equalizer=f={hz * k}:t=q:w={8 + 2 * k}:g={-db * (1.0 if k <= 4 else 0.6):.1f}" for k in range(1, int(1000 // hz) + 1)]
+    # up to 300 Hz only (6/5 harmonics): above that the notches would carve the voice's own harmonics; the AI / FFT
+    # denoiser takes the rest. Narrower with each harmonic (the voice sits between them)
+    kmax = p.get("hum_kmax") or int(300 // hz)
+    return [f"equalizer=f={hz * k}:t=q:w={p.get('hum_q', 12) + 6 * k}:g={-db * (1.0 if k <= 3 else 0.6):.1f}" for k in range(1, kmax + 1)]
 
 
 def dsp_filter(p: Dict[str, Any], loudnorm: Optional[Dict[str, Any]] = None) -> str:
@@ -643,13 +647,15 @@ def dsp_filter(p: Dict[str, Any], loudnorm: Optional[Dict[str, Any]] = None) -> 
         f.append(_afftdn(f"nr={p['afftdn_nr']:g}:nf={p['afftdn_nf']:g}"))  # fixed floor from the analysis (tn=1 tracking smears speech into the estimate)
     if p.get("residual_nr"):
         f.append(_afftdn(f"nr={p['residual_nr']:g}:nf=-70"))
+    if p.get("hum_stage") == "post":
+        f += hum_filters(p)
     f.append(f"highpass=f={p['highpass']}:poles=2")
     if p.get("pregain"):
         f.append(f"volume={p['pregain']:g}dB")
     if p.get("plosive", 0) > 0:  # p/b pops: a low shelf that dips only while the < 120 Hz band bursts (adaptive threshold)
         pl = p["plosive"]
-        f.append(f"adynamicequalizer=dfrequency=80:dqfactor=0.7:dftype=lowpass:tfrequency=160:tqfactor=0.7:tftype=lowshelf"
-                 f":attack=1:release=60:ratio={1 + 9 * pl:g}:range={1 + 15 * pl:g}:mode=cutabove:auto=adaptive")
+        f.append(f"adynamicequalizer=dfrequency=60:dqfactor=0.7:dftype=lowpass:tfrequency=120:tqfactor=0.7:tftype=lowshelf"
+                 f":attack=1:release=80:ratio={1 + 5 * pl:g}:range={1 + 8 * pl:g}:mode=cutabove:auto=adaptive")
     if p.get("declick"):  # mouth clicks / lip smacks / crackle: short impulsive bursts, repaired by AR interpolation
         f.append(f"adeclick=window=40:overlap=75:arorder=4:threshold={p.get('declick_th', _clamp(9 - 5 * p.get('breath', 0.3), 3, 8)):g}:burst=2")
     if p.get("low_shelf"):
@@ -668,7 +674,7 @@ def dsp_filter(p: Dict[str, Any], loudnorm: Optional[Dict[str, Any]] = None) -> 
     if p.get("deess_dyn", 0) > 0:  # split-band de-ess: dynamic cut on 5-9 kHz only while an s/sh sticks out
         dd = p["deess_dyn"]
         f.append(f"adynamicequalizer=dfrequency=6500:dqfactor=1.2:tfrequency=6500:tqfactor=0.9:attack=1:release=40"
-                 f":ratio={1 + 5 * dd:g}:range={1 + 9 * dd:g}:mode=cutabove:auto=adaptive")
+                 f":ratio={1 + 3 * dd:g}:range={1 + 5 * dd:g}:mode=cutabove:auto=adaptive")
     if p.get("deess", 0) > 0:
         f.append(f"deesser=i={p['deess'] * (0.6 if p.get('deess_dyn') else 1):g}:m=0.5:f=0.5:s=o")
     if p.get("leveler"):  # slow rides of the level (head turns, distance to the lav) before the compressor
