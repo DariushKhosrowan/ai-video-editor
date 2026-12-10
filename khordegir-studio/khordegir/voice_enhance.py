@@ -73,11 +73,14 @@ FRAME = 960  # 20 ms analysis frames
 # aims at; the rest multiply the auto amount of their stage). The user's sliders override single stages on top.
 PRESETS: Dict[str, Dict[str, Any]] = {
     "podcast": {"label": "Podcast (smart, recommended)", "snr_target": 58, "eq": 1.0, "deess": 1.0, "comp": 1.0, "dereverb": 1.0,
-                "breath": 1.0, "level": True, "expander": True, "restore": False},
+                "breath": 1.0, "level": True, "expander": True, "restore": False,
+                "plosive": 1.0, "repair": 1.0, "tube": 0.0},
     "light": {"label": "Light clean (most natural)", "snr_target": 46, "eq": 0.5, "deess": 0.6, "comp": 0.6, "dereverb": 0.6,
-              "breath": 0.5, "level": False, "expander": False, "restore": False},
+              "breath": 0.5, "level": False, "expander": False, "restore": False,
+              "plosive": 0.7, "repair": 0.6, "tube": 0.0},
     "max": {"label": "Studio max", "snr_target": 66, "eq": 1.25, "deess": 1.2, "comp": 1.2, "dereverb": 1.3,
-            "breath": 1.4, "level": True, "expander": True, "restore": True},
+            "breath": 1.4, "level": True, "expander": True, "restore": True,
+            "plosive": 1.3, "repair": 1.3, "tube": 0.15},
 }
 DEFAULT_PRESET = "podcast"
 DEFAULT_LUFS = -16.0
@@ -101,7 +104,16 @@ CONTROLS: Dict[str, Dict[str, Any]] = {
     "deess": {"kind": "amount", "min": 0, "max": 100, "step": 5, "unit": "%", "label": "De-esser", "flag": "deess", "pref": "voiceDeess"},
     "compress": {"kind": "amount", "min": 0, "max": 100, "step": 5, "unit": "%", "label": "Compression / levelling", "flag": "compress", "pref": "voiceCompress"},
     "breath": {"kind": "amount", "min": 0, "max": 100, "step": 5, "unit": "%", "label": "Breaths & mouth clicks", "flag": "breath", "pref": "voiceBreath"},
+    # v3
+    "plosive": {"kind": "amount", "min": 0, "max": 100, "step": 5, "unit": "%", "label": "De-plosive (p/b pops)", "flag": "plosive", "pref": "voicePlosive"},
+    "hum": {"kind": "amount", "min": 0, "max": 100, "step": 5, "unit": "%", "label": "Hum removal (50/60 Hz)", "flag": "hum", "pref": "voiceHum"},
+    "repair": {"kind": "amount", "min": 0, "max": 100, "step": 5, "unit": "%", "label": "Clicks & crackle repair", "flag": "repair", "pref": "voiceRepair"},
+    "level": {"kind": "amount", "min": 0, "max": 100, "step": 5, "unit": "%", "label": "Level riding (auto leveller)", "flag": "level", "pref": "voiceLevel"},
+    "tube": {"kind": "amount", "min": 0, "max": 100, "step": 5, "unit": "%", "label": "Tube warmth (saturation)", "flag": "tube", "pref": "voiceTube"},
 }
+# hum probes: narrow band-passes (Q 20, twice) in the pauses; the mains hum shows as a peak at 50 or 60 Hz over the
+# 40 / 70 Hz references (room noise and rumble are smooth there)
+HUM_PROBES: Dict[str, float] = {"h40": 40.0, "h50": 50.0, "h60": 60.0, "h70": 70.0}
 # Podcast voice is OFF for Finish until the user switches it on (Preferences → Voice / Export menu), so existing
 # workflows are not surprised; preset/strength/loudness defaults apply to Enhance voice and once it is switched on.
 PREFS_DEFAULTS: Dict[str, Any] = {"voice": False, "voicePreset": DEFAULT_PRESET, "voiceStrength": "auto", "voiceLufs": DEFAULT_LUFS,
@@ -211,13 +223,15 @@ def parse_frame_levels(text: str, key: str = "lavfi.astats.Overall.RMS_level") -
 def _analysis_graph() -> str:
     """One decode, split into: ebur128 (loudness/true peak) + per-20 ms RMS/peak of the full band and of six bands,
     printed to <band>.txt (run with cwd = a temp dir). All branches are merged into one output so ffmpeg pulls them all."""
-    names = ["full"] + list(BANDS)
+    names = ["full"] + list(BANDS) + list(HUM_PROBES)
     parts = [f"[0:a:0]aresample={SR},aformat=sample_fmts=flt:channel_layouts=mono,asplit={len(names) + 1}[eb]" + "".join(f"[{n}]" for n in names)]
     parts.append("[eb]ebur128=peak=true:framelog=quiet[o_eb]")
     stats = f"asetnsamples=n={FRAME}:p=0,astats=metadata=1:reset=1:measure_perchannel=none:measure_overall=Peak_level+RMS_level+Peak_count"
     for n in names:
         filt = ""
-        if n != "full":
+        if n in HUM_PROBES:
+            filt = f"bandpass=f={HUM_PROBES[n]:g}:width_type=q:w=20," * 2
+        elif n != "full":
             lo, hi = BANDS[n]
             filt = f"highpass=f={lo}:poles=2,highpass=f={lo}:poles=2," + (f"lowpass=f={hi}:poles=2,lowpass=f={hi}:poles=2," if hi < 20000 else "")
         parts.append(f"[{n}]{filt}{stats},ametadata=mode=print:file={n}.txt[o_{n}]")
@@ -233,12 +247,12 @@ def analyze(path: str | Path, log: Optional[Log] = None) -> Dict[str, Any]:
         raise ValueError(f"{src.name} has no audio stream")
     with tempfile.TemporaryDirectory(prefix="kh-voice-an-") as tmp:
         r = _run([_ffmpeg(), "-hide_banner", "-nostats", "-i", str(src), "-filter_complex", _analysis_graph(), "-map", "[out]", "-f", "null", "-"], cwd=tmp)
-        frames = {n: (Path(tmp) / f"{n}.txt").read_text(encoding="utf-8", errors="replace") for n in ["full"] + list(BANDS)}
+        frames = {n: (Path(tmp) / f"{n}.txt").read_text(encoding="utf-8", errors="replace") for n in ["full"] + list(BANDS) + list(HUM_PROBES)}
     loud = parse_ebur128(r.stderr)
     levels = parse_frame_levels(frames["full"])
     peaks = parse_frame_levels(frames["full"], "lavfi.astats.Overall.Peak_level")
     counts = parse_frame_levels(frames["full"], "lavfi.astats.Overall.Peak_count")
-    bands = {n: parse_frame_levels(frames[n]) for n in BANDS}
+    bands = {n: parse_frame_levels(frames[n]) for n in list(BANDS) + list(HUM_PROBES)}
     a = summarize(levels, peaks, bands, loud, counts)
     a.update({"file": str(src), "duration": round(len(levels) * FRAME / SR, 2), "video": info["video"], "codec": info["audio"]})
     return a
@@ -281,8 +295,19 @@ def summarize(levels: List[float], peaks: List[float], bands: Dict[str, List[flo
     low = bands.get("low") or []
     rumble = round(_db(sum(10 ** (low[i] / 10) for i in nz if i < len(low)) / max(1, len(nz))) - noise, 1) if nz and low else -60.0
     rt60 = estimate_rt60(levels, noise)
+    # mains hum: 50/60 Hz peak over the 40/70 Hz references in the pauses (dB; ≥ 8 → hum)
+    def pause_db(n: str) -> float:
+        xs = bands.get(n) or []
+        return _db(sum(10 ** (xs[i] / 10) for i in nz if i < len(xs)) / max(1, len(nz))) if nz and xs else -120.0
+    hum_hz, hum_db = 0, 0.0
+    if all(bands.get(k) for k in HUM_PROBES):
+        ref = (pause_db("h40") + pause_db("h70")) / 2
+        h50, h60 = pause_db("h50") - ref, pause_db("h60") - ref
+        hum_hz, hum_db = (50, h50) if h50 >= h60 else (60, h60)
+        hum_db = round(max(0.0, hum_db), 1)
     a = {"lufs": round(loud.get("lufs", -70.0), 1), "lra": round(loud.get("lra", 0.0), 1), "true_peak": round(loud.get("true_peak", -70.0), 1),
          "noise_floor": round(noise, 1), "speech_level": round(speech, 1), "snr": round(snr, 1), "rt60": rt60,
+         "hum_hz": hum_hz if hum_db >= 8 else 0, "hum_db": hum_db,
          "clip_pct": round(clip_pct, 3), "speech_frames": len(sp), "tone": tone, "rumble": rumble,
          # spectral tilt against a well recorded voice: + = brighter/thinner (lav under the chin, hiss), - = darker/boomy
          "tilt": round((tone.get("presence", 0) + tone.get("sib", 0)) / 2 - (tone.get("low", 0) + tone.get("mud", 0)) / 2, 1) if tone else 0.0}
@@ -498,7 +523,38 @@ def plan(a: Dict[str, Any], preset: str = DEFAULT_PRESET, strength: Any = None, 
     p["breath"] = round(b, 2)
     p["breath_db"] = round(12 * b, 1) if tools.get("breath") else 0.0
     p["declick"] = bool(b >= 0.3)
-    p["declip_hf_nr"] = 12 if p["declip"] else 0  # streaks of clipped peaks: adaptive denoise on > 8 kHz only
+    # v3: heavier clipping leaves more streaks → deeper HF smoothing (12-20 dB) on > 8 kHz only
+    p["declip_hf_nr"] = round(12 + 8 * _clamp(a.get("clip_pct", 0.0) / 3, 0, 1), 1) if p["declip"] else 0
+
+    # ---- v3: de-plosive (dynamic low shelf that only acts on p/b pops, adaptive threshold)
+    auto["plosive"] = round(_clamp(0.5 * P.get("plosive", 1.0), 0, 1) * 100)
+    pl = (c["plosive"] if c["plosive"] is not None else auto["plosive"]) / 100
+    p["plosive"] = round(pl, 2)
+    # ---- v3: mains hum (50/60 Hz + harmonics) notched before the AI sees the voice; Auto only when it is measured
+    auto["hum"] = 100 if a.get("hum_hz") else 0
+    hm = (c["hum"] if c["hum"] is not None else auto["hum"]) / 100
+    p["hum_hz"] = int(a.get("hum_hz") or (50 if c["hum"] is not None and hm > 0 else 0)) if hm > 0 else 0
+    p["hum_db"] = round(_clamp(6 + 24 * hm, 0, 30), 1) if p["hum_hz"] else 0.0
+    # ---- v3: clicks / crackle / rustle: adeclick (mouth clicks, crackle) + transient smoothing of clothing rustle
+    auto["repair"] = round(_clamp(0.4 * P.get("repair", 1.0), 0, 1) * 100)
+    rp = (c["repair"] if c["repair"] is not None else auto["repair"]) / 100
+    p["repair"] = round(rp, 2)
+    p["declick"] = bool(b >= 0.3 or rp >= 0.2)
+    p["declick_th"] = round(_clamp(min(9 - 5 * b, 9 - 6 * rp), 3, 8), 1)
+    # ---- v3: level riding (slow leveller before the compressor), on its own control; Auto by the loudness range
+    auto["level"] = round(_clamp((lra - 5) / 10, 0, 0.8) * (100 if P["level"] else 0))
+    lv = (c["level"] if c["level"] is not None else auto["level"]) / 100
+    p["level"] = round(lv, 2)
+    if c["level"] is not None or c["compress"] is None:
+        p["leveler"] = lv >= 0.15
+    p["level_max"] = round(2 + 8 * lv, 1)  # max gain the leveller may add (×)
+    # ---- v3: tube warmth: gentle asymmetric saturation (2nd harmonic) + a touch of low-mid body; Auto = off on
+    # podcast/light (clean), a little on Studio max
+    auto["tube"] = round(100 * P.get("tube", 0.0))
+    tb = (c["tube"] if c["tube"] is not None else auto["tube"]) / 100
+    p["tube"] = round(tb, 2)
+    # ---- v3: de-esser as a split-band dynamic EQ on the sibilant band (follows the voice) + the classic deesser
+    p["deess_dyn"] = round(_clamp(de, 0, 1), 2)
 
     p["auto"] = auto
     p["controls"] = {key: c[key] for key in CONTROLS}  # None = Auto
@@ -532,6 +588,19 @@ def describe_plan(p: Dict[str, Any], backend: str = "") -> List[str]:
     out.append("EQ: " + ", ".join(eq))
     out.append(f"de-esser {round(p['deess'] * 100)}%{m('deess')} · " + (f"compressor {p['ratio']:g}:1" if p["ratio"] > 1 else "no compressor") + m("compress")
                + (" · leveller" if p["leveler"] else ""))
+    v3 = []
+    if p.get("hum_hz"):
+        v3.append(f"hum {p['hum_hz']} Hz + harmonics -{p['hum_db']:g} dB{m('hum')}")
+    if p.get("plosive"):
+        v3.append(f"de-plosive {round(p['plosive'] * 100)}%{m('plosive')}")
+    if p.get("repair"):
+        v3.append(f"click/crackle repair {round(p['repair'] * 100)}%{m('repair')}")
+    if p.get("leveler"):
+        v3.append(f"level riding ≤ +{20 * math.log10(max(1.0, p.get('level_max', 2))):.0f} dB{m('level')}")
+    if p.get("tube"):
+        v3.append(f"tube warmth {round(p['tube'] * 100)}%{m('tube')}")
+    if v3:
+        out.append(" · ".join(v3))
     if p.get("breath_db") or p.get("declick"):
         out.append("breaths " + (f"-{p['breath_db']:g} dB" if p.get("breath_db") else "untouched") + (" · mouth-click repair" if p.get("declick") else "") + m("breath"))
     return out
@@ -551,7 +620,16 @@ def extract_filter(p: Dict[str, Any]) -> str:
     f = [f"aresample={SR}", "aformat=sample_fmts=flt:channel_layouts=mono"]
     if p.get("declip"):
         f.append("adeclip=window=55:overlap=75:arorder=8:threshold=10:hsize=1000")
+    f += hum_filters(p)
     return ",".join(f)
+
+
+def hum_filters(p: Dict[str, Any]) -> List[str]:
+    """Mains hum: narrow notches on the fundamental and its harmonics up to ~1 kHz (depth from the Hum control)."""
+    hz, db = p.get("hum_hz") or 0, p.get("hum_db") or 0
+    if not hz or db <= 0:
+        return []
+    return [f"equalizer=f={hz * k}:t=q:w={8 + 2 * k}:g={-db * (1.0 if k <= 4 else 0.6):.1f}" for k in range(1, int(1000 // hz) + 1)]
 
 
 def dsp_filter(p: Dict[str, Any], loudnorm: Optional[Dict[str, Any]] = None) -> str:
@@ -568,8 +646,12 @@ def dsp_filter(p: Dict[str, Any], loudnorm: Optional[Dict[str, Any]] = None) -> 
     f.append(f"highpass=f={p['highpass']}:poles=2")
     if p.get("pregain"):
         f.append(f"volume={p['pregain']:g}dB")
-    if p.get("declick"):  # mouth clicks / lip smacks: short impulsive bursts, repaired by AR interpolation
-        f.append(f"adeclick=window=40:overlap=75:arorder=4:threshold={_clamp(9 - 5 * p.get('breath', 0.3), 3, 8):g}:burst=2")
+    if p.get("plosive", 0) > 0:  # p/b pops: a low shelf that dips only while the < 120 Hz band bursts (adaptive threshold)
+        pl = p["plosive"]
+        f.append(f"adynamicequalizer=dfrequency=80:dqfactor=0.7:dftype=lowpass:tfrequency=160:tqfactor=0.7:tftype=lowshelf"
+                 f":attack=1:release=60:ratio={1 + 9 * pl:g}:range={1 + 15 * pl:g}:mode=cutabove:auto=adaptive")
+    if p.get("declick"):  # mouth clicks / lip smacks / crackle: short impulsive bursts, repaired by AR interpolation
+        f.append(f"adeclick=window=40:overlap=75:arorder=4:threshold={p.get('declick_th', _clamp(9 - 5 * p.get('breath', 0.3), 3, 8)):g}:burst=2")
     if p.get("low_shelf"):
         f.append(f"bass=g={p['low_shelf']:g}:f=150:w=0.7")
     f.append(f"equalizer=f=300:t=q:w=1.2:g={p['mud_cut']:g}")
@@ -583,12 +665,17 @@ def dsp_filter(p: Dict[str, Any], loudnorm: Optional[Dict[str, Any]] = None) -> 
     if p.get("expander"):  # room-echo tails between words pulled down (range from the dereverb amount)
         f.append(f"agate=mode=downward:range={10 ** (-p.get('expander_db', 9) / 20):.3f}:threshold={10 ** (p.get('gate_db', -38) / 20):.5f}"
                  ":ratio=2:attack=5:release=150:knee=4")
+    if p.get("deess_dyn", 0) > 0:  # split-band de-ess: dynamic cut on 5-9 kHz only while an s/sh sticks out
+        dd = p["deess_dyn"]
+        f.append(f"adynamicequalizer=dfrequency=6500:dqfactor=1.2:tfrequency=6500:tqfactor=0.9:attack=1:release=40"
+                 f":ratio={1 + 5 * dd:g}:range={1 + 9 * dd:g}:mode=cutabove:auto=adaptive")
     if p.get("deess", 0) > 0:
-        f.append(f"deesser=i={p['deess']:g}:m=0.5:f=0.5:s=o")
+        f.append(f"deesser=i={p['deess'] * (0.6 if p.get('deess_dyn') else 1):g}:m=0.5:f=0.5:s=o")
     if p.get("leveler"):  # slow rides of the level (head turns, distance to the lav) before the compressor
-        f.append(f"dynaudnorm=f=500:g=31:p=0.5:m={2 + 4 * p.get('compress', 0.5):g}:r=0.25:s=12:t={10 ** (p.get('gate_db', -38) / 20):.5f}")
+        f.append(f"dynaudnorm=f=500:g=31:p=0.5:m={p.get('level_max', 2 + 4 * p.get('compress', 0.5)):g}:r=0.25:s=12:t={10 ** (p.get('gate_db', -38) / 20):.5f}")
     if p.get("ratio", 1) > 1:  # soft knee, 15 ms attack keeps the consonants, 200 ms release → no pumping
         f.append(f"acompressor=threshold=-22dB:ratio={p['ratio']:g}:attack=15:release=200:knee=6:makeup=2")
+    f += tube_filters(p)
     tp = p.get("true_peak", DEFAULT_TP)
     ln = f"loudnorm=I={p['target_lufs']:g}:TP={tp - 0.5:g}:LRA=11"
     if loudnorm:
@@ -602,6 +689,44 @@ def dsp_filter(p: Dict[str, Any], loudnorm: Optional[Dict[str, Any]] = None) -> 
     else:
         f.append(ln + ":print_format=json")
     return ",".join(f)
+
+
+def tube_filters(p: Dict[str, Any]) -> List[str]:
+    """Gentle tube-style warmth: asymmetric tanh (mostly 2nd harmonic, unity slope at 0) + DC blocker + a little body."""
+    t = p.get("tube", 0) or 0
+    if t <= 0:
+        return []
+    d, b = 1 + 4 * t, 0.15
+    th = math.tanh(d * b)
+    expr = f"(tanh({d:g}*(val(0)+{b:g}))-{th:.6f})/({d:g}*{1 - th * th:.6f})"
+    return [f"aeval='{expr}':c=same", "highpass=f=20:poles=2", f"equalizer=f=220:t=q:w=0.8:g={1.5 * t:.2f}"]
+
+
+def limit_filter(tp: float, gain_db: float = 0.0) -> str:
+    """Gain, then the true-peak limiter at 4× the sample rate (inter-sample peaks), sample-aligned (latency=1)."""
+    return ",".join(([f"volume={gain_db:.3f}dB"] if abs(gain_db) > 1e-4 else []) + [
+        f"aresample={SR * 4}", f"alimiter=limit={tp - 0.3:g}dB:attack=3:release=60:level=disabled:latency=1", f"aresample={SR}"])
+
+
+def lock_loudness(wav: Path, target: float, tp: float, tmp: Path, tol: float = 0.1, max_passes: int = 3) -> Dict[str, Any]:
+    """v3: loudnorm's linear pass can land 0.3-1 LU off (it falls back to dynamic mode when the gain would break the
+    true-peak ceiling, and the limiter after it takes a little off). Measure the result and trim it with a plain gain +
+    the oversampled limiter until it sits within ``tol`` LU of the target (in place). Gain only: timing never moves."""
+    m = measure(wav)
+    res: Dict[str, Any] = {"before": round(m["lufs"] - target, 2), "passes": 0, "lufs": m["lufs"], "true_peak": m["true_peak"]}
+    gain = 0.0
+    src = Path(wav).with_name(Path(wav).stem + ".prelock.wav")
+    for i in range(max_passes):
+        off = target - m["lufs"]
+        if abs(off) <= tol and m["true_peak"] <= tp + 0.05:
+            break
+        if i == 0:
+            shutil.copy2(wav, src)
+        gain += off
+        _run([_ffmpeg(), "-y", "-i", str(src), "-af", limit_filter(tp, gain), "-c:a", "pcm_f32le", str(wav)])
+        m = measure(wav)
+        res.update({"passes": i + 1, "lufs": m["lufs"], "true_peak": m["true_peak"]})
+    return res
 
 
 def parse_loudnorm_json(log: str) -> Dict[str, Any]:
@@ -814,6 +939,9 @@ def enhance(src: str | Path, out: Optional[str | Path] = None, *, preset: str = 
         say("      pass 2: normalise to %g LUFS …" % p["target_lufs"])
         final_wav = tmp / "final.wav"
         _run([_ffmpeg(), "-y", "-i", str(stage_in), "-af", dsp_filter(p, meas), "-c:a", "pcm_f32le", str(final_wav)])
+        trim = lock_loudness(final_wav, p["target_lufs"], p.get("true_peak", DEFAULT_TP), tmp)
+        if trim.get("passes"):
+            say(f"      loudness lock: {trim['before']:+.2f} LU off → {trim['lufs']:.2f} LUFS · {trim['true_peak']:.2f} dBTP ({trim['passes']} trim pass{'es' if trim['passes'] > 1 else ''})")
         say("[5/5] writing " + dst.name + (" (video copied, not re-encoded)" if has_video else "") + " …")
         dst.parent.mkdir(parents=True, exist_ok=True)
         part = dst.with_name(dst.stem + ".partial" + dst.suffix)

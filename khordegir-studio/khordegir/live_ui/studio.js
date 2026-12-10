@@ -27,7 +27,7 @@
     logo: true, logoFile: "", logoOpacity: 0.35, logoSize: 12, logoMargin: 2.5,
     voice: false, voicePreset: "podcast", voiceStrength: "auto", voiceLufs: -16,
     voiceTruePeak: -1, voiceDenoise: "auto", voiceAiMix: "auto", voiceDereverb: "auto", voiceHighpass: "auto", voiceWarmth: 0, voicePresence: 0,
-    voiceAir: 0, voiceDeess: "auto", voiceCompress: "auto", voiceBreath: "auto",
+    voiceAir: 0, voiceDeess: "auto", voiceCompress: "auto", voiceBreath: "auto", voicePlosive: "auto", voiceHum: "auto", voiceRepair: "auto", voiceLevel: "auto", voiceTube: "auto",
   };
   const LS = "khordegir_studio_prefs";
   let prefs = load();
@@ -675,6 +675,11 @@
     ["deess", "voiceDeess", "amount", "De-esser", 0, 100, 5, "%", "harsh s and sh"],
     ["compress", "voiceCompress", "amount", "Compression / levelling", 0, 100, 5, "%", "evens out loud and quiet words (slow, no pumping)"],
     ["breath", "voiceBreath", "amount", "Breaths & mouth clicks", 0, 100, 5, "%", "breaths lowered (never removed), clicks repaired"],
+    ["plosive", "voicePlosive", "amount", "De-plosive (p/b pops)", 0, 100, 5, "%", "dips the low end only while a p/b pop hits the lav"],
+    ["hum", "voiceHum", "amount", "Hum removal (50/60 Hz)", 0, 100, 5, "%", "notches mains hum + harmonics; Auto only when hum is measured"],
+    ["repair", "voiceRepair", "amount", "Clicks & crackle repair", 0, 100, 5, "%", "mouth clicks, cable crackle and short impulses"],
+    ["level", "voiceLevel", "amount", "Level riding (auto leveller)", 0, 100, 5, "%", "evens out head turns and lav distance before the compressor"],
+    ["tube", "voiceTube", "amount", "Tube warmth (saturation)", 0, 100, 5, "%", "gentle 2nd-harmonic warmth; Auto = off on Podcast"],
   ];
   const voiceMid = (c) => (c[2] === "offset" ? 0 : c[2] === "value" ? 80 : 50);
   (function buildVoiceControls() {
