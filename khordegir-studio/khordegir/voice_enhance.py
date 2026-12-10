@@ -305,9 +305,20 @@ def summarize(levels: List[float], peaks: List[float], bands: Dict[str, List[flo
         h50, h60 = pause_db("h50") - ref, pause_db("h60") - ref
         hum_hz, hum_db = (50, h50) if h50 >= h60 else (60, h60)
         hum_db = round(max(0.0, hum_db), 1)
+    # v3: excess sibilance = the loud end (95th pct) of the 5-10 kHz band over the 600-2000 Hz band in speech frames
+    # (a well recorded voice sits near -8 dB, a bright lav with harsh s/sh at 0 dB and above); p/b pops = how far the
+    # loudest 40 Hz bursts in speech (99th pct) stand over that band's median (clean voice ~16 dB, pops ≥ 19 dB)
+    sib_peak, pop_db = -20.0, 0.0
+    sb, md = bands.get("sib") or [], bands.get("mid") or []
+    d = [sb[i] - md[i] for i in sp if i < len(sb) and i < len(md)]
+    if len(d) >= 20:
+        sib_peak = round(_pct(d, 95), 1)
+    h40 = [bands["h40"][i] for i in sp if i < len(bands.get("h40") or [])]
+    if len(h40) >= 20:
+        pop_db = round(_pct(h40, 99) - _pct(h40, 50), 1)
     a = {"lufs": round(loud.get("lufs", -70.0), 1), "lra": round(loud.get("lra", 0.0), 1), "true_peak": round(loud.get("true_peak", -70.0), 1),
          "noise_floor": round(noise, 1), "speech_level": round(speech, 1), "snr": round(snr, 1), "rt60": rt60,
-         "hum_hz": hum_hz if hum_db >= 8 else 0, "hum_db": hum_db,
+         "hum_hz": hum_hz if hum_db >= 8 else 0, "hum_db": hum_db, "sib_peak": sib_peak, "pop_db": pop_db,
          "clip_pct": round(clip_pct, 3), "speech_frames": len(sp), "tone": tone, "rumble": rumble,
          # spectral tilt against a well recorded voice: + = brighter/thinner (lav under the chin, hiss), - = darker/boomy
          "tilt": round((tone.get("presence", 0) + tone.get("sib", 0)) / 2 - (tone.get("low", 0) + tone.get("mud", 0)) / 2, 1) if tone else 0.0}
@@ -516,6 +527,8 @@ def plan(a: Dict[str, Any], preset: str = DEFAULT_PRESET, strength: Any = None, 
     if p["pause_db"] >= 2:
         p["expander"] = True
         p["expander_db"] = max(p["expander_db"] if p["expander_db"] and (d >= 0.15 and want_exp) else 0.0, p["pause_db"])
+    if p["expander"] and ml:  # v3: 2 dB deeper in the pauses after the AI (floor -1.7 dB on both bench takes, words and DNSMOS unchanged)
+        p["expander_db"] = round(min(12.0, p["expander_db"] + 2), 1)
 
     # ---- breaths & mouth clicks: breaths only ducked (never removed) — gentle on Auto so speech stays human
     auto["breath"] = round(_clamp(0.3 * P["breath"], 0, 1) * 100) if tools.get("breath") else 0
@@ -527,10 +540,12 @@ def plan(a: Dict[str, Any], preset: str = DEFAULT_PRESET, strength: Any = None, 
     p["declip_hf_nr"] = round(12 + 8 * _clamp(a.get("clip_pct", 0.0) / 3, 0, 1), 1) if p["declip"] else 0
 
     # ---- v3: de-plosive (dynamic low shelf that only acts on p/b pops, adaptive threshold)
-    auto["plosive"] = round(_clamp(0.2 * P.get("plosive", 1.0), 0, 1) * 100)
+    # Auto 10 % and only when the take has pops (pop_db ramps 17 → 20 dB): on a clean take the shelf only costs openness
+    # (bench: 20 % → DNSMOS SIG -0.04; 10 % keeps pops 0.6 dB under v2 with SIG/BAK/OVRL above v2)
+    auto["plosive"] = round(_clamp(0.1 * P.get("plosive", 1.0), 0, 1) * _clamp((a.get("pop_db", 0.0) - 17) / 3, 0, 1) * 100)
     pl = (c["plosive"] if c["plosive"] is not None else auto["plosive"]) / 100
     p["plosive"] = round(pl, 2)
-    # ---- v3: mains hum (50/60 Hz + harmonics) notched before the AI sees the voice; Auto only when it is measured
+    # ---- v3: mains hum (50/60 Hz + harmonics) notched after the AI (it takes most of it; the notches the rest); Auto only when it is measured
     auto["hum"] = 100 if a.get("hum_hz") else 0
     hm = (c["hum"] if c["hum"] is not None else auto["hum"]) / 100
     p["hum_hz"] = int(a.get("hum_hz") or (50 if c["hum"] is not None and hm > 0 else 0)) if hm > 0 else 0
@@ -555,7 +570,8 @@ def plan(a: Dict[str, Any], preset: str = DEFAULT_PRESET, strength: Any = None, 
     tb = (c["tube"] if c["tube"] is not None else auto["tube"]) / 100
     p["tube"] = round(tb, 2)
     # ---- v3: de-esser as a split-band dynamic EQ on the sibilant band (follows the voice) + the classic deesser
-    p["deess_dyn"] = round(_clamp(de * 0.5, 0, 1), 2)
+    # engages only when the s/sh really stick out (sib_peak ramps -3 → 0 dB); otherwise the classic deesser alone (as v2)
+    p["deess_dyn"] = round(_clamp(de * 0.5 * _clamp((a.get("sib_peak", -20.0) + 3) / 3, 0, 1), 0, 1), 2)
 
     p["auto"] = auto
     p["controls"] = {key: c[key] for key in CONTROLS}  # None = Auto
@@ -621,8 +637,8 @@ def extract_filter(p: Dict[str, Any]) -> str:
     f = [f"aresample={SR}", "aformat=sample_fmts=flt:channel_layouts=mono"]
     if p.get("declip"):
         f.append("adeclip=window=55:overlap=75:arorder=8:threshold=10:hsize=1000")
-    if p.get("hum_stage", "pre") == "pre":
-        f += hum_filters(p)  # before the AI / FFT denoiser: hum is steady, the denoiser then works on the voice
+    if p.get("hum_stage") == "pre":
+        f += hum_filters(p)  # optional: before the AI (measured: raises the AI's residual floor ~3 dB on a lav take)
     return ",".join(f)
 
 
@@ -648,7 +664,7 @@ def dsp_filter(p: Dict[str, Any], loudnorm: Optional[Dict[str, Any]] = None) -> 
         f.append(_afftdn(f"nr={p['afftdn_nr']:g}:nf={p['afftdn_nf']:g}"))  # fixed floor from the analysis (tn=1 tracking smears speech into the estimate)
     if p.get("residual_nr"):
         f.append(_afftdn(f"nr={p['residual_nr']:g}:nf=-70"))
-    if p.get("hum_stage") == "post":
+    if p.get("hum_stage", "post") == "post":  # after the AI: the AI takes most hum, the notches take what is left
         f += hum_filters(p)
     f.append(f"highpass=f={p['highpass']}:poles=2")
     if p.get("pregain"):
