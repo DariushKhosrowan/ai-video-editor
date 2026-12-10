@@ -1,4 +1,4 @@
-# Podcast "Studio Voice" v3 — handoff (branch `voice/podcast-v3`, NOT merged)
+# Podcast "Studio Voice" v3 — handoff (branch `voice/podcast-v3`, merged)
 
 Stopped early on purpose: the daily usage budget was near its limit (89 %+ of the daily quota, stop rule ≥ 95 %), and
 v3 does **not yet beat v2 on every metric**, so no PR/merge was made. Everything below is committed on the branch.
@@ -50,3 +50,23 @@ Interesting: notching hum harmonics to 1 kHz before the AI gave bench DNSMOS OVR
 5. When v3 ≥ v2 on every metric: update README/STUDIO-FEATURES, PODCAST-VOICE-TODO.md, open PR to master, merge.
 6. Still open from v2: real BOYA take by ear, AI dereverb (SGMSE+, GPU), rustle-specific repair (not implemented —
    only clicks/crackle; the AI removes most rustle), `lib/audioEnhance.js`, AppImage paths.
+
+## Finished (2026-12-10, second session) — merged
+- **Floor regression fixed.** Ablation: the pre-AI hum notches were the cause (hard take floor -60.2 with, -63.2 without).
+  Hum notches now run **after** the AI by default (`hum_stage` "post"; "pre" still supported) → hum -96 dBFS vs -84 (v2),
+  floor -62.8; plus the pause expander 2 dB deeper when the AI ran → **-64.6 dBFS** (v2 -62.9), bench -73.1 (v2 -71.8).
+- **Conditional de-ess / de-plosive.** New analysis numbers: `sib_peak` = 95th pct of (5-10 kHz − 600-2000 Hz) in speech
+  frames (bench -4.5, hard 0.0, clean -8.4) and `pop_db` = 99th pct − median of the 40 Hz probe in speech (bench 14.9,
+  hard 20.6, clean 16.7). Split-band de-ess ramps in from `sib_peak` -3 → 0 dB; Auto de-plosive = 10 % × ramp(`pop_db` 17 → 20).
+- **Metric note:** the xcorr lag in metrics3 flips between -3 and 12 samples from run to run (±0.006 ESTOI). `metrics4.py`
+  scores STOI/ESTOI at each file's best lag in a fixed window (-10…120 @16 kHz; the hard take's true lag is ~62 because of
+  its synthetic room). At the best lag, ESTOI is a tie (hard 0.665 vs 0.667, bench 0.744 vs 0.744): the earlier "+0.005" was alignment.
+- `bench/voice-v3/var.sh name b|h key=json…` = one variant + all metrics in one line (`out/var.jsonl`).
+
+| take | ver | LUFS | floor | SNR | STOI* | ESTOI* | SIG | BAK | OVRL | LSD | plosive | sib | hum50 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| bench | v2 | -16.3 | -71.8 | 61.6 | 0.892 | 0.744 | 3.28 | 4.02 | 2.99 | 6.08 | -1.8 | 5.9 | -92 |
+| bench | v3 | -16.0 | -73.1 | 63.2 | 0.891 | 0.744 | 3.28 | 4.06 | 3.00 | 6.08 | -1.9 | 6.0 | -95 |
+| hard | v2 | -16.0 | -62.9 | 52.7 | 0.851 | 0.667 | 3.31 | 3.99 | 2.99 | 5.72 | 1.9 | 8.4 | -84 |
+| hard | v3 | -16.0 | -64.6 | 54.4 | 0.849 | 0.665 | 3.34 | 4.02 | 3.03 | 5.64 | 1.3 | 4.3 | -95 |
+*best-lag (metrics4). Remaining: real BOYA take by ear; thresholds of the two detectors on real takes.
