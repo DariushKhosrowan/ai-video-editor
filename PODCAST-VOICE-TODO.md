@@ -1,5 +1,8 @@
 # Podcast voice — status and remaining tasks (handoff)
 
+## v3 (branch `voice/podcast-v3`, in progress, not merged) — 2026-12-10
+See `docs/PODCAST-VOICE-V3-HANDOFF.md`: new De-plosive / Hum / Clicks & crackle / Level riding / Tube warmth controls, split-band de-ess, loudness lock (exact LUFS), harder synthetic lav benchmark. **Open:** hard-take noise floor +3 dB vs v2, bench DNSMOS -0.03 vs v2; full suite re-run; docs; PR.
+
 ## v2 (branch `feature/podcast-voice-v2`, PR "Podcast voice v2: auto-tuned, fully adjustable") — 2026-12-09
 **Done:**
 - Every stage adjustable (`voice_enhance.CONTROLS`), persisted in studio prefs (`voiceDenoise`, `voiceAiMix`, `voiceDereverb`,

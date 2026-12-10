@@ -527,7 +527,7 @@ def plan(a: Dict[str, Any], preset: str = DEFAULT_PRESET, strength: Any = None, 
     p["declip_hf_nr"] = round(12 + 8 * _clamp(a.get("clip_pct", 0.0) / 3, 0, 1), 1) if p["declip"] else 0
 
     # ---- v3: de-plosive (dynamic low shelf that only acts on p/b pops, adaptive threshold)
-    auto["plosive"] = round(_clamp(0.35 * P.get("plosive", 1.0), 0, 1) * 100)
+    auto["plosive"] = round(_clamp(0.2 * P.get("plosive", 1.0), 0, 1) * 100)
     pl = (c["plosive"] if c["plosive"] is not None else auto["plosive"]) / 100
     p["plosive"] = round(pl, 2)
     # ---- v3: mains hum (50/60 Hz + harmonics) notched before the AI sees the voice; Auto only when it is measured
@@ -547,14 +547,15 @@ def plan(a: Dict[str, Any], preset: str = DEFAULT_PRESET, strength: Any = None, 
     p["level"] = round(lv, 2)
     if c["level"] is not None or c["compress"] is None:
         p["leveler"] = lv >= 0.15
-    p["level_max"] = round(2 + 8 * lv, 1)  # max gain the leveller may add (×)
+    # max gain the leveller may add (×): Auto keeps v2's (more lifts the pauses → higher floor); manual goes further
+    p["level_max"] = round(2 + 8 * lv, 1) if c["level"] is not None else round(2 + 4 * k, 1)
     # ---- v3: tube warmth: gentle asymmetric saturation (2nd harmonic) + a touch of low-mid body; Auto = off on
     # podcast/light (clean), a little on Studio max
     auto["tube"] = round(100 * P.get("tube", 0.0))
     tb = (c["tube"] if c["tube"] is not None else auto["tube"]) / 100
     p["tube"] = round(tb, 2)
     # ---- v3: de-esser as a split-band dynamic EQ on the sibilant band (follows the voice) + the classic deesser
-    p["deess_dyn"] = round(_clamp(de, 0, 1), 2)
+    p["deess_dyn"] = round(_clamp(de * 0.5, 0, 1), 2)
 
     p["auto"] = auto
     p["controls"] = {key: c[key] for key in CONTROLS}  # None = Auto
@@ -632,8 +633,8 @@ def hum_filters(p: Dict[str, Any]) -> List[str]:
         return []
     # up to 300 Hz only (6/5 harmonics): above that the notches would carve the voice's own harmonics; the AI / FFT
     # denoiser takes the rest. Narrower with each harmonic (the voice sits between them)
-    kmax = p.get("hum_kmax") or int(300 // hz)
-    return [f"equalizer=f={hz * k}:t=q:w={p.get('hum_q', 12) + 6 * k}:g={-db * (1.0 if k <= 3 else 0.6):.1f}" for k in range(1, kmax + 1)]
+    kmax = p.get("hum_kmax") or 2  # fundamental + 2nd: measured best (more notches cost intelligibility, ESTOI)
+    return [f"equalizer=f={hz * k}:t=q:w={p.get('hum_q', 30) + 6 * k}:g={-db * (1.0 if k <= 3 else 0.6):.1f}" for k in range(1, kmax + 1)]
 
 
 def dsp_filter(p: Dict[str, Any], loudnorm: Optional[Dict[str, Any]] = None) -> str:
