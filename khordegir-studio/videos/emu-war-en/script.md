@@ -5,7 +5,7 @@
 > Generated from `process/beats.py`: the same text the teleprompter shows (one paragraph = one beat).
 > Times are estimates on the studio lint clock (150 wpm). "(pause)" = a deliberate 1.5 s silence.
 
-- Beats: 93 · words: 1384 · estimated length: 10:00 at 150 wpm (≈ 09:35 read at 145 wpm)
+- Beats: 81 · words: 1339 · estimated length: 09:36 at 150 wpm (≈ 09:16 read at 145 wpm)
 
 
 ## 1. Cold Open · Campion, 1932  `00:00`
@@ -27,195 +27,171 @@
 
 **[07 · 00:44]** To understand this war, start with the people who asked for it.
 
-**[08 · 00:49]** After the First World War, Australia gave land to thousands of returning soldiers, so they could start new lives as farmers.
+**[08 · 00:49]** After the First World War, Australia gave land to thousands of returning soldiers, so they could farm. Many ended up in Western Australia's Wheatbelt, often on dry, marginal land.
 
-**[09 · 00:58]** Many ended up in Western Australia's Wheatbelt, often on dry, marginal land.
+**[09 · 01:01]** Then came the Great Depression. Wheat prices collapsed, so farmers were told to grow even more.
 
-**[10 · 01:03]** Then came the Great Depression. Wheat prices collapsed, so farmers were told to grow even more.
+**[10 · 01:08]** The government promised subsidies to help. They never arrived.
 
-**[11 · 01:10]** The government promised subsidies to help. They never arrived.
+**[11 · 01:12]** By October 1932, some farmers were threatening to refuse to deliver their wheat at all.
 
-**[12 · 01:14]** By October 1932, some farmers were threatening to refuse to deliver their wheat at all.
+**[12 · 01:18]** And Western Australia was angry with the rest of the country. A movement to leave the federation was growing. Some believe Canberra needed to be seen helping.
 
-**[13 · 01:20]** And Western Australia was angry with the rest of the country. A movement to leave the federation was growing.
+**[13 · 01:30]** But the farmers' biggest problem wasn't money or politics. It was walking out of the desert, on two legs.
 
-**[14 · 01:28]** But the farmers' biggest problem wasn't money or politics. It was walking out of the desert, on two legs.
 
+## 3. The Enemy  `01:38`
 
-## 3. The Enemy  `01:36`
+**[14 · 01:38]** Meet the enemy.
 
-**[15 · 01:36]** Meet the enemy.
+**[15 · 01:41]** After breeding, emus migrate towards the coast. In 1932, around twenty thousand found cleared fields, water for livestock, and wheat.
 
-**[16 · 01:39]** After breeding, emus migrate from inland Australia towards the coast, looking for food and water.
+**[16 · 01:49]** One local farmer's son later put it perfectly: when the emus found the wheat, they thought they were in heaven.
 
-**[17 · 01:46]** In 1932, around twenty thousand of them found something new: cleared fields, fresh water for livestock, and wheat.
+**[17 · 01:57]** And it wasn't only eating. The birds trampled and flattened crops, and smashed holes in fences. As one farmer put it: it's not what they eat, it's what they flatten.
 
-**[18 · 01:54]** One local farmer's son later put it perfectly: when the emus found the wheat, they thought they were in heaven.
+**[18 · 02:10]** Those holes let in another pest that Australia already hated: rabbits.
 
-**[19 · 02:02]** And it wasn't only eating. The birds trampled and flattened crops, and smashed holes in fences.
+**[19 · 02:15]** So ex-soldiers went to the Minister of Defence, Sir George Pearce. And they knew exactly what they wanted.
 
-**[20 · 02:09]** Those holes let in another pest that Australia already hated: rabbits.
+**[20 · 02:22]** They had seen what machine guns could do on the Western Front. They asked for machine guns.
 
-**[21 · 02:14]** So the farmers sent a group of ex-soldiers to the Minister of Defence, Sir George Pearce.
+**[21 · 02:30]** On October 12th, a Perth newspaper reported the request, and used a word that would stick: war.
 
-**[22 · 02:21]** Pearce ran Australia's armed forces. And these men knew exactly what they wanted from him.
+**[22 · 02:37]** Pearce agreed, with conditions. Soldiers would fire the guns. The state would pay for transport.
 
-**[23 · 02:27]** They had seen what machine guns could do on the Western Front. They asked for machine guns.
+**[23 · 02:43]** And the farmers would provide food, lodging, and pay for the bullets.
 
-**[24 · 02:34]** On October 12th, a Perth newspaper reported the request, and used a word that would stick: war.
+**[24 · 02:49]** True or false: a film cameraman was sent along to record the campaign. Three, two, one... True.
 
-**[25 · 02:41]** Pearce agreed, with conditions. Soldiers would fire the guns. The state would pay for transport.
+**[25 · 02:56]** Some historians think the government wanted to be seen helping. So what did the cameras actually capture?
 
-**[26 · 02:48]** And the farmers would provide food, lodging, and pay for the bullets.
 
-**[27 · 02:53]** True or false: a film cameraman was sent along to record the campaign. Three, two, one... True.
+## 4. The First Battle  `03:03`
 
-**[28 · 03:00]** Some historians think the government wanted to be seen helping. So what did the cameras actually capture?
+**[26 · 03:03]** November 2nd, 1932. The rain has stopped. The war begins.
 
+**[27 · 03:08]** In command: Major Meredith of the Royal Australian Artillery, with Sergeant McMurray and Gunner O'Halloran.
 
-## 4. The First Battle  `03:08`
+**[28 · 03:14]** One newspaper even said they'd been told to bring back a hundred emu skins, to make feathers for soldiers' hats.
 
-**[29 · 03:08]** November 2nd, 1932. The rain has stopped. The war begins.
+**[29 · 03:22]** On day one, about fifty emus appear, out of range. Farmers try to herd them into an ambush, but the birds split up and run.
 
-**[30 · 03:12]** In command: Major Meredith of the Royal Australian Artillery, with Sergeant McMurray and Gunner O'Halloran.
+**[30 · 03:33]** The next morning, a Perth paper summed up the opening day in one line.
 
-**[31 · 03:19]** One newspaper even said they'd been told to bring back a hundred emu skins, to make feathers for soldiers' hats.
+**[31 · 03:39]** November 4th. Meredith sets a trap near a dam. More than a thousand emus come towards the guns. The gunners wait until they're close.
 
-**[32 · 03:27]** On day one, about fifty emus appear. But they're out of range.
+**[32 · 03:49]** Twelve emus fall. And the gun jams.
 
-**[33 · 03:32]** The farmers try to herd them into an ambush. The birds split into small groups and run in different directions.
+**[33 · 03:52]** The rest scatter. So Meredith tries mobile warfare: he mounts a gun on a truck and gives chase.
 
-**[34 · 03:41]** The next morning, a Perth paper summed up the opening day in one line.
+**[34 · 04:00]** The truck can't catch the birds, and the ride is so rough the gunner can't fire a single shot.
 
-**[35 · 03:47]** November 4th. Meredith sets a trap near a dam. More than a thousand emus walk straight towards the guns.
+**[35 · 04:08]** Army observers noticed something unsettling: each group seemed to have a leader.
 
-**[36 · 03:55]** This time the gunners wait until the birds are close. Then they open fire.
+**[36 · 04:13]** By November 8th, six days in, they had fired two thousand five hundred rounds.
 
-**[37 · 04:01]** Twelve emus fall. And the gun jams.
+**[37 · 04:19]** How many emus died? Nobody agrees. Estimates run from about fifty to five hundred.
 
-**[38 · 04:04]** The rest of the flock scatters. No more birds are seen that day.
+**[38 · 04:25]** Meredith reported no casualties among his men. But that same day, the war reached parliament.
 
-**[39 · 04:10]** So Meredith tries mobile warfare. He mounts a gun on a truck and chases them.
 
-**[40 · 04:16]** The truck can't catch the birds, and the ride is so rough the gunner can't fire a single shot.
+## 5. Parliament Laughs  `04:32`
 
-**[41 · 04:24]** Army observers noticed something unsettling: each group seemed to have a leader.
+**[39 · 04:32]** Canberra. And the jokes have started.
 
-**[42 · 04:30]** By November 8th, six days in, they had fired two thousand five hundred rounds.
+**[40 · 04:35]** On November 8th, the House of Representatives discussed the operation, after newspapers reported that only a few emus had died.
 
-**[43 · 04:36]** How many emus died? Nobody agrees. Estimates run from about fifty to five hundred.
+**[41 · 04:43]** During question time, Labor MP Rowley James mockingly asked Prime Minister Joseph Lyons whether a medal would be struck.
 
-**[44 · 04:42]** Meredith reported no casualties among his men. But that same day, the war reached parliament.
+**[42 · 04:51]** As Australian Geographic tells it, another MP had an answer: give the medals to the emus. They'd won every round.
 
+**[43 · 05:00]** Senator James Dunn later called Pearce the Minister of the Emu War. And on November 8th, Pearce pulled the soldiers out.
 
-## 5. Parliament Laughs  `04:48`
+**[44 · 05:09]** Meredith, meanwhile, was oddly impressed by his enemy.
 
-**[45 · 04:48]** Canberra. And the jokes have started.
+**[45 · 05:12]** He said they could face machine guns with the invulnerability of tanks.
 
-**[46 · 04:51]** On November 8th, the House of Representatives discussed the operation, after newspapers reported that only a few emus had died.
+**[46 · 05:17]** True or false: two local farmers tried to pay their taxes with dead emus. Three, two, one... True.
 
-**[47 · 05:00]** During question time, Labor MP Rowley James mockingly asked Prime Minister Joseph Lyons whether a medal would be struck.
+**[47 · 05:25]** But the emus kept coming, the weather got hotter, and the farmers wanted the army back.
 
-**[48 · 05:08]** As Australian Geographic tells it, another MP had an answer: give the medals to the emus. They'd won every round.
 
-**[49 · 05:16]** Senator James Dunn gave Pearce a new nickname: the Minister of the Emu War.
+## 6. Round Two  `05:32`
 
-**[50 · 05:22]** The same day, Pearce pulled the soldiers and their guns out.
+**[48 · 05:32]** Round two.
 
-**[51 · 05:27]** Meredith, meanwhile, was oddly impressed by his enemy.
+**[49 · 05:35]** Western Australia's premier, James Mitchell, backed the farmers. A new army report claimed three hundred emus dead. By November 12th, Pearce approved round two.
 
-**[52 · 05:31]** He said they could face machine guns with the invulnerability of tanks.
+**[50 · 05:45]** And who went back into the field? Major Meredith, because the state had no experienced machine gunners of its own.
 
-**[53 · 05:36]** True or false: two local farmers tried to pay their taxes with dead emus. Three, two, one... True.
+**[51 · 05:53]** November 13th. The first two days bring about forty emus. By early December, roughly a hundred a week.
 
-**[54 · 05:43]** A Merredin librarian found that report in old newspapers. The tax office was not impressed.
+**[52 · 06:01]** On December 10th, 1932, Meredith is recalled for good. Now, the promise from the start: his final report.
 
-**[55 · 05:50]** But the emus kept coming, the weather got hotter, and the farmers wanted the army back.
+**[53 · 06:09]** Confirmed kills: nine hundred and eighty-six.
 
+**[54 · 06:12]** Rounds fired: nine thousand eight hundred and sixty.
 
-## 6. Round Two  `05:57`
+**[55 · 06:15]** That's exactly ten bullets per emu. Not roughly ten. Exactly.
 
-**[56 · 05:57]** Round two.
+**[56 · 06:20]** He also claimed exactly two thousand five hundred more had died later from their wounds.
 
-**[57 · 06:00]** Western Australia's premier, James Mitchell, backed the farmers. And a new army report said three hundred emus had died in round one.
+**[57 · 06:26]** Historian Greg Beyer calls that figure highly disputed and likely very inflated. Real battles rarely produce numbers that neat.
 
-**[58 · 06:09]** By November 12th, Pearce approved a second attempt, and defended it in the Senate as a serious threat to agriculture.
+**[58 · 06:34]** So the army went home with a suspiciously tidy number. But that still doesn't tell us who won.
 
-**[59 · 06:17]** And who went back into the field? Major Meredith, because the state had no experienced machine gunners of its own.
 
-**[60 · 06:26]** November 13th. The first two days go better: about forty emus.
+## 7. Who Really Won?  `06:42`
 
-**[61 · 06:31]** By early December, the soldiers are killing roughly a hundred birds a week.
+**[59 · 06:42]** So, who really won the Emu War?
 
-**[62 · 06:36]** On December 10th, 1932, Meredith is recalled for good. Now, the promise from the start: his final report.
+**[60 · 06:45]** The internet's answer is simple: the emus. And on the army's own goals, that's mostly fair. The army came to cut the numbers, and left without denting the population.
 
-**[63 · 06:44]** Confirmed kills: nine hundred and eighty-six.
+**[61 · 06:57]** Ornithologist Dominic Serventy wrote that the emu command had evidently ordered guerrilla tactics.
 
-**[64 · 06:47]** Rounds fired: nine thousand eight hundred and sixty.
+**[62 · 07:03]** Small, alert groups made machine guns uneconomic. The overall emu population barely noticed.
 
-**[65 · 06:51]** That's exactly ten bullets per emu. Not roughly ten. Exactly.
+**[63 · 07:09]** But here's the twist. In 1935, a local paper, the Coolgardie Miner, saw it differently.
 
-**[66 · 06:55]** He also claimed exactly two thousand five hundred more had died later from their wounds.
+**[64 · 07:15]** It admitted the machine guns were criticised in many quarters, but said the method saved what remained of the wheat.
 
-**[67 · 07:02]** Historian Greg Beyer calls that figure highly disputed and likely very inflated.
+**[65 · 07:23]** So for some farmers, it wasn't a defeat at all. It was a partial rescue. Whether it was worth the bullets is another question.
 
-**[68 · 07:07]** So the army went home with a suspiciously tidy number. But that still doesn't tell us who won.
+**[66 · 07:34]** Farmers asked for the army again in 1934, 1943 and 1948. Every time, the answer was no. In 1943, one request even asked to use bombs.
 
+**[67 · 07:44]** What worked better was boring: bounties. In six months of 1934, farmers claimed fifty-seven thousand of them.
 
-## 7. Who Really Won?  `07:14`
+**[68 · 07:52]** Long barrier fences helped too, keeping emus, dingoes and rabbits away from the fields.
 
-**[69 · 07:14]** So, who really won the Emu War?
+**[69 · 07:58]** And in 1950, the army released half a million rounds of ammunition for farmers to shoot emus themselves.
 
-**[70 · 07:18]** The internet's answer is simple: the emus. And on the army's own goals, that's mostly fair.
+**[70 · 08:05]** The soldiers went home in 1932. So how did this small, sad, funny story become a global legend?
 
-**[71 · 07:25]** Ornithologist Dominic Serventy wrote that the emu command had evidently ordered guerrilla tactics.
 
-**[72 · 07:30]** Small, alert groups made machine guns uneconomic. The overall emu population barely noticed.
+## 8. The Legend  `08:13`
 
-**[73 · 07:36]** But here's the twist. In 1935, a local paper, the Coolgardie Miner, saw it differently.
+**[71 · 08:13]** For decades, the Emu War was a footnote. Then the internet found it.
 
-**[74 · 07:42]** It admitted the machine guns were criticised in many quarters, but said the method saved what remained of the wheat.
+**[72 · 08:19]** In the 2010s it became a meme: the war that a modern army lost to birds.
 
-**[75 · 07:51]** So for some farmers, it wasn't a defeat at all. It was a partial rescue.
+**[73 · 08:25]** Australian comedians made a film called The Emu War, with emu puppets. It premiered in 2023. Another, co-written with John Cleese, still hasn't started filming.
 
-**[76 · 07:57]** Farmers asked for the army again in 1934, 1943 and 1948. Every time, the answer was no.
+**[74 · 08:36]** In July 2026, a Reuters columnist even used the Emu War as a lesson for modern warfare.
 
-**[77 · 08:04]** In 1943, one request even asked to use bombs.
+**[75 · 08:43]** His point: a powerful force can still struggle against an enemy that is spread out, fast and determined.
 
-**[78 · 08:09]** What worked better was boring: bounties. In six months of 1934, farmers claimed fifty-seven thousand of them.
+**[76 · 08:51]** But behind the joke are real people: veterans on hard land, abandoned by promises, asking for help. Men who had survived one war and were now losing their harvest.
 
-**[79 · 08:16]** Long barrier fences helped too, keeping emus, dingoes and rabbits away from the fields.
+**[77 · 09:03]** And real birds. Conservationists in Australia and Britain protested the killing even in 1932.
 
-**[80 · 08:22]** And in 1950, the army released half a million rounds of ammunition for farmers to shoot emus themselves.
+**[78 · 09:09]** Today, Australia's emu population is stable. The emus are still standing.
 
-**[81 · 08:29]** The soldiers went home in 1932. So how did this small, sad, funny story become a global legend?
+**[79 · 09:14]** So: the farmers, the enemy, two battles, a laughing parliament, and the verdict. That's the Emu War.
 
+**[80 · 09:21]** Tell me in the comments: who really won the Emu War? The emus, the farmers, or nobody?
 
-## 8. The Legend  `08:37`
-
-**[82 · 08:37]** For decades, the Emu War was a footnote. Then the internet found it.
-
-**[83 · 08:43]** In the 2010s it became a meme: the war that a modern army lost to birds.
-
-**[84 · 08:50]** Australian comedians made a film called The Emu War, with emu puppets. It premiered in 2023.
-
-**[85 · 08:56]** Another film, co-written with John Cleese, has been in the works since 2021. It still hasn't started filming.
-
-**[86 · 09:04]** In July 2026, a Reuters columnist even used the Emu War as a lesson for modern warfare.
-
-**[87 · 09:11]** His point: a powerful force can still struggle against an enemy that is spread out, fast and determined.
-
-**[88 · 09:19]** But behind the joke are real people: veterans on hard land, abandoned by promises, asking for help.
-
-**[89 · 09:26]** And real birds. Conservationists in Australia and Britain protested the killing even in 1932.
-
-**[90 · 09:32]** Today, Australia's emu population is stable. The emus are still standing.
-
-**[91 · 09:37]** So: the farmers, the enemy, two battles, a laughing parliament, and the verdict. That's the Emu War.
-
-**[92 · 09:44]** Tell me in the comments: who really won the Emu War? The emus, the farmers, or nobody?
-
-**[93 · 09:52]** And for another moment when people fought something they couldn't control, watch the story of when coffee was banned.
+**[81 · 09:28]** And for another moment when people fought something they couldn't control, watch the story of when coffee was banned.
 
 
 ---

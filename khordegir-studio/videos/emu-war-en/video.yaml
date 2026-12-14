@@ -169,7 +169,7 @@ slides:
 - template: viral_podcast
   act: 2
   chapter_title: THE SOLDIER SETTLERS
-  say: After the First World War, Australia gave land to thousands of returning soldiers, so they could start new lives as farmers.
+  say: After the First World War, Australia gave land to thousands of returning soldiers, so they could farm. Many ended up in Western Australia's Wheatbelt, often on dry, marginal land.
   photo: img/fallow.jpg
   visual_look: warm-essay
   motion: pan-left
@@ -189,26 +189,6 @@ slides:
 - template: viral_podcast
   act: 2
   chapter_title: THE SOLDIER SETTLERS
-  say: Many ended up in Western Australia's Wheatbelt, often on dry, marginal land.
-  photo: img/fallow.jpg
-  visual_look: warm-essay
-  motion: zoom-in
-  font_style: viral-sans
-  text: The *Wheatbelt*
-  text_position: lower
-  source: 'Wikipedia: Emu War (citing Johnson 2006, Journal of Australian Studies; Robin et al. 2009; Trove newspapers)'
-  shot:
-    from:
-      x: 44
-      y: 46
-      z: 1.0
-    to:
-      x: 50
-      y: 50
-      z: 1.14
-- template: viral_podcast
-  act: 2
-  chapter_title: THE SOLDIER SETTLERS
   say: Then came the Great Depression. Wheat prices collapsed, so farmers were told to grow even more.
   photo: img/fallow.jpg
   visual_look: noir-doc
@@ -219,13 +199,13 @@ slides:
   source: 'Wikipedia: Emu War (citing Johnson 2006, Journal of Australian Studies; Robin et al. 2009; Trove newspapers); ABC Midwest & Wheatbelt (10 Dec 2022): Australia''s Emu War spawns feature film, jokes and memes 90 years on'
   shot:
     from:
+      x: 44
+      y: 46
+      z: 1.0
+    to:
       x: 50
       y: 50
-      z: 1.16
-    to:
-      x: 56
-      y: 46
-      z: 1.02
+      z: 1.14
 - template: kinetic_words
   act: 2
   chapter_title: THE SOLDIER SETTLERS
@@ -251,16 +231,16 @@ slides:
   shot:
     from:
       x: 50
-      y: 50
-      z: 1.16
+      y: 42
+      z: 1.0
     to:
       x: 50
-      y: 54
-      z: 1.02
+      y: 50
+      z: 1.14
 - template: viral_podcast
   act: 2
   chapter_title: THE SOLDIER SETTLERS
-  say: And Western Australia was angry with the rest of the country. A movement to leave the federation was growing.
+  say: And Western Australia was angry with the rest of the country. A movement to leave the federation was growing. Some believe Canberra needed to be seen helping.
   photo: img/pearce.jpg
   visual_look: warm-essay
   motion: push-drift
@@ -270,13 +250,13 @@ slides:
   source: 'Wikipedia: Emu War (citing Johnson 2006, Journal of Australian Studies; Robin et al. 2009; Trove newspapers); ABC Midwest & Wheatbelt (10 Dec 2022): Australia''s Emu War spawns feature film, jokes and memes 90 years on'
   shot:
     from:
-      x: 44
-      y: 46
-      z: 1.0
-    to:
       x: 50
       y: 50
-      z: 1.14
+      z: 1.16
+    to:
+      x: 50
+      y: 54
+      z: 1.02
 - template: but_wait
   act: 2
   chapter_title: THE SOLDIER SETTLERS
@@ -298,38 +278,18 @@ slides:
 - template: viral_podcast
   act: 3
   chapter_title: THE ENEMY
-  say: After breeding, emus migrate from inland Australia towards the coast, looking for food and water.
+  say: After breeding, emus migrate towards the coast. In 1932, around twenty thousand found cleared fields, water for livestock, and wheat.
   photo: img/emu-run.jpg
   visual_look: warm-essay
   motion: pan-left
   font_style: viral-sans
-  text: The *migration*
+  text: '*20,000* emus'
   text_position: upper-side
   source: 'Wikipedia: Emu War (citing Johnson 2006, Journal of Australian Studies; Robin et al. 2009; Trove newspapers)'
   shot:
     from:
       x: 50
-      y: 50
-      z: 1.16
-    to:
-      x: 50
-      y: 54
-      z: 1.02
-- template: viral_podcast
-  act: 3
-  chapter_title: THE ENEMY
-  say: 'In 1932, around twenty thousand of them found something new: cleared fields, fresh water for livestock, and wheat.'
-  photo: img/emus-drink.jpg
-  visual_look: warm-essay
-  motion: zoom-in
-  font_style: viral-sans
-  text: '*20,000* emus'
-  text_position: lower
-  source: 'Wikipedia: Emu War (citing Johnson 2006, Journal of Australian Studies; Robin et al. 2009; Trove newspapers); ABC Midwest & Wheatbelt (10 Dec 2022): Australia''s Emu War spawns feature film, jokes and memes 90 years on'
-  shot:
-    from:
-      x: 44
-      y: 46
+      y: 42
       z: 1.0
     to:
       x: 50
@@ -351,7 +311,7 @@ slides:
 - template: viral_podcast
   act: 3
   chapter_title: THE ENEMY
-  say: And it wasn't only eating. The birds trampled and flattened crops, and smashed holes in fences.
+  say: 'And it wasn''t only eating. The birds trampled and flattened crops, and smashed holes in fences. As one farmer put it: it''s not what they eat, it''s what they flatten.'
   photo: img/fallow.jpg
   visual_look: noir-doc
   motion: push-drift
@@ -361,8 +321,8 @@ slides:
   source: 'ABC Midwest & Wheatbelt (10 Dec 2022): Australia''s Emu War spawns feature film, jokes and memes 90 years on; Wikipedia: Emu War (citing Johnson 2006, Journal of Australian Studies; Robin et al. 2009; Trove newspapers)'
   shot:
     from:
-      x: 50
-      y: 42
+      x: 44
+      y: 46
       z: 1.0
     to:
       x: 50
@@ -379,30 +339,10 @@ slides:
   - type: vine-boom
     word: rabbits.
   source: 'Wikipedia: Emu War (citing Johnson 2006, Journal of Australian Studies; Robin et al. 2009; Trove newspapers)'
-- template: viral_podcast
-  act: 3
-  chapter_title: THE ENEMY
-  say: So the farmers sent a group of ex-soldiers to the Minister of Defence, Sir George Pearce.
-  photo: img/pearce.jpg
-  visual_look: warm-essay
-  motion: zoom-in
-  font_style: viral-sans
-  text: A request to *Defence*
-  text_position: lower
-  source: 'Wikipedia: Emu War (citing Johnson 2006, Journal of Australian Studies; Robin et al. 2009; Trove newspapers)'
-  shot:
-    from:
-      x: 44
-      y: 46
-      z: 1.0
-    to:
-      x: 50
-      y: 50
-      z: 1.14
 - template: name_tag
   act: 3
   chapter_title: THE ENEMY
-  say: Pearce ran Australia's armed forces. And these men knew exactly what they wanted from him.
+  say: So ex-soldiers went to the Minister of Defence, Sir George Pearce. And they knew exactly what they wanted.
   name: Sir George Pearce
   role: Minister for Defence · 1932
   badge: THE MINISTER
@@ -446,13 +386,13 @@ slides:
   source: 'Wikipedia: Emu War (citing Johnson 2006, Journal of Australian Studies; Robin et al. 2009; Trove newspapers)'
   shot:
     from:
-      x: 44
-      y: 46
-      z: 1.0
-    to:
       x: 50
       y: 50
-      z: 1.14
+      z: 1.16
+    to:
+      x: 56
+      y: 46
+      z: 1.02
 - template: kinetic_words
   act: 3
   chapter_title: THE ENEMY
@@ -516,26 +456,6 @@ slides:
   shot:
     from:
       x: 50
-      y: 42
-      z: 1.0
-    to:
-      x: 50
-      y: 50
-      z: 1.14
-- template: viral_podcast
-  act: 4
-  chapter_title: THE FIRST BATTLE
-  say: On day one, about fifty emus appear. But they're out of range.
-  photo: img/emus-drink.jpg
-  visual_look: noir-doc
-  motion: zoom-in
-  font_style: cinema-impact
-  text: Out of *range*
-  text_position: lower
-  source: 'Wikipedia: Emu War (citing Johnson 2006, Journal of Australian Studies; Robin et al. 2009; Trove newspapers); Australian Geographic (18 Oct 2016): Looking back: Australia''s Emu Wars'
-  shot:
-    from:
-      x: 50
       y: 50
       z: 1.16
     to:
@@ -545,14 +465,14 @@ slides:
 - template: viral_podcast
   act: 4
   chapter_title: THE FIRST BATTLE
-  say: The farmers try to herd them into an ambush. The birds split into small groups and run in different directions.
-  photo: img/emu-run2.jpg
-  visual_look: vibrant-hook
-  motion: pan-left
+  say: On day one, about fifty emus appear, out of range. Farmers try to herd them into an ambush, but the birds split up and run.
+  photo: img/emus-drink.jpg
+  visual_look: noir-doc
+  motion: zoom-in
   font_style: cinema-impact
-  text: They *split up*
-  text_position: upper-side
-  source: 'Wikipedia: Emu War (citing Johnson 2006, Journal of Australian Studies; Robin et al. 2009; Trove newspapers)'
+  text: Out of *range*
+  text_position: lower
+  source: 'Wikipedia: Emu War (citing Johnson 2006, Journal of Australian Studies; Robin et al. 2009; Trove newspapers); Australian Geographic (18 Oct 2016): Looking back: Australia''s Emu Wars'
   shot:
     from:
       x: 44
@@ -578,7 +498,7 @@ slides:
 - template: viral_podcast
   act: 4
   chapter_title: THE FIRST BATTLE
-  say: November 4th. Meredith sets a trap near a dam. More than a thousand emus walk straight towards the guns.
+  say: November 4th. Meredith sets a trap near a dam. More than a thousand emus come towards the guns. The gunners wait until they're close.
   photo: img/emus-drink.jpg
   visual_look: noir-doc
   motion: push-drift
@@ -595,26 +515,6 @@ slides:
       x: 50
       y: 50
       z: 1.14
-- template: viral_podcast
-  act: 4
-  chapter_title: THE FIRST BATTLE
-  say: This time the gunners wait until the birds are close. Then they open fire.
-  photo: img/lewis-gun.jpg
-  visual_look: noir-doc
-  motion: zoom-in
-  font_style: cinema-impact
-  text: '*Wait*... fire.'
-  text_position: lower
-  source: 'Wikipedia: Emu War (citing Johnson 2006, Journal of Australian Studies; Robin et al. 2009; Trove newspapers)'
-  shot:
-    from:
-      x: 50
-      y: 50
-      z: 1.16
-    to:
-      x: 50
-      y: 54
-      z: 1.02
 - template: kinetic_words
   act: 4
   chapter_title: THE FIRST BATTLE
@@ -629,27 +529,7 @@ slides:
 - template: viral_podcast
   act: 4
   chapter_title: THE FIRST BATTLE
-  say: The rest of the flock scatters. No more birds are seen that day.
-  photo: img/emu-run.jpg
-  visual_look: warm-essay
-  motion: pan-left
-  font_style: viral-sans
-  text: Gone.
-  text_position: upper-side
-  source: 'Wikipedia: Emu War (citing Johnson 2006, Journal of Australian Studies; Robin et al. 2009; Trove newspapers)'
-  shot:
-    from:
-      x: 50
-      y: 50
-      z: 1.16
-    to:
-      x: 56
-      y: 46
-      z: 1.02
-- template: viral_podcast
-  act: 4
-  chapter_title: THE FIRST BATTLE
-  say: So Meredith tries mobile warfare. He mounts a gun on a truck and chases them.
+  say: 'The rest scatter. So Meredith tries mobile warfare: he mounts a gun on a truck and gives chase.'
   photo: img/soldiers.jpg
   visual_look: vibrant-hook
   motion: push-drift
@@ -659,8 +539,8 @@ slides:
   source: 'Wikipedia: Emu War (citing Johnson 2006, Journal of Australian Studies; Robin et al. 2009; Trove newspapers); Australian Geographic (18 Oct 2016): Looking back: Australia''s Emu Wars'
   shot:
     from:
-      x: 50
-      y: 42
+      x: 44
+      y: 46
       z: 1.0
     to:
       x: 50
@@ -717,8 +597,8 @@ slides:
   source: 'Wikipedia: Emu War (citing Johnson 2006, Journal of Australian Studies; Robin et al. 2009; Trove newspapers); Australian Geographic (18 Oct 2016): Looking back: Australia''s Emu Wars; ABC Midwest & Wheatbelt (10 Dec 2022): Australia''s Emu War spawns feature film, jokes and memes 90 years on'
   shot:
     from:
-      x: 50
-      y: 42
+      x: 44
+      y: 46
       z: 1.0
     to:
       x: 50
@@ -760,8 +640,8 @@ slides:
       y: 50
       z: 1.16
     to:
-      x: 56
-      y: 46
+      x: 50
+      y: 54
       z: 1.02
 - template: name_tag
   act: 5
@@ -787,7 +667,7 @@ slides:
 - template: viral_podcast
   act: 5
   chapter_title: PARLIAMENT LAUGHS
-  say: 'Senator James Dunn gave Pearce a new nickname: the Minister of the Emu War.'
+  say: Senator James Dunn later called Pearce the Minister of the Emu War. And on November 8th, Pearce pulled the soldiers out.
   photo: img/pearce.jpg
   visual_look: vibrant-hook
   motion: push-drift
@@ -797,33 +677,13 @@ slides:
   source: 'Wikipedia: Emu War (citing Johnson 2006, Journal of Australian Studies; Robin et al. 2009; Trove newspapers); Australian Geographic (18 Oct 2016): Looking back: Australia''s Emu Wars'
   shot:
     from:
-      x: 44
-      y: 46
+      x: 50
+      y: 42
       z: 1.0
     to:
       x: 50
       y: 50
       z: 1.14
-- template: viral_podcast
-  act: 5
-  chapter_title: PARLIAMENT LAUGHS
-  say: The same day, Pearce pulled the soldiers and their guns out.
-  photo: img/soldiers.jpg
-  visual_look: noir-doc
-  motion: pan-left
-  font_style: viral-sans
-  text: '*Withdrawn*'
-  text_position: upper-side
-  source: 'Wikipedia: Emu War (citing Johnson 2006, Journal of Australian Studies; Robin et al. 2009; Trove newspapers)'
-  shot:
-    from:
-      x: 50
-      y: 50
-      z: 1.16
-    to:
-      x: 56
-      y: 46
-      z: 1.02
 - template: annotate_text
   act: 5
   chapter_title: PARLIAMENT LAUGHS
@@ -857,32 +717,13 @@ slides:
   image: img/dead-emu.jpg
   retention: payoff
   source: 'ABC Midwest & Wheatbelt (10 Dec 2022): Australia''s Emu War spawns feature film, jokes and memes 90 years on'
-- template: viral_podcast
-  act: 5
-  chapter_title: PARLIAMENT LAUGHS
-  say: A Merredin librarian found that report in old newspapers. The tax office was not impressed.
-  photo: img/fallow.jpg
-  visual_look: warm-essay
-  motion: zoom-in
-  font_style: viral-sans
-  text: Tax paid *in emus*?
-  text_position: lower
-  source: 'ABC Midwest & Wheatbelt (10 Dec 2022): Australia''s Emu War spawns feature film, jokes and memes 90 years on'
-  shot:
-    from:
-      x: 50
-      y: 50
-      z: 1.16
-    to:
-      x: 56
-      y: 46
-      z: 1.02
-- template: but_wait
+- template: chapter_progress
   act: 5
   chapter_title: PARLIAMENT LAUGHS
   say: But the emus kept coming, the weather got hotter, and the farmers wanted the army back.
-  sub: 'Next: *round two*'
-  at: back.
+  current: 5
+  title: 'Next: Round two'
+  label: ENGLISH CONVEY
   image: img/soldiers.jpg
   retention: open-loop
   source: 'Wikipedia: Emu War (citing Johnson 2006, Journal of Australian Studies; Robin et al. 2009; Trove newspapers)'
@@ -898,7 +739,7 @@ slides:
 - template: viral_podcast
   act: 6
   chapter_title: ROUND TWO
-  say: Western Australia's premier, James Mitchell, backed the farmers. And a new army report said three hundred emus had died in round one.
+  say: Western Australia's premier, James Mitchell, backed the farmers. A new army report claimed three hundred emus dead. By November 12th, Pearce approved round two.
   photo: img/pearce.jpg
   visual_look: warm-essay
   motion: push-drift
@@ -915,81 +756,32 @@ slides:
       x: 50
       y: 50
       z: 1.14
-- template: viral_podcast
-  act: 6
-  chapter_title: ROUND TWO
-  say: By November 12th, Pearce approved a second attempt, and defended it in the Senate as a serious threat to agriculture.
-  photo: img/pearce.jpg
-  visual_look: noir-doc
-  motion: zoom-in
-  font_style: cinema-impact
-  text: '*Approved* again'
-  text_position: lower
-  source: 'Wikipedia: Emu War (citing Johnson 2006, Journal of Australian Studies; Robin et al. 2009; Trove newspapers)'
-  shot:
-    from:
-      x: 50
-      y: 50
-      z: 1.16
-    to:
-      x: 56
-      y: 46
-      z: 1.02
-- template: viral_podcast
+- template: kinetic_words
   act: 6
   chapter_title: ROUND TWO
   say: And who went back into the field? Major Meredith, because the state had no experienced machine gunners of its own.
-  photo: img/gunners.jpg
-  visual_look: warm-essay
-  motion: pan-left
+  text: Meredith, / *again*
+  image: img/gunners.jpg
+  style: replace
+  sfx:
+  - type: vine-boom
+    word: Meredith,
+  source: 'Wikipedia: Emu War (citing Johnson 2006, Journal of Australian Studies; Robin et al. 2009; Trove newspapers)'
+- template: viral_podcast
+  act: 6
+  chapter_title: ROUND TWO
+  say: November 13th. The first two days bring about forty emus. By early December, roughly a hundred a week.
+  photo: img/emus-drink.jpg
+  visual_look: noir-doc
+  motion: push-drift
   font_style: viral-sans
-  text: Meredith, *again*
-  text_position: upper-side
+  text: '*100* a week'
+  text_position: lower
   source: 'Wikipedia: Emu War (citing Johnson 2006, Journal of Australian Studies; Robin et al. 2009; Trove newspapers)'
   shot:
     from:
       x: 50
       y: 42
-      z: 1.0
-    to:
-      x: 50
-      y: 50
-      z: 1.14
-- template: viral_podcast
-  act: 6
-  chapter_title: ROUND TWO
-  say: 'November 13th. The first two days go better: about forty emus.'
-  photo: img/emus-drink.jpg
-  visual_look: noir-doc
-  motion: push-drift
-  font_style: viral-sans
-  text: '*~40* emus'
-  text_position: lower
-  source: 'Wikipedia: Emu War (citing Johnson 2006, Journal of Australian Studies; Robin et al. 2009; Trove newspapers)'
-  shot:
-    from:
-      x: 50
-      y: 50
-      z: 1.16
-    to:
-      x: 50
-      y: 54
-      z: 1.02
-- template: viral_podcast
-  act: 6
-  chapter_title: ROUND TWO
-  say: By early December, the soldiers are killing roughly a hundred birds a week.
-  photo: img/dead-emu.jpg
-  visual_look: noir-doc
-  motion: zoom-in
-  font_style: cinema-impact
-  text: '*~100* a week'
-  text_position: upper-side
-  source: 'Wikipedia: Emu War (citing Johnson 2006, Journal of Australian Studies; Robin et al. 2009; Trove newspapers)'
-  shot:
-    from:
-      x: 44
-      y: 46
       z: 1.0
     to:
       x: 50
@@ -1013,8 +805,8 @@ slides:
       y: 50
       z: 1.16
     to:
-      x: 56
-      y: 46
+      x: 50
+      y: 54
       z: 1.02
 - template: stat_counter
   act: 6
@@ -1066,13 +858,13 @@ slides:
       y: 50
       z: 1.16
     to:
-      x: 56
-      y: 46
+      x: 50
+      y: 54
       z: 1.02
 - template: kinetic_words
   act: 6
   chapter_title: ROUND TWO
-  say: Historian Greg Beyer calls that figure highly disputed and likely very inflated.
+  say: Historian Greg Beyer calls that figure highly disputed and likely very inflated. Real battles rarely produce numbers that neat.
   text: Likely / *very inflated*
   image: img/dead-emu.jpg
   style: replace
@@ -1099,7 +891,7 @@ slides:
 - template: viral_podcast
   act: 7
   chapter_title: WHO REALLY WON?
-  say: 'The internet''s answer is simple: the emus. And on the army''s own goals, that''s mostly fair.'
+  say: 'The internet''s answer is simple: the emus. And on the army''s own goals, that''s mostly fair. The army came to cut the numbers, and left without denting the population.'
   photo: img/emu-run.jpg
   visual_look: vibrant-hook
   motion: zoom-in
@@ -1113,8 +905,8 @@ slides:
       y: 50
       z: 1.16
     to:
-      x: 56
-      y: 46
+      x: 50
+      y: 54
       z: 1.02
 - template: annotate_text
   act: 7
@@ -1146,8 +938,8 @@ slides:
       y: 50
       z: 1.16
     to:
-      x: 50
-      y: 54
+      x: 56
+      y: 46
       z: 1.02
 - template: viral_podcast
   act: 7
@@ -1162,8 +954,8 @@ slides:
   source: 'Coolgardie Miner (23 Aug 1935): Another ''Emu War''? (Trove)'
   shot:
     from:
-      x: 44
-      y: 46
+      x: 50
+      y: 42
       z: 1.0
     to:
       x: 50
@@ -1185,7 +977,7 @@ slides:
 - template: kinetic_words
   act: 7
   chapter_title: WHO REALLY WON?
-  say: So for some farmers, it wasn't a defeat at all. It was a partial rescue.
+  say: So for some farmers, it wasn't a defeat at all. It was a partial rescue. Whether it was worth the bullets is another question.
   text: A partial / *rescue*
   image: img/fallow.jpg
   style: replace
@@ -1193,55 +985,12 @@ slides:
 - template: viral_podcast
   act: 7
   chapter_title: WHO REALLY WON?
-  say: Farmers asked for the army again in 1934, 1943 and 1948. Every time, the answer was no.
+  say: Farmers asked for the army again in 1934, 1943 and 1948. Every time, the answer was no. In 1943, one request even asked to use bombs.
   photo: img/soldiers.jpg
   visual_look: warm-essay
   motion: zoom-in
   font_style: viral-sans
   text: Asked again. *No.*
-  text_position: lower
-  source: 'Wikipedia: Emu War (citing Johnson 2006, Journal of Australian Studies; Robin et al. 2009; Trove newspapers)'
-  shot:
-    from:
-      x: 50
-      y: 50
-      z: 1.16
-    to:
-      x: 50
-      y: 54
-      z: 1.02
-- template: viral_podcast
-  act: 7
-  chapter_title: WHO REALLY WON?
-  say: In 1943, one request even asked to use bombs.
-  photo: img/emu-commander.jpg
-  visual_look: vibrant-hook
-  motion: push-drift
-  font_style: cinema-impact
-  text: '*Bombs*?!'
-  text_position: upper-side
-  sfx:
-  - type: vine-boom
-    word: bombs.
-  source: 'Wikipedia: Emu War (citing Johnson 2006, Journal of Australian Studies; Robin et al. 2009; Trove newspapers)'
-  shot:
-    from:
-      x: 44
-      y: 46
-      z: 1.0
-    to:
-      x: 50
-      y: 50
-      z: 1.14
-- template: viral_podcast
-  act: 7
-  chapter_title: WHO REALLY WON?
-  say: 'What worked better was boring: bounties. In six months of 1934, farmers claimed fifty-seven thousand of them.'
-  photo: img/dead-emu.jpg
-  visual_look: noir-doc
-  motion: pan-left
-  font_style: viral-sans
-  text: '*57,034* bounties'
   text_position: lower
   source: 'Wikipedia: Emu War (citing Johnson 2006, Journal of Australian Studies; Robin et al. 2009; Trove newspapers)'
   shot:
@@ -1256,14 +1005,14 @@ slides:
 - template: viral_podcast
   act: 7
   chapter_title: WHO REALLY WON?
-  say: Long barrier fences helped too, keeping emus, dingoes and rabbits away from the fields.
-  photo: img/fallow.jpg
-  visual_look: warm-essay
-  motion: zoom-in
+  say: 'What worked better was boring: bounties. In six months of 1934, farmers claimed fifty-seven thousand of them.'
+  photo: img/dead-emu.jpg
+  visual_look: noir-doc
+  motion: pan-left
   font_style: viral-sans
-  text: '*Fences*'
-  text_position: upper-side
-  source: 'Wikipedia: Emu War (citing Johnson 2006, Journal of Australian Studies; Robin et al. 2009; Trove newspapers); ABC Midwest & Wheatbelt (10 Dec 2022): Australia''s Emu War spawns feature film, jokes and memes 90 years on'
+  text: '*57,034* bounties'
+  text_position: lower
+  source: 'Wikipedia: Emu War (citing Johnson 2006, Journal of Australian Studies; Robin et al. 2009; Trove newspapers)'
   shot:
     from:
       x: 50
@@ -1273,6 +1022,14 @@ slides:
       x: 50
       y: 50
       z: 1.14
+- template: kinetic_words
+  act: 7
+  chapter_title: WHO REALLY WON?
+  say: Long barrier fences helped too, keeping emus, dingoes and rabbits away from the fields.
+  text: Build / *fences*
+  image: img/fallow.jpg
+  style: replace
+  source: 'Wikipedia: Emu War (citing Johnson 2006, Journal of Australian Studies; Robin et al. 2009; Trove newspapers); ABC Midwest & Wheatbelt (10 Dec 2022): Australia''s Emu War spawns feature film, jokes and memes 90 years on'
 - template: stat_counter
   act: 7
   chapter_title: WHO REALLY WON?
@@ -1318,26 +1075,6 @@ slides:
   shot:
     from:
       x: 50
-      y: 42
-      z: 1.0
-    to:
-      x: 50
-      y: 50
-      z: 1.14
-- template: viral_podcast
-  act: 8
-  chapter_title: THE LEGEND
-  say: Australian comedians made a film called The Emu War, with emu puppets. It premiered in 2023.
-  photo: img/emu-run.jpg
-  visual_look: warm-essay
-  motion: pan-left
-  font_style: viral-sans
-  text: Emu *puppets*
-  text_position: lower
-  source: 'Wikipedia: Emu War (citing Johnson 2006, Journal of Australian Studies; Robin et al. 2009; Trove newspapers)'
-  shot:
-    from:
-      x: 50
       y: 50
       z: 1.16
     to:
@@ -1347,14 +1084,14 @@ slides:
 - template: viral_podcast
   act: 8
   chapter_title: THE LEGEND
-  say: Another film, co-written with John Cleese, has been in the works since 2021. It still hasn't started filming.
-  photo: img/emu-run2.jpg
+  say: Australian comedians made a film called The Emu War, with emu puppets. It premiered in 2023. Another, co-written with John Cleese, still hasn't started filming.
+  photo: img/emu-run.jpg
   visual_look: warm-essay
-  motion: push-drift
+  motion: pan-left
   font_style: viral-sans
-  text: Still *waiting*
-  text_position: upper-side
-  source: 'Wikipedia: Emu War (citing Johnson 2006, Journal of Australian Studies; Robin et al. 2009; Trove newspapers); ABC Midwest & Wheatbelt (10 Dec 2022): Australia''s Emu War spawns feature film, jokes and memes 90 years on'
+  text: Emu *puppets*
+  text_position: lower
+  source: 'Wikipedia: Emu War (citing Johnson 2006, Journal of Australian Studies; Robin et al. 2009; Trove newspapers)'
   shot:
     from:
       x: 44
@@ -1396,7 +1133,7 @@ slides:
 - template: viral_podcast
   act: 8
   chapter_title: THE LEGEND
-  say: 'But behind the joke are real people: veterans on hard land, abandoned by promises, asking for help.'
+  say: 'But behind the joke are real people: veterans on hard land, abandoned by promises, asking for help. Men who had survived one war and were now losing their harvest.'
   photo: img/fallow.jpg
   visual_look: noir-doc
   motion: push-drift
@@ -1413,26 +1150,14 @@ slides:
       x: 50
       y: 54
       z: 1.02
-- template: viral_podcast
+- template: kinetic_words
   act: 8
   chapter_title: THE LEGEND
   say: And real birds. Conservationists in Australia and Britain protested the killing even in 1932.
-  photo: img/emus-drink.jpg
-  visual_look: warm-essay
-  motion: pan-left
-  font_style: viral-sans
-  text: Real *birds*
-  text_position: lower
+  text: Real / *birds*
+  image: img/emus-drink.jpg
+  style: replace
   source: 'Wikipedia: Emu War (citing Johnson 2006, Journal of Australian Studies; Robin et al. 2009; Trove newspapers); ABC Midwest & Wheatbelt (10 Dec 2022): Australia''s Emu War spawns feature film, jokes and memes 90 years on'
-  shot:
-    from:
-      x: 44
-      y: 46
-      z: 1.0
-    to:
-      x: 50
-      y: 50
-      z: 1.14
 - template: kinetic_words
   act: 8
   chapter_title: THE LEGEND

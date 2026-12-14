@@ -68,13 +68,9 @@ beat(2, "chapter_title",
      number=2, total=8, title="The soldier *settlers*", kicker="WHY IT STARTED", image="img/fallow.jpg",
      cine_subscribe={"word": "it.", "text": "SUBSCRIBE"})
 beat(2, "viral_podcast",
-     "After the First World War, Australia gave land to thousands of returning soldiers, so they could start new lives as farmers.",
+     "After the First World War, Australia gave land to thousands of returning soldiers, so they could farm. Many ended up in Western Australia's Wheatbelt, often on dry, marginal land.",
      photo="img/fallow.jpg", visual_look="warm-essay", motion="pan-left", font_style="viral-sans",
      text="Land for *veterans*", text_position="upper-side", source=f"{WEW}; {ABC}")
-beat(2, "viral_podcast",
-     "Many ended up in Western Australia's Wheatbelt, often on dry, marginal land.",
-     photo="img/fallow.jpg", visual_look="warm-essay", motion="zoom-in", font_style="viral-sans",
-     text="The *Wheatbelt*", text_position="lower", source=WEW)
 beat(2, "viral_podcast",
      "Then came the Great Depression. Wheat prices collapsed, so farmers were told to grow even more.",
      photo="img/fallow.jpg", visual_look="noir-doc", motion="push-drift", font_style="cinema-impact",
@@ -88,7 +84,7 @@ beat(2, "viral_podcast",
      photo="img/fallow.jpg", visual_look="noir-doc", motion="pan-left", font_style="viral-sans",
      text="A *wheat strike*?", text_position="lower", source=WEW)
 beat(2, "viral_podcast",
-     "And Western Australia was angry with the rest of the country. A movement to leave the federation was growing.",
+     "And Western Australia was angry with the rest of the country. A movement to leave the federation was growing. Some believe Canberra needed to be seen helping.",
      photo="img/pearce.jpg", visual_look="warm-essay", motion="push-drift", font_style="viral-sans",
      text="Talk of *secession*", text_position="upper-side", source=f"{WEW}; {ABC}")
 beat(2, "but_wait",
@@ -100,13 +96,9 @@ beat(3, "chapter_title",
      "Meet the enemy.",
      number=3, total=8, title="The *enemy*", kicker="20,000 EMUS", image="img/emu-run.jpg")
 beat(3, "viral_podcast",
-     "After breeding, emus migrate from inland Australia towards the coast, looking for food and water.",
+     "After breeding, emus migrate towards the coast. In 1932, around twenty thousand found cleared fields, water for livestock, and wheat.",
      photo="img/emu-run.jpg", visual_look="warm-essay", motion="pan-left", font_style="viral-sans",
-     text="The *migration*", text_position="upper-side", source=WEW)
-beat(3, "viral_podcast",
-     "In 1932, around twenty thousand of them found something new: cleared fields, fresh water for livestock, and wheat.",
-     photo="img/emus-drink.jpg", visual_look="warm-essay", motion="zoom-in", font_style="viral-sans",
-     text="*20,000* emus", text_position="lower", source=f"{WEW}; {ABC}")
+     text="*20,000* emus", text_position="upper-side", source=WEW)
 beat(3, "annotate_text",
      "One local farmer's son later put it perfectly: when the emus found the wheat, they thought they were in heaven.",
      eyebrow="RALPH ENGLISH · FORMER CAMPION FARMER · ABC, 2022", paper="light",
@@ -114,19 +106,15 @@ beat(3, "annotate_text",
      marks=[{"phrase": "they thought they were in heaven", "kind": "highlight", "at": "heaven."}],
      image="img/emus-drink.jpg", source=ABC)
 beat(3, "viral_podcast",
-     "And it wasn't only eating. The birds trampled and flattened crops, and smashed holes in fences.",
+     "And it wasn't only eating. The birds trampled and flattened crops, and smashed holes in fences. As one farmer put it: it's not what they eat, it's what they flatten.",
      photo="img/fallow.jpg", visual_look="noir-doc", motion="push-drift", font_style="cinema-impact",
      text="Trampled *flat*", text_position="upper-side", source=f"{ABC}; {WEW}")
 beat(3, "kinetic_words",
      "Those holes let in another pest that Australia already hated: rabbits.",
      text="Then came / *the rabbits*", image="img/fallow.jpg", style="replace",
      sfx=[{"type": "vine-boom", "word": "rabbits."}], source=WEW)
-beat(3, "viral_podcast",
-     "So the farmers sent a group of ex-soldiers to the Minister of Defence, Sir George Pearce.",
-     photo="img/pearce.jpg", visual_look="warm-essay", motion="zoom-in", font_style="viral-sans",
-     text="A request to *Defence*", text_position="lower", source=WEW)
 beat(3, "name_tag",
-     "Pearce ran Australia's armed forces. And these men knew exactly what they wanted from him.",
+     "So ex-soldiers went to the Minister of Defence, Sir George Pearce. And they knew exactly what they wanted.",
      name="Sir George Pearce", role="Minister for Defence · 1932", badge="THE MINISTER",
      image="img/pearce.jpg", at="Pearce", source=WEW)
 beat(3, "kinetic_words",
@@ -168,13 +156,9 @@ beat(4, "viral_podcast",
      photo="img/soldiers.jpg", visual_look="warm-essay", motion="pan-left", font_style="viral-sans",
      text="*100* emu skins", text_position="upper-side", source=WEW)
 beat(4, "viral_podcast",
-     "On day one, about fifty emus appear. But they're out of range.",
+     "On day one, about fifty emus appear, out of range. Farmers try to herd them into an ambush, but the birds split up and run.",
      photo="img/emus-drink.jpg", visual_look="noir-doc", motion="zoom-in", font_style="cinema-impact",
      text="Out of *range*", text_position="lower", source=f"{WEW}; {AG}")
-beat(4, "viral_podcast",
-     "The farmers try to herd them into an ambush. The birds split into small groups and run in different directions.",
-     photo="img/emu-run2.jpg", visual_look="vibrant-hook", motion="pan-left", font_style="cinema-impact",
-     text="They *split up*", text_position="upper-side", source=WEW)
 beat(4, "annotate_text",
      "The next morning, a Perth paper summed up the opening day in one line.",
      eyebrow="DAILY NEWS · PERTH · NOV 3, 1932", paper="light",
@@ -182,23 +166,15 @@ beat(4, "annotate_text",
      marks=[{"phrase": "more than holding their own", "kind": "highlight", "at": "line."}],
      image="img/soldiers.jpg", source=ABC)
 beat(4, "viral_podcast",
-     "November 4th. Meredith sets a trap near a dam. More than a thousand emus walk straight towards the guns.",
+     "November 4th. Meredith sets a trap near a dam. More than a thousand emus come towards the guns. The gunners wait until they're close.",
      photo="img/emus-drink.jpg", visual_look="noir-doc", motion="push-drift", font_style="cinema-impact",
      text="*1,000+* emus", text_position="upper-side", source=f"{WEW}; {ABC}")
-beat(4, "viral_podcast",
-     "This time the gunners wait until the birds are close. Then they open fire.",
-     photo="img/lewis-gun.jpg", visual_look="noir-doc", motion="zoom-in", font_style="cinema-impact",
-     text="*Wait*... fire.", text_position="lower", source=WEW)
 beat(4, "kinetic_words",
      "Twelve emus fall. And the gun jams.",
      text="12 emus. / *Gun jams.*", image="img/lewis-gun.jpg", cine_transition="punch",
      sfx=[{"type": "vinyl-stop", "word": "jams."}], source=f"{WEW}; {ABC}")
 beat(4, "viral_podcast",
-     "The rest of the flock scatters. No more birds are seen that day.",
-     photo="img/emu-run.jpg", visual_look="warm-essay", motion="pan-left", font_style="viral-sans",
-     text="Gone.", text_position="upper-side", source=WEW)
-beat(4, "viral_podcast",
-     "So Meredith tries mobile warfare. He mounts a gun on a truck and chases them.",
+     "The rest scatter. So Meredith tries mobile warfare: he mounts a gun on a truck and gives chase.",
      photo="img/soldiers.jpg", visual_look="vibrant-hook", motion="push-drift", font_style="cinema-impact",
      text="Gun on *a truck*", text_position="lower", source=f"{WEW}; {AG}")
 beat(4, "kinetic_words",
@@ -242,13 +218,9 @@ beat(5, "kinetic_words",
      text="Medals for / *the emus*", image="img/emu-commander.jpg", cine_transition="punch",
      sfx=[{"type": "vine-boom", "word": "round."}], source=AG)
 beat(5, "viral_podcast",
-     "Senator James Dunn gave Pearce a new nickname: the Minister of the Emu War.",
+     "Senator James Dunn later called Pearce the Minister of the Emu War. And on November 8th, Pearce pulled the soldiers out.",
      photo="img/pearce.jpg", visual_look="vibrant-hook", motion="push-drift", font_style="cinema-impact",
      text="Minister of the *Emu War*", text_position="lower", source=f"{WEW}; {AG}")
-beat(5, "viral_podcast",
-     "The same day, Pearce pulled the soldiers and their guns out.",
-     photo="img/soldiers.jpg", visual_look="noir-doc", motion="pan-left", font_style="viral-sans",
-     text="*Withdrawn*", text_position="upper-side", source=WEW)
 beat(5, "annotate_text",
      "Meredith, meanwhile, was oddly impressed by his enemy.",
      eyebrow="MAJOR MEREDITH · AFTER THE WITHDRAWAL", paper="light",
@@ -263,38 +235,27 @@ beat(5, "true_false",
      statement="Two farmers tried to pay their *taxes* with emus", verdict="true", verdict_at="True.",
      guess_seconds=3, explanation="Found in local archives. *It didn't work.*", image="img/dead-emu.jpg",
      retention="payoff", source=ABC)
-beat(5, "viral_podcast",
-     "A Merredin librarian found that report in old newspapers. The tax office was not impressed.",
-     photo="img/fallow.jpg", visual_look="warm-essay", motion="zoom-in", font_style="viral-sans",
-     text="Tax paid *in emus*?", text_position="lower", source=ABC)
-beat(5, "but_wait",
+beat(5, "chapter_progress",
      "But the emus kept coming, the weather got hotter, and the farmers wanted the army back.",
-     sub="Next: *round two*", at="back.", image="img/soldiers.jpg", retention="open-loop", source=WEW)
+     current=5, title="Next: Round two", label="ENGLISH CONVEY", image="img/soldiers.jpg",
+     retention="open-loop", source=WEW)
 
 # =============================================================== 6 · ROUND TWO ===============================
 beat(6, "chapter_title",
      "Round two.",
      number=6, total=8, title="Round *two*", kicker="NOV 13 - DEC 10", image="img/soldiers.jpg")
 beat(6, "viral_podcast",
-     "Western Australia's premier, James Mitchell, backed the farmers. And a new army report said three hundred emus had died in round one.",
+     "Western Australia's premier, James Mitchell, backed the farmers. A new army report claimed three hundred emus dead. By November 12th, Pearce approved round two.",
      photo="img/pearce.jpg", visual_look="warm-essay", motion="push-drift", font_style="viral-sans",
      text="A new *report*", text_position="upper-side", source=WEW)
-beat(6, "viral_podcast",
-     "By November 12th, Pearce approved a second attempt, and defended it in the Senate as a serious threat to agriculture.",
-     photo="img/pearce.jpg", visual_look="noir-doc", motion="zoom-in", font_style="cinema-impact",
-     text="*Approved* again", text_position="lower", source=WEW)
-beat(6, "viral_podcast",
+beat(6, "kinetic_words",
      "And who went back into the field? Major Meredith, because the state had no experienced machine gunners of its own.",
-     photo="img/gunners.jpg", visual_look="warm-essay", motion="pan-left", font_style="viral-sans",
-     text="Meredith, *again*", text_position="upper-side", source=WEW)
+     text="Meredith, / *again*", image="img/gunners.jpg", style="replace",
+     sfx=[{"type": "vine-boom", "word": "Meredith,"}], source=WEW)
 beat(6, "viral_podcast",
-     "November 13th. The first two days go better: about forty emus.",
+     "November 13th. The first two days bring about forty emus. By early December, roughly a hundred a week.",
      photo="img/emus-drink.jpg", visual_look="noir-doc", motion="push-drift", font_style="viral-sans",
-     text="*~40* emus", text_position="lower", source=WEW)
-beat(6, "viral_podcast",
-     "By early December, the soldiers are killing roughly a hundred birds a week.",
-     photo="img/dead-emu.jpg", visual_look="noir-doc", motion="zoom-in", font_style="cinema-impact",
-     text="*~100* a week", text_position="upper-side", source=WEW)
+     text="*100* a week", text_position="lower", source=WEW)
 beat(6, "viral_podcast",
      "On December 10th, 1932, Meredith is recalled for good. Now, the promise from the start: his final report.",
      photo="img/gunners.jpg", visual_look="noir-doc", motion="push-drift", font_style="cinema-impact",
@@ -316,7 +277,7 @@ beat(6, "viral_podcast",
      photo="img/emu-commander.jpg", visual_look="noir-doc", motion="push-drift", font_style="cinema-impact",
      text="Exactly *2,500* more", text_position="upper-side", source=WEW)
 beat(6, "kinetic_words",
-     "Historian Greg Beyer calls that figure highly disputed and likely very inflated.",
+     "Historian Greg Beyer calls that figure highly disputed and likely very inflated. Real battles rarely produce numbers that neat.",
      text="Likely / *very inflated*", image="img/dead-emu.jpg", style="replace", retention="callback", source=WEW)
 beat(6, "but_wait",
      "So the army went home with a suspiciously tidy number. But that still doesn't tell us who won.",
@@ -327,7 +288,7 @@ beat(7, "chapter_title",
      "So, who really won the Emu War?",
      number=7, total=8, title="Who really *won*?", kicker="THE VERDICT", image="img/emus-drink.jpg")
 beat(7, "viral_podcast",
-     "The internet's answer is simple: the emus. And on the army's own goals, that's mostly fair.",
+     "The internet's answer is simple: the emus. And on the army's own goals, that's mostly fair. The army came to cut the numbers, and left without denting the population.",
      photo="img/emu-run.jpg", visual_look="vibrant-hook", motion="zoom-in", font_style="cinema-impact",
      text="The *emus*?", text_position="upper-side", source=WEW)
 beat(7, "annotate_text",
@@ -351,24 +312,19 @@ beat(7, "annotate_text",
      marks=[{"phrase": "saved what remained of the wheat", "kind": "highlight", "at": "wheat."}],
      image="img/fallow.jpg", source=f"{CM}; {WEW}")
 beat(7, "kinetic_words",
-     "So for some farmers, it wasn't a defeat at all. It was a partial rescue.",
+     "So for some farmers, it wasn't a defeat at all. It was a partial rescue. Whether it was worth the bullets is another question.",
      text="A partial / *rescue*", image="img/fallow.jpg", style="replace", source=CM)
 beat(7, "viral_podcast",
-     "Farmers asked for the army again in 1934, 1943 and 1948. Every time, the answer was no.",
+     "Farmers asked for the army again in 1934, 1943 and 1948. Every time, the answer was no. In 1943, one request even asked to use bombs.",
      photo="img/soldiers.jpg", visual_look="warm-essay", motion="zoom-in", font_style="viral-sans",
      text="Asked again. *No.*", text_position="lower", source=WEW)
-beat(7, "viral_podcast",
-     "In 1943, one request even asked to use bombs.",
-     photo="img/emu-commander.jpg", visual_look="vibrant-hook", motion="push-drift", font_style="cinema-impact",
-     text="*Bombs*?!", text_position="upper-side", sfx=[{"type": "vine-boom", "word": "bombs."}], source=WEW)
 beat(7, "viral_podcast",
      "What worked better was boring: bounties. In six months of 1934, farmers claimed fifty-seven thousand of them.",
      photo="img/dead-emu.jpg", visual_look="noir-doc", motion="pan-left", font_style="viral-sans",
      text="*57,034* bounties", text_position="lower", source=WEW)
-beat(7, "viral_podcast",
+beat(7, "kinetic_words",
      "Long barrier fences helped too, keeping emus, dingoes and rabbits away from the fields.",
-     photo="img/fallow.jpg", visual_look="warm-essay", motion="zoom-in", font_style="viral-sans",
-     text="*Fences*", text_position="upper-side", source=f"{WEW}; {ABC}")
+     text="Build / *fences*", image="img/fallow.jpg", style="replace", source=f"{WEW}; {ABC}")
 beat(7, "stat_counter",
      "And in 1950, the army released half a million rounds of ammunition for farmers to shoot emus themselves.",
      value="500,000", label="rounds released to farmers, 1950", eyebrow="ROUND THREE?",
@@ -387,13 +343,9 @@ beat(8, "viral_podcast",
      photo="img/emu-commander.jpg", visual_look="vibrant-hook", motion="zoom-in", font_style="cinema-impact",
      text="A global *meme*", text_position="upper-side", source=f"{WEW}; {ABC}")
 beat(8, "viral_podcast",
-     "Australian comedians made a film called The Emu War, with emu puppets. It premiered in 2023.",
+     "Australian comedians made a film called The Emu War, with emu puppets. It premiered in 2023. Another, co-written with John Cleese, still hasn't started filming.",
      photo="img/emu-run.jpg", visual_look="warm-essay", motion="pan-left", font_style="viral-sans",
      text="Emu *puppets*", text_position="lower", source=WEW)
-beat(8, "viral_podcast",
-     "Another film, co-written with John Cleese, has been in the works since 2021. It still hasn't started filming.",
-     photo="img/emu-run2.jpg", visual_look="warm-essay", motion="push-drift", font_style="viral-sans",
-     text="Still *waiting*", text_position="upper-side", source=f"{WEW}; {ABC}")
 beat(8, "kinetic_words",
      "In July 2026, a Reuters columnist even used the Emu War as a lesson for modern warfare.",
      text="A lesson / *in 2026*", image="img/soldiers.jpg", cine_transition="punch", source=f"{RTR}; {WEW}")
@@ -402,13 +354,12 @@ beat(8, "viral_podcast",
      photo="img/emu-run.jpg", visual_look="noir-doc", motion="zoom-in", font_style="cinema-impact",
      text="Spread out. *Fast.*", text_position="lower", retention="callback", source=f"{RTR}; {WEW}")
 beat(8, "viral_podcast",
-     "But behind the joke are real people: veterans on hard land, abandoned by promises, asking for help.",
+     "But behind the joke are real people: veterans on hard land, abandoned by promises, asking for help. Men who had survived one war and were now losing their harvest.",
      photo="img/fallow.jpg", visual_look="noir-doc", motion="push-drift", font_style="cinema-impact",
      text="Real *people*", text_position="upper-side", source=f"{WEW}; {ABC}")
-beat(8, "viral_podcast",
+beat(8, "kinetic_words",
      "And real birds. Conservationists in Australia and Britain protested the killing even in 1932.",
-     photo="img/emus-drink.jpg", visual_look="warm-essay", motion="pan-left", font_style="viral-sans",
-     text="Real *birds*", text_position="lower", source=f"{WEW}; {ABC}")
+     text="Real / *birds*", image="img/emus-drink.jpg", style="replace", source=f"{WEW}; {ABC}")
 beat(8, "kinetic_words",
      "Today, Australia's emu population is stable. The emus are still standing.",
      text="Still / *standing*", image="img/emu-run2.jpg", style="replace", source=AG)
