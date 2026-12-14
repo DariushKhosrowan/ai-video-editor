@@ -16,7 +16,6 @@ LIST = [
  ("haggis-content", "Haggis content.jpg", "cover", True, "a haggis cut open"),
  ("haggis-raw", "Haggis uncooked.jpg", "cover", True, "an uncooked haggis in its casing"),
  ("haggis-neeps", "Haggis neeps and tatties.jpg", "cover", True, "haggis, neeps and tatties"),
- ("haggis-happy", "Happy Haggis.jpg", "contain", True, "a haggis on a plate"),
  ("address", "Bob Purdie addressing haggis 20040124.jpg", "contain", True, "a man addressing the haggis at a Burns supper, 24 Jan 2004"),
  ("wild-haggis", "Wild haggis.jpg", "cover", True, "a joke 'wild haggis' model"),
  ("haggis-scoticus", "Haggis scoticus.jpg", "cover", True, "the 'Haggis scoticus' joke display, Kelvingrove, Glasgow"),

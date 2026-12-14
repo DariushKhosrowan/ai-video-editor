@@ -142,10 +142,10 @@ beat(3, "define_term",
      definition="'to *hew*, chop, hack': the chopped-up filling",
      example="Swedish 'hackmat', Danish 'hakkemad': chop-food.", eyebrow="THE NAME", highlight_at="chop.",
      image="img/longship.jpg", source=WHG)
-beat(3, "stat_counter",
+beat(3, "kinetic_words",
      "The first known recipes by that name date from around 1430, and they come from England.",
-     value="1430", label="first written haggis recipes, c. 1430, in English cookbooks", eyebrow="THE OLDEST RECIPE",
-     count_at="1430,", color="danger", image="img/haggis-content.jpg", source=WHG)
+     text="c. 1430: / *England*", image="img/haggis-content.jpg", cine_transition="punch",
+     sfx=[{"type": "vine-boom", "word": "England."}], source=WHG)
 beat(3, "annotate_text",
      "One is a verse cookbook from Lancashire, in north-west England. Its recipe is called simply: For hagese.",
      eyebrow="LIBER CURE COCORUM · LANCASHIRE, c. 1430", paper="light",
@@ -225,10 +225,9 @@ beat(5, "annotate_text",
      marks=[{"phrase": "Haggas or Haggus", "kind": "highlight", "at": "haggas,"},
             {"phrase": "hardly to be found a man", "kind": "underline", "at": "like"}],
      image="img/markham.jpg", source=WHG)
-beat(5, "stat_counter",
+beat(5, "kinetic_words",
      "Brown said the first Scottish mention she could find came in 1747.",
-     value="1747", label="first Scottish mention Catherine Brown found (her claim, 2009)", eyebrow="HER CLAIM",
-     count_at="1747.", color="danger", image="img/highlands.jpg", source=BBC09)
+     text="Scotland's first mention? / *1747*", image="img/highlands.jpg", style="replace", source=BBC09)
 beat(5, "viral_podcast",
      "Her version: the English loved it until the mid-1700s. Then the English went off it, and the Scots made it their own.",
      photo="img/haggis-neeps.jpg", visual_look="warm-essay", motion="pan-left", font_style="viral-sans",
@@ -365,7 +364,7 @@ beat(8, "kinetic_words",
      text="The Address. / *The knife.*", image="img/address.jpg", cine_transition="punch", source=WAH)
 beat(8, "viral_podcast",
      "And if the evening gets lively, someone might suggest haggis hurling: throwing a haggis as far as possible without bursting it.",
-     photo="img/haggis-happy.jpg", visual_look="vibrant-hook", motion="pan-left", font_style="cinema-impact",
+     photo="img/haggis-cooked.jpg", visual_look="vibrant-hook", motion="pan-left", font_style="cinema-impact",
      text="Haggis *hurling*", text_position="upper-side", source=WHH)
 beat(8, "true_false",
      "True or false: haggis hurling is an ancient Highland sport. Three, two, one... False.",
@@ -382,7 +381,7 @@ beat(8, "viral_podcast",
      text="Veggie haggis: *since 1984*", text_position="upper-side", source=WHG)
 beat(8, "kinetic_words",
      "Which means the only haggis that's fully legal everywhere might be the one with no sheep in it at all.",
-     text="No sheep. / *No problem.*", image="img/haggis-happy.jpg", style="replace", retention="callback", source=WHG)
+     text="No sheep. / *No problem.*", image="img/haggis-cooked.jpg", style="replace", retention="callback", source=WHG)
 beat(8, "viral_podcast",
      "An English recipe, a Scottish poem, an American ban, and a governor's joke. Haggis has survived all of them.",
      photo="img/burns.jpg", visual_look="noir-doc", motion="push-drift", font_style="cinema-impact",

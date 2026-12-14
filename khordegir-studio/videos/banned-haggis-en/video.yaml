@@ -406,16 +406,16 @@ slides:
   highlight_at: chop.
   image: img/longship.jpg
   source: 'Wikipedia: Haggis (history, etymology, folklore, legality)'
-- template: stat_counter
+- template: kinetic_words
   act: 3
   chapter_title: WHO INVENTED IT?
   say: The first known recipes by that name date from around 1430, and they come from England.
-  value: '1430'
-  label: first written haggis recipes, c. 1430, in English cookbooks
-  eyebrow: THE OLDEST RECIPE
-  count_at: 1430,
-  color: danger
+  text: 'c. 1430: / *England*'
   image: img/haggis-content.jpg
+  cine_transition: punch
+  sfx:
+  - type: vine-boom
+    word: England.
   source: 'Wikipedia: Haggis (history, etymology, folklore, legality)'
 - template: annotate_text
   act: 3
@@ -668,16 +668,13 @@ slides:
     at: like
   image: img/markham.jpg
   source: 'Wikipedia: Haggis (history, etymology, folklore, legality)'
-- template: stat_counter
+- template: kinetic_words
   act: 5
   chapter_title: HAGGIS IS ENGLISH?
   say: Brown said the first Scottish mention she could find came in 1747.
-  value: '1747'
-  label: first Scottish mention Catherine Brown found (her claim, 2009)
-  eyebrow: HER CLAIM
-  count_at: '1747.'
-  color: danger
+  text: Scotland's first mention? / *1747*
   image: img/highlands.jpg
+  style: replace
   source: 'BBC News (3 Aug 2009): Haggis is English, historian says'
 - template: viral_podcast
   act: 5
@@ -1148,7 +1145,7 @@ slides:
   act: 8
   chapter_title: BURNS NIGHT
   say: 'And if the evening gets lively, someone might suggest haggis hurling: throwing a haggis as far as possible without bursting it.'
-  photo: img/haggis-happy.jpg
+  photo: img/haggis-cooked.jpg
   visual_look: vibrant-hook
   motion: pan-left
   font_style: cinema-impact
@@ -1221,7 +1218,7 @@ slides:
   chapter_title: BURNS NIGHT
   say: Which means the only haggis that's fully legal everywhere might be the one with no sheep in it at all.
   text: No sheep. / *No problem.*
-  image: img/haggis-happy.jpg
+  image: img/haggis-cooked.jpg
   style: replace
   retention: callback
   source: 'Wikipedia: Haggis (history, etymology, folklore, legality)'
