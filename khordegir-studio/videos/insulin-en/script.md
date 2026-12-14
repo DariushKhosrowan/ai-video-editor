@@ -20,7 +20,7 @@
 
 **[05 · 00:26]** Stay to the end: the most famous line in this story has no evidence behind it. (pause)
 
-**[06 · 00:34]** So how did a failing country doctor beat a death sentence?
+**[06 · 00:34]** So how did a struggling young doctor beat a death sentence?
 
 **[07 · 00:39]** Here's the route: a death sentence, a two a.m. idea, some dogs, a needle, a miracle year, and a dollar.
 

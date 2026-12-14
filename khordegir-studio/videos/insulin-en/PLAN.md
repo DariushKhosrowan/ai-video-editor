@@ -35,9 +35,9 @@ A/B (YouTube Test & compare), all checked against FACT-AUDIT:
 4. The Teenager Who Got the First Insulin Shot (thumbnail C) — F1, F29–F37 (no age given on purpose)
 
 ## 2. The hook (beats 1–6, ≈ 39 s)
-> Toronto, January 1922. A teenage boy who weighs sixty-five pounds is dying in a hospital bed. / His disease is a death sentence. Doctors can only starve him to buy time. / On January 11th, they inject him with a pancreas extract that colleagues called thick brown muck. / Within a year it's saving lives, and its inventors sell the patent for a dollar. / Stay to the end: the most famous line in this story has no evidence behind it. / So how did a failing country doctor beat a death sentence?
+> Toronto, January 1922. A teenage boy who weighs sixty-five pounds is dying in a hospital bed. / His disease is a death sentence. Doctors can only starve him to buy time. / On January 11th, they inject him with a pancreas extract that colleagues called thick brown muck. / Within a year it's saving lives, and its inventors sell the patent for a dollar. / Stay to the end: the most famous line in this story has no evidence behind it. / So how did a struggling young doctor beat a death sentence?
 
-Place + date + person in the first line; promise ("the most famous line… has no evidence") paid off in chapter 7 (beats 66–69); "failing country doctor" paid off in chapter 3; "thick brown muck" paid off at beats 39, 43–48. Re-hooks: chapter_progress / but_wait / true_false at beats 18, 29, 35, 39, 50, 62, 73 (gaps ≤ 90 s; longest chapter 84 s).
+Place + date + person in the first line; promise ("the most famous line… has no evidence") paid off in chapter 7 (beats 66–69); "struggling young doctor" paid off in chapter 3; "thick brown muck" paid off at beats 39, 43–48. Re-hooks: chapter_progress / but_wait / true_false at beats 18, 29, 35, 39, 50, 62, 73 (gaps ≤ 90 s; longest chapter 84 s).
 
 ## 3. Thumbnails (1280×720, text checked at full size and at 320×180)
 - **A: "SOLD FOR $1 · THE INSULIN PATENT"** (`thumbnails/thumb-A-sold-for-1.png`) ← **RECOMMENDED**. Leonard Thompson's 1922 portrait (PD) left, giant gold "$1", red pill. Pair with titles #1/#2.
@@ -48,7 +48,7 @@ Place + date + person in the first line; promise ("the most famous line… has n
 ```
 Toronto, January 1922: a teenage boy who weighs 65 pounds is dying of diabetes. Then doctors inject him with an extract colleagues called "thick brown muck"...
 
-This is the story of insulin: a failing country doctor's 2 a.m. idea (he misspelled "Diabetus"), a summer of dog experiments, a fistfight-that-almost-happened in the lab, the first patients brought back from starvation, a Nobel Prize row, and a patent sold for one dollar each. Plus the famous quote, "Insulin does not belong to me, it belongs to the world" — and why fact-checkers found no evidence Banting ever said it.
+This is the story of insulin: a struggling young doctor's 2 a.m. idea (he misspelled "Diabetus"), a summer of dog experiments, a fistfight-that-almost-happened in the lab, the first patients brought back from starvation, a Nobel Prize row, and a patent sold for one dollar each. Plus the famous quote, "Insulin does not belong to me, it belongs to the world" — and why fact-checkers found no evidence Banting ever said it.
 
 105 years later, the WHO says many people with type 1 diabetes still can't get affordable insulin.
 

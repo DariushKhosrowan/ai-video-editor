@@ -69,7 +69,7 @@ beat(1, "viral_podcast",
      text="The famous quote: *real?*", text_position="upper-side", retention="payoff-promise",
      cine_tease="No evidence.", source=SNO)
 beat(1, "question_hook",
-     "So how did a failing country doctor beat a death sentence?",
+     "So how did a struggling young doctor beat a death sentence?",
      question="How did a *failing doctor* beat a death sentence?", cta="Stay for the answer ↓", guess_seconds=0,
      image="img/banting-best.jpg", retention="question")
 beat(1, "chapter_overview",

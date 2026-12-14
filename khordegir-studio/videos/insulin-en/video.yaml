@@ -157,7 +157,7 @@ slides:
 - template: question_hook
   act: 1
   chapter_title: COLD OPEN · TORONTO, 1922
-  say: So how did a failing country doctor beat a death sentence?
+  say: So how did a struggling young doctor beat a death sentence?
   question: How did a *failing doctor* beat a death sentence?
   cta: Stay for the answer ↓
   guess_seconds: 0

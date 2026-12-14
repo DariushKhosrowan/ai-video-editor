@@ -5,7 +5,7 @@ return {
   { num = 3, layout = "SLIDE", file = "slide-03.mp4", say = "On January 11th, they inject him with a pancreas extract that colleagues called thick brown muck." },
   { num = 4, layout = "SLIDE", file = "slide-04.mp4", say = "Within a year it's saving lives, and its inventors sell the patent for a dollar." },
   { num = 5, layout = "SLIDE", file = "slide-05.mp4", say = "Stay to the end: the most famous line in this story has no evidence behind it. (pause)" },
-  { num = 6, layout = "SLIDE", file = "slide-06.mp4", say = "So how did a failing country doctor beat a death sentence?" },
+  { num = 6, layout = "SLIDE", file = "slide-06.mp4", say = "So how did a struggling young doctor beat a death sentence?" },
   { num = 7, layout = "SLIDE", file = "slide-07.mp4", say = "Here's the route: a death sentence, a two a.m. idea, some dogs, a needle, a miracle year, and a dollar." },
   { num = 8, layout = "SLIDE", file = "slide-08.mp4", say = "To see why that injection mattered, you need to know what diabetes meant before it." },
   { num = 9, layout = "SLIDE", file = "slide-09.mp4", say = "The disease is ancient. An Egyptian papyrus from around 1500 BC describes too great emptying of the urine." },
