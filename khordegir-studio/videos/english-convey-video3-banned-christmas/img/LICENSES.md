@@ -4,7 +4,7 @@ Every picture the deck uses, where it came from, and its licence. Keep this file
 
 ## 1. Wikimedia Commons (`wm-*.jpg`, in this folder)
 
-Downloaded 2026-12-14 through the Commons API (≤1920 px rendition). Landscape photos are cover-cropped to 1920×1080; portrait art / prints / posters are shown whole on a blurred, darkened copy of themselves (`fit`). The two Tasnim photos had their bottom photo-credit strip cropped (credit kept below). No other edits.
+Downloaded 2026-12-14 through the Commons API (≤1920 px rendition). Landscape photos are cover-cropped to 1920×1080; portrait art / prints / posters are shown whole on a blurred, darkened copy of themselves (`fit`). The Tasnim photo had its bottom photo-credit strip cropped (credit kept below). No other edits.
 CC BY / CC BY-SA require attribution: the video description must carry the credit block in section 3. CC BY-SA applies to the photo itself, not to the whole video.
 
 | File | Original title | Author | Licence | Source | Used |
