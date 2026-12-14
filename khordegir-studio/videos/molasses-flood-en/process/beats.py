@@ -198,7 +198,7 @@ beat(4, "viral_podcast",
      text="Laid among *the dead*", text_position="upper-side", source=BBC)
 beat(4, "kinetic_words",
      "Anthony lived. His sister Maria, ten years old, did not.",
-     text="Anthony *lived*. / Maria, 10, *did not*.", image="img/wm-marker.jpg", style="replace",
+     text="Anthony *lived*. / Maria, 10, *did not*.", image="img/wm-aftermath-bpl.jpg", style="replace",
      cine_freeze={"word": "not.", "text": "MARIA, 10.", "hold": 1.2}, source=f"{BBC}; {BOS}")
 beat(4, "viral_podcast",
      "Another ten-year-old, Pasquale Iantosca, died too. So did George Layhe, a firefighter at Engine 31.",
