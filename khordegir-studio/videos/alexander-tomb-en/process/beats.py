@@ -334,7 +334,7 @@ beat(8, "name_tag",
      image="img/shallalat2.jpg", at="Limneos-Papakosta", source=f"{LS1}; {GR}")
 beat(8, "viral_podcast",
      "In 2009, on the last day of the season, her team found a statue that may show Alexander.",
-     photo="img/alex-bust.jpg", visual_look="warm-essay", motion="push-drift", font_style="viral-sans",
+     photo="img/shallalat2.jpg", visual_look="warm-essay", motion="push-drift", font_style="viral-sans",
      text="2009: *a statue*", text_position="upper-side", source=f"{LS2}; {LS1}")
 beat(8, "viral_podcast",
      "In November 2026, Egypt's antiquities ministry announced what else they'd found: the foundations of a massive stone building.",

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Thumbnail drafts for The Fire That Got Us to the Moon (Apollo 1) (English Convey), 1280x720 PNG, HTML + headless Chromium.
+"""Thumbnail drafts for Where Is Alexander the Great's Body? (English Convey), 1280x720 PNG, HTML + headless Chromium.
 Run from the video folder:  python3 thumbnails/make_thumbs.py
 (if Chromium libs are missing: LD_LIBRARY_PATH=/tmp/chromelibs/usr/lib/aarch64-linux-gnu)
 Also writes *-320.png previews (the size YouTube shows in search on phones) to check readability."""
@@ -24,28 +24,26 @@ body{{width:1280px;height:720px;overflow:hidden;background:#090d16;position:rela
 </style>"""
 
 DRAFTS = {
-    # A (recommended): the crew in front of Pad 34 (left) vs their mission patch lying on the lunar surface (right)
-    "thumb-A-patch-on-moon": f"""
-<div style="position:absolute;left:0;top:0;width:720px;height:720px;background:url('file://{RAW}/a1-crew-full.jpg') 50% 50%/auto 100%;filter:contrast(1.15) saturate(1.1)"></div>
-<div style="position:absolute;left:720px;top:0;width:560px;height:720px;background:url('file://{RAW}/a11-boot-full.jpg') 50% 50%/cover;filter:contrast(1.2) brightness(.9)"></div>
-<div style="position:absolute;left:712px;top:0;width:16px;height:720px;background:#F5B700"></div>
-<div style="position:absolute;left:820px;top:130px;width:360px;height:360px;border-radius:50%;background:url('file://{RAW}/a1-patch-full.jpg') 50% 50%/112%;box-shadow:0 18px 40px rgba(0,0,0,.85);transform:rotate(-10deg)"></div>
-<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,13,22,0) 55%,rgba(9,13,22,.92) 100%)"></div>
-<div class="en" style="position:absolute;left:0;width:720px;bottom:44px;text-align:center;font-size:96px">NEVER<br>FLEW</div>
-<div class="en" style="position:absolute;left:720px;width:560px;bottom:44px;text-align:center;font-size:96px"><span class="gold">ON THE<br>MOON</span></div>
-<div class="pill" style="left:40px;top:36px">APOLLO 1</div>""",
-    # B: the charred cabin + "15 SECONDS"
-    "thumb-B-15-seconds": f"""
-<div style="position:absolute;inset:0;background:url('file://{RAW}/a1-fire-full.jpg') 50% 50%/cover;filter:contrast(1.3) saturate(1.3) brightness(.85)"></div>
-<div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,13,22,.96) 0%,rgba(9,13,22,.75) 42%,rgba(9,13,22,0) 75%)"></div>
-<div class="en" style="position:absolute;left:46px;top:120px;text-align:left"><div class="red" style="font-size:280px">15</div><div style="font-size:120px">SECONDS</div></div>
-<div class="pill" style="left:48px;top:40px">27 JAN 1967</div>""",
-    # C: the Apollo 1 hatch + "THE DOOR WOULDN'T OPEN"
-    "thumb-C-door": f"""
-<div style="position:absolute;inset:0;background:url('file://{RAW}/a1-hatch-full.jpg') 50% 50%/cover;filter:contrast(1.25) brightness(.8)"></div>
-<div style="position:absolute;inset:0;background:linear-gradient(0deg,rgba(9,13,22,.95) 0%,rgba(9,13,22,.2) 62%)"></div>
-<div class="en" style="position:absolute;left:0;right:0;bottom:44px;text-align:center"><div style="font-size:110px">THE DOOR</div><div class="gold" style="font-size:150px">WOULDN'T OPEN</div></div>
-<div class="pill" style="right:40px;top:36px">APOLLO 1 · 1967</div>""",
+    # A (recommended): Alexander's face + the question the title asks
+    "thumb-A-where-is-he": f"""
+<div style="position:absolute;left:0;top:0;width:640px;height:720px;background:url('file://{RAW}/alex-bust-full.jpg') 50% 30%/cover;filter:contrast(1.2) brightness(.95)"></div>
+<div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,13,22,0) 30%,rgba(9,13,22,.97) 58%)"></div>
+<div class="en" style="position:absolute;left:590px;right:20px;top:110px;text-align:left;white-space:nowrap"><div style="font-size:112px">WHERE IS</div><div class="gold" style="font-size:118px">HIS BODY?</div></div>
+<div class="en red" style="position:absolute;left:455px;top:330px;font-size:240px;opacity:.95">?</div>
+<div class="pill" style="left:600px;top:400px;font-size:44px">LOST 1,600 YEARS</div>
+<div class="pill" style="left:36px;top:32px;background:#111">ALEXANDER THE GREAT</div>""",
+    # B: the Venice theory
+    "thumb-B-venice": f"""
+<div style="position:absolute;inset:0;background:url('file://{RAW}/stmark-mosaic-full.jpg') 50% 40%/cover;filter:contrast(1.2) saturate(1.2) brightness(.8)"></div>
+<div style="position:absolute;inset:0;background:linear-gradient(0deg,rgba(9,13,22,.95) 0%,rgba(9,13,22,.15) 60%)"></div>
+<div style="position:absolute;right:40px;top:40px;width:300px;height:300px;border-radius:50%;background:url('file://{RAW}/alex-bust-full.jpg') 50% 28%/170%;border:8px solid #F5B700;box-shadow:0 18px 40px rgba(0,0,0,.85)"></div>
+<div class="en" style="position:absolute;left:40px;bottom:40px;text-align:left"><div style="font-size:100px">ALEXANDER</div><div class="gold" style="font-size:132px">IN VENICE?</div></div>""",
+    # C: the icon of Saint Sisoes before Alexander's bones
+    "thumb-C-lost-tomb": f"""
+<div style="position:absolute;inset:0;background:url('file://{RAW}/sisoes-full.jpg') 30% 70%/125%;filter:contrast(1.15) saturate(1.15)"></div>
+<div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,13,22,.95) 0%,rgba(9,13,22,.6) 45%,rgba(9,13,22,0) 75%)"></div>
+<div class="en" style="position:absolute;left:44px;top:150px;text-align:left"><div style="font-size:120px">THE LOST</div><div class="gold" style="font-size:170px">TOMB</div></div>
+<div class="pill" style="left:46px;top:40px">323 BC → 2026</div>""",
 }
 
 if __name__ == "__main__":
