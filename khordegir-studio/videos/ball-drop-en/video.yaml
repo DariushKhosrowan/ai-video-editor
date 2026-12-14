@@ -121,7 +121,7 @@ slides:
   visual_look: vibrant-hook
   motion: zoom-in
   font_style: cinema-impact
-  text: It falls at *1:00*, not noon
+  text: '*1 p.m.*, not noon'
   text_position: lower
   retention: hook-evidence
   source: 'Royal Museums Greenwich: The Greenwich Time Ball'
@@ -892,7 +892,7 @@ slides:
   chapter_title: THE DARK YEARS
   say: From 1981 to 1988, it even becomes a big red apple, for the I Love New York campaign.
   text: '1981–88: / a big red *apple*'
-  image: img/wm-ts-nye-crowd-2025.jpg
+  image: img/wm-ts-longacre-1904.jpg
   style: replace
   sfx:
   - type: vine-boom

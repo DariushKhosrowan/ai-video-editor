@@ -59,7 +59,7 @@ beat(1, "kinetic_words",
 beat(1, "viral_podcast",
      "A red ball, sailors with watches in hand, and a strange rule: it falls at one, not noon.",
      photo="img/wm-gr-one-oclock.jpg", visual_look="vibrant-hook", motion="zoom-in", font_style="cinema-impact",
-     text="It falls at *1:00*, not noon", text_position="lower", retention="hook-evidence", source=RMG)
+     text="*1 p.m.*, not noon", text_position="lower", retention="hook-evidence", source=RMG)
 beat(1, "kinetic_words",
      "And by the inventors' own rules, New York has been doing it wrong ever since. (pause)",
      text="New York is doing it / *wrong*", image="img/wm-ts-nye-crowd-2025.jpg", style="replace",
@@ -287,7 +287,7 @@ beat(7, "viral_podcast",
      text="1920 iron · *1955 aluminum*", text_position="upper-side", source=OTSB)
 beat(7, "kinetic_words",
      "From 1981 to 1988, it even becomes a big red apple, for the I Love New York campaign.",
-     text="1981–88: / a big red *apple*", image="img/wm-ts-nye-crowd-2025.jpg", style="replace",
+     text="1981–88: / a big red *apple*", image="img/wm-ts-longacre-1904.jpg", style="replace",
      sfx=[{"type": "vine-boom", "word": "apple,"}], source=OTSB)
 beat(7, "viral_podcast",
      "For the year 2000, it's covered in Waterford crystal. In 2007, LEDs replace the bulbs. Then comes a permanent giant, twelve feet wide and nearly six tons.",
