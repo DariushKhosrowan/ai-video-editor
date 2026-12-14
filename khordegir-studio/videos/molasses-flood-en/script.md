@@ -5,7 +5,7 @@
 > Generated from `process/beats.py`: the same text the teleprompter shows (one paragraph = one beat).
 > Times are estimates on the studio lint clock (150 wpm). "(pause)" = a deliberate 1.5 s silence.
 
-- Beats: 80 · words: 1411 · estimated length: 10:02 at 150 wpm (≈ 09:46 read at 145 wpm)
+- Beats: 80 · words: 1421 · estimated length: 10:06 at 150 wpm (≈ 09:50 read at 145 wpm)
 
 
 ## 1. Cold Open · Boston 1919  `00:00`
@@ -151,45 +151,45 @@
 
 **[63 · 07:27]** The company paid about six hundred and twenty-eight thousand dollars. Roughly seven thousand dollars per family of those killed.
 
-**[64 · 07:35]** And it changed the rules. Afterwards, engineers had to sign off on plans, and inspectors had to check them.
+**[64 · 07:35]** And it changed the rules. According to historian Stephen Puleo, engineers now had to sign off on plans, and inspectors had to check them.
 
-**[65 · 07:43]** But remember that decision America made the very next day? This is where the story gets strange.
-
-
-## 7. The Next Day  `07:50`
-
-**[66 · 07:50]** January 16th, 1919. In Nebraska, lawmakers vote yes. And if you're enjoying this story, now's a great moment to subscribe.
-
-**[67 · 07:58]** Nebraska becomes the thirty-sixth state to approve the Eighteenth Amendment. That's enough. Prohibition is now in the Constitution.
-
-**[68 · 08:06]** Here are the words. The manufacture, sale or transportation of intoxicating liquors, for beverage purposes, is hereby prohibited.
-
-**[69 · 08:14]** So, one day after the flood, the nation locked in a ban on drinking alcohol.
-
-**[70 · 08:20]** Some historians argue the company was racing Prohibition, even pushing to supply liquor distilleries. We can't prove that's why the tank was so full that week. But the timing is hard to forget.
-
-**[71 · 08:34]** And notice two words: beverage purposes. Industrial alcohol, the kind this tank mostly fed, was not what the amendment banned. So what's on that spot today?
+**[65 · 07:45]** But remember that decision America made the very next day? This is where the story gets strange.
 
 
-## 8. Under The Ball Field  `08:45`
+## 7. The Next Day  `07:52`
 
-**[72 · 08:45]** Back to Commercial Street, more than a hundred years later.
+**[66 · 07:52]** January 16th, 1919. In Nebraska, lawmakers vote yes. And if you're enjoying this story, now's a great moment to subscribe.
 
-**[73 · 08:49]** Today it's a park. Langone Park, with a baseball field, a playground and bocce courts.
+**[67 · 08:00]** Nebraska becomes the thirty-sixth state to approve the Eighteenth Amendment. That's enough. Prohibition is now in the Constitution.
 
-**[74 · 08:56]** In 2019, for the hundredth anniversary, archaeologists used ground-penetrating radar. They found what appears to be the tank's base, about twenty inches under the ball field.
+**[68 · 08:08]** Here are the words. The manufacture, sale or transportation of intoxicating liquors, for beverage purposes, is hereby prohibited.
 
-**[75 · 09:06]** People stood in a circle on the field, tracing the edge of the tank, and the names of the twenty-one dead were read aloud.
+**[69 · 08:16]** So, one day after the flood, the nation locked in a ban on drinking alcohol.
 
-**[76 · 09:16]** Now, that height I promised to come back to. The plaque nearby says the wave was forty feet high. True or false? Three, two, one...
+**[70 · 08:22]** Some historians argue the company was racing Prohibition, even pushing to supply liquor distilleries. We can't prove that's why the tank was so full that week. But the timing is hard to forget.
 
-**[77 · 09:27]** Probably false. Witnesses described about fifteen feet, and later estimates go up to about twenty-five. Still taller than a two-story house.
+**[71 · 08:36]** And notice two words: beverage purposes. Industrial alcohol, the kind this tank mostly fed, was not what the amendment banned. So what's on that spot today?
 
-**[78 · 09:36]** For decades afterwards, people said the neighborhood still smelled of molasses on hot summer days. Folklore, maybe. But Boston never forgot.
 
-**[79 · 09:45]** Your turn. Had you ever heard of the Molasses Flood before today? Tell me in the comments, and where you're watching from.
+## 8. Under The Ball Field  `08:47`
 
-**[80 · 09:54]** And if that Prohibition twist got you, watch our Banned and Backfired episode on alcohol next. See you there.
+**[72 · 08:47]** Back to Commercial Street, more than a hundred years later.
+
+**[73 · 08:51]** Today it's a park. Langone Park, with a baseball field, a playground and bocce courts.
+
+**[74 · 08:58]** In 2019, for the hundredth anniversary, archaeologists used ground-penetrating radar. They found what appears to be the tank's base, about twenty inches under the ball field.
+
+**[75 · 09:08]** People stood in a circle on the field, tracing the edge of the tank, and the names of the twenty-one dead were read aloud.
+
+**[76 · 09:18]** Now, that height I promised to come back to. The plaque nearby says the wave was forty feet high. True or false? Three, two, one...
+
+**[77 · 09:29]** Probably false. Witnesses described about fifteen feet, and later estimates go up to about twenty-five. Even fifteen feet is about as tall as a double-decker bus.
+
+**[78 · 09:40]** For decades afterwards, people said the neighborhood still smelled of molasses on hot summer days. Folklore, maybe. But Boston never forgot.
+
+**[79 · 09:49]** Your turn. Had you ever heard of the Molasses Flood before today? Tell me in the comments, and where you're watching from.
+
+**[80 · 09:58]** And if that Prohibition twist got you, watch our Banned and Backfired episode on alcohol next. See you there.
 
 
 ---

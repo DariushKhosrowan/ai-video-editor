@@ -306,7 +306,7 @@ beat(6, "kinetic_words",
      text="$628,000 / ≈ *$7,000* per family", image="img/wm-globe-frontpage.jpg", style="replace",
      source=f"{GUA}; {APS}")
 beat(6, "viral_podcast",
-     "And it changed the rules. Afterwards, engineers had to sign off on plans, and inspectors had to check them.",
+     "And it changed the rules. According to historian Stephen Puleo, engineers now had to sign off on plans, and inspectors had to check them.",
      photo="img/wm-bera-031.jpg", visual_look="warm-essay", motion="pan-right", font_style="viral-sans",
      text="Engineers *sign off* now", text_position="lower", source=f"{BOS} (citing Puleo); {MM}")
 beat(6, "question_hook",
@@ -369,7 +369,7 @@ beat(8, "true_false",
      guess_seconds=3, explanation="Probably not: ≈ 15 ft (witnesses) to ≈ 25 ft (estimates).", image="img/wm-marker.jpg",
      retention="re-hook", source=f"{SMI}; {SOS}; {SCI}")
 beat(8, "viral_podcast",
-     "Probably false. Witnesses described about fifteen feet, and later estimates go up to about twenty-five. Still taller than a two-story house.",
+     "Probably false. Witnesses described about fifteen feet, and later estimates go up to about twenty-five. Even fifteen feet is about as tall as a double-decker bus.",
      photo="img/wm-tank-scale.jpg", visual_look="vibrant-hook", motion="push-drift", font_style="viral-sans",
      text="≈ 15 to *≈ 25 ft*", text_position="lower", retention="payoff", source=f"{SOS}; {GUA}; {SCI}")
 beat(8, "viral_podcast",
