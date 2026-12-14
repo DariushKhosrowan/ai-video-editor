@@ -32,3 +32,13 @@ All the historical paintings and prints are public domain (artists died more tha
 | ff-card-1684.jpg | Frost Fair on the Thames, 1684.jpg | Unknown | Public domain | https://commons.wikimedia.org/wiki/File:Frost_Fair_on_the_Thames%2C_1684.jpg | 3, 4, card | crop of the royal keepsake facsimile (Charles King … Hans in Kelder, printed by G. Croom on the ice, 31 Jan 1684) from the print above; the original card is in the London Museum (not reproduced from their photo) |
 
 **Not used:** London Museum photographs (their images are © London Museum, licence required). The royal keepsake is shown from a public-domain 19th-century facsimile print instead.
+
+## Credit block for the description
+```
+Images: Wikimedia Commons. Public domain paintings and prints by Abraham Hondius, Thomas Wyke, Luke Clennell, Claude de Jongh, Claes Visscher, Samuel Scott, Clarkson Stanfield, Robert Walker, John Michael Wright, Pieter Bruegel the Elder, Hendrick Avercamp, William Russell Birch, The Illustrated London News and others.
+Frost-fair frieze, Southwark (engraving by Richard Kindersley): photo Mike Peel, CC BY-SA 4.0.
+Demolition of Old London Bridge (Guildhall Art Gallery): photo Stephencdickson, CC BY-SA 4.0.
+The Thames at London Bridge: photo Hammersfan, CC BY-SA 4.0.
+London Bridge, Lake Havasu City: photo S. Winkvist, CC0.
+Licences: CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+```
