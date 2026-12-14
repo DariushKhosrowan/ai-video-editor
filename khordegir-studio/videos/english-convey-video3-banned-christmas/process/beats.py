@@ -62,7 +62,7 @@ def beat(act, template, say, **f):
 
 # =============================================================== 1 · HOOK (≈ 38 s) =============================
 beat(1, "viral_podcast",
-     "لندن، کریسمس ۱۶۴۷. شهردار با سربازهای کهنه‌کار آمده تا تزئینات هالی و پیچک را از خیابان‌ها پایین بکشد.",
+     "لندن، کریسمس ۱۶۴۷. شهردار با سربازهای کهنه‌کار آمده تا هالی و پیچک را از خیابان‌ها پایین بکشد.",
      photo="img/wm-holly-snow.jpg", visual_look="noir-doc", motion="push-drift", font_style="cinema-impact",
      text="لندن · کریسمس *۱۶۴۷*", text_position="upper-side",
      shot={"from": {"x": 58, "y": 40, "z": 2.0}, "to": {"x": 50, "y": 50, "z": 1.05}},
@@ -70,11 +70,11 @@ beat(1, "viral_podcast",
      retention="hook-consequence", sfx=[{"type": "riser-cinematic", "t": 0}, {"type": "paper-tear", "word": "پایین"}],
      source="The Conversation, M. Bennett, 13 Nov 2020 (London 1647: holly and ivy pulled down, veteran regiments)")
 beat(1, "kinetic_words",
-     "کریسمس رسماً جرم است. نه جشن، نه مراسم کلیسا، نه حتی یک شاخهٔ سبز روی در.",
+     "کریسمس رسماً جرم است. نه جشن، نه کلیسا، نه حتی یک شاخهٔ سبز روی در.",
      text="کریسمس = *جرم* / حتی یک *شاخهٔ سبز*", image="img/wm-holly-snow.jpg", cine_transition="punch",
      source="Ordinance of June 1647 (British History Online); Historia Magazine, 23 Dec 2021")
 beat(1, "viral_podcast",
-     "در کانتربری، جارچی شهر اعلام کرده: روز کریسمس، مغازه‌ها باید باز باشند.",
+     "در کانتربری، جارچی شهر اعلام کرده: روز کریسمس بازار برقرار است و مغازه‌ها باید باز بمانند.",
      photo="img/wm-canterbury-westgate.jpg", visual_look="noir-doc", motion="pan-left", font_style="viral-sans",
      text="مغازه‌ها؟ *باید باز باشند*.", text_position="lower",
      sfx=[{"type": "bell-notify", "word": "جارچی"}],
@@ -91,28 +91,28 @@ beat(1, "kinetic_words",
      text="It *backfired*.", size=150, image="img/wm-mob-football.jpg", cine_transition="cut",
      retention="silence", sfx=[{"type": "vinyl-stop", "word": "backfired"}])
 beat(1, "question_hook",
-     "چرا هر بار جشنی ممنوع می‌شود، قوی‌تر برمی‌گردد؟ تا آخر ویدیو، با یک آزمایش ساده از ۱۹۶۶، جوابش را می‌بینی.",
+     "چرا هر بار جشنی ممنوع می‌شود، قوی‌تر برمی‌گردد؟ تا آخر ویدیو، با یک آزمایش از ۱۹۶۶، جوابش را می‌بینی.",
      question="چرا ممنوعیت، جشن را *قوی‌تر* می‌کند؟", cta="تا آخر ببین ↓", guess_seconds=0,
      image="img/wm-christmas-tree-square.jpg", retention="payoff-promise",
      cine_tease="تا آخر ویدیو")
 # ---- after the hook: roadmap + you-moment
 beat(1, "chapter_overview",
-     "بعد از این قلاب، اول می‌رویم انگلستان، بعد ماساچوست، بعد مسکو، بعد نقشهٔ امروز، بعد مغز خودت. و در راه، ده اصطلاح انگلیسی.",
+     "بعد از این قلاب، اول به انگلستان و ماساچوست می‌رویم، بعد مسکو، بعد نقشهٔ امروز و مغز تو. با ده اصطلاح کاربردی.",
      mode="overview", title="نقشهٔ *راه*", eyebrow="کریسمسِ ممنوع",
      reveal_words=["قلاب", "انگلستان", "ماساچوست", "مسکو", "امروز", "مغز", "اصطلاح"])
 beat(1, "viral_podcast",
-     "و تو هم این حس را می‌شناسی. همین که کسی بگوید «نکن»، یک صدایی درونت می‌گوید: «حالا حتماً.»",
+     "تو هم این حس را می‌شناسی. همین که کسی بگوید «نکن»، یک صدایی درونت می‌گوید: «حالا حتماً باید انجامش بدهم.»",
      photo="img/wm-christmas-tree-square.jpg", visual_look="warm-essay", motion="drift-up", font_style="editorial-essay",
      text="«نکن» ← «حالا *حتماً*»", text_position="lower", retention="you-moment",
      cine_slam=[{"word": "حتماً", "text": "حالا حتماً.", "size": 140, "hold": 0.6}])
 
 # =============================================================== 2 · ENGLAND ====================================
 beat(2, "chapter_title",
-     "انگلستان، دههٔ ۱۶۴۰. کشوری که وسط جنگ داخلی است، و پارلمانش دست پیوریتن‌هاست.",
+     "انگلستان، دههٔ ۱۶۴۰. کشوری که درگیر جنگ داخلی است و پارلمانش به دست گروهی به اسم پیوریتن‌ها افتاده است.",
      number=2, total=7, title="جنگ پیوریتن‌ها با *کریسمس*", kicker="انگلستان · ۱۶۴۷",
      subtitle="وقتی جشن گرفتن جرم شد", image="img/wm-puritans-between-two-fires.jpg")
 beat(2, "parallax_photo",
-     "پیوریتن‌ها پروتستان‌های سخت‌گیری بودند. می‌گفتند کریسمس در کتاب مقدس نیامده، و بوی مستی و ولخرجی می‌دهد.",
+     "آن‌ها پروتستان‌های خیلی سخت‌گیری بودند و می‌گفتند کریسمس در کتاب مقدس نیامده و فقط بوی مستی و ولخرجی می‌دهد.",
      image="img/wm-puritans-between-two-fires.jpg", focus={"x": 45, "y": 45}, move="push",
      eyebrow="پیوریتن‌ها", title="«کریسمس در *کتاب مقدس* نیامده»",
      subtitle="نقاشی: «میان دو آتش»، فرانسیس دیویس میلت (عمومی)",
@@ -126,12 +126,12 @@ beat(2, "timeline_track",
      source="Christmas in Scotland (Wikipedia); Historia Magazine 2021; British History Online, ordinance June 1647")
 beat(2, "stat_counter",
      "و یک جزئیات عجیب: در اسکاتلند، کریسمس تا سال ۱۹۵۸ تعطیل رسمی نبود. یعنی سیصد و هجده سال بعد از آن قانون.",
-     value="1958", label="سالی که کریسمس در اسکاتلند تعطیل رسمی شد", eyebrow="باورت می‌شود؟",
+     value="318", label="سال طول کشید تا کریسمس در اسکاتلند تعطیل رسمی شود (۱۶۴۰ ← ۱۹۵۸)", eyebrow="باورت می‌شود؟",
      context="قانون ۱۶۴۰ تا ۱۷۱۲ ماند؛ اما عادتِ کار کردن در روز کریسمس قرن‌ها ماند.",
-     count_at="۱۹۵۸", color="accent", image="img/wm-holly-snow.jpg",
+     count_at="هجده", color="accent", image="img/wm-holly-snow.jpg",
      source="Historia Magazine 2021; Wikipedia, Christmas in Scotland")
 beat(2, "define_term",
-     "اولین اصطلاح امروز: to crack down on. یعنی ناگهان و با شدت جلوی چیزی را گرفتن. پارلمان cracked down on Christmas.",
+     "اولین اصطلاح: to crack down on. یعنی با شدت و سخت‌گیری جلوی چیزی را گرفتن. پارلمان انگلستان cracked down on Christmas.",
      term="to crack down on", phonetic="/kræk daʊn ɒn/", pos="phrasal verb",
      definition="با *شدت* جلوی چیزی را گرفتن؛ سخت‌گیری ناگهانی", example="In 1647, Parliament cracked down on Christmas.",
      eyebrow="اصطلاح ۱ از ۱۰", highlight_at="شدت", image="img/wm-cromwell-cooper.jpg", cine_transition="flash")
@@ -145,38 +145,38 @@ beat(2, "viral_podcast",
      cine_slam=[{"word": "هیولایی", "text": "«خرافهٔ هیولایی!»", "size": 120, "hold": 0.6}],
      source="History@Portsmouth, F. McCall (13 Dec 2023), citing Bodleian MS J. Walker C5")
 beat(2, "map_pin",
-     "در نورویچ، شهردار جشن‌های غیرقانونی را دید، و هیچ کاری نکرد.",
+     "اما در شهر نورویچ، شهردار با اینکه قانون را می‌دانست، جشن‌های غیرقانونی مردم را دید و واکنشی نشان نداد.",
      place="نورویچ", region="انگلستان", lat=52.63, lon=1.30, zoom=3,
      fact="شهردار جشن‌های غیرقانونی کریسمس را *نادیده گرفت* (۱۶۴۷).", pin_at="نورویچ",
      image="img/wm-canterbury-westgate.jpg", eyebrow="۱۶۴۷",
      source="The Conversation, M. Bennett (13 Nov 2020)")
 beat(2, "define_term",
-     "به این می‌گویند to turn a blind eye. یعنی عمداً خودت را به ندیدن بزنی. The mayor turned a blind eye to the parties.",
+     "به این رفتار می‌گویند to turn a blind eye. یعنی عمداً خودت را به ندیدن بزنی و چشم‌پوشی کنی. کلمهٔ بلایند یعنی کور.",
      term="to turn a blind eye", phonetic="/tɜːrn ə blaɪnd aɪ/", pos="idiom",
      definition="*عمداً* خود را به ندیدن زدن", example="The mayor turned a blind eye to the parties.",
      eyebrow="اصطلاح ۲ از ۱۰", highlight_at="عمداً", image="img/wm-canterbury-westgate.jpg")
 beat(2, "viral_podcast",
-     "یک نکتهٔ تلفظ: blind را «بلایند» بگو، نه «بلیند». و حالا یک سؤال: حتی ژنرالِ خودِ پارلمان هم جریمه شد. حدس می‌زنی چقدر؟",
+     "تلفظش: تِرن اِ بلایند آی. حالا یک سؤال: حتی ژنرالِ معروف خودِ پارلمان هم جریمه شد. حدس می‌زنی چقدر؟",
      photo="img/wm-cromwell-cooper.jpg", visual_look="noir-doc", motion="zoom-out", font_style="documentary-clean",
      text="blind = *بلایند*", text_position="upper-side", retention="open-loop", cine_tease="حدس می‌زنی چقدر؟")
 beat(2, "stat_counter",
-     "سر توماس فرفکس، فرماندهٔ معروف ارتش پارلمان، در ۱۶۵۵ به خاطر نمایش کریسمس در خانه‌اش جریمه شد: فقط پنج شیلینگ.",
-     value="5", suffix=" شیلینگ", label="جریمهٔ سر توماس فرفکس، کریسمس ۱۶۵۵", eyebrow="جواب",
+     "سر توماس فرفکس، ژنرال معروف پارلمان، در ۱۶۵۵ به خاطر اجرای نمایش کریسمس در خانه‌اش جریمه شد. مبلغش؟ فقط پنج شیلینگ.",
+     value="5", label="شیلینگ: جریمهٔ سر توماس فرفکس، کریسمس ۱۶۵۵", eyebrow="جواب",
      context="برای اجازهٔ اجرای نمایش در خانه‌اش در یورکشایر، در ایام کریسمس.", count_at="پنج", color="danger",
      image="img/wm-cromwell-cooper.jpg", source="History@Portsmouth (McCall 2023), North Yorkshire R.O. QSM 2/10")
 beat(2, "define_term",
-     "برای یک ژنرال ثروتمند، این a slap on the wrist بود: تنبیهی آن‌قدر سبک که عملاً تنبیه نیست. در wrist، حرف w خوانده نمی‌شود: ریست.",
+     "برای یک ژنرال ثروتمند، این فقط a slap on the wrist بود؛ یعنی تنبیهی سبک و نمادین. در wrist حرف w خوانده نمی‌شود: ریست.",
      term="a slap on the wrist", phonetic="/ə slæp ɒn ðə rɪst/", pos="idiom",
      definition="تنبیهی آن‌قدر *سبک* که عملاً تنبیه نیست", example="Five shillings was a slap on the wrist for a rich general.",
      eyebrow="اصطلاح ۳ از ۱۰", highlight_at="سبک", image="img/wm-cromwell-cooper.jpg")
 beat(2, "viral_podcast",
-     "و تا ۱۶۵۶، خود پارلمان شکایت داشت که مردم قانون را نادیده می‌گیرند. نماینده‌ها از صدای مهمانی‌های کریسمس کنار خانه‌هایشان خواب نداشتند.",
+     "تا ۱۶۵۶، حتی نماینده‌های پارلمان شاکی بودند: صدای مهمانی‌های کریسمسِ کنار خانه‌هایشان نمی‌گذاشت شب‌ها بخوابند. خواب نداشتند!",
      photo="img/wm-puritans-between-two-fires.jpg", visual_look="warm-essay", motion="pan-right", font_style="viral-sans",
      text="نماینده‌ها *بی‌خواب* شدند", text_position="lower",
      cine_slam=[{"word": "خواب", "text": "بی‌خوابی!", "size": 130, "hold": 0.5}],
      source="Historia Magazine, S. Orme (23 Dec 2021)")
 beat(2, "define_term",
-     "مردم کریسمس را نگه داشتند، behind closed doors. پشت درهای بسته. نکته: closed را با «ز» بگو: کلوزد.",
+     "مردم جشن‌هایشان را بردند پشت درهای بسته یا behind closed doors. کلمهٔ closed را با صدای «ز» در آخر تلفظ کن.",
      term="behind closed doors", phonetic="/bɪˈhaɪnd kloʊzd dɔːrz/", pos="idiom",
      definition="پشت درهای بسته؛ *پنهانی* و دور از چشم دیگران", example="Families kept Christmas behind closed doors.",
      eyebrow="اصطلاح ۴ از ۱۰", highlight_at="پشت", image="img/wm-holly-snow.jpg", paper="dark")
@@ -187,13 +187,13 @@ beat(2, "viral_podcast",
      cine_slam=[{"word": "دوم", "text": "جنگ داخلی دوم", "size": 120, "hold": 0.6}],
      source="The Conversation, M. Bennett (13 Nov 2020)")
 beat(2, "define_term",
-     "این یعنی to backfire: نقشه‌ات دقیقاً نتیجهٔ برعکس بدهد. تلفظ: بَک‌فایر، تأکید روی fire.",
+     "این یعنی to backfire: یعنی نقشه‌ات دقیقاً نتیجهٔ برعکس بدهد و به ضرر خودت تمام شود. تلفظ: بَک‌فایر.",
      term="to backfire", phonetic="/ˌbækˈfaɪər/", pos="verb",
      definition="نتیجهٔ *برعکس* دادن؛ نقشه‌ای که به ضرر خود آدم تمام می‌شود",
      example="The ban backfired: people celebrated even more.", eyebrow="اصطلاح ۵ از ۱۰", highlight_at="برعکس",
      image="img/wm-mob-football.jpg", cine_transition="flash")
 beat(2, "stat_counter",
-     "و در ۱۶۶۰، با برگشتن پادشاهی، کریسمس هم برگشت. کل آن ممنوعیت فقط سیزده سال دوام آورد.",
+     "در نهایت با بازگشت پادشاهی در سال ۱۶۶۰، کریسمس هم برگشت. کل آن ممنوعیت سخت‌گیرانه فقط سیزده سال دوام آورد.",
      value="13", label="سال دوام ممنوعیت در انگلستان (۱۶۴۷ تا ۱۶۶۰)", eyebrow="نتیجه", count_at="سیزده",
      color="good", image="img/wm-puritans-between-two-fires.jpg", source="Historia Magazine 2021")
 beat(2, "but_wait",
@@ -234,23 +234,23 @@ beat(3, "viral_podcast",
      text="کلاسِ *بدون تعطیلات*", text_position="lower",
      source="KVAL/TNND (10 Dec 2026); BuzzyTimes (9 Dec 2026). District says the policy dates from 2013.")
 beat(3, "define_term",
-     "برای خیلی از والدین، این قانون put a damper on the holidays. یعنی شور و حال را خواباند، مثل آب روی آتش. تلفظ: دَمپِر.",
+     "برای والدین، این قانونِ مدرسه put a damper on the holidays بود؛ یعنی شور و حال جشن را خواباند. تلفظ: دَمپِر.",
      term="to put a damper on", phonetic="/pʊt ə ˈdæmpər ɒn/", pos="idiom",
      definition="شور و حال چیزی را *خواباندن*؛ مثل آب روی آتش", example="The new rule put a damper on the holidays.",
      eyebrow="اصطلاح ۶ از ۱۰", highlight_at="خواباند", image="img/wm-new-england-snow.jpg")
 beat(3, "kinetic_words",
-     "و واکنش والدین؟ بیرون جلسهٔ هیئت مدرسه ایستادند، و سرود کریسمس خواندند.",
+     "واکنش والدین چه بود؟ بیرون جلسهٔ مدرسه جمع شدند و سرودهای کریسمس خواندند تا اعتراض کنند.",
      text="اعتراض با / *سرود کریسمس*", image="img/wm-new-england-snow.jpg", retention="callback",
      sfx=[{"type": "sparkle-magic", "word": "سرود"}], source="KVAL/TNND (10 Dec 2026)")
 beat(3, "viral_podcast",
-     "سیصد و شصت و هفت سال فاصله، و همان واکنش. اما ممنوعیت بعدی بزرگ‌تر است: یک ابرقدرت کامل، علیه یک درخت.",
+     "ببین چطور بعد از قرن‌ها، واکنش مردم به ممنوعیت تغییر نکرده. اما حالا نوبت یک نبرد بزرگ علیه یک درخت است.",
      photo="img/wm-bezbozhnik-1931.jpg", visual_look="noir-doc", motion="zoom-in", font_style="cinema-impact",
      text="یک ابرقدرت، علیه *یک درخت*", text_position="upper-side", retention="open-loop",
      cine_tease="علیه یک درخت")
 
 # =============================================================== 4 · USSR =======================================
 beat(4, "chapter_title",
-     "اتحاد جماهیر شوروی. حکومتی که می‌خواست دین را کامل از زندگی مردم پاک کند.",
+     "در اتحاد جماهیر شوروی، دولت قصد داشت هر نوع اثر مذهبی را از زندگی روزمرهٔ مردم به طور کامل پاک کند.",
      number=4, total=7, title="درختی که *برگشت*", kicker="شوروی · ۱۹۲۹ تا ۱۹۳۵",
      subtitle="بِزبوژنیک («بی‌خدا»)، شمارهٔ ۲۲، ۱۹۳۱", image="img/wm-bezbozhnik-1931.jpg",
      cine_subscribe={"word": "شوروی", "text": "SUBSCRIBE"})
@@ -260,7 +260,7 @@ beat(4, "parallax_photo",
      title="«یادگار *بورژوایی*»", text_position="lower",
      source="TASS (8 Dec 2026); TIME, Santa Claus in Soviet history")
 beat(4, "timeline_track",
-     "در ۱۹۲۹ کریسمس یک روز کاری معمولی شد. در ۱۹۳۰ هفتهٔ کاری شش‌روزه آمد و تعطیلات مذهبی حذف شد. و بعد، ۱۹۳۵.",
+     "در سال ۱۹۲۹ کریسمس روز کاری شد. در ۱۹۳۰ تعطیلات مذهبی حذف شدند. اما در سال ۱۹۳۵ ناگهان همه چیز تغییر کرد.",
      eyebrow="شش سال بی‌درخت", title="از *ممنوعیت* تا بازگشت", current=3,
      events=[{"date": "1929", "title": "روز کاری", "text": "کریسمس دیگر تعطیل نیست", "at": "۱۹۲۹"},
              {"date": "1930", "title": "هفتهٔ شش‌روزه", "text": "تعطیلات مذهبی حذف شد", "at": "۱۹۳۰"},
@@ -288,7 +288,7 @@ beat(4, "quote_cinematic",
      role="پراودا · صفحهٔ ۳", year="1935", image="img/wm-postyshev-1935.jpg",
      source="Library of Congress, In Custodia Legis (15 Jan 2016): 'Let's Organize a New Year's Party Under a Fir Tree for Our Children'")
 beat(4, "kinetic_words",
-     "فقط یک تغییر کوچک: دیگر اسمش درخت کریسمس نبود. شد درخت سال نو.",
+     "درخت‌ها برگشتند، اما با یک تفاوت: دیگر درختِ کریسمس نبودند، بلکه به آن‌ها «درخت سال نو» می‌گفتند.",
      text="~درخت کریسمس~ / *درخت سال نو*", image="img/wm-christmas-tree-square.jpg", style="replace",
      cine_transition="flash")
 beat(4, "define_term",
@@ -302,17 +302,17 @@ beat(4, "versus_split",
      a_image="img/wm-bezbozhnik-1931.jpg", b_image="img/wm-christmas-tree-square.jpg", winner="b", winner_at="برنده",
      winner_label="برگشت", source="Library of Congress (2016)")
 beat(4, "viral_podcast",
-     "برای همین است که هنوز در روسیه و آسیای مرکزی، شب بزرگ زمستان، شب سال نو است، نه کریسمس. اما این میراث در یک کشور پیچ عجیبی خورد.",
+     "به همین دلیل است که هنوز در روسیه و آسیای مرکزی، سال نو مهم‌ترین جشن زمستانی است، نه کریسمس. اما امروز در دنیا اوضاع چطور است؟",
      photo="img/wm-christmas-tree-square.jpg", visual_look="warm-essay", motion="drift-up", font_style="editorial-essay",
      text="شب بزرگ زمستان = *سال نو*", text_position="lower", retention="open-loop",
      source="Library of Congress (2016); Terrible Maps (8 Dec 2026)")
 
 # =============================================================== 5 · TODAY ======================================
 beat(5, "chapter_title",
-     "خب، امروز چه؟ کدام کشورها هنوز با کریسمس مشکل دارند؟",
+     "خب، امروز چه؟ و یک معما: در یک کشور، ممنوعیت کریسمس فقط یک روز عمر کرد. حدس می‌زنی کجا؟",
      number=5, total=7, title="نقشهٔ ممنوعیت *امروز*", kicker="۲۰۲۶", image="assets/world-map-dark.jpg")
 beat(5, "true_false",
-     "درست یا غلط؟ سومالی از سال ۲۰۰۹ کریسمس را ممنوع کرده است. سه، دو، یک… غلط.",
+     "درست یا غلط؟ کریسمس در سومالی از سال ۲۰۰۹ ممنوع بوده است. سه، دو، یک... پاسخ غلط است.",
      statement="سومالی از ۲۰۰۹ کریسمس را *ممنوع* کرده", verdict="false", verdict_at="غلط", guess_seconds=3,
      explanation="۲۳ دسامبر ۲۰۱۵ اعلام شد؛ فردایش خود وزیر گفت ممنوعیتی *در کار نیست*.",
      image="assets/world-map-dark.jpg", source="VOA (Dec 2015); Terrible Maps (8 Dec 2026)")
@@ -364,12 +364,12 @@ beat(5, "map_pin",
      fact="۷ دسامبر ۲۰۲۶: هیچ جشن کریسمس در *اماکن عمومی*", pin_at="فولیدهو", eyebrow="خبر این ماه",
      source="Byline.mv (7 Dec 2026); Edition.mv (7 Dec 2026)")
 beat(5, "viral_podcast",
-     "و ایران؟ هموطنان ارمنی و آشوری در کلیساهای خودشان جشن می‌گیرند. ارمنی‌ها میلاد مسیح را ششم ژانویه جشن می‌گیرند.",
+     "در کشور خودمان، هموطنان ارمنی و آشوری در کلیساهایشان جشن می‌گیرند. ارمنی‌ها میلاد مسیح را ششم ژانویه برگزار می‌کنند.",
      photo="img/wm-vank-cathedral.jpg", visual_look="warm-essay", motion="drift-up", font_style="editorial-essay",
      text="میلاد مسیح نزد ارامنه: *۶ ژانویه*", text_position="lower",
      source="Hamshahri Online (27 Dec 2024); IFP News (27 Dec 2025)")
 beat(5, "viral_podcast",
-     "و هر سال دی‌ماه، خیابان میرزای شیرازی تهران، نزدیک کلیسای سرکیس مقدس، پر از کاج و بابانوئل و توپ‌های رنگی می‌شود.",
+     "هر سال دی‌ماه، خیابان میرزای شیرازی تهران، نزدیک کلیسای سرکیس مقدس، پر از کاج و بابانوئل می‌شود؛ همشهری آنلاین اسمش را گذاشته «بازار کریسمس».",
      photo="img/wm-tehran-christmas-shop.jpg", visual_look="vibrant-hook", motion="pan-right", font_style="viral-sans",
      text="تهران · خیابان *میرزای شیرازی*", text_position="upper-side",
      source="Hamshahri Online (27 Dec 2024); IFP News (27 Dec 2025); photo Tasnim (CC BY 4.0)")
@@ -377,16 +377,16 @@ beat(5, "chapter_progress",
      "تا اینجا: ۱۶۴۷، ۱۶۵۹، ۱۹۲۹، و ۲۰۲۶. چهار ممنوعیت، یک الگو.",
      current=5, progress=62, title="چهار ممنوعیت، *یک الگو*", label="فصل ۵ از ۷", image="assets/world-map-dark.jpg")
 beat(5, "question_hook",
-     "سؤال اصلی: چرا ممنوعیت، بارها همان چیزی را که می‌خواست حذف کند، پررنگ‌تر کرد؟ جوابش در مغز خود توست.",
+     "واقعاً چرا وقتی چیزی را منع می‌کنیم، ولع مردم برای آن بیشتر می‌شود؟ جواب در یک آزمایش روان‌شناسی مخفی است.",
      question="چرا ممنوعیت، همان چیز را *پررنگ‌تر* می‌کند؟", cta="جواب در فصل بعد", guess_seconds=0,
      image="img/wm-vinyl-records.jpg", retention="open-loop")
 
 # =============================================================== 6 · PSYCHOLOGY =================================
 beat(6, "chapter_title",
-     "برویم سراغ روان‌شناسی. دانشگاه دوک، آمریکا، سال ۱۹۶۶.",
+     "بیایید به سال ۱۹۶۶ در دانشگاه دوک برویم تا ریشهٔ این لجبازیِ عجیبِ مغز انسان را پیدا کنیم.",
      number=6, total=7, title="مغزِ *ممنوع*", kicker="روان‌شناسی · ۱۹۶۶", image="img/wm-vinyl-records.jpg")
 beat(6, "name_tag",
-     "روان‌شناسی به اسم جک بِرِم نظریه‌ای داشت: وقتی آزادی‌ات تهدید شود، مغزت برای پس گرفتنش می‌جنگد.",
+     "روان‌شناسی به اسم جک بِرِم نظریه‌ای داشت: وقتی آزادی‌ات تهدید شود، مغزت فوراً گارد می‌گیرد تا آن را پس بگیرد.",
      name="جک بِرِم", role="روان‌شناس اجتماعی · دانشگاه دوک", badge="۱۹۶۶", image="assets/psychology-lab.jpg",
      at="بِرِم", source="APA Dictionary of Psychology, 'reactance theory'")
 beat(6, "viral_podcast",
@@ -399,12 +399,12 @@ beat(6, "question_hook",
      question="صفحه‌ای که *دیگر نمی‌رسد*: امتیازش؟", options=["بالا رفت", "پایین آمد", "فرقی نکرد"],
      guess_seconds=4, image="img/wm-vinyl-records.jpg", retention="open-loop")
 beat(6, "kinetic_words",
-     "بالا رفت. صفحه‌ای که دیگر در دسترس نبود، ناگهان جذاب‌تر شد. (pause)",
+     "بالا رفت! آن صفحه ناگهان جذاب‌تر شد، فقط چون دیگر نمی‌توانستند داشته باشندش. (pause)",
      text="دست‌نیافتنی = / *جذاب‌تر*", image="img/wm-vinyl-records.jpg", retention="payoff",
      cine_freeze={"word": "جذاب‌تر", "text": "WAIT.", "hold": 1.4},
      source="Brehm et al. (1966)")
 beat(6, "define_term",
-     "بِرِم اسمش را گذاشت reactance، واکنش‌پذیری روانی: هر چه آزادی را تنگ‌تر کنی، میل به همان کار بیشتر می‌شود.",
+     "بِرِم اسمش را گذاشت reactance؛ یک‌جور لجبازی روانی: وقتی حس کنی آزادی‌ات در خطر است، میل به همان کار بیشتر می‌شود.",
      term="reactance", phonetic="/riˈæktəns/", pos="روان‌شناسی",
      definition="واکنش به *از دست دادن آزادی*: میل بیشتر به همان کاری که منع شده", example="Brehm, A Theory of Psychological Reactance (1966)",
      eyebrow="واژهٔ کلیدی", highlight_at="آزادی", image="assets/psychology-lab.jpg",
@@ -413,7 +413,7 @@ beat(6, "evidence_doc",
      "سی سال بعد، در ۱۹۹۶، بوشمن و استک به معرفی برنامه‌های خشن تلویزیون برچسب هشدار اضافه کردند. نتیجه؟ هشدار، علاقه به تماشا را بیشتر کرد.",
      paper_label="J. Exp. Psychol.: Applied · 1996", paper_title="Forbidden fruit versus tainted fruit",
      paper_authors="Bushman & Stack", sentence="Warning labels *increased* interest in violent programs",
-     stat="↑", label="علاقه به تماشا بعد از برچسب هشدار", caveat="به‌خصوص وقتی هشدار از یک *مرجع رسمی* بود",
+     stat="3", label="آزمایش از ۳: برچسب هشدار، علاقه به تماشا را بالا برد", caveat="به‌خصوص وقتی هشدار از یک *مرجع رسمی* بود",
      stat_word="بیشتر", eyebrow="آزمایش دوم",
      cine_slam=[{"word": "بیشتر", "text": "بیشتر!", "size": 130, "hold": 0.5}], source="Bushman & Stack (1996), JEP: Applied 2(3), 207–226")
 beat(6, "define_term",
@@ -432,7 +432,7 @@ beat(6, "stat_counter",
      compare_label="دانلود قبل از شکایت", value_label="بعد از شکایت", count_at="هزار", color="danger",
      eyebrow="اثر استرایسند", source="Wikipedia, Streisand effect (refs 16–17)")
 beat(6, "bad_vs_good",
-     "پس هر ممنوعیتی شکست می‌خورد؟ نه. ممنوعیت برونئی هنوز سر جایش است. اما ممنوعیت تقریباً همیشه یک چیز را عوض می‌کند: معنای آن کار.",
+     "پس هر ممنوعیتی شکست می‌خورد؟ نه. ممنوعیت برونئی هنوز سر جایش است. اما ممنوعیت معمولاً یک چیز را عوض می‌کند: معنای آن کار.",
      bad="ممنوعیت = *حذف*", good="ممنوعیت = *معنای بیشتر*", bad_label="تصور رایج", good_label="واقعیت",
      bad_at="شکست", good_at="معنای", title="آیا ممنوعیت همیشه شکست می‌خورد؟", retention="re-hook")
 beat(6, "define_term",
@@ -444,7 +444,7 @@ beat(6, "kinetic_words",
      "و ساختارش طلاست: The more…, the more. مثلاً: The more you practice, the more you remember. ‌push و pull را کوتاه بگو: پُش، پُل.",
      text="The more…, *the more*… / پُش · پُل", size=110, image="img/wm-mob-football.jpg", style="replace")
 beat(6, "checklist_reveal",
-     "پس سه نیرو دیدیم: میل به پس گرفتن آزادی، میوهٔ ممنوعه، و اثر استرایسند. حالا نوبت توست: چندتا از ده اصطلاح یادت مانده؟",
+     "پس سه اصل را یاد گرفتیم: میل به آزادی، میوهٔ ممنوعه و اثر استرایسند. حالا نوبت توست که خودت را امتحان کنی.",
      eyebrow="تا اینجا", title="سه نیرو پشت هر ممنوعیت",
      items=[{"text": "میل به پس گرفتن *آزادی*", "at": "آزادی", "tone": "yes"},
             {"text": "*میوهٔ* ممنوعه", "at": "میوهٔ", "tone": "yes"},
@@ -453,10 +453,10 @@ beat(6, "checklist_reveal",
 
 # =============================================================== 7 · PRACTICE + PAYOFF ==========================
 beat(7, "chapter_title",
-     "وقت تمرین. ده اصطلاح، ده داستان. ببینیم چندتایش در ذهنت مانده.",
+     "بیایید با هم تمرین کنیم. ده اصطلاحی که امروز یاد گرفتیم چقدر در ذهنت مانده است؟",
      number=7, total=7, title="ده *اصطلاح*", kicker="تمرین", image="img/wm-vindication-father-christmas.jpg")
 beat(7, "top_countdown",
-     "همه را یک‌جا ببین، از to backfire تا the more you push. اگر خواستی، همین‌جا ویدیو را نگه دار و یادداشت کن.",
+     "از اصطلاح to backfire تا عبارت the more you push. لیست را نگاه کن و اگر لازم است ویدیو را نگه دار.",
      mode="list", title="ده اصطلاحِ این قسمت",
      items=[{"text": "to backfire"}, {"text": "to crack down on"}, {"text": "to turn a blind eye"},
             {"text": "a slap on the wrist"}, {"text": "behind closed doors"}, {"text": "to put a damper on"},
@@ -464,15 +464,15 @@ beat(7, "top_countdown",
             {"text": "the more you push…"}],
      image="img/wm-vindication-father-christmas.jpg")
 beat(7, "question_hook",
-     "سؤال اول: معلم تقلب تو را می‌بیند، ولی چیزی نمی‌گوید. معلم چه کرد؟ جواب: He turned a blind eye.",
+     "اگر کسی اشتباه تو را ببیند ولی عمداً خودش را به آن راه بزند، چه کرده؟ جواب: He turned a blind eye.",
      question="معلم تقلب را دید و *چیزی نگفت*. یعنی…", options=["turned a blind eye", "cracked down", "backfired"],
      answer=1, guess_seconds=4, reveal_at="جواب", eyebrow="سؤال ۱", image="assets/university-lecture-seats.jpg")
 beat(7, "true_false",
      "سؤال دوم، درست یا غلط؟ a slap on the wrist یعنی یک تنبیه سنگین. سه، دو، یک… غلط. یعنی تنبیهی خیلی سبک.",
-     statement="a slap on the wrist یعنی *تنبیه سنگین*", verdict="false", verdict_at="غلط.", guess_seconds=3,
+     statement="معنی «a slap on the wrist»: یک *تنبیه سنگین*", verdict="false", verdict_at="غلط.", guess_seconds=3,
      explanation="یعنی تنبیهی *خیلی سبک*؛ مثل جریمهٔ پنج شیلینگی فرفکس.", image="img/wm-cromwell-cooper.jpg")
 beat(7, "question_hook",
-     "سؤال سوم: یک شرکت می‌خواهد یک ویدیو را حذف کند، و ویدیو ده برابر بیشتر دیده می‌شود. نقشه‌شان چه شد؟ جواب: It backfired.",
+     "وقتی یک قانون جدید باعث می‌شود دقیقاً همان اتفاقی که نمی‌خواستیم بیفتد، چه می‌گوییم؟ جواب: It backfired.",
      question="سانسور، ویدیو را *پربیننده‌تر* کرد. نقشه…", options=["backfired", "made a comeback", "went underground"],
      answer=1, guess_seconds=4, reveal_at="جواب", eyebrow="سؤال ۳", image="img/wm-streisand-estate.jpg")
 beat(7, "zoom_to_detail",
@@ -490,10 +490,10 @@ beat(7, "kinetic_words",
      text="می‌شود در را *بست* / اما شادی *راهش را پیدا می‌کند*", image="img/wm-vindication-father-christmas.jpg",
      cine_transition="ink", retention="payoff")
 beat(7, "chapter_overview",
-     "از لندن تا مسکو، از بوستون تا تهران. هفت ایستگاه، ده اصطلاح، یک الگو.",
-     mode="complete", title="سفر *کامل* شد", eyebrow="کریسمسِ ممنوع")
+     "از لندن تا مسکو، از بوستون تا مالدیو. هفت ایستگاه، ده اصطلاح، یک الگو: لجبازی روانی ما سنت‌ها را زنده نگه می‌دارد.",
+     mode="complete", title="سفر *کامل* شد", eyebrow="کریسمسِ ممنوع", reveal_words=["لندن", "مسکو", "بوستون", "مالدیو"])
 beat(7, "end_screen",
-     "حالا تو بگو: تا حالا چیزی را فقط چون ممنوع بود، بیشتر خواستی؟ در کامنت با یکی از اصطلاح‌های امروز بنویس. و اگر هنوز ندیدی: چرا یک «نه» آرام، کل جمع را ساکت می‌کند.",
+     "حالا تو بگو: تا حالا چیزی را فقط چون ممنوع بود، بیشتر خواستی؟ با یکی از اصطلاح‌های امروز در کامنت بنویس. قسمت قبل را هم ببین: چرا یک «نه» آرام، جمع را ساکت می‌کند.",
      question="چیزی را فقط *چون ممنوع بود* بیشتر خواستی؟ با یکی از اصطلاح‌ها بنویس.",
      eyebrow="کامنت بگذار", subscribe="SUBSCRIBE",
      videos=[{"title": "Why a Calm \"No\" Makes a Room Freeze", "image": "assets/cafe-friends.jpg"}],
