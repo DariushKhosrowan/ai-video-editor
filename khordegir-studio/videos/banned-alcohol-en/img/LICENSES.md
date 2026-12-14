@@ -1,0 +1,37 @@
+# Image licences — Alcohol Was Banned (Banned & Backfired ep. 3, English channel)
+
+Every picture the deck and thumbnails use, where it came from, and its licence. Downloaded 2026-12-14 via the Wikimedia Commons API (≤2200 px rendition). Landscape images cover-cropped to 1920×1080; portraits / documents / paintings shown whole on a blurred, darkened copy of themselves. No other edits.
+
+Historical beats use period photos, prints, documents and one 1925 painting. Modern photos (Alcatraz yard, laundry powder, vinyl records, studio `assets/psychology-lab.jpg`) appear only on the beats that need them (Capone's sentence, the 1973 detergent study, psychology).
+
+| File | Original title | Author | Licence | Source | Used |
+|---|---|---|---|---|---|
+| wm-bellevue.jpg | New York. Bellevue Hospital.jpg | National Library of Medicine | No restrictions | https://commons.wikimedia.org/wiki/File:New_York._Bellevue_Hospital.jpg | ch. 1, 5, 8 (hook scene; period view of the hospital, not 1926) |
+| wm-leach-sewer.jpg | New York City Deputy Police Commissioner John A. Leach, right, watching agents pour liquor into sewer following a raid during the height of prohibition LCCN99405169.jpg | Miscellaneous Items in High Demand, PPOC, Library of Congress | Public domain | https://commons.wikimedia.org/wiki/File:New_York_City_Deputy_Police_Commissioner_John_A._Leach,_right,_watching_agents_pour_liquor_into_sewer_following_a_raid_during_the_height_of_prohibition_LCCN99405169.jpg | ch. 1, 5, 6, 7, 8; thumbnails A, C |
+| wm-speakeasy-dubois.jpg | Speakeasy, by Guy Pene du Bois.png | Guy Pène du Bois | Public domain | https://commons.wikimedia.org/wiki/File:Speakeasy,_by_Guy_Pene_du_Bois.png | ch. 1, 3, 6, 7, 8; thumbnail B |
+| wm-asl-white-house.jpg | Anti-Saloon League at White House, 1-16-24 LCCN2016848554.jpg | National Photo Company Collection | Public domain | https://commons.wikimedia.org/wiki/File:Anti-Saloon_League_at_White_House,_1-16-24_LCCN2016848554.jpg | ch. 2 |
+| wm-saloon-1906.jpg | Frank John's Saloon at NE corner of Grand and Morgan, 1906.jpg | Kuehn, Oscar | Public domain | https://commons.wikimedia.org/wiki/File:Frank_John%27s_Saloon_at_NE_corner_of_Grand_and_Morgan,_1906.jpg | ch. 2 |
+| wm-volstead.jpg | Andrew J. Volstead, Minn. LCCN2016822507.jpg | National Photo Company Collection | Public domain | https://commons.wikimedia.org/wiki/File:Andrew_J._Volstead,_Minn._LCCN2016822507.jpg | ch. 2 |
+| wm-lodge.jpg | Henry Cabot Lodge (cropped).jpg | Harris & Ewing, photographer | Public domain | https://commons.wikimedia.org/wiki/File:Henry_Cabot_Lodge_(cropped).jpg | ch. 2 |
+| wm-whiskey-prescription.jpg | Prohibition-era-prescription-for-whiskey.jpg | Treasury Department | Public domain | https://commons.wikimedia.org/wiki/File:Prohibition-era-prescription-for-whiskey.jpg | ch. 2 |
+| wm-detroit-brewery.jpg | Detroit police inspecting equipment found in a clandestine underground brewery during the prohibition era - NARA - 541928.jpg | Unknown authorUnknown author or not provided | Public domain | https://commons.wikimedia.org/wiki/File:Detroit_police_inspecting_equipment_found_in_a_clandestine_underground_brewery_during_the_prohibition_era_-_NARA_-_541928.jpg | ch. 3, 5 |
+| wm-chicago-gangland-map.jpg | A map of Chicago's gangland from authentic sources (NBY 1428).jpg | Bruce-Roberts, Inc. | Public domain | https://commons.wikimedia.org/wiki/File:A_map_of_Chicago%27s_gangland_from_authentic_sources_(NBY_1428).jpg | ch. 3, 4 |
+| wm-capone-mugshot.jpg | AlCaponemugshotCPD.jpg | United States Bureau of Prisons | Public domain | https://commons.wikimedia.org/wiki/File:AlCaponemugshotCPD.jpg | ch. 4; thumbnail A |
+| wm-alcatraz.jpg | Alcatraz recreation yard, NW view.jpg | Photograph:  Radomianin | Public domain | https://commons.wikimedia.org/wiki/File:Alcatraz_recreation_yard,_NW_view.jpg | ch. 4 (Capone's sentence) |
+| wm-rumrunner-cargo.jpg | Rumrunner cargo.jpg | Unknown | Public domain | https://commons.wikimedia.org/wiki/File:Rumrunner_cargo.jpg | ch. 4, 5 |
+| wm-fdr-beer-bill.jpg | F.D. Roosevelt signing beer bill, March 22?, 1933 LCCN2016851306.jpg | National Photo Company Collection | Public domain | https://commons.wikimedia.org/wiki/File:F.D._Roosevelt_signing_beer_bill,_March_22%3F,_1933_LCCN2016851306.jpg | ch. 1, 6, 8 |
+| wm-beer-label-1933.jpg | 1933 - Neuweiler Purity Beer Label (Red) - Allentown PA.jpg | Self-Scanned | Public domain | https://commons.wikimedia.org/wiki/File:1933_-_Neuweiler_Purity_Beer_Label_(Red)_-_Allentown_PA.jpg | ch. 6 |
+| wm-repeal-proclamation.jpg | Presidential Proclamation 2065 of December 5, 1933, in which President Franklin D. Roosevelt announces the Repeal of Prohibition. - DPLA - 5dd923e49dc0181d2abc5699b7b00ac1 (page 1).jpg | U.S. National Archives, The U.S. National Archives | Public domain | https://commons.wikimedia.org/wiki/File:Presidential_Proclamation_2065_of_December_5,_1933,_in_which_President_Franklin_D._Roosevelt_announces_the_Repeal_of_Prohibition._-_DPLA_-_5dd923e49dc0181d2abc5699b7b00ac1_(page_1).jpg | ch. 6 |
+| wm-detergent-powder.jpg | Pralni prašek.JPG | Uncy at Slovenian Wikipedia | Public domain | https://commons.wikimedia.org/wiki/File:Pralni_pra%C5%A1ek.JPG | ch. 7 (Mazis detergent study only) |
+| wm-garraways.jpg | Garraway's Coffee House.jpg | George Walter Thornbury | Public domain | https://commons.wikimedia.org/wiki/File:Garraway%27s_Coffee_House.jpg | ch. 8 (ep. 2 callback, end screen); copied from banned-coffee-en |
+| wm-coffee-beans.jpg | Roasted coffee beans.jpg | MarkSweep | Public domain | https://commons.wikimedia.org/wiki/File:Roasted_coffee_beans.jpg | ch. 7 (you-moment card background); copied from banned-coffee-en |
+| wm-vinyl-records.jpg | Vintage vinyl records (Unsplash).jpg | Umberto Cofini umbe | CC0 | https://commons.wikimedia.org/wiki/File%3AVintage_vinyl_records_%28Unsplash%29.jpg | ch. 7 (Brehm callback); copied from banned-coffee-en |
+| wm-holly-snow.jpg | Holly berries in snow.jpg | Perlick Laura, U.S. Fish and Wildlife Service | Public domain | https://commons.wikimedia.org/wiki/File%3AHolly_berries_in_snow.jpg | ch. 8 (ep. 1 end-screen slot); copied from banned-coffee-en |
+
+Studio stock (`khordegir-studio/assets/`): psychology-lab.jpg (reactance beat), as in episodes 1–2.
+
+Notes: the 1931 gangland map and the 1925 du Bois painting are tagged Public domain on Commons (US works published before 1931 / not renewed); the Bellevue view is from the US National Library of Medicine ("No restrictions"). Re-check the Commons pages before monetised upload if in doubt.
+
+## Credit block for the description
+
+All images via Wikimedia Commons. Public domain unless noted: Library of Congress (J. A. Leach liquor raid, c. 1921; Andrew Volstead; Henry Cabot Lodge; Anti-Saloon League at the White House, 1924; F. D. Roosevelt signing the beer bill, 1933); US National Archives (Detroit police at a clandestine brewery; Proclamation 2065, 1933); US National Library of Medicine (Bellevue Hospital); Guy Pène du Bois, Speakeasy (1925); Bruce-Roberts, Inc., A Map of Chicago's Gangland (1931); Al Capone mugshot (1931); Frank John's Saloon (1906); Prohibition-era whiskey prescription (1924); rum-runner cargo (1924); Neuweiler beer labels (1933); Alcatraz recreation yard; laundry powder (Uncy); G. W. Thornbury, Garraway's Coffee House; MarkSweep, roasted coffee beans; U.S. Fish & Wildlife Service, holly in snow. CC0: Umberto Cofini, vintage vinyl records.
