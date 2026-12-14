@@ -89,7 +89,7 @@ beat(2, "define_term",
      definition="a very accurate clock that *ships carry* to find their position", example="small error in time = big error on the map",
      eyebrow="THE KEY WORD", highlight_at="chronometer.", image="img/wm-tb-chronometer-1795.jpg", source=f"{SSS}; {NYT}")
 beat(2, "viral_podcast",
-     "Often that meant going ashore to an observatory, checking your watch, and carrying the time back to the ship.",
+     "So before a voyage, captains checked their chronometers. Often that meant going ashore to an observatory and carrying the time back to the ship.",
      photo="img/wm-gr-timeball-up.jpg", visual_look="warm-essay", motion="pan-left", font_style="viral-sans",
      text="Carry the time *back to the ship*", text_position="lower", source=BBC)
 beat(2, "viral_podcast",
@@ -165,13 +165,13 @@ beat(3, "viral_podcast",
 beat(4, "chapter_title",
      "Washington, D.C., 1845.",
      number=4, total=8, title="Time *by wire*", kicker="WASHINGTON · 1845", image="img/wm-tb-wu-building.jpg")
-beat(4, "viral_podcast",
+beat(4, "kinetic_words",
      "The U.S. Naval Observatory raises America's first time ball. It drops at noon. And at first, someone lets it go by hand.",
-     photo="img/wm-tb-west-strand.jpg", visual_look="noir-doc", motion="zoom-in", font_style="documentary-clean",
-     text="America's first · *noon*", text_position="upper-side", source=f"{USNO}; {MCR}; {KIN}")
+     text="America's first: / noon, *by hand*", image="img/wm-tb-chronometer-1795.jpg", style="replace",
+     source=f"{USNO}; {MCR}; {KIN}")
 beat(4, "kinetic_words",
      "But Washington isn't much of a port. So this ball is mostly for people in the city, setting their watches.",
-     text="Not for ships. / For *the city*.", image="img/wm-tb-broadway-1875.jpg", style="replace", source=f"{KIN}; {MCR}")
+     text="Not for ships. / For *the city*.", image="img/wm-tb-broadway-1875.jpg", cine_transition="punch", style="replace", source=f"{KIN}; {MCR}")
 beat(4, "viral_podcast",
      "Then comes the telegraph. Now a signal from the observatory can race down a wire and drop a ball in another city.",
      photo="img/wm-tb-west-strand.jpg", visual_look="warm-essay", motion="pan-right", font_style="viral-sans",

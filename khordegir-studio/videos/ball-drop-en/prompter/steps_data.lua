@@ -10,7 +10,7 @@ return {
   { num = 8, layout = "SLIDE", file = "slide-08.mp4", say = "To understand the ball, start with a problem every captain had." },
   { num = 9, layout = "SLIDE", file = "slide-09.mp4", say = "At sea, there are no signposts. To find how far east or west you are, you compare the sun with a clock set to home time." },
   { num = 10, layout = "SLIDE", file = "slide-10.mp4", say = "That clock is called a chronometer. And a small mistake in time becomes a big mistake on the map." },
-  { num = 11, layout = "SLIDE", file = "slide-11.mp4", say = "Often that meant going ashore to an observatory, checking your watch, and carrying the time back to the ship." },
+  { num = 11, layout = "SLIDE", file = "slide-11.mp4", say = "So before a voyage, captains checked their chronometers. Often that meant going ashore to an observatory and carrying the time back to the ship." },
   { num = 12, layout = "SLIDE", file = "slide-12.mp4", say = "Some ports fired a gun instead. But sound is slow. Stand far enough away, and you hear the bang seconds late." },
   { num = 13, layout = "SLIDE", file = "slide-13.mp4", say = "So how do you show the exact time to a whole harbor at once, with no radio and no phones? Take a guess." },
   { num = 14, layout = "SLIDE", file = "slide-14.mp4", say = "You make time visible. And in 1829, a Royal Navy captain had exactly that idea." },
