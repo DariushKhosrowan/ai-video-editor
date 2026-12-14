@@ -5,7 +5,7 @@
 > Generated from `process/beats.py`: the same text the teleprompter shows (one paragraph = one beat).
 > Times are estimates on the studio lint clock (150 wpm). "(pause)" = a deliberate 1.5 s silence.
 
-- Beats: 80 · words: 1421 · estimated length: 10:06 at 150 wpm (≈ 09:50 read at 145 wpm)
+- Beats: 80 · words: 1426 · estimated length: 10:08 at 150 wpm (≈ 09:52 read at 145 wpm)
 
 
 ## 1. Cold Open · Boston 1919  `00:00`
@@ -177,19 +177,19 @@
 
 **[73 · 08:51]** Today it's a park. Langone Park, with a baseball field, a playground and bocce courts.
 
-**[74 · 08:58]** In 2019, for the hundredth anniversary, archaeologists used ground-penetrating radar. They found what appears to be the tank's base, about twenty inches under the ball field.
+**[74 · 08:58]** In 2019, for the hundredth anniversary, archaeologists scanned the field with ground-penetrating radar. One signal, about twenty inches down, might be the tank's base. Or it might just be old landscaping.
 
-**[75 · 09:08]** People stood in a circle on the field, tracing the edge of the tank, and the names of the twenty-one dead were read aloud.
+**[75 · 09:10]** People stood in a circle on the field, tracing the edge of the tank, and the names of the twenty-one dead were read aloud.
 
-**[76 · 09:18]** Now, that height I promised to come back to. The plaque nearby says the wave was forty feet high. True or false? Three, two, one...
+**[76 · 09:20]** Now, that height I promised to come back to. The plaque nearby says the wave was forty feet high. True or false? Three, two, one...
 
-**[77 · 09:29]** Probably false. Witnesses described about fifteen feet, and later estimates go up to about twenty-five. Even fifteen feet is about as tall as a double-decker bus.
+**[77 · 09:31]** Probably false. Witnesses described about fifteen feet, and later estimates go up to about twenty-five. Even fifteen feet is about as tall as a double-decker bus.
 
-**[78 · 09:40]** For decades afterwards, people said the neighborhood still smelled of molasses on hot summer days. Folklore, maybe. But Boston never forgot.
+**[78 · 09:42]** For decades afterwards, people said the neighborhood still smelled of molasses on hot summer days. Folklore, maybe. But Boston never forgot.
 
-**[79 · 09:49]** Your turn. Had you ever heard of the Molasses Flood before today? Tell me in the comments, and where you're watching from.
+**[79 · 09:51]** Your turn. Had you ever heard of the Molasses Flood before today? Tell me in the comments, and where you're watching from.
 
-**[80 · 09:58]** And if that Prohibition twist got you, watch our Banned and Backfired episode on alcohol next. See you there.
+**[80 · 10:00]** And if that Prohibition twist got you, watch our Banned and Backfired episode on alcohol next. See you there.
 
 
 ---

@@ -73,7 +73,7 @@ return {
   { num = 71, layout = "SLIDE", file = "slide-71.mp4", say = "And notice two words: beverage purposes. Industrial alcohol, the kind this tank mostly fed, was not what the amendment banned. So what's on that spot today?" },
   { num = 72, layout = "SLIDE", file = "slide-72.mp4", say = "Back to Commercial Street, more than a hundred years later." },
   { num = 73, layout = "SLIDE", file = "slide-73.mp4", say = "Today it's a park. Langone Park, with a baseball field, a playground and bocce courts." },
-  { num = 74, layout = "SLIDE", file = "slide-74.mp4", say = "In 2019, for the hundredth anniversary, archaeologists used ground-penetrating radar. They found what appears to be the tank's base, about twenty inches under the ball field." },
+  { num = 74, layout = "SLIDE", file = "slide-74.mp4", say = "In 2019, for the hundredth anniversary, archaeologists scanned the field with ground-penetrating radar. One signal, about twenty inches down, might be the tank's base. Or it might just be old landscaping." },
   { num = 75, layout = "SLIDE", file = "slide-75.mp4", say = "People stood in a circle on the field, tracing the edge of the tank, and the names of the twenty-one dead were read aloud." },
   { num = 76, layout = "SLIDE", file = "slide-76.mp4", say = "Now, that height I promised to come back to. The plaque nearby says the wave was forty feet high. True or false? Three, two, one..." },
   { num = 77, layout = "SLIDE", file = "slide-77.mp4", say = "Probably false. Witnesses described about fifteen feet, and later estimates go up to about twenty-five. Even fifteen feet is about as tall as a double-decker bus." },

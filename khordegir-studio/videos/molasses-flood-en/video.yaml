@@ -1133,12 +1133,12 @@ slides:
 - template: viral_podcast
   act: 8
   chapter_title: UNDER THE BALL FIELD
-  say: In 2019, for the hundredth anniversary, archaeologists used ground-penetrating radar. They found what appears to be the tank's base, about twenty inches under the ball field.
+  say: In 2019, for the hundredth anniversary, archaeologists scanned the field with ground-penetrating radar. One signal, about twenty inches down, might be the tank's base. Or it might just be old landscaping.
   photo: img/wm-detail-map.jpg
   visual_look: warm-essay
   motion: zoom-in
   font_style: documentary-clean
-  text: 'The base: *≈ 20 in* underground'
+  text: A signal *≈ 20 in* down?
   text_position: lower
   source: AP (2019); UMass Boston Fiske Center blog (2019)
   shot:

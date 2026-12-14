@@ -12,7 +12,7 @@ Every narration beat is mapped to the verified fact(s) it states. Each fact belo
 - **Damages** (63): $628,000 (Guardian, HISTORY, Wikipedia). Mass Moments says Ogden 'ordered $1,000,000'; IChemE says $300,000 + costs. We use the most widely cited figure with 'about'; ≈$7,000 per family from APS News.
 - **Racing Prohibition** (70): presented as an argument of 'some historians' plus 'we can't prove it' — the timing is suggestive, not proven.
 - **Industrial vs beverage alcohol** (71): based on the amendment's own words ('for beverage purposes'); we do not claim the Volstead Act's details.
-- **Who was 36th** (67): Nebraska per the Omaha Daily Bee, 17 Jan 1919 (several states ratified the same day; the House Manual lists Nebraska first on 16 Jan).
+- **Who was 36th** (67): Nebraska per contemporary papers (Omaha Daily Bee 17 Jan 1919 'Thirty-Sixth State to Ratify'; Washington Evening Star 16 Jan 1919, Chronicling America) — read in search excerpts; the Omaha Bee OCR page returned 403 today. Several states ratified on 16 Jan; the House Manual lists Nebraska first that day; ratification completed 16 Jan is confirmed by the National Archives and Constitution Annotated.
 - **Anarchist context** (56): stated as why the claim 'didn't sound crazy', then busted (60–62). No claim that anarchists were involved.
 - **Regulation** (64): attributed to historian Stephen Puleo (via City of Boston Archives). No 'nationwide overnight' claim.
 - **Smell** (78): labelled 'people said… Folklore, maybe'.
@@ -66,7 +66,7 @@ Every narration beat is mapped to the verified fact(s) it states. Each fact belo
   https://www.archives.gov/founding-docs/amendments-11-27 ; https://www.govinfo.gov/content/pkg/HMAN-110/html/HMAN-110-pg106.htm ; https://nebnewspapers.unl.edu/lccn/sn99021999/1919-01-17/ed-1/seq-2/ ; https://constitution.congress.gov/browse/essay/amdt18-1/ALDE_00099999/
 - **M23** — USIA, with Prohibition on the horizon, pushing to supply liquor distilleries (Mass Moments); 'several authors' say it was racing Prohibition (Wikipedia summary) → narrated as 'some historians argue' + 'we can't prove it'  
   https://www.massmoments.org/moment-details/great-molasses-flood/submoment/hugh-ogden-issues-report-on-cause-of-the-molasses-flood.html ; https://en.wikipedia.org/wiki/Great_Molasses_Flood
-- **M24** — Today: Langone Park (Little League field, playground, bocce); 2019 GPR survey by UMass Boston found apparent tank base ≈20 in below the ball field; centennial attendees stood in a circle on the tank's edge; 21 names read  
+- **M24** — Today: Langone Park (Little League field, playground, bocce); 2019 GPR survey by UMass Boston's Fiske Center: a hard reflector ≈50 cm (≈20 in) down 'potentially caused by the remnants of the tank', but the team says it may be recent landscaping (AP reported it as 'what appears to be the base'); centennial attendees stood in a circle on the tank's edge; 21 names read  
   https://apnews.com/general-news-6ce137c09b374a38b4c3a57189859fe2 ; https://blogs.umb.edu/fiskecenter/2019/01/15/the-langone-park-ceremony-marking-100-years-since-the-great-molasses-flood/ ; https://www.bostonglobe.com/metro/2019/01/15/remembering-great-molasses-flood-years-later/zNqJPoyHTuuSWcXKIZv0HM/story.html ; https://en.wikipedia.org/wiki/Great_Molasses_Flood
 - **M25** — Plaque text: '…A 40-foot wave of molasses…' (Bostonian Society plaque; also visible in wm-marker.jpg)  
   https://commons.wikimedia.org/wiki/File:Molasses_Flood_Historical_Marker.jpg ; https://en.wikipedia.org/wiki/Great_Molasses_Flood
@@ -150,7 +150,7 @@ Every narration beat is mapped to the verified fact(s) it states. Each fact belo
 | 71 | M22 M5 | And notice two words: beverage purposes. Industrial alcohol, the kind this tank mostly fed, was not what the amendment banned. So what's on that spot today? |
 | 72 | framing | Back to Commercial Street, more than a hundred years later. |
 | 73 | M24 | Today it's a park. Langone Park, with a baseball field, a playground and bocce courts. |
-| 74 | M24 ('what appears to be', as AP) | In 2019, for the hundredth anniversary, archaeologists used ground-penetrating radar. They found what appears to be the tank's base, about twenty inches under the ball field. |
+| 74 | M24 ⚠ hedged: "might be… or old landscaping" (Fiske Center's own caution) | In 2019, for the hundredth anniversary, archaeologists scanned the field with ground-penetrating radar. One signal, about twenty inches down, might be the tank's base. Or it might just be old landscaping. |
 | 75 | M24 | People stood in a circle on the field, tracing the edge of the tank, and the names of the twenty-one dead were read aloud. |
 | 76 | M25 (myth check) | Now, that height I promised to come back to. The plaque nearby says the wave was forty feet high. True or false? Three, two, one... |
 | 77 | M11 (payoff of 26) | Probably false. Witnesses described about fifteen feet, and later estimates go up to about twenty-five. Even fifteen feet is about as tall as a double-decker bus. |
@@ -162,4 +162,5 @@ Every narration beat is mapped to the verified fact(s) it states. Each fact belo
 
 - The Boston Globe 2015 (Mayville) and 2019 (centennial) articles are paywalled; their facts are used only where AP, APS News, the Fiske Center blog or BBC confirm them.
 - Puleo's *Dark Tide* itself was not opened; book-derived details (McManus quote, Gonzalez, Jell) are cited through Scientific American, the MA Secretary of State and Mass Moments, which quote or summarise it.
+- AP's 2019 article would not load in full (only the headline); the GPR detail is taken from the Fiske Center's own results post, which is more cautious than AP and is what the narration follows.
 - Langone Park's current facilities come from Wikipedia (citing the City of Boston); not re-checked on a city page today.

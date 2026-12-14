@@ -355,9 +355,9 @@ beat(8, "map_pin",
      fact="The tank site is now *Langone Park*", pin_at="Langone", eyebrow="529 COMMERCIAL ST", image="img/wm-marker.jpg",
      source="Wikipedia: Great Molasses Flood (Area today)")
 beat(8, "viral_podcast",
-     "In 2019, for the hundredth anniversary, archaeologists used ground-penetrating radar. They found what appears to be the tank's base, about twenty inches under the ball field.",
+     "In 2019, for the hundredth anniversary, archaeologists scanned the field with ground-penetrating radar. One signal, about twenty inches down, might be the tank's base. Or it might just be old landscaping.",
      photo="img/wm-detail-map.jpg", visual_look="warm-essay", motion="zoom-in", font_style="documentary-clean",
-     text="The base: *≈ 20 in* underground", text_position="lower",
+     text="A signal *≈ 20 in* down?", text_position="lower",
      source="AP (2019); UMass Boston Fiske Center blog (2019)")
 beat(8, "viral_podcast",
      "People stood in a circle on the field, tracing the edge of the tank, and the names of the twenty-one dead were read aloud.",
