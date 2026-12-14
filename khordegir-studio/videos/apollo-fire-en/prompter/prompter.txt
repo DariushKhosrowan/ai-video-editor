@@ -56,7 +56,7 @@
 
 [29 · SLIDE] Six thirty-one p.m. A brief jump in voltage on the ship's power.
 
-[30 · SLIDE] Nine seconds later, a shout. Then a voice, most likely Roger Chaffee's: We've got a fire in the cockpit.
+[30 · SLIDE] Nine seconds later, a shout. Then a voice: We've got a fire in the cockpit.
 
 [31 · SLIDE] In pure oxygen, things that barely burn in normal air catch fire easily. Flames race across the cabin.
 
@@ -84,7 +84,7 @@
 
 [43 · SLIDE] A mix with nitrogen was heavier and more complicated, and it risked the bends, the sickness divers get.
 
-[44 · SLIDE] So, true or false: Apollo's own builder suggested a safer oxygen and nitrogen mix. Three, two, one... True.
+[44 · SLIDE] So, true or false: Apollo's own builder suggested an oxygen and nitrogen mix instead. Three, two, one... True.
 
 [45 · SLIDE] There were warnings, too. In 1962, fires broke out in two different pure-oxygen test chambers in the United States.
 

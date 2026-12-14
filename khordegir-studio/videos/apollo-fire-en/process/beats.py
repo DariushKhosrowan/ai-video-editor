@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Apollo 1: The Fire That Got Us to the Moon (English Convey) — SOURCE OF THE NARRATION.
 
-Native English script. Facts: only A1–A40 of ../FACT-AUDIT.md (every one opened and checked on 2026-12-14).
+Native English script. Facts: only A1–A69 of ../FACT-AUDIT.md (every one opened and checked on 2026-12-14).
 One entry per beat: (act, template, say, fields). `gen_en.py` turns this into ../video.yaml, ../script.md and ../prompter/.
 Edit the narration HERE, then run:  python3 process/gen_en.py   (from the video folder)
 """
@@ -35,7 +35,7 @@ CAT = "NASA History Office (2012): Catalogue of Manmade Material on the Moon"
 SMI = "Smithsonian Magazine (19 Jul 2024): Apollo astronauts left flags, boots... on the Moon"
 SPO = "SpacePolicyOnline (Dec 2026): 60th anniversary of the Apollo 1 tragedy, Jan 27, 2027"
 ART = "NASA Artemis page / AP News (23 Oct 2026): Artemis II flew in April 2026; Artemis IV landing planned for 2028"
-MW = "Merriam-Webster: lemon (sense: something unsatisfactory or defective)"
+MW = "Cambridge Dictionary: lemon (mainly US informal: a device or machine that does not work well)"
 
 # =============================================================== 1 · COLD OPEN (≤ 40 s) ========================
 beat(1, "viral_podcast",
@@ -172,7 +172,7 @@ beat(4, "chapter_title",
      "Six thirty-one p.m. A brief jump in voltage on the ship's power.",
      number=4, total=8, title="Fifteen *seconds*", kicker="6:31 PM", image="img/a1-cm.jpg", source=WA1)
 beat(4, "kinetic_words",
-     "Nine seconds later, a shout. Then a voice, most likely Roger Chaffee's: We've got a fire in the cockpit.",
+     "Nine seconds later, a shout. Then a voice: We've got a fire in the cockpit.",
      text="'Fire!'", image="img/a1-fire.jpg", size=150, cine_transition="flash",
      sfx=[{"type": "vine-boom", "word": "cockpit."}], retention="callback", source=f"{WA1}; {NASA1}")
 beat(4, "viral_podcast",
@@ -226,7 +226,7 @@ beat(5, "viral_podcast",
      photo="img/cm-interior.jpg", visual_look="noir-doc", motion="zoom-in", font_style="cinema-impact",
      text="Nitrogen = *the bends*", text_position="upper-side", source=WA1)
 beat(5, "true_false",
-     "So, true or false: Apollo's own builder suggested a safer oxygen and nitrogen mix. Three, two, one... True.",
+     "So, true or false: Apollo's own builder suggested an oxygen and nitrogen mix instead. Three, two, one... True.",
      statement="Apollo's builder suggested *an oxygen-nitrogen mix*", verdict="true", verdict_at="True.",
      guess_seconds=3, explanation="North American suggested it. *NASA said no*.", image="img/a1-arrival.jpg",
      retention="payoff", source=WA1)

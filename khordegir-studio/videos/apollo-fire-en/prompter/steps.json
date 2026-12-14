@@ -324,7 +324,7 @@
     "layout": "SLIDE",
     "template": "kinetic_words",
     "file": "slide-30.mp4",
-    "say": "Nine seconds later, a shout. Then a voice, most likely Roger Chaffee's: We've got a fire in the cockpit.",
+    "say": "Nine seconds later, a shout. Then a voice: We've got a fire in the cockpit.",
     "expression": null,
     "format": "16:9",
     "presenter": "hidden"
@@ -478,7 +478,7 @@
     "layout": "SLIDE",
     "template": "true_false",
     "file": "slide-44.mp4",
-    "say": "So, true or false: Apollo's own builder suggested a safer oxygen and nitrogen mix. Three, two, one... True.",
+    "say": "So, true or false: Apollo's own builder suggested an oxygen and nitrogen mix instead. Three, two, one... True.",
     "expression": null,
     "format": "16:9",
     "presenter": "hidden"
