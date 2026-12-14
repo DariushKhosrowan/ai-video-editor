@@ -98,7 +98,7 @@ beat(2, "viral_podcast",
 beat(2, "stat_counter",
      "Between 1400 and 1831, records show the Thames froze over at London in twenty-four winters.",
      value="24", label="winters the Thames froze over at London, 1400–1831", eyebrow="THE RECORD",
-     count_at="twenty-four", color="accent", image="img/ff-hondius-1677.jpg", source=f"{WIKI}; {LMU}")
+     count_at="twenty-four", color="accent", image="img/ff-1608.jpg", source=f"{WIKI}; {LMU}")
 beat(2, "kinetic_words",
      "That's rare: on average, once every eighteen years. Not every winter, like the legend says.",
      text="Once every *18 years*", image="img/ff-hondius-1677.jpg", style="replace", source=WIKI)
@@ -120,10 +120,10 @@ beat(3, "viral_podcast",
      "The river froze for about two months. In London, the ice was reported to be about eleven inches thick.",
      photo="img/ff-hondius-1684.jpg", visual_look="noir-doc", motion="zoom-in", font_style="cinema-impact",
      text="≈ 2 months · *11 inches* of ice", text_position="upper-side", source=f"{WIKI}; {GF}")
-beat(3, "stat_counter",
+beat(3, "kinetic_words",
      "England's temperature record goes back to 1659. And this is still the coldest winter in it.",
-     value="1659", label="start of the Central England Temperature record", eyebrow="THE COLDEST WINTER",
-     count_at="1659.", color="accent", image="img/ff-wyke-1684.jpg", source=f"{GF}; {THP}")
+     text="The coldest winter / since records *began*", image="img/ff-wyke-1684.jpg", cine_transition="punch",
+     source=f"{GF}; {THP}")
 beat(3, "name_tag",
      "Our guide is John Evelyn, a gardener, writer and diarist, who wrote down almost everything he saw.",
      name="John Evelyn", role="Diarist and writer · 1620–1706", badge="1684",

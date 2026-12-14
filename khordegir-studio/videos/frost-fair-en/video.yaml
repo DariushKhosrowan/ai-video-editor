@@ -250,7 +250,7 @@ slides:
   eyebrow: THE RECORD
   count_at: twenty-four
   color: accent
-  image: img/ff-hondius-1677.jpg
+  image: img/ff-1608.jpg
   source: 'Wikipedia: River Thames frost fairs (rev. 1377661786); London Museum: Frost fairs, festivities on a frozen River Thames'
 - template: kinetic_words
   act: 2
@@ -320,16 +320,13 @@ slides:
       x: 50
       y: 50
       z: 1.14
-- template: stat_counter
+- template: kinetic_words
   act: 3
   chapter_title: THE GREAT FROST
   say: England's temperature record goes back to 1659. And this is still the coldest winter in it.
-  value: '1659'
-  label: start of the Central England Temperature record
-  eyebrow: THE COLDEST WINTER
-  count_at: '1659.'
-  color: accent
+  text: The coldest winter / since records *began*
   image: img/ff-wyke-1684.jpg
+  cine_transition: punch
   source: 'Wikipedia: Great Frost of 1683-84; Manley (2011), Weather 66(5); The History Press: The last Thames frost fair'
 - template: name_tag
   act: 3

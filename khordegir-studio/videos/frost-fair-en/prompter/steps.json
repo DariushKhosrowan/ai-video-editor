@@ -190,7 +190,7 @@
     "num": 18,
     "act": 3,
     "layout": "SLIDE",
-    "template": "stat_counter",
+    "template": "kinetic_words",
     "file": "slide-18.mp4",
     "say": "England's temperature record goes back to 1659. And this is still the coldest winter in it.",
     "expression": null,
