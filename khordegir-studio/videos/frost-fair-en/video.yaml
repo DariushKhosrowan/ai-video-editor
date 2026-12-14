@@ -104,7 +104,7 @@ slides:
 - template: viral_podcast
   act: 1
   chapter_title: COLD OPEN · LONDON 1684
-  say: Shops, pubs, coaches, a bull fight, and a printing press that sells you your own name.
+  say: Shops, pubs, coaches, bull-baiting, and a printing press that sells you your own name.
   photo: img/ff-bridge-1684.jpg
   visual_look: vibrant-hook
   motion: zoom-in
@@ -263,7 +263,7 @@ slides:
 - template: viral_podcast
   act: 2
   chapter_title: WHEN RIVERS FROZE
-  say: And here's a clue. Look closely at almost any painting of a frost fair. There's always the same thing in the background.
+  say: And here's a clue. Look closely at the paintings of these fairs. The same thing keeps turning up in the background.
   photo: img/ff-bridge-1684.jpg
   visual_look: noir-doc
   motion: push-drift
@@ -467,7 +467,7 @@ slides:
 - template: viral_podcast
   act: 4
   chapter_title: PRINTED ON THE ICE
-  say: 'Evelyn writes that people, and especially ladies, loved having their names printed, with the date, and the words: printed on the Thames.'
+  say: 'Evelyn writes that people, ladies included, loved having their names printed, with the date, and the words: printed on the Thames.'
   photo: img/ff-print-1684.jpg
   visual_look: warm-essay
   motion: pan-left
@@ -508,7 +508,7 @@ slides:
 - template: name_tag
   act: 4
   chapter_title: PRINTED ON THE ICE
-  say: 'Then a royal party arrives: King Charles the Second, with his family.'
+  say: 'And it seems a royal party came too: King Charles the Second, with his family.'
   name: Charles II
   role: King of England, Scotland and Ireland · 1660–1685
   badge: '1684'
@@ -625,7 +625,7 @@ slides:
 - template: kinetic_words
   act: 4
   chapter_title: PRINTED ON THE ICE
-  say: On the fourth of February, the thaw began, and the booths came down. But ice doesn't always melt politely.
+  say: In early February, the thaw began, and the booths came down. But ice doesn't always melt politely.
   text: The thaw / is *not polite*
   image: img/ff-rotherhithe-1789.jpg
   style: replace
@@ -793,7 +793,7 @@ slides:
 - template: viral_podcast
   act: 6
   chapter_title: THE LAST FAIR
-  say: The main path gets a street sign, the City Road. There's gin, hot spiced beer, and a pop-up pub called the City of Moscow.
+  say: The main path gets a street sign, the City Road. There's gin, hot purl, spiced beer, and a pop-up pub called the City of Moscow.
   photo: img/ff-clennell-1814.jpg
   visual_look: noir-doc
   motion: pan-left
@@ -838,12 +838,12 @@ slides:
 - template: viral_podcast
   act: 6
   chapter_title: THE LAST FAIR
-  say: 'The printers are back too, around ten presses. One printer, George Davis, prints a whole book on the ice: a hundred and twenty-four pages, called Frostiana.'
+  say: The printers are back too, around ten presses. One printer, George Davis, sells a hundred-and-twenty-four-page book called Frostiana, which he says was printed on the ice.
   photo: img/ff-print-1684.jpg
   visual_look: warm-essay
   motion: zoom-in
   font_style: viral-sans
-  text: A book printed *on ice*
+  text: '''Printed *on the ice*'''
   text_position: upper-side
   source: 'Wikipedia: River Thames frost fairs (rev. 1377661786); London Museum: Frost-fair keepsake by G. Croom, 1684 (NN18211); The History Press: The last Thames frost fair'
   shot:
@@ -887,7 +887,7 @@ slides:
 - template: but_wait
   act: 6
   chapter_title: THE LAST FAIR
-  say: Winters stayed cold for decades after that. So why did the fairs simply stop?
+  say: Hard winters kept coming after that. So why did the fairs simply stop?
   sub: Why did they *stop*?
   at: stop?
   image: img/lb-dejongh.jpg
@@ -895,7 +895,7 @@ slides:
 - template: chapter_title
   act: 7
   chapter_title: THE REAL CULPRIT
-  say: 'Remember the clue in the background of every painting? Here it is: Old London Bridge.'
+  say: 'Remember the clue in the background of those paintings? Here it is: Old London Bridge.'
   number: 7
   total: 8
   title: The real *culprit*
@@ -1208,14 +1208,14 @@ slides:
 - template: kinetic_words
   act: 8
   chapter_title: COULD IT HAPPEN AGAIN?
-  say: The bridge that stopped London's river from freezing now stands in one of the hottest places in America.
+  say: The bridge that helped stop London's river from freezing now stands in the Arizona desert.
   text: From frost fairs / to *the desert*
   image: img/lb-havasu.jpg
   style: replace
   cine_transition: punch
   sfx:
   - type: vine-boom
-    word: hottest
+    word: desert.
   source: 'Wikipedia: London Bridge (Lake Havasu City)'
 - template: chapter_overview
   act: 8

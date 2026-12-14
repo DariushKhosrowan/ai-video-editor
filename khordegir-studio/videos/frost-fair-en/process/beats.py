@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """The Winter London Partied on a Frozen River (English Convey) — SOURCE OF THE NARRATION.
 
-Native English script. Facts: only F1–F40 of ../FACT-AUDIT.md (every one opened and checked on 2026-12-14).
+Native English script. Facts: only F1–F19 of ../FACT-AUDIT.md (every one opened and checked on 2026-12-14).
 One entry per beat: (act, template, say, fields). `gen_en.py` turns this into ../video.yaml, ../script.md and ../prompter/.
 Edit the narration HERE, then run:  python3 process/gen_en.py   (from the video folder)
 """
@@ -55,7 +55,7 @@ beat(1, "kinetic_words",
      text="Not over a bridge. / *On* the river", image="img/ff-wyke-1684.jpg", cine_transition="punch",
      sfx=[{"type": "vine-boom", "word": "street"}], source=EVE)
 beat(1, "viral_podcast",
-     "Shops, pubs, coaches, a bull fight, and a printing press that sells you your own name.",
+     "Shops, pubs, coaches, bull-baiting, and a printing press that sells you your own name.",
      photo="img/ff-bridge-1684.jpg", visual_look="vibrant-hook", motion="zoom-in", font_style="cinema-impact",
      text="A city *on the ice*", text_position="lower", retention="hook-evidence", source=f"{EVE}; {WIKI}")
 beat(1, "kinetic_words",
@@ -103,7 +103,7 @@ beat(2, "kinetic_words",
      "That's rare: on average, once every eighteen years. Not every winter, like the legend says.",
      text="Once every *18 years*", image="img/ff-hondius-1677.jpg", style="replace", source=WIKI)
 beat(2, "viral_podcast",
-     "And here's a clue. Look closely at almost any painting of a frost fair. There's always the same thing in the background.",
+     "And here's a clue. Look closely at the paintings of these fairs. The same thing keeps turning up in the background.",
      photo="img/ff-bridge-1684.jpg", visual_look="noir-doc", motion="push-drift", font_style="cinema-impact",
      text="A clue *in the background*", text_position="upper-side", retention="open-loop",
      shot={"from": {"x": 50, "y": 50, "z": 1.0}, "to": {"x": 50, "y": 30, "z": 1.45}}, source=LOC)
@@ -164,7 +164,7 @@ beat(4, "chapter_title",
      "Among the booths, someone has set up a printing press. On the ice.",
      number=4, total=8, title="Printed *on the ice*", kicker="THE THAMES · JANUARY 1684", image="img/ff-card-1684.jpg")
 beat(4, "viral_podcast",
-     "Evelyn writes that people, and especially ladies, loved having their names printed, with the date, and the words: printed on the Thames.",
+     "Evelyn writes that people, ladies included, loved having their names printed, with the date, and the words: printed on the Thames.",
      photo="img/ff-print-1684.jpg", visual_look="warm-essay", motion="pan-left", font_style="editorial-essay",
      text="Your name, *printed on the Thames*", text_position="upper-side", source=f"{EVE}; {LMC}")
 beat(4, "stat_counter",
@@ -176,7 +176,7 @@ beat(4, "kinetic_words",
      text="A *selfie* / from 1684", image="img/ff-card-1684.jpg", style="replace", cine_transition="punch",
      source="The Conversation / Open University (22 Dec 2022): frost-fair cards 'before the selfie'")
 beat(4, "name_tag",
-     "Then a royal party arrives: King Charles the Second, with his family.",
+     "And it seems a royal party came too: King Charles the Second, with his family.",
      name="Charles II", role="King of England, Scotland and Ireland · 1660–1685", badge="1684",
      image="img/p-charles2.jpg", at="Charles", source=f"{LMU}; {OLD}")
 beat(4, "viral_podcast",
@@ -206,7 +206,7 @@ beat(4, "viral_podcast",
      photo="img/ff-print-1683.jpg", visual_look="vibrant-hook", motion="pan-left", font_style="viral-sans",
      text="A circus born on ice? *Legend*", text_position="lower", source=CHIP)
 beat(4, "kinetic_words",
-     "On the fourth of February, the thaw began, and the booths came down. But ice doesn't always melt politely.",
+     "In early February, the thaw began, and the booths came down. But ice doesn't always melt politely.",
      text="The thaw / is *not polite*", image="img/ff-rotherhithe-1789.jpg", style="replace", retention="open-loop",
      source=EVE)
 
@@ -259,7 +259,7 @@ beat(6, "viral_podcast",
      photo="img/ff-clennell-1814.jpg", visual_look="vibrant-hook", motion="pan-right", font_style="viral-sans",
      text="Blackfriars → *London Bridge*", text_position="lower", source=f"{WIKI}; {BBC}")
 beat(6, "viral_podcast",
-     "The main path gets a street sign, the City Road. There's gin, hot spiced beer, and a pop-up pub called the City of Moscow.",
+     "The main path gets a street sign, the City Road. There's gin, hot purl, spiced beer, and a pop-up pub called the City of Moscow.",
      photo="img/ff-clennell-1814.jpg", visual_look="noir-doc", motion="pan-left", font_style="viral-sans",
      text="Welcome to *City Road*", text_position="lower", source=f"{THP}; {HUK}")
 beat(6, "question_hook",
@@ -271,9 +271,9 @@ beat(6, "kinetic_words",
      text="An *elephant* / on the Thames", image="img/ff-clennell-1814.jpg", size=140, cine_transition="flash",
      sfx=[{"type": "vine-boom", "word": "elephant"}], retention="payoff", source=f"{BBC}; {THP}; {WIKI}")
 beat(6, "viral_podcast",
-     "The printers are back too, around ten presses. One printer, George Davis, prints a whole book on the ice: a hundred and twenty-four pages, called Frostiana.",
+     "The printers are back too, around ten presses. One printer, George Davis, sells a hundred-and-twenty-four-page book called Frostiana, which he says was printed on the ice.",
      photo="img/ff-print-1684.jpg", visual_look="warm-essay", motion="zoom-in", font_style="viral-sans",
-     text="A book printed *on ice*", text_position="upper-side", source=f"{WIKI}; {LMC}; {THP}")
+     text="'Printed *on the ice*'", text_position="upper-side", source=f"{WIKI}; {LMC}; {THP}")
 beat(6, "kinetic_words",
      "But the party lasts just four days.",
      text="Just *4 days*", image="img/ff-clennell-1814.jpg", size=150, cine_transition="cut", source=f"{WIKI}; {BBC}")
@@ -282,12 +282,12 @@ beat(6, "viral_podcast",
      photo="img/ff-hondius-1677.jpg", visual_look="noir-doc", motion="push-drift", font_style="cinema-impact",
      text="5 Feb: *the last* frost fair", text_position="upper-side", source=f"{THP}; {WIKI}")
 beat(6, "but_wait",
-     "Winters stayed cold for decades after that. So why did the fairs simply stop?",
+     "Hard winters kept coming after that. So why did the fairs simply stop?",
      sub="Why did they *stop*?", at="stop?", image="img/lb-dejongh.jpg", retention="open-loop")
 
 # =============================================================== 7 · THE REAL CULPRIT ===========================
 beat(7, "chapter_title",
-     "Remember the clue in the background of every painting? Here it is: Old London Bridge.",
+     "Remember the clue in the background of those paintings? Here it is: Old London Bridge.",
      number=7, total=8, title="The real *culprit*", kicker="OLD LONDON BRIDGE", image="img/lb-dejongh.jpg",
      retention="callback", source=f"{LOC}; {LB}")
 beat(7, "viral_podcast",
@@ -372,9 +372,9 @@ beat(8, "map_pin",
      fact="London Bridge, *in the desert*", pin_at="Havasu", eyebrow="SINCE 1971", image="img/lb-havasu.jpg",
      source=HAV)
 beat(8, "kinetic_words",
-     "The bridge that stopped London's river from freezing now stands in one of the hottest places in America.",
+     "The bridge that helped stop London's river from freezing now stands in the Arizona desert.",
      text="From frost fairs / to *the desert*", image="img/lb-havasu.jpg", style="replace", cine_transition="punch",
-     sfx=[{"type": "vine-boom", "word": "hottest"}], source=HAV)
+     sfx=[{"type": "vine-boom", "word": "desert."}], source=HAV)
 beat(8, "chapter_overview",
      "So, the cold, the great frost, the king's souvenir, the danger, the last fair, and the culprit. That's the story.",
      mode="complete", title="The *whole* story", eyebrow="ENGLISH CONVEY · THE FROST FAIRS",
