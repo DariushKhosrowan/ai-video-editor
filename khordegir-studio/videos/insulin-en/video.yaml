@@ -315,12 +315,12 @@ slides:
 - template: viral_podcast
   act: 2
   chapter_title: THE DEATH SENTENCE
-  say: So the pancreas made something that controlled blood sugar. But every attempt to extract it failed. Somebody needed a new idea.
+  say: So the pancreas made something that controlled blood sugar. But nobody had made an extract safe for people. Somebody needed a new idea.
   photo: img/islet.jpg
   visual_look: vibrant-hook
   motion: zoom-in
   font_style: cinema-impact
-  text: Every attempt *failed*
+  text: Not safe *for people*
   text_position: lower
   source: 'NobelPrize.org (13 Nov 2024): The ''miracle'' discovery that reversed the diabetes death sentence; Wikipedia: Frederick Banting'
   shot:
@@ -335,7 +335,7 @@ slides:
 - template: chapter_progress
   act: 2
   chapter_title: THE DEATH SENTENCE
-  say: It came from the least likely person in Canada. In the middle of the night.
+  say: It came from an unlikely man, in the middle of the night.
   current: 2
   title: 'Next: the 2 a.m. idea'
   label: ENGLISH CONVEY
@@ -358,7 +358,7 @@ slides:
 - template: name_tag
   act: 3
   chapter_title: THE 2 A.M. IDEA
-  say: Meet Frederick Banting. Twenty-nine, a war veteran, and a surgeon whose new practice has almost no patients.
+  say: Meet Frederick Banting. Twenty-eight, a war veteran, and a surgeon whose new practice has almost no patients.
   name: Frederick Banting
   role: Surgeon · London, Ontario
   badge: FEW PATIENTS
@@ -703,7 +703,7 @@ slides:
 - template: viral_podcast
   act: 5
   chapter_title: THE FIRST NEEDLE
-  say: Working day and night, Collip finds a way to purify the extract, using alcohol at just over ninety percent.
+  say: Collip finds a way to purify the extract, using alcohol at just over ninety percent.
   photo: img/collip-lab.jpg
   visual_look: warm-essay
   motion: zoom-in
@@ -797,7 +797,7 @@ slides:
 - template: chapter_title
   act: 6
   chapter_title: THE MIRACLE YEAR
-  say: 'In May 1922, Macleod announces the discovery to American doctors. It has a name now: insulin.'
+  say: In May 1922, Macleod announces the discovery to American doctors. They're calling it insulin.
   number: 6
   total: 8
   title: The miracle *year*
@@ -1062,7 +1062,7 @@ slides:
 - template: viral_podcast
   act: 7
   chapter_title: THE ONE-DOLLAR PATENT
-  say: The earliest source they found is a 1959 children's biography, eighteen years after Banting died. It's not in historian Michael Bliss's major biography.
+  say: The likeliest origin, they say, is a 1959 children's biography, eighteen years after Banting died. It's not in historian Michael Bliss's major biography.
   photo: img/banting-polya.jpg
   visual_look: noir-doc
   motion: push-drift

@@ -5,7 +5,7 @@
 > Generated from `process/beats.py`: the same text the teleprompter shows (one paragraph = one beat).
 > Times are estimates on the studio lint clock (150 wpm). "(pause)" = a deliberate 1.5 s silence.
 
-- Beats: 84 · words: 1446 · estimated length: 10:19 at 150 wpm (≈ 10:01 read at 145 wpm)
+- Beats: 84 · words: 1439 · estimated length: 10:17 at 150 wpm (≈ 09:58 read at 145 wpm)
 
 
 ## 1. Cold Open · Toronto, 1922  `00:00`
@@ -45,28 +45,28 @@
 
 **[16 · 01:47]** Scientists had a clue. In 1889, two German researchers removed a dog's pancreas, and the dog developed diabetes.
 
-**[17 · 01:55]** So the pancreas made something that controlled blood sugar. But every attempt to extract it failed. Somebody needed a new idea.
+**[17 · 01:55]** So the pancreas made something that controlled blood sugar. But nobody had made an extract safe for people. Somebody needed a new idea.
 
-**[18 · 02:03]** It came from the least likely person in Canada. In the middle of the night.
+**[18 · 02:04]** It came from an unlikely man, in the middle of the night.
 
 
 ## 3. The 2 A.m. Idea  `02:10`
 
 **[19 · 02:10]** London, Ontario, October 1920. If you like stories like this, now's a great moment to subscribe.
 
-**[20 · 02:17]** Meet Frederick Banting. Twenty-nine, a war veteran, and a surgeon whose new practice has almost no patients.
+**[20 · 02:16]** Meet Frederick Banting. Twenty-eight, a war veteran, and a surgeon whose new practice has almost no patients.
 
 **[21 · 02:24]** To pay the bills, he teaches part-time at the local medical school. He has a lecture on the pancreas coming up.
 
-**[22 · 02:33]** He reads a new article by Moses Barron: when the pancreas's ducts are blocked, most of it shrivels, but the tiny islet cells survive.
+**[22 · 02:32]** He reads a new article by Moses Barron: when the pancreas's ducts are blocked, most of it shrivels, but the tiny islet cells survive.
 
 **[23 · 02:43]** That night he can't sleep. Around two in the morning, he gets up and writes in his notebook.
 
-**[24 · 02:51]** Diabetus. Ligate pancreatic ducts of dogs. Keep dogs alive till acini degenerate leaving islets. Try to isolate the internal secretion.
+**[24 · 02:50]** Diabetus. Ligate pancreatic ducts of dogs. Keep dogs alive till acini degenerate leaving islets. Try to isolate the internal secretion.
 
 **[25 · 02:59]** Notice the first word. The man who would conquer diabetes couldn't spell it.
 
-**[26 · 03:05]** His plan: block the ducts, let the digestive part of the pancreas die, then extract whatever the islets make before it's destroyed.
+**[26 · 03:04]** His plan: block the ducts, let the digestive part of the pancreas die, then extract whatever the islets make before it's destroyed.
 
 **[27 · 03:14]** He takes it to Professor John Macleod in Toronto, an expert on sugar metabolism.
 
@@ -75,129 +75,129 @@
 **[29 · 03:28]** That assistant is twenty-two. And in May 1921, the two of them start cutting.
 
 
-## 4. The Dogs  `03:35`
+## 4. The Dogs  `03:34`
 
-**[30 · 03:35]** Toronto, the summer of 1921.
+**[30 · 03:34]** Toronto, the summer of 1921.
 
-**[31 · 03:38]** The assistant is Charles Best, fresh out of his physiology degree.
+**[31 · 03:37]** The assistant is Charles Best, fresh out of his physiology degree.
 
 **[32 · 03:42]** It goes badly. The surgery takes two stages, and in the summer heat many of the dogs die of infection.
 
-**[33 · 03:51]** Then, on July 30th, they inject a diabetic dog, number 410, with their extract. Its blood sugar drops dramatically.
+**[33 · 03:50]** Then, on July 30th, they inject a diabetic dog, number 410, with their extract. Its blood sugar drops dramatically.
 
-**[34 · 03:59]** They need far more extract. So Banting goes to a slaughterhouse and tries pancreas from unborn calves. It works just as well.
+**[34 · 03:58]** They need far more extract. So Banting goes to a slaughterhouse and tries pancreas from unborn calves. It works just as well.
 
 **[35 · 04:08]** True or false: the dog in this famous photo is Marjorie, the star of their experiments. Three, two, one... False.
 
-**[36 · 04:17]** Marjorie, dog 33, was real, the subject of a longer survival experiment. She's just not the dog in the photo.
+**[36 · 04:16]** Marjorie, dog 33, was real, the subject of a longer survival experiment. She's just not the dog in the photo.
 
 **[37 · 04:25]** In December, Banting presents the results at a big scientific meeting at Yale. He's nervous, and the audience tears into him.
 
-**[38 · 04:34]** Macleod steps in to defend the work. Banting decides Macleod is stealing the credit. The team starts to crack.
+**[38 · 04:33]** Macleod steps in to defend the work. Banting decides Macleod is stealing the credit. The team starts to crack.
 
 **[39 · 04:42]** But dogs are one thing. Nobody knows what this muck will do to a human child.
 
 
-## 5. The First Needle  `04:49`
+## 5. The First Needle  `04:48`
 
-**[40 · 04:49]** Toronto General Hospital, January 11th, 1922.
+**[40 · 04:48]** Toronto General Hospital, January 11th, 1922.
 
-**[41 · 04:52]** The patient is Leonard Thompson, a working-class boy from Toronto, diagnosed at eleven.
+**[41 · 04:51]** The patient is Leonard Thompson, a working-class boy from Toronto, diagnosed at eleven.
 
 **[42 · 04:57]** He weighs sixty-five pounds and is drifting in and out of consciousness. His parents agree to let doctors try the extract.
 
 **[43 · 05:06]** It fails. The extract is impure, and he has an allergic reaction.
 
-**[44 · 05:12]** Enter the fourth man: James Collip, a biochemist on leave from Alberta.
+**[44 · 05:11]** Enter the fourth man: James Collip, a biochemist on leave from Alberta.
 
-**[45 · 05:17]** Working day and night, Collip finds a way to purify the extract, using alcohol at just over ninety percent.
+**[45 · 05:16]** Collip finds a way to purify the extract, using alcohol at just over ninety percent.
 
-**[46 · 05:25]** Then he tells Banting and Best he'll share his method only with Macleod. Banting goes for him, and Best has to hold him back.
+**[46 · 05:23]** Then he tells Banting and Best he'll share his method only with Macleod. Banting goes for him, and Best has to hold him back.
 
-**[47 · 05:35]** A colleague later drew a cartoon of Banting sitting on Collip, and titled it: The Discovery of Insulin.
+**[47 · 05:33]** A colleague later drew a cartoon of Banting sitting on Collip, and titled it: The Discovery of Insulin.
 
-**[48 · 05:43]** On January 23rd, Leonard gets Collip's purified extract. His medical records say the boy became brighter, more active, and said he felt stronger.
+**[48 · 05:41]** On January 23rd, Leonard gets Collip's purified extract. His medical records say the boy became brighter, more active, and said he felt stronger.
 
-**[49 · 05:52]** He would live another thirteen years. For the first time, diabetes was no longer a death sentence.
+**[49 · 05:50]** He would live another thirteen years. For the first time, diabetes was no longer a death sentence.
 
-**[50 · 05:59]** The news hits the papers. And suddenly, desperate parents everywhere want one thing.
-
-
-## 6. The Miracle Year  `06:05`
-
-**[51 · 06:05]** In May 1922, Macleod announces the discovery to American doctors. It has a name now: insulin.
-
-**[52 · 06:12]** But Toronto can barely make enough of it. Only a few critically ill patients can be treated.
-
-**[53 · 06:19]** In August, Elizabeth Hughes arrives, forty-five pounds and barely able to walk. Five weeks later she's ten pounds heavier, drinking a pint of cream a day.
-
-**[54 · 06:30]** She went on to college, married, and lived to seventy-three, after roughly forty-two thousand injections. Most of her friends never knew.
-
-**[55 · 06:39]** Then there's Teddy Ryder. He arrived aged five, weighing twenty-seven pounds.
-
-**[56 · 06:44]** A year later he wrote to Banting: I am a fat boy now and I feel fine.
-
-**[57 · 06:51]** Teddy lived for over seventy years on insulin.
-
-**[58 · 06:55]** By early 1923, more than a thousand diabetics were being treated by over two hundred and fifty doctors across the US and Canada.
-
-**[59 · 07:04]** Much of it is made by the American drug company Eli Lilly, in Indianapolis.
-
-**[60 · 07:10]** In October 1923, the Nobel Prize goes to Banting and Macleod. Not Best. Not Collip.
-
-**[61 · 07:17]** Banting is furious. He splits his prize money with Best. Macleod then splits his with Collip.
-
-**[62 · 07:24]** But by then, the four of them had already done something stranger with the rights to their discovery.
+**[50 · 05:57]** The news hits the papers. And suddenly, desperate parents everywhere want one thing.
 
 
-## 7. The One-dollar Patent  `07:31`
+## 6. The Miracle Year  `06:03`
 
-**[63 · 07:31]** Here's the part everybody shares.
+**[51 · 06:03]** In May 1922, Macleod announces the discovery to American doctors. They're calling it insulin.
 
-**[64 · 07:34]** Banting, Best and Collip sign their insulin patent over to the University of Toronto. The price: one dollar each.
+**[52 · 06:09]** But Toronto can barely make enough of it. Only a few critically ill patients can be treated.
 
-**[65 · 07:42]** Why? Their letter to the university explains: anyone would be free to make the extract, but no one could secure a profitable monopoly.
+**[53 · 06:16]** In August, Elizabeth Hughes arrives, forty-five pounds and barely able to walk. Five weeks later she's ten pounds heavier, drinking a pint of cream a day.
 
-**[66 · 07:52]** Now, the quote I promised. You've probably seen it: Insulin does not belong to me, it belongs to the world.
+**[54 · 06:27]** She went on to college, married, and lived to seventy-three, after roughly forty-two thousand injections. Most of her friends never knew.
 
-**[67 · 08:00]** It's on university websites, the Nobel Prize site, even the World Health Organization's social media.
+**[55 · 06:36]** Then there's Teddy Ryder. He arrived aged five, weighing twenty-seven pounds.
 
-**[68 · 08:07]** But fact-checkers at Snopes found no evidence Banting ever said it.
+**[56 · 06:41]** A year later he wrote to Banting: I am a fat boy now and I feel fine.
 
-**[69 · 08:12]** The earliest source they found is a 1959 children's biography, eighteen years after Banting died. It's not in historian Michael Bliss's major biography.
+**[57 · 06:48]** Teddy lived for over seventy years on insulin.
 
-**[70 · 08:21]** And the dollar wasn't the end of the money. The university licensed drug companies to make insulin, at a five percent royalty.
+**[58 · 06:52]** By early 1923, more than a thousand diabetics were being treated by over two hundred and fifty doctors across the US and Canada.
 
-**[71 · 08:31]** According to a 2021 medical journal article, in the first year Eli Lilly could charge for insulin, it brought in over a million dollars.
+**[59 · 07:01]** Much of it is made by the American drug company Eli Lilly, in Indianapolis.
 
-**[72 · 08:41]** The dollar was real. The quote probably wasn't. And the money didn't stop.
+**[60 · 07:08]** In October 1923, the Nobel Prize goes to Banting and Macleod. Not Best. Not Collip.
 
-**[73 · 08:46]** Which raises a question for today: what does that one-dollar drug cost now?
+**[61 · 07:14]** Banting is furious. He splits his prize money with Best. Macleod then splits his with Collip.
+
+**[62 · 07:21]** But by then, the four of them had already done something stranger with the rights to their discovery.
 
 
-## 8. 105 Years Later  `08:52`
+## 7. The One-dollar Patent  `07:28`
 
-**[74 · 08:52]** January 2027. One hundred and five years since Leonard's first injection.
+**[63 · 07:28]** Here's the part everybody shares.
 
-**[75 · 08:57]** In America, insulin prices climbed for decades. In 2019, a congressional committee put the yearly cost for type one at about $5,700.
+**[64 · 07:31]** Banting, Best and Collip sign their insulin patent over to the University of Toronto. The price: one dollar each.
 
-**[76 · 09:06]** A RAND study that year found the average American price per unit was about eight times Canada's.
+**[65 · 07:40]** Why? Their letter to the university explains: anyone would be free to make the extract, but no one could secure a profitable monopoly.
 
-**[77 · 09:13]** Since 2023, caps have limited many Americans' out-of-pocket cost to thirty-five dollars a month.
+**[66 · 07:49]** Now, the quote I promised. You've probably seen it: Insulin does not belong to me, it belongs to the world.
 
-**[78 · 09:19]** But in November 2026, the World Health Organization said many people with type one still can't get affordable, quality insulin.
+**[67 · 07:58]** It's on university websites, the Nobel Prize site, even the World Health Organization's social media.
 
-**[79 · 09:28]** And as drug firms race into weight-loss drugs, an access watchdog warns that if any of the three big insulin makers quit, it would be disastrous.
+**[68 · 08:04]** But fact-checkers at Snopes found no evidence Banting ever said it.
 
-**[80 · 09:39]** A cure sold for a dollar, and a hundred and five years later, the fight is still about access.
+**[69 · 08:09]** The likeliest origin, they say, is a 1959 children's biography, eighteen years after Banting died. It's not in historian Michael Bliss's major biography.
 
-**[81 · 09:47]** In London, Ontario, beside Banting's old house, a Flame of Hope has burned since 1989. It will be put out only when a cure is found.
+**[70 · 08:19]** And the dollar wasn't the end of the money. The university licensed drug companies to make insulin, at a five percent royalty.
 
-**[82 · 09:58]** So: a death sentence, a two a.m. idea, some dogs, a needle, a miracle year, and a dollar. That's the story.
+**[71 · 08:28]** According to a 2021 medical journal article, in the first year Eli Lilly could charge for insulin, it brought in over a million dollars.
 
-**[83 · 10:06]** Tell me in the comments: who deserves the most credit? Banting, Best, Collip, or Macleod?
+**[72 · 08:38]** The dollar was real. The quote probably wasn't. And the money didn't stop.
 
-**[84 · 10:13]** And for another surprising slice of history, watch how coffee got banned, again and again.
+**[73 · 08:43]** Which raises a question for today: what does that one-dollar drug cost now?
+
+
+## 8. 105 Years Later  `08:49`
+
+**[74 · 08:49]** January 2027. One hundred and five years since Leonard's first injection.
+
+**[75 · 08:54]** In America, insulin prices climbed for decades. In 2019, a congressional committee put the yearly cost for type one at about $5,700.
+
+**[76 · 09:03]** A RAND study that year found the average American price per unit was about eight times Canada's.
+
+**[77 · 09:10]** Since 2023, caps have limited many Americans' out-of-pocket cost to thirty-five dollars a month.
+
+**[78 · 09:17]** But in November 2026, the World Health Organization said many people with type one still can't get affordable, quality insulin.
+
+**[79 · 09:25]** And as drug firms race into weight-loss drugs, an access watchdog warns that if any of the three big insulin makers quit, it would be disastrous.
+
+**[80 · 09:36]** A cure sold for a dollar, and a hundred and five years later, the fight is still about access.
+
+**[81 · 09:44]** In London, Ontario, beside Banting's old house, a Flame of Hope has burned since 1989. It will be put out only when a cure is found.
+
+**[82 · 09:55]** So: a death sentence, a two a.m. idea, some dogs, a needle, a miracle year, and a dollar. That's the story.
+
+**[83 · 10:04]** Tell me in the comments: who deserves the most credit? Banting, Best, Collip, or Macleod?
+
+**[84 · 10:10]** And for another surprising slice of history, watch how coffee got banned, again and again.
 
 
 ---

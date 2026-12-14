@@ -116,11 +116,11 @@ beat(2, "viral_podcast",
      photo="img/minkowski.jpg", visual_look="warm-essay", motion="push-drift", font_style="viral-sans",
      text="1889: *the pancreas*", text_position="upper-side", source=SHI)
 beat(2, "viral_podcast",
-     "So the pancreas made something that controlled blood sugar. But every attempt to extract it failed. Somebody needed a new idea.",
+     "So the pancreas made something that controlled blood sugar. But nobody had made an extract safe for people. Somebody needed a new idea.",
      photo="img/islet.jpg", visual_look="vibrant-hook", motion="zoom-in", font_style="cinema-impact",
-     text="Every attempt *failed*", text_position="lower", source=f"{NOB}; {WFB}")
+     text="Not safe *for people*", text_position="lower", source=f"{NOB}; {WFB}")
 beat(2, "chapter_progress",
-     "It came from the least likely person in Canada. In the middle of the night.",
+     "It came from an unlikely man, in the middle of the night.",
      current=2, title="Next: the 2 a.m. idea", label="ENGLISH CONVEY", image="img/banting.jpg",
      retention="open-loop", source=FDI)
 
@@ -130,7 +130,7 @@ beat(3, "chapter_title",
      number=3, total=8, title="The *2 a.m.* idea", kicker="LONDON, ONTARIO", image="img/banting.jpg",
      cine_subscribe={"word": "subscribe.", "text": "SUBSCRIBE"}, source=f"{UTB}; {SHI}")
 beat(3, "name_tag",
-     "Meet Frederick Banting. Twenty-nine, a war veteran, and a surgeon whose new practice has almost no patients.",
+     "Meet Frederick Banting. Twenty-eight, a war veteran, and a surgeon whose new practice has almost no patients.",
      name="Frederick Banting", role="Surgeon · London, Ontario", badge="FEW PATIENTS",
      image="img/banting.jpg", at="Banting.", source=f"{UTB}; {SHI}")
 beat(3, "kinetic_words",
@@ -230,7 +230,7 @@ beat(5, "name_tag",
      name="James Collip", role="Biochemist · University of Alberta", badge="THE PURIFIER",
      image="img/collip.jpg", at="Collip,", source=f"{SHI}; {WJC}")
 beat(5, "viral_podcast",
-     "Working day and night, Collip finds a way to purify the extract, using alcohol at just over ninety percent.",
+     "Collip finds a way to purify the extract, using alcohol at just over ninety percent.",
      photo="img/collip-lab.jpg", visual_look="warm-essay", motion="zoom-in", font_style="viral-sans",
      text="Pure *enough*", text_position="upper-side", source=SHI)
 beat(5, "viral_podcast",
@@ -255,7 +255,7 @@ beat(5, "chapter_progress",
 
 # =============================================================== 6 · THE MIRACLE YEAR ===========================
 beat(6, "chapter_title",
-     "In May 1922, Macleod announces the discovery to American doctors. It has a name now: insulin.",
+     "In May 1922, Macleod announces the discovery to American doctors. They're calling it insulin.",
      number=6, total=8, title="The miracle *year*", kicker="1922–1923", image="img/ryder.jpg", source=SHI)
 beat(6, "kinetic_words",
      "But Toronto can barely make enough of it. Only a few critically ill patients can be treated.",
@@ -329,7 +329,7 @@ beat(7, "kinetic_words",
      text="No evidence / *he said it*", image="img/banting.jpg", style="replace",
      sfx=[{"type": "vinyl-stop", "word": "it."}], retention="payoff", source=SNO)
 beat(7, "viral_podcast",
-     "The earliest source they found is a 1959 children's biography, eighteen years after Banting died. It's not in historian Michael Bliss's major biography.",
+     "The likeliest origin, they say, is a 1959 children's biography, eighteen years after Banting died. It's not in historian Michael Bliss's major biography.",
      photo="img/banting-polya.jpg", visual_look="noir-doc", motion="push-drift", font_style="cinema-impact",
      text="A *1959* children's book", text_position="lower", source=SNO)
 beat(7, "viral_podcast",

@@ -181,7 +181,7 @@
     "layout": "SLIDE",
     "template": "viral_podcast",
     "file": "slide-17.mp4",
-    "say": "So the pancreas made something that controlled blood sugar. But every attempt to extract it failed. Somebody needed a new idea.",
+    "say": "So the pancreas made something that controlled blood sugar. But nobody had made an extract safe for people. Somebody needed a new idea.",
     "expression": null,
     "format": "16:9",
     "presenter": "hidden"
@@ -192,7 +192,7 @@
     "layout": "SLIDE",
     "template": "chapter_progress",
     "file": "slide-18.mp4",
-    "say": "It came from the least likely person in Canada. In the middle of the night.",
+    "say": "It came from an unlikely man, in the middle of the night.",
     "expression": null,
     "format": "16:9",
     "presenter": "hidden"
@@ -214,7 +214,7 @@
     "layout": "SLIDE",
     "template": "name_tag",
     "file": "slide-20.mp4",
-    "say": "Meet Frederick Banting. Twenty-nine, a war veteran, and a surgeon whose new practice has almost no patients.",
+    "say": "Meet Frederick Banting. Twenty-eight, a war veteran, and a surgeon whose new practice has almost no patients.",
     "expression": null,
     "format": "16:9",
     "presenter": "hidden"
@@ -489,7 +489,7 @@
     "layout": "SLIDE",
     "template": "viral_podcast",
     "file": "slide-45.mp4",
-    "say": "Working day and night, Collip finds a way to purify the extract, using alcohol at just over ninety percent.",
+    "say": "Collip finds a way to purify the extract, using alcohol at just over ninety percent.",
     "expression": null,
     "format": "16:9",
     "presenter": "hidden"
@@ -555,7 +555,7 @@
     "layout": "SLIDE",
     "template": "chapter_title",
     "file": "slide-51.mp4",
-    "say": "In May 1922, Macleod announces the discovery to American doctors. It has a name now: insulin.",
+    "say": "In May 1922, Macleod announces the discovery to American doctors. They're calling it insulin.",
     "expression": null,
     "format": "16:9",
     "presenter": "hidden"
@@ -753,7 +753,7 @@
     "layout": "SLIDE",
     "template": "viral_podcast",
     "file": "slide-69.mp4",
-    "say": "The earliest source they found is a 1959 children's biography, eighteen years after Banting died. It's not in historian Michael Bliss's major biography.",
+    "say": "The likeliest origin, they say, is a 1959 children's biography, eighteen years after Banting died. It's not in historian Michael Bliss's major biography.",
     "expression": null,
     "format": "16:9",
     "presenter": "hidden"
