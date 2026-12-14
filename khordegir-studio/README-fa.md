@@ -222,8 +222,60 @@ python3 -m khordegir finish videos/my-video/recordings/take-….webm   # ۶) خ�
 ```
 
 - کاتالوگ اجزا و قواعد: `khordegir/styles/viral-v1/catalog.json` · اسکیمای JSON: `video.schema.json`
-- قفل نسخه: `python3 -m khordegir catalog --check` — اگر موتور تغییر کند، `viral-v1` دست نمی‌خورد و `viral-v2` ساخته می‌شود.
+- قفل نسخه: `python3 -m khordegir catalog --style viral-v1 --check` — اگر موتور تغییر کند، `viral-v1` دست نمی‌خورد و `viral-v2` ساخته شده است (پایین‌تر).
 - اثبات بازتولید: `python3 -m khordegir golden videos/english-convey-video1` → `golden: REPRODUCED`
 - اجزای جدید: نقشهٔ فصل‌ها `chapter_map` (نمای کلی، ورود به هر فصل با زوم، پایان با تیک همهٔ فصل‌ها)،
   `zoom_to_detail`، `bad_vs_good`، `checklist_reveal`/`recap_stack`، `quote_highlight`، `end_screen`،
   و روی هر بیت: `cine_freeze` («صبر کن!»)، `cine_subscribe`، چیپ پیشرفت فصل.
+
+## کیت سبک `viral-v2` — تدوین به سبک ویدیوهای وایرال (پیش‌فرض پروژه‌های جدید)
+
+`viral-v2` همهٔ اجزای `viral-v1` را دارد، به‌اضافهٔ ۱۹ قالب تازه، ۶ ترنزیشن تازه و بررسی ریتم (pacing). کیت `viral-v1`
+منجمد می‌ماند و ویدیوهای قبلی دقیقاً مثل قبل ساخته می‌شوند. کافی است در `video.yaml` بنویسید `style: viral-v2`
+(دستور `khordegir new` خودش همین را می‌گذارد). نمونهٔ کامل: `examples/viral-v2-showcase/` (پیش‌نمایش:
+`examples/viral-v2-showcase/preview/contact-sheet.jpg`).
+
+### قالب‌های تازه
+- **ساختار ویدیو:** `chapter_overview` فهرست فصل‌ها (حالت‌های overview / active / complete) ·
+  `chapter_title` شروع هر فصل (شمارهٔ بزرگ، عنوان، نوار فصل n از N) · `chapter_progress` نوار «الان کجاییم» ۲ تا ۴ ثانیه‌ای بین فصل‌ها
+- **سؤال و حلقهٔ باز:** `question_hook` سؤال از بیننده با گزینه و تایمر · `true_false` درست یا غلط؟ با مهر حکم ·
+  `but_wait` کارت «صبر کن…» (حداکثر ۳ بار در هر ویدیو، درست قبل از پیچش داستان) · `top_countdown` شمارش معکوس N تایی
+  (رتبه‌های بالاتر با «???» پنهان می‌مانند)
+- **عدد و داده:** `stat_counter` شمارندهٔ کیلومترشماری · `data_reveal` نمودار میله‌ای/خطی با یادداشت روی نقطهٔ مهم ·
+  `timeline_track` خط زمان با حرکت دوربین · `versus_split` رویارویی A و B · `map_pin` پرواز روی نقشه و سنجاق مکان
+- **کلمه‌ها:** `kinetic_words` کلمه‌ها همزمان با گفتن ظاهر می‌شوند · `annotate_text` دایره، هایلایت، زیرخط، خط‌زدن و
+  فلش روی جمله · `define_term` صفحهٔ دیکشنری برای یک اصطلاح · `quote_cinematic` نقل‌قول واقعی کلمه به کلمه با عکس گوینده
+- **عکس:** `parallax_photo` عکس دوونیم‌بعدی با لایه‌های دور/سوژه/نزدیک · `split_screen` ۲ تا ۴ قاب کنار هم ·
+  `name_tag` زیرنویس نام روی عکس تمام‌صفحه
+
+زمان‌بندی همیشه با روایت است: هر فیلد `at` یا `*_at` یک کلمه از `say` همان بیت است (≈۱۵۰ کلمه در دقیقه).
+
+### ترنزیشن‌ها
+`flash` (فلش سفید) · `blur` (محوشدن متقاطع) · `ink` (ماسک جوهری) · `push` (هل دادن قاب) · `wipe` (پاک‌کردن با نوار
+رنگی) · `punch` (ضربهٔ زوم) — به‌اضافهٔ قبلی‌ها: `cut match whip zoom mask leak burn glitch carry dim`. در `viral-v2`
+خودکار و قطعی (با seed) انتخاب می‌شوند یا با `cine_transition:` روی بیت. در دک `viral-v1` این شش ترنزیشن مجاز نیستند.
+
+### قواعد ریتم (lint بررسی می‌کند)
+۱) تصویر بیت اول در ۳ ثانیهٔ اول عوض شود · ۲) هر ۲ تا ۴ ثانیه یک تغییر تصویری؛ بیتِ بالای ~۶٫۵ ثانیه بدون رویداد داخلی
+(`*_at`، `cine_slam`، فهرست با `at`) هشدار می‌گیرد · ۳) هر ۲۰ تا ۴۰ ثانیه یک «قطع الگو» (صفحه‌ای از نوع دیگر) ·
+۴) هر ۶۰ تا ۹۰ ثانیه یک قلاب دوباره (سؤال، `but_wait`، `true_false`، فصل تازه) · ۵) `but_wait` حداکثر ۳ بار ·
+۶) دست‌کم ~۳۵٪ بیت‌ها عکس‌محور. پیام‌ها در `python3 -m khordegir lint videos/<نام>` با پیشوند `pacing:` می‌آیند.
+
+### استفاده از پرامپت اصلی با هوش مصنوعی
+1. `python3 -m khordegir prompt` → فایل `MASTER-PROMPT.md` (برای viral-v2؛ پرامپت قبلی: `MASTER-PROMPT-viral-v1.md`).
+   یا در استودیو: Create → Copy master prompt.
+2. متن زیر خط را در https://aistudio.google.com (Gemini) یا هر مدل توانا بچسبانید، فیلدهای `<<…>>` را پر کنید
+   (متن یا موضوع، مخاطب، زبان، لحن) و کل پاسخ را در `package.md` ذخیره کنید.
+3. `python3 -m khordegir new my-video --from package.md` → `python3 -m khordegir lint videos/my-video`.
+4. اگر خطا بود: `python3 -m khordegir prompt --repair videos/my-video` و متن را به **همان چت** بدهید؛ YAML اصلاح‌شده را جایگزین کنید.
+پرامپت از کاتالوگ ساخته می‌شود و هیچ‌وقت دستی ویرایش نمی‌شود؛ هوش مصنوعی فقط قالب و فیلد انتخاب می‌کند، نه انیمیشن.
+
+### خروجی اختیاری RAEA (موتور رندر GPU)
+`python3 -m khordegir raea videos/my-video` پوشهٔ `out/raea/` را می‌سازد: `edit.tsx` (کامپوزیشن React/TypeScript)،
+`beats.json` و `public/` (عکس‌ها و فونت‌ها). اگر RAEA را خودتان نصب کرده باشید: `--render` (یا `--render --frame 45` برای یک فریم).
+محدودیت‌ها:
+- مجوز RAEA از نوع FSL-1.1-ALv2 است، پس **همراه استودیو عرضه نمی‌شود**؛ فقط فایل‌های منبع نوشته می‌شوند.
+- **با RAEA واقعی آزمایش نشده** — فقط با یک شبیه‌ساز آزمایشی (`tests/raea_mock/`).
+- **شکل‌دهی و راست‌به‌چپ فارسی در RAEA بررسی نشده**؛ اول یک فریم بگیرید و نگاه کنید.
+- این خروجی نسخهٔ ساده‌شده است؛ **مرجع ظاهر همچنان صحنهٔ Chromium** است (`khordegir reel` / `build`).
+

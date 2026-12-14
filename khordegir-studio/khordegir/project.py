@@ -344,6 +344,7 @@ def load_project(
         "luxury_sheen",
         "chapter_bar",
         "edit_style",
+        "cine_kit",
         "progress_chip",
         "hide_captions",
     )
@@ -369,7 +370,7 @@ def load_project(
         for img_key in (
             "image", "src", "bg_image", "before_image", "after_image", "avatar", "photo",
             "cutaway_image", "evidence_photo", "secondary_photo",
-            "a_image", "b_image",
+            "a_image", "b_image", "fg_image", "map",
             "photo1", "photo2", "photo3", "photo4", "photo5", "photo6",
         ):
             if isinstance(s.get(img_key), str):
@@ -381,7 +382,7 @@ def load_project(
             resolved = resolve_asset_path(pdir, bg_field["image"], kind="image")
             if resolved is not None:
                 bg_field["_image_path"] = str(resolved)
-        for list_key in ("events", "cards", "panels", "chapters", "videos"):
+        for list_key in ("events", "cards", "panels", "chapters", "videos", "items"):
             items = s.get(list_key)
             if isinstance(items, list):
                 for item in items:

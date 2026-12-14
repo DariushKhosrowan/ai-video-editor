@@ -703,6 +703,343 @@ window.TEMPLATE_INDEX = [
   }
  },
  {
+  "name": "chapter_overview",
+  "js": "../templates/chapter_overview/template.js",
+  "schema": {
+   "name": "chapter_overview",
+   "label": "Chapter overview / table of contents (active-chapter highlight)",
+   "aliases": [
+    "toc",
+    "table_of_contents",
+    "chapters_overview",
+    "فهرست_فصل‌ها"
+   ],
+   "category": "structure",
+   "order": 5,
+   "version": 2,
+   "description": "فهرست فصل‌ها با هایلایت فصل فعال · Table of contents: rows land on the words that name them (overview), a highlight bar travels to the current chapter with ✓ on finished ones (active), or every row ticks (complete). Side photo card cross-fades to the active chapter's image.",
+   "fields": [
+    {
+     "key": "mode",
+     "label": "mode",
+     "type": "select",
+     "options": [
+      [
+       "overview",
+       "overview"
+      ],
+      [
+       "active",
+       "active"
+      ],
+      [
+       "complete",
+       "complete"
+      ]
+     ],
+     "default": "overview"
+    },
+    {
+     "key": "current",
+     "label": "current chapter (1-based)",
+     "type": "number",
+     "min": 0,
+     "max": 8
+    },
+    {
+     "key": "chapters",
+     "label": "chapters [{title, short, image}] (default: the deck's chapters)",
+     "type": "list",
+     "max_items": 8
+    },
+    {
+     "key": "title",
+     "label": "title",
+     "type": "text",
+     "editable": true,
+     "max_len": 40
+    },
+    {
+     "key": "eyebrow",
+     "label": "eyebrow",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "image",
+     "label": "side photo (when chapters have no image)",
+     "type": "image",
+     "editable": true
+    },
+    {
+     "key": "reveal_words",
+     "label": "words of say that reveal each row",
+     "type": "list"
+    },
+    {
+     "key": "current_at",
+     "label": "word of say that moves the highlight",
+     "type": "text"
+    }
+   ],
+   "example": {
+    "template": "chapter_overview",
+    "say": "در این ویدیو چهار فصل داریم. الان می‌رویم سراغ فصل دوم: مغز شما.",
+    "mode": "active",
+    "current": 2,
+    "current_at": "فصل",
+    "title": "نقشهٔ *راه* این ویدیو",
+    "chapters": [
+     {
+      "title": "قلاب: چرا حرف «نه» سخت است",
+      "short": "یک صحنه در کافه",
+      "image": "../assets/cafe-friends.jpg"
+     },
+     {
+      "title": "ترس در ذهن خودت",
+      "short": "پژوهش فلین و لیک",
+      "image": "../assets/psychology-lab.jpg"
+     },
+     {
+      "title": "قضاوت خاموش دیگران",
+      "short": "نظریهٔ گافمن",
+      "image": "../assets/theater-stage.jpg"
+     },
+     {
+      "title": "فشار گروه",
+      "short": "آزمایش اَش",
+      "image": "../assets/asch-conformity.jpg"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "chapter_title",
+  "js": "../templates/chapter_title/template.js",
+  "schema": {
+   "name": "chapter_title",
+   "label": "Chapter title card (letterbox, giant numeral, masked words, progress)",
+   "aliases": [
+    "chapter-title",
+    "chapter_opener",
+    "عنوان_فصل"
+   ],
+   "category": "structure",
+   "order": 6,
+   "version": 2,
+   "description": "کارت شروع فصل · Chapter opener: letterbox bars, a giant outlined numeral, the kicker wipes in, the title rises word by word out of a mask, the subtitle settles and a segmented progress bar shows chapter n of N.",
+   "fields": [
+    {
+     "key": "number",
+     "label": "chapter number",
+     "type": "number",
+     "required": true,
+     "min": 1,
+     "max": 20
+    },
+    {
+     "key": "title",
+     "label": "chapter title",
+     "type": "text",
+     "required": true,
+     "editable": true,
+     "max_len": 48
+    },
+    {
+     "key": "kicker",
+     "label": "kicker (default: فصل / Chapter)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "subtitle",
+     "label": "subtitle",
+     "type": "textarea",
+     "editable": true,
+     "max_len": 90
+    },
+    {
+     "key": "image",
+     "label": "background photo",
+     "type": "image",
+     "editable": true
+    },
+    {
+     "key": "total",
+     "label": "number of chapters (default: deck)",
+     "type": "number",
+     "min": 1,
+     "max": 20
+    }
+   ],
+   "example": {
+    "template": "chapter_title",
+    "say": "فصل دوم. ترسی که قبل از هر «نه» در ذهن خودمان می‌سازیم.",
+    "number": 2,
+    "total": 5,
+    "title": "ترسی که در *ذهن خودت* است",
+    "subtitle": "قبل از اینکه کسی واکنش نشان بدهد، تو آن را حس کرده‌ای.",
+    "image": "../assets/rainy-window-cafe.jpg"
+   }
+  }
+ },
+ {
+  "name": "chapter_progress",
+  "js": "../templates/chapter_progress/template.js",
+  "schema": {
+   "name": "chapter_progress",
+   "label": "Chapter progress bar ('you are here')",
+   "aliases": [
+    "progress",
+    "you_are_here",
+    "progress_bar",
+    "پیشرفت"
+   ],
+   "category": "structure",
+   "order": 7,
+   "version": 2,
+   "description": "نوار پیشرفت فصل‌ها · A 2–4 s pattern interrupt: finished chapters fill, the playhead travels into the current chapter with a 'you are here' chip, the percentage counts up and the next chapter's name glows (open loop).",
+   "fields": [
+    {
+     "key": "current",
+     "label": "current chapter (1-based)",
+     "type": "number",
+     "required": true,
+     "min": 1,
+     "max": 8
+    },
+    {
+     "key": "chapters",
+     "label": "chapters (default: the deck's chapters)",
+     "type": "list",
+     "max_items": 8
+    },
+    {
+     "key": "progress",
+     "label": "progress % (default: middle of the current chapter)",
+     "type": "number",
+     "min": 0,
+     "max": 100
+    },
+    {
+     "key": "title",
+     "label": "title (default: current chapter title)",
+     "type": "text",
+     "editable": true,
+     "max_len": 50
+    },
+    {
+     "key": "label",
+     "label": "label (default: بخش n از N / Part n of N)",
+     "type": "text"
+    },
+    {
+     "key": "image",
+     "label": "blurred background photo",
+     "type": "image"
+    }
+   ],
+   "example": {
+    "template": "chapter_progress",
+    "say": "تا اینجا نصف راه را آمده‌ایم. اما بخش بعدی همان جایی است که همه چیز عوض می‌شود.",
+    "current": 3,
+    "chapters": [
+     {
+      "title": "قلاب",
+      "short": "قلاب"
+     },
+     {
+      "title": "ترس در ذهن",
+      "short": "ترس"
+     },
+     {
+      "title": "قضاوت خاموش",
+      "short": "قضاوت"
+     },
+     {
+      "title": "فشار گروه",
+      "short": "گروه"
+     },
+     {
+      "title": "راه‌حل",
+      "short": "راه‌حل"
+     }
+    ],
+    "image": "../assets/theater-stage.jpg"
+   }
+  }
+ },
+ {
+  "name": "but_wait",
+  "js": "../templates/but_wait/template.js",
+  "schema": {
+   "name": "but_wait",
+   "label": "But wait… (freeze, glitch, slam, twist question)",
+   "aliases": [
+    "but-wait",
+    "cliffhanger",
+    "pattern_interrupt",
+    "صبر_کن"
+   ],
+   "category": "retention",
+   "order": 8,
+   "version": 2,
+   "description": "«صبر کن…» قطع الگو · The picture freezes and drains of colour, an RGB glitch tears through it, the screen jolts, a huge «صبر کن…» slams in with a record-scratch, then the twist question lands under it — the open loop. Use 1–3 per video.",
+   "fields": [
+    {
+     "key": "sub",
+     "label": "the twist / question",
+     "type": "textarea",
+     "required": true,
+     "editable": true,
+     "max_len": 90
+    },
+    {
+     "key": "text",
+     "label": "slam text (default: صبر کن… / BUT WAIT…)",
+     "type": "text",
+     "editable": true,
+     "max_len": 18
+    },
+    {
+     "key": "image",
+     "label": "frozen frame (reuse the previous beat's photo)",
+     "type": "image"
+    },
+    {
+     "key": "at",
+     "label": "word of say for the slam",
+     "type": "text"
+    },
+    {
+     "key": "style",
+     "label": "style",
+     "type": "select",
+     "options": [
+      [
+       "glitch",
+       "glitch"
+      ],
+      [
+       "scratch",
+       "record scratch"
+      ]
+     ],
+     "default": "glitch"
+    }
+   ],
+   "example": {
+    "template": "but_wait",
+    "say": "اما صبر کن. اگر این‌قدر ساده است، چرا بعضی جمع‌ها هنوز یخ می‌زنند؟",
+    "text": "صبر کن…",
+    "sub": "پس چرا بعضی جمع‌ها هنوز *یخ می‌زنند*؟",
+    "at": "صبر",
+    "image": "../assets/cafe-friends.jpg"
+   }
+  }
+ },
+ {
   "name": "big_number",
   "js": "../templates/big_number/template.js",
   "schema": {
@@ -929,6 +1266,185 @@ window.TEMPLATE_INDEX = [
   "css": "../templates/big_number/template.css"
  },
  {
+  "name": "kinetic_words",
+  "js": "../templates/kinetic_words/template.js",
+  "schema": {
+   "name": "kinetic_words",
+   "label": "Kinetic words (word-by-word on the narration, emphasis pops)",
+   "aliases": [
+    "kinetic_typography",
+    "word_by_word",
+    "captions_big",
+    "تایپوگرافی_متحرک"
+   ],
+   "category": "text",
+   "order": 10,
+   "version": 2,
+   "description": "تایپوگرافی متحرک کلمه‌به‌کلمه · Each word lands when it is spoken; *emphasis* words land bigger in the accent with a sweeping highlight box and a micro shake; new lines push earlier ones up and dim them (stack) or replace them (replace).",
+   "fields": [
+    {
+     "key": "text",
+     "label": "the line(s) — split lines with ' / '; mark emphasis with *stars*",
+     "type": "textarea",
+     "required": true,
+     "editable": true,
+     "max_len": 120
+    },
+    {
+     "key": "image",
+     "label": "background photo",
+     "type": "image"
+    },
+    {
+     "key": "style",
+     "label": "style",
+     "type": "select",
+     "options": [
+      [
+       "stack",
+       "stack (dim earlier lines)"
+      ],
+      [
+       "replace",
+       "replace line by line"
+      ]
+     ],
+     "default": "stack"
+    },
+    {
+     "key": "size",
+     "label": "font size px (60–170)",
+     "type": "number",
+     "min": 60,
+     "max": 170
+    },
+    {
+     "key": "color",
+     "label": "text color",
+     "type": "select",
+     "options": [
+      [
+       "text",
+       "white"
+      ],
+      [
+       "accent",
+       "accent"
+      ]
+     ]
+    }
+   ],
+   "example": {
+    "template": "kinetic_words",
+    "say": "نه توضیح دادی، نه عذرخواهی کردی، نه عصبانی شدی. فقط یک نه آرام.",
+    "text": "نه توضیح، نه عذرخواهی / فقط یک *«نه»* آرام",
+    "image": "../assets/calm-coffee.jpg"
+   }
+  }
+ },
+ {
+  "name": "annotate_text",
+  "js": "../templates/annotate_text/template.js",
+  "schema": {
+   "name": "annotate_text",
+   "label": "Annotated text (hand-drawn circle, highlight, underline, strike, arrow + note)",
+   "aliases": [
+    "annotate",
+    "markup_text",
+    "circle_highlight",
+    "حاشیه_نویسی"
+   ],
+   "category": "text",
+   "order": 12,
+   "version": 2,
+   "description": "حاشیه‌نویسی دستی روی متن · The editor marks up the sentence as it is spoken: circle, marker highlight, underline, strike-through, box, or an arrow with a hand-written note, each drawing on its `at` word (seeded wobble, deterministic).",
+   "fields": [
+    {
+     "key": "text",
+     "label": "the sentence / quote",
+     "type": "textarea",
+     "required": true,
+     "editable": true,
+     "max_len": 180
+    },
+    {
+     "key": "marks",
+     "label": "marks [{phrase, kind: circle|highlight|underline|strike|box|arrow, at, note}]",
+     "type": "list",
+     "required": true,
+     "max_items": 6
+    },
+    {
+     "key": "eyebrow",
+     "label": "eyebrow",
+     "type": "text"
+    },
+    {
+     "key": "title",
+     "label": "title",
+     "type": "text",
+     "max_len": 60
+    },
+    {
+     "key": "image",
+     "label": "dim background photo",
+     "type": "image"
+    },
+    {
+     "key": "paper",
+     "label": "paper",
+     "type": "select",
+     "options": [
+      [
+       "dark",
+       "dark"
+      ],
+      [
+       "light",
+       "light paper"
+      ]
+     ],
+     "default": "dark"
+    },
+    {
+     "key": "source",
+     "label": "source",
+     "type": "text"
+    }
+   ],
+   "example": {
+    "template": "annotate_text",
+    "say": "به این جمله دقت کن: سی و شش درصد پاسخ‌ها اشتباه بود، نه سی و شش درصد آدم‌ها. این تفاوت مهم است.",
+    "eyebrow": "دقیق بخوان",
+    "text": "در آزمایش اَش، ۳۶٫۸٪ از پاسخ‌ها اشتباه بود — نه ۳۶٫۸٪ از آدم‌ها.",
+    "marks": [
+     {
+      "phrase": "۳۶٫۸٪ از پاسخ‌ها",
+      "kind": "circle",
+      "at": "پاسخ‌ها"
+     },
+     {
+      "phrase": "۳۶٫۸٪ از آدم‌ها",
+      "kind": "strike",
+      "at": "آدم‌ها"
+     },
+     {
+      "phrase": "اشتباه بود",
+      "kind": "highlight",
+      "at": "اشتباه"
+     },
+     {
+      "phrase": "آزمایش اَش",
+      "kind": "arrow",
+      "at": "تفاوت",
+      "note": "۱۹۵۱"
+     }
+    ],
+    "source": "Asch (1956)"
+   }
+  }
+ },
+ {
   "name": "guest_intro",
   "js": "../templates/guest_intro/template.js",
   "schema": {
@@ -1020,6 +1536,121 @@ window.TEMPLATE_INDEX = [
    },
    "order": 15,
    "version": 1
+  }
+ },
+ {
+  "name": "parallax_photo",
+  "js": "../templates/parallax_photo/template.js",
+  "schema": {
+   "name": "parallax_photo",
+   "label": "Parallax photo (2.5D Ken Burns with depth planes)",
+   "aliases": [
+    "parallax",
+    "ken_burns",
+    "photo_2_5d",
+    "عکس_پارالاکس"
+   ],
+   "category": "photo",
+   "order": 15,
+   "version": 2,
+   "description": "عکس با عمق ۲٫۵ بعدی · Ken Burns with real depth: the far plane (blurred photo), the subject plane (a cut-out PNG or a feathered crop around `focus`) and a near plane of dust move at different speeds; the title sits between them.",
+   "fields": [
+    {
+     "key": "image",
+     "label": "photo",
+     "type": "image",
+     "required": true
+    },
+    {
+     "key": "fg_image",
+     "label": "subject cut-out PNG (optional)",
+     "type": "image"
+    },
+    {
+     "key": "focus",
+     "label": "subject centre {x, y} in % of the photo",
+     "type": "text"
+    },
+    {
+     "key": "title",
+     "label": "title",
+     "type": "text",
+     "editable": true,
+     "max_len": 50
+    },
+    {
+     "key": "subtitle",
+     "label": "subtitle",
+     "type": "textarea",
+     "editable": true,
+     "max_len": 100
+    },
+    {
+     "key": "eyebrow",
+     "label": "eyebrow",
+     "type": "text"
+    },
+    {
+     "key": "move",
+     "label": "camera move",
+     "type": "select",
+     "options": [
+      [
+       "push",
+       "push in"
+      ],
+      [
+       "pull",
+       "pull back"
+      ],
+      [
+       "pan",
+       "pan"
+      ],
+      [
+       "rise",
+       "rise"
+      ]
+     ],
+     "default": "push"
+    },
+    {
+     "key": "depth",
+     "label": "depth strength 0–1",
+     "type": "number",
+     "min": 0,
+     "max": 1,
+     "default": 0.6
+    },
+    {
+     "key": "text_position",
+     "label": "text position",
+     "type": "select",
+     "options": [
+      [
+       "lower",
+       "lower"
+      ],
+      [
+       "upper",
+       "upper"
+      ]
+     ],
+     "default": "lower"
+    }
+   ],
+   "example": {
+    "template": "parallax_photo",
+    "say": "شب بود. تنها روی نیمکت پارک نشسته بود و به حرفی فکر می‌کرد که نزده بود.",
+    "image": "../assets/solitary-park-bench.jpg",
+    "focus": {
+     "x": 50,
+     "y": 55
+    },
+    "eyebrow": "شبِ همان روز",
+    "title": "حرفی که *نزد*",
+    "move": "push"
+   }
   }
  },
  {
@@ -1116,6 +1747,70 @@ window.TEMPLATE_INDEX = [
    },
    "order": 16,
    "version": 1
+  }
+ },
+ {
+  "name": "split_screen",
+  "js": "../templates/split_screen/template.js",
+  "schema": {
+   "name": "split_screen",
+   "label": "Split screen (2–4 photo panels, sequential wipes)",
+   "aliases": [
+    "split-screen",
+    "panels",
+    "meanwhile",
+    "صفحه_دوتایی"
+   ],
+   "category": "photo",
+   "order": 16,
+   "version": 2,
+   "description": "صفحهٔ چندتکه · 2–4 photo panels wipe in one by one in reading order (on their words), each with its own Ken Burns; accent dividers draw between them; labels on a bottom gradient; `focus` dims all but one panel.",
+   "fields": [
+    {
+     "key": "panels",
+     "label": "panels [{image, label, sub, at}]",
+     "type": "list",
+     "required": true,
+     "max_items": 4
+    },
+    {
+     "key": "title",
+     "label": "title chip",
+     "type": "text",
+     "max_len": 40
+    },
+    {
+     "key": "focus",
+     "label": "panel to keep bright at the end (1-based)",
+     "type": "number",
+     "min": 0,
+     "max": 4
+    }
+   ],
+   "example": {
+    "template": "split_screen",
+    "say": "در خانه، در محل کار، و در جمع دوستان؛ همان مکث آشنا تکرار می‌شود.",
+    "title": "همان مکث، سه جای مختلف",
+    "panels": [
+     {
+      "image": "../assets/couple-dinner.jpg",
+      "label": "در خانه",
+      "at": "خانه"
+     },
+     {
+      "image": "../assets/office-desk-boundary.jpg",
+      "label": "سر کار",
+      "at": "کار"
+     },
+     {
+      "image": "../assets/cafe-friends.jpg",
+      "label": "با دوستان",
+      "sub": "سخت‌ترین «نه»",
+      "at": "دوستان"
+     }
+    ],
+    "focus": 3
+   }
   }
  },
  {
@@ -1414,6 +2109,134 @@ window.TEMPLATE_INDEX = [
   "css": "../templates/image_text/template.css"
  },
  {
+  "name": "stat_counter",
+  "js": "../templates/stat_counter/template.js",
+  "schema": {
+   "name": "stat_counter",
+   "label": "Stat counter (odometer digits, punch + glow, optional comparison bars)",
+   "aliases": [
+    "odometer",
+    "stat-counter",
+    "big_stat",
+    "شمارنده"
+   ],
+   "category": "number",
+   "order": 21,
+   "version": 2,
+   "description": "شمارندهٔ آمار · The big number rolls in like an odometer (each digit a spinning reel), punches and glows on landing; label + context settle; optional two-bar comparison grows to scale.",
+   "fields": [
+    {
+     "key": "value",
+     "label": "the number",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "label",
+     "label": "what it counts (one line)",
+     "type": "text",
+     "required": true,
+     "editable": true,
+     "max_len": 70
+    },
+    {
+     "key": "prefix",
+     "label": "prefix ($, +, ≈)",
+     "type": "text"
+    },
+    {
+     "key": "suffix",
+     "label": "suffix (%, ×, M)",
+     "type": "text"
+    },
+    {
+     "key": "decimals",
+     "label": "decimals",
+     "type": "number",
+     "min": 0,
+     "max": 3
+    },
+    {
+     "key": "eyebrow",
+     "label": "eyebrow",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "context",
+     "label": "context line",
+     "type": "textarea",
+     "editable": true,
+     "max_len": 110
+    },
+    {
+     "key": "compare_value",
+     "label": "comparison value",
+     "type": "text"
+    },
+    {
+     "key": "compare_label",
+     "label": "comparison label",
+     "type": "text"
+    },
+    {
+     "key": "value_label",
+     "label": "label of the main bar",
+     "type": "text"
+    },
+    {
+     "key": "color",
+     "label": "color",
+     "type": "select",
+     "options": [
+      [
+       "accent",
+       "accent"
+      ],
+      [
+       "danger",
+       "danger"
+      ],
+      [
+       "good",
+       "good"
+      ]
+     ],
+     "default": "accent"
+    },
+    {
+     "key": "image",
+     "label": "dim background photo",
+     "type": "image"
+    },
+    {
+     "key": "count_at",
+     "label": "word of say that starts the count",
+     "type": "text"
+    },
+    {
+     "key": "source",
+     "label": "source",
+     "type": "text"
+    }
+   ],
+   "example": {
+    "template": "stat_counter",
+    "say": "مردم فکر می‌کردند باید از هفت نفر بپرسند. در واقع فقط دو و سه دهم نفر کافی بود.",
+    "eyebrow": "حدس در برابر واقعیت",
+    "value": "2.3",
+    "label": "نفر کافی بود تا یک «بله» بگیرند",
+    "context": "شرکت‌کنندگان حدس زده بودند باید از *۷٫۲* نفر بپرسند.",
+    "compare_value": "7.2",
+    "value_label": "واقعیت",
+    "compare_label": "حدس مردم",
+    "count_at": "واقع",
+    "source": "Flynn & Lake (2008), JPSP"
+   }
+  }
+ },
+ {
   "name": "article_zoom",
   "js": "../templates/article_zoom/template.js",
   "schema": {
@@ -1587,6 +2410,136 @@ window.TEMPLATE_INDEX = [
     "zoom_scale": 1.36,
     "layout": "SCAM",
     "say": "اگر به متن این مقاله دقت کنید، نویسنده‌ها به یک نکتهٔ کلیدی اشاره می‌کنند: پاداشِ گاه‌به‌گاه تا سه برابر ماندگاری رفتار را بالا می‌برد."
+   }
+  }
+ },
+ {
+  "name": "data_reveal",
+  "js": "../templates/data_reveal/template.js",
+  "schema": {
+   "name": "data_reveal",
+   "label": "Data reveal (bar or line chart, counting values, callout)",
+   "aliases": [
+    "chart_reveal",
+    "bar_reveal",
+    "line_reveal",
+    "نمودار"
+   ],
+   "category": "data",
+   "order": 25,
+   "version": 2,
+   "description": "نمودار میله‌ای یا خطی با آشکارسازی · Bars grow one by one with counting values (highlight in the accent), or the line draws with a glowing head and the area fills; a callout bubble lands on the highlighted point. Categories run in the reading direction.",
+   "fields": [
+    {
+     "key": "kind",
+     "label": "chart",
+     "type": "select",
+     "options": [
+      [
+       "bar",
+       "bars"
+      ],
+      [
+       "line",
+       "line"
+      ]
+     ],
+     "default": "bar"
+    },
+    {
+     "key": "labels",
+     "label": "category labels",
+     "type": "list",
+     "required": true,
+     "max_items": 12
+    },
+    {
+     "key": "values",
+     "label": "values (same order)",
+     "type": "list",
+     "required": true,
+     "max_items": 12
+    },
+    {
+     "key": "unit",
+     "label": "unit suffix (%, M, ×)",
+     "type": "text"
+    },
+    {
+     "key": "title",
+     "label": "title",
+     "type": "text",
+     "editable": true,
+     "max_len": 60
+    },
+    {
+     "key": "eyebrow",
+     "label": "eyebrow",
+     "type": "text"
+    },
+    {
+     "key": "highlight",
+     "label": "highlighted category (1-based)",
+     "type": "number",
+     "min": 0,
+     "max": 12
+    },
+    {
+     "key": "note_text",
+     "label": "callout text on the highlighted point",
+     "type": "text",
+     "max_len": 60
+    },
+    {
+     "key": "note_at",
+     "label": "word of say for the callout",
+     "type": "text"
+    },
+    {
+     "key": "max",
+     "label": "axis maximum",
+     "type": "number"
+    },
+    {
+     "key": "decimals",
+     "label": "decimals",
+     "type": "number",
+     "min": 0,
+     "max": 3
+    },
+    {
+     "key": "source",
+     "label": "source",
+     "type": "text"
+    }
+   ],
+   "example": {
+    "template": "data_reveal",
+    "say": "میزان همرنگی با جمع، بسته به اندازهٔ گروه. تا سه نفر بالا می‌رود و بعد تقریباً ثابت می‌ماند.",
+    "kind": "line",
+    "eyebrow": "اندازهٔ گروه",
+    "title": "از *سه نفر* به بعد، فشار بیشتر نمی‌شود",
+    "labels": [
+     "۱ نفر",
+     "۲ نفر",
+     "۳ نفر",
+     "۴ نفر",
+     "۸ نفر",
+     "۱۶ نفر"
+    ],
+    "values": [
+     3,
+     13,
+     32,
+     35,
+     32,
+     31
+    ],
+    "unit": "%",
+    "highlight": 3,
+    "note_text": "از *۳ نفر* به بعد ثابت",
+    "note_at": "ثابت",
+    "source": "Asch (1956)"
    }
   }
  },
@@ -2384,6 +3337,203 @@ window.TEMPLATE_INDEX = [
   }
  },
  {
+  "name": "true_false",
+  "js": "../templates/true_false/template.js",
+  "schema": {
+   "name": "true_false",
+   "label": "True or false? (guess countdown + verdict stamp)",
+   "aliases": [
+    "true-false",
+    "truefalse",
+    "myth_or_fact",
+    "درست_یا_غلط"
+   ],
+   "category": "quiz",
+   "order": 30,
+   "version": 2,
+   "description": "درست یا غلط؟ · The statement lands on a glass card, TRUE / FALSE buttons slide up, a countdown ring lets the viewer guess (open loop), then the verdict slams: the right button fills, a stamp hits the card with a shake, the explanation settles.",
+   "fields": [
+    {
+     "key": "statement",
+     "label": "the claim",
+     "type": "textarea",
+     "required": true,
+     "editable": true,
+     "max_len": 110
+    },
+    {
+     "key": "verdict",
+     "label": "verdict",
+     "type": "select",
+     "required": true,
+     "options": [
+      [
+       "true",
+       "true"
+      ],
+      [
+       "false",
+       "false"
+      ]
+     ]
+    },
+    {
+     "key": "prompt",
+     "label": "prompt chip (default: درست یا غلط؟ / TRUE OR FALSE?)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "explanation",
+     "label": "why (one sentence)",
+     "type": "textarea",
+     "editable": true,
+     "max_len": 120
+    },
+    {
+     "key": "guess_seconds",
+     "label": "guess countdown seconds",
+     "type": "number",
+     "min": 0,
+     "max": 5,
+     "default": 3
+    },
+    {
+     "key": "verdict_at",
+     "label": "word of say that reveals the verdict",
+     "type": "text"
+    },
+    {
+     "key": "true_label",
+     "label": "true button label",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "false_label",
+     "label": "false button label",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "image",
+     "label": "dim background photo",
+     "type": "image",
+     "editable": true
+    },
+    {
+     "key": "source",
+     "label": "source",
+     "type": "text"
+    }
+   ],
+   "example": {
+    "template": "true_false",
+    "say": "درست یا غلط؟ ما فقط ده درصد مغزمان را استفاده می‌کنیم. سه، دو، یک… غلط است!",
+    "statement": "ما فقط *۱۰٪* مغزمان را استفاده می‌کنیم",
+    "verdict": "false",
+    "explanation": "تصویربرداری مغز نشان می‌دهد تقریباً *همهٔ* نواحی مغز در طول یک روز فعال می‌شوند.",
+    "verdict_at": "غلط",
+    "image": "../assets/psychology-lab.jpg"
+   }
+  }
+ },
+ {
+  "name": "question_hook",
+  "js": "../templates/question_hook/template.js",
+  "schema": {
+   "name": "question_hook",
+   "label": "Question / poll hook (pause-and-guess, reveal or comment CTA)",
+   "aliases": [
+    "poll",
+    "question",
+    "quiz_hook",
+    "سؤال"
+   ],
+   "category": "quiz",
+   "order": 31,
+   "version": 2,
+   "description": "سؤال قلاب / نظرسنجی · The question builds word by word, options pop in (الف ب ج د), a timer drains while the viewer guesses, then the right answer fills green (answer), poll results fill as bars (results) or a comment-your-answer chip pulses (open loop).",
+   "fields": [
+    {
+     "key": "question",
+     "label": "the question",
+     "type": "textarea",
+     "required": true,
+     "editable": true,
+     "max_len": 90
+    },
+    {
+     "key": "options",
+     "label": "answer options (≤4)",
+     "type": "list",
+     "max_items": 4
+    },
+    {
+     "key": "answer",
+     "label": "right option (1-based; empty = poll / open question)",
+     "type": "number",
+     "min": 0,
+     "max": 4
+    },
+    {
+     "key": "results",
+     "label": "poll percentages, one per option",
+     "type": "list",
+     "max_items": 4
+    },
+    {
+     "key": "eyebrow",
+     "label": "chip text (default: یک سؤال / QUICK QUESTION)",
+     "type": "text"
+    },
+    {
+     "key": "guess_seconds",
+     "label": "thinking time (s)",
+     "type": "number",
+     "min": 0,
+     "max": 6,
+     "default": 3
+    },
+    {
+     "key": "reveal_at",
+     "label": "word of say that reveals the answer",
+     "type": "text"
+    },
+    {
+     "key": "cta",
+     "label": "call to action chip",
+     "type": "text"
+    },
+    {
+     "key": "image",
+     "label": "dim background photo",
+     "type": "image"
+    }
+   ],
+   "example": {
+    "template": "question_hook",
+    "say": "یک سؤال: به نظرت برای گرفتن یک «بله» باید از چند نفر بپرسی؟ فکر کن… جواب: فقط دو یا سه نفر.",
+    "question": "برای گرفتن *یک بله* باید از چند نفر بپرسی؟",
+    "options": [
+     "۲ تا ۳ نفر",
+     "۵ نفر",
+     "۷ نفر",
+     "بیش از ۱۰ نفر"
+    ],
+    "answer": 1,
+    "results": [
+     18,
+     27,
+     41,
+     14
+    ],
+    "reveal_at": "جواب",
+    "image": "../assets/cafe-friends.jpg"
+   }
+  }
+ },
+ {
   "name": "by_the_numbers",
   "js": "../templates/by_the_numbers/template.js",
   "schema": {
@@ -2470,6 +3620,106 @@ window.TEMPLATE_INDEX = [
      }
     ],
     "source": "مرکز پژوهش رسانه‌های دیجیتال · ۱۴۰۴"
+   }
+  }
+ },
+ {
+  "name": "define_term",
+  "js": "../templates/define_term/template.js",
+  "schema": {
+   "name": "define_term",
+   "label": "Define a term (dictionary page, marker highlight)",
+   "aliases": [
+    "definition",
+    "dictionary",
+    "glossary",
+    "تعریف_واژه"
+   ],
+   "category": "explain",
+   "order": 35,
+   "version": 2,
+   "description": "تعریف واژه به سبک دیکشنری · A paper page (light = a change of pace between dark beats): the term wipes in large, pronunciation + part-of-speech chips land, a rule draws, the definition settles and a marker sweeps over its *starred* words; example under an accent bar; optional polaroid photo.",
+   "fields": [
+    {
+     "key": "term",
+     "label": "the term",
+     "type": "text",
+     "required": true,
+     "editable": true,
+     "max_len": 26
+    },
+    {
+     "key": "definition",
+     "label": "definition (mark the key words with *stars*)",
+     "type": "textarea",
+     "required": true,
+     "editable": true,
+     "max_len": 160
+    },
+    {
+     "key": "phonetic",
+     "label": "pronunciation (/ˈfɒnɪk/)",
+     "type": "text"
+    },
+    {
+     "key": "pos",
+     "label": "part of speech chip",
+     "type": "text"
+    },
+    {
+     "key": "example",
+     "label": "example sentence",
+     "type": "textarea",
+     "editable": true,
+     "max_len": 110
+    },
+    {
+     "key": "paper",
+     "label": "paper",
+     "type": "select",
+     "options": [
+      [
+       "light",
+       "light paper"
+      ],
+      [
+       "dark",
+       "dark"
+      ]
+     ],
+     "default": "light"
+    },
+    {
+     "key": "image",
+     "label": "polaroid photo",
+     "type": "image"
+    },
+    {
+     "key": "eyebrow",
+     "label": "eyebrow",
+     "type": "text"
+    },
+    {
+     "key": "highlight_at",
+     "label": "word of say that starts the marker",
+     "type": "text"
+    },
+    {
+     "key": "source",
+     "label": "source",
+     "type": "text"
+    }
+   ],
+   "example": {
+    "template": "define_term",
+    "say": "اثر نورافکن یعنی ما فکر می‌کنیم دیگران خیلی بیشتر از واقعیت به ما توجه می‌کنند.",
+    "term": "اثر نورافکن",
+    "phonetic": "spotlight effect",
+    "pos": "روان‌شناسی اجتماعی",
+    "definition": "باور به اینکه دیگران *خیلی بیشتر از واقعیت* متوجه ظاهر و اشتباه‌های ما می‌شوند.",
+    "example": "«همه دیدند که سر کلاس جواب غلط دادم!» — احتمالاً هیچ‌کس یادش نیست.",
+    "highlight_at": "بیشتر",
+    "source": "Gilovich et al. (2000)"
    }
   }
  },
@@ -2951,6 +4201,107 @@ window.TEMPLATE_INDEX = [
   }
  },
  {
+  "name": "timeline_track",
+  "js": "../templates/timeline_track/template.js",
+  "schema": {
+   "name": "timeline_track",
+   "label": "Timeline track (camera dolly along the years)",
+   "aliases": [
+    "timeline-track",
+    "timeline_v2",
+    "history_track",
+    "خط_زمان"
+   ],
+   "category": "story",
+   "order": 40,
+   "version": 2,
+   "description": "خط زمان با حرکت دوربین · Events pop on a time track on their words; the accent line draws to the newest event and the camera dollies so it stays in frame (reading direction: right → left in Persian). Optional photos and a final pull-back overview.",
+   "fields": [
+    {
+     "key": "events",
+     "label": "events [{date, title, text, image, at}]",
+     "type": "list",
+     "required": true,
+     "max_items": 10
+    },
+    {
+     "key": "title",
+     "label": "title",
+     "type": "text",
+     "editable": true,
+     "max_len": 60
+    },
+    {
+     "key": "eyebrow",
+     "label": "eyebrow",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "current",
+     "label": "highlighted event (1-based)",
+     "type": "number",
+     "min": 0,
+     "max": 10
+    },
+    {
+     "key": "overview",
+     "label": "pull back to the whole track at the end",
+     "type": "select",
+     "options": [
+      [
+       "false",
+       "no"
+      ],
+      [
+       "true",
+       "yes"
+      ]
+     ],
+     "default": "false"
+    },
+    {
+     "key": "source",
+     "label": "source",
+     "type": "text"
+    }
+   ],
+   "example": {
+    "template": "timeline_track",
+    "say": "در ۱۹۵۱ آزمایش اَش انجام شد. در ۱۹۵۹ گافمن کتابش را نوشت. و در ۲۰۰۸ فلین و لیک عدد را اندازه گرفتند. سال ۲۰۱۵ تکرار آزمایش شکست خورد.",
+    "eyebrow": "۷۰ سال پژوهش",
+    "title": "از *اَش* تا امروز",
+    "current": 3,
+    "events": [
+     {
+      "date": "1951",
+      "title": "آزمایش خطوط اَش",
+      "text": "۳۶٫۸٪ پاسخ‌ها اشتباه بود",
+      "at": "۱۹۵۱"
+     },
+     {
+      "date": "1959",
+      "title": "گافمن: زندگی روی صحنه",
+      "text": "ما همیشه در حال اجرا هستیم",
+      "at": "۱۹۵۹"
+     },
+     {
+      "date": "2008",
+      "title": "فلین و لیک",
+      "text": "حدس ۷٫۲ نفر، واقعیت ۲٫۳",
+      "at": "۲۰۰۸"
+     },
+     {
+      "date": "2015",
+      "title": "تکرار آنلاین",
+      "text": "نتیجه تکرار نشد",
+      "at": "۲۰۱۵"
+     }
+    ]
+   }
+  }
+ },
+ {
   "name": "chapter_card",
   "js": "../templates/chapter_card/template.js",
   "schema": {
@@ -3337,6 +4688,93 @@ window.TEMPLATE_INDEX = [
     "photo1": "/assets/economic-lab.jpg",
     "photo2": "/assets/podcast-studio-mic.jpg",
     "photo3": "/assets/vintage-globe.jpg"
+   }
+  }
+ },
+ {
+  "name": "top_countdown",
+  "js": "../templates/top_countdown/template.js",
+  "schema": {
+   "name": "top_countdown",
+   "label": "Top-N countdown / ranked list (rank slam + hidden ladder)",
+   "aliases": [
+    "top_n",
+    "ranking",
+    "countdown_list",
+    "رتبه_بندی"
+   ],
+   "category": "list",
+   "order": 45,
+   "version": 2,
+   "description": "شمارش معکوس رتبه‌ها · reveal: a giant rank numeral slams in, the item's photo and title land, and the side ladder flips that rank from ? to its name (higher ranks stay hidden = open loop to #1). list: rows build from #N up to #1, #1 lands last with a glow.",
+   "fields": [
+    {
+     "key": "items",
+     "label": "items in rank order (#1 first) [{text, sub, image}]",
+     "type": "list",
+     "required": true,
+     "max_items": 10
+    },
+    {
+     "key": "current",
+     "label": "rank revealed in this beat (reveal mode)",
+     "type": "number",
+     "min": 1,
+     "max": 10
+    },
+    {
+     "key": "mode",
+     "label": "mode",
+     "type": "select",
+     "options": [
+      [
+       "reveal",
+       "reveal one rank"
+      ],
+      [
+       "list",
+       "whole list"
+      ]
+     ],
+     "default": "reveal"
+    },
+    {
+     "key": "title",
+     "label": "title",
+     "type": "text",
+     "editable": true,
+     "max_len": 50
+    },
+    {
+     "key": "image",
+     "label": "background photo",
+     "type": "image"
+    }
+   ],
+   "example": {
+    "template": "top_countdown",
+    "say": "رتبهٔ سوم: کافئین بعد از ساعت دو بعدازظهر. بیشتر از آنچه فکر می‌کنی خوابت را می‌خورد.",
+    "title": "۵ دشمن پنهان خواب",
+    "current": 3,
+    "items": [
+     {
+      "text": "گوشی در تخت"
+     },
+     {
+      "text": "نور سفید شب"
+     },
+     {
+      "text": "کافئین بعد از ساعت ۲",
+      "sub": "نیمه‌عمر کافئین حدود ۵ ساعت است.",
+      "image": "../assets/coffee-counter-pour.jpg"
+     },
+     {
+      "text": "شام دیروقت"
+     },
+     {
+      "text": "اتاق گرم"
+     }
+    ]
    }
   }
  },
@@ -3805,6 +5243,142 @@ window.TEMPLATE_INDEX = [
     "circle_b": "داستان و احساس | درگیری ذهنی مخاطب",
     "circle_c": "طراحی و ریتم | گرافیک تمیز و سرعت آرام",
     "overlap": "تأثیر ماندگار"
+   }
+  }
+ },
+ {
+  "name": "versus_split",
+  "js": "../templates/versus_split/template.js",
+  "schema": {
+   "name": "versus_split",
+   "label": "Versus split (VS slam, stat rows, winner)",
+   "aliases": [
+    "versus",
+    "vs",
+    "head_to_head",
+    "مقایسه_رو_در_رو"
+   ],
+   "category": "compare",
+   "order": 50,
+   "version": 2,
+   "description": "مقایسهٔ رو در رو · Two angled photo panels slam in from opposite edges, a VS badge hits the seam with a flash + shake, stat rows grow bars outward from the centre, and the loser greys out when the winner is named.",
+   "fields": [
+    {
+     "key": "a_title",
+     "label": "side A title (reading-start side)",
+     "type": "text",
+     "required": true,
+     "editable": true,
+     "max_len": 28
+    },
+    {
+     "key": "b_title",
+     "label": "side B title",
+     "type": "text",
+     "required": true,
+     "editable": true,
+     "max_len": 28
+    },
+    {
+     "key": "a_sub",
+     "label": "side A subtitle",
+     "type": "text",
+     "editable": true,
+     "max_len": 60
+    },
+    {
+     "key": "b_sub",
+     "label": "side B subtitle",
+     "type": "text",
+     "editable": true,
+     "max_len": 60
+    },
+    {
+     "key": "a_image",
+     "label": "side A photo",
+     "type": "image"
+    },
+    {
+     "key": "b_image",
+     "label": "side B photo",
+     "type": "image"
+    },
+    {
+     "key": "rows",
+     "label": "stat rows [{label, a, b, better}]",
+     "type": "list",
+     "max_items": 4
+    },
+    {
+     "key": "winner",
+     "label": "winner",
+     "type": "select",
+     "options": [
+      [
+       "",
+       "none"
+      ],
+      [
+       "a",
+       "A"
+      ],
+      [
+       "b",
+       "B"
+      ]
+     ]
+    },
+    {
+     "key": "winner_at",
+     "label": "word of say that names the winner",
+     "type": "text"
+    },
+    {
+     "key": "winner_label",
+     "label": "winner chip text",
+     "type": "text"
+    },
+    {
+     "key": "vs_text",
+     "label": "badge text (default VS)",
+     "type": "text"
+    },
+    {
+     "key": "source",
+     "label": "source",
+     "type": "text"
+    }
+   ],
+   "example": {
+    "template": "versus_split",
+    "say": "قهوه در برابر چای. کافئین، قیمت و خواب را مقایسه کنیم. برندهٔ این دور؟ چای.",
+    "a_title": "قهوه",
+    "a_sub": "انرژی سریع",
+    "b_title": "چای",
+    "b_sub": "آرام و طولانی",
+    "a_image": "../assets/coffee-counter-pour.jpg",
+    "b_image": "../assets/tea-ritual.jpg",
+    "rows": [
+     {
+      "label": "کافئین (میلی‌گرم)",
+      "a": 95,
+      "b": 47
+     },
+     {
+      "label": "اثر بر خواب",
+      "a": 8,
+      "b": 3,
+      "better": "b"
+     },
+     {
+      "label": "قیمت هر فنجان",
+      "a": 40,
+      "b": 12,
+      "better": "b"
+     }
+    ],
+    "winner": "b",
+    "winner_at": "چای"
    }
   }
  },
@@ -4623,6 +6197,119 @@ window.TEMPLATE_INDEX = [
    },
    "order": 60,
    "version": 1
+  }
+ },
+ {
+  "name": "map_pin",
+  "js": "../templates/map_pin/template.js",
+  "schema": {
+   "name": "map_pin",
+   "label": "Map pin / location card (fly-in, pin drop, ripples, label)",
+   "aliases": [
+    "location",
+    "map-pin",
+    "place_card",
+    "نقشه_پین"
+   ],
+   "category": "map",
+   "order": 60,
+   "version": 2,
+   "description": "کارت مکان روی نقشه · The camera flies into the place on a dark world map, a pin drops with a bounce, ripple rings pulse and a leader line draws to a label card (place, region, coordinates, one fact, optional round photo). Use x/y (% of the map image) for exact placement; lat/lon is approximate on the bundled map.",
+   "fields": [
+    {
+     "key": "place",
+     "label": "place name",
+     "type": "text",
+     "required": true,
+     "editable": true,
+     "max_len": 30
+    },
+    {
+     "key": "region",
+     "label": "country / region",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "fact",
+     "label": "one fact",
+     "type": "textarea",
+     "editable": true,
+     "max_len": 110
+    },
+    {
+     "key": "lat",
+     "label": "latitude (approximate on the bundled map)",
+     "type": "number",
+     "min": -85,
+     "max": 85
+    },
+    {
+     "key": "lon",
+     "label": "longitude",
+     "type": "number",
+     "min": -180,
+     "max": 180
+    },
+    {
+     "key": "x",
+     "label": "pin x in % of the map image (exact)",
+     "type": "number",
+     "min": 0,
+     "max": 100
+    },
+    {
+     "key": "y",
+     "label": "pin y in % of the map image (exact)",
+     "type": "number",
+     "min": 0,
+     "max": 100
+    },
+    {
+     "key": "zoom",
+     "label": "zoom (1–4)",
+     "type": "number",
+     "min": 1,
+     "max": 4,
+     "default": 2.4
+    },
+    {
+     "key": "image",
+     "label": "round photo of the place",
+     "type": "image"
+    },
+    {
+     "key": "map",
+     "label": "map image (default: bundled dark world map)",
+     "type": "image"
+    },
+    {
+     "key": "eyebrow",
+     "label": "eyebrow",
+     "type": "text"
+    },
+    {
+     "key": "pin_at",
+     "label": "word of say that drops the pin",
+     "type": "text"
+    },
+    {
+     "key": "source",
+     "label": "source",
+     "type": "text"
+    }
+   ],
+   "example": {
+    "template": "map_pin",
+    "say": "داستان از تهران شروع می‌شود، شهری با بیش از نه میلیون نفر جمعیت.",
+    "place": "تهران",
+    "region": "ایران",
+    "lat": 35.69,
+    "lon": 51.39,
+    "fact": "بیش از *۹ میلیون* نفر در شهر تهران زندگی می‌کنند.",
+    "pin_at": "تهران",
+    "image": "../assets/subway-evening-window.jpg"
+   }
   }
  },
  {
@@ -5498,6 +7185,87 @@ window.TEMPLATE_INDEX = [
   }
  },
  {
+  "name": "name_tag",
+  "js": "../templates/name_tag/template.js",
+  "schema": {
+   "name": "name_tag",
+   "label": "Name tag / lower third over a photo",
+   "aliases": [
+    "lower-third-v2",
+    "nametag",
+    "name_super",
+    "زیرنویس_نام"
+   ],
+   "category": "people",
+   "order": 70,
+   "version": 2,
+   "description": "زیرنویس نام (لوور تِرد) · Full-frame photo with a slow push; an accent bar wipes in at the lower corner, the name plate slides out of it, the role plate follows, an optional badge chip pops above. The centre of the frame stays clear.",
+   "fields": [
+    {
+     "key": "name",
+     "label": "name",
+     "type": "text",
+     "required": true,
+     "editable": true,
+     "max_len": 32
+    },
+    {
+     "key": "role",
+     "label": "role / affiliation",
+     "type": "text",
+     "editable": true,
+     "max_len": 60
+    },
+    {
+     "key": "badge",
+     "label": "badge chip (e.g. 'researcher')",
+     "type": "text"
+    },
+    {
+     "key": "image",
+     "label": "full-frame photo",
+     "type": "image",
+     "required": true
+    },
+    {
+     "key": "side",
+     "label": "side",
+     "type": "select",
+     "options": [
+      [
+       "start",
+       "reading start"
+      ],
+      [
+       "end",
+       "reading end"
+      ]
+     ],
+     "default": "start"
+    },
+    {
+     "key": "at",
+     "label": "word of say that brings the tag in",
+     "type": "text"
+    },
+    {
+     "key": "source",
+     "label": "source",
+     "type": "text"
+    }
+   ],
+   "example": {
+    "template": "name_tag",
+    "say": "سولومون اَش، روان‌شناس لهستانی‌تبار آمریکایی، این آزمایش را در سال ۱۹۵۱ طراحی کرد.",
+    "name": "سولومون اَش",
+    "role": "روان‌شناس اجتماعی · کالج سوارتمور",
+    "badge": "۱۹۵۱",
+    "image": "../assets/university-lecture-seats.jpg",
+    "at": "سولومون"
+   }
+  }
+ },
+ {
   "name": "slope_chart",
   "js": "../templates/slope_chart/template.js",
   "schema": {
@@ -5664,6 +7432,71 @@ window.TEMPLATE_INDEX = [
       "b": 91
      }
     ]
+   }
+  }
+ },
+ {
+  "name": "quote_cinematic",
+  "js": "../templates/quote_cinematic/template.js",
+  "schema": {
+   "name": "quote_cinematic",
+   "label": "Cinematic quote (performed words, portrait ring)",
+   "aliases": [
+    "quote_v2",
+    "big_quote",
+    "نقل_قول"
+   ],
+   "category": "people",
+   "order": 72,
+   "version": 2,
+   "description": "نقل‌قول سینمایی · Giant quotation marks pop, the quote's words rise in sync with the narration (*starred* words in the accent), the author's round portrait pops with a drawing ring, name + role settle under an accent rule.",
+   "fields": [
+    {
+     "key": "quote",
+     "label": "the quote (real, attributable)",
+     "type": "textarea",
+     "required": true,
+     "editable": true,
+     "max_len": 160
+    },
+    {
+     "key": "author",
+     "label": "author",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "role",
+     "label": "role",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "year",
+     "label": "year",
+     "type": "text"
+    },
+    {
+     "key": "image",
+     "label": "portrait photo",
+     "type": "image"
+    },
+    {
+     "key": "source",
+     "label": "source",
+     "type": "text"
+    }
+   ],
+   "example": {
+    "template": "quote_cinematic",
+    "say": "گافمن نوشت: همهٔ دنیا صحنهٔ نمایش نیست، اما پیدا کردن جاهایی که نیست کار ساده‌ای نیست.",
+    "quote": "همهٔ دنیا *صحنهٔ نمایش* نیست، اما پیدا کردن جاهایی که نیست کار ساده‌ای نیست.",
+    "author": "اروینگ گافمن",
+    "role": "جامعه‌شناس",
+    "year": "1959",
+    "image": "../assets/vintage-manuscript-desk.jpg",
+    "source": "Goffman, The Presentation of Self in Everyday Life (1959)"
    }
   }
  },
@@ -10568,6 +12401,20 @@ window.TEMPLATE_INDEX = [
     {
      "key": "guess_cta",
      "label": "comment call-to-action chip",
+     "type": "text",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "plateau_label",
+     "label": "plateau note over the bars (bars mode, e.g. 'After three: very little more')",
+     "type": "text",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "plateau_at",
+     "label": "narration word when the plateau note fades in (bars mode; default: visible from the start)",
      "type": "text",
      "required": false,
      "editable": true

@@ -14,3 +14,4 @@ desktop/dist/
 !desktop/build/icon.png
 .parts/
 !khordegir-studio/khordegir/assets/logos/*.png
+node_modules/

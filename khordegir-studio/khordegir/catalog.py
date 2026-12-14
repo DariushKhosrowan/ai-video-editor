@@ -26,8 +26,10 @@ from typing import Any, Dict, List, Optional, Tuple
 PKG = Path(__file__).resolve().parent
 STYLES = PKG / "styles"
 DEFAULT_STYLE = "viral-v1"
+PROMPT_STYLE = "viral-v2"  # the style MASTER-PROMPT.md / Creator Quest are generated for (viral-v1's prompt: MASTER-PROMPT-viral-v1.md)
 ENGINE_FILES = ["stage/cine.js", "stage/core.js", "stage/template-lib.js", "stage/fx.js", "stage/sfx.js",
-                "stage/motion-tokens.js", "stage/charts.js", "stage/stage.css", "stage/stage.html", "themes/english-convey.js"]
+                "stage/motion-tokens.js", "stage/charts.js", "stage/stage.css", "stage/stage.html", "themes/english-convey.js",
+                "stage/viral-kit.js", "themes/khordegir-dark.js"]
 PROMPT_HIDE = {"source", "preset", "transition", "seed", "prompt", "search", "image_caption", "dim", "editable"}
 TYPE_MAP = {"text": "string", "textarea": "string", "image": "string", "number": "number", "counter": "number",
             "boolean": "boolean", "list": "array", "series": "array", "table": "array", "select": "string"}
@@ -164,13 +166,20 @@ def video_schema(cat: Dict[str, Any]) -> Dict[str, Any]:
 
 
 # ------------------------------------------------------------------ lint
+_FA = "\u0600-\u06FF\u200c"
+_FA_DIG = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+
+
 def _words(s: str) -> List[str]:
-    return re.sub(r"[^a-z0-9' -]+", " ", str(s or "").lower().replace("’", "'")).replace("-", " ").split()
+    t = str(s or "").lower().replace("’", "'").replace("ي", "ی").replace("ك", "ک").translate(_FA_DIG)
+    t = re.sub(r"[\u064B-\u065F\u0670]", "", t).replace("\u200c", "")
+    t = re.sub(r"[\u060C\u061B\u061F\u066A-\u066C\u06D4]", " ", t)
+    return re.sub(r"[^a-z0-9' " + _FA + r"-]+", " ", t).replace("-", " ").split()
 
 
 def _in_say(phrase: str, say: str) -> bool:
     sw = _words(say)
-    return all(any(w == p or w.startswith(p) for w in sw) for p in _words(phrase)) if _words(phrase) else True
+    return all(any(w == p or w.startswith(p) or (len(p) > 2 and p in w) for w in sw) for p in _words(phrase)) if _words(phrase) else True
 
 
 def lint_style(doc: Dict[str, Any], cat: Optional[Dict[str, Any]] = None) -> List[Tuple[int, str, str]]:
@@ -206,6 +215,9 @@ def lint_style(doc: Dict[str, Any], cat: Optional[Dict[str, Any]] = None) -> Lis
                 issues.append((i, "WARN", f"{comp}.{k} is {len(v)} chars (max {p['max_len']})"))
             if "max_items" in p and isinstance(v, list) and len(v) > p["max_items"]:
                 issues.append((i, "WARN", f"{comp}.{k} has {len(v)} items (max {p['max_items']})"))
+        for dk, dd in cat["directives"].items():
+            if dd.get("type") == "select" and dd.get("options") and s.get(dk) not in (None, "") and str(s.get(dk)) not in [str(o) for o in dd["options"]]:
+                issues.append((i, "ERROR", f"{dk} = '{s.get(dk)}' is not part of style {cat['style']} (expected {' | '.join(dd['options'])})"))
         for x in s.get("sfx") or []:
             if isinstance(x, dict) and x.get("type") and x["type"] not in sfx_ok:
                 issues.append((i, "WARN", f"sound cue '{x['type']}' is not in the {cat['style']} sound list"))
@@ -221,12 +233,20 @@ def lint_style(doc: Dict[str, Any], cat: Optional[Dict[str, Any]] = None) -> Lis
             w = sb.get("word") if isinstance(sb, dict) else None
             if w and not _in_say(str(w), say):
                 issues.append((i, "ERROR", f"cine_subscribe word '{w}' is not in the narration (say)"))
-        for key in ("at", "bad_at", "good_at", "fly_at", "caption_at", "question_at"):
+        for key in [k for k in s if k == "at" or k.endswith("_at")]:
             w = s.get(key)
-            if isinstance(w, str) and w and not _in_say(w, say):
+            if isinstance(w, str) and w and not re.fullmatch(r"\s*\d+(\.\d+)?\s*s?\s*", w) and not _in_say(w, say):
                 issues.append((i, "WARN", f"{key} '{w}' is not a word of the narration — timing falls back to a default"))
+        for lk in ("items", "events", "panels", "marks"):
+            for it in (s.get(lk) if isinstance(s.get(lk), list) else []):
+                w = it.get("at") if isinstance(it, dict) else None
+                if isinstance(w, str) and w and not _in_say(w, say):
+                    issues.append((i, "WARN", f"{lk}[].at '{w}' is not a word of the narration — timing falls back to a default"))
+        for w in (s.get("reveal_words") if isinstance(s.get("reveal_words"), list) else []):
+            if isinstance(w, str) and w and not _in_say(w, say):
+                issues.append((i, "WARN", f"reveal_words '{w}' is not a word of the narration"))
         ch = s.get("chapter_title")
-        opener = comp in ("chapter_map", "chapter_card")
+        opener = comp in ("chapter_map", "chapter_card", "chapter_title")
         if ch and prev_ch is not None and ch != prev_ch and not opener and not prev_open:
             issues.append((i, "INFO", f"chapter '{ch}' starts without a chapter_map (mode enter)"))
         prev_ch, prev_open = ch or prev_ch, opener
@@ -236,18 +256,79 @@ def lint_style(doc: Dict[str, Any], cat: Optional[Dict[str, Any]] = None) -> Lis
         issues.append((0, "WARN", f"cine_freeze used {freezes} times (max 2)"))
     if slides and resolve_component(cat, slides[-1].get("template")) != "end_screen":
         issues.append((len(slides), "INFO", "last beat is not an end_screen"))
-    issues.extend(lint_retention(slides, load_style(cat["style"]).get("storytelling") or {}))
+    st_full = load_style(cat["style"])
+    issues.extend(lint_retention(slides, st_full.get("storytelling") or {}))
+    pacing = st_full.get("pacing")
+    if pacing:
+        issues.extend(lint_pacing(slides, pacing, cat))
+        photo = set(pacing.get("photo_templates") or ["viral_podcast"])
+        vp = sum(1 for s in slides if resolve_component(cat, s.get("template")) in photo)
+        if slides and vp / len(slides) < 0.2:
+            issues.append((0, "INFO", f"photo beats ({', '.join(sorted(photo))}) are {vp}/{len(slides)} (aim ≥ 35%)"))
+        return issues
     vp = sum(1 for s in slides if resolve_component(cat, s.get("template")) == "viral_podcast")
     if slides and vp / len(slides) < 0.2:
         issues.append((0, "INFO", f"viral_podcast is {vp}/{len(slides)} beats (aim ≥ 35%)"))
     return issues
 
 
+# ------------------------------------------------------------------ viral-editor pacing (styles with a `pacing` block)
+def _has_event(s: Dict[str, Any]) -> bool:
+    """Does the beat change on screen after it opens (a word-timed event, a slam, a list that builds…)?"""
+    if s.get("cine_slam") or s.get("cine_freeze") or s.get("cine_tease") or s.get("reveal_words") or s.get("shot"):
+        return True
+    if any(k == "at" or k.endswith("_at") for k in s):
+        return True
+    for lk in ("items", "events", "panels", "marks", "options", "rows", "messages", "labels", "chapters"):
+        v = s.get(lk)
+        if isinstance(v, list) and len(v) >= 2:
+            return True
+    return str(s.get("template") or "") in ("kinetic_words", "kinetic_text", "stat_counter", "number_morph", "true_false", "but_wait",
+                                            "question_hook", "chapter_title", "chapter_progress", "versus_split", "quote_cinematic", "map_pin")
+
+
+def lint_pacing(slides: List[Dict[str, Any]], pc: Dict[str, Any], cat: Dict[str, Any]) -> List[Tuple[int, str, str]]:
+    """Viral-editor pacing: hook change within ~3 s, no static beat longer than ~6.5 s, a pattern interrupt every
+    20–40 s, but_wait budget. Timing = narration at 150 wpm (same clock as the reel)."""
+    out: List[Tuple[int, str, str]] = []
+    if not slides:
+        return out
+    hook = float(pc.get("hook_change_s", 3))
+    first = _secs(slides[0])
+    if first > hook + 3.5 and not _has_event(slides[0]):
+        out.append((1, "WARN", f"pacing: beat 1 holds one picture for ~{first:.0f} s — the hook needs a visual change within {hook:.0f} s (split the beat, add a cine_slam or use kinetic_words)"))
+    mx = float(pc.get("beat_max_s_without_event", 6.5))
+    inter = set(pc.get("interrupt_templates") or [])
+    gap_hi = float((pc.get("interrupt_every_s") or [20, 40])[1])
+    t, last = 0.0, 0.0
+    waits = 0
+    for i, s in enumerate(slides, start=1):
+        d = _secs(s)
+        comp = resolve_component(cat, s.get("template")) or str(s.get("template") or "")
+        if d > mx and not _has_event(s):
+            out.append((i, "INFO", f"pacing: ~{d:.0f} s on one static picture — viral pacing changes the picture every 2–4 s (split the beat or add an `*_at` event / cine_slam)"))
+        if comp == "but_wait":
+            waits += 1
+        if comp in inter or s.get("cine_slam") or s.get("cine_freeze"):
+            if t - last > gap_hi:
+                out.append((i, "WARN", f"pacing: ~{t - last:.0f} s without a pattern interrupt before beat {i} (aim every 20–40 s)"))
+            last = t + d
+        t += d
+    if t - last > gap_hi and t > gap_hi:
+        out.append((len(slides), "WARN", f"pacing: the last ~{t - last:.0f} s run without a pattern interrupt"))
+    if waits > int(pc.get("but_wait_max", 3)):
+        out.append((0, "WARN", f"but_wait used {waits} times (max {pc.get('but_wait_max', 3)} — it stops working when it is expected)"))
+    return out
+
+
 # ------------------------------------------------------------------ retention storytelling (checkable part)
 _PROMISE = re.compile(r"\b(by the end|later (in this|on|we|you)|you'?ll (see|find out|learn|know)|we'?ll (see|get to|find|look)|stay (with me|to the end)|"
-                      r"coming up|in a (minute|moment)|wait (until|till)|i'?ll show you|keep that in mind|the answer comes|hold that thought)\b", re.I)
-_REHOOK = re.compile(r"\b(but wait|but here'?s|here'?s the (twist|catch|thing|strange part)|plot twist|turns out|and yet|until)\b", re.I)
-_LOOP = re.compile(r"\b(next|but|wait|that'?s where|that brings us|which raises|so why|what happens)\b", re.I)
+                      r"coming up|in a (minute|moment)|wait (until|till)|i'?ll show you|keep that in mind|the answer comes|hold that thought)\b"
+                      r"|تا آخر|تا پایان|در ادامه|جلوتر|بعداً|بعدا|می‌بینی|میبینی|خواهی دید|نشانت می‌دهم|نشونت میدم|صبر کن تا", re.I)
+_REHOOK = re.compile(r"\b(but wait|but here'?s|here'?s the (twist|catch|thing|strange part)|plot twist|turns out|and yet|until)\b"
+                     r"|صبر کن|اما نکته|ولی نکته|اما ماجرا|پیچش|معلوم شد|اما…|ولی…", re.I)
+_LOOP = re.compile(r"\b(next|but|wait|that'?s where|that brings us|which raises|so why|what happens)\b"
+                   r"|بعدی|اما|ولی|صبر|پس چرا|چه می‌شود|چی میشه|می‌رسیم به", re.I)
 _TAGS_REHOOK = {"re-hook", "rehook", "open-loop", "question", "twist", "callback", "payoff-promise", "last-tip-tease"}
 
 
@@ -274,7 +355,7 @@ def lint_retention(slides: List[Dict[str, Any]], st: Dict[str, Any]) -> List[Tup
     first_ch = slides[0].get("chapter_title")
     hook_end = len(slides)
     for i, s in enumerate(slides[1:], start=2):
-        if s.get("template") in ("chapter_map", "chapter_card", "chapter_overview") or (s.get("chapter_title") and s.get("chapter_title") != first_ch):
+        if s.get("template") in ("chapter_map", "chapter_card", "chapter_overview", "chapter_title") or (s.get("chapter_title") and s.get("chapter_title") != first_ch):
             hook_end = i - 1
             break
     hook_s = sum(_secs(s) for s in slides[:hook_end])
@@ -287,13 +368,13 @@ def lint_retention(slides: List[Dict[str, Any]], st: Dict[str, Any]) -> List[Tup
         a, b = slides[i - 1], slides[i]
         if a.get("chapter_title") and b.get("chapter_title") and a.get("chapter_title") != b.get("chapter_title") and a.get("chapter_title") != first_ch:
             say = str(a.get("say") or "")
-            if not ("?" in say or _tag(a) in ("open-loop", "question") or a.get("cine_tease") or _LOOP.search(say)):
+            if not ("?" in say or "؟" in say or str(a.get("template") or "") in ("but_wait", "question_hook") or _tag(a) in ("open-loop", "question") or a.get("cine_tease") or _LOOP.search(say)):
                 out.append((i, "WARN", f"retention: chapter '{a.get('chapter_title')}' ends without an open loop / question beat"))
     # re-hook gaps
     t, last_t, last_i = 0.0, 0.0, 1
     for i, s in enumerate(slides, start=1):
         say = str(s.get("say") or "")
-        dev = ("?" in say or s.get("cine_tease") or s.get("cine_freeze") or _tag(s) in _TAGS_REHOOK or _REHOOK.search(say)
+        dev = ("?" in say or "؟" in say or s.get("template") in ("but_wait", "question_hook", "true_false", "chapter_title") or s.get("cine_tease") or s.get("cine_freeze") or _tag(s) in _TAGS_REHOOK or _REHOOK.search(say)
                or (s.get("template") == "chapter_map" and str(s.get("mode") or "") == "enter"))
         if dev:
             if t - last_t > gap_max:
@@ -347,6 +428,8 @@ def _param_line(k: str, p: Dict[str, Any]) -> str:
 
 
 def master_prompt(name: str = DEFAULT_STYLE) -> str:
+    if load_style(name).get("prompt"):
+        return _master_prompt_v2(name)
     cat = build_catalog(name)
     ex_path = style_dir(name) / "examples.yaml"
     examples = ex_path.read_text(encoding="utf-8").strip() if ex_path.is_file() else ""
@@ -429,6 +512,136 @@ def master_prompt(name: str = DEFAULT_STYLE) -> str:
     return "\n".join(L)
 
 
+def _param_typed(k: str, p: Dict[str, Any]) -> str:
+    t = {"array": "list", "number": "number", "boolean": "bool"}.get(p["type"], "text")
+    s = k + ("*" if p["required"] else "") + ":" + t
+    if "options" in p:
+        s += "(" + "|".join(str(o) for o in p["options"] if str(o) != "") + ")"
+    elif "min" in p or "max" in p:
+        s += f"({p.get('min', '')}–{p.get('max', '')})"
+    if "max_len" in p:
+        s += f"≤{p['max_len']}"
+    if "max_items" in p:
+        s += f"≤{p['max_items']} items"
+    return s
+
+
+def _master_prompt_v2(name: str) -> str:
+    """Prompt for styles with a `prompt` block (viral-v2+): language-aware (Persian-first), with the full schema,
+    the allowed-values list, viral-editor pacing rules and a worked example. Same output sections as v1, so
+    `khordegir new --from package.md` parses it unchanged."""
+    cat = build_catalog(name)
+    st = load_style(name)
+    pr, pc, mo = st.get("prompt") or {}, st.get("pacing") or {}, st.get("motion") or {}
+    ex_path = style_dir(name) / "examples.yaml"
+    examples = ex_path.read_text(encoding="utf-8").strip() if ex_path.is_file() else ""
+    core = {n: c for n, c in cat["components"].items() if c["tier"] == "core"}
+    extra = {n: c for n, c in cat["components"].items() if c["tier"] != "core"}
+    themes = pr.get("theme_by_language") or {"fa": "khordegir-dark", "en": "english-convey"}
+    L: List[str] = []
+    L += [f"# Khordegir Studio — Master Prompt · style `{cat['style']}` v{cat['version']} (paste into Google AI Studio / Gemini / any LLM)", "",
+          "<!-- GENERATED by `python3 -m khordegir prompt` from khordegir/styles/" + cat["style"] + "/ + templates/*/schema.json. Do not edit by hand. -->", "",
+          "Copy everything below the line into https://aistudio.google.com (a Gemini model, free tier is fine) or any capable LLM, then paste",
+          "your script (or a topic) where it says SCRIPT. Replace the `<<…>>` fields first. Save the whole answer as `package.md`, then run",
+          "`python3 -m khordegir new <name> --from package.md` (or Creator Quest → \"Generate your package\"), then `python3 -m khordegir lint videos/<name>`.",
+          "If lint reports errors, use the REPAIR PROMPT at the end of this file. (The previous kit's prompt: MASTER-PROMPT-viral-v1.md.)", "", "---", "",
+          pr.get("persona", ""), "",
+          "Produce the COMPLETE publishing package for ONE video. The video is assembled AUTOMATICALLY from your VIDEO.YAML by a fixed,",
+          f"deterministic animation kit (`style: {cat['style']}`): every animation, transition, easing, camera move and sound is already designed —",
+          "you only choose components and fill their fields. Never describe animations in prose, never invent components, fields or values.", "",
+          "TOPIC / SCRIPT: <<paste your full script, or a topic and rough idea>>",
+          "AUDIENCE & LENGTH: <<e.g. Persian-speaking 18–35, 8–12 minutes>>",
+          f"LANGUAGE: <<{pr.get('language_default', 'Persian (fa)')} — narration and on-screen text in this language>>",
+          "CHANNEL VOICE: <<e.g. calm, curious, evidence-based, warm>>", "",
+          "If a SCRIPT is given: keep its words (fix only grammar), split it into beats of one idea each, and design the visuals for it.", "",
+          "Rules",
+          "- Every fact, number, quote or study must be real and attributable; put the source in the beat's `source` field. If unsure, say so",
+          "  in the narration. Never invent quotes, studies or numbers.",
+          "- Narration (`say`) is spoken language in LANGUAGE: short sentences, 8–30 words per beat (≈3–10 s at 150 words per minute). 70–110",
+          "  beats for 10–12 minutes. Use \"(pause)\" for a deliberate silence. No \"in this video\" / «در این ویدیو قراره».",
+          "- Images: every photo field uses `img/bNNN-short-slug.jpg` where NNN is the beat number (3 digits, ASCII slug). A photo can be reused by",
+          "  later beats (keep its first name). Bundled stock you may also use: `assets/<name>.jpg` (only if the studio ships it).",
+          f"- `theme`: `{themes.get('fa', 'khordegir-dark')}` for Persian (RTL, Persian digits), `{themes.get('en', 'english-convey')}` for English.",
+          "  The engine handles direction (RTL), Persian digits and fonts (Vazirmatn) — write numbers as plain digits."]
+    L += ["- " + r for r in cat["rules"]]
+    L += ["", "Viral-editor pacing (what expert editors do so people watch to the end — the lint checks the measurable parts)",
+          f"1. Hook ≤ {pc.get('hook_change_s', 3)} s: the first frame already shows the consequence; the picture changes before second {pc.get('hook_change_s', 3)}.",
+          f"2. A visual change every {pc.get('change_every_s', [2, 4])[0]}–{pc.get('change_every_s', [2, 4])[1]} s. A beat longer than ~{pc.get('beat_max_s_without_event', 6.5)} s needs an internal event: an `*_at` word, `cine_slam`, list items with `at`, or split it.",
+          f"3. A pattern interrupt every {pc.get('interrupt_every_s', [20, 40])[0]}–{pc.get('interrupt_every_s', [20, 40])[1]} s (a different kind of screen: {', '.join(pc.get('interrupt_templates', [])[:10])} …).",
+          f"4. A re-hook every {pc.get('rehook_every_s', [60, 90])[0]}–{pc.get('rehook_every_s', [60, 90])[1]} s: a question, `but_wait`, `true_false`, `question_hook`, a `cine_tease` tag or a new chapter_title.",
+          "5. Open loops: never answer a question in the same beat you ask it; the answer is 1–3 beats later (number reveals, verdicts, #1 of a countdown).",
+          "6. Structure the viewer can see: chapter_overview after the hook, chapter_title at every chapter, chapter_progress once in the middle, end_screen last.",
+          "7. Vary the screen: never the same template 3× in a row; alternate photo beats with graphic beats; give numbers their own screen.",
+          "8. Silence lands lines: \"(pause)\" right after a twist or a refusal; a `cut` transition follows it automatically.",
+          f"9. `but_wait` at most {pc.get('but_wait_max', 3)}×, cine_freeze ≤ 2×, cine_subscribe exactly once at 30–50%."]
+    story = st.get("storytelling") or {}
+    if story.get("rules"):
+        L += ["", f"{story.get('title', 'Retention storytelling')} (the script's job — the animation kit can't fix a flat script)"]
+        L += [f"{n}. {r}" for n, r in enumerate(story["rules"], start=1)]
+        if story.get("retention_map"):
+            L += ["- " + story["retention_map"]]
+        lc = story.get("lint") or {}
+        L += [f"- Tag a beat with `retention: <device>` when it carries one. The studio's lint warns when the hook runs over {lc.get('hook_max_s', 40)} s, "
+              f"there is no payoff promise in the first {lc.get('promise_within_beats', 10)} beats, a chapter ends without an open loop / question, "
+              f"or more than {lc.get('rehook_max_gap_s', 90)} s pass without a re-hook device."]
+    if mo:
+        L += ["", "Motion language (already built into every component — for your choices of component / transition, not to describe):"]
+        L += [f"- easing `{k}`: {v}" for k, v in (mo.get("easing_presets") or {}).items()]
+        L += ["- " + r for r in mo.get("timing_rules") or []]
+    L += ["", "Output EXACTLY these sections, in this order, with these headings (the studio parses them):", "",
+          "## 1. ANGLE", "One paragraph: the angle, why it is clickable, the promise to the viewer.", "",
+          "## 2. TITLES", "Five numbered title options (≤ 60 characters), then `BEST: <n>` and one line why.", "",
+          "## 3. HOOK", "The first 15 seconds as narration, plus one line on what the viewer sees.", "",
+          "## 4. VIDEO.YAML", "One fenced block that starts with ```yaml and is valid YAML in this exact shape:", "",
+          "```yaml", "title: \"<best title>\"", f"style: {cat['style']}", f"theme: {themes.get('fa', 'khordegir-dark')}            # {themes.get('en', 'english-convey')} for English",
+          "chapters:                          # one per chapter, in order (drives chapter_overview / chapter_title / chapter_progress)",
+          "  - {title: \"قلاب\", short: \"قلاب\", image: img/b001-cafe-table.jpg}", "slides:",
+          "  - template: viral_podcast", "    act: 1                           # chapter number", "    chapter_title: \"قلاب\"             # = chapters[act-1].title",
+          "    say: \"چهار دوست دور یک میز. یکی آرام می‌گوید «نه».\"", "    photo: img/b001-cafe-table.jpg", "    text: \"یک «نه». و *سکوت*.\"",
+          "    sfx: [{type: glass-clink, word: میز}]", "```", "",
+          "## 4b. RETENTION MAP", "One fenced block that starts with ```retention — one line per storytelling device, in order:",
+          "`00:04 · beat 2 · hook-consequence · the silence after «نه»` (estimate at 150 words per minute).", "",
+          "SCHEMA — beat = `template` + `say` + `act` + `chapter_title` + the component's fields (+ optional directives).",
+          "Field notation: name*:type(allowed values|min–max)≤max chars; * = required; list = YAML list; `*_at`/`at` = a word of that beat's say.",
+          "The machine-checked JSON Schema is khordegir/styles/" + cat["style"] + "/video.schema.json; `khordegir lint` enforces it.", "",
+          f"Components of `{cat['style']}` (use ONLY these; field names exactly):"]
+    for n, c in core.items():
+        ps = ", ".join(_param_typed(k, p) for k, p in c["params"].items() if k not in PROMPT_HIDE)
+        al = f" (alias: {', '.join(c['aliases'][:2])})" if c["aliases"] and n in ("checklist_reveal", "chapter_map") else ""
+        L.append(f"- `{n}`{al} — {c['use']} Fields: {ps}.")
+    L.append("Also available (use sparingly): " + "; ".join(f"`{n}` ({c['use'].rstrip('.')})" for n, c in extra.items()) + ".")
+    L += ["", "Optional on ANY beat:"]
+    for k, d in cat["directives"].items():
+        L.append(f"- `{k}`: {d['help']}" + (f" Options: {', '.join(d['options'])}." if d.get("options") else ""))
+    L += ["", "ALLOWED VALUES (anything else fails lint):",
+          f"- template: {', '.join(sorted(cat['components']))}",
+          f"- cine_transition: {', '.join(cat['transitions'])}",
+          f"- cine_camera: {', '.join(cat['directives'].get('cine_camera', {}).get('options', []))}",
+          f"- sfx type: {', '.join(cat['sfx']['engine'])}; cue-sheet foley: {', '.join(cat['sfx']['foley_cue_sheet'])}",
+          "- markup inside text: *accent word*, ~danger word~, ==highlight==, __underline__ (one *accent* per line)",
+          f"- theme: {themes.get('fa', 'khordegir-dark')} (Persian) · {themes.get('en', 'english-convey')} (English)", ""]
+    if examples:
+        L += ["Worked example — the opening hook + first chapter of a finished Persian deck (copy the SHAPE, not the content):", "", "```yaml", examples, "```", ""]
+    L += ["## 5. IMAGES", "One fenced block that starts with ```images — one line per UNIQUE image file used in VIDEO.YAML, exactly:",
+          "`img/b001-cafe-table.jpg | <ready-to-paste Imagen/Gemini prompt in English>`",
+          "Each prompt: photorealistic cinematic still, 16:9 landscape, 35mm documentary look, natural light, shallow depth",
+          "of field, no text, no logos, no watermarks, leave negative space on the reading-start side for captions (RIGHT third for",
+          "Persian, LEFT third for English), consistent characters across beats (describe them the same way every time), no famous faces.", "",
+          "## 6. THUMBNAIL", "- CONCEPT: one sentence (one expressive face, visible tension, 1 idea).", "- TEXT: 2–4 words, max contrast.",
+          "- PROMPT: one fenced block ```thumbnail with one Imagen prompt (16:9, 1280×720, bold, readable on a phone, no text in",
+          "  the image — the studio adds the text).", "",
+          "## 7. DESCRIPTION", "The YouTube description: 2-line hook, 3-line summary, then CHAPTERS with timestamps (00:00 first, estimated from",
+          "150 words per minute of narration), then sources, then 3 hashtags.", "",
+          "## 8. TAGS", "One line, comma-separated, ≤ 450 characters.", "",
+          "## 9. PINNED COMMENT", "A question that invites a one-line answer (reuse the video's last line).", "",
+          "## 10. END SCREEN", "The last 20 s: CTA narration (already in VIDEO.YAML, last beat = end_screen) + which video to point to and why.", "",
+          "## 11. SHORTS", "Two or three Shorts cut from the video: `beats <from>–<to>` (15–45 s), a 9:16 hook caption and a title each.", "",
+          "---", "", "## REPAIR PROMPT (paste into the same chat when `khordegir lint` fails)", "",
+          "Run `python3 -m khordegir prompt --repair <video folder>` — it prints this text with the real errors filled in:", "",
+          "```text", REPAIR_HEAD.strip(), "<lint errors>", "```", ""]
+    return "\n".join(L)
+
+
 REPAIR_HEAD = """
 Your VIDEO.YAML failed the studio's validator (style {style}). Fix ONLY the lines listed below and return the
 COMPLETE corrected VIDEO.YAML as one ```yaml block — nothing else. Do not change any `say` text, do not add or
@@ -443,7 +656,7 @@ def repair_prompt(folder: str | Path) -> str:
     doc = _load_yaml(y)
     issues = [i for i in lint_video(y.parent) if i[1] in ("ERROR", "WARN")]
     body = "\n".join(format_issue(*i) for i in issues) or "(no errors — nothing to repair)"
-    return REPAIR_HEAD.strip().replace("{style}", str(doc.get("style") or DEFAULT_STYLE)) + "\n" + body + "\n"
+    return REPAIR_HEAD.strip().replace("{style}", str(doc.get("style") or PROMPT_STYLE)) + "\n" + body + "\n"
 
 
 # ------------------------------------------------------------------ generated artifacts
@@ -455,10 +668,13 @@ def write_artifacts(name: str = DEFAULT_STYLE) -> Dict[str, str]:
     return {"catalog": str(d / "catalog.json"), "schema": str(d / "video.schema.json")}
 
 
-def write_prompt(name: str = DEFAULT_STYLE, out: Optional[str | Path] = None) -> str:
-    out_p = Path(out) if out else PKG.parent / "MASTER-PROMPT.md"
+def write_prompt(name: str = PROMPT_STYLE, out: Optional[str | Path] = None) -> str:
+    """MASTER-PROMPT.md is the prompt of PROMPT_STYLE (+ Creator Quest's copy); any other style without -o is written
+    to MASTER-PROMPT-<style>.md so the older kit's prompt stays available."""
+    default_out = PKG.parent / ("MASTER-PROMPT.md" if name == PROMPT_STYLE else f"MASTER-PROMPT-{name}.md")
+    out_p = Path(out) if out else default_out
     out_p.write_text(master_prompt(name), encoding="utf-8")
-    if out is None:
+    if out is None and name == PROMPT_STYLE:
         from .images import build_quest_html
         build_quest_html(write=True)
     return str(out_p)

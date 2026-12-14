@@ -1,0 +1,2978 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "khordegir/viral-v2/video.schema.json",
+ "title": "Khordegir video.yaml — style viral-v2 2.0.0",
+ "type": "object",
+ "required": [
+  "title",
+  "style",
+  "slides"
+ ],
+ "properties": {
+  "title": {
+   "type": "string"
+  },
+  "style": {
+   "const": "viral-v2"
+  },
+  "theme": {
+   "type": "string"
+  },
+  "chapters": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "title": {
+      "type": "string"
+     },
+     "short": {
+      "type": "string"
+     },
+     "image": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "slides": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "required": [
+     "template",
+     "say"
+    ],
+    "properties": {
+     "template": {
+      "enum": [
+       "annotate_text",
+       "asch_lines",
+       "bad_vs_good",
+       "big_number",
+       "bullet_list",
+       "but_wait",
+       "chapter_card",
+       "chapter_map",
+       "chapter_overview",
+       "chapter_progress",
+       "chapter_title",
+       "checklist_reveal",
+       "data_reveal",
+       "define_term",
+       "end_screen",
+       "evidence_doc",
+       "evidence_split",
+       "fact_check",
+       "group_chat",
+       "hook_title",
+       "image_text",
+       "kinetic_text",
+       "kinetic_words",
+       "lower_third",
+       "map_pin",
+       "mistake_vs_correct",
+       "montage",
+       "myth_vs_fact",
+       "name_tag",
+       "number_morph",
+       "parallax_photo",
+       "percentage_ring",
+       "podcast_question",
+       "pull_quote",
+       "punch_in",
+       "question_hook",
+       "quote_card",
+       "quote_cinematic",
+       "quote_highlight",
+       "split_compare",
+       "split_screen",
+       "stat_bars",
+       "stat_counter",
+       "study_card",
+       "three_cards",
+       "timeline_track",
+       "title_card",
+       "top_countdown",
+       "true_false",
+       "two_source_compare",
+       "versus_split",
+       "viral_podcast",
+       "waffle_chart",
+       "zoom_to_detail",
+       "annotate",
+       "asch",
+       "bad-vs-good",
+       "bar_reveal",
+       "big-number",
+       "big-picture",
+       "big_picture",
+       "big_quote",
+       "big_stat",
+       "bullets",
+       "but-wait",
+       "callout",
+       "captions_big",
+       "cards",
+       "chapter-card",
+       "chapter-map",
+       "chapter-title",
+       "chapter_opener",
+       "chapters_overview",
+       "chart_reveal",
+       "checklist-reveal",
+       "circle_highlight",
+       "citation-bar",
+       "cliffhanger",
+       "countdown_list",
+       "counter",
+       "definition",
+       "dictionary",
+       "dont_do_this",
+       "editorial-quote",
+       "end-screen",
+       "endscreen",
+       "evidence-doc",
+       "evidence-split",
+       "fact-check",
+       "glossary",
+       "group-chat",
+       "guess-vs-reality",
+       "head_to_head",
+       "history_track",
+       "hook-title",
+       "horizontal-bars",
+       "image-text",
+       "impact-card",
+       "ken_burns",
+       "kinetic",
+       "kinetic-text",
+       "kinetic_typography",
+       "line-test",
+       "line_reveal",
+       "list",
+       "location",
+       "lower-third",
+       "lower-third-v2",
+       "map-pin",
+       "marker_quote",
+       "markup_text",
+       "meanwhile",
+       "messages-thread",
+       "mistake-vs-correct",
+       "montage-sequence",
+       "myth-vs-fact",
+       "myth_or_fact",
+       "name_super",
+       "nametag",
+       "number-morph",
+       "odometer",
+       "original-vs-replication",
+       "panels",
+       "paper-card",
+       "parallax",
+       "pattern_interrupt",
+       "percent-ring",
+       "photo_2_5d",
+       "photo_callout",
+       "place_card",
+       "podcast-question",
+       "poll",
+       "progress",
+       "progress_bar",
+       "punch-in",
+       "qa",
+       "question",
+       "quiz_hook",
+       "quote-card",
+       "quote-highlight",
+       "quote_v2",
+       "ranking",
+       "recap",
+       "recap_stack",
+       "research-card",
+       "research-sheet",
+       "roadmap",
+       "sequence",
+       "split-compare",
+       "split-screen",
+       "stat-bars",
+       "stat-counter",
+       "study-card",
+       "table_of_contents",
+       "thesis-card",
+       "three-cards",
+       "timeline-track",
+       "timeline_v2",
+       "title-card",
+       "toc",
+       "top_n",
+       "true-false",
+       "truefalse",
+       "two-source-compare",
+       "versus",
+       "viral-podcast",
+       "vs",
+       "vs-card",
+       "waffle",
+       "word_by_word",
+       "wrong_right",
+       "you_are_here",
+       "youtube-viral",
+       "youtuber-beat",
+       "zoom-to-detail"
+      ]
+     },
+     "say": {
+      "type": "string",
+      "minLength": 1
+     },
+     "act": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "chapter_title": {
+      "type": "string"
+     },
+     "cine_slam": {
+      "type": [
+       "array",
+       "object",
+       "string"
+      ],
+      "description": "[{word, text, size, hold, color: white}] — a SPOKEN word slams full-frame (zoom punch + boom). word must be in say. ≤3 per beat, about one every 20–40 s."
+     },
+     "cine_tease": {
+      "type": "string",
+      "description": "A phrase copied exactly from say, pinned as a red YouTube-style tag (the question / twist)."
+     },
+     "cine_tease_pos": {
+      "enum": [
+       "top-right",
+       "top-right-low",
+       "top-left",
+       "bottom-right"
+      ],
+      "description": "where the tease tag sits (avoid a top title)"
+     },
+     "cine_freeze": {
+      "type": [
+       "object",
+       "string",
+       "boolean"
+      ],
+      "description": "{word, text: 'WAIT.', hold: 1.4} — 'but wait' record-scratch freeze-frame on a spoken word. ≤2 per video."
+     },
+     "cine_subscribe": {
+      "type": [
+       "object",
+       "string",
+       "boolean"
+      ],
+      "description": "{word, text: SUBSCRIBE} — subscribe/like reminder chip. Exactly once, 30–50% into the video."
+     },
+     "cine_transition": {
+      "enum": [
+       "cut",
+       "match",
+       "whip",
+       "zoom",
+       "mask",
+       "leak",
+       "burn",
+       "glitch",
+       "carry",
+       "dim",
+       "flash",
+       "blur",
+       "ink",
+       "push",
+       "wipe",
+       "punch"
+      ],
+      "description": "force the cut into this beat (default: chosen by the engine from the v2 pool, deterministic). cut = hard cut after a (pause); match = morph/match cut on the same photo; whip = whip pan; zoom = zoom-through; mask = shape wipe; leak = light leak; burn = film burn (chapter change, automatic); glitch = RGB glitch (data, rare); carry = a shared word flies across; dim = fade through black; flash = white flash cut; blur = cross-blur dissolve; ink = organic ink/mask reveal; push = slide push; wipe = edge-bar wipe; punch = zoom-punch hard cut (impact)"
+     },
+     "cine_camera": {
+      "enum": [
+       "push-in",
+       "pull-back",
+       "track",
+       "crane",
+       "dutch",
+       "lock"
+      ],
+      "description": "camera move"
+     },
+     "cine_letterbox": {
+      "type": "boolean",
+      "description": "cinema bars for a dramatic beat"
+     },
+     "shot": {
+      "type": [
+       "object",
+       "string",
+       "boolean"
+      ],
+      "description": "{from:{x,y,z}, to:{x,y,z}, ease: whip} — camera path inside one photo (1 ≤ z ≤ 2.5); chain beats with continues: true for one continuous scene"
+     },
+     "continues": {
+      "type": "boolean",
+      "description": "this beat continues the previous one (same scene / same graphic)"
+     },
+     "sfx": {
+      "type": [
+       "array",
+       "object",
+       "string"
+      ],
+      "description": "[{type, word | t, label}] sound cues on spoken words"
+     },
+     "source": {
+      "type": "string",
+      "description": "citation for any fact on screen"
+     },
+     "align": {
+      "enum": [
+       "start",
+       "center"
+      ],
+      "description": "kinetic_text alignment"
+     },
+     "duration": {
+      "type": "number",
+      "description": "seconds (default from narration length)"
+     },
+     "retention": {
+      "type": "string",
+      "description": "Optional tag naming the storytelling device this beat carries (payoff-promise, open-loop, re-hook, callback, last-tip-tease, payoff, comment-question, silence …). Not shown on screen; `khordegir lint` uses it for the retention checks."
+     }
+    },
+    "allOf": [
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "annotate_text",
+          "annotate",
+          "markup_text",
+          "circle_highlight"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "text",
+        "marks"
+       ],
+       "properties": {
+        "text": {
+         "description": "the sentence / quote"
+        },
+        "marks": {
+         "type": "array",
+         "maxItems": 6,
+         "description": "marks [{phrase, kind: circle|highlight|underline|strike|box|arrow, at, note}]"
+        },
+        "eyebrow": {},
+        "title": {},
+        "image": {
+         "description": "dim background photo"
+        },
+        "paper": {
+         "enum": [
+          "dark",
+          "light"
+         ]
+        },
+        "source": {}
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "asch_lines",
+          "asch",
+          "line-test"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "mode"
+       ],
+       "properties": {
+        "mode": {
+         "description": "mode (test|baseline|group|answers|people|bars)"
+        },
+        "eyebrow": {},
+        "title": {},
+        "question": {},
+        "value": {
+         "description": "number"
+        },
+        "label": {},
+        "caption": {},
+        "not_label": {
+         "description": "what it does NOT mean"
+        },
+        "groups": {
+         "type": "array",
+         "description": "people groups"
+        },
+        "bars": {
+         "type": "array"
+        },
+        "show": {
+         "description": "bars visible at start"
+        },
+        "source": {},
+        "question_word": {},
+        "reveal_at": {},
+        "prefix": {},
+        "suffix": {},
+        "value_word": {},
+        "people": {},
+        "real_index": {},
+        "answer": {},
+        "answers_word": {},
+        "step": {},
+        "filled": {},
+        "not_word": {},
+        "figures": {},
+        "limit": {},
+        "max": {},
+        "decimals": {},
+        "guess_hold": {
+         "description": "seconds of 'pause & guess' countdown before the reveal (test mode)"
+        },
+        "guess_prompt": {
+         "description": "on-screen guess prompt"
+        },
+        "guess_cta": {
+         "description": "comment call-to-action chip"
+        },
+        "plateau_label": {
+         "description": "plateau note over the bars (bars mode, e.g. 'After three: very little more')"
+        },
+        "plateau_at": {
+         "description": "narration word when the plateau note fades in (bars mode; default: visible from the start)"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "bad_vs_good",
+          "dont_do_this",
+          "bad-vs-good",
+          "wrong_right"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "bad",
+        "good"
+       ],
+       "properties": {
+        "bad": {
+         "description": "the wrong idea (quote or claim)"
+        },
+        "good": {
+         "description": "the right idea"
+        },
+        "bad_label": {},
+        "good_label": {},
+        "title": {},
+        "eyebrow": {},
+        "image": {
+         "description": "dim background photo"
+        },
+        "bad_at": {},
+        "good_at": {},
+        "source": {}
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "big_number",
+          "big-number",
+          "counter"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "number"
+       ],
+       "properties": {
+        "number": {},
+        "prefix": {},
+        "suffix": {},
+        "from": {
+         "type": [
+          "number",
+          "string"
+         ]
+        },
+        "color": {
+         "enum": [
+          "accent",
+          "danger",
+          "text"
+         ]
+        },
+        "eyebrow": {},
+        "caption": {},
+        "detail": {},
+        "image": {},
+        "motion": {
+         "enum": [
+          "breathe",
+          "zoom-out",
+          "pan-left",
+          "pan-right",
+          "none"
+         ]
+        },
+        "preset": {
+         "enum": [
+          "auto",
+          "random",
+          "slam-count",
+          "halo-pulse",
+          "bar-meter",
+          "dual-split",
+          "kinetic-stat",
+          "minimal-count"
+         ]
+        },
+        "transition": {
+         "enum": [
+          "auto",
+          "random",
+          "soft-fade",
+          "curtain-rtl",
+          "accent-slash",
+          "iris-rise",
+          "split-curtain",
+          "diagonal-wipe",
+          "zoom-iris",
+          "shutter-bars"
+         ]
+        },
+        "seed": {
+         "type": [
+          "number",
+          "string"
+         ]
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "bullet_list",
+          "list",
+          "bullets"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "items"
+       ],
+       "properties": {
+        "eyebrow": {},
+        "title": {},
+        "items": {
+         "type": "array"
+        },
+        "image": {},
+        "image_caption": {},
+        "numbered": {
+         "enum": [
+          "true",
+          "false"
+         ]
+        },
+        "columns": {
+         "enum": [
+          "1",
+          "2"
+         ]
+        },
+        "preset": {
+         "enum": [
+          "auto",
+          "random",
+          "stagger-cards",
+          "cascade-rows",
+          "timeline-rail",
+          "pill-grid",
+          "spotlight-focus",
+          "minimal-clean"
+         ]
+        },
+        "transition": {
+         "enum": [
+          "auto",
+          "random",
+          "soft-fade",
+          "curtain-rtl",
+          "accent-slash",
+          "iris-rise",
+          "split-curtain",
+          "diagonal-wipe",
+          "zoom-iris",
+          "shutter-bars"
+         ]
+        },
+        "seed": {
+         "type": [
+          "number",
+          "string"
+         ]
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "but_wait",
+          "but-wait",
+          "cliffhanger",
+          "pattern_interrupt"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "sub"
+       ],
+       "properties": {
+        "sub": {
+         "description": "the twist / question"
+        },
+        "text": {},
+        "image": {
+         "description": "frozen frame (reuse the previous beat's photo)"
+        },
+        "at": {
+         "description": "word of say for the slam"
+        },
+        "style": {
+         "enum": [
+          "glitch",
+          "scratch"
+         ]
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "chapter_card",
+          "chapter-card"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [],
+       "properties": {
+        "prefix": {
+         "description": "Label before the number (CHAPTER / FORCE / PART)"
+        },
+        "number": {},
+        "title": {},
+        "subtitle": {},
+        "timestamp": {}
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "chapter_map",
+          "roadmap",
+          "chapter-map",
+          "big_picture",
+          "big-picture"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [],
+       "properties": {
+        "mode": {
+         "enum": [
+          "overview",
+          "enter",
+          "complete"
+         ],
+         "description": "overview | enter | complete"
+        },
+        "current": {
+         "type": [
+          "number",
+          "string"
+         ],
+         "minimum": 1,
+         "maximum": 9,
+         "description": "chapter number to enter (1-based)"
+        },
+        "chapters": {
+         "type": "array",
+         "description": "[{title, short, image, subtitle}] — default: the deck's chapter_title values in order"
+        },
+        "prefix": {
+         "description": "label before the number (CHAPTER / FORCE / PART)"
+        },
+        "number": {
+         "description": "number shown on the title card (default = current)"
+        },
+        "title": {
+         "description": "entered chapter title (default chapters[current].title)"
+        },
+        "subtitle": {
+         "description": "one short line under the title"
+        },
+        "image": {
+         "description": "background photo of the entered title card"
+        },
+        "reveal_words": {
+         "type": "array",
+         "description": "overview: one narration word per chapter that pops its node"
+        },
+        "fly_at": {
+         "description": "word (or seconds) when the camera flies into the chapter"
+        },
+        "next": {
+         "description": "complete: title of the next episode (ghost node)"
+        },
+        "eyebrow": {},
+        "caption": {},
+        "caption_at": {}
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "chapter_overview",
+          "toc",
+          "table_of_contents",
+          "chapters_overview"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [],
+       "properties": {
+        "mode": {
+         "enum": [
+          "overview",
+          "active",
+          "complete"
+         ]
+        },
+        "current": {
+         "type": [
+          "number",
+          "string"
+         ],
+         "minimum": 0,
+         "maximum": 8,
+         "description": "current chapter (1-based)"
+        },
+        "chapters": {
+         "type": "array",
+         "maxItems": 8,
+         "description": "chapters [{title, short, image}] (default: the deck's chapters)"
+        },
+        "title": {},
+        "eyebrow": {},
+        "image": {
+         "description": "side photo (when chapters have no image)"
+        },
+        "reveal_words": {
+         "type": "array",
+         "description": "words of say that reveal each row"
+        },
+        "current_at": {
+         "description": "word of say that moves the highlight"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "chapter_progress",
+          "progress",
+          "you_are_here",
+          "progress_bar"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "current"
+       ],
+       "properties": {
+        "current": {
+         "type": [
+          "number",
+          "string"
+         ],
+         "minimum": 1,
+         "maximum": 8,
+         "description": "current chapter (1-based)"
+        },
+        "chapters": {
+         "type": "array",
+         "maxItems": 8,
+         "description": "chapters (default: the deck's chapters)"
+        },
+        "progress": {
+         "type": [
+          "number",
+          "string"
+         ],
+         "minimum": 0,
+         "maximum": 100,
+         "description": "progress % (default: middle of the current chapter)"
+        },
+        "title": {
+         "description": "title (default: current chapter title)"
+        },
+        "label": {},
+        "image": {
+         "description": "blurred background photo"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "chapter_title",
+          "chapter-title",
+          "chapter_opener"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "number",
+        "title"
+       ],
+       "properties": {
+        "number": {
+         "type": [
+          "number",
+          "string"
+         ],
+         "minimum": 1,
+         "maximum": 20,
+         "description": "chapter number"
+        },
+        "title": {
+         "description": "chapter title"
+        },
+        "kicker": {},
+        "subtitle": {},
+        "image": {
+         "description": "background photo"
+        },
+        "total": {
+         "type": [
+          "number",
+          "string"
+         ],
+         "minimum": 1,
+         "maximum": 20,
+         "description": "number of chapters (default: deck)"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "checklist_reveal",
+          "recap_stack",
+          "checklist-reveal",
+          "recap"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "items"
+       ],
+       "properties": {
+        "items": {
+         "type": "array",
+         "maxItems": 5,
+         "description": "[{text, at, tone yes|no|todo}] or 'text|word' (2–5 items)"
+        },
+        "title": {},
+        "eyebrow": {},
+        "image": {},
+        "question": {
+         "description": "closing line — a phrase of the narration"
+        },
+        "question_at": {},
+        "source": {}
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "data_reveal",
+          "chart_reveal",
+          "bar_reveal",
+          "line_reveal"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "labels",
+        "values"
+       ],
+       "properties": {
+        "kind": {
+         "enum": [
+          "bar",
+          "line"
+         ],
+         "description": "chart"
+        },
+        "labels": {
+         "type": "array",
+         "maxItems": 12,
+         "description": "category labels"
+        },
+        "values": {
+         "type": "array",
+         "maxItems": 12,
+         "description": "values (same order)"
+        },
+        "unit": {
+         "description": "unit suffix (%, M, ×)"
+        },
+        "title": {},
+        "eyebrow": {},
+        "highlight": {
+         "type": [
+          "number",
+          "string"
+         ],
+         "minimum": 0,
+         "maximum": 12,
+         "description": "highlighted category (1-based)"
+        },
+        "note_text": {
+         "description": "callout text on the highlighted point"
+        },
+        "note_at": {
+         "description": "word of say for the callout"
+        },
+        "max": {
+         "type": [
+          "number",
+          "string"
+         ],
+         "description": "axis maximum"
+        },
+        "decimals": {
+         "type": [
+          "number",
+          "string"
+         ],
+         "minimum": 0,
+         "maximum": 3
+        },
+        "source": {}
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "define_term",
+          "definition",
+          "dictionary",
+          "glossary"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "term",
+        "definition"
+       ],
+       "properties": {
+        "term": {
+         "description": "the term"
+        },
+        "definition": {
+         "description": "definition (mark the key words with *stars*)"
+        },
+        "phonetic": {
+         "description": "pronunciation (/ˈfɒnɪk/)"
+        },
+        "pos": {
+         "description": "part of speech chip"
+        },
+        "example": {
+         "description": "example sentence"
+        },
+        "paper": {
+         "enum": [
+          "light",
+          "dark"
+         ]
+        },
+        "image": {
+         "description": "polaroid photo"
+        },
+        "eyebrow": {},
+        "highlight_at": {
+         "description": "word of say that starts the marker"
+        },
+        "source": {}
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "end_screen",
+          "end-screen",
+          "endscreen"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "question"
+       ],
+       "properties": {
+        "question": {},
+        "eyebrow": {},
+        "videos": {
+         "type": "array",
+         "maxItems": 2,
+         "description": "[{title, image, label}] max 2"
+        },
+        "subscribe": {},
+        "image": {}
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "evidence_doc",
+          "evidence-doc",
+          "research-sheet"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "sentence",
+        "stat"
+       ],
+       "properties": {
+        "paper_label": {
+         "description": "journal line"
+        },
+        "paper_title": {
+         "description": "paper title"
+        },
+        "paper_authors": {
+         "description": "authors"
+        },
+        "sentence": {
+         "description": "highlighted summary (*bold*)"
+        },
+        "eyebrow": {},
+        "stat": {
+         "description": "stat (e.g. 77%)"
+        },
+        "label": {
+         "description": "stat label"
+        },
+        "caveat_value": {
+         "description": "caveat number (e.g. 51)"
+        },
+        "caveat": {
+         "description": "caveat text"
+        },
+        "takeaway": {},
+        "source": {},
+        "stat_word": {},
+        "caveat_word": {},
+        "color": {}
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "evidence_split",
+          "evidence-split",
+          "original-vs-replication"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [],
+       "properties": {
+        "phase": {
+         "description": "phase (verdict|why)"
+        },
+        "title": {},
+        "left_kicker": {
+         "description": "left kicker"
+        },
+        "left_headline": {
+         "description": "left headline"
+        },
+        "left_authors": {
+         "description": "left authors"
+        },
+        "left_finding": {
+         "description": "left finding"
+        },
+        "left_stamp": {
+         "description": "left stamp"
+        },
+        "right_kicker": {
+         "description": "right kicker"
+        },
+        "right_headline": {
+         "description": "right headline"
+        },
+        "right_authors": {
+         "description": "right authors"
+        },
+        "right_finding": {
+         "description": "right finding"
+        },
+        "right_stamp": {
+         "description": "right stamp"
+        },
+        "differences": {
+         "type": "array",
+         "description": "differences (one per line)"
+        },
+        "caution": {
+         "description": "caution line"
+        },
+        "source": {},
+        "left_stamp_word": {},
+        "right_word": {},
+        "right_stamp_word": {},
+        "caution_word": {}
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "fact_check",
+          "fact-check"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "claim"
+       ],
+       "properties": {
+        "eyebrow": {},
+        "claim": {},
+        "claim_label": {
+         "description": "Claim label"
+        },
+        "verdict": {
+         "enum": [
+          "false",
+          "true",
+          "misleading",
+          "mixed",
+          "unverified"
+         ]
+        },
+        "verdict_label": {},
+        "evidence": {},
+        "evidence_label": {
+         "description": "Evidence label"
+        },
+        "source": {},
+        "preset": {
+         "enum": [
+          "auto",
+          "random",
+          "verdict-stamp",
+          "evidence-split",
+          "editorial-audit",
+          "minimal-check"
+         ]
+        },
+        "transition": {
+         "enum": [
+          "auto",
+          "curtain-rtl",
+          "paper-tear",
+          "soft-fade"
+         ]
+        },
+        "seed": {
+         "type": [
+          "number",
+          "string"
+         ]
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "group_chat",
+          "group-chat",
+          "messages-thread"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "title",
+        "messages"
+       ],
+       "properties": {
+        "title": {
+         "description": "group name"
+        },
+        "members": {
+         "description": "members line"
+        },
+        "messages": {
+         "type": "array",
+         "description": "messages (Name: text | me: text)"
+        },
+        "prior": {
+         "description": "messages already shown (continuation)"
+        },
+        "caption": {
+         "description": "big side caption"
+        },
+        "side": {
+         "description": "caption side (left|right)"
+        },
+        "silence": {
+         "description": "silence marker text"
+        },
+        "tag": {
+         "description": "corner tag (e.g. ILLUSTRATION)"
+        },
+        "avatar": {},
+        "silence_at": {},
+        "caption_at": {}
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "hook_title",
+          "hook-title"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "title"
+       ],
+       "properties": {
+        "kicker": {},
+        "title": {},
+        "accent_line": {},
+        "subtext": {},
+        "stat": {},
+        "preset": {
+         "enum": [
+          "auto",
+          "random",
+          "punch-hook",
+          "split-slam",
+          "vertical-viral",
+          "minimal-hook"
+         ]
+        },
+        "transition": {
+         "enum": [
+          "auto",
+          "whip-pan-up",
+          "zoom-through-in",
+          "film-flash",
+          "soft-fade"
+         ]
+        },
+        "seed": {
+         "type": [
+          "number",
+          "string"
+         ]
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "image_text",
+          "image-text"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "image"
+       ],
+       "properties": {
+        "image": {},
+        "eyebrow": {},
+        "title": {},
+        "text": {},
+        "points": {
+         "type": "array"
+        },
+        "motion": {
+         "enum": [
+          "breathe",
+          "zoom-out",
+          "pan-left",
+          "pan-right",
+          "none"
+         ]
+        },
+        "fit": {
+         "enum": [
+          "cover",
+          "contain"
+         ]
+        },
+        "shape": {
+         "enum": [
+          "portrait",
+          "landscape"
+         ]
+        },
+        "preset": {
+         "enum": [
+          "auto",
+          "random",
+          "editorial-split",
+          "kenburns-drift",
+          "card-float",
+          "frame-mask",
+          "accent-bar",
+          "cinema-wide"
+         ]
+        },
+        "transition": {
+         "enum": [
+          "auto",
+          "random",
+          "soft-fade",
+          "curtain-rtl",
+          "accent-slash",
+          "iris-rise",
+          "split-curtain",
+          "diagonal-wipe",
+          "zoom-iris",
+          "shutter-bars"
+         ]
+        },
+        "seed": {
+         "type": [
+          "number",
+          "string"
+         ]
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "kinetic_text",
+          "kinetic-text",
+          "kinetic"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "text"
+       ],
+       "properties": {
+        "eyebrow": {},
+        "text": {},
+        "subtext": {},
+        "image": {},
+        "image_caption": {},
+        "align": {
+         "enum": [
+          "center",
+          "start"
+         ]
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "kinetic_words",
+          "kinetic_typography",
+          "word_by_word",
+          "captions_big"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "text"
+       ],
+       "properties": {
+        "text": {
+         "description": "the line(s) — split lines with ' / '; mark emphasis with *stars*"
+        },
+        "image": {
+         "description": "background photo"
+        },
+        "style": {
+         "enum": [
+          "stack",
+          "replace"
+         ]
+        },
+        "size": {
+         "type": [
+          "number",
+          "string"
+         ],
+         "minimum": 60,
+         "maximum": 170,
+         "description": "font size px (60–170)"
+        },
+        "color": {
+         "enum": [
+          "text",
+          "accent"
+         ],
+         "description": "text color"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "lower_third",
+          "lower-third",
+          "citation-bar"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "name"
+       ],
+       "properties": {
+        "tag": {},
+        "name": {},
+        "role": {}
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "map_pin",
+          "location",
+          "map-pin",
+          "place_card"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "place"
+       ],
+       "properties": {
+        "place": {
+         "description": "place name"
+        },
+        "region": {
+         "description": "country / region"
+        },
+        "fact": {
+         "description": "one fact"
+        },
+        "lat": {
+         "type": [
+          "number",
+          "string"
+         ],
+         "minimum": -85,
+         "maximum": 85,
+         "description": "latitude (approximate on the bundled map)"
+        },
+        "lon": {
+         "type": [
+          "number",
+          "string"
+         ],
+         "minimum": -180,
+         "maximum": 180,
+         "description": "longitude"
+        },
+        "x": {
+         "type": [
+          "number",
+          "string"
+         ],
+         "minimum": 0,
+         "maximum": 100,
+         "description": "pin x in % of the map image (exact)"
+        },
+        "y": {
+         "type": [
+          "number",
+          "string"
+         ],
+         "minimum": 0,
+         "maximum": 100,
+         "description": "pin y in % of the map image (exact)"
+        },
+        "zoom": {
+         "type": [
+          "number",
+          "string"
+         ],
+         "minimum": 1,
+         "maximum": 4,
+         "description": "zoom (1–4)"
+        },
+        "image": {
+         "description": "round photo of the place"
+        },
+        "map": {
+         "description": "map image (default: bundled dark world map)"
+        },
+        "eyebrow": {},
+        "pin_at": {
+         "description": "word of say that drops the pin"
+        },
+        "source": {}
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "mistake_vs_correct",
+          "mistake-vs-correct"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "title",
+        "wrong_text",
+        "right_text"
+       ],
+       "properties": {
+        "eyebrow": {},
+        "title": {},
+        "wrong_label": {},
+        "wrong_text": {},
+        "right_label": {},
+        "right_text": {},
+        "tip": {},
+        "preset": {
+         "enum": [
+          "auto",
+          "random",
+          "cross-to-check",
+          "split-fix",
+          "coach-callout",
+          "minimal-fix"
+         ]
+        },
+        "transition": {
+         "enum": [
+          "auto",
+          "push-left",
+          "split-curtain",
+          "soft-fade"
+         ]
+        },
+        "seed": {
+         "type": [
+          "number",
+          "string"
+         ]
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "montage",
+          "sequence",
+          "montage-sequence"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "panels"
+       ],
+       "properties": {
+        "panels": {
+         "type": "array",
+         "description": "panels [{photo, text, kicker, at, stat, kind, echoes, reply, collapse_at}]"
+        },
+        "eyebrow": {},
+        "source": {
+         "description": "source line"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "myth_vs_fact",
+          "myth-vs-fact"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "title",
+        "myth_text",
+        "fact_text"
+       ],
+       "properties": {
+        "eyebrow": {},
+        "title": {},
+        "myth_label": {},
+        "myth_text": {},
+        "a_image": {},
+        "fact_label": {},
+        "fact_text": {},
+        "b_image": {},
+        "highlight_phrase": {},
+        "verdict": {},
+        "source": {}
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "name_tag",
+          "lower-third-v2",
+          "nametag",
+          "name_super"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "name",
+        "image"
+       ],
+       "properties": {
+        "name": {},
+        "role": {
+         "description": "role / affiliation"
+        },
+        "badge": {
+         "description": "badge chip (e.g. 'researcher')"
+        },
+        "image": {
+         "description": "full-frame photo"
+        },
+        "side": {
+         "enum": [
+          "start",
+          "end"
+         ]
+        },
+        "at": {
+         "description": "word of say that brings the tag in"
+        },
+        "source": {}
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "number_morph",
+          "number-morph",
+          "guess-vs-reality"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "from_value",
+        "to_value"
+       ],
+       "properties": {
+        "phase": {
+         "description": "phase (guess|reality|compare)"
+        },
+        "from_value": {
+         "description": "first number"
+        },
+        "to_value": {
+         "description": "second number"
+        },
+        "from_label": {
+         "description": "label of first"
+        },
+        "to_label": {
+         "description": "label of second"
+        },
+        "caption": {
+         "description": "caption under first"
+        },
+        "to_caption": {
+         "description": "caption under second"
+        },
+        "ratio": {
+         "description": "ratio hero (e.g. ≈3×)"
+        },
+        "ratio_label": {
+         "description": "ratio caption"
+        },
+        "source": {},
+        "compare_word": {}
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "parallax_photo",
+          "parallax",
+          "ken_burns",
+          "photo_2_5d"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "image"
+       ],
+       "properties": {
+        "image": {
+         "description": "photo"
+        },
+        "fg_image": {
+         "description": "subject cut-out PNG (optional)"
+        },
+        "focus": {
+         "description": "subject centre {x, y} in % of the photo"
+        },
+        "title": {},
+        "subtitle": {},
+        "eyebrow": {},
+        "move": {
+         "enum": [
+          "push",
+          "pull",
+          "pan",
+          "rise"
+         ],
+         "description": "camera move"
+        },
+        "depth": {
+         "type": [
+          "number",
+          "string"
+         ],
+         "minimum": 0,
+         "maximum": 1,
+         "description": "depth strength 0–1"
+        },
+        "text_position": {
+         "enum": [
+          "lower",
+          "upper"
+         ],
+         "description": "text position"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "percentage_ring",
+          "percent-ring"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "title",
+        "rings"
+       ],
+       "properties": {
+        "eyebrow": {},
+        "title": {},
+        "rings": {
+         "type": "array"
+        },
+        "note": {},
+        "source": {}
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "podcast_question",
+          "podcast-question",
+          "qa"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "title"
+       ],
+       "properties": {
+        "badge": {},
+        "author": {},
+        "title": {},
+        "items": {
+         "type": "array"
+        },
+        "image": {},
+        "image_caption": {},
+        "preset": {
+         "enum": [
+          "auto",
+          "random",
+          "kinetic-words",
+          "spotlight",
+          "glitch-pop"
+         ]
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "pull_quote",
+          "editorial-quote"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "quote"
+       ],
+       "properties": {
+        "eyebrow": {},
+        "quote": {},
+        "speaker": {},
+        "role": {}
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "punch_in",
+          "punch-in",
+          "impact-card"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "text"
+       ],
+       "properties": {
+        "eyebrow": {},
+        "text": {},
+        "caption": {},
+        "tone": {
+         "enum": [
+          "accent",
+          "danger",
+          "good"
+         ]
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "question_hook",
+          "poll",
+          "question",
+          "quiz_hook"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "question"
+       ],
+       "properties": {
+        "question": {
+         "description": "the question"
+        },
+        "options": {
+         "type": "array",
+         "maxItems": 4,
+         "description": "answer options (≤4)"
+        },
+        "answer": {
+         "type": [
+          "number",
+          "string"
+         ],
+         "minimum": 0,
+         "maximum": 4,
+         "description": "right option (1-based; empty = poll / open question)"
+        },
+        "results": {
+         "type": "array",
+         "maxItems": 4,
+         "description": "poll percentages, one per option"
+        },
+        "eyebrow": {},
+        "guess_seconds": {
+         "type": [
+          "number",
+          "string"
+         ],
+         "minimum": 0,
+         "maximum": 6,
+         "description": "thinking time (s)"
+        },
+        "reveal_at": {
+         "description": "word of say that reveals the answer"
+        },
+        "cta": {
+         "description": "call to action chip"
+        },
+        "image": {
+         "description": "dim background photo"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "quote_card",
+          "quote-card",
+          "thesis-card"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "quote"
+       ],
+       "properties": {
+        "eyebrow": {},
+        "quote": {},
+        "author": {},
+        "role": {},
+        "image": {},
+        "image_caption": {},
+        "tone": {
+         "enum": [
+          "accent",
+          "danger",
+          "good"
+         ]
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "quote_cinematic",
+          "quote_v2",
+          "big_quote"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "quote",
+        "author"
+       ],
+       "properties": {
+        "quote": {
+         "description": "the quote (real, attributable)"
+        },
+        "author": {},
+        "role": {},
+        "year": {},
+        "image": {
+         "description": "portrait photo"
+        },
+        "source": {}
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "quote_highlight",
+          "marker_quote",
+          "quote-highlight"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "quote"
+       ],
+       "properties": {
+        "quote": {
+         "description": "the quote; *stars* = highlighted words"
+        },
+        "highlights": {
+         "type": "array",
+         "description": "extra words to highlight"
+        },
+        "speaker": {},
+        "role": {},
+        "eyebrow": {},
+        "image": {},
+        "paper": {
+         "type": "boolean"
+        },
+        "source": {}
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "split_compare",
+          "split-compare",
+          "vs-card"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "title",
+        "a_title",
+        "b_title"
+       ],
+       "properties": {
+        "eyebrow": {},
+        "title": {},
+        "a_icon": {},
+        "a_image": {},
+        "a_title": {},
+        "a_body": {},
+        "a_tone": {
+         "enum": [
+          "accent",
+          "danger",
+          "muted"
+         ]
+        },
+        "b_icon": {},
+        "b_image": {},
+        "b_title": {},
+        "b_body": {},
+        "b_tone": {
+         "enum": [
+          "accent",
+          "danger",
+          "muted"
+         ]
+        },
+        "verdict": {}
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "split_screen",
+          "split-screen",
+          "panels",
+          "meanwhile"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "panels"
+       ],
+       "properties": {
+        "panels": {
+         "type": "array",
+         "maxItems": 4,
+         "description": "panels [{image, label, sub, at}]"
+        },
+        "title": {
+         "description": "title chip"
+        },
+        "focus": {
+         "type": [
+          "number",
+          "string"
+         ],
+         "minimum": 0,
+         "maximum": 4,
+         "description": "panel to keep bright at the end (1-based)"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "stat_bars",
+          "stat-bars",
+          "horizontal-bars"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "title",
+        "items"
+       ],
+       "properties": {
+        "eyebrow": {},
+        "title": {},
+        "items": {},
+        "highlight": {},
+        "max": {
+         "type": [
+          "number",
+          "string"
+         ]
+        },
+        "suffix": {},
+        "decimals": {
+         "type": [
+          "number",
+          "string"
+         ]
+        },
+        "unit": {},
+        "image": {},
+        "image_caption": {}
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "stat_counter",
+          "odometer",
+          "stat-counter",
+          "big_stat"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "value",
+        "label"
+       ],
+       "properties": {
+        "value": {
+         "description": "the number"
+        },
+        "label": {
+         "description": "what it counts (one line)"
+        },
+        "prefix": {
+         "description": "prefix ($, +, ≈)"
+        },
+        "suffix": {
+         "description": "suffix (%, ×, M)"
+        },
+        "decimals": {
+         "type": [
+          "number",
+          "string"
+         ],
+         "minimum": 0,
+         "maximum": 3
+        },
+        "eyebrow": {},
+        "context": {
+         "description": "context line"
+        },
+        "compare_value": {
+         "description": "comparison value"
+        },
+        "compare_label": {
+         "description": "comparison label"
+        },
+        "value_label": {
+         "description": "label of the main bar"
+        },
+        "color": {
+         "enum": [
+          "accent",
+          "danger",
+          "good"
+         ]
+        },
+        "image": {
+         "description": "dim background photo"
+        },
+        "count_at": {
+         "description": "word of say that starts the count"
+        },
+        "source": {}
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "study_card",
+          "study-card",
+          "research-card",
+          "paper-card"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "authors",
+        "finding"
+       ],
+       "properties": {
+        "eyebrow": {},
+        "sample": {},
+        "authors": {},
+        "journal": {},
+        "finding": {},
+        "stats": {},
+        "caveat": {},
+        "image": {},
+        "image_caption": {}
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "three_cards",
+          "three-cards",
+          "cards"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [],
+       "properties": {
+        "title": {},
+        "image": {},
+        "cards": {
+         "type": "array"
+        },
+        "preset": {
+         "enum": [
+          "auto",
+          "random",
+          "trio-cascade",
+          "elastic-fan",
+          "spotlight-cards",
+          "floating-trio",
+          "sweep-grid",
+          "minimal-cards"
+         ]
+        },
+        "transition": {
+         "enum": [
+          "auto",
+          "random",
+          "soft-fade",
+          "curtain-rtl",
+          "accent-slash",
+          "iris-rise",
+          "split-curtain",
+          "diagonal-wipe",
+          "zoom-iris",
+          "shutter-bars"
+         ]
+        },
+        "seed": {
+         "type": [
+          "number",
+          "string"
+         ]
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "timeline_track",
+          "timeline-track",
+          "timeline_v2",
+          "history_track"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "events"
+       ],
+       "properties": {
+        "events": {
+         "type": "array",
+         "maxItems": 10,
+         "description": "events [{date, title, text, image, at}]"
+        },
+        "title": {},
+        "eyebrow": {},
+        "current": {
+         "type": [
+          "number",
+          "string"
+         ],
+         "minimum": 0,
+         "maximum": 10,
+         "description": "highlighted event (1-based)"
+        },
+        "overview": {
+         "enum": [
+          "false",
+          "true"
+         ],
+         "description": "pull back to the whole track at the end"
+        },
+        "source": {}
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "title_card",
+          "title-card"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "title"
+       ],
+       "properties": {
+        "eyebrow": {},
+        "title": {},
+        "subtitle": {},
+        "image": {},
+        "dim": {
+         "type": [
+          "number",
+          "string"
+         ]
+        },
+        "align": {
+         "enum": [
+          "bottom",
+          "center"
+         ]
+        },
+        "preset": {
+         "enum": [
+          "auto",
+          "random",
+          "kinetic-hero",
+          "spotlight",
+          "curtain-editorial",
+          "split-contrast",
+          "minimal-type",
+          "glitch-pop"
+         ]
+        },
+        "transition": {
+         "enum": [
+          "auto",
+          "random",
+          "soft-fade",
+          "curtain-rtl",
+          "accent-slash",
+          "iris-rise",
+          "split-curtain",
+          "diagonal-wipe",
+          "zoom-iris",
+          "shutter-bars"
+         ]
+        },
+        "seed": {
+         "type": [
+          "number",
+          "string"
+         ]
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "top_countdown",
+          "top_n",
+          "ranking",
+          "countdown_list"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "items"
+       ],
+       "properties": {
+        "items": {
+         "type": "array",
+         "maxItems": 10,
+         "description": "items in rank order (#1 first) [{text, sub, image}]"
+        },
+        "current": {
+         "type": [
+          "number",
+          "string"
+         ],
+         "minimum": 1,
+         "maximum": 10,
+         "description": "rank revealed in this beat (reveal mode)"
+        },
+        "mode": {
+         "enum": [
+          "reveal",
+          "list"
+         ]
+        },
+        "title": {},
+        "image": {
+         "description": "background photo"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "true_false",
+          "true-false",
+          "truefalse",
+          "myth_or_fact"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "statement",
+        "verdict"
+       ],
+       "properties": {
+        "statement": {
+         "description": "the claim"
+        },
+        "verdict": {
+         "enum": [
+          "true",
+          "false"
+         ]
+        },
+        "prompt": {},
+        "explanation": {
+         "description": "why (one sentence)"
+        },
+        "guess_seconds": {
+         "type": [
+          "number",
+          "string"
+         ],
+         "minimum": 0,
+         "maximum": 5,
+         "description": "guess countdown seconds"
+        },
+        "verdict_at": {
+         "description": "word of say that reveals the verdict"
+        },
+        "true_label": {
+         "description": "true button label"
+        },
+        "false_label": {
+         "description": "false button label"
+        },
+        "image": {
+         "description": "dim background photo"
+        },
+        "source": {}
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "two_source_compare",
+          "two-source-compare"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "title",
+        "left_source",
+        "left_headline",
+        "right_source",
+        "right_headline"
+       ],
+       "properties": {
+        "eyebrow": {},
+        "title": {},
+        "left_source": {},
+        "left_headline": {},
+        "left_angle": {},
+        "a_image": {},
+        "right_source": {},
+        "right_headline": {},
+        "right_angle": {},
+        "b_image": {},
+        "takeaway": {}
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "versus_split",
+          "versus",
+          "vs",
+          "head_to_head"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "a_title",
+        "b_title"
+       ],
+       "properties": {
+        "a_title": {
+         "description": "side A title (reading-start side)"
+        },
+        "b_title": {
+         "description": "side B title"
+        },
+        "a_sub": {
+         "description": "side A subtitle"
+        },
+        "b_sub": {
+         "description": "side B subtitle"
+        },
+        "a_image": {
+         "description": "side A photo"
+        },
+        "b_image": {
+         "description": "side B photo"
+        },
+        "rows": {
+         "type": "array",
+         "maxItems": 4,
+         "description": "stat rows [{label, a, b, better}]"
+        },
+        "winner": {
+         "enum": [
+          "",
+          "a",
+          "b"
+         ]
+        },
+        "winner_at": {
+         "description": "word of say that names the winner"
+        },
+        "winner_label": {
+         "description": "winner chip text"
+        },
+        "vs_text": {
+         "description": "badge text (default VS)"
+        },
+        "source": {}
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "viral_podcast",
+          "viral-podcast",
+          "youtuber-beat",
+          "youtube-viral"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "photo"
+       ],
+       "properties": {
+        "photo": {},
+        "visual_look": {
+         "enum": [
+          "pure-cinema",
+          "warm-essay",
+          "noir-doc",
+          "vibrant-hook"
+         ]
+        },
+        "motion": {
+         "enum": [
+          "zoom-in",
+          "zoom-out",
+          "pan-right",
+          "pan-left",
+          "drift-up",
+          "push-drift",
+          "static"
+         ]
+        },
+        "font_style": {
+         "enum": [
+          "viral-sans",
+          "cinema-impact",
+          "editorial-essay",
+          "documentary-clean"
+         ]
+        },
+        "text": {},
+        "text_position": {
+         "enum": [
+          "lower",
+          "center",
+          "upper-side"
+         ]
+        },
+        "stat_value": {},
+        "stat_label": {},
+        "prompt": {},
+        "search": {}
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "waffle_chart",
+          "waffle"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "title",
+        "percent",
+        "highlight_label"
+       ],
+       "properties": {
+        "eyebrow": {},
+        "title": {},
+        "percent": {
+         "type": [
+          "number",
+          "string"
+         ]
+        },
+        "highlight_label": {},
+        "rest_label": {},
+        "takeaway": {}
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "zoom_to_detail",
+          "callout",
+          "photo_callout",
+          "zoom-to-detail"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "image"
+       ],
+       "properties": {
+        "image": {
+         "description": "photo or document scan"
+        },
+        "focus": {
+         "description": "{x, y} detail position in % of the image"
+        },
+        "zoom": {
+         "type": [
+          "number",
+          "string"
+         ],
+         "minimum": 1,
+         "maximum": 2.5,
+         "description": "1–2.5"
+        },
+        "radius": {
+         "type": [
+          "number",
+          "string"
+         ],
+         "minimum": 60,
+         "maximum": 360,
+         "description": "circle radius px"
+        },
+        "shape": {
+         "enum": [
+          "circle",
+          "box"
+         ],
+         "description": "circle | box"
+        },
+        "label": {
+         "description": "callout text next to the arrow"
+        },
+        "label_side": {
+         "enum": [
+          "left",
+          "right"
+         ]
+        },
+        "at": {
+         "description": "narration word that triggers the zoom"
+        },
+        "eyebrow": {},
+        "caption": {},
+        "caption_at": {},
+        "source": {}
+       }
+      }
+     }
+    ]
+   }
+  },
+  "edit_style": {},
+  "presenter": {},
+  "format": {},
+  "transition": {},
+  "film_grain": {},
+  "chapter_bar": {},
+  "hide_captions": {},
+  "progress_chip": {},
+  "cine_kit": {}
+ }
+}

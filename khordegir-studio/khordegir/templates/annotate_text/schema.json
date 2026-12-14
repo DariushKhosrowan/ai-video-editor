@@ -1,0 +1,31 @@
+{
+ "name": "annotate_text",
+ "label": "Annotated text (hand-drawn circle, highlight, underline, strike, arrow + note)",
+ "aliases": ["annotate", "markup_text", "circle_highlight", "حاشیه_نویسی"],
+ "category": "text",
+ "order": 12,
+ "version": 2,
+ "description": "حاشیه‌نویسی دستی روی متن · The editor marks up the sentence as it is spoken: circle, marker highlight, underline, strike-through, box, or an arrow with a hand-written note, each drawing on its `at` word (seeded wobble, deterministic).",
+ "fields": [
+  {"key": "text", "label": "the sentence / quote", "type": "textarea", "required": true, "editable": true, "max_len": 180},
+  {"key": "marks", "label": "marks [{phrase, kind: circle|highlight|underline|strike|box|arrow, at, note}]", "type": "list", "required": true, "max_items": 6},
+  {"key": "eyebrow", "label": "eyebrow", "type": "text"},
+  {"key": "title", "label": "title", "type": "text", "max_len": 60},
+  {"key": "image", "label": "dim background photo", "type": "image"},
+  {"key": "paper", "label": "paper", "type": "select", "options": [["dark", "dark"], ["light", "light paper"]], "default": "dark"},
+  {"key": "source", "label": "source", "type": "text"}
+ ],
+ "example": {
+  "template": "annotate_text",
+  "say": "به این جمله دقت کن: سی و شش درصد پاسخ‌ها اشتباه بود، نه سی و شش درصد آدم‌ها. این تفاوت مهم است.",
+  "eyebrow": "دقیق بخوان",
+  "text": "در آزمایش اَش، ۳۶٫۸٪ از پاسخ‌ها اشتباه بود — نه ۳۶٫۸٪ از آدم‌ها.",
+  "marks": [
+   {"phrase": "۳۶٫۸٪ از پاسخ‌ها", "kind": "circle", "at": "پاسخ‌ها"},
+   {"phrase": "۳۶٫۸٪ از آدم‌ها", "kind": "strike", "at": "آدم‌ها"},
+   {"phrase": "اشتباه بود", "kind": "highlight", "at": "اشتباه"},
+   {"phrase": "آزمایش اَش", "kind": "arrow", "at": "تفاوت", "note": "۱۹۵۱"}
+  ],
+  "source": "Asch (1956)"
+ }
+}

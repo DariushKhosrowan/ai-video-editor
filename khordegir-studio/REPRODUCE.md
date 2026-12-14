@@ -72,7 +72,7 @@ schedules it at that word (≈150 wpm clock), so text never has to be timed by h
 
 ## Version lock
 
-`python3 -m khordegir catalog --check` compares sha256 of the engine files and every component template with the
+`python3 -m khordegir catalog --style viral-v1 --check` (without `--style`: viral-v2) compares sha256 of the engine files and every component template with the
 lock recorded at freeze time (`style.json → lock`). The test suite runs it. If you change the engine:
 keep `viral-v1` files untouched and create `styles/viral-v2/` (then `catalog --freeze --style viral-v2`).
 Bug fixes inside a frozen kit are allowed when they do not change a single frame of a valid deck; re-freeze and log
@@ -84,6 +84,15 @@ stage) did not inject the deck's `_chapters`, so the board had zero chapters and
 unchanged; lock re-frozen. Same day: the giant outline numeral on an `enter` card now shows `number` (the eyebrow's
 number) instead of `current` — "FORCE 01" no longer sits on a giant "02" (only the chapter-opener cards change).
 **2026-12-08 · `asch_lines` `plateau_label` / `plateau_at`** (documented in schema + catalog): the bars-mode plateau note is now a readable accent line (46 px, yellow) that can fade in on a narration word (`plateau_at`). The field was undocumented and unused by any frozen deck, so no existing frame changes; lock re-frozen. The golden deck `videos/english-convey-video1` is now narration v9 (83 beats, recurring AI-illustrated café cast `img/ill-*.jpg`); `golden/` re-snapshotted.
+**2026-12-09 · `viral-v1` re-freeze for the viral-v2 work** (no frame of a valid v1 deck changes): `stage/cine.js`
+gained the six v2 transitions (`flash blur ink push wipe punch`) and a v2 transition pool, both reachable only with
+`cine_kit: v2` (set by `style: viral-v2`) or an explicit `cine_transition` — and `catalog.lint_style` rejects those six for a
+`viral-v1` deck; `C.TRANSITIONS` is exported for tests. `stage/stage.html` (and the live/OBS stage hosts) now load
+`stage/viral-kit.js`, which only registers helpers used by the v2 templates. `ENGINE_FILES` now also locks
+`stage/viral-kit.js` and `themes/khordegir-dark.js`, so the v1 lock was re-frozen with those two entries added.
+Verified: `catalog --check` OK for v1, golden deck `test_golden_full_reproduction` passes (steps, edit list, cues, frames).
+The v1 master prompt moved to `MASTER-PROMPT-viral-v1.md` (`khordegir prompt --style viral-v1`).
+
 Randomness: none at render time — camera moves, grain and transition choice are seeded per beat
 (`<project>:<seed>:<beat>`), so the same yaml gives the same frames.
 
@@ -103,3 +112,19 @@ beats, a chapter ending without an open loop / question, > 90 s without a re-hoo
 `golden/`: `steps.json` byte-exact, the edit list (transition + camera of beats 1–12) and the cue sheet exact,
 and 8 settled frames as 64×36 greyscale thumbnails (mean abs diff ≤ 8/255). The browser part runs when headless
 Chromium is available (`KHORDEGIR_SKIP_BROWSER=1` to skip).
+
+## Style kit `viral-v2` (2026-12-09)
+
+`style: viral-v2` (`khordegir/styles/viral-v2/`, version 2.0.0) is the default for new projects (`khordegir new`, `catalog`,
+`prompt`). It keeps every v1 component and adds 19 templates (`chapter_overview chapter_title chapter_progress true_false
+stat_counter timeline_track versus_split top_countdown question_hook map_pin define_term name_tag kinetic_words
+annotate_text parallax_photo split_screen but_wait data_reveal quote_cinematic`), six transitions (`flash blur ink push
+wipe punch`), a `pacing` block checked by `catalog.lint_pacing`, a `motion` block and a Persian-first `prompt` block.
+`MASTER-PROMPT.md` + Creator Quest are now generated for viral-v2; `MASTER-PROMPT-viral-v1.md` keeps the v1 prompt.
+Showcase deck: `examples/viral-v2-showcase/` (every v2 template, all six transitions; `lint` → 0 errors).
+
+**2026-12-09 · `viral-v2` frozen** with `python3 -m khordegir catalog --style viral-v2 --freeze` (66 files: engine files +
+every component template). Before freezing, two Persian aliases that shadowed older templates were renamed
+(`chapter_overview`: `فهرست` → `فهرست_فصل‌ها`; `define_term`: `تعریف` → `تعریف_واژه`) and the catalogs, schemas and both master
+prompts were regenerated (`catalog --style viral-v1|viral-v2`, `prompt`, `prompt --style viral-v1`).
+`tests/test_viral_v2.py` checks the v2 lock, catalog/schema/prompt sync, the showcase lint and the pacing rules.

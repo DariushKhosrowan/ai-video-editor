@@ -189,7 +189,7 @@ def new_project(name: str, package_text: str, videos_dir: str | Path, overwrite:
         (pdir / sub).mkdir(parents=True, exist_ok=True)
     ytxt = pkg["yaml"].strip() + "\n"
     if not pkg["data"].get("style"):  # the master prompt's kit: lock the look even if Gemini dropped the line
-        ytxt = "style: viral-v1\n" + ytxt
+        ytxt = "style: viral-v2\n" + ytxt
     (pdir / "video.yaml").write_text(ytxt, encoding="utf-8")
     (pdir / "package.md").write_text(package_text, encoding="utf-8")
     if pkg["prompts"]:

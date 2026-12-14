@@ -1,0 +1,30 @@
+{
+ "name": "question_hook",
+ "label": "Question / poll hook (pause-and-guess, reveal or comment CTA)",
+ "aliases": ["poll", "question", "quiz_hook", "سؤال"],
+ "category": "quiz",
+ "order": 31,
+ "version": 2,
+ "description": "سؤال قلاب / نظرسنجی · The question builds word by word, options pop in (الف ب ج د), a timer drains while the viewer guesses, then the right answer fills green (answer), poll results fill as bars (results) or a comment-your-answer chip pulses (open loop).",
+ "fields": [
+  {"key": "question", "label": "the question", "type": "textarea", "required": true, "editable": true, "max_len": 90},
+  {"key": "options", "label": "answer options (≤4)", "type": "list", "max_items": 4},
+  {"key": "answer", "label": "right option (1-based; empty = poll / open question)", "type": "number", "min": 0, "max": 4},
+  {"key": "results", "label": "poll percentages, one per option", "type": "list", "max_items": 4},
+  {"key": "eyebrow", "label": "chip text (default: یک سؤال / QUICK QUESTION)", "type": "text"},
+  {"key": "guess_seconds", "label": "thinking time (s)", "type": "number", "min": 0, "max": 6, "default": 3},
+  {"key": "reveal_at", "label": "word of say that reveals the answer", "type": "text"},
+  {"key": "cta", "label": "call to action chip", "type": "text"},
+  {"key": "image", "label": "dim background photo", "type": "image"}
+ ],
+ "example": {
+  "template": "question_hook",
+  "say": "یک سؤال: به نظرت برای گرفتن یک «بله» باید از چند نفر بپرسی؟ فکر کن… جواب: فقط دو یا سه نفر.",
+  "question": "برای گرفتن *یک بله* باید از چند نفر بپرسی؟",
+  "options": ["۲ تا ۳ نفر", "۵ نفر", "۷ نفر", "بیش از ۱۰ نفر"],
+  "answer": 1,
+  "results": [18, 27, 41, 14],
+  "reveal_at": "جواب",
+  "image": "../assets/cafe-friends.jpg"
+ }
+}
