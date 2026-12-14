@@ -15,7 +15,7 @@ Status (2026-12-14): native English script written from fact-checked sources (se
 | `prompter/` | prompter.txt / prompter.html (LTR) / steps.json / steps_data.lua |
 | `preview/contact-sheet.jpg`, `exports/apollo-fire-en-slides.pdf` | Stills review (rendered in batches of 10; sheet + PDF assembled from the batch JPEGs) |
 | `thumbnails/` | 3 drafts + `make_thumbs.py` |
-| `img/` + `img/LICENSES.md` | 29 Commons images (26 NASA public domain, 3 CC BY-SA) + 13 `-full` crops for thumbnails |
+| `img/` + `img/LICENSES.md` | 29 Commons images (26 NASA public domain, 3 CC BY-SA) + 14 `-full` crops for thumbnails |
 
 Length: 1,433 words ≈ **9:53 at 145 wpm**, ≈ 9:15 at a brisk 155 wpm (10:12 on the 150-wpm lint clock incl. per-beat overhead and the pause). Hook (beats 1–6) ≈ 39.7 s on the lint clock (≈ 37 s spoken); roadmap beat 7 ends at 0:47. If the take runs long, cut beats 18 (lemon definition), 37 (smoke/masks) and 74 (backup crew/craters) first: ≈ 25 s.
 
