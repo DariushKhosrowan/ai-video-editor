@@ -39,3 +39,6 @@ Psychology
 - F27. Streisand effect: 2003 Barbra Streisand sued to remove an aerial photo (Image 3850) of her Malibu home from the California Coastal Records Project; it had been downloaded only 6 times before (2 by her lawyers); more than 420,000 people visited the site the following month; term coined by Mike Masnick (Techdirt) 2005. [Wikipedia]
 
 NOT allowed: anything not above (no invented quotes, numbers, studies, Stalin anecdotes, "every ban fails").
+
+Added in the final self-check (opened 2026-12-14):
+- F9b. Cromwell had little or no part in the initial legislation; crucially he was absent from Parliament when the ban was passed in 1647; as Lord Protector (1653–58) he took no action to repeal it. [Historia Magazine, S. Orme, curator of the Cromwell Museum, 23 Dec 2021]
