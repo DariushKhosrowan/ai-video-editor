@@ -56,7 +56,7 @@ beat(1, "viral_podcast",
 beat(1, "question_hook",
      "So how does a modern army end up fighting birds, and did the birds really win?",
      question="Did the *emus* really win?", cta="Stay for the answer ↓", guess_seconds=0,
-     image="img/emu-commander.jpg", retention="question")
+     image="img/emu-run2.jpg", retention="question")
 beat(1, "chapter_overview",
      "Here's the route: the farmers, the enemy, two battles, a laughing parliament, and the verdict.",
      mode="overview", title="The *route*", eyebrow="ENGLISH CONVEY · HISTORY",
@@ -187,7 +187,7 @@ beat(4, "annotate_text",
      text="\"Each pack seems to have its own leader now—a big black-plumed bird which stands fully six feet high and keeps watch.\"",
      marks=[{"phrase": "its own leader", "kind": "highlight", "at": "leader."},
             {"phrase": "keeps watch", "kind": "underline", "at": "leader."}],
-     image="img/emu-commander.jpg", source=WEW)
+     image="img/emus-drink.jpg", source=WEW)
 beat(4, "stat_counter",
      "By November 8th, six days in, they had fired two thousand five hundred rounds.",
      value="2,500", label="rounds fired in the first six days", eyebrow="NOV 8, 1932",
@@ -215,7 +215,7 @@ beat(5, "name_tag",
      image="img/lyons.jpg", at="Lyons", source=WEW)
 beat(5, "kinetic_words",
      "As Australian Geographic tells it, another MP had an answer: give the medals to the emus. They'd won every round.",
-     text="Medals for / *the emus*", image="img/emu-commander.jpg", cine_transition="punch",
+     text="Medals for / *the emus*", image="img/emu-run.jpg", cine_transition="punch",
      sfx=[{"type": "vine-boom", "word": "round."}], source=AG)
 beat(5, "viral_podcast",
      "Senator James Dunn later called Pearce the Minister of the Emu War. And on November 8th, Pearce pulled the soldiers out.",
@@ -226,7 +226,7 @@ beat(5, "annotate_text",
      eyebrow="MAJOR MEREDITH · AFTER THE WITHDRAWAL", paper="light",
      text="\"If we had a military division with the bullet-carrying capacity of these birds it would face any army in the world.\"",
      marks=[{"phrase": "bullet-carrying capacity", "kind": "highlight", "at": "enemy."}],
-     image="img/emu-commander.jpg", source=f"{WEW}; {AG}")
+     image="img/emu-run2.jpg", source=f"{WEW}; {AG}")
 beat(5, "kinetic_words",
      "He said they could face machine guns with the invulnerability of tanks.",
      text="Like / *tanks*", image="img/emu-run.jpg", style="replace", source=f"{WEW}; {ABC}")
@@ -274,7 +274,7 @@ beat(6, "kinetic_words",
      sfx=[{"type": "vinyl-stop", "word": "Exactly."}], source=WEW)
 beat(6, "viral_podcast",
      "He also claimed exactly two thousand five hundred more had died later from their wounds.",
-     photo="img/emu-commander.jpg", visual_look="noir-doc", motion="push-drift", font_style="cinema-impact",
+     photo="img/dead-emu.jpg", visual_look="noir-doc", motion="push-drift", font_style="cinema-impact",
      text="Exactly *2,500* more", text_position="upper-side", source=WEW)
 beat(6, "kinetic_words",
      "Historian Greg Beyer calls that figure highly disputed and likely very inflated. Real battles rarely produce numbers that neat.",
@@ -340,7 +340,7 @@ beat(8, "chapter_title",
      number=8, total=8, title="The *legend*", kicker="2010s - TODAY", image="img/emu-run2.jpg", source=WEW)
 beat(8, "viral_podcast",
      "In the 2010s it became a meme: the war that a modern army lost to birds.",
-     photo="img/emu-commander.jpg", visual_look="vibrant-hook", motion="zoom-in", font_style="cinema-impact",
+     photo="img/emu-run.jpg", visual_look="vibrant-hook", motion="zoom-in", font_style="cinema-impact",
      text="A global *meme*", text_position="upper-side", source=f"{WEW}; {ABC}")
 beat(8, "viral_podcast",
      "Australian comedians made a film called The Emu War, with emu puppets. It premiered in 2023. Another, co-written with John Cleese, still hasn't started filming.",
@@ -370,7 +370,7 @@ beat(8, "chapter_overview",
 beat(8, "question_hook",
      "Tell me in the comments: who really won the Emu War? The emus, the farmers, or nobody?",
      question="Who *really* won?", options=["The emus", "The farmers", "Nobody"],
-     guess_seconds=0, image="img/emu-commander.jpg", retention="comment-question")
+     guess_seconds=0, image="img/emu-run2.jpg", retention="comment-question")
 beat(8, "end_screen",
      "And for another moment when people fought something they couldn't control, watch the story of when coffee was banned.",
      question="Next: *when coffee was banned*", eyebrow="ENGLISH CONVEY", subscribe="SUBSCRIBE",

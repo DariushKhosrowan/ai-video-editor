@@ -14,7 +14,6 @@ LIST = [
  # name, commons title, mode, full, note
  ("soldiers", "Australian soldiers resting during Emu War.jpg", "cover", True, "Australian soldiers resting during the Emu War, 1932"),
  ("dead-emu", "Deceased emu during Emu War.jpg", "contain", True, "a man holding an emu killed during the Emu War, 1932"),
- ("emu-commander", "Emu Commander.jpg", "contain", True, "'Emu Commander', Emu War photograph, 1932"),
  ("emus-drink", "Emus coming to drink Emu War.jpg", "cover", True, "emus coming to drink, Emu War, 1932"),
  ("fallow", "Fallow caused by emus.jpg", "cover", True, "crop damage (fallow) caused by emus, 1932"),
  ("lewis-gun", "Lewis Gun during Emu War.jpg", "cover", True, "a Lewis gun during the Emu War, 1932"),

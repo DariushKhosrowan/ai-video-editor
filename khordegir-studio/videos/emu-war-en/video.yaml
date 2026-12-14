@@ -139,7 +139,7 @@ slides:
   question: Did the *emus* really win?
   cta: Stay for the answer ↓
   guess_seconds: 0
-  image: img/emu-commander.jpg
+  image: img/emu-run2.jpg
   retention: question
 - template: chapter_overview
   act: 1
@@ -571,7 +571,7 @@ slides:
   - phrase: keeps watch
     kind: underline
     at: leader.
-  image: img/emu-commander.jpg
+  image: img/emus-drink.jpg
   source: 'Wikipedia: Emu War (citing Johnson 2006, Journal of Australian Studies; Robin et al. 2009; Trove newspapers)'
 - template: stat_counter
   act: 4
@@ -658,7 +658,7 @@ slides:
   chapter_title: PARLIAMENT LAUGHS
   say: 'As Australian Geographic tells it, another MP had an answer: give the medals to the emus. They''d won every round.'
   text: Medals for / *the emus*
-  image: img/emu-commander.jpg
+  image: img/emu-run.jpg
   cine_transition: punch
   sfx:
   - type: vine-boom
@@ -695,7 +695,7 @@ slides:
   - phrase: bullet-carrying capacity
     kind: highlight
     at: enemy.
-  image: img/emu-commander.jpg
+  image: img/emu-run2.jpg
   source: 'Wikipedia: Emu War (citing Johnson 2006, Journal of Australian Studies; Robin et al. 2009; Trove newspapers); Australian Geographic (18 Oct 2016): Looking back: Australia''s Emu Wars'
 - template: kinetic_words
   act: 5
@@ -845,7 +845,7 @@ slides:
   act: 6
   chapter_title: ROUND TWO
   say: He also claimed exactly two thousand five hundred more had died later from their wounds.
-  photo: img/emu-commander.jpg
+  photo: img/dead-emu.jpg
   visual_look: noir-doc
   motion: push-drift
   font_style: cinema-impact
@@ -1065,7 +1065,7 @@ slides:
   act: 8
   chapter_title: THE LEGEND
   say: 'In the 2010s it became a meme: the war that a modern army lost to birds.'
-  photo: img/emu-commander.jpg
+  photo: img/emu-run.jpg
   visual_look: vibrant-hook
   motion: zoom-in
   font_style: cinema-impact
@@ -1189,7 +1189,7 @@ slides:
   - The farmers
   - Nobody
   guess_seconds: 0
-  image: img/emu-commander.jpg
+  image: img/emu-run2.jpg
   retention: comment-question
 - template: end_screen
   act: 8
