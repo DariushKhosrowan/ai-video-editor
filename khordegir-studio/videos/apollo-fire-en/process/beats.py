@@ -1,20 +1,20 @@
 # -*- coding: utf-8 -*-
-"""The Crossword That Almost Gave Away D-Day (English Convey) — SOURCE OF THE NARRATION.
+"""Apollo 1: The Fire That Got Us to the Moon (English Convey) — SOURCE OF THE NARRATION.
 
-Native English script. Facts: only C1–C30 of ../FACT-AUDIT.md (every one opened and checked on 2026-12-14).
+Native English script. Facts: only A1–A40 of ../FACT-AUDIT.md (every one opened and checked on 2026-12-14).
 One entry per beat: (act, template, say, fields). `gen_en.py` turns this into ../video.yaml, ../script.md and ../prompter/.
 Edit the narration HERE, then run:  python3 process/gen_en.py   (from the video folder)
 """
 
 CHAPTERS = [
-    {"title": "COLD OPEN · MAY 1944", "short": "Cold open", "image": "img/dd-jaws.jpg"},
-    {"title": "A PUZZLE FOR CHRISTMAS", "short": "1913", "image": "img/xw-first.jpg"},
-    {"title": "THE CRAZE", "short": "1924", "image": "img/xw-judge-1924.jpg"},
-    {"title": "THE CRYPTIC TWIST", "short": "Britain", "image": "img/tel-fleet-1882.jpg"},
-    {"title": "TWELVE MINUTES", "short": "Bletchley", "image": "img/bp-mansion.jpg"},
-    {"title": "FIVE ANSWERS", "short": "D-Day", "image": "img/dd-mulberry.jpg"},
-    {"title": "THE REAL LEAK", "short": "1984", "image": "img/dd-training.jpg"},
-    {"title": "THE PUZZLE TODAY", "short": "Today", "image": "img/xw-subway.jpg"},
+    {"title": "COLD OPEN · JANUARY 1967", "short": "Cold open", "image": "img/a1-crew.jpg"},
+    {"title": "THE LEMON", "short": "1966", "image": "img/a1-prayer.jpg"},
+    {"title": "THE REHEARSAL", "short": "Pad 34", "image": "img/a1-pad.jpg"},
+    {"title": "FIFTEEN SECONDS", "short": "6:31 pm", "image": "img/a1-cm.jpg"},
+    {"title": "WHY PURE OXYGEN?", "short": "The choice", "image": "img/lb7-recovery.jpg"},
+    {"title": "TOUGH AND COMPETENT", "short": "Mission Control", "image": "img/kranz.jpg"},
+    {"title": "THE NEW DOOR", "short": "1968", "image": "img/a7-launch.jpg"},
+    {"title": "THE MOON", "short": "1969", "image": "img/a11-aldrin.jpg"},
 ]
 
 B = []  # (act, template, say, fields)
@@ -24,368 +24,359 @@ def beat(act, template, say, **f):
     B.append((act, template, say, f))
 
 
-WXW = "Wikipedia: Crossword (history section)"
-WYN = "Wikipedia: Arthur Wynne"
-SM13 = "Smithsonian (Daugherty, 16 Dec 2013): What's a 9-letter word for a 100-year-old puzzle?"
-SM19 = "Smithsonian (14 Nov 2019): How the crossword became an American pastime"
-SM22 = "Smithsonian / Zócalo (Mansky, 4 Apr 2022): A century before Wordle, crossword mania swept the country"
-FAR = "Wikipedia: Margaret Farrar"
-SS = "Wikipedia: Simon & Schuster"
-NYT = "Wikipedia: The New York Times crossword"
-DAWE = "Wikipedia: Leonard Dawe"
-DDW = "Wikipedia: D-Day Daily Telegraph crossword security alarm"
-BH = "British Heritage (16 Nov 2026): the D-Day codenames in the Telegraph crossword (Cornelius Ryan papers, Ohio University)"
-SMITH = "Michael Smith, 'How the Telegraph put one across Hitler', Finest Hour 101 (International Churchill Society)"
-GALE = "The Gale Review (27 Jan 2016): the Daily Telegraph's crossword challenge"
-BP = "Wikipedia: Bletchley Park (recruitment)"
-SKY = "Sky HISTORY (2026): Were D-Day secrets leaked in a newspaper crossword puzzle?"
-DAY = "AnyTopic (13 Dec 2026): the first crossword ran 21 Dec 1913; Crossword Puzzle Day"
+WA1 = "Wikipedia: Apollo 1 (good article; Apollo 204 Review Board report)"
+NASA1 = "NASA: Apollo 1 mission page"
+NSSDC = "NASA NSSDCA: The Apollo 1 tragedy"
+NASM = "Smithsonian National Air and Space Museum: Apollo 1"
+GRI = "Wikipedia: Gus Grissom (Liberty Bell 7)"
+BBC = "BBC Future (2019): Apollo in 50 numbers"
+A11 = "Wikipedia: Apollo 11 (lunar ascent; items left behind)"
+CAT = "NASA History Office (2012): Catalogue of Manmade Material on the Moon"
+SMI = "Smithsonian Magazine (19 Jul 2024): Apollo astronauts left flags, boots... on the Moon"
+SPO = "SpacePolicyOnline (Dec 2026): 60th anniversary of the Apollo 1 tragedy, Jan 27, 2027"
+ART = "NASA Artemis page / AP News (23 Oct 2026): Artemis II flew in April 2026; Artemis IV landing planned for 2028"
+MW = "Merriam-Webster: lemon (sense: something unsatisfactory or defective)"
 
 # =============================================================== 1 · COLD OPEN (≤ 40 s) ========================
 beat(1, "viral_podcast",
-     "England, May the second, 1944. The Daily Telegraph crossword: seventeen across, One of the U.S. Four letters.",
-     photo="img/tel-fleet-1882.jpg", visual_look="noir-doc", motion="push-drift", font_style="cinema-impact",
-     text="2 May *1944*", text_position="upper-side",
+     "Florida, January the twenty-seventh, 1967. Three astronauts are strapped into the ship built to take America to the Moon.",
+     photo="img/a1-crew.jpg", visual_look="noir-doc", motion="push-drift", font_style="cinema-impact",
+     text="27 January *1967*", text_position="upper-side",
      shot={"from": {"x": 50, "y": 40, "z": 1.5}, "to": {"x": 50, "y": 50, "z": 1.05}},
-     cine_slam=[{"word": "England,", "text": "ENGLAND.", "size": 150, "color": "white", "hold": 0.5}],
-     retention="hook-consequence", sfx=[{"type": "riser-cinematic", "t": 0}], source=f"{BH}; {DDW}")
+     cine_slam=[{"word": "Florida,", "text": "FLORIDA.", "size": 150, "color": "white", "hold": 0.5}],
+     retention="hook-consequence", sfx=[{"type": "riser-cinematic", "t": 0}], source=f"{WA1}; {NASA1}")
 beat(1, "kinetic_words",
-     "The answer is Utah. Harmless. Except Utah is also the secret codename for a beach in Normandy.",
-     text="UTAH = / a *secret beach*", image="img/dd-utah.jpg", cine_transition="punch",
-     sfx=[{"type": "vine-boom", "word": "Normandy."}], source=f"{DDW}; {BH}")
+     "The rocket has no fuel. It's a rehearsal. Nothing can go wrong.",
+     text="No fuel. / *Just a rehearsal*", image="img/a1-pad.jpg", cine_transition="punch", source=WA1)
 beat(1, "viral_podcast",
-     "Within a month, the answers include Omaha, Overlord, Mulberry and Neptune. All D-Day secrets.",
-     photo="img/dd-jaws.jpg", visual_look="vibrant-hook", motion="zoom-in", font_style="cinema-impact",
-     text="Omaha · Overlord · *Mulberry* · Neptune", text_position="lower", retention="hook-evidence",
-     source=f"{DDW}; {BH}")
+     "At six thirty-one p.m., a voice on the radio: We've got a fire in the cockpit.",
+     photo="img/a1-cm.jpg", visual_look="vibrant-hook", motion="zoom-in", font_style="cinema-impact",
+     text="'We've got a *fire in the cockpit*'", text_position="lower", retention="hook-evidence",
+     sfx=[{"type": "vine-boom", "word": "cockpit."}], source=f"{WA1}; {NASA1}")
 beat(1, "kinetic_words",
-     "And the headmaster behind the crossword gets a visit from MI5.",
-     text="Then: / *MI5*", image="img/tel-fleet-today.jpg", style="replace",
-     sfx=[{"type": "vinyl-stop", "word": "MI5."}], source=f"{BH}; {DAWE}")
+     "Seconds later, the door that could save them won't open.",
+     text="The door / *won't open*", image="img/a1-hatch.jpg", style="replace",
+     sfx=[{"type": "vinyl-stop", "word": "open."}], retention="hook-evidence", source=f"{WA1}; {NSSDC}")
 beat(1, "viral_podcast",
-     "Was he a spy? Stay to the end, because forty years later, someone came forward with the answer. (pause)",
-     photo="img/strand-memorial.jpg", visual_look="noir-doc", motion="push-drift", font_style="cinema-impact",
-     text="40 years later: *the answer*", text_position="upper-side", retention="payoff-promise",
-     cine_tease="came forward", source=f"{DDW}; {SKY}")
+     "Yet two and a half years later, a piece of their mission reached the Moon. Stay to the end to see what. (pause)",
+     photo="img/a11-boot.jpg", visual_look="noir-doc", motion="push-drift", font_style="cinema-impact",
+     text="1969: *on the Moon*", text_position="upper-side", retention="payoff-promise",
+     cine_tease="Moon.", source=f"{A11}; {CAT}")
 beat(1, "question_hook",
-     "So how did a crossword nearly give away D-Day?",
-     question="How did a crossword nearly *give away D-Day*?", cta="Stay for the answer ↓", guess_seconds=0,
-     image="img/dd-lci.jpg", retention="question")
+     "So how did this fire get us to the Moon?",
+     question="How did this fire *get us to the Moon*?", cta="Stay for the answer ↓", guess_seconds=0,
+     image="img/a11-aldrin.jpg", retention="question")
 beat(1, "chapter_overview",
-     "Here's the route: a Christmas puzzle, a craze, a cryptic twist, a secret test, five answers, and the leak.",
-     mode="overview", title="The *route*", eyebrow="ENGLISH CONVEY · THE D-DAY CROSSWORD",
-     reveal_words=["puzzle,", "craze,", "twist,", "test,", "answers,", "leak."])
+     "Here's the route: a lemon, a rehearsal, fifteen seconds, pure oxygen, two words, a new door, and the Moon.",
+     mode="overview", title="The *route*", eyebrow="ENGLISH CONVEY · APOLLO 1",
+     reveal_words=["lemon,", "rehearsal,", "seconds,", "oxygen,", "words,", "door,", "Moon."])
 
-# =============================================================== 2 · A PUZZLE FOR CHRISTMAS =====================
+# =============================================================== 2 · THE LEMON ==================================
 beat(2, "chapter_title",
-     "To understand how, we need to go back to New York, and a newspaper page called Fun.",
-     number=2, total=8, title="A puzzle for *Christmas*", kicker="NEW YORK · 1913", subtitle="The first crossword",
-     image="img/xw-first.jpg")
-beat(2, "viral_podcast",
-     "December the twenty-first, 1913. The New York World is putting together the Christmas edition of its puzzle page.",
-     photo="img/nyw-cover.jpg", visual_look="warm-essay", motion="zoom-in", font_style="editorial-essay",
-     text="21 December *1913*", text_position="upper-side", source=f"{SM19}; {WYN}; {DAY}")
+     "To understand that night, go back to 1966, and a spacecraft its own crew didn't trust.",
+     number=2, total=8, title="The *lemon*", kicker="1966", subtitle="A ship full of problems",
+     image="img/a1-prayer.jpg")
 beat(2, "name_tag",
-     "The man in charge is Arthur Wynne, a journalist from Liverpool, England, who once played violin in the Pittsburgh Symphony.",
-     name="Arthur Wynne", role="Journalist and puzzle editor · 1871–1945", badge="1913",
-     image="img/xw-first.jpg", at="Wynne,", source=WYN)
+     "The commander is Gus Grissom, the second American in space, and a veteran of two flights.",
+     name="Virgil 'Gus' Grissom", role="Commander · 2nd American in space", badge="1961",
+     image="img/lb7-grissom.jpg", at="Grissom,", source=f"{GRI}; {SPO}")
+beat(2, "name_tag",
+     "Next to him, Ed White. In 1965, he became the first American to walk in space.",
+     name="Ed White", role="Senior pilot · first American spacewalk", badge="1965",
+     image="img/white-eva.jpg", at="White.", source=f"{SPO}; {WA1}")
+beat(2, "name_tag",
+     "And Roger Chaffee, a rookie. This would be his first flight.",
+     name="Roger Chaffee", role="Pilot · first flight", badge="ROOKIE",
+     image="img/chaffee-console.jpg", at="Chaffee,", continues=True, source=f"{WA1}; {SPO}")
 beat(2, "viral_podcast",
-     "He draws a diamond of empty boxes, with numbered clues, and the word FUN already filled in. He calls it a Word-Cross.",
-     photo="img/xw-first.jpg", visual_look="warm-essay", motion="push-drift", font_style="viral-sans",
-     text="The *Word-Cross*", text_position="upper-side",
-     shot={"from": {"x": 50, "y": 30, "z": 1.4}, "to": {"x": 50, "y": 45, "z": 1.1}}, source=f"{WYN}; {SM19}")
-beat(2, "kinetic_words",
-     "Soon, the name flips to Cross-Word, reportedly because of a typesetting mix-up. And it sticks.",
-     text="Word-Cross → / *Cross-Word*", image="img/xw-first.jpg", cine_transition="punch",
-     sfx=[{"type": "vine-boom", "word": "sticks."}], source=f"{SM13}; {WXW}")
+     "Their ship is bigger and more complex than anything America has flown. And it's full of problems.",
+     photo="img/a1-chamber.jpg", visual_look="warm-essay", motion="push-drift", font_style="viral-sans",
+     text="Bigger. *More complex*.", text_position="lower", source=WA1)
 beat(2, "stat_counter",
-     "Readers love it. By 1915, Wynne says they're sending in about twenty-five new puzzles every day.",
-     value="25", label="puzzles a day sent in by readers (Wynne, 1915)", eyebrow="THE FIRST FANS",
-     count_at="twenty-five", color="accent", image="img/nyw-cover.jpg", source=SM22)
+     "When it reaches Florida in August 1966, it still needs a hundred and thirteen changes. Then six hundred and twenty-three more are ordered.",
+     value="623", label="extra engineering changes ordered after delivery (plus 113 unfinished)", eyebrow="A SHIP STILL BEING BUILT",
+     count_at="twenty-three", color="danger", image="img/a1-arrival.jpg", source=WA1)
 beat(2, "viral_podcast",
-     "Some can't even be solved. So a young secretary, Margaret Petherbridge, is told to help, and starts actually testing them.",
-     photo="img/p-petherbridge.jpg", visual_look="warm-essay", motion="zoom-in", font_style="editorial-essay",
-     text="Margaret *Petherbridge*", text_position="lower", source=FAR)
-beat(2, "but_wait",
-     "For ten years, the crossword is basically one newspaper's little game. Then, in 1924, it explodes.",
-     sub="1924: it *explodes*", at="explodes.", image="img/xw-judge-1924.jpg", retention="open-loop")
+     "The crew worry about one thing above all: nylon netting and Velcro all over the cabin. Stuff that burns.",
+     photo="img/a1-sim.jpg", visual_look="noir-doc", motion="zoom-in", font_style="cinema-impact",
+     text="Nylon. Velcro. *Stuff that burns*", text_position="upper-side", source=WA1)
+beat(2, "viral_podcast",
+     "So they give their manager, Joe Shea, a joke photo: the three of them, heads bowed, praying over a model of the ship.",
+     photo="img/a1-prayer.jpg", visual_look="warm-essay", motion="push-drift", font_style="viral-sans",
+     text="A joke *photo*", text_position="lower", source=WA1)
+beat(2, "annotate_text",
+     "The note on it says: It isn't that we don't trust you, Joe, but this time we've decided to go over your head.",
+     eyebrow="THE CREW TO JOE SHEA · AUGUST 1966", paper="light",
+     text="It isn't that we don't trust you, Joe, but this time we've decided to go over your head.",
+     marks=[{"phrase": "don't trust you", "kind": "highlight", "at": "trust"},
+            {"phrase": "go over your head", "kind": "underline", "at": "over"}],
+     image="img/a1-prayer.jpg", source=WA1)
+beat(2, "viral_podcast",
+     "And Grissom is so fed up with a simulator that never matches the real ship, he picks a lemon from a tree at home and hangs it on the simulator.",
+     photo="img/a1-sim.jpg", visual_look="vibrant-hook", motion="zoom-in", font_style="cinema-impact",
+     text="A lemon *on the simulator*", text_position="upper-side", source=WA1)
+beat(2, "define_term",
+     "In American English, a lemon is a machine that just doesn't work properly.",
+     term="lemon", phonetic="/ˈlɛmən/", pos="noun, informal",
+     definition="a car or machine that is *faulty*: it never works properly",
+     example="'My new car turned out to be a lemon.'", eyebrow="THE KEY WORD", highlight_at="machine",
+     image="img/a1-sim.jpg", source=MW)
+beat(2, "chapter_progress",
+     "By January 1967, the ship passes its tests. Launch is set for February the twenty-first. One more rehearsal to go.",
+     current=2, title="Next: the rehearsal", label="ENGLISH CONVEY", image="img/a1-pad.jpg",
+     retention="open-loop", source=f"{WA1}; {NASA1}")
 
-# =============================================================== 3 · THE CRAZE ==================================
+# =============================================================== 3 · THE REHEARSAL ==============================
 beat(3, "chapter_title",
-     "And it all starts with somebody's aunt.",
-     number=3, total=8, title="The *craze*", kicker="AMERICA · 1924", subtitle="A book, a pencil, a panic",
-     image="img/xw-judge-1924.jpg")
+     "Friday, January the twenty-seventh, Launch Complex thirty-four. If this story's worth your time, now's a great moment to subscribe.",
+     number=3, total=8, title="The *rehearsal*", kicker="PAD 34 · 27 JANUARY 1967", image="img/a1-pad.jpg",
+     cine_subscribe={"word": "subscribe.", "text": "SUBSCRIBE"}, source=WA1)
+beat(3, "define_term",
+     "It's a plugs-out test: can the spacecraft run on its own power, with every ground cable pulled out?",
+     term="plugs-out test", phonetic="/plʌɡz aʊt tɛst/", pos="noun",
+     definition="a launch rehearsal where the spacecraft runs on *its own power*, unplugged from the ground",
+     example="Passing it was essential for the 21 February launch.", eyebrow="THE KEY WORD", highlight_at="power,",
+     image="img/a1-pad.jpg", source=WA1)
 beat(3, "viral_podcast",
-     "Richard Simon's aunt loves the World's crosswords, and asks if there's a book of them. There isn't.",
-     photo="img/xw-judge-1924.jpg", visual_look="warm-essay", motion="pan-left", font_style="viral-sans",
-     text="'Is there *a book*?'", text_position="upper-side", source=f"{SS}; {SM19}")
+     "No fuel, and the explosive bolts are switched off. So the test isn't classed as hazardous. No fire crew stands by.",
+     photo="img/a1-pad.jpg", visual_look="noir-doc", motion="push-drift", font_style="cinema-impact",
+     text="'Not hazardous'", text_position="upper-side", source=WA1)
+beat(3, "kinetic_words",
+     "At one in the afternoon, the three men climb in, wearing full pressure suits.",
+     text="1:00 pm / *strapped in*", image="img/a1-crew.jpg", style="replace", source=WA1)
 beat(3, "viral_podcast",
-     "So Simon and his partner, Max Schuster, make one. It's the very first book their new company publishes.",
-     photo="img/xw-mcleran.jpg", visual_look="noir-doc", motion="zoom-in", font_style="cinema-impact",
-     text="Book *number one*", text_position="lower", source=f"{SS}; {FAR}")
+     "Grissom notices a strange smell in his oxygen, like sour buttermilk. The count stops for over an hour. It turns out to be harmless.",
+     photo="img/a1-sim.jpg", visual_look="noir-doc", motion="zoom-in", font_style="cinema-impact",
+     text="'Sour *buttermilk*'", text_position="upper-side", source=WA1)
+beat(3, "viral_podcast",
+     "The hatch is sealed, and the cabin filled with pure oxygen, slightly above normal air pressure.",
+     photo="img/a1-chamber.jpg", visual_look="noir-doc", motion="push-drift", font_style="cinema-impact",
+     text="Sealed. *Pure oxygen*.", text_position="lower", source=f"{WA1}; {NSSDC}")
 beat(3, "stat_counter",
-     "They're so nervous, they print just three thousand six hundred copies, leave their name off, and attach a pencil to every one.",
-     value="3,600", label="copies of the first crossword book, 1924 (with a free pencil)", eyebrow="A NERVOUS START",
-     count_at="hundred", color="accent", image="img/xw-judge-1924.jpg", source=f"{SM13}; {SM19}")
-beat(3, "viral_podcast",
-     "It's a smash. And the company becomes Simon and Schuster, one of America's biggest publishers.",
-     photo="img/xw-mcleran.jpg", visual_look="vibrant-hook", motion="push-drift", font_style="viral-sans",
-     text="A *smash hit*", text_position="upper-side", source=SM22)
-beat(3, "viral_podcast",
-     "Now America goes crossword crazy. Dictionary sales boom, and the Baltimore and Ohio Railroad puts dictionaries on its trains.",
-     photo="img/xw-fanatic.jpg", visual_look="warm-essay", motion="pan-right", font_style="viral-sans",
-     text="Dictionaries *on trains*", text_position="lower", source=f"{SM13}; {SM22}")
-beat(3, "kinetic_words",
-     "One library in Los Angeles reportedly limits fans to five minutes each with its dictionaries.",
-     text="5 minutes / *per dictionary*", image="img/xw-fanatic.jpg", style="replace", source=SM13)
+     "One hundred percent oxygen. The air you're breathing right now is about twenty-one percent.",
+     value="100", label="% oxygen in the cabin (normal air: about 21%)", eyebrow="THE ATMOSPHERE",
+     count_at="hundred", color="danger", image="img/a1-chamber.jpg", source=WA1)
 beat(3, "annotate_text",
-     "Not everyone's a fan. A New York Times editorial calls it a sinful waste, and a primitive form of mental exercise.",
-     eyebrow="THE NEW YORK TIMES · 1924", paper="light",
-     text="…sinful waste in the utterly futile finding of words… a primitive form of mental exercise…",
-     marks=[{"phrase": "sinful waste", "kind": "highlight", "at": "sinful"},
-            {"phrase": "primitive form of mental exercise", "kind": "underline", "at": "primitive"}],
-     image="img/xw-judge-1924.jpg", source=WXW)
-beat(3, "kinetic_words",
-     "In London, The Times calls the American craze An Enslaved America.",
-     text="'An *Enslaved* / America'", image="img/xw-fanatic.jpg", size=140, cine_transition="flash",
-     sfx=[{"type": "vine-boom", "word": "Enslaved"}], source=f"{SM13}; {SM19}")
-beat(3, "viral_podcast",
-     "And in 1925, the New York Times predicts the craze is dying out fast. In a few months, it says, it'll be forgotten.",
-     photo="img/xw-mcleran.jpg", visual_look="noir-doc", motion="zoom-in", font_style="cinema-impact",
-     text="'It will be *forgotten*'", text_position="upper-side", source=WXW)
-beat(3, "true_false",
-     "So, true or false: the New York Times later started a crossword of its own? Three, two, one... True.",
-     statement="The Times later started *its own* crossword", verdict="true", verdict_at="True.",
-     guess_seconds=3, explanation="But it took *seventeen more years*, and a war.", image="img/xw-subway.jpg",
-     retention="payoff", source=NYT)
-beat(3, "viral_podcast",
-     "It held out until Pearl Harbor. In December 1941, an editor wrote that readers might need something to do during the blackouts.",
-     photo="img/ph-attack.jpg", visual_look="noir-doc", motion="push-drift", font_style="cinema-impact",
-     text="Something for *the blackouts*", text_position="upper-side", source=NYT)
-beat(3, "kinetic_words",
-     "The Times crossword began in February 1942. Its first editor? Margaret Petherbridge, now Margaret Farrar.",
-     text="Editor: / *Margaret Farrar*", image="img/p-petherbridge.jpg", style="replace", cine_transition="punch",
-     retention="callback", source=f"{NYT}; {FAR}")
-beat(3, "kinetic_words",
-     "But by then, Britain had its own crossword. And it had turned into something much more devious.",
-     text="Something more / *devious*", image="img/tel-fleet-1882.jpg", style="replace", cine_transition="punch",
-     retention="open-loop")
+     "The radio keeps breaking up. Grissom snaps: How are we going to get to the Moon if we can't talk between two or three buildings?",
+     eyebrow="GUS GRISSOM · 27 JANUARY 1967", paper="light",
+     text="How are we going to get to the Moon if we can't talk between two or three buildings?",
+     marks=[{"phrase": "get to the Moon", "kind": "highlight", "at": "Moon"},
+            {"phrase": "two or three buildings", "kind": "underline", "at": "two"}],
+     image="img/a1-crew.jpg", source=WA1)
+beat(3, "but_wait",
+     "By six thirty, the count holds at ten minutes to go. The crew run through their checklist. Then something changes.",
+     sub="6:30 pm: *T-minus 10*", at="changes.", image="img/a1-cm.jpg", retention="open-loop", source=WA1)
 
-# =============================================================== 4 · THE CRYPTIC TWIST =========================
+# =============================================================== 4 · FIFTEEN SECONDS ============================
 beat(4, "chapter_title",
-     "The crossword reached British newspapers in 1924. And the British made it sneakier.",
-     number=4, total=8, title="The cryptic *twist*", kicker="LONDON · 1925", subtitle="The Daily Telegraph puzzle",
-     image="img/tel-fleet-1882.jpg", source=WXW)
-beat(4, "define_term",
-     "In a cryptic crossword, each clue is a little riddle: part definition, part wordplay.",
-     term="cryptic crossword", phonetic="/ˈkrɪptɪk ˈkrɒswɜːd/", pos="noun",
-     definition="a crossword where each clue hides *a riddle*: a definition plus wordplay",
-     example="the British style, made popular in the 1920s", eyebrow="THE KEY WORD", highlight_at="riddle:",
-     image="img/tel-fleet-1882.jpg", source=f"{WXW}; {DAWE}")
-beat(4, "viral_podcast",
-     "On the thirtieth of July, 1925, the Daily Telegraph prints its very first crossword. It's set by a schoolteacher.",
-     photo="img/tel-fleet-1882.jpg", visual_look="warm-essay", motion="zoom-in", font_style="editorial-essay",
-     text="30 July *1925*", text_position="upper-side", source=DAWE)
-beat(4, "name_tag",
-     "His name is Leonard Dawe. He teaches science, and he'll become headmaster of Strand School, in south London.",
-     name="Leonard Dawe", role="Headmaster and crossword setter · 1889–1963", badge="1925",
-     image="img/strand-memorial.jpg", at="Dawe.", source=f"{DAWE}; {BH}")
-beat(4, "viral_podcast",
-     "He once played football for England's amateur team, wearing his glasses on the pitch.",
-     photo="img/tel-fleet-today.jpg", visual_look="noir-doc", motion="pan-left", font_style="viral-sans",
-     text="England, *in glasses*", text_position="lower", source=DAWE)
+     "Six thirty-one p.m. A brief jump in voltage on the ship's power.",
+     number=4, total=8, title="Fifteen *seconds*", kicker="6:31 PM", image="img/a1-cm.jpg", source=WA1)
 beat(4, "kinetic_words",
-     "At school, they call him Moneybags, because his initials, L S D, were the old shorthand for pounds, shillings and pence.",
-     text="L.S.D. = / *Moneybags*", image="img/strand-memorial.jpg", cine_transition="punch",
-     sfx=[{"type": "vine-boom", "word": "Moneybags,"}], source=DAWE)
+     "Nine seconds later, a shout. Then a voice, most likely Roger Chaffee's: We've got a fire in the cockpit.",
+     text="'Fire!'", image="img/a1-fire.jpg", size=150, cine_transition="flash",
+     sfx=[{"type": "vine-boom", "word": "cockpit."}], retention="callback", source=f"{WA1}; {NASA1}")
 beat(4, "viral_podcast",
-     "He shares the job with another teacher, Melville Jones. They take turns, and they usually work weeks ahead. Remember that.",
-     photo="img/tel-fleet-1882.jpg", visual_look="noir-doc", motion="zoom-in", font_style="cinema-impact",
-     text="Made *weeks ahead*", text_position="upper-side", retention="open-loop", source=BH)
-beat(4, "chapter_progress",
-     "Then the war comes. And some very serious people start reading the crossword very closely.",
-     current=4, title="Next: the twelve-minute test", label="ENGLISH CONVEY", image="img/bp-mansion.jpg",
-     retention="open-loop")
+     "In pure oxygen, things that barely burn in normal air catch fire easily. Flames race across the cabin.",
+     photo="img/a1-fire.jpg", visual_look="noir-doc", motion="zoom-in", font_style="cinema-impact",
+     text="Fire *spreads*", text_position="upper-side", source=WA1)
+beat(4, "kinetic_words",
+     "On a TV monitor, Ed White is seen reaching for the hatch. The plan: Grissom vents the pressure, White opens the door.",
+     text="Vent. / *Then open*", image="img/a1-hatch-drawing.jpg", style="replace", source=WA1)
+beat(4, "viral_podcast",
+     "But the vent valve is on the left, behind the flames. And the fire heats the gas so fast that the pressure almost doubles.",
+     photo="img/a1-fire.jpg", visual_look="vibrant-hook", motion="zoom-in", font_style="cinema-impact",
+     text="Pressure *almost doubles*", text_position="upper-side", source=WA1)
+beat(4, "kinetic_words",
+     "The inner hatch opens inward. With all that pressure pushing it shut, no one can pull it open.",
+     text="Opens inward. / *Pushed shut*", image="img/a1-hatch-drawing.jpg", style="replace", source=f"{WA1}; {NSSDC}")
+beat(4, "stat_counter",
+     "About fifteen seconds after the first shout, the cabin wall bursts.",
+     value="15", label="seconds (about) from the first shout to the cabin bursting", eyebrow="6:31:04 → 6:31:19",
+     count_at="fifteen", color="danger", image="img/a1-cm.jpg", source=WA1)
+beat(4, "viral_podcast",
+     "The last radio call ends with a cry of pain. Then nothing.",
+     photo="img/a1-cm.jpg", visual_look="noir-doc", motion="push-drift", font_style="cinema-impact",
+     text="Then *nothing*", text_position="upper-side", source=f"{WA1}; {NSSDC}")
+beat(4, "viral_podcast",
+     "Outside, pad workers fight thick smoke with gas masks made for fumes, not smoke.",
+     photo="img/a1-pad.jpg", visual_look="noir-doc", motion="pan-left", font_style="cinema-impact",
+     text="Smoke. *Wrong masks*.", text_position="lower", source=WA1)
+beat(4, "stat_counter",
+     "It takes them five minutes to get all three layers of the hatch open.",
+     value="5", label="minutes to open the three-layer hatch", eyebrow="THE RESCUE",
+     count_at="five", color="danger", image="img/a1-hatch.jpg", source=WA1)
+beat(4, "viral_podcast",
+     "By then it's too late. Grissom, White and Chaffee are dead, killed by carbon monoxide from the fire.",
+     photo="img/lc34-plaque.jpg", visual_look="noir-doc", motion="push-drift", font_style="cinema-impact",
+     text="Grissom · White · *Chaffee*", text_position="upper-side", source=f"{WA1}; {NASA1}")
+beat(4, "kinetic_words",
+     "A test that couldn't go wrong. So why was the cabin full of pure oxygen in the first place?",
+     text="Why *pure oxygen*?", image="img/a1-fire.jpg", retention="open-loop", source=WA1)
 
-# =============================================================== 5 · TWELVE MINUTES =============================
+# =============================================================== 5 · WHY PURE OXYGEN? ===========================
 beat(5, "chapter_title",
-     "Twelve minutes. That's the test. And if you're enjoying this story, now's a great moment to subscribe.",
-     number=5, total=8, title="Twelve *minutes*", kicker="FLEET STREET · JANUARY 1942", image="img/bp-mansion.jpg",
-     cine_subscribe={"word": "subscribe.", "text": "SUBSCRIBE"})
+     "It wasn't an accident out of nowhere. It was a choice, and it had worked for years.",
+     number=5, total=8, title="Why *pure oxygen*?", kicker="THE CHOICE", image="img/lb7-grissom.jpg", source=WA1)
 beat(5, "viral_podcast",
-     "By late 1941, Britain's codebreakers at Bletchley Park are desperate for more people to help break German codes.",
-     photo="img/bp-mansion.jpg", visual_look="noir-doc", motion="push-drift", font_style="cinema-impact",
-     text="Bletchley Park: *need people*", text_position="upper-side", source=f"{SMITH}; {BP}")
+     "In space, Mercury and Gemini capsules ran on pure oxygen at about a third of normal air pressure. Simple, and light.",
+     photo="img/white-eva.jpg", visual_look="warm-essay", motion="push-drift", font_style="viral-sans",
+     text="Pure oxygen: *simple, light*", text_position="lower", source=WA1)
 beat(5, "viral_podcast",
-     "Meanwhile, a man named Gavin says the Telegraph crossword can't be solved in under twelve minutes. He puts up a hundred pounds.",
-     photo="img/enigma.jpg", visual_look="warm-essay", motion="zoom-in", font_style="viral-sans",
-     text="£100 says: *not in 12 minutes*", text_position="lower", source=GALE)
+     "A mix with nitrogen was heavier and more complicated, and it risked the bends, the sickness divers get.",
+     photo="img/cm-interior.jpg", visual_look="noir-doc", motion="zoom-in", font_style="cinema-impact",
+     text="Nitrogen = *the bends*", text_position="upper-side", source=WA1)
+beat(5, "true_false",
+     "So, true or false: Apollo's own builder suggested a safer oxygen and nitrogen mix. Three, two, one... True.",
+     statement="Apollo's builder suggested *an oxygen-nitrogen mix*", verdict="true", verdict_at="True.",
+     guess_seconds=3, explanation="North American suggested it. *NASA said no*.", image="img/a1-arrival.jpg",
+     retention="payoff", source=WA1)
+beat(5, "viral_podcast",
+     "There were warnings, too. In 1962, fires broke out in two different pure-oxygen test chambers in the United States.",
+     photo="img/a1-chamber.jpg", visual_look="noir-doc", motion="push-drift", font_style="cinema-impact",
+     text="1962: *two warnings*", text_position="upper-side", source=WA1)
+beat(5, "viral_podcast",
+     "On the pad, the cabin was kept above normal pressure: more than five times the oxygen in ordinary air.",
+     photo="img/a1-pad.jpg", visual_look="vibrant-hook", motion="zoom-in", font_style="cinema-impact",
+     text="5× *the oxygen*", text_position="lower", source=WA1)
 beat(5, "stat_counter",
-     "So in January 1942, about two dozen people sit down in the paper's Fleet Street newsroom. One unseen puzzle. Twelve minutes.",
-     value="12", label="minutes to solve an unseen Telegraph crossword, January 1942", eyebrow="THE CHALLENGE",
-     count_at="Twelve", color="accent", image="img/tel-fleet-1882.jpg", source=f"{GALE}; {SMITH}")
+     "Add thirty-four square feet of Velcro, spread around the cabin almost like carpet.",
+     value="34", label="square feet of Velcro in the cabin (about 3.2 m²)", eyebrow="FUEL FOR A FIRE",
+     count_at="thirty-four", color="danger", image="img/a1-sim.jpg", source=WA1)
 beat(5, "viral_podcast",
-     "Five finish in time. The very fastest, in just over six minutes, has spelled a word wrong, and is disqualified.",
-     photo="img/tel-fleet-today.jpg", visual_look="noir-doc", motion="push-drift", font_style="cinema-impact",
-     text="6 minutes… *disqualified*", text_position="upper-side", source=f"{SMITH}; {GALE}")
-beat(5, "name_tag",
-     "One man, Stanley Sedgewick, misses by a single word.",
-     name="Stanley Sedgewick", role="Crossword fan · Bletchley Park recruit", badge="1942",
-     image="img/bp-hut6.jpg", at="Sedgewick,", source=SMITH)
+     "Now, the door. Mercury's hatch had explosive bolts, to blow it off in an emergency. So why didn't Apollo's?",
+     photo="img/lb7-grissom.jpg", visual_look="noir-doc", motion="push-drift", font_style="cinema-impact",
+     text="Why no *explosive hatch*?", text_position="upper-side", retention="question", source=WA1)
 beat(5, "viral_podcast",
-     "Weeks later, he gets a letter marked Confidential, inviting him to come in, on a matter of national importance.",
-     photo="img/bp-hut6.jpg", visual_look="noir-doc", motion="zoom-in", font_style="cinema-impact",
-     text="'A matter of *national importance*'", text_position="upper-side", cine_tease="Confidential,",
-     retention="open-loop", source=f"{SMITH}; {GALE}")
-beat(5, "annotate_text",
-     "He later remembered being told that chaps with twisted brains like his might suit a particular type of work.",
-     eyebrow="STANLEY SEDGEWICK, REMEMBERING 1942", paper="light",
-     text="…chaps with twisted brains like mine might be suitable for a particular type of work as a contribution to the war effort.",
-     marks=[{"phrase": "twisted brains", "kind": "highlight", "at": "twisted"},
-            {"phrase": "particular type of work", "kind": "underline", "at": "particular"}],
-     image="img/bp-bombe.jpg", source=SMITH)
-beat(5, "viral_podcast",
-     "He was sent to Bletchley Park, to work on German weather codes. Those codes helped break into the Enigma of the German navy.",
-     photo="img/enigma.jpg", visual_look="warm-essay", motion="push-drift", font_style="viral-sans",
-     text="Weather codes → *Enigma*", text_position="lower", source=SMITH)
-beat(5, "viral_podcast",
-     "But the crossword had already caused a very different kind of alarm. In August 1942, just before the raid on Dieppe, in France, one answer was: Dieppe.",
-     photo="img/dieppe.jpg", visual_look="noir-doc", motion="zoom-in", font_style="cinema-impact",
-     text="Answer: *DIEPPE*", text_position="upper-side", source=f"{DAWE}; {DDW}")
+     "Partly because of Grissom. In 1961, after his first spaceflight, his capsule's hatch blew open in the ocean. It sank, and he nearly drowned.",
+     photo="img/lb7-recovery.jpg", visual_look="noir-doc", motion="zoom-in", font_style="cinema-impact",
+     text="1961: the hatch *blew*", text_position="lower", retention="callback", source=f"{GRI}; {BBC}; {WA1}")
 beat(5, "kinetic_words",
-     "The raid was a disaster. Investigators looked hard at the crossword, and decided it was a remarkable coincidence.",
-     text="'A remarkable / *coincidence*'", image="img/dieppe.jpg", style="replace", source=f"{DDW}; {SKY}")
+     "So NASA chose a hatch that couldn't open by accident. Which also meant it couldn't open fast.",
+     text="Can't open by accident. / *Can't open fast*", image="img/a1-hatch-drawing.jpg", style="replace", source=WA1)
 beat(5, "but_wait",
-     "A coincidence. Once. But two years later, it happens again. And again. And again.",
-     sub="Again. And *again*.", at="again.", image="img/dd-training.jpg", retention="open-loop")
+     "A lesson from Grissom's first flight became part of the trap on his last. And Mission Control was about to hear some hard words.",
+     sub="Next: *two words*", at="words.", image="img/kranz.jpg", retention="open-loop", source=WA1)
 
-# =============================================================== 6 · FIVE ANSWERS ===============================
+# =============================================================== 6 · TOUGH AND COMPETENT ========================
 beat(6, "chapter_title",
-     "Spring 1944. Southern England is packed with soldiers, waiting to invade France.",
-     number=6, total=8, title="Five *answers*", kicker="ENGLAND · MAY 1944", image="img/dd-training.jpg")
-beat(6, "viral_podcast",
-     "The plan is called Operation Overlord. Its codenames are some of the most closely guarded secrets of the war.",
-     photo="img/dd-shaef.jpg", visual_look="noir-doc", motion="zoom-in", font_style="cinema-impact",
-     text="Operation *Overlord*", text_position="upper-side", source=f"{SKY}; {DDW}")
-beat(6, "viral_podcast",
-     "Each landing beach has a codename: Utah, Omaha, Gold, Juno and Sword.",
-     photo="img/dd-force.jpg", visual_look="warm-essay", motion="push-drift", font_style="viral-sans",
-     text="Utah · Omaha · Gold · Juno · *Sword*", text_position="lower", source=DDW)
-beat(6, "viral_podcast",
-     "Gold, Juno and Sword had already turned up in the Telegraph crossword. But those are ordinary crossword words.",
-     photo="img/dd-force.jpg", visual_look="noir-doc", motion="zoom-in", font_style="cinema-impact",
-     text="Ordinary words… *so far*", text_position="upper-side", source=DDW)
-beat(6, "kinetic_words",
-     "Then, May the second: One of the U.S. Answer: Utah.",
-     text="2 May: / *UTAH*", image="img/dd-utah.jpg", size=150, cine_transition="cut",
-     sfx=[{"type": "vine-boom", "word": "Utah."}], retention="callback", source=f"{DDW}; {BH}")
-beat(6, "kinetic_words",
-     "May the twenty-second: Red Indian on the Missouri. Answer: Omaha.",
-     text="22 May: / *OMAHA*", image="img/dd-jaws.jpg", size=150, cine_transition="cut", source=f"{DDW}; {BH}")
-beat(6, "viral_podcast",
-     "May the twenty-seventh: a clue about a big-wig. The answer is Overlord, the name of the whole operation.",
-     photo="img/dd-shaef.jpg", visual_look="noir-doc", motion="push-drift", font_style="cinema-impact",
-     text="27 May: *OVERLORD*", text_position="upper-side", source=f"{DDW}; {BH}")
-beat(6, "define_term",
-     "May the thirtieth: This bush is a centre of nursery revolutions. Answer: Mulberry, the codename for the artificial harbours.",
-     term="Mulberry", phonetic="/ˈmʌlbəri/", pos="codename · 30 May 1944",
-     definition="the codename for the D-Day *artificial harbours*", example="the clue: 'This bush is a centre of nursery revolutions'",
-     eyebrow="ANSWER, 30 MAY", highlight_at="Mulberry,", image="img/dd-mulberry.jpg", source=f"{DDW}; {BH}")
-beat(6, "viral_podcast",
-     "And June the first: Britannia and he hold to the same thing. Answer: Neptune, the codename for the naval assault.",
-     photo="img/dd-lci.jpg", visual_look="noir-doc", motion="push-drift", font_style="cinema-impact",
-     text="1 June: *NEPTUNE*", text_position="lower", source=f"{DDW}; {BH}")
-beat(6, "stat_counter",
-     "Five secret codenames, in about a month. And the invasion is only days away.",
-     value="5", label="D-Day codenames in Telegraph crossword answers, 2 May – 1 June 1944", eyebrow="FIVE ANSWERS",
-     count_at="Five", color="danger", image="img/dd-lci.jpg", source=f"{DDW}; {BH}")
-beat(6, "question_hook",
-     "So what do you think it was? A spy, a fluke, or something else? Take a guess.",
-     question="Spy, fluke… or *something else*?", options=["A spy", "A fluke", "Something else"],
-     guess_seconds=3, image="img/tel-fleet-today.jpg", retention="question")
-beat(6, "viral_podcast",
-     "MI5 has to check. By Dawe's own account, he comes home from walking his dog, and two men are waiting for him.",
-     photo="img/tel-fleet-today.jpg", visual_look="noir-doc", motion="zoom-in", font_style="cinema-impact",
-     text="Two men *waiting*", text_position="upper-side", source=BH)
+     "Monday morning, three days after the fire. Flight director Gene Kranz calls his team together.",
+     number=6, total=8, title="Tough and *competent*", kicker="MISSION CONTROL · 30 JANUARY 1967", image="img/kranz.jpg",
+     source=WA1)
 beat(6, "annotate_text",
-     "One asks: Can you tell us why you used the word Overlord? It is not a common word, is it?",
-     eyebrow="MI5 TO LEONARD DAWE, 1944 (AS HE RECALLED IT)", paper="light",
-     text="Can you tell us why you used the word 'Overlord', it is not a common word, is it?",
-     marks=[{"phrase": "Overlord", "kind": "highlight", "at": "Overlord?"},
-            {"phrase": "not a common word", "kind": "underline", "at": "common"}],
-     image="img/dd-shaef.jpg", source=BH)
-beat(6, "viral_podcast",
-     "Dawe says he has no idea what the words mean. Jones is questioned too. Later, Dawe joked: they eventually decided not to shoot us after all.",
-     photo="img/strand-memorial.jpg", visual_look="noir-doc", motion="push-drift", font_style="cinema-impact",
-     text="'Not to *shoot us*'", text_position="lower", source=BH)
+     "He tells them: We were too gung-ho about the schedule, and we blocked out all of the problems we saw each day in our work.",
+     eyebrow="GENE KRANZ · 1967", paper="light",
+     text="We were too 'gung-ho' about the schedule and we blocked out all of the problems we saw each day in our work.",
+     marks=[{"phrase": "too 'gung-ho' about the schedule", "kind": "highlight", "at": "gung-ho"},
+            {"phrase": "blocked out all of the problems", "kind": "underline", "at": "blocked"}],
+     image="img/kranz.jpg", source=WA1)
 beat(6, "kinetic_words",
-     "And remember: the puzzles were made weeks ahead. Nobody knew which day each one would run.",
-     text="Made weeks ahead. / *No calendar*", image="img/tel-fleet-1882.jpg", style="replace",
-     retention="callback", source=BH)
+     "From now on, he says, Flight Control will be known by two words. Tough, and Competent.",
+     text="TOUGH / *COMPETENT*", image="img/kranz.jpg", size=150, cine_transition="flash",
+     sfx=[{"type": "vine-boom", "word": "Competent."}], retention="payoff", source=WA1)
 beat(6, "viral_podcast",
-     "On the sixth of June, the landings go ahead. And the Germans are taken by surprise.",
-     photo="img/dd-jaws.jpg", visual_look="vibrant-hook", motion="zoom-in", font_style="cinema-impact",
-     text="6 June 1944: *D-Day*", text_position="upper-side", source=SKY)
-beat(6, "but_wait",
-     "Officially, it was all a coincidence. But another explanation stayed hidden for forty years.",
-     sub="Hidden for *40 years*", at="years.", image="img/strand-memorial.jpg", retention="open-loop")
+     "Tough means forever accountable. Write the words on your blackboards, he says. They'll remind you of the price paid by Grissom, White and Chaffee.",
+     photo="img/a1-prime.jpg", visual_look="noir-doc", motion="zoom-in", font_style="cinema-impact",
+     text="Never *erased*", text_position="lower", source=WA1)
+beat(6, "kinetic_words",
+     "A review board takes the burnt spacecraft apart, piece by piece. They even find a stray wrench socket inside.",
+     text="A wrench socket / *left inside*", image="img/a1-fire.jpg", style="replace", source=WA1)
+beat(6, "viral_podcast",
+     "Their report: a likely spark from damaged wiring, pure oxygen, things that burn, a slow hatch, and poor emergency planning.",
+     photo="img/a1-cm.jpg", visual_look="warm-essay", motion="push-drift", font_style="viral-sans",
+     text="Five *causes*", text_position="lower", source=WA1)
+beat(6, "chapter_progress",
+     "Crewed Apollo flights stop for twenty months, while Kennedy's end-of-the-decade deadline keeps ticking. So what changes?",
+     current=6, title="Next: the new door", label="ENGLISH CONVEY", image="img/a7-launch.jpg",
+     retention="open-loop", source=f"{WA1}; {NASA1}")
 
-# =============================================================== 7 · THE REAL LEAK ==============================
+# =============================================================== 7 · THE NEW DOOR ===============================
 beat(7, "chapter_title",
-     "1984. For D-Day's fortieth anniversary, the Telegraph tells the crossword story again.",
-     number=7, total=8, title="The real *leak*", kicker="1984", image="img/dd-training.jpg",
-     retention="callback", source=f"{DDW}; {SKY}")
-beat(7, "name_tag",
-     "And a reader comes forward. Ronald French, a property manager in Wolverhampton. In 1944, he was fourteen, and a pupil at Dawe's school.",
-     name="Ronald French", role="Former Strand School pupil · aged 14 in 1944", badge="1984",
-     image="img/strand-memorial.jpg", at="French,", retention="payoff", source=DDW)
+     "They rebuild the spacecraft. Starting with the door.",
+     number=7, total=8, title="The new *door*", kicker="1967 – 1968", image="img/a7-launch.jpg", source=WA1)
+beat(7, "stat_counter",
+     "The new hatch opens outward. A cartridge of pressurised gas can pop it open in less than five seconds.",
+     value="5", label="seconds or less to open the new hatch (vs. 5 minutes on the pad)", eyebrow="THE NEW HATCH",
+     count_at="five", color="accent", image="img/a1-hatch.jpg", source=WA1)
 beat(7, "viral_podcast",
-     "The school had been moved out of London, to Effingham in Surrey. Right next to it was a camp of American and Canadian troops.",
-     photo="img/dd-training.jpg", visual_look="noir-doc", motion="pan-left", font_style="cinema-impact",
-     text="A camp *next door*", text_position="upper-side", source=f"{DDW}; {DAWE}")
+     "At launch, the cabin now gets sixty percent oxygen and forty percent nitrogen. Pure oxygen comes only in space.",
+     photo="img/a7-launch.jpg", visual_look="warm-essay", motion="zoom-in", font_style="viral-sans",
+     text="60% oxygen · *40% nitrogen*", text_position="lower", source=WA1)
 beat(7, "kinetic_words",
-     "French said the soldiers talked freely, and the boys picked up the codewords, without knowing what they meant.",
-     text="Soldiers talked. / Boys *listened*", image="img/dd-training.jpg", style="replace", source=f"{DDW}; {SKY}")
+     "Nylon spacesuits are replaced with Beta cloth, a fabric woven from glass fibre that won't burn.",
+     text="Beta cloth: / *won't burn*", image="img/a7-crew.jpg", style="replace", source=WA1)
 beat(7, "viral_podcast",
-     "And Dawe had a habit. He'd call boys into his study to fill empty crossword grids with words. Then he'd write the clues.",
-     photo="img/xw-first.jpg", visual_look="noir-doc", motion="zoom-in", font_style="cinema-impact",
-     text="Boys filled *the grid*", text_position="upper-side", source=DDW)
-beat(7, "kinetic_words",
-     "So the leak, French said, was a schoolboy. Him.",
-     text="The leak: / *a schoolboy*", image="img/strand-memorial.jpg", size=140, cine_transition="flash",
-     sfx=[{"type": "vine-boom", "word": "Him."}], retention="payoff", source=f"{DDW}; {SKY}")
-beat(7, "viral_podcast",
-     "By his account, Dawe was alarmed when he saw the boy's notebook, had it burnt, and made him swear to keep the secret.",
-     photo="img/strand-memorial.jpg", visual_look="noir-doc", motion="push-drift", font_style="cinema-impact",
-     text="The notebook, *burnt*", text_position="lower", source=DDW)
+     "The widows ask that the name Apollo 1 be kept for the flight their husbands never made. In April 1967, NASA agrees.",
+     photo="img/a1-patch.jpg", visual_look="noir-doc", motion="push-drift", font_style="cinema-impact",
+     text="Apollo *1*", text_position="lower", source=f"{WA1}; {NASM}")
 beat(7, "true_false",
-     "So, case closed? True or false: everyone accepts French's story. Three, two, one... False.",
-     statement="Everyone accepts *the schoolboy story*", verdict="false", verdict_at="False.",
-     guess_seconds=3, explanation="It's *one man's memory*, told 40 years later.", image="img/dd-training.jpg",
-     retention="payoff", source=f"{SKY}; {DDW}; {BH}")
+     "True or false: there were missions called Apollo 2 and Apollo 3. Three, two, one... False.",
+     statement="There were missions called *Apollo 2 and 3*", verdict="false", verdict_at="False.",
+     guess_seconds=3, explanation="Those names were *never used*. Next came Apollo 4.", image="img/a1-patch.jpg",
+     retention="payoff", source=f"{NASA1}; {WA1}")
 beat(7, "viral_podcast",
-     "Some writers doubt soldiers would say top-secret codenames so freely. And French spoke up forty years later, after Dawe had died. So which story is true?",
-     photo="img/dd-lci.jpg", visual_look="noir-doc", motion="zoom-in", font_style="cinema-impact",
-     text="Doubts *remain*", text_position="upper-side", retention="open-loop", source=f"{DDW}; {DAWE}")
+     "October 1968. Grissom's backup crew fly the new spacecraft as Apollo 7, from the same pad.",
+     photo="img/a7-launch.jpg", visual_look="vibrant-hook", motion="push-drift", font_style="cinema-impact",
+     text="Apollo 7: *same pad*", text_position="upper-side", source=WA1)
+beat(7, "kinetic_words",
+     "It works.",
+     text="It *works*", image="img/a7-crew.jpg", cine_transition="punch", source=WA1)
+beat(7, "but_wait",
+     "Nine months later, Apollo 11 lands on the Moon. And it carries something for the crew who never flew.",
+     sub="Apollo 11 *carries something*", at="flew.", image="img/a11-launch.jpg", retention="open-loop", source=f"{A11}; {CAT}")
 
-# =============================================================== 8 · THE PUZZLE TODAY ===========================
+# =============================================================== 8 · THE MOON ===================================
 beat(8, "chapter_title",
-     "And the crossword itself? Every December the twenty-first is now Crossword Puzzle Day, its birthday.",
-     number=8, total=8, title="The puzzle *today*", kicker="21 DECEMBER", image="img/xw-subway.jpg", source=DAY)
+     "July the twentieth, 1969. Neil Armstrong and Buzz Aldrin walk on the Moon.",
+     number=8, total=8, title="The *Moon*", kicker="20 JULY 1969", image="img/a11-aldrin.jpg", source=A11)
 beat(8, "viral_podcast",
-     "More than a century after Wynne's diamond, millions of people still solve them, on paper and on their phones.",
-     photo="img/xw-bryant.jpg", visual_look="vibrant-hook", motion="push-drift", font_style="viral-sans",
-     text="Still *everywhere*", text_position="lower", source=SM22)
+     "Before they leave, Armstrong reminds Aldrin of a small bag of memorial items in his sleeve pocket. Aldrin tosses it onto the surface.",
+     photo="img/a11-boot.jpg", visual_look="noir-doc", motion="push-drift", font_style="cinema-impact",
+     text="A small *bag*", text_position="upper-side", source=A11)
+beat(8, "viral_podcast",
+     "Inside is an Apollo 1 mission patch. The badge Grissom, White and Chaffee designed for the flight they never made.",
+     photo="img/a1-patch.jpg", visual_look="vibrant-hook", motion="zoom-in", font_style="cinema-impact",
+     text="The *Apollo 1 patch*", text_position="lower", retention="payoff", cine_tease="patch.",
+     source=f"{A11}; {CAT}; {SMI}; {WA1}")
+beat(8, "kinetic_words",
+     "Their spacecraft never left the ground. But their patch is on the Moon.",
+     text="Never left the ground. / *Their patch is on the Moon*", image="img/a11-aldrin.jpg", size=120,
+     retention="payoff", source=f"{CAT}; {SMI}")
+beat(8, "viral_podcast",
+     "There's another tribute, hidden in the sky. Apollo crews navigated by the stars, and three of those stars got new nicknames.",
+     photo="img/white-eva.jpg", visual_look="noir-doc", motion="push-drift", font_style="cinema-impact",
+     text="Hidden *in the stars*", text_position="upper-side", source=WA1)
+beat(8, "annotate_text",
+     "Navi is Ivan, Grissom's middle name, backwards. Dnoces is second, for Edward White the Second. And Regor is Roger.",
+     eyebrow="THREE STAR NICKNAMES · 1967", paper="light",
+     text="NAVI = Ivan (Grissom) · DNOCES = Second (White II) · REGOR = Roger (Chaffee)",
+     marks=[{"phrase": "NAVI", "kind": "highlight", "at": "Navi"},
+            {"phrase": "DNOCES", "kind": "highlight", "at": "Dnoces"},
+            {"phrase": "REGOR", "kind": "highlight", "at": "Regor"}],
+     image="img/white-eva.jpg", source=WA1)
+beat(8, "viral_podcast",
+     "Their backup crew helped pick the names, and later crews used them all the time. There are Moon craters named for all three, too.",
+     photo="img/a11-aldrin.jpg", visual_look="warm-essay", motion="zoom-in", font_style="viral-sans",
+     text="Stars. *Craters*.", text_position="lower", source=WA1)
+beat(8, "kinetic_words",
+     "And the hatch that wouldn't open? Since the fiftieth anniversary in 2017, it's been on display at Kennedy Space Center.",
+     text="The hatch, / *on display*", image="img/a1-hatch.jpg", style="replace", retention="callback", source=WA1)
+beat(8, "viral_podcast",
+     "Pad thirty-four is now bare concrete by the sea, with a plaque: Ad astra per aspera. Through hardship, to the stars.",
+     photo="img/lc34-today.jpg", visual_look="noir-doc", motion="pan-left", font_style="cinema-impact",
+     text="Ad astra *per aspera*", text_position="lower", source=WA1)
+beat(8, "stat_counter",
+     "This January marks sixty years since the fire. Artemis astronauts have flown around the Moon again, and NASA plans a landing for 2028.",
+     value="60", label="years since the Apollo 1 fire (27 Jan 1967 – 27 Jan 2027)", eyebrow="ARTEMIS · 2026–2028", count_at="sixty", color="accent", image="img/art2-launch.jpg", source=f"{SPO}; {ART}")
 beat(8, "chapter_overview",
-     "So: a Christmas puzzle, a craze, a cryptic twist, a secret test, five answers, and a schoolboy. That's the story.",
-     mode="complete", title="The *whole* story", eyebrow="ENGLISH CONVEY · THE D-DAY CROSSWORD",
-     reveal_words=["puzzle,", "craze,", "twist,", "test,", "answers,", "schoolboy."])
+     "So: a lemon, a rehearsal, fifteen seconds, pure oxygen, two words, a new door, and the Moon. That's the story.",
+     mode="complete", title="The *whole* story", eyebrow="ENGLISH CONVEY · APOLLO 1",
+     reveal_words=["lemon,", "rehearsal,", "seconds,", "oxygen,", "words,", "door,", "Moon."])
 beat(8, "question_hook",
-     "Now tell me in the comments: spy, coincidence, or schoolboy? Which one do you believe?",
-     question="Spy, coincidence, or *schoolboy*?", options=["Spy", "Coincidence", "Schoolboy"], guess_seconds=0,
-     image="img/xw-first.jpg", retention="comment-question")
+     "Tell me in the comments: what surprised you more, the patch on the Moon, or the stars?",
+     question="The patch, or *the stars*?", options=["The patch", "The stars"], guess_seconds=0,
+     image="img/a1-patch.jpg", retention="comment-question")
 beat(8, "end_screen",
-     "And for another holiday history twist, watch how Christmas itself was once banned, and how that backfired.",
-     question="Next: *Christmas was banned*", eyebrow="ENGLISH CONVEY", subscribe="SUBSCRIBE",
-     videos=[{"title": "Christmas Was Banned. Here's Why It Backfired.", "image": "img/xw-judge-1924.jpg"}],
-     image="img/xw-bryant.jpg", retention="tease")
+     "For another disaster nobody saw coming, watch the day a wave of molasses hit Boston.",
+     question="Next: *the molasses flood*", eyebrow="ENGLISH CONVEY", subscribe="SUBSCRIBE",
+     videos=[{"title": "The Great Boston Molasses Flood", "image": "img/lc34-today.jpg"}],
+     image="img/space-mirror.jpg", retention="tease")

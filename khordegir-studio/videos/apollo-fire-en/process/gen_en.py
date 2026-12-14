@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""The Crossword That Almost Gave Away D-Day (English Convey): build ../video.yaml, ../script.md and ../prompter/* from beats.py.
+"""Apollo 1: The Fire That Got Us to the Moon (English Convey): build ../video.yaml, ../script.md and ../prompter/* from beats.py.
 
-    cd khordegir-studio/videos/crossword-en && python3 process/gen_en.py
-Then:  cd ../.. && python3 -m khordegir lint videos/crossword-en
+    cd khordegir-studio/videos/apollo-fire-en && python3 process/gen_en.py
+Then:  cd ../.. && python3 -m khordegir lint videos/apollo-fire-en
 """
 from __future__ import annotations
 
@@ -21,29 +21,24 @@ sys.path.insert(0, str(STUDIO))
 
 import beats as BT  # noqa: E402
 
-TITLE = "The Crossword That Almost Gave Away D-Day"
+TITLE = "The Fire That Got Us to the Moon"
 SOURCES = [
-    "Wikipedia: Crossword (rev. as of 14 Dec 2026), history section. https://en.wikipedia.org/wiki/Crossword",
-    "Wikipedia: Arthur Wynne (rev. 1290299491). https://en.wikipedia.org/wiki/Arthur_Wynne",
-    "Wikipedia: Margaret Farrar (rev. 1372330087). https://en.wikipedia.org/wiki/Margaret_Farrar",
-    "Wikipedia: Simon & Schuster. https://en.wikipedia.org/wiki/Simon_%26_Schuster",
-    "Wikipedia: The New York Times crossword. https://en.wikipedia.org/wiki/The_New_York_Times_crossword",
-    "Wikipedia: Leonard Dawe (rev. 1383278227). https://en.wikipedia.org/wiki/Leonard_Dawe",
-    "Wikipedia: D-Day Daily Telegraph crossword security alarm (rev. 1379038438). https://en.wikipedia.org/wiki/D-Day_Daily_Telegraph_crossword_security_alarm",
-    "Wikipedia: Bletchley Park (personnel / recruitment). https://en.wikipedia.org/wiki/Bletchley_Park",
-    "Daugherty, G. (16 Dec 2013). What's a 9-letter word for a 100-year-old puzzle? Smithsonian. https://www.smithsonianmag.com/history/whats-a-9-letter-word-for-a-100-year-old-puzzle-180948613/",
-    "Smithsonian (14 Nov 2019). How the crossword became an American pastime. https://www.smithsonianmag.com/arts-culture/crossword-became-american-pastime-180973558/",
-    "Mansky, J. (4 Apr 2022). A century before Wordle went viral, crossword mania swept the country. Smithsonian. https://www.smithsonianmag.com/arts-culture/a-century-before-wordle-went-viral-crossword-mania-swept-the-country-180979858/",
-    "Nieman Lab (22 Feb 2022). A time before Wordle: newspapers used to hate word puzzles. https://www.niemanlab.org/2022/02/a-time-before-wordle-newspapers-used-to-hate-word-puzzles/",
-    "Smith, M. (1998-99). How the Telegraph put one across Hitler. Finest Hour 101, International Churchill Society. https://winstonchurchill.org/publications/finest-hour/finest-hour-101/books-arts-curiosities-how-the-telegraph-put-one-across-hitler/",
-    "Pullin, D. (27 Jan 2016). Cracking the Enigma code: the Daily Telegraph's crossword challenge. The Gale Review. https://review.gale.com/2016/01/27/cracking-the-enigma-code-the-daily-telegraphs-crossword-challenge/",
-    "British Heritage (16 Nov 2026). The D-Day codenames in the Daily Telegraph crossword (from the Cornelius Ryan papers, Ohio University Libraries). https://britishheritage.com/history/s-in-the-weeks-before-d-day-in-1944-the-secret-codenames-utah-omaha-and-overlord-turned-up-as-answers-in-daily-telegraph-crosswords-set-by-a-london-headmaster-and-a-colleague-and-the-headmaster-said",
-    "Cornelius Ryan WWII papers, box 20 folder 28: Leonard Sidney Dawe (Ohio University Libraries). https://fromthepage.com/ohiouniversitylibraries/d-day-accounts/cornelius-ryan-wwii-papers-box-020-folder-28-leonard-sidney-dawe",
-    "Lenaghan, C. (2026). Were D-Day secrets leaked in a newspaper crossword puzzle? Sky HISTORY. https://www.history.co.uk/articles/mystery-d-day-crossword-puzzles",
-    "AnyTopic (13 Dec 2026). Who invented the crossword? The first ran Dec. 21, 1913. https://anytopic.org/en/history-of-the-crossword/",
+    "Wikipedia: Apollo 1 (good article; rev. as of 14 Dec 2026), drawing on the Apollo 204 Review Board report (5 Apr 1967). https://en.wikipedia.org/wiki/Apollo_1",
+    "NASA: Apollo 1 mission page. https://www.nasa.gov/mission/apollo-1/",
+    "NASA NSSDCA: The Apollo 1 tragedy. https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo1info.html",
+    "Smithsonian National Air and Space Museum: Apollo 1. https://airandspace.si.edu/explore/stories/apollo-missions/apollo-1",
+    "Wikipedia: Gus Grissom (Liberty Bell 7). https://en.wikipedia.org/wiki/Gus_Grissom",
+    "BBC Future (17 Jul 2019): Apollo in 50 numbers: oddities. https://www.bbc.com/future/article/20190716-apollo-in-50-numbers-oddities",
+    "Wikipedia: Apollo 11 (lunar ascent; items left on the Moon). https://en.wikipedia.org/wiki/Apollo_11",
+    "NASA History Program Office (2012): Catalogue of Manmade Material on the Moon. https://www.nasa.gov/wp-content/uploads/2024/02/final-catalogue-of-manmade-material-on-the-moon.pdf",
+    "Smithsonian Magazine (19 Jul 2024): Apollo astronauts left American flags, boots and even poop on the Moon. https://www.smithsonianmag.com/smithsonian-institution/apollo-astronauts-left-american-flags-boots-and-even-poop-on-the-moon-heres-why-these-artifacts-matter-180984736/",
+    "SpacePolicyOnline (Dec 2026): 60th anniversary of the Apollo 1 tragedy, Jan 27, 2027. https://spacepolicyonline.com/events/60th-anniversary-of-the-apollo-1-tragedy-jan-27-2027/",
+    "AP News (23 Oct 2026): NASA moving fast to build moon base, return astronauts to lunar surface. https://apnews.com/article/nasa-artemis-moon-astronauts-space-0a535368f718cb42f5b9c3378d3953c2",
+    "NASA: Artemis. https://www.nasa.gov/artemis",
+    "Merriam-Webster: lemon. https://www.merriam-webster.com/dictionary/lemon",
 ]
 
-HEADER = """# The Crossword That Almost Gave Away D-Day (crossword history, 1913 to D-Day) — ENGLISH channel (English Convey) — GENERATED by process/gen_en.py from process/beats.py.
+HEADER = """# The Fire That Got Us to the Moon (Apollo 1, 27 Jan 1967, 60th anniversary) — ENGLISH channel (English Convey) — GENERATED by process/gen_en.py from process/beats.py.
 # Edit the narration in process/beats.py and re-run the generator; never hand-edit `say` here.
 # Style kit: viral-v2 · theme english-convey (English, LTR) · presenter hidden.
 # Check: python3 -m khordegir lint .   Review: python3 -m khordegir stills .   Record: python3 -m khordegir live .
