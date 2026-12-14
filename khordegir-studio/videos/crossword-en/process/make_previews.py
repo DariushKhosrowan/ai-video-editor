@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""Assemble preview/contact-sheet.jpg and exports/frost-fair-en-slides.pdf from batch-rendered stills.
+"""Assemble preview/contact-sheet.jpg and exports/crossword-en-slides.pdf from batch-rendered stills.
 `khordegir stills` times out on 80 slides at once, so render in batches of ~9 into one folder first, e.g.
-    python3 -m khordegir stills videos/frost-fair-en --slide 1,2,...,9 -o /tmp/stills_1 --no-pdf   (repeat; copy slide-*.jpg to /tmp/stills_all)
+    python3 -m khordegir stills videos/crossword-en --slide 1,2,...,9 -o /tmp/stills_1 --no-pdf   (repeat; copy slide-*.jpg to /tmp/stills_all)
 then:  python3 process/make_previews.py /tmp/stills_all
 """
 import glob, sys
@@ -24,5 +24,5 @@ for i, p in enumerate(fs):
 (V / "preview").mkdir(exist_ok=True); (V / "exports").mkdir(exist_ok=True)
 sheet.save(V / "preview/contact-sheet.jpg", quality=82)
 ims = [Image.open(p).convert("RGB") for p in fs]
-ims[0].save(V / "exports/frost-fair-en-slides.pdf", save_all=True, append_images=ims[1:], resolution=96)
-print(len(fs), "slides ->", V / "preview/contact-sheet.jpg", V / "exports/frost-fair-en-slides.pdf")
+ims[0].save(V / "exports/crossword-en-slides.pdf", save_all=True, append_images=ims[1:], resolution=96)
+print(len(fs), "slides ->", V / "preview/contact-sheet.jpg", V / "exports/crossword-en-slides.pdf")
