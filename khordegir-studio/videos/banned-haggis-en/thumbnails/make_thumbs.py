@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Thumbnail drafts for Diabetes Was a Death Sentence. Then Came the $1 Patent (English Convey), 1280x720 PNG, HTML + headless Chromium.
+"""Thumbnail drafts for Why America Banned Haggis (English Convey), 1280x720 PNG, HTML + headless Chromium.
 Run from the video folder:  python3 thumbnails/make_thumbs.py
 (if Chromium libs are missing: LD_LIBRARY_PATH=/tmp/chromelibs/usr/lib/aarch64-linux-gnu)
 Also writes *-320.png previews (the size YouTube shows in search on phones) to check readability."""
@@ -24,25 +24,25 @@ body{{width:1280px;height:720px;overflow:hidden;background:#090d16;position:rela
 </style>"""
 
 DRAFTS = {
-    # A (recommended): the first patient's face + the $1 hook the title promises
-    "thumb-A-sold-for-1": f"""
-<div style="position:absolute;left:0;top:0;width:620px;height:720px;background:url('file://{RAW}/thompson-orig.jpg') 52% 16%/230%;filter:contrast(1.25) brightness(.95) sepia(.25)"></div>
-<div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,13,22,0) 28%,rgba(9,13,22,.97) 55%)"></div>
-<div class="en" style="position:absolute;left:600px;right:20px;top:70px;text-align:left"><div style="font-size:104px">SOLD FOR</div><div class="gold" style="font-size:300px;line-height:.9">$1</div></div>
-<div class="pill" style="left:610px;top:520px;font-size:46px">THE INSULIN PATENT</div>
-<div class="pill" style="left:36px;top:32px;background:#111">TORONTO · 1922</div>""",
-    # B: the quote that has no evidence
-    "thumb-B-never-said-it": f"""
-<div style="position:absolute;right:0;top:0;width:640px;height:720px;background:url('file://{RAW}/banting-orig.jpg') 50% 20%/cover;filter:contrast(1.2) brightness(.9)"></div>
-<div style="position:absolute;inset:0;background:linear-gradient(270deg,rgba(9,13,22,0) 30%,rgba(9,13,22,.97) 58%)"></div>
-<div class="en" style="position:absolute;left:44px;top:120px;text-align:left"><div style="font-size:120px">HE NEVER</div><div class="gold" style="font-size:150px">SAID IT?</div></div>
-<div class="pill" style="left:46px;top:450px;font-size:44px">THE FAMOUS QUOTE</div>""",
-    # C: the 1921 dog photo + what colleagues called the first extract
-    "thumb-C-brown-muck": f"""
-<div style="position:absolute;inset:0;background:url('file://{RAW}/banting-best-orig.jpg') 50% 20%/cover;filter:contrast(1.2) brightness(.8) sepia(.3)"></div>
-<div style="position:absolute;inset:0;background:linear-gradient(0deg,rgba(9,13,22,.96) 0%,rgba(9,13,22,.1) 62%)"></div>
-<div class="en" style="position:absolute;left:40px;bottom:40px;text-align:left"><div style="font-size:110px">THICK BROWN</div><div class="gold" style="font-size:190px">MUCK</div></div>
-<div class="pill" style="left:40px;top:36px">THE FIRST INSULIN · 1921</div>""",
+    # A (recommended): the dish itself + the one-word promise of the title
+    "thumb-A-banned-since-1971": f"""
+<div style="position:absolute;left:0;top:0;width:700px;height:720px;background:url('file://{RAW}/haggis-content-full.jpg') 40% 50%/cover;filter:contrast(1.2) saturate(1.2)"></div>
+<div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,13,22,0) 34%,rgba(9,13,22,.97) 58%)"></div>
+<div class="en" style="position:absolute;left:610px;right:24px;top:90px;text-align:left"><div class="red" style="font-size:126px;transform:rotate(-4deg)">BANNED</div><div style="font-size:80px;margin-top:22px">IN THE USA</div></div>
+<div class="pill" style="left:620px;top:470px;font-size:54px">SINCE 1971</div>
+<div class="pill" style="left:36px;top:32px;background:#111">SCOTLAND'S NATIONAL DISH</div>""",
+    # B: the governor's joke order
+    "thumb-B-legal-joke": f"""
+<div style="position:absolute;right:0;top:0;width:620px;height:720px;background:url('file://{IMG}/healey.jpg') 50% 30%/cover;filter:contrast(1.1)"></div>
+<div style="position:absolute;inset:0;background:linear-gradient(270deg,rgba(9,13,22,0) 32%,rgba(9,13,22,.97) 58%)"></div>
+<div class="en" style="position:absolute;left:44px;top:110px;text-align:left"><div style="font-size:118px">HAGGIS</div><div class="gold" style="font-size:150px">LEGAL?</div></div>
+<div class="pill" style="left:46px;top:470px;font-size:48px">IT WAS A JOKE</div>""",
+    # C: the wild haggis gag
+    "thumb-C-is-it-an-animal": f"""
+<div style="position:absolute;inset:0;background:url('file://{RAW}/wild-haggis-full.jpg') 50% 45%/cover;filter:contrast(1.15) brightness(.85)"></div>
+<div style="position:absolute;inset:0;background:linear-gradient(0deg,rgba(9,13,22,.96) 0%,rgba(9,13,22,.05) 60%)"></div>
+<div class="en" style="position:absolute;left:40px;bottom:40px;text-align:left"><div style="font-size:100px">IS HAGGIS</div><div class="gold" style="font-size:160px">AN ANIMAL?</div></div>
+<div class="pill" style="left:40px;top:36px">BANNED IN THE USA</div>""",
 }
 
 if __name__ == "__main__":
