@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Thumbnail drafts for Where Is Alexander the Great's Body? (English Convey), 1280x720 PNG, HTML + headless Chromium.
+"""Thumbnail drafts for Diabetes Was a Death Sentence. Then Came the $1 Patent (English Convey), 1280x720 PNG, HTML + headless Chromium.
 Run from the video folder:  python3 thumbnails/make_thumbs.py
 (if Chromium libs are missing: LD_LIBRARY_PATH=/tmp/chromelibs/usr/lib/aarch64-linux-gnu)
 Also writes *-320.png previews (the size YouTube shows in search on phones) to check readability."""
@@ -24,26 +24,25 @@ body{{width:1280px;height:720px;overflow:hidden;background:#090d16;position:rela
 </style>"""
 
 DRAFTS = {
-    # A (recommended): Alexander's face + the question the title asks
-    "thumb-A-where-is-he": f"""
-<div style="position:absolute;left:0;top:0;width:640px;height:720px;background:url('file://{RAW}/alex-bust-full.jpg') 50% 30%/cover;filter:contrast(1.2) brightness(.95)"></div>
-<div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,13,22,0) 30%,rgba(9,13,22,.97) 58%)"></div>
-<div class="en" style="position:absolute;left:590px;right:20px;top:110px;text-align:left;white-space:nowrap"><div style="font-size:112px">WHERE IS</div><div class="gold" style="font-size:118px">HIS BODY?</div></div>
-<div class="en red" style="position:absolute;left:455px;top:330px;font-size:240px;opacity:.95">?</div>
-<div class="pill" style="left:600px;top:400px;font-size:44px">LOST 1,600 YEARS</div>
-<div class="pill" style="left:36px;top:32px;background:#111">ALEXANDER THE GREAT</div>""",
-    # B: the Venice theory
-    "thumb-B-venice": f"""
-<div style="position:absolute;inset:0;background:url('file://{RAW}/stmark-mosaic-full.jpg') 50% 40%/cover;filter:contrast(1.2) saturate(1.2) brightness(.8)"></div>
-<div style="position:absolute;inset:0;background:linear-gradient(0deg,rgba(9,13,22,.95) 0%,rgba(9,13,22,.15) 60%)"></div>
-<div style="position:absolute;right:40px;top:40px;width:300px;height:300px;border-radius:50%;background:url('file://{RAW}/alex-bust-full.jpg') 50% 28%/170%;border:8px solid #F5B700;box-shadow:0 18px 40px rgba(0,0,0,.85)"></div>
-<div class="en" style="position:absolute;left:40px;bottom:40px;text-align:left"><div style="font-size:100px">ALEXANDER</div><div class="gold" style="font-size:132px">IN VENICE?</div></div>""",
-    # C: the icon of Saint Sisoes before Alexander's bones
-    "thumb-C-lost-tomb": f"""
-<div style="position:absolute;inset:0;background:url('file://{RAW}/sisoes-full.jpg') 30% 70%/125%;filter:contrast(1.15) saturate(1.15)"></div>
-<div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,13,22,.95) 0%,rgba(9,13,22,.6) 45%,rgba(9,13,22,0) 75%)"></div>
-<div class="en" style="position:absolute;left:44px;top:150px;text-align:left"><div style="font-size:120px">THE LOST</div><div class="gold" style="font-size:170px">TOMB</div></div>
-<div class="pill" style="left:46px;top:40px">323 BC → 2026</div>""",
+    # A (recommended): the first patient's face + the $1 hook the title promises
+    "thumb-A-sold-for-1": f"""
+<div style="position:absolute;left:0;top:0;width:620px;height:720px;background:url('file://{RAW}/thompson-orig.jpg') 52% 16%/230%;filter:contrast(1.25) brightness(.95) sepia(.25)"></div>
+<div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,13,22,0) 28%,rgba(9,13,22,.97) 55%)"></div>
+<div class="en" style="position:absolute;left:600px;right:20px;top:70px;text-align:left"><div style="font-size:104px">SOLD FOR</div><div class="gold" style="font-size:300px;line-height:.9">$1</div></div>
+<div class="pill" style="left:610px;top:520px;font-size:46px">THE INSULIN PATENT</div>
+<div class="pill" style="left:36px;top:32px;background:#111">TORONTO · 1922</div>""",
+    # B: the quote that has no evidence
+    "thumb-B-never-said-it": f"""
+<div style="position:absolute;right:0;top:0;width:640px;height:720px;background:url('file://{RAW}/banting-orig.jpg') 50% 20%/cover;filter:contrast(1.2) brightness(.9)"></div>
+<div style="position:absolute;inset:0;background:linear-gradient(270deg,rgba(9,13,22,0) 30%,rgba(9,13,22,.97) 58%)"></div>
+<div class="en" style="position:absolute;left:44px;top:120px;text-align:left"><div style="font-size:120px">HE NEVER</div><div class="gold" style="font-size:150px">SAID IT?</div></div>
+<div class="pill" style="left:46px;top:450px;font-size:44px">THE FAMOUS QUOTE</div>""",
+    # C: the 1921 dog photo + what colleagues called the first extract
+    "thumb-C-brown-muck": f"""
+<div style="position:absolute;inset:0;background:url('file://{RAW}/banting-best-orig.jpg') 50% 20%/cover;filter:contrast(1.2) brightness(.8) sepia(.3)"></div>
+<div style="position:absolute;inset:0;background:linear-gradient(0deg,rgba(9,13,22,.96) 0%,rgba(9,13,22,.1) 62%)"></div>
+<div class="en" style="position:absolute;left:40px;bottom:40px;text-align:left"><div style="font-size:110px">THICK BROWN</div><div class="gold" style="font-size:190px">MUCK</div></div>
+<div class="pill" style="left:40px;top:36px">THE FIRST INSULIN · 1921</div>""",
 }
 
 if __name__ == "__main__":

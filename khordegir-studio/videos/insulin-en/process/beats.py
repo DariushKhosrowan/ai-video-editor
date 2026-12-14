@@ -185,7 +185,7 @@ beat(4, "viral_podcast",
      text="Many dogs *die*", text_position="lower", source=UTB)
 beat(4, "viral_podcast",
      "Then, on July 30th, they inject a diabetic dog, number 410, with their extract. Its blood sugar drops dramatically.",
-     photo="img/banting-best-full.jpg", visual_look="vibrant-hook", motion="zoom-in", font_style="cinema-impact",
+     photo="img/banting-best.jpg", visual_look="vibrant-hook", motion="zoom-in", font_style="cinema-impact",
      text="Dog 410: *it works*", text_position="upper-side", sfx=[{"type": "vine-boom", "word": "dramatically."}], source=UTB)
 beat(4, "kinetic_words",
      "They need far more extract. So Banting goes to a slaughterhouse and tries pancreas from unborn calves. It works just as well.",
