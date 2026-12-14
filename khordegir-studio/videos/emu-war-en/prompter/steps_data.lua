@@ -19,7 +19,7 @@ return {
   { num = 17, layout = "SLIDE", file = "slide-17.mp4", say = "And it wasn't only eating. The birds trampled and flattened crops, and smashed holes in fences. As one farmer put it: it's not what they eat, it's what they flatten." },
   { num = 18, layout = "SLIDE", file = "slide-18.mp4", say = "Those holes let in another pest that Australia already hated: rabbits." },
   { num = 19, layout = "SLIDE", file = "slide-19.mp4", say = "So ex-soldiers went to the Minister of Defence, Sir George Pearce. And they knew exactly what they wanted." },
-  { num = 20, layout = "SLIDE", file = "slide-20.mp4", say = "They had seen what machine guns could do on the Western Front. They asked for machine guns." },
+  { num = 20, layout = "SLIDE", file = "slide-20.mp4", say = "They had seen what machine guns could do in the First World War. They asked for machine guns." },
   { num = 21, layout = "SLIDE", file = "slide-21.mp4", say = "On October 12th, a Perth newspaper reported the request, and used a word that would stick: war." },
   { num = 22, layout = "SLIDE", file = "slide-22.mp4", say = "Pearce agreed, with conditions. Soldiers would fire the guns. The state would pay for transport." },
   { num = 23, layout = "SLIDE", file = "slide-23.mp4", say = "And the farmers would provide food, lodging, and pay for the bullets." },

@@ -118,7 +118,7 @@ beat(3, "name_tag",
      name="Sir George Pearce", role="Minister for Defence · 1932", badge="THE MINISTER",
      image="img/pearce.jpg", at="Pearce", source=WEW)
 beat(3, "kinetic_words",
-     "They had seen what machine guns could do on the Western Front. They asked for machine guns.",
+     "They had seen what machine guns could do in the First World War. They asked for machine guns.",
      text="They asked for / *machine guns*", image="img/lewis-gun.jpg", cine_transition="punch", source=WEW)
 beat(3, "annotate_text",
      "On October 12th, a Perth newspaper reported the request, and used a word that would stick: war.",

@@ -352,7 +352,7 @@ slides:
 - template: kinetic_words
   act: 3
   chapter_title: THE ENEMY
-  say: They had seen what machine guns could do on the Western Front. They asked for machine guns.
+  say: They had seen what machine guns could do in the First World War. They asked for machine guns.
   text: They asked for / *machine guns*
   image: img/lewis-gun.jpg
   cine_transition: punch
