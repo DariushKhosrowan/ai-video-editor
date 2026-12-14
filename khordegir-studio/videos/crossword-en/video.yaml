@@ -239,7 +239,7 @@ slides:
 - template: kinetic_words
   act: 2
   chapter_title: A PUZZLE FOR CHRISTMAS
-  say: Within weeks, the name flips to Cross-Word, reportedly because of a typesetting mix-up. And it sticks.
+  say: Soon, the name flips to Cross-Word, reportedly because of a typesetting mix-up. And it sticks.
   text: Word-Cross → / *Cross-Word*
   image: img/xw-first.jpg
   cine_transition: punch
@@ -914,7 +914,7 @@ slides:
   term: Mulberry
   phonetic: /ˈmʌlbəri/
   pos: codename · 30 May 1944
-  definition: the D-Day *artificial harbours*, towed across the Channel
+  definition: the codename for the D-Day *artificial harbours*
   example: 'the clue: ''This bush is a centre of nursery revolutions'''
   eyebrow: ANSWER, 30 MAY
   highlight_at: Mulberry,

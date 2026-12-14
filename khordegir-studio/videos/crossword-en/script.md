@@ -5,7 +5,7 @@
 > Generated from `process/beats.py`: the same text the teleprompter shows (one paragraph = one beat).
 > Times are estimates on the studio lint clock (150 wpm). "(pause)" = a deliberate 1.5 s silence.
 
-- Beats: 80 · words: 1393 · estimated length: 09:54 at 150 wpm (≈ 09:39 read at 145 wpm)
+- Beats: 80 · words: 1392 · estimated length: 09:54 at 150 wpm (≈ 09:38 read at 145 wpm)
 
 
 ## 1. Cold Open · May 1944  `00:00`
@@ -35,42 +35,42 @@
 
 **[11 · 01:09]** He draws a diamond of empty boxes, with numbered clues, and the word FUN already filled in. He calls it a Word-Cross.
 
-**[12 · 01:19]** Within weeks, the name flips to Cross-Word, reportedly because of a typesetting mix-up. And it sticks.
+**[12 · 01:19]** Soon, the name flips to Cross-Word, reportedly because of a typesetting mix-up. And it sticks.
 
 **[13 · 01:25]** Readers love it. By 1915, Wynne says they're sending in about twenty-five new puzzles every day.
 
 **[14 · 01:32]** Some can't even be solved. So a young secretary, Margaret Petherbridge, is told to help, and starts actually testing them.
 
-**[15 · 01:41]** For ten years, the crossword is basically one newspaper's little game. Then, in 1924, it explodes.
+**[15 · 01:40]** For ten years, the crossword is basically one newspaper's little game. Then, in 1924, it explodes.
 
 
-## 3. The Craze  `01:48`
+## 3. The Craze  `01:47`
 
-**[16 · 01:48]** And it all starts with somebody's aunt.
+**[16 · 01:47]** And it all starts with somebody's aunt.
 
-**[17 · 01:51]** Richard Simon's aunt loves the World's crosswords, and asks if there's a book of them. There isn't.
+**[17 · 01:50]** Richard Simon's aunt loves the World's crosswords, and asks if there's a book of them. There isn't.
 
 **[18 · 01:58]** So Simon and his partner, Max Schuster, make one. It's the very first book their new company publishes.
 
-**[19 · 02:06]** They're so nervous, they print just three thousand six hundred copies, leave their name off, and attach a pencil to every one.
+**[19 · 02:05]** They're so nervous, they print just three thousand six hundred copies, leave their name off, and attach a pencil to every one.
 
 **[20 · 02:15]** It's a smash. And the company becomes Simon and Schuster, one of America's biggest publishers.
 
 **[21 · 02:21]** Now America goes crossword crazy. Dictionary sales boom, and the Baltimore and Ohio Railroad puts dictionaries on its trains.
 
-**[22 · 02:30]** One library in Los Angeles reportedly limits fans to five minutes each with its dictionaries.
+**[22 · 02:29]** One library in Los Angeles reportedly limits fans to five minutes each with its dictionaries.
 
 **[23 · 02:36]** Not everyone's a fan. A New York Times editorial calls it a sinful waste, and a primitive form of mental exercise.
 
-**[24 · 02:45]** In London, The Times calls the American craze An Enslaved America.
+**[24 · 02:44]** In London, The Times calls the American craze An Enslaved America.
 
-**[25 · 02:50]** And in 1925, the New York Times predicts the craze is dying out fast. In a few months, it says, it'll be forgotten.
+**[25 · 02:49]** And in 1925, the New York Times predicts the craze is dying out fast. In a few months, it says, it'll be forgotten.
 
 **[26 · 02:59]** So, true or false: the New York Times later started a crossword of its own? Three, two, one... True.
 
 **[27 · 03:07]** It held out until Pearl Harbor. In December 1941, an editor wrote that readers might need something to do during the blackouts.
 
-**[28 · 03:17]** The Times crossword began in February 1942. Its first editor? Margaret Petherbridge, now Margaret Farrar.
+**[28 · 03:16]** The Times crossword began in February 1942. Its first editor? Margaret Petherbridge, now Margaret Farrar.
 
 **[29 · 03:23]** But by then, Britain had its own crossword. And it had turned into something much more devious.
 
@@ -85,26 +85,26 @@
 
 **[33 · 03:50]** His name is Leonard Dawe. He teaches science, and he'll become headmaster of Strand School, in south London.
 
-**[34 · 03:58]** He once played football for England's amateur team, wearing his glasses on the pitch.
+**[34 · 03:57]** He once played football for England's amateur team, wearing his glasses on the pitch.
 
-**[35 · 04:04]** At school, they call him Moneybags, because his initials, L S D, were the old shorthand for pounds, shillings and pence.
+**[35 · 04:03]** At school, they call him Moneybags, because his initials, L S D, were the old shorthand for pounds, shillings and pence.
 
-**[36 · 04:13]** He shares the job with another teacher, Melville Jones. They take turns, and they usually work weeks ahead. Remember that.
+**[36 · 04:12]** He shares the job with another teacher, Melville Jones. They take turns, and they usually work weeks ahead. Remember that.
 
 **[37 · 04:21]** Then the war comes. And some very serious people start reading the crossword very closely.
 
 
-## 5. Twelve Minutes  `04:28`
+## 5. Twelve Minutes  `04:27`
 
-**[38 · 04:28]** Twelve minutes. That's the test. And if you're enjoying this story, now's a great moment to subscribe.
+**[38 · 04:27]** Twelve minutes. That's the test. And if you're enjoying this story, now's a great moment to subscribe.
 
-**[39 · 04:35]** By late 1941, Britain's codebreakers at Bletchley Park are desperate for more people to help break German codes.
+**[39 · 04:34]** By late 1941, Britain's codebreakers at Bletchley Park are desperate for more people to help break German codes.
 
 **[40 · 04:42]** Meanwhile, a man named Gavin says the Telegraph crossword can't be solved in under twelve minutes. He puts up a hundred pounds.
 
-**[41 · 04:52]** So in January 1942, about two dozen people sit down in the paper's Fleet Street newsroom. One unseen puzzle. Twelve minutes.
+**[41 · 04:51]** So in January 1942, about two dozen people sit down in the paper's Fleet Street newsroom. One unseen puzzle. Twelve minutes.
 
-**[42 · 05:01]** Five finish in time. The very fastest, in just over six minutes, has spelled a word wrong, and is disqualified.
+**[42 · 05:00]** Five finish in time. The very fastest, in just over six minutes, has spelled a word wrong, and is disqualified.
 
 **[43 · 05:09]** One man, Stanley Sedgewick, misses by a single word.
 
@@ -114,16 +114,16 @@
 
 **[46 · 05:29]** He was sent to Bletchley Park, to work on German weather codes. Those codes helped break into the Enigma of the German navy.
 
-**[47 · 05:39]** But the crossword had already caused a very different kind of alarm. In August 1942, just before the raid on Dieppe, in France, one answer was: Dieppe.
+**[47 · 05:38]** But the crossword had already caused a very different kind of alarm. In August 1942, just before the raid on Dieppe, in France, one answer was: Dieppe.
 
 **[48 · 05:50]** The raid was a disaster. Investigators looked hard at the crossword, and decided it was a remarkable coincidence.
 
-**[49 · 05:58]** A coincidence. Once. But two years later, it happens again. And again. And again.
+**[49 · 05:57]** A coincidence. Once. But two years later, it happens again. And again. And again.
 
 
-## 6. Five Answers  `06:04`
+## 6. Five Answers  `06:03`
 
-**[50 · 06:04]** Spring 1944. Southern England is packed with soldiers, waiting to invade France.
+**[50 · 06:03]** Spring 1944. Southern England is packed with soldiers, waiting to invade France.
 
 **[51 · 06:09]** The plan is called Operation Overlord. Its codenames are some of the most closely guarded secrets of the war.
 
@@ -135,11 +135,11 @@
 
 **[55 · 06:34]** May the twenty-second: Red Indian on the Missouri. Answer: Omaha.
 
-**[56 · 06:39]** May the twenty-seventh: a clue about a big-wig. The answer is Overlord, the name of the whole operation.
+**[56 · 06:38]** May the twenty-seventh: a clue about a big-wig. The answer is Overlord, the name of the whole operation.
 
 **[57 · 06:46]** May the thirtieth: This bush is a centre of nursery revolutions. Answer: Mulberry, the codename for the artificial harbours.
 
-**[58 · 06:55]** And June the first: Britannia and he hold to the same thing. Answer: Neptune, the codename for the naval assault.
+**[58 · 06:54]** And June the first: Britannia and he hold to the same thing. Answer: Neptune, the codename for the naval assault.
 
 **[59 · 07:03]** Five secret codenames, in about a month. And the invasion is only days away.
 
@@ -147,49 +147,49 @@
 
 **[61 · 07:16]** MI5 has to check. By Dawe's own account, he comes home from walking his dog, and two men are waiting for him.
 
-**[62 · 07:26]** One asks: Can you tell us why you used the word Overlord? It is not a common word, is it?
+**[62 · 07:25]** One asks: Can you tell us why you used the word Overlord? It is not a common word, is it?
 
 **[63 · 07:34]** Dawe says he has no idea what the words mean. Jones is questioned too. Later, Dawe joked: they eventually decided not to shoot us after all.
 
-**[64 · 07:45]** And remember: the puzzles were made weeks ahead. Nobody knew which day each one would run.
+**[64 · 07:44]** And remember: the puzzles were made weeks ahead. Nobody knew which day each one would run.
 
-**[65 · 07:52]** On the sixth of June, the landings go ahead. And the Germans are taken by surprise.
+**[65 · 07:51]** On the sixth of June, the landings go ahead. And the Germans are taken by surprise.
 
-**[66 · 07:59]** Officially, it was all a coincidence. But another explanation stayed hidden for forty years.
+**[66 · 07:58]** Officially, it was all a coincidence. But another explanation stayed hidden for forty years.
 
 
-## 7. The Real Leak  `08:05`
+## 7. The Real Leak  `08:04`
 
-**[67 · 08:05]** 1984. For D-Day's fortieth anniversary, the Telegraph tells the crossword story again.
+**[67 · 08:04]** 1984. For D-Day's fortieth anniversary, the Telegraph tells the crossword story again.
 
-**[68 · 08:10]** And a reader comes forward. Ronald French, a property manager in Wolverhampton. In 1944, he was fourteen, and a pupil at Dawe's school.
+**[68 · 08:09]** And a reader comes forward. Ronald French, a property manager in Wolverhampton. In 1944, he was fourteen, and a pupil at Dawe's school.
 
-**[69 · 08:20]** The school had been moved out of London, to Effingham in Surrey. Right next to it was a camp of American and Canadian troops.
+**[69 · 08:19]** The school had been moved out of London, to Effingham in Surrey. Right next to it was a camp of American and Canadian troops.
 
-**[70 · 08:30]** French said the soldiers talked freely, and the boys picked up the codewords, without knowing what they meant.
+**[70 · 08:29]** French said the soldiers talked freely, and the boys picked up the codewords, without knowing what they meant.
 
 **[71 · 08:37]** And Dawe had a habit. He'd call boys into his study to fill empty crossword grids with words. Then he'd write the clues.
 
-**[72 · 08:47]** So the leak, French said, was a schoolboy. Him.
+**[72 · 08:46]** So the leak, French said, was a schoolboy. Him.
 
-**[73 · 08:51]** By his account, Dawe was alarmed when he saw the boy's notebook, had it burnt, and made him swear to keep the secret.
+**[73 · 08:50]** By his account, Dawe was alarmed when he saw the boy's notebook, had it burnt, and made him swear to keep the secret.
 
-**[74 · 09:01]** So, case closed? True or false: everyone accepts French's story. Three, two, one... False.
+**[74 · 09:00]** So, case closed? True or false: everyone accepts French's story. Three, two, one... False.
 
-**[75 · 09:07]** Some writers doubt soldiers would say top-secret codenames so freely. And French spoke up forty years later, after Dawe had died. So which story is true?
+**[75 · 09:06]** Some writers doubt soldiers would say top-secret codenames so freely. And French spoke up forty years later, after Dawe had died. So which story is true?
 
 
 ## 8. The Puzzle Today  `09:17`
 
 **[76 · 09:17]** And the crossword itself? Every December the twenty-first is now Crossword Puzzle Day, its birthday.
 
-**[77 · 09:24]** More than a century after Wynne's diamond, millions of people still solve them, on paper and on their phones.
+**[77 · 09:23]** More than a century after Wynne's diamond, millions of people still solve them, on paper and on their phones.
 
 **[78 · 09:32]** So: a Christmas puzzle, a craze, a cryptic twist, a secret test, five answers, and a schoolboy. That's the story.
 
 **[79 · 09:40]** Now tell me in the comments: spy, coincidence, or schoolboy? Which one do you believe?
 
-**[80 · 09:47]** And for another holiday history twist, watch how Christmas itself was once banned, and how that backfired.
+**[80 · 09:46]** And for another holiday history twist, watch how Christmas itself was once banned, and how that backfired.
 
 
 ---

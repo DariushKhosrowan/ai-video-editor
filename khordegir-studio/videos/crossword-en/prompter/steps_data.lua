@@ -11,7 +11,7 @@ return {
   { num = 9, layout = "SLIDE", file = "slide-09.mp4", say = "December the twenty-first, 1913. The New York World is putting together the Christmas edition of its puzzle page." },
   { num = 10, layout = "SLIDE", file = "slide-10.mp4", say = "The man in charge is Arthur Wynne, a journalist from Liverpool, England, who once played violin in the Pittsburgh Symphony." },
   { num = 11, layout = "SLIDE", file = "slide-11.mp4", say = "He draws a diamond of empty boxes, with numbered clues, and the word FUN already filled in. He calls it a Word-Cross." },
-  { num = 12, layout = "SLIDE", file = "slide-12.mp4", say = "Within weeks, the name flips to Cross-Word, reportedly because of a typesetting mix-up. And it sticks." },
+  { num = 12, layout = "SLIDE", file = "slide-12.mp4", say = "Soon, the name flips to Cross-Word, reportedly because of a typesetting mix-up. And it sticks." },
   { num = 13, layout = "SLIDE", file = "slide-13.mp4", say = "Readers love it. By 1915, Wynne says they're sending in about twenty-five new puzzles every day." },
   { num = 14, layout = "SLIDE", file = "slide-14.mp4", say = "Some can't even be solved. So a young secretary, Margaret Petherbridge, is told to help, and starts actually testing them." },
   { num = 15, layout = "SLIDE", file = "slide-15.mp4", say = "For ten years, the crossword is basically one newspaper's little game. Then, in 1924, it explodes." },

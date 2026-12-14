@@ -95,7 +95,7 @@ beat(2, "viral_podcast",
      text="The *Word-Cross*", text_position="upper-side",
      shot={"from": {"x": 50, "y": 30, "z": 1.4}, "to": {"x": 50, "y": 45, "z": 1.1}}, source=f"{WYN}; {SM19}")
 beat(2, "kinetic_words",
-     "Within weeks, the name flips to Cross-Word, reportedly because of a typesetting mix-up. And it sticks.",
+     "Soon, the name flips to Cross-Word, reportedly because of a typesetting mix-up. And it sticks.",
      text="Word-Cross → / *Cross-Word*", image="img/xw-first.jpg", cine_transition="punch",
      sfx=[{"type": "vine-boom", "word": "sticks."}], source=f"{SM13}; {WXW}")
 beat(2, "stat_counter",
@@ -289,7 +289,7 @@ beat(6, "viral_podcast",
 beat(6, "define_term",
      "May the thirtieth: This bush is a centre of nursery revolutions. Answer: Mulberry, the codename for the artificial harbours.",
      term="Mulberry", phonetic="/ˈmʌlbəri/", pos="codename · 30 May 1944",
-     definition="the D-Day *artificial harbours*, towed across the Channel", example="the clue: 'This bush is a centre of nursery revolutions'",
+     definition="the codename for the D-Day *artificial harbours*", example="the clue: 'This bush is a centre of nursery revolutions'",
      eyebrow="ANSWER, 30 MAY", highlight_at="Mulberry,", image="img/dd-mulberry.jpg", source=f"{DDW}; {BH}")
 beat(6, "viral_podcast",
      "And June the first: Britannia and he hold to the same thing. Answer: Neptune, the codename for the naval assault.",
