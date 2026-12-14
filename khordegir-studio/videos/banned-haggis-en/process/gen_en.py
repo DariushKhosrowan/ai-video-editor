@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Diabetes Was a Death Sentence. Then Came the $1 Patent (English Convey): build ../video.yaml, ../script.md and ../prompter/* from beats.py.
+"""Why America Banned Haggis (English Convey): build ../video.yaml, ../script.md and ../prompter/* from beats.py.
 
-    cd khordegir-studio/videos/insulin-en && python3 process/gen_en.py
-Then:  cd ../.. && python3 -m khordegir lint videos/insulin-en
+    cd khordegir-studio/videos/banned-haggis-en && python3 process/gen_en.py
+Then:  cd ../.. && python3 -m khordegir lint videos/banned-haggis-en
 """
 from __future__ import annotations
 
@@ -21,28 +21,25 @@ sys.path.insert(0, str(STUDIO))
 
 import beats as BT  # noqa: E402
 
-TITLE = "Diabetes Was a Death Sentence. Then Came the $1 Patent"
+TITLE = "Why America Banned Haggis (And Who Really Invented It)"
 SOURCES = [
-    "University of Toronto Libraries, The Discovery and Early Development of Insulin: From a Patient's Point of View. https://collections.library.utoronto.ca/explore/insulin/about/patients",
-    "University of Toronto Libraries, Insulin collection: Biography of Sir Frederick Grant Banting. https://collections.library.utoronto.ca/explore/insulin/about/banting",
-    "Thomas Fisher Rare Book Library, Digitus (essay by Michael Bliss): I. The Birth of an Idea. https://fisherdigitus.library.utoronto.ca/exhibits/show/insulin100/birthofandidea",
-    "Thomas Fisher Rare Book Library, Digitus: The Manufacture of Insulin. https://fisherdigitus.library.utoronto.ca/exhibits/show/insulin100/manufacture-of-insulin",
-    "Science History Institute: Frederick Banting, Charles Best, James Collip, and John Macleod. https://www.sciencehistory.org/education/scientific-biographies/frederick-banting-charles-best-james-collip-and-john-macleod/",
-    "NobelPrize.org (13 Nov 2024): The 'miracle' discovery that reversed the diabetes death sentence. https://www.nobelprize.org/the-miracle-discovery-that-reversed-the-diabetes-death-sentence",
-    "Snopes (17 Jun 2024): Scientist Sold Insulin Patent for $1, Saying 'It Belongs to the World'? https://www.snopes.com/fact-check/insulin-patent-dollar/",
-    "U of T Magazine (2021, corrected 2023): The Miracle of Insulin. https://magazine.utoronto.ca/research-ideas/health/the-miracle-of-insulin-diabetes-u-of-t-discoveries",
-    "Western News (29 Oct 2020): The great diabetes idea, 100 years on. https://news.westernu.ca/2020/10/the-great-diabetes-idea-100-years-later",
-    "WHO (14 Nov 2026): WHO issues first guidelines on type 1 diabetes for adults. https://www.who.int/news/item/14-11-2026-who-issues-first-guidelines-on-type-1-diabetes-for-adults",
-    "The Guardian (10 Nov 2026): Pharma firms' focus on weight-loss drugs could put insulin supply at risk. https://www.theguardian.com/business/2026/nov/10/pharma-firms-weight-loss-drugs-insulin-glp-1-ozempic-mounjaro",
-    "Wikipedia: Leonard Thompson (diabetic). https://en.wikipedia.org/wiki/Leonard_Thompson_(diabetic)",
-    "Wikipedia: Elizabeth Hughes Gossett. https://en.wikipedia.org/wiki/Elizabeth_Hughes_Gossett",
-    "Wikipedia: Frederick Banting. https://en.wikipedia.org/wiki/Frederick_Banting",
-    "Wikipedia: James Collip. https://en.wikipedia.org/wiki/James_Collip",
-    "Wikipedia: Diabetes (history; etymology). https://en.wikipedia.org/wiki/Diabetes",
-    "Wikipedia: Insulin (medication) (history; US prices). https://en.wikipedia.org/wiki/Insulin_(medication)",
+    "Wikipedia: Haggis (history, etymology, folklore, legality). https://en.wikipedia.org/wiki/Haggis",
+    "Wikipedia: Wild haggis. https://en.wikipedia.org/wiki/Wild_haggis",
+    "Wikipedia: Haggis hurling. https://en.wikipedia.org/wiki/Haggis_hurling",
+    "Wikipedia: Burns supper. https://en.wikipedia.org/wiki/Burns_supper",
+    "Wikipedia: Address to a Haggis. https://en.wikipedia.org/wiki/Address_to_a_Haggis",
+    "Wikisource: Address to a Haggis (annotated). https://en.wikisource.org/wiki/Address_to_a_Haggis_(annotated)",
+    "BBC News (3 Aug 2009): Haggis is English, historian says. http://news.bbc.co.uk/2/hi/8180791.stm",
+    "BBC News (7 Jun 2026): Why the Tartan Army in the US can't buy haggis during World Cup. https://www.bbc.co.uk/news/articles/cy52xw5gpz9o",
+    "eCFR: 9 CFR 310.16 Disposition of lungs [36 FR 11639, June 17, 1971]. https://www.ecfr.gov/current/title-9/section-310.16",
+    "USDA FSIS (8 May 2026): Final response to petition 23-01 on livestock lungs. https://www.fsis.usda.gov/sites/default/files/media_file/documents/23-01-Final-Response-05082026.pdf",
+    "Euronews (18 Jun 2026): Massachusetts becomes first US state to 'legalise' haggis. https://www.euronews.com/2026/06/18/scotland-for-the-win-massachusetts-becomes-first-us-state-to-legalise-haggis",
+    "CBS Boston (18 Jun 2026): Did Massachusetts legalize haggis? https://www.cbsnews.com/boston/news/haggis-massachusetts-legal-scotland/",
+    "Boston.com (19 Jun 2026): Why is haggis illegal? https://www.boston.com/food/wickedpedia/2026/06/19/why-is-haggis-illegal/",
+    "Simon Howie press release (6 Aug 2026): Make Haggis Legal Again wrap-up. https://thescottishbutcher.com/press-release-mhla-wrap-up/",
 ]
 
-HEADER = """# Diabetes Was a Death Sentence. Then Came the $1 Patent (discovery of insulin; first injection 11 Jan 1922, 105th anniversary) — ENGLISH channel (English Convey) — GENERATED by process/gen_en.py from process/beats.py.
+HEADER = """# Why America Banned Haggis (And Who Really Invented It) (Banned & Backfired: haggis; Burns Night 25 Jan 2027) — ENGLISH channel (English Convey) — GENERATED by process/gen_en.py from process/beats.py.
 # Edit the narration in process/beats.py and re-run the generator; never hand-edit `say` here.
 # Style kit: viral-v2 · theme english-convey (English, LTR) · presenter hidden.
 # Check: python3 -m khordegir lint .   Review: python3 -m khordegir stills .   Record: python3 -m khordegir live .
