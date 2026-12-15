@@ -63,6 +63,7 @@
       <button data-feature="record.test_mic" data-act="testMic">Test microphone (level meter)</button>
       <button data-feature="record.devices" data-act="prefs" data-tab="recording">Devices, countdown & folder…</button>
       <button data-feature="record.flag_prefs" data-act="prefs" data-tab="retakes">Flags & retakes options…</button>
+      <button data-feature="record.music" data-act="prefs" data-tab="music">Background music for this video…</button>
       <button data-feature="record.release" data-act="releaseDevices">Release mic, camera & screen share</button>
     </div></div>
   <div class="menu" data-menu="export"><button class="mtop">Export</button>
@@ -79,6 +80,10 @@
       <button data-feature="export.voice_preview" data-act="voiceLast" data-tool="voice_preview">Podcast voice A/B preview (15 s, before / after)</button>
       <button data-feature="export.voice" data-act="prefs" data-tab="voice">Podcast voice options (preset, every stage, loudness)…</button>
       <button data-feature="export.voice_best" data-act="voiceBest">Podcast voice: reset to best (Auto, -16 LUFS)</button>
+      <hr>
+      <label class="check" data-feature="export.music_toggle"><input type="checkbox" id="mMusic"> Background music on finished videos (ducked under your voice)</label>
+      <button data-feature="export.music_last" data-act="finishLast" data-tool="music">Add music to the last take → &lt;video&gt;-music.mp4 (picture copied)</button>
+      <button data-feature="export.music" data-act="prefs" data-tab="music">Music options (track or playlist, level, ducking, your own files)…</button>
       <hr>
       <button data-feature="export.stills" data-act="tool" data-tool="stills">Contact sheet + slides PDF (stills)</button>
       <button data-feature="export.cues" data-act="tool" data-tool="cues">Sound-cue sheet + edit list</button>
@@ -148,7 +153,7 @@
 <!-- ============================== dialogs ============================== -->
 <dialog id="dlgPrefs" class="wide"><form method="dialog">
   <h2>Preferences</h2>
-  <div class="tabs"><button type="button" data-tab="prompter" class="on">Prompter</button><button type="button" data-tab="look">Fonts &amp; colours</button><button type="button" data-tab="keys">Keys</button><button type="button" data-tab="recording">Recording</button><button type="button" data-tab="retakes">Flags &amp; retakes</button><button type="button" data-tab="logo">Logo</button><button type="button" data-tab="voice">Voice</button></div>
+  <div class="tabs"><button type="button" data-tab="prompter" class="on">Prompter</button><button type="button" data-tab="look">Fonts &amp; colours</button><button type="button" data-tab="keys">Keys</button><button type="button" data-tab="recording">Recording</button><button type="button" data-tab="retakes">Flags &amp; retakes</button><button type="button" data-tab="logo">Logo</button><button type="button" data-tab="voice">Voice</button><button type="button" data-tab="music">Music</button></div>
   <section data-pane="prompter">
     <label>Text size (px) <input type="number" id="pFs" min="20" max="160" step="2"></label>
     <label class="check"><input type="checkbox" id="pMirror"> Mirror (beam-splitter glass)</label>
@@ -239,6 +244,20 @@
     <p class="hint" id="pVoiceStatus">Checking the AI voice models…</p>
     <p><button type="button" class="btn" id="pVoicePreview">A/B preview of the last take (15 s)</button> <button type="button" class="btn" id="pVoiceRun">Enhance voice of the last take now</button></p>
     <p class="hint"><b>Auto</b> analyses every take (noise floor, SNR, room echo, clipping, spectral tilt, sibilance, loudness range) and sets each stage from it, tuned for a clip-on lav like the BOYA mini. The preset is the starting point: <b>Podcast</b> (recommended), <b>Light clean</b> keeps more room tone, <b>Studio max</b> cleans hardest and adds AI super-resolution when installed. If the voice sounds processed, lower <i>AI clean-up mix</i> or <i>Noise reduction</i>; boomy → less <i>Warmth</i>; dull → more <i>Presence</i>/<i>Air</i>; harsh "s" → more <i>De-esser</i>. Every result is normalised to the target loudness with true peaks ≤ -1 dBTP. Install the AI models once with <code>bash khordegir-studio/install-voice.sh</code>; without them the ffmpeg denoiser is used.</p>
+  </section>
+  <section data-pane="music" hidden>
+    <label class="check"><input type="checkbox" id="pMusic"> <span><b>Background music</b> on finished videos — laid under your voice by Export → Finish … → MP4 (raw takes stay clean, so you can change it and finish again)</span></label>
+    <label>Music <select id="pMusicPick"></select></label>
+    <p class="hint">Playlist (plays in this order with crossfades, then loops): <b id="pMusicList"></b>
+      <button type="button" class="btn" id="pMusicAdd">+ Add the selected track</button> <button type="button" class="btn" id="pMusicOne">Use only the selected track</button> <button type="button" class="btn" id="pMusicClear">Clear</button></p>
+    <p><audio id="pMusicPlayer" controls preload="none"></audio></p>
+    <p class="hint" id="pMusicInfo"></p>
+    <label>Music level <span class="range"><input type="range" id="pMusicLevel" min="-36" max="-4" step="1"> <output id="pMusicLevelVal"></output></span></label>
+    <label>Duck under the voice <span class="range"><input type="range" id="pMusicDuck" min="0" max="18" step="1"> <output id="pMusicDuckVal"></output></span></label>
+    <label>Fade in / out (s) <span class="range"><input type="number" id="pMusicFadeIn" min="0" max="20" step="0.5" style="width:5em"> <input type="number" id="pMusicFadeOut" min="0" max="30" step="0.5" style="width:5em"></span></label>
+    <p><label class="btn file-btn">Add your own music file… <input type="file" id="pMusicUpload" accept="audio/*" hidden></label>
+      <button type="button" class="btn" id="pMusicRun">Add music to the last take now</button></p>
+    <p class="hint">Pick the music before you record and it is applied every time you finish a take; or add it to any take afterwards (Export → Recordings… → 🎵 Music, or the button above). The music is loudness-matched, ducked while you speak and comes back up in your pauses; the picture is copied, never re-encoded. Tip: a tense track for the hook first, then the main bed, then an emotional one for the ending. Use headphones if you play the preview while recording. The bundled tracks are CC BY 4.0 and Content-ID checked: Finish writes <code>&lt;video&gt;.music-credits.txt</code> — paste it in the YouTube description. Your own files go in the project's <code>music/</code> folder.</p>
   </section>
   <menu><button value="cancel" type="submit">Cancel</button><button id="prefsReset" type="button">Reset to defaults</button><button id="prefsSave" value="save" class="primary">Save</button></menu>
 </form></dialog>

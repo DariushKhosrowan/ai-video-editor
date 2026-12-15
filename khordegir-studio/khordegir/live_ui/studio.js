@@ -13,7 +13,10 @@
    Podcast voice (Preferences → Voice, Export menu): smart AI + DSP voice enhancement (khordegir enhance-voice /
    finish --voice): on/off for Finish, preset, every stage (Auto or manual: noise, AI mix, echo, high-pass, warmth, presence,
    air, de-esser, compression, breaths), target loudness + true peak, "Reset to best"; Enhance voice of a take and a
-   15-second before/after preview with players + spectrograms. */
+   15-second before/after preview with players + spectrograms.
+   Background music (Preferences → Music, Record + Export menus): pick a track or a playlist before recording (bundled CC BY
+   library + your own files in <project>/music/), preview it, set level / ducking / fades; Finish → MP4 lays it under the
+   voice (khordegir finish --music …), or add it to any take afterwards (khordegir music <video>). */
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
@@ -29,6 +32,7 @@
     voice: false, voicePreset: "podcast", voiceStrength: "auto", voiceLufs: -16,
     voiceTruePeak: -1, voiceDenoise: "auto", voiceAiMix: "auto", voiceDereverb: "auto", voiceHighpass: "auto", voiceWarmth: 0, voicePresence: 0,
     voiceAir: 0, voiceDeess: "auto", voiceCompress: "auto", voiceBreath: "auto", voicePlosive: "auto", voiceHum: "auto", voiceRepair: "auto", voiceLevel: "auto", voiceTube: "auto",
+    music: false, musicTracks: "dark-secret", musicLevel: -14, musicDuck: 9, musicFadeIn: 1.5, musicFadeOut: 4,
   };
   const LS = "khordegir_studio_prefs";
   let prefs = load();
@@ -65,7 +69,7 @@
     if (prefs.thumb && !$("thNext").src) $("thNext").src = "/stage?thumb=1&offset=1";
     document.body.classList.toggle("no-flags", !prefs.flags); $("mFlags").checked = !!prefs.flags;
     if (typeof renderFlags === "function" && window.studio.ready) renderFlags();
-    $("mLogo").checked = !!prefs.logo; $("mVoice").checked = !!prefs.voice;
+    $("mLogo").checked = !!prefs.logo; $("mVoice").checked = !!prefs.voice; $("mMusic").checked = !!prefs.music;
     $("mMirror").checked = !!prefs.mirror; $("mThumb").checked = !!prefs.thumb; $("mNextLine").checked = !!prefs.nextLine; $("mWebcam").checked = !!prefs.cam;
     document.querySelectorAll('input[name=mlayout]').forEach((i) => { i.checked = i.value === prefs.layout; });
     document.querySelectorAll('input[name=msrc]').forEach((i) => { i.checked = i.value === prefs.source; });
@@ -766,6 +770,7 @@
     $("pVoice").checked = !!p.voice; $("pVoicePreset").value = p.voicePreset || "podcast";
     $("pVoiceLufs").value = String(p.voiceLufs || -16); if (!$("pVoiceLufs").value) $("pVoiceLufs").value = "-16";
     voiceFill(p); voiceStatus();
+    musicFill(p);
     $("folderHint").textContent = "Takes are saved in: " + (meta.recordings || "recordings/") + " — a relative folder is inside the project.";
     fillDevices();
     showTab(tab || "prompter");
@@ -872,6 +877,50 @@
   };
   // the preview/run buttons use the settings on screen: save them first so the server-side job reads them
   $("pVoicePreview").onclick = () => { Object.assign(prefs, voiceSettings()); save(); $("dlgPrefs").close(); voiceLast("voice_preview"); };
+  // ---- Background music (Preferences → Music)
+  let musicTracks = [], musicDraft = [];
+  const musicTitle = (id) => { const t = musicTracks.find((x) => x.id === id); return t ? t.title : id.replace(/^project:/, ""); };
+  async function musicLoad() {
+    try { musicTracks = (await (await fetch("/live/music")).json()).tracks || []; } catch (_) { musicTracks = []; }
+    $("pMusicPick").innerHTML = musicTracks.map((t) => `<option value="${esc(t.id)}">${esc(t.title)}${t.mood ? " — " + esc(t.mood) : ""}${t.use ? " (" + esc(t.use) + ")" : ""}${t.source === "project" ? " · your file" : ""}</option>`).join("");
+  }
+  function musicShow() {
+    $("pMusicList").textContent = musicDraft.length ? musicDraft.map(musicTitle).join(" → ") : "(none — pick a track)";
+    $("pMusicLevelVal").textContent = $("pMusicLevel").value + " dB";
+    $("pMusicDuckVal").textContent = +$("pMusicDuck").value ? "−" + $("pMusicDuck").value + " dB while you speak" : "off";
+    const t = musicTracks.find((x) => x.id === $("pMusicPick").value);
+    $("pMusicInfo").textContent = t ? [t.artist && "by " + t.artist, t.license, t.use && "best for: " + t.use].filter(Boolean).join(" · ") : "";
+    const src = t ? "/live/music/file?id=" + encodeURIComponent(t.id) : "";
+    if (src && $("pMusicPlayer").dataset.id !== t.id) { $("pMusicPlayer").src = src; $("pMusicPlayer").dataset.id = t.id; }
+  }
+  async function musicFill(p) {
+    $("pMusic").checked = !!p.music;
+    musicDraft = String(p.musicTracks || "").split(",").map((x) => x.trim()).filter(Boolean);
+    $("pMusicLevel").value = p.musicLevel; $("pMusicDuck").value = p.musicDuck; $("pMusicFadeIn").value = p.musicFadeIn; $("pMusicFadeOut").value = p.musicFadeOut;
+    await musicLoad();
+    if (musicDraft[0] && musicTracks.some((t) => t.id === musicDraft[0])) $("pMusicPick").value = musicDraft[0];
+    musicShow();
+  }
+  function musicSettings() {
+    const n = (id, d) => (Number.isFinite(parseFloat($(id).value)) ? parseFloat($(id).value) : d);
+    return { music: $("pMusic").checked, musicTracks: musicDraft.join(",") || "dark-secret", musicLevel: Math.max(-36, Math.min(-4, n("pMusicLevel", -14))),
+      musicDuck: Math.max(0, Math.min(18, n("pMusicDuck", 9))), musicFadeIn: Math.max(0, Math.min(20, n("pMusicFadeIn", 1.5))), musicFadeOut: Math.max(0, Math.min(30, n("pMusicFadeOut", 4))) };
+  }
+  ["pMusicLevel", "pMusicDuck"].forEach((id) => $(id).addEventListener("input", musicShow));
+  $("pMusicPick").onchange = musicShow;
+  $("pMusicAdd").onclick = () => { if ($("pMusicPick").value) musicDraft.push($("pMusicPick").value); $("pMusic").checked = true; musicShow(); };
+  $("pMusicOne").onclick = () => { if ($("pMusicPick").value) musicDraft = [$("pMusicPick").value]; $("pMusic").checked = true; musicShow(); };
+  $("pMusicClear").onclick = () => { musicDraft = []; musicShow(); };
+  $("pMusicUpload").onchange = async () => {
+    const f = $("pMusicUpload").files[0]; if (!f) return;
+    try {
+      const r = await (await fetch("/live/music/upload?name=" + encodeURIComponent(f.name), { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: f })).json();
+      if (!r.ok) throw new Error(r.error);
+      await musicLoad(); $("pMusicPick").value = r.id; musicDraft = [r.id]; $("pMusic").checked = true; musicShow();
+    } catch (e) { setStatus("Music: " + e.message, true); }
+    $("pMusicUpload").value = "";
+  };
+  $("pMusicRun").onclick = () => { Object.assign(prefs, musicSettings()); save(); $("dlgPrefs").close(); finishLast("music"); };
   $("pVoiceRun").onclick = () => { Object.assign(prefs, voiceSettings()); save(); $("dlgPrefs").close(); voiceLast("voice"); };
   $("prefsSave").onclick = (ev) => {
     ev.preventDefault();
@@ -887,6 +936,7 @@
       logo: $("pLogo").checked, logoFile: logoDraft ? logoDraft.logoFile : prefs.logoFile, logoOpacity: Math.max(0, Math.min(1, n("pLogoOpacity", 0.35))),
       logoSize: Math.max(4, Math.min(30, n("pLogoSize", 12))), logoMargin: Math.max(0, Math.min(8, n("pLogoMargin", 2.5))),
       ...voiceSettings(),
+      ...musicSettings(),
     });
     if (logoDraft && logoDraft.logoBust) prefs.logoBust = logoDraft.logoBust;
     if (!prefs.keepLive && devs && !rec) releaseDevices(true);
@@ -960,6 +1010,10 @@
           const links = { stills: [["contact-sheet.png", "/project/contact-sheet.png"], ["slides.pdf", "/project/slides.pdf"]], cues: [["cue sheet", "/project/out/reel-01-" + String(meta.total).padStart(2, "0") + ".cues.txt"]], build: [["steps.json", "/project/out/steps.json"], ["prompter.html", "/project/out/prompter.html"]] }[tool];
           if (links) $("outLinks").innerHTML = links.map(([n, h]) => `<a href="${h}" target="_blank">${n}</a>`).join(" · ");
           if (/^voice/.test(tool) && s.status === "done") showVoiceResult(tool, recording);
+          if (tool === "music" && s.status === "done") {
+            const m = (s.output || "").match(/✓ (.+)$/m), n = m ? m[1].trim().split(/[\\/]/).pop() : "";
+            if (n) $("outLinks").innerHTML = `<a href="/recordings/${encodeURIComponent(n)}?v=${Date.now()}" target="_blank">open ${esc(n)}</a> · credits for the description: <a href="/recordings/${encodeURIComponent(n.replace(/\.[^.]+$/, "") + ".music-credits.txt")}" target="_blank">music-credits.txt</a>`;
+          }
           if (/^finish/.test(tool) && s.status === "done") {
             const outName = /\.session\.json$/.test(recording) ? recording.replace(/\.session\.json$/, tool === "finish_rerender" ? "-crisp-final.mp4" : "-final.mp4")
               : /\.mp4$/.test(recording) ? recording.replace(/\.mp4$/, "-final.mp4") : recording.replace(/\.webm$/, ".mp4");
@@ -989,9 +1043,9 @@
   async function recordings() {
     const j = await (await fetch("/live/recordings")).json();
     const rows = j.recordings.map((r) => r.session ? `<div class="rec-row"><span class="nm">⚑ <b>${esc(r.name.replace(/\.session\.json$/, ""))}</b> · session: ${r.parts} part${r.parts === 1 ? "" : "s"}, ${r.flags} flag${r.flags === 1 ? "" : "s"} · ${(r.bytes / 1e6).toFixed(1)} MB${r.mp4 ? " · mp4 ✓" : ""}</span>
-      <button type="button" class="btn" data-fin="finish" data-rec="${esc(r.name)}">→ MP4 (stitched)</button><button type="button" class="btn" data-fin="finish_rerender" data-rec="${esc(r.name)}">→ MP4 crisp slides</button></div>`
+      <button type="button" class="btn" data-fin="finish" data-rec="${esc(r.name)}">→ MP4 (stitched)</button><button type="button" class="btn" data-fin="finish_rerender" data-rec="${esc(r.name)}">→ MP4 crisp slides</button><button type="button" class="btn" data-fin="music" data-rec="${esc(r.name)}" title="Background music under the finished session (Preferences → Music)">🎵 Music</button></div>`
       : `<div class="rec-row"><span class="nm"><a href="/recordings/${encodeURIComponent(r.name)}" target="_blank">${esc(r.name)}</a> · ${(r.bytes / 1e6).toFixed(1)} MB${r.sidecar ? " · beats ✓" : ""}${r.mp4 ? " · mp4 ✓" : ""}</span>
-      ${/\.(webm|mp4)$/.test(r.name) ? `<button type="button" class="btn" data-fin="finish" data-rec="${esc(r.name)}">→ MP4</button>${r.sidecar ? `<button type="button" class="btn" data-fin="finish_rerender" data-rec="${esc(r.name)}">→ MP4 crisp slides</button>` : ""}<button type="button" class="btn" data-fin="voice" data-rec="${esc(r.name)}" title="Podcast voice: AI clean-up + EQ + loudness, video copied">🎙 Enhance voice${r.voice ? " ✓" : ""}</button><button type="button" class="btn" data-fin="voice_preview" data-rec="${esc(r.name)}" title="15-second before/after">A/B</button>` : ""}</div>`).join("");
+      ${/\.(webm|mp4)$/.test(r.name) ? `<button type="button" class="btn" data-fin="finish" data-rec="${esc(r.name)}">→ MP4</button>${r.sidecar ? `<button type="button" class="btn" data-fin="finish_rerender" data-rec="${esc(r.name)}">→ MP4 crisp slides</button>` : ""}<button type="button" class="btn" data-fin="voice" data-rec="${esc(r.name)}" title="Podcast voice: AI clean-up + EQ + loudness, video copied">🎙 Enhance voice${r.voice ? " ✓" : ""}</button><button type="button" class="btn" data-fin="voice_preview" data-rec="${esc(r.name)}" title="15-second before/after">A/B</button><button type="button" class="btn" data-fin="music" data-rec="${esc(r.name)}" title="Background music under this take's finished MP4 (or the take itself) — Preferences → Music">🎵 Music</button>` : ""}</div>`).join("");
     list("Recordings", `<p class="hint">Folder: ${esc(j.folder)}</p>` + (rows || "<p>No takes yet — press R.</p>"));
     $("listBody").querySelectorAll("[data-fin]").forEach((b) => { b.onclick = () => { $("dlgList").close(); runTool(b.dataset.fin, b.dataset.rec); }; });
   }
@@ -1061,6 +1115,7 @@
   $("mWebcam").onchange = () => { prefs.cam = $("mWebcam").checked; save(); };
   $("mFlags").onchange = () => ACT.toggleFlags();
   $("mVoice").onchange = () => { prefs.voice = $("mVoice").checked; save(); setStatus(prefs.voice ? "Podcast voice on — Finish → MP4 enhances the voice first" : "Podcast voice off — finished videos keep the voice as recorded"); };
+  $("mMusic").onchange = () => { prefs.music = $("mMusic").checked; save(); setStatus(prefs.music ? "Background music on — Finish → MP4 lays " + String(prefs.musicTracks).split(",").join(" → ") + " under your voice" : "Background music off"); };
   $("mLogo").onchange = () => { prefs.logo = $("mLogo").checked; save(); setStatus(prefs.logo ? "Logo watermark on — Finish → MP4 burns it in bottom-right" : "Logo watermark off"); };
   $("bRecord").onclick = toggleRecord;
   $("bPause").onclick = () => rec && rec.togglePause();
