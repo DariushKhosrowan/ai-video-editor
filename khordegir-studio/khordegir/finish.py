@@ -303,6 +303,11 @@ def _project_of(rec: Path) -> Optional[Path]:
 
 def _finish(rec: Path, tmp: Path, out: Optional[str], rerender_slides: bool, project: Optional[str], crf: int,
             watermark: Optional[Dict[str, Any]], voice: Optional[Dict[str, Any]], log: Optional[Callable[[str], None]]) -> Dict[str, Any]:
+    if voice and voice.get("room_tone") is None:  # the sound check's room tone next to the take (the stitched copy lives in tmp)
+        from .voice_enhance import find_room_tone
+        rt = find_room_tone(rec)
+        if rt:
+            voice = dict(voice, room_tone=str(rt))
     if is_session(rec):
         base = rec.name[: -len(SESSION_SUFFIX)]
         if not rerender_slides and session_has_video(rec):

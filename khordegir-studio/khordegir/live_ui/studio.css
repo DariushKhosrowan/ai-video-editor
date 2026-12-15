@@ -103,8 +103,17 @@ body.recording .ctl.rec .dot { border-radius: 3px; animation: pulse 1s infinite;
 body.recording .flag-chip { cursor: default; }
 body.no-flags #bFlag, body.no-flags #flagBar, body.no-flags .needs-flags { display: none !important; }
 #recFlags { font-style: normal; color: var(--acc); margin-left: 6px; }
-#meter { width: 160px; height: 10px; background: #202026; border-radius: 5px; overflow: hidden; }
-#meterFill { height: 100%; width: 0; background: linear-gradient(90deg, #2ecc71 0 70%, #f1c40f 70% 88%, #e74c3c 88%); transition: width .06s linear; }
+/* mic meter, -48…0 dBFS: peak bar coloured by zone (grey = too low < -24, light green -24…-12, GREEN target band
+   -12…-6 = podcast peaks, yellow -6…-3 hot, red > -3), thin RMS bar under it, peak-hold tick (red after a clip) */
+#meter { --mw: 160px; position: relative; width: var(--mw); height: 12px; border-radius: 5px; overflow: hidden;
+  background: linear-gradient(90deg, #202026 0 75%, #1f3a29 75% 87.5%, #202026 87.5%); }
+#meterFill { position: absolute; left: 0; top: 0; height: 100%; width: 0; transition: width .05s linear;
+  background: linear-gradient(90deg, #5d6f7c 0 50%, #8fd19e 50% 75%, #2ecc71 75% 87.5%, #f1c40f 87.5% 93.75%, #e74c3c 93.75%); background-size: var(--mw) 100%; }
+#meterRms { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: rgba(255,255,255,.75); z-index: 1; transition: width .08s linear; }
+#meterHold { position: absolute; top: 0; height: 100%; width: 2px; left: 0; background: #e9e6df; opacity: 0; z-index: 2; }
+#meterHold.on { opacity: .9; }
+#meterHold.clip { background: #ff3b30; opacity: 1; }
+#meter.low #meterFill { filter: saturate(.6); }
 .status { color: #9a978f; font-size: 13px; flex: 1; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #countdown { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.45); z-index: 50; pointer-events: none; }
 #countdown span { font: 900 220px/1 Montserrat, Inter, sans-serif; color: #fff; text-shadow: 0 10px 60px rgba(0,0,0,.7); }
@@ -186,3 +195,14 @@ dialog.timeline::backdrop { background: rgba(0,0,0,.6); }
 /* preferences: performance */
 #dlgPrefs fieldset.perf { border: 1px solid #2e2e37; border-radius: 8px; padding: 8px 12px; margin: 8px 0; display: grid; gap: 8px; }
 #dlgPrefs fieldset.perf legend { padding: 0 6px; color: var(--acc, #ffcc4d); font-weight: 600; }
+/* sound check dialog */
+#dlgSound .sc-phase { display: flex; align-items: baseline; gap: 12px; margin: 10px 0 6px; font-size: 18px; }
+#dlgSound .sc-bar { height: 8px; background: #202026; border-radius: 4px; overflow: hidden; }
+#dlgSound #scProgress { height: 100%; width: 0; background: var(--acc, #ffcc4d); transition: width .2s linear; }
+#dlgSound #scProgress.speech { background: #2ecc71; }
+#dlgSound .sc-verdict { font-size: 16px; font-weight: 600; margin: 14px 0 8px; }
+#dlgSound .sc-verdict.ok { color: #2ecc71; } #dlgSound .sc-verdict.warn { color: #ffb74d; } #dlgSound .sc-verdict.bad { color: #ff8a80; }
+#dlgSound ul.sc-checks { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+#dlgSound ul.sc-checks li { display: grid; grid-template-columns: 1.4em 9em 1fr; gap: 8px; align-items: baseline; }
+#dlgSound ul.sc-checks li b { color: #e9e6df; } #dlgSound ul.sc-checks li .v { color: #8d8a83; font-size: 12px; }
+#dlgSound .i-ok { color: #2ecc71; } #dlgSound .i-warn { color: #ffb74d; } #dlgSound .i-bad { color: #ff8a80; }

@@ -218,7 +218,19 @@ def build_parser() -> argparse.ArgumentParser:
     p_ev.add_argument("--check", action="store_true", help="Show what is installed: ML backends, GPU, ffmpeg filters")
     p_ev.add_argument("--download", action="store_true", help="Download the voice models now (the installer does this)")
     p_ev.add_argument("--json", action="store_true", help="Print the full report as JSON at the end")
+    p_ev.add_argument("--room-tone", default=None, metavar="WAV|off",
+                      help="Noise profile for the FFT denoiser when no AI runs: a room-tone WAV (Studio → Sound check saves room-tone.wav next to the takes; "
+                           "found automatically), or off. Default: that room tone, else the take's own longest pause")
     _voice_flags(p_ev)
+
+    p_sc = sub.add_parser("sound-check", help="Before recording: 5 s of silence (room tone) + 10 s of speech → noise floor, peak/headroom, clipping, hum, room echo, loudness + plain advice")
+    p_sc.add_argument("input", nargs="?", help="A sound-check recording whose first --silence seconds are silent (any file ffmpeg reads); with --record: where to save it (default soundcheck.wav)")
+    p_sc.add_argument("--record", action="store_true", help="Record the sound check now from the microphone (Linux: PipeWire / PulseAudio)")
+    p_sc.add_argument("--device", default="default", help="Pulse source for --record (pactl list short sources; default: the system default)")
+    p_sc.add_argument("--silence", type=float, default=5.0, help="Seconds of silence at the start (default 5)")
+    p_sc.add_argument("--channel", default="auto", choices=("auto", "left", "right"), help="Channel the recording uses (auto = mono mix of a stereo input)")
+    p_sc.add_argument("--room-tone", default=None, metavar="WAV|off", help="Where to save the silent part as room tone (default room-tone.wav next to the input; off = do not save)")
+    p_sc.add_argument("--json", action="store_true", help="Print the full report as JSON at the end")
 
     for cmd_name in ("build", "render"):
         p_r = sub.add_parser(cmd_name, help="Build/render a video.yaml project across 16:9, 9:16, and/or 1:1 (render-farm ready)")
@@ -335,7 +347,8 @@ def _enhance_voice(args: argparse.Namespace) -> int:
             print(json.dumps({"analysis": a, "plan": p}, ensure_ascii=False))
         return 0
     kw = dict(preset=args.preset, strength=args.strength, target_lufs=args.target_lufs, backend=args.backend, device=args.device, log=say,
-              controls=ve.controls_from_args(args), true_peak=args.true_peak)
+              controls=ve.controls_from_args(args), true_peak=args.true_peak,
+              room_tone=False if str(args.room_tone or "").lower() in ("off", "none", "no") else (args.room_tone or None))
     if args.preview:
         rep = ve.preview(args.input, Path(args.out).parent if args.out else None, args.preview, **kw)
     else:
@@ -522,6 +535,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 0
     if args.command == "enhance-voice":
         return _enhance_voice(args)
+    if args.command == "sound-check":
+        from .soundcheck import main_cli as _sound_check
+        return _sound_check(args)
     if args.command == "music":
         return _music_cmd(args)
     if args.command in ("live", "studio"):
