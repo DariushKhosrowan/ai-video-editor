@@ -91,6 +91,7 @@ def transcode(rec: Path, out: Path, crf: int = 18, watermark: Optional[Dict[str,
               audio: Optional[Path] = None) -> Path:
     """``audio``: replace the take's sound with this track (Podcast voice)."""
     vf = "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,fps=30"
+    from .gpu import encoder_args
     args = [_ffmpeg(), "-y", "-i", str(rec)]
     if watermark:
         args += ["-i", watermark["file"]]
@@ -102,7 +103,7 @@ def transcode(rec: Path, out: Path, crf: int = 18, watermark: Optional[Dict[str,
         args += ["-vf", vf, "-map", "0:v:0", *amap]
     else:
         args += ["-vf", vf]
-    subprocess.run([*args, "-c:v", "libx264", "-preset", "medium", "-crf", str(crf),
+    subprocess.run([*args, *encoder_args(crf, "medium", _ffmpeg()),
                     "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(out)],
                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return out
@@ -232,12 +233,13 @@ def stitch_session(session_file: str | Path, out: Optional[str | Path] = None, c
         vf = "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,fps=30,setsar=1,format=yuv420p"
         chains = [f"[{i}:v:0]{vf},setpts=PTS-STARTPTS[v{i}];[{i}:a:0]aresample=48000,aformat=channel_layouts=stereo,asetpts=PTS-STARTPTS[a{i}]" for i in range(n)]
         graph = ";".join(chains) + ";" + "".join(f"[v{i}][a{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=1[v][a]"
+        from .gpu import encoder_args
         vout = "[v]"
         if watermark:
             args += ["-i", watermark["file"]]
             graph += ";" + _wm.overlay_filter("[v]", n, "[vw]", watermark, 1920)
             vout = "[vw]"
-        args += ["-filter_complex", graph, "-map", vout, "-map", "[a]", "-c:v", "libx264", "-preset", "medium", "-crf", str(crf),
+        args += ["-filter_complex", graph, "-map", vout, "-map", "[a]", *encoder_args(crf, "medium", _ffmpeg()),
                  "-pix_fmt", "yuv420p", "-r", "30"]
     else:
         chains = [f"[{i}:a:0]aresample=48000,aformat=channel_layouts=stereo,asetpts=PTS-STARTPTS[a{i}]" for i in range(n)]

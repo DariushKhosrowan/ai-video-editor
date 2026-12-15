@@ -445,8 +445,8 @@
   "Last beat: end_screen."
  ],
  "lock": {
-  "stage/cine.js": "f0b86f843cde7363",
-  "stage/core.js": "ee4ff0c8aa3a4f65",
+  "stage/cine.js": "187a8c85a96b1fe9",
+  "stage/core.js": "b246933b7bd56eb5",
   "stage/template-lib.js": "be2303a1c7914166",
   "stage/fx.js": "88a6aca5805e1d46",
   "stage/sfx.js": "61a782405fd81c3b",
@@ -459,8 +459,8 @@
   "templates/bad_vs_good/template.js": "071797fb89595c4f",
   "templates/big_number/template.js": "1dd518c5a051d8ac",
   "templates/bullet_list/template.js": "1ef104180d6095af",
-  "templates/chapter_card/template.js": "9a7e6dedd3044173",
-  "templates/chapter_map/template.js": "006e4b265a2be2b3",
+  "templates/chapter_card/template.js": "593ead76eda013fd",
+  "templates/chapter_map/template.js": "396869c26fd3750c",
   "templates/checklist_reveal/template.js": "722144f9cbb4eba1",
   "templates/end_screen/template.js": "16b6f5fe54be8a96",
   "templates/evidence_doc/template.js": "6b10567899077821",

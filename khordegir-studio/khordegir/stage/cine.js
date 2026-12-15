@@ -576,7 +576,7 @@
         const f = document.createElement("div"); Object.assign(f.style, { height: "100%", background: "#E0242F", transformOrigin: "0 50%", transform: `scaleX(${i < cur ? 1 : 0})` });
         sg.appendChild(f); bar.appendChild(sg); fills.push(i === cur ? f : null);
       }
-      wrap.append(lab, bar); stage.appendChild(wrap);
+      wrap.className = "k-chrome-label"; wrap.append(lab, bar); stage.appendChild(wrap);
       scrub = { wrap, f: fills[cur - 1] };
     }
     // viral-v1 devices on any beat:
@@ -617,13 +617,14 @@
     if (slide.progress_chip && Array.isArray(slide._chapters) && slide._chapters.length && tname !== "chapter_map" && !chapter) {
       const N = slide._chapters.length, k = Number(slide._chapter_index) || 1;
       const el = document.createElement("div");
-      const ttl = String((slide._chapters[k - 1] || {}).short || (slide._chapters[k - 1] || {}).title || "").replace(/\*/g, "");
-      el.innerHTML = `<span style="color:#F5B700">${k}</span><span style="opacity:.6">/${N}</span><span style="opacity:.45;margin:0 10px">·</span>${ttl}`;
+      const ttl = String((S.visibleLabel || ((x) => x))((slide._chapters[k - 1] || {}).short || (slide._chapters[k - 1] || {}).title || "", slide)).replace(/\*/g, "");
+      const ttlHtml = ttl ? `<span style="opacity:.45;margin:0 10px">·</span>${ttl}` : "";
+      el.innerHTML = `<span style="color:#F5B700">${k}</span><span style="opacity:.6">/${N}</span>${ttlHtml}`;
       const segs = document.createElement("div"); Object.assign(segs.style, { display: "flex", gap: "4px", height: "4px", marginTop: "8px" });
       for (let i = 1; i <= N; i += 1) { const g = document.createElement("div"); Object.assign(g.style, { flex: "1", borderRadius: "2px", background: i < k ? "#F5B700" : (i === k ? "#E0242F" : "rgba(248,250,252,.3)") }); segs.appendChild(g); }
       el.appendChild(segs);
       Object.assign(el.style, { position: "absolute", right: "86px", top: "50px", zIndex: "446", pointerEvents: "none", font: "800 20px/1 Inter,Montserrat,sans-serif", letterSpacing: ".12em", textTransform: "uppercase", color: "#F8FAFC", background: "rgba(8,10,16,.55)", padding: "10px 14px 10px", borderRadius: "8px", maxWidth: "520px", whiteSpace: "nowrap", overflow: "hidden", opacity: "0" });
-      stage.appendChild(el); pchip = el;
+      el.className = "k-chrome-label"; stage.appendChild(el); pchip = el;
     }
     S.onSeek((t) => {
       if (freeze) {

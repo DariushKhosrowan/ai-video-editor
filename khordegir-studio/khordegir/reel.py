@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from .project import PKG_DIR, load_project
+from .gpu import encoder_args
 from .render import _prepare_stage_slide
 
 WPS = 2.5  # words per second of calm narration (~150 wpm)
@@ -93,8 +94,8 @@ def render_reel(project_dir, *, start: int = 1, end: Optional[int] = None, out: 
         assert seg_dir is not None
         lst = seg_dir / "concat.txt"
         lst.write_text("".join(f"file '{(seg_dir / f'seg-{b['index']:03d}.mp4').resolve()}'\n" for b in plan), encoding="utf-8")
-        subprocess.run([ffmpeg, "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-c:v", "libx264", "-preset", "medium",
-                        "-crf", str(crf), "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out_path)], check=True,
+        subprocess.run([ffmpeg, "-y", "-f", "concat", "-safe", "0", "-i", str(lst), *encoder_args(crf, "medium", ffmpeg),
+                        "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out_path)], check=True,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         cues = []
         for b in plan:
@@ -134,7 +135,7 @@ def render_reel(project_dir, *, start: int = 1, end: Optional[int] = None, out: 
             ff = None
             if seg_dir is None:
                 ff = subprocess.Popen([ffmpeg, "-y", "-f", "image2pipe", "-vcodec", "mjpeg", "-r", str(fps), "-i", "pipe:0",
-                                       "-c:v", "libx264", "-preset", "medium", "-crf", str(crf), "-pix_fmt", "yuv420p",
+                                       *encoder_args(crf, "medium", ffmpeg), "-pix_fmt", "yuv420p",
                                        "-movflags", "+faststart", str(out_path)], stdin=subprocess.PIPE,
                                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             # warm-up: replay earlier beats without frames so transition choice + ghost match a full run

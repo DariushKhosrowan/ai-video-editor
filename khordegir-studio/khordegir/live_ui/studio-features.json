@@ -225,6 +225,12 @@
    "key": "t"
   },
   {
+   "id": "performance",
+   "before": "every frame redrawn on a 1920×1080 canvas, fixed 12 Mbps, first codec the browser lists (may be software VP9), mic forced to 48 kHz, meter at every animation frame",
+   "after": "Preferences → Recording → Performance: Quality (1080p/720p · 24/30/60 fps), Encoder (Auto = hardware if present via Media Capabilities, H.264, VP8, VP9), bitrate Auto, direct capture (no canvas) when there is no webcam PiP, small webcam frame for PiP, mic at its native rate, 20 Hz meter, live dropped-frame / lost-audio warnings, health saved in the sidecar, Check this computer",
+   "selector": "#pQuality,#pEncoder,#pDirect,#pPerfWarn,#bPerfCheck,[data-feature='record.performance']"
+  },
+  {
    "id": "retake_beat",
    "before": "(new) — stop, delete, start over",
    "after": "Record → Retake this beat (X) / phone prompter ↺: stops and records again from the moment the current beat came on screen; optional retake countdown + pre-roll (Preferences → Flags & retakes)",

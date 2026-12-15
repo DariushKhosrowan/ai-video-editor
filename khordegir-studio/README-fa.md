@@ -227,3 +227,23 @@ python3 -m khordegir finish videos/my-video/recordings/take-….webm   # ۶) خ�
 - اجزای جدید: نقشهٔ فصل‌ها `chapter_map` (نمای کلی، ورود به هر فصل با زوم، پایان با تیک همهٔ فصل‌ها)،
   `zoom_to_detail`، `bad_vs_good`، `checklist_reveal`/`recap_stack`، `quote_highlight`، `end_screen`،
   و روی هر بیت: `cine_freeze` («صبر کن!»)، `cine_subscribe`، چیپ پیشرفت فصل.
+
+
+#### سرعت و کیفیت ضبط · Performance
+
+اگر لپ‌تاپ کند می‌شود یا صدا قطع‌ووصل دارد: **Preferences → Recording → Performance**
+
+- **Quality**: 1080p 30 پیش‌فرض است؛ برای لپ‌تاپ‌های ضعیف‌تر **720p 30** را انتخاب کنید (حدود نصف بار). خروجی نهایی (Finish) همیشه 1920×1080 است.
+- **Encoder → Auto**: اگر کامپیوتر انکودر سخت‌افزاری داشته باشد خودش آن را انتخاب می‌کند؛ در غیر این صورت سبک‌ترین انکودر نرم‌افزاری (H.264 یا VP8). VP9 سنگین‌ترین است.
+- **Record the capture directly**: وقتی وب‌کم خاموش است، تصویر بدون بازکشی فریم‌به‌فریم مستقیم ضبط می‌شود (خیلی سبک‌تر).
+- **Check this computer**: نشان می‌دهد کدام انکودرها سخت‌افزاری‌اند و استودیو کدام را استفاده می‌کند.
+- میکروفون با نرخ نمونه‌برداری خودش ضبط می‌شود (بدون تبدیل نرخ که باعث تق‌تق و قطعی صدا می‌شد).
+- اگر هنگام ضبط فریم یا صدا از دست برود، استودیو هشدار می‌دهد و آمار آن در فایل beats.json ذخیره می‌شود.
+
+#### کارت گرافیک NVIDIA (لینوکس)
+
+- `khordegir studio <project>` سرور را اجرا می‌کند و استودیو را در یک پنجرهٔ جدا (بدون تب و افزونه) روی کارت NVIDIA باز می‌کند (PRIME render offload). همین کار با `khordegir live <project> --open` هم انجام می‌شود.
+- خروجی نهایی (Finish) و رندر reel وقتی لپ‌تاپ به برق وصل است با **NVENC** روی کارت NVIDIA انکود می‌شوند و CPU آزاد می‌ماند؛ روی باتری با CPU.
+- `KHORDEGIR_GPU=nvidia` همیشه NVIDIA · `KHORDEGIR_GPU=cpu` هرگز · پیش‌فرض `auto`.
+- `khordegir gpu` وضعیت کارت گرافیک، NVENC و برق را نشان می‌دهد. در استودیو: Preferences → Recording → **Check this computer**.
+- نکته: Chrome در لینوکس انکود ویدیو را به NVIDIA نمی‌دهد (فقط VA-API روی Intel/AMD)؛ اگر ضبط هنوز سنگین بود، Quality را روی **720p 30** بگذارید.
