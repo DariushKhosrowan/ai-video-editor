@@ -72,16 +72,18 @@ title: "<best title>"
 style: viral-v1
 theme: english-convey
 chapters:                          # one per chapter, in order (drives the roadmap board + progress chip)
-  - {title: "THE HOOK", short: "The hook", image: img/b001-cafe-table.jpg}
+  - {title: "FOUR FRIENDS, ONE TABLE", short: "One table", image: img/b001-cafe-table.jpg}
 slides:
   - template: viral_podcast
     act: 1                           # chapter number
-    chapter_title: "THE HOOK"   # = chapters[act-1].title
+    chapter_title: "FOUR FRIENDS, ONE TABLE"   # = chapters[act-1].title (viewers see it)
     say: "Picture four friends at a café table."
     photo: img/b001-cafe-table.jpg
     text: "Four friends. *One* table."
     sfx: [{type: glass-clink, word: table}]
 ```
+
+Every chapter title, eyebrow and kicker is shown ON SCREEN: write them for the viewer. Never use production words there (hook, re-hook, cold open, open loop, payoff, CTA, teaser, beat N, 00:00 timestamps, "viral", camera-shot counts); those belong only in `retention:` tags, `writer_note:` (a private note shown on your teleprompter, never on video) and the RETENTION MAP.
 
 ## 4b. RETENTION MAP
 One fenced block that starts with ```retention — one line per storytelling device, in order:

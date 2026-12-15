@@ -160,7 +160,7 @@ def build_beats(proj: Dict[str, Any], extra: Optional[Dict[str, Path]] = None) -
     for i, s in enumerate(slides, start=1):
         chapter = str(s.get("chapter_title") or chapter or "")
         payload = _prepare_stage_slide(s, fmt, fps=30)
-        for k in ("say", "notes", "teleprompter", "captions", "_audio_path", "_srt_path"):
+        for k in ("say", "notes", "writer_note", "teleprompter", "captions", "_audio_path", "_srt_path"):
             payload.pop(k, None)
         payload["_totalSlides"] = total
         payload = {k: v for k, v in payload.items() if not (k.startswith("_") and k.endswith("_path"))}
@@ -169,10 +169,27 @@ def build_beats(proj: Dict[str, Any], extra: Optional[Dict[str, Path]] = None) -
             "say": str(s.get("say") or "").strip(),
             "act": s.get("act"),
             "chapter": chapter,
+            "note": _writer_note(s),
             "template": s.get("template"),
             "slide": _rewrite_uris(payload, pdir, extra),
         })
     return beats
+
+
+def _writer_note(s: dict) -> str:
+    """The beat's private note for the prompter: `writer_note` plus any production words the stage hides
+    from on-screen labels (hook, cold open, 00:00 …). Never sent to the stage."""
+    from .lint import internal_label_parts
+    parts = [str(s.get("writer_note") or "").strip()]
+    for k in ("eyebrow", "kicker", "badge", "tag", "chapter_title"):
+        v = s.get(k)
+        if isinstance(v, str):
+            parts += internal_label_parts(v)
+    out: list = []
+    for p in parts:
+        if p and p not in out:
+            out.append(p)
+    return " · ".join(out)
 
 
 def lan_ip() -> str:
