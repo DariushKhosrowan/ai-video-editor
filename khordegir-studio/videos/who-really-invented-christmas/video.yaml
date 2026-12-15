@@ -10,16 +10,16 @@ presenter: hidden
 chapters:
 - title: WHO INVENTED CHRISTMAS?
   short: The hook
-  image: s02-built.png
+  image: s02-built.jpg
 - title: PART 1 · THE DATE NOBODY RECORDED
   short: The date nobody recorded
-  image: s04-scroll.png
+  image: s04-scroll.jpg
 - title: PART 2 · FROM SAINT TO SANTA
   short: From saint to Santa
-  image: s09-myra.png
+  image: s09-myra.jpg
 - title: PART 3 · TREES AND CARDS
   short: Trees and cards
-  image: s16-tree.png
+  image: s16-tree.jpg
 podcast:
   show: English Convey
   host: Dariush Khosrowan
@@ -36,7 +36,7 @@ youtube:
     A: Who Really Invented Christmas? (Not Coca-Cola)
     B: The Weird Real Origins of Christmas
   thumbnail:
-    file: img/thumbnail.png
+    file: img/thumbnail.jpg
     text: WHO INVENTED CHRISTMAS?
     concept: 'A generic, unnamed Roman marble bust (not a portrait of any real emperor) wearing a red Santa hat, lit warm gold against a dark crimson background with soft bokeh lights. Big cream-and-gold text on the left. The joke lands in half a second: "Romans? Santa? Which one is it?" No real person''s face, no brand logos.'
   hook_15s: Every December someone tells you Christmas was stolen from the Romans, and Santa's red suit was invented by Coca-Cola. One of those is shaky. The other is simply false. The real story is stranger — and it starts with a funeral list.
@@ -163,7 +163,7 @@ sources:
 - https://britishheritage.com/history/victoria-and-albert-were-engraved-around-a-candlelit-tree
 slides:
 - template: viral_podcast
-  photo: s02-built.png
+  photo: s02-built.jpg
   visual_look: warm-essay
   font_style: editorial-essay
   motion: static
@@ -193,7 +193,7 @@ slides:
   eyebrow: A history in plain English
   title: Who Invented *Christmas*?
   subtitle: Not the Romans. Not Coca-Cola. Not any one person.
-  image: s02-built.png
+  image: s02-built.jpg
   align: center
   retention: payoff-promise
   sfx:
@@ -224,7 +224,7 @@ slides:
   color: accent
   eyebrow: BUILT OVER 1,700 YEARS
   caption: A bishop, a poet, a *cartoonist*, a prince and one very busy man
-  image: s02-built.png
+  image: s02-built.jpg
   motion: zoom-out
   preset: halo-pulse
   sfx:
@@ -236,7 +236,7 @@ slides:
   act: 1
   chapter_title: WHO INVENTED CHRISTMAS?
 - template: viral_podcast
-  photo: s02-built.png
+  photo: s02-built.jpg
   font_style: editorial-essay
   motion: static
   shot:
@@ -254,7 +254,7 @@ slides:
   act: 1
   chapter_title: WHO INVENTED CHRISTMAS?
 - template: viral_podcast
-  photo: s02-built.png
+  photo: s02-built.jpg
   font_style: editorial-essay
   motion: static
   shot:
@@ -269,7 +269,7 @@ slides:
   act: 1
   chapter_title: WHO INVENTED CHRISTMAS?
 - template: viral_podcast
-  photo: s02-built.png
+  photo: s02-built.jpg
   font_style: editorial-essay
   motion: static
   shot:
@@ -294,7 +294,7 @@ slides:
   - type: whoosh-silk
     t: 0
     label: fly into the chapter
-  image: s04-scroll.png
+  image: s04-scroll.jpg
   say: Start with the date. The Bible never tells us when Jesus was born. Not the day, not even the season.
   duration: 8.5
   act: 2
@@ -304,7 +304,7 @@ slides:
   eyebrow: PART 1
   text: The Bible gives no day for the *birth* of
   align: center
-  bg_image: s04-scroll.png
+  bg_image: s04-scroll.jpg
   say: And for the first two centuries, Christians don't seem to have celebrated his birthday at all.
   duration: 6.9
   act: 2
@@ -314,14 +314,14 @@ slides:
   eyebrow: PART 1
   text: The Bible gives no day for the *birth* of
   align: center
-  bg_image: s04-scroll.png
+  bg_image: s04-scroll.jpg
   say: One early writer, Origen, even mocked birthday parties as a pagan habit.
   duration: 5.3
   act: 2
   chapter_title: PART 1 · THE DATE NOBODY RECORDED
   source: Andrew McGowan, 'How December 25 Became Christmas', Biblical Archaeology Society
 - template: viral_podcast
-  photo: s04-scroll.png
+  photo: s04-scroll.jpg
   visual_look: pure-cinema
   font_style: editorial-essay
   motion: static
@@ -347,7 +347,7 @@ slides:
   color: accent
   eyebrow: THE FUNERAL LIST
   caption: A Roman almanac of *354* lists martyrs by burial date. First…
-  image: s04-scroll.png
+  image: s04-scroll.jpg
   motion: zoom-out
   preset: halo-pulse
   sfx:
@@ -362,7 +362,7 @@ slides:
   cine_tease_pos: bottom-right
   retention: re-hook
 - template: viral_podcast
-  photo: s04-scroll.png
+  photo: s04-scroll.jpg
   font_style: editorial-essay
   motion: static
   shot:
@@ -381,7 +381,7 @@ slides:
   chapter_title: PART 1 · THE DATE NOBODY RECORDED
   source: McGowan (BAS); Nothaft, 'The Origins of the Christmas Date'.
 - template: viral_podcast
-  photo: s04-scroll.png
+  photo: s04-scroll.jpg
   font_style: editorial-essay
   motion: static
   shot:
@@ -397,7 +397,7 @@ slides:
   chapter_title: PART 1 · THE DATE NOBODY RECORDED
   source: McGowan (BAS); Nothaft, 'The Origins of the Christmas Date'.
 - template: viral_podcast
-  photo: s04-scroll.png
+  photo: s04-scroll.jpg
   font_style: editorial-essay
   motion: static
   shot:
@@ -413,7 +413,7 @@ slides:
   chapter_title: PART 1 · THE DATE NOBODY RECORDED
   source: McGowan (BAS); Nothaft, 'The Origins of the Christmas Date'.
 - template: viral_podcast
-  photo: s05-saturnalia.png
+  photo: s05-saturnalia.jpg
   visual_look: warm-essay
   font_style: editorial-essay
   motion: static
@@ -443,7 +443,7 @@ slides:
   color: accent
   eyebrow: ROME'S WINTER PARTY
   caption: Saturnalia began on *17* December and grew to seven days of…
-  image: s05-saturnalia.png
+  image: s05-saturnalia.jpg
   motion: zoom-out
   preset: halo-pulse
   sfx:
@@ -455,7 +455,7 @@ slides:
   chapter_title: PART 1 · THE DATE NOBODY RECORDED
   source: Britannica, Saturnalia
 - template: viral_podcast
-  photo: s05-saturnalia.png
+  photo: s05-saturnalia.jpg
   font_style: editorial-essay
   motion: static
   shot:
@@ -474,7 +474,7 @@ slides:
   chapter_title: PART 1 · THE DATE NOBODY RECORDED
   source: Britannica, Saturnalia
 - template: viral_podcast
-  photo: s05-saturnalia.png
+  photo: s05-saturnalia.jpg
   font_style: editorial-essay
   motion: static
   shot:
@@ -497,14 +497,14 @@ slides:
   - label: The calculation theory
     text: Jesus was believed to die on 25 March and be conceived that day too. Add nine months and you reach 25…
   preset: spotlight-cards
-  image: s05-saturnalia.png
+  image: s05-saturnalia.jpg
   say: It's a neat story. But scholars of Roman sun worship point out there's no evidence Aurelian's festival was on December 25 at all.
   duration: 9.7
   act: 2
   chapter_title: PART 1 · THE DATE NOBODY RECORDED
   source: McGowan (BAS); Hijmans, 'Temples and Priests of Sol in the City of Rome', Mouseion 2010.
 - template: viral_podcast
-  photo: s05-saturnalia.png
+  photo: s05-saturnalia.jpg
   visual_look: warm-essay
   font_style: editorial-essay
   motion: static
@@ -524,7 +524,7 @@ slides:
   chapter_title: PART 1 · THE DATE NOBODY RECORDED
   source: McGowan (BAS); Hijmans, 'Temples and Priests of Sol in the City of Rome', Mouseion 2010.
 - template: viral_podcast
-  photo: s05-saturnalia.png
+  photo: s05-saturnalia.jpg
   visual_look: pure-cinema
   font_style: editorial-essay
   motion: static
@@ -544,7 +544,7 @@ slides:
   chapter_title: PART 1 · THE DATE NOBODY RECORDED
   source: McGowan (BAS); Hijmans, 'Temples and Priests of Sol in the City of Rome', Mouseion 2010.
 - template: viral_podcast
-  photo: s05-saturnalia.png
+  photo: s05-saturnalia.jpg
   visual_look: warm-essay
   font_style: editorial-essay
   motion: static
@@ -564,7 +564,7 @@ slides:
   chapter_title: PART 1 · THE DATE NOBODY RECORDED
   source: McGowan (BAS); Hijmans, 'Temples and Priests of Sol in the City of Rome', Mouseion 2010.
 - template: viral_podcast
-  photo: s05-saturnalia.png
+  photo: s05-saturnalia.jpg
   visual_look: warm-essay
   font_style: editorial-essay
   motion: static
@@ -588,7 +588,7 @@ slides:
   text: The date was *probably* not stolen. Some of the
   align: center
   subtext: Historians still disagree. Both ideas may hold a piece of the truth
-  bg_image: s05-saturnalia.png
+  bg_image: s05-saturnalia.jpg
   cine_transition: carry
   cine_letterbox: true
   say: So which is right? Honestly, we can't be sure. Many historians now favour the calculation theory, but the solstice and the Roman winter mood probably helped the date feel right.
@@ -599,7 +599,7 @@ slides:
   cine_tease_pos: bottom-right
   retention: re-hook
 - template: viral_podcast
-  photo: s05-saturnalia.png
+  photo: s05-saturnalia.jpg
   visual_look: pure-cinema
   font_style: editorial-essay
   motion: static
@@ -618,7 +618,7 @@ slides:
   act: 2
   chapter_title: PART 1 · THE DATE NOBODY RECORDED
 - template: viral_podcast
-  photo: s05-saturnalia.png
+  photo: s05-saturnalia.jpg
   visual_look: warm-essay
   font_style: editorial-essay
   motion: static
@@ -650,13 +650,13 @@ slides:
   - type: whoosh-silk
     t: 0
     label: fly into the chapter
-  image: s09-myra.png
+  image: s09-myra.jpg
   say: Now, the man in the red suit. He starts as a real person, probably.
   duration: 6.1
   act: 3
   chapter_title: PART 2 · FROM SAINT TO SANTA
 - template: viral_podcast
-  photo: s09-myra.png
+  photo: s09-myra.jpg
   visual_look: warm-essay
   font_style: editorial-essay
   motion: static
@@ -681,7 +681,7 @@ slides:
     word: Nicholas
     text: SUBSCRIBE
 - template: viral_podcast
-  photo: s09-myra.png
+  photo: s09-myra.jpg
   font_style: editorial-essay
   motion: static
   shot:
@@ -697,7 +697,7 @@ slides:
   chapter_title: PART 2 · FROM SAINT TO SANTA
   source: Britannica, St. Nicholas
 - template: viral_podcast
-  photo: s10-stocking.png
+  photo: s10-stocking.jpg
   visual_look: pure-cinema
   font_style: editorial-essay
   motion: static
@@ -720,18 +720,18 @@ slides:
   source: Britannica; St. Nicholas Center
 - template: three_cards
   title: Gold in the *stockings*
-  image: s10-stocking.png
+  image: s10-stocking.jpg
   preset: trio-cascade
   cards:
   - label: The problem
     text: A poor father cannot pay dowries for his three daughters.
-    image: s10-stocking.png
+    image: s10-stocking.jpg
   - label: The secret
     text: Nicholas throws bags of gold through the window at night.
-    image: s10-stocking.png
+    image: s10-stocking.jpg
   - label: The legend
     text: The gold lands in stockings drying by the fire.
-    image: s10-stocking.png
+    image: s10-stocking.jpg
   cine_transition: carry
   say: The father couldn't pay their dowries, and without dowries the girls faced a terrible future.
   duration: 6.5
@@ -739,7 +739,7 @@ slides:
   chapter_title: PART 2 · FROM SAINT TO SANTA
   source: Britannica; St. Nicholas Center
 - template: viral_podcast
-  photo: s10-stocking.png
+  photo: s10-stocking.jpg
   font_style: editorial-essay
   motion: static
   shot:
@@ -758,7 +758,7 @@ slides:
   chapter_title: PART 2 · FROM SAINT TO SANTA
   source: Britannica; St. Nicholas Center
 - template: viral_podcast
-  photo: s10-stocking.png
+  photo: s10-stocking.jpg
   font_style: editorial-essay
   motion: static
   shot:
@@ -777,7 +777,7 @@ slides:
   cine_tease_pos: top-right-low
   retention: re-hook
 - template: viral_podcast
-  photo: s10-stocking.png
+  photo: s10-stocking.jpg
   font_style: editorial-essay
   motion: static
   shot:
@@ -813,14 +813,14 @@ slides:
   - type: pop
     t: 0.4
     label: items tick in
-  image: s10-stocking.png
+  image: s10-stocking.jpg
   say: After the Protestant Reformation, devotion to saints faded across much of northern Europe. But in the Netherlands, Nicholas survived as Sinterklaas.
   duration: 8.9
   act: 3
   chapter_title: PART 2 · FROM SAINT TO SANTA
   source: Britannica; Library of Congress; Museum of the City of New York.
 - template: viral_podcast
-  photo: s13-camp.png
+  photo: s13-camp.jpg
   visual_look: warm-essay
   font_style: editorial-essay
   motion: static
@@ -840,7 +840,7 @@ slides:
   chapter_title: PART 2 · FROM SAINT TO SANTA
   source: Britannica; Library of Congress; Museum of the City of New York.
 - template: viral_podcast
-  photo: s12-sleigh.png
+  photo: s12-sleigh.jpg
   visual_look: warm-essay
   font_style: editorial-essay
   motion: static
@@ -866,7 +866,7 @@ slides:
     text: '1823'
     hold: 0.6
 - template: zoom_to_detail
-  image: s12-sleigh.png
+  image: s12-sleigh.jpg
   focus:
     x: 62
     y: 40
@@ -885,7 +885,7 @@ slides:
   chapter_title: PART 2 · FROM SAINT TO SANTA
   source: Library of Congress, MCNY; NYS Library; LoC blog 2020.
 - template: viral_podcast
-  photo: s12-sleigh.png
+  photo: s12-sleigh.jpg
   font_style: editorial-essay
   motion: static
   shot:
@@ -904,7 +904,7 @@ slides:
   chapter_title: PART 2 · FROM SAINT TO SANTA
   source: Library of Congress, MCNY; NYS Library; LoC blog 2020.
 - template: viral_podcast
-  photo: s12-sleigh.png
+  photo: s12-sleigh.jpg
   font_style: editorial-essay
   motion: static
   shot:
@@ -924,7 +924,7 @@ slides:
     text: '1844'
     hold: 0.6
 - template: viral_podcast
-  photo: s12-sleigh.png
+  photo: s12-sleigh.jpg
   font_style: editorial-essay
   motion: static
   shot:
@@ -940,7 +940,7 @@ slides:
   chapter_title: PART 2 · FROM SAINT TO SANTA
   source: Library of Congress, MCNY; NYS Library; LoC blog 2020.
 - template: viral_podcast
-  photo: s12-sleigh.png
+  photo: s12-sleigh.jpg
   font_style: editorial-essay
   motion: static
   shot:
@@ -956,7 +956,7 @@ slides:
   chapter_title: PART 2 · FROM SAINT TO SANTA
   source: Library of Congress, MCNY; NYS Library; LoC blog 2020.
 - template: viral_podcast
-  photo: s13-camp.png
+  photo: s13-camp.jpg
   visual_look: pure-cinema
   font_style: editorial-essay
   motion: static
@@ -986,7 +986,7 @@ slides:
   color: accent
   eyebrow: SANTA GOES TO WAR
   caption: Harper's Weekly, *3* January 1863. Santa in stars and stripes…
-  image: s13-camp.png
+  image: s13-camp.jpg
   motion: zoom-out
   preset: halo-pulse
   sfx:
@@ -998,7 +998,7 @@ slides:
   chapter_title: PART 2 · FROM SAINT TO SANTA
   source: Smithsonian, Library of Congress; Delaware Art Museum.
 - template: viral_podcast
-  photo: s13-camp.png
+  photo: s13-camp.jpg
   font_style: editorial-essay
   motion: static
   shot:
@@ -1017,7 +1017,7 @@ slides:
   chapter_title: PART 2 · FROM SAINT TO SANTA
   source: Smithsonian, Library of Congress; Delaware Art Museum.
 - template: viral_podcast
-  photo: s13-camp.png
+  photo: s13-camp.jpg
   font_style: editorial-essay
   motion: static
   shot:
@@ -1037,7 +1037,7 @@ slides:
     text: '1863'
     hold: 0.6
 - template: viral_podcast
-  photo: s13-camp.png
+  photo: s13-camp.jpg
   font_style: editorial-essay
   motion: static
   shot:
@@ -1053,7 +1053,7 @@ slides:
   chapter_title: PART 2 · FROM SAINT TO SANTA
   source: Smithsonian, Library of Congress; Delaware Art Museum.
 - template: viral_podcast
-  photo: s13-camp.png
+  photo: s13-camp.jpg
   font_style: editorial-essay
   motion: static
   shot:
@@ -1078,7 +1078,7 @@ slides:
   - label: '1931'
     text: First Coke Santa — Haddon Sundblom's ads borrow a Santa who already existed
   preset: spotlight-cards
-  image: s13-camp.png
+  image: s13-camp.jpg
   say: You've probably heard Coca-Cola dressed Santa in red to match its brand. It didn't. (pause)
   duration: 7.3
   act: 3
@@ -1094,14 +1094,14 @@ slides:
   - type: sparkle-magic
     word: '1906'
   detail: Red-suited Santas with white beards appear in illustrations
-  image: s13-camp.png
+  image: s13-camp.jpg
   say: Coca-Cola's famous Santa ads, painted by Haddon Sundblom, began in 1931. But red-suited, white-bearded Santas with big black belts were already common in illustrations from 1906, 1908 and 1925.
   duration: 12.1
   act: 3
   chapter_title: PART 2 · FROM SAINT TO SANTA
   source: Snopes (rated False)
 - template: viral_podcast
-  photo: s13-camp.png
+  photo: s13-camp.jpg
   visual_look: warm-essay
   font_style: editorial-essay
   motion: static
@@ -1125,7 +1125,7 @@ slides:
     text: '1927'
     hold: 0.6
 - template: viral_podcast
-  photo: s13-camp.png
+  photo: s13-camp.jpg
   visual_look: warm-essay
   font_style: editorial-essay
   motion: static
@@ -1158,13 +1158,13 @@ slides:
   - type: whoosh-silk
     t: 0
     label: fly into the chapter
-  image: s16-tree.png
+  image: s16-tree.jpg
   say: THE TREE AND THE CARD (7:15).
   duration: 2.9
   act: 4
   chapter_title: PART 3 · TREES AND CARDS
 - template: viral_podcast
-  photo: s16-tree.png
+  photo: s16-tree.jpg
   visual_look: pure-cinema
   font_style: editorial-essay
   motion: static
@@ -1190,7 +1190,7 @@ slides:
   color: accent
   eyebrow: THE ROYAL TREE
   caption: '*1848*: a picture of the royal family''s tree at Windsor made the…'
-  image: s16-tree.png
+  image: s16-tree.jpg
   motion: zoom-out
   preset: halo-pulse
   sfx:
@@ -1203,7 +1203,7 @@ slides:
   chapter_title: PART 3 · TREES AND CARDS
   source: Royal Collection Trust, Library of Congress, Wikipedia 'Christmas tree' citing Marling and Shoemaker.
 - template: viral_podcast
-  photo: s16-tree.png
+  photo: s16-tree.jpg
   font_style: editorial-essay
   motion: static
   shot:
@@ -1227,7 +1227,7 @@ slides:
     hold: 1.2
   retention: re-hook
 - template: viral_podcast
-  photo: s16-tree.png
+  photo: s16-tree.jpg
   font_style: editorial-essay
   motion: static
   shot:
@@ -1247,7 +1247,7 @@ slides:
     text: '1850'
     hold: 0.6
 - template: viral_podcast
-  photo: s17-card.png
+  photo: s17-card.jpg
   visual_look: warm-essay
   font_style: editorial-essay
   motion: static
@@ -1269,7 +1269,7 @@ slides:
   chapter_title: PART 3 · TREES AND CARDS
   source: V&A
 - template: zoom_to_detail
-  image: s17-card.png
+  image: s17-card.jpg
   focus:
     x: 62
     y: 40
@@ -1288,7 +1288,7 @@ slides:
   chapter_title: PART 3 · TREES AND CARDS
   source: V&A
 - template: viral_podcast
-  photo: s17-card.png
+  photo: s17-card.jpg
   font_style: editorial-essay
   motion: static
   shot:
@@ -1307,7 +1307,7 @@ slides:
   chapter_title: PART 3 · TREES AND CARDS
   source: V&A
 - template: viral_podcast
-  photo: s17-card.png
+  photo: s17-card.jpg
   font_style: editorial-essay
   motion: static
   shot:
@@ -1328,7 +1328,7 @@ slides:
   align: center
   cine_transition: leak
   cine_letterbox: true
-  bg_image: s17-card.png
+  bg_image: s17-card.jpg
   say: So, who invented Christmas? Nobody, and everybody. A calculation about Easter may have given us the date.
   duration: 7.3
   act: 4
@@ -1337,7 +1337,7 @@ slides:
   cine_tease_pos: bottom-right
   retention: re-hook
 - template: viral_podcast
-  photo: s17-card.png
+  photo: s17-card.jpg
   visual_look: warm-essay
   font_style: editorial-essay
   motion: static
@@ -1356,7 +1356,7 @@ slides:
   act: 4
   chapter_title: PART 3 · TREES AND CARDS
 - template: viral_podcast
-  photo: s17-card.png
+  photo: s17-card.jpg
   visual_look: pure-cinema
   font_style: editorial-essay
   motion: static
@@ -1375,7 +1375,7 @@ slides:
   act: 4
   chapter_title: PART 3 · TREES AND CARDS
 - template: viral_podcast
-  photo: s17-card.png
+  photo: s17-card.jpg
   visual_look: warm-essay
   font_style: editorial-essay
   motion: static
@@ -1394,7 +1394,7 @@ slides:
   act: 4
   chapter_title: PART 3 · TREES AND CARDS
 - template: viral_podcast
-  photo: s17-card.png
+  photo: s17-card.jpg
   visual_look: warm-essay
   font_style: editorial-essay
   motion: static
@@ -1431,7 +1431,7 @@ slides:
   - type: success-chord
     t: 0.3
     label: end card
-  image: s17-card.png
+  image: s17-card.jpg
   say: 'And tell me in the comments: which Christmas tradition do you want me to dig into next? Merry Christmas.'
   duration: 8.1
   act: 4

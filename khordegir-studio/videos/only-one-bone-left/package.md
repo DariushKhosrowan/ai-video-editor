@@ -26,16 +26,16 @@ presenter: hidden
 chapters:
 - title: ONLY ONE BONE LEFT
   short: The hook
-  image: s02-conqueror.png
+  image: s02-conqueror.jpg
 - title: PART 1 · THE WORST FUNERAL EVER
   short: The worst funeral ever
-  image: s05-mantes.png
+  image: s05-mantes.jpg
 - title: PART 2 · THEN THEY LOST HIM
   short: Then they lost him
-  image: s10-looting.png
+  image: s10-looting.jpg
 - title: PART 3 · WHAT ONE BONE REVEALS
   short: What one bone reveals
-  image: s15-william.png
+  image: s15-william.jpg
 podcast:
   show: English Convey
   host: Dariush Khosrowan
@@ -50,7 +50,7 @@ youtube:
     A: His Body Burst at His Own Funeral. Now 1 Bone Is Left
     B: null
   thumbnail:
-    file: img/thumbnail.png
+    file: img/thumbnail.jpg
     text: '"ONLY ONE" in white and "BONE LEFT" in gold, heavy outlined letters across the left half'
     concept: '- Text (4 words): ONLY ONE BONE LEFT. "ONLY ONE" in white and "BONE LEFT" in gold, heavy outlined letters across the left half.'
   hook_15s: In 1087, one of the most powerful men in Europe died. At his funeral, his body burst open in front of everyone. Or so a monk wrote. Today just one bone of him is left. And in March 2027, scientists will dig it up.
@@ -150,7 +150,7 @@ sources:
 - https://actu.orange.fr/societe/culture/exhumation-programmee-en-mars-des-restes-de-guillaume-le-conquerant-et-mathilde-de-flandre-a-caen-CNT000002ugyv3.html
 slides:
 - template: viral_podcast
-  photo: s02-conqueror.png
+  photo: s02-conqueror.jpg
   visual_look: vibrant-hook
   font_style: viral-sans
   motion: static
@@ -177,7 +177,7 @@ slides:
   chapter_title: ONLY ONE BONE LEFT
   source: Illustration (AI-generated)
 - template: viral_podcast
-  photo: s02-conqueror.png
+  photo: s02-conqueror.jpg
   font_style: viral-sans
   motion: static
   shot:
@@ -200,7 +200,7 @@ slides:
   eyebrow: English Convey · History in plain English
   title: Only One Bone *Left*
   subtitle: The king whose body burst at his own funeral
-  image: s02-conqueror.png
+  image: s02-conqueror.jpg
   align: center
   retention: payoff-promise
   sfx:
@@ -228,7 +228,7 @@ slides:
   chapter_title: ONLY ONE BONE LEFT
   caption_at: himself
 - template: zoom_to_detail
-  image: s02-conqueror.png
+  image: s02-conqueror.jpg
   focus:
     x: 38
     y: 50
@@ -247,7 +247,7 @@ slides:
   chapter_title: ONLY ONE BONE LEFT
   source: theguardian.com; penelope.uchicago.edu
 - template: viral_podcast
-  photo: s02-conqueror.png
+  photo: s02-conqueror.jpg
   font_style: viral-sans
   motion: static
   shot:
@@ -266,7 +266,7 @@ slides:
   chapter_title: ONLY ONE BONE LEFT
   source: theguardian.com; penelope.uchicago.edu
 - template: viral_podcast
-  photo: s02-conqueror.png
+  photo: s02-conqueror.jpg
   font_style: viral-sans
   motion: static
   shot:
@@ -282,7 +282,7 @@ slides:
   chapter_title: ONLY ONE BONE LEFT
   source: theguardian.com; penelope.uchicago.edu
 - template: viral_podcast
-  photo: s03-abbey.png
+  photo: s03-abbey.jpg
   visual_look: warm-essay
   font_style: viral-sans
   motion: static
@@ -312,7 +312,7 @@ slides:
   name: Philippe Charlier
   role: The news
   background:
-    image: s03-abbey.png
+    image: s03-abbey.jpg
     dim: 0.3
   say: On the 11th of December 2026, a French forensic scientist called Philippe Charlier announced that William's tomb will be opened in March 2027, in the city of Caen in northern France.
   duration: 12.9
@@ -324,7 +324,7 @@ slides:
   color: danger
   eyebrow: THE NEWS
   caption: 'March *2027*: his tomb in Caen will be opened. So will his…'
-  image: s03-abbey.png
+  image: s03-abbey.jpg
   motion: zoom-out
   preset: slam-count
   sfx:
@@ -336,7 +336,7 @@ slides:
   chapter_title: ONLY ONE BONE LEFT
   source: theguardian.com; lemonde.fr
 - template: viral_podcast
-  photo: s03-abbey.png
+  photo: s03-abbey.jpg
   font_style: viral-sans
   motion: static
   shot:
@@ -355,7 +355,7 @@ slides:
   chapter_title: ONLY ONE BONE LEFT
   source: theguardian.com; lemonde.fr
 - template: viral_podcast
-  photo: s03-abbey.png
+  photo: s03-abbey.jpg
   font_style: viral-sans
   motion: static
   shot:
@@ -385,13 +385,13 @@ slides:
   - type: whoosh-silk
     t: 0
     label: fly into the chapter
-  image: s05-mantes.png
+  image: s05-mantes.jpg
   say: Part one. The worst funeral in royal history.
   duration: 3.7
   act: 2
   chapter_title: PART 1 · THE WORST FUNERAL EVER
 - template: viral_podcast
-  photo: s05-mantes.png
+  photo: s05-mantes.jpg
   visual_look: vibrant-hook
   font_style: viral-sans
   motion: static
@@ -413,7 +413,7 @@ slides:
   chapter_title: PART 1 · THE WORST FUNERAL EVER
   source: 1066.co.nz; penelope.uchicago.edu; theguardian.com; en.wikisource.org
 - template: zoom_to_detail
-  image: s05-mantes.png
+  image: s05-mantes.jpg
   focus:
     x: 38
     y: 40
@@ -432,7 +432,7 @@ slides:
   chapter_title: PART 1 · THE WORST FUNERAL EVER
   source: 1066.co.nz; penelope.uchicago.edu; theguardian.com; en.wikisource.org
 - template: viral_podcast
-  photo: s05-mantes.png
+  photo: s05-mantes.jpg
   font_style: viral-sans
   motion: static
   shot:
@@ -451,7 +451,7 @@ slides:
   chapter_title: PART 1 · THE WORST FUNERAL EVER
   source: 1066.co.nz; penelope.uchicago.edu; theguardian.com; en.wikisource.org
 - template: viral_podcast
-  photo: s05-mantes.png
+  photo: s05-mantes.jpg
   font_style: viral-sans
   motion: static
   shot:
@@ -471,7 +471,7 @@ slides:
     text: '1087'
     hold: 0.6
 - template: viral_podcast
-  photo: s06-abandoned.png
+  photo: s06-abandoned.jpg
   visual_look: noir-doc
   font_style: viral-sans
   motion: static
@@ -493,7 +493,7 @@ slides:
   chapter_title: PART 1 · THE WORST FUNERAL EVER
   source: 1066.co.nz; penelope.uchicago.edu
 - template: zoom_to_detail
-  image: s06-abandoned.png
+  image: s06-abandoned.jpg
   focus:
     x: 50
     y: 58
@@ -512,7 +512,7 @@ slides:
   chapter_title: PART 1 · THE WORST FUNERAL EVER
   source: 1066.co.nz; penelope.uchicago.edu
 - template: viral_podcast
-  photo: s06-abandoned.png
+  photo: s06-abandoned.jpg
   font_style: viral-sans
   motion: static
   shot:
@@ -538,7 +538,7 @@ slides:
   name: Herluin
   role: Everyone ran
   background:
-    image: s06-abandoned.png
+    image: s06-abandoned.jpg
     dim: 0.3
   say: In the end, a local knight named Herluin paid out of his own pocket to have the body cleaned, embalmed and taken by boat and road to Caen, to be buried in the abbey William himself had built.
   duration: 15.7
@@ -546,7 +546,7 @@ slides:
   chapter_title: PART 1 · THE WORST FUNERAL EVER
   source: 1066.co.nz; penelope.uchicago.edu
 - template: viral_podcast
-  photo: s07-funeral.png
+  photo: s07-funeral.jpg
   visual_look: warm-essay
   font_style: viral-sans
   motion: static
@@ -569,18 +569,18 @@ slides:
   source: 1066.co.nz; penelope.uchicago.edu
 - template: three_cards
   title: Three *disasters* at one royal funeral
-  image: s07-funeral.png
+  image: s07-funeral.jpg
   preset: trio-cascade
   cards:
   - label: Fire
     text: A blaze in town sent most mourners running.
-    image: s07-funeral.png
+    image: s07-funeral.jpg
   - label: A claim
     text: A local man said the grave sat on his father's stolen land.
-    image: s07-funeral.png
+    image: s07-funeral.jpg
   - label: The coffin
     text: Too short for the body. They forced it in.
-    image: s07-funeral.png
+    image: s07-funeral.jpg
   cine_transition: whip
   say: Almost everyone ran off to fight it, so only the monks were left to carry the king into church.
   duration: 8.1
@@ -592,7 +592,7 @@ slides:
   name: Ascelin
   role: Three disasters at one royal funeral
   background:
-    image: s07-funeral.png
+    image: s07-funeral.jpg
     dim: 0.3
   say: Then, in the middle of the service, as a bishop asked the crowd to forgive the king's sins, a local man named Ascelin stood up and shouted that the church was built on land William had taken from his father by force.
   duration: 17.3
@@ -600,7 +600,7 @@ slides:
   chapter_title: PART 1 · THE WORST FUNERAL EVER
   source: 1066.co.nz; penelope.uchicago.edu
 - template: viral_podcast
-  photo: s07-funeral.png
+  photo: s07-funeral.jpg
   font_style: viral-sans
   motion: static
   shot:
@@ -625,7 +625,7 @@ slides:
   cine_tease_pos: top-right-low
   retention: re-hook
 - template: viral_podcast
-  photo: s07-funeral.png
+  photo: s07-funeral.jpg
   font_style: viral-sans
   motion: static
   shot:
@@ -641,7 +641,7 @@ slides:
   chapter_title: PART 1 · THE WORST FUNERAL EVER
   source: 1066.co.nz; penelope.uchicago.edu
 - template: viral_podcast
-  photo: s07-funeral.png
+  photo: s07-funeral.jpg
   font_style: viral-sans
   motion: static
   shot:
@@ -670,14 +670,14 @@ slides:
     t: 0
     label: page slides in
   role: monk and chronicler, writing decades later (Forester translation, 1854)
-  image: s07-funeral.png
+  image: s07-funeral.jpg
   say: 'Here is how Orderic describes it, in an old English translation: ''the bowels burst, and an intolerable stench affected the by-standers and the rest of the crowd.'
   duration: 11.3
   act: 2
   chapter_title: PART 1 · THE WORST FUNERAL EVER
   source: 1066.co.nz; penelope.uchicago.edu
 - template: viral_podcast
-  photo: s07-funeral.png
+  photo: s07-funeral.jpg
   visual_look: vibrant-hook
   font_style: viral-sans
   motion: static
@@ -697,7 +697,7 @@ slides:
   chapter_title: PART 1 · THE WORST FUNERAL EVER
   source: 1066.co.nz; penelope.uchicago.edu
 - template: viral_podcast
-  photo: s07-funeral.png
+  photo: s07-funeral.jpg
   visual_look: noir-doc
   font_style: viral-sans
   motion: static
@@ -717,7 +717,7 @@ slides:
   chapter_title: PART 1 · THE WORST FUNERAL EVER
   source: 1066.co.nz; penelope.uchicago.edu
 - template: viral_podcast
-  photo: s07-funeral.png
+  photo: s07-funeral.jpg
   visual_look: warm-essay
   font_style: viral-sans
   motion: static
@@ -737,7 +737,7 @@ slides:
   chapter_title: PART 1 · THE WORST FUNERAL EVER
   source: 1066.co.nz; penelope.uchicago.edu
 - template: viral_podcast
-  photo: s07-funeral.png
+  photo: s07-funeral.jpg
   visual_look: vibrant-hook
   font_style: viral-sans
   motion: static
@@ -757,7 +757,7 @@ slides:
   chapter_title: PART 1 · THE WORST FUNERAL EVER
   source: 1066.co.nz; penelope.uchicago.edu
 - template: viral_podcast
-  photo: s07-funeral.png
+  photo: s07-funeral.jpg
   visual_look: noir-doc
   font_style: viral-sans
   motion: static
@@ -792,13 +792,13 @@ slides:
   - type: whoosh-silk
     t: 0
     label: fly into the chapter
-  image: s10-looting.png
+  image: s10-looting.jpg
   say: Part two. How do you lose a king? It takes about 700 years. (pause)
   duration: 6.9
   act: 3
   chapter_title: PART 2 · THEN THEY LOST HIM
 - template: viral_podcast
-  photo: s10-looting.png
+  photo: s10-looting.jpg
   visual_look: warm-essay
   font_style: viral-sans
   motion: static
@@ -825,7 +825,7 @@ slides:
   color: danger
   eyebrow: '1562'
   caption: Soldiers broke in hoping for treasure. They *scattered* the bones
-  image: s10-looting.png
+  image: s10-looting.jpg
   motion: zoom-out
   preset: slam-count
   sfx:
@@ -838,7 +838,7 @@ slides:
   chapter_title: PART 2 · THEN THEY LOST HIM
   source: penelope.uchicago.edu; en.wikipedia.org
 - template: viral_podcast
-  photo: s10-looting.png
+  photo: s10-looting.jpg
   font_style: viral-sans
   motion: static
   shot:
@@ -857,7 +857,7 @@ slides:
   chapter_title: PART 2 · THEN THEY LOST HIM
   source: penelope.uchicago.edu; en.wikipedia.org
 - template: viral_podcast
-  photo: s10-looting.png
+  photo: s10-looting.jpg
   font_style: viral-sans
   motion: static
   shot:
@@ -896,14 +896,14 @@ slides:
   - type: pop
     t: 0.4
     label: items tick in
-  image: s10-looting.png
+  image: s10-looting.jpg
   say: Tradition says one thigh bone was saved, by a monk according to most accounts.
   duration: 6.1
   act: 3
   chapter_title: PART 2 · THEN THEY LOST HIM
   source: hauts-lieux.com; en.wikipedia.org; penelope.uchicago.edu; theguardian.com
 - template: viral_podcast
-  photo: s12-bone.png
+  photo: s12-bone.jpg
   visual_look: vibrant-hook
   font_style: viral-sans
   motion: static
@@ -923,7 +923,7 @@ slides:
   chapter_title: PART 2 · THEN THEY LOST HIM
   source: hauts-lieux.com; en.wikipedia.org; penelope.uchicago.edu; theguardian.com
 - template: viral_podcast
-  photo: s02-conqueror.png
+  photo: s02-conqueror.jpg
   visual_look: noir-doc
   font_style: viral-sans
   motion: static
@@ -943,7 +943,7 @@ slides:
   chapter_title: PART 2 · THEN THEY LOST HIM
   source: hauts-lieux.com; en.wikipedia.org; penelope.uchicago.edu; theguardian.com
 - template: viral_podcast
-  photo: s06-abandoned.png
+  photo: s06-abandoned.jpg
   visual_look: warm-essay
   font_style: viral-sans
   motion: static
@@ -967,7 +967,7 @@ slides:
     text: '1793'
     hold: 0.6
 - template: viral_podcast
-  photo: s12-bone.png
+  photo: s12-bone.jpg
   visual_look: vibrant-hook
   font_style: viral-sans
   motion: static
@@ -987,7 +987,7 @@ slides:
   chapter_title: PART 2 · THEN THEY LOST HIM
   source: hauts-lieux.com; en.wikipedia.org; penelope.uchicago.edu; theguardian.com
 - template: viral_podcast
-  photo: s02-conqueror.png
+  photo: s02-conqueror.jpg
   visual_look: noir-doc
   font_style: viral-sans
   motion: static
@@ -1007,7 +1007,7 @@ slides:
   chapter_title: PART 2 · THEN THEY LOST HIM
   source: hauts-lieux.com; en.wikipedia.org; penelope.uchicago.edu; theguardian.com
 - template: viral_podcast
-  photo: s12-bone.png
+  photo: s12-bone.jpg
   visual_look: warm-essay
   font_style: viral-sans
   motion: static
@@ -1035,18 +1035,18 @@ slides:
   retention: re-hook
 - template: three_cards
   title: Is it even *him*?
-  image: s12-bone.png
+  image: s12-bone.jpg
   preset: trio-cascade
   cards:
   - label: '1900'
     text: A British reference book said the last bone was lost in 1793.
-    image: s12-bone.png
+    image: s12-bone.jpg
   - label: 1980s
     text: A French study called the femur consistent with William.
-    image: s12-bone.png
+    image: s12-bone.jpg
   - label: '2027'
     text: Carbon dating and DNA will test it.
-    image: s12-bone.png
+    image: s12-bone.jpg
   cine_transition: burn
   say: A famous British reference book from 1900 says the last bone was lost in 1793.
   duration: 6.5
@@ -1058,7 +1058,7 @@ slides:
   color: danger
   eyebrow: IS IT EVEN HIM?
   caption: Is it even *him*?
-  image: s12-bone.png
+  image: s12-bone.jpg
   motion: zoom-out
   preset: slam-count
   sfx:
@@ -1071,7 +1071,7 @@ slides:
   chapter_title: PART 2 · THEN THEY LOST HIM
   source: en.wikisource.org; theguardian.com; france3-regions.franceinfo.fr
 - template: viral_podcast
-  photo: s12-bone.png
+  photo: s12-bone.jpg
   font_style: viral-sans
   motion: static
   shot:
@@ -1103,7 +1103,7 @@ slides:
   - type: whoosh-silk
     t: 0
     label: fly into the chapter
-  image: s15-william.png
+  image: s15-william.jpg
   say: Part three. What can one bone tell us?
   duration: 3.7
   act: 4
@@ -1118,14 +1118,14 @@ slides:
   - label: ~50%
     text: Of Matilda survives — Her skull is missing
   preset: spotlight-cards
-  image: s12-bone.png
+  image: s12-bone.jpg
   say: Quite a lot, it turns out. Since the 1980s the remains have been kept in a special container filled with nitrogen to stop them decaying.
   duration: 10.5
   act: 4
   chapter_title: PART 3 · WHAT ONE BONE REVEALS
   source: actu.orange.fr; lemonde.fr; france3-regions.franceinfo.fr
 - template: viral_podcast
-  photo: s12-bone.png
+  photo: s12-bone.jpg
   visual_look: vibrant-hook
   font_style: viral-sans
   motion: static
@@ -1145,7 +1145,7 @@ slides:
   chapter_title: PART 3 · WHAT ONE BONE REVEALS
   source: actu.orange.fr; lemonde.fr; france3-regions.franceinfo.fr
 - template: viral_podcast
-  photo: s12-bone.png
+  photo: s12-bone.jpg
   visual_look: noir-doc
   font_style: viral-sans
   motion: static
@@ -1165,7 +1165,7 @@ slides:
   chapter_title: PART 3 · WHAT ONE BONE REVEALS
   source: actu.orange.fr; lemonde.fr; france3-regions.franceinfo.fr
 - template: viral_podcast
-  photo: s12-bone.png
+  photo: s12-bone.jpg
   visual_look: warm-essay
   font_style: viral-sans
   motion: static
@@ -1191,11 +1191,11 @@ slides:
 - template: montage
   eyebrow: Two tombs
   panels:
-  - photo: s15-william.png
+  - photo: s15-william.jpg
     kicker: William
     text: Hair, skin and eye *colour*. Maybe the cause
     at: William
-  - photo: s15-matilda.png
+  - photo: s15-matilda.jpg
     kicker: Matilda
     text: Half a *skeleton*. Her pelvis may reveal her
     at: maybe
@@ -1210,7 +1210,7 @@ slides:
   chapter_title: PART 3 · WHAT ONE BONE REVEALS
   source: theguardian.com; france3-regions.franceinfo.fr
 - template: viral_podcast
-  photo: s15-matilda.png
+  photo: s15-matilda.jpg
   visual_look: vibrant-hook
   font_style: viral-sans
   motion: static
@@ -1232,7 +1232,7 @@ slides:
   chapter_title: PART 3 · WHAT ONE BONE REVEALS
   source: theguardian.com; france3-regions.franceinfo.fr
 - template: viral_podcast
-  photo: s15-william.png
+  photo: s15-william.jpg
   visual_look: noir-doc
   font_style: viral-sans
   motion: static
@@ -1254,7 +1254,7 @@ slides:
   chapter_title: PART 3 · WHAT ONE BONE REVEALS
   source: theguardian.com; france3-regions.franceinfo.fr
 - template: viral_podcast
-  photo: s16-earth.png
+  photo: s16-earth.jpg
   visual_look: warm-essay
   font_style: viral-sans
   motion: static
@@ -1276,7 +1276,7 @@ slides:
   chapter_title: PART 3 · WHAT ONE BONE REVEALS
   source: penelope.uchicago.edu
 - template: zoom_to_detail
-  image: s16-earth.png
+  image: s16-earth.jpg
   focus:
     x: 38
     y: 50
@@ -1295,7 +1295,7 @@ slides:
   chapter_title: PART 3 · WHAT ONE BONE REVEALS
   source: penelope.uchicago.edu
 - template: viral_podcast
-  photo: s16-earth.png
+  photo: s16-earth.jpg
   font_style: viral-sans
   motion: static
   shot:
@@ -1319,7 +1319,7 @@ slides:
   align: center
   cine_transition: whip
   cine_letterbox: true
-  bg_image: s16-earth.png
+  bg_image: s16-earth.jpg
   say: So here's my question for you. Should we dig up kings and queens to learn about them, or should we let them rest?
   duration: 9.7
   act: 4
@@ -1343,7 +1343,7 @@ slides:
   - type: success-chord
     t: 0.3
     label: end card
-  image: s16-earth.png
+  image: s16-earth.jpg
   say: When the results come out, I'll tell you whether that bone really belonged to the Conqueror.
   duration: 6.9
   act: 4
@@ -1365,22 +1365,22 @@ slides:
 
 ## 5. IMAGES
 ```images
-img/s02-conqueror.png | A fleet of medieval Viking-style Norman longships with striped sails crossing a stormy grey sea at dawn toward white cliffs, a lone armoured rider silhouette on the lead ship seen from behind, wide composition with quiet sky on the left, painterly medieval-style digital illustration, dark cinematic lighting, deep mulberry and black with warm candle-gold highlights, no text, no letters, no recognizable faces
-img/s03-abbey.png | Interior of a vast Romanesque abbey church at night, a plain white marble floor slab before the altar lit by a pool of candlelight, tall stone arches fading into darkness, vertical composition, painterly medieval-style digital illustration, dark cinematic lighting, deep mulberry and black with warm candle-gold highlights, no text, no letters, no recognizable faces
-img/s05-mantes.png | A medieval walled town burning at night, flames and smoke against a dark sky, a heavy armoured rider on a rearing horse seen in silhouette from behind in the foreground, painterly medieval-style digital illustration, dark cinematic lighting, deep mulberry and black with warm candle-gold highlights, no text, no letters, no recognizable faces
-img/s06-abandoned.png | An abandoned medieval bedchamber at dawn, an empty overturned wooden chest, a fallen cup and a discarded crown on stone floor, a draped shape on the floor in shadow, cold light through a narrow window, no gore, painterly medieval-style digital illustration, dark cinematic lighting, deep mulberry and black with warm candle-gold highlights, no text, no letters, no recognizable faces
-img/s07-funeral.png | A medieval stone sarcophagus in a candlelit abbey church, monks in dark hooded robes seen from behind holding censers with rising incense smoke, an orange glow of a town fire through a high window, painterly medieval-style digital illustration, dark cinematic lighting, deep mulberry and black with warm candle-gold highlights, no text, no letters, no recognizable faces
-img/s10-looting.png | Torchlit soldiers in 16th-century helmets seen only as dark silhouettes from behind, smashing a gilded marble tomb inside a gothic church, sparks and dust in the air, wide composition, painterly medieval-style digital illustration, dark cinematic lighting, deep mulberry and black with warm candle-gold highlights, no text, no letters, no recognizable faces
-img/s12-bone.png | A single ancient human thigh bone resting on dark velvet inside an open stone reliquary box, lit by one candle, tall narrow composition, reverent and mysterious, no gore, painterly medieval-style digital illustration, dark cinematic lighting, deep mulberry and black with warm candle-gold highlights, no text, no letters, no recognizable faces
-img/s15-william.png | A medieval king's golden crown lying beside a sword on a dark stone tomb lid, candle glow, moody still life, painterly medieval-style digital illustration, dark cinematic lighting, deep mulberry and black with warm candle-gold highlights, no text, no letters, no recognizable faces
-img/s15-matilda.png | A medieval queen's thin gold circlet and a folded veil resting on a black marble tomb slab in a dim abbey, soft candlelight, moody still life, painterly medieval-style digital illustration, dark cinematic lighting, deep mulberry and black with warm candle-gold highlights, no text, no letters, no recognizable faces
-img/s16-earth.png | A lone fallen crown half buried in dark earth and autumn leaves at the foot of a weathered stone abbey wall at dusk, wide composition with empty space above, painterly medieval-style digital illustration, dark cinematic lighting, deep mulberry and black with warm candle-gold highlights, no text, no letters, no recognizable faces
+img/s02-conqueror.jpg | A fleet of medieval Viking-style Norman longships with striped sails crossing a stormy grey sea at dawn toward white cliffs, a lone armoured rider silhouette on the lead ship seen from behind, wide composition with quiet sky on the left, painterly medieval-style digital illustration, dark cinematic lighting, deep mulberry and black with warm candle-gold highlights, no text, no letters, no recognizable faces
+img/s03-abbey.jpg | Interior of a vast Romanesque abbey church at night, a plain white marble floor slab before the altar lit by a pool of candlelight, tall stone arches fading into darkness, vertical composition, painterly medieval-style digital illustration, dark cinematic lighting, deep mulberry and black with warm candle-gold highlights, no text, no letters, no recognizable faces
+img/s05-mantes.jpg | A medieval walled town burning at night, flames and smoke against a dark sky, a heavy armoured rider on a rearing horse seen in silhouette from behind in the foreground, painterly medieval-style digital illustration, dark cinematic lighting, deep mulberry and black with warm candle-gold highlights, no text, no letters, no recognizable faces
+img/s06-abandoned.jpg | An abandoned medieval bedchamber at dawn, an empty overturned wooden chest, a fallen cup and a discarded crown on stone floor, a draped shape on the floor in shadow, cold light through a narrow window, no gore, painterly medieval-style digital illustration, dark cinematic lighting, deep mulberry and black with warm candle-gold highlights, no text, no letters, no recognizable faces
+img/s07-funeral.jpg | A medieval stone sarcophagus in a candlelit abbey church, monks in dark hooded robes seen from behind holding censers with rising incense smoke, an orange glow of a town fire through a high window, painterly medieval-style digital illustration, dark cinematic lighting, deep mulberry and black with warm candle-gold highlights, no text, no letters, no recognizable faces
+img/s10-looting.jpg | Torchlit soldiers in 16th-century helmets seen only as dark silhouettes from behind, smashing a gilded marble tomb inside a gothic church, sparks and dust in the air, wide composition, painterly medieval-style digital illustration, dark cinematic lighting, deep mulberry and black with warm candle-gold highlights, no text, no letters, no recognizable faces
+img/s12-bone.jpg | A single ancient human thigh bone resting on dark velvet inside an open stone reliquary box, lit by one candle, tall narrow composition, reverent and mysterious, no gore, painterly medieval-style digital illustration, dark cinematic lighting, deep mulberry and black with warm candle-gold highlights, no text, no letters, no recognizable faces
+img/s15-william.jpg | A medieval king's golden crown lying beside a sword on a dark stone tomb lid, candle glow, moody still life, painterly medieval-style digital illustration, dark cinematic lighting, deep mulberry and black with warm candle-gold highlights, no text, no letters, no recognizable faces
+img/s15-matilda.jpg | A medieval queen's thin gold circlet and a folded veil resting on a black marble tomb slab in a dim abbey, soft candlelight, moody still life, painterly medieval-style digital illustration, dark cinematic lighting, deep mulberry and black with warm candle-gold highlights, no text, no letters, no recognizable faces
+img/s16-earth.jpg | A lone fallen crown half buried in dark earth and autumn leaves at the foot of a weathered stone abbey wall at dusk, wide composition with empty space above, painterly medieval-style digital illustration, dark cinematic lighting, deep mulberry and black with warm candle-gold highlights, no text, no letters, no recognizable faces
 ```
 
 ## 6. THUMBNAIL
 - CONCEPT: - Text (4 words): ONLY ONE BONE LEFT. "ONLY ONE" in white and "BONE LEFT" in gold, heavy outlined letters across the left half.
 - TEXT: "ONLY ONE" in white and "BONE LEFT" in gold, heavy outlined letters across the left half
-- FILE: img/thumbnail.png (1280×720, final)
+- FILE: img/thumbnail.jpg (1280×720, final)
 ```thumbnail
 - Text (4 words): ONLY ONE BONE LEFT. "ONLY ONE" in white and "BONE LEFT" in gold, heavy outlined letters across the left half.
 ```

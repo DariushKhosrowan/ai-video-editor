@@ -26,16 +26,16 @@ presenter: hidden
 chapters:
 - title: THE SECRET ROOM
   short: The hook
-  image: s02-pyramid.png
+  image: s02-pyramid.jpg
 - title: PART 1 · THE FIRST EXPLORER
   short: The first explorer
-  image: s05-perring.png
+  image: s05-perring.jpg
 - title: PART 2 · BEHIND THE WALL
   short: Behind the wall
-  image: s09-beam.png
+  image: s09-beam.jpg
 - title: PART 3 · SOMEONE GOT HERE FIRST
   short: Someone got here first
-  image: s13-coffin.png
+  image: s13-coffin.jpg
 podcast:
   show: English Convey
   host: Dariush Khosrowan
@@ -50,7 +50,7 @@ youtube:
     A: A Secret Room Hidden in a Pyramid for 4,500 Years
     B: null
   thumbnail:
-    file: img/thumbnail.png
+    file: img/thumbnail.jpg
     text: SOMEONE GOT HERE FIRST
     concept: Torchlight spills through a narrow doorway cut in a wall of huge, cracked pyramid stones. Beyond it, a smashed black stone coffin lies tipped on its side under a giant stone beam that hangs at an angle overhead. Dark, warm, cinematic. The text sits large on the left in heavy white letters with "FIRST" in orange. The title promises a secret room; the thumbnail adds the twist (someone was already inside), so the two raise one question together instead of repeating each other.
   hook_15s: 'For 189 years, experts stood inside this pyramid and said: this is the king''s tomb. They were wrong. The real tomb was right behind the wall, buried in rubble, with an 80-ton stone hanging over it. And when they finally got in… someone had got there first.'
@@ -149,7 +149,7 @@ sources:
 - https://cegu.ff.cuni.cz/en/research/projects/field-projects/abusir/abusir-in-the-third-millennium-bc
 slides:
 - template: viral_podcast
-  photo: s02-pyramid.png
+  photo: s02-pyramid.jpg
   visual_look: pure-cinema
   font_style: documentary-clean
   motion: static
@@ -176,7 +176,7 @@ slides:
   chapter_title: THE SECRET ROOM
   source: Illustration (AI-generated)
 - template: viral_podcast
-  photo: s02-pyramid.png
+  photo: s02-pyramid.jpg
   font_style: documentary-clean
   motion: static
   shot:
@@ -199,7 +199,7 @@ slides:
   eyebrow: English Convey
   title: The *Secret* Room
   subtitle: A pyramid hid its real tomb for 4,500 years
-  image: s02-pyramid.png
+  image: s02-pyramid.jpg
   align: bottom
   retention: payoff-promise
   sfx:
@@ -231,7 +231,7 @@ slides:
   name: Sahure. Today
   role: A forgotten pyramid
   background:
-    image: s02-pyramid.png
+    image: s02-pyramid.jpg
     dim: 0.3
   say: One of them belonged to a king called Sahure. Today it looks like a big pile of rubble about 47 metres tall.
   duration: 9.3
@@ -239,7 +239,7 @@ slides:
   chapter_title: THE SECRET ROOM
   source: Euronews 13 Dec 2026; Wikipedia 'Pyramid of Sahure' (height 47–48 m).
 - template: viral_podcast
-  photo: s03-ships.png
+  photo: s03-ships.jpg
   visual_look: noir-doc
   font_style: documentary-clean
   motion: static
@@ -270,7 +270,7 @@ slides:
   - text: Known for · Ships, trade and walls of *painted…*
     tone: todo
     at: already
-  image: s03-ships.png
+  image: s03-ships.jpg
   cine_transition: carry
   say: That's after the giant pyramids of Giza had already been built.
   duration: 4.9
@@ -278,7 +278,7 @@ slides:
   chapter_title: THE SECRET ROOM
   source: Met Museum 'Egypt in the Old Kingdom'; Wikipedia 'Sahure'; Wikipedia 'Pyramid of Sahure'; Czech Institute of…
 - template: viral_podcast
-  photo: s03-ships.png
+  photo: s03-ships.jpg
   font_style: documentary-clean
   motion: static
   shot:
@@ -301,7 +301,7 @@ slides:
   color: accent
   eyebrow: THE KING WHO SAILED
   caption: Sahure sent the first known *expedition* to Punt and came home…
-  image: s03-ships.png
+  image: s03-ships.jpg
   motion: zoom-out
   preset: kinetic-stat
   sfx:
@@ -317,7 +317,7 @@ slides:
   cine_tease_pos: top-right-low
   retention: re-hook
 - template: viral_podcast
-  photo: s03-ships.png
+  photo: s03-ships.jpg
   font_style: documentary-clean
   motion: static
   shot:
@@ -340,7 +340,7 @@ slides:
   name: Punt
   role: The king who sailed
   background:
-    image: s03-ships.png
+    image: s03-ships.jpg
     dim: 0.3
   say: Sahure sent the earliest expedition we know of to a far-off land the Egyptians called Punt, probably somewhere in north-east Africa, and it came back with myrrh, a sweet-smelling tree resin, plus precious metals.
   duration: 14.1
@@ -348,7 +348,7 @@ slides:
   chapter_title: THE SECRET ROOM
   source: Met Museum 'Egypt in the Old Kingdom'; Wikipedia 'Sahure'; Wikipedia 'Pyramid of Sahure'; Czech Institute of…
 - template: viral_podcast
-  photo: s03-ships.png
+  photo: s03-ships.jpg
   font_style: documentary-clean
   motion: static
   shot:
@@ -371,7 +371,7 @@ slides:
   text: For *189* years everyone stood in the wrong room
   align: start
   subtext: The real tomb was behind the wall the whole time
-  bg_image: s03-ships.png
+  bg_image: s03-ships.jpg
   cine_transition: mask
   cine_letterbox: true
   say: 'So: a rich, outward-looking king, who built the first royal pyramid at a place called Abusir.'
@@ -379,7 +379,7 @@ slides:
   act: 1
   chapter_title: THE SECRET ROOM
 - template: viral_podcast
-  photo: s03-ships.png
+  photo: s03-ships.jpg
   visual_look: pure-cinema
   font_style: documentary-clean
   motion: static
@@ -408,7 +408,7 @@ slides:
   - type: whoosh-silk
     t: 0
     label: fly into the chapter
-  image: s05-perring.png
+  image: s05-perring.jpg
   say: Our story really starts in 1837, with a young British engineer called John Perring.
   duration: 6.1
   act: 2
@@ -417,13 +417,13 @@ slides:
   eyebrow: PART 1
   text: '*1837*. A young engineer crawls into a collapsing pyramid'
   align: start
-  bg_image: s05-perring.png
+  bg_image: s05-perring.jpg
   say: He was surveying pyramids along the Nile, measuring and drawing them for a big book.
   duration: 6.5
   act: 2
   chapter_title: PART 1 · THE FIRST EXPLORER
 - template: viral_podcast
-  photo: s05-perring.png
+  photo: s05-perring.jpg
   visual_look: pure-cinema
   font_style: documentary-clean
   motion: static
@@ -445,7 +445,7 @@ slides:
   chapter_title: PART 1 · THE FIRST EXPLORER
   source: Al-Ahram Weekly, 30 Sep 2023 (Khaled interview).
 - template: zoom_to_detail
-  image: s05-perring.png
+  image: s05-perring.jpg
   focus:
     x: 50
     y: 40
@@ -464,7 +464,7 @@ slides:
   chapter_title: PART 1 · THE FIRST EXPLORER
   source: Al-Ahram Weekly, 30 Sep 2023 (Khaled interview).
 - template: viral_podcast
-  photo: s05-perring.png
+  photo: s05-perring.jpg
   font_style: documentary-clean
   motion: static
   shot:
@@ -483,7 +483,7 @@ slides:
   chapter_title: PART 1 · THE FIRST EXPLORER
   source: Al-Ahram Weekly, 30 Sep 2023 (Khaled interview).
 - template: viral_podcast
-  photo: s05-perring.png
+  photo: s05-perring.jpg
   font_style: documentary-clean
   motion: static
   shot:
@@ -499,7 +499,7 @@ slides:
   chapter_title: PART 1 · THE FIRST EXPLORER
   source: Al-Ahram Weekly, 30 Sep 2023 (Khaled interview).
 - template: viral_podcast
-  photo: s05-perring.png
+  photo: s05-perring.jpg
   font_style: documentary-clean
   motion: static
   shot:
@@ -515,7 +515,7 @@ slides:
   chapter_title: PART 1 · THE FIRST EXPLORER
   source: Al-Ahram Weekly, 30 Sep 2023 (Khaled interview).
 - template: viral_podcast
-  photo: s06-basalt.png
+  photo: s06-basalt.jpg
   visual_look: noir-doc
   font_style: documentary-clean
   motion: static
@@ -555,7 +555,7 @@ slides:
   - text: Two loose ends · A crooked far wall and a *blocked…*
     tone: todo
     at: You
-  image: s06-basalt.png
+  image: s06-basalt.jpg
   cine_transition: carry
   say: Think about that from his side. You're in the heart of a pyramid. You find a room.
   duration: 7.3
@@ -563,7 +563,7 @@ slides:
   chapter_title: PART 1 · THE FIRST EXPLORER
   source: Khaled, JEA 2026; Al-Ahram Weekly 2023.
 - template: viral_podcast
-  photo: s06-basalt.png
+  photo: s06-basalt.jpg
   font_style: documentary-clean
   motion: static
   shot:
@@ -585,7 +585,7 @@ slides:
   cine_tease_pos: top-right-low
   retention: re-hook
 - template: viral_podcast
-  photo: s06-basalt.png
+  photo: s06-basalt.jpg
   font_style: documentary-clean
   motion: static
   shot:
@@ -601,7 +601,7 @@ slides:
   chapter_title: PART 1 · THE FIRST EXPLORER
   source: Khaled, JEA 2026; Al-Ahram Weekly 2023.
 - template: viral_podcast
-  photo: s06-basalt.png
+  photo: s06-basalt.jpg
   font_style: documentary-clean
   motion: static
   shot:
@@ -622,7 +622,7 @@ slides:
     hold: 1.2
   retention: re-hook
 - template: viral_podcast
-  photo: s06-basalt.png
+  photo: s06-basalt.jpg
   font_style: documentary-clean
   motion: static
   shot:
@@ -638,7 +638,7 @@ slides:
   chapter_title: PART 1 · THE FIRST EXPLORER
   source: Khaled, JEA 2026; Al-Ahram Weekly 2023.
 - template: viral_podcast
-  photo: s06-basalt.png
+  photo: s06-basalt.jpg
   font_style: documentary-clean
   motion: static
   shot:
@@ -654,7 +654,7 @@ slides:
   chapter_title: PART 1 · THE FIRST EXPLORER
   source: Khaled, JEA 2026; Al-Ahram Weekly 2023.
 - template: viral_podcast
-  photo: s06-basalt.png
+  photo: s06-basalt.jpg
   font_style: documentary-clean
   motion: static
   shot:
@@ -670,7 +670,7 @@ slides:
   chapter_title: PART 1 · THE FIRST EXPLORER
   source: Khaled, JEA 2026; Al-Ahram Weekly 2023.
 - template: viral_podcast
-  photo: s07-tunnel.png
+  photo: s07-tunnel.jpg
   visual_look: pure-cinema
   font_style: documentary-clean
   motion: static
@@ -696,7 +696,7 @@ slides:
     text: '1907'
     hold: 0.6
 - template: zoom_to_detail
-  image: s07-tunnel.png
+  image: s07-tunnel.jpg
   focus:
     x: 50
     y: 58
@@ -715,7 +715,7 @@ slides:
   chapter_title: PART 1 · THE FIRST EXPLORER
   source: Khaled, JEA 2026; Al-Ahram Weekly 2023.
 - template: viral_podcast
-  photo: s07-tunnel.png
+  photo: s07-tunnel.jpg
   font_style: documentary-clean
   motion: static
   shot:
@@ -734,7 +734,7 @@ slides:
   chapter_title: PART 1 · THE FIRST EXPLORER
   source: Khaled, JEA 2026; Al-Ahram Weekly 2023.
 - template: viral_podcast
-  photo: s07-tunnel.png
+  photo: s07-tunnel.jpg
   font_style: documentary-clean
   motion: static
   shot:
@@ -753,7 +753,7 @@ slides:
     word: Perring's
     text: SUBSCRIBE
 - template: viral_podcast
-  photo: s07-tunnel.png
+  photo: s07-tunnel.jpg
   font_style: documentary-clean
   motion: static
   shot:
@@ -769,7 +769,7 @@ slides:
   chapter_title: PART 1 · THE FIRST EXPLORER
   source: Khaled, JEA 2026; Al-Ahram Weekly 2023.
 - template: viral_podcast
-  photo: s07-tunnel.png
+  photo: s07-tunnel.jpg
   font_style: documentary-clean
   motion: static
   shot:
@@ -789,7 +789,7 @@ slides:
     text: BECOMES
     hold: 0.6
 - template: viral_podcast
-  photo: s07-tunnel.png
+  photo: s07-tunnel.jpg
   font_style: documentary-clean
   motion: static
   shot:
@@ -805,7 +805,7 @@ slides:
   chapter_title: PART 1 · THE FIRST EXPLORER
   source: Khaled, JEA 2026; Al-Ahram Weekly 2023.
 - template: viral_podcast
-  photo: s07-tunnel.png
+  photo: s07-tunnel.jpg
   font_style: documentary-clean
   motion: static
   shot:
@@ -821,7 +821,7 @@ slides:
   chapter_title: PART 1 · THE FIRST EXPLORER
   source: Khaled, JEA 2026; Al-Ahram Weekly 2023.
 - template: viral_podcast
-  photo: s07-tunnel.png
+  photo: s07-tunnel.jpg
   font_style: documentary-clean
   motion: static
   shot:
@@ -850,7 +850,7 @@ slides:
   - type: whoosh-silk
     t: 0
     label: fly into the chapter
-  image: s09-beam.png
+  image: s09-beam.jpg
   say: In 2019 a new Egyptian-German team arrived, led by Egyptian archaeologist Mohamed Ismail Khaled of Germany's University of Würzburg.
   duration: 8.1
   act: 3
@@ -860,14 +860,14 @@ slides:
   eyebrow: PART 2
   text: '*2019*. A new team starts by keeping the pyramid'
   align: start
-  bg_image: s09-beam.png
+  bg_image: s09-beam.jpg
   say: Their first job wasn't treasure hunting. It was stopping the pyramid from collapsing on the people inside it.
   duration: 7.7
   act: 3
   chapter_title: PART 2 · BEHIND THE WALL
   source: Euronews; Ahram Online 11 Dec 2026.
 - template: viral_podcast
-  photo: s09-beam.png
+  photo: s09-beam.jpg
   visual_look: pure-cinema
   font_style: documentary-clean
   motion: static
@@ -901,7 +901,7 @@ slides:
   - text: A hanging beam · About *9* m long and 80 tonnes. Held up…
     tone: todo
     at: not
-  image: s09-beam.png
+  image: s09-beam.jpg
   cine_transition: dim
   say: Marks left by the ancient builders showed this room was not a tomb.
   duration: 5.7
@@ -909,7 +909,7 @@ slides:
   chapter_title: PART 2 · BEHIND THE WALL
   source: Khaled, JEA 2026; Euronews; Al-Ahram Weekly 2023.
 - template: viral_podcast
-  photo: s09-beam.png
+  photo: s09-beam.jpg
   font_style: documentary-clean
   motion: static
   shot:
@@ -932,7 +932,7 @@ slides:
   color: accent
   eyebrow: THEY DUG UNDER A HANGING 80 TONNE STONE
   caption: They dug under a hanging *80* tonne stone
-  image: s09-beam.png
+  image: s09-beam.jpg
   motion: zoom-out
   preset: kinetic-stat
   sfx:
@@ -945,7 +945,7 @@ slides:
   chapter_title: PART 2 · BEHIND THE WALL
   source: Khaled, JEA 2026; Euronews; Al-Ahram Weekly 2023.
 - template: viral_podcast
-  photo: s09-beam.png
+  photo: s09-beam.jpg
   font_style: documentary-clean
   motion: static
   shot:
@@ -967,7 +967,7 @@ slides:
   cine_tease_pos: top-right-low
   retention: re-hook
 - template: viral_podcast
-  photo: s09-beam.png
+  photo: s09-beam.jpg
   font_style: documentary-clean
   motion: static
   shot:
@@ -983,7 +983,7 @@ slides:
   chapter_title: PART 2 · BEHIND THE WALL
   source: Khaled, JEA 2026; Euronews; Al-Ahram Weekly 2023.
 - template: viral_podcast
-  photo: s09-beam.png
+  photo: s09-beam.jpg
   font_style: documentary-clean
   motion: static
   shot:
@@ -999,7 +999,7 @@ slides:
   chapter_title: PART 2 · BEHIND THE WALL
   source: Khaled, JEA 2026; Euronews; Al-Ahram Weekly 2023.
 - template: viral_podcast
-  photo: s09-beam.png
+  photo: s09-beam.jpg
   font_style: documentary-clean
   motion: static
   shot:
@@ -1019,7 +1019,7 @@ slides:
     text: '80'
     hold: 0.6
 - template: viral_podcast
-  photo: s09-beam.png
+  photo: s09-beam.jpg
   font_style: documentary-clean
   motion: static
   shot:
@@ -1035,7 +1035,7 @@ slides:
   chapter_title: PART 2 · BEHIND THE WALL
   source: Khaled, JEA 2026; Euronews; Al-Ahram Weekly 2023.
 - template: viral_podcast
-  photo: s10-chamber.png
+  photo: s10-chamber.jpg
   visual_look: noir-doc
   font_style: documentary-clean
   motion: static
@@ -1058,7 +1058,7 @@ slides:
   chapter_title: PART 2 · BEHIND THE WALL
   source: Khaled, JEA 2026; Ahram Online 11 Dec 2026.
 - template: zoom_to_detail
-  image: s10-chamber.png
+  image: s10-chamber.jpg
   focus:
     x: 62
     y: 58
@@ -1077,7 +1077,7 @@ slides:
   chapter_title: PART 2 · BEHIND THE WALL
   source: Khaled, JEA 2026; Ahram Online 11 Dec 2026.
 - template: viral_podcast
-  photo: s10-chamber.png
+  photo: s10-chamber.jpg
   font_style: documentary-clean
   motion: static
   shot:
@@ -1105,14 +1105,14 @@ slides:
   - label: 32 m²
     text: Floor — Largest confirmed royal burial room of its pyramid age
   preset: spotlight-cards
-  image: s10-chamber.png
+  image: s10-chamber.jpg
   say: 'It''s big: about 8.85 metres long and 3.65 metres wide, around 32 square metres.'
   duration: 6.1
   act: 3
   chapter_title: PART 2 · BEHIND THE WALL
   source: Khaled, JEA 2026; Euronews.
 - template: viral_podcast
-  photo: s10-chamber.png
+  photo: s10-chamber.jpg
   visual_look: pure-cinema
   font_style: documentary-clean
   motion: static
@@ -1132,7 +1132,7 @@ slides:
   chapter_title: PART 2 · BEHIND THE WALL
   source: Khaled, JEA 2026; Euronews.
 - template: viral_podcast
-  photo: s10-chamber.png
+  photo: s10-chamber.jpg
   visual_look: pure-cinema
   font_style: documentary-clean
   motion: static
@@ -1152,7 +1152,7 @@ slides:
   chapter_title: PART 2 · BEHIND THE WALL
   source: Khaled, JEA 2026; Euronews.
 - template: viral_podcast
-  photo: s10-chamber.png
+  photo: s10-chamber.jpg
   visual_look: noir-doc
   font_style: documentary-clean
   motion: static
@@ -1185,7 +1185,7 @@ slides:
   - type: whoosh-silk
     t: 0
     label: fly into the chapter
-  image: s13-coffin.png
+  image: s13-coffin.jpg
   say: But this was no untouched tomb. It was a crime scene. (pause)
   duration: 6.1
   act: 4
@@ -1193,15 +1193,15 @@ slides:
 - template: montage
   eyebrow: The crime scene
   panels:
-  - photo: s13-coffin.png
+  - photo: s13-coffin.jpg
     kicker: Smashed coffin
     text: Broken and *tipped* over
     at: Smashed
-  - photo: s13-rope.png
+  - photo: s13-rope.jpg
     kicker: Old rope
     text: Under the lid. Still to be *dated*
     at: smashed
-  - photo: s13-hole.png
+  - photo: s13-hole.jpg
     kicker: A hole
     text: Dug where the *coffin* stood
     at: tipped
@@ -1216,7 +1216,7 @@ slides:
   chapter_title: PART 3 · SOMEONE GOT HERE FIRST
   source: Khaled, JEA 2026; Euronews.
 - template: viral_podcast
-  photo: s13-rope.png
+  photo: s13-rope.jpg
   visual_look: pure-cinema
   font_style: documentary-clean
   motion: static
@@ -1238,7 +1238,7 @@ slides:
   chapter_title: PART 3 · SOMEONE GOT HERE FIRST
   source: Khaled, JEA 2026; Euronews.
 - template: viral_podcast
-  photo: s13-hole.png
+  photo: s13-hole.jpg
   visual_look: pure-cinema
   font_style: documentary-clean
   motion: static
@@ -1260,7 +1260,7 @@ slides:
   chapter_title: PART 3 · SOMEONE GOT HERE FIRST
   source: Khaled, JEA 2026; Euronews.
 - template: viral_podcast
-  photo: s13-coffin.png
+  photo: s13-coffin.jpg
   visual_look: noir-doc
   font_style: documentary-clean
   motion: static
@@ -1282,7 +1282,7 @@ slides:
   chapter_title: PART 3 · SOMEONE GOT HERE FIRST
   source: Khaled, JEA 2026; Euronews.
 - template: viral_podcast
-  photo: s13-rope.png
+  photo: s13-rope.jpg
   visual_look: pure-cinema
   font_style: documentary-clean
   motion: static
@@ -1304,7 +1304,7 @@ slides:
   chapter_title: PART 3 · SOMEONE GOT HERE FIRST
   source: Khaled, JEA 2026; Euronews.
 - template: viral_podcast
-  photo: s13-hole.png
+  photo: s13-hole.jpg
   visual_look: pure-cinema
   font_style: documentary-clean
   motion: static
@@ -1329,7 +1329,7 @@ slides:
   cine_tease_pos: top-right-low
   retention: re-hook
 - template: viral_podcast
-  photo: s14-moved.png
+  photo: s14-moved.jpg
   visual_look: noir-doc
   font_style: documentary-clean
   motion: static
@@ -1355,7 +1355,7 @@ slides:
   color: accent
   eyebrow: WHY EVERYONE WAS FOOLED
   caption: '*Robbers* broke the coffin. Pieces ended up in the room next door'
-  image: s14-moved.png
+  image: s14-moved.jpg
   motion: zoom-out
   preset: kinetic-stat
   sfx:
@@ -1368,7 +1368,7 @@ slides:
   chapter_title: PART 3 · SOMEONE GOT HERE FIRST
   source: Euronews; Khaled, JEA 2026.
 - template: viral_podcast
-  photo: s14-moved.png
+  photo: s14-moved.jpg
   font_style: documentary-clean
   motion: static
   shot:
@@ -1387,7 +1387,7 @@ slides:
   chapter_title: PART 3 · SOMEONE GOT HERE FIRST
   source: Euronews; Khaled, JEA 2026.
 - template: viral_podcast
-  photo: s14-moved.png
+  photo: s14-moved.jpg
   font_style: documentary-clean
   motion: static
   shot:
@@ -1422,14 +1422,14 @@ slides:
   - type: pop
     t: 0.4
     label: items tick in
-  image: s14-moved.png
+  image: s14-moved.jpg
   say: 'Let''s put the whole story in order. 1837: Perring calls the middle room the tomb.'
   duration: 6.5
   act: 4
   chapter_title: PART 3 · SOMEONE GOT HERE FIRST
   source: Khaled, JEA 2026 (published online 30 Nov 2026); Euronews (announcement Friday 11 Dec 2026); Al-Ahram Weekly…
 - template: viral_podcast
-  photo: s13-coffin.png
+  photo: s13-coffin.jpg
   visual_look: pure-cinema
   font_style: documentary-clean
   motion: static
@@ -1453,7 +1453,7 @@ slides:
     text: '1907'
     hold: 0.6
 - template: viral_podcast
-  photo: s03-ships.png
+  photo: s03-ships.jpg
   visual_look: pure-cinema
   font_style: documentary-clean
   motion: static
@@ -1478,7 +1478,7 @@ slides:
   align: start
   cine_transition: mask
   cine_letterbox: true
-  bg_image: s14-moved.png
+  bg_image: s14-moved.jpg
   say: So what's the big idea here? Evidence can travel. A clue tells you where something ended up, not always where it started.
   duration: 9.3
   act: 4
@@ -1488,7 +1488,7 @@ slides:
   cine_tease_pos: bottom-right
   retention: re-hook
 - template: viral_podcast
-  photo: s14-moved.png
+  photo: s14-moved.jpg
   visual_look: noir-doc
   font_style: documentary-clean
   motion: static
@@ -1508,7 +1508,7 @@ slides:
   chapter_title: PART 3 · SOMEONE GOT HERE FIRST
   source: Euronews; Anadolu 11 Dec 2026.
 - template: viral_podcast
-  photo: s14-moved.png
+  photo: s14-moved.jpg
   visual_look: pure-cinema
   font_style: documentary-clean
   motion: static
@@ -1528,7 +1528,7 @@ slides:
   chapter_title: PART 3 · SOMEONE GOT HERE FIRST
   source: Euronews; Anadolu 11 Dec 2026.
 - template: viral_podcast
-  photo: s14-moved.png
+  photo: s14-moved.jpg
   visual_look: pure-cinema
   font_style: documentary-clean
   motion: static
@@ -1567,7 +1567,7 @@ slides:
   - type: success-chord
     t: 0.3
     label: end card
-  image: s14-moved.png
+  image: s14-moved.jpg
   say: 'And tell me in the comments: who do you think robbed the king?'
   duration: 5.7
   act: 4
@@ -1594,23 +1594,23 @@ slides:
 
 ## 5. IMAGES
 ```images
-img/s02-pyramid.png | Wide cinematic painting of a weathered, crumbling stepped pyramid of rubble in the desert at dusk, a distant hazy city skyline on the horizon, deep orange and charcoal sky, lots of empty sky on the left for text, no people, no text
-img/s03-ships.png | Painterly reconstruction of ancient Egyptian wooden sailing ships with large square sails on a calm sea at golden hour, carrying potted myrrh trees, no recognisable people, figures tiny and in silhouette, warm cinematic light, no text
-img/s05-perring.png | Moody painting of a narrow, rubble-choked stone tunnel inside a pyramid, propped up with rough palm tree trunks as supports, a single oil lantern glowing on the floor, small falling dust, an unidentifiable 19th-century figure seen only from behind in deep shadow, warm orange light, no faces, no text
-img/s06-basalt.png | Tall close-up painting of jagged pieces of polished black basalt stone half-buried in pale limestone rubble, lit by a warm torch from one side, dramatic shadows, no people, no text
-img/s07-tunnel.png | Painting of a small, low dark opening at the base of a massive ancient stone wall, half-blocked by rubble, a faint chalk-like letter C scratched beside it, cool shadow with one warm rim of light, no people, no other text
-img/s09-beam.png | Dramatic painting inside a ruined pyramid chamber: a gigantic cracked limestone beam hanging at an angle overhead, held up by a newly built tall stone support wall and steel props, piles of rubble, warm work lights, tiny anonymous figures in hard hats seen from far away, no faces, no text
-img/s10-chamber.png | Wide cinematic reconstruction painting of a long rectangular burial chamber of fine white limestone with a gabled stone ceiling, seen from its doorway, deep shadows, warm torchlight from the left, broken black stone pieces on the floor at the far end, empty foreground space, no people, no text
-img/s13-coffin.png | Painting of a massive black basalt stone coffin box broken and tipped on its side among limestone rubble, torchlight, dark tomb, no people, no text
-img/s13-rope.png | Close-up painting of frayed ancient rope fibres lying under the edge of a heavy black stone slab on a dusty limestone floor, warm low light, no people, no text
-img/s13-hole.png | Painting of a jagged hole broken into a pale limestone floor with small black stone fragments inside it, chisel marks on nearby stone, torchlight from above, dark surroundings, no people, no text
-img/s14-moved.png | Symbolic cutaway illustration of two adjoining stone rooms inside a pyramid, seen from above at an angle, a faint trail of small black stone pieces leading from the far room through a doorway into the nearer room, warm torchlight, dark cinematic palette, no people, no text or labels
+img/s02-pyramid.jpg | Wide cinematic painting of a weathered, crumbling stepped pyramid of rubble in the desert at dusk, a distant hazy city skyline on the horizon, deep orange and charcoal sky, lots of empty sky on the left for text, no people, no text
+img/s03-ships.jpg | Painterly reconstruction of ancient Egyptian wooden sailing ships with large square sails on a calm sea at golden hour, carrying potted myrrh trees, no recognisable people, figures tiny and in silhouette, warm cinematic light, no text
+img/s05-perring.jpg | Moody painting of a narrow, rubble-choked stone tunnel inside a pyramid, propped up with rough palm tree trunks as supports, a single oil lantern glowing on the floor, small falling dust, an unidentifiable 19th-century figure seen only from behind in deep shadow, warm orange light, no faces, no text
+img/s06-basalt.jpg | Tall close-up painting of jagged pieces of polished black basalt stone half-buried in pale limestone rubble, lit by a warm torch from one side, dramatic shadows, no people, no text
+img/s07-tunnel.jpg | Painting of a small, low dark opening at the base of a massive ancient stone wall, half-blocked by rubble, a faint chalk-like letter C scratched beside it, cool shadow with one warm rim of light, no people, no other text
+img/s09-beam.jpg | Dramatic painting inside a ruined pyramid chamber: a gigantic cracked limestone beam hanging at an angle overhead, held up by a newly built tall stone support wall and steel props, piles of rubble, warm work lights, tiny anonymous figures in hard hats seen from far away, no faces, no text
+img/s10-chamber.jpg | Wide cinematic reconstruction painting of a long rectangular burial chamber of fine white limestone with a gabled stone ceiling, seen from its doorway, deep shadows, warm torchlight from the left, broken black stone pieces on the floor at the far end, empty foreground space, no people, no text
+img/s13-coffin.jpg | Painting of a massive black basalt stone coffin box broken and tipped on its side among limestone rubble, torchlight, dark tomb, no people, no text
+img/s13-rope.jpg | Close-up painting of frayed ancient rope fibres lying under the edge of a heavy black stone slab on a dusty limestone floor, warm low light, no people, no text
+img/s13-hole.jpg | Painting of a jagged hole broken into a pale limestone floor with small black stone fragments inside it, chisel marks on nearby stone, torchlight from above, dark surroundings, no people, no text
+img/s14-moved.jpg | Symbolic cutaway illustration of two adjoining stone rooms inside a pyramid, seen from above at an angle, a faint trail of small black stone pieces leading from the far room through a doorway into the nearer room, warm torchlight, dark cinematic palette, no people, no text or labels
 ```
 
 ## 6. THUMBNAIL
 - CONCEPT: Torchlight spills through a narrow doorway cut in a wall of huge, cracked pyramid stones. Beyond it, a smashed black stone coffin lies tipped on its side under a giant stone beam that hangs at an angle overhead. Dark, warm, cinematic. The text sits large on the left in heavy white letters with "FIRST" in orange. The title promises a secret room; the thumbnail adds the twist (someone was already inside), so the two raise one question together instead of repeating each other.
 - TEXT: SOMEONE GOT HERE FIRST
-- FILE: img/thumbnail.png (1280×720, final)
+- FILE: img/thumbnail.jpg (1280×720, final)
 ```thumbnail
 Torchlight spills through a narrow doorway cut in a wall of huge, cracked pyramid stones. Beyond it, a smashed black stone coffin lies tipped on its side under a giant stone beam that hangs at an angle overhead. Dark, warm, cinematic. The text sits large on the left in heavy white letters with "FIRST" in orange. The title promises a secret room; the thumbnail adds the twist (someone was already inside), so the two raise one question together instead of repeating each other.
 ```

@@ -26,16 +26,16 @@ presenter: hidden
 chapters:
 - title: CHRISTMAS WAS ILLEGAL
   short: The hook
-  image: s02-crime.png
+  image: s02-crime.jpg
 - title: PART 1 · ENGLAND CANCELS CHRISTMAS
   short: England cancels Christmas
-  image: s04-ordinance.png
+  image: s04-ordinance.jpg
 - title: PART 2 · COMMUNISTS RENAME CHRISTMAS
   short: Communists rename Christmas
-  image: s10-soviet.png
+  image: s10-soviet.jpg
 - title: PART 3 · BANS IN OUR LIFETIME
   short: Bans in our lifetime
-  image: s15-brunei.png
+  image: s15-brunei.jpg
 podcast:
   show: English Convey
   host: Dariush Khosrowan
@@ -50,9 +50,9 @@ youtube:
     A: The Countries That Banned Christmas (And Lost)
     B: null
   thumbnail:
-    file: img/thumbnail.png
+    file: img/thumbnail.jpg
     text: CHRISTMAS WAS ILLEGAL
-    concept: 'a glowing Christmas tree wrapped in heavy iron chains with a padlock, on a near-black background, with big white text on the left. File: `thumbnail.png` (1280×720).'
+    concept: 'a glowing Christmas tree wrapped in heavy iron chains with a padlock, on a near-black background, with big white text on the left. File: `thumbnail.jpg` (1280×720).'
   hook_15s: Imagine it is Christmas morning. You light a fire, you cook a big dinner, you stay home from work. And then there is a knock at the door, because what you just did is against the law. This really happened, in more than one country, and in a few places something like it still happens today.
   description: 'From Puritan England and colonial Boston to Stalin''s Soviet Union, Castro''s Cuba, North Korea and the 2015 bans in Brunei, Somalia and Tajikistan, this is the story of every government that tried to ban Christmas, and why none of them could make it stick.
 
@@ -164,7 +164,7 @@ sources:
 - https://www.voanews.com/a/somali-minister-no-ban-christmas-new-years-parties/3117617.html
 slides:
 - template: viral_podcast
-  photo: s02-crime.png
+  photo: s02-crime.jpg
   visual_look: noir-doc
   font_style: cinema-impact
   motion: static
@@ -191,7 +191,7 @@ slides:
   chapter_title: CHRISTMAS WAS ILLEGAL
   source: Illustration (AI-generated)
 - template: viral_podcast
-  photo: s02-crime.png
+  photo: s02-crime.jpg
   font_style: cinema-impact
   motion: static
   shot:
@@ -211,7 +211,7 @@ slides:
   chapter_title: CHRISTMAS WAS ILLEGAL
   source: Illustration (AI-generated)
 - template: viral_podcast
-  photo: s02-crime.png
+  photo: s02-crime.jpg
   font_style: cinema-impact
   motion: static
   shot:
@@ -234,7 +234,7 @@ slides:
   eyebrow: A history of the war on Christmas
   title: '*Christmas* Was Illegal'
   subtitle: The countries that banned Christmas and why every ban failed
-  image: s02-crime.png
+  image: s02-crime.jpg
   align: bottom
   retention: payoff-promise
   sfx:
@@ -261,7 +261,7 @@ slides:
   chapter_title: CHRISTMAS WAS ILLEGAL
   caption_at: for
 - template: zoom_to_detail
-  image: s02-crime.png
+  image: s02-crime.jpg
   focus:
     x: 50
     y: 40
@@ -280,7 +280,7 @@ slides:
   chapter_title: CHRISTMAS WAS ILLEGAL
   source: Mass.gov Trial Court Law Libraries
 - template: viral_podcast
-  photo: s02-crime.png
+  photo: s02-crime.jpg
   font_style: cinema-impact
   motion: static
   shot:
@@ -304,7 +304,7 @@ slides:
     hold: 1.2
   retention: re-hook
 - template: viral_podcast
-  photo: s02-crime.png
+  photo: s02-crime.jpg
   font_style: cinema-impact
   motion: static
   shot:
@@ -320,7 +320,7 @@ slides:
   chapter_title: CHRISTMAS WAS ILLEGAL
   source: Mass.gov Trial Court Law Libraries
 - template: viral_podcast
-  photo: s02-crime.png
+  photo: s02-crime.jpg
   font_style: cinema-impact
   motion: static
   shot:
@@ -346,7 +346,7 @@ slides:
   - type: whoosh-silk
     t: 0
     label: fly into the chapter
-  image: s04-ordinance.png
+  image: s04-ordinance.jpg
   say: 'Part one: England. And quick myth-buster before we start. People love to say Oliver Cromwell banned Christmas.'
   duration: 7.3
   act: 2
@@ -356,14 +356,14 @@ slides:
   eyebrow: PART 1
   text: A Puritan *Parliament* decided the feast was sinful and
   align: start
-  bg_image: s04-ordinance.png
+  bg_image: s04-ordinance.jpg
   say: He supported it, but historians say the ban came from Parliament as a whole, not from Cromwell personally.
   duration: 7.7
   act: 2
   chapter_title: PART 1 · ENGLAND CANCELS CHRISTMAS
   source: Oliver Cromwell Association, HistoryExtra
 - template: viral_podcast
-  photo: s04-ordinance.png
+  photo: s04-ordinance.jpg
   visual_look: warm-essay
   font_style: cinema-impact
   motion: static
@@ -389,7 +389,7 @@ slides:
   color: danger
   eyebrow: THE 1647 ORDINANCE
   caption: '*Christmas*, Easter and Whitsun were no longer to be observed as…'
-  image: s04-ordinance.png
+  image: s04-ordinance.jpg
   motion: zoom-out
   preset: slam-count
   sfx:
@@ -401,7 +401,7 @@ slides:
   chapter_title: PART 1 · ENGLAND CANCELS CHRISTMAS
   source: History of Parliament, IALS
 - template: viral_podcast
-  photo: s04-ordinance.png
+  photo: s04-ordinance.jpg
   font_style: cinema-impact
   motion: static
   shot:
@@ -420,7 +420,7 @@ slides:
   chapter_title: PART 1 · ENGLAND CANCELS CHRISTMAS
   source: History of Parliament, IALS
 - template: viral_podcast
-  photo: s04-ordinance.png
+  photo: s04-ordinance.jpg
   font_style: cinema-impact
   motion: static
   shot:
@@ -440,7 +440,7 @@ slides:
     text: '1644'
     hold: 0.6
 - template: viral_podcast
-  photo: s04-ordinance.png
+  photo: s04-ordinance.jpg
   font_style: cinema-impact
   motion: static
   shot:
@@ -459,7 +459,7 @@ slides:
   cine_tease_pos: top-right-low
   retention: re-hook
 - template: viral_podcast
-  photo: s04-ordinance.png
+  photo: s04-ordinance.jpg
   font_style: cinema-impact
   motion: static
   shot:
@@ -475,7 +475,7 @@ slides:
   chapter_title: PART 1 · ENGLAND CANCELS CHRISTMAS
   source: History of Parliament, IALS
 - template: viral_podcast
-  photo: s05-riot.png
+  photo: s05-riot.jpg
   visual_look: noir-doc
   font_style: cinema-impact
   motion: static
@@ -513,7 +513,7 @@ slides:
   - text: Norwich · Unrest in *1648* ended in a deadly…
     tone: todo
     at: going
-  image: s05-riot.png
+  image: s05-riot.jpg
   cine_transition: glitch
   say: A shopkeeper who closed for the holiday was going to be punished.
   duration: 5.3
@@ -521,7 +521,7 @@ slides:
   chapter_title: PART 1 · ENGLAND CANCELS CHRISTMAS
   source: National Geographic, IALS (Ipswich); NTU explainer, 2 Dec 2026
 - template: viral_podcast
-  photo: s05-riot.png
+  photo: s05-riot.jpg
   font_style: cinema-impact
   motion: static
   shot:
@@ -540,7 +540,7 @@ slides:
   chapter_title: PART 1 · ENGLAND CANCELS CHRISTMAS
   source: National Geographic, IALS (Ipswich); NTU explainer, 2 Dec 2026
 - template: viral_podcast
-  photo: s05-riot.png
+  photo: s05-riot.jpg
   font_style: cinema-impact
   motion: static
   shot:
@@ -560,7 +560,7 @@ slides:
   color: danger
   eyebrow: THE TOWN THAT RIOTED FOR CHRISTMAS
   caption: The town that rioted for *Christmas*
-  image: s05-riot.png
+  image: s05-riot.jpg
   motion: zoom-out
   preset: slam-count
   sfx:
@@ -576,7 +576,7 @@ slides:
   cine_tease_pos: top-right-low
   retention: re-hook
 - template: viral_podcast
-  photo: s05-riot.png
+  photo: s05-riot.jpg
   font_style: cinema-impact
   motion: static
   shot:
@@ -600,7 +600,7 @@ slides:
   accent_line: '1660: Charles II returns and the anti-Christmas laws are'
   cine_camera: push-in
   background:
-    image: s05-riot.png
+    image: s05-riot.jpg
     dim: 0.6
   cine_transition: whip
   cine_letterbox: true
@@ -610,7 +610,7 @@ slides:
   chapter_title: PART 1 · ENGLAND CANCELS CHRISTMAS
   source: University of Portsmouth, HistoryExtra (link above)
 - template: viral_podcast
-  photo: s05-riot.png
+  photo: s05-riot.jpg
   visual_look: noir-doc
   font_style: cinema-impact
   motion: static
@@ -634,7 +634,7 @@ slides:
     text: '1652'
     hold: 0.6
 - template: viral_podcast
-  photo: s05-riot.png
+  photo: s05-riot.jpg
   visual_look: warm-essay
   font_style: cinema-impact
   motion: static
@@ -654,7 +654,7 @@ slides:
   chapter_title: PART 1 · ENGLAND CANCELS CHRISTMAS
   source: University of Portsmouth, HistoryExtra (link above)
 - template: viral_podcast
-  photo: s07-boston.png
+  photo: s07-boston.jpg
   visual_look: noir-doc
   font_style: cinema-impact
   motion: static
@@ -680,7 +680,7 @@ slides:
     text: '1659'
     hold: 0.6
 - template: zoom_to_detail
-  image: s07-boston.png
+  image: s07-boston.jpg
   focus:
     x: 62
     y: 40
@@ -699,7 +699,7 @@ slides:
   chapter_title: PART 1 · ENGLAND CANCELS CHRISTMAS
   source: HISTORY.com, New England Historical Society
 - template: viral_podcast
-  photo: s07-boston.png
+  photo: s07-boston.jpg
   font_style: cinema-impact
   motion: static
   shot:
@@ -718,7 +718,7 @@ slides:
   chapter_title: PART 1 · ENGLAND CANCELS CHRISTMAS
   source: HISTORY.com, New England Historical Society
 - template: viral_podcast
-  photo: s07-boston.png
+  photo: s07-boston.jpg
   font_style: cinema-impact
   motion: static
   shot:
@@ -738,7 +738,7 @@ slides:
     text: '1681'
     hold: 0.6
 - template: viral_podcast
-  photo: s07-boston.png
+  photo: s07-boston.jpg
   font_style: cinema-impact
   motion: static
   shot:
@@ -754,7 +754,7 @@ slides:
   chapter_title: PART 1 · ENGLAND CANCELS CHRISTMAS
   source: HISTORY.com, New England Historical Society
 - template: viral_podcast
-  photo: s08-scotland.png
+  photo: s08-scotland.jpg
   visual_look: noir-doc
   font_style: cinema-impact
   motion: static
@@ -789,7 +789,7 @@ slides:
   - text: 1958 · *Christmas* Day finally becomes a public…
     tone: todo
     at: thereof
-  image: s08-scotland.png
+  image: s08-scotland.jpg
   cine_transition: whip
   say: In 1640 the Scottish Parliament abolished, in its words, the 'Yule vacation and all observation thereof in time coming'.
   duration: 8.1
@@ -797,7 +797,7 @@ slides:
   chapter_title: PART 1 · ENGLAND CANCELS CHRISTMAS
   source: National Records of Scotland, Historic Environment Scotland
 - template: viral_podcast
-  photo: s08-scotland.png
+  photo: s08-scotland.jpg
   font_style: cinema-impact
   motion: static
   shot:
@@ -819,7 +819,7 @@ slides:
     word: church
     text: SUBSCRIBE
 - template: viral_podcast
-  photo: s08-scotland.png
+  photo: s08-scotland.jpg
   font_style: cinema-impact
   motion: static
   shot:
@@ -839,7 +839,7 @@ slides:
   color: danger
   eyebrow: SCOTLAND WAITS UNTIL 1958
   caption: Scotland waits until *1958*
-  image: s08-scotland.png
+  image: s08-scotland.jpg
   motion: zoom-out
   preset: slam-count
   sfx:
@@ -851,7 +851,7 @@ slides:
   chapter_title: PART 1 · ENGLAND CANCELS CHRISTMAS
   source: National Records of Scotland, Historic Environment Scotland
 - template: viral_podcast
-  photo: s08-scotland.png
+  photo: s08-scotland.jpg
   font_style: cinema-impact
   motion: static
   shot:
@@ -883,7 +883,7 @@ slides:
   - type: whoosh-silk
     t: 0
     label: fly into the chapter
-  image: s10-soviet.png
+  image: s10-soviet.jpg
   say: Part two. The Puritans banned Christmas because they thought it wasn't religious enough.
   duration: 5.7
   act: 3
@@ -892,13 +892,13 @@ slides:
   eyebrow: PART 2
   text: In the *twentieth* century the bans came from atheist
   align: start
-  bg_image: s10-soviet.png
+  bg_image: s10-soviet.jpg
   say: Three hundred years later, a new kind of government banned it because it was too religious.
   duration: 6.9
   act: 3
   chapter_title: PART 2 · COMMUNISTS RENAME CHRISTMAS
 - template: viral_podcast
-  photo: s10-soviet.png
+  photo: s10-soviet.jpg
   visual_look: warm-essay
   font_style: cinema-impact
   motion: static
@@ -924,7 +924,7 @@ slides:
   color: danger
   eyebrow: MOSCOW OUTLAWS THE TREE
   caption: By *1929* Christmas was a working day and selling fir trees was…
-  image: s10-soviet.png
+  image: s10-soviet.jpg
   motion: zoom-out
   preset: slam-count
   sfx:
@@ -937,7 +937,7 @@ slides:
   chapter_title: PART 2 · COMMUNISTS RENAME CHRISTMAS
   source: TASS, Wikipedia, Ded Moroz, Spanish Ministry of Culture archive
 - template: viral_podcast
-  photo: s10-soviet.png
+  photo: s10-soviet.jpg
   font_style: cinema-impact
   motion: static
   shot:
@@ -960,7 +960,7 @@ slides:
     text: '1928'
     hold: 0.6
 - template: viral_podcast
-  photo: s10-soviet.png
+  photo: s10-soviet.jpg
   font_style: cinema-impact
   motion: static
   shot:
@@ -976,7 +976,7 @@ slides:
   chapter_title: PART 2 · COMMUNISTS RENAME CHRISTMAS
   source: TASS, Wikipedia, Ded Moroz, Spanish Ministry of Culture archive
 - template: viral_podcast
-  photo: s10-soviet.png
+  photo: s10-soviet.jpg
   font_style: cinema-impact
   motion: static
   shot:
@@ -992,7 +992,7 @@ slides:
   chapter_title: PART 2 · COMMUNISTS RENAME CHRISTMAS
   source: TASS, Wikipedia, Ded Moroz, Spanish Ministry of Culture archive
 - template: viral_podcast
-  photo: s11-newyear.png
+  photo: s11-newyear.jpg
   visual_look: noir-doc
   font_style: cinema-impact
   motion: static
@@ -1030,7 +1030,7 @@ slides:
   - text: 1947 · January *1* becomes an official day off
     tone: todo
     at: through
-  image: s11-newyear.png
+  image: s11-newyear.jpg
   cine_transition: mask
   say: Before the revolution, he wrote, rich families had their trees, while workers' children watched through the windows.
   duration: 7.3
@@ -1038,7 +1038,7 @@ slides:
   chapter_title: PART 2 · COMMUNISTS RENAME CHRISTMAS
   source: Library of Congress, TASS
 - template: viral_podcast
-  photo: s11-newyear.png
+  photo: s11-newyear.jpg
   font_style: cinema-impact
   motion: static
   shot:
@@ -1060,7 +1060,7 @@ slides:
   cine_tease_pos: top-right-low
   retention: re-hook
 - template: viral_podcast
-  photo: s11-newyear.png
+  photo: s11-newyear.jpg
   font_style: cinema-impact
   motion: static
   shot:
@@ -1081,7 +1081,7 @@ slides:
     hold: 1.2
   retention: re-hook
 - template: viral_podcast
-  photo: s11-newyear.png
+  photo: s11-newyear.jpg
   font_style: cinema-impact
   motion: static
   shot:
@@ -1097,7 +1097,7 @@ slides:
   chapter_title: PART 2 · COMMUNISTS RENAME CHRISTMAS
   source: Library of Congress, TASS
 - template: viral_podcast
-  photo: s11-newyear.png
+  photo: s11-newyear.jpg
   font_style: cinema-impact
   motion: static
   shot:
@@ -1113,7 +1113,7 @@ slides:
   chapter_title: PART 2 · COMMUNISTS RENAME CHRISTMAS
   source: Library of Congress, TASS
 - template: viral_podcast
-  photo: s12-cuba.png
+  photo: s12-cuba.jpg
   visual_look: noir-doc
   font_style: cinema-impact
   motion: static
@@ -1139,7 +1139,7 @@ slides:
     text: '1969'
     hold: 0.6
 - template: zoom_to_detail
-  image: s12-cuba.png
+  image: s12-cuba.jpg
   focus:
     x: 50
     y: 50
@@ -1158,7 +1158,7 @@ slides:
   chapter_title: PART 2 · COMMUNISTS RENAME CHRISTMAS
   source: New York Times, 15 Dec 1997, LA Times, 2 Dec 1998
 - template: viral_podcast
-  photo: s12-cuba.png
+  photo: s12-cuba.jpg
   font_style: cinema-impact
   motion: static
   shot:
@@ -1177,7 +1177,7 @@ slides:
   chapter_title: PART 2 · COMMUNISTS RENAME CHRISTMAS
   source: New York Times, 15 Dec 1997, LA Times, 2 Dec 1998
 - template: viral_podcast
-  photo: s12-cuba.png
+  photo: s12-cuba.jpg
   font_style: cinema-impact
   motion: static
   shot:
@@ -1200,7 +1200,7 @@ slides:
   cine_tease_pos: top-right-low
   retention: re-hook
 - template: viral_podcast
-  photo: s12-cuba.png
+  photo: s12-cuba.jpg
   font_style: cinema-impact
   motion: static
   shot:
@@ -1216,7 +1216,7 @@ slides:
   chapter_title: PART 2 · COMMUNISTS RENAME CHRISTMAS
   source: New York Times, 15 Dec 1997, LA Times, 2 Dec 1998
 - template: viral_podcast
-  photo: s13-korea.png
+  photo: s13-korea.jpg
   visual_look: warm-essay
   font_style: cinema-impact
   motion: static
@@ -1251,7 +1251,7 @@ slides:
   - text: The threat · Pyongyang called it *propaganda* and…
     tone: todo
     at: but
-  image: s13-korea.png
+  image: s13-korea.jpg
   cine_transition: burn
   say: Religion is tightly controlled, and Christians who practise openly risk prison. December 24th is still a special day there, but for different reasons.
   duration: 9.7
@@ -1263,7 +1263,7 @@ slides:
   color: danger
   eyebrow: NORTH KOREA GAVE CHRISTMAS EVE AWAY
   caption: North Korea gave *Christmas* Eve away
-  image: s13-korea.png
+  image: s13-korea.jpg
   motion: zoom-out
   preset: slam-count
   sfx:
@@ -1276,7 +1276,7 @@ slides:
   chapter_title: PART 2 · COMMUNISTS RENAME CHRISTMAS
   source: Yonhap, BBC, CNN
 - template: viral_podcast
-  photo: s13-korea.png
+  photo: s13-korea.jpg
   font_style: cinema-impact
   motion: static
   shot:
@@ -1295,7 +1295,7 @@ slides:
   chapter_title: PART 2 · COMMUNISTS RENAME CHRISTMAS
   source: Yonhap, BBC, CNN
 - template: viral_podcast
-  photo: s13-korea.png
+  photo: s13-korea.jpg
   font_style: cinema-impact
   motion: static
   shot:
@@ -1311,7 +1311,7 @@ slides:
   chapter_title: PART 2 · COMMUNISTS RENAME CHRISTMAS
   source: Yonhap, BBC, CNN
 - template: viral_podcast
-  photo: s13-korea.png
+  photo: s13-korea.jpg
   font_style: cinema-impact
   motion: static
   shot:
@@ -1340,7 +1340,7 @@ slides:
   - type: whoosh-silk
     t: 0
     label: fly into the chapter
-  image: s15-brunei.png
+  image: s15-brunei.jpg
   say: Part three. You might think Christmas bans belong in history books. But just over a decade ago, three countries hit the news in the same week.
   duration: 10.9
   act: 4
@@ -1348,15 +1348,15 @@ slides:
 - template: montage
   eyebrow: One week in 2015
   panels:
-  - photo: s15-brunei.png
+  - photo: s15-brunei.jpg
     kicker: Brunei
     text: No public *celebration*. Up to five years in
     at: Brunei
-  - photo: s15-somalia.png
+  - photo: s15-somalia.jpg
     kicker: Somalia
     text: All *Christmas* and New Year events banned for
     at: the
-  - photo: s15-tajik.png
+  - photo: s15-tajik.jpg
     kicker: Tajikistan
     text: Trees, gifts and *fireworks* banned in schools and
     at: Christmas
@@ -1371,7 +1371,7 @@ slides:
   chapter_title: PART 3 · BANS IN OUR LIFETIME
   source: Guardian, Al Jazeera, Terrible Maps (with AFP/VOA citations)
 - template: viral_podcast
-  photo: s15-somalia.png
+  photo: s15-somalia.jpg
   visual_look: noir-doc
   font_style: cinema-impact
   motion: static
@@ -1393,7 +1393,7 @@ slides:
   chapter_title: PART 3 · BANS IN OUR LIFETIME
   source: Guardian, Al Jazeera, Terrible Maps (with AFP/VOA citations)
 - template: viral_podcast
-  photo: s15-tajik.png
+  photo: s15-tajik.jpg
   visual_look: noir-doc
   font_style: cinema-impact
   motion: static
@@ -1415,7 +1415,7 @@ slides:
   chapter_title: PART 3 · BANS IN OUR LIFETIME
   source: Guardian, Al Jazeera, Terrible Maps (with AFP/VOA citations)
 - template: viral_podcast
-  photo: s15-brunei.png
+  photo: s15-brunei.jpg
   visual_look: warm-essay
   font_style: cinema-impact
   motion: static
@@ -1437,7 +1437,7 @@ slides:
   chapter_title: PART 3 · BANS IN OUR LIFETIME
   source: Guardian, Al Jazeera, Terrible Maps (with AFP/VOA citations)
 - template: viral_podcast
-  photo: s15-somalia.png
+  photo: s15-somalia.jpg
   visual_look: noir-doc
   font_style: cinema-impact
   motion: static
@@ -1466,7 +1466,7 @@ slides:
   cine_tease_pos: top-right-low
   retention: re-hook
 - template: viral_podcast
-  photo: s15-tajik.png
+  photo: s15-tajik.jpg
   visual_look: noir-doc
   font_style: cinema-impact
   motion: static
@@ -1493,7 +1493,7 @@ slides:
   accent_line: The next day the religious affairs minister said there
   cine_camera: push-in
   background:
-    image: s15-brunei.png
+    image: s15-brunei.jpg
     dim: 0.6
   cine_transition: cut
   cine_letterbox: true
@@ -1503,7 +1503,7 @@ slides:
   chapter_title: PART 3 · BANS IN OUR LIFETIME
   source: Voice of America, Terrible Maps, link above
 - template: viral_podcast
-  photo: s15-brunei.png
+  photo: s15-brunei.jpg
   visual_look: warm-essay
   font_style: cinema-impact
   motion: static
@@ -1523,7 +1523,7 @@ slides:
   chapter_title: PART 3 · BANS IN OUR LIFETIME
   source: Voice of America, Terrible Maps, link above
 - template: viral_podcast
-  photo: s15-brunei.png
+  photo: s15-brunei.jpg
   visual_look: noir-doc
   font_style: cinema-impact
   motion: static
@@ -1561,13 +1561,13 @@ slides:
   - type: pop
     t: 0.4
     label: items tick in
-  image: s15-brunei.png
+  image: s15-brunei.jpg
   say: So let's put it all together. Puritans in England and New England. The Kirk in Scotland. The Soviet Union. Cuba. (pause)
   duration: 9.7
   act: 4
   chapter_title: PART 3 · BANS IN OUR LIFETIME
 - template: viral_podcast
-  photo: s12-cuba.png
+  photo: s12-cuba.jpg
   visual_look: noir-doc
   font_style: cinema-impact
   motion: static
@@ -1586,7 +1586,7 @@ slides:
   act: 4
   chapter_title: PART 3 · BANS IN OUR LIFETIME
 - template: viral_podcast
-  photo: s02-crime.png
+  photo: s02-crime.jpg
   visual_look: warm-essay
   font_style: cinema-impact
   motion: static
@@ -1605,7 +1605,7 @@ slides:
   act: 4
   chapter_title: PART 3 · BANS IN OUR LIFETIME
 - template: viral_podcast
-  photo: s07-boston.png
+  photo: s07-boston.jpg
   visual_look: noir-doc
   font_style: cinema-impact
   motion: static
@@ -1624,7 +1624,7 @@ slides:
   act: 4
   chapter_title: PART 3 · BANS IN OUR LIFETIME
 - template: viral_podcast
-  photo: s11-newyear.png
+  photo: s11-newyear.jpg
   visual_look: noir-doc
   font_style: cinema-impact
   motion: static
@@ -1648,14 +1648,14 @@ slides:
   align: start
   cine_transition: glitch
   cine_letterbox: true
-  bg_image: s15-brunei.png
+  bg_image: s15-brunei.jpg
   say: In 1652, a royalist writer put words into the mouth of Father Christmas himself.
   duration: 6.1
   act: 4
   chapter_title: PART 3 · BANS IN OUR LIFETIME
   source: John Taylor, The Vindication of Christmas (1652), cited at
 - template: viral_podcast
-  photo: s15-brunei.png
+  photo: s15-brunei.jpg
   visual_look: warm-essay
   font_style: cinema-impact
   motion: static
@@ -1675,7 +1675,7 @@ slides:
   chapter_title: PART 3 · BANS IN OUR LIFETIME
   source: John Taylor, The Vindication of Christmas (1652), cited at
 - template: viral_podcast
-  photo: s15-brunei.png
+  photo: s15-brunei.jpg
   visual_look: noir-doc
   font_style: cinema-impact
   motion: static
@@ -1695,7 +1695,7 @@ slides:
   chapter_title: PART 3 · BANS IN OUR LIFETIME
   source: John Taylor, The Vindication of Christmas (1652), cited at
 - template: viral_podcast
-  photo: s15-brunei.png
+  photo: s15-brunei.jpg
   visual_look: noir-doc
   font_style: cinema-impact
   motion: static
@@ -1715,7 +1715,7 @@ slides:
   chapter_title: PART 3 · BANS IN OUR LIFETIME
   source: John Taylor, The Vindication of Christmas (1652), cited at
 - template: viral_podcast
-  photo: s15-brunei.png
+  photo: s15-brunei.jpg
   visual_look: warm-essay
   font_style: cinema-impact
   motion: static
@@ -1760,7 +1760,7 @@ slides:
   videos:
   - title: Who Really Invented *Christmas*? (Not Coca-Cola)
     label: Watch next
-  image: s15-brunei.png
+  image: s15-brunei.jpg
   say: Merry Christmas, wherever you are, and whatever the law says.
   duration: 4.5
   act: 4
@@ -1788,26 +1788,26 @@ slides:
 
 ## 5. IMAGES
 ```images
-img/s02-crime.png | A colonial New England meeting house in deep winter at dusk, snow on a wooden fence, one warm window, stern dark sky, cinematic oil painting, subject on the right, quiet dark space on the left, no text, no people
-img/s04-ordinance.png | A dim 17th-century English parliamentary chamber lit by tall windows and candles, empty wooden benches, a sealed parchment on a table in the foreground, cinematic oil painting, muted gold and brown, no text, no faces
-img/s05-riot.png | A crowd of silhouetted 17th-century townspeople at night in a narrow medieval English street, torches and holly, a cathedral spire in the distance, motion and smoke, cinematic oil painting, dark and dramatic, no recognizable faces, no text
-img/s07-boston.png | A cold colonial harbour town in winter, wooden houses, a single wreath of holly hidden behind a shutter, grey-blue twilight with one warm light, cinematic oil painting, subject on the left, no text, no people
-img/s08-scotland.png | A stark stone Scottish kirk on a windswept hill in winter twilight, bare trees, a faint light in one window, tall narrow composition, cinematic oil painting, cold blue and grey with one warm glint, no text, no people
-img/s10-soviet.png | A snowy 1920s Moscow-style street at night, onion-dome silhouettes, a lone undecorated fir tree lying in the snow by a lamppost, red and black constructivist mood, cinematic illustration, dark and moody, no text, no people
-img/s11-newyear.png | A huge glowing fir tree in a grand Soviet-era hall decorated with red stars instead of angels, children seen only as small distant silhouettes, wide panoramic composition, warm gold light against deep red and black, cinematic illustration, no text, no faces
-img/s12-cuba.png | Endless Caribbean sugar cane fields at golden dusk, a lone machete stuck in the soil, a small string of faded Christmas lights on a fence post, cinematic oil painting, warm amber and deep green, subject on the right, no text, no people
-img/s13-korea.png | A tall steel tower shaped like a Christmas tree covered in lights on a dark hilltop, seen from far away across a misty river border at night, barbed wire fence in the foreground, cinematic photograph style illustration, deep blue and cold light, no text, no people
-img/s15-brunei.png | A golden-domed mosque beside a calm river at night with a single red Santa hat lying on an empty bench in the foreground, cinematic illustration, warm gold and deep blue, no text, no people
-img/s15-somalia.png | A white coastal city on the Indian Ocean at blue hour, empty seafront hotel terrace with folded chairs and an unlit string of lights, cinematic illustration, calm and quiet, no text, no people
-img/s15-tajik.png | An empty Central Asian school classroom in winter with snowy mountains outside the window, a bare corner where a tree once stood, a few pine needles on the floor, cinematic illustration, muted cold light, no text, no people
+img/s02-crime.jpg | A colonial New England meeting house in deep winter at dusk, snow on a wooden fence, one warm window, stern dark sky, cinematic oil painting, subject on the right, quiet dark space on the left, no text, no people
+img/s04-ordinance.jpg | A dim 17th-century English parliamentary chamber lit by tall windows and candles, empty wooden benches, a sealed parchment on a table in the foreground, cinematic oil painting, muted gold and brown, no text, no faces
+img/s05-riot.jpg | A crowd of silhouetted 17th-century townspeople at night in a narrow medieval English street, torches and holly, a cathedral spire in the distance, motion and smoke, cinematic oil painting, dark and dramatic, no recognizable faces, no text
+img/s07-boston.jpg | A cold colonial harbour town in winter, wooden houses, a single wreath of holly hidden behind a shutter, grey-blue twilight with one warm light, cinematic oil painting, subject on the left, no text, no people
+img/s08-scotland.jpg | A stark stone Scottish kirk on a windswept hill in winter twilight, bare trees, a faint light in one window, tall narrow composition, cinematic oil painting, cold blue and grey with one warm glint, no text, no people
+img/s10-soviet.jpg | A snowy 1920s Moscow-style street at night, onion-dome silhouettes, a lone undecorated fir tree lying in the snow by a lamppost, red and black constructivist mood, cinematic illustration, dark and moody, no text, no people
+img/s11-newyear.jpg | A huge glowing fir tree in a grand Soviet-era hall decorated with red stars instead of angels, children seen only as small distant silhouettes, wide panoramic composition, warm gold light against deep red and black, cinematic illustration, no text, no faces
+img/s12-cuba.jpg | Endless Caribbean sugar cane fields at golden dusk, a lone machete stuck in the soil, a small string of faded Christmas lights on a fence post, cinematic oil painting, warm amber and deep green, subject on the right, no text, no people
+img/s13-korea.jpg | A tall steel tower shaped like a Christmas tree covered in lights on a dark hilltop, seen from far away across a misty river border at night, barbed wire fence in the foreground, cinematic photograph style illustration, deep blue and cold light, no text, no people
+img/s15-brunei.jpg | A golden-domed mosque beside a calm river at night with a single red Santa hat lying on an empty bench in the foreground, cinematic illustration, warm gold and deep blue, no text, no people
+img/s15-somalia.jpg | A white coastal city on the Indian Ocean at blue hour, empty seafront hotel terrace with folded chairs and an unlit string of lights, cinematic illustration, calm and quiet, no text, no people
+img/s15-tajik.jpg | An empty Central Asian school classroom in winter with snowy mountains outside the window, a bare corner where a tree once stood, a few pine needles on the floor, cinematic illustration, muted cold light, no text, no people
 ```
 
 ## 6. THUMBNAIL
-- CONCEPT: a glowing Christmas tree wrapped in heavy iron chains with a padlock, on a near-black background, with big white text on the left. File: `thumbnail.png` (1280×720).
+- CONCEPT: a glowing Christmas tree wrapped in heavy iron chains with a padlock, on a near-black background, with big white text on the left. File: `thumbnail.jpg` (1280×720).
 - TEXT: CHRISTMAS WAS ILLEGAL
-- FILE: img/thumbnail.png (1280×720, final)
+- FILE: img/thumbnail.jpg (1280×720, final)
 ```thumbnail
-a glowing Christmas tree wrapped in heavy iron chains with a padlock, on a near-black background, with big white text on the left. File: `thumbnail.png` (1280×720).
+a glowing Christmas tree wrapped in heavy iron chains with a padlock, on a near-black background, with big white text on the left. File: `thumbnail.jpg` (1280×720).
 ```
 
 ## 7. DESCRIPTION
