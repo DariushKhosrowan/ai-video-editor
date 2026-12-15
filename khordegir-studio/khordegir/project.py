@@ -517,6 +517,7 @@ def load_project(
         if data.get("presentation_labels") is True:  # project opt-out of the clean screen (default: no presentation chrome)
             s.setdefault("presentation_labels", True)
     _inject_chapters(pdir, data, normalized_slides)
+    _resolve_callouts(pdir, normalized_slides)
 
     return {
         "dir": str(pdir),
@@ -531,6 +532,32 @@ def load_project(
         "slides": normalized_slides,
         "style": data.get("style"),
     }
+
+
+CALLOUT_TEMPLATES = ("zoom_to_detail", "callout", "photo_callout", "zoom-to-detail")
+
+
+def _resolve_callouts(pdir: Path, slides: List[Dict[str, Any]]) -> None:
+    """zoom_to_detail: look at the picture and decide where the ring really goes (focus.resolve_callout) — the
+    result rides on the slide as `_callout` {x, y (% of the frame), r, ring, reason}. Camera paths of other templates
+    (viral_podcast `shot`) are never rewritten here; lint only warns about them."""
+    todo = [s for s in slides if str(s.get("template") or "") in CALLOUT_TEMPLATES]
+    if not todo:
+        return
+    try:
+        from .focus import FocusCache, resolve_callout
+    except Exception:  # noqa: BLE001 - Pillow missing etc.: templates keep their old behaviour
+        return
+    cache = FocusCache(pdir)
+    for s in todo:
+        p = s.get("_image_path") or s.get("_photo_path")
+        try:
+            res = resolve_callout(s, Path(p) if p else None, cache)
+        except Exception:  # noqa: BLE001 - never break loading over a callout
+            res = {}
+        if res:
+            s["_callout"] = res
+    cache.save()
 
 
 def _inject_chapters(pdir: Path, data: Dict[str, Any], slides: List[Dict[str, Any]]) -> None:

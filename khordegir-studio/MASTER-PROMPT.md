@@ -32,7 +32,7 @@ Rules
 - Every beat has `say` (narration, 8–30 words, one idea) and exactly ONE visual change.
 - viral_podcast ≥ 35% of beats; never the same template 3 times in a row unless `continues: true`.
 - Pattern interrupt every 20–40 s: cine_slam, a number, a chat screen, a montage, a zoom_to_detail or a chapter_map.
-- Visual density: the screen changes every few seconds. Alternate viral_podcast (each with its own `shot` camera move) with zoom_to_detail (a different focus point each time), big_number, chapter_map, kinetic_text over a picture, checklist_reveal and split_compare / myth_vs_fact — never 3 photo beats of one template in a row.
+- Visual density: the screen changes every few seconds. Alternate viral_podcast (each with its own `shot` camera move) with zoom_to_detail (focus: auto — the studio finds the subject in the picture; never guess coordinates), big_number, chapter_map, kinetic_text over a picture, checklist_reveal and split_compare / myth_vs_fact — never 3 photo beats of one template in a row.
 - The opening (first 30–60 s: hook through the title card / chapter_map overview) is the most visual part of the video: a new picture on every beat, no photo reused, beats of 2–5 s (≤ 12 spoken words; split a long hook sentence into two beats) with fast cuts (cine_transition cut / whip / zoom). Lint warns on a repeated photo or a single shot over ~5 s in the first 60 s.
 - Intro: chapter_map mode overview once the chapters are named. Each chapter start: chapter_map mode enter (current = chapter number). Near the end: chapter_map mode complete (optional `next`).
 - Before a new chapter you may recap with recap_stack (2–3 items, question = a phrase of say).
@@ -106,7 +106,7 @@ Components of `viral-v1` (use ONLY these; field names exactly; * = required):
 - `evidence_split` — Original vs replication as two documents with stamps (phase verdict → why, `differences` as 'label|word'). Fields: phase, title, left_kicker, left_headline, left_authors, left_finding, left_stamp, right_kicker, right_headline, right_authors, right_finding, right_stamp, differences, caution, left_stamp_word, right_word, right_stamp_word, caution_word.
 - `group_chat` — Real messaging UI; messages appear on narration words (`at`), typing dots, reactions, `strike`/`verdict` for wrong/right replies. Fields: title*, members, messages*, prior, caption, side, silence, tag, avatar, silence_at, caption_at.
 - `asch_lines` — Interactive line-test demonstration (modes test/baseline/group/answers/people/bars); `guess_hold` = pause-and-guess countdown. Fields: mode*, eyebrow, title, question, value, label, caption, not_label, groups, bars, show, question_word, reveal_at, prefix, suffix, value_word, people, real_index, answer, answers_word, step, filled, not_word, figures, limit, max, decimals, guess_hold, guess_prompt, guess_cta, plateau_label, plateau_at.
-- `zoom_to_detail` — Push into a detail of a photo/document with a hand-drawn circle/box + arrow + label. Fields: image*, focus, zoom (1–2.5), radius (60–360), shape (circle|box), label ≤40 chars, label_side (left|right), at, eyebrow, caption ≤90 chars, caption_at.
+- `zoom_to_detail` — Push into a detail of a photo/document with a hand-drawn circle/box + arrow + label. Fields: image*, focus, focus_lock, zoom (1–2.5), radius (60–360), shape (circle|box), label ≤40 chars, label_side (left|right), at, eyebrow, caption ≤90 chars, caption_at.
 - `bad_vs_good` — Wrong idea scribbled + ✗ stamp, right idea slides in with ✓. Fields: bad* ≤80 chars, good* ≤80 chars, bad_label, good_label, title ≤60 chars, eyebrow, image, bad_at, good_at.
 - `checklist_reveal` (alias: recap_stack, checklist-reveal) — Items tick one by one on their words; as `recap_stack` (alias) = quick recap before the next chapter ending on a question. Fields: items*, title ≤60 chars, eyebrow, image, question ≤70 chars, question_at.
 - `quote_highlight` — Quote on paper with marker highlights sweeping over *starred* words as they are spoken. Fields: quote* ≤140 chars, highlights, speaker, role, eyebrow, image, paper.
@@ -191,7 +191,7 @@ Few-shot (real beats from a finished deck — copy the SHAPE, not the content):
   chapter_title: FORCE 2 · SILENT JUDGMENT
   say: Sociologist Erving Goffman offers a useful lens here. Applying his 1959 theory is our interpretation, not a lab finding.
   image: img/b043-opera-auditorium.jpg
-  focus: {x: 50, y: 42}
+  focus: auto                      # the studio finds the subject; {x, y} only if you can SEE the picture
   label: Erving *Goffman*
   at: lens
   caption: Our interpretation — *not* a lab finding

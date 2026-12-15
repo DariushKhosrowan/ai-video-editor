@@ -10571,6 +10571,20 @@ window.TEMPLATE_INDEX = [
      "type": "text",
      "required": false,
      "editable": true
+    },
+    {
+     "key": "plateau_label",
+     "label": "plateau note over the bars (bars mode, e.g. 'After three: very little more')",
+     "type": "text",
+     "required": false,
+     "editable": true
+    },
+    {
+     "key": "plateau_at",
+     "label": "narration word when the plateau note fades in (bars mode; default: visible from the start)",
+     "type": "text",
+     "required": false,
+     "editable": true
     }
    ],
    "example": {
@@ -11895,7 +11909,7 @@ window.TEMPLATE_INDEX = [
     "zoom-to-detail"
    ],
    "category": "media",
-   "description": "Full photo or document, then on the narration word the camera pushes into a detail; a hand-drawn circle (or box) draws around it, an arrow + label points at it, the rest darkens.",
+   "description": "Full photo or document, then on the narration word the camera pushes into a detail; a hand-drawn circle (or box) draws around it, an arrow + label points at it, the rest darkens. focus: auto finds the subject in the picture; a typed focus that circles an empty area is moved to the subject or the ring is dropped (push-in only).",
    "fields": [
     {
      "key": "image",
@@ -11906,9 +11920,16 @@ window.TEMPLATE_INDEX = [
     },
     {
      "key": "focus",
-     "label": "{x, y} detail position in % of the image",
+     "label": "auto (find the subject in the picture) or {x, y} in % of the image",
      "type": "text",
-     "editable": true
+     "editable": true,
+     "default": "auto"
+    },
+    {
+     "key": "focus_lock",
+     "label": "keep the typed focus exactly (skip the subject check)",
+     "type": "boolean",
+     "default": false
     },
     {
      "key": "zoom",
@@ -11991,10 +12012,7 @@ window.TEMPLATE_INDEX = [
    "example": {
     "template": "zoom_to_detail",
     "image": "asch-line-cards.jpg",
-    "focus": {
-     "x": 62,
-     "y": 48
-    },
+    "focus": "auto",
     "zoom": 1.7,
     "label": "Which line *matches*?",
     "at": "cards"

@@ -16,10 +16,14 @@ Stage.template({
     const res = (p) => (p && typeof A.resolveUrl === "function" ? A.resolveUrl(p) : p);
     const root = A.el("div", "zd-root fullbleed", A.root, { position: "absolute", inset: "0", overflow: "hidden", background: "#05070b", direction: "ltr" });
     root.setAttribute("data-cine-keep", "1");
-    const f = s.focus || {};
-    const fx = clamp(Number(f.x ?? s.focus_x ?? 50), 0, 100), fy = clamp(Number(f.y ?? s.focus_y ?? 50), 0, 100);
-    const Z = clamp(Number(s.zoom) || 1.8, 1, 2.5);
-    const R = Number(s.radius) || 150;
+    // `_callout` (project loader, focus.py) = where the ring really goes, already in % of the FRAME (cover crop
+    // accounted for) and checked against the picture; ring:false = no clear subject → gentle push-in, no ring/arrow/pop.
+    const co = s._callout && typeof s._callout === "object" ? s._callout : null;
+    const f = s.focus && typeof s.focus === "object" ? s.focus : {};
+    const fx = clamp(Number(co ? co.x : (f.x ?? s.focus_x ?? 50)), 0, 100), fy = clamp(Number(co ? co.y : (f.y ?? s.focus_y ?? 50)), 0, 100);
+    const ringOn = !co || co.ring !== false;
+    const Z = ringOn ? clamp(Number(s.zoom) || 1.8, 1, 2.5) : Math.min(1.25, clamp(Number(s.zoom) || 1.8, 1, 2.5));
+    const R = Number(co && co.r) || Number(s.radius) || 150;
     const world = A.el("div", "", root, { position: "absolute", left: "0", top: "0", width: "1920px", height: "1080px", transformOrigin: "0 0" });
     const img = document.createElement("img"); img.src = res(s.image || s.photo || ""); img.alt = "";
     Object.assign(img.style, { position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover" });
@@ -63,10 +67,10 @@ Stage.template({
       // detail centre on screen after the zoom
       const sx = ox + px * z, sy = oy + py * z, r = R * z / Math.max(1, Z) * 1.0;
       const d = smooth((t - tZ - 0.6) / 0.5);
-      shade.style.opacity = (0.9 * d).toFixed(3);
+      shade.style.opacity = ((ringOn ? 0.9 : 0.35) * d).toFixed(3);
       shade.style.background = `radial-gradient(ellipse ${(r * 1.5).toFixed(0)}px ${(r * 1.25).toFixed(0)}px at ${sx.toFixed(0)}px ${sy.toFixed(0)}px, rgba(0,0,0,0) 70%, rgba(3,5,9,.72) 100%)`;
       const ru = smooth((t - tZ - 0.7) / 0.55);
-      ring.setAttribute("d", ru > 0 ? ringPath(sx, sy, r, box ? 1 : ru) : "");
+      ring.setAttribute("d", ringOn && ru > 0 ? ringPath(sx, sy, r, box ? 1 : ru) : "");
       ring.style.opacity = box ? ru.toFixed(3) : "1";
       if (lab) {
         const lq = smooth((t - tZ - 1.1) / 0.45);
@@ -79,11 +83,11 @@ Stage.template({
         const aq = smooth((t - tZ - 1.0) / 0.4);
         const ex = lx + (ax - lx) * aq, ey = ly + (ay - ly) * aq;
         const hx = (ex - lx), hy = (ey - ly), hl = Math.hypot(hx, hy) || 1, ux = hx / hl, uy = hy / hl;
-        arrow.setAttribute("d", aq > 0.02 ? `M ${lx} ${ly} Q ${(lx + ex) / 2} ${Math.min(ly, ey) - 60} ${ex} ${ey} M ${ex} ${ey} L ${(ex - 26 * ux - 16 * uy).toFixed(1)} ${(ey - 26 * uy + 16 * ux).toFixed(1)} M ${ex} ${ey} L ${(ex - 26 * ux + 16 * uy).toFixed(1)} ${(ey - 26 * uy - 16 * ux).toFixed(1)}` : "");
+        arrow.setAttribute("d", ringOn && aq > 0.02 ? `M ${lx} ${ly} Q ${(lx + ex) / 2} ${Math.min(ly, ey) - 60} ${ex} ${ey} M ${ex} ${ey} L ${(ex - 26 * ux - 16 * uy).toFixed(1)} ${(ey - 26 * uy + 16 * ux).toFixed(1)} M ${ex} ${ey} L ${(ex - 26 * ux + 16 * uy).toFixed(1)} ${(ey - 26 * uy - 16 * ux).toFixed(1)}` : "");
       }
       if (cap) { const q = smooth((t - tCap) / 0.5); cap.style.opacity = q.toFixed(3); cap.style.transform = `translateY(${((1 - q) * 22).toFixed(1)}px)`; }
     });
-    if (S.fx && S.fx.cue) { S.fx.cue(tZ - 0.05, "whoosh", "zoom to detail"); S.fx.cue(tZ + 0.75, "pop", "circle drawn"); }
+    if (S.fx && S.fx.cue) { S.fx.cue(tZ - 0.05, "whoosh", "zoom to detail"); if (ringOn) S.fx.cue(tZ + 0.75, "pop", "circle drawn"); }
     S.tl.to({}, { duration: Math.max(3, clock.end + 0.5) }, 0);
   },
 });

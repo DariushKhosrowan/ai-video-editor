@@ -322,25 +322,6 @@ def assign_images(slides: List[Dict[str, Any]], img_dir: Path, opening_n: int, c
 
 
 # ---------------------------------------------------------------- 3. composition: camera moves + template mix
-def _focus(img_path: Path, rng: random.Random) -> Dict[str, int]:
-    """Focus point on the busiest (most detailed) part of the picture, kept inside the safe area."""
-    try:
-        from PIL import Image, ImageFilter
-        with Image.open(img_path) as im:
-            g = im.convert("L").resize((64, 36))
-        e = g.filter(ImageFilter.FIND_EDGES).filter(ImageFilter.BoxBlur(3))
-        px = e.load()
-        best, bx, by = -1, 32, 18
-        for y in range(9, 27):
-            for x in range(13, 51):
-                v = px[x, y]
-                if v > best:
-                    best, bx, by = v, x, y
-        return {"x": round(bx / 64 * 100), "y": round(by / 36 * 100)}
-    except Exception:
-        return {"x": rng.choice([38, 50, 62]), "y": rng.choice([40, 50, 58])}
-
-
 def _shot(rng: random.Random, fast: bool) -> Dict[str, Any]:
     x0, y0 = rng.randint(38, 62), rng.randint(38, 60)
     if fast:
@@ -421,7 +402,7 @@ def _repair_number(b: Dict[str, Any], look: Dict[str, Any], chapter_short: str, 
         if chapter_short:
             nb["eyebrow"] = imp.fit_text(chapter_short, "kinetic.eyebrow").upper()
     else:   # no clean line: let the picture speak (a slow zoom into it)
-        nb = {"template": "zoom_to_detail", "image": b.get("image"), "focus": {"x": 50, "y": 45}, "zoom": 1.6, "radius": 170, "shape": "circle"}
+        nb = {"template": "zoom_to_detail", "image": b.get("image"), "focus": "auto", "zoom": 1.6, "radius": 170, "shape": "circle"}
         if chapter_short:
             nb["eyebrow"] = chapter_short
     nb.update(keep)
@@ -480,7 +461,7 @@ def _convert(b: Dict[str, Any], rot: int, big_ok: bool, look: Dict[str, Any], ch
         order = ("zoom_to_detail", "kinetic_text", "image_text")
         kind = next(k for k in order[rot % 3:] + order[:rot % 3] if ok[k])
         if kind == "zoom_to_detail":
-            nb = {"template": "zoom_to_detail", "image": img, "focus": _focus((paths or {}).get(str(img), img_dir / str(img)), rng),
+            nb = {"template": "zoom_to_detail", "image": img, "focus": "auto",  # the loader finds the subject (khordegir/focus.py)
                   "zoom": rng.choice([1.6, 1.7, 1.8, 1.9]), "radius": rng.choice([150, 160, 180]), "shape": rng.choice(["circle", "box"]),
                   "label_side": rng.choice(["left", "right"])}
             if z_label:
