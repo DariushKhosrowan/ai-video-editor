@@ -83,7 +83,7 @@ slides:
     sfx: [{type: glass-clink, word: table}]
 ```
 
-Every chapter title, eyebrow and kicker is shown ON SCREEN: write them for the viewer. Never use production words there (hook, re-hook, cold open, open loop, payoff, CTA, teaser, beat N, 00:00 timestamps, "viral", camera-shot counts); those belong only in `retention:` tags and the RETENTION MAP.
+Every chapter title, eyebrow and kicker is shown ON SCREEN: write them for the viewer. Never use production words there (hook, re-hook, cold open, open loop, payoff, CTA, teaser, beat N, 00:00 timestamps, "viral", camera-shot counts); those belong only in `retention:` tags, `writer_note:` (a private note shown on your teleprompter, never on video) and the RETENTION MAP.
 
 ## 4b. RETENTION MAP
 One fenced block that starts with ```retention — one line per storytelling device, in order:
