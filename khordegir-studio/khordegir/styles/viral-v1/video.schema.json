@@ -1837,7 +1837,11 @@
          "description": "photo or document scan"
         },
         "focus": {
-         "description": "{x, y} detail position in % of the image"
+         "description": "auto (find the subject in the picture) or {x, y} in % of the image"
+        },
+        "focus_lock": {
+         "type": "boolean",
+         "description": "keep the typed focus exactly (skip the subject check)"
         },
         "zoom": {
          "type": [

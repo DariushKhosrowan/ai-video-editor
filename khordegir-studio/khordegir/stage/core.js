@@ -146,6 +146,89 @@
   };
   S.plain = (s) => String(s ?? "").replace(/[*~=]/g, "");
 
+  /* Internal production labels ("hook", "cold open", "re-hook", "CTA", "00:00", "beat 3", "4 camera shots",
+     Persian «قلاب») are words for the writer, never for the viewer. visibleLabel() drops every "·"/"|"/"—"
+     segment that is one of them and returns what is left (often ""). A slide can opt out with
+     show_internal_labels: true. */
+  const INTERNAL_LABEL_RE = new RegExp([
+    "^(the\\s+)?(re[-\\s]?)?hooks?(\\s+(title|question|line|moment|beat|consequence|scene|section))?$",
+    "^(\\d{1,2}:\\d{2}\\s*)+",
+    "^(cold\\s+open|open[-\\s]?loop|payoff([-\\s]promise)?|cliff[-\\s]?hanger|tease|teaser|retention(\\s+\\w+)?|cta|call\\s+to\\s+action|b[-\\s]?roll|callback|setup|re[-\\s]?engage(ment)?)$",
+    "^beat\\s*\\d+$",
+    "^\\d+\\s+camera\\s+shots?$",
+    "^(viral(\\s+\\w+){0,3}|podcast\\s+visual\\s+reel)$",
+    "^قلاب",
+    "^(۱۵|15)\\s*ثانیه(ٔ|ی)?\\s*(اول|نخست)$",
+    "^[۰-۹0-9]+\\s*شات",
+    "^(سکانس ویدیویی|ریل تصویری)",
+  ].join("|"), "i");
+  S.isInternalLabel = (seg) => {
+    const t = String(seg ?? "").replace(/[*~=_]/g, "").replace(/\s+/g, " ").trim();
+    if (!t) return false;
+    if (INTERNAL_LABEL_RE.test(t)) {
+      // "00:00 HOOK" style: a timestamp prefix is internal only when what follows is internal too (or nothing)
+      const rest = t.replace(/^(\d{1,2}:\d{2}\s*)+/, "").trim();
+      return rest === t || !rest || INTERNAL_LABEL_RE.test(rest);
+    }
+    return false;
+  };
+  S.visibleLabel = (text, slide) => {
+    const raw = String(text ?? "");
+    if (!raw.trim()) return "";
+    if (slide && (slide.show_internal_labels === true || slide.showInternalLabels === true)) return raw;
+    const parts = raw.split(/\s*(?:·|\||—|•|\/\/)\s*/);
+    const keep = parts.filter((p) => p.trim() && !S.isInternalLabel(p));
+    if (keep.length === parts.filter((p) => p.trim()).length) return raw.trim();
+    return keep.join(" · ").trim();
+  };
+  /* Clean screen (default ON): the video must never look like a presentation. Eyebrows / kickers / badges,
+     the chapter rail with slide counters, the "n/N · chapter" chip, the "CHAPTER n / N" scrubber and the reading
+     bar are all presentation chrome, so they are dropped and every .t-eyebrow / .t-badge is hidden. Turn it off
+     with `presentation_labels: true` (video.yaml or a slide) or Studio → View → Presentation labels. */
+  S._presentationLabels = false;
+  S.cleanScreenOn = (slide, opts) => !((slide && (slide.presentation_labels === true || slide.presentationLabels === true))
+    || (opts && opts.presentationLabels === true) || S._presentationLabels === true);
+  S.applyCleanScreen = (slide, opts) => {
+    if (!slide || typeof slide !== "object" || !S.cleanScreenOn(slide, opts)) { if (slide) slide._clean_screen = false; return slide; }
+    const notes = Array.isArray(slide._internal_labels) ? slide._internal_labels : [];
+    for (const k of ["eyebrow", "kicker", "badge", "tag", "overline", "section_label", "sectionLabel"]) {
+      if (typeof slide[k] === "string" && slide[k].trim()) notes.push(slide[k]);
+      delete slide[k];
+    }
+    for (const k of ["chapter_bar", "chapterBar", "progress_chip", "chapter_total", "reading_bar", "readingBar"]) delete slide[k];
+    if (notes.length) slide._internal_labels = notes;
+    slide._clean_screen = true;
+    return slide;
+  };
+  if (typeof document !== "undefined" && !document.getElementById("khordegir-clean-screen")) {
+    const st = document.createElement("style"); st.id = "khordegir-clean-screen";
+    st.textContent = ".clean-screen .t-eyebrow,.clean-screen .t-badge,.clean-screen .stage-chapter-rail,.clean-screen .stage-reading-bar,.clean-screen .k-chrome-label{display:none!important}";
+    (document.head || document.documentElement).appendChild(st);
+  }
+  S.scrubInternalLabels = (slide) => {
+    if (!slide || typeof slide !== "object") return slide;
+    // writer notes are for the author / teleprompter only: no template may ever draw them
+    const notes = [];
+    for (const k of ["writer_note", "writerNote", "internal_note"]) {
+      if (slide[k] != null) { notes.push(String(slide[k])); delete slide[k]; }
+    }
+    for (const k of ["eyebrow", "kicker", "badge", "tag", "overline", "section_label", "sectionLabel"]) {
+      if (typeof slide[k] === "string") {
+        const v = S.visibleLabel(slide[k], slide);
+        if (v !== slide[k].trim()) notes.push(slide[k]);
+        if (v) slide[k] = v; else delete slide[k];
+      }
+    }
+    if (typeof slide.chapter_title === "string") slide._chapter_title_visible = S.visibleLabel(slide.chapter_title, slide);
+    if (Array.isArray(slide._chapters)) {
+      slide._chapters = slide._chapters.map((c) => (c && typeof c === "object")
+        ? Object.assign({}, c, { title: S.visibleLabel(c.title, slide), short: S.visibleLabel(c.short, slide) })
+        : S.visibleLabel(String(c), slide));
+    }
+    if (notes.length) slide._internal_labels = notes; // kept as a note, never rendered
+    return slide;
+  };
+
   /* Deterministic say-duration estimation (Persian speech ~2.25 words/sec + pause weight) */
   const estimateSayDuration = S.estimateSayDuration = function (slide) {
     if (!slide || slide.sync_say === false) return null;
@@ -1481,6 +1564,265 @@
   };
   S.setPresenter = function (v) { S._presenter = S.presenterMode(v); return S._presenter; };
 
+  /* ---------------------------------------------------------------- auto-fit (every template, every view)
+     One shared pass that runs at the end of every Stage.load — editor preview, live/prompter stage, OBS,
+     stills and the final render all go through Stage.load, so no template can push text off the frame.
+     For every text block (the nearest block-level box around each run of text) inside the slide:
+       1. shrink its font (and line-height, all descendants proportionally) until it fits its own box and
+          the safe area, down to a floor (FIT.floor × the template's size, never below FIT.minPx);
+       2. move it (its positioned container) back inside the safe area when it sits partly outside;
+       3. still too big at the floor → let it wrap (white-space: normal) and try again;
+       4. last resort → drop trailing words and end with "…".
+     Measured in layout space at the settled frame (template tweens done, cinematic camera neutralised);
+     the safe area accounts for the cine letterbox and the cine camera's push/track over the beat.
+     Opt out per element with data-no-fit (tickers, marquees and decorative numerals are skipped).
+     Stage.load returns `fit: [{text, scale, wrapped, ellipsized, moved}]` and keeps it in Stage._fitReport. */
+  const FIT = { floor: 0.6, minPx: 16, insetX: 16, insetY: 10, letterbox: 118 };
+  S.FIT = FIT;
+  const FIT_SKIP = /(^|\s)(cine-ghost|cine-chapnum|cine-flyer|cine-rec|ticker|marquee|crawl|stage-chapter-rail)(\s|$)/;
+  function fitTextBlocks(root) {
+    const seen = new Set();
+    const blocks = [];
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    while (walker.nextNode()) {
+      const tn = walker.currentNode;
+      if (!tn.nodeValue || !tn.nodeValue.trim()) continue;
+      let el = tn.parentElement;
+      if (!el || el.closest("svg, [data-no-fit], [data-decorative], script, style")) continue;
+      let skip = false;
+      for (let p = el; p && p !== root.parentElement; p = p.parentElement) {
+        if (FIT_SKIP.test(" " + (typeof p.className === "string" ? p.className : "") + " ")) { skip = true; break; }
+      }
+      if (skip) continue;
+      // the text element a template made (A.text roles t-*, a caption class…) wins over inner line/word wrappers
+      const role = el.closest(".t-hero,.t-h1,.t-h2,.t-h3,.t-body,.t-quote,.t-number,.t-value,.t-label,.t-caption,.t-eyebrow,.t-sub,.t-kicker,.vp-viral-text,.vp-stat-lbl,.cine-tease,.cine-slam");
+      if (role && root.contains(role)) el = role;
+      else while (el && el !== root && /^inline/.test(getComputedStyle(el).display)) el = el.parentElement;
+      if (!el || seen.has(el)) continue;
+      const cs = getComputedStyle(el);
+      if (cs.display === "none" || cs.display === "contents") continue;
+      seen.add(el);
+      blocks.push(el);
+    }
+    // deepest first: an inner block is settled before the block that contains it is measured
+    const depth = (e) => { let d = 0; for (let p = e; p; p = p.parentElement) d += 1; return d; };
+    return blocks.sort((a, b) => depth(b) - depth(a));
+  }
+  S.fitText = function (stage, opts = {}) {
+    stage = stage || document.getElementById("stage");
+    if (!stage) return [];
+    const report = [];
+    const roots = [...stage.querySelectorAll(".content, .cine-tease, .cine-slam")].filter((r) => !r.closest(".cine-ghost") && !(r.parentElement && r.parentElement.closest(".content")));
+    if (!roots.length) return report;
+    const sr = stage.getBoundingClientRect();
+    const k = W / (sr.width || W);
+    const frame = { x0: FIT.insetX, y0: FIT.insetY, x1: W - FIT.insetX, y1: H - FIT.insetY };
+    const camSafe = opts.camSafe || null;   // safe rect for content under the cine camera (letterbox + push/track)
+    const rectOf = (r) => ({ x0: (r.left - sr.left) * k, y0: (r.top - sr.top) * k, x1: (r.right - sr.left) * k, y1: (r.bottom - sr.top) * k });
+    const textRect = (el) => {   // glyph boxes of the text itself (not the wrappers' boxes)
+      const rs = [];
+      const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+      const rg = document.createRange();
+      while (tw.nextNode()) {
+        const n = tw.currentNode;
+        if (!n.nodeValue || !n.nodeValue.trim()) continue;
+        if (ownedElsewhere(n, el)) continue;   // a badge / reaction pinned to the box is its own block
+        rg.selectNodeContents(n);
+        [...rg.getClientRects()].forEach((r) => { if (r.width > 0.5 && r.height > 0.5) rs.push(r); });
+      }
+      if (!rs.length) return null;
+      let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      rs.forEach((r) => { x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom); });
+      return rectOf({ left: x0, top: y0, right: x1, bottom: y1 });
+    };
+    const ownedElsewhere = (n, el) => {
+      for (let p = n.parentElement; p && p !== el; p = p.parentElement) {
+        const ps = getComputedStyle(p).position;
+        if (ps === "absolute" || ps === "fixed") return true;
+      }
+      return false;
+    };
+    const shown = (el, root) => {   // visible at the settled frame (hidden alternates and scrolled-away items are left alone)
+      if (root.classList.contains("cine-slam")) return true;
+      let op = 1;
+      for (let p = el; p && p !== stage; p = p.parentElement) {
+        const cs = getComputedStyle(p);
+        if (cs.visibility === "hidden" || cs.display === "none") return false;
+        op *= parseFloat(cs.opacity);
+        if (op < 0.05) return false;
+      }
+      return true;
+    };
+    const zoomed = (el, root) => {  // inside a template's own zoom/fly camera (chapter_map, zoom_to_detail…): framing is deliberate
+      for (let p = el.parentElement; p && p !== root && p !== stage; p = p.parentElement) {
+        const t = getComputedStyle(p).transform;
+        if (t && t !== "none") {
+          const m = t.match(/matrix\(([^)]+)\)/);
+          if (m) { const v = m[1].split(",").map(Number); const sc = Math.hypot(v[0], v[1]); if (Math.abs(sc - 1) > 0.03) return true; }
+          else if (/matrix3d/.test(t)) return true;
+        }
+        const sp = getComputedStyle(p).scale;
+        if (sp && sp !== "none" && Math.abs(parseFloat(sp) - 1) > 0.03) return true;
+      }
+      return false;
+    };
+    const clipRect = (el) => {   // nearest clipping ancestor smaller than the frame (a card, a panel)
+      for (let p = el.parentElement; p && p !== stage; p = p.parentElement) {
+        const cs = getComputedStyle(p);
+        if (/(hidden|clip)/.test(cs.overflow + cs.overflowX + cs.overflowY)) {
+          const r = rectOf(p.getBoundingClientRect());
+          if (r.x1 - r.x0 < W * 0.97 || r.y1 - r.y0 < H * 0.97) return r;
+        }
+      }
+      return null;
+    };
+    const safeFor = (el) => Object.assign({}, el.closest(".cine-world") && camSafe ? camSafe : frame);
+    const ownOver = (el) => {   // the text runs past its own box (sideways always; downwards when the box clips)
+      const t = textRect(el); if (!t) return false;
+      const b = rectOf(el.getBoundingClientRect());
+      const cs = getComputedStyle(el);
+      const clips = /(hidden|clip|auto|scroll)/.test(cs.overflow + cs.overflowY);
+      return t.x0 < b.x0 - 3 || t.x1 > b.x1 + 3 || (clips && (t.y1 > b.y1 + 4 || t.y0 < b.y0 - 4));
+    };
+    const blocks = [];
+    roots.forEach((r) => fitTextBlocks(r).forEach((b) => { if (!blocks.some((x) => x.el === b)) blocks.push({ el: b, root: r }); }));
+    blocks.forEach(({ el, root }) => {
+      const r0 = el.getBoundingClientRect();
+      if (!r0.width && !r0.height) return;
+      if (!shown(el, root)) return;
+      let tr = textRect(el);
+      if (!tr) return;
+      if (tr.x1 < 0 || tr.y1 < 0 || tr.x0 > W || tr.y0 > H) return;      // parked off-frame on purpose
+      const clip = clipRect(el);
+      if (clip && (tr.x1 < clip.x0 || tr.x0 > clip.x1 || tr.y1 < clip.y0 || tr.y0 > clip.y1)) return;   // scrolled away inside its panel
+      const framed = !zoomed(el, root);
+      const safe = framed ? safeFor(el) : { x0: -1e6, y0: -1e6, x1: 1e6, y1: 1e6 };
+      const sw = safe.x1 - safe.x0, sh = safe.y1 - safe.y0;
+      if (sw < 40 || sh < 20) return;
+      const outside = (t) => t.x0 < safe.x0 - 1 || t.y0 < safe.y0 - 1 || t.x1 > safe.x1 + 1 || t.y1 > safe.y1 + 1;
+      const tooBig = (t) => (t.x1 - t.x0) > sw + 1 || (t.y1 - t.y0) > sh + 1;
+      if (!ownOver(el) && !outside(tr)) return;
+      // originals for proportional scaling
+      const nodes = [el, ...el.querySelectorAll("*")].filter((n) => !(n instanceof SVGElement));
+      const orig = nodes.map((n) => {
+        const cs = getComputedStyle(n);
+        const fs = parseFloat(cs.fontSize) || 0;
+        const lh = cs.lineHeight === "normal" ? null : parseFloat(cs.lineHeight);
+        return { n, fs, lh, fsStyle: n.style.fontSize, lhStyle: n.style.lineHeight };
+      });
+      const baseFs = orig[0].fs || 16;
+      const floorK = Math.min(1, Math.max(FIT.floor, FIT.minPx / baseFs));
+      let kk = 1;
+      const setK = (x) => {
+        kk = x;
+        orig.forEach((o) => {
+          if (!o.fs) return;
+          o.n.style.fontSize = (o.fs * x).toFixed(2) + "px";
+          if (o.lh) o.n.style.lineHeight = (o.lh * x).toFixed(2) + "px";
+        });
+      };
+      const fitsSize = () => { const t = textRect(el); return t && !ownOver(el) && !tooBig(t); };
+      const search = () => {   // largest scale in [floorK, kk] whose text fits its box and the safe size
+        if (fitsSize()) return true;
+        let lo = floorK, hi = kk;
+        setK(lo);
+        if (!fitsSize()) return false;
+        for (let i = 0; i < 7; i += 1) {
+          const mid = (lo + hi) / 2; setK(mid);
+          if (fitsSize()) lo = mid; else hi = mid;
+        }
+        setK(lo);
+        return true;
+      };
+      let moved = false;
+      const nudge = () => {   // move the positioned container (or the block itself) back inside the safe area
+        const t = textRect(el); if (!t || !outside(t)) return;
+        let dx = 0, dy = 0;
+        if (t.x1 - t.x0 <= sw) dx = t.x0 < safe.x0 ? safe.x0 - t.x0 : (t.x1 > safe.x1 ? safe.x1 - t.x1 : 0);
+        if (t.y1 - t.y0 <= sh) dy = t.y0 < safe.y0 ? safe.y0 - t.y0 : (t.y1 > safe.y1 ? safe.y1 - t.y1 : 0);
+        if (!dx && !dy) return;
+        let target = null;
+        for (let p = el; p && !p.classList.contains("content") && p !== stage; p = p.parentElement) {
+          const cs = getComputedStyle(p);
+          if (cs.position === "absolute" || cs.position === "fixed") {
+            const pr = rectOf(p.getBoundingClientRect());
+            if ((pr.x1 - pr.x0) * (pr.y1 - pr.y0) < W * H * 0.85) target = p;
+            break;
+          }
+        }
+        let tgt = target || el;
+        if (Array.isArray(S._floats) && S._floats.some((f) => f && f.el === tgt)) tgt = el;   // micro-motion owns `translate` there
+        const tr2 = tgt.getBoundingClientRect();
+        const scale = tgt.offsetWidth ? (tr2.width * k) / tgt.offsetWidth : 1;   // frame px per layout px (content compose scale)
+        const lx = dx / (scale || 1), ly = dy / (scale || 1);
+        if (tgt === el && !target && getComputedStyle(el).position === "static") {
+          el.style.position = "relative";
+          el.style.left = ((parseFloat(el.style.left) || 0) + lx).toFixed(1) + "px";
+          el.style.top = ((parseFloat(el.style.top) || 0) + ly).toFixed(1) + "px";
+        } else {
+          // the individual `translate` property composes with GSAP's `transform`, so entrances keep working
+          const prev = (tgt.dataset.fitShift || "0 0").split(" ").map(Number);
+          const nx = prev[0] + lx, ny = prev[1] + ly;
+          tgt.dataset.fitShift = nx.toFixed(1) + " " + ny.toFixed(1);
+          tgt.style.translate = nx.toFixed(1) + "px " + ny.toFixed(1) + "px";
+        }
+        moved = true;
+      };
+      const ok = () => { const t = textRect(el); return t && !ownOver(el) && !outside(t); };
+      let wrapped = false, ellipsized = false;
+      search(); nudge();
+      if (!ok()) {
+        wrapped = true;
+        nodes.forEach((n) => { n.style.whiteSpace = "normal"; n.style.overflowWrap = "anywhere"; });
+        if (el.style.maxWidth === "" && getComputedStyle(el).maxWidth === "none" && (el.scrollWidth > el.clientWidth + 2)) el.style.maxWidth = sw.toFixed(0) + "px";
+        setK(1); search(); nudge();
+      }
+      if (!ok()) {
+        // last resort: trim trailing words, end with an ellipsis
+        const texts = () => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null); const a = []; while (w.nextNode()) if (w.currentNode.nodeValue.trim()) a.push(w.currentNode); return a; };
+        let guard = 400;
+        while (!ok() && guard-- > 0) {
+          const ts = texts(); if (!ts.length) break;
+          const total = ts.reduce((n, x) => n + x.nodeValue.trim().split(/\s+/).length, 0);
+          if (total <= 1) break;
+          const last = ts[ts.length - 1];
+          const v = last.nodeValue.replace(/\s*…$/, "").replace(/\s+$/, "");
+          const cut = v.lastIndexOf(" ");
+          if (cut <= 0) {
+            const host = last.parentElement;
+            last.nodeValue = "";
+            if (host && host !== el && !host.textContent.trim()) host.remove();
+            const ts2 = texts(); if (ts2.length) ts2[ts2.length - 1].nodeValue = ts2[ts2.length - 1].nodeValue.replace(/[\s,;:.—-]+$/, "") + "…";
+          } else {
+            last.nodeValue = v.slice(0, cut).replace(/[\s,;:.—-]+$/, "") + "…";
+          }
+          ellipsized = true;
+        }
+        nudge();
+      }
+      el.dataset.fit = kk.toFixed(3);
+      report.push({ text: (el.textContent || "").trim().slice(0, 60), scale: +kk.toFixed(3), wrapped, ellipsized, moved,
+        cls: (typeof el.className === "string" ? el.className : "").split(/\s+/).slice(0, 2).join(" ") });
+    });
+    return report;
+  };
+  /* Run the fit at the settled frame (all template entrances done), with the cinematic camera neutralised. */
+  S._autoFit = function (stage, settleT) {
+    if (S.slide && (S.slide.auto_fit === false || S.slide.autoFit === false)) return [];
+    const cams = [...stage.querySelectorAll(".cine-world, .cine-tx")];
+    let report = [];
+    try {
+      S.seek(Math.max(0, settleT));
+      const saved = cams.map((c) => c.style.transform);
+      cams.forEach((c) => { c.style.transform = "none"; });
+      const camSafe = S.cine && S.cine.safeRect ? S.cine.safeRect({ W, H, insetX: FIT.insetX, insetY: FIT.insetY, letterbox: FIT.letterbox }) : null;
+      report = S.fitText(stage, { camSafe });
+      cams.forEach((c, i) => { c.style.transform = saved[i]; });
+    } catch (err) { console.warn("auto-fit failed", err); }
+    S._fitReport = report;
+    return report;
+  };
+
   /* ---------------------------------------------------------------- load / seek */
   S._imgs = [];
   S._loadSeq = 0;
@@ -1492,6 +1834,9 @@
     if (reqTheme) S.useTheme(reqTheme);
     const th = S.theme;
     S.slide = slide = Object.assign({}, slide || {});
+    S.scrubInternalLabels(slide); // internal words ("hook", "cold open", "00:00") never reach the frame
+    S.applyCleanScreen(slide, opts); // no presentation chrome (eyebrows, chapter chips, counters) unless asked for
+    { const stEl = typeof document !== "undefined" && document.getElementById("stage"); if (stEl) stEl.classList.toggle("clean-screen", !!slide._clean_screen); }
     // Presenter visibility ("hide me"): hidden => no camera box anywhere (SCAM/CAM render as full-frame SLIDE).
     const presMode = S.presenterMode(opts.presenter != null ? opts.presenter : (slide.presenter != null ? slide.presenter : S._presenter));
     slide.presenter = presMode;
@@ -1866,7 +2211,7 @@
       chWrap.setAttribute("data-bg-layer", "1");
       const actLabel = slide.act ? `ACT ${slide.act}` : "";
       const rawEyebrow = String(slide.eyebrow || "").replace(/[*~=_]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
-      const rawCh = String(slide.chapter_title || "")
+      const rawCh = String(slide._chapter_title_visible ?? slide.chapter_title ?? "")
         .replace(/[*~=_]/g, "")
         .replace(/\s+/g, " ")
         .trim()
@@ -2067,6 +2412,9 @@
     S._cineInfo = (S.cine && !isTrans) ? S.cine.apply(stage, content, slide, th, S._dur) : null;
     S._lastCueIdx = -1;
     if (opts.liveLoop !== undefined) S._liveLoop = Boolean(opts.liveLoop);
+    // shared auto-fit: no text leaves its box or the safe area, in every view (see S.fitText)
+    const fitReport = (loadSeq === S._loadSeq && opts.autoFit !== false)
+      ? S._autoFit(stage, S._cineInfo ? S._dur - 0.15 : Math.min(S._dur - 0.1, ent + 0.9)) : [];
     S.seek(0);
     S.ready = true;
     const fxi = S.fx ? {
@@ -2087,6 +2435,7 @@
       fx: fxi,
       cues: (S.cues || []).sort((a, b) => a.t - b.t),
       cine: S._cineInfo || null,
+      fit: fitReport,
     };
   };
   S.setTransparent = function (flag) {

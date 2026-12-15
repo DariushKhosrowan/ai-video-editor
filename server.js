@@ -12,6 +12,7 @@ import {
   listThemeNames,
   loadTemplateRegistry,
 } from "./lib/project.js";
+import { browserReady, findImage } from "./lib/imageResolve.js";
 import {
   buildProjectExportBundle,
   generateBaseProjectTemplate,
@@ -27,6 +28,7 @@ import { convertDeckToPhotoBeats } from "./lib/beatSplitter.js";
 import {
   AUDIO_LIB_EXTS,
   EXPORT_FORMATS,
+  LOGO_EXTS,
   MAX_RECORDING_BYTES,
   RECORDING_EXTS,
   VIDEO_TRANSITION_TYPES,
@@ -41,6 +43,7 @@ import {
   getExportsDir,
   getRecordingsDir,
   hydrateManifest,
+  normalizeLogoWatermark,
   parseResolution,
   probeMediaFile,
   readRecordingManifest,
@@ -1177,10 +1180,13 @@ app.post(
     }
 
     atomicWriteBytes(target, body);
+    // formats a browser cannot draw (tiff, heic …) are converted to jpg on upload
+    const ready = browserReady(target);
+    const outName = path.basename(ready);
     res.status(201).json({
       ok: true,
-      filename: safeName,
-      url: `/projects/${encodeURIComponent(path.basename(projDir))}/img/${encodeURIComponent(safeName)}`,
+      filename: outName,
+      url: `/projects/${encodeURIComponent(path.basename(projDir))}/img/${encodeURIComponent(outName)}`,
       size: body.length,
     });
   }
@@ -1199,10 +1205,13 @@ app.get("/projects/:name/img/*", (req, res) => {
   if (!target) {
     return res.status(403).json({ error: "Path traversal blocked" });
   }
-  if (!fs.existsSync(target) || !fs.statSync(target).isFile()) {
+  // tolerant: other letter case / other extension; tiff/heic/… are served as their converted jpg
+  let file = fs.existsSync(target) && fs.statSync(target).isFile() ? target : findImage(relParts.join("/"), [imgDir]);
+  if (file && !safeResolveInside(imgDir, [path.relative(imgDir, file)])) file = null;
+  if (!file) {
     return res.status(404).json({ error: "Image not found" });
   }
-  res.sendFile(target);
+  res.sendFile(browserReady(file));
 });
 
 /* ---------------------------------------------------------------- Studio Recording, Punch-In & Stitch Export API */
@@ -2297,6 +2306,52 @@ async function handleProjectPdfExport(req, res) {
 app.post("/api/projects/:name/export-pdf", express.json({ limit: "10mb" }), handleProjectPdfExport);
 app.get("/api/projects/:name/export-pdf", handleProjectPdfExport);
 
+// Logo watermark for exports: the Studio's Preferences → Logo (<project>/studio-prefs.json) are the defaults,
+// the export request may override them. Default logo: the bundled English Convey logo (transparent PNG).
+const DEFAULT_LOGO_FILE = path.join(PKG_ROOT, "assets", "logos", "english-convey-transparent.png");
+
+function resolveLogoWatermark(projDir, overrides = {}) {
+  let prefs = {};
+  try {
+    prefs = JSON.parse(fs.readFileSync(path.join(projDir, "studio-prefs.json"), "utf-8")) || {};
+  } catch {
+    prefs = {};
+  }
+  const spec = normalizeLogoWatermark(prefs, overrides);
+  let filePath = DEFAULT_LOGO_FILE;
+  if (spec.logoFile && LOGO_EXTS.has(path.extname(spec.logoFile).toLowerCase())) {
+    const own = safeResolveInside(projDir, [spec.logoFile]);
+    if (own && fs.existsSync(own)) filePath = own;
+  }
+  if (!fs.existsSync(filePath)) spec.enabled = false;
+  return { ...spec, filePath, custom: filePath !== DEFAULT_LOGO_FILE };
+}
+
+app.get("/api/projects/:name/logo-watermark", (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const projDir = resolveProjectDir(req.params.name, res);
+  if (!projDir) return;
+  const wm = resolveLogoWatermark(projDir);
+  res.json({
+    ok: true,
+    enabled: wm.enabled,
+    opacity: wm.opacity,
+    sizePct: wm.sizePct,
+    marginPct: wm.marginPct,
+    logoName: wm.custom ? path.basename(wm.filePath) : "English Convey",
+    imageUrl: `/api/projects/${encodeURIComponent(path.basename(projDir))}/logo-watermark/image`,
+  });
+});
+
+app.get("/api/projects/:name/logo-watermark/image", (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const projDir = resolveProjectDir(req.params.name, res);
+  if (!projDir) return;
+  const wm = resolveLogoWatermark(projDir);
+  if (!fs.existsSync(wm.filePath)) return res.status(404).json({ error: "logo not found" });
+  res.sendFile(wm.filePath);
+});
+
 app.post("/api/projects/:name/recordings/stitch-export", express.json({ limit: "1mb" }), async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   const projDir = resolveProjectDir(req.params.name, res);
@@ -2327,6 +2382,7 @@ app.post("/api/projects/:name/recordings/stitch-export", express.json({ limit: "
   const videoTransition = VIDEO_TRANSITION_TYPES.has(rawTransition) ? rawTransition : "fade";
   const colorGrade = String(body.colorGrade || "none");
   const pacingMultiplier = Math.max(0.75, Math.min(1.5, Number(body.pacingMultiplier) || 1.0));
+  const logoWm = resolveLogoWatermark(projDir, body.logoWatermark);
 
   const manifest = readRecordingManifest(projDir);
   let parsedYaml = {};
@@ -2502,6 +2558,7 @@ app.post("/api/projects/:name/recordings/stitch-export", express.json({ limit: "
       videoTransition,
       colorGrade,
       pacingMultiplier,
+      logoWatermark: logoWm.enabled && fmt !== "wav" ? logoWm : null,
     });
     await runFfmpeg(ffArgs, 300000);
     const outProbe = await probeMediaFile(outFile);
@@ -2518,6 +2575,7 @@ app.post("/api/projects/:name/recordings/stitch-export", express.json({ limit: "
       colorGrade,
       videoTransition,
       pacingMultiplier,
+      logoWatermark: logoWm.enabled && fmt !== "wav" ? { opacity: logoWm.opacity, sizePct: logoWm.sizePct, marginPct: logoWm.marginPct } : null,
       globalBgmTrack: rawBgmSpec,
       durationSec: outProbe.durationSec || +(plan.totalEstimatedSec / pacingMultiplier).toFixed(2),
       sizeBytes: stats.size,

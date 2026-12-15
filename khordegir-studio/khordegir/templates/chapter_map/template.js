@@ -81,7 +81,7 @@ Stage.template({
       const num = A.el("div", "", n, { position: "absolute", left: "16px", top: "12px", font: "900 34px/1 Montserrat,sans-serif", color: accent });
       num.textContent = ghost ? "NEXT" : String(i + 1).padStart(2, "0");
       const tt = A.el("div", "", n, { position: "absolute", left: "16px", right: "14px", bottom: "14px", font: "800 25px/1.12 Inter,Montserrat,sans-serif", color: "#F8FAFC" });
-      tt.innerHTML = S.rich(String(c.short || c.title || "").replace(/^(FORCE|PART|CHAPTER)\s*\d+\s*[·:—-]\s*/i, ""));
+      tt.innerHTML = S.rich(String((S.visibleLabel ? S.visibleLabel(c.short || c.title || "", s) : (c.short || c.title || "")) || (ghost ? "" : `Chapter ${i + 1}`)).replace(/^(FORCE|PART|CHAPTER)\s*\d+\s*[·:—-]\s*/i, ""));
       const chk = A.el("div", "", n, { position: "absolute", right: "12px", top: "10px", width: "46px", height: "46px", borderRadius: "50%", background: "#22C55E", color: "#06210f", font: "900 30px/46px Inter,sans-serif", textAlign: "center", opacity: 0 });
       chk.textContent = "✓";
       nodes.push({ n, chk, ghost, p, i });

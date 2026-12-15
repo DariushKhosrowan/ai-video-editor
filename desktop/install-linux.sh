@@ -5,6 +5,7 @@
 #
 #   bash desktop/install-linux.sh          # install / update, add to the app menu
 #   bash desktop/install-linux.sh --test   # + record a 6-second test take and check it
+#   bash desktop/install-linux.sh --voice  # + the Podcast voice AI models (CUDA on the NVIDIA GPU) into <repo>/.venv
 #
 # After this: open "Khordegir Studio" from the app menu, or run `khordegir-studio` in a terminal.
 # ==============================================================================
@@ -78,7 +79,13 @@ EOF
 command -v update-desktop-database >/dev/null && update-desktop-database "$APPS" >/dev/null 2>&1 || true
 ok "app menu entry + 'khordegir-studio' command"
 
-if [ "${1:-}" = "--test" ]; then
+if [[ " $* " == *" --voice "* ]]; then
+  echo -e "${C}Podcast voice: AI voice models${N}"
+  bash "$ROOT/khordegir-studio/install-voice.sh" && ok "Podcast voice models installed (the app uses $ROOT/.venv)" \
+    || warn "Podcast voice models not installed — the app falls back to the ffmpeg voice chain"
+fi
+
+if [[ " $* " == *" --test "* ]]; then
   echo -e "${C}4. Test recording (6 s)${N}"
   PROJ="$(ls -dt "$ROOT"/khordegir-studio/videos/*/ 2>/dev/null | grep -v '/_' | head -1)"
   [ -n "$PROJ" ] || fail "no project in khordegir-studio/videos to test with"

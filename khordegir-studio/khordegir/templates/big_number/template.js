@@ -55,6 +55,8 @@ Stage.template({
       prefix: s.prefix,
       suffix: s.suffix ?? s.unit,
       decimals: s.decimals,
+      // a year is never "1,647": a 4-digit year (1000-2099, no unit or a decade "s") counts up without a separator; "1,700 years" keeps it
+      thousands: s.thousands != null ? !(s.thousands === false || s.thousands === "false") : !(/^(1\d{3}|20\d{2})$/.test(String(s.number ?? "").trim()) && /^s?$/.test(String(s.suffix ?? s.unit ?? "").trim())),
       enterEase: preset === "slam-count" ? "vox" : preset === "halo-pulse" ? "fluid" : undefined,
       scale: preset === "slam-count" ? 0.86 : (lively ? 0.94 : undefined),
     });

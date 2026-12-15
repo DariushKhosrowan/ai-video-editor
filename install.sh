@@ -7,6 +7,7 @@
 #   bash install.sh           # Fresh installation / نصب اولیه
 #   bash install.sh --update  # Update code & dependencies / بروزرسانی
 #   bash install.sh --start   # Install and run immediately / نصب و اجرای فوری
+#   bash install.sh --voice   # + Podcast voice AI models (NVIDIA GPU auto-detected) / مدل‌های صدای پادکست
 #   npm run setup             # via npm / اجرا از طریق npm
 #   npm run update            # via npm / بروزرسانی از طریق npm
 # ==============================================================================
@@ -31,6 +32,7 @@ cd "$SCRIPT_DIR"
 
 IS_UPDATE=false
 AUTO_START=false
+WITH_VOICE=false
 
 for arg in "$@"; do
   case "$arg" in
@@ -39,6 +41,9 @@ for arg in "$@"; do
       ;;
     --start|-s)
       AUTO_START=true
+      ;;
+    --voice)
+      WITH_VOICE=true
       ;;
   esac
 done
@@ -87,6 +92,14 @@ if command -v python3 >/dev/null 2>&1; then
   fi
 else
   echo "   • پایتون نصب نیست (محیط وب Node.js کاملاً مستقل و خودکفا است)."
+fi
+
+# 4b. Optional: Podcast voice AI models (khordegir enhance-voice / finish --voice)
+if [ "$WITH_VOICE" = true ]; then
+  echo -e "${CYAN}▶ نصب مدل‌های هوش مصنوعی صدای پادکست (Podcast voice)...${NC}"
+  bash khordegir-studio/install-voice.sh || echo -e "${AMBER}⚠️ نصب مدل‌های صدا کامل نشد؛ صدای پادکست با فیلترهای ffmpeg کار می‌کند.${NC}"
+else
+  echo "   • صدای پادکست با هوش مصنوعی: bash khordegir-studio/install-voice.sh  (یا bash install.sh --voice)"
 fi
 
 # 5. Run Verification Tests

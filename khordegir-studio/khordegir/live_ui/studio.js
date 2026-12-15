@@ -7,7 +7,16 @@
    Flags (retake from a flag): A / ⚑ Flag marks "good up to here". With flags set, Record continues from the latest
    flag (or the one you click): the stage jumps back to that beat and everything after the flag is replaced by the
    new part. Parts + flags live in recordings/<session>.session.json; Export → Finish session stitches them.
-   Preferences → Recording → "Flags" turns the whole feature on/off (off = every Record is a fresh, separate take). */
+   Preferences → Recording → "Flags" turns the whole feature on/off (off = every Record is a fresh, separate take).
+   Logo watermark (Preferences → Logo, Export menu): bottom-right, adjustable opacity/size/margin, burned in only by
+   Export → Finish … → MP4 (khordegir finish --logo …); the stage shows a live preview of it, hidden while recording.
+   Podcast voice (Preferences → Voice, Export menu): smart AI + DSP voice enhancement (khordegir enhance-voice /
+   finish --voice): on/off for Finish, preset, every stage (Auto or manual: noise, AI mix, echo, high-pass, warmth, presence,
+   air, de-esser, compression, breaths), target loudness + true peak, "Reset to best"; Enhance voice of a take and a
+   15-second before/after preview with players + spectrograms.
+   Background music (Preferences → Music, Record + Export menus): pick a track or a playlist before recording (bundled CC BY
+   library + your own files in <project>/music/), preview it, set level / ducking / fades; Finish → MP4 lays it under the
+   voice (khordegir finish --music …), or add it to any take afterwards (khordegir music <video>). */
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
@@ -16,8 +25,14 @@
     font: "Inter, 'Segoe UI', Arial, sans-serif", lh: 1.32, fg: "#f4f1ea", bg: "#0b0b0d", acc: "#ffcc4d",
     keys: { next: "", prev: "", blank: "", record: "r, R", pause: "k, K, Pause", flag: "a, A", flagPrev: "[", flagNext: "]", retake: "x, X", timeline: "t, T" },
     source: "tab", mic: "", clean: false, cam: false, camDev: "", camPos: "br", camSize: 22,
-    countdown: 3, mbps: 12, prefix: "take", folder: "", sfx: false, flags: true,
+    countdown: 3, mbps: 0, prefix: "take", folder: "", sfx: false, flags: true,
     keepLive: true, autoFlag: false, retakeCountdown: 2, preroll: 0, levelWarn: true,
+    quality: "1080p30", encoder: "auto", direct: true, perfWarn: true, perfV: 1, labels: false,
+    logo: true, logoFile: "", logoOpacity: 0.35, logoSize: 12, logoMargin: 2.5,
+    voice: false, voicePreset: "podcast", voiceStrength: "auto", voiceLufs: -16,
+    voiceTruePeak: -1, voiceDenoise: "auto", voiceAiMix: "auto", voiceDereverb: "auto", voiceHighpass: "auto", voiceWarmth: 0, voicePresence: 0,
+    voiceAir: 0, voiceDeess: "auto", voiceCompress: "auto", voiceBreath: "auto", voicePlosive: "auto", voiceHum: "auto", voiceRepair: "auto", voiceLevel: "auto", voiceTube: "auto",
+    music: false, musicTracks: "dark-secret", musicLevel: -14, musicDuck: 9, musicFadeIn: 1.5, musicFadeOut: 4,
   };
   const LS = "khordegir_studio_prefs";
   let prefs = load();
@@ -32,7 +47,8 @@
   function load() {
     let p = {};
     try { p = JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch (_) { p = {}; }
-    return Object.assign({}, DEFAULTS, p, { keys: Object.assign({}, DEFAULTS.keys, p.keys || {}) });
+    if (!p.perfV && p.mbps === 12) p.mbps = 0; // the old fixed 12 Mbps default → Auto (sized to the quality)
+    return Object.assign({}, DEFAULTS, p, { keys: Object.assign({}, DEFAULTS.keys, p.keys || {}), perfV: 1 });
   }
   function save(sync = true) {
     try { localStorage.setItem(LS, JSON.stringify(prefs)); } catch (_) {}
@@ -53,6 +69,7 @@
     if (prefs.thumb && !$("thNext").src) $("thNext").src = "/stage?thumb=1&offset=1";
     document.body.classList.toggle("no-flags", !prefs.flags); $("mFlags").checked = !!prefs.flags;
     if (typeof renderFlags === "function" && window.studio.ready) renderFlags();
+    $("mLogo").checked = !!prefs.logo; $("mVoice").checked = !!prefs.voice; $("mMusic").checked = !!prefs.music;
     $("mMirror").checked = !!prefs.mirror; $("mThumb").checked = !!prefs.thumb; $("mNextLine").checked = !!prefs.nextLine; $("mWebcam").checked = !!prefs.cam;
     document.querySelectorAll('input[name=mlayout]').forEach((i) => { i.checked = i.value === prefs.layout; });
     document.querySelectorAll('input[name=msrc]').forEach((i) => { i.checked = i.value === prefs.source; });
@@ -60,7 +77,8 @@
     ["next", "prev", "blank"].forEach((a) => { const l = keyList(prefs.keys[a]); if (l.length) custom[a] = l; });
     if (window.KhordegirLive && KhordegirLive.setBindings) KhordegirLive.setBindings(Object.keys(custom).length ? custom : null);
     const sf = $("stageFrame");
-    const want = "/stage?studio=1" + (prefs.sfx ? "" : "&mute=1");
+    const want = "/stage?studio=1" + (prefs.sfx ? "" : "&mute=1") + (prefs.labels ? "&labels=1" : "");
+    $("mLabels").checked = !!prefs.labels;
     if (sf.getAttribute("src") !== want) sf.setAttribute("src", want);
     requestAnimationFrame(fit);
   }
@@ -77,8 +95,23 @@
     const bx = box.offsetLeft, by = box.offsetTop, bw = box.offsetWidth, bh = box.offsetHeight;
     cam.style.left = (prefs.camPos.includes("r") ? bx + bw - w - m : bx + m) + "px";
     cam.style.top = (prefs.camPos.includes("b") ? by + bh - Math.round(w * 9 / 16) - m : by + m) + "px";
+    placeLogo();
   }
   window.addEventListener("resize", fit);
+
+  // ---------------------------------------------------------------- logo watermark preview (what Finish → MP4 burns in)
+  let logoDraft = null; // unsaved values while Preferences → Logo is open, so the sliders preview live
+  const logoSrc = (file, bust) => "/live/logo" + (file ? "?file=" + encodeURIComponent(file) : "") + (bust ? (file ? "&" : "?") + "v=" + bust : "");
+  function placeLogo() {
+    const L = logoDraft || prefs, img = $("logoPreview"), box = $("stageBox");
+    const want = logoSrc(L.logoFile, L.logoBust);
+    if (img.getAttribute("src") !== want) { img.setAttribute("src", want); img.onload = placeLogo; }
+    img.hidden = !L.logo || !box.offsetWidth;
+    if (img.hidden) return;
+    const bw = box.offsetWidth, bh = box.offsetHeight, w = Math.round(bw * L.logoSize / 100), m = Math.round(bw * L.logoMargin / 100);
+    const h = img.naturalWidth ? Math.round(w * img.naturalHeight / img.naturalWidth) : w;
+    Object.assign(img.style, { width: w + "px", left: (box.offsetLeft + bw - w - m) + "px", top: (box.offsetTop + bh - h - m) + "px", opacity: String(L.logoOpacity) });
+  }
 
   // ---------------------------------------------------------------- prompter
   const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
@@ -93,7 +126,7 @@
     const b = beats[s.beat - 1]; if (!b) return;
     const nb = beats[s.beat];
     $("beatNo").textContent = `${s.beat} / ${s.total}`;
-    $("chapter").textContent = b.chapter || "";
+    $("chapter").textContent = [b.chapter, b.note ? `📝 ${b.note}` : ""].filter(Boolean).join("  ·  "); // note = writer-only, never on video
     $("now").innerHTML = fmtSay(b.say);
     $("next").textContent = nb ? firstLine(nb.say) || "(visual beat)" : "— end —";
     document.body.classList.toggle("is-blank", !!s.blank);
@@ -120,30 +153,34 @@
   function meterOn(stream) {
     meterOff();
     if (!stream || !stream.getAudioTracks().length) return;
-    meterCtx = meterCtx || new (window.AudioContext || window.webkitAudioContext)();
+    // "playback" latency: the meter needs no low-latency audio thread, and a relaxed one leaves the CPU to the recorder
+    try { meterCtx = meterCtx || new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "playback" }); }
+    catch (_) { meterCtx = meterCtx || new (window.AudioContext || window.webkitAudioContext)(); }
     if (meterCtx.state === "suspended") meterCtx.resume().catch(() => {});
     meterSrc = meterCtx.createMediaStreamSource(stream);
     const an = meterCtx.createAnalyser(); an.fftSize = 1024; meterSrc.connect(an);
-    const buf = new Float32Array(an.fftSize);
+    const buf = new Float32Array(an.fftSize), fill = $("meterFill"), box = $("meter");
+    let lastW = "", lastTitleAt = 0;
     const tick = () => {
-      an.getFloatTimeDomainData(buf);
-      let sum = 0; for (let i = 0; i < buf.length; i += 1) sum += buf[i] * buf[i];
+      if (document.hidden) return;
+      an.getFloatTimeDomainData(buf); // one read gives both the level and the peak
+      let sum = 0, peak = 0;
+      for (let i = 0; i < buf.length; i += 1) { const v = buf[i]; sum += v * v; const a = v < 0 ? -v : v; if (a > peak) peak = a; }
       const db = 20 * Math.log10(Math.sqrt(sum / buf.length) + 1e-6);
-      $("meterFill").style.width = Math.max(0, Math.min(100, (db + 60) / 60 * 100)).toFixed(1) + "%";
-      $("meter").title = `microphone ${db.toFixed(0)} dBFS`;
-      levelWatch(an, db);
-      meterRaf = requestAnimationFrame(tick);
+      const w = Math.max(0, Math.min(100, (db + 60) / 60 * 100)).toFixed(0) + "%";
+      if (w !== lastW) { fill.style.width = w; lastW = w; }
+      const now = performance.now();
+      if (now - lastTitleAt > 500) { box.title = `microphone ${db.toFixed(0)} dBFS`; lastTitleAt = now; }
+      levelWatch(peak, db);
     };
+    meterRaf = setInterval(tick, 50); // 20 Hz is smooth for a meter and a fraction of the work of every frame
     tick();
   }
   // Preferences → "Warn about clipping / silence" while recording
   let clipAt = 0, clipMsgAt = 0, silentSince = 0, silenceWarned = false;
-  const peakBuf = new Float32Array(1024);
-  function levelWatch(an, db) {
+  function levelWatch(peak, db) {
     if (!rec || !prefs.levelWarn || rec.mr.state !== "recording") { $("meter").classList.remove("clip"); silentSince = 0; return; }
     const now = performance.now();
-    an.getFloatTimeDomainData(peakBuf);
-    let peak = 0; for (let i = 0; i < peakBuf.length; i += 1) peak = Math.max(peak, Math.abs(peakBuf[i]));
     if (peak >= 0.985) {
       clipAt = now; $("meter").classList.add("clip");
       if (now - clipMsgAt > 5000) { clipMsgAt = now; setStatus("⚠ Microphone is clipping — move back a little or lower the input gain", "warn"); }
@@ -153,10 +190,11 @@
       else if (!silenceWarned && now - silentSince > 8000) { silenceWarned = true; setStatus("⚠ No sound from the microphone for 8 s — muted, or the wrong device?", "warn"); }
     } else { silentSince = 0; silenceWarned = false; }
   }
-  function meterOff() { cancelAnimationFrame(meterRaf); if (meterSrc) try { meterSrc.disconnect(); } catch (_) {} meterSrc = null; $("meterFill").style.width = "0"; $("meter").classList.remove("clip"); }
+  function meterOff() { clearInterval(meterRaf); if (meterSrc) try { meterSrc.disconnect(); } catch (_) {} meterSrc = null; $("meterFill").style.width = "0"; $("meter").classList.remove("clip"); }
   async function micStream() {
     const c = !!prefs.clean;
-    return navigator.mediaDevices.getUserMedia({ audio: { deviceId: prefs.mic ? { exact: prefs.mic } : undefined, echoCancellation: c, noiseSuppression: c, autoGainControl: c, channelCount: 1, sampleRate: 48000 } });
+    return navigator.mediaDevices.getUserMedia({ audio: { deviceId: prefs.mic ? { exact: prefs.mic } : undefined, echoCancellation: c, noiseSuppression: c, autoGainControl: c, channelCount: { ideal: 1 } } });
+    // no forced sampleRate: forcing 48 kHz on a 44.1 kHz mic adds a resampler, a common source of clicks and dropouts
   }
   async function testMic() {
     try {
@@ -169,6 +207,103 @@
 
   // ---------------------------------------------------------------- recorder
   let rec = null;
+  // ---------------------------------------------------------------- performance: quality, encoder, health
+  const QUALITY = { "1080p30": [1920, 1080, 30], "720p30": [1280, 720, 30], "1080p24": [1920, 1080, 24], "720p24": [1280, 720, 24], "1080p60": [1920, 1080, 60], "720p60": [1280, 720, 60] };
+  const quality = () => QUALITY[prefs.quality] || QUALITY["1080p30"];
+  const autoMbps = (w, h, fps) => Math.max(2, Math.round(8 * (w * h * fps) / (1920 * 1080 * 30) * 10) / 10); // 8 Mbps at 1080p30
+  const videoMbps = () => { const [w, h, f] = quality(); return prefs.mbps > 0 ? prefs.mbps : autoMbps(w, h, f); };
+  // cheapest first when there is no hardware encoder: H.264 (OpenH264) and VP8 are far lighter than VP9 in software
+  const ENCODERS = {
+    h264: { label: "H.264 (MP4)", mimes: ["video/mp4;codecs=avc1.640028,mp4a.40.2", "video/mp4;codecs=avc1,mp4a.40.2", "video/mp4"], probe: 'video/mp4;codecs="avc1.640028"' },
+    h264webm: { label: "H.264 (WebM)", mimes: ["video/webm;codecs=h264,opus", "video/webm;codecs=avc1,opus"], probe: 'video/mp4;codecs="avc1.640028"' },
+    vp8: { label: "VP8", mimes: ["video/webm;codecs=vp8,opus"], probe: 'video/webm;codecs="vp8"' },
+    vp9: { label: "VP9", mimes: ["video/webm;codecs=vp9,opus"], probe: 'video/webm;codecs="vp09.00.40.08"' },
+  };
+  const encCache = {};
+  async function chooseEncoder(hasVideo) {
+    if (!hasVideo) return { mime: pickMime(false), label: "audio", hw: null };
+    const [w, h, fps] = quality(), key = [prefs.encoder, w, h, fps].join("|");
+    if (encCache[key]) return encCache[key];
+    const supported = (e) => e.mimes.find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
+    const order = prefs.encoder !== "auto" && ENCODERS[prefs.encoder] ? [prefs.encoder] : ["h264", "h264webm", "vp8", "vp9"];
+    const found = [];
+    for (const id of order) {
+      const e = ENCODERS[id], mime = supported(e);
+      if (!mime) continue;
+      let info = null;
+      try {
+        if (navigator.mediaCapabilities && navigator.mediaCapabilities.encodingInfo)
+          info = await navigator.mediaCapabilities.encodingInfo({ type: "record", video: { contentType: e.probe, width: w, height: h, bitrate: videoMbps() * 1e6, framerate: fps } });
+      } catch (_) { info = null; }
+      found.push({ id, mime, label: e.label, hw: info ? !!info.powerEfficient : null, smooth: info ? !!info.smooth : null });
+    }
+    const pick = found.find((f) => f.hw) || found.find((f) => f.smooth) || found[0] || { id: "", mime: pickMime(true), label: "browser default", hw: null };
+    encCache[key] = pick;
+    return pick;
+  }
+  async function checkComputer() {
+    const out = [], [w, h, fps] = quality();
+    for (const id of Object.keys(ENCODERS)) {
+      const e = ENCODERS[id], mime = e.mimes.find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
+      if (!mime) { out.push(`${e.label}: not available`); continue; }
+      let info = null;
+      try { info = await navigator.mediaCapabilities.encodingInfo({ type: "record", video: { contentType: e.probe, width: w, height: h, bitrate: videoMbps() * 1e6, framerate: fps } }); } catch (_) {}
+      out.push(`${e.label}: ${info ? (info.powerEfficient ? "hardware ✓" : "software") + (info.smooth ? ", smooth" : ", may stutter") : "available"}`);
+    }
+    Object.keys(encCache).forEach((k) => delete encCache[k]);
+    const pick = await chooseEncoder(true);
+    const cores = navigator.hardwareConcurrency || "?", mem = navigator.deviceMemory ? `${navigator.deviceMemory} GB+` : "?";
+    let gl = "unknown";
+    try {
+      const c = document.createElement("canvas").getContext("webgl", { powerPreference: "high-performance" });
+      const dbg = c && c.getExtension("WEBGL_debug_renderer_info");
+      gl = (dbg ? c.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : c && c.getParameter(c.RENDERER)) || "unknown";
+    } catch (_) {}
+    let sys = null;
+    try { sys = await (await fetch("/live/system")).json(); } catch (_) {}
+    let gpuLine = `Drawing on: ${gl}`;
+    if (sys) {
+      gpuLine += ` · NVIDIA: ${sys.nvidia || "none found"} · power: ${sys.power} · Finish/export encodes with ${sys.encoder === "h264_nvenc" ? "NVENC (NVIDIA)" : "the CPU (x264)"}`;
+      if (sys.nvidia && !/nvidia|geforce|rtx|quadro/i.test(gl)) gpuLine += `\n⚠ The studio is drawing on the integrated GPU, not your ${sys.nvidia} — start it with "khordegir studio <project>" (or "khordegir live <project> --open") to use the NVIDIA card`;
+    }
+    const tip = pick.hw ? "" : (h > 720 || fps > 30 ? " — no hardware encoder at this quality: 720p 30 will run much lighter." : " — software encoding: keep the webcam off for the lightest recording.");
+    return `${prefs.quality.replace("p", "p ")} fps · ${videoMbps()} Mbps · ${cores} CPU threads · memory ${mem}\n${gpuLine}\n${out.join(" · ")}\nWill use: ${pick.label}${pick.hw ? " (hardware)" : pick.hw === false ? " (software)" : ""}${tip}`;
+  }
+  window.studio.checkComputer = checkComputer;
+  // live health check while recording: dropped video frames, lost audio, a blocked page
+  function healthWatch(stream) {
+    const at = stream.getAudioTracks()[0], vt = stream.getVideoTracks()[0];
+    const h = { videoFrames: 0, videoDropped: 0, audioLostMs: 0, stalls: 0, worstStallMs: 0 };
+    const snap = () => {
+      const a = at && at.stats, v = vt && vt.stats;
+      return { a: a ? { tot: a.totalFramesDuration || 0, del: a.deliveredFramesDuration || 0 } : null,
+               v: v ? { tot: v.totalFrames || 0, del: v.deliveredFrames || 0, dis: v.discardedFrames || 0 } : null };
+    };
+    let base = snap(), last = performance.now(), warnedAt = 0;
+    const lag = setInterval(() => { // event-loop stall: the page could not run for a while
+      const now = performance.now(), d = now - last - 250; last = now;
+      if (d > 120) { h.stalls += 1; h.worstStallMs = Math.max(h.worstStallMs, Math.round(d)); }
+    }, 250);
+    const check = setInterval(() => {
+      if (!rec || rec.mr.state !== "recording") { base = snap(); return; }
+      const cur = snap();
+      let dropFrac = 0, lostMs = 0;
+      if (cur.v && base.v) {
+        const tot = cur.v.tot - base.v.tot, bad = (cur.v.tot - cur.v.del) - (base.v.tot - base.v.del) + (cur.v.dis - base.v.dis);
+        h.videoFrames += Math.max(0, tot); h.videoDropped += Math.max(0, bad); dropFrac = tot > 0 ? bad / tot : 0;
+      }
+      if (cur.a && base.a) { lostMs = Math.max(0, ((cur.a.tot - cur.a.del) - (base.a.tot - base.a.del)) * 1000); h.audioLostMs += lostMs; }
+      base = cur;
+      const now = performance.now();
+      if (prefs.perfWarn && now - warnedAt > 12000 && (dropFrac > 0.08 || lostMs > 40)) {
+        warnedAt = now;
+        const what = lostMs > 40 ? `audio dropped ${Math.round(lostMs)} ms` : `${Math.round(dropFrac * 100)}% of video frames dropped`;
+        setStatus(`⚠ This computer is struggling (${what}) — Preferences → Recording → Quality 720p 30 and webcam off make it much lighter`, "warn");
+      }
+    }, 2000);
+    return { h, stop() { clearInterval(lag); clearInterval(check); return h; } };
+  }
+
   function pickMime(hasVideo) {
     // MP4 first (Chrome/Edge 126+ record H.264/AAC natively); WebM only as fallback.
     const c = hasVideo ? ["video/mp4;codecs=avc1.640028,mp4a.40.2", "video/mp4;codecs=avc1,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"]
@@ -192,11 +327,15 @@
         setStatus("Starting…");
         mic = await micStream(); cleanup.push(mic);
         if (prefs.cam && !nativeRec()) {
-          cam = await navigator.mediaDevices.getUserMedia({ video: { deviceId: prefs.camDev ? { exact: prefs.camDev } : undefined, width: { ideal: 1280 }, height: { ideal: 720 } } });
+          // a picture-in-picture only needs a small frame; full frame only when the camera is the whole picture
+          const [qw, qh, qf] = quality(), pip = src === "tab" || src === "window";
+          cam = await navigator.mediaDevices.getUserMedia({ video: { deviceId: prefs.camDev ? { exact: prefs.camDev } : undefined,
+            width: { ideal: pip ? 960 : qw }, height: { ideal: pip ? 540 : qh }, frameRate: { ideal: Math.min(qf, 30) } } });
           cleanup.push(cam);
         }
         if (!nativeRec() && (src === "tab" || src === "window")) {
-          const vopts = { frameRate: 30, width: { ideal: 1920 }, height: { ideal: 1080 } };
+          const [qw, qh, qf] = quality();
+          const vopts = { frameRate: { ideal: qf, max: qf }, width: { ideal: qw }, height: { ideal: qh } };
           if (src === "tab") vopts.displaySurface = "browser";
           display = await navigator.mediaDevices.getDisplayMedia({ video: vopts, audio: false, preferCurrentTab: src === "tab",
             selfBrowserSurface: src === "tab" ? "include" : "exclude", surfaceSwitching: "exclude", monitorTypeSurfaces: src === "tab" ? "exclude" : "include" });
@@ -258,41 +397,63 @@
     let stream;
     const nat = nativeRec();
     const hasVideo = src !== "voice" || !!cam || (nat && !!prefs.cam);
-    let canvas = null, drawTimer = 0;
+    let canvas = null, drawTimer = 0, direct = false;
+    const [QW, QH, QF] = quality();
+    // Fastest path: one picture and no picture-in-picture → hand the capture track straight to the encoder.
+    // No canvas, no per-frame copy on the page's thread; Finish scales it to 1920×1080 anyway.
+    const only = nat ? null : display && !cam ? display.getVideoTracks()[0] : cam && !display ? cam.getVideoTracks()[0] : null;
     if (nat) {
       window.studio.captureSize = !hasVideo ? "voice" : src === "voice" ? "camera (native)" : `stage 1920x1080 (native ${deskCaps.encoder})`;
+    } else if (hasVideo && only && prefs.direct) {
+      try { await only.applyConstraints({ frameRate: { ideal: QF, max: QF }, width: { max: QW }, height: { max: QH } }); } catch (_) { /* keep the track as it is */ }
+      stream = new MediaStream([only, ...mic.getAudioTracks()]);
+      direct = true;
+      const st = only.getSettings();
+      window.studio.captureSize = `${st.width || "?"}x${st.height || "?"}`;
     } else if (hasVideo) {
-      canvas = document.createElement("canvas"); canvas.width = 1920; canvas.height = 1080;
-      const g = canvas.getContext("2d");
+      canvas = document.createElement("canvas"); canvas.width = QW; canvas.height = QH;
+      const g = canvas.getContext("2d", { alpha: false, desynchronized: true }) || canvas.getContext("2d");
       const dv = display ? Object.assign(document.createElement("video"), { muted: true, playsInline: true, srcObject: display }) : null;
       const cv = cam ? Object.assign(document.createElement("video"), { muted: true, playsInline: true, srcObject: cam }) : null;
       const playQ = (v) => Promise.race([v.play().catch(() => {}), new Promise((r) => setTimeout(r, 1500))]);
       if (dv) await playQ(dv);
       if (cv) await playQ(cv);
+      const k = QW / 1920; // layout below is in 1920-wide units
       const draw = () => {
-        g.fillStyle = "#000"; g.fillRect(0, 0, 1920, 1080);
         if (dv && dv.videoWidth) {
-          const s = Math.min(1920 / dv.videoWidth, 1080 / dv.videoHeight), w = dv.videoWidth * s, h = dv.videoHeight * s;
-          g.drawImage(dv, (1920 - w) / 2, (1080 - h) / 2, w, h);
-        }
+          const sc = Math.min(QW / dv.videoWidth, QH / dv.videoHeight), w = dv.videoWidth * sc, h = dv.videoHeight * sc;
+          if (w < QW || h < QH) { g.fillStyle = "#000"; g.fillRect(0, 0, QW, QH); }
+          g.drawImage(dv, (QW - w) / 2, (QH - h) / 2, w, h);
+        } else { g.fillStyle = "#000"; g.fillRect(0, 0, QW, QH); }
         if (cv && cv.videoWidth) {
-          const full = !dv, W = full ? 1920 : Math.round(1920 * prefs.camSize / 100), H = full ? 1080 : Math.round(W * 9 / 16), m = 36;
-          const x = full ? 0 : (prefs.camPos.includes("r") ? 1920 - W - m : m), y = full ? 0 : (prefs.camPos.includes("b") ? 1080 - H - m : m);
+          const full = !dv, W = full ? QW : Math.round(QW * prefs.camSize / 100), H = full ? QH : Math.round(W * 9 / 16), m = Math.round(36 * k);
+          const x = full ? 0 : (prefs.camPos.includes("r") ? QW - W - m : m), y = full ? 0 : (prefs.camPos.includes("b") ? QH - H - m : m);
           const sr = Math.max(W / cv.videoWidth, H / cv.videoHeight), sw = W / sr, sh = H / sr;
-          g.save(); if (!full) { g.beginPath(); (g.roundRect ? g.roundRect(x, y, W, H, 18) : g.rect(x, y, W, H)); g.clip(); }
+          g.save(); if (!full) { g.beginPath(); (g.roundRect ? g.roundRect(x, y, W, H, Math.round(18 * k)) : g.rect(x, y, W, H)); g.clip(); }
           g.drawImage(cv, (cv.videoWidth - sw) / 2, (cv.videoHeight - sh) / 2, sw, sh, x, y, W, H); g.restore();
         }
       };
-      draw(); drawTimer = setInterval(draw, 1000 / 30); // interval, not rAF: keeps drawing if the window loses focus
-      stream = canvas.captureStream(30);
+      draw(); drawTimer = setInterval(draw, 1000 / QF); // interval, not rAF: keeps drawing if the window loses focus
+      stream = canvas.captureStream(QF);
       mic.getAudioTracks().forEach((t) => stream.addTrack(t));
       window.studio.captureSize = display ? (() => { const st = display.getVideoTracks()[0].getSettings(); return `${st.width}x${st.height}`; })() : "camera";
     } else {
       stream = new MediaStream(mic.getAudioTracks());
       window.studio.captureSize = "voice";
     }
-    const mime = nat ? (hasVideo ? "video/mp4" : "audio/mp4") : pickMime(hasVideo);
-    const mr = nat ? nativeRecorder({ hasVideo, stage: src !== "voice", mic, mime }) : new MediaRecorder(stream, Object.assign({ audioBitsPerSecond: 192000 }, mime ? { mimeType: mime } : {}, hasVideo ? { videoBitsPerSecond: prefs.mbps * 1e6 } : {}));
+    window.studio.directCapture = direct;
+    let mr, mime;
+    if (nat) {
+      mime = hasVideo ? "video/mp4" : "audio/mp4";
+      mr = nativeRecorder({ hasVideo, stage: src !== "voice", mic, mime });
+      window.studio.encoder = { label: `native ${deskCaps.encoder || ""}`.trim(), mime, hw: true };
+    } else {
+      const enc = await chooseEncoder(hasVideo);
+      window.studio.encoder = enc;
+      mime = enc.mime;
+      try { mr = new MediaRecorder(stream, Object.assign({ audioBitsPerSecond: 160000 }, mime ? { mimeType: mime } : {}, hasVideo ? { videoBitsPerSecond: Math.round(videoMbps() * 1e6) } : {})); }
+      catch (e) { mr = new MediaRecorder(stream); } // a codec the browser advertised but refused: its default still records
+    }
     window.studio.phase = "server";
     // server take (fallback: keep chunks for a browser download)
     let take = null;
@@ -317,6 +478,7 @@
       clock() { const now = t0.pausedAt || performance.now(); return Math.max(0, (now - t0.at - t0.paused) / 1000); },
       mark(s) { this.events.push({ t: +this.clock().toFixed(3), beat: s.beat, blank: !!s.blank }); },
       stopAll() { clearInterval(drawTimer); if (!prefs.keepLive) releaseDevices(true); },
+      health: healthWatch(stream),
     };
     window.studio.rec = rec;
     if (nat) mr.onstarted = () => { if (!t0.pausedAt) t0.at = performance.now(); };
@@ -347,7 +509,8 @@
         duration = +rec.mr.fileDuration.toFixed(3);
       }
       const sidecar = { version: 1, project: meta.project, title: meta.title, started: new Date(Date.now() - duration * 1000).toISOString(),
-        mime: rec.mime, source: src, capture: window.studio.captureSize, webcam: !!cam, width: hasVideo ? 1920 : 0, height: hasVideo ? 1080 : 0, fps: 30,
+        mime: rec.mime, source: src, capture: window.studio.captureSize, webcam: !!cam, width: hasVideo ? QW : 0, height: hasVideo ? QH : 0, fps: QF,
+        encoder: enc.label + (enc.hw ? " (hardware)" : enc.hw === false ? " (software)" : ""), direct, health: rec.health.stop(),
         total: meta.total, duration, events: rec.events, pauses: rec.pauses,
         note: "t = seconds on the recording clock (pauses removed) when the stage showed `beat`." };
       let result = null;
@@ -371,6 +534,9 @@
         saveSession();
       }
       window.studio.lastSidecar = sidecar;
+      const hl = sidecar.health;
+      if (hl && (hl.audioLostMs > 40 || (hl.videoFrames && hl.videoDropped / hl.videoFrames > 0.05)))
+        setStatus(`Saved — but this take lost ${hl.audioLostMs > 40 ? Math.round(hl.audioLostMs) + " ms of audio" : Math.round(100 * hl.videoDropped / hl.videoFrames) + "% of video frames"}. Preferences → Recording → Quality 720p 30 is much lighter`, "warn");
       rec.stopAll(); rec = null; window.studio.rec = null;
       document.body.classList.remove("recording"); $("recBadge").hidden = true; $("bPause").hidden = true; $("recLabel").textContent = "Record";
       if (!devs) { $("camPreview").hidden = true; meterOff(); }
@@ -381,7 +547,7 @@
     mr.start(1000);
     rec.mark(from ? { beat: from.beat, blank: !!from.blank } : state || { beat: 1, blank: false }); // the goto may not have echoed back yet
     document.body.classList.add("recording"); $("recBadge").hidden = false; $("bPause").hidden = false; $("recLabel").textContent = "Stop";
-    setStatus(`Recording ${hasVideo ? "1920×1080 (capture " + window.studio.captureSize + ")" : "voice + beat timings"} · ${rec.mime}`);
+    setStatus(`Recording ${hasVideo ? `${QW}×${QH} ${QF} fps (capture ${window.studio.captureSize}${direct ? ", direct" : ", composed"})` : "voice + beat timings"} · ${enc.label}${enc.hw ? " hardware" : enc.hw === false ? " software" : ""}`);
     rec.togglePause = () => {
       if (mr.state === "recording") { mr.pause(); t0.pausedAt = performance.now(); rec.pauses.push({ at: +rec.clock().toFixed(3) }); $("recBadge").classList.add("paused"); $("bPause").textContent = "▶"; setStatus("Paused — K to resume"); }
       else if (mr.state === "paused") { const d = performance.now() - t0.pausedAt; t0.paused += d; t0.pausedAt = 0; rec.pauses[rec.pauses.length - 1].dur = +(d / 1000).toFixed(3); mr.resume(); $("recBadge").classList.remove("paused"); $("bPause").textContent = "❚❚"; setStatus("Recording"); }
@@ -543,7 +709,7 @@
   }
   // ---------------------------------------------------------------- devices kept live between takes
   let devs = null; // { key, mic, cam, display }
-  const devKey = () => [prefs.source, prefs.mic, prefs.clean, prefs.cam, prefs.camDev, nativeRec()].join("|");
+  const devKey = () => [prefs.source, prefs.mic, prefs.clean, prefs.cam, prefs.camDev, prefs.quality, nativeRec()].join("|");
   const streamAlive = (st) => !st || st.getTracks().every((t) => t.readyState === "live");
   function releaseDevices(quiet) {
     if (devs) [devs.mic, devs.cam, devs.display].forEach((st) => st && st.getTracks().forEach((t) => t.stop()));
@@ -596,7 +762,15 @@
     $("kNext").value = p.keys.next; $("kPrev").value = p.keys.prev; $("kBlank").value = p.keys.blank; $("kRecord").value = p.keys.record; $("kPause").value = p.keys.pause; $("kFlag").value = p.keys.flag; $("kFlagPrev").value = p.keys.flagPrev; $("kFlagNext").value = p.keys.flagNext; $("pFlags").checked = !!p.flags; $("kRetake").value = p.keys.retake; $("kTimeline").value = p.keys.timeline || "t, T";
     $("pKeepLive").checked = !!p.keepLive; $("pAutoFlag").checked = !!p.autoFlag; $("pRetakeCd").value = p.retakeCountdown; $("pPreroll").value = p.preroll; $("pLevelWarn").checked = !!p.levelWarn;
     $("pSource").value = p.source; $("pClean").checked = p.clean; $("pCam").checked = p.cam; $("pCamPos").value = p.camPos; $("pCamSize").value = p.camSize;
-    $("pCountdown").value = p.countdown; $("pMbps").value = p.mbps; $("pPrefix").value = p.prefix; $("pFolder").value = p.folder; $("pSfx").checked = p.sfx;
+    $("pCountdown").value = p.countdown; $("pMbps").value = p.mbps || 0;
+    $("pQuality").value = p.quality; $("pEncoder").value = p.encoder; $("pDirect").checked = !!p.direct; $("pPerfWarn").checked = !!p.perfWarn; $("perfHint").textContent = ""; $("pPrefix").value = p.prefix; $("pFolder").value = p.folder; $("pSfx").checked = p.sfx;
+    logoDraft = { logo: !!p.logo, logoFile: p.logoFile || "", logoOpacity: p.logoOpacity, logoSize: p.logoSize, logoMargin: p.logoMargin };
+    $("pLogo").checked = !!p.logo; $("pLogoOpacity").value = p.logoOpacity; $("pLogoSize").value = p.logoSize; $("pLogoMargin").value = p.logoMargin;
+    logoInputs();
+    $("pVoice").checked = !!p.voice; $("pVoicePreset").value = p.voicePreset || "podcast";
+    $("pVoiceLufs").value = String(p.voiceLufs || -16); if (!$("pVoiceLufs").value) $("pVoiceLufs").value = "-16";
+    voiceFill(p); voiceStatus();
+    musicFill(p);
     $("folderHint").textContent = "Takes are saved in: " + (meta.recordings || "recordings/") + " — a relative folder is inside the project.";
     fillDevices();
     showTab(tab || "prompter");
@@ -607,6 +781,147 @@
     document.querySelectorAll("#dlgPrefs [data-pane]").forEach((s) => { s.hidden = s.dataset.pane !== t; });
   }
   document.querySelectorAll("#dlgPrefs .tabs button").forEach((b) => { b.onclick = () => showTab(b.dataset.tab); });
+  function logoInputs() {
+    const d = logoDraft;
+    Object.assign(d, { logo: $("pLogo").checked, logoOpacity: +$("pLogoOpacity").value, logoSize: +$("pLogoSize").value, logoMargin: +$("pLogoMargin").value });
+    $("pLogoOpacityVal").textContent = Math.round(d.logoOpacity * 100) + "%";
+    $("pLogoSizeVal").textContent = d.logoSize + "%";
+    $("pLogoMarginVal").textContent = d.logoMargin + "%";
+    $("pLogoName").textContent = d.logoFile ? "Logo: " + d.logoFile + " (in the project folder)" : "Logo: English Convey (built in)";
+    $("pLogoImg").src = logoSrc(d.logoFile, d.logoBust);
+    $("pLogoImg").style.opacity = d.logo ? "" : ".35";
+    placeLogo();
+  }
+  ["pLogo", "pLogoOpacity", "pLogoSize", "pLogoMargin"].forEach((id) => { $(id).addEventListener("input", logoInputs); });
+  $("pLogoDefault").onclick = () => { logoDraft.logoFile = ""; logoInputs(); };
+  $("pLogoUpload").onchange = async () => {
+    const f = $("pLogoUpload").files[0]; if (!f) return;
+    try {
+      const r = await (await fetch("/live/logo?name=" + encodeURIComponent(f.name), { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: f })).json();
+      if (!r.ok) throw new Error(r.error);
+      Object.assign(logoDraft, { logoFile: r.file, logoBust: Date.now(), logo: true }); $("pLogo").checked = true; logoInputs();
+    } catch (e) { setStatus("Logo: " + e.message, true); }
+    $("pLogoUpload").value = "";
+  };
+  $("dlgPrefs").addEventListener("close", () => { logoDraft = null; placeLogo(); });
+  // ---------------------------------------------------------------- Podcast voice (Preferences → Voice)
+  // every stage of the chain (mirrors voice_enhance.CONTROLS): amount/value = "auto" or a number, offset = dB on Auto
+  const VOICE_CONTROLS = [
+    ["denoise", "voiceDenoise", "amount", "Noise reduction", 0, 100, 5, "%", "how far the noise is pulled down (AI wet amount / FFT denoise)"],
+    ["aiMix", "voiceAiMix", "amount", "AI clean-up mix (wet/dry)", 0, 100, 5, "%", "AI output blended with the original: lower = more natural timbre"],
+    ["dereverb", "voiceDereverb", "amount", "Echo / room reduction", 0, 100, 5, "%", "WPE dereverb + expander on the tails"],
+    ["highpass", "voiceHighpass", "value", "High-pass (rumble)", 40, 200, 5, " Hz", "cuts rumble, handling noise and chest boom"],
+    ["warmth", "voiceWarmth", "offset", "Warmth (low-mids)", -6, 6, 0.5, " dB", "+ body, - boom/boxiness (150-800 Hz)"],
+    ["presence", "voicePresence", "offset", "Presence / clarity", -6, 6, 0.5, " dB", "around 4 kHz"],
+    ["air", "voiceAir", "offset", "Air (top end)", -6, 6, 0.5, " dB", "above 10 kHz"],
+    ["deess", "voiceDeess", "amount", "De-esser", 0, 100, 5, "%", "harsh s and sh"],
+    ["compress", "voiceCompress", "amount", "Compression / levelling", 0, 100, 5, "%", "evens out loud and quiet words (slow, no pumping)"],
+    ["breath", "voiceBreath", "amount", "Breaths & mouth clicks", 0, 100, 5, "%", "breaths lowered (never removed), clicks repaired"],
+    ["plosive", "voicePlosive", "amount", "De-plosive (p/b pops)", 0, 100, 5, "%", "dips the low end only while a p/b pop hits the lav"],
+    ["hum", "voiceHum", "amount", "Hum removal (50/60 Hz)", 0, 100, 5, "%", "notches mains hum + harmonics; Auto only when hum is measured"],
+    ["repair", "voiceRepair", "amount", "Clicks & crackle repair", 0, 100, 5, "%", "mouth clicks, cable crackle and short impulses"],
+    ["level", "voiceLevel", "amount", "Level riding (auto leveller)", 0, 100, 5, "%", "evens out head turns and lav distance before the compressor"],
+    ["tube", "voiceTube", "amount", "Tube warmth (saturation)", 0, 100, 5, "%", "gentle 2nd-harmonic warmth; Auto = off on Podcast"],
+  ];
+  const voiceMid = (c) => (c[2] === "offset" ? 0 : c[2] === "value" ? 80 : 50);
+  (function buildVoiceControls() {
+    $("pVoiceControls").innerHTML = VOICE_CONTROLS.map((c) => `<div class="vc" data-key="${c[0]}" title="${c[8]}">
+      <span class="vc-l">${c[3]}</span>${c[2] === "offset" ? '<span class="vc-a"></span>' : `<label class="vc-a"><input type="checkbox" id="vcAuto_${c[0]}"> Auto</label>`}
+      <input type="range" id="vc_${c[0]}" min="${c[4]}" max="${c[5]}" step="${c[6]}"><output id="vcVal_${c[0]}"></output></div>`).join("");
+    VOICE_CONTROLS.forEach((c) => { ["vc_", "vcAuto_"].forEach((p) => { const el = $(p + c[0]); if (el) el.addEventListener("input", voiceInputs); }); });
+  })();
+  function voiceInputs() {
+    VOICE_CONTROLS.forEach((c) => {
+      const r = $("vc_" + c[0]), a = $("vcAuto_" + c[0]), v = +r.value;
+      if (a) r.disabled = a.checked;
+      $("vcVal_" + c[0]).textContent = a && a.checked ? "auto" : c[2] === "offset" ? (v === 0 ? "auto" : (v > 0 ? "+" : "") + v + c[7]) : v + c[7];
+    });
+    $("pVoiceTpVal").textContent = (+$("pVoiceTp").value).toFixed(1) + " dBTP";
+  }
+  $("pVoiceTp").addEventListener("input", voiceInputs);
+  function voiceFill(p) {
+    VOICE_CONTROLS.forEach((c) => {
+      let v = p[c[1]];
+      if (c[0] === "aiMix" && (v === undefined || v === "auto") && Number.isFinite(parseFloat(p.voiceStrength))) v = Math.round(parseFloat(p.voiceStrength) * 100); // v1 prefs
+      const num = parseFloat(v), a = $("vcAuto_" + c[0]);
+      if (a) a.checked = !Number.isFinite(num);
+      $("vc_" + c[0]).value = Number.isFinite(num) ? num : voiceMid(c);
+    });
+    $("pVoiceTp").value = Number.isFinite(parseFloat(p.voiceTruePeak)) ? p.voiceTruePeak : -1;
+    voiceInputs();
+  }
+  // "Reset to best": Auto on every stage, Podcast preset, -16 LUFS, -1 dBTP (the on/off switch for Finish is kept)
+  const voiceBest = () => Object.fromEntries(Object.entries(DEFAULTS).filter(([k]) => /^voice./.test(k)));
+  $("pVoiceBest").onclick = () => { const b = voiceBest(); $("pVoicePreset").value = b.voicePreset; $("pVoiceLufs").value = String(b.voiceLufs); voiceFill(b); setStatus("Podcast voice: every stage back to Auto (best). Save to keep it"); };
+  let voiceInfo = null;
+  async function voiceStatus() {
+    const el = $("pVoiceStatus");
+    try {
+      if (!voiceInfo) { el.textContent = "Checking the AI voice models…"; voiceInfo = await (await fetch("/live/voice/status")).json(); }
+      const v = voiceInfo;
+      if (!v.ok) throw new Error(v.error);
+      const names = { mossformer2: "MossFormer2 48 kHz", isolator: "Inworld Voice Isolator" };
+      el.textContent = v.backends && v.backends.length
+        ? "AI voice models: " + v.backends.map((b) => names[b] || b).join(", ") + (v.restore ? " + super-resolution" : "") + (v.dereverb ? " · WPE dereverb" : " · dereverb: expander only (pip install nara-wpe)") + " · " + (v.cuda ? "GPU " + v.gpu + (v.gpu_mem_gb ? " (" + v.gpu_mem_gb + " GB)" : "") : "CPU (no CUDA GPU found)")
+        : "No AI voice models installed — Podcast voice uses the ffmpeg denoiser + podcast chain. For the AI clean-up run once: bash khordegir-studio/install-voice.sh";
+    } catch (e) { el.textContent = "Voice status: " + e.message; }
+  }
+  const voiceSettings = () => {
+    const o = { voice: $("pVoice").checked, voicePreset: $("pVoicePreset").value, voiceStrength: "auto", voiceLufs: parseFloat($("pVoiceLufs").value) || -16,
+      voiceTruePeak: Math.max(-3, Math.min(-0.5, parseFloat($("pVoiceTp").value) || -1)) };
+    VOICE_CONTROLS.forEach((c) => {
+      const a = $("vcAuto_" + c[0]), v = Math.max(c[4], Math.min(c[5], +$("vc_" + c[0]).value));
+      o[c[1]] = a && a.checked ? "auto" : v;
+    });
+    return o;
+  };
+  // the preview/run buttons use the settings on screen: save them first so the server-side job reads them
+  $("pVoicePreview").onclick = () => { Object.assign(prefs, voiceSettings()); save(); $("dlgPrefs").close(); voiceLast("voice_preview"); };
+  // ---- Background music (Preferences → Music)
+  let musicTracks = [], musicDraft = [];
+  const musicTitle = (id) => { const t = musicTracks.find((x) => x.id === id); return t ? t.title : id.replace(/^project:/, ""); };
+  async function musicLoad() {
+    try { musicTracks = (await (await fetch("/live/music")).json()).tracks || []; } catch (_) { musicTracks = []; }
+    $("pMusicPick").innerHTML = musicTracks.map((t) => `<option value="${esc(t.id)}">${esc(t.title)}${t.mood ? " — " + esc(t.mood) : ""}${t.use ? " (" + esc(t.use) + ")" : ""}${t.source === "project" ? " · your file" : ""}</option>`).join("");
+  }
+  function musicShow() {
+    $("pMusicList").textContent = musicDraft.length ? musicDraft.map(musicTitle).join(" → ") : "(none — pick a track)";
+    $("pMusicLevelVal").textContent = $("pMusicLevel").value + " dB";
+    $("pMusicDuckVal").textContent = +$("pMusicDuck").value ? "−" + $("pMusicDuck").value + " dB while you speak" : "off";
+    const t = musicTracks.find((x) => x.id === $("pMusicPick").value);
+    $("pMusicInfo").textContent = t ? [t.artist && "by " + t.artist, t.license, t.use && "best for: " + t.use].filter(Boolean).join(" · ") : "";
+    const src = t ? "/live/music/file?id=" + encodeURIComponent(t.id) : "";
+    if (src && $("pMusicPlayer").dataset.id !== t.id) { $("pMusicPlayer").src = src; $("pMusicPlayer").dataset.id = t.id; }
+  }
+  async function musicFill(p) {
+    $("pMusic").checked = !!p.music;
+    musicDraft = String(p.musicTracks || "").split(",").map((x) => x.trim()).filter(Boolean);
+    $("pMusicLevel").value = p.musicLevel; $("pMusicDuck").value = p.musicDuck; $("pMusicFadeIn").value = p.musicFadeIn; $("pMusicFadeOut").value = p.musicFadeOut;
+    await musicLoad();
+    if (musicDraft[0] && musicTracks.some((t) => t.id === musicDraft[0])) $("pMusicPick").value = musicDraft[0];
+    musicShow();
+  }
+  function musicSettings() {
+    const n = (id, d) => (Number.isFinite(parseFloat($(id).value)) ? parseFloat($(id).value) : d);
+    return { music: $("pMusic").checked, musicTracks: musicDraft.join(",") || "dark-secret", musicLevel: Math.max(-36, Math.min(-4, n("pMusicLevel", -14))),
+      musicDuck: Math.max(0, Math.min(18, n("pMusicDuck", 9))), musicFadeIn: Math.max(0, Math.min(20, n("pMusicFadeIn", 1.5))), musicFadeOut: Math.max(0, Math.min(30, n("pMusicFadeOut", 4))) };
+  }
+  ["pMusicLevel", "pMusicDuck"].forEach((id) => $(id).addEventListener("input", musicShow));
+  $("pMusicPick").onchange = musicShow;
+  $("pMusicAdd").onclick = () => { if ($("pMusicPick").value) musicDraft.push($("pMusicPick").value); $("pMusic").checked = true; musicShow(); };
+  $("pMusicOne").onclick = () => { if ($("pMusicPick").value) musicDraft = [$("pMusicPick").value]; $("pMusic").checked = true; musicShow(); };
+  $("pMusicClear").onclick = () => { musicDraft = []; musicShow(); };
+  $("pMusicUpload").onchange = async () => {
+    const f = $("pMusicUpload").files[0]; if (!f) return;
+    try {
+      const r = await (await fetch("/live/music/upload?name=" + encodeURIComponent(f.name), { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: f })).json();
+      if (!r.ok) throw new Error(r.error);
+      await musicLoad(); $("pMusicPick").value = r.id; musicDraft = [r.id]; $("pMusic").checked = true; musicShow();
+    } catch (e) { setStatus("Music: " + e.message, true); }
+    $("pMusicUpload").value = "";
+  };
+  $("pMusicRun").onclick = () => { Object.assign(prefs, musicSettings()); save(); $("dlgPrefs").close(); finishLast("music"); };
+  $("pVoiceRun").onclick = () => { Object.assign(prefs, voiceSettings()); save(); $("dlgPrefs").close(); voiceLast("voice"); };
   $("prefsSave").onclick = (ev) => {
     ev.preventDefault();
     const n = (id, d) => (Number.isFinite(parseFloat($(id).value)) ? parseFloat($(id).value) : d);
@@ -615,12 +930,23 @@
       font: $("pFont").value, lh: n("pLh", 1.32), fg: $("pFg").value, bg: $("pBg").value, acc: $("pAcc").value,
       keys: { next: $("kNext").value, prev: $("kPrev").value, blank: $("kBlank").value, record: $("kRecord").value || "r, R", pause: $("kPause").value || "k, K, Pause", flag: $("kFlag").value || "a, A", flagPrev: $("kFlagPrev").value || "[", flagNext: $("kFlagNext").value || "]", retake: $("kRetake").value || "x, X", timeline: $("kTimeline").value || "t, T" },
       source: $("pSource").value, mic: $("pMic").value, clean: $("pClean").checked, cam: $("pCam").checked, camDev: $("pCamDev").value, camPos: $("pCamPos").value, camSize: n("pCamSize", 22),
-      countdown: Math.round(n("pCountdown", 3)), mbps: n("pMbps", 12), prefix: $("pPrefix").value || "take", folder: $("pFolder").value.trim(), sfx: $("pSfx").checked, flags: $("pFlags").checked,
+      countdown: Math.round(n("pCountdown", 3)), mbps: Math.max(0, n("pMbps", 0)), quality: $("pQuality").value, encoder: $("pEncoder").value, direct: $("pDirect").checked, perfWarn: $("pPerfWarn").checked, prefix: $("pPrefix").value || "take", folder: $("pFolder").value.trim(), sfx: $("pSfx").checked, flags: $("pFlags").checked,
       keepLive: $("pKeepLive").checked, autoFlag: $("pAutoFlag").checked, retakeCountdown: Math.max(0, Math.round(n("pRetakeCd", 2))),
       preroll: Math.max(0, Math.min(15, n("pPreroll", 0))), levelWarn: $("pLevelWarn").checked,
+      logo: $("pLogo").checked, logoFile: logoDraft ? logoDraft.logoFile : prefs.logoFile, logoOpacity: Math.max(0, Math.min(1, n("pLogoOpacity", 0.35))),
+      logoSize: Math.max(4, Math.min(30, n("pLogoSize", 12))), logoMargin: Math.max(0, Math.min(8, n("pLogoMargin", 2.5))),
+      ...voiceSettings(),
+      ...musicSettings(),
     });
+    if (logoDraft && logoDraft.logoBust) prefs.logoBust = logoDraft.logoBust;
     if (!prefs.keepLive && devs && !rec) releaseDevices(true);
     save(); $("dlgPrefs").close(); setStatus("Preferences saved");
+  };
+  $("bPerfCheck").onclick = async (ev) => {
+    ev.preventDefault(); $("perfHint").textContent = "Checking…";
+    const keep = { quality: prefs.quality, encoder: prefs.encoder, mbps: prefs.mbps };
+    Object.assign(prefs, { quality: $("pQuality").value, encoder: $("pEncoder").value, mbps: Math.max(0, parseFloat($("pMbps").value) || 0) });
+    try { $("perfHint").textContent = await checkComputer(); } finally { Object.assign(prefs, keep); }
   };
   $("prefsReset").onclick = () => { prefs = JSON.parse(JSON.stringify(DEFAULTS)); save(); $("dlgPrefs").close(); openPrefs(); };
 
@@ -683,6 +1009,11 @@
           $("outTitle").textContent = `${tool}: ${s.status === "done" ? "✓ done" : "✗ failed (exit " + s.code + ")"}`;
           const links = { stills: [["contact-sheet.png", "/project/contact-sheet.png"], ["slides.pdf", "/project/slides.pdf"]], cues: [["cue sheet", "/project/out/reel-01-" + String(meta.total).padStart(2, "0") + ".cues.txt"]], build: [["steps.json", "/project/out/steps.json"], ["prompter.html", "/project/out/prompter.html"]] }[tool];
           if (links) $("outLinks").innerHTML = links.map(([n, h]) => `<a href="${h}" target="_blank">${n}</a>`).join(" · ");
+          if (/^voice/.test(tool) && s.status === "done") showVoiceResult(tool, recording);
+          if (tool === "music" && s.status === "done") {
+            const m = (s.output || "").match(/✓ (.+)$/m), n = m ? m[1].trim().split(/[\\/]/).pop() : "";
+            if (n) $("outLinks").innerHTML = `<a href="/recordings/${encodeURIComponent(n)}?v=${Date.now()}" target="_blank">open ${esc(n)}</a> · credits for the description: <a href="/recordings/${encodeURIComponent(n.replace(/\.[^.]+$/, "") + ".music-credits.txt")}" target="_blank">music-credits.txt</a>`;
+          }
           if (/^finish/.test(tool) && s.status === "done") {
             const outName = /\.session\.json$/.test(recording) ? recording.replace(/\.session\.json$/, tool === "finish_rerender" ? "-crisp-final.mp4" : "-final.mp4")
               : /\.mp4$/.test(recording) ? recording.replace(/\.mp4$/, "-final.mp4") : recording.replace(/\.webm$/, ".mp4");
@@ -693,12 +1024,28 @@
       }
     } catch (e) { $("outBody").textContent = "✗ " + e.message; return null; }
   }
+  function showVoiceResult(tool, recording) {
+    const stem = recording.replace(/\.[^.]+$/, ""), ext = (recording.match(/\.[^.]+$/) || [".mp4"])[0], u = (n) => "/recordings/" + encodeURIComponent(n) + "?v=" + Date.now();
+    if (tool === "voice") { $("outLinks").innerHTML = `<a href="${u(stem + "-voice" + ext)}" target="_blank">open ${esc(stem)}-voice${esc(ext)}</a> · finish it with Export → Recordings`; return; }
+    $("outLinks").innerHTML = `<div class="voice-ab"><div><b>Before</b> (raw take, same loudness)<audio controls preload="auto" src="${u(stem + ".voice-before.wav")}"></audio></div>
+      <div><b>After</b> (Podcast voice)<audio controls preload="auto" src="${u(stem + ".voice-after.wav")}"></audio></div>
+      <p><a href="${u(stem + ".voice-ab.mp3")}" target="_blank">A/B mp3 (before, then after)</a> · <a href="${u(stem + ".voice-ab.png")}" target="_blank">spectrograms</a></p>
+      <img alt="before/after spectrograms" src="${u(stem + ".voice-ab.png")}"></div>`;
+    $("outBody").scrollTop = 1e9;  // the log is shorter now (players in view): keep its final ✓ lines visible
+  }
+  async function voiceLast(tool) {
+    if (rec) { setStatus("Stop the recording first", true); return; }
+    let name = window.studio.lastTake && window.studio.lastTake.name;
+    if (!name || !/\.(webm|mp4)$/.test(name)) { const j = await (await fetch("/live/recordings")).json(); const r = j.recordings.find((x) => /\.(webm|mp4)$/.test(x.name)); name = r && r.name; }
+    if (!name) { setStatus("No recording yet — press R to record a take first", true); return; }
+    runTool(tool, name);
+  }
   async function recordings() {
     const j = await (await fetch("/live/recordings")).json();
     const rows = j.recordings.map((r) => r.session ? `<div class="rec-row"><span class="nm">⚑ <b>${esc(r.name.replace(/\.session\.json$/, ""))}</b> · session: ${r.parts} part${r.parts === 1 ? "" : "s"}, ${r.flags} flag${r.flags === 1 ? "" : "s"} · ${(r.bytes / 1e6).toFixed(1)} MB${r.mp4 ? " · mp4 ✓" : ""}</span>
-      <button type="button" class="btn" data-fin="finish" data-rec="${esc(r.name)}">→ MP4 (stitched)</button><button type="button" class="btn" data-fin="finish_rerender" data-rec="${esc(r.name)}">→ MP4 crisp slides</button></div>`
+      <button type="button" class="btn" data-fin="finish" data-rec="${esc(r.name)}">→ MP4 (stitched)</button><button type="button" class="btn" data-fin="finish_rerender" data-rec="${esc(r.name)}">→ MP4 crisp slides</button><button type="button" class="btn" data-fin="music" data-rec="${esc(r.name)}" title="Background music under the finished session (Preferences → Music)">🎵 Music</button></div>`
       : `<div class="rec-row"><span class="nm"><a href="/recordings/${encodeURIComponent(r.name)}" target="_blank">${esc(r.name)}</a> · ${(r.bytes / 1e6).toFixed(1)} MB${r.sidecar ? " · beats ✓" : ""}${r.mp4 ? " · mp4 ✓" : ""}</span>
-      ${/\.(webm|mp4)$/.test(r.name) ? `<button type="button" class="btn" data-fin="finish" data-rec="${esc(r.name)}">→ MP4</button>${r.sidecar ? `<button type="button" class="btn" data-fin="finish_rerender" data-rec="${esc(r.name)}">→ MP4 crisp slides</button>` : ""}` : ""}</div>`).join("");
+      ${/\.(webm|mp4)$/.test(r.name) ? `<button type="button" class="btn" data-fin="finish" data-rec="${esc(r.name)}">→ MP4</button>${r.sidecar ? `<button type="button" class="btn" data-fin="finish_rerender" data-rec="${esc(r.name)}">→ MP4 crisp slides</button>` : ""}<button type="button" class="btn" data-fin="voice" data-rec="${esc(r.name)}" title="Podcast voice: AI clean-up + EQ + loudness, video copied">🎙 Enhance voice${r.voice ? " ✓" : ""}</button><button type="button" class="btn" data-fin="voice_preview" data-rec="${esc(r.name)}" title="15-second before/after">A/B</button><button type="button" class="btn" data-fin="music" data-rec="${esc(r.name)}" title="Background music under this take's finished MP4 (or the take itself) — Preferences → Music">🎵 Music</button>` : ""}</div>`).join("");
     list("Recordings", `<p class="hint">Folder: ${esc(j.folder)}</p>` + (rows || "<p>No takes yet — press R.</p>"));
     $("listBody").querySelectorAll("[data-fin]").forEach((b) => { b.onclick = () => { $("dlgList").close(); runTool(b.dataset.fin, b.dataset.rec); }; });
   }
@@ -752,7 +1099,7 @@
     tool: (b) => runTool(b.dataset.tool), beats: beatsDlg, go: (b) => live && live.go(b.dataset.go), record: toggleRecord,
     pause: () => rec && rec.togglePause(), flag: addFlag, newSession, flagPrev: () => pickFlag(-1), flagNext: () => pickFlag(1), deleteLastFlag, retakeBeat, timeline: () => openTimeline(), releaseDevices: () => (rec ? setStatus("Stop the recording first", true) : releaseDevices(false)),
     toggleFlags: () => { prefs.flags = !prefs.flags; save(); setStatus(prefs.flags ? "Flags on — A marks a good point, R continues from it" : "Flags off — every Record is a fresh, separate take"); },
-    finishSession: (b) => (rec ? setStatus("Stop the recording first", true) : session ? runTool(b.dataset.tool, session.name + ".session.json") : setStatus("No session yet — record, press A to flag, R to continue", true)), testMic, recordings, finishLast: (b) => finishLast(b.dataset.tool), font: (b) => { prefs.fs = Math.max(20, Math.min(160, prefs.fs + +b.dataset.d)); save(); },
+    finishSession: (b) => (rec ? setStatus("Stop the recording first", true) : session ? runTool(b.dataset.tool, session.name + ".session.json") : setStatus("No session yet — record, press A to flag, R to continue", true)), testMic, recordings, finishLast: (b) => finishLast(b.dataset.tool), voiceLast: (b) => voiceLast(b.dataset.tool), voiceBest: () => { Object.assign(prefs, voiceBest(), { voice: prefs.voice }); save(); setStatus("Podcast voice reset to best: Auto on every stage, Podcast preset, -16 LUFS, -1 dBTP"); }, font: (b) => { prefs.fs = Math.max(20, Math.min(160, prefs.fs + +b.dataset.d)); save(); },
     fullscreen: () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}),
     open: (b) => window.open(b.dataset.href, "_blank"), download: (b) => { const a = document.createElement("a"); a.href = b.dataset.href; a.download = b.dataset.name || b.dataset.href.split("/").pop(); a.click(); },
     phone, help, workflow,
@@ -764,8 +1111,12 @@
   $("mMirror").onchange = () => { prefs.mirror = $("mMirror").checked; save(); };
   $("mThumb").onchange = () => { prefs.thumb = $("mThumb").checked; save(); };
   $("mNextLine").onchange = () => { prefs.nextLine = $("mNextLine").checked; save(); };
+  $("mLabels").onchange = () => { prefs.labels = $("mLabels").checked; save(); };
   $("mWebcam").onchange = () => { prefs.cam = $("mWebcam").checked; save(); };
   $("mFlags").onchange = () => ACT.toggleFlags();
+  $("mVoice").onchange = () => { prefs.voice = $("mVoice").checked; save(); setStatus(prefs.voice ? "Podcast voice on — Finish → MP4 enhances the voice first" : "Podcast voice off — finished videos keep the voice as recorded"); };
+  $("mMusic").onchange = () => { prefs.music = $("mMusic").checked; save(); setStatus(prefs.music ? "Background music on — Finish → MP4 lays " + String(prefs.musicTracks).split(",").join(" → ") + " under your voice" : "Background music off"); };
+  $("mLogo").onchange = () => { prefs.logo = $("mLogo").checked; save(); setStatus(prefs.logo ? "Logo watermark on — Finish → MP4 burns it in bottom-right" : "Logo watermark off"); };
   $("bRecord").onclick = toggleRecord;
   $("bPause").onclick = () => rec && rec.togglePause();
   $("bFlag").onclick = addFlag;

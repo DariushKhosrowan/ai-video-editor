@@ -69,7 +69,7 @@ Stage.template({
       A.enter(tsEl, "eyebrow", 0, 0.08);
     }
 
-    const title = A.text(box, s.title || "", "hero", "", {
+    const title = A.text(box, (Stage.visibleLabel ? Stage.visibleLabel(s.title || "", s) : (s.title || "")), "hero", "", {
       fontSize: asp.isPortrait ? "66px" : (A.scam ? "84px" : "92px"),
       lineHeight: 1.14,
       maxWidth: "94%",

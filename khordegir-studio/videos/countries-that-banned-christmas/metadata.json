@@ -1,0 +1,96 @@
+{
+ "slug": "countries-that-banned-christmas",
+ "look": "archive-noir",
+ "narration_source": "script (one section per slide)",
+ "beats": 93,
+ "deck_slides": 18,
+ "title": "The Countries That Banned Christmas (And Lost)",
+ "alternate_titles": [],
+ "ab_test": {
+  "A": "The Countries That Banned Christmas (And Lost)",
+  "B": null
+ },
+ "thumbnail": {
+  "file": "img/thumbnail.jpg",
+  "text": "CHRISTMAS WAS ILLEGAL",
+  "concept": "a glowing Christmas tree wrapped in heavy iron chains with a padlock, on a near-black background, with big white text on the left. File: `thumbnail.png` (1280×720)."
+ },
+ "hook_15s": "Imagine it is Christmas morning. You light a fire, you cook a big dinner, you stay home from work. And then there is a knock at the door, because what you just did is against the law. This really happened, in more than one country, and in a few places something like it still happens today.",
+ "description": "From Puritan England and colonial Boston to Stalin's Soviet Union, Castro's Cuba, North Korea and the 2015 bans in Brunei, Somalia and Tajikistan, this is the story of every government that tried to ban Christmas, and why none of them could make it stick.\n\nChapters\n0:00 The hook\n1:18 England Cancels Christmas\n5:12 Communists Rename Christmas\n8:18 Bans In Our Lifetime\n\nSources\nhttps://www.mass.gov/news/massachusetts-law-banning-christmas\nhttp://olivercromwell.org/faqs4.htm\nhttps://www.historyextra.com/period/stuart/no-christmas-under-cromwell-the-puritan-assault-on-christmas-during-the-1640s-and-1650s\nhttps://historyofparliament.com/2013/12/22/christmas-during-the-civil-war\nhttps://ials.sas.ac.uk/news-events/blogs/day-25-december-1647-christmas-was-cancelled\nhttps://www.nationalgeographic.com/premium/article/christmas-ban-england-puritans-cromwell\nhttps://www.ntu.ac.uk/news/articles/2026/12/the-time-christmas-was-cancelled\nhttps://history.port.ac.uk/?p=3026\nhttps://www.history.com/articles/when-massachusetts-banned-christmas\nhttps://newenglandhistoricalsociety.com/when-the-puritans-banned-mincemeat-pie\nhttps://blog.nrscotland.gov.uk/2018/12/10/christmas-banned-in-scotland\nhttps://blog.historicenvironment.scot/2016/12/timeline-christmas-scotland\n\nAll images are AI illustrations, not photographs or historical artwork.\n\n(Chapter times are estimated at 150 words per minute; adjust after the voice-over is cut.)",
+ "chapters": [
+  "0:00 The hook",
+  "1:18 England Cancels Christmas",
+  "5:12 Communists Rename Christmas",
+  "8:18 Bans In Our Lifetime"
+ ],
+ "tags": [
+  "christmas history",
+  "countries that banned christmas",
+  "when christmas was illegal",
+  "puritans banned christmas",
+  "cromwell christmas",
+  "soviet new year tree",
+  "christmas in north korea",
+  "history explained"
+ ],
+ "pinned_comment": "Which of these bans surprised you most?",
+ "shorts": [
+  {
+   "beats": [
+    1,
+    10
+   ],
+   "seconds": 35,
+   "hook_caption": "CHRISTMAS WAS ILLEGAL",
+   "title": "Christmas Was Illegal"
+  },
+  {
+   "beats": [
+    34,
+    36
+   ],
+   "seconds": 30,
+   "hook_caption": "CHRISTMAS CAME BACK WITH THE KING",
+   "title": "Christmas came back with the king."
+  },
+  {
+   "beats": [
+    79,
+    81
+   ],
+   "seconds": 36,
+   "hook_caption": "SOMALIA'S BAN LASTED BARELY ONE DAY",
+   "title": "Somalia's ban lasted barely one day."
+  }
+ ],
+ "estimated_runtime": "11:26",
+ "narration_words": 1587,
+ "sources": [
+  "https://www.mass.gov/news/massachusetts-law-banning-christmas",
+  "http://olivercromwell.org/faqs4.htm",
+  "https://www.historyextra.com/period/stuart/no-christmas-under-cromwell-the-puritan-assault-on-christmas-during-the-1640s-and-1650s",
+  "https://historyofparliament.com/2013/12/22/christmas-during-the-civil-war",
+  "https://ials.sas.ac.uk/news-events/blogs/day-25-december-1647-christmas-was-cancelled",
+  "https://www.nationalgeographic.com/premium/article/christmas-ban-england-puritans-cromwell",
+  "https://www.ntu.ac.uk/news/articles/2026/12/the-time-christmas-was-cancelled",
+  "https://history.port.ac.uk/?p=3026",
+  "https://www.history.com/articles/when-massachusetts-banned-christmas",
+  "https://newenglandhistoricalsociety.com/when-the-puritans-banned-mincemeat-pie",
+  "https://blog.nrscotland.gov.uk/2018/12/10/christmas-banned-in-scotland",
+  "https://blog.historicenvironment.scot/2016/12/timeline-christmas-scotland",
+  "https://tass.com/society/2067255",
+  "https://en.wikipedia.org/wiki/Ded_Moroz",
+  "https://www.cultura.gob.es/cultura/areas/archivos/mc/archivos/cdmh/exposiciones-y-actividades/echa-un-vistazo/navidad-urss-cartel-propagandistico.html",
+  "https://blogs.loc.gov/law/2016/01/christmas-soviet-style",
+  "https://tass.com/society/1728503",
+  "https://www.nytimes.com/1997/12/15/world/christmas-is-put-back-in-cuba-this-once.html",
+  "https://www.latimes.com/archives/la-xpm-1998-dec-02-mn-49852-story.html",
+  "https://www.yna.co.kr/view/AKR20211224032900504",
+  "https://www.bbc.com/news/world-asia-29718662",
+  "https://www.cnn.com/2014/12/18/world/asia/things-that-annoy-north-korea",
+  "https://www.theguardian.com/world/2015/dec/23/christmas-banned-somalia-tajikistan-brunei",
+  "https://www.aljazeera.com/news/2015/12/23/somalia-and-brunei-ban-christmas-celebrations",
+  "https://terriblemaps.co.uk/countries-where-christmas-is-banned/",
+  "https://www.voanews.com/a/somali-minister-no-ban-christmas-new-years-parties/3117617.html"
+ ]
+}

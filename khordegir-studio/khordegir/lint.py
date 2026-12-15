@@ -31,6 +31,10 @@ COMMON_KEYS = frozenset({
     "retention",
     # viral-v2: opt-in to the v2 transition pool (style default), per-beat easing/pace hints for editors
     "cine_kit",
+    # private production note (hook, cold open, 00:00...): teleprompter only, never rendered
+    "writer_note",
+    # clean screen opt-out (default: eyebrows, kickers, chapter chips and counters are not drawn)
+    "presentation_labels",
 })
 CINE_TRANSITIONS_V1 = frozenset({"none", "cut", "match", "whip", "zoom", "mask", "leak", "burn", "glitch", "carry", "dim"})
 # viral-v2 adds: flash (white flash cut), blur (cross-blur), ink (organic mask), push (slide push), wipe (edge-bar wipe),
@@ -46,7 +50,7 @@ def _nw(text: Any) -> str:
 
 VALID_LAYOUTS = frozenset({"SLIDE", "SCAM", "CAM"})
 IMAGE_KEYS = frozenset({"image", "src", "bg_image", "icon_image", "logo", "photo"})
-IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".avif")
+from .imageref import IMAGE_EXTS  # noqa: E402  (any picture format)
 
 TITLE_KEYS = frozenset({"title", "a_title", "b_title", "article_title", "eyebrow", "heading"})
 BODY_KEYS = frozenset({
@@ -198,7 +202,9 @@ def _find_image(val: str, search_dirs: list[Path], pkg_root: Path) -> bool:
     for base in search_dirs:
         if (base / s).is_file() or (base / p.name).is_file():
             return True
-    return False
+    # tolerant: other letter case / other extension (photo.png on disk as photo.jpg), as the stage resolves it
+    from .imageref import find_image
+    return find_image(re.sub(r"^/?assets/", "", s), list(search_dirs) + [pkg_root / "assets"]) is not None
 
 
 def _collect_image_refs(
@@ -244,6 +250,21 @@ def _iter_markup_strings(obj: Any, parent_key: str = "") -> list[tuple[str, str]
 def format_issue(slide_no: int, level: str, message: str) -> str:
     """Format a lint finding like 'slide 07  WARN  title is 84 chars (max 70)'."""
     return f"slide {slide_no:02d}  {level}  {message}"
+
+
+_INTERNAL_LABEL_RE = re.compile(
+    r"^(?:(?:the\s+)?(?:re[-\s]?)?hooks?(?:\s+(?:title|question|line|moment|beat|consequence|scene|section))?"
+    r"|(?:\d{1,2}:\d{2}\s*)+(?:(?:the\s+)?hook\w*)?"
+    r"|cold\s+open|open[-\s]?loop|payoff(?:[-\s]promise)?|cliff[-\s]?hanger|tease|teaser|retention(?:\s+\w+)?"
+    r"|cta|call\s+to\s+action|b[-\s]?roll|callback|setup|beat\s*\d+|\d+\s+camera\s+shots?|viral(?:\s+\w+){0,3}"
+    r"|podcast\s+visual\s+reel|قلاب.*|[۰-۹0-9]+\s*شات.*|سکانس ویدیویی.*|ریل تصویری.*)$", re.I)
+
+
+def internal_label_parts(text) -> list[str]:
+    """Segments of an on-screen label that are production words ("hook", "cold open", "00:00") — the stage hides them."""
+    parts = [p.strip() for p in re.split(r"\s*(?:·|\||—|•|//)\s*", re.sub(r"[*~=_]", "", str(text or ""))) if p.strip()]
+    return [p for p in parts if _INTERNAL_LABEL_RE.match(re.sub(r"\s+", " ", p))]
+
 
 
 def lint_video(video_dir: str | Path, pkg_root: Path | None = None) -> list[tuple[int, str, str]]:
@@ -346,6 +367,12 @@ def lint_video(video_dir: str | Path, pkg_root: Path | None = None) -> list[tupl
         ctr = slide.get("cine_transition")
         if ctr is not None and str(ctr) not in CINE_TRANSITIONS:
             issues.append((idx, "ERROR", f"unknown cine_transition '{ctr}' (expected {', '.join(sorted(CINE_TRANSITIONS))})"))
+        # production words in on-screen labels are hidden by the stage; tell the writer so the title can be rewritten
+        if not slide.get("show_internal_labels"):
+            for _k in ("chapter_title", "eyebrow", "kicker", "badge", "tag"):
+                _bad = internal_label_parts(slide.get(_k)) if isinstance(slide.get(_k), str) else []
+                if _bad:
+                    issues.append((idx, "WARN", f"{_k} '{slide.get(_k)}' has production words ({', '.join(_bad)}) — hidden on screen; write a viewer-facing label and put production words in writer_note"))
         # on-screen retention text must quote the narration (never invent spoken words)
         _say_n = _nw(slide.get("say"))
         _say_w = set(_say_n.split())
@@ -454,7 +481,100 @@ def lint_video(video_dir: str | Path, pkg_root: Path | None = None) -> list[tupl
             if not _find_image(ref, search_dirs, root):
                 issues.append((idx, "ERROR", f"missing image file '{ref}'"))
 
+    issues.extend(focus_issues(vdir, slides))
     if doc.get("style"):
         from .catalog import lint_style
         issues.extend(lint_style(doc))
+    # visual density (PRINCIPLES #20): no photo on 2 beats in a row, <= 2 uses, a fast-cut opening
+    from .density import density_issues
+    issues.extend(density_issues([s for s in slides if isinstance(s, dict)]))
+    issues.extend(fit_issues(vdir, yaml_path))
     return issues
+
+
+# ---------------------------------------------------------------- auto-fit (measured on the stage)
+FIT_WARN_SCALE = 0.75   # text the stage had to shrink below 75 % of its template size reads as a too-long field
+
+
+def fit_issues(vdir: Path, yaml_path: Path) -> list[tuple[int, str, str]]:
+    """Issues from <project>/out/fit_report.json (written by `khordegir stills` and `khordegir lint --fit`):
+    WARN when the stage's auto-fit shrank a text a lot or had to cut it with an ellipsis, INFO for wraps/moves.
+    A report older than video.yaml is ignored (re-run `khordegir lint --fit` or `khordegir stills`)."""
+    import json as _json
+    rp = vdir / "out" / "fit_report.json"
+    if not rp.is_file():
+        return []
+    try:
+        data = _json.loads(rp.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    if float(data.get("yaml_mtime") or 0) + 0.5 < yaml_path.stat().st_mtime:
+        return [(0, "INFO", "auto-fit report is older than video.yaml — run `python3 -m khordegir lint --fit .` to re-measure")]
+    out: list[tuple[int, str, str]] = []
+    for row in data.get("slides") or []:
+        n = int(row.get("slide") or 0)
+        for f in row.get("fit") or []:
+            txt = str(f.get("text") or "")[:48]
+            sc = float(f.get("scale") or 1)
+            if f.get("ellipsized"):
+                out.append((n, "WARN", f"text too long for its box, cut with '…' on screen: \"{txt}\" — shorten the field"))
+            elif sc < FIT_WARN_SCALE:
+                out.append((n, "WARN", f"auto-fit shrank text to {round(sc * 100)}% to keep it on screen: \"{txt}\" — shorten the field"))
+            elif f.get("wrapped") or sc < 0.98:
+                out.append((n, "INFO", f"auto-fit {'wrapped' if f.get('wrapped') else 'shrank'} text ({round(sc * 100)}%): \"{txt}\""))
+            elif f.get("moved"):
+                out.append((n, "INFO", f"auto-fit moved text inside the safe area: \"{txt}\""))
+    return out
+
+
+def focus_issues(vdir: Path, slides: list) -> list[tuple[int, str, str]]:
+    """Callout rings that circle nothing (zoom_to_detail) and camera moves that end on an empty area (viral_podcast
+    `shot`). zoom_to_detail is corrected by the loader (focus.py) and reported here; camera paths are only warned
+    about — they are never rewritten."""
+    out: list[tuple[int, str, str]] = []
+    try:
+        from .focus import EMPTY, FocusCache, image_to_frame, region_stats, resolve_callout
+        from .project import CALLOUT_TEMPLATES, resolve_asset_path
+    except Exception:  # noqa: BLE001 - Pillow missing: skip the picture checks
+        return out
+    cache = FocusCache(vdir)
+    for idx, s in enumerate(slides, start=1):
+        if not isinstance(s, dict):
+            continue
+        tpl = str(s.get("template") or "")
+        try:
+            if tpl in CALLOUT_TEMPLATES:
+                p = resolve_asset_path(vdir, s.get("image") or s.get("photo"), kind="image")
+                res = resolve_callout(s, p, cache) if p else {}
+                why = str(res.get("reason") or "")
+                if "empty area" in why:
+                    lvl = "WARN" if res.get("ring") is False else "INFO"
+                    out.append((idx, lvl, f"zoom_to_detail: the focus circles an empty part of the picture — {why.split('→')[-1].strip()}"
+                                          " (use focus: auto, or fix the {x, y}; focus_lock: true keeps it)"))
+                elif why.startswith("auto: no clear subject"):
+                    out.append((idx, "INFO", "zoom_to_detail: no clear subject found in the picture → push-in without a ring"))
+            shot = s.get("shot")
+            if isinstance(shot, dict) and isinstance(shot.get("to"), dict) and tpl in ("viral_podcast", "photo_beat"):
+                to = shot["to"]
+                z = float(to.get("z", 1) or 1)
+                if z >= 1.6:  # only a close push-in can end on 'nothing'
+                    p = resolve_asset_path(vdir, s.get("photo") or s.get("image"), kind="image")
+                    if p is not None:
+                        st = cache.get(p, "region", f"shot:{to.get('x')},{to.get('y')},{z}", lambda: region_stats(
+                            p, *_shot_frame(p, to), 540 / z))
+                        if st["fill"] < EMPTY:
+                            out.append((idx, "WARN", f"shot ends zoomed {z:g}× on an empty part of the picture ({to.get('x')}, {to.get('y')}) "
+                                                     "— the camera path is kept as written; move `shot.to` onto the subject"))
+        except Exception:  # noqa: BLE001 - one unreadable picture must not stop the lint
+            continue
+    cache.save()
+    return out
+
+
+def _shot_frame(p: Path, to: dict) -> tuple[float, float]:
+    from PIL import Image
+
+    from .focus import image_to_frame
+    with Image.open(p) as im:
+        w, h = im.size
+    return image_to_frame(w, h, float(to.get("x", 50)), float(to.get("y", 50)))

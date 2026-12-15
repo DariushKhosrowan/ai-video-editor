@@ -371,7 +371,7 @@
   },
   "zoom_to_detail": {
    "role": "callout",
-   "use": "Push into a detail of a photo/document with a hand-drawn circle/box + arrow + label.",
+   "use": "Push into a detail of a photo/document with a hand-drawn circle/box + arrow + label. Write focus: auto — the studio finds the subject in the picture; never guess {x, y} for a picture you cannot see.",
    "devices": [
     "zoom to detail",
     "circle callout",
@@ -780,26 +780,26 @@
   }
  },
  "lock": {
-  "stage/cine.js": "bd70e862bb4f6337",
-  "stage/core.js": "2222317d5e3a7ea7",
+  "stage/cine.js": "570049d6ba49312b",
+  "stage/core.js": "b246933b7bd56eb5",
   "stage/template-lib.js": "be2303a1c7914166",
   "stage/fx.js": "88a6aca5805e1d46",
   "stage/sfx.js": "61a782405fd81c3b",
   "stage/motion-tokens.js": "d7716f13b3f4c81f",
   "stage/charts.js": "acfc25495045e56a",
   "stage/stage.css": "8dc2700a132eae92",
-  "stage/stage.html": "e0af44eddd1f5093",
+  "stage/stage.html": "06ea5b2f810c651f",
   "themes/english-convey.js": "dee3650d840e868e",
   "stage/viral-kit.js": "b477c7de345008fc",
   "themes/khordegir-dark.js": "601cb5901dd69be3",
   "templates/annotate_text/template.js": "f3558f0d94784cf1",
   "templates/asch_lines/template.js": "5a76bec26656a933",
   "templates/bad_vs_good/template.js": "071797fb89595c4f",
-  "templates/big_number/template.js": "07805c14dd3b6d18",
+  "templates/big_number/template.js": "1dd518c5a051d8ac",
   "templates/bullet_list/template.js": "1ef104180d6095af",
   "templates/but_wait/template.js": "a1df5eaad2240853",
-  "templates/chapter_card/template.js": "9a7e6dedd3044173",
-  "templates/chapter_map/template.js": "006e4b265a2be2b3",
+  "templates/chapter_card/template.js": "593ead76eda013fd",
+  "templates/chapter_map/template.js": "396869c26fd3750c",
   "templates/chapter_overview/template.js": "6d5bd013ee04d271",
   "templates/chapter_progress/template.js": "b654e52c10e599e6",
   "templates/chapter_title/template.js": "8df601c6c59b3512",
@@ -845,6 +845,6 @@
   "templates/versus_split/template.js": "3f14703bb1ee2ad2",
   "templates/viral_podcast/template.js": "7c4bcd915c952025",
   "templates/waffle_chart/template.js": "9c4fac9303a44f6d",
-  "templates/zoom_to_detail/template.js": "10752dd5eed2ea49"
+  "templates/zoom_to_detail/template.js": "2ed3a92114a70dc5"
  }
 }

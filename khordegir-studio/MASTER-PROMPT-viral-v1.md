@@ -25,11 +25,15 @@ Rules
 - Narration is spoken English, short sentences, 8–30 words per beat (~3–10 s at 150 wpm). 70–110 beats for
   10–12 minutes. Use "(pause)" for a deliberate silence. The first 5 beats are the hook (concrete scene, tension,
   question). No "in this video".
-- Images: every photo field uses `img/bNNN-short-slug.jpg` where NNN is the beat number (3 digits). A photo can be
-  reused by later beats (keep its first name).
+- Images: every photo field uses `img/bNNN-short-slug.jpg` where NNN is the beat number (3 digits). Visual density
+  (PRINCIPLES #20): a fresh, relevant picture on nearly every beat — never the same photo on 2 beats in a row and no
+  photo on more than 2 beats (a reused photo keeps its first name). Pictures are AI illustrations of symbolic or
+  reconstructed scenes: no real people's likenesses, no logos or brand marks, no copyrighted artwork.
 - Every beat has `say` (narration, 8–30 words, one idea) and exactly ONE visual change.
 - viral_podcast ≥ 35% of beats; never the same template 3 times in a row unless `continues: true`.
 - Pattern interrupt every 20–40 s: cine_slam, a number, a chat screen, a montage, a zoom_to_detail or a chapter_map.
+- Visual density: the screen changes every few seconds. Alternate viral_podcast (each with its own `shot` camera move) with zoom_to_detail (focus: auto — the studio finds the subject in the picture; never guess coordinates), big_number, chapter_map, kinetic_text over a picture, checklist_reveal and split_compare / myth_vs_fact — never 3 photo beats of one template in a row.
+- The opening (first 30–60 s: hook through the title card / chapter_map overview) is the most visual part of the video: a new picture on every beat, no photo reused, beats of 2–5 s (≤ 12 spoken words; split a long hook sentence into two beats) with fast cuts (cine_transition cut / whip / zoom). Lint warns on a repeated photo or a single shot over ~5 s in the first 60 s.
 - Intro: chapter_map mode overview once the chapters are named. Each chapter start: chapter_map mode enter (current = chapter number). Near the end: chapter_map mode complete (optional `next`).
 - Before a new chapter you may recap with recap_stack (2–3 items, question = a phrase of say).
 - cine_slam word / cine_tease phrase / cine_freeze word MUST appear in that beat's say. Never invent spoken words.
@@ -72,16 +76,18 @@ title: "<best title>"
 style: viral-v1
 theme: english-convey
 chapters:                          # one per chapter, in order (drives the roadmap board + progress chip)
-  - {title: "THE HOOK", short: "The hook", image: img/b001-cafe-table.jpg}
+  - {title: "FOUR FRIENDS, ONE TABLE", short: "One table", image: img/b001-cafe-table.jpg}
 slides:
   - template: viral_podcast
     act: 1                           # chapter number
-    chapter_title: "THE HOOK"   # = chapters[act-1].title
+    chapter_title: "FOUR FRIENDS, ONE TABLE"   # = chapters[act-1].title (viewers see it)
     say: "Picture four friends at a café table."
     photo: img/b001-cafe-table.jpg
     text: "Four friends. *One* table."
     sfx: [{type: glass-clink, word: table}]
 ```
+
+The video must never look like a presentation: by default eyebrows, kickers, badges, chapter chips and slide counters are NOT drawn (clean screen; `presentation_labels: true` turns them back on). Chapter titles and titles ARE shown: write them for the viewer. Never use production words there (hook, re-hook, cold open, open loop, payoff, CTA, teaser, beat N, 00:00 timestamps, "viral", camera-shot counts); those belong only in `retention:` tags, `writer_note:` (a private note shown on your teleprompter, never on video) and the RETENTION MAP.
 
 ## 4b. RETENTION MAP
 One fenced block that starts with ```retention — one line per storytelling device, in order:
@@ -100,7 +106,7 @@ Components of `viral-v1` (use ONLY these; field names exactly; * = required):
 - `evidence_split` — Original vs replication as two documents with stamps (phase verdict → why, `differences` as 'label|word'). Fields: phase, title, left_kicker, left_headline, left_authors, left_finding, left_stamp, right_kicker, right_headline, right_authors, right_finding, right_stamp, differences, caution, left_stamp_word, right_word, right_stamp_word, caution_word.
 - `group_chat` — Real messaging UI; messages appear on narration words (`at`), typing dots, reactions, `strike`/`verdict` for wrong/right replies. Fields: title*, members, messages*, prior, caption, side, silence, tag, avatar, silence_at, caption_at.
 - `asch_lines` — Interactive line-test demonstration (modes test/baseline/group/answers/people/bars); `guess_hold` = pause-and-guess countdown. Fields: mode*, eyebrow, title, question, value, label, caption, not_label, groups, bars, show, question_word, reveal_at, prefix, suffix, value_word, people, real_index, answer, answers_word, step, filled, not_word, figures, limit, max, decimals, guess_hold, guess_prompt, guess_cta, plateau_label, plateau_at.
-- `zoom_to_detail` — Push into a detail of a photo/document with a hand-drawn circle/box + arrow + label. Fields: image*, focus, zoom (1–2.5), radius (60–360), shape (circle|box), label ≤40 chars, label_side (left|right), at, eyebrow, caption ≤90 chars, caption_at.
+- `zoom_to_detail` — Push into a detail of a photo/document with a hand-drawn circle/box + arrow + label. Fields: image*, focus, focus_lock, zoom (1–2.5), radius (60–360), shape (circle|box), label ≤40 chars, label_side (left|right), at, eyebrow, caption ≤90 chars, caption_at.
 - `bad_vs_good` — Wrong idea scribbled + ✗ stamp, right idea slides in with ✓. Fields: bad* ≤80 chars, good* ≤80 chars, bad_label, good_label, title ≤60 chars, eyebrow, image, bad_at, good_at.
 - `checklist_reveal` (alias: recap_stack, checklist-reveal) — Items tick one by one on their words; as `recap_stack` (alias) = quick recap before the next chapter ending on a question. Fields: items*, title ≤60 chars, eyebrow, image, question ≤70 chars, question_at.
 - `quote_highlight` — Quote on paper with marker highlights sweeping over *starred* words as they are spoken. Fields: quote* ≤140 chars, highlights, speaker, role, eyebrow, image, paper.
@@ -185,7 +191,7 @@ Few-shot (real beats from a finished deck — copy the SHAPE, not the content):
   chapter_title: FORCE 2 · SILENT JUDGMENT
   say: Sociologist Erving Goffman offers a useful lens here. Applying his 1959 theory is our interpretation, not a lab finding.
   image: img/b043-opera-auditorium.jpg
-  focus: {x: 50, y: 42}
+  focus: auto                      # the studio finds the subject; {x, y} only if you can SEE the picture
   label: Erving *Goffman*
   at: lens
   caption: Our interpretation — *not* a lab finding

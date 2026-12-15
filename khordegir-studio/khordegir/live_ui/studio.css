@@ -39,6 +39,27 @@ body.is-blank .blank-tag { display: inline-block; }
 #stageBox { isolation: isolate; transform-style: flat; position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #000; flex: none; }
 #stageFrame { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; pointer-events: none; }
 #camPreview { position: absolute; border-radius: 10px; object-fit: cover; border: 2px solid rgba(255,255,255,.3); z-index: 2; }
+#logoPreview { position: absolute; z-index: 2; pointer-events: none; height: auto; }
+body.recording #logoPreview { display: none; }
+.logo-pick { display: flex; gap: 14px; align-items: center; margin: 6px 0 10px; }
+.logo-pick img { width: 132px; height: 132px; object-fit: contain; border-radius: 8px; border: 1px solid #34343c;
+  background: repeating-conic-gradient(#2a2a31 0% 25%, #1a1a1f 0% 50%) 0 0 / 16px 16px; }
+.logo-pick .btn { margin: 4px 6px 0 0; }
+dialog .logo-pick label.file-btn { display: inline-block; cursor: pointer; margin: 4px 6px 0 0; }
+dialog .range { display: inline-flex; align-items: center; gap: 10px; }
+dialog .range input[type=range] { width: 220px; }
+fieldset.voice-ctl { border: 1px solid #34343c; border-radius: 8px; padding: 6px 10px 8px; margin: 8px 0; }
+fieldset.voice-ctl legend { font-weight: 600; padding: 0 4px; }
+.vc { display: grid; grid-template-columns: 13em 4.5em 1fr 4.5em; align-items: center; gap: 8px; margin: 3px 0; }
+.vc .vc-a { font-size: 12px; opacity: .85; display: inline-flex; gap: 3px; align-items: center; }
+.vc input[type=range] { width: 100%; }
+.vc input[type=range]:disabled { opacity: .35; }
+.vc output { font-variant-numeric: tabular-nums; color: var(--acc, #ffcc4d); text-align: right; }
+dialog .range output { min-width: 3.5em; font-variant-numeric: tabular-nums; color: var(--acc, #ffcc4d); }
+.voice-ab { display: grid; gap: 8px; margin-top: 8px; }
+.voice-ab audio { display: block; width: 100%; margin-top: 4px; }
+.voice-ab img { width: 100%; border-radius: 6px; border: 1px solid #34343c; }
+#dlgOut:has(.voice-ab) #outBody { max-height: 22vh; } /* A/B result: keep the players in view, the log scrolls */
 #prompterArea { width: var(--split); min-width: 280px; display: flex; flex-direction: column; background: var(--bg); color: var(--fg); border-left: 1px solid var(--line); }
 #read { flex: 1; padding: 4vh 3vw; overflow: auto; display: flex; flex-direction: column; justify-content: center; cursor: pointer; font-family: var(--font); }
 body.mirror #read { transform: scaleX(-1); }
@@ -161,3 +182,7 @@ dialog.timeline::backdrop { background: rgba(0,0,0,.6); }
 #tlCanvas { position: sticky; left: 0; display: block; touch-action: none; }
 .tl-spacer { height: 1px; }
 .tl-loading { position: absolute; left: 50%; bottom: 60px; transform: translateX(-50%); background: #1c1c22; padding: 6px 12px; border-radius: 8px; font-size: 13px; }
+
+/* preferences: performance */
+#dlgPrefs fieldset.perf { border: 1px solid #2e2e37; border-radius: 8px; padding: 8px 12px; margin: 8px 0; display: grid; gap: 8px; }
+#dlgPrefs fieldset.perf legend { padding: 0 6px; color: var(--acc, #ffcc4d); font-weight: 600; }

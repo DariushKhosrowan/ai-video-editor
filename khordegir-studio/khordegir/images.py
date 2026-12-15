@@ -17,7 +17,7 @@ import subprocess
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-IMG_EXT = (".jpg", ".jpeg", ".png", ".webp", ".avif", ".bmp", ".tif", ".tiff")
+from .imageref import IMAGE_EXTS as IMG_EXT  # any picture format (tiff/heic are converted)
 IMG_KEYS = {"photo", "image", "bg_image", "a_image", "b_image", "before_image", "after_image", "cutaway_image",
             "evidence_photo", "secondary_photo", "src", "icon_image", "avatar"}
 TARGET = (1920, 1080)

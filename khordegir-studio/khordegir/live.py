@@ -43,6 +43,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 from urllib.parse import quote, unquote, urlparse
 
+from . import music as music_lib, voice_enhance, watermark
 from .project import PKG_DIR, load_project
 
 LIVE_DIR = PKG_DIR / "live_ui"
@@ -160,7 +161,7 @@ def build_beats(proj: Dict[str, Any], extra: Optional[Dict[str, Path]] = None) -
     for i, s in enumerate(slides, start=1):
         chapter = str(s.get("chapter_title") or chapter or "")
         payload = _prepare_stage_slide(s, fmt, fps=30)
-        for k in ("say", "notes", "teleprompter", "captions", "_audio_path", "_srt_path"):
+        for k in ("say", "notes", "writer_note", "teleprompter", "captions", "_audio_path", "_srt_path"):
             payload.pop(k, None)
         payload["_totalSlides"] = total
         payload = {k: v for k, v in payload.items() if not (k.startswith("_") and k.endswith("_path"))}
@@ -169,10 +170,27 @@ def build_beats(proj: Dict[str, Any], extra: Optional[Dict[str, Path]] = None) -
             "say": str(s.get("say") or "").strip(),
             "act": s.get("act"),
             "chapter": chapter,
+            "note": _writer_note(s),
             "template": s.get("template"),
             "slide": _rewrite_uris(payload, pdir, extra),
         })
     return beats
+
+
+def _writer_note(s: dict) -> str:
+    """The beat's private note for the prompter: `writer_note` plus any production words the stage hides
+    from on-screen labels (hook, cold open, 00:00 …). Never sent to the stage."""
+    from .lint import internal_label_parts
+    parts = [str(s.get("writer_note") or "").strip()]
+    for k in ("eyebrow", "kicker", "badge", "tag", "chapter_title"):
+        v = s.get(k)
+        if isinstance(v, str):
+            parts += internal_label_parts(v)
+    out: list = []
+    for p in parts:
+        if p and p not in out:
+            out.append(p)
+    return " · ".join(out)
 
 
 def lan_ip() -> str:
@@ -197,7 +215,23 @@ TOOLS: Dict[str, List[str]] = {
     "golden": ["golden", "{p}", "--no-browser"],
     "finish": ["finish", "{r}"],
     "finish_rerender": ["finish", "{r}", "--rerender"],
+    "voice": ["enhance-voice", "{r}"],  # Podcast voice on a take: <take>-voice.<ext>, video copied
+    "voice_preview": ["enhance-voice", "{r}", "--preview", "15"],  # 15 s A/B: .voice-before/-after.wav, -ab.mp3, -ab.png
+    "music": ["music", "{r}"],  # Background music on a finished take (or the raw take): <video>-music.mp4, picture copied
 }
+VOICE_OUT = re.compile(r"-(voice|music)\.(webm|mp4|mov|mkv)$")
+
+
+def music_source(f: Path) -> Path:
+    """What "Add music" works on for a recording: its finished MP4 when there is one, else the take itself."""
+    if f.name.endswith(".session.json"):
+        base = f.name[: -len(".session.json")]
+        for n in (f"{base}-final.mp4", f"{base}-crisp-final.mp4"):
+            if (f.parent / n).is_file():
+                return f.parent / n
+        raise ValueError("finish the session to MP4 first (Export → Finish session), then add music")
+    done = f.with_name(f.stem + "-final.mp4") if f.suffix.lower() == ".mp4" else f.with_suffix(".mp4")
+    return done if done.is_file() else f
 
 
 class Jobs:
@@ -456,9 +490,10 @@ class LiveApp:
                                                          for x in sess.get("segments") or [] if (d / Path(str(x.get("name") or "")).name).is_file()),
                             "session": True, "parts": len(sess.get("segments") or []), "flags": len(sess.get("flags") or []),
                             "sidecar": True, "mp4": (d / f"{base}-final.mp4").is_file()})
-            elif f.suffix in (".webm", ".mp4") and not f.name.endswith((".visuals.mp4", "-final.mp4", ".stitched.mp4")):
+            elif f.suffix in (".webm", ".mp4") and not f.name.endswith((".visuals.mp4", "-final.mp4", ".stitched.mp4")) and not VOICE_OUT.search(f.name):
                 out.append({"name": f.name, "bytes": f.stat().st_size, "sidecar": f.with_name(f.stem + ".beats.json").is_file(),
-                            "mp4": f.with_suffix(".mp4").is_file()})
+                            "mp4": f.with_suffix(".mp4").is_file(), "voice": f.with_name(f.stem + "-voice" + f.suffix).is_file(),
+                            "ab": f.with_name(f.stem + ".voice-ab.mp3").is_file()})
         return out
 
     def run_tool(self, tool: str, recording: str = "") -> str:
@@ -470,8 +505,65 @@ class LiveApp:
             if not f.is_file():
                 raise ValueError(f"recording not found: {recording!r}")
             rec = str(f)
+        if tool == "music" and rec:
+            rec = str(music_source(Path(rec)))
         args = [a.replace("{p}", str(self.pdir)).replace("{r}", rec) for a in TOOLS[tool]]
+        if TOOLS[tool][0] == "finish":  # Preferences → Logo: watermark the finished MP4; → Voice: Podcast voice first
+            args += watermark.cli_args(watermark.from_prefs(self.prefs(), self.pdir))
+            args += voice_enhance.cli_args(voice_enhance.from_prefs(self.prefs()), "--voice")
+            args += music_lib.cli_args(music_lib.from_prefs(self.prefs(), self.pdir), "--music")  # → Music: under the voice, last
+        if TOOLS[tool][0] == "music":  # the Music settings apply whether or not Finish uses them
+            args += music_lib.cli_args(music_lib.settings_from_prefs(self.prefs(), self.pdir), "--track")
+        if TOOLS[tool][0] == "enhance-voice":  # the Voice settings apply whether or not Finish uses them
+            args += voice_enhance.cli_args(voice_enhance.settings_from_prefs(self.prefs()), "--preset")
         return self.jobs.start(args, PKG_DIR.parent)
+
+    # ---- Podcast voice (Preferences → Voice)
+    def voice_status(self) -> Dict[str, Any]:
+        """What Enhance voice would use here (ML backends, GPU) — shown in Preferences → Voice."""
+        try:
+            st = voice_enhance.status()
+        except RuntimeError as e:
+            return {"ok": False, "error": str(e)}
+        return {"ok": True, **st}
+
+    # ---- background music (Preferences → Music)
+    def music_list(self) -> List[Dict[str, Any]]:
+        return [{k: t.get(k, "") for k in ("id", "title", "artist", "mood", "use", "license", "page", "source")}
+                for t in music_lib.library(self.pdir)]
+
+    def music_file(self, track: str) -> Path:
+        return Path(music_lib.resolve(track, self.pdir)["path"])
+
+    def save_music(self, name: str, data: bytes) -> Dict[str, Any]:
+        """Store an uploaded track in ``<project>/music/`` — it shows up in the picker as project:<file>."""
+        fn = re.sub(r"[^\w.\- ]+", "_", Path(name or "").name).strip() or "track"
+        if Path(fn).suffix.lower() not in music_lib.AUDIO_EXTS:
+            raise ValueError("music must be an audio file: " + ", ".join(music_lib.AUDIO_EXTS))
+        if not data or len(data) > 200 << 20:
+            raise ValueError("music file is empty or larger than 200 MB")
+        d = self.pdir / "music"
+        d.mkdir(exist_ok=True)
+        (d / fn).write_bytes(data)
+        return {"id": "project:" + fn, "file": fn}
+
+    # ---- logo watermark (Preferences → Logo)
+    def logo_file(self, name: Optional[str] = None) -> Path:
+        """The logo the next export uses: the project's own (``logoFile``, or ``name`` while the Preferences dialog is
+        still open) or the bundled English Convey logo."""
+        prefs = self.prefs() if name is None else {"logoFile": name}
+        return watermark.custom_logo(prefs, self.pdir) or watermark.DEFAULT_LOGO
+
+    def save_logo(self, name: str, data: bytes) -> Dict[str, Any]:
+        """Store an uploaded logo as ``<project>/logo<ext>`` (replaced by the next upload of the same type)."""
+        ext = Path(name or "").suffix.lower()
+        if ext not in watermark.LOGO_EXTS:
+            raise ValueError("logo must be a PNG, WebP or JPEG image")
+        if not data or len(data) > 10 << 20:
+            raise ValueError("logo file is empty or larger than 10 MB")
+        dst = self.pdir / f"logo{ext}"
+        dst.write_bytes(data)
+        return {"file": dst.name, "bytes": len(data)}
 
     def handler(self):
         app = self
@@ -550,6 +642,19 @@ class LiveApp:
                     return self._send(302, b"", "text/plain", {"Location": "/studio"})
                 if p == "/live/prefs":
                     return self._json(app.prefs())
+                if p == "/live/voice/status":
+                    return self._json(app.voice_status())
+                if p == "/live/logo":
+                    qs = dict(x.split("=", 1) for x in url.query.split("&") if "=" in x)
+                    return self._file(app.logo_file(unquote(qs["file"]) if "file" in qs else None))
+                if p == "/live/music":
+                    return self._json({"tracks": app.music_list()})
+                if p == "/live/music/file":
+                    qs = dict(x.split("=", 1) for x in url.query.split("&") if "=" in x)
+                    try:
+                        return self._file(app.music_file(unquote(qs.get("id", ""))))
+                    except ValueError as e:
+                        return self._send(404, str(e).encode(), "text/plain")
                 if p == "/live/projects":
                     return self._json({"projects": app.projects()})
                 if p == "/live/session":
@@ -588,6 +693,9 @@ class LiveApp:
                     return self._json(place_images(app.pdir))
                 if p == "/live/state":
                     return self._json(app.state.snapshot())
+                if p == "/live/system":  # GPU / NVENC / power, for Preferences → Check this computer
+                    from .gpu import status
+                    return self._json(status())
                 if p == "/live/meta":
                     return self._json(app.meta)
                 if p == "/live/beats":
@@ -637,6 +745,16 @@ class LiveApp:
                 url = urlparse(self.path)
                 n = int(self.headers.get("Content-Length") or 0)
                 qs = dict(x.split("=", 1) for x in url.query.split("&") if "=" in x)
+                if url.path == "/live/logo":
+                    try:
+                        return self._json({"ok": True, **app.save_logo(unquote(qs.get("name", "")), self.rfile.read(n) if n else b"")})
+                    except (ValueError, OSError) as e:
+                        return self._json({"ok": False, "error": str(e)}, 400)
+                if url.path == "/live/music/upload":
+                    try:
+                        return self._json({"ok": True, **app.save_music(unquote(qs.get("name", "")), self.rfile.read(n) if n else b"")})
+                    except (ValueError, OSError) as e:
+                        return self._json({"ok": False, "error": str(e)}, 400)
                 if url.path == "/live/rec/append":
                     try:
                         size = app.recorder.append(qs.get("id", ""), self.rfile.read(n) if n else b"")
@@ -700,7 +818,21 @@ def _looks_rtl(beats: List[Dict[str, Any]]) -> bool:
     return rtl > len(text) * 0.2
 
 
-def serve(project_dir: str | Path, host: str = "0.0.0.0", port: int = 8765) -> None:
+def open_studio_window(url: str) -> Optional[str]:
+    """Open the Studio in its own app window (no tabs, no extensions) on the high-performance (NVIDIA) GPU."""
+    from .gpu import browser_command
+    try:
+        cmd = browser_command(url)
+    except FileNotFoundError:
+        import webbrowser
+        webbrowser.open(url)
+        return None
+    from .gpu import prime_env
+    subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True, env=prime_env())
+    return cmd[0]
+
+
+def serve(project_dir: str | Path, host: str = "0.0.0.0", port: int = 8765, open_app: bool = False) -> None:
     app = LiveApp(project_dir)
     srv = app.make_server(host, port)
     port = srv.server_address[1]
@@ -713,6 +845,13 @@ def serve(project_dir: str | Path, host: str = "0.0.0.0", port: int = 8765) -> N
     print(f"  Creator Quest (game plan + master prompt): http://127.0.0.1:{port}/quest")
     print("  Keys (any window): Right/Space/PageDown = next · Left/PageUp = back · B = blank · Home/End · 12 Enter = beat 12")
     print("  Studio: R = record/stop · ? = all shortcuts · recordings go to", app.pdir / "recordings")
+    from .gpu import status as gpu_status
+    g = gpu_status()
+    print(f"  GPU: {g['nvidia'] or 'no NVIDIA GPU found'} · power {g['power']} · Finish encodes with {g['encoder']}"
+          + ("" if g["nvidia"] else ""))
+    if open_app:
+        exe = open_studio_window(f"http://127.0.0.1:{port}/studio")
+        print(f"  Opened the Studio window{' on the high-performance GPU (' + Path(exe).name + ')' if exe else ' in your browser'}")
     print("  Ctrl+C to stop.")
     try:
         srv.serve_forever()

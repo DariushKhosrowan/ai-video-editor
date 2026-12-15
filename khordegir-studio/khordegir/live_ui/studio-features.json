@@ -225,6 +225,12 @@
    "key": "t"
   },
   {
+   "id": "performance",
+   "before": "every frame redrawn on a 1920×1080 canvas, fixed 12 Mbps, first codec the browser lists (may be software VP9), mic forced to 48 kHz, meter at every animation frame",
+   "after": "Preferences → Recording → Performance: Quality (1080p/720p · 24/30/60 fps), Encoder (Auto = hardware if present via Media Capabilities, H.264, VP8, VP9), bitrate Auto, direct capture (no canvas) when there is no webcam PiP, small webcam frame for PiP, mic at its native rate, 20 Hz meter, live dropped-frame / lost-audio warnings, health saved in the sidecar, Check this computer",
+   "selector": "#pQuality,#pEncoder,#pDirect,#pPerfWarn,#bPerfCheck,[data-feature='record.performance']"
+  },
+  {
    "id": "retake_beat",
    "before": "(new) — stop, delete, start over",
    "after": "Record → Retake this beat (X) / phone prompter ↺: stops and records again from the moment the current beat came on screen; optional retake countdown + pre-roll (Preferences → Flags & retakes)",
@@ -277,6 +283,18 @@
    "selector": "[data-feature='export.recordings'],[data-feature='export.finish_last'],[data-feature='export.rerender_last']"
   },
   {
+   "id": "logo",
+   "before": "(new)",
+   "after": "Export → Logo watermark on finished videos (toggle) / Logo watermark options…; Preferences → Logo: on/off, opacity, size, margin, choose a logo file (default: English Convey) — live preview on the stage, burned in bottom-right by Finish → MP4",
+   "selector": "#mLogo,[data-feature='export.logo'],#pLogo,#pLogoOpacity,#pLogoSize,#logoPreview"
+  },
+  {
+   "id": "podcast_voice",
+   "before": "(new)",
+   "after": "Export → Podcast voice on finished videos (toggle) / Enhance voice of the last take / Podcast voice A/B preview / options…; Recordings… → 🎙 Enhance voice, A/B per take; Preferences → Voice: on/off, preset (Podcast smart / Light clean / Studio max), strength (auto or 0-100 %), target loudness (-16 / -14 / -18 / -23 LUFS), installed AI models + GPU — khordegir enhance-voice / finish --voice",
+   "selector": "#mVoice,[data-feature='export.voice_last'],[data-feature='export.voice_preview'],[data-feature='export.voice'],#pVoice,#pVoicePreset,#pVoiceControls,#pVoiceTp,#pVoiceBest,#pVoiceLufs,[data-feature='export.voice_best'],#pVoiceStatus,#pVoicePreview"
+  },
+  {
    "id": "layouts",
    "before": "(fixed)",
    "after": "View → 4 layouts; F = stage only",
@@ -300,6 +318,12 @@
    "after": "Help → Keyboard shortcuts (?) / How to record",
    "selector": "[data-feature='help.shortcuts'],[data-feature='help.workflow']",
    "key": "?"
+  },
+  {
+   "id": "background_music",
+   "before": "(new)",
+   "after": "Record → Background music for this video…; Export → Background music on finished videos (toggle) / Add music to the last take / Music options…; Recordings… → 🎵 Music per take; Preferences → Music: on/off, track or playlist (bundled CC BY library + your own files in <project>/music/), preview player, level, ducking under the voice, fades, upload — khordegir music / finish --music",
+   "selector": "#mMusic,[data-feature='export.music_last'],[data-feature='export.music'],[data-feature='record.music'],#pMusic,#pMusicPick,#pMusicList,#pMusicPlayer,#pMusicLevel,#pMusicDuck,#pMusicUpload,#pMusicRun"
   }
  ]
 }

@@ -1,0 +1,91 @@
+{
+ "slug": "only-one-bone-left",
+ "look": "gross-history",
+ "narration_source": "script (one section per slide)",
+ "beats": 62,
+ "deck_slides": 17,
+ "title": "His Body Burst at His Own Funeral. Now 1 Bone Is Left",
+ "alternate_titles": [],
+ "ab_test": {
+  "A": "His Body Burst at His Own Funeral. Now 1 Bone Is Left",
+  "B": null
+ },
+ "thumbnail": {
+  "file": "img/thumbnail.jpg",
+  "text": "\"ONLY ONE\" in white and \"BONE LEFT\" in gold, heavy outlined letters across the left half",
+  "concept": "- Text (4 words): ONLY ONE BONE LEFT. \"ONLY ONE\" in white and \"BONE LEFT\" in gold, heavy outlined letters across the left half."
+ },
+ "hook_15s": "In 1087, one of the most powerful men in Europe died. At his funeral, his body burst open in front of everyone. Or so a monk wrote. Today just one bone of him is left. And in March 2027, scientists will dig it up.",
+ "description": "His body burst open at his own funeral, or so a medieval monk wrote. Nearly 1,000 years later, all that's left of William the Conqueror is a single thigh bone, and in March 2027 scientists in France will dig it up. In this video: the disastrous funeral of 1087, the mobs that smashed his tomb in 1562 and 1793, and the big question nobody has answered yet: is that bone even his?\n\nBig ideas, explained clearly in plain English. Subscribe for the follow-up when the results come out.\n\nChapters\n0:00 The hook\n1:40 The Worst Funeral Ever\n4:47 Then They Lost Him\n6:37 What One Bone Reveals\n\nSources\nThe Guardian (11 Dec 2026): https://www.theguardian.com/uk-news/2026/dec/11/william-conqueror-thigh-bone-unearthed-1000th-birthday\nLe Monde / AFP (11 Dec 2026): https://www.lemonde.fr/en/history/article/2026/12/11/france-to-exhume-remains-of-william-the-conqueror-in-2027-to-mark-centenary_6801380_157.html\nFrance 3 Normandie interview with Philippe Charlier: https://france3-regions.franceinfo.fr/normandie/calvados/caen/les-ossements-de-guillaume-le-conquerant-et-mathilde-de-flandre-bientot-exhumes-on-veut-savoir-si-l-histoire-dit-la-verite-3459671.html\nOrderic Vitalis, Ecclesiastical History (Forester trans., 1854): https://1066.co.nz/Mosaic%20DVD/library/orderic/orderic2.htm\nThe Death of William the Conqueror (Encyclopaedia Romana): https://penelope.uchicago.edu/encyclopaedia_romana/britannia/anglo-saxon/hastings/williamdeath.html\nImages are AI illustrations, not historical artwork or photographs.\n\n*(Chapter times are estimates. Adjust them after editing.)*\n\n(Chapter times are estimated at 150 words per minute; adjust after the voice-over is cut.)",
+ "chapters": [
+  "0:00 The hook",
+  "1:40 The Worst Funeral Ever",
+  "4:47 Then They Lost Him",
+  "6:37 What One Bone Reveals"
+ ],
+ "tags": [
+  "william the conqueror",
+  "william the conqueror funeral",
+  "king body exploded funeral",
+  "exploding corpse king",
+  "william the conqueror exhumation",
+  "william the conqueror bone",
+  "william the conqueror 2027",
+  "matilda of flanders",
+  "1066",
+  "norman conquest",
+  "medieval history",
+  "gross history",
+  "weird history",
+  "history explained",
+  "caen abbey",
+  "abbaye aux hommes",
+  "philippe charlier",
+  "royal tombs",
+  "history in plain english",
+  "english convey"
+ ],
+ "pinned_comment": "Should we dig up kings and queens to learn about them, or should we let them rest?",
+ "shorts": [
+  {
+   "beats": [
+    1,
+    3
+   ],
+   "seconds": 19,
+   "hook_caption": "ONLY ONE BONE LEFT",
+   "title": "Only One Bone Left"
+  },
+  {
+   "beats": [
+    28,
+    33
+   ],
+   "seconds": 50,
+   "hook_caption": "THE BOWELS BURST, AND AN INTOLERABLE STENCH",
+   "title": "The bowels burst, and an intolerable stench affected the…"
+  },
+  {
+   "beats": [
+    54,
+    56
+   ],
+   "seconds": 29,
+   "hook_caption": "TWO TOMBS",
+   "title": "Two tombs"
+  }
+ ],
+ "estimated_runtime": "8:28",
+ "narration_words": 1184,
+ "sources": [
+  "https://1066.co.nz/Mosaic%20DVD/library/orderic/orderic2.htm",
+  "https://www.theguardian.com/uk-news/2026/dec/11/william-conqueror-thigh-bone-unearthed-1000th-birthday",
+  "https://penelope.uchicago.edu/encyclopaedia_romana/britannia/anglo-saxon/hastings/williamdeath.html",
+  "https://www.lemonde.fr/en/history/article/2026/12/11/france-to-exhume-remains-of-william-the-conqueror-in-2027-to-mark-centenary_6801380_157.html",
+  "https://en.wikisource.org/wiki/Dictionary_of_National_Biography,_1885-1900/William_the_Conqueror",
+  "https://en.wikipedia.org/wiki/Abbey_of_Saint-%C3%89tienne,_Caen",
+  "https://hauts-lieux.com/en/lieu/1194-abbaye-aux-hommes-et-tombeau-de-guillaume-le-caen",
+  "https://france3-regions.franceinfo.fr/normandie/calvados/caen/les-ossements-de-guillaume-le-conquerant-et-mathilde-de-flandre-bientot-exhumes-on-veut-savoir-si-l-histoire-dit-la-verite-3459671.html",
+  "https://actu.orange.fr/societe/culture/exhumation-programmee-en-mars-des-restes-de-guillaume-le-conquerant-et-mathilde-de-flandre-a-caen-CNT000002ugyv3.html"
+ ]
+}
