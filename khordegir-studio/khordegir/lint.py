@@ -29,6 +29,8 @@ COMMON_KEYS = frozenset({
     "cine_tease_pos", "cine_freeze", "cine_subscribe", "progress_chip",
     # retention storytelling tag (catalog.lint_retention; never rendered)
     "retention",
+    # private production note (hook, cold open, 00:00...): teleprompter only, never rendered
+    "writer_note",
 })
 CINE_TRANSITIONS = frozenset({"none", "cut", "match", "whip", "zoom", "mask", "leak", "burn", "glitch", "carry", "dim"})
 
@@ -354,7 +356,7 @@ def lint_video(video_dir: str | Path, pkg_root: Path | None = None) -> list[tupl
             for _k in ("chapter_title", "eyebrow", "kicker", "badge", "tag"):
                 _bad = internal_label_parts(slide.get(_k)) if isinstance(slide.get(_k), str) else []
                 if _bad:
-                    issues.append((idx, "WARN", f"{_k} '{slide.get(_k)}' has production words ({', '.join(_bad)}) — hidden on screen; write a viewer-facing label"))
+                    issues.append((idx, "WARN", f"{_k} '{slide.get(_k)}' has production words ({', '.join(_bad)}) — hidden on screen; write a viewer-facing label and put production words in writer_note"))
         # on-screen retention text must quote the narration (never invent spoken words)
         _say_n = re.sub(r"[^a-z0-9' ]+", " ", str(slide.get("say") or "").lower().replace("’", "'"))
         _say_w = set(_say_n.split())
