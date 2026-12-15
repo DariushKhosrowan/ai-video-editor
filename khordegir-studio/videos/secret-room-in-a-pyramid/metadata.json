@@ -1,0 +1,91 @@
+{
+ "slug": "secret-room-in-a-pyramid",
+ "look": "tomb-cinema",
+ "narration_source": "override narration.json",
+ "beats": 76,
+ "deck_slides": 17,
+ "title": "A Secret Room Hidden in a Pyramid for 4,500 Years",
+ "alternate_titles": [],
+ "ab_test": {
+  "A": "A Secret Room Hidden in a Pyramid for 4,500 Years",
+  "B": null
+ },
+ "thumbnail": {
+  "file": "img/thumbnail.png",
+  "text": "SOMEONE GOT HERE FIRST",
+  "concept": "Torchlight spills through a narrow doorway cut in a wall of huge, cracked pyramid stones. Beyond it, a smashed black stone coffin lies tipped on its side under a giant stone beam that hangs at an angle overhead. Dark, warm, cinematic. The text sits large on the left in heavy white letters with \"FIRST\" in orange. The title promises a secret room; the thumbnail adds the twist (someone was already inside), so the two raise one question together instead of repeating each other."
+ },
+ "hook_15s": "For 189 years, experts stood inside this pyramid and said: this is the king's tomb. They were wrong. The real tomb was right behind the wall, buried in rubble, with an 80-ton stone hanging over it. And when they finally got in… someone had got there first.",
+ "description": "For 189 years, experts believed they knew where Pharaoh Sahure was buried. They were wrong. Hidden behind a wall of rubble inside his 4,500-year-old pyramid near Cairo was a secret room: the real burial chamber, with an 80-tonne stone hanging over it, a smashed black stone coffin, and clear signs that tomb robbers got there first.\n\nChapters\n0:00 The hook\n1:53 The First Explorer\n4:48 Behind The Wall\n7:15 Someone Got Here First\n\nAll images are AI illustrations of reconstructed or symbolic scenes, not photos of the actual discovery.\n\nSources:\n• Euronews, 13 Dec 2026: https://www.euronews.com/2026/12/13/egyptian-german-team-discovers-pharaoh-sahures-original-burial-chamber-after-nearly-190-ye\n• Khaled, M. I. (2026), Journal of Egyptian Archaeology, open access: https://doi.org/10.1177/03075133261496303\n• Ahram Online, 11 Dec 2026: https://english.ahram.org.eg/News/585675.aspx\n• Al-Ahram Weekly, 30 Sep 2023: https://english.ahram.org.eg/NewsContent/50/1207/509138/AlAhram-Weekly/Heritage/New-discoveries-at-Abusir.aspx\n\nEnglish Convey: big ideas, explained clearly in plain English.\n\n#AncientEgypt #Pyramids #Archaeology\n\n(Chapter times are estimated at 150 words per minute; adjust after the voice-over is cut.)",
+ "chapters": [
+  "0:00 The hook",
+  "1:53 The First Explorer",
+  "4:48 Behind The Wall",
+  "7:15 Someone Got Here First"
+ ],
+ "tags": [
+  "secret room pyramid",
+  "hidden chamber pyramid",
+  "pyramid discovery 2026",
+  "Sahure",
+  "pharaoh Sahure",
+  "Sahure pyramid",
+  "Abusir",
+  "real burial chamber found",
+  "pharaoh tomb discovery",
+  "ancient Egypt discovery",
+  "tomb robbers",
+  "pyramid mystery",
+  "wrong room 189 years",
+  "Egypt archaeology news",
+  "ancient Egypt explained",
+  "pyramids explained",
+  "English Convey",
+  "history explained simply"
+ ],
+ "pinned_comment": "And tell me in the comments: who do you think robbed the king?",
+ "shorts": [
+  {
+   "beats": [
+    1,
+    3
+   ],
+   "seconds": 22,
+   "hook_caption": "THE SECRET ROOM",
+   "title": "The Secret Room"
+  },
+  {
+   "beats": [
+    58,
+    63
+   ],
+   "seconds": 48,
+   "hook_caption": "THE CRIME SCENE",
+   "title": "The crime scene"
+  },
+  {
+   "beats": [
+    22,
+    29
+   ],
+   "seconds": 56,
+   "hook_caption": "WHAT HE FOUND",
+   "title": "What he found"
+  }
+ ],
+ "estimated_runtime": "9:51",
+ "narration_words": 1361,
+ "sources": [
+  "https://www.euronews.com/2026/12/13/egyptian-german-team-discovers-pharaoh-sahures-original-burial-chamber-after-nearly-190-ye",
+  "https://doi.org/10.1177/03075133261496303",
+  "https://english.ahram.org.eg/News/585675.aspx",
+  "https://english.ahram.org.eg/NewsContent/50/1207/509138/AlAhram-Weekly/Heritage/New-discoveries-at-Abusir.aspx",
+  "http://www.aa.com.tr/en/middle-east/egypt-discovers-king-sahure-s-burial-chamber-dating-back-over-4-500-years/4156203",
+  "https://en.wikipedia.org/wiki/Sahure",
+  "https://www.metmuseum.org/TOAH/hd/oking/hd_oking.htm",
+  "https://en.wikipedia.org/wiki/Pyramid_of_Sahure",
+  "https://arce.org/project/pyramid-complex-king-sahura-protection-restoration-and-documentation",
+  "https://digi.ub.uni-heidelberg.de/diglit/howard_vyse1842bd3",
+  "https://cegu.ff.cuni.cz/en/research/projects/field-projects/abusir/abusir-in-the-third-millennium-bc"
+ ]
+}

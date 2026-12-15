@@ -1,0 +1,112 @@
+{
+ "slug": "who-really-invented-christmas",
+ "look": "candlelit-essay",
+ "narration_source": "deck speaker notes",
+ "beats": 69,
+ "deck_slides": 18,
+ "title": "Who Really Invented Christmas? (Not Coca-Cola)",
+ "alternate_titles": [
+  "The Weird Real Origins of Christmas",
+  "Christmas Wasn't Stolen. It Was Built."
+ ],
+ "ab_test": {
+  "A": "Who Really Invented Christmas? (Not Coca-Cola)",
+  "B": "The Weird Real Origins of Christmas"
+ },
+ "thumbnail": {
+  "file": "img/thumbnail.png",
+  "text": "WHO INVENTED CHRISTMAS?",
+  "concept": "A generic, unnamed Roman marble bust (not a portrait of any real emperor) wearing a red Santa hat, lit warm gold against a dark crimson background with soft bokeh lights. Big cream-and-gold text on the left. The joke lands in half a second: \"Romans? Santa? Which one is it?\" No real person's face, no brand logos."
+ },
+ "hook_15s": "Every December someone tells you Christmas was stolen from the Romans, and Santa's red suit was invented by Coca-Cola. One of those is shaky. The other is simply false. The real story is stranger — and it starts with a funeral list.",
+ "description": "Who really invented Christmas? Not the Romans, not Coca-Cola, and not any single person. In this video we trace where Christmas actually came from: why it's on December 25 (the \"stolen from Sol Invictus\" theory vs. the much older \"calculation\" theory), how a 4th-century bishop became Sinterklaas and then Santa Claus, the 1823 poem that gave him his sleigh, the Civil War cartoonist who gave him his belly, the 1848 picture that made the Christmas tree famous, and the man who sent the first Christmas card in 1843 because he was too busy to write letters.\n\nBig ideas, explained clearly in plain English.\n\nChapters\n0:00 The hook\n0:56 The Date Nobody Recorded\n3:39 From Saint To Santa\n7:05 Trees And Cards\n\nSources:\nAndrew McGowan, \"How December 25 Became Christmas\" (Biblical Archaeology Society) — https://www.biblicalarchaeology.org/daily/biblical-topics/new-testament/how-december-25-became-christmas/\nBritannica, St. Nicholas — https://www.britannica.com/topic/Saint-Nicholas\nBritannica, Saturnalia — https://www.britannica.com/topic/Saturnalia-Roman-festival\nS. Hijmans, \"Temples and Priests of Sol in the City of Rome\" — https://www.researchgate.net/publication/242330197_Temples_and_Priests_of_Sol_in_the_City_of_Rome\nLibrary of Congress, \"A Visit from St. Nicholas\" — https://www.loc.gov/item/rbpe.11804300\nSmithsonian, Thomas Nast and Santa — https://www.smithsonianmag.com/history/civil-war-cartoonist-created-modern-image-santa-claus-union-propaganda-180971074/\nSnopes, Coca-Cola and Santa — https://www.snopes.com/fact-check/the-claus-that-refreshes/\nRoyal Collection Trust, the royal Christmas tree — https://www.rct.uk/collection/stories/a-royal-christmas/the-christmas-tree\nV&A, The first Christmas card — https://www.vam.ac.uk/articles/the-first-christmas-card\n\nAll images in this video are AI-generated illustrations.\n\n#Christmas #History #SantaClaus\n\n(Chapter times are estimated at 150 words per minute; adjust after the voice-over is cut.)",
+ "chapters": [
+  "0:00 The hook",
+  "0:56 The Date Nobody Recorded",
+  "3:39 From Saint To Santa",
+  "7:05 Trees And Cards"
+ ],
+ "tags": [
+  "who invented christmas",
+  "origin of christmas",
+  "history of christmas",
+  "where did christmas come from",
+  "why is christmas on december 25",
+  "christmas pagan origins",
+  "saturnalia",
+  "sol invictus",
+  "is christmas pagan",
+  "st nicholas",
+  "saint nicholas",
+  "sinterklaas",
+  "santa claus history",
+  "origin of santa claus",
+  "coca cola santa myth",
+  "did coca cola invent santa",
+  "thomas nast santa",
+  "night before christmas history",
+  "clement clarke moore",
+  "christmas tree history",
+  "prince albert christmas tree",
+  "queen victoria christmas tree",
+  "first christmas card",
+  "christmas stockings origin",
+  "christmas traditions explained",
+  "christmas facts",
+  "english convey"
+ ],
+ "pinned_comment": "And tell me in the comments: which Christmas tradition do you want me to dig into next?",
+ "shorts": [
+  {
+   "beats": [
+    1,
+    2
+   ],
+   "seconds": 18,
+   "hook_caption": "WHO INVENTED CHRISTMAS?",
+   "title": "Who Invented Christmas?"
+  },
+  {
+   "beats": [
+    25,
+    27
+   ],
+   "seconds": 28,
+   "hook_caption": "THE DATE WAS PROBABLY NOT STOLEN. SOME",
+   "title": "The date was probably not stolen. Some of the decorations…"
+  },
+  {
+   "beats": [
+    31,
+    35
+   ],
+   "seconds": 34,
+   "hook_caption": "GOLD IN THE STOCKINGS",
+   "title": "Gold in the stockings"
+  }
+ ],
+ "estimated_runtime": "9:09",
+ "narration_words": 1274,
+ "sources": [
+  "https://www.biblicalarchaeology.org/daily/biblical-topics/new-testament/how-december-25-became-christmas/",
+  "https://www.britannica.com/topic/Saturnalia-Roman-festival",
+  "https://www.britannica.com/topic/Saint-Nicholas",
+  "https://www.stnicholascenter.org/Who-Is-St-Nicholas",
+  "https://www.loc.gov/item/rbpe.11804300",
+  "https://www.smithsonianmag.com/history/civil-war-cartoonist-created-modern-image-santa-claus-union-propaganda-180971074/",
+  "https://www.snopes.com/fact-check/the-claus-that-refreshes/",
+  "https://www.rct.uk/collection/stories/a-royal-christmas/the-christmas-tree",
+  "https://www.loc.gov/pictures/item/96522234",
+  "https://www.vam.ac.uk/articles/the-first-christmas-card",
+  "https://www.researchgate.net/publication/242330197_Temples_and_Priests_of_Sol_in_the_City_of_Rome",
+  "https://muse.jhu.edu/article/591296",
+  "https://rjtx.hopto.org/computo/Nothaft_The%20Origins%20of%20the%20Christmas%20Date.pdf",
+  "https://www.mcny.org/story/clement-clarke-moore-and-santa-city",
+  "https://nysl.nysed.gov/collections/stnick/",
+  "https://blogs.loc.gov/loc/2020/12/a-visit-from-santa-who-you-might-not-recognize",
+  "https://www.loc.gov/pictures/item/99400321",
+  "https://delart.org/thomas-nast-and-the-making-of-the-american-santa-claus",
+  "https://en.wikipedia.org/wiki/Christmas_tree",
+  "https://britishheritage.com/history/victoria-and-albert-were-engraved-around-a-candlelit-tree"
+ ]
+}
