@@ -4,11 +4,40 @@
    Video  : the stage, rendered off-screen by Electron at 1920x1080, arrives as raw BGRA frames on stdin.
             NVENC takes BGRA directly and converts on the GPU, so the CPU never touches a pixel.
    Audio  : the microphone straight from PulseAudio / PipeWire — no browser echo cancel, noise suppression or AGC,
-            so the voice is exactly what the mic hears (48 kHz, mono, AAC 256k).
-   Sync   : both inputs are stamped with the wall clock, then the output is forced to constant 30 fps.
+            so the voice is exactly what the mic hears: 48 kHz, 24-bit, mono, stored LOSSLESS (FLAC) — the podcast
+            voice chain (voice_enhance.py) then works on the untouched signal, not on an AAC copy. A stereo interface
+            that carries the mic on one side is read on that side only (micChannel "left" / "right"): no -6 dB
+            downmix and no noise from the empty input.
+   Sync   : both inputs are stamped with the wall clock (Pulse timestamps every 20 ms fragment), aresample async
+            follows any drift between the audio clock and the wall clock (sample-accurate soft compensation, never
+            a resample of the whole take), then the output is forced to constant 30 fps. FLAC has no encoder delay
+            or priming (AAC has 1024 samples), so the voice starts exactly where it was captured.
    Safety : each segment is Matroska (survives a crash or power cut); Stop remuxes the segments into one MP4. */
 
 const ENCODERS = ["h264_nvenc", "h264_vaapi", "libx264"];
+const AUDIO_RATE = 48000;
+// capture sample formats Pulse can hand ffmpeg (forced with -c:a before -i): 24-bit by default, 16-bit as the fallback
+const MIC_FORMATS = { s24: { codec: "pcm_s24le", bytes: 3, enc: ["-sample_fmt", "s32", "-bits_per_raw_sample", "24"] },
+  s16: { codec: "pcm_s16le", bytes: 2, enc: ["-sample_fmt", "s16"] } };
+const MIC_CHANNELS = ["auto", "left", "right"];
+
+/** The microphone input + its filter: 48 kHz, 20 ms Pulse fragments, one channel (picked side or Pulse's mono mix). */
+function micInputArgs(opts) {
+  const side = MIC_CHANNELS.includes(opts.micChannel) ? opts.micChannel : "auto";
+  const fmt = MIC_FORMATS[opts.micFormat] || MIC_FORMATS.s24;
+  const ch = side === "auto" ? 1 : 2;
+  const frag = Math.round(AUDIO_RATE * 0.02) * fmt.bytes * ch; // 20 ms: small enough for tight timestamps, no xruns
+  const input = ["-thread_queue_size", "4096", "-c:a", fmt.codec, "-f", "pulse", "-sample_rate", String(AUDIO_RATE), "-channels", String(ch),
+    "-fragment_size", String(frag), "-i", opts.mic || "default"];
+  const pick = side === "left" ? "pan=mono|c0=c0," : side === "right" ? "pan=mono|c0=c1," : "";
+  return { input, filter: `${pick}aresample=async=1000:first_pts=0` };
+}
+
+/** Lossless voice in the crash-safe Matroska segments (FLAC at the capture's bit depth, level 5: ~1 % of a core). */
+function audioEncoderArgs(micFormat) {
+  const fmt = MIC_FORMATS[micFormat] || MIC_FORMATS.s24;
+  return ["-c:a", "flac", "-compression_level", "5", ...fmt.enc, "-ar", String(AUDIO_RATE), "-ac", "1"];
+}
 
 function videoEncoderArgs(encoder, mbps) {
   const b = Math.max(2, Math.min(80, Number(mbps) || 12));
@@ -34,6 +63,7 @@ function camRect(pos, sizePct, W = 1920, H = 1080) {
 
 /**
  * opts: { out, encoder, fps, mbps, frame: {w,h} | null (no stage video), mic: pulse source name,
+ *         micChannel: "auto" | "left" | "right", micFormat: "s24" (default) | "s16",
  *         cam: { device, pos, size } | null, vaapiDevice }
  */
 function buildRecordArgs(opts) {
@@ -52,8 +82,8 @@ function buildRecordArgs(opts) {
       "-video_size", "1280x720", "-framerate", "30", "-i", opts.cam.device);
     inputs.push("cam");
   }
-  a.push("-thread_queue_size", "4096", "-f", "pulse", "-sample_rate", "48000", "-channels", "1",
-    "-fragment_size", "1920", "-i", opts.mic || "default");
+  const mic = micInputArgs(opts);
+  a.push(...mic.input);
   const audioIdx = inputs.length;
   const stageIdx = inputs.indexOf("stage"), camIdx = inputs.indexOf("cam");
   const hasVideo = stageIdx >= 0 || camIdx >= 0;
@@ -84,14 +114,16 @@ function buildRecordArgs(opts) {
     else a.push("-map", `${stageIdx}:v`);
     a.push("-fps_mode", "cfr", "-r", String(fps), ...videoEncoderArgs(enc, opts.mbps));
   }
-  a.push("-map", `${audioIdx}:a`, "-af", "aresample=async=1000:first_pts=0", "-c:a", "aac", "-b:a", "256k", "-ar", "48000");
+  a.push("-map", `${audioIdx}:a`, "-af", mic.filter, ...audioEncoderArgs(opts.micFormat));
   a.push("-f", "matroska", opts.out);
   return a;
 }
 
-/** Remux the recorded segments into the final file (no re-encode). */
+/** Remux the recorded segments into the final file (no re-encode). FLAC in MP4 is standard (ISO/IEC 14496-12
+ *  "fLaC" entry; Chromium/Electron, Firefox, VLC, mpv play it); ffmpeg < 6 still calls the muxing experimental,
+ *  hence -strict experimental (a no-op on newer ffmpeg). */
 function buildFinalizeArgs(parts, listFile, out, isAudioOnly) {
-  const tail = ["-c", "copy", "-movflags", "+faststart", "-f", "mp4", out];
+  const tail = ["-c", "copy", "-strict", "experimental", "-movflags", "+faststart", "-f", "mp4", out];
   if (parts.length === 1) return ["-hide_banner", "-loglevel", "error", "-y", "-i", parts[0], ...tail];
   void isAudioOnly;
   return ["-hide_banner", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", listFile, ...tail];
@@ -110,4 +142,4 @@ function encoderProbeArgs(encoder) {
   return a;
 }
 
-module.exports = { ENCODERS, buildRecordArgs, buildFinalizeArgs, concatList, encoderProbeArgs, videoEncoderArgs, camRect };
+module.exports = { ENCODERS, MIC_CHANNELS, MIC_FORMATS, micInputArgs, audioEncoderArgs, buildRecordArgs, buildFinalizeArgs, concatList, encoderProbeArgs, videoEncoderArgs, camRect };

@@ -382,7 +382,8 @@ class Recorder:
         out.parent.mkdir(exist_ok=True)
         if not out.is_file() or out.stat().st_mtime < f.stat().st_mtime:
             tmp = out.with_name("tmp-" + out.name)
-            args = ["-movflags", "+faststart"] if f.suffix.lower() in (".mp4", ".m4a") else []
+            # -strict experimental: the desktop recorder stores the voice as FLAC in MP4, which ffmpeg < 6 calls experimental
+            args = ["-strict", "experimental", "-movflags", "+faststart"] if f.suffix.lower() in (".mp4", ".m4a") else []
             subprocess.run([_ffmpeg(), "-v", "error", "-y", "-i", str(f), "-c", "copy", *args, str(tmp)], check=True, capture_output=True)
             tmp.replace(out)
         return out

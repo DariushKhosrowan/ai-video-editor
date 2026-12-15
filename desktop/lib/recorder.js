@@ -3,7 +3,8 @@
 
    An off-screen BrowserWindow renders /stage at exactly 1920x1080 (GPU-accelerated, kept warm, synced to the
    current beat over the same SSE feed the studio uses). While recording, its frames are pushed at a steady 30 fps
-   into ffmpeg, which encodes them with NVENC and records the microphone straight from PulseAudio / PipeWire. */
+   into ffmpeg, which encodes them with NVENC and records the microphone straight from PulseAudio / PipeWire
+   (24-bit, lossless FLAC; 16-bit if this ffmpeg / sound server refuses 24-bit capture). */
 const fs = require("fs");
 const path = require("path");
 const { spawn, execFile } = require("child_process");
@@ -95,7 +96,7 @@ class NativeRecorder {
   }
 
   /**
-   * opts: { file, video, stage, micLabel, cam, camLabel, camPos, camSize, mbps, baseUrl }
+   * opts: { file, video, stage, micLabel, micChannel ("auto" | "left" | "right"), cam, camLabel, camPos, camSize, mbps, baseUrl }
    */
   async start(opts) {
     if (this.job) throw new Error("already recording");
@@ -107,16 +108,27 @@ class NativeRecorder {
     if (opts.cam && !camDevice) this.log("recorder: webcam requested but no /dev/video* found — recording without it");
     const partsDir = path.join(path.dirname(opts.file), ".parts", path.basename(opts.file).replace(/\.[^.]+$/, ""));
     fs.mkdirSync(partsDir, { recursive: true });
-    this.job = { opts: Object.assign({}, opts, { mic, camDevice }), parts: [], partsDir, seg: null, state: "starting", dropped: 0, written: 0 };
+    this.job = { opts: Object.assign({}, opts, { mic, camDevice, micFormat: this.micFormat || "s24" }), parts: [], partsDir, seg: null, state: "starting", dropped: 0, written: 0 };
     try {
       if (opts.stage) {
         if (opts.baseUrl) await this.warmStage(opts.baseUrl);
         if (!this.stageWin) throw new Error("stage window unavailable");
         await this._waitFirstFrame();
       }
-      await this._startSegment();
+      try {
+        await this._startSegment();
+      } catch (e) {
+        if (this.job.opts.micFormat === "s16") throw e;
+        // an older ffmpeg / sound server that cannot hand over 24-bit samples: record 16-bit (still lossless FLAC)
+        this.log(`recorder: 24-bit capture failed (${e.message}) — retrying with 16-bit`);
+        await this._dropFailedSegment();
+        this.job.opts.micFormat = "s16";
+        await this._startSegment();
+        this.micFormat = "s16"; // remember for the next takes of this run
+      }
       this.job.state = "recording";
-      return { ok: true, encoder: caps.encoder, mic: mic.description, micMatched: mic.matched, cam: camDevice || "", frame: this.frameSize };
+      return { ok: true, encoder: caps.encoder, mic: mic.description, micMatched: mic.matched, micChannel: this.job.opts.micChannel || "auto",
+        audio: `FLAC ${this.job.opts.micFormat === "s16" ? 16 : 24}-bit 48 kHz mono`, cam: camDevice || "", frame: this.frameSize };
     } catch (e) {
       await this._abort();
       throw e;
@@ -127,7 +139,7 @@ class NativeRecorder {
     const j = this.job, o = j.opts;
     const out = path.join(j.partsDir, `part-${String(j.parts.length + 1).padStart(3, "0")}.mkv`);
     const args = buildRecordArgs({
-      out, encoder: this.caps.encoder, fps: FPS, mbps: o.mbps, mic: o.mic.source,
+      out, encoder: this.caps.encoder, fps: FPS, mbps: o.mbps, mic: o.mic.source, micChannel: o.micChannel, micFormat: o.micFormat,
       frame: o.stage ? this.frameSize : null,
       cam: o.camDevice ? { device: o.camDevice, pos: o.camPos, size: o.camSize } : null,
     });
@@ -174,6 +186,17 @@ class NativeRecorder {
     };
     tick();
     return { stop() { alive = false; } };
+  }
+
+  /** Forget a segment whose ffmpeg never started (its process has exited; the empty file is removed). */
+  async _dropFailedSegment() {
+    const j = this.job, seg = j && j.seg;
+    if (!seg) return;
+    j.seg = null;
+    if (seg.pump) seg.pump.stop();
+    try { seg.proc.kill("SIGKILL"); } catch (_) {}
+    j.parts = j.parts.filter((p) => p !== seg.out);
+    try { fs.rmSync(seg.out, { force: true }); } catch (_) {}
   }
 
   async _endSegment() {

@@ -8,7 +8,7 @@ The Studio as its own app instead of a browser tab. Built for recording without 
 | GPU | whatever Chrome picks (often the Intel iGPU on laptops) | NVIDIA card (PRIME offload set automatically) |
 | Stage capture | share picker → tab capture → canvas → MediaRecorder | **native recorder**: the stage is rendered off-screen at exactly 1920×1080 and fed to ffmpeg — no picker, no canvas |
 | Video encoding | VP9/H.264 on the CPU (Chrome on Linux cannot use NVENC) | **NVENC on the GPU** (falls back to VAAPI, then x264) — the CPU stays free |
-| Microphone | through Chrome's WebRTC audio stack | **raw from PipeWire / PulseAudio**: 48 kHz, no echo cancel / noise suppression / auto-gain, AAC 256k |
+| Microphone | through Chrome's WebRTC audio stack | **raw from PipeWire / PulseAudio**: 48 kHz 24-bit, no echo cancel / noise suppression / auto-gain, stored **lossless (FLAC)**; a mic on one side of a stereo interface is read on that side only (Preferences → Recording → Mic channel) |
 | Other tabs & extensions | compete for CPU, throttle the page | none; background throttling disabled |
 | Crash safety | chunks streamed to the server | each segment is Matroska (survives a crash); Stop remuxes to MP4 |
 
@@ -88,7 +88,7 @@ Studio page (R) ──IPC──► main process
                           ├─ off-screen BrowserWindow: /stage?studio=1 at 1920×1080, synced to the beat over SSE
                           │     paint → newest BGRA frame
                           ├─ 30 fps pump → ffmpeg stdin (rawvideo bgra, wall-clock stamped; frames dropped, never queued)
-                          └─ ffmpeg: -f pulse <your mic> + stage → h264_nvenc + AAC → recordings/.parts/part-NNN.mkv
+                          └─ ffmpeg: -f pulse <your mic> + stage → h264_nvenc + FLAC (24-bit voice) → recordings/.parts/part-NNN.mkv
 Stop ─► remux parts (pauses = separate parts) → recordings/<take>.mp4 (+faststart) → beat sidecar aligned to the file
 ```
 
