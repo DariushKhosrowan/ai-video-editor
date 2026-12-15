@@ -146,6 +146,58 @@
   };
   S.plain = (s) => String(s ?? "").replace(/[*~=]/g, "");
 
+  /* Internal production labels ("hook", "cold open", "re-hook", "CTA", "00:00", "beat 3", "4 camera shots",
+     Persian «قلاب») are words for the writer, never for the viewer. visibleLabel() drops every "·"/"|"/"—"
+     segment that is one of them and returns what is left (often ""). A slide can opt out with
+     show_internal_labels: true. */
+  const INTERNAL_LABEL_RE = new RegExp([
+    "^(the\\s+)?(re[-\\s]?)?hooks?(\\s+(title|question|line|moment|beat|consequence|scene|section))?$",
+    "^(\\d{1,2}:\\d{2}\\s*)+",
+    "^(cold\\s+open|open[-\\s]?loop|payoff([-\\s]promise)?|cliff[-\\s]?hanger|tease|teaser|retention(\\s+\\w+)?|cta|call\\s+to\\s+action|b[-\\s]?roll|callback|setup|re[-\\s]?engage(ment)?)$",
+    "^beat\\s*\\d+$",
+    "^\\d+\\s+camera\\s+shots?$",
+    "^(viral(\\s+\\w+){0,3}|podcast\\s+visual\\s+reel)$",
+    "^قلاب",
+    "^(۱۵|15)\\s*ثانیه(ٔ|ی)?\\s*(اول|نخست)$",
+    "^[۰-۹0-9]+\\s*شات",
+    "^(سکانس ویدیویی|ریل تصویری)",
+  ].join("|"), "i");
+  S.isInternalLabel = (seg) => {
+    const t = String(seg ?? "").replace(/[*~=_]/g, "").replace(/\s+/g, " ").trim();
+    if (!t) return false;
+    if (INTERNAL_LABEL_RE.test(t)) {
+      // "00:00 HOOK" style: a timestamp prefix is internal only when what follows is internal too (or nothing)
+      const rest = t.replace(/^(\d{1,2}:\d{2}\s*)+/, "").trim();
+      return rest === t || !rest || INTERNAL_LABEL_RE.test(rest);
+    }
+    return false;
+  };
+  S.visibleLabel = (text, slide) => {
+    const raw = String(text ?? "");
+    if (!raw.trim()) return "";
+    if (slide && (slide.show_internal_labels === true || slide.showInternalLabels === true)) return raw;
+    const parts = raw.split(/\s*(?:·|\||—|•|\/\/)\s*/);
+    const keep = parts.filter((p) => p.trim() && !S.isInternalLabel(p));
+    if (keep.length === parts.filter((p) => p.trim()).length) return raw.trim();
+    return keep.join(" · ").trim();
+  };
+  S.scrubInternalLabels = (slide) => {
+    if (!slide || typeof slide !== "object") return slide;
+    for (const k of ["eyebrow", "kicker", "badge", "tag", "overline", "section_label", "sectionLabel"]) {
+      if (typeof slide[k] === "string") {
+        const v = S.visibleLabel(slide[k], slide);
+        if (v) slide[k] = v; else delete slide[k];
+      }
+    }
+    if (typeof slide.chapter_title === "string") slide._chapter_title_visible = S.visibleLabel(slide.chapter_title, slide);
+    if (Array.isArray(slide._chapters)) {
+      slide._chapters = slide._chapters.map((c) => (c && typeof c === "object")
+        ? Object.assign({}, c, { title: S.visibleLabel(c.title, slide), short: S.visibleLabel(c.short, slide) })
+        : S.visibleLabel(String(c), slide));
+    }
+    return slide;
+  };
+
   /* Deterministic say-duration estimation (Persian speech ~2.25 words/sec + pause weight) */
   const estimateSayDuration = S.estimateSayDuration = function (slide) {
     if (!slide || slide.sync_say === false) return null;
@@ -1492,6 +1544,7 @@
     if (reqTheme) S.useTheme(reqTheme);
     const th = S.theme;
     S.slide = slide = Object.assign({}, slide || {});
+    S.scrubInternalLabels(slide); // internal words ("hook", "cold open", "00:00") never reach the frame
     // Presenter visibility ("hide me"): hidden => no camera box anywhere (SCAM/CAM render as full-frame SLIDE).
     const presMode = S.presenterMode(opts.presenter != null ? opts.presenter : (slide.presenter != null ? slide.presenter : S._presenter));
     slide.presenter = presMode;
@@ -1866,7 +1919,7 @@
       chWrap.setAttribute("data-bg-layer", "1");
       const actLabel = slide.act ? `ACT ${slide.act}` : "";
       const rawEyebrow = String(slide.eyebrow || "").replace(/[*~=_]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
-      const rawCh = String(slide.chapter_title || "")
+      const rawCh = String(slide._chapter_title_visible ?? slide.chapter_title ?? "")
         .replace(/[*~=_]/g, "")
         .replace(/\s+/g, " ")
         .trim()
