@@ -234,6 +234,21 @@ def format_issue(slide_no: int, level: str, message: str) -> str:
     return f"slide {slide_no:02d}  {level}  {message}"
 
 
+_INTERNAL_LABEL_RE = re.compile(
+    r"^(?:(?:the\s+)?(?:re[-\s]?)?hooks?(?:\s+(?:title|question|line|moment|beat|consequence|scene|section))?"
+    r"|(?:\d{1,2}:\d{2}\s*)+(?:(?:the\s+)?hook\w*)?"
+    r"|cold\s+open|open[-\s]?loop|payoff(?:[-\s]promise)?|cliff[-\s]?hanger|tease|teaser|retention(?:\s+\w+)?"
+    r"|cta|call\s+to\s+action|b[-\s]?roll|callback|setup|beat\s*\d+|\d+\s+camera\s+shots?|viral(?:\s+\w+){0,3}"
+    r"|podcast\s+visual\s+reel|قلاب.*|[۰-۹0-9]+\s*شات.*|سکانس ویدیویی.*|ریل تصویری.*)$", re.I)
+
+
+def internal_label_parts(text) -> list[str]:
+    """Segments of an on-screen label that are production words ("hook", "cold open", "00:00") — the stage hides them."""
+    parts = [p.strip() for p in re.split(r"\s*(?:·|\||—|•|//)\s*", re.sub(r"[*~=_]", "", str(text or ""))) if p.strip()]
+    return [p for p in parts if _INTERNAL_LABEL_RE.match(re.sub(r"\s+", " ", p))]
+
+
+
 def lint_video(video_dir: str | Path, pkg_root: Path | None = None) -> list[tuple[int, str, str]]:
     """Validate a video project directory (video.yaml) and return (slide_no, level, message) items."""
     root = pkg_root or PKG_ROOT
@@ -334,6 +349,12 @@ def lint_video(video_dir: str | Path, pkg_root: Path | None = None) -> list[tupl
         ctr = slide.get("cine_transition")
         if ctr is not None and str(ctr) not in CINE_TRANSITIONS:
             issues.append((idx, "ERROR", f"unknown cine_transition '{ctr}' (expected {', '.join(sorted(CINE_TRANSITIONS))})"))
+        # production words in on-screen labels are hidden by the stage; tell the writer so the title can be rewritten
+        if not slide.get("show_internal_labels"):
+            for _k in ("chapter_title", "eyebrow", "kicker", "badge", "tag"):
+                _bad = internal_label_parts(slide.get(_k)) if isinstance(slide.get(_k), str) else []
+                if _bad:
+                    issues.append((idx, "WARN", f"{_k} '{slide.get(_k)}' has production words ({', '.join(_bad)}) — hidden on screen; write a viewer-facing label"))
         # on-screen retention text must quote the narration (never invent spoken words)
         _say_n = re.sub(r"[^a-z0-9' ]+", " ", str(slide.get("say") or "").lower().replace("’", "'"))
         _say_w = set(_say_n.split())
