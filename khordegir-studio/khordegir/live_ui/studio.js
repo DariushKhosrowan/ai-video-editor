@@ -90,7 +90,7 @@
     const b = beats[s.beat - 1]; if (!b) return;
     const nb = beats[s.beat];
     $("beatNo").textContent = `${s.beat} / ${s.total}`;
-    $("chapter").textContent = b.chapter || "";
+    $("chapter").textContent = [b.chapter, b.note ? `📝 ${b.note}` : ""].filter(Boolean).join("  ·  "); // note = writer-only, never on video
     $("now").innerHTML = fmtSay(b.say);
     $("next").textContent = nb ? firstLine(nb.say) || "(visual beat)" : "— end —";
     document.body.classList.toggle("is-blank", !!s.blank);
