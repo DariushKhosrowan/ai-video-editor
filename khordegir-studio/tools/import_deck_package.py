@@ -1018,7 +1018,7 @@ class Builder:
                     elif n >= 3 and j == 1:
                         callout_done = True
                         at = keyword(say) or ""
-                        b = {"template": "zoom_to_detail", "image": img, "focus": {"x": self.rng.choice([38, 50, 62]), "y": self.rng.choice([40, 50, 58])},
+                        b = {"template": "zoom_to_detail", "image": img, "focus": "auto",
                              "zoom": 1.7, "radius": 160, "shape": "circle", "eyebrow": self.chapters[act - 1]["short"],
                              "label": star(fit_text(title, "zoom.label")), "label_side": self.rng.choice(["left", "right"]),
                              "caption": star(fit_first("zoom.caption", body)) if body else None}

@@ -199,8 +199,8 @@ slides:
 - template: zoom_to_detail
   image: b003-closed-workshop.jpg
   focus:
-    x: 36
-    y: 33
+    x: 60
+    y: 52
   zoom: 1.7
   radius: 160
   shape: box
@@ -860,8 +860,8 @@ slides:
 - template: zoom_to_detail
   image: b038-forbidden-mince-pie.jpg
   focus:
-    x: 62
-    y: 40
+    x: 53
+    y: 62
   zoom: 1.7
   radius: 160
   shape: circle
@@ -923,8 +923,8 @@ slides:
 - template: zoom_to_detail
   image: b041-working-christmas.jpg
   focus:
-    x: 78
-    y: 28
+    x: 25
+    y: 60
   zoom: 1.7
   radius: 180
   shape: circle
@@ -1172,7 +1172,7 @@ slides:
   image: b054-hidden-tree-search.jpg
   focus:
     x: 28
-    y: 28
+    y: 52
   zoom: 1.7
   radius: 150
   shape: circle
@@ -1336,8 +1336,8 @@ slides:
 - template: zoom_to_detail
   image: b062-sugar-harvest.jpg
   focus:
-    x: 50
-    y: 50
+    x: 66
+    y: 40
   zoom: 1.7
   radius: 160
   shape: circle
@@ -1402,8 +1402,8 @@ slides:
 - template: zoom_to_detail
   image: b065-cuban-christmas-eve.jpg
   focus:
-    x: 56
-    y: 44
+    x: 20
+    y: 58
   zoom: 1.7
   radius: 160
   shape: box

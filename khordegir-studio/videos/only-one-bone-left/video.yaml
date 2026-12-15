@@ -214,8 +214,8 @@ slides:
 - template: zoom_to_detail
   image: s02-conqueror.jpg
   focus:
-    x: 38
-    y: 50
+    x: 86
+    y: 48
   zoom: 1.7
   radius: 160
   shape: circle
@@ -397,8 +397,8 @@ slides:
 - template: zoom_to_detail
   image: s05-mantes.jpg
   focus:
-    x: 38
-    y: 40
+    x: 40
+    y: 35
   zoom: 1.7
   radius: 160
   shape: circle
@@ -477,8 +477,8 @@ slides:
 - template: zoom_to_detail
   image: s06-abandoned.jpg
   focus:
-    x: 50
-    y: 58
+    x: 42
+    y: 56
   zoom: 1.7
   radius: 160
   shape: circle
@@ -1220,8 +1220,8 @@ slides:
 - template: zoom_to_detail
   image: s16-earth.jpg
   focus:
-    x: 38
-    y: 50
+    x: 33
+    y: 62
   zoom: 1.7
   radius: 160
   shape: circle

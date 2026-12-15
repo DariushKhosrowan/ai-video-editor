@@ -430,8 +430,8 @@ slides:
 - template: zoom_to_detail
   image: s05-perring.jpg
   focus:
-    x: 50
-    y: 40
+    x: 30
+    y: 38
   zoom: 1.7
   radius: 160
   shape: circle
@@ -680,8 +680,8 @@ slides:
 - template: zoom_to_detail
   image: s07-tunnel.jpg
   focus:
-    x: 50
-    y: 58
+    x: 52
+    y: 68
   zoom: 1.7
   radius: 160
   shape: circle
@@ -1041,7 +1041,7 @@ slides:
   image: s10-chamber.jpg
   focus:
     x: 62
-    y: 58
+    y: 60
   zoom: 1.7
   radius: 160
   shape: circle

@@ -55,7 +55,7 @@
   chapter_title: FORCE 2 · SILENT JUDGMENT
   say: Sociologist Erving Goffman offers a useful lens here. Applying his 1959 theory is our interpretation, not a lab finding.
   image: img/b043-opera-auditorium.jpg
-  focus: {x: 50, y: 42}
+  focus: auto                      # the studio finds the subject; {x, y} only if you can SEE the picture
   label: Erving *Goffman*
   at: lens
   caption: Our interpretation — *not* a lab finding

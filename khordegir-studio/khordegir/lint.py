@@ -469,6 +469,7 @@ def lint_video(video_dir: str | Path, pkg_root: Path | None = None) -> list[tupl
             if not _find_image(ref, search_dirs, root):
                 issues.append((idx, "ERROR", f"missing image file '{ref}'"))
 
+    issues.extend(focus_issues(vdir, slides))
     if doc.get("style"):
         from .catalog import lint_style
         issues.extend(lint_style(doc))
@@ -512,3 +513,56 @@ def fit_issues(vdir: Path, yaml_path: Path) -> list[tuple[int, str, str]]:
             elif f.get("moved"):
                 out.append((n, "INFO", f"auto-fit moved text inside the safe area: \"{txt}\""))
     return out
+
+
+def focus_issues(vdir: Path, slides: list) -> list[tuple[int, str, str]]:
+    """Callout rings that circle nothing (zoom_to_detail) and camera moves that end on an empty area (viral_podcast
+    `shot`). zoom_to_detail is corrected by the loader (focus.py) and reported here; camera paths are only warned
+    about — they are never rewritten."""
+    out: list[tuple[int, str, str]] = []
+    try:
+        from .focus import EMPTY, FocusCache, image_to_frame, region_stats, resolve_callout
+        from .project import CALLOUT_TEMPLATES, resolve_asset_path
+    except Exception:  # noqa: BLE001 - Pillow missing: skip the picture checks
+        return out
+    cache = FocusCache(vdir)
+    for idx, s in enumerate(slides, start=1):
+        if not isinstance(s, dict):
+            continue
+        tpl = str(s.get("template") or "")
+        try:
+            if tpl in CALLOUT_TEMPLATES:
+                p = resolve_asset_path(vdir, s.get("image") or s.get("photo"), kind="image")
+                res = resolve_callout(s, p, cache) if p else {}
+                why = str(res.get("reason") or "")
+                if "empty area" in why:
+                    lvl = "WARN" if res.get("ring") is False else "INFO"
+                    out.append((idx, lvl, f"zoom_to_detail: the focus circles an empty part of the picture — {why.split('→')[-1].strip()}"
+                                          " (use focus: auto, or fix the {x, y}; focus_lock: true keeps it)"))
+                elif why.startswith("auto: no clear subject"):
+                    out.append((idx, "INFO", "zoom_to_detail: no clear subject found in the picture → push-in without a ring"))
+            shot = s.get("shot")
+            if isinstance(shot, dict) and isinstance(shot.get("to"), dict) and tpl in ("viral_podcast", "photo_beat"):
+                to = shot["to"]
+                z = float(to.get("z", 1) or 1)
+                if z >= 1.6:  # only a close push-in can end on 'nothing'
+                    p = resolve_asset_path(vdir, s.get("photo") or s.get("image"), kind="image")
+                    if p is not None:
+                        st = cache.get(p, "region", f"shot:{to.get('x')},{to.get('y')},{z}", lambda: region_stats(
+                            p, *_shot_frame(p, to), 540 / z))
+                        if st["fill"] < EMPTY:
+                            out.append((idx, "WARN", f"shot ends zoomed {z:g}× on an empty part of the picture ({to.get('x')}, {to.get('y')}) "
+                                                     "— the camera path is kept as written; move `shot.to` onto the subject"))
+        except Exception:  # noqa: BLE001 - one unreadable picture must not stop the lint
+            continue
+    cache.save()
+    return out
+
+
+def _shot_frame(p: Path, to: dict) -> tuple[float, float]:
+    from PIL import Image
+
+    from .focus import image_to_frame
+    with Image.open(p) as im:
+        w, h = im.size
+    return image_to_frame(w, h, float(to.get("x", 50)), float(to.get("y", 50)))

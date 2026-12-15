@@ -435,7 +435,7 @@
   "Every beat has `say` (narration, 8–30 words, one idea) and exactly ONE visual change.",
   "viral_podcast ≥ 35% of beats; never the same template 3 times in a row unless `continues: true`.",
   "Pattern interrupt every 20–40 s: cine_slam, a number, a chat screen, a montage, a zoom_to_detail or a chapter_map.",
-  "Visual density: the screen changes every few seconds. Alternate viral_podcast (each with its own `shot` camera move) with zoom_to_detail (a different focus point each time), big_number, chapter_map, kinetic_text over a picture, checklist_reveal and split_compare / myth_vs_fact — never 3 photo beats of one template in a row.",
+  "Visual density: the screen changes every few seconds. Alternate viral_podcast (each with its own `shot` camera move) with zoom_to_detail (focus: auto — the studio finds the subject in the picture; never guess coordinates), big_number, chapter_map, kinetic_text over a picture, checklist_reveal and split_compare / myth_vs_fact — never 3 photo beats of one template in a row.",
   "The opening (first 30–60 s: hook through the title card / chapter_map overview) is the most visual part of the video: a new picture on every beat, no photo reused, beats of 2–5 s (≤ 12 spoken words; split a long hook sentence into two beats) with fast cuts (cine_transition cut / whip / zoom). Lint warns on a repeated photo or a single shot over ~5 s in the first 60 s.",
   "Intro: chapter_map mode overview once the chapters are named. Each chapter start: chapter_map mode enter (current = chapter number). Near the end: chapter_map mode complete (optional `next`).",
   "Before a new chapter you may recap with recap_stack (2–3 items, question = a phrase of say).",
@@ -489,7 +489,7 @@
   "templates/two_source_compare/template.js": "e429db0da2c76739",
   "templates/viral_podcast/template.js": "7c4bcd915c952025",
   "templates/waffle_chart/template.js": "9c4fac9303a44f6d",
-  "templates/zoom_to_detail/template.js": "10752dd5eed2ea49"
+  "templates/zoom_to_detail/template.js": "2ed3a92114a70dc5"
  },
  "storytelling": {
   "title": "Retention storytelling",

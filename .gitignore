@@ -19,3 +19,4 @@ desktop/dist/
 !khordegir-studio/videos/**/img/**
 !khordegir-studio/videos/*/thumbnail.*
 khordegir-studio/videos/**/out/
+.khordegir-cache/

@@ -334,8 +334,8 @@ slides:
 - template: zoom_to_detail
   image: b010-war-illustrator-tent.jpg
   focus:
-    x: 61
-    y: 44
+    x: 35
+    y: 22
   zoom: 1.9
   radius: 150
   shape: circle
@@ -596,8 +596,8 @@ slides:
 - template: zoom_to_detail
   image: b025-catacomb-dates.jpg
   focus:
-    x: 28
-    y: 69
+    x: 22
+    y: 45
   zoom: 1.6
   radius: 180
   shape: circle
@@ -640,8 +640,8 @@ slides:
 - template: zoom_to_detail
   image: b027-saturnalia-street.jpg
   focus:
-    x: 50
-    y: 45
+    x: 52
+    y: 55
   zoom: 1.6
   radius: 170
   shape: circle
@@ -751,8 +751,9 @@ slides:
 - template: zoom_to_detail
   image: b033-spring-hill.jpg
   focus:
-    x: 77
-    y: 72
+    x: 21
+    y: 31
+  focus_lock: true
   zoom: 1.8
   radius: 150
   shape: box
@@ -1067,8 +1068,8 @@ slides:
 - template: zoom_to_detail
   image: b049-night-before.jpg
   focus:
-    x: 62
-    y: 40
+    x: 72
+    y: 22
   zoom: 1.7
   radius: 160
   shape: circle
@@ -1130,8 +1131,8 @@ slides:
 - template: zoom_to_detail
   image: b052-two-manuscripts.jpg
   focus:
-    x: 47
-    y: 25
+    x: 42
+    y: 42
   zoom: 1.9
   radius: 160
   shape: box
@@ -1253,8 +1254,8 @@ slides:
 - template: zoom_to_detail
   image: b058-north-pole-workshop.jpg
   focus:
-    x: 33
-    y: 67
+    x: 48
+    y: 62
   zoom: 1.8
   radius: 150
   shape: circle
@@ -1484,8 +1485,8 @@ slides:
 - template: zoom_to_detail
   image: b070-card-design-easel.jpg
   focus:
-    x: 62
-    y: 40
+    x: 42
+    y: 32
   zoom: 1.7
   radius: 160
   shape: circle
