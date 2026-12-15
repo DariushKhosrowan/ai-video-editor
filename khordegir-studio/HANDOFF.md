@@ -6,6 +6,30 @@ OBS prompter template) live **inside** the `khordegir/` package so they ship wit
 package-data for `khordegir/**/*.{js,css,html,json,woff2,png,jpg,yaml}`. Python Playwright (sync API) is the renderer.
 See also: [ARCHITECTURE.md](ARCHITECTURE.md) · [ROADMAP.md](ROADMAP.md) · [README-fa.md](README-fa.md).
 
+## Status (2026-12-09) — branch `viral-visuals-raea`: style kit viral-v2 + optional RAEA export
+* **viral-v2** (`khordegir/styles/viral-v2/`, frozen; default for `new`/`catalog`/`prompt`): all viral-v1 components +
+  19 templates — `chapter_overview`, `chapter_title`, `chapter_progress`, `true_false`, `stat_counter`, `timeline_track`,
+  `versus_split`, `top_countdown`, `question_hook`, `map_pin`, `define_term`, `name_tag`, `kinetic_words`, `annotate_text`,
+  `parallax_photo`, `split_screen`, `but_wait`, `data_reveal`, `quote_cinematic` — on the shared `stage/viral-kit.js`.
+* **Transitions** in `stage/cine.js`: `flash blur ink push wipe punch` added to `cut match whip zoom mask leak burn glitch
+  carry dim`. The new six only appear with `cine_kit: v2` (the v2 style sets it) or an explicit `cine_transition`; a
+  viral-v1 deck may not use them (lint error). viral-v1 frames are unchanged (golden test passes); lock re-frozen.
+* **Pacing lint** (`catalog.lint_pacing`, `style.json → pacing`): hook change ≤ 3 s, static beat > 6.5 s, pattern
+  interrupt every 20–40 s, `but_wait` ≤ 3, photo beats ≥ 35 %. Retention lint now reads Persian too.
+* **Master prompt**: `MASTER-PROMPT.md` is generated for viral-v2 (Persian-first, full schema, allowed values, pacing
+  rules, worked example); v1's is `MASTER-PROMPT-viral-v1.md`. Never hand-edit; `python3 -m khordegir prompt [--style viral-v1]`.
+* **RAEA export** `python3 -m khordegir raea <project>` → `out/raea/{edit.tsx, beats.json, public/}`. Optional; RAEA
+  (FSL-1.1-ALv2) is not bundled; never run against real RAEA (only `tests/raea_mock/` stand-in); Persian shaping in RAEA
+  unverified; the Chromium stage remains the reference renderer.
+* **Showcase** `examples/viral-v2-showcase/video.yaml` (23 beats, every v2 template, all six new transitions; lint 0
+  errors); preview `examples/viral-v2-showcase/preview/contact-sheet.jpg`.
+* **Tests** `tests/test_viral_v2.py` (templates build in Chromium with no errors, transitions settle, catalog/schema/prompt
+  /lock in sync, showcase lint, pacing on a bad deck, RAEA export; stand-in render needs esbuild + react + react-dom in
+  `tests/raea_mock/node_modules` or `RAEA_MOCK_NODE_MODULES`, else skipped).
+* **Open**: real RAEA render + Persian check on a GPU machine; showcase photo-beat share is 3/23 (lint INFO, below the
+  35 % aim); two `test_stage_render.mjs` motion-token count tests and the `stageRenderer` Chromium-binary npm test fail
+  on master too (unrelated to this branch).
+
 ## Status (2026-11-25)
 * Working: stage + Python Playwright frame-seek renderer + ffmpeg (verified: `videos/ensaf-mehrabani/out/slides/slide-15.mp4`,
   1920×1080, 30 fps, 180 frames, H.264 yuv420p, 6.0 s; frames at 0.1/0.5/1.0/5.9 s checked: fade-in, count-up 0→80٪ in Persian

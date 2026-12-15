@@ -1,0 +1,29 @@
+{
+ "name": "top_countdown",
+ "label": "Top-N countdown / ranked list (rank slam + hidden ladder)",
+ "aliases": ["top_n", "ranking", "countdown_list", "رتبه_بندی"],
+ "category": "list",
+ "order": 45,
+ "version": 2,
+ "description": "شمارش معکوس رتبه‌ها · reveal: a giant rank numeral slams in, the item's photo and title land, and the side ladder flips that rank from ? to its name (higher ranks stay hidden = open loop to #1). list: rows build from #N up to #1, #1 lands last with a glow.",
+ "fields": [
+  {"key": "items", "label": "items in rank order (#1 first) [{text, sub, image}]", "type": "list", "required": true, "max_items": 10},
+  {"key": "current", "label": "rank revealed in this beat (reveal mode)", "type": "number", "min": 1, "max": 10},
+  {"key": "mode", "label": "mode", "type": "select", "options": [["reveal", "reveal one rank"], ["list", "whole list"]], "default": "reveal"},
+  {"key": "title", "label": "title", "type": "text", "editable": true, "max_len": 50},
+  {"key": "image", "label": "background photo", "type": "image"}
+ ],
+ "example": {
+  "template": "top_countdown",
+  "say": "رتبهٔ سوم: کافئین بعد از ساعت دو بعدازظهر. بیشتر از آنچه فکر می‌کنی خوابت را می‌خورد.",
+  "title": "۵ دشمن پنهان خواب",
+  "current": 3,
+  "items": [
+   {"text": "گوشی در تخت"},
+   {"text": "نور سفید شب"},
+   {"text": "کافئین بعد از ساعت ۲", "sub": "نیمه‌عمر کافئین حدود ۵ ساعت است.", "image": "../assets/coffee-counter-pour.jpg"},
+   {"text": "شام دیروقت"},
+   {"text": "اتاق گرم"}
+  ]
+ }
+}

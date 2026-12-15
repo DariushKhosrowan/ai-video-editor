@@ -445,7 +445,7 @@
   "Last beat: end_screen."
  ],
  "lock": {
-  "stage/cine.js": "187a8c85a96b1fe9",
+  "stage/cine.js": "570049d6ba49312b",
   "stage/core.js": "b246933b7bd56eb5",
   "stage/template-lib.js": "be2303a1c7914166",
   "stage/fx.js": "88a6aca5805e1d46",
@@ -453,8 +453,10 @@
   "stage/motion-tokens.js": "d7716f13b3f4c81f",
   "stage/charts.js": "acfc25495045e56a",
   "stage/stage.css": "8dc2700a132eae92",
-  "stage/stage.html": "beba524ba12e6c00",
+  "stage/stage.html": "06ea5b2f810c651f",
   "themes/english-convey.js": "dee3650d840e868e",
+  "stage/viral-kit.js": "b477c7de345008fc",
+  "themes/khordegir-dark.js": "601cb5901dd69be3",
   "templates/asch_lines/template.js": "5a76bec26656a933",
   "templates/bad_vs_good/template.js": "071797fb89595c4f",
   "templates/big_number/template.js": "1dd518c5a051d8ac",

@@ -1,0 +1,30 @@
+{
+ "name": "true_false",
+ "label": "True or false? (guess countdown + verdict stamp)",
+ "aliases": ["true-false", "truefalse", "myth_or_fact", "درست_یا_غلط"],
+ "category": "quiz",
+ "order": 30,
+ "version": 2,
+ "description": "درست یا غلط؟ · The statement lands on a glass card, TRUE / FALSE buttons slide up, a countdown ring lets the viewer guess (open loop), then the verdict slams: the right button fills, a stamp hits the card with a shake, the explanation settles.",
+ "fields": [
+  {"key": "statement", "label": "the claim", "type": "textarea", "required": true, "editable": true, "max_len": 110},
+  {"key": "verdict", "label": "verdict", "type": "select", "required": true, "options": [["true", "true"], ["false", "false"]]},
+  {"key": "prompt", "label": "prompt chip (default: درست یا غلط؟ / TRUE OR FALSE?)", "type": "text", "editable": true},
+  {"key": "explanation", "label": "why (one sentence)", "type": "textarea", "editable": true, "max_len": 120},
+  {"key": "guess_seconds", "label": "guess countdown seconds", "type": "number", "min": 0, "max": 5, "default": 3},
+  {"key": "verdict_at", "label": "word of say that reveals the verdict", "type": "text"},
+  {"key": "true_label", "label": "true button label", "type": "text", "editable": true},
+  {"key": "false_label", "label": "false button label", "type": "text", "editable": true},
+  {"key": "image", "label": "dim background photo", "type": "image", "editable": true},
+  {"key": "source", "label": "source", "type": "text"}
+ ],
+ "example": {
+  "template": "true_false",
+  "say": "درست یا غلط؟ ما فقط ده درصد مغزمان را استفاده می‌کنیم. سه، دو، یک… غلط است!",
+  "statement": "ما فقط *۱۰٪* مغزمان را استفاده می‌کنیم",
+  "verdict": "false",
+  "explanation": "تصویربرداری مغز نشان می‌دهد تقریباً *همهٔ* نواحی مغز در طول یک روز فعال می‌شوند.",
+  "verdict_at": "غلط",
+  "image": "../assets/psychology-lab.jpg"
+ }
+}

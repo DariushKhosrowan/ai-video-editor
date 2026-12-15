@@ -1,0 +1,24 @@
+{
+ "name": "chapter_progress",
+ "label": "Chapter progress bar ('you are here')",
+ "aliases": ["progress", "you_are_here", "progress_bar", "پیشرفت"],
+ "category": "structure",
+ "order": 7,
+ "version": 2,
+ "description": "نوار پیشرفت فصل‌ها · A 2–4 s pattern interrupt: finished chapters fill, the playhead travels into the current chapter with a 'you are here' chip, the percentage counts up and the next chapter's name glows (open loop).",
+ "fields": [
+  {"key": "current", "label": "current chapter (1-based)", "type": "number", "required": true, "min": 1, "max": 8},
+  {"key": "chapters", "label": "chapters (default: the deck's chapters)", "type": "list", "max_items": 8},
+  {"key": "progress", "label": "progress % (default: middle of the current chapter)", "type": "number", "min": 0, "max": 100},
+  {"key": "title", "label": "title (default: current chapter title)", "type": "text", "editable": true, "max_len": 50},
+  {"key": "label", "label": "label (default: بخش n از N / Part n of N)", "type": "text"},
+  {"key": "image", "label": "blurred background photo", "type": "image"}
+ ],
+ "example": {
+  "template": "chapter_progress",
+  "say": "تا اینجا نصف راه را آمده‌ایم. اما بخش بعدی همان جایی است که همه چیز عوض می‌شود.",
+  "current": 3,
+  "chapters": [{"title": "قلاب", "short": "قلاب"}, {"title": "ترس در ذهن", "short": "ترس"}, {"title": "قضاوت خاموش", "short": "قضاوت"}, {"title": "فشار گروه", "short": "گروه"}, {"title": "راه‌حل", "short": "راه‌حل"}],
+  "image": "../assets/theater-stage.jpg"
+ }
+}

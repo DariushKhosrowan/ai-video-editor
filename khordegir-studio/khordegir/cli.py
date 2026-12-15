@@ -148,14 +148,21 @@ def build_parser() -> argparse.ArgumentParser:
     p_new.add_argument("--videos", default="videos", help="Parent folder for projects (default ./videos)")
     p_new.add_argument("--force", action="store_true", help="Overwrite an existing video.yaml")
     p_cat = sub.add_parser("catalog", help="Write the style kit's catalog.json + video.schema.json (single source of truth); --freeze / --check the version lock")
-    p_cat.add_argument("--style", default="viral-v1", help="Style kit name (default viral-v1)")
+    p_cat.add_argument("--style", default="viral-v2", help="Style kit name (default viral-v2; viral-v1 stays frozen)")
     p_cat.add_argument("--freeze", action="store_true", help="Record the current engine/template hashes as the style's lock")
     p_cat.add_argument("--check", action="store_true", help="Fail if an engine file changed since the style was frozen")
     p_cat.add_argument("--json", action="store_true", help="Print the catalog JSON")
     p_pr = sub.add_parser("prompt", help="Generate MASTER-PROMPT.md (and Creator Quest's copy) from the style catalog; --repair <folder> prints the lint-fix prompt")
-    p_pr.add_argument("--style", default="viral-v1", help="Style kit name (default viral-v1)")
+    p_pr.add_argument("--style", default="viral-v2", help="Style kit name (default viral-v2 → MASTER-PROMPT.md; --style viral-v1 → MASTER-PROMPT-viral-v1.md)")
     p_pr.add_argument("-o", "--out", default=None, help="Output path (default khordegir-studio/MASTER-PROMPT.md + live_ui/quest.html)")
     p_pr.add_argument("--repair", default=None, metavar="FOLDER", help="Print the repair prompt with this project's lint errors")
+    p_raea = sub.add_parser("raea", help="Optional GPU backend: export the deck as a RAEA React/TypeScript composition (edit.tsx + public/); --render runs your own `raea` if installed")
+    p_raea.add_argument("project", help="Project directory containing video.yaml")
+    p_raea.add_argument("-o", "--out", default=None, help="Output folder (default <project>/out/raea)")
+    p_raea.add_argument("--from", dest="start", type=int, default=1, help="First beat (1-based)")
+    p_raea.add_argument("--to", dest="end", type=int, default=None, help="Last beat")
+    p_raea.add_argument("--render", action="store_true", help="Also run `raea render edit.tsx` (needs RAEA installed; nothing else depends on it)")
+    p_raea.add_argument("--frame", type=int, default=None, help="With --render: render only this frame to frame.png")
     p_gold = sub.add_parser("golden", help="Reproducibility check: rebuild the deck from video.yaml and compare with <project>/golden (steps, edit list, cues, frames)")
     p_gold.add_argument("project", help="Project directory containing video.yaml")
     p_gold.add_argument("--golden", default=None, help="Snapshot folder (default <project>/golden)")
@@ -461,6 +468,16 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(json.dumps(_cat.build_catalog(args.style), ensure_ascii=False, indent=1))
         else:
             print(json.dumps(out, indent=1))
+        return 0
+    if args.command == "raea":
+        from .raea_export import export_raea, render_with_raea
+        info = export_raea(args.project, args.out, start=args.start, end=args.end)
+        print(json.dumps(info, ensure_ascii=False, indent=1))
+        if args.render:
+            r = render_with_raea(info["out"], frame=args.frame)
+            print(json.dumps(r, ensure_ascii=False, indent=1))
+            return 0 if r["ok"] else 1
+        print(f"next: cd {info['out']} && raea render edit.tsx -o frame.png --frame 45   (then: raea render edit.tsx -o deck.mp4)")
         return 0
     if args.command == "prompt":
         from . import catalog as _cat

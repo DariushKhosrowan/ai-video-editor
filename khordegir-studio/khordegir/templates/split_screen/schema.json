@@ -1,0 +1,25 @@
+{
+ "name": "split_screen",
+ "label": "Split screen (2–4 photo panels, sequential wipes)",
+ "aliases": ["split-screen", "panels", "meanwhile", "صفحه_دوتایی"],
+ "category": "photo",
+ "order": 16,
+ "version": 2,
+ "description": "صفحهٔ چندتکه · 2–4 photo panels wipe in one by one in reading order (on their words), each with its own Ken Burns; accent dividers draw between them; labels on a bottom gradient; `focus` dims all but one panel.",
+ "fields": [
+  {"key": "panels", "label": "panels [{image, label, sub, at}]", "type": "list", "required": true, "max_items": 4},
+  {"key": "title", "label": "title chip", "type": "text", "max_len": 40},
+  {"key": "focus", "label": "panel to keep bright at the end (1-based)", "type": "number", "min": 0, "max": 4}
+ ],
+ "example": {
+  "template": "split_screen",
+  "say": "در خانه، در محل کار، و در جمع دوستان؛ همان مکث آشنا تکرار می‌شود.",
+  "title": "همان مکث، سه جای مختلف",
+  "panels": [
+   {"image": "../assets/couple-dinner.jpg", "label": "در خانه", "at": "خانه"},
+   {"image": "../assets/office-desk-boundary.jpg", "label": "سر کار", "at": "کار"},
+   {"image": "../assets/cafe-friends.jpg", "label": "با دوستان", "sub": "سخت‌ترین «نه»", "at": "دوستان"}
+  ],
+  "focus": 3
+ }
+}
