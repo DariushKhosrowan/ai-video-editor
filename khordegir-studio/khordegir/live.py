@@ -43,7 +43,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 from urllib.parse import quote, unquote, urlparse
 
-from . import voice_enhance, watermark
+from . import music as music_lib, voice_enhance, watermark
 from .project import PKG_DIR, load_project
 
 LIVE_DIR = PKG_DIR / "live_ui"
@@ -217,8 +217,21 @@ TOOLS: Dict[str, List[str]] = {
     "finish_rerender": ["finish", "{r}", "--rerender"],
     "voice": ["enhance-voice", "{r}"],  # Podcast voice on a take: <take>-voice.<ext>, video copied
     "voice_preview": ["enhance-voice", "{r}", "--preview", "15"],  # 15 s A/B: .voice-before/-after.wav, -ab.mp3, -ab.png
+    "music": ["music", "{r}"],  # Background music on a finished take (or the raw take): <video>-music.mp4, picture copied
 }
-VOICE_OUT = re.compile(r"-voice\.(webm|mp4|mov|mkv)$")
+VOICE_OUT = re.compile(r"-(voice|music)\.(webm|mp4|mov|mkv)$")
+
+
+def music_source(f: Path) -> Path:
+    """What "Add music" works on for a recording: its finished MP4 when there is one, else the take itself."""
+    if f.name.endswith(".session.json"):
+        base = f.name[: -len(".session.json")]
+        for n in (f"{base}-final.mp4", f"{base}-crisp-final.mp4"):
+            if (f.parent / n).is_file():
+                return f.parent / n
+        raise ValueError("finish the session to MP4 first (Export → Finish session), then add music")
+    done = f.with_name(f.stem + "-final.mp4") if f.suffix.lower() == ".mp4" else f.with_suffix(".mp4")
+    return done if done.is_file() else f
 
 
 class Jobs:
@@ -492,10 +505,15 @@ class LiveApp:
             if not f.is_file():
                 raise ValueError(f"recording not found: {recording!r}")
             rec = str(f)
+        if tool == "music" and rec:
+            rec = str(music_source(Path(rec)))
         args = [a.replace("{p}", str(self.pdir)).replace("{r}", rec) for a in TOOLS[tool]]
         if TOOLS[tool][0] == "finish":  # Preferences → Logo: watermark the finished MP4; → Voice: Podcast voice first
             args += watermark.cli_args(watermark.from_prefs(self.prefs(), self.pdir))
             args += voice_enhance.cli_args(voice_enhance.from_prefs(self.prefs()), "--voice")
+            args += music_lib.cli_args(music_lib.from_prefs(self.prefs(), self.pdir), "--music")  # → Music: under the voice, last
+        if TOOLS[tool][0] == "music":  # the Music settings apply whether or not Finish uses them
+            args += music_lib.cli_args(music_lib.settings_from_prefs(self.prefs(), self.pdir), "--track")
         if TOOLS[tool][0] == "enhance-voice":  # the Voice settings apply whether or not Finish uses them
             args += voice_enhance.cli_args(voice_enhance.settings_from_prefs(self.prefs()), "--preset")
         return self.jobs.start(args, PKG_DIR.parent)
@@ -508,6 +526,26 @@ class LiveApp:
         except RuntimeError as e:
             return {"ok": False, "error": str(e)}
         return {"ok": True, **st}
+
+    # ---- background music (Preferences → Music)
+    def music_list(self) -> List[Dict[str, Any]]:
+        return [{k: t.get(k, "") for k in ("id", "title", "artist", "mood", "use", "license", "page", "source")}
+                for t in music_lib.library(self.pdir)]
+
+    def music_file(self, track: str) -> Path:
+        return Path(music_lib.resolve(track, self.pdir)["path"])
+
+    def save_music(self, name: str, data: bytes) -> Dict[str, Any]:
+        """Store an uploaded track in ``<project>/music/`` — it shows up in the picker as project:<file>."""
+        fn = re.sub(r"[^\w.\- ]+", "_", Path(name or "").name).strip() or "track"
+        if Path(fn).suffix.lower() not in music_lib.AUDIO_EXTS:
+            raise ValueError("music must be an audio file: " + ", ".join(music_lib.AUDIO_EXTS))
+        if not data or len(data) > 200 << 20:
+            raise ValueError("music file is empty or larger than 200 MB")
+        d = self.pdir / "music"
+        d.mkdir(exist_ok=True)
+        (d / fn).write_bytes(data)
+        return {"id": "project:" + fn, "file": fn}
 
     # ---- logo watermark (Preferences → Logo)
     def logo_file(self, name: Optional[str] = None) -> Path:
@@ -609,6 +647,14 @@ class LiveApp:
                 if p == "/live/logo":
                     qs = dict(x.split("=", 1) for x in url.query.split("&") if "=" in x)
                     return self._file(app.logo_file(unquote(qs["file"]) if "file" in qs else None))
+                if p == "/live/music":
+                    return self._json({"tracks": app.music_list()})
+                if p == "/live/music/file":
+                    qs = dict(x.split("=", 1) for x in url.query.split("&") if "=" in x)
+                    try:
+                        return self._file(app.music_file(unquote(qs.get("id", ""))))
+                    except ValueError as e:
+                        return self._send(404, str(e).encode(), "text/plain")
                 if p == "/live/projects":
                     return self._json({"projects": app.projects()})
                 if p == "/live/session":
@@ -702,6 +748,11 @@ class LiveApp:
                 if url.path == "/live/logo":
                     try:
                         return self._json({"ok": True, **app.save_logo(unquote(qs.get("name", "")), self.rfile.read(n) if n else b"")})
+                    except (ValueError, OSError) as e:
+                        return self._json({"ok": False, "error": str(e)}, 400)
+                if url.path == "/live/music/upload":
+                    try:
+                        return self._json({"ok": True, **app.save_music(unquote(qs.get("name", "")), self.rfile.read(n) if n else b"")})
                     except (ValueError, OSError) as e:
                         return self._json({"ok": False, "error": str(e)}, 400)
                 if url.path == "/live/rec/append":

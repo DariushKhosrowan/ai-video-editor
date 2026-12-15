@@ -188,6 +188,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_fin.add_argument("--voice-backend", default="auto", choices=("auto", "isolator", "mossformer2", "dsp"), help="ML backend (auto = best installed; dsp = no AI)")
     from .voice_enhance import add_cli_args as _voice_flags
     _voice_flags(p_fin, "voice-")
+    p_fin.add_argument("--music", default=None, help="Background music under the voice: a track id (see `khordegir music --list`), a playlist 'strain,dark-secret,moon', project:<file>, an audio file, or off")
+    from .music import add_cli_args as _music_flags
+    _music_flags(p_fin, "music-")
+    p_mus = sub.add_parser("music", help="Background music: list the library, or lay music under the voice of a finished video (ducked while you speak, picture copied)")
+    p_mus.add_argument("video", nargs="?", help="A finished video (or take / audio file) whose sound is your voice")
+    p_mus.add_argument("--list", action="store_true", help="List the music library (bundled + <project>/music/)")
+    p_mus.add_argument("-t", "--track", default="dark-secret", help="Track id, playlist 'strain,dark-secret,moon', project:<file> or an audio file (default dark-secret)")
+    p_mus.add_argument("-o", "--out", default=None, help="Output (default <video>-music.mp4 next to the input)")
+    _music_flags(p_mus, "")
     p_ev = sub.add_parser("enhance-voice", help="Podcast voice: smart AI + DSP enhancement of an already-recorded take or video (video copied, not re-encoded)")
     p_ev.add_argument("input", nargs="?", help="A take or video (.webm/.mp4/.mov/.mkv) or audio file (.wav/.m4a/.mp3/.flac …)")
     p_ev.add_argument("-o", "--out", default=None, help="Output file (default: <name>-voice.<ext> next to the input; .wav/.m4a/.mp3/.flac for audio only)")
@@ -252,6 +261,31 @@ def _lint_gate(args: argparse.Namespace) -> bool:
         print(f"lint: {len(errors)} error(s) — fix them or pass --force", file=sys.stderr)
         return False
     return True
+
+
+def _print_music(m: dict) -> None:
+    print(f"  music: {', '.join(m['tracks'])} · {m['level']:g} dB · ducking {m['duck']:g} dB")
+    if m.get("credits"):
+        print(f"  credits for the YouTube description: {m['credits']}")
+        print("    " + m["credits_text"].strip().replace("\n", "\n    "))
+
+
+def _music_cmd(args: argparse.Namespace) -> int:
+    from . import music as mu
+    if args.list or not args.video:
+        for t in mu.library(args.project):
+            print(f"{t['id']:<20} {t['title']:<20} {t.get('mood', ''):<36} {t.get('use', '')}")
+        if not args.video:
+            print("\nAdd music: python -m khordegir music <video.mp4> --track dark-secret   (playlist: strain,dark-secret,moon)")
+        return 0
+    spec = mu.make(args.track, args.level, args.duck, args.fade_in, args.fade_out, args.project)
+    if not spec:
+        print("music: no track given")
+        return 2
+    res = mu.mix(args.video, args.out, spec, log=lambda m: print(m, flush=True))
+    print(f"✓ {res['out']}")
+    _print_music(res)
+    return 0
 
 
 def _enhance_voice(args: argparse.Namespace) -> int:
@@ -453,19 +487,26 @@ def main(argv: Optional[List[str]] = None) -> int:
         from .voice_enhance import controls_from_args as _vc
         voice = make_voice(args.voice, args.voice_strength, args.voice_lufs, args.voice_backend, controls=_vc(args, "voice-"),
                            true_peak=args.voice_true_peak) if args.voice and args.voice != "off" else None
+        from .music import make as make_music
+        mus = make_music(args.music, args.music_level, args.music_duck, args.music_fade_in, args.music_fade_out,
+                         args.music_project or args.project) if args.music and args.music != "off" else None
         res = finish(args.recording, out=args.out, rerender_slides=args.rerender, project=args.project, crf=args.crf, watermark=wm,
-                     voice=voice, log=lambda m: print(m, flush=True))
+                     voice=voice, log=lambda m: print(m, flush=True), music=mus)
         print(f"✓ {res['out']}" + (f"  (beats {res['beats']})" if res.get("beats") else ""))
         if voice and res.get("voice"):
             v = res["voice"]
             print(f"  voice: {v['plan']['label']} · {(v.get('ml') or {}).get('license') or 'ffmpeg DSP'} · {v['after']['lufs']:.1f} LUFS · true peak {v['after']['true_peak']:.1f} dBTP")
         if wm:
             print(f"  logo: {Path(wm['file']).name} · opacity {round(wm['opacity'] * 100)}% · {wm['size']:g}% wide · bottom-right")
+        if res.get("music"):
+            _print_music(res["music"])
         if res.get("note"):
             print("  note:", res["note"])
         return 0
     if args.command == "enhance-voice":
         return _enhance_voice(args)
+    if args.command == "music":
+        return _music_cmd(args)
     if args.command in ("live", "studio"):
         from .live import serve
         serve(args.project, host=args.host, port=args.port, open_app=args.command == "studio" or bool(getattr(args, "open", False)))

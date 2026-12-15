@@ -20,6 +20,10 @@ Logo): burned into the bottom-right corner of the finished MP4 only — see ``wa
 Podcast voice (``--voice podcast|light|max``, ``--voice-strength``, ``--voice-lufs``; Studio → Preferences → Voice):
 the recorded voice is analysed and enhanced first (AI clean-up + podcast EQ/dynamics + -16 LUFS), then the video is
 finished with that audio track, logo and all — see ``voice_enhance.py``. Raw takes stay untouched.
+
+Background music (``--music dark-secret`` or a playlist ``strain,dark-secret,moon``, ``--music-level``, ``--music-duck``;
+Studio → Preferences → Music): laid under the (enhanced) voice as the very last step, ducked while you speak, picture
+copied — see ``music.py``. ``khordegir music <video>`` adds it to any video afterwards.
 """
 from __future__ import annotations
 
@@ -269,7 +273,7 @@ def _enhanced_voice(src: Path, voice: Dict[str, Any], tmp: Path, log: Optional[C
 
 def finish(recording: str, *, out: Optional[str] = None, rerender_slides: bool = False, project: Optional[str] = None,
            crf: int = 18, watermark: Optional[Dict[str, Any]] = None, voice: Optional[Dict[str, Any]] = None,
-           log: Optional[Callable[[str], None]] = None) -> Dict[str, Any]:
+           log: Optional[Callable[[str], None]] = None, music: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """``watermark``: a spec from ``watermark.make`` / ``watermark.from_prefs`` (None = no logo); applied to the final file only.
     ``voice``: a spec from ``voice_enhance.make`` / ``voice_enhance.from_prefs`` (None = the voice as recorded); the
     audio is enhanced before the video is finished."""
@@ -278,7 +282,23 @@ def finish(recording: str, *, out: Optional[str] = None, rerender_slides: bool =
         raise FileNotFoundError(rec)
     with tempfile.TemporaryDirectory(prefix="kh-finish-") as tmpd:
         res = _finish(rec, Path(tmpd), out, rerender_slides, project, crf, watermark, voice, log)
+    if music:  # last step: music under the finished voice (picture copied, sidecar untouched)
+        from . import music as _music
+        spec = dict(music)
+        if not spec.get("project"):
+            spec["project"] = str(project or _project_of(rec) or "")
+            if not spec["project"]:
+                spec.pop("project")
+        res = dict(res, music=_music.mix(res["out"], res["out"], spec, log=log))
     return res
+
+
+def _project_of(rec: Path) -> Optional[Path]:
+    """The project folder of a take (recordings/ sits inside it), if it looks like one."""
+    for d in (rec.parent.parent, rec.parent):
+        if (d / "video.yaml").is_file():
+            return d
+    return None
 
 
 def _finish(rec: Path, tmp: Path, out: Optional[str], rerender_slides: bool, project: Optional[str], crf: int,

@@ -318,6 +318,12 @@
    "after": "Help → Keyboard shortcuts (?) / How to record",
    "selector": "[data-feature='help.shortcuts'],[data-feature='help.workflow']",
    "key": "?"
+  },
+  {
+   "id": "background_music",
+   "before": "(new)",
+   "after": "Record → Background music for this video…; Export → Background music on finished videos (toggle) / Add music to the last take / Music options…; Recordings… → 🎵 Music per take; Preferences → Music: on/off, track or playlist (bundled CC BY library + your own files in <project>/music/), preview player, level, ducking under the voice, fades, upload — khordegir music / finish --music",
+   "selector": "#mMusic,[data-feature='export.music_last'],[data-feature='export.music'],[data-feature='record.music'],#pMusic,#pMusicPick,#pMusicList,#pMusicPlayer,#pMusicLevel,#pMusicDuck,#pMusicUpload,#pMusicRun"
   }
  ]
 }

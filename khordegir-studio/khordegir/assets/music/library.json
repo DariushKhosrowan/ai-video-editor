@@ -1,0 +1,23 @@
+{
+ "note": "Background music bundled with Khordegir Studio. All tracks: CC BY 4.0, checked against YouTube Content ID by the composer. Credit goes in the video description (khordegir writes <video>.music-credits.txt).",
+ "tracks": [
+  {"id": "strain", "title": "Strain", "artist": "Mikael Hellman", "file": "strain.mp3", "duration": 72.0,
+   "mood": "Unsettled mystery, tremolo strings", "use": "Cold open / hook",
+   "page": "https://mikaelhellman.com/tracks/strain/", "license": "CC BY 4.0"},
+  {"id": "dark-secret", "title": "Dark Secret", "artist": "Mikael Hellman", "file": "dark-secret.mp3", "duration": 150.0,
+   "mood": "Uneasy string quartet", "use": "Default investigation bed under facts",
+   "page": "https://mikaelhellman.com/tracks/dark-secret/", "license": "CC BY 4.0"},
+  {"id": "reaching-far", "title": "Reaching Far", "artist": "Mikael Hellman", "file": "reaching-far.mp3", "duration": 209.9,
+   "mood": "Slow-burn quartet tension", "use": "Long explainer stretches",
+   "page": "https://mikaelhellman.com/tracks/reaching-far/", "license": "CC BY 4.0"},
+  {"id": "forged-in-sorrow", "title": "Forged in Sorrow", "artist": "Mikael Hellman & Lennart 3000", "file": "forged-in-sorrow.mp3", "duration": 120.0,
+   "mood": "Sombre dark electronica", "use": "Modern politics and war segments",
+   "page": "https://mikaelhellman.com/tracks/forged-in-sorrow/", "license": "CC BY 4.0"},
+  {"id": "nexus", "title": "Nexus", "artist": "Mikael Hellman & Lennart 3000", "file": "nexus.mp3", "duration": 179.6,
+   "mood": "Dark hybrid build", "use": "Big reveal or twist",
+   "page": "https://mikaelhellman.com/tracks/nexus-hybrid/", "license": "CC BY 4.0"},
+  {"id": "moon", "title": "Moon", "artist": "Mikael Hellman & Lennart 3000", "file": "moon.mp3", "duration": 119.5,
+   "mood": "Lone cello, restrained grief", "use": "Emotional payoff and ending",
+   "page": "https://mikaelhellman.com/tracks/moon-section/", "license": "CC BY 4.0"}
+ ]
+}
