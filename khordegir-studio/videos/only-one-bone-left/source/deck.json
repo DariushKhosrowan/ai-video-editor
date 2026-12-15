@@ -1,0 +1,228 @@
+{
+ "title": "Only One Bone Left",
+ "template": "feature",
+ "palette": "velvet",
+ "typography": "expressive-serif",
+ "treatment": "ghost_numeral",
+ "brand": {
+  "name": "English Convey",
+  "site": "youtube.com/@EnglishConvey"
+ },
+ "slides": [
+  {
+   "layout": "title",
+   "eyebrow": "English Convey · History in plain English",
+   "title": "Only One Bone Left",
+   "subtitle": "The king whose body burst at his own funeral",
+   "items": [
+    {
+     "heading": "1087",
+     "body": "A chaotic royal funeral"
+    },
+    {
+     "heading": "2027",
+     "body": "Scientists reopen the tomb"
+    }
+   ],
+   "notes": "In 1087, one of the most powerful men in Europe died. At his funeral, his body burst open in front of everyone. Or so a monk wrote. Today just one bone of him is left. And in March 2027, scientists will dig it up.\n\nSources: https://1066.co.nz/Mosaic%20DVD/library/orderic/orderic2.htm | https://www.theguardian.com/uk-news/2026/dec/11/william-conqueror-thigh-bone-unearthed-1000th-birthday"
+  },
+  {
+   "layout": "image",
+   "title": "The Conqueror",
+   "body": "1066: a French duke invades England and makes himself king.",
+   "image": "s02-conqueror.png",
+   "placement": "bleed",
+   "image_prompt": "A fleet of medieval Viking-style Norman longships with striped sails crossing a stormy grey sea at dawn toward white cliffs, a lone armoured rider silhouette on the lead ship seen from behind, wide composition with quiet sky on the left, painterly medieval-style digital illustration, dark cinematic lighting, deep mulberry and black with warm candle-gold highlights, no text, no letters, no recognizable faces",
+   "notes": "His name was William the Conqueror. In one line: he was the French duke who invaded England in 1066 and made himself its king. He's a big reason English has so many French words. A writer of his own time called him the glory of all Europe. So how does a man like that end up as a single thigh bone under a slab of marble? It's a story about a terrible funeral, two angry mobs, and a question nobody has answered yet: is that bone even his?\n\nSources: https://www.theguardian.com/uk-news/2026/dec/11/william-conqueror-thigh-bone-unearthed-1000th-birthday | https://penelope.uchicago.edu/encyclopaedia_romana/britannia/anglo-saxon/hastings/williamdeath.html"
+  },
+  {
+   "layout": "image",
+   "title": "The news",
+   "body": "March 2027: his tomb in Caen will be opened. So will his queen's.",
+   "image": "s03-abbey.png",
+   "placement": "right",
+   "image_prompt": "Interior of a vast Romanesque abbey church at night, a plain white marble floor slab before the altar lit by a pool of candlelight, tall stone arches fading into darkness, vertical composition, painterly medieval-style digital illustration, dark cinematic lighting, deep mulberry and black with warm candle-gold highlights, no text, no letters, no recognizable faces",
+   "notes": "First, the news. On the 11th of December 2026, a French forensic scientist called Philippe Charlier announced that William's tomb will be opened in March 2027, in the city of Caen in northern France. His wife, Queen Matilda, will be dug up too. It's part of a year-long party in Normandy for the 1,000th birthday of William, who was born in 1027 or 1028. Nobody is quite sure which. Charlier admits that what's left of the king is probably just one femur, the big bone in your thigh. To understand why, we have to go back to the summer of 1087.\n\nSources: https://www.theguardian.com/uk-news/2026/dec/11/william-conqueror-thigh-bone-unearthed-1000th-birthday | https://www.lemonde.fr/en/history/article/2026/12/11/france-to-exhume-remains-of-william-the-conqueror-in-2027-to-mark-centenary_6801380_157.html"
+  },
+  {
+   "layout": "section",
+   "eyebrow": "01",
+   "title": "The worst funeral ever",
+   "body": "Summer 1087. The king falls ill after burning a French town.",
+   "notes": "Part one. The worst funeral in royal history."
+  },
+  {
+   "layout": "image",
+   "title": "Mantes burns",
+   "body": "Heat and exhaustion or a blow from his saddle. Accounts differ.",
+   "image": "s05-mantes.png",
+   "placement": "left",
+   "image_prompt": "A medieval walled town burning at night, flames and smoke against a dark sky, a heavy armoured rider on a rearing horse seen in silhouette from behind in the foreground, painterly medieval-style digital illustration, dark cinematic lighting, deep mulberry and black with warm candle-gold highlights, no text, no letters, no recognizable faces",
+   "notes": "By 1087 William was about sixty and very overweight. He was at war with the king of France, and his army stormed and burned a French town called Mantes. Something happened to him there. One version, from the monk Orderic Vitalis, says the heat of the burning town and sheer exhaustion made him ill. Another version says his horse jumped, and he was thrown hard against the front of his saddle, which hurt him inside. Either way, he was carried back to Rouen. He lingered for weeks, and on the 9th of September 1087, he died.\n\nSources: https://1066.co.nz/Mosaic%20DVD/library/orderic/orderic2.htm | https://penelope.uchicago.edu/encyclopaedia_romana/britannia/anglo-saxon/hastings/williamdeath.html | https://www.theguardian.com/uk-news/2026/dec/11/william-conqueror-thigh-bone-unearthed-1000th-birthday | https://en.wikisource.org/wiki/Dictionary_of_National_Biography,_1885-1900/William_the_Conqueror"
+  },
+  {
+   "layout": "image",
+   "title": "Everyone ran",
+   "body": "Servants stripped the room and left the body on the floor.",
+   "image": "s06-abandoned.png",
+   "placement": "right",
+   "image_prompt": "An abandoned medieval bedchamber at dawn, an empty overturned wooden chest, a fallen cup and a discarded crown on stone floor, a draped shape on the floor in shadow, cold light through a narrow window, no gore, painterly medieval-style digital illustration, dark cinematic lighting, deep mulberry and black with warm candle-gold highlights, no text, no letters, no recognizable faces",
+   "notes": "And then everyone ran. His nobles rode home to guard their own land. According to Orderic, the servants who stayed grabbed whatever they could carry: weapons, cups, clothes, bedding. They left the king's body almost naked on the floor. His sons were not there to take charge. In the end, a local knight named Herluin paid out of his own pocket to have the body cleaned, embalmed and taken by boat and road to Caen, to be buried in the abbey William himself had built.\n\nSources: https://1066.co.nz/Mosaic%20DVD/library/orderic/orderic2.htm | https://penelope.uchicago.edu/encyclopaedia_romana/britannia/anglo-saxon/hastings/williamdeath.html"
+  },
+  {
+   "layout": "hero-proof",
+   "title": "Three disasters at one royal funeral",
+   "image": "s07-funeral.png",
+   "image_prompt": "A medieval stone sarcophagus in a candlelit abbey church, monks in dark hooded robes seen from behind holding censers with rising incense smoke, an orange glow of a town fire through a high window, painterly medieval-style digital illustration, dark cinematic lighting, deep mulberry and black with warm candle-gold highlights, no text, no letters, no recognizable faces",
+   "items": [
+    {
+     "heading": "Fire",
+     "body": "A blaze in town sent most mourners running."
+    },
+    {
+     "heading": "A claim",
+     "body": "A local man said the grave sat on his father's stolen land."
+    },
+    {
+     "heading": "The coffin",
+     "body": "Too short for the body. They forced it in."
+    }
+   ],
+   "notes": "It got worse. As monks came out to meet the coffin, a fire broke out in the town. Almost everyone ran off to fight it, so only the monks were left to carry the king into church. Then, in the middle of the service, as a bishop asked the crowd to forgive the king's sins, a local man named Ascelin stood up and shouted that the church was built on land William had taken from his father by force. He forbade them to bury the king in his ground. The bishops checked with the neighbours, found he was telling the truth, and paid him sixty shillings on the spot for the grave. And then came the coffin. The stone coffin had been made too short. The body didn't fit. So they pushed.\n\nSources: https://1066.co.nz/Mosaic%20DVD/library/orderic/orderic2.htm | https://penelope.uchicago.edu/encyclopaedia_romana/britannia/anglo-saxon/hastings/williamdeath.html"
+  },
+  {
+   "layout": "quote",
+   "quote": "The bowels burst, and an intolerable stench affected the by-standers and the rest of the crowd.",
+   "attribution": "Orderic Vitalis, monk and chronicler, writing decades later (Forester translation, 1854)",
+   "notes": "Here is how Orderic describes it, in an old English translation: 'the bowels burst, and an intolerable stench affected the by-standers and the rest of the crowd.' Incense couldn't cover the smell, and the priests rushed through the rest of the service and hurried home. Now, a fair warning. Orderic wrote this decades later, and he wanted to teach a lesson about pride. Today the story is often told as the king who 'exploded'. What the monk actually describes is a swollen body splitting as it was forced into a box that was too small. Gross, yes. A bomb, no. But either way, one of the most powerful men alive got one of the worst send-offs in history.\n\nSources: https://1066.co.nz/Mosaic%20DVD/library/orderic/orderic2.htm | https://penelope.uchicago.edu/encyclopaedia_romana/britannia/anglo-saxon/hastings/williamdeath.html"
+  },
+  {
+   "layout": "section",
+   "eyebrow": "02",
+   "title": "Then they lost him",
+   "body": "Five centuries of break-ins turned a tomb into one bone.",
+   "notes": "Part two. How do you lose a king? It takes about 700 years."
+  },
+  {
+   "layout": "image",
+   "title": "1562",
+   "body": "Soldiers broke in hoping for treasure. They scattered the bones.",
+   "image": "s10-looting.png",
+   "placement": "bleed",
+   "image_prompt": "Torchlit soldiers in 16th-century helmets seen only as dark silhouettes from behind, smashing a gilded marble tomb inside a gothic church, sparks and dust in the air, wide composition, painterly medieval-style digital illustration, dark cinematic lighting, deep mulberry and black with warm candle-gold highlights, no text, no letters, no recognizable faces",
+   "notes": "At first William got a beautiful tomb. His son, King William the Second, paid for a monument covered in gold, silver and jewels. In 1522 the tomb was opened on orders from Rome, and people who saw the body said it was still intact. Forty years later, France was tearing itself apart in a civil war between Catholics and Protestants. In 1562, Protestant fighters smashed the tomb open, apparently hoping to find treasure. They found bones, and they scattered them.\n\nSources: https://penelope.uchicago.edu/encyclopaedia_romana/britannia/anglo-saxon/hastings/williamdeath.html | https://en.wikipedia.org/wiki/Abbey_of_Saint-%C3%89tienne,_Caen"
+  },
+  {
+   "layout": "timeline",
+   "title": "How to lose a king",
+   "items": [
+    {
+     "heading": "1087",
+     "body": "Buried in Caen"
+    },
+    {
+     "heading": "1562",
+     "body": "Bones scattered"
+    },
+    {
+     "heading": "1642",
+     "body": "One thigh bone reburied"
+    },
+    {
+     "heading": "1793",
+     "body": "Tomb smashed again"
+    },
+    {
+     "heading": "1800s",
+     "body": "Plain marble slab"
+    }
+   ],
+   "notes": "Tradition says one thigh bone was saved, by a monk according to most accounts. In 1642 that single bone was buried again under a new monument. Then came the French Revolution, when churches and royal tombs across France were attacked. In 1793 William's tomb was destroyed again, and one account says the bones were thrown into the local river. In the early 1800s, a plain white marble slab was laid over the spot. It's still there today, with a Latin line calling him 'the invincible William'.\n\nSources: https://hauts-lieux.com/en/lieu/1194-abbaye-aux-hommes-et-tombeau-de-guillaume-le-caen | https://en.wikipedia.org/wiki/Abbey_of_Saint-%C3%89tienne,_Caen | https://penelope.uchicago.edu/encyclopaedia_romana/britannia/anglo-saxon/hastings/williamdeath.html | https://www.theguardian.com/uk-news/2026/dec/11/william-conqueror-thigh-bone-unearthed-1000th-birthday"
+  },
+  {
+   "layout": "triptych",
+   "title": "Is it even him?",
+   "image": "s12-bone.png",
+   "image_prompt": "A single ancient human thigh bone resting on dark velvet inside an open stone reliquary box, lit by one candle, tall narrow composition, reverent and mysterious, no gore, painterly medieval-style digital illustration, dark cinematic lighting, deep mulberry and black with warm candle-gold highlights, no text, no letters, no recognizable faces",
+   "items": [
+    {
+     "heading": "1900",
+     "body": "A British reference book said the last bone was lost in 1793."
+    },
+    {
+     "heading": "1980s",
+     "body": "A French study called the femur consistent with William."
+    },
+    {
+     "heading": "2027",
+     "body": "Carbon dating and DNA will test it."
+    }
+   ],
+   "notes": "And here's the twist most coverage skips. We don't actually know that the bone is his. A famous British reference book from 1900 says the last bone was lost in 1793. A French study in the 1970s and 80s said the femur was 'consistent' with William. That's a long way from proof. Charlier himself calls these 'presumed identities', and he says step zero of his study is to check whether the remains are real.\n\nSources: https://en.wikisource.org/wiki/Dictionary_of_National_Biography,_1885-1900/William_the_Conqueror | https://www.theguardian.com/uk-news/2026/dec/11/william-conqueror-thigh-bone-unearthed-1000th-birthday | https://france3-regions.franceinfo.fr/normandie/calvados/caen/les-ossements-de-guillaume-le-conquerant-et-mathilde-de-flandre-bientot-exhumes-on-veut-savoir-si-l-histoire-dit-la-verite-3459671.html"
+  },
+  {
+   "layout": "section",
+   "eyebrow": "03",
+   "title": "What one bone reveals",
+   "body": "New lab methods can read far more than a 1980s study could.",
+   "notes": "Part three. What can one bone tell us?"
+  },
+  {
+   "layout": "metrics",
+   "title": "The 2027 study",
+   "items": [
+    {
+     "value": "March",
+     "heading": "Tombs opened",
+     "body": "Over several days in two Caen abbeys"
+    },
+    {
+     "value": "6–9",
+     "heading": "Months in the lab",
+     "body": "Carbon dating, DNA and diet tests"
+    },
+    {
+     "value": "~50%",
+     "heading": "Of Matilda survives",
+     "body": "Her skull is missing"
+    }
+   ],
+   "notes": "Quite a lot, it turns out. Since the 1980s the remains have been kept in a special container filled with nitrogen to stop them decaying. In March the tombs will be opened over several days. Then comes six to nine months in the lab: carbon dating to check the age, DNA tests, and chemical tests that show what someone ate. Results are due before the end of 2027, along with a documentary.\n\nSources: https://actu.orange.fr/societe/culture/exhumation-programmee-en-mars-des-restes-de-guillaume-le-conquerant-et-mathilde-de-flandre-a-caen-CNT000002ugyv3.html | https://www.lemonde.fr/en/history/article/2026/12/11/france-to-exhume-remains-of-william-the-conqueror-in-2027-to-mark-centenary_6801380_157.html | https://france3-regions.franceinfo.fr/normandie/calvados/caen/les-ossements-de-guillaume-le-conquerant-et-mathilde-de-flandre-bientot-exhumes-on-veut-savoir-si-l-histoire-dit-la-verite-3459671.html"
+  },
+  {
+   "layout": "gallery",
+   "title": "Two tombs",
+   "items": [
+    {
+     "heading": "William",
+     "body": "Hair, skin and eye colour. Maybe the cause of death.",
+     "image": "s15-william.png",
+     "image_prompt": "A medieval king's golden crown lying beside a sword on a dark stone tomb lid, candle glow, moody still life, painterly medieval-style digital illustration, dark cinematic lighting, deep mulberry and black with warm candle-gold highlights, no text, no letters, no recognizable faces"
+    },
+    {
+     "heading": "Matilda",
+     "body": "Half a skeleton. Her pelvis may reveal her pregnancies.",
+     "image": "s15-matilda.png",
+     "image_prompt": "A medieval queen's thin gold circlet and a folded veil resting on a black marble tomb slab in a dim abbey, soft candlelight, moody still life, painterly medieval-style digital illustration, dark cinematic lighting, deep mulberry and black with warm candle-gold highlights, no text, no letters, no recognizable faces"
+    }
+   ],
+   "notes": "If the DNA has survived, it could reveal William's hair, skin and eye colour, and maybe finally what killed him. Matilda's tomb is in better shape. About half her skeleton survives, but her skull is missing, so sadly there won't be a reconstruction of her face. Her hip bones, though, could tell scientists about her pregnancies. She had a lot of children, including two future kings of England.\n\nSources: https://www.theguardian.com/uk-news/2026/dec/11/william-conqueror-thigh-bone-unearthed-1000th-birthday | https://france3-regions.franceinfo.fr/normandie/calvados/caen/les-ossements-de-guillaume-le-conquerant-et-mathilde-de-flandre-bientot-exhumes-on-veut-savoir-si-l-histoire-dit-la-verite-3459671.html"
+  },
+  {
+   "layout": "image",
+   "title": "Seven feet of earth",
+   "body": "A chronicle said he ended with one strip of ground. Now not even that.",
+   "image": "s16-earth.png",
+   "placement": "bleed",
+   "image_prompt": "A lone fallen crown half buried in dark earth and autumn leaves at the foot of a weathered stone abbey wall at dusk, wide composition with empty space above, painterly medieval-style digital illustration, dark cinematic lighting, deep mulberry and black with warm candle-gold highlights, no text, no letters, no recognizable faces",
+   "notes": "There's a line in an old English chronicle written after William died. It says the man who had been lord of so many lands ended up with nothing but a seven-foot strip of earth. Nearly a thousand years later, he doesn't even have that. He has one bone that may or may not be his.\n\nSources: https://penelope.uchicago.edu/encyclopaedia_romana/britannia/anglo-saxon/hastings/williamdeath.html"
+  },
+  {
+   "layout": "closing",
+   "eyebrow": "Your turn",
+   "title": "Should we dig up kings?",
+   "body": "Tell us in the comments. Subscribe for big ideas explained clearly in plain English.",
+   "notes": "So here's my question for you. Should we dig up kings and queens to learn about them, or should we let them rest? Tell me in the comments. And if you want big ideas, explained clearly in plain English, subscribe. When the results come out, I'll tell you whether that bone really belonged to the Conqueror."
+  }
+ ]
+}
