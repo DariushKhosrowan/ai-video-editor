@@ -4,8 +4,8 @@
 A deck package is a folder with:
   deck.json          slides (layout, title, body, items, image paths, speaker notes)
   *Script*.md        the narration script + publishing package (titles, thumbnail, hook, description, tags, sources)
-  thumbnail.png      1280x720 thumbnail
-  s*.png             the resized slide images (raw/ is ignored)
+  thumbnail.*        1280x720 thumbnail (any picture format)
+  s*.png|jpg|…       the resized slide images (raw/ is ignored); any format, saved into the project as JPEG
   *.pptx             the deck (copied for reference)
   narration.json     OPTIONAL per-slide narration override: {"slides": ["...", ...]} (one string per deck slide)
 
@@ -17,7 +17,7 @@ The output is a normal Studio project, created through the Studio's own Master-P
                                     retention map, image prompts, thumbnail, description, tags, pinned comment,
                                     end screen, Shorts)
   videos/<slug>/metadata.json       the same publishing parameters as JSON
-  videos/<slug>/img/                slide images + thumbnail.png
+  videos/<slug>/img/                slide images + thumbnail.jpg (always JPEG, quality 88)
   videos/<slug>/source/             the original .pptx, script .md (and narration.json when used)
   + quest.json, image-prompts.txt, retention-map.txt, thumbnail-prompt.txt written by new_project
 
@@ -162,7 +162,7 @@ def mmss(t: float) -> str:
 
 def star(text: str, prefer: Optional[str] = None) -> str:
     """Wrap ONE key word in *stars* (the style's gold emphasis)."""
-    t = clean_ws(text).rstrip(".")
+    t = clean_ws(text).rstrip(".").rstrip("…").rstrip()
     if "*" in t or not t:
         return t
     toks = t.split()
@@ -188,6 +188,193 @@ def star(text: str, prefer: Optional[str] = None) -> str:
 def short_text(s: str, max_words: int = 9) -> str:
     toks = clean_ws(s).rstrip(".").split()
     return " ".join(toks[:max_words])
+
+
+# On-screen text budgets per template field (characters, markup excluded). Calibrated on the hand-made
+# english-convey-video1 and the viral-v1 limits in MASTER-PROMPT.md: a line past its budget is shortened at a
+# sentence/clause/word boundary here (the full thought stays in `say`); the stage's auto-fit is only the safety net.
+LIMITS: Dict[str, Tuple[int, int]] = {      # field -> (max chars, max words)
+    "viral.text": (42, 8), "kinetic.text": (56, 10), "kinetic.subtext": (64, 14), "kinetic.eyebrow": (36, 6),
+    "hook.title": (40, 8), "hook.accent": (40, 8), "hook.kicker": (28, 5),
+    "title.title": (40, 8), "title.subtitle": (60, 14), "title.eyebrow": (36, 6),
+    "chapter.title": (34, 6), "chapter.subtitle": (50, 12), "chapter.caption": (50, 12),
+    "zoom.label": (30, 6), "zoom.caption": (56, 14),
+    "big.caption": (56, 12), "big.detail": (56, 14), "big.eyebrow": (32, 6),
+    "check.title": (40, 8), "check.item": (40, 8), "check.question": (60, 14), "check.eyebrow": (32, 6),
+    "quote.quote": (140, 28), "quote.role": (48, 9), "quote.speaker": (32, 6), "pull.quote": (160, 32),
+    "end.question": (90, 18), "end.video": (40, 8),
+    "cards.title": (44, 8), "cards.label": (24, 4), "cards.text": (72, 16),
+    "lower.name": (30, 5), "lower.role": (40, 8), "lower.tag": (24, 4),
+    "montage.eyebrow": (36, 6), "montage.kicker": (30, 5), "montage.text": (44, 8),
+    "tease": (38, 7), "slam": (12, 1), "punch": (24, 4),
+}
+DANGLING = set("""a an the and or but so of to in on at by for from with as is was were be been are that which who
+whom whose when while than then into onto over under after before about its it's his her their our your my this these
+those there no not nor very just also because if until since without within during against among between via per
+said says say could would should will can may might must has have had do did does why how what where every
+each some any all more most less own same such being""".split())
+
+
+def onscreen(s: str) -> str:
+    """Clean a line for the screen: no markdown, no stray markup characters (~ is strike-through on the stage)."""
+    t = strip_md(str(s or ""))
+    t = re.sub(r"~\s?(?=\d)", "≈", t).replace("~", "")
+    t = re.sub(r"[_=]{2,}|\[\[|\]\]|\{\{|\}\}", "", t)
+    return clean_ws(t)
+
+
+def _drop_dangling(words_: List[str]) -> List[str]:
+    out = list(words_)
+    # an opened quotation that the cut closed off: end before it
+    for i in range(len(out) - 1, -1, -1):
+        w = out[i]
+        if re.match(r"^[\"“‘']", w) and not re.search(r"[\"”’']$", " ".join(out[i:])[1:]) and i >= 2:
+            out = out[:i]
+            break
+    while len(out) > 2 and (norm(out[-1]) or [""])[0] in DANGLING:
+        out.pop()
+    while out and re.fullmatch(r"[—–\-:;,·]+", out[-1]):
+        out.pop()
+    if out:
+        out[-1] = out[-1].rstrip(",;:—–-")
+    return out
+
+
+PREPS = set("from in for with to by of on at into onto over under after before about as than via during against".split())
+
+
+def fit_text(s: str, field: str, *, keep_period: bool = False, strict: bool = False) -> str:
+    """Shorten an on-screen line to its field budget at a sentence, clause or word boundary (never mid-word, no
+    dangling 'and/the/was', no ellipsis). The narration keeps the full sentence.
+    strict=True (optional fields: subtitles, captions, accent lines): only whole sentences or clauses, else ""."""
+    max_c, max_w = LIMITS[field]
+    t = onscreen(s)
+    if not keep_period:
+        t = t.rstrip(".")
+    def ok(x: str) -> bool:
+        return 0 < len(re.sub(r"[*]", "", x)) <= max_c and len(x.split()) <= max_w
+    def done(x: str) -> str:
+        return x if keep_period else x.rstrip(".")
+    if ok(t):
+        return t
+    sents = split_sentences(t)
+    if sents:
+        if ok(sents[0].rstrip(".")) and len(sents[0].split()) >= 3:
+            return done(sents[0])
+        if len(sents) > 1 and len(sents[0].split()) < 3 and ok((sents[0] + " " + sents[1]).rstrip(".")):
+            return done(sents[0] + " " + sents[1])      # "1837. A young engineer crawls in."
+    first = sents[0] if sents else t
+    if len(first.split()) < 3 and len(sents) > 1:
+        first = first + " " + sents[1]
+    first = first.rstrip(".")
+    # clauses: prefer a strong break (: ; —), then a comma; the longest leading run that fits, 3+ words
+    for rx in (r"(?<=[;:])\s+|\s+(?=[—–]\s)|\s+(?=\()", r"(?<=[,;:])\s+|\s+(?=[—–]\s)|\s+(?=\()"):
+        parts = re.split(rx, first)
+        best, acc = "", ""
+        for prt in parts:
+            cand = (acc + " " + prt).strip() if acc else prt
+            if ok(cand.rstrip(",;:")):
+                acc = cand
+                best = cand.rstrip(",;:—– ")
+            else:
+                break
+        if best and len(best.split()) >= 3 and best != first:
+            return " ".join(_drop_dangling(best.split()))
+    if strict:
+        return ""
+    toks = first.split()
+    cut: List[str] = []
+    for w in toks:
+        if not ok(" ".join(cut + [w])):
+            break
+        cut.append(w)
+    # never split a proper name ("New | Year", "Charles | II"): drop its first half too
+    while len(cut) > 2 and len(cut) < len(toks) and cut[-1][:1].isupper() and toks[len(cut)][:1].isupper():
+        cut.pop()
+    # end before a trailing prepositional phrase rather than inside it ("the bans came | from atheist")
+    for k in range(len(cut) - 1, 3, -1):
+        if (norm(cut[k]) or [""])[0] in PREPS:
+            cut = cut[:k]
+            break
+    cut = _drop_dangling(cut) if len(cut) > 2 else cut
+    # a participle left hanging by the cut ("an old English chronicle | written about") goes too
+    if 3 < len(cut) < len(toks) and re.search(r"(ed|en|ing)$", cut[-1]) and not cut[-1][:1].isupper():
+        cut = _drop_dangling(cut[:-1])
+    return " ".join(cut) if cut else toks[0][:max_c]
+
+
+def key_line(say: str, field: str = "kinetic.text", whole_only: bool = False) -> str:
+    """The on-screen line for a beat that has none in the deck: a whole sentence of its narration that fits
+    (3+ words, closest to ~40 characters), else its first sentence shortened."""
+    sents = [x.rstrip(".") for x in split_sentences(say.replace("(pause)", " ")) if n_words(x) >= 3]
+    whole = [x for x in sents if fit_text(x, field) == onscreen(x).rstrip(".")]
+    if whole:
+        return min(whole, key=lambda x: abs(len(x) - 40))
+    for x in sents:
+        f = fit_text(x, field, strict=True)
+        if f:
+            return f
+    if whole_only:
+        return ""
+    return fit_text(sents[0] if sents else say, field)
+
+
+def star_after(text: str, sep: str = " · ") -> str:
+    """Star a key word in the body of a 'Heading · body' line (the heading stays plain)."""
+    if sep in text:
+        head, body = text.split(sep, 1)
+        return f"{head}{sep}{star(body)}"
+    return star(text)
+
+
+IMG_EXTS = (".png", ".jpg", ".jpeg", ".webp", ".avif", ".gif", ".bmp", ".tif", ".tiff", ".heic", ".heif")
+
+
+def jpg_name(ref: str) -> str:
+    """Project images are always JPEG (PNG is gitignored repo-wide and bloats the repo): s02-crime.png -> s02-crime.jpg."""
+    return Path(str(ref)).stem + ".jpg"
+
+
+def save_jpg(src: Path, dst: Path, quality: int = 88) -> None:
+    from PIL import Image
+    with Image.open(src) as im:
+        if im.mode in ("RGBA", "LA", "P"):
+            im = im.convert("RGBA")
+            bg = Image.new("RGB", im.size, (0, 0, 0))
+            bg.paste(im, mask=im.split()[-1])
+            im = bg
+        elif im.mode != "RGB":
+            im = im.convert("RGB")
+        im.save(dst, "JPEG", quality=quality, optimize=True)
+
+
+def fit_first(field: str, *cands: Any) -> str:
+    """The first candidate that fits its budget whole; otherwise the first non-empty one, shortened."""
+    for c in cands:
+        if c and fit_text(c, field) == onscreen(c).rstrip("."):
+            return onscreen(c).rstrip(".")
+    for c in cands:
+        if c:
+            f = fit_text(c, field, strict=True)
+            if f:
+                return f
+    return ""
+
+
+def fit_pair(head: str, body: str, field: str, sep: str = " · ") -> str:
+    """'Heading · body' within one budget: the body is shortened first, dropped when nothing useful is left."""
+    max_c, _ = LIMITS[field]
+    h = onscreen(head).rstrip(".")
+    if not body:
+        return fit_text(h, field)
+    room = max_c - len(h) - len(sep)
+    if room >= 12:
+        saved = LIMITS[field]
+        LIMITS["_pair"] = (room, max(2, saved[1] - len(h.split())))
+        b = fit_text(body, "_pair")
+        if len(b.split()) >= 2:
+            return f"{h}{sep}{b}"
+    return fit_text(h if len(h) >= 4 else f"{h}{sep}{onscreen(body)}", field)
 
 
 def trim_chars(s: str, n: int) -> str:
@@ -496,10 +683,10 @@ class Builder:
     @staticmethod
     def slide_image(s: Dict[str, Any]) -> Optional[str]:
         if s.get("image"):
-            return Path(s["image"]).name
+            return jpg_name(s["image"])
         for it in s.get("items") or []:
             if isinstance(it, dict) and it.get("image"):
-                return Path(it["image"]).name
+                return jpg_name(it["image"])
         return None
 
     # -- main
@@ -574,14 +761,15 @@ class Builder:
         for j, say in enumerate(parts):
             last = j == len(parts) - 1 and j > 0
             if last:
-                b = {"template": "title_card", "eyebrow": clean_ws(s.get("eyebrow") or "English Convey"),
-                     "title": star(clean_ws(s.get("title") or self.deck.get("title", ""))), "subtitle": clean_ws(s.get("subtitle") or ""),
+                b = {"template": "title_card", "eyebrow": fit_first("title.eyebrow", s.get("eyebrow"), "English Convey"),
+                     "title": star(fit_text(s.get("title") or self.deck.get("title", ""), "title.title")),
+                     "subtitle": fit_text(s.get("subtitle"), "title.subtitle") if s.get("subtitle") else "",
                      "image": img, "align": self.look["title_align"], "retention": "payoff-promise",
                      "sfx": [{"type": "riser-cinematic", "t": 0, "label": "title riser"}], "cine_transition": "zoom"}
                 if not b["subtitle"]:
                     b.pop("subtitle")
             else:
-                hook_text = star(short_text(split_sentences(say)[0], 6)) if j == 0 else None
+                hook_text = star(fit_text(split_sentences(say)[0], "viral.text", strict=True) or key_line(say, "viral.text")) if j == 0 else None
                 b = self.viral(img, hook_text, shots[j] if j < len(shots) else None, continues=j > 0, tx=False)
                 if j == 0:
                     b["cine_letterbox"] = True
@@ -600,7 +788,7 @@ class Builder:
         say = b["say"]
         keep = {k: b[k] for k in ("say", "duration", "act", "chapter_title")}
         reveal = spread_words(say, len(self.chapters))
-        cap = trim_chars(self.deck["slides"][0].get("subtitle") or self.deck.get("title", ""), 68)
+        cap = fit_text(self.deck["slides"][0].get("subtitle") or self.deck.get("title", ""), "chapter.caption")
         nb = {"template": "chapter_map", "mode": "overview", "eyebrow": "The roadmap", "caption": star(cap),
               "reveal_words": reveal, **keep}
         if reveal:
@@ -612,14 +800,15 @@ class Builder:
         for j, say in enumerate(parts):
             if j == 0:
                 b = {"template": "chapter_map", "mode": "enter", "current": act, "prefix": "PART", "number": num,
-                     "title": star(trim_chars(s.get("title") or "", 58)), "subtitle": trim_chars(s.get("body") or "", 78),
+                     "title": star(fit_text(s.get("title") or "", "chapter.title")), "subtitle": fit_first("chapter.subtitle", s.get("body")),
                      "sfx": [{"type": "whoosh-silk", "t": 0, "label": "fly into the chapter"}]}
                 if img:
                     b["image"] = img
                 if not b["subtitle"]:
                     b.pop("subtitle")
             else:
-                b = {"template": "kinetic_text", "eyebrow": f"PART {num}", "text": star(short_text(s.get("body") or s.get("title") or say, 9)),
+                line = fit_text(s.get("body") or s.get("title") or say, "kinetic.text") if j == 1 else key_line(say)
+                b = {"template": "kinetic_text", "eyebrow": f"PART {num}", "text": star(line),
                      "align": self.look["align"]}
                 if img:
                     b["bg_image"] = img
@@ -631,23 +820,23 @@ class Builder:
         for j, say in enumerate(parts):
             if j == 0:
                 if self.look["statement"] == "hook_title":
-                    b = {"template": "hook_title", "kicker": self.chapters[act - 1]["short"].upper(), "title": short_text(title, 9),
-                         "accent_line": short_text(body, 9) if body else None, "cine_camera": self.look["camera"]}
+                    b = {"template": "hook_title", "kicker": fit_text(self.chapters[act - 1]["short"], "hook.kicker").upper(), "title": fit_text(title, "hook.title"),
+                         "accent_line": (fit_first("hook.accent", body) or key_line(parts[0], "hook.accent", whole_only=True) or fit_text(body, "hook.accent")) if body else None, "cine_camera": self.look["camera"]}
                     if img:
                         b["background"] = {"image": img, "dim": 0.6}
                     if not b["accent_line"]:
                         b.pop("accent_line")
                 else:
-                    b = {"template": "kinetic_text", "eyebrow": self.chapters[act - 1]["short"].upper(), "text": star(short_text(title, 9)),
+                    b = {"template": "kinetic_text", "eyebrow": fit_text(self.chapters[act - 1]["short"], "kinetic.eyebrow").upper(), "text": star(fit_text(title, "kinetic.text")),
                          "align": self.look["align"]}
                     if body:
-                        b["subtext"] = short_text(body, 14)
+                        b["subtext"] = fit_first("kinetic.subtext", body)
                     if img:
                         b["bg_image"] = img
                 b["cine_transition"] = self.next_tx()
                 b["cine_letterbox"] = True
             else:
-                b = self.viral(img, None, self.shot_chain(img, 1)[0], tx=True) if img else {"template": "punch_in", "text": star(short_text(title, 4))}
+                b = self.viral(img, None, self.shot_chain(img, 1)[0], tx=True) if img else {"template": "punch_in", "text": star(fit_text(title, "punch"))}
             self.add(b, say, act, ch, src)
 
     def quote(self, s, parts, act, ch, src, img):
@@ -655,18 +844,18 @@ class Builder:
         attr = clean_ws(s.get("attribution") or "")
         speaker, _, role = attr.partition(",")
         for j, say in enumerate(parts):
-            if j == 0 and len(q) <= 140:
+            if j == 0 and len(onscreen(q)) <= LIMITS["quote.quote"][0] - 3:
                 b = {"template": "quote_highlight", "eyebrow": "In his own words" if "monk" in attr.lower() else "The source",
-                     "quote": f"“{star(q.rstrip('.'))}.”", "speaker": speaker.strip(), "paper": True,
+                     "quote": f"“{star(onscreen(q).rstrip('.'))}.”", "speaker": fit_text(speaker, "quote.speaker"), "paper": True,
                      "sfx": [{"type": "paper-slide", "t": 0, "label": "page slides in"}]}
                 if role.strip():
-                    b["role"] = trim_chars(role.strip(), 90)
+                    b["role"] = fit_first("quote.role", role.strip()) or fit_text(role.strip(), "quote.role")
                 if img:
                     b["image"] = img
             elif j == 0:
-                b = {"template": "pull_quote", "quote": trim_chars(q, 200), "speaker": speaker.strip()}
+                b = {"template": "pull_quote", "quote": fit_text(q, "pull.quote", keep_period=True), "speaker": fit_text(speaker, "quote.speaker")}
             else:
-                b = self.viral(img, None, self.shot_chain(img, 1)[0]) if img else {"template": "punch_in", "text": star(short_text(q, 3))}
+                b = self.viral(img, None, self.shot_chain(img, 1)[0]) if img else {"template": "punch_in", "text": star(fit_text(q, "punch"))}
             self.add(b, say, act, ch, src)
 
     def gallery(self, s, parts, act, ch, src):
@@ -677,18 +866,20 @@ class Builder:
                 panels = []
                 for k, it in enumerate(items[:3]):
                     at = anchor_for(it.get("heading", ""), say, anchors[k] if k < len(anchors) else "")
-                    p = {"photo": Path(it["image"]).name, "kicker": clean_ws(it.get("heading")), "text": star(short_text(it.get("body") or "", 8))}
+                    p = {"photo": jpg_name(it["image"]), "kicker": fit_text(it.get("heading") or "", "montage.kicker"), "text": star(fit_text(it.get("body") or "", "montage.text"))}
                     if at:
                         p["at"] = at
                     panels.append(p)
-                b = {"template": "montage", "eyebrow": clean_ws(s.get("title") or ""), "panels": panels, "cine_transition": "whip",
+                b = {"template": "montage", "eyebrow": fit_text(s.get("title") or "", "montage.eyebrow"), "panels": panels, "cine_transition": "whip",
                      "sfx": [{"type": "shutter", "t": 0, "label": "photo cuts"}]}
             else:
                 it = items[j % len(items)] if items else None
                 if it:
-                    b = self.viral(Path(it["image"]).name, star(short_text(it.get("heading") or "", 5)), self.shot_chain(Path(it["image"]).name, 1)[0])
+                    first_visit = j <= len(items)
+                    b = self.viral(jpg_name(it["image"]), star(fit_text(it.get("heading") or "", "viral.text")) if first_visit else None,
+                                   self.shot_chain(jpg_name(it["image"]), 1)[0])
                 else:
-                    b = {"template": "punch_in", "text": star(short_text(s.get("title") or "", 4))}
+                    b = {"template": "punch_in", "text": star(fit_text(s.get("title") or "", "punch"))}
             self.add(b, say, act, ch, src)
 
     def timeline(self, s, parts, act, ch, src, img, images_all):
@@ -699,15 +890,15 @@ class Builder:
                 its = []
                 for k, it in enumerate(items[:5]):
                     at = anchor_for(it.get("heading", ""), say, anchors[k] if k < len(anchors) else "")
-                    e = {"text": f"{clean_ws(it.get('heading'))} · {star(trim_chars(it.get('body') or '', 44))}", "tone": "todo"}
+                    e = {"text": star_after(fit_pair(it.get("heading") or "", it.get("body") or "", "check.item")), "tone": "todo"}
                     if at and in_say(at, say):
                         e["at"] = at
                     its.append(e)
-                b = {"template": "checklist_reveal", "eyebrow": "Recap", "title": star(trim_chars(s.get("title") or "", 58)), "items": its,
+                b = {"template": "checklist_reveal", "eyebrow": "Recap", "title": star(fit_text(s.get("title") or "", "check.title")), "items": its,
                      "sfx": [{"type": "pop", "t": 0.4, "label": "items tick in"}]}
                 if img:
                     b["image"] = img
-                qs = [x for x in split_sentences(" ".join(parts)) if x.endswith("?") and len(x) <= 70]
+                qs = [x for x in split_sentences(" ".join(parts)) if x.endswith("?") and len(x) <= LIMITS["check.question"][0]]
                 if qs and in_say(qs[0], say):
                     b["question"] = qs[0]
                     b["question_at"] = keyword(qs[0]) or norm(qs[0])[0]
@@ -723,13 +914,14 @@ class Builder:
             if j == 0:
                 cards = []
                 for it in items[:3]:
-                    lab = clean_ws(it.get("value") or it.get("heading") or "")
-                    txt = clean_ws(it.get("heading") if it.get("value") else it.get("body") or "")
-                    if it.get("value") and it.get("body"):
-                        txt = f"{txt} — {trim_chars(it['body'], 70)}"
-                    c = {"label": lab, "text": trim_chars(txt, 110)}
+                    lab = fit_text(it.get("value") or it.get("heading") or "", "cards.label")
+                    if it.get("value"):
+                        txt = fit_pair(it.get("heading") or "", it.get("body") or "", "cards.text", " — ")
+                    else:
+                        txt = fit_text(it.get("body") or "", "cards.text")
+                    c = {"label": lab, "text": txt}
                     cards.append(c)
-                b = {"template": "three_cards", "title": star(clean_ws(s.get("title") or "")), "cards": cards, "preset": "spotlight-cards"}
+                b = {"template": "three_cards", "title": star(fit_text(s.get("title") or "", "cards.title")), "cards": cards, "preset": "spotlight-cards"}
                 if img:
                     b["image"] = img
             else:
@@ -744,10 +936,11 @@ class Builder:
                     used_num = True
                     pre, val, suf, it = num
                     b = {"template": "big_number", "prefix": pre, "number": val.replace(",", ""), "suffix": suf, "color": self.look["number_color"],
-                         "eyebrow": clean_ws(s.get("title") or "").upper(), "caption": star(trim_chars(it.get("heading") or "", 60)),
+                         "eyebrow": (fit_first("big.eyebrow", s.get("title"), self.chapters[act - 1]["short"]) or fit_text(s.get("title") or "", "big.eyebrow")).upper(),
+                         "caption": star(fit_text(it.get("heading") or "", "big.caption")),
                          "preset": self.look["big_preset"], "sfx": [{"type": self.look["number_sfx"], "word": val.split('.')[0]}]}
                     if it.get("body"):
-                        b["detail"] = trim_chars(it["body"], 90)
+                        b["detail"] = fit_first("big.detail", it["body"])
                     if not pre:
                         b.pop("prefix")
                     if not suf:
@@ -755,7 +948,7 @@ class Builder:
                     if img:
                         b["image"] = img
                 else:
-                    b = self.viral(img, None, self.shot_chain(img, 1)[0]) if img else {"template": "punch_in", "text": star(short_text(s.get("title") or "", 4))}
+                    b = self.viral(img, None, self.shot_chain(img, 1)[0]) if img else {"template": "punch_in", "text": star(fit_text(s.get("title") or "", "punch"))}
             self.add(b, say, act, ch, src)
 
     def image_slide(self, s, parts, act, ch, src, img, items):
@@ -769,7 +962,7 @@ class Builder:
         for j, say in enumerate(parts):
             b: Optional[Dict[str, Any]] = None
             if j == 0:
-                b = self.viral(img, star(short_text(title, 8)), shots[0])
+                b = self.viral(img, star(fit_text(title, "viral.text")), shots[0])
                 if self.letterbox_n % self.look["letterbox_every"] == 0:
                     b["cine_letterbox"] = True
                 self.letterbox_n += 1
@@ -781,30 +974,31 @@ class Builder:
                         its = []
                         for k, it in enumerate(items[:5]):
                             at = anchor_for(it.get("heading", ""), say, anchors[k] if k < len(anchors) else "")
-                            e = {"text": f"{clean_ws(it.get('heading'))} · {star(trim_chars(it.get('body') or '', 40))}", "tone": "todo"}
+                            e = {"text": star_after(fit_pair(it.get("heading") or "", it.get("body") or "", "check.item")), "tone": "todo"}
                             if at and in_say(at, say):
                                 e["at"] = at
                             its.append(e)
-                        b = {"template": "checklist_reveal", "eyebrow": self.chapters[act - 1]["short"], "title": star(trim_chars(title, 58)),
+                        b = {"template": "checklist_reveal", "eyebrow": fit_text(self.chapters[act - 1]["short"], "check.eyebrow"), "title": star(fit_text(title, "check.title")),
                              "items": its, "image": img}
                     else:
-                        b = {"template": "three_cards", "title": star(title), "image": img, "preset": "trio-cascade",
-                             "cards": [{"label": clean_ws(it.get("heading")), "text": trim_chars(it.get("body") or "", 100), "image": img} for it in items[:3]]}
+                        b = {"template": "three_cards", "title": star(fit_text(title, "cards.title")), "image": img, "preset": "trio-cascade",
+                             "cards": [{"label": fit_text(it.get("heading") or "", "cards.label"), "text": fit_text(it.get("body") or "", "cards.text"), "image": img} for it in items[:3]]}
                     b["cine_transition"] = self.next_tx()
                 if b is None and not person_done:
                     mm = re.search(r"\b(?:called|named)\s+((?:[A-Z][\w'’.-]+\s?){1,4})", say)
                     if mm:
                         person_done = True
-                        name = mm.group(1).strip().rstrip(".,")
-                        b = {"template": "lower_third", "tag": self.chapters[act - 1]["short"].upper(), "name": name,
-                             "role": trim_chars(title, 60), "background": {"image": img, "dim": 0.3}}
+                        name = re.split(r"[.!?;:]\s", mm.group(1).strip())[0].strip().rstrip(".,")
+                        b = {"template": "lower_third", "tag": fit_text(self.chapters[act - 1]["short"], "lower.tag").upper(), "name": fit_text(name, "lower.name"),
+                             "role": fit_text(title, "lower.role"), "background": {"image": img, "dim": 0.3}}
                 if b is None and not callout_done:
                     num = find_number(say)
                     if num:
                         callout_done = True
-                        cap = trim_chars(body or title, 64)
+                        cap = fit_first("big.caption", body, title) or fit_text(title, "big.caption")
                         b = {"template": "big_number", "number": num["value"], "color": self.look["number_color"],
-                             "eyebrow": title.upper()[:48], "caption": star(cap), "image": img, "motion": "zoom-out",
+                             "eyebrow": (fit_first("big.eyebrow", title, self.chapters[act - 1]["short"]) or fit_text(title, "big.eyebrow")).upper(),
+                             "caption": star(cap), "image": img, "motion": "zoom-out",
                              "preset": self.look["big_preset"], "sfx": [{"type": self.look["number_sfx"], "word": num["raw"].split(",")[0]}]}
                         if num["year"]:
                             b["from"] = int(num["value"]) - 40
@@ -817,8 +1011,8 @@ class Builder:
                         at = keyword(say) or ""
                         b = {"template": "zoom_to_detail", "image": img, "focus": {"x": self.rng.choice([38, 50, 62]), "y": self.rng.choice([40, 50, 58])},
                              "zoom": 1.7, "radius": 160, "shape": "circle", "eyebrow": self.chapters[act - 1]["short"],
-                             "label": star(trim_chars(title, 38)), "label_side": self.rng.choice(["left", "right"]),
-                             "caption": star(trim_chars(body, 88)) if body else None}
+                             "label": star(fit_text(title, "zoom.label")), "label_side": self.rng.choice(["left", "right"]),
+                             "caption": star(fit_first("zoom.caption", body)) if body else None}
                         if at:
                             b["at"] = at
                             b["caption_at"] = at
@@ -838,26 +1032,29 @@ class Builder:
         for j, say in enumerate(parts):
             if j == n - 1:
                 q = next((x for x in reversed(qs) if in_say(x, say)), None) or next(iter(reversed(qs)), None) or clean_ws(s.get("title"))
-                vids = [{"title": star(t), "label": "Watch next"} for t in self.related[:2]]
-                b = {"template": "end_screen", "eyebrow": clean_ws(s.get("eyebrow") or "Comment below"), "question": star(trim_chars(q, 108)),
+                vids = [{"title": star(fit_text(t, "end.video")), "label": "Watch next"} for t in self.related[:2]]
+                q = re.sub(r"^(?:and\s+)?(?:tell me|let me know|drop it|write it)[^:?]*:\s*", "", clean_ws(q), flags=re.I)
+                q = q[:1].upper() + q[1:]
+                b = {"template": "end_screen", "eyebrow": fit_text(s.get("eyebrow") or "Comment below", "check.eyebrow"),
+                     "question": star(fit_text(q, "end.question")),
                      "subscribe": "Subscribe", "retention": "comment-question", "sfx": [{"type": "success-chord", "t": 0.3, "label": "end card"}]}
                 if vids:
                     b["videos"] = vids
                 if img:
                     b["image"] = img
             elif j == n - 2 and len(self.chapters) >= 3:
-                b = {"template": "chapter_map", "mode": "complete", "caption": star(trim_chars(s.get("title") or "", 68)), "cine_transition": "dim",
+                b = {"template": "chapter_map", "mode": "complete", "caption": star(fit_text(s.get("title") or "", "chapter.caption")), "cine_transition": "dim",
                      "retention": "payoff"}
                 kw = keyword(say)
                 if kw:
                     b["caption_at"] = kw
             elif j == 0:
-                b = {"template": "kinetic_text", "eyebrow": clean_ws(s.get("eyebrow") or "The big idea").upper(), "text": star(short_text(s.get("title") or "", 9)),
+                b = {"template": "kinetic_text", "eyebrow": fit_text(s.get("eyebrow") or "The big idea", "kinetic.eyebrow").upper(), "text": star(fit_text(s.get("title") or "", "kinetic.text")),
                      "align": self.look["align"], "cine_transition": self.next_tx(), "cine_letterbox": True}
                 if img:
                     b["bg_image"] = img
             else:
-                b = self.viral(img, None, self.shot_chain(img, 1)[0]) if img else {"template": "punch_in", "text": star(short_text(s.get('title') or '', 4))}
+                b = self.viral(img, None, self.shot_chain(img, 1)[0]) if img else {"template": "punch_in", "text": star(fit_text(s.get('title') or '', "punch"))}
             self.add(b, say, act, ch, src)
 
     # -- storytelling devices across the whole deck
@@ -883,7 +1080,7 @@ class Builder:
                 continue
             q = next((x for x in split_sentences(b["say"].replace("(pause)", "")) if x.endswith("?") and 2 <= n_words(x) <= 9), None)
             if q:
-                b["cine_tease"] = q.strip()
+                b["cine_tease"] = fit_text(q.strip(), "tease", keep_period=True)
                 b["cine_tease_pos"] = "top-right-low" if b["template"] in ("viral_podcast", "hook_title") else "bottom-right"
                 b.setdefault("retention", "re-hook")
         # "but wait" freezes (max 2) on twists
@@ -912,7 +1109,7 @@ class Builder:
             if a["chapter_title"] != c["chapter_title"] and a["act"] > 1:
                 if not ("?" in a["say"] or a.get("cine_tease") or re.search(r"\b(next|but|wait|that'?s where|that brings us|which raises|so why|what happens)\b", a["say"], re.I)):
                     last = split_sentences(a["say"].replace("(pause)", ""))[-1]
-                    a["cine_tease"] = " ".join(last.split()[:6]).rstrip(",.;:")
+                    a["cine_tease"] = fit_text(last, "tease")
                     a["cine_tease_pos"] = "top-right-low"
                 a.setdefault("retention", "open-loop")
         # pattern interrupt every 20-40 s: a word slam on long runs of plain photo beats
@@ -941,6 +1138,36 @@ class Builder:
                 last_int = times[i]
         # re-hook gaps (lint: <= 90 s at 150 wpm)
         self._fill_rehook_gaps()
+        self._vary_runs()
+
+    def _vary_runs(self):
+        """Never 3 different photo beats in a row on the same template (lint: reads as a slideshow). The same
+        photo carried on is one scene (`continues: true`); a third new photo becomes a kinetic_text beat whose
+        line is the key sentence of its own narration."""
+        B = self.beats
+        run, prev = 1, None
+        for i, b in enumerate(B):
+            comp = b["template"]
+            if prev is not None and comp == "viral_podcast" and prev["template"] == "viral_podcast":
+                if b.get("photo") and b.get("photo") == prev.get("photo") and b.get("shot") and not b.get("continues"):
+                    b["continues"] = True
+                    b.pop("cine_transition", None)
+                    b.pop("visual_look", None)
+                same = b.get("continues") or (b.get("photo") and b.get("photo") == prev.get("photo"))
+                run = run if same else run + 1
+                if run >= 3:
+                    line = key_line(b["say"])
+                    keep = {k: v for k, v in b.items() if k in ("say", "duration", "act", "chapter_title", "source", "retention", "sfx", "cine_tease",
+                                                                 "cine_tease_pos", "cine_slam", "cine_freeze", "cine_subscribe", "cine_letterbox")}
+                    nb = {"template": "kinetic_text", "eyebrow": fit_text(self.chapters[b["act"] - 1]["short"], "kinetic.eyebrow").upper(),
+                          "text": star(line), "align": self.look["align"], "bg_image": b.get("photo"),
+                          "cine_transition": self.next_tx(), **keep}
+                    B[i] = nb
+                    b = nb
+                    run = 1
+            else:
+                run = 1
+            prev = b
 
     def _fill_rehook_gaps(self, gap_max: float = 80.0):
         rx = re.compile(r"\b(but wait|but here'?s|here'?s the (twist|catch|thing|strange part)|plot twist|turns out|and yet|until)\b", re.I)
@@ -963,7 +1190,7 @@ class Builder:
                         c = self.beats[k]
                         if c["template"] in ("viral_podcast", "kinetic_text", "big_number", "image_text") and not c.get("cine_tease"):
                             first = split_sentences(c["say"].replace("(pause)", ""))[0]
-                            c["cine_tease"] = " ".join(first.split()[:5]).rstrip(",.;:")
+                            c["cine_tease"] = fit_text(first, "tease")
                             c["cine_tease_pos"] = "top-right-low"
                             c.setdefault("retention", "re-hook")
                             changed = True
@@ -1103,18 +1330,37 @@ def import_package(pkg: Path, slug: str, videos: Path, look_name: Optional[str],
     narr = [strip_md(clean_note(x)[0]) if "Source" in x else strip_md(x) for x in narr]
     srcs = slide_sources_from_script(script, len(slides)) or [p[1] for p in note_parts]
     # images
-    imgs = sorted(p for p in pkg.glob("s*.png"))
+    # slide images in any format; one per stem (a .jpg already beside the .png wins)
+    by_stem: Dict[str, Path] = {}
+    for p in sorted(pkg.glob("s*")):
+        if p.is_file() and p.suffix.lower() in IMG_EXTS:
+            cur = by_stem.get(p.stem)
+            if cur is None or (p.suffix.lower() in (".jpg", ".jpeg") and cur.suffix.lower() not in (".jpg", ".jpeg")):
+                by_stem[p.stem] = p
+    imgs = [by_stem[k] for k in sorted(by_stem)]
     sizes = {}
     for p in imgs:
         with Image.open(p) as im:
-            sizes[p.name] = im.size
+            sizes[jpg_name(p.name)] = im.size
     meta = parse_meta(script, deck)
     look_name = look_name or list(LOOKS)[int(hashlib.md5(slug.encode()).hexdigest(), 16) % len(LOOKS)]
     look = LOOKS[look_name]
     bld = Builder(slug, deck, narr, srcs, look, sizes, related)
     beats = bld.build()
     # missing images referenced by the deck?
-    missing = sorted({b.get("photo") or b.get("image") for b in beats if (b.get("photo") or b.get("image")) and not (pkg / (b.get("photo") or b.get("image"))).exists()})
+    have = {jpg_name(p.name) for p in imgs}
+    refs = set()
+    for b in beats:
+        for k in ("photo", "image", "bg_image"):
+            if isinstance(b.get(k), str):
+                refs.add(b[k])
+        if isinstance(b.get("background"), dict) and b["background"].get("image"):
+            refs.add(b["background"]["image"])
+        for lst in ("panels", "cards", "videos"):
+            for it in b.get(lst) or []:
+                if isinstance(it, dict):
+                    refs.update(v for k, v in it.items() if k in ("photo", "image") and isinstance(v, str))
+    missing = sorted(r for r in refs if r not in have)
     if missing:
         raise SystemExit(f"deck references missing images: {missing}")
     # sources
@@ -1133,7 +1379,7 @@ def import_package(pkg: Path, slug: str, videos: Path, look_name: Optional[str],
         "title": meta["title"],
         "alternate_titles": meta["alternate_titles"],
         "ab_test": {"A": meta["title"], "B": meta["alternate_titles"][0] if meta["alternate_titles"] else None},
-        "thumbnail": {"file": "img/thumbnail.png", "text": meta["thumbnail_text"], "concept": meta["thumbnail_concept"]},
+        "thumbnail": {"file": "img/thumbnail.jpg", "text": meta["thumbnail_text"], "concept": meta["thumbnail_concept"]},
         "hook_15s": meta["hook"] or narr[0],
         "description": description,
         "chapters": [f"{t} {lab}" for t, lab in chap_times],
@@ -1165,10 +1411,10 @@ def import_package(pkg: Path, slug: str, videos: Path, look_name: Optional[str],
     prompts = []
     for s in slides:
         if s.get("image") and s.get("image_prompt"):
-            prompts.append((Path(s["image"]).name, s["image_prompt"]))
+            prompts.append((jpg_name(s["image"]), s["image_prompt"]))
         for it in s.get("items") or []:
             if isinstance(it, dict) and it.get("image") and it.get("image_prompt"):
-                prompts.append((Path(it["image"]).name, it["image_prompt"]))
+                prompts.append((jpg_name(it["image"]), it["image_prompt"]))
     titles = [meta["title"]] + meta["alternate_titles"]
     pkg_md = "\n".join([
         f"# {meta['title']} — English Convey package (imported from {pkg.name}/)", "",
@@ -1178,7 +1424,7 @@ def import_package(pkg: Path, slug: str, videos: Path, look_name: Optional[str],
         "## 4. VIDEO.YAML", "```yaml", yml.rstrip(), "```", "",
         "## 4b. RETENTION MAP", "```retention", retention_map(beats), "```", "",
         "## 5. IMAGES", "```images", *[f"img/{f} | {p}" for f, p in prompts], "```", "",
-        "## 6. THUMBNAIL", f"- CONCEPT: {meta['thumbnail_concept']}", f"- TEXT: {meta['thumbnail_text']}", f"- FILE: img/thumbnail.png (1280×720, final)",
+        "## 6. THUMBNAIL", f"- CONCEPT: {meta['thumbnail_concept']}", f"- TEXT: {meta['thumbnail_text']}", f"- FILE: img/thumbnail.jpg (1280×720, final)",
         "```thumbnail", meta["thumbnail_concept"] or meta["thumbnail_note"], "```", "",
         "## 7. DESCRIPTION", description, "",
         "## 8. TAGS", ", ".join(meta["tags"]), "",
@@ -1196,10 +1442,13 @@ def import_package(pkg: Path, slug: str, videos: Path, look_name: Optional[str],
     # assets
     (pdir / "img").mkdir(exist_ok=True)
     for p in imgs:
-        shutil.copy2(p, pdir / "img" / p.name)
-    if (pkg / "thumbnail.png").is_file():
-        shutil.copy2(pkg / "thumbnail.png", pdir / "img" / "thumbnail.png")
-        shutil.copy2(pkg / "thumbnail.png", pdir / "thumbnail.png")
+        save_jpg(p, pdir / "img" / jpg_name(p.name))
+    thumb = next((p for p in sorted(pkg.glob("thumbnail.*")) if p.suffix.lower() in IMG_EXTS), None)
+    if thumb:
+        save_jpg(thumb, pdir / "img" / "thumbnail.jpg")
+        shutil.copy2(pdir / "img" / "thumbnail.jpg", pdir / "thumbnail.jpg")
+    for stale in list((pdir / "img").glob("*.png")) + ([pdir / "thumbnail.png"] if (pdir / "thumbnail.png").exists() else []):
+        stale.unlink()   # PNG copies from older imports (gitignored, never referenced)
     src_dir = pdir / "source"
     src_dir.mkdir(exist_ok=True)
     for p in list(pkg.glob("*.pptx")) + ([script_path] if script_path else []) + ([nf] if narr_src and narr_src.startswith("override") else []):
@@ -1219,7 +1468,7 @@ def import_package(pkg: Path, slug: str, videos: Path, look_name: Optional[str],
 
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("package", help="Deck package folder (deck.json + script .md + thumbnail.png + s*.png)")
+    ap.add_argument("package", help="Deck package folder (deck.json + script .md + thumbnail + s* slide images, any format)")
     ap.add_argument("--slug", required=True, help="Project folder name under videos/")
     ap.add_argument("--videos", default=str(STUDIO / "videos"), help="Projects folder (default khordegir-studio/videos)")
     ap.add_argument("--look", choices=sorted(LOOKS), default=None, help="Visual look (default: picked from the slug)")

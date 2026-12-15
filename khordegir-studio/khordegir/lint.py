@@ -34,7 +34,7 @@ CINE_TRANSITIONS = frozenset({"none", "cut", "match", "whip", "zoom", "mask", "l
 
 VALID_LAYOUTS = frozenset({"SLIDE", "SCAM", "CAM"})
 IMAGE_KEYS = frozenset({"image", "src", "bg_image", "icon_image", "logo", "photo"})
-IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".avif")
+from .imageref import IMAGE_EXTS  # noqa: E402  (any picture format)
 
 TITLE_KEYS = frozenset({"title", "a_title", "b_title", "article_title", "eyebrow", "heading"})
 BODY_KEYS = frozenset({
@@ -186,7 +186,9 @@ def _find_image(val: str, search_dirs: list[Path], pkg_root: Path) -> bool:
     for base in search_dirs:
         if (base / s).is_file() or (base / p.name).is_file():
             return True
-    return False
+    # tolerant: other letter case / other extension (photo.png on disk as photo.jpg), as the stage resolves it
+    from .imageref import find_image
+    return find_image(re.sub(r"^/?assets/", "", s), list(search_dirs) + [pkg_root / "assets"]) is not None
 
 
 def _collect_image_refs(
@@ -445,4 +447,40 @@ def lint_video(video_dir: str | Path, pkg_root: Path | None = None) -> list[tupl
     if doc.get("style"):
         from .catalog import lint_style
         issues.extend(lint_style(doc))
+    issues.extend(fit_issues(vdir, yaml_path))
     return issues
+
+
+# ---------------------------------------------------------------- auto-fit (measured on the stage)
+FIT_WARN_SCALE = 0.75   # text the stage had to shrink below 75 % of its template size reads as a too-long field
+
+
+def fit_issues(vdir: Path, yaml_path: Path) -> list[tuple[int, str, str]]:
+    """Issues from <project>/out/fit_report.json (written by `khordegir stills` and `khordegir lint --fit`):
+    WARN when the stage's auto-fit shrank a text a lot or had to cut it with an ellipsis, INFO for wraps/moves.
+    A report older than video.yaml is ignored (re-run `khordegir lint --fit` or `khordegir stills`)."""
+    import json as _json
+    rp = vdir / "out" / "fit_report.json"
+    if not rp.is_file():
+        return []
+    try:
+        data = _json.loads(rp.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    if float(data.get("yaml_mtime") or 0) + 0.5 < yaml_path.stat().st_mtime:
+        return [(0, "INFO", "auto-fit report is older than video.yaml — run `python3 -m khordegir lint --fit .` to re-measure")]
+    out: list[tuple[int, str, str]] = []
+    for row in data.get("slides") or []:
+        n = int(row.get("slide") or 0)
+        for f in row.get("fit") or []:
+            txt = str(f.get("text") or "")[:48]
+            sc = float(f.get("scale") or 1)
+            if f.get("ellipsized"):
+                out.append((n, "WARN", f"text too long for its box, cut with '…' on screen: \"{txt}\" — shorten the field"))
+            elif sc < FIT_WARN_SCALE:
+                out.append((n, "WARN", f"auto-fit shrank text to {round(sc * 100)}% to keep it on screen: \"{txt}\" — shorten the field"))
+            elif f.get("wrapped") or sc < 0.98:
+                out.append((n, "INFO", f"auto-fit {'wrapped' if f.get('wrapped') else 'shrank'} text ({round(sc * 100)}%): \"{txt}\""))
+            elif f.get("moved"):
+                out.append((n, "INFO", f"auto-fit moved text inside the safe area: \"{txt}\""))
+    return out

@@ -443,15 +443,15 @@
   "Last beat: end_screen."
  ],
  "lock": {
-  "stage/cine.js": "cf2dbfaed3908c9e",
-  "stage/core.js": "2222317d5e3a7ea7",
+  "stage/cine.js": "f0b86f843cde7363",
+  "stage/core.js": "ee4ff0c8aa3a4f65",
   "stage/template-lib.js": "be2303a1c7914166",
   "stage/fx.js": "88a6aca5805e1d46",
   "stage/sfx.js": "61a782405fd81c3b",
   "stage/motion-tokens.js": "d7716f13b3f4c81f",
   "stage/charts.js": "acfc25495045e56a",
   "stage/stage.css": "8dc2700a132eae92",
-  "stage/stage.html": "9560e9e44327275b",
+  "stage/stage.html": "beba524ba12e6c00",
   "themes/english-convey.js": "dee3650d840e868e",
   "templates/asch_lines/template.js": "5a76bec26656a933",
   "templates/bad_vs_good/template.js": "071797fb89595c4f",

@@ -12,6 +12,7 @@ import {
   listThemeNames,
   loadTemplateRegistry,
 } from "./lib/project.js";
+import { browserReady, findImage } from "./lib/imageResolve.js";
 import {
   buildProjectExportBundle,
   generateBaseProjectTemplate,
@@ -1179,10 +1180,13 @@ app.post(
     }
 
     atomicWriteBytes(target, body);
+    // formats a browser cannot draw (tiff, heic …) are converted to jpg on upload
+    const ready = browserReady(target);
+    const outName = path.basename(ready);
     res.status(201).json({
       ok: true,
-      filename: safeName,
-      url: `/projects/${encodeURIComponent(path.basename(projDir))}/img/${encodeURIComponent(safeName)}`,
+      filename: outName,
+      url: `/projects/${encodeURIComponent(path.basename(projDir))}/img/${encodeURIComponent(outName)}`,
       size: body.length,
     });
   }
@@ -1201,10 +1205,13 @@ app.get("/projects/:name/img/*", (req, res) => {
   if (!target) {
     return res.status(403).json({ error: "Path traversal blocked" });
   }
-  if (!fs.existsSync(target) || !fs.statSync(target).isFile()) {
+  // tolerant: other letter case / other extension; tiff/heic/… are served as their converted jpg
+  let file = fs.existsSync(target) && fs.statSync(target).isFile() ? target : findImage(relParts.join("/"), [imgDir]);
+  if (file && !safeResolveInside(imgDir, [path.relative(imgDir, file)])) file = null;
+  if (!file) {
     return res.status(404).json({ error: "Image not found" });
   }
-  res.sendFile(target);
+  res.sendFile(browserReady(file));
 });
 
 /* ---------------------------------------------------------------- Studio Recording, Punch-In & Stitch Export API */

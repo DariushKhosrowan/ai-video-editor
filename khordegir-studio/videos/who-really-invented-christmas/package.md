@@ -210,7 +210,7 @@ slides:
 - template: title_card
   eyebrow: A history in plain English
   title: Who Invented *Christmas*?
-  subtitle: Not the Romans. Not Coca-Cola. Not any one person.
+  subtitle: Not the Romans. Not Coca-Cola. Not any one person
   image: s02-built.jpg
   align: center
   retention: payoff-promise
@@ -241,7 +241,7 @@ slides:
   number: '1700'
   color: accent
   eyebrow: BUILT OVER 1,700 YEARS
-  caption: A bishop, a poet, a *cartoonist*, a prince and one very busy man
+  caption: Built over *1,700* years
   image: s02-built.jpg
   motion: zoom-out
   preset: halo-pulse
@@ -307,7 +307,7 @@ slides:
   prefix: PART
   number: '1'
   title: The date nobody *recorded*
-  subtitle: The Bible gives no day for the birth of Jesus. Not even a season.
+  subtitle: The Bible gives no day for the birth of Jesus
   sfx:
   - type: whoosh-silk
     t: 0
@@ -320,7 +320,7 @@ slides:
   source: Andrew McGowan, 'How December 25 Became Christmas', Biblical Archaeology Society
 - template: kinetic_text
   eyebrow: PART 1
-  text: The Bible gives no day for the *birth* of
+  text: The Bible gives no day for the birth of *Jesus*
   align: center
   bg_image: s04-scroll.jpg
   say: And for the first two centuries, Christians don't seem to have celebrated his birthday at all.
@@ -330,7 +330,7 @@ slides:
   source: Andrew McGowan, 'How December 25 Became Christmas', Biblical Archaeology Society
 - template: kinetic_text
   eyebrow: PART 1
-  text: The Bible gives no day for the *birth* of
+  text: One early writer, *Origen*
   align: center
   bg_image: s04-scroll.jpg
   say: One early writer, Origen, even mocked birthday parties as a pagan habit.
@@ -364,7 +364,7 @@ slides:
   number: '25'
   color: accent
   eyebrow: THE FUNERAL LIST
-  caption: A Roman almanac of *354* lists martyrs by burial date. First…
+  caption: The *funeral* list
   image: s04-scroll.jpg
   motion: zoom-out
   preset: halo-pulse
@@ -376,7 +376,7 @@ slides:
   act: 2
   chapter_title: PART 1 · THE DATE NOBODY RECORDED
   source: McGowan (BAS); Nothaft, 'The Origins of the Christmas Date'.
-  cine_tease: So where does December 25 first appear?
+  cine_tease: So where does December 25 first
   cine_tease_pos: bottom-right
   retention: re-hook
 - template: viral_podcast
@@ -460,7 +460,7 @@ slides:
   number: '17'
   color: accent
   eyebrow: ROME'S WINTER PARTY
-  caption: Saturnalia began on *17* December and grew to seven days of…
+  caption: Rome's *winter* party
   image: s05-saturnalia.jpg
   motion: zoom-out
   preset: halo-pulse
@@ -511,9 +511,9 @@ slides:
   title: Two *theories*
   cards:
   - label: The sun theory
-    text: Christians copied a pagan feast of Sol Invictus. No ancient Christian says so. The claim first appears in a…
+    text: Christians copied a pagan feast of Sol Invictus
   - label: The calculation theory
-    text: Jesus was believed to die on 25 March and be conceived that day too. Add nine months and you reach 25…
+    text: Jesus was believed to die on 25 March and be conceived that day too
   preset: spotlight-cards
   image: s05-saturnalia.jpg
   say: It's a neat story. But scholars of Roman sun worship point out there's no evidence Aurelian's festival was on December 25 at all.
@@ -543,7 +543,6 @@ slides:
   source: McGowan (BAS); Hijmans, 'Temples and Priests of Sol in the City of Rome', Mouseion 2010.
 - template: viral_podcast
   photo: s05-saturnalia.jpg
-  visual_look: pure-cinema
   font_style: editorial-essay
   motion: static
   shot:
@@ -555,15 +554,14 @@ slides:
       x: 43
       y: 47
       z: 1.0
-  cine_transition: whip
   say: The idea that Christians deliberately copied a pagan date doesn't appear in writing until a margin note in the 12th century.
   duration: 8.9
   act: 2
   chapter_title: PART 1 · THE DATE NOBODY RECORDED
   source: McGowan (BAS); Hijmans, 'Temples and Priests of Sol in the City of Rome', Mouseion 2010.
+  continues: true
 - template: viral_podcast
   photo: s05-saturnalia.jpg
-  visual_look: warm-essay
   font_style: editorial-essay
   motion: static
   shot:
@@ -575,15 +573,14 @@ slides:
       x: 57
       y: 56
       z: 2.2
-  cine_transition: leak
   say: 'The older explanation: some early Christians believed Jesus died on March 25, and that a great prophet''s life began and ended on the same date of the year.'
   duration: 11.7
   act: 2
   chapter_title: PART 1 · THE DATE NOBODY RECORDED
   source: McGowan (BAS); Hijmans, 'Temples and Priests of Sol in the City of Rome', Mouseion 2010.
+  continues: true
 - template: viral_podcast
   photo: s05-saturnalia.jpg
-  visual_look: warm-essay
   font_style: editorial-essay
   motion: static
   shot:
@@ -595,17 +592,17 @@ slides:
       x: 55
       y: 54
       z: 1.9
-  cine_transition: match
   say: Add nine months and you get December 25. Around 400, Augustine writes exactly this.
   duration: 6.1
   act: 2
   chapter_title: PART 1 · THE DATE NOBODY RECORDED
   source: McGowan (BAS); Hijmans, 'Temples and Priests of Sol in the City of Rome', Mouseion 2010.
+  continues: true
 - template: kinetic_text
   eyebrow: THE DATE NOBODY RECORDED
-  text: The date was *probably* not stolen. Some of the
+  text: The date was *probably* not stolen
   align: center
-  subtext: Historians still disagree. Both ideas may hold a piece of the truth
+  subtext: Historians still disagree
   bg_image: s05-saturnalia.jpg
   cine_transition: carry
   cine_letterbox: true
@@ -637,7 +634,6 @@ slides:
   chapter_title: PART 1 · THE DATE NOBODY RECORDED
 - template: viral_podcast
   photo: s05-saturnalia.jpg
-  visual_look: warm-essay
   font_style: editorial-essay
   motion: static
   shot:
@@ -649,7 +645,6 @@ slides:
       x: 36
       y: 63
       z: 2.15
-  cine_transition: whip
   say: 'The fair summary: the date probably wasn''t stolen. Some of the decorations may well have been borrowed.'
   duration: 7.3
   act: 2
@@ -657,13 +652,14 @@ slides:
   cine_tease: Some of the decorations may well
   cine_tease_pos: top-right-low
   retention: open-loop
+  continues: true
 - template: chapter_map
   mode: enter
   current: 3
   prefix: PART
   number: '2'
   title: From saint to *Santa*
-  subtitle: The man in the red suit starts as a real bishop. Probably.
+  subtitle: The man in the red suit starts as a real bishop
   sfx:
   - type: whoosh-silk
     t: 0
@@ -742,13 +738,13 @@ slides:
   preset: trio-cascade
   cards:
   - label: The problem
-    text: A poor father cannot pay dowries for his three daughters.
+    text: A poor father cannot pay dowries for his three daughters
     image: s10-stocking.jpg
   - label: The secret
-    text: Nicholas throws bags of gold through the window at night.
+    text: Nicholas throws bags of gold through the window at night
     image: s10-stocking.jpg
   - label: The legend
-    text: The gold lands in stockings drying by the fire.
+    text: The gold lands in stockings drying by the fire
     image: s10-stocking.jpg
   cine_transition: carry
   say: The father couldn't pay their dowries, and without dowries the girls faced a terrible future.
@@ -791,7 +787,7 @@ slides:
   act: 3
   chapter_title: PART 2 · FROM SAINT TO SANTA
   source: Britannica; St. Nicholas Center
-  cine_tease: In later versions the gold
+  cine_tease: In later versions the gold lands
   cine_tease_pos: top-right-low
   retention: re-hook
 - template: viral_podcast
@@ -814,13 +810,13 @@ slides:
   eyebrow: Recap
   title: '*Becoming* Santa Claus'
   items:
-  - text: 1600s · Dutch settlers bring *Sinterklaas* to New…
+  - text: 1600s · Dutch settlers bring *Sinterklaas*
     tone: todo
     at: Reformation
-  - text: 1823 · A Troy *newspaper* prints the poem with no…
+  - text: 1823 · A Troy *newspaper* prints the poem
     tone: todo
     at: But
-  - text: 1844 · *Clement* Clarke Moore claims the poem
+  - text: 1844 · *Clement* Clarke Moore claims
     tone: todo
   - text: 1863 · *Thomas* Nast draws his first Santa
     tone: todo
@@ -894,7 +890,7 @@ slides:
   eyebrow: From saint to Santa
   label: The night before *Christmas*
   label_side: left
-  caption: Troy Sentinel, *23* December 1823. Sleigh, eight reindeer, chimney, stockings
+  caption: Troy Sentinel, *23* December 1823
   at: Christmas'
   caption_at: Christmas'
   say: You know it as 'Twas the night before Christmas'.
@@ -1003,7 +999,7 @@ slides:
   number: '3'
   color: accent
   eyebrow: SANTA GOES TO WAR
-  caption: Harper's Weekly, *3* January 1863. Santa in stars and stripes…
+  caption: '*Santa* goes to war'
   image: s13-camp.jpg
   motion: zoom-out
   preset: halo-pulse
@@ -1090,11 +1086,11 @@ slides:
   title: The *Coca-Cola* myth
   cards:
   - label: '1906'
-    text: Red suit already — Red-suited Santas with white beards appear in illustrations
+    text: Red suit already — Red-suited Santas with white beards appear
   - label: '1927'
-    text: A standard Santa — The New York Times describes red garments and white whiskers
+    text: A standard Santa — The New York Times describes red garments and white
   - label: '1931'
-    text: First Coke Santa — Haddon Sundblom's ads borrow a Santa who already existed
+    text: First Coke Santa — Haddon Sundblom's ads borrow a Santa who already
   preset: spotlight-cards
   image: s13-camp.jpg
   say: You've probably heard Coca-Cola dressed Santa in red to match its brand. It didn't. (pause)
@@ -1111,7 +1107,7 @@ slides:
   sfx:
   - type: sparkle-magic
     word: '1906'
-  detail: Red-suited Santas with white beards appear in illustrations
+  detail: ''
   image: s13-camp.jpg
   say: Coca-Cola's famous Santa ads, painted by Haddon Sundblom, began in 1931. But red-suited, white-bearded Santas with big black belts were already common in illustrations from 1906, 1908 and 1925.
   duration: 12.1
@@ -1144,7 +1140,6 @@ slides:
     hold: 0.6
 - template: viral_podcast
   photo: s13-camp.jpg
-  visual_look: warm-essay
   font_style: editorial-essay
   motion: static
   shot:
@@ -1156,22 +1151,21 @@ slides:
       x: 51
       y: 58
       z: 1.31
-  cine_transition: carry
   say: 'Verdict: Coca-Cola didn''t invent Santa''s look. It borrowed one that already existed and made him extremely famous.'
   duration: 7.3
   act: 3
   chapter_title: PART 2 · FROM SAINT TO SANTA
   source: Snopes (rated False)
-  cine_tease: It borrowed one that already existed
+  cine_tease: It borrowed one that already
   cine_tease_pos: top-right-low
   retention: open-loop
+  continues: true
 - template: chapter_map
   mode: enter
   current: 4
   prefix: PART
   number: '3'
   title: Trees and *cards*
-  subtitle: Two Victorian ideas that went viral long before the internet.
   sfx:
   - type: whoosh-silk
     t: 0
@@ -1207,7 +1201,7 @@ slides:
   number: '1700'
   color: accent
   eyebrow: THE ROYAL TREE
-  caption: '*1848*: a picture of the royal family''s tree at Windsor made the…'
+  caption: The *royal* tree
   image: s16-tree.jpg
   motion: zoom-out
   preset: halo-pulse
@@ -1297,7 +1291,7 @@ slides:
   eyebrow: Trees and cards
   label: Too much *post*
   label_side: right
-  caption: '*1843*: Henry Cole is too busy to answer letters. He prints about a thousand cards…'
+  caption: '*1843*: Henry Cole is too busy to answer letters'
   at: John
   caption_at: John
   say: So he asked an artist friend, John Callcott Horsley, to design a card he could print and send instead.
@@ -1375,7 +1369,6 @@ slides:
   chapter_title: PART 3 · TREES AND CARDS
 - template: viral_podcast
   photo: s17-card.jpg
-  visual_look: pure-cinema
   font_style: editorial-essay
   motion: static
   shot:
@@ -1387,14 +1380,13 @@ slides:
       x: 45
       y: 45
       z: 1.27
-  cine_transition: carry
   say: A poem gave us the sleigh. A cartoonist gave us the shape. A German prince gave us the tree.
   duration: 8.1
   act: 4
   chapter_title: PART 3 · TREES AND CARDS
+  continues: true
 - template: viral_podcast
   photo: s17-card.jpg
-  visual_look: warm-essay
   font_style: editorial-essay
   motion: static
   shot:
@@ -1406,14 +1398,13 @@ slides:
       x: 44
       y: 59
       z: 1.22
-  cine_transition: dim
   say: And a man with too much post gave us the card. Traditions aren't handed down complete. (pause)
   duration: 8.1
   act: 4
   chapter_title: PART 3 · TREES AND CARDS
+  continues: true
 - template: viral_podcast
   photo: s17-card.jpg
-  visual_look: warm-essay
   font_style: editorial-essay
   motion: static
   shot:
@@ -1425,11 +1416,11 @@ slides:
       x: 51
       y: 39
       z: 1.27
-  cine_transition: whip
   say: People build them, borrow them, fix them, and pass them on. And this year, you're one of the people building it.
   duration: 8.9
   act: 4
   chapter_title: PART 3 · TREES AND CARDS
+  continues: true
 - template: chapter_map
   mode: complete
   caption: Everyone who kept *building* it
@@ -1442,7 +1433,7 @@ slides:
   chapter_title: PART 3 · TREES AND CARDS
 - template: end_screen
   eyebrow: So who invented Christmas?
-  question: 'And tell me in the comments: which Christmas *tradition* do you want me to dig into next?'
+  question: Which Christmas *tradition* do you want me to dig into next?
   subscribe: Subscribe
   retention: comment-question
   sfx:
@@ -1460,16 +1451,16 @@ slides:
 ```retention
 0:00 · beat 1 · hook-consequence · Every December someone tells you Christmas
 0:08 · beat 2 · payoff-promise · Who Invented Christmas?
-1:23 · beat 12 · re-hook · So where does December 25 first appear?
+1:23 · beat 12 · re-hook · So where does December 25 first
 3:12 · beat 25 · re-hook · So which is right?
 3:32 · beat 27 · open-loop · Some of the decorations may well
-4:20 · beat 34 · re-hook · In later versions the gold
+4:20 · beat 34 · re-hook · In later versions the gold lands
 5:40 · beat 44 · re-hook · So who made Santa big?
-6:58 · beat 53 · open-loop · It borrowed one that already existed
+6:58 · beat 53 · open-loop · It borrowed one that already
 7:22 · beat 57 · re-hook · But it went mainstream in 1848, when the Illustrat
 8:14 · beat 63 · re-hook · So, who invented Christmas?
 8:54 · beat 68 · payoff · Everyone who kept building it
-9:01 · beat 69 · comment-question · And tell me in the comments: which Christmas tradition do you want me 
+9:01 · beat 69 · comment-question · Which Christmas tradition do you want me to dig into next?
 ```
 
 ## 5. IMAGES
@@ -1528,7 +1519,7 @@ who invented christmas, origin of christmas, history of christmas, where did chr
 And tell me in the comments: which Christmas tradition do you want me to dig into next?
 
 ## 10. END SCREEN
-Last beat = end_screen: "And tell me in the comments: which Christmas tradition do you want me to dig into next?". Point to: the latest English Convey video (same channel, same plain-English history format).
+Last beat = end_screen: "Which Christmas tradition do you want me to dig into next?". Point to: the latest English Convey video (same channel, same plain-English history format).
 
 ## 11. SHORTS
 - beats 1–2 (~18 s) · 9:16 caption: "WHO INVENTED CHRISTMAS?" · title: Who Invented Christmas?

@@ -154,7 +154,7 @@ slides:
   visual_look: vibrant-hook
   font_style: viral-sans
   motion: static
-  text: In *1087*, one of the most
+  text: At his *funeral*
   text_position: upper-side
   shot:
     from:
@@ -197,7 +197,7 @@ slides:
   chapter_title: ONLY ONE BONE LEFT
   source: Illustration (AI-generated)
 - template: title_card
-  eyebrow: English Convey · History in plain English
+  eyebrow: English Convey
   title: Only One Bone *Left*
   subtitle: The king whose body burst at his own funeral
   image: s02-conqueror.jpg
@@ -238,7 +238,6 @@ slides:
   eyebrow: The hook
   label: The *Conqueror*
   label_side: right
-  caption: '*1066*: a French duke invades England and makes himself king'
   at: English
   caption_at: English
   say: He's a big reason English has so many French words. A writer of his own time called him the glory of all Europe.
@@ -323,7 +322,7 @@ slides:
   number: '1000'
   color: danger
   eyebrow: THE NEWS
-  caption: 'March *2027*: his tomb in Caen will be opened. So will his…'
+  caption: The *news*
   image: s03-abbey.jpg
   motion: zoom-out
   preset: slam-count
@@ -380,7 +379,6 @@ slides:
   prefix: PART
   number: '1'
   title: The worst *funeral* ever
-  subtitle: Summer 1087. The king falls ill after burning a French town.
   sfx:
   - type: whoosh-silk
     t: 0
@@ -423,7 +421,7 @@ slides:
   eyebrow: The worst funeral ever
   label: '*Mantes* burns'
   label_side: right
-  caption: Heat and *exhaustion* or a blow from his saddle. Accounts differ
+  caption: Heat and *exhaustion* or a blow from his saddle
   at: Orderic
   caption_at: Orderic
   say: Something happened to him there. One version, from the monk Orderic Vitalis, says the heat of the burning town and sheer exhaustion made him ill.
@@ -503,7 +501,6 @@ slides:
   eyebrow: The worst funeral ever
   label: '*Everyone* ran'
   label_side: left
-  caption: Servants *stripped* the room and left the body on the floor
   at: Orderic
   caption_at: Orderic
   say: 'According to Orderic, the servants who stayed grabbed whatever they could carry: weapons, cups, clothes, bedding.'
@@ -530,7 +527,7 @@ slides:
   act: 2
   chapter_title: PART 1 · THE WORST FUNERAL EVER
   source: 1066.co.nz; penelope.uchicago.edu
-  cine_tease: They left the king's body
+  cine_tease: They left the king's body almost
   cine_tease_pos: top-right-low
   retention: re-hook
 - template: lower_third
@@ -573,13 +570,13 @@ slides:
   preset: trio-cascade
   cards:
   - label: Fire
-    text: A blaze in town sent most mourners running.
+    text: A blaze in town sent most mourners running
     image: s07-funeral.jpg
   - label: A claim
-    text: A local man said the grave sat on his father's stolen land.
+    text: A local man said the grave sat on his father's stolen land
     image: s07-funeral.jpg
   - label: The coffin
-    text: Too short for the body. They forced it in.
+    text: Too short for the body. They forced it in
     image: s07-funeral.jpg
   cine_transition: whip
   say: Almost everyone ran off to fight it, so only the monks were left to carry the king into church.
@@ -669,7 +666,7 @@ slides:
   - type: paper-slide
     t: 0
     label: page slides in
-  role: monk and chronicler, writing decades later (Forester translation, 1854)
+  role: monk and chronicler, writing decades later
   image: s07-funeral.jpg
   say: 'Here is how Orderic describes it, in an old English translation: ''the bowels burst, and an intolerable stench affected the by-standers and the rest of the crowd.'
   duration: 11.3
@@ -698,7 +695,6 @@ slides:
   source: 1066.co.nz; penelope.uchicago.edu
 - template: viral_podcast
   photo: s07-funeral.jpg
-  visual_look: noir-doc
   font_style: viral-sans
   motion: static
   shot:
@@ -710,15 +706,14 @@ slides:
       x: 70
       y: 40
       z: 2.15
-  cine_transition: cut
   say: Now, a fair warning. Orderic wrote this decades later, and he wanted to teach a lesson about pride.
   duration: 7.7
   act: 2
   chapter_title: PART 1 · THE WORST FUNERAL EVER
   source: 1066.co.nz; penelope.uchicago.edu
+  continues: true
 - template: viral_podcast
   photo: s07-funeral.jpg
-  visual_look: warm-essay
   font_style: viral-sans
   motion: static
   shot:
@@ -730,15 +725,14 @@ slides:
       x: 58
       y: 53
       z: 1.25
-  cine_transition: burn
   say: Today the story is often told as the king who 'exploded'.
   duration: 4.9
   act: 2
   chapter_title: PART 1 · THE WORST FUNERAL EVER
   source: 1066.co.nz; penelope.uchicago.edu
+  continues: true
 - template: viral_podcast
   photo: s07-funeral.jpg
-  visual_look: vibrant-hook
   font_style: viral-sans
   motion: static
   shot:
@@ -750,15 +744,14 @@ slides:
       x: 73
       y: 62
       z: 2.15
-  cine_transition: zoom
   say: What the monk actually describes is a swollen body splitting as it was forced into a box that was too small.
   duration: 8.9
   act: 2
   chapter_title: PART 1 · THE WORST FUNERAL EVER
   source: 1066.co.nz; penelope.uchicago.edu
+  continues: true
 - template: viral_podcast
   photo: s07-funeral.jpg
-  visual_look: noir-doc
   font_style: viral-sans
   motion: static
   shot:
@@ -770,7 +763,6 @@ slides:
       x: 43
       y: 48
       z: 1.25
-  cine_transition: whip
   say: Gross, yes. A bomb, no. But either way, one of the most powerful men alive got one of the worst send-offs in history.
   duration: 9.7
   act: 2
@@ -781,13 +773,13 @@ slides:
     text: WAIT.
     hold: 1.2
   retention: re-hook
+  continues: true
 - template: chapter_map
   mode: enter
   current: 3
   prefix: PART
   number: '2'
   title: Then they *lost* him
-  subtitle: Five centuries of break-ins turned a tomb into one bone.
   sfx:
   - type: whoosh-silk
     t: 0
@@ -824,7 +816,7 @@ slides:
   number: '1522'
   color: danger
   eyebrow: '1562'
-  caption: Soldiers broke in hoping for treasure. They *scattered* the bones
+  caption: '*1562*'
   image: s10-looting.jpg
   motion: zoom-out
   preset: slam-count
@@ -942,21 +934,12 @@ slides:
   act: 3
   chapter_title: PART 2 · THEN THEY LOST HIM
   source: hauts-lieux.com; en.wikipedia.org; penelope.uchicago.edu; theguardian.com
-- template: viral_podcast
-  photo: s06-abandoned.jpg
-  visual_look: warm-essay
-  font_style: viral-sans
-  motion: static
-  shot:
-    from:
-      x: 56
-      y: 78
-      z: 1.17
-    to:
-      x: 47
-      y: 40
-      z: 1.21
-  cine_transition: zoom
+- template: kinetic_text
+  eyebrow: THEN THEY LOST HIM
+  text: In *1793* William's tomb was destroyed again
+  align: center
+  bg_image: s06-abandoned.jpg
+  cine_transition: glitch
   say: In 1793 William's tomb was destroyed again, and one account says the bones were thrown into the local river.
   duration: 8.1
   act: 3
@@ -1006,22 +989,11 @@ slides:
   act: 3
   chapter_title: PART 2 · THEN THEY LOST HIM
   source: hauts-lieux.com; en.wikipedia.org; penelope.uchicago.edu; theguardian.com
-- template: viral_podcast
-  photo: s12-bone.jpg
-  visual_look: warm-essay
-  font_style: viral-sans
-  motion: static
-  text: Is it even *him*?
-  text_position: upper-side
-  shot:
-    from:
-      x: 46
-      y: 78
-      z: 1.16
-    to:
-      x: 55
-      y: 66
-      z: 1.29
+- template: kinetic_text
+  eyebrow: THEN THEY LOST HIM
+  text: And here's the twist most *coverage* skips
+  align: center
+  bg_image: s12-bone.jpg
   cine_transition: cut
   say: And here's the twist most coverage skips. We don't actually know that the bone is his.
   duration: 6.9
@@ -1039,13 +1011,13 @@ slides:
   preset: trio-cascade
   cards:
   - label: '1900'
-    text: A British reference book said the last bone was lost in 1793.
+    text: A British reference book said the last bone was lost in 1793
     image: s12-bone.jpg
   - label: 1980s
-    text: A French study called the femur consistent with William.
+    text: A French study called the femur consistent with William
     image: s12-bone.jpg
   - label: '2027'
-    text: Carbon dating and DNA will test it.
+    text: Carbon dating and DNA will test it
     image: s12-bone.jpg
   cine_transition: burn
   say: A famous British reference book from 1900 says the last bone was lost in 1793.
@@ -1089,7 +1061,7 @@ slides:
   act: 3
   chapter_title: PART 2 · THEN THEY LOST HIM
   source: en.wikisource.org; theguardian.com; france3-regions.franceinfo.fr
-  cine_tease: Charlier himself calls these 'presumed identities'
+  cine_tease: Charlier himself calls
   cine_tease_pos: top-right-low
   retention: open-loop
 - template: chapter_map
@@ -1098,7 +1070,6 @@ slides:
   prefix: PART
   number: '3'
   title: What one bone *reveals*
-  subtitle: New lab methods can read far more than a 1980s study could.
   sfx:
   - type: whoosh-silk
     t: 0
@@ -1115,7 +1086,7 @@ slides:
     text: Tombs opened — Over several days in two Caen abbeys
   - label: 6–9
     text: Months in the lab — Carbon dating, DNA and diet tests
-  - label: ~50%
+  - label: ≈50%
     text: Of Matilda survives — Her skull is missing
   preset: spotlight-cards
   image: s12-bone.jpg
@@ -1146,7 +1117,6 @@ slides:
   source: actu.orange.fr; lemonde.fr; france3-regions.franceinfo.fr
 - template: viral_podcast
   photo: s12-bone.jpg
-  visual_look: noir-doc
   font_style: viral-sans
   motion: static
   shot:
@@ -1158,15 +1128,14 @@ slides:
       x: 52
       y: 67
       z: 1.23
-  cine_transition: whip
   say: 'Then comes six to nine months in the lab: carbon dating to check the age, DNA tests, and chemical tests that show what someone ate.'
   duration: 10.5
   act: 4
   chapter_title: PART 3 · WHAT ONE BONE REVEALS
   source: actu.orange.fr; lemonde.fr; france3-regions.franceinfo.fr
+  continues: true
 - template: viral_podcast
   photo: s12-bone.jpg
-  visual_look: warm-essay
   font_style: viral-sans
   motion: static
   shot:
@@ -1178,7 +1147,6 @@ slides:
       x: 49
       y: 53
       z: 1.2
-  cine_transition: glitch
   say: Results are due before the end of 2027, along with a documentary.
   duration: 5.3
   act: 4
@@ -1188,16 +1156,17 @@ slides:
   - word: '2027'
     text: '2027'
     hold: 0.6
+  continues: true
 - template: montage
   eyebrow: Two tombs
   panels:
   - photo: s15-william.jpg
     kicker: William
-    text: Hair, skin and eye *colour*. Maybe the cause
+    text: Hair, skin and eye *colour*
     at: William
   - photo: s15-matilda.jpg
     kicker: Matilda
-    text: Half a *skeleton*. Her pelvis may reveal her
+    text: Half a *skeleton*
     at: maybe
   cine_transition: whip
   sfx:
@@ -1253,23 +1222,12 @@ slides:
   act: 4
   chapter_title: PART 3 · WHAT ONE BONE REVEALS
   source: theguardian.com; france3-regions.franceinfo.fr
-- template: viral_podcast
-  photo: s16-earth.jpg
-  visual_look: warm-essay
-  font_style: viral-sans
-  motion: static
-  text: Seven feet of *earth*
-  text_position: upper-side
-  shot:
-    from:
-      x: 48
-      y: 53
-      z: 1.6
-    to:
-      x: 49
-      y: 61
-      z: 1.9
-  cine_transition: zoom
+- template: kinetic_text
+  eyebrow: WHAT ONE BONE REVEALS
+  text: There's a line in an old English *chronicle*
+  align: center
+  bg_image: s16-earth.jpg
+  cine_transition: burn
   say: There's a line in an old English chronicle written after William died.
   duration: 5.3
   act: 4
@@ -1286,7 +1244,7 @@ slides:
   eyebrow: What one bone reveals
   label: Seven feet of *earth*
   label_side: right
-  caption: A *chronicle* said he ended with one strip of ground. Now not even that
+  caption: A *chronicle* said he ended with one strip of ground
   at: nothing
   caption_at: nothing
   say: It says the man who had been lord of so many lands ended up with nothing but a seven-foot strip of earth.
@@ -1352,13 +1310,13 @@ slides:
 
 ## 4b. RETENTION MAP
 ```retention
-0:00 · beat 1 · hook-consequence · In 1087, one of the most
+0:00 · beat 1 · hook-consequence · At his funeral
 0:15 · beat 3 · payoff-promise · Only One Bone Left
-2:37 · beat 20 · re-hook · They left the king's body
+2:37 · beat 20 · re-hook · They left the king's body almost
 3:33 · beat 25 · re-hook · He forbade them to bury
 4:38 · beat 33 · re-hook · Gross, yes. A bomb, no. But either way, one of the
-6:06 · beat 45 · re-hook · Is it even him?
-6:28 · beat 48 · open-loop · Charlier himself calls these 'presumed identities'
+6:06 · beat 45 · re-hook · And here's the twist most coverage skips
+6:28 · beat 48 · open-loop · Charlier himself calls
 8:14 · beat 61 · payoff · Should we dig up kings?
 8:21 · beat 62 · comment-question · Should we dig up kings and queens to learn about them, or should we le
 ```

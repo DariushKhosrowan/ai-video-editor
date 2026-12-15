@@ -115,6 +115,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_lint = sub.add_parser("lint", help="Check a video.yaml project (templates, fields, images, markup, layouts) before building")
     p_lint.add_argument("folder", help="Project directory containing video.yaml")
     p_lint.add_argument("--strict", action="store_true", help="Treat WARN as failure too")
+    p_lint.add_argument("--fit", action="store_true", help="Measure every slide on the stage first and warn where auto-fit had to shrink/cut text a lot")
 
     p_st = sub.add_parser("stills", help="Fast review: one settled PNG/JPEG per slide + contact-sheet.png + slides.pdf + layout QA report")
     p_st.add_argument("project", help="Project directory containing video.yaml")
@@ -363,6 +364,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 0
 
     if args.command == "lint":
+        if getattr(args, "fit", False):
+            from .stills import measure_fit
+            print(f"auto-fit report: {measure_fit(args.folder)}")
         issues = lint_video(args.folder)
         for n, lvl, msg in issues:
             print(format_issue(n, lvl, msg))

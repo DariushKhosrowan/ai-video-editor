@@ -273,7 +273,28 @@
   const TCUE = { whip: "whoosh-whip", zoom: "whoosh", mask: "swish", leak: "whoosh-silk", glitch: "glitch-zap", carry: "swoosh-reverse" };
 
   /* ---------------------------------------------------------- apply to a freshly built beat */
+  /* Safe area (frame px) for content under the camera over the whole beat: inside the letterbox bars and
+     pulled in so the push/track/dutch move never carries text past the frame edge. Used by Stage.fitText. */
+  C._cam = null;
+  C.safeRect = function (o) {
+    const W = o.W || 1920, H = o.H || 1080;
+    const lb = C._cam && C._cam.letterbox ? (o.letterbox || 118) : 0;
+    const L = o.insetX, R = W - o.insetX, T = o.insetY + lb, B = H - o.insetY - lb;
+    if (!C._cam) return lb ? { x0: L, y0: T, x1: R, y1: B } : null;
+    const { cam, dur, ph } = C._cam;
+    const cx = W / 2, cy = H / 2;
+    let x0 = L, y0 = T, x1 = R, y1 = B;
+    for (let i = 0; i <= 16; i += 1) {
+      const c = camAt(cam, (dur * i) / 16, dur, ph);
+      const rad = Math.abs(c.rot) * Math.PI / 180;
+      const ex = rad * cy, ey = rad * cx;
+      x0 = Math.max(x0, cx + (L + ex - cx - c.x) / c.sc); x1 = Math.min(x1, cx + (R - ex - cx - c.x) / c.sc);
+      y0 = Math.max(y0, cy + (T + ey - cy - c.y) / c.sc); y1 = Math.min(y1, cy + (B - ey - cy - c.y) / c.sc);
+    }
+    return { x0, y0, x1, y1 };
+  };
   C.apply = function (stage, content, slide, th, dur) {
+    C._cam = null;
     if (!C.isOn(slide)) { C.prevSlide = null; C.ghostNode = null; return null; }
     ensureDefs();
     const hooks0 = Array.isArray(S._seekHooks) ? S._seekHooks.length : 0; // template hooks (time-warpable)
@@ -451,6 +472,7 @@
       }
     }
     stage.appendChild(post);
+    C._cam = { cam, dur, ph, letterbox: Boolean(lbT) };
     const fxl = document.createElement("div"); fxl.className = "cine-fx"; stage.appendChild(fxl);
 
     // 6. transition setup

@@ -153,7 +153,7 @@ slides:
   visual_look: pure-cinema
   font_style: documentary-clean
   motion: static
-  text: For *189* years, experts stood inside
+  text: For *189* years
   text_position: lower
   shot:
     from:
@@ -228,7 +228,7 @@ slides:
   caption_at: field
 - template: lower_third
   tag: THE HOOK
-  name: Sahure. Today
+  name: Sahure
   role: A forgotten pyramid
   background:
     image: s02-pyramid.jpg
@@ -264,10 +264,10 @@ slides:
   eyebrow: The hook
   title: The king who *sailed*
   items:
-  - text: When · About *4,500* years ago. Reigned 12 or…
+  - text: When · About *4,500* years ago
     tone: todo
     at: the
-  - text: Known for · Ships, trade and walls of *painted…*
+  - text: Known for · Ships, trade and *walls*
     tone: todo
     at: already
   image: s03-ships.jpg
@@ -300,7 +300,7 @@ slides:
   number: '370'
   color: accent
   eyebrow: THE KING WHO SAILED
-  caption: Sahure sent the first known *expedition* to Punt and came home…
+  caption: The king who *sailed*
   image: s03-ships.jpg
   motion: zoom-out
   preset: kinetic-stat
@@ -313,7 +313,7 @@ slides:
   act: 1
   chapter_title: THE SECRET ROOM
   source: Met Museum 'Egypt in the Old Kingdom'; Wikipedia 'Sahure'; Wikipedia 'Pyramid of Sahure'; Czech Institute of…
-  cine_tease: Sahure's temple had about 370
+  cine_tease: Sahure's temple had about 370 metres
   cine_tease_pos: top-right-low
   retention: re-hook
 - template: viral_podcast
@@ -403,7 +403,6 @@ slides:
   prefix: PART
   number: '1'
   title: The first *explorer*
-  subtitle: 1837. A young engineer crawls into a collapsing pyramid.
   sfx:
   - type: whoosh-silk
     t: 0
@@ -455,7 +454,6 @@ slides:
   eyebrow: The first explorer
   label: Palm trunks and *falling* stone
   label_side: left
-  caption: Perring propped up loose blocks with palm trunks and *crawled* in
   at: Perring
   caption_at: Perring
   say: So Perring did something brave and slightly crazy.
@@ -546,13 +544,13 @@ slides:
   eyebrow: The first explorer
   title: What he *found*
   items:
-  - text: Black stone · Pieces of *basalt*. The stone of royal…
+  - text: Black stone · Pieces of *basalt*
     tone: todo
     at: that
-  - text: His verdict · This must be the *king's* tomb
+  - text: His verdict · This must be the *king's*
     tone: todo
     at: You're
-  - text: Two loose ends · A crooked far wall and a *blocked…*
+  - text: Two loose ends · A *crooked* far wall
     tone: todo
     at: You
   image: s06-basalt.jpg
@@ -706,7 +704,6 @@ slides:
   eyebrow: The first explorer
   label: The tunnel nobody *believed*
   label_side: left
-  caption: Later experts copied newer *pyramids* and dropped tunnel C from the map
   at: Perring
   caption_at: Perring
   say: 'He agreed with Perring: the middle room was the tomb. But he did something else too.'
@@ -836,7 +833,7 @@ slides:
   act: 2
   chapter_title: PART 1 · THE FIRST EXPLORER
   source: Khaled, JEA 2026; Al-Ahram Weekly 2023.
-  cine_tease: They stopped, because huge blocks were
+  cine_tease: They stopped, because huge blocks
   cine_tease_pos: top-right-low
   retention: open-loop
 - template: chapter_map
@@ -845,7 +842,6 @@ slides:
   prefix: PART
   number: '2'
   title: '*Behind* the wall'
-  subtitle: 2019. A new team starts by keeping the pyramid standing.
   sfx:
   - type: whoosh-silk
     t: 0
@@ -858,7 +854,7 @@ slides:
   source: Euronews; Ahram Online 11 Dec 2026.
 - template: kinetic_text
   eyebrow: PART 2
-  text: '*2019*. A new team starts by keeping the pyramid'
+  text: '*2019*. A new team starts by keeping the pyramid standing'
   align: start
   bg_image: s09-beam.jpg
   say: Their first job wasn't treasure hunting. It was stopping the pyramid from collapsing on the people inside it.
@@ -892,13 +888,13 @@ slides:
   eyebrow: Behind the wall
   title: They dug under a hanging *80* tonne stone
   items:
-  - text: Waiting room · The middle room was only an *antechamber*
+  - text: Waiting room · The *middle* room was only
     tone: todo
     at: room
-  - text: 'Tunnel C was real · *2023*: it led to eight storerooms'
+  - text: 'Tunnel C was real · *2023*: it led'
     tone: todo
     at: showed
-  - text: A hanging beam · About *9* m long and 80 tonnes. Held up…
+  - text: A hanging beam · About *9* m long
     tone: todo
     at: not
   image: s09-beam.jpg
@@ -930,7 +926,7 @@ slides:
 - template: big_number
   number: '2023'
   color: accent
-  eyebrow: THEY DUG UNDER A HANGING 80 TONNE STONE
+  eyebrow: BEHIND THE WALL
   caption: They dug under a hanging *80* tonne stone
   image: s09-beam.jpg
   motion: zoom-out
@@ -963,7 +959,7 @@ slides:
   act: 3
   chapter_title: PART 2 · BEHIND THE WALL
   source: Khaled, JEA 2026; Euronews; Al-Ahram Weekly 2023.
-  cine_tease: The man everyone had ignored
+  cine_tease: The man everyone
   cine_tease_pos: top-right-low
   retention: re-hook
 - template: viral_podcast
@@ -1068,7 +1064,7 @@ slides:
   eyebrow: Behind the wall
   label: The real *tomb*
   label_side: left
-  caption: Through a doorway in the west wall. Hidden for *4,500* years
+  caption: Through a *doorway* in the west wall
   at: surprisingly
   caption_at: surprisingly
   say: The far end had survived surprisingly well.
@@ -1133,7 +1129,6 @@ slides:
   source: Khaled, JEA 2026; Euronews.
 - template: viral_podcast
   photo: s10-chamber.jpg
-  visual_look: pure-cinema
   font_style: documentary-clean
   motion: static
   shot:
@@ -1145,15 +1140,14 @@ slides:
       x: 31
       y: 42
       z: 1.25
-  cine_transition: mask
   say: They found a square pit cut into the floor. It probably held a chest for the king's organs, which were removed and stored separately when a body was mummified.
   duration: 12.1
   act: 3
   chapter_title: PART 2 · BEHIND THE WALL
   source: Khaled, JEA 2026; Euronews.
+  continues: true
 - template: viral_podcast
   photo: s10-chamber.jpg
-  visual_look: noir-doc
   font_style: documentary-clean
   motion: static
   shot:
@@ -1165,7 +1159,6 @@ slides:
       x: 42
       y: 36
       z: 1.25
-  cine_transition: leak
   say: 'And they found the coffin. Two big pieces of black basalt: part of the main box, and part of the lid.'
   duration: 8.9
   act: 3
@@ -1174,13 +1167,14 @@ slides:
   cine_tease: Two big pieces of black basalt
   cine_tease_pos: top-right-low
   retention: open-loop
+  continues: true
 - template: chapter_map
   mode: enter
   current: 4
   prefix: PART
   number: '3'
   title: '*Someone* got here first'
-  subtitle: The tomb was not untouched. It was a crime scene.
+  subtitle: The tomb was not untouched. It was a crime scene
   sfx:
   - type: whoosh-silk
     t: 0
@@ -1259,22 +1253,11 @@ slides:
   act: 4
   chapter_title: PART 3 · SOMEONE GOT HERE FIRST
   source: Khaled, JEA 2026; Euronews.
-- template: viral_podcast
-  photo: s13-coffin.jpg
-  visual_look: noir-doc
-  font_style: documentary-clean
-  motion: static
-  text: '*Smashed* coffin'
-  text_position: lower
-  shot:
-    from:
-      x: 54
-      y: 36
-      z: 1.0
-    to:
-      x: 42
-      y: 43
-      z: 1.3
+- template: kinetic_text
+  eyebrow: SOMEONE GOT HERE FIRST
+  text: And right where the *coffin* once stood
+  align: start
+  bg_image: s13-coffin.jpg
   cine_transition: carry
   say: And right where the coffin once stood, there was a hole broken into the floor, with coffin pieces inside it.
   duration: 8.5
@@ -1286,8 +1269,6 @@ slides:
   visual_look: pure-cinema
   font_style: documentary-clean
   motion: static
-  text: Old *rope*
-  text_position: lower
   shot:
     from:
       x: 59
@@ -1308,8 +1289,6 @@ slides:
   visual_look: pure-cinema
   font_style: documentary-clean
   motion: static
-  text: A *hole*
-  text_position: lower
   shot:
     from:
       x: 54
@@ -1328,23 +1307,12 @@ slides:
   cine_tease: Who were they?
   cine_tease_pos: top-right-low
   retention: re-hook
-- template: viral_podcast
-  photo: s14-moved.jpg
-  visual_look: noir-doc
-  font_style: documentary-clean
-  motion: static
-  text: Why *everyone* was fooled
-  text_position: lower
-  shot:
-    from:
-      x: 53
-      y: 72
-      z: 1.3
-    to:
-      x: 50
-      y: 61
-      z: 1.26
-  cine_transition: dim
+- template: kinetic_text
+  eyebrow: SOMEONE GOT HERE FIRST
+  text: And here's the twist that solves our *189-year* mystery
+  align: start
+  bg_image: s14-moved.jpg
+  cine_transition: mask
   say: And here's the twist that solves our 189-year mystery.
   duration: 4.1
   act: 4
@@ -1354,7 +1322,7 @@ slides:
   number: '1837'
   color: accent
   eyebrow: WHY EVERYONE WAS FOOLED
-  caption: '*Robbers* broke the coffin. Pieces ended up in the room next door'
+  caption: Why *everyone* was fooled
   image: s14-moved.jpg
   motion: zoom-out
   preset: kinetic-stat
@@ -1406,17 +1374,17 @@ slides:
   eyebrow: Recap
   title: '*189* years in five steps'
   items:
-  - text: 1837 · *Perring* calls the middle room the tomb
+  - text: 1837 · *Perring* calls the middle room
     tone: todo
     at: '1837'
-  - text: 1907 · *Borchardt* agrees and drops tunnel C
+  - text: 1907 · *Borchardt* agrees and drops tunnel
     tone: todo
     at: the
-  - text: 2019 · New team starts saving the *pyramid*
+  - text: 2019 · New team *starts*
     tone: todo
-  - text: 2023 · Tunnel C leads to eight *storerooms*
+  - text: 2023 · *Tunnel* C leads to eight
     tone: todo
-  - text: 2026 · Study out *30* Nov. Egypt announces 11 Dec
+  - text: 2026 · Study out *30* Nov
     tone: todo
   sfx:
   - type: pop
@@ -1509,7 +1477,6 @@ slides:
   source: Euronews; Anadolu 11 Dec 2026.
 - template: viral_podcast
   photo: s14-moved.jpg
-  visual_look: pure-cinema
   font_style: documentary-clean
   motion: static
   shot:
@@ -1521,15 +1488,14 @@ slides:
       x: 46
       y: 56
       z: 1.34
-  cine_transition: dim
   say: 'The man who made the mistake also left the clue that fixed it: a crooked line on a drawing, and a little tunnel marked C.'
   duration: 10.5
   act: 4
   chapter_title: PART 3 · SOMEONE GOT HERE FIRST
   source: Euronews; Anadolu 11 Dec 2026.
+  continues: true
 - template: viral_podcast
   photo: s14-moved.jpg
-  visual_look: pure-cinema
   font_style: documentary-clean
   motion: static
   shot:
@@ -1541,12 +1507,12 @@ slides:
       x: 51
       y: 63
       z: 1.2
-  cine_transition: zoom
   say: It just took 189 years, steel props and a seven-metre wall for anyone to follow it.
   duration: 6.9
   act: 4
   chapter_title: PART 3 · SOMEONE GOT HERE FIRST
   source: Euronews; Anadolu 11 Dec 2026.
+  continues: true
 - template: chapter_map
   mode: complete
   caption: Clues can *travel*
@@ -1560,7 +1526,7 @@ slides:
   source: Euronews; Anadolu 11 Dec 2026.
 - template: end_screen
   eyebrow: The big idea
-  question: 'And tell me in the *comments*: who do you think robbed the king?'
+  question: Who do you think *robbed* the king?
   subscribe: Subscribe
   retention: comment-question
   sfx:
@@ -1577,19 +1543,19 @@ slides:
 
 ## 4b. RETENTION MAP
 ```retention
-0:00 · beat 1 · hook-consequence · For 189 years, experts stood inside
+0:00 · beat 1 · hook-consequence · For 189 years
 0:17 · beat 3 · payoff-promise · The Secret Room
-1:04 · beat 9 · re-hook · Sahure's temple had about 370
+1:04 · beat 9 · re-hook · Sahure's temple had about 370 metres
 2:46 · beat 22 · re-hook · What he found
 3:02 · beat 24 · re-hook · What would you conclude?
 3:14 · beat 26 · re-hook · But Perring wrote down two other things that would
-4:39 · beat 38 · open-loop · They stopped, because huge blocks were
-5:38 · beat 45 · re-hook · The man everyone had ignored
+4:39 · beat 38 · open-loop · They stopped, because huge blocks
+5:38 · beat 45 · re-hook · The man everyone
 7:06 · beat 56 · open-loop · Two big pieces of black basalt
 8:00 · beat 63 · re-hook · Who were they?
 9:01 · beat 71 · re-hook · So what's the big idea here?
 9:35 · beat 75 · payoff · Clues can travel
-9:45 · beat 76 · comment-question · And tell me in the comments: who do you think robbed the king?
+9:45 · beat 76 · comment-question · Who do you think robbed the king?
 ```
 
 ## 5. IMAGES
@@ -1645,7 +1611,7 @@ secret room pyramid, hidden chamber pyramid, pyramid discovery 2026, Sahure, pha
 And tell me in the comments: who do you think robbed the king?
 
 ## 10. END SCREEN
-Last beat = end_screen: "And tell me in the comments: who do you think robbed the king?". Point to: the latest English Convey video (same channel, same plain-English history format).
+Last beat = end_screen: "Who do you think robbed the king?". Point to: the latest English Convey video (same channel, same plain-English history format).
 
 ## 11. SHORTS
 - beats 1–3 (~22 s) · 9:16 caption: "THE SECRET ROOM" · title: The Secret Room

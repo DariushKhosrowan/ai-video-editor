@@ -52,7 +52,7 @@ youtube:
   thumbnail:
     file: img/thumbnail.jpg
     text: CHRISTMAS WAS ILLEGAL
-    concept: 'a glowing Christmas tree wrapped in heavy iron chains with a padlock, on a near-black background, with big white text on the left. File: `thumbnail.jpg` (1280×720).'
+    concept: 'a glowing Christmas tree wrapped in heavy iron chains with a padlock, on a near-black background, with big white text on the left. File: `thumbnail.png` (1280×720).'
   hook_15s: Imagine it is Christmas morning. You light a fire, you cook a big dinner, you stay home from work. And then there is a knock at the door, because what you just did is against the law. This really happened, in more than one country, and in a few places something like it still happens today.
   description: 'From Puritan England and colonial Boston to Stalin''s Soviet Union, Castro''s Cuba, North Korea and the 2015 bans in Brunei, Somalia and Tajikistan, this is the story of every government that tried to ban Christmas, and why none of them could make it stick.
 
@@ -231,7 +231,7 @@ slides:
   chapter_title: CHRISTMAS WAS ILLEGAL
   source: Illustration (AI-generated)
 - template: title_card
-  eyebrow: A history of the war on Christmas
+  eyebrow: English Convey
   title: '*Christmas* Was Illegal'
   subtitle: The countries that banned Christmas and why every ban failed
   image: s02-crime.jpg
@@ -249,7 +249,7 @@ slides:
 - template: chapter_map
   mode: overview
   eyebrow: The roadmap
-  caption: The countries that banned *Christmas* and why every ban failed
+  caption: The countries that banned *Christmas*
   reveal_words:
   - the
   - Colony
@@ -271,7 +271,6 @@ slides:
   eyebrow: The hook
   label: A crime called *Christmas*
   label_side: right
-  caption: Boston, *1659*. Skip work on December 25 and you pay five shillings
   at: observing
   caption_at: observing
   say: Anyone caught observing the day, by not working, by feasting, or 'any other way', had to pay five shillings.
@@ -341,7 +340,6 @@ slides:
   prefix: PART
   number: '1'
   title: England cancels *Christmas*
-  subtitle: A Puritan Parliament decided the feast was sinful and unbiblical.
   sfx:
   - type: whoosh-silk
     t: 0
@@ -354,7 +352,7 @@ slides:
   source: Oliver Cromwell Association, HistoryExtra
 - template: kinetic_text
   eyebrow: PART 1
-  text: A Puritan *Parliament* decided the feast was sinful and
+  text: A Puritan *Parliament* decided the feast was sinful
   align: start
   bg_image: s04-ordinance.jpg
   say: He supported it, but historians say the ban came from Parliament as a whole, not from Cromwell personally.
@@ -388,7 +386,7 @@ slides:
   number: '25'
   color: danger
   eyebrow: THE 1647 ORDINANCE
-  caption: '*Christmas*, Easter and Whitsun were no longer to be observed as…'
+  caption: The *1647* ordinance
   image: s04-ordinance.jpg
   motion: zoom-out
   preset: slam-count
@@ -455,7 +453,7 @@ slides:
   act: 2
   chapter_title: PART 1 · ENGLAND CANCELS CHRISTMAS
   source: History of Parliament, IALS
-  cine_tease: Then, in June 1647, it
+  cine_tease: Then, in June 1647
   cine_tease_pos: top-right-low
   retention: re-hook
 - template: viral_podcast
@@ -504,13 +502,13 @@ slides:
   eyebrow: England cancels Christmas
   title: The town that rioted for *Christmas*
   items:
-  - text: Canterbury · Crowds forced shops shut on *Christmas…*
+  - text: Canterbury · Crowds *forced* shops shut
     tone: todo
     at: who
   - text: Ipswich · Riots *reported* with one death
     tone: todo
     at: the
-  - text: Norwich · Unrest in *1648* ended in a deadly…
+  - text: Norwich · Unrest in *1648*
     tone: todo
     at: going
   image: s05-riot.jpg
@@ -558,7 +556,7 @@ slides:
 - template: big_number
   number: '1648'
   color: danger
-  eyebrow: THE TOWN THAT RIOTED FOR CHRISTMAS
+  eyebrow: ENGLAND CANCELS CHRISTMAS
   caption: The town that rioted for *Christmas*
   image: s05-riot.jpg
   motion: zoom-out
@@ -597,7 +595,7 @@ slides:
 - template: hook_title
   kicker: ENGLAND CANCELS CHRISTMAS
   title: Christmas came back with the king
-  accent_line: '1660: Charles II returns and the anti-Christmas laws are'
+  accent_line: And the ban mostly didn't work anyway
   cine_camera: push-in
   background:
     image: s05-riot.jpg
@@ -635,7 +633,6 @@ slides:
     hold: 0.6
 - template: viral_podcast
   photo: s05-riot.jpg
-  visual_look: warm-essay
   font_style: cinema-impact
   motion: static
   shot:
@@ -647,12 +644,12 @@ slides:
       x: 54
       y: 58
       z: 1.3
-  cine_transition: cut
   say: In 1660 the monarchy returned, King Charles the Second took the throne, and the anti-Christmas laws were swept away. The ban lasted about thirteen years.
   duration: 10.5
   act: 2
   chapter_title: PART 1 · ENGLAND CANCELS CHRISTMAS
   source: University of Portsmouth, HistoryExtra (link above)
+  continues: true
 - template: viral_podcast
   photo: s07-boston.jpg
   visual_look: noir-doc
@@ -690,7 +687,7 @@ slides:
   eyebrow: England cancels Christmas
   label: Five *shillings* in Boston
   label_side: left
-  caption: The colony's ban lasted *22* years. Historians have found no record of anyone being…
+  caption: The colony's ban lasted *22* years
   at: Christmas
   caption_at: Christmas
   say: Some of them reportedly called the Christmas mince pie 'idolatry in a crust'. But here's the interesting part. (pause)
@@ -780,13 +777,13 @@ slides:
   eyebrow: England cancels Christmas
   title: Scotland waits until *1958*
   items:
-  - text: 1560 · The Reformed Kirk rejects *Christmas* as…
+  - text: 1560 · The *Reformed* Kirk rejects
     tone: todo
     at: Scottish
-  - text: 1640 · *Parliament* abolishes the Yule vacation…
+  - text: 1640 · *Parliament* abolishes the Yule
     tone: todo
     at: '1640'
-  - text: 1958 · *Christmas* Day finally becomes a public…
+  - text: 1958 · *Christmas* Day finally becomes
     tone: todo
     at: thereof
   image: s08-scotland.jpg
@@ -869,7 +866,7 @@ slides:
   act: 2
   chapter_title: PART 1 · ENGLAND CANCELS CHRISTMAS
   source: National Records of Scotland, Historic Environment Scotland
-  cine_tease: Christmas Day is usually said to
+  cine_tease: Christmas Day is usually
   cine_tease_pos: top-right-low
   retention: open-loop
 - template: chapter_map
@@ -878,7 +875,6 @@ slides:
   prefix: PART
   number: '2'
   title: '*Communists* rename Christmas'
-  subtitle: In the twentieth century the bans came from atheist states.
   sfx:
   - type: whoosh-silk
     t: 0
@@ -890,7 +886,7 @@ slides:
   chapter_title: PART 2 · COMMUNISTS RENAME CHRISTMAS
 - template: kinetic_text
   eyebrow: PART 2
-  text: In the *twentieth* century the bans came from atheist
+  text: In the *twentieth* century the bans came
   align: start
   bg_image: s10-soviet.jpg
   say: Three hundred years later, a new kind of government banned it because it was too religious.
@@ -923,7 +919,7 @@ slides:
   number: '1920'
   color: danger
   eyebrow: MOSCOW OUTLAWS THE TREE
-  caption: By *1929* Christmas was a working day and selling fir trees was…
+  caption: Moscow *outlaws* the tree
   image: s10-soviet.jpg
   motion: zoom-out
   preset: slam-count
@@ -1021,13 +1017,13 @@ slides:
   eyebrow: Communists rename Christmas
   title: The tree returns in *disguise*
   items:
-  - text: 28 Dec 1935 · *Pravda* calls for a New Year tree for…
+  - text: 28 Dec 1935 · *Pravda* calls
     tone: todo
     at: revolution
-  - text: The swap · A red star replaces the *Christmas* star
+  - text: The swap · A red star *replaces*
     tone: todo
     at: trees
-  - text: 1947 · January *1* becomes an official day off
+  - text: 1947 · January *1* becomes an official day
     tone: todo
     at: through
   image: s11-newyear.jpg
@@ -1056,7 +1052,7 @@ slides:
   act: 3
   chapter_title: PART 2 · COMMUNISTS RENAME CHRISTMAS
   source: Library of Congress, TASS
-  cine_tease: Why should Soviet children be denied that joy?
+  cine_tease: Why should Soviet children
   cine_tease_pos: top-right-low
   retention: re-hook
 - template: viral_podcast
@@ -1147,9 +1143,9 @@ slides:
   radius: 160
   shape: circle
   eyebrow: Communists rename Christmas
-  label: Cuba trades *Christmas* for sugar
+  label: Cuba trades *Christmas*
   label_side: left
-  caption: Dropped in *1969* for a record harvest. Restored in 1997 for a papal visit
+  caption: Dropped in *1969* for a record harvest
   at: December
   caption_at: December
   say: 'The official reason was not religion but sugar: the country was chasing a record harvest and needed everyone in the fields in December.'
@@ -1196,7 +1192,7 @@ slides:
   - word: '1997'
     text: '1997'
     hold: 0.6
-  cine_tease: In December 1997, a month
+  cine_tease: In December 1997
   cine_tease_pos: top-right-low
   retention: re-hook
 - template: viral_podcast
@@ -1242,13 +1238,13 @@ slides:
   eyebrow: Communists rename Christmas
   title: North Korea gave *Christmas* Eve away
   items:
-  - text: Dec 24 · Birthday of Kim Jong Suk, born *1917*
+  - text: Dec 24 · *Birthday* of Kim Jong Suk
     tone: todo
     at: Dec
-  - text: 1971 to 2014 · A lit *tree-shaped* tower stood near the…
+  - text: 1971 to 2014 · A lit *tree-shaped* tower
     tone: todo
     at: December
-  - text: The threat · Pyongyang called it *propaganda* and…
+  - text: The threat · *Pyongyang* called it
     tone: todo
     at: but
   image: s13-korea.jpg
@@ -1261,7 +1257,7 @@ slides:
 - template: big_number
   number: '1917'
   color: danger
-  eyebrow: NORTH KOREA GAVE CHRISTMAS EVE AWAY
+  eyebrow: COMMUNISTS RENAME CHRISTMAS
   caption: North Korea gave *Christmas* Eve away
   image: s13-korea.jpg
   motion: zoom-out
@@ -1326,7 +1322,7 @@ slides:
   act: 3
   chapter_title: PART 2 · COMMUNISTS RENAME CHRISTMAS
   source: Yonhap, BBC, CNN
-  cine_tease: South Korea took it down in
+  cine_tease: South Korea took it down in 2014
   cine_tease_pos: top-right-low
   retention: open-loop
 - template: chapter_map
@@ -1335,7 +1331,6 @@ slides:
   prefix: PART
   number: '3'
   title: Bans in our *lifetime*
-  subtitle: In December 2015 three governments made headlines in the same week.
   sfx:
   - type: whoosh-silk
     t: 0
@@ -1350,15 +1345,15 @@ slides:
   panels:
   - photo: s15-brunei.jpg
     kicker: Brunei
-    text: No public *celebration*. Up to five years in
+    text: No public *celebration*
     at: Brunei
   - photo: s15-somalia.jpg
     kicker: Somalia
-    text: All *Christmas* and New Year events banned for
+    text: All *Christmas* and New Year events
     at: the
   - photo: s15-tajik.jpg
     kicker: Tajikistan
-    text: Trees, gifts and *fireworks* banned in schools and
+    text: Trees, gifts and *fireworks*
     at: Christmas
   cine_transition: whip
   sfx:
@@ -1414,22 +1409,11 @@ slides:
   act: 4
   chapter_title: PART 3 · BANS IN OUR LIFETIME
   source: Guardian, Al Jazeera, Terrible Maps (with AFP/VOA citations)
-- template: viral_podcast
-  photo: s15-brunei.jpg
-  visual_look: warm-essay
-  font_style: cinema-impact
-  motion: static
-  text: '*Brunei*'
-  text_position: lower
-  shot:
-    from:
-      x: 39
-      y: 49
-      z: 1.6
-    to:
-      x: 46
-      y: 43
-      z: 1.9
+- template: kinetic_text
+  eyebrow: BANS IN OUR LIFETIME
+  text: AFP *pointed* out the irony
+  align: start
+  bg_image: s15-brunei.jpg
   cine_transition: glitch
   say: 'AFP pointed out the irony: the Beverly Hills Hotel, owned by the sultan, was fully decorated for Christmas.'
   duration: 7.7
@@ -1441,8 +1425,6 @@ slides:
   visual_look: noir-doc
   font_style: cinema-impact
   motion: static
-  text: '*Somalia*'
-  text_position: lower
   shot:
     from:
       x: 53
@@ -1462,7 +1444,7 @@ slides:
   - word: '2015'
     text: '2015'
     hold: 0.6
-  cine_tease: Then, in December 2015, Somalia's
+  cine_tease: Then, in December 2015
   cine_tease_pos: top-right-low
   retention: re-hook
 - template: viral_podcast
@@ -1470,8 +1452,6 @@ slides:
   visual_look: noir-doc
   font_style: cinema-impact
   motion: static
-  text: '*Tajikistan*'
-  text_position: lower
   shot:
     from:
       x: 54
@@ -1490,7 +1470,7 @@ slides:
 - template: hook_title
   kicker: BANS IN OUR LIFETIME
   title: Somalia's ban lasted barely one day
-  accent_line: The next day the religious affairs minister said there
+  accent_line: But look closer and the story changes
   cine_camera: push-in
   background:
     image: s15-brunei.jpg
@@ -1524,7 +1504,6 @@ slides:
   source: Voice of America, Terrible Maps, link above
 - template: viral_podcast
   photo: s15-brunei.jpg
-  visual_look: noir-doc
   font_style: cinema-impact
   motion: static
   shot:
@@ -1536,12 +1515,12 @@ slides:
       x: 54
       y: 42
       z: 1.25
-  cine_transition: glitch
   say: And Tajikistan's 'Christmas tree' was really the old Soviet New Year tree, the same tree Stalin's officials had brought back eighty years earlier. History has a sense of humour.
   duration: 12.1
   act: 4
   chapter_title: PART 3 · BANS IN OUR LIFETIME
   source: Voice of America, Terrible Maps, link above
+  continues: true
 - template: checklist_reveal
   eyebrow: Recap
   title: Four *centuries* of bans
@@ -1604,21 +1583,12 @@ slides:
   duration: 12.5
   act: 4
   chapter_title: PART 3 · BANS IN OUR LIFETIME
-- template: viral_podcast
-  photo: s07-boston.jpg
-  visual_look: noir-doc
-  font_style: cinema-impact
-  motion: static
-  shot:
-    from:
-      x: 52
-      y: 22
-      z: 1.26
-    to:
-      x: 50
-      y: 54
-      z: 1.25
-  cine_transition: cut
+- template: kinetic_text
+  eyebrow: BANS IN OUR LIFETIME
+  text: And yet in almost every case, the same thing *happened*
+  align: start
+  bg_image: s07-boston.jpg
+  cine_transition: whip
   say: And yet in almost every case, the same thing happened.
   duration: 4.5
   act: 4
@@ -1676,7 +1646,6 @@ slides:
   source: John Taylor, The Vindication of Christmas (1652), cited at
 - template: viral_podcast
   photo: s15-brunei.jpg
-  visual_look: noir-doc
   font_style: cinema-impact
   motion: static
   shot:
@@ -1688,15 +1657,14 @@ slides:
       x: 52
       y: 35
       z: 1.25
-  cine_transition: burn
   say: Nearly four hundred years later, that still sounds about right.
   duration: 4.5
   act: 4
   chapter_title: PART 3 · BANS IN OUR LIFETIME
   source: John Taylor, The Vindication of Christmas (1652), cited at
+  continues: true
 - template: viral_podcast
   photo: s15-brunei.jpg
-  visual_look: noir-doc
   font_style: cinema-impact
   motion: static
   shot:
@@ -1708,15 +1676,14 @@ slides:
       x: 53
       y: 54
       z: 1.3
-  cine_transition: cut
   say: Governments can close churches, fine people and ban trees, but they've never found a way to stop people gathering on a cold night to eat, sing and be together.
   duration: 12.1
   act: 4
   chapter_title: PART 3 · BANS IN OUR LIFETIME
   source: John Taylor, The Vindication of Christmas (1652), cited at
+  continues: true
 - template: viral_podcast
   photo: s15-brunei.jpg
-  visual_look: warm-essay
   font_style: cinema-impact
   motion: static
   shot:
@@ -1728,15 +1695,15 @@ slides:
       x: 36
       y: 46
       z: 1.0
-  cine_transition: mask
   say: Which of these bans surprised you most? Tell me in the comments. (pause)
   duration: 6.5
   act: 4
   chapter_title: PART 3 · BANS IN OUR LIFETIME
   source: John Taylor, The Vindication of Christmas (1652), cited at
-  cine_tease: Which of these bans surprised you most?
+  cine_tease: Which of these bans surprised you
   cine_tease_pos: top-right-low
   retention: re-hook
+  continues: true
 - template: chapter_map
   mode: complete
   caption: '*Christmas* always comes back'
@@ -1758,7 +1725,7 @@ slides:
     t: 0.3
     label: end card
   videos:
-  - title: Who Really Invented *Christmas*? (Not Coca-Cola)
+  - title: Who Really Invented *Christmas*?
     label: Watch next
   image: s15-brunei.jpg
   say: Merry Christmas, wherever you are, and whatever the law says.
@@ -1773,15 +1740,15 @@ slides:
 0:00 · beat 1 · hook-consequence · Imagine it is Christmas morning
 0:26 · beat 4 · payoff-promise · Christmas Was Illegal
 0:53 · beat 7 · re-hook · The state's own law library puts that at around fi
-2:00 · beat 16 · re-hook · Then, in June 1647, it
+2:00 · beat 16 · re-hook · Then, in June 1647
 2:50 · beat 22 · re-hook · And in Norwich in 1648
-4:58 · beat 37 · open-loop · Christmas Day is usually said to
-6:16 · beat 47 · re-hook · Why should Soviet children be denied that joy?
+4:58 · beat 37 · open-loop · Christmas Day is usually
+6:16 · beat 47 · re-hook · Why should Soviet children
 6:22 · beat 48 · re-hook · But it came back with a new identity. It was now a
-7:13 · beat 54 · re-hook · In December 1997, a month
-8:06 · beat 61 · open-loop · South Korea took it down in
-8:57 · beat 67 · re-hook · Then, in December 2015, Somalia's
-11:00 · beat 81 · re-hook · Which of these bans surprised you most?
+7:13 · beat 54 · re-hook · In December 1997
+8:06 · beat 61 · open-loop · South Korea took it down in 2014
+8:57 · beat 67 · re-hook · Then, in December 2015
+11:00 · beat 81 · re-hook · Which of these bans surprised you
 11:06 · beat 82 · payoff · Christmas always comes back
 11:17 · beat 83 · comment-question · Which of these bans surprised you most?
 ```
@@ -1803,11 +1770,11 @@ img/s15-tajik.jpg | An empty Central Asian school classroom in winter with snowy
 ```
 
 ## 6. THUMBNAIL
-- CONCEPT: a glowing Christmas tree wrapped in heavy iron chains with a padlock, on a near-black background, with big white text on the left. File: `thumbnail.jpg` (1280×720).
+- CONCEPT: a glowing Christmas tree wrapped in heavy iron chains with a padlock, on a near-black background, with big white text on the left. File: `thumbnail.png` (1280×720).
 - TEXT: CHRISTMAS WAS ILLEGAL
 - FILE: img/thumbnail.jpg (1280×720, final)
 ```thumbnail
-a glowing Christmas tree wrapped in heavy iron chains with a padlock, on a near-black background, with big white text on the left. File: `thumbnail.jpg` (1280×720).
+a glowing Christmas tree wrapped in heavy iron chains with a padlock, on a near-black background, with big white text on the left. File: `thumbnail.png` (1280×720).
 ```
 
 ## 7. DESCRIPTION

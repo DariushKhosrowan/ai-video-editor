@@ -1,12 +1,12 @@
 0:00 · beat 1 · hook-consequence · Every December someone tells you Christmas
 0:08 · beat 2 · payoff-promise · Who Invented Christmas?
-1:23 · beat 12 · re-hook · So where does December 25 first appear?
+1:23 · beat 12 · re-hook · So where does December 25 first
 3:12 · beat 25 · re-hook · So which is right?
 3:32 · beat 27 · open-loop · Some of the decorations may well
-4:20 · beat 34 · re-hook · In later versions the gold
+4:20 · beat 34 · re-hook · In later versions the gold lands
 5:40 · beat 44 · re-hook · So who made Santa big?
-6:58 · beat 53 · open-loop · It borrowed one that already existed
+6:58 · beat 53 · open-loop · It borrowed one that already
 7:22 · beat 57 · re-hook · But it went mainstream in 1848, when the Illustrat
 8:14 · beat 63 · re-hook · So, who invented Christmas?
 8:54 · beat 68 · payoff · Everyone who kept building it
-9:01 · beat 69 · comment-question · And tell me in the comments: which Christmas tradition do you want me
+9:01 · beat 69 · comment-question · Which Christmas tradition do you want me to dig into next?
