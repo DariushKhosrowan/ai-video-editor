@@ -10,7 +10,7 @@ theme: english-convey
 presenter: hidden
 chapters:
 - title: CHRISTMAS WAS ILLEGAL
-  short: The hook
+  short: Christmas was illegal
   image: s02-crime.jpg
 - title: PART 1 · ENGLAND CANCELS CHRISTMAS
   short: England cancels Christmas
@@ -44,7 +44,7 @@ youtube:
 
     Chapters
 
-    0:00 The hook
+    0:00 Christmas Was Illegal
 
     1:18 England Cancels Christmas
 
@@ -85,7 +85,7 @@ youtube:
 
     (Chapter times are estimated at 150 words per minute; adjust after the voice-over is cut.)'
   chapters:
-  - 0:00 The hook
+  - 0:00 Christmas Was Illegal
   - 1:18 England Cancels Christmas
   - 5:12 Communists Rename Christmas
   - 8:18 Bans In Our Lifetime
@@ -149,7 +149,7 @@ sources:
 - https://www.voanews.com/a/somali-minister-no-ban-christmas-new-years-parties/3117617.html
 slides:
 - template: viral_podcast
-  photo: s02-crime.jpg
+  photo: b001-dawn-footprints.jpg
   visual_look: noir-doc
   font_style: cinema-impact
   motion: static
@@ -157,13 +157,13 @@ slides:
   text_position: lower
   shot:
     from:
-      x: 55
-      y: 57
+      x: 50
+      y: 60
       z: 1.0
     to:
-      x: 65
-      y: 62
-      z: 1.4
+      x: 62
+      y: 40
+      z: 1.3
   cine_letterbox: true
   retention: hook-consequence
   sfx:
@@ -197,35 +197,35 @@ slides:
   visual_look: noir-doc
   cine_transition: whip
 - template: zoom_to_detail
-  image: b003-closed-workshop.jpg
+  image: b003-tools-down.jpg
   focus:
-    x: 60
-    y: 52
-  zoom: 1.7
-  radius: 160
-  shape: box
+    x: 40
+    y: 43
+  zoom: 1.6
+  radius: 150
+  shape: circle
   label_side: right
   label: you stay home from *work*
-  eyebrow: The hook
   cine_transition: zoom
   say: you stay home from work.
   duration: 2.5
   act: 1
   chapter_title: CHRISTMAS WAS ILLEGAL
   source: Illustration (AI-generated)
+  focus_lock: true
 - template: viral_podcast
-  photo: b004-knock.jpg
+  photo: b004-shadow-door.jpg
   font_style: cinema-impact
   motion: static
   shot:
     from:
-      x: 54
-      y: 60
-      z: 1.5
+      x: 50
+      y: 45
+      z: 1.05
     to:
-      x: 61
-      y: 60
-      z: 1.15
+      x: 46
+      y: 68
+      z: 1.4
   say: And then there is a knock at the door,
   duration: 4.1
   act: 1
@@ -257,38 +257,46 @@ slides:
       z: 1.15
   visual_look: noir-doc
   cine_transition: cut
-- template: kinetic_text
+- template: viral_podcast
+  photo: b006-real-archive.jpg
+  visual_look: noir-doc
+  font_style: cinema-impact
+  motion: static
   text: This is not a *movie* plot
-  align: start
-  bg_image: b006-court-ledger.jpg
-  image: b006-court-ledger.jpg
-  eyebrow: THE HOOK
+  text_position: lower
+  shot:
+    from:
+      x: 42
+      y: 50
+      z: 1.0
+    to:
+      x: 55
+      y: 45
+      z: 1.25
   cine_transition: mask
   say: This is not a movie plot.
   duration: 2.9
   act: 1
   chapter_title: CHRISTMAS WAS ILLEGAL
   source: Illustration (AI-generated)
-- template: viral_podcast
-  font_style: cinema-impact
-  motion: static
+- template: zoom_to_detail
+  image: b007-globe-seals.jpg
+  focus:
+    x: 38
+    y: 36
+  zoom: 1.6
+  radius: 150
+  shape: circle
+  label_side: right
+  label: more than one *country*
+  at: country
+  cine_transition: cut
+  say: It really happened, in more than one country,
+  duration: 3.7
   act: 1
   chapter_title: CHRISTMAS WAS ILLEGAL
   source: Illustration (AI-generated)
-  say: It really happened, in more than one country,
-  duration: 3.7
-  photo: b007-globe-seals.jpg
-  shot:
-    from:
-      x: 47
-      y: 55
-      z: 1.0
-    to:
-      x: 57
-      y: 50
-      z: 1.4
-  visual_look: noir-doc
-  cine_transition: cut
+  focus_lock: true
 - template: viral_podcast
   font_style: cinema-impact
   motion: static
@@ -301,24 +309,23 @@ slides:
     hold: 0.6
   say: and in a few places something like it still happens today.
   duration: 4.9
-  photo: b008-hidden-tree-window.jpg
+  photo: b008-hidden-tree-today.jpg
   shot:
     from:
-      x: 50
-      y: 41
-      z: 1.1
+      x: 62
+      y: 40
+      z: 1.35
     to:
-      x: 43
-      y: 36
-      z: 1.5
+      x: 35
+      y: 62
+      z: 1.1
   visual_look: noir-doc
   cine_transition: whip
 - template: title_card
-  eyebrow: English Convey
   title: '*Christmas* Was Illegal'
   subtitle: The countries that banned Christmas and why every ban failed
   image: b009-empty-council.jpg
-  align: bottom
+  align: center
   retention: payoff-promise
   sfx:
   - type: riser-cinematic
@@ -336,48 +343,55 @@ slides:
   chapter_title: CHRISTMAS WAS ILLEGAL
   say: and find out why none of them could make it stick.
   duration: 4.9
-  photo: b010-decree-and-tree.jpg
+  photo: b010-decree-blown-away.jpg
   shot:
     from:
-      x: 42
+      x: 62
       y: 48
-      z: 1.1
+      z: 1.45
     to:
-      x: 35
-      y: 53
-      z: 1.5
-  visual_look: warm-essay
+      x: 50
+      y: 50
+      z: 1.0
+  visual_look: noir-doc
   cine_transition: glitch
-- template: chapter_map
-  mode: overview
-  eyebrow: The roadmap
-  caption: The countries that banned *Christmas*
-  reveal_words:
-  - the
-  - Colony
+- template: viral_podcast
+  photo: b011-general-court.jpg
+  visual_look: noir-doc
+  font_style: cinema-impact
+  motion: static
+  shot:
+    from:
+      x: 35
+      y: 50
+      z: 1.25
+    to:
+      x: 60
+      y: 48
+      z: 1.05
+  cine_letterbox: true
+  cine_transition: leak
   say: In May 1659 the government of the Massachusetts Bay Colony
   duration: 4.5
   act: 1
   chapter_title: CHRISTMAS WAS ILLEGAL
-- template: viral_podcast
-  font_style: cinema-impact
-  motion: static
-  act: 1
-  chapter_title: CHRISTMAS WAS ILLEGAL
+  source: Illustration (AI-generated)
+- template: zoom_to_detail
+  image: b012-sealing-law.jpg
+  focus:
+    x: 53
+    y: 66
+  zoom: 1.7
+  radius: 150
+  shape: box
+  label_side: right
+  at: law
+  cine_transition: mask
   say: 'passed a law with a very clear name:'
   duration: 3.7
-  photo: b012-sealing-law.jpg
-  shot:
-    from:
-      x: 45
-      y: 42
-      z: 1.0
-    to:
-      x: 38
-      y: 47
-      z: 1.4
-  visual_look: noir-doc
-  cine_transition: mask
+  act: 1
+  chapter_title: CHRISTMAS WAS ILLEGAL
+  focus_lock: true
 - template: viral_podcast
   font_style: cinema-impact
   motion: static
@@ -397,15 +411,16 @@ slides:
       z: 1.5
   visual_look: noir-doc
   cine_transition: cut
+  cine_slam:
+  - word: Penalty
+    text: PENALTY
+    hold: 0.6
 - template: zoom_to_detail
   image: b014-feast-watched.jpg
-  focus:
-    x: 50
-    y: 40
+  focus: auto
   zoom: 1.7
   radius: 160
   shape: circle
-  eyebrow: The hook
   label: A crime called *Christmas*
   label_side: right
   at: observing
@@ -462,7 +477,6 @@ slides:
   title: But Boston didn't *invent* this idea
   preset: frame-mask
   motion: pan-right
-  eyebrow: THE HOOK
   cine_transition: burn
   say: But Boston didn't invent this idea.
   duration: 2.9
