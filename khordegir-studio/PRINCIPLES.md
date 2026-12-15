@@ -72,7 +72,22 @@
 
 **How a video is delivered:** one folder `khordegir-studio/videos/<slug>-en/` on branch `video/<slug>-en`, built like `banned-coffee-en` (PLAN, script, `video.yaml` linting 0/0, prompter, contact sheet + slides PDF, 3 thumbnails, FACT-AUDIT, RECORDING-CHECKLIST), ready to record before the owner sits down.
 
+## اصل ۲۰ · تراکم تصویری (درخواست صاحب پروژه، ۲۰۲۶-۱۲-۱۵) / #20 Visual density
+
+> خلاصه: هر ویدیو از نظر تصویری پُر است؛ تقریباً روی هر بیت یک تصویر تازه و مرتبط، و شروع ویدیو پُرتصویرترین بخش آن است.
+
+**Every video is visually dense, to hold the audience.**
+- **A fresh, relevant picture on nearly every beat.** No photo on 2 consecutive beats, no photo used on more than 2 beats in a video.
+- **The screen changes every few seconds.** Mix the Studio's visual templates: zoom_to_detail (a different focus point each time), big_number, timelines / chapter_map, kinetic_text over a picture, checklist_reveal, split_compare / myth_vs_fact, and a camera move (`shot`) on every photo beat. Never 3 photo beats of one template in a row.
+- **The opening is the most visual part.** In the first 30–60 s (hook through the title card / chapter map) the picture changes every 2–4 s: a new image on every beat, no reused photo, fast cuts / camera moves / zooms; long hook sentences are split into short beats (≤ ~5 s each).
+- **Pictures are AI illustrations of symbolic or reconstructed scenes**: no real people's likenesses, no logos or brand marks, no copyrighted artwork; every prompt is kept in the video's `image-prompts.txt` and listed in `img/LICENSES.md`.
+
+**Enforced, not optional**
+- `tools/import_deck_package.py` applies it by default (`tools/visual_density.py`: splits the opening into short beats, gives each beat its own picture, varies the compositions) and writes `image-needs.txt` — the beats that still need their own picture, with a prompt seed — until every beat has one. Existing projects: `python3 tools/visual_density.py videos/<slug>`.
+- `khordegir lint` WARNs (`khordegir/density.py`) when a photo sits on 2 beats in a row, is used more than twice, repeats in the first 60 s, or when a single shot in the first 60 s lasts longer than ~5 s. A video ships with 0 errors and 0 of these warnings.
+
 ## English (for contributors / AI)
 Preview == output · deterministic seek rendering · video.yaml is the only source of truth · templates are data + schema · user transforms on an outer wrapper, GSAP on the inner node · themes are semantic tokens · Persian/RTL first, DOM text · offline, 127.0.0.1 only · one implementation per logic (Python) · every PR ships a test.
 Red lines: no new templates/themes/FX before the MVP loop works; no terminal/code/keyframes for users; nothing that breaks editor-free rebuilds; no preview/output divergence; nothing in the SCAM webcam zone; no cloud/paid dependency in the core path; ≤30 template folders; no merge/force-push without owner approval; license-compatible deps only (GSAP no-code clause flagged, unverified).
 Channel: English Convey = history & surprising facts, not self-help; every fact sourced in FACT-AUDIT.md (see section above).
+#20 Visual density: a fresh relevant AI picture on nearly every beat (never 2 beats in a row, max 2 uses), varied templates + camera moves so the screen changes every few seconds, a fast-cut opening (new picture every 2–4 s in the first 60 s); enforced by the importer default and lint.

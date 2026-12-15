@@ -1,14 +1,14 @@
 0:00 · beat 1 · hook-consequence · Imagine it is Christmas morning
-0:26 · beat 4 · payoff-promise · Christmas Was Illegal
-0:53 · beat 7 · re-hook · The state's own law library puts that at around fi
-2:00 · beat 16 · re-hook · Then, in June 1647
-2:50 · beat 22 · re-hook · And in Norwich in 1648
-4:58 · beat 37 · open-loop · Christmas Day is usually
-6:16 · beat 47 · re-hook · Why should Soviet children
-6:22 · beat 48 · re-hook · But it came back with a new identity. It was now a
-7:13 · beat 54 · re-hook · In December 1997
-8:06 · beat 61 · open-loop · South Korea took it down in 2014
-8:57 · beat 67 · re-hook · Then, in December 2015
-11:00 · beat 81 · re-hook · Which of these bans surprised you
-11:06 · beat 82 · payoff · Christmas always comes back
-11:17 · beat 83 · comment-question · Which of these bans surprised you most?
+0:29 · beat 9 · payoff-promise · Christmas Was Illegal
+0:58 · beat 16 · re-hook · The state's own law library puts that at around fi
+2:05 · beat 26 · re-hook · Then, in June 1647
+2:55 · beat 32 · re-hook · And in Norwich in 1648
+5:03 · beat 47 · open-loop · Christmas Day is usually
+6:21 · beat 57 · re-hook · Why should Soviet children
+6:27 · beat 58 · re-hook · But it came back with a new identity. It was now a
+7:18 · beat 64 · re-hook · In December 1997
+8:11 · beat 71 · open-loop · South Korea took it down in 2014
+9:02 · beat 77 · re-hook · Then, in December 2015
+11:05 · beat 91 · re-hook · Which of these bans surprised you
+11:12 · beat 92 · payoff · Christmas always comes back
+11:22 · beat 93 · comment-question · Which of these bans surprised you most?

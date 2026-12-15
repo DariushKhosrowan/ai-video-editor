@@ -1,3 +1,86 @@
 # Image licences
 
 All slide images and the thumbnail are AI-generated illustrations made for this English Convey video (prompts in ../image-prompts.txt). No photographs of real events and no likenesses of real people.
+
+## Per-beat pictures (bNNN-*.jpg)
+
+AI-generated illustrations made for this video (prompts in ../image-prompts.txt): symbolic or reconstructed scenes only, no photographs, no likenesses of real people, no logos or copyrighted artwork.
+- b002-hearth.jpg
+- b003-closed-workshop.jpg
+- b004-knock.jpg
+- b005-manacles-feast.jpg
+- b006-court-ledger.jpg
+- b007-globe-seals.jpg
+- b008-hidden-tree-window.jpg
+- b009-empty-council.jpg
+- b010-decree-and-tree.jpg
+- b013-colonial-court.jpg
+- b012-sealing-law.jpg
+- b014-feast-watched.jpg
+- b015-five-shillings.jpg
+- b016-law-library.jpg
+- b017-atlantic-ship.jpg
+- b018-market-brawl.jpg
+- b019-hourglass-almanacs.jpg
+- b021-commons-vote.jpg
+- b023-puritan-bible.jpg
+- b024-tavern-revel.jpg
+- b025-fast-day-table.jpg
+- b026-ordinance-seal.jpg
+- b027-crier-open-shops.jpg
+- b029-closed-shop-summons.jpg
+- b031-pudding-aftermath.jpg
+- b032-gunpowder-blast.jpg
+- b033-banner-and-holly.jpg
+- b034-court-rolls.jpg
+- b035-pamphlet-press.jpg
+- b036-crown-returns.jpg
+- b038-forbidden-mince-pie.jpg
+- b040-harbour-newcomers.jpg
+- b041-working-christmas.jpg
+- b043-scots-parliament.jpg
+- b045-kirk-pulpit-holly.jpg
+- b046-hogmanay.jpg
+- b047-1950s-scottish-christmas.jpg
+- b049-padlocked-church.jpg
+- b051-cottage-and-campaign.jpg
+- b052-frost-costume.jpg
+- b053-felled-fir.jpg
+- b054-hidden-tree-search.jpg
+- b056-rich-window-poor-children.jpg
+- b058-new-year-tree-square.jpg
+- b059-red-star-top.jpg
+- b060-new-year-city.jpg
+- b062-sugar-harvest.jpg
+- b064-havana-returns.jpg
+- b065-cuban-christmas-eve.jpg
+- b067-hidden-cross.jpg
+- b069-fortified-border.jpg
+- b070-light-tower.jpg
+- b071-guns-and-tower.jpg
+- b072-2015-headlines.jpg
+- b074-santa-hat-packed.jpg
+- b078-tree-carried-out.jpg
+- b079-press-release-lens.jpg
+- b080-radio-correction.jpg
+- b081-same-tree-80-years.jpg
+- b082-evidence-desk.jpg
+- b083-three-doorways.jpg
+- b084-four-reasons.jpg
+- b085-evergreen-through-chains.jpg
+- b086-secret-family-table.jpg
+- b087-royalist-writer-desk.jpg
+- b088-father-christmas-returns.jpg
+- b089-four-centuries.jpg
+- b090-bonfire-gathering.jpg
+- b091-candles-on-map.jpg
+- b093-tree-and-broken-chain.jpg
+- b020-myth-boots.jpg
+- b022-civil-war-field.jpg
+- b030-mayor-knocked-down.jpg
+- b039-no-prosecutions.jpg
+- b044-glasgow-church-doors.jpg
+- b050-bell-taken-down.jpg
+- b057-tree-is-back.jpg
+- b063-vatican-meeting.jpg
+- b068-anniversary-square.jpg

@@ -389,9 +389,18 @@ YEAR_RX = re.compile(r"\b(1[0-9]{3}|20[0-9]{2})\b")
 NUM_RX = re.compile(r"(?<![\w.])(~?)(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)(\s?(?:%|percent|tonnes?|tons?|metres?|m²|m|years?|shillings?|days?|BC|AD))?")
 
 
+MONTH_DAY_RX = re.compile(r"\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+$")
+
+
 def find_number(say: str) -> Optional[Dict[str, Any]]:
-    """The most 'callout-worthy' number in a beat: a year, or a quantity with a unit."""
+    """The most 'callout-worthy' number in a beat: a year first, else a quantity with a unit. A day of the month
+    ("December 25", "the 28th") is never the callout: a big "25" on screen says nothing."""
+    ys = re.search(r"\b(1[0-9]{3}|20[0-9]{2})(s?)\b", say)
+    if ys:   # "1647" -> 1647 · "the 1920s" -> 1920 + suffix "s"
+        return {"raw": ys.group(1), "value": ys.group(1), "unit": ys.group(2), "year": True, "prefix": ""}
     for m in NUM_RX.finditer(say):
+        if MONTH_DAY_RX.search(say[:m.start()]) and not YEAR_RX.fullmatch(m.group(2)):
+            continue
         raw = m.group(2)
         unit = (m.group(3) or "").strip()
         val = raw.replace(",", "")
@@ -1003,7 +1012,7 @@ class Builder:
                         if num["year"]:
                             b["from"] = int(num["value"]) - 40
                         if num["unit"]:
-                            b["suffix"] = (" " if num["unit"][0].isalpha() and num["unit"] not in ("m", "m²") else "") + num["unit"]
+                            b["suffix"] = (" " if num["unit"][0].isalpha() and num["unit"] not in ("m", "m²", "s") else "") + num["unit"]
                         if num["prefix"]:
                             b["prefix"] = num["prefix"]
                     elif n >= 3 and j == 1:
@@ -1301,7 +1310,7 @@ def yaml_dump(obj) -> str:
 
 # ---------------------------------------------------------------- main
 def import_package(pkg: Path, slug: str, videos: Path, look_name: Optional[str], related: List[str], force: bool,
-                   narration_file: Optional[Path] = None) -> Dict[str, Any]:
+                   narration_file: Optional[Path] = None, density: bool = True) -> Dict[str, Any]:
     from PIL import Image
     from khordegir.images import new_project
 
@@ -1332,7 +1341,7 @@ def import_package(pkg: Path, slug: str, videos: Path, look_name: Optional[str],
     # images
     # slide images in any format; one per stem (a .jpg already beside the .png wins)
     by_stem: Dict[str, Path] = {}
-    for p in sorted(pkg.glob("s*")):
+    for p in sorted(list(pkg.glob("s*")) + list(pkg.glob("b[0-9][0-9][0-9]-*"))):   # deck pictures + optional per-beat pictures
         if p.is_file() and p.suffix.lower() in IMG_EXTS:
             cur = by_stem.get(p.stem)
             if cur is None or (p.suffix.lower() in (".jpg", ".jpeg") and cur.suffix.lower() not in (".jpg", ".jpeg")):
@@ -1347,6 +1356,14 @@ def import_package(pkg: Path, slug: str, videos: Path, look_name: Optional[str],
     look = LOOKS[look_name]
     bld = Builder(slug, deck, narr, srcs, look, sizes, related)
     beats = bld.build()
+    # visual density (PRINCIPLES #20), on by default: fast-cut opening, an own picture per beat, varied compositions
+    needs: List[Dict[str, Any]] = []
+    if density:
+        from visual_density import densify_beats
+        beats, bmap, needs = densify_beats(beats, img_dir=pkg, look=look, chapters=bld.chapters, seed=slug,
+                                           paths={jpg_name(p.name): p for p in imgs})
+        bld.beats = beats
+        bld.slide_beats = [(bmap[a][0], bmap[z][1]) for a, z in bld.slide_beats]
     # missing images referenced by the deck?
     have = {jpg_name(p.name) for p in imgs}
     refs = set()
@@ -1460,10 +1477,14 @@ def import_package(pkg: Path, slug: str, videos: Path, look_name: Optional[str],
     (pdir / "img" / "LICENSES.md").write_text(
         "# Image licences\n\nAll slide images and the thumbnail are AI-generated illustrations made for this English Convey video "
         "(prompts in ../image-prompts.txt). No photographs of real events and no likenesses of real people.\n", encoding="utf-8")
+    if density:
+        from visual_density import write_needs
+        write_needs(pdir, needs, look_name)   # image-needs.txt: beats that still need their own picture
     meta_out = {"slug": slug, "look": look_name, "narration_source": narr_src, "beats": len(beats), "deck_slides": len(slides),
                 **youtube, "sources": all_urls}
     (pdir / "metadata.json").write_text(json.dumps(meta_out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    return {"dir": str(pdir), "beats": len(beats), "runtime": mmss(total_s), "look": look_name, "narration": narr_src}
+    return {"dir": str(pdir), "beats": len(beats), "runtime": mmss(total_s), "look": look_name, "narration": narr_src,
+            "image_needs": len(needs)}
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -1475,10 +1496,14 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--related", action="append", default=[], help="Title of a video to point to on the end screen (max 2)")
     ap.add_argument("--narration", default=None, help="Per-slide narration JSON override")
     ap.add_argument("--force", action="store_true", help="Overwrite an existing project")
+    ap.add_argument("--no-density", action="store_true", help="Skip the visual-density pass (PRINCIPLES #20; on by default)")
     a = ap.parse_args(argv)
     res = import_package(Path(a.package).resolve(), a.slug, Path(a.videos).resolve(), a.look, a.related, a.force,
-                         Path(a.narration).resolve() if a.narration else None)
+                         Path(a.narration).resolve() if a.narration else None, density=not a.no_density)
     print(f"imported: {res['dir']} · {res['beats']} beats · ~{res['runtime']} · look {res['look']} · narration: {res['narration']}")
+    if res.get("image_needs"):
+        print(f"visual density: {res['image_needs']} beat(s) still need their own picture — see {res['dir']}/image-needs.txt, "
+              f"save them as img/bNNN-*.jpg and run tools/visual_density.py {res['dir']}")
     return 0
 
 

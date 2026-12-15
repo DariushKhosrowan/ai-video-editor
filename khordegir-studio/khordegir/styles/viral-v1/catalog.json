@@ -2872,6 +2872,8 @@
   "Every beat has `say` (narration, 8–30 words, one idea) and exactly ONE visual change.",
   "viral_podcast ≥ 35% of beats; never the same template 3 times in a row unless `continues: true`.",
   "Pattern interrupt every 20–40 s: cine_slam, a number, a chat screen, a montage, a zoom_to_detail or a chapter_map.",
+  "Visual density: the screen changes every few seconds. Alternate viral_podcast (each with its own `shot` camera move) with zoom_to_detail (a different focus point each time), big_number, chapter_map, kinetic_text over a picture, checklist_reveal and split_compare / myth_vs_fact — never 3 photo beats of one template in a row.",
+  "The opening (first 30–60 s: hook through the title card / chapter_map overview) is the most visual part of the video: a new picture on every beat, no photo reused, beats of 2–5 s (≤ 12 spoken words; split a long hook sentence into two beats) with fast cuts (cine_transition cut / whip / zoom). Lint warns on a repeated photo or a single shot over ~5 s in the first 60 s.",
   "Intro: chapter_map mode overview once the chapters are named. Each chapter start: chapter_map mode enter (current = chapter number). Near the end: chapter_map mode complete (optional `next`).",
   "Before a new chapter you may recap with recap_stack (2–3 items, question = a phrase of say).",
   "cine_slam word / cine_tease phrase / cine_freeze word MUST appear in that beat's say. Never invent spoken words.",

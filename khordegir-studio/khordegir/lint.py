@@ -447,6 +447,9 @@ def lint_video(video_dir: str | Path, pkg_root: Path | None = None) -> list[tupl
     if doc.get("style"):
         from .catalog import lint_style
         issues.extend(lint_style(doc))
+    # visual density (PRINCIPLES #20): no photo on 2 beats in a row, <= 2 uses, a fast-cut opening
+    from .density import density_issues
+    issues.extend(density_issues([s for s in slides if isinstance(s, dict)]))
     issues.extend(fit_issues(vdir, yaml_path))
     return issues
 

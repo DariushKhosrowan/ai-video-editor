@@ -2,7 +2,7 @@
  "slug": "who-really-invented-christmas",
  "look": "candlelit-essay",
  "narration_source": "deck speaker notes",
- "beats": 69,
+ "beats": 79,
  "deck_slides": 18,
  "title": "Who Really Invented Christmas? (Not Coca-Cola)",
  "alternate_titles": [
@@ -19,12 +19,12 @@
   "concept": "A generic, unnamed Roman marble bust (not a portrait of any real emperor) wearing a red Santa hat, lit warm gold against a dark crimson background with soft bokeh lights. Big cream-and-gold text on the left. The joke lands in half a second: \"Romans? Santa? Which one is it?\" No real person's face, no brand logos."
  },
  "hook_15s": "Every December someone tells you Christmas was stolen from the Romans, and Santa's red suit was invented by Coca-Cola. One of those is shaky. The other is simply false. The real story is stranger — and it starts with a funeral list.",
- "description": "Who really invented Christmas? Not the Romans, not Coca-Cola, and not any single person. In this video we trace where Christmas actually came from: why it's on December 25 (the \"stolen from Sol Invictus\" theory vs. the much older \"calculation\" theory), how a 4th-century bishop became Sinterklaas and then Santa Claus, the 1823 poem that gave him his sleigh, the Civil War cartoonist who gave him his belly, the 1848 picture that made the Christmas tree famous, and the man who sent the first Christmas card in 1843 because he was too busy to write letters.\n\nBig ideas, explained clearly in plain English.\n\nChapters\n0:00 The hook\n0:56 The Date Nobody Recorded\n3:39 From Saint To Santa\n7:05 Trees And Cards\n\nSources:\nAndrew McGowan, \"How December 25 Became Christmas\" (Biblical Archaeology Society) — https://www.biblicalarchaeology.org/daily/biblical-topics/new-testament/how-december-25-became-christmas/\nBritannica, St. Nicholas — https://www.britannica.com/topic/Saint-Nicholas\nBritannica, Saturnalia — https://www.britannica.com/topic/Saturnalia-Roman-festival\nS. Hijmans, \"Temples and Priests of Sol in the City of Rome\" — https://www.researchgate.net/publication/242330197_Temples_and_Priests_of_Sol_in_the_City_of_Rome\nLibrary of Congress, \"A Visit from St. Nicholas\" — https://www.loc.gov/item/rbpe.11804300\nSmithsonian, Thomas Nast and Santa — https://www.smithsonianmag.com/history/civil-war-cartoonist-created-modern-image-santa-claus-union-propaganda-180971074/\nSnopes, Coca-Cola and Santa — https://www.snopes.com/fact-check/the-claus-that-refreshes/\nRoyal Collection Trust, the royal Christmas tree — https://www.rct.uk/collection/stories/a-royal-christmas/the-christmas-tree\nV&A, The first Christmas card — https://www.vam.ac.uk/articles/the-first-christmas-card\n\nAll images in this video are AI-generated illustrations.\n\n#Christmas #History #SantaClaus\n\n(Chapter times are estimated at 150 words per minute; adjust after the voice-over is cut.)",
+ "description": "Who really invented Christmas? Not the Romans, not Coca-Cola, and not any single person. In this video we trace where Christmas actually came from: why it's on December 25 (the \"stolen from Sol Invictus\" theory vs. the much older \"calculation\" theory), how a 4th-century bishop became Sinterklaas and then Santa Claus, the 1823 poem that gave him his sleigh, the Civil War cartoonist who gave him his belly, the 1848 picture that made the Christmas tree famous, and the man who sent the first Christmas card in 1843 because he was too busy to write letters.\n\nBig ideas, explained clearly in plain English.\n\nChapters\n0:00 The hook\n0:59 The Date Nobody Recorded\n3:45 From Saint To Santa\n7:10 Trees And Cards\n\nSources:\nAndrew McGowan, \"How December 25 Became Christmas\" (Biblical Archaeology Society) — https://www.biblicalarchaeology.org/daily/biblical-topics/new-testament/how-december-25-became-christmas/\nBritannica, St. Nicholas — https://www.britannica.com/topic/Saint-Nicholas\nBritannica, Saturnalia — https://www.britannica.com/topic/Saturnalia-Roman-festival\nS. Hijmans, \"Temples and Priests of Sol in the City of Rome\" — https://www.researchgate.net/publication/242330197_Temples_and_Priests_of_Sol_in_the_City_of_Rome\nLibrary of Congress, \"A Visit from St. Nicholas\" — https://www.loc.gov/item/rbpe.11804300\nSmithsonian, Thomas Nast and Santa — https://www.smithsonianmag.com/history/civil-war-cartoonist-created-modern-image-santa-claus-union-propaganda-180971074/\nSnopes, Coca-Cola and Santa — https://www.snopes.com/fact-check/the-claus-that-refreshes/\nRoyal Collection Trust, the royal Christmas tree — https://www.rct.uk/collection/stories/a-royal-christmas/the-christmas-tree\nV&A, The first Christmas card — https://www.vam.ac.uk/articles/the-first-christmas-card\n\nAll images in this video are AI-generated illustrations.\n\n#Christmas #History #SantaClaus\n\n(Chapter times are estimated at 150 words per minute; adjust after the voice-over is cut.)",
  "chapters": [
   "0:00 The hook",
-  "0:56 The Date Nobody Recorded",
-  "3:39 From Saint To Santa",
-  "7:05 Trees And Cards"
+  "0:59 The Date Nobody Recorded",
+  "3:45 From Saint To Santa",
+  "7:10 Trees And Cards"
  ],
  "tags": [
   "who invented christmas",
@@ -60,7 +60,7 @@
   {
    "beats": [
     1,
-    2
+    4
    ],
    "seconds": 18,
    "hook_caption": "WHO INVENTED CHRISTMAS?",
@@ -68,8 +68,8 @@
   },
   {
    "beats": [
-    25,
-    27
+    35,
+    37
    ],
    "seconds": 28,
    "hook_caption": "THE DATE WAS PROBABLY NOT STOLEN. SOME",
@@ -77,15 +77,15 @@
   },
   {
    "beats": [
-    31,
-    35
+    41,
+    45
    ],
    "seconds": 34,
    "hook_caption": "GOLD IN THE STOCKINGS",
    "title": "Gold in the stockings"
   }
  ],
- "estimated_runtime": "9:09",
+ "estimated_runtime": "9:14",
  "narration_words": 1274,
  "sources": [
   "https://www.biblicalarchaeology.org/daily/biblical-topics/new-testament/how-december-25-became-christmas/",
