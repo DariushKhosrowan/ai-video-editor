@@ -88,7 +88,7 @@ Stage.template({
       bottom: ltBottom + "px",
     });
 
-    const rawEyebrow = Stage.plain(s.eyebrow || s.chapter_title || "").replace(/\/\/+/g, "·").trim();
+    const rawEyebrow = Stage.plain(s.eyebrow || (s._chapter_title_visible ?? (Stage.visibleLabel ? Stage.visibleLabel(s.chapter_title, s) : s.chapter_title)) || "").replace(/\/\/+/g, "·").trim();
     const shortEyebrow = rawEyebrow
       ? rawEyebrow.split("·").slice(0, 2).map((x) => x.trim()).filter(Boolean).join(" · ").slice(0, 34)
       : "";
