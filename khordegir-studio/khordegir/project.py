@@ -255,17 +255,27 @@ def resolve_asset_path(project_dir: Path, raw: Any, *, kind: str = "file") -> Op
     s = raw.strip()
     if not s or re.match(r"^(https?:|data:|blob:)", s):
         return None
-    if s.startswith("/assets/"):
-        cand = PKG_DIR / "assets" / s[len("/assets/"):]
-        return cand if cand.exists() else None
-    if s.startswith("assets/"):
-        cand = PKG_DIR / s
-        return cand if cand.exists() else None
+    if s.startswith("/assets/") or s.startswith("assets/"):
+        rel = s.lstrip("/")[len("assets/"):]
+        cand = PKG_DIR / "assets" / rel
+        if cand.exists():
+            return cand
+        if kind == "image":
+            from .imageref import resolve_image
+            return resolve_image(rel, (PKG_DIR / "assets",))
+        return None
     clean = s.lstrip("/")
     for base in (project_dir, project_dir / "img", project_dir / "audio", PKG_DIR / "assets"):
         cand = base / clean
         if cand.exists():
+            if kind == "image":
+                from .imageref import browser_ready
+                return browser_ready(cand)
             return cand
+    if kind == "image":
+        # tolerant lookup: other letter case, other extension (photo.png -> photo.jpg), tiff/heic converted to jpg
+        from .imageref import resolve_image
+        return resolve_image(clean, (project_dir / "img", project_dir, PKG_DIR / "assets"))
     return None
 
 

@@ -283,6 +283,18 @@
    "selector": "[data-feature='export.recordings'],[data-feature='export.finish_last'],[data-feature='export.rerender_last']"
   },
   {
+   "id": "logo",
+   "before": "(new)",
+   "after": "Export → Logo watermark on finished videos (toggle) / Logo watermark options…; Preferences → Logo: on/off, opacity, size, margin, choose a logo file (default: English Convey) — live preview on the stage, burned in bottom-right by Finish → MP4",
+   "selector": "#mLogo,[data-feature='export.logo'],#pLogo,#pLogoOpacity,#pLogoSize,#logoPreview"
+  },
+  {
+   "id": "podcast_voice",
+   "before": "(new)",
+   "after": "Export → Podcast voice on finished videos (toggle) / Enhance voice of the last take / Podcast voice A/B preview / options…; Recordings… → 🎙 Enhance voice, A/B per take; Preferences → Voice: on/off, preset (Podcast smart / Light clean / Studio max), strength (auto or 0-100 %), target loudness (-16 / -14 / -18 / -23 LUFS), installed AI models + GPU — khordegir enhance-voice / finish --voice",
+   "selector": "#mVoice,[data-feature='export.voice_last'],[data-feature='export.voice_preview'],[data-feature='export.voice'],#pVoice,#pVoicePreset,#pVoiceControls,#pVoiceTp,#pVoiceBest,#pVoiceLufs,[data-feature='export.voice_best'],#pVoiceStatus,#pVoicePreview"
+  },
+  {
    "id": "layouts",
    "before": "(fixed)",
    "after": "View → 4 layouts; F = stage only",

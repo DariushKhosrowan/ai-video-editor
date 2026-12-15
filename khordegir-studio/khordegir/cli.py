@@ -115,6 +115,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_lint = sub.add_parser("lint", help="Check a video.yaml project (templates, fields, images, markup, layouts) before building")
     p_lint.add_argument("folder", help="Project directory containing video.yaml")
     p_lint.add_argument("--strict", action="store_true", help="Treat WARN as failure too")
+    p_lint.add_argument("--fit", action="store_true", help="Measure every slide on the stage first and warn where auto-fit had to shrink/cut text a lot")
 
     p_st = sub.add_parser("stills", help="Fast review: one settled PNG/JPEG per slide + contact-sheet.png + slides.pdf + layout QA report")
     p_st.add_argument("project", help="Project directory containing video.yaml")
@@ -177,6 +178,31 @@ def build_parser() -> argparse.ArgumentParser:
     p_fin.add_argument("--rerender", action="store_true", help="Re-render visuals crisp from the beat sidecar and lay the recorded audio under them")
     p_fin.add_argument("--project", default=None, help="Project folder (default: read from the sidecar)")
     p_fin.add_argument("--crf", type=int, default=18, help="x264 CRF (default 18)")
+    p_fin.add_argument("--logo", default=None, help="Burn a logo watermark into the bottom-right corner: 'default' (bundled English Convey logo) or an image file (PNG with transparency works best)")
+    p_fin.add_argument("--logo-opacity", type=float, default=0.35, help="Logo opacity 0-1 (default 0.35)")
+    p_fin.add_argument("--logo-size", type=float, default=12.0, help="Logo width in %% of the video width (default 12)")
+    p_fin.add_argument("--logo-margin", type=float, default=2.5, help="Gap to the right/bottom edge in %% of the video width (default 2.5)")
+    p_fin.add_argument("--voice", default=None, choices=("podcast", "light", "max", "off"), help="Podcast voice: enhance the recorded voice before the video is finished (podcast = smart, recommended)")
+    p_fin.add_argument("--voice-strength", default="auto", help="AI clean-up blended with the original: auto (from the analysis) or 0-1")
+    p_fin.add_argument("--voice-lufs", type=float, default=-16.0, help="Target loudness in LUFS (default -16; YouTube plays -14 at full level)")
+    p_fin.add_argument("--voice-backend", default="auto", choices=("auto", "isolator", "mossformer2", "dsp"), help="ML backend (auto = best installed; dsp = no AI)")
+    from .voice_enhance import add_cli_args as _voice_flags
+    _voice_flags(p_fin, "voice-")
+    p_ev = sub.add_parser("enhance-voice", help="Podcast voice: smart AI + DSP enhancement of an already-recorded take or video (video copied, not re-encoded)")
+    p_ev.add_argument("input", nargs="?", help="A take or video (.webm/.mp4/.mov/.mkv) or audio file (.wav/.m4a/.mp3/.flac …)")
+    p_ev.add_argument("-o", "--out", default=None, help="Output file (default: <name>-voice.<ext> next to the input; .wav/.m4a/.mp3/.flac for audio only)")
+    p_ev.add_argument("--preset", default="podcast", choices=("podcast", "light", "max"), help="podcast = smart, recommended · light = gentle clean · max = studio max (+ super-resolution when installed)")
+    p_ev.add_argument("--strength", default="auto", help="AI clean-up blended with the original: auto (from the analysis) or 0-1 (lower = more natural, more room tone)")
+    p_ev.add_argument("--target-lufs", type=float, default=-16.0, help="Integrated loudness target (default -16 LUFS podcast/YouTube; -14 for YouTube's reference level)")
+    p_ev.add_argument("--backend", default="auto", choices=("auto", "isolator", "mossformer2", "dsp"), help="ML backend (auto = best installed; dsp = no AI, ffmpeg chain + WPE dereverb when installed)")
+    p_ev.add_argument("--device", default="auto", help="auto (CUDA when available) | cuda | cuda:1 | cpu")
+    p_ev.add_argument("--preview", type=float, nargs="?", const=15.0, default=None, metavar="SECONDS",
+                      help="Only an A/B preview of the SECONDS (default 15) with the most speech: <name>.voice-before/-after.wav, .voice-ab.mp3, .voice-ab.png")
+    p_ev.add_argument("--analyze", action="store_true", help="Only analyse and print the report (noise, echo, clipping, tone, loudness)")
+    p_ev.add_argument("--check", action="store_true", help="Show what is installed: ML backends, GPU, ffmpeg filters")
+    p_ev.add_argument("--download", action="store_true", help="Download the voice models now (the installer does this)")
+    p_ev.add_argument("--json", action="store_true", help="Print the full report as JSON at the end")
+    _voice_flags(p_ev)
 
     for cmd_name in ("build", "render"):
         p_r = sub.add_parser(cmd_name, help="Build/render a video.yaml project across 16:9, 9:16, and/or 1:1 (render-farm ready)")
@@ -226,6 +252,58 @@ def _lint_gate(args: argparse.Namespace) -> bool:
         print(f"lint: {len(errors)} error(s) — fix them or pass --force", file=sys.stderr)
         return False
     return True
+
+
+def _enhance_voice(args: argparse.Namespace) -> int:
+    from . import voice_enhance as ve
+    say = lambda m: print(m, flush=True)  # noqa: E731 — progress lines for the Studio job window
+    if args.check or args.download:
+        st = ve.status()
+        print("Podcast voice — what is installed")
+        print(f"  ML python : {st['ml_python'] or '— none (ffmpeg DSP fallback only)'}")
+        print(f"  backends  : {', '.join(st['backends']) or '—'}" + ("  (+ super-resolution)" if st["restore"] else ""))
+        gpu = f"{st['gpu']} ({st['gpu_mem_gb']} GB)" if st["cuda"] else "none — runs on the CPU"
+        print(f"  GPU       : {gpu}")
+        print(f"  models in : {st['model_cache']}")
+        if st["ffmpeg_missing_filters"]:
+            print("  ffmpeg is missing filters:", ", ".join(st["ffmpeg_missing_filters"]))
+        if args.download:
+            if not st["ml_python"]:
+                print("✗ no ML backend installed — run: bash khordegir-studio/install-voice.sh")
+                return 1
+            import subprocess
+            r = subprocess.run([st["ml_python"], "-m", "khordegir.voice_ml", "--download"], cwd=str(Path(ve.__file__).resolve().parents[1]))
+            return r.returncode
+        return 0
+    if not args.input:
+        print("enhance-voice: give a take/video/audio file (or --check)")
+        return 2
+    if args.analyze:
+        a = ve.analyze(args.input)
+        print(f"Voice analysis of {Path(args.input).name} ({a['duration']:g} s):")
+        for n in a["notes"]:
+            print("  " + n)
+        ml = ve.find_ml()
+        p = ve.plan(a, args.preset, args.strength, args.target_lufs, ml=bool(ml.get("backends")) and args.backend != "dsp",
+                    controls=ve.controls_from_args(args), true_peak=args.true_peak,
+                    tools={"dereverb": bool(ml.get("dereverb")), "breath": bool(ml.get("breath"))})
+        print("Plan:")
+        for line in ve.describe_plan(p):
+            print("  " + line)
+        if args.json:
+            print(json.dumps({"analysis": a, "plan": p}, ensure_ascii=False))
+        return 0
+    kw = dict(preset=args.preset, strength=args.strength, target_lufs=args.target_lufs, backend=args.backend, device=args.device, log=say,
+              controls=ve.controls_from_args(args), true_peak=args.true_peak)
+    if args.preview:
+        rep = ve.preview(args.input, Path(args.out).parent if args.out else None, args.preview, **kw)
+    else:
+        rep = ve.enhance(args.input, args.out, **kw)
+    if rep.get("fallback"):
+        print("  note:", rep["fallback"])
+    if args.json:
+        print(json.dumps(rep, ensure_ascii=False))
+    return 0
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -293,6 +371,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 0
 
     if args.command == "lint":
+        if getattr(args, "fit", False):
+            from .stills import measure_fit
+            print(f"auto-fit report: {measure_fit(args.folder)}")
         issues = lint_video(args.folder)
         for n, lvl, msg in issues:
             print(format_issue(n, lvl, msg))
@@ -366,11 +447,25 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 0 if not errs else 1
     if args.command == "finish":
         from .finish import finish
-        res = finish(args.recording, out=args.out, rerender_slides=args.rerender, project=args.project, crf=args.crf)
+        from .watermark import make as make_watermark
+        from .voice_enhance import make as make_voice
+        wm = make_watermark(args.logo, args.logo_opacity, args.logo_size, args.logo_margin) if args.logo else None
+        from .voice_enhance import controls_from_args as _vc
+        voice = make_voice(args.voice, args.voice_strength, args.voice_lufs, args.voice_backend, controls=_vc(args, "voice-"),
+                           true_peak=args.voice_true_peak) if args.voice and args.voice != "off" else None
+        res = finish(args.recording, out=args.out, rerender_slides=args.rerender, project=args.project, crf=args.crf, watermark=wm,
+                     voice=voice, log=lambda m: print(m, flush=True))
         print(f"✓ {res['out']}" + (f"  (beats {res['beats']})" if res.get("beats") else ""))
+        if voice and res.get("voice"):
+            v = res["voice"]
+            print(f"  voice: {v['plan']['label']} · {(v.get('ml') or {}).get('license') or 'ffmpeg DSP'} · {v['after']['lufs']:.1f} LUFS · true peak {v['after']['true_peak']:.1f} dBTP")
+        if wm:
+            print(f"  logo: {Path(wm['file']).name} · opacity {round(wm['opacity'] * 100)}% · {wm['size']:g}% wide · bottom-right")
         if res.get("note"):
             print("  note:", res["note"])
         return 0
+    if args.command == "enhance-voice":
+        return _enhance_voice(args)
     if args.command in ("live", "studio"):
         from .live import serve
         serve(args.project, host=args.host, port=args.port, open_app=args.command == "studio" or bool(getattr(args, "open", False)))

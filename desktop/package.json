@@ -1,0 +1,40 @@
+{
+  "name": "khordegir-studio-desktop",
+  "productName": "Khordegir Studio",
+  "version": "0.1.0",
+  "description": "Khordegir Studio as its own Linux app: runs on the NVIDIA GPU, starts the Studio server itself, records the stage with NVENC (no share picker) and the microphone raw from PipeWire/PulseAudio.",
+  "main": "main.js",
+  "license": "MIT",
+  "author": "Dariush Khosrowan",
+  "homepage": "https://github.com/DariushKhosrowan/ai-video-editor",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "check": "node --check main.js && node --check preload.js && node --check lib/ffargs.js && node --check lib/devices.js && node --check lib/recorder.js && node --check lib/servers.js && node --check lib/gpu.js",
+    "dist": "npm --prefix .. install --omit=dev --no-audit && electron-builder --linux AppImage deb",
+    "dist:appimage": "npm --prefix .. install --omit=dev --no-audit && electron-builder --linux AppImage"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "ir.khosrowan.khordegir.studio",
+    "productName": "Khordegir Studio",
+    "executableName": "khordegir-studio",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "preload.js", "lib/**", "build/icon.png", "package.json"],
+    "extraResources": [
+      { "from": "../khordegir-studio", "to": "khordegir-studio", "filter": ["**/*", "!videos/**", "videos/_new-video/**", "!tests/**", "!**/__pycache__/**", "!**/recordings/**", "!**/*.mp4"] },
+      { "from": "..", "to": "app-root", "filter": ["server.js", "package.json", "lib/**", "public/**", "src/**", "node_modules/**", "!**/*.test.js"] }
+    ],
+    "linux": {
+      "target": ["AppImage", "deb"],
+      "category": "AudioVideo",
+      "icon": "build/icon.png",
+      "synopsis": "Record Khordegir videos: stage + teleprompter + voice",
+      "desktop": { "entry": { "Name": "Khordegir Studio", "StartupWMClass": "Khordegir Studio", "Keywords": "video;record;teleprompter;" } }
+    },
+    "deb": { "depends": ["python3", "ffmpeg", "pulseaudio-utils | pipewire-pulse"] }
+  }
+}

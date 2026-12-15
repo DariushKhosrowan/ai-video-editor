@@ -99,3 +99,29 @@ flowchart LR
   `data-cine-keep`: the layer does not strip or re-time them).
 * **Lint:** `cine_transition` / `shot` validated; same composition (template + mode/phase) > 2 in a row warns
   unless the beat `continues` the previous shot.
+
+## Text auto-fit and tolerant images (2026-12-15)
+
+**No text can leave the frame.** `Stage.load` (stage/core.js) ends with one shared pass, `Stage.fitText`, so the
+editor preview, the live/prompter stage, OBS, stills, reels and the final render all get it — no template does its
+own. At the settled frame (template entrances done, cinematic camera neutralised) every text block — the template's
+`t-*` text element, a caption, a tease tag or a word slam — is checked against its own box and the safe area
+(frame minus 16/10 px; inside the cine letterbox bars and pulled in by the cine camera's push/track/dutch move over
+the whole beat, `Stage.cine.safeRect`). A block that does not fit is (1) shrunk with all its descendants (font size
+and line height) down to 60 % (never below 16 px), (2) moved back inside the safe area (its positioned container,
+via the `translate` property so GSAP transforms keep working), (3) allowed to wrap, (4) as a last resort cut at a
+word with "…". Text that is hidden, parked off-frame, scrolled away inside a panel or inside a template's own zoom
+(chapter_map fly-in) is left alone; `data-no-fit` opts an element out, `auto_fit: false` a beat.
+`Stage.load` returns what it did as `fit: [{text, scale, wrapped, ellipsized, moved}]`.
+
+`khordegir stills` writes it to `<project>/out/fit_report.json` (and its QA now measures glyphs, letterbox
+included); `khordegir lint --fit` measures every slide without screenshots. Lint WARNs when auto-fit had to
+shrink a text below 75 % or cut it, so a too-long field is fixed in video.yaml rather than silently shrunk.
+
+**Any picture, any name.** `khordegir/imageref.py` (Python: project loading, stills, render, live, lint, images)
+and `lib/imageResolve.js` (Node editor server: `/projects/<name>/img/*`, uploads, project validation) resolve an
+image reference by exact path, then other letter case, then the same stem with any image extension (`photo.png`
+finds `photo.jpg`). png/jpg/jpeg/webp/avif/gif/bmp/svg are used as they are; tiff/heic/heif/jfif/… are converted
+once to `<stem>.jpg` (quality 88) beside the original. A reference that resolves to nothing is a lint ERROR.
+Project pictures are tracked by git whatever their format (`.gitignore` re-includes `khordegir-studio/videos/**/img/**`
+and `videos/*/thumbnail.*`; `out/` stays ignored), and `tools/import_deck_package.py` always writes JPEG.

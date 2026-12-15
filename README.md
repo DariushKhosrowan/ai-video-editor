@@ -52,6 +52,40 @@
 چون منبع هرگز تغییر نمی‌کند، همان پروژه را می‌توان دوباره با انکودر متفاوت رندر کرد، یا به
 DaVinci Resolve / Premiere خروجی داد.
 
+## برنامه‌ی دسکتاپ (لینوکس) — Khordegir Studio Desktop
+
+استودیو حالا یک برنامه‌ی مستقل است، نه یک تب مرورگر: خودش سرور استودیو را بالا می‌آورد، روی کارت NVIDIA اجرا می‌شود،
+صحنه را بدون پنجره‌ی «اشتراک‌گذاری» با انکودر سخت‌افزاری NVENC ضبط می‌کند و صدای میکروفون را خام و بی‌پردازش
+(۴۸ کیلوهرتز، بدون حذف نویز/اکو/AGC) مستقیم از PipeWire/PulseAudio می‌گیرد — یعنی بدون لگ و بدون خراب‌شدن صدا.
+
+```bash
+bash desktop/install-linux.sh          # نصب + افزودن «Khordegir Studio» به منوی برنامه‌ها
+bash desktop/install-linux.sh --test   # نصب + یک ضبط آزمایشی ۶ ثانیه‌ای
+khordegir-studio                       # اجرا از ترمینال
+```
+
+**واترمارک لوگو:** خروجی نهایی (Export → Finish → MP4) می‌تواند لوگو را در گوشهٔ پایین-راست، نیمه‌شفاف بگذارد؛
+شفافیت (پیش‌فرض ۳۵٪)، اندازه (پیش‌فرض ۱۲٪ عرض ویدیو) و فاصله از لبه در *Preferences → Logo* قابل تنظیم است و لوگوی پیش‌فرض
+English Convey است (`khordegir-studio/khordegir/assets/logos/`). از خط فرمان: `khordegir finish <take> --logo default --logo-opacity 0.35`.
+
+**صدای پادکست (Podcast voice):** صدای ضبط‌شده (مثلاً با میکروفون یقه‌ای BOYA mini) را هوشمند بهتر می‌کند — اول تحلیل
+(نویز، اکوی اتاق، کلیپ، «س»های تیز، رنگ صدا، بلندی)، بعد پاک‌سازی با هوش مصنوعی روی کارت NVIDIA
+(ClearerVoice MossFormer2 48kHz، مجوز Apache-2.0)، اکولایزر و دی‌اسر و کمپرسور پادکستی، و در آخر ‎-16 LUFS‎ با پیک ‎≤ -1 dBTP‎.
+ویدیو کپی می‌شود (بدون رمزگذاری دوباره). به‌طور پیش‌فرض خاموش است؛ برای Finish آن را در *Preferences → Voice* یا منوی Export روشن کنید. در استودیو: *Export → Enhance voice / Podcast voice A/B preview* و *Preferences → Voice*.
+**نسخه ۲:** حالت **Auto** (پیش‌فرض و بهترین) هر برداشت را تحلیل می‌کند و هر مرحله را خودش تنظیم می‌کند؛ همه‌ی مراحل قابل تنظیم‌اند: کاهش نویز، میکس هوش مصنوعی (wet/dry)، کاهش اکو/اتاق (WPE)، های‌پس، گرمی، وضوح (presence)، هوا (air)، دی‌اسر، کمپرسور، نفس و کلیک دهان، بلندی هدف (‎-14/-16/-19/-23 LUFS‎) و سقف پیک واقعی. دکمه‌ی *Reset to best* همه را به Auto برمی‌گرداند.
+**نسخه ۳:** پنج مرحله‌ی تازه، هر کدام با Auto و اسلایدر: **De-plosive** (پاپ «پ/ب»)، **Hum removal** (وزوز برق ۵۰/۶۰ هرتز، بعد از هوش مصنوعی)، **Clicks & crackle repair**، **Level riding** و **Tube warmth** (پیش‌فرض خاموش در Podcast). دی‌اسر دوباندی و De-plosive فقط وقتی روشن می‌شوند که «س»ها یا پاپ‌ها واقعاً زیاد باشند. بلندی دقیقاً روی هدف قفل می‌شود (‎-16.0 LUFS‎). روی برداشت سخت یقه‌ای در مقایسه با نسخه ۲: کف نویز ‎-64.6‎ به‌جای ‎-62.9 dBFS‎، «س» تیز ‎+4.3‎ به‌جای ‎+8.4 dB‎، DNSMOS OVRL ‎3.03‎ به‌جای ‎2.99‎. دستور: `khordegir enhance-voice take.mp4 --preset podcast` (و `--plosive/--hum/--repair/--level/--tube`).
+
+```bash
+bash khordegir-studio/install-voice.sh                       # یک‌بار: مدل‌های هوش مصنوعی صدا (CUDA روی NVIDIA)
+cd khordegir-studio
+python3 -m khordegir enhance-voice take.mp4 --preview        # پیش‌نمایش ۱۵ ثانیه‌ای قبل/بعد
+python3 -m khordegir enhance-voice take.mp4                  # → take-voice.mp4   (--preset light|max  --target-lufs -14)
+python3 -m khordegir finish take.webm --voice podcast        # Finish با صدای بهترشده (+ لوگو)
+python3 -m khordegir enhance-voice take.mp4 --warmth -2 --deess 60 --dereverb 70 --target-lufs -14   # تنظیم دستی هر مرحله
+```
+
+جزئیات: [`desktop/README.md`](desktop/README.md)
+
 ## نصب
 
 ```bash

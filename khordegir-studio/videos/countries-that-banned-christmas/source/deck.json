@@ -1,0 +1,241 @@
+{
+  "title": "The Countries That Banned Christmas",
+  "template": "feature",
+  "palette": "nocturne",
+  "typography": "editorial-serif",
+  "treatment": "gradient_wash",
+  "brand": {
+    "name": "English Convey",
+    "site": "youtube.com/@EnglishConvey"
+  },
+  "slides": [
+    {
+      "layout": "title",
+      "eyebrow": "A history of the war on Christmas",
+      "title": "Christmas Was Illegal",
+      "subtitle": "The countries that banned Christmas and why every ban failed",
+      "notes": "HOOK (0:00-0:15). Imagine it is Christmas morning. You light a fire, you cook a big dinner, you stay home from work. And then there is a knock at the door, because what you just did is against the law. This is not a movie plot. It really happened, in more than one country, and in a few places something like it still happens today. Let's go through every government that tried to ban Christmas, and find out why none of them could make it stick."
+    },
+    {
+      "layout": "image",
+      "title": "A crime called Christmas",
+      "body": "Boston, 1659. Skip work on December 25 and you pay five shillings.",
+      "image": "s02-crime.png",
+      "image_prompt": "A colonial New England meeting house in deep winter at dusk, snow on a wooden fence, one warm window, stern dark sky, cinematic oil painting, subject on the right, quiet dark space on the left, no text, no people",
+      "placement": "bleed",
+      "notes": "In May 1659 the government of the Massachusetts Bay Colony passed a law with a very clear name: the Penalty for Keeping Christmas. Anyone caught observing the day, by not working, by feasting, or 'any other way', had to pay five shillings. The state's own law library puts that at around fifty dollars today. But Boston didn't invent this idea. It copied it from England, where the fight over Christmas had turned into actual street battles. To understand it, we have to go back a few years. Source: Mass.gov Trial Court Law Libraries, https://www.mass.gov/news/massachusetts-law-banning-christmas"
+    },
+    {
+      "layout": "section",
+      "eyebrow": "01",
+      "title": "England cancels Christmas",
+      "body": "A Puritan Parliament decided the feast was sinful and unbiblical.",
+      "notes": "Part one: England. And quick myth-buster before we start. People love to say Oliver Cromwell banned Christmas. He supported it, but historians say the ban came from Parliament as a whole, not from Cromwell personally. Source: Oliver Cromwell Association, http://olivercromwell.org/faqs4.htm; HistoryExtra, https://www.historyextra.com/period/stuart/no-christmas-under-cromwell-the-puritan-assault-on-christmas-during-the-1640s-and-1650s"
+    },
+    {
+      "layout": "image",
+      "title": "The 1647 ordinance",
+      "body": "Christmas, Easter and Whitsun were no longer to be observed as holidays.",
+      "image": "s04-ordinance.png",
+      "image_prompt": "A dim 17th-century English parliamentary chamber lit by tall windows and candles, empty wooden benches, a sealed parchment on a table in the foreground, cinematic oil painting, muted gold and brown, no text, no faces",
+      "placement": "right",
+      "notes": "In the 1640s England was in the middle of a civil war, and the Puritans in Parliament were winning. To them, Christmas was a problem. There was nothing in the Bible about celebrating on December 25. The holiday smelled of the old Catholic church. And honestly, it was a twelve-day party known for drinking, gambling and chaos. In 1644 Christmas fell on a monthly fast day, so Parliament told people to fast instead of feast. Then, in June 1647, it went all the way and passed an ordinance abolishing Christmas, Easter and Whitsun as holidays. Shops had to stay open. Churches were supposed to stay closed. In London, town criers reportedly walked the streets calling, 'No Christmas! No Christmas!' Sources: History of Parliament, https://historyofparliament.com/2013/12/22/christmas-during-the-civil-war; IALS, https://ials.sas.ac.uk/news-events/blogs/day-25-december-1647-christmas-was-cancelled"
+    },
+    {
+      "layout": "hero-proof",
+      "title": "The town that rioted for Christmas",
+      "image": "s05-riot.png",
+      "image_prompt": "A crowd of silhouetted 17th-century townspeople at night in a narrow medieval English street, torches and holly, a cathedral spire in the distance, motion and smoke, cinematic oil painting, dark and dramatic, no recognizable faces, no text",
+      "items": [
+        {
+          "heading": "Canterbury",
+          "body": "Crowds forced shops shut on Christmas Day 1647"
+        },
+        {
+          "heading": "Ipswich",
+          "body": "Riots reported with one death"
+        },
+        {
+          "heading": "Norwich",
+          "body": "Unrest in 1648 ended in a deadly explosion"
+        }
+      ],
+      "notes": "People did not take this quietly. On Christmas Day 1647 the mayor of Canterbury ordered the market to open as normal. A shopkeeper who closed for the holiday was going to be punished. A crowd gathered, forced the shops to shut, and the mayor was knocked to the ground. Today it's remembered as the Plum Pudding Riots. There was trouble in other towns too: in Ipswich one person was reported killed. And in Norwich in 1648, a standoff that began partly over Christmas ended when the city's gunpowder store exploded, killing dozens. Historians are careful here: Christmas did not cause the Second Civil War, but it became a symbol for everyone who was angry at Parliament. Sources: National Geographic, https://www.nationalgeographic.com/premium/article/christmas-ban-england-puritans-cromwell; IALS (Ipswich); NTU explainer, 2 Dec 2026, https://www.ntu.ac.uk/news/articles/2026/12/the-time-christmas-was-cancelled"
+    },
+    {
+      "layout": "statement",
+      "title": "Christmas came back with the king.",
+      "body": "1660: Charles II returns and the anti-Christmas laws are thrown out.",
+      "notes": "And the ban mostly didn't work anyway. Historians who read court records from those years found ordinary people still mentioning Christmas as if nothing had changed. Royalist writers fought back with pamphlets. In one from 1652, Father Christmas himself complains about how he's been treated. In 1660 the monarchy returned, King Charles the Second took the throne, and the anti-Christmas laws were swept away. The ban lasted about thirteen years. Sources: University of Portsmouth, https://history.port.ac.uk/?p=3026; HistoryExtra (link above)"
+    },
+    {
+      "layout": "image",
+      "title": "Five shillings in Boston",
+      "body": "The colony's ban lasted 22 years. Historians have found no record of anyone being prosecuted.",
+      "image": "s07-boston.png",
+      "image_prompt": "A cold colonial harbour town in winter, wooden houses, a single wreath of holly hidden behind a shutter, grey-blue twilight with one warm light, cinematic oil painting, subject on the left, no text, no people",
+      "placement": "left",
+      "notes": "Which brings us back to Boston. The Puritans who founded Massachusetts shared the same views, and in 1659 they wrote the five-shilling fine into law. Some of them reportedly called the Christmas mince pie 'idolatry in a crust'. But here's the interesting part. The historian Stephen Nissenbaum looked for prosecutions under the law and found none. It was more of a statement than a crackdown. As more non-Puritan settlers arrived, the law was dropped in 1681. Still, Christmas stayed unpopular in New England for a long time after that. Sources: HISTORY.com, https://www.history.com/articles/when-massachusetts-banned-christmas; New England Historical Society, https://newenglandhistoricalsociety.com/when-the-puritans-banned-mincemeat-pie"
+    },
+    {
+      "layout": "triptych",
+      "title": "Scotland waits until 1958",
+      "image": "s08-scotland.png",
+      "image_prompt": "A stark stone Scottish kirk on a windswept hill in winter twilight, bare trees, a faint light in one window, tall narrow composition, cinematic oil painting, cold blue and grey with one warm glint, no text, no people",
+      "items": [
+        {
+          "heading": "1560",
+          "body": "The Reformed Kirk rejects Christmas as a feast"
+        },
+        {
+          "heading": "1640",
+          "body": "Parliament abolishes the Yule vacation and all observance"
+        },
+        {
+          "heading": "1958",
+          "body": "Christmas Day finally becomes a public holiday"
+        }
+      ],
+      "notes": "Now, Scotland went even further, and for much longer. After the Reformation in 1560, the Church of Scotland rejected Christmas as an unbiblical feast. In 1640 the Scottish Parliament abolished, in its words, the 'Yule vacation and all observation thereof in time coming'. One church in Glasgow had already ordered people who celebrated Yule to be excommunicated. The laws were later relaxed, but the church's disapproval stayed. For centuries most Scots worked on December 25, and the big winter party moved to New Year's Eve, which is why Hogmanay is such a huge deal there. Christmas Day is usually said to have become a public holiday in Scotland only in 1958, and Boxing Day in 1974. Sources: National Records of Scotland, https://blog.nrscotland.gov.uk/2018/12/10/christmas-banned-in-scotland; Historic Environment Scotland, https://blog.historicenvironment.scot/2016/12/timeline-christmas-scotland"
+    },
+    {
+      "layout": "section",
+      "eyebrow": "02",
+      "title": "Communists rename Christmas",
+      "body": "In the twentieth century the bans came from atheist states.",
+      "notes": "Part two. The Puritans banned Christmas because they thought it wasn't religious enough. Three hundred years later, a new kind of government banned it because it was too religious."
+    },
+    {
+      "layout": "image",
+      "title": "Moscow outlaws the tree",
+      "body": "By 1929 Christmas was a working day and selling fir trees was forbidden.",
+      "image": "s10-soviet.png",
+      "image_prompt": "A snowy 1920s Moscow-style street at night, onion-dome silhouettes, a lone undecorated fir tree lying in the snow by a lamppost, red and black constructivist mood, cinematic illustration, dark and moody, no text, no people",
+      "placement": "bleed",
+      "notes": "After the Russian Revolution, the new Soviet state set out to push religion out of public life. At first the old customs carried on, but by the late 1920s the campaign got serious. In 1928 Grandfather Frost, Russia's version of Santa, was denounced as 'an ally of the priest and the kulak', the wealthy peasant the regime hated. In 1929 Christmas became an ordinary working day, and cutting down or selling Christmas trees was banned. Volunteers were reportedly sent around to check whether people were hiding trees at home. Sources: TASS, https://tass.com/society/2067255; Wikipedia, Ded Moroz, https://en.wikipedia.org/wiki/Ded_Moroz; Spanish Ministry of Culture archive, https://www.cultura.gob.es/cultura/areas/archivos/mc/archivos/cdmh/exposiciones-y-actividades/echa-un-vistazo/navidad-urss-cartel-propagandistico.html"
+    },
+    {
+      "layout": "panorama-sidebar",
+      "title": "The tree returns in disguise",
+      "image": "s11-newyear.png",
+      "image_prompt": "A huge glowing fir tree in a grand Soviet-era hall decorated with red stars instead of angels, children seen only as small distant silhouettes, wide panoramic composition, warm gold light against deep red and black, cinematic illustration, no text, no faces",
+      "items": [
+        {
+          "heading": "28 Dec 1935",
+          "body": "Pravda calls for a New Year tree for children"
+        },
+        {
+          "heading": "The swap",
+          "body": "A red star replaces the Christmas star"
+        },
+        {
+          "heading": "1947",
+          "body": "January 1 becomes an official day off"
+        }
+      ],
+      "notes": "Then came one of history's great U-turns. On the 28th of December 1935, the party newspaper Pravda printed a short letter by the official Pavel Postyshev. Before the revolution, he wrote, rich families had their trees, while workers' children watched through the windows. Why should Soviet children be denied that joy? Within days the tree was back. But it came back with a new identity. It was now a New Year tree. The star on top became a red Soviet star. Grandfather Frost returned too, bringing gifts on New Year's morning instead of at Christmas. That's why, across much of the former Soviet world, New Year is still the biggest holiday of the winter. Sources: Library of Congress, https://blogs.loc.gov/law/2016/01/christmas-soviet-style; TASS, https://tass.com/society/1728503"
+    },
+    {
+      "layout": "image",
+      "title": "Cuba trades Christmas for sugar",
+      "body": "Dropped in 1969 for a record harvest. Restored in 1997 for a papal visit.",
+      "image": "s12-cuba.png",
+      "image_prompt": "Endless Caribbean sugar cane fields at golden dusk, a lone machete stuck in the soil, a small string of faded Christmas lights on a fence post, cinematic oil painting, warm amber and deep green, subject on the right, no text, no people",
+      "placement": "right",
+      "notes": "Cuba's story is stranger. In 1969, Fidel Castro's government dropped Christmas from the calendar. The official reason was not religion but sugar: the country was chasing a record harvest and needed everyone in the fields in December. The holiday stayed gone for almost thirty years. Then, in 1996, Pope John Paul the Second met Castro at the Vatican and asked for Christmas back. In December 1997, a month before the Pope's first visit to Cuba, Castro gave Cubans Christmas Day off, officially 'as an exception'. A year later, the government made it permanent. Sources: New York Times, 15 Dec 1997, https://www.nytimes.com/1997/12/15/world/christmas-is-put-back-in-cuba-this-once.html; LA Times, 2 Dec 1998, https://www.latimes.com/archives/la-xpm-1998-dec-02-mn-49852-story.html"
+    },
+    {
+      "layout": "hero-proof",
+      "title": "North Korea gave Christmas Eve away",
+      "image": "s13-korea.png",
+      "image_prompt": "A tall steel tower shaped like a Christmas tree covered in lights on a dark hilltop, seen from far away across a misty river border at night, barbed wire fence in the foreground, cinematic photograph style illustration, deep blue and cold light, no text, no people",
+      "items": [
+        {
+          "heading": "Dec 24",
+          "body": "Birthday of Kim Jong Suk, born 1917"
+        },
+        {
+          "heading": "1971 to 2014",
+          "body": "A lit tree-shaped tower stood near the border"
+        },
+        {
+          "heading": "The threat",
+          "body": "Pyongyang called it propaganda and threatened to shell it"
+        }
+      ],
+      "notes": "And then there's North Korea, where Christmas isn't so much banned as erased. Religion is tightly controlled, and Christians who practise openly risk prison. December 24th is still a special day there, but for different reasons. It is the birthday of Kim Jong Suk, Kim Jong Un's grandmother, born in 1917, and the anniversary of Kim Jong Il becoming supreme commander. Christmas even became a border issue. For decades, a steel tower near the border in South Korea was lit up like a Christmas tree, and it could be seen from the North. Pyongyang called it psychological warfare and threatened to shell it. South Korea took it down in 2014. Sources: Yonhap, https://www.yna.co.kr/view/AKR20211224032900504; BBC, https://www.bbc.com/news/world-asia-29718662; CNN, https://www.cnn.com/2014/12/18/world/asia/things-that-annoy-north-korea"
+    },
+    {
+      "layout": "section",
+      "eyebrow": "03",
+      "title": "Bans in our lifetime",
+      "body": "In December 2015 three governments made headlines in the same week.",
+      "notes": "Part three. You might think Christmas bans belong in history books. But just over a decade ago, three countries hit the news in the same week."
+    },
+    {
+      "layout": "gallery",
+      "title": "One week in 2015",
+      "items": [
+        {
+          "heading": "Brunei",
+          "body": "No public celebration. Up to five years in jail for Muslims.",
+          "image": "s15-brunei.png",
+          "image_prompt": "A golden-domed mosque beside a calm river at night with a single red Santa hat lying on an empty bench in the foreground, cinematic illustration, warm gold and deep blue, no text, no people"
+        },
+        {
+          "heading": "Somalia",
+          "body": "All Christmas and New Year events banned for Muslims.",
+          "image": "s15-somalia.png",
+          "image_prompt": "A white coastal city on the Indian Ocean at blue hour, empty seafront hotel terrace with folded chairs and an unlit string of lights, cinematic illustration, calm and quiet, no text, no people"
+        },
+        {
+          "heading": "Tajikistan",
+          "body": "Trees, gifts and fireworks banned in schools and universities.",
+          "image": "s15-tajik.png",
+          "image_prompt": "An empty Central Asian school classroom in winter with snowy mountains outside the window, a bare corner where a tree once stood, a few pine needles on the floor, cinematic illustration, muted cold light, no text, no people"
+        }
+      ],
+      "notes": "First, Brunei. From December 2014 the sultanate banned public Christmas celebrations. Muslims who joined in another religion's ceremonies could face up to five years in prison, and the government even warned against wearing hats or clothes that look like Santa's. Christians can still celebrate, but only in church or at home, and December 25 is still a public holiday there. AFP pointed out the irony: the Beverly Hills Hotel, owned by the sultan, was fully decorated for Christmas. Then, in December 2015, Somalia's religious affairs ministry announced a ban on all Christmas and New Year celebrations. And Tajikistan's education ministry banned trees, gifts, festive meals and fireworks in schools and universities. Sources: Guardian, https://www.theguardian.com/world/2015/dec/23/christmas-banned-somalia-tajikistan-brunei; Al Jazeera, https://www.aljazeera.com/news/2015/12/23/somalia-and-brunei-ban-christmas-celebrations; Terrible Maps (with AFP/VOA citations), https://terriblemaps.co.uk/countries-where-christmas-is-banned/"
+    },
+    {
+      "layout": "statement",
+      "title": "Somalia's ban lasted barely one day.",
+      "body": "The next day the religious affairs minister said there was no ban.",
+      "notes": "But look closer and the story changes. Somalia's ban was announced on the 23rd of December by a ministry official. The very next day, his own boss, the religious affairs minister, told Voice of America there was no ban, and that Christians had every right to celebrate, 'because we Muslims do Eid festivals in non-Muslim countries freely'. And Tajikistan's 'Christmas tree' was really the old Soviet New Year tree, the same tree Stalin's officials had brought back eighty years earlier. History has a sense of humour. Sources: Voice of America, https://www.voanews.com/a/somali-minister-no-ban-christmas-new-years-parties/3117617.html; Terrible Maps, link above"
+    },
+    {
+      "layout": "timeline",
+      "title": "Four centuries of bans",
+      "items": [
+        {
+          "heading": "1647",
+          "body": "England abolishes Christmas"
+        },
+        {
+          "heading": "1659",
+          "body": "Massachusetts fines celebrants"
+        },
+        {
+          "heading": "1929",
+          "body": "Soviet Union bans the tree"
+        },
+        {
+          "heading": "1969",
+          "body": "Cuba drops the holiday"
+        },
+        {
+          "heading": "2015",
+          "body": "Brunei, Somalia, Tajikistan"
+        }
+      ],
+      "notes": "So let's put it all together. Puritans in England and New England. The Kirk in Scotland. The Soviet Union. Cuba. North Korea. And three modern bans in a single week. Very different governments, with completely opposite reasons. Some thought Christmas was too wild. Some thought it was too Catholic. Some thought it was too religious, and one thought it got in the way of the sugar harvest. And yet in almost every case, the same thing happened. People kept celebrating, quietly at home, and the ban either collapsed, got reversed, or Christmas came back under a new name."
+    },
+    {
+      "layout": "closing",
+      "eyebrow": "Why it matters",
+      "title": "Christmas always comes back",
+      "body": "Tell us in the comments which ban surprised you most. Subscribe for more history in plain English.",
+      "notes": "In 1652, a royalist writer put words into the mouth of Father Christmas himself. Banned, mocked and chased out of town, he says: 'But welcome or not welcome, I am come.' Nearly four hundred years later, that still sounds about right. Governments can close churches, fine people and ban trees, but they've never found a way to stop people gathering on a cold night to eat, sing and be together. Which of these bans surprised you most? Tell me in the comments. And if you enjoy history told in plain English, subscribe, because next time we're digging into another story they don't teach you in school. Merry Christmas, wherever you are, and whatever the law says. Source for quote: John Taylor, The Vindication of Christmas (1652), cited at https://terriblemaps.co.uk/countries-where-christmas-is-banned/"
+    }
+  ]
+}

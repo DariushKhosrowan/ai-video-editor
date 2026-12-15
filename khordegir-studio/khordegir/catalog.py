@@ -371,8 +371,10 @@ def master_prompt(name: str = DEFAULT_STYLE) -> str:
           "- Narration is spoken English, short sentences, 8–30 words per beat (~3–10 s at 150 wpm). 70–110 beats for",
           "  10–12 minutes. Use \"(pause)\" for a deliberate silence. The first 5 beats are the hook (concrete scene, tension,",
           "  question). No \"in this video\".",
-          "- Images: every photo field uses `img/bNNN-short-slug.jpg` where NNN is the beat number (3 digits). A photo can be",
-          "  reused by later beats (keep its first name)."]
+          "- Images: every photo field uses `img/bNNN-short-slug.jpg` where NNN is the beat number (3 digits). Visual density",
+          "  (PRINCIPLES #20): a fresh, relevant picture on nearly every beat — never the same photo on 2 beats in a row and no",
+          "  photo on more than 2 beats (a reused photo keeps its first name). Pictures are AI illustrations of symbolic or",
+          "  reconstructed scenes: no real people's likenesses, no logos or brand marks, no copyrighted artwork."]
     L += ["- " + r for r in cat["rules"]]
     story = load_style(cat["style"]).get("storytelling") or {}
     if story.get("rules"):

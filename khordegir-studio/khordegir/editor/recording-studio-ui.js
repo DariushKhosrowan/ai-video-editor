@@ -1171,6 +1171,23 @@ export function createRecordingStudioModal(opts = {}) {
                     <option value="1.15">1.15× (ریتم شورتس/ریلز · +۱۵٪)</option>
                   </select>
                 </label>
+                <div id="recLogoBox" style="font-size:12px;display:flex;flex-direction:column;gap:4px;min-width:0;" title="لوگو در گوشهٔ پایین-راست ویدیوی نهایی، نیمه‌شفاف. پیش‌فرض‌ها از Preferences → Logo استودیو">
+                  <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                    <input id="recLogoOn" type="checkbox" checked>
+                    <span>واترمارک لوگو (پایین-راست)</span>
+                    <img id="recLogoThumb" alt="" style="height:22px;width:auto;margin-inline-start:auto;border-radius:3px;background:#222;">
+                  </label>
+                  <div dir="ltr" style="display:flex;align-items:center;gap:6px;">
+                    <span style="flex:none;width:48px;">Opacity</span>
+                    <input id="recLogoOpacity" type="range" min="0" max="1" step="0.05" value="0.35" style="flex:1;min-width:0;width:40px;">
+                    <b id="recLogoOpacityVal" style="flex:none;width:34px;text-align:end;">35%</b>
+                  </div>
+                  <div dir="ltr" style="display:flex;align-items:center;gap:6px;">
+                    <span style="flex:none;width:48px;">Size</span>
+                    <input id="recLogoSize" type="range" min="4" max="30" step="1" value="12" style="flex:1;min-width:0;width:40px;">
+                    <b id="recLogoSizeVal" style="flex:none;width:34px;text-align:end;">12%</b>
+                  </div>
+                </div>
                 <label style="font-size:12px;display:flex;flex-direction:column;gap:4px;">
                   <span>ابعاد تصویر</span>
                   <select id="recExportRes" class="rec-input">
@@ -1426,6 +1443,12 @@ export function createRecordingStudioModal(opts = {}) {
       videoTransition: backdrop.querySelector("#recVideoTransition"),
       colorGrade: backdrop.querySelector("#recColorGrade"),
       pacingSpeed: backdrop.querySelector("#recPacingSpeed"),
+      logoOn: backdrop.querySelector("#recLogoOn"),
+      logoThumb: backdrop.querySelector("#recLogoThumb"),
+      logoOpacity: backdrop.querySelector("#recLogoOpacity"),
+      logoOpacityVal: backdrop.querySelector("#recLogoOpacityVal"),
+      logoSize: backdrop.querySelector("#recLogoSize"),
+      logoSizeVal: backdrop.querySelector("#recLogoSizeVal"),
       exportRes: backdrop.querySelector("#recExportRes"),
       exportCrossfade: backdrop.querySelector("#recExportCrossfade"),
       exportNorm: backdrop.querySelector("#recExportNorm"),
@@ -1742,6 +1765,9 @@ export function createRecordingStudioModal(opts = {}) {
       inp.addEventListener("input", syncBgmNumericInputs);
     });
     dom.bgmVolume.addEventListener("input", syncBgmNumericInputs);
+    dom.logoOpacity.addEventListener("input", syncLogoLabels);
+    dom.logoSize.addEventListener("input", syncLogoLabels);
+    dom.logoOn.addEventListener("change", syncLogoLabels);
     dom.bgmDucking.addEventListener("input", syncBgmNumericInputs);
     dom.btnBgmSpanAll.addEventListener("click", () => {
       const cov = computeSlideCoverage(st.manifest, getSlides());
@@ -4744,6 +4770,32 @@ export function createRecordingStudioModal(opts = {}) {
     }
   }
 
+  // Logo watermark: defaults come from the Studio's Preferences → Logo (<project>/studio-prefs.json) via the server
+  function syncLogoLabels() {
+    if (!dom.logoOpacity) return;
+    dom.logoOpacityVal.textContent = `${Math.round(Number(dom.logoOpacity.value) * 100)}%`;
+    dom.logoSizeVal.textContent = `${Number(dom.logoSize.value)}%`;
+    const on = dom.logoOn.checked;
+    dom.logoOpacity.disabled = !on;
+    dom.logoSize.disabled = !on;
+    if (dom.logoThumb) dom.logoThumb.style.opacity = on ? String(Math.max(0.15, Number(dom.logoOpacity.value))) : "0.15";
+  }
+
+  async function loadLogoWatermark() {
+    const proj = getProjectName();
+    if (!proj || !dom.logoOn) return;
+    try {
+      const r = await fetch(`/api/projects/${encodeURIComponent(proj)}/logo-watermark`);
+      const j = await r.json();
+      if (!r.ok || !j.ok) return;
+      dom.logoOn.checked = !!j.enabled;
+      dom.logoOpacity.value = String(j.opacity);
+      dom.logoSize.value = String(Math.max(4, Math.min(30, Math.round(j.sizePct))));
+      if (dom.logoThumb) { dom.logoThumb.src = `${j.imageUrl}?v=${Date.now()}`; dom.logoThumb.title = j.logoName || ""; }
+    } catch {}
+    syncLogoLabels();
+  }
+
   async function runStitchExport() {
     const proj = getProjectName();
     if (!proj || st.busyExport) return;
@@ -4778,6 +4830,11 @@ export function createRecordingStudioModal(opts = {}) {
           videoTransition: dom.videoTransition ? dom.videoTransition.value : "fade",
           colorGrade: dom.colorGrade ? dom.colorGrade.value : "none",
           pacingMultiplier: dom.pacingSpeed ? Number(dom.pacingSpeed.value) || 1 : 1,
+          logoWatermark: dom.logoOn ? {
+            enabled: dom.logoOn.checked,
+            opacity: Number(dom.logoOpacity.value),
+            sizePct: Number(dom.logoSize.value),
+          } : undefined,
         }),
       });
       const json = await resp.json();
@@ -4815,6 +4872,7 @@ export function createRecordingStudioModal(opts = {}) {
     await refreshManifest();
     await populateProjectImages();
     void populateAudioInputDevices();
+    void loadLogoWatermark();
   }
 
   function close() {

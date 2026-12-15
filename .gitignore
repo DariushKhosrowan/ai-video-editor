@@ -9,3 +9,13 @@ wt/
 .pytest_cache/
 recordings/
 *.webm
+desktop/node_modules/
+desktop/dist/
+!desktop/build/icon.png
+.parts/
+!khordegir-studio/khordegir/assets/logos/*.png
+# Project pictures are part of the project: never drop them (any format, PNG included).
+# Render outputs stay ignored (out/ above, and the stills/exports folders).
+!khordegir-studio/videos/**/img/**
+!khordegir-studio/videos/*/thumbnail.*
+khordegir-studio/videos/**/out/

@@ -43,6 +43,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 from urllib.parse import quote, unquote, urlparse
 
+from . import voice_enhance, watermark
 from .project import PKG_DIR, load_project
 
 LIVE_DIR = PKG_DIR / "live_ui"
@@ -214,7 +215,10 @@ TOOLS: Dict[str, List[str]] = {
     "golden": ["golden", "{p}", "--no-browser"],
     "finish": ["finish", "{r}"],
     "finish_rerender": ["finish", "{r}", "--rerender"],
+    "voice": ["enhance-voice", "{r}"],  # Podcast voice on a take: <take>-voice.<ext>, video copied
+    "voice_preview": ["enhance-voice", "{r}", "--preview", "15"],  # 15 s A/B: .voice-before/-after.wav, -ab.mp3, -ab.png
 }
+VOICE_OUT = re.compile(r"-voice\.(webm|mp4|mov|mkv)$")
 
 
 class Jobs:
@@ -473,9 +477,10 @@ class LiveApp:
                                                          for x in sess.get("segments") or [] if (d / Path(str(x.get("name") or "")).name).is_file()),
                             "session": True, "parts": len(sess.get("segments") or []), "flags": len(sess.get("flags") or []),
                             "sidecar": True, "mp4": (d / f"{base}-final.mp4").is_file()})
-            elif f.suffix in (".webm", ".mp4") and not f.name.endswith((".visuals.mp4", "-final.mp4", ".stitched.mp4")):
+            elif f.suffix in (".webm", ".mp4") and not f.name.endswith((".visuals.mp4", "-final.mp4", ".stitched.mp4")) and not VOICE_OUT.search(f.name):
                 out.append({"name": f.name, "bytes": f.stat().st_size, "sidecar": f.with_name(f.stem + ".beats.json").is_file(),
-                            "mp4": f.with_suffix(".mp4").is_file()})
+                            "mp4": f.with_suffix(".mp4").is_file(), "voice": f.with_name(f.stem + "-voice" + f.suffix).is_file(),
+                            "ab": f.with_name(f.stem + ".voice-ab.mp3").is_file()})
         return out
 
     def run_tool(self, tool: str, recording: str = "") -> str:
@@ -488,7 +493,39 @@ class LiveApp:
                 raise ValueError(f"recording not found: {recording!r}")
             rec = str(f)
         args = [a.replace("{p}", str(self.pdir)).replace("{r}", rec) for a in TOOLS[tool]]
+        if TOOLS[tool][0] == "finish":  # Preferences → Logo: watermark the finished MP4; → Voice: Podcast voice first
+            args += watermark.cli_args(watermark.from_prefs(self.prefs(), self.pdir))
+            args += voice_enhance.cli_args(voice_enhance.from_prefs(self.prefs()), "--voice")
+        if TOOLS[tool][0] == "enhance-voice":  # the Voice settings apply whether or not Finish uses them
+            args += voice_enhance.cli_args(voice_enhance.settings_from_prefs(self.prefs()), "--preset")
         return self.jobs.start(args, PKG_DIR.parent)
+
+    # ---- Podcast voice (Preferences → Voice)
+    def voice_status(self) -> Dict[str, Any]:
+        """What Enhance voice would use here (ML backends, GPU) — shown in Preferences → Voice."""
+        try:
+            st = voice_enhance.status()
+        except RuntimeError as e:
+            return {"ok": False, "error": str(e)}
+        return {"ok": True, **st}
+
+    # ---- logo watermark (Preferences → Logo)
+    def logo_file(self, name: Optional[str] = None) -> Path:
+        """The logo the next export uses: the project's own (``logoFile``, or ``name`` while the Preferences dialog is
+        still open) or the bundled English Convey logo."""
+        prefs = self.prefs() if name is None else {"logoFile": name}
+        return watermark.custom_logo(prefs, self.pdir) or watermark.DEFAULT_LOGO
+
+    def save_logo(self, name: str, data: bytes) -> Dict[str, Any]:
+        """Store an uploaded logo as ``<project>/logo<ext>`` (replaced by the next upload of the same type)."""
+        ext = Path(name or "").suffix.lower()
+        if ext not in watermark.LOGO_EXTS:
+            raise ValueError("logo must be a PNG, WebP or JPEG image")
+        if not data or len(data) > 10 << 20:
+            raise ValueError("logo file is empty or larger than 10 MB")
+        dst = self.pdir / f"logo{ext}"
+        dst.write_bytes(data)
+        return {"file": dst.name, "bytes": len(data)}
 
     def handler(self):
         app = self
@@ -567,6 +604,11 @@ class LiveApp:
                     return self._send(302, b"", "text/plain", {"Location": "/studio"})
                 if p == "/live/prefs":
                     return self._json(app.prefs())
+                if p == "/live/voice/status":
+                    return self._json(app.voice_status())
+                if p == "/live/logo":
+                    qs = dict(x.split("=", 1) for x in url.query.split("&") if "=" in x)
+                    return self._file(app.logo_file(unquote(qs["file"]) if "file" in qs else None))
                 if p == "/live/projects":
                     return self._json({"projects": app.projects()})
                 if p == "/live/session":
@@ -657,6 +699,11 @@ class LiveApp:
                 url = urlparse(self.path)
                 n = int(self.headers.get("Content-Length") or 0)
                 qs = dict(x.split("=", 1) for x in url.query.split("&") if "=" in x)
+                if url.path == "/live/logo":
+                    try:
+                        return self._json({"ok": True, **app.save_logo(unquote(qs.get("name", "")), self.rfile.read(n) if n else b"")})
+                    except (ValueError, OSError) as e:
+                        return self._json({"ok": False, "error": str(e)}, 400)
                 if url.path == "/live/rec/append":
                     try:
                         size = app.recorder.append(qs.get("id", ""), self.rfile.read(n) if n else b"")
