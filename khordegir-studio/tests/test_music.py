@@ -100,3 +100,20 @@ def test_mix_ducks_under_voice_and_copies_picture(tmp_path):
     m = (t > 6) & (t < 34)
     speech, pause = _rms_db(x[m & (ph > 0.8) & (ph < 3.8)]), _rms_db(x[m & (ph > 4.6) & (ph < 5.4)])
     assert pause - speech > 5, (speech, pause)
+
+
+@needs_ff
+def test_mix_keeps_webm_for_a_raw_vp8_take(tmp_path):
+    take = tmp_path / "take.webm"
+    r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=s=160x90:r=15:d=3", "-f", "lavfi", "-i", "sine=f=300:d=3",
+                        "-c:v", "libvpx", "-b:v", "300k", "-c:a", "libopus", "-shortest", str(take)])
+    if r.returncode:
+        pytest.skip("ffmpeg without libvpx/libopus")
+    res = mu.mix(take, None, mu.make("strain"))
+    out = Path(res["out"])
+    assert out.name == "take-music.webm" and out.is_file()  # VP8 cannot be copied into .mp4
+    codecs = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_name", "-of", "csv=p=0", str(out)],
+                            capture_output=True, text=True).stdout.split()
+    assert codecs[:2] == ["vp8", "opus"]
+    with pytest.raises(ValueError):
+        mu.mix(take, tmp_path / "x.mp4", mu.make("strain"))

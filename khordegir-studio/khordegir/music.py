@@ -242,7 +242,21 @@ def credits_text(entries: List[Dict[str, Any]]) -> str:
     return ("Music\n" + "\n".join(l for l in lines if l is not None)).rstrip() + "\n" if lines else ""
 
 
-def default_out(video: Path) -> Path:
+MP4_VIDEO_CODECS = {"h264", "hevc", "av1", "vp9", "mpeg4", "mjpeg", "prores"}  # codecs the picture can be copied into .mp4/.mov with
+
+
+def _video_codec(path: Path) -> str:
+    ffprobe = shutil.which("ffprobe")
+    if not ffprobe:
+        return ""
+    r = subprocess.run([ffprobe, "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=codec_name", "-of", "csv=p=0", str(path)],
+                       capture_output=True, text=True)
+    return r.stdout.strip().splitlines()[0].strip() if r.stdout.strip() else ""
+
+
+def default_out(video: Path, vcodec: str = "") -> Path:
+    if vcodec and vcodec not in MP4_VIDEO_CODECS:  # e.g. a raw VP8 browser take: keep WebM so the picture can still be copied
+        return video.with_name(video.stem + "-music.webm")
     return video.with_name(video.stem + "-music" + (video.suffix if video.suffix.lower() in (".mp4", ".mov", ".mkv", ".m4a") else ".mp4"))
 
 
@@ -253,7 +267,11 @@ def mix(video: str | Path, out: Optional[str | Path], spec: Dict[str, Any], log=
         raise FileNotFoundError(src)
     if not _has_stream(src, "a"):
         raise ValueError(f"{src.name} has no audio track to put music under")
-    dst = Path(out) if out else default_out(src)
+    has_v = _has_stream(src, "v")
+    vcodec = _video_codec(src) if has_v else ""
+    dst = Path(out) if out else default_out(src, vcodec)
+    if has_v and vcodec and vcodec not in MP4_VIDEO_CODECS and dst.suffix.lower() in (".mp4", ".mov", ".m4a"):
+        raise ValueError(f"{src.name}: its {vcodec} picture cannot be copied into {dst.suffix} — finish it to MP4 first, or write .webm/.mkv")
     project = spec.get("project")
     entries = []
     for t in spec["tracks"]:
@@ -263,7 +281,6 @@ def mix(video: str | Path, out: Optional[str | Path], spec: Dict[str, Any], log=
     dur = duration(src)
     plan = _playlist(entries, dur + 0.5)
     durs = [e["dur"] for e in plan]
-    has_v = _has_stream(src, "v")
     tmp = dst if dst != src else dst.with_name(dst.stem + ".music-tmp" + dst.suffix)
     args = [_ffmpeg(), "-y", "-i", str(src)]
     for e in plan:
@@ -271,7 +288,8 @@ def mix(video: str | Path, out: Optional[str | Path], spec: Dict[str, Any], log=
     args += ["-filter_complex", filter_graph(len(plan), dur, spec, durs)]
     if has_v:
         args += ["-map", "0:v:0", "-c:v", "copy"]
-    args += ["-map", "[aout]", "-c:a", "aac", "-b:a", "192k", "-ar", "48000"]
+    acodec = "libopus" if tmp.suffix.lower() in (".webm", ".ogg", ".opus") else "aac"  # WebM takes no AAC
+    args += ["-map", "[aout]", "-c:a", acodec, "-b:a", "192k", "-ar", "48000"]
     if tmp.suffix.lower() in (".mp4", ".mov", ".m4a"):
         args += ["-movflags", "+faststart"]
     args += ["-t", f"{dur:.3f}", str(tmp)]
