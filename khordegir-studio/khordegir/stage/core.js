@@ -183,9 +183,15 @@
   };
   S.scrubInternalLabels = (slide) => {
     if (!slide || typeof slide !== "object") return slide;
+    // writer notes are for the author / teleprompter only: no template may ever draw them
+    const notes = [];
+    for (const k of ["writer_note", "writerNote", "internal_note"]) {
+      if (slide[k] != null) { notes.push(String(slide[k])); delete slide[k]; }
+    }
     for (const k of ["eyebrow", "kicker", "badge", "tag", "overline", "section_label", "sectionLabel"]) {
       if (typeof slide[k] === "string") {
         const v = S.visibleLabel(slide[k], slide);
+        if (v !== slide[k].trim()) notes.push(slide[k]);
         if (v) slide[k] = v; else delete slide[k];
       }
     }
@@ -195,6 +201,7 @@
         ? Object.assign({}, c, { title: S.visibleLabel(c.title, slide), short: S.visibleLabel(c.short, slide) })
         : S.visibleLabel(String(c), slide));
     }
+    if (notes.length) slide._internal_labels = notes; // kept as a note, never rendered
     return slide;
   };
 
