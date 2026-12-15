@@ -18,7 +18,7 @@
     source: "tab", mic: "", clean: false, cam: false, camDev: "", camPos: "br", camSize: 22,
     countdown: 3, mbps: 0, prefix: "take", folder: "", sfx: false, flags: true,
     keepLive: true, autoFlag: false, retakeCountdown: 2, preroll: 0, levelWarn: true,
-    quality: "1080p30", encoder: "auto", direct: true, perfWarn: true, perfV: 1,
+    quality: "1080p30", encoder: "auto", direct: true, perfWarn: true, perfV: 1, labels: false,
   };
   const LS = "khordegir_studio_prefs";
   let prefs = load();
@@ -57,7 +57,8 @@
     ["next", "prev", "blank"].forEach((a) => { const l = keyList(prefs.keys[a]); if (l.length) custom[a] = l; });
     if (window.KhordegirLive && KhordegirLive.setBindings) KhordegirLive.setBindings(Object.keys(custom).length ? custom : null);
     const sf = $("stageFrame");
-    const want = "/stage?studio=1" + (prefs.sfx ? "" : "&mute=1");
+    const want = "/stage?studio=1" + (prefs.sfx ? "" : "&mute=1") + (prefs.labels ? "&labels=1" : "");
+    $("mLabels").checked = !!prefs.labels;
     if (sf.getAttribute("src") !== want) sf.setAttribute("src", want);
     requestAnimationFrame(fit);
   }
@@ -842,6 +843,7 @@
   $("mMirror").onchange = () => { prefs.mirror = $("mMirror").checked; save(); };
   $("mThumb").onchange = () => { prefs.thumb = $("mThumb").checked; save(); };
   $("mNextLine").onchange = () => { prefs.nextLine = $("mNextLine").checked; save(); };
+  $("mLabels").onchange = () => { prefs.labels = $("mLabels").checked; save(); };
   $("mWebcam").onchange = () => { prefs.cam = $("mWebcam").checked; save(); };
   $("mFlags").onchange = () => ACT.toggleFlags();
   $("bRecord").onclick = toggleRecord;

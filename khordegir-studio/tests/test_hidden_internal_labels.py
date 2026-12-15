@@ -63,3 +63,22 @@ def test_prompter_shows_the_note_and_stage_never_gets_it():
     assert _writer_note(s) == "cold open on the phone · 00:00 HOOK · THE HOOK"
     src = (ROOT / "khordegir" / "live.py").read_text(encoding="utf-8")
     assert '"writer_note", "teleprompter"' in src  # popped from the stage payload
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
+def test_clean_screen_is_default_and_toggleable():
+    js = r"""
+const fs = require("fs"); const src = fs.readFileSync(process.argv[1], "utf8");
+const a = src.indexOf("  /* Clean screen (default ON)"), b = src.indexOf("  S.scrubInternalLabels = ");
+const S = {}; new Function("S", src.slice(a, b))(S);
+const mk = () => ({ eyebrow: "STUDY 3 · THE REASON", kicker: "THE QUESTION", chapter_bar: true, progress_chip: true, chapter_total: 5, title: "Why resent someone" });
+console.log(JSON.stringify([S.applyCleanScreen(mk()), S.applyCleanScreen(Object.assign(mk(), { presentation_labels: true }))]));
+"""
+    clean, labels = json.loads(subprocess.run(["node", "-e", js, str(CORE)], capture_output=True, text=True, check=True).stdout)
+    for k in ("eyebrow", "kicker", "chapter_bar", "progress_chip", "chapter_total"):
+        assert k not in clean
+    assert clean["title"] == "Why resent someone" and clean["_clean_screen"] is True
+    assert clean["_internal_labels"] == ["STUDY 3 · THE REASON", "THE QUESTION"]
+    assert labels["eyebrow"] == "STUDY 3 · THE REASON" and labels["_clean_screen"] is False
+    html = (ROOT / "khordegir" / "live_ui" / "studio.html").read_text(encoding="utf-8")
+    assert 'id="mLabels"' in html
