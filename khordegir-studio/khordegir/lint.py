@@ -31,6 +31,8 @@ COMMON_KEYS = frozenset({
     "retention",
     # private production note (hook, cold open, 00:00...): teleprompter only, never rendered
     "writer_note",
+    # clean screen opt-out (default: eyebrows, kickers, chapter chips and counters are not drawn)
+    "presentation_labels",
 })
 CINE_TRANSITIONS = frozenset({"none", "cut", "match", "whip", "zoom", "mask", "leak", "burn", "glitch", "carry", "dim"})
 

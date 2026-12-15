@@ -181,6 +181,30 @@
     if (keep.length === parts.filter((p) => p.trim()).length) return raw.trim();
     return keep.join(" · ").trim();
   };
+  /* Clean screen (default ON): the video must never look like a presentation. Eyebrows / kickers / badges,
+     the chapter rail with slide counters, the "n/N · chapter" chip, the "CHAPTER n / N" scrubber and the reading
+     bar are all presentation chrome, so they are dropped and every .t-eyebrow / .t-badge is hidden. Turn it off
+     with `presentation_labels: true` (video.yaml or a slide) or Studio → View → Presentation labels. */
+  S._presentationLabels = false;
+  S.cleanScreenOn = (slide, opts) => !((slide && (slide.presentation_labels === true || slide.presentationLabels === true))
+    || (opts && opts.presentationLabels === true) || S._presentationLabels === true);
+  S.applyCleanScreen = (slide, opts) => {
+    if (!slide || typeof slide !== "object" || !S.cleanScreenOn(slide, opts)) { if (slide) slide._clean_screen = false; return slide; }
+    const notes = Array.isArray(slide._internal_labels) ? slide._internal_labels : [];
+    for (const k of ["eyebrow", "kicker", "badge", "tag", "overline", "section_label", "sectionLabel"]) {
+      if (typeof slide[k] === "string" && slide[k].trim()) notes.push(slide[k]);
+      delete slide[k];
+    }
+    for (const k of ["chapter_bar", "chapterBar", "progress_chip", "chapter_total", "reading_bar", "readingBar"]) delete slide[k];
+    if (notes.length) slide._internal_labels = notes;
+    slide._clean_screen = true;
+    return slide;
+  };
+  if (typeof document !== "undefined" && !document.getElementById("khordegir-clean-screen")) {
+    const st = document.createElement("style"); st.id = "khordegir-clean-screen";
+    st.textContent = ".clean-screen .t-eyebrow,.clean-screen .t-badge,.clean-screen .stage-chapter-rail,.clean-screen .stage-reading-bar,.clean-screen .k-chrome-label{display:none!important}";
+    (document.head || document.documentElement).appendChild(st);
+  }
   S.scrubInternalLabels = (slide) => {
     if (!slide || typeof slide !== "object") return slide;
     // writer notes are for the author / teleprompter only: no template may ever draw them
@@ -1552,6 +1576,8 @@
     const th = S.theme;
     S.slide = slide = Object.assign({}, slide || {});
     S.scrubInternalLabels(slide); // internal words ("hook", "cold open", "00:00") never reach the frame
+    S.applyCleanScreen(slide, opts); // no presentation chrome (eyebrows, chapter chips, counters) unless asked for
+    { const stEl = typeof document !== "undefined" && document.getElementById("stage"); if (stEl) stEl.classList.toggle("clean-screen", !!slide._clean_screen); }
     // Presenter visibility ("hide me"): hidden => no camera box anywhere (SCAM/CAM render as full-frame SLIDE).
     const presMode = S.presenterMode(opts.presenter != null ? opts.presenter : (slide.presenter != null ? slide.presenter : S._presenter));
     slide.presenter = presMode;

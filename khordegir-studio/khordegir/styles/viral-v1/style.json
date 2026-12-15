@@ -443,8 +443,8 @@
   "Last beat: end_screen."
  ],
  "lock": {
-  "stage/cine.js": "69b3b1d980d6ea1e",
-  "stage/core.js": "adc8ee16643ef5b3",
+  "stage/cine.js": "d90e9a49366163cf",
+  "stage/core.js": "935446842bb62e0a",
   "stage/template-lib.js": "be2303a1c7914166",
   "stage/fx.js": "88a6aca5805e1d46",
   "stage/sfx.js": "61a782405fd81c3b",

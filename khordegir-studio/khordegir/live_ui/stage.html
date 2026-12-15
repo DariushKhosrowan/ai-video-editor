@@ -34,6 +34,7 @@
 (function () {
   const q = new URLSearchParams(location.search);
   const thumb = q.get("thumb") === "1";            // prompter preview: settled frame, no motion
+  if (q.get("labels") === "1" && window.Stage) Stage._presentationLabels = true; // Studio → View → Presentation labels
   const offset = parseInt(q.get("offset") || "0", 10) || 0; // 1 = show the NEXT beat
   let beats = null, meta = null, shown = null, loadSeq = 0;
   window.liveStage = { beat: 0, blank: false, ready: false };

@@ -504,6 +504,8 @@ def load_project(
 
     for s in normalized_slides:
         s.setdefault("_totalSlides", len(normalized_slides))
+        if data.get("presentation_labels") is True:  # project opt-out of the clean screen (default: no presentation chrome)
+            s.setdefault("presentation_labels", True)
     _inject_chapters(pdir, data, normalized_slides)
 
     return {

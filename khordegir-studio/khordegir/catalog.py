@@ -395,7 +395,8 @@ def master_prompt(name: str = DEFAULT_STYLE) -> str:
           "  - template: viral_podcast", "    act: 1                           # chapter number", "    chapter_title: \"FOUR FRIENDS, ONE TABLE\"   # = chapters[act-1].title (viewers see it)",
           "    say: \"Picture four friends at a café table.\"", "    photo: img/b001-cafe-table.jpg", "    text: \"Four friends. *One* table.\"",
           "    sfx: [{type: glass-clink, word: table}]", "```", "",
-          "Every chapter title, eyebrow and kicker is shown ON SCREEN: write them for the viewer. Never use production words there "
+          "The video must never look like a presentation: by default eyebrows, kickers, badges, chapter chips and slide counters are NOT drawn "
+          "(clean screen; `presentation_labels: true` turns them back on). Chapter titles and titles ARE shown: write them for the viewer. Never use production words there "
           "(hook, re-hook, cold open, open loop, payoff, CTA, teaser, beat N, 00:00 timestamps, \"viral\", camera-shot counts); "
           "those belong only in `retention:` tags, `writer_note:` (a private note shown on your teleprompter, never on video) and the RETENTION MAP.", "",
           "## 4b. RETENTION MAP", "One fenced block that starts with ```retention — one line per storytelling device, in order:",
