@@ -272,7 +272,8 @@
   window.studio.checkComputer = checkComputer;
   // live health check while recording: dropped video frames, lost audio, a blocked page
   function healthWatch(stream) {
-    const at = stream.getAudioTracks()[0], vt = stream.getVideoTracks()[0];
+    // stream is null for the desktop app's native recorder (it captures outside the page): only page stalls are watched
+    const at = stream ? stream.getAudioTracks()[0] : null, vt = stream ? stream.getVideoTracks()[0] : null;
     const h = { videoFrames: 0, videoDropped: 0, audioLostMs: 0, stalls: 0, worstStallMs: 0 };
     const snap = () => {
       const a = at && at.stats, v = vt && vt.stats;
@@ -442,13 +443,15 @@
       window.studio.captureSize = "voice";
     }
     window.studio.directCapture = direct;
-    let mr, mime;
+    // enc is used after this block too (sidecar + status line), so it lives at function scope on both paths
+    let mr, mime, enc;
     if (nat) {
       mime = hasVideo ? "video/mp4" : "audio/mp4";
       mr = nativeRecorder({ hasVideo, stage: src !== "voice", mic, mime });
-      window.studio.encoder = { label: `native ${deskCaps.encoder || ""}`.trim(), mime, hw: true };
+      enc = { label: `native ${deskCaps.encoder || ""}`.trim(), mime, hw: true };
+      window.studio.encoder = enc;
     } else {
-      const enc = await chooseEncoder(hasVideo);
+      enc = await chooseEncoder(hasVideo);
       window.studio.encoder = enc;
       mime = enc.mime;
       try { mr = new MediaRecorder(stream, Object.assign({ audioBitsPerSecond: 160000 }, mime ? { mimeType: mime } : {}, hasVideo ? { videoBitsPerSecond: Math.round(videoMbps() * 1e6) } : {})); }
@@ -478,7 +481,7 @@
       clock() { const now = t0.pausedAt || performance.now(); return Math.max(0, (now - t0.at - t0.paused) / 1000); },
       mark(s) { this.events.push({ t: +this.clock().toFixed(3), beat: s.beat, blank: !!s.blank }); },
       stopAll() { clearInterval(drawTimer); if (!prefs.keepLive) releaseDevices(true); },
-      health: healthWatch(stream),
+      health: healthWatch(nat ? null : stream),
     };
     window.studio.rec = rec;
     if (nat) mr.onstarted = () => { if (!t0.pausedAt) t0.at = performance.now(); };

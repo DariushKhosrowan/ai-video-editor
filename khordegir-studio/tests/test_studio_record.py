@@ -280,6 +280,52 @@ def test_studio_records_webm_and_beat_sidecar(source, tmp_path):
     assert all(b2["t"] > a["t"] for a, b2 in zip(side["events"], side["events"][1:]))
 
 
+# ------------------------------------------------------------------ browser: the desktop app's native recorder path
+# A fake window.khordegirDesktop (what desktop/preload.js exposes) drives the native path of startRecording through the
+# real page. Regression: the merge of native recording + flags left `stream` undefined (healthWatch threw, Record did
+# nothing in the desktop app) and `enc` block-scoped (status line + sidecar threw, Stop never saved, in the browser too).
+_FAKE_DESK = """window.khordegirDesktop = {
+  caps: async () => ({ ok: true, encoder: 'h264_nvenc', gpu: true, gpuName: 'Fake GPU' }),
+  recorder: {
+    start: async (o) => { window.__deskStart = o; return { ok: true, encoder: 'h264_nvenc', mic: 'fake mic' }; },
+    pause() {}, resume() {},
+    stop: async () => { await fetch('/live/rec/append?id=' + studio.rec.take.id, { method: 'POST', body: new Blob([new Uint8Array(4000)]) });
+                        return { ok: true, duration: 1.5 }; } } };"""
+
+
+@needs_browser
+@needs_deck
+def test_studio_desktop_native_record_button(tmp_path):
+    proj = tmp_path / DECK.name
+    shutil.copytree(DECK, proj, ignore=shutil.ignore_patterns("out", "exports", "golden", "recordings"))
+    srv, base = _serve(LiveApp(proj))
+    errs, where = [], {"n": 0}
+    try:
+        with sync_playwright() as pw:
+            b = pw.chromium.launch(args=FAKE_MEDIA)
+            ctx = b.new_context(viewport={"width": 1600, "height": 900}, permissions=["microphone", "camera"])
+            pg = ctx.new_page(); _collect(pg, errs, "studio", where)
+            pg.add_init_script("localStorage.setItem('khordegir_studio_prefs', JSON.stringify({source: 'tab', countdown: 1}))")
+            pg.add_init_script(_FAKE_DESK)
+            pg.goto(base + "/studio")
+            pg.wait_for_function("window.studio && studio.ready && studio.desktop && studio.desktop.ok", timeout=30000)
+            pg.click("#bRecord")
+            pg.wait_for_function("window.__deskStart && studio.rec", timeout=20000)
+            assert pg.inner_text("#recLabel") == "Stop"
+            assert pg.evaluate("__deskStart.file") and pg.evaluate("__deskStart.stage") is True
+            time.sleep(1.2)
+            pg.click("#bRecord")
+            pg.wait_for_function("window.studio.saved >= 1", timeout=20000)
+            take = pg.evaluate("studio.lastTake")
+            assert pg.evaluate("studio.rec") is None and pg.inner_text("#recLabel") == "Record"
+            b.close()
+    finally:
+        srv.shutdown()
+    assert errs == [], errs
+    side = json.loads(Path(take["sidecar"]).read_text())
+    assert side["encoder"].startswith("native h264_nvenc") and side["duration"] == 1.5 and side["source"] == "tab"
+
+
 # ------------------------------------------------------------------ flags: retake from a flag
 def test_session_plan_and_merged_sidecar():
     from khordegir.finish import merge_sidecars, session_plan
