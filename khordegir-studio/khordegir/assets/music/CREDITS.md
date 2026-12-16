@@ -14,4 +14,41 @@ video description. `khordegir finish --music …` / `khordegir music …` write 
 | nexus | Nexus | https://mikaelhellman.com/tracks/nexus-hybrid/ |
 | moon | Moon | https://mikaelhellman.com/tracks/moon-section/ |
 
+## Kevin MacLeod (incompetech.com) — neutral podcast beds
+
+Licensed under **CC BY 4.0** (https://creativecommons.org/licenses/by/4.0/). Credit line for the description:
+`"<Title>" Kevin MacLeod (incompetech.com) — Licensed under Creative Commons: By Attribution 4.0`.
+Ranked by a neutrality score (0–100) for sitting under speech: steady loudness (low LRA), little energy in the
+300–3400 Hz voice band, few loudness jumps. Re-encoded to 128 kbps MP3.
+
+| id | Title | Neutral | Mood | Source |
+|---|---|---|---|---|
+| km-angevin-b | Angevin B | 98.4 | Calm medieval lute and strings | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Angevin%20B.mp3 |
+| km-floating-cities | Floating Cities | 97.8 | Airy ambient piano and pads | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Floating%20Cities.mp3 |
+| km-ibn-al-noor | Ibn Al-Noor | 95.7 | Middle Eastern oud over a soft drone | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Ibn%20Al-Noor.mp3 |
+| km-desert-city | Desert City | 95.5 | Low Middle Eastern ambient drone | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Desert%20City.mp3 |
+| km-kalimba-relaxation-music | Kalimba Relaxation Music | 89.1 | Soft kalimba, gentle and steady | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Kalimba%20Relaxation%20Music.mp3 |
+| km-bittersweet | Bittersweet | 84.9 | Gentle piano and strings, reflective | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Bittersweet.mp3 |
+| km-dreamy-flashback | Dreamy Flashback | 84.1 | Soft dreamy pads | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Dreamy%20Flashback.mp3 |
+| km-hiding-your-reality | Hiding Your Reality | 81.7 | Contemplative ambient piano | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Hiding%20Your%20Reality.mp3 |
+| km-unwritten-return | Unwritten Return | 79.6 | Slow dark ambient drone | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Unwritten%20Return.mp3 |
+| km-interloper | Interloper | 73.5 | Deep low ambient, barely there | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Interloper.mp3 |
+| km-lost-frontier | Lost Frontier | 71.9 | Sparse wistful ambient | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Lost%20Frontier.mp3 |
+| km-lightless-dawn | Lightless Dawn | 67.5 | Slow solemn ambient | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Lightless%20Dawn.mp3 |
+| km-teller-of-the-tales | Teller of the Tales | 64.9 | Medieval storytelling, harp and flute | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Teller%20of%20the%20Tales.mp3 |
+| km-shores-of-avalon | Shores of Avalon | 64.8 | Misty Celtic ambient | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Shores%20of%20Avalon.mp3 |
+| km-majestic-hills | Majestic Hills | 64.4 | Warm orchestral swell | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Majestic%20Hills.mp3 |
+| km-clean-soul | Clean Soul | 61.8 | Calm ambient pads | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Clean%20Soul.mp3 |
+| km-dreams-become-real | Dreams Become Real | 61.7 | Soft ambient piano | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Dreams%20Become%20Real.mp3 |
+| km-thinking-music | Thinking Music | 60.2 | Light curious pulse | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Thinking%20Music.mp3 |
+| km-echoes-of-time-v2 | Echoes of Time v2 | 59.6 | Ancient mystical atmosphere | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Echoes%20of%20Time%20v2.mp3 |
+| km-long-note-four | Long Note Four | 58.9 | Long sustained drone, almost silent | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Long%20Note%20Four.mp3 |
+| km-comfortable-mystery-4 | Comfortable Mystery 4 | 58.0 | Light playful mystery | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Comfortable%20Mystery%204.mp3 |
+| km-long-note-two | Long Note Two | 55.8 | Deep evolving drone | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Long%20Note%20Two.mp3 |
+| km-spring-thaw | Spring Thaw | 54.9 | Short quiet piano | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Spring%20Thaw.mp3 |
+| km-healing | Healing | 53.9 | Calm meditative pads | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Healing.mp3 |
+| km-peaceful-desolation | Peaceful Desolation | 51.0 | Sparse lonely piano | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Peaceful%20Desolation.mp3 |
+| km-ancient-rite | Ancient Rite | 49.6 | Ritual percussion, ancient feel | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Ancient%20Rite.mp3 |
+| km-comfortable-mystery | Comfortable Mystery | 48.4 | Quiet low-key mystery | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Comfortable%20Mystery.mp3 |
+
 Add your own tracks by dropping audio files into `<project>/music/` (or Studio → Preferences → Music → Add your own music file…).
