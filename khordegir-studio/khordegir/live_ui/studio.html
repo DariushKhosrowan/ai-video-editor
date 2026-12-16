@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Khordegir studio</title>
 <script src="/live_ui/live-sync.js?v=20261208g"></script>
-<link rel="stylesheet" href="/live_ui/studio.css?v=20261216a">
+<link rel="stylesheet" href="/live_ui/studio.css?v=20261216b">
 </head>
 <body class="layout-side">
 <!-- ============================== menu bar ============================== -->
@@ -14,6 +14,7 @@
   <div class="menu" data-menu="file"><button class="mtop" aria-haspopup="true">File</button>
     <div class="drop" role="menu">
       <button data-feature="file.open" data-act="openProject">Open project…</button>
+      <button data-feature="file.recent" data-act="openRecent">Open recent… (projects &amp; recordings)</button>
       <button data-feature="file.new" data-act="newFromPackage">New video from Master-Prompt package…</button>
       <hr>
       <button data-feature="file.export_yaml" data-act="download" data-href="/project/video.yaml">Export video.yaml</button>
@@ -263,7 +264,7 @@
       <button type="button" class="btn" id="pMusicRun">Add music to the last take now</button></p>
     <p class="hint">Pick the music before you record and it is applied every time you finish a take; or add it to any take afterwards (Export → Recordings… → 🎵 Music, or the button above). The music is loudness-matched, ducked while you speak and comes back up in your pauses; the picture is copied, never re-encoded. Tip: a tense track for the hook first, then the main bed, then an emotional one for the ending. Use headphones if you play the preview while recording. The bundled tracks are CC BY 4.0 and Content-ID checked: Finish writes <code>&lt;video&gt;.music-credits.txt</code> — paste it in the YouTube description. Your own files go in the project's <code>music/</code> folder.</p>
   </section>
-  <menu><button value="cancel" type="submit">Cancel</button><button id="prefsReset" type="button">Reset to defaults</button><button id="prefsSave" value="save" class="primary">Save</button></menu>
+  <menu class="prefs-menu"><button id="prefsExport" type="button" data-feature="file.prefs_export" title="Download every setting as a .json file">Export settings…</button><label class="btn file-btn" data-feature="file.prefs_import" title="Load settings from an exported .json file">Import settings… <input type="file" id="prefsImport" accept="application/json,.json" hidden></label><span class="grow"></span><button value="cancel" type="submit" formnovalidate>Cancel</button><button id="prefsReset" type="button">Reset to defaults</button><button id="prefsSave" value="save" class="primary">Save</button></menu>
 </form></dialog>
 
 <dialog id="dlgHelp" class="wide"><form method="dialog"><h2>Keyboard shortcuts</h2><div id="helpBody"></div><menu><button class="primary">Close</button></menu></form></dialog>
@@ -274,7 +275,7 @@
   <label>Folder name <input type="text" id="newName" placeholder="my-next-video"></label>
   <label>Paste Gemini's whole answer (or a bare video.yaml)<textarea id="newText" rows="12"></textarea></label>
   <label class="check"><input type="checkbox" id="newForce"> Overwrite an existing video.yaml</label>
-  <menu><button value="cancel">Cancel</button><button id="newGo" type="button" class="primary">Create</button></menu></form></dialog>
+  <menu><button value="cancel" formnovalidate>Cancel</button><button id="newGo" type="button" class="primary">Create</button></menu></form></dialog>
 
 <!-- ============================== Export… (every export option on one page) ============================== -->
 <dialog id="dlgExport" class="wide export" data-feature="export.dialog_page" aria-labelledby="exTitle"><form method="dialog" id="exForm">
@@ -388,7 +389,7 @@
   <div id="tlScroll" class="tl-scroll" tabindex="0"><canvas id="tlCanvas"></canvas><div id="tlSpacer" class="tl-spacer"></div></div>
   <div id="tlLoading" class="tl-loading" hidden>Reading the waveform…</div>
 </dialog>
-<script src="/live_ui/studio.js?v=20261216a"></script>
-<script src="/live_ui/timeline.js?v=20261215a"></script>
+<script src="/live_ui/studio.js?v=20261216b"></script>
+<script src="/live_ui/timeline.js?v=20261216a"></script>
 </body>
 </html>

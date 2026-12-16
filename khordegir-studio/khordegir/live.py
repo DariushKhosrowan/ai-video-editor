@@ -44,6 +44,7 @@ from typing import Any, Dict, List, Optional
 from urllib.parse import quote, unquote, urlparse
 
 from . import music as music_lib, voice_enhance, watermark
+from .prefs_store import PrefsStore, atomic_write_json
 from .project import PKG_DIR, load_project
 
 LIVE_DIR = PKG_DIR / "live_ui"
@@ -310,9 +311,10 @@ _SAFE = re.compile(r"[^A-Za-z0-9._-]+")
 class Recorder:
     """Takes streamed from /studio: chunks are appended as they arrive, so a crash loses at most a few seconds."""
 
-    def __init__(self, folder: Path) -> None:
+    def __init__(self, folder: Path, project: Optional[Path] = None) -> None:
         self.folder = folder
         self.base = folder.parent
+        self.project = Path(project or folder.parent).resolve()
         self.open: Dict[str, Path] = {}
         self._lock = threading.Lock()
 
@@ -349,6 +351,30 @@ class Recorder:
         side.write_text(json.dumps(sidecar, ensure_ascii=False, indent=1), encoding="utf-8")
         return {"file": str(path), "bytes": path.stat().st_size, "sidecar": str(side)}
 
+    # ---- which project a take belongs to. A recording folder can be shared by several projects (an absolute folder in
+    # Preferences → Recording), so every take / session carries its project: the sidecar's "project", the session's
+    # "project" (or its first part's sidecar). The timeline, the restored session and the lists show only this project's.
+    def owner(self, f: Path) -> Optional[Path]:
+        try:
+            if f.name.endswith(".session.json"):
+                sess = json.loads(f.read_text(encoding="utf-8"))
+                if sess.get("project"):
+                    return Path(str(sess["project"])).resolve()
+                segs = [x for x in sess.get("segments") or [] if isinstance(x, dict) and x.get("name")]
+                return self.owner(f.parent / Path(str(segs[0]["name"])).name) if segs else None
+            side = f.with_name(f.stem + ".beats.json")
+            if side.is_file():
+                pr = json.loads(side.read_text(encoding="utf-8")).get("project")
+                return Path(str(pr)).resolve() if pr else None
+        except (OSError, ValueError, TypeError):
+            return None
+        return None
+
+    def belongs(self, f: Path) -> bool:
+        """True unless the take is known to come from another project (takes without any project info count as ours)."""
+        o = self.owner(f)
+        return o is None or o == self.project
+
     # ---- flagged sessions (retake from a flag): recordings/<name>.session.json lists the parts + flags
     def save_session(self, session: Dict[str, Any]) -> Dict[str, Any]:
         if not isinstance(session, dict):
@@ -357,7 +383,7 @@ class Recorder:
         if not name:
             raise ValueError("session needs a name")
         self.folder.mkdir(parents=True, exist_ok=True)
-        session = dict(session, name=name, saved=datetime.now().isoformat(timespec="seconds"))
+        session = dict(session, name=name, saved=datetime.now().isoformat(timespec="seconds"), project=str(self.project))
         f = self.folder / f"{name}.session.json"
         f.write_text(json.dumps(session, ensure_ascii=False, indent=1), encoding="utf-8")
         return {"file": str(f), "name": f.name}
@@ -369,7 +395,15 @@ class Recorder:
         f = self.folder / Path(str(part or "")).name
         if not part or not f.is_file() or f.suffix.lower() not in (".mp4", ".webm", ".m4a", ".wav"):
             raise FileNotFoundError(f"no such part: {part!r}")
+        if not self.belongs(f):
+            raise FileNotFoundError(f"{f.name} was recorded for another project ({self.owner(f)}), not {self.project.name}")
         return f
+
+    @staticmethod
+    def _stamp(f: Path) -> str:
+        """Cache key of a part: its full path, size and mtime (ns) — a new take with an old name never reuses a cache."""
+        st = f.stat()
+        return f"{f.resolve()}:{st.st_size}:{st.st_mtime_ns}"
 
     def timeline_part(self, part: str) -> Dict[str, Any]:
         """``{name, duration, peaks: [0..255 every 10 ms], events}`` for one recorded part, cached next to it in
@@ -377,15 +411,15 @@ class Recorder:
         from array import array
         from .finish import _ffmpeg
         f = self._part(part)
-        st = f.stat()
         cache_dir = self.folder / ".timeline"; cache_dir.mkdir(exist_ok=True)
         cache = cache_dir / (f.name + ".json")
-        stamp = f"{st.st_size}:{int(st.st_mtime)}"
+        stamp = self._stamp(f)
         if cache.is_file():
             try:
                 c = json.loads(cache.read_text(encoding="utf-8"))
                 if c.get("stamp") == stamp:
                     c["events"] = self._events(f)
+                    c["project"] = str(self.owner(f) or self.project)
                     return c
             except (ValueError, OSError):
                 pass
@@ -401,6 +435,7 @@ class Recorder:
         out = {"name": f.name, "stamp": stamp, "duration": round(len(a) / rate, 3), "pps": self.PEAKS_PER_SEC, "peaks": peaks}
         cache.write_text(json.dumps(out), encoding="utf-8")
         out["events"] = self._events(f)
+        out["project"] = str(self.owner(f) or self.project)
         return out
 
     @staticmethod
@@ -417,11 +452,14 @@ class Recorder:
         f = self._part(part)
         out = self.folder / ".timeline" / f.name
         out.parent.mkdir(exist_ok=True)
-        if not out.is_file() or out.stat().st_mtime < f.stat().st_mtime:
+        tag = out.with_name(out.name + ".stamp")
+        stamp = self._stamp(f)
+        if not out.is_file() or not tag.is_file() or tag.read_text(encoding="utf-8") != stamp:
             tmp = out.with_name("tmp-" + out.name)
             args = ["-movflags", "+faststart"] if f.suffix.lower() in (".mp4", ".m4a") else []
             subprocess.run([_ffmpeg(), "-v", "error", "-y", "-i", str(f), "-c", "copy", *args, str(tmp)], check=True, capture_output=True)
             tmp.replace(out)
+            tag.write_text(stamp, encoding="utf-8")
         return out
 
     def preroll(self, part: str, t: float, n: float) -> bytes:
@@ -445,6 +483,8 @@ class Recorder:
             return None
         files = sorted(self.folder.glob("*.session.json"), key=lambda f: f.stat().st_mtime, reverse=True)
         for f in files:
+            if not self.belongs(f):  # the newest session of ANOTHER project in a shared folder is not ours to restore
+                continue
             try:
                 return json.loads(f.read_text(encoding="utf-8"))
             except ValueError:
@@ -453,8 +493,11 @@ class Recorder:
 
 
 class LiveApp:
-    def __init__(self, project_dir: str | Path):
+    def __init__(self, project_dir: str | Path, store: Optional[PrefsStore] = None):
         self.jobs = Jobs()
+        self.store = store or PrefsStore()
+        self._beat_lock = threading.Lock()
+        self._beat_timer: Optional[threading.Timer] = None
         self._load(project_dir)
 
     def _load(self, project_dir: str | Path) -> None:
@@ -474,23 +517,86 @@ class LiveApp:
             "name": self.pdir.name,
             "lan": lan_ip(),
         }
-        self.recorder = Recorder(self.pdir / "recordings")
+        self.recorder = Recorder(self.pdir / "recordings", self.pdir)
         pf = str(self.prefs().get("folder") or "")
         if pf:
             f = Path(pf).expanduser()
             self.recorder.folder = f if f.is_absolute() else self.pdir / f
         self.meta["recordings"] = str(self.recorder.folder)
+        # session restore: the beat the prompter + stage were on last time (never blank, never mid-recording state)
+        snap = self.store.snapshot(self.pdir)
+        try:
+            b = int(snap.get("beat") or 1)
+        except (TypeError, ValueError):
+            b = 1
+        if 1 < b <= self.state.total:
+            self.state.beat = b
+        try:
+            self.store.touch_recent("project", self.pdir, str(self.meta["title"]))
+        except OSError:
+            pass  # a read-only home must not stop the studio
 
     # ---- studio helpers
+    # Preferences live in ONE store in the user's config folder (prefs_store: ~/.khordegir/prefs.json, versioned,
+    # atomic writes, migrated, merged with defaults). <project>/studio-prefs.json is only a mirror for the slide editor
+    # (server.js reads its logo keys) and the one-time import of older setups.
     def prefs(self) -> Dict[str, Any]:
-        f = self.pdir / PREFS_FILE
-        try:
-            return json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {}
-        except ValueError:
-            return {}
+        return self.store.get(legacy=self.pdir / PREFS_FILE)
 
-    def save_prefs(self, prefs: Dict[str, Any]) -> None:
-        (self.pdir / PREFS_FILE).write_text(json.dumps(prefs, ensure_ascii=False, indent=1), encoding="utf-8")
+    def prefs_doc(self) -> Dict[str, Any]:
+        doc = self.store.load(legacy=self.pdir / PREFS_FILE)
+        return dict(self.prefs(), savedAt=doc.get("savedAt") or 0)
+
+    def save_prefs(self, prefs: Dict[str, Any], saved_at: Any = None) -> None:
+        p = {k: v for k, v in (prefs or {}).items() if k != "savedAt"}
+        self.store.save(p, saved_at if isinstance(saved_at, (int, float)) and saved_at > 0 else None)
+        try:
+            atomic_write_json(self.pdir / PREFS_FILE, p)
+        except OSError:
+            pass
+
+    # ---- last state (session restore) + recent
+    def last_state(self) -> Dict[str, Any]:
+        snap = self.store.snapshot(self.pdir)
+        rec = str(snap.get("recording") or "")
+        if rec and not (self.recorder.folder / Path(rec).name).is_file():
+            snap["recording"] = ""  # the selected recording was deleted / moved: nothing to restore
+        return {"project": str(self.pdir), "snapshot": snap, "recent": self.store.recent()}
+
+    def remember_beat(self) -> None:
+        """Save the current beat for the next launch, at most once a second (a burst of Next presses = one write)."""
+        with self._beat_lock:
+            if self._beat_timer is not None:
+                return
+
+            pdir = self.pdir
+
+            def flush() -> None:
+                with self._beat_lock:
+                    self._beat_timer = None
+                if self.pdir != pdir:  # the project changed meanwhile
+                    return
+                try:
+                    self.store.save_snapshot(pdir, {"beat": self.state.beat})
+                except OSError:
+                    pass
+            self._beat_timer = threading.Timer(1.0, flush)
+            self._beat_timer.daemon = True
+            self._beat_timer.start()
+
+    def open_recent(self, path: str) -> None:
+        """Open a project (or the project of a recording) from the recent list — only paths the list holds."""
+        p = str(Path(path).resolve())
+        hit = next((r for r in self.store.recent() if r["path"] == p), None)
+        if not hit:
+            raise ValueError("not in the recent list (or it no longer exists)")
+        target = Path(hit.get("project") or p) if hit["kind"] == "recording" else Path(p)
+        if hit["kind"] == "recording":
+            self.store.save_snapshot(target, {"recording": Path(p).name, "dialog": "export"})
+        if target.resolve() != self.pdir:
+            self._switch(target)
+        elif hit["kind"] == "recording":
+            self.store.touch_recent("recording", Path(p), project=target)
 
     def projects(self) -> List[Dict[str, str]]:
         out = []
@@ -503,6 +609,9 @@ class LiveApp:
         target = (self.pdir.parent / name).resolve()
         if target.parent != self.pdir.parent.resolve() or not target.is_dir():
             raise ValueError(f"no project {name!r} next to {self.pdir.name}")
+        self._switch(target)
+
+    def _switch(self, target: Path) -> None:
         self.extra = {}
         old = self.state
         self._load(target)
@@ -517,6 +626,8 @@ class LiveApp:
             return []
         out = []
         for f in sorted(d.iterdir(), key=lambda f: f.stat().st_mtime, reverse=True):
+            if f.suffix.lower() in (".webm", ".mp4", ".json") and not self.recorder.belongs(f):
+                continue  # a shared recording folder: another project's take
             if f.name.endswith(".session.json"):
                 base = f.name[: -len(".session.json")]
                 try:
@@ -542,6 +653,8 @@ class LiveApp:
             if not f.is_file():
                 raise ValueError(f"recording not found: {recording!r}")
             rec = str(f)
+        if rec:
+            self._touch_recording(Path(rec))
         if tool == "music" and rec:
             rec = str(music_source(Path(rec)))
         args = [a.replace("{p}", str(self.pdir)).replace("{r}", rec) for a in TOOLS[tool]]
@@ -572,6 +685,9 @@ class LiveApp:
         rec = self.recorder.folder / rec_name
         if not rec.is_file():
             raise ValueError(f"recording not found: {rec_name!r}")
+        if not self.recorder.belongs(rec):
+            raise ValueError(f"{rec_name} was recorded for another project — open that project to export it")
+        self._touch_recording(rec)
         crisp = bool(body.get("crisp"))
         if crisp and not rec_name.endswith(".session.json") and not rec.with_name(rec.stem + ".beats.json").is_file():
             raise ValueError(f"{rec_name} has no beat timings (.beats.json), so its slides cannot be re-rendered — export it as recorded")
@@ -608,6 +724,13 @@ class LiveApp:
                 "music": bool(music_lib.from_prefs(prefs, self.pdir)), "extras": [s["label"] for s in steps[1:]]}
         jid = self.jobs.start_chain(steps, PKG_DIR.parent, {"export": info})
         return {"job": jid, **info}
+
+    def _touch_recording(self, f: Path) -> None:
+        try:
+            self.store.touch_recent("recording", f, f.name.replace(".session.json", " (session)"), self.pdir)
+            self.store.save_snapshot(self.pdir, {"recording": f.name})
+        except OSError:
+            pass
 
     def reveal(self, what: str = "") -> Dict[str, Any]:
         """Open the recordings folder (or the project folder) in the system file manager — the server runs on the
@@ -755,7 +878,13 @@ class LiveApp:
                 if p == "/record":
                     return self._send(302, b"", "text/plain", {"Location": "/studio"})
                 if p == "/live/prefs":
-                    return self._json(app.prefs())
+                    return self._json(app.prefs_doc())
+                if p == "/live/prefs/export":
+                    body = json.dumps(app.store.export_doc(), ensure_ascii=False, indent=1).encode("utf-8")
+                    return self._send(200, body, "application/json; charset=utf-8",
+                                      {"Content-Disposition": 'attachment; filename="khordegir-studio-settings.json"'})
+                if p == "/live/state":
+                    return self._json(app.last_state())
                 if p == "/live/voice/status":
                     return self._json(app.voice_status())
                 if p == "/live/logo":
@@ -772,7 +901,7 @@ class LiveApp:
                 if p == "/live/projects":
                     return self._json({"projects": app.projects()})
                 if p == "/live/session":
-                    return self._json({"session": app.recorder.last_session()})
+                    return self._json({"session": app.recorder.last_session(), "project": str(app.pdir)})
                 if p in ("/live/timeline", "/live/seekable"):
                     qs = dict(x.split("=", 1) for x in url.query.split("&") if "=" in x)
                     try:
@@ -876,7 +1005,8 @@ class LiveApp:
                     except KeyError as e:
                         return self._json({"ok": False, "error": str(e)}, 404)
                 if url.path in ("/live/rec/start", "/live/rec/stop", "/live/session", "/live/prefs", "/live/run", "/live/open",
-                                "/live/export", "/live/reveal"):
+                                "/live/export", "/live/reveal", "/live/state", "/live/recent/clear", "/live/recent/open",
+                                "/live/prefs/import", "/live/prefs/reset"):
                     try:
                         body = json.loads(self.rfile.read(n) or b"{}")
                         if url.path == "/live/rec/start":
@@ -888,8 +1018,25 @@ class LiveApp:
                         if url.path == "/live/session":
                             return self._json({"ok": True, **app.recorder.save_session(body.get("session"))})
                         if url.path == "/live/prefs":
-                            app.save_prefs(body if isinstance(body, dict) else {})
+                            if not isinstance(body, dict):
+                                raise ValueError("prefs must be an object")
+                            app.save_prefs(body, body.get("savedAt"))
                             return self._json({"ok": True})
+                        if url.path == "/live/prefs/import":
+                            app.store.import_doc(body)
+                            return self._json({"ok": True, "prefs": app.prefs_doc()})
+                        if url.path == "/live/prefs/reset":
+                            app.store.reset()
+                            return self._json({"ok": True, "prefs": app.prefs_doc()})
+                        if url.path == "/live/state":
+                            snap = body if isinstance(body, dict) else {}
+                            return self._json({"ok": True, "snapshot": app.store.save_snapshot(app.pdir, snap)})
+                        if url.path == "/live/recent/clear":
+                            app.store.clear_recent()
+                            return self._json({"ok": True})
+                        if url.path == "/live/recent/open":
+                            app.open_recent(str(body.get("path") or ""))
+                            return self._json({"ok": True, "meta": app.meta})
                         if url.path == "/live/run":
                             return self._json({"ok": True, "job": app.run_tool(str(body.get("tool")), str(body.get("recording") or ""))})
                         if url.path == "/live/export":
@@ -921,6 +1068,7 @@ class LiveApp:
                     snap = app.state.apply(body.get("action"), body.get("beat"))
                 except (ValueError, TypeError) as e:
                     return self._json({"ok": False, "error": str(e)}, 400)
+                app.remember_beat()
                 return self._json({"ok": True, **snap})
 
         return H

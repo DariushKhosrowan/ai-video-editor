@@ -19,7 +19,12 @@
    voice (khordegir finish --music …), or add it to any take afterwards (khordegir music <video>).
    Export… (Export menu, Ctrl/Cmd+Shift+E): every export option on one page — source (last take / any recording / the
    flagged session), video (as recorded or crisp, quality), voice, music (track picker sorted by neutral score + preview),
-   logo, extras, output name/folder — run as ONE server job (POST /live/export). It edits the same prefs as Preferences. */
+   logo, extras, output name/folder — run as ONE server job (POST /live/export). It edits the same prefs as Preferences.
+   Settings + last state: the prefs live in ONE versioned store on the server (~/.khordegir/prefs.json, atomic writes,
+   migrated, merged with defaults); localStorage is only a cache — the newer of the two wins at start (savedAt). Every
+   change is saved a moment later (debounced), and flushed when the page closes. The last state of each project (beat,
+   selected recording, open dialog / Preferences tab) is restored at start; File → Open recent lists recent projects
+   and recordings (Clear; missing ones pruned). Preferences: Export settings / Import settings / Reset to defaults. */
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
@@ -50,26 +55,37 @@
   let deskCaps = null;
   const nativeRec = () => !!(desk && deskCaps && deskCaps.ok) && prefs.source !== "window";
 
-  function load() {
-    let p = {};
-    try { p = JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch (_) { p = {}; }
+  function load(from) {
+    let p = from;
+    if (!p) { try { p = JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch (_) { p = {}; } }
+    p = Object.assign({}, p);
     if (!p.perfV && p.mbps === 12) p.mbps = 0; // the old fixed 12 Mbps default → Auto (sized to the quality)
+    // defaults fill only what is missing — a value you set is never replaced
     return Object.assign({}, DEFAULTS, p, { keys: Object.assign({}, DEFAULTS.keys, p.keys || {}), perfV: 1 });
   }
+  // Every change: the localStorage cache at once, the server store (the truth) a moment later — one write per burst.
   let saving = Promise.resolve(), saveTimer = 0;
-  function save(sync = true) {
+  function cache() { prefs.savedAt = Date.now() / 1000; try { localStorage.setItem(LS, JSON.stringify(prefs)); } catch (_) {} }
+  function push() {
     clearTimeout(saveTimer); saveTimer = 0;
-    try { localStorage.setItem(LS, JSON.stringify(prefs)); } catch (_) {}
-    if (sync) {
-      const body = JSON.stringify(prefs);
-      // chained: writes reach the server in order; tools (Finish, Export…) wait for the last one
-      saving = saving.then(() => fetch("/live/prefs", { method: "POST", headers: { "Content-Type": "application/json" }, body })).catch(() => {});
-    }
+    const body = JSON.stringify(prefs);
+    // chained: writes reach the server in order; tools (Finish, Export…) wait for the last one
+    saving = saving.then(() => fetch("/live/prefs", { method: "POST", headers: { "Content-Type": "application/json" }, body })).catch(() => {});
+    return saving;
+  }
+  function save(sync = true) {
+    cache();
+    if (sync) { clearTimeout(saveTimer); saveTimer = setTimeout(push, 250); }
     applyPrefs();
   }
-  // many small changes (sliders): one write a moment after the last one
-  function saveSoon() { try { localStorage.setItem(LS, JSON.stringify(prefs)); } catch (_) {} clearTimeout(saveTimer); saveTimer = setTimeout(() => save(), 400); }
-  function flushSave() { if (saveTimer) save(); return saving; }
+  const saveSoon = () => { cache(); clearTimeout(saveTimer); saveTimer = setTimeout(push, 400); };
+  function flushSave() { return saveTimer ? push() : saving; }
+  // closing the window / reloading: the pending write must still reach the server
+  window.addEventListener("pagehide", () => {
+    if (!saveTimer) return;
+    clearTimeout(saveTimer); saveTimer = 0;
+    try { navigator.sendBeacon("/live/prefs", new Blob([JSON.stringify(prefs)], { type: "application/json" })); } catch (_) {}
+  });
   const keyList = (s) => String(s || "").split(",").map((k) => (k.trim() === "Space" || k === " " ? " " : k.trim())).filter((k, i, a) => k || (a.length === 1 && false));
   const keyIs = (ev, name) => keyList(prefs.keys[name]).includes(ev.key);
 
@@ -715,7 +731,7 @@
   }
   // the timeline (timeline.js) works on the session through this
   window.studio.api = {
-    session: () => session, beats: () => beats, sortedFlags, flagAbs, flagNo, resumeFlag, makeFlag, deleteFlag, saveSession, setStatus,
+    session: () => session, beats: () => beats, project: () => meta.project || "", sortedFlags, flagAbs, flagNo, resumeFlag, makeFlag, deleteFlag, saveSession, setStatus,
     pick: (id) => { pickedFlag = id; renderFlags(); },
     recording: () => !!rec || !!window.studio.countingDown,
     startRecording: () => startRecording(),
@@ -792,10 +808,11 @@
     musicFill(p);
     $("folderHint").textContent = "Takes are saved in: " + (meta.recordings || "recordings/") + " — a relative folder is inside the project.";
     fillDevices();
-    showTab(tab || "prompter");
     $("dlgPrefs").showModal();
+    showTab(tab || snapshot.prefsTab || "prompter");
   }
   function showTab(t) {
+    if ($("dlgPrefs").open || t) remember({ prefsTab: t, dialog: "prefs" });
     document.querySelectorAll("#dlgPrefs .tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === t));
     document.querySelectorAll("#dlgPrefs [data-pane]").forEach((s) => { s.hidden = s.dataset.pane !== t; });
   }
@@ -822,7 +839,7 @@
     } catch (e) { setStatus("Logo: " + e.message, true); }
     $("pLogoUpload").value = "";
   };
-  $("dlgPrefs").addEventListener("close", () => { logoDraft = null; placeLogo(); });
+  $("dlgPrefs").addEventListener("close", () => { logoDraft = null; placeLogo(); remember({ dialog: "" }); });
   // ---------------------------------------------------------------- Podcast voice (Preferences → Voice)
   // every stage of the chain (mirrors voice_enhance.CONTROLS): amount/value = "auto" or a number, offset = dB on Auto
   const VOICE_CONTROLS = [
@@ -990,7 +1007,23 @@
     Object.assign(prefs, { quality: $("pQuality").value, encoder: $("pEncoder").value, mbps: Math.max(0, parseFloat($("pMbps").value) || 0) });
     try { $("perfHint").textContent = await checkComputer(); } finally { Object.assign(prefs, keep); }
   };
-  $("prefsReset").onclick = () => { prefs = JSON.parse(JSON.stringify(DEFAULTS)); save(); $("dlgPrefs").close(); openPrefs(); };
+  $("prefsReset").onclick = async () => {
+    if (!confirm("Reset every preference to its default? (Your current settings are kept as a backup — Import settings can bring an exported copy back.)")) return;
+    let doc = null;
+    try { doc = (await (await fetch("/live/prefs/reset", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })).json()).prefs; } catch (_) {}
+    prefs = load(Object.assign({}, doc || {}, { savedAt: undefined })); save(); $("dlgPrefs").close(); openPrefs(); setStatus("Preferences reset to defaults");
+  };
+  $("prefsExport").onclick = () => { const a = document.createElement("a"); a.href = "/live/prefs/export"; a.download = "khordegir-studio-settings.json"; flushSave().then(() => a.click()); };
+  $("prefsImport").onchange = async () => {
+    const f = $("prefsImport").files[0]; if (!f) return;
+    try {
+      const doc = JSON.parse(await f.text());
+      const r = await (await fetch("/live/prefs/import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(doc) })).json();
+      if (!r.ok) throw new Error(r.error);
+      prefs = load(r.prefs); save(); $("dlgPrefs").close(); openPrefs(); setStatus("Settings imported from " + f.name);
+    } catch (e) { setStatus("Import settings: " + e.message, true); }
+    $("prefsImport").value = "";
+  };
 
   function help() {
     const rows = [
@@ -1206,20 +1239,24 @@
     if (!musicTracks.length) { try { musicTracks = (await (await fetch("/live/music")).json()).tracks || []; } catch (_) { musicTracks = []; } }
     const takes = ex.recs.filter((r) => r.session || exIsTake(r.name));
     $("exRec").innerHTML = takes.map((r) => `<option value="${esc(r.name)}">${esc(r.session ? "⚑ " + r.name.replace(/\.session\.json$/, "") + " (session)" : r.name)} · ${(r.bytes / 1e6).toFixed(1)} MB${r.mp4 ? " · mp4 ✓" : ""}</option>`).join("");
-    if (prefs.exportPick && takes.some((r) => r.name === prefs.exportPick)) $("exRec").value = prefs.exportPick;
+    // the recording selected last time in THIS project (session restore, Open recent → a recording)
+    const want = snapshot.recording && takes.some((r) => r.name === snapshot.recording) ? snapshot.recording : "";
+    if (want) $("exRec").value = want;
     document.querySelectorAll("input[name=exSource]").forEach((i) => { i.checked = false; });
-    if (prefs.exportSource === "pick" && takes.length) $("exSrcPick").checked = true;
+    if (want && (snapshot.exportSource === "pick" || want !== exLastTake())) $("exSrcPick").checked = true;
+    else if (prefs.exportSource === "pick" && takes.length) $("exSrcPick").checked = true;
     ex.nameTouched = false; $("exName").value = "";
     if (!ex.job) { $("exProgress").hidden = true; }
     exFill(); exAvailability(); exShow();
     $("dlgExport").showModal();
+    remember({ dialog: "export" });
     $("exGo").focus();
   }
   function exStopPreview() { const a = $("exMusicAudio"); a.pause(); $("exMusicPlay").textContent = "▶ Play"; $("exMusicPlay").setAttribute("aria-pressed", "false"); }
   $("exClose").onclick = () => $("dlgExport").close();
-  $("dlgExport").addEventListener("close", () => { exStopPreview(); flushSave(); });
+  $("dlgExport").addEventListener("close", () => { exStopPreview(); flushSave(); remember({ dialog: "" }); });
   document.querySelectorAll("input[name=exSource]").forEach((i) => i.addEventListener("change", () => { prefs.exportSource = i.value === "session" ? "auto" : i.value; saveSoon(); exAvailability(); exShow(); }));
-  $("exRec").onchange = () => { $("exSrcPick").checked = true; prefs.exportSource = "pick"; prefs.exportPick = $("exRec").value; saveSoon(); exAvailability(); exShow(); };
+  $("exRec").onchange = () => { $("exSrcPick").checked = true; prefs.exportSource = "pick"; saveSoon(); remember({ recording: $("exRec").value, exportSource: "pick" }); exAvailability(); exShow(); };
   ["exVidRecorded", "exVidCrisp"].forEach((id) => $(id).addEventListener("change", () => exSet({ exportVideo: $("exVidCrisp").checked ? "crisp" : "recorded" }, true)));
   $("exQuality").onchange = () => exSet({ exportQuality: $("exQuality").value }, true);
   $("exVoice").onchange = () => exSet({ voice: $("exVoice").checked });
@@ -1352,13 +1389,52 @@
   };
   window.studio.openExport = openExport;
 
+  // ---------------------------------------------------------------- last state + recent (prefs_store on the server)
+  let snapshot = {}, recent = [], stateTimer = 0, statePatch = {};
+  function remember(patch) { // what to bring back next time; sent a moment later (one write per burst)
+    Object.assign(snapshot, patch); Object.assign(statePatch, patch);
+    clearTimeout(stateTimer);
+    stateTimer = setTimeout(() => {
+      const body = JSON.stringify(statePatch); statePatch = {};
+      fetch("/live/state", { method: "POST", headers: { "Content-Type": "application/json" }, body }).catch(() => {});
+    }, 300);
+  }
+  const ago = (t) => { const s = Date.now() / 1000 - (t || 0); return s < 90 ? "just now" : s < 5400 ? Math.round(s / 60) + " min ago" : s < 129600 ? Math.round(s / 3600) + " h ago" : Math.round(s / 86400) + " days ago"; };
+  function recentRows(items) {
+    return items.map((r) => {
+      const cur = r.kind === "project" ? r.path === meta.project : r.project === meta.project;
+      const what = r.kind === "project" ? "🎬 " + esc(r.name) + ` <i class="hint">${esc(r.path)}</i>` : "🎞 " + esc(r.name) + ` <i class="hint">${esc((r.project || "").split(/[\\/]/).pop())}</i>`;
+      const btn = r.kind === "project" && cur ? "<i>open</i>" : `<button type="button" class="btn" data-recent="${esc(r.path)}">${r.kind === "project" ? "Open" : "Export…"}</button>`;
+      return `<div class="rec-row"><span class="nm">${what} · <span class="hint">${ago(r.at)}</span></span>${btn}</div>`;
+    }).join("");
+  }
+  async function openRecentPath(path) {
+    const r = await (await fetch("/live/recent/open", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path }) })).json();
+    if (!r.ok) { setStatus(r.error, true); return; }
+    if (r.meta && r.meta.project !== meta.project) { await flushSave(); location.reload(); return; }
+    $("dlgList").close();
+    try { snapshot = (await (await fetch("/live/state")).json()).snapshot || snapshot; } catch (_) {}
+    openExport();
+  }
+  async function openRecent() {
+    try { recent = (await (await fetch("/live/state")).json()).recent || []; } catch (_) { recent = []; }
+    const pr = recent.filter((r) => r.kind === "project"), rc = recent.filter((r) => r.kind === "recording");
+    list("Open recent", (pr.length ? "<h3>Projects</h3>" + recentRows(pr) : "") + (rc.length ? "<h3>Recordings</h3>" + recentRows(rc) : "")
+      + (recent.length ? '<p><button type="button" class="btn" id="recentClear">Clear recent</button></p>' : '<p class="hint">Nothing opened yet — projects and the recordings you finish or export show up here.</p>'));
+    $("listBody").querySelectorAll("[data-recent]").forEach((b) => { b.onclick = () => openRecentPath(b.dataset.recent); });
+    const c = $("recentClear");
+    if (c) c.onclick = async () => { await fetch("/live/recent/clear", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }); $("dlgList").close(); setStatus("Recent list cleared"); };
+  }
   async function openProject() {
     const j = await (await fetch("/live/projects")).json();
-    list("Open project", j.projects.map((p) => `<div class="rec-row"><span class="nm">${p.current ? "▸ " : ""}${esc(p.name)}</span>${p.current ? "<i>open</i>" : `<button type="button" class="btn" data-open="${esc(p.name)}">Open</button>`}</div>`).join("") +
+    try { recent = (await (await fetch("/live/state")).json()).recent || []; } catch (_) { recent = []; }
+    const others = recent.filter((r) => r.kind === "project" && r.path !== meta.project).slice(0, 5);
+    list("Open project", (others.length ? "<h3>Recent</h3>" + recentRows(others) + "<h3>Next to this one</h3>" : "") + j.projects.map((p) => `<div class="rec-row"><span class="nm">${p.current ? "▸ " : ""}${esc(p.name)}</span>${p.current ? "<i>open</i>" : `<button type="button" class="btn" data-open="${esc(p.name)}">Open</button>`}</div>`).join("") +
       '<p class="hint">Projects next to this one (videos/). New ones: File → New video from Master-Prompt package.</p>');
+    $("listBody").querySelectorAll("[data-recent]").forEach((b) => { b.onclick = () => openRecentPath(b.dataset.recent); });
     $("listBody").querySelectorAll("[data-open]").forEach((b) => { b.onclick = async () => {
       const r = await (await fetch("/live/open", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: b.dataset.open }) })).json();
-      if (r.ok) location.reload(); else setStatus(r.error, true);
+      if (r.ok) { await flushSave(); location.reload(); } else setStatus(r.error, true);
     }; });
   }
   $("newGo").onclick = async () => {
@@ -1396,7 +1472,7 @@
     finishSession: (b) => (rec ? setStatus("Stop the recording first", true) : session ? runTool(b.dataset.tool, session.name + ".session.json") : setStatus("No session yet — record, press A to flag, R to continue", true)), testMic, recordings, finishLast: (b) => finishLast(b.dataset.tool), voiceLast: (b) => voiceLast(b.dataset.tool), voiceBest: () => { Object.assign(prefs, voiceBest(), { voice: prefs.voice }); save(); setStatus("Podcast voice reset to best: Auto on every stage, Podcast preset, -16 LUFS, -1 dBTP"); }, font: (b) => { prefs.fs = Math.max(20, Math.min(160, prefs.fs + +b.dataset.d)); save(); },
     fullscreen: () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}),
     open: (b) => window.open(b.dataset.href, "_blank"), download: (b) => { const a = document.createElement("a"); a.href = b.dataset.href; a.download = b.dataset.name || b.dataset.href.split("/").pop(); a.click(); },
-    phone, help, workflow, exportDlg: () => openExport(),
+    phone, help, workflow, exportDlg: () => openExport(), openRecent,
   };
   window.studio.act = (name, el) => ACT[name](el);
   document.querySelectorAll("[data-act]").forEach((b) => b.addEventListener("click", () => { closeMenus(); ACT[b.dataset.act](b); }));
@@ -1460,10 +1536,17 @@
 
   // ---------------------------------------------------------------- boot
   async function boot() {
+    // the server store is the truth; the localStorage cache wins only when it is newer (a write that never reached the
+    // server), or when the server has never been saved to (first start after an update) — then it is pushed up
     try {
       const sp = await (await fetch("/live/prefs")).json();
-      if (sp && Object.keys(sp).length && !localStorage.getItem(LS)) { prefs = Object.assign({}, DEFAULTS, sp, { keys: Object.assign({}, DEFAULTS.keys, sp.keys || {}) }); save(false); }
+      let local = null;
+      try { local = JSON.parse(localStorage.getItem(LS) || "null"); } catch (_) { local = null; }
+      const st = +(sp && sp.savedAt) || 0, lt = +(local && local.savedAt) || 0;
+      if (local && (lt > st || !st)) { prefs = load(local); push(); }
+      else if (sp) { prefs = load(sp); try { localStorage.setItem(LS, JSON.stringify(prefs)); } catch (_) {} }
     } catch (_) {}
+    try { const s = await (await fetch("/live/state")).json(); snapshot = s.snapshot || {}; recent = s.recent || []; } catch (_) { snapshot = {}; }
     applyPrefs();
     const data = await (await fetch("/live/beats")).json();
     beats = data.beats; meta = data.meta;
@@ -1471,8 +1554,10 @@
     window.studio.live = live;
     window.addEventListener("pagehide", () => releaseDevices(true));
     try {
-      const js = (await (await fetch("/live/session")).json()).session;
-      if (js && !js.closed && Array.isArray(js.segments) && js.segments.length) {
+      const sj = await (await fetch("/live/session")).json(), js = sj.session;
+      // only a session of THIS project (the server filters too; this guards an older server)
+      const mine = !js || !js.project || !sj.project || js.project === sj.project;
+      if (js && mine && !js.closed && Array.isArray(js.segments) && js.segments.length) {
         session = Object.assign({ flags: [], counter: js.segments.length }, js); window.studio.session = session; renderFlags();
         if (session.flags.length && prefs.flags) setStatus(`Session ${session.name} restored: ${session.flags.length} flag(s) — R continues from ⚑${session.flags.length} · Record → New session starts over`);
       }
@@ -1491,7 +1576,12 @@
         } else setStatus("Desktop app: native recorder unavailable (" + deskCaps.error + ") — using the browser recorder", "warn");
       } catch (e) { deskCaps = null; }
     }
+    if (desk && desk.projectOpened) desk.projectOpened({ dir: meta.project, title: meta.title }).catch(() => {}); // desktop: reopen it next launch
     window.studio.ready = true;
+    window.studio.snapshot = () => snapshot;
+    // bring back the dialog that was open when the studio closed (never a recording: that always starts fresh)
+    if (snapshot.dialog === "export") openExport();
+    else if (snapshot.dialog === "prefs") openPrefs(snapshot.prefsTab);
   }
   boot().catch((e) => setStatus("Studio failed to start: " + e.message, true));
 })();

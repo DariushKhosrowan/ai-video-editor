@@ -42,6 +42,20 @@ def _app(tmp_path):
     return app
 
 
+def _until(fn, timeout=10.0):
+    """Poll: the page saves a moment after a change, and the browser can queue the request behind the stage's assets."""
+    end = time.time() + timeout
+    while True:
+        try:
+            if fn():
+                return True
+        except (KeyError, TypeError):
+            pass
+        if time.time() > end:
+            return False
+        time.sleep(0.1)
+
+
 def _post(url, body):
     req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"}, method="POST")
     try:
@@ -198,9 +212,9 @@ def test_export_dialog_and_music_choice_survive_reload(tmp_path):
             pg.wait_for_function("document.querySelectorAll('#pMusicPick option').length > 20")
             pg.select_option("#pMusicPick", "km-floating-cities")
             pg.click("#dlgPrefs menu button[value=cancel]")
-            pg.wait_for_timeout(400)
+            pg.wait_for_function("!document.querySelector('#dlgPrefs').open")
             assert pg.evaluate("window.studio.prefs().musicTracks") == "km-floating-cities"
-            assert app.prefs()["musicTracks"] == "km-floating-cities"
+            assert _until(lambda: app.prefs()["musicTracks"] == "km-floating-cities")
             pg.reload()
             pg.wait_for_function("window.studio && window.studio.ready", timeout=30000)
             assert pg.evaluate("window.studio.prefs().musicTracks") == "km-floating-cities"
@@ -209,7 +223,7 @@ def test_export_dialog_and_music_choice_survive_reload(tmp_path):
             pg.wait_for_function("document.querySelector('#pMusicPick').value === 'km-floating-cities'")
             pg.click("#prefsSave")
             pg.wait_for_timeout(300)
-            assert app.prefs()["musicTracks"] == "km-floating-cities"
+            assert _until(lambda: app.prefs()["musicTracks"] == "km-floating-cities")
 
             # Export… opens with Ctrl+Shift+E and shows the same music; neutral-sorted list
             pg.keyboard.press("Control+Shift+E")
@@ -224,9 +238,9 @@ def test_export_dialog_and_music_choice_survive_reload(tmp_path):
             pg.check("#exMusic")
             pg.select_option("#exLogoPos", "tr")
             pg.check("#exStills")
-            pg.wait_for_timeout(700)
+            assert _until(lambda: app.prefs()["exportExtras"] == "stills" and app.prefs()["musicTracks"] == "km-desert-city")
             p = app.prefs()
-            assert p["musicTracks"] == "km-desert-city" and p["music"] is True and p["logoPos"] == "tr" and p["exportExtras"] == "stills"
+            assert p["music"] is True and p["logoPos"] == "tr"
             assert "Desert City" in pg.inner_text("#exSummary") and "top-right" in pg.inner_text("#exSummary")
             # Save as my default → Reset to recommended → Use my default
             pg.click("#exSaveDefault")

@@ -6,6 +6,9 @@ contextBridge.exposeInMainWorld("khordegirDesktop", {
   platform: process.platform,
   caps: () => ipcRenderer.invoke("kd:caps"),
   mics: () => ipcRenderer.invoke("kd:mics"),
+  // the Studio page tells the app which project it has open (also after File → Open / Open recent), so the next launch
+  // reopens it and App → Open Recent lists it
+  projectOpened: (info) => ipcRenderer.invoke("kd:project", info),
   recorder: {
     start: (opts) => ipcRenderer.invoke("kd:rec:start", opts),
     pause: () => ipcRenderer.invoke("kd:rec:pause"),

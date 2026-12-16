@@ -22,7 +22,28 @@ const STUDIO_ROOT = IS_PACKAGED ? path.join(process.resourcesPath, "khordegir-st
 // ---------------------------------------------------------------- config + log
 const CONFIG_FILE = () => path.join(app.getPath("userData"), "config.json");
 function readConfig() { try { return JSON.parse(fs.readFileSync(CONFIG_FILE(), "utf8")); } catch (_) { return {}; } }
-function writeConfig(c) { fs.mkdirSync(path.dirname(CONFIG_FILE()), { recursive: true }); fs.writeFileSync(CONFIG_FILE(), JSON.stringify(c, null, 1)); }
+// atomic: a crash mid-write leaves the old config, never half a file
+function writeConfig(c) {
+  try {
+    fs.mkdirSync(path.dirname(CONFIG_FILE()), { recursive: true });
+    const tmp = CONFIG_FILE() + ".tmp";
+    fs.writeFileSync(tmp, JSON.stringify(c, null, 1));
+    fs.renameSync(tmp, CONFIG_FILE());
+  } catch (e) { log(`config: ${e.message}`); }
+}
+// the Python studio's own last-state store (khordegir/prefs_store.py): the project last open in ANY studio window
+function lastStudioProject() {
+  try {
+    const dir = process.env.KHORDEGIR_CONFIG_DIR || path.join(app.getPath("home"), ".khordegir");
+    const st = JSON.parse(fs.readFileSync(path.join(dir, "state.json"), "utf8"));
+    return st.lastProject && isProject(st.lastProject) ? st.lastProject : "";
+  } catch (_) { return ""; }
+}
+const RECENT_MAX = 10;
+function addRecent(dir, title) {
+  if (!dir) return;
+  config.recent = [{ dir, title: title || path.basename(dir), at: Date.now() }].concat((config.recent || []).filter((r) => r && r.dir !== dir)).slice(0, RECENT_MAX);
+}
 let config = {};
 let logStream = null;
 function log(line) {
@@ -75,8 +96,20 @@ function windowIcon() {
   return fs.existsSync(p) ? p : undefined;
 }
 
+// the saved bounds, if they are still on a connected screen (a monitor unplugged since → default size, centred)
+function savedBounds() {
+  const b = config.bounds;
+  if (!b || !(b.width > 300 && b.height > 200)) return { width: 1600, height: 960 };
+  try {
+    const { screen } = require("electron");
+    const wa = screen.getDisplayMatching(b).workArea;
+    const visible = b.x < wa.x + wa.width - 80 && b.x + b.width > wa.x + 80 && b.y < wa.y + wa.height - 80 && b.y + b.height > wa.y;
+    return visible ? b : { width: Math.min(b.width, wa.width), height: Math.min(b.height, wa.height) };
+  } catch (_) { return b; }
+}
+
 function createMainWindow() {
-  const b = config.bounds || { width: 1600, height: 960 };
+  const b = savedBounds();
   mainWin = new BrowserWindow({
     ...b, minWidth: 960, minHeight: 600, show: false, backgroundColor: "#0b0b0d", title: "Khordegir Studio", icon: windowIcon(),
     autoHideMenuBar: true,
@@ -86,6 +119,10 @@ function createMainWindow() {
   mainWin.once("ready-to-show", () => mainWin.show());
   const saveBounds = () => { if (!mainWin || mainWin.isDestroyed()) return; config.maximized = mainWin.isMaximized(); if (!config.maximized && !mainWin.isFullScreen()) config.bounds = mainWin.getBounds(); writeConfig(config); };
   mainWin.on("close", saveBounds);
+  // also while the app runs (a crash or a kill still remembers the window), at most twice a second
+  let boundsTimer = null;
+  const saveSoon = () => { clearTimeout(boundsTimer); boundsTimer = setTimeout(saveBounds, 500); };
+  for (const ev of ["resize", "move", "maximize", "unmaximize"]) mainWin.on(ev, saveSoon);
   mainWin.on("closed", () => { mainWin = null; if (!quitting) app.quit(); });
   mainWin.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith(servers.studioUrl) || url.startsWith(servers.editorUrl || "\0")) {
@@ -103,7 +140,7 @@ function splashHtml(msg) {
 async function openProject(dir) {
   if (!dir) return;
   if (recorder && recorder.job) { dialog.showErrorBox("Recording", "Stop the recording before switching projects."); return; }
-  config.project = dir; writeConfig(config);
+  config.project = dir; addRecent(dir); writeConfig(config); buildMenu();
   if (mainWin) mainWin.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(splashHtml("Opening " + path.basename(dir) + "…"))}`);
   try {
     const base = await servers.startStudio(dir);
@@ -130,7 +167,8 @@ async function selfTest(secs) {
   let result = { ok: false };
   try {
     for (let i = 0; i < 100 && !(await js("!!(window.studio && window.studio.ready)")); i += 1) await sleep(100);
-    await js('localStorage.setItem("khordegir_studio_prefs", JSON.stringify(Object.assign(JSON.parse(localStorage.getItem("khordegir_studio_prefs")||"{}"), {countdown:0, source:"tab", cam:false})))');
+    // savedAt: newer than the server's copy, so the page keeps (and pushes) these test settings at reload
+    await js('localStorage.setItem("khordegir_studio_prefs", JSON.stringify(Object.assign(JSON.parse(localStorage.getItem("khordegir_studio_prefs")||"{}"), {countdown:0, source:"tab", cam:false, savedAt: Date.now() / 1000 + 5})))');
     wc.reload();
     await sleep(500);
     for (let i = 0; i < 100 && !(await js("!!(window.studio && window.studio.ready)")); i += 1) await sleep(100);
@@ -197,6 +235,12 @@ function buildMenu() {
   const t = [
     { label: "App", submenu: [
       { label: "Open project…", accelerator: "CmdOrCtrl+O", click: async () => openProject(await chooseProject(mainWin)) },
+      { label: "Open Recent", submenu: (() => {
+        const items = (config.recent || []).filter((r) => r && isProject(r.dir));
+        const list = items.map((r) => ({ label: `${r.title || path.basename(r.dir)}  —  ${r.dir}`, click: () => openProject(r.dir) }));
+        return list.length ? list.concat([{ type: "separator" }, { label: "Clear Recent", click: () => { config.recent = []; writeConfig(config); buildMenu(); } }])
+          : [{ label: "(nothing yet)", enabled: false }];
+      })() },
       { label: "Slide editor", accelerator: "CmdOrCtrl+E", click: openEditor },
       { label: "Open recordings folder", click: () => { if (config.project) shell.openPath(path.join(config.project, "recordings")); } },
       { type: "separator" },
@@ -229,6 +273,14 @@ ipcMain.handle("kd:rec:pause", guard(() => recorder.pause()));
 ipcMain.handle("kd:rec:resume", guard(() => recorder.resume()));
 ipcMain.handle("kd:rec:stop", guard(() => recorder.stop()));
 ipcMain.handle("kd:mics", guard(() => require("./lib/devices").listMics()));
+ipcMain.handle("kd:project", guard((info) => {
+  const dir = info && typeof info.dir === "string" ? info.dir : "";
+  if (!dir || !isProject(dir)) return { ok: false };
+  const changed = config.project !== dir;
+  config.project = dir; addRecent(dir, info.title); writeConfig(config);
+  if (changed) buildMenu();
+  return { ok: true };
+}));
 
 // ---------------------------------------------------------------- lifecycle
 if (!app.requestSingleInstanceLock()) {
@@ -265,7 +317,9 @@ if (!app.requestSingleInstanceLock()) {
     buildMenu();
     createMainWindow();
     let project = process.argv.slice(IS_PACKAGED ? 1 : 2).find((a) => !a.startsWith("-") && isProject(path.resolve(a)));
-    project = project ? path.resolve(project) : (config.project && isProject(config.project) ? config.project : defaultProject());
+    // reopen what was open last: the command line, else this app's last project, else the studio's own last project
+    // (switched inside the page), else the newest project folder
+    project = project ? path.resolve(project) : (config.project && isProject(config.project) ? config.project : lastStudioProject() || defaultProject());
     if (!project) project = await chooseProject(mainWin);
     if (!project) { dialog.showErrorBox("No project", "Choose a project folder (the one that holds video.yaml) to start."); app.quit(); return; }
     await openProject(project);

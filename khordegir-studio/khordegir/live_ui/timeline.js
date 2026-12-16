@@ -6,6 +6,11 @@
  *
  * Talks to studio.js only through window.studio.api; the server gives /live/timeline (peaks + beat events per part)
  * and /live/seekable (the part remuxed with a seek index, served with byte ranges).
+ *
+ * Always the CURRENT project: every open rebuilds the timeline from scratch from the open project's session (the server
+ * refuses parts recorded for another project — a shared recordings folder), beat labels come only from the open
+ * project's beats and only for parts recorded for it, and a part without beat timings shows "no scene data" instead of
+ * borrowing beat 1's text. Server caches are keyed by the part's full path + size + mtime.
  */
 (function () {
   "use strict";
@@ -36,35 +41,47 @@
     return { i: 0, t: 0 };
   }
   const absOf = (i, t) => (tl.parts[i] ? tl.parts[i].off + t : t);
-  function beatAt(i, t) { // the beat (and blank) on screen at part-time t
+  function beatAt(i, t) { // the beat (and blank) on screen at part-time t; beat 0 = no scene data for this part
     const ev = (tl.parts[i] && tl.parts[i].events) || [];
-    let cur = ev[0] || { beat: 1, blank: false };
+    let cur = ev[0] || { beat: 0, blank: false };
     for (const e of ev) { if (e.t <= t + 1e-6) cur = e; else break; }
     return { beat: cur.beat, blank: !!cur.blank };
   }
 
   // ------------------------------------------------------------------ data
+  function reset() { // nothing of a previous open (another session, another project) may survive
+    tl.parts = []; tl.total = 0; tl.head = 0; tl.scroll = 0; tl.partIdx = -1; tl.drag = null; tl.loadedFor = ""; tl.foreign = 0;
+    if (vid) { vid.pause(); vid.removeAttribute("src"); vid.load(); }
+    $("tlSay").textContent = ""; $("tlWhere").textContent = ""; $("tlPicked").textContent = "";
+    if (ctx) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); }
+  }
   async function load() {
-    const A = api(), sess = A.session();
-    tl.parts = []; tl.total = 0;
+    const A = api(), sess = A.session(), project = A.project ? A.project() : "";
+    reset();
     if (!sess || !sess.segments.length) return false;
+    const key = project + "|" + sess.name + "|" + sess.segments.map((s) => s.name + ":" + s.keep).join(",");
     let off = 0;
     for (let i = 0; i < sess.segments.length; i += 1) {
       const sg = sess.segments[i];
-      let info = { duration: sg.duration || 0, peaks: [], pps: 100, events: [] };
+      let info = { duration: sg.duration || 0, peaks: [], pps: 100, events: [] }, own = true;
       try {
         const r = await fetch(`/live/timeline?part=${encodeURIComponent(sg.name)}`);
         if (r.ok) info = await r.json();
+        else if (r.status === 404) { const e = await r.json().catch(() => ({})); if (/another project/.test(e.error || "")) { own = false; tl.foreign += 1; } }
       } catch (_) { /* waveform unavailable: the timeline still works from the session's own times */ }
+      if (info.project && project && info.project !== project) own = false;
       const dur = info.duration || sg.duration || 0;
       const len = Math.min(sg.keep != null ? sg.keep : dur, dur || Infinity);
-      const events = (info.events || []).slice().sort((a, b) => a.t - b.t);
-      tl.parts.push({ i, name: sg.name, off, len, dur, peaks: info.peaks || [], ppsData: info.pps || 100, events, pauses: findPauses(info.peaks || [], info.pps || 100, len) });
+      const events = own ? (info.events || []).slice().sort((a, b) => a.t - b.t) : [];
+      tl.parts.push({ i, name: sg.name, off, len, dur, own, peaks: info.peaks || [], ppsData: info.pps || 100, events, pauses: findPauses(info.peaks || [], info.pps || 100, len) });
       off += len;
     }
     tl.total = off;
+    tl.loadedFor = key;
     return true;
   }
+  // the narration of a beat — from the open project, and only for a part recorded for it
+  const sayOf = (p, beat) => (p && p.own && beat ? ((api().beats() || [])[beat - 1] || {}).say || "" : "");
   // pauses in the voice: runs ≥ 0.25 s quieter than a level relative to the take's own loudness
   function findPauses(peaks, pps, len) {
     if (!peaks.length) return [];
@@ -129,7 +146,7 @@
   }
   function draw() {
     if (!ctx || !tl.open) return;
-    const A = api(), beats = A.beats() || [];
+    const A = api();
     const W = cv.width / dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
@@ -150,7 +167,12 @@
       const px0 = xOf(p.off), px1 = xOf(p.off + p.len);
       if (px1 < 0 || px0 > W) return;
       // beats
-      const ev = p.events.length ? p.events : [{ t: 0, beat: 1 }];
+      const ev = p.events;
+      if (!ev.length) { // no beat timings for this part: say so — never borrow another video's (or beat 1's) scenes
+        ctx.fillStyle = "#18181d"; ctx.fillRect(px0, yB + 2, Math.max(1, px1 - px0 - 1), BEATS - 4);
+        ctx.fillStyle = "#8d8a83"; ctx.font = "italic 11px system-ui, sans-serif";
+        ctx.fillText(p.own ? "No scene data for this part (no beat timings)" : "Recorded for another project — no scene data", Math.max(px0, 0) + 8, yB + BEATS / 2);
+      }
       for (let k = 0; k < ev.length; k += 1) {
         const a = Math.max(0, ev[k].t), b = Math.min(p.len, k + 1 < ev.length ? ev[k + 1].t : p.len);
         if (b <= a) continue;
@@ -160,7 +182,7 @@
         ctx.fillRect(bx0, yB + 2, Math.max(1, bx1 - bx0 - 1), BEATS - 4);
         if (bx1 - bx0 > 26) {
           ctx.save(); ctx.beginPath(); ctx.rect(bx0, yB, bx1 - bx0 - 2, BEATS); ctx.clip();
-          const say = ((beats[ev[k].beat - 1] || {}).say || "").replace(/\(pause\)/gi, "").trim();
+          const say = sayOf(p, ev[k].beat).replace(/\(pause\)/gi, "").trim();
           ctx.fillStyle = "#ffcc4d"; ctx.font = "bold 11px system-ui, sans-serif"; ctx.fillText(ev[k].blank ? "■" : String(ev[k].beat), Math.max(bx0, 0) + 5, yB + BEATS / 2);
           ctx.fillStyle = "#c9c5bb"; ctx.font = "11px system-ui, sans-serif"; ctx.fillText(say, Math.max(bx0, 0) + 24, yB + BEATS / 2);
           ctx.restore();
@@ -216,12 +238,12 @@
   // ------------------------------------------------------------------ preview + playhead
   let vid = null, seekPending = null, seeking = false;
   function info() {
-    const A = api(), at = locate(tl.head), b = beatAt(at.i, at.t), beats = A.beats() || [];
+    const A = api(), at = locate(tl.head), b = beatAt(at.i, at.t);
     $("tlTime").textContent = tc(tl.head);
     $("tlTotal").textContent = tc(tl.total);
     $("tlFrame").textContent = `frame ${Math.round(tl.head * FPS)}`;
-    $("tlWhere").textContent = `Part ${at.i + 1} · ${tc(at.t)} · beat ${b.beat}${b.blank ? " (blank)" : ""}`;
-    $("tlSay").textContent = ((beats[b.beat - 1] || {}).say || "").replace(/\(pause\)/gi, "⏸");
+    $("tlWhere").textContent = `Part ${at.i + 1} · ${tc(at.t)} · ${b.beat ? "beat " + b.beat : "no scene data"}${b.blank ? " (blank)" : ""}`;
+    $("tlSay").textContent = sayOf(tl.parts[at.i], b.beat).replace(/\(pause\)/gi, "⏸");
     const cur = A.resumeFlag();
     $("tlPicked").textContent = cur ? `Next Record continues from ⚑${A.flagNo(cur)} · ${tc(A.flagAbs(cur))} · beat ${cur.beat}` : "No flag chosen — the next Record starts a new session";
     const near = flagNear(tl.head);
@@ -286,7 +308,7 @@
   function flagHere() {
     const A = api(), at = locate(tl.head), b = beatAt(at.i, at.t);
     if (!tl.parts.length) return null;
-    const f = A.makeFlag(at.i, at.t, b.beat, b.blank, "flag");
+    const f = A.makeFlag(at.i, at.t, b.beat || 1, b.blank, "flag"); // a flag needs a beat to record on from
     if (f.isNew) A.setStatus(`⚑${A.flagNo(f)} at ${tc(tl.head)} (beat ${b.beat})`); else f.kind = "flag";
     A.pick(f.id); A.saveSession(); info(); draw();
     return f;
@@ -298,7 +320,7 @@
   }
   function moveFlag(f, abs) {
     const at = locate(abs), b = beatAt(at.i, at.t);
-    f.seg = at.i; f.t = +at.t.toFixed(3); f.beat = b.beat; f.blank = b.blank; if (f.kind === "auto") f.kind = "flag";
+    f.seg = at.i; f.t = +at.t.toFixed(3); f.beat = b.beat || f.beat || 1; f.blank = b.blank; if (f.kind === "auto") f.kind = "flag";
   }
   function jumpFlag(dir) {
     const A = api(), xs = A.sortedFlags().map((f) => A.flagAbs(f));
@@ -346,13 +368,16 @@
     const A = api();
     if (!A) return;
     if (A.recording()) { A.setStatus("Stop the recording to open the timeline", true); return; }
+    if (tl.open) return; // already open (or loading): a second open would reload it and move the playhead
     if (!A.session() || !A.session().segments.length) { A.setStatus("Nothing recorded in this session yet — record first, then open the timeline", true); return; }
     const dlg = $("dlgTimeline");
     tl.open = true; dlg.showModal();
-    $("tlTitle").textContent = `Timeline · ${A.session().name}`;
+    const proj = (A.project ? A.project() : "").split(/[\\/]/).pop();
+    $("tlTitle").textContent = `Timeline · ${proj ? proj + " · " : ""}${A.session().name}`;
     $("tlLoading").hidden = false;
     await load();
     $("tlLoading").hidden = true;
+    if (tl.foreign) A.setStatus(`${tl.foreign} part(s) of this session were recorded for another project — shown without scenes`, "warn");
     tl.partIdx = -1;
     fit();
     const cur = A.resumeFlag();

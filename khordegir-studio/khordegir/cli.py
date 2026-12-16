@@ -169,12 +169,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_gold.add_argument("--update", action="store_true", help="Write the snapshot instead of comparing")
     p_gold.add_argument("--no-browser", action="store_true", help="Only compare steps.json (no Chromium)")
     p_live = sub.add_parser("live", help="Record live: studio stage (OBS) + your own teleprompter, synced by one keypress (Right/Space/PageDown)")
-    p_live.add_argument("project", help="Project directory containing video.yaml")
+    p_live.add_argument("project", nargs="?", default=None, help="Project directory containing video.yaml (default: the project you had open last)")
     p_live.add_argument("--host", default="0.0.0.0", help="Bind address (default 0.0.0.0 so a phone on the same Wi-Fi can open the prompter)")
     p_live.add_argument("--port", type=int, default=8765, help="Port (default 8765)")
     p_live.add_argument("--open", action="store_true", help="Open the Studio in its own window on the high-performance (NVIDIA) GPU")
     p_stu = sub.add_parser("studio", help="Start the live server AND open the Studio in its own window on the NVIDIA GPU (same as live --open)")
-    p_stu.add_argument("project", help="Project directory containing video.yaml")
+    p_stu.add_argument("project", nargs="?", default=None, help="Project directory containing video.yaml (default: the project you had open last)")
     p_stu.add_argument("--host", default="0.0.0.0", help="Bind address (default 0.0.0.0)")
     p_stu.add_argument("--port", type=int, default=8765, help="Port (default 8765)")
     p_gpu = sub.add_parser("gpu", help="Show the NVIDIA GPU, NVENC and power state; --prefer-nvidia makes Chrome/Edge use the NVIDIA GPU (Windows)")
@@ -527,7 +527,16 @@ def main(argv: Optional[List[str]] = None) -> int:
         return _music_cmd(args)
     if args.command in ("live", "studio"):
         from .live import serve
-        serve(args.project, host=args.host, port=args.port, open_app=args.command == "studio" or bool(getattr(args, "open", False)))
+        project = args.project
+        if not project:
+            from .prefs_store import PrefsStore
+            last = PrefsStore().last_project()
+            if not last:
+                print(f"{args.command}: give a project folder (none opened before — the last one is remembered)")
+                return 2
+            project = str(last)
+            print(f"Reopening your last project: {project}")
+        serve(project, host=args.host, port=args.port, open_app=args.command == "studio" or bool(getattr(args, "open", False)))
         return 0
     if args.command == "gpu":
         from . import gpu
