@@ -702,7 +702,7 @@
       A.el("div", "", left, { width: "16px", height: "16px", borderRadius: "5px", background: S.color(d.color), flexShrink: 0 });
       A.text(left, d.label, "body", "", { fontSize: "26px", fontWeight: 700 });
       const pctEl = A.el("div", "tnum", item, { fontSize: "26px", fontWeight: 800, color: S.color(d.color), direction: "ltr" });
-      pctEl.textContent = S.fmt(sharePct, 1) + "٪";
+      pctEl.textContent = S.fmt(sharePct, 1) + S.fa("٪");
       A.enter(item, "card", idx, 0.12);
     });
   };

@@ -76,7 +76,7 @@ Stage.template({
           c.fill.style.background = right || (!ans && pv === Math.max(...res)) ? X.good : "rgba(255,255,255,.16)";
           c.fill.style.opacity = right || !ans ? ".55" : "1";
           c.pc.style.opacity = E.smooth((t - tRev) / 0.3).toFixed(3);
-          c.pc.textContent = VK.num(Math.round(pv * r), 0, X.dir) + (X.fa ? "٪" : "%");
+          c.pc.textContent = VK.num(Math.round(pv * r), 0, X.dir) + VK.digits("%", X.dir);
         } else if (right) { c.fill.style.width = (100 * r).toFixed(1) + "%"; c.fill.style.opacity = ".35"; }
       });
       const cu = VK.tw(t, hasReveal ? tRev + 0.6 : tRev, 0.5, "outBack");

@@ -26,6 +26,14 @@ def _theme_is_ltr(theme: Any) -> bool:
     return bool(re.search(r"""dir\s*:\s*["']ltr["']""", path.read_text(encoding="utf-8")))
 
 
+def _project_is_ltr(project: Dict[str, Any]) -> bool:
+    """English video => English/LTR prompter with Latin digits; decided per video (langdigits.py)."""
+    if project.get("digits") in ("latin", "persian"):
+        return project.get("digits") == "latin"
+    from .langdigits import project_uses_latin_digits
+    return _theme_is_ltr(project.get("theme")) or project_uses_latin_digits(project, project.get("slides") or [])
+
+
 _PROMPTER_EN = [
     ('<html lang="fa" dir="rtl">', '<html lang="en" dir="ltr">'),
     ("z-index:3;direction:rtl}", "z-index:3;direction:ltr}"),
@@ -119,7 +127,7 @@ def export_obs_bundle(project: Dict[str, Any], out_dir: str | Path) -> List[str]
         hint = f"{int(mins)}:{int(round((mins % 1) * 60)):02d}" if words else ""
         prompter_html = out / "prompter.html"
         prompter_html.write_text(
-            _prompter_html(steps, ltr=_theme_is_ltr(project.get("theme")), total_hint=hint), encoding="utf-8"
+            _prompter_html(steps, ltr=_project_is_ltr(project), total_hint=hint), encoding="utf-8"
         )
         files.append(str(prompter_html))
     return files

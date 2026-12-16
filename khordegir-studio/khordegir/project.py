@@ -513,8 +513,13 @@ def load_project(
 
         normalized_slides.append(s)
 
+    # Digits follow THIS video's language (English -> 0-9 % , .; Persian -> ۰-۹ ٪ ٬ ٫), stamped on every slide so the
+    # stage never falls back to a global default or to the previously open project (see langdigits.py).
+    from .langdigits import project_uses_latin_digits
+    proj_digits = "latin" if project_uses_latin_digits(data, normalized_slides) else "persian"
     for s in normalized_slides:
         s.setdefault("_totalSlides", len(normalized_slides))
+        s["_digits"] = proj_digits  # a slide's own `digits:` / `dir: ltr` still wins on the stage
         if data.get("presentation_labels") is True:  # project opt-out of the clean screen (default: no presentation chrome)
             s.setdefault("presentation_labels", True)
     _inject_chapters(pdir, data, normalized_slides)
@@ -532,6 +537,8 @@ def load_project(
         "raw": data,
         "slides": normalized_slides,
         "style": data.get("style"),
+        "digits": proj_digits,
+        "lang": data.get("lang") or ("en" if proj_digits == "latin" else "fa"),
     }
 
 

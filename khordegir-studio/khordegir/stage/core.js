@@ -86,7 +86,29 @@
 
   /* ---------------------------------------------------------------- utils */
   const FA = "۰۱۲۳۴۵۶۷۸۹";
-  const fa = S.fa = (s) => String(s).replace(/[0-9]/g, (d) => FA[+d]);
+  /* Digits follow the VIDEO's language, decided per slide (never a global default / the previous project):
+     slide `digits:` ("latin" | "persian") > slide `dir: ltr` / `lang: en` > the project's decision stamped by
+     load_project as `_digits` (langdigits.py: yaml lang/digits, LTR theme, or English narration) > theme
+     (`digits: "latin"` / `dir: "ltr"`). English => 0-9 % , .   Persian => ۰-۹ ٪ ٬ ٫ */
+  const LATIN_OF = { "٪": "%", "٫": ".", "٬": "," };
+  const toLatin = S.toLatinDigits = (s) => String(s ?? "")
+    .replace(/[۰-۹]/g, (d) => String(FA.indexOf(d)))
+    .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+    .replace(/[٪٫٬]/g, (c) => LATIN_OF[c]);
+  const isLatinDigits = S.latinDigits = () => {
+    const sl = S.slide || {}, th = S.theme || {};
+    const dg = String(sl.digits || "").toLowerCase();
+    if (dg === "latin" || dg === "en") return true;
+    if (dg === "persian" || dg === "fa") return false;
+    if (sl.dir === "ltr" || /^en/i.test(String(sl.lang || ""))) return true;
+    if (sl._digits === "latin") return true;
+    if (sl._digits === "persian") return false;
+    return th.digits === "latin" || th.dir === "ltr";
+  };
+  /* Persian digits for Persian videos only; in an English video S.fa() hands back plain 0-9 (and turns any
+     Persian digit / ٪ / ٫ / ٬ a template hard-codes into its Latin twin). */
+  const faRaw = S.faDigits = (s) => String(s).replace(/[0-9]/g, (d) => FA[+d]);
+  const fa = S.fa = (s) => (isLatinDigits() ? toLatin(s) : faRaw(s));
   const toNum = S.toNum = (v) => {
     if (typeof v === "number") return v;
     let s = String(v ?? "").replace(/[۰-۹]/g, (d) => FA.indexOf(d)).replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
@@ -99,7 +121,6 @@
     const m = s.match(/\.(\d+)/);
     return m ? m[1].length : 0;
   };
-  const isLatinDigits = () => Boolean((S.slide && (S.slide.dir === "ltr" || S.slide.digits === "latin")) || (S.theme && (S.theme.digits === "latin" || S.theme.dir === "ltr")));
   S.fmt = function (v, dec = 0, thousands = true) {
     const neg = v < 0; v = Math.abs(v);
     const s = v.toFixed(dec);
@@ -109,7 +130,7 @@
       return (neg ? "-" : "") + i + (f ? "." + f : "");
     }
     if (thousands && i.length > 3) i = i.replace(/\B(?=(\d{3})+(?!\d))/g, "٬");
-    return (neg ? "-" : "") + fa(i + (f ? "٫" + f : ""));
+    return (neg ? "-" : "") + faRaw(i + (f ? "٫" + f : ""));
   };
   const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const hasFa = S.hasFa = (s) => /[\u0620-\u064A\u0671-\u06D3\u06FA-\u06FF]/.test(String(s ?? ""));
@@ -130,7 +151,7 @@
   S.rich = function (s) {
     s = String(s ?? "");
     if (!hasFa(s) && /[A-Za-z]/.test(s)) {
-      return `<bdi dir="ltr" class="lat">${applyRichMarkup(esc(s))}</bdi>`;
+      return `<bdi dir="ltr" class="lat">${applyRichMarkup(esc(isLatinDigits() ? toLatin(s) : s))}</bdi>`;
     }
     let h = esc(s);
     const lat = [];
@@ -138,13 +159,59 @@
       lat.push(m);
       return String.fromCharCode(0xE000 + lat.length - 1);
     });
-    if (!isLatinDigits()) h = fa(h);
+    h = isLatinDigits() ? toLatin(h) : faRaw(h);
     h = applyRichMarkup(h)
       .replace(/([≈+−±])\s?([۰-۹][۰-۹٫٬]*\s?[٪%]?)/g, '<bdi dir="ltr">$1$2</bdi>');
     h = h.replace(/[\uE000-\uE0FF]/g, (m) => `<bdi dir="ltr" class="lat">${lat[m.charCodeAt(0) - 0xE000]}</bdi>`);
     return h;
   };
   S.plain = (s) => String(s ?? "").replace(/[*~=]/g, "");
+
+  /* Safety net for English videos: whatever a template, a count-up tween or a hard-coded label writes into the
+     stage (text nodes incl. SVG <text>, title/aria attributes), Persian/Arabic digits and ٪ ٫ ٬ become 0-9 % . ,
+     The MutationObserver runs as a microtask, i.e. before the frame is painted or captured. Persian videos are
+     never touched. */
+  const NON_LATIN_DIGIT_RE = /[۰-۹٠-٩٪٫٬]/;
+  S.latinizeDigits = function (root) {
+    if (!root || typeof document === "undefined" || !isLatinDigits()) return 0;
+    let n = 0;
+    const fix = (node) => {
+      if (node.nodeType === 3) {
+        if (NON_LATIN_DIGIT_RE.test(node.nodeValue)) { node.nodeValue = toLatin(node.nodeValue); n += 1; }
+        return;
+      }
+      if (node.nodeType !== 1) return;
+      for (const a of ["title", "aria-label", "data-text"]) {
+        const v = node.getAttribute && node.getAttribute(a);
+        if (v && NON_LATIN_DIGIT_RE.test(v)) { node.setAttribute(a, toLatin(v)); n += 1; }
+      }
+      const w = document.createTreeWalker(node, 1 | 4);
+      let c = w.nextNode();
+      while (c) {
+        if (c.nodeType === 3) { if (NON_LATIN_DIGIT_RE.test(c.nodeValue)) { c.nodeValue = toLatin(c.nodeValue); n += 1; } }
+        else for (const a of ["title", "aria-label", "data-text"]) {
+          const v = c.getAttribute(a);
+          if (v && NON_LATIN_DIGIT_RE.test(v)) { c.setAttribute(a, toLatin(v)); n += 1; }
+        }
+        c = w.nextNode();
+      }
+    };
+    fix(root);
+    return n;
+  };
+  S.watchDigits = function (stageEl) {
+    if (!stageEl || stageEl._kDigitObs || typeof MutationObserver === "undefined") return;
+    const obs = new MutationObserver((muts) => {
+      if (!isLatinDigits()) return;
+      for (const m of muts) {
+        if (m.type === "characterData") S.latinizeDigits(m.target);
+        else if (m.type === "attributes") S.latinizeDigits(m.target);
+        else for (const a of m.addedNodes) S.latinizeDigits(a);
+      }
+    });
+    obs.observe(stageEl, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["title", "aria-label", "data-text"] });
+    stageEl._kDigitObs = obs;
+  };
 
   /* Internal production labels ("hook", "cold open", "re-hook", "CTA", "00:00", "beat 3", "4 camera shots",
      Persian «قلاب») are words for the writer, never for the viewer. visibleLabel() drops every "·"/"|"/"—"
@@ -801,7 +868,7 @@
           const target = toNum(numStr);
           if (!Number.isFinite(target)) return m;
           const dec = decOf(numStr);
-          const useFa = /[۰-۹]/.test(numStr) || hasFa(e.textContent || "");
+          const useFa = !isLatinDigits() && (/[۰-۹]/.test(numStr) || hasFa(e.textContent || ""));
           const idx = numSpecs.length;
           numSpecs.push({ target, dec, useFa, thousands: /[٬,]/.test(numStr) || Math.abs(target) >= 1000 });
           return `<span class="k-count-num" data-kc="${idx}">${numStr}</span>`;
@@ -1037,7 +1104,7 @@
         const m = M.number || { delay: 0.2, dur: 1.15, scale: 0.92, ease: "power3" };
         const to = toNum(o.to), from = toNum(o.from ?? 0), dec = o.decimals ?? decOf(o.to), th1 = o.thousands !== false;
         const pre = o.prefix ?? "", suf = o.suffix ?? "";
-        const digFmt = (str) => (isLatinDigits() ? String(str) : fa(str));
+        const digFmt = (str) => (isLatinDigits() ? toLatin(str) : faRaw(str));
         const html = (v) => {
           const n = `<bdi dir="ltr" class="num-core">${esc(digFmt(hasFa(pre) ? "" : pre))}${S.fmt(v, dec, th1)}${esc(digFmt(hasFa(suf) ? "" : suf))}</bdi>`;
           return (hasFa(pre) ? `<span class="num-word">${esc(pre)}</span> ` : "") + n + (hasFa(suf) ? ` <span class="num-word">${esc(suf)}</span>` : "");
@@ -1856,6 +1923,7 @@
     // Cinematic edit: freeze the outgoing frame as a "ghost" so the next beat cross-transitions through it.
     if (S.cine) S.cine.capture(stage, slide);
     stage.innerHTML = "";
+    S.watchDigits(stage); // English video => every digit drawn on the stage stays 0-9 (see S.latinizeDigits)
     if (S.cine) S.cine.hold(stage);
     const sceneBgPreset = (slide.puppet && slide.puppet.scene && slide.puppet.scene.background) || (typeof slide.background === "string" ? slide.background : "");
     const isTrans = !!(opts.transparent || slide.transparent || S._transparent || sceneBgPreset === "transparent");
@@ -2415,6 +2483,7 @@
     // shared auto-fit: no text leaves its box or the safe area, in every view (see S.fitText)
     const fitReport = (loadSeq === S._loadSeq && opts.autoFit !== false)
       ? S._autoFit(stage, S._cineInfo ? S._dur - 0.15 : Math.min(S._dur - 0.1, ent + 0.9)) : [];
+    S.latinizeDigits(stage); // sweep once more (no-op for Persian videos); the observer keeps tweens honest
     S.seek(0);
     S.ready = true;
     const fxi = S.fx ? {

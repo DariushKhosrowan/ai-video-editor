@@ -52,7 +52,7 @@ Stage.template({
       return { label: (p[0] || `ردیف ${i + 1}`).trim(), a: Number(p[1] || 0) || 0, b: Number(p[2] || 0) || 0 };
     });
 
-    const unit = s.unit != null ? String(s.unit) : "٪";
+    const unit = s.unit != null ? String(s.unit) : Stage.fa("٪");
     const unitBadge = A.text(A.root, unit ? `واحد: ${unit}` : "", "caption", "abs", {
       left: leftEdge, top: topY + 8, fontSize: "22px", color: col.muted,
     });

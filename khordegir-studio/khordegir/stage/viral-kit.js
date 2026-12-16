@@ -130,7 +130,8 @@
   };
 
   /* ------------------------------------------------------------------ numbers */
-  const latinDigits = (dir) => Boolean((S.slide && S.slide.digits === "latin") || (S.theme && (S.theme.digits === "latin")) || dir === "ltr");
+  /* English video (S.latinDigits: slide digits / project `_digits` / LTR theme) => 0-9 even on an RTL-text beat */
+  const latinDigits = (dir) => Boolean(dir === "ltr" || (S.latinDigits ? S.latinDigits() : ((S.slide && S.slide.digits === "latin") || (S.theme && S.theme.digits === "latin"))));
   VK.digits = (str, dir) => (latinDigits(dir) ? String(str) : S.fa ? S.fa(String(str)).replace(/%/g, "٪") : String(str));
   VK.num = (v, dec = 0, dir = "rtl", thousands = true) => {
     const neg = v < 0; const s = Math.abs(v).toFixed(dec);

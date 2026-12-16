@@ -59,7 +59,7 @@ Stage.template({
       here.style.opacity = E.smooth((t - tH - hd + 0.1) / 0.2).toFixed(3);
       here.style.transform = `translate3d(0,${((1 - hu2) * 20).toFixed(1)}px,0) scale(${(0.8 + 0.2 * hu2).toFixed(3)})`;
       pc.style.opacity = E.smooth((t - tH) / 0.3).toFixed(3);
-      pc.textContent = VK.num(Math.round(pct * hu), 0, X.dir) + (X.fa ? "٪" : "%");
+      pc.textContent = VK.num(Math.round(pct * hu), 0, X.dir) + VK.digits("%", X.dir);
     });
   },
 });

@@ -44,7 +44,7 @@ Stage.template({
       };
     });
 
-    const unit = s.unit != null ? String(s.unit) : "٪";
+    const unit = s.unit != null ? String(s.unit) : Stage.fa("٪");
     const unitBadge = A.text(A.root, unit ? `واحد: ${unit}` : "", "caption", "abs", {
       left: leftEdge, top: topY + 8, fontSize: "22px", color: col.muted,
     });

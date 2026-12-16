@@ -946,7 +946,11 @@
     if (showChapter) {
       const idx = Math.max(1, Number(ch.index) || 1);
       const total = Math.max(idx, Number(ch.total) || 1);
-      chapterIndex.textContent = `فصل ${fa(idx)} از ${fa(total)}`;
+      // English video (stage decided Latin digits, ?dir=ltr, or an English chapter title) => "Chapter 2 of 5"
+      const latin = (window.Stage && typeof window.Stage.latinDigits === "function" && window.Stage.slide && window.Stage.latinDigits())
+        || q.get("dir") === "ltr" || q.get("lang") === "en"
+        || (!/[\u0600-\u06FF]/.test(String(ch.title || "")) && /[A-Za-z]/.test(String(ch.title || "")));
+      chapterIndex.textContent = latin ? `Chapter ${idx} of ${total}` : `فصل ${fa(idx)} از ${fa(total)}`;
       chapterTitle.textContent = ch.title || "";
       chapterBarFill.style.width = `${Math.max(8, Math.min(100, (idx / total) * 100)).toFixed(1)}%`;
     }

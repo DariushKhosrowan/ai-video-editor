@@ -19,7 +19,7 @@ COMMON_KEYS = frozenset({
     "presenter", "hidden_text", "hidden_eyebrow", "hidden_image",
     # stage-level extras read by stage/core.js for every template
     "chapter_title", "chapter_bar", "reading_bar", "film_grain", "luxury_sheen", "hide_captions",
-    "lower_third", "podcast", "cutaway_image", "bg_dim", "bg_blur", "format", "dir",
+    "lower_third", "podcast", "cutaway_image", "bg_dim", "bg_blur", "format", "dir", "digits", "lang",
     # cinematic edit (stage/cine.js): camera / transition / framing directives, valid on every template
     "bg_image", "edit_style", "shot", "continues", "cine_transition", "cine_camera", "cine_letterbox", "cine_impact",
     "cine_no_plate", "cine_no_split", "cine_no_compose", "focus_x", "focus_y", "reel_duration", "sfx",

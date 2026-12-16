@@ -28,6 +28,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from .project import PKG_DIR, load_project
+from .langdigits import project_uses_latin_digits
 
 FPS = 30
 KIND = {
@@ -242,8 +243,11 @@ def export_raea(project_dir: str | Path, out_dir: Optional[str | Path] = None, *
         beats.append(_beat_data(s, float(b["duration"]), img_map))
         prev = s
     theme = proj.get("theme") or "khordegir-dark"
-    rtl = not (str(theme) == "english-convey" or proj.get("dir") == "ltr")
-    data = {"title": proj.get("title") or "khordegir", "fps": FPS, "width": 1920, "height": 1080, "rtl": rtl,
+    # Per-video language (load_project's decision: yaml lang/digits, LTR theme, or English narration). Note
+    # proj["dir"] is the project FOLDER, not a text direction, so it can't be used for this.
+    latin = (proj.get("digits") == "latin") if proj.get("digits") else project_uses_latin_digits(proj, proj.get("slides") or [])
+    rtl = not latin
+    data = {"title": proj.get("title") or "khordegir", "fps": FPS, "width": 1920, "height": 1080, "rtl": rtl, "latin": latin,
             "transitionFrames": TRANS_FRAMES, "beats": beats}
     (out / "beats.json").write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     tsx = EDIT_TSX.replace("/*@@DATA@@*/null", json.dumps(data, ensure_ascii=False))
@@ -295,7 +299,7 @@ type Beat = { template: string; kind: string; frames: number; transition: string
   source?: string; words?: { w: string; f: number; emph: boolean }[]; value?: string; prefix?: string; suffix?: string; countFrame?: number;
   number?: number; total?: number; items?: { text: string; sub?: string }[]; current?: number; options?: string[]; verdict?: string; answer?: number;
   revealFrame?: number; a?: { title: string; image?: string | null }; b?: { title: string; image?: string | null } };
-const DATA: { title: string; fps: number; width: number; height: number; rtl: boolean; transitionFrames: Record<string, number>; beats: Beat[] } = /*@@DATA@@*/null;
+const DATA: { title: string; fps: number; width: number; height: number; rtl: boolean; latin?: boolean; transitionFrames: Record<string, number>; beats: Beat[] } = /*@@DATA@@*/null;
 
 // ---- the look (khordegir-dark tokens)
 const C = { bg: "#090D16", text: "#F8FAFC", muted: "#94A3B8", accent: "#FFD600", danger: "#E53935", good: "#22C55E" };
@@ -312,7 +316,10 @@ const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const OUT = Easing.out(Easing.exp);
 const ease = (f: number, a: number, b: number, from = 0, to = 1, e = OUT) => interpolate(f, [a, b], [from, to], { ...clamp, easing: e });
 const FA = "۰۱۲۳۴۵۶۷۸۹";
-const digits = (s: string) => (DATA.rtl ? String(s).replace(/[0-9]/g, (d) => FA[+d]).replace(/%/g, "٪") : String(s));
+const LATIN = DATA.latin ?? !DATA.rtl; // English video => 0-9 % , .  (Persian => ۰-۹ ٪)
+const digits = (s: string) => (LATIN
+  ? String(s).replace(/[۰-۹]/g, (d) => String(FA.indexOf(d))).replace(/٪/g, "%").replace(/٫/g, ".").replace(/٬/g, ",")
+  : String(s).replace(/[0-9]/g, (d) => FA[+d]).replace(/%/g, "٪"));
 const plain = (s?: string) => String(s ?? "").replace(/\*|~|==|__/g, "");
 /** *accent* markup → spans */
 function Rich({ s }: { s?: string }) {
