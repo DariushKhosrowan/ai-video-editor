@@ -155,3 +155,25 @@ def test_studio_round_trip_only_for_the_current_project(tmp_path):
             app.voice_info("../../etc/passwd")
     finally:
         srv.shutdown()
+
+
+def test_extract_flac_is_lossless_and_smaller(tmp_path):
+    """FLAC (and mono) shrink the upload without changing a single sample; MP3 is the tiny lossy option."""
+    import shutil, subprocess
+    if not shutil.which("ffmpeg"):
+        pytest.skip("ffmpeg missing")
+    take = tmp_path / "take-x.webm"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=220:duration=6",
+                    "-f", "lavfi", "-i", "anoisesrc=d=6:a=0.05", "-filter_complex", "[0][1]amix=2,aformat=channel_layouts=stereo",
+                    "-c:a", "libopus", str(take)], check=True)
+    wav = vf.extract(take, bits=24, fmt="wav")
+    flac = vf.extract(take, bits=24, fmt="flac")
+    mono = vf.extract(take, bits=24, fmt="flac", mono=True, out=tmp_path / "m.flac")
+    mp3 = vf.extract(take, fmt="mp3", bitrate=320, mono=True)
+    assert flac["out"].endswith("take-x-voice-for-enhance.flac") and mp3["out"].endswith(".mp3")
+    assert flac["bytes"] < wav["bytes"] and mono["bytes"] < flac["bytes"] and mp3["bytes"] < mono["bytes"]
+    pcm = lambda f: subprocess.run(["ffmpeg", "-v", "error", "-i", f, "-f", "s32le", "-c:a", "pcm_s32le", "pipe:1"],
+                                   capture_output=True, check=True).stdout
+    assert pcm(wav["out"]) == pcm(flac["out"])  # bit-identical: no quality lost
+    assert vf.find_export(take).suffix in (".flac", ".mp3", ".wav")
+    assert abs(flac["duration"] - wav["duration"]) < 0.05

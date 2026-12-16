@@ -2,6 +2,7 @@
 
     python3 -m khordegir extract-voice recordings/take-….webm              # -> take-…-voice-for-enhance.wav (48 kHz, 24-bit)
     python3 -m khordegir extract-voice recordings/s1.session.json --bits 16 --mono
+    python3 -m khordegir extract-voice recordings/take-….webm --format flac --mono  # -> …-voice-for-enhance.flac (lossless, small)
     python3 -m khordegir finish recordings/take-….webm --voice-file take-…-voice-enhanced.wav   # picture kept, voice swapped
 
 * ``extract``: the take's (or a flagged session's stitched) audio as a 48 kHz PCM WAV, 24-bit (or 16-bit), as recorded
@@ -30,7 +31,7 @@ MAX_LAG = 2.0                 # seconds searched either way
 ALIGN_MIN = 0.02              # offsets smaller than this are left alone
 LEN_WARN = 0.5                # seconds: a bigger length difference is reported
 ADOBE_URL = "https://podcast.adobe.com/enhance"
-ADOBE_HINT = "Adobe Podcast Enhance takes WAV or MP3 — about 1 hour / 1 GB per file on the free tier"
+ADOBE_HINT = "Adobe Podcast Enhance takes FLAC, WAV, MP3, M4A or AAC and returns the same format — free plan: up to 30 min and 500 MB per file, 1 hour a day"
 
 
 def _ffmpeg() -> str:
@@ -65,8 +66,26 @@ def stem_of(rec: Path) -> str:
     return rec.name[: -len(".session.json")] if rec.name.endswith(".session.json") else rec.stem
 
 
-def export_name(rec: Path) -> Path:
-    return rec.with_name(stem_of(rec) + "-voice-for-enhance.wav")
+EXPORT_FORMATS = ("flac", "mp3", "wav")
+FREE_MAX_SECONDS = 30 * 60
+FREE_MAX_BYTES = 500 * 1000 * 1000
+
+
+def _fmt(fmt: Any) -> str:
+    f = str(fmt or "wav").lower().lstrip(".")
+    return f if f in EXPORT_FORMATS else "wav"
+
+
+def export_name(rec: Path, fmt: str = "wav") -> Path:
+    ext = _fmt(fmt)
+    return rec.with_name(stem_of(rec) + "-voice-for-enhance." + ext)
+
+
+def find_export(rec: Path) -> Optional[Path]:
+    """The newest voice-for-enhance file written for this take (MP3 or WAV)."""
+    hits = [export_name(rec, f) for f in EXPORT_FORMATS]
+    hits = [h for h in hits if h.is_file()]
+    return max(hits, key=lambda h: h.stat().st_mtime) if hits else None
 
 
 def enhanced_name(rec: Path, ext: str) -> Path:
@@ -92,16 +111,30 @@ def source_audio(rec: Path, tmp: Path) -> Path:
 
 
 def extract(rec: str | Path, out: Optional[str | Path] = None, bits: int = 24, mono: bool = False,
-            log: Optional[Callable[[str], None]] = None) -> Dict[str, Any]:
-    """The take's voice as 48 kHz PCM WAV for an external enhancer."""
+            log: Optional[Callable[[str], None]] = None, fmt: Optional[str] = None, bitrate: int = 192) -> Dict[str, Any]:
+    """The take's voice for an external enhancer, 48 kHz:
+    * ``fmt="flac"`` — lossless and about half the size of WAV (bit-identical audio after decoding); with ``mono`` a
+      quarter or less of a stereo WAV. Adobe returns FLAC too, and Finish reads it. The recommended choice.
+    * ``fmt="wav"`` — PCM, 24- or 16-bit.
+    * ``fmt="mp3"`` — smallest (``bitrate`` kbps CBR), lossy."""
     rec = Path(rec).resolve()
     if not rec.is_file():
         raise FileNotFoundError(rec)
-    dst = Path(out) if out else export_name(rec)
-    codec = "pcm_s16le" if int(bits) == 16 else "pcm_s24le"
+    if fmt is None:
+        fmt = Path(out).suffix if out and Path(out).suffix.lower() in (".mp3", ".flac") else "wav"
+    fmt = _fmt(fmt)
+    bitrate = max(64, min(320, int(bitrate or 192)))
+    dst = Path(out) if out else export_name(rec, fmt)
+    if fmt == "mp3":
+        codec = ["libmp3lame", "-b:a", f"{bitrate}k"]
+    elif fmt == "flac":
+        codec = ["flac", "-compression_level", "8"] + (["-sample_fmt", "s16"] if int(bits) == 16 else
+                                                       ["-sample_fmt", "s32", "-bits_per_raw_sample", "24"])
+    else:
+        codec = ["pcm_s16le" if int(bits) == 16 else "pcm_s24le"]
     with tempfile.TemporaryDirectory(prefix="kh-voice-") as td:
         src = source_audio(rec, Path(td))
-        args = [_ffmpeg(), "-v", "error", "-y", "-i", str(src), "-vn", "-map", "0:a:0", "-ar", "48000", "-c:a", codec]
+        args = [_ffmpeg(), "-v", "error", "-y", "-i", str(src), "-vn", "-map", "0:a:0", "-ar", "48000", "-c:a", *codec]
         if mono:
             args += ["-ac", "1"]
         r = subprocess.run([*args, str(dst)], capture_output=True, text=True)
@@ -110,13 +143,17 @@ def extract(rec: str | Path, out: Optional[str | Path] = None, bits: int = 24, m
     d = duration(dst)
     size = dst.stat().st_size
     warn = ""
-    if d > 3600 or size > 1 << 30:
-        warn = f"{d / 60:.0f} min / {size / 1e9:.2f} GB — over Adobe Podcast's free-tier limit (about 1 h / 1 GB): split it or use 16-bit mono"
+    if size > FREE_MAX_BYTES:
+        warn = f"{size / 1e6:.0f} MB — over Adobe Podcast's free-plan 500 MB per file: tick mono, use FLAC 16-bit, or split it"
+    elif d > FREE_MAX_SECONDS:
+        warn = f"{d / 60:.0f} min — over Adobe Podcast's free-plan 30 min per file: split it (Premium takes 2 h)"
+    q = f"MP3 {bitrate} kbps" if fmt == "mp3" else f"{bits}-bit {fmt.upper()}"
     if log:
-        log(f"voice for enhance: {dst.name} · {d:.1f} s · {'mono' if mono else 'as recorded'} · {bits}-bit · {size / 1e6:.1f} MB")
+        log(f"voice for enhance: {dst.name} · {d:.1f} s · {'mono' if mono else 'as recorded'} · {q} · {size / 1e6:.1f} MB")
         if warn:
             log("  ⚠ " + warn)
-    return {"out": str(dst), "duration": round(d, 3), "bytes": size, "bits": int(bits), "mono": bool(mono), "warning": warn,
+    return {"out": str(dst), "duration": round(d, 3), "bytes": size, "bits": int(bits), "mono": bool(mono), "format": fmt,
+            "bitrate": bitrate if fmt == "mp3" else None, "warning": warn,
             "hint": ADOBE_HINT, "url": ADOBE_URL}
 
 
@@ -230,7 +267,8 @@ def parse_lufs(v: Any) -> Optional[float]:
 
 
 def main_extract(args: Any) -> int:
-    res = extract(args.recording, args.out, bits=args.bits, mono=args.mono, log=lambda m: print(m, flush=True))
+    res = extract(args.recording, args.out, bits=args.bits, mono=args.mono, log=lambda m: print(m, flush=True),
+                  fmt=getattr(args, "format", None), bitrate=getattr(args, "bitrate", 192))
     print(f"✓ {res['out']}")
     print(f"  {ADOBE_HINT}: {ADOBE_URL}")
     print(json.dumps({k: res[k] for k in ("duration", "bytes")}))

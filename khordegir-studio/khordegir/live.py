@@ -774,9 +774,18 @@ class LiveApp:
 
     def voice_extract(self, body: Dict[str, Any]) -> Dict[str, Any]:
         rec = self.own_recording(str(body.get("recording") or ""))
-        bits = 16 if str(body.get("bits")) == "16" else 24
-        out = voice_file.export_name(rec)
-        args = ["extract-voice", str(rec), "--bits", str(bits), "-o", str(out)] + (["--mono"] if body.get("mono") else [])
+        q = str(body.get("quality") or "flac24")   # flac24 | flac16 | wav24 | wav16 | mp3320 | mp3192 (old clients: bits 24|16 = WAV)
+        if body.get("bits") and not body.get("quality"):
+            q = "wav" + ("16" if str(body.get("bits")) == "16" else "24")
+        fmt = next((f for f in voice_file.EXPORT_FORMATS if q.startswith(f)), "flac")
+        num = q[len(fmt):]
+        out = voice_file.export_name(rec, fmt)
+        args = ["extract-voice", str(rec), "--format", fmt, "-o", str(out)]
+        if fmt == "mp3":
+            args += ["--bitrate", str(max(64, min(320, int(num)))) if num.isdigit() else "320"]
+        else:
+            args += ["--bits", "16" if num == "16" else "24"]
+        args += ["--mono"] if body.get("mono") else []
         self._touch_recording(rec)
         info = {"out": str(out), "outName": out.name, "folder": str(self.recorder.folder), "url": voice_file.ADOBE_URL, "hint": voice_file.ADOBE_HINT}
         return {"job": self.jobs.start_chain([{"label": "Voice for external enhance → " + out.name, "args": args, "required": True}],
@@ -785,8 +794,8 @@ class LiveApp:
     def voice_info(self, name: str, check: bool = False) -> Dict[str, Any]:
         rec = self.own_recording(name)
         vf = voice_file.find_enhanced(rec)
-        exp = voice_file.export_name(rec)
-        out: Dict[str, Any] = {"recording": rec.name, "enhanced": vf.name if vf else "", "exported": exp.name if exp.is_file() else "",
+        exp = voice_file.find_export(rec)
+        out: Dict[str, Any] = {"recording": rec.name, "enhanced": vf.name if vf else "", "exported": exp.name if exp else "",
                                "hint": voice_file.ADOBE_HINT, "url": voice_file.ADOBE_URL}
         if vf and check:
             import tempfile

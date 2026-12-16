@@ -299,13 +299,19 @@
       <p class="ex-row"><button type="button" class="btn" id="exVoicePreview" title="15 seconds of the take before and after, with players and spectrograms">A/B preview (15 s)</button> <button type="button" class="btn" id="exVoiceMore" title="Preferences → Voice: every stage of the chain">Every stage…</button></p>
     </fieldset>
     <fieldset class="ex-sec ex-wide" id="exSecExtVoice" data-feature="export.external_voice"><legend>External voice enhance (Adobe Podcast …)</legend>
-      <p class="ex-row"><b>1</b> <button type="button" class="btn" id="exVoiceExtract" title="The take's voice as a 48 kHz WAV next to the take, then the folder opens">Export voice for external enhance (WAV)</button>
-        <select id="exVoiceBits" aria-label="Bit depth"><option value="24">48 kHz · 24-bit</option><option value="16">48 kHz · 16-bit</option></select>
-        <label class="check"><input type="checkbox" id="exVoiceMono" title="Down-mix to one channel (smaller file)"> mono</label>
+      <p class="ex-row"><b>1</b> <button type="button" class="btn" id="exVoiceExtract" title="The take's voice as a 48 kHz audio file next to the take, then the folder opens">Export voice for external enhance</button>
+        <select id="exVoiceBits" aria-label="Format" title="FLAC is lossless — the exact same sound as WAV at about half the size">
+          <option value="flac24" selected>FLAC · 24-bit · lossless, ~½ size (recommended)</option>
+          <option value="flac16">FLAC · 16-bit · lossless for voice, smallest lossless</option>
+          <option value="wav24">WAV · 24-bit · largest</option>
+          <option value="wav16">WAV · 16-bit</option>
+          <option value="mp3320">MP3 · 320 kbps · tiny, lossy</option>
+        </select>
+        <label class="check"><input type="checkbox" id="exVoiceMono" checked title="One channel: a single voice mic loses nothing and the file halves"> mono (halves the size, no loss for one voice)</label>
         <a class="btn" id="exAdobe" title="Opens podcast.adobe.com/enhance in your browser (sign in with your Adobe account there)" href="https://podcast.adobe.com/enhance" target="_blank" rel="noopener">Open Adobe Podcast Enhance ↗</a></p>
-      <p class="hint" id="exVoiceExtractInfo">Writes &lt;take&gt;-voice-for-enhance.wav next to the take and opens the folder. Adobe Podcast Enhance takes WAV or MP3 — about 1 hour / 1 GB per file on the free tier.</p>
+      <p class="hint" id="exVoiceExtractInfo">Writes &lt;take&gt;-voice-for-enhance.flac (or .wav/.mp3) next to the take and opens the folder. FLAC + mono is usually about 4× smaller than a stereo WAV with exactly the same sound. Adobe Podcast Enhance takes FLAC, WAV, MP3, M4A or AAC and gives back the same format — free plan: up to 30 min and 500 MB per file.</p>
       <div class="ex-drop" id="exVoiceDrop" tabindex="0" aria-label="Drop the enhanced voice file here"><b>2</b> Drop the enhanced WAV / MP3 here, or
-        <label class="btn file-btn">Choose file… <input type="file" id="exVoiceFile" accept=".wav,.mp3,.m4a,.flac,audio/wav,audio/x-wav,audio/mpeg" hidden></label></div>
+        <label class="btn file-btn">Choose file… <input type="file" id="exVoiceFile" accept=".wav,.flac,.mp3,.m4a,.aac,audio/wav,audio/x-wav,audio/flac,audio/x-flac,audio/mpeg,audio/mp4,audio/aac" hidden></label></div>
       <label class="check"><input type="checkbox" id="exVoiceFileUse" title="Export uses this file as the voice instead of the built-in Podcast voice"> <span><b>3</b> Use my enhanced voice file <i class="why" id="exVoiceFileName"></i></span></label>
       <label class="check"><input type="checkbox" id="exVoiceFileLufs" title="Level the enhanced voice to -16 LUFS, the podcast standard; untick to keep it as Adobe delivered it"> Normalise it to -16 LUFS (true peak -1 dBTP)</label>
       <p class="hint" id="exVoiceFileInfo">It replaces the take's sound (picture copied), lined up with the take; the built-in Podcast voice is then skipped. Music and logo are applied as usual.</p>

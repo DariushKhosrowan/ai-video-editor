@@ -1471,7 +1471,7 @@
     if (!name) { setStatus("No recording yet", true); return; }
     $("exVoiceExtract").disabled = true; $("exVoiceExtractInfo").textContent = "Extracting the voice of " + name + "…";
     let r;
-    try { r = await (await fetch("/live/voice/extract", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ recording: name, bits: $("exVoiceBits").value, mono: $("exVoiceMono").checked }) })).json(); }
+    try { r = await (await fetch("/live/voice/extract", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ recording: name, quality: $("exVoiceBits").value, mono: $("exVoiceMono").checked }) })).json(); }
     catch (e) { r = { ok: false, error: e.message }; }
     if (!r.ok) { $("exVoiceExtractInfo").textContent = "✗ " + r.error; $("exVoiceExtract").disabled = false; return; }
     const poll = async () => {
