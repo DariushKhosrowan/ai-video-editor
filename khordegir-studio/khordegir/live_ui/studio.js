@@ -40,6 +40,7 @@
     voice: false, voicePreset: "podcast", voiceStrength: "auto", voiceLufs: -16,
     voiceTruePeak: -1, voiceDenoise: "auto", voiceAiMix: "auto", voiceDereverb: "auto", voiceHighpass: "auto", voiceWarmth: 0, voicePresence: 0,
     voiceAir: 0, voiceDeess: "auto", voiceCompress: "auto", voiceBreath: "auto", voicePlosive: "auto", voiceHum: "auto", voiceRepair: "auto", voiceLevel: "auto", voiceTube: "auto",
+    voiceFileLufs: true,
     music: false, musicTracks: "dark-secret", musicLevel: -14, musicDuck: 9, musicFadeIn: 1.5, musicFadeOut: 4,
     exportSource: "auto", exportVideo: "recorded", exportQuality: "high", exportExtras: "", exportOpen: false,
   };
@@ -1182,8 +1183,10 @@
     $("exVidCrisp").disabled = !beatsOk; $("exVidCrisp").closest("label").classList.toggle("disabled", !beatsOk);
     $("exVidCrispWhy").textContent = beatsOk || !rname ? "" : "— this take has no beat timings (.beats.json)";
     if (!beatsOk && $("exVidCrisp").checked) $("exVidRecorded").checked = true;
+    exVoiceRefresh();
     $("exGo").disabled = !rname || !!ex.job || !!rec;
-    $("exGo").title = rec ? "Stop the recording first" : !rname ? "Record a take first" : "";
+    $("exGo").title = rec ? "Stop the recording first" : !rname ? "Record a take first" : ex.job ? "An export is running" : "";
+    $("exGoWhy").textContent = rec ? "Stop the recording first" : !rname ? "Nothing to export yet — record a take (R)" : ex.job ? "Exporting…" : "";
   }
   function exFill() {
     const p = prefs;
@@ -1199,6 +1202,7 @@
     const extras = String(p.exportExtras || "").split(",");
     ["exStills", "exCues", "exBuild", "exGolden"].forEach((id) => { $(id).checked = extras.includes($(id).value); });
     $("exOpenAfter").checked = !!p.exportOpen;
+    $("exVoiceFileLufs").checked = p.voiceFileLufs !== false;
     $("exLoadDefault").hidden = !(p.exportMyDefault && typeof p.exportMyDefault === "object");
     exShow();
   }
@@ -1214,7 +1218,7 @@
     $("exLogoSizeVal").textContent = p.logoSize + "%";
     $("exLogoName").textContent = p.logoFile ? p.logoFile + " (project folder)" : "Built-in logo";
     const ls = logoSrc(p.logoFile, p.logoBust); if ($("exLogoImg").getAttribute("src") !== ls) $("exLogoImg").setAttribute("src", ls);
-    $("exSecVoice").classList.toggle("off", !p.voice); $("exSecMusic").classList.toggle("off", !p.music); $("exSecLogo").classList.toggle("off", !p.logo);
+    $("exSecVoice").classList.toggle("off", !p.voice); $("exSecVoice").classList.toggle("replaced", exUseVoiceFile()); $("exSecMusic").classList.toggle("off", !p.music); $("exSecLogo").classList.toggle("off", !p.logo);
     $("exFolder").value = meta.recordings || "recordings/";
     const rname = exRecording(), crisp = $("exVidCrisp").checked && !$("exVidCrisp").disabled;
     const auto = exDefaultName(rname, crisp);
@@ -1224,7 +1228,8 @@
     const out = ($("exName").value.trim() || auto || "…").replace(/\.mp4$/i, "") + ".mp4";
     const parts = [`<b>${esc(out)}</b> from ${rname ? esc(/\.session\.json$/.test(rname) ? "the session " + rname.replace(/\.session\.json$/, "") : rname) : "<i>no recording yet</i>"}`,
       `1080p30 H.264, slides ${crisp ? "re-rendered crisp" : "as recorded"}, ${{ best: "best", high: "high", small: "smaller-file" }[$("exQuality").value]} quality`,
-      p.voice ? `podcast voice (${$("exVoicePreset").selectedOptions[0].text.split(" (")[0]}, ${p.voiceLufs} LUFS)` : "voice as recorded",
+      exUseVoiceFile() ? `your enhanced voice (${esc(ex.vf.enhanced)}${p.voiceFileLufs !== false ? ", -16 LUFS" : ""})`
+        : p.voice ? `podcast voice (${$("exVoicePreset").selectedOptions[0].text.split(" (")[0]}, ${p.voiceLufs} LUFS)` : "voice as recorded",
       p.music ? `music: ${esc(pl.map(musicTitle).join(" → ") || "—")} at ${p.musicLevel} dB${+p.musicDuck ? ", ducked " + p.musicDuck + " dB" : ""}` : "no music",
       p.logo ? `logo ${POS[p.logoPos] || "bottom-right"} ${Math.round(p.logoOpacity * 100)}%` : "no logo"];
     const extras = exExtras().map((x) => ({ stills: "contact sheet + PDF", cues: "cue sheet", build: "slide clips", golden: "golden check" }[x]));
@@ -1349,7 +1354,8 @@
     exStopPreview();
     const name = $("exName").value.trim();
     const body = { prefs, recording, crisp: $("exVidCrisp").checked && !$("exVidCrisp").disabled, quality: $("exQuality").value,
-      name: name.replace(/\.mp4$/i, "") === ex.autoName ? "" : name, extras: exExtras() };
+      name: name.replace(/\.mp4$/i, "") === ex.autoName ? "" : name, extras: exExtras(),
+      voiceFile: exUseVoiceFile(), voiceFileLufs: prefs.voiceFileLufs !== false ? -16 : "off" };
     clearTimeout(saveTimer); saveTimer = 0;
     try { localStorage.setItem(LS, JSON.stringify(prefs)); } catch (_) {}
     await saving;
@@ -1388,6 +1394,81 @@
     tick();
   };
   window.studio.openExport = openExport;
+
+  // ---- external voice enhance (Adobe Podcast …): export the take's voice, bring the enhanced file back
+  ex.vf = { recording: "", enhanced: "" }; ex.vfFor = null;
+  const exUseVoiceFile = () => !!(ex.vf.enhanced && ex.vf.recording === exRecording() && $("exVoiceFileUse").checked);
+  function exVoiceShow() {
+    const v = ex.vf, name = exRecording(), off = (snapshot.voiceFileOff || []).includes(name);
+    $("exVoiceExtract").disabled = !name;
+    $("exVoiceFileUse").disabled = !v.enhanced; $("exVoiceFileUse").checked = !!v.enhanced && !off;
+    $("exVoiceFileName").textContent = v.enhanced ? "— " + v.enhanced : name ? "— none for " + name.replace(/\.session\.json$/, " (session)") + " yet" : "";
+    const c = v.check, lines = [];
+    if (c && !c.error) {
+      lines.push(`File ${c.file.toFixed(1)} s · take ${c.take.toFixed(1)} s` + (c.aligned ? ` · start lined up by ${(c.offset * 1000).toFixed(0)} ms` : " · starts line up"));
+      if (c.warning) lines.push("⚠ " + c.warning);
+    } else if (c && c.error) lines.push("⚠ could not check the file: " + c.error);
+    if (v.exported) lines.push("Exported for enhance: " + v.exported);
+    $("exVoiceFileInfo").textContent = lines.length ? lines.join(" · ") : "It replaces the take's sound (picture copied), lined up with the take; the built-in Podcast voice is then skipped. Music and logo are applied as usual.";
+    $("exVoiceFileInfo").classList.toggle("why", !!(c && c.warning));
+  }
+  async function exVoiceRefresh(force) {
+    const name = exRecording();
+    if (!force && ex.vfFor === name) return;
+    ex.vfFor = name; ex.vf = { recording: name, enhanced: "" };
+    exVoiceShow();
+    if (!name) return;
+    try {
+      const r = await (await fetch("/live/voice/file?check=1&recording=" + encodeURIComponent(name))).json();
+      if (ex.vfFor !== name) return; // the source changed meanwhile
+      if (r.ok) ex.vf = r;
+    } catch (_) {}
+    exVoiceShow(); exShow();
+  }
+  $("exVoiceFileUse").onchange = () => {
+    const name = exRecording(), off = new Set(snapshot.voiceFileOff || []);
+    if ($("exVoiceFileUse").checked) off.delete(name); else off.add(name);
+    remember({ voiceFileOff: [...off].slice(-50) }); exShow();
+  };
+  $("exVoiceFileLufs").onchange = () => exSet({ voiceFileLufs: $("exVoiceFileLufs").checked }, true);
+  async function exVoiceUpload(f) {
+    const name = exRecording();
+    if (!f || !name) { setStatus("Choose the recording first", true); return; }
+    $("exVoiceFileInfo").textContent = `Saving ${f.name} next to ${name} and checking its length and start…`;
+    try {
+      const r = await (await fetch(`/live/voice/upload?recording=${encodeURIComponent(name)}&name=${encodeURIComponent(f.name)}`, { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: f })).json();
+      if (!r.ok) throw new Error(r.error);
+      const off = new Set(snapshot.voiceFileOff || []); off.delete(name); remember({ voiceFileOff: [...off] });
+      ex.vf = r; ex.vfFor = name; exVoiceShow(); exShow();
+      setStatus(`Enhanced voice saved as ${r.enhanced} — Export uses it for ${name}`);
+    } catch (e) { setStatus("Enhanced voice: " + e.message, true); exVoiceShow(); }
+  }
+  $("exVoiceFile").onchange = () => { exVoiceUpload($("exVoiceFile").files[0]); $("exVoiceFile").value = ""; };
+  const drop = $("exVoiceDrop");
+  ["dragenter", "dragover"].forEach((t) => drop.addEventListener(t, (ev) => { ev.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "drop"].forEach((t) => drop.addEventListener(t, () => drop.classList.remove("over")));
+  drop.addEventListener("drop", (ev) => { ev.preventDefault(); const f = ev.dataTransfer && ev.dataTransfer.files[0]; if (f) exVoiceUpload(f); });
+  drop.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); $("exVoiceFile").click(); } });
+  $("exVoiceExtract").onclick = async () => {
+    const name = exRecording();
+    if (!name) { setStatus("No recording yet", true); return; }
+    $("exVoiceExtract").disabled = true; $("exVoiceExtractInfo").textContent = "Extracting the voice of " + name + "…";
+    let r;
+    try { r = await (await fetch("/live/voice/extract", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ recording: name, bits: $("exVoiceBits").value, mono: $("exVoiceMono").checked }) })).json(); }
+    catch (e) { r = { ok: false, error: e.message }; }
+    if (!r.ok) { $("exVoiceExtractInfo").textContent = "✗ " + r.error; $("exVoiceExtract").disabled = false; return; }
+    const poll = async () => {
+      let s; try { s = await (await fetch("/live/run/" + r.job)).json(); } catch (_) { setTimeout(poll, 1000); return; }
+      if (s.status === "running") { setTimeout(poll, 700); return; }
+      $("exVoiceExtract").disabled = false;
+      if (s.status !== "done") { $("exVoiceExtractInfo").textContent = "✗ Could not extract the voice: " + (s.output || "").trim().split("\n").slice(-2).join(" "); return; }
+      const warn = ((s.output || "").match(/⚠ (.*)/) || [])[1];
+      $("exVoiceExtractInfo").innerHTML = `✓ <a href="/recordings/${encodeURIComponent(r.outName)}" target="_blank" download>${esc(r.outName)}</a> in ${esc(r.folder)} — upload it to Adobe Podcast Enhance, download the result and drop it below. ${esc(r.hint)}.` + (warn ? ` <span class="why">⚠ ${esc(warn)}</span>` : "");
+      fetch("/live/reveal", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => {});
+      exVoiceRefresh(true);
+    };
+    poll();
+  };
 
   // ---------------------------------------------------------------- last state + recent (prefs_store on the server)
   let snapshot = {}, recent = [], stateTimer = 0, statePatch = {};

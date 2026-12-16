@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Khordegir studio</title>
 <script src="/live_ui/live-sync.js?v=20261208g"></script>
-<link rel="stylesheet" href="/live_ui/studio.css?v=20261216b">
+<link rel="stylesheet" href="/live_ui/studio.css?v=20261216c">
 </head>
 <body class="layout-side">
 <!-- ============================== menu bar ============================== -->
@@ -283,49 +283,61 @@
   <p class="ex-summary" id="exSummary" aria-live="polite"></p>
   <div class="ex-grid">
     <fieldset class="ex-sec" id="exSecSource"><legend>Source</legend>
-      <label class="radio"><input type="radio" name="exSource" value="last" id="exSrcLast"> <span>Last take <i class="why" id="exSrcLastWhy"></i></span></label>
-      <label class="radio"><input type="radio" name="exSource" value="pick" id="exSrcPick"> <span>A recording: <select id="exRec" aria-label="Recording"></select> <i class="why" id="exSrcPickWhy"></i></span></label>
-      <label class="radio needs-flags"><input type="radio" name="exSource" value="session" id="exSrcSession"> <span>Whole session — parts stitched at their flags <i class="why" id="exSrcSessionWhy"></i></span></label>
+      <label class="radio"><input type="radio" name="exSource" value="last" id="exSrcLast" title="The take you recorded last in this project"> <span>Last take <i class="why" id="exSrcLastWhy"></i></span></label>
+      <label class="radio"><input type="radio" name="exSource" value="pick" id="exSrcPick" title="Any take or flagged session recorded for this project"> <span>A recording: <select id="exRec" aria-label="Recording"></select> <i class="why" id="exSrcPickWhy"></i></span></label>
+      <label class="radio needs-flags"><input type="radio" name="exSource" value="session" id="exSrcSession" title="Every part of the flagged session, each cut at the flag the next part was recorded from"> <span>Whole session — parts stitched at their flags <i class="why" id="exSrcSessionWhy"></i></span></label>
     </fieldset>
     <fieldset class="ex-sec" id="exSecVideo"><legend>Video</legend>
-      <label class="radio"><input type="radio" name="exVideo" value="recorded" id="exVidRecorded"> <span>Slides as recorded</span></label>
-      <label class="radio"><input type="radio" name="exVideo" value="crisp" id="exVidCrisp"> <span>Slides re-rendered crisp (pixel-perfect, from the beat timings) <i class="why" id="exVidCrispWhy"></i></span></label>
-      <label>Quality <select id="exQuality"><option value="best">Best (CRF 15, bigger file)</option><option value="high">High (CRF 18, recommended)</option><option value="small">Smaller file (CRF 23)</option></select></label>
+      <label class="radio"><input type="radio" name="exVideo" value="recorded" id="exVidRecorded" title="The picture exactly as captured, scaled to 1920×1080 at 30 fps"> <span>Slides as recorded</span></label>
+      <label class="radio"><input type="radio" name="exVideo" value="crisp" id="exVidCrisp" title="The slides rendered again, pixel-perfect, each beat as long as it was on screen — needs the take's beat timings"> <span>Slides re-rendered crisp (pixel-perfect, from the beat timings) <i class="why" id="exVidCrispWhy"></i></span></label>
+      <label>Quality <select id="exQuality" title="H.264 quality (CRF): lower number = better picture and bigger file"><option value="best">Best (CRF 15, bigger file)</option><option value="high">High (CRF 18, recommended)</option><option value="small">Smaller file (CRF 23)</option></select></label>
       <p class="hint" id="exVideoHint">1920×1080 · 30 fps · H.264 + AAC 192 kbps — fixed by Finish (NVENC when this computer has it).</p>
     </fieldset>
-    <fieldset class="ex-sec" id="exSecVoice"><legend><label class="check"><input type="checkbox" id="exVoice"> Podcast voice</label></legend>
+    <fieldset class="ex-sec" id="exSecVoice"><legend><label class="check"><input type="checkbox" id="exVoice" title="AI clean-up + podcast EQ/dynamics + loudness before the video is finished (raw takes stay untouched)"> Podcast voice</label></legend>
       <label>Preset <select id="exVoicePreset"><option value="podcast">Podcast (smart, recommended)</option><option value="light">Light clean (most natural)</option><option value="max">Studio max</option></select></label>
       <label>Loudness <select id="exVoiceLufs"><option value="-16">-16 LUFS — podcast (recommended)</option><option value="-14">-14 LUFS — YouTube / Spotify</option><option value="-19">-19 LUFS — mono speech</option><option value="-23">-23 LUFS — broadcast</option></select></label>
-      <p class="ex-row"><button type="button" class="btn" id="exVoicePreview">A/B preview (15 s)</button> <button type="button" class="btn" id="exVoiceMore">Every stage…</button></p>
+      <p class="ex-row"><button type="button" class="btn" id="exVoicePreview" title="15 seconds of the take before and after, with players and spectrograms">A/B preview (15 s)</button> <button type="button" class="btn" id="exVoiceMore" title="Preferences → Voice: every stage of the chain">Every stage…</button></p>
     </fieldset>
-    <fieldset class="ex-sec ex-wide" id="exSecMusic"><legend><label class="check"><input type="checkbox" id="exMusic"> Background music</label></legend>
-      <label>Track <span class="ex-pick"><select id="exMusicPick" aria-label="Music track"></select><button type="button" class="btn" id="exMusicPlay" aria-pressed="false">▶ Play</button></span></label>
+    <fieldset class="ex-sec ex-wide" id="exSecExtVoice" data-feature="export.external_voice"><legend>External voice enhance (Adobe Podcast …)</legend>
+      <p class="ex-row"><b>1</b> <button type="button" class="btn" id="exVoiceExtract" title="The take's voice as a 48 kHz WAV next to the take, then the folder opens">Export voice for external enhance (WAV)</button>
+        <select id="exVoiceBits" aria-label="Bit depth"><option value="24">48 kHz · 24-bit</option><option value="16">48 kHz · 16-bit</option></select>
+        <label class="check"><input type="checkbox" id="exVoiceMono" title="Down-mix to one channel (smaller file)"> mono</label>
+        <a class="btn" id="exAdobe" title="Opens podcast.adobe.com/enhance in your browser (sign in with your Adobe account there)" href="https://podcast.adobe.com/enhance" target="_blank" rel="noopener">Open Adobe Podcast Enhance ↗</a></p>
+      <p class="hint" id="exVoiceExtractInfo">Writes &lt;take&gt;-voice-for-enhance.wav next to the take and opens the folder. Adobe Podcast Enhance takes WAV or MP3 — about 1 hour / 1 GB per file on the free tier.</p>
+      <div class="ex-drop" id="exVoiceDrop" tabindex="0" aria-label="Drop the enhanced voice file here"><b>2</b> Drop the enhanced WAV / MP3 here, or
+        <label class="btn file-btn">Choose file… <input type="file" id="exVoiceFile" accept=".wav,.mp3,.m4a,.flac,audio/wav,audio/x-wav,audio/mpeg" hidden></label></div>
+      <label class="check"><input type="checkbox" id="exVoiceFileUse" title="Export uses this file as the voice instead of the built-in Podcast voice"> <span><b>3</b> Use my enhanced voice file <i class="why" id="exVoiceFileName"></i></span></label>
+      <label class="check"><input type="checkbox" id="exVoiceFileLufs" title="Level the enhanced voice to -16 LUFS, the podcast standard; untick to keep it as Adobe delivered it"> Normalise it to -16 LUFS (true peak -1 dBTP)</label>
+      <p class="hint" id="exVoiceFileInfo">It replaces the take's sound (picture copied), lined up with the take; the built-in Podcast voice is then skipped. Music and logo are applied as usual.</p>
+    </fieldset>
+    <fieldset class="ex-sec ex-wide" id="exSecMusic"><legend><label class="check"><input type="checkbox" id="exMusic" title="Music under your voice, ducked while you speak; picture copied, credits file written"> Background music</label></legend>
+      <label>Track <span class="ex-pick"><select id="exMusicPick" title="Quiet beds first, sorted by neutral score (how well a track sits under speech, 0-100)" aria-label="Music track"></select><button type="button" class="btn" id="exMusicPlay" title="Play / stop the selected track here (use headphones while recording)" aria-pressed="false">▶ Play</button></span></label>
       <audio id="exMusicAudio" preload="none" hidden></audio>
       <p class="hint" id="exMusicInfo"></p>
       <p class="ex-row">Playlist: <b id="exMusicList"></b></p>
       <p class="ex-row"><button type="button" class="btn" id="exMusicOne">Use only this track</button> <button type="button" class="btn" id="exMusicAdd">+ Add to playlist</button> <button type="button" class="btn" id="exMusicClear">Clear playlist</button> <label class="btn file-btn">Your own file… <input type="file" id="exMusicUpload" accept="audio/*" hidden></label></p>
-      <label>Level <span class="range"><input type="range" id="exMusicLevel" min="-36" max="-4" step="1"> <output id="exMusicLevelVal"></output></span></label>
-      <label>Duck under the voice <span class="range"><input type="range" id="exMusicDuck" min="0" max="18" step="1"> <output id="exMusicDuckVal"></output></span></label>
+      <label>Level <span class="range"><input type="range" id="exMusicLevel" title="Music loudness relative to the voice (dB)" min="-36" max="-4" step="1"> <output id="exMusicLevelVal"></output></span></label>
+      <label>Duck under the voice <span class="range"><input type="range" id="exMusicDuck" title="How far the music dips while you speak" min="0" max="18" step="1"> <output id="exMusicDuckVal"></output></span></label>
       <label>Fade in / out (s) <span class="range"><input type="number" id="exMusicFadeIn" min="0" max="20" step="0.5" aria-label="Fade in seconds"> <input type="number" id="exMusicFadeOut" min="0" max="30" step="0.5" aria-label="Fade out seconds"></span></label>
     </fieldset>
-    <fieldset class="ex-sec" id="exSecLogo"><legend><label class="check"><input type="checkbox" id="exLogo"> Logo watermark</label></legend>
+    <fieldset class="ex-sec" id="exSecLogo"><legend><label class="check"><input type="checkbox" id="exLogo" title="Logo burned into the finished MP4 only — raw takes stay clean"> Logo watermark</label></legend>
       <div class="logo-pick"><img id="exLogoImg" alt="logo" src="/live/logo"><div><p class="hint" id="exLogoName"></p>
         <label class="btn file-btn">Choose a logo… <input type="file" id="exLogoUpload" accept="image/png,image/webp,image/jpeg" hidden></label>
         <button type="button" class="btn" id="exLogoDefault">Built-in logo</button></div></div>
-      <label>Corner <select id="exLogoPos"><option value="br">bottom right</option><option value="bl">bottom left</option><option value="tr">top right</option><option value="tl">top left</option></select></label>
+      <label>Corner <select id="exLogoPos" title="Which corner of the video the logo sits in"><option value="br">bottom right</option><option value="bl">bottom left</option><option value="tr">top right</option><option value="tl">top left</option></select></label>
       <label>Opacity <span class="range"><input type="range" id="exLogoOpacity" min="0" max="1" step="0.05"> <output id="exLogoOpacityVal"></output></span></label>
       <label>Size <span class="range"><input type="range" id="exLogoSize" min="4" max="30" step="1"> <output id="exLogoSizeVal"></output></span></label>
     </fieldset>
     <fieldset class="ex-sec" id="exSecExtras"><legend>Extras (after the MP4)</legend>
-      <label class="check"><input type="checkbox" id="exStills" value="stills"> Contact sheet + slides PDF</label>
-      <label class="check"><input type="checkbox" id="exCues" value="cues"> Sound-cue sheet + edit list</label>
-      <label class="check"><input type="checkbox" id="exBuild" value="build"> Slide clips + steps.json + prompter.html</label>
-      <label class="check"><input type="checkbox" id="exGolden" value="golden"> Reproducibility check (golden)</label>
+      <label class="check"><input type="checkbox" id="exStills" title="contact-sheet.png + slides.pdf in the project" value="stills"> Contact sheet + slides PDF</label>
+      <label class="check"><input type="checkbox" id="exCues" title="Sound-cue sheet + edit list" value="cues"> Sound-cue sheet + edit list</label>
+      <label class="check"><input type="checkbox" id="exBuild" title="Slide clips + steps.json + prompter.html (OBS)" value="build"> Slide clips + steps.json + prompter.html</label>
+      <label class="check"><input type="checkbox" id="exGolden" title="Re-render and compare with the golden snapshot" value="golden"> Reproducibility check (golden)</label>
     </fieldset>
     <fieldset class="ex-sec ex-wide" id="exSecOutput"><legend>Output</legend>
-      <label>File name <span class="ex-pick"><input type="text" id="exName" spellcheck="false" aria-label="Output file name"><i>.mp4</i></span></label>
+      <label>File name <span class="ex-pick"><input type="text" id="exName" title="Name of the finished MP4 (saved in the recordings folder). Empty = Finish's default name" spellcheck="false" aria-label="Output file name"><i>.mp4</i></span></label>
       <label>Folder <span class="ex-pick"><input type="text" id="exFolder" readonly aria-label="Output folder"><button type="button" class="btn" id="exOpenFolder">Open folder</button></span></label>
-      <label class="check"><input type="checkbox" id="exOpenAfter"> Open the folder when the export is done</label>
+      <label class="check"><input type="checkbox" id="exOpenAfter" title="Open the recordings folder in your file manager when the export finishes"> Open the folder when the export is done</label>
     </fieldset>
   </div>
   <div class="ex-progress" id="exProgress" hidden aria-live="polite">
@@ -338,6 +350,7 @@
     <button type="button" id="exSaveDefault" title="Remember these settings as your own default">Save as my default</button>
     <button type="button" id="exLoadDefault" hidden>Use my default</button>
     <span class="grow"></span>
+    <span class="why" id="exGoWhy" aria-live="polite"></span>
     <button type="button" id="exGo" class="primary big">Export</button>
   </menu>
 </form></dialog>
@@ -389,7 +402,7 @@
   <div id="tlScroll" class="tl-scroll" tabindex="0"><canvas id="tlCanvas"></canvas><div id="tlSpacer" class="tl-spacer"></div></div>
   <div id="tlLoading" class="tl-loading" hidden>Reading the waveform…</div>
 </dialog>
-<script src="/live_ui/studio.js?v=20261216b"></script>
+<script src="/live_ui/studio.js?v=20261216c"></script>
 <script src="/live_ui/timeline.js?v=20261216a"></script>
 </body>
 </html>

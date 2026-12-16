@@ -1079,7 +1079,7 @@ def cli_args(v: Optional[Dict[str, Any]], flag: str = "--voice") -> List[str]:
 def add_cli_args(parser: Any, prefix: str = "") -> None:
     """The per-stage flags on an argparse parser (``prefix`` "voice-" for ``finish``)."""
     for k, c in CONTROLS.items():
-        rng = f"{c['min']:g}…{c['max']:g} {c['unit']}"
+        rng = f"{c['min']:g}…{c['max']:g} {c['unit']}".replace("%", "%%")  # argparse help is %-formatted
         what = {"amount": f"auto or {rng}", "value": f"auto or {rng}", "offset": f"{rng} on top of Auto (0 = Auto)"}[c["kind"]]
         parser.add_argument(f"--{prefix}{c['flag']}", dest=f"{prefix.replace('-', '_')}{c['flag'].replace('-', '_')}",
                             default=None, metavar="V", help=f"{c['label']}: {what}")

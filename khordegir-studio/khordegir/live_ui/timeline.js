@@ -61,6 +61,7 @@
     if (!sess || !sess.segments.length) return false;
     const key = project + "|" + sess.name + "|" + sess.segments.map((s) => s.name + ":" + s.keep).join(",");
     let off = 0;
+    const parts = []; // filled off-screen, published at once by open() together with the playhead
     for (let i = 0; i < sess.segments.length; i += 1) {
       const sg = sess.segments[i];
       let info = { duration: sg.duration || 0, peaks: [], pps: 100, events: [] }, own = true;
@@ -73,11 +74,10 @@
       const dur = info.duration || sg.duration || 0;
       const len = Math.min(sg.keep != null ? sg.keep : dur, dur || Infinity);
       const events = own ? (info.events || []).slice().sort((a, b) => a.t - b.t) : [];
-      tl.parts.push({ i, name: sg.name, off, len, dur, own, peaks: info.peaks || [], ppsData: info.pps || 100, events, pauses: findPauses(info.peaks || [], info.pps || 100, len) });
+      parts.push({ i, name: sg.name, off, len, dur, own, peaks: info.peaks || [], ppsData: info.pps || 100, events, pauses: findPauses(info.peaks || [], info.pps || 100, len) });
       off += len;
     }
-    tl.total = off;
-    tl.loadedFor = key;
+    tl.pending = { parts, total: off, key };
     return true;
   }
   // the narration of a beat — from the open project, and only for a part recorded for it
@@ -328,7 +328,9 @@
     if (t != null) setHead(t);
   }
   function jumpBeat(dir) {
-    const ts = snapTargets().filter((s) => s.kind === "beat" || s.kind === "part" || s.kind === "end").map((s) => s.t).sort((a, b) => a - b);
+    // a beat change a few ms after a part start (the recorder logs beat 1 at t≈0.01) is the same spot: one stop
+    const ts = snapTargets().filter((s) => s.kind === "beat" || s.kind === "part" || s.kind === "end").map((s) => s.t).sort((a, b) => a - b)
+      .filter((t, i, a) => i === 0 || t - a[i - 1] > 0.05);
     const t = dir < 0 ? ts.filter((x) => x < tl.head - 0.005).pop() : ts.find((x) => x > tl.head + 0.005);
     if (t != null) setHead(t);
   }
@@ -377,6 +379,8 @@
     $("tlLoading").hidden = false;
     await load();
     $("tlLoading").hidden = true;
+    // publish the parts, the zoom and the playhead in one step (nothing can act on a half-opened timeline)
+    if (tl.pending) { tl.parts = tl.pending.parts; tl.total = tl.pending.total; tl.loadedFor = tl.pending.key; tl.pending = null; }
     if (tl.foreign) A.setStatus(`${tl.foreign} part(s) of this session were recorded for another project — shown without scenes`, "warn");
     tl.partIdx = -1;
     fit();

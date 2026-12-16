@@ -196,6 +196,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_fin.add_argument("--voice-backend", default="auto", choices=("auto", "isolator", "mossformer2", "dsp"), help="ML backend (auto = best installed; dsp = no AI)")
     from .voice_enhance import add_cli_args as _voice_flags
     _voice_flags(p_fin, "voice-")
+    p_fin.add_argument("--voice-file", default=None, help="Your own enhanced voice (Adobe Podcast Enhance …, WAV/MP3): replaces the take's sound — aligned, trimmed to the take — instead of the built-in clean-up; picture copied")
+    p_fin.add_argument("--voice-file-lufs", default="-16", help="Loudness for --voice-file: LUFS (default -16) or off to keep it as delivered")
+    p_xv = sub.add_parser("extract-voice", help="A take's (or flagged session's) voice as a 48 kHz WAV for an external enhancer such as Adobe Podcast Enhance")
+    p_xv.add_argument("recording", help="recordings/<take>.webm|.mp4 or recordings/<session>.session.json")
+    p_xv.add_argument("-o", "--out", default=None, help="Output WAV (default <take>-voice-for-enhance.wav next to it)")
+    p_xv.add_argument("--bits", type=int, default=24, choices=(16, 24), help="PCM bit depth (default 24)")
+    p_xv.add_argument("--mono", action="store_true", help="Down-mix to mono (default: channels as recorded)")
     p_fin.add_argument("--music", default=None, help="Background music under the voice: a track id (see `khordegir music --list`), a playlist 'strain,dark-secret,moon', project:<file>, an audio file, or off")
     from .music import add_cli_args as _music_flags
     _music_flags(p_fin, "music-")
@@ -508,12 +515,20 @@ def main(argv: Optional[List[str]] = None) -> int:
         from .music import make as make_music
         mus = make_music(args.music, args.music_level, args.music_duck, args.music_fade_in, args.music_fade_out,
                          args.music_project or args.project) if args.music and args.music != "off" else None
+        from .voice_file import parse_lufs
         res = finish(args.recording, out=args.out, rerender_slides=args.rerender, project=args.project, crf=args.crf, watermark=wm,
-                     voice=voice, log=lambda m: print(m, flush=True), music=mus)
+                     voice=voice, log=lambda m: print(m, flush=True), music=mus,
+                     voice_file=args.voice_file, voice_file_lufs=parse_lufs(args.voice_file_lufs))
         print(f"✓ {res['out']}" + (f"  (beats {res['beats']})" if res.get("beats") else ""))
         if voice and res.get("voice"):
             v = res["voice"]
             print(f"  voice: {v['plan']['label']} · {(v.get('ml') or {}).get('license') or 'ffmpeg DSP'} · {v['after']['lufs']:.1f} LUFS · true peak {v['after']['true_peak']:.1f} dBTP")
+        if res.get("voice_file"):
+            vr = res["voice_file"]
+            print(f"  voice file: {Path(vr['source']).name}" + (f" · aligned {vr['offset'] * 1000:+.0f} ms" if vr.get("aligned") else "")
+                  + (f" · {vr['lufs']:g} LUFS" if vr.get("lufs") is not None else ""))
+            if vr.get("warning"):
+                print("  ⚠", vr["warning"])
         if wm:
             print(f"  logo: {Path(wm['file']).name} · opacity {round(wm['opacity'] * 100)}% · {wm['size']:g}% wide · {POSITIONS[wm['position']]}")
         if res.get("music"):
@@ -521,6 +536,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         if res.get("note"):
             print("  note:", res["note"])
         return 0
+    if args.command == "extract-voice":
+        from .voice_file import main_extract
+        return main_extract(args)
     if args.command == "enhance-voice":
         return _enhance_voice(args)
     if args.command == "music":

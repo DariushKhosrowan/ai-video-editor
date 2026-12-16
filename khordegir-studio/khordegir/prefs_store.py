@@ -267,7 +267,7 @@ class PrefsStore:
 
 
 # what a snapshot may hold (never mid-recording state: no takes in progress, no countdowns, no device handles)
-SNAPSHOT_KEYS = ("beat", "recording", "dialog", "prefsTab", "exportSource", "exportPick", "exportName", "timelineAt")
+SNAPSHOT_KEYS = ("beat", "recording", "dialog", "prefsTab", "exportSource", "exportPick", "exportName", "timelineAt", "voiceFileOff")
 
 
 def _exists(r: Dict[str, Any]) -> bool:

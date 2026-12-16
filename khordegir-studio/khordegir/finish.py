@@ -21,6 +21,11 @@ Podcast voice (``--voice podcast|light|max``, ``--voice-strength``, ``--voice-lu
 the recorded voice is analysed and enhanced first (AI clean-up + podcast EQ/dynamics + -16 LUFS), then the video is
 finished with that audio track, logo and all — see ``voice_enhance.py``. Raw takes stay untouched.
 
+Your own enhanced voice (``--voice-file take-voice-enhanced.wav``, ``--voice-file-lufs -16|off``; Studio → Export… →
+External voice enhance): a voice track enhanced elsewhere (Adobe Podcast Enhance …) replaces the take's sound — lined up
+by cross-correlation, trimmed/padded to the take, optionally normalised — instead of the built-in AI clean-up; see
+``voice_file.py``. ``khordegir extract-voice <take>`` writes the WAV to send.
+
 Background music (``--music dark-secret`` or a playlist ``strain,dark-secret,moon``, ``--music-level``, ``--music-duck``;
 Studio → Preferences → Music): laid under the (enhanced) voice as the very last step, ducked while you speak, picture
 copied — see ``music.py``. ``khordegir music <video>`` adds it to any video afterwards.
@@ -210,7 +215,7 @@ def session_has_video(session_file: str | Path) -> bool:
 
 
 def stitch_session(session_file: str | Path, out: Optional[str | Path] = None, crf: int = 18,
-                   watermark: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+                   watermark: Optional[Dict[str, Any]] = None, audio_only: bool = False) -> Dict[str, Any]:
     """Cut every part of a flagged session at its flag and join them into one normalised MP4 + merged beat sidecar."""
     sf = Path(session_file).resolve()
     session = json.loads(sf.read_text(encoding="utf-8"))
@@ -226,7 +231,7 @@ def stitch_session(session_file: str | Path, out: Optional[str | Path] = None, c
         files.append(f)
     base = sf.name[: -len(SESSION_SUFFIX)]
     dst = Path(out) if out else folder / f"{base}-final.mp4"
-    video = has_video(files[0])
+    video = has_video(files[0]) and not audio_only
     args: List[str] = [_ffmpeg(), "-y"]
     for p, f in zip(plan, files):
         if p["keep"] is not None:
@@ -273,15 +278,26 @@ def _enhanced_voice(src: Path, voice: Dict[str, Any], tmp: Path, log: Optional[C
 
 def finish(recording: str, *, out: Optional[str] = None, rerender_slides: bool = False, project: Optional[str] = None,
            crf: int = 18, watermark: Optional[Dict[str, Any]] = None, voice: Optional[Dict[str, Any]] = None,
-           log: Optional[Callable[[str], None]] = None, music: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+           log: Optional[Callable[[str], None]] = None, music: Optional[Dict[str, Any]] = None,
+           voice_file: Optional[str] = None, voice_file_lufs: Optional[float] = -16.0) -> Dict[str, Any]:
     """``watermark``: a spec from ``watermark.make`` / ``watermark.from_prefs`` (None = no logo); applied to the final file only.
     ``voice``: a spec from ``voice_enhance.make`` / ``voice_enhance.from_prefs`` (None = the voice as recorded); the
-    audio is enhanced before the video is finished."""
+    audio is enhanced before the video is finished.
+    ``voice_file``: a voice track enhanced elsewhere that replaces the take's sound (aligned, trimmed to the take,
+    normalised to ``voice_file_lufs`` unless None); the built-in ``voice`` clean-up is then skipped."""
     rec = Path(recording).resolve()
     if not rec.is_file():
         raise FileNotFoundError(rec)
+    vf = None
+    if voice_file:
+        vf = Path(voice_file).resolve()
+        if not vf.is_file():
+            raise FileNotFoundError(f"voice file not found: {vf}")
+        if voice and log:
+            log("voice file given: the built-in Podcast voice clean-up is skipped")
+        voice = None
     with tempfile.TemporaryDirectory(prefix="kh-finish-") as tmpd:
-        res = _finish(rec, Path(tmpd), out, rerender_slides, project, crf, watermark, voice, log)
+        res = _finish(rec, Path(tmpd), out, rerender_slides, project, crf, watermark, voice, log, vf, voice_file_lufs)
     if music:  # last step: music under the finished voice (picture copied, sidecar untouched)
         from . import music as _music
         spec = dict(music)
@@ -301,10 +317,34 @@ def _project_of(rec: Path) -> Optional[Path]:
     return None
 
 
+def _voice_from_file(take_audio: Path, vf: Path, tmp: Path, lufs: Optional[float],
+                     log: Optional[Callable[[str], None]]) -> Tuple[Path, Dict[str, Any]]:
+    from . import voice_file as _vf
+    wav = tmp / "voice-file.wav"
+    return wav, _vf.prepare(take_audio, vf, wav, lufs=lufs, log=log)
+
+
+def swap_audio(video: Path, wav: Path, dst: Path) -> Path:
+    """``video``'s picture (copied) + ``wav`` as its sound (AAC), offset like the original audio."""
+    subprocess.run([_ffmpeg(), "-y", "-i", str(video), *_audio_input(wav, video), "-map", "0:v:0", "-map", "1:a:0",
+                    "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(dst)],
+                   check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    return dst
+
+
 def _finish(rec: Path, tmp: Path, out: Optional[str], rerender_slides: bool, project: Optional[str], crf: int,
-            watermark: Optional[Dict[str, Any]], voice: Optional[Dict[str, Any]], log: Optional[Callable[[str], None]]) -> Dict[str, Any]:
+            watermark: Optional[Dict[str, Any]], voice: Optional[Dict[str, Any]], log: Optional[Callable[[str], None]],
+            vf: Optional[Path] = None, vf_lufs: Optional[float] = -16.0) -> Dict[str, Any]:
     if is_session(rec):
         base = rec.name[: -len(SESSION_SUFFIX)]
+        if vf and not rerender_slides and session_has_video(rec):
+            # stitch (picture final, logo included), then swap in your enhanced voice — the video stream is copied
+            dst = Path(out) if out else rec.with_name(base + "-final.mp4")
+            st = stitch_session(rec, tmp / "stitched.mp4", crf, watermark)
+            wav, rep = _voice_from_file(Path(st["out"]), vf, tmp, vf_lufs, log)
+            swap_audio(Path(st["out"]), wav, dst)
+            sidecar_path(Path(st["out"])).replace(sidecar_path(dst))
+            return dict(st, out=str(dst), voice_file=rep)
         if not rerender_slides and session_has_video(rec):
             if not voice:
                 return stitch_session(rec, out, crf, watermark)
@@ -318,12 +358,19 @@ def _finish(rec: Path, tmp: Path, out: Optional[str], rerender_slides: bool, pro
         # crisp slides (or a voice-only session): stitch the parts, then re-render the slides under the stitched audio
         stitched = Path(stitch_session(rec, rec.with_name(base + (".stitched.mp4" if session_has_video(rec) else ".stitched.m4a")), crf)["out"])
         dst = Path(out) if out else rec.with_name(base + ("-crisp-final.mp4" if rerender_slides else "-final.mp4"))
+        if vf:
+            wav, rep = _voice_from_file(stitched, vf, tmp, vf_lufs, log)
+            return dict(rerender(stitched, dst, project, crf, watermark, wav), voice_file=rep)
         wav, rep = _enhanced_voice(stitched, voice, tmp, log) if voice else (None, None)
         res = rerender(stitched, dst, project, crf, watermark, wav)
         return dict(res, voice=rep) if rep else res
     dst = Path(out) if out else (rec.with_name(rec.stem + "-final.mp4") if rec.suffix.lower() == ".mp4" else rec.with_suffix(".mp4"))
-    wav, rep = _enhanced_voice(rec, voice, tmp, log) if voice else (None, None)
-    extra = {"voice": rep} if rep else {}
+    if vf:
+        wav, vrep = _voice_from_file(rec, vf, tmp, vf_lufs, log)
+        extra = {"voice_file": vrep}
+    else:
+        wav, rep = _enhanced_voice(rec, voice, tmp, log) if voice else (None, None)
+        extra = {"voice": rep} if rep else {}
     if rerender_slides or not has_video(rec):
         return dict(rerender(rec, dst, project, crf, watermark, wav), **extra)
     transcode(rec, dst, crf, watermark, wav)

@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import json
 import mimetypes
+import os
 import queue
 import re
 import socket
@@ -43,7 +44,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 from urllib.parse import quote, unquote, urlparse
 
-from . import music as music_lib, voice_enhance, watermark
+from . import music as music_lib, voice_enhance, voice_file, watermark
 from .prefs_store import PrefsStore, atomic_write_json
 from .project import PKG_DIR, load_project
 
@@ -707,7 +708,15 @@ class LiveApp:
         if out is not None:
             args += ["-o", str(out)]
         args += watermark.cli_args(watermark.from_prefs(prefs, self.pdir))
-        args += voice_enhance.cli_args(voice_enhance.from_prefs(prefs), "--voice")
+        vf = None
+        if body.get("voiceFile"):  # your own enhanced voice (Adobe Podcast …) instead of the built-in clean-up
+            vf = voice_file.find_enhanced(rec)
+            if not vf:
+                raise ValueError(f"no enhanced voice file for {rec_name} yet — add it in the External voice section first")
+            lufs = body.get("voiceFileLufs", -16)
+            args += ["--voice-file", str(vf), "--voice-file-lufs", "off" if lufs in (None, "off", False) else f"{float(lufs):g}"]
+        else:
+            args += voice_enhance.cli_args(voice_enhance.from_prefs(prefs), "--voice")
         args += music_lib.cli_args(music_lib.from_prefs(prefs, self.pdir), "--music")
         steps = [{"label": "Finish → MP4" + (" (slides re-rendered crisp)" if crisp else ""), "args": args, "required": True}]
         labels = {"stills": "Contact sheet + slides PDF", "cues": "Sound-cue sheet + edit list", "build": "Slide clips + steps.json + prompter",
@@ -721,9 +730,72 @@ class LiveApp:
             else:
                 out = rec.with_name(rec.stem + "-final.mp4") if rec.suffix.lower() == ".mp4" else rec.with_suffix(".mp4")
         info = {"out": str(out), "outName": out.name, "folder": str(self.recorder.folder), "recording": rec_name,
+                "voiceFile": vf.name if vf else "",
                 "music": bool(music_lib.from_prefs(prefs, self.pdir)), "extras": [s["label"] for s in steps[1:]]}
         jid = self.jobs.start_chain(steps, PKG_DIR.parent, {"export": info})
         return {"job": jid, **info}
+
+    # ---- external voice round-trip (Adobe Podcast Enhance …) — always a recording of THIS project
+    def own_recording(self, name: str) -> Path:
+        n = Path(str(name or "")).name
+        f = self.recorder.folder / n
+        if not n or not f.is_file() or not (n.endswith(".session.json") or f.suffix.lower() in (".webm", ".mp4", ".m4a", ".wav")):
+            raise ValueError(f"recording not found: {name!r}")
+        if not self.recorder.belongs(f):
+            raise ValueError(f"{n} was recorded for another project — open that project first")
+        return f
+
+    def voice_extract(self, body: Dict[str, Any]) -> Dict[str, Any]:
+        rec = self.own_recording(str(body.get("recording") or ""))
+        bits = 16 if str(body.get("bits")) == "16" else 24
+        out = voice_file.export_name(rec)
+        args = ["extract-voice", str(rec), "--bits", str(bits), "-o", str(out)] + (["--mono"] if body.get("mono") else [])
+        self._touch_recording(rec)
+        info = {"out": str(out), "outName": out.name, "folder": str(self.recorder.folder), "url": voice_file.ADOBE_URL, "hint": voice_file.ADOBE_HINT}
+        return {"job": self.jobs.start_chain([{"label": "Voice for external enhance → " + out.name, "args": args, "required": True}],
+                                             PKG_DIR.parent, {"extract": info}), **info}
+
+    def voice_info(self, name: str, check: bool = False) -> Dict[str, Any]:
+        rec = self.own_recording(name)
+        vf = voice_file.find_enhanced(rec)
+        exp = voice_file.export_name(rec)
+        out: Dict[str, Any] = {"recording": rec.name, "enhanced": vf.name if vf else "", "exported": exp.name if exp.is_file() else "",
+                               "hint": voice_file.ADOBE_HINT, "url": voice_file.ADOBE_URL}
+        if vf and check:
+            import tempfile
+            try:
+                with tempfile.TemporaryDirectory(prefix="kh-vcheck-") as td:
+                    out["check"] = voice_file.check(voice_file.source_audio(rec, Path(td)), vf)
+            except (RuntimeError, ValueError, OSError, subprocess.CalledProcessError) as e:
+                out["check"] = {"error": str(e)}
+        return out
+
+    def save_voice_file(self, name: str, filename: str, stream: Any, n: int) -> Dict[str, Any]:
+        """The enhanced file from the user, streamed to ``<take>-voice-enhanced<ext>`` next to the take."""
+        rec = self.own_recording(name)
+        ext = Path(filename or "").suffix.lower()
+        if ext not in voice_file.AUDIO_EXTS:
+            raise ValueError("the enhanced voice must be an audio file: " + ", ".join(voice_file.AUDIO_EXTS))
+        if n <= 0 or n > 2 << 30:
+            raise ValueError("the file is empty or larger than 2 GB")
+        dst = voice_file.enhanced_name(rec, ext)
+        tmp = dst.with_name(".upload-" + dst.name)
+        left = n
+        with tmp.open("wb") as fh:
+            while left > 0:
+                chunk = stream.read(min(1 << 20, left))
+                if not chunk:
+                    break
+                fh.write(chunk); left -= len(chunk)
+        if left:
+            tmp.unlink(missing_ok=True)
+            raise ValueError("the upload was cut off")
+        for e in voice_file.AUDIO_EXTS:  # one enhanced file per take: an older one in another format goes
+            old = voice_file.enhanced_name(rec, e)
+            if old != dst and old.is_file():
+                old.unlink()
+        os.replace(tmp, dst)
+        return self.voice_info(rec.name, check=True)
 
     def _touch_recording(self, f: Path) -> None:
         try:
@@ -885,6 +957,12 @@ class LiveApp:
                                       {"Content-Disposition": 'attachment; filename="khordegir-studio-settings.json"'})
                 if p == "/live/state":
                     return self._json(app.last_state())
+                if p == "/live/voice/file":
+                    qs = dict(x.split("=", 1) for x in url.query.split("&") if "=" in x)
+                    try:
+                        return self._json({"ok": True, **app.voice_info(unquote(qs.get("recording", "")), qs.get("check") == "1")})
+                    except ValueError as e:
+                        return self._json({"ok": False, "error": str(e)}, 404)
                 if p == "/live/voice/status":
                     return self._json(app.voice_status())
                 if p == "/live/logo":
@@ -993,6 +1071,12 @@ class LiveApp:
                         return self._json({"ok": True, **app.save_logo(unquote(qs.get("name", "")), self.rfile.read(n) if n else b"")})
                     except (ValueError, OSError) as e:
                         return self._json({"ok": False, "error": str(e)}, 400)
+                if url.path == "/live/voice/upload":
+                    try:
+                        return self._json({"ok": True, **app.save_voice_file(unquote(qs.get("recording", "")), unquote(qs.get("name", "")), self.rfile, n)})
+                    except (ValueError, OSError) as e:
+                        self.close_connection = True  # the body may be unread
+                        return self._json({"ok": False, "error": str(e)}, 400)
                 if url.path == "/live/music/upload":
                     try:
                         return self._json({"ok": True, **app.save_music(unquote(qs.get("name", "")), self.rfile.read(n) if n else b"")})
@@ -1006,7 +1090,7 @@ class LiveApp:
                         return self._json({"ok": False, "error": str(e)}, 404)
                 if url.path in ("/live/rec/start", "/live/rec/stop", "/live/session", "/live/prefs", "/live/run", "/live/open",
                                 "/live/export", "/live/reveal", "/live/state", "/live/recent/clear", "/live/recent/open",
-                                "/live/prefs/import", "/live/prefs/reset"):
+                                "/live/prefs/import", "/live/prefs/reset", "/live/voice/extract"):
                     try:
                         body = json.loads(self.rfile.read(n) or b"{}")
                         if url.path == "/live/rec/start":
@@ -1041,6 +1125,8 @@ class LiveApp:
                             return self._json({"ok": True, "job": app.run_tool(str(body.get("tool")), str(body.get("recording") or ""))})
                         if url.path == "/live/export":
                             return self._json({"ok": True, **app.export(body if isinstance(body, dict) else {})})
+                        if url.path == "/live/voice/extract":
+                            return self._json({"ok": True, **app.voice_extract(body if isinstance(body, dict) else {})})
                         if url.path == "/live/reveal":
                             return self._json(app.reveal(str(body.get("what") or "")))
                         app.open_project(str(body.get("name") or ""))

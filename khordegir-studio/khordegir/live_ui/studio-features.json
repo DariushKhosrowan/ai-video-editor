@@ -330,6 +330,12 @@
    "before": "(new) — the export settings were spread over ~20 Export-menu items and three Preferences tabs",
    "after": "Export → Export… (Ctrl/Cmd+Shift+E): one page with Source (last take / any recording / flagged session, disabled with a reason), Video (as recorded / crisp, quality CRF), Podcast voice (on/off, preset, loudness, A/B preview), Background music (track picker sorted by neutral score, Play/Stop preview, playlist, own file, level, ducking, fades), Logo (on/off, file, corner, opacity, size), Extras (stills, cues, build, golden), Output (file name, folder, open folder after), a summary line, live progress + result links, Save as my default / Reset to recommended. Same prefs as Preferences; one server job (POST /live/export).",
    "selector": "[data-feature='export.dialog'],#dlgExport,#exSummary,#exRec,#exQuality,#exVoice,#exMusic,#exMusicPick,#exMusicPlay,#exLogo,#exLogoPos,#exStills,#exName,#exGo,#exProgress,#exReset,#exSaveDefault"
+  },
+  {
+   "id": "external_voice",
+   "before": "(new)",
+   "after": "Export… → External voice enhance: 1) Export voice for external enhance (48 kHz WAV, 24/16-bit, mono option → <take>-voice-for-enhance.wav, folder opened) + Open Adobe Podcast Enhance; 2) drop / choose the enhanced WAV/MP3 (saved as <take>-voice-enhanced.<ext>, length + start checked); 3) Use my enhanced voice file (remembered per recording) + optional -16 LUFS — finish --voice-file replaces the take's sound, lined up by cross-correlation, instead of the built-in clean-up; music + logo as usual. CLI: khordegir extract-voice, finish --voice-file/--voice-file-lufs.",
+   "selector": "[data-feature='export.external_voice'],#exVoiceExtract,#exAdobe,#exVoiceDrop,#exVoiceFile,#exVoiceFileUse,#exVoiceFileLufs"
   }
  ]
 }

@@ -247,3 +247,13 @@ dialog button:focus-visible, dialog select:focus-visible, dialog input:focus-vis
 .prefs-menu label.file-btn { display: inline-block; margin: 0; cursor: pointer; }
 #listBody h3 { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #8d8a83; margin: 14px 0 4px; }
 #listBody .rec-row .hint { font-style: normal; }
+
+/* Export… — external voice enhance */
+#exSecExtVoice .ex-row b, #exSecExtVoice .ex-drop b, #exSecExtVoice label b { display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; background: #2a2a33; color: var(--acc); font-size: 12px; margin-right: 4px; }
+#exSecExtVoice a.btn { text-decoration: none; color: inherit; display: inline-block; }
+.ex-drop { margin: 8px 0; padding: 12px; border: 1px dashed #4a4a55; border-radius: 9px; color: #bdb9b0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ex-drop.over { border-color: var(--acc); background: rgba(255, 204, 77, .06); }
+.ex-drop label.file-btn { display: inline-block; margin: 0; cursor: pointer; }
+#exSecVoice.replaced > :not(legend) { opacity: .45; }
+#exVoiceBits { min-width: 0; }
+.ex-menu .why { font-size: 13px; color: #c98f6b; }
