@@ -257,3 +257,11 @@ dialog button:focus-visible, dialog select:focus-visible, dialog input:focus-vis
 #exSecVoice.replaced > :not(legend) { opacity: .45; }
 #exVoiceBits { min-width: 0; }
 .ex-menu .why { font-size: 13px; color: #c98f6b; }
+
+/* Export → Source: the take's project + picture provenance */
+.ex-prov { margin-top: 8px; font-size: 13px; }
+.ex-prov-name b { color: var(--acc); }
+.ex-badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 700; background: #24402a; color: #9be7a8; }
+.ex-badge.warn { background: #4a3a12; color: #ffd166; }
+.ex-badge.bad { background: #4d1717; color: #ff9b9b; }
+.ex-prov-msg { color: #ffb4a8; }

@@ -124,6 +124,7 @@ def test_finish_session_and_rerender_get_the_logo_once(tmp_path, monkeypatch):
     def fake_reel(project, start, end, out, durations, crf):
         _grey_clip(Path(out), sum(durations.values()), "1280x720")
     monkeypatch.setattr(reel, "render_reel", fake_reel)
+    (tmp_path / "video.yaml").write_text("title: Logo test\nslides: []\n")  # slides are rendered only from a real project
     res = finish(str(tmp_path / "s.session.json"), rerender_slides=True, project=str(tmp_path), watermark=wm.make(opacity=1.0, size=10))
     w, h, px = _frame(Path(res["out"]), 2.0)
     x0, y0, x1, y1 = _logo_box(px, w, h)

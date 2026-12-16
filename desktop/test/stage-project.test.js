@@ -54,3 +54,16 @@ test("ensureStage reloads a stage that still shows another project's slides befo
   serverProject = "/v/a"; r.disposeStage(); // the server really has a open: refuse to record b's take with a's slides
   await assert.rejects(r.ensureStage("http://127.0.0.1:8765", "/v/b"), /shows \/v\/a, not \/v\/b/);
 });
+
+test("ensureStage returns the project the stage confirmed, and refuses a stage that cannot say (recorder api 2)", async () => {
+  const { RECORDER_API } = require("../lib/recorder");
+  assert.equal(RECORDER_API, 2);
+  loaded.length = 0; serverProject = "/v/b";
+  const r = new NativeRecorder({ log: () => {} });
+  assert.equal(await r.ensureStage("http://127.0.0.1:8765", "/v/b"), "/v/b");
+  await assert.rejects(r.ensureStage("http://127.0.0.1:8765", ""), /did not say which project/);
+  serverProject = ""; r.disposeStage(); // a stage page that never reports its project (old page / failed beats load)
+  const t0 = Date.now();
+  await assert.rejects(r.ensureStage("http://127.0.0.1:8765", "/v/b"), /did not report which project/);
+  assert.ok(Date.now() - t0 < 20000);
+});

@@ -262,11 +262,17 @@ function guard(fn) {
     try { return await fn(...args); } catch (err) { log(`ipc error: ${err.stack || err}`); return { ok: false, error: err.message }; }
   };
 }
+// The app's own code is loaded ONCE, when it starts; the Studio server and page are reloaded on every Open project. An app
+// left running across `git pull` keeps its old recorder (that is how a stale stage outlived the 1cc7d08 fix): the page
+// is told, and asks for a restart.
+const CODE_FILES = ["main.js", "lib/recorder.js", "lib/ffargs.js"].map((f) => path.join(__dirname, f));
+const codeStamp = () => CODE_FILES.map((f) => { try { return fs.statSync(f).mtimeMs; } catch (_) { return 0; } }).join(",");
+const CODE_AT_START = codeStamp();
 ipcMain.handle("kd:caps", guard(async () => {
   const caps = await recorder.capabilities();
   let gpuName = "";
   try { gpuName = gpu.describeGpu(await app.getGPUInfo("basic")); } catch (_) {}
-  return Object.assign({}, caps, { gpuName, nvidia: gpuEnv.nvidia, version: app.getVersion() });
+  return Object.assign({}, caps, { gpuName, nvidia: gpuEnv.nvidia, version: app.getVersion(), codeStale: !IS_PACKAGED && codeStamp() !== CODE_AT_START });
 }));
 ipcMain.handle("kd:rec:start", guard((opts) => recorder.start(Object.assign({}, opts, { baseUrl: servers.studioUrl }))));
 ipcMain.handle("kd:rec:pause", guard(() => recorder.pause()));

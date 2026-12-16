@@ -121,7 +121,9 @@ def test_seekable_follows_the_open_project_and_refuses_a_stale_one(tmp_path):
         assert tlb["project"] == str(b.resolve()) and tlb["stamp"] != tla["stamp"]
         # the remuxed copy is keyed by the take's stamp, not its (repeating) name
         seek = app.recorder.seekable("take-001.webm")
-        assert seek.parent == b.resolve() / "recordings" / ".timeline" and seek.name != "take-001.webm"
+        # ... inside recordings/.timeline/<projectId>/ (a shared recording folder never shares caches between projects)
+        from khordegir.provenance import project_id
+        assert seek.parent == b.resolve() / "recordings" / ".timeline" / project_id(b) and seek.name != "take-001.webm"
     finally:
         srv.shutdown()
 
@@ -136,7 +138,7 @@ def test_seekable_copy_is_rebuilt_for_a_new_take_with_the_same_name(tmp_path):
         time.sleep(0.02)
         out = r.seekable("take-001.webm")
         assert _near(_colour_of(out.read_bytes(), tmp_path), ref)
-    assert len(list((r.folder / ".timeline").glob("take-001.*.webm"))) == 1  # the old copy is gone
+    assert len(list(r._cache_dir().glob("take-001.*.webm"))) == 1  # the old copy is gone (recordings/.timeline/<projectId>/)
 
 
 # ------------------------------------------------------------------ browser: the user's steps

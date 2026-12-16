@@ -118,11 +118,22 @@ def transcode(rec: Path, out: Path, crf: int = 18, watermark: Optional[Dict[str,
     return out
 
 
+def _visuals_key(pdir: Path, start: int, end: int, durations: Dict[int, float], crf: int) -> str:
+    import hashlib
+    from . import provenance as prov
+    plan = json.dumps({"start": start, "end": end, "crf": crf, "d": {str(k): round(v, 3) for k, v in sorted(durations.items())}},
+                      sort_keys=True)
+    return f"{prov.project_id(pdir)}-{prov.content_hash(pdir)}-{hashlib.sha1(plan.encode()).hexdigest()[:12]}"
+
+
 def rerender(rec: Path, out: Path, project: Optional[str] = None, crf: int = 18,
              watermark: Optional[Dict[str, Any]] = None, audio: Optional[Path] = None) -> Dict[str, Any]:
+    """Crisp slides on the take's beat timings. The slides come from the take's OWN project (its sidecar), never from
+    ``project`` — that is only the expected project and must agree (see provenance.take_project)."""
     from .reel import render_reel
+    from . import provenance as prov
     side = load_sidecar(rec)
-    pdir = Path(project or side.get("project") or rec.parent.parent)
+    pdir = prov.take_project(rec, project)
     segs = beat_segments(side)
     if not segs:
         raise ValueError("the sidecar has no beat changes")
@@ -140,8 +151,16 @@ def rerender(rec: Path, out: Path, project: Optional[str] = None, crf: int = 18,
     for b in range(start, end + 1):
         durations.setdefault(b, 0.04)  # skipped beats: one frame
     durations[start] += lead
-    video = out.with_name(out.stem + ".visuals.mp4")
-    render_reel(str(pdir), start=start, end=end, out=str(video), durations=durations, crf=crf)
+    # the crisp visuals are cached INSIDE the take's project, keyed by project id + content hash + the beat plan: two
+    # projects (or two takes with the same name in a shared recordings folder) can never be served each other's slides
+    video = prov.cache_dir(pdir, "visuals") / (_visuals_key(pdir, start, end, durations, crf) + ".visuals.mp4")
+    if not (video.is_file() and video.stat().st_size > 0):
+        tmpv = video.with_name("tmp-" + video.name)
+        render_reel(str(pdir), start=start, end=end, out=str(tmpv), durations=durations, crf=crf)
+        tmpv.replace(video)
+        for extra in (tmpv.with_suffix(".cues.txt"),):
+            if extra.is_file():
+                extra.replace(video.with_suffix(".cues.txt"))
     if watermark:  # the logo needs a re-encode of the crisp visuals; without it they are copied as rendered
         vmap = ["-i", watermark["file"], "-filter_complex", _wm.overlay_filter("[0:v:0]", 2, "[v]", watermark, _wm.video_width(video)),
                 "-map", "[v]", "-map", "1:a:0?", "-c:v", "libx264", "-preset", "medium", "-crf", str(crf), "-pix_fmt", "yuv420p"]
@@ -151,7 +170,8 @@ def rerender(rec: Path, out: Path, project: Optional[str] = None, crf: int = 18,
     subprocess.run([_ffmpeg(), "-y", "-i", str(video), *src, *vmap,
                     "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(out)],
                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    return {"out": str(out), "visuals": str(video), "beats": f"{start}-{end}", "note": note}
+    return {"out": str(out), "visuals": str(video), "beats": f"{start}-{end}", "note": note, "project": str(pdir),
+            "picture": {"verdict": "rendered", "by": "rerender", "detail": f"slides rendered from {pdir.name}"}}
 
 
 # ---------------------------------------------------------------- flagged sessions (retake from a flag)
@@ -220,6 +240,8 @@ def stitch_session(session_file: str | Path, out: Optional[str | Path] = None, c
     sf = Path(session_file).resolve()
     session = json.loads(sf.read_text(encoding="utf-8"))
     folder = sf.parent
+    from . import provenance as prov
+    owner, _where = prov.recorded_project(sf)  # refuses a session whose parts were recorded for different projects
     plan = session_plan(session)
     if not plan:
         raise ValueError("the session has no recorded parts")
@@ -264,6 +286,9 @@ def stitch_session(session_file: str | Path, out: Optional[str | Path] = None, c
     merged = merge_sidecars(sides)
     merged["parts"] = [{"name": p["name"], "keep": p["keep"], "offset": p["offset"]} for p in plan]
     merged["flags"] = session.get("flags") or []
+    if owner is not None:  # the stitched file carries the session's project like any take
+        merged["project"] = str(owner)
+        merged["projectId"] = prov.project_id(owner) if prov.is_project(owner) else merged.get("projectId", "")
     sidecar_path(dst).write_text(json.dumps(merged, ensure_ascii=False, indent=1), encoding="utf-8")
     return {"out": str(dst), "parts": len(plan), "video": video}
 
@@ -279,15 +304,32 @@ def _enhanced_voice(src: Path, voice: Dict[str, Any], tmp: Path, log: Optional[C
 def finish(recording: str, *, out: Optional[str] = None, rerender_slides: bool = False, project: Optional[str] = None,
            crf: int = 18, watermark: Optional[Dict[str, Any]] = None, voice: Optional[Dict[str, Any]] = None,
            log: Optional[Callable[[str], None]] = None, music: Optional[Dict[str, Any]] = None,
-           voice_file: Optional[str] = None, voice_file_lufs: Optional[float] = -16.0) -> Dict[str, Any]:
+           voice_file: Optional[str] = None, voice_file_lufs: Optional[float] = -16.0, auto_crisp: bool = False,
+           check_picture: bool = True) -> Dict[str, Any]:
     """``watermark``: a spec from ``watermark.make`` / ``watermark.from_prefs`` (None = no logo); applied to the final file only.
     ``voice``: a spec from ``voice_enhance.make`` / ``voice_enhance.from_prefs`` (None = the voice as recorded); the
     audio is enhanced before the video is finished.
     ``voice_file``: a voice track enhanced elsewhere that replaces the take's sound (aligned, trimmed to the take,
-    normalised to ``voice_file_lufs`` unless None); the built-in ``voice`` clean-up is then skipped."""
+    normalised to ``voice_file_lufs`` unless None); the built-in ``voice`` clean-up is then skipped.
+
+    Project: ONLY the take's own (its sidecar / session file — see provenance.py). ``project`` is the project the caller
+    expects (the Studio's open project, ``--project``); a take of another project is refused before anything is written.
+    As recorded: the raw picture is checked first (the stage the take was recorded from, or — for older takes — its
+    frames against the slides of this and the other projects). A picture recorded from another project's stage is
+    refused (:class:`provenance.PictureMismatch`), or re-rendered crisp from the take's project with ``auto_crisp``."""
+    from . import provenance as prov
     rec = Path(recording).resolve()
     if not rec.is_file():
         raise FileNotFoundError(rec)
+    try:
+        pdir: Optional[Path] = prov.take_project(rec, project)
+    except prov.NoProject:
+        if rerender_slides or not (session_has_video(rec) if is_session(rec) else has_video(rec)):
+            raise  # slides can only be rendered from the take's own project
+        pdir = None  # a plain video file with no project: transcoded as it is, nothing to check it against
+    if log:
+        log(f"project: {pdir.name} (from the take's {'session' if is_session(rec) else 'sidecar'})" if pdir else
+            "project: none recorded with this file — transcoded as it is")
     vf = None
     if voice_file:
         vf = Path(voice_file).resolve()
@@ -296,25 +338,37 @@ def finish(recording: str, *, out: Optional[str] = None, rerender_slides: bool =
         if voice and log:
             log("voice file given: the built-in Podcast voice clean-up is skipped")
         voice = None
+    picture: Dict[str, Any] = {}
+    has_pic = session_has_video(rec) if is_session(rec) else has_video(rec)
+    if not rerender_slides and has_pic and check_picture and pdir is not None:
+        if log:
+            log("checking that the recorded picture shows this project's slides…")
+        picture = prov.check_picture(rec, pdir, deep=True)
+        if picture.get("verdict") == "mismatch":
+            msg = prov.mismatch_message(rec, pdir, picture)
+            if not auto_crisp:
+                raise prov.PictureMismatch(msg, picture)
+            if not (is_session(rec) or sidecar_path(rec).is_file()):
+                raise prov.PictureMismatch(msg + " (this take has no beat timings, so it can only be re-recorded)", picture)
+            if log:
+                log(msg + " → re-rendering the slides crisp from " + pdir.name)
+            rerender_slides = True
+        elif log:
+            log(f"picture: {picture.get('verdict')} — {picture.get('detail', '')}")
     with tempfile.TemporaryDirectory(prefix="kh-finish-") as tmpd:
-        res = _finish(rec, Path(tmpd), out, rerender_slides, project, crf, watermark, voice, log, vf, voice_file_lufs)
+        res = _finish(rec, Path(tmpd), out, rerender_slides, str(pdir) if pdir else None, crf, watermark, voice, log, vf, voice_file_lufs)
     if music:  # last step: music under the finished voice (picture copied, sidecar untouched)
         from . import music as _music
         spec = dict(music)
-        if not spec.get("project"):
-            spec["project"] = str(project or _project_of(rec) or "")
-            if not spec["project"]:
-                spec.pop("project")
+        if not spec.get("project") and pdir is not None:
+            spec["project"] = str(pdir)
         res = dict(res, music=_music.mix(res["out"], res["out"], spec, log=log))
-    return res
-
-
-def _project_of(rec: Path) -> Optional[Path]:
-    """The project folder of a take (recordings/ sits inside it), if it looks like one."""
-    for d in (rec.parent.parent, rec.parent):
-        if (d / "video.yaml").is_file():
-            return d
-    return None
+    prov_report = dict(prov.identity(pdir) if pdir else {"project": ""}, contentHash=prov.content_hash(pdir) if pdir else "", source=rec.name,
+                       slides="re-rendered" if rerender_slides else "as recorded",
+                       picture=res.get("picture") or picture or {"verdict": "voice" if not has_pic else "unchecked"})
+    pr = Path(res["out"]).with_name(Path(res["out"]).stem + ".provenance.json")
+    pr.write_text(json.dumps(prov_report, ensure_ascii=False, indent=1), encoding="utf-8")
+    return dict(res, project=str(pdir) if pdir else "", provenance=str(pr), picture=prov_report["picture"])
 
 
 def _voice_from_file(take_audio: Path, vf: Path, tmp: Path, lufs: Optional[float],

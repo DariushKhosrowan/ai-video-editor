@@ -183,7 +183,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_fin.add_argument("recording", help="recordings/<take>.webm (its <take>.beats.json sidecar sits next to it), or recordings/<session>.session.json to stitch a flagged session")
     p_fin.add_argument("-o", "--out", default=None, help="Output MP4 (default: next to the recording)")
     p_fin.add_argument("--rerender", action="store_true", help="Re-render visuals crisp from the beat sidecar and lay the recorded audio under them")
-    p_fin.add_argument("--project", default=None, help="Project folder (default: read from the sidecar)")
+    p_fin.add_argument("--project", default=None, help="The project you expect: the take's OWN project (from its sidecar) is always used, and the export is refused when it differs; only a take that names no project at all uses this folder")
+    p_fin.add_argument("--auto-crisp", action="store_true", help="As recorded, but when the recorded picture shows another project's slides, re-render the slides crisp from the take's project instead of refusing")
     p_fin.add_argument("--crf", type=int, default=18, help="x264 CRF (default 18)")
     p_fin.add_argument("--logo", default=None, help="Burn a logo watermark into a corner (--logo-position, default bottom-right): 'default' (bundled English Convey logo) or an image file (PNG with transparency works best)")
     p_fin.add_argument("--logo-opacity", type=float, default=0.35, help="Logo opacity 0-1 (default 0.35)")
@@ -518,9 +519,14 @@ def main(argv: Optional[List[str]] = None) -> int:
         mus = make_music(args.music, args.music_level, args.music_duck, args.music_fade_in, args.music_fade_out,
                          args.music_project or args.project) if args.music and args.music != "off" else None
         from .voice_file import parse_lufs
-        res = finish(args.recording, out=args.out, rerender_slides=args.rerender, project=args.project, crf=args.crf, watermark=wm,
-                     voice=voice, log=lambda m: print(m, flush=True), music=mus,
-                     voice_file=args.voice_file, voice_file_lufs=parse_lufs(args.voice_file_lufs))
+        from .provenance import ProvenanceError
+        try:
+            res = finish(args.recording, out=args.out, rerender_slides=args.rerender, project=args.project, crf=args.crf, watermark=wm,
+                         voice=voice, log=lambda m: print(m, flush=True), music=mus,
+                         voice_file=args.voice_file, voice_file_lufs=parse_lufs(args.voice_file_lufs), auto_crisp=args.auto_crisp)
+        except ProvenanceError as e:
+            print(f"✗ {e}", flush=True)
+            return 3
         print(f"✓ {res['out']}" + (f"  (beats {res['beats']})" if res.get("beats") else ""))
         if voice and res.get("voice"):
             v = res["voice"]

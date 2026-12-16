@@ -45,7 +45,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 from urllib.parse import quote, unquote, urlparse
 
-from . import music as music_lib, voice_enhance, voice_file, watermark
+from . import finish as finish_mod, music as music_lib, provenance as prov, voice_enhance, voice_file, watermark
 from .prefs_store import PrefsStore, atomic_write_json
 from .project import PKG_DIR, load_project
 
@@ -150,7 +150,9 @@ def _url_for_file(uri: str, pdir: Path, extra: Dict[str, Path]) -> str:
             return prefix + quote(p.resolve().relative_to(root.resolve()).as_posix())
         except ValueError:
             continue
-    key = f"{len(extra):04d}-{p.name}"
+    # namespaced by the project: a stage page left over from another project must never get this project's file (or the
+    # other way round) under the same running number
+    key = f"{prov.project_id(pdir)}-{len(extra):04d}-{p.name}"
     extra[key] = p
     return "/file/" + quote(key)
 
@@ -325,6 +327,32 @@ class Jobs:
 _SAFE = re.compile(r"[^A-Za-z0-9._-]+")
 
 
+def stamp_sidecar(side: Dict[str, Any], owner: Path) -> Dict[str, Any]:
+    """The take's identity, written by the server when the take stops: the project it was STARTED for (authoritative —
+    the server refuses a project switch while recording), its id and title, and what the recording stage reported.
+    ``stageProject`` comes from the recorder (the desktop app's off-screen stage / the Studio page's stage frame):
+    when it names another project the picture of this take is another project's slides — flagged here, refused by an
+    as-recorded export (see provenance.py)."""
+    owner = Path(owner).resolve()
+    client = side.get("project")
+    if client and not prov.same_project(client, owner):
+        side["clientProject"] = str(client)  # the page thought it recorded another project: keep it, it explains a mismatch
+    side.update(prov.identity(owner))
+    sp = side.get("stageProject")
+    if side.get("aborted"):
+        side["picture"] = {"verdict": "mismatch", "by": "recorder", "detail": str(side["aborted"])}
+    elif side.get("source") == "voice" or (side.get("width") == 0 and side.get("height") == 0):
+        side["picture"] = {"verdict": "voice", "by": "recorder"}
+    elif sp and (not prov.same_project(sp, owner) or (side.get("stageProjectEnd") and not prov.same_project(side["stageProjectEnd"], owner))):
+        bad = side["stageProjectEnd"] if side.get("stageProjectEnd") and not prov.same_project(side["stageProjectEnd"], owner) else sp
+        side["picture"] = {"verdict": "mismatch", "by": "stage", "other": str(bad), "otherName": Path(str(bad)).name}
+    elif sp:
+        side["picture"] = {"verdict": "ok", "by": "stage"}
+    else:
+        side["picture"] = {"verdict": "unverified", "by": "recorder", "detail": "the recorder did not report the stage's project"}
+    return side
+
+
 class Recorder:
     """Takes streamed from /studio: chunks are appended as they arrive, so a crash loses at most a few seconds."""
 
@@ -333,9 +361,15 @@ class Recorder:
         self.base = folder.parent
         self.project = Path(project or folder.parent).resolve()
         self.open: Dict[str, Path] = {}
+        self.open_project: Dict[str, Path] = {}  # rid -> the project the take was started for
         self._lock = threading.Lock()
 
-    def start(self, ext: str = "webm", name: str = "", folder: str = "") -> Dict[str, Any]:
+    def start(self, ext: str = "webm", name: str = "", folder: str = "", project: str = "") -> Dict[str, Any]:
+        """``project``: the project the recording page has open — refused when it is not the server's (a Studio page
+        left over from before File → Open project would otherwise record one project's beats under another's)."""
+        if project and not prov.same_project(project, self.project):
+            raise ValueError(f"this Studio page has \"{Path(project).name}\" open but the Studio server has \"{self.project.name}\" — "
+                             "reload the Studio (nothing was recorded)")
         if folder:  # Preferences → Recording folder (absolute, or relative to the project)
             f = Path(folder).expanduser()
             self.folder = f if f.is_absolute() else self.base / f
@@ -350,7 +384,8 @@ class Recorder:
         rid = uuid.uuid4().hex[:12]
         with self._lock:
             self.open[rid] = path
-        return {"id": rid, "file": str(path), "name": path.name}
+            self.open_project[rid] = self.project
+        return {"id": rid, "file": str(path), "name": path.name, **prov.identity(self.project)}
 
     def append(self, rid: str, data: bytes) -> int:
         path = self.open.get(rid)
@@ -364,9 +399,16 @@ class Recorder:
         path = self.open.pop(rid, None)
         if not path:
             raise KeyError("unknown recording id")
+        owner = self.open_project.pop(rid, self.project)
+        sidecar = stamp_sidecar(dict(sidecar or {}), owner)
         side = path.with_name(path.stem + ".beats.json")
         side.write_text(json.dumps(sidecar, ensure_ascii=False, indent=1), encoding="utf-8")
-        return {"file": str(path), "bytes": path.stat().st_size, "sidecar": str(side)}
+        return {"file": str(path), "bytes": path.stat().st_size, "sidecar": str(side), "project": str(owner),
+                "picture": sidecar.get("picture") or {}}
+
+    @property
+    def recording(self) -> bool:
+        return bool(self.open)
 
     # ---- which project a take belongs to. A recording folder can be shared by several projects (an absolute folder in
     # Preferences → Recording), so every take / session carries its project: the sidecar's "project", the session's
@@ -400,8 +442,11 @@ class Recorder:
         if not name:
             raise ValueError("session needs a name")
         self.folder.mkdir(parents=True, exist_ok=True)
-        session = dict(session, name=name, saved=datetime.now().isoformat(timespec="seconds"), project=str(self.project))
         f = self.folder / f"{name}.session.json"
+        if f.is_file() and not self.belongs(f):  # a shared recording folder: never overwrite another project's session
+            raise ValueError(f"{f.name} belongs to the project {self.owner(f).name} — start a new session (nothing was saved)")
+        session = dict(session, name=name, saved=datetime.now().isoformat(timespec="seconds"), project=str(self.project),
+                       projectId=prov.project_id(self.project))
         f.write_text(json.dumps(session, ensure_ascii=False, indent=1), encoding="utf-8")
         return {"file": str(f), "name": f.name}
 
@@ -416,6 +461,12 @@ class Recorder:
             raise FileNotFoundError(f"{f.name} was recorded for another project ({self.owner(f)}), not {self.project.name}")
         return f
 
+    def _cache_dir(self) -> Path:
+        """``recordings/.timeline/<projectId>/``: a recording folder shared by several projects never shares caches."""
+        d = self.folder / ".timeline" / prov.project_id(self.project)
+        d.mkdir(parents=True, exist_ok=True)
+        return d
+
     @staticmethod
     def _stamp(f: Path) -> str:
         """Cache key of a part: its full path, size and mtime (ns) — a new take with an old name never reuses a cache."""
@@ -428,7 +479,7 @@ class Recorder:
         from array import array
         from .finish import _ffmpeg
         f = self._part(part)
-        cache_dir = self.folder / ".timeline"; cache_dir.mkdir(exist_ok=True)
+        cache_dir = self._cache_dir()
         cache = cache_dir / (f.name + ".json")
         stamp = self._stamp(f)
         if cache.is_file():
@@ -471,8 +522,7 @@ class Recorder:
         f = self._part(part)
         stamp = self._stamp(f)
         key = hashlib.sha1(stamp.encode("utf-8")).hexdigest()[:12]
-        cache_dir = self.folder / ".timeline"
-        cache_dir.mkdir(exist_ok=True)
+        cache_dir = self._cache_dir()
         out = cache_dir / f"{f.stem}.{key}{f.suffix.lower()}"
         if not out.is_file():
             tmp = cache_dir / f"tmp-{uuid.uuid4().hex[:8]}-{out.name}"
@@ -492,9 +542,7 @@ class Recorder:
     def preroll(self, part: str, t: float, n: float) -> bytes:
         """The last ``n`` seconds of a session part before ``t`` (voice only, AAC/MP4) — played before a retake so the
         new part picks up the same tone and pace."""
-        f = self.folder / Path(part).name
-        if not part or not f.is_file():
-            raise FileNotFoundError(f"no such part: {part!r}")
+        f = self._part(part)
         t, n = max(0.0, float(t)), max(0.5, min(15.0, float(n)))
         start = max(0.0, t - n)
         if t - start < 0.2:
@@ -541,6 +589,7 @@ class LiveApp:
             "dir": "ltr" if ltr or not _looks_rtl(self.beats) else "rtl",
             "total": len(self.beats),
             "project": str(self.pdir),
+            "projectId": prov.project_id(self.pdir),
             "name": self.pdir.name,
             "lan": lan_ip(),
         }
@@ -639,6 +688,8 @@ class LiveApp:
         self._switch(target)
 
     def _switch(self, target: Path) -> None:
+        if self.recorder.recording:  # the take would end up with one project's beats and the other's slides
+            raise ValueError("a take is being recorded — stop it before you open another project")
         self.extra = {}
         old = self.state
         self._load(target)
@@ -680,6 +731,8 @@ class LiveApp:
             f = (self.recorder.folder / Path(recording).name)
             if not f.is_file():
                 raise ValueError(f"recording not found: {recording!r}")
+            if not self.recorder.belongs(f):
+                raise ValueError(f"{f.name} was recorded for another project — open that project first")
             rec = str(f)
         if rec:
             self._touch_recording(Path(rec))
@@ -687,6 +740,7 @@ class LiveApp:
             rec = str(music_source(Path(rec)))
         args = [a.replace("{p}", str(self.pdir)).replace("{r}", rec) for a in TOOLS[tool]]
         if TOOLS[tool][0] == "finish":  # Preferences → Logo: watermark the finished MP4; → Voice: Podcast voice first
+            args += ["--project", str(self.pdir)]  # the expectation: finish refuses a take of another project
             args += watermark.cli_args(watermark.from_prefs(self.prefs(), self.pdir))
             args += voice_enhance.cli_args(voice_enhance.from_prefs(self.prefs()), "--voice")
             args += music_lib.cli_args(music_lib.from_prefs(self.prefs(), self.pdir), "--music")  # → Music: under the voice, last
@@ -700,10 +754,42 @@ class LiveApp:
     EXTRAS = ("stills", "cues", "build", "golden")
     CRF = {"best": 15, "high": 18, "small": 23}
 
+    def provenance(self, name: str, deep: bool = False) -> Dict[str, Any]:
+        """For the Export dialog: which project the take belongs to (from its own sidecar / session) and whether its
+        recorded picture shows that project's slides. ``deep``: check the frames of a legacy take (cached in its sidecar)."""
+        n = Path(str(name or "")).name
+        rec = self.recorder.folder / n
+        if not n or not rec.is_file():
+            raise ValueError(f"recording not found: {name!r}")
+        out: Dict[str, Any] = {"recording": n, "open": prov.identity(self.pdir)}
+        try:
+            own, where = prov.recorded_project(rec)
+        except prov.ProvenanceError as e:
+            return dict(out, ok=False, conflict=True, error=str(e))
+        if own is None:
+            return dict(out, ok=False, error=f"{n} does not say which project it was recorded for", where="")
+        out.update(prov.identity(own), where=where, ok=True, mine=own == self.pdir)
+        if own != self.pdir:
+            return dict(out, conflict=True, error=f"{n} was recorded for \"{own.name}\", not \"{self.pdir.name}\" — open {own.name} to export it")
+        has_pic = finish_mod.session_has_video(rec) if rec.name.endswith(".session.json") else finish_mod.has_video(rec)
+        out["hasVideo"] = has_pic
+        out["picture"] = prov.check_picture(rec, own, deep=deep) if has_pic else {"verdict": "voice", "by": ""}
+        if out["picture"].get("verdict") == "mismatch":
+            out["message"] = prov.mismatch_message(rec, own, out["picture"])
+        return out
+
+    # ---- Export… (one dialog: source, video, voice, music, logo, extras, output → one chained job)
+    EXTRAS = ("stills", "cues", "build", "golden")
+    CRF = {"best": 15, "high": 18, "small": 23}
+
     def export(self, body: Dict[str, Any]) -> Dict[str, Any]:
         """Run everything the Export dialog chose as ONE job: ``khordegir finish`` (voice → logo → music in that one
         run, from the prefs) then the chosen extras. ``body``: {prefs?, recording, crisp, quality, name, extras}.
-        The prefs in the body are saved first, so the export and the Preferences dialog always share one truth."""
+        The prefs in the body are saved first, so the export and the Preferences dialog always share one truth.
+
+        The project is the take's OWN (its sidecar / session file), and it must be the open one; the extras are made
+        for that project. As recorded, a take whose picture is known to show another project's slides is refused here
+        (the dialog offers "Re-render slides from <project>"); a legacy take is checked by ``finish`` before it writes."""
         if isinstance(body.get("prefs"), dict):
             self.save_prefs(body["prefs"])
         prefs = self.prefs()
@@ -713,12 +799,18 @@ class LiveApp:
         rec = self.recorder.folder / rec_name
         if not rec.is_file():
             raise ValueError(f"recording not found: {rec_name!r}")
-        if not self.recorder.belongs(rec):
-            raise ValueError(f"{rec_name} was recorded for another project — open that project to export it")
-        self._touch_recording(rec)
+        try:
+            tproj = prov.take_project(rec, self.pdir)
+        except prov.ProvenanceError as e:
+            raise ValueError(str(e)) from None
         crisp = bool(body.get("crisp"))
         if crisp and not rec_name.endswith(".session.json") and not rec.with_name(rec.stem + ".beats.json").is_file():
             raise ValueError(f"{rec_name} has no beat timings (.beats.json), so its slides cannot be re-rendered — export it as recorded")
+        if not crisp:
+            pic = prov.check_picture(rec, tproj, deep=False)
+            if pic.get("verdict") == "mismatch":
+                raise ValueError(prov.mismatch_message(rec, tproj, pic))
+        self._touch_recording(rec)
         quality = str(body.get("quality") or "high")
         crf = self.CRF.get(quality, 18)
         stem = re.sub(r"[^\w.\- ]+", "_", str(body.get("name") or "")).strip(" .")
@@ -729,12 +821,12 @@ class LiveApp:
         if out is not None and out.is_file() and (out.with_name(out.stem + ".beats.json").is_file() or VOICE_OUT.search(out.name) is None
                                                   and any(x["name"] == out.name for x in self.recordings())):
             raise ValueError(f"{out.name} is one of your raw takes — choose another file name so it is not overwritten")
-        args = ["finish", str(rec), "--crf", str(crf)]
+        args = ["finish", str(rec), "--crf", str(crf), "--project", str(tproj)]
         if crisp:
             args.append("--rerender")
         if out is not None:
             args += ["-o", str(out)]
-        args += watermark.cli_args(watermark.from_prefs(prefs, self.pdir))
+        args += watermark.cli_args(watermark.from_prefs(prefs, tproj))
         vf = None
         if body.get("voiceFile"):  # your own enhanced voice (Adobe Podcast …) instead of the built-in clean-up
             vf = voice_file.find_enhanced(rec)
@@ -744,21 +836,21 @@ class LiveApp:
             args += ["--voice-file", str(vf), "--voice-file-lufs", "off" if lufs in (None, "off", False) else f"{float(lufs):g}"]
         else:
             args += voice_enhance.cli_args(voice_enhance.from_prefs(prefs), "--voice")
-        args += music_lib.cli_args(music_lib.from_prefs(prefs, self.pdir), "--music")
-        steps = [{"label": "Finish → MP4" + (" (slides re-rendered crisp)" if crisp else ""), "args": args, "required": True}]
+        args += music_lib.cli_args(music_lib.from_prefs(prefs, tproj), "--music")
+        steps = [{"label": "Finish → MP4" + (" (slides re-rendered crisp from " + tproj.name + ")" if crisp else ""), "args": args, "required": True}]
         labels = {"stills": "Contact sheet + slides PDF", "cues": "Sound-cue sheet + edit list", "build": "Slide clips + steps.json + prompter",
                   "golden": "Reproducibility check (golden)"}
         for x in body.get("extras") or []:
             if x in self.EXTRAS:
-                steps.append({"label": labels[x], "args": [a.replace("{p}", str(self.pdir)) for a in TOOLS[x]]})
+                steps.append({"label": labels[x], "args": [a.replace("{p}", str(tproj)) for a in TOOLS[x]]})
         if out is None:
             if rec_name.endswith(".session.json"):
                 out = rec.with_name(rec_name[: -len(".session.json")] + ("-crisp-final.mp4" if crisp else "-final.mp4"))
             else:
                 out = rec.with_name(rec.stem + "-final.mp4") if rec.suffix.lower() == ".mp4" else rec.with_suffix(".mp4")
         info = {"out": str(out), "outName": out.name, "folder": str(self.recorder.folder), "recording": rec_name,
-                "voiceFile": vf.name if vf else "",
-                "music": bool(music_lib.from_prefs(prefs, self.pdir)), "extras": [s["label"] for s in steps[1:]]}
+                "voiceFile": vf.name if vf else "", **prov.identity(tproj),
+                "music": bool(music_lib.from_prefs(prefs, tproj)), "extras": [s["label"] for s in steps[1:]]}
         jid = self.jobs.start_chain(steps, PKG_DIR.parent, {"export": info})
         return {"job": jid, **info}
 
@@ -1018,6 +1110,12 @@ class LiveApp:
                         return self._send(404, str(e).encode(), "text/plain")
                 if p == "/live/projects":
                     return self._json({"projects": app.projects()})
+                if p == "/live/provenance":
+                    qs = dict(x.split("=", 1) for x in url.query.split("&") if "=" in x)
+                    try:
+                        return self._json(app.provenance(unquote(qs.get("recording", "")), qs.get("deep") == "1"))
+                    except ValueError as e:
+                        return self._json({"ok": False, "error": str(e)}, 404)
                 if p == "/live/session":
                     return self._json({"session": app.recorder.last_session(), "project": str(app.pdir)})
                 if p in ("/live/timeline", "/live/seekable"):
@@ -1138,10 +1236,10 @@ class LiveApp:
                     try:
                         body = json.loads(self.rfile.read(n) or b"{}")
                         if url.path == "/live/rec/start":
-                            return self._json({"ok": True, **app.recorder.start(body.get("ext") or "webm", str(body.get("name") or ""), str(body.get("folder") or ""))})
+                            return self._json({"ok": True, **app.recorder.start(body.get("ext") or "webm", str(body.get("name") or ""),
+                                                                                str(body.get("folder") or ""), str(body.get("project") or ""))})
                         if url.path == "/live/rec/stop":
-                            side = body.get("sidecar") or {}
-                            side.setdefault("project", str(app.pdir))
+                            side = body.get("sidecar") or {}  # the server stamps the take's project (stamp_sidecar)
                             return self._json({"ok": True, **app.recorder.stop(qs.get("id", ""), side)})
                         if url.path == "/live/session":
                             return self._json({"ok": True, **app.recorder.save_session(body.get("session"))})

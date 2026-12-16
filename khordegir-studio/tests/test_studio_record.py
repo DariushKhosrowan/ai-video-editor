@@ -517,7 +517,7 @@ def test_timeline_part_peaks_and_seekable(tmp_path):
     assert max(pk[20:80]) > 20 and max(pk[120:180]) < 3 and max(pk[220:280]) > 20  # sine = 1/8 full scale
     assert r.timeline_part("s-p1.mp4")["peaks"] == pk  # cached
     seek = r.seekable("s-p1.mp4")
-    assert seek.is_file() and seek.parent.name == ".timeline"
+    assert seek.is_file() and seek.parent.parent.name == ".timeline"  # recordings/.timeline/<projectId>/
     with pytest.raises(FileNotFoundError):
         r.timeline_part("../../secret.mp4")
 

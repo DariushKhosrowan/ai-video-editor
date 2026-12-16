@@ -286,6 +286,10 @@
       <label class="radio"><input type="radio" name="exSource" value="last" id="exSrcLast" title="The take you recorded last in this project"> <span>Last take <i class="why" id="exSrcLastWhy"></i></span></label>
       <label class="radio"><input type="radio" name="exSource" value="pick" id="exSrcPick" title="Any take or flagged session recorded for this project"> <span>A recording: <select id="exRec" aria-label="Recording"></select> <i class="why" id="exSrcPickWhy"></i></span></label>
       <label class="radio needs-flags"><input type="radio" name="exSource" value="session" id="exSrcSession" title="Every part of the flagged session, each cut at the flag the next part was recorded from"> <span>Whole session — parts stitched at their flags <i class="why" id="exSrcSessionWhy"></i></span></label>
+      <!-- which project the take belongs to (its own sidecar), and whether its recorded picture shows that project -->
+      <div class="ex-prov" id="exProv" aria-live="polite"><span class="ex-prov-name" id="exProvName"></span> <span class="ex-badge" id="exProvBadge" hidden></span>
+        <p class="hint ex-prov-msg" id="exProvMsg" hidden></p>
+        <p class="ex-row" id="exProvFixRow" hidden><button type="button" class="btn primary" id="exProvFix">Re-render slides from this project</button></p></div>
     </fieldset>
     <fieldset class="ex-sec" id="exSecVideo"><legend>Video</legend>
       <label class="radio"><input type="radio" name="exVideo" value="recorded" id="exVidRecorded" title="The picture exactly as captured, scaled to 1920×1080 at 30 fps"> <span>Slides as recorded</span></label>

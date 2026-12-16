@@ -55,6 +55,21 @@
   const desk = window.khordegirDesktop || null;
   let deskCaps = null;
   const nativeRec = () => !!(desk && deskCaps && deskCaps.ok) && prefs.source !== "window";
+  // which project the stage that is being recorded really shows (the take's picture): the Studio's own stage frame
+  // (tab capture) exposes it like every stage page; the desktop recorder confirms its off-screen stage's (api >= 2)
+  const samePath = (a, b) => !!a && !!b && String(a).replace(/[\\/]+$/, "") === String(b).replace(/[\\/]+$/, "");
+  const baseName = (p) => String(p || "").split(/[\\/]/).filter(Boolean).pop() || "";
+  function stageFrameProject() {
+    try { const w = $("stageFrame").contentWindow; return String((w && w.liveStage && w.liveStage.project) || ""); } catch (_) { return ""; }
+  }
+  async function waitStageProject(ms) { // the stage frame loads its beats right after the page: give it a moment
+    const until = performance.now() + ms;
+    for (;;) {
+      const p = stageFrameProject();
+      if (p || performance.now() >= until) return p;
+      await new Promise((r) => setTimeout(r, 100));
+    }
+  }
 
   function load(from) {
     let p = from;
@@ -444,9 +459,21 @@
       setStatus("Recording cancelled"); return;
     }
     window.studio.phase = "compose";
+    const nat = nativeRec();
+    // the picture must be THIS project's slides: the stage frame recorded by tab capture names its project
+    let stageProject = "";
+    if (!nat && src === "tab") {
+      stageProject = await waitStageProject(8000);
+      if (!samePath(stageProject, meta.project)) {
+        if (!prefs.keepLive) releaseDevices(true);
+        window.studio.retakeChain = false;
+        setStatus(stageProject ? `Not recording: the stage shows "${baseName(stageProject)}", not "${meta.name || baseName(meta.project)}" — reload the Studio`
+          : "Not recording: the stage has not loaded this project's slides yet — wait a moment (or reload the Studio) and press R again", true);
+        return;
+      }
+    }
     // compose
     let stream;
-    const nat = nativeRec();
     const hasVideo = src !== "voice" || !!cam || (nat && !!prefs.cam);
     let canvas = null, drawTimer = 0, direct = false;
     const [QW, QH, QF] = quality();
@@ -512,8 +539,9 @@
     try {
       const sname = from ? session.name : stampName();
       const part = from ? (session.counter || session.segments.length) + 1 : 1;
-      const r = await fetch("/live/rec/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ext: extFor(mime), name: `${sname}-p${part}`, folder: prefs.folder }) });
+      const r = await fetch("/live/rec/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ext: extFor(mime), name: `${sname}-p${part}`, folder: prefs.folder, project: meta.project || "" }) });
       const j = await r.json(); if (j.ok) take = j;
+      else if (j.error) take = { refused: j.error };
       if (take && prefs.flags) {
         if (from) cutAtFlag(from);
         else session = { name: sname, counter: 0, segments: [], flags: [], started: new Date().toISOString() };
@@ -521,12 +549,17 @@
         session.segments.push({ name: take.name, duration: null, keep: null });
       }
     } catch (_) { take = null; }
+    if (take && take.refused) { // the server has another project open: recording now would mix two projects
+      clearInterval(drawTimer); if (!prefs.keepLive) releaseDevices(true); window.studio.retakeChain = false;
+      setStatus("Not recording: " + take.refused, true);
+      return;
+    }
     if (!take && from) setStatus("Studio server not reachable — this take is saved on its own, not continued from the flag", true);
     const local = [];
     let chain = Promise.resolve(), uploadFailed = !take, bytes = 0;
     const t0 = { at: performance.now(), pausedAt: 0, paused: 0 };
     rec = {
-      mr, mime: mr.mimeType || mime, take, events: [], pauses: [], src, from: take ? from : null, seg: take && session && prefs.flags ? session.segments.length - 1 : null,
+      mr, mime: mr.mimeType || mime, take, events: [], pauses: [], src, stageProject, stageProjectEnd: "", from: take ? from : null, seg: take && session && prefs.flags ? session.segments.length - 1 : null,
       clock() { const now = t0.pausedAt || performance.now(); return Math.max(0, (now - t0.at - t0.paused) / 1000); },
       mark(s) { this.events.push({ t: +this.clock().toFixed(3), beat: s.beat, blank: !!s.blank }); },
       stopAll() { clearInterval(drawTimer); if (!prefs.keepLive) releaseDevices(true); },
@@ -560,7 +593,13 @@
         if (session && rec.seg != null) session.flags.forEach((f) => { if (f.seg === rec.seg) f.t = +Math.max(0, f.t - gap).toFixed(3); });
         duration = +rec.mr.fileDuration.toFixed(3);
       }
-      const sidecar = { version: 1, project: meta.project, title: meta.title, started: new Date(Date.now() - duration * 1000).toISOString(),
+      if (!nat && src === "tab") rec.stageProjectEnd = stageFrameProject();
+      const sidecar = { version: 2, project: meta.project, projectId: meta.projectId || "", title: meta.title,
+        // the project the recorded stage really showed (start / end of the take); "" = not confirmed (window capture,
+        // voice only) — an as-recorded export of an unconfirmed take checks its frames first
+        stageProject: rec.stageProject || "", stageProjectEnd: rec.stageProjectEnd || "", stageVerified: !!rec.stageProject,
+        ...(rec.aborted ? { aborted: rec.aborted } : {}),
+        started: new Date(Date.now() - duration * 1000).toISOString(),
         mime: rec.mime, source: src, capture: window.studio.captureSize, webcam: !!cam, width: hasVideo ? QW : 0, height: hasVideo ? QH : 0, fps: QF,
         encoder: enc.label + (enc.hw ? " (hardware)" : enc.hw === false ? " (software)" : ""), direct, health: rec.health.stop(),
         total: meta.total, duration, events: rec.events, pauses: rec.pauses,
@@ -579,6 +618,8 @@
         if (!prefs.flags) setStatus(`Saved ${result.file} (${(result.bytes / 1e6).toFixed(1)} MB) + beat sidecar — Export → Finish last take → MP4`);
         else if (session && session.segments.length > 1) setStatus(`Saved part ${session.segments.length} of the session (${(result.bytes / 1e6).toFixed(1)} MB) — A flags the end as good · R retakes from the last ⚑ · Export → Finish session → MP4`);
         else setStatus(`Saved ${result.file} (${(result.bytes / 1e6).toFixed(1)} MB) + beat sidecar — A flags it as good up to the end · Export → Finish last take → MP4`);
+        if (result.picture && result.picture.verdict === "mismatch")
+          setStatus(`⚠ This take's picture is NOT this project's slides (${result.picture.otherName || result.picture.detail || "another project"}) — Export re-renders the slides from ${meta.name || "this project"}`, true);
       }
       if (rec.seg != null && session && session.segments[rec.seg]) {
         const sg = session.segments[rec.seg];
@@ -623,11 +664,23 @@
           const r = await desk.recorder.start({ file: take.file, project: meta.project || "", video: o.hasVideo, stage: o.stage, micLabel: at ? at.label : "",
             cam: !!prefs.cam, camLabel, camPos: prefs.camPos, camSize: prefs.camSize, mbps: prefs.mbps });
           if (!r || !r.ok) throw new Error((r && r.error) || "native recorder failed");
+          if (o.stage) {
+            // the take's picture is the off-screen stage: it must confirm it shows THIS project. An app left running across an
+            // update has an older recorder that confirms nothing (and kept the first project's stage) — refuse, never guess.
+            const sp = String(r.stageProject || "");
+            if (!sp || !samePath(sp, meta.project)) {
+              await desk.recorder.stop().catch(() => {});
+              throw new Error(!sp ? "this Khordegir Studio app is older than its Studio page — its recording stage does not confirm which project it shows (it can record another project's slides). Quit the app completely and open it again; nothing usable was recorded"
+                : `the recording stage shows "${baseName(sp)}", not "${meta.name || baseName(meta.project)}" — nothing usable was recorded; reopen the project`);
+            }
+            if (rec) rec.stageProject = sp;
+          }
           if (a.onstarted) a.onstarted();
           if (a.state === "inactive") return;
           setStatus(`Recording ${o.stage ? "the stage 1920×1080" : o.hasVideo ? "the camera" : "your voice"} · ${r.encoder || deskCaps.encoder}${r.mic ? " · mic: " + r.mic : ""}${r.micMatched === false ? " (system default)" : ""}`);
         })().catch((e) => {
           a.state = "inactive";
+          if (rec) rec.aborted = e.message; // the sidecar says so: such a take is never exported as recorded
           setStatus("Native recorder: " + e.message, true);
           if (a.onstop) a.onstop();
         });
@@ -639,6 +692,7 @@
         a.state = "inactive";
         desk.recorder.stop().then((r) => {
           if (r && r.ok && r.duration) a.fileDuration = r.duration;
+          if (r && rec && o.stage) rec.stageProjectEnd = String(r.stageProjectEnd || "");
           if (r && !r.ok) setStatus("Native recorder: " + r.error, true);
           else if (r && r.dropped > 30) console.warn("native recorder dropped frames:", r.dropped);
         }).catch((e) => setStatus("Native recorder: " + e.message, true)).finally(() => { if (a.onstop) a.onstop(); });
@@ -1201,9 +1255,56 @@
     $("exVidCrispWhy").textContent = beatsOk || !rname ? "" : "— this take has no beat timings (.beats.json)";
     if (!beatsOk && $("exVidCrisp").checked) $("exVidRecorded").checked = true;
     exVoiceRefresh();
-    $("exGo").disabled = !rname || !!ex.job || !!rec;
-    $("exGo").title = rec ? "Stop the recording first" : !rname ? "Record a take first" : ex.job ? "An export is running" : "";
-    $("exGoWhy").textContent = rec ? "Stop the recording first" : !rname ? "Nothing to export yet — record a take (R)" : ex.job ? "Exporting…" : "";
+    exProvRefresh(rname);
+    const crispOn = $("exVidCrisp").checked && !$("exVidCrisp").disabled;
+    const pv = ex.prov && ex.prov.recording === rname ? ex.prov : null;
+    const blocked = pv && (pv.conflict || (!crispOn && pv.picture && pv.picture.verdict === "mismatch"));
+    $("exGo").disabled = !rname || !!ex.job || !!rec || !!blocked;
+    $("exGo").title = rec ? "Stop the recording first" : !rname ? "Record a take first" : ex.job ? "An export is running" : blocked ? "This take's recorded picture is another project's slides" : "";
+    $("exGoWhy").textContent = rec ? "Stop the recording first" : !rname ? "Nothing to export yet — record a take (R)" : ex.job ? "Exporting…"
+      : blocked ? (pv.conflict ? pv.error : "The recorded picture shows another project — re-render the slides from this project") : "";
+  }
+  // ---- provenance: the take's own project (from its sidecar) + whether its recorded picture is that project's slides
+  ex.prov = null; ex.provFor = ""; ex.provDeep = "";
+  function exProvShow() {
+    const pv = ex.prov, rname = exRecording();
+    const nameEl = $("exProvName"), badge = $("exProvBadge"), msg = $("exProvMsg"), fixRow = $("exProvFixRow");
+    badge.hidden = true; msg.hidden = true; fixRow.hidden = true; badge.className = "ex-badge";
+    if (!rname) { nameEl.textContent = ""; return; }
+    if (!pv || pv.recording !== rname) { nameEl.textContent = "Project: …"; return; }
+    if (pv.ok === false && !pv.projectTitle) { nameEl.textContent = "Project: unknown"; badge.hidden = false; badge.classList.add("bad"); badge.textContent = "⚠ no project recorded"; msg.hidden = false; msg.textContent = pv.error || ""; return; }
+    nameEl.innerHTML = `Project: <b>${esc(pv.projectTitle || pv.projectName || "")}</b> <span class="hint">(${esc(pv.projectName || "")})</span>`;
+    const v = (pv.picture && pv.picture.verdict) || "";
+    const crispOn = $("exVidCrisp").checked && !$("exVidCrisp").disabled;
+    const show = (cls, text) => { badge.hidden = false; if (cls) badge.classList.add(cls); badge.textContent = text; };
+    if (pv.conflict) { show("bad", "⚠ another project"); msg.hidden = false; msg.textContent = pv.error || ""; return; }
+    if (v === "mismatch") {
+      show("bad", "⚠ picture from " + (pv.picture.otherName || "another project"));
+      msg.hidden = false; msg.textContent = pv.message || pv.picture.detail || "";
+      if (!crispOn && exHasBeats(rname)) { fixRow.hidden = false; $("exProvFix").textContent = `Re-render slides from ${pv.projectName}`; }
+    } else if (v === "ok") show("", pv.picture.by === "stage" ? "✓ stage confirmed" : "✓ picture matches");
+    else if (v === "voice") show("", "voice take — slides rendered");
+    else if (v === "legacy") show("warn", ex.provDeep === rname ? "checking the picture…" : "older take — picture not confirmed");
+    else if (v === "unverified") show("warn", "picture not confirmed");
+  }
+  async function exProvRefresh(rname, force) {
+    if (!rname) { ex.prov = null; exProvShow(); return; }
+    if (!force && ex.provFor === rname) { exProvShow(); return; }
+    ex.provFor = rname;
+    let pv = null;
+    try { pv = await (await fetch("/live/provenance?recording=" + encodeURIComponent(rname))).json(); } catch (_) { pv = null; }
+    if (ex.provFor !== rname) return;
+    ex.prov = pv && (pv.recording || pv.ok === false) ? Object.assign({ recording: rname }, pv) : null;
+    exProvShow(); exAvailability();
+    // an older take (no stage confirmation): check its frames against this and the other projects' slides, once (cached)
+    if (ex.prov && ex.prov.picture && ex.prov.picture.verdict === "legacy" && ex.provDeep !== rname) {
+      ex.provDeep = rname; exProvShow();
+      try { pv = await (await fetch("/live/provenance?deep=1&recording=" + encodeURIComponent(rname))).json(); } catch (_) { pv = null; }
+      if (ex.provFor !== rname) return;
+      ex.provDeep = "";
+      if (pv && pv.recording) ex.prov = Object.assign({ recording: rname }, pv);
+      exProvShow(); exAvailability();
+    }
   }
   function exFill() {
     const p = prefs;
@@ -1267,7 +1368,7 @@
     document.querySelectorAll("input[name=exSource]").forEach((i) => { i.checked = false; });
     if (want && (snapshot.exportSource === "pick" || want !== exLastTake())) $("exSrcPick").checked = true;
     else if (prefs.exportSource === "pick" && takes.length) $("exSrcPick").checked = true;
-    ex.nameTouched = false; $("exName").value = "";
+    ex.nameTouched = false; $("exName").value = ""; ex.provFor = "";
     if (!ex.job) { $("exProgress").hidden = true; }
     exFill(); exAvailability(); exShow();
     $("dlgExport").showModal();
@@ -1279,7 +1380,9 @@
   $("dlgExport").addEventListener("close", () => { exStopPreview(); flushSave(); remember({ dialog: "" }); });
   document.querySelectorAll("input[name=exSource]").forEach((i) => i.addEventListener("change", () => { prefs.exportSource = i.value === "session" ? "auto" : i.value; saveSoon(); exAvailability(); exShow(); }));
   $("exRec").onchange = () => { $("exSrcPick").checked = true; prefs.exportSource = "pick"; saveSoon(); remember({ recording: $("exRec").value, exportSource: "pick" }); exAvailability(); exShow(); };
-  ["exVidRecorded", "exVidCrisp"].forEach((id) => $(id).addEventListener("change", () => exSet({ exportVideo: $("exVidCrisp").checked ? "crisp" : "recorded" }, true)));
+  ["exVidRecorded", "exVidCrisp"].forEach((id) => $(id).addEventListener("change", () => { exSet({ exportVideo: $("exVidCrisp").checked ? "crisp" : "recorded" }, true); exAvailability(); }));
+  // one click: re-render the slides from the take's own project (voice + beat timings kept) and export
+  $("exProvFix").onclick = () => { $("exVidCrisp").checked = true; exSet({ exportVideo: "crisp" }, true); exAvailability(); if (!$("exGo").disabled) $("exGo").click(); };
   $("exQuality").onchange = () => exSet({ exportQuality: $("exQuality").value }, true);
   $("exVoice").onchange = () => exSet({ voice: $("exVoice").checked });
   $("exVoicePreset").onchange = () => exSet({ voicePreset: $("exVoicePreset").value });
@@ -1670,7 +1773,9 @@
           const o = $("pSource") && $("pSource").querySelector('option[value="tab"]'); if (o) o.textContent = lbl;
           const rd = document.querySelector('input[name=msrc][value="tab"]');
           if (rd && rd.parentElement) rd.parentElement.lastChild.textContent = " Source: the stage (native recorder)";
-          if (!(session && session.flags.length)) setStatus(`Desktop app · ${deskCaps.gpuName || "GPU"} · stage recorder ${deskCaps.encoder}${deskCaps.gpu ? " (GPU)" : " (CPU)"} · mic recorded raw — R to record`);
+          if (deskCaps.codeStale) setStatus("Khordegir Studio was updated while the app was running — quit the app completely and open it again so the recorder uses the new code", true);
+          else if (!(deskCaps.api >= 2)) setStatus("This Khordegir Studio app is older than its Studio page (it was left running across an update): its recording stage cannot confirm the project and may record another project's slides — quit the app completely and open it again before recording", true);
+          else if (!(session && session.flags.length)) setStatus(`Desktop app · ${deskCaps.gpuName || "GPU"} · stage recorder ${deskCaps.encoder}${deskCaps.gpu ? " (GPU)" : " (CPU)"} · mic recorded raw — R to record`);
         } else setStatus("Desktop app: native recorder unavailable (" + deskCaps.error + ") — using the browser recorder", "warn");
       } catch (e) { deskCaps = null; }
     }

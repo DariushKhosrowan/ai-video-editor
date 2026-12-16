@@ -12,6 +12,11 @@ const { buildRecordArgs, buildFinalizeArgs, concatList, encoderProbeArgs, ENCODE
 const devices = require("./devices");
 
 const FPS = 30;
+// Version of the recorder <-> Studio page contract. 2: start() confirms the project the off-screen stage really shows
+// (stageProject) and stop() reports it again (stageProjectEnd); the Studio page refuses to record without it, so an app
+// that was left running across an update (its old main process kept a stale stage) can never bake another project's
+// slides into a take again.
+const RECORDER_API = 2;
 
 function probeEncoder(ffmpeg, encoder) {
   return new Promise((resolve) => {
@@ -42,7 +47,7 @@ class NativeRecorder {
 
   async capabilities() {
     if (this.caps) return this.caps;
-    const caps = { ok: false, encoder: "", gpu: false, ffmpeg: this.ffmpeg, error: "" };
+    const caps = { ok: false, encoder: "", gpu: false, ffmpeg: this.ffmpeg, error: "", api: RECORDER_API };
     const okFf = await new Promise((r) => execFile(this.ffmpeg, ["-hide_banner", "-version"], { timeout: 5000 }, (e) => r(!e)));
     if (!okFf) { caps.error = "ffmpeg not found — sudo apt install ffmpeg"; this.caps = caps; return caps; }
     const order = this.forceEncoder ? [this.forceEncoder] : ENCODERS;
@@ -109,17 +114,21 @@ class NativeRecorder {
     }
   }
 
-  /** Before a take: the stage must show `project`'s slides — reload it otherwise. */
+  /** Before a take: the stage must show `project`'s slides — reload it otherwise. Returns the project the stage
+   *  confirmed; refuses (nothing is recorded) when it shows another project or cannot say which one it shows. */
   async ensureStage(baseUrl, project) {
+    if (!project) throw new Error("the Studio page did not say which project it records — reload the Studio");
     if (baseUrl) await this.warmStage(baseUrl, project);
-    if (!project || !this.stageWin) return;
+    if (!this.stageWin) throw new Error("stage window unavailable");
     const have = await this.stageProject();
-    if (have && samePath(have, project)) return;
+    if (have && samePath(have, project)) return have;
     this.log(`stage showed ${have || "an unknown project"}, not ${project} — reloading it`);
     this.disposeStage();
     await this.warmStage(baseUrl, project);
     const now = await this.stageProject();
-    if (now && !samePath(now, project)) throw new Error(`the recording stage shows ${now}, not ${project} — restart the Studio`);
+    if (!now) throw new Error(`the recording stage did not report which project it shows (expected ${project}) — restart the Studio`);
+    if (!samePath(now, project)) throw new Error(`the recording stage shows ${now}, not ${project} — restart the Studio`);
+    return now;
   }
 
   async _waitFirstFrame() {
@@ -145,14 +154,20 @@ class NativeRecorder {
     fs.mkdirSync(partsDir, { recursive: true });
     this.job = { opts: Object.assign({}, opts, { mic, camDevice }), parts: [], partsDir, seg: null, state: "starting", dropped: 0, written: 0 };
     try {
+      let stageProject = "";
       if (opts.stage) {
-        await this.ensureStage(opts.baseUrl, opts.project || "");
+        stageProject = await this.ensureStage(opts.baseUrl, opts.project || "");
         if (!this.stageWin) throw new Error("stage window unavailable");
         await this._waitFirstFrame();
+        // once more right before the first frame is written: the frames recorded are this project's slides
+        const now = await this.stageProject(0);
+        if (!now || !samePath(now, opts.project)) throw new Error(`the recording stage switched to ${now || "an unknown project"} — nothing was recorded`);
+        this.job.stageProject = stageProject = now;
       }
       await this._startSegment();
       this.job.state = "recording";
-      return { ok: true, encoder: caps.encoder, mic: mic.description, micMatched: mic.matched, cam: camDevice || "", frame: this.frameSize };
+      return { ok: true, api: RECORDER_API, encoder: caps.encoder, mic: mic.description, micMatched: mic.matched, cam: camDevice || "", frame: this.frameSize,
+        stageProject };
     } catch (e) {
       await this._abort();
       throw e;
@@ -248,6 +263,8 @@ class NativeRecorder {
     const j = this.job;
     if (!j) return { ok: false, error: "not recording" };
     j.state = "stopping";
+    // what the stage showed at the end of the take (a project switched mid-take shows up here)
+    const stageProjectEnd = j.opts.stage ? await this.stageProject(0).catch(() => "") : "";
     await this._endSegment();
     if (this.stageWin && !this.stageWin.isDestroyed()) this.stageWin.webContents.stopPainting();
     this.job = null; this.latest = null; this.latestImage = null; this.dirty = false; this.frameSize = null;
@@ -266,7 +283,7 @@ class NativeRecorder {
     const duration = await new Promise((resolve) => execFile(ffprobe, ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", j.opts.file], { timeout: 20000 },
       (err, out) => resolve(err ? null : Number(String(out).trim()) || null)));
     this.log(`take saved ${j.opts.file} (${bytes} bytes, frames ${j.written}, dropped ${j.dropped}, paints ${j.paints || 0})`);
-    return { ok: true, file: j.opts.file, bytes, duration, frames: j.written, dropped: j.dropped };
+    return { ok: true, file: j.opts.file, bytes, duration, frames: j.written, dropped: j.dropped, stageProject: j.stageProject || "", stageProjectEnd };
   }
 
   async _abort() {
@@ -281,4 +298,4 @@ class NativeRecorder {
   }
 }
 
-module.exports = { stageUrlFor, samePath, NativeRecorder };
+module.exports = { stageUrlFor, samePath, NativeRecorder, RECORDER_API };

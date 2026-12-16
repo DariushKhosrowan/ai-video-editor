@@ -213,8 +213,9 @@ def test_shared_recordings_folder_shows_only_the_current_project(tmp_path):
     names = {r["name"] for r in app.recordings()}
     assert {"a-1.mp4", "sa.session.json"} <= names and not {"b-1.mp4", "sb.session.json"} & names
     tl = app.recorder.timeline_part("a-1.mp4")
+    from khordegir.provenance import project_id  # the cache is namespaced by project in a shared folder
     assert tl["project"] == str(a.resolve()) and [e["beat"] for e in tl["events"]] == [3, 4]
-    assert str(shared / "a-1.mp4") in json.loads((shared / ".timeline" / "a-1.mp4.json").read_text())["stamp"]  # path-keyed cache
+    assert str(shared / "a-1.mp4") in json.loads((shared / ".timeline" / project_id(a) / "a-1.mp4.json").read_text())["stamp"]  # path-keyed cache
     with pytest.raises(FileNotFoundError, match="another project"):
         app.recorder.timeline_part("b-1.mp4")
     with pytest.raises(ValueError, match="another project"):
