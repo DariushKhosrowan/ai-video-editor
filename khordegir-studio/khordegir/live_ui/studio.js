@@ -16,7 +16,10 @@
    15-second before/after preview with players + spectrograms.
    Background music (Preferences → Music, Record + Export menus): pick a track or a playlist before recording (bundled CC BY
    library + your own files in <project>/music/), preview it, set level / ducking / fades; Finish → MP4 lays it under the
-   voice (khordegir finish --music …), or add it to any take afterwards (khordegir music <video>). */
+   voice (khordegir finish --music …), or add it to any take afterwards (khordegir music <video>).
+   Export… (Export menu, Ctrl/Cmd+Shift+E): every export option on one page — source (last take / any recording / the
+   flagged session), video (as recorded or crisp, quality), voice, music (track picker sorted by neutral score + preview),
+   logo, extras, output name/folder — run as ONE server job (POST /live/export). It edits the same prefs as Preferences. */
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
@@ -28,12 +31,15 @@
     countdown: 3, mbps: 0, prefix: "take", folder: "", sfx: false, flags: true,
     keepLive: true, autoFlag: false, retakeCountdown: 2, preroll: 0, levelWarn: true,
     quality: "1080p30", encoder: "auto", direct: true, perfWarn: true, perfV: 1, labels: false,
-    logo: true, logoFile: "", logoOpacity: 0.35, logoSize: 12, logoMargin: 2.5,
+    logo: true, logoFile: "", logoOpacity: 0.35, logoSize: 12, logoMargin: 2.5, logoPos: "br",
     voice: false, voicePreset: "podcast", voiceStrength: "auto", voiceLufs: -16,
     voiceTruePeak: -1, voiceDenoise: "auto", voiceAiMix: "auto", voiceDereverb: "auto", voiceHighpass: "auto", voiceWarmth: 0, voicePresence: 0,
     voiceAir: 0, voiceDeess: "auto", voiceCompress: "auto", voiceBreath: "auto", voicePlosive: "auto", voiceHum: "auto", voiceRepair: "auto", voiceLevel: "auto", voiceTube: "auto",
     music: false, musicTracks: "dark-secret", musicLevel: -14, musicDuck: 9, musicFadeIn: 1.5, musicFadeOut: 4,
+    exportSource: "auto", exportVideo: "recorded", exportQuality: "high", exportExtras: "", exportOpen: false,
   };
+  // the keys Export… shows; "Reset to recommended" / "Save as my default" act on exactly these
+  const EXPORT_KEYS = Object.keys(DEFAULTS).filter((k) => /^(logo(?!Bust)|voice|music|export)/.test(k));
   const LS = "khordegir_studio_prefs";
   let prefs = load();
   let beats = [], meta = {}, state = null, live = null, skew = 0, startedAt = Date.now() / 1000;
@@ -50,11 +56,20 @@
     if (!p.perfV && p.mbps === 12) p.mbps = 0; // the old fixed 12 Mbps default → Auto (sized to the quality)
     return Object.assign({}, DEFAULTS, p, { keys: Object.assign({}, DEFAULTS.keys, p.keys || {}), perfV: 1 });
   }
+  let saving = Promise.resolve(), saveTimer = 0;
   function save(sync = true) {
+    clearTimeout(saveTimer); saveTimer = 0;
     try { localStorage.setItem(LS, JSON.stringify(prefs)); } catch (_) {}
-    if (sync) fetch("/live/prefs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(prefs) }).catch(() => {});
+    if (sync) {
+      const body = JSON.stringify(prefs);
+      // chained: writes reach the server in order; tools (Finish, Export…) wait for the last one
+      saving = saving.then(() => fetch("/live/prefs", { method: "POST", headers: { "Content-Type": "application/json" }, body })).catch(() => {});
+    }
     applyPrefs();
   }
+  // many small changes (sliders): one write a moment after the last one
+  function saveSoon() { try { localStorage.setItem(LS, JSON.stringify(prefs)); } catch (_) {} clearTimeout(saveTimer); saveTimer = setTimeout(() => save(), 400); }
+  function flushSave() { if (saveTimer) save(); return saving; }
   const keyList = (s) => String(s || "").split(",").map((k) => (k.trim() === "Space" || k === " " ? " " : k.trim())).filter((k, i, a) => k || (a.length === 1 && false));
   const keyIs = (ev, name) => keyList(prefs.keys[name]).includes(ev.key);
 
@@ -110,7 +125,9 @@
     if (img.hidden) return;
     const bw = box.offsetWidth, bh = box.offsetHeight, w = Math.round(bw * L.logoSize / 100), m = Math.round(bw * L.logoMargin / 100);
     const h = img.naturalWidth ? Math.round(w * img.naturalHeight / img.naturalWidth) : w;
-    Object.assign(img.style, { width: w + "px", left: (box.offsetLeft + bw - w - m) + "px", top: (box.offsetTop + bh - h - m) + "px", opacity: String(L.logoOpacity) });
+    const pos = /^(br|bl|tr|tl)$/.test(L.logoPos || "") ? L.logoPos : "br";
+    Object.assign(img.style, { width: w + "px", opacity: String(L.logoOpacity),
+      left: (box.offsetLeft + (pos[1] === "l" ? m : bw - w - m)) + "px", top: (box.offsetTop + (pos[0] === "t" ? m : bh - h - m)) + "px" });
   }
 
   // ---------------------------------------------------------------- prompter
@@ -766,8 +783,8 @@
     $("pSource").value = p.source; $("pClean").checked = p.clean; $("pCam").checked = p.cam; $("pCamPos").value = p.camPos; $("pCamSize").value = p.camSize;
     $("pCountdown").value = p.countdown; $("pMbps").value = p.mbps || 0;
     $("pQuality").value = p.quality; $("pEncoder").value = p.encoder; $("pDirect").checked = !!p.direct; $("pPerfWarn").checked = !!p.perfWarn; $("perfHint").textContent = ""; $("pPrefix").value = p.prefix; $("pFolder").value = p.folder; $("pSfx").checked = p.sfx;
-    logoDraft = { logo: !!p.logo, logoFile: p.logoFile || "", logoOpacity: p.logoOpacity, logoSize: p.logoSize, logoMargin: p.logoMargin };
-    $("pLogo").checked = !!p.logo; $("pLogoOpacity").value = p.logoOpacity; $("pLogoSize").value = p.logoSize; $("pLogoMargin").value = p.logoMargin;
+    logoDraft = { logo: !!p.logo, logoFile: p.logoFile || "", logoOpacity: p.logoOpacity, logoSize: p.logoSize, logoMargin: p.logoMargin, logoPos: p.logoPos || "br" };
+    $("pLogoPos").value = p.logoPos || "br"; $("pLogo").checked = !!p.logo; $("pLogoOpacity").value = p.logoOpacity; $("pLogoSize").value = p.logoSize; $("pLogoMargin").value = p.logoMargin;
     logoInputs();
     $("pVoice").checked = !!p.voice; $("pVoicePreset").value = p.voicePreset || "podcast";
     $("pVoiceLufs").value = String(p.voiceLufs || -16); if (!$("pVoiceLufs").value) $("pVoiceLufs").value = "-16";
@@ -785,7 +802,7 @@
   document.querySelectorAll("#dlgPrefs .tabs button").forEach((b) => { b.onclick = () => showTab(b.dataset.tab); });
   function logoInputs() {
     const d = logoDraft;
-    Object.assign(d, { logo: $("pLogo").checked, logoOpacity: +$("pLogoOpacity").value, logoSize: +$("pLogoSize").value, logoMargin: +$("pLogoMargin").value });
+    Object.assign(d, { logo: $("pLogo").checked, logoOpacity: +$("pLogoOpacity").value, logoSize: +$("pLogoSize").value, logoMargin: +$("pLogoMargin").value, logoPos: $("pLogoPos").value || "br" });
     $("pLogoOpacityVal").textContent = Math.round(d.logoOpacity * 100) + "%";
     $("pLogoSizeVal").textContent = d.logoSize + "%";
     $("pLogoMarginVal").textContent = d.logoMargin + "%";
@@ -794,7 +811,7 @@
     $("pLogoImg").style.opacity = d.logo ? "" : ".35";
     placeLogo();
   }
-  ["pLogo", "pLogoOpacity", "pLogoSize", "pLogoMargin"].forEach((id) => { $(id).addEventListener("input", logoInputs); });
+  ["pLogo", "pLogoOpacity", "pLogoSize", "pLogoMargin", "pLogoPos"].forEach((id) => { $(id).addEventListener("input", logoInputs); });
   $("pLogoDefault").onclick = () => { logoDraft.logoFile = ""; logoInputs(); };
   $("pLogoUpload").onchange = async () => {
     const f = $("pLogoUpload").files[0]; if (!f) return;
@@ -884,14 +901,36 @@
   const musicTitle = (id) => { const t = musicTracks.find((x) => x.id === id); return t ? t.title : id.replace(/^project:/, ""); };
   async function musicLoad() {
     try { musicTracks = (await (await fetch("/live/music")).json()).tracks || []; } catch (_) { musicTracks = []; }
-    $("pMusicPick").innerHTML = musicTracks.map((t) => `<option value="${esc(t.id)}">${esc(t.title)}${t.mood ? " — " + esc(t.mood) : ""}${t.use ? " (" + esc(t.use) + ")" : ""}${t.source === "project" ? " · your file" : ""}</option>`).join("");
+    $("pMusicPick").innerHTML = musicOptions(musicDraft);
+  }
+  // <option>s for a track picker: quietest-under-speech first (neutral score), then the mood tracks, then your files.
+  // A saved id that is not in the library (a deleted file …) still gets an option, so showing the picker never
+  // silently swaps the saved choice for the first track.
+  function musicOptions(keep) {
+    const opt = (t) => `<option value="${esc(t.id)}">${Number.isFinite(t.neutral) ? "◎ " + Math.round(t.neutral) + " · " : ""}${esc(t.title)}${t.mood ? " — " + esc(t.mood) : ""}${t.use && !Number.isFinite(t.neutral) ? " (" + esc(t.use) + ")" : ""}${t.source === "project" ? " · your file" : ""}</option>`;
+    const neutral = musicTracks.filter((t) => Number.isFinite(t.neutral) && t.source !== "project").sort((a, b) => b.neutral - a.neutral);
+    const mood = musicTracks.filter((t) => !Number.isFinite(t.neutral) && t.source !== "project");
+    const own = musicTracks.filter((t) => t.source === "project");
+    const missing = (keep || []).filter((id, i, a) => a.indexOf(id) === i && !musicTracks.some((t) => t.id === id));
+    return (missing.length ? `<optgroup label="Saved choice (not found now)">${missing.map((id) => `<option value="${esc(id)}">${esc(id)} (missing)</option>`).join("")}</optgroup>` : "")
+      + (neutral.length ? `<optgroup label="Quiet beds — sorted by neutral score (sits best under speech)">${neutral.map(opt).join("")}</optgroup>` : "")
+      + (mood.length ? `<optgroup label="Mood tracks">${mood.map(opt).join("")}</optgroup>` : "")
+      + (own.length ? `<optgroup label="Your own files (project music/)">${own.map(opt).join("")}</optgroup>` : "");
+  }
+  const musicPlaylist = (p) => String((p || prefs).musicTracks || "").split(",").map((x) => x.trim()).filter(Boolean);
+  // The music choice is saved the moment it changes (it used to wait for Preferences → Save, and picking a track in
+  // the list never reached the playlist at all — so Save wrote the old playlist back, the default "dark-secret").
+  function commitMusic(tracks, why) {
+    prefs.musicTracks = tracks.length ? tracks.join(",") : DEFAULTS.musicTracks;
+    save();
+    if (why) setStatus("Music saved: " + tracks.map(musicTitle).join(" → ") + (prefs.music ? "" : " (switch Background music on to use it)"));
   }
   function musicShow() {
-    $("pMusicList").textContent = musicDraft.length ? musicDraft.map(musicTitle).join(" → ") : "(none — pick a track)";
+    $("pMusicList").textContent = musicDraft.length ? musicDraft.map(musicTitle).join(" → ") : "(empty — the selected track is used)";
     $("pMusicLevelVal").textContent = $("pMusicLevel").value + " dB";
     $("pMusicDuckVal").textContent = +$("pMusicDuck").value ? "−" + $("pMusicDuck").value + " dB while you speak" : "off";
     const t = musicTracks.find((x) => x.id === $("pMusicPick").value);
-    $("pMusicInfo").textContent = t ? [t.artist && "by " + t.artist, t.license, t.use && "best for: " + t.use].filter(Boolean).join(" · ") : "";
+    $("pMusicInfo").textContent = t ? [t.artist && "by " + t.artist, t.license, t.use && "best for: " + t.use, Number.isFinite(t.neutral) && "neutral score " + Math.round(t.neutral) + "/100"].filter(Boolean).join(" · ") : "";
     const src = t ? "/live/music/file?id=" + encodeURIComponent(t.id) : "";
     if (src && $("pMusicPlayer").dataset.id !== t.id) { $("pMusicPlayer").src = src; $("pMusicPlayer").dataset.id = t.id; }
   }
@@ -900,25 +939,26 @@
     musicDraft = String(p.musicTracks || "").split(",").map((x) => x.trim()).filter(Boolean);
     $("pMusicLevel").value = p.musicLevel; $("pMusicDuck").value = p.musicDuck; $("pMusicFadeIn").value = p.musicFadeIn; $("pMusicFadeOut").value = p.musicFadeOut;
     await musicLoad();
-    if (musicDraft[0] && musicTracks.some((t) => t.id === musicDraft[0])) $("pMusicPick").value = musicDraft[0];
+    if (musicDraft[0]) $("pMusicPick").value = musicDraft[0];
     musicShow();
   }
   function musicSettings() {
     const n = (id, d) => (Number.isFinite(parseFloat($(id).value)) ? parseFloat($(id).value) : d);
-    return { music: $("pMusic").checked, musicTracks: musicDraft.join(",") || "dark-secret", musicLevel: Math.max(-36, Math.min(-4, n("pMusicLevel", -14))),
+    return { music: $("pMusic").checked, musicTracks: musicDraft.join(",") || $("pMusicPick").value || DEFAULTS.musicTracks, musicLevel: Math.max(-36, Math.min(-4, n("pMusicLevel", -14))),
       musicDuck: Math.max(0, Math.min(18, n("pMusicDuck", 9))), musicFadeIn: Math.max(0, Math.min(20, n("pMusicFadeIn", 1.5))), musicFadeOut: Math.max(0, Math.min(30, n("pMusicFadeOut", 4))) };
   }
   ["pMusicLevel", "pMusicDuck"].forEach((id) => $(id).addEventListener("input", musicShow));
-  $("pMusicPick").onchange = musicShow;
-  $("pMusicAdd").onclick = () => { if ($("pMusicPick").value) musicDraft.push($("pMusicPick").value); $("pMusic").checked = true; musicShow(); };
-  $("pMusicOne").onclick = () => { if ($("pMusicPick").value) musicDraft = [$("pMusicPick").value]; $("pMusic").checked = true; musicShow(); };
+  // picking a track = that track (a playlist of several keeps its order; "+ Add" appends the picked one)
+  $("pMusicPick").onchange = () => { const v = $("pMusicPick").value; if (v && musicDraft.length <= 1) { musicDraft = [v]; commitMusic(musicDraft, true); } musicShow(); };
+  $("pMusicAdd").onclick = () => { if ($("pMusicPick").value) musicDraft.push($("pMusicPick").value); $("pMusic").checked = true; commitMusic(musicDraft, true); musicShow(); };
+  $("pMusicOne").onclick = () => { if ($("pMusicPick").value) musicDraft = [$("pMusicPick").value]; $("pMusic").checked = true; commitMusic(musicDraft, true); musicShow(); };
   $("pMusicClear").onclick = () => { musicDraft = []; musicShow(); };
   $("pMusicUpload").onchange = async () => {
     const f = $("pMusicUpload").files[0]; if (!f) return;
     try {
       const r = await (await fetch("/live/music/upload?name=" + encodeURIComponent(f.name), { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: f })).json();
       if (!r.ok) throw new Error(r.error);
-      await musicLoad(); $("pMusicPick").value = r.id; musicDraft = [r.id]; $("pMusic").checked = true; musicShow();
+      musicDraft = [r.id]; await musicLoad(); $("pMusicPick").value = r.id; $("pMusic").checked = true; commitMusic(musicDraft, true); musicShow();
     } catch (e) { setStatus("Music: " + e.message, true); }
     $("pMusicUpload").value = "";
   };
@@ -936,7 +976,7 @@
       keepLive: $("pKeepLive").checked, autoFlag: $("pAutoFlag").checked, retakeCountdown: Math.max(0, Math.round(n("pRetakeCd", 2))),
       preroll: Math.max(0, Math.min(15, n("pPreroll", 0))), levelWarn: $("pLevelWarn").checked,
       logo: $("pLogo").checked, logoFile: logoDraft ? logoDraft.logoFile : prefs.logoFile, logoOpacity: Math.max(0, Math.min(1, n("pLogoOpacity", 0.35))),
-      logoSize: Math.max(4, Math.min(30, n("pLogoSize", 12))), logoMargin: Math.max(0, Math.min(8, n("pLogoMargin", 2.5))),
+      logoSize: Math.max(4, Math.min(30, n("pLogoSize", 12))), logoMargin: Math.max(0, Math.min(8, n("pLogoMargin", 2.5))), logoPos: $("pLogoPos").value || "br",
       ...voiceSettings(),
       ...musicSettings(),
     });
@@ -998,6 +1038,7 @@
   function markBeatList() { if ($("dlgBeats").open) $("beatList").querySelectorAll("li").forEach((li) => li.classList.toggle("cur", state && +li.dataset.n === state.beat)); }
 
   async function runTool(tool, recording) {
+    await flushSave(); // the server reads the prefs file: the last change must be on disk first
     $("outTitle").textContent = "Running: " + tool + (recording ? " " + recording : ""); $("outBody").textContent = "…"; $("outLinks").innerHTML = "";
     $("dlgOut").showModal();
     try {
@@ -1060,6 +1101,257 @@
     if (!name) { setStatus("No recording yet — press R to record a take first", true); return; }
     runTool(tool, name);
   }
+  // ---------------------------------------------------------------- Export… (every export option on one page)
+  // Every control edits `prefs` directly (saved a moment later), so Preferences → Logo / Voice / Music, the Export menu
+  // toggles and this page always show the same settings. Source and file name belong to one export and are not saved.
+  const ex = { recs: [], nameTouched: false, job: null, poll: 0, autoName: "" };
+  const exSessionUsable = () => !!(prefs.flags && session && session.segments.length && (session.segments.length > 1 || session.segments[0].keep != null));
+  const exIsTake = (n) => /\.(webm|mp4)$/i.test(n || "");
+  function exLastTake() {
+    const n = window.studio.lastTake && window.studio.lastTake.name;
+    if (n && ex.recs.some((r) => r.name === n)) return n;
+    const r = ex.recs.find((x) => !x.session && exIsTake(x.name));
+    return r ? r.name : "";
+  }
+  function exSource() { return (document.querySelector("input[name=exSource]:checked") || {}).value || "last"; }
+  function exRecording() {
+    const s = exSource();
+    if (s === "session") return session ? session.name + ".session.json" : "";
+    if (s === "pick") return $("exRec").value || "";
+    return exLastTake();
+  }
+  function exHasBeats(name) {
+    if (!name) return false;
+    if (/\.session\.json$/.test(name)) return true;
+    const r = ex.recs.find((x) => x.name === name);
+    return !!(r && r.sidecar);
+  }
+  function exDefaultName(name, crisp) {
+    if (!name) return "";
+    // the same names Finish uses by default (Recordings… and "Add music" find the finished MP4 by them)
+    if (/\.session\.json$/.test(name)) return name.replace(/\.session\.json$/, crisp ? "-crisp-final" : "-final");
+    return name.replace(/\.[^.]+$/, "") + (/\.mp4$/i.test(name) ? "-final" : "");
+  }
+  const exExtras = () => ["exStills", "exCues", "exBuild", "exGolden"].filter((id) => $(id).checked).map((id) => $(id).value);
+  function exAvailability() {
+    const last = exLastTake(), takes = ex.recs.filter((r) => r.session || exIsTake(r.name));
+    const set = (id, why, off) => { $(id + "Why").textContent = why ? "— " + why : ""; const i = $(id); i.disabled = !!off; i.closest("label").classList.toggle("disabled", !!off); };
+    set("exSrcLast", last ? last : "no take recorded yet", !last);
+    set("exSrcPick", takes.length ? "" : "no recordings in " + (meta.recordings || "recordings/"), !takes.length);
+    $("exRec").disabled = !takes.length;
+    set("exSrcSession", exSessionUsable() ? `${session.name}: ${session.segments.length} part(s), ${session.flags.length} flag(s)` : !prefs.flags ? "flags are off (Record menu)" : "no flagged session — press A while recording to flag", !exSessionUsable());
+    const cur = document.querySelector("input[name=exSource]:checked");
+    if (!cur || cur.disabled) {
+      const pick = exSessionUsable() && prefs.exportSource !== "last" ? "session" : last ? "last" : takes.length ? "pick" : "last";
+      const el = document.querySelector(`input[name=exSource][value=${pick}]`); if (el) el.checked = true;
+    }
+    const rname = exRecording(), beatsOk = exHasBeats(rname);
+    $("exVidCrisp").disabled = !beatsOk; $("exVidCrisp").closest("label").classList.toggle("disabled", !beatsOk);
+    $("exVidCrispWhy").textContent = beatsOk || !rname ? "" : "— this take has no beat timings (.beats.json)";
+    if (!beatsOk && $("exVidCrisp").checked) $("exVidRecorded").checked = true;
+    $("exGo").disabled = !rname || !!ex.job || !!rec;
+    $("exGo").title = rec ? "Stop the recording first" : !rname ? "Record a take first" : "";
+  }
+  function exFill() {
+    const p = prefs;
+    $("exVidRecorded").checked = p.exportVideo !== "crisp"; $("exVidCrisp").checked = p.exportVideo === "crisp";
+    $("exQuality").value = ["best", "high", "small"].includes(p.exportQuality) ? p.exportQuality : "high";
+    $("exVoice").checked = !!p.voice; $("exVoicePreset").value = p.voicePreset || "podcast"; $("exVoiceLufs").value = String(p.voiceLufs || -16);
+    if (!$("exVoiceLufs").value) $("exVoiceLufs").value = "-16";
+    $("exMusic").checked = !!p.music;
+    $("exMusicPick").innerHTML = musicOptions(musicPlaylist(p));
+    const pl = musicPlaylist(p); if (pl[0]) $("exMusicPick").value = pl[0];
+    $("exMusicLevel").value = p.musicLevel; $("exMusicDuck").value = p.musicDuck; $("exMusicFadeIn").value = p.musicFadeIn; $("exMusicFadeOut").value = p.musicFadeOut;
+    $("exLogo").checked = !!p.logo; $("exLogoPos").value = p.logoPos || "br"; $("exLogoOpacity").value = p.logoOpacity; $("exLogoSize").value = p.logoSize;
+    const extras = String(p.exportExtras || "").split(",");
+    ["exStills", "exCues", "exBuild", "exGolden"].forEach((id) => { $(id).checked = extras.includes($(id).value); });
+    $("exOpenAfter").checked = !!p.exportOpen;
+    $("exLoadDefault").hidden = !(p.exportMyDefault && typeof p.exportMyDefault === "object");
+    exShow();
+  }
+  // everything derived from prefs: labels, values, the summary line
+  function exShow() {
+    const p = prefs, pl = musicPlaylist(p);
+    $("exMusicList").textContent = pl.length ? pl.map(musicTitle).join(" → ") : "(none)";
+    const t = musicTracks.find((x) => x.id === $("exMusicPick").value);
+    $("exMusicInfo").textContent = t ? [Number.isFinite(t.neutral) && "neutral score " + Math.round(t.neutral) + "/100", t.mood, t.artist && "by " + t.artist, t.license, t.duration && Math.round(t.duration) + " s"].filter(Boolean).join(" · ") : "";
+    $("exMusicLevelVal").textContent = p.musicLevel + " dB";
+    $("exMusicDuckVal").textContent = +p.musicDuck ? "−" + p.musicDuck + " dB" : "off";
+    $("exLogoOpacityVal").textContent = Math.round(p.logoOpacity * 100) + "%";
+    $("exLogoSizeVal").textContent = p.logoSize + "%";
+    $("exLogoName").textContent = p.logoFile ? p.logoFile + " (project folder)" : "Built-in logo";
+    const ls = logoSrc(p.logoFile, p.logoBust); if ($("exLogoImg").getAttribute("src") !== ls) $("exLogoImg").setAttribute("src", ls);
+    $("exSecVoice").classList.toggle("off", !p.voice); $("exSecMusic").classList.toggle("off", !p.music); $("exSecLogo").classList.toggle("off", !p.logo);
+    $("exFolder").value = meta.recordings || "recordings/";
+    const rname = exRecording(), crisp = $("exVidCrisp").checked && !$("exVidCrisp").disabled;
+    const auto = exDefaultName(rname, crisp);
+    if (!ex.nameTouched || !$("exName").value) { $("exName").value = auto; ex.nameTouched = false; }
+    ex.autoName = auto;
+    const POS = { br: "bottom-right", bl: "bottom-left", tr: "top-right", tl: "top-left" };
+    const out = ($("exName").value.trim() || auto || "…").replace(/\.mp4$/i, "") + ".mp4";
+    const parts = [`<b>${esc(out)}</b> from ${rname ? esc(/\.session\.json$/.test(rname) ? "the session " + rname.replace(/\.session\.json$/, "") : rname) : "<i>no recording yet</i>"}`,
+      `1080p30 H.264, slides ${crisp ? "re-rendered crisp" : "as recorded"}, ${{ best: "best", high: "high", small: "smaller-file" }[$("exQuality").value]} quality`,
+      p.voice ? `podcast voice (${$("exVoicePreset").selectedOptions[0].text.split(" (")[0]}, ${p.voiceLufs} LUFS)` : "voice as recorded",
+      p.music ? `music: ${esc(pl.map(musicTitle).join(" → ") || "—")} at ${p.musicLevel} dB${+p.musicDuck ? ", ducked " + p.musicDuck + " dB" : ""}` : "no music",
+      p.logo ? `logo ${POS[p.logoPos] || "bottom-right"} ${Math.round(p.logoOpacity * 100)}%` : "no logo"];
+    const extras = exExtras().map((x) => ({ stills: "contact sheet + PDF", cues: "cue sheet", build: "slide clips", golden: "golden check" }[x]));
+    $("exSummary").innerHTML = "Will produce " + parts.join(" · ") + (extras.length ? " · then " + extras.join(", ") : "") + (p.music ? " · + music-credits.txt" : "");
+  }
+  function exSet(patch, soon) { Object.assign(prefs, patch); if (soon) saveSoon(); else save(); exShow(); }
+  async function openExport() {
+    if ($("dlgExport").open) return;
+    closeMenus();
+    if (rec) setStatus("Recording — stop it before you export", "warn");
+    try { ex.recs = (await (await fetch("/live/recordings")).json()).recordings || []; } catch (_) { ex.recs = []; }
+    if (!musicTracks.length) { try { musicTracks = (await (await fetch("/live/music")).json()).tracks || []; } catch (_) { musicTracks = []; } }
+    const takes = ex.recs.filter((r) => r.session || exIsTake(r.name));
+    $("exRec").innerHTML = takes.map((r) => `<option value="${esc(r.name)}">${esc(r.session ? "⚑ " + r.name.replace(/\.session\.json$/, "") + " (session)" : r.name)} · ${(r.bytes / 1e6).toFixed(1)} MB${r.mp4 ? " · mp4 ✓" : ""}</option>`).join("");
+    if (prefs.exportPick && takes.some((r) => r.name === prefs.exportPick)) $("exRec").value = prefs.exportPick;
+    document.querySelectorAll("input[name=exSource]").forEach((i) => { i.checked = false; });
+    if (prefs.exportSource === "pick" && takes.length) $("exSrcPick").checked = true;
+    ex.nameTouched = false; $("exName").value = "";
+    if (!ex.job) { $("exProgress").hidden = true; }
+    exFill(); exAvailability(); exShow();
+    $("dlgExport").showModal();
+    $("exGo").focus();
+  }
+  function exStopPreview() { const a = $("exMusicAudio"); a.pause(); $("exMusicPlay").textContent = "▶ Play"; $("exMusicPlay").setAttribute("aria-pressed", "false"); }
+  $("exClose").onclick = () => $("dlgExport").close();
+  $("dlgExport").addEventListener("close", () => { exStopPreview(); flushSave(); });
+  document.querySelectorAll("input[name=exSource]").forEach((i) => i.addEventListener("change", () => { prefs.exportSource = i.value === "session" ? "auto" : i.value; saveSoon(); exAvailability(); exShow(); }));
+  $("exRec").onchange = () => { $("exSrcPick").checked = true; prefs.exportSource = "pick"; prefs.exportPick = $("exRec").value; saveSoon(); exAvailability(); exShow(); };
+  ["exVidRecorded", "exVidCrisp"].forEach((id) => $(id).addEventListener("change", () => exSet({ exportVideo: $("exVidCrisp").checked ? "crisp" : "recorded" }, true)));
+  $("exQuality").onchange = () => exSet({ exportQuality: $("exQuality").value }, true);
+  $("exVoice").onchange = () => exSet({ voice: $("exVoice").checked });
+  $("exVoicePreset").onchange = () => exSet({ voicePreset: $("exVoicePreset").value });
+  $("exVoiceLufs").onchange = () => exSet({ voiceLufs: parseFloat($("exVoiceLufs").value) || -16 });
+  $("exVoicePreview").onclick = async () => {
+    const r = exRecording(), name = exIsTake(r) ? r : exLastTake();
+    if (!name) { setStatus("No take to preview — record one first", true); return; }
+    runTool("voice_preview", name);
+  };
+  $("exVoiceMore").onclick = () => { $("dlgExport").close(); openPrefs("voice"); };
+  $("exMusic").onchange = () => exSet({ music: $("exMusic").checked });
+  $("exMusicPick").onchange = () => {
+    const v = $("exMusicPick").value, pl = musicPlaylist();
+    if (v && pl.length <= 1) commitMusic([v], false);
+    if ($("exMusicPlay").getAttribute("aria-pressed") === "true") exPlay(true);
+    exShow();
+  };
+  $("exMusicOne").onclick = () => { const v = $("exMusicPick").value; if (v) { prefs.music = true; $("exMusic").checked = true; commitMusic([v], false); } exShow(); };
+  $("exMusicAdd").onclick = () => { const v = $("exMusicPick").value; if (v) { prefs.music = true; $("exMusic").checked = true; commitMusic(musicPlaylist().concat(v), false); } exShow(); };
+  $("exMusicClear").onclick = () => { const v = $("exMusicPick").value; commitMusic(v ? [v] : [], false); exShow(); };
+  function exPlay(restart) {
+    const a = $("exMusicAudio"), id = $("exMusicPick").value;
+    if (!id) return;
+    if (!restart && !a.paused) { exStopPreview(); return; }
+    const src = "/live/music/file?id=" + encodeURIComponent(id);
+    if (a.dataset.id !== id) { a.src = src; a.dataset.id = id; }
+    a.volume = 0.8;
+    a.play().then(() => { $("exMusicPlay").textContent = "■ Stop"; $("exMusicPlay").setAttribute("aria-pressed", "true"); })
+      .catch((e) => { setStatus("Music preview: " + e.message, true); exStopPreview(); });
+  }
+  $("exMusicPlay").onclick = () => exPlay(false);
+  $("exMusicAudio").addEventListener("ended", exStopPreview);
+  $("exMusicUpload").onchange = async () => {
+    const f = $("exMusicUpload").files[0]; if (!f) return;
+    try {
+      const r = await (await fetch("/live/music/upload?name=" + encodeURIComponent(f.name), { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: f })).json();
+      if (!r.ok) throw new Error(r.error);
+      musicTracks = (await (await fetch("/live/music")).json()).tracks || [];
+      prefs.music = true; commitMusic([r.id], true); exFill();
+    } catch (e) { setStatus("Music: " + e.message, true); }
+    $("exMusicUpload").value = "";
+  };
+  const exNum = (id, d, lo, hi) => { const v = parseFloat($(id).value); return Math.max(lo, Math.min(hi, Number.isFinite(v) ? v : d)); };
+  $("exMusicLevel").oninput = () => exSet({ musicLevel: exNum("exMusicLevel", -14, -36, -4) }, true);
+  $("exMusicDuck").oninput = () => exSet({ musicDuck: exNum("exMusicDuck", 9, 0, 18) }, true);
+  $("exMusicFadeIn").onchange = () => exSet({ musicFadeIn: exNum("exMusicFadeIn", 1.5, 0, 20) }, true);
+  $("exMusicFadeOut").onchange = () => exSet({ musicFadeOut: exNum("exMusicFadeOut", 4, 0, 30) }, true);
+  $("exLogo").onchange = () => exSet({ logo: $("exLogo").checked });
+  $("exLogoPos").onchange = () => exSet({ logoPos: $("exLogoPos").value });
+  $("exLogoOpacity").oninput = () => exSet({ logoOpacity: exNum("exLogoOpacity", 0.35, 0, 1) }, true);
+  $("exLogoSize").oninput = () => exSet({ logoSize: exNum("exLogoSize", 12, 4, 30) }, true);
+  $("exLogoDefault").onclick = () => exSet({ logoFile: "", logoBust: Date.now() });
+  $("exLogoUpload").onchange = async () => {
+    const f = $("exLogoUpload").files[0]; if (!f) return;
+    try {
+      const r = await (await fetch("/live/logo?name=" + encodeURIComponent(f.name), { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: f })).json();
+      if (!r.ok) throw new Error(r.error);
+      $("exLogo").checked = true; exSet({ logo: true, logoFile: r.file, logoBust: Date.now() });
+    } catch (e) { setStatus("Logo: " + e.message, true); }
+    $("exLogoUpload").value = "";
+  };
+  ["exStills", "exCues", "exBuild", "exGolden"].forEach((id) => $(id).addEventListener("change", () => exSet({ exportExtras: exExtras().join(",") }, true)));
+  $("exOpenAfter").onchange = () => exSet({ exportOpen: $("exOpenAfter").checked }, true);
+  $("exName").addEventListener("input", () => { ex.nameTouched = !!$("exName").value.trim(); exShow(); });
+  $("exOpenFolder").onclick = async () => {
+    try { const r = await (await fetch("/live/reveal", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })).json(); setStatus(r.ok ? "Opened " + r.folder : r.error, !r.ok); }
+    catch (e) { setStatus("Open folder: " + e.message, true); }
+  };
+  $("exReset").onclick = () => {
+    const keep = { logoFile: prefs.logoFile }; // your uploaded logo file stays; everything else back to recommended
+    EXPORT_KEYS.forEach((k) => { prefs[k] = JSON.parse(JSON.stringify(DEFAULTS[k])); });
+    Object.assign(prefs, keep); save(); exFill(); exAvailability(); exShow();
+    setStatus("Export settings reset to recommended (podcast voice off, no music, logo on bottom-right, high quality)");
+  };
+  $("exSaveDefault").onclick = () => {
+    prefs.exportMyDefault = Object.fromEntries(EXPORT_KEYS.map((k) => [k, prefs[k]]));
+    save(); $("exLoadDefault").hidden = false; setStatus("Saved these export settings as your default");
+  };
+  $("exLoadDefault").onclick = () => {
+    const d = prefs.exportMyDefault; if (!d || typeof d !== "object") return;
+    EXPORT_KEYS.forEach((k) => { if (k in d) prefs[k] = d[k]; });
+    save(); exFill(); exAvailability(); exShow(); setStatus("Your default export settings are back");
+  };
+  $("exForm").addEventListener("submit", (ev) => { if (ev.submitter !== $("exGo")) return; ev.preventDefault(); });
+  $("exGo").onclick = async () => {
+    if (rec) { setStatus("Stop the recording first", true); return; }
+    const recording = exRecording();
+    if (!recording) { setStatus("No recording yet — press R to record a take first", true); return; }
+    exStopPreview();
+    const name = $("exName").value.trim();
+    const body = { prefs, recording, crisp: $("exVidCrisp").checked && !$("exVidCrisp").disabled, quality: $("exQuality").value,
+      name: name.replace(/\.mp4$/i, "") === ex.autoName ? "" : name, extras: exExtras() };
+    clearTimeout(saveTimer); saveTimer = 0;
+    try { localStorage.setItem(LS, JSON.stringify(prefs)); } catch (_) {}
+    await saving;
+    $("exProgress").hidden = false; $("exProgress").className = "ex-progress"; $("exBar").removeAttribute("value");
+    $("exStep").textContent = "Starting…"; $("exResult").innerHTML = ""; $("exLog").textContent = "";
+    let r;
+    try { r = await (await fetch("/live/export", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })).json(); }
+    catch (e) { r = { ok: false, error: e.message }; }
+    if (!r.ok) { $("exProgress").className = "ex-progress bad"; $("exStep").textContent = "✗ " + r.error; $("exBar").value = 0; return; }
+    ex.job = r; exAvailability();
+    setStatus("Exporting " + r.outName + " …");
+    const tick = async () => {
+      let s;
+      try { s = await (await fetch("/live/run/" + r.job)).json(); } catch (_) { ex.poll = setTimeout(tick, 1500); return; }
+      const steps = s.steps || 1, done = s.status !== "running";
+      $("exBar").value = done ? 1 : Math.max(0.02, (Math.max(1, s.step) - 1) / steps);
+      $("exStep").textContent = done ? (s.status === "done" ? "✓ Done" : "✗ Failed — see the log") : `Step ${s.step || 1} of ${steps}: ${s.label || "…"}`;
+      $("exLog").textContent = s.output || "";
+      if (!done) { ex.poll = setTimeout(tick, 800); return; }
+      const finished = (s.results || [])[0] && s.results[0].code === 0;
+      $("exProgress").className = "ex-progress " + (s.status === "done" ? "ok" : "bad");
+      const u = (n) => "/recordings/" + encodeURIComponent(n) + "?v=" + Date.now();
+      const links = [];
+      if (finished) {
+        links.push(`<a href="${u(r.outName)}" target="_blank">▶ ${esc(r.outName)}</a> <span class="hint">${esc(r.out)}</span>`);
+        if (r.music) links.push(`<a href="${u(r.outName.replace(/\.mp4$/i, "") + ".music-credits.txt")}" target="_blank">music-credits.txt</a> (paste in the description)`);
+        if (body.extras.includes("stills")) links.push('<a href="/project/contact-sheet.png" target="_blank">contact-sheet.png</a> · <a href="/project/slides.pdf" target="_blank">slides.pdf</a>');
+        if (body.extras.includes("build")) links.push('<a href="/project/out/steps.json" target="_blank">steps.json</a> · <a href="/project/out/prompter.html" target="_blank">prompter.html</a>');
+      }
+      (s.results || []).slice(1).forEach((x) => { if (x.code) links.push("✗ " + esc(x.label) + " failed — see the log"); });
+      $("exResult").innerHTML = links.join("<br>");
+      setStatus(finished ? "Exported " + r.out : "Export failed — Export… shows the log", !finished);
+      ex.job = null; exAvailability();
+      if (finished && prefs.exportOpen) fetch("/live/reveal", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => {});
+    };
+    tick();
+  };
+  window.studio.openExport = openExport;
+
   async function openProject() {
     const j = await (await fetch("/live/projects")).json();
     list("Open project", j.projects.map((p) => `<div class="rec-row"><span class="nm">${p.current ? "▸ " : ""}${esc(p.name)}</span>${p.current ? "<i>open</i>" : `<button type="button" class="btn" data-open="${esc(p.name)}">Open</button>`}</div>`).join("") +
@@ -1104,7 +1396,7 @@
     finishSession: (b) => (rec ? setStatus("Stop the recording first", true) : session ? runTool(b.dataset.tool, session.name + ".session.json") : setStatus("No session yet — record, press A to flag, R to continue", true)), testMic, recordings, finishLast: (b) => finishLast(b.dataset.tool), voiceLast: (b) => voiceLast(b.dataset.tool), voiceBest: () => { Object.assign(prefs, voiceBest(), { voice: prefs.voice }); save(); setStatus("Podcast voice reset to best: Auto on every stage, Podcast preset, -16 LUFS, -1 dBTP"); }, font: (b) => { prefs.fs = Math.max(20, Math.min(160, prefs.fs + +b.dataset.d)); save(); },
     fullscreen: () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}),
     open: (b) => window.open(b.dataset.href, "_blank"), download: (b) => { const a = document.createElement("a"); a.href = b.dataset.href; a.download = b.dataset.name || b.dataset.href.split("/").pop(); a.click(); },
-    phone, help, workflow,
+    phone, help, workflow, exportDlg: () => openExport(),
   };
   window.studio.act = (name, el) => ACT[name](el);
   document.querySelectorAll("[data-act]").forEach((b) => b.addEventListener("click", () => { closeMenus(); ACT[b.dataset.act](b); }));
@@ -1118,7 +1410,7 @@
   $("mFlags").onchange = () => ACT.toggleFlags();
   $("mVoice").onchange = () => { prefs.voice = $("mVoice").checked; save(); setStatus(prefs.voice ? "Podcast voice on — Finish → MP4 enhances the voice first" : "Podcast voice off — finished videos keep the voice as recorded"); };
   $("mMusic").onchange = () => { prefs.music = $("mMusic").checked; save(); setStatus(prefs.music ? "Background music on — Finish → MP4 lays " + String(prefs.musicTracks).split(",").join(" → ") + " under your voice" : "Background music off"); };
-  $("mLogo").onchange = () => { prefs.logo = $("mLogo").checked; save(); setStatus(prefs.logo ? "Logo watermark on — Finish → MP4 burns it in bottom-right" : "Logo watermark off"); };
+  $("mLogo").onchange = () => { prefs.logo = $("mLogo").checked; save(); setStatus(prefs.logo ? "Logo watermark on — Finish → MP4 burns it in" : "Logo watermark off"); };
   $("bRecord").onclick = toggleRecord;
   $("bPause").onclick = () => rec && rec.togglePause();
   $("bFlag").onclick = addFlag;
@@ -1145,6 +1437,7 @@
     if (typing || document.querySelector("dialog[open]")) return; // a ticked menu checkbox must not swallow R / A / X
     if (tag === "INPUT") ev.target.blur();
     if ((ev.ctrlKey || ev.metaKey) && ev.key === ",") { ev.preventDefault(); openPrefs(); return; }
+    if ((ev.ctrlKey || ev.metaKey) && ev.shiftKey && (ev.key === "E" || ev.key === "e")) { ev.preventDefault(); openExport(); return; }
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
     let hit = true;
     if (keyIs(ev, "record")) { if (!ev.repeat) toggleRecord(); }

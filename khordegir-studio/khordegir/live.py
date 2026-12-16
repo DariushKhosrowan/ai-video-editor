@@ -263,6 +263,43 @@ class Jobs:
         threading.Thread(target=run, daemon=True).start()
         return jid
 
+    def start_chain(self, steps: List[Dict[str, Any]], cwd: Path, extra: Optional[Dict[str, Any]] = None) -> str:
+        """One job that runs several ``python -m khordegir …`` steps in order (Export…: finish, then the extras).
+        A step with ``required`` stops the chain when it fails; the others are reported and the chain goes on.
+        The job carries ``step`` / ``steps`` / ``label`` so the page can show live progress."""
+        jid = uuid.uuid4().hex[:10]
+        job: Dict[str, Any] = {"id": jid, "args": [s["args"] for s in steps], "status": "running", "output": "", "code": None,
+                               "started": time.time(), "step": 0, "steps": len(steps), "label": "", "results": [], **(extra or {})}
+        with self._lock:
+            self.jobs[jid] = job
+
+        def run() -> None:
+            failed = False
+            for i, st in enumerate(steps, start=1):
+                job["step"], job["label"] = i, st["label"]
+                job["output"] = (job["output"] + f"\n── {i}/{len(steps)} · {st['label']} ──\n")[-40000:]
+                code = 1
+                try:
+                    p = subprocess.Popen([sys.executable, "-m", "khordegir", *st["args"]], cwd=str(cwd), stdout=subprocess.PIPE,
+                                         stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+                    assert p.stdout is not None
+                    for line in p.stdout:
+                        job["output"] = (job["output"] + line)[-40000:]
+                    code = p.wait()
+                except OSError as e:
+                    job["output"] += f"\n{e}"
+                job["results"].append({"label": st["label"], "code": code})
+                if code != 0:
+                    failed = True
+                    if st.get("required"):
+                        job["output"] += "\n✗ stopped: this step is needed for the rest\n"
+                        break
+            job["code"] = 1 if failed else 0
+            job["status"] = "failed" if failed else "done"
+
+        threading.Thread(target=run, daemon=True).start()
+        return jid
+
     def get(self, jid: str) -> Optional[Dict[str, Any]]:
         return self.jobs.get(jid)
 
@@ -518,6 +555,77 @@ class LiveApp:
             args += voice_enhance.cli_args(voice_enhance.settings_from_prefs(self.prefs()), "--preset")
         return self.jobs.start(args, PKG_DIR.parent)
 
+    # ---- Export… (one dialog: source, video, voice, music, logo, extras, output → one chained job)
+    EXTRAS = ("stills", "cues", "build", "golden")
+    CRF = {"best": 15, "high": 18, "small": 23}
+
+    def export(self, body: Dict[str, Any]) -> Dict[str, Any]:
+        """Run everything the Export dialog chose as ONE job: ``khordegir finish`` (voice → logo → music in that one
+        run, from the prefs) then the chosen extras. ``body``: {prefs?, recording, crisp, quality, name, extras}.
+        The prefs in the body are saved first, so the export and the Preferences dialog always share one truth."""
+        if isinstance(body.get("prefs"), dict):
+            self.save_prefs(body["prefs"])
+        prefs = self.prefs()
+        rec_name = Path(str(body.get("recording") or "")).name
+        if not rec_name:
+            raise ValueError("choose what to export: no recording yet — record a take first")
+        rec = self.recorder.folder / rec_name
+        if not rec.is_file():
+            raise ValueError(f"recording not found: {rec_name!r}")
+        crisp = bool(body.get("crisp"))
+        if crisp and not rec_name.endswith(".session.json") and not rec.with_name(rec.stem + ".beats.json").is_file():
+            raise ValueError(f"{rec_name} has no beat timings (.beats.json), so its slides cannot be re-rendered — export it as recorded")
+        quality = str(body.get("quality") or "high")
+        crf = self.CRF.get(quality, 18)
+        stem = re.sub(r"[^\w.\- ]+", "_", str(body.get("name") or "")).strip(" .")
+        stem = re.sub(r"\.mp4$", "", stem, flags=re.I)
+        out = self.recorder.folder / f"{stem}.mp4" if stem else None
+        if out is not None and out.resolve() == rec.resolve():
+            raise ValueError("the output name is the recording itself — choose another file name")
+        if out is not None and out.is_file() and (out.with_name(out.stem + ".beats.json").is_file() or VOICE_OUT.search(out.name) is None
+                                                  and any(x["name"] == out.name for x in self.recordings())):
+            raise ValueError(f"{out.name} is one of your raw takes — choose another file name so it is not overwritten")
+        args = ["finish", str(rec), "--crf", str(crf)]
+        if crisp:
+            args.append("--rerender")
+        if out is not None:
+            args += ["-o", str(out)]
+        args += watermark.cli_args(watermark.from_prefs(prefs, self.pdir))
+        args += voice_enhance.cli_args(voice_enhance.from_prefs(prefs), "--voice")
+        args += music_lib.cli_args(music_lib.from_prefs(prefs, self.pdir), "--music")
+        steps = [{"label": "Finish → MP4" + (" (slides re-rendered crisp)" if crisp else ""), "args": args, "required": True}]
+        labels = {"stills": "Contact sheet + slides PDF", "cues": "Sound-cue sheet + edit list", "build": "Slide clips + steps.json + prompter",
+                  "golden": "Reproducibility check (golden)"}
+        for x in body.get("extras") or []:
+            if x in self.EXTRAS:
+                steps.append({"label": labels[x], "args": [a.replace("{p}", str(self.pdir)) for a in TOOLS[x]]})
+        if out is None:
+            if rec_name.endswith(".session.json"):
+                out = rec.with_name(rec_name[: -len(".session.json")] + ("-crisp-final.mp4" if crisp else "-final.mp4"))
+            else:
+                out = rec.with_name(rec.stem + "-final.mp4") if rec.suffix.lower() == ".mp4" else rec.with_suffix(".mp4")
+        info = {"out": str(out), "outName": out.name, "folder": str(self.recorder.folder), "recording": rec_name,
+                "music": bool(music_lib.from_prefs(prefs, self.pdir)), "extras": [s["label"] for s in steps[1:]]}
+        jid = self.jobs.start_chain(steps, PKG_DIR.parent, {"export": info})
+        return {"job": jid, **info}
+
+    def reveal(self, what: str = "") -> Dict[str, Any]:
+        """Open the recordings folder (or the project folder) in the system file manager — the server runs on the
+        user's own computer. Only these two folders can be opened."""
+        folder = self.pdir if what == "project" else self.recorder.folder
+        folder.mkdir(parents=True, exist_ok=True)
+        if sys.platform == "win32":
+            cmd = ["explorer", str(folder)]
+        elif sys.platform == "darwin":
+            cmd = ["open", str(folder)]
+        else:
+            cmd = ["xdg-open", str(folder)]
+        try:
+            subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True)
+        except OSError as e:
+            return {"ok": False, "folder": str(folder), "error": f"could not open a file manager ({e.strerror or e})"}
+        return {"ok": True, "folder": str(folder)}
+
     # ---- Podcast voice (Preferences → Voice)
     def voice_status(self) -> Dict[str, Any]:
         """What Enhance voice would use here (ML backends, GPU) — shown in Preferences → Voice."""
@@ -529,8 +637,14 @@ class LiveApp:
 
     # ---- background music (Preferences → Music)
     def music_list(self) -> List[Dict[str, Any]]:
-        return [{k: t.get(k, "") for k in ("id", "title", "artist", "mood", "use", "license", "page", "source")}
-                for t in music_lib.library(self.pdir)]
+        out = []
+        for t in music_lib.library(self.pdir):
+            row = {k: t.get(k, "") for k in ("id", "title", "artist", "mood", "use", "license", "page", "source")}
+            for k in ("neutral", "duration"):  # neutral = how quietly it sits under speech (0-100), for the Export picker
+                if isinstance(t.get(k), (int, float)):
+                    row[k] = t[k]
+            out.append(row)
+        return out
 
     def music_file(self, track: str) -> Path:
         return Path(music_lib.resolve(track, self.pdir)["path"])
@@ -761,7 +875,8 @@ class LiveApp:
                         return self._json({"ok": True, "bytes": size})
                     except KeyError as e:
                         return self._json({"ok": False, "error": str(e)}, 404)
-                if url.path in ("/live/rec/start", "/live/rec/stop", "/live/session", "/live/prefs", "/live/run", "/live/open"):
+                if url.path in ("/live/rec/start", "/live/rec/stop", "/live/session", "/live/prefs", "/live/run", "/live/open",
+                                "/live/export", "/live/reveal"):
                     try:
                         body = json.loads(self.rfile.read(n) or b"{}")
                         if url.path == "/live/rec/start":
@@ -777,6 +892,10 @@ class LiveApp:
                             return self._json({"ok": True})
                         if url.path == "/live/run":
                             return self._json({"ok": True, "job": app.run_tool(str(body.get("tool")), str(body.get("recording") or ""))})
+                        if url.path == "/live/export":
+                            return self._json({"ok": True, **app.export(body if isinstance(body, dict) else {})})
+                        if url.path == "/live/reveal":
+                            return self._json(app.reveal(str(body.get("what") or "")))
                         app.open_project(str(body.get("name") or ""))
                         return self._json({"ok": True, "meta": app.meta})
                     except KeyError as e:

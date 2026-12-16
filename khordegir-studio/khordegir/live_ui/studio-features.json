@@ -286,7 +286,7 @@
    "id": "logo",
    "before": "(new)",
    "after": "Export → Logo watermark on finished videos (toggle) / Logo watermark options…; Preferences → Logo: on/off, opacity, size, margin, choose a logo file (default: English Convey) — live preview on the stage, burned in bottom-right by Finish → MP4",
-   "selector": "#mLogo,[data-feature='export.logo'],#pLogo,#pLogoOpacity,#pLogoSize,#logoPreview"
+   "selector": "#mLogo,[data-feature='export.logo'],#pLogo,#pLogoOpacity,#pLogoSize,#logoPreview,#pLogoPos"
   },
   {
    "id": "podcast_voice",
@@ -324,6 +324,12 @@
    "before": "(new)",
    "after": "Record → Background music for this video…; Export → Background music on finished videos (toggle) / Add music to the last take / Music options…; Recordings… → 🎵 Music per take; Preferences → Music: on/off, track or playlist (bundled CC BY library + your own files in <project>/music/), preview player, level, ducking under the voice, fades, upload — khordegir music / finish --music",
    "selector": "#mMusic,[data-feature='export.music_last'],[data-feature='export.music'],[data-feature='record.music'],#pMusic,#pMusicPick,#pMusicList,#pMusicPlayer,#pMusicLevel,#pMusicDuck,#pMusicUpload,#pMusicRun"
+  },
+  {
+   "id": "export_dialog",
+   "before": "(new) — the export settings were spread over ~20 Export-menu items and three Preferences tabs",
+   "after": "Export → Export… (Ctrl/Cmd+Shift+E): one page with Source (last take / any recording / flagged session, disabled with a reason), Video (as recorded / crisp, quality CRF), Podcast voice (on/off, preset, loudness, A/B preview), Background music (track picker sorted by neutral score, Play/Stop preview, playlist, own file, level, ducking, fades), Logo (on/off, file, corner, opacity, size), Extras (stills, cues, build, golden), Output (file name, folder, open folder after), a summary line, live progress + result links, Save as my default / Reset to recommended. Same prefs as Preferences; one server job (POST /live/export).",
+   "selector": "[data-feature='export.dialog'],#dlgExport,#exSummary,#exRec,#exQuality,#exVoice,#exMusic,#exMusicPick,#exMusicPlay,#exLogo,#exLogoPos,#exStills,#exName,#exGo,#exProgress,#exReset,#exSaveDefault"
   }
  ]
 }

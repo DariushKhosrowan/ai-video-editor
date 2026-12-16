@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Khordegir studio</title>
 <script src="/live_ui/live-sync.js?v=20261208g"></script>
-<link rel="stylesheet" href="/live_ui/studio.css?v=20261208g">
+<link rel="stylesheet" href="/live_ui/studio.css?v=20261216a">
 </head>
 <body class="layout-side">
 <!-- ============================== menu bar ============================== -->
@@ -68,23 +68,25 @@
     </div></div>
   <div class="menu" data-menu="export"><button class="mtop">Export</button>
     <div class="drop" role="menu">
+      <button data-feature="export.dialog" data-act="exportDlg" class="strong">Export… (every option on one page)<kbd>Ctrl+Shift+E</kbd></button>
       <button data-feature="export.recordings" data-act="recordings">Recordings… (finish to MP4)</button>
+      <hr><div class="mlabel">Quick export — uses the settings of Export…</div>
       <button data-feature="export.finish_last" data-act="finishLast" data-tool="finish">Finish last take → MP4</button>
       <button data-feature="export.rerender_last" data-act="finishLast" data-tool="finish_rerender">Finish last take → MP4, slides re-rendered crisp</button>
       <button data-feature="export.finish_session" data-act="finishSession" class="needs-flags" data-tool="finish">Finish session (parts stitched at their flags) → MP4</button>
       <label class="check" data-feature="export.logo_toggle"><input type="checkbox" id="mLogo"> Logo watermark on finished videos</label>
-      <button data-feature="export.logo" data-act="prefs" data-tab="logo">Logo watermark options (opacity, size, file)…</button>
-      <hr>
       <label class="check" data-feature="export.voice_toggle"><input type="checkbox" id="mVoice"> Podcast voice on finished videos (AI clean-up, EQ, -16 LUFS)</label>
+      <label class="check" data-feature="export.music_toggle"><input type="checkbox" id="mMusic"> Background music on finished videos (ducked under your voice)</label>
+      <hr><div class="mlabel">One step on the last take</div>
       <button data-feature="export.voice_last" data-act="voiceLast" data-tool="voice">Enhance voice of the last take → &lt;take&gt;-voice (video copied)</button>
       <button data-feature="export.voice_preview" data-act="voiceLast" data-tool="voice_preview">Podcast voice A/B preview (15 s, before / after)</button>
+      <button data-feature="export.music_last" data-act="finishLast" data-tool="music">Add music to the last take → &lt;video&gt;-music.mp4 (picture copied)</button>
+      <hr><div class="mlabel">All settings</div>
+      <button data-feature="export.logo" data-act="prefs" data-tab="logo">Logo watermark options (opacity, size, corner, file)…</button>
       <button data-feature="export.voice" data-act="prefs" data-tab="voice">Podcast voice options (preset, every stage, loudness)…</button>
       <button data-feature="export.voice_best" data-act="voiceBest">Podcast voice: reset to best (Auto, -16 LUFS)</button>
-      <hr>
-      <label class="check" data-feature="export.music_toggle"><input type="checkbox" id="mMusic"> Background music on finished videos (ducked under your voice)</label>
-      <button data-feature="export.music_last" data-act="finishLast" data-tool="music">Add music to the last take → &lt;video&gt;-music.mp4 (picture copied)</button>
       <button data-feature="export.music" data-act="prefs" data-tab="music">Music options (track or playlist, level, ducking, your own files)…</button>
-      <hr>
+      <hr><div class="mlabel">Extras</div>
       <button data-feature="export.stills" data-act="tool" data-tool="stills">Contact sheet + slides PDF (stills)</button>
       <button data-feature="export.cues" data-act="tool" data-tool="cues">Sound-cue sheet + edit list</button>
       <button data-feature="export.build" data-act="tool" data-tool="build">Build slide clips + steps.json + prompter.html</button>
@@ -216,13 +218,14 @@
     <p class="hint">Keys: <kbd>A</kbd> flag · <kbd>X</kbd> retake this beat · <kbd>[</kbd> <kbd>]</kbd> pick an earlier / later flag · R records on from the chosen flag. The phone prompter has ⚑ Flag and ↺ Retake beat buttons too. Every part and flag is kept in <code>recordings/&lt;session&gt;.session.json</code>; Export → Finish session stitches them into one MP4.</p>
   </section>
   <section data-pane="logo" hidden>
-    <label class="check"><input type="checkbox" id="pLogo"> <span><b>Logo watermark</b> on finished videos — bottom-right corner, semi-transparent (Export → Finish … → MP4)</span></label>
+    <label class="check"><input type="checkbox" id="pLogo"> <span><b>Logo watermark</b> on finished videos — in a corner (bottom-right by default), semi-transparent (Export → Finish … → MP4)</span></label>
     <div class="logo-pick"><img id="pLogoImg" alt="logo" src="/live/logo">
       <div><p class="hint" id="pLogoName"></p>
         <label class="btn file-btn">Choose another logo… <input type="file" id="pLogoUpload" accept="image/png,image/webp,image/jpeg" hidden></label>
         <button type="button" class="btn" id="pLogoDefault">Use the English Convey logo</button></div></div>
     <label>Opacity <span class="range"><input type="range" id="pLogoOpacity" min="0" max="1" step="0.05"> <output id="pLogoOpacityVal"></output></span></label>
     <label>Size (% of the video width) <span class="range"><input type="range" id="pLogoSize" min="4" max="30" step="1"> <output id="pLogoSizeVal"></output></span></label>
+    <label>Corner <select id="pLogoPos"><option value="br">bottom right</option><option value="bl">bottom left</option><option value="tr">top right</option><option value="tl">top left</option></select></label>
     <label>Margin from the edges (% of the width) <span class="range"><input type="range" id="pLogoMargin" min="0" max="8" step="0.5"> <output id="pLogoMarginVal"></output></span></label>
     <p class="hint">The stage preview shows the logo where the export puts it (hidden while recording). It is burned in only when a take is finished to MP4 — your raw takes stay clean, so you can finish again with other settings. A PNG with a transparent background looks best.</p>
   </section>
@@ -252,6 +255,7 @@
       <button type="button" class="btn" id="pMusicAdd">+ Add the selected track</button> <button type="button" class="btn" id="pMusicOne">Use only the selected track</button> <button type="button" class="btn" id="pMusicClear">Clear</button></p>
     <p><audio id="pMusicPlayer" controls preload="none"></audio></p>
     <p class="hint" id="pMusicInfo"></p>
+    <p class="hint">Choosing a track (or changing the playlist) is saved at once — it is the music Finish and Export… use.</p>
     <label>Music level <span class="range"><input type="range" id="pMusicLevel" min="-36" max="-4" step="1"> <output id="pMusicLevelVal"></output></span></label>
     <label>Duck under the voice <span class="range"><input type="range" id="pMusicDuck" min="0" max="18" step="1"> <output id="pMusicDuckVal"></output></span></label>
     <label>Fade in / out (s) <span class="range"><input type="number" id="pMusicFadeIn" min="0" max="20" step="0.5" style="width:5em"> <input type="number" id="pMusicFadeOut" min="0" max="30" step="0.5" style="width:5em"></span></label>
@@ -272,6 +276,70 @@
   <label class="check"><input type="checkbox" id="newForce"> Overwrite an existing video.yaml</label>
   <menu><button value="cancel">Cancel</button><button id="newGo" type="button" class="primary">Create</button></menu></form></dialog>
 
+<!-- ============================== Export… (every export option on one page) ============================== -->
+<dialog id="dlgExport" class="wide export" data-feature="export.dialog_page" aria-labelledby="exTitle"><form method="dialog" id="exForm">
+  <header class="ex-head"><h2 id="exTitle">Export</h2><button type="button" class="ex-x" id="exClose" title="Close (Esc)" aria-label="Close">×</button></header>
+  <p class="ex-summary" id="exSummary" aria-live="polite"></p>
+  <div class="ex-grid">
+    <fieldset class="ex-sec" id="exSecSource"><legend>Source</legend>
+      <label class="radio"><input type="radio" name="exSource" value="last" id="exSrcLast"> <span>Last take <i class="why" id="exSrcLastWhy"></i></span></label>
+      <label class="radio"><input type="radio" name="exSource" value="pick" id="exSrcPick"> <span>A recording: <select id="exRec" aria-label="Recording"></select> <i class="why" id="exSrcPickWhy"></i></span></label>
+      <label class="radio needs-flags"><input type="radio" name="exSource" value="session" id="exSrcSession"> <span>Whole session — parts stitched at their flags <i class="why" id="exSrcSessionWhy"></i></span></label>
+    </fieldset>
+    <fieldset class="ex-sec" id="exSecVideo"><legend>Video</legend>
+      <label class="radio"><input type="radio" name="exVideo" value="recorded" id="exVidRecorded"> <span>Slides as recorded</span></label>
+      <label class="radio"><input type="radio" name="exVideo" value="crisp" id="exVidCrisp"> <span>Slides re-rendered crisp (pixel-perfect, from the beat timings) <i class="why" id="exVidCrispWhy"></i></span></label>
+      <label>Quality <select id="exQuality"><option value="best">Best (CRF 15, bigger file)</option><option value="high">High (CRF 18, recommended)</option><option value="small">Smaller file (CRF 23)</option></select></label>
+      <p class="hint" id="exVideoHint">1920×1080 · 30 fps · H.264 + AAC 192 kbps — fixed by Finish (NVENC when this computer has it).</p>
+    </fieldset>
+    <fieldset class="ex-sec" id="exSecVoice"><legend><label class="check"><input type="checkbox" id="exVoice"> Podcast voice</label></legend>
+      <label>Preset <select id="exVoicePreset"><option value="podcast">Podcast (smart, recommended)</option><option value="light">Light clean (most natural)</option><option value="max">Studio max</option></select></label>
+      <label>Loudness <select id="exVoiceLufs"><option value="-16">-16 LUFS — podcast (recommended)</option><option value="-14">-14 LUFS — YouTube / Spotify</option><option value="-19">-19 LUFS — mono speech</option><option value="-23">-23 LUFS — broadcast</option></select></label>
+      <p class="ex-row"><button type="button" class="btn" id="exVoicePreview">A/B preview (15 s)</button> <button type="button" class="btn" id="exVoiceMore">Every stage…</button></p>
+    </fieldset>
+    <fieldset class="ex-sec ex-wide" id="exSecMusic"><legend><label class="check"><input type="checkbox" id="exMusic"> Background music</label></legend>
+      <label>Track <span class="ex-pick"><select id="exMusicPick" aria-label="Music track"></select><button type="button" class="btn" id="exMusicPlay" aria-pressed="false">▶ Play</button></span></label>
+      <audio id="exMusicAudio" preload="none" hidden></audio>
+      <p class="hint" id="exMusicInfo"></p>
+      <p class="ex-row">Playlist: <b id="exMusicList"></b></p>
+      <p class="ex-row"><button type="button" class="btn" id="exMusicOne">Use only this track</button> <button type="button" class="btn" id="exMusicAdd">+ Add to playlist</button> <button type="button" class="btn" id="exMusicClear">Clear playlist</button> <label class="btn file-btn">Your own file… <input type="file" id="exMusicUpload" accept="audio/*" hidden></label></p>
+      <label>Level <span class="range"><input type="range" id="exMusicLevel" min="-36" max="-4" step="1"> <output id="exMusicLevelVal"></output></span></label>
+      <label>Duck under the voice <span class="range"><input type="range" id="exMusicDuck" min="0" max="18" step="1"> <output id="exMusicDuckVal"></output></span></label>
+      <label>Fade in / out (s) <span class="range"><input type="number" id="exMusicFadeIn" min="0" max="20" step="0.5" aria-label="Fade in seconds"> <input type="number" id="exMusicFadeOut" min="0" max="30" step="0.5" aria-label="Fade out seconds"></span></label>
+    </fieldset>
+    <fieldset class="ex-sec" id="exSecLogo"><legend><label class="check"><input type="checkbox" id="exLogo"> Logo watermark</label></legend>
+      <div class="logo-pick"><img id="exLogoImg" alt="logo" src="/live/logo"><div><p class="hint" id="exLogoName"></p>
+        <label class="btn file-btn">Choose a logo… <input type="file" id="exLogoUpload" accept="image/png,image/webp,image/jpeg" hidden></label>
+        <button type="button" class="btn" id="exLogoDefault">Built-in logo</button></div></div>
+      <label>Corner <select id="exLogoPos"><option value="br">bottom right</option><option value="bl">bottom left</option><option value="tr">top right</option><option value="tl">top left</option></select></label>
+      <label>Opacity <span class="range"><input type="range" id="exLogoOpacity" min="0" max="1" step="0.05"> <output id="exLogoOpacityVal"></output></span></label>
+      <label>Size <span class="range"><input type="range" id="exLogoSize" min="4" max="30" step="1"> <output id="exLogoSizeVal"></output></span></label>
+    </fieldset>
+    <fieldset class="ex-sec" id="exSecExtras"><legend>Extras (after the MP4)</legend>
+      <label class="check"><input type="checkbox" id="exStills" value="stills"> Contact sheet + slides PDF</label>
+      <label class="check"><input type="checkbox" id="exCues" value="cues"> Sound-cue sheet + edit list</label>
+      <label class="check"><input type="checkbox" id="exBuild" value="build"> Slide clips + steps.json + prompter.html</label>
+      <label class="check"><input type="checkbox" id="exGolden" value="golden"> Reproducibility check (golden)</label>
+    </fieldset>
+    <fieldset class="ex-sec ex-wide" id="exSecOutput"><legend>Output</legend>
+      <label>File name <span class="ex-pick"><input type="text" id="exName" spellcheck="false" aria-label="Output file name"><i>.mp4</i></span></label>
+      <label>Folder <span class="ex-pick"><input type="text" id="exFolder" readonly aria-label="Output folder"><button type="button" class="btn" id="exOpenFolder">Open folder</button></span></label>
+      <label class="check"><input type="checkbox" id="exOpenAfter"> Open the folder when the export is done</label>
+    </fieldset>
+  </div>
+  <div class="ex-progress" id="exProgress" hidden aria-live="polite">
+    <progress id="exBar" max="1" value="0"></progress> <span id="exStep"></span>
+    <div id="exResult"></div>
+    <details><summary>Details (log)</summary><pre id="exLog"></pre></details>
+  </div>
+  <menu class="ex-menu">
+    <button type="button" id="exReset" title="Every export setting back to the recommended values">Reset to recommended</button>
+    <button type="button" id="exSaveDefault" title="Remember these settings as your own default">Save as my default</button>
+    <button type="button" id="exLoadDefault" hidden>Use my default</button>
+    <span class="grow"></span>
+    <button type="button" id="exGo" class="primary big">Export</button>
+  </menu>
+</form></dialog>
 
 <dialog id="dlgTimeline" class="timeline" data-feature="record.timeline_dialog" aria-label="Timeline">
   <header class="tl-head">
@@ -320,7 +388,7 @@
   <div id="tlScroll" class="tl-scroll" tabindex="0"><canvas id="tlCanvas"></canvas><div id="tlSpacer" class="tl-spacer"></div></div>
   <div id="tlLoading" class="tl-loading" hidden>Reading the waveform…</div>
 </dialog>
-<script src="/live_ui/studio.js?v=20261215a"></script>
+<script src="/live_ui/studio.js?v=20261216a"></script>
 <script src="/live_ui/timeline.js?v=20261215a"></script>
 </body>
 </html>

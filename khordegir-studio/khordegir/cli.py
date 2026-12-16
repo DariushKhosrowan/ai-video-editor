@@ -185,10 +185,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_fin.add_argument("--rerender", action="store_true", help="Re-render visuals crisp from the beat sidecar and lay the recorded audio under them")
     p_fin.add_argument("--project", default=None, help="Project folder (default: read from the sidecar)")
     p_fin.add_argument("--crf", type=int, default=18, help="x264 CRF (default 18)")
-    p_fin.add_argument("--logo", default=None, help="Burn a logo watermark into the bottom-right corner: 'default' (bundled English Convey logo) or an image file (PNG with transparency works best)")
+    p_fin.add_argument("--logo", default=None, help="Burn a logo watermark into a corner (--logo-position, default bottom-right): 'default' (bundled English Convey logo) or an image file (PNG with transparency works best)")
     p_fin.add_argument("--logo-opacity", type=float, default=0.35, help="Logo opacity 0-1 (default 0.35)")
     p_fin.add_argument("--logo-size", type=float, default=12.0, help="Logo width in %% of the video width (default 12)")
-    p_fin.add_argument("--logo-margin", type=float, default=2.5, help="Gap to the right/bottom edge in %% of the video width (default 2.5)")
+    p_fin.add_argument("--logo-margin", type=float, default=2.5, help="Gap to the edges in %% of the video width (default 2.5)")
+    p_fin.add_argument("--logo-position", default="br", choices=("br", "bl", "tr", "tl"), help="Logo corner: br (bottom-right, default), bl, tr, tl")
     p_fin.add_argument("--voice", default=None, choices=("podcast", "light", "max", "off"), help="Podcast voice: enhance the recorded voice before the video is finished (podcast = smart, recommended)")
     p_fin.add_argument("--voice-strength", default="auto", help="AI clean-up blended with the original: auto (from the analysis) or 0-1")
     p_fin.add_argument("--voice-lufs", type=float, default=-16.0, help="Target loudness in LUFS (default -16; YouTube plays -14 at full level)")
@@ -498,9 +499,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 0 if not errs else 1
     if args.command == "finish":
         from .finish import finish
-        from .watermark import make as make_watermark
+        from .watermark import make as make_watermark, POSITIONS
         from .voice_enhance import make as make_voice
-        wm = make_watermark(args.logo, args.logo_opacity, args.logo_size, args.logo_margin) if args.logo else None
+        wm = make_watermark(args.logo, args.logo_opacity, args.logo_size, args.logo_margin, args.logo_position) if args.logo else None
         from .voice_enhance import controls_from_args as _vc
         voice = make_voice(args.voice, args.voice_strength, args.voice_lufs, args.voice_backend, controls=_vc(args, "voice-"),
                            true_peak=args.voice_true_peak) if args.voice and args.voice != "off" else None
@@ -514,7 +515,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             v = res["voice"]
             print(f"  voice: {v['plan']['label']} · {(v.get('ml') or {}).get('license') or 'ffmpeg DSP'} · {v['after']['lufs']:.1f} LUFS · true peak {v['after']['true_peak']:.1f} dBTP")
         if wm:
-            print(f"  logo: {Path(wm['file']).name} · opacity {round(wm['opacity'] * 100)}% · {wm['size']:g}% wide · bottom-right")
+            print(f"  logo: {Path(wm['file']).name} · opacity {round(wm['opacity'] * 100)}% · {wm['size']:g}% wide · {POSITIONS[wm['position']]}")
         if res.get("music"):
             _print_music(res["music"])
         if res.get("note"):
