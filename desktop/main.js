@@ -146,7 +146,7 @@ async function openProject(dir) {
     const base = await servers.startStudio(dir);
     log(`studio at ${base} for ${dir}`);
     await mainWin.loadURL(`${base}/studio`);
-    await recorder.warmStage(base).catch((e) => log(`warm stage: ${e.message}`));
+    await recorder.warmStage(base, dir).catch((e) => log(`warm stage: ${e.message}`));
     if (process.env.KHORDEGIR_E2E_RECORD) selfTest(Number(process.env.KHORDEGIR_E2E_RECORD) || 4);
   } catch (e) {
     log(e.message);
@@ -279,6 +279,9 @@ ipcMain.handle("kd:project", guard((info) => {
   const changed = config.project !== dir;
   config.project = dir; addRecent(dir, info.title); writeConfig(config);
   if (changed) buildMenu();
+  // File → Open project inside the page switches the server in place: the off-screen recording stage must follow, or
+  // the next take records the previous project's slides
+  if (servers && servers.studioUrl && recorder && !recorder.job) recorder.warmStage(servers.studioUrl, dir).catch((e) => log(`warm stage: ${e.message}`));
   return { ok: true };
 }));
 

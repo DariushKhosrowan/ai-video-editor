@@ -27,6 +27,7 @@ project (``video.yaml`` → same ``say`` that ``steps.json`` exports) and never 
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import mimetypes
 import os
@@ -59,7 +60,7 @@ ACTIONS = ("next", "prev", "first", "last", "goto", "blank", "unblank", "reset_t
 class LiveState:
     """Thread-safe current-beat state shared by every stage/prompter client."""
 
-    def __init__(self, total: int):
+    def __init__(self, total: int, project: str = ""):
         if total < 1:
             raise ValueError("project has no beats")
         self.total = int(total)
@@ -68,12 +69,15 @@ class LiveState:
         self.seq = 0
         self.cue = {"n": 0, "kind": ""}
         self.started_at = time.time()
+        # the open project: every page that renders slides (the stage window, the desktop app's off-screen recording
+        # stage, the studio) compares it with the beats it loaded and reloads them when the project was switched
+        self.project = str(project or "")
         self._lock = threading.Lock()
         self._subs: List[queue.Queue] = []
 
     def snapshot(self) -> Dict[str, Any]:
         return {"beat": self.beat, "total": self.total, "blank": self.blank, "seq": self.seq,
-                "startedAt": self.started_at, "now": time.time(), "cue": dict(self.cue)}
+                "startedAt": self.started_at, "now": time.time(), "cue": dict(self.cue), "project": self.project}
 
     def apply(self, action: str, beat: Optional[int] = None) -> Dict[str, Any]:
         action = str(action or "").lower()
@@ -107,6 +111,18 @@ class LiveState:
                 self.seq += 1
             snap = self.snapshot()
             subs = list(self._subs) if changed else []
+        for q in subs:
+            try:
+                q.put_nowait(snap)
+            except queue.Full:
+                pass
+        return snap
+
+    def publish(self) -> Dict[str, Any]:
+        """Push the current state to every live page (e.g. after a project switch: it names the new project)."""
+        with self._lock:
+            snap = self.snapshot()
+            subs = list(self._subs)
         for q in subs:
             try:
                 q.put_nowait(snap)
@@ -448,19 +464,29 @@ class Recorder:
             return []
 
     def seekable(self, part: str) -> Path:
-        """A copy of the part with a seek index (MediaRecorder files have none), remuxed once without re-encoding."""
+        """A copy of the part with a seek index (MediaRecorder files have none), remuxed once without re-encoding.
+        The copy is named after the part's stamp (full path + size + mtime), so two takes with the same file name — in
+        two projects, or a re-recorded take — can never be served each other's copy."""
         from .finish import _ffmpeg
         f = self._part(part)
-        out = self.folder / ".timeline" / f.name
-        out.parent.mkdir(exist_ok=True)
-        tag = out.with_name(out.name + ".stamp")
         stamp = self._stamp(f)
-        if not out.is_file() or not tag.is_file() or tag.read_text(encoding="utf-8") != stamp:
-            tmp = out.with_name("tmp-" + out.name)
+        key = hashlib.sha1(stamp.encode("utf-8")).hexdigest()[:12]
+        cache_dir = self.folder / ".timeline"
+        cache_dir.mkdir(exist_ok=True)
+        out = cache_dir / f"{f.stem}.{key}{f.suffix.lower()}"
+        if not out.is_file():
+            tmp = cache_dir / f"tmp-{uuid.uuid4().hex[:8]}-{out.name}"
             args = ["-movflags", "+faststart"] if f.suffix.lower() in (".mp4", ".m4a") else []
-            subprocess.run([_ffmpeg(), "-v", "error", "-y", "-i", str(f), "-c", "copy", *args, str(tmp)], check=True, capture_output=True)
-            tmp.replace(out)
-            tag.write_text(stamp, encoding="utf-8")
+            try:
+                subprocess.run([_ffmpeg(), "-v", "error", "-y", "-i", str(f), "-c", "copy", *args, str(tmp)], check=True, capture_output=True)
+                tmp.replace(out)
+            finally:
+                tmp.unlink(missing_ok=True)
+            for old in cache_dir.glob(f"{f.stem}.*{f.suffix.lower()}"):  # older copies of this part (it was re-recorded)
+                if old != out and re.fullmatch(re.escape(f.stem) + r"\.[0-9a-f]{12}" + re.escape(f.suffix.lower()), old.name):
+                    old.unlink(missing_ok=True)
+            for legacy in (cache_dir / f.name, cache_dir / (f.name + ".stamp")):  # the old name-keyed copy
+                legacy.unlink(missing_ok=True)
         return out
 
     def preroll(self, part: str, t: float, n: float) -> bytes:
@@ -506,7 +532,7 @@ class LiveApp:
         self.pdir = Path(self.proj["dir"]).resolve()
         self.extra: Dict[str, Path] = {}
         self.beats = build_beats(self.proj, self.extra)
-        self.state = LiveState(len(self.beats))
+        self.state = LiveState(len(self.beats), str(self.pdir))
         ltr = "english" in str(self.proj.get("theme") or "").lower() or str(self.proj.get("lang") or "").lower().startswith("en")
         self.meta = {
             "title": self.proj.get("title") or self.pdir.name,
@@ -620,6 +646,7 @@ class LiveApp:
         self.state._subs = old._subs
         self.state.seq = old.seq + 1
         self.state.apply("first")
+        self.state.publish()  # always: "first" on a project already on beat 1 changed nothing and told no page
 
     def recordings(self) -> List[Dict[str, Any]]:
         d = self.recorder.folder
@@ -956,7 +983,11 @@ class LiveApp:
                     return self._send(200, body, "application/json; charset=utf-8",
                                       {"Content-Disposition": 'attachment; filename="khordegir-studio-settings.json"'})
                 if p == "/live/state":
-                    return self._json(app.last_state())
+                    # the live beat state ({beat,total,blank,seq,…,project}: passive stage pages read it once — the
+                    # desktop app's off-screen recording stage among them) + the last state for session restore
+                    # ({snapshot, recent}). c1fd470 answered only the latter, so a passive stage showed nothing until
+                    # the next key press
+                    return self._json({**app.state.snapshot(), **app.last_state()})
                 if p == "/live/voice/file":
                     qs = dict(x.split("=", 1) for x in url.query.split("&") if "=" in x)
                     try:
@@ -982,6 +1013,12 @@ class LiveApp:
                     return self._json({"session": app.recorder.last_session(), "project": str(app.pdir)})
                 if p in ("/live/timeline", "/live/seekable"):
                     qs = dict(x.split("=", 1) for x in url.query.split("&") if "=" in x)
+                    # a timeline opened for another project (a page left over from before File → Open project) must
+                    # never be answered from the project that is open now
+                    want = unquote(qs.get("p", ""))
+                    if want and Path(want).resolve() != app.pdir:
+                        return self._json({"ok": False, "error": f"this timeline belongs to another project ({Path(want).name}); "
+                                                                 f"{app.pdir.name} is open now — reload the Studio"}, 409)
                     try:
                         if p == "/live/timeline":
                             return self._json(app.recorder.timeline_part(unquote(qs.get("part", ""))))
@@ -1012,8 +1049,6 @@ class LiveApp:
                 if p == "/quest/images":
                     from .images import place_images
                     return self._json(place_images(app.pdir))
-                if p == "/live/state":
-                    return self._json(app.state.snapshot())
                 if p == "/live/system":  # GPU / NVENC / power, for Preferences → Check this computer
                     from .gpu import status
                     return self._json(status())

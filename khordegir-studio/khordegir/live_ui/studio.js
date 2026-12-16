@@ -152,7 +152,23 @@
   const fmtSay = (t) => esc(t || "(no narration — visual beat)").replace(/\(pause\)/gi, '<span class="pause">⏸ pause</span>');
   const firstLine = (t) => { const m = String(t || "").match(/^.*?[.!?](\s|$)/); return (m ? m[0] : String(t || "")).replace(/\(pause\)/gi, "").trim(); };
   let lastCue = null;
+  // another window switched the project (File → Open project there, or the desktop app restarted the server on the same
+  // port): this page still holds the old project's beats, session and timeline — confirm with the server, then reload
+  let projectCheck = false;
+  async function projectChanged(s) {
+    if (projectCheck || !s.project || !meta.project || s.project === meta.project) return;
+    projectCheck = true;
+    try {
+      const m = await (await fetch("/live/meta", { cache: "no-store" })).json();
+      if (m.project && m.project !== meta.project) {
+        if (rec) { setStatus(`Another project (${m.name || m.project}) was opened while recording — stop, then reload the Studio`, true); return; }
+        await flushSave(); location.reload(); return;
+      }
+    } catch (_) { /* server unreachable: keep going */ }
+    projectCheck = false;
+  }
   function render(s) {
+    if (s.project && meta.project && s.project !== meta.project) { projectChanged(s); return; }
     const prevBeat = state ? state.beat : null, prevBlank = state ? state.blank : null;
     const cue = s.cue || { n: 0, kind: "" };
     const fireCue = lastCue !== null && cue.n !== lastCue ? cue.kind : ""; lastCue = cue.n;
@@ -603,7 +619,8 @@
             try { const d = (await navigator.mediaDevices.enumerateDevices()).find((x) => x.deviceId === prefs.camDev); camLabel = d ? d.label : ""; } catch (_) {}
           }
           const at = o.mic && o.mic.getAudioTracks()[0];
-          const r = await desk.recorder.start({ file: take.file, video: o.hasVideo, stage: o.stage, micLabel: at ? at.label : "",
+          // project: the desktop app makes sure its off-screen recording stage shows THIS project's slides
+          const r = await desk.recorder.start({ file: take.file, project: meta.project || "", video: o.hasVideo, stage: o.stage, micLabel: at ? at.label : "",
             cam: !!prefs.cam, camLabel, camPos: prefs.camPos, camSize: prefs.camSize, mbps: prefs.mbps });
           if (!r || !r.ok) throw new Error((r && r.error) || "native recorder failed");
           if (a.onstarted) a.onstarted();

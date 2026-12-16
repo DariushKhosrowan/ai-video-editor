@@ -11,6 +11,10 @@
  * refuses parts recorded for another project — a shared recordings folder), beat labels come only from the open
  * project's beats and only for parts recorded for it, and a part without beat timings shows "no scene data" instead of
  * borrowing beat 1's text. Server caches are keyed by the part's full path + size + mtime.
+ *
+ * The preview video's URL carries the project and the part's stamp (/live/seekable?part=…&p=<project>&v=<stamp>):
+ * take names repeat (take-…, <session>-p1), so a bare ?part= URL could be answered from the browser's media cache
+ * or by a server that has another project open; with p= the server refuses (409) instead of playing the wrong video.
  */
 (function () {
   "use strict";
@@ -50,7 +54,7 @@
 
   // ------------------------------------------------------------------ data
   function reset() { // nothing of a previous open (another session, another project) may survive
-    tl.parts = []; tl.total = 0; tl.head = 0; tl.scroll = 0; tl.partIdx = -1; tl.drag = null; tl.loadedFor = ""; tl.foreign = 0;
+    tl.parts = []; tl.total = 0; tl.head = 0; tl.scroll = 0; tl.partIdx = -1; tl.drag = null; tl.loadedFor = ""; tl.foreign = 0; tl.stale = false; tl.src = "";
     if (vid) { vid.pause(); vid.removeAttribute("src"); vid.load(); }
     $("tlSay").textContent = ""; $("tlWhere").textContent = ""; $("tlPicked").textContent = "";
     if (ctx) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); }
@@ -66,15 +70,16 @@
       const sg = sess.segments[i];
       let info = { duration: sg.duration || 0, peaks: [], pps: 100, events: [] }, own = true;
       try {
-        const r = await fetch(`/live/timeline?part=${encodeURIComponent(sg.name)}`);
+        const r = await fetch(`/live/timeline?part=${encodeURIComponent(sg.name)}${project ? "&p=" + encodeURIComponent(project) : ""}`, { cache: "no-store" });
         if (r.ok) info = await r.json();
+        else if (r.status === 409) { own = false; tl.stale = true; }
         else if (r.status === 404) { const e = await r.json().catch(() => ({})); if (/another project/.test(e.error || "")) { own = false; tl.foreign += 1; } }
       } catch (_) { /* waveform unavailable: the timeline still works from the session's own times */ }
       if (info.project && project && info.project !== project) own = false;
       const dur = info.duration || sg.duration || 0;
       const len = Math.min(sg.keep != null ? sg.keep : dur, dur || Infinity);
       const events = own ? (info.events || []).slice().sort((a, b) => a.t - b.t) : [];
-      parts.push({ i, name: sg.name, off, len, dur, own, peaks: info.peaks || [], ppsData: info.pps || 100, events, pauses: findPauses(info.peaks || [], info.pps || 100, len) });
+      parts.push({ i, name: sg.name, stamp: info.stamp || "", project, off, len, dur, own, peaks: info.peaks || [], ppsData: info.pps || 100, events, pauses: findPauses(info.peaks || [], info.pps || 100, len) });
       off += len;
     }
     tl.pending = { parts, total: off, key };
@@ -261,12 +266,14 @@
     if (x < tl.scroll + 30) wrap.scrollLeft = Math.max(0, x - W * 0.25);
     else if (x > tl.scroll + W - 30) wrap.scrollLeft = x - W * 0.75;
   }
+  // the preview URL of a part: unique per project + take version, so no cache can hand back another project's video
+  const srcOf = (p) => `/live/seekable?part=${encodeURIComponent(p.name)}${p.project ? "&p=" + encodeURIComponent(p.project) : ""}${p.stamp ? "&v=" + encodeURIComponent(p.stamp.split(":").slice(-2).join("-")) : ""}`;
   function previewAt(abs) {
     if (!vid || !tl.parts.length) return;
-    const at = locate(abs), p = tl.parts[at.i];
-    if (tl.partIdx !== at.i) {
-      tl.partIdx = at.i;
-      vid.src = `/live/seekable?part=${encodeURIComponent(p.name)}`;
+    const at = locate(abs), p = tl.parts[at.i], src = srcOf(p);
+    if (tl.partIdx !== at.i || tl.src !== src) {
+      tl.partIdx = at.i; tl.src = src;
+      vid.src = src;
       vid.load();
     }
     seekPending = at.t;
@@ -381,7 +388,8 @@
     $("tlLoading").hidden = true;
     // publish the parts, the zoom and the playhead in one step (nothing can act on a half-opened timeline)
     if (tl.pending) { tl.parts = tl.pending.parts; tl.total = tl.pending.total; tl.loadedFor = tl.pending.key; tl.pending = null; }
-    if (tl.foreign) A.setStatus(`${tl.foreign} part(s) of this session were recorded for another project — shown without scenes`, "warn");
+    if (tl.stale) A.setStatus("Another project was opened since this Studio page loaded — reload the Studio (Ctrl+R) to see its timeline", true);
+    else if (tl.foreign) A.setStatus(`${tl.foreign} part(s) of this session were recorded for another project — shown without scenes`, "warn");
     tl.partIdx = -1;
     fit();
     const cur = A.resumeFlag();
@@ -390,7 +398,7 @@
   }
   function close() {
     pause(); tl.open = false;
-    if (vid) { vid.removeAttribute("src"); vid.load(); } tl.partIdx = -1;
+    if (vid) { vid.removeAttribute("src"); vid.load(); } tl.partIdx = -1; tl.src = "";
     const dlg = $("dlgTimeline"); if (dlg.open) dlg.close();
   }
 

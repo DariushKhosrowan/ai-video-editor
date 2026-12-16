@@ -61,19 +61,33 @@
     document.title = `stage ${n}/${state.total}`;
   }
 
-  window.addEventListener("load", async () => {
-    const r = await fetch("/live/beats");
-    const data = await r.json();
-    beats = data.beats; meta = data.meta;
+  // the beats of the project that is open NOW. A stage page outlives File → Open project (a /stage window, an OBS
+  // source, the desktop app's off-screen recording stage): when the live state names another project, the slides are
+  // reloaded from the server — otherwise it would go on showing (and the desktop recorder recording) the first
+  // project's slides at the new project's beat numbers.
+  async function loadBeats() {
+    const data = await (await fetch("/live/beats", { cache: "no-store" })).json();
+    beats = data.beats; meta = data.meta; shown = null;
+    window.liveStage.project = meta.project || "";
     Stage.useTheme(meta.theme);
     if (meta.format) Stage.setFormat(meta.format);
+  }
+  async function current(s) { // false = a stale relay from a page of another project: ignore it
+    if (!s.project || !meta || s.project === meta.project) return true;
+    try { await loadBeats(); } catch (_) { return false; }
+    return s.project === meta.project;
+  }
+
+  window.addEventListener("load", async () => {
+    await loadBeats();
     // thumbnails and the studio (unless Preferences → "play stage sound effects") stay silent: SFX would bleed into the mic
     if ((thumb || q.get("mute") === "1") && window.StageSFX && window.StageSFX.setMuted) window.StageSFX.setMuted(true);
     let pending = null, busy = false;
     const pump = async () => {
       if (busy || !pending) return;
       busy = true; const s = pending; pending = null;
-      await show(s); busy = false; pump();
+      if (await current(s)) await show(s);
+      busy = false; pump();
     };
     KhordegirLive.create((s) => { pending = s; pump(); }, { passive: thumb || q.get("studio") === "1" });
   });

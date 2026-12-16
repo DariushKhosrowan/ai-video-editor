@@ -19,6 +19,14 @@ function probeEncoder(ffmpeg, encoder) {
   });
 }
 
+function stageUrlFor(baseUrl, project) {
+  return `${baseUrl}/stage?studio=1&mute=1&capture=1${project ? "&project=" + encodeURIComponent(path.resolve(project)) : ""}`;
+}
+function samePath(a, b) {
+  const n = (x) => path.resolve(String(x || "")).replace(/[\\/]+$/, "");
+  return process.platform === "win32" ? n(a).toLowerCase() === n(b).toLowerCase() : n(a) === n(b);
+}
+
 class NativeRecorder {
   constructor({ ffmpeg = "ffmpeg", log = () => {}, forceEncoder = "" } = {}) {
     this.ffmpeg = ffmpeg;
@@ -49,9 +57,11 @@ class NativeRecorder {
     return caps;
   }
 
-  /** Keep the off-screen stage loaded so Record starts instantly. */
-  async warmStage(baseUrl) {
-    const url = `${baseUrl}/stage?studio=1&mute=1&capture=1`;
+  /** Keep the off-screen stage loaded so Record starts instantly. Keyed by server AND project: the server is restarted
+   *  on the same port for another project (and File → Open project switches it in place), so a URL without the project
+   *  kept the FIRST project's slides loaded and every take recorded them under the new project's voice and beats. */
+  async warmStage(baseUrl, project = "") {
+    const url = stageUrlFor(baseUrl, project);
     if (this.stageWin && !this.stageWin.isDestroyed() && this.stageUrl === url) return;
     this.disposeStage();
     const win = new BrowserWindow({
@@ -86,6 +96,32 @@ class NativeRecorder {
     this.stageWin = null; this.stageUrl = "";
   }
 
+  /** The project whose slides the off-screen stage has loaded ("" = unknown: an older stage page). */
+  async stageProject(waitMs = 4000) {
+    const until = Date.now() + waitMs;
+    for (;;) {
+      if (!this.stageWin || this.stageWin.isDestroyed()) return "";
+      let v = "";
+      try { v = String(await this.stageWin.webContents.executeJavaScript("(window.liveStage && window.liveStage.project) || ''", true) || ""); }
+      catch (_) { v = ""; }
+      if (v || Date.now() >= until) return v; // the page fetches its beats right after load
+      await new Promise((r) => setTimeout(r, 100));
+    }
+  }
+
+  /** Before a take: the stage must show `project`'s slides — reload it otherwise. */
+  async ensureStage(baseUrl, project) {
+    if (baseUrl) await this.warmStage(baseUrl, project);
+    if (!project || !this.stageWin) return;
+    const have = await this.stageProject();
+    if (have && samePath(have, project)) return;
+    this.log(`stage showed ${have || "an unknown project"}, not ${project} — reloading it`);
+    this.disposeStage();
+    await this.warmStage(baseUrl, project);
+    const now = await this.stageProject();
+    if (now && !samePath(now, project)) throw new Error(`the recording stage shows ${now}, not ${project} — restart the Studio`);
+  }
+
   async _waitFirstFrame() {
     const wc = this.stageWin.webContents;
     wc.startPainting();
@@ -110,7 +146,7 @@ class NativeRecorder {
     this.job = { opts: Object.assign({}, opts, { mic, camDevice }), parts: [], partsDir, seg: null, state: "starting", dropped: 0, written: 0 };
     try {
       if (opts.stage) {
-        if (opts.baseUrl) await this.warmStage(opts.baseUrl);
+        await this.ensureStage(opts.baseUrl, opts.project || "");
         if (!this.stageWin) throw new Error("stage window unavailable");
         await this._waitFirstFrame();
       }
@@ -245,4 +281,4 @@ class NativeRecorder {
   }
 }
 
-module.exports = { NativeRecorder };
+module.exports = { stageUrlFor, samePath, NativeRecorder };
