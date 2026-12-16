@@ -42,6 +42,26 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 from . import watermark as _wm
 
 
+def _move(src: Path, dst: Path) -> None:
+    """Move ``src`` onto ``dst``, also across filesystems. The finish steps work in the system temp folder, which is
+    often a different disk (tmpfs) from the project, where ``Path.replace`` fails with EXDEV "Invalid cross-device
+    link". Copy next to ``dst`` first and swap it in atomically, so a half-written file never sits at ``dst``."""
+    src, dst = Path(src), Path(dst)
+    if not src.exists():
+        return
+    try:
+        src.replace(dst)
+        return
+    except OSError as e:
+        import errno
+        if e.errno != errno.EXDEV:
+            raise
+    part = dst.with_name(".moving-" + dst.name)
+    shutil.copy2(src, part)
+    part.replace(dst)
+    src.unlink(missing_ok=True)
+
+
 def _ffmpeg() -> str:
     ff = shutil.which("ffmpeg")
     if not ff:
@@ -397,7 +417,7 @@ def _finish(rec: Path, tmp: Path, out: Optional[str], rerender_slides: bool, pro
             st = stitch_session(rec, tmp / "stitched.mp4", crf, watermark)
             wav, rep = _voice_from_file(Path(st["out"]), vf, tmp, vf_lufs, log)
             swap_audio(Path(st["out"]), wav, dst)
-            sidecar_path(Path(st["out"])).replace(sidecar_path(dst))
+            _move(sidecar_path(Path(st["out"])), sidecar_path(dst))
             return dict(st, out=str(dst), voice_file=rep)
         if not rerender_slides and session_has_video(rec):
             if not voice:
@@ -407,7 +427,7 @@ def _finish(rec: Path, tmp: Path, out: Optional[str], rerender_slides: bool, pro
             dst = Path(out) if out else rec.with_name(base + "-final.mp4")
             st = stitch_session(rec, tmp / "stitched.mp4", crf, watermark)
             rep = ve.enhance(st["out"], dst, log=log, **ve.enhance_kwargs(voice))
-            sidecar_path(Path(st["out"])).replace(sidecar_path(dst))
+            _move(sidecar_path(Path(st["out"])), sidecar_path(dst))
             return dict(st, out=str(dst), voice=rep)
         # crisp slides (or a voice-only session): stitch the parts, then re-render the slides under the stitched audio
         stitched = Path(stitch_session(rec, rec.with_name(base + (".stitched.mp4" if session_has_video(rec) else ".stitched.m4a")), crf)["out"])
