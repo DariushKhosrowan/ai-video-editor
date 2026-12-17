@@ -1,0 +1,105 @@
+# news-history-kit — one short English deck that shows each reusable template built for the
+# "Can Congress Stop Trump's War?" video once: vote_tally, stamp_sequence, map_dots, split_crack,
+# subscribe_nudge, rehook_card (+ the existing end_screen). Copy any beat into your own video.yaml.
+# Build/preview:  python3 -m khordegir lint examples/news-history-kit
+#                 python3 -m khordegir stills examples/news-history-kit
+# Photos are the studio's bundled stock (khordegir/assets/…); facts are sourced in each beat's `source`.
+title: "Who Decides War? (template gallery)"
+style: viral-v2
+theme: english-convey
+presenter: hidden
+chapters:
+  - {title: "THE VOTE", short: "The hook", image: assets/archive-newspaper.jpg}
+  - {title: "PART 1 · THE RULES", short: "The rules", image: assets/library-research-archive.jpg}
+slides:
+  - template: vote_tally
+    act: 1
+    chapter_title: THE VOTE
+    say: 213 to 208. Five votes.
+    eyebrow: US House · Dec 10, 2026
+    title: Bring US forces *home* from the Iran war
+    yeas: 213
+    nays: 208
+    count_at: "213"
+    result: PASSED
+    result_at: Five
+    image: assets/conference-glass-table.jpg
+    source: Clerk of the House, Roll Call 354
+  - template: split_crack
+    act: 1
+    chapter_title: THE VOTE
+    say: It's a 237-year-old fight. Stay to the end for Congress's weapon.
+    retention: payoff-promise
+    title: Who decides *war*?
+    a_image: assets/library-research-archive.jpg
+    b_image: assets/documentary-film-desk.jpg
+    a_label: Congress
+    a_sub: Declares war
+    b_label: The President
+    b_sub: Commander in chief
+    crack_at: fight
+  - template: map_dots
+    act: 1
+    chapter_title: THE VOTE
+    say: America fought in Korea, Vietnam, the Gulf, Iraq, Afghanistan, Libya.
+    title: Wars *without* a declaration
+    counter_label: conflicts
+    caption: Not *one* formal declaration
+    dots:
+      - {label: Korea, year: 1950, lat: 38, lon: 127, at: Korea, side: up}
+      - {label: Vietnam, year: 1964, lat: 16, lon: 107, at: Vietnam, side: down}
+      - {label: Persian Gulf, year: 1991, lat: 27, lon: 50, at: Gulf, side: down}
+      - {label: Iraq, year: 2003, lat: 33, lon: 44, at: Iraq, side: up}
+      - {label: Afghanistan, year: 2001, lat: 34, lon: 66, at: Afghanistan, side: right}
+      - {label: Libya, year: 2011, lat: 27, lon: 17, at: Libya, side: left}
+    source: senate.gov — About Declarations of War by Congress
+  - template: rehook_card
+    act: 1
+    chapter_title: THE VOTE
+    say: "But here's the twist: this fight is older than the Capitol. Why?"
+    question: So how did this fight *start*?
+    next: "Next · Part 1: The rules"
+    image: assets/vintage-manuscript-desk.jpg
+    at: twist
+    retention: re-hook
+  - template: chapter_title
+    act: 2
+    chapter_title: PART 1 · THE RULES
+    say: Part one. The rules.
+    number: 1
+    total: 1
+    title: The *rules*
+    image: assets/library-research-archive.jpg
+  - template: stamp_sequence
+    act: 2
+    chapter_title: PART 1 · THE RULES
+    say: Nixon vetoed it. Congress overrode him in November 1973.
+    eyebrow: October – November 1973
+    title: The War Powers Resolution
+    stamps:
+      - {text: VETOED, at: vetoed, color: danger}
+      - {text: OVERRIDDEN, at: overrode, color: good}
+    caption: Two-thirds of *both* chambers
+    caption_at: November
+    image: assets/archive-newspaper.jpg
+    source: history.house.gov — The War Powers Resolution
+  - template: subscribe_nudge
+    act: 2
+    chapter_title: PART 1 · THE RULES
+    say: If you're enjoying this, subscribe. It helps a small channel.
+    text: If you're enjoying this, *subscribe*. It helps a small channel.
+    channel: English Convey
+    handle: "@EnglishConvey"
+    at: subscribe
+    image: assets/podcast-studio-mic.jpg
+  - template: end_screen
+    act: 2
+    chapter_title: PART 1 · THE RULES
+    say: Who should decide? Tell me in the comments, and watch these next.
+    question: Who should decide when America goes to *war*?
+    eyebrow: Comment below
+    videos:
+      - {title: "Can Congress Control AI?", image: assets/ai-glass-reflection.jpg, label: Watch next}
+      - {title: "The Countries That Banned Christmas (And Lost)", image: assets/vintage-globe.jpg, label: Also on the channel}
+    subscribe: SUBSCRIBE
+    retention: comment-question

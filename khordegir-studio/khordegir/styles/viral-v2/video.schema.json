@@ -71,6 +71,7 @@
        "kinetic_text",
        "kinetic_words",
        "lower_third",
+       "map_dots",
        "map_pin",
        "mistake_vs_correct",
        "montage",
@@ -86,11 +87,15 @@
        "quote_card",
        "quote_cinematic",
        "quote_highlight",
+       "rehook_card",
        "split_compare",
+       "split_crack",
        "split_screen",
+       "stamp_sequence",
        "stat_bars",
        "stat_counter",
        "study_card",
+       "subscribe_nudge",
        "three_cards",
        "timeline_track",
        "title_card",
@@ -99,6 +104,7 @@
        "two_source_compare",
        "versus_split",
        "viral_podcast",
+       "vote_tally",
        "waffle_chart",
        "zoom_to_detail",
        "annotate",
@@ -119,6 +125,7 @@
        "chapter-map",
        "chapter-title",
        "chapter_opener",
+       "chapter_rehook",
        "chapters_overview",
        "chart_reveal",
        "checklist-reveal",
@@ -127,9 +134,12 @@
        "cliffhanger",
        "countdown_list",
        "counter",
+       "crack_compare",
+       "cracked_split",
        "definition",
        "dictionary",
        "dont_do_this",
+       "dot_map",
        "editorial-quote",
        "end-screen",
        "endscreen",
@@ -155,11 +165,14 @@
        "location",
        "lower-third",
        "lower-third-v2",
+       "map-dots",
        "map-pin",
+       "map_lights",
        "marker_quote",
        "markup_text",
        "meanwhile",
        "messages-thread",
+       "mid_subscribe",
        "mistake-vs-correct",
        "montage-sequence",
        "myth-vs-fact",
@@ -191,15 +204,22 @@
        "ranking",
        "recap",
        "recap_stack",
+       "rehook-card",
        "research-card",
        "research-sheet",
        "roadmap",
+       "roll_call",
        "sequence",
        "split-compare",
+       "split-crack",
        "split-screen",
+       "stamp-sequence",
+       "stamps",
        "stat-bars",
        "stat-counter",
        "study-card",
+       "subscribe-nudge",
+       "subscribe_reminder",
        "table_of_contents",
        "thesis-card",
        "three-cards",
@@ -210,9 +230,13 @@
        "top_n",
        "true-false",
        "truefalse",
+       "twist_card",
        "two-source-compare",
        "versus",
+       "veto_override",
        "viral-podcast",
+       "vote-tally",
+       "vote_board",
        "vs",
        "vs-card",
        "waffle",
@@ -1589,6 +1613,55 @@
        "properties": {
         "template": {
          "enum": [
+          "map_dots",
+          "map-dots",
+          "map_lights",
+          "dot_map"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "dots"
+       ],
+       "properties": {
+        "dots": {
+         "type": "array",
+         "maxItems": 12,
+         "description": "dots [{label, year, lat, lon, x, y, at, side: up|down|left|right}] (≤12; neighbours: give them different sides)"
+        },
+        "title": {},
+        "eyebrow": {},
+        "caption": {
+         "description": "caption (lands after the last dot)"
+        },
+        "caption_at": {
+         "description": "word of say for the caption"
+        },
+        "counter_label": {
+         "description": "counter label (default places)"
+        },
+        "color": {
+         "enum": [
+          "accent",
+          "danger",
+          "good"
+         ],
+         "description": "dot colour"
+        },
+        "map": {
+         "description": "map image (default: bundled dark world map)"
+        },
+        "source": {}
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
           "map_pin",
           "location",
           "map-pin",
@@ -2215,6 +2288,42 @@
        "properties": {
         "template": {
          "enum": [
+          "rehook_card",
+          "rehook-card",
+          "twist_card",
+          "chapter_rehook"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "question"
+       ],
+       "properties": {
+        "question": {
+         "description": "the open-loop question"
+        },
+        "kicker": {
+         "description": "tape text (default BUT HERE'S THE TWIST)"
+        },
+        "next": {
+         "description": "next chip (e.g. Next · Chapter 3)"
+        },
+        "image": {
+         "description": "background photo"
+        },
+        "at": {
+         "description": "word of say for the tape"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
           "split_compare",
           "split-compare",
           "vs-card"
@@ -2262,6 +2371,71 @@
        "properties": {
         "template": {
          "enum": [
+          "split_crack",
+          "split-crack",
+          "cracked_split",
+          "crack_compare"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "a_image",
+        "b_image",
+        "a_label",
+        "b_label"
+       ],
+       "properties": {
+        "a_image": {
+         "description": "side A photo (reading-start side)"
+        },
+        "b_image": {
+         "description": "side B photo"
+        },
+        "a_label": {
+         "description": "side A label"
+        },
+        "b_label": {
+         "description": "side B label"
+        },
+        "a_sub": {
+         "description": "side A sub line"
+        },
+        "b_sub": {
+         "description": "side B sub line"
+        },
+        "title": {
+         "description": "title chip (top centre)"
+        },
+        "crack_at": {
+         "description": "word of say for the crack"
+        },
+        "gap": {
+         "type": [
+          "number",
+          "string"
+         ],
+         "minimum": 0,
+         "maximum": 80,
+         "description": "how far the halves move apart (px)"
+        },
+        "color": {
+         "enum": [
+          "danger",
+          "accent"
+         ],
+         "description": "crack glow"
+        },
+        "source": {}
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
           "split_screen",
           "split-screen",
           "panels",
@@ -2292,6 +2466,48 @@
          "maximum": 4,
          "description": "panel to keep bright at the end (1-based)"
         }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "stamp_sequence",
+          "stamp-sequence",
+          "veto_override",
+          "stamps"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "stamps"
+       ],
+       "properties": {
+        "stamps": {
+         "type": "array",
+         "maxItems": 4,
+         "description": "stamps [{text, at, color: danger|good|accent}] (2–4)"
+        },
+        "title": {
+         "description": "document title (what the paper is)"
+        },
+        "eyebrow": {
+         "description": "eyebrow (date)"
+        },
+        "caption": {
+         "description": "caption under the paper"
+        },
+        "caption_at": {
+         "description": "word of say for the caption"
+        },
+        "image": {
+         "description": "background photo"
+        },
+        "source": {}
        }
       }
      },
@@ -2433,6 +2649,49 @@
         "caveat": {},
         "image": {},
         "image_caption": {}
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "subscribe_nudge",
+          "subscribe-nudge",
+          "mid_subscribe",
+          "subscribe_reminder"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [],
+       "properties": {
+        "text": {
+         "description": "the line on the card"
+        },
+        "channel": {
+         "description": "channel name"
+        },
+        "handle": {
+         "description": "@handle"
+        },
+        "button": {
+         "description": "button text (default SUBSCRIBE)"
+        },
+        "done": {
+         "description": "button text after the click (default SUBSCRIBED ✓)"
+        },
+        "at": {
+         "description": "word of say for the click"
+        },
+        "image": {
+         "description": "background photo (blurred; reuse the previous beat's)"
+        },
+        "avatar": {
+         "description": "channel avatar image (default: initials)"
+        }
        }
       }
      },
@@ -2859,6 +3118,87 @@
         "stat_label": {},
         "prompt": {},
         "search": {}
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "vote_tally",
+          "vote-tally",
+          "vote_board",
+          "roll_call"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "yeas",
+        "nays"
+       ],
+       "properties": {
+        "yeas": {
+         "type": [
+          "number",
+          "string"
+         ],
+         "description": "YES votes (yeas)"
+        },
+        "nays": {
+         "type": [
+          "number",
+          "string"
+         ],
+         "description": "NO votes (nays)"
+        },
+        "yes_label": {
+         "description": "YES label (default YES)"
+        },
+        "no_label": {
+         "description": "NO label (default NO)"
+        },
+        "title": {
+         "description": "title (what was voted on)"
+        },
+        "eyebrow": {
+         "description": "eyebrow (date / chamber)"
+        },
+        "result": {
+         "description": "result stamp (PASSED, FAILED, OVERRIDDEN…)"
+        },
+        "result_color": {
+         "enum": [
+          "good",
+          "danger",
+          "accent"
+         ],
+         "description": "stamp colour"
+        },
+        "needed": {
+         "type": [
+          "number",
+          "string"
+         ],
+         "minimum": 0,
+         "maximum": 1,
+         "description": "threshold share 0–1 (0.667 = two-thirds)"
+        },
+        "needed_label": {
+         "description": "threshold label (default 2/3 needed)"
+        },
+        "count_at": {
+         "description": "word of say that starts the count"
+        },
+        "result_at": {
+         "description": "word of say that slams the result"
+        },
+        "image": {
+         "description": "background photo (dimmed)"
+        },
+        "source": {}
        }
       }
      },

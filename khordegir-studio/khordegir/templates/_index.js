@@ -3439,6 +3439,138 @@ window.TEMPLATE_INDEX = [
   }
  },
  {
+  "name": "vote_tally",
+  "js": "../templates/vote_tally/template.js",
+  "schema": {
+   "name": "vote_tally",
+   "label": "Vote tally board (YES vs NO counters, split bar, margin, result stamp)",
+   "aliases": [
+    "vote-tally",
+    "vote_board",
+    "roll_call"
+   ],
+   "category": "data",
+   "order": 30,
+   "version": 1,
+   "description": "A legislature's vote board: YES and NO counters roll up side by side, a split bar fills to the real share (optional `needed` threshold, e.g. 0.667 for a two-thirds veto override), the margin chip lands, then a result stamp slams on `result_at`. Use for any real vote: a bill, an override, a referendum.",
+   "fields": [
+    {
+     "key": "yeas",
+     "label": "YES votes (yeas)",
+     "type": "number",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "nays",
+     "label": "NO votes (nays)",
+     "type": "number",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "yes_label",
+     "label": "YES label (default YES)",
+     "type": "text",
+     "editable": true,
+     "max_len": 14
+    },
+    {
+     "key": "no_label",
+     "label": "NO label (default NO)",
+     "type": "text",
+     "editable": true,
+     "max_len": 14
+    },
+    {
+     "key": "title",
+     "label": "title (what was voted on)",
+     "type": "text",
+     "editable": true,
+     "max_len": 60
+    },
+    {
+     "key": "eyebrow",
+     "label": "eyebrow (date / chamber)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "result",
+     "label": "result stamp (PASSED, FAILED, OVERRIDDEN…)",
+     "type": "text",
+     "editable": true,
+     "max_len": 14
+    },
+    {
+     "key": "result_color",
+     "label": "stamp colour",
+     "type": "select",
+     "options": [
+      [
+       "good",
+       "good (green)"
+      ],
+      [
+       "danger",
+       "danger (red)"
+      ],
+      [
+       "accent",
+       "accent"
+      ]
+     ],
+     "default": "good"
+    },
+    {
+     "key": "needed",
+     "label": "threshold share 0–1 (0.667 = two-thirds)",
+     "type": "number",
+     "min": 0,
+     "max": 1
+    },
+    {
+     "key": "needed_label",
+     "label": "threshold label (default 2/3 needed)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "count_at",
+     "label": "word of say that starts the count",
+     "type": "text"
+    },
+    {
+     "key": "result_at",
+     "label": "word of say that slams the result",
+     "type": "text"
+    },
+    {
+     "key": "image",
+     "label": "background photo (dimmed)",
+     "type": "image"
+    },
+    {
+     "key": "source",
+     "label": "source",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "template": "vote_tally",
+    "say": "213 to 208. The House passed it by just five votes.",
+    "eyebrow": "US House · Dec 10, 2026",
+    "title": "Bring US forces *home* from the Iran war",
+    "yeas": 213,
+    "nays": 208,
+    "result": "PASSED",
+    "result_at": "passed",
+    "source": "Clerk of the House, Roll Call 354"
+   }
+  }
+ },
+ {
   "name": "question_hook",
   "js": "../templates/question_hook/template.js",
   "schema": {
@@ -3530,6 +3662,357 @@ window.TEMPLATE_INDEX = [
     ],
     "reveal_at": "جواب",
     "image": "../assets/cafe-friends.jpg"
+   }
+  }
+ },
+ {
+  "name": "stamp_sequence",
+  "js": "../templates/stamp_sequence/template.js",
+  "schema": {
+   "name": "stamp_sequence",
+   "label": "Stamp sequence (VETO → OVERRIDE: stamps slam in turn, the old one is struck out)",
+   "aliases": [
+    "stamp-sequence",
+    "veto_override",
+    "stamps"
+   ],
+   "category": "retention",
+   "order": 31,
+   "version": 1,
+   "description": "Rubber stamps slam onto a paper document one after another on their spoken words; each new stamp strikes out and dims the one before (VETO → OVERRIDE, PROPOSED → LAW, DENIED → APPROVED). 2–4 stamps.",
+   "fields": [
+    {
+     "key": "stamps",
+     "label": "stamps [{text, at, color: danger|good|accent}] (2–4)",
+     "type": "list",
+     "required": true,
+     "editable": true,
+     "max_items": 4
+    },
+    {
+     "key": "title",
+     "label": "document title (what the paper is)",
+     "type": "text",
+     "editable": true,
+     "max_len": 60
+    },
+    {
+     "key": "eyebrow",
+     "label": "eyebrow (date)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "caption",
+     "label": "caption under the paper",
+     "type": "text",
+     "editable": true,
+     "max_len": 90
+    },
+    {
+     "key": "caption_at",
+     "label": "word of say for the caption",
+     "type": "text"
+    },
+    {
+     "key": "image",
+     "label": "background photo",
+     "type": "image"
+    },
+    {
+     "key": "source",
+     "label": "source",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "template": "stamp_sequence",
+    "say": "President Nixon vetoed it. Congress overrode him.",
+    "eyebrow": "October – November 1973",
+    "title": "The War Powers Resolution",
+    "stamps": [
+     {
+      "text": "VETOED",
+      "at": "vetoed",
+      "color": "danger"
+     },
+     {
+      "text": "OVERRIDDEN",
+      "at": "overrode",
+      "color": "good"
+     }
+    ],
+    "source": "history.house.gov — The War Powers Resolution"
+   }
+  }
+ },
+ {
+  "name": "map_dots",
+  "js": "../templates/map_dots/template.js",
+  "schema": {
+   "name": "map_dots",
+   "label": "Map with lighting dots (places light up on their words + counter)",
+   "aliases": [
+    "map-dots",
+    "map_lights",
+    "dot_map"
+   ],
+   "category": "map",
+   "order": 32,
+   "version": 1,
+   "description": "A world map whose places light up one by one on their spoken words: glow ring, label chip (place + year) and a corner counter of lit dots, with a slow camera drift. Use for 'all the places where…' lists (wars, outbreaks, expeditions). Up to 12 dots; lat/lon on the bundled map (same calibration as map_pin) or exact x/y in % of your own map.",
+   "fields": [
+    {
+     "key": "dots",
+     "label": "dots [{label, year, lat, lon, x, y, at, side: up|down|left|right}] (≤12; neighbours: give them different sides)",
+     "type": "list",
+     "required": true,
+     "editable": true,
+     "max_items": 12
+    },
+    {
+     "key": "title",
+     "label": "title",
+     "type": "text",
+     "editable": true,
+     "max_len": 60
+    },
+    {
+     "key": "eyebrow",
+     "label": "eyebrow",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "caption",
+     "label": "caption (lands after the last dot)",
+     "type": "text",
+     "editable": true,
+     "max_len": 90
+    },
+    {
+     "key": "caption_at",
+     "label": "word of say for the caption",
+     "type": "text"
+    },
+    {
+     "key": "counter_label",
+     "label": "counter label (default places)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "color",
+     "label": "dot colour",
+     "type": "select",
+     "options": [
+      [
+       "accent",
+       "accent"
+      ],
+      [
+       "danger",
+       "danger"
+      ],
+      [
+       "good",
+       "good"
+      ]
+     ],
+     "default": "accent"
+    },
+    {
+     "key": "map",
+     "label": "map image (default: bundled dark world map)",
+     "type": "image"
+    },
+    {
+     "key": "source",
+     "label": "source",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "template": "map_dots",
+    "say": "Since then, America has fought in Korea, Vietnam, the Gulf, Iraq and Afghanistan.",
+    "title": "Wars *without* a declaration",
+    "counter_label": "conflicts",
+    "dots": [
+     {
+      "label": "Korea",
+      "year": 1950,
+      "lat": 38,
+      "lon": 127,
+      "at": "Korea"
+     },
+     {
+      "label": "Vietnam",
+      "year": 1964,
+      "lat": 16,
+      "lon": 107,
+      "at": "Vietnam"
+     },
+     {
+      "label": "Persian Gulf",
+      "year": 1991,
+      "lat": 29,
+      "lon": 48,
+      "at": "Gulf",
+      "side": "left"
+     },
+     {
+      "label": "Iraq",
+      "year": 2003,
+      "lat": 33,
+      "lon": 44,
+      "at": "Iraq"
+     },
+     {
+      "label": "Afghanistan",
+      "year": 2001,
+      "lat": 34,
+      "lon": 66,
+      "at": "Afghanistan",
+      "side": "right"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "subscribe_nudge",
+  "js": "../templates/subscribe_nudge/template.js",
+  "schema": {
+   "name": "subscribe_nudge",
+   "label": "Subscribe nudge (channel card, cursor clicks SUBSCRIBE, bell rings)",
+   "aliases": [
+    "subscribe-nudge",
+    "mid_subscribe",
+    "subscribe_reminder"
+   ],
+   "category": "retention",
+   "order": 33,
+   "version": 1,
+   "description": "The mid-video subscribe moment (once, at ~40–50% of the video): the picture blurs back, a channel card rises with the spoken line, a cursor clicks the red SUBSCRIBE button on `at` — it flips to SUBSCRIBED, the bell rings, sparks burst. Keep the line short and honest ('it helps a small channel').",
+   "fields": [
+    {
+     "key": "text",
+     "label": "the line on the card",
+     "type": "text",
+     "editable": true,
+     "max_len": 90
+    },
+    {
+     "key": "channel",
+     "label": "channel name",
+     "type": "text",
+     "editable": true,
+     "max_len": 30
+    },
+    {
+     "key": "handle",
+     "label": "@handle",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "button",
+     "label": "button text (default SUBSCRIBE)",
+     "type": "text",
+     "editable": true,
+     "max_len": 16
+    },
+    {
+     "key": "done",
+     "label": "button text after the click (default SUBSCRIBED ✓)",
+     "type": "text",
+     "editable": true,
+     "max_len": 16
+    },
+    {
+     "key": "at",
+     "label": "word of say for the click",
+     "type": "text"
+    },
+    {
+     "key": "image",
+     "label": "background photo (blurred; reuse the previous beat's)",
+     "type": "image"
+    },
+    {
+     "key": "avatar",
+     "label": "channel avatar image (default: initials)",
+     "type": "image"
+    }
+   ],
+   "example": {
+    "template": "subscribe_nudge",
+    "say": "If you're enjoying this, subscribe. It really helps a small channel.",
+    "text": "If you're enjoying this, *subscribe*. It helps a small channel.",
+    "channel": "English Convey",
+    "handle": "@EnglishConvey",
+    "at": "subscribe"
+   }
+  }
+ },
+ {
+  "name": "rehook_card",
+  "js": "../templates/rehook_card/template.js",
+  "schema": {
+   "name": "rehook_card",
+   "label": "Re-hook card (\"But here's the twist\" tape + open-loop question + next chip)",
+   "aliases": [
+    "rehook-card",
+    "twist_card",
+    "chapter_rehook"
+   ],
+   "category": "retention",
+   "order": 34,
+   "version": 1,
+   "description": "The re-hook at the END of a chapter, right before the next chapter_title: the photo pushes in under a light leak, a yellow tape strip with the kicker tears across, the open-loop question lands word by word, and a 'next' chip promises where the answer is. Calmer than but_wait (no glitch); one per chapter change.",
+   "fields": [
+    {
+     "key": "question",
+     "label": "the open-loop question",
+     "type": "textarea",
+     "required": true,
+     "editable": true,
+     "max_len": 90
+    },
+    {
+     "key": "kicker",
+     "label": "tape text (default BUT HERE'S THE TWIST)",
+     "type": "text",
+     "editable": true,
+     "max_len": 28
+    },
+    {
+     "key": "next",
+     "label": "next chip (e.g. Next · Chapter 3)",
+     "type": "text",
+     "editable": true,
+     "max_len": 48
+    },
+    {
+     "key": "image",
+     "label": "background photo",
+     "type": "image"
+    },
+    {
+     "key": "at",
+     "label": "word of say for the tape",
+     "type": "text"
+    }
+   ],
+   "example": {
+    "template": "rehook_card",
+    "say": "But here's the twist. Congress has only used that power eleven times. So who decided all the other wars?",
+    "kicker": "But here's the twist",
+    "question": "So who decided all the *other* wars?",
+    "next": "Next · Chapter 3: Eleven times",
+    "at": "twist"
    }
   }
  },
@@ -3720,6 +4203,118 @@ window.TEMPLATE_INDEX = [
     "example": "«همه دیدند که سر کلاس جواب غلط دادم!» — احتمالاً هیچ‌کس یادش نیست.",
     "highlight_at": "بیشتر",
     "source": "Gilovich et al. (2000)"
+   }
+  }
+ },
+ {
+  "name": "split_crack",
+  "js": "../templates/split_crack/template.js",
+  "schema": {
+   "name": "split_crack",
+   "label": "Cracked split-compare (two photos, a crack tears down the seam)",
+   "aliases": [
+    "split-crack",
+    "cracked_split",
+    "crack_compare"
+   ],
+   "category": "compare",
+   "order": 35,
+   "version": 1,
+   "description": "Two photos side by side; on `crack_at` a jagged glowing crack tears down the seam, the halves jolt apart and each side's label lands. For two powers, institutions or ideas in conflict (the Capitol vs the White House, Commander vs Declarer). Use real photos of places, not faces.",
+   "fields": [
+    {
+     "key": "a_image",
+     "label": "side A photo (reading-start side)",
+     "type": "image",
+     "required": true
+    },
+    {
+     "key": "b_image",
+     "label": "side B photo",
+     "type": "image",
+     "required": true
+    },
+    {
+     "key": "a_label",
+     "label": "side A label",
+     "type": "text",
+     "required": true,
+     "editable": true,
+     "max_len": 24
+    },
+    {
+     "key": "b_label",
+     "label": "side B label",
+     "type": "text",
+     "required": true,
+     "editable": true,
+     "max_len": 24
+    },
+    {
+     "key": "a_sub",
+     "label": "side A sub line",
+     "type": "text",
+     "editable": true,
+     "max_len": 50
+    },
+    {
+     "key": "b_sub",
+     "label": "side B sub line",
+     "type": "text",
+     "editable": true,
+     "max_len": 50
+    },
+    {
+     "key": "title",
+     "label": "title chip (top centre)",
+     "type": "text",
+     "editable": true,
+     "max_len": 40
+    },
+    {
+     "key": "crack_at",
+     "label": "word of say for the crack",
+     "type": "text"
+    },
+    {
+     "key": "gap",
+     "label": "how far the halves move apart (px)",
+     "type": "number",
+     "min": 0,
+     "max": 80
+    },
+    {
+     "key": "color",
+     "label": "crack glow",
+     "type": "select",
+     "options": [
+      [
+       "danger",
+       "danger"
+      ],
+      [
+       "accent",
+       "accent"
+      ]
+     ],
+     "default": "danger"
+    },
+    {
+     "key": "source",
+     "label": "source",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "template": "split_crack",
+    "say": "One branch holds the sword. The other decides when to draw it. And that line has been cracking for decades.",
+    "title": "Who decides *war*?",
+    "a_label": "Congress",
+    "a_sub": "Declares war · controls the money",
+    "b_label": "The President",
+    "b_sub": "Commander in chief",
+    "crack_at": "cracking"
    }
   }
  },

@@ -560,6 +560,89 @@
    "devices": [],
    "defaults": {},
    "tier": "extra"
+  },
+  "vote_tally": {
+   "role": "data",
+   "use": "A real vote as a board: YES/NO counters roll up, split bar (optional `needed` two-thirds line), margin chip, result stamp on `result_at`. Use for any bill, override or referendum vote.",
+   "devices": [
+    "stat payoff",
+    "vote board",
+    "stamp"
+   ],
+   "defaults": {
+    "cine_camera": "lock"
+   },
+   "tier": "core",
+   "show_example": true
+  },
+  "stamp_sequence": {
+   "role": "retention",
+   "use": "Stamps slam onto a document in turn on their words; each new one strikes out the last (VETO → OVERRIDE, PROPOSED → LAW). 2–4 stamps.",
+   "devices": [
+    "stamp",
+    "reversal",
+    "pattern interrupt"
+   ],
+   "defaults": {
+    "cine_camera": "lock"
+   },
+   "tier": "core",
+   "show_example": true
+  },
+  "map_dots": {
+   "role": "map",
+   "use": "World map whose places light up on their words (glow ring + label chip + year) with a corner counter. For 'all the places where…' lists; give close neighbours different `side`s.",
+   "devices": [
+    "map",
+    "list as places",
+    "counter"
+   ],
+   "defaults": {
+    "cine_camera": "lock"
+   },
+   "tier": "core",
+   "show_example": true
+  },
+  "subscribe_nudge": {
+   "role": "retention",
+   "use": "The mid-video subscribe moment (exactly once, ~40–50% in): channel card rises, cursor clicks SUBSCRIBE on `at`, bell rings. Say the line in the narration.",
+   "devices": [
+    "subscribe reminder",
+    "pattern interrupt"
+   ],
+   "defaults": {
+    "cine_camera": "lock"
+   },
+   "tier": "core",
+   "show_example": true
+  },
+  "rehook_card": {
+   "role": "retention",
+   "use": "Re-hook at the END of a chapter, right before the next chapter_title: 'But here's the twist' tape, the open-loop question word by word, a 'next' chip. Calmer than but_wait.",
+   "devices": [
+    "re-hook",
+    "open loop",
+    "next chapter tease"
+   ],
+   "defaults": {
+    "cine_camera": "lock"
+   },
+   "tier": "core",
+   "show_example": true
+  },
+  "split_crack": {
+   "role": "compare",
+   "use": "Two photos side by side; a glowing crack tears down the seam on `crack_at` and the halves jolt apart (two powers / institutions in conflict). Real photos of places, not faces.",
+   "devices": [
+    "versus",
+    "conflict",
+    "crack"
+   ],
+   "defaults": {
+    "cine_camera": "lock"
+   },
+   "tier": "core",
+   "show_example": true
   }
  },
  "directives": {
@@ -741,7 +824,13 @@
    "group_chat",
    "data_reveal",
    "annotate_text",
-   "big_number"
+   "big_number",
+   "vote_tally",
+   "stamp_sequence",
+   "map_dots",
+   "subscribe_nudge",
+   "rehook_card",
+   "split_crack"
   ],
   "photo_templates": [
    "viral_podcast",
@@ -816,6 +905,7 @@
   "templates/kinetic_text/template.js": "b57e67a415ab8be5",
   "templates/kinetic_words/template.js": "9d49b55160dea630",
   "templates/lower_third/template.js": "35cbd98fd3fbfaa2",
+  "templates/map_dots/template.js": "74c2a12f679ce254",
   "templates/map_pin/template.js": "d6925eafedf1b43d",
   "templates/mistake_vs_correct/template.js": "ef79e1ff96a6f001",
   "templates/montage/template.js": "c750c51d7a7ed06f",
@@ -827,15 +917,19 @@
   "templates/podcast_question/template.js": "6eedecaa22617b6f",
   "templates/pull_quote/template.js": "46837d479ee31bb9",
   "templates/punch_in/template.js": "9e48c8f5390a5d0c",
-  "templates/question_hook/template.js": "5e70fcabe441dfa5",
+  "templates/question_hook/template.js": "0edb0f80226de7fe",
   "templates/quote_card/template.js": "82b62d71042aba7d",
   "templates/quote_cinematic/template.js": "71401950a9cfccb7",
   "templates/quote_highlight/template.js": "0418a6ce5511daba",
+  "templates/rehook_card/template.js": "c24b8bced1a51882",
   "templates/split_compare/template.js": "4f53b61c33675491",
+  "templates/split_crack/template.js": "98674dcf95f9480a",
   "templates/split_screen/template.js": "7277f42ec2635414",
+  "templates/stamp_sequence/template.js": "6ef2c70d7f2dafed",
   "templates/stat_bars/template.js": "f27c39f02e637fc4",
   "templates/stat_counter/template.js": "e51ad6f4c698e0c3",
   "templates/study_card/template.js": "1a6533b58695a310",
+  "templates/subscribe_nudge/template.js": "815838fc829e7b97",
   "templates/three_cards/template.js": "7fcfdcdbf15885c0",
   "templates/timeline_track/template.js": "0227c014576330cc",
   "templates/title_card/template.js": "20bc77e1843577df",
@@ -844,6 +938,7 @@
   "templates/two_source_compare/template.js": "e429db0da2c76739",
   "templates/versus_split/template.js": "3f14703bb1ee2ad2",
   "templates/viral_podcast/template.js": "7c4bcd915c952025",
+  "templates/vote_tally/template.js": "4bab207e122c5b0a",
   "templates/waffle_chart/template.js": "9c4fac9303a44f6d",
   "templates/zoom_to_detail/template.js": "2ed3a92114a70dc5"
  }

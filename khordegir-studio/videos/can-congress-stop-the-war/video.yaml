@@ -1,0 +1,1264 @@
+# English Convey · Can Congress Stop Trump's War? — SOURCE OF TRUTH (edit this file). Style kit: viral-v2 · theme english-convey.
+# 86 beats · ~8:31 at 150 wpm. History of Congress vs the president, framed by the Dec 2026 Iran war-powers vote.
+# Visual density (PRINCIPLES #20): own picture per beat, fast-cut opening. Real public-domain / CC photos first (img/LICENSES.md); AI only for symbolic beats.
+# say = teleprompter text. Check: python3 -m khordegir lint .   Review: python3 -m khordegir stills .   Record: python3 -m khordegir live .
+title: Can Congress Stop Trump's War?
+style: viral-v2
+theme: english-convey
+presenter: hidden
+chapters:
+- title: THE VOTE
+  short: The hook
+  image: b002-capitol-night.jpg
+- title: PART 1 · THIS WEEK
+  short: What just happened
+  image: b011-house-floor-joint-session.jpg
+- title: PART 2 · BUILT TO ARGUE
+  short: 1787–1789
+  image: b020-independence-hall.jpg
+- title: PART 3 · THE BREAKING POINT
+  short: 1856–1868
+  image: b032-broken-cane.jpg
+- title: PART 4 · ELEVEN DECLARATIONS
+  short: 1812–1942
+  image: b046-battle-of-lake-erie-1813.jpg
+- title: PART 5 · HOW PRESIDENTS TOOK THE POWER
+  short: 1950–1973
+  image: b055-korea-1950-task-force-smith.jpg
+- title: PART 6 · THE POWER OF THE PURSE
+  short: Congress's real weapon
+  image: b072-treasury-building.jpg
+- title: PART 7 · WHAT HAPPENS NEXT
+  short: January 2027
+  image: b081-jan3.jpg
+podcast:
+  show: English Convey
+  host: Dariush Khosrowan
+copy:
+- mp4
+- png
+- prompter
+youtube:
+  title: Can Congress Stop Trump's War?
+  alternate_titles:
+  - 'Trump vs Congress: Who Really Gets to Start a War?'
+  - The Law Trump Says Doesn't Count
+  ab_test:
+    A: Can Congress Stop Trump's War?
+    B: 'Trump vs Congress: Who Really Gets to Start a War?'
+  thumbnail:
+    file: thumbnail.jpg
+    text: WHO DECIDES WAR?
+    concept: 'Real public-domain photos: the US Capitol on the left, the White House on the right, a glowing crack between them; big white text
+      WHO DECIDES WAR? (1280×720).'
+  hook_15s: 213 to 208. Five votes. On December 10, the US House told the president to bring American forces home from the war with Iran. The
+    White House's answer? It won't treat it as law.
+  description: '213 to 208. The House told the president to bring US forces home from the Iran war, and the White House says it won''t treat it
+    as law. So who really decides when America goes to war?
+
+
+    From the 1787 Great Compromise and the first Congress in 1789, through the caning of Charles Sumner, the Civil War and the first presidential
+    impeachment, to eleven declarations of war, Korea''s ''police action'', the Gulf of Tonkin and the 1973 War Powers Resolution, this is the
+    237-year fight between Congress and the president over war, and the one weapon Congress still has.
+
+
+    Chapters
+
+    0:00 The hook
+
+    0:44 This Week
+
+    1:38 Built To Argue
+
+    2:52 The Breaking Point
+
+    4:21 Eleven Declarations
+
+    5:15 How Presidents Took The Power
+
+    6:58 The Power Of The Purse
+
+    7:46 What Happens Next
+
+
+    Sources
+
+    https://www.cbsnews.com/ (CBS News, 10 Dec 2026: House passes Massie war-powers resolution 213–208)
+
+    https://clerk.house.gov/Votes (Roll Call 354, H. Con. Res. 126, 10 Dec 2026)
+
+    https://thehill.com/ (The Hill, 10 & 14 Dec 2026: White House statement; NDAA and Iran limits)
+
+    Internewsgroup / CourtNews, Dec 2026: Senate referral to Foreign Relations (11 Dec)
+
+    Washington Sun, 14 Dec 2026: $1.14 trillion defense bill
+
+    CBS News, 17 Dec 2026, and the White House veto message (16 Dec 2026): veto of H.R. 185, Epstein Files Transparency Act II
+
+    https://www.senate.gov/about/origins-foundations/senate-and-constitution/great-compromise.htm
+
+    https://history.house.gov/Historical-Highlights/1700s/The-first-quorum-of-the-House-of-Representatives/
+
+    https://www.senate.gov/artandhistory/history/minute/The_Caning_of_Senator_Charles_Sumner.htm
+
+    https://www.senate.gov/artandhistory/history/minute/Dramatic_Session.htm
+
+    https://millercenter.org/the-presidency/presidential-speeches/july-4-1861-july-4th-message-congress
+
+    https://history.house.gov/Historical-Highlights/1851-1900/The-Civil-Rights-Bill-of-1866
+
+    https://www.senate.gov/about/powers-procedures/impeachment/impeachment-johnson.htm
+
+    https://www.senate.gov/about/powers-procedures/declarations-of-war.htm
+
+    https://www.archives.gov/milestone-documents/tonkin-gulf-resolution
+
+    https://history.house.gov/Historical-Highlights/1951-2000/The-War-Powers-Resolution/
+
+    https://www.everycrsreport.com/reports/RL33803.html (CRS: funding cut-off, Aug 15, 1973)
+
+    https://www.govinfo.gov/content/pkg/STATUTE-87/pdf/STATUTE-87-Pg134.pdf (P.L. 93-52 §108)
+
+    https://constitution.congress.gov/browse/essay/artI-S1-2-3/ALDE_00001313/ (Constitution Annotated)
+
+
+    Photos: public-domain and Creative Commons images from Wikimedia Commons, the Library of Congress, the National Archives and the US Navy (full
+    credits in the video''s license file). Symbolic illustrations (vote board, clock, vault, scale and similar) are AI-generated; no AI images
+    of real people.
+
+
+    (Chapter times are estimated at 150 words per minute; adjust after the voice-over is cut.)
+
+
+    #history #congress #explained'
+  chapters:
+  - 0:00 The hook
+  - 0:44 This Week
+  - 1:38 Built To Argue
+  - 2:52 The Breaking Point
+  - 4:21 Eleven Declarations
+  - 5:15 How Presidents Took The Power
+  - 6:58 The Power Of The Purse
+  - 7:46 What Happens Next
+  tags:
+  - congress
+  - war powers
+  - war powers resolution
+  - trump iran war
+  - can congress stop a war
+  - who decides war
+  - declaration of war
+  - us history
+  - constitution explained
+  - thomas massie
+  - ro khanna
+  - gulf of tonkin
+  - great compromise
+  - history explained
+  - english convey
+  pinned_comment: 'Who do you think should decide when America goes to war: Congress, or the president?'
+  shorts:
+  - beats:
+    - 1
+    - 6
+    seconds: 26
+    hook_caption: CONGRESS SAID STOP. THE WAR KEPT GOING.
+    title: Congress said stop. The war kept going.
+  - beats:
+    - 47
+    - 52
+    seconds: 37
+    hook_caption: AMERICA HASN'T DECLARED WAR SINCE 1942
+    title: America hasn't declared war since 1942
+  - beats:
+    - 58
+    - 62
+    seconds: 32
+    hook_caption: THE ATTACK THAT PROBABLY NEVER HAPPENED
+    title: The attack that probably never happened
+  estimated_runtime: '8:31'
+  narration_words: 1175
+sources:
+- 'https://www.cbsnews.com/ (CBS News, 10 Dec 2026: House passes Massie war-powers resolution 213–208)'
+- https://clerk.house.gov/Votes (Roll Call 354, H. Con. Res. 126, 10 Dec 2026)
+- 'https://thehill.com/ (The Hill, 10 & 14 Dec 2026: White House statement; NDAA and Iran limits)'
+- 'Internewsgroup / CourtNews, Dec 2026: Senate referral to Foreign Relations (11 Dec)'
+- 'Washington Sun, 14 Dec 2026: $1.14 trillion defense bill'
+- 'CBS News, 17 Dec 2026, and the White House veto message (16 Dec 2026): veto of H.R. 185, Epstein Files Transparency Act II'
+- https://www.senate.gov/about/origins-foundations/senate-and-constitution/great-compromise.htm
+- https://history.house.gov/Historical-Highlights/1700s/The-first-quorum-of-the-House-of-Representatives/
+- https://www.senate.gov/artandhistory/history/minute/The_Caning_of_Senator_Charles_Sumner.htm
+- https://www.senate.gov/artandhistory/history/minute/Dramatic_Session.htm
+- https://millercenter.org/the-presidency/presidential-speeches/july-4-1861-july-4th-message-congress
+- https://history.house.gov/Historical-Highlights/1851-1900/The-Civil-Rights-Bill-of-1866
+- https://www.senate.gov/about/powers-procedures/impeachment/impeachment-johnson.htm
+- https://www.senate.gov/about/powers-procedures/declarations-of-war.htm
+- https://www.archives.gov/milestone-documents/tonkin-gulf-resolution
+- https://history.house.gov/Historical-Highlights/1951-2000/The-War-Powers-Resolution/
+- 'https://www.everycrsreport.com/reports/RL33803.html (CRS: funding cut-off, Aug 15, 1973)'
+- https://www.govinfo.gov/content/pkg/STATUTE-87/pdf/STATUTE-87-Pg134.pdf (P.L. 93-52 §108)
+- https://constitution.congress.gov/browse/essay/artI-S1-2-3/ALDE_00001313/ (Constitution Annotated)
+slides:
+- template: vote_tally
+  act: 1
+  chapter_title: THE VOTE
+  say: 213 to 208. Five votes.
+  yeas: 213
+  nays: 208
+  title: Bring US forces *home* from the Iran war
+  result: PASSED
+  result_at: Five
+  count_at: '213'
+  image: b001-vote-board.jpg
+  retention: hook-consequence
+  source: Clerk of the House, Roll Call 354 (H. Con. Res. 126), 10 Dec 2026
+- template: viral_podcast
+  act: 1
+  chapter_title: THE VOTE
+  say: On December 10, the US House told the president
+  photo: b002-capitol-night.jpg
+  text: Dec 10 · the *House* votes
+  shot:
+    from:
+      x: 50
+      y: 55
+      z: 1.0
+    to:
+      x: 50
+      y: 45
+      z: 1.35
+  cine_transition: whip
+  source: CBS News, 10 Dec 2026
+- template: viral_podcast
+  act: 1
+  chapter_title: THE VOTE
+  say: to bring American forces home from the war with Iran.
+  photo: b003-house-chamber.jpg
+  text: Bring the troops *home*
+  shot:
+    from:
+      x: 40
+      y: 50
+      z: 1.35
+    to:
+      x: 58
+      y: 50
+      z: 1.1
+  source: CBS News, 10 Dec 2026
+- template: kinetic_words
+  act: 1
+  chapter_title: THE VOTE
+  say: The White House's answer? It won't treat it as law.
+  image: b004-white-house-north.jpg
+  text: 'The White House: / it won''t treat it as *law*'
+  cine_transition: punch
+  source: Internewsgroup / CourtNews, Dec 2026
+- template: big_number
+  act: 1
+  chapter_title: THE VOTE
+  say: Nine months of war. Four votes to stop it. It keeps going.
+  number: '4'
+  caption: House votes to stop the war · it keeps going
+  image: b005-capitol-dusk.jpg
+  color: danger
+  source: CBS News, 10 Dec 2026
+- template: zoom_to_detail
+  act: 1
+  chapter_title: THE VOTE
+  say: But the Constitution gives Congress the power to declare war.
+  image: b006-constitution-article-1-sec-8.jpg
+  focus:
+    x: 24
+    y: 55
+  focus_lock: true
+  zoom: 1.8
+  radius: 200
+  shape: box
+  label: '"To declare *War*"'
+  label_side: right
+  cine_transition: zoom
+  source: US Constitution, Article I, Section 8
+- template: montage
+  act: 1
+  chapter_title: THE VOTE
+  say: So who really decides when America goes to war?
+  panels:
+  - photo: b007-war-of-1812-constitution-guerriere.jpg
+    text: '*1812*'
+  - photo: b007-wwi-168th-infantry.jpg
+    text: '*1917*'
+    at: decides
+  - photo: b007-vietnam-1966-helicopters.jpg
+    text: '*1966*'
+    at: war
+  retention: open-loop
+- template: split_crack
+  act: 1
+  chapter_title: THE VOTE
+  say: It's a 237-year-old fight, and the president has been winning it.
+  a_image: b008-capitol-west-front.jpg
+  b_image: b008-white-house-south.jpg
+  a_label: Congress
+  a_sub: Declares war
+  b_label: The President
+  b_sub: Commander in chief
+  title: Who decides *war*?
+  crack_at: fight
+- template: chapter_map
+  act: 1
+  chapter_title: THE VOTE
+  say: First, how Congress was built, and the fights that nearly broke it.
+  mode: overview
+  title: The *story*
+  reveal_words:
+  - built
+  - fights
+  chapters:
+  - title: This week
+  - title: Built to argue
+  - title: Breaking point
+  - title: 11 declarations
+  - title: Presidents take over
+  - title: The purse
+  - title: What next
+- template: question_hook
+  act: 1
+  chapter_title: THE VOTE
+  say: Then how presidents took over. Stay for Congress's hidden weapon.
+  question: What is Congress's *hidden* weapon?
+  cta: Stay to the end
+  guess_seconds: 0
+  image: b010-committee-folders.jpg
+  retention: payoff-promise
+- template: chapter_title
+  act: 2
+  chapter_title: PART 1 · THIS WEEK
+  say: Part one. What happened this week in the House.
+  number: 1
+  total: 7
+  title: This week in the *House*
+  subtitle: December 10, 2026
+  image: b011-house-floor-joint-session.jpg
+- template: name_tag
+  act: 2
+  chapter_title: PART 1 · THIS WEEK
+  say: The resolution came from Thomas Massie, a Republican,
+  image: b012-thomas-massie-official.jpg
+  name: Thomas Massie
+  role: Republican · co-sponsor
+  at: Massie
+  source: CBS News, 10 Dec 2026
+- template: name_tag
+  act: 2
+  chapter_title: PART 1 · THIS WEEK
+  say: working with Democrat Ro Khanna of California.
+  image: b013-ro-khanna-official.jpg
+  name: Ro Khanna
+  role: Democrat, California · co-sponsor
+  at: Khanna
+  side: end
+  source: CBS News, 10 Dec 2026
+- template: viral_podcast
+  act: 2
+  chapter_title: PART 1 · THIS WEEK
+  say: Four Republicans broke with their party and joined every Democrat who voted.
+  photo: b014-nameplates.jpg
+  text: '*4* Republicans cross over'
+  stat_value: '4'
+  stat_label: Republicans
+  source: CBS News, 10 Dec 2026
+- template: quote_cinematic
+  act: 2
+  chapter_title: PART 1 · THIS WEEK
+  say: 'Massie said: It''s time for the legislative branch to exercise not just its authority, but its responsibility to decide when and if we
+    go to war.'
+  quote: It's time for the legislative branch to exercise not just its authority, but its *responsibility* to decide when and if we go to war.
+  author: Rep. Thomas Massie
+  role: Republican, Kentucky
+  year: '2026'
+  image: b015-capitol-dome.jpg
+  source: CBS News, 10 Dec 2026
+- template: versus_split
+  act: 2
+  chapter_title: PART 1 · THIS WEEK
+  say: 'The administration''s view: the 1973 War Powers Resolution itself is unconstitutional, and the vote would tie the military''s hands.'
+  a_title: The House
+  a_sub: Bring the forces home
+  b_title: The White House
+  b_sub: The 1973 law is unconstitutional
+  a_image: b003-house-chamber.jpg
+  b_image: b016-statement.jpg
+  vs_text: VS
+  source: The Hill, 10 & 14 Dec 2026
+- template: viral_podcast
+  act: 2
+  chapter_title: PART 1 · THIS WEEK
+  say: The Senate hasn't voted. It sent the resolution to a committee.
+  photo: b017-senate-in-session.jpg
+  text: 'Senate: *referred to committee*'
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.0
+    to:
+      x: 52
+      y: 40
+      z: 1.3
+  source: Internewsgroup / CourtNews, Dec 2026
+- template: viral_podcast
+  act: 2
+  chapter_title: PART 1 · THIS WEEK
+  say: And in January, both chambers flip to Democrats, who promise to try cutting off the money.
+  photo: b018-capitol-senate-wing.jpg
+  text: 'January: Democrats take *both* chambers'
+  shot:
+    from:
+      x: 45
+      y: 50
+      z: 1.2
+    to:
+      x: 55
+      y: 45
+      z: 1.0
+  source: CBS News, 10 Dec 2026
+- template: rehook_card
+  act: 2
+  chapter_title: PART 1 · THIS WEEK
+  say: 'But here''s the twist: this fight is older than the Capitol itself. So how did it start?'
+  question: So how did this fight *start*?
+  next: 'Next · Part 2: Built to argue'
+  image: b019-independence-hall-night.jpg
+  at: twist
+  retention: re-hook
+- template: chapter_title
+  act: 3
+  chapter_title: PART 2 · BUILT TO ARGUE
+  say: Part two. A Congress built to argue.
+  number: 2
+  total: 7
+  title: Built to *argue*
+  subtitle: Philadelphia, 1787 · New York, 1789
+  image: b020-independence-hall.jpg
+- template: parallax_photo
+  act: 3
+  chapter_title: PART 2 · BUILT TO ARGUE
+  say: Philadelphia, summer 1787. The delegates had just escaped a king who could drag them into wars.
+  image: b021-assembly-room-1787.jpg
+  title: Philadelphia · *1787*
+  move: push
+  cine_tease: escaped a king
+- template: viral_podcast
+  act: 3
+  chapter_title: PART 2 · BUILT TO ARGUE
+  say: So they split power, and the biggest fight was over Congress itself.
+  photo: b022-crown-dissolve.jpg
+  text: The fight over *Congress*
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.3
+    to:
+      x: 50
+      y: 50
+      z: 1.0
+- template: versus_split
+  act: 3
+  chapter_title: PART 2 · BUILT TO ARGUE
+  say: Big states wanted seats by population. Small states wanted equal votes.
+  a_title: Big states
+  a_sub: Seats by population
+  b_title: Small states
+  b_sub: One state, one vote
+  a_image: b023-signing-of-the-constitution.jpg
+  b_image: b023-senate-chamber-1873.jpg
+  source: senate.gov — A Great Compromise (July 16, 1787)
+- template: big_number
+  act: 3
+  chapter_title: PART 2 · BUILT TO ARGUE
+  say: 'On July 16, 1787, they compromised: the House by population, the Senate two per state.'
+  number: '1787'
+  eyebrow: July 16
+  caption: 'The Great Compromise: House by population, Senate two per state'
+  image: b024-quill-candle.jpg
+  source: senate.gov — A Great Compromise (July 16, 1787)
+- template: zoom_to_detail
+  act: 3
+  chapter_title: PART 2 · BUILT TO ARGUE
+  say: And in Article One, they gave Congress the power to declare war, and the power over money.
+  image: b006-constitution-article-1-sec-8.jpg
+  focus:
+    x: 24
+    y: 55
+  focus_lock: true
+  zoom: 1.6
+  radius: 220
+  shape: circle
+  label: Article I · *Section 8*
+  label_side: right
+  source: US Constitution, Article I, Section 8
+- template: viral_podcast
+  act: 3
+  chapter_title: PART 2 · BUILT TO ARGUE
+  say: The president would command the army once a war began. Congress would decide whether to start one.
+  photo: b026-sword-quill.jpg
+  text: Commander vs *Declarer*
+  shot:
+    from:
+      x: 45
+      y: 55
+      z: 1.0
+    to:
+      x: 55
+      y: 50
+      z: 1.3
+- template: kinetic_words
+  act: 3
+  chapter_title: PART 2 · BUILT TO ARGUE
+  say: One holds the sword. The other decides when to draw it.
+  text: One holds the *sword*. / The other decides when to *draw* it.
+- template: viral_podcast
+  act: 3
+  chapter_title: PART 2 · BUILT TO ARGUE
+  say: The new Congress opened in New York on March 4, 1789.
+  photo: b028-federal-hall-1789.jpg
+  text: March 4, 1789 · *New York*
+  shot:
+    from:
+      x: 50
+      y: 40
+      z: 1.0
+    to:
+      x: 50
+      y: 55
+      z: 1.3
+  source: history.house.gov — The First Quorum of the House (April 1, 1789)
+- template: quote_cinematic
+  act: 3
+  chapter_title: PART 2 · BUILT TO ARGUE
+  say: 'But for weeks, too few members showed up. One of them, Fisher Ames, wrote: The public will forget the government before it is born.'
+  quote: The public will forget the government before it is *born*.
+  author: Rep. Fisher Ames
+  role: Massachusetts
+  year: '1789'
+  image: b029-fisher-ames.jpg
+  source: history.house.gov — The First Quorum of the House (April 1, 1789)
+- template: big_number
+  act: 3
+  chapter_title: PART 2 · BUILT TO ARGUE
+  say: 'On April 1, 1789, the House finally had its quorum: thirty members.'
+  number: '30'
+  caption: members needed to open the House · April 1, 1789
+  image: b030-federal-hall-today.jpg
+  source: history.house.gov — The First Quorum of the House (April 1, 1789)
+- template: rehook_card
+  act: 3
+  chapter_title: PART 2 · BUILT TO ARGUE
+  say: But a Congress built to argue can also break. In 1856, it nearly did. What happened on the Senate floor?
+  question: What happened on the *Senate floor*?
+  next: 'Next · Part 3: The breaking point'
+  image: b023-senate-chamber-1873.jpg
+  at: break
+  kicker: But here's the twist
+  retention: re-hook
+- template: chapter_title
+  act: 4
+  chapter_title: PART 3 · THE BREAKING POINT
+  say: Part three. The breaking point.
+  number: 3
+  total: 7
+  title: The breaking *point*
+  subtitle: 1856–1868
+  image: b032-broken-cane.jpg
+- template: split_screen
+  act: 4
+  chapter_title: PART 3 · THE BREAKING POINT
+  say: May 1856. Senator Charles Sumner gives a fiery speech against slavery. Representative Preston Brooks takes it personally.
+  title: May 1856
+  panels:
+  - image: b033-charles-sumner-portrait.jpg
+    label: Sen. Charles Sumner
+    sub: Massachusetts
+    at: Sumner
+  - image: b033-preston-brooks-portrait.jpg
+    label: Rep. Preston Brooks
+    sub: South Carolina
+    at: Brooks
+  focus: 2
+  source: senate.gov — The Caning of Senator Charles Sumner (May 22, 1856)
+- template: viral_podcast
+  act: 4
+  chapter_title: PART 3 · THE BREAKING POINT
+  say: On May 22, Brooks walked into the Senate chamber and beat Sumner with a cane until he collapsed.
+  photo: b032-broken-cane.jpg
+  text: May 22, 1856 · *the Senate floor*
+  cine_letterbox: true
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.0
+    to:
+      x: 45
+      y: 60
+      z: 1.35
+  source: senate.gov — The Caning of Senator Charles Sumner (May 22, 1856)
+- template: kinetic_words
+  act: 4
+  chapter_title: PART 3 · THE BREAKING POINT
+  say: For three years his desk sat mostly empty, a sign that compromise in Congress was failing.
+  text: An empty desk. / *Compromise* was failing.
+  image: b035-gavel.jpg
+  source: senate.gov — The Caning of Senator Charles Sumner (May 22, 1856)
+- template: viral_podcast
+  act: 4
+  chapter_title: PART 3 · THE BREAKING POINT
+  say: In April 1861, the Civil War began at Fort Sumter, and Congress wasn't even in session.
+  photo: b036-fort-sumter-1861.jpg
+  text: April 1861 · Congress is *away*
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.0
+    to:
+      x: 60
+      y: 45
+      z: 1.3
+  source: senate.gov — A Dramatic Session (July 4, 1861); Act of Aug 6, 1861
+- template: viral_podcast
+  act: 4
+  chapter_title: PART 3 · THE BREAKING POINT
+  say: So President Lincoln acted alone. He called up troops and blockaded Southern ports.
+  photo: b037-capitol-1861-unfinished-dome.jpg
+  text: Lincoln acts *first*
+  shot:
+    from:
+      x: 50
+      y: 35
+      z: 1.6
+    to:
+      x: 50
+      y: 45
+      z: 1.1
+  source: senate.gov — A Dramatic Session (July 4, 1861); Act of Aug 6, 1861
+- template: name_tag
+  act: 4
+  chapter_title: PART 3 · THE BREAKING POINT
+  say: Then he called Congress back for July 4, 1861, and asked it to approve what he had already done.
+  image: b038-abraham-lincoln.jpg
+  name: Abraham Lincoln
+  role: 16th President
+  at: Congress
+  badge: July 4, 1861
+  source: senate.gov — A Dramatic Session (July 4, 1861); Act of Aug 6, 1861
+- template: kinetic_words
+  act: 4
+  chapter_title: PART 3 · THE BREAKING POINT
+  say: 'And Congress did, after the fact. A pattern was born: the president moves first, Congress catches up.'
+  text: The president moves *first*. / Congress catches *up*.
+  source: senate.gov — A Dramatic Session (July 4, 1861); Act of Aug 6, 1861
+- template: name_tag
+  act: 4
+  chapter_title: PART 3 · THE BREAKING POINT
+  say: After the war, President Andrew Johnson vetoed law after law protecting freed people.
+  image: b040-andrew-johnson.jpg
+  name: Andrew Johnson
+  role: 17th President
+  at: Johnson
+  source: senate.gov — Impeachment trial of Andrew Johnson, 1868
+- template: vote_tally
+  act: 4
+  chapter_title: PART 3 · THE BREAKING POINT
+  say: In April 1866, Congress overrode him on the Civil Rights Act, the first major law ever passed over a veto.
+  yeas: 122
+  nays: 41
+  needed: 0.667
+  needed_label: 2/3 needed
+  title: Civil Rights Act of 1866 · veto override
+  result: OVERRIDDEN
+  result_at: first
+  count_at: overrode
+  image: b041-civil-rights-bill-1866.jpg
+  source: history.house.gov — The Civil Rights Bill of 1866
+- template: viral_podcast
+  act: 4
+  chapter_title: PART 3 · THE BREAKING POINT
+  say: In 1868, the House impeached Johnson, the first president ever impeached.
+  photo: b042-impeachment-tickets-1868.jpg
+  text: 1868 · the first *impeachment*
+  shot:
+    from:
+      x: 40
+      y: 50
+      z: 1.3
+    to:
+      x: 55
+      y: 50
+      z: 1.0
+  source: senate.gov — Impeachment trial of Andrew Johnson, 1868
+- template: big_number
+  act: 4
+  chapter_title: PART 3 · THE BREAKING POINT
+  say: The Senate came up one vote short of removing him.
+  number: '1'
+  suffix: ' vote'
+  caption: short of the two-thirds needed to convict · May 16, 1868
+  image: b043-senate-class-photo.jpg
+  source: senate.gov — Impeachment trial of Andrew Johnson, 1868
+- template: subscribe_nudge
+  act: 4
+  chapter_title: PART 3 · THE BREAKING POINT
+  say: Quick pause. If you're enjoying this, subscribe. It really helps a small channel.
+  text: If you're enjoying this, *subscribe*. It helps a small channel.
+  channel: English Convey
+  handle: '@EnglishConvey'
+  at: subscribe
+  image: b015-capitol-dome.jpg
+- template: rehook_card
+  act: 4
+  chapter_title: PART 3 · THE BREAKING POINT
+  say: 'But here''s the twist: Congress''s biggest power is declaring war. How often has it actually used it?'
+  question: How often has Congress *declared war*?
+  next: 'Next · Part 4: Eleven declarations'
+  image: b045-constitution-page-1.jpg
+  at: twist
+  retention: re-hook
+- template: chapter_title
+  act: 5
+  chapter_title: PART 4 · ELEVEN DECLARATIONS
+  say: Part four. Eleven declarations.
+  number: 4
+  total: 7
+  title: Eleven *declarations*
+  subtitle: 1812–1942
+  image: b046-battle-of-lake-erie-1813.jpg
+- template: true_false
+  act: 5
+  chapter_title: PART 4 · ELEVEN DECLARATIONS
+  say: True or false? Congress has formally declared war more than fifty times. Three, two, one. False.
+  statement: Congress has declared war more than *50* times
+  verdict: 'false'
+  verdict_at: 'False'
+  explanation: Only *11* declarations, in 5 wars
+  source: senate.gov — About Declarations of War by Congress
+- template: big_number
+  act: 5
+  chapter_title: PART 4 · ELEVEN DECLARATIONS
+  say: Just eleven declarations, in five wars, in all of American history.
+  number: '11'
+  caption: formal declarations of war · five wars
+  image: b048-uss-maine-1898.jpg
+  source: senate.gov — About Declarations of War by Congress
+- template: timeline_track
+  act: 5
+  chapter_title: PART 4 · ELEVEN DECLARATIONS
+  say: The War of 1812. Mexico in 1846. Spain in 1898. World War One in 1917. And World War Two, 1941.
+  title: Every declared *war*
+  current: 5
+  overview: 'true'
+  events:
+  - date: '1812'
+    title: Great Britain
+    text: War of 1812
+    at: '1812'
+  - date: '1846'
+    title: Mexico
+    text: Mexican-American War
+    at: '1846'
+  - date: '1898'
+    title: Spain
+    text: Spanish-American War
+    at: '1898'
+  - date: '1917'
+    title: Germany · Austria-Hungary
+    text: World War I
+    at: '1917'
+  - date: '1941'
+    title: Japan, Germany, Italy +3
+    text: World War II
+    at: '1941'
+  source: senate.gov — About Declarations of War by Congress
+- template: viral_podcast
+  act: 5
+  chapter_title: PART 4 · ELEVEN DECLARATIONS
+  say: In April 1917, President Wilson went before Congress and asked for war. Congress said yes.
+  photo: b050-wilson-asks-congress-1917.jpg
+  text: April 1917 · Wilson *asks*
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 50
+      y: 40
+      z: 1.35
+  source: senate.gov — About Declarations of War by Congress
+- template: viral_podcast
+  act: 5
+  chapter_title: PART 4 · ELEVEN DECLARATIONS
+  say: After Pearl Harbor, Congress declared war on Japan the very next day.
+  photo: b051-pearl-harbor-1941.jpg
+  text: Dec 8, 1941 · war on *Japan*
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.25
+    to:
+      x: 45
+      y: 45
+      z: 1.0
+  source: senate.gov — About Declarations of War by Congress
+- template: big_number
+  act: 5
+  chapter_title: PART 4 · ELEVEN DECLARATIONS
+  say: The last formal declaration came in June 1942. Since then, none.
+  number: '1942'
+  eyebrow: June
+  caption: the last time Congress formally declared war
+  image: b052-fdr-signs-declaration-1941.jpg
+  color: accent
+  source: senate.gov — About Declarations of War by Congress
+- template: map_dots
+  act: 5
+  chapter_title: PART 4 · ELEVEN DECLARATIONS
+  say: Since then, America has fought in Korea, Vietnam, the Gulf, Iraq, Afghanistan and Libya. Not one declaration.
+  title: Wars *without* a declaration
+  counter_label: conflicts
+  caption: Not *one* formal declaration
+  caption_at: declaration
+  dots:
+  - label: Korea
+    year: 1950
+    lat: 38
+    lon: 127
+    at: Korea
+    side: up
+  - label: Vietnam
+    year: 1964
+    lat: 16
+    lon: 107
+    at: Vietnam
+    side: down
+  - label: Persian Gulf
+    year: 1991
+    lat: 27
+    lon: 50
+    at: Gulf
+    side: down
+  - label: Iraq
+    year: 2003
+    lat: 33
+    lon: 44
+    at: Iraq
+    side: up
+  - label: Afghanistan
+    year: 2001
+    lat: 34
+    lon: 66
+    at: Afghanistan
+    side: right
+  - label: Libya
+    year: 2011
+    lat: 27
+    lon: 17
+    at: Libya
+    side: left
+  source: senate.gov — About Declarations of War by Congress
+- template: rehook_card
+  act: 5
+  chapter_title: PART 4 · ELEVEN DECLARATIONS
+  say: So if Congress never declared those wars, who started them? The answer begins in 1950.
+  question: Who started all those *wars*?
+  next: 'Next · Part 5: How presidents took the power'
+  image: b054-korea-1950-24th-infantry.jpg
+  at: started
+  kicker: The real question
+  retention: re-hook
+- template: chapter_title
+  act: 6
+  chapter_title: PART 5 · HOW PRESIDENTS TOOK THE POWER
+  say: Part five. How presidents took the war power.
+  number: 5
+  total: 7
+  title: How presidents took the *war power*
+  subtitle: 1950–1973
+  image: b055-korea-1950-task-force-smith.jpg
+- template: name_tag
+  act: 6
+  chapter_title: PART 5 · HOW PRESIDENTS TOOK THE POWER
+  say: June 1950. President Truman sends troops to Korea without a declaration of war.
+  image: b056-harry-truman.jpg
+  name: Harry S. Truman
+  role: 33rd President
+  at: Truman
+  badge: June 1950
+- template: kinetic_text
+  act: 6
+  chapter_title: PART 5 · HOW PRESIDENTS TOOK THE POWER
+  say: When a reporter called it a police action, Truman agreed.
+  text: Not a war. A "*police action*".
+  image: b054-korea-1950-24th-infantry.jpg
+  align: start
+- template: map_pin
+  act: 6
+  chapter_title: PART 5 · HOW PRESIDENTS TOOK THE POWER
+  say: August 1964. In the Gulf of Tonkin, the destroyer USS Maddox reports an attack by North Vietnamese boats.
+  place: Gulf of Tonkin
+  region: off North Vietnam
+  lat: 20
+  lon: 107.5
+  zoom: 2.6
+  pin_at: Tonkin
+  fact: USS *Maddox* reports an attack · Aug 2, 1964
+  image: b058-uss-maddox.jpg
+  source: National Archives — Tonkin Gulf Resolution (1964)
+- template: viral_podcast
+  act: 6
+  chapter_title: PART 5 · HOW PRESIDENTS TOOK THE POWER
+  say: Two days later, a second attack is reported, on a night of bad weather and confusing radar.
+  photo: b059-radar.jpg
+  text: August 4 · a *second* attack?
+  cine_letterbox: true
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.0
+    to:
+      x: 50
+      y: 50
+      z: 1.35
+  source: National Archives — Tonkin Gulf Resolution (1964)
+- template: stat_counter
+  act: 6
+  chapter_title: PART 5 · HOW PRESIDENTS TOOK THE POWER
+  say: Congress quickly lets the president use force. In the whole Senate, only two senators vote no.
+  value: '2'
+  label: senators voted no
+  context: Tonkin Gulf Resolution · Aug 7, 1964
+  color: danger
+  count_at: two
+  image: b060-lbj-signs-tonkin-resolution.jpg
+  source: National Archives — Tonkin Gulf Resolution (1964)
+- template: viral_podcast
+  act: 6
+  chapter_title: PART 5 · HOW PRESIDENTS TOOK THE POWER
+  say: That resolution became the legal basis for the Vietnam War.
+  photo: b007-vietnam-1966-helicopters.jpg
+  text: The legal basis for *Vietnam*
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.3
+    to:
+      x: 40
+      y: 50
+      z: 1.0
+  source: National Archives — Tonkin Gulf Resolution (1964)
+- template: but_wait
+  act: 6
+  chapter_title: PART 5 · HOW PRESIDENTS TOOK THE POWER
+  say: But wait. That second attack? A later government report concluded it never happened.
+  sub: The second attack *never happened*
+  at: wait
+  image: b059-radar.jpg
+  source: National Archives — Tonkin Gulf Resolution (1964)
+  retention: re-hook
+- template: viral_podcast
+  act: 6
+  chapter_title: PART 5 · HOW PRESIDENTS TOOK THE POWER
+  say: As the war dragged on, Americans protested, and Congress wanted its power back.
+  photo: b063-vietnam-protest-dc-1971.jpg
+  text: Congress wants its power *back*
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.0
+    to:
+      x: 55
+      y: 45
+      z: 1.3
+- template: checklist_reveal
+  act: 6
+  chapter_title: PART 5 · HOW PRESIDENTS TOOK THE POWER
+  say: So in 1973 it passed the War Powers Resolution. Tell Congress within 48 hours. Leave after 60 days without approval.
+  title: War Powers Resolution · 1973
+  image: b064-hourglass.jpg
+  items:
+  - text: Tell Congress within *48 hours*
+    at: '48'
+  - text: Out after *60 days* without approval
+    at: '60'
+  source: history.house.gov — The War Powers Resolution (1973)
+- template: stamp_sequence
+  act: 6
+  chapter_title: PART 5 · HOW PRESIDENTS TOOK THE POWER
+  say: President Nixon vetoed it, calling it unconstitutional. Congress overrode him in November 1973.
+  title: The War Powers Resolution
+  stamps:
+  - text: VETOED
+    at: vetoed
+    color: danger
+  - text: OVERRIDDEN
+    at: overrode
+    color: good
+  caption: Two-thirds of *both* chambers
+  caption_at: November
+  image: b065-richard-nixon.jpg
+  source: history.house.gov — The War Powers Resolution (1973)
+- template: big_number
+  act: 6
+  chapter_title: PART 5 · HOW PRESIDENTS TOOK THE POWER
+  say: And that two-thirds rule is being tested right now. This month, a bill passed the House 419 to 4.
+  number: '419'
+  suffix: –4
+  caption: Epstein Files Transparency Act II · House, Dec 1 · Senate unanimous, Dec 2
+  image: b066-clock-1159.jpg
+  source: CBS News, 17 Dec 2026; White House veto message, 16 Dec 2026
+- template: split_screen
+  act: 6
+  chapter_title: PART 5 · HOW PRESIDENTS TOOK THE POWER
+  say: Minutes before midnight on December 16, President Trump vetoed it. Its sponsor? Thomas Massie, again.
+  title: Vetoed · Dec 16, 2026
+  panels:
+  - image: b067-donald-trump-official-portrait.jpg
+    label: President Trump
+    sub: 'Veto: "unconstitutional"'
+    at: Trump
+  - image: b067-thomas-massie-official-portrait.jpg
+    label: Rep. Thomas Massie
+    sub: Sponsor
+    at: Massie
+  focus: 1
+  source: CBS News, 17 Dec 2026; White House veto message, 16 Dec 2026
+- template: viral_podcast
+  act: 6
+  chapter_title: PART 5 · HOW PRESIDENTS TOOK THE POWER
+  say: Congress is voting to override as this video goes out. It needs two-thirds of both chambers.
+  photo: b068-two-thirds.jpg
+  text: Override needs *two-thirds*
+  stat_value: 2/3
+  stat_label: of both chambers
+  source: CBS News, 17 Dec 2026; White House veto message, 16 Dec 2026
+- template: viral_podcast
+  act: 6
+  chapter_title: PART 5 · HOW PRESIDENTS TOOK THE POWER
+  say: But since 1973, presidents of both parties have argued the war powers law doesn't really bind them.
+  photo: b069-clock-spin.jpg
+  text: 'Presidents: it doesn''t *bind* us'
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.0
+    to:
+      x: 50
+      y: 50
+      z: 1.3
+  source: history.house.gov — The War Powers Resolution (1973)
+- template: kinetic_words
+  act: 6
+  chapter_title: PART 5 · HOW PRESIDENTS TOOK THE POWER
+  say: And Congress has rarely enforced it.
+  text: And Congress has *rarely* enforced it.
+- template: rehook_card
+  act: 6
+  chapter_title: PART 5 · HOW PRESIDENTS TOOK THE POWER
+  say: So if words don't stop a war, what does? Congress has one weapon left.
+  question: If words don't stop a war, what *does*?
+  next: 'Next · Part 6: The power of the purse'
+  image: b035-gavel.jpg
+  at: words
+  kicker: But here's the twist
+  retention: re-hook
+- template: chapter_title
+  act: 7
+  chapter_title: PART 6 · THE POWER OF THE PURSE
+  say: Part six. The power of the purse.
+  number: 6
+  total: 7
+  title: The power of the *purse*
+  subtitle: Congress's real weapon
+  image: b072-treasury-building.jpg
+- template: viral_podcast
+  act: 7
+  chapter_title: PART 6 · THE POWER OF THE PURSE
+  say: Congress's strongest tool was never words. It was money.
+  photo: b073-vault.jpg
+  text: 'The real weapon: *money*'
+  cine_slam:
+  - word: money
+    text: MONEY
+    hold: 0.6
+  retention: payoff
+- template: viral_podcast
+  act: 7
+  chapter_title: PART 6 · THE POWER OF THE PURSE
+  say: And it has worked before. In 1973, Congress cut off funds for combat in Indochina after August 15.
+  photo: b074-ledger.jpg
+  text: Funds cut off · *Aug 15, 1973*
+  shot:
+    from:
+      x: 45
+      y: 50
+      z: 1.0
+    to:
+      x: 55
+      y: 50
+      z: 1.3
+  source: CRS RL33803; P.L. 93-52 §108 (Aug 15, 1973)
+- template: kinetic_text
+  act: 7
+  chapter_title: PART 6 · THE POWER OF THE PURSE
+  say: The US bombing of Cambodia ended on that date.
+  image: b075-march-on-the-pentagon-1967.jpg
+  text: The bombing *ended* that day.
+  align: start
+  source: CRS RL33803; P.L. 93-52 §108 (Aug 15, 1973)
+- template: big_number
+  act: 7
+  chapter_title: PART 6 · THE POWER OF THE PURSE
+  say: Right now, lawmakers are fighting over a defense bill worth more than a trillion dollars,
+  number: '1.14'
+  prefix: $
+  suffix: T
+  caption: trillion dollars · the defense bill on the table
+  image: b008-capitol-west-front.jpg
+  source: Washington Sun, 14 Dec 2026; The Hill, 14 Dec 2026
+- template: viral_podcast
+  act: 7
+  chapter_title: PART 6 · THE POWER OF THE PURSE
+  say: and whether to attach limits on the Iran war to it.
+  photo: b077-treasury-gallatin-statue.jpg
+  text: Limits on the *Iran war*?
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.0
+    to:
+      x: 56
+      y: 46
+      z: 1.3
+  source: The Hill, 10 & 14 Dec 2026
+- template: viral_podcast
+  act: 7
+  chapter_title: PART 6 · THE POWER OF THE PURSE
+  say: Cut the funding, and a war is hard to sustain. But no lawmaker wants to be blamed for leaving troops without support.
+  photo: b078-scale.jpg
+  text: The *trap*
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.0
+    to:
+      x: 50
+      y: 55
+      z: 1.3
+  cine_tease: no lawmaker wants to be blamed
+- template: kinetic_words
+  act: 7
+  chapter_title: PART 6 · THE POWER OF THE PURSE
+  say: That's the trap. And any binding law still faces a veto.
+  text: That's the *trap*. / And a *veto* waits.
+- template: rehook_card
+  act: 7
+  chapter_title: PART 6 · THE POWER OF THE PURSE
+  say: So what happens when a new Congress arrives in January?
+  question: What happens in *January*?
+  next: 'Next · Part 7: What happens next'
+  image: b008-white-house-south.jpg
+  at: happens
+  kicker: The real question
+  retention: re-hook
+- template: chapter_title
+  act: 8
+  chapter_title: PART 7 · WHAT HAPPENS NEXT
+  say: Part seven. What happens next.
+  number: 7
+  total: 7
+  title: What happens *next*
+  subtitle: January 3, 2027
+  image: b081-jan3.jpg
+- template: viral_podcast
+  act: 8
+  chapter_title: PART 7 · WHAT HAPPENS NEXT
+  say: On January 3, a new Congress arrives, with Democrats in charge of both chambers.
+  photo: b005-capitol-dusk.jpg
+  text: Jan 3, 2027 · a *new* Congress
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.3
+    to:
+      x: 50
+      y: 50
+      z: 1.0
+  source: CBS News, 10 Dec 2026
+- template: montage
+  act: 8
+  chapter_title: PART 7 · WHAT HAPPENS NEXT
+  say: They could try to cut funding. They could pass a binding law and dare a veto. Or the fight could drag on, like it has for 75 years.
+  panels:
+  - photo: b073-vault.jpg
+    text: Cut the *funding*
+    at: cut
+  - photo: b083-veto-desk.jpg
+    text: Dare a *veto*
+    at: binding
+  - photo: b083-paths.jpg
+    text: Or drag *on*
+    at: drag
+- template: zoom_to_detail
+  act: 8
+  chapter_title: PART 7 · WHAT HAPPENS NEXT
+  say: The founders wrote four words, to declare war, hoping no single person would ever decide alone.
+  image: b045-constitution-page-1.jpg
+  focus: auto
+  zoom: 2.3
+  shape: box
+  label: '"To declare *War*"'
+  label_side: right
+  retention: callback
+  source: US Constitution, Article I, Section 8
+- template: viral_podcast
+  act: 8
+  chapter_title: PART 7 · WHAT HAPPENS NEXT
+  say: Whether those words still mean anything may be decided in the next few months.
+  photo: b085-parchment-dark.jpg
+  text: Do those words still *mean* anything?
+  cine_letterbox: true
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.0
+    to:
+      x: 50
+      y: 50
+      z: 1.4
+  retention: payoff
+- template: end_screen
+  act: 8
+  chapter_title: PART 7 · WHAT HAPPENS NEXT
+  say: Who do you think should decide? Tell me in the comments. And see how Congress tries to control AI, or why some countries once banned Christmas.
+  question: Who should decide when America goes to *war*?
+  eyebrow: Comment below
+  videos:
+  - title: Can Congress Control AI?
+    image: b086-ai-chip.jpg
+    label: Watch next
+  - title: The Countries That Banned Christmas (And Lost)
+    image: b086-end-countries-banned-christmas.jpg
+    label: Also on the channel
+  subscribe: SUBSCRIBE
+  image: b002-capitol-night.jpg
+  retention: comment-question

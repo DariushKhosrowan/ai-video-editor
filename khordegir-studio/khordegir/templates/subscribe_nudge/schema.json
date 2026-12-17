@@ -1,0 +1,27 @@
+{
+ "name": "subscribe_nudge",
+ "label": "Subscribe nudge (channel card, cursor clicks SUBSCRIBE, bell rings)",
+ "aliases": ["subscribe-nudge", "mid_subscribe", "subscribe_reminder"],
+ "category": "retention",
+ "order": 33,
+ "version": 1,
+ "description": "The mid-video subscribe moment (once, at ~40–50% of the video): the picture blurs back, a channel card rises with the spoken line, a cursor clicks the red SUBSCRIBE button on `at` — it flips to SUBSCRIBED, the bell rings, sparks burst. Keep the line short and honest ('it helps a small channel').",
+ "fields": [
+  {"key": "text", "label": "the line on the card", "type": "text", "editable": true, "max_len": 90},
+  {"key": "channel", "label": "channel name", "type": "text", "editable": true, "max_len": 30},
+  {"key": "handle", "label": "@handle", "type": "text", "editable": true},
+  {"key": "button", "label": "button text (default SUBSCRIBE)", "type": "text", "editable": true, "max_len": 16},
+  {"key": "done", "label": "button text after the click (default SUBSCRIBED ✓)", "type": "text", "editable": true, "max_len": 16},
+  {"key": "at", "label": "word of say for the click", "type": "text"},
+  {"key": "image", "label": "background photo (blurred; reuse the previous beat's)", "type": "image"},
+  {"key": "avatar", "label": "channel avatar image (default: initials)", "type": "image"}
+ ],
+ "example": {
+  "template": "subscribe_nudge",
+  "say": "If you're enjoying this, subscribe. It really helps a small channel.",
+  "text": "If you're enjoying this, *subscribe*. It helps a small channel.",
+  "channel": "English Convey",
+  "handle": "@EnglishConvey",
+  "at": "subscribe"
+ }
+}

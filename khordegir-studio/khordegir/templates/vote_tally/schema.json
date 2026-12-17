@@ -1,0 +1,128 @@
+{
+ "name": "vote_tally",
+ "label": "Vote tally board (YES vs NO counters, split bar, margin, result stamp)",
+ "aliases": [
+  "vote-tally",
+  "vote_board",
+  "roll_call"
+ ],
+ "category": "data",
+ "order": 30,
+ "version": 1,
+ "description": "A legislature's vote board: YES and NO counters roll up side by side, a split bar fills to the real share (optional `needed` threshold, e.g. 0.667 for a two-thirds veto override), the margin chip lands, then a result stamp slams on `result_at`. Use for any real vote: a bill, an override, a referendum.",
+ "fields": [
+  {
+   "key": "yeas",
+   "label": "YES votes (yeas)",
+   "type": "number",
+   "required": true,
+   "editable": true
+  },
+  {
+   "key": "nays",
+   "label": "NO votes (nays)",
+   "type": "number",
+   "required": true,
+   "editable": true
+  },
+  {
+   "key": "yes_label",
+   "label": "YES label (default YES)",
+   "type": "text",
+   "editable": true,
+   "max_len": 14
+  },
+  {
+   "key": "no_label",
+   "label": "NO label (default NO)",
+   "type": "text",
+   "editable": true,
+   "max_len": 14
+  },
+  {
+   "key": "title",
+   "label": "title (what was voted on)",
+   "type": "text",
+   "editable": true,
+   "max_len": 60
+  },
+  {
+   "key": "eyebrow",
+   "label": "eyebrow (date / chamber)",
+   "type": "text",
+   "editable": true
+  },
+  {
+   "key": "result",
+   "label": "result stamp (PASSED, FAILED, OVERRIDDEN…)",
+   "type": "text",
+   "editable": true,
+   "max_len": 14
+  },
+  {
+   "key": "result_color",
+   "label": "stamp colour",
+   "type": "select",
+   "options": [
+    [
+     "good",
+     "good (green)"
+    ],
+    [
+     "danger",
+     "danger (red)"
+    ],
+    [
+     "accent",
+     "accent"
+    ]
+   ],
+   "default": "good"
+  },
+  {
+   "key": "needed",
+   "label": "threshold share 0–1 (0.667 = two-thirds)",
+   "type": "number",
+   "min": 0,
+   "max": 1
+  },
+  {
+   "key": "needed_label",
+   "label": "threshold label (default 2/3 needed)",
+   "type": "text",
+   "editable": true
+  },
+  {
+   "key": "count_at",
+   "label": "word of say that starts the count",
+   "type": "text"
+  },
+  {
+   "key": "result_at",
+   "label": "word of say that slams the result",
+   "type": "text"
+  },
+  {
+   "key": "image",
+   "label": "background photo (dimmed)",
+   "type": "image"
+  },
+  {
+   "key": "source",
+   "label": "source",
+   "type": "text",
+   "editable": true
+  }
+ ],
+ "example": {
+  "template": "vote_tally",
+  "say": "213 to 208. The House passed it by just five votes.",
+  "eyebrow": "US House · Dec 10, 2026",
+  "title": "Bring US forces *home* from the Iran war",
+  "yeas": 213,
+  "nays": 208,
+  "result": "PASSED",
+  "result_at": "passed",
+  "source": "Clerk of the House, Roll Call 354"
+ }
+}

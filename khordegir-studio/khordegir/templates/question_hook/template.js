@@ -18,6 +18,7 @@ Stage.template({
     const eb = VK.pill(X, X.root, s.eyebrow || X.label("QUICK QUESTION", "یک سؤال"), { size: 30, style: { position: "absolute", top: "90px", left: "50%" } });
     const qMark = VK.div(X.root, { position: "absolute", top: "120px", [X.end]: "90px", font: `900 520px/1 ${X.display}`, color: X.accent, opacity: "0", transform: "rotate(10deg)" });
     qMark.textContent = X.fa ? "؟" : "?";
+    qMark.setAttribute("data-decorative", "1"); // a giant decorative glyph, not text: keep the safe-area auto-fit off it
     const q = VK.div(X.root, { position: "absolute", left: "180px", right: "180px", top: opts.length ? "190px" : "300px", textAlign: "center", font: `900 ${X.fa ? 84 : 80}px/1.25 ${X.display}`, color: "#fff" }, "t-hero");
     const words = VK.words(X, q, s.question || "");
     VK.fit(q, { maxH: opts.length ? 260 : 420, min: 48 });

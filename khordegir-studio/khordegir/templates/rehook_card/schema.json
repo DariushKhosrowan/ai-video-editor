@@ -1,0 +1,24 @@
+{
+ "name": "rehook_card",
+ "label": "Re-hook card (\"But here's the twist\" tape + open-loop question + next chip)",
+ "aliases": ["rehook-card", "twist_card", "chapter_rehook"],
+ "category": "retention",
+ "order": 34,
+ "version": 1,
+ "description": "The re-hook at the END of a chapter, right before the next chapter_title: the photo pushes in under a light leak, a yellow tape strip with the kicker tears across, the open-loop question lands word by word, and a 'next' chip promises where the answer is. Calmer than but_wait (no glitch); one per chapter change.",
+ "fields": [
+  {"key": "question", "label": "the open-loop question", "type": "textarea", "required": true, "editable": true, "max_len": 90},
+  {"key": "kicker", "label": "tape text (default BUT HERE'S THE TWIST)", "type": "text", "editable": true, "max_len": 28},
+  {"key": "next", "label": "next chip (e.g. Next · Chapter 3)", "type": "text", "editable": true, "max_len": 48},
+  {"key": "image", "label": "background photo", "type": "image"},
+  {"key": "at", "label": "word of say for the tape", "type": "text"}
+ ],
+ "example": {
+  "template": "rehook_card",
+  "say": "But here's the twist. Congress has only used that power eleven times. So who decided all the other wars?",
+  "kicker": "But here's the twist",
+  "question": "So who decided all the *other* wars?",
+  "next": "Next · Chapter 3: Eleven times",
+  "at": "twist"
+ }
+}

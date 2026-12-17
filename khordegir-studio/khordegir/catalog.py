@@ -615,6 +615,14 @@ def _master_prompt_v2(name: str) -> str:
         ps = ", ".join(_param_typed(k, p) for k, p in c["params"].items() if k not in PROMPT_HIDE)
         al = f" (alias: {', '.join(c['aliases'][:2])})" if c["aliases"] and n in ("checklist_reveal", "chapter_map") else ""
         L.append(f"- `{n}`{al} — {c['use']} Fields: {ps}.")
+    shown = {n: c for n, c in cat["components"].items() if c.get("show_example") and isinstance(c.get("example"), dict)}
+    if shown:
+        import yaml as _yaml
+        L += ["", "Copy-paste examples for the newer components (fill in your own words; every `*_at` / `at` must be a word of that beat's `say`):", "", "```yaml"]
+        for n, c in shown.items():
+            ex = {"template": n, **{k: v for k, v in c["example"].items() if k != "template"}}
+            L.append(_yaml.safe_dump([ex], allow_unicode=True, sort_keys=False, width=200).rstrip())
+        L += ["```"]
     L.append("Also available (use sparingly): " + "; ".join(f"`{n}` ({c['use'].rstrip('.')})" for n, c in extra.items()) + ".")
     L += ["", "Optional on ANY beat:"]
     for k, d in cat["directives"].items():

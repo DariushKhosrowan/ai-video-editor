@@ -159,6 +159,90 @@ Components of `viral-v2` (use ONLY these; field names exactly):
 - `checklist_reveal` (alias: recap_stack, checklist-reveal) — Items tick one by one on their words; as `recap_stack` (alias) = quick recap before the next chapter ending on a question. Fields: items*:list≤5 items, title:text≤60, eyebrow:text, image:text, question:text≤70, question_at:text.
 - `quote_highlight` — Quote on paper with marker highlights sweeping over *starred* words as they are spoken. Fields: quote*:text≤140, highlights:list, speaker:text, role:text, eyebrow:text, image:text, paper:bool.
 - `end_screen` — Last beat: closing question + 2 video slots + subscribe circle. Fields: question*:text≤110, eyebrow:text, videos:list≤2 items, subscribe:text, image:text.
+- `vote_tally` — A real vote as a board: YES/NO counters roll up, split bar (optional `needed` two-thirds line), margin chip, result stamp on `result_at`. Use for any bill, override or referendum vote. Fields: yeas*:number, nays*:number, yes_label:text≤14, no_label:text≤14, title:text≤60, eyebrow:text, result:text≤14, result_color:text(good|danger|accent), needed:number(0–1), needed_label:text, count_at:text, result_at:text, image:text.
+- `stamp_sequence` — Stamps slam onto a document in turn on their words; each new one strikes out the last (VETO → OVERRIDE, PROPOSED → LAW). 2–4 stamps. Fields: stamps*:list≤4 items, title:text≤60, eyebrow:text, caption:text≤90, caption_at:text, image:text.
+- `map_dots` — World map whose places light up on their words (glow ring + label chip + year) with a corner counter. For 'all the places where…' lists; give close neighbours different `side`s. Fields: dots*:list≤12 items, title:text≤60, eyebrow:text, caption:text≤90, caption_at:text, counter_label:text, color:text(accent|danger|good), map:text.
+- `subscribe_nudge` — The mid-video subscribe moment (exactly once, ~40–50% in): channel card rises, cursor clicks SUBSCRIBE on `at`, bell rings. Say the line in the narration. Fields: text:text≤90, channel:text≤30, handle:text, button:text≤16, done:text≤16, at:text, image:text, avatar:text.
+- `rehook_card` — Re-hook at the END of a chapter, right before the next chapter_title: 'But here's the twist' tape, the open-loop question word by word, a 'next' chip. Calmer than but_wait. Fields: question*:text≤90, kicker:text≤28, next:text≤48, image:text, at:text.
+- `split_crack` — Two photos side by side; a glowing crack tears down the seam on `crack_at` and the halves jolt apart (two powers / institutions in conflict). Real photos of places, not faces. Fields: a_image*:text, b_image*:text, a_label*:text≤24, b_label*:text≤24, a_sub:text≤50, b_sub:text≤50, title:text≤40, crack_at:text, gap:number(0–80), color:text(danger|accent).
+
+Copy-paste examples for the newer components (fill in your own words; every `*_at` / `at` must be a word of that beat's `say`):
+
+```yaml
+- template: vote_tally
+  say: 213 to 208. The House passed it by just five votes.
+  eyebrow: US House · Dec 10, 2026
+  title: Bring US forces *home* from the Iran war
+  yeas: 213
+  nays: 208
+  result: PASSED
+  result_at: passed
+  source: Clerk of the House, Roll Call 354
+- template: stamp_sequence
+  say: President Nixon vetoed it. Congress overrode him.
+  eyebrow: October – November 1973
+  title: The War Powers Resolution
+  stamps:
+  - text: VETOED
+    at: vetoed
+    color: danger
+  - text: OVERRIDDEN
+    at: overrode
+    color: good
+  source: history.house.gov — The War Powers Resolution
+- template: map_dots
+  say: Since then, America has fought in Korea, Vietnam, the Gulf, Iraq and Afghanistan.
+  title: Wars *without* a declaration
+  counter_label: conflicts
+  dots:
+  - label: Korea
+    year: 1950
+    lat: 38
+    lon: 127
+    at: Korea
+  - label: Vietnam
+    year: 1964
+    lat: 16
+    lon: 107
+    at: Vietnam
+  - label: Persian Gulf
+    year: 1991
+    lat: 29
+    lon: 48
+    at: Gulf
+    side: left
+  - label: Iraq
+    year: 2003
+    lat: 33
+    lon: 44
+    at: Iraq
+  - label: Afghanistan
+    year: 2001
+    lat: 34
+    lon: 66
+    at: Afghanistan
+    side: right
+- template: subscribe_nudge
+  say: If you're enjoying this, subscribe. It really helps a small channel.
+  text: If you're enjoying this, *subscribe*. It helps a small channel.
+  channel: English Convey
+  handle: '@EnglishConvey'
+  at: subscribe
+- template: rehook_card
+  say: But here's the twist. Congress has only used that power eleven times. So who decided all the other wars?
+  kicker: But here's the twist
+  question: So who decided all the *other* wars?
+  next: 'Next · Chapter 3: Eleven times'
+  at: twist
+- template: split_crack
+  say: One branch holds the sword. The other decides when to draw it. And that line has been cracking for decades.
+  title: Who decides *war*?
+  a_label: Congress
+  a_sub: Declares war · controls the money
+  b_label: The President
+  b_sub: Commander in chief
+  crack_at: cracking
+```
 Also available (use sparingly): `pull_quote` (A spoken line pulled out large); `lower_third` (Name/role label over a photo (a person or study)); `punch_in` (One or two words punched in full-frame); `image_text` (Photo + title + short text); `split_compare` (Two sides with photos (a_*/b_*)); `myth_vs_fact` (Myth stamped, fact revealed); `mistake_vs_correct` (Wrong vs right phrasing); `stat_bars` (Horizontal bars with highlight); `percentage_ring` (Rings for shares); `waffle_chart` (100-cell waffle for a percent); `two_source_compare` (Two sources side by side); `fact_check` (Claim + verdict + evidence); `bullet_list` (Short bullet list); `three_cards` (Three photo cards); `quote_card` (Quote card with photo); `study_card` (Study summary card); `podcast_question` (Question for the comments); `chapter_card` (Legacy chapter opener (prefer chapter_map mode enter)).
 
 Optional on ANY beat:
@@ -179,7 +263,7 @@ Optional on ANY beat:
 - `retention`: Optional tag naming the storytelling device this beat carries (payoff-promise, open-loop, re-hook, callback, last-tip-tease, payoff, comment-question, silence …). Not shown on screen; `khordegir lint` uses it for the retention checks.
 
 ALLOWED VALUES (anything else fails lint):
-- template: annotate_text, asch_lines, bad_vs_good, big_number, bullet_list, but_wait, chapter_card, chapter_map, chapter_overview, chapter_progress, chapter_title, checklist_reveal, data_reveal, define_term, end_screen, evidence_doc, evidence_split, fact_check, group_chat, hook_title, image_text, kinetic_text, kinetic_words, lower_third, map_pin, mistake_vs_correct, montage, myth_vs_fact, name_tag, number_morph, parallax_photo, percentage_ring, podcast_question, pull_quote, punch_in, question_hook, quote_card, quote_cinematic, quote_highlight, split_compare, split_screen, stat_bars, stat_counter, study_card, three_cards, timeline_track, title_card, top_countdown, true_false, two_source_compare, versus_split, viral_podcast, waffle_chart, zoom_to_detail
+- template: annotate_text, asch_lines, bad_vs_good, big_number, bullet_list, but_wait, chapter_card, chapter_map, chapter_overview, chapter_progress, chapter_title, checklist_reveal, data_reveal, define_term, end_screen, evidence_doc, evidence_split, fact_check, group_chat, hook_title, image_text, kinetic_text, kinetic_words, lower_third, map_dots, map_pin, mistake_vs_correct, montage, myth_vs_fact, name_tag, number_morph, parallax_photo, percentage_ring, podcast_question, pull_quote, punch_in, question_hook, quote_card, quote_cinematic, quote_highlight, rehook_card, split_compare, split_crack, split_screen, stamp_sequence, stat_bars, stat_counter, study_card, subscribe_nudge, three_cards, timeline_track, title_card, top_countdown, true_false, two_source_compare, versus_split, viral_podcast, vote_tally, waffle_chart, zoom_to_detail
 - cine_transition: cut, match, whip, zoom, mask, leak, burn, glitch, carry, dim, flash, blur, ink, push, wipe, punch
 - cine_camera: push-in, pull-back, track, crane, dutch, lock
 - sfx type: airhorn-lite, alert, bell-notify, boom, bubble, card, cash-ding, click-mech, countdown-beep, crickets, ding, dun-dun-dun, glitch-zap, paper-slide, paper-tear, pop, rimshot, riser-cinematic, shutter, sparkle-magic, stamp-thud, success-chord, sweep, swish, swoosh-reverse, typewriter-key, vine-boom, vinyl-stop, whoosh, whoosh-silk, whoosh-whip; cue-sheet foley: ambience-cafe, ambience-duck, ambience-return, ambience-fade, glass-clink, phone-tap, low-tone, near-silence, laugh-soft

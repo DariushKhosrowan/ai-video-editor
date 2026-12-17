@@ -1,0 +1,26 @@
+{
+ "name": "stamp_sequence",
+ "label": "Stamp sequence (VETO → OVERRIDE: stamps slam in turn, the old one is struck out)",
+ "aliases": ["stamp-sequence", "veto_override", "stamps"],
+ "category": "retention",
+ "order": 31,
+ "version": 1,
+ "description": "Rubber stamps slam onto a paper document one after another on their spoken words; each new stamp strikes out and dims the one before (VETO → OVERRIDE, PROPOSED → LAW, DENIED → APPROVED). 2–4 stamps.",
+ "fields": [
+  {"key": "stamps", "label": "stamps [{text, at, color: danger|good|accent}] (2–4)", "type": "list", "required": true, "editable": true, "max_items": 4},
+  {"key": "title", "label": "document title (what the paper is)", "type": "text", "editable": true, "max_len": 60},
+  {"key": "eyebrow", "label": "eyebrow (date)", "type": "text", "editable": true},
+  {"key": "caption", "label": "caption under the paper", "type": "text", "editable": true, "max_len": 90},
+  {"key": "caption_at", "label": "word of say for the caption", "type": "text"},
+  {"key": "image", "label": "background photo", "type": "image"},
+  {"key": "source", "label": "source", "type": "text", "editable": true}
+ ],
+ "example": {
+  "template": "stamp_sequence",
+  "say": "President Nixon vetoed it. Congress overrode him.",
+  "eyebrow": "October – November 1973",
+  "title": "The War Powers Resolution",
+  "stamps": [{"text": "VETOED", "at": "vetoed", "color": "danger"}, {"text": "OVERRIDDEN", "at": "overrode", "color": "good"}],
+  "source": "history.house.gov — The War Powers Resolution"
+ }
+}

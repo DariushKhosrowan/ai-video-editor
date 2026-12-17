@@ -1,0 +1,27 @@
+{
+ "name": "map_dots",
+ "label": "Map with lighting dots (places light up on their words + counter)",
+ "aliases": ["map-dots", "map_lights", "dot_map"],
+ "category": "map",
+ "order": 32,
+ "version": 1,
+ "description": "A world map whose places light up one by one on their spoken words: glow ring, label chip (place + year) and a corner counter of lit dots, with a slow camera drift. Use for 'all the places where…' lists (wars, outbreaks, expeditions). Up to 12 dots; lat/lon on the bundled map (same calibration as map_pin) or exact x/y in % of your own map.",
+ "fields": [
+  {"key": "dots", "label": "dots [{label, year, lat, lon, x, y, at, side: up|down|left|right}] (≤12; neighbours: give them different sides)", "type": "list", "required": true, "editable": true, "max_items": 12},
+  {"key": "title", "label": "title", "type": "text", "editable": true, "max_len": 60},
+  {"key": "eyebrow", "label": "eyebrow", "type": "text", "editable": true},
+  {"key": "caption", "label": "caption (lands after the last dot)", "type": "text", "editable": true, "max_len": 90},
+  {"key": "caption_at", "label": "word of say for the caption", "type": "text"},
+  {"key": "counter_label", "label": "counter label (default places)", "type": "text", "editable": true},
+  {"key": "color", "label": "dot colour", "type": "select", "options": [["accent", "accent"], ["danger", "danger"], ["good", "good"]], "default": "accent"},
+  {"key": "map", "label": "map image (default: bundled dark world map)", "type": "image"},
+  {"key": "source", "label": "source", "type": "text", "editable": true}
+ ],
+ "example": {
+  "template": "map_dots",
+  "say": "Since then, America has fought in Korea, Vietnam, the Gulf, Iraq and Afghanistan.",
+  "title": "Wars *without* a declaration",
+  "counter_label": "conflicts",
+  "dots": [{"label": "Korea", "year": 1950, "lat": 38, "lon": 127, "at": "Korea"}, {"label": "Vietnam", "year": 1964, "lat": 16, "lon": 107, "at": "Vietnam"}, {"label": "Persian Gulf", "year": 1991, "lat": 29, "lon": 48, "at": "Gulf", "side": "left"}, {"label": "Iraq", "year": 2003, "lat": 33, "lon": 44, "at": "Iraq"}, {"label": "Afghanistan", "year": 2001, "lat": 34, "lon": 66, "at": "Afghanistan", "side": "right"}]
+ }
+}
