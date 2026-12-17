@@ -1,0 +1,1440 @@
+# Mazda Media · France Hid a Masked Man for 34 Years. No One Knows Who — SOURCE OF TRUTH (edit this file). Style kit: viral-v2 · theme mazda-media.
+# 90 beats · ~8:21 at 150 wpm. History of Louis XIV's masked prisoner (1669–1703), opened through Robert Downey Jr.'s
+# Walk of Fame star (15 Dec 2026) and his Doctor Doom (Avengers: Doomsday, 18 Dec 2026).
+# Visual density (PRINCIPLES #20): own picture per beat, fast-cut opening. Real public-domain / CC images first (img/LICENSES.md); AI only for symbolic scenes.
+# say = teleprompter text. Check: python3 -m khordegir lint .   Review: python3 -m khordegir stills .   Record: python3 -m khordegir live .
+title: France Hid a Masked Man for 34 Years. No One Knows Who
+style: viral-v2
+theme: mazda-media
+presenter: hidden
+chapters:
+- title: THE MASK
+  short: 34 years, no name
+  image: b001-ai-masked-prisoner-cell.jpg
+- title: A LETTER FROM THE KING
+  short: '1669'
+  image: b010-ai-sealed-letter.jpg
+- title: FOUR FORTRESSES
+  short: 1669–1698
+  image: b024-exilles-village.jpg
+- title: BLACK VELVET
+  short: 1698–1703
+  image: b039-bastille-genillion.jpg
+- title: HOW VELVET BECAME IRON
+  short: 1751–1998
+  image: b055-ai-iron-mask-legend.jpg
+- title: THE SUSPECTS
+  short: Twin, diplomat, nobleman, valet
+  image: b070-ai-old-letters.jpg
+- title: THE REAL MASK
+  short: What the records say
+  image: b084-ai-prisoner-window-sea.jpg
+podcast:
+  show: Mazda Media
+  host: Dariush Khosrowan
+copy:
+- mp4
+- png
+- prompter
+youtube:
+  title: France Hid a Masked Man for 34 Years. No One Knows Who
+  alternate_titles:
+  - Before Doctor Doom, Louis XIV Hid a Real Man in a Mask
+  - The Man in the Iron Mask Wore Velvet
+  ab_test:
+    A: France Hid a Masked Man for 34 Years. No One Knows Who
+    B: Before Doctor Doom, Louis XIV Hid a Real Man in a Mask
+  thumbnail:
+    file: thumbnail.jpg
+    text: THE REAL MASK
+    concept: Real CC BY-SA photo of Robert Downey Jr. (Gage Skidmore) cut out on the right; a dark torch-lit cell with a masked silhouette on
+      the left; gold-and-white text THE REAL MASK (1280×720).
+  hook_15s: 34 years. One prisoner. And a mask to hide his face. And nobody was allowed to say his name. This week, Robert Downey Jr. got his
+    star on the Hollywood Walk of Fame. Star number 2,866.
+  description: '34 years in prison. A mask over his face. And nobody was allowed to say his name.
+
+
+    This week Robert Downey Jr. got his star on the Hollywood Walk of Fame, and on December 18 he becomes Doctor Doom, a villain behind a metal
+    mask. But more than 300 years ago, King Louis XIV of France hid a real man behind one.
+
+
+    From a secret letter in July 1669, through four fortresses (Pignerol, Exilles, the island of Sainte-Marguerite and the Bastille), to his death
+    in Paris on November 19, 1703: what the jailers'' own records say, why the mask was black velvet and not iron, how Voltaire, Dumas and Hollywood
+    turned it into iron, and the suspects historians have ruled in and out.
+
+
+    Chapters
+
+    0:00 The Mask
+
+    0:38 A Letter From the King
+
+    1:55 Four Fortresses
+
+    3:15 Black Velvet
+
+    4:44 How Velvet Became Iron
+
+    6:15 The Suspects
+
+    7:36 The Real Mask
+
+
+    Sources
+
+    https://walkoffame.com/robert-downey-jr/ (Hollywood Walk of Fame: Robert Downey Jr., 2,866th star, 15 Dec 2026)
+
+    https://walkoffame.com/press_releases/robert-downey-jr-will-be-honored-with-the-2866th-star-on-the-hollywood-walk-of-fame-on-december-15th-at-1130-am-pt-at-6908-hollywood-boulevard-downey-will-receive-his-star-in-the-category-of-motio/
+
+    https://www.marvel.com/movies/avengers-doomsday (Avengers: Doomsday, release 18 Dec 2026; Robert Downey Jr. as Victor von Doom)
+
+    https://www.britannica.com/biography/the-man-in-the-iron-mask-French-convict (black velvet; Bastille 18 Sept 1698; died 19 Nov 1703; buried
+    as Marchioly, age ''about 45''; Matthioli died 1694; Dauger a valet)
+
+    https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask (Louvois letter 19 July 1669; lettre de cachet 28 July; Pignerol 24 Aug 1669; Exilles 1681;
+    Sainte-Marguerite 1687; Saint-Mars letters; du Junca''s register; Voltaire; Cavoye disproved 1953; 50+ candidates)
+
+    https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Iron_Mask (du Junca''s register: ''always masked with a black velvet mask'')
+
+    https://commons.wikimedia.org/wiki/File:L%27homme_au_masque_de_fer,_acte_d%27%C3%A9crou,_1698.jpg (du Junca''s Bastille register, 18 Sept
+    1698, Bibliothèque de l''Arsenal)
+
+    https://archive.org/details/bim_eighteenth-century_le-siecle-de-louis-xiv-_voltaire_1752 (Voltaire, Le Siècle de Louis XIV, 1752 printing,
+    pp. 254–255: steel springs; ''l''homme au masque de fer'')
+
+    https://fr.wikipedia.org/wiki/Homme_au_masque_de_fer (Voltaire 1751, chapter 25; 1789 print; 34 years of captivity)
+
+    https://www.historyextra.com/period/victorian/man-in-iron-mask-identity-truth-why-imprisoned (Voltaire''s steel springs; velvet mask worn
+    only when he might be seen)
+
+    https://earlymodernfrance.org/journal/2016-volume-xvii/valet-marquis-louvois%E2%80%99s-invited-guest-mystery-man-iron-mask (Sonnino 2016:
+    Voltaire''s sentence started the iron-mask myth; the valet)
+
+    https://en.wikipedia.org/wiki/The_Man_in_the_Iron_Mask_(1998_film) (1998 film, Leonardo DiCaprio in a dual role)
+
+
+    Photos and prints: public-domain and Creative Commons images from Wikimedia Commons (Rijksmuseum, Musée Carnavalet, Library of Congress, Generallandesarchiv
+    Karlsruhe, Prado and others) and the Internet Archive; photo of Robert Downey Jr. by Gage Skidmore (CC BY-SA 2.0); route map based on Eric
+    Gaba''s France relief map (CC BY-SA 4.0). Full credits in the video''s licence file. Symbolic scenes (a cell, a mask on a table, a night convoy,
+    a register) are AI-generated; no AI images of real people.
+
+
+    (Chapter times are estimated at 150 words per minute; adjust after the voice-over is cut.)
+
+
+    #history #maninthemask #louisxiv'
+  chapters:
+  - 0:00 The Mask
+  - 0:38 A Letter From the King
+  - 1:55 Four Fortresses
+  - 3:15 Black Velvet
+  - 4:44 How Velvet Became Iron
+  - 6:15 The Suspects
+  - 7:36 The Real Mask
+  tags:
+  - man in the iron mask
+  - iron mask
+  - louis xiv
+  - bastille
+  - history
+  - french history
+  - robert downey jr
+  - doctor doom
+  - avengers doomsday
+  - walk of fame
+  - eustache dauger
+  - voltaire
+  - alexandre dumas
+  - mystery
+  - unsolved mystery
+  - sainte-marguerite
+  - pignerol
+  - history explained
+  - mazda media
+  political: false
+  news_date: '2026-12-15'
+  pinned_comment: 'Who do you think he was: a servant, a diplomat, or the king''s twin?'
+  shorts:
+  - beats:
+    - 1
+    - 10
+    seconds: 43
+    hook_caption: HE WORE A MASK FOR 34 YEARS
+    title: France hid a man in a mask for 34 years
+  - beats:
+    - 47
+    - 53
+    seconds: 46
+    hook_caption: THE MASK WASN'T IRON
+    title: The Man in the Iron Mask's mask wasn't iron
+  - beats:
+    - 76
+    - 79
+    seconds: 23
+    hook_caption: THE NAME THAT FOOLED HISTORIANS
+    title: The burial name that fooled historians
+  estimated_runtime: '8:21'
+  narration_words: 1246
+sources:
+- 'https://walkoffame.com/robert-downey-jr/ (Hollywood Walk of Fame: Robert Downey Jr., 2,866th star, 15 Dec 2026)'
+- https://walkoffame.com/press_releases/robert-downey-jr-will-be-honored-with-the-2866th-star-on-the-hollywood-walk-of-fame-on-december-15th-at-1130-am-pt-at-6908-hollywood-boulevard-downey-will-receive-his-star-in-the-category-of-motio/
+- 'https://www.marvel.com/movies/avengers-doomsday (Avengers: Doomsday, release 18 Dec 2026; Robert Downey Jr. as Victor von Doom)'
+- https://www.britannica.com/biography/the-man-in-the-iron-mask-French-convict (black velvet; Bastille 18 Sept 1698; died 19 Nov 1703; buried
+  as Marchioly, age 'about 45'; Matthioli died 1694; Dauger a valet)
+- https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask (Louvois letter 19 July 1669; lettre de cachet 28 July; Pignerol 24 Aug 1669; Exilles 1681;
+  Sainte-Marguerite 1687; Saint-Mars letters; du Junca's register; Voltaire; Cavoye disproved 1953; 50+ candidates)
+- 'https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Iron_Mask (du Junca''s register: ''always masked with a black velvet mask'')'
+- https://commons.wikimedia.org/wiki/File:L%27homme_au_masque_de_fer,_acte_d%27%C3%A9crou,_1698.jpg (du Junca's Bastille register, 18 Sept 1698,
+  Bibliothèque de l'Arsenal)
+- 'https://archive.org/details/bim_eighteenth-century_le-siecle-de-louis-xiv-_voltaire_1752 (Voltaire, Le Siècle de Louis XIV, 1752 printing,
+  pp. 254–255: steel springs; ''l''homme au masque de fer'')'
+- https://fr.wikipedia.org/wiki/Homme_au_masque_de_fer (Voltaire 1751, chapter 25; 1789 print; 34 years of captivity)
+- https://www.historyextra.com/period/victorian/man-in-iron-mask-identity-truth-why-imprisoned (Voltaire's steel springs; velvet mask worn only
+  when he might be seen)
+- 'https://earlymodernfrance.org/journal/2016-volume-xvii/valet-marquis-louvois%E2%80%99s-invited-guest-mystery-man-iron-mask (Sonnino 2016: Voltaire''s
+  sentence started the iron-mask myth; the valet)'
+- https://en.wikipedia.org/wiki/The_Man_in_the_Iron_Mask_(1998_film) (1998 film, Leonardo DiCaprio in a dual role)
+slides:
+- template: viral_podcast
+  say: 34 years. One prisoner. And a mask to hide his face.
+  photo: b001-ai-masked-prisoner-cell.jpg
+  visual_look: noir-doc
+  text_position: lower
+  shot:
+    from:
+      x: 58
+      y: 46
+      z: 1.9
+    to:
+      x: 52
+      y: 50
+      z: 1.15
+  cine_letterbox: true
+  cine_slam:
+  - word: years
+    text: 34 YEARS
+    hold: 0.7
+  sfx:
+  - type: low-tone
+    t: 0
+    label: drone
+  retention: hook-consequence
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 1
+  chapter_title: THE MASK
+- template: viral_podcast
+  say: Nobody could say his name.
+  photo: b002-ai-cell-doors.jpg
+  visual_look: noir-doc
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.0
+    to:
+      x: 60
+      y: 48
+      z: 1.4
+  cine_transition: whip
+  cine_slam:
+  - word: name
+    text: NO NAME
+    hold: 0.7
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 1
+  chapter_title: THE MASK
+- template: montage
+  say: This week, Robert Downey Jr. got Hollywood star number 2,866.
+  panels:
+  - photo: b003-rdj-sdcc-2014.jpg
+    text: Robert *Downey Jr.*
+  - photo: b003-walk-of-fame.jpg
+    text: Walk of Fame star *2,866*
+    at: star
+  cine_transition: flash
+  source: https://walkoffame.com/robert-downey-jr/
+  act: 1
+  chapter_title: THE MASK
+- template: kinetic_words
+  say: On December 18, he becomes Doctor Doom, behind a metal mask.
+  image: b004-rdj-two.jpg
+  text: 'Dec 18: *Doctor Doom* / behind a *metal mask*'
+  style: stack
+  cine_transition: punch
+  source: https://www.marvel.com/movies/avengers-doomsday
+  act: 1
+  chapter_title: THE MASK
+- template: viral_podcast
+  say: But 300 years ago, Louis XIV hid a real man behind one.
+  photo: b005-masque-carnavalet.jpg
+  text: A *real* masked man
+  text_position: lower
+  shot:
+    from:
+      x: 50
+      y: 40
+      z: 1.05
+    to:
+      x: 47
+      y: 45
+      z: 1.55
+  cine_transition: flash
+  cine_camera: push-in
+  cine_slam:
+  - word: real
+    text: REAL
+    hold: 0.5
+  source: https://www.britannica.com/biography/the-man-in-the-iron-mask-French-convict
+  act: 1
+  chapter_title: THE MASK
+- template: montage
+  say: Moved from fortress to fortress. Watched day and night. Told he would die if he spoke.
+  panels:
+  - photo: b006-fort-royal-sea.jpg
+    text: Fortress to *fortress*
+  - photo: b006-ai-sentry-tower.jpg
+    text: Day and *night*
+    at: Watched
+  - photo: b006-ai-jailer-keys.jpg
+    text: Silence or *death*
+    at: die
+  cine_transition: whip
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 1
+  chapter_title: THE MASK
+- template: question_hook
+  say: So who was he? And why hide his face?
+  question: Who was the *man in the mask*?
+  guess_seconds: 0
+  image: b007-bastille-hubert-robert.jpg
+  retention: open-loop
+  source: https://www.britannica.com/biography/the-man-in-the-iron-mask-French-convict
+  act: 1
+  chapter_title: THE MASK
+- template: viral_podcast
+  say: You'll see the prison logbook line that changes the whole legend.
+  photo: b008-bastille-genillion-b.jpg
+  text: One line *changes* the legend
+  text_position: upper-side
+  shot:
+    from:
+      x: 70
+      y: 50
+      z: 1.4
+    to:
+      x: 45
+      y: 52
+      z: 1.05
+  cine_tease: changes the whole legend
+  cine_tease_pos: top-left
+  retention: payoff-promise
+  cine_transition: zoom
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 1
+  chapter_title: THE MASK
+- template: chapter_map
+  say: A letter, four fortresses, and a jailer who told tall tales.
+  mode: overview
+  title: The *story*
+  reveal_words:
+  - letter
+  - fortresses
+  - tales
+  chapters:
+  - title: A letter
+  - title: Four fortresses
+  - title: Black velvet
+  - title: Velvet to iron
+  - title: The suspects
+  - title: The real mask
+  image: b009-versailles-1668.jpg
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 1
+  chapter_title: THE MASK
+- template: chapter_title
+  say: July 1669. A letter leaves the war office of King Louis XIV.
+  number: 1
+  title: A letter from the *king*
+  subtitle: July 19, 1669
+  image: b010-ai-sealed-letter.jpg
+  cine_transition: burn
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 2
+  chapter_title: A LETTER FROM THE KING
+- template: name_tag
+  say: It comes from the Marquis de Louvois, the king's minister of war.
+  image: b011-louvois.jpg
+  name: Marquis de Louvois
+  role: Louis XIV's minister of war
+  at: Louvois
+  side: end
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 2
+  chapter_title: A LETTER FROM THE KING
+- template: map_pin
+  say: It goes to Pignerol, a fortress prison in the Alps.
+  place: Pignerol
+  region: Then France · today Pinerolo, Italy
+  fact: A fortress prison for the king's *enemies*
+  map: b012-route-map-1.jpg
+  x: 81.1
+  y: 71.2
+  zoom: 2.2
+  pin_at: Pignerol
+  image: b012-pignerol-plan.jpg
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 2
+  chapter_title: A LETTER FROM THE KING
+- template: viral_podcast
+  say: 'Today it''s Pinerolo, in Italy. Its governor: Bénigne de Saint-Mars.'
+  photo: b013-pignerol-citadel.jpg
+  text: Governor *Saint-Mars*
+  text_position: lower
+  shot:
+    from:
+      x: 25
+      y: 55
+      z: 1.35
+    to:
+      x: 72
+      y: 50
+      z: 1.35
+    ease: drift
+  cine_transition: push
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 2
+  chapter_title: A LETTER FROM THE KING
+- template: kinetic_words
+  say: A prisoner is coming. His name, the letter says, is Eustache Dauger.
+  image: b014-ai-sealed-letter-b.jpg
+  text: 'A prisoner is coming: / *Eustache Dauger*'
+  style: replace
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 2
+  chapter_title: A LETTER FROM THE KING
+- template: viral_podcast
+  say: Historians noticed that the name is in a different hand from the rest of the letter. As if it was added later.
+  photo: b015-ai-quill-name.jpg
+  text: A name *added* later
+  text_position: upper-side
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.1
+    to:
+      x: 62
+      y: 40
+      z: 1.6
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 2
+  chapter_title: A LETTER FROM THE KING
+- template: viral_podcast
+  say: Louvois orders a cell with several doors, one behind another, so no one outside can hear him.
+  photo: b016-ai-cell-doors-b.jpg
+  text: Door after *door*
+  text_position: lower
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.0
+    to:
+      x: 58
+      y: 50
+      z: 1.6
+  cine_camera: push-in
+  cine_transition: zoom
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 2
+  chapter_title: A LETTER FROM THE KING
+- template: kinetic_text
+  say: If the prisoner ever speaks of anything except his daily needs, he is to be killed.
+  text: Speak of anything else, and he is *to be killed*.
+  subtext: Louvois's orders to Saint-Mars, July 1669 (paraphrase)
+  image: b017-ai-jailer-keys-b.jpg
+  align: start
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 2
+  chapter_title: A LETTER FROM THE KING
+- template: parallax_photo
+  say: On July 28, the king signs the arrest order.
+  image: b018-louis-xiv-armour.jpg
+  title: July 28 · the king *signs*
+  subtitle: Louis XIV, King of France 1643–1715
+  move: rise
+  cine_transition: leak
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 2
+  chapter_title: A LETTER FROM THE KING
+- template: viral_podcast
+  say: Soldiers seize the man on the northern coast of France, near Dunkirk or Calais.
+  photo: b019-ai-night-convoy.jpg
+  text: Seized in the *north*
+  text_position: upper-side
+  shot:
+    from:
+      x: 35
+      y: 55
+      z: 1.4
+    to:
+      x: 60
+      y: 48
+      z: 1.1
+    ease: drift
+  cine_transition: whip
+  source: https://www.britannica.com/biography/the-man-in-the-iron-mask-French-convict
+  act: 2
+  chapter_title: A LETTER FROM THE KING
+- template: big_number
+  say: On August 24, 1669, he arrives at Pignerol. He will never be free again.
+  number: '1669'
+  caption: Aug 24 · the prison door closes
+  image: b020-ai-prison-door-closing.jpg
+  color: danger
+  cine_slam:
+  - word: never
+    text: NEVER FREE
+    hold: 0.6
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 2
+  chapter_title: A LETTER FROM THE KING
+- template: true_false
+  say: True or false? The minister calls him a great nobleman. Three, two, one. False.
+  statement: The minister calls him a *great nobleman*
+  verdict: 'false'
+  verdict_at: 'False'
+  explanation: Louvois wrote that he was *only a valet*
+  image: b021-louvois-engraving.jpg
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 2
+  chapter_title: A LETTER FROM THE KING
+- template: quote_cinematic
+  say: Louvois wrote that he was only a valet. A servant.
+  quote: …he is *only a valet*…
+  author: Marquis de Louvois
+  role: Letter to Saint-Mars
+  year: '1669'
+  image: b022-louvois-b.jpg
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 2
+  chapter_title: A LETTER FROM THE KING
+- template: rehook_card
+  say: So why guard a servant like a state secret? The answer starts with the man he was made to serve.
+  question: Why guard a *servant* like a state secret?
+  next: 'Next: four fortresses'
+  at: servant
+  image: b023-vaux-chateau.jpg
+  retention: re-hook
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 2
+  chapter_title: A LETTER FROM THE KING
+- template: chapter_title
+  say: Pignerol already held a famous prisoner.
+  number: 2
+  title: Four *fortresses*
+  subtitle: 1669–1698
+  image: b024-exilles-village.jpg
+  cine_transition: burn
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 3
+  chapter_title: FOUR FORTRESSES
+- template: name_tag
+  say: Nicolas Fouquet, the king's former finance chief, arrested in 1661.
+  image: b025-fouquet.jpg
+  name: Nicolas Fouquet
+  role: Superintendent of finances · arrested 1661
+  at: Fouquet
+  side: start
+  source: https://www.britannica.com/biography/the-man-in-the-iron-mask-French-convict
+  act: 3
+  chapter_title: FOUR FORTRESSES
+- template: parallax_photo
+  say: He had built this palace, Vaux-le-Vicomte. He would die at Pignerol, in 1680.
+  image: b026-vaux-chateau-b.jpg
+  title: Vaux-le-*Vicomte*
+  subtitle: Fouquet's château, near Paris
+  move: pan
+  cine_transition: leak
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 3
+  chapter_title: FOUR FORTRESSES
+- template: viral_podcast
+  say: In 1675, the quiet prisoner was allowed to work as Fouquet's servant. With one strict rule.
+  photo: b027-ai-servant-tray.jpg
+  text: Fouquet's *servant*
+  text_position: lower
+  shot:
+    from:
+      x: 45
+      y: 50
+      z: 1.6
+    to:
+      x: 55
+      y: 52
+      z: 1.05
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 3
+  chapter_title: FOUR FORTRESSES
+- template: kinetic_words
+  say: He must never meet the other star prisoner, the courtier Lauzun.
+  image: b028-versailles-1668-b.jpg
+  text: Never meet / *Lauzun*
+  style: stack
+  cine_transition: punch
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 3
+  chapter_title: FOUR FORTRESSES
+- template: viral_podcast
+  say: After Fouquet died, the guards found a secret hole between Fouquet's cell and Lauzun's.
+  photo: b029-ai-hole-in-wall.jpg
+  text: A secret *hole*
+  text_position: upper-side
+  shot:
+    from:
+      x: 40
+      y: 50
+      z: 1.0
+    to:
+      x: 52
+      y: 38
+      z: 1.8
+  cine_camera: push-in
+  cine_transition: zoom
+  sfx:
+  - type: dun-dun-dun
+    word: hole
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 3
+  chapter_title: FOUR FORTRESSES
+- template: kinetic_text
+  say: So Lauzun was told the prisoner had been set free. (pause) He had not.
+  text: Told he was *free*. He was not.
+  image: b030-ai-empty-cell.jpg
+  align: start
+  retention: silence
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 3
+  chapter_title: FOUR FORTRESSES
+- template: map_pin
+  say: In 1681, Saint-Mars took over Exilles, a fort high in the Alps. His prisoner went with him.
+  place: Exilles
+  region: Fort in the Alps · 1681–1687
+  fact: Two prisoners, one *tower*
+  map: b031-route-map-2.jpg
+  x: 78.7
+  y: 68.0
+  zoom: 2.4
+  pin_at: Exilles
+  image: b031-exilles-village-b.jpg
+  cine_transition: cut
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 3
+  chapter_title: FOUR FORTRESSES
+- template: viral_podcast
+  say: Saint-Mars wrote that two soldiers watched the windows, day and night.
+  photo: b032-ai-sentry-tower-b.jpg
+  text: Watched *day and night*
+  text_position: lower
+  shot:
+    from:
+      x: 70
+      y: 45
+      z: 1.5
+    to:
+      x: 55
+      y: 50
+      z: 1.05
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 3
+  chapter_title: FOUR FORTRESSES
+- template: map_pin
+  say: 'In 1687, a new post: Sainte-Marguerite, an island off Cannes.'
+  place: Sainte-Marguerite
+  region: Island off Cannes · 1687–1698
+  fact: Eleven years on an *island*
+  map: b033-route-map-3.jpg
+  x: 79.4
+  y: 92.1
+  zoom: 2.4
+  pin_at: Sainte-Marguerite
+  image: b006-fort-royal-sea.jpg
+  cine_transition: whip
+  source: https://www.britannica.com/biography/the-man-in-the-iron-mask-French-convict
+  act: 3
+  chapter_title: FOUR FORTRESSES
+- template: viral_podcast
+  say: The prisoner was carried there in a chair wrapped in oilcloth. The trip took 12 days.
+  photo: b034-ai-sedan-chair.jpg
+  text: 12 days, *hidden*
+  text_position: upper-side
+  shot:
+    from:
+      x: 30
+      y: 50
+      z: 1.3
+    to:
+      x: 62
+      y: 50
+      z: 1.3
+    ease: drift
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 3
+  chapter_title: FOUR FORTRESSES
+- template: quote_cinematic
+  say: 'Saint-Mars wrote: I can assure you that nobody in the world saw him.'
+  quote: Nobody in the world *saw him*.
+  author: Bénigne de Saint-Mars
+  role: Letter to Louvois
+  year: '1687'
+  image: b035-ai-boat-to-island.jpg
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 3
+  chapter_title: FOUR FORTRESSES
+- template: parallax_photo
+  say: His new home was the Fort Royal. It still stands today.
+  image: b036-fort-royal-1.jpg
+  title: Fort *Royal*
+  subtitle: Île Sainte-Marguerite, today
+  move: push
+  cine_transition: leak
+  source: https://www.britannica.com/biography/the-man-in-the-iron-mask-French-convict
+  act: 3
+  chapter_title: FOUR FORTRESSES
+- template: zoom_to_detail
+  say: And this is the cell where, by tradition, he spent the next 11 years.
+  image: b037-cell-sainte-marguerite.jpg
+  focus:
+    x: 50
+    y: 42
+  focus_lock: true
+  zoom: 1.6
+  ring: false
+  caption: 'By tradition: the masked prisoner''s *cell*'
+  caption_at: cell
+  source: https://fr.wikipedia.org/wiki/Homme_au_masque_de_fer
+  act: 3
+  chapter_title: FOUR FORTRESSES
+- template: rehook_card
+  say: Then, in 1698, the king made Saint-Mars governor of the Bastille. And the prisoner went too. What would Paris write down?
+  question: What would the Bastille *write down*?
+  next: 'Next: black velvet'
+  at: governor
+  image: b038-bastille-hubert-robert-b.jpg
+  retention: re-hook
+  source: https://www.britannica.com/biography/the-man-in-the-iron-mask-French-convict
+  act: 3
+  chapter_title: FOUR FORTRESSES
+- template: chapter_title
+  say: Paris. The Bastille, a royal fortress prison.
+  number: 3
+  title: Black *velvet*
+  subtitle: The Bastille · 1698–1703
+  image: b039-bastille-genillion.jpg
+  cine_transition: burn
+  source: https://www.britannica.com/biography/the-man-in-the-iron-mask-French-convict
+  act: 4
+  chapter_title: BLACK VELVET
+- template: map_pin
+  say: The last move. North, to Paris.
+  place: Paris
+  region: The Bastille · 1698–1703
+  fact: The last *prison*
+  map: b040-route-map-4.jpg
+  x: 51.6
+  y: 10.6
+  zoom: 2.0
+  pin_at: Paris
+  image: b040-bastille-demachy.jpg
+  source: https://www.britannica.com/biography/the-man-in-the-iron-mask-French-convict
+  act: 4
+  chapter_title: BLACK VELVET
+- template: viral_podcast
+  say: On the way, they stopped at Saint-Mars's own estate. A relative later wrote that the jailer ate with him, two pistols beside his plate.
+  photo: b041-ai-pistols-dinner.jpg
+  text: Two *pistols*
+  text_position: lower
+  shot:
+    from:
+      x: 40
+      y: 60
+      z: 1.6
+    to:
+      x: 50
+      y: 55
+      z: 1.05
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 4
+  chapter_title: BLACK VELVET
+- template: kinetic_words
+  say: Villagers saw him cross the yard in a black mask. Tall, with white hair.
+  image: b042-ai-courtyard-mass.jpg
+  text: A *black* mask / tall, white hair
+  style: stack
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 4
+  chapter_title: BLACK VELVET
+- template: big_number
+  say: On September 18, 1698, he entered the Bastille.
+  number: '1698'
+  caption: Sept 18 · into the Bastille
+  image: b043-bastille-porte-st-antoine.jpg
+  motion: zoom-out
+  source: https://www.britannica.com/biography/the-man-in-the-iron-mask-French-convict
+  act: 4
+  chapter_title: BLACK VELVET
+- template: zoom_to_detail
+  say: That day, the Bastille's second in command, Étienne du Junca, wrote it in his register.
+  image: b044-acte-ecrou-wide.jpg
+  focus:
+    x: 50
+    y: 58
+  focus_lock: true
+  zoom: 1.25
+  radius: 150
+  ring_aspect: 3.2
+  shape: box
+  at: register
+  label: Du Junca's *register* · 1698
+  label_side: right
+  cine_transition: match
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 4
+  chapter_title: BLACK VELVET
+- template: zoom_to_detail
+  say: An old prisoner, always kept masked, whose name is not spoken.
+  image: b045-acte-ecrou-tight.jpg
+  focus:
+    x: 55
+    y: 41
+  focus_lock: true
+  zoom: 1.5
+  radius: 110
+  ring_aspect: 4.2
+  shape: circle
+  at: masked
+  label: '*Always masked* · name not spoken'
+  label_side: right
+  caption: « toujours masqué, dont le nom ne se dit pas »
+  caption_at: spoken
+  cine_transition: zoom
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 4
+  chapter_title: BLACK VELVET
+- template: subscribe_nudge
+  say: Quick pause. If you're enjoying this, subscribe. It really helps a small channel.
+  text: If you're enjoying this, *subscribe*. It helps a small channel.
+  channel: Mazda Media
+  at: subscribe
+  image: b046-fort-royal-3.jpg
+  dim: 0.4
+  act: 4
+  chapter_title: BLACK VELVET
+- template: viral_podcast
+  say: For five years, guards saw him cross the courtyard to Mass. Little else is known.
+  photo: b047-ai-courtyard-mass-b.jpg
+  text: Only seen at *Mass*
+  text_position: upper-side
+  shot:
+    from:
+      x: 50
+      y: 55
+      z: 1.05
+    to:
+      x: 50
+      y: 48
+      z: 1.5
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 4
+  chapter_title: BLACK VELVET
+- template: viral_podcast
+  say: On November 19, 1703, he felt unwell after Mass. He died that night, around ten o'clock.
+  photo: b048-ai-candle-out.jpg
+  text: Nov 19, *1703*
+  text_position: lower
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.5
+    to:
+      x: 50
+      y: 50
+      z: 1.0
+  cine_transition: dim
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 4
+  chapter_title: BLACK VELVET
+- template: kinetic_text
+  say: 'Du Junca wrote: the unknown prisoner, in the mask of black velvet, died today.'
+  text: “The unknown prisoner, in the mask of *black velvet*…”
+  subtext: Étienne du Junca, Bastille register, 19 November 1703
+  image: b049-ai-velvet-mask-hands.jpg
+  align: start
+  cine_slam:
+  - word: velvet
+    text: VELVET
+    hold: 0.8
+  source: https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Iron_Mask
+  act: 4
+  chapter_title: BLACK VELVET
+- template: versus_split
+  say: Not iron. Black velvet. The legend says one thing. The prison's own record says another.
+  cine_tease: Not iron
+  a_title: IRON
+  a_sub: The legend
+  b_title: VELVET
+  b_sub: The 1703 record
+  a_image: b050-ai-iron-mask-rack.jpg
+  b_image: b050-ai-velvet-mask-table.jpg
+  winner: b
+  winner_at: record
+  winner_label: The record
+  vs_text: VS
+  cine_transition: flash
+  source: https://www.britannica.com/biography/the-man-in-the-iron-mask-French-convict
+  act: 4
+  chapter_title: BLACK VELVET
+- template: kinetic_words
+  say: And he probably did not wear it all the time. Mostly on journeys, or where others could see him.
+  image: b051-prison-riviera.jpg
+  text: Not always / *only* when seen
+  style: replace
+  source: https://www.historyextra.com/period/victorian/man-in-iron-mask-identity-truth-why-imprisoned
+  act: 4
+  chapter_title: BLACK VELVET
+- template: viral_podcast
+  say: 'The next day he was buried in the Saint-Paul churchyard under a false name: Marchioly.'
+  photo: b052-ai-burial-register.jpg
+  text: Buried as *Marchioly*
+  text_position: upper-side
+  shot:
+    from:
+      x: 55
+      y: 55
+      z: 1.6
+    to:
+      x: 50
+      y: 50
+      z: 1.1
+  source: https://www.britannica.com/biography/the-man-in-the-iron-mask-French-convict
+  act: 4
+  chapter_title: BLACK VELVET
+- template: stat_counter
+  say: His age was written as about 45. Yet weeks before, he had told the doctor he thought he was 60.
+  value: '60'
+  label: the age he gave his doctor
+  compare_value: '45'
+  compare_label: burial record
+  value_label: his own words
+  count_at: doctor
+  image: b053-ai-candle-out-b.jpg
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 4
+  chapter_title: BLACK VELVET
+- template: rehook_card
+  say: So if the records say velvet, where did the iron come from?
+  question: So where did the *iron* come from?
+  next: 'Next: how velvet became iron'
+  at: iron
+  image: b054-bastille-anon.jpg
+  retention: re-hook
+  source: https://www.britannica.com/biography/the-man-in-the-iron-mask-French-convict
+  act: 4
+  chapter_title: BLACK VELVET
+- template: chapter_title
+  say: From one of the most famous writers in history.
+  number: 4
+  title: How velvet became *iron*
+  subtitle: 1751–1998
+  image: b055-ai-iron-mask-legend.jpg
+  cine_transition: burn
+  source: https://fr.wikipedia.org/wiki/Homme_au_masque_de_fer
+  act: 5
+  chapter_title: HOW VELVET BECAME IRON
+- template: name_tag
+  say: Voltaire. As a young man, he was locked in the Bastille twice.
+  image: b056-voltaire.jpg
+  name: Voltaire
+  role: Writer · in the Bastille 1717 and 1726
+  at: Voltaire
+  side: end
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 5
+  chapter_title: HOW VELVET BECAME IRON
+- template: kinetic_text
+  say: In 1738 he wrote that he had spoken to people who had served the prisoner.
+  text: “I spoke to people who had *served him*.”
+  subtext: Voltaire, letter to the Abbé Dubos, 1738
+  image: b057-ai-writer-desk.jpg
+  align: start
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 5
+  chapter_title: HOW VELVET BECAME IRON
+- template: zoom_to_detail
+  say: Then, in his history of Louis XIV, first printed in 1751, he described the mask. Its chin piece had steel springs.
+  image: b058-voltaire-page-254.jpg
+  focus:
+    x: 57
+    y: 47
+  focus_lock: true
+  zoom: 1.6
+  radius: 120
+  ring_aspect: 4.5
+  shape: box
+  at: springs
+  label: Voltaire · *steel springs*
+  label_side: left
+  caption: « un masque, dont la mentonnière avait des ressorts d'acier »
+  caption_at: springs
+  cine_transition: match
+  source: https://archive.org/details/bim_eighteenth-century_le-siecle-de-louis-xiv-_voltaire_1752
+  act: 5
+  chapter_title: HOW VELVET BECAME IRON
+- template: viral_podcast
+  say: Steel springs, so he could eat with the mask on. Now the legend had its metal.
+  photo: b059-ai-iron-mask-legend-c.jpg
+  text: Now it was *metal*
+  text_position: lower
+  shot:
+    from:
+      x: 62
+      y: 50
+      z: 1.6
+    to:
+      x: 55
+      y: 52
+      z: 1.1
+  cine_slam:
+  - word: metal
+    text: IRON
+    hold: 0.7
+  cine_transition: punch
+  source: https://www.historyextra.com/period/victorian/man-in-iron-mask-identity-truth-why-imprisoned
+  act: 5
+  chapter_title: HOW VELVET BECAME IRON
+- template: zoom_to_detail
+  say: 'And on the next page, Voltaire gives him the name we still use: the man in the iron mask.'
+  image: b060-voltaire-page-255.jpg
+  focus:
+    x: 66
+    y: 45
+  focus_lock: true
+  zoom: 1.6
+  radius: 110
+  ring_aspect: 4.5
+  shape: circle
+  at: iron
+  label: '*l''homme au masque de fer*'
+  label_side: left
+  cine_transition: push
+  source: https://archive.org/details/bim_eighteenth-century_le-siecle-de-louis-xiv-_voltaire_1752
+  act: 5
+  chapter_title: HOW VELVET BECAME IRON
+- template: viral_podcast
+  say: Later he hinted at something bigger. Was the prisoner the king's secret older brother?
+  photo: b061-louis-xiv-rigaud.jpg
+  text: The king's *brother*?
+  text_position: upper-side
+  shot:
+    from:
+      x: 50
+      y: 30
+      z: 1.6
+    to:
+      x: 50
+      y: 40
+      z: 1.1
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 5
+  chapter_title: HOW VELVET BECAME IRON
+- template: parallax_photo
+  say: Then, on July 14, 1789, crowds stormed the Bastille. Inside, they found only seven prisoners.
+  image: b062-bastille-houel.jpg
+  title: July 14, *1789*
+  subtitle: Only seven prisoners inside
+  move: pan
+  cine_transition: whip
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 5
+  chapter_title: HOW VELVET BECAME IRON
+- template: viral_podcast
+  say: And mountains of paper. Many records were burned, torn, or thrown into the moat.
+  photo: b063-ai-bastille-archives.jpg
+  text: Records *burned*
+  text_position: lower
+  shot:
+    from:
+      x: 30
+      y: 60
+      z: 1.5
+    to:
+      x: 60
+      y: 50
+      z: 1.1
+    ease: drift
+  cine_transition: leak
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 5
+  chapter_title: HOW VELVET BECAME IRON
+- template: zoom_to_detail
+  say: 'That same year, prints like this one sold the legend: a royal son, hidden behind an iron mask with steel springs.'
+  image: b064-engraving-1789-loc.jpg
+  focus:
+    x: 50
+    y: 50
+  focus_lock: true
+  zoom: 1.4
+  radius: 120
+  ring_aspect: 5.0
+  shape: box
+  at: iron
+  label: Print of *1789*
+  label_side: right
+  source: https://fr.wikipedia.org/wiki/Homme_au_masque_de_fer
+  act: 5
+  chapter_title: HOW VELVET BECAME IRON
+- template: name_tag
+  say: In the 1840s, Alexandre Dumas, author of The Three Musketeers, made the prisoner the king's identical twin.
+  image: b065-dumas.jpg
+  name: Alexandre Dumas
+  role: The Vicomte de Bragelonne · 1847–1850
+  at: Dumas
+  side: start
+  source: https://www.britannica.com/biography/the-man-in-the-iron-mask-French-convict
+  act: 5
+  chapter_title: HOW VELVET BECAME IRON
+- template: viral_podcast
+  say: Millions read it. The twin in the iron mask became the story everyone knew.
+  photo: b066-bragelonne-1862.jpg
+  text: The *twin* legend
+  text_position: lower
+  shot:
+    from:
+      x: 50
+      y: 30
+      z: 1.2
+    to:
+      x: 50
+      y: 60
+      z: 1.2
+    ease: drift
+  source: https://www.britannica.com/biography/the-man-in-the-iron-mask-French-convict
+  act: 5
+  chapter_title: HOW VELVET BECAME IRON
+- template: split_screen
+  say: Then came magazines, plays, and films. In 1998, Leonardo DiCaprio played both the king and his masked twin.
+  title: The legend *grows*
+  panels:
+  - image: b067-once-a-week-1860.jpg
+    label: Magazine, 1860
+    at: magazines
+  - image: b067-iron-mask-1929.jpg
+    label: Hollywood, 1929
+    at: films
+  - image: b067-vaux-wax-figure.jpg
+    label: Still on show
+    at: '1998'
+  source: https://en.wikipedia.org/wiki/The_Man_in_the_Iron_Mask_(1998_film)
+  act: 5
+  chapter_title: HOW VELVET BECAME IRON
+- template: kinetic_words
+  say: Every retelling made the mask heavier. Cloth became iron.
+  image: b068-ai-iron-mask-rack-b.jpg
+  text: Cloth / became *iron*
+  style: replace
+  cine_transition: punch
+  source: https://www.britannica.com/biography/the-man-in-the-iron-mask-French-convict
+  act: 5
+  chapter_title: HOW VELVET BECAME IRON
+- template: rehook_card
+  say: But if he was not the king's twin, then who was he?
+  question: If not a twin, then *who* was he?
+  next: 'Next: the suspects'
+  at: twin
+  image: b069-bragelonne-1862-b.jpg
+  retention: re-hook
+  source: https://www.britannica.com/biography/the-man-in-the-iron-mask-French-convict
+  act: 5
+  chapter_title: HOW VELVET BECAME IRON
+- template: chapter_title
+  say: More than 50 names have been suggested. Let's look at the main suspects.
+  number: 5
+  title: The *suspects*
+  subtitle: More than 50 names
+  image: b070-ai-old-letters.jpg
+  cine_transition: burn
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 6
+  chapter_title: THE SUSPECTS
+- template: true_false
+  say: Suspect one, the king's twin. True or false? Three, two, one. Most historians say false.
+  statement: The prisoner was Louis XIV's *secret twin*
+  verdict: 'false'
+  verdict_at: 'false'
+  explanation: Royal births had many *witnesses*; no record of a twin
+  image: b071-anne-of-austria.jpg
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 6
+  chapter_title: THE SUSPECTS
+- template: viral_podcast
+  say: A queen's birth happened in front of many witnesses. Hiding a twin would have been almost impossible.
+  photo: b072-ai-royal-birth-chamber.jpg
+  text: Too many *witnesses*
+  text_position: lower
+  shot:
+    from:
+      x: 50
+      y: 25
+      z: 1.6
+    to:
+      x: 50
+      y: 35
+      z: 1.15
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 6
+  chapter_title: THE SUSPECTS
+- template: viral_podcast
+  say: Suspect two, Count Ercole Matthioli. An Italian diplomat who double-crossed Louis XIV over a fortress.
+  photo: b073-pignerol-plan-d.jpg
+  text: Count *Matthioli*
+  text_position: upper-side
+  shot:
+    from:
+      x: 30
+      y: 50
+      z: 1.4
+    to:
+      x: 65
+      y: 45
+      z: 1.4
+    ease: drift
+  cine_transition: whip
+  source: https://www.britannica.com/biography/the-man-in-the-iron-mask-French-convict
+  act: 6
+  chapter_title: THE SUSPECTS
+- template: kinetic_text
+  say: He was kidnapped in 1679 and jailed at Pignerol. And the burial name, Marchioly, sounds a lot like his.
+  text: Matthioli… *Marchioly*?
+  image: b074-ai-burial-register-c.jpg
+  align: start
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 6
+  chapter_title: THE SUSPECTS
+- template: but_wait
+  say: But wait. Matthioli died on Sainte-Marguerite in April 1694. Nine years too early.
+  sub: Matthioli died in *1694*. Too early.
+  at: wait
+  image: b075-fort-royal-5.jpg
+  cine_freeze:
+    word: wait
+    text: WAIT.
+    hold: 1.2
+  retention: re-hook
+  source: https://www.britannica.com/biography/the-man-in-the-iron-mask-French-convict
+  act: 6
+  chapter_title: THE SUSPECTS
+- template: viral_podcast
+  say: Suspect three, a disgraced nobleman, Eustache Dauger de Cavoye. Same name.
+  photo: b076-ai-old-letters-c.jpg
+  text: Dauger *de Cavoye*
+  text_position: lower
+  shot:
+    from:
+      x: 40
+      y: 50
+      z: 1.1
+    to:
+      x: 60
+      y: 55
+      z: 1.6
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 6
+  chapter_title: THE SUSPECTS
+- template: kinetic_words
+  say: But in 1953, letters showed he was locked in a different prison, in Paris, at the same time.
+  image: b077-versailles-1722.jpg
+  text: A *different* prison
+  style: stack
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 6
+  chapter_title: THE SUSPECTS
+- template: checklist_reveal
+  say: So the twin has no proof. Matthioli died too soon. Cavoye was somewhere else.
+  title: Ruled *out*
+  items:
+  - text: The twin · no proof
+    at: twin
+  - text: Matthioli · died 1694
+    at: Matthioli
+  - text: Cavoye · another prison
+    at: Cavoye
+  image: b078-portrait-veritable-b.jpg
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 6
+  chapter_title: THE SUSPECTS
+- template: viral_podcast
+  say: That leaves the man in the records. A servant, arrested under the name Eustache Dauger.
+  photo: b079-cell-interior.jpg
+  text: The *servant*
+  text_position: upper-side
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.0
+    to:
+      x: 50
+      y: 45
+      z: 1.45
+  cine_camera: push-in
+  source: https://www.britannica.com/biography/the-man-in-the-iron-mask-French-convict
+  act: 6
+  chapter_title: THE SUSPECTS
+- template: quote_highlight
+  say: In 1678, Louvois asked Fouquet if the servant had talked about what he was employed to do.
+  quote: …what he was *employed to do* before being brought to Pignerol…
+  speaker: Marquis de Louvois
+  role: Letter to Fouquet, 23 November 1678
+  highlights:
+  - employed to do
+  image: b080-fouquet-b.jpg
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 6
+  chapter_title: THE SUSPECTS
+- template: split_screen
+  say: What did he know? Maybe secrets about Cardinal Mazarin's money. Maybe a secret deal with England.
+  title: What did he *know*?
+  panels:
+  - image: b081-ai-fortune-ledger.jpg
+    label: Mazarin's fortune?
+    at: Mazarin
+  - image: b081-ai-secret-treaty.jpg
+    label: A secret treaty?
+    at: England
+  source: https://earlymodernfrance.org/journal/2016-volume-xvii/valet-marquis-louvois%E2%80%99s-invited-guest-mystery-man-iron-mask
+  act: 6
+  chapter_title: THE SUSPECTS
+- template: kinetic_words
+  say: We still don't know what he saw. (pause)
+  text: We still don't know / what he *saw*
+  image: b082-ai-hole-in-wall-b.jpg
+  style: stack
+  retention: silence
+  source: https://www.britannica.com/biography/the-man-in-the-iron-mask-French-convict
+  act: 6
+  chapter_title: THE SUSPECTS
+- template: rehook_card
+  say: So why put a servant in a mask at all?
+  question: Why put a *servant* in a mask?
+  next: 'Next: the real mask'
+  at: mask
+  image: b083-fort-royal-1-b.jpg
+  retention: re-hook
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 6
+  chapter_title: THE SUSPECTS
+- template: chapter_title
+  say: Here is what the records suggest.
+  number: 6
+  title: The real *mask*
+  subtitle: What the records say
+  image: b084-ai-prisoner-window-sea.jpg
+  cine_transition: burn
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 7
+  chapter_title: THE REAL MASK
+- template: quote_cinematic
+  say: Back in 1670, Saint-Mars admitted that when people asked about his prisoner, he told them tall tales.
+  quote: I tell them *tall tales* to make fun of them.
+  author: Bénigne de Saint-Mars
+  role: Letter to Louvois
+  year: '1670'
+  image: b085-pignerol-citadel-b.jpg
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 7
+  chapter_title: THE REAL MASK
+- template: viral_podcast
+  say: Many historians think the mask was partly for show. A mysterious prisoner made his jailer look important.
+  photo: b086-ai-masked-prisoner-cell-b.jpg
+  text: A mask for *show*
+  text_position: lower
+  shot:
+    from:
+      x: 52
+      y: 50
+      z: 1.15
+    to:
+      x: 58
+      y: 46
+      z: 1.9
+  cine_transition: match
+  retention: callback
+  source: https://en.wikipedia.org/wiki/Man_in_the_Iron_Mask
+  act: 7
+  chapter_title: THE REAL MASK
+- template: kinetic_words
+  say: The real mask was velvet. The real prisoner was probably a servant. And the secrecy built the legend.
+  image: b087-bastille-demachy-b.jpg
+  text: '*Velvet*. A servant. / A legend.'
+  style: replace
+  retention: payoff
+  source: https://www.britannica.com/biography/the-man-in-the-iron-mask-French-convict
+  act: 7
+  chapter_title: THE REAL MASK
+- template: viral_podcast
+  say: This week, Robert Downey Jr. got his star. On December 18, he wears Doctor Doom's metal mask.
+  photo: b088-rdj-sdcc-2014-c.jpg
+  text: Dec 18 · *Doom*
+  text_position: upper-side
+  shot:
+    from:
+      x: 40
+      y: 40
+      z: 1.4
+    to:
+      x: 50
+      y: 45
+      z: 1.05
+  cine_transition: whip
+  retention: callback
+  source: https://www.marvel.com/movies/avengers-doomsday
+  act: 7
+  chapter_title: THE REAL MASK
+- template: viral_podcast
+  say: Three centuries ago, a real man wore a mask of cloth. And the world turned it into iron.
+  photo: b089-ai-velvet-mask-table-b.jpg
+  text: Cloth, turned to *iron*
+  text_position: lower
+  shot:
+    from:
+      x: 50
+      y: 55
+      z: 1.0
+    to:
+      x: 52
+      y: 58
+      z: 1.5
+  cine_transition: leak
+  cine_slam:
+  - word: iron
+    text: IRON
+    hold: 0.6
+  retention: payoff
+  source: https://www.britannica.com/biography/the-man-in-the-iron-mask-French-convict
+  act: 7
+  chapter_title: THE REAL MASK
+- template: end_screen
+  say: Who do you think he was? A servant, a diplomat, or the king's twin? Tell me in the comments.
+  question: Who was the man in the *mask*?
+  videos:
+  - title: His Body Burst at His Own Funeral. Now 1 Bone Is Left
+    image: b090-end-one-bone.jpg
+  - title: A Secret Room Hidden in a Pyramid for 4,500 Years
+    image: b090-end-pyramid.jpg
+  subscribe: SUBSCRIBE
+  channel: Mazda Media
+  image: b090-fort-royal-7.jpg
+  retention: comment-question
+  act: 7
+  chapter_title: THE REAL MASK
