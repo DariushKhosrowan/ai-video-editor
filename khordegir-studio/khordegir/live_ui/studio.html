@@ -105,6 +105,7 @@
       <button data-feature="view.font_down" data-act="font" data-d="-6">Prompter text smaller<kbd>−</kbd></button>
       <label class="check" data-feature="view.next_thumb"><input type="checkbox" id="mThumb"> Next-beat thumbnail<kbd>T</kbd></label>
       <label class="check" data-feature="view.next_line"><input type="checkbox" id="mNextLine"> Next line preview</label>
+      <label class="check" data-feature="view.visuals_off" title="Saves battery: the stage stops drawing, Record takes your voice + slide timings, Export rebuilds every scene at full quality"><input type="checkbox" id="mVisualsOff"> Visuals off (save battery, render at export)</label>
       <label class="check" data-feature="view.presentation_labels" title="Off = clean video: no eyebrows, kickers, chapter chips or slide counters"><input type="checkbox" id="mLabels"> Presentation labels (eyebrows, chapter chips)</label>
       <hr>
       <button data-feature="view.blank" data-act="go" data-go="blank">Blank stage (toggle)<kbd>B</kbd></button>
@@ -128,6 +129,8 @@
   <span id="timer" title="Click to reset" data-feature="view.timer">00:00</span>
 </nav>
 
+<div id="batteryOffer" class="battery-offer" data-feature="view.battery_offer" hidden>🔋 On battery — turn the visuals off? You record your voice + slide timings, and Export rebuilds every scene at full quality.
+  <button id="bBatteryOn" class="btn">Visuals off</button><button id="bBatteryNo" class="btn">Not now</button></div>
 <!-- ============================== main view ============================== -->
 <main id="main">
   <section id="stageArea"><div id="stageBox"><iframe id="stageFrame" title="stage" src="about:blank"></iframe></div>
@@ -135,6 +138,7 @@
     <video id="camPreview" muted playsinline hidden></video>
     <!-- export preview of the logo watermark; also outside #stageBox, and hidden while recording, so it is never captured -->
     <img id="logoPreview" alt="" src="/live/logo" hidden></section>
+  <div id="visualsOffNote" class="vo-note">Visuals off — your voice and every slide change are recorded; Export rebuilds the scenes at full quality.</div>
   <section id="prompterArea"><div id="read" data-feature="prompter.tap"><div id="now">Loading…</div><div id="next"></div></div>
     <div id="nextThumb" hidden><div class="lbl">NEXT</div><div class="th"><iframe id="thNext" title="next" loading="lazy"></iframe></div></div></section>
 </main>

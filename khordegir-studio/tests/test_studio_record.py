@@ -676,3 +676,19 @@ def test_gpu_policy_and_args(monkeypatch):
     assert gpu.power.__call__() == "ac"
     st = gpu.status()
     assert st["nvidia"].startswith("NVIDIA") and st["encoder"] == "h264_nvenc"
+
+
+def test_visuals_off_mode_wiring():
+    """Visuals off: the stage is unloaded, Record falls back to voice + beat timings, webcam is off, battery offers it."""
+    js = (LIVE_UI / "studio.js").read_text(encoding="utf-8")
+    html = (LIVE_UI / "studio.html").read_text(encoding="utf-8")
+    css = (LIVE_UI / "studio.css").read_text(encoding="utf-8")
+    assert "visualsOff: false" in js and "batteryOffer: true" in js
+    assert 'const recSource = () => (prefs.visualsOff ? "voice" : prefs.source);' in js
+    assert "const src = recSource();" in js and "const src = prefs.source;" not in js
+    assert 'prefs.visualsOff ? "about:blank"' in js  # stage unloaded: no drawing at all
+    assert "(nat && camOn())" in js and "if (camOn() && !nativeRec())" in js
+    assert '"/live/system"' in js and 'p === "battery"' in js
+    for el in ("mVisualsOff", "batteryOffer", "bBatteryOn", "bBatteryNo", "visualsOffNote"):
+        assert f'id="{el}"' in html, el
+    assert "body.visuals-off #stageArea" in css

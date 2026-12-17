@@ -28,6 +28,10 @@
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
+  // Visuals off (View menu, offered on battery): the stage is unloaded (no drawing, no CPU/GPU), Record takes your voice +
+  // the beat timings only, and Export → Finish rebuilds every scene at full quality from those timings.
+  const recSource = () => (prefs.visualsOff ? "voice" : prefs.source);
+  const camOn = () => !!prefs.cam && !prefs.visualsOff;
   const DEFAULTS = {
     fs: 52, mirror: false, nextLine: true, thumb: false, layout: "side", split: 38,
     font: "Inter, 'Segoe UI', Arial, sans-serif", lh: 1.32, fg: "#f4f1ea", bg: "#0b0b0d", acc: "#ffcc4d",
@@ -35,7 +39,7 @@
     source: "tab", mic: "", clean: false, cam: false, camDev: "", camPos: "br", camSize: 22,
     countdown: 3, mbps: 0, prefix: "take", folder: "", sfx: false, flags: true,
     keepLive: true, autoFlag: false, retakeCountdown: 2, preroll: 0, levelWarn: true,
-    quality: "1080p30", encoder: "auto", direct: true, perfWarn: true, perfV: 1, labels: false,
+    quality: "1080p30", encoder: "auto", direct: true, perfWarn: true, perfV: 1, labels: false, visualsOff: false, batteryOffer: true,
     logo: true, logoFile: "", logoOpacity: 0.35, logoSize: 12, logoMargin: 2.5, logoPos: "br",
     voice: false, voicePreset: "podcast", voiceStrength: "auto", voiceLufs: -16,
     voiceTruePeak: -1, voiceDenoise: "auto", voiceAiMix: "auto", voiceDereverb: "auto", voiceHighpass: "auto", voiceWarmth: 0, voicePresence: 0,
@@ -113,7 +117,7 @@
     document.body.classList.toggle("no-nextline", !prefs.nextLine);
     ["side", "stack", "stage", "prompter"].forEach((l) => document.body.classList.toggle("layout-" + l, prefs.layout === l));
     $("nextThumb").hidden = !prefs.thumb;
-    if (prefs.thumb && !$("thNext").src) $("thNext").src = "/stage?thumb=1&offset=1";
+    if (prefs.thumb && !prefs.visualsOff && !$("thNext").src) $("thNext").src = "/stage?thumb=1&offset=1";
     document.body.classList.toggle("no-flags", !prefs.flags); $("mFlags").checked = !!prefs.flags;
     if (typeof renderFlags === "function" && window.studio.ready) renderFlags();
     $("mLogo").checked = !!prefs.logo; $("mVoice").checked = !!prefs.voice; $("mMusic").checked = !!prefs.music;
@@ -124,7 +128,10 @@
     ["next", "prev", "blank"].forEach((a) => { const l = keyList(prefs.keys[a]); if (l.length) custom[a] = l; });
     if (window.KhordegirLive && KhordegirLive.setBindings) KhordegirLive.setBindings(Object.keys(custom).length ? custom : null);
     const sf = $("stageFrame");
-    const want = "/stage?studio=1" + (prefs.sfx ? "" : "&mute=1") + (prefs.labels ? "&labels=1" : "");
+    document.body.classList.toggle("visuals-off", !!prefs.visualsOff); $("mVisualsOff").checked = !!prefs.visualsOff;
+    if (prefs.visualsOff) { $("nextThumb").hidden = true; if ($("thNext").getAttribute("src")) $("thNext").removeAttribute("src"); }
+    const want = prefs.visualsOff ? "about:blank" : "/stage?studio=1" + (prefs.sfx ? "" : "&mute=1") + (prefs.labels ? "&labels=1" : "")
+      + (recSource() === "voice" ? "&lite=1" : "");
     $("mLabels").checked = !!prefs.labels;
     if (sf.getAttribute("src") !== want) sf.setAttribute("src", want);
     requestAnimationFrame(fit);
@@ -182,7 +189,7 @@
     } catch (_) { /* server unreachable: keep going */ }
     projectCheck = false;
   }
-  function render(s) {
+  function render(s, info) {
     if (s.project && meta.project && s.project !== meta.project) { projectChanged(s); return; }
     const prevBeat = state ? state.beat : null, prevBlank = state ? state.blank : null;
     const cue = s.cue || { n: 0, kind: "" };
@@ -198,7 +205,7 @@
     $("read").scrollTop = 0;
     window.studio.beat = s.beat;
     document.title = `studio ${s.beat}/${s.total} · ${meta.title || ""}`;
-    if (rec && (s.beat !== prevBeat || !!s.blank !== !!prevBlank)) rec.mark(s);
+    if (rec && (s.beat !== prevBeat || !!s.blank !== !!prevBlank)) rec.mark(s, info && info.pressedAt);
     // Preferences → "Flag every beat": each step forward marks everything before it as good
     if (rec && rec.seg != null && prefs.flags && prefs.autoFlag && prevBeat != null && s.beat > prevBeat && rec.mr.state !== "inactive") {
       if (makeFlag(rec.seg, +rec.clock().toFixed(3), s.beat, !!s.blank, "auto").isNew) saveSession();
@@ -379,7 +386,7 @@
   function extFor(m) { return /mp4/.test(m || "") ? "mp4" : "webm"; }
   async function startRecording() {
     if (rec || window.studio.countingDown) return;
-    const src = prefs.source;
+    const src = recSource();
     const from = resumeFlag(); // null = a fresh session
     if (!prefs.flags && session) { session.closed = true; saveSession(); session = null; window.studio.session = null; } // flags off: plain separate takes
     let display = null, cam = null, mic = null;
@@ -392,7 +399,7 @@
       try {
         setStatus("Starting…");
         mic = await micStream(); cleanup.push(mic);
-        if (prefs.cam && !nativeRec()) {
+        if (camOn() && !nativeRec()) {
           // a picture-in-picture only needs a small frame; full frame only when the camera is the whole picture
           const [qw, qh, qf] = quality(), pip = src === "tab" || src === "window";
           cam = await navigator.mediaDevices.getUserMedia({ video: { deviceId: prefs.camDev ? { exact: prefs.camDev } : undefined,
@@ -474,7 +481,7 @@
     }
     // compose
     let stream;
-    const hasVideo = src !== "voice" || !!cam || (nat && !!prefs.cam);
+    const hasVideo = src !== "voice" || !!cam || (nat && camOn());
     let canvas = null, drawTimer = 0, direct = false;
     const [QW, QH, QF] = quality();
     // Fastest path: one picture and no picture-in-picture → hand the capture track straight to the encoder.
@@ -561,7 +568,14 @@
     rec = {
       mr, mime: mr.mimeType || mime, take, events: [], pauses: [], src, stageProject, stageProjectEnd: "", from: take ? from : null, seg: take && session && prefs.flags ? session.segments.length - 1 : null,
       clock() { const now = t0.pausedAt || performance.now(); return Math.max(0, (now - t0.at - t0.paused) / 1000); },
-      mark(s) { this.events.push({ t: +this.clock().toFixed(3), beat: s.beat, blank: !!s.blank }); },
+      // the beat change is stamped at the key press / click (pressedAt), not when the answer arrived: lag between the two
+      // (a busy laptop, a slow server) never moves a slide in the export. Clamped to stay in order and never in the future.
+      clockAt(at) { if (!(at > 0) || t0.pausedAt) return this.clock(); return Math.max(0, (at - t0.at - t0.paused) / 1000); },
+      mark(s, pressedAt) {
+        const now = this.clock(), prev = this.events.length ? this.events[this.events.length - 1].t : 0;
+        const t = Math.min(now, Math.max(prev, pressedAt ? this.clockAt(pressedAt) : now));
+        this.events.push({ t: +t.toFixed(3), beat: s.beat, blank: !!s.blank, ...(pressedAt && now - t > 0.0005 ? { lag: +(now - t).toFixed(3) } : {}) });
+      },
       stopAll() { clearInterval(drawTimer); if (!prefs.keepLive) releaseDevices(true); },
       health: healthWatch(stream),
     };
@@ -656,13 +670,13 @@
         (async () => {
           if (!take) throw new Error("the Studio server is not reachable");
           let camLabel = "";
-          if (prefs.cam && prefs.camDev && navigator.mediaDevices) {
+          if (camOn() && prefs.camDev && navigator.mediaDevices) {
             try { const d = (await navigator.mediaDevices.enumerateDevices()).find((x) => x.deviceId === prefs.camDev); camLabel = d ? d.label : ""; } catch (_) {}
           }
           const at = o.mic && o.mic.getAudioTracks()[0];
           // project: the desktop app makes sure its off-screen recording stage shows THIS project's slides
           const r = await desk.recorder.start({ file: take.file, project: meta.project || "", video: o.hasVideo, stage: o.stage, micLabel: at ? at.label : "",
-            cam: !!prefs.cam, camLabel, camPos: prefs.camPos, camSize: prefs.camSize, mbps: prefs.mbps });
+            cam: camOn(), camLabel, camPos: prefs.camPos, camSize: prefs.camSize, mbps: prefs.mbps });
           if (!r || !r.ok) throw new Error((r && r.error) || "native recorder failed");
           if (o.stage) {
             // the take's picture is the off-screen stage: it must confirm it shows THIS project. An app left running across an
@@ -816,7 +830,7 @@
   }
   // ---------------------------------------------------------------- devices kept live between takes
   let devs = null; // { key, mic, cam, display }
-  const devKey = () => [prefs.source, prefs.mic, prefs.clean, prefs.cam, prefs.camDev, prefs.quality, nativeRec()].join("|");
+  const devKey = () => [recSource(), prefs.mic, prefs.clean, camOn(), prefs.camDev, prefs.quality, nativeRec()].join("|");
   const streamAlive = (st) => !st || st.getTracks().every((t) => t.readyState === "live");
   function releaseDevices(quiet) {
     if (devs) [devs.mic, devs.cam, devs.display].forEach((st) => st && st.getTracks().forEach((t) => t.stop()));
@@ -1684,6 +1698,28 @@
   $("mNextLine").onchange = () => { prefs.nextLine = $("mNextLine").checked; save(); };
   $("mLabels").onchange = () => { prefs.labels = $("mLabels").checked; save(); };
   $("mWebcam").onchange = () => { prefs.cam = $("mWebcam").checked; save(); };
+  function setVisualsOff(on, why) {
+    if (rec || window.studio.countingDown) { $("mVisualsOff").checked = !!prefs.visualsOff; setStatus("Stop the recording first, then switch Visuals off", true); return; }
+    prefs.visualsOff = !!on; save(); applyPrefs(); $("batteryOffer").hidden = true;
+    setStatus(on ? `Visuals off${why ? " (" + why + ")" : ""}: the stage is paused — R records your voice + slide timings, Export → Finish rebuilds every scene at full quality`
+                 : "Visuals on — the stage is back");
+  }
+  window.studio.setVisualsOff = setVisualsOff;
+  $("mVisualsOff").onchange = () => setVisualsOff($("mVisualsOff").checked);
+  $("bBatteryOn").onclick = () => setVisualsOff(true, "on battery");
+  $("bBatteryNo").onclick = () => { $("batteryOffer").hidden = true; batteryDismissed = true; };
+  // on battery: offer Visuals off (once per unplug; Preferences store batteryOffer:false to never ask)
+  let batteryDismissed = false, lastPower = "";
+  async function checkPower() {
+    if (!prefs.batteryOffer) return;
+    let p = "";
+    try { p = (await (await fetch("/live/system", { cache: "no-store" })).json()).power || ""; } catch (_) { return; }
+    if (p !== "battery") batteryDismissed = false;
+    if (p === "battery" && lastPower !== "battery" && !prefs.visualsOff && !batteryDismissed && !rec) $("batteryOffer").hidden = false;
+    if (p !== "battery") $("batteryOffer").hidden = true;
+    lastPower = p;
+  }
+  window.studio.checkPower = checkPower;
   $("mFlags").onchange = () => ACT.toggleFlags();
   $("mVoice").onchange = () => { prefs.voice = $("mVoice").checked; save(); setStatus(prefs.voice ? "Podcast voice on — Finish → MP4 enhances the voice first" : "Podcast voice off — finished videos keep the voice as recorded"); };
   $("mMusic").onchange = () => { prefs.music = $("mMusic").checked; save(); setStatus(prefs.music ? "Background music on — Finish → MP4 lays " + String(prefs.musicTracks).split(",").join(" → ") + " under your voice" : "Background music off"); };
@@ -1700,10 +1736,10 @@
     pickedFlag = pickedFlag === chip.dataset.id ? null : chip.dataset.id; renderFlags();
     const f = resumeFlag(); if (f) setStatus(`Next Record continues from ⚑${flagNo(f)} (${mmss(Math.floor(flagAbs(f)))} · beat ${f.beat})`);
   });
-  $("bNext").onclick = () => live && live.go("next");
-  $("bPrev").onclick = () => live && live.go("prev");
+  $("bNext").onclick = (ev) => live && live.go("next", undefined, ev.timeStamp);
+  $("bPrev").onclick = (ev) => live && live.go("prev", undefined, ev.timeStamp);
   $("timer").onclick = () => live && live.go("reset_timer");
-  $("read").addEventListener("click", (ev) => live && live.go(ev.clientX > $("read").getBoundingClientRect().left + $("read").clientWidth / 2 ? "next" : "prev"));
+  $("read").addEventListener("click", (ev) => live && live.go(ev.clientX > $("read").getBoundingClientRect().left + $("read").clientWidth / 2 ? "next" : "prev", undefined, ev.timeStamp));
   document.addEventListener("khordegir-live-digits", (ev) => { $("jumpBuf").hidden = !ev.detail; $("jumpBuf").textContent = "→ beat " + ev.detail; });
 
   let lastLayout = null;
@@ -1781,6 +1817,7 @@
     }
     if (desk && desk.projectOpened) desk.projectOpened({ dir: meta.project, title: meta.title }).catch(() => {}); // desktop: reopen it next launch
     window.studio.ready = true;
+    checkPower(); setInterval(checkPower, 60000);
     window.studio.snapshot = () => snapshot;
     // bring back the dialog that was open when the studio closed (never a recording: that always starts fresh)
     if (snapshot.dialog === "export") openExport();

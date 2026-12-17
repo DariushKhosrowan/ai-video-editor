@@ -73,7 +73,7 @@
 #stage.cine .cine-tx{z-index:2}
 #stage.cine .stage-chapter-rail,#stage.cine .living-wave,#stage.cine .living-aurora-orb,#stage.cine .stage-reading-bar,#stage.cine .fadein,#stage.cine .transition-overlay,#stage.cine .stage-film-grain,#stage.cine .grain,#stage.cine .stage-frame-overlay,#stage.cine .card-sheen,#stage.cine .luxury-sheen-bar{display:none!important}
 #stage.cine .cine-plate{position:absolute;inset:-6%;z-index:0;overflow:hidden}
-#stage.cine .cine-plate img{width:100%;height:100%;object-fit:cover;filter:blur(26px) brightness(.34) saturate(1.2);transform:scale(1.08)}
+#stage.cine .cine-plate img{width:100%;height:100%;object-fit:cover;filter:blur(26px) brightness(.34) saturate(1.2);transform:scale(1.08);will-change:transform}
 #stage.cine .cine-plate::after{content:"";position:absolute;inset:0;background:radial-gradient(90% 80% at 50% 45%,rgba(5,7,11,.15),rgba(5,7,11,.78))}
 #stage.cine .content .cw{display:inline-block;will-change:transform,opacity,filter}
 #stage.cine .content .t-hero,#stage.cine .content .t-h1,#stage.cine .content .t-quote,#stage.cine .content .vp-viral-text{text-shadow:0 3px 26px rgba(0,0,0,.55),-1px 0 0 rgba(255,40,80,.16),1px 0 0 rgba(40,200,255,.16)}
@@ -370,7 +370,7 @@
     const plateSrc = (firstImg && firstImg.getAttribute("src")) || C.lastImg;
     if (!hasBgImg && plateSrc && !slide.cine_no_plate) {
       const plate = document.createElement("div"); plate.className = "cine-plate";
-      const im = document.createElement("img"); im.src = plateSrc; im.alt = ""; plate.appendChild(im);
+      const im = document.createElement("img"); im.src = plateSrc; im.alt = ""; if (S.preblur) S.preblur(im); plate.appendChild(im);
       const bgEl = stage.querySelector(":scope > .bg");
       if (bgEl && bgEl.nextSibling) stage.insertBefore(plate, bgEl.nextSibling); else stage.insertBefore(plate, stage.firstChild);
     }
@@ -708,9 +708,12 @@
         if (!(shot && shot.ease === "whip" && t < 0.7)) vpPhoto.style.filter = `blur(${(1.2 + 1.4 * u).toFixed(2)}px)`;
       }
       // depth of field: background racks out of focus as the words arrive
-      if (rack && !fg) {
+      // (the plate is already 26 px soft: +3 px is invisible there, and re-blurring it every frame was the stage's
+      // biggest per-frame cost, so only a sharp background racks; the value is quantised so a settled rack costs nothing)
+      if (rack && !fg && !rack.closest(".cine-plate")) {
         const fp = smooth((t - firstWordT + 0.2) / 0.9);
-        rack.style.filter = (rack.closest(".cine-plate") ? "blur(26px) brightness(.34) saturate(1.2) " : "") + `blur(${(fp * 3.2).toFixed(2)}px)`;
+        const f = fp <= 0.001 ? "none" : `blur(${(Math.round(fp * 32) / 10).toFixed(1)}px)`;
+        if (rack.style.filter !== f) rack.style.filter = f;
       }
       // words
       for (let i = 0; i < words.length; i += 1) {

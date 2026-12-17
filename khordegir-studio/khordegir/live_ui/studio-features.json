@@ -336,6 +336,12 @@
    "before": "(new)",
    "after": "Export… → External voice enhance: 1) Export voice for external enhance (48 kHz WAV, 24/16-bit, mono option → <take>-voice-for-enhance.wav, folder opened) + Open Adobe Podcast Enhance; 2) drop / choose the enhanced WAV/MP3 (saved as <take>-voice-enhanced.<ext>, length + start checked); 3) Use my enhanced voice file (remembered per recording) + optional -16 LUFS — finish --voice-file replaces the take's sound, lined up by cross-correlation, instead of the built-in clean-up; music + logo as usual. CLI: khordegir extract-voice, finish --voice-file/--voice-file-lufs.",
    "selector": "[data-feature='export.external_voice'],#exVoiceExtract,#exAdobe,#exVoiceDrop,#exVoiceFile,#exVoiceFileUse,#exVoiceFileLufs"
+  },
+  {
+   "id": "visuals_off",
+   "before": "(new)",
+   "after": "View → Visuals off (save battery, render at export): the stage iframe and next-beat thumbnail are unloaded (no drawing, no CPU/GPU), webcam off, Record takes voice + beat timings only; the prompter fills the window with the next line, timer and mic meter. Export → Finish rebuilds every scene at full quality from the timings. On battery a banner offers it (Visuals off / Not now); prefs.batteryOffer=false never asks.",
+   "selector": "[data-feature='view.visuals_off'],#mVisualsOff,#batteryOffer,#bBatteryOn,#bBatteryNo,#visualsOffNote"
   }
  ]
 }

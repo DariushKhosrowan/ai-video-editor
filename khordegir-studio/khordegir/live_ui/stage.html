@@ -80,6 +80,9 @@
 
   window.addEventListener("load", async () => {
     await loadBeats();
+    // lite=1 (the Studio while recording voice only: this picture is never recorded, Export rebuilds it): frosted-glass
+    // backdrops are swapped for a solid tint, so the preview stays smooth on a busy laptop
+    if (q.get("lite") === "1") { const st = document.getElementById("stage"); if (st) st.classList.add("lite-glass"); }
     // thumbnails and the studio (unless Preferences → "play stage sound effects") stay silent: SFX would bleed into the mic
     if ((thumb || q.get("mute") === "1") && window.StageSFX && window.StageSFX.setMuted) window.StageSFX.setMuted(true);
     let pending = null, busy = false;

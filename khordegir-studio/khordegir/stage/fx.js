@@ -464,7 +464,8 @@
       const fromLeft = r() < 0.5;
       Object.assign(lk.style, {
         width: "1300px", height: "900px", top: (-300 + r() * 500) + "px", left: fromLeft ? "-700px" : "1300px",
-        background: `radial-gradient(ellipse at center, rgba(255,170,60,.55) 0%, rgba(255,120,40,.18) 35%, transparent 70%)`,
+        // feathered in the gradient itself (no CSS blur filter re-drawn every frame while it drifts)
+        background: `radial-gradient(ellipse at center, rgba(255,170,60,.46) 0%, rgba(255,150,52,.27) 20%, rgba(255,120,40,.12) 42%, rgba(255,110,36,.04) 60%, transparent 76%)`,
       });
       S.amb.fromTo(lk, { opacity: 0.0, x: 0 }, { opacity: 0.11, x: fromLeft ? 260 : -260, duration: 9, ease: "sine.inOut", yoyo: true, repeat: 9 }, 0);
     }
@@ -515,7 +516,7 @@
     const stage = document.getElementById("stage");
     if (!stage || stage.querySelector(".depth")) return;
     const d = document.createElement("div"); d.className = "depth";
-    const im = document.createElement("img"); im.src = src; d.appendChild(im);
+    const im = document.createElement("img"); im.src = src; S.preblur(im); d.appendChild(im);
     stage.insertBefore(d, stage.querySelector(".content"));
     S._imgs.push(im);
     S.amb.fromTo(im, { scale: 1.11, x: -8, y: 0 }, {
@@ -1231,6 +1232,7 @@
         const bImg = document.createElement("img");
         bImg.src = blurSrc;
         bImg.alt = "";
+        S.preblur(bImg);
         bImg.onerror = () => bWrap.remove();
         bWrap.appendChild(bImg);
         layer.appendChild(bWrap);
