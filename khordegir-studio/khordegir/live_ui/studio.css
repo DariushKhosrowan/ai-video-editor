@@ -265,3 +265,15 @@ dialog button:focus-visible, dialog select:focus-visible, dialog input:focus-vis
 .ex-badge.warn { background: #4a3a12; color: #ffd166; }
 .ex-badge.bad { background: #4d1717; color: #ff9b9b; }
 .ex-prov-msg { color: #ffb4a8; }
+
+/* Visuals off: no stage at all (unloaded, no CPU/GPU), a big prompter with the next line, timer and mic meter */
+.vo-note { display: none; }
+body.visuals-off #stageArea, body.visuals-off #nextThumb { display: none; }
+body.visuals-off #prompterArea { width: 100%; border-left: 0; }
+body.visuals-off #next { display: block; }
+body.visuals-off .vo-note { display: block; padding: 6px 14px; font-size: 13px; color: #9fd3a8; background: #10241a; border-bottom: 1px solid #1d3a2a; }
+body.visuals-off #main { flex-direction: column; }
+body.visuals-off #timer, body.visuals-off #recTime { font-size: 22px; font-weight: 700; }
+body.visuals-off #meter { width: 260px; height: 14px; }
+.battery-offer { display: flex; gap: 10px; align-items: center; padding: 8px 14px; font-size: 14px; background: #2a2410; color: #f5e6b8; border-bottom: 1px solid #4a3f18; }
+.battery-offer[hidden] { display: none; }
