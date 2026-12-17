@@ -45,6 +45,9 @@
   <div class="menu" data-menu="record"><button class="mtop">Record</button>
     <div class="drop" role="menu">
       <button data-feature="record.toggle" data-act="record">Start / stop recording<kbd>R</kbd></button>
+      <button data-feature="record.read_aloud" data-act="readAloud">Read aloud — hear the slides presented (practice)<kbd>S</kbd></button>
+      <button data-feature="record.read_once" data-act="readOnce">Read this slide again<kbd>Shift+S</kbd></button>
+      <button data-feature="record.read_prefs" data-act="prefs" data-tab="prompter">Read-aloud voice &amp; speed…</button>
       <button data-feature="record.pause" data-act="pause">Pause / resume<kbd>K</kbd></button>
       <hr>
       <label class="check" data-feature="record.flags_toggle"><input type="checkbox" id="mFlags"> Flags: retake from a good point</label>
@@ -150,6 +153,7 @@
   <button id="bTimeline" class="ctl tlbtn needs-flags" data-feature="controls.timeline" title="Timeline (T): choose a flag precisely" disabled>⏱ Timeline</button>
   <button id="bFlag" class="ctl flag" data-feature="controls.flag" title="Flag (A): everything so far is good — the next Record continues from here">⚑ Flag</button>
   <div id="flagBar" class="flag-bar" data-feature="controls.flags" hidden></div>
+  <button id="bReadAloud" class="ctl read" data-feature="controls.read_aloud" title="Read aloud (S): the computer reads each slide's script while the slides play, like a real presentation — learn the pronunciation, then record. Shift+S repeats this slide.">🔊 Read</button>
   <button id="bNext" class="ctl next" data-feature="controls.next" title="Next (→ / Space / PageDown)">Next ▶</button>
   <div id="meter" title="microphone level" data-feature="controls.meter"><div id="meterFill"></div></div>
   <span id="status" class="status"></span>
@@ -168,6 +172,14 @@
     <label class="check"><input type="checkbox" id="pThumb"> Show next-beat thumbnail</label>
     <label>Layout <select id="pLayout"><option value="side">Side by side</option><option value="stack">Stage above prompter</option><option value="stage">Stage only</option><option value="prompter">Prompter only</option></select></label>
     <label>Prompter width (side by side, %) <input type="number" id="pSplit" min="25" max="70" step="1"></label>
+    <fieldset class="read-aloud" data-feature="prompter.read_aloud"><legend>Read aloud (practice pronunciation)</legend>
+    <label>Voice <select id="pReadVoice"></select></label>
+    <label>Speed <span class="range"><input type="range" id="pReadRate" min="0.5" max="1.3" step="0.05"> <output id="pReadRateVal"></output></span></label>
+    <label>Pause between slides (seconds) <input type="number" id="pReadGap" min="0" max="5" step="0.1"></label>
+    <label class="check"><input type="checkbox" id="pReadStop"> Stop after each slide (press S or → to go on)</label>
+    <p><button type="button" id="bReadTest">▶ Test voice</button></p>
+    <p class="hint">The computer's own voices (Edge's "Natural"/"Online" voices sound most human). The spoken word is highlighted on the prompter; nothing is recorded while it reads.</p>
+    </fieldset>
   </section>
   <section data-pane="look" hidden>
     <label>Prompter font <select id="pFont"><option value="Inter, 'Segoe UI', Arial, sans-serif">Inter / Segoe UI</option><option value="Georgia, 'Times New Roman', serif">Georgia (serif)</option><option value="Verdana, Tahoma, sans-serif">Verdana (wide)</option><option value="'Atkinson Hyperlegible', Arial, sans-serif">Atkinson Hyperlegible</option><option value="Vazirmatn, Tahoma, sans-serif">Vazirmatn (Persian)</option></select></label>
