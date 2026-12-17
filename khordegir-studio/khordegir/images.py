@@ -196,6 +196,8 @@ def new_project(name: str, package_text: str, videos_dir: str | Path, overwrite:
         (pdir / "image-prompts.txt").write_text("".join(f"img/{f} | {p}\n" for f, p in pkg["prompts"]), encoding="utf-8")
     if pkg.get("retention"):
         (pdir / "retention-map.txt").write_text(pkg["retention"] + "\n", encoding="utf-8")
+    from .script_md import write_script
+    write_script(pdir)
     if pkg["thumbnail"]:
         (pdir / "thumbnail-prompt.txt").write_text(pkg["thumbnail"] + "\n", encoding="utf-8")
     q = pdir / "quest.json"
