@@ -90,6 +90,7 @@ def render_stills(
                 fmt = slide.get("format") or proj.get("format") or "16:9"
                 w, h = resolve_format_size(fmt)
                 page = browser.new_page(viewport={"width": w, "height": h})
+                page.add_init_script("window.__KHORDEGIR_CAPTURE__ = true")  # headless capture: pure function of t (no-stall watchdog off)
                 page.goto(f"{stage_uri}?format={fmt}", wait_until="load")
                 payload = _prepare_stage_slide(slide, fmt, fps=30)
                 info = page.evaluate(
@@ -215,6 +216,7 @@ def measure_fit(project_dir: str | Path, presenter: Optional[str] = None) -> Pat
                 w, h = resolve_format_size(fmt)
                 # a fresh page per slide, exactly like stills/render (no cine carry-over from the previous beat)
                 page = browser.new_page(viewport={"width": w, "height": h})
+                page.add_init_script("window.__KHORDEGIR_CAPTURE__ = true")  # headless capture: pure function of t (no-stall watchdog off)
                 page.goto(f"{stage_uri}?format={fmt}", wait_until="load")
                 payload = _prepare_stage_slide(slide, fmt, fps=30)
                 info = page.evaluate("async ([slide, theme, fmt]) => await Stage.load(slide, { theme, format: fmt, fps: 30 })",

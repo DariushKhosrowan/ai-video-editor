@@ -2,7 +2,7 @@
    word the camera pushes into a detail, a hand-drawn circle (or box) draws around it, an arrow + label points at
    it, the rest of the frame darkens. Optional caption lands lower-left.
    Fields: image*, focus {x,y} in % of the image (default 50/50), zoom (1–2.5, default 1.8), radius (px at 1×,
-   default 150), shape (circle|box), label, label_side (left|right), at (word that triggers the zoom), eyebrow,
+   default 150), ring_aspect (ring width/height, ~3–4 for a line of text), shape (circle|box), label, label_side (left|right), at (word that triggers the zoom), eyebrow,
    caption, caption_at, source. Pure function of t. */
 Stage.template({
   name: "zoom_to_detail",
@@ -21,7 +21,8 @@ Stage.template({
     const co = s._callout && typeof s._callout === "object" ? s._callout : null;
     const f = s.focus && typeof s.focus === "object" ? s.focus : {};
     const fx = clamp(Number(co ? co.x : (f.x ?? s.focus_x ?? 50)), 0, 100), fy = clamp(Number(co ? co.y : (f.y ?? s.focus_y ?? 50)), 0, 100);
-    const ringOn = !co || co.ring !== false;
+    // ring: false = a plain push-in (no ring, no arrow): the picture is not real evidence (PRINCIPLES #22)
+    const ringOn = s.ring !== false && (!co || co.ring !== false);
     const Z = ringOn ? clamp(Number(s.zoom) || 1.8, 1, 2.5) : Math.min(1.25, clamp(Number(s.zoom) || 1.8, 1, 2.5));
     const R = Number(co && co.r) || Number(s.radius) || 150;
     const world = A.el("div", "", root, { position: "absolute", left: "0", top: "0", width: "1920px", height: "1080px", transformOrigin: "0 0" });
@@ -50,12 +51,14 @@ Stage.template({
     const tZ = s.at ? (clock.t(String(s.at), 0.8) ?? 0.8) : 0.8;
     const tCap = s.caption_at ? (clock.t(String(s.caption_at), tZ + 1.2) ?? tZ + 1.2) : tZ + 1.2;
     const box = s.shape === "box";
+    // ring_aspect = width / height of the ring (a text line on a document is wide: 3–4; default circle 1.18, box 1.5)
+    const RA = clamp(Number(s.ring_aspect) || (box ? 1.5 : 1.18), 0.5, 6);
     // hand-drawn ellipse: slightly over-rotated so it reads as a marker stroke
     const ringPath = (cx, cy, r, u) => {
-      if (box) { const w = r * 1.5, h = r; return `M ${cx - w} ${cy - h} L ${cx + w} ${cy - h} L ${cx + w} ${cy + h} L ${cx - w} ${cy + h} Z`; }
+      if (box) { const w = r * RA, h = r; return `M ${cx - w} ${cy - h} L ${cx + w} ${cy - h} L ${cx + w} ${cy + h} L ${cx - w} ${cy + h} Z`; }
       const steps = 64, a0 = -2.2, span = Math.PI * 2 * 1.08 * u;
       let d = "";
-      for (let i = 0; i <= steps; i += 1) { const a = a0 + (span * i) / steps; const rr = r * (1 + 0.04 * Math.sin(a * 3)); d += `${i ? "L" : "M"} ${(cx + rr * 1.18 * Math.cos(a)).toFixed(1)} ${(cy + rr * Math.sin(a)).toFixed(1)} `; }
+      for (let i = 0; i <= steps; i += 1) { const a = a0 + (span * i) / steps; const rr = r * (1 + 0.04 * Math.sin(a * 3)); d += `${i ? "L" : "M"} ${(cx + rr * RA * Math.cos(a)).toFixed(1)} ${(cy + rr * Math.sin(a)).toFixed(1)} `; }
       return d;
     };
     S.onSeek((t) => {
@@ -68,13 +71,13 @@ Stage.template({
       const sx = ox + px * z, sy = oy + py * z, r = R * z / Math.max(1, Z) * 1.0;
       const d = smooth((t - tZ - 0.6) / 0.5);
       shade.style.opacity = ((ringOn ? 0.9 : 0.35) * d).toFixed(3);
-      shade.style.background = `radial-gradient(ellipse ${(r * 1.5).toFixed(0)}px ${(r * 1.25).toFixed(0)}px at ${sx.toFixed(0)}px ${sy.toFixed(0)}px, rgba(0,0,0,0) 70%, rgba(3,5,9,.72) 100%)`;
+      shade.style.background = `radial-gradient(ellipse ${(r * RA * 1.27).toFixed(0)}px ${(r * 1.25).toFixed(0)}px at ${sx.toFixed(0)}px ${sy.toFixed(0)}px, rgba(0,0,0,0) 70%, rgba(3,5,9,.72) 100%)`;
       const ru = smooth((t - tZ - 0.7) / 0.55);
       ring.setAttribute("d", ringOn && ru > 0 ? ringPath(sx, sy, r, box ? 1 : ru) : "");
       ring.style.opacity = box ? ru.toFixed(3) : "1";
       if (lab) {
         const lq = smooth((t - tZ - 1.1) / 0.45);
-        const lx = side === "left" ? sx - r * 1.18 - 140 : sx + r * 1.18 + 140;
+        const lx = side === "left" ? sx - r * RA - 140 : sx + r * RA + 140;
         const ly = clamp(sy - r - 40, 140, 860);
         lab.style.opacity = lq.toFixed(3);
         if (side === "left") { lab.style.right = (1920 - lx + 20).toFixed(0) + "px"; lab.style.left = "auto"; } else { lab.style.left = (lx + 20).toFixed(0) + "px"; }

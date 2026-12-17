@@ -186,7 +186,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_fin.add_argument("--project", default=None, help="The project you expect: the take's OWN project (from its sidecar) is always used, and the export is refused when it differs; only a take that names no project at all uses this folder")
     p_fin.add_argument("--auto-crisp", action="store_true", help="As recorded, but when the recorded picture shows another project's slides, re-render the slides crisp from the take's project instead of refusing")
     p_fin.add_argument("--crf", type=int, default=18, help="x264 CRF (default 18)")
-    p_fin.add_argument("--logo", default=None, help="Burn a logo watermark into a corner (--logo-position, default bottom-right): 'default' (bundled English Convey logo) or an image file (PNG with transparency works best)")
+    p_fin.add_argument("--logo", default=None, help="Burn a logo watermark into a corner (--logo-position, default bottom-right): 'default' (bundled Mazda Media logo) or an image file (PNG with transparency works best)")
     p_fin.add_argument("--logo-opacity", type=float, default=0.35, help="Logo opacity 0-1 (default 0.35)")
     p_fin.add_argument("--logo-size", type=float, default=12.0, help="Logo width in %% of the video width (default 12)")
     p_fin.add_argument("--logo-margin", type=float, default=2.5, help="Gap to the edges in %% of the video width (default 2.5)")

@@ -44,9 +44,15 @@
 - ⛔ ادغام در `master`، force-push یا حذف تاریخچه بدون تأیید صاحب پروژه.
 - ⛔ کتابخانه‌ای با مجوز ناسازگار. **هشدار باز:** مجوز استاندارد GSAP استفاده در ابزارهای ساخت انیمیشن بی‌کد که با Webflow رقابت کنند را منع می‌کند (به نقل Gemini، هنوز تأیید حقوقی نشده). پیش از انتشار عمومی/تجاری باید بررسی و در صورت لزوم جایگزین MIT (مثلاً anime.js یا Motion One) سنجیده شود.
 
-## تم کانال English Convey (درخواست صاحب پروژه، ۲۰۲۶-۱۲-۱۴) / English Convey channel theme
+## تم کانال Mazda Media (درخواست صاحب پروژه، ۲۰۲۶-۱۲-۱۴؛ تغییر نام ۲۰۲۶-۱۲-۱۷) / Mazda Media channel theme
 
-> خلاصه: کانال انگلیسی English Convey درباره‌ی **تاریخ و حقایق شگفت‌انگیز** است، نه خودسازی.
+> خلاصه: کانال انگلیسی Mazda Media (نام قبلی English Convey تا ۲۰۲۶-۱۲-۱۷) درباره‌ی **تاریخ و حقایق شگفت‌انگیز** است، نه خودسازی.
+
+**Brand (since 2026-12-17):** channel name **Mazda Media** (was English Convey). Logo: the gold flame-crest "M",
+`khordegir/assets/logos/mazda-media-512.png` (transparent; also `-256`, `-1024`, `-watermark.png`, `-favicon.ico`, `mazda-media.jpg` on charcoal,
+`mazda-media-on-white.jpg`). Colours: gold **#D4A52A** on charcoal **#0A0E15**. Themes `mazda-media` (EN) and `mazda-media-fa` (FA); subscribe_nudge,
+end_screen and the export watermark use the crest by default (`Stage.brand()`). Handle: **TBD** (leave `handle` empty until the owner picks one).
+Old videos keep the `english-convey` theme and logo.
 
 **What the channel is:** English-language, curiosity-driven **history and surprising-facts** storytelling, ~9–10 minute videos that make a viewer say "wait, that really happened?"
 
@@ -86,6 +92,11 @@
 - `tools/import_deck_package.py` applies it by default (`tools/visual_density.py`: splits the opening into short beats, gives each beat its own picture, varies the compositions) and writes `image-needs.txt` — the beats that still need their own picture, with a prompt seed — until every beat has one. Existing projects: `python3 tools/visual_density.py videos/<slug>`.
 - `khordegir lint` WARNs (`khordegir/density.py`) when a photo sits on 2 beats in a row, is used more than twice, repeats in the first 60 s, or when a single shot in the first 60 s lasts longer than ~5 s. A video ships with 0 errors and 0 of these warnings.
 
+**Addendum (2026-12-17): every slide shows a visible image.**
+- No empty text cards: every beat shows a real or AI picture (the template's own photo field, or `image:` as a backdrop). `khordegir/visuals.py` falls back to the nearest beat image when one is missing, and `khordegir lint` WARNs on a beat with no visible image.
+- Backdrop dim ≤ 0.55: a picture behind text is darkened at most 55 % so it stays visible (lint WARNs on a too-dark backdrop; the renderer caps it).
+- chapter_map tiles always have photos (the overview takes each chapter's first picture; lint WARNs on an empty tile).
+
 ## اصل ۲۱ · آمادهٔ انتشار (درخواست صاحب پروژه، ۲۰۲۶-۱۲-۱۷) / #21 Publish-ready
 
 > خلاصه: عکس واقعیِ آزاد اول، قلاب با عدد، یک «دنبال کن» وسط ویدیو، صفحهٔ پایانی با دو ویدیو، لحن بی‌طرف، منبع برای هر عدد، سه شورتس.
@@ -102,9 +113,23 @@ Learned building "Can Congress Stop Trump's War?" (Dec 2026). The measurable par
 - **Shorts.** 3 per video in `youtube.shorts` (lint).
 - **Reusable, not one-off.** A new visual pattern becomes a template (schema + example + catalog entry + gallery beat + test), never a hack inside one project: vote_tally, stamp_sequence, map_dots, split_crack, subscribe_nudge, rehook_card (examples/news-history-kit). YAML keys `yes`/`no` are booleans — templates use `yeas`/`nays`.
 
+## اصل ۲۲ · دایره فقط روی سند واقعی (درخواست صاحب پروژه، ۲۰۲۶-۱۲-۱۷) / #22 Circles only on real evidence
+
+> خلاصه: دایره، اسپات‌لایت یا زوم‌کال‌اوت فقط روی سند یا عکس واقعی و منبع‌دار از همان چیزی که درباره‌اش حرف می‌زنیم.
+
+- Any circle / spotlight / zoom callout (zoom_to_detail ring, spotlight, a highlighted detail) must sit on a **real, sourced document or photo of the thing discussed** (the Constitution scan for "Congress shall have power to declare war", the public law for the War Powers Resolution, the official portrait for a quote). Never on AI, fake, symbolic or unrelated imagery.
+- The picture is logged in `img/LICENSES.md` as real (not AI) with a `source:` URL. On AI or symbolic pictures use `ring: false` (a plain push-in, no ring or arrow).
+- `khordegir lint` WARNs when a circle sits on a picture that is not logged as real with a source.
+
+## اصل ۲۳ · شمارنده‌ها هرگز منتظر تایم‌لاین نمی‌مانند (۲۰۲۶-۱۲-۱۷) / #23 Counters never wait on the timeline
+
+- Counters and animations (vote_tally, big_number, stat_counter, number_morph…) never stall waiting for the timeline: they start within ~0.3 s and the final value is visible within ~0.6 s, in preview, stills and render alike. A bare number in an `*_at` field is a word index or a time in seconds — never let it push a count off-screen (`count_at` was the "0/0" bug). A stall watchdog in `stage/core.js` settles any count that has not landed; `tests/test_no_stall_counts.py` guards it.
+
 ## English (for contributors / AI)
 Preview == output · deterministic seek rendering · video.yaml is the only source of truth · templates are data + schema · user transforms on an outer wrapper, GSAP on the inner node · themes are semantic tokens · Persian/RTL first, DOM text · offline, 127.0.0.1 only · one implementation per logic (Python) · every PR ships a test.
 Red lines: no new templates/themes/FX before the MVP loop works; no terminal/code/keyframes for users; nothing that breaks editor-free rebuilds; no preview/output divergence; nothing in the SCAM webcam zone; no cloud/paid dependency in the core path; ≤30 template folders; no merge/force-push without owner approval; license-compatible deps only (GSAP no-code clause flagged, unverified).
-Channel: English Convey = history & surprising facts, not self-help; every fact sourced in FACT-AUDIT.md (see section above).
-#20 Visual density: a fresh relevant picture (real PD/CC photo first, else AI) on nearly every beat (never 2 beats in a row, max 2 uses), varied templates + camera moves so the screen changes every few seconds, a fast-cut opening (new picture every 2–4 s in the first 60 s); enforced by the importer default and lint.
+Channel: Mazda Media (was English Convey until 2026-12-17) = history & surprising facts, not self-help; every fact sourced in FACT-AUDIT.md. Brand: gold flame-crest "M" (khordegir/assets/logos/mazda-media-512.png), gold #D4A52A on charcoal #0A0E15, themes mazda-media / mazda-media-fa, handle TBD.
+#20 Visual density: a fresh relevant picture (real PD/CC photo first, else AI) on nearly every beat (never 2 beats in a row, max 2 uses), varied templates + camera moves so the screen changes every few seconds, a fast-cut opening (new picture every 2–4 s in the first 60 s); enforced by the importer default and lint. Every slide shows a visible image (no empty text cards), backdrop dim ≤ 0.55, chapter_map tiles always have photos.
 #21 Publish-ready: real PD/CC photos first with img/LICENSES.md (AI only symbolic, no real likeness), hook = number/shock in 3 s + open question + stakes + promise, a re-hook ending every chapter, one subscribe nudge at 40–50 %, end_screen with 2 videos, 3 titles ≤ 60 chars, thumbnail ≤ 4 words, neutral framing on politics, sources in metadata, publish news within 24–48 h, 3 Shorts; lint WARNs on the measurable parts.
+#22 Circles only on real evidence: any circle/spotlight/zoom callout sits on a real, sourced document or photo of the thing discussed (logged as real in img/LICENSES.md with a source:), never on AI, fake or unrelated imagery; otherwise ring: false.
+#23 Counters never wait on the timeline: no stalls, final values visible within ~0.6 s.

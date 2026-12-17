@@ -371,6 +371,16 @@
     S.themes[t.name] = t;
     if (!S.theme || t.name === "khordegir-dark") S.useTheme(t.name);
   };
+  /* The channel brand (2026-12-17: Mazda Media is the default everywhere). A theme may carry its own `brand`
+     ({channel, handle, logo, mark}); a theme without one (khordegir-dark, …) gets the default brand. A slide's own
+     channel / handle / avatar always wins. Logo paths are relative to stage/ (../assets/logos/…). */
+  S.DEFAULT_BRAND = { channel: "Mazda Media", handle: "", logo: "../assets/logos/mazda-media-512.png", mark: "../assets/logos/mazda-media-256.png" };
+  S.brand = function () {
+    const b = Object.assign({}, S.DEFAULT_BRAND, (S.theme && S.theme.brand) || {});
+    const abs = (u) => { if (!u || /^(https?:|file:|data:|blob:|\/)/.test(u)) return u || ""; try { return new URL(u, document.baseURI).href; } catch (_) { return u; } };
+    b.logo = abs(b.logo); b.mark = abs(b.mark);
+    return b;
+  };
   S.useTheme = function (name) {
     const t = S.themes[name] || S.themes["khordegir-dark"] || Object.values(S.themes)[0];
     if (!t) return;
@@ -1911,7 +1921,8 @@
     if (S.tl) S.tl.kill(); if (S.amb) S.amb.kill();
     S.tl = gsap.timeline({ paused: true }); S.amb = gsap.timeline({ paused: true });
     S._imgs = [];
-    S._seekHooks = []; S._timeWarp = null; S._warpUntil = 0;
+    S._seekHooks = []; S._timeWarp = null; S._warpUntil = 0; S._settleT = 0;
+    if (S._idleTimer) { clearTimeout(S._idleTimer); S._idleTimer = null; }
     S._mascots = [];
     S._liveVoiceActive = false;
     S._clipSeq = 0;
@@ -2486,6 +2497,7 @@
     S.latinizeDigits(stage); // sweep once more (no-op for Persian videos); the observer keeps tweens honest
     S.seek(0);
     S.ready = true;
+    S._armIdleSettle(loadSeq, ent);
     const fxi = S.fx ? {
       variant: S.fx.cur.variant,
       preset: S.fx.cur.preset,
@@ -2637,12 +2649,40 @@
     return bad;
   };
 
+  /* No-stall rule (2026-12-17): a count-up or reveal must never sit at its start value in the Studio / live stage /
+     editor. Templates report when their reveal is complete (S.settleAt). (1) While playing, a watchdog keeps the seek
+     time on REAL elapsed time even when requestAnimationFrame is throttled or stops (hidden window, off-screen
+     recording stage). (2) A stage page that nothing drives (no play, no seek past 0 within 1.2 s) settles at the
+     reveal's end. Headless renders/stills/tests (window.__KHORDEGIR_CAPTURE__, or a top-level page that is not the
+     live loop) are never touched: they stay a pure function of t. */
+  S.settleAt = (sec) => { if (isFinite(sec)) S._settleT = Math.max(S._settleT || 0, +sec); };
+  const captureMode = () => Boolean(window.__KHORDEGIR_CAPTURE__) || (!S._liveLoop && window.parent === window);
+  S._armIdleSettle = function (loadSeq, ent) {
+    if (S._idleTimer) clearTimeout(S._idleTimer);
+    S._idleTimer = setTimeout(() => {
+      S._idleTimer = null;
+      if (loadSeq !== S._loadSeq || S._playing || captureMode()) return;
+      if ((S._t || 0) > 0.001) return; // someone seeked: the editor's scrub / settled frame is honest
+      const tEnd = Math.min(S._dur || 6, Math.max(S._settleT || 0, ent || 0, 1.8) + 0.05);
+      S.seek(tEnd, false);
+    }, 1200);
+  };
   /* preview playback (editor + live OBS loop): drives the same seek() from the clock */
-  let raf = null;
+  let raf = null, watchdog = null;
   S.play = function (from = 0, opts = {}) {
     cancelAnimationFrame(raf);
+    if (watchdog) clearInterval(watchdog);
     const keepLiving = opts.liveLoop !== undefined ? Boolean(opts.liveLoop) : Boolean(S._liveLoop);
     const t0 = performance.now() - from * 1000;
+    S._playing = true;
+    watchdog = setInterval(() => {
+      if (!S._playing) { clearInterval(watchdog); watchdog = null; return; }
+      const real = (performance.now() - t0) / 1000;
+      if (real - (S._t || 0) > 0.3) { // the frame loop stalled: catch the picture up to real time
+        if (keepLiving) S.seek(real, false);
+        else { S.seek(Math.min(real, S._dur), false); if (real >= S._dur) { S._playing = false; } }
+      }
+    }, 250);
     const loop = () => {
       const t = (performance.now() - t0) / 1000;
       if (keepLiving) {
@@ -2651,7 +2691,7 @@
       } else {
         S.seek(Math.min(t, S._dur), true);
         if (t < S._dur) raf = requestAnimationFrame(loop);
-        else S.onEnd && S.onEnd();
+        else { S._playing = false; S.onEnd && S.onEnd(); }
       }
     };
     raf = requestAnimationFrame(loop);
@@ -2659,6 +2699,8 @@
   S.stop = (cancelAutoPlay = true) => {
     if (cancelAutoPlay) S._autoPlayCancelled = true;
     cancelAnimationFrame(raf);
+    S._playing = false;
+    if (watchdog) { clearInterval(watchdog); watchdog = null; }
   };
 
   /* editor bridge */

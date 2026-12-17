@@ -694,7 +694,7 @@ window.TEMPLATE_INDEX = [
     "points": "Flynn & Lake (2008): Askers underestimate refusal pressure\nGivi & Kirk (2024): 5 studies across 2,000+ participants\nInviters think about intentions, not just the bare word no",
     "image": "/assets/couple-dinner.jpg",
     "image_caption": "Everyday dinner invitations — expected hurt vs. actual reaction",
-    "show": "English Convey Podcast",
+    "show": "Mazda Media Podcast",
     "host": "Dariush Khosrowan",
     "layout": "SCAM",
     "duration": 20
@@ -3452,7 +3452,7 @@ window.TEMPLATE_INDEX = [
    "category": "data",
    "order": 30,
    "version": 1,
-   "description": "A legislature's vote board: YES and NO counters roll up side by side, a split bar fills to the real share (optional `needed` threshold, e.g. 0.667 for a two-thirds veto override), the margin chip lands, then a result stamp slams on `result_at`. Use for any real vote: a bill, an override, a referendum.",
+   "description": "A legislature's vote board: YES and NO counters roll up side by side, a split bar fills to the real share (optional `needed` threshold, e.g. 0.667 for a two-thirds veto override), the margin chip lands, then a result stamp slams on `result_at`. Use for any real vote: a bill, an override, a referendum. Always say WHO voted on screen: `body` (chamber banner, never hidden by clean-screen) + `unit` (e.g. lawmakers), so a legislature's vote never reads like a public poll.",
    "fields": [
     {
      "key": "yeas",
@@ -3483,11 +3483,32 @@ window.TEMPLATE_INDEX = [
      "max_len": 14
     },
     {
+     "key": "unit",
+     "label": "who the numbers count (e.g. lawmakers → '213 / lawmakers YES')",
+     "type": "text",
+     "editable": true,
+     "max_len": 14
+    },
+    {
+     "key": "body",
+     "label": "who voted — chamber banner (e.g. US HOUSE OF REPRESENTATIVES · DEC 10, 2026); always say who voted",
+     "type": "text",
+     "editable": true,
+     "max_len": 48
+    },
+    {
      "key": "title",
      "label": "title (what was voted on)",
      "type": "text",
      "editable": true,
      "max_len": 60
+    },
+    {
+     "key": "subtitle",
+     "label": "subtitle (the question put to them, e.g. Lawmakers vote: …?)",
+     "type": "text",
+     "editable": true,
+     "max_len": 70
     },
     {
      "key": "eyebrow",
@@ -3537,7 +3558,7 @@ window.TEMPLATE_INDEX = [
     },
     {
      "key": "count_at",
-     "label": "word of say that starts the count",
+     "label": "word of say that starts the count (the count always starts within 0.3 s of the beat; a number is a WORD of say, seconds only as '1.5s')",
      "type": "text"
     },
     {
@@ -3559,13 +3580,15 @@ window.TEMPLATE_INDEX = [
    ],
    "example": {
     "template": "vote_tally",
-    "say": "213 to 208. The House passed it by just five votes.",
-    "eyebrow": "US House · Dec 10, 2026",
-    "title": "Bring US forces *home* from the Iran war",
+    "say": "213 to 208. On December 10, members of the US House voted",
+    "body": "US House of Representatives · Dec 10, 2026",
+    "subtitle": "Lawmakers vote: bring US forces *home* from the Iran war?",
     "yeas": 213,
     "nays": 208,
+    "unit": "lawmakers",
     "result": "PASSED",
-    "result_at": "passed",
+    "result_at": "voted",
+    "count_at": "213",
     "source": "Clerk of the House, Roll Call 354"
    }
   }
@@ -3906,14 +3929,14 @@ window.TEMPLATE_INDEX = [
     },
     {
      "key": "channel",
-     "label": "channel name",
+     "label": "channel name (default: the brand — Mazda Media)",
      "type": "text",
      "editable": true,
      "max_len": 30
     },
     {
      "key": "handle",
-     "label": "@handle",
+     "label": "@handle (optional; default: the brand's, none confirmed yet for Mazda Media)",
      "type": "text",
      "editable": true
     },
@@ -3943,16 +3966,24 @@ window.TEMPLATE_INDEX = [
     },
     {
      "key": "avatar",
-     "label": "channel avatar image (default: initials)",
+     "label": "channel avatar image (default: the brand logo, else initials)",
      "type": "image"
+    },
+    {
+     "key": "dim",
+     "label": "backdrop dim (0–1, capped at 0.55)",
+     "type": "number",
+     "min": 0,
+     "max": 0.55,
+     "step": 0.05,
+     "default": 0.55
     }
    ],
    "example": {
     "template": "subscribe_nudge",
     "say": "If you're enjoying this, subscribe. It really helps a small channel.",
     "text": "If you're enjoying this, *subscribe*. It helps a small channel.",
-    "channel": "English Convey",
-    "handle": "@EnglishConvey",
+    "channel": "Mazda Media",
     "at": "subscribe"
    }
   }
@@ -4859,6 +4890,11 @@ window.TEMPLATE_INDEX = [
      "key": "source",
      "label": "source",
      "type": "text"
+    },
+    {
+     "key": "image",
+     "label": "backdrop photo (dimmed ≤ 0.55; default: the chapter picture)",
+     "type": "image"
     }
    ],
    "example": {
@@ -9602,7 +9638,7 @@ window.TEMPLATE_INDEX = [
    "example": {
     "eyebrow": "THE CORE IDEA",
     "quote": "A personal boundary tells people what *you* won't do. A principled refusal can make people question what *they're* doing.",
-    "author": "English Convey",
+    "author": "Mazda Media",
     "role": "The thesis of this video",
     "tone": "accent",
     "layout": "SCAM"
@@ -13469,6 +13505,18 @@ window.TEMPLATE_INDEX = [
      "default": "SUBSCRIBE"
     },
     {
+     "key": "channel",
+     "label": "channel name under the subscribe slot (default: the brand — Mazda Media)",
+     "type": "text",
+     "editable": true,
+     "max_len": 30
+    },
+    {
+     "key": "avatar",
+     "label": "subscribe-slot avatar (default: the brand logo)",
+     "type": "image"
+    },
+    {
      "key": "image",
      "label": "image",
      "type": "image",
@@ -14337,7 +14385,7 @@ window.TEMPLATE_INDEX = [
     "zoom-to-detail"
    ],
    "category": "media",
-   "description": "Full photo or document, then on the narration word the camera pushes into a detail; a hand-drawn circle (or box) draws around it, an arrow + label points at it, the rest darkens. focus: auto finds the subject in the picture; a typed focus that circles an empty area is moved to the subject or the ring is dropped (push-in only).",
+   "description": "Full photo or document, then on the narration word the camera pushes into a detail; a hand-drawn circle (or box) draws around it, an arrow + label points at it, the rest darkens. focus: auto finds the subject in the picture; a typed focus that circles an empty area is moved to the subject or the ring is dropped (push-in only). Circles only on REAL evidence (PRINCIPLES #22): the image must be a real document / article / photo logged in img/LICENSES.md (not AI), the ring sits on the actual words or thing named, and the beat carries `source:`.",
    "fields": [
     {
      "key": "image",
@@ -14378,6 +14426,13 @@ window.TEMPLATE_INDEX = [
      "max": 360
     },
     {
+     "key": "ring_aspect",
+     "label": "ring width ÷ height (≈3–4 hugs one line of text on a document; default circle 1.18, box 1.5)",
+     "type": "number",
+     "min": 0.5,
+     "max": 6
+    },
+    {
      "key": "shape",
      "label": "circle | box",
      "type": "select",
@@ -14387,6 +14442,12 @@ window.TEMPLATE_INDEX = [
       "box"
      ],
      "default": "circle"
+    },
+    {
+     "key": "ring",
+     "label": "draw the ring + arrow (false = plain push-in; required for any picture that is not a real, logged document/photo)",
+     "type": "boolean",
+     "default": true
     },
     {
      "key": "label",

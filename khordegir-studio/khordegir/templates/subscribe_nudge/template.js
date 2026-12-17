@@ -1,5 +1,5 @@
 /* subscribe_nudge — the mid-video "if you're enjoying this, subscribe" moment (viral-v2): the picture blurs back, a
-   channel card rises (avatar initials, channel name, handle, the spoken line), a cursor glides to the red SUBSCRIBE
+   channel card rises (the brand logo — Mazda Media by default — or initials, channel name, optional handle, the spoken line), a cursor glides to the red SUBSCRIBE
    button and clicks it on `at` — it flips to SUBSCRIBED, the bell rings, sparks burst — then the card settles.
    Fields: text (the line on the card), channel, handle, button (default SUBSCRIBE), done (default SUBSCRIBED),
    at (word of say for the click), image (the previous beat's photo), avatar (image). Pure function of t. */
@@ -10,15 +10,23 @@ Stage.template({
     if (!VK) throw new Error("subscribe_nudge needs stage/viral-kit.js");
     const E = VK.EASE;
     const X = VK.ctx(s, A, { texts: [s.text, s.channel], name: "subscribe_nudge" });
-    const plate = VK.backdrop(X, s.image, { dim: 0.6, blur: 14, zoom: [1.1, 1.14], dur: 10 });
+    const plate = VK.backdrop(X, s.image, { dim: (s.dim != null && s.dim !== "" && isFinite(+s.dim)) ? +s.dim : 0.55, blur: 14, zoom: [1.1, 1.14], dur: 10 });
     const card = VK.div(X.root, { position: "absolute", left: "360px", right: "360px", top: "250px", height: "540px", borderRadius: "36px", background: "rgba(10,14,22,.9)", border: "2px solid rgba(255,255,255,.12)", boxShadow: "0 50px 140px rgba(0,0,0,.6)", display: "flex", flexDirection: "column", alignItems: "center", padding: "50px 70px", boxSizing: "border-box" });
     const top = VK.div(card, { display: "flex", alignItems: "center", gap: "30px", alignSelf: "stretch" });
     const av = VK.div(top, { width: "130px", height: "130px", borderRadius: "50%", overflow: "hidden", position: "relative", flex: "0 0 auto", background: `linear-gradient(135deg, ${X.accent}, ${X.danger})`, display: "flex", alignItems: "center", justifyContent: "center", font: `900 56px/1 ${X.display}`, color: "#0b0f17" });
-    const ch = String(s.channel || "English Convey");
-    if (s.avatar) VK.img(av, X.res(s.avatar)); else av.textContent = ch.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+    const brand = S.brand ? S.brand() : { channel: "Mazda Media", handle: "", logo: "" };
+    const ch = String(s.channel || brand.channel || "Mazda Media");
+    const handle = s.handle != null && s.handle !== "" ? s.handle : brand.handle;
+    // avatar: the slide's own image, else the brand logo (Mazda Media crest), else the channel's initials
+    if (s.avatar) VK.img(av, X.res(s.avatar));
+    else if (brand.logo && (!s.channel || ch === brand.channel)) {
+      av.style.background = "radial-gradient(circle at 50% 40%, #1a2130 0%, #0a0e15 75%)"; av.style.boxShadow = `0 0 0 4px ${X.accent}`;
+      VK.img(av, brand.logo, { objectFit: "contain", inset: "8px", width: "calc(100% - 16px)", height: "calc(100% - 16px)" });
+      av.classList.add("brand-logo");
+    } else av.textContent = ch.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
     const nm = VK.div(top, { flex: "1", minWidth: "0" });
     const n1 = VK.div(nm, { font: `900 ${X.fa ? 60 : 56}px/1.1 ${X.display}`, color: "#fff" }, "t-h1"); VK.rich(n1, ch);
-    if (s.handle) { const h = VK.div(nm, { font: `600 30px/1.3 ${X.font}`, color: X.muted, direction: "ltr", textAlign: X.fa ? "right" : "left", marginTop: "6px" }); h.textContent = s.handle; }
+    if (handle) { const h = VK.div(nm, { font: `600 30px/1.3 ${X.font}`, color: X.muted, direction: "ltr", textAlign: X.fa ? "right" : "left", marginTop: "6px" }); h.textContent = handle; }
     const line = VK.div(card, { marginTop: "40px", font: `700 ${X.fa ? 46 : 44}px/1.35 ${X.font}`, color: "rgba(248,250,252,.92)", textAlign: "center", maxWidth: "1100px" }, "t-body");
     VK.rich(line, s.text || X.label("If you're enjoying this, *subscribe*. It helps a small channel.", "اگر لذت می‌بری، *دنبال کن*."));
     VK.fit(line, { maxW: 1100, maxH: 130, min: 30 });

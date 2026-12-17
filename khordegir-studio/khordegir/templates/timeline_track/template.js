@@ -15,7 +15,7 @@ Stage.template({
     const N = Math.max(1, evs.length), M = 330, D = N > 1 ? Math.max(420, Math.min(560, (1920 - 2 * M) / (N - 1))) : 560;
     const CW = Math.min(460, D - 24);
     const hasImg = evs.some((e) => e.image);
-    VK.backdrop(X, null);
+    const plate = VK.backdrop(X, s.image || null, { dim: 0.55, blur: 2, zoom: [1.04, 1.1], dur: 14 });
     const head = VK.div(X.root, { position: "absolute", top: "104px", [X.start]: "120px", [X.end]: "120px", zIndex: "3" });
     let eb = null, ttl = null;
     if (s.eyebrow) eb = VK.eyebrow(X, head, s.eyebrow);
@@ -56,6 +56,7 @@ Stage.template({
     const fitK = Math.min(1, 1760 / worldW);
 
     X.seek((t) => {
+      plate.update(t);
       if (eb) eb.update(t, 0.05);
       if (ttl) VK.rise(ttl, t, 0.15, { dist: 24 });
       let cam = 0;

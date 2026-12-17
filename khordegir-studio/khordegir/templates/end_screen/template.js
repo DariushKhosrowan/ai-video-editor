@@ -2,7 +2,7 @@
    the right (the next episode + one more, where YouTube's end-screen elements go) and a round subscribe slot.
    The slots are real thumbnails with titles so the frame works even before YouTube overlays its elements.
    Fields: question*, eyebrow (default COMMENT BELOW), videos [{title, image, label}] (max 2), subscribe
-   (label, default SUBSCRIBE), channel, image (bg). Pure function of t. */
+   (label, default SUBSCRIBE), channel (default: the theme brand, Mazda Media), avatar (default: the brand logo), image (bg). Pure function of t. */
 Stage.template({
   name: "end_screen",
   build(s, A) {
@@ -16,7 +16,10 @@ Stage.template({
     const root = A.el("div", "es-root fullbleed", A.root, { position: "absolute", inset: "0", overflow: "hidden", background: "#06080e", direction: "ltr", fontFamily: "Inter,Montserrat,Vazirmatn,sans-serif" });
     root.setAttribute("data-cine-keep", "1");
     const img = (src, parent, st) => { const im = document.createElement("img"); im.src = res(src); im.alt = ""; Object.assign(im.style, { position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover" }, st || {}); im.onerror = () => im.remove(); parent.appendChild(im); if (S._imgs) S._imgs.push(im); return im; };
-    if (s.image) { img(s.image, root, { filter: "blur(6px) brightness(.4)", transform: "scale(1.08)" }); }
+    // the backdrop must read (PRINCIPLES #20 addendum): dim ≤ 0.5 unless the slide sets `dim`; legacy themes keep .6
+    const esDim = s.dim != null && isFinite(+s.dim) ? clamp(+s.dim, 0, 0.95) : ((S.theme && S.theme.legacyLook) ? 0.6 : 0.5);
+    if (s.image) { img(s.image, root, { filter: `blur(${(S.theme && S.theme.legacyLook) ? 6 : 3}px) brightness(${(1 - esDim).toFixed(2)})`, transform: "scale(1.08)" }); }
+    if (s.image && !(S.theme && S.theme.legacyLook)) A.el("div", "", root, { position: "absolute", inset: "0", background: "linear-gradient(90deg, rgba(6,8,14,.55) 0%, rgba(6,8,14,.15) 55%, rgba(6,8,14,.35) 100%)" });
     const left = A.el("div", "", root, { position: "absolute", left: "120px", width: "800px", top: "50%", transform: "translateY(-50%)" });
     const eb = A.el("div", "t-eyebrow", left, { font: "800 28px/1 Inter,sans-serif", letterSpacing: ".22em", color: accent, marginBottom: "26px" }); eb.textContent = String(s.eyebrow || "COMMENT BELOW").toUpperCase();
     const q = A.el("div", "t-hero", left, { font: "900 74px/1.1 Montserrat,Vazirmatn,sans-serif", color: "#F8FAFC", textShadow: "0 6px 40px rgba(0,0,0,.7)" }); q.innerHTML = S.rich(s.question || s.text || "");
@@ -29,8 +32,23 @@ Stage.template({
       const tt = A.el("div", "", c, { position: "absolute", left: "18px", right: "18px", bottom: "16px", font: "800 32px/1.15 Inter,sans-serif", color: "#F8FAFC" }); tt.innerHTML = S.rich(v.title || "");
       return c;
     });
-    const sub = A.el("div", "", root, { position: "absolute", left: "1640px", top: "300px", width: "200px", height: "200px", borderRadius: "50%", background: "#E0242F", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", font: "900 26px/1.1 Inter,sans-serif", boxShadow: "0 24px 70px rgba(224,36,47,.45)" });
-    sub.innerHTML = `<span style="display:block;width:0;height:0;margin:0 auto 14px;border-left:34px solid #fff;border-top:22px solid transparent;border-bottom:22px solid transparent"></span>${S.rich(String(s.subscribe || "SUBSCRIBE"))}`; sub.style.flexDirection = "column";
+    // the round subscribe slot is where YouTube puts the channel avatar: the brand logo (Mazda Media by default),
+    // with the channel name and a red SUBSCRIBE pill under it; no logo -> the old red play-button circle
+    const brand = S.brand ? S.brand() : {};
+    const chName = String(s.channel || brand.channel || "");
+    const logo = s.avatar ? s.avatar : ((brand.logo && (!s.channel || s.channel === brand.channel)) ? brand.logo : "");
+    let sub;
+    if (logo) {
+      sub = A.el("div", "es-subscribe", root, { position: "absolute", left: "1630px", top: "230px", width: "230px", display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center" });
+      const ring = A.el("div", "", sub, { position: "relative", width: "210px", height: "210px", borderRadius: "50%", overflow: "hidden", background: "radial-gradient(circle at 50% 40%, #1a2130 0%, #0a0e15 75%)", boxShadow: `0 0 0 5px ${accent}, 0 24px 70px rgba(0,0,0,.6)` });
+      img(logo, ring, { objectFit: "contain", inset: "10px", width: "calc(100% - 20px)", height: "calc(100% - 20px)" });
+      if (chName) { const nm = A.el("div", "t-label", sub, { marginTop: "18px", font: "900 30px/1.15 Montserrat,Inter,sans-serif", color: "#F8FAFC", whiteSpace: "nowrap" }); nm.textContent = chName; }
+      const pill = A.el("div", "", sub, { marginTop: "14px", padding: "14px 26px", borderRadius: "999px", background: "#E0242F", color: "#fff", font: "900 24px/1 Inter,sans-serif", letterSpacing: ".06em", boxShadow: "0 16px 40px rgba(224,36,47,.45)" });
+      pill.innerHTML = S.rich(String(s.subscribe || "SUBSCRIBE"));
+    } else {
+      sub = A.el("div", "", root, { position: "absolute", left: "1640px", top: "300px", width: "200px", height: "200px", borderRadius: "50%", background: "#E0242F", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", font: "900 26px/1.1 Inter,sans-serif", boxShadow: "0 24px 70px rgba(224,36,47,.45)" });
+      sub.innerHTML = `<span style="display:block;width:0;height:0;margin:0 auto 14px;border-left:34px solid #fff;border-top:22px solid transparent;border-bottom:22px solid transparent"></span>${S.rich(String(s.subscribe || "SUBSCRIBE"))}`; sub.style.flexDirection = "column";
+    }
     S.onSeek((t) => {
       const a = smooth((t - 0.1) / 0.5); left.style.opacity = a.toFixed(3); left.style.transform = `translateY(calc(-50% + ${((1 - a) * 30).toFixed(1)}px))`;
       slots.forEach((c, i) => { const k = back((t - 0.5 - 0.25 * i) / 0.5); c.style.opacity = Math.min(1, Math.max(0, k) * 2).toFixed(3); c.style.transform = `translateX(${((1 - Math.max(0, k)) * 120).toFixed(1)}px)`; });

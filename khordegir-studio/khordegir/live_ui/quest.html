@@ -133,7 +133,7 @@ Rules
   beats for 10–12 minutes. Use "(pause)" for a deliberate silence. No "in this video" / «در این ویدیو قراره».
 - Images: every photo field uses `img/bNNN-short-slug.jpg` where NNN is the beat number (3 digits, ASCII slug). A photo can be reused by
   later beats (keep its first name). Bundled stock you may also use: `assets/<name>.jpg` (only if the studio ships it).
-- `theme`: `khordegir-dark` for Persian (RTL, Persian digits), `english-convey` for English.
+- `theme`: `mazda-media-fa` for Persian (RTL, Persian digits), `mazda-media` for English.
   The engine handles direction (RTL), Persian digits and fonts (Vazirmatn) — write numbers as plain digits.
 - Every beat has `say` (narration, 8–30 words, one idea) and exactly ONE visual idea; long beats carry an internal change (an `*_at` word, cine_slam, an `at` on items).
 - Photo beats (viral_podcast, parallax_photo, split_screen, name_tag, montage) ≥ 35% of beats; never the same template 3 times in a row unless `continues: true`.
@@ -173,7 +173,7 @@ Retention storytelling (the script's job — the animation kit can't fix a flat 
 - After the VIDEO.YAML block, output a short RETENTION MAP as one fenced ```retention block: one line per device, `mm:ss · beat N · device · what` (devices: hook-consequence, you-moment, payoff-promise, open-loop, re-hook, callback, last-tip-tease, payoff, comment-question, next-episode-loop, stat-payoff, silence), timestamps estimated at 150 words per minute.
 - Tag a beat with `retention: <device>` when it carries one. The studio's lint warns when the hook runs over 40 s, there is no payoff promise in the first 10 beats, a chapter ends without an open loop / question, or more than 90 s pass without a re-hook device.
 
-Publish-ready rules (learned building English Convey videos; the lint checks the measurable parts)
+Publish-ready rules (learned building Mazda Media videos, formerly English Convey; the lint checks the measurable parts)
 1. Pictures: real public-domain / Creative Commons photos FIRST (Wikimedia Commons, Library of Congress, National Archives, DVIDS, official government portraits, museum open-access). Log every file in img/LICENSES.md (file · subject · author · licence · source URL). AI illustrations only for symbolic beats (a vote board, a clock, a vault, a scale), never a real person's likeness, never a logo; their prompts go in image-prompts.txt. Reject blurry, watermarked or low-resolution files (crop width under ~1100 px); crop to 16:9 at 1600×900, portraits for split panels at 3:4.
 2. Hook formula (first ~40 s): a NUMBER or a shock in the first 3 s (beat 1 says it or shows it: vote_tally, big_number, stat_counter or a cine_slam) → the open question (a `?`) → the stakes → a truthful promise of the best later moment (tag it `retention: payoff-promise`).
 3. Structure: a re-hook card (rehook_card, but_wait or a question) as the LAST beat of every chapter, then chapter_title; a pattern interrupt every 20–40 s; never the same template 3 beats in a row.
@@ -183,6 +183,10 @@ Publish-ready rules (learned building English Convey videos; the lint checks the
 7. Facts: every number, date and quote is sourced — put the beat's `source` field, list all URLs in `sources:` and in the description's Sources section. Verify every historical date against a primary or official source before using it.
 8. Timing: a news-framed video goes out within 24–48 h of the news (`youtube.news_date`); write any still-open result so it works either way and put a clearly marked TODO in package.md to update that one line.
 9. Shorts: 3 Shorts per video (`youtube.shorts`, 15–45 s each, a 9:16 hook caption and a title).
+10. Every slide shows a visible image: no empty text cards — every beat has a real or AI picture (its photo field, or `image:` as a backdrop); a backdrop behind text is dimmed at most 0.55 (`dim` ≤ 0.55); chapter_map tiles always have photos (each chapter's first picture).
+11. Circles only on real evidence: a circle / spotlight / zoom callout (zoom_to_detail with a ring) only on a REAL, sourced document or photo of the thing discussed (the actual law, the actual scan, the actual official portrait), logged in img/LICENSES.md as real with a `source:` URL. Never on AI, fake, symbolic or unrelated imagery — on those use `ring: false` (a plain push-in).
+12. Counters and animations never wait on the timeline: counts start at once and the final number is visible within ~0.6 s; never put a bare large number in an `*_at` field (e.g. `count_at: "213"`) — use a word from `say` or leave it out.
+13. Brand: channel Mazda Media — `theme: mazda-media` (or `mazda-media-fa`), subscribe_nudge `channel: Mazda Media`, leave `handle` empty until the channel handle is chosen; the gold crest logo is added automatically.
 
 Motion language (already built into every component — for your choices of component / transition, not to describe):
 - easing `snap`: outExpo · 0.42 s · chips, labels, instant UI
@@ -216,7 +220,7 @@ One fenced block that starts with ```yaml and is valid YAML in this exact shape:
 ```yaml
 title: "<best title>"
 style: viral-v2
-theme: khordegir-dark            # english-convey for English
+theme: mazda-media-fa            # mazda-media for English
 chapters:                          # one per chapter, in order (drives chapter_overview / chapter_title / chapter_progress)
   - {title: "قلاب", short: "قلاب", image: img/b001-cafe-table.jpg}
 slides:
@@ -247,7 +251,7 @@ Components of `viral-v2` (use ONLY these; field names exactly):
 - `kinetic_words` — Words land as they are spoken; *emphasis* pops with a highlight box. Use for the punchline of a thought (≤ 12 words, split lines with ' / '). Fields: text*:text≤120, image:text, style:text(stack|replace), size:number(60–170), color:text(text|accent).
 - `stat_counter` — Odometer number that rolls and lands on `count_at`, label first, optional comparison bars. Stats are payoffs: place it where it answers a question. Fields: value*:text, label*:text≤70, prefix:text, suffix:text, decimals:number(0–3), eyebrow:text, context:text≤110, compare_value:text, compare_label:text, value_label:text, color:text(accent|danger|good), image:text, count_at:text.
 - `data_reveal` — Bar or line chart that reveals bar by bar / draws, with a callout (`note_text` on `note_at`) on the highlighted point. Fields: kind:text(bar|line), labels*:list≤12 items, values*:list≤12 items, unit:text, title:text≤60, eyebrow:text, highlight:number(0–12), note_text:text≤60, note_at:text, max:number, decimals:number(0–3).
-- `timeline_track` — Time track with a camera dolly: events pop on their `at` words (dates, title, text, optional photo). Fields: events*:list≤10 items, title:text≤60, eyebrow:text, current:number(0–10), overview:text(false|true).
+- `timeline_track` — Time track with a camera dolly: events pop on their `at` words (dates, title, text, optional photo). Fields: events*:list≤10 items, title:text≤60, eyebrow:text, current:number(0–10), overview:text(false|true), image:text.
 - `versus_split` — A vs B clash: panels slam in, VS badge, stat rows, winner on `winner_at`. Fields: a_title*:text≤28, b_title*:text≤28, a_sub:text≤60, b_sub:text≤60, a_image:text, b_image:text, rows:list≤4 items, winner:text(a|b), winner_at:text, winner_label:text, vs_text:text.
 - `top_countdown` — Top-N countdown. One beat per rank (mode reveal, current = rank) keeps higher ranks hidden as '???' = open loop to #1; or mode list for a quick recap. Fields: items*:list≤10 items, current:number(1–10), mode:text(reveal|list), title:text≤50, image:text.
 - `annotate_text` — Editor marks up a sentence while it is spoken: circle, highlight, underline, strike, box, arrow+note on `at` words. Fields: text*:text≤180, marks*:list≤6 items, eyebrow:text, title:text≤60, image:text, paper:text(dark|light).
@@ -269,12 +273,12 @@ Components of `viral-v2` (use ONLY these; field names exactly):
 - `evidence_split` — Original vs replication as two documents with stamps (phase verdict → why, `differences` as 'label|word'). Fields: phase:text, title:text, left_kicker:text, left_headline:text, left_authors:text, left_finding:text, left_stamp:text, right_kicker:text, right_headline:text, right_authors:text, right_finding:text, right_stamp:text, differences:list, caution:text, left_stamp_word:text, right_word:text, right_stamp_word:text, caution_word:text.
 - `group_chat` — Real messaging UI; messages appear on narration words (`at`), typing dots, reactions, `strike`/`verdict` for wrong/right replies. Fields: title*:text, members:text, messages*:list, prior:text, caption:text, side:text, silence:text, tag:text, avatar:text, silence_at:text, caption_at:text.
 - `asch_lines` — Interactive line-test demonstration (modes test/baseline/group/answers/people/bars); `guess_hold` = pause-and-guess countdown. Fields: mode*:text, eyebrow:text, title:text, question:text, value:text, label:text, caption:text, not_label:text, groups:list, bars:list, show:text, question_word:text, reveal_at:text, prefix:text, suffix:text, value_word:text, people:text, real_index:text, answer:text, answers_word:text, step:text, filled:text, not_word:text, figures:text, limit:text, max:text, decimals:text, guess_hold:text, guess_prompt:text, guess_cta:text, plateau_label:text, plateau_at:text.
-- `zoom_to_detail` — Push into a detail of a photo/document with a hand-drawn circle/box + arrow + label. Write focus: auto — the studio finds the subject in the picture; never guess {x, y} for a picture you cannot see. Fields: image*:text, focus:text, focus_lock:bool, zoom:number(1–2.5), radius:number(60–360), shape:text(circle|box), label:text≤40, label_side:text(left|right), at:text, eyebrow:text, caption:text≤90, caption_at:text.
+- `zoom_to_detail` — Push into a detail of a photo/document with a hand-drawn circle/box + arrow + label. Write focus: auto — the studio finds the subject in the picture; never guess {x, y} for a picture you cannot see. Fields: image*:text, focus:text, focus_lock:bool, zoom:number(1–2.5), radius:number(60–360), ring_aspect:number(0.5–6), shape:text(circle|box), ring:bool, label:text≤40, label_side:text(left|right), at:text, eyebrow:text, caption:text≤90, caption_at:text.
 - `bad_vs_good` — Wrong idea scribbled + ✗ stamp, right idea slides in with ✓. Fields: bad*:text≤80, good*:text≤80, bad_label:text, good_label:text, title:text≤60, eyebrow:text, image:text, bad_at:text, good_at:text.
 - `checklist_reveal` (alias: recap_stack, checklist-reveal) — Items tick one by one on their words; as `recap_stack` (alias) = quick recap before the next chapter ending on a question. Fields: items*:list≤5 items, title:text≤60, eyebrow:text, image:text, question:text≤70, question_at:text.
 - `quote_highlight` — Quote on paper with marker highlights sweeping over *starred* words as they are spoken. Fields: quote*:text≤140, highlights:list, speaker:text, role:text, eyebrow:text, image:text, paper:bool.
-- `end_screen` — Last beat: closing question + 2 video slots + subscribe circle. Fields: question*:text≤110, eyebrow:text, videos:list≤2 items, subscribe:text, image:text.
-- `vote_tally` — A real vote as a board: YES/NO counters roll up, split bar (optional `needed` two-thirds line), margin chip, result stamp on `result_at`. Use for any bill, override or referendum vote. Fields: yeas*:number, nays*:number, yes_label:text≤14, no_label:text≤14, title:text≤60, eyebrow:text, result:text≤14, result_color:text(good|danger|accent), needed:number(0–1), needed_label:text, count_at:text, result_at:text, image:text.
+- `end_screen` — Last beat: closing question + 2 video slots + subscribe circle. Fields: question*:text≤110, eyebrow:text, videos:list≤2 items, subscribe:text, channel:text≤30, avatar:text, image:text.
+- `vote_tally` — A real vote as a board: YES/NO counters roll up, split bar (optional `needed` two-thirds line), margin chip, result stamp on `result_at`. Use for any bill, override or referendum vote. Fields: yeas*:number, nays*:number, yes_label:text≤14, no_label:text≤14, unit:text≤14, body:text≤48, title:text≤60, subtitle:text≤70, eyebrow:text, result:text≤14, result_color:text(good|danger|accent), needed:number(0–1), needed_label:text, count_at:text, result_at:text, image:text.
 - `stamp_sequence` — Stamps slam onto a document in turn on their words; each new one strikes out the last (VETO → OVERRIDE, PROPOSED → LAW). 2–4 stamps. Fields: stamps*:list≤4 items, title:text≤60, eyebrow:text, caption:text≤90, caption_at:text, image:text.
 - `map_dots` — World map whose places light up on their words (glow ring + label chip + year) with a corner counter. For 'all the places where…' lists; give close neighbours different `side`s. Fields: dots*:list≤12 items, title:text≤60, eyebrow:text, caption:text≤90, caption_at:text, counter_label:text, color:text(accent|danger|good), map:text.
 - `subscribe_nudge` — The mid-video subscribe moment (exactly once, ~40–50% in): channel card rises, cursor clicks SUBSCRIBE on `at`, bell rings. Say the line in the narration. Fields: text:text≤90, channel:text≤30, handle:text, button:text≤16, done:text≤16, at:text, image:text, avatar:text.
@@ -285,13 +289,15 @@ Copy-paste examples for the newer components (fill in your own words; every `*_a
 
 ```yaml
 - template: vote_tally
-  say: 213 to 208. The House passed it by just five votes.
-  eyebrow: US House · Dec 10, 2026
-  title: Bring US forces *home* from the Iran war
+  say: 213 to 208. On December 10, members of the US House voted
+  body: US House of Representatives · Dec 10, 2026
+  subtitle: 'Lawmakers vote: bring US forces *home* from the Iran war?'
   yeas: 213
   nays: 208
+  unit: lawmakers
   result: PASSED
-  result_at: passed
+  result_at: voted
+  count_at: '213'
   source: Clerk of the House, Roll Call 354
 - template: stamp_sequence
   say: President Nixon vetoed it. Congress overrode him.
@@ -340,8 +346,7 @@ Copy-paste examples for the newer components (fill in your own words; every `*_a
 - template: subscribe_nudge
   say: If you're enjoying this, subscribe. It really helps a small channel.
   text: If you're enjoying this, *subscribe*. It helps a small channel.
-  channel: English Convey
-  handle: '@EnglishConvey'
+  channel: Mazda Media
   at: subscribe
 - template: rehook_card
   say: But here's the twist. Congress has only used that power eleven times. So who decided all the other wars?
@@ -383,7 +388,7 @@ ALLOWED VALUES (anything else fails lint):
 - cine_camera: push-in, pull-back, track, crane, dutch, lock
 - sfx type: airhorn-lite, alert, bell-notify, boom, bubble, card, cash-ding, click-mech, countdown-beep, crickets, ding, dun-dun-dun, glitch-zap, paper-slide, paper-tear, pop, rimshot, riser-cinematic, shutter, sparkle-magic, stamp-thud, success-chord, sweep, swish, swoosh-reverse, typewriter-key, vine-boom, vinyl-stop, whoosh, whoosh-silk, whoosh-whip; cue-sheet foley: ambience-cafe, ambience-duck, ambience-return, ambience-fade, glass-clink, phone-tap, low-tone, near-silence, laugh-soft
 - markup inside text: *accent word*, ~danger word~, ==highlight==, __underline__ (one *accent* per line)
-- theme: khordegir-dark (Persian) · english-convey (English)
+- theme: mazda-media-fa (Persian) · mazda-media (English)
 
 Worked example — the opening hook + first chapter of a finished Persian deck (copy the SHAPE, not the content):
 

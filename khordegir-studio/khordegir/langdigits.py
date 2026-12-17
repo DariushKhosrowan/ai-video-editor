@@ -5,7 +5,7 @@ or the project that was open before:
 
 1. an explicit ``digits:`` key in video.yaml ("latin" | "persian"),
 2. an explicit ``lang:`` key ("en…" -> latin, "fa"/"ar"… -> persian),
-3. the theme: themes/<name>.js declaring ``dir: "ltr"`` or ``digits: "latin"`` (english-convey) -> latin,
+3. the theme: themes/<name>.js declaring ``dir: "ltr"`` or ``digits: "latin"`` (mazda-media, english-convey) -> latin,
 4. the video's own words: narration / titles with Latin letters and no Persian letters -> latin.
 
 load_project() stamps the answer on every slide as ``digits`` (a slide may still set its own), so the stage,

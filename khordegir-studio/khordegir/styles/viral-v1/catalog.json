@@ -1181,7 +1181,7 @@
     "photo_callout",
     "zoom-to-detail"
    ],
-   "description": "Full photo or document, then on the narration word the camera pushes into a detail; a hand-drawn circle (or box) draws around it, an arrow + label points at it, the rest darkens. focus: auto finds the subject in the picture; a typed focus that circles an empty area is moved to the subject or the ring is dropped (push-in only).",
+   "description": "Full photo or document, then on the narration word the camera pushes into a detail; a hand-drawn circle (or box) draws around it, an arrow + label points at it, the rest darkens. focus: auto finds the subject in the picture; a typed focus that circles an empty area is moved to the subject or the ring is dropped (push-in only). Circles only on REAL evidence (PRINCIPLES #22): the image must be a real document / article / photo logged in img/LICENSES.md (not AI), the ring sits on the actual words or thing named, and the beat carries `source:`.",
    "params": {
     "image": {
      "type": "string",
@@ -1216,6 +1216,13 @@
      "max": 360,
      "help": "circle radius px"
     },
+    "ring_aspect": {
+     "type": "number",
+     "required": false,
+     "min": 0.5,
+     "max": 6,
+     "help": "ring width ÷ height (≈3–4 hugs one line of text on a document; default circle 1.18, box 1.5)"
+    },
     "shape": {
      "type": "string",
      "required": false,
@@ -1225,6 +1232,12 @@
       "box"
      ],
      "help": "circle | box"
+    },
+    "ring": {
+     "type": "boolean",
+     "required": false,
+     "default": true,
+     "help": "draw the ring + arrow (false = plain push-in; required for any picture that is not a real, logged document/photo)"
     },
     "label": {
      "type": "string",
@@ -1505,6 +1518,17 @@
      "type": "string",
      "required": false,
      "default": "SUBSCRIBE"
+    },
+    "channel": {
+     "type": "string",
+     "required": false,
+     "max_len": 30,
+     "help": "channel name under the subscribe slot (default: the brand — Mazda Media)"
+    },
+    "avatar": {
+     "type": "string",
+     "required": false,
+     "help": "subscribe-slot avatar (default: the brand logo)"
     },
     "image": {
      "type": "string",
@@ -2553,7 +2577,7 @@
    "example": {
     "eyebrow": "THE CORE IDEA",
     "quote": "A personal boundary tells people what *you* won't do. A principled refusal can make people question what *they're* doing.",
-    "author": "English Convey",
+    "author": "Mazda Media",
     "role": "The thesis of this video",
     "tone": "accent",
     "layout": "SCAM"

@@ -1146,6 +1146,12 @@
          "description": "[{title, image, label}] max 2"
         },
         "subscribe": {},
+        "channel": {
+         "description": "channel name under the subscribe slot (default: the brand — Mazda Media)"
+        },
+        "avatar": {
+         "description": "subscribe-slot avatar (default: the brand logo)"
+        },
         "image": {}
        }
       }
@@ -2672,10 +2678,10 @@
          "description": "the line on the card"
         },
         "channel": {
-         "description": "channel name"
+         "description": "channel name (default: the brand — Mazda Media)"
         },
         "handle": {
-         "description": "@handle"
+         "description": "@handle (optional; default: the brand's, none confirmed yet for Mazda Media)"
         },
         "button": {
          "description": "button text (default SUBSCRIBE)"
@@ -2690,7 +2696,16 @@
          "description": "background photo (blurred; reuse the previous beat's)"
         },
         "avatar": {
-         "description": "channel avatar image (default: initials)"
+         "description": "channel avatar image (default: the brand logo, else initials)"
+        },
+        "dim": {
+         "type": [
+          "number",
+          "string"
+         ],
+         "minimum": 0,
+         "maximum": 0.55,
+         "description": "backdrop dim (0–1, capped at 0.55)"
         }
        }
       }
@@ -2791,7 +2806,10 @@
          ],
          "description": "pull back to the whole track at the end"
         },
-        "source": {}
+        "source": {},
+        "image": {
+         "description": "backdrop photo (dimmed ≤ 0.55; default: the chapter picture)"
+        }
        }
       }
      },
@@ -3160,8 +3178,17 @@
         "no_label": {
          "description": "NO label (default NO)"
         },
+        "unit": {
+         "description": "who the numbers count (e.g. lawmakers → '213 / lawmakers YES')"
+        },
+        "body": {
+         "description": "who voted — chamber banner (e.g. US HOUSE OF REPRESENTATIVES · DEC 10, 2026); always say who voted"
+        },
         "title": {
          "description": "title (what was voted on)"
+        },
+        "subtitle": {
+         "description": "subtitle (the question put to them, e.g. Lawmakers vote: …?)"
         },
         "eyebrow": {
          "description": "eyebrow (date / chamber)"
@@ -3190,7 +3217,7 @@
          "description": "threshold label (default 2/3 needed)"
         },
         "count_at": {
-         "description": "word of say that starts the count"
+         "description": "word of say that starts the count (the count always starts within 0.3 s of the beat; a number is a WORD of say, seconds only as '1.5s')"
         },
         "result_at": {
          "description": "word of say that slams the result"
@@ -3280,12 +3307,25 @@
          "maximum": 360,
          "description": "circle radius px"
         },
+        "ring_aspect": {
+         "type": [
+          "number",
+          "string"
+         ],
+         "minimum": 0.5,
+         "maximum": 6,
+         "description": "ring width ÷ height (≈3–4 hugs one line of text on a document; default circle 1.18, box 1.5)"
+        },
         "shape": {
          "enum": [
           "circle",
           "box"
          ],
          "description": "circle | box"
+        },
+        "ring": {
+         "type": "boolean",
+         "description": "draw the ring + arrow (false = plain push-in; required for any picture that is not a real, logged document/photo)"
         },
         "label": {
          "description": "callout text next to the arrow"

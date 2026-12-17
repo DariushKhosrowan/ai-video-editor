@@ -120,10 +120,16 @@
       /* time `needle` (a word or phrase of say) is spoken, else fallback; numbers are taken as seconds */
       t(needle, fallback = null, from = 0) {
         if (needle == null || needle === "") return fallback;
-        if (typeof needle === "number" && isFinite(needle)) return needle;
-        if (/^\s*\d+(\.\d+)?\s*s?\s*$/.test(String(needle))) return parseFloat(needle);
-        const i = find(needle, from);
-        return i >= 0 ? at[i] : fallback;
+        if (typeof needle === "number" && isFinite(needle)) needle = String(needle);
+        /* a number is a WORD of say first ("213" in "213 to 208"), seconds only with an explicit "s" ("1.5s") or
+           when it is small enough to be a time (<= 20). Before 2026-12-17 every bare number was seconds, so
+           count_at: "213" started the count 213 s (3½ min) into the beat in the Studio / live stage. */
+        const str = String(needle).trim();
+        if (/^\d+(\.\d+)?\s*s$/.test(str)) return parseFloat(str);
+        const i = find(str, from);
+        if (i >= 0) return at[i];
+        if (/^\d+(\.\d+)?$/.test(str)) { const v = parseFloat(str); return v <= 20 ? v : fallback; }
+        return fallback;
       },
       has(needle) { return find(needle) >= 0; },
     };
@@ -252,6 +258,11 @@
       /* `start` / `end` sides in physical CSS terms (for absolute positioning) */
       start: fa ? "right" : "left", end: fa ? "left" : "right", sign: fa ? -1 : 1,
       at: (w, fb) => clock.t(w, fb),
+      /* when a count-up / reveal STARTS: never later than `max` s after the beat appears (default 0.3), whatever word
+         `needle` names — the numbers must never sit at 0 in the Studio, the live stage, the editor or a render */
+      countAt: (w, fb = 0.3, max = 0.3) => { const v = clock.t(w, fb); return VK.clamp(isFinite(v) && v != null ? v : fb, 0.1, max); },
+      /* the template's reveal is complete at `sec`: a stalled / paused playback clock jumps there (Stage.settleAt) */
+      settle: (sec) => { if (S.settleAt) S.settleAt(sec); },
       cue: (t, type, label) => { if (S.fx && S.fx.cue && isFinite(t)) S.fx.cue(Math.max(0, t), type, label || name); },
       /* minimum clip length (entrances end) — the engine adds the hold */
       hold: (sec) => { if (S.tl) S.tl.to({}, { duration: Math.max(2.5, sec) }, 0); },
@@ -272,12 +283,20 @@
 
   /* ------------------------------------------------------------------ reusable layers */
   /* full-frame photo plate: dim + blur + slow push (Ken Burns), or an accent-lit gradient when no photo */
+  VK.DIM_MAX = 0.55;
   VK.backdrop = function (X, src, { dim = 0.62, blur = 0, zoom = [1.0, 1.07], pan = [0, -18], dur = 14, glow = true } = {}) {
     const wrap = VK.div(X.root, { position: "absolute", inset: "0", overflow: "hidden" }, "vk-plate");
     let im = null;
+    // Visible pictures (PRINCIPLES #20 addendum, 2026-12-17): a slide's own `dim` (0–1) wins; otherwise the plate is
+    // dimmed at most VK.DIM_MAX so the photo actually reads. Themes flagged legacyLook (english-convey, the published
+    // videos) keep the old darker plates.
+    const legacy = Boolean(S.theme && S.theme.legacyLook);
+    const sd = X.s && X.s.dim != null && X.s.dim !== "" && isFinite(+X.s.dim) ? clamp(+X.s.dim, 0, 0.95) : null;
+    if (sd != null) dim = sd; else if (!legacy) dim = Math.min(dim, VK.DIM_MAX);
+    wrap.dim = dim;
     if (src) {
       im = VK.img(wrap, X.res(src), { transformOrigin: "50% 45%", filter: blur ? `blur(${blur}px)` : "" });
-      VK.div(wrap, { position: "absolute", inset: "0", background: `linear-gradient(180deg, rgba(5,8,14,${(dim * 0.75).toFixed(2)}) 0%, rgba(5,8,14,${dim.toFixed(2)}) 55%, rgba(5,8,14,${Math.min(0.96, dim + 0.22).toFixed(2)}) 100%)` });
+      VK.div(wrap, { position: "absolute", inset: "0", background: `linear-gradient(180deg, rgba(5,8,14,${(dim * 0.75).toFixed(2)}) 0%, rgba(5,8,14,${dim.toFixed(2)}) 55%, rgba(5,8,14,${Math.min(legacy ? 0.96 : 0.86, dim + (legacy ? 0.22 : 0.2)).toFixed(2)}) 100%)` });
     } else if (glow) {
       VK.div(wrap, { position: "absolute", width: "1400px", height: "1400px", left: X.fa ? "-420px" : "940px", top: "-620px", borderRadius: "50%", background: `radial-gradient(circle, ${X.accent}22 0%, transparent 62%)` });
       VK.div(wrap, { position: "absolute", inset: "0", backgroundImage: "linear-gradient(rgba(248,250,252,.035) 2px,transparent 2px),linear-gradient(90deg,rgba(248,250,252,.035) 2px,transparent 2px)", backgroundSize: "96px 96px", maskImage: "radial-gradient(ellipse at 50% 50%, #000 30%, transparent 80%)", WebkitMaskImage: "radial-gradient(ellipse at 50% 50%, #000 30%, transparent 80%)" });

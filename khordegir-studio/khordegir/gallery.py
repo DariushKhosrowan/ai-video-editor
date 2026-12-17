@@ -55,9 +55,9 @@ def build_gallery(jobs=1):
             metas.append(m)
             print("  ✓", m["name"])
         r.page.evaluate("Stage._camGuide=false")
-    # English (LTR) pass: every template whose "example" is English is also rendered with the english-convey theme
+    # English (LTR) pass: every template whose "example" is English is also rendered with the mazda-media theme
     en_metas = []
-    with Renderer(theme="english-convey") as r:
+    with Renderer(theme="mazda-media") as r:
         r.page.evaluate("Stage._camGuide=true")
         for m in metas:
             ex0 = m.get("example") or {}

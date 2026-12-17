@@ -4460,7 +4460,7 @@ async function refreshMasterPromptText() {
     beatSeconds: 5,
     topicOrScript: mpEls.topicInput ? mpEls.topicInput.value : "",
     hostName: (state.data && state.data.podcast && state.data.podcast.host) || "Dariush Khosrowan",
-    showName: (state.data && state.data.podcast && state.data.podcast.show) || "English Convey Podcast",
+    showName: (state.data && state.data.podcast && state.data.podcast.show) || "Mazda Media Podcast",
   };
   try {
     const resp = await fetch("/api/ai-master-prompt/generate", {
@@ -4744,7 +4744,7 @@ async function openCodeSpecModal(initialStep = "prompt") {
   if (els.codeSpecModal) els.codeSpecModal.classList.remove("hidden");
 
   if (mpEls.langSelect && state.data) {
-    const isLtr = state.data.dir === "ltr" || state.data.theme === "english-convey";
+    const isLtr = state.data.dir === "ltr" || /^(english-convey|mazda-media)$/.test(state.data.theme || "");
     mpEls.langSelect.value = isLtr ? "en" : "fa";
   }
 
@@ -4820,7 +4820,7 @@ async function applyCodeSpec() {
 function loadSampleSpec() {
   if (!els.codeSpecTextarea) return;
   const sampleSelectiveYaml = `title: "Why Quietly Saying No Feels So Heavy"
-theme: english-convey
+theme: mazda-media
 dir: ltr
 preset: kinetic-hero
 motionPersonality: cinema-podcast
@@ -4830,7 +4830,7 @@ bg_blur: 0
 hide_captions: true
 shot_text_mode: selective
 podcast:
-  show: "English Convey Podcast"
+  show: "Mazda Media Podcast"
   host: "Dariush Khosrowan"
 slides:
   - template: podcast_reel
@@ -5166,7 +5166,7 @@ aliveEls.btnConvertToViralVideo?.addEventListener("click", () => {
 aliveEls.btnInsertPodcastVideo?.addEventListener("click", () => {
   if (!state.data) return;
   if (!Array.isArray(state.data.slides)) state.data.slides = [];
-  const isEnTheme = state.data.theme === "english-convey" || state.lang === "en";
+  const isEnTheme = /^(english-convey|mazda-media)$/.test(state.data.theme || "") || state.lang === "en";
   const newSlide = createPodcastVideoSlidePreset({
     lang: isEnTheme ? "en" : "fa",
     videoStyle: aliveEls.videoStyleSelect?.value || "cinema-broll",
@@ -5310,7 +5310,7 @@ aliveEls.btnSyncSpeech?.addEventListener("click", () => {
 aliveEls.btnInsertReel?.addEventListener("click", () => {
   if (!state.data) return;
   if (!Array.isArray(state.data.slides)) state.data.slides = [];
-  const isEnTheme = state.data.theme === "english-convey" || state.lang === "en";
+  const isEnTheme = /^(english-convey|mazda-media)$/.test(state.data.theme || "") || state.lang === "en";
   const projPhotos = (state.images || []).slice(0, 4);
   const presetPhotos = projPhotos.length >= 2
     ? projPhotos
@@ -5335,7 +5335,7 @@ aliveEls.btnInsertReel?.addEventListener("click", () => {
 aliveEls.btnInsertTopic?.addEventListener("click", () => {
   if (!state.data) return;
   if (!Array.isArray(state.data.slides)) state.data.slides = [];
-  const isEnTheme = state.data.theme === "english-convey" || state.lang === "en";
+  const isEnTheme = /^(english-convey|mazda-media)$/.test(state.data.theme || "") || state.lang === "en";
   const newSlide = createPodcastTopicSlidePreset({
     lang: isEnTheme ? "en" : "fa",
     podcastStyle: aliveEls.topicStyleSelect?.value || "split-frame",
@@ -5355,7 +5355,7 @@ aliveEls.btnInsertTopic?.addEventListener("click", () => {
 aliveEls.btnInsertDocu?.addEventListener("click", () => {
   if (!state.data) return;
   if (!Array.isArray(state.data.slides)) state.data.slides = [];
-  const isEnTheme = state.data.theme === "english-convey" || state.lang === "en";
+  const isEnTheme = /^(english-convey|mazda-media)$/.test(state.data.theme || "") || state.lang === "en";
   const newSlide = createDocuEvidenceSlidePreset({ lang: isEnTheme ? "en" : "fa" });
   const insertAt = Math.min(state.data.slides.length, state.activeIndex + 1);
   state.data.slides.splice(insertAt, 0, newSlide);
@@ -5384,7 +5384,7 @@ aliveEls.btnCopyChapters?.addEventListener("click", async () => {
 aliveEls.btnInsertHook?.addEventListener("click", () => {
   if (!state.data) return;
   if (!Array.isArray(state.data.slides)) state.data.slides = [];
-  const isEnTheme = state.data.theme === "english-convey" || state.lang === "en";
+  const isEnTheme = /^(english-convey|mazda-media)$/.test(state.data.theme || "") || state.lang === "en";
   const hookSlide = createViralHookSlidePreset({ lang: isEnTheme ? "en" : "fa" });
   state.data.slides.unshift(hookSlide);
   state.activeIndex = 0;
@@ -5400,7 +5400,7 @@ aliveEls.btnInsertHook?.addEventListener("click", () => {
 aliveEls.btnInsertEndScreen?.addEventListener("click", () => {
   if (!state.data) return;
   if (!Array.isArray(state.data.slides)) state.data.slides = [];
-  const isEnTheme = state.data.theme === "english-convey" || state.lang === "en";
+  const isEnTheme = /^(english-convey|mazda-media)$/.test(state.data.theme || "") || state.lang === "en";
   const pod = state.data.podcast || {};
   const endSlide = createEndScreenCtaSlidePreset({
     lang: isEnTheme ? "en" : "fa",

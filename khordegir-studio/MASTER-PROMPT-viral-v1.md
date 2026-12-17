@@ -29,6 +29,10 @@ Rules
   (PRINCIPLES #20): a fresh, relevant picture on nearly every beat — never the same photo on 2 beats in a row and no
   photo on more than 2 beats (a reused photo keeps its first name). Pictures are AI illustrations of symbolic or
   reconstructed scenes: no real people's likenesses, no logos or brand marks, no copyrighted artwork.
+- Every slide shows a visible image (no empty text cards; a backdrop behind text is dimmed at most 0.55; chapter_map
+  tiles always have photos). Circles only on real evidence (PRINCIPLES #22): a zoom ring / spotlight only on a real,
+  sourced document or photo of the thing discussed, logged as real in img/LICENSES.md with a `source:`; otherwise
+  `ring: false`. Counters never wait on the timeline: final numbers visible within ~0.6 s.
 - Every beat has `say` (narration, 8–30 words, one idea) and exactly ONE visual change.
 - viral_podcast ≥ 35% of beats; never the same template 3 times in a row unless `continues: true`.
 - Pattern interrupt every 20–40 s: cine_slam, a number, a chat screen, a montage, a zoom_to_detail or a chapter_map.
@@ -74,7 +78,7 @@ One fenced block that starts with ```yaml and is valid YAML in this exact shape:
 ```yaml
 title: "<best title>"
 style: viral-v1
-theme: english-convey
+theme: mazda-media
 chapters:                          # one per chapter, in order (drives the roadmap board + progress chip)
   - {title: "FOUR FRIENDS, ONE TABLE", short: "One table", image: img/b001-cafe-table.jpg}
 slides:
@@ -106,11 +110,11 @@ Components of `viral-v1` (use ONLY these; field names exactly; * = required):
 - `evidence_split` — Original vs replication as two documents with stamps (phase verdict → why, `differences` as 'label|word'). Fields: phase, title, left_kicker, left_headline, left_authors, left_finding, left_stamp, right_kicker, right_headline, right_authors, right_finding, right_stamp, differences, caution, left_stamp_word, right_word, right_stamp_word, caution_word.
 - `group_chat` — Real messaging UI; messages appear on narration words (`at`), typing dots, reactions, `strike`/`verdict` for wrong/right replies. Fields: title*, members, messages*, prior, caption, side, silence, tag, avatar, silence_at, caption_at.
 - `asch_lines` — Interactive line-test demonstration (modes test/baseline/group/answers/people/bars); `guess_hold` = pause-and-guess countdown. Fields: mode*, eyebrow, title, question, value, label, caption, not_label, groups, bars, show, question_word, reveal_at, prefix, suffix, value_word, people, real_index, answer, answers_word, step, filled, not_word, figures, limit, max, decimals, guess_hold, guess_prompt, guess_cta, plateau_label, plateau_at.
-- `zoom_to_detail` — Push into a detail of a photo/document with a hand-drawn circle/box + arrow + label. Fields: image*, focus, focus_lock, zoom (1–2.5), radius (60–360), shape (circle|box), label ≤40 chars, label_side (left|right), at, eyebrow, caption ≤90 chars, caption_at.
+- `zoom_to_detail` — Push into a detail of a photo/document with a hand-drawn circle/box + arrow + label. Fields: image*, focus, focus_lock, zoom (1–2.5), radius (60–360), ring_aspect (0.5–6), shape (circle|box), ring, label ≤40 chars, label_side (left|right), at, eyebrow, caption ≤90 chars, caption_at.
 - `bad_vs_good` — Wrong idea scribbled + ✗ stamp, right idea slides in with ✓. Fields: bad* ≤80 chars, good* ≤80 chars, bad_label, good_label, title ≤60 chars, eyebrow, image, bad_at, good_at.
 - `checklist_reveal` (alias: recap_stack, checklist-reveal) — Items tick one by one on their words; as `recap_stack` (alias) = quick recap before the next chapter ending on a question. Fields: items*, title ≤60 chars, eyebrow, image, question ≤70 chars, question_at.
 - `quote_highlight` — Quote on paper with marker highlights sweeping over *starred* words as they are spoken. Fields: quote* ≤140 chars, highlights, speaker, role, eyebrow, image, paper.
-- `end_screen` — Last beat: closing question + 2 video slots + subscribe circle. Fields: question* ≤110 chars, eyebrow, videos, subscribe, image.
+- `end_screen` — Last beat: closing question + 2 video slots + subscribe circle. Fields: question* ≤110 chars, eyebrow, videos, subscribe, channel ≤30 chars, avatar, image.
 Also available (use sparingly): `pull_quote` (A spoken line pulled out large); `lower_third` (Name/role label over a photo (a person or study)); `punch_in` (One or two words punched in full-frame); `image_text` (Photo + title + short text); `split_compare` (Two sides with photos (a_*/b_*)); `myth_vs_fact` (Myth stamped, fact revealed); `mistake_vs_correct` (Wrong vs right phrasing); `stat_bars` (Horizontal bars with highlight); `percentage_ring` (Rings for shares); `waffle_chart` (100-cell waffle for a percent); `two_source_compare` (Two sources side by side); `fact_check` (Claim + verdict + evidence); `bullet_list` (Short bullet list); `three_cards` (Three photo cards); `quote_card` (Quote card with photo); `study_card` (Study summary card); `podcast_question` (Question for the comments); `chapter_card` (Legacy chapter opener (prefer chapter_map mode enter)).
 
 Optional on ANY beat:

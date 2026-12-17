@@ -17,6 +17,9 @@
   Stage.defineTheme({
     name: "english-convey",
     label: "English Convey · ادیتوریال یوتیوب (LTR)",
+    /* kept for the videos already published as English Convey (the channel is Mazda Media since 2026-12-17) */
+    brand: { channel: "English Convey", handle: "@EnglishConvey", logo: "", mark: "" },
+    legacyLook: true, // published videos keep their look: no picture fallback, no plate-dim cap
     dir: "ltr",
     digits: "latin",
     motionPersonality: "editorial",

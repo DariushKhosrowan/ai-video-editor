@@ -38,6 +38,62 @@ Stage.template({
     const N = Math.max(1, chapters.length);
     const cur = clamp(Number(s.current) || (mode === "complete" ? N : 1), 1, N);
 
+    // tile pictures: a tile's own `image`, else the matching deck chapter's picture (the loader fills it; this is
+    // the fallback for hosts without the loader): same title words → "PART n" → position (deck minus the hook)
+    const deck = pick(s._chapters).map((c) => (typeof c === "object" ? c : { title: String(c) }));
+    const words = (x) => String(x || "").toLowerCase().replace(/^(part|chapter|force)\s*\d+\s*[·:—-]\s*/i, "").replace(/[^a-z0-9\u0600-\u06ff ]+/g, " ").split(/\s+/).filter((w) => w.length > 2 && !/^(the|and|how|what|who)$/.test(w));
+    chapters.forEach((c, i) => {
+      if (c.image || !deck.length) return;
+      const tw = words(c.title || c.short);
+      let hit = deck.find((d) => { const dw = words(d.title).concat(words(d.short)); return tw.length && tw.filter((w) => dw.includes(w)).length / tw.length >= 0.5; });
+      if (!hit) hit = deck.find((d) => new RegExp(`^(part|chapter)\\s*${i + 1}\\b`, "i").test(String(d.title || "")));
+      if (!hit) hit = deck[i + Math.max(0, deck.length - chapters.length)];
+      if (hit && hit.image) c.image = hit.image;
+    });
+
+    if (mode === "overview") {
+      // the roadmap as a wall of big photo tiles (fix 2026-12-17: seven tiny empty dark tiles read as broken):
+      // backdrop photo, title, then one tile per chapter — full-bleed photo, dark gradient, PART n + title —
+      // revealed one by one on real time (first tile <= 0.3 s, all landed by ~2 s; no-stall rule, S.settleAt)
+      const ov = A.el("div", "cm-root cm-overview fullbleed", A.root, { position: "absolute", inset: "0", overflow: "hidden", background: "#070a12", direction: "ltr", fontFamily: "Inter,Montserrat,Vazirmatn,sans-serif" });
+      ov.setAttribute("data-cine-keep", "1");
+      let bgIm = null;
+      const bgSrc = s.image || (chapters.find((c) => c.image) || {}).image;
+      const bgDim = s.dim != null && isFinite(+s.dim) ? clamp(+s.dim, 0, 0.95) : 0.55;
+      if (bgSrc) { bgIm = document.createElement("img"); bgIm.src = res(bgSrc); bgIm.alt = ""; Object.assign(bgIm.style, { position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover", filter: `blur(3px) brightness(${(1 - bgDim).toFixed(2)})`, transformOrigin: "50% 45%" }); bgIm.onerror = () => bgIm.remove(); ov.appendChild(bgIm); if (S._imgs) S._imgs.push(bgIm); }
+      A.el("div", "", ov, { position: "absolute", inset: "0", background: "linear-gradient(180deg,rgba(5,8,14,.55) 0%,rgba(5,8,14,.2) 40%,rgba(5,8,14,.6) 100%)" });
+      const head = A.el("div", "t-hero", ov, { position: "absolute", left: "100px", right: "100px", top: "70px", font: "900 72px/1.05 Montserrat,Vazirmatn,sans-serif", color: "#F8FAFC", textShadow: "0 6px 34px rgba(0,0,0,.75)", opacity: 0 });
+      head.innerHTML = S.rich(s.title || s.eyebrow || "The *story*");
+      const perRow = N <= 4 ? N : Math.ceil(N / 2), rows = N <= 4 ? 1 : 2, gap = 28;
+      const TW = Math.min(520, Math.floor((1920 - 200 - gap * (perRow - 1)) / perRow)), TH = Math.round(TW * 0.62);
+      const top0 = rows === 1 ? 330 : 220, tiles = [];
+      chapters.forEach((c, i) => {
+        const r = i < perRow ? 0 : 1, inRow = r ? N - perRow : Math.min(N, perRow), k = r ? i - perRow : i;
+        const rowW = inRow * TW + (inRow - 1) * gap, x = (1920 - rowW) / 2 + k * (TW + gap), y = top0 + r * (TH + gap + 6);
+        const n = A.el("div", "cm-tile", ov, { position: "absolute", left: x + "px", top: y + "px", width: TW + "px", height: TH + "px", borderRadius: "20px", overflow: "hidden", background: "#0d1422", boxShadow: "0 26px 70px rgba(0,0,0,.6)", border: "3px solid rgba(248,250,252,.18)", opacity: 0 });
+        if (c.image) { const im = document.createElement("img"); im.src = res(c.image); im.alt = ""; Object.assign(im.style, { position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover" }); im.onerror = () => im.remove(); n.appendChild(im); if (S._imgs) S._imgs.push(im); }
+        A.el("div", "", n, { position: "absolute", inset: "0", background: "linear-gradient(0deg,rgba(5,8,14,.94) 6%,rgba(5,8,14,.55) 45%,rgba(5,8,14,.05) 80%)" });
+        const lab = A.el("div", "t-label", n, { position: "absolute", left: "22px", bottom: Math.round(TH * 0.36) + "px", font: "900 24px/1 Inter,sans-serif", letterSpacing: ".18em", color: "#0B1220", background: accent, padding: "7px 11px", borderRadius: "6px" });
+        lab.textContent = `${String(s.prefix || "PART").toUpperCase()} ${i + 1}`;
+        const tt = A.el("div", "t-h2", n, { position: "absolute", left: "22px", right: "18px", bottom: "18px", font: `800 ${TW >= 400 ? 38 : 32}px/1.1 Inter,Montserrat,sans-serif`, color: "#F8FAFC", textShadow: "0 3px 16px rgba(0,0,0,.8)" });
+        tt.innerHTML = S.rich(String((S.visibleLabel ? S.visibleLabel(c.short && !c.title ? c.short : (c.title || c.short || ""), s) : (c.title || c.short || "")) || `Part ${i + 1}`).replace(/^(FORCE|PART|CHAPTER)\s*\d+\s*[·:—-]\s*/i, ""));
+        tiles.push({ n, at: Math.min(0.3, 0.15) + 0.2 * i });
+      });
+      const capO = s.caption ? A.el("div", "t-h1", ov, { position: "absolute", left: "100px", right: "100px", bottom: "60px", font: "900 50px/1.12 Montserrat,Vazirmatn,sans-serif", color: "#F8FAFC", textShadow: "0 4px 30px rgba(0,0,0,.8)", opacity: 0 }) : null;
+      if (capO) capO.innerHTML = S.rich(s.caption);
+      const tEnd = (tiles.length ? tiles[tiles.length - 1].at : 0) + 0.5;
+      if (S.settleAt) S.settleAt(tEnd + 0.1);
+      S.onSeek((t) => {
+        if (bgIm) bgIm.style.transform = `scale(${(1.04 + 0.05 * smoother(t / Math.max(4, clock.end + 1))).toFixed(4)})`;
+        const hq = smooth((t - 0.05) / 0.4); head.style.opacity = hq.toFixed(3); head.style.transform = `translateY(${((1 - hq) * 24).toFixed(1)}px)`;
+        tiles.forEach((o) => { const q = back((t - o.at) / 0.45); o.n.style.opacity = Math.min(1, Math.max(0, q) * 2).toFixed(3); o.n.style.transform = `translateY(${((1 - Math.max(0, Math.min(1, q))) * 40).toFixed(1)}px) scale(${(0.86 + 0.14 * Math.max(0, q)).toFixed(3)})`; });
+        if (capO) { const q = smooth((t - tEnd) / 0.5); capO.style.opacity = q.toFixed(3); }
+      });
+      if (S.fx && S.fx.cue) tiles.forEach((o) => S.fx.cue(o.at + 0.05, "pop", "map tile"));
+      S.tl.to({}, { duration: Math.max(3, clock.end + 0.6, tEnd + 0.8) }, 0);
+      return;
+    }
+
     const root = A.el("div", "cm-root fullbleed", A.root, { position: "absolute", inset: "0", overflow: "hidden", background: "radial-gradient(ellipse at 50% 40%,#162033 0%,#070a12 70%)", direction: "ltr", fontFamily: "Inter,Montserrat,Vazirmatn,sans-serif" });
     root.setAttribute("data-cine-keep", "1");
     // faint grid = the "board"

@@ -9,7 +9,7 @@
  "category": "data",
  "order": 30,
  "version": 1,
- "description": "A legislature's vote board: YES and NO counters roll up side by side, a split bar fills to the real share (optional `needed` threshold, e.g. 0.667 for a two-thirds veto override), the margin chip lands, then a result stamp slams on `result_at`. Use for any real vote: a bill, an override, a referendum.",
+ "description": "A legislature's vote board: YES and NO counters roll up side by side, a split bar fills to the real share (optional `needed` threshold, e.g. 0.667 for a two-thirds veto override), the margin chip lands, then a result stamp slams on `result_at`. Use for any real vote: a bill, an override, a referendum. Always say WHO voted on screen: `body` (chamber banner, never hidden by clean-screen) + `unit` (e.g. lawmakers), so a legislature's vote never reads like a public poll.",
  "fields": [
   {
    "key": "yeas",
@@ -40,11 +40,32 @@
    "max_len": 14
   },
   {
+   "key": "unit",
+   "label": "who the numbers count (e.g. lawmakers → '213 / lawmakers YES')",
+   "type": "text",
+   "editable": true,
+   "max_len": 14
+  },
+  {
+   "key": "body",
+   "label": "who voted — chamber banner (e.g. US HOUSE OF REPRESENTATIVES · DEC 10, 2026); always say who voted",
+   "type": "text",
+   "editable": true,
+   "max_len": 48
+  },
+  {
    "key": "title",
    "label": "title (what was voted on)",
    "type": "text",
    "editable": true,
    "max_len": 60
+  },
+  {
+   "key": "subtitle",
+   "label": "subtitle (the question put to them, e.g. Lawmakers vote: …?)",
+   "type": "text",
+   "editable": true,
+   "max_len": 70
   },
   {
    "key": "eyebrow",
@@ -94,7 +115,7 @@
   },
   {
    "key": "count_at",
-   "label": "word of say that starts the count",
+   "label": "word of say that starts the count (the count always starts within 0.3 s of the beat; a number is a WORD of say, seconds only as '1.5s')",
    "type": "text"
   },
   {
@@ -116,13 +137,15 @@
  ],
  "example": {
   "template": "vote_tally",
-  "say": "213 to 208. The House passed it by just five votes.",
-  "eyebrow": "US House · Dec 10, 2026",
-  "title": "Bring US forces *home* from the Iran war",
+  "say": "213 to 208. On December 10, members of the US House voted",
+  "body": "US House of Representatives · Dec 10, 2026",
+  "subtitle": "Lawmakers vote: bring US forces *home* from the Iran war?",
   "yeas": 213,
   "nays": 208,
+  "unit": "lawmakers",
   "result": "PASSED",
-  "result_at": "passed",
+  "result_at": "voted",
+  "count_at": "213",
   "source": "Clerk of the House, Roll Call 354"
  }
 }

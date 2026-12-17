@@ -66,7 +66,7 @@ Stage.template({
       bars.fills = [mkBar(s.value_label || X.label("This", "این"), val, col), mkBar(s.compare_label || X.label("Compared to", "در مقایسه"), cmp, "rgba(248,250,252,.45)")];
     }
 
-    const tC = X.at(s.count_at, 0.55), dur = 1.7;
+    const tC = X.countAt(s.count_at, 0.3), dur = 1.7; // the count starts within 0.3 s on every clock (no-stall rule)
     const tLand = tC + dur;
     X.cue(tC, "riser-cinematic", "count up"); X.cue(tLand - 0.05, "boom", "number lands");
     X.hold(Math.max(X.clock.end + 0.4, tLand + 1.8));

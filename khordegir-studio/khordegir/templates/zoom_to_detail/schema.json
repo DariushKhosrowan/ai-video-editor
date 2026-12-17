@@ -7,7 +7,7 @@
   "zoom-to-detail"
  ],
  "category": "media",
- "description": "Full photo or document, then on the narration word the camera pushes into a detail; a hand-drawn circle (or box) draws around it, an arrow + label points at it, the rest darkens. focus: auto finds the subject in the picture; a typed focus that circles an empty area is moved to the subject or the ring is dropped (push-in only).",
+ "description": "Full photo or document, then on the narration word the camera pushes into a detail; a hand-drawn circle (or box) draws around it, an arrow + label points at it, the rest darkens. focus: auto finds the subject in the picture; a typed focus that circles an empty area is moved to the subject or the ring is dropped (push-in only). Circles only on REAL evidence (PRINCIPLES #22): the image must be a real document / article / photo logged in img/LICENSES.md (not AI), the ring sits on the actual words or thing named, and the beat carries `source:`.",
  "fields": [
   {
    "key": "image",
@@ -48,6 +48,13 @@
    "max": 360
   },
   {
+   "key": "ring_aspect",
+   "label": "ring width ÷ height (≈3–4 hugs one line of text on a document; default circle 1.18, box 1.5)",
+   "type": "number",
+   "min": 0.5,
+   "max": 6
+  },
+  {
    "key": "shape",
    "label": "circle | box",
    "type": "select",
@@ -57,6 +64,12 @@
     "box"
    ],
    "default": "circle"
+  },
+  {
+   "key": "ring",
+   "label": "draw the ring + arrow (false = plain push-in; required for any picture that is not a real, logged document/photo)",
+   "type": "boolean",
+   "default": true
   },
   {
    "key": "label",

@@ -523,6 +523,7 @@ def load_project(
         if data.get("presentation_labels") is True:  # project opt-out of the clean screen (default: no presentation chrome)
             s.setdefault("presentation_labels", True)
     _inject_chapters(pdir, data, normalized_slides)
+    _inject_image_fallbacks(pdir, data, normalized_slides)
     _resolve_callouts(pdir, normalized_slides)
 
     return {
@@ -566,6 +567,31 @@ def _resolve_callouts(pdir: Path, slides: List[Dict[str, Any]]) -> None:
         if res:
             s["_callout"] = res
     cache.save()
+
+
+def _inject_image_fallbacks(pdir: Path, data: Dict[str, Any], slides: List[Dict[str, Any]]) -> None:
+    """No empty dark cards (visuals.py): a text-card beat without a picture borrows its chapter's picture (or the
+    nearest non-adjacent one), and a chapter_map tile without one takes its deck chapter's picture."""
+    try:
+        from .visuals import fill_chapter_map_tiles, plan_image_fallbacks
+    except Exception:  # noqa: BLE001
+        return
+    for i, img in plan_image_fallbacks(data, slides).items():
+        s = slides[i]
+        s["image"] = img
+        s["_image_fallback"] = True
+        r = resolve_asset_path(pdir, img, kind="image")
+        if r is not None:
+            s["_image_path"] = str(r)
+    for (i, k), img in fill_chapter_map_tiles(data, slides).items():
+        tiles = slides[i].get("chapters")
+        if isinstance(tiles, list) and k < len(tiles):
+            if not isinstance(tiles[k], dict):
+                tiles[k] = {"title": str(tiles[k])}
+            tiles[k]["image"] = img
+            r = resolve_asset_path(pdir, img, kind="image")
+            if r is not None:
+                tiles[k]["_image_path"] = str(r)
 
 
 def _inject_chapters(pdir: Path, data: Dict[str, Any], slides: List[Dict[str, Any]]) -> None:

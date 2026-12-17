@@ -895,7 +895,7 @@
     $("pLogoOpacityVal").textContent = Math.round(d.logoOpacity * 100) + "%";
     $("pLogoSizeVal").textContent = d.logoSize + "%";
     $("pLogoMarginVal").textContent = d.logoMargin + "%";
-    $("pLogoName").textContent = d.logoFile ? "Logo: " + d.logoFile + " (in the project folder)" : "Logo: English Convey (built in)";
+    $("pLogoName").textContent = d.logoFile ? "Logo: " + d.logoFile + " (in the project folder)" : "Logo: Mazda Media (built in)";
     $("pLogoImg").src = logoSrc(d.logoFile, d.logoBust);
     $("pLogoImg").style.opacity = d.logo ? "" : ".35";
     placeLogo();

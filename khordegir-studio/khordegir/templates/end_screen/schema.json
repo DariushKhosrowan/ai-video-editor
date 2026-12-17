@@ -38,6 +38,18 @@
    "default": "SUBSCRIBE"
   },
   {
+   "key": "channel",
+   "label": "channel name under the subscribe slot (default: the brand — Mazda Media)",
+   "type": "text",
+   "editable": true,
+   "max_len": 30
+  },
+  {
+   "key": "avatar",
+   "label": "subscribe-slot avatar (default: the brand logo)",
+   "type": "image"
+  },
+  {
    "key": "image",
    "label": "image",
    "type": "image",

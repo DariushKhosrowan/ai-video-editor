@@ -402,6 +402,7 @@ def render_project(
                 w, h = job["width"], job["height"]
                 job_fps = int(job["fps"])
                 page = browser.new_page(viewport={"width": w, "height": h})
+                page.add_init_script("window.__KHORDEGIR_CAPTURE__ = true")  # headless capture: pure function of t (no-stall watchdog off)
                 page.goto(f"{stage_uri}?format={job['format']}", wait_until="load")
                 if str(job["slide"].get("edit_style") or "") == "cinematic" and job["index"] > 1:
                     # Cinematic edit: replay the previous beats (no frames) so this clip opens with the real

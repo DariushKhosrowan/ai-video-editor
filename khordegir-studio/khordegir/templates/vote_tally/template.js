@@ -1,7 +1,10 @@
 /* vote_tally — a legislature's vote board (viral-v2): YES and NO counters roll up side by side, a split bar fills to
    the real proportion (optional `needed` threshold line, e.g. 2/3 for a veto override), the margin chip lands and a
    result stamp (PASSED / FAILED / OVERRIDDEN …) slams on `result_at`.
-   Fields: yeas*, nays* (not yes/no: YAML reads those as booleans), yes_label, no_label, title, eyebrow, result, result_color (good|danger|accent), needed (0–1 share
+   WHO voted is always on screen: `body` (the chamber banner, e.g. "US HOUSE OF REPRESENTATIVES · DEC 10, 2026" — not an
+   eyebrow, so clean-screen never hides it), `subtitle` (the question put to them) and `unit` ("lawmakers": the columns
+   read "213 / lawmakers YES"). The count starts <= 0.3 s after the beat appears (X.countAt) on every clock.
+   Fields: yeas*, nays* (not yes/no: YAML reads those as booleans), yes_label, no_label, unit, body, title, subtitle, eyebrow, result, result_color (good|danger|accent), needed (0–1 share
    of all votes, e.g. 0.667), needed_label, count_at, result_at, image, source. Colours come from the theme (good /
    danger / accent). Pure function of t. */
 Stage.template({
@@ -10,20 +13,24 @@ Stage.template({
     const S = Stage, VK = S.VK;
     if (!VK) throw new Error("vote_tally needs stage/viral-kit.js");
     const E = VK.EASE;
-    const X = VK.ctx(s, A, { texts: [s.title, s.yes_label, s.no_label], name: "vote_tally" });
+    const X = VK.ctx(s, A, { texts: [s.title, s.subtitle, s.body, s.yes_label, s.no_label], name: "vote_tally" });
     const yes = Math.max(0, VK.toNum(s.yeas)), no = Math.max(0, VK.toNum(s.nays));
     const tot = yes + no || 1;
     const plate = VK.backdrop(X, s.image, { dim: 0.78, blur: 6, zoom: [1.05, 1.12], dur: 12 });
     const col = VK.div(X.root, { position: "absolute", left: "160px", right: "160px", top: "110px", bottom: "120px", display: "flex", flexDirection: "column", alignItems: "center" });
     let eb = null;
     if (s.eyebrow) eb = VK.eyebrow(X, col, s.eyebrow, { justifyContent: "center", marginBottom: "14px" });
-    let title = null;
+    let body = null, title = null, sub = null;
+    if (s.body) { body = VK.div(col, { font: `900 ${X.fa ? 40 : 36}px/1.15 ${X.display}`, letterSpacing: X.fa ? "0" : ".12em", color: X.accent, textAlign: "center", padding: "10px 26px", border: `3px solid ${X.accent}`, borderRadius: "12px", background: "rgba(8,12,20,.7)", marginBottom: "18px", whiteSpace: "nowrap" }, "t-label"); VK.rich(body, s.body); VK.fit(body, { maxW: 1560, maxH: 70, min: 22 }); }
     if (s.title) { title = VK.div(col, { font: `800 ${X.fa ? 58 : 54}px/1.2 ${X.font}`, color: "#fff", textAlign: "center", maxWidth: "1500px" }, "t-h1"); VK.rich(title, s.title); VK.fit(title, { maxW: 1500, maxH: 140, min: 34 }); }
+    if (s.subtitle) { sub = VK.div(col, { font: `700 ${X.fa ? 48 : 46}px/1.25 ${X.font}`, color: "rgba(248,250,252,.94)", textAlign: "center", maxWidth: "1560px", marginTop: title ? "10px" : "0" }, "t-h2"); VK.rich(sub, s.subtitle); VK.fit(sub, { maxW: 1560, maxH: 120, min: 30 }); }
     const board = VK.div(col, { marginTop: "34px", width: "1400px", display: "flex", justifyContent: "space-between", direction: "ltr" });
+    const unit = s.unit ? String(s.unit) : "";
     const side = (lbl, c) => {
       const b = VK.div(board, { width: "620px", padding: "26px 0 18px", borderRadius: "28px", background: "rgba(8,12,20,.72)", border: `4px solid ${c}`, textAlign: "center", boxShadow: `0 0 60px ${c}33` });
-      const l = VK.div(b, { font: `900 46px/1 ${X.display}`, letterSpacing: X.fa ? "0" : ".14em", color: c }); VK.rich(l, lbl);
-      const n = VK.div(b, { font: `900 230px/1.05 ${X.display}`, color: "#fff", fontVariantNumeric: "tabular-nums", textShadow: `0 10px 60px ${c}66` });
+      if (!unit) { const l = VK.div(b, { font: `900 46px/1 ${X.display}`, letterSpacing: X.fa ? "0" : ".14em", color: c }); VK.rich(l, lbl); }
+      const n = VK.div(b, { font: `900 ${unit ? 210 : 230}px/1.05 ${X.display}`, color: "#fff", fontVariantNumeric: "tabular-nums", textShadow: `0 10px 60px ${c}66` });
+      if (unit) { const l = VK.div(b, { font: `900 44px/1.1 ${X.display}`, letterSpacing: X.fa ? "0" : ".06em", color: c }); VK.rich(l, X.fa ? `${lbl} ${unit}` : `${unit} ${lbl}`); }
       return { b, n };
     };
     const Y = side(s.yes_label || X.label("YES", "موافق"), X.good), N = side(s.no_label || X.label("NO", "مخالف"), X.danger);
@@ -45,15 +52,19 @@ Stage.template({
       const rc = s.result_color === "danger" ? X.danger : s.result_color === "accent" ? X.accent : X.good;
       stamp = VK.stamp(X, X.root, s.result, rc, { left: "50%", top: nd ? "830px" : "800px", marginLeft: "-280px", width: "560px", textAlign: "center", boxSizing: "border-box" });
     }
-    const t0 = Math.max(0.25, X.at(s.count_at, 0.35) || 0.35), dur = 1.7;
+    // a fast roll that has LANDED by 0.6 s: the hook number is readable at once on every clock (2026-12-17 fix)
+    const t0 = X.countAt(s.count_at, 0.1, 0.15), dur = 0.45;
     const tEnd = t0 + dur;
     const tRes = stamp ? Math.max(tEnd + 0.3, X.at(s.result_at, tEnd + 0.5) || tEnd + 0.5) : tEnd;
     X.cue(t0, "riser-cinematic", "count"); X.cue(tEnd, "success-chord", "count lands"); if (stamp) X.cue(tRes, "stamp-thud", "result");
     X.hold(Math.max(X.clock.end + 0.4, tRes + 1.6));
+    X.settle(tRes + 0.6);
     X.seek((t) => {
       plate.update(t);
       if (eb) eb.update(t, 0.05);
+      if (body) VK.rise(body, t, 0.05);
       if (title) VK.rise(title, t, 0.1);
+      if (sub) VK.rise(sub, t, 0.14);
       VK.set(board, { o: E.smooth((t - 0.15) / 0.3), y: (1 - VK.tw(t, 0.15, 0.6)) * 40 });
       const u = E.outExpo(VK.clamp((t - t0) / dur, 0, 1));
       Y.n.textContent = VK.digits(String(Math.round(yes * u)), X.dir);

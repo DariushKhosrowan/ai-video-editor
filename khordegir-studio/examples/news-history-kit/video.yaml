@@ -88,8 +88,8 @@ slides:
     chapter_title: PART 1 · THE RULES
     say: If you're enjoying this, subscribe. It helps a small channel.
     text: If you're enjoying this, *subscribe*. It helps a small channel.
-    channel: English Convey
-    handle: "@EnglishConvey"
+    channel: Mazda Media
+    handle: ""
     at: subscribe
     image: assets/podcast-studio-mic.jpg
   - template: end_screen

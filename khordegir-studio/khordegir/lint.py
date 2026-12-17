@@ -489,6 +489,9 @@ def lint_video(video_dir: str | Path, pkg_root: Path | None = None) -> list[tupl
     # visual density (PRINCIPLES #20): no photo on 2 beats in a row, <= 2 uses, a fast-cut opening
     from .density import density_issues
     issues.extend(density_issues([s for s in slides if isinstance(s, dict)]))
+    # every beat shows a picture (#20 addendum) · circles only on real evidence (#22) — visuals.py
+    from .visuals import image_issues
+    issues.extend(image_issues(vdir, doc, slides, root))
     issues.extend(fit_issues(vdir, yaml_path))
     return issues
 

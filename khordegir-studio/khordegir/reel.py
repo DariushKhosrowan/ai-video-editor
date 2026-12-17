@@ -54,6 +54,7 @@ _LOAD = "async ([s, th]) => { const i = await Stage.load(s, { theme: th, format:
 def _open(pw):
     browser = pw.chromium.launch(headless=True)
     page = browser.new_page(viewport={"width": 1920, "height": 1080})
+    page.add_init_script("window.__KHORDEGIR_CAPTURE__ = true")  # headless capture: pure function of t (no-stall watchdog off)
     page.goto((PKG_DIR / "stage" / "stage.html").as_uri() + "?format=16:9", wait_until="load")
     page.evaluate("() => Stage.cine && Stage.cine.reset()")
     return browser, page

@@ -687,6 +687,12 @@
          "description": "[{title, image, label}] max 2"
         },
         "subscribe": {},
+        "channel": {
+         "description": "channel name under the subscribe slot (default: the brand — Mazda Media)"
+        },
+        "avatar": {
+         "description": "subscribe-slot avatar (default: the brand logo)"
+        },
         "image": {}
        }
       }
@@ -1861,12 +1867,25 @@
          "maximum": 360,
          "description": "circle radius px"
         },
+        "ring_aspect": {
+         "type": [
+          "number",
+          "string"
+         ],
+         "minimum": 0.5,
+         "maximum": 6,
+         "description": "ring width ÷ height (≈3–4 hugs one line of text on a document; default circle 1.18, box 1.5)"
+        },
         "shape": {
          "enum": [
           "circle",
           "box"
          ],
          "description": "circle | box"
+        },
+        "ring": {
+         "type": "boolean",
+         "description": "draw the ring + arrow (false = plain push-in; required for any picture that is not a real, logged document/photo)"
         },
         "label": {
          "description": "callout text next to the arrow"

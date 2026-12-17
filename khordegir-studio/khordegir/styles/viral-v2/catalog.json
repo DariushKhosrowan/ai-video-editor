@@ -836,6 +836,11 @@
     "source": {
      "type": "string",
      "required": false
+    },
+    "image": {
+     "type": "string",
+     "required": false,
+     "help": "backdrop photo (dimmed ≤ 0.55; default: the chapter picture)"
     }
    },
    "example": {
@@ -2797,7 +2802,7 @@
     "photo_callout",
     "zoom-to-detail"
    ],
-   "description": "Full photo or document, then on the narration word the camera pushes into a detail; a hand-drawn circle (or box) draws around it, an arrow + label points at it, the rest darkens. focus: auto finds the subject in the picture; a typed focus that circles an empty area is moved to the subject or the ring is dropped (push-in only).",
+   "description": "Full photo or document, then on the narration word the camera pushes into a detail; a hand-drawn circle (or box) draws around it, an arrow + label points at it, the rest darkens. focus: auto finds the subject in the picture; a typed focus that circles an empty area is moved to the subject or the ring is dropped (push-in only). Circles only on REAL evidence (PRINCIPLES #22): the image must be a real document / article / photo logged in img/LICENSES.md (not AI), the ring sits on the actual words or thing named, and the beat carries `source:`.",
    "params": {
     "image": {
      "type": "string",
@@ -2832,6 +2837,13 @@
      "max": 360,
      "help": "circle radius px"
     },
+    "ring_aspect": {
+     "type": "number",
+     "required": false,
+     "min": 0.5,
+     "max": 6,
+     "help": "ring width ÷ height (≈3–4 hugs one line of text on a document; default circle 1.18, box 1.5)"
+    },
     "shape": {
      "type": "string",
      "required": false,
@@ -2841,6 +2853,12 @@
       "box"
      ],
      "help": "circle | box"
+    },
+    "ring": {
+     "type": "boolean",
+     "required": false,
+     "default": true,
+     "help": "draw the ring + arrow (false = plain push-in; required for any picture that is not a real, logged document/photo)"
     },
     "label": {
      "type": "string",
@@ -3121,6 +3139,17 @@
      "type": "string",
      "required": false,
      "default": "SUBSCRIBE"
+    },
+    "channel": {
+     "type": "string",
+     "required": false,
+     "max_len": 30,
+     "help": "channel name under the subscribe slot (default: the brand — Mazda Media)"
+    },
+    "avatar": {
+     "type": "string",
+     "required": false,
+     "help": "subscribe-slot avatar (default: the brand logo)"
     },
     "image": {
      "type": "string",
@@ -4169,7 +4198,7 @@
    "example": {
     "eyebrow": "THE CORE IDEA",
     "quote": "A personal boundary tells people what *you* won't do. A principled refusal can make people question what *they're* doing.",
-    "author": "English Convey",
+    "author": "Mazda Media",
     "role": "The thesis of this video",
     "tone": "accent",
     "layout": "SCAM"
@@ -4355,7 +4384,7 @@
     "vote_board",
     "roll_call"
    ],
-   "description": "A legislature's vote board: YES and NO counters roll up side by side, a split bar fills to the real share (optional `needed` threshold, e.g. 0.667 for a two-thirds veto override), the margin chip lands, then a result stamp slams on `result_at`. Use for any real vote: a bill, an override, a referendum.",
+   "description": "A legislature's vote board: YES and NO counters roll up side by side, a split bar fills to the real share (optional `needed` threshold, e.g. 0.667 for a two-thirds veto override), the margin chip lands, then a result stamp slams on `result_at`. Use for any real vote: a bill, an override, a referendum. Always say WHO voted on screen: `body` (chamber banner, never hidden by clean-screen) + `unit` (e.g. lawmakers), so a legislature's vote never reads like a public poll.",
    "params": {
     "yeas": {
      "type": "number",
@@ -4379,11 +4408,29 @@
      "max_len": 14,
      "help": "NO label (default NO)"
     },
+    "unit": {
+     "type": "string",
+     "required": false,
+     "max_len": 14,
+     "help": "who the numbers count (e.g. lawmakers → '213 / lawmakers YES')"
+    },
+    "body": {
+     "type": "string",
+     "required": false,
+     "max_len": 48,
+     "help": "who voted — chamber banner (e.g. US HOUSE OF REPRESENTATIVES · DEC 10, 2026); always say who voted"
+    },
     "title": {
      "type": "string",
      "required": false,
      "max_len": 60,
      "help": "title (what was voted on)"
+    },
+    "subtitle": {
+     "type": "string",
+     "required": false,
+     "max_len": 70,
+     "help": "subtitle (the question put to them, e.g. Lawmakers vote: …?)"
     },
     "eyebrow": {
      "type": "string",
@@ -4422,7 +4469,7 @@
     "count_at": {
      "type": "string",
      "required": false,
-     "help": "word of say that starts the count"
+     "help": "word of say that starts the count (the count always starts within 0.3 s of the beat; a number is a WORD of say, seconds only as '1.5s')"
     },
     "result_at": {
      "type": "string",
@@ -4441,13 +4488,15 @@
    },
    "example": {
     "template": "vote_tally",
-    "say": "213 to 208. The House passed it by just five votes.",
-    "eyebrow": "US House · Dec 10, 2026",
-    "title": "Bring US forces *home* from the Iran war",
+    "say": "213 to 208. On December 10, members of the US House voted",
+    "body": "US House of Representatives · Dec 10, 2026",
+    "subtitle": "Lawmakers vote: bring US forces *home* from the Iran war?",
     "yeas": 213,
     "nays": 208,
+    "unit": "lawmakers",
     "result": "PASSED",
-    "result_at": "passed",
+    "result_at": "voted",
+    "count_at": "213",
     "source": "Clerk of the House, Roll Call 354"
    }
   },
@@ -4676,12 +4725,12 @@
      "type": "string",
      "required": false,
      "max_len": 30,
-     "help": "channel name"
+     "help": "channel name (default: the brand — Mazda Media)"
     },
     "handle": {
      "type": "string",
      "required": false,
-     "help": "@handle"
+     "help": "@handle (optional; default: the brand's, none confirmed yet for Mazda Media)"
     },
     "button": {
      "type": "string",
@@ -4708,15 +4757,22 @@
     "avatar": {
      "type": "string",
      "required": false,
-     "help": "channel avatar image (default: initials)"
+     "help": "channel avatar image (default: the brand logo, else initials)"
+    },
+    "dim": {
+     "type": "number",
+     "required": false,
+     "default": 0.55,
+     "min": 0,
+     "max": 0.55,
+     "help": "backdrop dim (0–1, capped at 0.55)"
     }
    },
    "example": {
     "template": "subscribe_nudge",
     "say": "If you're enjoying this, subscribe. It really helps a small channel.",
     "text": "If you're enjoying this, *subscribe*. It helps a small channel.",
-    "channel": "English Convey",
-    "handle": "@EnglishConvey",
+    "channel": "Mazda Media",
     "at": "subscribe"
    }
   },
