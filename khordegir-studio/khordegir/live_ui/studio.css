@@ -277,3 +277,9 @@ body.visuals-off #timer, body.visuals-off #recTime { font-size: 22px; font-weigh
 body.visuals-off #meter { width: 260px; height: 14px; }
 .battery-offer { display: flex; gap: 10px; align-items: center; padding: 8px 14px; font-size: 14px; background: #2a2410; color: #f5e6b8; border-bottom: 1px solid #4a3f18; }
 .battery-offer[hidden] { display: none; }
+
+/* Read aloud (practice): spoken word highlighted, button lit while reading */
+#controls .ctl.read.on{background:var(--acc,#ffcc4d);color:#111}
+#now .rw{border-radius:.18em;transition:background-color .08s}
+#now .rw.spk{background:rgba(255,204,77,.38);box-shadow:0 0 0 .08em rgba(255,204,77,.38)}
+body.reading #now .rw.done{opacity:.72}

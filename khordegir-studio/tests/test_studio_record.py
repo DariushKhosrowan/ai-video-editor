@@ -692,3 +692,56 @@ def test_visuals_off_mode_wiring():
     for el in ("mVisualsOff", "batteryOffer", "bBatteryOn", "bBatteryNo", "visualsOffNote"):
         assert f'id="{el}"' in html, el
     assert "body.visuals-off #stageArea" in css
+
+
+def test_read_aloud_presents_the_deck_with_the_computers_voice():
+    """🔊 Read (S): each beat's script is spoken (sentences and (pause) as separate utterances, the spoken word lit),
+    then the reader steps to the next slide like a presenter; it stops at the end, on S/Esc, and never records."""
+    import shutil
+    import subprocess
+    if not shutil.which("node"):
+        pytest.skip("node not installed")
+    js = (LIVE_UI / "studio.js").read_text(encoding="utf-8")
+    html = (LIVE_UI / "studio.html").read_text(encoding="utf-8")
+    assert 'id="bReadAloud"' in html and 'data-act="readAloud"' in html and 'id="pReadVoice"' in html
+    assert "if (reader) readStop(); // the computer's voice must never reach the take" in js
+    start = js.index("  // ---------------------------------------------------------------- Read aloud")
+    end = js.index("  function toggleRecord() {")
+    engine = js[start:end]
+    harness = r"""
+const els = {};
+const el = (id) => els[id] || (els[id] = { id, innerHTML: "", textContent: "", scrollTop: 0, classList: { add() {}, remove() {}, toggle() {} },
+  querySelectorAll: (q) => (id === "now" ? spansOf(els.now.innerHTML) : []), querySelector: (q) => findSpan(q) });
+let spanObjs = [];
+function spansOf(h) { const out = []; h.replace(/data-c="(\d+)" data-i="(\d+)"/g, (_, c, i) => { out.push({ c: +c, i: +i, classList: { toggle() {}, add() {}, remove() {} }, scrollIntoView() {} }); }); spanObjs = out; return out; }
+function findSpan(q) { const m = /data-c="(\d+)"\]\[data-i="(\d+)"/.exec(q); return m ? spanObjs.find((s) => s.c === +m[1] && s.i === +m[2]) : null; }
+const $ = el;
+const document = { body: { classList: { add() {}, remove() {} } } };
+const spoken = [];
+const window = { studio: {}, speechSynthesis: {
+  getVoices: () => [{ name: "Microsoft Aria Online (Natural) - English (United States)", lang: "en-US" }, { name: "Google UK English Male", lang: "en-GB" }, { name: "Microsoft Dilara Online (Natural)", lang: "fa-IR" }],
+  cancel() {}, speak(u) { spoken.push({ text: u.text, voice: u.voice && u.voice.name, rate: u.rate }); setTimeout(() => { u.onstart && u.onstart(); u.onboundary && u.onboundary({ name: "word", charIndex: u.text.length - 1 }); u.onend && u.onend(); }, 1); } } };
+function SpeechSynthesisUtterance(t) { this.text = t; }
+const esc = (t) => String(t);
+const fmtSay = (t) => String(t);
+let rec = null, status = [];
+const setStatus = (m) => status.push(m);
+let prefs = { readVoice: "", readRate: 0.85, readGap: 0, readStop: false };
+const meta = { dir: "ltr" };
+const beats = [{ say: "Three friends. One phone, raised to film." }, { say: "" }, { say: "Watch what happens to the room. (pause) Silence." }];
+let state = { beat: 1, total: 3 };
+let reader = null;
+const live = { go(a) { setTimeout(() => { state = { beat: state.beat + 1, total: 3 }; if (reader && state.beat !== reader.beat) { reader.beat = state.beat; reader.timer = setTimeout(readBeat, 1); } }, 1); } };
+""" + engine + r"""
+readStart(false);
+setTimeout(() => {
+  console.log(JSON.stringify({ spoken, status, reading: !!reader, beat: state.beat, chunks: readChunks(beats[2].say).map((c) => [c.text.trim(), c.gap]) }));
+}, 3200);
+"""
+    r = subprocess.run(["node", "-e", harness], capture_output=True, text=True, timeout=30)
+    assert r.returncode == 0, r.stderr
+    out = json.loads(r.stdout.strip().splitlines()[-1])
+    assert [s["text"] for s in out["spoken"]] == ["Three friends.", "One phone, raised to film.", "Watch what happens to the room.", "Silence."]
+    assert all(s["voice"].startswith("Microsoft Aria Online") and s["rate"] == 0.85 for s in out["spoken"])  # best English voice
+    assert out["beat"] == 3 and out["reading"] is False and "Read to the end" in out["status"][-1]
+    assert ["Silence.", 650] in out["chunks"]  # (pause) is a real silence

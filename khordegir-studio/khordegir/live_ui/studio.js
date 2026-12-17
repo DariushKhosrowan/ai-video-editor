@@ -40,6 +40,7 @@
     countdown: 3, mbps: 0, prefix: "take", folder: "", sfx: false, flags: true,
     keepLive: true, autoFlag: false, retakeCountdown: 2, preroll: 0, levelWarn: true,
     quality: "1080p30", encoder: "auto", direct: true, perfWarn: true, perfV: 1, labels: false, visualsOff: false, batteryOffer: true,
+    readVoice: "", readRate: 0.9, readGap: 0.6, readStop: false,
     logo: true, logoFile: "", logoOpacity: 0.35, logoSize: 12, logoMargin: 2.5, logoPos: "br",
     voice: false, voicePreset: "podcast", voiceStrength: "auto", voiceLufs: -16,
     voiceTruePeak: -1, voiceDenoise: "auto", voiceAiMix: "auto", voiceDereverb: "auto", voiceHighpass: "auto", voiceWarmth: 0, voicePresence: 0,
@@ -53,6 +54,7 @@
   const LS = "khordegir_studio_prefs";
   let prefs = load();
   let beats = [], meta = {}, state = null, live = null, skew = 0, startedAt = Date.now() / 1000;
+  let reader = null; // Read aloud (practice): { beat, token, timer, once } while the computer is reading
   window.studio = { ready: false, beat: 0, rec: null, prefs: () => prefs, lastTake: null, errors: [], session: null };
   // Desktop app (desktop/ — Electron): the stage is recorded by a native NVENC recorder instead of the share picker +
   // canvas + MediaRecorder. Same takes, same beat sidecar, same flags; only the capture path changes.
@@ -199,7 +201,7 @@
     const nb = beats[s.beat];
     $("beatNo").textContent = `${s.beat} / ${s.total}`;
     $("chapter").textContent = [b.chapter, b.note ? `📝 ${b.note}` : ""].filter(Boolean).join("  ·  "); // note = writer-only, never on video
-    $("now").innerHTML = fmtSay(b.say);
+    if (!(reader && reader.beat === s.beat)) $("now").innerHTML = fmtSay(b.say);
     $("next").textContent = nb ? firstLine(nb.say) || "(visual beat)" : "— end —";
     document.body.classList.toggle("is-blank", !!s.blank);
     $("read").scrollTop = 0;
@@ -212,6 +214,8 @@
     }
     if (fireCue === "flag") addFlag(); else if (fireCue === "retake") retakeBeat(); // from the phone prompter / another window
     markBeatList();
+    // reading aloud: a new slide (by the reader, a key, the phone) is read from its start once its entrance has begun
+    if (reader && s.beat !== reader.beat) { clearTimeout(reader.timer); window.speechSynthesis.cancel(); reader.beat = s.beat; reader.timer = setTimeout(readBeat, 250); }
   }
   setInterval(() => {
     const t = Math.max(0, Math.floor(Date.now() / 1000 - skew - startedAt));
@@ -386,6 +390,7 @@
   function extFor(m) { return /mp4/.test(m || "") ? "mp4" : "webm"; }
   async function startRecording() {
     if (rec || window.studio.countingDown) return;
+    if (reader) readStop(); // the computer's voice must never reach the take
     const src = recSource();
     const from = resumeFlag(); // null = a fresh session
     if (!prefs.flags && session) { session.closed = true; saveSession(); session = null; window.studio.session = null; } // flags off: plain separate takes
@@ -856,6 +861,102 @@
     if (!rec) $("recLabel").textContent = cur ? `Record from ⚑${flagNo(cur)}` : "Record";
     $("bRecord").title = cur ? `Record (R) — continues from flag ${flagNo(cur)}, replacing everything after it` : "Record (R)";
   }
+  // ---------------------------------------------------------------- Read aloud (practice the pronunciation)
+  // The computer presents the deck: it reads each beat's script with the browser's own voices (Web Speech), the spoken
+  // word lit on the prompter, then steps to the next slide like a presenter. Sentences and (pause) are separate
+  // utterances (Chrome cuts long ones off, and a pause is a real silence). Never while recording.
+  function readChunks(say) {
+    const chunks = [{ text: "", spans: [], gap: 0 }];
+    let html = "";
+    const cur = () => chunks[chunks.length - 1];
+    String(say || "").split(/(\s+|\(pause\))/i).forEach((tok) => {
+      if (!tok) return;
+      if (/^\(pause\)$/i.test(tok)) { html += '<span class="pause">⏸ pause</span>'; if (cur().text.trim()) chunks.push({ text: "", spans: [], gap: 650 }); else cur().gap = 650; return; }
+      if (/^\s+$/.test(tok)) { html += esc(tok); if (cur().text && !cur().text.endsWith(" ")) cur().text += " "; return; }
+      const c = chunks.length - 1, i = cur().spans.length;
+      cur().spans.push(cur().text.length); cur().text += tok;
+      html += `<span class="rw" data-c="${c}" data-i="${i}">${esc(tok)}</span>`;
+      if (/[.!?؟…]["'”’»)]*$/.test(tok)) chunks.push({ text: "", spans: [], gap: 120 }); // sentence end
+    });
+    chunks.html = html;
+    return chunks;
+  }
+  const allVoices = () => (window.speechSynthesis ? window.speechSynthesis.getVoices() : []);
+  function pickVoice(name) {
+    const vs = allVoices(); if (!vs.length) return null;
+    const want = name != null ? name : prefs.readVoice;
+    if (want) { const v = vs.find((x) => x.name === want); if (v) return v; }
+    const lang = meta.dir === "rtl" ? /^fa/i : /^en/i;
+    const score = (v) => (/natural|online|neural/i.test(v.name) ? 4 : 0) + (/google/i.test(v.name) ? 2 : 0) + (/^en-US/i.test(v.lang) ? 1 : 0);
+    return vs.filter((v) => lang.test(v.lang)).sort((a, b) => score(b) - score(a))[0] || vs.find((v) => v.default) || vs[0];
+  }
+  function fillReadVoices() {
+    const sel = $("pReadVoice"), vs = allVoices(), auto = pickVoice("");
+    sel.innerHTML = `<option value="">Best for this project${auto ? ` (${esc(auto.name)})` : ""}</option>` + vs
+      .slice().sort((a, b) => a.lang.localeCompare(b.lang) || a.name.localeCompare(b.name))
+      .map((v) => `<option value="${esc(v.name).replace(/"/g, "&quot;")}">${esc(v.name)} — ${esc(v.lang)}</option>`).join("");
+    sel.value = vs.some((v) => v.name === prefs.readVoice) ? prefs.readVoice : "";
+  }
+  function readStart(once) {
+    if (!window.speechSynthesis || typeof SpeechSynthesisUtterance !== "function") { setStatus("This browser can't read aloud — open the Studio in Chrome or Edge", true); return; }
+    if (rec || window.studio.countingDown) { setStatus("Stop the recording first — the computer's voice would be recorded", true); return; }
+    if (!state) return;
+    readStop();
+    reader = { once: !!once, beat: state.beat, token: null, timer: 0 };
+    document.body.classList.add("reading"); $("bReadAloud").classList.add("on"); $("bReadAloud").textContent = "■ Stop";
+    setStatus(once ? "Reading this slide…" : "Reading aloud — S or Esc stops, → / ← jump and read from there");
+    readBeat();
+  }
+  function readStop(msg) {
+    if (!reader) return;
+    clearTimeout(reader.timer); reader.token = null; reader = null;
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    document.body.classList.remove("reading"); $("bReadAloud").classList.remove("on"); $("bReadAloud").textContent = "🔊 Read";
+    const b = state && beats[state.beat - 1]; if (b) $("now").innerHTML = fmtSay(b.say);
+    if (msg) setStatus(msg);
+  }
+  function readBeat() {
+    const r = reader; if (!r || !state) return;
+    const n = state.beat, b = beats[n - 1]; if (!b) { readStop(); return; }
+    r.beat = n; clearTimeout(r.timer);
+    const synth = window.speechSynthesis; synth.cancel();
+    const chunks = readChunks(b.say), token = r.token = {};
+    $("now").innerHTML = chunks.html || fmtSay(b.say); $("read").scrollTop = 0;
+    const spans = [...$("now").querySelectorAll(".rw")], voice = pickVoice();
+    const lit = (c, k) => {
+      const el = $("now").querySelector(`.rw[data-c="${c}"][data-i="${k}"]`), at = spans.indexOf(el);
+      spans.forEach((sp, j) => { sp.classList.toggle("spk", j === at); sp.classList.toggle("done", j < at); });
+      if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest" });
+    };
+    let ci = 0;
+    const done = () => {
+      spans.forEach((sp) => { sp.classList.remove("spk"); sp.classList.add("done"); });
+      if (r.once || prefs.readStop) { readStop(r.once ? "Read — Shift+S again, or R to record it" : "Slide read — S reads on from the next slide"); if (!r.once && live && n < state.total) live.go("next"); return; }
+      if (n >= state.total) { readStop("Read to the end — R records when you're ready"); return; }
+      r.timer = setTimeout(() => { if (reader === r && r.token === token && live) live.go("next"); }, Math.max(0, +prefs.readGap || 0) * 1000);
+    };
+    const speakNext = () => {
+      if (reader !== r || r.token !== token) return;
+      while (ci < chunks.length && !chunks[ci].text.trim()) ci += 1;
+      if (ci >= chunks.length) { done(); return; }
+      const c = ci, ch = chunks[ci]; ci += 1;
+      const u = new SpeechSynthesisUtterance(ch.text.trim());
+      if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = meta.dir === "rtl" ? "fa-IR" : "en-US";
+      u.rate = Math.max(0.5, Math.min(1.3, +prefs.readRate || 0.9));
+      u.onstart = () => { if (r.token === token) lit(c, 0); };
+      u.onboundary = (ev) => {
+        if (r.token !== token || (ev.name && ev.name !== "word")) return;
+        let k = 0; while (k + 1 < ch.spans.length && ch.spans[k + 1] <= ev.charIndex) k += 1;
+        lit(c, k);
+      };
+      u.onend = () => { if (r.token !== token) return; const nx = chunks.slice(ci).find((x) => x.text.trim()); r.timer = setTimeout(speakNext, nx ? nx.gap : 0); };
+      u.onerror = (ev) => { if (r.token !== token || ev.error === "interrupted" || ev.error === "canceled") return; readStop(`Read aloud stopped: ${ev.error || "the voice failed"} — pick another voice in Preferences → Prompter`); };
+      synth.speak(u);
+    };
+    if (!chunks.some((x) => x.text.trim())) { r.timer = setTimeout(done, 1200); return; } // a visual beat: a short look, then on
+    speakNext();
+  }
+
   function toggleRecord() {
     if (window.studio.countingDown) { window.studio.cancelCountdown = true; if (window.studio.stopPreroll) window.studio.stopPreroll(); return; }
     if (rec) stopRecording(); else startRecording();
@@ -878,6 +979,7 @@
   function setStatus(t, bad) { $("status").textContent = t; $("status").title = t; $("status").style.color = bad === "warn" ? "#ffb74d" : bad ? "#ff8a80" : ""; if (bad === true) window.studio.errors.push(t); }
   function openPrefs(tab) {
     const p = prefs;
+    fillReadVoices(); $("pReadRate").value = p.readRate; $("pReadRateVal").textContent = `${(+p.readRate).toFixed(2)}×`; $("pReadGap").value = p.readGap; $("pReadStop").checked = !!p.readStop;
     $("pFs").value = p.fs; $("pMirror").checked = p.mirror; $("pNextLine").checked = p.nextLine; $("pThumb").checked = p.thumb; $("pLayout").value = p.layout; $("pSplit").value = p.split;
     $("pFont").value = p.font; $("pLh").value = p.lh; $("pFg").value = p.fg; $("pBg").value = p.bg; $("pAcc").value = p.acc;
     $("kNext").value = p.keys.next; $("kPrev").value = p.keys.prev; $("kBlank").value = p.keys.blank; $("kRecord").value = p.keys.record; $("kPause").value = p.keys.pause; $("kFlag").value = p.keys.flag; $("kFlagPrev").value = p.keys.flagPrev; $("kFlagNext").value = p.keys.flagNext; $("pFlags").checked = !!p.flags; $("kRetake").value = p.keys.retake; $("kTimeline").value = p.keys.timeline || "t, T";
@@ -1071,6 +1173,7 @@
     ev.preventDefault();
     const n = (id, d) => (Number.isFinite(parseFloat($(id).value)) ? parseFloat($(id).value) : d);
     Object.assign(prefs, {
+      readVoice: $("pReadVoice").value, readRate: Math.max(0.5, Math.min(1.3, n("pReadRate", 0.9))), readGap: Math.max(0, Math.min(5, n("pReadGap", 0.6))), readStop: $("pReadStop").checked,
       fs: n("pFs", 52), mirror: $("pMirror").checked, nextLine: $("pNextLine").checked, thumb: $("pThumb").checked, layout: $("pLayout").value, split: n("pSplit", 38),
       font: $("pFont").value, lh: n("pLh", 1.32), fg: $("pFg").value, bg: $("pBg").value, acc: $("pAcc").value,
       keys: { next: $("kNext").value, prev: $("kPrev").value, blank: $("kBlank").value, record: $("kRecord").value || "r, R", pause: $("kPause").value || "k, K, Pause", flag: $("kFlag").value || "a, A", flagPrev: $("kFlagPrev").value || "[", flagNext: $("kFlagNext").value || "]", retake: $("kRetake").value || "x, X", timeline: $("kTimeline").value || "t, T" },
@@ -1121,7 +1224,7 @@
       ["T", "Timeline: scrub the session, see the waveform and beats, place or drag flags precisely, Record from here"],
       ["X", "Retake this beat: stop and record again from the moment the current beat came on screen"],
       ["M", "Mirror prompter"], ["+ / −", "Prompter text size"], ["T", "Next-beat thumbnail"], ["F", "Stage only (record view) ↔ your layout"],
-      ["L", "Beat list / jump"], ["Ctrl + ,", "Preferences"], ["?", "This help"], ["Esc", "Close menu / dialog"],
+      ["L", "Beat list / jump"], ["S", "Read aloud: the computer presents the slides, reading each script with the word highlighted (S or Esc stops)"], ["Shift + S", "Read this slide again"], ["Ctrl + ,", "Preferences"], ["?", "This help"], ["Esc", "Close menu / dialog"],
       ["Click the prompter text", "Right half = next, left half = back (phone friendly)"], ["Click the timer", "Reset timer"],
     ];
     $("helpBody").innerHTML = '<div class="help-grid">' + rows.map(([k, v]) => `<div>${k.split(" ").map((x) => (/^(or|then|half|the|prompter|text|timer|Click|\(or|G\))$/.test(x) ? x : `<kbd>${esc(x)}</kbd>`)).join(" ")}</div><div>${esc(v)}</div>`).join("") + "</div>" +
@@ -1681,6 +1784,7 @@
   document.addEventListener("click", (ev) => { if (!ev.target.closest(".drop")) closeMenus(); });
   const ACT = {
     openProject, newFromPackage: () => $("dlgNew").showModal(), prefs: (b) => openPrefs(b && b.dataset.tab), copyPrompt, checkImages,
+    readAloud: () => (reader ? readStop("Stopped reading") : readStart(false)), readOnce: () => readStart(true),
     tool: (b) => runTool(b.dataset.tool), beats: beatsDlg, go: (b) => live && live.go(b.dataset.go), record: toggleRecord,
     pause: () => rec && rec.togglePause(), flag: addFlag, newSession, flagPrev: () => pickFlag(-1), flagNext: () => pickFlag(1), deleteLastFlag, retakeBeat, timeline: () => openTimeline(), releaseDevices: () => (rec ? setStatus("Stop the recording first", true) : releaseDevices(false)),
     toggleFlags: () => { prefs.flags = !prefs.flags; save(); setStatus(prefs.flags ? "Flags on — A marks a good point, R continues from it" : "Flags off — every Record is a fresh, separate take"); },
@@ -1736,6 +1840,16 @@
     pickedFlag = pickedFlag === chip.dataset.id ? null : chip.dataset.id; renderFlags();
     const f = resumeFlag(); if (f) setStatus(`Next Record continues from ⚑${flagNo(f)} (${mmss(Math.floor(flagAbs(f)))} · beat ${f.beat})`);
   });
+  $("bReadAloud").onclick = () => (reader ? readStop("Stopped reading") : readStart(false));
+  $("pReadRate").addEventListener("input", () => { $("pReadRateVal").textContent = `${(+$("pReadRate").value).toFixed(2)}×`; });
+  $("bReadTest").onclick = () => {
+    if (!window.speechSynthesis) return;
+    const b = beats[(state ? state.beat : 1) - 1], v = pickVoice($("pReadVoice").value);
+    const u = new SpeechSynthesisUtterance(readChunks(b && b.say).map((c) => c.text).join(" ").slice(0, 220) || "This is how your slides will sound.");
+    if (v) { u.voice = v; u.lang = v.lang; } u.rate = +$("pReadRate").value || 0.9;
+    window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
+  };
+  if (window.speechSynthesis) window.speechSynthesis.addEventListener("voiceschanged", () => { if ($("dlgPrefs") && $("dlgPrefs").open) fillReadVoices(); });
   $("bNext").onclick = (ev) => live && live.go("next", undefined, ev.timeStamp);
   $("bPrev").onclick = (ev) => live && live.go("prev", undefined, ev.timeStamp);
   $("timer").onclick = () => live && live.go("reset_timer");
@@ -1744,7 +1858,7 @@
 
   let lastLayout = null;
   window.addEventListener("keydown", (ev) => {
-    if (ev.key === "Escape") { closeMenus(); return; }
+    if (ev.key === "Escape") { closeMenus(); if (reader) readStop("Stopped reading"); return; }
     const tag = (ev.target && ev.target.tagName) || "";
     const typing = (tag === "INPUT" && !/^(checkbox|radio|button)$/i.test(ev.target.type || "")) || tag === "TEXTAREA" || tag === "SELECT";
     if (typing || document.querySelector("dialog[open]")) return; // a ticked menu checkbox must not swallow R / A / X
@@ -1766,6 +1880,7 @@
     else if (ev.key === "t" || ev.key === "T") { prefs.thumb = !prefs.thumb; save(); }
     else if (ev.key === "f" || ev.key === "F") { if (prefs.layout === "stage") { prefs.layout = lastLayout && lastLayout !== "stage" ? lastLayout : "side"; } else { lastLayout = prefs.layout; prefs.layout = "stage"; } save(false); }
     else if (ev.key === "l" || ev.key === "L") beatsDlg();
+    else if (ev.key === "s" || ev.key === "S") { if (!ev.repeat) { if (ev.shiftKey) readStart(true); else if (reader) readStop("Stopped reading"); else readStart(false); } }
     else if (ev.key === "?") help();
     else hit = false;
     if (hit) ev.preventDefault(); // stops live-sync from also acting on a re-bound key
