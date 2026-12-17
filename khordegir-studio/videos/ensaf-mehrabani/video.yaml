@@ -9,7 +9,7 @@
 # داده‌ی هفتگی اسلاید ۱۲ واقعی است (Gneezy & Rustichini 2000، جدول ۱). متن say از script-v3-natural.md اصلاح‌شده.
 # ─────────────────────────────────────────────────────────────────────────────
 title: انصاف و مهربانی
-theme: khordegir-dark
+theme: mazda-media-fa   # Mazda Media brand (Persian, RTL); was khordegir-dark
 # پوشه‌هایی که عکس‌ها در آن‌ها جست‌وجو می‌شوند (به ترتیب)
 images:
   - img

@@ -1,10 +1,10 @@
-# English Convey · Can Congress Stop Trump's War? — SOURCE OF TRUTH (edit this file). Style kit: viral-v2 · theme english-convey.
+# Mazda Media · Can Congress Stop Trump's War? — SOURCE OF TRUTH (edit this file). Style kit: viral-v2 · theme mazda-media.
 # 86 beats · ~8:31 at 150 wpm. History of Congress vs the president, framed by the Dec 2026 Iran war-powers vote.
 # Visual density (PRINCIPLES #20): own picture per beat, fast-cut opening. Real public-domain / CC photos first (img/LICENSES.md); AI only for symbolic beats.
 # say = teleprompter text. Check: python3 -m khordegir lint .   Review: python3 -m khordegir stills .   Record: python3 -m khordegir live .
 title: Can Congress Stop Trump's War?
 style: viral-v2
-theme: english-convey
+theme: mazda-media
 presenter: hidden
 chapters:
 - title: THE VOTE
@@ -32,7 +32,7 @@ chapters:
   short: January 2027
   image: b081-jan3.jpg
 podcast:
-  show: English Convey
+  show: Mazda Media
   host: Dariush Khosrowan
 copy:
 - mp4
@@ -51,10 +51,10 @@ youtube:
     text: WHO DECIDES WAR?
     concept: 'Real public-domain photos: the US Capitol on the left, the White House on the right, a glowing crack between them; big white text
       WHO DECIDES WAR? (1280×720).'
-  hook_15s: 213 to 208. Five votes. On December 10, the US House told the president to bring American forces home from the war with Iran. The
-    White House's answer? It won't treat it as law.
-  description: '213 to 208. The House told the president to bring US forces home from the Iran war, and the White House says it won''t treat it
-    as law. So who really decides when America goes to war?
+  hook_15s: 213 to 208. On December 10, members of the US House voted to tell the president to bring American forces home from the war with
+    Iran. The White House's answer? It won't treat it as law.
+  description: '213 to 208. Members of the US House voted to tell the president to bring US forces home from the Iran war, and the White House
+    says it won''t treat it as law. So who really decides when America goes to war?
 
 
     From the 1787 Great Compromise and the first Congress in 1789, through the caning of Charles Sumner, the Civil War and the first presidential
@@ -155,7 +155,7 @@ youtube:
   - gulf of tonkin
   - great compromise
   - history explained
-  - english convey
+  - mazda media
   political: true
   news_date: '2026-12-10'
   pinned_comment: 'Who do you think should decide when America goes to war: Congress, or the president?'
@@ -204,12 +204,14 @@ slides:
 - template: vote_tally
   act: 1
   chapter_title: THE VOTE
-  say: 213 to 208. Five votes.
+  say: 213 to 208. On December 10, members of the US House voted
   yeas: 213
   nays: 208
-  title: Bring US forces *home* from the Iran war
+  body: US HOUSE OF REPRESENTATIVES · DEC 10, 2026
+  subtitle: 'Lawmakers vote: bring US forces *home* from the Iran war?'
+  unit: lawmakers
   result: PASSED
-  result_at: Five
+  result_at: voted
   count_at: '213'
   image: b001-vote-board.jpg
   retention: hook-consequence
@@ -217,7 +219,7 @@ slides:
 - template: viral_podcast
   act: 1
   chapter_title: THE VOTE
-  say: On December 10, the US House told the president
+  say: to tell the president
   photo: b002-capitol-night.jpg
   text: Dec 10 · the *House* votes
   shot:
@@ -269,17 +271,17 @@ slides:
   chapter_title: THE VOTE
   say: But the Constitution gives Congress the power to declare war.
   image: b006-constitution-article-1-sec-8.jpg
-  focus:
-    x: 24
-    y: 55
+  focus: {x: 24.2, y: 47.6}
   focus_lock: true
   zoom: 1.8
-  radius: 200
-  shape: box
+  radius: 62
+  ring_aspect: 4.4
+  shape: circle
+  at: declare
   label: '"To declare *War*"'
   label_side: right
   cine_transition: zoom
-  source: US Constitution, Article I, Section 8
+  source: US Constitution, Article I, Section 8 (engrossed copy, National Archives)
 - template: montage
   act: 1
   chapter_title: THE VOTE
@@ -307,6 +309,7 @@ slides:
   title: Who decides *war*?
   crack_at: fight
 - template: chapter_map
+  image: b019-independence-hall-night.jpg
   act: 1
   chapter_title: THE VOTE
   say: First, how Congress was built, and the fights that nearly broke it.
@@ -378,7 +381,7 @@ slides:
   author: Rep. Thomas Massie
   role: Republican, Kentucky
   year: '2026'
-  image: b015-capitol-dome.jpg
+  image: b015-thomas-massie-119th-congress.jpg
   source: CBS News, 10 Dec 2026
 - template: versus_split
   act: 2
@@ -489,14 +492,14 @@ slides:
   act: 3
   chapter_title: PART 2 · BUILT TO ARGUE
   say: And in Article One, they gave Congress the power to declare war, and the power over money.
-  image: b006-constitution-article-1-sec-8.jpg
-  focus:
-    x: 24
-    y: 55
+  image: b025-declare-war-clause.jpg
+  focus: {x: 32.6, y: 44.8}
   focus_lock: true
-  zoom: 1.6
-  radius: 220
-  shape: circle
+  zoom: 1.35
+  radius: 80
+  ring_aspect: 4.4
+  shape: box
+  at: declare
   label: Article I · *Section 8*
   label_side: right
   source: US Constitution, Article I, Section 8
@@ -516,6 +519,7 @@ slides:
       y: 50
       z: 1.3
 - template: kinetic_words
+  image: b023-signing-of-the-constitution.jpg
   act: 3
   chapter_title: PART 2 · BUILT TO ARGUE
   say: One holds the sword. The other decides when to draw it.
@@ -611,7 +615,7 @@ slides:
   chapter_title: PART 3 · THE BREAKING POINT
   say: For three years his desk sat mostly empty, a sign that compromise in Congress was failing.
   text: An empty desk. / *Compromise* was failing.
-  image: b035-gavel.jpg
+  image: b033-charles-sumner-portrait.jpg
   source: senate.gov — The Caning of Senator Charles Sumner (May 22, 1856)
 - template: viral_podcast
   act: 4
@@ -656,6 +660,7 @@ slides:
   badge: July 4, 1861
   source: senate.gov — A Dramatic Session (July 4, 1861); Act of Aug 6, 1861
 - template: kinetic_words
+  image: b037-capitol-1861-unfinished-dome.jpg
   act: 4
   chapter_title: PART 3 · THE BREAKING POINT
   say: 'And Congress did, after the fact. A pattern was born: the president moves first, Congress catches up.'
@@ -710,12 +715,12 @@ slides:
   image: b043-senate-class-photo.jpg
   source: senate.gov — Impeachment trial of Andrew Johnson, 1868
 - template: subscribe_nudge
+  dim: 0.4
   act: 4
   chapter_title: PART 3 · THE BREAKING POINT
   say: Quick pause. If you're enjoying this, subscribe. It really helps a small channel.
   text: If you're enjoying this, *subscribe*. It helps a small channel.
-  channel: English Convey
-  handle: '@EnglishConvey'
+  channel: Mazda Media
   at: subscribe
   image: b015-capitol-dome.jpg
 - template: rehook_card
@@ -737,6 +742,7 @@ slides:
   subtitle: 1812–1942
   image: b046-battle-of-lake-erie-1813.jpg
 - template: true_false
+  image: b045-constitution-page-1.jpg
   act: 5
   chapter_title: PART 4 · ELEVEN DECLARATIONS
   say: True or false? Congress has formally declared war more than fifty times. Three, two, one. False.
@@ -754,6 +760,7 @@ slides:
   image: b048-uss-maine-1898.jpg
   source: senate.gov — About Declarations of War by Congress
 - template: timeline_track
+  image: b046-battle-of-lake-erie-1813.jpg
   act: 5
   chapter_title: PART 4 · ELEVEN DECLARATIONS
   say: The War of 1812. Mexico in 1846. Spain in 1898. World War One in 1917. And World War Two, 1941.
@@ -968,7 +975,7 @@ slides:
   say: But wait. That second attack? A later government report concluded it never happened.
   sub: The second attack *never happened*
   at: wait
-  image: b059-radar.jpg
+  image: b058-uss-maddox.jpg
   source: National Archives — Tonkin Gulf Resolution (1964)
   retention: re-hook
 - template: viral_podcast
@@ -991,7 +998,7 @@ slides:
   chapter_title: PART 5 · HOW PRESIDENTS TOOK THE POWER
   say: So in 1973 it passed the War Powers Resolution. Tell Congress within 48 hours. Leave after 60 days without approval.
   title: War Powers Resolution · 1973
-  image: b064-hourglass.jpg
+  image: b064-war-powers-resolution-1973.jpg
   items:
   - text: Tell Congress within *48 hours*
     at: '48'
@@ -1065,6 +1072,7 @@ slides:
       z: 1.3
   source: history.house.gov — The War Powers Resolution (1973)
 - template: kinetic_words
+  image: b011-house-floor-joint-session.jpg
   act: 6
   chapter_title: PART 5 · HOW PRESIDENTS TOOK THE POWER
   say: And Congress has rarely enforced it.
@@ -1166,6 +1174,7 @@ slides:
       z: 1.3
   cine_tease: no lawmaker wants to be blamed
 - template: kinetic_words
+  image: b065-richard-nixon.jpg
   act: 7
   chapter_title: PART 6 · THE POWER OF THE PURSE
   say: That's the trap. And any binding law still faces a veto.
@@ -1223,10 +1232,14 @@ slides:
   act: 8
   chapter_title: PART 7 · WHAT HAPPENS NEXT
   say: The founders wrote four words, to declare war, hoping no single person would ever decide alone.
-  image: b045-constitution-page-1.jpg
-  focus: auto
-  zoom: 2.3
-  shape: box
+  image: b084-constitution-page-2.jpg
+  focus: {x: 13.3, y: 32.8}
+  focus_lock: true
+  zoom: 2.4
+  radius: 60
+  ring_aspect: 3.8
+  shape: circle
+  at: declare
   label: '"To declare *War*"'
   label_side: right
   retention: callback
@@ -1262,5 +1275,5 @@ slides:
     image: b086-end-countries-banned-christmas.jpg
     label: Also on the channel
   subscribe: SUBSCRIBE
-  image: b002-capitol-night.jpg
+  image: b018-capitol-senate-wing.jpg
   retention: comment-question

@@ -5,7 +5,7 @@
 # say = متن تله‌پرامپتر. steps = قدم‌های بیشتر روی همان اسلاید.
 # ─────────────────────────────────────────────────────────────
 title: ویدیوی جدید
-theme: khordegir-dark
+theme: mazda-media-fa        # Mazda Media brand (Persian, RTL). English video: mazda-media
 images: [img]      # عکس‌ها را در پوشه‌ی img کنار همین فایل بگذار
 # studio: ../../../slides/studio    # پوشه‌ی HarkStudio برای کپی خودکار خروجی
 copy: [mp4, png, steps, prompter]

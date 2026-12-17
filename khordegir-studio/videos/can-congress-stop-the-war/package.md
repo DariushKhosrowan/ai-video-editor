@@ -1,4 +1,4 @@
-# Can Congress Stop Trump's War? — English Convey package
+# Can Congress Stop Trump's War? — Mazda Media package
 
 > **TODO (breaking news, update before publishing):** the House override vote on H.R. 185 (Epstein Files Transparency Act II) is scheduled for Thu 17 Dec 2026, about 10:15 a.m. ET. After the vote, update ONE line: beat 68 in video.yaml (say: "Congress is voting to override as this video goes out. It needs two-thirds of both chambers.") — e.g. "The House voted to override, 3XX to XX; the Senate is next." or "The override fell short in the House." Keep it neutral. Also add the result to the description.
 > Publish news-framed videos within 24–48 h of the news (the Iran war-powers vote was 10 Dec; the veto 16 Dec).
@@ -13,15 +13,15 @@ The House voted 213–208 on 10 Dec 2026 to tell the president to bring US force
 BEST: 1 — a famous name + a live news question with a real curiosity gap. A/B test #2.
 
 ## 3. HOOK
-213 to 208. Five votes. On December 10, the US House told the president to bring American forces home from the war with Iran. The White House's answer? It won't treat it as law.
+213 to 208. On December 10, members of the US House voted to tell the president to bring American forces home from the war with Iran. The White House's answer? It won't treat it as law.
 Viewer sees: a vote board rolling to 213–208 and stamping PASSED, the Capitol at night, the House floor, the White House, then a cracked split between the Capitol and the White House.
 
 ## 4. VIDEO.YAML
-See `video.yaml` (source of truth): 86 beats, ~8:31 at 150 wpm, style viral-v2, theme english-convey.
+See `video.yaml` (source of truth): 86 beats, ~8:31 at 150 wpm, style viral-v2, theme mazda-media.
 
 ## 4b. RETENTION MAP
 ```retention
-0:00 · beat 1 · hook-consequence · 213 to 208. Five votes.
+0:00 · beat 1 · hook-consequence · 213 to 208. On December 10, members of the US House voted
 0:25 · beat 7 · open-loop · So who really decides when America goes to war?
 0:39 · beat 10 · payoff-promise · Then how presidents took over. Stay for Congress's hidden we
 1:31 · beat 19 · re-hook · But here's the twist: this fight is older than the Capitol i
@@ -48,7 +48,7 @@ See `video.yaml` (source of truth): 86 beats, ~8:31 at 150 wpm, style viral-v2, 
 - FILE: thumbnail.jpg (1280×720), composed from the two real photos.
 
 ## 7. DESCRIPTION
-213 to 208. The House told the president to bring US forces home from the Iran war, and the White House says it won't treat it as law. So who really decides when America goes to war?
+213 to 208. Members of the US House voted to tell the president to bring US forces home from the Iran war, and the White House says it won't treat it as law. So who really decides when America goes to war?
 
 From the 1787 Great Compromise and the first Congress in 1789, through the caning of Charles Sumner, the Civil War and the first presidential impeachment, to eleven declarations of war, Korea's 'police action', the Gulf of Tonkin and the 1973 War Powers Resolution, this is the 237-year fight between Congress and the president over war, and the one weapon Congress still has.
 
@@ -90,7 +90,7 @@ Photos: public-domain and Creative Commons images from Wikimedia Commons, the Li
 #history #congress #explained
 
 ## 8. TAGS
-congress, war powers, war powers resolution, trump iran war, can congress stop a war, who decides war, declaration of war, us history, constitution explained, thomas massie, ro khanna, gulf of tonkin, great compromise, history explained, english convey
+congress, war powers, war powers resolution, trump iran war, can congress stop a war, who decides war, declaration of war, us history, constitution explained, thomas massie, ro khanna, gulf of tonkin, great compromise, history explained, mazda media
 
 ## 9. PINNED COMMENT
 Who do you think should decide when America goes to war: Congress, or the president?
