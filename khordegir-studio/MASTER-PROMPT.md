@@ -69,6 +69,17 @@ Retention storytelling (the script's job — the animation kit can't fix a flat 
 - After the VIDEO.YAML block, output a short RETENTION MAP as one fenced ```retention block: one line per device, `mm:ss · beat N · device · what` (devices: hook-consequence, you-moment, payoff-promise, open-loop, re-hook, callback, last-tip-tease, payoff, comment-question, next-episode-loop, stat-payoff, silence), timestamps estimated at 150 words per minute.
 - Tag a beat with `retention: <device>` when it carries one. The studio's lint warns when the hook runs over 40 s, there is no payoff promise in the first 10 beats, a chapter ends without an open loop / question, or more than 90 s pass without a re-hook device.
 
+Publish-ready rules (learned building English Convey videos; the lint checks the measurable parts)
+1. Pictures: real public-domain / Creative Commons photos FIRST (Wikimedia Commons, Library of Congress, National Archives, DVIDS, official government portraits, museum open-access). Log every file in img/LICENSES.md (file · subject · author · licence · source URL). AI illustrations only for symbolic beats (a vote board, a clock, a vault, a scale), never a real person's likeness, never a logo; their prompts go in image-prompts.txt. Reject blurry, watermarked or low-resolution files (crop width under ~1100 px); crop to 16:9 at 1600×900, portraits for split panels at 3:4.
+2. Hook formula (first ~40 s): a NUMBER or a shock in the first 3 s (beat 1 says it or shows it: vote_tally, big_number, stat_counter or a cine_slam) → the open question (a `?`) → the stakes → a truthful promise of the best later moment (tag it `retention: payoff-promise`).
+3. Structure: a re-hook card (rehook_card, but_wait or a question) as the LAST beat of every chapter, then chapter_title; a pattern interrupt every 20–40 s; never the same template 3 beats in a row.
+4. Subscribe: exactly one mid-video nudge (subscribe_nudge, or cine_subscribe) at 40–50% of the runtime, said in the narration ("If you're enjoying this, subscribe. It helps a small channel."). Last beat: end_screen with a comment question and 2 related videos.
+5. Titles and thumbnail: 3 title options (≤ 60 characters) with a curiosity gap; a famous name or a trending news tie-in when it is relevant and true. Thumbnail text ≤ 4 words, one idea, readable on a phone.
+6. Audience and tone: a broad, general audience — plain words, short sentences (no sentence over ~30 words), and one line of context before any name, law or date. On political topics stay neutral: give each side's argument in its own words, no loaded adjectives; set `youtube.political: true` so the lint checks the narration for loaded words.
+7. Facts: every number, date and quote is sourced — put the beat's `source` field, list all URLs in `sources:` and in the description's Sources section. Verify every historical date against a primary or official source before using it.
+8. Timing: a news-framed video goes out within 24–48 h of the news (`youtube.news_date`); write any still-open result so it works either way and put a clearly marked TODO in package.md to update that one line.
+9. Shorts: 3 Shorts per video (`youtube.shorts`, 15–45 s each, a 9:16 hook caption and a title).
+
 Motion language (already built into every component — for your choices of component / transition, not to describe):
 - easing `snap`: outExpo · 0.42 s · chips, labels, instant UI
 - easing `glide`: outQuint · 0.70 s · cards, panels, camera settles
@@ -347,13 +358,15 @@ Worked example — the opening hook + first chapter of a finished Persian deck (
 ## 5. IMAGES
 One fenced block that starts with ```images — one line per UNIQUE image file used in VIDEO.YAML, exactly:
 `img/b001-cafe-table.jpg | <ready-to-paste Imagen/Gemini prompt in English>`
-Each prompt: photorealistic cinematic still, 16:9 landscape, 35mm documentary look, natural light, shallow depth
-of field, no text, no logos, no watermarks, leave negative space on the reading-start side for captions (RIGHT third for
-Persian, LEFT third for English), consistent characters across beats (describe them the same way every time), no famous faces.
+Real photos first: when a public-domain / CC photo of the real subject exists, write `REAL | <what to find> | <where: Wikimedia
+Commons, Library of Congress, National Archives, DVIDS, an official portrait>` instead of a prompt (the studio downloads it and logs
+author + licence in img/LICENSES.md). Only symbolic beats get an AI prompt: photorealistic cinematic still, 16:9 landscape,
+natural light, shallow depth of field, no text, no logos, no watermarks, negative space on the reading-start side for captions
+(RIGHT third for Persian, LEFT third for English), no famous faces and never a real person's likeness.
 
 ## 6. THUMBNAIL
-- CONCEPT: one sentence (one expressive face, visible tension, 1 idea).
-- TEXT: 2–4 words, max contrast.
+- CONCEPT: one sentence (one idea, visible tension; real photos of the subject when they exist; a famous name or trend tie-in when true).
+- TEXT: 2–4 words, max contrast (the lint warns above 4).
 - PROMPT: one fenced block ```thumbnail with one Imagen prompt (16:9, 1280×720, bold, readable on a phone, no text in
   the image — the studio adds the text).
 
@@ -371,7 +384,7 @@ A question that invites a one-line answer (reuse the video's last line).
 The last 20 s: CTA narration (already in VIDEO.YAML, last beat = end_screen) + which video to point to and why.
 
 ## 11. SHORTS
-Two or three Shorts cut from the video: `beats <from>–<to>` (15–45 s), a 9:16 hook caption and a title each.
+Three Shorts cut from the video: `beats <from>–<to>` (15–45 s), a 9:16 hook caption and a title each.
 
 ---
 

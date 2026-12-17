@@ -156,6 +156,8 @@ youtube:
   - great compromise
   - history explained
   - english convey
+  political: true
+  news_date: '2026-12-10'
   pinned_comment: 'Who do you think should decide when America goes to war: Congress, or the president?'
   shorts:
   - beats:

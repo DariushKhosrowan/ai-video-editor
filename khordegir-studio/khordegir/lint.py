@@ -485,11 +485,43 @@ def lint_video(video_dir: str | Path, pkg_root: Path | None = None) -> list[tupl
     if doc.get("style"):
         from .catalog import lint_style
         issues.extend(lint_style(doc))
+        issues.extend(license_issues(vdir, doc, slides))
     # visual density (PRINCIPLES #20): no photo on 2 beats in a row, <= 2 uses, a fast-cut opening
     from .density import density_issues
     issues.extend(density_issues([s for s in slides if isinstance(s, dict)]))
     issues.extend(fit_issues(vdir, yaml_path))
     return issues
+
+
+# ---------------------------------------------------------------- licence log (publish rules: real photos first)
+def license_issues(vdir: Path, doc: dict, slides: list) -> list[tuple[int, str, str]]:
+    """Styles whose `publish.lint.license_log` is on: every project picture the deck shows must have a line in
+    img/LICENSES.md (source, author, licence for real photos; 'AI-generated' + prompt for illustrations)."""
+    try:
+        from .catalog import load_style
+        cfg = ((load_style(str(doc.get("style"))).get("publish") or {}).get("lint") or {})
+    except Exception:
+        return []
+    if not cfg.get("license_log"):
+        return []
+    from .density import beat_images
+    used: list[str] = []
+    for s in slides:
+        if isinstance(s, dict):
+            for n in sorted(beat_images(s)):
+                if n not in used:
+                    used.append(n)
+    local = [n for n in used if (vdir / "img" / n).is_file()]
+    if not local:
+        return []
+    log = vdir / "img" / "LICENSES.md"
+    if not log.is_file():
+        return [(0, "WARN", f"publish: {len(local)} project picture(s) but no img/LICENSES.md — log source, author and licence for every file (AI: say so + prompt)")]
+    txt = log.read_text(encoding="utf-8", errors="replace")
+    miss = [n for n in local if n not in txt]
+    if miss:
+        return [(0, "WARN", f"publish: {len(miss)} picture(s) missing from img/LICENSES.md: {', '.join(miss[:4])}{' …' if len(miss) > 4 else ''}")]
+    return []
 
 
 # ---------------------------------------------------------------- auto-fit (measured on the stage)

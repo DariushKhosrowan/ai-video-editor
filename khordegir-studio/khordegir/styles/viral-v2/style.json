@@ -941,5 +941,66 @@
   "templates/vote_tally/template.js": "4bab207e122c5b0a",
   "templates/waffle_chart/template.js": "9c4fac9303a44f6d",
   "templates/zoom_to_detail/template.js": "2ed3a92114a70dc5"
+ },
+ "publish": {
+  "title": "Publish-ready rules (learned building English Convey videos; the lint checks the measurable parts)",
+  "rules": [
+   "Pictures: real public-domain / Creative Commons photos FIRST (Wikimedia Commons, Library of Congress, National Archives, DVIDS, official government portraits, museum open-access). Log every file in img/LICENSES.md (file · subject · author · licence · source URL). AI illustrations only for symbolic beats (a vote board, a clock, a vault, a scale), never a real person's likeness, never a logo; their prompts go in image-prompts.txt. Reject blurry, watermarked or low-resolution files (crop width under ~1100 px); crop to 16:9 at 1600×900, portraits for split panels at 3:4.",
+   "Hook formula (first ~40 s): a NUMBER or a shock in the first 3 s (beat 1 says it or shows it: vote_tally, big_number, stat_counter or a cine_slam) → the open question (a `?`) → the stakes → a truthful promise of the best later moment (tag it `retention: payoff-promise`).",
+   "Structure: a re-hook card (rehook_card, but_wait or a question) as the LAST beat of every chapter, then chapter_title; a pattern interrupt every 20–40 s; never the same template 3 beats in a row.",
+   "Subscribe: exactly one mid-video nudge (subscribe_nudge, or cine_subscribe) at 40–50% of the runtime, said in the narration (\"If you're enjoying this, subscribe. It helps a small channel.\"). Last beat: end_screen with a comment question and 2 related videos.",
+   "Titles and thumbnail: 3 title options (≤ 60 characters) with a curiosity gap; a famous name or a trending news tie-in when it is relevant and true. Thumbnail text ≤ 4 words, one idea, readable on a phone.",
+   "Audience and tone: a broad, general audience — plain words, short sentences (no sentence over ~30 words), and one line of context before any name, law or date. On political topics stay neutral: give each side's argument in its own words, no loaded adjectives; set `youtube.political: true` so the lint checks the narration for loaded words.",
+   "Facts: every number, date and quote is sourced — put the beat's `source` field, list all URLs in `sources:` and in the description's Sources section. Verify every historical date against a primary or official source before using it.",
+   "Timing: a news-framed video goes out within 24–48 h of the news (`youtube.news_date`); write any still-open result so it works either way and put a clearly marked TODO in package.md to update that one line.",
+   "Shorts: 3 Shorts per video (`youtube.shorts`, 15–45 s each, a 9:16 hook caption and a title)."
+  ],
+  "lint": {
+   "min_runtime_s": 180,
+   "subscribe_window": [
+    0.3,
+    0.6
+   ],
+   "shorts_min": 3,
+   "titles_min": 3,
+   "title_max": 60,
+   "thumbnail_words_max": 4,
+   "end_screen_videos": 2,
+   "license_log": true,
+   "sentence_max_words": 34,
+   "number_templates": [
+    "vote_tally",
+    "big_number",
+    "stat_counter",
+    "number_morph",
+    "data_reveal"
+   ],
+   "loaded_words": [
+    "idiot",
+    "idiotic",
+    "stupid",
+    "moron",
+    "evil",
+    "traitor",
+    "treasonous",
+    "insane",
+    "crazy",
+    "disgrace",
+    "disgraceful",
+    "pathetic",
+    "lunatic",
+    "corrupt",
+    "thug",
+    "tyrant",
+    "destroys",
+    "destroyed",
+    "slams",
+    "owned",
+    "humiliates",
+    "humiliated",
+    "crushes",
+    "regime"
+   ]
+  }
  }
 }

@@ -258,6 +258,8 @@ def lint_style(doc: Dict[str, Any], cat: Optional[Dict[str, Any]] = None) -> Lis
         issues.append((len(slides), "INFO", "last beat is not an end_screen"))
     st_full = load_style(cat["style"])
     issues.extend(lint_retention(slides, st_full.get("storytelling") or {}))
+    if st_full.get("publish"):
+        issues.extend(lint_publish(doc, slides, (st_full["publish"].get("lint") or {})))
     pacing = st_full.get("pacing")
     if pacing:
         issues.extend(lint_pacing(slides, pacing, cat))
@@ -383,6 +385,96 @@ def lint_retention(slides: List[Dict[str, Any]], st: Dict[str, Any]) -> List[Tup
         t += _secs(s)
     if t - last_t > gap_max:
         out.append((len(slides), "WARN", f"retention: the last ~{t - last_t:.0f} s run without a re-hook device (beats {last_i}–{len(slides)})"))
+    return out
+
+
+# ------------------------------------------------------------------ publish-ready rules (styles with a `publish` block)
+_NUM_WORDS = re.compile(r"\b(\d[\d,.]*|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|fifty|hundred|thousand|million|billion|trillion)\b"
+                        r"|[۰-۹]|یک|دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده|صد|هزار|میلیون|میلیارد", re.I)
+
+
+def lint_publish(doc: Dict[str, Any], slides: List[Dict[str, Any]], cfg: Dict[str, Any]) -> List[Tuple[int, str, str]]:
+    """WARNs for the checkable publish rules (style.json `publish.lint`): a number or shock in the first 3 s, an open
+    question in the hook, one mid-video subscribe nudge at 30–60 %, an end_screen with 2 videos, 3 title options
+    (<= 60 chars), thumbnail text <= 4 words, sources in the metadata, 3 Shorts, plain sentences, and no loaded words
+    on a `youtube.political` video. Runtime-dependent checks only run on videos of `min_runtime_s` or longer."""
+    out: List[Tuple[int, str, str]] = []
+    if not slides:
+        return out
+    secs = [_secs(s) for s in slides]
+    total = sum(secs)
+    full = total >= float(cfg.get("min_runtime_s", 180))
+    # hook formula: number / shock in the first 3 s, then an open question before the first chapter
+    first = slides[0]
+    numt = set(cfg.get("number_templates") or [])
+    if not (_NUM_WORDS.search(str(first.get("say") or "")) or str(first.get("template")) in numt or first.get("cine_slam")):
+        out.append((1, "WARN", "publish: the hook needs a number or a shock in the first 3 s (say a number in beat 1, or open on vote_tally / big_number / stat_counter / a cine_slam)"))
+    hook = []
+    for s in slides:
+        if hook and (s.get("chapter_title") != slides[0].get("chapter_title") or s.get("template") in ("chapter_title", "chapter_map", "chapter_overview")):
+            break
+        hook.append(s)
+    if not any("?" in str(s.get("say") or "") or "؟" in str(s.get("say") or "") or _tag(s) == "open-loop" for s in hook):
+        out.append((len(hook), "WARN", "publish: the hook asks no open question (add the question the video answers, with a `?`, before the first chapter)"))
+    # subscribe nudge
+    subs = [i for i, s in enumerate(slides) if s.get("template") == "subscribe_nudge" or s.get("cine_subscribe")]
+    lo, hi = (cfg.get("subscribe_window") or [0.3, 0.6])[:2]
+    if full and not subs:
+        out.append((0, "WARN", f"publish: no mid-video subscribe nudge (add one subscribe_nudge beat, or cine_subscribe, at {int(lo * 100)}–{int(hi * 100)}% of the runtime)"))
+    for i in subs[:1]:
+        pos = sum(secs[:i]) / total if total else 0
+        if full and not (lo <= pos <= hi):
+            out.append((i + 1, "WARN", f"publish: the subscribe nudge sits at {round(pos * 100)}% of the runtime (aim {int(lo * 100)}–{int(hi * 100)}%; 40–50% is best)"))
+    if len(subs) > 1:
+        out.append((subs[1] + 1, "WARN", f"publish: {len(subs)} subscribe nudges (use exactly one)"))
+    # end screen with 2 related videos
+    last = slides[-1]
+    need = int(cfg.get("end_screen_videos", 2))
+    if full and last.get("template") != "end_screen":
+        out.append((len(slides), "WARN", "publish: the last beat should be an end_screen (comment question + 2 related videos + subscribe)"))
+    elif last.get("template") == "end_screen" and full and len([v for v in (last.get("videos") or []) if v]) < need:
+        out.append((len(slides), "WARN", f"publish: the end_screen shows {len(last.get('videos') or [])} video(s) — give it {need} related videos"))
+    # plain words
+    mx = int(cfg.get("sentence_max_words", 34))
+    for i, s in enumerate(slides, start=1):
+        for sent in re.split(r"(?<=[.!?؟])\s+", str(s.get("say") or "")):
+            if len(sent.split()) > mx:
+                out.append((i, "WARN", f"publish: a {len(sent.split())}-word sentence — a general audience needs short sentences (max ~{mx} words)"))
+                break
+    yt = doc.get("youtube") if isinstance(doc.get("youtube"), dict) else None
+    if yt is None:
+        return out
+    # loaded words on political topics
+    if yt.get("political") in (True, "true", "yes"):
+        lw = [w.lower() for w in cfg.get("loaded_words") or []]
+        rx = re.compile(r"\b(" + "|".join(map(re.escape, lw)) + r")\b", re.I) if lw else None
+        if rx:
+            for i, s in enumerate(slides, start=1):
+                for key in ("say", "text", "title", "caption", "sub", "question"):
+                    m = rx.search(str(s.get(key) or ""))
+                    if m:
+                        out.append((i, "WARN", f"publish: loaded word '{m.group(0)}' in {key} on a political video — keep the framing neutral (attribute claims, give each side)"))
+                        break
+            for t in [yt.get("title")] + list(yt.get("alternate_titles") or []):
+                m = rx.search(str(t or ""))
+                if m:
+                    out.append((0, "WARN", f"publish: loaded word '{m.group(0)}' in the title '{t}'"))
+    # titles + thumbnail
+    titles = [t for t in [yt.get("title")] + list(yt.get("alternate_titles") or []) if t]
+    if len(titles) < int(cfg.get("titles_min", 3)):
+        out.append((0, "WARN", f"publish: {len(titles)} title option(s) — write {cfg.get('titles_min', 3)} (youtube.title + alternate_titles) with a curiosity gap"))
+    for t in titles:
+        if len(str(t)) > int(cfg.get("title_max", 60)):
+            out.append((0, "WARN", f"publish: title '{t}' is {len(str(t))} characters (max {cfg.get('title_max', 60)})"))
+    th = yt.get("thumbnail") if isinstance(yt.get("thumbnail"), dict) else {}
+    tw = len(str(th.get("text") or "").split())
+    if tw > int(cfg.get("thumbnail_words_max", 4)):
+        out.append((0, "WARN", f"publish: thumbnail text has {tw} words (max {cfg.get('thumbnail_words_max', 4)})"))
+    # sources + shorts
+    if not (doc.get("sources") or "sources" in str(yt.get("description") or "").lower()):
+        out.append((0, "WARN", "publish: no sources — list every URL in `sources:` and in the description's Sources section"))
+    if full and len(yt.get("shorts") or []) < int(cfg.get("shorts_min", 3)):
+        out.append((0, "WARN", f"publish: {len(yt.get('shorts') or [])} Short(s) in youtube.shorts — plan {cfg.get('shorts_min', 3)} (15–45 s each)"))
     return out
 
 
@@ -590,6 +682,10 @@ def _master_prompt_v2(name: str) -> str:
         L += [f"- Tag a beat with `retention: <device>` when it carries one. The studio's lint warns when the hook runs over {lc.get('hook_max_s', 40)} s, "
               f"there is no payoff promise in the first {lc.get('promise_within_beats', 10)} beats, a chapter ends without an open loop / question, "
               f"or more than {lc.get('rehook_max_gap_s', 90)} s pass without a re-hook device."]
+    pub = st.get("publish") or {}
+    if pub.get("rules"):
+        L += ["", pub.get("title", "Publish-ready rules")]
+        L += [f"{n}. {r}" for n, r in enumerate(pub["rules"], start=1)]
     if mo:
         L += ["", "Motion language (already built into every component — for your choices of component / transition, not to describe):"]
         L += [f"- easing `{k}`: {v}" for k, v in (mo.get("easing_presets") or {}).items()]
@@ -638,10 +734,12 @@ def _master_prompt_v2(name: str) -> str:
         L += ["Worked example — the opening hook + first chapter of a finished Persian deck (copy the SHAPE, not the content):", "", "```yaml", examples, "```", ""]
     L += ["## 5. IMAGES", "One fenced block that starts with ```images — one line per UNIQUE image file used in VIDEO.YAML, exactly:",
           "`img/b001-cafe-table.jpg | <ready-to-paste Imagen/Gemini prompt in English>`",
-          "Each prompt: photorealistic cinematic still, 16:9 landscape, 35mm documentary look, natural light, shallow depth",
-          "of field, no text, no logos, no watermarks, leave negative space on the reading-start side for captions (RIGHT third for",
-          "Persian, LEFT third for English), consistent characters across beats (describe them the same way every time), no famous faces.", "",
-          "## 6. THUMBNAIL", "- CONCEPT: one sentence (one expressive face, visible tension, 1 idea).", "- TEXT: 2–4 words, max contrast.",
+          "Real photos first: when a public-domain / CC photo of the real subject exists, write `REAL | <what to find> | <where: Wikimedia",
+          "Commons, Library of Congress, National Archives, DVIDS, an official portrait>` instead of a prompt (the studio downloads it and logs",
+          "author + licence in img/LICENSES.md). Only symbolic beats get an AI prompt: photorealistic cinematic still, 16:9 landscape,",
+          "natural light, shallow depth of field, no text, no logos, no watermarks, negative space on the reading-start side for captions",
+          "(RIGHT third for Persian, LEFT third for English), no famous faces and never a real person's likeness.", "",
+          "## 6. THUMBNAIL", "- CONCEPT: one sentence (one idea, visible tension; real photos of the subject when they exist; a famous name or trend tie-in when true).", "- TEXT: 2–4 words, max contrast (the lint warns above 4).",
           "- PROMPT: one fenced block ```thumbnail with one Imagen prompt (16:9, 1280×720, bold, readable on a phone, no text in",
           "  the image — the studio adds the text).", "",
           "## 7. DESCRIPTION", "The YouTube description: 2-line hook, 3-line summary, then CHAPTERS with timestamps (00:00 first, estimated from",
@@ -649,7 +747,7 @@ def _master_prompt_v2(name: str) -> str:
           "## 8. TAGS", "One line, comma-separated, ≤ 450 characters.", "",
           "## 9. PINNED COMMENT", "A question that invites a one-line answer (reuse the video's last line).", "",
           "## 10. END SCREEN", "The last 20 s: CTA narration (already in VIDEO.YAML, last beat = end_screen) + which video to point to and why.", "",
-          "## 11. SHORTS", "Two or three Shorts cut from the video: `beats <from>–<to>` (15–45 s), a 9:16 hook caption and a title each.", "",
+          "## 11. SHORTS", "Three Shorts cut from the video: `beats <from>–<to>` (15–45 s), a 9:16 hook caption and a title each.", "",
           "---", "", "## REPAIR PROMPT (paste into the same chat when `khordegir lint` fails)", "",
           "Run `python3 -m khordegir prompt --repair <video folder>` — it prints this text with the real errors filled in:", "",
           "```text", REPAIR_HEAD.strip(), "<lint errors>", "```", ""]
