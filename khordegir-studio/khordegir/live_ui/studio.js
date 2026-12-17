@@ -130,7 +130,8 @@
     const sf = $("stageFrame");
     document.body.classList.toggle("visuals-off", !!prefs.visualsOff); $("mVisualsOff").checked = !!prefs.visualsOff;
     if (prefs.visualsOff) { $("nextThumb").hidden = true; if ($("thNext").getAttribute("src")) $("thNext").removeAttribute("src"); }
-    const want = prefs.visualsOff ? "about:blank" : "/stage?studio=1" + (prefs.sfx ? "" : "&mute=1") + (prefs.labels ? "&labels=1" : "");
+    const want = prefs.visualsOff ? "about:blank" : "/stage?studio=1" + (prefs.sfx ? "" : "&mute=1") + (prefs.labels ? "&labels=1" : "")
+      + (recSource() === "voice" ? "&lite=1" : "");
     $("mLabels").checked = !!prefs.labels;
     if (sf.getAttribute("src") !== want) sf.setAttribute("src", want);
     requestAnimationFrame(fit);
@@ -188,7 +189,7 @@
     } catch (_) { /* server unreachable: keep going */ }
     projectCheck = false;
   }
-  function render(s) {
+  function render(s, info) {
     if (s.project && meta.project && s.project !== meta.project) { projectChanged(s); return; }
     const prevBeat = state ? state.beat : null, prevBlank = state ? state.blank : null;
     const cue = s.cue || { n: 0, kind: "" };
@@ -204,7 +205,7 @@
     $("read").scrollTop = 0;
     window.studio.beat = s.beat;
     document.title = `studio ${s.beat}/${s.total} · ${meta.title || ""}`;
-    if (rec && (s.beat !== prevBeat || !!s.blank !== !!prevBlank)) rec.mark(s);
+    if (rec && (s.beat !== prevBeat || !!s.blank !== !!prevBlank)) rec.mark(s, info && info.pressedAt);
     // Preferences → "Flag every beat": each step forward marks everything before it as good
     if (rec && rec.seg != null && prefs.flags && prefs.autoFlag && prevBeat != null && s.beat > prevBeat && rec.mr.state !== "inactive") {
       if (makeFlag(rec.seg, +rec.clock().toFixed(3), s.beat, !!s.blank, "auto").isNew) saveSession();
@@ -567,7 +568,14 @@
     rec = {
       mr, mime: mr.mimeType || mime, take, events: [], pauses: [], src, stageProject, stageProjectEnd: "", from: take ? from : null, seg: take && session && prefs.flags ? session.segments.length - 1 : null,
       clock() { const now = t0.pausedAt || performance.now(); return Math.max(0, (now - t0.at - t0.paused) / 1000); },
-      mark(s) { this.events.push({ t: +this.clock().toFixed(3), beat: s.beat, blank: !!s.blank }); },
+      // the beat change is stamped at the key press / click (pressedAt), not when the answer arrived: lag between the two
+      // (a busy laptop, a slow server) never moves a slide in the export. Clamped to stay in order and never in the future.
+      clockAt(at) { if (!(at > 0) || t0.pausedAt) return this.clock(); return Math.max(0, (at - t0.at - t0.paused) / 1000); },
+      mark(s, pressedAt) {
+        const now = this.clock(), prev = this.events.length ? this.events[this.events.length - 1].t : 0;
+        const t = Math.min(now, Math.max(prev, pressedAt ? this.clockAt(pressedAt) : now));
+        this.events.push({ t: +t.toFixed(3), beat: s.beat, blank: !!s.blank, ...(pressedAt && now - t > 0.0005 ? { lag: +(now - t).toFixed(3) } : {}) });
+      },
       stopAll() { clearInterval(drawTimer); if (!prefs.keepLive) releaseDevices(true); },
       health: healthWatch(stream),
     };
@@ -1728,10 +1736,10 @@
     pickedFlag = pickedFlag === chip.dataset.id ? null : chip.dataset.id; renderFlags();
     const f = resumeFlag(); if (f) setStatus(`Next Record continues from ⚑${flagNo(f)} (${mmss(Math.floor(flagAbs(f)))} · beat ${f.beat})`);
   });
-  $("bNext").onclick = () => live && live.go("next");
-  $("bPrev").onclick = () => live && live.go("prev");
+  $("bNext").onclick = (ev) => live && live.go("next", undefined, ev.timeStamp);
+  $("bPrev").onclick = (ev) => live && live.go("prev", undefined, ev.timeStamp);
   $("timer").onclick = () => live && live.go("reset_timer");
-  $("read").addEventListener("click", (ev) => live && live.go(ev.clientX > $("read").getBoundingClientRect().left + $("read").clientWidth / 2 ? "next" : "prev"));
+  $("read").addEventListener("click", (ev) => live && live.go(ev.clientX > $("read").getBoundingClientRect().left + $("read").clientWidth / 2 ? "next" : "prev", undefined, ev.timeStamp));
   document.addEventListener("khordegir-live-digits", (ev) => { $("jumpBuf").hidden = !ev.detail; $("jumpBuf").textContent = "→ beat " + ev.detail; });
 
   let lastLayout = null;

@@ -1900,6 +1900,47 @@
     return report;
   };
 
+  /* ---------------------------------------------------------------- pre-blurred backdrops (lag fix)
+     A CSS blur on a big photo that moves (Ken Burns, parallax) is re-rasterised on EVERY frame: the main cause of a
+     laggy stage on a laptop. An image marked data-preblur="1" is baked once, at load, into a half-size bitmap with its
+     computed filter (blur + colour) already applied; the CSS filter is then dropped and only the cheap transform runs
+     per frame. Same look (a blurred photo has no detail a half-size bitmap could lose), drawn margin-overscanned so the
+     edges never darken. Any failure (tainted file:// canvas, no layout yet) keeps the CSS filter: never a wrong frame. */
+  S.preblur = function (im) { if (im) im.dataset.preblur = "1"; return im; };
+  S._bakeBlur = async function (im) {
+    if (!im || im.dataset.preblurDone || !im.naturalWidth) return false;
+    const css = getComputedStyle(im).filter || "";
+    if (!/blur\(/.test(css)) return false;
+    const w = im.offsetWidth, h = im.offsetHeight;
+    if (!(w > 0 && h > 0)) return false;
+    const k = 0.5, cw = Math.ceil(w * k), ch = Math.ceil(h * k);
+    const blur = parseFloat((/blur\(([\d.]+)px\)/.exec(css) || [])[1] || "0");
+    const scaled = css.replace(/blur\(([\d.]+)px\)/, (_, v) => `blur(${(+v * k).toFixed(2)}px)`);
+    const m = Math.ceil(blur * k * 2);
+    try {
+      const cv = document.createElement("canvas"); cv.width = cw; cv.height = ch;
+      const g = cv.getContext("2d");
+      if (!g || !("filter" in g)) return false;
+      g.filter = scaled;
+      // object-fit: cover crop of the source, drawn over-scanned by the blur radius
+      const ir = im.naturalWidth / im.naturalHeight, er = cw / ch;
+      let sw = im.naturalWidth, sh = im.naturalHeight;
+      if (ir > er) sw = sh * er; else sh = sw / er;
+      g.drawImage(im, (im.naturalWidth - sw) / 2, (im.naturalHeight - sh) / 2, sw, sh, -m, -m, cw + 2 * m, ch + 2 * m);
+      const blob = await new Promise((res, rej) => { try { cv.toBlob((b) => (b ? res(b) : rej(new Error("toBlob"))), "image/png"); } catch (e) { rej(e); } });
+      const url = URL.createObjectURL(blob);
+      im.src = url; await im.decode().catch(() => {});
+      im.style.filter = "none"; im.dataset.preblurDone = "1";
+      return true;
+    } catch (_) { return false; }
+  };
+  S.bakeBlurs = async function (root) {
+    const ims = [...(root || document).querySelectorAll('img[data-preblur="1"]')];
+    await Promise.all(ims.map((im) => (im.decode ? im.decode().catch(() => {}) : null)));
+    const done = await Promise.all(ims.map((im) => S._bakeBlur(im)));
+    return done.filter(Boolean).length;
+  };
+
   /* ---------------------------------------------------------------- load / seek */
   S._imgs = [];
   S._loadSeq = 0;
@@ -2220,6 +2261,8 @@
 
     await Promise.all(S._imgs.map((im) => im.decode().catch(() => {})));
     if (loadSeq !== S._loadSeq) return { aborted: true, duration: S._dur || 6 };
+    S._baked = await S.bakeBlurs(document.getElementById("stage")); // before the first frame: export and live start identical
+    if (loadSeq !== S._loadSeq) return { aborted: true, duration: S._dur || 6 };
     const ent = S.tl.duration();
     S._entrances = ent;
     const sayDur = estimateSayDuration(slide);
@@ -2489,6 +2532,10 @@
       S.fx.outro(stage, content, slide, th, S._dur);
     }
     S._cineInfo = (S.cine && !isTrans) ? S.cine.apply(stage, content, slide, th, S._dur) : null;
+    if (S._cineInfo && stage.querySelector('img[data-preblur="1"]:not([data-preblur-done])')) {
+      S._baked = (S._baked || 0) + await S.bakeBlurs(stage); // the cine depth plate, added just above
+      if (loadSeq !== S._loadSeq) return { aborted: true, duration: S._dur || 6 };
+    }
     S._lastCueIdx = -1;
     if (opts.liveLoop !== undefined) S._liveLoop = Boolean(opts.liveLoop);
     // shared auto-fit: no text leaves its box or the safe area, in every view (see S.fitText)

@@ -42,7 +42,7 @@ body{width:1920px;height:1080px}
 .glow{position:absolute;border-radius:50%;pointer-events:none;mix-blend-mode:screen}
 #stage[data-theme-mode="light"] .glow{mix-blend-mode:multiply}
 .light-sweep{position:absolute;top:-20%;bottom:-20%;right:20%;width:520px;transform:skewX(-18deg);pointer-events:none;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent);filter:blur(26px)}
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.035) 30%,rgba(255,255,255,.07),rgba(255,255,255,.035) 70%,transparent);will-change:transform,opacity}
 .content{position:absolute;inset:0;z-index:10}
 .fadein{position:absolute;inset:0;background:#000;pointer-events:none;z-index:90}
 .abs{position:absolute}
@@ -92,12 +92,12 @@ body{width:1920px;height:1080px}
 .rule{height:6px;width:120px;background:var(--c-accent);border-radius:3px}
 
 body.measuring #stage .content *{transform:none!important}
-.leak{position:absolute;border-radius:50%;pointer-events:none;mix-blend-mode:screen;filter:blur(48px)}
+.leak{position:absolute;border-radius:50%;pointer-events:none;mix-blend-mode:screen;will-change:transform,opacity}
 .dust{position:absolute;inset:0;pointer-events:none}
 .dust i{position:absolute;border-radius:50%;background:#fff8dc}
 .grain{position:absolute;inset:-2px;pointer-events:none;opacity:.045;mix-blend-mode:overlay;background-repeat:repeat;z-index:40}
-.depth{position:absolute;inset:-60px;overflow:hidden;opacity:.22;filter:blur(44px) saturate(.95)}
-.depth img{width:100%;height:100%;object-fit:cover}
+.depth{position:absolute;inset:-60px;overflow:hidden;opacity:.22;contain:strict}
+.depth img{width:100%;height:100%;object-fit:cover;filter:blur(44px) saturate(.95);will-change:transform}
 .hl{background-image:linear-gradient(180deg,rgba(245,183,0,.44),rgba(245,183,0,.54));
   background-repeat:no-repeat;background-position:100% 88%;background-size:100% 42%;padding:0 .14em;border-radius:3px;
   text-shadow:0 2px 10px rgba(0,0,0,.78);
@@ -597,3 +597,9 @@ html.stage-transparent{background:transparent!important}
 }
 
 
+
+/* lite-glass: a preview that is never recorded (Studio, voice + timings). backdrop-filter re-blurs everything behind a
+   card on every frame the background moves; a denser tint looks close and costs nothing. Export never sets it. */
+#stage.lite-glass *, #stage.lite-glass *::before, #stage.lite-glass *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#stage.lite-glass .card, #stage.lite-glass .podcast-card-surface{background-color:rgba(14,18,26,.78)}
+#stage.lite-glass[data-theme-mode="light"] .card{background-color:rgba(250,248,244,.86)}
