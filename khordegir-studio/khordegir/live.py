@@ -578,6 +578,8 @@ class LiveApp:
     def _load(self, project_dir: str | Path) -> None:
         self.proj = load_project(project_dir, auto_lipsync=False)
         self.pdir = Path(self.proj["dir"]).resolve()
+        from .script_md import write_script
+        write_script(self.pdir)  # PRINCIPLES #24: script.md always matches video.yaml
         self.extra: Dict[str, Path] = {}
         self.beats = build_beats(self.proj, self.extra)
         self.state = LiveState(len(self.beats), str(self.pdir))
