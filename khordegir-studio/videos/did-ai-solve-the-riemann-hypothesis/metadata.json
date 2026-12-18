@@ -1,0 +1,108 @@
+{
+ "slug": "did-ai-solve-the-riemann-hypothesis",
+ "style": "viral-v2",
+ "theme": "mazda-media",
+ "beats": 76,
+ "title": "Did AI Just Solve Math's Biggest Mystery?",
+ "alternate_titles": [
+  "AI Cracked a 167-Year-Old Math Puzzle. Nobody Can Read It",
+  "The Riemann Hypothesis: Solved by a Machine?"
+ ],
+ "ab_test": {
+  "A": "Did AI Just Solve Math's Biggest Mystery?",
+  "B": "AI Cracked a 167-Year-Old Math Puzzle. Nobody Can Read It"
+ },
+ "thumbnail": {
+  "file": "thumbnail.jpg",
+  "text": "SOLVED BY AI?",
+  "concept": "Real public-domain photo portrait of Bernhard Riemann on the left, a glowing wall of code on the right, a gold crack/seam between them; big white text SOLVED BY AI? with AI in gold (1280×720)."
+ },
+ "hook_15s": "167 years. That's how long one puzzle beat every mathematician alive. Then, on November 20, one man posted four pages online. He said he'd solved it. With an AI.",
+ "description": "167 years. That's how long the Riemann hypothesis, the most famous unsolved problem in mathematics, beat everyone who tried. On November 20, 2026, a mathematician at the AI company Anthropic posted a four-page note: he says he proved it, working with the AI model Claude. This week the journal Science named AI's takeover of math its Breakthrough of the Year.\n\nWhat is the Riemann hypothesis, in plain words? Why did Euler, Gauss, Hilbert and Alan Turing all chase it? What did Bernhard Riemann write in 1859, and why can a proof be checked by computers when no human yet understands it? And on the very same day, a 940-page proof written entirely by humans appeared too.\n\nChapters\n0:00 The claim\n0:40 November 20\n1:37 The Primes\n2:23 Nine Pages\n4:00 The Hunt\n5:16 The Machine\n6:38 The Verdict\n\nSources\nhttps://www.science.org/content/article/breakthrough-2026 (Science, 17 Dec 2026: Breakthrough of the Year, AI transforms math)\nhttps://english.news.cn/20261218/fdc6af9fcacf4010a7fdff5ebd8ec900/c.html (Xinhua, 18 Dec 2026: Science names AI's revolution in math)\nhttps://www.sciencenews.org/article/riemann-hypothesis-solved-math-ai (Science News, 23 Nov 2026, updated 1 Dec 2026)\nhttps://www.science.org/content/article/inside-global-effort-make-sense-ai-s-massive-riemann-proof (Science, 30 Nov 2026)\nhttps://www.quantamagazine.org/updates/transformation/as-mathematicians-race-to-verify-ai-riemann-proof-a-human-proof-emerges/ (Quanta, 20 Nov 2026)\nhttps://leanprover-community.github.io/blog/posts/riemann-hypothesis (Lean FRO & Mathlib Initiative, 21 Nov 2026)\nhttps://math.mit.edu/~drew/grh (A. Sutherland, MIT: verification files)\nhttps://alpo.ge/remark.pdf (L. Alpöge, note of 20 Nov 2026)\nhttps://www.claymath.org/news/millennium-prize-problems-update (Clay Mathematics Institute, 4 Dec 2026)\nhttps://www.claymath.org/millennium-problems/ (Millennium Prize Problems, announced 24 May 2000, Collège de France)\nhttps://www.stdaily.com/web/English/2026-12/15/content_617572.html (James Maynard interview, 15 Dec 2026)\nhttps://en.wikipedia.org/wiki/On_the_Number_of_Primes_Less_Than_a_Given_Magnitude (Riemann 1859, 9 pages, the 'very probable' sentence)\nhttps://en.wikipedia.org/wiki/Bernhard_Riemann (life, death in Selasca 1866, papers discarded)\nhttps://en.wikipedia.org/wiki/Riemann_hypothesis (Hilbert's 8th problem; zeros verified: Platt & Trudgian 2021)\nhttps://en.wikipedia.org/wiki/Prime_number_theorem (Gauss, 1792/93)\nhttps://en.wikipedia.org/wiki/Euclid%27s_theorem (Elements IX.20)\nhttps://www-users.cse.umn.edu/~odlyzko/doc/turing.zeta.pdf (Odlyzko: Turing and the zeta function, 1950 Manchester Mark 1)\nhttps://doi.org/10.1112/plms/s3-3.1.99 (A. M. Turing, Some calculations of the Riemann zeta-function, 1953)\nhttps://mathshistory.st-andrews.ac.uk/Biographies/Hilbert/quotations (Hilbert's 'thousand years' remark, attributed)\n\nPhotos and scans: public-domain and Creative Commons images from Wikimedia Commons (portraits of Riemann, Euler, Gauss, Hilbert and Terence Tao; Riemann's 1859 paper; the Lean proof files, Apache 2.0) with full credits in the video's licence file. Charts of the zeta function and the Ulam spiral were computed for this video. Symbolic illustrations (a candle-lit desk, a vault, a maze and similar) are AI-generated; no AI images of real people.\n\n(Chapter times are estimated at 150 words per minute; adjust after the voice-over is cut.)\n\n#math #science #history",
+ "chapters": [
+  "0:00 The claim",
+  "0:40 November 20",
+  "1:37 The Primes",
+  "2:23 Nine Pages",
+  "4:00 The Hunt",
+  "5:16 The Machine",
+  "6:38 The Verdict"
+ ],
+ "tags": [
+  "riemann hypothesis",
+  "ai solves math",
+  "riemann hypothesis solved",
+  "claude ai",
+  "anthropic",
+  "breakthrough of the year 2026",
+  "prime numbers",
+  "millennium prize problems",
+  "bernhard riemann",
+  "alan turing",
+  "terence tao",
+  "lean proof",
+  "math explained",
+  "history of math",
+  "mazda media"
+ ],
+ "pinned_comment": "Who deserves the credit for solving the Riemann hypothesis: the AI, the mathematician, or 167 years of humans?",
+ "shorts": [
+  {
+   "beats": [
+    1,
+    9
+   ],
+   "seconds": 30,
+   "hook_caption": "AI SOLVED A 167-YEAR-OLD PUZZLE?",
+   "title": "Did AI just solve a 167-year-old math puzzle?"
+  },
+  {
+   "beats": [
+    16,
+    19
+   ],
+   "seconds": 30,
+   "hook_caption": "THE 250,000-PAGE PROOF WAS A JOKE",
+   "title": "The 250,000-page proof… was a joke"
+  },
+  {
+   "beats": [
+    49,
+    53
+   ],
+   "seconds": 34,
+   "hook_caption": "TURING TRIED TO PROVE RIEMANN WRONG",
+   "title": "Alan Turing tried to prove Riemann wrong"
+  }
+ ],
+ "estimated_runtime": "7:29",
+ "narration_words": 1009,
+ "news_date": "2026-12-17",
+ "news_event_date": "2026-11-20",
+ "political": false,
+ "sources": [
+  "https://www.science.org/content/article/breakthrough-2026 (Science, 17 Dec 2026: Breakthrough of the Year, AI transforms math)",
+  "https://english.news.cn/20261218/fdc6af9fcacf4010a7fdff5ebd8ec900/c.html (Xinhua, 18 Dec 2026: Science names AI's revolution in math)",
+  "https://www.sciencenews.org/article/riemann-hypothesis-solved-math-ai (Science News, 23 Nov 2026, updated 1 Dec 2026)",
+  "https://www.science.org/content/article/inside-global-effort-make-sense-ai-s-massive-riemann-proof (Science, 30 Nov 2026)",
+  "https://www.quantamagazine.org/updates/transformation/as-mathematicians-race-to-verify-ai-riemann-proof-a-human-proof-emerges/ (Quanta, 20 Nov 2026)",
+  "https://leanprover-community.github.io/blog/posts/riemann-hypothesis (Lean FRO & Mathlib Initiative, 21 Nov 2026)",
+  "https://math.mit.edu/~drew/grh (A. Sutherland, MIT: verification files)",
+  "https://alpo.ge/remark.pdf (L. Alpöge, note of 20 Nov 2026)",
+  "https://www.claymath.org/news/millennium-prize-problems-update (Clay Mathematics Institute, 4 Dec 2026)",
+  "https://www.claymath.org/millennium-problems/ (Millennium Prize Problems, announced 24 May 2000, Collège de France)",
+  "https://www.stdaily.com/web/English/2026-12/15/content_617572.html (James Maynard interview, 15 Dec 2026)",
+  "https://en.wikipedia.org/wiki/On_the_Number_of_Primes_Less_Than_a_Given_Magnitude (Riemann 1859, 9 pages, the 'very probable' sentence)",
+  "https://en.wikipedia.org/wiki/Bernhard_Riemann (life, death in Selasca 1866, papers discarded)",
+  "https://en.wikipedia.org/wiki/Riemann_hypothesis (Hilbert's 8th problem; zeros verified: Platt & Trudgian 2021)",
+  "https://en.wikipedia.org/wiki/Prime_number_theorem (Gauss, 1792/93)",
+  "https://en.wikipedia.org/wiki/Euclid%27s_theorem (Elements IX.20)",
+  "https://www-users.cse.umn.edu/~odlyzko/doc/turing.zeta.pdf (Odlyzko: Turing and the zeta function, 1950 Manchester Mark 1)",
+  "https://doi.org/10.1112/plms/s3-3.1.99 (A. M. Turing, Some calculations of the Riemann zeta-function, 1953)",
+  "https://mathshistory.st-andrews.ac.uk/Biographies/Hilbert/quotations (Hilbert's 'thousand years' remark, attributed)"
+ ],
+ "end_screen_videos": [
+  "secret-room-in-a-pyramid",
+  "who-really-invented-christmas"
+ ]
+}

@@ -1,0 +1,1136 @@
+# Mazda Media · Did AI Just Solve Math's Biggest Mystery? — SOURCE OF TRUTH (edit this file). Style kit: viral-v2 · theme mazda-media.
+# 76 beats · ~7:29 at 150 wpm. News hook: Science's 2026 Breakthrough of the Year (17 Dec 2026) — the AI-assisted proof of the Riemann hypothesis (20 Nov 2026); body: the 167-year history.
+# Visual density (PRINCIPLES #20): own picture per beat, fast-cut opening. Real public-domain / CC photos and scans first (img/LICENSES.md); computed charts; AI only for symbolic beats.
+# say = teleprompter text. Check: python3 -m khordegir lint .   Review: python3 -m khordegir stills .   Record: python3 -m khordegir live .
+title: Did AI Just Solve Math's Biggest Mystery?
+style: viral-v2
+theme: mazda-media
+presenter: hidden
+chapters:
+- title: THE CLAIM
+  short: The hook
+  image: b001-summit.jpg
+- title: PART 1 · NOVEMBER 20
+  short: What happened
+  image: b011-sealed.jpg
+- title: PART 2 · THE PRIMES
+  short: The puzzle
+  image: b021-school-of-athens-euclid.jpg
+- title: PART 3 · NINE PAGES
+  short: '1859'
+  image: b029-riemann-1859-report-page-1.jpg
+- title: PART 4 · THE HUNT
+  short: 1900–2000
+  image: b045-line.jpg
+- title: PART 5 · THE MACHINE
+  short: '2026'
+  image: b057-alma-correlator-supercomputer.jpg
+- title: PART 6 · THE VERDICT
+  short: Is it solved?
+  image: b069-puzzle.jpg
+podcast:
+  show: Mazda Media
+  host: Dariush Khosrowan
+copy:
+- mp4
+- png
+- prompter
+youtube:
+  title: Did AI Just Solve Math's Biggest Mystery?
+  alternate_titles:
+  - AI Cracked a 167-Year-Old Math Puzzle. Nobody Can Read It
+  - 'The Riemann Hypothesis: Solved by a Machine?'
+  ab_test:
+    A: Did AI Just Solve Math's Biggest Mystery?
+    B: AI Cracked a 167-Year-Old Math Puzzle. Nobody Can Read It
+  thumbnail:
+    file: thumbnail.jpg
+    text: SOLVED BY AI?
+    concept: Real public-domain photo portrait of Bernhard Riemann on the left, a glowing wall of code on the right, a gold crack/seam between
+      them; big white text SOLVED BY AI? with AI in gold (1280×720).
+  hook_15s: 167 years. That's how long one puzzle beat every mathematician alive. Then, on November 20, one man posted four pages online. He said
+    he'd solved it. With an AI.
+  description: '167 years. That''s how long the Riemann hypothesis, the most famous unsolved problem in mathematics, beat everyone who tried.
+    On November 20, 2026, a mathematician at the AI company Anthropic posted a four-page note: he says he proved it, working with the AI model
+    Claude. This week the journal Science named AI''s takeover of math its Breakthrough of the Year.
+
+
+    What is the Riemann hypothesis, in plain words? Why did Euler, Gauss, Hilbert and Alan Turing all chase it? What did Bernhard Riemann write
+    in 1859, and why can a proof be checked by computers when no human yet understands it? And on the very same day, a 940-page proof written
+    entirely by humans appeared too.
+
+
+    Chapters
+
+    0:00 The claim
+
+    0:40 November 20
+
+    1:37 The Primes
+
+    2:23 Nine Pages
+
+    4:00 The Hunt
+
+    5:16 The Machine
+
+    6:38 The Verdict
+
+
+    Sources
+
+    https://www.science.org/content/article/breakthrough-2026 (Science, 17 Dec 2026: Breakthrough of the Year, AI transforms math)
+
+    https://english.news.cn/20261218/fdc6af9fcacf4010a7fdff5ebd8ec900/c.html (Xinhua, 18 Dec 2026: Science names AI''s revolution in math)
+
+    https://www.sciencenews.org/article/riemann-hypothesis-solved-math-ai (Science News, 23 Nov 2026, updated 1 Dec 2026)
+
+    https://www.science.org/content/article/inside-global-effort-make-sense-ai-s-massive-riemann-proof (Science, 30 Nov 2026)
+
+    https://www.quantamagazine.org/updates/transformation/as-mathematicians-race-to-verify-ai-riemann-proof-a-human-proof-emerges/ (Quanta, 20
+    Nov 2026)
+
+    https://leanprover-community.github.io/blog/posts/riemann-hypothesis (Lean FRO & Mathlib Initiative, 21 Nov 2026)
+
+    https://math.mit.edu/~drew/grh (A. Sutherland, MIT: verification files)
+
+    https://alpo.ge/remark.pdf (L. Alpöge, note of 20 Nov 2026)
+
+    https://www.claymath.org/news/millennium-prize-problems-update (Clay Mathematics Institute, 4 Dec 2026)
+
+    https://www.claymath.org/millennium-problems/ (Millennium Prize Problems, announced 24 May 2000, Collège de France)
+
+    https://www.stdaily.com/web/English/2026-12/15/content_617572.html (James Maynard interview, 15 Dec 2026)
+
+    https://en.wikipedia.org/wiki/On_the_Number_of_Primes_Less_Than_a_Given_Magnitude (Riemann 1859, 9 pages, the ''very probable'' sentence)
+
+    https://en.wikipedia.org/wiki/Bernhard_Riemann (life, death in Selasca 1866, papers discarded)
+
+    https://en.wikipedia.org/wiki/Riemann_hypothesis (Hilbert''s 8th problem; zeros verified: Platt & Trudgian 2021)
+
+    https://en.wikipedia.org/wiki/Prime_number_theorem (Gauss, 1792/93)
+
+    https://en.wikipedia.org/wiki/Euclid%27s_theorem (Elements IX.20)
+
+    https://www-users.cse.umn.edu/~odlyzko/doc/turing.zeta.pdf (Odlyzko: Turing and the zeta function, 1950 Manchester Mark 1)
+
+    https://doi.org/10.1112/plms/s3-3.1.99 (A. M. Turing, Some calculations of the Riemann zeta-function, 1953)
+
+    https://mathshistory.st-andrews.ac.uk/Biographies/Hilbert/quotations (Hilbert''s ''thousand years'' remark, attributed)
+
+
+    Photos and scans: public-domain and Creative Commons images from Wikimedia Commons (portraits of Riemann, Euler, Gauss, Hilbert and Terence
+    Tao; Riemann''s 1859 paper; the Lean proof files, Apache 2.0) with full credits in the video''s licence file. Charts of the zeta function
+    and the Ulam spiral were computed for this video. Symbolic illustrations (a candle-lit desk, a vault, a maze and similar) are AI-generated;
+    no AI images of real people.
+
+
+    (Chapter times are estimated at 150 words per minute; adjust after the voice-over is cut.)
+
+
+    #math #science #history'
+  chapters:
+  - 0:00 The claim
+  - 0:40 November 20
+  - 1:37 The Primes
+  - 2:23 Nine Pages
+  - 4:00 The Hunt
+  - 5:16 The Machine
+  - 6:38 The Verdict
+  tags:
+  - riemann hypothesis
+  - ai solves math
+  - riemann hypothesis solved
+  - claude ai
+  - anthropic
+  - breakthrough of the year 2026
+  - prime numbers
+  - millennium prize problems
+  - bernhard riemann
+  - alan turing
+  - terence tao
+  - lean proof
+  - math explained
+  - history of math
+  - mazda media
+  political: false
+  news_date: '2026-12-17'
+  pinned_comment: 'Who deserves the credit for solving the Riemann hypothesis: the AI, the mathematician, or 167 years of humans?'
+  shorts:
+  - beats:
+    - 1
+    - 9
+    seconds: 30
+    hook_caption: AI SOLVED A 167-YEAR-OLD PUZZLE?
+    title: Did AI just solve a 167-year-old math puzzle?
+  - beats:
+    - 16
+    - 19
+    seconds: 30
+    hook_caption: THE 250,000-PAGE PROOF WAS A JOKE
+    title: The 250,000-page proof… was a joke
+  - beats:
+    - 49
+    - 53
+    seconds: 34
+    hook_caption: TURING TRIED TO PROVE RIEMANN WRONG
+    title: Alan Turing tried to prove Riemann wrong
+  estimated_runtime: '7:29'
+  narration_words: 1009
+sources:
+- 'https://www.science.org/content/article/breakthrough-2026 (Science, 17 Dec 2026: Breakthrough of the Year, AI transforms math)'
+- 'https://english.news.cn/20261218/fdc6af9fcacf4010a7fdff5ebd8ec900/c.html (Xinhua, 18 Dec 2026: Science names AI''s revolution in math)'
+- https://www.sciencenews.org/article/riemann-hypothesis-solved-math-ai (Science News, 23 Nov 2026, updated 1 Dec 2026)
+- https://www.science.org/content/article/inside-global-effort-make-sense-ai-s-massive-riemann-proof (Science, 30 Nov 2026)
+- https://www.quantamagazine.org/updates/transformation/as-mathematicians-race-to-verify-ai-riemann-proof-a-human-proof-emerges/ (Quanta, 20 Nov
+  2026)
+- https://leanprover-community.github.io/blog/posts/riemann-hypothesis (Lean FRO & Mathlib Initiative, 21 Nov 2026)
+- 'https://math.mit.edu/~drew/grh (A. Sutherland, MIT: verification files)'
+- https://alpo.ge/remark.pdf (L. Alpöge, note of 20 Nov 2026)
+- https://www.claymath.org/news/millennium-prize-problems-update (Clay Mathematics Institute, 4 Dec 2026)
+- https://www.claymath.org/millennium-problems/ (Millennium Prize Problems, announced 24 May 2000, Collège de France)
+- https://www.stdaily.com/web/English/2026-12/15/content_617572.html (James Maynard interview, 15 Dec 2026)
+- https://en.wikipedia.org/wiki/On_the_Number_of_Primes_Less_Than_a_Given_Magnitude (Riemann 1859, 9 pages, the 'very probable' sentence)
+- https://en.wikipedia.org/wiki/Bernhard_Riemann (life, death in Selasca 1866, papers discarded)
+- 'https://en.wikipedia.org/wiki/Riemann_hypothesis (Hilbert''s 8th problem; zeros verified: Platt & Trudgian 2021)'
+- https://en.wikipedia.org/wiki/Prime_number_theorem (Gauss, 1792/93)
+- https://en.wikipedia.org/wiki/Euclid%27s_theorem (Elements IX.20)
+- 'https://www-users.cse.umn.edu/~odlyzko/doc/turing.zeta.pdf (Odlyzko: Turing and the zeta function, 1950 Manchester Mark 1)'
+- https://doi.org/10.1112/plms/s3-3.1.99 (A. M. Turing, Some calculations of the Riemann zeta-function, 1953)
+- https://mathshistory.st-andrews.ac.uk/Biographies/Hilbert/quotations (Hilbert's 'thousand years' remark, attributed)
+slides:
+- template: big_number
+  act: 1
+  chapter_title: THE CLAIM
+  say: 167 years.
+  number: '167'
+  caption: years unsolved · math's greatest puzzle
+  image: b001-summit.jpg
+  color: accent
+  retention: hook-consequence
+  source: Science, 17 Dec 2026 — Breakthrough of the Year (science.org/content/article/breakthrough-2026)
+- template: viral_podcast
+  act: 1
+  chapter_title: THE CLAIM
+  say: That's how long one puzzle beat every mathematician alive.
+  photo: b002-bernhard-riemann-portrait.jpg
+  text: '*167 years* unsolved'
+  shot:
+    from:
+      x: 50
+      y: 35
+      z: 1.35
+    to:
+      x: 50
+      y: 45
+      z: 1.05
+  cine_transition: whip
+  source: Science, 17 Dec 2026 — Breakthrough of the Year (science.org/content/article/breakthrough-2026)
+- template: viral_podcast
+  act: 1
+  chapter_title: THE CLAIM
+  say: Then, on November 20, one man posted four pages online.
+  photo: b003-laptop.jpg
+  text: Nov 20, 2026 · *four pages*
+  shot:
+    from:
+      x: 70
+      y: 50
+      z: 1.0
+    to:
+      x: 64
+      y: 48
+      z: 1.3
+  source: Science, 17 Dec 2026 — Breakthrough of the Year (science.org/content/article/breakthrough-2026)
+- template: kinetic_words
+  act: 1
+  chapter_title: THE CLAIM
+  say: He said he'd solved it. With an AI.
+  image: b004-lean-proof-final-step.jpg
+  text: Solved. / With an *AI*.
+  cine_transition: punch
+  source: Science News, 23 Nov 2026 (updated 1 Dec 2026)
+- template: montage
+  act: 1
+  chapter_title: THE CLAIM
+  say: Euler, Gauss and Hilbert never got there.
+  panels:
+  - photo: b005-leonhard-euler-handmann-1753.jpg
+    text: '*Euler*'
+    at: Euler
+  - photo: b005-carl-friedrich-gauss-1840.jpg
+    text: '*Gauss*'
+    at: Gauss
+  - photo: b005-david-hilbert-1907.jpg
+    text: '*Hilbert*'
+    at: Hilbert
+- template: stat_counter
+  act: 1
+  chapter_title: THE CLAIM
+  say: The proof is seventeen million lines of computer code.
+  value: '17'
+  suffix: ' million'
+  label: lines of computer code
+  image: b006-codewall.jpg
+  source: Lean FRO & Mathlib Initiative joint statement, 21 Nov 2026
+- template: viral_podcast
+  act: 1
+  chapter_title: THE CLAIM
+  say: This week, the journal Science named it the breakthrough of the year.
+  photo: b007-cern-data-centre.jpg
+  text: Science · *Breakthrough* of the Year
+  shot:
+    from:
+      x: 40
+      y: 50
+      z: 1.3
+    to:
+      x: 58
+      y: 50
+      z: 1.05
+  source: Science, 17 Dec 2026 — Breakthrough of the Year (science.org/content/article/breakthrough-2026)
+- template: question_hook
+  act: 1
+  chapter_title: THE CLAIM
+  say: So did a machine just beat history's greatest minds?
+  question: Did a machine just beat history's greatest *minds*?
+  guess_seconds: 0
+  image: b008-maze.jpg
+  retention: open-loop
+- template: kinetic_words
+  act: 1
+  chapter_title: THE CLAIM
+  say: And if no human can read the proof, is it really solved?
+  image: b009-proof-spine-diagram.jpg
+  text: No human can read it. / Is it *solved*?
+- template: chapter_map
+  act: 1
+  chapter_title: THE CLAIM
+  say: Nine pages. One all-night computer. And a same-day twist.
+  mode: overview
+  title: The *story*
+  reveal_words:
+  - pages
+  - computer
+  - twist
+  image: b010-candle.jpg
+  retention: payoff-promise
+  chapters:
+  - title: November 20
+  - title: The primes
+  - title: Nine pages
+  - title: The hunt
+  - title: The machine
+  - title: The verdict
+- template: chapter_title
+  act: 2
+  chapter_title: PART 1 · NOVEMBER 20
+  say: Part one. What happened on November 20.
+  number: 1
+  total: 6
+  title: November *20*
+  subtitle: A four-page note and a mountain of code
+  image: b011-sealed.jpg
+- template: viral_podcast
+  act: 2
+  chapter_title: PART 1 · NOVEMBER 20
+  say: The man is Levent Alpöge, a mathematician at the AI company Anthropic.
+  photo: b012-office.jpg
+  text: Levent Alpöge · mathematician at *Anthropic*
+  shot:
+    from:
+      x: 60
+      y: 50
+      z: 1.35
+    to:
+      x: 50
+      y: 50
+      z: 1.0
+  source: Science, 17 Dec 2026 — Breakthrough of the Year (science.org/content/article/breakthrough-2026)
+- template: zoom_to_detail
+  act: 2
+  chapter_title: PART 1 · NOVEMBER 20
+  say: 'The code ends with one line: the Riemann hypothesis.'
+  image: b013-lean-riemann-statement.jpg
+  focus:
+    x: 44.8
+    y: 45.0
+  focus_lock: true
+  zoom: 1.7
+  radius: 70
+  ring_aspect: 4.2
+  shape: circle
+  at: hypothesis
+  label: the *Riemann hypothesis*, in Lean
+  label_side: right
+  cine_transition: zoom
+  source: GrhLean comparator file (Wikimedia Commons, Apache 2.0)
+- template: kinetic_text
+  act: 2
+  chapter_title: PART 1 · NOVEMBER 20
+  say: His note says he found it working with Claude.
+  text: '"I believe I have… discovered a *proof*"'
+  subtext: Levent Alpöge, note of 20 Nov 2026
+  image: b014-translate.jpg
+  align: start
+  source: L. Alpöge, alpo.ge/remark.pdf (20 Nov 2026)
+- template: timeline_track
+  act: 2
+  chapter_title: PART 1 · NOVEMBER 20
+  say: From early October to November 20. About six weeks.
+  title: Six weeks to a *proof*
+  image: b015-hourglass.jpg
+  events:
+  - date: Oct 6
+    title: Work with Claude begins
+    text: about six weeks
+    at: October
+  - date: Nov 20
+    title: Proof posted online
+    text: 17 million lines of Lean
+    at: November
+  source: Lean FRO & Mathlib Initiative joint statement, 21 Nov 2026
+- template: viral_podcast
+  act: 2
+  chapter_title: PART 1 · NOVEMBER 20
+  say: So many people rushed in to check it that a math chat server crashed.
+  photo: b016-stack.jpg
+  text: The chat server *crashed*
+  shot:
+    from:
+      x: 70
+      y: 40
+      z: 1.0
+    to:
+      x: 70
+      y: 45
+      z: 1.3
+  source: Science, 30 Nov 2026 — Inside the global effort to make sense of AI's massive Riemann proof
+- template: name_tag
+  act: 2
+  chapter_title: PART 1 · NOVEMBER 20
+  say: Kevin Buzzard moderates that chat. People started posting memes, he said.
+  image: b017-kevin-buzzard.jpg
+  name: Kevin Buzzard
+  role: mathematician · Imperial College London
+  at: Buzzard
+  source: Science, 30 Nov 2026 — Inside the global effort to make sense of AI's massive Riemann proof
+- template: true_false
+  act: 2
+  chapter_title: PART 1 · NOVEMBER 20
+  say: True or false? The full proof runs to 250,000 pages. False. He later said that was a joke.
+  statement: The full proof runs to *250,000* pages
+  verdict: 'false'
+  verdict_at: 'False'
+  explanation: Alpöge later said that number was a *joke*
+  guess_seconds: 2
+  image: b016-stack.jpg
+  source: Science News, 23 Nov 2026 (updated 1 Dec 2026) editor's note
+- template: big_number
+  act: 2
+  chapter_title: PART 1 · NOVEMBER 20
+  say: Within five days, Anthropic's Luke Sernau cut the code by more than 98 percent, to about 300,000 lines.
+  number: '98'
+  suffix: '%'
+  caption: shorter · about 300,000 lines
+  image: b004-lean-proof-final-step.jpg
+  source: Science, 30 Nov 2026 — Inside the global effort to make sense of AI's massive Riemann proof
+- template: rehook_card
+  act: 2
+  chapter_title: PART 1 · NOVEMBER 20
+  say: But first, to see why this matters, you need the puzzle itself. And it starts with numbers every child knows.
+  kicker: But first
+  question: Why does this one puzzle *matter*?
+  next: 'Next · Part 2: The primes'
+  image: b020-chalkboard.jpg
+  at: first
+  retention: re-hook
+- template: chapter_title
+  act: 3
+  chapter_title: PART 2 · THE PRIMES
+  say: Part two. The primes.
+  number: 2
+  total: 6
+  title: The *primes*
+  subtitle: The atoms of arithmetic
+  image: b021-school-of-athens-euclid.jpg
+- template: number_grid
+  act: 3
+  chapter_title: PART 2 · THE PRIMES
+  say: Prime numbers. Two, three, five, seven. You can't split them evenly.
+  title: The *prime* numbers
+  count: 60
+  highlight: primes
+  highlight_at: Two
+  strike_at: split
+  counter_label: primes up to 60
+  image: b020-chalkboard.jpg
+- template: viral_podcast
+  act: 3
+  chapter_title: PART 2 · THE PRIMES
+  say: Over 2,000 years ago, Euclid proved they never run out.
+  photo: b023-euclid-elements-papyrus.jpg
+  text: 'Euclid: the primes *never end*'
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.0
+    to:
+      x: 45
+      y: 45
+      z: 1.3
+  source: Euclid, Elements IX.20
+- template: parallax_photo
+  act: 3
+  chapter_title: PART 2 · THE PRIMES
+  say: But they follow no simple pattern. Some sit side by side. Others leave huge gaps.
+  image: b024-ulam-spiral-primes.jpg
+  title: No simple *pattern*
+  subtitle: the primes up to 144,400, drawn as a spiral
+  move: pull
+  retention: open-loop
+- template: viral_podcast
+  act: 3
+  chapter_title: PART 2 · THE PRIMES
+  say: Around 1792, a teenage Carl Friedrich Gauss noticed something. Primes thin out at a steady rate.
+  photo: b005-carl-friedrich-gauss-1840.jpg
+  text: 'Gauss, as a teen: primes *thin out*'
+  shot:
+    from:
+      x: 50
+      y: 40
+      z: 1.3
+    to:
+      x: 50
+      y: 45
+      z: 1.05
+  source: Prime number theorem (Gauss's 1849 letter)
+- template: data_reveal
+  act: 3
+  chapter_title: PART 2 · THE PRIMES
+  say: Four primes below ten. Twenty-five below a hundred. Below a hundred thousand, 9,592.
+  kind: bar
+  labels:
+  - < 10
+  - < 100
+  - < 1,000
+  - < 10,000
+  - < 100,000
+  values:
+  - 4
+  - 25
+  - 168
+  - 1229
+  - 9592
+  title: How many *primes*?
+  highlight: 4
+  note_text: about 1 in 10
+  note_at: thousand
+  bg_image: b026-goettingen-observatory-engraving.jpg
+  source: Prime-counting function π(x)
+- template: viral_podcast
+  act: 3
+  chapter_title: PART 2 · THE PRIMES
+  say: 'Leonhard Euler had already found a bridge: one infinite sum, secretly built from every prime.'
+  photo: b005-leonhard-euler-handmann-1753.jpg
+  text: Euler's *bridge*
+  shot:
+    from:
+      x: 50
+      y: 35
+      z: 1.3
+    to:
+      x: 50
+      y: 40
+      z: 1.0
+  source: Euler product formula (1737)
+- template: rehook_card
+  act: 3
+  chapter_title: PART 2 · THE PRIMES
+  say: But nobody could say exactly how the primes are spread. Then, in 1859, a shy 33-year-old wrote nine pages.
+  kicker: Then came 1859
+  question: How are the primes *spread*?
+  next: 'Next · Part 3: Nine pages'
+  image: b026-goettingen-observatory-engraving.jpg
+  at: '1859'
+  retention: re-hook
+- template: chapter_title
+  act: 4
+  chapter_title: PART 3 · NINE PAGES
+  say: Part three. Nine pages.
+  number: 3
+  total: 6
+  title: Nine *pages*
+  subtitle: Berlin, November 1859
+  image: b029-riemann-1859-report-page-1.jpg
+- template: name_tag
+  act: 4
+  chapter_title: PART 3 · NINE PAGES
+  say: Bernhard Riemann. A poor pastor's son, so shy he feared speaking in public.
+  image: b030-bernhard-riemann.jpg
+  name: Bernhard Riemann
+  role: 1826–1866 · mathematician
+  at: Riemann
+  source: Bernhard Riemann (Wikipedia)
+- template: viral_podcast
+  act: 4
+  chapter_title: PART 3 · NINE PAGES
+  say: He studied in Göttingen, where Gauss himself steered him into mathematics.
+  photo: b031-goettingen-university-aula.jpg
+  text: Göttingen · a student of *Gauss*
+  shot:
+    from:
+      x: 40
+      y: 50
+      z: 1.25
+    to:
+      x: 58
+      y: 50
+      z: 1.05
+  source: Bernhard Riemann (Wikipedia)
+- template: parallax_photo
+  act: 4
+  chapter_title: PART 3 · NINE PAGES
+  say: In November 1859 he sent nine pages to the Berlin Academy. His only paper ever on prime numbers.
+  image: b029-riemann-1859-report-page-1.jpg
+  title: November 1859 · *9 pages*
+  move: push
+  source: On the Number of Primes Less Than a Given Magnitude (Monatsberichte, Nov 1859)
+- template: viral_podcast
+  act: 4
+  chapter_title: PART 3 · NINE PAGES
+  say: 'In it, he took Euler''s sum and stretched it into a strange new landscape: the zeta function.'
+  photo: b010-candle.jpg
+  text: The *zeta* function
+  shot:
+    from:
+      x: 60
+      y: 45
+      z: 1.0
+    to:
+      x: 66
+      y: 40
+      z: 1.35
+- template: viral_podcast
+  act: 4
+  chapter_title: PART 3 · NINE PAGES
+  say: Wherever that landscape drops to zero, you find a zero point. And those zeros steer where the primes fall.
+  photo: b034-zeta-on-critical-line.jpg
+  text: The zeros *steer* the primes
+  shot:
+    from:
+      x: 30
+      y: 70
+      z: 1.5
+    to:
+      x: 50
+      y: 55
+      z: 1.0
+- template: parallax_photo
+  act: 4
+  chapter_title: PART 3 · NINE PAGES
+  say: Mathematicians compare them to musical notes. Together, they play the primes.
+  image: b035-strings.jpg
+  title: The music of the *primes*
+  move: push
+- template: zoom_to_detail
+  act: 4
+  chapter_title: PART 3 · NINE PAGES
+  say: 'Then Riemann wrote one sentence: it is very probable that all the roots are real.'
+  image: b036-riemann-1859-very-probable.jpg
+  focus:
+    x: 56.8
+    y: 56.0
+  focus_lock: true
+  zoom: 1.6
+  radius: 80
+  ring_aspect: 4.0
+  shape: circle
+  at: probable
+  label: '"very *probable*"'
+  label_side: right
+  cine_transition: zoom
+  source: Riemann 1859, Monatsberichte der Berliner Akademie, Nov 1859 (Wikimedia Commons scan, page 4 of the paper)
+- template: quote_highlight
+  act: 4
+  chapter_title: PART 3 · NINE PAGES
+  say: 'And then: one would wish for a strict proof of this. I have put aside the search for it.'
+  quote: One would, however, wish for a *strict proof* of this; I have put aside the search for it.
+  highlights:
+  - strict proof
+  speaker: Bernhard Riemann
+  role: 1859 (translated)
+  image: b037-riemann-1859-page-4.jpg
+  paper: true
+  source: Riemann 1859 (English translation, Wikipedia)
+- template: kinetic_words
+  act: 4
+  chapter_title: PART 3 · NINE PAGES
+  say: He put it aside. For 167 years, nobody could pick it back up.
+  image: b015-hourglass.jpg
+  text: Put aside / for *167 years*
+- template: viral_podcast
+  act: 4
+  chapter_title: PART 3 · NINE PAGES
+  say: 'In plain words: every important zero sits on one straight line.'
+  photo: b039-zeta-zeros-critical-line.jpg
+  text: Every zero on *one line*?
+  shot:
+    from:
+      x: 62
+      y: 40
+      z: 1.5
+    to:
+      x: 55
+      y: 50
+      z: 1.0
+  source: Riemann hypothesis (Wikipedia; Platt & Trudgian 2021)
+- template: viral_podcast
+  act: 4
+  chapter_title: PART 3 · NINE PAGES
+  say: Seven years later, Riemann died of tuberculosis on Lake Maggiore, in Italy. He was 39.
+  photo: b040-verbania-lake-maggiore.jpg
+  text: Lake Maggiore · *1866*
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.0
+    to:
+      x: 55
+      y: 45
+      z: 1.3
+  source: Bernhard Riemann (Wikipedia)
+- template: parallax_photo
+  act: 4
+  chapter_title: PART 3 · NINE PAGES
+  say: He was buried in a small cemetery by the lake.
+  image: b041-riemann-tombstone-biganzolo.jpg
+  title: Biganzolo, Italy · *1866*
+  move: pull
+  source: Bernhard Riemann (Wikipedia)
+- template: viral_podcast
+  act: 4
+  chapter_title: PART 3 · NINE PAGES
+  say: Back in Göttingen, his housekeeper threw out some of his papers. What was lost, nobody knows.
+  photo: b042-stove.jpg
+  text: Papers *thrown out*
+  shot:
+    from:
+      x: 60
+      y: 60
+      z: 1.0
+    to:
+      x: 62
+      y: 62
+      z: 1.3
+  source: Bernhard Riemann (Wikipedia)
+- template: subscribe_nudge
+  act: 4
+  chapter_title: PART 3 · NINE PAGES
+  say: Quick pause. If you're enjoying this, subscribe. It really helps a small channel.
+  dim: 0.4
+  text: If you're enjoying this, *subscribe*. It helps a small channel.
+  channel: Mazda Media
+  at: subscribe
+  image: b043-riemann-memorial-stone-breselenz.jpg
+- template: rehook_card
+  act: 4
+  chapter_title: PART 3 · NINE PAGES
+  say: Riemann's question outlived him. And the greatest minds of the next century went hunting.
+  kicker: The hunt begins
+  question: Who would take up the *hunt*?
+  next: 'Next · Part 4: The hunt'
+  image: b044-goettingen-mathematics-institute.jpg
+  at: hunting
+  retention: re-hook
+- template: chapter_title
+  act: 5
+  chapter_title: PART 4 · THE HUNT
+  say: Part four. The hunt.
+  number: 4
+  total: 6
+  title: The *hunt*
+  subtitle: 1900 – 2000
+  image: b045-line.jpg
+- template: viral_podcast
+  act: 5
+  chapter_title: PART 4 · THE HUNT
+  say: Paris, August 1900. David Hilbert lists the great problems for the new century. Riemann's is on the list.
+  photo: b046-paris-exposition-1900.jpg
+  text: Hilbert's problems · *No. 8*
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.0
+    to:
+      x: 45
+      y: 55
+      z: 1.35
+  source: Clay Mathematics Institute; Hilbert's eighth problem
+- template: quote_cinematic
+  act: 5
+  chapter_title: PART 4 · THE HUNT
+  say: 'Hilbert reportedly joked: if he woke after a thousand years, his first question would be, has it been proven?'
+  quote: 'If I were to awaken after having slept for a thousand years, my first question would be: Has the Riemann hypothesis been *proven*?'
+  author: David Hilbert
+  role: attributed
+  year: early 1900s
+  image: b005-david-hilbert-1907.jpg
+  source: MacTutor, Hilbert quotations (attributed; Pólya 1969)
+- template: parallax_photo
+  act: 5
+  chapter_title: PART 4 · THE HUNT
+  say: 'His gravestone in Göttingen reads: we must know. We will know.'
+  image: b048-david-hilbert-grave-goettingen.jpg
+  title: '"We must know. We will *know*."'
+  move: push
+  source: Hilbert's grave, Göttingen
+- template: viral_podcast
+  act: 5
+  chapter_title: PART 4 · THE HUNT
+  say: 1950. Alan Turing points one of the world's first computers, in Manchester, at Riemann's zeros.
+  photo: b049-manchester-baby-replica.jpg
+  text: 1950 · Turing joins the *hunt*
+  shot:
+    from:
+      x: 40
+      y: 50
+      z: 1.3
+    to:
+      x: 55
+      y: 50
+      z: 1.05
+  source: A. M. Turing, Proc. LMS 1953
+- template: kinetic_words
+  act: 5
+  chapter_title: PART 4 · THE HUNT
+  say: He actually hoped to find a zero off the line, and prove Riemann wrong.
+  image: b050-tape.jpg
+  text: Hoping to prove / Riemann *wrong*
+  source: A. M. Turing, Proc. LMS 1953 ("an optimistic hope")
+- template: kinetic_text
+  act: 5
+  chapter_title: PART 4 · THE HUNT
+  say: The machine ran from 3 p.m. to 8 a.m. Every zero it checked sat on the line.
+  image: b051-alan-turing-blue-plaque.jpg
+  text: 3 p.m. → 8 a.m. · every zero *on the line*
+  align: start
+  source: A. M. Turing, Proc. LMS 1953; Odlyzko
+- template: stat_counter
+  act: 5
+  chapter_title: PART 4 · THE HUNT
+  say: Today, computers have checked more than 12 trillion zeros. Every single one is on the line.
+  value: '12.3'
+  decimals: 1
+  suffix: ' trillion'
+  label: zeros checked · all on the line
+  image: b045-line.jpg
+  source: Riemann hypothesis (Wikipedia; Platt & Trudgian 2021)
+- template: but_wait
+  act: 5
+  chapter_title: PART 4 · THE HUNT
+  say: But wait. Twelve trillion examples is still not a proof. The next zero could break the pattern.
+  sub: 12 trillion examples is *not* a proof
+  at: wait
+  image: b034-zeta-on-critical-line.jpg
+  retention: re-hook
+- template: viral_podcast
+  act: 5
+  chapter_title: PART 4 · THE HUNT
+  say: May 24, 2000. In Paris, the Clay Mathematics Institute offers a prize for a proof.
+  photo: b054-college-de-france-paris.jpg
+  text: Collège de France · *May 24, 2000*
+  shot:
+    from:
+      x: 45
+      y: 50
+      z: 1.3
+    to:
+      x: 55
+      y: 50
+      z: 1.05
+  source: Clay Mathematics Institute; AMS Notices, Sept 2000
+- template: big_number
+  act: 5
+  chapter_title: PART 4 · THE HUNT
+  say: One million dollars. For a single proof.
+  number: 1,000,000
+  prefix: $
+  caption: Clay Millennium Prize
+  image: b055-vault.jpg
+  source: Clay Mathematics Institute
+- template: rehook_card
+  act: 5
+  chapter_title: PART 4 · THE HUNT
+  say: For a century and a half, humans attacked it. So what happens when something else joins the hunt?
+  kicker: Then, in 2026
+  question: What happens when a *machine* joins in?
+  next: 'Next · Part 5: The machine'
+  image: b006-codewall.jpg
+  at: something
+  retention: re-hook
+- template: chapter_title
+  act: 6
+  chapter_title: PART 5 · THE MACHINE
+  say: Part five. The machine.
+  number: 5
+  total: 6
+  title: The *machine*
+  subtitle: 2024 – 2026
+  image: b057-alma-correlator-supercomputer.jpg
+- template: timeline_track
+  act: 6
+  chapter_title: PART 5 · THE MACHINE
+  say: In 2024, an AI scored silver at the math olympiad for teenagers. A year later, gold. This year, it went after the big problems.
+  title: AI learns *math*
+  image: b058-goettingen-mathematicians-1920.jpg
+  events:
+  - date: '2024'
+    title: Olympiad silver
+    text: Google DeepMind
+    at: silver
+  - date: '2025'
+    title: Olympiad gold
+    text: proofs in plain English
+    at: gold
+  - date: '2026'
+    title: The big problems
+    text: Navier–Stokes, Riemann…
+    at: problems
+  source: Science, 17 Dec 2026 — Breakthrough of the Year (science.org/content/article/breakthrough-2026)
+- template: viral_podcast
+  act: 6
+  chapter_title: PART 5 · THE MACHINE
+  say: Alpöge worked with Claude for about six weeks. Every step was checked by Lean, software that tests each line of logic.
+  photo: b013-lean-riemann-statement.jpg
+  text: Every step *checked* by Lean
+  shot:
+    from:
+      x: 30
+      y: 30
+      z: 1.4
+    to:
+      x: 50
+      y: 50
+      z: 1.0
+  source: Science News, 23 Nov 2026 (updated 1 Dec 2026)
+- template: checklist_reveal
+  act: 6
+  chapter_title: PART 5 · THE MACHINE
+  say: Independent checkers confirmed it compiles, uses only standard axioms, and passes separate checking programs.
+  title: What the checkers *confirmed*
+  image: b007-cern-data-centre.jpg
+  items:
+  - text: It *compiles*
+    at: compiles
+  - text: Only standard *axioms*
+    at: axioms
+  - text: Passes *separate* checkers
+    at: separate
+  source: A. Sutherland (MIT) verification page; Lean FRO & Mathlib Initiative joint statement, 21 Nov 2026
+- template: name_tag
+  act: 6
+  chapter_title: PART 5 · THE MACHINE
+  say: Fields Medal winner Terence Tao calls this new era math 2.0.
+  image: b061-terence-tao-2026.jpg
+  name: Terence Tao
+  role: UCLA · Fields Medal 2006
+  at: Tao
+  source: Science, 17 Dec 2026 — Breakthrough of the Year (science.org/content/article/breakthrough-2026)
+- template: kinetic_words
+  act: 6
+  chapter_title: PART 5 · THE MACHINE
+  say: 'His point: proofs are suddenly cheap. Understanding them is the hard part.'
+  image: b062-terence-tao-teaching-2025.jpg
+  text: Proofs are *cheap*. / Understanding isn't.
+  source: Science, 17 Dec 2026 — Breakthrough of the Year (science.org/content/article/breakthrough-2026)
+- template: versus_split
+  act: 6
+  chapter_title: PART 5 · THE MACHINE
+  say: Some are thrilled. It's an historic achievement, says Bryna Kra. Others say no human can claim responsibility for it.
+  a_title: Thrilled
+  a_sub: '"An historic achievement" · Bryna Kra'
+  b_title: Worried
+  b_sub: No human can claim to be *responsible*
+  a_image: b001-summit.jpg
+  b_image: b008-maze.jpg
+  vs_text: VS
+  source: Science News, 23 Nov 2026 (updated 1 Dec 2026)
+- template: quote_highlight
+  act: 6
+  chapter_title: PART 5 · THE MACHINE
+  say: 'NYU''s Maksym Radziwill put it bluntly: math is about the question why, and this doesn''t answer it.'
+  quote: The object of mathematics… is really the question 'why?' and this doesn't answer it at *all*.
+  highlights:
+  - why?
+  speaker: Maksym Radziwill
+  role: mathematician, NYU
+  image: b009-proof-spine-diagram.jpg
+  source: Quanta Magazine, 20 Nov 2026
+- template: viral_podcast
+  act: 6
+  chapter_title: PART 5 · THE MACHINE
+  say: And the million dollars? Clay hasn't paid it. Its rules ask for broad acceptance, and it calls the road ahead arduous.
+  photo: b054-college-de-france-paris.jpg
+  text: '$1M prize: *not yet*'
+  shot:
+    from:
+      x: 55
+      y: 50
+      z: 1.0
+    to:
+      x: 50
+      y: 45
+      z: 1.3
+  source: Clay Mathematics Institute, 4 Dec 2026
+- template: but_wait
+  act: 6
+  chapter_title: PART 5 · THE MACHINE
+  say: But wait. On the very same day, a 940-page proof written entirely by humans appeared too.
+  sub: A 940-page *human* proof, the same day
+  at: wait
+  image: b002-bernhard-riemann-portrait.jpg
+  retention: re-hook
+  source: Quanta Magazine, 20 Nov 2026
+- template: viral_podcast
+  act: 6
+  chapter_title: PART 5 · THE MACHINE
+  say: Experts are still checking it. Its author's earlier attempt did not hold up, so many are waiting.
+  photo: b044-goettingen-mathematics-institute.jpg
+  text: Still being *checked*
+  shot:
+    from:
+      x: 40
+      y: 50
+      z: 1.3
+    to:
+      x: 58
+      y: 50
+      z: 1.05
+  source: Quanta Magazine, 20 Nov 2026
+- template: rehook_card
+  act: 6
+  chapter_title: PART 5 · THE MACHINE
+  say: So is the Riemann hypothesis solved? And who deserves the credit?
+  kicker: The real question
+  question: Solved? And who gets the *credit*?
+  next: 'Next · Part 6: The verdict'
+  image: b068-scale.jpg
+  at: solved
+  retention: re-hook
+- template: chapter_title
+  act: 7
+  chapter_title: PART 6 · THE VERDICT
+  say: Part six. The verdict.
+  number: 6
+  total: 6
+  title: The *verdict*
+  subtitle: Solved, checked, not yet understood
+  image: b069-puzzle.jpg
+- template: viral_podcast
+  act: 7
+  chapter_title: PART 6 · THE VERDICT
+  say: Fields medalist James Maynard says AI ran the last little bit of the race. Humans did most of the work, over decades.
+  photo: b070-relay.jpg
+  text: AI ran the *last mile*
+  shot:
+    from:
+      x: 60
+      y: 50
+      z: 1.0
+    to:
+      x: 62
+      y: 50
+      z: 1.3
+  source: Science and Technology Daily, 15 Dec 2026
+- template: montage
+  act: 7
+  chapter_title: PART 6 · THE VERDICT
+  say: Euclid. Riemann. Turing. The AI learned from all of them.
+  panels:
+  - photo: b021-school-of-athens-euclid.jpg
+    text: '*Euclid*'
+    at: Euclid
+  - photo: b030-bernhard-riemann.jpg
+    text: '*Riemann*'
+    at: Riemann
+  - photo: b051-alan-turing-blue-plaque.jpg
+    text: '*Turing*'
+    at: Turing
+  source: Science News, 23 Nov 2026 (updated 1 Dec 2026)
+- template: kinetic_words
+  act: 7
+  chapter_title: PART 6 · THE VERDICT
+  say: Maybe, one mathematician said, we've overvalued whoever goes the last mile.
+  image: b068-scale.jpg
+  text: Who goes the *last mile*?
+  source: Science, 30 Nov 2026 — Inside the global effort to make sense of AI's massive Riemann proof (Emily Riehl)
+- template: zoom_to_detail
+  act: 7
+  chapter_title: PART 6 · THE VERDICT
+  say: In 1859, Riemann called it very probable. 167 years later, the code says it's true.
+  image: b036-riemann-1859-very-probable.jpg
+  focus:
+    x: 56.8
+    y: 56.0
+  focus_lock: true
+  zoom: 1.4
+  radius: 80
+  ring_aspect: 4.0
+  shape: circle
+  at: probable
+  label: 1859 → *2026*
+  label_side: right
+  retention: callback
+  source: Riemann 1859; Lean FRO & Mathlib Initiative joint statement, 21 Nov 2026
+- template: viral_podcast
+  act: 7
+  chapter_title: PART 6 · THE VERDICT
+  say: What nobody can say yet is why it's true. And for Riemann, the why was the whole point.
+  photo: b041-riemann-tombstone-biganzolo.jpg
+  text: The *why* is still missing
+  cine_letterbox: true
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.0
+    to:
+      x: 50
+      y: 45
+      z: 1.35
+  retention: payoff
+- template: chapter_map
+  act: 7
+  chapter_title: PART 6 · THE VERDICT
+  say: 'So: found with a machine, checked by machines, and still waiting for a human who understands it.'
+  mode: complete
+  title: The *story*
+  image: b069-puzzle.jpg
+  next: 'Next: can AI do science?'
+  chapters:
+  - title: November 20
+  - title: The primes
+  - title: Nine pages
+  - title: The hunt
+  - title: The machine
+  - title: The verdict
+- template: end_screen
+  act: 7
+  chapter_title: PART 6 · THE VERDICT
+  say: 'Who deserves the credit: the AI, the mathematician, or 167 years of humans? Tell me in the comments.'
+  question: Who deserves the *credit*?
+  eyebrow: Comment below
+  subscribe: SUBSCRIBE
+  image: b024-ulam-spiral-primes.jpg
+  retention: comment-question
+  videos:
+  - title: A Secret Room Hidden in a Pyramid for 4,500 Years
+    image: b076-end-pyramid.jpg
+    label: Watch next
+  - title: Who Really Invented Christmas?
+    image: b076-end-christmas.jpg
+    label: Also on the channel

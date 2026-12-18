@@ -77,6 +77,7 @@
        "montage",
        "myth_vs_fact",
        "name_tag",
+       "number_grid",
        "number_morph",
        "parallax_photo",
        "percentage_ring",
@@ -179,6 +180,7 @@
        "myth_or_fact",
        "name_super",
        "nametag",
+       "number-grid",
        "number-morph",
        "odometer",
        "original-vs-replication",
@@ -192,6 +194,7 @@
        "place_card",
        "podcast-question",
        "poll",
+       "prime_grid",
        "progress",
        "progress_bar",
        "punch-in",
@@ -210,6 +213,7 @@
        "roadmap",
        "roll_call",
        "sequence",
+       "sieve_grid",
        "split-compare",
        "split-crack",
        "split-screen",
@@ -1900,6 +1904,77 @@
          "description": "word of say that brings the tag in"
         },
         "source": {}
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "number_grid",
+          "number-grid",
+          "prime_grid",
+          "sieve_grid"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [],
+       "properties": {
+        "count": {
+         "type": [
+          "number",
+          "string"
+         ],
+         "minimum": 10,
+         "maximum": 100,
+         "description": "how many numbers (10–100, default 60)"
+        },
+        "highlight": {
+         "enum": [
+          "primes",
+          "list"
+         ],
+         "description": "what lights up: primes | list"
+        },
+        "numbers": {
+         "type": "array",
+         "description": "numbers to light up (when highlight: list)"
+        },
+        "highlight_at": {
+         "description": "word of say when the numbers light up"
+        },
+        "strike_at": {
+         "description": "word of say when the other numbers are crossed out (optional)"
+        },
+        "title": {
+         "description": "title (*star* one word)"
+        },
+        "eyebrow": {
+         "description": "small label above the title"
+        },
+        "caption": {
+         "description": "caption under the grid"
+        },
+        "caption_at": {
+         "description": "word of say for the caption"
+        },
+        "counter_label": {
+         "description": "counter label (default PRIMES)"
+        },
+        "color": {
+         "enum": [
+          "accent",
+          "danger",
+          "good"
+         ],
+         "description": "highlight colour: accent | danger | good"
+        },
+        "image": {
+         "description": "background photo (dimmed ≤ 0.55)"
+        }
        }
       }
      },
