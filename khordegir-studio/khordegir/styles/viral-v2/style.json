@@ -643,6 +643,20 @@
    },
    "tier": "core",
    "show_example": true
+  },
+  "number_grid": {
+   "role": "data",
+   "use": "Grid of the numbers 1…N: the primes (or your `numbers`) light up on `highlight_at`, a counter counts them, `strike_at` crosses out the rest like a sieve. For primes, multiples, 'which numbers…' beats.",
+   "devices": [
+    "number reveal",
+    "pattern interrupt",
+    "sieve"
+   ],
+   "defaults": {
+    "cine_camera": "lock"
+   },
+   "tier": "core",
+   "show_example": true
   }
  },
  "directives": {
@@ -830,7 +844,8 @@
    "map_dots",
    "subscribe_nudge",
    "rehook_card",
-   "split_crack"
+   "split_crack",
+   "number_grid"
   ],
   "photo_templates": [
    "viral_podcast",
@@ -913,6 +928,7 @@
   "templates/montage/template.js": "c750c51d7a7ed06f",
   "templates/myth_vs_fact/template.js": "7b70bd3bfc16d543",
   "templates/name_tag/template.js": "b243e78e72b6e2e2",
+  "templates/number_grid/template.js": "08c8d200da08e955",
   "templates/number_morph/template.js": "5e8f934439a1c43e",
   "templates/parallax_photo/template.js": "feafd9c14f0dcb99",
   "templates/percentage_ring/template.js": "8572855ecdaaaab8",

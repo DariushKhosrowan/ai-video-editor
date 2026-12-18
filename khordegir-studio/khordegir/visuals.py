@@ -28,7 +28,7 @@ LEGACY_THEMES = {"english-convey"}
 FALLBACK_TEMPLATES = {
     "kinetic_words", "kinetic_text", "question_hook", "true_false", "timeline_track", "checklist_reveal",
     "subscribe_nudge", "end_screen", "rehook_card", "chapter_map", "chapter_title", "chapter_card", "but_wait",
-    "stat_counter", "vote_tally", "stamp_sequence", "big_text", "define_term",
+    "stat_counter", "vote_tally", "stamp_sequence", "big_text", "define_term", "number_grid",
 }
 # the picture every one of these templates reads (a list field counts when any item has a picture)
 IMAGE_KEYS = ("image", "photo", "bg_image", "a_image", "b_image", "map")

@@ -4238,6 +4238,115 @@ window.TEMPLATE_INDEX = [
   }
  },
  {
+  "name": "number_grid",
+  "js": "../templates/number_grid/template.js",
+  "schema": {
+   "name": "number_grid",
+   "label": "Number grid (1…N; primes or chosen numbers light up on their words, a counter counts them)",
+   "aliases": [
+    "number-grid",
+    "prime_grid",
+    "sieve_grid"
+   ],
+   "category": "data",
+   "order": 35,
+   "version": 1,
+   "description": "A grid of the whole numbers 1…N (10–100) over a dimmed photo. On `highlight_at` the chosen numbers light up one after another (default: the primes; or your own `numbers` list), the rest fade back, and a corner counter counts the lit cells (it never stalls: it lands with the last cell). `strike_at` crosses out the unlit numbers like the sieve of Eratosthenes. For primes, even/odd, multiples, 'which numbers…' beats.",
+   "fields": [
+    {
+     "key": "count",
+     "label": "how many numbers (10–100, default 60)",
+     "type": "number",
+     "min": 10,
+     "max": 100
+    },
+    {
+     "key": "highlight",
+     "label": "what lights up: primes | list",
+     "type": "text",
+     "options": [
+      "primes",
+      "list"
+     ]
+    },
+    {
+     "key": "numbers",
+     "label": "numbers to light up (when highlight: list)",
+     "type": "list"
+    },
+    {
+     "key": "highlight_at",
+     "label": "word of say when the numbers light up",
+     "type": "text"
+    },
+    {
+     "key": "strike_at",
+     "label": "word of say when the other numbers are crossed out (optional)",
+     "type": "text"
+    },
+    {
+     "key": "title",
+     "label": "title (*star* one word)",
+     "type": "text",
+     "editable": true,
+     "max_len": 60
+    },
+    {
+     "key": "eyebrow",
+     "label": "small label above the title",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "caption",
+     "label": "caption under the grid",
+     "type": "text",
+     "editable": true,
+     "max_len": 90
+    },
+    {
+     "key": "caption_at",
+     "label": "word of say for the caption",
+     "type": "text"
+    },
+    {
+     "key": "counter_label",
+     "label": "counter label (default PRIMES)",
+     "type": "text",
+     "max_len": 20
+    },
+    {
+     "key": "color",
+     "label": "highlight colour: accent | danger | good",
+     "type": "text",
+     "options": [
+      "accent",
+      "danger",
+      "good"
+     ]
+    },
+    {
+     "key": "image",
+     "label": "background photo (dimmed ≤ 0.55)",
+     "type": "image"
+    }
+   ],
+   "example": {
+    "template": "number_grid",
+    "say": "Prime numbers. Two, three, five, seven, eleven. Numbers that cannot be split into smaller equal groups.",
+    "title": "The *prime* numbers",
+    "count": 60,
+    "highlight": "primes",
+    "highlight_at": "Two",
+    "strike_at": "split",
+    "counter_label": "primes",
+    "caption": "Only 1 and itself divide a *prime*",
+    "caption_at": "groups",
+    "source": "Euclid, Elements IX.20; any table of primes"
+   }
+  }
+ },
+ {
   "name": "split_crack",
   "js": "../templates/split_crack/template.js",
   "schema": {

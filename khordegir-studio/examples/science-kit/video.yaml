@@ -1,0 +1,52 @@
+# science-kit — a short English deck that shows the reusable template built for the
+# "Did AI Just Solve Math's Biggest Mystery?" video (Riemann hypothesis, Dec 2026): number_grid, in both modes
+# (the primes, and your own list), with the sieve strike-out. Copy any beat into your own video.yaml.
+# Build/preview:  python3 -m khordegir lint examples/science-kit
+#                 python3 -m khordegir stills examples/science-kit
+# Photos are the studio's bundled stock (khordegir/assets/…); facts are sourced in each beat's `source`.
+title: "The Primes (template gallery)"
+style: viral-v2
+theme: mazda-media
+presenter: hidden
+chapters:
+  - {title: "THE PRIMES", short: "The primes", image: assets/library-research-archive.jpg}
+slides:
+  - template: number_grid
+    act: 1
+    chapter_title: THE PRIMES
+    say: Prime numbers. Two, three, five, seven. You cannot split them.
+    title: The *prime* numbers
+    count: 60
+    highlight: primes
+    highlight_at: Two
+    strike_at: split
+    counter_label: primes
+    image: assets/vintage-manuscript-desk.jpg
+    source: Euclid, Elements IX.20; table of primes
+  - template: number_grid
+    act: 1
+    chapter_title: THE PRIMES
+    say: Twin primes sit side by side, like eleven and thirteen.
+    title: Twin *primes*
+    count: 40
+    highlight: list
+    numbers: [3, 5, 7, 11, 13, 17, 19, 29, 31]
+    highlight_at: eleven
+    counter_label: twins
+    color: good
+    caption: Do they go on *forever*?
+    caption_at: thirteen
+    retention: payoff-promise
+    image: assets/library-research-archive.jpg
+    source: Twin prime conjecture (open problem)
+  - template: end_screen
+    act: 1
+    chapter_title: THE PRIMES
+    say: Which prime pattern surprises you most? Tell me below.
+    question: Which pattern in the primes surprises you *most*?
+    eyebrow: Comment below
+    videos:
+      - {title: "Did AI Just Solve Math's Biggest Mystery?", image: assets/ai-glass-reflection.jpg, label: Watch next}
+      - {title: "A Secret Room Hidden in a Pyramid", image: assets/vintage-globe.jpg, label: Also on the channel}
+    subscribe: SUBSCRIBE
+    retention: comment-question
