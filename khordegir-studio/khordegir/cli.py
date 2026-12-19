@@ -125,6 +125,22 @@ def build_parser() -> argparse.ArgumentParser:
     p_st.add_argument("--png", action="store_true", help="Save PNG stills instead of JPEG")
     p_st.add_argument("--no-pdf", action="store_true", help="Skip slides.pdf")
     p_st.add_argument("--columns", type=int, default=6, help="Contact sheet columns (default 6)")
+    _job_flags(p_st)
+    p_sh = sub.add_parser("shorts", help="Vertical Shorts (9:16) from metadata.json's shorts beat ranges → out/shorts/short-N.mp4 (resumable per clip)")
+    p_sh.add_argument("project", help="Project directory containing video.yaml + metadata.json")
+    p_sh.add_argument("--short", default="", help="Comma-separated short numbers (default: all)")
+    p_sh.add_argument("--format", dest="fmt", default="9:16", help="Format (default 9:16)")
+    p_sh.add_argument("--fps", type=int, default=30)
+    p_sh.add_argument("--end-frame", type=int, default=None, help="Render only the first N frames of each clip (quick check)")
+    _job_flags(p_sh)
+    p_gen = sub.add_parser("generate", help="Generate a project's pictures (Commons / URL / local / AI), licences, voice guide, lint and build from generate.yaml — resumable per beat")
+    p_gen.add_argument("project", help="Project directory containing video.yaml (+ generate.yaml)")
+    p_gen.add_argument("--build", choices=("stills", "render", "none"), default=None, help="What to build after lint (default: generate.yaml's build, else stills)")
+    p_gen.add_argument("--tts", dest="tts", action="store_true", default=None, help="Also make the spoken guide track (offline voice)")
+    p_gen.add_argument("--no-tts", dest="tts", action="store_false")
+    p_gen.add_argument("--no-lint", dest="lint", action="store_false", default=None)
+    p_gen.add_argument("--plan", action="store_true", help="Only show the steps and which of them would run")
+    _job_flags(p_gen)
 
     p_reel = sub.add_parser("reel", help="Continuous cinematic edit: render a beat range back-to-back on one stage (real cross-transitions) + reel cue sheet")
     p_reel.add_argument("project", help="Project directory containing video.yaml")
@@ -185,6 +201,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_set.add_argument("--check", action="store_true", help="Only show the ✓/✗ checklist with a fix per item")
     p_set.add_argument("--no-voice", dest="voice", action="store_false", help="Skip the offline read-aloud voice (63 MB)")
     p_set.add_argument("--no-browser", dest="browser", action="store_false", help="Skip Chromium for Playwright (Finish → MP4)")
+    p_set.add_argument("--progress", action="store_true", help="Print machine-readable progress lines (@@kh {json}) for the Studio")
+    p_set.add_argument("--resume", action="store_true", help=argparse.SUPPRESS)  # setup always checks first: resume = run again
+    p_set.add_argument("--restart", action="store_true", help=argparse.SUPPRESS)
     p_voi = sub.add_parser("voices", help="Offline read-aloud voice for the Studio's 🔊 Read: show status; --install downloads (or --from copies) the Piper English voice and test-speaks it")
     p_voi.add_argument("--install", action="store_true", help="Download en_US-lessac-medium (~63 MB) into ~/.cache/khordegir/piper once, then verify it")
     p_voi.add_argument("--from", dest="source", default=None, help="Copy the model from a folder or .onnx file instead of downloading (when Hugging Face is blocked)")
@@ -271,6 +290,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_ev.add_argument("--download", action="store_true", help="Download the voice models now (the installer does this)")
     p_ev.add_argument("--json", action="store_true", help="Print the full report as JSON at the end")
     _voice_flags(p_ev)
+    _job_flags(p_ev)
 
     for cmd_name in ("build", "render"):
         p_r = sub.add_parser(cmd_name, help="Build/render a video.yaml project across 16:9, 9:16, and/or 1:1 (render-farm ready)")
@@ -348,7 +368,7 @@ def _music_cmd(args: argparse.Namespace) -> int:
     return 0
 
 
-def _enhance_voice(args: argparse.Namespace) -> int:
+def _enhance_voice(args: argparse.Namespace, argv: Optional[List[str]] = None) -> int:
     from . import voice_enhance as ve
     say = lambda m: print(m, flush=True)  # noqa: E731 — progress lines for the Studio job window
     if args.check or args.download:
@@ -391,8 +411,14 @@ def _enhance_voice(args: argparse.Namespace) -> int:
               controls=ve.controls_from_args(args), true_peak=args.true_peak)
     if args.preview:
         rep = ve.preview(args.input, Path(args.out).parent if args.out else None, args.preview, **kw)
-    else:
-        rep = ve.enhance(args.input, args.out, **kw)
+    else:  # resumable: the enhanced voice is checkpointed (and cached by content) before the mux
+        from .steps import StepFailed as _SF
+        try:
+            rep = ve.enhance_job(args.input, args.out, resume=args.resume, only=args.only, progress=_progress_sink(args),
+                                 argv=_argv_for_resume(argv), **kw)
+        except _SF as e:
+            print(f"✗ stopped at step '{e.step}': {e.reason}\n  fix: {e.hint}\n  resume: run the same command again", flush=True)
+            return 4
     if rep.get("fallback"):
         print("  note:", rep["fallback"])
     if args.json:
@@ -820,7 +846,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         from .voice_file import main_extract
         return main_extract(args)
     if args.command == "enhance-voice":
-        return _enhance_voice(args)
+        return _enhance_voice(args, argv)
     if args.command == "music":
         return _music_cmd(args)
     if args.command == "voices":
@@ -829,7 +855,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         return _dictionary_cmd(args)
     if args.command == "setup":
         from .autosetup import setup_cmd
-        return setup_cmd(check_only=args.check, voice=args.voice, browsers=args.browser)
+        return setup_cmd(check_only=args.check, voice=args.voice, browsers=args.browser, progress=_progress_sink(args),
+                         argv=_argv_for_resume(argv))
     if args.command in ("live", "studio"):
         from .live import serve
         project = args.project
@@ -853,12 +880,49 @@ def main(argv: Optional[List[str]] = None) -> int:
                 print("Close every Chrome/Edge window and open them again for it to take effect.")
         return 0
 
+    if args.command in ("shorts", "generate"):
+        from .steps import StepFailed as _SF, JobLocked as _JL
+        try:
+            if args.command == "shorts":
+                from .shorts import make_shorts
+                which = [int(x) for x in args.short.split(",") if x.strip()] if args.short else None
+                res = make_shorts(args.project, which=which, fmt=args.fmt, fps=args.fps, end_frame=args.end_frame,
+                                  resume=args.resume, only=args.only, progress=_progress_sink(args),
+                                  log=lambda m: print(m, flush=True), argv=_argv_for_resume(argv))
+                for f in res["shorts"]:
+                    print(f"✓ {f}")
+                return 0
+            if args.command == "generate":
+                from . import generate as _gen
+                kw = dict(build=args.build, tts=args.tts, lint=args.lint)
+                if args.plan:
+                    job = _gen.build_job(args.project, **kw)
+                    todo = job.plan()
+                    for n in job._topo():
+                        print(f"{'run ' if n in todo else 'keep'}  {job.steps[n].label}" + (f"  ({job.why_stale(job.steps[n])})" if n in todo else ""))
+                    return 0
+                res = _gen.generate(args.project, resume=args.resume, only=args.only, progress=_progress_sink(args),
+                                    log=lambda m: print(m, flush=True), argv=_argv_for_resume(argv), **kw)
+                print(f"✓ generate: {res['steps']} step(s), {res['kept']} kept from before · manifest {res['manifest']}")
+                return 0
+            return 1
+        except _SF as e:
+            print(f"✗ stopped at step '{e.step}': {e.reason}", flush=True)
+            print(f"  fix: {e.hint}", flush=True)
+            print("  resume: run the same command again (finished steps are kept), or `khordegir jobs`", flush=True)
+            return 4
+        except _JL as e:
+            print(f"✗ {e}", flush=True)
+            return 5
+
     if args.command == "stills":
         from .stills import render_stills
         slide_filter = [int(x.strip()) for x in args.slide.split(",") if x.strip()] if args.slide else None
         res = render_stills(
             args.project, out_dir=args.out, presenter=args.presenter, slide_filter=slide_filter,
             image_format="png" if args.png else "jpg", pdf=not args.no_pdf, columns=args.columns,
+            resume=args.resume, only=args.only, progress=_progress_sink(args), log=lambda m: print(m, flush=True),
+            argv=_argv_for_resume(argv),
         )
         flagged = [r for r in res["report"] if r["overflow"] or r["offstage"] or r["brokenImages"] or r["cam"]]
         print(json.dumps({k: res.get(k) for k in ("project", "presenter", "out_dir", "contact_sheet", "pdf")}, ensure_ascii=False, indent=2))
@@ -893,6 +957,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             only=getattr(args, "only", None),
             progress=_progress_sink(args),
             progress_log=lambda m: print(m, flush=True),
+            argv=_argv_for_resume(argv),
         )
         print(json.dumps({
             "project": res["project"],

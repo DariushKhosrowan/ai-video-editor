@@ -35,7 +35,7 @@ STUDIO_DIR = PKG_DIR.parent          # khordegir-studio/
 REPO_ROOT = STUDIO_DIR.parent        # the git checkout (where .venv lives)
 GUARD = "KHORDEGIR_VENV_ACTIVE"
 # commands that may create the venv when a package is missing (the others only use a venv that already exists)
-CREATE_FOR = ("setup", "live", "studio", "dictionary", "voices", "finish", "reel", "stills", "build", "render")
+CREATE_FOR = ("setup", "live", "studio", "dictionary", "voices", "finish", "reel", "stills", "build", "render", "generate", "shorts")
 
 # import name → pip requirement. All optional: the Studio runs without them, each feature says what it lacks.
 PACKAGES: Dict[str, Dict[str, str]] = {
@@ -217,6 +217,7 @@ class Setup:
         self.started_at: Optional[float] = None
         self.lines: List[str] = []
         self.did_install = False
+        self.job_id = ""
         self.voice, self.browsers = voice, browsers
         stu = f"cd {STUDIO_DIR} && "
         py = str(venv_python()) if venv_python().is_file() else "python3"
@@ -401,7 +402,43 @@ class Setup:
         ok = install_playwright_browsers(self.log, on_line=on_line) and _pw_launch_ok()
         self._set("browser", ok=ok, state="ok" if ok else "failed", progress=1.0 if ok else 0.0)
 
-    def run(self, check_first: bool = True) -> Dict[str, Any]:
+    def job(self, progress: Optional[Callable[[Dict[str, Any]], None]] = None, argv: Optional[List[str]] = None):
+        """The setup as a steps.Job (manifest + registry entry, shown in the Studio's job panel, `khordegir jobs`):
+        one step per item. Every item is checked first and only installed when missing (idempotent), so the steps
+        always run (``force``) and a finished one costs a check; a failed item keeps its reason + fix and the others
+        still run. Downloads inside use the resumable ``steps.download``."""
+        from . import steps as stp
+
+        def item_step(key: str, fn: Callable[[], None]) -> Callable[[Any], Dict[str, Any]]:
+            def run(ctx) -> Dict[str, Any]:
+                it = self.items[key]
+                if not it.ok:
+                    fn()
+                if not self.items[key].ok:
+                    e = stp.StepFailed(key, f"{it.label}: {it.detail or 'not installed'}", it.hint)
+                    raise e
+                return {"ok": True}
+            return run
+
+        def venv(ctx) -> Dict[str, Any]:
+            if not self.items["venv"].ok:
+                raise stp.StepFailed("venv", "no virtual environment: pip cannot install into the system Python (PEP 668)",
+                                     self.items["venv"].hint)
+            return {"ok": True}
+        job = stp.Job("setup", stp.config_dir() / "setup", kind="setup", title="Setup (packages, Chromium, dictionary, voice)",
+                      log=self.log, progress=progress, argv=argv, parallel=3)
+        job.add(stp.Step("venv", venv, label=self.items["venv"].label, required=False, retries=0, weight=0.1))
+        job.add(stp.Step("packages", item_step("packages", self.install_packages), label=self.items["packages"].label,
+                         deps=["venv"], required=False, retries=0, weight=3.0))
+        for key, fn in (("dictionary", self.install_dictionary), ("voice", self.install_voice), ("browser", self.install_browser)):
+            if key in self.items:
+                job.add(stp.Step(key, item_step(key, fn), label=self.items[key].label, deps=["packages"], required=False,
+                                 retries=0, weight={"dictionary": 2.0, "voice": 4.0, "browser": 8.0}[key]))
+        return job
+
+    def run(self, check_first: bool = True, progress: Optional[Callable[[Dict[str, Any]], None]] = None,
+            argv: Optional[List[str]] = None) -> Dict[str, Any]:
+        from . import steps as stp
         with self.lock:
             if self.running:
                 return self.snapshot()
@@ -418,15 +455,16 @@ class Setup:
                             it.state = "pending"
             if not self.items["venv"].ok:
                 self.log("✗ no virtual environment: pip cannot install into the system Python (PEP 668)")
-            self.install_packages()
-            jobs = [f for k, f in (("dictionary", self.install_dictionary), ("voice", self.install_voice),
-                                   ("browser", self.install_browser)) if k in self.items and not self.items[k].ok]
-            with ThreadPoolExecutor(max_workers=3) as ex:  # independent downloads, different hosts
-                for f in [ex.submit(j) for j in jobs]:
-                    try:
-                        f.result()
-                    except Exception as e:
-                        self.log(f"✗ {e}")
+            job = self.job(progress=progress, argv=argv)
+            self.job_id = job.id
+            try:
+                job.run(force=list(job.steps))
+            except stp.JobLocked as e:
+                self.log(f"✗ {e}")
+            except stp.StepFailed:
+                pass  # the failed items keep their reason + fix in the checklist and in the job's manifest
+            except Exception as e:  # noqa: BLE001
+                self.log(f"✗ {e}")
         finally:
             with self.lock:
                 self.running, self.finished = False, True
@@ -459,10 +497,11 @@ def format_checklist(snap: Dict[str, Any]) -> str:
     return "\n".join(out)
 
 
-def setup_cmd(check_only: bool = False, voice: bool = True, browsers: bool = True) -> int:
+def setup_cmd(check_only: bool = False, voice: bool = True, browsers: bool = True, progress: Any = None,
+              argv: Optional[List[str]] = None) -> int:
     print(f"Khordegir Studio setup · Python {sys.version.split()[0]} · {sys.executable}")
     s = Setup(log=lambda m: print(m, flush=True), voice=voice, browsers=browsers)
-    snap = s.check() if check_only else s.run()
+    snap = s.check() if check_only else s.run(progress=progress, argv=argv)
     if check_only:
         s.finished = True
         snap = s.snapshot()

@@ -988,6 +988,59 @@ def enhance(src: str | Path, out: Optional[str | Path] = None, *, preset: str = 
     return rep
 
 
+def enhance_job(src: str | Path, out: Optional[str | Path] = None, *, resume: bool = True, only: Optional[str] = None,
+                log: Optional[Log] = None, progress: Optional[Callable[[Dict[str, Any]], None]] = None,
+                argv: Optional[List[str]] = None, **kw: Any) -> Dict[str, Any]:
+    """``enhance`` as a RESUMABLE job (steps.py): ``voice`` (analyse + clean-up + loudness → the finished voice as WAV,
+    content-cached: the same take with the same settings is never enhanced twice) then ``mux`` (the video stream-copied
+    with the new voice, or the audio file encoded). A crash in the mux keeps the enhanced voice; a changed setting
+    reruns the voice and the mux only."""
+    from . import steps as _steps
+    s = Path(src).resolve()
+    if not s.is_file():
+        raise FileNotFoundError(s)
+    info = probe_streams(s)
+    if not info["audio"]:
+        raise ValueError(f"{s.name} has no audio stream")
+    dst = Path(out).resolve() if out else default_out(s, bool(info["video"]))
+    if dst == s:
+        raise ValueError("the output would overwrite the input — pick another -o")
+    has_video = bool(info["video"]) and dst.suffix.lower() in VIDEO_EXTS
+    say = log or (lambda m: None)
+    opts = {k: v for k, v in kw.items() if k in ("preset", "strength", "target_lufs", "backend", "controls", "true_peak")}
+    job = _steps.Job("voice-" + _steps.stable_hash({"in": str(s), "out": str(dst)})[:12], dst.parent, kind="voice",
+                     title=f"Podcast voice · {s.name}", log=say, progress=progress, argv=argv, parallel=1)
+
+    def voice(ctx) -> Dict[str, Any]:
+        rep = enhance(s, ctx.out("wav"), log=say, **{k: v for k, v in kw.items() if k != "keep_temp"})
+        rep.pop("out", None)
+        return rep
+
+    def mux(ctx) -> Dict[str, Any]:
+        wav = ctx.output("voice", "wav")
+        o = ctx.out("out")
+        say("writing " + dst.name + (" (video copied, not re-encoded)" if has_video else "") + " …")
+        if has_video:
+            off = audio_offset(s)
+            itso = ["-itsoffset", f"{off:.6f}"] if abs(off) > 0.0005 else []
+            _run([_ffmpeg(), "-y", "-i", str(s), *itso, "-i", str(wav), "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy",
+                  *audio_codec_args(dst), "-ac", "2", "-ar", str(SR), "-map_metadata", "0", "-movflags", "+faststart", str(o)])
+        else:
+            _run([_ffmpeg(), "-y", "-i", str(wav), *audio_codec_args(dst), "-ar", str(SR), str(o)])
+        return {"video_copied": has_video}
+
+    job.add(_steps.Step("voice", voice, label="Analyse + enhance the voice", outputs={"wav": "voice.wav"}, inputs=[s],
+                        options=opts, cache=True, retries=1, weight=8.0))
+    job.add(_steps.Step("mux", mux, label="Write " + dst.name, deps=["voice"], outputs={"out": dst}, final=("out",),
+                        options={"video": has_video}, retries=1, weight=1.0))
+    job.run(resume=resume, only=only)
+    rep = dict(job.result("voice") or {})
+    after = measure(dst)
+    rep.update({"ok": True, "in": str(s), "out": str(dst), "video_copied": has_video, "after": after, "job": job.id})
+    say(f"✓ {dst.name}: {after['lufs']:.1f} LUFS · true peak {after['true_peak']:.1f} dBTP")
+    return rep
+
+
 def preview(src: str | Path, out_dir: Optional[str | Path] = None, seconds: float = 15.0, log: Optional[Log] = None, **kw: Any) -> Dict[str, Any]:
     """A/B preview of the ``seconds`` with the most speech: <stem>.voice-before.wav / -after.wav (same loudness, so
     the comparison is honest), <stem>.voice-ab.mp3 (before, beep-free gap, after) and <stem>.voice-ab.png

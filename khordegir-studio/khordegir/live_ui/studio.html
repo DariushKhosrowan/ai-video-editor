@@ -31,6 +31,7 @@
       <hr>
       <button data-feature="create.check_images" data-act="checkImages">Check images now</button>
       <button data-feature="create.images_report" data-act="tool" data-tool="images">Images report (missing / drop-ins)</button>
+      <button data-feature="create.generate" data-act="tool" data-tool="generate" title="From generate.yaml: Commons / web / local / AI pictures, img/LICENSES.md, the spoken guide, lint, stills. Resumable: a stopped run continues at the beat it stopped at">Generate pictures, licences + check (resumable)</button>
     </div></div>
   <div class="menu" data-menu="edit"><button class="mtop">Edit</button>
     <div class="drop" role="menu">
@@ -92,6 +93,7 @@
       <button data-feature="export.music" data-act="prefs" data-tab="music">Music options (track or playlist, level, ducking, your own files)…</button>
       <hr><div class="mlabel">Extras</div>
       <button data-feature="export.stills" data-act="tool" data-tool="stills">Contact sheet + slides PDF (stills)</button>
+      <button data-feature="export.shorts" data-act="tool" data-tool="shorts" title="9:16 clips of the beat ranges in metadata.json → out/shorts/short-N.mp4">Shorts (9:16) from metadata.json</button>
       <button data-feature="export.cues" data-act="tool" data-tool="cues">Sound-cue sheet + edit list</button>
       <button data-feature="export.build" data-act="tool" data-tool="build">Build slide clips + steps.json + prompter.html</button>
       <button data-feature="export.golden" data-act="tool" data-tool="golden">Reproducibility check (golden)</button>
@@ -447,7 +449,7 @@
   <div id="tlLoading" class="tl-loading" hidden>Reading the waveform…</div>
 </dialog>
 <script src="/live_ui/job-panel.js?v=20261220a"></script>
-<script src="/live_ui/studio.js?v=20261220a"></script>
+<script src="/live_ui/studio.js?v=20261220b"></script>
 <script src="/live_ui/timeline.js?v=20261216a"></script>
 <script src="/live_ui/dictionary.js?v=20261219c"></script>
 <script src="/live_ui/setup-status.js?v=20261219a"></script>

@@ -238,7 +238,13 @@ TOOLS: Dict[str, List[str]] = {
     "voice": ["enhance-voice", "{r}"],  # Podcast voice on a take: <take>-voice.<ext>, video copied
     "voice_preview": ["enhance-voice", "{r}", "--preview", "15"],  # 15 s A/B: .voice-before/-after.wav, -ab.mp3, -ab.png
     "music": ["music", "{r}"],  # Background music on a finished take (or the raw take): <video>-music.mp4, picture copied
+    "generate": ["generate", "{p}"],  # pictures (Commons / URL / AI), licences, voice guide, lint, stills — resumable per beat
+    "shorts": ["shorts", "{p}"],  # 9:16 Shorts from metadata.json's beat ranges — resumable per clip
 }
+TOOL_LABELS = {"lint": "Lint deck", "images": "Images report", "stills": "Contact sheet + slides PDF", "build": "Build slide clips",
+               "cues": "Sound-cue sheet", "golden": "Reproducibility check", "voice": "Podcast voice", "voice_preview": "Podcast voice A/B preview",
+               "music": "Background music", "generate": "Generate pictures, licences, voice guide + check", "shorts": "Shorts (9:16)",
+               "finish": "Finish → MP4", "finish_rerender": "Finish → MP4 (slides re-rendered crisp)"}
 VOICE_OUT = re.compile(r"-(voice|music)\.(webm|mp4|mov|mkv)$")
 
 
@@ -254,7 +260,7 @@ def music_source(f: Path) -> Path:
     return done if done.is_file() else f
 
 
-RESUMABLE = {"finish", "build", "render"}  # khordegir commands that take --resume/--restart/--only (steps.py)
+RESUMABLE = {"finish", "build", "render", "stills", "enhance-voice", "shorts", "generate"}  # take --resume/--restart/--only (steps.py)
 
 
 class StepFailedHint(RuntimeError):
@@ -269,6 +275,33 @@ class Jobs:
     def __init__(self) -> None:
         self.jobs: Dict[str, Dict[str, Any]] = {}
         self._lock = threading.Lock()
+        self.inproc: Dict[str, Any] = {}  # job id -> callable(mode) that starts it again (setup runs in the Studio itself)
+
+    def attach(self, jid: str, title: str, restart: Any) -> Any:
+        """A steps.Job that runs inside the Studio process (setup): returns its ``progress`` callback, which keeps the
+        job dict the job panel polls (/live/run/<id>) current — steps, %, ETA, the log, done/failed."""
+        job: Dict[str, Any] = {"id": jid, "args": [], "status": "running", "output": "", "code": None, "started": time.time(),
+                               "step": 1, "steps": 1, "label": title, "results": [], "chain": [{"label": title, "status": "running"}],
+                               "inner": None, "progress": None, "title": title, "spec": {"inproc": True}}
+        with self._lock:
+            self.jobs[jid] = job
+        self.inproc[jid] = restart
+
+        def on(ev: Dict[str, Any]) -> None:
+            if ev.get("snapshot"):
+                job["inner"] = dict(ev["snapshot"], chain=1)
+            if ev.get("ev") == "progress":
+                job["progress"] = ev
+            elif ev.get("ev") == "step" and ev.get("status") in ("done", "failed"):
+                job["progress"] = None
+                if ev.get("status") == "failed":
+                    job["output"] = (job["output"] + f"✗ {ev.get('label')}: {ev.get('error')}\n  fix: {ev.get('hint')}\n")[-60000:]
+            if ev.get("ev") == "end":
+                job["status"] = "done" if ev.get("status") == "done" else "failed"
+                job["code"] = 0 if job["status"] == "done" else 1
+                job["chain"][0]["status"] = job["status"]
+                job["finished"] = time.time()
+        return on
 
     def start(self, args: List[str], cwd: Path) -> str:
         jid = uuid.uuid4().hex[:10]
@@ -406,6 +439,11 @@ class Jobs:
         from . import steps as stp
         job = self.jobs.get(jid)
         spec = (job or {}).get("spec")
+        if (spec or {}).get("inproc") or (not spec and jid == "setup"):
+            starter = self.inproc.get(jid)
+            if not starter:
+                raise ValueError("this job is started by the Studio itself — restart the Studio to run it again")
+            return starter(mode)
         if not spec:
             ent = stp.find_job(jid)
             spec = ((ent or {}).get("meta") or {}).get("spec")
@@ -1043,6 +1081,10 @@ class LiveApp:
             args += music_lib.cli_args(music_lib.settings_from_prefs(self.prefs(), self.pdir), "--track")
         if TOOLS[tool][0] == "enhance-voice":  # the Voice settings apply whether or not Finish uses them
             args += voice_enhance.cli_args(voice_enhance.settings_from_prefs(self.prefs()), "--preset")
+        if args[0] in RESUMABLE and "--preview" not in args:
+            # resumable tools run as ONE job of the job panel (steps, %, ETA, Resume / Retry step / Start over)
+            title = TOOL_LABELS.get(tool, tool) + (f" · {Path(rec).name}" if rec else f" · {self.pdir.name}")
+            return self.jobs.start_chain([{"label": title, "args": args, "required": True}], PKG_DIR.parent, title=title)
         return self.jobs.start(args, PKG_DIR.parent)
 
     # ---- Export… (one dialog: source, video, voice, music, logo, extras, output → one chained job)
@@ -1797,7 +1839,15 @@ class LiveApp:
         from .autosetup import Setup
         if self.setup is None or (not self.setup.running):
             self.setup = Setup(log=lambda m: print(f"  [setup] {m}", flush=True))
-            self.setup.start_background()
+            # on the step engine: its steps show in the job panel, a failed item keeps its reason + fix, Resume reruns it
+            on = self.jobs.attach("setup", "Setup (packages, Chromium, dictionary, voice)", lambda mode: (self.start_setup(), "setup")[1])
+            s = self.setup
+
+            def run() -> None:
+                s.run(progress=on)
+                if self.jobs.jobs.get("setup", {}).get("status") == "running":
+                    on({"ev": "end", "status": "done" if s.snapshot().get("ready") else "failed"})
+            threading.Thread(target=run, name="khordegir-setup", daemon=True).start()
         return self.setup
 
     def setup_busy(self, key: str) -> str:

@@ -316,6 +316,7 @@ def render_project(
     only: Optional[str] = None,
     progress: Optional[Any] = None,
     progress_log: Optional[Any] = None,
+    argv: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
     """Render non-CAM slides to MP4, transparent WebM, ProRes 4444, or PNG sequence.
 
@@ -406,7 +407,7 @@ def render_project(
     rjob = _steps.Job("render-" + _steps.stable_hash({"o": str(target_out.resolve()), "f": output_format, "fps": fps, "t": transparent,
                                                       "s": shard, "a": start_frame, "b": end_frame, "c": captions_mode})[:12],
                       target_out, kind="render", title=f"Render · {proj['name']}", log=progress_log or (lambda m: None),
-                      progress=progress, parallel=1)
+                      progress=progress, parallel=1, argv=argv)
     pw_state: Dict[str, Any] = {}
 
     def browser_():

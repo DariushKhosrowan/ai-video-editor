@@ -1456,6 +1456,7 @@
     try {
       const r = await fetch("/live/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tool, recording }) });
       const j = await r.json(); if (!j.ok) throw new Error(j.error);
+      if (window.JobPanel) JobPanel.track(j.job); // resumable tools: steps, %, ETA and Resume / Retry step / Start over in the dock
       for (;;) {
         await new Promise((res) => setTimeout(res, 700));
         const s = await (await fetch("/live/run/" + j.job)).json();
