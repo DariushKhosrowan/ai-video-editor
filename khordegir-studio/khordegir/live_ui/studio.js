@@ -881,13 +881,16 @@
     chunks.html = html;
     return chunks;
   }
+  const failedVoices = new Set();
   const allVoices = () => (window.speechSynthesis ? window.speechSynthesis.getVoices() : []);
   function pickVoice(name) {
     const vs = allVoices(); if (!vs.length) return null;
     const want = name != null ? name : prefs.readVoice;
-    if (want) { const v = vs.find((x) => x.name === want); if (v) return v; }
+    if (want && !failedVoices.has(want)) { const v = vs.find((x) => x.name === want); if (v) return v; }
     const lang = meta.dir === "rtl" ? /^fa/i : /^en/i;
-    const score = (v) => (/natural|online|neural/i.test(v.name) ? 4 : 0) + (/google/i.test(v.name) ? 2 : 0) + (/^en-US/i.test(v.lang) ? 1 : 0);
+    // On-device voices first: online ones (Google, "Online (Natural)") need their servers and fail with
+    // "synthesis-failed" when those are blocked or slow; a voice that failed this session is skipped.
+    const score = (v) => (failedVoices.has(v.name) ? -100 : 0) + (v.localService ? 8 : 0) + (/natural|online|neural/i.test(v.name) ? 4 : 0) + (/google/i.test(v.name) ? 2 : 0) + (/^en-US/i.test(v.lang) ? 1 : 0);
     return vs.filter((v) => lang.test(v.lang)).sort((a, b) => score(b) - score(a))[0] || vs.find((v) => v.default) || vs[0];
   }
   function fillReadVoices() {
@@ -922,7 +925,8 @@
     const synth = window.speechSynthesis; synth.cancel();
     const chunks = readChunks(b.say), token = r.token = {};
     $("now").innerHTML = chunks.html || fmtSay(b.say); $("read").scrollTop = 0;
-    const spans = [...$("now").querySelectorAll(".rw")], voice = pickVoice();
+    const spans = [...$("now").querySelectorAll(".rw")];
+    let voice = pickVoice();
     const lit = (c, k) => {
       const el = $("now").querySelector(`.rw[data-c="${c}"][data-i="${k}"]`), at = spans.indexOf(el);
       spans.forEach((sp, j) => { sp.classList.toggle("spk", j === at); sp.classList.toggle("done", j < at); });
@@ -950,7 +954,16 @@
         lit(c, k);
       };
       u.onend = () => { if (r.token !== token) return; const nx = chunks.slice(ci).find((x) => x.text.trim()); r.timer = setTimeout(speakNext, nx ? nx.gap : 0); };
-      u.onerror = (ev) => { if (r.token !== token || ev.error === "interrupted" || ev.error === "canceled") return; readStop(`Read aloud stopped: ${ev.error || "the voice failed"} — pick another voice in Preferences → Prompter`); };
+      u.onerror = (ev) => {
+        if (r.token !== token || ev.error === "interrupted" || ev.error === "canceled") return;
+        // A voice that can't synthesize (usually an online voice whose server is unreachable): fall back to the
+        // next best on-device voice and re-read this chunk, instead of stopping.
+        if (voice && (ev.error === "synthesis-failed" || ev.error === "network" || ev.error === "synthesis-unavailable" || ev.error === "voice-unavailable")) {
+          failedVoices.add(voice.name); const nv = pickVoice("");
+          if (nv && !failedVoices.has(nv.name)) { setStatus(`${voice.name} failed (${ev.error}) — reading with ${nv.name}`); voice = nv; ci = c; r.timer = setTimeout(speakNext, 50); return; }
+        }
+        readStop(`Read aloud stopped: ${ev.error || "the voice failed"} — pick another voice in Preferences → Prompter`);
+      };
       synth.speak(u);
     };
     if (!chunks.some((x) => x.text.trim())) { r.timer = setTimeout(done, 1200); return; } // a visual beat: a short look, then on
