@@ -101,6 +101,9 @@ import {
   normalizeAiDeckData,
 } from "./lib/aiMasterPrompt.js";
 
+import { readDraft, writeDraft, clearDraft } from "./lib/editorDraft.js";
+import { hashText } from "./khordegir-studio/khordegir/editor/autosave.js";
+
 const BUILTIN_AUDIO_CACHE_DIR = path.join(os.tmpdir(), "khordegir-synth-audio");
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -565,6 +568,7 @@ app.get("/api/projects/:name", (req, res) => {
   const resp = {
     name: path.basename(projDir),
     yaml: yamlText,
+    base: hashText(yamlText),
     data,
     images,
   };
@@ -632,14 +636,54 @@ app.put(
 
     const targetYaml = yamlPath.endsWith(".json") ? path.join(projDir, "video.yaml") : yamlPath;
     atomicWriteText(targetYaml, rawYaml);
+    clearDraft(projDir); // saved: the autosaved draft is no longer "unsaved changes"
     res.json({
       ok: true,
       name: path.basename(projDir),
       yaml: rawYaml,
+      base: hashText(rawYaml),
       data: parsed,
     });
   }
 );
+
+// Editor autosave + crash recovery (editor/autosave.js): the unsaved draft of a project, kept on the server
+// (<project>/.khordegir-drafts/editor.json, atomic) in addition to the browser's own copy.
+app.get("/api/projects/:name/draft", (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const projDir = resolveProjectDir(req.params.name, res);
+  if (!projDir) return;
+  const yamlPath = findProjectYaml(projDir);
+  if (!yamlPath) return res.status(404).json({ error: "Project not found" });
+  res.json({ draft: readDraft(projDir), base: hashText(fs.readFileSync(yamlPath, "utf-8")) });
+});
+const handleDraftWrite = (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const projDir = resolveProjectDir(req.params.name, res);
+  if (!projDir) return;
+  if (!findProjectYaml(projDir)) return res.status(404).json({ error: "Project not found" });
+  let body;
+  try {
+    body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body;
+  } catch {
+    return res.status(400).json({ error: "Invalid JSON body" });
+  }
+  try {
+    const d = writeDraft(projDir, body);
+    res.json({ ok: true, savedAt: d.savedAt });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+};
+// PUT from the page; POST is navigator.sendBeacon's (text/plain) when the tab closes
+app.put("/api/projects/:name/draft", express.text({ type: "*/*", limit: "8mb" }), handleDraftWrite);
+app.post("/api/projects/:name/draft", express.text({ type: "*/*", limit: "8mb" }), handleDraftWrite);
+app.delete("/api/projects/:name/draft", (req, res) => {
+  const projDir = resolveProjectDir(req.params.name, res);
+  if (!projDir) return;
+  clearDraft(projDir);
+  res.json({ ok: true });
+});
 
 // Shared pure math & NLE timeline engines for browser ESM imports
 app.get("/shared/presenter.js", (req, res) => {

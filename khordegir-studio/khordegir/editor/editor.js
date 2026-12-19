@@ -14,6 +14,7 @@ import {
   isEditorLiveMicRunning,
 } from "./puppet-inspector.js";
 import { createStudioGuideModal } from "./guide-modal.js";
+import { createAutosave, hashText, recoveryQuestion } from "./autosave.js";
 import {
   createRecordingStudioModal,
   computeSlideCoverage,
@@ -295,7 +296,64 @@ function setDirty(flag, recordHistory = true) {
   if (flag && recordHistory) {
     commitSnapshot();
   }
+  // autosave: every unsaved edit is kept in this browser at once and on the server a moment later (crash recovery)
+  if (flag && state.projectName && state.data && !state.restoring) autosave.changed(state.data, state.activeIndex);
 }
+
+/* ---------------------------------------------------------------- autosave + crash recovery (editor/autosave.js) */
+const autosave = createAutosave({ delay: 1200, maxWait: 8000 });
+window.addEventListener("pagehide", () => {
+  if (state.dirty && navigator.sendBeacon) autosave.beacon((u, b) => navigator.sendBeacon(u, b));
+});
+window.addEventListener("beforeunload", (ev) => {
+  if (state.dirty) autosave.beacon(navigator.sendBeacon ? (u, b) => navigator.sendBeacon(u, b) : null);
+  if (state.dirty) { ev.preventDefault(); ev.returnValue = ""; } // the draft is kept either way; the browser asks
+});
+document.addEventListener("visibilitychange", () => { if (document.hidden && state.dirty) autosave.flush(); });
+
+function recoveryBanner(d) {
+  let bar = document.getElementById("draftRecovery");
+  if (!bar) {
+    bar = document.createElement("div");
+    bar.id = "draftRecovery";
+    bar.setAttribute("role", "alertdialog");
+    bar.style.cssText = "position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:9999;background:#1d2230;color:#f4f1ea;" +
+      "border:1px solid #ffcc4d;border-radius:10px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 28px #0008;font:14px system-ui";
+    document.body.appendChild(bar);
+  }
+  const fa = state.lang === "fa";
+  bar.innerHTML = "";
+  const msg = document.createElement("span");
+  msg.id = "draftRecoveryText";
+  msg.textContent = recoveryQuestion(d, fa ? "fa" : "en") + (d.from === "browser" ? (fa ? " (نسخهٔ مرورگر)" : " (kept in this browser)") : "");
+  const yes = document.createElement("button");
+  yes.id = "draftRestore"; yes.type = "button"; yes.className = "primary";
+  yes.textContent = fa ? "بازیابی" : "Restore";
+  const no = document.createElement("button");
+  no.id = "draftDiscard"; no.type = "button";
+  no.textContent = fa ? "دور انداختن" : "Discard";
+  bar.append(msg, yes, no);
+  bar.hidden = false;
+  yes.onclick = () => {
+    bar.hidden = true;
+    state.data = d.data;
+    if (!Array.isArray(state.data.slides)) state.data.slides = [];
+    state.activeIndex = Math.max(0, Math.min(state.data.slides.length - 1, +d.activeIndex || 0));
+    els.themeSelect.value = state.data.theme || "khordegir-dark";
+    syncPresenterSelect();
+    setDirty(true); // undo goes back to the saved video.yaml; the draft is kept until you Save
+    renderSlidesList();
+    renderInspector();
+    reloadStage(true);
+    setStatus(fa ? "تغییرات ذخیره‌نشده بازیابی شد — برای نگه‌داشتن، ذخیره کنید" : "Unsaved changes restored — press Save to keep them in video.yaml");
+  };
+  no.onclick = async () => {
+    bar.hidden = true;
+    await autosave.clear();
+    setStatus(fa ? "پیش‌نویس ذخیره‌نشده دور انداخته شد" : "Unsaved draft discarded");
+  };
+}
+window.khordegirEditorAutosave = autosave; // tests + console
 
 function activeSlide() {
   if (!state.data || !Array.isArray(state.data.slides)) return null;
@@ -3305,7 +3363,11 @@ async function openProject(name) {
     if (openProjectAbortCtrl === ctrl) openProjectAbortCtrl = null;
   }
 
+  if (state.dirty && state.projectName && state.projectName !== name) await autosave.flush(); // switching: keep the other draft
   state.projectName = name;
+  state.base = json.base || hashText(json.yaml || "");
+  autosave.start(name, state.base);
+  { const hide = document.getElementById("draftRecovery"); if (hide) hide.hidden = true; }
   state.data = json.data || { title: name, theme: "khordegir-dark", slides: [] };
   if (!Array.isArray(state.data.slides)) state.data.slides = [];
   state.images = json.images || [];
@@ -3325,6 +3387,7 @@ async function openProject(name) {
   renderInspector();
   reloadStage(true);
   setStatus(`پروژه «${state.data.title || name}» آماده است`);
+  autosave.find(state.data, state.base).then((d) => { if (d && state.projectName === name) recoveryBanner(d); }).catch(() => {});
   fetch(`/api/projects/${encodeURIComponent(name)}/recordings`, { credentials: "same-origin" })
     .then((r) => (r.ok ? r.json() : null))
     .then((mj) => {
@@ -3364,6 +3427,9 @@ async function saveProject() {
       return;
     }
     setDirty(false, false);
+    if (json.base) state.base = json.base;
+    autosave.start(state.projectName, state.base);
+    await autosave.clear(); // saved: no unsaved draft any more (the server cleared its copy too)
     setStatus("در video.yaml ذخیره شد ✓");
   } catch (err) {
     setStatus("خطا در ارتباط با سرور هنگام ذخیره: " + (err?.message || "network error"));
