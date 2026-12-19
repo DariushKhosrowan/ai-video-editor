@@ -182,8 +182,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_voi.add_argument("--from", dest="source", default=None, help="Copy the model from a folder or .onnx file instead of downloading (when Hugging Face is blocked)")
     p_voi.add_argument("--url", default=None, help="Download from this mirror base URL instead of Hugging Face")
     p_voi.add_argument("--say", default=None, help="Speak this text into a WAV file (voices-test.wav) to hear the voice")
-    p_dic = sub.add_parser("dictionary", help="Offline dictionary + English→Persian translator for the Studio prompter: show status; --install downloads the data once (~155 MB) and verifies it")
-    p_dic.add_argument("--install", action="store_true", help="Download WordNet, the English–Persian dictionaries and the Argos en→fa model into ~/.cache/khordegir/dictionary, then verify")
+    p_dic = sub.add_parser("dictionary", help="Offline English dictionary for the Studio prompter (definitions, synonyms, antonyms, IPA): show status; --install downloads the data once (~17 MB) and verifies it")
+    p_dic.add_argument("--install", action="store_true", help="Download WordNet + CMUdict (English only, ~17 MB) into ~/.cache/khordegir/dictionary, then verify")
+    g_dic = p_dic.add_mutually_exclusive_group()
+    g_dic.add_argument("--english-only", dest="with_persian", action="store_false", help="(default) Skip the Persian dictionaries and the translation model")
+    g_dic.add_argument("--with-persian", dest="with_persian", action="store_true", help="Also install the English–Persian dictionaries and the Argos en→fa translator (~143 MB more)")
+    p_dic.set_defaults(with_persian=False)
     p_dic.add_argument("--lookup", default=None, help="Look a word up (JSON)")
     p_dic.add_argument("--translate", default=None, help="Translate this English text to Persian")
     p_gpu = sub.add_parser("gpu", help="Show the NVIDIA GPU, NVENC and power state; --prefer-nvidia makes Chrome/Edge use the NVIDIA GPU (Windows)")
@@ -369,22 +373,25 @@ def _enhance_voice(args: argparse.Namespace) -> int:
 
 def _dictionary_cmd(args) -> int:
     from . import dictionary as dic
+    persian = bool(getattr(args, "with_persian", False))
     if args.install:
         try:
-            sizes = dic.install()
+            sizes = dic.install(parts=dic.ALL_PARTS if persian else dic.ENGLISH_PARTS)
         except ImportError as e:
-            print(f"✗ {e} — pip install wn ctranslate2 sentencepiece   (then run this again)")
+            print(f"✗ {e} — pip install wn{' ctranslate2 sentencepiece' if persian else ''}   (then run this again)")
             return 1
         except Exception as e:
             print(f"✗ Install failed: {e}")
             return 1
         mb = lambda b: f"{b / 1e6:.1f} MB"
+        extra = f", Persian dictionary {mb(sizes.get('persian_dictionary', 0))}, translator {mb(sizes.get('translator', 0))}" if persian else ""
         print(f"Sizes: downloaded {mb(sizes['downloads'])} · on disk {mb(sizes['total_on_disk'])} "
-              f"(WordNet {mb(sizes.get('wordnet', 0))}, Persian dictionary {mb(sizes.get('persian_dictionary', 0))}, translator {mb(sizes.get('translator', 0))})")
+              f"(WordNet {mb(sizes.get('wordnet', 0))}, IPA {mb(sizes.get('ipa', 0))}{extra})")
     st = dic.status()
     print(f"Folder: {st['dir']}")
-    print(f"WordNet: {'ready' if st['wordnet'] else 'missing'} · Persian dictionary: {'ready' if st['persian_dictionary'] else 'missing'}"
-          f" · translator: {'ready' if st['translator'] else 'missing'}")
+    print(f"English: WordNet {'ready' if st['wordnet'] else 'missing'} · IPA {'ready' if st['ipa'] else 'missing'}"
+          f"   |   Persian (optional, --with-persian): dictionary {'ready' if st['persian_dictionary'] else 'not installed'}"
+          f" · translator {'ready' if st['translator'] else 'not installed'}")
     if args.lookup:
         try:
             print(json.dumps(dic.lookup(args.lookup), ensure_ascii=False, indent=1))
@@ -396,20 +403,25 @@ def _dictionary_cmd(args) -> int:
         except (dic.NotInstalled, ValueError) as e:
             print(f"✗ {e}"); return 1
     if not st["complete"]:
-        print(f"✗ Not fully installed — {st['hint']}")
+        print(f"✗ Not installed — {st['hint']}")
+        return 1
+    if persian and not st["persian"]:
+        print(f"✗ Persian extras not installed — {dic.INSTALL_CMD} --with-persian")
         return 1
     if args.install:
         try:
-            v = dic.verify()
+            v = dic.verify(persian=persian)
         except Exception as e:
             print(f"✗ Verification failed: {e}"); return 1
-        for w in ("remarkable", "running"):
+        for w in ("remarkable", "running", "happy", "increase"):
             r = v[w]
-            print(f"✓ {w} → {r['lemma']} {r['ipa']} · {r['fa'][0]['text'][:70] if r['fa'] else '—'} · "
-                  f"{r['senses'][0]['definition'] if r['senses'] else ''} ({r['wall_ms']} ms)")
-        s = v["sentence"]
-        print(f"✓ {s['text']} → {s['translation']} ({s['wall_ms']} ms, cached {v['sentence_cached_ms']} ms)")
-        print("Restart `khordegir live` and reload the Studio: tap a word in the prompter, select a sentence to translate it")
+            print(f"✓ {w} → {r['lemma']} {r['ipa']} · {r['senses'][0]['definition'] if r['senses'] else ''}"
+                  f" · ≠ {', '.join(r['antonyms'][:4]) or '—'} ({r['wall_ms']} ms)")
+        if persian:
+            s = v["sentence"]
+            print(f"✓ {s['text']} → {s['translation']} ({s['wall_ms']} ms, cached {v['sentence_cached_ms']} ms)")
+        print("Restart `khordegir live` and reload the Studio: tap a word in the prompter"
+              + (" (Persian: Preferences → Prompter → Show Persian translations)" if persian else ""))
     return 0
 
 

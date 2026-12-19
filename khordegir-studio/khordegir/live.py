@@ -1082,7 +1082,9 @@ class LiveApp:
                 from . import dictionary as dic
                 try:
                     if kind == "dict":
-                        return self._json(dic.lookup(str(q.get("word") or "")))
+                        r = dic.lookup(str(q.get("word") or ""))
+                        saved = self._words().get(r.get("word", ""))
+                        return self._json(dict(r, saved=bool(saved), pinned=saved.get("pinned")))
                     return self._json(dic.translate(str(q.get("text") or ""), str(q.get("to") or "fa"), str(q.get("from") or "en")))
                 except dic.NotInstalled as e:
                     return self._json({"ok": False, "error": "not installed", "hint": str(e), "install": dic.INSTALL_CMD,
@@ -1269,7 +1271,7 @@ class LiveApp:
                     except ValueError:
                         body = {}
                     return self._dict("dict" if url.path.endswith("/dict") else "translate", body if isinstance(body, dict) else {})
-                if url.path in ("/live/words", "/live/words/remove"):
+                if url.path in ("/live/words", "/live/words/remove", "/live/words/pin"):
                     try:
                         body = json.loads(self.rfile.read(n) or b"{}")
                         if not isinstance(body, dict):
@@ -1277,6 +1279,8 @@ class LiveApp:
                         wl = self._words()
                         if url.path == "/live/words":
                             return self._json({"ok": True, "saved": wl.add(body), "words": wl.all()})
+                        if url.path == "/live/words/pin":  # remember a favourite definition per word ({"word", "pinned": {id, pos, definition} | null})
+                            return self._json({"ok": True, "saved": wl.pin(str(body.get("word") or ""), body.get("pinned")), "words": wl.all()})
                         return self._json({"ok": True, "removed": wl.remove(str(body.get("word") or "")), "words": wl.all()})
                     except ValueError as e:
                         return self._json({"ok": False, "error": str(e)}, 400)

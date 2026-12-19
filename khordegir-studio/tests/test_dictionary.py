@@ -1,6 +1,7 @@
-"""Offline dictionary + English→Persian translator for the Studio prompter: /live/dict, /live/translate, /live/words
-(data mocked), the install/convert path on tiny fixtures, the popup in a real browser (data mocked), and real lookups
-and a real translation when `python3 -m khordegir dictionary --install` has been run (skipped otherwise)."""
+"""Offline English dictionary for the Studio prompter (+ optional English→Persian): /live/dict, /live/translate,
+/live/words(/pin) (data mocked), ARPAbet→IPA and the install/convert paths on tiny fixtures, the English-only popup in a
+real browser (data mocked; Persian only after the Preferences toggle), and real lookups when
+`python3 -m khordegir dictionary --install` has been run (Persian/translation only with --with-persian; skipped otherwise)."""
 import csv
 import gzip
 import io
@@ -67,9 +68,15 @@ def server(tmp_path, monkeypatch):
     srv.shutdown()
 
 
-FAKE_WORD = {"ok": True, "word": "remarkable", "lemma": "remarkable", "lemmas": [], "ipa": "/ɹɪˈmɑːkəbəl/", "pos": ["adj"],
-             "senses": [{"pos": "adj", "lemma": "remarkable", "definition": "unusual or striking", "examples": ["a remarkable sight"], "synonyms": ["singular"]}],
-             "examples": ["a remarkable sight"], "synonyms": ["singular"], "fa": [{"pos": "adj", "text": "قابل توجه، چشمگیر"}],
+_S1 = {"id": "s1", "pos": "adj", "lemma": "remarkable", "definition": "unusual or striking", "examples": ["a remarkable sight"],
+       "synonyms": ["singular"], "antonyms": ["unremarkable"]}
+_S2 = {"id": "s2", "pos": "adj", "lemma": "remarkable", "definition": "worthy of attention", "examples": [], "synonyms": ["notable"],
+       "antonyms": ["insignificant"]}
+FAKE_WORD = {"ok": True, "word": "remarkable", "lemma": "remarkable", "lemmas": [], "ipa": "/ɹɪˈmɑɹkəbəl/", "pos": ["adj"],
+             "groups": [{"pos": "adj", "lemma": "remarkable", "senses": [_S1, _S2], "examples": ["a remarkable sight"],
+                         "synonyms": ["singular", "notable"], "antonyms": ["unremarkable", "insignificant"]}],
+             "senses": [_S1, _S2], "examples": ["a remarkable sight"], "synonyms": ["singular", "notable"],
+             "antonyms": ["unremarkable", "insignificant"], "fa": [{"pos": "adj", "text": "قابل توجه، چشمگیر"}],
              "fa_source": "test", "sources": ["test"]}
 
 
@@ -96,6 +103,28 @@ def test_parse_sources():
     assert ipa == "/ɹʌn/" and senses == [{"pos": "verb", "text": "دویدن، رفتن", "gloss": "To move swiftly."}]
 
 
+def test_arpabet_to_ipa():
+    a = dic.arpabet_to_ipa
+    assert a("R IH0 M AA1 R K AH0 B AH0 L") == "/ɹɪˈmɑɹkəbəl/"
+    assert a("HH AE1 P IY0") == "/ˈhæpi/" and a("R AH1 N IH0 NG") == "/ˈɹʌnɪŋ/"
+    assert a("IH2 N K R IY1 S") == "/ˌɪnˈkɹis/" and a("D IH0 K R IY1 S") == "/dɪˈkɹis/"
+    assert a("DH AH0") == "/ðə/" and a("B ER1 D") == "/bɝd/"  # one syllable: no stress mark
+
+
+def test_ipa_db_english_only(empty, tmp_path):
+    src = tmp_path / "cmudict.dict"
+    src.write_text(";;; comment\nhappy HH AE1 P IY0\nincrease IH2 N K R IY1 S\nincrease(2) IH1 N K R IY2 S\n"
+                   "running R AH1 N IH0 NG # inline comment\n", encoding="utf-8")
+    empty.mkdir(parents=True)
+    dic._build_ipa_db(src, log=lambda *_: None)
+    (empty / "en-ipa.ok").write_text("test")
+    assert dic.ipa_ready() and not dic.fa_ready()
+    assert dic.ipa_of("Happy") == ["/ˈhæpi/"] and dic.ipa_of("increase") == ["/ˌɪnˈkɹis/", "/ˈɪnˌkɹis/"]
+    assert dic.ipa_of("zzz") == []
+    st = dic.status()
+    assert st["ipa"] and not st["english"] and not st["persian"]
+
+
 def test_wordat_in_studio_js():
     if not shutil.which("node"):
         pytest.skip("node not installed")
@@ -116,12 +145,14 @@ console.log(JSON.stringify([w(t, 9), w(t, 24), w(t, 42), w(t, 3), w(t, 5), w("do
 # ------------------------------------------------------------------ not installed: clear JSON errors
 def test_not_installed_errors(empty):
     st = dic.status()
-    assert st["ok"] is False and dic.INSTALL_CMD in st["hint"]
+    assert st["ok"] is False and dic.INSTALL_CMD in st["hint"] and "--with-persian" not in st["hint"]
+    assert "ctranslate2" not in st["hint"]  # English only needs just wn
     with pytest.raises(dic.NotInstalled) as e:
         dic.lookup("remarkable")
     assert dic.INSTALL_CMD in str(e.value)
-    with pytest.raises(dic.NotInstalled):
+    with pytest.raises(dic.NotInstalled) as e:
         dic.translate("Hello there.")
+    assert "--with-persian" in str(e.value)
     with pytest.raises(ValueError):
         dic.translate("Hallo", to="de")
 
@@ -141,7 +172,8 @@ def test_endpoints_mocked(server, monkeypatch):
     calls = _fake(monkeypatch)
     code, body, _ = _get(server + "/dict?word=Remarkable%2C")
     j = json.loads(body)
-    assert code == 200 and j["word"] == "remarkable" and j["fa"][0]["text"].startswith("قابل")
+    assert code == 200 and j["word"] == "remarkable" and j["antonyms"] == ["unremarkable", "insignificant"]
+    assert j["saved"] is False and j["pinned"] is None
     code, body, _ = _get(server + "/live/dict?word=remarkable")
     assert code == 200
     code, body, h = _get(server + "/translate?text=" + urllib.request.quote("For 167 years it beat every mathematician.") + "&to=fa")
@@ -164,11 +196,21 @@ def test_word_list_per_user(server, tmp_path):
     code, body, h = _get(server + "/live/words.csv")
     assert code == 200 and "attachment" in h["Content-Disposition"]
     rows = list(csv.reader(io.StringIO(body.decode("utf-8-sig"))))
-    assert rows[0] == list(dic.WordList.FIELDS) and rows[1][0] == "remarkable" and rows[2][2] == "دویدن"
+    assert rows[0] == list(dic.WordList.FIELDS) and rows[1][0] == "remarkable" and rows[2][dic.WordList.FIELDS.index("fa")] == "دویدن"
     code, j = _post(server + "/live/words/remove", {"word": "remarkable"})
     assert j["removed"] is True and [w["word"] for w in j["words"]] == ["running"]
     code, j = _post(server + "/live/words", {"word": "  "})
     assert code == 400 and j["ok"] is False
+    # 📌 a favourite definition, remembered per word with the saved words (pinning saves the word)
+    pin = {"id": "s2", "pos": "adj", "definition": "worthy of attention"}
+    code, j = _post(server + "/live/words/pin", {"word": "Remarkable", "pinned": pin, "context": "A remarkable proof."})
+    assert code == 200 and j["saved"]["pinned"] == pin and j["saved"]["definition"] == "worthy of attention"
+    _post(server + "/live/words", {"word": "remarkable", "context": "again"})  # saving again keeps the pin
+    assert dic.WordList(tmp_path / "config").get("remarkable")["pinned"] == pin
+    code, body, _ = _get(server + "/live/words.csv")
+    assert "worthy of attention" in body.decode("utf-8-sig")
+    code, j = _post(server + "/live/words/pin", {"word": "remarkable", "pinned": None})
+    assert code == 200 and "pinned" not in j["saved"] and j["saved"]["word"] == "remarkable"
 
 
 # ------------------------------------------------------------------ install path on tiny fixtures (no network)
@@ -221,7 +263,17 @@ def test_cli_status_when_missing(empty, capsys):
     from khordegir.cli import main
     assert main(["dictionary"]) == 1
     out = capsys.readouterr().out
-    assert "Persian dictionary: missing" in out and dic.INSTALL_CMD in out
+    assert "WordNet missing" in out and dic.INSTALL_CMD in out
+
+
+def test_cli_flags():
+    from khordegir.cli import build_parser
+    p = build_parser()
+    assert p.parse_args(["dictionary", "--install"]).with_persian is False          # English only by default
+    assert p.parse_args(["dictionary", "--install", "--english-only"]).with_persian is False
+    assert p.parse_args(["dictionary", "--install", "--with-persian"]).with_persian is True
+    with pytest.raises(SystemExit):
+        p.parse_args(["dictionary", "--english-only", "--with-persian"])
 
 
 # ------------------------------------------------------------------ studio wiring
@@ -230,10 +282,12 @@ def test_studio_wiring():
     html = (LIVE_UI / "studio.html").read_text(encoding="utf-8")
     dj = (LIVE_UI / "dictionary.js").read_text(encoding="utf-8")
     css = (LIVE_UI / "studio.css").read_text(encoding="utf-8")
-    assert "dictTap: true, dictLine: false" in js and "myWords:" in js and "KhordegirDict.apply(prefs)" in js
-    for sel in ('id="mDictTap"', 'id="mDictLine"', 'data-act="myWords"', 'data-feature="view.dictionary"', "/live_ui/dictionary.js"):
+    assert "dictTap: true, dictLine: false, dictFa: false" in js and "myWords:" in js and "KhordegirDict.apply(prefs)" in js
+    assert 'dictFa: $("pDictFa").checked' in js
+    for sel in ('id="mDictTap"', 'id="mDictLine"', 'data-act="myWords"', 'data-feature="view.dictionary"', "/live_ui/dictionary.js",
+                'id="pDictFa"', 'class="check dict-fa-only"'):
         assert sel in html, sel
-    assert "body.recording .dict-pop" in css and "Vazirmatn" in css
+    assert "body.recording .dict-pop" in css and "Vazirmatn" in css and "body:not(.dict-fa) .dict-fa-only" in css
     assert '"/live/tts/status"' in dj and "speechSynthesis" in dj        # 🔊: offline voice, else the browser's
     assert 'ev.key === "Escape"' in dj and "preventDefault" in dj        # Esc closes; buttons never take focus
     assert "}, true);" in dj  # capture phase: before the prompter's tap-to-step
@@ -248,8 +302,9 @@ except ImportError:  # pragma: no cover
 
 @pytest.mark.skipif(not _HAVE_PW or os.environ.get("KHORDEGIR_SKIP_BROWSER") == "1", reason="playwright not installed")
 def test_popup_in_browser(server, monkeypatch):
-    """Click a word → popup with Persian (RTL) + definition; keys still drive the prompter; Esc closes; select a sentence →
-    translation; blank space still steps; while recording nothing shows; ★ Save lands in My words."""
+    """Click a word → English-only popup (definitions, synonyms, antonyms, IPA, 📌 pin, tap an antonym to look it up);
+    keys still drive the prompter; Esc closes; Persian (meaning, sentence translation, line) only after the Preferences
+    toggle; while recording nothing shows; ★ Save lands in My words."""
     _fake(monkeypatch)
     errs = []
     with sync_playwright() as pw:
@@ -262,26 +317,51 @@ def test_popup_in_browser(server, monkeypatch):
             let t; while ((t = w.nextNode())) { const m = /[A-Za-z]{4,}/.exec(t.data); if (m) { const r = document.createRange();
             r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length); const b = r.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, w: m[0] }; } } }""")
         beat0 = pg.evaluate("studio.beat")
+        assert not pg.is_visible("#mDictLine")  # Persian line: hidden until Preferences → Show Persian translations
         pg.mouse.click(box["x"], box["y"])
-        pg.wait_for_selector("#dictPop .dp-fa", timeout=10000)
+        pg.wait_for_selector("#dictPop .dp-grp", timeout=10000)
         assert pg.evaluate("studio.beat") == beat0  # a word click looks up, it does not step
-        assert pg.get_attribute("#dictPop .dp-fa", "dir") == "rtl" and "unusual or striking" in pg.inner_text("#dictPop")
+        txt = pg.inner_text("#dictPop")
+        assert "unusual or striking" in txt and "unremarkable" in txt and "singular" in txt and "/ɹɪˈmɑɹkəbəl/" in txt
+        assert pg.query_selector("#dictPop .dp-fa") is None and "قابل" not in txt  # English only by default
         assert pg.evaluate("document.activeElement === document.body")
+        pg.click("#dictPop [data-do=save]")
+        pg.wait_for_function("document.querySelector('#dictPop [data-do=save]').disabled", timeout=5000)
+        # 📌 pin the 2nd definition: shown on top, kept with My words
+        pg.click("#dictPop li:nth-child(2) [data-do=pin]")
+        pg.wait_for_selector("#dictPop .dp-pinned", timeout=5000)
+        assert "worthy of attention" in pg.inner_text("#dictPop .dp-pinned")
+        # an antonym is a link: looks that word up, ← goes back
+        pg.click("#dictPop .dp-ant [data-word=unremarkable]")
+        pg.wait_for_function("document.querySelector('#dictPop .dp-word').textContent === 'unremarkable'", timeout=5000)
+        pg.click("#dictPop [data-do=back]")
+        pg.wait_for_function(f"document.querySelector('#dictPop .dp-word').textContent === {json.dumps(box['w'].lower())}", timeout=5000)
         pg.keyboard.press("ArrowRight")  # the prompter keeps its keys while the popup is open
         pg.wait_for_function(f"studio.beat === {beat0 + 1}", timeout=10000)
         pg.wait_for_function("document.querySelector('#dictPop').hidden", timeout=5000)  # new beat: popup closed
         pg.keyboard.press("ArrowLeft"); pg.wait_for_function(f"studio.beat === {beat0}", timeout=10000)
-        pg.mouse.click(box["x"], box["y"]); pg.wait_for_selector("#dictPop .dp-fa", timeout=10000)
-        pg.click("#dictPop [data-do=save]")
-        pg.wait_for_function("document.querySelector('#dictPop [data-do=save]').disabled", timeout=5000)
+        pg.mouse.click(box["x"], box["y"]); pg.wait_for_selector("#dictPop .dp-grp", timeout=10000)
+        assert pg.evaluate("document.querySelector('#dictPop [data-do=save]').disabled")  # saved (★ and 📌) above: the server says so
         pg.keyboard.press("Escape")
         assert pg.evaluate("document.querySelector('#dictPop').hidden")
-        # select the whole beat text → translation popup
-        pg.evaluate("() => { const r = document.createRange(); r.selectNodeContents(document.querySelector('#now')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }")
+        # English only: selecting a sentence opens nothing
+        sel_all = "() => { const r = document.createRange(); r.selectNodeContents(document.querySelector('#now')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }"
+        pg.evaluate(sel_all); time.sleep(1.0)
+        assert pg.evaluate("document.querySelector('#dictPop').hidden")
+        pg.evaluate("getSelection().removeAllRanges()")
+        # Preferences → Prompter → Show Persian translations: Persian meaning, phrase translation, the line under the prompter
+        pg.evaluate("document.querySelector('[data-act=prefs][data-tab=prompter]').click()")
+        pg.wait_for_selector("#dlgPrefs[open] #pDictFa", timeout=5000)
+        assert not pg.is_checked("#pDictFa")  # off by default
+        pg.check("#pDictFa"); pg.click("#prefsSave")
+        pg.wait_for_function("studio.prefs().dictFa === true && document.body.classList.contains('dict-fa')", timeout=5000)
+        pg.mouse.click(box["x"], box["y"]); pg.wait_for_selector("#dictPop .dp-fa", timeout=10000)
+        assert pg.get_attribute("#dictPop .dp-fa", "dir") == "rtl"
+        pg.keyboard.press("Escape")
+        pg.evaluate(sel_all)
         pg.wait_for_selector("#dictPop .dp-sent", timeout=10000)
         assert pg.inner_text("#dictPop .dp-sent") == "ترجمهٔ آزمایشی"
         pg.keyboard.press("Escape"); pg.evaluate("getSelection().removeAllRanges()")
-        # Persian line under the prompter (View menu), off by default
         assert pg.evaluate("!document.querySelector('#faLine') || document.querySelector('#faLine').hidden")
         pg.evaluate("document.querySelector('#mDictLine').click()")
         pg.wait_for_function("document.querySelector('#faLine') && document.querySelector('#faLine').textContent === 'ترجمهٔ آزمایشی'", timeout=10000)
@@ -299,19 +379,43 @@ def test_popup_in_browser(server, monkeypatch):
 
 
 # ------------------------------------------------------------------ real data (after `khordegir dictionary --install`)
-needs_real = pytest.mark.skipif(not ((REAL / "en-fa.ok").is_file() and (REAL / "wn" / "ok").is_file()
-                                     and (REAL / "argos" / dic.ARGOS_DIR / "model" / "model.bin").is_file()),
-                                reason="dictionary data not installed (python3 -m khordegir dictionary --install)")
+needs_english = pytest.mark.skipif(not ((REAL / "wn" / "ok").is_file() and (REAL / "en-ipa.ok").is_file()),
+                                   reason="dictionary data not installed (python3 -m khordegir dictionary --install)")
+needs_persian = pytest.mark.skipif(not ((REAL / "en-fa.ok").is_file() and (REAL / "argos" / dic.ARGOS_DIR / "model" / "model.bin").is_file()),
+                                   reason="Persian extras not installed (python3 -m khordegir dictionary --install --with-persian)")
 
 
-@needs_real
-def test_real_lookups_and_translation(monkeypatch):
+@needs_english
+def test_real_english_lookups(monkeypatch, tmp_path):
+    # English only: just WordNet + CMUdict, linked into an empty folder (no Persian data, no translator)
+    d = tmp_path / "en"; d.mkdir()
+    for n in ("wn", "en-ipa.sqlite", "en-ipa.ok"):
+        (d / n).symlink_to(REAL / n)
+    monkeypatch.setenv("KHORDEGIR_DICT_DIR", str(d))
+    dic.reset()
+    st = dic.status()
+    assert st["complete"] and st["english"] and not st["persian_dictionary"] and not st["translator"]
+    r = dic.lookup("remarkable")
+    assert r["ok"] and r["ipa"] == "/ɹɪˈmɑɹkəbəl/" and r["fa"] == [] and r["groups"][0]["pos"] == "adj"
+    assert "unremarkable" in r["antonyms"] and len(r["groups"][0]["senses"][0]["examples"]) <= 2
+    r = dic.lookup("running")
+    assert r["lemma"] == "run" and r["groups"][0]["pos"] == "verb" and r["ipa"] == "/ˈɹʌnɪŋ/"
+    assert "unhappy" in dic.lookup("happy")["antonyms"]
+    r = dic.lookup("increase")
+    assert r["antonyms"] == ["decrease"] and {g["pos"] for g in r["groups"]} == {"verb", "noun"} and len(r["ipa_all"]) == 2
+    assert all(len(g["synonyms"]) <= dic.SYN_MAX and len(g["antonyms"]) <= dic.ANT_MAX for g in r["groups"])
+    with pytest.raises(dic.NotInstalled):
+        dic.translate("Hello there.")
+    dic.reset()
+
+
+@needs_english
+@needs_persian
+def test_real_persian_extras(monkeypatch):
     monkeypatch.setenv("KHORDEGIR_DICT_DIR", str(REAL))
     dic.reset()
     r = dic.lookup("remarkable")
-    assert r["ok"] and "adj" in r["pos"] and r["senses"][0]["definition"] and "قابل توجه" in r["fa"][0]["text"]
-    r = dic.lookup("running")
-    assert r["lemma"] == "run" and r["senses"][0]["pos"] == "verb" and r["fa"] and r["ipa"]
+    assert r["ok"] and "قابل توجه" in r["fa"][0]["text"] and r["ipa"] == "/ɹɪˈmɑɹkəbəl/"  # IPA: CMUdict first
     t = dic.translate("For 167 years it beat every mathematician.")
     assert t["ok"] and "ریاضی" in t["translation"] and "167" in t["translation"]
     t0 = time.perf_counter(); dic.translate("For 167 years it beat every mathematician."); assert time.perf_counter() - t0 < 0.05

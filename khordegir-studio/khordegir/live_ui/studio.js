@@ -41,7 +41,7 @@
     keepLive: true, autoFlag: false, retakeCountdown: 2, preroll: 0, levelWarn: true,
     quality: "1080p30", encoder: "auto", direct: true, perfWarn: true, perfV: 1, labels: false, visualsOff: false, batteryOffer: true,
     readVoice: "", readRate: 0.9, readGap: 0.6, readStop: false,
-    dictTap: true, dictLine: false, // dictionary.js: tap a word → Persian meaning + definition; Persian line under the prompter
+    dictTap: true, dictLine: false, dictFa: false, // dictionary.js: tap a word → English definitions/synonyms/antonyms; dictFa: show Persian (meaning, phrase translation, line under the prompter)
     logo: true, logoFile: "", logoOpacity: 0.35, logoSize: 12, logoMargin: 2.5, logoPos: "br",
     voice: false, voicePreset: "podcast", voiceStrength: "auto", voiceLufs: -16,
     voiceTruePeak: -1, voiceDenoise: "auto", voiceAiMix: "auto", voiceDereverb: "auto", voiceHighpass: "auto", voiceWarmth: 0, voicePresence: 0,
@@ -1068,7 +1068,7 @@
   function setStatus(t, bad) { $("status").textContent = t; $("status").title = t; $("status").style.color = bad === "warn" ? "#ffb74d" : bad ? "#ff8a80" : ""; if (bad === true) window.studio.errors.push(t); }
   function openPrefs(tab) {
     const p = prefs;
-    fillReadVoices(); $("pReadRate").value = p.readRate; $("pReadRateVal").textContent = `${(+p.readRate).toFixed(2)}×`; $("pReadGap").value = p.readGap; $("pReadStop").checked = !!p.readStop;
+    fillReadVoices(); $("pReadRate").value = p.readRate; $("pReadRateVal").textContent = `${(+p.readRate).toFixed(2)}×`; $("pReadGap").value = p.readGap; $("pReadStop").checked = !!p.readStop; $("pDictFa").checked = !!p.dictFa;
     $("pFs").value = p.fs; $("pMirror").checked = p.mirror; $("pNextLine").checked = p.nextLine; $("pThumb").checked = p.thumb; $("pLayout").value = p.layout; $("pSplit").value = p.split;
     $("pFont").value = p.font; $("pLh").value = p.lh; $("pFg").value = p.fg; $("pBg").value = p.bg; $("pAcc").value = p.acc;
     $("kNext").value = p.keys.next; $("kPrev").value = p.keys.prev; $("kBlank").value = p.keys.blank; $("kRecord").value = p.keys.record; $("kPause").value = p.keys.pause; $("kFlag").value = p.keys.flag; $("kFlagPrev").value = p.keys.flagPrev; $("kFlagNext").value = p.keys.flagNext; $("pFlags").checked = !!p.flags; $("kRetake").value = p.keys.retake; $("kTimeline").value = p.keys.timeline || "t, T";
@@ -1262,7 +1262,7 @@
     ev.preventDefault();
     const n = (id, d) => (Number.isFinite(parseFloat($(id).value)) ? parseFloat($(id).value) : d);
     Object.assign(prefs, {
-      readVoice: $("pReadVoice").value, readRate: Math.max(0.5, Math.min(1.3, n("pReadRate", 0.9))), readGap: Math.max(0, Math.min(5, n("pReadGap", 0.6))), readStop: $("pReadStop").checked,
+      readVoice: $("pReadVoice").value, readRate: Math.max(0.5, Math.min(1.3, n("pReadRate", 0.9))), readGap: Math.max(0, Math.min(5, n("pReadGap", 0.6))), readStop: $("pReadStop").checked, dictFa: $("pDictFa").checked,
       fs: n("pFs", 52), mirror: $("pMirror").checked, nextLine: $("pNextLine").checked, thumb: $("pThumb").checked, layout: $("pLayout").value, split: n("pSplit", 38),
       font: $("pFont").value, lh: n("pLh", 1.32), fg: $("pFg").value, bg: $("pBg").value, acc: $("pAcc").value,
       keys: { next: $("kNext").value, prev: $("kPrev").value, blank: $("kBlank").value, record: $("kRecord").value || "r, R", pause: $("kPause").value || "k, K, Pause", flag: $("kFlag").value || "a, A", flagPrev: $("kFlagPrev").value || "[", flagNext: $("kFlagNext").value || "]", retake: $("kRetake").value || "x, X", timeline: $("kTimeline").value || "t, T" },
@@ -1890,7 +1890,7 @@
   $("mMirror").onchange = () => { prefs.mirror = $("mMirror").checked; save(); };
   $("mThumb").onchange = () => { prefs.thumb = $("mThumb").checked; save(); };
   $("mNextLine").onchange = () => { prefs.nextLine = $("mNextLine").checked; save(); };
-  $("mDictTap").onchange = () => { prefs.dictTap = $("mDictTap").checked; save(); setStatus(prefs.dictTap ? "Dictionary on — tap a word for its Persian meaning, select a sentence to translate it (never while recording)" : "Dictionary off — a tap on the prompter steps back / forward"); };
+  $("mDictTap").onchange = () => { prefs.dictTap = $("mDictTap").checked; save(); setStatus(prefs.dictTap ? "Dictionary on — tap a word for its definitions, synonyms and antonyms (never while recording)" : "Dictionary off — a tap on the prompter steps back / forward"); };
   $("mDictLine").onchange = () => { prefs.dictLine = $("mDictLine").checked; save(); };
   $("mLabels").onchange = () => { prefs.labels = $("mLabels").checked; save(); };
   $("mWebcam").onchange = () => { prefs.cam = $("mWebcam").checked; save(); };

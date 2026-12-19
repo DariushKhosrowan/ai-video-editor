@@ -1,20 +1,25 @@
-# Offline dictionary & Persian translator on the prompter
+# Offline English dictionary on the prompter
 
-Tap a word in the Studio prompter to learn it while you read: Persian meaning (right-to-left, Vazirmatn), IPA,
-part of speech, English definitions, an example, synonyms, 🔊 pronunciation and ★ Save. Select a phrase or a whole
-sentence to see its Persian translation. Everything runs on your computer — no internet after the one-time setup.
+Tap a word in the Studio prompter to learn it while you read — **in English**: the word, its base form, IPA, 🔊, then
+for each part of speech its numbered definitions (📌 pins your favourite), 1–2 examples, **synonyms** and
+**antonyms** (tap any of them to look it up; ← goes back), and ★ Save. Everything runs on your computer — no internet
+after the one-time setup. Persian is optional and off (see the end).
 
 ## Setup (once)
 
 ```bash
-pip install wn ctranslate2 sentencepiece
-python3 -m khordegir dictionary --install     # ~156 MB download → ~433 MB in ~/.cache/khordegir/dictionary/
+pip install wn
+python3 -m khordegir dictionary --install     # English only (default): ~16.5 MB download → ~133 MB on disk
 ```
 
-The install downloads each file, checks its SHA-256, converts the dictionaries into one SQLite file, then looks up
-"remarkable" and "running" and translates a sentence to prove it works. Run `python3 -m khordegir dictionary` any time
-to see the status; `--lookup WORD` and `--translate "TEXT"` try it from the terminal. Restart `khordegir live` and
-reload the Studio afterwards. (`KHORDEGIR_CACHE` / `KHORDEGIR_DICT_DIR` move the folder.)
+`--english-only` is the default; `--with-persian` also installs the Persian dictionaries and the sentence translator
+(`pip install ctranslate2 sentencepiece` too; ~143 MB more download, ~440 MB on disk in total).
+
+The install downloads each file, checks its SHA-256, builds the IPA table, then looks up "remarkable", "running",
+"happy" and "increase" to prove it works (with `--with-persian` it also translates a sentence). Run
+`python3 -m khordegir dictionary` any time to see the status; `--lookup WORD` and `--translate "TEXT"` try it from the
+terminal. Restart `khordegir live` and reload the Studio afterwards. (`KHORDEGIR_CACHE` / `KHORDEGIR_DICT_DIR` move
+the folder `~/.cache/khordegir/dictionary/`.)
 
 For 🔊 the Studio's offline English voice is used when installed (`pip install piper-tts` +
 `python3 -m khordegir voices --install`, see `offline-reader.md`); otherwise the browser's own voice.
@@ -23,37 +28,46 @@ For 🔊 the Studio's offline English voice is used when installed (`pip install
 
 | Do | Result |
 |---|---|
-| Click / tap a word | popup: word, IPA, ← base form (running ← run), Persian meaning, definitions, example, 🔊, ★ Save, more… |
-| Select a phrase / sentence (drag, double-tap + drag, long-press on a phone) | its Persian translation |
+| Click / tap a word | popup: word, IPA, ← base form (running ← run), 🔊; per part of speech: definitions (2 shown, up to 4 with more…), an example, synonyms, antonyms (— when none); ★ Save |
+| 📍 beside a definition | pins it as your favourite for that word (📌, shown on top next time; kept with My words — pinning saves the word) |
+| Tap a synonym / antonym | looks that word up in the same popup; ← returns |
+| more… | the 3rd–4th definitions, each definition's own examples (up to 2), all synonyms (≤ 24) / antonyms (≤ 16), sources |
 | Esc, ✕, a click elsewhere, the next beat | closes the popup |
 | Click blank prompter space | steps back / forward as before |
 | View → Dictionary: tap a word | on by default; off = taps step the prompter everywhere |
-| View → Persian translation under the prompter text | the current beat in Persian (off by default) |
-| View → ★ My words… | your saved words (remove ×, Export CSV, opens in Excel with Persian intact) |
+| View → ★ My words… | your saved words with the pinned definition (remove ×, Export CSV) |
 
-Never while recording: the popup and the Persian line vanish the moment Record starts and nothing opens until it
-stops (they are outside the recorded stage anyway). The popup never takes keyboard focus, so → / Space / R / A … keep
-driving the prompter while it is open.
+Never while recording: the popup vanishes the moment Record starts and nothing opens until it stops. The popup never
+takes keyboard focus, so → / Space / R / A … keep driving the prompter while it is open.
+
+Antonyms come from WordNet's sense-level antonym relations; for a "satellite" adjective (remarkable, which WordNet
+files under *extraordinary* and *significant*) the head adjective's antonyms count too (ordinary, insignificant), and
+un-ADJECTIVE is added when WordNet has it (unremarkable). Synonyms are every other lemma of the matched senses.
+
+### Persian (optional, off by default)
+
+Preferences → Prompter → **Show Persian translations** (needs `--install --with-persian`) brings back the Persian
+meaning in the popup, the Persian translation of a selected phrase / sentence, and View → "Persian translation under
+the prompter text". With it off, nothing Persian is shown and selecting a phrase opens nothing.
 
 ## Server API (`khordegir live`)
 
-* `GET /dict?word=running` (alias `/live/dict`) → `{word, lemma, lemmas, ipa, pos, senses:[{pos, definition, examples, synonyms}], examples, synonyms, fa:[{pos, text}], fa_source, sources, ms}`
-* `GET /translate?text=…&to=fa` (alias `/live/translate`, also POST JSON) → `{translation, sentences:[{en, fa}], cached, ms}`
-* `GET /live/dict/status`
-* `GET /live/words`, `GET /live/words.csv`, `POST /live/words {word, lemma, fa, definition, context}`, `POST /live/words/remove {word}` — stored in `~/.khordegir/words.json` beside `prefs.json` (per user, every project).
+* `GET /dict?word=running` (alias `/live/dict`) → `{word, lemma, lemmas, ipa, ipa_all, groups:[{pos, lemma, senses:[{id, pos, definition, examples, synonyms, antonyms}], examples, synonyms, antonyms}], senses, pos, examples, synonyms, antonyms, fa, sources, saved, pinned, ms}` — works with WordNet alone (`fa` stays `[]` without the Persian data; IPA needs CMUdict)
+* `GET /translate?text=…&to=fa` (alias `/live/translate`, also POST JSON) → `{translation, sentences:[{en, fa}], cached, ms}` — Persian extras only; 503 otherwise
+* `GET /live/dict/status` → `{wordnet, ipa, persian_dictionary, translator, english, persian, complete}`
+* `GET /live/words`, `GET /live/words.csv`, `POST /live/words {word, lemma, definition, context, fa?}`, `POST /live/words/pin {word, pinned: {id, pos, definition} | null}`, `POST /live/words/remove {word}` — stored in `~/.khordegir/words.json` beside `prefs.json` (per user, every project).
 * Not installed → HTTP 503 `{"ok": false, "error": "not installed", "hint": "…", "install": "python3 -m khordegir dictionary --install"}`.
 
-Results are cached: word lookups in memory, translations in memory and in `cache.sqlite` (a repeated sentence answers
-in well under a millisecond).
+Word lookups are cached in memory; translations in memory and in `cache.sqlite`.
 
 ## Sources and licences
 
 | Part | Source | Licence |
 |---|---|---|
-| Definitions, POS, examples, synonyms, lemmatisation | Open English WordNet 2024 via the `wn` package (Morphy) | CC BY 4.0 (data), MIT (`wn`) |
-| Persian meanings of words (primary) | English–Persian Dictionary v3.1 (shahabahreini), 164k entries | MIT — note its CREDITS: built on hossein1376's v2.4 (MIT), originally from the "MHM Advance English-Persian Dictionary" whose own terms are unknown, and the v3.1 rewrites were AI-generated, not reviewed by a human editor |
-| IPA, extra Persian meanings | koreader-dicts en-fa v1.5.0 (English Wiktionary via kaikki.org + Princeton WordNet 3.0) | CC BY-SA 4.0 |
-| Sentence translation (and words missing from both dictionaries) | Argos Translate en→fa 1.5 model, run with CTranslate2 + SentencePiece | runtimes MIT / Apache-2.0; the model package has no licence file of its own — it is trained on OPUS corpora (OpenSubtitles, MIZAN, CCMatrix, WikiMatrix …) with mixed terms; it is downloaded by the user, never bundled |
+| Definitions, POS, examples, synonyms, antonyms, lemmatisation | Open English WordNet 2024 via the `wn` package (Morphy) | CC BY 4.0 (data), MIT (`wn`) |
+| IPA (US) | CMU Pronouncing Dictionary (cmusphinx/cmudict @7479086, 126k words), ARPAbet converted to IPA by the Studio | BSD-2-Clause |
+| *Persian (optional)* — word meanings | English–Persian Dictionary v3.1 (shahabahreini), 164k entries | MIT — built on hossein1376's v2.4 (MIT), originally the "MHM Advance English-Persian Dictionary" (terms unknown); v3.1 rewrites were AI-generated |
+| *Persian (optional)* — extra meanings, IPA fallback | koreader-dicts en-fa v1.5.0 (English Wiktionary via kaikki.org + PWN 3.0) | CC BY-SA 4.0 |
+| *Persian (optional)* — sentence translation | Argos Translate en→fa 1.5, run with CTranslate2 + SentencePiece | runtimes MIT / Apache-2.0; model trained on OPUS corpora (mixed terms), downloaded by the user, never bundled |
 
-The `argostranslate` package itself is not needed: its runtime pulls in stanza + PyTorch (~1–2 GB) and an AGPL sentence
-splitter, so the Studio loads the Argos model directly. None of the data is in the repository.
+None of the data is in the repository.

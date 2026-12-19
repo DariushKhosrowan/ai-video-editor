@@ -352,8 +352,8 @@
   {
    "id": "dictionary",
    "before": "(new)",
-   "after": "Offline dictionary & translator on the prompter (dictionary.js): tap/click a word → popup with the Persian meaning (RTL, Vazirmatn), IPA, part of speech, definitions, an example, synonyms (more…), 🔊 (offline Studio voice /live/tts, else speechSynthesis) and ★ Save; select a phrase or sentence → its Persian translation (Argos, offline); Esc closes; blank space still steps back/forward. View → Dictionary (on by default), View → Persian translation under the prompter text (off by default), View → ★ My words… (remove, Export CSV). Hidden and inert while recording; never takes the keyboard. Server: /live/dict?word=, /live/translate?text=&to=fa, /live/words(.csv). Setup once: python3 -m khordegir dictionary --install.",
-   "selector": "[data-feature='view.dictionary'],[data-feature='view.translate_line'],[data-feature='view.my_words'],#mDictTap,#mDictLine"
+   "after": "Offline English dictionary on the prompter (dictionary.js): tap/click a word → popup with the word, base form, IPA, 🔊 (offline Studio voice /live/tts, else speechSynthesis), then per part of speech numbered definitions (📍/📌 pin a favourite, remembered per word with My words), 1–2 examples, synonyms and antonyms (tap one to look it up, ← back), ★ Save; Esc closes; blank space still steps back/forward. View → Dictionary (on by default), View → ★ My words… (remove, Export CSV). Persian is off: Preferences → Prompter → Show Persian translations (needs --with-persian) adds the Persian meaning, selected-phrase translation and View → Persian translation under the prompter text. Hidden and inert while recording; never takes the keyboard. Server: /live/dict?word=, /live/words(/pin), /live/translate. Setup once: python3 -m khordegir dictionary --install (English only).",
+   "selector": "[data-feature='view.dictionary'],[data-feature='view.translate_line'],[data-feature='view.my_words'],#mDictTap,#mDictLine,#pDictFa,[data-feature='prompter.dict_fa'],[data-feature='dictionary.pin']"
   }
  ]
 }

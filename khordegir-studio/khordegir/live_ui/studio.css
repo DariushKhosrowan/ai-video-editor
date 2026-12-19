@@ -300,10 +300,24 @@ body:not(.dict-off):not(.recording) #now { cursor: help; user-select: text; -web
 .dict-pop .dp-fa { font-family: Vazirmatn, Tahoma, sans-serif; font-size: 17px; line-height: 1.7; text-align: right; margin: 6px 0 2px; color: #fff3cf; }
 .dict-pop .dp-fa i { font-family: Inter, Arial, sans-serif; font-size: 11px; color: #9b97a8; font-style: italic; }
 .dict-pop .dp-sent { font-size: 19px; }
-.dict-pop .dp-def { margin: 6px 0 0; padding-left: 18px; }
+.dict-pop .dp-def { margin: 4px 0 0; padding-left: 20px; }
+.dict-pop .dp-grp { margin-top: 8px; padding-top: 6px; border-top: 1px solid #2c2c34; }
+.dict-pop .dp-pos i { color: var(--acc, #ffcc4d); font-weight: 600; }
+.dict-pop .dp-syn, .dict-pop .dp-ant { margin-top: 4px; font-size: 13px; line-height: 1.9; }
+.dict-pop .dp-k { color: #9b97a8; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; margin-right: 4px; }
+.dict-pop button.dp-w { padding: 0 7px; border-radius: 999px; font-size: 12.5px; }
+.dict-pop button.dp-w.ant { border-color: #5a3a3a; }
+.dict-pop button.dp-pin { padding: 0 4px; font-size: 11px; border: 0; background: transparent; opacity: .45; }
+.dict-pop li:hover button.dp-pin, .dict-pop li.on button.dp-pin { opacity: 1; }
+.dict-pop li.on { color: #fff3cf; }
+.dict-pop .dp-pinned { margin-top: 6px; padding: 4px 8px; background: #22201a; border-radius: 8px; font-size: 13.5px; }
+.dict-pop .dp-sx { color: #9b97a8; font-style: italic; font-size: 12.5px; }
+.dict-pop .dp-foot { display: flex; gap: 6px; margin-top: 8px; }
 .dict-pop .dp-def i, .dict-pop .dp-ex { color: #9b97a8; }
 .dict-pop .dp-ex { font-style: italic; margin-top: 4px; }
 .dict-pop .dp-x { display: none; }
+.dict-pop.more span.dp-x { display: inline; }
+body:not(.dict-fa) .dict-fa-only, body:not(.dict-fa) #faLine { display: none !important; }
 .dict-pop.more .dp-x { display: block; }
 .dict-pop.more li.dp-x { display: list-item; }
 .dict-pop .dp-more { margin-top: 6px; font-size: 12px; padding: 1px 6px; }

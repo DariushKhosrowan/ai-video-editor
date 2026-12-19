@@ -1,11 +1,16 @@
-"""Offline dictionary + English→Persian translator for the Studio prompter (tap a word, select a sentence).
+"""Offline English dictionary for the Studio prompter (tap a word), with optional English→Persian extras.
 
 Everything runs on this machine after a one-time ``python3 -m khordegir dictionary --install`` that downloads the data
 into ``~/.cache/khordegir/dictionary/`` (``KHORDEGIR_CACHE`` moves it), checks each file's SHA-256 and test-looks-up a
-few words. Sources (all open; see LICENSES in the repo root of the Studio):
+few words. The default install is **English only** (WordNet + CMUdict, ~16.5 MB download); ``--with-persian`` adds the
+Persian dictionaries and the sentence translator (~143 MB more). Sources (all open; see LICENSES):
 
 * **Open English WordNet 2024** (``wn`` package, lexicon ``oewn:2024``, CC BY 4.0) — part of speech, definitions,
-  examples, synonyms; lemmatisation (``running`` → ``run``) with wn's Morphy.
+  examples, synonyms, antonyms; lemmatisation (``running`` → ``run``) with wn's Morphy.
+* **CMU Pronouncing Dictionary** (cmusphinx/cmudict, BSD-2-Clause; 135k words) — IPA (US), converted from ARPAbet.
+
+Optional (``--with-persian``; the Studio shows them only with Preferences → Prompter → "Show Persian translations"):
+
 * **English–Persian Dictionary v3.1** (shahabahreini, MIT; 164k entries) — the Persian meanings of single words.
 * **koreader-dicts en-fa v1.5.0** (English Wiktionary via kaikki.org + PWN 3.0, CC BY-SA 4.0) — IPA, and Persian
   meanings for words the first one lacks.
@@ -62,6 +67,12 @@ SOURCES: Dict[str, Dict[str, Any]] = {
         "sha256": "9960466e7c3ea1732ef8a2260e8f25581498e9b4c3319b442ee1ea8ba0264466", "size": 124013736,
         "license": "Argos Translate model package (argosopentech; trained on OPUS corpora — see its README.md)",
     },
+    "cmudict": {
+        "file": "cmudict.dict",
+        "url": "https://raw.githubusercontent.com/cmusphinx/cmudict/74790861f652b15e4ac49015a90074ad62a27690/cmudict.dict",
+        "sha256": "81917843c7f44ce2b094ac63873c2c7a4cf802040792c455ba3ca406891c3d22", "size": 3618488,
+        "license": "BSD-2-Clause (CMU Pronouncing Dictionary, Carnegie Mellon University; cmusphinx/cmudict @7479086)",
+    },
     "wordnet": {"license": "CC BY 4.0 (Open English WordNet 2024, via the MIT-licensed wn package)"},
 }
 
@@ -91,6 +102,10 @@ def _db_path() -> Path:
 
 def _cache_db_path() -> Path:
     return data_dir() / "cache.sqlite"
+
+
+def _ipa_db_path() -> Path:
+    return data_dir() / "en-ipa.sqlite"
 
 
 def _argos_path() -> Path:
@@ -124,6 +139,10 @@ def wordnet_ready() -> bool:
     return (data_dir() / "wn" / "wn.db").is_file() and (data_dir() / "wn" / "ok").is_file()
 
 
+def ipa_ready() -> bool:
+    return _ipa_db_path().is_file() and (data_dir() / "en-ipa.ok").is_file()
+
+
 def fa_ready() -> bool:
     return _db_path().is_file() and (data_dir() / "en-fa.ok").is_file()
 
@@ -138,22 +157,25 @@ def status() -> Dict[str, Any]:
     st = {
         "dir": str(data_dir()),
         "wordnet": wordnet_ready() and m["wn"],
+        "ipa": ipa_ready(),
         "persian_dictionary": fa_ready(),
         "translator": argos_ready() and m["ctranslate2"] and m["sentencepiece"],
         "packages": m,
     }
     st["ok"] = bool(st["wordnet"] or st["persian_dictionary"] or st["translator"])
-    st["complete"] = bool(st["wordnet"] and st["persian_dictionary"] and st["translator"])
+    st["english"] = bool(st["wordnet"] and st["ipa"])  # what the popup needs
+    st["persian"] = bool(st["persian_dictionary"] and st["translator"])  # optional (--with-persian)
+    st["complete"] = st["english"]
     if not st["complete"]:
-        missing = [k for k, v in m.items() if not v]
+        missing = [k for k, v in m.items() if not v and k == "wn"]
         st["hint"] = (f"pip install {' '.join(missing)} && " if missing else "") + INSTALL_CMD
     return st
 
 
-def _need(what: str) -> NotInstalled:
-    m = [k for k, v in _mods().items() if not v]
+def _need(what: str, persian: bool = False) -> NotInstalled:
+    m = [k for k, v in _mods().items() if not v and (persian or k == "wn")]
     pip = f"pip install {' '.join(m)} && " if m else ""
-    return NotInstalled(f"The offline {what} is not installed — run once: {pip}{INSTALL_CMD}")
+    return NotInstalled(f"The offline {what} is not installed — run once: {pip}{INSTALL_CMD}{' --with-persian' if persian else ''}")
 
 
 # ---------------------------------------------------------------- loaders
@@ -179,7 +201,7 @@ def _fa_db() -> sqlite3.Connection:
     with _lock:
         if "fa" not in _db:
             if not fa_ready():
-                raise _need("English–Persian dictionary")
+                raise _need("English–Persian dictionary", True)
             _db["fa"] = sqlite3.connect(f"file:{_db_path()}?mode=ro", uri=True, check_same_thread=False)
         return _db["fa"]
 
@@ -202,12 +224,12 @@ def _translator():
         if "tr" in _mt:
             return _mt["tr"], _mt["sp"]
         if not argos_ready():
-            raise _need("translator (Argos en→fa model)")
+            raise _need("translator (Argos en→fa model)", True)
         try:
             import ctranslate2  # type: ignore
             import sentencepiece  # type: ignore
         except ImportError:
-            raise _need("translator (Argos en→fa model)")
+            raise _need("translator (Argos en→fa model)", True)
         a = _argos_path()
         _mt["tr"] = ctranslate2.Translator(str(a / "model"), device="cpu", inter_threads=1,
                                            intra_threads=max(1, min(4, os.cpu_count() or 1)))
@@ -283,6 +305,120 @@ def _fa_rows(word: str) -> Dict[str, Any]:
     return {"mit": json.loads(r[0]) if r[0] else [], "wikt": json.loads(r[1]) if r[1] else [], "ipa": r[2] or ""}
 
 
+# ---------------------------------------------------------------- IPA (CMUdict ARPAbet → IPA, US)
+_ARPA = {"AA": "ɑ", "AE": "æ", "AH": "ʌ", "AO": "ɔ", "AW": "aʊ", "AY": "aɪ", "EH": "ɛ", "ER": "ɝ", "EY": "eɪ", "IH": "ɪ",
+         "IY": "i", "OW": "oʊ", "OY": "ɔɪ", "UH": "ʊ", "UW": "u", "B": "b", "CH": "tʃ", "D": "d", "DH": "ð", "F": "f",
+         "G": "ɡ", "HH": "h", "JH": "dʒ", "K": "k", "L": "l", "M": "m", "N": "n", "NG": "ŋ", "P": "p", "R": "ɹ", "S": "s",
+         "SH": "ʃ", "T": "t", "TH": "θ", "V": "v", "W": "w", "Y": "j", "Z": "z", "ZH": "ʒ"}
+_ONSET2 = {("P", "L"), ("P", "R"), ("B", "L"), ("B", "R"), ("T", "R"), ("D", "R"), ("K", "L"), ("K", "R"), ("G", "L"),
+           ("G", "R"), ("F", "L"), ("F", "R"), ("TH", "R"), ("SH", "R"), ("S", "P"), ("S", "T"), ("S", "K"), ("S", "M"),
+           ("S", "N"), ("S", "L"), ("S", "W"), ("T", "W"), ("D", "W"), ("K", "W"), ("G", "W"), ("P", "Y"), ("B", "Y"),
+           ("F", "Y"), ("V", "Y"), ("M", "Y"), ("K", "Y"), ("HH", "Y"), ("S", "F")}
+_ONSET3 = {("S", "P", "L"), ("S", "P", "R"), ("S", "T", "R"), ("S", "K", "L"), ("S", "K", "R"), ("S", "K", "W"), ("S", "P", "Y"), ("S", "K", "Y")}
+
+
+def _onset(cons: List[str]) -> int:
+    """How many of these consonants (from the end) start the next syllable (maximal legal English onset)."""
+    if len(cons) >= 3 and tuple(cons[-3:]) in _ONSET3:
+        return 3
+    if len(cons) >= 2 and tuple(cons[-2:]) in _ONSET2:
+        return 2
+    return 1 if cons and cons[-1] != "NG" else 0
+
+
+def arpabet_to_ipa(phones: str) -> str:
+    """'R IH0 M AA1 R K AH0 B AH0 L' → '/ɹɪˈmɑɹkəbəl/' (stress marks before the syllable, none on one-syllable words)."""
+    ph = phones.split()
+    vowels = [i for i, x in enumerate(ph) if x[-1:].isdigit()]
+    out: List[str] = []
+    cons: List[str] = []
+    for i, x in enumerate(ph):
+        base, st = (x[:-1], x[-1]) if x[-1:].isdigit() else (x, "")
+        if not st:
+            cons.append(base); continue
+        k = _onset(cons) if out else len(cons)
+        out.extend(_ARPA.get(c, "") for c in cons[:len(cons) - k])
+        mark = {"1": "ˈ", "2": "ˌ"}.get(st, "") if len(vowels) > 1 else ""
+        v = _ARPA.get(base, "")
+        if st == "0":
+            v = {"AH": "ə", "ER": "ɚ"}.get(base, v)
+        elif base == "ER":
+            v = "ɝ"
+        out.append(mark + "".join(_ARPA.get(c, "") for c in cons[len(cons) - k:]) + v)
+        cons = []
+    out.extend(_ARPA.get(c, "") for c in cons)
+    return "/" + "".join(out) + "/" if out else ""
+
+
+def _ipa_db() -> Optional[sqlite3.Connection]:
+    with _lock:
+        if "ipa" not in _db:
+            if not ipa_ready():
+                return None
+            _db["ipa"] = sqlite3.connect(f"file:{_ipa_db_path()}?mode=ro", uri=True, check_same_thread=False)
+        return _db["ipa"]
+
+
+def ipa_of(word: str) -> List[str]:
+    """Every CMUdict pronunciation of a word as IPA (increase → noun /ˈɪnˌkɹis/ and verb /ɪnˈkɹis/), [] when unknown."""
+    c = _ipa_db()
+    if c is None:
+        return []
+    with _lock:
+        r = c.execute("SELECT ipa FROM ipa WHERE word = ?", (word.lower(),)).fetchone()
+    return r[0].split("\t") if r else []
+
+
+def _build_ipa_db(src: Path, log=print) -> None:
+    out = _ipa_db_path()
+    tmp = out.with_suffix(".tmp"); tmp.unlink(missing_ok=True)
+    rows: "OrderedDict[str, List[str]]" = OrderedDict()
+    for line in src.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = line.split("#", 1)[0].strip()
+        if not line or " " not in line:
+            continue
+        w, phones = line.split(" ", 1)
+        w = re.sub(r"\(\d+\)$", "", w).lower()
+        ipa = arpabet_to_ipa(phones)
+        if ipa and ipa not in rows.setdefault(w, []):
+            rows[w].append(ipa)
+    c = sqlite3.connect(str(tmp))
+    c.execute("CREATE TABLE ipa (word TEXT PRIMARY KEY, ipa TEXT) WITHOUT ROWID")
+    c.executemany("INSERT INTO ipa VALUES (?, ?)", [(w, "\t".join(v)) for w, v in rows.items()])
+    c.commit(); c.execute("VACUUM"); c.close()
+    os.replace(tmp, out)
+    log(f"  ✓ en-ipa.sqlite: {len(rows):,} words ({out.stat().st_size / 1e6:.1f} MB)")
+
+
+# ---------------------------------------------------------------- antonyms
+_POSNAME = {"s": "adj", "a": "adj", "n": "noun", "v": "verb", "r": "adv"}
+SYN_MAX, ANT_MAX = 24, 16  # like the dicio tray dictionary: every lemma of the matched synsets / sense antonyms
+
+
+def _antonyms(sense, form: str, pos: str) -> List[str]:
+    """Antonyms of one sense: WordNet's own (sense level); for a satellite adjective WordNet keeps them on its head
+    adjective (remarkable → extraordinary ↔ ordinary), so those count too; plus un-<adjective> when WordNet has it
+    (remarkable → unremarkable)."""
+    out: List[str] = [a.word().lemma() for a in sense.get_related("antonym")]
+    ss = sense.synset()
+    if pos == "adj":
+        if not out and form.isalpha():
+            try:
+                if _wordnet().words("un" + form, pos="a") or _wordnet().words("un" + form, pos="s"):
+                    out.append("un" + form)
+            except Exception:
+                pass
+        if ss.pos == "s":
+            for head in ss.get_related("similar"):
+                for hs in head.senses():
+                    out += [a.word().lemma() for a in hs.get_related("antonym")]
+    elif not out:  # a derived word's antonym (decrease ↔ increase are stored on every sense; this catches the rest)
+        for d in sense.get_related("derivation"):
+            if d.word().lemma() == form:
+                out += [a.word().lemma() for a in d.get_related("antonym")]
+    return [x for x in dict.fromkeys(out) if x.lower() != form.lower()]
+
+
 def lookup(word: str) -> Dict[str, Any]:
     w = normalize(word)
     if not w:
@@ -294,35 +430,54 @@ def lookup(word: str) -> Dict[str, Any]:
     t0 = time.perf_counter()
     have_wn, have_fa, have_mt = wordnet_ready(), fa_ready(), argos_ready()
     if not (have_wn or have_fa or have_mt):
-        raise _need("dictionary")
+        raise _need("English dictionary (WordNet)")
     lemmas = _lemmas(w)
-    res: Dict[str, Any] = {"ok": True, "word": w, "lemma": w, "lemmas": lemmas, "ipa": "", "pos": [], "senses": [],
-                           "examples": [], "synonyms": [], "fa": [], "fa_source": "", "sources": []}
+    res: Dict[str, Any] = {"ok": True, "word": w, "lemma": w, "lemmas": lemmas, "ipa": "", "ipa_all": [], "pos": [],
+                           "groups": [], "senses": [], "examples": [], "synonyms": [], "antonyms": [],
+                           "fa": [], "fa_source": "", "sources": []}
     # English senses (WordNet): the word and its base forms
     if have_wn:
         try:
             en = _wordnet()
             seen, senses = set(), []
             # an inflected form (running, years) means its base word first: run (verb), year
+            groups: "OrderedDict[tuple, Dict[str, Any]]" = OrderedDict()
             for form, wpos in _forms(w):
-                for s in _synsets(form, wpos):
+                for sn in en.senses(form, pos=wpos) + (en.senses(form, pos="s") if wpos == "a" else []):
+                    s = sn.synset()
                     if s.id in seen:
                         continue
                     seen.add(s.id)
-                    pos = {"s": "adj", "a": "adj", "n": "noun", "v": "verb", "r": "adv"}.get(s.pos, s.pos)
-                    senses.append({"pos": pos, "lemma": form, "definition": s.definition() or "",
-                                   "examples": list(s.examples())[:2],
-                                   "synonyms": [x for x in s.lemmas() if x.lower() not in (w, form)][:5]})
+                    pos = _POSNAME.get(s.pos, s.pos)
+                    x = {"id": s.id, "pos": pos, "lemma": form, "definition": s.definition() or "",
+                         "examples": list(s.examples())[:2],
+                         "synonyms": [y for y in s.lemmas() if y.lower() not in (w, form)],
+                         "antonyms": _antonyms(sn, form, pos)}
+                    senses.append(x)
+                    groups.setdefault((form, pos), {"pos": pos, "lemma": form, "senses": []})["senses"].append(x)
+            for g in groups.values():
+                g["synonyms"] = list(dict.fromkeys(y for x in g["senses"] for y in x["synonyms"]))[:SYN_MAX]
+                g["antonyms"] = list(dict.fromkeys(y for x in g["senses"] for y in x["antonyms"]))[:ANT_MAX]
+                g["examples"] = list(dict.fromkeys(e for x in g["senses"] for e in x["examples"]))[:2]
+            res["groups"] = list(groups.values())
             res["senses"] = senses[:8]
             res["pos"] = list(dict.fromkeys(x["pos"] for x in senses))
             res["examples"] = list(dict.fromkeys(e for x in senses for e in x["examples"]))[:3]
-            res["synonyms"] = list(dict.fromkeys(y for x in senses for y in x["synonyms"]))[:8]
+            res["synonyms"] = list(dict.fromkeys(y for x in senses for y in x["synonyms"]))[:SYN_MAX]
+            res["antonyms"] = list(dict.fromkeys(y for x in senses for y in x["antonyms"]))[:ANT_MAX]
             if senses:
                 res["sources"].append("Open English WordNet 2024 (CC BY 4.0)")
                 res["lemma"] = senses[0]["lemma"]
         except NotInstalled:
             pass
-    # Persian meanings: the word as written first (running = دویدن، جاری…), then its lemma
+    # IPA (CMUdict): the word as written, else its base form
+    for form in dict.fromkeys([w, res["lemma"]] + lemmas):
+        ip = ipa_of(form)
+        if ip:
+            res.update(ipa=ip[0], ipa_all=ip, ipa_word=form)
+            res["sources"].append("IPA: CMU Pronouncing Dictionary (BSD)")
+            break
+    # Persian meanings (optional, --with-persian; the Studio hides them unless asked): the word as written first (running = دویدن، جاری…), then its lemma
     if have_fa:
         rows, ipa, ipa_word = {}, "", ""
         for form in dict.fromkeys([w, res["lemma"]] + lemmas):
@@ -331,7 +486,10 @@ def lookup(word: str) -> Dict[str, Any]:
                 ipa, ipa_word = r["ipa"], form
             if r and not rows and (r["mit"] or r["wikt"]):
                 rows = dict(r, form=form)
-        res["ipa"], res["ipa_word"] = ipa, ipa_word
+        if ipa and not res["ipa"]:
+            res["ipa"], res["ipa_word"], res["ipa_all"] = ipa, ipa_word, [ipa]
+        else:
+            ipa = ""
         if rows.get("mit"):
             res["fa"] = rows["mit"][:6]
             res["fa_source"] = "English–Persian Dictionary v3.1 (MIT)"
@@ -355,7 +513,7 @@ def lookup(word: str) -> Dict[str, Any]:
     if not res["senses"] and not res["fa"]:
         res.update(ok=False, error=f"“{w}” is not in the offline dictionary")
     res["ms"] = round((time.perf_counter() - t0) * 1000, 1)
-    res["installed"] = {"wordnet": have_wn, "persian_dictionary": have_fa, "translator": have_mt}
+    res["installed"] = {"wordnet": have_wn, "ipa": ipa_ready(), "persian_dictionary": have_fa, "translator": have_mt}
     with _lock:
         _lru[w] = res
         while len(_lru) > LRU_MAX:
@@ -538,8 +696,12 @@ def _du(p: Path) -> int:
     return sum(f.stat().st_size for f in p.rglob("*") if f.is_file()) if p.exists() else 0
 
 
-def install(log=print, parts=("wordnet", "persian", "translator")) -> Dict[str, Any]:
-    """Download, convert and verify everything (idempotent). Returns sizes in bytes."""
+ENGLISH_PARTS = ("wordnet", "ipa")
+ALL_PARTS = ("wordnet", "ipa", "persian", "translator")
+
+
+def install(log=print, parts=ENGLISH_PARTS) -> Dict[str, Any]:
+    """Download, convert and verify (idempotent). English only by default; ALL_PARTS adds Persian. Sizes in bytes."""
     d = data_dir(); d.mkdir(parents=True, exist_ok=True)
     reset()
     sizes: Dict[str, Any] = {}
@@ -553,6 +715,14 @@ def install(log=print, parts=("wordnet", "persian", "translator")) -> Dict[str, 
             (d / "wn" / "ok").write_text(WN_LEXICON)
             log(f"  ✓ downloaded + indexed in {time.time() - t0:.1f} s")
         sizes["wordnet"] = _du(d / "wn")
+    if "ipa" in parts:
+        log("Pronunciation (CMU Pronouncing Dictionary, BSD-2-Clause) → IPA")
+        src = _fetch("cmudict", log)
+        if not ipa_ready():
+            (d / "en-ipa.ok").unlink(missing_ok=True)
+            _build_ipa_db(src, log)
+            (d / "en-ipa.ok").write_text("cmudict@7479086")
+        sizes["ipa"] = _ipa_db_path().stat().st_size
     if "persian" in parts:
         log("English→Persian word dictionaries (MIT + CC BY-SA 4.0)")
         tsv, wz = _fetch("fa_mit", log), _fetch("fa_wikt", log)
@@ -572,19 +742,22 @@ def install(log=print, parts=("wordnet", "persian", "translator")) -> Dict[str, 
                         zf.extract(n, dest)
             log(f"  ✓ unpacked to {_argos_path()}")
         sizes["translator"] = _du(_argos_path())
-    sizes["downloads"] = _du(d / "downloads") + _du(d / "wn" / "downloads")
+    sizes["downloads"] = sum(SOURCES[k]["size"] for k, part in (("cmudict", "ipa"), ("fa_mit", "persian"), ("fa_wikt", "persian"),
+                                                                  ("argos", "translator")) if part in parts) + _du(d / "wn" / "downloads")
     sizes["total_on_disk"] = _du(d)
     reset()
     return sizes
 
 
-def verify(log=print) -> Dict[str, Any]:
-    """Look up a few words and translate one sentence; raises when anything is missing."""
+def verify(log=print, persian: bool = False) -> Dict[str, Any]:
+    """Look up a few words (and, with Persian, translate one sentence); raises when anything is missing."""
     out: Dict[str, Any] = {}
-    for w in ("remarkable", "running"):
+    for w in ("remarkable", "running", "happy", "increase"):
         t0 = time.perf_counter(); r = lookup(w); out[w] = dict(r, wall_ms=round((time.perf_counter() - t0) * 1000, 1))
         if not r.get("ok"):
             raise RuntimeError(f"lookup {w!r} failed: {r.get('error')}")
+    if not persian:
+        return out
     s = "For 167 years it beat every mathematician."
     t0 = time.perf_counter(); r = translate(s); out["sentence"] = dict(r, wall_ms=round((time.perf_counter() - t0) * 1000, 1))
     t0 = time.perf_counter(); translate(s); out["sentence_cached_ms"] = round((time.perf_counter() - t0) * 1000, 2)
@@ -593,7 +766,7 @@ def verify(log=print) -> Dict[str, Any]:
 
 # ---------------------------------------------------------------- personal word list (per user, beside prefs.json)
 class WordList:
-    FIELDS = ("word", "lemma", "fa", "definition", "context", "added")
+    FIELDS = ("word", "lemma", "definition", "pinned", "context", "fa", "added")
 
     def __init__(self, folder: Path) -> None:
         self.path = Path(folder) / "words.json"
@@ -614,13 +787,41 @@ class WordList:
         if not word:
             raise ValueError("no English word to save")
         with _lock:
+            old = next((w for w in self.all() if w["word"] == word), {})
             words = [w for w in self.all() if w["word"] != word]
-            entry = {"word": word, "lemma": str(item.get("lemma") or word)[:80], "fa": str(item.get("fa") or "")[:400],
-                     "definition": str(item.get("definition") or "")[:400], "context": str(item.get("context") or "")[:400],
-                     "added": time.strftime("%Y-%m-%d %H:%M")}
+            entry = {"word": word, "lemma": str(item.get("lemma") or old.get("lemma") or word)[:80],
+                     "fa": str(item.get("fa") or old.get("fa") or "")[:400],
+                     "definition": str(item.get("definition") or old.get("definition") or "")[:400],
+                     "context": str(item.get("context") or old.get("context") or "")[:400],
+                     "added": old.get("added") or time.strftime("%Y-%m-%d %H:%M")}
+            pin = item["pinned"] if "pinned" in item else old.get("pinned")
+            if isinstance(pin, dict) and pin.get("definition"):
+                entry["pinned"] = {"id": str(pin.get("id") or "")[:80], "pos": str(pin.get("pos") or "")[:12],
+                                   "definition": str(pin["definition"])[:400]}
+                entry["definition"] = entry["pinned"]["definition"]
             words.insert(0, entry)
             self._save(words)
         return entry
+
+    def get(self, word: str) -> Dict[str, Any]:
+        word = normalize(word)
+        return next((w for w in self.all() if w["word"] == word), {})
+
+    def pin(self, word: str, pinned: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+        """Remember a favourite definition for a word (saves the word too); pinned=None un-pins it."""
+        old = self.get(word)
+        item = dict(old, word=word, pinned=pinned or None)
+        if not pinned:
+            item.pop("pinned")
+            with _lock:
+                words = [dict(w) for w in self.all()]
+                for w in words:
+                    if w["word"] == normalize(word):
+                        w.pop("pinned", None)
+                if old:
+                    self._save(words)
+            return self.get(word) or {"word": normalize(word)}
+        return self.add(item)
 
     def remove(self, word: str) -> bool:
         word = normalize(word)
@@ -635,5 +836,5 @@ class WordList:
         wr = csv.writer(buf)
         wr.writerow(self.FIELDS)
         for w in self.all():
-            wr.writerow([w.get(k, "") for k in self.FIELDS])
+            wr.writerow([(w.get(k) or {}).get("definition", "") if k == "pinned" else w.get(k, "") for k in self.FIELDS])
         return ("\ufeff" + buf.getvalue()).encode("utf-8")  # BOM: Excel opens the Persian column correctly

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Khordegir studio</title>
 <script src="/live_ui/live-sync.js?v=20261208g"></script>
-<link rel="stylesheet" href="/live_ui/studio.css?v=20261219a">
+<link rel="stylesheet" href="/live_ui/studio.css?v=20261219b">
 </head>
 <body class="layout-side">
 <!-- ============================== menu bar ============================== -->
@@ -108,8 +108,8 @@
       <button data-feature="view.font_down" data-act="font" data-d="-6">Prompter text smaller<kbd>−</kbd></button>
       <label class="check" data-feature="view.next_thumb"><input type="checkbox" id="mThumb"> Next-beat thumbnail<kbd>T</kbd></label>
       <label class="check" data-feature="view.next_line"><input type="checkbox" id="mNextLine"> Next line preview</label>
-      <label class="check" data-feature="view.dictionary" title="Offline: tap a word for its Persian meaning, definition and 🔊; select a phrase to translate it. Off while recording. Setup once: python3 -m khordegir dictionary --install"><input type="checkbox" id="mDictTap"> Dictionary: tap a word (فارسی), select to translate</label>
-      <label class="check" data-feature="view.translate_line"><input type="checkbox" id="mDictLine"> Persian translation under the prompter text</label>
+      <label class="check" data-feature="view.dictionary" title="Offline English dictionary: tap a word for its definitions, examples, synonyms, antonyms, IPA and 🔊. Off while recording. Setup once: python3 -m khordegir dictionary --install"><input type="checkbox" id="mDictTap"> Dictionary: tap a word (definitions, synonyms, antonyms)</label>
+      <label class="check dict-fa-only" data-feature="view.translate_line" title="Needs Preferences → Prompter → Show Persian translations"><input type="checkbox" id="mDictLine"> Persian translation under the prompter text</label>
       <button data-feature="view.my_words" data-act="myWords">★ My words… (saved words, export CSV)</button>
       <label class="check" data-feature="view.visuals_off" title="Saves battery: the stage stops drawing, Record takes your voice + slide timings, Export rebuilds every scene at full quality"><input type="checkbox" id="mVisualsOff"> Visuals off (save battery, render at export)</label>
       <label class="check" data-feature="view.presentation_labels" title="Off = clean video: no eyebrows, kickers, chapter chips or slide counters"><input type="checkbox" id="mLabels"> Presentation labels (eyebrows, chapter chips)</label>
@@ -175,6 +175,7 @@
     <label class="check"><input type="checkbox" id="pThumb"> Show next-beat thumbnail</label>
     <label>Layout <select id="pLayout"><option value="side">Side by side</option><option value="stack">Stage above prompter</option><option value="stage">Stage only</option><option value="prompter">Prompter only</option></select></label>
     <label>Prompter width (side by side, %) <input type="number" id="pSplit" min="25" max="70" step="1"></label>
+    <label class="check" data-feature="prompter.dict_fa" title="Off: the dictionary popup is English only (definitions, synonyms, antonyms). On: it also shows the Persian meaning, a selected phrase is translated, and View → Persian translation under the prompter appears. Needs: python3 -m khordegir dictionary --install --with-persian"><input type="checkbox" id="pDictFa"> Show Persian translations (dictionary popup, selected phrases, line under the prompter)</label>
     <fieldset class="read-aloud" data-feature="prompter.read_aloud"><legend>Read aloud (practice pronunciation)</legend>
     <label>Voice <select id="pReadVoice"></select></label>
     <label>Speed <span class="range"><input type="range" id="pReadRate" min="0.5" max="1.3" step="0.05"> <output id="pReadRateVal"></output></span></label>
@@ -431,8 +432,8 @@
   <div id="tlScroll" class="tl-scroll" tabindex="0"><canvas id="tlCanvas"></canvas><div id="tlSpacer" class="tl-spacer"></div></div>
   <div id="tlLoading" class="tl-loading" hidden>Reading the waveform…</div>
 </dialog>
-<script src="/live_ui/studio.js?v=20261219a"></script>
+<script src="/live_ui/studio.js?v=20261219b"></script>
 <script src="/live_ui/timeline.js?v=20261216a"></script>
-<script src="/live_ui/dictionary.js?v=20261219a"></script>
+<script src="/live_ui/dictionary.js?v=20261219b"></script>
 </body>
 </html>

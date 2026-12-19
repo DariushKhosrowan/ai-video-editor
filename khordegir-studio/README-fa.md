@@ -128,11 +128,13 @@ from `build` still works. Port in use? `--port 9000`.
 بعد `khordegir live` را دوباره اجرا و صفحه را با Ctrl+Shift+R تازه کنید. اگر Hugging Face در دسترس نیست:
 [`docs/offline-reader.md`](docs/offline-reader.md).
 
-### فرهنگ لغت و مترجم آفلاین روی پرامپتر
-روی هر کلمهٔ پرامپتر بزنید: معنی فارسی، تلفظ (IPA و 🔊)، تعریف انگلیسی، مثال و ★ ذخیره در «My words» (خروجی CSV).
-یک جمله را انتخاب کنید تا ترجمهٔ فارسی‌اش بیاید. View → «Persian translation under the prompter text» ترجمهٔ خط
-فعلی را زیر متن نشان می‌دهد. هنگام ضبط هیچ‌چیز نشان داده نمی‌شود. یک‌بار نصب (~۱۵۶ مگابایت):
-`pip install wn ctranslate2 sentencepiece` و سپس `python3 -m khordegir dictionary --install` —
+### فرهنگ لغت انگلیسی آفلاین روی پرامپتر
+روی هر کلمهٔ پرامپتر بزنید: فقط انگلیسی — شکل پایهٔ کلمه، تلفظ (IPA و 🔊)، و برای هر نقش دستوری: تعریف‌ها، مثال،
+مترادف‌ها (Synonyms) و متضادها (Antonyms)؛ با زدن هر مترادف/متضاد همان کلمه باز می‌شود. 📍 تعریف دلخواه را برای آن کلمه
+سنجاق می‌کند و ★ در «My words» ذخیره می‌کند (خروجی CSV). هنگام ضبط هیچ‌چیز نشان داده نمی‌شود.
+نصب یک‌باره (فقط انگلیسی، ~۱۶٫۵ مگابایت دانلود): `pip install wn` و سپس `python3 -m khordegir dictionary --install`.
+فارسی به‌طور پیش‌فرض خاموش است؛ برای معنی فارسی، ترجمهٔ جمله و خط فارسی زیر پرامپتر:
+`python3 -m khordegir dictionary --install --with-persian` و Preferences → Prompter → «Show Persian translations» —
 [`docs/dictionary.md`](docs/dictionary.md).
 
 ## قالب‌ها (۴۶ قالب آماده)
