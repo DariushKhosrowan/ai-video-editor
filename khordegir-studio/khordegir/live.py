@@ -467,6 +467,30 @@ def stamp_sidecar(side: Dict[str, Any], owner: Path) -> Dict[str, Any]:
     return side
 
 
+def _repair_media(take: Path) -> Optional[float]:
+    """A take cut off mid-recording has no duration / cue index (WebM) or no moov (MP4 from the desktop recorder
+    writes fragmented MP4): remux it (stream copy) so players and Finish read it. Returns the duration."""
+    import shutil as _sh
+    ff, fp = _sh.which("ffmpeg"), _sh.which("ffprobe")
+    if not ff:
+        return None
+    tmp = take.with_name(".repair-" + take.name)
+    r = subprocess.run([ff, "-v", "error", "-y", "-fflags", "+genpts+igndts", "-err_detect", "ignore_err", "-i", str(take),
+                        "-c", "copy", str(tmp)], capture_output=True)
+    if r.returncode == 0 and tmp.is_file() and tmp.stat().st_size > 0:
+        os.replace(tmp, take)
+    else:
+        tmp.unlink(missing_ok=True)
+    if not fp:
+        return None
+    q = subprocess.run([fp, "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", str(take)],
+                       capture_output=True, text=True)
+    try:
+        return float(q.stdout.strip().split()[0].strip(","))
+    except (ValueError, IndexError):
+        return None
+
+
 class Recorder:
     """Takes streamed from /studio: chunks are appended as they arrive, so a crash loses at most a few seconds."""
 
@@ -499,26 +523,177 @@ class Recorder:
         with self._lock:
             self.open[rid] = path
             self.open_project[rid] = self.project
+        # the take's journal: survives a Studio / browser crash, so the take can be continued or kept afterwards
+        self._write_journal(path, {"id": rid, "name": path.name, "project": str(self.project), "started": time.time(),
+                                   "ext": ext, "sidecar": None})
         return {"id": rid, "file": str(path), "name": path.name, **prov.identity(self.project)}
 
-    def append(self, rid: str, data: bytes) -> int:
+    # ---- crash recovery: <take>.recording.json is the journal of a take that has not been stopped yet
+    @staticmethod
+    def journal_path(take: Path) -> Path:
+        return take.with_name(take.stem + ".recording.json")
+
+    def _write_journal(self, take: Path, data: Dict[str, Any]) -> None:
+        from .steps import atomic_write_json
+        data = dict(data, updated=time.time(), bytes=take.stat().st_size if take.is_file() else 0)
+        atomic_write_json(self.journal_path(take), data)
+
+    def _resolve(self, rid: str) -> Path:
+        """The take of a recording id — also after a Studio restart (from its journal), so uploads continue."""
         path = self.open.get(rid)
-        if not path:
-            raise KeyError("unknown recording id")
-        with self._lock, path.open("ab") as f:
-            f.write(data)
+        if path:
+            return path
+        for j in self.folder.glob("*.recording.json") if self.folder.is_dir() else []:
+            try:
+                d = json.loads(j.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if d.get("id") == rid:
+                take = j.with_name(str(d.get("name") or ""))
+                if take.is_file():
+                    with self._lock:
+                        self.open[rid] = take
+                        self.open_project[rid] = Path(str(d.get("project") or self.project)).resolve()
+                    return take
+        raise KeyError("unknown recording id")
+
+    def append(self, rid: str, data: bytes, offset: Optional[int] = None) -> int:
+        """Append a chunk. With ``offset`` (bytes the page had sent before this chunk) the upload is idempotent: a chunk
+        that was already written (a retry after a lost answer) is skipped, an overlapping one is trimmed; a gap raises
+        ``ValueError`` (the page then keeps the rest locally)."""
+        path = self._resolve(rid)
+        with self._lock:
+            size = path.stat().st_size
+            if offset is not None:
+                if offset > size:
+                    raise ValueError(f"gap: the take has {size} bytes, chunk starts at {offset}")
+                if offset + len(data) <= size:
+                    return size  # already written
+                data = data[size - offset:]
+            with path.open("ab") as f:
+                f.write(data)
+                f.flush()
+                os.fsync(f.fileno())
         return path.stat().st_size
 
+    def journal(self, rid: str, sidecar: Dict[str, Any]) -> Dict[str, Any]:
+        """The page's sidecar so far (beats, pauses, clock): what a crashed take is recovered with."""
+        path = self._resolve(rid)
+        jp = self.journal_path(path)
+        try:
+            d = json.loads(jp.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            d = {"id": rid, "name": path.name, "project": str(self.open_project.get(rid, self.project))}
+        d["sidecar"] = sidecar if isinstance(sidecar, dict) else None
+        self._write_journal(path, d)
+        return {"bytes": path.stat().st_size}
+
     def stop(self, rid: str, sidecar: Dict[str, Any]) -> Dict[str, Any]:
-        path = self.open.pop(rid, None)
-        if not path:
-            raise KeyError("unknown recording id")
+        try:
+            path = self._resolve(rid)
+        except KeyError:
+            raise KeyError("unknown recording id") from None
+        self.open.pop(rid, None)
         owner = self.open_project.pop(rid, self.project)
         sidecar = stamp_sidecar(dict(sidecar or {}), owner)
         side = path.with_name(path.stem + ".beats.json")
-        side.write_text(json.dumps(sidecar, ensure_ascii=False, indent=1), encoding="utf-8")
+        from .steps import atomic_write_text
+        atomic_write_text(side, json.dumps(sidecar, ensure_ascii=False, indent=1))
+        self.journal_path(path).unlink(missing_ok=True)
         return {"file": str(path), "bytes": path.stat().st_size, "sidecar": str(side), "project": str(owner),
                 "picture": sidecar.get("picture") or {}}
+
+    def orphans(self) -> List[Dict[str, Any]]:
+        """Takes interrupted by a crash / closed tab / power loss (a journal, not open in this server): offered as
+        Continue take · Keep as it is · Discard."""
+        out = []
+        if not self.folder.is_dir():
+            return out
+        open_now = {p.name for p in self.open.values()}
+        for j in sorted(self.folder.glob("*.recording.json"), key=lambda p: p.stat().st_mtime, reverse=True):
+            try:
+                d = json.loads(j.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            take = j.with_name(str(d.get("name") or ""))
+            if take.name in open_now and time.time() - float(d.get("updated") or 0) < 30:
+                continue  # still recording in this server
+            if d.get("project") and not prov.same_project(d["project"], self.project):
+                continue
+            side = d.get("sidecar") or {}
+            ev = [e for e in side.get("events") or [] if isinstance(e, dict)]
+            out.append({"name": take.name, "exists": take.is_file(), "bytes": take.stat().st_size if take.is_file() else 0,
+                        "duration": side.get("duration"), "beats": len(ev), "lastBeat": ev[-1].get("beat") if ev else None,
+                        "updated": d.get("updated"), "started": d.get("started")})
+        return out
+
+    def recover(self, name: str, mode: str = "keep") -> Dict[str, Any]:
+        """keep: the interrupted take becomes a normal take (container repaired, beat sidecar from the journal);
+        continue: the same, plus a flagged session whose last flag is the take's end, so the next recording continues
+        it and Finish joins both parts; discard: delete it."""
+        take = self.folder / Path(str(name or "")).name
+        jp = self.journal_path(take)
+        if not jp.is_file():
+            raise ValueError(f"no interrupted take {name!r}")
+        d = json.loads(jp.read_text(encoding="utf-8"))
+        for rid, p in list(self.open.items()):
+            if p == take:
+                self.open.pop(rid, None)
+                self.open_project.pop(rid, None)
+        if mode == "discard":
+            take.unlink(missing_ok=True)
+            jp.unlink(missing_ok=True)
+            return {"discarded": take.name}
+        if not take.is_file() or take.stat().st_size == 0:
+            jp.unlink(missing_ok=True)
+            raise ValueError(f"{take.name} has no recorded data — nothing to keep")
+        dur = _repair_media(take)
+        side = dict(d.get("sidecar") or {"version": 2, "events": [{"t": 0, "beat": 1}]})
+        if dur:
+            side["duration"] = round(min(dur, float(side.get("duration") or dur)) if side.get("duration") else dur, 3)
+            side["events"] = [e for e in side.get("events") or [] if isinstance(e, dict) and float(e.get("t") or 0) < side["duration"]]
+        side.pop("partial", None)
+        side["recovered"] = {"at": datetime.now().isoformat(timespec="seconds"), "note": "interrupted take, recovered from its journal"}
+        owner = Path(str(d.get("project") or self.project)).resolve()
+        side = stamp_sidecar(side, owner)
+        from .steps import atomic_write_text
+        atomic_write_text(take.with_name(take.stem + ".beats.json"), json.dumps(side, ensure_ascii=False, indent=1))
+        jp.unlink(missing_ok=True)
+        ev = side.get("events") or []
+        res: Dict[str, Any] = {"name": take.name, "duration": side.get("duration"), "lastBeat": ev[-1].get("beat") if ev else 1}
+        if mode == "continue":
+            res["session"] = self._continue_session(take, side)
+        return res
+
+    def _continue_session(self, take: Path, side: Dict[str, Any]) -> Dict[str, Any]:
+        ev = side.get("events") or []
+        last = ev[-1] if ev else {"beat": 1}
+        dur = float(side.get("duration") or 0)
+        sess = None
+        for f in self.folder.glob("*.session.json"):  # the take was a part of a flagged session: continue that one
+            try:
+                sj = json.loads(f.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if any(isinstance(sg, dict) and sg.get("name") == take.name for sg in sj.get("segments") or []):
+                sess = sj
+                break
+        if sess is None:
+            base = re.sub(r"-p\d+$", "", take.stem)
+            sess = {"name": base + "-continued" if (self.folder / f"{base}.session.json").exists() else base,
+                    "counter": 1, "segments": [{"name": take.name, "duration": dur, "keep": None}], "flags": [],
+                    "started": datetime.now().isoformat(timespec="seconds")}
+        segs = sess["segments"]
+        i = next(k for k, sg in enumerate(segs) if sg.get("name") == take.name)
+        segs[i].update(duration=dur, keep=None, lastBeat=last.get("beat"))
+        del segs[i + 1:]
+        flag = {"id": "rec" + uuid.uuid4().hex[:6], "seg": i, "t": round(max(0.0, dur - 0.05), 3), "beat": last.get("beat") or 1,
+                "blank": bool(last.get("blank")), "kind": "flag", "at": datetime.now().isoformat(timespec="seconds"), "recovered": True}
+        sess["flags"] = [f for f in sess.get("flags") or [] if f.get("seg", 0) <= i] + [flag]
+        sess["counter"] = max(int(sess.get("counter") or 0), len(segs))
+        sess.pop("closed", None)
+        self.save_session(sess)
+        return dict(sess, pickedFlag=flag["id"])
 
     @property
     def recording(self) -> bool:
@@ -1324,6 +1499,8 @@ class LiveApp:
                     return self._send(200, data, "audio/mp4")
                 if p == "/live/recordings":
                     return self._json({"folder": str(app.recorder.folder), "recordings": app.recordings()})
+                if p == "/live/rec/orphans":  # takes interrupted by a crash / closed tab: Continue take · Keep · Discard
+                    return self._json({"takes": app.recorder.orphans()})
                 if p == "/live/jobs":  # failed / interrupted jobs (also from before a Studio restart) that can be resumed
                     return self._json({"jobs": app.jobs.unfinished(),
                                        "running": [{"id": j["id"], "title": j.get("title"), "status": j["status"]}
@@ -1455,10 +1632,27 @@ class LiveApp:
                         return self._json({"ok": False, "error": str(e)}, 400)
                 if url.path == "/live/rec/append":
                     try:
-                        size = app.recorder.append(qs.get("id", ""), self.rfile.read(n) if n else b"")
+                        off = qs.get("offset")
+                        size = app.recorder.append(qs.get("id", ""), self.rfile.read(n) if n else b"", int(off) if off not in (None, "") else None)
                         return self._json({"ok": True, "bytes": size})
                     except KeyError as e:
                         return self._json({"ok": False, "error": str(e)}, 404)
+                    except ValueError as e:
+                        return self._json({"ok": False, "error": str(e), "gap": True}, 409)
+                if url.path == "/live/rec/journal":
+                    try:
+                        body = json.loads(self.rfile.read(n) or b"{}")
+                        return self._json({"ok": True, **app.recorder.journal(qs.get("id", ""), body.get("sidecar") or {})})
+                    except KeyError as e:
+                        return self._json({"ok": False, "error": str(e)}, 404)
+                    except (ValueError, OSError) as e:
+                        return self._json({"ok": False, "error": str(e)}, 400)
+                if url.path == "/live/rec/recover":
+                    try:
+                        body = json.loads(self.rfile.read(n) or b"{}")
+                        return self._json({"ok": True, **app.recorder.recover(str(body.get("name") or ""), str(body.get("mode") or "keep"))})
+                    except (ValueError, OSError) as e:
+                        return self._json({"ok": False, "error": str(e)}, 400)
                 if url.path in ("/live/rec/start", "/live/rec/stop", "/live/session", "/live/prefs", "/live/run", "/live/open",
                                 "/live/export", "/live/reveal", "/live/state", "/live/recent/clear", "/live/recent/open",
                                 "/live/prefs/import", "/live/prefs/reset", "/live/voice/extract"):

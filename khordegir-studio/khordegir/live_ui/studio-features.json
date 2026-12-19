@@ -354,6 +354,18 @@
    "before": "(new)",
    "after": "Offline English dictionary on the prompter (dictionary.js): tap/click a word → popup with the word, base form, IPA, 🔊 (offline Studio voice /live/tts, else speechSynthesis), then per part of speech numbered definitions (📍/📌 pin a favourite, remembered per word with My words), 1–2 examples, synonyms and antonyms (tap one to look it up, ← back), ★ Save; Esc closes; blank space still steps back/forward. View → Dictionary (on by default), View → ★ My words… (remove, Export CSV). Persian is off: Preferences → Prompter → Show Persian translations (needs --with-persian) adds the Persian meaning, selected-phrase translation and View → Persian translation under the prompter text. Hidden and inert while recording; never takes the keyboard. Server: /live/dict?word=, /live/words(/pin), /live/translate. Setup once: python3 -m khordegir dictionary --install (English only).",
    "selector": "[data-feature='view.dictionary'],[data-feature='view.translate_line'],[data-feature='view.my_words'],#mDictTap,#mDictLine,#pDictFa,[data-feature='prompter.dict_fa']"
+  },
+  {
+   "id": "record_recover",
+   "before": "a crashed Studio / closed tab mid-take lost the beat sidecar (and the browser-only chunks)",
+   "after": "the take's journal + IndexedDB copy survive: Continue take · Keep as it is · Discard (and Save / Download for browser-kept parts)",
+   "selector": "#recRecover"
+  },
+  {
+   "id": "job_panel",
+   "before": "Export showed one bar per chain step; Retry redid everything",
+   "after": "job panel (dock + Export): overall and step %, ETA, speed, ✓/✗/• steps, log; Resume from failed step · Retry this step only · Start over; unfinished jobs after a restart",
+   "selector": "#exJob"
   }
  ]
 }

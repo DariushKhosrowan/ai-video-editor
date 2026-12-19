@@ -80,9 +80,27 @@ job.run()                # resume (default) · job.run(resume=False) · job.run(
 A take finished by an older Studio (no manifest) whose MP4 was written but whose music mix crashed is **adopted**: the
 MP4 is kept as the finished picture + voice and only music + report run.
 
+## Recording recovery
+
+A take is streamed to the server in 1-second chunks. Each chunk is sent with its byte offset, so a retry after a lost
+answer never duplicates data (`/live/rec/append?id&offset`, gaps are refused). While recording, the page sends the
+beats so far to the take's journal (`<take>.recording.json`, every 3 s, on every beat change, and on tab close).
+Chunks the server could not take are also kept in the browser's IndexedDB.
+
+After a Studio crash, a closed tab or a power cut, the Studio shows the interrupted take:
+
+* **Continue take** — the take is repaired (stream copy) and kept with its beats; a flagged session is made whose last
+  flag is the end of the take, so pressing **R** records on from that beat; Finish session joins both parts.
+* **Keep as it is** — it becomes a normal take (exportable).
+* **Discard**.
+
+Parts kept only in the browser are offered as **Save it to the recordings folder** / **Download**. A Studio restart
+mid-take keeps accepting the page's chunks (the journal maps the take id to its file).
+
 ## Tests
 
 `tests/test_resumable_engine.py` (crash at every step, invalidation, corruption, kill mid-write, retries, lock, cache,
 versions), `tests/test_resumable_finish.py` (Finish crash/resume with identical output, legacy adoption, CLI),
 `tests/test_resumable_reel.py` (per-beat render checkpoints), `tests/test_resumable_studio.py` (Studio restart +
-resume, job panel model, browser buttons).
+resume, job panel model, browser buttons), `tests/test_recording_recovery.py` (idempotent chunks, Studio crash
+mid-take, Continue / Keep / Discard, browser-kept chunks).

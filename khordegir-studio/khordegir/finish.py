@@ -648,6 +648,7 @@ def _adopt_legacy(fj: "_FinishJob") -> None:
     credits = dst.with_name(dst.stem + ".music-credits.txt")
     music_done = credits.is_file() and credits.stat().st_mtime >= dst.stat().st_mtime - 1
     base = fj.last_before_music
+    dst.with_name(dst.stem + ".music-tmp" + dst.suffix).unlink(missing_ok=True)  # the old in-place mix's leftover
     if not music_done:
         move_into_place(dst, job.output_path(job.steps[base], "out"))
     for n in job._topo():

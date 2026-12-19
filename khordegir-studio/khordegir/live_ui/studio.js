@@ -571,7 +571,10 @@
     }
     if (!take && from) setStatus("Studio server not reachable — this take is saved on its own, not continued from the flag", true);
     const local = [];
-    let chain = Promise.resolve(), uploadFailed = !take, bytes = 0;
+    let chain = Promise.resolve(), uploadFailed = !take, bytes = 0, sent = 0, seq = 0;
+    // crash safety: chunks the server could not take are also kept in IndexedDB (a closed tab / crashed browser keeps
+    // them); a journal of the beats so far goes to the server every few seconds (a crashed Studio keeps them)
+    const idbKey = (take ? take.name : stampName()) + "@" + Date.now();
     const t0 = { at: performance.now(), pausedAt: 0, paused: 0 };
     rec = {
       mr, mime: mr.mimeType || mime, take, events: [], pauses: [], src, stageProject, stageProjectEnd: "", from: take ? from : null, seg: take && session && prefs.flags ? session.segments.length - 1 : null,
@@ -583,27 +586,48 @@
         const now = this.clock(), prev = this.events.length ? this.events[this.events.length - 1].t : 0;
         const t = Math.min(now, Math.max(prev, pressedAt ? this.clockAt(pressedAt) : now));
         this.events.push({ t: +t.toFixed(3), beat: s.beat, blank: !!s.blank, ...(pressedAt && now - t > 0.0005 ? { lag: +(now - t).toFixed(3) } : {}) });
+        if (this.journal) this.journal();
       },
       stopAll() { clearInterval(drawTimer); if (!prefs.keepLive) releaseDevices(true); },
       health: healthWatch(stream),
     };
     window.studio.rec = rec;
     if (nat) mr.onstarted = () => { if (!t0.pausedAt) t0.at = performance.now(); };
+    const keepLocal = (blob) => { local.push(blob); recIdb.put(idbKey, seq++, blob, rec && rec.partialSidecar()); };
     mr.ondataavailable = (ev) => {
       if (!ev.data || !ev.data.size) return;
       bytes += ev.data.size;
-      if (uploadFailed) { local.push(ev.data); return; }
-      const blob = ev.data;
+      if (uploadFailed) { keepLocal(ev.data); return; }
+      const blob = ev.data, offset = sent;
+      sent += blob.size;
       chain = chain.then(async () => {
-        for (let a = 0; a < 3; a += 1) {
-          try { const r = await fetch(`/live/rec/append?id=${take.id}`, { method: "POST", body: blob }); if (r.ok) return; } catch (_) {}
-          await new Promise((r) => setTimeout(r, 400));
+        if (uploadFailed) { keepLocal(blob); return; }
+        // idempotent: the server skips a chunk it already has (a retry after a lost answer), so a retry never duplicates
+        for (let a = 0; a < 5; a += 1) {
+          try {
+            const r = await fetch(`/live/rec/append?id=${take.id}&offset=${offset}`, { method: "POST", body: blob });
+            if (r.ok) return;
+            if (r.status === 409 || r.status === 404) break; // a gap / unknown take: keep the rest locally
+          } catch (_) {}
+          await new Promise((r) => setTimeout(r, 300 * (a + 1)));
         }
-        uploadFailed = true; local.push(blob);
-        setStatus("Server not reachable — the rest of this take is kept in the browser and downloaded when you stop", true);
+        uploadFailed = true; keepLocal(blob);
+        setStatus("Server not reachable — the rest of this take is kept in the browser (safe even if the tab closes) and downloaded when you stop", true);
       });
     };
+    rec.partialSidecar = () => ({ version: 2, partial: true, project: meta.project, projectId: meta.projectId || "", title: meta.title,
+      stageProject: rec.stageProject || "", stageVerified: !!rec.stageProject, mime: rec.mime, source: src, webcam: !!cam,
+      width: hasVideo ? QW : 0, height: hasVideo ? QH : 0, fps: QF, total: meta.total, duration: +rec.clock().toFixed(3),
+      events: rec.events, pauses: rec.pauses, note: "t = seconds on the recording clock (pauses removed) when the stage showed `beat`." });
+    rec.journal = (beacon) => {
+      if (!take || uploadFailed) return;
+      const body = JSON.stringify({ sidecar: rec.partialSidecar() });
+      if (beacon && navigator.sendBeacon) { navigator.sendBeacon(`/live/rec/journal?id=${take.id}`, new Blob([body], { type: "application/json" })); return; }
+      fetch(`/live/rec/journal?id=${take.id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body }).catch(() => {});
+    };
+    rec.journalTimer = setInterval(() => rec && rec.journal(), 3000);
     mr.onstop = async () => {
+      clearInterval(rec.journalTimer);
       await chain;
       let duration = +rec.clock().toFixed(3);
       if (rec.mr.fileDuration && Math.abs(duration - rec.mr.fileDuration) < 5) {
@@ -635,7 +659,9 @@
         dl(new Blob(local, { type: rec.mime || "video/webm" }), base + ext);
         dl(new Blob([JSON.stringify(sidecar, null, 1)], { type: "application/json" }), base + ".beats.json");
         setStatus(`Saved by browser download: ${base}${ext} + .beats.json (${(bytes / 1e6).toFixed(1)} MB)`);
+        recIdb.drop(idbKey);
       } else {
+        recIdb.drop(idbKey);
         window.studio.lastTake = { name: take.name, file: result.file, sidecar: result.sidecar, bytes: result.bytes, session: session && session.name };
         if (!prefs.flags) setStatus(`Saved ${result.file} (${(result.bytes / 1e6).toFixed(1)} MB) + beat sidecar — Export → Finish last take → MP4`);
         else if (session && session.segments.length > 1) setStatus(`Saved part ${session.segments.length} of the session (${(result.bytes / 1e6).toFixed(1)} MB) — A flags the end as good · R retakes from the last ⚑ · Export → Finish session → MP4`);
@@ -1053,6 +1079,79 @@
     if (rec) stopRecording(); else startRecording();
   }
   const stampName = () => { const d = new Date(), p = (n) => String(n).padStart(2, "0"); return `${(prefs.prefix || "take").replace(/[^\w.-]+/g, "-")}-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`; };
+  // ---- crash recovery of takes: IndexedDB copy of chunks the server could not take + the server's take journals
+  const recIdb = (() => {
+    let dbp = null;
+    const db = () => dbp || (dbp = new Promise((res, rej) => {
+      if (!window.indexedDB) { rej(new Error("no IndexedDB")); return; }
+      const r = indexedDB.open("khordegir-takes", 1);
+      r.onupgradeneeded = () => { r.result.createObjectStore("chunks", { keyPath: ["take", "seq"] }); r.result.createObjectStore("takes", { keyPath: "take" }); };
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    }));
+    const tx = async (stores, mode, fn) => { const d = await db(); return new Promise((res, rej) => { const t = d.transaction(stores, mode); const out = fn(t); t.oncomplete = () => res(out && out.result !== undefined ? out.result : out); t.onerror = () => rej(t.error); }); };
+    return {
+      put(take, seq, blob, sidecar) { tx(["chunks", "takes"], "readwrite", (t) => { t.objectStore("chunks").put({ take, seq, blob }); t.objectStore("takes").put({ take, sidecar: sidecar || null, at: Date.now(), mime: blob.type }); }).catch(() => {}); },
+      drop(take) { tx(["chunks", "takes"], "readwrite", (t) => { t.objectStore("chunks").delete(IDBKeyRange.bound([take, 0], [take, Infinity])); t.objectStore("takes").delete(take); }).catch(() => {}); },
+      async list() { try { return await tx(["takes"], "readonly", (t) => t.objectStore("takes").getAll()); } catch (_) { return []; } },
+      async blobs(take) { try { const rows = await tx(["chunks"], "readonly", (t) => t.objectStore("chunks").getAll(IDBKeyRange.bound([take, 0], [take, Infinity]))); return (rows || []).sort((a, b) => a.seq - b.seq).map((r) => r.blob); } catch (_) { return []; } },
+    };
+  })();
+  window.studio.recIdb = recIdb;
+  addEventListener("pagehide", () => { if (rec && rec.journal) rec.journal(true); });
+  async function checkInterruptedTakes() {
+    const box = $("recRecover"); if (!box) return;
+    let takes = [];
+    try { takes = (await (await fetch("/live/rec/orphans")).json()).takes || []; } catch (_) {}
+    const local = (await recIdb.list()).filter((x) => x && x.take);
+    const rows = takes.filter((t) => t.exists && t.bytes > 0).map((t) => `<div class="rr-row"><span>⚠ Interrupted take <b>${esc(t.name)}</b>${t.duration ? " · " + mmss(Math.floor(t.duration)) : ""}${t.lastBeat ? " · up to beat " + t.lastBeat : ""} · ${(t.bytes / 1e6).toFixed(1)} MB</span>
+        <button type="button" class="btn primary" data-rr="continue" data-name="${esc(t.name)}" title="Keep what was recorded and record on from where it stopped (a flagged session; Finish joins both parts)">Continue take</button>
+        <button type="button" class="btn" data-rr="keep" data-name="${esc(t.name)}" title="Keep it as a finished take (exportable)">Keep as it is</button>
+        <button type="button" class="btn" data-rr="discard" data-name="${esc(t.name)}">Discard</button></div>`)
+      .concat(local.map((x) => `<div class="rr-row"><span>⚠ Part of a take kept in this browser (the server was not reachable): <b>${esc(x.take.split("@")[0])}</b></span>
+        <button type="button" class="btn primary" data-rr="upload" data-name="${esc(x.take)}">Save it to the recordings folder</button>
+        <button type="button" class="btn" data-rr="download" data-name="${esc(x.take)}">Download</button>
+        <button type="button" class="btn" data-rr="drop" data-name="${esc(x.take)}">Discard</button></div>`));
+    box.innerHTML = rows.join(""); box.hidden = !rows.length;
+    box.querySelectorAll("button[data-rr]").forEach((b) => { b.onclick = () => recoverTake(b.dataset.rr, b.dataset.name); });
+  }
+  async function recoverTake(mode, name) {
+    if (mode === "upload" || mode === "download" || mode === "drop") {
+      const rows = await recIdb.list(), row = rows.find((x) => x.take === name) || {};
+      const blobs = mode === "drop" ? [] : await recIdb.blobs(name);
+      const side = Object.assign({}, row.sidecar || {}, { partial: undefined, recovered: { from: "browser" } });
+      const ext = /mp4/.test(row.mime || "") ? "mp4" : "webm";
+      if (mode === "download") { dl(new Blob(blobs, { type: row.mime || "video/webm" }), name.split("@")[0] + "-recovered." + ext); dl(new Blob([JSON.stringify(side, null, 1)], { type: "application/json" }), name.split("@")[0] + "-recovered.beats.json"); }
+      if (mode === "upload") {
+        try {
+          const st = await (await fetch("/live/rec/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ext, name: name.split("@")[0].replace(/\.(webm|mp4)$/, "") + "-recovered", folder: prefs.folder, project: meta.project || "" }) })).json();
+          if (!st.ok) throw new Error(st.error || "could not start");
+          let off = 0;
+          for (const b of blobs) { const r = await fetch(`/live/rec/append?id=${st.id}&offset=${off}`, { method: "POST", body: b }); if (!r.ok) throw new Error("upload failed"); off += b.size; }
+          await fetch(`/live/rec/journal?id=${st.id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sidecar: side }) });
+          const k = await (await fetch("/live/rec/recover", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: st.name, mode: "keep" }) })).json();
+          if (!k.ok) throw new Error(k.error);
+          setStatus("Saved " + st.name + " to the recordings folder");
+        } catch (e) { setStatus("Could not save it to the server (" + e.message + ") — use Download instead; it stays in this browser", true); return; }
+      }
+      recIdb.drop(name); checkInterruptedTakes(); return;
+    }
+    let r;
+    try { r = await (await fetch("/live/rec/recover", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, mode }) })).json(); }
+    catch (e) { r = { ok: false, error: e.message }; }
+    if (!r.ok) { setStatus("Recover: " + r.error, true); checkInterruptedTakes(); return; }
+    if (mode === "discard") setStatus("Discarded " + name);
+    else if (mode === "keep") setStatus(`Kept ${r.name}${r.duration ? " (" + mmss(Math.floor(r.duration)) + ")" : ""} — Export → Finish it like any take`);
+    else if (mode === "continue" && r.session) {
+      if (!prefs.flags) { prefs.flags = true; save(); }
+      const sel = r.session.pickedFlag; delete r.session.pickedFlag;
+      session = Object.assign({ flags: [], counter: r.session.segments.length }, r.session); window.studio.session = session;
+      pickedFlag = sel; renderFlags();
+      setStatus(`Continue take: ${r.name} is kept up to beat ${r.lastBeat}. Press R to record on from there — Export → Finish session joins both parts`);
+    }
+    checkInterruptedTakes();
+  }
+  window.studio.recoverTake = recoverTake;
+  window.studio.checkInterruptedTakes = checkInterruptedTakes;
   function dl(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 5000); }
 
   // ---------------------------------------------------------------- devices
@@ -2046,6 +2145,7 @@
     }
     if (desk && desk.projectOpened) desk.projectOpened({ dir: meta.project, title: meta.title }).catch(() => {}); // desktop: reopen it next launch
     window.studio.ready = true;
+    checkInterruptedTakes();
     checkPower(); setInterval(checkPower, 60000);
     window.studio.snapshot = () => snapshot;
     // bring back the dialog that was open when the studio closed (never a recording: that always starts fresh)
