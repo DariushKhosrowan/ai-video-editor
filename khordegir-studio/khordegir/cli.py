@@ -141,6 +141,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_gen.add_argument("--no-lint", dest="lint", action="store_false", default=None)
     p_gen.add_argument("--plan", action="store_true", help="Only show the steps and which of them would run")
     _job_flags(p_gen)
+    p_ab = sub.add_parser("autobuild", help="Scheduled builds: claim a video branch, record its build state, and resume an interrupted build instead of starting over")
+    p_ab.add_argument("action", choices=("status", "claim", "resume", "checkpoint", "release"), help="status: interrupted builds (local + claim branches) · claim SLUG · resume [SLUG] · checkpoint SLUG · release SLUG")
+    p_ab.add_argument("slug", nargs="?", default=None)
+    p_ab.add_argument("--repo", default=None, help="Git checkout (default: this repo)")
+    p_ab.add_argument("--push", action="store_true", help="Push the claim branch after claim/checkpoint")
+    p_ab.add_argument("--build", choices=("stills", "render", "none"), default=None)
+    p_ab.add_argument("--json", action="store_true")
 
     p_reel = sub.add_parser("reel", help="Continuous cinematic edit: render a beat range back-to-back on one stage (real cross-transitions) + reel cue sheet")
     p_reel.add_argument("project", help="Project directory containing video.yaml")
@@ -880,7 +887,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 print("Close every Chrome/Edge window and open them again for it to take effect.")
         return 0
 
-    if args.command in ("shorts", "generate"):
+    if args.command in ("shorts", "generate", "autobuild"):
         from .steps import StepFailed as _SF, JobLocked as _JL
         try:
             if args.command == "shorts":
@@ -905,7 +912,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                                     log=lambda m: print(m, flush=True), argv=_argv_for_resume(argv), **kw)
                 print(f"✓ generate: {res['steps']} step(s), {res['kept']} kept from before · manifest {res['manifest']}")
                 return 0
-            return 1
+            from .autobuild import main as _ab
+            return _ab(args)
         except _SF as e:
             print(f"✗ stopped at step '{e.step}': {e.reason}", flush=True)
             print(f"  fix: {e.hint}", flush=True)

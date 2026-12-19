@@ -6,3 +6,6 @@ __pycache__/
 *.part.mp4
 .build-cache.json
 .khordegir-jobs/
+# khordegir generate: the spoken guide is regenerated (content-cached), never committed
+videos/*/audio/guide/
+videos/*/audio/guide-track.wav
