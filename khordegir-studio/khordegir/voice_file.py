@@ -47,7 +47,7 @@ def duration(path: str | Path) -> float:
     if not ffprobe:
         raise RuntimeError("ffprobe not found (comes with ffmpeg)")
     for args in (["-select_streams", "a:0", "-show_entries", "stream=duration"], ["-show_entries", "format=duration"]):
-        r = subprocess.run([ffprobe, "-v", "error", *args, "-of", "csv=p=0", str(path)], capture_output=True, text=True)
+        r = subprocess.run([ffprobe, "-v", "error", *args, "-of", "default=nw=1:nk=1", str(path)], capture_output=True, text=True)
         try:
             v = float(r.stdout.strip().splitlines()[0])
             if v > 0:

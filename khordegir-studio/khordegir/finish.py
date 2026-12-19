@@ -101,7 +101,7 @@ def has_video(rec: Path) -> bool:
     ffprobe = shutil.which("ffprobe")
     if not ffprobe:
         return True
-    r = subprocess.run([ffprobe, "-v", "error", "-select_streams", "v", "-show_entries", "stream=index", "-of", "csv=p=0", str(rec)],
+    r = subprocess.run([ffprobe, "-v", "error", "-select_streams", "v", "-show_entries", "stream=index", "-of", "default=nw=1:nk=1", str(rec)],
                        capture_output=True, text=True)
     return bool(r.stdout.strip())
 

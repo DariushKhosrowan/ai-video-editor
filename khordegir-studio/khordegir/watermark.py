@@ -104,7 +104,7 @@ def video_width(path: str | Path, default: int = 1920) -> int:
     ffprobe = shutil.which("ffprobe")
     if not ffprobe:
         return default
-    r = subprocess.run([ffprobe, "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width", "-of", "csv=p=0", str(path)],
+    r = subprocess.run([ffprobe, "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width", "-of", "default=nw=1:nk=1", str(path)],
                        capture_output=True, text=True)
     try:
         return int(r.stdout.strip().splitlines()[0])

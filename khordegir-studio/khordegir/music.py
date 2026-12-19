@@ -55,7 +55,7 @@ def duration(path: str | Path) -> float:
     ffprobe = shutil.which("ffprobe")
     if not ffprobe:
         raise RuntimeError("ffprobe not found (comes with ffmpeg)")
-    r = subprocess.run([ffprobe, "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+    r = subprocess.run([ffprobe, "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", str(path)],
                        capture_output=True, text=True)
     try:
         return float(r.stdout.strip())
@@ -67,7 +67,7 @@ def _has_stream(path: Path, kind: str) -> bool:
     ffprobe = shutil.which("ffprobe")
     if not ffprobe:
         return kind == "a"
-    r = subprocess.run([ffprobe, "-v", "error", "-select_streams", kind, "-show_entries", "stream=index", "-of", "csv=p=0", str(path)],
+    r = subprocess.run([ffprobe, "-v", "error", "-select_streams", kind, "-show_entries", "stream=index", "-of", "default=nw=1:nk=1", str(path)],
                        capture_output=True, text=True)
     return bool(r.stdout.strip())
 
@@ -249,9 +249,18 @@ def _video_codec(path: Path) -> str:
     ffprobe = shutil.which("ffprobe")
     if not ffprobe:
         return ""
-    r = subprocess.run([ffprobe, "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=codec_name", "-of", "csv=p=0", str(path)],
+    r = subprocess.run([ffprobe, "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=codec_name", "-of", "default=nw=1:nk=1", str(path)],
                        capture_output=True, text=True)
-    return r.stdout.strip().splitlines()[0].strip() if r.stdout.strip() else ""
+    return _first_value(r.stdout)
+
+
+def _first_value(out: str) -> str:
+    """First value of an ffprobe answer, without the stray separators some ffprobe builds add (``h264,``)."""
+    for line in (out or "").splitlines():
+        v = line.strip().strip(",|;").split(",")[0].strip()
+        if v:
+            return v.lower()
+    return ""
 
 
 def default_out(video: Path, vcodec: str = "") -> Path:
