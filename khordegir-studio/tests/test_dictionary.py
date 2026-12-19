@@ -420,3 +420,21 @@ def test_real_persian_extras(monkeypatch):
     assert t["ok"] and "ریاضی" in t["translation"] and "167" in t["translation"]
     t0 = time.perf_counter(); dic.translate("For 167 years it beat every mathematician."); assert time.perf_counter() - t0 < 0.05
     dic.reset()
+
+
+def test_lookup_from_server_threads_real_data():
+    """The Studio server answers on a new thread per request; wn's pooled sqlite connection must work there."""
+    import threading
+    from khordegir import dictionary as D
+    if not D.wordnet_ready():
+        import pytest
+        pytest.skip("WordNet not installed")
+    out = []
+    def go(w):
+        try:
+            out.append(D.lookup(w)["word"])
+        except Exception as e:  # pragma: no cover - the failure being guarded against
+            out.append(repr(e))
+    ts = [threading.Thread(target=go, args=(w,)) for w in ("happy", "increase", "running", "remarkable")]
+    [t.start() for t in ts]; [t.join() for t in ts]
+    assert sorted(out) == ["happy", "increase", "remarkable", "running"], out

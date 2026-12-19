@@ -191,6 +191,9 @@ def _wordnet():
         except ImportError:
             raise _need("English dictionary (WordNet)")
         wn.config.data_directory = str(data_dir() / "wn")
+        # The Studio server answers each request on its own thread; wn pools one sqlite connection, which by
+        # default refuses use from any other thread. Every wn call here runs under _lock, so sharing it is safe.
+        wn.config.allow_multithreading = True
         en = wn.Wordnet(WN_LEXICON)  # exact lookups; Morphy only proposes the base forms
         _wn["morphy"] = Morphy()  # unbound: instant (bound to the lexicon it indexes every lemma, ~5 s); forms are checked below
         _wn["en"] = en
@@ -420,6 +423,12 @@ def _antonyms(sense, form: str, pos: str) -> List[str]:
 
 
 def lookup(word: str) -> Dict[str, Any]:
+    # One lookup at a time: wn shares one sqlite connection across the server's request threads.
+    with _lock:
+        return _lookup(word)
+
+
+def _lookup(word: str) -> Dict[str, Any]:
     w = normalize(word)
     if not w:
         raise ValueError("no English word given")
