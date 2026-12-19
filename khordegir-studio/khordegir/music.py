@@ -213,9 +213,11 @@ def filter_graph(n_music: int, dur: float, spec: Dict[str, Any], durations: List
         bed += f",afade=t=in:st=0:d={fi:.2f}"
     if fo > 0:
         bed += f",afade=t=out:st={max(0.0, dur - fo):.3f}:d={fo:.2f}"
-    bed += f",volume={spec['level']:.1f}dB[bed]"
+    # fixed 1024-sample frames into the sidechain: the ducking no longer depends on how ffmpeg happened to chunk the
+    # two inputs, so the same take always mixes to bit-identical audio (a resumed Finish == an uninterrupted one)
+    bed += f",volume={spec['level']:.1f}dB,asetnsamples=n=1024:p=0[bed]"
     parts.append(bed)
-    parts.append("[0:a:0]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,asplit=2[voice][key]")
+    parts.append("[0:a:0]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,asetnsamples=n=1024:p=0,asplit=2[voice][key]")
     if spec["duck"] > 0:
         # ratio sized so ~speech level (-16 LUFS, threshold ~-34 dBFS) pulls the bed down by about `duck` dB
         ratio = max(1.5, min(20.0, 18.0 / max(1.0, 18.0 - spec["duck"])))
@@ -269,7 +271,7 @@ def default_out(video: Path, vcodec: str = "") -> Path:
     return video.with_name(video.stem + "-music" + (video.suffix if video.suffix.lower() in (".mp4", ".mov", ".mkv", ".m4a") else ".mp4"))
 
 
-def mix(video: str | Path, out: Optional[str | Path], spec: Dict[str, Any], log=None) -> Dict[str, Any]:
+def mix(video: str | Path, out: Optional[str | Path], spec: Dict[str, Any], log=None, progress=None) -> Dict[str, Any]:
     """Lay the music of ``spec`` under ``video``'s voice -> ``out`` (picture copied). Returns a report."""
     src = Path(video).resolve()
     if not src.is_file():
@@ -304,9 +306,16 @@ def mix(video: str | Path, out: Optional[str | Path], spec: Dict[str, Any], log=
     args += ["-t", f"{dur:.3f}", str(tmp)]
     if log:
         log(f"music: {' → '.join(e['title'] for e in entries)} · {spec['level']:g} dB · ducking {spec['duck']:g} dB · {dur:.0f}s")
-    r = subprocess.run(args, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
-    if r.returncode != 0:
-        raise RuntimeError("ffmpeg music mix failed:\n" + (r.stderr or "")[-1500:])
+    if progress is not None:
+        from .steps import run_ffmpeg
+        try:
+            run_ffmpeg(args, duration=dur, progress=progress)
+        except subprocess.CalledProcessError as e:
+            raise RuntimeError("ffmpeg music mix failed:\n" + (e.stderr or "")[-1500:]) from None
+    else:
+        r = subprocess.run(args, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+        if r.returncode != 0:
+            raise RuntimeError("ffmpeg music mix failed:\n" + (r.stderr or "")[-1500:])
     if tmp != dst:
         tmp.replace(dst)
     credits = credits_text(entries)

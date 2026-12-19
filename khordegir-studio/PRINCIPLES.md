@@ -125,6 +125,10 @@ Learned building "Can Congress Stop Trump's War?" (Dec 2026). The measurable par
 
 - Counters and animations (vote_tally, big_number, stat_counter, number_morph…) never stall waiting for the timeline: they start within ~0.3 s and the final value is visible within ~0.6 s, in preview, stills and render alike. A bare number in an `*_at` field is a word index or a time in seconds — never let it push a count off-screen (`count_at` was the "0/0" bug). A stall watchdog in `stage/core.js` settles any count that has not landed; `tests/test_no_stall_counts.py` guards it.
 
+## اصل ۲۴ · هر کار چندمرحله‌ای ادامه‌پذیر است (درخواست صاحب پروژه، ۲۰۲۶-۱۲-۱۹) / #24 Every multi-step job is resumable
+
+- **Every multi-step job is resumable; never redo finished work.** A failed, killed or interrupted job continues from the failed step (Resume), never from scratch. Every pipeline is built on `khordegir/steps.py`: a manifest per job, atomic outputs (tmp + os.replace), a per-step `version` bumped only when that step's output format changes (a git pull never invalidates finished steps), a clear one-line reason + fix hint for every failure, real progress. See `docs/resumable-jobs.md`; `tests/test_resumable_*.py` guard it.
+
 ## English (for contributors / AI)
 Preview == output · deterministic seek rendering · video.yaml is the only source of truth · templates are data + schema · user transforms on an outer wrapper, GSAP on the inner node · themes are semantic tokens · Persian/RTL first, DOM text · offline, 127.0.0.1 only · one implementation per logic (Python) · every PR ships a test.
 Red lines: no new templates/themes/FX before the MVP loop works; no terminal/code/keyframes for users; nothing that breaks editor-free rebuilds; no preview/output divergence; nothing in the SCAM webcam zone; no cloud/paid dependency in the core path; ≤30 template folders; no merge/force-push without owner approval; license-compatible deps only (GSAP no-code clause flagged, unverified).
@@ -133,3 +137,4 @@ Channel: Mazda Media (was English Convey until 2026-12-17) = history & surprisin
 #21 Publish-ready: real PD/CC photos first with img/LICENSES.md (AI only symbolic, no real likeness), hook = number/shock in 3 s + open question + stakes + promise, a re-hook ending every chapter, one subscribe nudge at 40–50 %, end_screen with 2 videos, 3 titles ≤ 60 chars, thumbnail ≤ 4 words, neutral framing on politics, sources in metadata, publish news within 24–48 h, 3 Shorts; lint WARNs on the measurable parts.
 #22 Circles only on real evidence: any circle/spotlight/zoom callout sits on a real, sourced document or photo of the thing discussed (logged as real in img/LICENSES.md with a source:), never on AI, fake or unrelated imagery; otherwise ring: false.
 #23 Counters never wait on the timeline: no stalls, final values visible within ~0.6 s.
+#24 Every multi-step job is resumable; never redo finished work (khordegir/steps.py, docs/resumable-jobs.md).

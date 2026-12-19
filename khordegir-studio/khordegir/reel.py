@@ -13,6 +13,7 @@ Writes ``<out>.cues.txt``: every sound cue on the absolute reel timeline (whoosh
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -70,7 +71,11 @@ def _payload(slide, total):
 def render_reel(project_dir, *, start: int = 1, end: Optional[int] = None, out: Optional[str] = None,
                 segments: Optional[str] = None, beat: Optional[int] = None, concat: bool = False,
                 fps: int = 30, crf: int = 21, cues_only: bool = False,
-                durations: Optional[Dict[int, float]] = None) -> Dict[str, Any]:
+                durations: Optional[Dict[int, float]] = None, skip_done: bool = False,
+                progress: Optional[Any] = None) -> Dict[str, Any]:
+    """``segments`` + ``skip_done``: resumable per-beat render — a beat whose ``seg-NNN.json`` marker exists (written
+    only after its ``seg-NNN.mp4`` was completed and moved into place) is replayed without frames, so a crashed render
+    continues at the beat it stopped in. ``progress(done, total, unit, rate, rate_unit, note)`` gets real frame counts."""
     proj = load_project(project_dir, auto_lipsync=False)
     plan = plan_reel(proj, start, end, durations)
     total = len(proj["slides"])
@@ -130,6 +135,18 @@ def render_reel(project_dir, *, start: int = 1, end: Optional[int] = None, out: 
         out_path.with_suffix(".edl.json").write_text(json.dumps(edits, ensure_ascii=False, indent=1), encoding="utf-8")
         return res
     targets = [b for b in plan if beat is None or b["index"] == beat]
+    target_ids = {b["index"] for b in targets}
+
+    def seg_done(b) -> bool:
+        if not (skip_done and seg_dir is not None):
+            return False
+        sj, sm = seg_dir / f"seg-{b['index']:03d}.json", seg_dir / f"seg-{b['index']:03d}.mp4"
+        return sj.is_file() and sm.is_file() and sm.stat().st_size > 0
+    total_frames = sum(max(1, int(round(b["duration"] * fps))) for b in targets)
+    frames_done = sum(max(1, int(round(b["duration"] * fps))) for b in targets if seg_done(b))
+    import time as _time
+    t0 = _time.time()
+    rendered = 0
     all_cues: List[Dict[str, Any]] = []
     with sync_playwright() as pw:
         browser, page = _open(pw)
@@ -140,37 +157,61 @@ def render_reel(project_dir, *, start: int = 1, end: Optional[int] = None, out: 
                                        *encoder_args(crf, "medium", ffmpeg), "-pix_fmt", "yuv420p",
                                        "-movflags", "+faststart", str(out_path)], stdin=subprocess.PIPE,
                                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            # warm-up: replay earlier beats without frames so transition choice + ghost match a full run
+            # every beat of the plan is visited in order so transition choice + ghost match a full run: beats before the
+            # first target, and beats already rendered by an earlier (crashed) run, are replayed without frames
             first = targets[0]["index"]
-            for b in plan:
-                if b["index"] >= first:
-                    break
-                page.evaluate(_LOAD, [_payload(proj["slides"][b["index"] - 1], total), proj["theme"]])
-                page.evaluate("t => Stage.seek(t)", b["duration"] - 1 / fps)
-            for b in targets:
+            for bi, b in enumerate(plan):
+                if b["index"] < first:
+                    page.evaluate(_LOAD, [_payload(proj["slides"][b["index"] - 1], total), proj["theme"]])
+                    page.evaluate("t => Stage.seek(t)", b["duration"] - 1 / fps)
+                    continue
+                if b["index"] not in target_ids:
+                    continue
+                if seg_done(b):
+                    info = page.evaluate(_LOAD, [_payload(proj["slides"][b["index"] - 1], total), proj["theme"]])
+                    page.evaluate("t => Stage.seek(t)", b["duration"] - 1 / fps)
+                    b["cine"] = info.get("cine")
+                    continue
                 info = page.evaluate(_LOAD, [_payload(proj["slides"][b["index"] - 1], total), proj["theme"]])
                 n = max(1, int(round(b["duration"] * fps)))
                 sp = None
+                seg_mp4 = None
                 if seg_dir is not None:
                     seg_dir.mkdir(parents=True, exist_ok=True)
+                    seg_mp4 = seg_dir / f"seg-{b['index']:03d}.mp4"
+                    seg_tmp = seg_dir / f".part-seg-{b['index']:03d}.mp4"
                     sp = subprocess.Popen([ffmpeg, "-y", "-f", "image2pipe", "-vcodec", "mjpeg", "-r", str(fps), "-i", "pipe:0",
                                            "-c:v", "libx264", "-preset", "fast", "-crf", "16", "-pix_fmt", "yuv420p",
-                                           str(seg_dir / f"seg-{b['index']:03d}.mp4")], stdin=subprocess.PIPE,
+                                           str(seg_tmp)], stdin=subprocess.PIPE,
                                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 sink = sp or ff
                 for f in range(n):
                     page.evaluate("t => Stage.seek(t)", f / fps)
                     sink.stdin.write(page.screenshot(type="jpeg", quality=92))
+                    rendered += 1
+                    if progress and (f % 5 == 0 or f == n - 1):
+                        el = _time.time() - t0
+                        progress(frames_done + rendered, total_frames, "frame", rendered / el if el > 0 else None, "fps",
+                                 f"beat {b['index']} ({bi + 1}/{len(plan)})")
                 cues = info.get("cues") or []
                 for c in cues:
                     all_cues.append({"at": b["start"] + float(c["t"]), "beat": b["index"], "t": float(c["t"]), "type": c["type"], "label": c.get("label", "")})
                 if sp is not None:
-                    sp.stdin.close(); sp.wait()
-                    (seg_dir / f"seg-{b['index']:03d}.json").write_text(json.dumps({"beat": b, "cine": info.get("cine"), "cues": cues}, ensure_ascii=False), encoding="utf-8")
+                    sp.stdin.close()
+                    if sp.wait() != 0:
+                        raise RuntimeError(f"ffmpeg failed encoding beat {b['index']}")
+                    os.replace(seg_tmp, seg_mp4)
+                    sj = seg_dir / f"seg-{b['index']:03d}.json"
+                    tmpj = sj.with_name(".part-" + sj.name)
+                    tmpj.write_text(json.dumps({"beat": b, "cine": info.get("cine"), "cues": cues}, ensure_ascii=False), encoding="utf-8")
+                    os.replace(tmpj, sj)  # the marker that this beat is finished
                 b["cine"] = info.get("cine")
             if ff is not None:
                 ff.stdin.close(); ff.wait()
                 res["cues"] = write_cues(all_cues)
         finally:
             browser.close()
+    if skip_done and seg_dir is not None and out and beat is None:  # resumable full render: join the beats
+        return render_reel(project_dir, start=start, end=end, out=out, segments=segments, concat=True, fps=fps, crf=crf,
+                           durations=durations)
     return res

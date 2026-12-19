@@ -5,3 +5,4 @@ __pycache__/
 *.pyc
 *.part.mp4
 .build-cache.json
+.khordegir-jobs/

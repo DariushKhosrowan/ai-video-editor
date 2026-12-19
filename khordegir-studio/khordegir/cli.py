@@ -220,6 +220,14 @@ def build_parser() -> argparse.ArgumentParser:
     _voice_flags(p_fin, "voice-")
     p_fin.add_argument("--voice-file", default=None, help="Your own enhanced voice (Adobe Podcast Enhance …, WAV/MP3): replaces the take's sound — aligned, trimmed to the take — instead of the built-in clean-up; picture copied")
     p_fin.add_argument("--voice-file-lufs", default="-16", help="Loudness for --voice-file: LUFS (default -16) or off to keep it as delivered")
+    _job_flags(p_fin)
+    p_jobs = sub.add_parser("jobs", help="List unfinished / failed jobs that can be resumed (--all: finished ones too)")
+    p_jobs.add_argument("--all", action="store_true", help="Also list finished jobs")
+    p_jobs.add_argument("--json", action="store_true", help="Machine-readable output")
+    p_res = sub.add_parser("resume", help="Resume a job by id (from `khordegir jobs`): finished steps are kept, it continues at the failed step")
+    p_res.add_argument("job_id", help="Job id (a unique prefix is enough)")
+    p_res.add_argument("--only", default=None, help="Retry only this step")
+    p_res.add_argument("--restart", action="store_true", help="Start the job over")
     p_xv = sub.add_parser("extract-voice", help="A take's (or flagged session's) voice as a 48 kHz WAV, FLAC or MP3 for an external enhancer such as Adobe Podcast Enhance")
     p_xv.add_argument("recording", help="recordings/<take>.webm|.mp4 or recordings/<session>.session.json")
     p_xv.add_argument("-o", "--out", default=None, help="Output file (default <take>-voice-for-enhance.wav|.mp3 next to it)")
@@ -469,6 +477,86 @@ def _voices_cmd(args) -> int:
     return 0
 
 
+def _job_flags(p) -> None:
+    """--resume (default when the job's manifest exists) / --restart / --only STEP / --progress on every resumable command."""
+    g = p.add_mutually_exclusive_group()
+    g.add_argument("--resume", dest="resume", action="store_true", default=True, help="Continue an earlier run of this job from its failed step (default)")
+    g.add_argument("--restart", dest="resume", action="store_false", help="Start over: forget the finished steps of this job")
+    p.add_argument("--only", default=None, metavar="STEP", help="Rerun only this step (its inputs must exist)")
+    p.add_argument("--progress", action="store_true", help="Print machine-readable progress lines (@@kh {json}) for the Studio")
+
+
+def _progress_sink(args):
+    import os as _os
+    if getattr(args, "progress", False) or _os.environ.get("KHORDEGIR_PROGRESS") == "1":
+        from .steps import emit_lines
+        return emit_lines()
+    return None
+
+
+def _argv_for_resume(argv: Optional[List[str]]) -> List[str]:
+    """The command line that resumes this job (absolute paths, no --restart/--only)."""
+    import sys as _sys
+    raw = list(argv if argv is not None else _sys.argv[1:])
+    out: List[str] = []
+    skip = False
+    for i, a in enumerate(raw):
+        if skip:
+            skip = False
+            continue
+        if a in ("--restart", "--resume", "--progress"):
+            continue
+        if a == "--only":
+            skip = True
+            continue
+        p = Path(a)
+        out.append(str(p.resolve()) if not a.startswith("-") and i > 0 and p.exists() else a)
+    return out
+
+
+def _jobs_cmd(args) -> int:
+    from . import steps as _st
+    jobs = _st.list_jobs(include_done=args.all)
+    if args.json:
+        print(json.dumps(jobs, ensure_ascii=False, indent=1, default=str))
+        return 0
+    if not jobs:
+        print("no unfinished jobs" + ("" if args.all else " (khordegir jobs --all lists finished ones)"))
+        return 0
+    for j in jobs:
+        mark = {"failed": "✗", "interrupted": "⏸", "running": "…", "done": "✓"}.get(j["status"], "•")
+        print(f"{mark} {j['id']}  {j['title']}  — {j['summary']}")
+        for i, s in enumerate(j["steps"], 1):
+            sm = {"done": "✓", "failed": "✗", "running": "…", "blocked": "•"}.get(s.get("status") or "", "•")
+            print(f"     {sm} {i}. {s['label']}" + (f"  ({s['seconds']:.1f}s)" if s.get("seconds") else "")
+                  + (f"  — {s['error']}" if s.get("error") else ""))
+        print(f"     resume: python3 -m khordegir resume {j['id']}")
+    return 0
+
+
+def _resume_cmd(args) -> int:
+    from . import steps as _st
+    j = _st.find_job(args.job_id)
+    if not j:
+        print(f"no job {args.job_id!r} — see `khordegir jobs`")
+        return 2
+    argv = [a for a in (j.get("argv") or []) if a not in ("--resume", "--restart")]
+    if not argv:
+        print(f"job {j['id']} cannot be resumed from the command line (it was not started by a khordegir command)")
+        return 2
+    i = 0
+    while i < len(argv):  # drop an earlier --only STEP
+        if argv[i] == "--only":
+            del argv[i:i + 2]
+            continue
+        i += 1
+    argv += ["--restart"] if args.restart else ["--resume"]
+    if args.only:
+        argv += ["--only", args.only]
+    print(f"resuming {j['id']}: {j['title']} ({j['summary']})", flush=True)
+    return main(argv)
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -618,7 +706,12 @@ def main(argv: Optional[List[str]] = None) -> int:
             print("DIFF", e)
         print("golden: REPRODUCED" if not errs else f"golden: {len(errs)} difference(s)")
         return 0 if not errs else 1
+    if args.command == "jobs":
+        return _jobs_cmd(args)
+    if args.command == "resume":
+        return _resume_cmd(args)
     if args.command == "finish":
+        from .steps import StepFailed as _StepFailed
         from .finish import finish
         from .watermark import make as make_watermark, POSITIONS
         from .voice_enhance import make as make_voice
@@ -634,10 +727,16 @@ def main(argv: Optional[List[str]] = None) -> int:
         try:
             res = finish(args.recording, out=args.out, rerender_slides=args.rerender, project=args.project, crf=args.crf, watermark=wm,
                          voice=voice, log=lambda m: print(m, flush=True), music=mus,
-                         voice_file=args.voice_file, voice_file_lufs=parse_lufs(args.voice_file_lufs), auto_crisp=args.auto_crisp)
+                         voice_file=args.voice_file, voice_file_lufs=parse_lufs(args.voice_file_lufs), auto_crisp=args.auto_crisp,
+                         resume=args.resume, only=args.only, progress=_progress_sink(args), argv=_argv_for_resume(argv))
         except ProvenanceError as e:
             print(f"✗ {e}", flush=True)
             return 3
+        except _StepFailed as e:
+            print(f"✗ stopped at step '{e.step}': {e.reason}", flush=True)
+            print(f"  fix: {e.hint}", flush=True)
+            print("  resume: run the same command again (finished steps are kept), or `khordegir jobs`", flush=True)
+            return 4
         print(f"✓ {res['out']}" + (f"  (beats {res['beats']})" if res.get("beats") else ""))
         if voice and res.get("voice"):
             v = res["voice"]

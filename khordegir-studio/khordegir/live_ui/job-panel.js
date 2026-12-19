@@ -1,0 +1,193 @@
+/* Job panel — one component for every background job (Finish → MP4, render, setup, generation, downloads).
+ *
+ * A dock (bottom-right, sticky over the Studio) with, per job: overall % and the current step's own %
+ * ("Step 3/7 · Re-render the slides crisp · beat 41/76 · 54%"), elapsed time + ETA, speed (fps / MB/s), a vertical
+ * step list (✓ done · spinner running · ✗ failed · • pending, each with its duration), a live log tail that expands,
+ * and — when a job fails — Resume from failed step (primary) · Retry this step only · Start over.
+ * Collapsed it is a mini bar. A desktop notification + a short sound when a job finishes or fails.
+ * Unfinished jobs from before a Studio restart are listed on load with their Resume button.
+ *
+ * Data: GET /live/run/<id> (the job: chain[], inner{steps, overall, eta}, progress{step, pct, done, total, unit,
+ * rate, rate_unit, note}), GET /live/jobs (resumable), POST /live/run/<id>/resume {mode: resume|step|restart}.
+ * Progress is real (ffmpeg -progress, Playwright frames) — no timers fake it; a phase that cannot be measured pulses.
+ */
+(function () {
+  "use strict";
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+  function fmtTime(sec) {
+    if (sec == null || !isFinite(sec)) return "";
+    sec = Math.max(0, Math.round(sec));
+    const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    return h ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}` : `${m}:${String(s).padStart(2, "0")}`;
+  }
+
+  function fmtRate(r, unit) {
+    if (r == null || !isFinite(r) || r <= 0) return "";
+    if (unit === "B/s") return (r / 1048576).toFixed(r > 10485760 ? 0 : 1) + " MB/s";
+    return (r >= 10 ? r.toFixed(0) : r.toFixed(1)) + " " + (unit || "/s");
+  }
+
+  /** The numbers the panel shows, from a /live/run/<id> job (pure: unit-tested in node). */
+  function model(job) {
+    const chain = job.chain || [];
+    const n = chain.length || job.steps || 1;
+    const i = Math.max(1, job.step || 1);
+    const inner = job.inner || null;
+    const pr = job.progress || null;
+    let steps;
+    if (inner && inner.steps && inner.steps.length) {
+      steps = inner.steps.map((s) => ({ name: s.name, label: s.label, status: s.skipped && s.status === "done" ? "kept" : s.status,
+        seconds: s.seconds, pct: s.pct, note: s.note, error: s.error, hint: s.hint, chain: inner.chain || i }));
+      chain.forEach((c, k) => { if (k + 1 !== (inner.chain || i)) steps.push({ name: "c" + (k + 1), label: c.label, status: c.status, chain: k + 1, outer: true }); });
+    } else {
+      steps = chain.map((c, k) => ({ name: "c" + (k + 1), label: c.label, status: c.status, chain: k + 1, outer: true }));
+    }
+    const running = steps.find((s) => s.status === "running");
+    const failed = steps.find((s) => s.status === "failed");
+    const innerOverall = inner && typeof inner.overall === "number" ? inner.overall : null;
+    let overall = job.status === "done" ? 100 : ((i - 1) + (innerOverall != null ? innerOverall / 100 : 0)) / n * 100;
+    if (pr && typeof pr.overall === "number" && n === 1) overall = pr.overall;
+    const cur = running || failed;
+    const idx = cur ? steps.indexOf(cur) + 1 : steps.filter((s) => s.status === "done" || s.status === "kept").length;
+    let line = "";
+    if (job.status === "done") line = "✓ Done";
+    else if (job.status === "failed") line = failed ? `✗ Stopped at step ${idx}/${steps.length}: ${failed.label}` : "✗ Failed — see the log";
+    else if (cur) {
+      line = `Step ${idx}/${steps.length} · ${cur.label}`;
+      if (pr && pr.step === cur.name) {
+        if (pr.note) line += " · " + pr.note;
+        if (pr.unit === "frame" && pr.total) line += ` · frame ${Math.round(pr.done)}/${Math.round(pr.total)}`;
+        if (typeof pr.pct === "number") line += ` · ${Math.round(pr.pct)}%`;
+      }
+    } else line = "Starting…";
+    const stepPct = pr && running && pr.step === running.name && typeof pr.pct === "number" ? pr.pct : null;
+    const eta = pr && pr.eta != null ? pr.eta : inner && inner.eta != null ? inner.eta : null;
+    const elapsed = (job.finished || Date.now() / 1000) - (job.started || Date.now() / 1000);
+    return { steps, overall: Math.max(0, Math.min(100, overall)), stepPct, line, eta: job.status === "running" ? eta : null,
+      elapsed, rate: pr ? fmtRate(pr.rate, pr.rate_unit) : "", failed: failed || null, status: job.status, title: job.title || "Job" };
+  }
+
+  function stepIcon(s) {
+    return { done: '<b class="jp-ok">✓</b>', kept: '<b class="jp-ok" title="kept from the earlier run">✓</b>', running: '<i class="jp-spin" aria-label="running"></i>',
+      failed: '<b class="jp-bad">✗</b>', blocked: '<b class="jp-dim">•</b>' }[s.status] || '<b class="jp-dim">•</b>';
+  }
+
+  function renderInto(el, job, opts) {
+    opts = opts || {};
+    const m = model(job);
+    const pulse = m.status === "running" && m.stepPct == null;
+    const list = m.steps.map((s) => `<li class="jp-step ${esc(s.status)}">${stepIcon(s)} <span class="jp-lbl">${esc(s.label)}</span>` +
+      (s.status === "running" && typeof s.pct === "number" ? ` <span class="jp-pct">${Math.round(s.pct)}%</span>` : "") +
+      (s.status === "kept" ? ' <span class="jp-dim">kept</span>' : "") +
+      (s.seconds ? ` <span class="jp-dur">${fmtTime(s.seconds)}</span>` : "") +
+      (s.status === "failed" && s.error ? `<div class="jp-err">${esc(s.error)}${s.hint ? `<br><span class="jp-hint">Fix: ${esc(s.hint)}</span>` : ""}</div>` : "") + "</li>").join("");
+    const meta = [m.elapsed > 0 ? "elapsed " + fmtTime(m.elapsed) : "", m.eta != null ? "ETA " + fmtTime(m.eta) : "", m.rate].filter(Boolean).join(" · ");
+    const btns = m.status === "failed" ? `<div class="jp-actions">
+        <button type="button" class="btn primary jp-resume" data-mode="resume">Resume from failed step</button>
+        ${m.failed && !m.failed.outer ? '<button type="button" class="btn jp-retry" data-mode="step">Retry this step only</button>' : ""}
+        <button type="button" class="btn jp-restart" data-mode="restart">Start over</button></div>` : "";
+    el.innerHTML = `<div class="jp-card ${esc(m.status)}" role="group" aria-label="${esc(m.title)}">
+      <div class="jp-head"><b class="jp-title">${esc(m.title)}</b> <span class="jp-big">${Math.floor(m.overall)}%</span></div>
+      <div class="jp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(m.overall)}"><i style="width:${m.overall.toFixed(1)}%"></i></div>
+      <div class="jp-line" aria-live="polite">${esc(m.line)}</div>
+      ${m.status === "running" ? `<div class="jp-bar jp-sub ${pulse ? "pulse" : ""}"><i style="width:${pulse ? 100 : m.stepPct.toFixed(1)}%"></i></div>` : ""}
+      ${pulse ? '<div class="jp-dim jp-working">working…</div>' : ""}
+      <div class="jp-meta">${esc(meta)}</div>
+      <ol class="jp-steps">${list}</ol>${btns}
+      ${opts.log !== false ? `<details class="jp-log"${opts.logOpen ? " open" : ""}><summary>Log</summary><pre>${esc((job.output || "").slice(-6000))}</pre></details>` : ""}
+    </div>`;
+    el.querySelectorAll(".jp-actions button").forEach((b) => {
+      b.onclick = () => (opts.onAction || act)(job, b.dataset.mode, m.failed);
+    });
+    const pre = el.querySelector(".jp-log pre"); if (pre) pre.scrollTop = pre.scrollHeight;
+    return m;
+  }
+
+  async function act(job, mode, failed) {
+    const body = { mode };
+    if (mode === "step" && failed) { body.step = failed.name; body.chain = failed.chain || 1; }
+    const r = await (await fetch("/live/run/" + encodeURIComponent(job.id) + "/resume", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })).json();
+    if (!r.ok) { alert(r.error || "could not resume"); return null; }
+    track(r.job);
+    return r;
+  }
+
+  // ---- the dock
+  const tracked = new Map();
+  let dock = null;
+  function ensureDock() {
+    if (dock) return dock;
+    dock = document.createElement("aside");
+    dock.className = "jp-dock"; dock.id = "jobDock"; dock.setAttribute("aria-label", "Jobs");
+    dock.innerHTML = '<header class="jp-dock-head"><b>Jobs</b><span class="jp-mini" aria-live="polite"></span><button type="button" class="jp-toggle" title="Collapse / expand" aria-expanded="true">▾</button><button type="button" class="jp-close" title="Hide">×</button></header><div class="jp-body"></div><div class="jp-unfinished"></div>';
+    document.body.appendChild(dock);
+    const tg = dock.querySelector(".jp-toggle");
+    tg.onclick = () => { const c = dock.classList.toggle("collapsed"); tg.textContent = c ? "▴" : "▾"; tg.setAttribute("aria-expanded", String(!c)); try { localStorage.setItem("kh.jobDock.collapsed", c ? "1" : ""); } catch (_) {} };
+    dock.querySelector(".jp-close").onclick = () => { dock.hidden = true; };
+    try { if (localStorage.getItem("kh.jobDock.collapsed")) { dock.classList.add("collapsed"); tg.textContent = "▴"; } } catch (_) {}
+    return dock;
+  }
+
+  function notify(job) {
+    const ok = job.status === "done";
+    try {
+      const ac = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.frequency.value = ok ? 880 : 220; g.gain.setValueAtTime(0.08, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.5);
+      o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.5);
+    } catch (_) {}
+    try {
+      if (window.Notification && Notification.permission === "granted" && document.hidden !== false) {
+        new Notification((ok ? "✓ " : "✗ ") + (job.title || "Job"), { body: ok ? "Finished" : "Stopped — open the Studio to resume" });
+      }
+    } catch (_) {}
+  }
+
+  function track(id, opts) {
+    if (!id) return;
+    ensureDock(); dock.hidden = false;
+    if (window.Notification && Notification.permission === "default") { try { Notification.requestPermission(); } catch (_) {} }
+    let slot = tracked.get(id);
+    if (!slot) {
+      const el = document.createElement("div"); el.className = "jp-slot";
+      dock.querySelector(".jp-body").prepend(el);
+      slot = { el, timer: 0, last: null, opts: opts || {} };
+      tracked.set(id, slot);
+    }
+    clearTimeout(slot.timer);
+    const tick = async () => {
+      let job;
+      try { job = await (await fetch("/live/run/" + encodeURIComponent(id))).json(); } catch (_) { slot.timer = setTimeout(tick, 1500); return; }
+      if (job.error) return;
+      const open = slot.el.querySelector(".jp-log") && slot.el.querySelector(".jp-log").open;
+      const m = renderInto(slot.el, job, { logOpen: open });
+      dock.querySelector(".jp-mini").innerHTML = `<span class="jp-mini-bar"><i style="width:${m.overall.toFixed(1)}%"></i></span> ${Math.floor(m.overall)}% ${esc(m.line.slice(0, 60))}`;
+      if (slot.opts.onUpdate) slot.opts.onUpdate(job, m);
+      if (job.status === "running") { slot.timer = setTimeout(tick, 500); return; }
+      if (slot.last !== job.status) { notify(job); if (slot.opts.onDone) slot.opts.onDone(job, m); }
+      slot.last = job.status;
+      loadUnfinished();
+    };
+    tick();
+  }
+
+  async function loadUnfinished() {
+    let r;
+    try { r = await (await fetch("/live/jobs")).json(); } catch (_) { return; }
+    const list = (r.jobs || []).filter((j) => !tracked.has(j.id));
+    (r.running || []).forEach((j) => { if (!tracked.has(j.id)) track(j.id); });
+    if (!list.length) { if (dock) dock.querySelector(".jp-unfinished").innerHTML = ""; return; }
+    ensureDock(); dock.hidden = false;
+    dock.querySelector(".jp-unfinished").innerHTML = "<b>Unfinished jobs</b>" + list.map((j) =>
+      `<div class="jp-un"><span>${esc(j.label)}</span> <button type="button" class="btn primary" data-id="${esc(j.id)}" data-mode="resume">Resume</button> <button type="button" class="btn" data-id="${esc(j.id)}" data-mode="restart">Start over</button></div>`).join("");
+    dock.querySelectorAll(".jp-un button").forEach((b) => { b.onclick = () => act({ id: b.dataset.id }, b.dataset.mode, null); });
+  }
+
+  const api = { model, renderInto, track, act, loadUnfinished, fmtTime, fmtRate };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  if (typeof window !== "undefined") {
+    window.JobPanel = api;
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", loadUnfinished); else loadUnfinished();
+  }
+})();

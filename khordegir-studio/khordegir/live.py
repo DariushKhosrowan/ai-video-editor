@@ -254,6 +254,15 @@ def music_source(f: Path) -> Path:
     return done if done.is_file() else f
 
 
+RESUMABLE = {"finish"}  # khordegir commands that take --resume/--restart/--only (steps.py)
+
+
+class StepFailedHint(RuntimeError):
+    def __init__(self, msg: str) -> None:
+        super().__init__(msg)
+        self.hint = "see the log for the reason; after a fix press Resume — finished steps are kept"
+
+
 class Jobs:
     """Background `python -m khordegir …` runs started from the studio menus (lint, stills/PDF, finish …)."""
 
@@ -283,42 +292,147 @@ class Jobs:
         threading.Thread(target=run, daemon=True).start()
         return jid
 
-    def start_chain(self, steps: List[Dict[str, Any]], cwd: Path, extra: Optional[Dict[str, Any]] = None) -> str:
-        """One job that runs several ``python -m khordegir …`` steps in order (Export…: finish, then the extras).
-        A step with ``required`` stops the chain when it fails; the others are reported and the chain goes on.
-        The job carries ``step`` / ``steps`` / ``label`` so the page can show live progress."""
-        jid = uuid.uuid4().hex[:10]
+    @staticmethod
+    def chain_id(steps: List[Dict[str, Any]]) -> str:
+        import hashlib
+        return "studio-" + hashlib.sha1(json.dumps([s["args"] for s in steps], sort_keys=True).encode()).hexdigest()[:12]
+
+    def start_chain(self, steps: List[Dict[str, Any]], cwd: Path, extra: Optional[Dict[str, Any]] = None,
+                    mode: str = "resume", only: Optional[Dict[str, Any]] = None, title: str = "") -> str:
+        """One RESUMABLE job that runs several ``python -m khordegir …`` steps in order (Export…: finish, then the
+        extras). It is a steps.Job (manifest + registry entry), so it survives a Studio restart and a press of Resume
+        continues at the failed step: finished chain steps are kept, and each khordegir command keeps its own
+        finished steps (``--resume``). A step with ``required`` stops the chain when it fails; the others are reported
+        and the chain goes on. ``mode``: resume (default) | restart. ``only``: {"chain": i, "step": name} reruns that
+        one inner step. Live progress (inner step list, %, ETA, speed) comes from the ``@@kh`` lines of each command."""
+        from . import steps as stp
+        jid = self.chain_id(steps)
+        old = self.jobs.get(jid)
+        if old and old.get("status") == "running":
+            return jid  # the job lock: the same job never runs twice
         job: Dict[str, Any] = {"id": jid, "args": [s["args"] for s in steps], "status": "running", "output": "", "code": None,
-                               "started": time.time(), "step": 0, "steps": len(steps), "label": "", "results": [], **(extra or {})}
+                               "started": time.time(), "step": 0, "steps": len(steps), "label": "", "results": [],
+                               "chain": [{"label": s["label"], "status": "pending"} for s in steps], "inner": None,
+                               "progress": None, "title": title or (steps[0]["label"] if steps else "job"),
+                               "spec": {"steps": steps, "cwd": str(cwd), "extra": extra or {}, "title": title}, **(extra or {})}
         with self._lock:
             self.jobs[jid] = job
 
-        def run() -> None:
-            failed = False
-            for i, st in enumerate(steps, start=1):
+        def add_out(text: str) -> None:
+            job["output"] = (job["output"] + text)[-60000:]
+
+        def run_cmd(i: int, st: Dict[str, Any], args: List[str]) -> int:
+            env = dict(os.environ, KHORDEGIR_PROGRESS="1", PYTHONUNBUFFERED="1")
+            p = subprocess.Popen([sys.executable, "-m", "khordegir", *args], cwd=str(cwd), stdout=subprocess.PIPE,
+                                 stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", env=env)
+            job["pid"] = p.pid
+            assert p.stdout is not None
+            for line in p.stdout:
+                ev = stp.parse_line(line)
+                if ev is None:
+                    add_out(line)
+                    continue
+                if ev.get("snapshot"):
+                    job["inner"] = dict(ev["snapshot"], chain=i)
+                if ev.get("ev") == "progress":
+                    job["progress"] = ev
+                    inn = job.get("inner") or {}
+                    for s2 in inn.get("steps") or []:
+                        if s2["name"] == ev.get("step"):
+                            s2["pct"], s2["note"] = ev.get("pct"), ev.get("note")
+                elif ev.get("ev") == "step" and ev.get("status") in ("done", "failed"):
+                    job["progress"] = None
+            return p.wait()
+
+        chain_job = stp.Job(jid, stp.config_dir() / "studio-jobs", kind="studio", title=job["title"], log=add_out,
+                            meta={"studio": True, "spec": {"steps": steps, "cwd": str(cwd), "extra": extra or {}, "title": title}})
+        for i, st in enumerate(steps, start=1):
+            def fn(ctx, i=i, st=st):
                 job["step"], job["label"] = i, st["label"]
-                job["output"] = (job["output"] + f"\n── {i}/{len(steps)} · {st['label']} ──\n")[-40000:]
+                job["chain"][i - 1]["status"] = "running"
+                job["inner"], job["progress"] = None, None
+                args = list(st["args"])
+                if st["args"] and st["args"][0] in RESUMABLE:
+                    args += ["--restart"] if mode == "restart" else ["--resume"]
+                    if only and only.get("chain") == i and only.get("step"):
+                        args += ["--only", str(only["step"])]
                 code = 1
                 try:
-                    p = subprocess.Popen([sys.executable, "-m", "khordegir", *st["args"]], cwd=str(cwd), stdout=subprocess.PIPE,
-                                         stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
-                    assert p.stdout is not None
-                    for line in p.stdout:
-                        job["output"] = (job["output"] + line)[-40000:]
-                    code = p.wait()
+                    code = run_cmd(i, st, args)
                 except OSError as e:
-                    job["output"] += f"\n{e}"
+                    add_out(f"\n{e}")
                 job["results"].append({"label": st["label"], "code": code})
+                job["chain"][i - 1]["status"] = "done" if code == 0 else "failed"
                 if code != 0:
-                    failed = True
                     if st.get("required"):
-                        job["output"] += "\n✗ stopped: this step is needed for the rest\n"
-                        break
+                        add_out("\n✗ stopped: this step is needed for the rest — press Resume to continue from the failed step\n")
+                    raise StepFailedHint(f"{st['label']} exited with code {code}")
+                return {"code": code}
+            chain_job.add(stp.Step(f"c{i}", fn, label=st["label"], deps=[f"c{i - 1}"] if i > 1 else [],
+                                   options={"args": st["args"]}, required=bool(st.get("required")), retries=0))
+
+        def run() -> None:
+            failed = False
+            try:
+                if only:
+                    chain_job.run(only=f"c{int(only.get('chain') or 1)}")
+                else:
+                    chain_job.run(resume=mode != "restart", force=[f"c{i}" for i, st in enumerate(steps, 1)
+                                                                   if st["args"] and st["args"][0] in RESUMABLE])
+            except stp.StepFailed:
+                failed = True
+            except stp.JobLocked as e:
+                add_out(f"\n{e}\n")
+                failed = True
+            except Exception as e:  # noqa: BLE001
+                add_out(f"\n✗ {e}\n")
+                failed = True
+            for i, st in enumerate(steps, start=1):  # chain steps kept from an earlier run
+                rec = chain_job.manifest["steps"].get(f"c{i}") or {}
+                if rec.get("skipped") and job["chain"][i - 1]["status"] == "pending":
+                    job["chain"][i - 1]["status"] = "done"
+                    job["results"].insert(i - 1, {"label": st["label"], "code": 0, "kept": True})
+                elif rec.get("status") == "blocked":
+                    job["chain"][i - 1]["status"] = "blocked"
             job["code"] = 1 if failed else 0
             job["status"] = "failed" if failed else "done"
+            job["finished"] = time.time()
 
         threading.Thread(target=run, daemon=True).start()
         return jid
+
+    def resume(self, jid: str, mode: str = "resume", only: Optional[Dict[str, Any]] = None) -> str:
+        """Resume / retry one step / start over — also for a job of an earlier Studio session (from its manifest)."""
+        from . import steps as stp
+        job = self.jobs.get(jid)
+        spec = (job or {}).get("spec")
+        if not spec:
+            ent = stp.find_job(jid)
+            spec = ((ent or {}).get("meta") or {}).get("spec")
+        if not spec:
+            raise ValueError("this job can no longer be resumed (its record is gone) — start it again from Export")
+        return self.start_chain(spec["steps"], Path(spec["cwd"]), spec.get("extra"), mode=mode, only=only, title=spec.get("title", ""))
+
+    def unfinished(self) -> List[Dict[str, Any]]:
+        """Jobs of this or an earlier Studio session that failed or were interrupted, newest first."""
+        from . import steps as stp
+        out = []
+        for j in stp.list_jobs():
+            if j.get("kind") != "studio" or j["id"] in self.jobs and self.jobs[j["id"]].get("status") == "running":
+                continue
+            spec = (j.get("meta") or {}).get("spec") or {}
+            inner = None
+            # the inner job (finish …) says where it really stopped: "stopped at step 5/7: music"
+            for k in stp.list_jobs():
+                if k.get("kind") != "studio" and k.get("argv") and spec.get("steps") and k["argv"][:2] == spec["steps"][0]["args"][:2]:
+                    inner = k
+                    break
+            ex = (spec.get("extra") or {}).get("export") or {}
+            out.append({"id": j["id"], "title": j["title"], "status": j["status"], "summary": (inner or j)["summary"],
+                        "steps": (inner or j)["steps"], "recording": ex.get("recording", ""), "updated": j.get("updated"),
+                        "label": f"Resume {j['title']}" + (f" for {ex['recording']}" if ex.get("recording") else "")
+                                 + f" ({(inner or j)['summary']})"})
+        return out
 
     def get(self, jid: str) -> Optional[Dict[str, Any]]:
         return self.jobs.get(jid)
@@ -570,6 +684,11 @@ class Recorder:
 class LiveApp:
     def __init__(self, project_dir: str | Path, store: Optional[PrefsStore] = None):
         self.jobs = Jobs()
+        try:  # housekeeping: temp files of crashed runs, old work folders, unused cache entries
+            from .steps import cleanup_stale
+            cleanup_stale()
+        except Exception:  # noqa: BLE001 — never block the Studio on housekeeping
+            pass
         self.setup: Any = None  # autosetup.Setup running in the background (serve); None in tests / --no-setup
         self.store = store or PrefsStore()
         self._beat_lock = threading.Lock()
@@ -1205,6 +1324,10 @@ class LiveApp:
                     return self._send(200, data, "audio/mp4")
                 if p == "/live/recordings":
                     return self._json({"folder": str(app.recorder.folder), "recordings": app.recordings()})
+                if p == "/live/jobs":  # failed / interrupted jobs (also from before a Studio restart) that can be resumed
+                    return self._json({"jobs": app.jobs.unfinished(),
+                                       "running": [{"id": j["id"], "title": j.get("title"), "status": j["status"]}
+                                                   for j in list(app.jobs.jobs.values()) if j.get("status") == "running"]})
                 if p.startswith("/live/run/"):
                     job = app.jobs.get(p[len("/live/run/"):])
                     return self._json(job) if job else self._json({"error": "no such job"}, 404)
@@ -1272,6 +1395,19 @@ class LiveApp:
                 url = urlparse(self.path)
                 n = int(self.headers.get("Content-Length") or 0)
                 qs = dict(x.split("=", 1) for x in url.query.split("&") if "=" in x)
+                if url.path.startswith("/live/run/") and url.path.endswith("/resume"):
+                    # Resume from the failed step (default) | Retry this step only | Start over
+                    try:
+                        body = json.loads(self.rfile.read(n) or b"{}")
+                        jid = url.path[len("/live/run/"):-len("/resume")]
+                        mode = str(body.get("mode") or "resume")
+                        only = {"chain": int(body.get("chain") or 1), "step": body.get("step")} if mode == "step" else None
+                        new = app.jobs.resume(jid, "restart" if mode == "restart" else "resume", only)
+                    except (ValueError, OSError) as e:
+                        return self._json({"ok": False, "error": str(e)}, 400)
+                    j = app.jobs.get(new) or {}
+                    return self._json({"ok": True, "job": new, **{k: v for k, v in j.items() if k in ("export",)},
+                                       **((j.get("export") or {}))})
                 if url.path == "/live/setup/start":  # Retry from the Studio's setup banner
                     self.rfile.read(n)
                     app.start_setup()

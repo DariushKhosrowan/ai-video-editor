@@ -156,6 +156,18 @@ Finish خودش یک‌بار نصبش می‌کند (در لاگ همان کا�
 `python3 -m khordegir dictionary --install --with-persian` و Preferences → Prompter → «Show Persian translations» —
 [`docs/dictionary.md`](docs/dictionary.md).
 
+## ادامه از همان‌جا که ماند · Resumable jobs
+
+هر کار چندمرحله‌ای (Finish → MP4، رندر، نصب و …) ادامه‌پذیر است: اگر وسط کار خطا داد، برنامه بسته شد یا برق رفت،
+**Resume** کار را از همان مرحله‌ای که شکست ادامه می‌دهد و مرحله‌های تمام‌شده دوباره انجام نمی‌شوند.
+
+- در استودیو، پنل کارها مرحله‌ها را با ✓ / ✗ / • نشان می‌دهد، با دلیل خطا و راه رفع آن، و سه دکمه: **Resume from failed step** (پیش‌فرض)، **Retry this step only** و **Start over**.
+- بعد از بستن و باز کردن استودیو، کارهای نیمه‌تمام فهرست می‌شوند («Resume Finish → MP4 … (stopped at step 5/7: music)»).
+- بعد از `git pull` و راه‌اندازی دوباره، Resume کار می‌کند؛ مرحله‌های تمام‌شده فقط وقتی دوباره ساخته می‌شوند که ورودی یا تنظیمات خودشان عوض شده باشد.
+- خط فرمان: اجرای دوبارهٔ همان دستور خودش ادامه می‌دهد؛ `--restart` از اول، `--only STEP` فقط یک مرحله؛ `python3 -m khordegir jobs` فهرست و `python3 -m khordegir resume <id>` ادامه.
+
+جزئیات: `docs/resumable-jobs.md`.
+
 ## قالب‌ها (۴۶ قالب آماده)
 فهرست کامل با تصویر و فیلدها: [`khordegir/gallery/GALLERY.md`](khordegir/gallery/GALLERY.md) — اسم‌ها:
 - **اصلی و پایه:** `title_card` `big_number` `image_text` `bar_chart` `bullet_list` `line_chart` `compare` `counter_grid` `quote` `section_break` `image_full` `three_cards` `chat` `timeline` `chart` (از فایل JSON) `layers` (طرح لایه‌ای JSON) `cam` `article_zoom` `icon_grid` `quote_photo` `stat_split` `mascot_talk`

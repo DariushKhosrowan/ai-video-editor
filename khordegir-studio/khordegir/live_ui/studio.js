@@ -1693,8 +1693,13 @@
     try { r = await (await fetch("/live/export", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })).json(); }
     catch (e) { r = { ok: false, error: e.message }; }
     if (!r.ok) { $("exProgress").className = "ex-progress bad"; $("exStep").textContent = "✗ " + r.error; $("exBar").value = 0; return; }
+    exWatch(r, body);
+  };
+  // Live progress of an export job (the shared job panel, also docked over the Studio) + Resume / Retry step / Start over
+  function exWatch(r, body) {
     ex.job = r; exAvailability();
     setStatus("Exporting " + r.outName + " …");
+    clearTimeout(ex.poll);
     const tick = async () => {
       let s;
       try { s = await (await fetch("/live/run/" + r.job)).json(); } catch (_) { ex.poll = setTimeout(tick, 1500); return; }
@@ -1702,25 +1707,31 @@
       $("exBar").value = done ? 1 : Math.max(0.02, (Math.max(1, s.step) - 1) / steps);
       $("exStep").textContent = done ? (s.status === "done" ? "✓ Done" : "✗ Failed — see the log") : `Step ${s.step || 1} of ${steps}: ${s.label || "…"}`;
       $("exLog").textContent = s.output || "";
-      if (!done) { ex.poll = setTimeout(tick, 800); return; }
-      const finished = (s.results || [])[0] && s.results[0].code === 0;
+      if (window.JobPanel) window.JobPanel.renderInto($("exJob"), s, { log: false, onAction: async (job, mode, failed) => {
+        const nr = await window.JobPanel.act(job, mode, failed);
+        if (nr && nr.ok) { $("exProgress").className = "ex-progress"; $("exResult").innerHTML = ""; exWatch(Object.assign({}, r, nr, { job: nr.job }), body); }
+      } });
+      if (!done) { ex.poll = setTimeout(tick, 600); return; }
+      const finished = !!((s.chain || [])[0] && s.chain[0].status === "done");
       $("exProgress").className = "ex-progress " + (s.status === "done" ? "ok" : "bad");
       const u = (n) => "/recordings/" + encodeURIComponent(n) + "?v=" + Date.now();
       const links = [];
+      const extras = (body && body.extras) || [];
       if (finished) {
         links.push(`<a href="${u(r.outName)}" target="_blank">▶ ${esc(r.outName)}</a> <span class="hint">${esc(r.out)}</span>`);
         if (r.music) links.push(`<a href="${u(r.outName.replace(/\.mp4$/i, "") + ".music-credits.txt")}" target="_blank">music-credits.txt</a> (paste in the description)`);
-        if (body.extras.includes("stills")) links.push('<a href="/project/contact-sheet.png" target="_blank">contact-sheet.png</a> · <a href="/project/slides.pdf" target="_blank">slides.pdf</a>');
-        if (body.extras.includes("build")) links.push('<a href="/project/out/steps.json" target="_blank">steps.json</a> · <a href="/project/out/prompter.html" target="_blank">prompter.html</a>');
+        if (extras.includes("stills")) links.push('<a href="/project/contact-sheet.png" target="_blank">contact-sheet.png</a> · <a href="/project/slides.pdf" target="_blank">slides.pdf</a>');
+        if (extras.includes("build")) links.push('<a href="/project/out/steps.json" target="_blank">steps.json</a> · <a href="/project/out/prompter.html" target="_blank">prompter.html</a>');
       }
       (s.results || []).slice(1).forEach((x) => { if (x.code) links.push("✗ " + esc(x.label) + " failed — see the log"); });
       $("exResult").innerHTML = links.join("<br>");
-      setStatus(finished ? "Exported " + r.out : "Export failed — Export… shows the log", !finished);
+      setStatus(finished ? "Exported " + r.out : "Export stopped — press Resume in Export… to continue from the failed step", !finished);
       ex.job = null; exAvailability();
       if (finished && prefs.exportOpen) fetch("/live/reveal", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => {});
     };
+    if (window.JobPanel) window.JobPanel.track(r.job);
     tick();
-  };
+  }
   window.studio.openExport = openExport;
 
   // ---- external voice enhance (Adobe Podcast …): export the take's voice, bring the enhanced file back

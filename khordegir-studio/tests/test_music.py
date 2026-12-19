@@ -55,7 +55,7 @@ def test_playlist_loops_until_long_enough():
 
 def test_finish_and_live_wire_music():
     fin = (ROOT / "khordegir" / "finish.py").read_text(encoding="utf-8")
-    assert "music: Optional[Dict[str, Any]] = None" in fin and "_music.mix(res[\"out\"], res[\"out\"]" in fin
+    assert "music: Optional[Dict[str, Any]] = None" in fin and "_music.mix(ctx.output(base, \"out\"), ctx.out(\"out\")" in fin  # its own resumable step
     live = (ROOT / "khordegir" / "live.py").read_text(encoding="utf-8")
     assert '"music": ["music", "{r}"]' in live and "music_lib.from_prefs" in live and "/live/music/upload" in live
     feats = json.loads((ROOT / "khordegir" / "live_ui" / "studio-features.json").read_text(encoding="utf-8"))["features"]
