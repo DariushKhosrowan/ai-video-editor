@@ -621,15 +621,8 @@ def _fetch(key: str, log=print) -> Path:
         return dest
     log(f"  ↓ {s['url']} ({s['size'] / 1e6:.1f} MB)")
     t0 = time.time()
-    tmp = dest.with_suffix(dest.suffix + ".part")
-    req = urllib.request.Request(s["url"], headers={"User-Agent": "khordegir-studio"})
-    with urllib.request.urlopen(req, timeout=60) as r, tmp.open("wb") as fh:
-        shutil.copyfileobj(r, fh, 1 << 20)
-    got = _sha256(tmp)
-    if got != s["sha256"]:
-        tmp.unlink(missing_ok=True)
-        raise RuntimeError(f"{s['file']}: checksum mismatch (got {got[:12]}…, want {s['sha256'][:12]}…) — the upstream file changed")
-    os.replace(tmp, dest)
+    from .steps import download  # resumable (HTTP Range on <file>.part), size + SHA-256 checked, transient retries
+    download(s["url"], dest, sha256=s["sha256"], size=s["size"], log=log)
     log(f"  ✓ {s['file']} {dest.stat().st_size / 1e6:.1f} MB in {time.time() - t0:.1f} s, SHA-256 verified")
     return dest
 

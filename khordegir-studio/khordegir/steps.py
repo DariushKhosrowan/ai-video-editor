@@ -790,7 +790,7 @@ class Job:
             pending = list(todo)
             running: Dict[Any, str] = {}
             done_now: set = set()
-            with ThreadPoolExecutor(max_workers=self.parallel) as pool:
+            with (ThreadPoolExecutor(max_workers=self.parallel) if self.parallel > 1 else _Inline()) as pool:
                 while pending or running:
                     moved = False
                     for n in list(pending):
@@ -820,7 +820,7 @@ class Job:
                         if moved:
                             continue
                         break
-                    fin, _ = wait(list(running), return_when=FIRST_COMPLETED)
+                    fin = [f for f in running if isinstance(f, _Done)] or wait(list(running), return_when=FIRST_COMPLETED)[0]
                     for f in fin:
                         n = running.pop(f)
                         exc = f.exception()
@@ -894,6 +894,31 @@ class Job:
                     except OSError:
                         pass
         return n
+
+
+class _Done:
+    def __init__(self, exc: Optional[BaseException]) -> None:
+        self._exc = exc
+
+    def exception(self) -> Optional[BaseException]:
+        return self._exc
+
+
+class _Inline:
+    """parallel=1: steps run in the calling thread (libraries such as sync Playwright are bound to one thread)."""
+
+    def __enter__(self) -> "_Inline":
+        return self
+
+    def __exit__(self, *a: Any) -> None:
+        return None
+
+    def submit(self, fn: Callable[..., Any], *a: Any) -> _Done:
+        try:
+            fn(*a)
+            return _Done(None)
+        except StepFailed as e:
+            return _Done(e)
 
 
 def _alive(pid: int) -> bool:
@@ -1064,3 +1089,94 @@ def cleanup_stale(root: Optional[Path] = None, *, days_done: float = 3, days_cac
             except OSError:
                 pass
     return n
+
+
+# ------------------------------------------------------------------ resumable downloads
+def download(url: str, dest: Path, *, sha256: Optional[str] = None, size: Optional[int] = None,
+             progress: Optional[Callable[..., None]] = None, log: Optional[Log] = None, retries: int = 4,
+             backoff: float = 1.0, timeout: float = 60, headers: Optional[Dict[str, str]] = None) -> Path:
+    """Download ``url`` to ``dest`` so that an interrupted download continues where it stopped: the bytes so far stay in
+    ``<dest>.part`` and the next attempt (now, after a transient error, or on the next run) asks for the rest with an
+    HTTP Range request. The file is checked (``size``, ``sha256``) before it is moved into place atomically; a
+    mismatch is never kept. ``progress(done, total, "B", rate, "B/s", note)``."""
+    import urllib.request
+    import urllib.error
+    dest = Path(dest)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    say = log or (lambda m: None)
+    if dest.is_file() and (size is None or dest.stat().st_size == size) and (not sha256 or _sha256(dest) == sha256):
+        return dest
+    part = dest.with_name(dest.name + ".part")
+    attempt = 0
+    while True:
+        attempt += 1
+        have = part.stat().st_size if part.is_file() else 0
+        if size is not None and have > size:
+            part.unlink(); have = 0
+        hdr = {"User-Agent": "khordegir-studio", **(headers or {})}
+        if have:
+            hdr["Range"] = f"bytes={have}-"
+        try:
+            if size is not None and have == size:
+                break
+            req = urllib.request.Request(url, headers=hdr)
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                code = getattr(r, "status", None) or 200
+                rh = getattr(r, "headers", None) or {}
+                if have and code != 206:  # the server ignored Range: start again
+                    have = 0
+                    mode = "wb"
+                else:
+                    mode = "ab"
+                total = size
+                cl = rh.get("Content-Length")
+                if total is None and cl:
+                    total = int(cl) + (have if mode == "ab" else 0)
+                if have and attempt == 1:
+                    say(f"  ↻ resuming {dest.name} at {have / 1e6:.1f} MB")
+                t0, got0 = time.time(), have
+                with open(part, mode) as fh:
+                    done = have
+                    while True:
+                        b = r.read(1 << 20)
+                        if not b:
+                            break
+                        fh.write(b)
+                        done += len(b)
+                        if progress:
+                            el = time.time() - t0
+                            progress(done, total, "B", (done - got0) / el if el > 0 else None, "B/s", dest.name)
+                    fh.flush()
+                    os.fsync(fh.fileno())
+                if cl and done - (have if mode == "ab" else 0) < int(cl):
+                    raise TransientError(f"connection closed early ({done} bytes so far)")
+            break
+        except BaseException as e:  # noqa: BLE001
+            if isinstance(e, urllib.error.HTTPError) and e.code == 416 and have:
+                break  # nothing left to fetch
+            if attempt <= retries and is_transient(e):
+                w = backoff * (2 ** (attempt - 1))
+                say(f"  ⟳ {dest.name}: {explain(e)['reason']} — retrying in {w:g}s (kept {part.stat().st_size / 1e6 if part.is_file() else 0:.1f} MB)")
+                time.sleep(w)
+                continue
+            raise
+    if sha256:
+        got = _sha256(part)
+        if got != sha256:
+            part.unlink(missing_ok=True)
+            raise RuntimeError(f"{dest.name}: checksum mismatch (got {got[:12]}…, want {sha256[:12]}…) — the upstream file changed")
+    if size is not None and part.stat().st_size != size:
+        n = part.stat().st_size
+        part.unlink(missing_ok=True)
+        raise RuntimeError(f"{dest.name}: size {n} ≠ {size} — the upstream file changed")
+    os.replace(part, dest)
+    _fsync_dir(dest.parent)
+    return dest
+
+
+def _sha256(p: Path) -> str:
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()

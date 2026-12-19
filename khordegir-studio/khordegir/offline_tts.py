@@ -115,21 +115,16 @@ def install(source: Optional[str] = None, base_url: Optional[str] = None, log=pr
         return dst
     base = (base_url or os.environ.get("KHORDEGIR_PIPER_URL") or HF_BASE).rstrip("/")
     for name, d in zip(names, (Path(str(dst) + ".json"), dst)):
-        tmp = d.with_suffix(d.suffix + ".part")
         log(f"downloading {base}/{name} …")
-        with urllib.request.urlopen(f"{base}/{name}?download=true", timeout=60) as r, tmp.open("wb") as fh:
-            total, got = int(r.headers.get("Content-Length") or 0), 0
-            while True:
-                b = r.read(1 << 20)
-                if not b:
-                    break
-                fh.write(b); got += len(b)
-                if progress and total and name.endswith(".onnx"):
-                    try:
-                        progress(got / total)
-                    except Exception:
-                        pass
-        tmp.replace(d)
+        from .steps import download  # resumable: an interrupted download continues (HTTP Range), retried when transient
+
+        def prog(done, total=None, *_a, name=name):
+            if progress and total and name.endswith(".onnx"):
+                try:
+                    progress(done / total)
+                except Exception:
+                    pass
+        download(f"{base}/{name}?download=true", d, progress=prog, log=log)
     return dst
 
 

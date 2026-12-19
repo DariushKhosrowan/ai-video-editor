@@ -254,7 +254,7 @@ def music_source(f: Path) -> Path:
     return done if done.is_file() else f
 
 
-RESUMABLE = {"finish"}  # khordegir commands that take --resume/--restart/--only (steps.py)
+RESUMABLE = {"finish", "build", "render"}  # khordegir commands that take --resume/--restart/--only (steps.py)
 
 
 class StepFailedHint(RuntimeError):

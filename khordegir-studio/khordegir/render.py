@@ -312,6 +312,10 @@ def render_project(
     frame_cache: bool = True,
     manifest_path: Optional[str | Path] = None,
     presenter: Optional[str] = None,
+    resume: bool = True,
+    only: Optional[str] = None,
+    progress: Optional[Any] = None,
+    progress_log: Optional[Any] = None,
 ) -> Dict[str, Any]:
     """Render non-CAM slides to MP4, transparent WebM, ProRes 4444, or PNG sequence.
 
@@ -395,11 +399,47 @@ def render_project(
     rendered: List[str] = []
     cache = FrameRenderCache(enabled=frame_cache)
     shard_tuple = parse_shard_spec(shard)
+    # Resumable (steps.py): one step per clip. A clip whose slide, theme, format and frame range are unchanged and
+    # whose file is complete is kept; a render that died at clip 31 continues at clip 31. Clips are written to a temp
+    # name and moved into place, so a half-written clip never looks finished.
+    from . import steps as _steps
+    rjob = _steps.Job("render-" + _steps.stable_hash({"o": str(target_out.resolve()), "f": output_format, "fps": fps, "t": transparent,
+                                                      "s": shard, "a": start_frame, "b": end_frame, "c": captions_mode})[:12],
+                      target_out, kind="render", title=f"Render · {proj['name']}", log=progress_log or (lambda m: None),
+                      progress=progress, parallel=1)
+    pw_state: Dict[str, Any] = {}
 
-    with sync_playwright() as pw:
-        browser = launch_chromium(pw)
-        try:
-            for job in jobs:
+    def browser_():
+        if "browser" not in pw_state:
+            pw_state["pw"] = sync_playwright().start()
+            pw = pw_state["pw"]
+            pw_state["browser"] = launch_chromium(pw)
+        return pw_state["browser"]
+
+    def media_inputs(obj: Any) -> List[Path]:
+        found: List[Path] = []
+
+        def walk(x: Any) -> None:
+            if isinstance(x, dict):
+                for v in x.values():
+                    walk(v)
+            elif isinstance(x, list):
+                for v in x:
+                    walk(v)
+            elif isinstance(x, str) and 0 < len(x) < 400 and "." in x and "\n" not in x:
+                try:
+                    q = (pdir / x) if not Path(x).is_absolute() else Path(x)
+                    if q.is_file():
+                        found.append(q)
+                except (OSError, ValueError):
+                    pass
+        walk(obj)
+        return sorted(set(found))
+
+    def render_one(ctx, job: Dict[str, Any]) -> Dict[str, Any]:
+        browser = browser_()
+        if True:
+            if True:
                 w, h = job["width"], job["height"]
                 job_fps = int(job["fps"])
                 page = browser.new_page(viewport={"width": w, "height": h})
@@ -459,7 +499,7 @@ def render_project(
                         still_path.write_bytes(last_png)
                     rendered.append(str(seq_dir))
                 else:
-                    out_path = target_out / job["output_name"]
+                    out_path = ctx.out("out") if "out" in ctx._outs else target_out / job["output_name"]
                     srt_for_ff = job.get("srt_path") if job.get("captions_mode") == "ffmpeg" else None
                     assert ffmpeg_bin is not None
                     ff_cmd = build_ffmpeg_command(
@@ -486,6 +526,8 @@ def render_project(
                             png_bytes = page.screenshot(type="png", omit_background=job["transparent"])
                             cache.put(sig_key, png_bytes)
                         ff.stdin.write(png_bytes)
+                        if (f_idx - f_lo) % 15 == 0:
+                            ctx.progress(f_idx - f_lo + 1, f_hi - f_lo, "frame", None, "", f"clip {job['index']:02d}")
                         last_png = png_bytes
                     if last_png is not None:
                         still_path.write_bytes(last_png)
@@ -494,10 +536,36 @@ def render_project(
                     if rc != 0:
                         err = ff.stderr.read().decode("utf-8", errors="replace") if ff.stderr else ""
                         raise RuntimeError(f"ffmpeg failed rendering {out_path.name}: {err}")
-                    rendered.append(str(out_path))
+                    rendered.append(str(target_out / job["output_name"]))
                 page.close()
-        finally:
-            browser.close()
+        return {"output": job["output_name"]}
+
+    for job in jobs:
+        prev = []
+        if str(job["slide"].get("edit_style") or "") == "cinematic" and job["index"] > 1:
+            prev = [proj["slides"][k - 1] for k in range(max(1, job["index"] - 6), job["index"])]
+        seq = job["output_format"] == "png-seq"
+        rjob.add(_steps.Step(
+            f"clip-{job['index']:03d}-{job['format']}", lambda ctx, job=job: render_one(ctx, job),
+            label=f"Clip {job['index']:02d} ({job['format']})",
+            outputs={} if seq else {"out": target_out / job["output_name"]}, final=() if seq else ("out",),
+            inputs=media_inputs([job["slide"], prev]) + [p for p in (job.get("audio_path"), job.get("srt_path")) if p and Path(p).is_file()],
+            options={"slide": job["slide"], "prev": prev, "theme": proj["theme"], "fmt": job["format"], "fps": job["fps"],
+                     "of": job["output_format"], "tr": job["transparent"], "cap": job.get("captions_mode"),
+                     "frames": [start_frame, end_frame, shard], "frame_cache": frame_cache}, version=1, retries=1))
+    try:
+        rjob.run(resume=resume, only=only)
+    finally:
+        if "browser" in pw_state:
+            try:
+                pw_state["browser"].close()
+            finally:
+                pw_state["pw"].stop()
+    for job in jobs:  # clips kept from an earlier run are rendered too
+        o = str(target_out / job["output_name"])
+        if o not in rendered:
+            rendered.append(o)
+    rendered.sort(key=lambda o: [j["output_name"] for j in jobs].index(Path(o).name) if Path(o).name in [j["output_name"] for j in jobs] else 0)
 
     return {
         "project": proj["name"],

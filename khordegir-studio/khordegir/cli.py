@@ -276,6 +276,7 @@ def build_parser() -> argparse.ArgumentParser:
         p_r.add_argument("--shard", default=None, help="Render-farm worker shard K/N (1-based, e.g. 1/4)")
         p_r.add_argument("--no-frame-cache", action="store_true", help="Disable static-frame render cache")
         p_r.add_argument("--manifest", help="Optional path to write deterministic JSON render-farm manifest")
+        _job_flags(p_r)
         p_r.add_argument("--dry-run", action="store_true", help="Plan outputs and OBS bundle without launching Chromium")
         p_r.add_argument("--presenter", choices=PRESENTER_VALUES, default=None, help="Override video.yaml presenter: visible (default) | hidden = hide me: no PiP/split/webcam layer, full-frame visuals")
         p_r.add_argument("--skip-lint", action="store_true", help="Do not run lint before building")
@@ -827,6 +828,10 @@ def main(argv: Optional[List[str]] = None) -> int:
             frame_cache=not args.no_frame_cache,
             manifest_path=args.manifest,
             presenter=args.presenter,
+            resume=getattr(args, "resume", True),
+            only=getattr(args, "only", None),
+            progress=_progress_sink(args),
+            progress_log=lambda m: print(m, flush=True),
         )
         print(json.dumps({
             "project": res["project"],

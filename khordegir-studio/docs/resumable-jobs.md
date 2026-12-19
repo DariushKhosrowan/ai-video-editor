@@ -80,6 +80,17 @@ job.run()                # resume (default) · job.run(resume=False) · job.run(
 A take finished by an older Studio (no manifest) whose MP4 was written but whose music mix crashed is **adopted**: the
 MP4 is kept as the finished picture + voice and only music + report run.
 
+## Other jobs on the engine
+
+* **Render / build** (`khordegir render|build`): one step per clip; a render that died at clip 31 continues at clip 31,
+  a damaged clip is redone, an edited slide (or one of its media files) re-renders only its own clip. `--restart`,
+  `--only clip-031-16:9`.
+* **Downloads** (`steps.download`, used by the offline dictionary and the read-aloud voice): an interrupted download
+  keeps `<file>.part` and continues with an HTTP Range request (now, after a transient error, or next time), checked
+  by size + SHA-256 before it is moved into place; a wrong file is never kept.
+* **Setup** (`khordegir setup`) is idempotent: every item is checked first and only missing ones are installed, and
+  its downloads use the resumable download above.
+
 ## Recording recovery
 
 A take is streamed to the server in 1-second chunks. Each chunk is sent with its byte offset, so a retry after a lost
@@ -102,5 +113,5 @@ mid-take keeps accepting the page's chunks (the journal maps the take id to its 
 `tests/test_resumable_engine.py` (crash at every step, invalidation, corruption, kill mid-write, retries, lock, cache,
 versions), `tests/test_resumable_finish.py` (Finish crash/resume with identical output, legacy adoption, CLI),
 `tests/test_resumable_reel.py` (per-beat render checkpoints), `tests/test_resumable_studio.py` (Studio restart +
-resume, job panel model, browser buttons), `tests/test_recording_recovery.py` (idempotent chunks, Studio crash
+resume, job panel model, browser buttons), `tests/test_resumable_render.py`, `tests/test_resumable_download.py`, `tests/test_recording_recovery.py` (idempotent chunks, Studio crash
 mid-take, Continue / Keep / Discard, browser-kept chunks).
