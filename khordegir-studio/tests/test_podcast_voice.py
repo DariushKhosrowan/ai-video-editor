@@ -356,6 +356,8 @@ def test_studio_passes_voice_prefs_and_lists_takes(tmp_path):
     app = LiveApp(proj)
     started = []
     app.jobs.start = lambda args, cwd: started.append(args) or "job"
+    # resumable tools run as a job-panel chain (Resume / Retry step / Start over): same command line
+    app.jobs.start_chain = lambda steps, cwd, *a, **k: started.append(steps[0]["args"]) or "job"
     app.recorder.folder.mkdir(parents=True, exist_ok=True)
     (app.recorder.folder / "t.webm").write_bytes(b"x")
     app.run_tool("finish", "t.webm")

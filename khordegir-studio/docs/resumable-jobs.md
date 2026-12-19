@@ -89,7 +89,93 @@ MP4 is kept as the finished picture + voice and only music + report run.
   keeps `<file>.part` and continues with an HTTP Range request (now, after a transient error, or next time), checked
   by size + SHA-256 before it is moved into place; a wrong file is never kept.
 * **Setup** (`khordegir setup`) is idempotent: every item is checked first and only missing ones are installed, and
-  its downloads use the resumable download above.
+  its downloads use the resumable download above (on the engine since 4/n — see below).
+
+## Project generation (`khordegir generate`)
+
+`<project>/generate.yaml` lists the pictures (and optionally the spoken guide); `python3 -m khordegir generate
+videos/<slug>` (Studio: Create → Generate pictures, licences + check) makes them on the engine:
+
+| step | what | output |
+|---|---|---|
+| `lic-<file>` | Wikimedia Commons: picture URL + licence, author, source page (one API call, cached) | `gen/licences/<file>.json` |
+| `img-<file>` | download (resumable `steps.download`, kept in the job's checkpoint folder) + crop (focus-y, box, or whole picture on a blurred copy) + resize | `img/<file>` |
+| `ai-<file>` | AI picture (`KHORDEGIR_AI_IMAGE_CMD`, else Gemini with `GEMINI_API_KEY`), or your drop-in `drop/<file>` | `img/<file>` |
+| `tts-NNN` → `guide` | spoken guide per beat (offline voice, content-cached) → one guide track | `audio/guide/beat-NNN.wav`, `audio/guide-track.wav` (never committed) |
+| `licences` | the managed block of `img/LICENSES.md` (your own text around it is kept) | `img/LICENSES.md` |
+| `lint` | `khordegir lint`; errors stop the build with the first one and a fix | `out/generate-lint.json` |
+| `build` | `stills` (contact sheet + PDF, itself resumable per slide) or `render` (slide clips) | `out/stills/contact-sheet.png` |
+
+```yaml
+size: [1920, 1080]
+images:
+  - {file: b002-riemann.jpg, beat: 2, commons: "File:Bernhard Riemann 2.jpg", crop: 0.3}
+  - {file: b003-laptop.jpg, beat: 3, ai: "a laptop on a desk at night, cinematic, no logos"}
+  - {file: b010-chart.png, url: "https://…/chart.png", licence: {name: CC BY 4.0, author: …, source: …}}
+  - {file: b011-scan.jpg, local: raw/scan.jpg, licence: {name: Public domain}}
+tts: {beats: all, rate: 1.0}
+build: stills
+```
+
+Every beat is its own step, cached by content (source + crop + size): a resume redoes only missing or changed beats,
+an edited crop reruns that one picture (then licences + lint), a deleted picture comes back from the cache, a failed
+picture blocks only lint/build while the other pictures still finish. `--plan` shows what would run and why;
+`--restart`, `--only img-b002-riemann`, `--build none|stills|render`, `--tts`. The manifest names outputs by role (no
+absolute paths), so it travels with the project. A `local:` source must be committed for that to hold on another
+checkout.
+
+## Stills, voice, Shorts, setup
+
+* **Stills** (`khordegir stills`): one step per slide (`slide-NN`) + the contact sheet / PDF step. An edited slide (or
+  one of its pictures) re-shoots only its own still; a crash continues at the next slide; a second run with nothing
+  changed starts no browser.
+* **Voice** (`khordegir enhance-voice <take>`, Studio → Enhance voice): `voice` (analysis + clean-up + loudness → WAV,
+  content-cached) then `mux` (video stream-copied). A crash in the mux keeps the enhanced voice; a changed setting
+  reruns both. The A/B preview stays a one-shot.
+* **Shorts** (`khordegir shorts <project>`, Studio → Export → Shorts): one 9:16 short per `metadata.json` `shorts` entry
+  (`{"beats": [first, last], "title", "hook_caption"}`): `clips-N` renders its beats (render's own per-clip resume; a
+  beat shared by two shorts is rendered once), `short-N` joins them → `out/shorts/short-N.mp4` + `short-N.txt`.
+* **Setup** (`khordegir setup`, and the Studio's background setup): one step per item (venv, packages, dictionary,
+  voice, Chromium). Every item is checked first and installed only when missing, so the steps always run (a done item
+  costs a check); a failed one keeps its reason + fix and the others still run. The Studio shows it in the job panel
+  (Resume = run the missing items again).
+* In the Studio every resumable tool (generate, stills, build, voice, Shorts) runs as a job of the job panel with
+  Resume / Retry this step only / Start over.
+
+## Scheduled builds (`khordegir autobuild`)
+
+The twice-weekly scheduled video build works on a claim branch `video/<slug>` that carries
+`videos/<slug>/BUILD-STATE.json` (claimed by, status building/done, "stopped at step 41/88: AI picture …") and the
+generate manifest (force-added; `.khordegir-jobs/` is otherwise ignored) next to the committed pictures.
+
+* `autobuild status` — interrupted builds: local claims + `origin/video/*` branches whose state says building.
+* `autobuild claim SLUG [--push]` — a new claim branch from origin/master, or continue the existing one.
+* `autobuild resume [SLUG] [--push]` — check the claim branch out (on any checkout, a fresh clone included) and run
+  `generate` from the manifest: the beats finished before are kept, only the missing or changed ones are made.
+* `autobuild checkpoint SLUG [--push]` — commit the progress (state + manifest + project files).
+* `autobuild release SLUG` — finished: drop the claim + manifest from the branch before the merge to master.
+
+## Editor autosave + crash recovery
+
+The slide editor (`/editor/`, `server.js`) keeps every unsaved edit twice: at once in the browser (localStorage
+`khordegir_editor_draft:<project>`) and debounced on the server (`PUT /api/projects/<name>/draft`, 1.2 s, at most 8 s
+in a burst; a closing tab sends the last edit with `sendBeacon`) in `<project>/.khordegir-drafts/editor.json`
+(atomic, previous copy as `.bak`, a late older draft never overwrites a newer one). When the project opens and the
+newest draft differs from video.yaml, a bar asks **"Restore unsaved changes from <time>?"** — Restore (undo goes back
+to the saved file; the draft is kept until Save) or Discard. A draft made on an older video.yaml says so. Save clears
+both copies. Module: `editor/autosave.js`; store: `lib/editorDraft.js`.
+
+## Settings that are remembered
+
+* **Reset to defaults per section**: every Preferences tab and every Export section has its own reset (only that
+  section changes; your uploaded logo file stays; in Export a profile-managed setting goes back to the profile's value
+  for this project). `POST /live/prefs/reset {"keys": [...]}`.
+* **Per project**: View → *Remember view & prompter for this project only* (also Preferences → Prompter) keeps layout,
+  split, text size, font, line height, read-aloud speed/gap/stop and the View toggles for this project
+  (`~/.khordegir/project-prefs.json`); the global prefs stay your defaults for the other projects; Export settings /
+  Import settings carry them. `GET/POST /live/prefs/project`.
+* **Preferences → Profiles**: the language → export profile map (same as Export → Profile), add / forget a language,
+  reset to the defaults.
 
 ## Recording recovery
 
@@ -115,3 +201,8 @@ versions), `tests/test_resumable_finish.py` (Finish crash/resume with identical 
 `tests/test_resumable_reel.py` (per-beat render checkpoints), `tests/test_resumable_studio.py` (Studio restart +
 resume, job panel model, browser buttons), `tests/test_resumable_render.py`, `tests/test_resumable_download.py`, `tests/test_recording_recovery.py` (idempotent chunks, Studio crash
 mid-take, Continue / Keep / Discard, browser-kept chunks).
+`tests/test_resumable_generate.py` (crash injection at every kind of generation step, identical output, edited beat,
+drop-in, manifest on another checkout), `tests/test_resumable_pipelines.py` (stills, voice, Shorts, setup, Studio
+panel jobs), `tests/test_autobuild_resume.py` (cut off on one clone, continued on a fresh one),
+`tests/test_editor_recovery.py` + `lib/editorDraft.test.js` (autosave, restore, save clears),
+`tests/test_settings_sections.py` (section resets, per-project view, Profiles tab).

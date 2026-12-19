@@ -42,12 +42,15 @@ def server(tmp_path):
     p = subprocess.Popen(["node", str(REPO / "server.js")], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     base = f"http://127.0.0.1:{port}"
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-    for _ in range(100):
+    end = time.time() + 60  # node + express cold start can be slow on a busy machine
+    while True:
         try:
-            if opener.open(base + "/api/health", timeout=1).status == 200:
+            if opener.open(base + "/api/health", timeout=2).status == 200:
                 break
         except OSError:
-            time.sleep(0.1)
+            assert p.poll() is None, "server.js exited"
+            assert time.time() < end, "server.js did not start"
+            time.sleep(0.2)
     yield {"base": base, "proj": proj, "open": opener}
     p.kill()
     p.wait(timeout=10)

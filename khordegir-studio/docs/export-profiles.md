@@ -11,7 +11,8 @@ music defaults, captions font + direction, theme, channel name/handle, end scree
 **Which profile** — the project's choice (Export → Profile, remembered per project) → else **Auto** from the video's
 language: `language:` in video.yaml if set, else detected from the narration (share of Persian/Arabic-script letters vs
 Latin). The badge says why: *Auto: Khordegir (detected Persian)*. The language → profile map is editable (Export →
-Profile → Language → profile; `khordegir profiles --map fa=khordegir`).
+Profile → Language → profile, or Preferences → Profiles with add / forget / reset to defaults;
+`khordegir profiles --map fa=khordegir`).
 
 **Layers** — your global Studio settings ⊕ the profile ⊕ this project's own changes. A setting you change on the Export
 page while a profile is active is remembered for this project only; **Reset to profile** forgets those. A profile value
