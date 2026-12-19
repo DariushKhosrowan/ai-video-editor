@@ -7,8 +7,10 @@ every sentence fails with `synthesis-failed`. The **Offline — Studio voice (En
 
 ## One-time setup
 
+Automatic: `python3 -m khordegir live` installs it in the background ([self-setup.md](self-setup.md)). By hand:
+
 ```bash
-pip install piper-tts                     # the Piper engine (MIT), ~25 MB incl. onnxruntime
+.venv/bin/python -m pip install piper-tts                     # the Piper engine (MIT), ~25 MB incl. onnxruntime
 python3 -m khordegir voices --install     # downloads en_US-lessac-medium (~63 MB) once, then test-speaks it
 ```
 

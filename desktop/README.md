@@ -23,6 +23,9 @@ bash desktop/install-linux.sh --test   # same, then records a 6-second test take
 ```
 
 Then open **Khordegir Studio** from the app menu, or run `khordegir-studio` (optionally with a project folder).
+The installer runs `python3 -m khordegir setup` (`.venv`, Python packages, Chromium for Finish, offline dictionary +
+voice), and the Studio server repeats the check on every start and installs anything missing in the background
+(see `khordegir-studio/docs/self-setup.md`).
 
 Needs: Node.js 20+, Python 3.10+, `ffmpeg` (Ubuntu/Debian's build includes NVENC), `pactl` (`pulseaudio-utils`,
 present on PipeWire desktops), NVIDIA driver for GPU encoding.

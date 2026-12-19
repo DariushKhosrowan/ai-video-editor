@@ -16,6 +16,7 @@ import subprocess
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+from .browser import launch_chromium
 from .outputs import export_obs_bundle
 from .project import PKG_DIR, load_project, resolve_format_size
 from .srt import build_ffmpeg_srt_filter, load_srt_file
@@ -396,7 +397,7 @@ def render_project(
     shard_tuple = parse_shard_spec(shard)
 
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(headless=True)
+        browser = launch_chromium(pw)
         try:
             for job in jobs:
                 w, h = job["width"], job["height"]

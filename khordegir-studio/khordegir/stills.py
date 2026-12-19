@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence
 
+from .browser import launch_chromium
 from .project import PKG_DIR, load_project, resolve_format_size
 from .render import _prepare_stage_slide
 
@@ -82,7 +83,7 @@ def render_stills(
     report: List[Dict[str, Any]] = []
     files: List[Path] = []
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(headless=True)
+        browser = launch_chromium(pw)
         try:
             for idx, slide in enumerate(proj["slides"], start=1):
                 if allowed is not None and idx not in allowed:
@@ -209,7 +210,7 @@ def measure_fit(project_dir: str | Path, presenter: Optional[str] = None) -> Pat
     stage_uri = (PKG_DIR / "stage" / "stage.html").as_uri()
     report: List[Dict[str, Any]] = []
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(headless=True)
+        browser = launch_chromium(pw)
         try:
             for idx, slide in enumerate(proj["slides"], start=1):
                 fmt = slide.get("format") or proj.get("format") or "16:9"

@@ -122,17 +122,36 @@ Sync = Server-Sent Events from a tiny stdlib server (`khordegir/live.py`), with 
 pages of the same browser. Narration comes from `video.yaml` (same `say` as `steps.json`); the static `prompter.html`
 from `build` still works. Port in use? `--port 9000`.
 
+### راه‌اندازی خودکار — فقط اجرا کنید · It sets itself up
+```bash
+cd ~/Projects/ai-video-editor && git pull
+cd khordegir-studio && python3 -m khordegir live
+```
+همین. خرده‌گیر خودش (۱) به محیط پایتون `<repo>/.venv` می‌رود (و اگر نبود با `--system-site-packages` می‌سازدش —
+پایتون سیستمی اوبونتو «externally managed» است و `pip install` در آن کار نمی‌کند)، (۲) در پس‌زمینه بسته‌های
+`wn`، `piper-tts`، `playwright` و `PyYAML`، Chromium برای «Finish → MP4»، فرهنگ لغت آفلاین و صدای آفلاین را نصب می‌کند
+و در گوشهٔ استودیو نشان می‌دهد («Setting up offline English dictionary… 40%» و سپس «Ready»). تا آماده شود، فرهنگ لغت و
+🔊 Read «Installing…» می‌گویند و بعد **بدون راه‌اندازی دوباره** کار می‌کنند. اگر استودیو از قبل روی همان پورت باز باشد همان
+را باز می‌کند؛ اگر برنامهٔ دیگری پورت را گرفته باشد، پورت آزاد بعدی را برمی‌دارد. اگر Chromium مخصوص Playwright نباشد،
+Finish خودش یک‌بار نصبش می‌کند (در لاگ همان کار دیده می‌شود) و اگر دانلود نشد از Chromium/Chrome نصب‌شده استفاده می‌کند.
+
+- همه‌چیز را یک‌جا و با فهرست ✓/✗: `python3 -m khordegir setup` · فقط گزارش: `python3 -m khordegir setup --check`
+- خاموش کردن: `KHORDEGIR_NO_VENV=1` (بدون .venv)، `khordegir live --no-setup` (بدون نصب پس‌زمینه)
+- اینترنت کند/مسدود: هر مورد چند بار دوباره تلاش می‌کند؛ راه دستی هر مورد در `setup --check` چاپ می‌شود و در
+  [`docs/self-setup.md`](docs/self-setup.md) آمده است (آینه‌ی PyPI با `PIP_INDEX_URL`، Chromium با `PLAYWRIGHT_DOWNLOAD_HOST`
+  یا کپی `~/.cache/ms-playwright`، صدا با `voices --from <پوشه>`).
+
 ### خوانندهٔ آفلاین انگلیسی (🔊 Read بدون اینترنت)
 وقتی صداهای آنلاین مرورگر کار نمی‌کنند (`synthesis-failed`)، گزینهٔ **Offline — Studio voice (English)** را خود
-خرده‌گیر می‌خواند. یک‌بار نصب: `pip install piper-tts` و سپس `python3 -m khordegir voices --install` (۶۳ مگابایت)،
-بعد `khordegir live` را دوباره اجرا و صفحه را با Ctrl+Shift+R تازه کنید. اگر Hugging Face در دسترس نیست:
+خرده‌گیر می‌خواند. خودکار نصب می‌شود (بالا را ببینید)؛ راه دستی: `.venv/bin/pip install piper-tts` و سپس
+`python3 -m khordegir voices --install` (۶۳ مگابایت). اگر Hugging Face در دسترس نیست:
 [`docs/offline-reader.md`](docs/offline-reader.md).
 
 ### فرهنگ لغت انگلیسی آفلاین روی پرامپتر
 روی هر کلمهٔ پرامپتر بزنید: فقط انگلیسی — شکل پایهٔ کلمه، تلفظ (IPA و 🔊)، و برای هر نقش دستوری: تعریف‌ها، مثال،
 مترادف‌ها (Synonyms) و متضادها (Antonyms)؛ با زدن هر مترادف/متضاد همان کلمه باز می‌شود. 📍 تعریف دلخواه را برای آن کلمه
 سنجاق می‌کند و ★ در «My words» ذخیره می‌کند (خروجی CSV). هنگام ضبط هیچ‌چیز نشان داده نمی‌شود.
-نصب یک‌باره (فقط انگلیسی، ~۱۶٫۵ مگابایت دانلود): `pip install wn` و سپس `python3 -m khordegir dictionary --install`.
+خودکار نصب می‌شود (~۱۶٫۵ مگابایت)؛ راه دستی: `python3 -m khordegir setup` یا `python3 -m khordegir dictionary --install`.
 فارسی به‌طور پیش‌فرض خاموش است؛ برای معنی فارسی، ترجمهٔ جمله و خط فارسی زیر پرامپتر:
 `python3 -m khordegir dictionary --install --with-persian` و Preferences → Prompter → «Show Persian translations» —
 [`docs/dictionary.md`](docs/dictionary.md).

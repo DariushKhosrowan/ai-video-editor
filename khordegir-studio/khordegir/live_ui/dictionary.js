@@ -91,6 +91,11 @@
   }
   function renderWord(d, word) {
     const p = popup();
+    if (d && d.installing) { // the Studio is still setting the dictionary up in the background (autosetup.py)
+      p.innerHTML = head(word, "") + `<div class="dp-wait dp-installing">⏳ ${esc(d.hint || "Installing the offline dictionary…")}</div>`;
+      if (window.khordegirSetupPoll) window.khordegirSetupPoll();
+      return;
+    }
     if (!d || d.ok === false && !(d.senses && d.senses.length)) {
       p.innerHTML = head(word, "") + `<div class="dp-err">${esc((d && (d.hint || d.error)) || "not found")}</div>`;
       return;
@@ -118,6 +123,15 @@
       + `<button type="button" class="dp-more" data-do="more">more…</button></div>`
       + `<div class="dp-src dp-x">${esc((d.sources || []).filter((x) => showFa() || !/Persian|Argos|Wiktionary \(CC/.test(x)).join(" · "))}</div>`;
   }
+  // background setup finished an item: forget "not installed" answers; an open "Installing…" popup refreshes itself
+  if (window.addEventListener) window.addEventListener("khordegir:setup-ready", (ev) => {
+    const got = (ev.detail && ev.detail.items) || [];
+    if (got.includes("voice")) ttsOk = null;
+    if (got.includes("dictionary")) {
+      cache.clear();
+      if (cur && cur.kind === "word" && cur.data && cur.data.installing) showWord(cur.word, cur.rect, cur.context, cur.back);
+    }
+  });
   async function showWord(word, rect, context, back) {
     if (!enabled() || !word) return;
     cur = { kind: "word", word, context, data: null, rect, back: back || "", backContext: back && cur ? cur.context : "" };

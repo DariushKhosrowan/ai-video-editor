@@ -18,6 +18,7 @@ import subprocess
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from .browser import launch_chromium
 from .project import PKG_DIR, load_project
 from .gpu import encoder_args
 from .render import _prepare_stage_slide
@@ -52,7 +53,7 @@ _LOAD = "async ([s, th]) => { const i = await Stage.load(s, { theme: th, format:
 
 
 def _open(pw):
-    browser = pw.chromium.launch(headless=True)
+    browser = launch_chromium(pw)
     page = browser.new_page(viewport={"width": 1920, "height": 1080})
     page.add_init_script("window.__KHORDEGIR_CAPTURE__ = true")  # headless capture: pure function of t (no-stall watchdog off)
     page.goto((PKG_DIR / "stage" / "stage.html").as_uri() + "?format=16:9", wait_until="load")

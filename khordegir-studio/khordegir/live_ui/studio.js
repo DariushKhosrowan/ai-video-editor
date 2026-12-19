@@ -890,6 +890,8 @@
   // browsers whose only voices are online ones that fail ("synthesis-failed") when their servers can't be reached.
   const OFFLINE = "__offline__";
   const tts = { status: null, sticky: false, cache: new Map(), audio: null, tick: 0 };
+  // the background setup installed the offline voice: ask the server again (Read uses Piper without a restart)
+  if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("khordegir:setup-ready", (ev) => { if (((ev.detail && ev.detail.items) || []).includes("voice")) { tts.status = null; tts.cache.clear(); } });
   function ttsStatus() {
     if (!tts.status && typeof fetch === "function") tts.status = fetch("/live/tts/status", { cache: "no-store" }).then((r) => r.json()).catch(() => ({ ok: false, engine: null }));
     return tts.status || Promise.resolve({ ok: false, engine: null });
@@ -900,7 +902,7 @@
     const url = ttsUrl(text, rate);
     if (!tts.cache.has(url)) {
       const p = fetch(url).then(async (res) => {
-        if (!res.ok) { let j = {}; try { j = await res.json(); } catch (_) {} const e = new Error(j.error || `offline voice HTTP ${res.status}`); e.hint = j.hint || ""; throw e; }
+        if (!res.ok) { let j = {}; try { j = await res.json(); } catch (_) {} const e = new Error(j.installing ? (j.hint || "Installing the offline voice…") : (j.error || `offline voice HTTP ${res.status}`)); e.hint = j.installing ? "" : (j.hint || ""); e.installing = !!j.installing; if (j.installing) { tts.status = null; if (window.khordegirSetupPoll) window.khordegirSetupPoll(); } throw e; }
         return URL.createObjectURL(await res.blob());
       });
       p.catch(() => tts.cache.delete(url));

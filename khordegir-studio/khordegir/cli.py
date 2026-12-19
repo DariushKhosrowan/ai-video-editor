@@ -173,10 +173,18 @@ def build_parser() -> argparse.ArgumentParser:
     p_live.add_argument("--host", default="0.0.0.0", help="Bind address (default 0.0.0.0 so a phone on the same Wi-Fi can open the prompter)")
     p_live.add_argument("--port", type=int, default=8765, help="Port (default 8765)")
     p_live.add_argument("--open", action="store_true", help="Open the Studio in its own window on the high-performance (NVIDIA) GPU")
+    p_live.add_argument("--no-setup", dest="auto_setup", action="store_false", help="Do not install missing parts in the background on start")
+    p_live.add_argument("--strict-port", action="store_true", help="Fail instead of picking the next free port when --port is taken")
     p_stu = sub.add_parser("studio", help="Start the live server AND open the Studio in its own window on the NVIDIA GPU (same as live --open)")
     p_stu.add_argument("project", nargs="?", default=None, help="Project directory containing video.yaml (default: the project you had open last)")
     p_stu.add_argument("--host", default="0.0.0.0", help="Bind address (default 0.0.0.0)")
     p_stu.add_argument("--port", type=int, default=8765, help="Port (default 8765)")
+    p_stu.add_argument("--no-setup", dest="auto_setup", action="store_false", help="Do not install missing parts in the background on start")
+    p_stu.add_argument("--strict-port", action="store_true", help="Fail instead of picking the next free port when --port is taken")
+    p_set = sub.add_parser("setup", help="Set everything up (idempotent): .venv, Python packages, Chromium for Finish, offline dictionary + voice; --check only reports")
+    p_set.add_argument("--check", action="store_true", help="Only show the ✓/✗ checklist with a fix per item")
+    p_set.add_argument("--no-voice", dest="voice", action="store_false", help="Skip the offline read-aloud voice (63 MB)")
+    p_set.add_argument("--no-browser", dest="browser", action="store_false", help="Skip Chromium for Playwright (Finish → MP4)")
     p_voi = sub.add_parser("voices", help="Offline read-aloud voice for the Studio's 🔊 Read: show status; --install downloads (or --from copies) the Piper English voice and test-speaks it")
     p_voi.add_argument("--install", action="store_true", help="Download en_US-lessac-medium (~63 MB) into ~/.cache/khordegir/piper once, then verify it")
     p_voi.add_argument("--from", dest="source", default=None, help="Copy the model from a folder or .onnx file instead of downloading (when Hugging Face is blocked)")
@@ -658,6 +666,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         return _voices_cmd(args)
     if args.command == "dictionary":
         return _dictionary_cmd(args)
+    if args.command == "setup":
+        from .autosetup import setup_cmd
+        return setup_cmd(check_only=args.check, voice=args.voice, browsers=args.browser)
     if args.command in ("live", "studio"):
         from .live import serve
         project = args.project
@@ -669,8 +680,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                 return 2
             project = str(last)
             print(f"Reopening your last project: {project}")
-        serve(project, host=args.host, port=args.port, open_app=args.command == "studio" or bool(getattr(args, "open", False)))
-        return 0
+        return serve(project, host=args.host, port=args.port, open_app=args.command == "studio" or bool(getattr(args, "open", False)),
+                     auto_setup=getattr(args, "auto_setup", True), strict_port=getattr(args, "strict_port", False)) or 0
     if args.command == "gpu":
         from . import gpu
         print(json.dumps(gpu.status(), indent=2))

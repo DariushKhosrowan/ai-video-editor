@@ -7,8 +7,10 @@ after the one-time setup. Persian is optional and off (see the end).
 
 ## Setup (once)
 
+Automatic: `python3 -m khordegir live` installs it in the background ([self-setup.md](self-setup.md)). By hand:
+
 ```bash
-pip install wn
+.venv/bin/python -m pip install wn          # or: python3 -m khordegir setup
 python3 -m khordegir dictionary --install     # English only (default): ~16.5 MB download → ~133 MB on disk
 ```
 

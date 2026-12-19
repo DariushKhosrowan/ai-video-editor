@@ -81,16 +81,24 @@ def status() -> Dict[str, Any]:
     engine = "piper" if pi and mr else ("espeak-ng" if es else None)
     hint = ""
     if not engine:
-        hint = ("pip install piper-tts, then: python3 -m khordegir voices --install" if not pi
+        hint = ("python3 -m khordegir setup  (or by hand: .venv/bin/pip install piper-tts, then python3 -m khordegir voices --install)" if not pi
                 else "python3 -m khordegir voices --install (downloads the 63 MB English voice once)")
     elif engine != "piper":
-        hint = "espeak-ng is robotic — for the natural voice: pip install piper-tts && python3 -m khordegir voices --install"
+        hint = "espeak-ng is robotic — for the natural voice: python3 -m khordegir setup"
     return {"ok": bool(engine) or pi, "engine": engine or ("piper" if pi else None), "voice": VOICE if engine != "espeak-ng" else "espeak-ng en-us",
             "piper": pi, "model": str(model_path()), "model_ready": mr, "espeak": es, "can_download": pi and not mr, "hint": hint}
 
 
 # ------------------------------------------------------------------ model install
-def install(source: Optional[str] = None, base_url: Optional[str] = None, log=print) -> Path:
+def reset() -> None:
+    """Forget the loaded voice (after an install, so the next Read uses the new model without a restart)."""
+    import importlib
+    importlib.invalidate_caches()
+    with _lock:
+        _voice.clear()
+
+
+def install(source: Optional[str] = None, base_url: Optional[str] = None, log=print, progress=None) -> Path:
     """Put ``en_US-lessac-medium.onnx`` (+ ``.onnx.json``) in the model folder: copied from ``source`` (a folder or the
     .onnx file, for when Hugging Face is blocked) or downloaded from ``base_url`` / ``KHORDEGIR_PIPER_URL`` / HF."""
     dst = model_path()
@@ -110,7 +118,17 @@ def install(source: Optional[str] = None, base_url: Optional[str] = None, log=pr
         tmp = d.with_suffix(d.suffix + ".part")
         log(f"downloading {base}/{name} …")
         with urllib.request.urlopen(f"{base}/{name}?download=true", timeout=60) as r, tmp.open("wb") as fh:
-            shutil.copyfileobj(r, fh, 1 << 20)
+            total, got = int(r.headers.get("Content-Length") or 0), 0
+            while True:
+                b = r.read(1 << 20)
+                if not b:
+                    break
+                fh.write(b); got += len(b)
+                if progress and total and name.endswith(".onnx"):
+                    try:
+                        progress(got / total)
+                    except Exception:
+                        pass
         tmp.replace(d)
     return dst
 

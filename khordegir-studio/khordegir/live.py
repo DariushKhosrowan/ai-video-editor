@@ -570,6 +570,7 @@ class Recorder:
 class LiveApp:
     def __init__(self, project_dir: str | Path, store: Optional[PrefsStore] = None):
         self.jobs = Jobs()
+        self.setup: Any = None  # autosetup.Setup running in the background (serve); None in tests / --no-setup
         self.store = store or PrefsStore()
         self._beat_lock = threading.Lock()
         self._beat_timer: Optional[threading.Timer] = None
@@ -1067,6 +1068,9 @@ class LiveApp:
             def _tts(self, text: str, rate: Any):
                 """Offline read-aloud voice (Piper / espeak-ng) as WAV; a JSON error when no engine can speak."""
                 from . import offline_tts
+                inst = app.setup_busy("voice")
+                if inst and not offline_tts.model_ready():
+                    return self._json({**offline_tts.status(), "ok": False, "installing": True, "error": "installing", "hint": inst}, 503)
                 try:
                     wav, engine = offline_tts.synth(text, float(rate or 1.0))
                 except offline_tts.TTSUnavailable as e:
@@ -1087,6 +1091,10 @@ class LiveApp:
                         return self._json(dict(r, saved=bool(saved), pinned=saved.get("pinned")))
                     return self._json(dic.translate(str(q.get("text") or ""), str(q.get("to") or "fa"), str(q.get("from") or "en")))
                 except dic.NotInstalled as e:
+                    inst = app.setup_busy("dictionary")
+                    if inst:
+                        return self._json({"ok": False, "installing": True, "error": "installing", "hint": inst,
+                                           "install": dic.INSTALL_CMD}, 503)
                     return self._json({"ok": False, "error": "not installed", "hint": str(e), "install": dic.INSTALL_CMD,
                                        "status": dic.status()}, 503)
                 except ValueError as e:
@@ -1123,6 +1131,11 @@ class LiveApp:
                 if p in ("/dict", "/live/dict", "/translate", "/live/translate"):
                     q = {k: v[0] for k, v in parse_qs(url.query).items()}
                     return self._dict("dict" if p.endswith("/dict") else "translate", q)
+                if p == "/live/ping":
+                    return self._json({"ok": True, "app": "khordegir", "title": app.meta.get("title"), "pid": os.getpid()})
+                if p == "/live/setup/status":
+                    return self._json(app.setup.snapshot() if app.setup else {"running": False, "finished": True, "ready": True,
+                                                                               "items": [], "message": "", "percent": 100})
                 if p == "/live/dict/status":
                     from . import dictionary as dic
                     return self._json(dic.status())
@@ -1259,6 +1272,10 @@ class LiveApp:
                 url = urlparse(self.path)
                 n = int(self.headers.get("Content-Length") or 0)
                 qs = dict(x.split("=", 1) for x in url.query.split("&") if "=" in x)
+                if url.path == "/live/setup/start":  # Retry from the Studio's setup banner
+                    self.rfile.read(n)
+                    app.start_setup()
+                    return self._json({"ok": True, **app.setup.snapshot()})
                 if url.path in ("/live/tts", "/tts"):
                     try:
                         body = json.loads(self.rfile.read(n) or b"{}")
@@ -1377,6 +1394,23 @@ class LiveApp:
 
         return H
 
+    def start_setup(self) -> Any:
+        """Check what is missing and install it in a background thread (the Studio shows the progress banner)."""
+        from .autosetup import Setup
+        if self.setup is None or (not self.setup.running):
+            self.setup = Setup(log=lambda m: print(f"  [setup] {m}", flush=True))
+            self.setup.start_background()
+        return self.setup
+
+    def setup_busy(self, key: str) -> str:
+        """"Installing … 40%" while the background setup still works on ``key``, else ""."""
+        s = self.setup
+        if not s or not s.busy(key):
+            return ""
+        it = s.items[key]
+        pct = f" {int(it.progress * 100)}%" if it.state == "installing" else ""
+        return f"Installing the {it.label.split(' (')[0][0].lower() + it.label.split(' (')[0][1:]}…{pct} — it works here as soon as it is ready"
+
     def make_server(self, host: str = "0.0.0.0", port: int = 8765) -> ThreadingHTTPServer:
         srv = ThreadingHTTPServer((host, port), self.handler())
         srv.daemon_threads = True
@@ -1403,9 +1437,49 @@ def open_studio_window(url: str) -> Optional[str]:
     return cmd[0]
 
 
-def serve(project_dir: str | Path, host: str = "0.0.0.0", port: int = 8765, open_app: bool = False) -> None:
+def khordegir_answers(port: int, timeout: float = 1.5) -> bool:
+    """Is a Khordegir live server answering on 127.0.0.1:port? (/live/ping; older servers: /live/tts/status.)"""
+    import urllib.request
+    direct = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # never via an http_proxy (VPN/proxy users)
+    for path, key in (("/live/ping", "app"), ("/live/tts/status", "engine")):
+        try:
+            with direct.open(f"http://127.0.0.1:{port}{path}", timeout=timeout) as r:
+                j = json.loads(r.read(65536) or b"{}")
+            if key in j:
+                return True
+        except Exception:
+            continue
+    return False
+
+
+def bind_server(make, host: str, port: int, strict: bool = False, tries: int = 20):
+    """``(server, None)`` bound on ``port`` or the next free one; ``(None, port)`` when Khordegir already runs there."""
+    import errno
+    last: Optional[OSError] = None
+    for p in range(port, port + (1 if strict else tries)):
+        try:
+            return make(host, p), None
+        except OSError as e:
+            if e.errno not in (errno.EADDRINUSE, getattr(errno, "WSAEADDRINUSE", -1), 10048):
+                raise
+            last = e
+            if khordegir_answers(p):
+                return None, p
+            print(f"  port {p} is used by another program — trying {p + 1}")
+    raise last if last else OSError("no free port")
+
+
+def serve(project_dir: str | Path, host: str = "0.0.0.0", port: int = 8765, open_app: bool = False,
+          auto_setup: bool = True, strict_port: bool = False) -> int:
     app = LiveApp(project_dir)
-    srv = app.make_server(host, port)
+    srv, running = bind_server(app.make_server, host, port, strict_port)
+    if srv is None:
+        url = f"http://127.0.0.1:{running}/studio"
+        print(f"Khordegir Studio is already running: {url}")
+        if open_app:
+            open_studio_window(url)
+            print("  Opened it.")
+        return 0
     port = srv.server_address[1]
     ip = lan_ip()
     print(f"khordegir live · {app.meta['title']} · {app.meta['total']} beats")
@@ -1423,6 +1497,8 @@ def serve(project_dir: str | Path, host: str = "0.0.0.0", port: int = 8765, open
     if open_app:
         exe = open_studio_window(f"http://127.0.0.1:{port}/studio")
         print(f"  Opened the Studio window{' on the high-performance GPU (' + Path(exe).name + ')' if exe else ' in your browser'}")
+    if auto_setup and os.environ.get("KHORDEGIR_NO_AUTOSETUP") != "1":
+        app.start_setup()  # background: venv packages, dictionary, voice, Chromium — the Studio shows a banner
     print("  Ctrl+C to stop.")
     try:
         srv.serve_forever()
@@ -1430,3 +1506,4 @@ def serve(project_dir: str | Path, host: str = "0.0.0.0", port: int = 8765, open
         pass
     finally:
         srv.server_close()
+    return 0

@@ -54,6 +54,11 @@ if [ "$(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns 2>/dev/null |
   fi
 fi
 
+echo -e "${C}2b. Studio setup: .venv, Python packages, Chromium for Finish, offline dictionary + voice${N}"
+# idempotent; re-runs on every Studio start in the background anyway, so a slow or blocked download is not fatal here
+if (cd "$ROOT/khordegir-studio" && python3 -m khordegir setup); then ok "Studio set up ($ROOT/.venv)"
+else warn "some parts are not set up yet — the Studio retries on every start (see the fixes above)"; fi
+
 echo -e "${C}3. Adding Khordegir Studio to your app menu${N}"
 APPS="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 ICONS="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/512x512/apps"

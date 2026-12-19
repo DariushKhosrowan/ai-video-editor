@@ -86,10 +86,8 @@ npm install --no-audit --prefer-offline || npm install
 echo -e "${CYAN}▶ ۳. بررسی ابزارهای اختیاری...${NC}"
 if command -v python3 >/dev/null 2>&1; then
   echo -e "   ✓ پایتون موجود است: $(python3 --version)"
-  if [ -f "khordegir-studio/requirements.txt" ]; then
-    echo "   • نصب پیش‌نیازهای پایتون استودیو..."
-    python3 -m pip install -r khordegir-studio/requirements.txt --quiet || true
-  fi
+  echo "   • راه‌اندازی خودکار استودیو (.venv، بسته‌ها، Chromium، دیکشنری و صدای آفلاین)..."
+  (cd khordegir-studio && python3 -m khordegir setup) || echo "   ! بخشی نصب نشد — استودیو هر بار هنگام اجرا دوباره تلاش می‌کند"
 else
   echo "   • پایتون نصب نیست (محیط وب Node.js کاملاً مستقل و خودکفا است)."
 fi

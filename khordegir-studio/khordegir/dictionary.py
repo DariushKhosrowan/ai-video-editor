@@ -168,13 +168,13 @@ def status() -> Dict[str, Any]:
     st["complete"] = st["english"]
     if not st["complete"]:
         missing = [k for k, v in m.items() if not v and k == "wn"]
-        st["hint"] = (f"pip install {' '.join(missing)} && " if missing else "") + INSTALL_CMD
+        st["hint"] = ("python3 -m khordegir setup  (installs wn into .venv), then " if missing else "") + INSTALL_CMD
     return st
 
 
 def _need(what: str, persian: bool = False) -> NotInstalled:
     m = [k for k, v in _mods().items() if not v and (persian or k == "wn")]
-    pip = f"pip install {' '.join(m)} && " if m else ""
+    pip = ("python3 -m khordegir setup && " if m == ["wn"] else f".venv/bin/python -m pip install {' '.join(m)} && ") if m else ""
     return NotInstalled(f"The offline {what} is not installed — run once: {pip}{INSTALL_CMD}{' --with-persian' if persian else ''}")
 
 
@@ -723,8 +723,34 @@ ENGLISH_PARTS = ("wordnet", "ipa")
 ALL_PARTS = ("wordnet", "ipa", "persian", "translator")
 
 
-def install(log=print, parts=ENGLISH_PARTS) -> Dict[str, Any]:
-    """Download, convert and verify (idempotent). English only by default; ALL_PARTS adds Persian. Sizes in bytes."""
+def _wn_progress(progress):
+    """A wn ProgressHandler class that reports download (0–60 %) and indexing (60–90 %) to ``progress(frac, what)``."""
+    import wn.util  # type: ignore
+
+    class P(wn.util.ProgressHandler):
+        def update(self, n: int = 1, force: bool = False) -> None:
+            super().update(n, force)
+            k = self.kwargs
+            tot = k.get("total") or 0
+            frac = (k.get("count") or 0) / tot if tot else 0.0
+            msg = str(k.get("message") or "")
+            lo, hi = (0.0, 0.6) if "download" in msg.lower() else (0.6, 0.9)
+            try:
+                progress(lo + (hi - lo) * min(1.0, frac), msg)
+            except Exception:
+                pass
+
+        def flash(self, message: str) -> None:
+            pass
+
+        def close(self, *a, **kw) -> None:
+            pass
+    return P
+
+
+def install(log=print, parts=ENGLISH_PARTS, progress=None) -> Dict[str, Any]:
+    """Download, convert and verify (idempotent). English only by default; ALL_PARTS adds Persian. Sizes in bytes.
+    ``progress(frac, what)`` (optional) is called as the English part advances (the Studio's setup banner)."""
     d = data_dir(); d.mkdir(parents=True, exist_ok=True)
     reset()
     sizes: Dict[str, Any] = {}
@@ -734,12 +760,14 @@ def install(log=print, parts=ENGLISH_PARTS) -> Dict[str, Any]:
         wn.config.data_directory = str(d / "wn")
         if not wordnet_ready():
             t0 = time.time()
-            wn.download(WN_LEXICON, progress_handler=None)
+            wn.download(WN_LEXICON, progress_handler=_wn_progress(progress) if progress else None)
             (d / "wn" / "ok").write_text(WN_LEXICON)
             log(f"  ✓ downloaded + indexed in {time.time() - t0:.1f} s")
         sizes["wordnet"] = _du(d / "wn")
     if "ipa" in parts:
         log("Pronunciation (CMU Pronouncing Dictionary, BSD-2-Clause) → IPA")
+        if progress:
+            progress(0.92, "pronunciation")
         src = _fetch("cmudict", log)
         if not ipa_ready():
             (d / "en-ipa.ok").unlink(missing_ok=True)
