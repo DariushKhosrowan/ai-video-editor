@@ -122,6 +122,12 @@ Sync = Server-Sent Events from a tiny stdlib server (`khordegir/live.py`), with 
 pages of the same browser. Narration comes from `video.yaml` (same `say` as `steps.json`); the static `prompter.html`
 from `build` still works. Port in use? `--port 9000`.
 
+### خوانندهٔ آفلاین انگلیسی (🔊 Read بدون اینترنت)
+وقتی صداهای آنلاین مرورگر کار نمی‌کنند (`synthesis-failed`)، گزینهٔ **Offline — Studio voice (English)** را خود
+خرده‌گیر می‌خواند. یک‌بار نصب: `pip install piper-tts` و سپس `python3 -m khordegir voices --install` (۶۳ مگابایت)،
+بعد `khordegir live` را دوباره اجرا و صفحه را با Ctrl+Shift+R تازه کنید. اگر Hugging Face در دسترس نیست:
+[`docs/offline-reader.md`](docs/offline-reader.md).
+
 ## قالب‌ها (۴۶ قالب آماده)
 فهرست کامل با تصویر و فیلدها: [`khordegir/gallery/GALLERY.md`](khordegir/gallery/GALLERY.md) — اسم‌ها:
 - **اصلی و پایه:** `title_card` `big_number` `image_text` `bar_chart` `bullet_list` `line_chart` `compare` `counter_grid` `quote` `section_break` `image_full` `three_cards` `chat` `timeline` `chart` (از فایل JSON) `layers` (طرح لایه‌ای JSON) `cam` `article_zoom` `icon_grid` `quote_photo` `stat_split` `mascot_talk`

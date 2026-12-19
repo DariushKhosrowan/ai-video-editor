@@ -346,7 +346,7 @@
   {
    "id": "read_aloud",
    "before": "(new)",
-   "after": "🔊 Read (S) / Record → Read aloud: the computer reads each slide's script (Web Speech, the system's voices) and advances the stage + prompter when it finishes, like a real presentation — the spoken word is highlighted so the pronunciation can be learned before recording. Shift+S repeats this slide; → / ← jump and read from there; S, Esc or Record stops it. Preferences → Prompter → Read aloud: voice (best English/Persian voice by default, by the project's direction), speed 0.5–1.3, pause between slides, stop after each slide, Test. Never runs while recording.",
+   "after": "🔊 Read (S) / Record → Read aloud: the computer reads each slide's script (Web Speech, the system's voices) and advances the stage + prompter when it finishes, like a real presentation — the spoken word is highlighted so the pronunciation can be learned before recording. Shift+S repeats this slide; → / ← jump and read from there; S, Esc or Record stops it. Preferences → Prompter → Read aloud: voice (best English/Persian voice by default, by the project's direction), speed 0.5–1.3, pause between slides, stop after each slide, Test. Never runs while recording. Offline — Studio voice (English): spoken by khordegir live (Piper, or espeak-ng) via /live/tts, used automatically when the browser has no English voice or one fails with synthesis-failed (setup: pip install piper-tts; python3 -m khordegir voices --install).",
    "selector": "[data-feature='controls.read_aloud'],[data-feature='record.read_aloud'],[data-feature='record.read_once'],[data-feature='record.read_prefs'],[data-feature='prompter.read_aloud'],#bReadAloud,#pReadVoice,#pReadRate,#pReadGap,#pReadStop,#bReadTest"
   }
  ]

@@ -178,7 +178,7 @@
     <label>Pause between slides (seconds) <input type="number" id="pReadGap" min="0" max="5" step="0.1"></label>
     <label class="check"><input type="checkbox" id="pReadStop"> Stop after each slide (press S or → to go on)</label>
     <p><button type="button" id="bReadTest">▶ Test voice</button></p>
-    <p class="hint">The computer's own voices (Edge's "Natural"/"Online" voices sound most human). The spoken word is highlighted on the prompter; nothing is recorded while it reads.</p>
+    <p class="hint">"Offline — Studio voice (English)" is spoken by Khordegir itself, no internet needed (one-time setup: <code>pip install piper-tts</code> then <code>python3 -m khordegir voices --install</code>). The browser's own voices (Edge's "Natural"/"Online") need their servers; when one fails, reading carries on with the offline voice. The spoken word is highlighted on the prompter; nothing is recorded while it reads.</p>
     </fieldset>
   </section>
   <section data-pane="look" hidden>

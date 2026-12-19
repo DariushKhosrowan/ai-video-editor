@@ -43,7 +43,7 @@ from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Dict, List, Optional
-from urllib.parse import quote, unquote, urlparse
+from urllib.parse import parse_qs, quote, unquote, urlparse
 
 from . import finish as finish_mod, music as music_lib, provenance as prov, voice_enhance, voice_file, watermark
 from .prefs_store import PrefsStore, atomic_write_json
@@ -1064,6 +1064,19 @@ class LiveApp:
                 except (BrokenPipeError, ConnectionResetError):
                     pass
 
+            def _tts(self, text: str, rate: Any):
+                """Offline read-aloud voice (Piper / espeak-ng) as WAV; a JSON error when no engine can speak."""
+                from . import offline_tts
+                try:
+                    wav, engine = offline_tts.synth(text, float(rate or 1.0))
+                except offline_tts.TTSUnavailable as e:
+                    return self._json({**offline_tts.status(), "ok": False, "error": "no offline voice installed", "hint": str(e)}, 503)
+                except ValueError as e:
+                    return self._json({"ok": False, "error": str(e)}, 400)
+                except Exception as e:  # engine crash: the Studio falls back to the browser's voices
+                    return self._json({"ok": False, "error": f"offline voice failed: {e}"}, 500)
+                return self._send(200, wav, "audio/wav", {"X-TTS-Engine": engine})
+
             def do_OPTIONS(self):
                 self._send(204, b"", "text/plain", {"Access-Control-Allow-Methods": "GET, POST",
                                                     "Access-Control-Allow-Headers": "Content-Type"})
@@ -1083,6 +1096,12 @@ class LiveApp:
                     body = json.dumps(app.store.export_doc(), ensure_ascii=False, indent=1).encode("utf-8")
                     return self._send(200, body, "application/json; charset=utf-8",
                                       {"Content-Disposition": 'attachment; filename="khordegir-studio-settings.json"'})
+                if p in ("/live/tts", "/tts"):
+                    q = parse_qs(url.query)
+                    return self._tts((q.get("text") or [""])[0], (q.get("rate") or ["1"])[0])
+                if p == "/live/tts/status":
+                    from . import offline_tts
+                    return self._json(offline_tts.status())
                 if p == "/live/state":
                     # the live beat state ({beat,total,blank,seq,…,project}: passive stage pages read it once — the
                     # desktop app's off-screen recording stage among them) + the last state for session restore
@@ -1208,6 +1227,12 @@ class LiveApp:
                 url = urlparse(self.path)
                 n = int(self.headers.get("Content-Length") or 0)
                 qs = dict(x.split("=", 1) for x in url.query.split("&") if "=" in x)
+                if url.path in ("/live/tts", "/tts"):
+                    try:
+                        body = json.loads(self.rfile.read(n) or b"{}")
+                    except ValueError:
+                        return self._json({"ok": False, "error": "bad JSON"}, 400)
+                    return self._tts(str(body.get("text") or ""), body.get("rate") or 1)
                 if url.path == "/live/logo":
                     try:
                         return self._json({"ok": True, **app.save_logo(unquote(qs.get("name", "")), self.rfile.read(n) if n else b"")})

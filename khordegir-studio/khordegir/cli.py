@@ -177,6 +177,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_stu.add_argument("project", nargs="?", default=None, help="Project directory containing video.yaml (default: the project you had open last)")
     p_stu.add_argument("--host", default="0.0.0.0", help="Bind address (default 0.0.0.0)")
     p_stu.add_argument("--port", type=int, default=8765, help="Port (default 8765)")
+    p_voi = sub.add_parser("voices", help="Offline read-aloud voice for the Studio's 🔊 Read: show status; --install downloads (or --from copies) the Piper English voice and test-speaks it")
+    p_voi.add_argument("--install", action="store_true", help="Download en_US-lessac-medium (~63 MB) into ~/.cache/khordegir/piper once, then verify it")
+    p_voi.add_argument("--from", dest="source", default=None, help="Copy the model from a folder or .onnx file instead of downloading (when Hugging Face is blocked)")
+    p_voi.add_argument("--url", default=None, help="Download from this mirror base URL instead of Hugging Face")
+    p_voi.add_argument("--say", default=None, help="Speak this text into a WAV file (voices-test.wav) to hear the voice")
     p_gpu = sub.add_parser("gpu", help="Show the NVIDIA GPU, NVENC and power state; --prefer-nvidia makes Chrome/Edge use the NVIDIA GPU (Windows)")
     p_gpu.add_argument("--prefer-nvidia", action="store_true", help="Windows: set Chrome and Edge to 'High performance' in Settings → Display → Graphics")
     p_fin = sub.add_parser("finish", help="Studio recording (.webm from /studio Record) -> MP4; --rerender re-renders the slides crisp on the take's beat timings + your recorded audio")
@@ -355,6 +360,42 @@ def _enhance_voice(args: argparse.Namespace) -> int:
         print("  note:", rep["fallback"])
     if args.json:
         print(json.dumps(rep, ensure_ascii=False))
+    return 0
+
+
+def _voices_cmd(args) -> int:
+    from . import offline_tts as tts
+    if args.install or args.source:
+        if not tts.piper_installed():
+            print("✗ Piper is not installed: pip install piper-tts   (then run this again)")
+            return 1
+        if args.source or not tts.model_ready():
+            try:
+                tts.install(args.source, args.url)
+            except Exception as e:
+                print(f"✗ Could not get the voice model: {e}")
+                print(f"  Download {tts.VOICE}.onnx and {tts.VOICE}.onnx.json from {tts.HF_BASE}/ on another network,")
+                print(f"  then: python3 -m khordegir voices --from <folder>   (or copy both into {tts.model_dir()})")
+                return 1
+        m = tts.model_path()
+        print(f"✓ Model {m} ({m.stat().st_size / 1e6:.0f} MB)")
+    st = tts.status()
+    print(f"Piper: {'installed' if st['piper'] else 'not installed'} · model: {'ready' if st['model_ready'] else 'missing'} ({st['model']})"
+          f" · espeak-ng: {st['espeak'] or 'not found'}")
+    if not st["engine"] or (st["engine"] == "piper" and not st["model_ready"]):
+        print(f"✗ No offline voice yet — {st['hint']}")
+        return 1
+    try:
+        v = tts.verify(args.say or "This is how your slides will sound.")
+    except Exception as e:
+        print(f"✗ Test synthesis failed: {e}")
+        return 1
+    print(f"✓ Offline voice works ({v['engine']}): {v['audio_seconds']} s of speech in {v['seconds']} s")
+    if args.say:
+        wav, _ = tts.synth(args.say, 1.0, use_cache=False)
+        Path("voices-test.wav").write_bytes(wav)
+        print("✓ Wrote voices-test.wav")
+    print("Restart `khordegir live` and hard-reload the Studio (Ctrl+Shift+R): Preferences → Prompter → Voice → Offline — Studio voice (English)")
     return 0
 
 
@@ -551,6 +592,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         return _enhance_voice(args)
     if args.command == "music":
         return _music_cmd(args)
+    if args.command == "voices":
+        return _voices_cmd(args)
     if args.command in ("live", "studio"):
         from .live import serve
         project = args.project

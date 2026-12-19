@@ -12,3 +12,6 @@ nara-wpe>=0.0.11
 # Optional extra backends (uncomment, or use install-voice.sh --isolator):
 # inworld-voice-isolation>=1.0      # Inworld Voice Isolator v1 (Apache-2.0); [fast] adds the CUDA Mamba kernels
 # (DeepFilterNet3 was removed in v2: no Python 3.12 wheels, breaks on torchaudio >= 2.6)
+# Offline English read-aloud voice for the Studio's 🔊 Read (MIT; voice model downloaded once by
+# `python3 -m khordegir voices --install`, see docs/offline-reader.md). Independent of the models above:
+# pip install piper-tts

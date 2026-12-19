@@ -883,10 +883,47 @@
   }
   const failedVoices = new Set();
   const allVoices = () => (window.speechSynthesis ? window.speechSynthesis.getVoices() : []);
+  // Offline — Studio voice: English spoken by the live server itself (Piper, or espeak-ng; see offline_tts.py), for
+  // browsers whose only voices are online ones that fail ("synthesis-failed") when their servers can't be reached.
+  const OFFLINE = "__offline__";
+  const tts = { status: null, sticky: false, cache: new Map(), audio: null, tick: 0 };
+  function ttsStatus() {
+    if (!tts.status && typeof fetch === "function") tts.status = fetch("/live/tts/status", { cache: "no-store" }).then((r) => r.json()).catch(() => ({ ok: false, engine: null }));
+    return tts.status || Promise.resolve({ ok: false, engine: null });
+  }
+  const ttsRate = (r) => Math.max(0.5, Math.min(1.3, +r || 0.9));
+  const ttsUrl = (text, rate) => `/live/tts?rate=${ttsRate(rate).toFixed(2)}&text=${encodeURIComponent(String(text || "").trim())}`;
+  function ttsFetch(text, rate) { // a blob: URL of the WAV, memoised so the next chunk can be prefetched while one plays
+    const url = ttsUrl(text, rate);
+    if (!tts.cache.has(url)) {
+      const p = fetch(url).then(async (res) => {
+        if (!res.ok) { let j = {}; try { j = await res.json(); } catch (_) {} const e = new Error(j.error || `offline voice HTTP ${res.status}`); e.hint = j.hint || ""; throw e; }
+        return URL.createObjectURL(await res.blob());
+      });
+      p.catch(() => tts.cache.delete(url));
+      if (tts.cache.size > 60) { const k = tts.cache.keys().next().value; tts.cache.get(k).then((u) => setTimeout(() => URL.revokeObjectURL(u), 30000), () => {}); tts.cache.delete(k); }
+      tts.cache.set(url, p);
+    }
+    return tts.cache.get(url);
+  }
+  function ttsHalt() { clearInterval(tts.tick); tts.tick = 0; if (tts.audio) { tts.audio.onended = tts.audio.onerror = null; try { tts.audio.pause(); } catch (_) {} } }
+  // which word is being spoken, from the playhead: words weighted by their length (+1 for the gap after each)
+  function ttsWordAt(words, frac) {
+    const w = words.map((x) => x.replace(/[^\p{L}\p{N}]/gu, "").length + 1), tot = w.reduce((a, b) => a + b, 0) || 1;
+    let acc = 0; for (let k = 0; k < w.length; k += 1) { acc += w[k]; if (frac * tot < acc) return k; }
+    return Math.max(0, w.length - 1);
+  }
+  function wantOffline(name) { // the offline voice is English only
+    if (meta.dir === "rtl") return false;
+    const want = name != null ? name : prefs.readVoice;
+    if (want === OFFLINE || (tts.sticky && (!want || failedVoices.has(want)))) return true; // sticky: a browser voice already failed this session
+    const vs = allVoices().filter((v) => !failedVoices.has(v.name));
+    return !vs.some((v) => /^en/i.test(v.lang)); // no (working) English browser voice: read offline
+  }
   function pickVoice(name) {
     const vs = allVoices(); if (!vs.length) return null;
     const want = name != null ? name : prefs.readVoice;
-    if (want && !failedVoices.has(want)) { const v = vs.find((x) => x.name === want); if (v) return v; }
+    if (want && want !== OFFLINE && !failedVoices.has(want)) { const v = vs.find((x) => x.name === want); if (v) return v; }
     const lang = meta.dir === "rtl" ? /^fa/i : /^en/i;
     // On-device voices first: online ones (Google, "Online (Natural)") need their servers and fail with
     // "synthesis-failed" when those are blocked or slow; a voice that failed this session is skipped.
@@ -894,14 +931,20 @@
     return vs.filter((v) => lang.test(v.lang)).sort((a, b) => score(b) - score(a))[0] || vs.find((v) => v.default) || vs[0];
   }
   function fillReadVoices() {
-    const sel = $("pReadVoice"), vs = allVoices(), auto = pickVoice("");
-    sel.innerHTML = `<option value="">Best for this project${auto ? ` (${esc(auto.name)})` : ""}</option>` + vs
-      .slice().sort((a, b) => a.lang.localeCompare(b.lang) || a.name.localeCompare(b.name))
-      .map((v) => `<option value="${esc(v.name).replace(/"/g, "&quot;")}">${esc(v.name)} — ${esc(v.lang)}</option>`).join("");
-    sel.value = vs.some((v) => v.name === prefs.readVoice) ? prefs.readVoice : "";
+    const sel = $("pReadVoice"), vs = allVoices(), auto = wantOffline("") ? null : pickVoice("");
+    const offLabel = (st) => "Offline — Studio voice (English)" + (!st ? "" : st.engine === "piper" && st.model_ready ? "" : st.engine === "espeak-ng" ? " · espeak-ng" : st.piper ? " · downloads once (63 MB)" : " · not installed: python3 -m khordegir voices --install");
+    const draw = (st) => {
+      const keep = sel.value || prefs.readVoice;
+      sel.innerHTML = `<option value="${OFFLINE}">${esc(offLabel(st))}</option><option value="">Best for this project (${auto ? esc(auto.name) : "Offline — Studio voice"})</option>` + vs
+        .slice().sort((a, b) => a.lang.localeCompare(b.lang) || a.name.localeCompare(b.name))
+        .map((v) => `<option value="${esc(v.name).replace(/"/g, "&quot;")}">${esc(v.name)} — ${esc(v.lang)}</option>`).join("");
+      sel.value = keep === OFFLINE || vs.some((v) => v.name === keep) ? keep : "";
+    };
+    draw(null); ttsStatus().then(draw);
   }
   function readStart(once) {
-    if (!window.speechSynthesis || typeof SpeechSynthesisUtterance !== "function") { setStatus("This browser can't read aloud — open the Studio in Chrome or Edge", true); return; }
+    const synthOk = !!window.speechSynthesis && typeof SpeechSynthesisUtterance === "function";
+    if (!synthOk && meta.dir === "rtl") { setStatus("This browser can't read aloud — open the Studio in Chrome or Edge", true); return; }
     if (rec || window.studio.countingDown) { setStatus("Stop the recording first — the computer's voice would be recorded", true); return; }
     if (!state) return;
     readStop();
@@ -914,6 +957,7 @@
     if (!reader) return;
     clearTimeout(reader.timer); reader.token = null; reader = null;
     if (window.speechSynthesis) window.speechSynthesis.cancel();
+    ttsHalt();
     document.body.classList.remove("reading"); $("bReadAloud").classList.remove("on"); $("bReadAloud").textContent = "🔊 Read";
     const b = state && beats[state.beat - 1]; if (b) $("now").innerHTML = fmtSay(b.say);
     if (msg) setStatus(msg);
@@ -922,11 +966,13 @@
     const r = reader; if (!r || !state) return;
     const n = state.beat, b = beats[n - 1]; if (!b) { readStop(); return; }
     r.beat = n; clearTimeout(r.timer);
-    const synth = window.speechSynthesis; synth.cancel();
+    const synth = window.speechSynthesis; if (synth) synth.cancel();
+    ttsHalt();
     const chunks = readChunks(b.say), token = r.token = {};
     $("now").innerHTML = chunks.html || fmtSay(b.say); $("read").scrollTop = 0;
     const spans = [...$("now").querySelectorAll(".rw")];
-    let voice = pickVoice();
+    let offline = wantOffline() || !synth || typeof SpeechSynthesisUtterance !== "function";
+    let voice = offline ? null : pickVoice();
     const lit = (c, k) => {
       const el = $("now").querySelector(`.rw[data-c="${c}"][data-i="${k}"]`), at = spans.indexOf(el);
       spans.forEach((sp, j) => { sp.classList.toggle("spk", j === at); sp.classList.toggle("done", j < at); });
@@ -939,27 +985,54 @@
       if (n >= state.total) { readStop("Read to the end — R records when you're ready"); return; }
       r.timer = setTimeout(() => { if (reader === r && r.token === token && live) live.go("next"); }, Math.max(0, +prefs.readGap || 0) * 1000);
     };
+    const afterChunk = () => { if (r.token !== token) return; const nx = chunks.slice(ci).find((x) => x.text.trim()); r.timer = setTimeout(speakNext, nx ? nx.gap : 0); };
+    const speakOffline = (c, ch) => {
+      const rate = ttsRate(prefs.readRate);
+      // prefetch what comes next: the next chunk of this slide, or the first line of the next slide
+      const nx = chunks.slice(ci).find((x) => x.text.trim()) || (beats[n] && readChunks(beats[n].say).find((x) => x.text.trim()));
+      ttsFetch(ch.text, rate).then((src) => {
+        if (r.token !== token) return;
+        if (nx) ttsFetch(nx.text, rate).catch(() => {});
+        const a = tts.audio || (tts.audio = new Audio());
+        a.onended = () => { clearInterval(tts.tick); tts.tick = 0; lit(c, ch.spans.length - 1); afterChunk(); };
+        a.onerror = () => { if (r.token === token) offlineFailed(c, new Error("the offline voice's audio could not be played")); };
+        a.src = src; a.playbackRate = 1; lit(c, 0);
+        const words = ch.text.trim().split(/\s+/);
+        clearInterval(tts.tick);
+        tts.tick = setInterval(() => { if (r.token !== token) { clearInterval(tts.tick); return; } if (a.duration > 0) lit(c, ttsWordAt(words, a.currentTime / a.duration)); }, 60);
+        const pl = a.play(); if (pl && pl.catch) pl.catch((e) => { if (r.token === token) offlineFailed(c, e); });
+      }, (e) => { if (r.token === token) offlineFailed(c, e); });
+    };
+    const offlineFailed = (c, e) => { // the offline voice can't speak: back to a browser voice if one is left, else say how to install it
+      clearInterval(tts.tick); tts.sticky = false;
+      const nv = synth && typeof SpeechSynthesisUtterance === "function" ? pickVoice() : null;
+      if (nv && !failedVoices.has(nv.name) && prefs.readVoice !== OFFLINE) { setStatus(`Offline voice unavailable (${e.message}) — reading with ${nv.name}`); offline = false; voice = nv; ci = c; r.timer = setTimeout(speakNext, 50); return; }
+      readStop(`Offline voice: ${e.message}${e.hint ? " — " + e.hint : ""}`);
+    };
     const speakNext = () => {
       if (reader !== r || r.token !== token) return;
       while (ci < chunks.length && !chunks[ci].text.trim()) ci += 1;
       if (ci >= chunks.length) { done(); return; }
       const c = ci, ch = chunks[ci]; ci += 1;
+      if (offline) { speakOffline(c, ch); return; }
       const u = new SpeechSynthesisUtterance(ch.text.trim());
       if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = meta.dir === "rtl" ? "fa-IR" : "en-US";
-      u.rate = Math.max(0.5, Math.min(1.3, +prefs.readRate || 0.9));
+      u.rate = ttsRate(prefs.readRate);
       u.onstart = () => { if (r.token === token) lit(c, 0); };
       u.onboundary = (ev) => {
         if (r.token !== token || (ev.name && ev.name !== "word")) return;
         let k = 0; while (k + 1 < ch.spans.length && ch.spans[k + 1] <= ev.charIndex) k += 1;
         lit(c, k);
       };
-      u.onend = () => { if (r.token !== token) return; const nx = chunks.slice(ci).find((x) => x.text.trim()); r.timer = setTimeout(speakNext, nx ? nx.gap : 0); };
+      u.onend = afterChunk;
       u.onerror = (ev) => {
         if (r.token !== token || ev.error === "interrupted" || ev.error === "canceled") return;
-        // A voice that can't synthesize (usually an online voice whose server is unreachable): fall back to the
-        // next best on-device voice and re-read this chunk, instead of stopping.
+        // A voice that can't synthesize (usually an online voice whose server is unreachable): English goes to the
+        // offline Studio voice (and stays there this session); otherwise the next best browser voice re-reads the chunk.
         if (voice && (ev.error === "synthesis-failed" || ev.error === "network" || ev.error === "synthesis-unavailable" || ev.error === "voice-unavailable")) {
-          failedVoices.add(voice.name); const nv = pickVoice("");
+          failedVoices.add(voice.name);
+          if (meta.dir !== "rtl") { setStatus(`${voice.name} failed (${ev.error}) — reading with the offline Studio voice`); tts.sticky = true; offline = true; voice = null; ci = c; r.timer = setTimeout(speakNext, 50); return; }
+          const nv = pickVoice("");
           if (nv && !failedVoices.has(nv.name)) { setStatus(`${voice.name} failed (${ev.error}) — reading with ${nv.name}`); voice = nv; ci = c; r.timer = setTimeout(speakNext, 50); return; }
         }
         readStop(`Read aloud stopped: ${ev.error || "the voice failed"} — pick another voice in Preferences → Prompter`);
@@ -1856,11 +1929,20 @@
   $("bReadAloud").onclick = () => (reader ? readStop("Stopped reading") : readStart(false));
   $("pReadRate").addEventListener("input", () => { $("pReadRateVal").textContent = `${(+$("pReadRate").value).toFixed(2)}×`; });
   $("bReadTest").onclick = () => {
-    if (!window.speechSynthesis) return;
-    const b = beats[(state ? state.beat : 1) - 1], v = pickVoice($("pReadVoice").value);
-    const u = new SpeechSynthesisUtterance(readChunks(b && b.say).map((c) => c.text).join(" ").slice(0, 220) || "This is how your slides will sound.");
-    if (v) { u.voice = v; u.lang = v.lang; } u.rate = +$("pReadRate").value || 0.9;
-    window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
+    const b = beats[(state ? state.beat : 1) - 1], sel = $("pReadVoice").value, rate = +$("pReadRate").value || 0.9;
+    const text = readChunks(b && b.say).map((c) => c.text).join(" ").replace(/\s+/g, " ").trim().slice(0, 220) || "This is how your slides will sound.";
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    ttsHalt();
+    if (wantOffline(sel) || !window.speechSynthesis) {
+      setStatus("Offline Studio voice — preparing…");
+      ttsFetch(text, rate).then((src) => { const a = tts.audio || (tts.audio = new Audio()); a.onended = a.onerror = null; a.src = src; setStatus("Offline Studio voice"); return a.play(); })
+        .catch((e) => setStatus(`Offline voice: ${e.message}${e.hint ? " — " + e.hint : ""}`, true));
+      return;
+    }
+    const v = pickVoice(sel), u = new SpeechSynthesisUtterance(text);
+    if (v) { u.voice = v; u.lang = v.lang; } u.rate = rate;
+    u.onerror = (ev) => { if (ev.error === "interrupted" || ev.error === "canceled") return; if (v) failedVoices.add(v.name); setStatus(`${v ? v.name : "The voice"} failed (${ev.error}) — try "Offline — Studio voice (English)"`, true); };
+    window.speechSynthesis.speak(u);
   };
   if (window.speechSynthesis) window.speechSynthesis.addEventListener("voiceschanged", () => { if ($("dlgPrefs") && $("dlgPrefs").open) fillReadVoices(); });
   $("bNext").onclick = (ev) => live && live.go("next", undefined, ev.timeStamp);

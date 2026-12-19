@@ -66,3 +66,9 @@ big **Record** and **Next**) and every other feature in the menu bar (File · Cr
 | Master prompt for viral-v2 (Persian-first; the v1 one is `MASTER-PROMPT-viral-v1.md`) | Create → Copy master prompt / `khordegir prompt` |
 | RAEA export (optional GPU backend; not bundled, untested with real RAEA) | `khordegir raea <project> [--render]` |
 | Showcase deck using every v2 template | `examples/viral-v2-showcase/` (preview: `preview/contact-sheet.jpg`) |
+
+## Offline English reader (2026-12-19)
+
+| Feature | Where |
+|---|---|
+| **Offline — Studio voice (English)** for 🔊 Read: Piper `en_US-lessac-medium` (or espeak-ng) spoken by `khordegir live`, used automatically when the browser has no English voice or an online voice fails (`synthesis-failed`) | Preferences → Prompter → Voice; setup: `pip install piper-tts` + `python3 -m khordegir voices --install` — see `docs/offline-reader.md` |
