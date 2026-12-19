@@ -182,6 +182,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_voi.add_argument("--from", dest="source", default=None, help="Copy the model from a folder or .onnx file instead of downloading (when Hugging Face is blocked)")
     p_voi.add_argument("--url", default=None, help="Download from this mirror base URL instead of Hugging Face")
     p_voi.add_argument("--say", default=None, help="Speak this text into a WAV file (voices-test.wav) to hear the voice")
+    p_dic = sub.add_parser("dictionary", help="Offline dictionary + English→Persian translator for the Studio prompter: show status; --install downloads the data once (~155 MB) and verifies it")
+    p_dic.add_argument("--install", action="store_true", help="Download WordNet, the English–Persian dictionaries and the Argos en→fa model into ~/.cache/khordegir/dictionary, then verify")
+    p_dic.add_argument("--lookup", default=None, help="Look a word up (JSON)")
+    p_dic.add_argument("--translate", default=None, help="Translate this English text to Persian")
     p_gpu = sub.add_parser("gpu", help="Show the NVIDIA GPU, NVENC and power state; --prefer-nvidia makes Chrome/Edge use the NVIDIA GPU (Windows)")
     p_gpu.add_argument("--prefer-nvidia", action="store_true", help="Windows: set Chrome and Edge to 'High performance' in Settings → Display → Graphics")
     p_fin = sub.add_parser("finish", help="Studio recording (.webm from /studio Record) -> MP4; --rerender re-renders the slides crisp on the take's beat timings + your recorded audio")
@@ -360,6 +364,52 @@ def _enhance_voice(args: argparse.Namespace) -> int:
         print("  note:", rep["fallback"])
     if args.json:
         print(json.dumps(rep, ensure_ascii=False))
+    return 0
+
+
+def _dictionary_cmd(args) -> int:
+    from . import dictionary as dic
+    if args.install:
+        try:
+            sizes = dic.install()
+        except ImportError as e:
+            print(f"✗ {e} — pip install wn ctranslate2 sentencepiece   (then run this again)")
+            return 1
+        except Exception as e:
+            print(f"✗ Install failed: {e}")
+            return 1
+        mb = lambda b: f"{b / 1e6:.1f} MB"
+        print(f"Sizes: downloaded {mb(sizes['downloads'])} · on disk {mb(sizes['total_on_disk'])} "
+              f"(WordNet {mb(sizes.get('wordnet', 0))}, Persian dictionary {mb(sizes.get('persian_dictionary', 0))}, translator {mb(sizes.get('translator', 0))})")
+    st = dic.status()
+    print(f"Folder: {st['dir']}")
+    print(f"WordNet: {'ready' if st['wordnet'] else 'missing'} · Persian dictionary: {'ready' if st['persian_dictionary'] else 'missing'}"
+          f" · translator: {'ready' if st['translator'] else 'missing'}")
+    if args.lookup:
+        try:
+            print(json.dumps(dic.lookup(args.lookup), ensure_ascii=False, indent=1))
+        except (dic.NotInstalled, ValueError) as e:
+            print(f"✗ {e}"); return 1
+    if args.translate:
+        try:
+            print(json.dumps(dic.translate(args.translate), ensure_ascii=False, indent=1))
+        except (dic.NotInstalled, ValueError) as e:
+            print(f"✗ {e}"); return 1
+    if not st["complete"]:
+        print(f"✗ Not fully installed — {st['hint']}")
+        return 1
+    if args.install:
+        try:
+            v = dic.verify()
+        except Exception as e:
+            print(f"✗ Verification failed: {e}"); return 1
+        for w in ("remarkable", "running"):
+            r = v[w]
+            print(f"✓ {w} → {r['lemma']} {r['ipa']} · {r['fa'][0]['text'][:70] if r['fa'] else '—'} · "
+                  f"{r['senses'][0]['definition'] if r['senses'] else ''} ({r['wall_ms']} ms)")
+        s = v["sentence"]
+        print(f"✓ {s['text']} → {s['translation']} ({s['wall_ms']} ms, cached {v['sentence_cached_ms']} ms)")
+        print("Restart `khordegir live` and reload the Studio: tap a word in the prompter, select a sentence to translate it")
     return 0
 
 
@@ -594,6 +644,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         return _music_cmd(args)
     if args.command == "voices":
         return _voices_cmd(args)
+    if args.command == "dictionary":
+        return _dictionary_cmd(args)
     if args.command in ("live", "studio"):
         from .live import serve
         project = args.project

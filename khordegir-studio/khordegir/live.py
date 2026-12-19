@@ -1077,6 +1077,25 @@ class LiveApp:
                     return self._json({"ok": False, "error": f"offline voice failed: {e}"}, 500)
                 return self._send(200, wav, "audio/wav", {"X-TTS-Engine": engine})
 
+            def _dict(self, kind: str, q: Dict[str, Any]):
+                """Offline dictionary (/dict?word=) and translator (/translate?text=&to=fa) — JSON, errors say how to install."""
+                from . import dictionary as dic
+                try:
+                    if kind == "dict":
+                        return self._json(dic.lookup(str(q.get("word") or "")))
+                    return self._json(dic.translate(str(q.get("text") or ""), str(q.get("to") or "fa"), str(q.get("from") or "en")))
+                except dic.NotInstalled as e:
+                    return self._json({"ok": False, "error": "not installed", "hint": str(e), "install": dic.INSTALL_CMD,
+                                       "status": dic.status()}, 503)
+                except ValueError as e:
+                    return self._json({"ok": False, "error": str(e)}, 400)
+                except Exception as e:  # a broken download: say so instead of hanging the popup
+                    return self._json({"ok": False, "error": f"dictionary failed: {e}", "install": dic.INSTALL_CMD}, 500)
+
+            def _words(self):
+                from .dictionary import WordList
+                return WordList(app.store.folder)
+
             def do_OPTIONS(self):
                 self._send(204, b"", "text/plain", {"Access-Control-Allow-Methods": "GET, POST",
                                                     "Access-Control-Allow-Headers": "Content-Type"})
@@ -1099,6 +1118,17 @@ class LiveApp:
                 if p in ("/live/tts", "/tts"):
                     q = parse_qs(url.query)
                     return self._tts((q.get("text") or [""])[0], (q.get("rate") or ["1"])[0])
+                if p in ("/dict", "/live/dict", "/translate", "/live/translate"):
+                    q = {k: v[0] for k, v in parse_qs(url.query).items()}
+                    return self._dict("dict" if p.endswith("/dict") else "translate", q)
+                if p == "/live/dict/status":
+                    from . import dictionary as dic
+                    return self._json(dic.status())
+                if p == "/live/words":
+                    return self._json({"ok": True, "words": self._words().all()})
+                if p == "/live/words.csv":
+                    return self._send(200, self._words().csv(), "text/csv; charset=utf-8",
+                                      {"Content-Disposition": 'attachment; filename="my-words.csv"'})
                 if p == "/live/tts/status":
                     from . import offline_tts
                     return self._json(offline_tts.status())
@@ -1233,6 +1263,23 @@ class LiveApp:
                     except ValueError:
                         return self._json({"ok": False, "error": "bad JSON"}, 400)
                     return self._tts(str(body.get("text") or ""), body.get("rate") or 1)
+                if url.path in ("/dict", "/live/dict", "/translate", "/live/translate"):
+                    try:
+                        body = json.loads(self.rfile.read(n) or b"{}")
+                    except ValueError:
+                        body = {}
+                    return self._dict("dict" if url.path.endswith("/dict") else "translate", body if isinstance(body, dict) else {})
+                if url.path in ("/live/words", "/live/words/remove"):
+                    try:
+                        body = json.loads(self.rfile.read(n) or b"{}")
+                        if not isinstance(body, dict):
+                            raise ValueError("expected a JSON object")
+                        wl = self._words()
+                        if url.path == "/live/words":
+                            return self._json({"ok": True, "saved": wl.add(body), "words": wl.all()})
+                        return self._json({"ok": True, "removed": wl.remove(str(body.get("word") or "")), "words": wl.all()})
+                    except ValueError as e:
+                        return self._json({"ok": False, "error": str(e)}, 400)
                 if url.path == "/live/logo":
                     try:
                         return self._json({"ok": True, **app.save_logo(unquote(qs.get("name", "")), self.rfile.read(n) if n else b"")})

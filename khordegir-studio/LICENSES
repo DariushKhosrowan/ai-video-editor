@@ -83,6 +83,16 @@ Khordegir Studio — Third-Party & Original Component Licenses
     - PyTorch: BSD-3-Clause. ffmpeg filters (afftdn, adeclip, deesser, acompressor, loudnorm …): LGPL/GPL per build.
     - Implementation (analysis, decisions, DSP chain, remux): MIT License (same as repository `/LICENSE`).
 
+14. Offline dictionary & translator (`khordegir/dictionary.py`, `khordegir/live_ui/dictionary.js`) — data NOT bundled:
+    downloaded by `python3 -m khordegir dictionary --install` into ~/.cache/khordegir/dictionary (SHA-256 pinned).
+    - Open English WordNet 2024 (`oewn:2024`): CC BY 4.0 (https://en-word.net); `wn` package: MIT.
+    - English–Persian Dictionary v3.1 (https://github.com/shahabahreini/English-Persian-Dictionary): MIT
+      (upstream hossein1376/English-Persian-Kindle-Custom-Dictionary, MIT; original MHM data: terms unknown upstream).
+    - koreader-dicts en-fa v1.5.0 (https://github.com/DanielGregorini/koreader-dicts): CC BY-SA 4.0
+      (English Wiktionary via kaikki.org/wiktextract; Princeton WordNet 3.0).
+    - Argos Translate en→fa 1.5 model (https://github.com/argosopentech/argospm-index): trained on OPUS corpora
+      (mixed terms, see the package README); CTranslate2: MIT; SentencePiece: Apache-2.0.
+
 Permission is hereby granted, free of charge, to any person obtaining a copy of the MIT-licensed
 components above, subject to the conditions of the repository `/LICENSE`.
 

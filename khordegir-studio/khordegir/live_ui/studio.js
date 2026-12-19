@@ -41,6 +41,7 @@
     keepLive: true, autoFlag: false, retakeCountdown: 2, preroll: 0, levelWarn: true,
     quality: "1080p30", encoder: "auto", direct: true, perfWarn: true, perfV: 1, labels: false, visualsOff: false, batteryOffer: true,
     readVoice: "", readRate: 0.9, readGap: 0.6, readStop: false,
+    dictTap: true, dictLine: false, // dictionary.js: tap a word → Persian meaning + definition; Persian line under the prompter
     logo: true, logoFile: "", logoOpacity: 0.35, logoSize: 12, logoMargin: 2.5, logoPos: "br",
     voice: false, voicePreset: "podcast", voiceStrength: "auto", voiceLufs: -16,
     voiceTruePeak: -1, voiceDenoise: "auto", voiceAiMix: "auto", voiceDereverb: "auto", voiceHighpass: "auto", voiceWarmth: 0, voicePresence: 0,
@@ -124,6 +125,8 @@
     if (typeof renderFlags === "function" && window.studio.ready) renderFlags();
     $("mLogo").checked = !!prefs.logo; $("mVoice").checked = !!prefs.voice; $("mMusic").checked = !!prefs.music;
     $("mMirror").checked = !!prefs.mirror; $("mThumb").checked = !!prefs.thumb; $("mNextLine").checked = !!prefs.nextLine; $("mWebcam").checked = !!prefs.cam;
+    $("mDictTap").checked = prefs.dictTap !== false; $("mDictLine").checked = !!prefs.dictLine;
+    if (window.KhordegirDict) window.KhordegirDict.apply(prefs);
     document.querySelectorAll('input[name=mlayout]').forEach((i) => { i.checked = i.value === prefs.layout; });
     document.querySelectorAll('input[name=msrc]').forEach((i) => { i.checked = i.value === prefs.source; });
     const custom = {};
@@ -1870,6 +1873,7 @@
   document.addEventListener("click", (ev) => { if (!ev.target.closest(".drop")) closeMenus(); });
   const ACT = {
     openProject, newFromPackage: () => $("dlgNew").showModal(), prefs: (b) => openPrefs(b && b.dataset.tab), copyPrompt, checkImages,
+    myWords: () => (window.KhordegirDict ? window.KhordegirDict.openWords() : setStatus("Dictionary not loaded — reload the Studio", true)),
     readAloud: () => (reader ? readStop("Stopped reading") : readStart(false)), readOnce: () => readStart(true),
     tool: (b) => runTool(b.dataset.tool), beats: beatsDlg, go: (b) => live && live.go(b.dataset.go), record: toggleRecord,
     pause: () => rec && rec.togglePause(), flag: addFlag, newSession, flagPrev: () => pickFlag(-1), flagNext: () => pickFlag(1), deleteLastFlag, retakeBeat, timeline: () => openTimeline(), releaseDevices: () => (rec ? setStatus("Stop the recording first", true) : releaseDevices(false)),
@@ -1886,6 +1890,8 @@
   $("mMirror").onchange = () => { prefs.mirror = $("mMirror").checked; save(); };
   $("mThumb").onchange = () => { prefs.thumb = $("mThumb").checked; save(); };
   $("mNextLine").onchange = () => { prefs.nextLine = $("mNextLine").checked; save(); };
+  $("mDictTap").onchange = () => { prefs.dictTap = $("mDictTap").checked; save(); setStatus(prefs.dictTap ? "Dictionary on — tap a word for its Persian meaning, select a sentence to translate it (never while recording)" : "Dictionary off — a tap on the prompter steps back / forward"); };
+  $("mDictLine").onchange = () => { prefs.dictLine = $("mDictLine").checked; save(); };
   $("mLabels").onchange = () => { prefs.labels = $("mLabels").checked; save(); };
   $("mWebcam").onchange = () => { prefs.cam = $("mWebcam").checked; save(); };
   function setVisualsOff(on, why) {

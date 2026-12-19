@@ -348,6 +348,12 @@
    "before": "(new)",
    "after": "🔊 Read (S) / Record → Read aloud: the computer reads each slide's script (Web Speech, the system's voices) and advances the stage + prompter when it finishes, like a real presentation — the spoken word is highlighted so the pronunciation can be learned before recording. Shift+S repeats this slide; → / ← jump and read from there; S, Esc or Record stops it. Preferences → Prompter → Read aloud: voice (best English/Persian voice by default, by the project's direction), speed 0.5–1.3, pause between slides, stop after each slide, Test. Never runs while recording. Offline — Studio voice (English): spoken by khordegir live (Piper, or espeak-ng) via /live/tts, used automatically when the browser has no English voice or one fails with synthesis-failed (setup: pip install piper-tts; python3 -m khordegir voices --install).",
    "selector": "[data-feature='controls.read_aloud'],[data-feature='record.read_aloud'],[data-feature='record.read_once'],[data-feature='record.read_prefs'],[data-feature='prompter.read_aloud'],#bReadAloud,#pReadVoice,#pReadRate,#pReadGap,#pReadStop,#bReadTest"
+  },
+  {
+   "id": "dictionary",
+   "before": "(new)",
+   "after": "Offline dictionary & translator on the prompter (dictionary.js): tap/click a word → popup with the Persian meaning (RTL, Vazirmatn), IPA, part of speech, definitions, an example, synonyms (more…), 🔊 (offline Studio voice /live/tts, else speechSynthesis) and ★ Save; select a phrase or sentence → its Persian translation (Argos, offline); Esc closes; blank space still steps back/forward. View → Dictionary (on by default), View → Persian translation under the prompter text (off by default), View → ★ My words… (remove, Export CSV). Hidden and inert while recording; never takes the keyboard. Server: /live/dict?word=, /live/translate?text=&to=fa, /live/words(.csv). Setup once: python3 -m khordegir dictionary --install.",
+   "selector": "[data-feature='view.dictionary'],[data-feature='view.translate_line'],[data-feature='view.my_words'],#mDictTap,#mDictLine"
   }
  ]
 }

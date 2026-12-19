@@ -72,3 +72,4 @@ big **Record** and **Next**) and every other feature in the menu bar (File · Cr
 | Feature | Where |
 |---|---|
 | **Offline — Studio voice (English)** for 🔊 Read: Piper `en_US-lessac-medium` (or espeak-ng) spoken by `khordegir live`, used automatically when the browser has no English voice or an online voice fails (`synthesis-failed`) | Preferences → Prompter → Voice; setup: `pip install piper-tts` + `python3 -m khordegir voices --install` — see `docs/offline-reader.md` |
+| **Dictionary & Persian translator** on the prompter: tap a word → Persian meaning (RTL), IPA, definitions, example, 🔊, ★ Save; select a sentence → Persian translation; View → Persian line under the prompter, ★ My words… (CSV). Offline (WordNet, English–Persian dictionaries, Argos en→fa); hidden while recording | View menu; setup: `python3 -m khordegir dictionary --install` — see `docs/dictionary.md` |

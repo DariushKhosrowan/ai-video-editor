@@ -1,0 +1,287 @@
+/* Khordegir Studio — offline dictionary & translator on the prompter (data-feature="prompter.dictionary").
+   Tap / click a word in the prompter: a small popup with the Persian meaning (RTL), the English definitions, an example,
+   🔊 (the offline Studio voice /live/tts, else the browser's speechSynthesis) and ★ Save (personal word list).
+   Select a phrase or sentence: its Persian translation. Esc closes. View → "Persian line under the prompter" shows the
+   current beat translated. View → My words… lists the saved words (remove, export CSV).
+   Server: GET /live/dict?word= · /live/translate?text=&to=fa · /live/words(.csv) · POST /live/words(/remove).
+   Never while recording (the popup is outside #stageBox anyway), and never takes the keyboard: its buttons don't keep
+   focus, so → / Space / R … keep driving the prompter. Clicks on blank prompter space still step back / forward. */
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const esc = (t) => String(t == null ? "" : t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const WORD = /[A-Za-z0-9\u2019'\-]/;
+  // the English word around character `i` of `text` (pure: the node test calls it)
+  function wordAt(text, i) {
+    text = String(text || "");
+    if (i > 0 && i >= text.length) i = text.length - 1;
+    if (!WORD.test(text[i] || "")) { if (i > 0 && WORD.test(text[i - 1] || "")) i -= 1; else return null; }
+    let a = i, b = i + 1;
+    while (a > 0 && WORD.test(text[a - 1])) a -= 1;
+    while (b < text.length && WORD.test(text[b])) b += 1;
+    const w = text.slice(a, b).replace(/^['\u2019\-]+|['\u2019\-]+$/g, "");
+    return /[A-Za-z]/.test(w) ? { word: w, start: a, end: b } : null;
+  }
+  const api = () => (window.studio && window.studio.api) || {};
+  const prefs = () => (window.studio && window.studio.prefs ? window.studio.prefs() : {});
+  const recording = () => document.body.classList.contains("recording") || !!(api().recording && api().recording());
+  const status = (m, bad) => (api().setStatus ? api().setStatus(m, bad) : null);
+  const enabled = () => prefs().dictTap !== false && !recording();
+  const cache = new Map();
+  function getJSON(url) {
+    if (cache.has(url)) return cache.get(url);
+    const p = fetch(url, { cache: "no-store" }).then(async (r) => {
+      let j = {}; try { j = await r.json(); } catch (_) { j = { ok: false, error: "HTTP " + r.status }; }
+      if (!r.ok && j.ok !== false) j.ok = false;
+      return j;
+    }).catch((e) => ({ ok: false, error: "the Studio server is unreachable (" + e.message + ")" }));
+    p.then((j) => { if (!j || j.ok === false) cache.delete(url); });
+    if (cache.size > 300) cache.delete(cache.keys().next().value);
+    cache.set(url, p);
+    return p;
+  }
+  const lookup = (w) => getJSON("/live/dict?word=" + encodeURIComponent(w));
+  const translate = (t) => getJSON("/live/translate?to=fa&text=" + encodeURIComponent(t));
+
+  // ---------------------------------------------------------------- popup
+  let pop = null, cur = null;
+  function popup() {
+    if (pop) return pop;
+    pop = document.createElement("div");
+    pop.id = "dictPop"; pop.className = "dict-pop"; pop.hidden = true;
+    pop.setAttribute("data-feature", "prompter.dictionary"); pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", "Dictionary");
+    document.body.appendChild(pop);
+    // buttons never take focus: the prompter's keys (→ Space R …) keep working while the popup is open
+    pop.addEventListener("mousedown", (ev) => { if (ev.target.closest("button")) ev.preventDefault(); });
+    pop.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const b = ev.target.closest("button"); if (!b) return;
+      if (b.dataset.do === "close") close();
+      else if (b.dataset.do === "speak") speak(b.dataset.text || "");
+      else if (b.dataset.do === "save") save(b);
+      else if (b.dataset.do === "more") { pop.classList.toggle("more"); b.textContent = pop.classList.contains("more") ? "less" : "more…"; }
+    });
+    return pop;
+  }
+  function place(rect) {
+    const p = popup(), m = 8, vw = window.innerWidth, vh = window.innerHeight;
+    p.style.left = "0px"; p.style.top = "0px"; p.hidden = false;
+    const w = p.offsetWidth, h = p.offsetHeight;
+    let x = Math.min(Math.max(m, rect.left + rect.width / 2 - w / 2), vw - w - m);
+    let y = rect.bottom + m; if (y + h > vh - m) y = Math.max(m, rect.top - h - m);
+    p.style.left = x + "px"; p.style.top = y + "px";
+  }
+  function close() { if (pop) { pop.hidden = true; pop.innerHTML = ""; pop.classList.remove("more"); } cur = null; }
+  const head = (word, ipa, extra) => `<div class="dp-head"><b class="dp-word" lang="en">${esc(word)}</b>${ipa ? ` <span class="dp-ipa">${esc(ipa)}</span>` : ""}${extra || ""}
+    <span class="dp-btns"><button type="button" data-do="speak" data-text="${esc(word)}" title="Pronounce" data-feature="dictionary.speak">🔊</button>${cur && cur.kind === "word" ? `<button type="button" data-do="save" title="Save to My words" data-feature="dictionary.save">★ Save</button>` : ""}<button type="button" data-do="close" title="Close (Esc)">✕</button></span></div>`;
+  function renderWord(d, word) {
+    const p = popup();
+    if (!d || d.ok === false && !(d.fa && d.fa.length) && !(d.senses && d.senses.length)) {
+      p.innerHTML = head(word, "") + `<div class="dp-err">${esc((d && (d.hint || d.error)) || "not found")}</div>`;
+      return;
+    }
+    const fa = (d.fa || []).slice(0, 3).map((x) => `<div class="dp-fa" dir="rtl" lang="fa">${x.pos ? `<i lang="en" dir="ltr">${esc(x.pos)}</i> ` : ""}${esc(x.text)}</div>`).join("");
+    const senses = (d.senses || []).slice(0, 4).map((s, i) => `<li class="${i > 1 ? "dp-x" : ""}"><i>${esc(s.pos)}</i> ${esc(s.definition)}</li>`).join("");
+    const ex = (d.examples || [])[0];
+    const syn = (d.synonyms || []).slice(0, 5).join(", ");
+    const base = d.lemma && d.lemma !== d.word ? ` <span class="dp-lemma">← ${esc(d.lemma)}</span>` : "";
+    p.innerHTML = head(d.word || word, d.ipa, base) + fa + (senses ? `<ol class="dp-def">${senses}</ol>` : "")
+      + (ex ? `<div class="dp-ex">“${esc(ex)}”</div>` : "") + (syn ? `<div class="dp-syn dp-x">≈ ${esc(syn)}</div>` : "")
+      + ((d.senses || []).length > 2 || syn ? `<button type="button" class="dp-more" data-do="more">more…</button>` : "")
+      + `<div class="dp-src dp-x">${esc((d.sources || []).join(" · "))}</div>`;
+  }
+  async function showWord(word, rect, context) {
+    if (!enabled()) return;
+    cur = { kind: "word", word, context, data: null };
+    const me = cur;
+    popup().innerHTML = head(word, "") + `<div class="dp-wait">…</div>`; place(rect);
+    const d = await lookup(word);
+    if (cur !== me) return;
+    me.data = d; renderWord(d, word); place(rect);
+  }
+  async function showTranslation(text, rect) {
+    if (!enabled()) return;
+    text = text.replace(/\(pause\)|⏸ pause/gi, " ").replace(/\s+/g, " ").trim().slice(0, 1500);
+    if (!text) return;
+    cur = { kind: "sentence", text };
+    const me = cur, short = text.length > 90 ? text.slice(0, 87) + "…" : text;
+    popup().innerHTML = `<div class="dp-head"><span class="dp-en">${esc(short)}</span><span class="dp-btns"><button type="button" data-do="speak" data-text="${esc(text)}" title="Read it aloud">🔊</button><button type="button" data-do="close" title="Close (Esc)">✕</button></span></div><div class="dp-wait">…</div>`;
+    place(rect);
+    const d = await translate(text);
+    if (cur !== me) return;
+    const body = d && d.ok !== false ? `<div class="dp-fa dp-sent" dir="rtl" lang="fa">${esc(d.translation)}</div><div class="dp-src">machine translation · Argos Translate (offline)</div>`
+      : `<div class="dp-err">${esc((d && (d.hint || d.error)) || "translation failed")}</div>`;
+    popup().querySelector(".dp-wait").outerHTML = body; place(rect);
+  }
+
+  // ---------------------------------------------------------------- 🔊 pronunciation
+  let ttsOk = null, audio = null;
+  async function speak(text) {
+    text = String(text || "").trim(); if (!text) return;
+    if (recording()) return;
+    if (ttsOk === null) ttsOk = fetch("/live/tts/status", { cache: "no-store" }).then((r) => r.json()).then((s) => !!(s && s.engine && (s.engine !== "piper" || s.model_ready))).catch(() => false);
+    const rate = Math.max(0.5, Math.min(1.3, +prefs().readRate || 0.9));
+    if (await ttsOk) {
+      try {
+        const r = await fetch(`/live/tts?rate=${rate.toFixed(2)}&text=${encodeURIComponent(text)}`);
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const url = URL.createObjectURL(await r.blob());
+        if (audio) { try { audio.pause(); } catch (_) {} }
+        audio = new Audio(url); audio.onended = () => URL.revokeObjectURL(url);
+        await audio.play(); return;
+      } catch (_) { /* fall through to the browser's voice */ }
+    }
+    const synth = window.speechSynthesis;
+    if (!synth || typeof SpeechSynthesisUtterance !== "function") { status("No voice to pronounce it — install the offline voice: python3 -m khordegir voices --install", true); return; }
+    try {
+      synth.cancel();
+      const u = new SpeechSynthesisUtterance(text), v = synth.getVoices().filter((x) => /^en/i.test(x.lang)).sort((a, b) => (b.localService ? 1 : 0) - (a.localService ? 1 : 0))[0];
+      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-US";
+      u.rate = rate; u.onerror = (e) => { if (e.error !== "interrupted" && e.error !== "canceled") status(`The browser's voice failed (${e.error}) — install the offline voice: python3 -m khordegir voices --install`, true); };
+      synth.speak(u);
+    } catch (e) { status("Could not pronounce it: " + e.message, true); }
+  }
+
+  // ---------------------------------------------------------------- ★ My words
+  async function save(btn) {
+    const c = cur; if (!c || c.kind !== "word") return;
+    const d = c.data || {};
+    const body = { word: d.word || c.word, lemma: d.lemma || "", fa: (d.fa || []).map((x) => x.text).join(" | ").slice(0, 400),
+      definition: ((d.senses || [])[0] || {}).definition || "", context: c.context || "" };
+    try {
+      const r = await (await fetch("/live/words", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })).json();
+      if (r.ok === false) throw new Error(r.error);
+      btn.textContent = "★ Saved"; btn.disabled = true;
+      status(`★ “${body.word}” saved — View → My words… (${r.words.length})`);
+    } catch (e) { status("Could not save the word: " + e.message, true); }
+  }
+  function wordsDialog() {
+    let d = $("dlgWords");
+    if (d) return d;
+    d = document.createElement("dialog"); d.id = "dlgWords"; d.className = "wide"; d.setAttribute("data-feature", "view.my_words_dialog");
+    d.innerHTML = `<form method="dialog"><h2>My words</h2><p class="hint">Words you saved with ★ in the prompter popup (kept in your Khordegir settings folder, for every project).</p>
+      <div id="wordsBody"></div><menu><a class="btn" id="wordsCsv" href="/live/words.csv" download="my-words.csv" data-feature="view.my_words_csv">Export CSV</a><button class="primary">Close</button></menu></form>`;
+    document.body.appendChild(d);
+    d.addEventListener("click", async (ev) => {
+      const b = ev.target.closest("button[data-del]"); if (!b) return;
+      ev.preventDefault();
+      try { const r = await (await fetch("/live/words/remove", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ word: b.dataset.del }) })).json(); fill(r.words || []); } catch (_) {}
+    });
+    return d;
+  }
+  function fill(words) {
+    $("wordsBody").innerHTML = words.length ? `<table class="words"><thead><tr><th>Word</th><th>Persian</th><th>Meaning</th><th></th></tr></thead><tbody>${words.map((w) =>
+      `<tr><td><b>${esc(w.word)}</b>${w.lemma && w.lemma !== w.word ? ` <small>(${esc(w.lemma)})</small>` : ""}</td><td dir="rtl" lang="fa" class="fa">${esc(w.fa)}</td><td>${esc(w.definition)}${w.context ? `<br><small>“${esc(w.context)}”</small>` : ""}</td><td><button type="button" data-del="${esc(w.word)}" title="Remove">×</button></td></tr>`).join("")}</tbody></table>`
+      : `<p>No words yet — tap a word in the prompter, then ★ Save.</p>`;
+  }
+  async function openWords() {
+    const d = wordsDialog();
+    let words = [];
+    try { words = (await (await fetch("/live/words", { cache: "no-store" })).json()).words || []; } catch (_) {}
+    fill(words);
+    if (!d.open) d.showModal();
+  }
+
+  // ---------------------------------------------------------------- Persian line under the prompter
+  let lineTimer = 0, lineFor = "";
+  function beatText() {
+    const now = $("now"); if (!now) return "";
+    const c = now.cloneNode(true); c.querySelectorAll(".pause").forEach((x) => x.replaceWith(" "));
+    return c.textContent.replace(/\s+/g, " ").trim();
+  }
+  function lineEl() {
+    let el = $("faLine");
+    if (!el && $("now")) { el = document.createElement("div"); el.id = "faLine"; el.dir = "rtl"; el.lang = "fa"; el.setAttribute("data-feature", "prompter.fa_line"); el.hidden = true; $("now").after(el); }
+    return el;
+  }
+  function updateLine() {
+    clearTimeout(lineTimer);
+    const el = lineEl(); if (!el) return;
+    if (!prefs().dictLine) { el.hidden = true; lineFor = ""; return; }
+    lineTimer = setTimeout(async () => {
+      const t = beatText();
+      if (!t || /^\(no narration/.test(t) || t === "Loading…") { el.hidden = true; return; }
+      if (t === lineFor) return;
+      lineFor = t; el.hidden = false; el.textContent = "…";
+      const d = await translate(t);
+      if (lineFor !== t) return;
+      el.textContent = d && d.ok !== false ? d.translation : (d && (d.hint || d.error)) || "";
+      el.classList.toggle("err", !(d && d.ok !== false));
+    }, 250);
+  }
+
+  // ---------------------------------------------------------------- wiring
+  function caretAt(x, y) {
+    if (document.caretPositionFromPoint) { const c = document.caretPositionFromPoint(x, y); return c && { node: c.offsetNode, offset: c.offset }; }
+    if (document.caretRangeFromPoint) { const r = document.caretRangeFromPoint(x, y); return r && { node: r.startContainer, offset: r.startOffset }; }
+    return null;
+  }
+  function wordFromPoint(x, y) {
+    const c = caretAt(x, y);
+    if (!c || !c.node || c.node.nodeType !== 3 || !$("now").contains(c.node)) return null;
+    const hit = wordAt(c.node.data, c.offset); if (!hit) return null;
+    const r = document.createRange(); r.setStart(c.node, hit.start); r.setEnd(c.node, hit.end);
+    const rect = r.getBoundingClientRect();
+    // the caret snaps to the nearest text even beside a line: only a click ON the word counts
+    if (!(x >= rect.left - 2 && x <= rect.right + 2 && y >= rect.top - 2 && y <= rect.bottom + 2)) return null;
+    const sentence = (c.node.parentElement && c.node.parentElement.closest("#now") ? beatText() : "").split(/(?<=[.!?…])\s+/).find((s) => s.includes(hit.word)) || "";
+    return { word: hit.word, rect, context: sentence.slice(0, 300) };
+  }
+  function selectionInPrompter() {
+    const s = window.getSelection && window.getSelection();
+    if (!s || s.isCollapsed || !s.rangeCount) return null;
+    const r = s.getRangeAt(0), text = s.toString().trim();
+    if (!text || !$("read").contains(r.commonAncestorContainer)) return null;
+    return { text, rect: r.getBoundingClientRect() };
+  }
+  let lastSel = "", selTimer = 0;
+  function init() {
+    const read = $("read"); if (!read) return;
+    // capture phase: runs before the prompter's tap-to-step handler, which still gets clicks on blank space
+    read.addEventListener("click", (ev) => {
+      if (!enabled()) return;
+      const sel = selectionInPrompter();
+      if (sel) {
+        ev.stopPropagation();
+        if (sel.text !== lastSel) { lastSel = sel.text; if (/\s/.test(sel.text)) showTranslation(sel.text, sel.rect); else showWord(sel.text, sel.rect, ""); }
+        return;
+      }
+      const hit = wordFromPoint(ev.clientX, ev.clientY);
+      if (!hit) { close(); return; } // blank space: step back / forward as always
+      ev.stopPropagation();
+      if (cur && cur.kind === "word" && cur.word === hit.word && pop && !pop.hidden) { close(); return; }
+      showWord(hit.word, hit.rect, hit.context);
+    }, true);
+    // touch: a long-press selection never fires a click
+    document.addEventListener("selectionchange", () => {
+      clearTimeout(selTimer);
+      selTimer = setTimeout(() => {
+        if (!enabled()) return;
+        const sel = selectionInPrompter();
+        if (!sel) { lastSel = ""; return; }
+        if (sel.text === lastSel) return;
+        lastSel = sel.text;
+        if (/\s/.test(sel.text)) showTranslation(sel.text, sel.rect); else showWord(sel.text.replace(/[^A-Za-z'\u2019\-]/g, ""), sel.rect, "");
+      }, 700);
+    });
+    // Esc closes; nothing else is intercepted (studio.js owns every other key)
+    window.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && pop && !pop.hidden) close(); });
+    document.addEventListener("mousedown", (ev) => { if (pop && !pop.hidden && !pop.contains(ev.target) && !$("read").contains(ev.target)) close(); });
+    // a new beat (or Read aloud re-rendering the text): the popup belongs to the old text
+    const mo = new MutationObserver(() => { if (cur && cur.kind === "word") close(); updateLine(); });
+    mo.observe($("now"), { childList: true, characterData: true, subtree: false });
+    // recording starts: hide everything at once (CSS does too)
+    new MutationObserver(() => { if (recording()) { close(); if (window.getSelection) window.getSelection().removeAllRanges(); } })
+      .observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    apply(prefs());
+  }
+  function apply(p) {
+    p = p || prefs();
+    document.body.classList.toggle("dict-off", p.dictTap === false);
+    document.body.classList.toggle("dict-line", !!p.dictLine);
+    if (p.dictTap === false) close();
+    updateLine();
+  }
+  window.KhordegirDict = { wordAt, apply, openWords, close, showWord, showTranslation, speak, lookup, translate };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();

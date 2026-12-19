@@ -128,6 +128,13 @@ from `build` still works. Port in use? `--port 9000`.
 بعد `khordegir live` را دوباره اجرا و صفحه را با Ctrl+Shift+R تازه کنید. اگر Hugging Face در دسترس نیست:
 [`docs/offline-reader.md`](docs/offline-reader.md).
 
+### فرهنگ لغت و مترجم آفلاین روی پرامپتر
+روی هر کلمهٔ پرامپتر بزنید: معنی فارسی، تلفظ (IPA و 🔊)، تعریف انگلیسی، مثال و ★ ذخیره در «My words» (خروجی CSV).
+یک جمله را انتخاب کنید تا ترجمهٔ فارسی‌اش بیاید. View → «Persian translation under the prompter text» ترجمهٔ خط
+فعلی را زیر متن نشان می‌دهد. هنگام ضبط هیچ‌چیز نشان داده نمی‌شود. یک‌بار نصب (~۱۵۶ مگابایت):
+`pip install wn ctranslate2 sentencepiece` و سپس `python3 -m khordegir dictionary --install` —
+[`docs/dictionary.md`](docs/dictionary.md).
+
 ## قالب‌ها (۴۶ قالب آماده)
 فهرست کامل با تصویر و فیلدها: [`khordegir/gallery/GALLERY.md`](khordegir/gallery/GALLERY.md) — اسم‌ها:
 - **اصلی و پایه:** `title_card` `big_number` `image_text` `bar_chart` `bullet_list` `line_chart` `compare` `counter_grid` `quote` `section_break` `image_full` `three_cards` `chat` `timeline` `chart` (از فایل JSON) `layers` (طرح لایه‌ای JSON) `cam` `article_zoom` `icon_grid` `quote_photo` `stat_split` `mascot_talk`

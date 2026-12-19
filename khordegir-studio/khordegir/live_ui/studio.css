@@ -283,3 +283,38 @@ body.visuals-off #meter { width: 260px; height: 14px; }
 #now .rw{border-radius:.18em;transition:background-color .08s}
 #now .rw.spk{background:rgba(255,204,77,.38);box-shadow:0 0 0 .08em rgba(255,204,77,.38)}
 body.reading #now .rw.done{opacity:.72}
+/* ---------- Dictionary & translator on the prompter (dictionary.js, data-feature="prompter.dictionary") ---------- */
+@font-face { font-family: "Vazirmatn"; src: url("../fonts/Vazirmatn-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Vazirmatn"; src: url("../fonts/Vazirmatn-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+body:not(.dict-off):not(.recording) #now { cursor: help; user-select: text; -webkit-user-select: text; } /* select a sentence to translate it */
+.dict-pop { position: fixed; z-index: 60; width: min(380px, 92vw); max-height: 60vh; overflow: auto; background: #17171c; color: #e9e6df;
+  border: 1px solid #3a3a44; border-radius: 12px; padding: 10px 12px; box-shadow: 0 10px 34px rgba(0,0,0,.55); font: 14px/1.45 Inter, "Segoe UI", Arial, sans-serif; }
+.dict-pop .dp-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.dict-pop .dp-word { font-size: 18px; }
+.dict-pop .dp-ipa, .dict-pop .dp-lemma, .dict-pop .dp-src { color: #9b97a8; font-size: 12.5px; }
+.dict-pop .dp-en { flex: 1; color: #c9c5d4; font-size: 13px; }
+.dict-pop .dp-btns { margin-left: auto; display: inline-flex; gap: 4px; }
+.dict-pop button { background: #24242c; color: #e9e6df; border: 1px solid #3a3a44; border-radius: 8px; padding: 2px 8px; cursor: pointer; font-size: 13px; }
+.dict-pop button:hover { background: #30303a; }
+.dict-pop button:disabled { color: var(--acc, #ffcc4d); cursor: default; }
+.dict-pop .dp-fa { font-family: Vazirmatn, Tahoma, sans-serif; font-size: 17px; line-height: 1.7; text-align: right; margin: 6px 0 2px; color: #fff3cf; }
+.dict-pop .dp-fa i { font-family: Inter, Arial, sans-serif; font-size: 11px; color: #9b97a8; font-style: italic; }
+.dict-pop .dp-sent { font-size: 19px; }
+.dict-pop .dp-def { margin: 6px 0 0; padding-left: 18px; }
+.dict-pop .dp-def i, .dict-pop .dp-ex { color: #9b97a8; }
+.dict-pop .dp-ex { font-style: italic; margin-top: 4px; }
+.dict-pop .dp-x { display: none; }
+.dict-pop.more .dp-x { display: block; }
+.dict-pop.more li.dp-x { display: list-item; }
+.dict-pop .dp-more { margin-top: 6px; font-size: 12px; padding: 1px 6px; }
+.dict-pop .dp-err { color: #ff9c9c; margin-top: 6px; font-size: 13px; }
+.dict-pop .dp-wait { color: #9b97a8; margin-top: 6px; }
+#faLine { font-family: Vazirmatn, Tahoma, sans-serif; direction: rtl; text-align: right; font-size: calc(var(--fs) * .46); line-height: 1.7;
+  color: #fff3cf; opacity: .85; margin-top: .6em; border-top: 1px dashed rgba(255,255,255,.15); padding-top: .35em; }
+#faLine.err { font-family: Inter, Arial, sans-serif; direction: ltr; text-align: left; color: #ff9c9c; font-size: 14px; }
+/* never in a recording: the popup and the Persian line disappear the moment Record starts */
+body.recording .dict-pop, body.recording #faLine, body.dict-off .dict-pop { display: none !important; }
+dialog table.words { width: 100%; border-collapse: collapse; font-size: 14px; }
+dialog table.words th, dialog table.words td { text-align: left; padding: 5px 6px; border-bottom: 1px solid #2c2c34; vertical-align: top; }
+dialog table.words td.fa { font-family: Vazirmatn, Tahoma, sans-serif; text-align: right; }
+dialog a.btn { display: inline-block; padding: 6px 12px; border: 1px solid #3a3a44; border-radius: 8px; color: inherit; text-decoration: none; margin-right: auto; }
