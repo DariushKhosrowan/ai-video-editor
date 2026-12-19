@@ -1954,7 +1954,7 @@
   $("bNext").onclick = (ev) => live && live.go("next", undefined, ev.timeStamp);
   $("bPrev").onclick = (ev) => live && live.go("prev", undefined, ev.timeStamp);
   $("timer").onclick = () => live && live.go("reset_timer");
-  $("read").addEventListener("click", (ev) => live && live.go(ev.clientX > $("read").getBoundingClientRect().left + $("read").clientWidth / 2 ? "next" : "prev", undefined, ev.timeStamp));
+  // Clicking the prompter no longer changes slides (it looks words up); the arrow keys / Space / clicker move them.
   document.addEventListener("khordegir-live-digits", (ev) => { $("jumpBuf").hidden = !ev.detail; $("jumpBuf").textContent = "→ beat " + ev.detail; });
 
   let lastLayout = null;

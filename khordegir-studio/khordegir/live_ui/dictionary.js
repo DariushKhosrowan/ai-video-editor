@@ -7,7 +7,7 @@
    View → My words… lists the saved words (remove, export CSV).
    Server: GET /live/dict?word= · /live/translate?text=&to=fa · /live/words(.csv) · POST /live/words(/remove|/pin).
    Never while recording (the popup is outside #stageBox anyway), and never takes the keyboard: its buttons don't keep
-   focus, so → / Space / R … keep driving the prompter. Clicks on blank prompter space still step back / forward. */
+   focus, so → / Space / R … keep driving the prompter. Clicks never change slides: the arrow keys do. */
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
@@ -279,19 +279,26 @@
     return { text, rect: r.getBoundingClientRect() };
   }
   let lastSel = "", selTimer = 0;
+  // A selection is looked up in the dictionary: a word, or a phrase of up to 5 words (thin out, look up, ice cream).
+  // A longer selection is translated, only when Persian is switched on in Preferences.
+  function openSel(sel) {
+    const words = sel.text.replace(/\(pause\)|⏸ pause/gi, " ").match(/[A-Za-z][A-Za-z'\u2019\-]*/g) || [];
+    if (words.length && words.length <= 5) showWord(words.join(" "), sel.rect, "");
+    else if (showFa()) showTranslation(sel.text, sel.rect);
+  }
   function init() {
     const read = $("read"); if (!read) return;
-    // capture phase: runs before the prompter's tap-to-step handler, which still gets clicks on blank space
+    // capture phase: runs before any other click handler on the prompter
     read.addEventListener("click", (ev) => {
       if (!enabled()) return;
       const sel = selectionInPrompter();
       if (sel) {
         ev.stopPropagation();
-        if (sel.text !== lastSel && (showFa() || !/\s/.test(sel.text))) { lastSel = sel.text; if (/\s/.test(sel.text)) showTranslation(sel.text, sel.rect); else showWord(sel.text, sel.rect, ""); }
+        if (sel.text !== lastSel || !pop || pop.hidden) { lastSel = sel.text; openSel(sel); }
         return;
       }
       const hit = wordFromPoint(ev.clientX, ev.clientY);
-      if (!hit) { close(); return; } // blank space: step back / forward as always
+      if (!hit) { close(); return; } // blank space: nothing (slides move with the arrow keys only)
       ev.stopPropagation();
       if (cur && cur.kind === "word" && cur.word === hit.word && pop && !pop.hidden) { close(); return; }
       showWord(hit.word, hit.rect, hit.context);
@@ -300,12 +307,11 @@
     document.addEventListener("selectionchange", () => {
       clearTimeout(selTimer);
       selTimer = setTimeout(() => {
-        if (!enabled()) return;
         const sel = selectionInPrompter();
         if (!sel) { lastSel = ""; return; }
-        if (sel.text === lastSel || (/\s/.test(sel.text) && !showFa())) return; // English only: a phrase opens nothing
-        lastSel = sel.text;
-        if (/\s/.test(sel.text)) showTranslation(sel.text, sel.rect); else showWord(sel.text.replace(/[^A-Za-z'\u2019\-]/g, ""), sel.rect, "");
+        if (!enabled()) return;
+        if (sel.text === lastSel && pop && !pop.hidden) return; // already showing it
+        lastSel = sel.text; openSel(sel);
       }, 700);
     });
     // Esc closes; nothing else is intercepted (studio.js owns every other key)

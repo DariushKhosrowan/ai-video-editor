@@ -244,8 +244,15 @@ def _translator():
 _WORD = re.compile(r"[A-Za-z][A-Za-z'\-]*")
 
 
+PHRASE_MAX = 5  # words: a selected phrase (thin out, look up, ice cream) is looked up as one entry
+
+
 def normalize(word: str) -> str:
     w = str(word or "").replace("’", "'").replace("‘", "'").strip()
+    toks = [t.strip("'-").lower() for t in _WORD.findall(w)]
+    toks = [t[:-2] if t.endswith("'s") else t for t in toks if t]
+    if 1 < len(toks) <= PHRASE_MAX:
+        return " ".join(toks)
     m = _WORD.search(w)
     if not m:
         return ""
@@ -260,8 +267,12 @@ def _forms(word: str) -> List[tuple]:
     OEWN lists irregular and inflected forms itself (ran → run); Morphy's suffix rules cover the rest."""
     en = _wordnet()
     cands = {word}
-    for fs in (_wn["morphy"](word) or {}).values():
-        cands |= set(fs)
+    if " " in word:  # a phrase: thinned out → thin out (base forms of its first word)
+        first, rest = word.split(" ", 1)
+        cands |= {f + " " + rest for f, _ in _forms(first)}
+    else:
+        for fs in (_wn["morphy"](word) or {}).values():
+            cands |= set(fs)
     pairs: List[tuple] = []
     for f in sorted(cands, key=lambda x: (x != word, x)):
         for x in en.words(f):
@@ -367,6 +378,9 @@ def ipa_of(word: str) -> List[str]:
     c = _ipa_db()
     if c is None:
         return []
+    if " " in word.strip():  # a phrase: each word's first pronunciation (thin out → θɪn aʊt)
+        parts = [ipa_of(x) for x in word.split()]
+        return [" ".join(p[0].strip("/") for p in parts).join("//")] if parts and all(parts) else []
     with _lock:
         r = c.execute("SELECT ipa FROM ipa WHERE word = ?", (word.lower(),)).fetchone()
     return r[0].split("\t") if r else []

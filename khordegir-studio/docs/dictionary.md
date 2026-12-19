@@ -33,7 +33,8 @@ For 🔊 the Studio's offline English voice is used when installed (`pip install
 | Tap a synonym / antonym | looks that word up in the same popup; ← returns |
 | more… | the 3rd–4th definitions, each definition's own examples (up to 2), all synonyms (≤ 24) / antonyms (≤ 16), sources |
 | Esc, ✕, a click elsewhere, the next beat | closes the popup |
-| Click blank prompter space | steps back / forward as before |
+| Click the prompter | never changes slides — use ← → (or Space / clicker) |
+| Select a word or a phrase of up to 5 words (thin out) | dictionary entry for it |
 | View → Dictionary: tap a word | on by default; off = taps step the prompter everywhere |
 | View → ★ My words… | your saved words with the pinned definition (remove ×, Export CSV) |
 

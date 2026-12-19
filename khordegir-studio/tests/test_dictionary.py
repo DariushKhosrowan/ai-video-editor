@@ -438,3 +438,20 @@ def test_lookup_from_server_threads_real_data():
     ts = [threading.Thread(target=go, args=(w,)) for w in ("happy", "increase", "running", "remarkable")]
     [t.start() for t in ts]; [t.join() for t in ts]
     assert sorted(out) == ["happy", "increase", "remarkable", "running"], out
+
+
+def test_phrase_lookup_real_data():
+    """A selected phrase (thin out / thinned out) is one dictionary entry, with its base form."""
+    from khordegir import dictionary as D
+    if not D.wordnet_ready():
+        import pytest
+        pytest.skip("WordNet not installed")
+    assert D.normalize("Thinned out.") == "thinned out"
+    r = D.lookup("thinned out")
+    assert r["lemma"] == "thin out" and r["senses"] and "sparse" in r["senses"][0]["definition"]
+
+
+def test_prompter_click_never_changes_slides():
+    from pathlib import Path
+    js = (Path(__file__).resolve().parents[1] / "khordegir/live_ui/studio.js").read_text()
+    assert 'clientWidth / 2 ? "next" : "prev"' not in js
