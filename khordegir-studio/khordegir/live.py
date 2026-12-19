@@ -46,7 +46,7 @@ from typing import Any, Dict, List, Optional
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
 from . import finish as finish_mod, music as music_lib, provenance as prov, voice_enhance, voice_file, watermark
-from .prefs_store import PrefsStore, atomic_write_json
+from .prefs_store import PROJECT_KEYS, PrefsStore, atomic_write_json
 from .project import PKG_DIR, load_project
 
 LIVE_DIR = PKG_DIR / "live_ui"
@@ -1241,6 +1241,12 @@ class LiveApp:
         if a == "map":
             _pf.set_language(str(body.get("lang") or ""), pid)
             return {}
+        if a == "unmap":
+            _pf.unmap(str(body.get("lang") or ""))
+            return {}
+        if a == "map_reset":  # Preferences → Profiles → Reset to defaults
+            _pf.reset_map()
+            return {}
         raise ValueError(f"unknown profiles action {a!r}")
 
     # ---- external voice round-trip (Adobe Podcast Enhance …) — always a recording of THIS project
@@ -1509,6 +1515,8 @@ class LiveApp:
                     return self._send(302, b"", "text/plain", {"Location": "/studio"})
                 if p == "/live/prefs":
                     return self._json(app.prefs_doc())
+                if p == "/live/prefs/project":
+                    return self._json({"view": app.store.project_prefs(app.pdir), "keys": list(PROJECT_KEYS), "project": str(app.pdir)})
                 if p == "/live/prefs/export":
                     body = json.dumps(app.store.export_doc(), ensure_ascii=False, indent=1).encode("utf-8")
                     return self._send(200, body, "application/json; charset=utf-8",
@@ -1765,7 +1773,7 @@ class LiveApp:
                         return self._json({"ok": False, "error": str(e)}, 400)
                 if url.path in ("/live/rec/start", "/live/rec/stop", "/live/session", "/live/prefs", "/live/run", "/live/open",
                                 "/live/export", "/live/reveal", "/live/state", "/live/recent/clear", "/live/recent/open",
-                                "/live/prefs/import", "/live/prefs/reset", "/live/voice/extract"):
+                                "/live/prefs/import", "/live/prefs/reset", "/live/prefs/project", "/live/voice/extract"):
                     try:
                         body = json.loads(self.rfile.read(n) or b"{}")
                         if url.path == "/live/rec/start":
@@ -1784,9 +1792,14 @@ class LiveApp:
                         if url.path == "/live/prefs/import":
                             app.store.import_doc(body)
                             return self._json({"ok": True, "prefs": app.prefs_doc()})
-                        if url.path == "/live/prefs/reset":
-                            app.store.reset()
+                        if url.path == "/live/prefs/reset":  # {} = everything · {"keys": [...]} = one section
+                            keys = body.get("keys") if isinstance(body, dict) else None
+                            app.store.reset([str(k) for k in keys] if isinstance(keys, list) else None)
                             return self._json({"ok": True, "prefs": app.prefs_doc()})
+                        if url.path == "/live/prefs/project":  # this project's own View + prompter settings ({} = use mine)
+                            view = body.get("view") if isinstance(body, dict) else None
+                            return self._json({"ok": True, "view": app.store.save_project_prefs(app.pdir, view if isinstance(view, dict) else None),
+                                               "keys": list(PROJECT_KEYS)})
                         if url.path == "/live/state":
                             snap = body if isinstance(body, dict) else {}
                             return self._json({"ok": True, "snapshot": app.store.save_snapshot(app.pdir, snap)})

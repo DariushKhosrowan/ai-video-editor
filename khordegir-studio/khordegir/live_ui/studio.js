@@ -88,10 +88,27 @@
   }
   // Every change: the localStorage cache at once, the server store (the truth) a moment later — one write per burst.
   let saving = Promise.resolve(), saveTimer = 0;
-  function cache() { prefs.savedAt = Date.now() / 1000; try { localStorage.setItem(LS, JSON.stringify(prefs)); } catch (_) {} }
+  // Per-project View + prompter settings (View → "Remember view & prompter for this project only"): while on, these
+  // keys are this project's own (~/.khordegir/project-prefs.json) and the global prefs keep your defaults for them.
+  const PROJECT_KEYS = ["layout", "split", "mirror", "nextLine", "thumb", "dictTap", "dictLine", "labels", "visualsOff", "fs", "font", "lh", "readRate", "readGap", "readStop"];
+  let projOn = false, globalView = {}, projSent = "";
+  const pick = (o, keys) => Object.fromEntries(keys.filter((k) => k in o).map((k) => [k, JSON.parse(JSON.stringify(o[k]))]));
+  function globalBody() { return projOn ? Object.assign({}, prefs, globalView) : prefs; } // what the global store gets
+  function pushProject(force) {
+    if (!projOn && !force) return Promise.resolve();
+    const view = projOn ? pick(prefs, PROJECT_KEYS) : {};
+    const body = JSON.stringify({ view });
+    if (body === projSent && !force) return Promise.resolve();
+    projSent = body;
+    // chained with the global writes: the server always gets them in the order they were made
+    saving = saving.then(() => fetch("/live/prefs/project", { method: "POST", headers: { "Content-Type": "application/json" }, body })).catch(() => {});
+    return saving;
+  }
+  function cache() { prefs.savedAt = Date.now() / 1000; if (!projOn) globalView = pick(prefs, PROJECT_KEYS); try { localStorage.setItem(LS, JSON.stringify(globalBody())); } catch (_) {} }
   function push() {
     clearTimeout(saveTimer); saveTimer = 0;
-    const body = JSON.stringify(prefs);
+    pushProject();
+    const body = JSON.stringify(globalBody());
     // chained: writes reach the server in order; tools (Finish, Export…) wait for the last one
     saving = saving.then(() => fetch("/live/prefs", { method: "POST", headers: { "Content-Type": "application/json" }, body })).catch(() => {});
     return saving;
@@ -107,7 +124,8 @@
   window.addEventListener("pagehide", () => {
     if (!saveTimer) return;
     clearTimeout(saveTimer); saveTimer = 0;
-    try { navigator.sendBeacon("/live/prefs", new Blob([JSON.stringify(prefs)], { type: "application/json" })); } catch (_) {}
+    try { navigator.sendBeacon("/live/prefs", new Blob([JSON.stringify(globalBody())], { type: "application/json" })); } catch (_) {}
+    if (projOn) { try { navigator.sendBeacon("/live/prefs/project", new Blob([JSON.stringify({ view: pick(prefs, PROJECT_KEYS) })], { type: "application/json" })); } catch (_) {} }
   });
   const keyList = (s) => String(s || "").split(",").map((k) => (k.trim() === "Space" || k === " " ? " " : k.trim())).filter((k, i, a) => k || (a.length === 1 && false));
   const keyIs = (ev, name) => keyList(prefs.keys[name]).includes(ev.key);
@@ -124,6 +142,8 @@
     document.body.classList.toggle("no-flags", !prefs.flags); $("mFlags").checked = !!prefs.flags;
     if (typeof renderFlags === "function" && window.studio.ready) renderFlags();
     $("mLogo").checked = !!prefs.logo; $("mVoice").checked = !!prefs.voice; $("mMusic").checked = !!prefs.music;
+    if ($("mProjView")) $("mProjView").checked = projOn;
+    if ($("pProjView")) { $("pProjView").checked = projOn; }
     $("mMirror").checked = !!prefs.mirror; $("mThumb").checked = !!prefs.thumb; $("mNextLine").checked = !!prefs.nextLine; $("mWebcam").checked = !!prefs.cam;
     $("mDictTap").checked = prefs.dictTap !== false; $("mDictLine").checked = !!prefs.dictLine;
     if (window.KhordegirDict) window.KhordegirDict.apply(prefs);
@@ -1186,6 +1206,8 @@
     musicFill(p);
     $("folderHint").textContent = "Takes are saved in: " + (meta.recordings || "recordings/") + " — a relative folder is inside the project.";
     fillDevices();
+    prefsProfilesFill();
+    if ($("pProjView")) $("pProjView").checked = projOn;
     $("dlgPrefs").showModal();
     showTab(tab || snapshot.prefsTab || "prompter");
   }
@@ -2051,6 +2073,76 @@
   document.querySelectorAll("input[name=mlayout]").forEach((i) => i.addEventListener("change", () => { prefs.layout = i.value; save(); }));
   document.querySelectorAll("input[name=msrc]").forEach((i) => i.addEventListener("change", () => { prefs.source = i.value; save(); }));
   $("mMirror").onchange = () => { prefs.mirror = $("mMirror").checked; save(); };
+  function setProjView(on) {
+    if (on === projOn) return;
+    if (on) { globalView = pick(prefs, PROJECT_KEYS); projOn = true; pushProject(true); setStatus("View & prompter settings are now remembered for this project only — other projects keep yours"); }
+    else { projOn = false; Object.assign(prefs, globalView); projSent = ""; pushProject(true); setStatus("This project uses your default view & prompter settings again"); }
+    save();
+  }
+  if ($("mProjView")) $("mProjView").onchange = () => setProjView($("mProjView").checked);
+  if ($("pProjView")) $("pProjView").onchange = () => setProjView($("pProjView").checked);
+
+  // ---- "Reset to defaults" per section: every Preferences tab, every Export section, the language → profile map
+  const SECTION_KEYS = {
+    prompter: ["fs", "mirror", "nextLine", "thumb", "layout", "split", "dictFa", "readVoice", "readRate", "readGap", "readStop"],
+    look: ["font", "lh", "fg", "bg", "acc"],
+    keys: ["keys"],
+    recording: ["source", "mic", "clean", "cam", "camDev", "camPos", "camSize", "countdown", "quality", "encoder", "mbps", "direct", "perfWarn", "prefix", "folder", "keepLive", "levelWarn", "sfx"],
+    retakes: ["flags", "autoFlag", "retakeCountdown", "preroll"],
+    logo: ["logo", "logoOpacity", "logoSize", "logoMargin", "logoPos"],   // your uploaded logo file stays
+    voice: Object.keys(DEFAULTS).filter((k) => /^voice/.test(k)),
+    music: Object.keys(DEFAULTS).filter((k) => /^music/.test(k)),
+  };
+  const EXPORT_SECTIONS = { exSecSource: ["exportSource"], exSecVideo: ["exportVideo", "exportQuality"], exSecVoice: SECTION_KEYS.voice,
+    exSecMusic: SECTION_KEYS.music, exSecLogo: SECTION_KEYS.logo, exSecExtras: ["exportExtras", "exportOpen"] };
+  function resetKeys(keys) {
+    keys.forEach((k) => { if (k in DEFAULTS) prefs[k] = JSON.parse(JSON.stringify(DEFAULTS[k])); });
+    save();
+  }
+  window.studio.resetSection = (sec) => resetKeys(SECTION_KEYS[sec] || []);
+  document.querySelectorAll("#dlgPrefs section[data-pane]").forEach((sec) => {
+    const name = sec.dataset.pane;
+    if (!SECTION_KEYS[name] && name !== "profiles") return;
+    const p = document.createElement("p"); p.className = "sec-reset";
+    p.innerHTML = `<button type="button" class="btn" data-reset="${name}" title="Only this tab goes back to its defaults; the other tabs are not touched">↺ Reset ${name === "profiles" ? "language → profile" : "this section"} to defaults</button>`;
+    sec.appendChild(p);
+    p.querySelector("button").onclick = async () => {
+      if (name === "profiles") { await profPost({ action: "map_reset" }, true); prefsProfilesFill(); setStatus("Language → profile back to the defaults (Persian, Arabic → Khordegir · English → Mazda Media)"); return; }
+      resetKeys(SECTION_KEYS[name]);
+      $("dlgPrefs").close(); openPrefs(name);
+      setStatus(`${sec.dataset.title || name[0].toUpperCase() + name.slice(1)} settings reset to defaults`);
+    };
+  });
+  Object.entries(EXPORT_SECTIONS).forEach(([id, keys]) => {
+    const fs = $(id); if (!fs) return;
+    const b = document.createElement("button"); b.type = "button"; b.className = "btn ex-sec-reset"; b.textContent = "↺ Defaults";
+    b.title = "This section back to its defaults (with a profile active: back to the profile's value for this project)";
+    fs.appendChild(b);
+    b.onclick = async () => {
+      resetKeys(keys);
+      const managed = ((ex.prof && ex.prof.keys) || []).filter((k) => keys.includes(k));
+      await Promise.all(managed.map((k) => profPost({ action: "override", key: k, value: null }, true)));
+      if (managed.length) await exProfiles();
+      exFill(); exAvailability(); exShow();
+      setStatus((fs.querySelector("legend") || fs).textContent.trim() + ": back to defaults");
+    };
+  });
+  // Preferences → Profiles: which export profile each language gets (the same map as Export → Profile)
+  async function prefsProfilesFill() {
+    const box = $("pProfMap"); if (!box) return;
+    let info;
+    try { info = await (await fetch("/live/profiles")).json(); } catch (_) { return; }
+    const opts = (sel) => info.profiles.map((x) => `<option value="${esc(x.id)}"${x.id === sel ? " selected" : ""}>${esc(x.name)}</option>`).join("");
+    const names = { en: "English", fa: "Persian (Farsi)", ar: "Arabic" };
+    box.innerHTML = Object.entries(info.map || {}).sort().map(([lang, id]) => `<label>${esc(names[lang] || lang)} <code>${esc(lang)}</code> → <select data-lang="${esc(lang)}">${opts(id)}</select>` +
+      (names[lang] ? "" : ` <button type="button" class="btn" data-unmap="${esc(lang)}" title="Forget this language">×</button>`) + "</label>").join("") +
+      `<label>Add a language <input type="text" id="pProfNewLang" placeholder="de" maxlength="5" style="width:5em"> → <select id="pProfNewTo">${opts("")}</select> <button type="button" class="btn" id="pProfAdd">Add</button></label>` +
+      `<p class="hint">${esc((info.current || {}).badge || "")}</p>`;
+    box.querySelectorAll("select[data-lang]").forEach((sel) => { sel.onchange = async () => { await profPost({ action: "map", lang: sel.dataset.lang, id: sel.value }, true); setStatus(`Videos in ${sel.dataset.lang} now get ${sel.selectedOptions[0].text}`); prefsProfilesFill(); }; });
+    box.querySelectorAll("[data-unmap]").forEach((b) => { b.onclick = async () => { await profPost({ action: "unmap", lang: b.dataset.unmap }, true); prefsProfilesFill(); }; });
+    $("pProfAdd").onclick = async () => { const l = $("pProfNewLang").value.trim().toLowerCase(); if (!/^[a-z]{2,5}$/.test(l)) { setStatus("A language code is 2-5 letters, e.g. de", true); return; } await profPost({ action: "map", lang: l, id: $("pProfNewTo").value }, true); prefsProfilesFill(); };
+  }
+  window.studio.prefsProfilesFill = prefsProfilesFill;
   $("mThumb").onchange = () => { prefs.thumb = $("mThumb").checked; save(); };
   $("mNextLine").onchange = () => { prefs.nextLine = $("mNextLine").checked; save(); };
   $("mDictTap").onchange = () => { prefs.dictTap = $("mDictTap").checked; save(); setStatus(prefs.dictTap ? "Dictionary on — tap a word for its definitions, synonyms and antonyms (never while recording)" : "Dictionary off — a tap on the prompter steps back / forward"); };
@@ -2161,6 +2253,11 @@
       const st = +(sp && sp.savedAt) || 0, lt = +(local && local.savedAt) || 0;
       if (local && (lt > st || !st)) { prefs = load(local); push(); }
       else if (sp) { prefs = load(sp); try { localStorage.setItem(LS, JSON.stringify(prefs)); } catch (_) {} }
+    } catch (_) {}
+    globalView = pick(prefs, PROJECT_KEYS);
+    try { // this project's own View + prompter settings win over the global ones
+      const pv = await (await fetch("/live/prefs/project")).json();
+      if (pv && pv.view && Object.keys(pv.view).length) { projOn = true; Object.assign(prefs, pv.view); projSent = JSON.stringify({ view: pick(prefs, PROJECT_KEYS) }); }
     } catch (_) {}
     try { const s = await (await fetch("/live/state")).json(); snapshot = s.snapshot || {}; recent = s.recent || []; } catch (_) { snapshot = {}; }
     applyPrefs();

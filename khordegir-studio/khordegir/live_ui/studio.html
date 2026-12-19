@@ -114,6 +114,7 @@
       <label class="check dict-fa-only" data-feature="view.translate_line" title="Needs Preferences → Prompter → Show Persian translations"><input type="checkbox" id="mDictLine"> Persian translation under the prompter text</label>
       <button data-feature="view.my_words" data-act="myWords">★ My words… (saved words, export CSV)</button>
       <label class="check" data-feature="view.visuals_off" title="Saves battery: the stage stops drawing, Record takes your voice + slide timings, Export rebuilds every scene at full quality"><input type="checkbox" id="mVisualsOff"> Visuals off (save battery, render at export)</label>
+      <label class="check" data-feature="view.project_view" title="Text size, font, read-aloud speed, layout and these View toggles for this project only (your defaults stay for the other projects)"><input type="checkbox" id="mProjView"> Remember view &amp; prompter for this project only</label>
       <label class="check" data-feature="view.presentation_labels" title="Off = clean video: no eyebrows, kickers, chapter chips or slide counters"><input type="checkbox" id="mLabels"> Presentation labels (eyebrows, chapter chips)</label>
       <hr>
       <button data-feature="view.blank" data-act="go" data-go="blank">Blank stage (toggle)<kbd>B</kbd></button>
@@ -170,7 +171,7 @@
 <!-- ============================== dialogs ============================== -->
 <dialog id="dlgPrefs" class="wide"><form method="dialog">
   <h2>Preferences</h2>
-  <div class="tabs"><button type="button" data-tab="prompter" class="on">Prompter</button><button type="button" data-tab="look">Fonts &amp; colours</button><button type="button" data-tab="keys">Keys</button><button type="button" data-tab="recording">Recording</button><button type="button" data-tab="retakes">Flags &amp; retakes</button><button type="button" data-tab="logo">Logo</button><button type="button" data-tab="voice">Voice</button><button type="button" data-tab="music">Music</button></div>
+  <div class="tabs"><button type="button" data-tab="prompter" class="on">Prompter</button><button type="button" data-tab="look">Fonts &amp; colours</button><button type="button" data-tab="keys">Keys</button><button type="button" data-tab="recording">Recording</button><button type="button" data-tab="retakes">Flags &amp; retakes</button><button type="button" data-tab="logo">Logo</button><button type="button" data-tab="voice">Voice</button><button type="button" data-tab="music">Music</button><button type="button" data-tab="profiles">Profiles</button></div>
   <section data-pane="prompter">
     <label>Text size (px) <input type="number" id="pFs" min="20" max="160" step="2"></label>
     <label class="check"><input type="checkbox" id="pMirror"> Mirror (beam-splitter glass)</label>
@@ -178,6 +179,7 @@
     <label class="check"><input type="checkbox" id="pThumb"> Show next-beat thumbnail</label>
     <label>Layout <select id="pLayout"><option value="side">Side by side</option><option value="stack">Stage above prompter</option><option value="stage">Stage only</option><option value="prompter">Prompter only</option></select></label>
     <label>Prompter width (side by side, %) <input type="number" id="pSplit" min="25" max="70" step="1"></label>
+    <label class="check" data-feature="prompter.project_view" title="On: text size, font, speed, layout and the View toggles are remembered for this project only; your defaults stay for the other projects. Off: this project uses your defaults again"><input type="checkbox" id="pProjView"> Remember view &amp; prompter settings (layout, text size, font, read-aloud speed, View toggles) for this project only</label>
     <label class="check" data-feature="prompter.dict_fa" title="Off: the dictionary popup is English only (definitions, synonyms, antonyms). On: it also shows the Persian meaning, a selected phrase is translated, and View → Persian translation under the prompter appears. Needs: python3 -m khordegir dictionary --install --with-persian"><input type="checkbox" id="pDictFa"> Show Persian translations (dictionary popup, selected phrases, line under the prompter)</label>
     <fieldset class="read-aloud" data-feature="prompter.read_aloud"><legend>Read aloud (practice pronunciation)</legend>
     <label>Voice <select id="pReadVoice"></select></label>
@@ -286,6 +288,10 @@
     <p><label class="btn file-btn">Add your own music file… <input type="file" id="pMusicUpload" accept="audio/*" hidden></label>
       <button type="button" class="btn" id="pMusicRun">Add music to the last take now</button></p>
     <p class="hint">Pick the music before you record and it is applied every time you finish a take; or add it to any take afterwards (Export → Recordings… → 🎵 Music, or the button above). The music is loudness-matched, ducked while you speak and comes back up in your pauses; the picture is copied, never re-encoded. Tip: a tense track for the hook first, then the main bed, then an emotional one for the ending. Use headphones if you play the preview while recording. The bundled tracks are CC BY 4.0 and Content-ID checked: Finish writes <code>&lt;video&gt;.music-credits.txt</code> — paste it in the YouTube description. Your own files go in the project's <code>music/</code> folder.</p>
+  </section>
+  <section data-pane="profiles" hidden data-feature="prefs.profiles">
+    <p class="hint">Export → Profile "Auto" picks the brand preset from the video's language. Which profile each language gets (the same map as Export → Profile → Language → profile):</p>
+    <div id="pProfMap" class="prof-map"></div>
   </section>
   <menu class="prefs-menu"><button id="prefsExport" type="button" data-feature="file.prefs_export" title="Download every setting as a .json file">Export settings…</button><label class="btn file-btn" data-feature="file.prefs_import" title="Load settings from an exported .json file">Import settings… <input type="file" id="prefsImport" accept="application/json,.json" hidden></label><span class="grow"></span><button value="cancel" type="submit" formnovalidate>Cancel</button><button id="prefsReset" type="button">Reset to defaults</button><button id="prefsSave" value="save" class="primary">Save</button></menu>
 </form></dialog>
@@ -449,7 +455,7 @@
   <div id="tlLoading" class="tl-loading" hidden>Reading the waveform…</div>
 </dialog>
 <script src="/live_ui/job-panel.js?v=20261220a"></script>
-<script src="/live_ui/studio.js?v=20261220b"></script>
+<script src="/live_ui/studio.js?v=20261220c"></script>
 <script src="/live_ui/timeline.js?v=20261216a"></script>
 <script src="/live_ui/dictionary.js?v=20261219c"></script>
 <script src="/live_ui/setup-status.js?v=20261219a"></script>

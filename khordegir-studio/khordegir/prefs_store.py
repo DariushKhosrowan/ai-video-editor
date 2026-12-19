@@ -27,6 +27,10 @@ from typing import Any, Dict, List, Optional
 
 SCHEMA = 2
 STATE_SCHEMA = 1
+PROJECT_SCHEMA = 1
+# Settings a project may keep for itself (View menu + prompter speed/font): ~/.khordegir/project-prefs.json
+PROJECT_KEYS = ("layout", "split", "mirror", "nextLine", "thumb", "dictTap", "dictLine", "labels", "visualsOff",
+                "fs", "font", "lh", "readRate", "readGap", "readStop")
 RECENT_MAX = 10
 ENV = "KHORDEGIR_CONFIG_DIR"
 _LOCK = threading.RLock()
@@ -172,21 +176,62 @@ class PrefsStore:
             atomic_write_json(self.prefs_file, doc)
         return doc
 
-    def reset(self) -> Dict[str, Any]:
-        """Back to the defaults (the old file stays as prefs.json.bak)."""
-        return self.save({})
+    def reset(self, keys: Optional[List[str]] = None) -> Dict[str, Any]:
+        """Back to the defaults (the old file stays as prefs.json.bak). ``keys``: only those (one Preferences
+        section's "Reset to defaults"); the server defaults fill them in again on the next read."""
+        if keys is None:
+            return self.save({})
+        with _LOCK:
+            cur = self.load()
+            drop = {str(k) for k in keys}
+            p = {k: v for k, v in cur["prefs"].items() if k not in drop}
+            if "keys" in cur["prefs"] and any(k.startswith("keys.") for k in drop) and isinstance(cur["prefs"]["keys"], dict):
+                p["keys"] = {k: v for k, v in cur["prefs"]["keys"].items() if f"keys.{k}" not in drop}
+            return self.save(p)
 
     def export_doc(self) -> Dict[str, Any]:
         doc = self.load()
-        return {"app": "khordegir-studio", "kind": "prefs", **doc}
+        return {"app": "khordegir-studio", "kind": "prefs", **doc, "projectPrefs": self.all_project_prefs()}
 
     def import_doc(self, doc: Any) -> Dict[str, Any]:
         if not isinstance(doc, dict):
             raise ValueError("not a settings file")
         if doc.get("kind") not in (None, "prefs") or (doc.get("app") not in (None, "khordegir-studio")):
             raise ValueError("this file is not Khordegir Studio settings")
-        m = migrate({k: v for k, v in doc.items() if k not in ("app", "kind")})
+        pp = doc.get("projectPrefs")
+        m = migrate({k: v for k, v in doc.items() if k not in ("app", "kind", "projectPrefs")})
+        if isinstance(pp, dict):
+            for proj, view in pp.items():
+                if isinstance(view, dict):
+                    self.save_project_prefs(Path(proj), view)
         return self.save(m["prefs"])
+
+    # ---- per-project View + prompter settings (they win over the global prefs for that project only)
+    @property
+    def project_prefs_file(self) -> Path:
+        return self.folder / "project-prefs.json"
+
+    def all_project_prefs(self) -> Dict[str, Dict[str, Any]]:
+        raw = read_json(self.project_prefs_file)
+        projects = raw.get("projects") if isinstance(raw, dict) and isinstance(raw.get("projects"), dict) else {}
+        return {k: {kk: vv for kk, vv in v.items() if kk in PROJECT_KEYS} for k, v in projects.items() if isinstance(v, dict)}
+
+    def project_prefs(self, project: Path) -> Dict[str, Any]:
+        return dict(self.all_project_prefs().get(str(Path(project).resolve())) or {})
+
+    def save_project_prefs(self, project: Path, view: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+        """``view`` = this project's own View/prompter settings (only PROJECT_KEYS are kept); None or {} = use the
+        global ones again (Reset to my defaults)."""
+        key = str(Path(project).resolve())
+        clean = {k: v for k, v in (view or {}).items() if k in PROJECT_KEYS}
+        with _LOCK:
+            allp = self.all_project_prefs()
+            if clean:
+                allp[key] = clean
+            else:
+                allp.pop(key, None)
+            atomic_write_json(self.project_prefs_file, {"schema": PROJECT_SCHEMA, "savedAt": time.time(), "projects": allp})
+        return clean
 
     # ---- state: last session per project + recent
     def state(self) -> Dict[str, Any]:

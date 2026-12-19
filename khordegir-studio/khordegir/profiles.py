@@ -340,6 +340,23 @@ def set_language(lang: str, pid: str) -> None:
         save(doc)
 
 
+def reset_map() -> Dict[str, str]:
+    """Language → profile back to the built-in defaults (Persian/Arabic → Khordegir, English → Mazda Media)."""
+    with _LOCK:
+        doc = load()
+        doc["map"] = dict(DEFAULT_MAP)
+        save(doc)
+        return dict(doc["map"])
+
+
+def unmap(lang: str) -> None:
+    """Forget a language you added (a built-in language goes back to its default)."""
+    with _LOCK:
+        doc = load()
+        doc["map"].pop(str(lang).lower()[:5], None)
+        save(doc)
+
+
 def export_json(pid: str) -> Dict[str, Any]:
     doc = load()
     if pid not in doc["profiles"]:

@@ -383,3 +383,8 @@ dialog a.btn { display: inline-block; padding: 6px 12px; border: 1px solid #3a3a
 .rec-recover[hidden] { display: none; }
 .rec-recover .rr-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 4px 0; }
 .rec-recover .rr-row span { flex: 1 1 320px; }
+/* Preferences / Export: "Reset to defaults" per section; Preferences → Profiles (language → profile) */
+.sec-reset { margin-top: 1em; border-top: 1px solid #ffffff1a; padding-top: .6em; }
+.ex-sec-reset { float: right; font-size: .8em; padding: .1em .5em; opacity: .75; }
+.ex-sec-reset:hover { opacity: 1; }
+.prof-map label { display: block; margin: .35em 0; }
