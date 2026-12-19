@@ -1106,6 +1106,9 @@ class LiveApp:
             if pic.get("verdict") == "mismatch":
                 raise ValueError(prov.mismatch_message(rec, tproj, pic))
         self._touch_recording(rec)
+        # export profile (brand preset): global prefs ⊕ the profile ⊕ this project's own settings
+        from . import profiles as _profiles
+        prefs, prof = _profiles.effective_prefs(prefs, tproj, str(body.get("profile") or "auto"))
         quality = str(body.get("quality") or "high")
         crf = self.CRF.get(quality, 18)
         stem = re.sub(r"[^\w.\- ]+", "_", str(body.get("name") or "")).strip(" .")
@@ -1116,7 +1119,7 @@ class LiveApp:
         if out is not None and out.is_file() and (out.with_name(out.stem + ".beats.json").is_file() or VOICE_OUT.search(out.name) is None
                                                   and any(x["name"] == out.name for x in self.recordings())):
             raise ValueError(f"{out.name} is one of your raw takes — choose another file name so it is not overwritten")
-        args = ["finish", str(rec), "--crf", str(crf), "--project", str(tproj)]
+        args = ["finish", str(rec), "--crf", str(crf), "--project", str(tproj), "--profile", "none"]  # profile applied above
         if crisp:
             args.append("--rerender")
         if out is not None:
@@ -1144,10 +1147,59 @@ class LiveApp:
             else:
                 out = rec.with_name(rec.stem + "-final.mp4") if rec.suffix.lower() == ".mp4" else rec.with_suffix(".mp4")
         info = {"out": str(out), "outName": out.name, "folder": str(self.recorder.folder), "recording": rec_name,
+                "profile": prof.get("badge", ""), "profileId": prof.get("id", ""),
                 "voiceFile": vf.name if vf else "", **prov.identity(tproj),
                 "music": bool(music_lib.from_prefs(prefs, tproj)), "extras": [s["label"] for s in steps[1:]]}
         jid = self.jobs.start_chain(steps, PKG_DIR.parent, {"export": info})
         return {"job": jid, **info}
+
+    # ---- export profiles (brand presets) — see profiles.py
+    def profiles_info(self) -> Dict[str, Any]:
+        from . import profiles as _pf
+        doc = _pf.load()
+        r = _pf.resolve(self.pdir, "auto", doc)
+        ov = _pf.overrides(self.pdir)
+        eff = dict(_pf.prefs_from_profile(r["profile"]), **ov)
+        return {"profiles": [{"id": k, **v} for k, v in doc["profiles"].items()], "map": doc["map"],
+                "current": {"id": r["id"], "auto": r["auto"], "badge": r["badge"], "reason": r.get("reason", ""),
+                            "chosen": doc["projects"].get(str(Path(self.pdir).resolve()), "auto")},
+                "effective": eff, "overrides": ov, "keys": sorted(set(_pf.PREFS_KEYS.values()))}
+
+    def profiles_action(self, body: Dict[str, Any]) -> Dict[str, Any]:
+        """use | override | reset | create | duplicate | rename | update | delete | import | export | map."""
+        from . import profiles as _pf
+        a = str(body.get("action") or "")
+        pid = str(body.get("id") or "")
+        if a == "use":  # this project's profile (auto = detect from the language)
+            _pf.set_project_override(self.pdir, pid or "auto")
+            return {}
+        if a == "override":
+            _pf.set_override(self.pdir, str(body["key"]), body.get("value"))
+            return {}
+        if a == "reset":
+            _pf.clear_overrides(self.pdir)
+            return {}
+        if a == "create":
+            return {"id": _pf.create(str(body.get("name") or "New profile"))}
+        if a == "duplicate":
+            return {"id": _pf.duplicate(pid, body.get("name"))}
+        if a == "rename":
+            _pf.rename(pid, str(body.get("name") or pid))
+            return {}
+        if a == "update":
+            _pf.update(pid, **(body.get("fields") or {}))
+            return {}
+        if a == "delete":
+            _pf.delete(pid)
+            return {}
+        if a == "import":
+            return {"id": _pf.import_json(body.get("data"))}
+        if a == "export":
+            return {"file": _pf.export_json(pid)}
+        if a == "map":
+            _pf.set_language(str(body.get("lang") or ""), pid)
+            return {}
+        raise ValueError(f"unknown profiles action {a!r}")
 
     # ---- external voice round-trip (Adobe Podcast Enhance …) — always a recording of THIS project
     def own_recording(self, name: str) -> Path:
@@ -1499,6 +1551,8 @@ class LiveApp:
                     return self._send(200, data, "audio/mp4")
                 if p == "/live/recordings":
                     return self._json({"folder": str(app.recorder.folder), "recordings": app.recordings()})
+                if p == "/live/profiles":
+                    return self._json(app.profiles_info())
                 if p == "/live/rec/orphans":  # takes interrupted by a crash / closed tab: Continue take · Keep · Discard
                     return self._json({"takes": app.recorder.orphans()})
                 if p == "/live/jobs":  # failed / interrupted jobs (also from before a Studio restart) that can be resumed
@@ -1639,6 +1693,20 @@ class LiveApp:
                         return self._json({"ok": False, "error": str(e)}, 404)
                     except ValueError as e:
                         return self._json({"ok": False, "error": str(e), "gap": True}, 409)
+                if url.path == "/live/profiles/logo":
+                    try:
+                        from . import profiles as _pf
+                        _pf.set_logo(qs.get("id", ""), self.rfile.read(n) if n else b"", "." + unquote(qs.get("ext", "png")).lstrip("."))
+                        return self._json({"ok": True, **app.profiles_info()})
+                    except (ValueError, OSError) as e:
+                        return self._json({"ok": False, "error": str(e)}, 400)
+                if url.path == "/live/profiles":
+                    try:
+                        body = json.loads(self.rfile.read(n) or b"{}")
+                        out = app.profiles_action(body if isinstance(body, dict) else {})
+                        return self._json({"ok": True, **out, **app.profiles_info()})
+                    except (ValueError, OSError, KeyError) as e:
+                        return self._json({"ok": False, "error": str(e)}, 400)
                 if url.path == "/live/rec/journal":
                     try:
                         body = json.loads(self.rfile.read(n) or b"{}")

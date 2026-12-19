@@ -168,6 +168,10 @@ Finish خودش یک‌بار نصبش می‌کند (در لاگ همان کا�
 
 جزئیات: `docs/resumable-jobs.md`.
 
+### پروفایل‌های خروجی (برند) · Export profiles
+
+در Export… بخش **Profile**: «Mazda Media» برای ویدیوهای انگلیسی (لوگوی M طلایی، تم mazda-media) و «خرده‌گیر» برای ویدیوهای فارسی (زیرنویس راست‌به‌چپ، تم khordegir-dark). حالت **Auto** زبان ویدیو را از فیلد `language:` یا از متن روایت تشخیص می‌دهد و نشان می‌دهد («Auto: Khordegir (detected Persian)»). انتخاب شما برای هر پروژه به خاطر سپرده می‌شود. لوگوی خرده‌گیر هنوز در مخزن نیست: با دکمهٔ **Logo…** آن را تعیین کنید (تا آن موقع واترمارک خاموش است). جزئیات: `docs/export-profiles.md`.
+
 ## قالب‌ها (۴۶ قالب آماده)
 فهرست کامل با تصویر و فیلدها: [`khordegir/gallery/GALLERY.md`](khordegir/gallery/GALLERY.md) — اسم‌ها:
 - **اصلی و پایه:** `title_card` `big_number` `image_text` `bar_chart` `bullet_list` `line_chart` `compare` `counter_grid` `quote` `section_break` `image_full` `three_cards` `chat` `timeline` `chart` (از فایل JSON) `layers` (طرح لایه‌ای JSON) `cam` `article_zoom` `icon_grid` `quote_photo` `stat_split` `mascot_talk`

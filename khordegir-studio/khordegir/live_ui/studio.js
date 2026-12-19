@@ -1660,13 +1660,63 @@
     const extras = exExtras().map((x) => ({ stills: "contact sheet + PDF", cues: "cue sheet", build: "slide clips", golden: "golden check" }[x]));
     $("exSummary").innerHTML = "Will produce " + parts.join(" · ") + (extras.length ? " · then " + extras.join(", ") : "") + (p.music ? " · + music-credits.txt" : "");
   }
-  function exSet(patch, soon) { Object.assign(prefs, patch); if (soon) saveSoon(); else save(); exShow(); }
+  function exSet(patch, soon) {
+    Object.assign(prefs, patch); if (soon) saveSoon(); else save(); exShow();
+    // a setting the export profile manages is remembered for THIS project (profile = defaults, project on top)
+    const keys = (ex.prof && ex.prof.keys) || [];
+    Object.keys(patch).filter((k) => keys.includes(k)).forEach((k) => profPost({ action: "override", key: k, value: patch[k] }, true));
+  }
+  // ---- export profiles (brand presets): Auto from the language, or chosen and remembered per project
+  async function profPost(body, quiet) {
+    let r;
+    try { r = await (await fetch("/live/profiles", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })).json(); }
+    catch (e) { r = { ok: false, error: e.message }; }
+    if (!r.ok) { setStatus("Profile: " + r.error, true); return null; }
+    if (!quiet) exProfShow(r, true); else ex.prof = r;
+    return r;
+  }
+  async function exProfiles() {
+    try { exProfShow(await (await fetch("/live/profiles")).json(), true); } catch (_) {}
+  }
+  function exProfShow(info, apply) {
+    ex.prof = info;
+    const cur = info.current || {};
+    $("exProfile").innerHTML = `<option value="auto">Auto (from the video's language)</option>` +
+      info.profiles.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}${p.builtin ? "" : " (yours)"}</option>`).join("");
+    $("exProfile").value = cur.chosen || "auto";
+    $("exProfileBadge").textContent = cur.badge || "";
+    const p = info.profiles.find((x) => x.id === cur.id) || {};
+    $("exProfileNote").textContent = [p.note, p.theme ? "theme " + p.theme : "", p.captionsDirection ? "captions " + p.captionsDirection.toUpperCase() + (p.captionsFont ? " · " + p.captionsFont : "") : "",
+      p.channelName ? "channel " + p.channelName + (p.channelHandle ? " " + p.channelHandle : "") : "",
+      Object.keys(info.overrides || {}).length ? "this project changes: " + Object.keys(info.overrides).join(", ") : ""].filter(Boolean).join(" · ");
+    $("exProfDelete").disabled = !!p.builtin;
+    $("exProfLangTo").innerHTML = info.profiles.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("");
+    $("exProfLangTo").value = info.map[$("exProfLang").value] || "";
+    if (apply && info.effective) { Object.assign(prefs, info.effective); exFill(); exAvailability(); exShow(); }
+  }
+  $("exProfile").onchange = () => profPost({ action: "use", id: $("exProfile").value });
+  $("exProfDup").onclick = () => { const p = ex.prof && ex.prof.current; const n = prompt("Name of the copy", ""); if (p && n) profPost({ action: "duplicate", id: p.id, name: n }).then((r) => r && profPost({ action: "use", id: r.id })); };
+  $("exProfRename").onclick = () => { const p = ex.prof && ex.prof.current; const n = p && prompt("New name", ""); if (n) profPost({ action: "rename", id: p.id, name: n }); };
+  $("exProfDelete").onclick = () => { const p = ex.prof && ex.prof.current; if (p && confirm("Delete this profile?")) profPost({ action: "delete", id: p.id }); };
+  $("exProfReset").onclick = () => profPost({ action: "reset" });
+  $("exProfExport").onclick = async () => { const p = ex.prof && ex.prof.current; const r = p && await profPost({ action: "export", id: p.id }, true); if (r && r.file) dl(new Blob([JSON.stringify(r.file, null, 1)], { type: "application/json" }), p.id + ".khordegir-profile.json"); };
+  $("exProfImport").onchange = async () => { const f = $("exProfImport").files[0]; if (!f) return; try { await profPost({ action: "import", data: JSON.parse(await f.text()) }); setStatus("Profile imported"); } catch (e) { setStatus("Import: " + e.message, true); } $("exProfImport").value = ""; };
+  $("exProfLogo").onchange = async () => {
+    const f = $("exProfLogo").files[0], p = ex.prof && ex.prof.current; if (!f || !p) return;
+    const ext = (f.name.match(/\.[a-z]+$/i) || [".png"])[0];
+    const r = await (await fetch(`/live/profiles/logo?id=${encodeURIComponent(p.id)}&ext=${encodeURIComponent(ext)}`, { method: "POST", body: f })).json();
+    if (r.ok) { exProfShow(r, true); setStatus("Logo set for the profile"); } else setStatus("Logo: " + r.error, true);
+    $("exProfLogo").value = "";
+  };
+  $("exProfLang").onchange = () => { if (ex.prof) $("exProfLangTo").value = ex.prof.map[$("exProfLang").value] || ""; };
+  $("exProfLangTo").onchange = () => profPost({ action: "map", lang: $("exProfLang").value, id: $("exProfLangTo").value });
   async function openExport() {
     if ($("dlgExport").open) return;
     closeMenus();
     if (rec) setStatus("Recording — stop it before you export", "warn");
     try { ex.recs = (await (await fetch("/live/recordings")).json()).recordings || []; } catch (_) { ex.recs = []; }
     if (!musicTracks.length) { try { musicTracks = (await (await fetch("/live/music")).json()).tracks || []; } catch (_) { musicTracks = []; } }
+    await exProfiles();
     const takes = ex.recs.filter((r) => r.session || exIsTake(r.name));
     $("exRec").innerHTML = takes.map((r) => `<option value="${esc(r.name)}">${esc(r.session ? "⚑ " + r.name.replace(/\.session\.json$/, "") + " (session)" : r.name)} · ${(r.bytes / 1e6).toFixed(1)} MB${r.mp4 ? " · mp4 ✓" : ""}</option>`).join("");
     // the recording selected last time in THIS project (session restore, Open recent → a recording)

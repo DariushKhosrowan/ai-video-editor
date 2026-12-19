@@ -221,6 +221,18 @@ def build_parser() -> argparse.ArgumentParser:
     p_fin.add_argument("--voice-file", default=None, help="Your own enhanced voice (Adobe Podcast Enhance …, WAV/MP3): replaces the take's sound — aligned, trimmed to the take — instead of the built-in clean-up; picture copied")
     p_fin.add_argument("--voice-file-lufs", default="-16", help="Loudness for --voice-file: LUFS (default -16) or off to keep it as delivered")
     _job_flags(p_fin)
+    p_fin.add_argument("--profile", default="auto", help="Export profile (brand preset): auto (from the video's language: Persian → Khordegir, English → Mazda Media), a profile id, or none. Its logo is used when --logo is not given")
+    p_prof = sub.add_parser("profiles", help="Export profiles (brand presets): list; --detect PROJECT; --use ID --project P; --map fa=khordegir; --set-logo ID FILE; --export ID; --import FILE")
+    p_prof.add_argument("--detect", metavar="PROJECT", help="Which profile a project gets (and why)")
+    p_prof.add_argument("--use", metavar="ID", help="Remember this profile for --project (auto = detect)")
+    p_prof.add_argument("--project", help="Project folder for --use")
+    p_prof.add_argument("--map", metavar="LANG=ID", help="Language → profile (e.g. fa=khordegir)")
+    p_prof.add_argument("--set-logo", nargs=2, metavar=("ID", "FILE"), help="Give a profile its logo (PNG with transparency works best)")
+    p_prof.add_argument("--duplicate", nargs=2, metavar=("ID", "NAME"))
+    p_prof.add_argument("--rename", nargs=2, metavar=("ID", "NAME"))
+    p_prof.add_argument("--delete", metavar="ID")
+    p_prof.add_argument("--export", metavar="ID", help="Print a profile as JSON")
+    p_prof.add_argument("--import", dest="import_file", metavar="FILE", help="Add a profile from a JSON file")
     p_jobs = sub.add_parser("jobs", help="List unfinished / failed jobs that can be resumed (--all: finished ones too)")
     p_jobs.add_argument("--all", action="store_true", help="Also list finished jobs")
     p_jobs.add_argument("--json", action="store_true", help="Machine-readable output")
@@ -515,6 +527,43 @@ def _argv_for_resume(argv: Optional[List[str]]) -> List[str]:
     return out
 
 
+def _profiles_cmd(args) -> int:
+    from . import profiles as pf
+    if args.map:
+        lang, _, pid = args.map.partition("=")
+        pf.set_language(lang, pid)
+    if args.set_logo:
+        pf.set_logo(args.set_logo[0], Path(args.set_logo[1]).read_bytes(), Path(args.set_logo[1]).suffix)
+    if args.duplicate:
+        print("created", pf.duplicate(args.duplicate[0], args.duplicate[1]))
+    if args.rename:
+        pf.rename(*args.rename)
+    if args.delete:
+        pf.delete(args.delete)
+    if args.import_file:
+        print("imported", pf.import_json(Path(args.import_file).read_text(encoding="utf-8")))
+    if args.use:
+        if not args.project:
+            print("--use needs --project")
+            return 2
+        pf.set_project_override(Path(args.project), args.use)
+    if args.export:
+        print(json.dumps(pf.export_json(args.export), ensure_ascii=False, indent=1))
+        return 0
+    if args.detect:
+        r = pf.resolve(Path(args.detect), "auto")
+        print(r["badge"])
+        return 0
+    doc = pf.load()
+    for pid, p in doc["profiles"].items():
+        print(f"{pid:16} {p['name']}{' (built-in)' if p.get('builtin') else ''} · languages {', '.join(p.get('languages') or []) or '—'}"
+              f" · theme {p.get('theme') or '—'} · logo {p.get('logoFile') or ('off' if not p.get('logo') else 'default')}")
+        if p.get("note"):
+            print(f"{'':16} {p['note']}")
+    print("language → profile: " + ", ".join(f"{k}={v}" for k, v in sorted(doc["map"].items())))
+    return 0
+
+
 def _jobs_cmd(args) -> int:
     from . import steps as _st
     jobs = _st.list_jobs(include_done=args.all)
@@ -707,6 +756,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             print("DIFF", e)
         print("golden: REPRODUCED" if not errs else f"golden: {len(errs)} difference(s)")
         return 0 if not errs else 1
+    if args.command == "profiles":
+        return _profiles_cmd(args)
     if args.command == "jobs":
         return _jobs_cmd(args)
     if args.command == "resume":
@@ -717,6 +768,16 @@ def main(argv: Optional[List[str]] = None) -> int:
         from .watermark import make as make_watermark, POSITIONS
         from .voice_enhance import make as make_voice
         wm = make_watermark(args.logo, args.logo_opacity, args.logo_size, args.logo_margin, args.logo_position) if args.logo else None
+        if not args.logo and args.profile != "none":  # the export profile's logo (auto: from the video's language)
+            from . import profiles as _pf
+            from . import provenance as _prov
+            try:
+                _pdir = _prov.take_project(Path(args.recording).resolve(), args.project)
+            except Exception:
+                _pdir = Path(args.project).resolve() if args.project else None
+            _r = _pf.resolve(_pdir, args.profile)
+            wm = _pf.watermark_for(_r["profile"], _pdir)
+            print(f"profile: {_r['badge']}" + ("" if wm else " · no logo"), flush=True)
         from .voice_enhance import controls_from_args as _vc
         voice = make_voice(args.voice, args.voice_strength, args.voice_lufs, args.voice_backend, controls=_vc(args, "voice-"),
                            true_peak=args.voice_true_peak) if args.voice and args.voice != "off" else None

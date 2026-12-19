@@ -366,6 +366,12 @@
    "before": "Export showed one bar per chain step; Retry redid everything",
    "after": "job panel (dock + Export): overall and step %, ETA, speed, ✓/✗/• steps, log; Resume from failed step · Retry this step only · Start over; unfinished jobs after a restart",
    "selector": "#exJob"
+  },
+  {
+   "id": "export_profiles",
+   "before": "one set of export settings for every channel",
+   "after": "Export → Profile: brand presets (Mazda Media, Khordegir, your own), auto from the video's language with a badge, remembered per project; duplicate / rename / delete / import / export JSON; language → profile map",
+   "selector": "#exProfile"
   }
  ]
 }

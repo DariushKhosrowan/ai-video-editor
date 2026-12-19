@@ -303,6 +303,18 @@
   <header class="ex-head"><h2 id="exTitle">Export</h2><button type="button" class="ex-x" id="exClose" title="Close (Esc)" aria-label="Close">×</button></header>
   <p class="ex-summary" id="exSummary" aria-live="polite"></p>
   <div class="ex-grid">
+    <fieldset class="ex-sec ex-wide" id="exSecProfile" data-feature="export.profile"><legend>Profile</legend>
+      <p class="ex-row"><label>Profile <select id="exProfile" title="A brand preset: logo, theme, captions, music, quality … Auto picks it from the video's language"></select></label>
+        <span class="ex-badge" id="exProfileBadge" aria-live="polite"></span></p>
+      <p class="ex-row"><button type="button" class="btn" id="exProfDup">Duplicate</button> <button type="button" class="btn" id="exProfRename">Rename</button>
+        <button type="button" class="btn" id="exProfDelete">Delete</button> <button type="button" class="btn" id="exProfExport">Export JSON</button>
+        <label class="btn file-btn">Import JSON… <input type="file" id="exProfImport" accept=".json,application/json" hidden></label>
+        <label class="btn file-btn" title="This profile's own logo (its watermark is off until it has one)">Logo… <input type="file" id="exProfLogo" accept=".png,.webp,.jpg,.jpeg" hidden></label>
+        <button type="button" class="btn" id="exProfReset" title="Forget the settings you changed for this project only">Reset to profile</button></p>
+      <p class="ex-row"><label>Language → profile <select id="exProfLang"><option value="fa">Persian (fa)</option><option value="en">English (en)</option><option value="ar">Arabic (ar)</option></select></label>
+        <select id="exProfLangTo" aria-label="Profile for this language"></select></p>
+      <p class="hint" id="exProfileNote"></p>
+    </fieldset>
     <fieldset class="ex-sec" id="exSecSource"><legend>Source</legend>
       <label class="radio"><input type="radio" name="exSource" value="last" id="exSrcLast" title="The take you recorded last in this project"> <span>Last take <i class="why" id="exSrcLastWhy"></i></span></label>
       <label class="radio"><input type="radio" name="exSource" value="pick" id="exSrcPick" title="Any take or flagged session recorded for this project"> <span>A recording: <select id="exRec" aria-label="Recording"></select> <i class="why" id="exSrcPickWhy"></i></span></label>

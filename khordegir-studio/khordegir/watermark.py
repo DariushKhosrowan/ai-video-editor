@@ -59,6 +59,11 @@ def custom_logo(prefs: Dict[str, Any], project_dir: str | Path) -> Optional[Path
     name = str((prefs or {}).get("logoFile") or "").strip()
     if not name:
         return None
+    if Path(name).expanduser().is_absolute():  # an export profile's own logo (kept in the user's config folder)
+        f = Path(name).expanduser()
+        if not f.is_file():
+            raise FileNotFoundError(f"logo not found: {f} (Export → Profile → Logo)")
+        return f
     root = Path(project_dir).resolve()
     f = (root / name).resolve()
     try:
