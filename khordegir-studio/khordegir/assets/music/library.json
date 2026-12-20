@@ -1,5 +1,5 @@
 {
- "note": "Background music bundled with Khordegir Studio. All tracks CC BY 4.0 except sleep-rain-pads-cc0 (CC0 1.0, public domain) (Mikael Hellman: checked against YouTube Content ID by the composer; Kevin MacLeod / incompetech.com: not registered with Content ID). Credit goes in the video description (khordegir writes <video>.music-credits.txt). Tracks with a 'neutral' score were ranked for use under speech: steady loudness, little energy in the voice band, few jumps. Tracks with \"sleep\": true are long, calm beds for sleep-story narration (preset 'sleep' in music.py). Licences: MUSIC-LICENSES.md.",
+ "note": "Background music bundled with Khordegir Studio. All tracks CC BY 4.0 except the *-cc0 sleep beds (CC0 1.0) and the two public-domain piano recordings sleep-piano-gymnopedie / sleep-piano-adagio (Mikael Hellman: checked against YouTube Content ID by the composer; Kevin MacLeod / incompetech.com: not registered with Content ID). Credit goes in the video description (khordegir writes <video>.music-credits.txt). Tracks with a 'neutral' score were ranked for use under speech: steady loudness, little energy in the voice band, few jumps. Tracks with \"sleep\": true are long, calm beds for sleep-story narration (preset 'sleep' in music.py). Licences: MUSIC-LICENSES.md.",
  "tracks": [
   {
    "id": "strain",
@@ -402,7 +402,8 @@
    "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1500075",
    "license": "CC BY 4.0",
    "sleep": true,
-   "changes": "trimmed to its calm section (0:01-19:40, before the closing swell) with a 10 s fade-out"
+   "changes": "trimmed to its calm section (0:01-19:40, before the closing swell) with a 10 s fade-out",
+   "tag": "piano"
   },
   {
    "id": "sleep-peace-of-mind",
@@ -415,7 +416,8 @@
    "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200099",
    "license": "CC BY 4.0",
    "changes": "trimmed to the first 15:00 with a 10 s fade-out",
-   "sleep": true
+   "sleep": true,
+   "tag": "piano"
   },
   {
    "id": "sleep-rain-pads-cc0",
@@ -427,7 +429,92 @@
    "use": "Sleep-story alternate, public domain (no credit, no Content ID)",
    "page": "https://freemusicarchive.org/music/holiznacc0/space-sleep-meditation/rain-sleep-meditation/",
    "license": "CC0 1.0",
-   "sleep": true
+   "sleep": true,
+   "tag": "ambient"
+  },
+  {
+   "id": "sleep-ambient-drift-cc0",
+   "title": "Too Brief A Time To Be Anything",
+   "artist": "HoliznaCC0",
+   "file": "sleep-ambient-drift-cc0.mp3",
+   "duration": 900.0,
+   "tag": "ambient",
+   "mood": "Warm slow-drifting pads in A minor, very steady, no drums",
+   "use": "Sleep-story bed: dark-warm documentary ambient, public domain",
+   "page": "https://freemusicarchive.org/music/holiznacc0/space-sleep-meditation/too-brief-a-time-to-be-anything/",
+   "license": "CC0 1.0",
+   "sleep": true,
+   "changes": "15:00 excerpt (0:20-15:20 of 45:00) with a 3 s fade-in and 10 s fade-out, levelled to -18 LUFS"
+  },
+  {
+   "id": "sleep-ambient-cosmic-cc0",
+   "title": "Cosmic Waves",
+   "artist": "HoliznaCC0",
+   "file": "sleep-ambient-cosmic-cc0.mp3",
+   "duration": 900.0,
+   "tag": "ambient",
+   "mood": "Deep spacious synth-string swells, slow and dreamy, no drums",
+   "use": "Sleep-story bed: night-sky / ancient-empire atmosphere, public domain",
+   "page": "https://freemusicarchive.org/music/holiznacc0/space-sleep-meditation/cosmic-waves/",
+   "license": "CC0 1.0",
+   "sleep": true,
+   "changes": "15:00 excerpt (0:40-15:40 of 33:04) with a 3 s fade-in and 10 s fade-out, levelled to -18 LUFS"
+  },
+  {
+   "id": "sleep-piano-gymnopedie",
+   "title": "Gymnopédie No. 1 (Erik Satie)",
+   "artist": "Robin Alciatore (Musopen)",
+   "file": "sleep-piano-gymnopedie.mp3",
+   "duration": 181.6,
+   "tag": "piano",
+   "mood": "Slow, sad solo piano ('lent et douloureux'), sparse and hushed",
+   "use": "Sleep-story bed: melancholy piano; short, loops with the 8 s crossfade",
+   "page": "https://commons.wikimedia.org/wiki/File:Erik_Satie_-_gymnopedies_-_la_1_ere._lent_et_douloureux.ogg",
+   "license": "Public domain",
+   "sleep": true,
+   "changes": "lead-in silence trimmed, gentle compression (loudness range 6.6 LU), levelled to -18 LUFS"
+  },
+  {
+   "id": "sleep-piano-adagio",
+   "title": "Piano Sonata No. 8 'Pathétique' – II. Adagio cantabile (Beethoven)",
+   "artist": "Daniel Veesey",
+   "file": "sleep-piano-adagio.mp3",
+   "duration": 379.4,
+   "tag": "piano",
+   "mood": "Tender, warm slow piano melody, classic and reflective",
+   "use": "Sleep-story bed: gentle piano for biographies and endings",
+   "page": "https://freemusicarchive.org/music/Daniel_Veesey/Beethovens_Sonata_No_in_C_Minor_Pathetique/Sonata_8_Pathetique_-_II_Adagio_cantabile/",
+   "license": "Public domain",
+   "sleep": true,
+   "changes": "lead-in and trailing silence trimmed, gentle compression (loudness range 6.5 LU), levelled to -18 LUFS"
+  },
+  {
+   "id": "sleep-eastern-temple-cc0",
+   "title": "Egyptian meditation music",
+   "artist": "HaelDB",
+   "file": "sleep-eastern-temple-cc0.mp3",
+   "duration": 121.1,
+   "tag": "eastern",
+   "mood": "Low drone with slow plucked modal (Middle-Eastern) phrases, mellow",
+   "use": "Sleep-story bed: Persian / ancient Near East segments, public domain",
+   "page": "https://opengameart.org/content/egyptian-meditation-music",
+   "license": "CC0 1.0",
+   "sleep": true,
+   "changes": "end fade shortened for looping (0:00-2:01), levelled to -18 LUFS"
+  },
+  {
+   "id": "sleep-eastern-ney-cc0",
+   "title": "Ney over drone (arrangement)",
+   "artist": "avnonsen (ney) & HoliznaCC0 (drone), arranged for Khordegir",
+   "file": "sleep-eastern-ney-cc0.mp3",
+   "duration": 600.0,
+   "tag": "eastern",
+   "mood": "Breathy solo ney phrases drifting over a soft A-minor drone, no drums",
+   "use": "Sleep-story bed: Persian / Sufi atmosphere, public domain",
+   "page": "https://freesound.org/people/avnonsen/sounds/440815/",
+   "license": "CC0 1.0",
+   "sleep": true,
+   "changes": "new 10:00 mix: 'ney-1.wav' (avnonsen, Freesound, CC0) placed twice with light echo over '20 Minute Meditation 1' (HoliznaCC0, FMA, CC0, 1:00-11:00, low-passed)"
   }
  ]
 }

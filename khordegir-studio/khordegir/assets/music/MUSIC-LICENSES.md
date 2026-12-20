@@ -1,6 +1,6 @@
 # Sleep-story music: licences
 
-Three long, calm beds for the English **"history stories for sleep"** channel (slow narration, ~2-hour monetised
+Nine calm beds for the English **"history stories for sleep"** channel (slow narration, ~2-hour monetised
 episodes). They are in `library.json` (`"sleep": true`); `--music sleep` (or the **Sleep Stories** export profile)
 uses the default at a constant low level. The other bundled tracks are listed in `CREDITS.md`.
 
@@ -49,3 +49,40 @@ Changes: trimmed to the first 15:00 with a 10 s fade-out
   claims are released within 72 hours (https://incompetech.com/music/royalty-free/youtube-contentid.html).
 * **HoliznaCC0 (CC0 1.0):** public domain, so no credit is needed and the track has no Content ID registration. This is the
   zero-claim choice if a channel wants no risk at all.
+
+## More sleep beds (added 2026-12-20), in the style of KALAQ MEDIA
+
+Reference: KALAQ MEDIA (@kalaqmedia) videos credit one track each in YouTube's Music box: "Air Prelude" (Kevin MacLeod,
+CC BY, Content ID pre-registered) and "Falling Rain" (Myuu, a paid/Content-ID catalogue). Neither is reused here; these
+are claim-free beds with the same feel: slow, dark-warm, no drums, no vocals. Each has a `tag` (ambient / piano /
+eastern) shown in the Studio's "Sleep stories" picker. All are levelled to -18 LUFS (true peak -2 dBTP), 192 kbps.
+
+| id | Tag | Title | Artist / performer | Length | Licence | Content ID | Source | Licence page |
+|---|---|---|---|---|---|---|---|---|
+| `sleep-ambient-drift-cc0` | ambient | Too Brief A Time To Be Anything | HoliznaCC0 | 15:00 (of 45:00) | CC0 1.0 | none known | https://freemusicarchive.org/music/holiznacc0/space-sleep-meditation/too-brief-a-time-to-be-anything/ | https://creativecommons.org/publicdomain/zero/1.0/ |
+| `sleep-ambient-cosmic-cc0` | ambient | Cosmic Waves | HoliznaCC0 | 15:00 (of 33:04) | CC0 1.0 | none known | https://freemusicarchive.org/music/holiznacc0/space-sleep-meditation/cosmic-waves/ | https://creativecommons.org/publicdomain/zero/1.0/ |
+| `sleep-piano-gymnopedie` | piano | Gymnopédie No. 1 (Satie) | Robin Alciatore (Musopen) | 3:02 | Public domain (composition and recording) | low; famous piece, a false match is possible | https://commons.wikimedia.org/wiki/File:Erik_Satie_-_gymnopedies_-_la_1_ere._lent_et_douloureux.ogg | Commons: "Public domain music from musopen.com" |
+| `sleep-piano-adagio` | piano | Pathétique Sonata – II. Adagio cantabile (Beethoven) | Daniel Veesey | 6:19 | Public domain (FMA "Public Domain"; Commons CC0) | low; famous piece, a false match is possible | https://freemusicarchive.org/music/Daniel_Veesey/Beethovens_Sonata_No_in_C_Minor_Pathetique/Sonata_8_Pathetique_-_II_Adagio_cantabile/ | https://creativecommons.org/licenses/publicdomain/ |
+| `sleep-eastern-temple-cc0` | eastern | Egyptian meditation music | HaelDB | 2:01 | CC0 1.0 | none known | https://opengameart.org/content/egyptian-meditation-music | https://creativecommons.org/publicdomain/zero/1.0/ |
+| `sleep-eastern-ney-cc0` | eastern | Ney over drone (arrangement) | avnonsen (ney) + HoliznaCC0 (drone) | 10:00 | CC0 1.0 (both sources) | none known | https://freesound.org/people/avnonsen/sounds/440815/ and https://freemusicarchive.org/music/holiznacc0/space-sleep-meditation/20-minute-meditation-1/ | https://creativecommons.org/publicdomain/zero/1.0/ |
+
+Edits, so loops land smoothly (the mixer crossfades loops by 8 s):
+* HoliznaCC0 beds: a steady 15-minute stretch, skipping the original fade-in and closing fade; 3 s fade-in, 10 s fade-out.
+  Loudness range 2.5 LU (drift) and 4.3 LU (cosmic).
+* Piano recordings: lead-in/trailing silence trimmed and gentle compression (2.5:1 above -30 dB), so loudness range is
+  ~6.5 LU instead of ~11-13 LU: no loud chords jolting a sleeping listener. These two are short; they loop.
+* `sleep-eastern-temple-cc0`: closing fade shortened so the 2-minute piece loops cleanly.
+* `sleep-eastern-ney-cc0`: a new 10-minute mix made for this library. No long CC0 Persian ney/santur bed exists, so
+  the CC0 solo ney recording "ney-1.wav" (avnonsen, Freesound) is placed twice, with a light echo, over a low-passed
+  stretch (1:00-11:00) of HoliznaCC0's "20 Minute Meditation 1" (also CC0, same A-minor centre). CC0 allows this.
+
+No credit is legally needed for any of these six. `khordegir finish … --music …` still writes a courtesy line, e.g.:
+
+```
+"Gymnopédie No. 1 (Erik Satie)" performed by Robin Alciatore (Musopen) — public domain recording, credit not required
+"Cosmic Waves" by HoliznaCC0 — public domain (CC0 1.0), credit not required
+```
+
+Content ID: none of the six sources registers its music with Content ID (CC0 / public domain, no distributor). The
+two classical pieces are famous, so a false automatic match against some label's recording is possible though unlikely;
+if one lands, dispute it as "public domain" and link the source page above.

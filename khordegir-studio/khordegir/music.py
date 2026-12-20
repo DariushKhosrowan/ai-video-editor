@@ -277,6 +277,9 @@ def credits_text(entries: List[Dict[str, Any]]) -> str:
         elif e.get("license", "").startswith("CC0"):
             # public domain: no credit required — a courtesy line keeps the description honest about the source
             lines += [f"\"{e['title']}\" by {e['artist']} — public domain (CC0 1.0), credit not required", e.get("page") or "", ""]
+        elif e.get("license", "").lower().startswith("public domain"):
+            # public-domain composition and recording (e.g. Musopen): no credit required, courtesy line only
+            lines += [f"\"{e['title']}\" performed by {e['artist']} — public domain recording, credit not required", e.get("page") or "", ""]
         elif e.get("source") != "bundled":
             lines += [f"Music: {e['title']} (your own file — add its credit/licence here if it needs one)", ""]
     return ("Music\n" + "\n".join(l for l in lines if l is not None)).rstrip() + "\n" if lines else ""

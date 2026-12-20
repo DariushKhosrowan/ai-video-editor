@@ -1326,7 +1326,7 @@
   // A saved id that is not in the library (a deleted file …) still gets an option, so showing the picker never
   // silently swaps the saved choice for the first track.
   function musicOptions(keep) {
-    const opt = (t) => `<option value="${esc(t.id)}">${Number.isFinite(t.neutral) ? "◎ " + Math.round(t.neutral) + " · " : ""}${esc(t.title)}${t.mood ? " — " + esc(t.mood) : ""}${t.use && !Number.isFinite(t.neutral) ? " (" + esc(t.use) + ")" : ""}${t.source === "project" ? " · your file" : ""}</option>`;
+    const opt = (t) => `<option value="${esc(t.id)}">${t.sleep && t.tag ? "[" + esc(t.tag) + "] " : ""}${Number.isFinite(t.neutral) ? "◎ " + Math.round(t.neutral) + " · " : ""}${esc(t.title)}${t.mood ? " — " + esc(t.mood) : ""}${t.use && !Number.isFinite(t.neutral) ? " (" + esc(t.use) + ")" : ""}${t.source === "project" ? " · your file" : ""}</option>`;
     const neutral = musicTracks.filter((t) => Number.isFinite(t.neutral) && t.source !== "project").sort((a, b) => b.neutral - a.neutral);
     const sleep = musicTracks.filter((t) => t.sleep && t.source !== "project");
     const mood = musicTracks.filter((t) => !Number.isFinite(t.neutral) && !t.sleep && t.source !== "project");

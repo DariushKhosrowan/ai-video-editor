@@ -20,7 +20,7 @@ def test_bundled_library_has_files_and_credits():
     ids = [t["id"] for t in lib]
     assert {"strain", "dark-secret", "reaching-far", "forged-in-sorrow", "nexus", "moon"} <= set(ids)
     for t in lib:
-        assert Path(t["path"]).is_file() and t["license"] in ("CC BY 4.0", "CC0 1.0") and t["page"].startswith("https://")
+        assert Path(t["path"]).is_file() and t["license"] in ("CC BY 4.0", "CC0 1.0", "Public domain") and t["page"].startswith("https://")
     txt = mu.credits_text([dict(t) for t in lib[:2]])
     assert "licensed under CC BY 4.0" in txt and "creativecommons.org/licenses/by/4.0" in txt
 
@@ -123,6 +123,14 @@ def test_sleep_preset_and_tracks():
     lib = {t["id"]: t for t in mu.bundled()}
     for tid in ("sleep-relaxing-piano", "sleep-peace-of-mind", "sleep-rain-pads-cc0"):
         assert lib[tid]["sleep"] is True and lib[tid]["duration"] >= 600  # long beds: few loop seams in a 2 h episode
+    sleep = [t for t in lib.values() if t.get("sleep")]
+    assert len(sleep) >= 9 and {t.get("tag") for t in sleep} >= {"ambient", "piano", "eastern"}
+    for t in sleep:  # every sleep bed: a mood tag, a licence that allows monetised use, and a file under 25 MB
+        assert t.get("tag") and t.get("mood") and t.get("page")
+        assert t["license"].startswith(("CC0", "CC BY", "Public domain"))
+        assert (mu.MUSIC_DIR / t["file"]).stat().st_size < 25 * 1024 * 1024
+    pd = mu.credits_text([dict(lib["sleep-piano-gymnopedie"])])
+    assert "public domain recording" in pd
     assert (mu.MUSIC_DIR / "MUSIC-LICENSES.md").is_file()
     m = mu.make("sleep")
     assert m["tracks"] == ["sleep-relaxing-piano"] and m["preset"] == "sleep"
