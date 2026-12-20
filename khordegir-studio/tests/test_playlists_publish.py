@@ -331,10 +331,10 @@ def test_validate_limits():
 
 def test_publish_dry_run_cli(studio, capsys):
     ep = _episode(studio)
-    assert main(["publish", str(ep), "--dry-run", "--when", "2030-01-06T20:00Z"]) == 0
+    assert main(["publish", str(ep), "--dry-run", "--no-preflight", "--when", "2030-01-06T20:00Z"]) == 0
     out = capsys.readouterr().out
     assert "dry run" in out and "27 (Education)" in out and "2030-01-06T20:00:00Z" in out and "✓ ready to upload" in out
-    assert main(["publish", str(ep), "--dry-run", "--when", "2001-01-01T20:00Z"]) == 1
+    assert main(["publish", str(ep), "--dry-run", "--no-preflight", "--when", "2001-01-01T20:00Z"]) == 1
 
 
 def test_upload_kit(studio):
@@ -352,10 +352,14 @@ def test_upload_kit(studio):
 
 # ------------------------------------------------------------------ upload with the API mocked
 class FakeGoogle:
-    def __init__(self):
+    """The Data API as far as publish needs it: resumable upload, thumbnails, playlists, captions, the channel's uploads
+    list (empty unless ``videos`` is given) and the processing check (``processing`` = the status it reports)."""
+    def __init__(self, videos=None, processing=None):
         self.calls = []
         self.received = 0
         self.playlists = 0
+        self.videos = videos or []
+        self.processing = processing or {"uploadStatus": "processed", "privacyStatus": "private"}
 
     def __call__(self, method, url, headers=None, data=None, timeout=300):
         self.calls.append((method, url, dict(headers or {}), data))
@@ -369,19 +373,27 @@ class FakeGoogle:
             return 200, {}, json.dumps({"id": "VID123", "status": {"privacyStatus": "private"}}).encode()
         if "thumbnails/set" in url:
             return 200, {}, b'{"items": []}'
+        if "upload/youtube/v3/captions" in url:
+            return 200, {}, b'{"id": "CAP1"}'
         if "/playlists?" in url:
             self.playlists += 1
             return 200, {}, b'{"id": "PL999"}'
-        if "/playlistItems?" in url:
+        if "/playlistItems?" in url and method == "POST":
             return 200, {}, b'{"id": "PI1"}'
+        if "/playlistItems?" in url:
+            return 200, {}, json.dumps({"items": [{"contentDetails": {"videoId": v["id"]}} for v in self.videos]}).encode()
+        if "/videos?" in url and "processingDetails" in url:
+            return 200, {}, json.dumps({"items": [{"id": "VID123", "status": self.processing, "processingDetails": {}}]}).encode()
+        if "/videos?" in url:
+            return 200, {}, json.dumps({"items": self.videos}).encode()
         if "channels?" in url:
-            return 200, {}, b'{"items": [{"id": "UC1", "snippet": {"title": "Mazda Media"}}]}'
+            return 200, {}, b'{"items": [{"id": "UC1", "snippet": {"title": "Mazda Media"}, "contentDetails": {"relatedPlaylists": {"uploads": "UU1"}}}]}'
         return 404, {}, b'{"error": {"message": "unexpected"}}'
 
 
 def _signed_in():
     yt.token_file().parent.mkdir(parents=True, exist_ok=True)
-    yt.token_file().write_text(json.dumps({"access_token": "tok", "refresh_token": "r", "expires_at": 9e12}))
+    yt.token_file().write_text(json.dumps({"access_token": "tok", "refresh_token": "r", "expires_at": 9e12, "scope": " ".join(yt.SCOPES)}))
 
 
 def test_publish_uploads_sets_thumbnail_and_playlist(studio, monkeypatch):
@@ -391,9 +403,11 @@ def test_publish_uploads_sets_thumbnail_and_playlist(studio, monkeypatch):
     monkeypatch.setattr(yt, "CHUNK", 256 * 1024)  # two chunks → one 308 resume
     _signed_in()
     seen = []
-    res = yt.publish(ep, when="2030-01-06T20:00Z", root=studio, log=lambda m: None, progress=seen.append)
+    monkeypatch.setattr(yt, "POLL_INTERVAL", 0)
+    res = yt.publish(ep, when="2030-01-06T20:00Z", root=studio, log=lambda m: None, progress=seen.append, preflight=False)
     assert res["url"] == "https://youtu.be/VID123" and res["playlist_id"] == "PL999" and res["warnings"] == []
-    init = fake.calls[0]
+    assert res["processing"]["state"] == "ready"
+    init = next(c for c in fake.calls if "upload/youtube/v3/videos" in c[1])
     assert "uploadType=resumable" in init[1] and "notifySubscribers=true" in init[1] and "part=snippet%2Cstatus" in init[1]
     body = json.loads(init[3])
     sn, st = body["snippet"], body["status"]
@@ -406,7 +420,7 @@ def test_publish_uploads_sets_thumbnail_and_playlist(studio, monkeypatch):
     assert seen[-1] == 1.0 and len(seen) >= 2
     th = next(c for c in fake.calls if "thumbnails/set" in c[1])
     assert "videoId=VID123" in th[1] and th[2]["Content-Type"] == "image/jpeg" and len(th[3]) < 2 * 1024 * 1024
-    item = json.loads(next(c for c in fake.calls if "/playlistItems?" in c[1])[3])
+    item = json.loads(next(c for c in fake.calls if "/playlistItems?" in c[1] and c[0] == "POST")[3])
     assert item["snippet"] == {"playlistId": "PL999", "resourceId": {"kind": "youtube#video", "videoId": "VID123"}}
     pl = pls.load("calm-medieval-life", studio)
     assert pl["youtube_playlist_id"] == "PL999"
@@ -419,7 +433,8 @@ def test_publish_uploads_sets_thumbnail_and_playlist(studio, monkeypatch):
     (ep2 / "youtube-upload.json").unlink()
     m = yt.gather(ep2, root=studio, now=dt.datetime(2030, 1, 6, 9, 0, tzinfo=UTC))
     assert m["publish_at"] == "2030-01-07T20:00:00Z"                                    # Sunday 6 Jan is taken → Monday
-    yt.publish(ep2, root=studio, log=lambda m: None, overrides={"publish_at": m["publish_at"]})
+    yt.publish(ep2, root=studio, log=lambda m: None, overrides={"publish_at": m["publish_at"], "title": "Winter Nights | Calm History for Bedtime"},
+               preflight=False)
     assert fake.playlists == 1
 
 
@@ -429,7 +444,7 @@ def test_publish_refuses_invalid_and_needs_login(studio, monkeypatch):
     with pytest.raises(yt.YouTubeError, match="fix these first"):
         yt.publish(ep, root=studio, overrides={"title": "x" * 120}, log=lambda m: None)
     with pytest.raises(yt.YouTubeError, match="not signed in"):
-        yt.publish(ep, when="2030-01-06T20:00Z", root=studio, log=lambda m: None)
+        yt.publish(ep, when="2030-01-06T20:00Z", root=studio, log=lambda m: None, preflight=False)
 
 
 def test_token_refresh_and_whoami(monkeypatch, tmp_path):
