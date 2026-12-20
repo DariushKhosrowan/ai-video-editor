@@ -1570,25 +1570,22 @@ class LiveApp:
                         return self._send(404, str(e).encode(), "text/plain")
                 if p == "/live/projects":
                     return self._json({"projects": app.projects()})
-                if p.startswith(("/live/playlists", "/live/publish", "/live/youtube")):  # Channel → Playlists / Publish
-                    from . import live_publish as lp
+                if p.startswith(("/live/playlists", "/live/publish", "/live/youtube", "/live/exports", "/live/analytics")):
+                    from . import live_publish as lp  # Channel → Playlists / Publish / Connect YouTube / Analytics
                     q = {k: v[0] for k, v in parse_qs(url.query).items()}
+                    if p.startswith(lp.LOCAL_ONLY) and not lp.is_local(self.client_address[0]):
+                        return self._json({"ok": False, "error": "only on the computer running the Studio"}, 403)
                     try:
-                        if p == "/live/playlists":
-                            return self._json(lp.playlists_doc(app))
-                        if p == "/live/playlists/export":
-                            return self._send(200, lp.export_text(app, q.get("slug", "")).encode("utf-8"), "text/plain; charset=utf-8")
-                        if p == "/live/publish/preview":
-                            return self._json(lp.preview(app))
-                        if p == "/live/publish/thumb":
-                            return self._file(lp.thumb_file(app))
-                        if p == "/live/publish/status":
-                            return self._json(lp.publish_status())
-                        if p == "/live/youtube":
-                            return self._json(lp.youtube_status())
-                    except (ValueError, FileNotFoundError, OSError) as e:
+                        res = lp.get_route(app, p, q)
+                        if res is None:
+                            return self._send(404, b"not found", "text/plain")
+                        if isinstance(res, tuple) and res[0] == "text":
+                            return self._send(200, res[1].encode("utf-8"), "text/plain; charset=utf-8")
+                        if isinstance(res, tuple) and res[0] == "file":
+                            return self._file(res[1])
+                        return self._json(res)
+                    except (ValueError, FileNotFoundError, OSError, RuntimeError) as e:
                         return self._json({"ok": False, "error": str(e)}, 400)
-                    return self._send(404, b"not found", "text/plain")
                 if p == "/live/provenance":
                     qs = dict(x.split("=", 1) for x in url.query.split("&") if "=" in x)
                     try:
@@ -1795,17 +1792,18 @@ class LiveApp:
                         return self._json({"ok": False, "error": str(e)}, 404)
                     except (ValueError, OSError) as e:
                         return self._json({"ok": False, "error": str(e)}, 400)
-                if url.path in ("/live/playlists", "/live/playlists/open", "/live/publish"):
+                if url.path.startswith(("/live/playlists", "/live/publish", "/live/youtube")):
                     from . import live_publish as lp
+                    if url.path.startswith(lp.LOCAL_ONLY) and not (lp.is_local(self.client_address[0]) and lp.origin_ok(self.headers.get("Origin"))):
+                        return self._json({"ok": False, "error": "only on the computer running the Studio"}, 403)
                     try:
                         body = json.loads(self.rfile.read(n) or b"{}")
                         if not isinstance(body, dict):
                             raise ValueError("expected a JSON object")
-                        if url.path == "/live/playlists":
-                            return self._json(lp.playlists_action(app, body))
-                        if url.path == "/live/playlists/open":
-                            return self._json(lp.open_episode(app, str(body.get("episode") or "")))
-                        return self._json(lp.publish(app, body))
+                        res = lp.post_route(app, url.path, body)
+                        if res is None:
+                            return self._json({"ok": False, "error": "not found"}, 404)
+                        return self._json(res)
                     except (ValueError, FileNotFoundError, FileExistsError, OSError, RuntimeError) as e:
                         return self._json({"ok": False, "error": str(e)}, 400)
                 if url.path == "/live/rec/recover":

@@ -382,8 +382,32 @@
   {
    "id": "channel_publish",
    "before": "title, description, tags, thumbnail, playlist and schedule copied into YouTube Studio by hand",
-   "after": "Channel → Publish to YouTube…: every field filled from video.yaml / PLAN.md / channel.yaml, editable with counters, thumbnail preview, checks, Copy per field; Dry run · Write upload kit · Upload (progress + link) to the next free slot (Mon/Wed/Fri/Sun 20:00 UTC) — docs/youtube-publish.md",
+   "after": "Channel → Publish to YouTube…: pick the file from the episode's exports (newest pre-selected), pre-flight on that file (length ≤ 15:00, picture, codecs, loudness, no sleep words, title, description, tags, thumbnail, chapters), chapters + captions timed from the narration, one-click Publish (pre-flight → upload → captions → thumbnail → playlist → schedule → processing check) with a step view; resumable, duplicate guard, next free slot checked against the channel; every field editable with counters; Dry run · Write upload kit — docs/youtube-publish.md",
    "selector": "[data-feature='channel.publish'],#dlgPublish"
+  },
+  {
+   "id": "channel_connect",
+   "before": "`khordegir youtube login --client-secret …` in a terminal; Testing-mode sign-ins expired every 7 days",
+   "after": "Channel → Connect YouTube…: one button opens Google's sign-in (loopback + PKCE), shows the channel name + avatar; guided 3-minute setup with direct console links (Personal-mode client, both APIs), drop / choose / find-in-Downloads the client JSON, checked at once; silent token refresh; reconnect prompt only when the sign-in is really revoked (Testing-mode expiry explained)",
+   "selector": "[data-feature='channel.connect'],#dlgYouTube,#ytDrop"
+  },
+  {
+   "id": "channel_status",
+   "before": "(none)",
+   "after": "menu bar chip: connected (avatar + name) / needs reconnect / not set up — click to open Connect YouTube",
+   "selector": "#ytChip"
+  },
+  {
+   "id": "channel_analytics",
+   "before": "YouTube Studio in a browser",
+   "after": "Channel → Analytics…: 7/28/90-day totals with trend (subscribers, views, watch time, avg view, subscribers ±), per-video table with retention curves, traffic sources, countries, playlists, best posting slot, plain-language insights; cached, last updated + Refresh; CLI `khordegir youtube stats`",
+   "selector": "[data-feature='channel.analytics'],#dlgAnalytics"
+  },
+  {
+   "id": "channel_exports",
+   "before": "finished MP4s found by browsing the folder",
+   "after": "Channel → Exports of this video… (and 🎞 per episode in Playlists): every export with date, length, resolution, size and how it was made; deleted files drop out; Publish this… preselects it; CLI `khordegir youtube exports <episode>`",
+   "selector": "[data-feature='channel.exports'],#dlgExports"
   }
  ]
 }
