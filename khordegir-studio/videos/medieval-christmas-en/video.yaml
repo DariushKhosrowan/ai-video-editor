@@ -32,6 +32,24 @@ copy:
 - mp4
 - png
 - prompter
+music:
+  profile: sleep
+  tracks:
+  - sleep-ambient-drift-cc0
+  level: -14.0
+  duck: 0.0
+  fade_in: 5.0
+  fade_out: 10.0
+  xfade: 8.0
+  title: Too Brief A Time To Be Anything
+  artist: HoliznaCC0
+  album: Space, Sleep, Meditation
+  license: CC0 1.0 (public domain dedication) - no credit required; credited anyway
+  license_url: https://creativecommons.org/publicdomain/zero/1.0/
+  source: https://freemusicarchive.org/music/holiznacc0/space-sleep-meditation/too-brief-a-time-to-be-anything/
+  original: 'FMA download 2026-12-21: 45:00, 256 kbps MP3, sha256 161daca3df08017953dbe013bcdf5e59025900a055591b6d1e0a49c71703cd4f'
+  bundled_file: khordegir/assets/music/sleep-ambient-drift-cc0.mp3 = original 0:20-15:20 (matched to the download, correlation 1.0), 3 s fade-in, 10 s fade-out, -18 LUFS
+  credit: 'Music: "Too Brief A Time To Be Anything" by HoliznaCC0 (Free Music Archive), CC0 1.0 public domain.'
 sources:
 - Nicholas Orme, 'Christmas in Medieval England' (extract from Going to Church in Medieval England, Yale UP), 2025. https://yalebooks.co.uk/blog/christmas-in-medieval-england/
 - London Museum (M. Jeater), How did medieval Londoners celebrate Christmas? https://www.londonmuseum.org.uk/collections/london-stories/how-did-medieval-londoners-celebrate-christmas
