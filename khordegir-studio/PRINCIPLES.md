@@ -44,43 +44,44 @@
 - ⛔ ادغام در `master`، force-push یا حذف تاریخچه بدون تأیید صاحب پروژه.
 - ⛔ کتابخانه‌ای با مجوز ناسازگار. **هشدار باز:** مجوز استاندارد GSAP استفاده در ابزارهای ساخت انیمیشن بی‌کد که با Webflow رقابت کنند را منع می‌کند (به نقل Gemini، هنوز تأیید حقوقی نشده). پیش از انتشار عمومی/تجاری باید بررسی و در صورت لزوم جایگزین MIT (مثلاً anime.js یا Motion One) سنجیده شود.
 
-## تم کانال Mazda Media (درخواست صاحب پروژه، ۲۰۲۶-۱۲-۱۴؛ تغییر نام ۲۰۲۶-۱۲-۱۷) / Mazda Media channel theme
+## تم کانال Mazda Media: تاریخ آرام شبانه (درخواست صاحب پروژه، ۲۰۲۶-۱۲-۲۱) / Mazda Media channel theme: calm night-time history
 
-> خلاصه: کانال انگلیسی Mazda Media (نام قبلی English Convey تا ۲۰۲۶-۱۲-۱۷) درباره‌ی **تاریخ و حقایق شگفت‌انگیز** است، نه خودسازی.
+> خلاصه: از ۲۰۲۶-۱۲-۲۱ کانال (English Convey تا ۲۰۲۶-۱۲-۱۷، اکنون Mazda Media) داستان‌های تاریخی **آرام و دلنشین برای شب** می‌سازد: واقعاً جالب، روی موضوعات پرجست‌وجو، با لحنی آرام؛ نه وایرال و پرهیجان.
 
 **Brand (since 2026-12-17):** channel name **Mazda Media** (was English Convey). Logo: the gold flame-crest "M",
-`khordegir/assets/logos/mazda-media-512.png` (transparent; also `-256`, `-1024`, `-watermark.png`, `-favicon.ico`, `mazda-media.jpg` on charcoal,
-`mazda-media-on-white.jpg`). Colours: gold **#D4A52A** on charcoal **#0A0E15**. Themes `mazda-media` (EN) and `mazda-media-fa` (FA); subscribe_nudge,
-end_screen and the export watermark use the crest by default (`Stage.brand()`). Handle: **TBD** (leave `handle` empty until the owner picks one).
-Old videos keep the `english-convey` theme and logo.
+`khordegir/assets/logos/mazda-media-512.png` (also `-256`, `-1024`, `-watermark.png`, `-favicon.ico`, `mazda-media.jpg`, `mazda-media-on-white.jpg`).
+Colours: gold **#D4A52A** on charcoal **#0A0E15**. Themes `mazda-media` (EN) / `mazda-media-fa` (FA). Handle: **TBD**. Old videos keep the `english-convey` theme and logo.
 
-**What the channel is:** English-language, curiosity-driven **history and surprising-facts** storytelling, ~9–10 minute videos that make a viewer say "wait, that really happened?"
+**Goal (replaces "history & surprising facts, viral/retention", 2026-12-21):** calm, peaceful night-time history stories that are genuinely interesting and on trending / searched topics (seasons, anniversaries, things people are looking up now).
 
-**What we make**
-- The real story behind everyday things, holidays and habits (origins, "it wasn't always like this").
-- Things that were banned, feared or fought over, and how it backfired (series **Banned & Backfired**: ep 1 Christmas, ep 2 Coffee, ep 3 Alcohol/Prohibition).
-- Forgotten events, odd laws, myths vs what the sources actually say.
-- Topics timed to what people are searching now: seasons, anniversaries, news hooks.
+**Narration**
+- Never says the aim is to make viewers sleepy or bored, and never mentions sleep. The calm tone does the work.
+- Warm, slow (~110 wpm), gentle, sensory detail, even rhythm, marked pauses (`[pause]` in the script). Plain native English.
+- No hype, no cliffhangers, re-hooks or open loops, no gore or anxious content, no self-help.
 
-**What we don't make**
-- Self-help, self-improvement or "invest in yourself" videos as the main topic. A short psychology angle *inside* a history story is fine; it never leads.
-- Opinion, politics-as-argument, or anything we can't source.
+**Shape:** ~60 minutes (~6,000–7,000 words), 6–10 calm chapters, a gentle welcome and a quiet close.
 
-**Fact rules (non-negotiable)**
-- Every claim is checked against reliable sources and logged with URLs in the video's `FACT-AUDIT.md`.
-- Legends are labelled as legends; disputed numbers are given as ranges or with "about". No overclaiming in titles or thumbnails.
-- Images are public domain / CC with credits in `img/LICENSES.md`.
+**Titles and tags:** `<Story title> | Calm History for Bedtime`. Tags include: calm history, history for bedtime, history stories, relaxing history.
 
-**Story craft**
-- Hook ≤40 s that opens with a concrete date, place or person and makes a promise the video pays off later.
-- Chapters end on an open loop; a re-hook at least every 90 s.
-- Native, plain spoken English (viewers include English learners): short sentences, vivid detail.
+**Calm edit**
+- Long image holds 15–40 s with slow Ken Burns; soft dissolves only; no kinetic text, no whooshes or hit FX.
+- Warm, dim grade; minimal on-screen text (chapter titles at most).
+- Music profile **"Sleep Stories"**: soft beatless bed at ~-30 LUFS under the voice; the track's credit line goes in the description.
 
-**How a video is delivered:** one folder `khordegir-studio/videos/<slug>-en/` on branch `video/<slug>-en`, built like `banned-coffee-en` (PLAN, script, `video.yaml` linting 0/0, prompter, contact sheet + slides PDF, 3 thumbnails, FACT-AUDIT, RECORDING-CHECKLIST), ready to record before the owner sits down.
+**Accuracy (non-negotiable, unchanged)**
+- Every fact verified and logged with URLs in the video's `FACT-AUDIT.md`.
+- Legends labelled as legends; disputed numbers as ranges or "about"; no overclaims in titles or thumbnails.
+- Images public domain / CC (AI only for symbolic scenes, no real likeness, no logos), credited in `img/LICENSES.md`.
+
+**Delivery:** one folder `khordegir-studio/videos/<slug>-en/` on branch `video/<slug>-en` (PLAN, script, `video.yaml` linting 0 errors, prompter, thumbnails, FACT-AUDIT, LICENSES, description with sources and music credit).
+
+**Legacy:** the earlier ~10-minute viral packages (e.g. Banned & Backfired: Christmas, Coffee, Prohibition) stay on their branches as legacy; they are not the template for new episodes.
 
 ## اصل ۲۰ · تراکم تصویری (درخواست صاحب پروژه، ۲۰۲۶-۱۲-۱۵) / #20 Visual density
 
 > خلاصه: هر ویدیو از نظر تصویری پُر است؛ تقریباً روی هر بیت یک تصویر تازه و مرتبط، و شروع ویدیو پُرتصویرترین بخش آن است.
+
+**Scope (2026-12-21):** applies to fast explainer / legacy viral formats; Mazda Media calm episodes follow the calm-edit rules above instead (licensing and real-photos-first still apply).
 
 **Every video is visually dense, to hold the audience.**
 - **A fresh, relevant picture on nearly every beat.** No photo on 2 consecutive beats, no photo used on more than 2 beats in a video.
@@ -100,6 +101,8 @@ Old videos keep the `english-convey` theme and logo.
 ## اصل ۲۱ · آمادهٔ انتشار (درخواست صاحب پروژه، ۲۰۲۶-۱۲-۱۷) / #21 Publish-ready
 
 > خلاصه: عکس واقعیِ آزاد اول، قلاب با عدد، یک «دنبال کن» وسط ویدیو، صفحهٔ پایانی با دو ویدیو، لحن بی‌طرف، منبع برای هر عدد، سه شورتس.
+
+**Scope (2026-12-21):** hook/re-hook, subscribe-nudge, density and Shorts rules apply to fast explainer / legacy viral formats, not Mazda Media calm episodes; licensing, sourcing and neutral-tone rules apply everywhere.
 
 Learned building "Can Congress Stop Trump's War?" (Dec 2026). The measurable parts are WARNs in `khordegir lint`
 (style viral-v2 `publish` block → `catalog.lint_publish`, licence log → `lint.license_issues`); MASTER-PROMPT.md carries all of them.
@@ -132,9 +135,9 @@ Learned building "Can Congress Stop Trump's War?" (Dec 2026). The measurable par
 ## English (for contributors / AI)
 Preview == output · deterministic seek rendering · video.yaml is the only source of truth · templates are data + schema · user transforms on an outer wrapper, GSAP on the inner node · themes are semantic tokens · Persian/RTL first, DOM text · offline, 127.0.0.1 only · one implementation per logic (Python) · every PR ships a test.
 Red lines: no new templates/themes/FX before the MVP loop works; no terminal/code/keyframes for users; nothing that breaks editor-free rebuilds; no preview/output divergence; nothing in the SCAM webcam zone; no cloud/paid dependency in the core path; ≤30 template folders; no merge/force-push without owner approval; license-compatible deps only (GSAP no-code clause flagged, unverified).
-Channel: Mazda Media (was English Convey until 2026-12-17) = history & surprising facts, not self-help; every fact sourced in FACT-AUDIT.md. Brand: gold flame-crest "M" (khordegir/assets/logos/mazda-media-512.png), gold #D4A52A on charcoal #0A0E15, themes mazda-media / mazda-media-fa, handle TBD.
-#20 Visual density: a fresh relevant picture (real PD/CC photo first, else AI) on nearly every beat (never 2 beats in a row, max 2 uses), varied templates + camera moves so the screen changes every few seconds, a fast-cut opening (new picture every 2–4 s in the first 60 s); enforced by the importer default and lint. Every slide shows a visible image (no empty text cards), backdrop dim ≤ 0.55, chapter_map tiles always have photos.
-#21 Publish-ready: real PD/CC photos first with img/LICENSES.md (AI only symbolic, no real likeness), hook = number/shock in 3 s + open question + stakes + promise, a re-hook ending every chapter, one subscribe nudge at 40–50 %, end_screen with 2 videos, 3 titles ≤ 60 chars, thumbnail ≤ 4 words, neutral framing on politics, sources in metadata, publish news within 24–48 h, 3 Shorts; lint WARNs on the measurable parts.
+Channel: Mazda Media (was English Convey until 2026-12-17) = since 2026-12-21 calm, peaceful night-time history stories on searched topics: ~60 min (6–7k words), 6–10 calm chapters, ~110 wpm warm narration that never mentions sleep, no hype/cliffhangers/re-hooks/gore/self-help; titles "<Story> | Calm History for Bedtime"; calm edit (15–40 s holds, slow Ken Burns, dissolves only, warm dim grade, minimal text, "Sleep Stories" beatless bed ~-30 LUFS, credit in description); every fact in FACT-AUDIT.md with URLs. Earlier ~10-min viral packages are legacy on their branches. Brand: gold flame-crest "M" (khordegir/assets/logos/mazda-media-512.png), gold #D4A52A on charcoal #0A0E15, themes mazda-media / mazda-media-fa, handle TBD.
+#20 Visual density (fast/legacy formats, not calm episodes): a fresh relevant picture (real PD/CC photo first, else AI) on nearly every beat (never 2 beats in a row, max 2 uses), varied templates + camera moves so the screen changes every few seconds, a fast-cut opening (new picture every 2–4 s in the first 60 s); enforced by the importer default and lint. Every slide shows a visible image (no empty text cards), backdrop dim ≤ 0.55, chapter_map tiles always have photos.
+#21 Publish-ready (hook/re-hook/nudge/Shorts parts: fast/legacy formats only): real PD/CC photos first with img/LICENSES.md (AI only symbolic, no real likeness), hook = number/shock in 3 s + open question + stakes + promise, a re-hook ending every chapter, one subscribe nudge at 40–50 %, end_screen with 2 videos, 3 titles ≤ 60 chars, thumbnail ≤ 4 words, neutral framing on politics, sources in metadata, publish news within 24–48 h, 3 Shorts; lint WARNs on the measurable parts.
 #22 Circles only on real evidence: any circle/spotlight/zoom callout sits on a real, sourced document or photo of the thing discussed (logged as real in img/LICENSES.md with a source:), never on AI, fake or unrelated imagery; otherwise ring: false.
 #23 Counters never wait on the timeline: no stalls, final values visible within ~0.6 s.
 #24 Every multi-step job is resumable; never redo finished work (khordegir/steps.py, docs/resumable-jobs.md).
