@@ -1,0 +1,108 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><title>Teleprompter</title>
+<style>
+@font-face{font-family:V;src:url("fonts/Vazirmatn-Bold.ttf")}
+html,body{margin:0;background:#000;color:#fff;font-family:V,Vazirmatn,Tahoma,sans-serif;overflow:hidden;height:100%}
+#bar{position:fixed;top:0;left:0;right:0;background:#111;color:#FFD600;font-size:22px;padding:8px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:2}
+#bar-end{display:flex;align-items:center;gap:12px}
+#next{color:#9E9E9E}
+#focusBtn{background:#222;color:#FFD600;border:1px solid rgba(255,214,0,.45);border-radius:6px;padding:4px 10px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
+#focusBtn:hover{background:#333}
+#wrap{position:absolute;top:50px;bottom:122px;left:0;right:0;overflow:hidden;cursor:pointer}
+#txt{padding:30px 6%;font-size:var(--fs,46px);line-height:1.75;text-align:left;white-space:pre-wrap;word-break:break-word}
+#txt .cur{color:#fff}
+#guide{position:fixed;top:32%;left:0;right:0;height:3px;background:rgba(255,214,0,.35);z-index:1;pointer-events:none}
+body.mirror #wrap{transform:scaleX(-1)}
+#help{position:fixed;bottom:2px;left:10px;font-size:13px;color:#555}
+#tl{position:fixed;bottom:22px;left:10px;right:10px;height:64px;display:flex;gap:6px;z-index:3;direction:ltr}
+.act{position:relative;background:#222;border-radius:8px;overflow:hidden;color:#bbb;font-size:15px;padding:6px 8px;box-sizing:border-box}
+.act.done{background:#1B5E20;color:#fff}.act.rec{background:#B71C1C;color:#fff;animation:p 1s infinite}
+.act.here{outline:3px solid #FFD600}
+@keyframes p{50%{background:#E53935}}
+.act b{display:block;font-size:16px}
+#tot{position:fixed;bottom:92px;left:14px;font-size:16px;color:#9E9E9E;z-index:3}
+#recdot{position:fixed;top:60px;left:16px;font-size:22px;color:#E53935;z-index:3;display:none}
+body.focus-mode #bar,body.focus-mode #guide,body.focus-mode #help,body.focus-mode #recdot,body.focus-mode #tot,body.focus-mode #tl{display:none!important}
+body.focus-mode #wrap{position:fixed;inset:0;top:0;bottom:0;left:0;right:0;display:flex;flex-direction:column;justify-content:center;align-items:stretch;overflow:hidden;cursor:pointer}
+body.focus-mode #txt{padding:4vh 5vw;box-sizing:border-box;width:100%;font-size:var(--fs,46px);line-height:1.5;text-align:left;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+#txt{direction:ltr;font-family:Inter,'Segoe UI',Arial,sans-serif}</style></head><body>
+<div id="bar"><span id="where"></span><span id="bar-end"><span id="next"></span><button id="focusBtn" type="button" aria-pressed="false" title="Focus mode / max text (F)">Focus (F)</button></span></div><div id="guide"></div>
+<div id="wrap"><div id="txt"></div></div>
+<div id="help">←/→ or click: step · Space: auto-scroll · ↑/↓ speed · +/- size · M mirror · F focus</div>
+<script>window.TOTAL_HINT="11:07";
+const S=[{"n": 1, "act": 1, "lay": "full-frame slide", "slide": 1, "time": "", "text": "Welcome. Come in from the cold, and settle in for a while. [pause 2s] Tonight we travel back to an English village, some six or seven hundred years ago. It is deep December. The fields are bare, the lanes are frozen hard, and the evenings come early."}, {"n": 2, "act": 1, "lay": "full-frame slide", "slide": 2, "time": "", "text": "We will follow one village through its Christmas. Not the Christmas of kings, but the one ordinary families knew. [pause 2s] Customs changed from place to place, and century to century, so where the old records are thin, I will gently say so."}, {"n": 3, "act": 1, "lay": "full-frame slide", "slide": 3, "time": "", "text": "Late December is the darkest time of the year. The sun rises late. By the middle of the afternoon, it is already sinking again. [pause 2s] What work remains is done by daylight."}, {"n": 4, "act": 1, "lay": "full-frame slide", "slide": 4, "time": "", "text": "A peasant house is a long, low building of timber, with a roof of thatch. Inside, the main room is open all the way up to the rafters. [pause 1s] And in the middle of the floor, there is the hearth."}, {"n": 5, "act": 1, "lay": "full-frame slide", "slide": 5, "time": "", "text": "There is no chimney. The smoke rises slowly, and finds its way out through a gap in the roof. [pause 1s] The fire is the heart of the home. It warms the room, it cooks the pottage, and it gives a soft orange light. The air smells of woodsmoke and straw."}, {"n": 6, "act": 1, "lay": "full-frame slide", "slide": 6, "time": "", "text": "Across the lane stands the parish church. In these weeks, its services have a quieter tone. This is Advent, the season of waiting before Christmas. [pause 2s] For about four weeks, two great hymns of praise fall silent, and the readings look ahead to the birth of Christ."}, {"n": 7, "act": 1, "lay": "full-frame slide", "slide": 7, "time": "", "text": "Advent is also a time of fasting. Many people give up meat, and some give up cheese and eggs as well. Those who can afford it eat fish instead. [pause 1s] Not everyone kept it strictly. But Christmas Eve itself was a fast day, the last plain day before the feast."}, {"n": 8, "act": 1, "lay": "full-frame slide", "slide": 8, "time": "", "text": "So the village waits. The cattle are kept close. [pause 2s] And in the cold blue evenings, families sit near the fire, and talk, and mend, and wait for Christmas."}, {"n": 9, "act": 2, "lay": "full-frame slide", "slide": 9, "time": "", "text": "In the last days before Christmas, the village begins to prepare. People go out to the hedges and the woods to gather greenery. [pause 1s] Holly, with its dark leaves and red berries. Ivy, and bay, and whatever else is still green in the middle of winter."}, {"n": 10, "act": 2, "lay": "full-frame slide", "slide": 10, "time": "", "text": "A London writer of the 1500s, John Stow, recalled that against the feast of Christmas, every man's house, and the parish churches too, were decked with holm, ivy, and bays. [pause 2s] In the towns, church accounts often record money paid for holly and ivy."}, {"n": 11, "act": 2, "lay": "full-frame slide", "slide": 11, "time": "", "text": "The two plants even had their own songs. In carols written down in the 1400s, holly and ivy argue playfully about which of them is master. [pause 1s] Holly stands in the hall, fair to behold, one carol says. Ivy stands outside the door, and she is sore a-cold."}, {"n": 12, "act": 2, "lay": "full-frame slide", "slide": 12, "time": "", "text": "Many of us also picture a Yule log, hauled home and burned through the Christmas nights. It is a lovely picture. [pause 1s] But in England, clear records of a special Christmas log only appear in the 1600s, in the poems of Robert Herrick."}, {"n": 13, "act": 2, "lay": "full-frame slide", "slide": 13, "time": "", "text": "There are older hints. On some Glastonbury Abbey manors in the 1200s, tenants carried in logs for the fire at the lord's Christmas dinner. [pause 1s] The Yule log of luck and saved brands belongs to later folklore. Tonight, we will simply let the fire burn."}, {"n": 14, "act": 2, "lay": "full-frame slide", "slide": 14, "time": "", "text": "The grain from the harvest has been threshed and stored. Some of the barley becomes malt, and the malt becomes ale. [pause 1s] Ale was the everyday drink of ordinary people. Christmas simply called for a little more of it."}, {"n": 15, "act": 2, "lay": "full-frame slide", "slide": 15, "time": "", "text": "Earlier in the winter, families who kept a pig would often kill it, and salt the meat, or hang it in the smoke to keep. [pause 1s] A side of bacon above the hearth was a kind of quiet promise. When the fast was over, there would be something good to eat."}, {"n": 16, "act": 3, "lay": "full-frame slide", "slide": 16, "time": "", "text": "Christmas Eve is quiet, and a little hungry. Then, in the dark, the church is lit with candles. [pause 2s] On this one day, a priest was allowed to say three Masses: at midnight, at dawn, and later in the morning."}, {"n": 17, "act": 3, "lay": "full-frame slide", "slide": 17, "time": "", "text": "Not every small parish managed all three. But the people come, wrapped in wool, and stand in the candlelight while the Latin is sung. [pause 2s] The great hymn of the angels, Glory to God in the highest, silent all through Advent, returns."}, {"n": 18, "act": 3, "lay": "full-frame slide", "slide": 18, "time": "", "text": "Then home, to break the fast. [pause 1s] Mostly it was the same food as always, only more of it, and better. Good bread, a thick pottage, perhaps pork or bacon saved from the autumn, and plenty of ale. For many families, Christmas was one of the rare times of the year to eat meat."}, {"n": 19, "act": 3, "lay": "full-frame slide", "slide": 19, "time": "", "text": "On some manors, the season held another meal: a dinner in the lord's hall. [pause 1s] It was not quite a gift. Tenants often owed the lord something at Christmas, usually hens, and sometimes bread or ale. And the custom of the manor gave them a meal in return."}, {"n": 20, "act": 3, "lay": "full-frame slide", "slide": 20, "time": "", "text": "The old records can be wonderfully exact. On some Glastonbury Abbey manors in the 1200s, each tenant brought his own plate and cup, and a cloth, if he wished to eat off a cloth. [pause 1s] He also brought a bundle of brushwood, so that the cook would not serve his share raw."}, {"n": 21, "act": 3, "lay": "full-frame slide", "slide": 21, "time": "", "text": "At North Curry, in Somerset, a record of 1314 promised some tenants beef and bacon with mustard, and as much ale as they would drink that day. [pause 1s] At Bleadon, the better-off tenants could sit and drink after dinner, but only while it was light enough to need no candles."}, {"n": 22, "act": 3, "lay": "full-frame slide", "slide": 22, "time": "", "text": "Picture the hall: a long table, smoke drifting up into the rafters, the smell of meat and woodsmoke. [pause 2s] And afterwards, the walk home along a dark lane, to a cottage fire banked low and waiting."}, {"n": 23, "act": 4, "lay": "full-frame slide", "slide": 23, "time": "", "text": "Christmas did not end on Christmas Day. It was a season of twelve days. [pause 1s] As early as the late 800s, the laws of King Alfred granted free men twelve days at Christmas, free from work."}, {"n": 24, "act": 4, "lay": "full-frame slide", "slide": 24, "time": "", "text": "Centuries later, manor records still set Christmas apart. The labour tenants owed on the lord's land was often excused in the weeks of Christmas, Easter and Pentecost. [pause 1s] Hired labourers and servants probably had shorter holidays. But for a while, the lord's fields lay quiet."}, {"n": 25, "act": 4, "lay": "full-frame slide", "slide": 25, "time": "", "text": "What filled the long evenings? Music, and dancing, and games. [pause 1s] The word carol first meant a ring dance with singing. One voice sang the verse, and everyone joined in the refrain as the circle turned. Of the five hundred or so medieval English carols that survive, more than half are about Christmas."}, {"n": 26, "act": 4, "lay": "full-frame slide", "slide": 26, "time": "", "text": "There were disguises, too. By the 1300s, records describe mumming: people in masks and strange costumes, going from house to house in the winter dark, often without a word. [pause 1s] The spoken mummers' plays that many people know today, with Saint George and the Doctor, came much later, in the 1700s."}, {"n": 27, "act": 4, "lay": "full-frame slide", "slide": 27, "time": "", "text": "And the Lord of Misrule? He was real, but he belonged mostly to great households, colleges, and the royal court. [pause 1s] Henry the Seventh paid one to lead the revels in the 1490s. He is mostly a late medieval and Tudor figure, not a village one."}, {"n": 28, "act": 4, "lay": "full-frame slide", "slide": 28, "time": "", "text": "In the village, the holiday was simpler. Neighbours visited. Wassailers went from door to door with good wishes, and a drink to share. [pause 2s] Twelve days of short light and long evenings. Of fire, and food, and company."}, {"n": 29, "act": 5, "lay": "full-frame slide", "slide": 29, "time": "", "text": "On the sixth of January came the Epiphany, the feast of the three kings, and the twelve days were done. [pause 1s] In England, it was called Twelfth Day, and the evening before it was Twelfth Night."}, {"n": 30, "act": 5, "lay": "full-frame slide", "slide": 30, "time": "", "text": "Then the work began again. In time, the first Monday after Twelfth Day came to be called Plough Monday, when the ploughing season began. [pause 1s] One of the earliest records comes from Durham, in 1413. Men dragging a plough on the day after Epiphany were given four pence."}, {"n": 31, "act": 5, "lay": "full-frame slide", "slide": 31, "time": "", "text": "In some parishes, especially in the east and north of England, ploughmen kept a candle burning in the church, a plough light, asking a blessing on the year's work. [pause 1s] Ploughs were drawn from house to house, to gather a little money for the light."}, {"n": 32, "act": 5, "lay": "full-frame slide", "slide": 32, "time": "", "text": "Slowly, the village returns to its rhythm. The oxen are yoked. The first furrows open in the cold ground. [pause 2s] And each evening, the light lingers a little longer than the evening before."}, {"n": 33, "act": 5, "lay": "full-frame slide", "slide": 33, "time": "", "text": "At the start of February comes Candlemas, when candles are carried to church to be blessed, and the Christmas season quietly ends. [pause 2s] Thank you for spending this time with me, in a village of long ago. If you enjoyed it, you are welcome to subscribe, and join me for another quiet story soon. [pause 2s] Until then, keep warm, and be well."}];
+const FOCUS_KEY='khordegir_prompter_focus_v1';
+let i=0,auto=false,speed=1.2,fs=58,y=0,lastStep=-1,focus=false,fitRaf=0;
+const q=new URLSearchParams(location.search);
+if(q.get('s'))i=Math.max(0,Math.min(S.length-1,parseInt(q.get('s'))-1));
+if(q.get('fs'))fs=parseInt(q.get('fs'));
+if(q.get('mirror'))document.body.classList.add('mirror');
+if(q.get('auto'))auto=true;
+try{focus=localStorage.getItem(FOCUS_KEY)==='1'}catch{}
+if(q.has('focus')){const fv=q.get('focus');focus=(fv==='1'||fv==='true')}
+const fa=n=>String(n);
+function fitFocus(){
+ const w=document.getElementById('wrap'),t=document.getElementById('txt');
+ if(!w||!t||w.clientHeight<=0||w.clientWidth<=0)return;
+ let lo=12,hi=Math.max(72,Math.min(320,Math.floor(w.clientHeight*0.75))),best=lo;
+ while(lo<=hi){
+  const mid=(lo+hi)>>1;
+  t.style.setProperty('--fs',mid+'px');
+  if(t.scrollHeight<=w.clientHeight&&t.scrollWidth<=w.clientWidth){best=mid;lo=mid+1}
+  else{hi=mid-1}
+ }
+ t.style.setProperty('--fs',best+'px');
+}
+function scheduleFit(){if(!focus)return;if(fitRaf)cancelAnimationFrame(fitRaf);fitRaf=requestAnimationFrame(()=>{fitRaf=0;if(focus)fitFocus()})}
+function setFocus(on){
+ focus=!!on;
+ document.body.classList.toggle('focus-mode',focus);
+ const fb=document.getElementById('focusBtn');
+ if(fb){fb.setAttribute('aria-pressed',focus?'true':'false');fb.textContent=focus?'Exit focus (F)':'Focus (F)'}
+ try{localStorage.setItem(FOCUS_KEY,focus?'1':'0')}catch{}
+ show();
+ scheduleFit();
+}
+function show(){
+ const t=document.getElementById('txt'),w=document.getElementById('wrap');
+ if(!S.length){document.getElementById('where').textContent='No steps';document.getElementById('next').textContent='';t.textContent='';return}
+ const s=S[i],nx=S[i+1];
+ document.getElementById('where').textContent='Act '+fa(s.act)+' · step '+fa(s.n)+' of '+fa(S.length)+' · '+s.lay+(s.slide?' · slide '+fa(s.slide):'')+(s.time?' · '+s.time:'');
+ document.getElementById('next').textContent=nx?('Next: '+nx.lay+(nx.slide?' '+fa(nx.slide):'')+(nx.act!=s.act?' — end of act, stop recording':'')):'End';
+ t.textContent=s.text;y=0;t.style.transform='translateY(0)';
+ if(focus){fitFocus();return}
+ let f=fs;t.style.setProperty('--fs',f+'px');while(f>28&&t.scrollHeight>w.clientHeight){f-=2;t.style.setProperty('--fs',f+'px')}
+}
+function tick(){if(auto){y-=speed;document.getElementById('txt').style.transform='translateY('+y+'px)';}requestAnimationFrame(tick)}
+document.getElementById('focusBtn').addEventListener('click',()=>setFocus(!focus));
+document.getElementById('wrap').addEventListener('click',()=>{if(i<S.length-1){i++;show()}});
+window.addEventListener('resize',scheduleFit);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(scheduleFit);
+document.addEventListener('keydown',e=>{
+ if(e.key=='ArrowLeft'||e.key=='PageDown'){if(i<S.length-1)i++;show()}
+ else if(e.key=='ArrowRight'||e.key=='PageUp'){if(i>0)i--;show()}
+ else if(e.key==' '){auto=!auto;e.preventDefault()}
+ else if(e.key=='ArrowUp'){speed=Math.max(.2,speed-.2)}
+ else if(e.key=='ArrowDown'){speed+=.2}
+ else if(e.key=='+'||e.key=='='){fs+=4;show()}
+ else if(e.key=='-'){fs=Math.max(20,fs-4);show()}
+ else if(e.key=='m'||e.key=='M'){document.body.classList.toggle('mirror')}
+ else if(e.key=='f'||e.key=='F'){e.preventDefault();setFocus(!focus)}
+ else if(e.key=='Escape'&&focus){e.preventDefault();setFocus(false)}
+});
+setFocus(focus);tick();
+</script><div id="recdot">● REC <span id="rt"></span></div><div id="tot"></div><div id="tl"></div>
+<script>
+const ACTS={};S.forEach(x=>{ACTS[x.act]=(ACTS[x.act]||0)+1});
+const mmss=s=>{s=Math.max(0,Math.round(s));return fa(String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'))};
+function render(){const st=window.HS_STATE;if(st&&st.step-1!==lastStep){lastStep=st.step-1;if(lastStep!==i&&lastStep>=0&&lastStep<S.length){i=lastStep;show()}}const tl=document.getElementById('tl');tl.innerHTML='';let tot=0;
+ Object.keys(ACTS).forEach(a=>{a=+a;const d=document.createElement('div');d.className='act';d.style.flex=ACTS[a];
+  const tk=st?st.takes.filter(t=>t.act==a):[];const last=tk[tk.length-1];let info='not recorded';
+  if(last){d.classList.add('done');const dur=last.stop-last.start;tot+=dur;info='take '+fa(tk.length)+' · '+mmss(dur)}
+  if(st&&st.recording&&st.rec_act==a){d.classList.remove('done');d.classList.add('rec');info='recording · '+mmss(Date.now()/1000-st.rec_start)}
+  if(S[i]&&S[i].act==a)d.classList.add('here');
+  d.innerHTML='<b>Act '+fa(a)+'</b>'+info;tl.appendChild(d)});
+ document.getElementById('tot').textContent='Recorded: '+mmss(tot)+' of about '+(window.TOTAL_HINT||'')+'';
+ const rd=document.getElementById('recdot');if(st&&st.recording){rd.style.display='block';document.getElementById('rt').textContent=mmss(Date.now()/1000-st.rec_start)}else rd.style.display='none';}
+function poll(){const sc=document.createElement('script');sc.src='state.js?t='+Date.now();sc.onload=sc.onerror=()=>{sc.remove();render()};document.body.appendChild(sc)}
+setInterval(poll,1000);poll();
+</script></body></html>
