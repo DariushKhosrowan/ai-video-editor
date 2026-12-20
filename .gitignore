@@ -21,3 +21,5 @@ node_modules/
 !khordegir-studio/videos/*/thumbnail.*
 khordegir-studio/videos/**/out/
 .khordegir-cache/
+# the Studio's per-episode list of finished videos (khordegir/exports.py) — machine-local
+khordegir-studio/videos/*/.khordegir-exports.json

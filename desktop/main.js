@@ -11,6 +11,7 @@ const gpuEnv = gpu.applyGpuEnvironment(); // before Electron starts the GPU proc
 const { app, BrowserWindow, Menu, dialog, ipcMain, shell, session, desktopCapturer } = require("electron");
 const { Servers } = require("./lib/servers");
 const { NativeRecorder } = require("./lib/recorder");
+const updater = require("./lib/update");
 
 gpu.applyChromiumSwitches(app);
 app.setName("Khordegir Studio");
@@ -246,6 +247,7 @@ function buildMenu() {
       { type: "separator" },
       { label: "Restart Studio server", click: () => openProject(config.project) },
       { label: "Diagnostics", click: showDiagnostics },
+      Object.assign(updater.menuItem(() => mainWin), { enabled: !IS_PACKAGED }),
       { type: "separator" },
       { role: "quit" },
     ] },
@@ -279,6 +281,12 @@ ipcMain.handle("kd:rec:pause", guard(() => recorder.pause()));
 ipcMain.handle("kd:rec:resume", guard(() => recorder.resume()));
 ipcMain.handle("kd:rec:stop", guard(() => recorder.stop()));
 ipcMain.handle("kd:mics", guard(() => require("./lib/devices").listMics()));
+// Help → Update… finished: restart the whole app on the new code (refused while a take is recording)
+ipcMain.handle("kd:restart", guard(() => {
+  if (recorder && recorder.job) return { ok: false, error: "stop the recording first" };
+  log("restart requested after an update");
+  return updater.restartApp(app);
+}));
 ipcMain.handle("kd:project", guard((info) => {
   const dir = info && typeof info.dir === "string" ? info.dir : "";
   if (!dir || !isProject(dir)) return { ok: false };

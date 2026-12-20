@@ -2077,13 +2077,14 @@
       <span class="n">${i + 1}</span>
       <span class="t"><b title="${esc(e.title)}">${esc(e.title)}</b><small>${esc(e.slug)} · ${e.folder ? (e.render ? "folder · rendered" : "folder") : "planned, no folder yet"}${e.publish_at ? " · publishes " + esc(e.publish_at) : ""}${e.url ? ` · <a href="${esc(e.url)}" target="_blank">${esc(e.url)}</a>` : ""}</small></span>
       <select class="pl-st" data-st="${e.status}" aria-label="Status">${opts(e.status)}</select>
-      <span class="acts"><button type="button" data-mv="up" title="Move up">▲</button><button type="button" data-mv="down" title="Move down">▼</button><button type="button" data-open title="Open the episode folder">📂</button><button type="button" data-rm title="Remove from the playlist">✕</button></span></li>`).join("");
+      <span class="acts"><button type="button" data-mv="up" title="Move up">▲</button><button type="button" data-mv="down" title="Move down">▼</button><button type="button" data-open title="Open the episode folder">📂</button>${e.folder ? `<button type="button" data-exports title="This episode's exports">🎞</button>` : ""}<button type="button" data-rm title="Remove from the playlist">✕</button></span></li>`).join("");
     const act = async (body, msg) => { try { plDoc = await postJ("/live/playlists", { playlist: plCur, ...body }); renderPlaylist(); if (msg) setStatus(msg); } catch (e) { setStatus("Playlist: " + e.message, true); } };
     ol.querySelectorAll("li").forEach((li) => {
       const slug = li.dataset.slug;
       li.querySelector(".pl-st").onchange = (ev) => { let url = ""; if (ev.target.value === "published") url = prompt("YouTube URL of this episode (optional)", "") || ""; act({ action: "status", episode: slug, status: ev.target.value, url }, `${slug}: ${ev.target.value}`); };
       li.querySelectorAll("[data-mv]").forEach((b) => (b.onclick = () => act({ action: "move", episode: slug, to: b.dataset.mv })));
       li.querySelector("[data-rm]").onclick = () => { if (confirm(`Remove “${slug}” from this playlist? (its folder stays)`)) act({ action: "remove", episode: slug }, `${slug} removed`); };
+      const ex = li.querySelector("[data-exports]"); if (ex) ex.onclick = () => exportsDlg(null, slug);
       li.querySelector("[data-open]").onclick = async () => { const j = await (await fetch("/live/playlists/open", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ episode: slug }) })).json(); setStatus(j.ok ? "Opened " + j.folder : j.error, !j.ok); };
       li.ondragstart = (ev) => { li.classList.add("drag"); ev.dataTransfer.setData("text/plain", slug); };
       li.ondragend = () => li.classList.remove("drag");
@@ -2127,37 +2128,292 @@
     const c = m.checks || { errors: [], warnings: [] };
     $("pubChecks").innerHTML = c.errors.map((x) => `<li class="e">✗ ${esc(x)}</li>`).join("") + c.warnings.map((x) => `<li class="w">⚠ ${esc(x)}</li>`).join("")
       + (c.errors.length ? "" : `<li class="ok">✓ every field within YouTube's limits</li>`);
-    $("pubUpload").disabled = !!c.errors.length;
+    $("pubUpload").disabled = !!c.errors.length || !pubPreOk;
     pubCounts();
   }
-  async function publishDlg() {
-    $("pubResult").textContent = ""; $("pubProg").hidden = true;
+  async function publishDlg(opts) {
+    $("pubResult").textContent = ""; $("pubProg").hidden = true; $("pubSteps").hidden = true;
     if (!$("dlgPublish").open) $("dlgPublish").showModal();
-    fetch("/live/youtube").then((r) => r.json()).then((j) => { $("pubWho").innerHTML = j.signed_in ? `Signed in as <b>${esc(j.title)}</b>` : `Not signed in to YouTube — run <code>${esc(j.hint || "python3 -m khordegir youtube login")}</code> once (docs/youtube-publish.md). Dry run and the upload kit work without it.`; }).catch(() => {});
-    try { const j = await (await fetch("/live/publish/preview")).json(); if (j.ok === false) throw new Error(j.error); pubShow(j.meta); }
-    catch (e) { $("pubChecks").innerHTML = `<li class="e">✗ ${esc(e.message)}</li>`; }
+    ytRefresh().then((j) => {
+      $("pubWho").innerHTML = j.state === "connected" ? `Connected as <b>${esc(j.title || "")}</b>${j.upgrade ? ` · <a href="#" data-yt>${esc(j.message)}</a>` : ""}`
+        : `${esc(j.label)}: ${esc(j.message || "")} <a href="#" data-yt>Connect YouTube…</a> (dry run and the upload kit work without it)`;
+      const a = $("pubWho").querySelector("[data-yt]"); if (a) a.onclick = (ev) => { ev.preventDefault(); youtubeDlg(); };
+    }).catch(() => {});
+    await pubLoadExports((opts && opts.file) || "");
+    await pubPreview();
   }
+  async function pubLoadExports(want) {
+    let j = { exports: [] };
+    try { j = await (await fetch("/live/exports")).json(); } catch (_) {}
+    const sel = $("pubFile");
+    const list = j.exports || [];
+    const pick = want || (list.find((e) => e.newest) || list[0] || {}).file || "";
+    sel.innerHTML = list.map((e) => `<option value="${escA(e.file)}"${e.file === pick ? " selected" : ""}>${e.newest ? "★ " : ""}${esc(e.file)} — ${esc(fmtDate(e.date))} · ${hms(e.duration)} · ${e.width ? e.width + "×" + e.height : "?"} · ${mb(e.size)}${e.uploaded ? " · uploaded" : ""}${e.kind === "short" ? " · Short" : ""}</option>`).join("")
+      || "<option value=''>No exports yet — Export → Export… finishes a take into an MP4</option>";
+  }
+  async function pubPreview() {
+    const v = $("pubFile").value;
+    try { const j = await (await fetch("/live/publish/preview" + (v ? "?video=" + encodeURIComponent(v) : ""))).json(); if (j.ok === false) throw new Error(j.error); pubShow(j.meta); }
+    catch (e) { $("pubChecks").innerHTML = `<li class="e">✗ ${esc(e.message)}</li>`; }
+    pubPreflight();
+  }
+  async function pubPreflight() {
+    const v = $("pubFile").value;
+    $("pubPre").innerHTML = `<li class="w">measuring the file (length, picture, sound, loudness)…</li>`;
+    try {
+      const j = await (await fetch("/live/publish/preflight" + (v ? "?video=" + encodeURIComponent(v) : ""))).json();
+      if (j.ok === false) throw new Error(j.error);
+      const ic = { pass: "✓", warn: "⚠", fail: "✗" }, cl = { pass: "ok", warn: "w", fail: "e" };
+      $("pubPre").innerHTML = j.preflight.checks.map((c) => `<li class="${cl[c.status]}" data-check="${escA(c.id)}">${ic[c.status]} <b>${esc(c.label)}</b> — ${esc(c.detail)}</li>`).join("");
+      pubPreOk = j.preflight.ok;
+      $("pubUpload").disabled = !pubPreOk || !!(pubMeta && pubMeta.checks.errors.length);
+    } catch (e) { $("pubPre").innerHTML = `<li class="e">✗ ${esc(e.message)}</li>`; }
+  }
+  let pubPreOk = false;
+  $("pubFile").onchange = pubPreview;
+  $("pubRetime").onclick = async () => {
+    setStatus("Timing chapters + captions from the narration…");
+    try { const j = await postJ("/live/publish/retime", { video: $("pubFile").value }); setStatus(`Chapters timed (${j.method}): ${j.chapters.join(" · ")}`); await pubPreview(); }
+    catch (e) { setStatus("Re-time: " + e.message, true); }
+  };
   ["pubTitleIn", "pubDescIn", "pubTagsIn"].forEach((id) => $(id).addEventListener("input", pubCounts));
   document.querySelectorAll("#dlgPublish [data-copy]").forEach((b) => (b.onclick = () => copyText($(b.dataset.copy).value, b.closest("label").firstChild.textContent.trim())));
-  $("pubDry").onclick = async () => { try { const j = await postJ("/live/publish", { mode: "dry", overrides: pubOverrides() }); pubShow(j.meta); setStatus(j.meta.checks.errors.length ? "Dry run: fix the ✗ lines" : "Dry run OK — ready to upload"); } catch (e) { setStatus("Dry run: " + e.message, true); } };
-  $("pubKit").onclick = async () => { try { const j = await postJ("/live/publish", { mode: "kit", overrides: pubOverrides() }); $("pubResult").textContent = "Upload kit: " + j.kit; setStatus("Upload kit written: " + j.files.join(", ")); } catch (e) { setStatus("Upload kit: " + e.message, true); } };
-  $("pubUpload").onclick = async () => {
+  $("pubDry").onclick = async () => { try { const j = await postJ("/live/publish", { mode: "dry", overrides: pubOverrides(), video: $("pubFile").value }); pubShow(j.meta); pubPreflight(); setStatus(j.meta.checks.errors.length ? "Dry run: fix the ✗ lines" : "Dry run OK — ready to publish"); } catch (e) { setStatus("Dry run: " + e.message, true); } };
+  $("pubKit").onclick = async () => { try { const j = await postJ("/live/publish", { mode: "kit", overrides: pubOverrides(), video: $("pubFile").value }); $("pubResult").textContent = "Upload kit: " + j.kit; setStatus("Upload kit written: " + j.files.join(", ")); } catch (e) { setStatus("Upload kit: " + e.message, true); } };
+  const STAGE_NAMES = { timing: "Time chapters + captions", preflight: "Pre-flight", checks: "Duplicate + slot check", upload: "Upload", captions: "Captions", thumbnail: "Thumbnail", playlist: "Playlist", schedule: "Schedule", processing: "YouTube processing", done: "Done" };
+  function drawSteps(ol, stages, cur, failed) {
+    const i = stages.indexOf(cur);
+    ol.hidden = false;
+    ol.innerHTML = stages.map((s, k) => `<li class="${k < i || cur === "done" ? "done" : k === i ? (failed ? "fail" : "cur") : ""}">${esc(STAGE_NAMES[s] || s)}</li>`).join("");
+  }
+  async function pubStart(force) {
     const when = $("pubWhenIn").value.trim();
-    if (!confirm(`Upload “${$("pubTitleIn").value}” to YouTube as private${when ? ", scheduled for " + when + " (UTC)" : ""}?`)) return;
-    try { const j = await postJ("/live/publish", { mode: "upload", overrides: pubOverrides() }); if (j.started === undefined && j.error) throw new Error(j.error); }
-    catch (e) { return setStatus("Upload: " + e.message, true); }
+    if (!force && !confirm(`Publish “${$("pubTitleIn").value}” to YouTube${when ? ", scheduled for " + when + " (UTC)" : " as private"}?\n\nFile: ${$("pubFile").value || "(default)"}`)) return;
+    let j;
+    try { j = await (await fetch("/live/publish", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: "upload", overrides: pubOverrides(), video: $("pubFile").value, force: !!force }) })).json(); }
+    catch (e) { return setStatus("Publish: " + e.message, true); }
+    if (j.duplicate) { if (confirm(j.error + "\n\nUpload a second copy anyway?")) return pubStart(true); return; }
+    if (j.ok === false) return setStatus("Publish: " + j.error, true);
     $("pubProg").hidden = false; $("pubUpload").disabled = true; clearInterval(pubTimer);
     pubTimer = setInterval(async () => {
       const s = await (await fetch("/live/publish/status")).json();
       $("pubProg").value = s.progress || 0;
+      drawSteps($("pubSteps"), s.stages || [], s.stage || "", !!s.error);
       $("pubResult").textContent = (s.log || []).slice(-1)[0] || `Uploading… ${Math.round((s.progress || 0) * 100)}%`;
       if (!s.running) {
         clearInterval(pubTimer); $("pubUpload").disabled = false;
-        if (s.error) { $("pubResult").textContent = "✗ " + s.error; setStatus("Upload failed: " + s.error, true); }
-        else if (s.result) { $("pubResult").innerHTML = `✓ <a href="${esc(s.result.url)}" target="_blank">${esc(s.result.url)}</a>${s.result.publish_at ? " · publishes " + esc(s.result.publish_at) : ""}${(s.result.warnings || []).map((w) => "<br>⚠ " + esc(w)).join("")}`; setStatus("Uploaded: " + s.result.url); }
+        if (s.error) {
+          $("pubResult").innerHTML = "✗ " + esc(s.error) + (s.need === "reconnect" ? ` <a href="#" data-yt>Reconnect…</a>` : "") + "<br><small>Press Publish again to continue from here — nothing is uploaded twice.</small>";
+          const a = $("pubResult").querySelector("[data-yt]"); if (a) a.onclick = (ev) => { ev.preventDefault(); youtubeDlg(); };
+          setStatus("Publish stopped: " + s.error, true);
+        } else if (s.result) {
+          $("pubResult").innerHTML = `✓ <a href="${escA(s.result.url)}" target="_blank">${esc(s.result.url)}</a>${s.result.publish_at ? " · publishes " + esc(s.result.publish_at) : ""}${(s.result.warnings || []).map((w) => "<br>⚠ " + esc(w)).join("")}`;
+          setStatus("Published: " + s.result.url);
+        }
       }
     }, 1000);
+  }
+  $("pubUpload").onclick = () => pubStart(false);
+
+  // ---------------------------------------------------------------- Channel → Connect YouTube (status everywhere + setup wizard)
+  const escA = (t) => esc(t).replace(/"/g, "&quot;");
+  const hms = (s) => { s = Math.round(+s || 0); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0"); };
+  const mb = (n) => { const m = (+n || 0) / 1048576; return (m < 10 ? m.toFixed(1) : m.toFixed(0)) + " MB"; };
+  const fmtDate = (d) => { try { return new Date(d).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }); } catch (_) { return d || ""; } };
+  let ytState = null, ytPoll = 0;
+  async function ytRefresh() {
+    const j = await (await fetch("/live/youtube")).json();
+    ytState = j;
+    const chip = $("ytChip"); chip.hidden = false;
+    chip.dataset.state = j.state;
+    $("ytChipTxt").textContent = j.state === "connected" ? (j.title || "YouTube") + (j.upgrade ? " · reconnect once" : "") : "YouTube: " + j.label.toLowerCase();
+    $("ytChipImg").hidden = !(j.state === "connected" && j.avatar); if (j.avatar) $("ytChipImg").src = j.avatar;
+    $("ytMenuDot").dataset.state = j.state;
+    return j;
+  }
+  async function youtubeDlg() {
+    if (!$("dlgYouTube").open) $("dlgYouTube").showModal();
+    let st, setup;
+    try { st = await ytRefresh(); setup = await (await fetch("/live/youtube/setup")).json(); } catch (e) { return setStatus("YouTube: " + e.message, true); }
+    $("ytName").textContent = st.state === "connected" ? st.title : "Not connected";
+    $("ytState").textContent = " · " + st.label; $("ytState").dataset.state = st.state;
+    $("ytMsg").textContent = st.message || (st.state === "connected" ? "Uploads, captions, playlists and Analytics are ready. You stay connected; tokens refresh by themselves." : "");
+    $("ytAvatar").hidden = !st.avatar; if (st.avatar) $("ytAvatar").src = st.avatar;
+    $("ytConnect").textContent = st.state === "connected" ? (st.upgrade ? "Reconnect (grant the new permission)" : "Reconnect") : st.state === "needs_reconnect" ? "Reconnect" : "Connect YouTube";
+    $("ytConnect").disabled = st.state === "not_set_up";
+    $("ytLogout").hidden = st.state !== "connected";
+    $("ytSetup").open = true;
+    $("ytSetup").hidden = st.state === "connected" && !st.upgrade;
+    $("ytSteps").innerHTML = setup.steps.map((s, i) => `<li class="${(i === 3 && setup.client_saved) || (i === 4 && st.state === "connected") ? "done" : ""}"><b>${esc(s.title)}</b>${s.url ? ` <a href="${escA(s.url)}" target="_blank" rel="noopener">Open ↗</a>` : ""}<ul>${s.do.map((d) => `<li>${esc(d)}</li>`).join("")}</ul></li>`).join("");
+    const alt = $("ytAlt"); alt.querySelector("summary").textContent = setup.alternative.title;
+    alt.querySelector("ol").innerHTML = setup.alternative.steps.map((s) => `<li>${esc(s.title)} <a href="${escA(s.url)}" target="_blank" rel="noopener">Open ↗</a></li>`).join("");
+    alt.querySelector("p").textContent = setup.alternative.note;
+    ytFound(setup.found);
+  }
+  function ytFound(found) {
+    $("ytFound").innerHTML = (found || []).map((f) => `<li>${f.ok ? "✓" : "✗"} ${esc(f.name)} <small>${esc(fmtDate(new Date(f.mtime * 1000)))}${f.problem ? " — " + esc(f.problem) : ""}</small>${f.ok ? ` <button type="button" class="btn" data-use="${escA(f.path)}">Use this file</button>` : ""}</li>`).join("");
+    $("ytFound").querySelectorAll("[data-use]").forEach((b) => (b.onclick = () => ytSaveClient({ path: b.dataset.use })));
+  }
+  async function ytSaveClient(body) {
+    $("ytCheck").textContent = "Checking the file with Google…";
+    try { const j = await postJ("/live/youtube/client", body); $("ytCheck").innerHTML = `✓ Client file OK${j.note ? " — " + esc(j.note) : ""}${(j.warnings || []).map((w) => "<br>⚠ " + esc(w)).join("")}. Now press <b>Connect YouTube</b>.`; await youtubeDlg(); }
+    catch (e) { $("ytCheck").textContent = "✗ " + e.message; }
+  }
+  const readFile = (f) => new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = bad; r.readAsText(f); });
+  $("ytFile").onchange = async (ev) => { const f = ev.target.files[0]; if (f) ytSaveClient({ text: await readFile(f) }); ev.target.value = ""; };
+  const ytDropZone = $("ytDrop");
+  ytDropZone.ondragover = (ev) => { ev.preventDefault(); ytDropZone.classList.add("over"); };
+  ytDropZone.ondragleave = () => ytDropZone.classList.remove("over");
+  ytDropZone.ondrop = async (ev) => { ev.preventDefault(); ytDropZone.classList.remove("over"); const f = ev.dataTransfer.files[0]; if (f) ytSaveClient({ text: await readFile(f) }); };
+  $("ytFind").onclick = async () => { const j = await (await fetch("/live/youtube/setup")).json(); ytFound(j.found); if (!j.found.length) $("ytCheck").textContent = "No client_secret*.json in Downloads yet — download it in step 1."; };
+  $("ytConnect").onclick = async () => {
+    let j;
+    try { j = await postJ("/live/youtube/login", {}); } catch (e) { return setStatus("Connect: " + e.message, true); }
+    if (j.url) { window.open(j.url, "_blank", "noopener"); $("ytOpenAgain").href = j.url; }
+    $("ytWaiting").hidden = false; clearInterval(ytPoll);
+    ytPoll = setInterval(async () => {
+      const s = await (await fetch("/live/youtube/login/status")).json();
+      if (s.running) return;
+      clearInterval(ytPoll); $("ytWaiting").hidden = true;
+      if (s.error) { $("ytMsg").textContent = "✗ " + s.error; setStatus("YouTube sign-in: " + s.error, true); }
+      else { setStatus("YouTube connected"); youtubeDlg(); }
+    }, 1200);
   };
+  $("ytOpenAgain").onclick = (ev) => { ev.preventDefault(); if ($("ytOpenAgain").href) window.open($("ytOpenAgain").href, "_blank", "noopener"); };
+  $("ytCancel").onclick = async (ev) => { ev.preventDefault(); await postJ("/live/youtube/login/cancel", {}); };
+  $("ytLogout").onclick = async () => { if (!confirm("Disconnect YouTube? (Publishing needs a new sign-in afterwards.)")) return; await postJ("/live/youtube/logout", {}); youtubeDlg(); };
+
+  // ---------------------------------------------------------------- Channel → Exports of this video
+  async function exportsDlg(b, episode) {
+    if (!$("dlgExports").open) $("dlgExports").showModal();
+    $("exlBody").innerHTML = `<tr><td colspan="8">Loading…</td></tr>`;
+    const j = await (await fetch("/live/exports" + (episode ? "?episode=" + encodeURIComponent(episode) : ""))).json();
+    $("exlTitle").textContent = "Exports · " + (j.episode || "");
+    const mine = !episode || episode === (plDoc && plDoc.project);
+    $("exlBody").innerHTML = (j.exports || []).map((e) => `<tr class="${e.newest ? "newest" : ""}"><td>${e.newest ? "★" : ""}</td><td title="${escA(e.path)}">${esc(e.file)}${e.kind === "short" ? " <small>Short</small>" : ""}${e.uploaded ? ` <a href="${escA(e.url || "#")}" target="_blank">uploaded</a>` : ""}</td><td>${esc(fmtDate(e.date))}</td><td>${hms(e.duration)}</td><td>${e.width ? e.width + "×" + e.height : "?"}</td><td>${mb(e.size)}</td><td><small>${esc(e.settings_text)}</small></td><td>${mine && e.kind === "full" ? `<button type="button" class="btn" data-pub="${escA(e.file)}">Publish this…</button>` : ""}</td></tr>`).join("")
+      || `<tr><td colspan="8">No exports yet. Export → Export… finishes a take into an MP4; it shows up here by itself.</td></tr>`;
+    $("exlBody").querySelectorAll("[data-pub]").forEach((x) => (x.onclick = () => { $("dlgExports").close(); publishDlg({ file: x.dataset.pub }); }));
+  }
+
+  // ---------------------------------------------------------------- Channel → Analytics
+  const num = (x) => (+x || 0).toLocaleString(undefined, { maximumFractionDigits: 1 });
+  const trend = (x) => (x === null || x === undefined ? "" : `<span class="tr ${x >= 0 ? "up" : "down"}">${x >= 0 ? "▲" : "▼"} ${Math.abs(x).toFixed(0)}%</span>`);
+  function spark(series, key, w = 360, h = 60) {
+    if (!series || series.length < 2) return "";
+    const ys = series.map((p) => +p[key] || 0), mx = Math.max(...ys, 1);
+    const pts = ys.map((y, i) => `${(i / (ys.length - 1) * w).toFixed(1)},${(h - y / mx * (h - 4) - 2).toFixed(1)}`).join(" ");
+    return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}"/></svg>`;
+  }
+  function retentionSvg(curve, dur, w = 520, h = 140) {
+    if (!curve || !curve.length) return "<p class='hint'>No retention data yet (YouTube needs some views first).</p>";
+    const mx = Math.max(1, ...curve.map((p) => p.audienceWatchRatio));
+    const pts = curve.map((p) => `${(p.elapsedVideoTimeRatio * w).toFixed(1)},${(h - p.audienceWatchRatio / mx * (h - 6) - 3).toFixed(1)}`).join(" ");
+    return `<svg class="ret" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="Audience retention"><polyline points="${pts}"/><text x="2" y="12">${Math.round(mx * 100)}%</text><text x="${w - 2}" y="${h - 3}" text-anchor="end">${hms(dur)}</text></svg>`;
+  }
+  const bars = (rows, label, val) => rows.map((r) => `<div class="bar"><span>${esc(label(r))}</span><i style="width:${Math.max(2, val(r)).toFixed(0)}%"></i><b>${val(r).toFixed(0)}%</b></div>`).join("");
+  async function analyticsDlg(refresh) {
+    if (!$("dlgAnalytics").open) $("dlgAnalytics").showModal();
+    $("anBody").innerHTML = "<p class='hint'>Loading the channel's numbers…</p>";
+    let j;
+    try { j = await (await fetch(`/live/analytics?days=${$("anDays").value}${refresh === true ? "&refresh=1" : ""}`)).json(); } catch (e) { j = { ok: false, error: e.message }; }
+    if (j.ok === false) {
+      $("anUpdated").textContent = "";
+      $("anBody").innerHTML = `<p class="e">✗ ${esc(j.error)}</p>` + (j.need ? `<p><button type="button" class="primary" id="anConnect">${j.need === "upgrade" ? "Reconnect once (Analytics permission)" : "Connect YouTube…"}</button></p>` : "");
+      const b = $("anConnect"); if (b) b.onclick = youtubeDlg;
+      return;
+    }
+    $("anUpdated").textContent = `Last updated ${fmtDate(new Date(j.updated_at * 1000))}${j.cached ? " (saved copy)" : ""} · ${j.start} → ${j.end}${j.error ? " · ⚠ " + j.error : ""}`;
+    const c = j.totals.current, t = j.totals.trend;
+    const card = (lbl, v, tr) => `<div class="an-card"><small>${lbl}</small><b>${v}</b>${trend(tr)}</div>`;
+    const vids = j.videos || [];
+    $("anBody").innerHTML = `
+      <div class="an-cards">${card("Subscribers", num(j.subscribers))}${card("Views", num(c.views), t.views)}${card("Watch time (h)", num(c.watch_hours), t.watch_hours)}${card("Avg view", hms(c.avg_view_duration), t.avg_view_duration)}${card("Subscribers ±", `+${num(c.subs_gained)} / −${num(c.subs_lost)}`, t.subs_net)}</div>
+      ${spark(j.totals.series, "views")}
+      <h3>Insights</h3><ul class="an-ins">${(j.insights || []).map((x) => `<li>${esc(x)}</li>`).join("") || "<li>Not enough data yet.</li>"}</ul>
+      <h3>Videos</h3><table class="an-vids"><thead><tr><th>Video</th><th>Views</th><th>Watch h</th><th>Avg view</th><th>Avg %</th><th>Subs</th></tr></thead><tbody>
+      ${vids.map((v) => `<tr data-vid="${escA(v.id)}" tabindex="0" title="Click for the retention curve"><td>${esc(v.title)}</td><td>${num(v.views)}</td><td>${num(v.watch_hours)}</td><td>${hms(v.avg_view_duration)}</td><td>${(+v.avg_view_pct).toFixed(0)}%</td><td>+${num(v.subs_gained)}</td></tr><tr class="ret-row" hidden><td colspan="6"></td></tr>`).join("") || "<tr><td colspan='6'>No views in this period yet.</td></tr>"}</tbody></table>
+      <div class="an-cols"><div><h3>Traffic sources</h3>${bars(j.traffic || [], (r) => r.name, (r) => r.share)}</div><div><h3>Top countries</h3>${bars(j.countries || [], (r) => r.country, (r) => r.share)}</div></div>
+      <div class="an-cols"><div><h3>Playlists</h3>${(j.playlists || []).map((p) => `<p>${esc(p.title)} — ${num(p.views)} views · ${num(p.watch_hours)} h · ${p.episodes_published} published</p>`).join("") || "<p class='hint'>No playlist episodes published yet.</p>"}</div>
+      <div><h3>Best posting slot</h3>${(j.best_slot.slots || []).slice(0, 6).map((s) => `<p>${esc(s.slot)} — ${num(s.avg_views)} views/video (${s.videos})</p>`).join("") || "<p class='hint'>Publish a few videos first.</p>"}</div></div>
+      <p class="hint">Impressions and click-through rate are not available through YouTube's API — YouTube Studio shows them.</p>`;
+    $("anBody").querySelectorAll("tr[data-vid]").forEach((tr) => (tr.onclick = async () => {
+      const row = tr.nextElementSibling; row.hidden = !row.hidden; if (row.hidden || row.dataset.loaded) return;
+      const v = vids.find((x) => x.id === tr.dataset.vid);
+      let r = v && v.retention ? { curve: v.retention, duration: v.duration } : null;
+      if (!r) { try { r = await (await fetch("/live/analytics/retention?video=" + encodeURIComponent(tr.dataset.vid))).json(); } catch (_) { r = { curve: [] }; } }
+      row.firstElementChild.innerHTML = retentionSvg(r.curve, r.duration || (v && v.duration) || 0) + (r.drop ? `<p class="hint">Biggest drop at ${hms(r.drop.at_sec)} (−${Math.round(r.drop.drop * 100)}%).</p>` : "");
+      row.dataset.loaded = "1";
+    }));
+  }
+  $("anDays").onchange = () => analyticsDlg(false);
+  $("anRefresh").onclick = () => analyticsDlg(true);
+
+  // ---------------------------------------------------------------- Help → Update (badge when GitHub is ahead)
+  let updTimer = 0;
+  async function updCheck(fetchIt) {
+    let s;
+    try { s = await (await fetch("/live/update" + (fetchIt ? "?fetch=1" : ""))).json(); } catch (_) { return null; }
+    $("updBadge").hidden = !s.available; $("updMenuDot").hidden = !s.available;
+    if (s.available) $("updBadge").textContent = `Update available (${s.behind})`;
+    if (s.just_updated && !updShown) { updShown = true; showWhatChanged(s.just_updated); }
+    return s;
+  }
+  let updShown = false;
+  function showWhatChanged(u) {
+    list(u.rolled_back ? "Rolled back" : "Updated — what changed", u.rolled_back ? `<p>Back on ${esc((u.to || "").slice(0, 7))}.</p>`
+      : `<p>${esc((u.from || "").slice(0, 7))} → ${esc((u.to || "").slice(0, 7))} on ${esc(u.branch || "")}</p><ul>${(u.commits || []).map((c) => `<li><code>${esc(c.short)}</code> ${esc(c.subject)}</li>`).join("")}</ul>${u.installed && u.installed.length ? `<p class="hint">Reinstalled: ${esc(u.installed.join(", "))}</p>` : ""}${u.stash_note ? `<p class="hint">⚠ ${esc(u.stash_note)}</p>` : ""}`);
+    postJ("/live/update/seen", {}).catch(() => {});
+  }
+  async function updateDlg() {
+    if (!$("dlgUpdate").open) $("dlgUpdate").showModal();
+    $("updState").textContent = "Checking GitHub…"; $("updResult").textContent = ""; $("updSteps").hidden = true;
+    const s = await updCheck(true);
+    if (!s) { $("updState").textContent = "Could not ask the Studio server."; return; }
+    const msg = s.error ? "✗ " + s.error : !s.updatable ? s.reason : s.diverged ? `This copy (“${s.branch}”) has ${s.ahead} commit(s) of its own and cannot move forward automatically.`
+      : s.available ? `${s.behind} new change(s) on ${s.target}:` : `Up to date (${s.branch} @ ${s.head}).` + (s.master_ahead ? ` origin/master has ${s.master_ahead} newer commit(s) — switch to master to get them.` : "");
+    $("updState").textContent = msg;
+    $("updCommits").innerHTML = (s.commits || []).map((c) => `<li><code>${esc(c.short)}</code> ${esc(c.subject)} <small>${esc(c.author)}</small></li>`).join("");
+    $("updDirty").textContent = s.dirty && s.dirty.length ? `You have ${s.dirty.length} changed file(s); they are put aside before the update and put back after (nothing is lost).` : "";
+    $("updGo").disabled = !s.available;
+    $("updRollback").hidden = !s.previous;
+  }
+  $("updCheck").onclick = updateDlg;
+  $("updGo").onclick = async () => {
+    if (rec) return setStatus("Stop the recording first", true);
+    $("updGo").disabled = true;
+    try { await postJ("/live/update", { stash: true }); } catch (e) { $("updResult").textContent = "✗ " + e.message; return; }
+    const stages = ["changes", "fetch", "pull", "deps", "restore"];
+    clearInterval(updTimer);
+    updTimer = setInterval(async () => {
+      const p = await (await fetch("/live/update/progress")).json();
+      drawSteps($("updSteps"), stages, p.running ? p.step : (p.error ? p.step : "done"), !!p.error);
+      $("updResult").textContent = (p.log || []).slice(-1)[0] || "";
+      if (p.running) return;
+      clearInterval(updTimer);
+      if (p.error) { $("updResult").textContent = "✗ " + p.error; $("updGo").disabled = false; return; }
+      const r = p.result || {};
+      if (!r.updated) { $("updResult").textContent = "✓ Already up to date." + (r.stash_note ? " ⚠ " + r.stash_note : ""); return; }
+      $("updResult").textContent = `✓ Updated (${(r.commits || []).length} change(s)). Restarting…`;
+      setTimeout(restartAfterUpdate, 800);
+    }, 800);
+  };
+  $("updRollback").onclick = async () => {
+    if (!confirm("Go back to the version before the last update?")) return;
+    const j = await postJ("/live/update/rollback", {}).catch((e) => ({ ok: false, error: e.message }));
+    if (j.ok === false) { $("updResult").textContent = "✗ " + j.error; return; }
+    $("updResult").textContent = "✓ Rolled back. Restarting…"; setTimeout(restartAfterUpdate, 800);
+  };
+  async function restartAfterUpdate() {
+    if (window.khordegirDesktop && window.khordegirDesktop.restartApp) {
+      const r = await window.khordegirDesktop.restartApp().catch((e) => ({ ok: false, error: e.message }));
+      if (r && r.ok) return;
+    }
+    await postJ("/live/update/restart", {}).catch(() => {});
+    const t0 = Date.now();
+    const wait = async () => { try { const r = await fetch("/live/ping", { cache: "no-store" }); if (r.ok && Date.now() - t0 > 1500) return location.reload(); } catch (_) {} setTimeout(wait, 700); };
+    setTimeout(wait, 1200);
+  }
+  setTimeout(() => { ytRefresh().catch(() => {}); updCheck(false).then((s) => { if (s && s.updatable && Date.now() / 1000 - (s.fetched_at || 0) > 1800) updCheck(true); }); }, 1500);
 
   // ---------------------------------------------------------------- menus
   const menus = [...document.querySelectorAll(".menu")];
@@ -2178,7 +2434,8 @@
     finishSession: (b) => (rec ? setStatus("Stop the recording first", true) : session ? runTool(b.dataset.tool, session.name + ".session.json") : setStatus("No session yet — record, press A to flag, R to continue", true)), testMic, recordings, finishLast: (b) => finishLast(b.dataset.tool), voiceLast: (b) => voiceLast(b.dataset.tool), voiceBest: () => { Object.assign(prefs, voiceBest(), { voice: prefs.voice }); save(); setStatus("Podcast voice reset to best: Auto on every stage, Podcast preset, -16 LUFS, -1 dBTP"); }, font: (b) => { prefs.fs = Math.max(20, Math.min(160, prefs.fs + +b.dataset.d)); save(); },
     fullscreen: () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}),
     open: (b) => window.open(b.dataset.href, "_blank"), download: (b) => { const a = document.createElement("a"); a.href = b.dataset.href; a.download = b.dataset.name || b.dataset.href.split("/").pop(); a.click(); },
-    phone, help, workflow, exportDlg: () => openExport(), openRecent, playlists: playlistsDlg, publishDlg,
+    phone, help, workflow, exportDlg: () => openExport(), openRecent, playlists: playlistsDlg, publishDlg: () => publishDlg(),
+    youtubeDlg, analyticsDlg: () => analyticsDlg(false), exportsDlg: () => exportsDlg(), updateDlg,
   };
   window.studio.act = (name, el) => ACT[name](el);
   document.querySelectorAll("[data-act]").forEach((b) => b.addEventListener("click", () => { closeMenus(); ACT[b.dataset.act](b); }));

@@ -64,15 +64,40 @@ def add_parsers(sub: Any) -> None:
     p.add_argument("--kit", nargs="?", const="", default=None, metavar="FOLDER",
                    help="Write an upload kit (title.txt, description.txt, tags.txt, thumbnail.jpg, chapters.txt, schedule.txt) for a manual upload")
     p.add_argument("--json", action="store_true")
+    p.add_argument("--force", action="store_true", help="Upload even if this episode / a video with this title is already on the channel")
+    p.add_argument("--no-preflight", action="store_true", help="Skip the checks on the file (duration, codecs, loudness, sleep words …)")
+    p.add_argument("--no-retime", action="store_true", help="Keep the chapter times as written (do not time them from the final video)")
+    p.add_argument("--no-captions", action="store_true", help="Do not upload captions")
+    p.add_argument("--no-wait", action="store_true", help="Do not wait for YouTube's processing check")
 
-    p = sub.add_parser("youtube", help="YouTube sign-in for `publish`: login | logout | whoami")
+    p = sub.add_parser("youtube", help="YouTube: login | logout | whoami | status | setup | stats | retime | preflight | exports")
     ys = p.add_subparsers(dest="yt_cmd", required=True)
-    a = ys.add_parser("login", help="Sign in (OAuth, installed app); --client-secret the client_secret_….json from your Google Cloud project")
+    a = ys.add_parser("login", help="Connect YouTube (browser sign-in, loopback + PKCE); --client-secret the client_secret_….json "
+                                    "(default: the saved one, else the newest client_secret*.json in ~/Downloads)")
     a.add_argument("--client-secret", default=None)
     a.add_argument("--no-browser", action="store_true", help="Only print the sign-in URL")
     a.add_argument("--port", type=int, default=0)
     ys.add_parser("logout", help="Revoke and delete the stored token")
-    ys.add_parser("whoami", help="Show the signed-in channel")
+    ys.add_parser("whoami", help="Show the connected channel")
+    a = ys.add_parser("status", help="connected / needs reconnect / not set up (+ an uploaded video's processing state with --video ID)")
+    a.add_argument("--video", default="", help="A video id: YouTube's processing status for it")
+    a = ys.add_parser("setup", help="The one-time Google Cloud step, with direct links; --client-secret checks + saves a client file")
+    a.add_argument("--client-secret", default=None)
+    a = ys.add_parser("stats", help="Channel analytics: totals with trend, videos, traffic, countries, best slot, insights")
+    a.add_argument("--days", type=int, default=28, choices=(7, 28, 90))
+    a.add_argument("--refresh", action="store_true", help="Ignore the local cache")
+    a.add_argument("--video", default="", help="Retention curve for one video id")
+    a.add_argument("--json", action="store_true")
+    a = ys.add_parser("retime", help="Time chapters + captions from the final video (writes out/youtube/chapters.json, captions.srt/.vtt)")
+    a.add_argument("project")
+    a.add_argument("--video", default=None)
+    a.add_argument("--no-asr", action="store_true")
+    a = ys.add_parser("preflight", help="Pre-flight checks on the file that would be uploaded")
+    a.add_argument("project")
+    a.add_argument("--video", default=None)
+    a = ys.add_parser("exports", help="The exports of an episode (newest first) — any can be uploaded with publish --video")
+    a.add_argument("project")
+    a.add_argument("--json", action="store_true")
 
 
 def _counts(pl: dict) -> str:
@@ -151,6 +176,7 @@ def playlist_cmd(args: argparse.Namespace) -> int:
 
 def publish_cmd(args: argparse.Namespace) -> int:
     from . import youtube as yt
+    from . import youtube_preflight as pf
     try:
         if args.kit is not None:
             res = yt.write_kit(args.project, args.kit or None, args.video, args.when)
@@ -158,12 +184,20 @@ def publish_cmd(args: argparse.Namespace) -> int:
             print(f"\n✓ upload kit: {res['kit']}  ({', '.join(res['files'])})")
             return 0
         if args.dry_run:
-            res = yt.publish(args.project, args.video, args.when, dry_run=True)
-            print(json.dumps(res["meta"], ensure_ascii=False, indent=1) if args.json else yt.format_dry_run(res["meta"]))
+            res = yt.publish(args.project, args.video, args.when, dry_run=True, preflight=not args.no_preflight)
+            if args.json:
+                print(json.dumps({"meta": res["meta"], "preflight": res.get("preflight")}, ensure_ascii=False, indent=1))
+            else:
+                print(yt.format_dry_run(res["meta"]))
+                if res.get("preflight"):
+                    print("\n" + pf.format_text(res["preflight"]))
             return 0 if res["ok"] else 1
         res = yt.publish(args.project, args.video, args.when, log=lambda m: print(m, flush=True),
-                         progress=lambda f: print(f"  upload {f * 100:5.1f}%", flush=True))
-        print(json.dumps({k: v for k, v in res.items() if k != "meta"}, ensure_ascii=False, indent=1) if args.json else f"✓ {res['url']}")
+                         progress=lambda f: print(f"  upload {f * 100:5.1f}%", flush=True), force=args.force,
+                         preflight=not args.no_preflight, timing=not args.no_retime, captions=not args.no_captions,
+                         wait=not args.no_wait)
+        print(json.dumps({k: v for k, v in res.items() if k not in ("meta", "preflight")}, ensure_ascii=False, indent=1) if args.json
+              else f"✓ {res['url']}" + "".join(f"\n⚠ {w}" for w in res.get("warnings") or []))
         return 0
     except (yt.YouTubeError, FileNotFoundError, ValueError) as e:
         print(f"publish: {e}")
@@ -173,14 +207,88 @@ def publish_cmd(args: argparse.Namespace) -> int:
 def youtube_cmd(args: argparse.Namespace) -> int:
     from . import youtube as yt
     try:
-        if args.yt_cmd == "login":
-            me = yt.login(args.client_secret, open_browser=not args.no_browser, port=args.port)
-            print(f"✓ signed in as the channel '{me['title']}' ({me['channel_id']}) — token in {yt.token_file()}")
-        elif args.yt_cmd == "logout":
-            print("✓ signed out (token revoked and deleted)" if yt.logout() else "not signed in")
-        else:
-            me = yt.whoami()
+        c = args.yt_cmd
+        if c == "login":
+            from . import youtube_setup as ys
+            cs = args.client_secret
+            if not cs and not yt.secret_file().is_file():
+                found = [f for f in ys.find_client_files() if f["ok"]]
+                if not found:
+                    print("youtube login: no client file yet — run `python3 -m khordegir youtube setup` for the 3-minute Google Cloud step")
+                    return 1
+                cs = found[0]["path"]
+                print(f"using {cs}")
+            me = yt.login(cs, open_browser=not args.no_browser, port=args.port)
+            print(f"✓ connected: '{me['title']}' ({me['channel_id']}) — the sign-in is stored privately in {yt.config_dir()}")
+        elif c == "logout":
+            print("✓ disconnected (token revoked and deleted)" if yt.logout() else "not connected")
+        elif c == "whoami":
+            me = yt.whoami(refresh=True)
             print(f"{me['title']}  ({me['channel_id']}{', ' + me['custom_url'] if me.get('custom_url') else ''})")
+        elif c == "status":
+            if args.video:
+                print(json.dumps(yt.processing_status(args.video), ensure_ascii=False, indent=1))
+                return 0
+            st = yt.connection_status(verify=True)
+            print(f"YouTube: {st['label']}" + (f" — {st['title']}" if st.get("title") else ""))
+            if st.get("message"):
+                print("  " + st["message"])
+            return 0 if st["state"] == "connected" else 1
+        elif c == "setup":
+            from . import youtube_setup as ys
+            if args.client_secret:
+                r = ys.save_client(Path(args.client_secret).expanduser().read_text(encoding="utf-8"), probe=True)
+                print(f"✓ client file saved ({r.get('note', 'looks right')}) — now run `python3 -m khordegir youtube login`")
+                return 0
+            for i, s in enumerate(ys.STEPS, 1):
+                print(f"{i}. {s['title']}" + (f"\n   {s['url']}" if s["url"] else ""))
+                for d in s["do"]:
+                    print(f"   - {d}")
+            alt = ys.ALTERNATIVE
+            print(f"\n{alt['title']}:")
+            for s in alt["steps"]:
+                print(f"   - {s['title']}: {s['url']}")
+            print("   " + alt["note"])
+            found = ys.find_client_files()
+            if found:
+                print("\nFound in Downloads: " + ", ".join(f["name"] + ("" if f["ok"] else f" ({f['problem']})") for f in found))
+        elif c == "stats":
+            from . import youtube_analytics as ya
+            if args.video:
+                r = ya.retention(args.video, refresh=args.refresh)
+                print(json.dumps(r, ensure_ascii=False, indent=1) if args.json else ya.format_retention(r))
+                return 0
+            rep = ya.report(days=args.days, refresh=args.refresh, root=chn.find_root())
+            print(json.dumps(rep, ensure_ascii=False, indent=1) if args.json else ya.format_text(rep))
+        elif c == "retime":
+            from . import youtube_timing as tim
+            folder = Path(args.project).resolve()
+            v = Path(args.video).resolve() if args.video else pls.find_render(folder)
+            if not v:
+                print("youtube retime: no finished video in this episode")
+                return 1
+            r = tim.build(folder, v, use_asr=not args.no_asr)
+            print(f"timed by {r['method']} · {r['cues']} caption cues → {r['srt']}")
+            for ln in r["chapters"]:
+                print("  " + ln)
+            for n in r["notes"]:
+                print("  ⚠ " + n)
+        elif c == "preflight":
+            from . import youtube_preflight as pf
+            meta = yt.gather(args.project, args.video)
+            res = pf.run(meta, chn.load(chn.find_root(Path(args.project))), Path(meta["captions"]) if meta.get("captions") else None)
+            print(pf.format_text(res))
+            return 0 if res["ok"] else 1
+        elif c == "exports":
+            from . import exports as ex
+            items = ex.list_exports(Path(args.project))
+            if args.json:
+                print(json.dumps(items, ensure_ascii=False, indent=1))
+            else:
+                for e in items:
+                    print(ex.describe(e))
+                if not items:
+                    print("no exports yet")
         return 0
     except (yt.YouTubeError, OSError, ValueError) as e:
         print(f"youtube {args.yt_cmd}: {e}")

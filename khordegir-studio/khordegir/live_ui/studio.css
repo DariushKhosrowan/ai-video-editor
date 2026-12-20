@@ -419,3 +419,50 @@ dialog label.pub-f { justify-content: flex-start; margin: 10px 0 4px; font-weigh
 .pub-checks .e { color: #ff7a6b; } .pub-checks .w { color: #e0b54a; } .pub-checks .ok { color: #2ecc71; }
 .pub-side progress { width: 100%; accent-color: var(--acc); }
 #pubResult a { color: var(--acc); font-weight: 700; }
+/* ---- Channel: YouTube connect, publish file + steps, exports, analytics; Help → Update ---- */
+.yt-chip, .upd-badge { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 2px 10px 2px 4px; font-size: 12px; cursor: pointer; border: 1px solid #3a3a43; background: #1d1d23; color: #ddd; margin-right: 8px; }
+.yt-chip img { width: 20px; height: 20px; border-radius: 50%; }
+.yt-chip[data-state=connected] { border-color: #2e7d4f; } .yt-chip[data-state=needs_reconnect] { border-color: #e0b54a; color: #ffd27a; }
+.yt-chip[data-state=not_set_up], .yt-chip[data-state=not_connected] { color: #a7a39b; padding-left: 10px; }
+.upd-badge { padding: 2px 10px; background: #2a2410; border-color: #D4A52A; color: #ffd76a; font-weight: 700; }
+.yt-dot, .upd-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #555; margin-left: 6px; }
+.yt-dot[data-state=connected] { background: #2ecc71; } .yt-dot[data-state=needs_reconnect] { background: #e0b54a; } .upd-dot { background: #D4A52A; }
+dialog.youtube { width: min(820px, 94vw); }
+.yt-card { display: flex; gap: 14px; align-items: center; background: #1d1d23; border: 1px solid #2c2c34; border-radius: 12px; padding: 12px 14px; }
+.yt-card img { width: 56px; height: 56px; border-radius: 50%; }
+.yt-card b { font-size: 18px; } .yt-card small[data-state=connected] { color: #2ecc71; } .yt-card small[data-state=needs_reconnect] { color: #e0b54a; }
+.yt-card .hint { margin: 4px 0 0; }
+.yt-steps { padding-left: 22px; display: grid; gap: 8px; } .yt-steps > li > b { color: #eee; } .yt-steps a { color: var(--acc); font-weight: 700; }
+.yt-steps > li.done > b::after { content: "  ✓"; color: #2ecc71; } .yt-steps ul { margin: 3px 0 0; padding-left: 18px; color: #b9b5ad; font-size: 13px; }
+#ytAlt { margin: 8px 0; font-size: 13px; } #ytAlt a { color: var(--acc); }
+.yt-drop { border: 2px dashed #4a4a55; border-radius: 12px; padding: 16px; text-align: center; margin: 10px 0; }
+.yt-drop.over { border-color: var(--acc); background: #22201a; }
+.yt-found { list-style: none; padding: 0; font-size: 13px; display: grid; gap: 4px; }
+.pub-file { display: flex; gap: 8px; align-items: center; margin: 6px 0 10px; } .pub-file select { flex: 1; min-width: 0; }
+.pub-h { font-size: 13px; margin: 12px 0 2px; color: #cfcac0; }
+.pub-checks.pre b { font-weight: 600; }
+.pub-steps { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 3px; font-size: 12px; }
+.pub-steps li { color: #77736c; } .pub-steps li::before { content: "○ "; }
+.pub-steps li.done { color: #2ecc71; } .pub-steps li.done::before { content: "✓ "; }
+.pub-steps li.cur { color: #ffd76a; font-weight: 700; } .pub-steps li.cur::before { content: "▶ "; }
+.pub-steps li.fail { color: #ff7a6b; font-weight: 700; } .pub-steps li.fail::before { content: "✗ "; }
+dialog.exports { width: min(1100px, 96vw); }
+table.exl, table.an-vids { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.exl th, table.exl td, table.an-vids th, table.an-vids td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #2c2c34; vertical-align: top; }
+table.exl tr.newest td { background: #201d14; } table.exl td a { color: var(--acc); }
+dialog.analytics { width: min(1100px, 96vw); }
+.an-head { display: flex; gap: 10px; align-items: center; }
+.an-cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 6px 0 10px; }
+.an-card { background: #1d1d23; border: 1px solid #2c2c34; border-radius: 12px; padding: 10px 12px; display: grid; gap: 2px; }
+.an-card small { color: #a7a39b; } .an-card b { font-size: 22px; font-variant-numeric: tabular-nums; }
+.tr { font-size: 12px; font-weight: 700; } .tr.up { color: #2ecc71; } .tr.down { color: #ff7a6b; }
+svg.spark { width: 100%; height: 60px; } svg.spark polyline, svg.ret polyline { fill: none; stroke: var(--acc); stroke-width: 2; }
+svg.ret { width: 100%; max-width: 640px; height: 140px; background: #16161b; border-radius: 8px; } svg.ret text { fill: #8d8a83; font-size: 11px; }
+.an-ins { padding-left: 18px; display: grid; gap: 4px; }
+table.an-vids tr[data-vid] { cursor: pointer; } table.an-vids tr[data-vid]:hover td { background: #1f1f26; }
+.an-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.bar { display: grid; grid-template-columns: 180px 1fr 48px; gap: 8px; align-items: center; font-size: 12px; margin: 3px 0; }
+.bar i { display: block; height: 10px; background: var(--acc); border-radius: 5px; } .bar b { text-align: right; font-weight: 600; }
+.upd-commits { padding-left: 18px; font-size: 13px; display: grid; gap: 3px; max-height: 260px; overflow: auto; }
+.yt-drop label.btn { display: inline-flex; width: auto; margin: 0 4px; cursor: pointer; }
+svg.ret { max-width: none; }

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Khordegir studio</title>
 <script src="/live_ui/live-sync.js?v=20261208g"></script>
-<link rel="stylesheet" href="/live_ui/studio.css?v=20261221p">
+<link rel="stylesheet" href="/live_ui/studio.css?v=20261221yt">
 </head>
 <body class="layout-side">
 <!-- ============================== menu bar ============================== -->
@@ -100,6 +100,10 @@
     </div></div>
   <div class="menu" data-menu="channel"><button class="mtop">Channel</button>
     <div class="drop" role="menu">
+      <button data-feature="channel.connect" data-act="youtubeDlg" title="Connect your YouTube channel (one Google sign-in; the 3-minute setup is guided)">Connect YouTube… <span class="yt-dot" id="ytMenuDot"></span></button>
+      <button data-feature="channel.analytics" data-act="analyticsDlg" title="Views, watch time, subscribers, retention, traffic, countries, best posting slot — with plain-language insights">Analytics…</button>
+      <hr>
+      <button data-feature="channel.exports" data-act="exportsDlg" title="Every finished video of this episode: date, length, resolution, size, settings — pick one to publish">Exports of this video…</button>
       <button data-feature="channel.playlists" data-act="playlists" title="playlists/*.yaml: episode order, status, open a folder, copy the YouTube playlist text">Playlists… (order, status, export text)</button>
       <button data-feature="channel.publish" data-act="publishDlg" class="strong" title="Every upload field filled from video.yaml / PLAN.md / channel.yaml: dry run, upload kit or upload">Publish to YouTube… (every field filled)</button>
       <hr><div class="mlabel" style="text-transform:none;letter-spacing:0">Compile a playlist into one long video: python3 -m khordegir playlist compile &lt;slug&gt; --out long.mp4</div>
@@ -133,8 +137,12 @@
     <div class="drop" role="menu">
       <button data-feature="help.shortcuts" data-act="help">Keyboard shortcuts<kbd>?</kbd></button>
       <button data-feature="help.workflow" data-act="workflow">How to record a video here</button>
+      <hr>
+      <button data-feature="help.update" data-act="updateDlg" title="Get the newest version from GitHub: your changes are kept, only what changed is reinstalled, then the app restarts">Update Khordegir Studio… <span class="upd-dot" id="updMenuDot" hidden></span></button>
     </div></div>
   <span class="grow"></span>
+  <button type="button" id="updBadge" class="upd-badge" data-feature="help.update_badge" data-act="updateDlg" hidden title="A newer version is on GitHub — click to update">Update available</button>
+  <button type="button" id="ytChip" class="yt-chip" data-feature="channel.status" data-act="youtubeDlg" hidden title="YouTube connection"><img id="ytChipImg" alt="" hidden><span id="ytChipTxt">YouTube</span></button>
   <span id="recBadge" class="rec-badge" hidden>● REC <b id="recTime">00:00</b><i id="recFlags"></i></span>
   <span id="jumpBuf" class="jumpbuf" hidden></span>
   <span id="beatNo" class="beat">– / –</span>
@@ -318,6 +326,9 @@
 <dialog id="dlgPublish" class="wide publish" data-feature="channel.publish_dialog" aria-labelledby="pubTitle"><form method="dialog" id="pubForm">
   <h2 id="pubTitle">Publish to YouTube</h2>
   <p class="hint" id="pubWho">Checking the YouTube sign-in…</p>
+  <div class="pub-file" data-feature="channel.publish_file"><label for="pubFile">File to upload</label>
+    <select id="pubFile" aria-label="File to upload (this episode's exports, newest first)"></select>
+    <button type="button" class="btn" id="pubRetime" title="Time the chapters and captions from this file's narration">Re-time chapters + captions</button></div>
   <div class="pub-grid">
     <div class="pub-fields">
       <label class="pub-f">Title <span class="pub-n" id="pubTitleN"></span><button type="button" class="btn copy" data-copy="pubTitleIn">Copy</button></label>
@@ -338,13 +349,52 @@
       <p class="hint" id="pubThumbNote"></p>
       <p class="hint" id="pubVideo"></p>
       <ul id="pubChecks" class="pub-checks"></ul>
+      <h3 class="pub-h">Pre-flight on the file</h3>
+      <ul id="pubPre" class="pub-checks pre" data-feature="channel.preflight"><li class="w">choose a file…</li></ul>
+      <ol id="pubSteps" class="pub-steps" hidden></ol>
       <progress id="pubProg" max="1" value="0" hidden></progress>
       <p id="pubResult"></p>
     </div>
   </div>
   <menu><button type="button" id="pubKit" class="btn" title="title.txt, description.txt, tags.txt, thumbnail.jpg, chapters.txt, schedule.txt in out/upload-kit/">Write upload kit</button>
     <button type="button" id="pubDry" class="btn">Dry run</button><span class="grow"></span>
-    <button value="cancel" formnovalidate>Close</button><button type="button" id="pubUpload" class="primary">Upload</button></menu></form></dialog>
+    <button value="cancel" formnovalidate>Close</button><button type="button" id="pubUpload" class="primary" title="Pre-flight → upload → captions → thumbnail → playlist → schedule">Publish</button></menu></form></dialog>
+<dialog id="dlgYouTube" class="wide youtube" data-feature="channel.connect_dialog" aria-labelledby="ytTitle"><form method="dialog">
+  <h2 id="ytTitle">YouTube</h2>
+  <div class="yt-card" id="ytCard"><img id="ytAvatar" alt="" hidden><div><b id="ytName">…</b><small id="ytState"></small><p class="hint" id="ytMsg"></p></div>
+    <span class="grow"></span><button type="button" class="primary" id="ytConnect">Connect YouTube</button><button type="button" class="btn" id="ytLogout" hidden>Disconnect</button></div>
+  <p class="hint" id="ytWaiting" hidden>Google's sign-in page is open in your browser — pick the channel's account and press Allow. <a href="#" id="ytOpenAgain">Open it again</a> · <a href="#" id="ytCancel">Cancel</a></p>
+  <section id="ytSetup" data-feature="channel.setup_wizard">
+    <h3>One-time setup (about 3 minutes)</h3>
+    <p class="hint">Google lets an app upload to a channel only through a small “OAuth client” that the channel owner creates once. Follow the steps; every link opens the right page.</p>
+    <ol id="ytSteps" class="yt-steps"></ol>
+    <details id="ytAlt"><summary></summary><ol></ol><p class="hint"></p></details>
+    <div class="yt-drop" id="ytDrop" tabindex="0">Drop <b>client_secret_….json</b> here · <label class="btn">Choose file…<input type="file" id="ytFile" accept=".json,application/json" hidden></label> · <button type="button" class="btn" id="ytFind">Find it in Downloads</button></div>
+    <ul id="ytFound" class="yt-found"></ul>
+    <p id="ytCheck" class="hint"></p>
+  </section>
+  <menu><button class="primary">Close</button></menu></form></dialog>
+<dialog id="dlgAnalytics" class="wide analytics" data-feature="channel.analytics_dialog" aria-labelledby="anTitle"><form method="dialog">
+  <header class="an-head"><h2 id="anTitle">Channel analytics</h2><span class="grow"></span>
+    <select id="anDays" aria-label="Period"><option value="7">Last 7 days</option><option value="28" selected>Last 28 days</option><option value="90">Last 90 days</option></select>
+    <button type="button" class="btn" id="anRefresh">Refresh</button></header>
+  <p class="hint" id="anUpdated"></p>
+  <div id="anBody" class="an-body"><p class="hint">Loading…</p></div>
+  <menu><button class="primary">Close</button></menu></form></dialog>
+<dialog id="dlgExports" class="wide exports" data-feature="channel.exports_dialog" aria-labelledby="exlTitle"><form method="dialog">
+  <h2 id="exlTitle">Exports</h2>
+  <p class="hint">Every finished video of this episode — remembered with how it was made. Files you delete are dropped from the list. ★ = newest (what Publish picks).</p>
+  <table class="exl"><thead><tr><th></th><th>File</th><th>Date</th><th>Length</th><th>Resolution</th><th>Size</th><th>Made with</th><th></th></tr></thead><tbody id="exlBody"></tbody></table>
+  <menu><button class="primary">Close</button></menu></form></dialog>
+<dialog id="dlgUpdate" class="wide update" data-feature="help.update_dialog" aria-labelledby="updTitle"><form method="dialog">
+  <h2 id="updTitle">Update Khordegir Studio</h2>
+  <p id="updState" class="hint">Checking GitHub…</p>
+  <ul id="updCommits" class="upd-commits"></ul>
+  <p id="updDirty" class="hint"></p>
+  <ol id="updSteps" class="pub-steps" hidden></ol>
+  <p id="updResult"></p>
+  <menu><button type="button" class="btn" id="updCheck">Check again</button><button type="button" class="btn" id="updRollback" hidden>Roll back the last update</button><span class="grow"></span>
+    <button value="cancel" formnovalidate>Close</button><button type="button" class="primary" id="updGo" disabled>Update now</button></menu></form></dialog>
 <dialog id="dlgNew" class="wide"><form method="dialog"><h2>New video from a Master-Prompt package</h2>
   <label>Folder name <input type="text" id="newName" placeholder="my-next-video"></label>
   <label>Paste Gemini's whole answer (or a bare video.yaml)<textarea id="newText" rows="12"></textarea></label>
@@ -500,7 +550,7 @@
   <div id="tlLoading" class="tl-loading" hidden>Reading the waveform…</div>
 </dialog>
 <script src="/live_ui/job-panel.js?v=20261220a"></script>
-<script src="/live_ui/studio.js?v=20261221p"></script>
+<script src="/live_ui/studio.js?v=20261221yt"></script>
 <script src="/live_ui/timeline.js?v=20261216a"></script>
 <script src="/live_ui/dictionary.js?v=20261219c"></script>
 <script src="/live_ui/setup-status.js?v=20261219a"></script>

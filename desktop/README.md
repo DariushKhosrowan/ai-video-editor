@@ -56,6 +56,9 @@ present on PipeWire desktops), NVIDIA driver for GPU encoding.
   chain is used. From a terminal: `khordegir enhance-voice <video> --preview`.
 * *App → Diagnostics* (menu bar, press Alt) shows the GPU the app runs on, the encoder, and the microphones found.
 * *App → Slide editor* (Ctrl+E) opens the slide editor in its own window.
+* *App → Update Khordegir Studio…* (or the Studio's *Help → Update…*, with an *Update available* badge) updates this
+  checkout from GitHub — your changes are kept, only changed dependencies are reinstalled, a failure rolls back — and
+  restarts the app. See `khordegir-studio/docs/self-update.md`.
 
 ## Settings (environment, optional)
 

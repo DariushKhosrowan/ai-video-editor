@@ -39,7 +39,11 @@ API = "https://www.googleapis.com/youtube/v3"
 UPLOAD = "https://www.googleapis.com/upload/youtube/v3"
 AUTH_URI = "https://accounts.google.com/o/oauth2/v2/auth"
 TOKEN_URI = "https://oauth2.googleapis.com/token"
-SCOPES = ["https://www.googleapis.com/auth/youtube.upload", "https://www.googleapis.com/auth/youtube"]
+SCOPES = ["https://www.googleapis.com/auth/youtube.upload", "https://www.googleapis.com/auth/youtube",
+          "https://www.googleapis.com/auth/yt-analytics.readonly", "https://www.googleapis.com/auth/youtube.force-ssl"]
+# youtube.force-ssl: captions.insert accepts only it (or youtubepartner) — https://developers.google.com/youtube/v3/docs/captions/insert
+SCOPE_NAMES = {SCOPES[0]: "uploading", SCOPES[1]: "playlists and scheduling", SCOPES[2]: "Analytics", SCOPES[3]: "captions"}
+ANALYTICS = "https://youtubeanalytics.googleapis.com/v2/reports"
 TITLE_MAX = 100
 DESC_MAX = 5000
 TAGS_MAX = 500
@@ -114,12 +118,30 @@ def _err(b: bytes) -> str:
 
 
 # ------------------------------------------------------------------ OAuth (installed-app loopback flow + PKCE)
+class ReconnectNeeded(YouTubeError):
+    """The stored sign-in no longer works (revoked, expired, Testing-mode 7-day limit): the user must press Connect again."""
+
+    def __init__(self, msg: str, reason: str = "revoked") -> None:
+        super().__init__(msg)
+        self.reason = reason
+
+
+class ScopeMissing(YouTubeError):
+    """The sign-in predates a permission this feature needs (e.g. Analytics): reconnect once to grant it."""
+
+
+SETUP_HINT = "open the Studio → Channel → Connect YouTube (or run `python3 -m khordegir youtube setup`)"
+TESTING_MODE_HELP = (
+    "Google ended this sign-in because your Google Cloud app is still in “Testing” mode — Google signs Testing apps "
+    "out after 7 days. Fix it once: open https://console.cloud.google.com/auth/audience , press “Publish app” "
+    "(status “In production”), then press Connect YouTube again. You will see a “Google hasn't verified this app” "
+    "screen when you connect: that is expected for your own app — choose Advanced → Continue. (docs/youtube-publish.md)")
+
+
 def _client(path: Optional[str | Path] = None) -> Dict[str, Any]:
     p = Path(path).expanduser() if path else secret_file()
     if not p.is_file():
-        raise YouTubeError(f"no OAuth client file at {p} — download client_secret_….json from your Google Cloud project "
-                           "(APIs & Services → Credentials → OAuth client ID, type Desktop app) and run "
-                           "`python3 -m khordegir youtube login --client-secret <file>` (docs/youtube-publish.md)")
+        raise YouTubeError(f"YouTube is not set up yet (no OAuth client file at {p}) — {SETUP_HINT}")
     d = json.loads(p.read_text(encoding="utf-8"))
     c = d.get("installed") or d.get("web") or d
     if not c.get("client_id"):
@@ -127,10 +149,10 @@ def _client(path: Optional[str | Path] = None) -> Dict[str, Any]:
     return c
 
 
-def auth_url(client: Dict[str, Any], redirect: str, state: str, challenge: str) -> str:
-    q = {"client_id": client["client_id"], "redirect_uri": redirect, "response_type": "code", "scope": " ".join(SCOPES),
-         "access_type": "offline", "prompt": "consent", "state": state, "code_challenge": challenge,
-         "code_challenge_method": "S256"}
+def auth_url(client: Dict[str, Any], redirect: str, state: str, challenge: str, scopes: Optional[List[str]] = None) -> str:
+    q = {"client_id": client["client_id"], "redirect_uri": redirect, "response_type": "code", "scope": " ".join(scopes or SCOPES),
+         "access_type": "offline", "prompt": "consent", "include_granted_scopes": "true", "state": state,
+         "code_challenge": challenge, "code_challenge_method": "S256"}
     return (client.get("auth_uri") or AUTH_URI) + "?" + urllib.parse.urlencode(q)
 
 
@@ -142,23 +164,32 @@ def exchange_code(client: Dict[str, Any], code: str, redirect: str, verifier: st
         raise YouTubeError(f"Google refused the sign-in code: {_err(b)}")
     tok = json.loads(b)
     tok["expires_at"] = time.time() + float(tok.get("expires_in", 3600)) - 60
+    tok["obtained_at"] = time.time()          # when this refresh token was issued (Testing-mode 7-day detection)
+    tok.setdefault("scope", " ".join(SCOPES))
     return tok
 
 
+CONSENT_ERRORS = {
+    "access_denied": "Sign-in was cancelled, or this Google account may not use the app. If the app is still in Testing, "
+                     "add the account as a test user (https://console.cloud.google.com/auth/audience) — or press “Publish app” there.",
+    "client_user_mismatch": "This app was created in Google's Personal mode, which only lets the Google account that created it "
+                            "sign in. Sign in with that account (or pick the channel's Brand Account from it), or create the "
+                            "client again with audience “External” → “In production”.",
+    "org_internal": "The app's audience is “Internal”: only accounts of that Google Workspace organisation can sign in. "
+                    "Set the audience to External (https://console.cloud.google.com/auth/audience).",
+    "admin_policy_enforced": "Your Google Workspace administrator blocks this app for YouTube. Ask them to allow it, or use a personal Google account.",
+}
+
+
 def login(client_secret: Optional[str] = None, open_browser: bool = True, port: int = 0,
-          log: Callable[[str], None] = print) -> Dict[str, Any]:
+          log: Callable[[str], None] = print, on_url: Optional[Callable[[str], None]] = None,
+          timeout: float = 300, cancel: Optional[Callable[[], bool]] = None) -> Dict[str, Any]:
     """Copy the client file into ~/.khordegir (when given), open Google's consent page, catch the redirect on
-    127.0.0.1 and store the token. Returns whoami()."""
+    127.0.0.1 and store the token. ``on_url`` gets the sign-in URL (the Studio opens it in a new tab). Returns whoami()."""
     from http.server import BaseHTTPRequestHandler, HTTPServer
     if client_secret:
-        src = Path(client_secret).expanduser()
-        client = _client(src)
-        secret_file().parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(src, secret_file())
-        try:
-            os.chmod(secret_file(), 0o600)
-        except OSError:
-            pass
+        from . import youtube_setup as ys
+        ys.save_client(Path(client_secret).expanduser().read_text(encoding="utf-8"))
     client = _client()
     verifier = base64.urlsafe_b64encode(secrets.token_bytes(48)).rstrip(b"=").decode()
     challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
@@ -174,9 +205,12 @@ def login(client_secret: Optional[str] = None, open_browser: bool = True, port: 
             if q.get("state") == state:
                 got.update(q)
             ok = "code" in got
-            msg = ("Signed in — you can close this tab and go back to Khordegir Studio." if ok
-                   else "Sign-in did not finish: " + q.get("error", "no code"))
-            body = f"<html><body style='font:16px sans-serif;padding:40px'>{msg}</body></html>".encode()
+            err = q.get("error", "")
+            msg = ("✓ Connected — you can close this tab and go back to Khordegir Studio." if ok
+                   else "Sign-in did not finish: " + html_escape(CONSENT_ERRORS.get(err, err or "no code")))
+            body = (f"<html><head><meta charset='utf-8'><title>Khordegir Studio</title></head><body style='font:17px system-ui,"
+                    f"sans-serif;padding:48px;background:#0A0E15;color:#eee'><h2 style='color:#D4A52A'>Khordegir Studio</h2>"
+                    f"<p>{msg}</p></body></html>").encode()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
@@ -186,20 +220,49 @@ def login(client_secret: Optional[str] = None, open_browser: bool = True, port: 
     srv = HTTPServer(("127.0.0.1", port), H)
     redirect = f"http://127.0.0.1:{srv.server_address[1]}"
     url = auth_url(client, redirect, state, challenge)
-    log("Open this page to let Khordegir upload to your channel (it opens by itself if it can):\n  " + url)
+    log("Open this page to connect your YouTube channel (it opens by itself if it can):\n  " + url)
+    if on_url:
+        on_url(url)
     if open_browser:
         import webbrowser
         webbrowser.open(url)
-    srv.timeout = 300
+    srv.timeout = 1.0
     t0 = time.time()
-    while "code" not in got and "error" not in got and time.time() - t0 < 300:
-        srv.handle_request()
-    srv.server_close()
+    try:
+        while "code" not in got and "error" not in got and time.time() - t0 < timeout:
+            if cancel and cancel():
+                raise YouTubeError("sign-in cancelled")
+            srv.handle_request()
+    finally:
+        srv.server_close()
     if "code" not in got:
-        raise YouTubeError("sign-in did not finish: " + got.get("error", "timed out after 5 minutes"))
+        e = got.get("error", "")
+        raise YouTubeError("sign-in did not finish: " + (CONSENT_ERRORS.get(e, e) if e else f"timed out after {int(timeout)} s"))
     tok = exchange_code(client, got["code"], redirect, verifier)
+    old = _read_token()
+    if not tok.get("refresh_token") and old.get("refresh_token"):
+        tok["refresh_token"] = old["refresh_token"]
     _write_private(token_file(), tok)
-    return whoami()
+    channel_cache_file().unlink(missing_ok=True)
+    return whoami(refresh=True)
+
+
+def html_escape(s: str) -> str:
+    return str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def channel_cache_file() -> Path:
+    return config_dir() / "youtube-channel.json"
+
+
+def _read_token() -> Dict[str, Any]:
+    f = token_file()
+    if not f.is_file():
+        return {}
+    try:
+        return json.loads(f.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
 
 
 def logout() -> bool:
@@ -215,39 +278,136 @@ def logout() -> bool:
     except (OSError, ValueError):
         pass
     f.unlink(missing_ok=True)
+    channel_cache_file().unlink(missing_ok=True)
     return True
 
 
-def access_token() -> str:
+def granted_scopes(tok: Optional[Dict[str, Any]] = None) -> List[str]:
+    tok = _read_token() if tok is None else tok
+    # a token saved before scopes were recorded was granted the two scopes of that version
+    return (tok.get("scope") or " ".join(SCOPES[:2])).split()
+
+
+def missing_scopes(tok: Optional[Dict[str, Any]] = None) -> List[str]:
+    g = set(granted_scopes(tok))
+    return [s for s in SCOPES if s not in g]
+
+
+def explain_refresh_error(b: bytes, tok: Dict[str, Any], now: Optional[float] = None) -> Tuple[str, str]:
+    """(reason, plain message) for a refused refresh. reason: testing_expired | revoked | client | other."""
+    try:
+        j = json.loads(b or b"{}")
+    except ValueError:
+        j = {}
+    err = str(j.get("error") or "") if isinstance(j, dict) else ""
+    desc = str(j.get("error_description") or "") if isinstance(j, dict) else ""
+    age = (now or time.time()) - float(tok.get("obtained_at") or 0) if tok.get("obtained_at") else None
+    if err == "invalid_grant":
+        if age is not None and 6.5 * 86400 <= age <= 8.5 * 86400:
+            return "testing_expired", TESTING_MODE_HELP
+        return "revoked", ("Your YouTube connection was removed or has expired (Google: “" + (desc or err) + "”). "
+                           "Press Connect YouTube to sign in again — it takes a few seconds." +
+                           (" If this keeps happening every week, your Google Cloud app is still in Testing mode: " + TESTING_MODE_HELP
+                            if age is None else ""))
+    if err in ("invalid_client", "unauthorized_client", "deleted_client"):
+        return "client", ("Google no longer accepts this app's client file (it was deleted or its secret changed). "
+                          "Add a fresh client file in Channel → Connect YouTube → Setup.")
+    return "other", f"could not refresh the YouTube sign-in ({desc or err or _err(b)})"
+
+
+def access_token(force: bool = False) -> str:
+    """A valid access token, refreshed silently when it is about to expire (or when ``force``: after a 401)."""
     f = token_file()
     if not f.is_file():
-        raise YouTubeError("not signed in to YouTube — run `python3 -m khordegir youtube login` (docs/youtube-publish.md)")
+        raise YouTubeError(f"not signed in to YouTube — {SETUP_HINT}")
     tok = json.loads(f.read_text(encoding="utf-8"))
-    if tok.get("access_token") and float(tok.get("expires_at", 0)) > time.time():
+    if tok.get("revoked"):
+        raise ReconnectNeeded(tok.get("revoked_message") or "Your YouTube connection has expired — press Connect YouTube again.",
+                              tok.get("revoked_reason") or "revoked")
+    if not force and tok.get("access_token") and float(tok.get("expires_at", 0)) > time.time():
         return tok["access_token"]
     if not tok.get("refresh_token"):
-        raise YouTubeError("the YouTube sign-in expired — run `python3 -m khordegir youtube login` again")
+        raise ReconnectNeeded("the YouTube sign-in expired — press Connect YouTube (or run `python3 -m khordegir youtube login`)")
     client = _client()
     body = urllib.parse.urlencode({"client_id": client["client_id"], "client_secret": client.get("client_secret", ""),
                                    "refresh_token": tok["refresh_token"], "grant_type": "refresh_token"}).encode()
-    st, _, b = http("POST", client.get("token_uri") or TOKEN_URI, {"Content-Type": "application/x-www-form-urlencoded"}, body)
+    st, _, b = http("POST", client.get("token_uri") or TOKEN_URI, {"Content-Type": "application/x-www-form-urlencoded"}, body, timeout=30)
     if st >= 300:
-        raise YouTubeError(f"could not refresh the YouTube sign-in ({_err(b)}) — run `python3 -m khordegir youtube login` again "
-                           "(an OAuth app in 'Testing' mode gets refresh tokens that expire after 7 days)")
+        reason, msg = explain_refresh_error(b, tok)
+        if reason in ("testing_expired", "revoked", "client"):
+            tok.update(revoked=True, revoked_reason=reason, revoked_message=msg, access_token="")
+            _write_private(f, tok)
+            raise ReconnectNeeded(msg, reason)
+        raise YouTubeError(msg)
     new = json.loads(b)
-    tok.update(new)
+    tok.update({k: v for k, v in new.items() if k != "refresh_token" or v})
     tok["expires_at"] = time.time() + float(new.get("expires_in", 3600)) - 60
+    if new.get("refresh_token"):
+        tok["obtained_at"] = time.time()
     _write_private(f, tok)
     return tok["access_token"]
 
 
-def whoami() -> Dict[str, Any]:
-    j = _jcall("GET", f"{API}/channels?part=snippet&mine=true", access_token())
+def api(method: str, url: str, body: Any = None, ctype: str = "application/json", raw: Optional[bytes] = None) -> Dict[str, Any]:
+    """An authorised JSON call with silent refresh: a 401 refreshes the token once and retries."""
+    try:
+        return _jcall(method, url, access_token(), body, ctype, raw)
+    except YouTubeError as e:
+        if "HTTP 401" not in str(e):
+            raise
+    return _jcall(method, url, access_token(force=True), body, ctype, raw)
+
+
+def whoami(refresh: bool = False) -> Dict[str, Any]:
+    """The connected channel (title, id, handle, avatar). Cached in ~/.khordegir/youtube-channel.json."""
+    cf = channel_cache_file()
+    if not refresh and cf.is_file():
+        try:
+            c = json.loads(cf.read_text(encoding="utf-8"))
+            if c.get("channel_id"):
+                access_token()  # still proves the sign-in works (silent refresh)
+                return c
+        except ValueError:
+            pass
+    j = api("GET", f"{API}/channels?part=snippet,statistics,contentDetails&mine=true")
     items = j.get("items") or []
     if not items:
-        raise YouTubeError("this Google account has no YouTube channel")
-    s = items[0]["snippet"]
-    return {"channel_id": items[0]["id"], "title": s.get("title", ""), "custom_url": s.get("customUrl", "")}
+        raise YouTubeError("this Google account has no YouTube channel — pick the channel's account (or Brand Account) when you connect")
+    it = items[0]
+    s = it.get("snippet") or {}
+    th = s.get("thumbnails") or {}
+    av = ((th.get("default") or th.get("medium") or th.get("high") or {}).get("url")) or ""
+    me = {"channel_id": it["id"], "title": s.get("title", ""), "custom_url": s.get("customUrl", ""), "avatar": av,
+          "uploads": ((it.get("contentDetails") or {}).get("relatedPlaylists") or {}).get("uploads", ""),
+          "subscribers": (it.get("statistics") or {}).get("subscriberCount", "")}
+    _write_private(cf, me)
+    return me
+
+
+def connection_status(verify: bool = False) -> Dict[str, Any]:
+    """state: not_set_up | not_connected | needs_reconnect | connected (+ upgrade: scopes to grant once)."""
+    if not secret_file().is_file():
+        return {"state": "not_set_up", "label": "Not set up", "message": "Connect YouTube once: a 3-minute guided setup."}
+    tok = _read_token()
+    if not tok:
+        return {"state": "not_connected", "label": "Not connected", "message": "Press Connect YouTube and sign in with the channel's Google account."}
+    if tok.get("revoked"):
+        return {"state": "needs_reconnect", "label": "Needs reconnect", "reason": tok.get("revoked_reason", "revoked"),
+                "message": tok.get("revoked_message") or "Press Connect YouTube to sign in again."}
+    out: Dict[str, Any] = {"state": "connected", "label": "Connected"}
+    miss = missing_scopes(tok)
+    if miss:
+        out["upgrade"] = miss
+        out["message"] = ("Reconnect once to turn on " + ", ".join(SCOPE_NAMES.get(s, s) for s in miss)
+                          + " (uploading keeps working meanwhile).")
+    try:
+        me = whoami(refresh=verify)
+        out.update({k: me.get(k, "") for k in ("channel_id", "title", "custom_url", "avatar")})
+    except ReconnectNeeded as e:
+        return {"state": "needs_reconnect", "label": "Needs reconnect", "reason": e.reason, "message": str(e)}
+    except YouTubeError as e:
+        out["warning"] = str(e)
+    return out
 
 
 # ------------------------------------------------------------------ reading the project
@@ -444,9 +604,20 @@ def gather(folder: str | Path, video: Optional[str] = None, when: Optional[str] 
         tdir = folder / "thumbnails"
         cands = sorted(tdir.glob("*.jp*g")) + sorted(tdir.glob("*.png")) if tdir.is_dir() else []
         thumb = cands[0] if cands else None
+    if not video and (overrides or {}).get("video"):
+        video = str(overrides["video"])
     vid = Path(video) if video else None
     if vid and not vid.is_absolute():
         vid = (folder / vid) if (folder / vid).is_file() else vid.resolve()
+    if vid is None:
+        yv = yt.get("video") if isinstance(yt, dict) else None
+        vid = (folder / yv) if yv and (folder / yv).is_file() else None
+    if vid is None:  # the newest full-length export (Studio → Publish pre-selects it), else the usual finished files
+        try:
+            from . import exports as _ex
+            vid = _ex.default_export(folder)
+        except Exception:  # noqa: BLE001
+            vid = None
     if vid is None:
         vid = pls.find_render(folder)
     music = _music_credits(vid, folder)
@@ -518,6 +689,19 @@ def gather(folder: str | Path, video: Optional[str] = None, when: Optional[str] 
                 meta["privacy"] = "private"
             meta[k] = v
             meta["sources"][k] = "edited in the Studio"
+    # chapters + captions re-timed from this exact final video (youtube_timing.build), when done
+    from . import youtube_timing as tim
+    trec = tim.load_for(folder, Path(meta["video"])) if meta["video"] else None
+    meta["captions"], meta["chapters_method"] = "", ""
+    if trec:
+        if trec.get("chapters"):
+            meta["chapters"] = list(trec["chapters"])
+            meta["chapters_method"] = trec.get("method", "")
+            meta["sources"]["chapters"] = "re-timed from the final video"
+            if "description" not in (overrides or {}):
+                meta["description"] = tim.replace_chapters_in_description(meta["description"], meta["chapters"])
+        if trec.get("srt") and Path(trec["srt"]).is_file():
+            meta["captions"] = trec["srt"]
     meta["checks"] = validate(meta, now=nowv)
     if yt:  # the AI-written block itself: missing keys / pattern problems as hints (the upload fields above are already filled)
         b = validate_block(yt, ch)
@@ -706,113 +890,475 @@ def prepare_thumbnail(src: str | Path, dst: str | Path) -> Path:
     return dst
 
 
-# ------------------------------------------------------------------ upload
-def upload_video(meta: Dict[str, Any], token: str, progress: Optional[Callable[[float], None]] = None) -> Dict[str, Any]:
+# ------------------------------------------------------------------ upload (resumable, survives a crash/restart)
+POLL_INTERVAL = 15.0
+SESSION_MAX_AGE = 6 * 86400   # Google keeps a resumable session for about a week; start fresh after 6 days
+
+
+class DuplicateUpload(YouTubeError):
+    pass
+
+
+def session_file(video: Path) -> Path:
+    """Where the resumable session URL of an upload is kept (outside the repo, keyed by the file's path + size + mtime)."""
+    st = video.stat()
+    key = hashlib.sha1(f"{video.resolve()}|{st.st_size}|{int(st.st_mtime)}".encode()).hexdigest()[:16]
+    return config_dir() / "uploads" / f"{video.stem[:40]}-{key}.json"
+
+
+def _bearer() -> Dict[str, str]:
+    return {"Authorization": f"Bearer {access_token()}"}
+
+
+def _put(loc: str, headers: Dict[str, str], data: bytes) -> Tuple[int, Dict[str, str], bytes]:
+    """One PUT to the upload session with silent token refresh (a 401 mid-upload refreshes and retries the same bytes)."""
+    st, hd, b = http("PUT", loc, {**_bearer(), **headers}, data)
+    if st == 401:
+        access_token(force=True)
+        st, hd, b = http("PUT", loc, {**_bearer(), **headers}, data)
+    return st, hd, b
+
+
+def _range_end(hd: Dict[str, str]) -> int:
+    rng = hd.get("range", "")
+    return int(rng.rsplit("-", 1)[1]) + 1 if rng else 0
+
+
+def upload_video(meta: Dict[str, Any], token: Optional[str] = None, progress: Optional[Callable[[float], None]] = None,
+                 log: Callable[[str], None] = lambda m: None) -> Dict[str, Any]:
+    """videos.insert, resumable. The session URL is saved first, so a crash / restart resumes from the last byte
+    YouTube has instead of uploading again. ``token`` is ignored (kept for old callers): every request takes a fresh
+    token, refreshed silently, so a long upload never dies on an expired token."""
     path = Path(meta["video"])
     size = path.stat().st_size
-    q = urllib.parse.urlencode({"uploadType": "resumable", "part": "snippet,status,paidProductPlacementDetails",
-                                "notifySubscribers": "true" if meta.get("notify_subscribers", True) else "false"})
-    st, hd, b = http("POST", f"{UPLOAD}/videos?{q}", {"Authorization": f"Bearer {token}", "Content-Type": "application/json; charset=UTF-8",
-                                                     "X-Upload-Content-Length": str(size), "X-Upload-Content-Type": "video/*"},
-                     json.dumps(request_body(meta)).encode("utf-8"))
-    if st >= 300 or not hd.get("location"):
-        raise YouTubeError(f"YouTube refused the upload: HTTP {st} {_err(b)}")
-    loc, sent, tries = hd["location"], 0, 0
+    sf = session_file(path)
+    loc, sent = "", 0
+    if sf.is_file():
+        try:
+            s = json.loads(sf.read_text(encoding="utf-8"))
+            if s.get("size") == size and time.time() - float(s.get("created", 0)) < SESSION_MAX_AGE:
+                st, hd, b = _put(s["location"], {"Content-Range": f"bytes */{size}", "Content-Length": "0"}, b"")
+                if st in (200, 201):
+                    sf.unlink(missing_ok=True)
+                    log("✓ the earlier upload had already finished")
+                    if progress:
+                        progress(1.0)
+                    return json.loads(b)
+                if st == 308:
+                    loc, sent = s["location"], _range_end(hd)
+                    log(f"resuming the interrupted upload at {sent / 1048576:.0f} of {size / 1048576:.0f} MB")
+        except (ValueError, KeyError, OSError):
+            pass
+    if not loc:
+        q = urllib.parse.urlencode({"uploadType": "resumable", "part": "snippet,status,paidProductPlacementDetails",
+                                    "notifySubscribers": "true" if meta.get("notify_subscribers", True) else "false"})
+        hdr = {"Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Length": str(size), "X-Upload-Content-Type": "video/*"}
+        body = json.dumps(request_body(meta)).encode("utf-8")
+        st, hd, b = http("POST", f"{UPLOAD}/videos?{q}", {**_bearer(), **hdr}, body)
+        if st == 401:
+            access_token(force=True)
+            st, hd, b = http("POST", f"{UPLOAD}/videos?{q}", {**_bearer(), **hdr}, body)
+        if st >= 300 or not hd.get("location"):
+            raise YouTubeError(f"YouTube refused the upload: HTTP {st} {_err(b)}")
+        loc = hd["location"]
+        _write_private(sf, {"location": loc, "video": str(path), "size": size, "created": time.time(), "title": meta.get("title", "")})
+    tries = 0
     with path.open("rb") as fh:
         while True:
             fh.seek(sent)
             chunk = fh.read(CHUNK)
             end = sent + len(chunk) - 1
-            h = {"Authorization": f"Bearer {token}", "Content-Length": str(len(chunk)),
-                 "Content-Range": f"bytes {sent}-{end}/{size}" if chunk else f"bytes */{size}"}
-            st, hd, b = http("PUT", loc, h, chunk)
+            h = {"Content-Length": str(len(chunk)), "Content-Range": f"bytes {sent}-{end}/{size}" if chunk else f"bytes */{size}"}
+            try:
+                st, hd, b = _put(loc, h, chunk)
+            except OSError as e:  # network dropped: ask the server what it has, after a pause
+                st, hd, b = 599, {}, str(e).encode()
             if st in (200, 201):
+                sf.unlink(missing_ok=True)
                 if progress:
                     progress(1.0)
                 return json.loads(b)
             if st == 308:
-                rng = hd.get("range", "")
-                sent = int(rng.rsplit("-", 1)[1]) + 1 if rng else 0
-                tries = 0
+                sent, tries = _range_end(hd), 0
                 if progress:
                     progress(sent / size if size else 1.0)
                 continue
-            if st >= 500 and tries < 5:  # resume: ask the server how much it has
+            if (st >= 500 or st == 429) and tries < 6:
                 tries += 1
-                time.sleep(min(30, 2 ** tries))
-                st2, hd2, _ = http("PUT", loc, {"Authorization": f"Bearer {token}", "Content-Range": f"bytes */{size}",
-                                                "Content-Length": "0"}, b"")
-                rng = hd2.get("range", "") if st2 == 308 else ""
-                sent = int(rng.rsplit("-", 1)[1]) + 1 if rng else 0
+                time.sleep(min(30, 2 ** tries) if POLL_INTERVAL else 0)
+                try:
+                    st2, hd2, _ = _put(loc, {"Content-Range": f"bytes */{size}", "Content-Length": "0"}, b"")
+                except OSError:
+                    continue
+                if st2 in (200, 201):
+                    continue
+                sent = _range_end(hd2) if st2 == 308 else sent
                 continue
-            raise YouTubeError(f"upload failed: HTTP {st} {_err(b)}")
+            if st in (404, 410):
+                sf.unlink(missing_ok=True)
+                raise YouTubeError("the upload session expired on YouTube's side — press Publish again to start a fresh upload")
+            raise YouTubeError(f"upload failed: HTTP {st} {_err(b)}" + (" (the upload resumes from here when you press Publish again)"
+                                                                         if st >= 500 else ""))
 
 
-def set_thumbnail(video_id: str, thumb: Path, token: str) -> Dict[str, Any]:
+THUMB_REASONS = {"forbidden": "custom thumbnails need a verified channel — verify it once by phone at "
+                              "https://www.youtube.com/verify , then the next Publish (or Resume) sets it",
+                 "invalidImage": "YouTube could not read the thumbnail image", "mediaBodyRequired": "the thumbnail file was empty"}
+
+
+def set_thumbnail(video_id: str, thumb: Path, token: Optional[str] = None) -> Dict[str, Any]:
     q = urllib.parse.urlencode({"videoId": video_id, "uploadType": "media"})
-    return _jcall("POST", f"{UPLOAD}/thumbnails/set?{q}", token, ctype="image/jpeg", raw=thumb.read_bytes())
+    try:
+        return api("POST", f"{UPLOAD}/thumbnails/set?{q}", ctype="image/jpeg", raw=thumb.read_bytes())
+    except YouTubeError as e:
+        for k, v in THUMB_REASONS.items():
+            if k in str(e):
+                raise YouTubeError(v) from e
+        raise
 
 
-def ensure_playlist(slug: str, token: str, root: Path, log: Callable[[str], None] = print) -> str:
+def upload_captions(video_id: str, srt: Path, language: str = "en", name: str = "English") -> Dict[str, Any]:
+    """captions.insert (multipart: snippet JSON + the SRT). Needs the youtube.force-ssl scope (400 quota units)."""
+    tok = _read_token()
+    if tok and "https://www.googleapis.com/auth/youtube.force-ssl" not in granted_scopes(tok):
+        raise ScopeMissing("captions need one more permission — press Connect YouTube once to grant it (then Resume)")
+    boundary = "khordegir" + secrets.token_hex(8)
+    meta = json.dumps({"snippet": {"videoId": video_id, "language": language, "name": name, "isDraft": False}})
+    body = (f"--{boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n{meta}\r\n"
+            f"--{boundary}\r\nContent-Type: application/octet-stream\r\n\r\n").encode() + srt.read_bytes() + f"\r\n--{boundary}--\r\n".encode()
+    return api("POST", f"{UPLOAD}/captions?uploadType=multipart&part=snippet", ctype=f"multipart/related; boundary={boundary}", raw=body)
+
+
+def ensure_playlist(slug: str, token: Optional[str], root: Path, log: Callable[[str], None] = print) -> str:
     pl = pls.load(slug, root)
     if pl.get("youtube_playlist_id"):
         return pl["youtube_playlist_id"]
     ch = chn.load(root)
     body = {"snippet": {"title": pl["title"][:150], "description": pl["description"][:5000], "tags": pl["tags"],
                         "defaultLanguage": ch.get("language", "en")}, "status": {"privacyStatus": pl.get("privacy") or "public"}}
-    j = _jcall("POST", f"{API}/playlists?part=snippet,status", token, body)
+    j = api("POST", f"{API}/playlists?part=snippet,status", body)
     pl["youtube_playlist_id"] = j["id"]
     pls.save(pl, root)
     log(f"created the YouTube playlist '{pl['title']}' ({j['id']})")
     return j["id"]
 
 
-def add_to_playlist(playlist_id: str, video_id: str, token: str) -> Dict[str, Any]:
+def add_to_playlist(playlist_id: str, video_id: str, token: Optional[str] = None) -> Dict[str, Any]:
     body = {"snippet": {"playlistId": playlist_id, "resourceId": {"kind": "youtube#video", "videoId": video_id}}}
-    return _jcall("POST", f"{API}/playlistItems?part=snippet", token, body)
+    return api("POST", f"{API}/playlistItems?part=snippet", body)
+
+
+# ------------------------------------------------------------------ the channel's own videos (duplicates, slots, stats)
+def channel_videos(limit: int = 200) -> List[Dict[str, Any]]:
+    """The channel's uploads, newest first: id, title, publishedAt, privacy, publishAt, duration, views (1 unit / 50)."""
+    me = whoami()
+    up = me.get("uploads")
+    if not up:
+        me = whoami(refresh=True)
+        up = me.get("uploads")
+    if not up:
+        return []
+    ids: List[str] = []
+    page = ""
+    while len(ids) < limit:
+        q = {"part": "contentDetails", "playlistId": up, "maxResults": "50"}
+        if page:
+            q["pageToken"] = page
+        j = api("GET", f"{API}/playlistItems?" + urllib.parse.urlencode(q))
+        ids += [it["contentDetails"]["videoId"] for it in j.get("items") or [] if it.get("contentDetails")]
+        page = j.get("nextPageToken") or ""
+        if not page:
+            break
+    out: List[Dict[str, Any]] = []
+    for i in range(0, len(ids[:limit]), 50):
+        j = api("GET", f"{API}/videos?" + urllib.parse.urlencode({"part": "snippet,status,contentDetails,statistics",
+                                                                   "id": ",".join(ids[i:i + 50]), "maxResults": "50"}))
+        for it in j.get("items") or []:
+            sn, st = it.get("snippet") or {}, it.get("status") or {}
+            out.append({"id": it["id"], "title": sn.get("title", ""), "published_at": sn.get("publishedAt", ""),
+                        "privacy": st.get("privacyStatus", ""), "publish_at": st.get("publishAt", ""),
+                        "upload_status": st.get("uploadStatus", ""), "duration": (it.get("contentDetails") or {}).get("duration", ""),
+                        "views": int((it.get("statistics") or {}).get("viewCount") or 0),
+                        "thumbnail": (((sn.get("thumbnails") or {}).get("medium") or {}).get("url", ""))})
+    return out
+
+
+def _same_title(a: str, b: str) -> bool:
+    n = lambda s: re.sub(r"\s+", " ", str(s or "")).strip().casefold()  # noqa: E731
+    return bool(a) and n(a) == n(b)
+
+
+def find_duplicate(meta: Dict[str, Any], videos: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    return next((v for v in videos if _same_title(v["title"], meta["title"]) and v.get("upload_status") not in ("deleted", "rejected", "failed")), None)
+
+
+def scheduled_slots(videos: List[Dict[str, Any]], now: Optional[dt.datetime] = None) -> List[dt.datetime]:
+    """publishAt of the channel's videos still waiting to go public."""
+    now = now or dt.datetime.now(dt.timezone.utc)
+    out = []
+    for v in videos:
+        if v.get("publish_at") and v.get("privacy") == "private":
+            try:
+                t = chn.parse_when(v["publish_at"])
+            except ValueError:
+                continue
+            if t > now:
+                out.append(t)
+    return out
+
+
+def resolve_slot(meta: Dict[str, Any], videos: List[Dict[str, Any]], root: Path, now: Optional[dt.datetime] = None) -> Optional[str]:
+    """When meta's publish time collides (±60 min) with a video already scheduled on the channel, the next free slot
+    (channel.yaml slots, skipping local and channel bookings) as ISO; None when there is no collision."""
+    if not meta.get("publish_at"):
+        return None
+    want = chn.parse_when(meta["publish_at"])
+    sched = scheduled_slots(videos, now)
+    if not any(abs((want - s).total_seconds()) < 3600 for s in sched):
+        return None
+    ch = chn.load(root)
+    taken = list(pls.taken_slots(root, exclude=Path(meta["folder"]).name)) + sched + [want]
+    nxt = chn.next_free_slot(ch, taken, max(now or dt.datetime.now(dt.timezone.utc), want - dt.timedelta(minutes=1)))
+    return chn.iso(nxt) if nxt else None
+
+
+# ------------------------------------------------------------------ processing status after upload
+PROCESSING_WORDS = {
+    "rejected": {"duplicate": "YouTube rejected it as a duplicate of a video already on the channel",
+                 "copyright": "YouTube rejected it for a copyright claim — check the music/images credits",
+                 "length": "YouTube rejected it: too long for this channel (verify the channel for videos over 15 min)",
+                 "termsOfUse": "YouTube rejected it under its Terms of Service", "inappropriate": "YouTube rejected it as inappropriate",
+                 "legal": "YouTube rejected it for a legal reason", "uploaderAccountSuspended": "the channel is suspended",
+                 "trademark": "YouTube rejected it for a trademark claim", "claim": "YouTube rejected it for a claim"},
+    "failed": {"codec": "YouTube could not decode the video codec — export again with H.264",
+               "conversion": "YouTube could not convert the video — export again", "emptyFile": "the uploaded file was empty",
+               "invalidFile": "YouTube could not read the file", "tooSmall": "the file was too small", "uploadAborted": "the upload was aborted"},
+}
+
+
+def processing_status(video_id: str) -> Dict[str, Any]:
+    j = api("GET", f"{API}/videos?" + urllib.parse.urlencode({"part": "status,processingDetails", "id": video_id}))
+    items = j.get("items") or []
+    if not items:
+        return {"state": "missing", "problem": "the video is not on the channel any more (deleted?)"}
+    st = items[0].get("status") or {}
+    pd = items[0].get("processingDetails") or {}
+    up = st.get("uploadStatus", "")
+    proc = pd.get("processingStatus", "")
+    out = {"upload_status": up, "processing_status": proc, "privacy": st.get("privacyStatus", ""), "publish_at": st.get("publishAt", "")}
+    if up == "rejected":
+        r = st.get("rejectionReason", "")
+        out.update(state="rejected", problem=PROCESSING_WORDS["rejected"].get(r, f"YouTube rejected the video ({r})"))
+    elif up == "failed" or proc in ("failed", "terminated"):
+        r = st.get("failureReason") or pd.get("processingFailureReason", "")
+        out.update(state="failed", problem=PROCESSING_WORDS["failed"].get(r, f"YouTube could not process the video ({r or proc})"))
+    elif up == "deleted":
+        out.update(state="deleted", problem="the video was deleted on YouTube")
+    elif up == "processed" or proc == "succeeded":
+        out["state"] = "ready"
+    else:
+        out["state"] = "processing"
+    return out
+
+
+def wait_processed(video_id: str, timeout: float = 600, log: Callable[[str], None] = print) -> Dict[str, Any]:
+    t0 = time.time()
+    while True:
+        s = processing_status(video_id)
+        if s["state"] != "processing" or time.time() - t0 >= timeout:
+            if s["state"] == "processing":
+                s["note"] = "still processing on YouTube — that is normal for long videos; check later with `khordegir youtube status`"
+            return s
+        log("YouTube is processing the video…")
+        time.sleep(POLL_INTERVAL)
+
+
+# ------------------------------------------------------------------ the one-click publish: pre-flight → upload → captions → thumbnail → playlist → schedule
+def upload_record(folder: Path) -> Dict[str, Any]:
+    f = folder / "youtube-upload.json"
+    if not f.is_file():
+        return {}
+    try:
+        return json.loads(f.read_text(encoding="utf-8"))
+    except ValueError:
+        return {}
+
+
+def retime(folder: Path, video: Path, log: Callable[[str], None] = print, use_asr: bool = True) -> Optional[Dict[str, Any]]:
+    """Chapters + captions timed to the final video (skipped when already done for this exact file)."""
+    from . import youtube_timing as tim
+    rec = tim.load_for(folder, video)
+    if rec:
+        return rec
+    if not (folder / "video.yaml").is_file():
+        return None
+    try:
+        rec = tim.build(folder, video, use_asr=use_asr)
+    except Exception as e:  # noqa: BLE001 — timing is a help, never a blocker
+        log(f"⚠ chapters/captions could not be timed: {e}")
+        return None
+    log(f"✓ chapters + captions timed from the final video ({rec['method']}): " + " · ".join(rec["chapters"][:6]))
+    for n in rec.get("notes") or []:
+        log("  ⚠ " + n)
+    return rec
 
 
 def publish(folder: str | Path, video: Optional[str] = None, when: Optional[str] = None, dry_run: bool = False,
             root: Optional[str | Path] = None, overrides: Optional[Dict[str, Any]] = None,
-            log: Callable[[str], None] = print, progress: Optional[Callable[[float], None]] = None) -> Dict[str, Any]:
+            log: Callable[[str], None] = print, progress: Optional[Callable[[float], None]] = None,
+            force: bool = False, preflight: bool = True, timing: bool = True, captions: bool = True,
+            wait: bool = True, wait_timeout: float = 600, stage: Optional[Callable[[str], None]] = None,
+            now: Optional[dt.datetime] = None) -> Dict[str, Any]:
+    """Pre-flight → upload (resumable) → captions → thumbnail → playlist → schedule → processing check.
+
+    Every step after the upload is resumable (khordegir/steps.py job in ``<episode>/.khordegir-jobs/``): pressing Publish
+    again after a failure continues where it stopped and never uploads twice. An episode already uploaded
+    (``youtube-upload.json``) or a video with the same title on the channel is refused unless ``force``."""
+    from . import steps as stp
+    from . import youtube_preflight as pf
     folder = Path(folder).resolve()
     r = Path(root) if root else chn.find_root(folder)
+    stage = stage or (lambda s: None)
+    prev = upload_record(folder)
+    if prev.get("video_id") and prev.get("complete", True) and not force and not dry_run:
+        raise DuplicateUpload(f"this episode is already on YouTube: {prev.get('url')} (uploaded {prev.get('uploaded_at', '')}) — "
+                              "use --force (Studio: “Upload again”) to upload a second copy")
     meta = gather(folder, video, when, r, overrides)
     if dry_run:
-        return {"ok": not meta["checks"]["errors"], "dry_run": True, "meta": meta}
+        out = {"ok": not meta["checks"]["errors"], "dry_run": True, "meta": meta}
+        if preflight:
+            out["preflight"] = pf.run(meta, chn.load(r), Path(meta["captions"]) if meta.get("captions") else None)
+            out["ok"] = out["ok"] and out["preflight"]["ok"]
+        return out
     if meta["checks"]["errors"]:
         raise YouTubeError("fix these first: " + "; ".join(meta["checks"]["errors"]))
-    token = access_token()
-    log(f"uploading {Path(meta['video']).name} ({Path(meta['video']).stat().st_size / 1048576:.0f} MB) …")
-    v = upload_video(meta, token, progress)
-    vid = v["id"]
-    url = f"https://youtu.be/{vid}"
-    log(f"✓ uploaded: {url} ({v.get('status', {}).get('privacyStatus', meta['privacy'])}"
-        + (f", publishes {meta['publish_at']}" if meta["publish_at"] else "") + ")")
-    res: Dict[str, Any] = {"ok": True, "video_id": vid, "url": url, "publish_at": meta["publish_at"],
-                           "privacy": v.get("status", {}).get("privacyStatus", meta["privacy"]), "meta": meta, "warnings": []}
-    if meta["thumbnail"]:
+    if timing and meta.get("video") and Path(meta["video"]).is_file():
+        stage("timing")
+        if retime(folder, Path(meta["video"]), log):
+            meta = gather(folder, video, when, r, overrides)
+    pre = None
+    if preflight:
+        stage("preflight")
+        pre = pf.run(meta, chn.load(r), Path(meta["captions"]) if meta.get("captions") else None)
+        log(pf.format_text(pre))
+        if not pre["ok"]:
+            raise YouTubeError("pre-flight failed: " + "; ".join(f"{c['label']}: {c['detail']}" for c in pre["checks"] if c["status"] == "fail"))
+    access_token()  # signed in? (fails early with a plain message)
+    job = stp.Job("publish-" + stp.stable_hash(str(folder))[:12], folder, kind="publish", title=f"Publish · {folder.name}", log=log, parallel=1)
+    if force and prev.get("video_id"):
+        job.reset()
+    upload_done = (job.manifest.get("steps", {}).get("upload") or {}).get("status") == "done" and prev.get("video_id") and not force
+    warnings: List[str] = []
+    if not upload_done:
+        stage("checks")
         try:
-            th = prepare_thumbnail(meta["thumbnail"], folder / "out" / "youtube-thumbnail.jpg")
-            set_thumbnail(vid, th, token)
-            log("✓ thumbnail set")
-        except (YouTubeError, OSError) as e:  # e.g. channel not verified for custom thumbnails
-            res["warnings"].append(f"thumbnail: {e}")
-            log(f"⚠ thumbnail not set: {e}")
-    if meta["playlist"]:
-        try:
-            pid = ensure_playlist(meta["playlist"], token, r, log)
-            add_to_playlist(pid, vid, token)
-            res["playlist_id"] = pid
-            log(f"✓ added to playlist {meta['playlist']}")
-        except (YouTubeError, OSError, ValueError) as e:
-            res["warnings"].append(f"playlist: {e}")
-            log(f"⚠ playlist: {e}")
-    pls.auto_status(folder, "published", url, r, publish_at=meta["publish_at"], video_id=vid)
-    rec = {k: res[k] for k in ("video_id", "url", "publish_at", "privacy")}
-    rec["uploaded_at"] = chn.iso(dt.datetime.now(dt.timezone.utc))
-    rec["title"] = meta["title"]
-    (folder / "youtube-upload.json").write_text(json.dumps(rec, indent=1), encoding="utf-8")
+            vids = channel_videos()
+        except YouTubeError as e:
+            vids = []
+            warnings.append(f"could not read the channel's videos to check duplicates / slots: {e}")
+            log("⚠ " + warnings[-1])
+        dup = find_duplicate(meta, vids)
+        if dup and not force:
+            raise DuplicateUpload(f"a video with this title is already on the channel: https://youtu.be/{dup['id']} "
+                                  f"({dup['privacy']}) — use --force to upload anyway")
+        moved = resolve_slot(meta, vids, r, now)
+        if moved:
+            log(f"⚠ {meta['publish_at']} is already taken by a video scheduled on the channel → moved to the next free slot {moved}")
+            warnings.append(f"slot {meta['publish_at']} was taken on the channel; scheduled for {moved} instead")
+            meta["publish_at"] = moved
+    res: Dict[str, Any] = {"ok": True, "meta": meta, "warnings": warnings, "preflight": pre}
+    sig = stp.file_sig(Path(meta["video"]))
+
+    def do_upload(ctx):
+        stage("upload")
+        if prev.get("video_id") and not prev.get("complete", True) and not force:
+            log(f"the video was already uploaded ({prev['url']}) — continuing with the steps after it")
+            return {k: prev[k] for k in ("video_id", "url", "publish_at", "privacy", "title", "uploaded_at") if k in prev}
+        size = Path(meta["video"]).stat().st_size
+        log(f"uploading {Path(meta['video']).name} ({size / 1048576:.0f} MB) …")
+        v = upload_video(meta, None, progress, log)
+        rec = {"video_id": v["id"], "url": f"https://youtu.be/{v['id']}", "publish_at": meta["publish_at"],
+               "privacy": (v.get("status") or {}).get("privacyStatus", meta["privacy"]), "title": meta["title"],
+               "uploaded_at": chn.iso(dt.datetime.now(dt.timezone.utc)), "video": Path(meta["video"]).name, "complete": False}
+        stp.atomic_write_json(folder / "youtube-upload.json", rec)
+        log(f"✓ uploaded: {rec['url']} ({rec['privacy']}" + (f", publishes {meta['publish_at']}" if meta["publish_at"] else "") + ")")
+        return rec
+
+    def vid(ctx) -> str:
+        return (ctx.result("upload") or {})["video_id"]
+
+    def do_captions(ctx):
+        stage("captions")
+        srt = meta.get("captions")
+        if not srt or not Path(srt).is_file():
+            return {"skipped": "no captions file"}
+        upload_captions(vid(ctx), Path(srt), meta.get("default_language", "en"))
+        log("✓ captions uploaded (English)")
+        return {"file": Path(srt).name}
+
+    def do_thumb(ctx):
+        stage("thumbnail")
+        if not meta["thumbnail"]:
+            return {"skipped": "no thumbnail"}
+        th = prepare_thumbnail(meta["thumbnail"], folder / "out" / "youtube-thumbnail.jpg")
+        set_thumbnail(vid(ctx), th)
+        log("✓ thumbnail set")
+        return {"file": th.name}
+
+    def do_playlist(ctx):
+        stage("playlist")
+        if not meta["playlist"]:
+            return {"skipped": "no playlist"}
+        pid = ensure_playlist(meta["playlist"], None, r, log)
+        add_to_playlist(pid, vid(ctx), None)
+        log(f"✓ added to playlist {meta['playlist']}")
+        return {"playlist_id": pid}
+
+    def do_schedule(ctx):
+        stage("schedule")
+        u = ctx.result("upload") or {}
+        pls.auto_status(folder, "published", u["url"], r, publish_at=meta["publish_at"], video_id=u["video_id"])
+        return {"publish_at": meta["publish_at"]}
+
+    def do_wait(ctx):
+        stage("processing")
+        if not wait:
+            return {"state": "not checked"}
+        return wait_processed(vid(ctx), wait_timeout, log)
+
+    job.add(stp.Step("upload", do_upload, label="Upload video", options={"video": sig, "force": bool(force)}, retries=1, weight=20))
+    if captions:
+        job.add(stp.Step("captions", do_captions, label="Captions", deps=["upload"], required=False,
+                         options={"srt": stp.file_sig(Path(meta["captions"])) if meta.get("captions") and Path(meta["captions"]).is_file() else None}))
+    job.add(stp.Step("thumbnail", do_thumb, label="Thumbnail", deps=["upload"], required=False,
+                     options={"thumb": stp.file_sig(Path(meta["thumbnail"])) if meta.get("thumbnail") else None}))
+    job.add(stp.Step("playlist", do_playlist, label="Playlist", deps=["upload"], required=False, options={"pl": meta["playlist"]}))
+    job.add(stp.Step("schedule", do_schedule, label="Schedule + playlist status", deps=["upload"], options={"at": meta["publish_at"]}))
+    job.add(stp.Step("processing", do_wait, label="YouTube processing check", deps=["upload"], required=False, retries=0))
+    try:
+        job.run()
+    except stp.StepFailed as e:
+        raise YouTubeError(f"{e.reason} — {e.hint}" if e.hint else e.reason) from e
+    up = job.result("upload") or {}
+    res.update(video_id=up.get("video_id"), url=up.get("url"), publish_at=meta["publish_at"], privacy=up.get("privacy"), job=job.id)
+    for n in ("captions", "thumbnail", "playlist", "processing"):
+        rec = job.manifest["steps"].get(n) or {}
+        if rec.get("status") == "failed":
+            msg = re.sub(r"^\w+Error: ", "", str(rec.get("error") or ""))
+            res["warnings"].append(f"{n}: {msg}")
+            log(f"⚠ {n}: {msg}")
+    pl = job.result("playlist") or {}
+    if pl.get("playlist_id"):
+        res["playlist_id"] = pl["playlist_id"]
+    proc = job.result("processing") or {}
+    res["processing"] = proc
+    if proc.get("problem"):
+        res["warnings"].append("processing: " + proc["problem"])
+        log("✗ " + proc["problem"])
+    final = dict(up, complete=True, steps={n: (job.manifest["steps"].get(n) or {}).get("status") for n in job.steps},
+                 processing=proc.get("state", ""), warnings=res["warnings"])
+    stp.atomic_write_json(folder / "youtube-upload.json", final)
+    stage("done")
     return res
 
 
