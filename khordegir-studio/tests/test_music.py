@@ -20,7 +20,7 @@ def test_bundled_library_has_files_and_credits():
     ids = [t["id"] for t in lib]
     assert {"strain", "dark-secret", "reaching-far", "forged-in-sorrow", "nexus", "moon"} <= set(ids)
     for t in lib:
-        assert Path(t["path"]).is_file() and t["license"] == "CC BY 4.0" and t["page"].startswith("https://")
+        assert Path(t["path"]).is_file() and t["license"] in ("CC BY 4.0", "CC0 1.0") and t["page"].startswith("https://")
     txt = mu.credits_text([dict(t) for t in lib[:2]])
     assert "licensed under CC BY 4.0" in txt and "creativecommons.org/licenses/by/4.0" in txt
 
@@ -117,3 +117,27 @@ def test_mix_keeps_webm_for_a_raw_vp8_take(tmp_path):
     assert codecs[:2] == ["vp8", "opus"]
     with pytest.raises(ValueError):
         mu.mix(take, tmp_path / "x.mp4", mu.make("strain"))
+
+
+def test_sleep_preset_and_tracks():
+    lib = {t["id"]: t for t in mu.bundled()}
+    for tid in ("sleep-relaxing-piano", "sleep-peace-of-mind", "sleep-rain-pads-cc0"):
+        assert lib[tid]["sleep"] is True and lib[tid]["duration"] >= 600  # long beds: few loop seams in a 2 h episode
+    assert (mu.MUSIC_DIR / "MUSIC-LICENSES.md").is_file()
+    m = mu.make("sleep")
+    assert m["tracks"] == ["sleep-relaxing-piano"] and m["preset"] == "sleep"
+    assert (m["level"], m["duck"], m["fade_in"], m["fade_out"], m["xfade"]) == (-14.0, 0.0, 5.0, 10.0, 8.0)  # ~-30 LUFS bed
+    assert mu.make("sleep", level=-18)["level"] == -18.0  # an explicit value still wins
+    assert mu.cli_args(m, "--music")[:2] == ["--music", "sleep"]
+    assert mu.make("dark-secret")["level"] == mu.DEFAULT_LEVEL and "xfade" not in mu.make("dark-secret")
+    txt = mu.credits_text([dict(lib["sleep-peace-of-mind"]), dict(lib["sleep-rain-pads-cc0"])])
+    assert "Changes: trimmed" in txt and "CC0 1.0" in txt
+    g = mu.filter_graph(3, 7200.0, m, [1494.1] * 3)
+    assert "acrossfade=d=8.00" in g and "afade=t=in:st=0:d=5.00" in g and "sidechaincompress" not in g
+
+
+def test_sleep_profile_switches_music_on():
+    from khordegir import profiles as pf
+    prefs = pf.prefs_from_profile(pf.load()["profiles"]["sleep-stories"])
+    assert prefs["music"] is True and prefs["musicTracks"] == "sleep" and prefs["musicDuck"] == 0.0
+    assert mu.from_prefs(prefs)["xfade"] == 8.0 and mu.from_prefs(prefs)["fade_out"] == 10.0

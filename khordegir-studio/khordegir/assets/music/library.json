@@ -1,5 +1,5 @@
 {
- "note": "Background music bundled with Khordegir Studio. All tracks: CC BY 4.0 (Mikael Hellman: checked against YouTube Content ID by the composer; Kevin MacLeod / incompetech.com: not registered with Content ID). Credit goes in the video description (khordegir writes <video>.music-credits.txt). Tracks with a 'neutral' score were ranked for use under speech: steady loudness, little energy in the voice band, few jumps.",
+ "note": "Background music bundled with Khordegir Studio. All tracks CC BY 4.0 except sleep-rain-pads-cc0 (CC0 1.0, public domain) (Mikael Hellman: checked against YouTube Content ID by the composer; Kevin MacLeod / incompetech.com: not registered with Content ID). Credit goes in the video description (khordegir writes <video>.music-credits.txt). Tracks with a 'neutral' score were ranked for use under speech: steady loudness, little energy in the voice band, few jumps. Tracks with \"sleep\": true are long, calm beds for sleep-story narration (preset 'sleep' in music.py). Licences: MUSIC-LICENSES.md.",
  "tracks": [
   {
    "id": "strain",
@@ -390,6 +390,44 @@
    "page": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Comfortable%20Mystery.mp3",
    "license": "CC BY 4.0",
    "neutral": 48.4
+  },
+  {
+   "id": "sleep-relaxing-piano",
+   "title": "Relaxing Piano Music",
+   "artist": "Kevin MacLeod (incompetech.com)",
+   "file": "sleep-relaxing-piano.mp3",
+   "duration": 1179.2,
+   "mood": "Slow ambient piano over soft synth pads, no percussion",
+   "use": "Default sleep-story bed (preset 'sleep'); loops for 2 h episodes",
+   "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1500075",
+   "license": "CC BY 4.0",
+   "sleep": true,
+   "changes": "trimmed to its calm section (0:01-19:40, before the closing swell) with a 10 s fade-out"
+  },
+  {
+   "id": "sleep-peace-of-mind",
+   "title": "Peace of Mind",
+   "artist": "Kevin MacLeod (incompetech.com)",
+   "file": "sleep-peace-of-mind.mp3",
+   "duration": 900.0,
+   "mood": "Piano over a low drone in D with soft strings, very steady",
+   "use": "Sleep-story alternate bed",
+   "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200099",
+   "license": "CC BY 4.0",
+   "changes": "trimmed to the first 15:00 with a 10 s fade-out",
+   "sleep": true
+  },
+  {
+   "id": "sleep-rain-pads-cc0",
+   "title": "Rain _ Sleep _ Meditation",
+   "artist": "HoliznaCC0",
+   "file": "sleep-rain-pads-cc0.mp3",
+   "duration": 868.2,
+   "mood": "Soft repeating pads under gentle rain, no drums",
+   "use": "Sleep-story alternate, public domain (no credit, no Content ID)",
+   "page": "https://freemusicarchive.org/music/holiznacc0/space-sleep-meditation/rain-sleep-meditation/",
+   "license": "CC0 1.0",
+   "sleep": true
   }
  ]
 }

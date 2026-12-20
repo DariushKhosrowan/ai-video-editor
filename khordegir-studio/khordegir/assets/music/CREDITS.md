@@ -52,3 +52,14 @@ Ranked by a neutrality score (0–100) for sitting under speech: steady loudness
 | km-comfortable-mystery | Comfortable Mystery | 48.4 | Quiet low-key mystery | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Comfortable%20Mystery.mp3 |
 
 Add your own tracks by dropping audio files into `<project>/music/` (or Studio → Preferences → Music → Add your own music file…).
+
+## Sleep-story beds
+
+Long, calm beds for sleep narration (`--music sleep` uses `sleep-relaxing-piano`). Full licence details, attribution
+lines and Content ID notes are in `MUSIC-LICENSES.md`.
+
+| id | Title | Licence | Source |
+|---|---|---|---|
+| sleep-relaxing-piano | Relaxing Piano Music (Kevin MacLeod), calm section 0:01-19:40 | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1500075 |
+| sleep-peace-of-mind | Peace of Mind (Kevin MacLeod), first 15:00 | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200099 |
+| sleep-rain-pads-cc0 | Rain _ Sleep _ Meditation (HoliznaCC0) | CC0 1.0 | https://freemusicarchive.org/music/holiznacc0/space-sleep-meditation/rain-sleep-meditation/ |

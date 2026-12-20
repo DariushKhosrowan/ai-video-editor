@@ -4,11 +4,17 @@
     python3 -m khordegir music videos/<name>/recordings/take-….mp4 --track dark-secret
     python3 -m khordegir music final.mp4 --track strain,dark-secret,moon --level -16
     python3 -m khordegir finish take.webm --music dark-secret           # finish + music in one go
+    python3 -m khordegir finish take.webm --music sleep                 # sleep-story preset: constant low piano bed
 
 Where music comes from (a "track" is any of these):
-  * a bundled id from ``assets/music/library.json`` (CC BY 4.0, Content-ID checked — see the credits file);
+  * a bundled id from ``assets/music/library.json`` (CC BY 4.0, or CC0 for ``sleep-rain-pads-cc0`` — see CREDITS.md /
+    MUSIC-LICENSES.md);
   * ``project:<file>`` — an audio file you dropped into ``<project>/music/`` (mp3, wav, m4a, ogg, flac);
   * a path to any audio file.
+
+Presets (``PRESETS``) name a ready-made bed: ``sleep`` = the long calm piano track ``sleep-relaxing-piano`` at a
+constant level ~30 LUFS (14 dB under the -16 LUFS speech reference), no ducking, 5 s fade-in, 10 s fade-out and 8 s
+crossfades when it loops — for slow, hours-long "history for sleep" narration. Any explicit level/duck/fade still wins.
 
 Several tracks (``strain,dark-secret,moon``) play one after another with crossfades — e.g. a tense one under the hook,
 the main bed, then an emotional one for the ending — and the playlist loops until the video ends.
@@ -39,7 +45,14 @@ DEFAULT_DUCK = 9.0          # how far the bed dips under speech, dB (0 = no duck
 DUCK_RANGE = (0.0, 18.0)
 DEFAULT_FADE_IN = 1.5
 DEFAULT_FADE_OUT = 4.0
-XFADE = 3.0                 # crossfade between playlist tracks / loop repeats, seconds
+XFADE = 3.0                 # crossfade between playlist tracks / loop repeats, seconds (a spec may set its own "xfade")
+XFADE_RANGE = (0.5, 20.0)
+# Named beds: ``--music sleep`` (or musicTracks "sleep" in the Studio) expands to these settings. Values given explicitly
+# (CLI flags, Studio prefs) override the preset's; the preset always brings its tracks and loop crossfade.
+PRESETS: Dict[str, Dict[str, Any]] = {
+    "sleep": {"tracks": ["sleep-relaxing-piano"], "level": -14.0, "duck": 0.0, "fade_in": 5.0, "fade_out": 10.0, "xfade": 8.0,
+              "label": "Sleep stories: calm piano bed, constant ~-30 LUFS, no ducking, long fades, seamless loop"},
+}
 PREFS_DEFAULTS = {"music": False, "musicTracks": DEFAULT_TRACK, "musicLevel": DEFAULT_LEVEL, "musicDuck": DEFAULT_DUCK,
                   "musicFadeIn": DEFAULT_FADE_IN, "musicFadeOut": DEFAULT_FADE_OUT}
 
@@ -135,16 +148,33 @@ def _num(v: Any, d: float, lo: float, hi: float) -> float:
     return max(lo, min(hi, f))
 
 
-def make(tracks: Any = DEFAULT_TRACK, level: Any = DEFAULT_LEVEL, duck: Any = DEFAULT_DUCK,
-         fade_in: Any = DEFAULT_FADE_IN, fade_out: Any = DEFAULT_FADE_OUT, project: Optional[str | Path] = None) -> Optional[Dict[str, Any]]:
-    """A normalised music spec for ``finish`` / ``mix`` (None when no track is given or the tracks are 'off')."""
+def make(tracks: Any = DEFAULT_TRACK, level: Any = None, duck: Any = None,
+         fade_in: Any = None, fade_out: Any = None, project: Optional[str | Path] = None,
+         xfade: Any = None) -> Optional[Dict[str, Any]]:
+    """A normalised music spec for ``finish`` / ``mix`` (None when no track is given or the tracks are 'off').
+
+    ``tracks`` may be a preset name (``sleep``): it brings its tracks, loop crossfade and — for every value left None —
+    its level / duck / fades."""
     ts = parse_tracks(tracks)
     if not ts or ts == ["off"]:
         return None
-    return {"tracks": ts, "level": round(_num(level, DEFAULT_LEVEL, *LEVEL_RANGE), 1),
+    pre = PRESETS.get(ts[0].lower()) if len(ts) == 1 else None
+    if pre:
+        ts = list(pre["tracks"])
+        level = pre["level"] if level is None else level
+        duck = pre["duck"] if duck is None else duck
+        fade_in = pre["fade_in"] if fade_in is None else fade_in
+        fade_out = pre["fade_out"] if fade_out is None else fade_out
+        xfade = pre["xfade"] if xfade is None else xfade
+    spec = {"tracks": ts, "level": round(_num(level, DEFAULT_LEVEL, *LEVEL_RANGE), 1),
             "duck": round(_num(duck, DEFAULT_DUCK, *DUCK_RANGE), 1),
             "fade_in": round(_num(fade_in, DEFAULT_FADE_IN, 0, 20), 2), "fade_out": round(_num(fade_out, DEFAULT_FADE_OUT, 0, 30), 2),
             **({"project": str(project)} if project else {})}
+    if pre:
+        spec["preset"] = parse_tracks(tracks)[0].lower()
+    if xfade is not None:
+        spec["xfade"] = round(_num(xfade, XFADE, *XFADE_RANGE), 2)
+    return spec
 
 
 def settings_from_prefs(prefs: Dict[str, Any], project: Optional[str | Path] = None) -> Optional[Dict[str, Any]]:
@@ -162,7 +192,8 @@ def cli_args(m: Optional[Dict[str, Any]], flag: str = "--music") -> List[str]:
     """Options for ``khordegir finish`` (flag ``--music``) or ``khordegir music`` (flag ``--track``) reproducing ``m``."""
     if not m:
         return []
-    a = [flag, ",".join(m["tracks"]), "--music-level" if flag == "--music" else "--level", f"{m['level']:g}",
+    # a preset spec is reproduced by its name (it carries the loop crossfade, which has no flag of its own)
+    a = [flag, m.get("preset") or ",".join(m["tracks"]), "--music-level" if flag == "--music" else "--level", f"{m['level']:g}",
          "--music-duck" if flag == "--music" else "--duck", f"{m['duck']:g}",
          "--music-fade-in" if flag == "--music" else "--fade-in", f"{m['fade_in']:g}",
          "--music-fade-out" if flag == "--music" else "--fade-out", f"{m['fade_out']:g}"]
@@ -173,17 +204,18 @@ def cli_args(m: Optional[Dict[str, Any]], flag: str = "--music") -> List[str]:
 
 def add_cli_args(parser: Any, prefix: str = "") -> None:
     """``prefix`` "music-" for ``finish`` (``--music-level`` …), "" for ``khordegir music``."""
-    parser.add_argument(f"--{prefix}level", type=float, default=DEFAULT_LEVEL,
-                        help=f"Music level in dB under the speech reference (default {DEFAULT_LEVEL:g}; -22 quieter, -10 louder)")
-    parser.add_argument(f"--{prefix}duck", type=float, default=DEFAULT_DUCK,
-                        help=f"How many dB the music dips while you speak (default {DEFAULT_DUCK:g}; 0 = no ducking)")
-    parser.add_argument(f"--{prefix}fade-in", type=float, default=DEFAULT_FADE_IN, help="Fade-in seconds")
-    parser.add_argument(f"--{prefix}fade-out", type=float, default=DEFAULT_FADE_OUT, help="Fade-out seconds at the end")
+    # defaults are None so a preset (--music sleep) can bring its own; make() falls back to the DEFAULT_* values
+    parser.add_argument(f"--{prefix}level", type=float, default=None,
+                        help=f"Music level in dB under the speech reference (default {DEFAULT_LEVEL:g}, preset 'sleep' -14; -22 quieter, -10 louder)")
+    parser.add_argument(f"--{prefix}duck", type=float, default=None,
+                        help=f"How many dB the music dips while you speak (default {DEFAULT_DUCK:g}, preset 'sleep' 0; 0 = no ducking)")
+    parser.add_argument(f"--{prefix}fade-in", type=float, default=None, help=f"Fade-in seconds (default {DEFAULT_FADE_IN:g}, preset 'sleep' 5)")
+    parser.add_argument(f"--{prefix}fade-out", type=float, default=None, help=f"Fade-out seconds at the end (default {DEFAULT_FADE_OUT:g}, preset 'sleep' 10)")
     parser.add_argument(f"--{prefix}project", default=None, help="Project folder (for project:<file> tracks in <project>/music/)")
 
 
 # ---------------------------------------------------------------- mixing
-def _playlist(entries: List[Dict[str, Any]], need: float) -> List[Dict[str, Any]]:
+def _playlist(entries: List[Dict[str, Any]], need: float, xfade: float = XFADE) -> List[Dict[str, Any]]:
     """Tracks in order, cycled until (with crossfades) they cover ``need`` seconds."""
     out: List[Dict[str, Any]] = []
     total = 0.0
@@ -191,7 +223,7 @@ def _playlist(entries: List[Dict[str, Any]], need: float) -> List[Dict[str, Any]
     while total < need and i < 400:
         e = entries[i % len(entries)]
         out.append(e)
-        total += e["dur"] - (XFADE if out[:-1] else 0.0)
+        total += e["dur"] - (xfade if out[:-1] else 0.0)
         i += 1
     return out
 
@@ -204,7 +236,7 @@ def filter_graph(n_music: int, dur: float, spec: Dict[str, Any], durations: List
                      f"loudnorm=I=-16:TP=-2:LRA=11,aresample=48000,asetpts=PTS-STARTPTS[m{i}]")
     prev = "[m1]"
     for i in range(2, n_music + 1):
-        xf = max(0.1, min(XFADE, durations[i - 2] / 3, durations[i - 1] / 3))
+        xf = max(0.1, min(float(spec.get("xfade") or XFADE), durations[i - 2] / 3, durations[i - 1] / 3))
         parts.append(f"{prev}[m{i}]acrossfade=d={xf:.2f}:c1=tri:c2=tri[x{i}]")
         prev = f"[x{i}]"
     fi, fo = spec["fade_in"], min(spec["fade_out"], max(0.0, dur / 3))
@@ -238,7 +270,13 @@ def credits_text(entries: List[Dict[str, Any]]) -> str:
         seen.add(e["id"])
         if e.get("license", "").startswith("CC BY"):
             lines += [f"\"{e['title']}\" by {e['artist']} — licensed under {e['license']}", e.get("page") or "",
-                      "https://creativecommons.org/licenses/by/4.0/", ""]
+                      "https://creativecommons.org/licenses/by/4.0/"]
+            if e.get("changes"):
+                lines.append(f"Changes: {e['changes']}")
+            lines.append("")
+        elif e.get("license", "").startswith("CC0"):
+            # public domain: no credit required — a courtesy line keeps the description honest about the source
+            lines += [f"\"{e['title']}\" by {e['artist']} — public domain (CC0 1.0), credit not required", e.get("page") or "", ""]
         elif e.get("source") != "bundled":
             lines += [f"Music: {e['title']} (your own file — add its credit/licence here if it needs one)", ""]
     return ("Music\n" + "\n".join(l for l in lines if l is not None)).rstrip() + "\n" if lines else ""
@@ -290,7 +328,7 @@ def mix(video: str | Path, out: Optional[str | Path], spec: Dict[str, Any], log=
         e["dur"] = duration(e["path"])
         entries.append(e)
     dur = duration(src)
-    plan = _playlist(entries, dur + 0.5)
+    plan = _playlist(entries, dur + 0.5, float(spec.get("xfade") or XFADE))
     durs = [e["dur"] for e in plan]
     tmp = dst if dst != src else dst.with_name(dst.stem + ".music-tmp" + dst.suffix)
     args = [_ffmpeg(), "-y", "-i", str(src)]

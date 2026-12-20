@@ -1315,7 +1315,9 @@
   $("pVoicePreview").onclick = () => { Object.assign(prefs, voiceSettings()); save(); $("dlgPrefs").close(); voiceLast("voice_preview"); };
   // ---- Background music (Preferences → Music)
   let musicTracks = [], musicDraft = [];
-  const musicTitle = (id) => { const t = musicTracks.find((x) => x.id === id); return t ? t.title : id.replace(/^project:/, ""); };
+  // named presets (music.py PRESETS): picked like a track, expanded by the mixer
+  const MUSIC_PRESETS = { sleep: "Sleep preset — calm piano bed, constant level, long fades, seamless loop" };
+  const musicTitle = (id) => { if (MUSIC_PRESETS[id]) return "Sleep preset"; const t = musicTracks.find((x) => x.id === id); return t ? t.title : id.replace(/^project:/, ""); };
   async function musicLoad() {
     try { musicTracks = (await (await fetch("/live/music")).json()).tracks || []; } catch (_) { musicTracks = []; }
     $("pMusicPick").innerHTML = musicOptions(musicDraft);
@@ -1326,12 +1328,14 @@
   function musicOptions(keep) {
     const opt = (t) => `<option value="${esc(t.id)}">${Number.isFinite(t.neutral) ? "◎ " + Math.round(t.neutral) + " · " : ""}${esc(t.title)}${t.mood ? " — " + esc(t.mood) : ""}${t.use && !Number.isFinite(t.neutral) ? " (" + esc(t.use) + ")" : ""}${t.source === "project" ? " · your file" : ""}</option>`;
     const neutral = musicTracks.filter((t) => Number.isFinite(t.neutral) && t.source !== "project").sort((a, b) => b.neutral - a.neutral);
-    const mood = musicTracks.filter((t) => !Number.isFinite(t.neutral) && t.source !== "project");
+    const sleep = musicTracks.filter((t) => t.sleep && t.source !== "project");
+    const mood = musicTracks.filter((t) => !Number.isFinite(t.neutral) && !t.sleep && t.source !== "project");
     const own = musicTracks.filter((t) => t.source === "project");
-    const missing = (keep || []).filter((id, i, a) => a.indexOf(id) === i && !musicTracks.some((t) => t.id === id));
+    const missing = (keep || []).filter((id, i, a) => a.indexOf(id) === i && !MUSIC_PRESETS[id] && !musicTracks.some((t) => t.id === id));
     return (missing.length ? `<optgroup label="Saved choice (not found now)">${missing.map((id) => `<option value="${esc(id)}">${esc(id)} (missing)</option>`).join("")}</optgroup>` : "")
       + (neutral.length ? `<optgroup label="Quiet beds — sorted by neutral score (sits best under speech)">${neutral.map(opt).join("")}</optgroup>` : "")
       + (mood.length ? `<optgroup label="Mood tracks">${mood.map(opt).join("")}</optgroup>` : "")
+      + `<optgroup label="Sleep stories (long, calm, loop to any length)">${Object.entries(MUSIC_PRESETS).map(([id, label]) => `<option value="${esc(id)}">${esc(label)}</option>`).join("")}${sleep.map(opt).join("")}</optgroup>`
       + (own.length ? `<optgroup label="Your own files (project music/)">${own.map(opt).join("")}</optgroup>` : "");
   }
   const musicPlaylist = (p) => String((p || prefs).musicTracks || "").split(",").map((x) => x.trim()).filter(Boolean);
