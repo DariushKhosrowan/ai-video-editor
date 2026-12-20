@@ -2348,7 +2348,72 @@
   $("anDays").onchange = () => analyticsDlg(false);
   $("anRefresh").onclick = () => analyticsDlg(true);
 
-  setTimeout(() => { ytRefresh().catch(() => {}); }, 1500);
+  // ---------------------------------------------------------------- Help → Update (badge when GitHub is ahead)
+  let updTimer = 0;
+  async function updCheck(fetchIt) {
+    let s;
+    try { s = await (await fetch("/live/update" + (fetchIt ? "?fetch=1" : ""))).json(); } catch (_) { return null; }
+    $("updBadge").hidden = !s.available; $("updMenuDot").hidden = !s.available;
+    if (s.available) $("updBadge").textContent = `Update available (${s.behind})`;
+    if (s.just_updated && !updShown) { updShown = true; showWhatChanged(s.just_updated); }
+    return s;
+  }
+  let updShown = false;
+  function showWhatChanged(u) {
+    list(u.rolled_back ? "Rolled back" : "Updated — what changed", u.rolled_back ? `<p>Back on ${esc((u.to || "").slice(0, 7))}.</p>`
+      : `<p>${esc((u.from || "").slice(0, 7))} → ${esc((u.to || "").slice(0, 7))} on ${esc(u.branch || "")}</p><ul>${(u.commits || []).map((c) => `<li><code>${esc(c.short)}</code> ${esc(c.subject)}</li>`).join("")}</ul>${u.installed && u.installed.length ? `<p class="hint">Reinstalled: ${esc(u.installed.join(", "))}</p>` : ""}${u.stash_note ? `<p class="hint">⚠ ${esc(u.stash_note)}</p>` : ""}`);
+    postJ("/live/update/seen", {}).catch(() => {});
+  }
+  async function updateDlg() {
+    if (!$("dlgUpdate").open) $("dlgUpdate").showModal();
+    $("updState").textContent = "Checking GitHub…"; $("updResult").textContent = ""; $("updSteps").hidden = true;
+    const s = await updCheck(true);
+    if (!s) { $("updState").textContent = "Could not ask the Studio server."; return; }
+    const msg = s.error ? "✗ " + s.error : !s.updatable ? s.reason : s.diverged ? `This copy (“${s.branch}”) has ${s.ahead} commit(s) of its own and cannot move forward automatically.`
+      : s.available ? `${s.behind} new change(s) on ${s.target}:` : `Up to date (${s.branch} @ ${s.head}).` + (s.master_ahead ? ` origin/master has ${s.master_ahead} newer commit(s) — switch to master to get them.` : "");
+    $("updState").textContent = msg;
+    $("updCommits").innerHTML = (s.commits || []).map((c) => `<li><code>${esc(c.short)}</code> ${esc(c.subject)} <small>${esc(c.author)}</small></li>`).join("");
+    $("updDirty").textContent = s.dirty && s.dirty.length ? `You have ${s.dirty.length} changed file(s); they are put aside before the update and put back after (nothing is lost).` : "";
+    $("updGo").disabled = !s.available;
+    $("updRollback").hidden = !s.previous;
+  }
+  $("updCheck").onclick = updateDlg;
+  $("updGo").onclick = async () => {
+    if (rec) return setStatus("Stop the recording first", true);
+    $("updGo").disabled = true;
+    try { await postJ("/live/update", { stash: true }); } catch (e) { $("updResult").textContent = "✗ " + e.message; return; }
+    const stages = ["changes", "fetch", "pull", "deps", "restore"];
+    clearInterval(updTimer);
+    updTimer = setInterval(async () => {
+      const p = await (await fetch("/live/update/progress")).json();
+      drawSteps($("updSteps"), stages, p.running ? p.step : (p.error ? p.step : "done"), !!p.error);
+      $("updResult").textContent = (p.log || []).slice(-1)[0] || "";
+      if (p.running) return;
+      clearInterval(updTimer);
+      if (p.error) { $("updResult").textContent = "✗ " + p.error; $("updGo").disabled = false; return; }
+      const r = p.result || {};
+      if (!r.updated) { $("updResult").textContent = "✓ Already up to date." + (r.stash_note ? " ⚠ " + r.stash_note : ""); return; }
+      $("updResult").textContent = `✓ Updated (${(r.commits || []).length} change(s)). Restarting…`;
+      setTimeout(restartAfterUpdate, 800);
+    }, 800);
+  };
+  $("updRollback").onclick = async () => {
+    if (!confirm("Go back to the version before the last update?")) return;
+    const j = await postJ("/live/update/rollback", {}).catch((e) => ({ ok: false, error: e.message }));
+    if (j.ok === false) { $("updResult").textContent = "✗ " + j.error; return; }
+    $("updResult").textContent = "✓ Rolled back. Restarting…"; setTimeout(restartAfterUpdate, 800);
+  };
+  async function restartAfterUpdate() {
+    if (window.khordegirDesktop && window.khordegirDesktop.restartApp) {
+      const r = await window.khordegirDesktop.restartApp().catch((e) => ({ ok: false, error: e.message }));
+      if (r && r.ok) return;
+    }
+    await postJ("/live/update/restart", {}).catch(() => {});
+    const t0 = Date.now();
+    const wait = async () => { try { const r = await fetch("/live/ping", { cache: "no-store" }); if (r.ok && Date.now() - t0 > 1500) return location.reload(); } catch (_) {} setTimeout(wait, 700); };
+    setTimeout(wait, 1200);
+  }
+  setTimeout(() => { ytRefresh().catch(() => {}); updCheck(false).then((s) => { if (s && s.updatable && Date.now() / 1000 - (s.fetched_at || 0) > 1800) updCheck(true); }); }, 1500);
 
   // ---------------------------------------------------------------- menus
   const menus = [...document.querySelectorAll(".menu")];
@@ -2370,7 +2435,7 @@
     fullscreen: () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}),
     open: (b) => window.open(b.dataset.href, "_blank"), download: (b) => { const a = document.createElement("a"); a.href = b.dataset.href; a.download = b.dataset.name || b.dataset.href.split("/").pop(); a.click(); },
     phone, help, workflow, exportDlg: () => openExport(), openRecent, playlists: playlistsDlg, publishDlg: () => publishDlg(),
-    youtubeDlg, analyticsDlg: () => analyticsDlg(false), exportsDlg: () => exportsDlg(),
+    youtubeDlg, analyticsDlg: () => analyticsDlg(false), exportsDlg: () => exportsDlg(), updateDlg,
   };
   window.studio.act = (name, el) => ACT[name](el);
   document.querySelectorAll("[data-act]").forEach((b) => b.addEventListener("click", () => { closeMenus(); ACT[b.dataset.act](b); }));

@@ -408,6 +408,12 @@
    "before": "finished MP4s found by browsing the folder",
    "after": "Channel → Exports of this video… (and 🎞 per episode in Playlists): every export with date, length, resolution, size and how it was made; deleted files drop out; Publish this… preselects it; CLI `khordegir youtube exports <episode>`",
    "selector": "[data-feature='channel.exports'],#dlgExports"
+  },
+  {
+   "id": "help_update",
+   "before": "git pull + npm install + restart by hand",
+   "after": "Help → Update Khordegir Studio… (+ “Update available” badge, desktop App → Update…): your changes stashed and put back, fast-forward only, dependencies reinstalled only when they changed, rollback on failure, restart and the list of what changed; CLI `khordegir update [--check|--rollback]`",
+   "selector": "[data-feature='help.update'],#updBadge,#dlgUpdate"
   }
  ]
 }

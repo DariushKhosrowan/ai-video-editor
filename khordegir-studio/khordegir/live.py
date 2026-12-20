@@ -1570,8 +1570,8 @@ class LiveApp:
                         return self._send(404, str(e).encode(), "text/plain")
                 if p == "/live/projects":
                     return self._json({"projects": app.projects()})
-                if p.startswith(("/live/playlists", "/live/publish", "/live/youtube", "/live/exports", "/live/analytics")):
-                    from . import live_publish as lp  # Channel → Playlists / Publish / Connect YouTube / Analytics
+                if p.startswith(("/live/playlists", "/live/publish", "/live/youtube", "/live/exports", "/live/analytics", "/live/update")):
+                    from . import live_publish as lp  # Channel → Playlists / Publish / Connect YouTube / Analytics, Help → Update
                     q = {k: v[0] for k, v in parse_qs(url.query).items()}
                     if p.startswith(lp.LOCAL_ONLY) and not lp.is_local(self.client_address[0]):
                         return self._json({"ok": False, "error": "only on the computer running the Studio"}, 403)
@@ -1792,7 +1792,7 @@ class LiveApp:
                         return self._json({"ok": False, "error": str(e)}, 404)
                     except (ValueError, OSError) as e:
                         return self._json({"ok": False, "error": str(e)}, 400)
-                if url.path.startswith(("/live/playlists", "/live/publish", "/live/youtube")):
+                if url.path.startswith(("/live/playlists", "/live/publish", "/live/youtube", "/live/update")):
                     from . import live_publish as lp
                     if url.path.startswith(lp.LOCAL_ONLY) and not (lp.is_local(self.client_address[0]) and lp.origin_ok(self.headers.get("Origin"))):
                         return self._json({"ok": False, "error": "only on the computer running the Studio"}, 403)

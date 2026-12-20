@@ -170,9 +170,9 @@ def publish_status() -> Dict[str, Any]:
 # POST /live/publish/retime              {video} chapters + captions timed from that file
 # GET  /live/analytics?days=&refresh=    the dashboard (cached 3 h)
 # GET  /live/analytics/retention?video=  one video's retention curve
-# The YouTube, analytics and publish routes answer only the computer the Studio runs on (not the phone on the LAN).
+# The YouTube, analytics, publish and update routes answer only the computer the Studio runs on (not the phone on the LAN).
 _LOGIN: Dict[str, Any] = {"running": False, "url": "", "error": "", "done": False, "cancel": False}
-LOCAL_ONLY = ("/live/youtube", "/live/analytics", "/live/publish", "/live/exports")
+LOCAL_ONLY = ("/live/youtube", "/live/analytics", "/live/publish", "/live/update", "/live/exports")
 
 
 def is_local(client: str) -> bool:
@@ -180,7 +180,7 @@ def is_local(client: str) -> bool:
 
 
 def origin_ok(origin: Any) -> bool:
-    """A cross-site page in the user's browser must not trigger an upload: no Origin (same-origin GET, CLI)
+    """A cross-site page in the user's browser must not trigger an upload / update: no Origin (same-origin GET, CLI)
     or a loopback origin only."""
     if not origin:
         return True
@@ -327,6 +327,12 @@ def get_route(app: Any, p: str, q: Dict[str, str]) -> Any:
         return exports_doc(app, q.get("episode", ""))
     if p in ("/live/analytics", "/live/analytics/retention"):
         return analytics_doc(app, q)
+    if p == "/live/update":
+        from . import selfupdate as su
+        return su.status(fetch=q.get("fetch") == "1")
+    if p == "/live/update/progress":
+        from . import selfupdate as su
+        return su.progress()
     return None
 
 
@@ -359,4 +365,17 @@ def post_route(app: Any, p: str, body: Dict[str, Any]) -> Any:
         from . import youtube as yt
         yt.logout()
         return {"ok": True, "status": youtube_status()}
+    if p.startswith("/live/update"):
+        from . import selfupdate as su
+        if p == "/live/update":
+            return su.start(app=app, **{k: body[k] for k in ("stash", "branch") if k in body})
+        if p == "/live/update/restart":
+            return su.restart_server()
+        if p == "/live/update/seen":
+            return su.mark_seen()
+        if p == "/live/update/rollback":
+            try:
+                return su.rollback(log=lambda m: None)
+            except su.UpdateError as e:
+                return {"ok": False, "error": str(e), "code": e.code}
     return None

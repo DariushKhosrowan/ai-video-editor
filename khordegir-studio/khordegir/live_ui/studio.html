@@ -137,8 +137,11 @@
     <div class="drop" role="menu">
       <button data-feature="help.shortcuts" data-act="help">Keyboard shortcuts<kbd>?</kbd></button>
       <button data-feature="help.workflow" data-act="workflow">How to record a video here</button>
+      <hr>
+      <button data-feature="help.update" data-act="updateDlg" title="Get the newest version from GitHub: your changes are kept, only what changed is reinstalled, then the app restarts">Update Khordegir Studio… <span class="upd-dot" id="updMenuDot" hidden></span></button>
     </div></div>
   <span class="grow"></span>
+  <button type="button" id="updBadge" class="upd-badge" data-feature="help.update_badge" data-act="updateDlg" hidden title="A newer version is on GitHub — click to update">Update available</button>
   <button type="button" id="ytChip" class="yt-chip" data-feature="channel.status" data-act="youtubeDlg" hidden title="YouTube connection"><img id="ytChipImg" alt="" hidden><span id="ytChipTxt">YouTube</span></button>
   <span id="recBadge" class="rec-badge" hidden>● REC <b id="recTime">00:00</b><i id="recFlags"></i></span>
   <span id="jumpBuf" class="jumpbuf" hidden></span>
@@ -383,6 +386,15 @@
   <p class="hint">Every finished video of this episode — remembered with how it was made. Files you delete are dropped from the list. ★ = newest (what Publish picks).</p>
   <table class="exl"><thead><tr><th></th><th>File</th><th>Date</th><th>Length</th><th>Resolution</th><th>Size</th><th>Made with</th><th></th></tr></thead><tbody id="exlBody"></tbody></table>
   <menu><button class="primary">Close</button></menu></form></dialog>
+<dialog id="dlgUpdate" class="wide update" data-feature="help.update_dialog" aria-labelledby="updTitle"><form method="dialog">
+  <h2 id="updTitle">Update Khordegir Studio</h2>
+  <p id="updState" class="hint">Checking GitHub…</p>
+  <ul id="updCommits" class="upd-commits"></ul>
+  <p id="updDirty" class="hint"></p>
+  <ol id="updSteps" class="pub-steps" hidden></ol>
+  <p id="updResult"></p>
+  <menu><button type="button" class="btn" id="updCheck">Check again</button><button type="button" class="btn" id="updRollback" hidden>Roll back the last update</button><span class="grow"></span>
+    <button value="cancel" formnovalidate>Close</button><button type="button" class="primary" id="updGo" disabled>Update now</button></menu></form></dialog>
 <dialog id="dlgNew" class="wide"><form method="dialog"><h2>New video from a Master-Prompt package</h2>
   <label>Folder name <input type="text" id="newName" placeholder="my-next-video"></label>
   <label>Paste Gemini's whole answer (or a bare video.yaml)<textarea id="newText" rows="12"></textarea></label>

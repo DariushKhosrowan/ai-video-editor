@@ -208,6 +208,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_stu.add_argument("--port", type=int, default=8765, help="Port (default 8765)")
     p_stu.add_argument("--no-setup", dest="auto_setup", action="store_false", help="Do not install missing parts in the background on start")
     p_stu.add_argument("--strict-port", action="store_true", help="Fail instead of picking the next free port when --port is taken")
+    p_up = sub.add_parser("update", help="Update this copy from GitHub: stash your changes, fast-forward, reinstall what changed (--check / --rollback)")
+    p_up.add_argument("--check", action="store_true", help="Only check for new commits (fetches) and list them")
+    p_up.add_argument("--no-stash", action="store_true", help="Stop instead of putting uncommitted changes aside")
+    p_up.add_argument("--branch", default=None, help="Update to origin/<branch> (default: the current branch's, else master)")
+    p_up.add_argument("--rollback", action="store_true", help="Go back to the commit before the last update")
     p_set = sub.add_parser("setup", help="Set everything up (idempotent): .venv, Python packages, Chromium for Finish, offline dictionary + voice; --check only reports")
     p_set.add_argument("--check", action="store_true", help="Only show the ✓/✗ checklist with a fix per item")
     p_set.add_argument("--no-voice", dest="voice", action="store_false", help="Skip the offline read-aloud voice (63 MB)")
@@ -921,6 +926,32 @@ def main(argv: Optional[List[str]] = None) -> int:
         return _voices_cmd(args)
     if args.command == "dictionary":
         return _dictionary_cmd(args)
+    if args.command == "update":
+        from . import selfupdate as su
+        try:
+            if args.check:
+                st = su.status(fetch=True)
+                print(su.format_status(st))
+                return 0 if not st.get("error") else 1
+            if args.rollback:
+                su.rollback()
+                return 0
+            res = su.update(stash=not args.no_stash, branch=args.branch, log=lambda m: print(m, flush=True))
+        except su.UpdateError as e:
+            print(f"update: {e}")
+            return 1
+        if not res.get("updated"):
+            print("✓ already up to date" + (f"\n⚠ {res['stash_note']}" if res.get("stash_note") else ""))
+            return 0
+        print(f"✓ updated {res['from'][:7]} → {res['to'][:7]}:")
+        for c in res["commits"]:
+            print(f"  {c['short']} {c['subject']}")
+        if res.get("installed"):
+            print("  reinstalled: " + ", ".join(res["installed"]))
+        if res.get("stash_note"):
+            print("⚠ " + res["stash_note"])
+        print("Restart the Studio (or the desktop app) to use the new version.")
+        return 0
     if args.command == "setup":
         from .autosetup import setup_cmd
         return setup_cmd(check_only=args.check, voice=args.voice, browsers=args.browser, progress=_progress_sink(args),
