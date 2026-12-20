@@ -52,3 +52,20 @@ Ranked by a neutrality score (0–100) for sitting under speech: steady loudness
 | km-comfortable-mystery | Comfortable Mystery | 48.4 | Quiet low-key mystery | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Comfortable%20Mystery.mp3 |
 
 Add your own tracks by dropping audio files into `<project>/music/` (or Studio → Preferences → Music → Add your own music file…).
+
+## Sleep-story beds
+
+Long, calm beds for sleep narration (`--music sleep` uses `sleep-relaxing-piano`). Full licence details, attribution
+lines and Content ID notes are in `MUSIC-LICENSES.md`.
+
+| id | Title | Licence | Source |
+|---|---|---|---|
+| sleep-relaxing-piano | Relaxing Piano Music (Kevin MacLeod), calm section 0:01-19:40 | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1500075 |
+| sleep-peace-of-mind | Peace of Mind (Kevin MacLeod), first 15:00 | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200099 |
+| sleep-rain-pads-cc0 | Rain _ Sleep _ Meditation (HoliznaCC0) | CC0 1.0 | https://freemusicarchive.org/music/holiznacc0/space-sleep-meditation/rain-sleep-meditation/ |
+| sleep-ambient-drift-cc0 | Too Brief A Time To Be Anything (HoliznaCC0), 15:00 excerpt | CC0 1.0 | https://freemusicarchive.org/music/holiznacc0/space-sleep-meditation/too-brief-a-time-to-be-anything/ |
+| sleep-ambient-cosmic-cc0 | Cosmic Waves (HoliznaCC0), 15:00 excerpt | CC0 1.0 | https://freemusicarchive.org/music/holiznacc0/space-sleep-meditation/cosmic-waves/ |
+| sleep-piano-gymnopedie | Gymnopédie No. 1, Erik Satie (perf. Robin Alciatore, Musopen) | Public domain | https://commons.wikimedia.org/wiki/File:Erik_Satie_-_gymnopedies_-_la_1_ere._lent_et_douloureux.ogg |
+| sleep-piano-adagio | Pathétique Sonata – II. Adagio cantabile, Beethoven (perf. Daniel Veesey) | Public domain | https://freemusicarchive.org/music/Daniel_Veesey/Beethovens_Sonata_No_in_C_Minor_Pathetique/Sonata_8_Pathetique_-_II_Adagio_cantabile/ |
+| sleep-eastern-temple-cc0 | Egyptian meditation music (HaelDB) | CC0 1.0 | https://opengameart.org/content/egyptian-meditation-music |
+| sleep-eastern-ney-cc0 | Ney over drone: ney-1.wav (avnonsen) over 20 Minute Meditation 1 (HoliznaCC0), arranged | CC0 1.0 | https://freesound.org/people/avnonsen/sounds/440815/ · https://freemusicarchive.org/music/holiznacc0/space-sleep-meditation/20-minute-meditation-1/ |

@@ -4,6 +4,9 @@ A profile bundles the logo watermark (file, position, size, opacity, margin), in
 (font, direction), theme, channel name/handle, end screen, quality (CRF), resolution and output folder. Built-ins:
 
 * **Mazda Media** — English videos: the gold flame-crest "M" logo, theme ``mazda-media``, LTR captions.
+* **Sleep Stories** — English "history stories for sleep" (slow, ~2 h narration): Background music switched on with
+  the ``sleep`` preset (calm piano bed ``sleep-relaxing-piano``, constant ~-30 LUFS, no ducking, 5 s / 10 s fades,
+  seamless 8 s loop crossfades). Chosen by hand (Studio → Export → Profile), never automatically by language. No logo yet.
 * **Khordegir** — Persian / Farsi videos: theme ``khordegir-dark``, RTL captions (Vazirmatn). Its own logo is a
   placeholder until you set one (Studio → Export → Profile → Logo, or ``khordegir profiles --set-logo khordegir FILE``):
   no Khordegir channel logo ships in the repo, so its watermark stays off rather than showing another brand's logo.
@@ -36,7 +39,7 @@ PROFILE_DEFAULTS: Dict[str, Any] = {
     "name": "", "languages": [], "builtin": False,
     "logo": True, "logoFile": "", "logoPos": "br", "logoSize": 12.0, "logoOpacity": 0.35, "logoMargin": 2.5,
     "intro": "", "outro": "",
-    "musicTracks": "", "musicLevel": None, "musicDuck": None,
+    "music": None, "musicTracks": "", "musicLevel": None, "musicDuck": None, "musicFadeIn": None, "musicFadeOut": None,
     "captionsFont": "", "captionsDirection": "ltr",
     "theme": "", "channelName": "", "channelHandle": "", "endScreen": True,
     "exportQuality": "high", "resolution": "1920x1080", "outputFolder": "",
@@ -45,13 +48,18 @@ PROFILE_DEFAULTS: Dict[str, Any] = {
 # profile key → Studio prefs key (the Export page reads prefs)
 PREFS_KEYS = {"logo": "logo", "logoFile": "logoFile", "logoPos": "logoPos", "logoSize": "logoSize", "logoOpacity": "logoOpacity",
               "logoMargin": "logoMargin", "exportQuality": "exportQuality", "musicTracks": "musicTracks",
-              "musicLevel": "musicLevel", "musicDuck": "musicDuck", "outputFolder": "exportFolder"}
+              "musicLevel": "musicLevel", "musicDuck": "musicDuck", "outputFolder": "exportFolder",
+              "music": "music", "musicFadeIn": "musicFadeIn", "musicFadeOut": "musicFadeOut"}
 
 BUILTINS: Dict[str, Dict[str, Any]] = {
     "mazda-media": {"name": "Mazda Media", "languages": ["en"], "builtin": True, "logo": True, "logoFile": "default",
                     "theme": "mazda-media", "captionsFont": "Inter", "captionsDirection": "ltr",
                     "channelName": "Mazda Media", "endScreen": True,
                     "note": "English videos · gold flame-crest M logo (assets/logos/mazda-media-512.png)"},
+    "sleep-stories": {"name": "Sleep Stories", "languages": [], "builtin": True, "logo": False, "logoFile": "",
+                      "captionsFont": "Inter", "captionsDirection": "ltr", "endScreen": True,
+                      "music": True, "musicTracks": "sleep", "musicLevel": -14.0, "musicDuck": 0.0, "musicFadeIn": 5.0, "musicFadeOut": 10.0,
+                      "note": "English sleep stories · calm piano bed at ~-30 LUFS, no ducking, long fades, loops to any length · credits in the description (see assets/music/MUSIC-LICENSES.md)"},
     "khordegir": {"name": "Khordegir", "languages": ["fa"], "builtin": True, "logo": False, "logoFile": "",
                   "theme": "khordegir-dark", "captionsFont": "Vazirmatn", "captionsDirection": "rtl",
                   "channelName": "Khordegir", "endScreen": True,
