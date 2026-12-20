@@ -166,8 +166,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_img.add_argument("--fit-existing", action="store_true", help="Also crop/resize files already in img/ to 1920x1080")
     p_img.add_argument("--json", action="store_true", help="Print the report as JSON")
     p_new = sub.add_parser("new", help="Create videos/<name>/ from a Master-Prompt package (Gemini answer to MASTER-PROMPT.md)")
-    p_new.add_argument("name", help="Folder name for the new video (slug)")
-    p_new.add_argument("--from", dest="src", required=True, help="package.md (Gemini's whole answer) or a bare video.yaml")
+    p_new.add_argument("name", nargs="?", default="", help="Folder name for the new video (slug); default: the next planned playlist episode")
+    p_new.add_argument("--from", dest="src", default=None, help="package.md (Gemini's whole answer) or a bare video.yaml; "
+                       "without it, writes videos/<slug>/PROMPT.md for the next planned playlist episode")
+    p_new.add_argument("--playlist", default="", help="Take the next planned episode of this playlist (default: any)")
     p_new.add_argument("--videos", default="videos", help="Parent folder for projects (default ./videos)")
     p_new.add_argument("--force", action="store_true", help="Overwrite an existing video.yaml")
     p_cat = sub.add_parser("catalog", help="Write the style kit's catalog.json + video.schema.json (single source of truth); --freeze / --check the version lock")
@@ -179,6 +181,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_pr.add_argument("--style", default="viral-v2", help="Style kit name (default viral-v2 → MASTER-PROMPT.md; --style viral-v1 → MASTER-PROMPT-viral-v1.md)")
     p_pr.add_argument("-o", "--out", default=None, help="Output path (default khordegir-studio/MASTER-PROMPT.md + live_ui/quest.html)")
     p_pr.add_argument("--repair", default=None, metavar="FOLDER", help="Print the repair prompt with this project's lint errors")
+    p_pr.add_argument("--context", action="store_true", help="Print the prompt with channel.yaml + playlists/ + the next planned episode filled in")
+    p_pr.add_argument("--episode", default="", help="With --context: the episode slug to fill in (default: the next planned one)")
     p_raea = sub.add_parser("raea", help="Optional GPU backend: export the deck as a RAEA React/TypeScript composition (edit.tsx + public/); --render runs your own `raea` if installed")
     p_raea.add_argument("project", help="Project directory containing video.yaml")
     p_raea.add_argument("-o", "--out", default=None, help="Output folder (default <project>/out/raea)")
@@ -298,6 +302,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_ev.add_argument("--json", action="store_true", help="Print the full report as JSON at the end")
     _voice_flags(p_ev)
     _job_flags(p_ev)
+    from .publish_cli import add_parsers as _publish_parsers
+    _publish_parsers(sub)
 
     for cmd_name in ("build", "render"):
         p_r = sub.add_parser(cmd_name, help="Build/render a video.yaml project across 16:9, 9:16, and/or 1:1 (render-farm ready)")
@@ -735,7 +741,31 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     if args.command == "new":
         from .images import new_project
+        from .publish_cli import new_from_plan
+        rc = new_from_plan(args)
+        if rc is not None:
+            return rc
+        if not args.name:
+            from . import playlists as _pls
+            nxt = _pls.next_planned(playlist=args.playlist)
+            if not nxt:
+                print("new: give a folder name (no planned playlist episode left)")
+                return 2
+            args.name = nxt["slug"]
         res = new_project(args.name, Path(args.src).read_text(encoding="utf-8"), args.videos, overwrite=args.force)
+        from . import playlists as _pls
+        from . import youtube as _yt
+        from .channel import load as _load_ch, find_root as _fr
+        from .project import load_yaml as _ly
+        _doc = _ly((Path(res["dir"]) / "video.yaml").read_text(encoding="utf-8"))
+        _chk = _yt.validate_block(_doc.get("youtube"), _load_ch(_fr(Path(res["dir"]))))
+        for _m in _chk["errors"]:
+            print("  ✗ youtube:", _m)
+        for _m in _chk["warnings"]:
+            print("  ⚠ youtube:", _m)
+        moved = _pls.auto_status(res["dir"], "scripted")
+        if moved:
+            print(f"  playlist: {', '.join(moved)} → scripted")
         print(f"new: {res['dir']} · {res['beats']} beats · {len(res['images'])} images expected · {res['prompts']} image prompts")
         if res["images_without_prompt"]:
             print("  no prompt for: " + ", ".join(res["images_without_prompt"][:10]))
@@ -776,6 +806,19 @@ def main(argv: Optional[List[str]] = None) -> int:
         from . import catalog as _cat
         if args.repair:
             print(_cat.repair_prompt(args.repair))
+            return 0
+        if args.context:
+            from . import playlists as _pls
+            ep = None
+            if args.episode:
+                hit = _pls.find_episode(args.episode)
+                ep = {"playlist": hit[0]["playlist"], "position": hit[0]["index"] + 1, **hit[0]["episode"]} if hit else None
+            txt = _cat.prompt_with_context(episode=ep)
+            if args.out:
+                Path(args.out).write_text(txt, encoding="utf-8")
+                print(args.out)
+            else:
+                print(txt)
             return 0
         print(_cat.write_prompt(args.style, args.out))
         return 0
@@ -848,7 +891,25 @@ def main(argv: Optional[List[str]] = None) -> int:
             _print_music(res["music"])
         if res.get("note"):
             print("  note:", res["note"])
+        try:  # a finished take of a playlist episode: planned/scripted → recorded
+            from . import playlists as _pls
+            from . import provenance as _prov
+            _ep = _prov.take_project(Path(args.recording).resolve(), args.project)
+            _moved = _pls.auto_status(_ep, "recorded") if _ep else []
+            if _moved:
+                print(f"  playlist: {', '.join(_moved)} → recorded")
+        except Exception:  # noqa: BLE001 — bookkeeping never fails a finished video
+            pass
         return 0
+    if args.command == "playlist":
+        from .publish_cli import playlist_cmd
+        return playlist_cmd(args)
+    if args.command == "publish":
+        from .publish_cli import publish_cmd
+        return publish_cmd(args)
+    if args.command == "youtube":
+        from .publish_cli import youtube_cmd
+        return youtube_cmd(args)
     if args.command == "extract-voice":
         from .voice_file import main_extract
         return main_extract(args)

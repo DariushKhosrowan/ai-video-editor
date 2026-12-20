@@ -86,6 +86,11 @@ python3 -m khordegir enhance-voice take.mp4 --warmth -2 --deess 60 --dereverb 70
 
 جزئیات: [`desktop/README.md`](desktop/README.md)
 
+### انتشار در یوتیوب و پلی‌لیست‌ها / YouTube publishing & playlists
+
+پلی‌لیست‌ها (`playlists/*.yaml`)، پروفایل کانال (`channel.yaml`، زمان‌های انتشار دوشنبه/چهارشنبه/جمعه/یکشنبه ساعت ۲۰:۰۰ UTC) و آپلود با همه‌ی فیلدها پرشده؛ راه‌اندازی OAuth: [`khordegir-studio/docs/youtube-publish.md`](khordegir-studio/docs/youtube-publish.md).
+`khordegir playlist new|list|show|add|remove|move|status|export|compile` · `khordegir publish videos/<slug> [--dry-run|--kit|--when|--video]` · `khordegir youtube login|logout|whoami` · `khordegir prompt --context` · `khordegir new` (بدون `--from`: پرامپت قسمت بعدی برنامه‌ریزی‌شده) — در استودیو: منوی **Channel**.
+
 ## نصب
 
 ```bash

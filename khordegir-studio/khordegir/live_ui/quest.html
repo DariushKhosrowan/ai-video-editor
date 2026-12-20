@@ -124,6 +124,12 @@ AUDIENCE & LENGTH: <<e.g. Persian-speaking 18–35, 8–12 minutes>>
 LANGUAGE: <<Persian (fa) — narration and on-screen text in this language>>
 CHANNEL VOICE: <<e.g. calm, curious, evidence-based, warm>>
 
+CHANNEL & PLAYLIST CONTEXT: <<filled in automatically by `python3 -m khordegir prompt --context`, `khordegir new` and Studio → Create → Copy master prompt, from channel.yaml + playlists/*.yaml>>
+
+When a CHANNEL PROFILE is given above it wins over every default in this prompt: its language, length, format rules,
+title pattern, tags, description template and schedule. Fill the whole `youtube:` block of VIDEO.YAML from it, so the video
+can be uploaded with no field left to type (`python3 -m khordegir publish videos/<name>`).
+
 If a SCRIPT is given: keep its words (fix only grammar), split it into beats of one idea each, and design the visuals for it.
 
 Rules
@@ -231,6 +237,18 @@ slides:
     photo: img/b001-cafe-table.jpg
     text: "یک «نه». و *سکوت*."
     sfx: [{type: glass-clink, word: میز}]
+youtube:                           # every upload field — `khordegir publish` uploads from this block
+  title: "<best title, in the channel's title pattern>"   # ≤ 100 characters
+  alternate_titles: ["<alt 1>", "<alt 2>", "<alt 3>", "<alt 4>"]   # 4 A/B alternatives, same pattern
+  description: |                   # the channel's description template: welcome, summary, Chapters, Sources, subscribe line, hashtags
+    <…>                            # (the studio appends the music + image credit lines itself)
+  tags: ["<tag>", "<tag>"]           # ≤ 500 characters in total; include the channel's default tags
+  thumbnail: {file: thumbnail.jpg, text: "<2–4 WORDS>", concept: "<one sentence>"}
+  playlist: <playlist slug>        # from PLAYLISTS in the channel context
+  playlist_position: <n>
+  publish_at: "<NEXT FREE SLOT from the channel context, YYYY-MM-DDTHH:MM:SSZ>"
+  synthetic_media: false           # true only when realistic AI scenes could pass for real footage
+  chapters: ["0:00 <welcome>", "<m:ss> <chapter>"]   # one per chapter, timed at the channel's words per minute
 ```
 
 ## 4b. RETENTION MAP

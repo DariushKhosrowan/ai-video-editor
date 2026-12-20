@@ -372,6 +372,18 @@
    "before": "one set of export settings for every channel",
    "after": "Export → Profile: brand presets (Mazda Media, Khordegir, your own), auto from the video's language with a badge, remembered per project; duplicate / rename / delete / import / export JSON; language → profile map",
    "selector": "#exProfile"
+  },
+  {
+   "id": "channel_playlists",
+   "before": "episode order and status kept by hand in notes",
+   "after": "Channel → Playlists…: playlists/*.yaml in order, drag or ▲▼ to reorder, status select (moves forward by itself on ingest / finish / publish), 📂 open folder, Copy export text, add a planned episode",
+   "selector": "[data-feature='channel.playlists'],#dlgPlaylists"
+  },
+  {
+   "id": "channel_publish",
+   "before": "title, description, tags, thumbnail, playlist and schedule copied into YouTube Studio by hand",
+   "after": "Channel → Publish to YouTube…: every field filled from video.yaml / PLAN.md / channel.yaml, editable with counters, thumbnail preview, checks, Copy per field; Dry run · Write upload kit · Upload (progress + link) to the next free slot (Mon/Wed/Fri/Sun 20:00 UTC) — docs/youtube-publish.md",
+   "selector": "[data-feature='channel.publish'],#dlgPublish"
   }
  ]
 }
