@@ -419,7 +419,17 @@ def finish(recording: str, *, out: Optional[str] = None, rerender_slides: bool =
     job = finish_job(rec, out=out, rerender_slides=rerender_slides, pdir=pdir, crf=crf, watermark=watermark, voice=voice,
                      log=log, music=music, vf=vf, vf_lufs=voice_file_lufs, auto_crisp=auto_crisp,
                      check_picture=check_picture, has_pic=has_pic, progress=progress, argv=argv)
-    return run_finish_job(job, resume=resume, only=only)
+    res = run_finish_job(job, resume=resume, only=only)
+    try:  # remember the export with how it was made (Studio → the episode's Exports / Publish file picker)
+        from . import exports as _ex
+        _ex.record(res["out"], {"source": rec.name, "slides": "re-rendered" if (rerender_slides or getattr(job, "crisp", False)) else "as recorded",
+                                "crf": crf, "quality": {15: "Best (CRF 15)", 18: "High (CRF 18)", 23: "Smaller (CRF 23)"}.get(crf, ""),
+                                "voice": ("voice file " + vf.name) if vf else ((voice or {}).get("preset") or ("Podcast voice" if voice else "")),
+                                "music": ", ".join(map(str, (music or {}).get("tracks") or [])) or bool(music),
+                                "logo": bool(watermark)}, folder=pdir)
+    except Exception:  # noqa: BLE001 — the registry never blocks a finished export
+        pass
+    return res
 
 
 def finish_job_id(rec: Path, out: Optional[str], rerender_slides: bool) -> str:
