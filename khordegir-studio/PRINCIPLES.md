@@ -73,7 +73,7 @@ Colours: gold **#D4A52A** on charcoal **#0A0E15**. Themes `mazda-media` (EN) / `
 - Legends labelled as legends; disputed numbers as ranges or "about"; no overclaims in titles or thumbnails.
 - Images public domain / CC (AI only for symbolic scenes, no real likeness, no logos), credited in `img/LICENSES.md`.
 
-**Publishing:** every episode belongs to a playlist (`playlists/<slug>.yaml`, status planned → scripted → recorded → published, moved forward automatically); channel defaults live in `channel.yaml`; posting slots are Mon, Wed, Fri, Sun at 20:00 UTC (next free slot taken automatically); the master prompt fills the whole `youtube:` block (title, description, tags, thumbnail, playlist, publish slot); upload with `khordegir publish videos/<slug>` (`--dry-run` first). Setup: `docs/youtube-publish.md`.
+**Publishing:** every episode belongs to a playlist (`playlists/<slug>.yaml`, status planned → scripted → recorded → published, moved forward automatically); channel defaults live in `channel.yaml`; posting slots are Mon, Wed, Fri, Sun at 20:00 UTC (next free slot taken automatically); the master prompt fills the whole `youtube:` block (title, description, tags, thumbnail, playlist, publish slot); publish in one click from Studio → Channel → Publish to YouTube (pre-flight on the file, chapters + captions timed from the narration, resumable upload, duplicate and slot checks) or `khordegir publish videos/<slug>` (`--dry-run` first); Channel → Analytics for the numbers. Setup (3 minutes, once): `docs/youtube-publish.md`.
 
 **Delivery:** one folder `khordegir-studio/videos/<slug>-en/` on branch `video/<slug>-en` (PLAN, script, `video.yaml` linting 0 errors, prompter, thumbnails, FACT-AUDIT, LICENSES, description with sources and music credit).
 

@@ -91,6 +91,11 @@ python3 -m khordegir enhance-voice take.mp4 --warmth -2 --deess 60 --dereverb 70
 پلی‌لیست‌ها (`playlists/*.yaml`)، پروفایل کانال (`channel.yaml`، زمان‌های انتشار دوشنبه/چهارشنبه/جمعه/یکشنبه ساعت ۲۰:۰۰ UTC) و آپلود با همه‌ی فیلدها پرشده؛ راه‌اندازی OAuth: [`khordegir-studio/docs/youtube-publish.md`](khordegir-studio/docs/youtube-publish.md).
 `khordegir playlist new|list|show|add|remove|move|status|export|compile` · `khordegir publish videos/<slug> [--dry-run|--kit|--when|--video]` · `khordegir youtube login|logout|whoami` · `khordegir prompt --context` · `khordegir new` (بدون `--from`: پرامپت قسمت بعدی برنامه‌ریزی‌شده) — در استودیو: منوی **Channel**.
 
+**YouTube Pro (2026-12-21):** Channel → **Connect YouTube…** (one sign-in; a guided 3-minute Google Cloud setup — [setup](khordegir-studio/docs/youtube-publish.md#1-setup-in-3-minutes-once)), **Publish** in one click (pre-flight on the file → chapters + captions timed from the narration → resumable upload → captions → thumbnail → playlist → next free slot checked against the channel → processing check), **Analytics…** (totals with trend, per-video retention, traffic, countries, best slot, plain-language insights), **Exports of this video…** (every finished MP4 remembered with its settings; pick one to publish).
+`khordegir youtube setup|login|status|stats|retime|preflight|exports` · `khordegir publish … [--force]`
+
+**Update in one click:** Help → **Update Khordegir Studio…** (badge when GitHub is ahead; desktop: App → Update…) — keeps your changes, fast-forward only, reinstalls only what changed, rolls back on failure, restarts and shows what changed. CLI: `khordegir update [--check|--rollback]` — [docs](khordegir-studio/docs/self-update.md).
+
 ## نصب
 
 ```bash

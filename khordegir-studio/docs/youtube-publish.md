@@ -1,52 +1,85 @@
-# Publishing to YouTube: setup, playlists and the publish flow
+# Publishing to YouTube: setup in 3 minutes, one-click publish, analytics
 
 This covers `khordegir publish`, `khordegir youtube …`, `khordegir playlist …`, `channel.yaml` and the Studio's
-**Channel** menu (Playlists… / Publish to YouTube…). The code is in `khordegir/youtube.py`, `khordegir/playlists.py`,
-`khordegir/channel.py`, `khordegir/publish_cli.py` and `khordegir/live_publish.py`.
+**Channel** menu (Connect YouTube… / Analytics… / Exports of this video… / Playlists… / Publish to YouTube…). The code
+is in `khordegir/youtube.py` (sign-in, upload, publish pipeline), `youtube_setup.py` (the guided Google Cloud step),
+`youtube_timing.py` (chapters + captions from the narration), `youtube_preflight.py`, `youtube_analytics.py`,
+`exports.py`, `playlists.py`, `channel.py`, `publish_cli.py` and `live_publish.py` (Studio routes).
 
 Nothing here needs a Google client library. Calls go over plain HTTPS (urllib). Secrets never go into the repo.
 
-## 1. One-time setup (about 10 minutes)
+## 1. Setup in 3 minutes (once)
 
-You need a Google account that owns or manages the YouTube channel (Mazda Media).
+In the Studio: **Channel → Connect YouTube…**. The dialog walks you through the one step Google does not let any app
+do for you, with a direct link for each part, then signs you in. From a terminal the same steps are printed by
+`python3 -m khordegir youtube setup`.
 
-1. **Create a Google Cloud project.** Go to <https://console.cloud.google.com/projectcreate>. Name it anything, for
-   example `mazda-media-publisher`.
-2. **Enable the YouTube Data API v3** for that project. Open *APIs & Services → Library*, search for
-   "YouTube Data API v3" and click **Enable**.
-3. **Set up the OAuth consent screen** (*APIs & Services → OAuth consent screen*, also called *Google Auth Platform →
-   Branding / Audience*):
-   - User type: **External**.
-   - App name, support email and developer email: your own.
-   - Publishing status: leave it in **Testing**.
-   - **Test users:** add the Google account that manages the channel. Only test users can sign in while the app is in
-     Testing.
-   - Scopes: you don't need to add any here. The app requests `youtube.upload` and `youtube` when you sign in.
-4. **Create an OAuth client ID.** Go to *APIs & Services → Credentials → Create credentials → OAuth client ID*,
-   choose application type **Desktop app**, then **Download JSON**. You get a file named
-   `client_secret_<…>.apps.googleusercontent.com.json`.
-5. **Sign in once** from `khordegir-studio/`:
+Why there is a Google Cloud step at all: Google only lets an app upload to a channel through an *OAuth client* that
+belongs to the channel owner's own Google Cloud project. A client shipped inside the Studio would share one quota and
+one consent screen between everybody, so each owner makes their own, once.
 
-   ```bash
-   python3 -m khordegir youtube login --client-secret ~/Downloads/client_secret_….json
-   python3 -m khordegir youtube whoami        # prints the channel name and id
-   ```
+**Recommended: Personal mode (one page, no weekly sign-out, no warning screen).**
 
-   The login copies the client file to `~/.khordegir/youtube-client-secret.json`, opens Google's consent page, and
-   catches the redirect on `http://127.0.0.1:<random port>` (loopback flow with PKCE). It then saves the token to
-   `~/.khordegir/youtube-token.json` (mode 600). Both files live outside the repo. Set `KHORDEGIR_CONFIG_DIR` to use
-   another folder.
-   - On a machine without a browser, use `--no-browser`. It prints the URL so you can open it yourself (the redirect
-     still has to reach this machine). Use `--port N` to fix the loopback port.
-   - Pick the channel's Google account (or its Brand Account) on the consent page. If Google warns "Google hasn't
-     verified this app", that is expected for your own Testing app: choose *Continue*.
-   - `python3 -m khordegir youtube logout` revokes the token and deletes it.
+1. Open <https://console.cloud.google.com/auth/overview/personal> signed in with the Google account that owns the
+   channel. Keep the suggested project, choose application type **Desktop app**, accept the terms, **Continue**, then
+   **Download JSON** in the "OAuth client created" box.
+2. Turn on the **YouTube Data API v3**: <https://console.cloud.google.com/apis/library/youtube.googleapis.com> → Enable.
+3. Turn on the **YouTube Analytics API**: <https://console.cloud.google.com/apis/library/youtubeanalytics.googleapis.com>
+   → Enable (Channel → Analytics needs it).
+4. Give the file to the Studio: drop `client_secret_….json` on the dialog, press *Choose file…*, or press **Find it in
+   Downloads** (the Studio looks for `client_secret*.json` in `~/Downloads` and on the Desktop). It is checked at once
+   (right kind of client — *Desktop app*, not *Web* or a service-account key — and Google is asked whether it knows the
+   client) and stored privately in `~/.khordegir/youtube-client-secret.json` (mode 600), never in the project.
+5. Press **Connect YouTube**. Google's page opens in your browser; pick the channel's account (or its Brand Account) and
+   press *Allow*. The Studio catches the answer on `http://127.0.0.1:<random port>` (loopback + PKCE), stores the
+   token in `~/.khordegir/youtube-token.json` (mode 600) and shows the channel's name and avatar.
 
-> **Testing mode means you sign in again every 7 days.** Google expires refresh tokens for apps in Testing after 7
-> days. When that happens, `publish` says "the YouTube sign-in expired" and you run `youtube login` again (the client
-> file is kept, so `--client-secret` isn't needed). To avoid this, move the app to **In production** on the consent
-> screen. With only the `youtube`/`youtube.upload` scopes and a single user, Google may ask for app verification
-> first. Staying in Testing is fine for one channel.
+That is all. The connection then stays: access tokens are refreshed silently before every call — including in the
+middle of a long upload (a 401 refreshes and resends the same bytes). You are only asked to reconnect when Google has
+really ended the sign-in (revoked in your Google account, the client deleted, or the Testing-mode limit below).
+
+**Alternative: External app, In production** — use this when the channel lives on a **Brand Account** and Personal
+mode answers `client_user_mismatch`, or when your console has no Personal mode:
+create a project (<https://console.cloud.google.com/projectcreate>) → *Branding*: app name + your email
+(<https://console.cloud.google.com/auth/branding>) → *Audience*: **External**, then press **Publish app** so the status
+is **In production** (<https://console.cloud.google.com/auth/audience>) → *Clients*: Create client → **Desktop app** →
+Download JSON (<https://console.cloud.google.com/auth/clients/create>) → enable both APIs (steps 2–3). When you connect,
+Google shows "Google hasn't verified this app": that is expected for your own app — *Advanced → Go to <app>* → Allow.
+You do not need Google's verification to use your own channel.
+
+> **Why not "Testing"?** Google signs a Testing app out **7 days** after you connect: "Authorizations by a test user
+> will expire seven days from the time of consent. If your OAuth client requests an offline access type and receives a
+> refresh token, that token will also expire" (<https://support.google.com/cloud/answer/15549945>, checked
+> 2026-12-21; also <https://developers.google.com/identity/protocols/oauth2#expiration>). Personal mode "is not
+> subject to the OAuth user cap or 7-day test user token expiration, and do[es] not display the unverified app
+> screen" (same page). An **In production** app has no 7-day limit; unverified, it shows the warning screen and may be
+> authorised by at most 100 new users in its lifetime — irrelevant for one owner.
+>
+> If you set things up earlier in Testing mode, the Studio recognises the weekly expiry (Google answers
+> `invalid_grant` about 7 days after you connected) and says so in plain words: open the Audience page, press
+> **Publish app**, then Connect again — once.
+
+**Permissions asked:** `youtube.upload` (upload), `youtube` (playlists, the channel's scheduled videos for the slot
+check, processing status), `yt-analytics.readonly` (Analytics) and `youtube.force-ssl` (captions: `captions.insert`
+accepts only this scope or `youtubepartner` — <https://developers.google.com/youtube/v3/docs/captions/insert>). A token
+from before a permission was added keeps working for what it already allows; the Studio shows "Reconnect once to turn
+on Analytics, captions" until you do.
+
+**Status everywhere:** the menu bar chip (avatar + channel name), the Channel menu dot, the Publish dialog and
+`khordegir youtube status` show *Connected* / *Needs reconnect* / *Not connected* / *Not set up*.
+
+CLI equivalents:
+
+```bash
+python3 -m khordegir youtube setup                         # the steps + links; finds client files in Downloads
+python3 -m khordegir youtube setup --client-secret ~/Downloads/client_secret_….json   # check + save
+python3 -m khordegir youtube login                         # browser sign-in (uses the saved / newest Downloads client)
+python3 -m khordegir youtube status                        # connected / needs reconnect / not set up
+python3 -m khordegir youtube logout                        # revoke + delete the token
+```
+
+On a machine without a browser: `youtube login --no-browser` prints the URL (the redirect must still reach this
+machine; `--port N` fixes the loopback port).
 
 ## 2. channel.yaml: the channel profile
 
@@ -137,43 +170,64 @@ youtube:
 slot, chapters starting at 00:00, and a thumbnail file with 2–4 words of text. Save the AI's answer as
 `package.md`, then run `python3 -m khordegir new <slug> --from package.md`. This sets the episode to *scripted*.
 
-## 5. Publishing
+## 5. Publishing (one click)
+
+Studio: **Channel → Publish to YouTube…** → **Publish**. CLI:
 
 ```bash
-python3 -m khordegir publish videos/<slug> --dry-run      # every field + YouTube limit checks, no API call
-python3 -m khordegir publish videos/<slug>                # upload → thumbnail → playlist → status
-python3 -m khordegir publish videos/<slug> --when 2026-12-23T20:00:00Z --video recordings/take-final.mp4
+python3 -m khordegir publish videos/<slug> --dry-run      # every field + YouTube limits + pre-flight on the file, no API call
+python3 -m khordegir publish videos/<slug>                # the whole pipeline below
+python3 -m khordegir publish videos/<slug> --video exports/ep-v2.mp4 --when 2026-12-23T20:00:00Z
 python3 -m khordegir publish videos/<slug> --kit          # out/upload-kit/ for a manual upload in YouTube Studio
+python3 -m khordegir youtube exports videos/<slug>        # the episode's exports (★ = the default file)
+python3 -m khordegir youtube preflight videos/<slug>      # the checks only
+python3 -m khordegir youtube retime videos/<slug>         # chapters + captions from the final video
+python3 -m khordegir youtube status --video <id>          # YouTube's processing state of an upload
 ```
 
-**Where each field comes from (first hit wins):** the `youtube:` block of `video.yaml` → `metadata.json` → `PLAN.md`
-(headings or `Key: value` lines) → `channel.yaml`. Music credits come from `<video>.music-credits.txt`. Image credits
-come from `img/LICENSES.md`. The title gets the channel pattern. When there is no `--when` and no `publish_at`, the
-publish time is the next free slot. The video is `final.mp4` or the newest finished export unless `--video` is given.
+**Which file.** The dialog's *File to upload* lists every export of the episode (§8), newest full-length export
+pre-selected; pre-flight runs on whichever you pick. CLI: `--video`, else the same newest export.
 
-**Checks before any call:** title ≤ 100 characters, description ≤ 5,000 bytes, no `<` or `>` in either, tags ≤ 500
-characters (counting commas and quotes), the video and thumbnail exist, and the publish time is in the future and
-uploaded as private. Warnings cover a missing thumbnail, chapters that don't start at 0:00 or number fewer than 3, and
-an episode that is in no playlist.
+**The pipeline** (the dialog shows each step; it is a resumable job in `<episode>/.khordegir-jobs/`, so pressing
+Publish again after any failure continues from the failed step and never uploads twice):
 
-**What the upload does:**
+1. **Chapters + captions from the narration** (`youtube_timing.py`). The script's beats (video.yaml `say`,
+   chapters from `chapter_title`, labels from `youtube.chapters`) are timed against *this* file, best source first:
+   ASR with word timestamps when `faster-whisper` is installed (optional; `KHORDEGIR_ASR=off` disables) → the take's
+   beat sidecar `<take>.beats.json` (exact: when each beat came on screen) → acoustic alignment (speech/pause detection
+   with ffmpeg `silencedetect`, words spread over the voiced time, beat starts snapped to speech onsets) → the
+   `duration:` plan scaled to the video. YouTube's rules are enforced: first chapter 0:00, every chapter ≥ 10 s (a
+   shorter one merges into its neighbour), ≥ 3 chapters (else a warning). The description's chapter lines are replaced
+   (the old "estimated at 150 wpm" note goes). Captions: cues of ≤ 2 × 42 characters and ≤ 6.5 s, never across beats,
+   `[pause]` markers removed → `out/youtube/captions.srt` / `.vtt`, `chapters.json` (bound to the file's content hash;
+   another export is timed again).
+2. **Pre-flight on the actual file** (`youtube_preflight.py`), a pass / warn / fail list: length ≤ 15:00 (channel
+   `format.max_minutes`), resolution ≥ 720p and 16:9, codecs and frame rate, audio present, integrated loudness
+   (-20…-12 LUFS; calm narration aims at -16) and true peak ≤ -1 dBTP (ffmpeg loudnorm analysis, cached per file),
+   **no "sleep" words in the narration** (script + captions: sleep, asleep, drowsy, doze …), the title pattern
+   "<Story> | Calm History for Bedtime", description ≤ 5,000 bytes, tags ≤ 500 characters, thumbnail present and
+   < 2 MB (bigger ones are recompressed), chapter rules. Any *fail* stops the publish.
+3. **Duplicate guard.** An episode with a complete `youtube-upload.json`, or a video with the same title already on the
+   channel (`playlistItems.list` of the uploads playlist + `videos.list`), is refused — `--force` / *Upload again*.
+4. **Slot check.** When the publish time is within 60 min of a video already *scheduled on the channel* (private +
+   `publishAt`, also ones uploaded outside the Studio), the next free channel slot is taken and the log says so.
+5. **Upload**, `videos.insert` resumable in 8 MiB chunks. The session URL is saved first
+   (`~/.khordegir/uploads/<file>-<hash>.json`), so after a crash, a closed laptop or a restart the next Publish asks
+   YouTube how many bytes it has and continues from there (sessions older than 6 days start fresh). 5xx / 429 / a
+   dropped network retry with backoff; a 401 refreshes the token silently. The request sets snippet (title,
+   description, tags, category 27, en/en), status (`private` + `publishAt`, made for kids false,
+   `containsSyntheticMedia`) and `paidProductPlacementDetails.hasPaidProductPlacement: false` (no default since
+   16 Nov 2026). `youtube-upload.json` is written as soon as the video exists.
+6. **Captions** (`captions.insert`, English, 400 quota units), 7. **thumbnail** (`thumbnails.set`, 1280×720 JPEG under
+   2 MB; "custom thumbnails need a verified channel" is explained), 8. **playlist** (created once, id saved to the
+   yaml; `playlistItems.insert`), 9. **schedule**: the playlist episode becomes *published* with URL, `publish_at`,
+   `video_id`. Steps 6–8 never block the rest; a failed one is listed and retried on the next Publish.
+10. **Processing check**: `videos.list?part=status,processingDetails` every 15 s (up to 10 min): *rejected*
+    (duplicate, copyright, length, terms …), *failed* (codec, conversion …) or *deleted* are reported in plain words;
+    "still processing" after 10 minutes is normal for long videos (`youtube status --video <id>` later).
 
-1. `videos.insert`, resumable, in 8 MiB chunks. A server error resumes from the last byte YouTube has. The request
-   sets snippet (title, description, tags, category 27, `defaultLanguage`/`defaultAudioLanguage` en) and status
-   (`private` + `publishAt` + `selfDeclaredMadeForKids: false` + `containsSyntheticMedia`, plus
-   `notifySubscribers`). It also sets `paidProductPlacementDetails.hasPaidProductPlacement: false` explicitly. That
-   field has had no default since 16 Nov 2026, so leaving it out would leave the video undeclared.
-2. `thumbnails.set`. The thumbnail is resized to 1280×720 JPEG and kept under 2 MB. The API has accepted up to 50 MB
-   since 14 Sep 2026, but 2 MB works under both the old and the new limit. If it fails (for example, the channel isn't verified for custom thumbnails yet), you get a warning
-   and the upload still counts.
-3. `playlists.insert`, only the first time for each playlist. The new id is saved to `youtube_playlist_id` in the
-   yaml. Then `playlistItems.insert` adds the video.
-4. The playlist episode becomes **published** with its URL, `publish_at` and `video_id`. The upload is recorded in
-   `videos/<slug>/youtube-upload.json`, which also marks the slot as taken for the next episode.
-
-In the Studio, **Channel → Publish to YouTube…** shows the same fields. Each one is editable, with character
-counters, a thumbnail preview, the checks, and a Copy button per field. The buttons are *Dry run*, *Write upload kit*
-and *Upload* (with a progress bar and the link). Dry run and the upload kit work without signing in.
+**Checks before any call** are unchanged (title ≤ 100, description ≤ 5,000 bytes, no `<`/`>`, tags ≤ 500, the files
+exist, the publish time is in the future and the upload private).
 
 ## 6. Google's policy and quota (checked 2026-12-21)
 
@@ -194,15 +248,58 @@ and *Upload* (with a progress bar and the link). Dry run and the upload kit work
   defaults to `false`, so the publish request sets it explicitly (revision history, "November 16, 2026").
 - **Altered or synthetic content.** `status.containsSyntheticMedia` comes from `youtube.synthetic_media` (default
   `synthetic_media_default: false` in channel.yaml). Set it to `true` on any episode with realistic AI scenes.
-- **Testing-mode tokens** expire after 7 days (see §1).
+- **Testing-mode tokens** expire after 7 days; Personal mode and In production do not (see §1, Google's
+  <https://support.google.com/cloud/answer/15549945>, checked 2026-12-21).
+- **Captions** cost 400 units (`captions.insert`), so one episode is about 550 units of the 10,000/day — still ~18
+  episodes a day. Analytics uses the separate YouTube Analytics API quota.
 
-## 7. Troubleshooting
+## 7. Channel analytics
+
+Studio: **Channel → Analytics…** (period 7 / 28 / 90 days, *Refresh*, "last updated"). CLI:
+`python3 -m khordegir youtube stats [--days 7|28|90] [--refresh] [--json]`, one video's retention:
+`youtube stats --video <id>`.
+
+- **Totals with trend** against the period before: subscribers (now), views, watch time, average view duration,
+  subscribers gained / lost; a daily views sparkline.
+- **Per video**: views, watch hours, average view duration, average % viewed, subscribers gained; click a row for its
+  **audience retention curve** (`elapsedVideoTimeRatio` → `audienceWatchRatio`).
+- **Traffic sources** (`insightTrafficSourceType`, named in plain words), **top countries**, **per playlist** (the
+  playlist's published episodes summed), **best posting slot / weekday** (average views per video by the weekday and
+  UTC hour it went public; needs 2+ videos in 2+ slots before it says anything).
+- **Insights** in plain language, e.g. "Viewers drop at 2:10 in “…” — about 18% of the audience leaves there", "Views are
+  up 40% on the 28 days before", "Most views come from YouTube search (61%)".
+- **Not available:** impressions and impressions click-through rate are not exposed by the YouTube Analytics API
+  (its metrics list has only card/annotation impressions — <https://developers.google.com/youtube/analytics/metrics>,
+  checked 2026-12-21); YouTube Studio shows them. They are left out, not estimated.
+- Responses are cached for 3 h in `~/.khordegir/youtube-analytics.json`. On a quota or network error the last saved
+  report is shown with the reason. "API not turned on" and "permission missing" errors say exactly what to press.
+
+## 8. Exports: every finished video, remembered
+
+**Channel → Exports of this video…** (and 🎞 on each episode in *Playlists…*) lists every finished MP4 of the episode:
+file, date, length, resolution, size and **how it was made** (source take, slides as recorded / re-rendered, quality,
+Podcast voice, music, logo) — `★` marks the newest full-length one, which Publish pre-selects; *Publish this…* opens
+Publish with that file. The list lives in `videos/<slug>/.khordegir-exports.json` (git-ignored, paths relative to the
+episode). `khordegir finish` (Export…) records every new export with its settings; exports already on disk are found
+by a scan (`final.mp4`, `exports/`, `out/` without the upload kit, finished takes in `recordings/`; raw takes with a
+`.beats.json` sidecar and `.part.mp4` files are not exports), probed once with ffprobe, and their settings read from
+the `.provenance.json` / music-credits sidecars. Entries whose file was deleted disappear. Shorts (9:16) are listed but
+never pre-selected. CLI: `khordegir youtube exports videos/<slug>`.
+
+## 9. Troubleshooting
 
 | Message | Fix |
 |---|---|
 | `no OAuth client file at …` | `youtube login --client-secret <downloaded json>` |
-| `not signed in to YouTube` / `sign-in expired` | `python3 -m khordegir youtube login` (Testing mode: every 7 days) |
-| `access_denied` on the consent page | Add the account as a **test user** on the OAuth consent screen |
+| `YouTube is not set up yet` | Channel → Connect YouTube → follow the 3-minute setup (§1) |
+| `not signed in to YouTube` / `Needs reconnect` | Channel → Connect YouTube → Reconnect (or `youtube login`) |
+| "Google ended this sign-in because your Google Cloud app is still in Testing mode" | Audience page → **Publish app** (In production), then Reconnect — once (§1) |
+| `access_denied` on the consent page | You pressed Cancel, or (Testing mode) the account is not a test user — add it, or Publish app |
+| `client_user_mismatch` | Personal-mode client: sign in with the account that created it, or use the External / In production alternative (§1) |
+| "Reconnect once to turn on Analytics, captions" | Press Reconnect once; uploads keep working meanwhile |
+| `this episode is already on YouTube` / `a video with this title is already on the channel` | Intended duplicate guard; *Upload again* / `--force` to send a second copy |
+| `pre-flight failed: …` | Fix the ✗ lines (e.g. re-export a too-long cut, reword a line that mentions sleep) |
+| `the YouTube Analytics API is not turned on` | Enable it (§1 step 3), then Refresh |
 | `quotaExceeded` | Wait for the midnight-PT reset, or request more quota (form above) |
 | `thumbnail not set` warning | Verify the channel (phone) in YouTube Studio to allow custom thumbnails, then set it there or re-run `thumbnails.set` |
 | `publish time … is in the past` | Pass `--when` or clear `youtube.publish_at` to take the next free slot |

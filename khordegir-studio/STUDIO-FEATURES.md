@@ -79,3 +79,13 @@ big **Record** and **Next**) and every other feature in the menu bar (File · Cr
 | Feature | Where |
 |---|---|
 | **Playlists & YouTube publishing**: playlists/*.yaml (order, status planned → scripted → recorded → published, moved forward automatically), Copy export text, compile; Publish with every field filled (title, description, tags, thumbnail, playlist, next free slot Mon/Wed/Fri/Sun 20:00 UTC), dry run, upload kit, upload | Channel → Playlists… / Publish to YouTube…; CLI `khordegir playlist …`, `khordegir publish`, `khordegir youtube login` — see `docs/youtube-publish.md` |
+
+## YouTube Pro + one-click update (2026-12-21)
+
+| Feature | Where |
+|---|---|
+| **Connect YouTube**: one button → Google sign-in in the browser (loopback + PKCE), channel name + avatar; guided 3-minute setup (Personal-mode Desktop client, YouTube Data API v3 + YouTube Analytics API, direct console links), drop / choose / find-in-Downloads the client JSON, checked at once; silent token refresh (also mid-upload); reconnect only when the sign-in is really revoked; Testing-mode 7-day expiry explained; one-time scope upgrade | Channel → Connect YouTube…; menu-bar chip; CLI `khordegir youtube setup / login / status` — `docs/youtube-publish.md` §1 |
+| **One-click Publish**: file picker from the episode's exports (newest pre-selected), pre-flight on that file (length ≤ 15:00, picture, codecs, loudness, no sleep words, title, description, tags, thumbnail, chapters), chapters + captions timed from the narration, resumable upload that survives a crash, duplicate guard, slot collision check against the channel, captions, thumbnail, playlist, schedule, processing check, step-by-step progress | Channel → Publish to YouTube…; CLI `khordegir publish`, `youtube preflight / retime` — §5 |
+| **Channel analytics**: 7/28/90-day totals with trend, per-video table + retention curves, traffic sources, countries, playlists, best posting slot, plain-language insights; cached with "last updated" + Refresh (impressions / CTR are not in the API) | Channel → Analytics…; CLI `khordegir youtube stats` — §7 |
+| **Exports of this video**: every finished MP4 with date, length, resolution, size and settings; deleted files drop out; Publish this… | Channel → Exports of this video…; 🎞 in Playlists…; CLI `khordegir youtube exports` — §8 |
+| **Update Khordegir Studio**: badge when GitHub is ahead; stash → fetch → fast-forward → reinstall only what changed → rollback on failure → restart → what changed | Help → Update Khordegir Studio…; desktop App → Update…; CLI `khordegir update [--check / --rollback]` — `docs/self-update.md` |
