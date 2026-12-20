@@ -59,7 +59,7 @@ beat(1, "There is no chimney. The smoke rises slowly, and finds its way out thro
      "img/wm-trh-february.jpg", "zoom-in", source="Dyer, AgHR 62 (2014) — F2")
 beat(1, "Across the lane stands the parish church. In these weeks, its services have a quieter tone. "
         "This is Advent, the season of waiting before Christmas. [pause 2s] "
-        "For about four weeks, two great hymns of praise fall silent, and the readings look ahead to the birth of Christ.",
+        "For three or four weeks, two great hymns of praise fall silent, and the readings look ahead to the birth of Christ.",
      "img/wm-wharram-church.jpg", "zoom-in", source=f"{ORME} — F3")
 beat(1, "Advent is also a time of fasting. Many people give up meat, and some give up cheese and eggs as well. "
         "Those who can afford it eat fish instead. [pause 1s] "
@@ -75,7 +75,7 @@ beat(2, "In the last days before Christmas, the village begins to prepare. "
         "People go out to the hedges and the woods to gather greenery. [pause 1s] "
         "Holly, with its dark leaves and red berries. Ivy, and bay, and whatever else is still green in the middle of winter.",
      "img/wm-holly-snow.jpg", "zoom-in", text="II · Getting the house ready", source=f"{EH_GREEN} — F5")
-beat(2, "A London writer of the 1500s, John Stow, recalled that against the feast of Christmas, "
+beat(2, "A London writer of the 1500s, John Stow, wrote that against the feast of Christmas, "
         "every man's house, and the parish churches too, were decked with holm, ivy, and bays. [pause 2s] "
         "In the towns, church accounts often record money paid for holly and ivy.",
      "img/wm-ivy-frost.jpg", "zoom-out", source=f"{EH_GREEN}; Stow, Survey of London; {ORME} — F5")
@@ -89,9 +89,9 @@ beat(2, "Many of us also picture a Yule log, hauled home and burned through the 
         "in the poems of Robert Herrick.",
      "img/wm-bruegel-fire.jpg", "pan-right", source="Herrick, Hesperides (1648); Hutton via Wikipedia 'Yule log' — F7")
 beat(2, "There are older hints. On some Glastonbury Abbey manors in the 1200s, "
-        "tenants carried in logs for the fire at the lord's Christmas dinner. [pause 1s] "
+        "a tenant was given a log from the lord's wood against Christmas. [pause 1s] "
         "The Yule log of luck and saved brands belongs to later folklore. Tonight, we will simply let the fire burn.",
-     "img/wm-penshurst-hall.jpg", "zoom-in", source=f"{ELTON} — F7")
+     "img/wm-penshurst-hall.jpg", "zoom-in", source=f"{ELTON}, p. 83 — F7")
 beat(2, "The grain from the harvest has been threshed and stored. "
         "Some of the barley becomes malt, and the malt becomes ale. [pause 1s] "
         "Ale was the everyday drink of ordinary people. "
@@ -100,7 +100,7 @@ beat(2, "The grain from the harvest has been threshed and stored. "
 beat(2, "Earlier in the winter, families who kept a pig would often kill it, and salt the meat, or hang it in the smoke to keep. "
         "[pause 1s] A side of bacon above the hearth was a kind of quiet promise. "
         "When the fast was over, there would be something good to eat.",
-     "img/wm-grimani-february.jpg", "drift-up", source="Peverley; British Library calendar pages (December: pig-killing) — F9")
+     "img/wm-grimani-february.jpg", "drift-up", source="University of Liverpool (2023); Peverley — F9")
 
 # =============================================================== 3 · CHRISTMAS DAY ===========================
 beat(3, "Christmas Eve is quiet, and a little hungry. Then, in the dark, the church is lit with candles. [pause 2s] "
@@ -117,11 +117,11 @@ beat(3, "Then home, to break the fast. [pause 1s] "
      "img/wm-trh-february.jpg", "pan-left", source=f"{EH_FOOD}; University of Liverpool (2023) — F11")
 beat(3, "On some manors, the season held another meal: a dinner in the lord's hall. [pause 1s] "
         "It was not quite a gift. Tenants often owed the lord something at Christmas, usually hens, "
-        "and sometimes bread or ale. And the custom of the manor gave them a meal in return.",
+        "and sometimes bread or a few pence. And the custom of the manor gave them a meal in return.",
      "img/wm-penshurst-hall.jpg", "pan-right", source=f"{BIRRELL}; Cheyney, English Manorial Documents — F12")
 beat(3, "The old records can be wonderfully exact. On some Glastonbury Abbey manors in the 1200s, "
         "each tenant brought his own plate and cup, and a cloth, if he wished to eat off a cloth. [pause 1s] "
-        "He also brought a bundle of brushwood, so that the cook would not serve his share raw.",
+        "He also brought a bundle of brushwood to cook his food. If he did not, the custom says, his greens would be served raw.",
      "img/wm-luttrell-table.jpg", "zoom-in", source=f"{ELTON}; {BIRRELL} — F13")
 beat(3, "At North Curry, in Somerset, a record of 1314 promised some tenants beef and bacon with mustard, "
         "and as much ale as they would drink that day. [pause 1s] "
@@ -140,21 +140,21 @@ beat(4, "Christmas did not end on Christmas Day. It was a season of twelve days.
 beat(4, "Centuries later, manor records still set Christmas apart. "
         "The labour tenants owed on the lord's land was often excused in the weeks of Christmas, Easter and Pentecost. "
         "[pause 1s] Hired labourers and servants probably had shorter holidays. But for a while, the lord's fields lay quiet.",
-     "img/wm-bruegel-mill.jpg", "zoom-in", source=f"Cheyney, English Manorial Documents; {ORME} — F16")
+     "img/wm-bruegel-mill.jpg", "zoom-in", source=f"Cheyney, English Manorial Documents; {ELTON}; {ORME} — F16")
 beat(4, "What filled the long evenings? Music, and dancing, and games. [pause 1s] "
-        "The word carol first meant a ring dance with singing. One voice sang the verse, "
-        "and everyone joined in the refrain as the circle turned. "
+        "The word carol probably comes from an old French word for a ring dance with singing. "
+        "A chorus came round again after every verse, as the circle turned. "
         "Of the five hundred or so medieval English carols that survive, more than half are about Christmas.",
-     "img/wm-bodley-dance.jpg", "pan-right", source="English Heritage: The Battle Abbey Carol; Canterbury Dictionary of Hymnology — F17")
+     "img/wm-bodley-dance.jpg", "pan-right", source="English Heritage: The Battle Abbey Carol (M. Carter) — F17")
 beat(4, "There were disguises, too. By the 1300s, records describe mumming: "
         "people in masks and strange costumes, going from house to house in the winter dark, often without a word. "
         "[pause 1s] The spoken mummers' plays that many people know today, with Saint George and the Doctor, "
         "came much later, in the 1700s.",
      "img/wm-bodley-mummers.jpg", "zoom-in", source="Traditional Drama Research Group (folkplay.info); Millington, PhD thesis (2002) — F18")
-beat(4, "And the Lord of Misrule? He was real, but he belonged mostly to great households, colleges, and the royal court. "
+beat(4, "And the Lord of Misrule? He was real, but he belonged mostly to great households and the royal court. "
         "[pause 1s] Henry the Seventh paid one to lead the revels in the 1490s. "
         "He is mostly a late medieval and Tudor figure, not a village one.",
-     "img/wm-trh-january.jpg", "pan-left", source="English Heritage: The Lord of Misrule (M. Carter) — F19")
+     "img/wm-trh-january.jpg", "pan-left", source="English Heritage: The Lord of Misrule (M. Carter); Chambers via Early Theatre 10.1 (2007) — F19")
 beat(4, "In the village, the holiday was simpler. Neighbours visited. "
         "Wassailers went from door to door with good wishes, and a drink to share. [pause 2s] "
         "Twelve days of short light and long evenings. Of fire, and food, and company.",
@@ -169,10 +169,10 @@ beat(5, "Then the work began again. In time, the first Monday after Twelfth Day 
         "One of the earliest records comes from Durham, in 1413. "
         "Men dragging a plough on the day after Epiphany were given four pence.",
      "img/wm-trh-march.jpg", "pan-right", source="REED North-East (Durham Priory almoner, 1413); Museum of English Rural Life — F22")
-beat(5, "In some parishes, especially in the east and north of England, ploughmen kept a candle burning in the church, "
+beat(5, "In some parishes, especially in the east of England, a candle burned in the church for the ploughmen, "
         "a plough light, asking a blessing on the year's work. [pause 1s] "
-        "Ploughs were drawn from house to house, to gather a little money for the light.",
-     "img/wm-golfbook-plough.jpg", "zoom-in", source="Museum of English Rural Life; Hutton via Tudor Society — F23")
+        "In some places, a plough was drawn around the village, to gather a little money for the church.",
+     "img/wm-golfbook-plough.jpg", "zoom-in", source="Museum of English Rural Life; Wikipedia 'Plough Monday' — F23")
 beat(5, "Slowly, the village returns to its rhythm. The oxen are yoked. The first furrows open in the cold ground. "
         "[pause 2s] And each evening, the light lingers a little longer than the evening before.",
      "img/wm-frost-sunrise.jpg", "zoom-out")

@@ -53,6 +53,8 @@ sources:
 - S. Peverley (Univ. of Liverpool), Medieval Christmas (BBC Radio 3 feature transcript). https://sarahpeverley.com/2013/12/16/medieval-christmas/
 - University of Liverpool, The History of Christmas Traditions (2023). https://news.liverpool.ac.uk/2023/12/21/the-history-of-christmas-traditions
 - Reading Museum (A. Lawrence-Mathers), A very medieval Christmas. https://www.readingmuseum.org.uk/very-medieval-christmas-what-was-christmas-like-medieval-reading
+- Wikipedia, Plough Monday (plough lights; name first recorded 1529). https://en.wikipedia.org/wiki/Plough_Monday
+- Early Theatre 10.1 (2007), The Reasons of Misrule Revisited (Henry VII's Lords of Misrule, after E. K. Chambers). https://doi.org/10.12745/et.10.1.744
 slides:
 - template: viral_podcast
   act: 1
@@ -122,11 +124,11 @@ slides:
 - template: photo_beat
   act: 1
   chapter_title: THE LONGEST NIGHT
-  say: Across the lane stands the parish church. In these weeks, its services have a quieter tone. This is Advent, the season of waiting before Christmas. [pause 2s] For about four weeks, two great hymns of praise fall silent, and the readings look ahead to the birth of Christ.
+  say: Across the lane stands the parish church. In these weeks, its services have a quieter tone. This is Advent, the season of waiting before Christmas. [pause 2s] For three or four weeks, two great hymns of praise fall silent, and the readings look ahead to the birth of Christ.
   source: Nicholas Orme, Going to Church in Medieval England (Yale UP extract, 2025) — F3
   photo: img/wm-wharram-church.jpg
   motion: zoom-in
-  duration: 27.5
+  duration: 28.0
   transition: soft-fade
   fx:
     leak: false
@@ -174,7 +176,7 @@ slides:
 - template: photo_beat
   act: 2
   chapter_title: GETTING THE HOUSE READY
-  say: A London writer of the 1500s, John Stow, recalled that against the feast of Christmas, every man's house, and the parish churches too, were decked with holm, ivy, and bays. [pause 2s] In the towns, church accounts often record money paid for holly and ivy.
+  say: A London writer of the 1500s, John Stow, wrote that against the feast of Christmas, every man's house, and the parish churches too, were decked with holm, ivy, and bays. [pause 2s] In the towns, church accounts often record money paid for holly and ivy.
   source: 'English Heritage: A Short History of Christmas Greenery; Stow, Survey of London; Nicholas Orme, Going to Church in Medieval England (Yale UP extract, 2025) — F5'
   photo: img/wm-ivy-frost.jpg
   motion: zoom-out
@@ -211,8 +213,8 @@ slides:
 - template: viral_podcast
   act: 2
   chapter_title: GETTING THE HOUSE READY
-  say: There are older hints. On some Glastonbury Abbey manors in the 1200s, tenants carried in logs for the fire at the lord's Christmas dinner. [pause 1s] The Yule log of luck and saved brands belongs to later folklore. Tonight, we will simply let the fire burn.
-  source: Elton (ed.), Rentalia et Custumaria (Somerset Record Society 5, 1891), introduction — F7
+  say: There are older hints. On some Glastonbury Abbey manors in the 1200s, a tenant was given a log from the lord's wood against Christmas. [pause 1s] The Yule log of luck and saved brands belongs to later folklore. Tonight, we will simply let the fire burn.
+  source: Elton (ed.), Rentalia et Custumaria (Somerset Record Society 5, 1891), introduction, p. 83 — F7
   photo: img/wm-penshurst-hall.jpg
   motion: zoom-in
   duration: 25.4
@@ -237,7 +239,7 @@ slides:
   act: 2
   chapter_title: GETTING THE HOUSE READY
   say: Earlier in the winter, families who kept a pig would often kill it, and salt the meat, or hang it in the smoke to keep. [pause 1s] A side of bacon above the hearth was a kind of quiet promise. When the fast was over, there would be something good to eat.
-  source: 'Peverley; British Library calendar pages (December: pig-killing) — F9'
+  source: University of Liverpool (2023); Peverley — F9
   photo: img/wm-grimani-february.jpg
   motion: drift-up
   duration: 28.7
@@ -289,11 +291,11 @@ slides:
 - template: viral_podcast
   act: 3
   chapter_title: CHRISTMAS DAY
-  say: 'On some manors, the season held another meal: a dinner in the lord''s hall. [pause 1s] It was not quite a gift. Tenants often owed the lord something at Christmas, usually hens, and sometimes bread or ale. And the custom of the manor gave them a meal in return.'
+  say: 'On some manors, the season held another meal: a dinner in the lord''s hall. [pause 1s] It was not quite a gift. Tenants often owed the lord something at Christmas, usually hens, and sometimes bread or a few pence. And the custom of the manor gave them a meal in return.'
   source: Birrell, 'Peasants eating and drinking', Agricultural History Review 63 (2015); Cheyney, English Manorial Documents — F12
   photo: img/wm-penshurst-hall.jpg
   motion: pan-right
-  duration: 27.0
+  duration: 28.1
   visual_look: warm-essay
   transition: soft-fade
   fx:
@@ -302,11 +304,11 @@ slides:
 - template: photo_beat
   act: 3
   chapter_title: CHRISTMAS DAY
-  say: The old records can be wonderfully exact. On some Glastonbury Abbey manors in the 1200s, each tenant brought his own plate and cup, and a cloth, if he wished to eat off a cloth. [pause 1s] He also brought a bundle of brushwood, so that the cook would not serve his share raw.
+  say: The old records can be wonderfully exact. On some Glastonbury Abbey manors in the 1200s, each tenant brought his own plate and cup, and a cloth, if he wished to eat off a cloth. [pause 1s] He also brought a bundle of brushwood to cook his food. If he did not, the custom says, his greens would be served raw.
   source: Elton (ed.), Rentalia et Custumaria (Somerset Record Society 5, 1891), introduction; Birrell, 'Peasants eating and drinking', Agricultural History Review 63 (2015) — F13
   photo: img/wm-luttrell-table.jpg
   motion: zoom-in
-  duration: 29.2
+  duration: 33.0
   transition: soft-fade
   fx:
     leak: false
@@ -355,7 +357,7 @@ slides:
   act: 4
   chapter_title: TWELVE DAYS OF REST
   say: Centuries later, manor records still set Christmas apart. The labour tenants owed on the lord's land was often excused in the weeks of Christmas, Easter and Pentecost. [pause 1s] Hired labourers and servants probably had shorter holidays. But for a while, the lord's fields lay quiet.
-  source: Cheyney, English Manorial Documents; Nicholas Orme, Going to Church in Medieval England (Yale UP extract, 2025) — F16
+  source: Cheyney, English Manorial Documents; Elton (ed.), Rentalia et Custumaria (Somerset Record Society 5, 1891), introduction; Nicholas Orme, Going to Church in Medieval England (Yale UP extract, 2025) — F16
   photo: img/wm-bruegel-mill.jpg
   motion: zoom-in
   duration: 25.4
@@ -366,11 +368,11 @@ slides:
 - template: viral_podcast
   act: 4
   chapter_title: TWELVE DAYS OF REST
-  say: What filled the long evenings? Music, and dancing, and games. [pause 1s] The word carol first meant a ring dance with singing. One voice sang the verse, and everyone joined in the refrain as the circle turned. Of the five hundred or so medieval English carols that survive, more than half are about Christmas.
-  source: 'English Heritage: The Battle Abbey Carol; Canterbury Dictionary of Hymnology — F17'
+  say: What filled the long evenings? Music, and dancing, and games. [pause 1s] The word carol probably comes from an old French word for a ring dance with singing. A chorus came round again after every verse, as the circle turned. Of the five hundred or so medieval English carols that survive, more than half are about Christmas.
+  source: 'English Heritage: The Battle Abbey Carol (M. Carter) — F17'
   photo: img/wm-bodley-dance.jpg
   motion: pan-right
-  duration: 29.8
+  duration: 31.4
   visual_look: warm-essay
   transition: soft-fade
   fx:
@@ -391,11 +393,11 @@ slides:
 - template: viral_podcast
   act: 4
   chapter_title: TWELVE DAYS OF REST
-  say: And the Lord of Misrule? He was real, but he belonged mostly to great households, colleges, and the royal court. [pause 1s] Henry the Seventh paid one to lead the revels in the 1490s. He is mostly a late medieval and Tudor figure, not a village one.
-  source: 'English Heritage: The Lord of Misrule (M. Carter) — F19'
+  say: And the Lord of Misrule? He was real, but he belonged mostly to great households and the royal court. [pause 1s] Henry the Seventh paid one to lead the revels in the 1490s. He is mostly a late medieval and Tudor figure, not a village one.
+  source: 'English Heritage: The Lord of Misrule (M. Carter); Chambers via Early Theatre 10.1 (2007) — F19'
   photo: img/wm-trh-january.jpg
   motion: pan-left
-  duration: 25.9
+  duration: 25.4
   visual_look: warm-essay
   transition: soft-fade
   fx:
@@ -444,11 +446,11 @@ slides:
 - template: viral_podcast
   act: 5
   chapter_title: BACK TO THE PLOUGH
-  say: In some parishes, especially in the east and north of England, ploughmen kept a candle burning in the church, a plough light, asking a blessing on the year's work. [pause 1s] Ploughs were drawn from house to house, to gather a little money for the light.
-  source: Museum of English Rural Life; Hutton via Tudor Society — F23
+  say: In some parishes, especially in the east of England, a candle burned in the church for the ploughmen, a plough light, asking a blessing on the year's work. [pause 1s] In some places, a plough was drawn around the village, to gather a little money for the church.
+  source: Museum of English Rural Life; Wikipedia 'Plough Monday' — F23
   photo: img/wm-golfbook-plough.jpg
   motion: zoom-in
-  duration: 25.4
+  duration: 26.5
   visual_look: warm-essay
   transition: soft-fade
   fx:
