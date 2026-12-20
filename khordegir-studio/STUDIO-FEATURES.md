@@ -73,3 +73,9 @@ big **Record** and **Next**) and every other feature in the menu bar (File · Cr
 |---|---|
 | **Offline — Studio voice (English)** for 🔊 Read: Piper `en_US-lessac-medium` (or espeak-ng) spoken by `khordegir live`, used automatically when the browser has no English voice or an online voice fails (`synthesis-failed`) | Preferences → Prompter → Voice; setup: `pip install piper-tts` + `python3 -m khordegir voices --install` — see `docs/offline-reader.md` |
 | **Dictionary (English)** on the prompter: tap a word → base form, IPA, 🔊, per part of speech definitions (📌 pin a favourite), examples, synonyms and antonyms (tap to look up), ★ Save; ★ My words… (CSV). Offline (WordNet + CMUdict); Persian meaning / sentence translation / Persian line only with Preferences → Prompter → Show Persian translations (`--with-persian`); hidden while recording | View menu; setup: `python3 -m khordegir dictionary --install` — see `docs/dictionary.md` |
+
+## Channel: playlists and YouTube publishing (2026-12-21)
+
+| Feature | Where |
+|---|---|
+| **Playlists & YouTube publishing**: playlists/*.yaml (order, status planned → scripted → recorded → published, moved forward automatically), Copy export text, compile; Publish with every field filled (title, description, tags, thumbnail, playlist, next free slot Mon/Wed/Fri/Sun 20:00 UTC), dry run, upload kit, upload | Channel → Playlists… / Publish to YouTube…; CLI `khordegir playlist …`, `khordegir publish`, `khordegir youtube login` — see `docs/youtube-publish.md` |

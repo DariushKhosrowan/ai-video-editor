@@ -13,9 +13,13 @@ Pushed early because the owner ran low on credits. No PR yet. Base: master f1490
 - Seed playlist `playlists/calm-medieval-life.yaml` with 5 titles (Christmas = scripted, 4 planned).
 - **Policy finding** (Google revision history, 2 Nov 2026): uploads from unverified API projects are **no longer locked to private**, so no audit is needed for that. Since 1 Jun 2026, videos.insert has its own quota bucket of 100 calls/day at 1 unit each. The other calls come from the 10,000 units/day pool: thumbnails.set 50, playlists.insert 50, playlistItems.insert 50. An OAuth app in Testing mode gets refresh tokens that expire after 7 days.
 
-## Left
-1. Write `docs/youtube-publish.md`. It should cover setup: create a GCP project, enable YouTube Data API v3, set up the OAuth consent screen (External, Testing, add yourself as a test user), create an OAuth client ID of type Desktop app and download the JSON, then run `khordegir youtube login --client-secret <file>`. It should also record the policy finding above, with links to https://developers.google.com/youtube/v3/revision_history and https://developers.google.com/youtube/v3/determine_quota_cost, plus the quota-extension/audit form https://support.google.com/youtube/contact/yt_api_form (only needed for more quota). Also add a README line for the new commands.
-2. Add a "Publishing" line to the PRINCIPLES.md calm section: playlists, channel.yaml, slots, `khordegir publish`.
-3. Run the remaining test files (from tests/test_resumable* onward, and test_studio_motion…/wave*; only up to test_puppet_v2 was run). Install pytest first (`pip install pytest`).
-4. Screenshot the UI check of the Playlists/Publish dialogs (Playwright was not set up here, and /tmp/pwlibs is missing). Optionally add studio-features.json rows for channel.playlists / channel.publish.
-5. Open the PR (no merge): `python3 /workspace/work/sleep-music/pr_nomerge.py ai-video-editor playlists master "<title>" "<body>"`.
+## Finished (2026-12-21, second pass)
+- `docs/youtube-publish.md`: GCP project → YouTube Data API v3 → OAuth consent screen (External, Testing, test user) → Desktop OAuth client → `khordegir youtube login --client-secret <file>`. It also covers channel.yaml, playlists, automatic status, the master prompt's `youtube:` block, the publish flow, and the policy and quota findings with links (re-checked against Google's pages on 2026-12-21).
+- README section listing the new commands, and a **Publishing** line in the PRINCIPLES.md calm section.
+- `paidProductPlacementDetails.hasPaidProductPlacement: false` is now sent on upload. Since 2026-11-16 it no longer defaults to false (revision history). A test covers it.
+- studio-features.json now has rows for channel.playlists / channel.publish, and STUDIO-FEATURES.md has a section for them.
+- The full test suite was run (see the PR description).
+
+## Still open
+- Screenshot check of the Playlists / Publish dialogs (not done; the inventory test covers that the elements exist).
+- Owner: create the Google Cloud OAuth client and run `khordegir youtube login` once (docs/youtube-publish.md §1).

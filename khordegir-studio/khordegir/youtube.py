@@ -649,7 +649,9 @@ def request_body(meta: Dict[str, Any]) -> Dict[str, Any]:
     return {"snippet": {"title": meta["title"], "description": meta["description"], "tags": meta["tags"],
                         "categoryId": meta["category_id"], "defaultLanguage": meta["default_language"],
                         "defaultAudioLanguage": meta["default_audio_language"]},
-            "status": status}
+            "status": status,
+            # since 2026-11-16 this no longer defaults to false: say it explicitly (revision history, docs/youtube-publish.md)
+            "paidProductPlacementDetails": {"hasPaidProductPlacement": bool(meta.get("paid_product_placement", False))}}
 
 
 def format_dry_run(meta: Dict[str, Any]) -> str:
@@ -708,7 +710,7 @@ def prepare_thumbnail(src: str | Path, dst: str | Path) -> Path:
 def upload_video(meta: Dict[str, Any], token: str, progress: Optional[Callable[[float], None]] = None) -> Dict[str, Any]:
     path = Path(meta["video"])
     size = path.stat().st_size
-    q = urllib.parse.urlencode({"uploadType": "resumable", "part": "snippet,status",
+    q = urllib.parse.urlencode({"uploadType": "resumable", "part": "snippet,status,paidProductPlacementDetails",
                                 "notifySubscribers": "true" if meta.get("notify_subscribers", True) else "false"})
     st, hd, b = http("POST", f"{UPLOAD}/videos?{q}", {"Authorization": f"Bearer {token}", "Content-Type": "application/json; charset=UTF-8",
                                                      "X-Upload-Content-Length": str(size), "X-Upload-Content-Type": "video/*"},

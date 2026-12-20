@@ -401,6 +401,7 @@ def test_publish_uploads_sets_thumbnail_and_playlist(studio, monkeypatch):
     assert sn["title"].startswith("What Christmas") and "calm history" in sn["tags"]
     assert st == {"privacyStatus": "private", "publishAt": "2030-01-06T20:00:00Z", "selfDeclaredMadeForKids": False,
                   "containsSyntheticMedia": False, "embeddable": True, "license": "youtube"}
+    assert body["paidProductPlacementDetails"] == {"hasPaidProductPlacement": False} and "paidProductPlacementDetails" in init[1]
     assert init[2]["Authorization"] == "Bearer tok" and init[2]["X-Upload-Content-Length"] == str(300 * 1024)
     assert seen[-1] == 1.0 and len(seen) >= 2
     th = next(c for c in fake.calls if "thumbnails/set" in c[1])
