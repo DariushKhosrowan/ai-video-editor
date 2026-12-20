@@ -655,6 +655,10 @@ def _master_prompt_v2(name: str) -> str:
           "AUDIENCE & LENGTH: <<e.g. Persian-speaking 18–35, 8–12 minutes>>",
           f"LANGUAGE: <<{pr.get('language_default', 'Persian (fa)')} — narration and on-screen text in this language>>",
           "CHANNEL VOICE: <<e.g. calm, curious, evidence-based, warm>>", "",
+          CONTEXT_PLACEHOLDER, "",
+          "When a CHANNEL PROFILE is given above it wins over every default in this prompt: its language, length, format rules,",
+          "title pattern, tags, description template and schedule. Fill the whole `youtube:` block of VIDEO.YAML from it, so the video",
+          "can be uploaded with no field left to type (`python3 -m khordegir publish videos/<name>`).", "",
           "If a SCRIPT is given: keep its words (fix only grammar), split it into beats of one idea each, and design the visuals for it.", "",
           "Rules",
           "- Every fact, number, quote or study must be real and attributable; put the source in the beat's `source` field. If unsure, say so",
@@ -704,7 +708,20 @@ def _master_prompt_v2(name: str) -> str:
           "  - {title: \"قلاب\", short: \"قلاب\", image: img/b001-cafe-table.jpg}", "slides:",
           "  - template: viral_podcast", "    act: 1                           # chapter number", "    chapter_title: \"قلاب\"             # = chapters[act-1].title",
           "    say: \"چهار دوست دور یک میز. یکی آرام می‌گوید «نه».\"", "    photo: img/b001-cafe-table.jpg", "    text: \"یک «نه». و *سکوت*.\"",
-          "    sfx: [{type: glass-clink, word: میز}]", "```", "",
+          "    sfx: [{type: glass-clink, word: میز}]",
+          "youtube:                           # every upload field — `khordegir publish` uploads from this block",
+          "  title: \"<best title, in the channel's title pattern>\"   # ≤ 100 characters",
+          "  alternate_titles: [\"<alt 1>\", \"<alt 2>\", \"<alt 3>\", \"<alt 4>\"]   # 4 A/B alternatives, same pattern",
+          "  description: |                   # the channel's description template: welcome, summary, Chapters, Sources, subscribe line, hashtags",
+          "    <…>                            # (the studio appends the music + image credit lines itself)",
+          "  tags: [\"<tag>\", \"<tag>\"]           # ≤ 500 characters in total; include the channel's default tags",
+          "  thumbnail: {file: thumbnail.jpg, text: \"<2–4 WORDS>\", concept: \"<one sentence>\"}",
+          "  playlist: <playlist slug>        # from PLAYLISTS in the channel context",
+          "  playlist_position: <n>",
+          "  publish_at: \"<NEXT FREE SLOT from the channel context, YYYY-MM-DDTHH:MM:SSZ>\"",
+          "  synthetic_media: false           # true only when realistic AI scenes could pass for real footage",
+          "  chapters: [\"0:00 <welcome>\", \"<m:ss> <chapter>\"]   # one per chapter, timed at the channel's words per minute",
+          "```", "",
           "## 4b. RETENTION MAP", "One fenced block that starts with ```retention — one line per storytelling device, in order:",
           "`00:04 · beat 2 · hook-consequence · the silence after «نه»` (estimate at 150 words per minute).", "",
           "SCHEMA — beat = `template` + `say` + `act` + `chapter_title` + the component's fields (+ optional directives).",
@@ -756,6 +773,75 @@ def _master_prompt_v2(name: str) -> str:
           "Run `python3 -m khordegir prompt --repair <video folder>` — it prints this text with the real errors filled in:", "",
           "```text", REPAIR_HEAD.strip(), "<lint errors>", "```", ""]
     return "\n".join(L)
+
+
+CONTEXT_PLACEHOLDER = ("CHANNEL & PLAYLIST CONTEXT: <<filled in automatically by `python3 -m khordegir prompt --context`, `khordegir new` "
+                       "and Studio → Create → Copy master prompt, from channel.yaml + playlists/*.yaml>>")
+
+
+def channel_context(root: Optional[str | Path] = None, episode: Optional[Dict[str, Any]] = None) -> str:
+    """The CHANNEL PROFILE + PLAYLISTS + THIS EPISODE + NEXT FREE SLOT block the master prompt carries."""
+    from . import channel as chn
+    from . import playlists as pls
+    r = Path(root) if root else chn.find_root()
+    ch = chn.load(r)
+    fm = ch.get("format") or {}
+    days = ", ".join(f"{s['day'].title()} {s['time']}" for s in (ch.get("schedule") or {}).get("slots") or [])
+    d = ch.get("description") or {}
+    L = ["CHANNEL PROFILE (channel.yaml — it overrides LANGUAGE, AUDIENCE & LENGTH and the default rules of this prompt):",
+         f"- Channel: {ch.get('name')} · language: {ch.get('language')} · theme: mazda-media" + ("-fa" if ch.get("language") == "fa" else ""),
+         f"- Goal: {str(ch.get('goal') or '').strip()}",
+         f"- Length: {fm.get('max_minutes', 15)} minutes maximum, {fm.get('words', ['?', '?'])[0]}–{fm.get('words', ['?', '?'])[-1]} words at ~{fm.get('wpm', 110)} wpm, "
+         f"{fm.get('chapters', [3, 5])[0]}–{fm.get('chapters', [3, 5])[-1]} chapters. Time chapters at {fm.get('wpm', 110)} wpm (not 150).",
+         f"- Title pattern: \"{ch.get('title_pattern')}\" (whole title ≤ 100 characters); the 4 alternates use the same pattern.",
+         f"- Default tags (always include): {', '.join(ch.get('default_tags') or [])}",
+         f"- Category {ch.get('category_id')} (Education) · made for kids: {'yes' if ch.get('made_for_kids') else 'no'} · "
+         f"music profile: {ch.get('music_profile')} (added by the studio — do not describe music)",
+         f"- Description template, in this order: {', '.join(d.get('sections') or [])}. Welcome line: \"{d.get('welcome', '')}\" · "
+         f"subscribe line: \"{d.get('subscribe', '')}\" · hashtags: {' '.join(d.get('hashtags') or [])}",
+         f"- Posting slots (UTC): {days}"]
+    if ch.get("rules"):
+        L.append("- Format rules (these replace the viral-editor pacing, retention-storytelling and publish-ready rules above: no shock hook, "
+                 "no re-hooks or open loops, no subscribe nudge mid-video, no end-screen push, no Shorts):")
+        L += [f"  · {x}" for x in ch["rules"]]
+    L += ["", "PLAYLISTS (playlists/*.yaml — what exists, in order, and how far each episode is):"]
+    all_pl = pls.list_all(r)
+    for pl in all_pl:
+        L.append(f"- {pl['title']}  [slug: {pl['slug']}]")
+        for n, e in enumerate(pl.get("episodes") or [], 1):
+            L.append(f"  {n}. [{e['status']}] {e['title']}" + (f" — {e['url']}" if e.get("url") else "")
+                     + (f" (publishes {e['publish_at']})" if e.get("publish_at") else ""))
+    if not all_pl:
+        L.append("- (none yet)")
+    ep = episode or pls.next_planned(r)
+    if ep:
+        L += ["", f"THIS EPISODE: \"{ep.get('title')}\" — folder videos/{ep.get('slug')}/"
+              + (f", playlist {ep.get('playlist')} position {ep.get('position')}" if ep.get("playlist") else "")
+              + ". Tell a different story from the other episodes of the playlist; set youtube.playlist / playlist_position to these."]
+    slot = chn.next_free_slot(ch, pls.taken_slots(r, exclude=(ep or {}).get("slug", "")))
+    L += ["", f"NEXT FREE PUBLISH SLOT: {chn.iso(slot) if slot else '(none in the next months — leave publish_at empty)'} → youtube.publish_at"]
+    return "\n".join(L)
+
+
+def prompt_with_context(root: Optional[str | Path] = None, episode: Optional[Dict[str, Any]] = None, base: Optional[str] = None) -> str:
+    """MASTER-PROMPT.md with the channel / playlist context filled in (and the topic, language and length when known)."""
+    from . import channel as chn
+    text = base if base is not None else (PKG.parent / "MASTER-PROMPT.md").read_text(encoding="utf-8")
+    r = Path(root) if root else chn.find_root()
+    ch = chn.load(r)
+    ctx = channel_context(r, episode)
+    text = text.replace(CONTEXT_PLACEHOLDER, ctx)
+    from . import playlists as pls
+    ep = episode or pls.next_planned(r)
+    if ep:
+        story = chn.story_of(ch, ep.get("title", ""))
+        text = text.replace("TOPIC / SCRIPT: <<paste your full script, or a topic and rough idea>>",
+                            f"TOPIC / SCRIPT: {story} (working title from the playlist — or paste your full script here instead)")
+    fm = ch.get("format") or {}
+    text = re.sub(r"AUDIENCE & LENGTH: <<[^>]*>>", f"AUDIENCE & LENGTH: a broad, general audience; {fm.get('max_minutes', 15)} minutes maximum", text, count=1)
+    if ch.get("language") == "en":
+        text = re.sub(r"LANGUAGE: <<[^>]*>>", "LANGUAGE: English (en) — narration and on-screen text in English", text, count=1)
+    return text
 
 
 REPAIR_HEAD = """

@@ -2051,6 +2051,114 @@
     list("Prompter on your phone", `<p>Same Wi-Fi, open:</p><p style="font-size:22px"><a href="${u}" target="_blank">${esc(u)}</a></p><p class="hint">It follows this studio beat for beat; tap right/left half = next/back. M = mirror.</p>`);
   }
 
+  // ---------------------------------------------------------------- Channel → Playlists
+  let plDoc = null, plCur = "";
+  const postJ = async (url, body) => { const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) }); const j = await r.json(); if (!r.ok || j.ok === false) throw new Error(j.error || r.statusText); return j; };
+  async function copyText(t, what) {
+    try { await navigator.clipboard.writeText(t); setStatus(`${what} copied`); }
+    catch (e) { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); setStatus(`${what} copied`); } catch (_) { setStatus("Copy failed — select the text and press Ctrl+C", true); } ta.remove(); }
+  }
+  async function playlistsDlg() {
+    try { plDoc = await (await fetch("/live/playlists")).json(); } catch (e) { return setStatus("Playlists: " + e.message, true); }
+    const pick = $("plPick");
+    const pls = plDoc.playlists || [];
+    if (!plCur || !pls.some((p) => p.slug === plCur)) plCur = (pls.find((p) => p.episodes.some((e) => e.current)) || pls[0] || {}).slug || "";
+    pick.innerHTML = pls.map((p) => `<option value="${esc(p.slug)}"${p.slug === plCur ? " selected" : ""}>${esc(p.title)} (${p.episodes.length})</option>`).join("") || "<option value=''>No playlists yet — python3 -m khordegir playlist new \"…\"</option>";
+    renderPlaylist();
+    if (!$("dlgPlaylists").open) $("dlgPlaylists").showModal();
+  }
+  function renderPlaylist() {
+    const pl = (plDoc.playlists || []).find((p) => p.slug === plCur);
+    $("plDesc").textContent = pl ? pl.description : "";
+    const ol = $("plList");
+    if (!pl) { ol.innerHTML = ""; return; }
+    const opts = (st) => plDoc.statuses.map((s) => `<option${s === st ? " selected" : ""}>${s}</option>`).join("");
+    ol.innerHTML = pl.episodes.map((e, i) => `<li draggable="true" data-i="${i + 1}" data-slug="${esc(e.slug)}" class="${e.current ? "cur" : ""}">
+      <span class="n">${i + 1}</span>
+      <span class="t"><b title="${esc(e.title)}">${esc(e.title)}</b><small>${esc(e.slug)} · ${e.folder ? (e.render ? "folder · rendered" : "folder") : "planned, no folder yet"}${e.publish_at ? " · publishes " + esc(e.publish_at) : ""}${e.url ? ` · <a href="${esc(e.url)}" target="_blank">${esc(e.url)}</a>` : ""}</small></span>
+      <select class="pl-st" data-st="${e.status}" aria-label="Status">${opts(e.status)}</select>
+      <span class="acts"><button type="button" data-mv="up" title="Move up">▲</button><button type="button" data-mv="down" title="Move down">▼</button><button type="button" data-open title="Open the episode folder">📂</button><button type="button" data-rm title="Remove from the playlist">✕</button></span></li>`).join("");
+    const act = async (body, msg) => { try { plDoc = await postJ("/live/playlists", { playlist: plCur, ...body }); renderPlaylist(); if (msg) setStatus(msg); } catch (e) { setStatus("Playlist: " + e.message, true); } };
+    ol.querySelectorAll("li").forEach((li) => {
+      const slug = li.dataset.slug;
+      li.querySelector(".pl-st").onchange = (ev) => { let url = ""; if (ev.target.value === "published") url = prompt("YouTube URL of this episode (optional)", "") || ""; act({ action: "status", episode: slug, status: ev.target.value, url }, `${slug}: ${ev.target.value}`); };
+      li.querySelectorAll("[data-mv]").forEach((b) => (b.onclick = () => act({ action: "move", episode: slug, to: b.dataset.mv })));
+      li.querySelector("[data-rm]").onclick = () => { if (confirm(`Remove “${slug}” from this playlist? (its folder stays)`)) act({ action: "remove", episode: slug }, `${slug} removed`); };
+      li.querySelector("[data-open]").onclick = async () => { const j = await (await fetch("/live/playlists/open", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ episode: slug }) })).json(); setStatus(j.ok ? "Opened " + j.folder : j.error, !j.ok); };
+      li.ondragstart = (ev) => { li.classList.add("drag"); ev.dataTransfer.setData("text/plain", slug); };
+      li.ondragend = () => li.classList.remove("drag");
+      li.ondragover = (ev) => { ev.preventDefault(); li.classList.add("over"); };
+      li.ondragleave = () => li.classList.remove("over");
+      li.ondrop = (ev) => { ev.preventDefault(); li.classList.remove("over"); const from = ev.dataTransfer.getData("text/plain"); if (from && from !== slug) act({ action: "move", episode: from, to: li.dataset.i }, `${from} → #${li.dataset.i}`); };
+    });
+  }
+  $("plPick").onchange = () => { plCur = $("plPick").value; renderPlaylist(); };
+  $("plCopy").onclick = async () => { if (!plCur) return; const t = await (await fetch("/live/playlists/export?slug=" + encodeURIComponent(plCur))).text(); copyText(t, "Playlist text"); };
+  $("plAdd").onclick = async () => { const t = $("plNewTitle").value.trim(); if (!t || !plCur) return; try { plDoc = await postJ("/live/playlists", { action: "add", playlist: plCur, title: t }); $("plNewTitle").value = ""; renderPlaylist(); setStatus("Planned episode added"); } catch (e) { setStatus("Playlist: " + e.message, true); } };
+
+  // ---------------------------------------------------------------- Channel → Publish to YouTube
+  let pubMeta = null, pubTimer = 0;
+  function pubOverrides() {
+    if (!pubMeta) return {};
+    const o = {};
+    const v = { title: $("pubTitleIn").value, description: $("pubDescIn").value, tags: $("pubTagsIn").value.split(",").map((t) => t.trim()).filter(Boolean),
+      publish_at: $("pubWhenIn").value.trim(), playlist: $("pubPlIn").value.trim(), contains_synthetic_media: $("pubSynth").checked };
+    for (const [k, x] of Object.entries(v)) if (JSON.stringify(x) !== JSON.stringify(pubMeta[k])) o[k] = x;
+    return o;
+  }
+  function pubCounts() {
+    const L = (pubMeta && pubMeta.limits) || { title: 100, description: 5000, tags: 500 };
+    const t = $("pubTitleIn").value.length, d = new TextEncoder().encode($("pubDescIn").value).length;
+    const tags = $("pubTagsIn").value.split(",").map((x) => x.trim()).filter(Boolean);
+    const tl = tags.reduce((a, x) => a + x.length + (x.includes(" ") ? 2 : 0), 0) + Math.max(0, tags.length - 1);
+    const set = (id, n, max) => { $(id).textContent = `${n}/${max}`; $(id).classList.toggle("bad", n > max); };
+    set("pubTitleN", t, L.title); set("pubDescN", d, L.description); set("pubTagsN", tl, L.tags);
+  }
+  function pubShow(m) {
+    pubMeta = m;
+    $("pubTitleIn").value = m.title; $("pubDescIn").value = m.description; $("pubTagsIn").value = m.tags.join(", ");
+    $("pubWhenIn").value = m.publish_at || ""; $("pubPlIn").value = m.playlist || ""; $("pubSynth").checked = !!m.contains_synthetic_media;
+    $("pubWhenSrc").textContent = m.sources && m.sources.publish_at && m.sources.publish_at !== "—" ? `(${m.sources.publish_at})` : "";
+    $("pubFixed").textContent = `Category ${m.category_id}${m.category_id === "27" ? " (Education)" : ""} · language ${m.default_language} / audio ${m.default_audio_language} · made for kids: ${m.made_for_kids ? "yes" : "no"} · ${m.privacy}${m.publish_at ? " until the publish time" : ""} · notify subscribers: ${m.notify_subscribers ? "yes" : "no"}`;
+    const img = $("pubThumb");
+    if (m.thumbnail) { img.src = "/live/publish/thumb?t=" + Date.now(); img.hidden = false; $("pubThumbNote").textContent = m.thumbnail.split(/[\\/]/).pop() + " → 1280×720 JPG under 2 MB" + (m.thumbnail_text ? ` · text “${m.thumbnail_text}”` : ""); }
+    else { img.hidden = true; $("pubThumbNote").textContent = "No thumbnail found (thumbnail.jpg or youtube.thumbnail.file)"; }
+    $("pubVideo").textContent = m.video ? "Video: " + m.video.split(/[\\/]/).slice(-2).join("/") : "Video: none rendered yet";
+    const c = m.checks || { errors: [], warnings: [] };
+    $("pubChecks").innerHTML = c.errors.map((x) => `<li class="e">✗ ${esc(x)}</li>`).join("") + c.warnings.map((x) => `<li class="w">⚠ ${esc(x)}</li>`).join("")
+      + (c.errors.length ? "" : `<li class="ok">✓ every field within YouTube's limits</li>`);
+    $("pubUpload").disabled = !!c.errors.length;
+    pubCounts();
+  }
+  async function publishDlg() {
+    $("pubResult").textContent = ""; $("pubProg").hidden = true;
+    if (!$("dlgPublish").open) $("dlgPublish").showModal();
+    fetch("/live/youtube").then((r) => r.json()).then((j) => { $("pubWho").innerHTML = j.signed_in ? `Signed in as <b>${esc(j.title)}</b>` : `Not signed in to YouTube — run <code>${esc(j.hint || "python3 -m khordegir youtube login")}</code> once (docs/youtube-publish.md). Dry run and the upload kit work without it.`; }).catch(() => {});
+    try { const j = await (await fetch("/live/publish/preview")).json(); if (j.ok === false) throw new Error(j.error); pubShow(j.meta); }
+    catch (e) { $("pubChecks").innerHTML = `<li class="e">✗ ${esc(e.message)}</li>`; }
+  }
+  ["pubTitleIn", "pubDescIn", "pubTagsIn"].forEach((id) => $(id).addEventListener("input", pubCounts));
+  document.querySelectorAll("#dlgPublish [data-copy]").forEach((b) => (b.onclick = () => copyText($(b.dataset.copy).value, b.closest("label").firstChild.textContent.trim())));
+  $("pubDry").onclick = async () => { try { const j = await postJ("/live/publish", { mode: "dry", overrides: pubOverrides() }); pubShow(j.meta); setStatus(j.meta.checks.errors.length ? "Dry run: fix the ✗ lines" : "Dry run OK — ready to upload"); } catch (e) { setStatus("Dry run: " + e.message, true); } };
+  $("pubKit").onclick = async () => { try { const j = await postJ("/live/publish", { mode: "kit", overrides: pubOverrides() }); $("pubResult").textContent = "Upload kit: " + j.kit; setStatus("Upload kit written: " + j.files.join(", ")); } catch (e) { setStatus("Upload kit: " + e.message, true); } };
+  $("pubUpload").onclick = async () => {
+    const when = $("pubWhenIn").value.trim();
+    if (!confirm(`Upload “${$("pubTitleIn").value}” to YouTube as private${when ? ", scheduled for " + when + " (UTC)" : ""}?`)) return;
+    try { const j = await postJ("/live/publish", { mode: "upload", overrides: pubOverrides() }); if (j.started === undefined && j.error) throw new Error(j.error); }
+    catch (e) { return setStatus("Upload: " + e.message, true); }
+    $("pubProg").hidden = false; $("pubUpload").disabled = true; clearInterval(pubTimer);
+    pubTimer = setInterval(async () => {
+      const s = await (await fetch("/live/publish/status")).json();
+      $("pubProg").value = s.progress || 0;
+      $("pubResult").textContent = (s.log || []).slice(-1)[0] || `Uploading… ${Math.round((s.progress || 0) * 100)}%`;
+      if (!s.running) {
+        clearInterval(pubTimer); $("pubUpload").disabled = false;
+        if (s.error) { $("pubResult").textContent = "✗ " + s.error; setStatus("Upload failed: " + s.error, true); }
+        else if (s.result) { $("pubResult").innerHTML = `✓ <a href="${esc(s.result.url)}" target="_blank">${esc(s.result.url)}</a>${s.result.publish_at ? " · publishes " + esc(s.result.publish_at) : ""}${(s.result.warnings || []).map((w) => "<br>⚠ " + esc(w)).join("")}`; setStatus("Uploaded: " + s.result.url); }
+      }
+    }, 1000);
+  };
+
   // ---------------------------------------------------------------- menus
   const menus = [...document.querySelectorAll(".menu")];
   const closeMenus = () => menus.forEach((m) => m.classList.remove("open"));
@@ -2070,7 +2178,7 @@
     finishSession: (b) => (rec ? setStatus("Stop the recording first", true) : session ? runTool(b.dataset.tool, session.name + ".session.json") : setStatus("No session yet — record, press A to flag, R to continue", true)), testMic, recordings, finishLast: (b) => finishLast(b.dataset.tool), voiceLast: (b) => voiceLast(b.dataset.tool), voiceBest: () => { Object.assign(prefs, voiceBest(), { voice: prefs.voice }); save(); setStatus("Podcast voice reset to best: Auto on every stage, Podcast preset, -16 LUFS, -1 dBTP"); }, font: (b) => { prefs.fs = Math.max(20, Math.min(160, prefs.fs + +b.dataset.d)); save(); },
     fullscreen: () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}),
     open: (b) => window.open(b.dataset.href, "_blank"), download: (b) => { const a = document.createElement("a"); a.href = b.dataset.href; a.download = b.dataset.name || b.dataset.href.split("/").pop(); a.click(); },
-    phone, help, workflow, exportDlg: () => openExport(), openRecent,
+    phone, help, workflow, exportDlg: () => openExport(), openRecent, playlists: playlistsDlg, publishDlg,
   };
   window.studio.act = (name, el) => ACT[name](el);
   document.querySelectorAll("[data-act]").forEach((b) => b.addEventListener("click", () => { closeMenus(); ACT[b.dataset.act](b); }));

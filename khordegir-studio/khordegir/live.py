@@ -1570,6 +1570,25 @@ class LiveApp:
                         return self._send(404, str(e).encode(), "text/plain")
                 if p == "/live/projects":
                     return self._json({"projects": app.projects()})
+                if p.startswith(("/live/playlists", "/live/publish", "/live/youtube")):  # Channel → Playlists / Publish
+                    from . import live_publish as lp
+                    q = {k: v[0] for k, v in parse_qs(url.query).items()}
+                    try:
+                        if p == "/live/playlists":
+                            return self._json(lp.playlists_doc(app))
+                        if p == "/live/playlists/export":
+                            return self._send(200, lp.export_text(app, q.get("slug", "")).encode("utf-8"), "text/plain; charset=utf-8")
+                        if p == "/live/publish/preview":
+                            return self._json(lp.preview(app))
+                        if p == "/live/publish/thumb":
+                            return self._file(lp.thumb_file(app))
+                        if p == "/live/publish/status":
+                            return self._json(lp.publish_status())
+                        if p == "/live/youtube":
+                            return self._json(lp.youtube_status())
+                    except (ValueError, FileNotFoundError, OSError) as e:
+                        return self._json({"ok": False, "error": str(e)}, 400)
+                    return self._send(404, b"not found", "text/plain")
                 if p == "/live/provenance":
                     qs = dict(x.split("=", 1) for x in url.query.split("&") if "=" in x)
                     try:
@@ -1614,8 +1633,19 @@ class LiveApp:
                     return self._json(job) if job else self._json({"error": "no such job"}, 404)
                 if p.startswith("/recordings/"):
                     return self._safe(app.recorder.folder, p[len("/recordings/"):])
-                if p == "/quest/prompt":
-                    return self._send(200, MASTER_PROMPT.read_bytes(), "text/markdown; charset=utf-8")
+                if p == "/quest/prompt":  # with channel.yaml + playlists/ filled in (the open project's episode when it is one)
+                    raw = MASTER_PROMPT.read_text(encoding="utf-8")
+                    try:
+                        from .catalog import prompt_with_context
+                        from . import playlists as _pls
+                        from .channel import find_root as _fr
+                        _root = _fr(app.pdir)
+                        hit = _pls.find_episode(app.pdir.name, _root)
+                        ep = {"playlist": hit[0]["playlist"], "position": hit[0]["index"] + 1, **hit[0]["episode"]} if hit else None
+                        raw = prompt_with_context(episode=ep, base=raw, root=_root)
+                    except Exception:  # noqa: BLE001 — the plain prompt still works
+                        pass
+                    return self._send(200, raw.encode("utf-8"), "text/markdown; charset=utf-8")
                 if p == "/quest/state":
                     q = app.pdir / "quest.json"
                     st = json.loads(q.read_text(encoding="utf-8")) if q.exists() else {}
@@ -1764,6 +1794,19 @@ class LiveApp:
                     except KeyError as e:
                         return self._json({"ok": False, "error": str(e)}, 404)
                     except (ValueError, OSError) as e:
+                        return self._json({"ok": False, "error": str(e)}, 400)
+                if url.path in ("/live/playlists", "/live/playlists/open", "/live/publish"):
+                    from . import live_publish as lp
+                    try:
+                        body = json.loads(self.rfile.read(n) or b"{}")
+                        if not isinstance(body, dict):
+                            raise ValueError("expected a JSON object")
+                        if url.path == "/live/playlists":
+                            return self._json(lp.playlists_action(app, body))
+                        if url.path == "/live/playlists/open":
+                            return self._json(lp.open_episode(app, str(body.get("episode") or "")))
+                        return self._json(lp.publish(app, body))
+                    except (ValueError, FileNotFoundError, FileExistsError, OSError, RuntimeError) as e:
                         return self._json({"ok": False, "error": str(e)}, 400)
                 if url.path == "/live/rec/recover":
                     try:

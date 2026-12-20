@@ -1,0 +1,47 @@
+# Channel profile — read by `khordegir publish`, `khordegir playlist compile`, `khordegir new` and the master prompt
+# (`khordegir prompt --context`, Studio → Create → Copy master prompt). Edit freely; missing keys fall back to
+# khordegir/channel.py DEFAULTS. Keep `rules` in sync with PRINCIPLES.md → "Mazda Media channel theme" (a test checks it).
+name: Mazda Media
+handle: ''                         # TBD
+language: en
+goal: >-
+  Calm, peaceful night-time history stories that are genuinely interesting and on trending / searched topics
+  (seasons, anniversaries, things people are looking up now).
+format:
+  max_minutes: 15
+  words: [1300, 1650]              # at ~110 wpm
+  wpm: 110
+  chapters: [3, 5]
+title_pattern: '{story} | Calm History for Bedtime'
+title_suffix: ' | Calm History for Bedtime'
+default_tags: [calm history, history for bedtime, history stories, relaxing history]
+category_id: '27'                  # Education
+made_for_kids: false
+synthetic_media_default: false     # set youtube.synthetic_media: true on an episode with realistic AI scenes
+privacy: private                   # uploads go up private and publish at their slot (status.publishAt)
+notify_subscribers: true
+music_profile: sleep               # "Sleep Stories" bed (music.py PRESETS["sleep"])
+description:
+  welcome: Welcome to Mazda Media. Settle in, get comfortable, and join me for a calm story from history.
+  subscribe: If you enjoyed this quiet walk through the past, you are warmly welcome to subscribe for the next story.
+  hashtags: ['#history', '#calmhistory', '#historystories']
+  # order of the description; summary / chapters / sources / music / images come from the episode
+  sections: [welcome, summary, chapters, sources, music, images, subscribe, hashtags]
+schedule:
+  timezone: UTC                    # slots are UTC (20:00 UTC = 20:00 GMT, evening in Europe)
+  min_lead_hours: 2                # never schedule closer than this to now
+  slots:
+  - {day: mon, time: '20:00'}
+  - {day: wed, time: '20:00'}
+  - {day: fri, time: '20:00'}
+  - {day: sun, time: '20:00'}
+rules:                             # the calm format, mirrored from PRINCIPLES.md
+- 15 minutes maximum (~1,300–1,650 words at ~110 wpm; aim 12–15 min), 3–5 calm chapters, a gentle welcome and a quiet close.
+- Never says the aim is to make viewers sleepy or bored, and never mentions sleep. The calm tone does the work.
+- Warm, slow (~110 wpm), gentle, sensory detail, even rhythm, marked pauses.
+- No hype, no cliffhangers, re-hooks or open loops, no gore or anxious content, no self-help.
+- Long image holds 15–40 s with slow Ken Burns; soft dissolves only; no kinetic text, no whooshes or hit FX.
+- Warm, dim grade; minimal on-screen text (chapter titles at most).
+- Every fact verified and logged with URLs in the video's FACT-AUDIT.md.
+- Legends labelled as legends; disputed numbers as ranges or "about"; no overclaims in titles or thumbnails.
+- Images public domain / CC (AI only for symbolic scenes, no real likeness, no logos), credited in img/LICENSES.md.
