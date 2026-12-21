@@ -23,6 +23,7 @@ from __future__ import annotations
 import base64
 import datetime as dt
 import hashlib
+import io
 import json
 import os
 import re
@@ -53,7 +54,7 @@ DESC_MAX = 5000
 TAGS_MAX = 500
 THUMB_MAX = 2 * 1024 * 1024
 THUMB_SIZE = (1280, 720)
-CHUNK = 8 * 1024 * 1024  # multiple of 256 KiB, as the resumable protocol wants
+CHUNK = 4 * 1024 * 1024  # multiple of 256 KiB, as the resumable protocol wants; small enough that a dropped chunk on a slow line costs little
 
 
 class YouTubeError(RuntimeError):
@@ -1223,13 +1224,82 @@ def _bearer() -> Dict[str, str]:
     return {"Authorization": f"Bearer {access_token()}"}
 
 
-def _put(loc: str, headers: Dict[str, str], data: bytes) -> Tuple[int, Dict[str, str], bytes]:
-    """One PUT to the upload session with silent token refresh (a 401 mid-upload refreshes and retries the same bytes)."""
-    st, hd, b = http("PUT", loc, {**_bearer(), **headers}, data)
+class _CountingBody(io.BytesIO):
+    """The chunk as a file object that reports every block the socket takes, so the bar moves byte by byte (http.client
+    sends a file body in 8 KiB reads) instead of jumping once per chunk."""
+
+    def __init__(self, data: bytes, on_sent: Callable[[int], None]) -> None:
+        super().__init__(data)
+        self._on = on_sent
+        self._n = 0
+        self._len = len(data)
+
+    def __len__(self) -> int:
+        return self._len
+
+    def __bytes__(self) -> bytes:
+        return self.getvalue()
+
+    def read(self, n: int = -1) -> bytes:  # type: ignore[override]
+        b = super().read(n)
+        if b:
+            self._n += len(b)
+            self._on(self._n)
+        return b
+
+
+def _put(loc: str, headers: Dict[str, str], data: bytes,
+         on_sent: Optional[Callable[[int], None]] = None) -> Tuple[int, Dict[str, str], bytes]:
+    """One PUT to the upload session with silent token refresh (a 401 mid-upload refreshes and retries the same bytes).
+    ``on_sent(n)`` is told how many bytes of this chunk have left the computer so far."""
+    def body() -> Any:
+        return _CountingBody(data, on_sent) if (on_sent and data) else data
+    st, hd, b = http("PUT", loc, {**_bearer(), **headers}, body())
     if st == 401:
         access_token(force=True)
-        st, hd, b = http("PUT", loc, {**_bearer(), **headers}, data)
+        st, hd, b = http("PUT", loc, {**_bearer(), **headers}, body())
     return st, hd, b
+
+
+RETRY_WINDOW = 45 * 60      # keep retrying a dead network this long (reset by every byte YouTube confirms), then stop resumable
+
+
+class _Meter:
+    """Exact upload numbers for the UI: bytes confirmed / sent, %, speed (smoothed over the last ~15 s), ETA, state."""
+
+    def __init__(self, size: int, start: int, progress: Optional[Callable[[float], None]],
+                 detail: Optional[Callable[[Dict[str, Any]], None]]) -> None:
+        self.size, self.progress, self.detail = max(1, size), progress, detail
+        self.base = start
+        self.samples: List[Tuple[float, int]] = [(time.time(), start)]
+        self.state, self.note, self.attempt, self.resumed_at = "uploading", "", 0, start
+        self._last = 0.0
+        self.pos = start
+
+    def at(self, pos: int, force: bool = False) -> None:
+        now = time.time()
+        self.pos = max(0, min(self.size, pos))
+        if not force and now - self._last < 0.25:
+            return
+        self._last = now
+        self.samples.append((now, self.pos))
+        while len(self.samples) > 2 and now - self.samples[0][0] > 15:
+            self.samples.pop(0)
+        t0, p0 = self.samples[0]
+        rate = (self.pos - p0) / (now - t0) if now - t0 > 0.5 and self.pos > p0 else None
+        eta = (self.size - self.pos) / rate if rate else None
+        if self.progress:
+            self.progress(self.pos / self.size)
+        if self.detail:
+            self.detail({"sent": self.pos, "size": self.size, "pct": round(100.0 * self.pos / self.size, 2),
+                         "rate": rate, "eta": None if eta is None else round(eta), "state": self.state, "note": self.note,
+                         "attempt": self.attempt, "resumed_at": self.resumed_at})
+
+    def set(self, state: str, note: str = "") -> None:
+        self.state, self.note = state, note
+        if state == "uploading":
+            self.samples = [(time.time(), self.pos)]
+        self.at(self.pos, force=True)
 
 
 def _range_end(hd: Dict[str, str]) -> int:
@@ -1238,10 +1308,14 @@ def _range_end(hd: Dict[str, str]) -> int:
 
 
 def upload_video(meta: Dict[str, Any], token: Optional[str] = None, progress: Optional[Callable[[float], None]] = None,
-                 log: Callable[[str], None] = lambda m: None) -> Dict[str, Any]:
-    """videos.insert, resumable. The session URL is saved first, so a crash / restart resumes from the last byte
-    YouTube has instead of uploading again. ``token`` is ignored (kept for old callers): every request takes a fresh
-    token, refreshed silently, so a long upload never dies on an expired token."""
+                 log: Callable[[str], None] = lambda m: None,
+                 detail: Optional[Callable[[Dict[str, Any]], None]] = None) -> Dict[str, Any]:
+    """videos.insert, resumable — like YouTube Studio on a bad line. The session URL is saved first, so a crash /
+    restart resumes from the last byte YouTube has instead of uploading again. A dropped network, a timeout, a 5xx or a
+    429 never ends the upload: it waits (backing off up to a minute), asks YouTube how many bytes it really has, and
+    carries on from there, for up to RETRY_WINDOW of no progress. ``progress(fraction)`` and ``detail({sent, size, pct,
+    rate, eta, state, note, attempt, resumed_at})`` report exact numbers while bytes leave the computer. ``token`` is
+    ignored (kept for old callers): every request takes a fresh token, refreshed silently."""
     path = Path(meta["video"])
     size = path.stat().st_size
     sf = session_file(path)
@@ -1259,7 +1333,8 @@ def upload_video(meta: Dict[str, Any], token: Optional[str] = None, progress: Op
                     return json.loads(b)
                 if st == 308:
                     loc, sent = s["location"], _range_end(hd)
-                    log(f"resuming the interrupted upload at {sent / 1048576:.0f} of {size / 1048576:.0f} MB")
+                    log(f"resuming the interrupted upload at {sent / 1048576:.1f} of {size / 1048576:.1f} MB "
+                        f"({100.0 * sent / max(1, size):.2f}%) — nothing already sent is uploaded again")
         except (ValueError, KeyError, OSError):
             pass
     if not loc:
@@ -1275,43 +1350,74 @@ def upload_video(meta: Dict[str, Any], token: Optional[str] = None, progress: Op
             raise YouTubeError(f"YouTube refused the upload: HTTP {st} {_err(b)}")
         loc = hd["location"]
         _write_private(sf, {"location": loc, "video": str(path), "size": size, "created": time.time(), "title": meta.get("title", "")})
-    tries = 0
+    m = _Meter(size, sent, progress, detail)
+    if sent:
+        m.set("uploading", f"resumed at {sent / 1048576:.1f} MB")
+    m.at(sent, force=True)
+    tries, stalled_since = 0, None
     with path.open("rb") as fh:
         while True:
             fh.seek(sent)
             chunk = fh.read(CHUNK)
             end = sent + len(chunk) - 1
             h = {"Content-Length": str(len(chunk)), "Content-Range": f"bytes {sent}-{end}/{size}" if chunk else f"bytes */{size}"}
+            base = sent
             try:
-                st, hd, b = _put(loc, h, chunk)
-            except OSError as e:  # network dropped: ask the server what it has, after a pause
+                st, hd, b = _put(loc, h, chunk, (lambda n, base=base: m.at(base + n)) if (progress or detail) else None)
+            except OSError as e:  # network dropped / timed out: ask the server what it has, after a pause
                 st, hd, b = 599, {}, str(e).encode()
             if st in (200, 201):
                 sf.unlink(missing_ok=True)
+                m.set("done")
+                m.at(size, force=True)
                 if progress:
                     progress(1.0)
                 return json.loads(b)
             if st == 308:
-                sent, tries = _range_end(hd), 0
-                if progress:
-                    progress(sent / size if size else 1.0)
+                new = _range_end(hd)
+                if new > sent:
+                    tries, stalled_since = 0, None
+                    if m.state != "uploading":
+                        log(f"↻ connection back — continuing at {new / 1048576:.1f} MB ({100.0 * new / size:.2f}%)")
+                        m.set("uploading")
+                sent = new
+                m.at(sent, force=True)
                 continue
-            if (st >= 500 or st == 429) and tries < 6:
+            if st >= 500 or st == 429:
+                stalled_since = stalled_since or time.time()
+                if time.time() - stalled_since > RETRY_WINDOW:
+                    raise YouTubeError(f"no connection to YouTube for {RETRY_WINDOW // 60} minutes — stopped at "
+                                       f"{sent / 1048576:.1f} of {size / 1048576:.1f} MB ({100.0 * sent / size:.2f}%). "
+                                       "Press Publish again when the network is back: it resumes from this byte")
                 tries += 1
-                time.sleep(min(30, 2 ** tries) if POLL_INTERVAL else 0)
+                wait = min(60, 2 ** min(tries, 6)) if POLL_INTERVAL else 0
+                why = "network dropped" if st == 599 else ("YouTube is busy (429)" if st == 429 else f"YouTube error {st}")
+                m.attempt = tries
+                m.pos = sent          # only what YouTube confirmed counts while we wait
+                m.set("retrying", f"{why} — retry {tries} in {wait} s, kept {sent / 1048576:.1f} MB")
+                log(f"⚠ {why} at {100.0 * sent / size:.2f}% — waiting {wait} s, then resuming (attempt {tries})")
+                time.sleep(wait)
                 try:
                     st2, hd2, _ = _put(loc, {"Content-Range": f"bytes */{size}", "Content-Length": "0"}, b"")
                 except OSError:
                     continue
                 if st2 in (200, 201):
                     continue
-                sent = _range_end(hd2) if st2 == 308 else sent
-                continue
+                if st2 == 308:
+                    sent = _range_end(hd2)
+                    m.pos = m.resumed_at = sent
+                    log(f"↻ connection back — continuing at {sent / 1048576:.1f} MB ({100.0 * sent / size:.2f}%)")
+                    m.set("uploading", f"resumed at {sent / 1048576:.1f} MB")
+                elif st2 in (404, 410):
+                    st = st2
+                else:
+                    continue
+                if st not in (404, 410):
+                    continue
             if st in (404, 410):
                 sf.unlink(missing_ok=True)
                 raise YouTubeError("the upload session expired on YouTube's side — press Publish again to start a fresh upload")
-            raise YouTubeError(f"upload failed: HTTP {st} {_err(b)}" + (" (the upload resumes from here when you press Publish again)"
-                                                                         if st >= 500 else ""))
+            raise YouTubeError(f"upload failed: HTTP {st} {_err(b)}")
 
 
 THUMB_REASONS = {"forbidden": "custom thumbnails need a verified channel — verify it once by phone at "
@@ -1558,7 +1664,7 @@ def publish(folder: str | Path, video: Optional[str] = None, when: Optional[str]
             log: Callable[[str], None] = print, progress: Optional[Callable[[float], None]] = None,
             force: bool = False, preflight: bool = True, timing: bool = True, captions: bool = True,
             wait: bool = True, wait_timeout: float = 600, stage: Optional[Callable[[str], None]] = None,
-            now: Optional[dt.datetime] = None) -> Dict[str, Any]:
+            now: Optional[dt.datetime] = None, detail: Optional[Callable[[Dict[str, Any]], None]] = None) -> Dict[str, Any]:
     """Pre-flight → upload (resumable) → captions → thumbnail → playlist → schedule → processing check.
 
     Every step after the upload is resumable (khordegir/steps.py job in ``<episode>/.khordegir-jobs/``): pressing Publish
@@ -1626,7 +1732,7 @@ def publish(folder: str | Path, video: Optional[str] = None, when: Optional[str]
             return {k: prev[k] for k in ("video_id", "url", "publish_at", "privacy", "title", "uploaded_at") if k in prev}
         size = Path(meta["video"]).stat().st_size
         log(f"uploading {Path(meta['video']).name} ({size / 1048576:.0f} MB) …")
-        v = upload_video(meta, None, progress, log)
+        v = upload_video(meta, None, progress, log, detail)
         rec = {"video_id": v["id"], "url": f"https://youtu.be/{v['id']}", "publish_at": meta["publish_at"],
                "privacy": (v.get("status") or {}).get("privacyStatus", meta["privacy"]), "title": meta["title"],
                "uploaded_at": chn.iso(dt.datetime.now(dt.timezone.utc)), "video": Path(meta["video"]).name, "complete": False}

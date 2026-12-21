@@ -132,19 +132,22 @@ def publish(app: Any, body: Dict[str, Any]) -> Dict[str, Any]:
         if prev.get("video_id") and prev.get("complete", True) and not force:
             return {"ok": False, "duplicate": True, "url": prev.get("url", ""),
                     "error": f"this episode is already on YouTube: {prev.get('url')} — press “Upload again” to send a second copy"}
-        _STATE.update(running=True, progress=0.0, log=[], result=None, error="", stage="preflight", need="")
+        _STATE.update(running=True, progress=0.0, log=[], result=None, error="", stage="preflight", need="", upload=None)
     pdir = Path(app.pdir)
 
     def log(m: str) -> None:
         _STATE["log"].append(m)
 
     def prog(f: float) -> None:
-        _STATE["progress"] = round(float(f), 4)
+        _STATE["progress"] = round(float(f), 6)
+
+    def det(d: Dict[str, Any]) -> None:
+        _STATE["upload"] = d
 
     def run() -> None:
         try:
             res = yt.publish(pdir, root=r, overrides=ov, log=log, progress=prog, force=force,
-                             stage=lambda s: _STATE.update(stage=s))
+                             stage=lambda s: _STATE.update(stage=s), detail=det)
             _STATE["result"] = {k: v for k, v in res.items() if k != "meta"}
         except yt.ReconnectNeeded as e:
             _STATE.update(error=str(e), need="reconnect")

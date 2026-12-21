@@ -48,7 +48,7 @@
     voiceAir: 0, voiceDeess: "auto", voiceCompress: "auto", voiceBreath: "auto", voicePlosive: "auto", voiceHum: "auto", voiceRepair: "auto", voiceLevel: "auto", voiceTube: "auto",
     voiceFileLufs: true,
     music: false, musicTracks: "dark-secret", musicLevel: -14, musicDuck: 9, musicFadeIn: 1.5, musicFadeOut: 4,
-    exportSource: "auto", exportVideo: "recorded", exportQuality: "high", exportExtras: "", exportOpen: false,
+    exportSource: "auto", exportVideo: "recorded", exportQuality: "high", exportExtras: "", exportOpen: false, exportPublish: false, exportPubWhen: "slot",
   };
   // the keys Export… shows; "Reset to recommended" / "Save as my default" act on exactly these
   const EXPORT_KEYS = Object.keys(DEFAULTS).filter((k) => /^(logo(?!Bust)|voice|music|export)/.test(k));
@@ -1725,6 +1725,9 @@
     const extras = String(p.exportExtras || "").split(",");
     ["exStills", "exCues", "exBuild", "exGolden"].forEach((id) => { $(id).checked = extras.includes($(id).value); });
     $("exOpenAfter").checked = !!p.exportOpen;
+    $("exPublish").checked = !!p.exportPublish; $("exPubWhen").value = p.exportPubWhen === "custom" ? "custom" : "slot";
+    $("exPubAtRow").hidden = $("exPubWhen").value !== "custom";
+    ["exPubWhen", "exPubAt", "exPubForce"].forEach((id) => { $(id).disabled = !p.exportPublish; });
     $("exVoiceFileLufs").checked = p.voiceFileLufs !== false;
     $("exLoadDefault").hidden = !(p.exportMyDefault && typeof p.exportMyDefault === "object");
     exShow();
@@ -1901,6 +1904,21 @@
   };
   ["exStills", "exCues", "exBuild", "exGolden"].forEach((id) => $(id).addEventListener("change", () => exSet({ exportExtras: exExtras().join(",") }, true)));
   $("exOpenAfter").onchange = () => exSet({ exportOpen: $("exOpenAfter").checked }, true);
+  $("exPublish").onchange = () => exSet({ exportPublish: $("exPublish").checked }, true);
+  $("exPubWhen").onchange = () => exSet({ exportPubWhen: $("exPubWhen").value }, true);
+  // what Export → Upload + schedule sends: {when: ISO (UTC) or "" = next free channel slot, force}
+  function exPublishBody() {
+    if (!$("exPublish").checked) return null;
+    let when = "";
+    if ($("exPubWhen").value === "custom") {
+      const v = $("exPubAt").value;
+      if (!v) throw new Error("choose the publish date + time, or pick “Next free slot”");
+      const d = new Date(v);
+      if (!(d > new Date())) throw new Error("the publish time is in the past");
+      when = d.toISOString().replace(/\.\d{3}Z$/, "Z");
+    }
+    return { when, force: $("exPubForce").checked };
+  }
   $("exName").addEventListener("input", () => { ex.nameTouched = !!$("exName").value.trim(); exShow(); });
   $("exOpenFolder").onclick = async () => {
     try { const r = await (await fetch("/live/reveal", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })).json(); setStatus(r.ok ? "Opened " + r.folder : r.error, !r.ok); }
@@ -1931,6 +1949,7 @@
     const body = { prefs, recording, crisp: $("exVidCrisp").checked && !$("exVidCrisp").disabled, quality: $("exQuality").value,
       name: name.replace(/\.mp4$/i, "") === ex.autoName ? "" : name, extras: exExtras(),
       voiceFile: exUseVoiceFile(), voiceFileLufs: prefs.voiceFileLufs !== false ? -16 : "off" };
+    try { body.publish = exPublishBody(); } catch (e) { setStatus("Upload after export: " + e.message, true); $("exPubAt").focus(); return; }
     clearTimeout(saveTimer); saveTimer = 0;
     try { localStorage.setItem(LS, JSON.stringify(prefs)); } catch (_) {}
     await saving;
@@ -1945,7 +1964,7 @@
   // Live progress of an export job (the shared job panel, also docked over the Studio) + Resume / Retry step / Start over
   function exWatch(r, body) {
     ex.job = r; exAvailability();
-    setStatus("Exporting " + r.outName + " …");
+    setStatus("Exporting " + r.outName + (r.publish ? " → then upload + schedule on YouTube" : "") + " …");
     clearTimeout(ex.poll);
     const tick = async () => {
       let s;
@@ -1971,8 +1990,15 @@
         if (extras.includes("build")) links.push('<a href="/project/out/steps.json" target="_blank">steps.json</a> · <a href="/project/out/prompter.html" target="_blank">prompter.html</a>');
       }
       (s.results || []).slice(1).forEach((x) => { if (x.code) links.push("✗ " + esc(x.label) + " failed — see the log"); });
+      if (r.publish && s.status === "done") {
+        const m = (s.output || "").match(/✓ (https:\/\/youtu\.be\/[\w-]+)/);
+        links.push("▶ YouTube: " + (m ? `<a href="${escA(m[1])}" target="_blank">${esc(m[1])}</a>` : "uploaded") +
+          (r.publish.publish_at ? " · publishes " + esc(fmtDate(r.publish.publish_at)) : " · private"));
+      }
       $("exResult").innerHTML = links.join("<br>");
-      setStatus(finished ? "Exported " + r.out : "Export stopped — press Resume in Export… to continue from the failed step", !finished);
+      setStatus(s.status === "done" ? (r.publish ? "Exported, uploaded and scheduled: " + r.outName : "Exported " + r.out)
+        : finished ? "Exported " + r.outName + " — the upload stopped: press Resume to continue (nothing is uploaded twice)"
+        : "Export stopped — press Resume in Export… to continue from the failed step", s.status !== "done");
       ex.job = null; exAvailability();
       if (finished && prefs.exportOpen) fetch("/live/reveal", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => {});
     };
@@ -2262,6 +2288,16 @@
     ol.hidden = false;
     ol.innerHTML = stages.map((s, k) => `<li class="${k < i || cur === "done" ? "done" : k === i ? (failed ? "fail" : "cur") : ""}">${esc(STAGE_NAMES[s] || s)}</li>`).join("");
   }
+  // "Uploading 42.37% · 303.1 MB of 715.0 MB · 1.24 MB/s · 5:43 left" — or the reconnect state on a dropped line
+  function pubUploadLine(u) {
+    const MB = (n) => ((+n || 0) / 1048576).toFixed(1) + " MB";
+    let t = `${(+u.pct || 0).toFixed(2)}% · ${MB(u.sent)} of ${MB(u.size)}`;
+    if (u.state === "retrying") return "⚠ Upload paused at " + t + " — " + (u.note || "reconnecting…") + " (it resumes by itself)";
+    if (u.rate) t += ` · ${(u.rate / 1048576).toFixed(2)} MB/s`;
+    if (u.eta != null) t += ` · ${hms(u.eta)} left`;
+    if (u.resumed_at) t += ` · resumed at ${MB(u.resumed_at)}`;
+    return (u.state === "done" ? "✓ Uploaded " : "Uploading ") + t;
+  }
   async function pubStart(force) {
     const when = $("pubWhenIn").value.trim();
     if (!force && !confirm(`Publish “${$("pubTitleIn").value}” to YouTube${when ? ", scheduled for " + when + " (UTC)" : " as private"}?\n\nFile: ${$("pubFile").value || "(default)"}`)) return;
@@ -2275,16 +2311,18 @@
       const s = await (await fetch("/live/publish/status")).json();
       $("pubProg").value = s.progress || 0;
       drawSteps($("pubSteps"), s.stages || [], s.stage || "", !!s.error);
-      $("pubResult").textContent = (s.log || []).slice(-1)[0] || `Uploading… ${Math.round((s.progress || 0) * 100)}%`;
+      $("pubResult").textContent = s.stage === "upload" && s.upload ? pubUploadLine(s.upload) : (s.log || []).slice(-1)[0] || "Working…";
       if (!s.running) {
         clearInterval(pubTimer); $("pubUpload").disabled = false;
         if (s.error) {
-          $("pubResult").innerHTML = "✗ " + esc(s.error) + (s.need === "reconnect" ? ` <a href="#" data-yt>Reconnect…</a>` : "") + "<br><small>Press Publish again to continue from here — nothing is uploaded twice.</small>";
+          const at = s.stage === "upload" && s.upload ? ` (kept ${(+s.upload.pct || 0).toFixed(2)}% on YouTube)` : "";
+          $("pubResult").innerHTML = "✗ " + esc(s.error) + esc(at) + (s.need === "reconnect" ? ` <a href="#" data-yt>Reconnect…</a>` : "") + "<br><small>Press Resume upload to continue from the last byte — nothing is uploaded twice.</small>";
+          if (s.stage === "upload") $("pubUpload").textContent = "Resume upload";
           const a = $("pubResult").querySelector("[data-yt]"); if (a) a.onclick = (ev) => { ev.preventDefault(); youtubeDlg(); };
           setStatus("Publish stopped: " + s.error, true);
         } else if (s.result) {
           $("pubResult").innerHTML = `✓ <a href="${escA(s.result.url)}" target="_blank">${esc(s.result.url)}</a>${s.result.publish_at ? " · publishes " + esc(s.result.publish_at) : ""}${(s.result.warnings || []).map((w) => "<br>⚠ " + esc(w)).join("")}`;
-          setStatus("Published: " + s.result.url);
+          setStatus("Published: " + s.result.url); $("pubUpload").textContent = "Publish";
         }
       }
     }, 1000);

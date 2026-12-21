@@ -1224,12 +1224,55 @@ class LiveApp:
                 out = rec.with_name(rec_name[: -len(".session.json")] + ("-crisp-final.mp4" if crisp else "-final.mp4"))
             else:
                 out = rec.with_name(rec.stem + "-final.mp4") if rec.suffix.lower() == ".mp4" else rec.with_suffix(".mp4")
+        pub = self._export_publish_step(body, tproj, out)
+        if pub:
+            steps.append(pub)
         info = {"out": str(out), "outName": out.name, "folder": str(self.recorder.folder), "recording": rec_name,
                 "profile": prof.get("badge", ""), "profileId": prof.get("id", ""),
                 "voiceFile": vf.name if vf else "", **prov.identity(tproj),
-                "music": bool(music_lib.from_prefs(prefs, tproj)), "extras": [s["label"] for s in steps[1:]]}
+                "music": bool(music_lib.from_prefs(prefs, tproj)), "extras": [s["label"] for s in steps[1:]],
+                "publish": pub["publish"] if pub else None}
         jid = self.jobs.start_chain(steps, PKG_DIR.parent, {"export": info})
         return {"job": jid, **info}
+
+    def _export_publish_step(self, body: Dict[str, Any], tproj: Path, out: Path) -> Optional[Dict[str, Any]]:
+        """Export → Upload + schedule on YouTube as the LAST step of the same resumable chain: the finished MP4 goes
+        straight to ``khordegir publish`` (pre-flight on the real file → resumable upload → captions → thumbnail →
+        playlist → schedule → processing). Everything that would stop it later is checked NOW, before a long export:
+        YouTube connected, the episode's youtube: block valid, not already on the channel, and the slot parseable."""
+        want = body.get("publish")
+        if not want:
+            return None
+        if not isinstance(want, dict):
+            want = {}
+        from . import youtube as yt
+        if not yt.token_file().is_file():
+            raise ValueError("Upload after export needs your YouTube channel — connect it once (Channel → Connect YouTube), then export again")
+        prev = yt.upload_record(Path(tproj))
+        force = bool(want.get("force"))
+        if prev.get("video_id") and prev.get("complete", True) and not force:
+            raise ValueError(f"this episode is already on YouTube ({prev.get('url')}) — untick “Upload + schedule” or tick “upload a second copy”")
+        when = str(want.get("when") or "").strip()
+        try:
+            meta = yt.gather(Path(tproj), None, when or None, None, None)
+        except (yt.YouTubeError, FileNotFoundError) as e:
+            meta = None
+            if "video" not in str(e).lower() and "mp4" not in str(e).lower():
+                raise ValueError(f"Upload after export: {e}") from None
+        except ValueError as e:
+            raise ValueError(f"Upload after export: the publish time is not valid — {e}") from None
+        if meta:
+            errs = [x for x in meta["checks"]["errors"] if "video" not in x.lower() and "mp4" not in x.lower()]
+            if errs:
+                raise ValueError("Upload after export: fix these in the episode first — " + "; ".join(errs))
+        args = ["publish", str(tproj), "--video", str(out)]
+        if when:
+            args += ["--when", when]
+        if force:
+            args.append("--force")
+        slot = (meta or {}).get("publish_at") or ""
+        return {"label": "Upload + schedule on YouTube" + (f" ({slot})" if slot else ""), "args": args, "required": True,
+                "publish": {"when": when or "next free slot", "publish_at": slot, "privacy": (meta or {}).get("privacy", "")}}
 
     # ---- export profiles (brand presets) — see profiles.py
     def profiles_info(self) -> Dict[str, Any]:
