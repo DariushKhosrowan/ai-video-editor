@@ -35,7 +35,7 @@ body.is-blank .blank-tag { display: inline-block; }
 
 /* main view */
 #main { flex: 1; display: flex; min-height: 0; }
-#stageArea { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; background: #000; position: relative; }
+#stageArea { flex: 1 1 0; min-width: 0; min-height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #000; position: relative; }
 #stageBox { isolation: isolate; transform-style: flat; position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #000; flex: none; }
 #stageFrame { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; pointer-events: none; }
 #camPreview { position: absolute; border-radius: 10px; object-fit: cover; border: 2px solid rgba(255,255,255,.3); z-index: 2; }
@@ -76,7 +76,7 @@ body.no-nextline #next { display: none; }
 #nextThumb .th { position: relative; width: 256px; height: 144px; overflow: hidden; border-radius: 6px; border: 1px solid #333; background: #000; }
 #nextThumb iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform: scale(.13333); transform-origin: 0 0; pointer-events: none; }
 body.layout-stack #main { flex-direction: column; }
-body.layout-stack #prompterArea { width: auto; height: 40%; min-height: 160px; border-left: 0; border-top: 1px solid var(--line); flex-direction: row; }
+body.layout-stack #prompterArea { flex: none; width: auto; height: 40%; min-height: 160px; border-left: 0; border-top: 1px solid var(--line); flex-direction: row; }
 body.layout-stack #nextThumb { border-top: 0; border-left: 1px solid var(--line); }
 body.layout-stage #prompterArea { display: none; }
 body.layout-prompter #stageArea { display: none; }
@@ -274,6 +274,9 @@ body.visuals-off #stageArea, body.visuals-off #nextThumb { display: none; }
 body.visuals-off #prompterArea { width: 100%; flex: 1; min-height: 0; border-left: 0; } /* fill the window under the menu bar, never taller */
 body.visuals-off #next { display: block; }
 body.visuals-off #main { flex-direction: column; }
+/* "Stage only" with the visuals off would leave an empty window: the prompter takes the screen instead */
+body.visuals-off.layout-stage #prompterArea { display: flex; }
+body.visuals-off.layout-stack #prompterArea { height: auto; border-top: 0; }
 body.visuals-off #timer, body.visuals-off #recTime { font-size: 22px; font-weight: 700; }
 body.visuals-off #meter { width: 260px; height: 14px; }
 .battery-offer { display: flex; gap: 10px; align-items: center; padding: 8px 14px; font-size: 14px; background: #2a2410; color: #f5e6b8; border-bottom: 1px solid #4a3f18; }
