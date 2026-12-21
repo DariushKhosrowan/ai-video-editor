@@ -340,8 +340,8 @@
   {
    "id": "visuals_off",
    "before": "(new)",
-   "after": "View → Visuals off (save battery, render at export): the stage iframe and next-beat thumbnail are unloaded (no drawing, no CPU/GPU), webcam off, Record takes voice + beat timings only; the prompter fills the window with the next line, timer and mic meter. Export → Finish rebuilds every scene at full quality from the timings. On battery a banner offers it (Visuals off / Not now); prefs.batteryOffer=false never asks.",
-   "selector": "[data-feature='view.visuals_off'],#mVisualsOff,#batteryOffer,#bBatteryOn,#bBatteryNo,#visualsOffNote"
+   "after": "View → Visuals off (save battery, render at export): the stage iframe and next-beat thumbnail are unloaded (no drawing, no CPU/GPU), webcam off, Record takes voice + beat timings only; the prompter fills the window with the next line, timer and mic meter. Export → Finish rebuilds every scene at full quality from the timings. On battery a banner offers it (Visuals off / Not now); prefs.batteryOffer=false never asks. The “Visuals off” notice is a small chip in the menu bar (never over the script): full text for ~3 s, then just “Visuals off”; × hides it for the session.",
+   "selector": "[data-feature='view.visuals_off'],#mVisualsOff,#batteryOffer,#bBatteryOn,#bBatteryNo,#visualsOffNote,#voClose"
   },
   {
    "id": "read_aloud",
@@ -388,8 +388,8 @@
   {
    "id": "channel_connect",
    "before": "`khordegir youtube login --client-secret …` in a terminal; Testing-mode sign-ins expired every 7 days",
-   "after": "Channel → Connect YouTube…: one button opens Google's sign-in (loopback + PKCE), shows the channel name + avatar; guided 3-minute setup with direct console links (Personal-mode client, both APIs), drop / choose / find-in-Downloads the client JSON, checked at once; silent token refresh; reconnect prompt only when the sign-in is really revoked (Testing-mode expiry explained)",
-   "selector": "[data-feature='channel.connect'],#dlgYouTube,#ytDrop"
+   "after": "Channel → Connect YouTube…: with the app's sign-in setup present (config/google_oauth_client.json, KHORDEGIR_GOOGLE_CLIENT*, or Import setup) one button opens Google in the system browser → Allow → done (loopback + PKCE), channel name + avatar; several channels → visual picker; “Use a different channel” reopens Google's account / Brand Account chooser; every error in one plain line with one Fix it (API switched off → that exact API's page, access_denied, client_user_mismatch on Brand Account channels, no channel on the account, redirect_uri_mismatch, Testing-mode expiry); fallback wizard (External + Publish app by default, links set to the project, Downloads watched, one link turns on both APIs); silent refresh with a quiet retry",
+   "selector": "[data-feature='channel.connect'],#dlgYouTube,#ytDrop,#ytOther"
   },
   {
    "id": "channel_status",
@@ -398,9 +398,39 @@
    "selector": "#ytChip"
   },
   {
+   "id": "channel_welcome",
+   "before": "(none) — a newcomer had to find Channel → Connect YouTube",
+   "after": "First-run welcome card: 1 Connect your YouTube channel → 2 the channel's name + avatar (pick one if the sign-in reaches several); Later hides it for 3 days; again any time from Help → Welcome — connect your channel…",
+   "selector": "#dlgWelcome,#wcConnect,[data-feature='help.welcome']"
+  },
+  {
+   "id": "channel_import_setup",
+   "before": "only the downloaded client JSON, through the wizard",
+   "after": "Channel → Connect YouTube… → Import setup: paste the ID + secret, or choose the file; CLI `khordegir youtube import-client <file|--id --secret>`",
+   "selector": "#ytImport,#ytImpGo"
+  },
+  {
+   "id": "channel_privacy_policy",
+   "before": "(none) — Google refuses “Publish app” until Branding has a privacy policy link",
+   "after": "setup wizard: told upfront which four Branding fields “Publish app” needs, homepage = your channel URL, Copy privacy policy text + the steps to publish it as a Google Doc; CLI `khordegir youtube privacy-policy`",
+   "selector": "[data-feature='channel.privacy_policy'],#ytPrivacy,#ytNeeds"
+  },
+  {
+   "id": "channel_fix",
+   "before": "error text from Google",
+   "after": "one-line plain problem with a single Fix it (opens the right Google page for the project, reconnects, or opens Google's chooser); “Google showed an error page instead?” names errors Google keeps on its own page; CLI `khordegir youtube fix <code>`",
+   "selector": "#ytProblem,#ytErrHelp,#wcProblem"
+  },
+  {
+   "id": "channel_reminder",
+   "before": "a failed upload when the sign-in had ended",
+   "after": "menu-bar reminder only when you must act (signed out, or a time-limited sign-in ends within 2 days) with one Reconnect / Fix it button",
+   "selector": "#ytBanner"
+  },
+  {
    "id": "channel_analytics",
    "before": "YouTube Studio in a browser",
-   "after": "Channel → Analytics…: 7/28/90-day totals with trend (subscribers, views, watch time, avg view, subscribers ±), per-video table with retention curves, traffic sources, countries, playlists, best posting slot, plain-language insights; cached, last updated + Refresh; CLI `khordegir youtube stats`",
+   "after": "Channel → Analytics…: 7/28/90-day totals with trend (subscribers, views, watch time, avg view, subscribers ±), per-video table with retention curves, traffic sources, countries, playlists, best posting slot, plain-language insights; cached, last updated + Refresh; CLI `khordegir youtube stats`; every section labelled with its date range, best posting slot from the same window (ranked only with enough data, else “Need more data”), “Not enough views yet to show countries”, playlist counts from the playlist's real items (“no videos yet”)",
    "selector": "[data-feature='channel.analytics'],#dlgAnalytics"
   },
   {
@@ -414,6 +444,12 @@
    "before": "git pull + npm install + restart by hand",
    "after": "Help → Update Khordegir Studio… (+ “Update available” badge, desktop App → Update…): your changes stashed and put back, fast-forward only, dependencies reinstalled only when they changed, rollback on failure, restart and the list of what changed; CLI `khordegir update [--check|--rollback]`",
    "selector": "[data-feature='help.update'],#updBadge,#dlgUpdate"
+  },
+  {
+   "id": "open_project_dates",
+   "before": "Open project: siblings in alphabetical order, Recent with “3 days ago” only",
+   "after": "File → Open project…: “Next to this one” newest first by last change (newest file in the folder) with “Dec 18, 2026 · 3 days ago”, templates (_new-video) pinned at the bottom; Recent (and File → Open recent) newest first with the date too",
+   "selector": "[data-feature='file.open']"
   }
  ]
 }

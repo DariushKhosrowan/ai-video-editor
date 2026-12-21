@@ -894,6 +894,38 @@ class Recorder:
         return None
 
 
+PROJECT_MTIME_SKIP = {"__pycache__", "node_modules", ".git", ".khordegir-cache", ".parts"}
+
+
+def project_mtime(folder: Path, limit: int = 20000) -> float:
+    """When a project last changed: the newest file mtime inside it (hidden / cache folders skipped, at most ``limit``
+    files looked at), falling back to the folder's own mtime."""
+    import os
+    best = 0.0
+    n = 0
+    try:
+        for root, dirs, files in os.walk(folder):
+            dirs[:] = [x for x in dirs if x not in PROJECT_MTIME_SKIP and not x.startswith(".")]
+            for f in files:
+                n += 1
+                if n > limit:
+                    break
+                try:
+                    best = max(best, os.stat(os.path.join(root, f)).st_mtime)
+                except OSError:
+                    pass
+            if n > limit:
+                break
+    except OSError:
+        pass
+    if not best:
+        try:
+            best = folder.stat().st_mtime
+        except OSError:
+            best = 0.0
+    return best
+
+
 class LiveApp:
     def __init__(self, project_dir: str | Path, store: Optional[PrefsStore] = None):
         self.jobs = Jobs()
@@ -1007,11 +1039,15 @@ class LiveApp:
         elif hit["kind"] == "recording":
             self.store.touch_recent("recording", Path(p), project=target)
 
-    def projects(self) -> List[Dict[str, str]]:
+    def projects(self) -> List[Dict[str, Any]]:
+        """The projects next to this one (videos/), newest first by their last change (``mtime``: the newest file in
+        the folder, else the folder itself); templates (``_new-video`` …, a leading ``_``) pinned at the bottom."""
         out = []
-        for d in sorted(self.pdir.parent.iterdir()):
+        for d in self.pdir.parent.iterdir():
             if d.is_dir() and ((d / "video.yaml").is_file() or (d / "video.yml").is_file()):
-                out.append({"name": d.name, "dir": str(d), "current": d.resolve() == self.pdir})
+                out.append({"name": d.name, "dir": str(d), "current": d.resolve() == self.pdir,
+                            "mtime": project_mtime(d), "template": d.name.startswith("_")})
+        out.sort(key=lambda p: (p["template"], -p["mtime"] if not p["template"] else 0, p["name"]))
         return out
 
     def open_project(self, name: str) -> None:

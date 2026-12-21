@@ -1,5 +1,7 @@
 # Handoff — YouTube Pro (connect, one-click publish, analytics), exports list, one-click update (branch `studio-youtube-pro`, 2026-12-21)
 
+> **Superseded in part (2026-12-21, `HANDOFF-youtube-easy-login.md`):** Personal mode is no longer recommended — it refuses Brand Account channels (`client_user_mismatch`) and cannot be switched later. The wizard now defaults to a new project → Branding → External → Publish app.
+
 Base: master 853a8f9 (playlists PR #32). Goal from the owner: "everything related to the YouTube channel automatic,
 login must be so easy, like a really advanced studio that even shows the analytics of the channel".
 

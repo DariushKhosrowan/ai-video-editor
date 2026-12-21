@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Khordegir studio</title>
 <script src="/live_ui/live-sync.js?v=20261208g"></script>
-<link rel="stylesheet" href="/live_ui/studio.css?v=20261221yt">
+<link rel="stylesheet" href="/live_ui/studio.css?v=20261221ez">
 </head>
 <body class="layout-side">
 <!-- ============================== menu bar ============================== -->
@@ -138,16 +138,20 @@
       <button data-feature="help.shortcuts" data-act="help">Keyboard shortcuts<kbd>?</kbd></button>
       <button data-feature="help.workflow" data-act="workflow">How to record a video here</button>
       <hr>
+      <button data-feature="help.welcome" data-act="welcomeDlg" title="The first-run card: connect your YouTube channel in one step">Welcome — connect your channel…</button>
       <button data-feature="help.update" data-act="updateDlg" title="Get the newest version from GitHub: your changes are kept, only what changed is reinstalled, then the app restarts">Update Khordegir Studio… <span class="upd-dot" id="updMenuDot" hidden></span></button>
     </div></div>
   <span class="grow"></span>
   <button type="button" id="updBadge" class="upd-badge" data-feature="help.update_badge" data-act="updateDlg" hidden title="A newer version is on GitHub — click to update">Update available</button>
+  <span id="ytBanner" class="yt-banner" data-feature="channel.reminder" hidden><span id="ytBannerTxt"></span> <button type="button" class="primary" id="ytBannerBtn">Reconnect</button><button type="button" class="x" id="ytBannerX" title="Hide until next start">×</button></span>
   <button type="button" id="ytChip" class="yt-chip" data-feature="channel.status" data-act="youtubeDlg" hidden title="YouTube connection"><img id="ytChipImg" alt="" hidden><span id="ytChipTxt">YouTube</span></button>
   <span id="recBadge" class="rec-badge" hidden>● REC <b id="recTime">00:00</b><i id="recFlags"></i></span>
   <span id="jumpBuf" class="jumpbuf" hidden></span>
   <span id="beatNo" class="beat">– / –</span>
   <span id="chapter" class="chap"></span>
   <span id="blankTag" class="blank-tag">STAGE BLANK</span>
+  <!-- Visuals off: a small chip in the menu bar (never over the script); the long text shows for 3 s, × hides it for the session -->
+  <span id="visualsOffNote" class="vo-chip" data-feature="view.visuals_off_chip" role="status" title="Visuals off — your voice and every slide change are recorded; Export rebuilds the scenes at full quality." hidden><span class="vo-txt" id="voTxt">Visuals off — voice + slide timings are recorded</span><button type="button" class="vo-x" id="voClose" title="Hide (until the Studio is reopened)" aria-label="Hide the Visuals off notice">×</button></span>
   <span id="conn" title="server connection">●</span>
   <span id="timer" title="Click to reset" data-feature="view.timer">00:00</span>
 </nav>
@@ -161,7 +165,6 @@
     <video id="camPreview" muted playsinline hidden></video>
     <!-- export preview of the logo watermark; also outside #stageBox, and hidden while recording, so it is never captured -->
     <img id="logoPreview" alt="" src="/live/logo" hidden></section>
-  <div id="visualsOffNote" class="vo-note">Visuals off — your voice and every slide change are recorded; Export rebuilds the scenes at full quality.</div>
   <section id="prompterArea"><div id="read" data-feature="prompter.tap"><div id="now">Loading…</div><div id="next"></div></div>
     <div id="nextThumb" hidden><div class="lbl">NEXT</div><div class="th"><iframe id="thNext" title="next" loading="lazy"></iframe></div></div></section>
 </main>
@@ -362,18 +365,48 @@
 <dialog id="dlgYouTube" class="wide youtube" data-feature="channel.connect_dialog" aria-labelledby="ytTitle"><form method="dialog">
   <h2 id="ytTitle">YouTube</h2>
   <div class="yt-card" id="ytCard"><img id="ytAvatar" alt="" hidden><div><b id="ytName">…</b><small id="ytState"></small><p class="hint" id="ytMsg"></p></div>
-    <span class="grow"></span><button type="button" class="primary" id="ytConnect">Connect YouTube</button><button type="button" class="btn" id="ytLogout" hidden>Disconnect</button></div>
-  <p class="hint" id="ytWaiting" hidden>Google's sign-in page is open in your browser — pick the channel's account and press Allow. <a href="#" id="ytOpenAgain">Open it again</a> · <a href="#" id="ytCancel">Cancel</a></p>
+    <span class="grow"></span><button type="button" class="primary" id="ytConnect">Connect YouTube</button><button type="button" class="btn" id="ytOther" hidden title="Google shows its account and channel list again (Brand Accounts too)">Use a different channel</button><button type="button" class="btn" id="ytLogout" hidden>Disconnect</button></div>
+  <div class="yt-pick" id="ytPick" data-feature="channel.pick" hidden></div>
+  <div class="yt-problem" id="ytProblem" data-feature="channel.fix" hidden></div>
+  <div class="hint yt-wait" id="ytWaiting" hidden>Your browser has Google's page open — pick your channel and press Allow. <a href="#" id="ytOpenAgain">Open it again</a> · <a href="#" id="ytCancel">Cancel</a>
+    <details class="yt-errhelp" id="ytErrHelp"><summary>Google showed an error page instead?</summary><div class="yt-errbtns"></div></details></div>
   <section id="ytSetup" data-feature="channel.setup_wizard">
-    <h3>One-time setup (about 3 minutes)</h3>
-    <p class="hint">Google lets an app upload to a channel only through a small “OAuth client” that the channel owner creates once. Follow the steps; every link opens the right page.</p>
+    <h3>First time: set up your app with Google (about 5 minutes, once)</h3>
+    <p class="hint">Google lets an app upload to a channel only through a small app the channel owner makes once. Follow the steps — every link opens the right page, and the Studio picks up the downloaded file by itself.</p>
+    <p class="hint yt-needs" id="ytNeeds"></p>
+    <p class="yt-privacy" data-feature="channel.privacy_policy"><button type="button" class="btn" id="ytPrivacy" title="A short privacy policy for your own app, ready to paste into a Google Doc">Copy privacy policy text</button> <a href="https://docs.new" target="_blank" rel="noopener">Open a new Google Doc ↗</a> <small class="hint" id="ytDocSteps"></small></p>
     <ol id="ytSteps" class="yt-steps"></ol>
+    <p class="hint" id="ytWatchMsg" hidden></p>
     <details id="ytAlt"><summary></summary><ol></ol><p class="hint"></p></details>
     <div class="yt-drop" id="ytDrop" tabindex="0">Drop <b>client_secret_….json</b> here · <label class="btn">Choose file…<input type="file" id="ytFile" accept=".json,application/json" hidden></label> · <button type="button" class="btn" id="ytFind">Find it in Downloads</button></div>
     <ul id="ytFound" class="yt-found"></ul>
     <p id="ytCheck" class="hint"></p>
   </section>
+  <details id="ytImport" class="yt-import" data-feature="channel.import_setup"><summary>Import setup (paste the ID and secret, or choose the file)</summary>
+    <p class="hint">From Google Cloud → Google Auth Platform → Clients → your Desktop app. Or choose the downloaded file with <i>Choose file…</i>.</p>
+    <label>ID <input id="ytImpId" placeholder="…apps.googleusercontent.com" autocomplete="off" spellcheck="false"></label>
+    <label>Secret <input id="ytImpSecret" type="password" autocomplete="off" spellcheck="false"></label>
+    <button type="button" class="primary" id="ytImpGo">Import</button> <label class="btn">Choose file…<input type="file" id="ytImpFile" accept=".json,application/json" hidden></label>
+    <p class="hint" id="ytImpMsg"></p></details>
   <menu><button class="primary">Close</button></menu></form></dialog>
+<dialog id="dlgWelcome" class="youtube welcome" data-feature="channel.welcome" aria-labelledby="wcTitle"><form method="dialog">
+  <h2 id="wcTitle">Welcome to Khordegir Studio</h2>
+  <ol class="wc-steps"><li id="wcS1" class="on"><b>1</b> Connect your YouTube channel</li><li id="wcS2"><b>2</b> Ready to publish</li></ol>
+  <section id="wcStep1">
+    <p>Connect your channel once. Then the Studio can publish your videos with every detail filled in, add captions, and show how they are doing.</p>
+    <p><button type="button" class="primary big" id="wcConnect">Connect YouTube</button></p>
+    <div class="hint yt-wait" id="wcWait" hidden>Your browser has Google's page open — pick your channel and press Allow. <a href="#" id="wcOpenAgain">Open it again</a>
+      <details class="yt-errhelp" id="wcErrHelp"><summary>Google showed an error page instead?</summary><div class="yt-errbtns"></div></details></div>
+    <div class="yt-problem" id="wcProblem" hidden></div>
+    <p class="hint" id="wcNoSetup" hidden>First time on this computer, Google needs a one-time setup (about 5 minutes, guided). <button type="button" class="btn" id="wcSetup">Start the setup</button> <button type="button" class="btn" id="wcImport">I have a setup file</button></p>
+  </section>
+  <section id="wcStep2" hidden>
+    <div class="yt-card"><img id="wcAvatar" alt="" hidden><div><b id="wcName"></b><small data-state="connected"> · Connected</small><p class="hint">You stay connected — nothing to do next time.</p></div></div>
+    <p class="hint" id="wcPickHint" hidden>Your sign-in reaches several channels. Pick the one to publish to:</p>
+    <div class="yt-pick" id="wcPick" hidden></div>
+    <p><button type="button" class="primary big" id="wcDone">Start creating</button> <button type="button" class="btn" id="wcOther">Use a different channel</button></p>
+  </section>
+  <menu><button type="button" class="btn" id="wcLater">Later</button></menu></form></dialog>
 <dialog id="dlgAnalytics" class="wide analytics" data-feature="channel.analytics_dialog" aria-labelledby="anTitle"><form method="dialog">
   <header class="an-head"><h2 id="anTitle">Channel analytics</h2><span class="grow"></span>
     <select id="anDays" aria-label="Period"><option value="7">Last 7 days</option><option value="28" selected>Last 28 days</option><option value="90">Last 90 days</option></select>
@@ -550,7 +583,7 @@
   <div id="tlLoading" class="tl-loading" hidden>Reading the waveform…</div>
 </dialog>
 <script src="/live_ui/job-panel.js?v=20261220a"></script>
-<script src="/live_ui/studio.js?v=20261221yt"></script>
+<script src="/live_ui/studio.js?v=20261221ez"></script>
 <script src="/live_ui/timeline.js?v=20261216a"></script>
 <script src="/live_ui/dictionary.js?v=20261219c"></script>
 <script src="/live_ui/setup-status.js?v=20261219a"></script>

@@ -8,7 +8,10 @@ YouTube Analytics API v2 (``reports.query``, scope yt-analytics.readonly) + Data
 * audience retention per video (``elapsedVideoTimeRatio`` × ``audienceWatchRatio`` / ``relativeRetentionPerformance``);
 * traffic sources (``insightTrafficSourceType``), top countries;
 * per playlist: the playlist's episodes summed (playlists/*.yaml video ids);
-* best posting slot / weekday: average views per video by the weekday + UTC hour it went public.
+* best posting slot / weekday: average views per video **in the same window as the totals** (never lifetime views) by
+  the weekday + UTC hour it went public — ranked only once a slot has ≥ 2 videos and ≥ 2 slots qualify, otherwise
+  "need more data";
+* every section carries its date range (``range.label``; retention: its own 365-day range).
 
 Not available: **impressions and impressions click-through rate** are not exposed by the Analytics API (its metrics
 list has only card/annotation impressions — https://developers.google.com/youtube/analytics/metrics , checked
@@ -37,6 +40,10 @@ TRAFFIC_NAMES = {
     "RELATED_VIDEO": "Related videos", "SOUND_PAGE": "Sound pages", "LIVE_REDIRECT": "Live redirects", "CAMPAIGN_CARD": "Campaign cards",
     "VIDEO_REMIXES": "Remixes", "YT_PLAYLIST_PAGE": "Playlist pages", "PRODUCT_PAGE": "Product pages", "ADVERTISING": "YouTube ads",
 }
+MIN_PER_SLOT = 2       # a posting slot is ranked only with at least this many videos …
+MIN_SLOTS = 2          # … and the ranking is shown only when at least this many slots qualify
+COUNTRIES_EMPTY = "Not enough views yet to show countries"
+TRAFFIC_EMPTY = "Not enough views yet to show where they come from"
 DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 
 
@@ -165,8 +172,21 @@ def biggest_drop(curve: List[Dict[str, Any]], duration: float) -> Optional[Dict[
     return best if best and best["drop"] > 0.02 else None
 
 
-def best_slot(videos: List[Dict[str, Any]], per_video: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
-    """Average views per video (this period) by the weekday and UTC hour each video went public."""
+def range_label(start: str, end: str) -> str:
+    """'Nov 23 – Dec 20, 2026' (years shown on both ends when they differ)."""
+    a, b = dt.date.fromisoformat(start), dt.date.fromisoformat(end)
+    if a.year == b.year:
+        return f"{a:%b} {a.day} – {b:%b} {b.day}, {b.year}"
+    return f"{a:%b} {a.day}, {a.year} – {b:%b} {b.day}, {b.year}"
+
+
+def best_slot(videos: List[Dict[str, Any]], per_video: Dict[str, Dict[str, Any]],
+              window: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """Average views per video **in the report's window** by the weekday and UTC hour each video went public.
+
+    Views come only from ``per_video`` (the Analytics rows of the same window as the totals); a public video without a
+    row there had 0 views in the window — its lifetime count is never used. Slots / weekdays with fewer than
+    MIN_PER_SLOT videos are not ranked, and nothing is ranked until MIN_SLOTS of them qualify (``enough_data``)."""
     from . import channel as chn
     groups: Dict[str, List[float]] = {}
     wd: Dict[str, List[float]] = {}
@@ -178,30 +198,62 @@ def best_slot(videos: List[Dict[str, Any]], per_video: Dict[str, Dict[str, Any]]
             t = chn.parse_when(when)
         except (ValueError, TypeError):
             continue
-        views = float((per_video.get(v["id"]) or {}).get("views", v.get("views", 0)) or 0)
+        views = float((per_video.get(v["id"]) or {}).get("views") or 0)
         groups.setdefault(f"{DAYS[t.weekday()][:3]} {t.hour:02d}:00 UTC", []).append(views)
         wd.setdefault(DAYS[t.weekday()], []).append(views)
-    rows = sorted(({"slot": k, "videos": len(x), "avg_views": round(sum(x) / len(x), 1)} for k, x in groups.items()),
-                  key=lambda r: -r["avg_views"])
-    days = sorted(({"weekday": k, "videos": len(x), "avg_views": round(sum(x) / len(x), 1)} for k, x in wd.items()),
-                  key=lambda r: -r["avg_views"])
-    enough = sum(1 for r in rows if r["videos"] >= 2) >= 2
-    return {"slots": rows, "weekdays": days, "enough_data": enough}
+    rows = sorted(({"slot": k, "videos": len(x), "avg_views": round(sum(x) / len(x), 1)} for k, x in groups.items()
+                   if len(x) >= MIN_PER_SLOT), key=lambda r: -r["avg_views"])
+    days = sorted(({"weekday": k, "videos": len(x), "avg_views": round(sum(x) / len(x), 1)} for k, x in wd.items()
+                   if len(x) >= MIN_PER_SLOT), key=lambda r: -r["avg_views"])
+    enough = len(rows) >= MIN_SLOTS
+    w = window or {}
+    return {"slots": rows if enough else [], "weekdays": days if len(days) >= MIN_SLOTS else [], "enough_data": enough,
+            "qualifying_slots": len(rows), "published_videos": sum(len(x) for x in groups.values()),
+            "rule": f"a slot needs {MIN_PER_SLOT}+ videos, and {MIN_SLOTS}+ such slots",
+            "metric": (f"average views per video in the last {w['days']} days" if w.get("days") else "average views per video"),
+            "range": w}
 
 
-def playlist_perf(root: Optional[Path], per_video: Dict[str, Dict[str, Any]]) -> List[Dict[str, Any]]:
+def playlist_perf(root: Optional[Path], per_video: Dict[str, Dict[str, Any]],
+                  channel_videos: Optional[List[Dict[str, Any]]] = None) -> List[Dict[str, Any]]:
+    """Each local playlist with what is REALLY in it on YouTube: its ``youtube_playlist_id`` (or, when the file has
+    none yet, the channel's playlist with the same title) → playlistItems; plus episodes recorded locally with a
+    video id. ``videos`` = items, ``episodes_published`` = the public ones, ``empty`` when there are none (the Studio
+    says "no videos yet"); views / watch hours are the report window's."""
     from . import playlists as pls
     if root is None:
         return []
+    privacy = {v["id"]: v.get("privacy", "") for v in channel_videos or []}
+    try:
+        remote = yt.channel_playlists()
+    except yt.YouTubeError:
+        remote = None
     out = []
     for pl in pls.list_all(root):
-        ids = [e.get("video_id") for e in pl.get("episodes") or [] if e.get("video_id")]
-        rows = [per_video[i] for i in ids if i in per_video]
-        v = sum(r["views"] for r in rows)
-        wh = sum(r["watch_hours"] for r in rows)
-        out.append({"slug": pl["slug"], "title": pl["title"], "episodes_published": len(ids), "views": v,
-                    "watch_hours": round(wh, 1), "youtube_playlist_id": pl.get("youtube_playlist_id", "")})
-    return sorted(out, key=lambda r: -r["views"])
+        pid, matched = pl.get("youtube_playlist_id") or "", "id" if pl.get("youtube_playlist_id") else ""
+        if not pid and remote:
+            hit = next((r for r in remote if yt._same_title(r["title"], pl["title"])), None)
+            if hit:
+                pid, matched = hit["id"], "title"
+        items: Dict[str, str] = {}
+        checked = False
+        if pid:
+            try:
+                for it in yt.playlist_items(pid):
+                    items[it["video_id"]] = it["privacy"] or privacy.get(it["video_id"], "")
+                checked = True
+            except yt.YouTubeError:
+                pass
+        for e in pl.get("episodes") or []:
+            if e.get("video_id") and e["video_id"] not in items:
+                items[e["video_id"]] = privacy.get(e["video_id"]) or ("public" if e.get("status") == "published" else "")
+        rows = [per_video[i] for i in items if i in per_video]
+        out.append({"slug": pl["slug"], "title": pl["title"], "videos": len(items),
+                    "episodes_published": sum(1 for p in items.values() if p == "public"),
+                    "empty": not items, "views": sum(r["views"] for r in rows),
+                    "watch_hours": round(sum(r["watch_hours"] for r in rows), 1), "youtube_playlist_id": pid,
+                    "matched_by": matched, "checked_on_youtube": checked})
+    return sorted(out, key=lambda r: (-r["views"], -r["videos"]))
 
 
 def insights(rep: Dict[str, Any]) -> List[str]:
@@ -232,9 +284,10 @@ def insights(rep: Dict[str, Any]) -> List[str]:
     bs = rep.get("best_slot") or {}
     if bs.get("enough_data") and bs.get("slots"):
         b = bs["slots"][0]
-        out.append(f"Best posting slot so far: {b['slot']} ({b['avg_views']:.0f} views per video, {b['videos']} videos).")
-    elif bs.get("weekdays"):
-        out.append("Not enough published videos yet to tell which posting slot works best (needs 2+ videos in 2+ slots).")
+        out.append(f"Best posting slot so far: {b['slot']} ({b['avg_views']:.0f} views per video in the last {d} days, "
+                   f"{b['videos']} videos).")
+    elif bs.get("published_videos"):
+        out.append(f"Not enough published videos yet to tell which posting slot works best ({bs.get('rule')}).")
     return out
 
 
@@ -286,10 +339,11 @@ def _fetch(days: int, root: Optional[Path], today: Optional[dt.date], retention_
                           "subs_gained": float(r.get("subscribersGained") or 0),
                           "duration": _iso_dur((info.get(vid) or {}).get("duration", "")),
                           "published_at": (info.get(vid) or {}).get("publish_at") or (info.get(vid) or {}).get("published_at", "")}
+    window = {"days": days, "start": s, "end": e, "label": range_label(s, e)}
     tv = sum(float(r.get("views") or 0) for r in traffic) or 1.0
     cv = sum(float(r.get("views") or 0) for r in countries) or 1.0
     rep: Dict[str, Any] = {
-        "days": days, "start": s, "end": e,
+        "days": days, "start": s, "end": e, "range": window,
         "subscribers": (yt.whoami(refresh=True) or {}).get("subscribers", ""),
         "totals": totals,
         "videos": list(per_video.values()),
@@ -297,9 +351,12 @@ def _fetch(days: int, root: Optional[Path], today: Optional[dt.date], retention_
                      "views": float(r.get("views") or 0), "share": round(float(r.get("views") or 0) / tv * 100, 1)} for r in traffic],
         "countries": [{"country": r["country"], "views": float(r.get("views") or 0), "share": round(float(r.get("views") or 0) / cv * 100, 1)}
                       for r in countries],
-        "playlists": playlist_perf(root, per_video),
-        "best_slot": best_slot(chv, per_video),
+        "playlists": playlist_perf(root, per_video, chv),
+        "best_slot": best_slot(chv, per_video, window),
         "not_available": ["impressions", "impressions click-through rate"],
+        # the API leaves rows out below YouTube's privacy thresholds — say so instead of drawing an empty chart
+        "countries_note": "" if countries else COUNTRIES_EMPTY,
+        "traffic_note": "" if traffic else TRAFFIC_EMPTY,
         "scheduled": [{"id": v["id"], "title": v["title"], "publish_at": v["publish_at"]} for v in chv
                       if v.get("privacy") == "private" and v.get("publish_at")],
     }
@@ -310,6 +367,7 @@ def _fetch(days: int, root: Optional[Path], today: Optional[dt.date], retention_
         except yt.YouTubeError:
             continue
         v["retention"] = r["curve"]
+        v["retention_range"] = r.get("range")
         if r.get("drop") and r["drop"].get("at_sec") is not None:
             drops.append({"id": v["id"], "title": v["title"], **r["drop"]})
     rep["retention_drops"] = sorted(drops, key=lambda d: -d["drop"])[:2]
@@ -334,18 +392,25 @@ def retention(video_id: str, refresh: bool = False, duration: float = 0.0, title
                  "elapsedVideoTimeRatio", filters=f"video=={video_id}")
     curve = [{"elapsedVideoTimeRatio": float(r["elapsedVideoTimeRatio"]), "audienceWatchRatio": float(r["audienceWatchRatio"]),
               "relativeRetentionPerformance": float(r.get("relativeRetentionPerformance") or 0)} for r in rows]
-    out = {"video_id": video_id, "title": title, "duration": duration, "curve": curve, "drop": biggest_drop(curve, duration)}
+    rs, re_ = (end - dt.timedelta(days=365)).isoformat(), end.isoformat()
+    out = {"video_id": video_id, "title": title, "duration": duration, "curve": curve, "drop": biggest_drop(curve, duration),
+           "range": {"days": 365, "start": rs, "end": re_, "label": range_label(rs, re_)}}
     _cache_put(key, out)
     return dict(out, cached=False, updated_at=time.time())
 
 
 def format_retention(r: Dict[str, Any]) -> str:
-    L = [f"Audience retention — {r['title']}"]
+    L = [f"Audience retention — {r['title']}" + (f" · {r['range']['label']}" if r.get("range") else "")]
     for p in r["curve"][::10]:
         L.append(f"  {_mmss(p['elapsedVideoTimeRatio'] * r['duration']):>6}  {'█' * int(p['audienceWatchRatio'] * 40):<40} {p['audienceWatchRatio'] * 100:5.1f}%")
     if r.get("drop"):
         L.append(f"Biggest drop at {_mmss(r['drop']['at_sec'] or 0)} (−{r['drop']['drop'] * 100:.0f}%)")
     return "\n".join(L)
+
+
+def _rl(rep: Dict[str, Any]) -> str:
+    r = rep.get("range") or {}
+    return r.get("label") or (range_label(rep["start"], rep["end"]) if rep.get("start") else f"last {rep.get('days')} days")
 
 
 def format_text(rep: Dict[str, Any]) -> str:
@@ -359,15 +424,21 @@ def format_text(rep: Dict[str, Any]) -> str:
          + (" (cached)" if rep.get("cached") else "") + (f"\n⚠ {rep['error']}" if rep.get("error") else ""),
          f"  subscribers {rep.get('subscribers') or '?'} · views {t['views']:,.0f}{arrow(tr['views'])} · watch time {t['watch_hours']:,.1f} h"
          f"{arrow(tr['watch_hours'])} · avg view {_mmss(t['avg_view_duration'])}{arrow(tr['avg_view_duration'])} · subs +{t['subs_gained']:.0f}/−{t['subs_lost']:.0f}",
-         "", "Videos (views · watch h · avg view · avg %):"]
+         "", f"Videos · {_rl(rep)} (views · watch h · avg view · avg %):"]
     for v in rep["videos"][:15]:
         L.append(f"  {v['views']:>7,.0f} · {v['watch_hours']:>6.1f} · {_mmss(v['avg_view_duration']):>6} · {v['avg_view_pct']:4.0f}%  {v['title'][:60]}")
-    if rep["traffic"]:
-        L += ["", "Traffic sources: " + " · ".join(f"{s['name']} {s['share']:.0f}%" for s in rep["traffic"][:6])]
-    if rep["countries"]:
-        L.append("Top countries: " + " · ".join(f"{c['country']} {c['share']:.0f}%" for c in rep["countries"][:6]))
+    L += ["", f"Traffic sources · {_rl(rep)}: " + (" · ".join(f"{s['name']} {s['share']:.0f}%" for s in rep["traffic"][:6])
+                                                   or rep.get("traffic_note") or TRAFFIC_EMPTY)]
+    L.append(f"Top countries · {_rl(rep)}: " + (" · ".join(f"{c['country']} {c['share']:.0f}%" for c in rep["countries"][:6])
+                                               or rep.get("countries_note") or COUNTRIES_EMPTY))
     if rep.get("playlists"):
-        L.append("Playlists: " + " · ".join(f"{p['title'][:40]} {p['views']:,.0f} views" for p in rep["playlists"]))
-    L += ["", "Insights:"] + [f"  • {x}" for x in rep.get("insights") or []]
+        L.append(f"Playlists · {_rl(rep)}: " + " · ".join(
+            f"{p['title'][:40]} " + ("no videos yet" if p.get("empty") else f"{p['views']:,.0f} views, {p['episodes_published']} published")
+            for p in rep["playlists"]))
+    bs = rep.get("best_slot") or {}
+    L.append(f"Best posting slot · {_rl(rep)} ({bs.get('metric', 'average views per video')}): "
+             + (" · ".join(f"{x['slot']} {x['avg_views']:,.0f} ({x['videos']})" for x in bs.get("slots", [])[:4])
+                if bs.get("enough_data") else f"need more data — {bs.get('rule', '')}"))
+    L += ["", f"Insights · {_rl(rep)}:"] + [f"  • {x}" for x in rep.get("insights") or []]
     L.append("(Impressions and click-through rate are not available through the API — see YouTube Studio.)")
     return "\n".join(L)

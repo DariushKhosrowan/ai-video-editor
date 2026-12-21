@@ -89,3 +89,22 @@ big **Record** and **Next**) and every other feature in the menu bar (File · Cr
 | **Channel analytics**: 7/28/90-day totals with trend, per-video table + retention curves, traffic sources, countries, playlists, best posting slot, plain-language insights; cached with "last updated" + Refresh (impressions / CTR are not in the API) | Channel → Analytics…; CLI `khordegir youtube stats` — §7 |
 | **Exports of this video**: every finished MP4 with date, length, resolution, size and settings; deleted files drop out; Publish this… | Channel → Exports of this video…; 🎞 in Playlists…; CLI `khordegir youtube exports` — §8 |
 | **Update Khordegir Studio**: badge when GitHub is ahead; stash → fetch → fast-forward → reinstall only what changed → rollback on failure → restart → what changed | Help → Update Khordegir Studio…; desktop App → Update…; CLI `khordegir update [--check / --rollback]` — `docs/self-update.md` |
+
+## YouTube easy login (2026-12-21)
+
+| Feature | Where |
+|---|---|
+| **One-button Connect**: with the app's sign-in setup present — `config/google_oauth_client.json` (git-ignored, shipped in the desktop app), `KHORDEGIR_GOOGLE_CLIENT` / `_CLIENT_ID` + `_CLIENT_SECRET`, or one imported once — the Google Cloud wizard is skipped: the system browser opens → Allow → done; several channels → visual picker; *Use a different channel* reopens Google's account / Brand Account chooser | Channel → Connect YouTube…; CLI `khordegir youtube connect [--other-account] [--channel ID]` — `docs/youtube-publish.md` §1.1 |
+| **First-run welcome card**: 1 Connect your YouTube channel → 2 the channel's name + avatar; *Later* = 3 days | at start while not connected; Help → Welcome — connect your channel… |
+| **Import setup**: paste ID + secret or choose the file, checked with Google | Channel → Connect YouTube… → Import setup; CLI `khordegir youtube import-client <file\|--id --secret>` |
+| **Smarter fallback wizard**: a new project → Branding (told upfront that *Publish app* needs app name, support email, homepage = your channel URL, privacy policy link; *Copy privacy policy text* + Google Doc steps) → External + *Publish app* (Brand Account channels work, no 7-day sign-out), *“Google hasn't verified this app” → Advanced → Continue* explained, links set to the project, Downloads watched and the file taken the moment it lands, one link turns on both YouTube APIs; Personal mode only as the alternative | Channel → Connect YouTube… (no setup yet) — §1.2 |
+| **One line + one Fix it** for every connect problem: API switched off (that exact API's page), `client_user_mismatch` (Audience → External → Publish app → Reconnect with the chooser), no channel on the account (Google's chooser again), `access_denied`, `redirect_uri_mismatch`, deleted client, Testing-mode end; *Google showed an error page instead?* for errors Google keeps on its own page | Connect dialog, welcome card, reminder; CLI `khordegir youtube fix <code>` — §1.3 |
+| **Stay connected**: silent refresh with one quiet retry (network / 5xx never count as a sign-out); a reminder pill only when you must act (signed out, no channel, or a time-limited sign-in ends within 2 days); one Reconnect that keeps the picked channel | menu bar — §1.4 |
+| **Analytics fixes**: one window for every number (best posting slot uses the window's views, never lifetime), ranked only once 2+ slots have 2+ videos (else a muted "Need more data"); "Not enough views yet to show countries"; playlist counts from the playlist's real items on YouTube (matched by title while the yaml has no id), "no videos yet" when empty; the date range on every section header | Channel → Analytics…; `khordegir youtube stats` — `docs/youtube-publish.md` §7 |
+
+## Studio fixes (2026-12-21)
+
+| Feature | Where |
+|---|---|
+| **Open project with dates**: "Next to this one" newest first by last change (newest file in the folder, else the folder) as "Dec 18, 2026 · 3 days ago", templates like `_new-video` pinned at the bottom; Recent newest first with the actual date too | File → Open project… / Open recent… |
+| **Visuals off notice no longer covers the script**: a small chip in the menu bar (full text ~3 s, then "Visuals off"), × hides it for the session; never over the prompter, never in the way of reading or scrolling; the phone prompter shows no such notice | View → Visuals off |

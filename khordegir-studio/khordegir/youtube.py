@@ -11,7 +11,11 @@ Where the fields come from (first hit wins): the ``youtube:`` block of video.yam
 ``Key: value`` lines) → channel.yaml defaults. Music credits come from ``<video>.music-credits.txt``, image credits from
 ``img/LICENSES.md``. Setup, Google's policy and quota: docs/youtube-publish.md.
 
-Secrets never touch the repo: the OAuth client and token live in ``~/.khordegir/`` (``KHORDEGIR_CONFIG_DIR``).
+Secrets never touch the repo: the token lives in ``~/.khordegir/`` (``KHORDEGIR_CONFIG_DIR``). The app's Google sign-in
+setup (its OAuth client) comes from, first hit wins: ``KHORDEGIR_GOOGLE_CLIENT`` / ``KHORDEGIR_GOOGLE_CLIENT_ID`` +
+``_SECRET`` → one imported in the Studio (``~/.khordegir/youtube-client-secret.json``) → the app-level file
+``khordegir-studio/config/google_oauth_client.json`` (git-ignored, shipped inside the desktop app). With any of them,
+Connect is one button: the system browser opens, the owner presses Allow, done (see :func:`client_info`).
 No Google client library is needed — plain HTTPS (urllib); tests replace :func:`http`.
 """
 from __future__ import annotations
@@ -53,7 +57,17 @@ CHUNK = 8 * 1024 * 1024  # multiple of 256 KiB, as the resumable protocol wants
 
 
 class YouTubeError(RuntimeError):
-    pass
+    """``code`` names the problem for :mod:`youtube_fix` (``api_disabled``, ``access_denied`` …); ``info`` its details."""
+
+    def __init__(self, msg: str = "", code: str = "", **info: Any) -> None:
+        super().__init__(msg)
+        self.code = code
+        self.info = info
+
+
+class ApiDisabled(YouTubeError):
+    """Google answered "API not enabled in project N" (SERVICE_DISABLED / accessNotConfigured): ``info`` holds
+    ``api`` (e.g. youtube.googleapis.com), ``project`` and ``fix_url`` — the exact page with the Enable button."""
 
 
 # ------------------------------------------------------------------ files outside the repo
@@ -68,6 +82,95 @@ def secret_file() -> Path:
 
 def token_file() -> Path:
     return config_dir() / "youtube-token.json"
+
+
+# ------------------------------------------------------------------ where the app's Google sign-in setup comes from
+APP_CLIENT_NAME = "google_oauth_client.json"
+ENV_CLIENT = "KHORDEGIR_GOOGLE_CLIENT"              # a path to the JSON, or the JSON text itself
+ENV_CLIENT_ID = "KHORDEGIR_GOOGLE_CLIENT_ID"        # … or the two values
+ENV_CLIENT_SECRET = "KHORDEGIR_GOOGLE_CLIENT_SECRET"
+ENV_APP_CONFIG = "KHORDEGIR_APP_CONFIG_DIR"         # moves the app-level config folder (tests, packagers)
+SOURCE_LABELS = {"env": "set by the environment", "imported": "imported on this computer", "bundled": "built into the app"}
+
+
+def app_config_dirs() -> List[Path]:
+    """Folders searched for the app-level ``google_oauth_client.json``: ``khordegir-studio/config/`` (also inside the
+    packaged desktop app, which ships the whole khordegir-studio folder), then the repo's ``config/``."""
+    env = os.environ.get(ENV_APP_CONFIG)
+    if env:
+        return [Path(env).expanduser()]
+    studio = Path(__file__).resolve().parent.parent
+    return [studio / "config", studio.parent / "config"]
+
+
+def bundled_client_file() -> Optional[Path]:
+    for d in app_config_dirs():
+        f = d / APP_CLIENT_NAME
+        if f.is_file():
+            return f
+    return None
+
+
+def normalize_client(d: Any) -> Dict[str, Any]:
+    """Google's downloaded JSON (``{"installed": {…}}``) or the bare ``{"client_id", "client_secret"}`` pair →
+    Google's Desktop-app shape with its endpoints filled in."""
+    if not isinstance(d, dict):
+        raise YouTubeError("not a Google sign-in setup file", code="bad_client")
+    if "installed" in d or "web" in d or d.get("type") == "service_account":
+        return d
+    cid = str(d.get("client_id") or d.get("clientId") or "").strip()
+    sec = str(d.get("client_secret") or d.get("clientSecret") or "").strip()
+    out = {"client_id": cid, "client_secret": sec, "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+           "token_uri": TOKEN_URI, "redirect_uris": ["http://localhost"]}
+    if d.get("project_id"):
+        out["project_id"] = d["project_id"]
+    return {"installed": out}
+
+
+def _env_client() -> Optional[Dict[str, Any]]:
+    cid = os.environ.get(ENV_CLIENT_ID, "").strip()
+    if cid:
+        return normalize_client({"client_id": cid, "client_secret": os.environ.get(ENV_CLIENT_SECRET, "")})
+    raw = os.environ.get(ENV_CLIENT, "").strip()
+    if not raw:
+        return None
+    text = raw if raw.startswith("{") else Path(raw).expanduser().read_text(encoding="utf-8")
+    return normalize_client(json.loads(text))
+
+
+def client_info() -> Dict[str, Any]:
+    """The sign-in setup the app uses now: ``source`` env | imported | bundled | "" (none), ``where`` (file or
+    variable), ``client`` (Google's inner dict), ``project_id``; ``problems`` lists sources that were present but
+    unusable (they are skipped, never fatal)."""
+    from . import youtube_setup as ys
+    problems: List[str] = []
+    cands: List[Tuple[str, str, Callable[[], Optional[Dict[str, Any]]]]] = [
+        ("env", ENV_CLIENT_ID if os.environ.get(ENV_CLIENT_ID) else ENV_CLIENT, _env_client),
+        ("imported", str(secret_file()), lambda: json.loads(secret_file().read_text(encoding="utf-8")) if secret_file().is_file() else None),
+    ]
+    bf = bundled_client_file()
+    if bf:
+        cands.append(("bundled", str(bf), lambda: normalize_client(json.loads(bf.read_text(encoding="utf-8")))))
+    for src, where, load in cands:
+        try:
+            d = load()
+        except (OSError, ValueError, YouTubeError) as e:
+            problems.append(f"{where}: {e}")
+            continue
+        if d is None:
+            continue
+        chk = ys.check_client(json.dumps(d))
+        c = d.get("installed") or d.get("web") or {}
+        hard = [e for e in chk["errors"] if "does not look like" not in e]   # an odd-looking id is Google's call to make
+        if hard or not c.get("client_id"):
+            problems.append(f"{where}: " + "; ".join(hard or chk["errors"]))
+            continue
+        return {"source": src, "where": where, "client": c, "project_id": c.get("project_id", ""), "problems": problems}
+    return {"source": "", "where": "", "client": {}, "project_id": "", "problems": problems}
+
+
+def has_client() -> bool:
+    return bool(client_info()["source"])
 
 
 def _write_private(path: Path, obj: Any) -> None:
@@ -102,8 +205,45 @@ def _jcall(method: str, url: str, token: str, body: Any = None, ctype: str = "ap
         h["Content-Type"] = ctype
     st, _, b = http(method, url, h, data)
     if st >= 300:
+        dis = api_disabled_info(b)
+        if dis:
+            raise ApiDisabled(f"{dis['name']} is switched off in your Google Cloud project — turn it on once "
+                              f"({dis['fix_url']}), then try again", code="api_disabled", **dis)
         raise YouTubeError(f"{method} {url.split('?')[0]} → HTTP {st}: {_err(b)}")
     return json.loads(b or b"{}")
+
+
+API_NAMES = {"youtube.googleapis.com": "The YouTube Data API", "youtubeanalytics.googleapis.com": "The YouTube Analytics API"}
+
+
+def api_disabled_info(b: bytes) -> Optional[Dict[str, str]]:
+    """Google's "API has not been used in project N before or it is disabled" answer → which API, which project and
+    the exact page that turns it on. Both shapes: ``errors[].reason == accessNotConfigured`` (+ the link in the
+    message) and ``details[]`` ErrorInfo ``SERVICE_DISABLED`` with ``metadata.activationUrl``."""
+    try:
+        e = json.loads(b or b"{}").get("error")
+    except (ValueError, AttributeError):
+        return None
+    if not isinstance(e, dict):
+        return None
+    reasons = {str(x.get("reason", "")) for x in e.get("errors") or [] if isinstance(x, dict)}
+    meta: Dict[str, Any] = {}
+    for d in e.get("details") or []:
+        if isinstance(d, dict) and d.get("reason") == "SERVICE_DISABLED":
+            meta = d.get("metadata") or {}
+            reasons.add("SERVICE_DISABLED")
+    msg = str(e.get("message") or "")
+    if not (reasons & {"accessNotConfigured", "SERVICE_DISABLED"} or "has not been used in project" in msg):
+        return None
+    m = re.search(r"https://console\.(?:developers|cloud)\.google\.com/apis/api/([\w.-]+)/overview\?project=(\w[\w-]*)", msg)
+    api = str(meta.get("service") or (m.group(1) if m else "") or "youtube.googleapis.com")
+    proj = str(meta.get("consumer", "")).replace("projects/", "") or (m.group(2) if m else "")
+    if not proj:
+        pm = re.search(r"in project (\w[\w-]*)", msg)
+        proj = pm.group(1) if pm else ""
+    url = str(meta.get("activationUrl") or (m.group(0) if m else "")) or \
+        f"https://console.cloud.google.com/apis/library/{api}" + (f"?project={proj}" if proj else "")
+    return {"api": api, "project": proj, "fix_url": url, "name": API_NAMES.get(api, api)}
 
 
 def _err(b: bytes) -> str:
@@ -122,7 +262,7 @@ class ReconnectNeeded(YouTubeError):
     """The stored sign-in no longer works (revoked, expired, Testing-mode 7-day limit): the user must press Connect again."""
 
     def __init__(self, msg: str, reason: str = "revoked") -> None:
-        super().__init__(msg)
+        super().__init__(msg, code=reason)
         self.reason = reason
 
 
@@ -139,20 +279,31 @@ TESTING_MODE_HELP = (
 
 
 def _client(path: Optional[str | Path] = None) -> Dict[str, Any]:
-    p = Path(path).expanduser() if path else secret_file()
+    if not path:
+        info = client_info()
+        if not info["source"]:
+            raise YouTubeError("YouTube is not set up yet (no Google sign-in setup: add config/google_oauth_client.json, "
+                               f"import one, or follow the guided setup) — {SETUP_HINT}", code="not_set_up")
+        return info["client"]
+    p = Path(path).expanduser()
     if not p.is_file():
-        raise YouTubeError(f"YouTube is not set up yet (no OAuth client file at {p}) — {SETUP_HINT}")
-    d = json.loads(p.read_text(encoding="utf-8"))
+        raise YouTubeError(f"no such file: {p}", code="not_set_up")
+    d = normalize_client(json.loads(p.read_text(encoding="utf-8")))
     c = d.get("installed") or d.get("web") or d
     if not c.get("client_id"):
-        raise YouTubeError(f"{p.name} is not an OAuth client file (no client_id)")
+        raise YouTubeError(f"{p.name} is not an OAuth client file (no client_id)", code="bad_client")
     return c
 
 
-def auth_url(client: Dict[str, Any], redirect: str, state: str, challenge: str, scopes: Optional[List[str]] = None) -> str:
+def auth_url(client: Dict[str, Any], redirect: str, state: str, challenge: str, scopes: Optional[List[str]] = None,
+             select_account: bool = False, login_hint: str = "") -> str:
+    """``select_account`` makes Google show its account / channel chooser even when one account is signed in (used by
+    "Use a different channel" and the client_user_mismatch / no-channel fixes)."""
     q = {"client_id": client["client_id"], "redirect_uri": redirect, "response_type": "code", "scope": " ".join(scopes or SCOPES),
-         "access_type": "offline", "prompt": "consent", "include_granted_scopes": "true", "state": state,
-         "code_challenge": challenge, "code_challenge_method": "S256"}
+         "access_type": "offline", "prompt": "select_account consent" if select_account else "consent",
+         "include_granted_scopes": "true", "state": state, "code_challenge": challenge, "code_challenge_method": "S256"}
+    if login_hint:
+        q["login_hint"] = login_hint
     return (client.get("auth_uri") or AUTH_URI) + "?" + urllib.parse.urlencode(q)
 
 
@@ -161,29 +312,55 @@ def exchange_code(client: Dict[str, Any], code: str, redirect: str, verifier: st
                                    "redirect_uri": redirect, "grant_type": "authorization_code", "code_verifier": verifier}).encode()
     st, _, b = http("POST", client.get("token_uri") or TOKEN_URI, {"Content-Type": "application/x-www-form-urlencoded"}, body)
     if st >= 300:
-        raise YouTubeError(f"Google refused the sign-in code: {_err(b)}")
+        code = _oauth_error(b)
+        raise YouTubeError(f"Google refused the sign-in code: {_err(b)}", code=code or "exchange_failed")
     tok = json.loads(b)
     tok["expires_at"] = time.time() + float(tok.get("expires_in", 3600)) - 60
     tok["obtained_at"] = time.time()          # when this refresh token was issued (Testing-mode 7-day detection)
+    tok["client_id"] = client["client_id"]    # a token only works with the client that got it
+    _note_refresh_expiry(tok, tok)
     tok.setdefault("scope", " ".join(SCOPES))
     return tok
+
+
+def _oauth_error(b: bytes) -> str:
+    try:
+        j = json.loads(b or b"{}")
+        return str(j.get("error") or "") if isinstance(j, dict) and isinstance(j.get("error"), str) else ""
+    except ValueError:
+        return ""
+
+
+def _note_refresh_expiry(tok: Dict[str, Any], answer: Dict[str, Any]) -> None:
+    """Google adds ``refresh_token_expires_in`` (604799 s) when the sign-in itself is time-limited — what a Google Cloud
+    app in Testing mode gets. Remember the end so the Studio can warn ahead of time instead of failing on day 7."""
+    if answer.get("refresh_token_expires_in") not in (None, ""):
+        try:
+            tok["refresh_expires_at"] = time.time() + float(answer["refresh_token_expires_in"])
+        except (TypeError, ValueError):
+            return
+        tok["time_limited"] = True
 
 
 CONSENT_ERRORS = {
     "access_denied": "Sign-in was cancelled, or this Google account may not use the app. If the app is still in Testing, "
                      "add the account as a test user (https://console.cloud.google.com/auth/audience) — or press “Publish app” there.",
-    "client_user_mismatch": "This app was created in Google's Personal mode, which only lets the Google account that created it "
-                            "sign in. Sign in with that account (or pick the channel's Brand Account from it), or create the "
-                            "client again with audience “External” → “In production”.",
+    "client_user_mismatch": "Google said “This client is restricted to personal use only” (client_user_mismatch): the app was "
+                            "made in Google's Personal mode, which refuses Brand Account channels. Open Google Auth Platform → "
+                            "Audience (https://console.cloud.google.com/auth/audience), switch the app to External, press "
+                            "“Publish app”, then Reconnect.",
     "org_internal": "The app's audience is “Internal”: only accounts of that Google Workspace organisation can sign in. "
                     "Set the audience to External (https://console.cloud.google.com/auth/audience).",
     "admin_policy_enforced": "Your Google Workspace administrator blocks this app for YouTube. Ask them to allow it, or use a personal Google account.",
+    "redirect_uri_mismatch": "Google refused the return address: the setup file is not of the “Desktop app” kind. Create a "
+                             "Desktop app client (https://console.cloud.google.com/auth/clients/create) and add its file.",
 }
 
 
 def login(client_secret: Optional[str] = None, open_browser: bool = True, port: int = 0,
           log: Callable[[str], None] = print, on_url: Optional[Callable[[str], None]] = None,
-          timeout: float = 300, cancel: Optional[Callable[[], bool]] = None) -> Dict[str, Any]:
+          timeout: float = 300, cancel: Optional[Callable[[], bool]] = None, select_account: bool = False,
+          login_hint: str = "") -> Dict[str, Any]:
     """Copy the client file into ~/.khordegir (when given), open Google's consent page, catch the redirect on
     127.0.0.1 and store the token. ``on_url`` gets the sign-in URL (the Studio opens it in a new tab). Returns whoami()."""
     from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -219,7 +396,7 @@ def login(client_secret: Optional[str] = None, open_browser: bool = True, port: 
 
     srv = HTTPServer(("127.0.0.1", port), H)
     redirect = f"http://127.0.0.1:{srv.server_address[1]}"
-    url = auth_url(client, redirect, state, challenge)
+    url = auth_url(client, redirect, state, challenge, select_account=select_account, login_hint=login_hint)
     log("Open this page to connect your YouTube channel (it opens by itself if it can):\n  " + url)
     if on_url:
         on_url(url)
@@ -231,19 +408,28 @@ def login(client_secret: Optional[str] = None, open_browser: bool = True, port: 
     try:
         while "code" not in got and "error" not in got and time.time() - t0 < timeout:
             if cancel and cancel():
-                raise YouTubeError("sign-in cancelled")
+                raise YouTubeError("sign-in cancelled", code="cancelled")
             srv.handle_request()
     finally:
         srv.server_close()
     if "code" not in got:
         e = got.get("error", "")
-        raise YouTubeError("sign-in did not finish: " + (CONSENT_ERRORS.get(e, e) if e else f"timed out after {int(timeout)} s"))
+        raise YouTubeError("sign-in did not finish: " + (CONSENT_ERRORS.get(e, e) if e else f"timed out after {int(timeout)} s"),
+                           code=e or "timeout")
     tok = exchange_code(client, got["code"], redirect, verifier)
     old = _read_token()
     if not tok.get("refresh_token") and old.get("refresh_token"):
         tok["refresh_token"] = old["refresh_token"]
     _write_private(token_file(), tok)
-    channel_cache_file().unlink(missing_ok=True)
+    cf = channel_cache_file()
+    keep = ""
+    try:
+        keep = json.loads(cf.read_text(encoding="utf-8")).get("selected", "") if cf.is_file() else ""
+    except (OSError, ValueError):
+        pass
+    cf.unlink(missing_ok=True)
+    if keep:                      # a reconnect keeps the channel the user picked
+        _write_private(cf, {"selected": keep})
     return whoami(refresh=True)
 
 
@@ -301,9 +487,11 @@ def explain_refresh_error(b: bytes, tok: Dict[str, Any], now: Optional[float] = 
         j = {}
     err = str(j.get("error") or "") if isinstance(j, dict) else ""
     desc = str(j.get("error_description") or "") if isinstance(j, dict) else ""
-    age = (now or time.time()) - float(tok.get("obtained_at") or 0) if tok.get("obtained_at") else None
+    now = now or time.time()
+    age = now - float(tok.get("obtained_at") or 0) if tok.get("obtained_at") else None
+    ends = float(tok.get("refresh_expires_at") or 0)
     if err == "invalid_grant":
-        if age is not None and 6.5 * 86400 <= age <= 8.5 * 86400:
+        if (ends and now >= ends - 3600) or (age is not None and 6.5 * 86400 <= age <= 8.5 * 86400):
             return "testing_expired", TESTING_MODE_HELP
         return "revoked", ("Your YouTube connection was removed or has expired (Google: “" + (desc or err) + "”). "
                            "Press Connect YouTube to sign in again — it takes a few seconds." +
@@ -329,9 +517,28 @@ def access_token(force: bool = False) -> str:
     if not tok.get("refresh_token"):
         raise ReconnectNeeded("the YouTube sign-in expired — press Connect YouTube (or run `python3 -m khordegir youtube login`)")
     client = _client()
+    if tok.get("client_id") and tok["client_id"] != client["client_id"]:
+        msg = ("The app's Google sign-in setup changed since you connected, so YouTube needs one new Allow. "
+               "Press Reconnect — it takes a few seconds.")
+        tok.update(revoked=True, revoked_reason="client_changed", revoked_message=msg, access_token="")
+        _write_private(f, tok)
+        raise ReconnectNeeded(msg, "client_changed")
     body = urllib.parse.urlencode({"client_id": client["client_id"], "client_secret": client.get("client_secret", ""),
                                    "refresh_token": tok["refresh_token"], "grant_type": "refresh_token"}).encode()
-    st, _, b = http("POST", client.get("token_uri") or TOKEN_URI, {"Content-Type": "application/x-www-form-urlencoded"}, body, timeout=30)
+    st, b = 0, b""
+    for attempt in range(2):           # one quiet retry: a dropped Wi-Fi is not a reason to ask anyone to reconnect
+        try:
+            st, _, b = http("POST", client.get("token_uri") or TOKEN_URI, {"Content-Type": "application/x-www-form-urlencoded"}, body, timeout=30)
+        except OSError as e:
+            if attempt:
+                raise YouTubeError("could not reach Google to refresh the YouTube sign-in (no internet?) — you are still "
+                                   f"connected; it will work again once the connection is back ({e.__class__.__name__})", code="offline")
+            time.sleep(RETRY_PAUSE)
+            continue
+        if st >= 500 and not attempt:
+            time.sleep(RETRY_PAUSE)
+            continue
+        break
     if st >= 300:
         reason, msg = explain_refresh_error(b, tok)
         if reason in ("testing_expired", "revoked", "client"):
@@ -344,8 +551,24 @@ def access_token(force: bool = False) -> str:
     tok["expires_at"] = time.time() + float(new.get("expires_in", 3600)) - 60
     if new.get("refresh_token"):
         tok["obtained_at"] = time.time()
+    _note_refresh_expiry(tok, new)
     _write_private(f, tok)
     return tok["access_token"]
+
+
+RETRY_PAUSE = 1.0
+WARN_BEFORE = 2 * 86400     # the reconnect reminder appears this long before a time-limited sign-in ends
+
+
+def expiry_info(tok: Optional[Dict[str, Any]] = None, now: Optional[float] = None) -> Optional[Dict[str, Any]]:
+    """When the sign-in is time-limited (Testing mode): its end, days left, and whether to remind now (≤ 2 days)."""
+    tok = _read_token() if tok is None else tok
+    ends = float(tok.get("refresh_expires_at") or 0)
+    if not ends:
+        return None
+    left = ends - (now or time.time())
+    return {"ends_at": ends, "days_left": max(0.0, round(left / 86400, 1)), "remind": left <= WARN_BEFORE,
+            "testing_mode": left <= 8 * 86400}
 
 
 def api(method: str, url: str, body: Any = None, ctype: str = "application/json", raw: Optional[bytes] = None) -> Dict[str, Any]:
@@ -369,32 +592,104 @@ def whoami(refresh: bool = False) -> Dict[str, Any]:
                 return c
         except ValueError:
             pass
-    j = api("GET", f"{API}/channels?part=snippet,statistics,contentDetails&mine=true")
+    old: Dict[str, Any] = {}
+    if cf.is_file():
+        try:
+            old = json.loads(cf.read_text(encoding="utf-8"))
+        except ValueError:
+            old = {}
+    j = api("GET", f"{API}/channels?part=snippet,statistics,contentDetails&mine=true&maxResults=50")
     items = j.get("items") or []
     if not items:
-        raise YouTubeError("this Google account has no YouTube channel — pick the channel's account (or Brand Account) when you connect")
-    it = items[0]
-    s = it.get("snippet") or {}
-    th = s.get("thumbnails") or {}
-    av = ((th.get("default") or th.get("medium") or th.get("high") or {}).get("url")) or ""
-    me = {"channel_id": it["id"], "title": s.get("title", ""), "custom_url": s.get("customUrl", ""), "avatar": av,
-          "uploads": ((it.get("contentDetails") or {}).get("relatedPlaylists") or {}).get("uploads", ""),
-          "subscribers": (it.get("statistics") or {}).get("subscriberCount", "")}
+        raise YouTubeError("this Google account has no YouTube channel — press “Use a different channel” and pick the "
+                           "channel's account (or its Brand Account) in Google's list", code="no_channel")
+    chans = [_channel_card(it) for it in items]
+    pick = next((c for c in chans if c["channel_id"] == old.get("selected")), None)
+    me = dict(pick or chans[0])
+    if len(chans) > 1:
+        me["channels"] = chans
+        me["selected"] = pick["channel_id"] if pick else ""
+        me["needs_pick"] = pick is None
     _write_private(cf, me)
     return me
 
 
+def _channel_card(it: Dict[str, Any]) -> Dict[str, Any]:
+    s = it.get("snippet") or {}
+    th = s.get("thumbnails") or {}
+    av = ((th.get("default") or th.get("medium") or th.get("high") or {}).get("url")) or ""
+    return {"channel_id": it["id"], "title": s.get("title", ""), "custom_url": s.get("customUrl", ""), "avatar": av,
+            "uploads": ((it.get("contentDetails") or {}).get("relatedPlaylists") or {}).get("uploads", ""),
+            "subscribers": (it.get("statistics") or {}).get("subscriberCount", "")}
+
+
+def check_services() -> Optional[Dict[str, Any]]:
+    """After connecting (and on a verified status): the Data API answered whoami already; is the Analytics API on too?
+    Returns the ApiDisabled details when it is off (cached with the channel so the Studio can offer the one-click fix),
+    None when it is on or the answer says nothing about it (network, quota …)."""
+    today = dt.date.today().isoformat()
+    off: Optional[Dict[str, Any]] = None
+    try:
+        api("GET", f"{ANALYTICS}?ids=channel==MINE&startDate={today}&endDate={today}&metrics=views")
+    except ApiDisabled as e:
+        off = dict(e.info)
+    except YouTubeError:
+        return None
+    cf = channel_cache_file()
+    if cf.is_file():
+        try:
+            me = json.loads(cf.read_text(encoding="utf-8"))
+            if off:
+                me["analytics_off"] = off
+            else:
+                me.pop("analytics_off", None)
+            _write_private(cf, me)
+        except ValueError:
+            pass
+    return off
+
+
+def select_channel(channel_id: str) -> Dict[str, Any]:
+    """The user picked one of several channels the sign-in can reach (Studio: the visual picker; CLI: --channel)."""
+    cf = channel_cache_file()
+    me = json.loads(cf.read_text(encoding="utf-8")) if cf.is_file() else whoami(refresh=True)
+    chans = me.get("channels") or [me]
+    hit = next((c for c in chans if c.get("channel_id") == channel_id), None)
+    if not hit:
+        raise YouTubeError("that channel is not reachable with this sign-in — press “Use a different channel”", code="no_channel")
+    out = dict(hit)
+    if len(chans) > 1:
+        out.update(channels=chans, selected=channel_id, needs_pick=False)
+    _write_private(cf, out)
+    return out
+
+
 def connection_status(verify: bool = False) -> Dict[str, Any]:
-    """state: not_set_up | not_connected | needs_reconnect | connected (+ upgrade: scopes to grant once)."""
-    if not secret_file().is_file():
-        return {"state": "not_set_up", "label": "Not set up", "message": "Connect YouTube once: a 3-minute guided setup."}
+    """state: not_set_up | not_connected | needs_reconnect | needs_channel | connected (+ upgrade: scopes to grant once;
+    ``client_source`` env | imported | bundled; ``expiry`` for a time-limited sign-in; ``remind`` only when the user
+    really has to act soon; ``problem`` a diagnosed error with its one-click fix — see :mod:`youtube_fix`)."""
+    from . import youtube_fix as yf
+    info = client_info()
+    if not info["source"]:
+        return {"state": "not_set_up", "label": "Not set up", "client_source": "", "remind": False,
+                "message": "Connect your YouTube channel once — a short guided setup the first time."}
+    base = {"client_source": info["source"], "project_id": info["project_id"]}
     tok = _read_token()
     if not tok:
-        return {"state": "not_connected", "label": "Not connected", "message": "Press Connect YouTube and sign in with the channel's Google account."}
+        return {**base, "state": "not_connected", "label": "Not connected", "remind": False,
+                "message": "Press Connect YouTube: your browser opens, you press Allow, done."}
     if tok.get("revoked"):
-        return {"state": "needs_reconnect", "label": "Needs reconnect", "reason": tok.get("revoked_reason", "revoked"),
-                "message": tok.get("revoked_message") or "Press Connect YouTube to sign in again."}
-    out: Dict[str, Any] = {"state": "connected", "label": "Connected"}
+        reason = tok.get("revoked_reason", "revoked")
+        return {**base, "state": "needs_reconnect", "label": "Needs reconnect", "reason": reason, "remind": True,
+                "message": tok.get("revoked_message") or "Press Reconnect to sign in again.",
+                "problem": yf.diagnose(reason, project=info["project_id"])}
+    out: Dict[str, Any] = {**base, "state": "connected", "label": "Connected", "remind": False}
+    exp = expiry_info(tok)
+    if exp:
+        out["expiry"] = exp
+        if exp["testing_mode"]:
+            out["problem"] = yf.diagnose("testing_expiry_soon", project=info["project_id"], days_left=exp["days_left"])
+            out["remind"] = exp["remind"]
     miss = missing_scopes(tok)
     if miss:
         out["upgrade"] = miss
@@ -403,10 +698,28 @@ def connection_status(verify: bool = False) -> Dict[str, Any]:
     try:
         me = whoami(refresh=verify)
         out.update({k: me.get(k, "") for k in ("channel_id", "title", "custom_url", "avatar")})
+        if me.get("channels"):
+            out["channels"] = me["channels"]
+            out["needs_pick"] = bool(me.get("needs_pick"))
+        if verify and SCOPES[2] in granted_scopes(tok):
+            off = check_services()
+        else:
+            off = me.get("analytics_off")
+        if off and "problem" not in out:
+            out["problem"] = yf.diagnose("api_disabled", project=info["project_id"], api_project=off.get("project", ""),
+                                         fix_url=off.get("fix_url", ""), name=off.get("name", ""))
+            out["message"] = "Connected. Analytics needs one more switch turned on (uploading works)."
     except ReconnectNeeded as e:
-        return {"state": "needs_reconnect", "label": "Needs reconnect", "reason": e.reason, "message": str(e)}
+        return {**base, "state": "needs_reconnect", "label": "Needs reconnect", "reason": e.reason, "message": str(e),
+                "remind": True, "problem": yf.diagnose(e.reason, project=info["project_id"])}
     except YouTubeError as e:
+        if e.code == "no_channel":     # signed in with an account that has no channel (its channel is a Brand Account)
+            p = yf.from_error(e, project=info["project_id"])
+            return {**base, "state": "needs_channel", "label": "Pick your channel", "reason": "no_channel", "remind": True,
+                    "message": p["message"], "problem": p}
         out["warning"] = str(e)
+        if e.code and e.code != "offline":
+            out["problem"] = yf.from_error(e, project=info["project_id"])
     return out
 
 
@@ -1080,6 +1393,43 @@ def channel_videos(limit: int = 200) -> List[Dict[str, Any]]:
                         "upload_status": st.get("uploadStatus", ""), "duration": (it.get("contentDetails") or {}).get("duration", ""),
                         "views": int((it.get("statistics") or {}).get("viewCount") or 0),
                         "thumbnail": (((sn.get("thumbnails") or {}).get("medium") or {}).get("url", ""))})
+    return out
+
+
+def channel_playlists(limit: int = 200) -> List[Dict[str, Any]]:
+    """The channel's own playlists on YouTube: id, title, item count (1 unit per 50)."""
+    out: List[Dict[str, Any]] = []
+    page = ""
+    while len(out) < limit:
+        q = {"part": "snippet,contentDetails", "mine": "true", "maxResults": "50"}
+        if page:
+            q["pageToken"] = page
+        j = api("GET", f"{API}/playlists?" + urllib.parse.urlencode(q))
+        for it in j.get("items") or []:
+            out.append({"id": it["id"], "title": (it.get("snippet") or {}).get("title", ""),
+                        "item_count": int((it.get("contentDetails") or {}).get("itemCount") or 0)})
+        page = j.get("nextPageToken") or ""
+        if not page:
+            break
+    return out
+
+
+def playlist_items(playlist_id: str, limit: int = 500) -> List[Dict[str, Any]]:
+    """What is really in a YouTube playlist: video id + its privacy (public / unlisted / private)."""
+    out: List[Dict[str, Any]] = []
+    page = ""
+    while len(out) < limit:
+        q = {"part": "contentDetails,status", "playlistId": playlist_id, "maxResults": "50"}
+        if page:
+            q["pageToken"] = page
+        j = api("GET", f"{API}/playlistItems?" + urllib.parse.urlencode(q))
+        for it in j.get("items") or []:
+            vid = (it.get("contentDetails") or {}).get("videoId")
+            if vid:
+                out.append({"video_id": vid, "privacy": (it.get("status") or {}).get("privacyStatus", "")})
+        page = j.get("nextPageToken") or ""
+        if not page:
+            break
     return out
 
 
