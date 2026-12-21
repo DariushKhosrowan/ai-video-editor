@@ -1,0 +1,110 @@
+{
+ "slug": "apollo-8-christmas-eve",
+ "style": "viral-v2",
+ "theme": "mazda-media",
+ "beats": 80,
+ "title": "The Christmas Photo That Changed How We See Earth",
+ "alternate_titles": [
+  "NASA Sent 3 Men to the Moon With 16 Weeks to Prepare",
+  "Apollo 8: Christmas Eve on the Far Side of the Moon",
+  "Who Really Took the Most Famous Photo of Earth?"
+ ],
+ "ab_test": {
+  "A": "The Christmas Photo That Changed How We See Earth",
+  "B": "NASA Sent 3 Men to the Moon With 16 Weeks to Prepare"
+ },
+ "thumbnail": {
+  "file": "thumbnail.jpg",
+  "text": "CHRISTMAS AROUND THE MOON",
+  "concept": "The real NASA Earthrise photo (AS08-14-2383): the blue Earth rising over the grey lunar horizon, big white text CHRISTMAS AROUND THE MOON with MOON in gold (1280×720)."
+ },
+ "hook_15s": "234,000 miles from home. Christmas Eve, 1968. Three men look out of a tiny window, and see something no human had ever seen. Oh my God, one of them says. Look at that.",
+ "description": "234,000 miles from home, on Christmas Eve 1968, three astronauts saw the Earth rise over the Moon, and took the photo that changed how we see our planet. But they were never supposed to be there.\n\nIn August 1968 NASA made a huge gamble: send Apollo 8 around the Moon on the first crewed flight of the Saturn V, with about sixteen weeks to prepare. This is the story of that gamble, the silent minutes behind the Moon, the Earthrise photo (and the twenty-year argument over who took it), the Christmas Eve broadcast heard by up to a billion people, and the radio call that said \"there is a Santa Claus\".\n\nChapters\n0:00 The hook\n0:40 The Gamble\n1:41 Liftoff\n2:34 The Far Side\n3:33 Earthrise\n4:44 Christmas Eve\n5:46 Christmas Morning\n\nSources\nhttps://www.nasa.gov/missions/apollo/apollo-8-mission-details/ (NASA, Apollo 8 Mission Details)\nhttps://www.nasa.gov/history/50-years-ago-considered-changes-to-apollo-8 (NASA History, Aug 1968 decision)\nhttps://www.nasa.gov/missions/apollo/apollo-8-christmas-at-the-moon/ (NASA, Christmas at the Moon)\nhttps://www.nasa.gov/centers-and-facilities/kennedy/a-bold-step-apollo-8-sends-first-human-flight-beyond-earth/ (NASA KSC, A Bold Step)\nhttps://www.nasa.gov/missions/apollo/part-3-apollo-8-the-far-side/ (NASA, The Far Side)\nhttps://www.nasa.gov/history/dec-27-1968-apollo-8-returns-from-the-moon/ (NASA History, Apollo 8 Returns)\nhttps://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_08a_Summary.htm (NASA SP-4029, Apollo 8 summary)\nhttps://science.nasa.gov/earth/earth-observatory/all-of-you-on-the-good-earth-144427 (NASA Earth Observatory)\nhttps://www.smithsonianmag.com/science-nature/who-took-legendary-earthrise-photo-apollo-8-180967505/ (Smithsonian, Andrew Chaikin)\nhttps://www.archives.gov/exhibits/eyewitness/html.php?section=25 (National Archives, A View from Lunar Orbit)\nhttps://time.com/5475697/apollo-8-50-years-later/ (TIME, 2018, 16 weeks)\nhttps://airandspace.si.edu/stories/editorial/first-moon-apollo-8-and-soviet-union (Smithsonian NASM)\nhttps://www.nasa.gov/history/55-years-ago-seven-months-before-the-moon-landing (NASA History, 2023)\nhttps://www.nasa.gov/blogs/missions/2026/04/06/artemis-ii-flight-day-6-lunar-flyby-updates (NASA, Artemis II flyby, 6 Apr 2026)\n\nPhotos: public-domain NASA images (images.nasa.gov), including the original Earthrise frames AS08-14-2383 and AS08-14-2384, and the 1969 Apollo 8 stamp. Symbolic illustrations (a calendar, a clock, a folder, a radio, a telegram, a 1968 living room) are AI-generated; no AI images of real people. Full credits in the video's licence file.\n\n(Chapter times are estimated at 150 words per minute; adjust after the voice-over is cut.)\n\n#history #apollo8 #space",
+ "chapters": [
+  "0:00 The hook",
+  "0:40 The Gamble",
+  "1:41 Liftoff",
+  "2:34 The Far Side",
+  "3:33 Earthrise",
+  "4:44 Christmas Eve",
+  "5:46 Christmas Morning"
+ ],
+ "tags": [
+  "apollo 8",
+  "earthrise",
+  "apollo 8 christmas eve",
+  "christmas eve 1968",
+  "nasa history",
+  "space history",
+  "first humans to orbit the moon",
+  "frank borman",
+  "jim lovell",
+  "bill anders",
+  "saturn v",
+  "genesis reading",
+  "moon mission",
+  "artemis ii",
+  "history explained",
+  "mazda media"
+ ],
+ "pinned_comment": "Would you have said yes to flying around the Moon with only 16 weeks to prepare?",
+ "shorts": [
+  {
+   "beats": [
+    1,
+    7
+   ],
+   "seconds": 28,
+   "hook_caption": "THEY WERE NEVER SUPPOSED TO BE THERE",
+   "title": "The photo nobody planned to take"
+  },
+  {
+   "beats": [
+    48,
+    52
+   ],
+   "seconds": 29,
+   "hook_caption": "WHO REALLY TOOK EARTHRISE?",
+   "title": "The 20-year fight over one photo"
+  },
+  {
+   "beats": [
+    64,
+    68
+   ],
+   "seconds": 27,
+   "hook_caption": "THERE IS A SANTA CLAUS",
+   "title": "The Christmas message from the Moon"
+  }
+ ],
+ "estimated_runtime": "7:10",
+ "narration_words": 1077,
+ "sources": [
+  "https://www.nasa.gov/missions/apollo/apollo-8-mission-details/ (NASA, Apollo 8 Mission Details)",
+  "https://www.nasa.gov/history/50-years-ago-considered-changes-to-apollo-8 (NASA History, Aug 1968 decision)",
+  "https://www.nasa.gov/missions/apollo/apollo-8-christmas-at-the-moon/ (NASA, Christmas at the Moon)",
+  "https://www.nasa.gov/centers-and-facilities/kennedy/a-bold-step-apollo-8-sends-first-human-flight-beyond-earth/ (NASA KSC, A Bold Step)",
+  "https://www.nasa.gov/missions/apollo/part-3-apollo-8-the-far-side/ (NASA, The Far Side)",
+  "https://www.nasa.gov/history/dec-27-1968-apollo-8-returns-from-the-moon/ (NASA History, Apollo 8 Returns)",
+  "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_08a_Summary.htm (NASA SP-4029, Apollo 8 summary)",
+  "https://science.nasa.gov/earth/earth-observatory/all-of-you-on-the-good-earth-144427 (NASA Earth Observatory)",
+  "https://www.smithsonianmag.com/science-nature/who-took-legendary-earthrise-photo-apollo-8-180967505/ (Smithsonian, Andrew Chaikin)",
+  "https://www.archives.gov/exhibits/eyewitness/html.php?section=25 (National Archives, A View from Lunar Orbit)",
+  "https://time.com/5475697/apollo-8-50-years-later/ (TIME, 2018, 16 weeks)",
+  "https://airandspace.si.edu/stories/editorial/first-moon-apollo-8-and-soviet-union (Smithsonian NASM)",
+  "https://www.nasa.gov/history/55-years-ago-seven-months-before-the-moon-landing (NASA History, 2023)",
+  "https://www.nasa.gov/blogs/missions/2026/04/06/artemis-ii-flight-day-6-lunar-flyby-updates (NASA, Artemis II flyby, 6 Apr 2026)"
+ ],
+ "images": {
+  "distinct_files": 58,
+  "real_photos": 48,
+  "channel_thumbnails": 2,
+  "ai_illustrations": 8,
+  "license_log": "img/LICENSES.md"
+ },
+ "end_screen": [
+  "Who Really Invented Christmas? (Not Coca-Cola)",
+  "The Countries That Banned Christmas (And Lost)"
+ ],
+ "publish_note": "Anniversary piece: Apollo 8 launched 21 Dec 1968, Earthrise + Genesis broadcast 24 Dec, Santa Claus call 25 Dec. Best published before Christmas Eve."
+}
