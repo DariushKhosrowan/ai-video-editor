@@ -136,6 +136,7 @@
     r.setProperty("--fg", prefs.fg); r.setProperty("--bg", prefs.bg); r.setProperty("--acc", prefs.acc); r.setProperty("--split", prefs.split + "%");
     document.body.classList.toggle("mirror", !!prefs.mirror);
     document.body.classList.toggle("no-nextline", !prefs.nextLine);
+    if (window.studio && window.studio.fitPrompter) window.studio.fitPrompter();
     ["side", "stack", "stage", "prompter"].forEach((l) => document.body.classList.toggle("layout-" + l, prefs.layout === l));
     $("nextThumb").hidden = !prefs.thumb;
     if (prefs.thumb && !prefs.visualsOff && !$("thNext").src) $("thNext").src = "/stage?thumb=1&offset=1";
@@ -177,6 +178,38 @@
     placeLogo();
   }
   window.addEventListener("resize", fit);
+
+  // ---------------------------------------------------------------- prompter auto-fit: the whole beat always stays on screen
+  // The chosen text size (View → bigger / smaller) is the most it ever uses; when a long beat or a small window would push
+  // text out of view, the prompter shrinks it just enough to fit (never below 18 px), and grows back on the next shorter beat.
+  let fitQueued = 0, fitting = false;
+  function fitPrompter() {
+    fitQueued = 0;
+    const read = $("read"); if (!read || !read.clientHeight || fitting) return;
+    fitting = true;
+    try {
+      read.style.removeProperty("--fs");
+      const want = +prefs.fs || 52, min = Math.min(18, want);
+      const fits = () => read.scrollHeight <= read.clientHeight + 1 && read.scrollWidth <= read.clientWidth + 1;
+      if (fits()) { read.classList.remove("fitted"); return; }
+      let lo = min, hi = want;
+      for (let i = 0; i < 8 && hi - lo > 0.5; i++) {
+        const mid = (lo + hi) / 2;
+        read.style.setProperty("--fs", mid + "px");
+        if (fits()) lo = mid; else hi = mid;
+      }
+      read.style.setProperty("--fs", Math.floor(lo) + "px");
+      read.classList.add("fitted"); read.scrollTop = 0;
+    } finally { fitting = false; }
+  }
+  const queueFit = () => { if (!fitQueued) fitQueued = requestAnimationFrame(fitPrompter); };
+  window.studio.fitPrompter = queueFit;
+  window.addEventListener("resize", queueFit);
+  if (window.ResizeObserver) new ResizeObserver(queueFit).observe($("read"));
+  // any new text in the prompter (a new beat, read-aloud highlighting, the Persian line) re-fits it
+  if (window.MutationObserver) new MutationObserver(() => { if (!fitting) queueFit(); })
+    .observe($("read"), { childList: true, subtree: true, characterData: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(queueFit);
 
   // ---------------------------------------------------------------- logo watermark preview (what Finish → MP4 burns in)
   let logoDraft = null; // unsaved values while Preferences → Logo is open, so the sliders preview live
