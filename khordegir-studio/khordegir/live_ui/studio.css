@@ -60,8 +60,11 @@ dialog .range output { min-width: 3.5em; font-variant-numeric: tabular-nums; col
 .voice-ab audio { display: block; width: 100%; margin-top: 4px; }
 .voice-ab img { width: 100%; border-radius: 6px; border: 1px solid #34343c; }
 #dlgOut:has(.voice-ab) #outBody { max-height: 22vh; } /* A/B result: keep the players in view, the log scrolls */
-#prompterArea { width: var(--split); min-width: 280px; display: flex; flex-direction: column; background: var(--bg); color: var(--fg); border-left: 1px solid var(--line); }
-#read { flex: 1; padding: 4vh 3vw; overflow: auto; display: flex; flex-direction: column; justify-content: center; cursor: pointer; font-family: var(--font); }
+#prompterArea { width: var(--split); min-width: 280px; min-height: 0; overflow: hidden; display: flex; flex-direction: column; background: var(--bg); color: var(--fg); border-left: 1px solid var(--line); }
+/* "safe" centring: a beat that fits is centred; one that is taller starts at its first word instead of being cut off at the top */
+#read { flex: 1; min-height: 0; padding: clamp(8px, 3vh, 40px) 3vw; overflow: auto; display: flex; flex-direction: column; justify-content: flex-start; cursor: pointer; font-family: var(--font); scrollbar-width: thin; }
+#read > :first-child { margin-top: auto; }
+#read > :last-child { margin-bottom: auto; }
 body.mirror #read { transform: scaleX(-1); }
 #now { font-size: var(--fs); line-height: var(--lh); font-weight: 600; white-space: pre-wrap; }
 #now .pause { color: var(--acc); font-weight: 400; font-size: .6em; vertical-align: middle; }
@@ -77,7 +80,7 @@ body.layout-stack #prompterArea { width: auto; height: 40%; min-height: 160px; b
 body.layout-stack #nextThumb { border-top: 0; border-left: 1px solid var(--line); }
 body.layout-stage #prompterArea { display: none; }
 body.layout-prompter #stageArea { display: none; }
-body.layout-prompter #prompterArea { width: 100%; }
+body.layout-prompter #prompterArea { width: 100%; flex: 1; }
 
 /* controls */
 #controls { flex: none; display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: #101013; border-top: 1px solid var(--line); }
@@ -268,7 +271,7 @@ dialog button:focus-visible, dialog select:focus-visible, dialog input:focus-vis
 
 /* Visuals off: no stage at all (unloaded, no CPU/GPU), a big prompter with the next line, timer and mic meter */
 body.visuals-off #stageArea, body.visuals-off #nextThumb { display: none; }
-body.visuals-off #prompterArea { width: 100%; border-left: 0; }
+body.visuals-off #prompterArea { width: 100%; flex: 1; min-height: 0; border-left: 0; } /* fill the window under the menu bar, never taller */
 body.visuals-off #next { display: block; }
 body.visuals-off #main { flex-direction: column; }
 body.visuals-off #timer, body.visuals-off #recTime { font-size: 22px; font-weight: 700; }
