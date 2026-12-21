@@ -39,7 +39,7 @@
     source: "tab", mic: "", clean: false, cam: false, camDev: "", camPos: "br", camSize: 22,
     countdown: 3, mbps: 0, prefix: "take", folder: "", sfx: false, flags: true,
     keepLive: true, autoFlag: false, retakeCountdown: 2, preroll: 0, levelWarn: true,
-    quality: "1080p30", encoder: "auto", direct: true, perfWarn: true, perfV: 1, labels: false, visualsOff: false, batteryOffer: true,
+    quality: "1080p30", encoder: "auto", direct: true, perfWarn: true, perfV: 1, labels: false, visualsOff: false, batteryOffer: true, lowPower: false, lowPowerAuto: true,
     readVoice: "", readRate: 0.9, readGap: 0.6, readStop: false,
     dictTap: true, dictLine: false, dictFa: false, // dictionary.js: tap a word → English definitions/synonyms/antonyms; dictFa: show Persian (meaning, phrase translation, line under the prompter)
     logo: true, logoFile: "", logoOpacity: 0.35, logoSize: 12, logoMargin: 2.5, logoPos: "br",
@@ -140,6 +140,7 @@
     ["side", "stack", "stage", "prompter"].forEach((l) => document.body.classList.toggle("layout-" + l, prefs.layout === l));
     $("nextThumb").hidden = !prefs.thumb;
     if (prefs.thumb && !prefs.visualsOff && !$("thNext").src) $("thNext").src = "/stage?thumb=1&offset=1";
+    if (!prefs.thumb && $("thNext").getAttribute("src")) $("thNext").removeAttribute("src"); // not shown: no page, no work
     document.body.classList.toggle("no-flags", !prefs.flags); $("mFlags").checked = !!prefs.flags;
     if (typeof renderFlags === "function" && window.studio.ready) renderFlags();
     $("mLogo").checked = !!prefs.logo; $("mVoice").checked = !!prefs.voice; $("mMusic").checked = !!prefs.music;
@@ -159,8 +160,38 @@
     const want = prefs.visualsOff ? "about:blank" : "/stage?studio=1" + (prefs.sfx ? "" : "&mute=1") + (prefs.labels ? "&labels=1" : "")
       + (recSource() === "voice" ? "&lite=1" : "");
     $("mLabels").checked = !!prefs.labels;
+    if ($("mLowPower")) { $("mLowPower").checked = !!prefs.lowPower; $("mLowPowerAuto").checked = prefs.lowPowerAuto !== false; }
     if (sf.getAttribute("src") !== want) sf.setAttribute("src", want);
     requestAnimationFrame(fit);
+    previewConfig();
+  }
+
+  // ---------------------------------------------------------------- preview budget (CPU while recording)
+  // The embedded stage is a PREVIEW: the desktop app records its own off-screen 1920x1080 stage, a voice take records
+  // no picture, and Export renders every scene again at full quality. So the preview draws only what is useful: at most
+  // 30 fps (the export's rate), 24 fps with ambient drift at 12 fps in Low-power preview, and nothing at all while the
+  // window is hidden/minimised or the stage is not on screen. The one exception: the browser recorder's tab/window
+  // capture films THIS preview, so while such a capture is live it draws every frame, exactly as before.
+  let winHidden = false, onBattery = false;
+  const lowPowerOn = () => !!prefs.lowPower || (prefs.lowPowerAuto !== false && onBattery);
+  const previewFilmed = () => { try { return !!(devs && devs.display && streamAlive(devs.display)); } catch (_) { return false; } };
+  function previewConfig() { try { sendPreviewConfig(); } catch (_) { /* early in boot (before quality/devices exist): the frame's load event sends it */ } }
+  function sendPreviewConfig() {
+    const sf = $("stageFrame"), w = sf && sf.contentWindow;
+    if (!w || prefs.visualsOff) return;
+    const filmed = previewFilmed(), low = lowPowerOn() && !filmed;
+    const shown = prefs.layout !== "prompter" && !winHidden;
+    const cfg = filmed ? { fps: 0, ambientFps: 0, paused: false, lite: false } // filmed: exactly as before, every frame
+      : { fps: low ? 24 : 30, ambientFps: low ? 12 : 0, paused: !shown, lite: low };
+    window.studio.preview = Object.assign({ low, filmed }, cfg);
+    try { w.postMessage(Object.assign({ cmd: "previewConfig" }, cfg), "*"); } catch (_) {}
+  }
+  window.studio.previewConfig = previewConfig;
+  $("stageFrame").addEventListener("load", () => previewConfig());
+  let deskHidden = false; // desktop app: minimised/hidden (its page never reports hidden: background throttling is off)
+  document.addEventListener("visibilitychange", () => { winHidden = document.hidden || deskHidden; previewConfig(); });
+  if (window.khordegirDesktop && window.khordegirDesktop.onWindowState) {
+    window.khordegirDesktop.onWindowState((visible) => { deskHidden = !visible; winHidden = document.hidden || deskHidden; previewConfig(); });
   }
 
   // ---------------------------------------------------------------- stage fit
@@ -273,10 +304,14 @@
     // reading aloud: a new slide (by the reader, a key, the phone) is read from its start once its entrance has begun
     if (reader && s.beat !== reader.beat) { clearTimeout(reader.timer); window.speechSynthesis.cancel(); reader.beat = s.beat; reader.timer = setTimeout(readBeat, 250); }
   }
+  // 4 Hz keeps the seconds honest; the DOM is only touched when the text changes (once a second), so the page repaints
+  // once a second instead of four times
+  let timerTxt = "", recTxt = "";
   setInterval(() => {
-    const t = Math.max(0, Math.floor(Date.now() / 1000 - skew - startedAt));
-    $("timer").textContent = mmss(t);
-    if (rec) { $("recTime").textContent = mmss(Math.floor(rec.clock())); }
+    if (document.hidden) return;
+    const t = mmss(Math.max(0, Math.floor(Date.now() / 1000 - skew - startedAt)));
+    if (t !== timerTxt) { $("timer").textContent = t; timerTxt = t; }
+    if (rec) { const r = mmss(Math.floor(rec.clock())); if (r !== recTxt) { $("recTime").textContent = r; recTxt = r; } } else recTxt = "";
   }, 250);
   const mmss = (t) => `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
 
@@ -331,6 +366,7 @@
   async function testMic() {
     try {
       window.studio.phase = "devices-ok";
+    previewConfig();
     if (testStream) { testStream.getTracks().forEach((t) => t.stop()); testStream = null; meterOff(); setStatus("Mic test off"); return; }
       testStream = await micStream(); meterOn(testStream); setStatus("Mic test on — speak; the bar should peak in the yellow. Record → Test microphone again to stop.");
       fillDevices();
@@ -498,6 +534,7 @@
       devs = { key: devKey(), mic, cam, display };
     }
     window.studio.phase = "devices-ok";
+    previewConfig();
     if (testStream) { testStream.getTracks().forEach((t) => t.stop()); testStream = null; }
     meterOn(mic);
     if (from) {
@@ -922,6 +959,7 @@
   function releaseDevices(quiet) {
     if (devs) [devs.mic, devs.cam, devs.display].forEach((st) => st && st.getTracks().forEach((t) => t.stop()));
     const had = !!devs; devs = null;
+    previewConfig();
     if (!rec) { $("camPreview").hidden = true; meterOff(); }
     if (!quiet) setStatus(had ? "Microphone, camera and screen share released" : "Nothing to release");
   }
@@ -2713,9 +2751,16 @@
   // on battery: offer Visuals off (once per unplug; Preferences store batteryOffer:false to never ask)
   let batteryDismissed = false, lastPower = "";
   async function checkPower() {
-    if (!prefs.batteryOffer) return;
+    if (!prefs.batteryOffer && prefs.lowPowerAuto === false) return;
     let p = "";
     try { p = (await (await fetch("/live/system", { cache: "no-store" })).json()).power || ""; } catch (_) { return; }
+    const wasLow = lowPowerOn();
+    onBattery = p === "battery";
+    if (lowPowerOn() !== wasLow) {
+      previewConfig();
+      if (!prefs.lowPower) setStatus(onBattery ? "On battery — Low-power preview on (the stage preview draws less; recording and export unchanged)" : "Plugged in — full stage preview again");
+    }
+    if (!prefs.batteryOffer) return;
     if (p !== "battery") batteryDismissed = false;
     if (p === "battery" && lastPower !== "battery" && !prefs.visualsOff && !batteryDismissed && !rec) $("batteryOffer").hidden = false;
     if (p !== "battery") $("batteryOffer").hidden = true;
@@ -2723,6 +2768,11 @@
   }
   window.studio.checkPower = checkPower;
   $("mFlags").onchange = () => ACT.toggleFlags();
+  $("mLowPower").onchange = () => {
+    prefs.lowPower = $("mLowPower").checked; save(); previewConfig();
+    setStatus(prefs.lowPower ? "Low-power preview on — the stage preview draws at 24 fps (12 fps while only ambient motion moves); recordings and exports are unchanged" : "Low-power preview off" + (lowPowerOn() ? " (still on: Automatically on battery)" : ""));
+  };
+  $("mLowPowerAuto").onchange = () => { prefs.lowPowerAuto = $("mLowPowerAuto").checked; save(); checkPower(); previewConfig(); };
   $("mVoice").onchange = () => { prefs.voice = $("mVoice").checked; save(); setStatus(prefs.voice ? "Podcast voice on — Finish → MP4 enhances the voice first" : "Podcast voice off — finished videos keep the voice as recorded"); };
   $("mMusic").onchange = () => { prefs.music = $("mMusic").checked; save(); setStatus(prefs.music ? "Background music on — Finish → MP4 lays " + String(prefs.musicTracks).split(",").join(" → ") + " under your voice" : "Background music off"); };
   $("mLogo").onchange = () => { prefs.logo = $("mLogo").checked; save(); setStatus(prefs.logo ? "Logo watermark on — Finish → MP4 burns it in" : "Logo watermark off"); };
@@ -2839,6 +2889,7 @@
           if (deskCaps.codeStale) setStatus("Khordegir Studio was updated while the app was running — quit the app completely and open it again so the recorder uses the new code", true);
           else if (!(deskCaps.api >= 2)) setStatus("This Khordegir Studio app is older than its Studio page (it was left running across an update): its recording stage cannot confirm the project and may record another project's slides — quit the app completely and open it again before recording", true);
           else if (!(session && session.flags.length)) setStatus(`Desktop app · ${deskCaps.gpuName || "GPU"} · stage recorder ${deskCaps.encoder}${deskCaps.gpu ? " (GPU)" : " (CPU)"} · mic recorded raw — R to record`);
+          if (deskCaps.gpuSoftware) setStatus("⚠ The app draws without the GPU (software rendering), which costs a lot of CPU — Help → Diagnostics shows why; try KHORDEGIR_GPU=auto or KHORDEGIR_OZONE=wayland/x11", "warn");
         } else setStatus("Desktop app: native recorder unavailable (" + deskCaps.error + ") — using the browser recorder", "warn");
       } catch (e) { deskCaps = null; }
     }

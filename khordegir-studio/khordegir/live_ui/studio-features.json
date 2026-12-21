@@ -344,6 +344,12 @@
    "selector": "[data-feature='view.visuals_off'],#mVisualsOff,#batteryOffer,#bBatteryOn,#bBatteryNo,#visualsOffNote,#voClose"
   },
   {
+   "id": "low_power_preview",
+   "before": "(new)",
+   "after": "View → Low-power preview (+ … automatically on battery, on by default): the Studio's embedded stage preview draws at 24 fps, 12 fps once a beat's entrances have settled and only ambient drift moves (Ken Burns, glow, dust), with frosted glass swapped for a tint. Always (not only in low power): the preview draws at most 30 fps (the export's rate) and stops drawing while the window is hidden/minimised, in the Prompter-only layout, or with Visuals off; the next-beat thumbnail page is unloaded while it is turned off. Only the preview changes: the desktop recorder's own 1920x1080 stage, the pop-out/OBS stage and Export are untouched, and while the browser recorder films this preview (tab/window capture) it draws every frame, exactly as before.",
+   "selector": "[data-feature='view.low_power'],[data-feature='view.low_power_auto'],#mLowPower,#mLowPowerAuto"
+  },
+  {
    "id": "read_aloud",
    "before": "(new)",
    "after": "🔊 Read (S) / Record → Read aloud: the computer reads each slide's script (Web Speech, the system's voices) and advances the stage + prompter when it finishes, like a real presentation — the spoken word is highlighted so the pronunciation can be learned before recording. Shift+S repeats this slide; → / ← jump and read from there; S, Esc or Record stops it. Preferences → Prompter → Read aloud: voice (best English/Persian voice by default, by the project's direction), speed 0.5–1.3, pause between slides, stop after each slide, Test. Never runs while recording. Offline — Studio voice (English): spoken by khordegir live (Piper, or espeak-ng) via /live/tts, used automatically when the browser has no English voice or one fails with synthesis-failed (setup: pip install piper-tts; python3 -m khordegir voices --install).",
