@@ -13,6 +13,7 @@ tags:
 - relaxing history
 youtube_playlist_id: ''
 privacy: public
+edit_style: calm   # calm cinema for every episode (PRINCIPLES.md → "Calm cinema"; channel.yaml `calm:` defaults)
 episodes:
 - slug: medieval-christmas-en
   title: What Christmas Was Really Like for Medieval Peasants | Calm History for Bedtime

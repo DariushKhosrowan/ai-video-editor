@@ -55,6 +55,10 @@ present on PipeWire desktops), NVIDIA driver for GPU encoding.
   `bash desktop/install-linux.sh --voice` (or `bash khordegir-studio/install-voice.sh`). Without them the ffmpeg voice
   chain is used. From a terminal: `khordegir enhance-voice <video> --preview`.
 * *App → Diagnostics* (menu bar, press Alt) shows the GPU the app runs on, the encoder, and the microphones found.
+* The Studio warns at start when Chromium fell back to software rendering (GPU compositing off): every stage frame is
+  then drawn by the CPU, which is what makes the GPU process sit at 80 %+ CPU. Diagnostics → Open GPU report shows why.
+* While the window is minimised or hidden, the Studio stops drawing its stage preview, and between takes the recorder's
+  off-screen stage parks its frame loop (it resumes on the real clock just before the first recorded frame).
 * *App → Slide editor* (Ctrl+E) opens the slide editor in its own window.
 * *App → Update Khordegir Studio…* (or the Studio's *Help → Update…*, with an *Update available* badge) updates this
   checkout from GitHub — your changes are kept, only changed dependencies are reinstalled, a failure rolls back — and

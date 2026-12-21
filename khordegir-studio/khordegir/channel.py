@@ -37,6 +37,8 @@ DEFAULTS: Dict[str, Any] = {
     "privacy": "private",
     "notify_subscribers": True,
     "music_profile": "sleep",
+    "calm": {"edit_style": "calm", "transition": "auto", "film_grain": True, "shot_seconds": [8, 14],
+             "chapter_cards": True, "ambient": "dust"},  # calm cinema defaults for new episodes (khordegir/calm.py)
     "description": {
         "welcome": "Welcome to Mazda Media. Settle in for a calm story from history.",
         "subscribe": "If you enjoyed this quiet hour of history, you are welcome to subscribe for the next story.",

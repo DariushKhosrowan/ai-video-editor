@@ -35,6 +35,8 @@ COMMON_KEYS = frozenset({
     "writer_note",
     # clean screen opt-out (default: eyebrows, kickers, chapter chips and counters are not drawn)
     "presentation_labels",
+    # calm cinema (edit_style: calm, stage/calm.js): shots, camera move + focal point, ambient life, chapter card
+    "shots", "photos", "video", "move", "focus", "zoom", "ambient", "chapter_card",
 })
 CINE_TRANSITIONS_V1 = frozenset({"none", "cut", "match", "whip", "zoom", "mask", "leak", "burn", "glitch", "carry", "dim"})
 # viral-v2 adds: flash (white flash cut), blur (cross-blur), ink (organic mask), push (slide push), wipe (edge-bar wipe),
@@ -294,6 +296,8 @@ def lint_video(video_dir: str | Path, pkg_root: Path | None = None) -> list[tupl
         return [(0, "ERROR", f"{yaml_path.name} must contain a YAML mapping")]
 
     transitions = load_transitions(root / "stage" / "fx.js")
+    from .calm import TRANSITIONS as _CALM_TR, calm_issues, is_calm, lint_hint
+    transitions |= set(_CALM_TR)  # calm cinema: dissolve, warm-dissolve, push-dissolve, blur-dissolve, dip-warm
     top_tr = doc.get("transition")
     if top_tr is not None and str(top_tr).strip() != "" and str(top_tr).strip() not in transitions:
         issues.append((0, "ERROR", f"unknown transition '{top_tr}'"))
@@ -486,9 +490,14 @@ def lint_video(video_dir: str | Path, pkg_root: Path | None = None) -> list[tupl
         from .catalog import lint_style
         issues.extend(lint_style(doc))
         issues.extend(license_issues(vdir, doc, slides))
-    # visual density (PRINCIPLES #20): no photo on 2 beats in a row, <= 2 uses, a fast-cut opening
-    from .density import density_issues, is_calm
-    issues.extend(density_issues([s for s in slides if isinstance(s, dict)], calm=is_calm(doc)))
+    if is_calm(doc):
+        # calm cinema (PRINCIPLES.md → Calm cinema) replaces the fast-format density rules (#20)
+        issues.extend(calm_issues(vdir, doc, [s if isinstance(s, dict) else {} for s in slides]))
+    else:
+        issues.extend(lint_hint(doc, vdir))
+        # visual density (PRINCIPLES #20): no photo on 2 beats in a row, <= 2 uses, a fast-cut opening
+        from .density import density_issues
+        issues.extend(density_issues([s for s in slides if isinstance(s, dict)]))
     # every beat shows a picture (#20 addendum) · circles only on real evidence (#22) — visuals.py
     from .visuals import image_issues
     issues.extend(image_issues(vdir, doc, slides, root))

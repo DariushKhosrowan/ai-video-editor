@@ -392,6 +392,25 @@ def load_project(
             resolved = resolve_asset_path(pdir, bg_field["image"], kind="image")
             if resolved is not None:
                 bg_field["_image_path"] = str(resolved)
+        # calm cinema (stage/calm.js): extra shots of a beat (photos, details, muted PD/CC clips) and a beat `video:`
+        for list_key in ("shots", "photos"):
+            if isinstance(s.get(list_key), list):
+                s[list_key] = [({"video": x} if re.search(r"\.(webm|mp4|ogv|mov)$", x, re.I) else {"photo": x}) if isinstance(x, str) else x
+                               for x in s[list_key]]
+        if isinstance(s.get("video"), str):
+            s["video"] = {"video": s["video"]}
+        for item in [s.get("video")] + list(s.get("shots") or []) + list(s.get("photos") or []):
+            if not isinstance(item, dict):
+                continue
+            for ik in ("photo", "image"):
+                if isinstance(item.get(ik), str):
+                    resolved = resolve_asset_path(pdir, item[ik], kind="image")
+                    if resolved is not None:
+                        item[f"_{ik}_path"] = str(resolved)
+            if isinstance(item.get("video"), str):
+                resolved = resolve_asset_path(pdir, item["video"], kind="file")
+                if resolved is not None:
+                    item["_video_path"] = str(resolved)
         for list_key in ("events", "cards", "panels", "chapters", "videos", "items"):
             items = s.get(list_key)
             if isinstance(items, list):

@@ -1,0 +1,1156 @@
+# Mazda Media · The Christmas Photo That Changed How We See Earth — SOURCE OF TRUTH (edit this file). Style kit: viral-v2 · theme mazda-media.
+# 80 beats · ~7:10 at 150 wpm. Apollo 8 (21–27 Dec 1968): the gamble, the far side, Earthrise, the Christmas Eve broadcast.
+# Visual density (PRINCIPLES #20): own picture per beat, fast-cut opening. Real public-domain NASA photos first (img/LICENSES.md); AI only for symbolic beats.
+# say = teleprompter text. Check: python3 -m khordegir lint .   Review: python3 -m khordegir stills .   Record: python3 -m khordegir live .
+title: The Christmas Photo That Changed How We See Earth
+style: viral-v2
+theme: mazda-media
+presenter: hidden
+chapters:
+- title: THE PHOTO
+  short: Christmas Eve 1968
+  image: b001-farside-horizon.jpg
+- title: PART 1 · THE GAMBLE
+  short: August 1968
+  image: b011-crew-backup.jpg
+- title: PART 2 · LIFTOFF
+  short: Dec 21
+  image: b023-walkout.jpg
+- title: PART 3 · THE FAR SIDE
+  short: Dec 24
+  image: b033-farside-crater.jpg
+- title: PART 4 · EARTHRISE
+  short: Orbit four
+  image: b003-earthrise-bw.jpg
+- title: PART 5 · CHRISTMAS EVE
+  short: Live from the Moon
+  image: b055-tv-earth.jpg
+- title: PART 6 · CHRISTMAS MORNING
+  short: Coming home
+  image: b034-ai-radio.jpg
+podcast:
+  show: Mazda Media
+  host: Dariush Khosrowan
+copy:
+- mp4
+- png
+- prompter
+youtube:
+  title: The Christmas Photo That Changed How We See Earth
+  alternate_titles:
+  - NASA Sent 3 Men to the Moon With 16 Weeks to Prepare
+  - 'Apollo 8: Christmas Eve on the Far Side of the Moon'
+  - Who Really Took the Most Famous Photo of Earth?
+  ab_test:
+    A: The Christmas Photo That Changed How We See Earth
+    B: NASA Sent 3 Men to the Moon With 16 Weeks to Prepare
+  thumbnail:
+    file: thumbnail.jpg
+    text: CHRISTMAS AROUND THE MOON
+    concept: 'The real NASA Earthrise photo (AS08-14-2383): the blue Earth rising over the grey lunar horizon, big white text CHRISTMAS AROUND THE MOON
+      with MOON in gold (1280×720).'
+  hook_15s: 234,000 miles from home. Christmas Eve, 1968. Three men look out of a tiny window, and see something no human had ever seen. Oh my God, one
+    of them says. Look at that.
+  description: '234,000 miles from home, on Christmas Eve 1968, three astronauts saw the Earth rise over the Moon, and took the photo that changed how we
+    see our planet. But they were never supposed to be there.
+
+
+    In August 1968 NASA made a huge gamble: send Apollo 8 around the Moon on the first crewed flight of the Saturn V, with about sixteen weeks to prepare.
+    This is the story of that gamble, the silent minutes behind the Moon, the Earthrise photo (and the twenty-year argument over who took it), the Christmas
+    Eve broadcast heard by up to a billion people, and the radio call that said "there is a Santa Claus".
+
+
+    Chapters
+
+    0:00 The hook
+
+    0:40 The Gamble
+
+    1:41 Liftoff
+
+    2:34 The Far Side
+
+    3:33 Earthrise
+
+    4:44 Christmas Eve
+
+    5:46 Christmas Morning
+
+
+    Sources
+
+    https://www.nasa.gov/missions/apollo/apollo-8-mission-details/ (NASA, Apollo 8 Mission Details)
+
+    https://www.nasa.gov/history/50-years-ago-considered-changes-to-apollo-8 (NASA History, Aug 1968 decision)
+
+    https://www.nasa.gov/missions/apollo/apollo-8-christmas-at-the-moon/ (NASA, Christmas at the Moon)
+
+    https://www.nasa.gov/centers-and-facilities/kennedy/a-bold-step-apollo-8-sends-first-human-flight-beyond-earth/ (NASA KSC, A Bold Step)
+
+    https://www.nasa.gov/missions/apollo/part-3-apollo-8-the-far-side/ (NASA, The Far Side)
+
+    https://www.nasa.gov/history/dec-27-1968-apollo-8-returns-from-the-moon/ (NASA History, Apollo 8 Returns)
+
+    https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_08a_Summary.htm (NASA SP-4029, Apollo 8 summary)
+
+    https://science.nasa.gov/earth/earth-observatory/all-of-you-on-the-good-earth-144427 (NASA Earth Observatory)
+
+    https://www.smithsonianmag.com/science-nature/who-took-legendary-earthrise-photo-apollo-8-180967505/ (Smithsonian, Andrew Chaikin)
+
+    https://www.archives.gov/exhibits/eyewitness/html.php?section=25 (National Archives, A View from Lunar Orbit)
+
+    https://time.com/5475697/apollo-8-50-years-later/ (TIME, 2018, 16 weeks)
+
+    https://airandspace.si.edu/stories/editorial/first-moon-apollo-8-and-soviet-union (Smithsonian NASM)
+
+    https://www.nasa.gov/history/55-years-ago-seven-months-before-the-moon-landing (NASA History, 2023)
+
+    https://www.nasa.gov/blogs/missions/2026/04/06/artemis-ii-flight-day-6-lunar-flyby-updates (NASA, Artemis II flyby, 6 Apr 2026)
+
+
+    Photos: public-domain NASA images (images.nasa.gov), including the original Earthrise frames AS08-14-2383 and AS08-14-2384, and the 1969 Apollo 8 stamp.
+    Symbolic illustrations (a calendar, a clock, a folder, a radio, a telegram, a 1968 living room) are AI-generated; no AI images of real people. Full
+    credits in the video''s licence file.
+
+
+    (Chapter times are estimated at 150 words per minute; adjust after the voice-over is cut.)
+
+
+    #history #apollo8 #space'
+  chapters:
+  - 0:00 The hook
+  - 0:40 The Gamble
+  - 1:41 Liftoff
+  - 2:34 The Far Side
+  - 3:33 Earthrise
+  - 4:44 Christmas Eve
+  - 5:46 Christmas Morning
+  tags:
+  - apollo 8
+  - earthrise
+  - apollo 8 christmas eve
+  - christmas eve 1968
+  - nasa history
+  - space history
+  - first humans to orbit the moon
+  - frank borman
+  - jim lovell
+  - bill anders
+  - saturn v
+  - genesis reading
+  - moon mission
+  - artemis ii
+  - history explained
+  - mazda media
+  political: false
+  pinned_comment: Would you have said yes to flying around the Moon with only 16 weeks to prepare?
+  shorts:
+  - beats:
+    - 1
+    - 7
+    seconds: 28
+    hook_caption: THEY WERE NEVER SUPPOSED TO BE THERE
+    title: The photo nobody planned to take
+  - beats:
+    - 48
+    - 52
+    seconds: 29
+    hook_caption: WHO REALLY TOOK EARTHRISE?
+    title: The 20-year fight over one photo
+  - beats:
+    - 64
+    - 68
+    seconds: 27
+    hook_caption: THERE IS A SANTA CLAUS
+    title: The Christmas message from the Moon
+  estimated_runtime: '7:10'
+  narration_words: 1077
+sources:
+- https://www.nasa.gov/missions/apollo/apollo-8-mission-details/ (NASA, Apollo 8 Mission Details)
+- https://www.nasa.gov/history/50-years-ago-considered-changes-to-apollo-8 (NASA History, Aug 1968 decision)
+- https://www.nasa.gov/missions/apollo/apollo-8-christmas-at-the-moon/ (NASA, Christmas at the Moon)
+- https://www.nasa.gov/centers-and-facilities/kennedy/a-bold-step-apollo-8-sends-first-human-flight-beyond-earth/ (NASA KSC, A Bold Step)
+- https://www.nasa.gov/missions/apollo/part-3-apollo-8-the-far-side/ (NASA, The Far Side)
+- https://www.nasa.gov/history/dec-27-1968-apollo-8-returns-from-the-moon/ (NASA History, Apollo 8 Returns)
+- https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_08a_Summary.htm (NASA SP-4029, Apollo 8 summary)
+- https://science.nasa.gov/earth/earth-observatory/all-of-you-on-the-good-earth-144427 (NASA Earth Observatory)
+- https://www.smithsonianmag.com/science-nature/who-took-legendary-earthrise-photo-apollo-8-180967505/ (Smithsonian, Andrew Chaikin)
+- https://www.archives.gov/exhibits/eyewitness/html.php?section=25 (National Archives, A View from Lunar Orbit)
+- https://time.com/5475697/apollo-8-50-years-later/ (TIME, 2018, 16 weeks)
+- https://airandspace.si.edu/stories/editorial/first-moon-apollo-8-and-soviet-union (Smithsonian NASM)
+- https://www.nasa.gov/history/55-years-ago-seven-months-before-the-moon-landing (NASA History, 2023)
+- https://www.nasa.gov/blogs/missions/2026/04/06/artemis-ii-flight-day-6-lunar-flyby-updates (NASA, Artemis II flyby, 6 Apr 2026)
+slides:
+- template: big_number
+  act: 1
+  chapter_title: THE PHOTO
+  say: 234,000 miles from home. Christmas Eve, 1968.
+  number: 234,000
+  suffix: ' miles'
+  caption: from home · Christmas Eve *1968*
+  image: b001-farside-horizon.jpg
+  motion: zoom-out
+  retention: hook-consequence
+  source: NASA KSC, "A Bold Step" (2018)
+- template: viral_podcast
+  act: 1
+  chapter_title: THE PHOTO
+  say: Three men look out of a tiny window.
+  photo: b002-crew-portrait.jpg
+  text: Three men. One *tiny* window.
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.0
+    to:
+      x: 50
+      y: 45
+      z: 1.15
+  cine_transition: whip
+- template: viral_podcast
+  act: 1
+  chapter_title: THE PHOTO
+  say: And see what no human had ever seen.
+  photo: b003-earthrise-bw.jpg
+  text: Something *no human* had seen
+  shot:
+    from:
+      x: 50
+      y: 60
+      z: 1.0
+    to:
+      x: 52
+      y: 45
+      z: 1.5
+  source: NASA Earth Observatory, "All of You on the Good Earth" (2018)
+- template: kinetic_words
+  act: 1
+  chapter_title: THE PHOTO
+  say: Oh my God, one of them says. Look at that.
+  text: '"Oh my God… / look at *that*."'
+  image: b004-earth-rising-oblique.jpg
+  cine_transition: punch
+  source: Apollo 8 onboard transcript, via NASA Earth Observatory (2018)
+- template: viral_podcast
+  act: 1
+  chapter_title: THE PHOTO
+  say: His photo becomes one of the most famous ever taken.
+  photo: b005-earthrise.jpg
+  text: '*Earthrise*'
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.0
+    to:
+      x: 50
+      y: 42
+      z: 1.35
+  cine_transition: flash
+  source: Smithsonian, Chaikin (2018); NASA image AS08-14-2383
+- template: montage
+  act: 1
+  chapter_title: THE PHOTO
+  say: They were never supposed to be there. Not that month. Not to the Moon.
+  panels:
+  - photo: b006-ai-calendar.jpg
+    text: Not that *month*
+    at: month
+  - photo: b006-rollout.jpg
+    text: Not to the *Moon*
+    at: Moon
+  retention: open-loop
+- template: question_hook
+  act: 1
+  chapter_title: THE PHOTO
+  say: So why did NASA send them with four months to prepare?
+  question: Why the *rush* to the Moon?
+  cta: Stay to the end
+  guess_seconds: 0
+  image: b007-ai-dossier.jpg
+  source: 'NASA History, "50 Years Ago: Considered Changes to Apollo 8" (2018)'
+- template: stat_counter
+  act: 1
+  chapter_title: THE PHOTO
+  say: The Saturn V had flown only twice. Both times empty.
+  value: '2'
+  label: Saturn V flights before Apollo 8 · both *uncrewed*
+  color: danger
+  count_at: twice
+  image: b008-rollout2.jpg
+  source: 'NASA History, "50 Years Ago: Considered Changes to Apollo 8" (Apollo 4, Apollo 6)'
+- template: kinetic_words
+  act: 1
+  chapter_title: THE PHOTO
+  say: Stay for the radio call from the Moon on Christmas morning.
+  text: The *Christmas morning* / radio call
+  image: b009-mission-control.jpg
+  retention: payoff-promise
+- template: chapter_map
+  act: 1
+  chapter_title: THE PHOTO
+  say: The gamble. The launch. The far side. The photo. And Christmas Eve.
+  mode: overview
+  title: The *story*
+  reveal_words:
+  - gamble
+  - launch
+  - far
+  - photo
+  - Christmas
+  chapters:
+  - title: The gamble
+  - title: Liftoff
+  - title: The far side
+  - title: Earthrise
+  - title: Christmas Eve
+  - title: Coming home
+  image: b010-moon-full.jpg
+- template: chapter_title
+  act: 2
+  chapter_title: PART 1 · THE GAMBLE
+  say: Part one. The gamble. August 1968.
+  number: 1
+  total: 6
+  title: The *gamble*
+  subtitle: August 1968
+  image: b011-crew-backup.jpg
+- template: viral_podcast
+  act: 2
+  chapter_title: PART 1 · THE GAMBLE
+  say: In 1961, President Kennedy set America a goal.
+  photo: b012-jfk-1961.jpg
+  text: 1961 · a *goal*
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 48
+      y: 40
+      z: 1.3
+  source: NASA KSC, "A Bold Step" (2018); NASA image S70-18218 (25 May 1961)
+- template: kinetic_words
+  act: 2
+  chapter_title: PART 1 · THE GAMBLE
+  say: Land a man on the Moon before the decade was out.
+  text: The Moon / before *1970*
+  image: b013-moon-entire.jpg
+  source: NASA KSC, "A Bold Step" (2018)
+- template: viral_podcast
+  act: 2
+  chapter_title: PART 1 · THE GAMBLE
+  say: By the summer of 1968, that clock was running out.
+  photo: b014-ai-clock.jpg
+  text: 1968 · the clock is *ticking*
+  shot:
+    from:
+      x: 60
+      y: 50
+      z: 1.0
+    to:
+      x: 62
+      y: 48
+      z: 1.3
+- template: kinetic_text
+  act: 2
+  chapter_title: PART 1 · THE GAMBLE
+  say: The lunar module, the small craft built to land on the Moon, had too many problems. It would not be ready before 1969.
+  text: The lander *wasn't ready*
+  subtext: Not before early 1969
+  image: b015-sim.jpg
+  align: start
+  source: 'NASA History, "50 Years Ago: Considered Changes to Apollo 8" (2018)'
+- template: name_tag
+  act: 2
+  chapter_title: PART 1 · THE GAMBLE
+  say: So a NASA manager named George Low had a bold idea.
+  image: b016-low.jpg
+  name: George M. Low
+  role: Apollo Spacecraft Program Manager
+  at: Low
+  source: 'NASA History, "50 Years Ago: Considered Changes to Apollo 8" (2018)'
+- template: kinetic_words
+  act: 2
+  chapter_title: PART 1 · THE GAMBLE
+  say: Forget the lander. Send the crew around the Moon anyway.
+  text: Forget the *lander*. / Go to the *Moon*.
+  image: b017-high-lunar.jpg
+  cine_slam:
+  - word: anyway
+    text: ANYWAY.
+  source: 'NASA History, "50 Years Ago: Considered Changes to Apollo 8" (2018)'
+- template: viral_podcast
+  act: 2
+  chapter_title: PART 1 · THE GAMBLE
+  say: There was another worry. Intelligence reports said the Soviets might send cosmonauts around the Moon first.
+  photo: b007-ai-dossier.jpg
+  text: The *Soviets* might go first
+  shot:
+    from:
+      x: 55
+      y: 55
+      z: 1.0
+    to:
+      x: 62
+      y: 58
+      z: 1.35
+  source: NASA History (2018); Smithsonian National Air and Space Museum, "First to the Moon" (2018)
+- template: name_tag
+  act: 2
+  chapter_title: PART 1 · THE GAMBLE
+  say: Deke Slayton, who picked the crews, called commander Frank Borman back to Houston.
+  image: b019-slayton.jpg
+  name: Deke Slayton
+  role: Chief of Flight Crew Operations
+  at: Slayton
+  side: end
+  source: 'NASA History, "50 Years Ago: Considered Changes to Apollo 8" (2018)'
+- template: viral_podcast
+  act: 2
+  chapter_title: PART 1 · THE GAMBLE
+  say: Borman said yes on the spot. His crew, Jim Lovell and Bill Anders.
+  photo: b020-crew-walk.jpg
+  text: Borman · Lovell · *Anders*
+  shot:
+    from:
+      x: 40
+      y: 45
+      z: 1.0
+    to:
+      x: 45
+      y: 40
+      z: 1.3
+  source: 'NASA History, "50 Years Ago: Considered Changes to Apollo 8" (2018)'
+- template: big_number
+  act: 2
+  chapter_title: PART 1 · THE GAMBLE
+  say: Their time to prepare for a trip no human had ever made? About sixteen weeks.
+  number: '16'
+  suffix: ' weeks'
+  caption: to get ready for the *Moon*
+  image: b006-ai-calendar.jpg
+  color: danger
+  source: TIME, "Apollo 8 Astronauts Reflect…" (2018); NASA History ("only four months")
+- template: rehook_card
+  act: 2
+  chapter_title: PART 1 · THE GAMBLE
+  say: But a plan is one thing. Could the most powerful rocket ever flown carry people safely?
+  kicker: But here's the twist
+  question: Could the rocket carry *people*?
+  next: 'Next · Part 2: Liftoff'
+  image: b022-saturn-s1c.jpg
+  at: plan
+  retention: re-hook
+- template: chapter_title
+  act: 3
+  chapter_title: PART 2 · LIFTOFF
+  say: Part two. Liftoff. December 21, 1968.
+  number: 2
+  total: 6
+  title: '*Liftoff*'
+  subtitle: Dec 21, 1968 · 7:51 a.m. EST
+  image: b023-walkout.jpg
+  source: NASA, Apollo 8 Mission Details
+- template: parallax_photo
+  act: 3
+  chapter_title: PART 2 · LIFTOFF
+  say: At 7:51 in the morning, the crew sat on top of Pad 39A in Florida.
+  image: b024-launch2.jpg
+  title: Launch Pad *39A*
+  move: rise
+  source: NASA, Apollo 8 Mission Details
+- template: stat_counter
+  act: 3
+  chapter_title: PART 2 · LIFTOFF
+  say: Five engines lit, with seven and a half million pounds of thrust.
+  value: '7.5'
+  decimals: 1
+  suffix: M
+  label: pounds of thrust at liftoff
+  count_at: engines
+  image: b025-launch1.jpg
+  source: 'NASA History, "55 Years Ago: Seven Months Before the Moon Landing" (2023)'
+- template: viral_podcast
+  act: 3
+  chapter_title: PART 2 · LIFTOFF
+  say: It was the first time a Saturn V had ever carried a crew.
+  photo: b006-rollout.jpg
+  text: First *crewed* Saturn V
+  shot:
+    from:
+      x: 60
+      y: 50
+      z: 1.0
+    to:
+      x: 65
+      y: 45
+      z: 1.3
+  source: 'NASA, "Apollo 8: Christmas at the Moon" (2019)'
+- template: kinetic_text
+  act: 3
+  chapter_title: PART 2 · LIFTOFF
+  say: In the firing room, engineers watched every number.
+  image: b027-lcc.jpg
+  text: Every number *watched*
+  align: start
+  source: NASA image 6972887 (Launch Control Center, Apollo 8)
+- template: viral_podcast
+  act: 3
+  chapter_title: PART 2 · LIFTOFF
+  say: Less than three hours later, the third stage fired again and threw them toward the Moon.
+  photo: b028-sivb.jpg
+  text: Next stop · the *Moon*
+  shot:
+    from:
+      x: 47
+      y: 62
+      z: 1.4
+    to:
+      x: 47
+      y: 60
+      z: 1.9
+  source: NASA, Apollo 8 Mission Details (TLI at 2 h 50 min)
+- template: stat_counter
+  act: 3
+  chapter_title: PART 2 · LIFTOFF
+  say: They hit 24,208 miles per hour. No human had ever flown that fast.
+  value: '24208'
+  label: miles per hour · a human *record*
+  count_at: hit
+  image: b029-earth-atlantic.jpg
+  source: NASA KSC, "A Bold Step" (2018)
+- template: viral_podcast
+  act: 3
+  chapter_title: PART 2 · LIFTOFF
+  say: And for the first time, people saw the whole Earth as a ball, hanging in black space.
+  photo: b030-earth-se.jpg
+  text: The *whole* Earth
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.0
+    to:
+      x: 45
+      y: 45
+      z: 1.25
+  source: 'NASA, "Part 3: Apollo 8 – The Far Side" (2018)'
+- template: true_false
+  act: 3
+  chapter_title: PART 2 · LIFTOFF
+  say: True or false? Apollo 8 carried a lunar lander. Three, two, one. False.
+  statement: Apollo 8 carried a *lunar lander*
+  verdict: 'false'
+  verdict_at: 'False'
+  explanation: Only a *dummy* the same weight
+  image: b031-goclenius.jpg
+  source: NASA SP-4029, Apollo by the Numbers (LM test article, 19,900 lb)
+- template: rehook_card
+  act: 3
+  chapter_title: PART 2 · LIFTOFF
+  say: Three days later, they had to fire their engine behind the Moon, out of radio contact. What if it failed?
+  kicker: The real danger
+  question: What if the engine *failed*?
+  next: 'Next · Part 3: The far side'
+  image: b010-moon-full.jpg
+  at: failed
+  retention: re-hook
+- template: chapter_title
+  act: 4
+  chapter_title: PART 3 · THE FAR SIDE
+  say: Part three. The far side. December 24.
+  number: 3
+  total: 6
+  title: The *far side*
+  subtitle: Christmas Eve, 1968
+  image: b033-farside-crater.jpg
+- template: viral_podcast
+  act: 4
+  chapter_title: PART 3 · THE FAR SIDE
+  say: About 69 hours after launch, Apollo 8 slipped behind the Moon. The radio went silent.
+  photo: b034-ai-radio.jpg
+  text: Signal *lost*
+  shot:
+    from:
+      x: 62
+      y: 50
+      z: 1.0
+    to:
+      x: 66
+      y: 48
+      z: 1.3
+  cine_slam:
+  - word: silent
+    text: SILENT.
+  source: NASA, Apollo 8 Mission Details (LOS at 68 h 58 min)
+- template: big_number
+  act: 4
+  chapter_title: PART 3 · THE FAR SIDE
+  say: Out of sight, they fired the main engine for four minutes, to slow down and be captured by the Moon.
+  number: '4'
+  suffix: ' min'
+  caption: engine burn · out of contact
+  image: b035-farside-vertical2.jpg
+  motion: zoom-out
+  source: NASA, Apollo 8 Mission Details (LOI burn 4 min 2 s)
+- template: viral_podcast
+  act: 4
+  chapter_title: PART 3 · THE FAR SIDE
+  say: In Houston, Mission Control could only wait.
+  photo: b036-flight-director.jpg
+  text: Houston could only *wait*
+  shot:
+    from:
+      x: 40
+      y: 50
+      z: 1.0
+    to:
+      x: 35
+      y: 45
+      z: 1.35
+  source: NASA KSC, "A Bold Step" (2018)
+- template: stat_counter
+  act: 4
+  chapter_title: PART 3 · THE FAR SIDE
+  say: The silence lasted thirty-seven minutes and thirty-two seconds.
+  value: '37'
+  suffix: ' min'
+  label: of silence · plus 32 seconds
+  count_at: silence
+  color: danger
+  image: b009-mission-control.jpg
+  source: NASA KSC, "A Bold Step" (2018)
+- template: kinetic_text
+  act: 4
+  chapter_title: PART 3 · THE FAR SIDE
+  say: Meanwhile, three men became the first humans to see the far side of the Moon with their own eyes.
+  text: The first humans to see the *far side*
+  image: b038-farside-terminator.jpg
+  align: start
+  source: NASA, Apollo 8 Mission Details
+- template: viral_podcast
+  act: 4
+  chapter_title: PART 3 · THE FAR SIDE
+  say: Then the data came back. We've got it, NASA's commentator announced. Apollo 8 now in lunar orbit!
+  photo: b039-tv-moon.jpg
+  text: '"Apollo 8 now in *lunar orbit*!"'
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.0
+    to:
+      x: 50
+      y: 50
+      z: 1.25
+  cine_transition: flash
+  source: NASA KSC, "A Bold Step" (2018)
+- template: quote_cinematic
+  act: 4
+  chapter_title: PART 3 · THE FAR SIDE
+  say: 'Asked what the Moon looked like, Anders said: Like dirty beach sand with lots of footprints in it.'
+  quote: Like dirty beach sand with lots of *footprints* in it.
+  author: Bill Anders
+  role: Apollo 8 lunar module pilot
+  year: '1968'
+  image: b040-anders.jpg
+  source: NASA KSC, "A Bold Step" (2018)
+- template: subscribe_nudge
+  act: 4
+  chapter_title: PART 3 · THE FAR SIDE
+  say: Quick pause. If you're enjoying this, subscribe. It really helps a small channel.
+  text: If you're enjoying this, *subscribe*. It helps a small channel.
+  channel: Mazda Media
+  at: subscribe
+  image: b041-tranquility.jpg
+  dim: 0.4
+  retention: subscribe-nudge
+- template: rehook_card
+  act: 4
+  chapter_title: PART 3 · THE FAR SIDE
+  say: They would circle the Moon ten times. On the fourth orbit, something nobody planned to photograph rose over the horizon. What was it?
+  kicker: But here's the twist
+  question: What rose over the *horizon*?
+  next: 'Next · Part 4: Earthrise'
+  image: b042-tv-moon2.jpg
+  at: rose
+  retention: re-hook
+  source: NASA KSC, "A Bold Step" (2018); NASA Earth Observatory (2018, "unplanned photo")
+- template: chapter_title
+  act: 5
+  chapter_title: PART 4 · EARTHRISE
+  say: Part four. Earthrise.
+  number: 4
+  total: 6
+  title: '*Earthrise*'
+  subtitle: Orbit four · Dec 24, 1968
+  image: b003-earthrise-bw.jpg
+- template: viral_podcast
+  act: 5
+  chapter_title: PART 4 · EARTHRISE
+  say: Borman was turning the spacecraft. Anders was photographing craters for future landing sites.
+  photo: b044-crater-vertical.jpg
+  text: Craters, craters, *craters*
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.0
+    to:
+      x: 40
+      y: 40
+      z: 1.4
+  source: NASA KSC, "A Bold Step" (2018); Smithsonian, Chaikin (2018)
+- template: quote_highlight
+  act: 5
+  chapter_title: PART 4 · EARTHRISE
+  say: Then Anders glanced up. Oh my God! Look at that picture over there! Here's the Earth coming up. Wow, is that pretty!
+  quote: Oh my God! Look at that picture over there! Here's the *Earth* coming up. Wow, is that *pretty*!
+  highlights:
+  - Earth
+  - pretty
+  speaker: Bill Anders
+  role: onboard tape, Dec 24, 1968
+  image: b004-earth-rising-oblique.jpg
+  source: Smithsonian, Chaikin (2018), onboard tape
+- template: kinetic_words
+  act: 5
+  chapter_title: PART 4 · EARTHRISE
+  say: Borman joked, don't take that, it's not scheduled.
+  text: '"Don''t take that. / It''s not *scheduled*."'
+  image: b017-high-lunar.jpg
+  source: Smithsonian, Chaikin (2018), onboard tape
+- template: viral_podcast
+  act: 5
+  chapter_title: PART 4 · EARTHRISE
+  say: Anders urgently asked Lovell for a roll of color film.
+  photo: b047-ai-film.jpg
+  text: A roll of *color film*
+  shot:
+    from:
+      x: 60
+      y: 50
+      z: 1.0
+    to:
+      x: 66
+      y: 46
+      z: 1.35
+  source: Smithsonian, Chaikin (2018), onboard tape
+- template: zoom_to_detail
+  act: 5
+  chapter_title: PART 4 · EARTHRISE
+  say: He snapped two color frames. One of them is this. Frame 2383, on film magazine 14.
+  image: b005-earthrise.jpg
+  focus: auto
+  zoom: 1.8
+  label: AS08-14-2383
+  at: snapped
+  caption: The original NASA frame
+  caption_at: Frame
+  source: NASA image AS08-14-2383; Smithsonian, Chaikin (2018)
+- template: but_wait
+  act: 5
+  chapter_title: PART 4 · EARTHRISE
+  say: But wait. For almost twenty years, the credit went to someone else.
+  sub: For almost 20 years, credit went to *someone else*
+  at: wait
+  image: b049-borman.jpg
+  source: Smithsonian, Chaikin (2018)
+- template: viral_podcast
+  act: 5
+  chapter_title: PART 4 · EARTHRISE
+  say: In 1969, Borman told Life magazine that he grabbed the camera and took the picture himself.
+  photo: b050-yorktown-crew.jpg
+  text: Borman's *version*
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 55
+      y: 40
+      z: 1.3
+  source: Smithsonian, Chaikin (2018)
+- template: viral_podcast
+  act: 5
+  chapter_title: PART 4 · EARTHRISE
+  say: Then historian Andrew Chaikin listened to the onboard tapes. The voice that saw the Earth first was Anders.
+  photo: b051-debrief.jpg
+  text: The tapes say *Anders*
+  shot:
+    from:
+      x: 45
+      y: 50
+      z: 1.0
+    to:
+      x: 50
+      y: 45
+      z: 1.3
+  source: Smithsonian, Chaikin (2018)
+- template: kinetic_text
+  act: 5
+  chapter_title: PART 4 · EARTHRISE
+  say: In 1988, Borman admitted it in public. Anders took the photo.
+  text: '1988 · Borman admits: *Anders* took it'
+  image: b029-earth-atlantic.jpg
+  align: start
+  source: Smithsonian, Chaikin (2018)
+- template: quote_cinematic
+  act: 5
+  chapter_title: PART 4 · EARTHRISE
+  say: 'Anders later put it simply: We came all this way to explore the Moon, and the most important thing is that we discovered the Earth.'
+  quote: We came all this way to explore the Moon, and the most important thing is that we discovered the *Earth*.
+  author: Bill Anders
+  role: Apollo 8 lunar module pilot
+  image: b040-anders.jpg
+  source: NASA KSC, "A Bold Step" (2018)
+- template: rehook_card
+  act: 5
+  chapter_title: PART 4 · EARTHRISE
+  say: But that night, the crew still had a job to do. A live broadcast to the largest audience in history. What would they say?
+  kicker: The real question
+  question: What would they *say*?
+  next: 'Next · Part 5: Christmas Eve'
+  image: b054-ai-tv-living.jpg
+  at: say
+  retention: re-hook
+  source: 'NASA, "Apollo 8: Christmas at the Moon" (2019)'
+- template: chapter_title
+  act: 6
+  chapter_title: PART 5 · CHRISTMAS EVE
+  say: Part five. Christmas Eve, live from the Moon.
+  number: 5
+  total: 6
+  title: Christmas *Eve*
+  subtitle: Live from lunar orbit
+  image: b055-tv-earth.jpg
+- template: quote_highlight
+  act: 6
+  chapter_title: PART 5 · CHRISTMAS EVE
+  say: Borman later recalled being told they would have the largest audience that had ever listened to a human voice.
+  quote: We were told that on Christmas Eve we would have the *largest audience* that had ever listened to a human voice.
+  highlights:
+  - largest audience
+  speaker: Frank Borman
+  role: recalled in 2008
+  image: b039-tv-moon.jpg
+  source: 'NASA, "Apollo 8: Christmas at the Moon" (2019)'
+- template: big_number
+  act: 6
+  chapter_title: PART 5 · CHRISTMAS EVE
+  say: Estimates run from half a billion to a billion people, in 64 countries.
+  number: '1'
+  suffix: ' billion'
+  caption: people · in *64* countries
+  detail: Other estimates · about half a billion
+  image: b042-tv-moon2.jpg
+  source: NASA SP-4029, Apollo 8 summary (1 billion, 64 countries); National Archives (half a billion)
+- template: kinetic_words
+  act: 6
+  chapter_title: PART 5 · CHRISTMAS EVE
+  say: NASA's only instruction, Borman said, was to do something appropriate.
+  text: Do something *appropriate*
+  image: b051-debrief.jpg
+  source: 'NASA, "Apollo 8: Christmas at the Moon" (2019)'
+- template: viral_podcast
+  act: 6
+  chapter_title: PART 5 · CHRISTMAS EVE
+  say: As the gray Moon rolled by on screen, Bill Anders began to read.
+  photo: b041-tranquility.jpg
+  text: Anders begins to *read*
+  shot:
+    from:
+      x: 40
+      y: 60
+      z: 1.0
+    to:
+      x: 55
+      y: 45
+      z: 1.35
+  source: NASA, Apollo 8 Timeline (SP-4029)
+- template: quote_highlight
+  act: 6
+  chapter_title: PART 5 · CHRISTMAS EVE
+  say: In the beginning, God created the heaven and the earth.
+  quote: In the beginning God created the heaven and the *earth*.
+  highlights:
+  - earth
+  speaker: Genesis 1:1, read by Bill Anders
+  role: Dec 24, 1968
+  image: b001-farside-horizon.jpg
+  source: NASA, Apollo 8 Timeline (SP-4029); NASA Mission Details
+- template: viral_podcast
+  act: 6
+  chapter_title: PART 5 · CHRISTMAS EVE
+  say: Lovell read next. He later said those verses are a foundation of many of the world's religions, not just one.
+  photo: b023-walkout.jpg
+  text: Lovell reads *next*
+  shot:
+    from:
+      x: 55
+      y: 45
+      z: 1.0
+    to:
+      x: 60
+      y: 40
+      z: 1.3
+  source: 'NASA, "Apollo 8: Christmas at the Moon" (2019)'
+- template: quote_cinematic
+  act: 6
+  chapter_title: PART 5 · CHRISTMAS EVE
+  say: 'Then Borman closed: Good night, good luck, a Merry Christmas and God bless all of you, all of you on the good Earth.'
+  quote: Good night, good luck, a Merry Christmas and God bless all of you, all of you on the *good Earth*.
+  author: Frank Borman
+  role: Apollo 8 commander
+  year: '1968'
+  image: b049-borman.jpg
+  source: NASA, Apollo 8 Mission Details
+- template: viral_podcast
+  act: 6
+  chapter_title: PART 5 · CHRISTMAS EVE
+  say: It came at the end of a turbulent, painful year, full of war and grief.
+  photo: b063-ai-newspapers.jpg
+  text: The end of a *hard* year
+  shot:
+    from:
+      x: 55
+      y: 55
+      z: 1.0
+    to:
+      x: 60
+      y: 52
+      z: 1.3
+  source: 'NASA, "Apollo 8: Christmas at the Moon" (2019); NASA KSC (2018)'
+- template: rehook_card
+  act: 6
+  chapter_title: PART 5 · CHRISTMAS EVE
+  say: But they were still circling the Moon. To come home, the same engine had to fire again, behind the Moon, on Christmas morning.
+  kicker: One more burn
+  question: Would the engine fire *again*?
+  next: 'Next · Part 6: Christmas morning'
+  image: b064-farside-vertical.jpg
+  at: fire
+  retention: re-hook
+  source: NASA KSC, "A Bold Step" (2018)
+- template: chapter_title
+  act: 7
+  chapter_title: PART 6 · CHRISTMAS MORNING
+  say: Part six. Christmas morning.
+  number: 6
+  total: 6
+  title: Christmas *morning*
+  subtitle: Dec 25, 1968
+  image: b034-ai-radio.jpg
+- template: viral_podcast
+  act: 7
+  chapter_title: PART 6 · CHRISTMAS MORNING
+  say: After ten orbits, the engine had to burn for three minutes and twenty-three seconds, out of contact again.
+  photo: b031-goclenius.jpg
+  text: 3 min 23 s · *out of contact*
+  shot:
+    from:
+      x: 40
+      y: 45
+      z: 1.0
+    to:
+      x: 45
+      y: 50
+      z: 1.4
+  source: NASA, Apollo 8 Mission Details (TEI 3 min 23 s)
+- template: viral_podcast
+  act: 7
+  chapter_title: PART 6 · CHRISTMAS MORNING
+  say: Once more, Houston waited for a voice.
+  photo: b036-flight-director.jpg
+  text: Houston *waits*
+  shot:
+    from:
+      x: 50
+      y: 40
+      z: 1.0
+    to:
+      x: 45
+      y: 45
+      z: 1.3
+- template: quote_cinematic
+  act: 7
+  chapter_title: PART 6 · CHRISTMAS MORNING
+  say: 'Then Jim Lovell came on the radio: Please be informed, there is a Santa Claus.'
+  quote: Please be informed, there is a *Santa Claus*.
+  author: Jim Lovell
+  role: Apollo 8 command module pilot
+  year: Dec 25, 1968
+  image: b068-lovell.jpg
+  retention: payoff
+  source: 'NASA, "Apollo 8: Christmas at the Moon" (2019)'
+- template: stat_counter
+  act: 7
+  chapter_title: PART 6 · CHRISTMAS MORNING
+  say: On December 27, they hit the atmosphere at 24,696 miles per hour.
+  value: '24696'
+  label: mph at reentry
+  count_at: hit
+  color: danger
+  image: b069-reentry.jpg
+  source: NASA, Apollo 8 Mission Details
+- template: viral_podcast
+  act: 7
+  chapter_title: PART 6 · CHRISTMAS MORNING
+  say: They splashed down in the Pacific, before sunrise, near the carrier USS Yorktown.
+  photo: b070-frogmen.jpg
+  text: Splashdown · *Pacific*
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.0
+    to:
+      x: 55
+      y: 45
+      z: 1.3
+  source: NASA, Apollo 8 Mission Details; NASA KSC (2018)
+- template: viral_podcast
+  act: 7
+  chapter_title: PART 6 · CHRISTMAS MORNING
+  say: 147 hours after launch, and precisely on time.
+  photo: b071-hoist.jpg
+  text: 147 hours · *on time*
+  stat_value: '147'
+  stat_label: hours
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 50
+      y: 40
+      z: 1.3
+  source: NASA, Apollo 8 Mission Details
+- template: kinetic_text
+  act: 7
+  chapter_title: PART 6 · CHRISTMAS MORNING
+  say: 'A telegram to Borman summed it up: Thank you, Apollo 8. You saved 1968.'
+  text: '"Thank you Apollo 8. You saved *1968*."'
+  subtext: Telegram from an unknown well-wisher
+  image: b072-ai-telegram.jpg
+  align: start
+  cine_slam:
+  - word: saved
+    text: SAVED 1968.
+  source: 'NASA History, "Dec. 27, 1968: Apollo 8 Returns from the Moon" (2018)'
+- template: viral_podcast
+  act: 7
+  chapter_title: PART 6 · CHRISTMAS MORNING
+  say: TIME magazine named the three of them its Men of the Year.
+  photo: b050-yorktown-crew.jpg
+  text: TIME's Men of the *Year*
+  shot:
+    from:
+      x: 45
+      y: 45
+      z: 1.0
+    to:
+      x: 40
+      y: 40
+      z: 1.3
+  source: 'NASA History, "Dec. 27, 1968: Apollo 8 Returns from the Moon" (2018)'
+- template: viral_podcast
+  act: 7
+  chapter_title: PART 6 · CHRISTMAS MORNING
+  say: In 1969, Earthrise went on a US postage stamp.
+  photo: b074-stamp.jpg
+  text: 1969 · a *stamp*
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.0
+    to:
+      x: 50
+      y: 45
+      z: 1.25
+  source: NASA KSC, "A Bold Step" (2018) (stamp issued May 5, 1969)
+- template: kinetic_words
+  act: 7
+  chapter_title: PART 6 · CHRISTMAS MORNING
+  say: And the photo is often credited with inspiring the first Earth Day, in 1970.
+  text: Often credited / the first *Earth Day*
+  image: b030-earth-se.jpg
+  source: NASA History (2018); Smithsonian, Chaikin (2018)
+- template: viral_podcast
+  act: 7
+  chapter_title: PART 6 · CHRISTMAS MORNING
+  say: Seven months after Apollo 8, Apollo 11 landed on the Moon.
+  photo: b076-apollo11.jpg
+  text: July 1969 · *Apollo 11*
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 48
+      y: 40
+      z: 1.3
+  source: 'NASA History, "55 Years Ago: Seven Months Before the Moon Landing" (2023)'
+- template: viral_podcast
+  act: 7
+  chapter_title: PART 6 · CHRISTMAS MORNING
+  say: And in April 2026, the four astronauts of Artemis II flew around the Moon, and watched the Earth rise again.
+  photo: b077-artemis-earthset.jpg
+  text: April 2026 · *Artemis II*
+  shot:
+    from:
+      x: 50
+      y: 55
+      z: 1.0
+    to:
+      x: 50
+      y: 52
+      z: 1.25
+  retention: callback
+  source: NASA Artemis II Flight Day 6 blog (6 Apr 2026); NASA image art002e021278
+- template: chapter_map
+  act: 7
+  chapter_title: PART 6 · CHRISTMAS MORNING
+  say: A rushed gamble, a silent far side, and one unplanned photo. All in six days.
+  mode: complete
+  title: Six *days*
+  chapters:
+  - title: The gamble
+  - title: Liftoff
+  - title: The far side
+  - title: Earthrise
+  - title: Christmas Eve
+  - title: Coming home
+  next: Who invented Christmas?
+  image: b033-farside-crater.jpg
+  source: NASA, Apollo 8 Mission Details (6 days, 3 h)
+- template: kinetic_words
+  act: 7
+  chapter_title: PART 6 · CHRISTMAS MORNING
+  say: They flew all the way to the Moon, and what they really discovered was the Earth.
+  text: They went to the Moon / and discovered *Earth*
+  image: b079-earthrise-end.jpg
+  retention: payoff
+- template: end_screen
+  act: 7
+  chapter_title: PART 6 · CHRISTMAS MORNING
+  say: Would you fly to the Moon with sixteen weeks to prepare? Tell me in the comments. And next, see who really invented Christmas.
+  question: Would you go with *16 weeks* to prepare?
+  eyebrow: Comment below
+  videos:
+  - title: Who Really Invented Christmas? (Not Coca-Cola)
+    image: b080-end-invented.jpg
+    label: Watch next
+  - title: The Countries That Banned Christmas (And Lost)
+    image: b080-end-banned.jpg
+    label: Also on the channel
+  subscribe: SUBSCRIBE
+  image: b055-tv-earth.jpg
+  retention: comment-question

@@ -27,7 +27,7 @@ PKG = Path(__file__).resolve().parent
 STYLES = PKG / "styles"
 DEFAULT_STYLE = "viral-v1"
 PROMPT_STYLE = "viral-v2"  # the style MASTER-PROMPT.md / Creator Quest are generated for (viral-v1's prompt: MASTER-PROMPT-viral-v1.md)
-ENGINE_FILES = ["stage/cine.js", "stage/core.js", "stage/template-lib.js", "stage/fx.js", "stage/sfx.js",
+ENGINE_FILES = ["stage/cine.js", "stage/calm.js", "stage/core.js", "stage/template-lib.js", "stage/fx.js", "stage/sfx.js",
                 "stage/motion-tokens.js", "stage/charts.js", "stage/stage.css", "stage/stage.html", "themes/english-convey.js",
                 "stage/viral-kit.js", "themes/khordegir-dark.js", "themes/mazda-media.js", "themes/mazda-media-fa.js"]
 PROMPT_HIDE = {"source", "preset", "transition", "seed", "prompt", "search", "image_caption", "dim", "editable"}
@@ -519,6 +519,34 @@ def _param_line(k: str, p: Dict[str, Any]) -> str:
     return s
 
 
+# Calm cinema (PRINCIPLES.md → "Calm cinema", khordegir/calm.py, stage/calm.js): the VIDEO.YAML shape for calm episodes
+CALM_CINEMA_PROMPT = [
+    "CALM CINEMA — use this shape instead when the CHANNEL PROFILE or the playlist is calm (Mazda Media calm history): "
+    "drop `style:` and every viral device (sfx, cine_*, kinetic text, subscribe nudge, re-hooks, end screen) and write:", "",
+    "```yaml",
+    "edit_style: calm                   # slow eased camera, cross-dissolving shots, gentle transitions, ambient life",
+    "transition: auto                   # rotates dissolve / warm-dissolve / blur-dissolve / push-dissolve; dip-warm at chapters",
+    "film_grain: true",
+    "slides:",
+    "  - template: viral_podcast        # or photo_beat; one beat = 15–30 s of calm narration (~110 wpm)",
+    "    act: 2",
+    "    chapter_title: \"GETTING THE HOUSE READY\"",
+    "    chapter_card: {number: \"II\", title: \"Getting the house ready\"}   # first beat of each chapter only; no other on-screen text",
+    "    say: \"In the last days before Christmas, the village begins to prepare.\"",
+    "    photo: img/b009-holly-snow.jpg   # = the first photo shot (thumbnails, stills)",
+    "    shots:                         # the picture changes every 8–14 s: 2 shots for 15–28 s, 3 above",
+    "      - {photo: img/b009-holly-snow.jpg, move: pull-out, focus: [28, 58]}   # focus = the detail, % of the picture",
+    "      - {video: img/clips/snowfall.webm, move: push-in}                     # muted PD/CC clip, never film/TV",
+    "    ambient: [snow]                # snow · dust · embers · mist · frost · hearth · candle (what fits the scene)",
+    "```", "",
+    "Moves: push-in, pull-out, pan-left/right, tilt-up/down, drift-left/right, traverse-left/right (a full journey across a wide painting — "
+    "use its whole high-resolution image), traverse-up/down (a tall page); never the same move twice in a row. Pictures: public-domain / CC "
+    "paintings and photos first, large originals for push-ins and traverses. Clips: only public-domain or free-licence footage (Wikimedia "
+    "Commons, Internet Archive / Prelinger, Pexels / Pixabay), logged in img/LICENSES.md — never clips from films or TV, not even short "
+    "\"fair use\" ones (YouTube's Content ID claims or blocks them).", "",
+]
+
+
 def master_prompt(name: str = DEFAULT_STYLE) -> str:
     if load_style(name).get("prompt"):
         return _master_prompt_v2(name)
@@ -721,7 +749,7 @@ def _master_prompt_v2(name: str) -> str:
           "  publish_at: \"<NEXT FREE SLOT from the channel context, YYYY-MM-DDTHH:MM:SSZ>\"",
           "  synthetic_media: false           # true only when realistic AI scenes could pass for real footage",
           "  chapters: [\"0:00 <welcome>\", \"<m:ss> <chapter>\"]   # one per chapter, timed at the channel's words per minute",
-          "```", "",
+          "```", "", *CALM_CINEMA_PROMPT,
           "## 4b. RETENTION MAP", "One fenced block that starts with ```retention — one line per storytelling device, in order:",
           "`00:04 · beat 2 · hook-consequence · the silence after «نه»` (estimate at 150 words per minute).", "",
           "SCHEMA — beat = `template` + `say` + `act` + `chapter_title` + the component's fields (+ optional directives).",
