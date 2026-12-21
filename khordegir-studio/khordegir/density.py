@@ -103,7 +103,24 @@ def opening_end(slides: List[Dict[str, Any]], window: float = OPENING_S) -> int:
     return n
 
 
-def density_issues(slides: List[Dict[str, Any]]) -> List[Tuple[int, str, str]]:
+CALM_MUSIC_PROFILES = {"sleep"}   # music.py PRESETS used by the calm night-time format
+
+
+def is_calm(doc: Optional[Dict[str, Any]]) -> bool:
+    """A calm-format episode (PRINCIPLES: Mazda Media calm night-time history, 2026-12-21): `edit: calm` in video.yaml,
+    or the "Sleep Stories" music profile (`music: {profile: sleep}`). Calm episodes hold each picture 15–40 s on
+    purpose, so the fast-cut opening rule of #20 does not apply to them (its scope note says so); the
+    no-repeat rules still do."""
+    if not isinstance(doc, dict):
+        return False
+    if str(doc.get("edit") or "").strip().lower() == "calm":
+        return True
+    music = doc.get("music")
+    return isinstance(music, dict) and str(music.get("profile") or "").strip().lower() in CALM_MUSIC_PROFILES
+
+
+def density_issues(slides: List[Dict[str, Any]], calm: bool = False) -> List[Tuple[int, str, str]]:
+    """#20 density WARNs. `calm=True` (see is_calm) skips the fast-cut opening check (3.) only."""
     out: List[Tuple[int, str, str]] = []
     slides = [s if isinstance(s, dict) else {} for s in slides]
     imgs = [beat_images(s) for s in slides]
@@ -120,7 +137,9 @@ def density_issues(slides: List[Dict[str, Any]]) -> List[Tuple[int, str, str]]:
     for n, beats in where.items():
         if len(beats) > MAX_USES:
             out.append((beats[MAX_USES], "WARN", f"visual density: photo '{n}' is used on {len(beats)} beats ({', '.join(map(str, beats[:8]))}{'…' if len(beats) > 8 else ''}) — max {MAX_USES} per video"))
-    # 3. the opening: new picture every 2–4 s, nothing reused
+    # 3. the opening: new picture every 2–4 s, nothing reused (fast formats only; calm episodes hold long on purpose)
+    if calm:
+        return out
     k = opening_end(slides)
     seen: Dict[str, int] = {}
     for i in range(k):
