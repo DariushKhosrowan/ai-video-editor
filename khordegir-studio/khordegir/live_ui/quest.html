@@ -251,6 +251,27 @@ youtube:                           # every upload field — `khordegir publish` 
   chapters: ["0:00 <welcome>", "<m:ss> <chapter>"]   # one per chapter, timed at the channel's words per minute
 ```
 
+CALM CINEMA — use this shape instead when the CHANNEL PROFILE or the playlist is calm (Mazda Media calm history): drop `style:` and every viral device (sfx, cine_*, kinetic text, subscribe nudge, re-hooks, end screen) and write:
+
+```yaml
+edit_style: calm                   # slow eased camera, cross-dissolving shots, gentle transitions, ambient life
+transition: auto                   # rotates dissolve / warm-dissolve / blur-dissolve / push-dissolve; dip-warm at chapters
+film_grain: true
+slides:
+  - template: viral_podcast        # or photo_beat; one beat = 15–30 s of calm narration (~110 wpm)
+    act: 2
+    chapter_title: "GETTING THE HOUSE READY"
+    chapter_card: {number: "II", title: "Getting the house ready"}   # first beat of each chapter only; no other on-screen text
+    say: "In the last days before Christmas, the village begins to prepare."
+    photo: img/b009-holly-snow.jpg   # = the first photo shot (thumbnails, stills)
+    shots:                         # the picture changes every 8–14 s: 2 shots for 15–28 s, 3 above
+      - {photo: img/b009-holly-snow.jpg, move: pull-out, focus: [28, 58]}   # focus = the detail, % of the picture
+      - {video: img/clips/snowfall.webm, move: push-in}                     # muted PD/CC clip, never film/TV
+    ambient: [snow]                # snow · dust · embers · mist · frost · hearth · candle (what fits the scene)
+```
+
+Moves: push-in, pull-out, pan-left/right, tilt-up/down, drift-left/right, traverse-left/right (a full journey across a wide painting — use its whole high-resolution image), traverse-up/down (a tall page); never the same move twice in a row. Pictures: public-domain / CC paintings and photos first, large originals for push-ins and traverses. Clips: only public-domain or free-licence footage (Wikimedia Commons, Internet Archive / Prelinger, Pexels / Pixabay), logged in img/LICENSES.md — never clips from films or TV, not even short "fair use" ones (YouTube's Content ID claims or blocks them).
+
 ## 4b. RETENTION MAP
 One fenced block that starts with ```retention — one line per storytelling device, in order:
 `00:04 · beat 2 · hook-consequence · the silence after «نه»` (estimate at 150 words per minute).

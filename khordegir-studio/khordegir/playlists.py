@@ -92,9 +92,24 @@ def normalize(doc: Dict[str, Any], slug: str = "") -> Dict[str, Any]:
         if e["slug"] in seen:
             raise ValueError(f"episode {e['slug']} is in the playlist twice")
         seen.add(e["slug"])
-    return {"slug": str(doc.get("slug") or slug), "title": str(doc.get("title") or slug), "description": str(doc.get("description") or ""),
-            "tags": [str(t) for t in tags], "youtube_playlist_id": str(doc.get("youtube_playlist_id") or ""),
-            "privacy": str(doc.get("privacy") or "public"), "episodes": eps}
+    out = {"slug": str(doc.get("slug") or slug), "title": str(doc.get("title") or slug), "description": str(doc.get("description") or ""),
+           "tags": [str(t) for t in tags], "youtube_playlist_id": str(doc.get("youtube_playlist_id") or ""),
+           "privacy": str(doc.get("privacy") or "public")}
+    # the look every episode of the playlist gets (calm cinema: `edit_style: calm` + optional `calm:` overrides)
+    if doc.get("edit_style"):
+        out["edit_style"] = str(doc["edit_style"])
+    if isinstance(doc.get("calm"), dict):
+        out["calm"] = dict(doc["calm"])
+    out["episodes"] = eps
+    return out
+
+
+def playlist_of(slug: str, root: Optional[str | Path] = None) -> Optional[Dict[str, Any]]:
+    """The playlist an episode folder belongs to (first match), or None."""
+    for pl in list_all(root):
+        if any(e["slug"] == slug for e in pl.get("episodes") or []):
+            return pl
+    return None
 
 
 def load(slug: str, root: Optional[str | Path] = None) -> Dict[str, Any]:
