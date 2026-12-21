@@ -259,8 +259,8 @@ def test_setup_checks_finds_and_saves_client_file(tmp_path, monkeypatch):
         ys.save_client(json.dumps({"web": CLIENT["installed"]}))
     doc = ys.setup_doc()
     urls = " ".join(s["url"] for s in doc["steps"])
-    assert "auth/overview/personal" in urls and "youtube.googleapis.com" in urls and "youtubeanalytics.googleapis.com" in urls
-    assert "auth/audience" in json.dumps(doc["alternative"])
+    assert "projectcreate" in urls and "auth/branding" in urls and "auth/audience" in urls and "youtube.googleapis.com" in urls and "youtubeanalytics.googleapis.com" in urls
+    assert "auth/overview/personal" in json.dumps(doc["alternative"]) and "client_user_mismatch" in json.dumps(doc["alternative"])
 
 
 # ------------------------------------------------------------------ resumable upload, silent refresh mid-upload
@@ -607,7 +607,7 @@ def test_studio_routes_and_local_only(studio, monkeypatch):
     st = lp.get_route(App, "/live/youtube", {})
     assert st["state"] == "not_set_up" and st["signed_in"] is False
     setup = lp.get_route(App, "/live/youtube/setup", {})
-    assert len(setup["steps"]) == 5 and setup["client_saved"] is False
+    assert len(setup["steps"]) == 7 and setup["client_saved"] is False
     monkeypatch.setattr(yt, "http", Google())
     r = lp.post_route(App, "/live/youtube/client", {"text": json.dumps(CLIENT)})
     assert r["ok"] and r["status"]["state"] == "not_connected"

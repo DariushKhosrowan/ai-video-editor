@@ -6,3 +6,9 @@ import pytest
 @pytest.fixture(autouse=True)
 def _isolated_config_dir(tmp_path_factory, monkeypatch):
     monkeypatch.setenv("KHORDEGIR_CONFIG_DIR", str(tmp_path_factory.mktemp("khordegir-config")))
+    # the app-level Google sign-in setup (config/google_oauth_client.json, KHORDEGIR_GOOGLE_CLIENT*) of whoever runs the
+    # suite must not leak in; and the first-run welcome card must not cover the Studio page in the browser tests
+    monkeypatch.setenv("KHORDEGIR_APP_CONFIG_DIR", str(tmp_path_factory.mktemp("khordegir-app-config")))
+    for k in ("KHORDEGIR_GOOGLE_CLIENT", "KHORDEGIR_GOOGLE_CLIENT_ID", "KHORDEGIR_GOOGLE_CLIENT_SECRET"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("KHORDEGIR_NO_WELCOME", "1")
