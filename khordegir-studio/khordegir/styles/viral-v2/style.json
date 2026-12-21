@@ -885,7 +885,7 @@
  },
  "lock": {
   "stage/cine.js": "19d8a7691bebe1eb",
-  "stage/core.js": "18b101b402545df2",
+  "stage/core.js": "cc27817babb89970",
   "stage/template-lib.js": "be2303a1c7914166",
   "stage/fx.js": "e7f1535822ac38c7",
   "stage/sfx.js": "61a782405fd81c3b",
