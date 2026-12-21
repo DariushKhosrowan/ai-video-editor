@@ -1962,6 +1962,7 @@
     if (S.tl) S.tl.kill(); if (S.amb) S.amb.kill();
     S.tl = gsap.timeline({ paused: true }); S.amb = gsap.timeline({ paused: true });
     S._imgs = [];
+    S._mediaWait = []; S._mediaPending = [];
     S._seekHooks = []; S._timeWarp = null; S._warpUntil = 0; S._settleT = 0;
     if (S._idleTimer) { clearTimeout(S._idleTimer); S._idleTimer = null; }
     S._mascots = [];
@@ -1974,9 +1975,11 @@
     const stage = document.getElementById("stage");
     // Cinematic edit: freeze the outgoing frame as a "ghost" so the next beat cross-transitions through it.
     if (S.cine) S.cine.capture(stage, slide);
+    if (S.calm) S.calm.capture(stage, slide); // calm cinema (edit_style: calm): soft cross-transitions through the old frame
     stage.innerHTML = "";
     S.watchDigits(stage); // English video => every digit drawn on the stage stays 0-9 (see S.latinizeDigits)
     if (S.cine) S.cine.hold(stage);
+    if (S.calm) S.calm.hold(stage);
     const sceneBgPreset = (slide.puppet && slide.puppet.scene && slide.puppet.scene.background) || (typeof slide.background === "string" ? slide.background : "");
     const isTrans = !!(opts.transparent || slide.transparent || S._transparent || sceneBgPreset === "transparent");
     stage.classList.toggle("stage-transparent", isTrans);
@@ -2245,8 +2248,9 @@
       cg.innerHTML = `<span class="camguide-pill"><span class="camguide-dot"></span>${esc(hostName)}</span>`;
       stage.appendChild(cg);
     }
-    // Transition in (default "soft-fade" matches classic .fadein)
-    if (!isTrans) {
+    // Transition in (default "soft-fade" matches classic .fadein); calm cinema beats get their own (stage/calm.js)
+    const isCalm = Boolean(S.calm && S.calm.isOn(slide)) && !isTrans;
+    if (!isTrans && !isCalm) {
       if (S.fx && S.fx.transitionIn) {
         S.fx.transitionIn(stage, slide, th);
       } else {
@@ -2259,7 +2263,10 @@
       }
     }
 
+    S._calmInfo = S.calm ? (isCalm ? S.calm.apply(stage, content, slide, th) : S.calm.apply(stage, content, {}, th)) : null;
+
     await Promise.all(S._imgs.map((im) => im.decode().catch(() => {})));
+    await Promise.all((S._mediaWait || []).map((p) => Promise.resolve(p).catch(() => {})));
     if (loadSeq !== S._loadSeq) return { aborted: true, duration: S._dur || 6 };
     S._baked = await S.bakeBlurs(document.getElementById("stage")); // before the first frame: export and live start identical
     if (loadSeq !== S._loadSeq) return { aborted: true, duration: S._dur || 6 };
@@ -2564,6 +2571,7 @@
       fx: fxi,
       cues: (S.cues || []).sort((a, b) => a.t - b.t),
       cine: S._cineInfo || null,
+      calm: S._calmInfo || null,
       fit: fitReport,
     };
   };

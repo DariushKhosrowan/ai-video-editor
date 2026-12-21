@@ -139,7 +139,11 @@ def render_stills(
                 # cinematic beats reveal words on the narration clock: show the frame after the last word
                 from .reel import reel_duration
                 t = max(t, min(float(info.get("duration") or 6) - 0.1, reel_duration(slide) - 0.15))
-            page.evaluate("t => Stage.seek(t)", t)
+            if info.get("calm"):
+                # calm cinema: the camera moves over the whole beat; review frame = chapter card up, else ~a third in
+                dur = float(info.get("duration") or 20)
+                t = 4.6 if (info["calm"] or {}).get("card") else max(t, dur * 0.35)
+            page.evaluate("async t => { Stage.seek(t); if (Stage.mediaReady) await Stage.mediaReady(); }", t)
             page.wait_for_timeout(60)
             qa = page.evaluate(QA_JS)
             if proj.get("presenter") == "hidden":
