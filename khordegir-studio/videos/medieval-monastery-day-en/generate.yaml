@@ -10,7 +10,7 @@ images:
   - {file: rv-ruins-sky.jpg, beat: 2, subject: "Rievaulx Abbey ruins", commons: "File:Rievaulx Abbey, Studley Park.jpg", crop: 0.5}
   - {file: ms-citeaux-r.jpg, beat: 3, subject: "Moralia in Job made at Cîteaux (early 12th c.), Dijon BM MS 168 f. 4v", commons: "File:Frontispice, grande lettrine R, Ms.168, fol.4 V.jpg", crop: blur}
   - {file: rv-terrace.jpg, beat: 4, subject: "Rievaulx Abbey seen from Rievaulx Terrace", commons: "File:Rievaulx Terrace from Flickr 15.jpg", crop: 0.5}
-  - {file: rv-turner.jpg, beat: 5, subject: "J. M. W. Turner, Rivaux Abbey, Yorkshire (Liber Studiorum, 1812)", commons: "File:Rivaux Abbey, Yorkshire (Liber Studiorum, part X, plate 51) MET DP821489.jpg", crop: 0.45}
+  - {file: rv-turner.jpg, beat: 5, subject: "J. M. W. Turner, Rivaux Abbey, Yorkshire (Liber Studiorum, 1812)", commons: "File:Rivaux Abbey, Yorkshire (Liber Studiorum, part X, plate 51) MET DP821489.jpg", crop: [212, 200, 2372, 1415]}
   - {file: fa-arch-sky.jpg, beat: 6, subject: "Fountains Abbey ruins, window arch", commons: "File:Fountains Abbey - 9444791119.jpg", crop: 0.5}
   - {file: rv-greater-1908.jpg, beat: 7, subject: "Rievaulx valley, painting in The Greater Abbeys of England (1908)", commons: "File:The greater abbeys of England (1908) (14598412010).jpg", crop: 0.5}
   - {file: hx-night-stair.jpg, beat: 8, subject: "The 13th-century night stair, Hexham Abbey", commons: "File:Night Stairs C13th, Hexham Abbey - geograph.org.uk - 7566126.jpg", crop: 0.5}
@@ -28,7 +28,7 @@ images:
   - {file: ms-eadwine-scribe.jpg, beat: 20, subject: "Eadwine the scribe at work, Eadwine Psalter (Canterbury, c. 1160-70)", commons: "File:Unknown-artist-eadwine-the-scribe-at-work-eadwine-psalter-christ-church-canterbury-england-uk-circa-1160-70.jpg", crop: blur}
   - {file: lt-threshing.jpg, beat: 21, subject: "Two men threshing, Luttrell Psalter (c. 1325-35), BL Add MS 42130 f. 74v", commons: "File:Two men threshing sheaf - Luttrell Psalter (c.1325-1335), f.74v - BL Add MS 42130.jpg", crop: 0.5}
   - {file: rv-fields.jpg, beat: 22, subject: "The Rye valley and Rievaulx from Rievaulx Terrace", commons: "File:Rievaulx Terrace 6 June 2021 (38).JPG", crop: 0.5}
-  - {file: se-calefactory.jpg, beat: 23, subject: "The warming room (calefactory), Sénanque Abbey (Cistercian)", commons: "File:Abbaye de Sénanque, calefactory.jpg", crop: [1400, 700, 4608, 2504]}
+  - {file: se-calefactory.jpg, beat: 23, subject: "The warming room (calefactory), Sénanque Abbey (Cistercian)", commons: "File:Abbaye de Sénanque, calefactory.jpg", crop: [1380, 690, 4608, 2506]}
   - {file: fa-ruins.jpg, beat: 24, subject: "Fountains Abbey ruins", commons: "File:Fountains Abbey - 9447422222.jpg", crop: 0.5}
   - {file: rv-refectory.jpg, beat: 25, subject: "Rievaulx Abbey, the refectory", commons: "File:1175724 Rievaulx Abbey, Refectory Rievaulx 20240522 0091 DxO.jpg", crop: 0.5}
   - {file: gl-lavatorium.jpg, beat: 26, subject: "The lavatorium (washing trough), Gloucester Cathedral cloister", commons: "File:Gloucester Cathedral lavatory.JPG", crop: 0.5}

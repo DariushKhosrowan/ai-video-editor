@@ -8,7 +8,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "6933dd4f8827e165d033",
    "outputs": {
@@ -33,7 +33,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "6bec4916177cb0c2ab62",
    "outputs": {
@@ -58,7 +58,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "35ba7cecc8694819dc91",
    "outputs": {
@@ -83,7 +83,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "55014b461ad3d49a727a",
    "outputs": {
@@ -108,7 +108,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "dda8d014662cd2998998",
    "outputs": {
@@ -137,7 +137,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "2430e660e8821479c7db",
    "outputs": {
@@ -166,7 +166,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "7605016eb3bad0fec2ce",
    "outputs": {
@@ -195,7 +195,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "fc1cdd155b1354d3de9b",
    "outputs": {
@@ -224,7 +224,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "bdd5f18fee42eca041e9",
    "outputs": {
@@ -249,7 +249,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "0a773e45e2e190cdc3fd",
    "outputs": {
@@ -274,7 +274,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "608672edff009dcd6fa5",
    "outputs": {
@@ -299,7 +299,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "e710a86fb8da6f6a8f12",
    "outputs": {
@@ -319,32 +319,32 @@
   },
   "img-rv-turner": {
    "status": "done",
-   "started": 1797836349.8934991,
+   "started": 1797837091.3179972,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
    "skipped": false,
    "version": 1,
-   "fingerprint": "dc39eba03cd9ede35a55",
+   "fingerprint": "f18d8ab64d752f60da10",
    "outputs": {
     "img": {
-     "size": 560169,
-     "hash": "3f0da0e0380e2c580106"
+     "size": 657752,
+     "hash": "959fcaf2abc6aff8b90f"
     }
    },
    "result": {
     "source_size": [
-     2565,
-     1898
+     2160,
+     1215
     ],
     "mode": "cover",
     "lowres": false
    },
-   "finished": 1797836351.5798001,
-   "seconds": 1.69,
+   "finished": 1797837091.5178497,
+   "seconds": 0.2,
    "cached": false,
-   "sig": "e99893b90bd808398437"
+   "sig": "5f01b05a9bd97b3bd351"
   },
   "img-fa-arch-sky": {
    "status": "done",
@@ -353,7 +353,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "00ce7c684d3b6774bcc5",
    "outputs": {
@@ -382,7 +382,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "4d6a33f6b157d9c4d98e",
    "outputs": {
@@ -411,7 +411,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "490bd447cd004bf0d123",
    "outputs": {
@@ -440,7 +440,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "fd7edc211729e02e89eb",
    "outputs": {
@@ -465,7 +465,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "f27d3774215f2e4955ad",
    "outputs": {
@@ -490,7 +490,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "6c7276203237db968f73",
    "outputs": {
@@ -515,7 +515,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "4654416877179561463f",
    "outputs": {
@@ -540,7 +540,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "62db9264d6c94665d406",
    "outputs": {
@@ -569,7 +569,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "31a0405089ac780989fd",
    "outputs": {
@@ -598,7 +598,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "fcc5a8b9367e19bea6b2",
    "outputs": {
@@ -627,7 +627,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "fceae8ab4cd6f185f010",
    "outputs": {
@@ -656,7 +656,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "e2204c8f7b91fc081f0a",
    "outputs": {
@@ -681,7 +681,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "a049666b0b8966b01889",
    "outputs": {
@@ -706,7 +706,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "4819b3825aa15eef883c",
    "outputs": {
@@ -735,7 +735,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "86578c8ed8c82f7cd900",
    "outputs": {
@@ -760,7 +760,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "fd561e59efbfda2e4920",
    "outputs": {
@@ -789,7 +789,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "1905b8a74eef8e682fd8",
    "outputs": {
@@ -818,7 +818,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "4090fd6609d000bddabb",
    "outputs": {
@@ -843,7 +843,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "463dd8d62ce2b8ccfd04",
    "outputs": {
@@ -868,7 +868,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "bc8ef9482bcfef59c246",
    "outputs": {
@@ -897,7 +897,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "54bc87adab06bb28e501",
    "outputs": {
@@ -922,7 +922,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "263d419adb5c0d44eecd",
    "outputs": {
@@ -951,7 +951,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "a26aef6fb132e9e82a2a",
    "outputs": {
@@ -980,7 +980,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "94c9e8826929c244a152",
    "outputs": {
@@ -1005,7 +1005,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "22ff7dd5f95656792004",
    "outputs": {
@@ -1030,7 +1030,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "b64055c0ee654a25c126",
    "outputs": {
@@ -1059,7 +1059,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "4998533f5faa7d6541db",
    "outputs": {
@@ -1088,7 +1088,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "654166d455d24113ba39",
    "outputs": {
@@ -1113,7 +1113,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "b91813635ebee37b0b9b",
    "outputs": {
@@ -1138,7 +1138,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "1f0f65c5d0648ddcb1ec",
    "outputs": {
@@ -1163,7 +1163,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "341b4385133a9691e0a9",
    "outputs": {
@@ -1192,7 +1192,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "80da1ddff351f28de3e7",
    "outputs": {
@@ -1217,7 +1217,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "99ff4fe3fcba83b96d3f",
    "outputs": {
@@ -1241,32 +1241,32 @@
   },
   "img-se-calefactory": {
    "status": "done",
-   "started": 1797836362.5638337,
+   "started": 1797837076.8463945,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
-   "fingerprint": "969461bb05fd429197cd",
+   "fingerprint": "194717b969bf554ca662",
    "outputs": {
     "img": {
-     "size": 261080,
-     "hash": "35add9354cf8eec200e7"
+     "size": 323743,
+     "hash": "1ba6e18aed9d3d60cb2d"
     }
    },
    "result": {
     "source_size": [
-     3208,
-     1804
+     2690,
+     1513
     ],
     "mode": "cover",
     "lowres": false
    },
-   "finished": 1797836364.4018555,
-   "seconds": 1.84,
+   "finished": 1797837077.1119819,
+   "seconds": 0.27,
    "cached": false,
-   "sig": "e71f9c46e72e47e2492a"
+   "sig": "8f9ab0a0e192074c5fea"
   },
   "img-fa-ruins": {
    "status": "done",
@@ -1275,7 +1275,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "30300b7723954a4a38ca",
    "outputs": {
@@ -1304,7 +1304,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "02d107c6185014b4626c",
    "outputs": {
@@ -1329,7 +1329,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "5be1748adc82aff59bd3",
    "outputs": {
@@ -1358,7 +1358,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "dcf7bc4bee2cf7b97f94",
    "outputs": {
@@ -1383,7 +1383,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "8261912dbfdfc4ff0877",
    "outputs": {
@@ -1408,7 +1408,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "beff6b64b4829df3ffb6",
    "outputs": {
@@ -1433,7 +1433,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "96785e47347b5526aaed",
    "outputs": {
@@ -1462,7 +1462,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "f16589efbab5d1ba7a88",
    "outputs": {
@@ -1491,7 +1491,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "5a1129d8233f2f4fdfa0",
    "outputs": {
@@ -1520,7 +1520,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "1385480d468246e14c80",
    "outputs": {
@@ -1545,7 +1545,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "7fd199a0c6c29de9ae87",
    "outputs": {
@@ -1570,7 +1570,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "9bd548b41258a705e5e0",
    "outputs": {
@@ -1595,7 +1595,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "e874336c1deb6f40d41e",
    "outputs": {
@@ -1624,7 +1624,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "92581f00936a09d6f965",
    "outputs": {
@@ -1649,7 +1649,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "4cdab8788d9a18232f89",
    "outputs": {
@@ -1678,7 +1678,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "39f9c34e220ee20c9ee0",
    "outputs": {
@@ -1707,7 +1707,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "223e13468dcab5c8dd50",
    "outputs": {
@@ -1736,7 +1736,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "0ac66b72fa51219acbd5",
    "outputs": {
@@ -1761,7 +1761,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "fbb873f82f39c39db229",
    "outputs": {
@@ -1786,7 +1786,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "774ae8ef9fa4ac8d8cfe",
    "outputs": {
@@ -1815,7 +1815,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "97aea9fc79273f2ae9aa",
    "outputs": {
@@ -1839,14 +1839,14 @@
   },
   "licences": {
    "status": "done",
-   "started": 1797836373.8381698,
+   "started": 1797837091.524989,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
    "skipped": false,
    "version": 1,
-   "fingerprint": "af641b02e85e3a31906b",
+   "fingerprint": "419a5bba975dbf5ace40",
    "outputs": {
     "md": {
      "size": 8042,
@@ -1857,21 +1857,21 @@
     "rows": 34,
     "missing": []
    },
-   "finished": 1797836373.8549469,
+   "finished": 1797837091.5400681,
    "seconds": 0.02,
    "cached": false,
-   "sig": "2c43f868cb666ced37cd"
+   "sig": "9bdfd3c5f6e21c736238"
   },
   "lint": {
    "status": "done",
-   "started": 1797836373.8613098,
+   "started": 1797837091.5459192,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
    "skipped": false,
    "version": 1,
-   "fingerprint": "50be4ec79eda57f80dec",
+   "fingerprint": "6d1307b4d4f0472f711b",
    "outputs": {
     "report": {
      "size": 47,
@@ -1882,10 +1882,10 @@
     "errors": 0,
     "warnings": 0
    },
-   "finished": 1797836373.9406798,
+   "finished": 1797837091.630806,
    "seconds": 0.08,
    "cached": false,
-   "sig": "47c3382b525b083e2c4f"
+   "sig": "ac566395a24483166dde"
   }
  },
  "created": 1797836346.1992402,
@@ -1902,7 +1902,7 @@
  "meta": {
   "project": "/workspace/work/ai-video-editor/khordegir-studio/videos/medieval-monastery-day-en"
  },
- "updated": 1797836373.9520261,
+ "updated": 1797837091.6361115,
  "order": [
   "lic-rv-girtin",
   "img-rv-girtin",
@@ -2047,5 +2047,5 @@
   "licences": "Licences (img/LICENSES.md)",
   "lint": "Check the project (lint)"
  },
- "finished": 1797836373.952021
+ "finished": 1797837091.6361098
 }
