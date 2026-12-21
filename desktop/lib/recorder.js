@@ -94,6 +94,17 @@ class NativeRecorder {
     this.stageWin = win; this.stageUrl = url;
     await win.loadURL(url).catch((e) => this.log(`stage load: ${e.message}`));
     win.webContents.stopPainting(); // idle: no GPU work until Record
+    await this._stageAnimate(false); // … and no frame loop either (a stage that loops unseen still costs CPU)
+  }
+
+  /** Run or park the off-screen stage's frame loop (Stage.setPreview paused). Parked between takes: the page keeps
+   *  following the beats, but draws nothing. Before a take it resumes on the real clock, so the first painted frame is
+   *  already at the right time in the beat; while recording it is never capped (fps 0 = every frame). */
+  _stageAnimate(on) {
+    const w = this.stageWin;
+    if (!w || w.isDestroyed()) return Promise.resolve();
+    const js = `(window.Stage && Stage.setPreview) ? (Stage.setPreview({ paused: ${on ? "false" : "true"}, fps: 0, ambientFps: 0 }), true) : false`;
+    try { return Promise.resolve(w.webContents.executeJavaScript(js, true)).catch(() => {}); } catch (_) { return Promise.resolve(); }
   }
 
   disposeStage() {
@@ -133,6 +144,7 @@ class NativeRecorder {
 
   async _waitFirstFrame() {
     const wc = this.stageWin.webContents;
+    await this._stageAnimate(true);
     wc.startPainting();
     if (this.latest && this.frameSize) return; // resume: last frame is still valid
     await new Promise((resolve) => { this.firstFrame = resolve; wc.invalidate(); setTimeout(() => { if (this.firstFrame) { this.firstFrame = null; resolve(); } }, 2000); });
@@ -248,6 +260,7 @@ class NativeRecorder {
     this.job.state = "paused";
     await this._endSegment();
     if (this.stageWin && !this.stageWin.isDestroyed()) this.stageWin.webContents.stopPainting();
+    this._stageAnimate(false);
     return { ok: true };
   }
 
@@ -267,6 +280,7 @@ class NativeRecorder {
     const stageProjectEnd = j.opts.stage ? await this.stageProject(0).catch(() => "") : "";
     await this._endSegment();
     if (this.stageWin && !this.stageWin.isDestroyed()) this.stageWin.webContents.stopPainting();
+    this._stageAnimate(false);
     this.job = null; this.latest = null; this.latestImage = null; this.dirty = false; this.frameSize = null;
     if (!j.parts.length) return { ok: false, error: "nothing was recorded" };
     const listFile = path.join(j.partsDir, "parts.txt");
@@ -290,6 +304,7 @@ class NativeRecorder {
     try { await this._endSegment(); } catch (_) {}
     this.job = null; this.latest = null; this.latestImage = null; this.dirty = false; this.frameSize = null;
     if (this.stageWin && !this.stageWin.isDestroyed()) this.stageWin.webContents.stopPainting();
+    this._stageAnimate(false);
   }
 
   async shutdown() {

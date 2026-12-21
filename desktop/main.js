@@ -124,6 +124,10 @@ function createMainWindow() {
   let boundsTimer = null;
   const saveSoon = () => { clearTimeout(boundsTimer); boundsTimer = setTimeout(saveBounds, 500); };
   for (const ev of ["resize", "move", "maximize", "unmaximize"]) mainWin.on(ev, saveSoon);
+  // minimised / hidden: tell the Studio page, which stops drawing its stage preview (the recorder has its own stage)
+  const winState = (visible) => () => { try { if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send("kd:window", { visible }); } catch (_) {} };
+  mainWin.on("minimize", winState(false)); mainWin.on("hide", winState(false));
+  mainWin.on("restore", winState(true)); mainWin.on("show", winState(true));
   mainWin.on("closed", () => { mainWin = null; if (!quitting) app.quit(); });
   mainWin.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith(servers.studioUrl) || url.startsWith(servers.editorUrl || "\0")) {
@@ -212,6 +216,15 @@ function gpuStatusLine() {
   } catch (_) { return "unknown"; }
 }
 
+// Chromium fell back to software compositing (GPU process crashed, blocklisted driver, SwiftShader): every frame of
+// the stage is then drawn by the CPU, the usual cause of a GPU process at 80 %+ CPU
+function softwareRendering() {
+  try {
+    const f = app.getGPUFeatureStatus();
+    return !/^enabled/.test(String(f.gpu_compositing || "")) || /software|disabled/.test(String(f.rasterization || ""));
+  } catch (_) { return false; }
+}
+
 async function showDiagnostics() {
   const caps = await recorder.capabilities();
   let gpuInfo = {};
@@ -274,7 +287,7 @@ ipcMain.handle("kd:caps", guard(async () => {
   const caps = await recorder.capabilities();
   let gpuName = "";
   try { gpuName = gpu.describeGpu(await app.getGPUInfo("basic")); } catch (_) {}
-  return Object.assign({}, caps, { gpuName, nvidia: gpuEnv.nvidia, version: app.getVersion(), codeStale: !IS_PACKAGED && codeStamp() !== CODE_AT_START });
+  return Object.assign({}, caps, { gpuName, gpuSoftware: softwareRendering(), nvidia: gpuEnv.nvidia, version: app.getVersion(), codeStale: !IS_PACKAGED && codeStamp() !== CODE_AT_START });
 }));
 ipcMain.handle("kd:rec:start", guard((opts) => recorder.start(Object.assign({}, opts, { baseUrl: servers.studioUrl }))));
 ipcMain.handle("kd:rec:pause", guard(() => recorder.pause()));
