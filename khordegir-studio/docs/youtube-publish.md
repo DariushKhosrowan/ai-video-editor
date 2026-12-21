@@ -1,63 +1,145 @@
-# Publishing to YouTube: setup in 3 minutes, one-click publish, analytics
+# Publishing to YouTube: one-button connect, one-click publish, analytics
 
 This covers `khordegir publish`, `khordegir youtube …`, `khordegir playlist …`, `channel.yaml` and the Studio's
 **Channel** menu (Connect YouTube… / Analytics… / Exports of this video… / Playlists… / Publish to YouTube…). The code
-is in `khordegir/youtube.py` (sign-in, upload, publish pipeline), `youtube_setup.py` (the guided Google Cloud step),
+is in `khordegir/youtube.py` (sign-in, upload, publish pipeline), `youtube_setup.py` (the fallback Google Cloud wizard),
+`youtube_fix.py` (every connect error → one line + one fix),
 `youtube_timing.py` (chapters + captions from the narration), `youtube_preflight.py`, `youtube_analytics.py`,
 `exports.py`, `playlists.py`, `channel.py`, `publish_cli.py` and `live_publish.py` (Studio routes).
 
 Nothing here needs a Google client library. Calls go over plain HTTPS (urllib). Secrets never go into the repo.
 
-## 1. Setup in 3 minutes (once)
+## 1. Connecting your channel
 
-In the Studio: **Channel → Connect YouTube…**. The dialog walks you through the one step Google does not let any app
-do for you, with a direct link for each part, then signs you in. From a terminal the same steps are printed by
-`python3 -m khordegir youtube setup`.
+### 1.1 The one-button way (when the app has its sign-in setup)
 
-Why there is a Google Cloud step at all: Google only lets an app upload to a channel through an *OAuth client* that
-belongs to the channel owner's own Google Cloud project. A client shipped inside the Studio would share one quota and
-one consent screen between everybody, so each owner makes their own, once.
+Google lets an app upload to a channel only through an *OAuth client* (here: the app's "sign-in setup") that belongs
+to a Google Cloud project. When the Studio already has one, connecting is **one button**: your system browser opens
+Google's page, you pick your channel (a Brand Account channel is in the same list), press **Allow**, done. No Google
+Cloud console, no files. Google blocks sign-in inside embedded web views, so this always happens in your real browser
+— the Studio opens it itself (desktop app and browser tab alike) and catches the answer on
+`http://127.0.0.1:<random port>` (loopback + PKCE).
 
-**Recommended: Personal mode (one page, no weekly sign-out, no warning screen).**
+**Where the Studio looks for the sign-in setup** (first hit wins — `youtube.client_info()`):
 
-1. Open <https://console.cloud.google.com/auth/overview/personal> signed in with the Google account that owns the
-   channel. Keep the suggested project, choose application type **Desktop app**, accept the terms, **Continue**, then
-   **Download JSON** in the "OAuth client created" box.
-2. Turn on the **YouTube Data API v3**: <https://console.cloud.google.com/apis/library/youtube.googleapis.com> → Enable.
-3. Turn on the **YouTube Analytics API**: <https://console.cloud.google.com/apis/library/youtubeanalytics.googleapis.com>
-   → Enable (Channel → Analytics needs it).
-4. Give the file to the Studio: drop `client_secret_….json` on the dialog, press *Choose file…*, or press **Find it in
-   Downloads** (the Studio looks for `client_secret*.json` in `~/Downloads` and on the Desktop). It is checked at once
-   (right kind of client — *Desktop app*, not *Web* or a service-account key — and Google is asked whether it knows the
-   client) and stored privately in `~/.khordegir/youtube-client-secret.json` (mode 600), never in the project.
-5. Press **Connect YouTube**. Google's page opens in your browser; pick the channel's account (or its Brand Account) and
-   press *Allow*. The Studio catches the answer on `http://127.0.0.1:<random port>` (loopback + PKCE), stores the
-   token in `~/.khordegir/youtube-token.json` (mode 600) and shows the channel's name and avatar.
+| Order | Source | For whom |
+|---|---|---|
+| 1 | `KHORDEGIR_GOOGLE_CLIENT` (a path to the JSON, or the JSON itself), or `KHORDEGIR_GOOGLE_CLIENT_ID` + `KHORDEGIR_GOOGLE_CLIENT_SECRET` | scripts, packagers, CI |
+| 2 | One imported on this computer: `~/.khordegir/youtube-client-secret.json` (mode 600) — Studio *Import setup*, the wizard, or `khordegir youtube import-client` | one person, one machine |
+| 3 | **`khordegir-studio/config/google_oauth_client.json`** (then `<repo>/config/google_oauth_client.json`) | the app itself: git-ignored, and shipped inside the desktop AppImage/deb (it packs the whole `khordegir-studio` folder) |
 
-That is all. The connection then stays: access tokens are refreshed silently before every call — including in the
-middle of a long upload (a 401 refreshes and resends the same bytes). You are only asked to reconnect when Google has
-really ended the sign-in (revoked in your Google account, the client deleted, or the Testing-mode limit below).
+**To make Connect a single click with zero further steps, put the file at
+`khordegir-studio/config/google_oauth_client.json`.** Either Google's downloaded Desktop-app JSON as it is
+(`{"installed": {…}}`) or just the two values:
 
-**Alternative: External app, In production** — use this when the channel lives on a **Brand Account** and Personal
-mode answers `client_user_mismatch`, or when your console has no Personal mode:
-create a project (<https://console.cloud.google.com/projectcreate>) → *Branding*: app name + your email
-(<https://console.cloud.google.com/auth/branding>) → *Audience*: **External**, then press **Publish app** so the status
-is **In production** (<https://console.cloud.google.com/auth/audience>) → *Clients*: Create client → **Desktop app** →
-Download JSON (<https://console.cloud.google.com/auth/clients/create>) → enable both APIs (steps 2–3). When you connect,
-Google shows "Google hasn't verified this app": that is expected for your own app — *Advanced → Go to <app>* → Allow.
-You do not need Google's verification to use your own channel.
+```json
+{"client_id": "1234567890-abc.apps.googleusercontent.com", "client_secret": "GOCSPX-…"}
+```
 
-> **Why not "Testing"?** Google signs a Testing app out **7 days** after you connect: "Authorizations by a test user
-> will expire seven days from the time of consent. If your OAuth client requests an offline access type and receives a
-> refresh token, that token will also expire" (<https://support.google.com/cloud/answer/15549945>, checked
-> 2026-12-21; also <https://developers.google.com/identity/protocols/oauth2#expiration>). Personal mode "is not
-> subject to the OAuth user cap or 7-day test user token expiration, and do[es] not display the unverified app
-> screen" (same page). An **In production** app has no 7-day limit; unverified, it shows the warning screen and may be
-> authorised by at most 100 new users in its lifetime — irrelevant for one owner.
->
-> If you set things up earlier in Testing mode, the Studio recognises the weekly expiry (Google answers
-> `invalid_grant` about 7 days after you connected) and says so in plain words: open the Audience page, press
-> **Publish app**, then Connect again — once.
+(`config/google_oauth_client.example.json` is a template.) The status then reads *Not connected* (not *Not set
+up*), the welcome card and the Connect dialog show only the **Connect YouTube** button, and `khordegir youtube
+connect` goes straight to the browser. The project that owns this client must be **External + In production** (see
+1.2 — otherwise Brand Account channels are refused and sign-ins end every 7 days) and have both YouTube APIs turned
+on; the Studio tells you in one line, with a *Fix it* link to the exact page, if either is not the case.
+
+**Import setup** (Channel → Connect YouTube… → *Import setup*): paste the ID and the secret from Google Auth Platform
+→ Clients → your Desktop app, or choose the downloaded file. CLI:
+`khordegir youtube import-client ~/Downloads/client_secret_….json` or `… import-client --id … --secret …`. Both are
+checked offline (Desktop app, not Web / service account) and with Google (a dummy code: `invalid_grant` = Google knows
+the client, `invalid_client` = deleted / wrong secret). Changing the setup clears the old sign-in (it belonged to the
+old client); a sign-in made with a different client than the current one asks for one *Reconnect*.
+
+**First run.** On first launch (and while the channel is not connected) a two-step welcome card appears:
+**1 Connect your YouTube channel** → **2** the channel's name and avatar (pick one visually if the sign-in reaches
+several channels). *Later* hides it for 3 days; Help → *Welcome — connect your channel…* brings it back any time.
+`KHORDEGIR_NO_WELCOME=1` turns it off (kiosks, automated runs).
+
+### 1.2 The guided setup (only when there is no sign-in setup yet)
+
+Channel → Connect YouTube… (or *Start the setup* on the welcome card, or `khordegir youtube connect` in a terminal)
+walks you through it. **Default: a new project with an External app that is published ("In production")** — the path
+that works for **Brand Account channels** and never signs you out after 7 days (confirmed on a real Brand Account
+channel, 2026-12-21).
+
+> **Before you start:** Google only lets you press **Publish app** once *Branding* has four things — an **app name**, a
+> **user support email**, a **homepage link** and a **privacy policy link**. Use your channel's address as the homepage
+> (`https://www.youtube.com/@yourchannel`). For the privacy policy the Studio gives you ready-to-paste text
+> (*Copy privacy policy text* in the wizard, or `khordegir youtube privacy-policy --channel "…" --email …`); publish it
+> as a Google Doc: open <https://docs.new>, paste, put in your channel name and email, **File → Share → Publish to the
+> web → Publish**, and copy the `…/pub` link it shows.
+
+1. **New project** — <https://console.cloud.google.com/projectcreate>, signed in with the Google account that owns or
+   manages the channel (also for a Brand Account channel). Any name; make sure it is selected afterwards.
+2. **Branding** — <https://console.cloud.google.com/auth/branding>: app name, support email, homepage (channel URL),
+   privacy policy (the Google Doc link), developer email → Save.
+3. **Audience** — <https://console.cloud.google.com/auth/audience>: user type **External**, then **Publish app** →
+   Confirm (status *In production*). No review is needed to use your own channel.
+4. **Desktop key** — <https://console.cloud.google.com/auth/clients/create>: *Desktop app* → Create → **Download JSON**.
+5. **Nothing to do:** the Studio watches `~/Downloads` (and the Desktop; `KHORDEGIR_DOWNLOADS` adds a folder) and takes
+   a `client_secret*.json` the moment it lands; a wrong kind of file is named in one line. Dropping the file, *Choose
+   file…* and *Import setup* still work.
+6. **Turn on YouTube (one click)** — from here every link carries `?project=<your project>`; one page,
+   `https://console.cloud.google.com/flows/enableapi?apiid=youtube.googleapis.com,youtubeanalytics.googleapis.com&project=<id>`,
+   turns on the YouTube Data API v3 and the YouTube Analytics API together.
+7. **Connect** — your browser opens. Google shows **"Google hasn't verified this app"**: that is normal for your own
+   app — press **Advanced → Go to <your app> → Continue**. Pick your channel (Brand Accounts are in the list), Allow.
+
+**Alternative — Personal mode** (<https://console.cloud.google.com/auth/overview/personal>, one page, no warning
+screen): only for a channel that lives on your **own** Google account. Google lets only the account that created a
+Personal-mode app sign in, so a **Brand Account channel is refused**: picking it ends on Google's page with
+*"This client is restricted to personal use only … Error 403: client_user_mismatch"*, and signing in with the personal
+account instead connects to an account that has **no channel**. An app's user type **cannot be switched from
+Personal** afterwards, so the fix is a **new project** the default way above. Both cases are handled (1.3).
+
+### 1.3 When something goes wrong: one line, one "Fix it"
+
+Every problem is shown as one plain sentence with a single button (`khordegir/youtube_fix.py`; the same table drives
+the Studio, the reminder and `khordegir youtube fix <code>`):
+
+| What happened | What you see | Fix it does |
+|---|---|---|
+| **Brand Account + Personal-mode app** — Google: "restricted to personal use only … `client_user_mismatch`" | "Your app is set to “personal use only”" + 5 short steps | Personal can't be switched, so **Fix it** reopens the guided setup in a **new project** (1.2: Branding with the four fields → External → Publish app → Desktop key); the Studio takes the new file from Downloads (replacing the old setup), then **Reconnect** with Google's chooser (`prompt=select_account`) to pick the Brand Account |
+| **Signed in with an account that has no channel** (your channel is a Brand Account) | "No channel on this account" (status *Pick your channel*) | **Choose a different account / Brand Account**: the same sign-in with `prompt=select_account consent`, so Google shows the account / channel list again |
+| An API is switched off (`SERVICE_DISABLED` / `accessNotConfigured`) | "The YouTube Data API is switched off…" | opens Google's own enable page for **that API in that project**; the Studio re-checks every 4 s and the message goes away by itself |
+| `access_denied` / not a test user | "Your Google Cloud app only lets listed testers in" | Audience page → Publish app, then Reconnect |
+| `redirect_uri_mismatch` | "The setup file is the wrong kind" | Clients → Create → Desktop app (then the new file is picked up) |
+| Testing-mode 7-day end (`invalid_grant`, or the sign-in carried `refresh_token_expires_in`) | ahead of time: "Your connection ends in N days"; afterwards "Google signed you out after 7 days" | Audience page → Publish app, then Reconnect |
+| deleted / changed client | "The setup file stopped working" | Import setup |
+
+Google shows some refusals (like `client_user_mismatch` or `redirect_uri_mismatch`) **on its own page and never
+returns to the Studio**. While waiting, the Studio offers *"Google showed an error page instead?"*: one click names the
+error, cancels the pending sign-in and shows its fix. In a terminal: `khordegir youtube fix client_user_mismatch`.
+
+### 1.4 Staying connected
+
+Access tokens refresh silently before every call (also mid-upload). A dropped connection or a busy Google (5xx) gets
+one quiet retry and is never treated as a sign-out. A reminder (the menu-bar pill with one **Reconnect** / **Fix it**
+button) appears **only** when you really must act: Google ended the sign-in, the channel is missing, or a time-limited
+(Testing-mode) sign-in ends within 2 days — the dialog mentions such an end from day one, the pill only near the end.
+Reconnect is the same one-button flow and keeps the channel you picked.
+
+CLI equivalents:
+
+```bash
+python3 -m khordegir youtube connect                       # one step; guides + watches Downloads when there is no setup
+python3 -m khordegir youtube connect --other-account       # Google's account / Brand Account chooser
+python3 -m khordegir youtube connect --channel UC…         # when the sign-in reaches several channels
+python3 -m khordegir youtube import-client ~/Downloads/client_secret_….json   # or --id … --secret …
+python3 -m khordegir youtube fix client_user_mismatch      # explain an error Google showed, with its fix
+python3 -m khordegir youtube privacy-policy --channel "Mazda Media" --email you@example.com   # for Branding
+python3 -m khordegir youtube status                        # connected / needs reconnect / pick your channel / not set up
+python3 -m khordegir youtube logout                        # revoke + delete the sign-in
+```
+
+`youtube setup` (prints the steps) and `youtube login` still work. On a machine without a browser:
+`youtube connect --no-browser` prints the address (the redirect must still reach this machine; `--port N` fixes the
+loopback port).
+
+> **Why not "Testing"?** Google ends a Testing app's sign-in **7 days** after consent
+> (<https://support.google.com/cloud/answer/15549945>; <https://developers.google.com/identity/protocols/oauth2#expiration>),
+> and its token answer then carries `refresh_token_expires_in` (≈ 604799 s) — which is how the Studio warns ahead of
+> time. An **In production** app has no 7-day limit; unverified, it shows the warning screen and may be authorised by
+> at most 100 new users in its lifetime — irrelevant for one owner.
 
 **Permissions asked:** `youtube.upload` (upload), `youtube` (playlists, the channel's scheduled videos for the slot
 check, processing status), `yt-analytics.readonly` (Analytics) and `youtube.force-ssl` (captions: `captions.insert`
@@ -248,7 +330,8 @@ exist, the publish time is in the future and the upload private).
   defaults to `false`, so the publish request sets it explicitly (revision history, "November 16, 2026").
 - **Altered or synthetic content.** `status.containsSyntheticMedia` comes from `youtube.synthetic_media` (default
   `synthetic_media_default: false` in channel.yaml). Set it to `true` on any episode with realistic AI scenes.
-- **Testing-mode tokens** expire after 7 days; Personal mode and In production do not (see §1, Google's
+- **Testing-mode tokens** expire after 7 days; Personal mode and In production do not — but Personal mode refuses Brand
+  Account channels (`client_user_mismatch`), so the Studio defaults to External + In production (see §1, Google's
   <https://support.google.com/cloud/answer/15549945>, checked 2026-12-21).
 - **Captions** cost 400 units (`captions.insert`), so one episode is about 550 units of the 10,000/day — still ~18
   episodes a day. Analytics uses the separate YouTube Analytics API quota.
@@ -263,9 +346,18 @@ Studio: **Channel → Analytics…** (period 7 / 28 / 90 days, *Refresh*, "last 
   subscribers gained / lost; a daily views sparkline.
 - **Per video**: views, watch hours, average view duration, average % viewed, subscribers gained; click a row for its
   **audience retention curve** (`elapsedVideoTimeRatio` → `audienceWatchRatio`).
-- **Traffic sources** (`insightTrafficSourceType`, named in plain words), **top countries**, **per playlist** (the
-  playlist's published episodes summed), **best posting slot / weekday** (average views per video by the weekday and
-  UTC hour it went public; needs 2+ videos in 2+ slots before it says anything).
+- **One window for every number.** Every section header carries its date range (e.g. *Videos · Nov 23 – Dec 20, 2026*;
+  a retention curve shows its own 365-day range). Nothing mixes lifetime counts into the window.
+- **Traffic sources** (`insightTrafficSourceType`, named in plain words) and **top countries**. YouTube leaves rows out
+  below its privacy thresholds; an empty answer reads "Not enough views yet to show countries" (or "…where they come
+  from") instead of an empty chart.
+- **Per playlist**: what is really in the playlist on YouTube — its `youtube_playlist_id`, or, while the yaml has none,
+  the channel's playlist with the same title (`playlists.list mine=true` → `playlistItems.list`), plus episodes with a
+  local `video_id`. Shown as "N views · X of Y published" (public items), or "no videos yet" when it is empty.
+- **Best posting slot / weekday**: average views per video **in the same window as the totals** (a video with no views in
+  the window counts 0 — never its lifetime views), by the weekday and UTC hour it went public. A slot is ranked only with
+  2+ videos, and the list appears only when 2+ slots qualify; until then it shows a muted "Need more data", matching the
+  insight.
 - **Insights** in plain language, e.g. "Viewers drop at 2:10 in “…” — about 18% of the audience leaves there", "Views are
   up 40% on the 28 days before", "Most views come from YouTube search (61%)".
 - **Not available:** impressions and impressions click-through rate are not exposed by the YouTube Analytics API
@@ -290,16 +382,20 @@ never pre-selected. CLI: `khordegir youtube exports videos/<slug>`.
 
 | Message | Fix |
 |---|---|
-| `no OAuth client file at …` | `youtube login --client-secret <downloaded json>` |
-| `YouTube is not set up yet` | Channel → Connect YouTube → follow the 3-minute setup (§1) |
-| `not signed in to YouTube` / `Needs reconnect` | Channel → Connect YouTube → Reconnect (or `youtube login`) |
-| "Google ended this sign-in because your Google Cloud app is still in Testing mode" | Audience page → **Publish app** (In production), then Reconnect — once (§1) |
-| `access_denied` on the consent page | You pressed Cancel, or (Testing mode) the account is not a test user — add it, or Publish app |
-| `client_user_mismatch` | Personal-mode client: sign in with the account that created it, or use the External / In production alternative (§1) |
+| `YouTube is not set up yet` | Put the app's setup at `khordegir-studio/config/google_oauth_client.json`, or Import setup, or follow the guided setup (§1) |
+| `not signed in to YouTube` / `Needs reconnect` | The reminder's / dialog's **Reconnect** (or `youtube connect`) |
+| "Google signed you out after 7 days" / "Your connection ends in N days" | Fix it → Audience page → **Publish app**, then Reconnect — once (§1.3) |
+| `access_denied` on the consent page | You pressed Cancel, or (Testing mode) the account is not a test user — Fix it → Publish app |
+| `client_user_mismatch` — "This client is restricted to personal use only" (Brand Account channel) | A Personal app can't be switched: Fix it → guided setup in a **new project** (Branding: name, support email, homepage = channel URL, privacy policy link → External → Publish app → Desktop key), then Reconnect and pick the Brand Account (§1.2–1.3). CLI: `youtube fix client_user_mismatch` |
+| "Publish app" is greyed out / refused | Branding is missing a field: app name, support email, homepage, privacy policy link (§1.2) |
+| Analytics: "Need more data" under Best posting slot | Expected until 2+ posting slots each have 2+ public videos (§7) |
+| Analytics: "Not enough views yet to show countries" | YouTube hides countries below its privacy thresholds; it fills in as views grow |
+| "this Google account has no YouTube channel" / *Pick your channel* | **Choose a different account / Brand Account** (Google's chooser), or `youtube connect --other-account` |
+| `redirect_uri_mismatch` | The setup is not a *Desktop app* client: create one (Fix it) and add its file |
 | "Reconnect once to turn on Analytics, captions" | Press Reconnect once; uploads keep working meanwhile |
 | `this episode is already on YouTube` / `a video with this title is already on the channel` | Intended duplicate guard; *Upload again* / `--force` to send a second copy |
 | `pre-flight failed: …` | Fix the ✗ lines (e.g. re-export a too-long cut, reword a line that mentions sleep) |
-| `the YouTube Analytics API is not turned on` | Enable it (§1 step 3), then Refresh |
+| "The YouTube Analytics API is switched off…" | **Turn it on** (opens that API's page for your project); the Studio notices by itself |
 | `quotaExceeded` | Wait for the midnight-PT reset, or request more quota (form above) |
 | `thumbnail not set` warning | Verify the channel (phone) in YouTube Studio to allow custom thumbnails, then set it there or re-run `thumbnails.set` |
 | `publish time … is in the past` | Pass `--when` or clear `youtube.publish_at` to take the next free slot |
