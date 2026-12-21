@@ -5,7 +5,7 @@
 > Generated from `process/beats.py`: the same text the teleprompter shows (one paragraph = one picture / beat).
 > `[pause 2s]` = a deliberate silence of that length. Times are estimates at 110 wpm incl. pauses and a 0.4 s fade per beat.
 
-- Beats: 34 · words: 1408 · estimated length: **13:53** at 110 wpm (incl. pauses)
+- Beats: 34 · words: 1412 · estimated length: **13:55** at 110 wpm (incl. pauses)
 
 
 ## 1. The valley  `00:00`
@@ -75,20 +75,20 @@
 
 **[28 · 10:56 · 20 s · ch-pulpit.jpg]** No one speaks at table. From a pulpit set into the wall, one brother reads aloud while the others eat. [pause 2s] If a monk needs something, he asks with a sign, not with words.
 
-**[29 · 11:16 · 29 s · ms-tiberius.jpg]** Over time, these signs grew into a small language of their own. An English list from about a century before Rievaulx describes one hundred and twenty seven of them. [pause 1s] For fish, you move your hand like a fish's tail as it swims. For honey, you lay a finger on your tongue.
+**[29 · 11:16 · 31 s · ms-tiberius.jpg]** Over time, these signs grew into a small language of their own. An English list from the eleventh century, the century before Rievaulx was founded, describes one hundred and twenty seven of them. [pause 1s] For fish, you move your hand like a fish's tail as it swims. For honey, you lay a finger on your tongue.
 
 
-## 5. The quiet hours  `11:46`
+## 5. The quiet hours  `11:48`
 
-**[30 · 11:46 · 17 s · rv-warren.jpg]** The light fades early in December. Work ends, and the bell calls the monks to Vespers, the evening office, sung as the sky over the valley darkens. [pause 2s]
+**[30 · 11:48 · 17 s · rv-warren.jpg]** The light fades early in December. Work ends, and the bell calls the monks to Vespers, the evening office, sung as the sky over the valley darkens. [pause 2s]
 
-**[31 · 12:03 · 21 s · sv-room.jpg]** Afterwards, they gather once more, and one of them reads aloud from an old book, perhaps the Conferences, or the Lives of the Fathers. [pause 2s] Then, together, they sing the last office of the day. Compline.
+**[31 · 12:05 · 21 s · sv-room.jpg]** Afterwards, they gather once more, and one of them reads aloud from an old book, perhaps the Conferences, or the Lives of the Fathers. [pause 2s] Then, together, they sing the last office of the day. Compline.
 
-**[32 · 12:24 · 25 s · pm-rievaulx.jpg]** When Compline ends, the deepest silence of the day begins. From now on, says the Rule, no one is to speak, unless a guest needs help. [pause 2s] The monks climb the night stair to the long dormitory, where the candle is burning.
+**[32 · 12:26 · 25 s · pm-rievaulx.jpg]** When Compline ends, the deepest silence of the day begins. From now on, says the Rule, no one is to speak, unless a guest needs help. [pause 2s] The monks climb the night stair to the long dormitory, where the candle is burning.
 
-**[33 · 12:49 · 27 s · rv-winter.jpg]** Outside, the valley is still. The river runs on in the dark, and frost settles on the stone. [pause 2s] In a few hours, the bell will ring again, and the whole round will begin once more, as it did, day after day, for four hundred years.
+**[33 · 12:51 · 27 s · rv-winter.jpg]** Outside, the valley is still. The river runs on in the dark, and frost settles on the stone. [pause 2s] In a few hours, the bell will ring again, and the whole round will begin once more, as it did, day after day, for four hundred years.
 
-**[34 · 13:16 · 37 s · rv-south.jpg]** Rievaulx was surrendered to the Crown on the third of December, 1538, and its buildings slowly fell into ruin. [pause 1s] But the ruins still stand in their green valley. [pause 2s] Thank you for spending this time with me. If you enjoyed it, you are welcome to subscribe, and join me for another quiet story soon. [pause 1s] Until then, keep warm, and be well.
+**[34 · 13:18 · 37 s · rv-south.jpg]** Rievaulx was surrendered to the Crown on the third of December, 1538, and its buildings slowly fell into ruin. [pause 1s] But the ruins still stand in their green valley. [pause 2s] Thank you for spending this time with me. If you enjoyed it, you are welcome to subscribe, and join me for another quiet story soon. [pause 1s] Until then, keep warm, and be well.
 
 
 ---

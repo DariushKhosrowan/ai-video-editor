@@ -156,7 +156,7 @@ beat(4, "No one speaks at table. From a pulpit set into the wall, one brother re
         "[pause 2s] If a monk needs something, he asks with a sign, not with words.",
      "img/ch-pulpit.jpg", "zoom-in", source=f"{RB}, ch. 38 — F25")
 beat(4, "Over time, these signs grew into a small language of their own. "
-        "An English list from about a century before Rievaulx describes one hundred and twenty seven of them. "
+        "An English list from the eleventh century, the century before Rievaulx was founded, describes one hundred and twenty seven of them. "
         "[pause 1s] For fish, you move your hand like a fish's tail as it swims. "
         "For honey, you lay a finger on your tongue.",
      "img/ms-tiberius.jpg", "drift-up", source=f"{MI}; Cambridge Old English Reader — F26")

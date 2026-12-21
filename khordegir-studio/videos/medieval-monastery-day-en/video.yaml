@@ -50,6 +50,87 @@ music:
   original: 'FMA download 2026-12-21: 45:00, 256 kbps MP3, sha256 161daca3df08017953dbe013bcdf5e59025900a055591b6d1e0a49c71703cd4f'
   bundled_file: khordegir/assets/music/sleep-ambient-drift-cc0.mp3 = original 0:20-15:20 (matched to the download, correlation 1.0), 3 s fade-in, 10 s fade-out, -18 LUFS
   credit: 'Music: "Too Brief A Time To Be Anything" by HoliznaCC0 (Free Music Archive), CC0 1.0 public domain.'
+youtube:
+  title: A Day Inside a Medieval Monastery | Calm History for Bedtime
+  alternate_titles:
+  - How Medieval Monks Lived | Calm History for Bedtime
+  - A Winter Day in a Medieval Abbey | Calm History for Bedtime
+  - Silence, Bells and Candlelight | Calm History for Bedtime
+  description: 'Welcome to Mazda Media. Settle in, get comfortable, and join me for a calm story from history.
+
+
+    Tonight we spend one winter day at Rievaulx Abbey, in a quiet Yorkshire valley, in the 1160s: the bell in the small hours, the night stair down into the dark church, psalms in the choir, the daily chapter meeting, slow reading in the cloister, a fire in the warming house from November to Good Friday, one late meal eaten in silence with a reader at the pulpit and a sign language for bread and fish, and the deep quiet after Compline.
+
+
+    Every detail comes from the Rule of Saint Benedict and from the records of English Cistercian abbeys. Where a detail belongs to another abbey (the night stair at Hexham, the fireplaces at Fountains, the sign list from Canterbury), the story says so.
+
+
+    Chapters
+
+    00:00 The valley
+
+    02:10 Before the dawn
+
+    04:53 Morning in the cloister
+
+    08:57 Fire and bread
+
+    11:48 The quiet hours
+
+
+    Sources
+
+    - The Rule of St Benedict, tr. L. J. Doyle: https://www.gutenberg.org/ebooks/50040
+
+    - English Heritage, Rievaulx Abbey Teachers'' Kit: https://www.english-heritage.org.uk/siteassets/home/visit/places-to-visit/rievaulx-abbey/schools/accordion-items/rievaulx_abbey_teachers_kit.pdf
+
+    - Cistercians in Yorkshire, Fountains Abbey warming house: https://www.dhi.ac.uk/blogs/cistercians/fountains-abbey/buildings/warming-house
+
+    - Cistercians in Yorkshire, The Cistercian Order: https://www.dhi.ac.uk/cistercians/cistercian_life/the_cistercians/index.php
+
+    - Hexham Abbey, The Night Stair: https://hexhamabbey.org.uk/night-stair
+
+    - A. Hamilton Thompson, English Monasteries (1913): https://www.gutenberg.org/cache/epub/49832/pg49832-images.html
+
+    - Monasteriales Indicia (the Old English monastic sign list): https://signa.kub.cz/rukopisy/21
+
+    - Westminster Abbey, The Benedictine monastery: https://www.westminster-abbey.org/history/explore-our-history/benedictine-monastery
+
+
+    If you enjoyed this quiet walk through the past, you are warmly welcome to subscribe for the next story.
+
+
+    #history #calmhistory #historystories'
+  tags:
+  - calm history
+  - history for bedtime
+  - history stories
+  - relaxing history
+  - medieval monastery
+  - medieval monks
+  - monastic life
+  - rievaulx abbey
+  - cistercian monks
+  - rule of saint benedict
+  - middle ages
+  - medieval history
+  - monk daily life
+  - medieval england
+  - mazda media
+  thumbnail:
+    file: thumbnail.jpg
+    text: A Monk's Winter Day
+    concept: The 13th-century night stair at Hexham Abbey rising into the dark (real photo), calm gold title.
+  playlist: calm-medieval-life
+  playlist_position: 2
+  publish_at: '2026-12-25T20:00:00Z'
+  synthetic_media: false
+  chapters:
+  - 00:00 The valley
+  - 02:10 Before the dawn
+  - 04:53 Morning in the cloister
+  - 08:57 Fire and bread
+  - 11:48 The quiet hours
 sources:
 - 'Rule of St Benedict, tr. Leonard J. Doyle (Project Gutenberg #50040), ch. 8, 16, 18, 22, 38-42, 48. https://www.gutenberg.org/ebooks/50040'
 - English Heritage, Rievaulx Abbey Teachers' Kit (history, site tour). https://www.english-heritage.org.uk/siteassets/home/visit/places-to-visit/rievaulx-abbey/schools/accordion-items/rievaulx_abbey_teachers_kit.pdf
@@ -424,11 +505,11 @@ slides:
 - template: viral_podcast
   act: 4
   chapter_title: FIRE AND BREAD
-  say: Over time, these signs grew into a small language of their own. An English list from about a century before Rievaulx describes one hundred and twenty seven of them. [pause 1s] For fish, you move your hand like a fish's tail as it swims. For honey, you lay a finger on your tongue.
+  say: Over time, these signs grew into a small language of their own. An English list from the eleventh century, the century before Rievaulx was founded, describes one hundred and twenty seven of them. [pause 1s] For fish, you move your hand like a fish's tail as it swims. For honey, you lay a finger on your tongue.
   source: Monasteriales Indicia (BL Cotton Tiberius A iii), ed. Banham 1991; Cambridge Old English Reader — F26
   photo: img/ms-tiberius.jpg
   motion: drift-up
-  duration: 29.2
+  duration: 31.4
   visual_look: warm-essay
   transition: soft-fade
   fx:
