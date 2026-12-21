@@ -6,14 +6,16 @@ podcast:
   show: Mazda Media
   host: Dariush Khosrowan
 youtube:
-  title: 'Yalda: Why Iranians Refuse to Sleep Tonight'
+  allow_sleep_words: true
+  title: 'Yalda: Why Iranians Refuse to Sleep Tonight | Calm History for Bedtime'
   alternate_titles:
-  - The Longest Night of the Year (And Why Persians Party Through It)
-  - 'Yalda: The Persian Night Named After Christmas'
-  - Never Ask This Poet a 4th Time | Yalda Night
+  - 'The Longest Night of the Year (And Why Persians Party Through It) | Calm History for Bedtime'
+  - 'Yalda: The Persian Night Named After Christmas | Calm History for Bedtime'
+  - 'Never Ask This Poet a 4th Time: Yalda Night | Calm History for Bedtime'
+  - 'Pomegranates, Watermelon and Hafez on the Longest Night | Calm History for Bedtime'
   ab_test:
-    A: 'Yalda: Why Iranians Refuse to Sleep Tonight'
-    B: The Longest Night of the Year (And Why Persians Party Through It)
+    A: 'Yalda: Why Iranians Refuse to Sleep Tonight | Calm History for Bedtime'
+    B: 'The Longest Night of the Year (And Why Persians Party Through It) | Calm History for Bedtime'
   thumbnail:
     file: img/thumbnail.jpg
     text: THE LONGEST NIGHT

@@ -126,6 +126,21 @@ def narration_text(folder: Path, captions: Optional[Path] = None) -> str:
     return "\n".join(parts)
 
 
+def sleep_words_allowed(folder: Path) -> bool:
+    """A per-video opt-out of the no-sleep red line, for stories whose subject IS staying awake (e.g. Yalda night):
+    `allow_sleep_words: true` at the top of video.yaml or inside its `youtube:` block. The check then warns, not fails."""
+    y = Path(folder) / "video.yaml"
+    if not y.is_file():
+        return False
+    from .project import load_yaml
+    try:
+        doc = load_yaml(y.read_text(encoding="utf-8")) or {}
+    except Exception:  # noqa: BLE001
+        return False
+    yt = doc.get("youtube") if isinstance(doc.get("youtube"), dict) else {}
+    return bool(doc.get("allow_sleep_words") or yt.get("allow_sleep_words"))
+
+
 def run(meta: Dict[str, Any], ch: Optional[Dict[str, Any]] = None, captions: Optional[Path] = None,
         measured: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """Every check on the file + metadata. Returns {ok, checks:[{id,label,status,detail}], probe, counts}."""
@@ -184,10 +199,17 @@ def run(meta: Dict[str, Any], ch: Optional[Dict[str, Any]] = None, captions: Opt
             else:
                 add("loudness", "Loudness", "warn", "could not be measured")
     # narration red line
-    text = narration_text(Path(meta.get("folder") or "."), captions)
+    folder = Path(meta.get("folder") or ".")
+    text = narration_text(folder, captions)
     hits = sorted({x.group(0).lower() for x in SLEEP_RX.finditer(text)})
-    add("no_sleep", "Narration never mentions sleep", "fail" if hits else "pass",
-        ("found: " + ", ".join(hits) + " — reword those lines (channel rule)") if hits else "checked the script and captions")
+    allowed = sleep_words_allowed(folder)
+    if hits and allowed:
+        add("no_sleep", "Narration never mentions sleep", "warn",
+            "found: " + ", ".join(hits) + " — allowed for this video (allow_sleep_words: true in video.yaml)")
+    else:
+        add("no_sleep", "Narration never mentions sleep", "fail" if hits else "pass",
+            ("found: " + ", ".join(hits) + " — reword those lines, or set allow_sleep_words: true in video.yaml when sleep is"
+             " the story's subject (channel rule)") if hits else "checked the script and captions")
     # metadata
     t = meta.get("title") or ""
     suf = str(ch.get("title_suffix") or "").strip()
