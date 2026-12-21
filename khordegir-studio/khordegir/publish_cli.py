@@ -70,8 +70,28 @@ def add_parsers(sub: Any) -> None:
     p.add_argument("--no-captions", action="store_true", help="Do not upload captions")
     p.add_argument("--no-wait", action="store_true", help="Do not wait for YouTube's processing check")
 
-    p = sub.add_parser("youtube", help="YouTube: login | logout | whoami | status | setup | stats | retime | preflight | exports")
+    p = sub.add_parser("youtube", help="YouTube: connect | import-client | fix | login | logout | whoami | status | setup | stats | retime | preflight | exports")
     ys = p.add_subparsers(dest="yt_cmd", required=True)
+    a = ys.add_parser("connect", help="Connect your channel in one step: the browser opens, you press Allow. With no app setup yet "
+                                      "it guides you and picks up the downloaded file from ~/Downloads by itself")
+    a.add_argument("--client-secret", default=None, help="Use (and keep) this client_secret_….json first")
+    a.add_argument("--other-account", action="store_true", help="Let Google show its account / Brand Account chooser")
+    a.add_argument("--channel", default="", help="Channel id to use when the sign-in reaches several channels")
+    a.add_argument("--no-browser", action="store_true", help="Only print the sign-in address")
+    a.add_argument("--no-wait", action="store_true", help="Do not wait for the setup file to land in Downloads")
+    a.add_argument("--wait", type=int, default=900, help="Seconds to watch Downloads for the setup file (default 900)")
+    a.add_argument("--port", type=int, default=0)
+    a = ys.add_parser("import-client", help="Import the app's Google sign-in setup: a client_secret_….json, or --id + --secret")
+    a.add_argument("file", nargs="?", default=None)
+    a.add_argument("--id", default="", help="The client ID (…apps.googleusercontent.com)")
+    a.add_argument("--secret", default="", help="The client secret")
+    a.add_argument("--no-check", action="store_true", help="Do not ask Google whether it knows this client")
+    a = ys.add_parser("privacy-policy", help="Print a ready-to-paste privacy policy for your own app (Google wants its link before “Publish app”)")
+    a.add_argument("--app", default="")
+    a.add_argument("--channel", default="")
+    a.add_argument("--email", default="")
+    a = ys.add_parser("fix", help="Explain an error Google showed (e.g. client_user_mismatch) and its fix")
+    a.add_argument("code", help="client_user_mismatch | access_denied | redirect_uri_mismatch | no_channel | testing_expired …")
     a = ys.add_parser("login", help="Connect YouTube (browser sign-in, loopback + PKCE); --client-secret the client_secret_….json "
                                     "(default: the saved one, else the newest client_secret*.json in ~/Downloads)")
     a.add_argument("--client-secret", default=None)
@@ -204,14 +224,150 @@ def publish_cmd(args: argparse.Namespace) -> int:
         return 1
 
 
+def _print_problem(p: dict) -> None:
+    print(f"✗ {p['title']}: {p['message']}")
+    fx = p.get("fix") or {}
+    if fx.get("url"):
+        print(f"  {fx.get('label', 'Fix it')}: {fx['url']}")
+    for i, st in enumerate(fx.get("steps") or [], 1):
+        print(f"   {i}. {st}")
+    nxt = {"reconnect": "then run: python3 -m khordegir youtube connect",
+           "reconnect_other": "then run: python3 -m khordegir youtube connect --other-account",
+           "import": "then run: python3 -m khordegir youtube import-client <file> (or --id … --secret …)",
+           "setup": "then run: python3 -m khordegir youtube import-client <the new file>, and connect again"}
+    a = fx.get("then") or fx.get("action")
+    if a in nxt:
+        print("  " + nxt[a])
+
+
+def _ask(q: str, default: bool = True) -> bool:
+    import sys
+    if not sys.stdin or not sys.stdin.isatty():
+        return False
+    try:
+        ans = input(q + (" [Y/n] " if default else " [y/N] ")).strip().lower()
+    except EOFError:
+        return False
+    return default if not ans else ans.startswith("y")
+
+
+def _yt_connect(args: argparse.Namespace) -> int:
+    """`youtube connect`: the Studio's one button, in a terminal."""
+    import time as _t
+    from . import youtube as yt
+    from . import youtube_fix as yf
+    from . import youtube_setup as ys
+    if args.client_secret:
+        r = ys.save_client(Path(args.client_secret).expanduser().read_text(encoding="utf-8"), probe=True)
+        print(f"✓ setup file added ({r.get('note', 'looks right')})")
+    if not yt.has_client():
+        found = [f for f in ys.find_client_files() if f["ok"]]
+        if found:
+            ys.save_client(Path(found[0]["path"]).read_text(encoding="utf-8"), probe=True)
+            print(f"✓ found your setup file in Downloads: {found[0]['name']}")
+        else:
+            print("First time on this computer: make your app on Google once (about 5 minutes).")
+            print(ys.PUBLISH_NEEDS.replace("press “Copy privacy policy text”", "run `python3 -m khordegir youtube privacy-policy`"))
+            for i, st in enumerate(ys.steps(), 1):
+                print(f"{i}. {st['title']}" + (f"\n   {st['url']}" if st["url"] else ""))
+                for d in st["do"]:
+                    print(f"   - {d}")
+            if args.no_wait:
+                print("Then run this again (or: python3 -m khordegir youtube import-client <file>).")
+                return 1
+            print(f"\nWatching ~/Downloads for the file (up to {args.wait // 60} min, Ctrl+C to stop)…")
+            since, t0 = _t.time(), _t.time()
+            while True:
+                w = ys.watch_downloads(since)
+                if w.get("imported"):
+                    print(f"✓ found {w['found']['name']} — added")
+                    break
+                if w.get("error"):
+                    print(f"✗ {w['found']['name'] if w.get('found') else 'file'}: {w['error']}")
+                    since = _t.time()
+                if _t.time() - t0 > args.wait:
+                    print("No file arrived. Run this again when you have it.")
+                    return 1
+                _t.sleep(WATCH_EVERY)
+            print(f"Now turn on YouTube for your app (one click): {yf.enable_apis_url(yt.client_info()['project_id'])}")
+    other = bool(args.other_account)
+    for attempt in range(2):
+        try:
+            me = yt.login(open_browser=not args.no_browser, port=args.port, select_account=other,
+                          log=lambda m: print(m.replace("Open this page", "Your browser opens Google's page")))
+            break
+        except yt.YouTubeError as e:
+            p = yf.from_error(e, project=yt.client_info()["project_id"])
+            _print_problem(p)
+            if getattr(e, "code", "") == "timeout":
+                print("  If Google showed an error page instead (e.g. “restricted to personal use only”), run: "
+                      "python3 -m khordegir youtube fix client_user_mismatch")
+            if p["fix"].get("action") == "reconnect_other" and not attempt and _ask("Choose a different account / Brand Account now?"):
+                other = True
+                continue
+            return 1
+    if me.get("channels") and len(me["channels"]) > 1:
+        chans = me["channels"]
+        pick = args.channel
+        if not pick:
+            for i, ch in enumerate(chans, 1):
+                print(f"  {i}. {ch['title']}  {ch.get('custom_url', '')}  ({ch['channel_id']})")
+            import sys
+            if sys.stdin and sys.stdin.isatty():
+                try:
+                    n = int(input("Which channel? [1] ").strip() or "1")
+                    pick = chans[max(1, min(n, len(chans))) - 1]["channel_id"]
+                except (ValueError, EOFError):
+                    pick = chans[0]["channel_id"]
+            else:
+                print("Several channels: choose with --channel <id>; using the first for now.")
+                pick = chans[0]["channel_id"]
+        me = yt.select_channel(pick)
+    off = yt.check_services()
+    print(f"✓ connected: '{me['title']}' ({me['channel_id']}) — you stay connected")
+    if off:
+        _print_problem(yf.diagnose("api_disabled", api_project=off.get("project", ""), fix_url=off.get("fix_url", ""), name=off.get("name", "")))
+    st = yt.connection_status()
+    if st.get("problem") and st["problem"]["code"] == "testing_expiry_soon":
+        _print_problem(st["problem"])
+    return 0
+
+
+WATCH_EVERY = 2.0
+
+
 def youtube_cmd(args: argparse.Namespace) -> int:
     from . import youtube as yt
     try:
         c = args.yt_cmd
+        if c == "connect":
+            return _yt_connect(args)
+        if c == "import-client":
+            from . import youtube_setup as ys
+            if args.id or args.secret:
+                r = ys.import_values(args.id, args.secret, probe=not args.no_check)
+            elif args.file:
+                r = ys.save_client(Path(args.file).expanduser().read_text(encoding="utf-8"), probe=not args.no_check)
+            else:
+                print("youtube import-client: give the file, or --id and --secret")
+                return 1
+            print(f"✓ setup imported ({r.get('note', 'looks right')}) — now run: python3 -m khordegir youtube connect")
+            return 0
+        if c == "privacy-policy":
+            from . import youtube_setup as ys
+            print(ys.privacy_policy(app=args.app, channel=args.channel, email=args.email))
+            print("Publish it as a Google Doc:")
+            for i, st in enumerate(ys.GOOGLE_DOC_STEPS, 1):
+                print(f"  {i}. {st}")
+            return 0
+        if c == "fix":
+            from . import youtube_fix as yf
+            _print_problem(yf.diagnose(args.code, project=yt.client_info()["project_id"]))
+            return 0
         if c == "login":
             from . import youtube_setup as ys
             cs = args.client_secret
-            if not cs and not yt.secret_file().is_file():
+            if not cs and not yt.has_client():
                 found = [f for f in ys.find_client_files() if f["ok"]]
                 if not found:
                     print("youtube login: no client file yet — run `python3 -m khordegir youtube setup` for the 3-minute Google Cloud step")
