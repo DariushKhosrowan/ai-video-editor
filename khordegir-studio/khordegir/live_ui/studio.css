@@ -422,15 +422,15 @@ dialog label.pub-f { justify-content: flex-start; margin: 10px 0 4px; font-weigh
 /* ---- Channel: YouTube connect, publish file + steps, exports, analytics; Help → Update ---- */
 .yt-chip, .upd-badge { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 2px 10px 2px 4px; font-size: 12px; cursor: pointer; border: 1px solid #3a3a43; background: #1d1d23; color: #ddd; margin-right: 8px; }
 .yt-chip img { width: 20px; height: 20px; border-radius: 50%; }
-.yt-chip[data-state=connected] { border-color: #2e7d4f; } .yt-chip[data-state=needs_reconnect] { border-color: #e0b54a; color: #ffd27a; }
+.yt-chip[data-state=connected] { border-color: #2e7d4f; } .yt-chip[data-state=needs_reconnect], .yt-chip[data-state=needs_channel] { border-color: #e0b54a; color: #ffd27a; }
 .yt-chip[data-state=not_set_up], .yt-chip[data-state=not_connected] { color: #a7a39b; padding-left: 10px; }
 .upd-badge { padding: 2px 10px; background: #2a2410; border-color: #D4A52A; color: #ffd76a; font-weight: 700; }
 .yt-dot, .upd-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #555; margin-left: 6px; }
-.yt-dot[data-state=connected] { background: #2ecc71; } .yt-dot[data-state=needs_reconnect] { background: #e0b54a; } .upd-dot { background: #D4A52A; }
+.yt-dot[data-state=connected] { background: #2ecc71; } .yt-dot[data-state=needs_reconnect], .yt-dot[data-state=needs_channel] { background: #e0b54a; } .upd-dot { background: #D4A52A; }
 dialog.youtube { width: min(820px, 94vw); }
 .yt-card { display: flex; gap: 14px; align-items: center; background: #1d1d23; border: 1px solid #2c2c34; border-radius: 12px; padding: 12px 14px; }
 .yt-card img { width: 56px; height: 56px; border-radius: 50%; }
-.yt-card b { font-size: 18px; } .yt-card small[data-state=connected] { color: #2ecc71; } .yt-card small[data-state=needs_reconnect] { color: #e0b54a; }
+.yt-card b { font-size: 18px; } .yt-card small[data-state=connected] { color: #2ecc71; } .yt-card small[data-state=needs_reconnect], .yt-card small[data-state=needs_channel] { color: #e0b54a; }
 .yt-card .hint { margin: 4px 0 0; }
 .yt-steps { padding-left: 22px; display: grid; gap: 8px; } .yt-steps > li > b { color: #eee; } .yt-steps a { color: var(--acc); font-weight: 700; }
 .yt-steps > li.done > b::after { content: "  ✓"; color: #2ecc71; } .yt-steps ul { margin: 3px 0 0; padding-left: 18px; color: #b9b5ad; font-size: 13px; }
@@ -466,3 +466,25 @@ table.an-vids tr[data-vid] { cursor: pointer; } table.an-vids tr[data-vid]:hover
 .upd-commits { padding-left: 18px; font-size: 13px; display: grid; gap: 3px; max-height: 260px; overflow: auto; }
 .yt-drop label.btn { display: inline-flex; width: auto; margin: 0 4px; cursor: pointer; }
 svg.ret { max-width: none; }
+
+/* YouTube easy login: welcome card, one-line problems with "Fix it", channel picker, reminder banner */
+dialog.welcome { width: min(560px, 94vw); }
+.wc-steps { display: flex; gap: 18px; list-style: none; padding: 0; margin: 4px 0 14px; color: #8d897f; font-size: 14px; }
+.wc-steps li b { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #2c2c34; margin-right: 6px; font-size: 12px; }
+.wc-steps li.on { color: #eee; } .wc-steps li.on b { background: var(--acc); color: #111; } .wc-steps li.done b { background: #2e7d4f; color: #fff; }
+button.big { font-size: 17px; padding: 10px 22px; }
+.yt-problem { border: 1px solid #6b5420; background: #221d12; border-radius: 10px; padding: 10px 12px; margin: 10px 0; font-size: 14px; }
+.yt-problem b { color: #ffd27a; } .yt-problem ol { margin: 6px 0 0; padding-left: 20px; color: #c9c4b8; font-size: 13px; }
+.yt-problem button { margin-left: 8px; }
+.yt-wait { margin: 8px 0; } .yt-errhelp summary { cursor: pointer; color: #b9b5ad; margin-top: 4px; }
+.yt-errbtns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.yt-pick { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+.yt-pick button { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px; border: 1px solid #3a3a43; background: #1d1d23; color: #eee; cursor: pointer; }
+.yt-pick button img { width: 36px; height: 36px; border-radius: 50%; } .yt-pick button.sel { border-color: #2ecc71; }
+.yt-import label { display: inline-flex; gap: 6px; align-items: center; margin: 4px 10px 4px 0; } .yt-import input:not([type=file]) { width: 300px; }
+.yt-banner { white-space: nowrap; flex-shrink: 1; min-width: 0; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #e0b54a; background: #2a2414; color: #ffd27a; border-radius: 999px; padding: 2px 4px 2px 12px; font-size: 12px; margin-right: 8px; max-width: 24vw; }
+.yt-banner #ytBannerTxt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.yt-banner button { padding: 2px 10px; font-size: 12px; } .yt-banner .x { background: none; border: 0; color: #ffd27a; cursor: pointer; }
+.yt-chip { white-space: nowrap; }
+.an-range { font-weight: 400; color: #8d897f; font-size: 12px; margin-left: 6px; }
+#anBody .muted { color: #7d796f; font-style: italic; }

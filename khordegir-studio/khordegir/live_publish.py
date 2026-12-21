@@ -12,6 +12,7 @@ GET  /live/youtube                   signed in? which channel
 """
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 import threading
@@ -160,10 +161,18 @@ def publish_status() -> Dict[str, Any]:
 
 
 # ================================================================== YouTube Pro: connect, setup, exports, pre-flight, analytics
-# GET  /live/youtube                     connection status (connected / needs reconnect / not set up), channel name + avatar
-# GET  /live/youtube/setup               the guided Google Cloud step + client files found in ~/Downloads
+# GET  /live/youtube?verify=1            connection status (connected / needs reconnect / not connected / not set up), channel
+#                                        name + avatar, several channels to pick from, a diagnosed problem + its fix, the
+#                                        welcome card's state, whether to remind
+# GET  /live/youtube/setup               the fallback Google Cloud wizard (links set to the project) + files in ~/Downloads
+# GET  /live/youtube/privacy-policy     ready-to-paste privacy policy (Branding needs its link before "Publish app")
+# GET  /live/youtube/watch?since=        the wizard's Downloads watcher: a client file that landed since → imported at once
 # POST /live/youtube/client              {text} (dropped / chosen file) or {path} (found in Downloads) → check + save
-# POST /live/youtube/login               start the browser sign-in → {url} (the page opens it); poll /live/youtube/login/status
+# POST /live/youtube/import              {client_id, client_secret} pasted, or {text} → check + save ("Import setup")
+# POST /live/youtube/login               {other_account?} start the sign-in: the system browser opens (server side; the page
+#                                        opens {url} itself only when that failed); poll /live/youtube/login/status
+# POST /live/youtube/channel             {channel_id} the channel picked among several
+# POST /live/youtube/onboarding          {action: later|done} the first-run welcome card
 # POST /live/youtube/logout
 # GET  /live/exports?episode=            the episode's exports, newest first (default: the open project)
 # GET  /live/publish/preflight?video=    pre-flight on the chosen export
@@ -171,7 +180,8 @@ def publish_status() -> Dict[str, Any]:
 # GET  /live/analytics?days=&refresh=    the dashboard (cached 3 h)
 # GET  /live/analytics/retention?video=  one video's retention curve
 # The YouTube, analytics, publish and update routes answer only the computer the Studio runs on (not the phone on the LAN).
-_LOGIN: Dict[str, Any] = {"running": False, "url": "", "error": "", "done": False, "cancel": False}
+_LOGIN: Dict[str, Any] = {"running": False, "url": "", "error": "", "code": "", "done": False, "cancel": False, "opened": False}
+ONBOARDING_SNOOZE = 3 * 86400       # "Later" on the welcome card hides it for 3 days (while still not connected)
 LOCAL_ONLY = ("/live/youtube", "/live/analytics", "/live/publish", "/live/update", "/live/exports")
 
 
@@ -189,46 +199,142 @@ def origin_ok(origin: Any) -> bool:
     return h in ("127.0.0.1", "localhost", "::1")
 
 
-def login_start() -> Dict[str, Any]:
+def open_system_browser(url: str) -> bool:
+    """Google refuses sign-in inside embedded web views, so the page opens in the user's own browser — from here, the
+    Studio's own computer (no pop-up blocker, works in the desktop app and a browser tab alike)."""
+    import webbrowser
+    try:
+        return bool(webbrowser.open(url, new=2))
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def login_start(body: Dict[str, Any] | None = None) -> Dict[str, Any]:
     from . import youtube as yt
+    body = body or {}
     with _LOCK:
         if _LOGIN["running"]:
-            return {"ok": True, "url": _LOGIN["url"], "running": True}
-        if not yt.secret_file().is_file():
-            raise ValueError("YouTube is not set up yet — add the client file first (Setup)")
-        _LOGIN.update(running=True, url="", error="", done=False, cancel=False)
+            if body.get("other_account") or body.get("restart"):
+                _LOGIN["cancel"] = True          # a fresh start replaces the pending one
+            else:
+                return {"ok": True, "url": _LOGIN["url"], "running": True, "opened": _LOGIN["opened"]}
+    if _LOGIN["running"]:
+        for _ in range(40):
+            if not _LOGIN["running"]:
+                break
+            threading.Event().wait(0.05)
+    with _LOCK:
+        if not yt.has_client():
+            raise ValueError("YouTube is not set up yet — add the app's setup first (Set up)")
+        _LOGIN.update(running=True, url="", error="", code="", done=False, cancel=False, opened=False)
     got = threading.Event()
+    want_open = body.get("open_browser", True) is not False
 
     def on_url(u: str) -> None:
         _LOGIN["url"] = u
+        if want_open:
+            _LOGIN["opened"] = open_system_browser(u)
         got.set()
 
     def run() -> None:
         try:
-            yt.login(open_browser=False, log=lambda m: None, on_url=on_url, cancel=lambda: _LOGIN["cancel"])
+            yt.login(open_browser=False, log=lambda m: None, on_url=on_url, cancel=lambda: _LOGIN["cancel"],
+                     select_account=bool(body.get("other_account")))
+            try:
+                yt.check_services()
+            except Exception:  # noqa: BLE001 — a probe, never a reason to fail the connect
+                pass
             _LOGIN["done"] = True
         except Exception as e:  # noqa: BLE001
             _LOGIN["error"] = str(e)
+            _LOGIN["code"] = getattr(e, "code", "") or ""
+            _LOGIN["exc"] = e
         finally:
             _LOGIN["running"] = False
             got.set()
     threading.Thread(target=run, name="khordegir-yt-login", daemon=True).start()
     got.wait(10)
-    return {"ok": not _LOGIN["error"], "url": _LOGIN["url"], "error": _LOGIN["error"], "running": _LOGIN["running"]}
+    return {"ok": not _LOGIN["error"], "url": _LOGIN["url"], "error": _LOGIN["error"], "running": _LOGIN["running"],
+            "opened": _LOGIN["opened"]}
 
 
 def login_status() -> Dict[str, Any]:
     from . import youtube as yt
-    st = {k: v for k, v in _LOGIN.items() if k != "cancel"}
+    from . import youtube_fix as yf
+    st = {k: v for k, v in _LOGIN.items() if k not in ("cancel", "exc")}
     if st["done"]:
-        st["status"] = yt.connection_status()
+        st["status"] = youtube_status()
+    if st["error"]:
+        st["problem"] = yf.from_error(_LOGIN.get("exc") or st["error"], project=yt.client_info()["project_id"])
     return {"ok": True, **st}
 
 
-def youtube_status() -> Dict[str, Any]:
+GOOGLE_PAGE_ERRORS = ("client_user_mismatch", "access_denied", "redirect_uri_mismatch", "admin_policy_enforced", "org_internal")
+
+
+def login_report(code: str) -> Dict[str, Any]:
+    """Some refusals are shown on Google's own page and never come back to the Studio (e.g. "This client is restricted
+    to personal use only … Error 403: client_user_mismatch"). The user names it in one click; the pending sign-in is
+    cancelled and the one-click fix for that error is returned."""
     from . import youtube as yt
-    st = yt.connection_status()
-    return {"ok": True, "signed_in": st["state"] == "connected", "client": yt.secret_file().is_file(), **st}
+    from . import youtube_fix as yf
+    if code not in GOOGLE_PAGE_ERRORS:
+        raise ValueError("unknown error")
+    _LOGIN["cancel"] = True
+    return {"ok": True, "problem": yf.diagnose(code, project=yt.client_info()["project_id"])}
+
+
+def _onboarding_file() -> Path:
+    from . import youtube as yt
+    return yt.config_dir() / "youtube-onboarding.json"
+
+
+def onboarding_state(st: Dict[str, Any]) -> Dict[str, Any]:
+    """The first-run welcome card: shown at start while the channel is not connected, unless "Later" was pressed in the
+    last 3 days. Once connected it is not shown at start any more (the open card moves to step 2 — the channel — by
+    itself). ``KHORDEGIR_NO_WELCOME=1`` turns it off (kiosk / automated runs)."""
+    import json
+    import time
+    f = _onboarding_file()
+    try:
+        d = json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {}
+    except (OSError, ValueError):
+        d = {}
+    connected = st.get("state") == "connected"
+    if os.environ.get("KHORDEGIR_NO_WELCOME"):    # kiosk / automated runs of the Studio page
+        show = False
+    elif connected:
+        show = False
+    else:
+        show = time.time() - float(d.get("later_at") or 0) > ONBOARDING_SNOOZE
+    return {"show": bool(show), "step": 2 if connected else 1, "first_run": not d}
+
+
+def onboarding_action(body: Dict[str, Any]) -> Dict[str, Any]:
+    import json
+    import time
+    from . import youtube as yt
+    f = _onboarding_file()
+    try:
+        d = json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {}
+    except (OSError, ValueError):
+        d = {}
+    act = str(body.get("action") or "")
+    if act == "later":
+        d["later_at"] = time.time()
+    elif act == "done":
+        d["done"] = time.time()
+    else:
+        raise ValueError("action: later | done")
+    yt._write_private(f, d)
+    return {"ok": True, "status": youtube_status()}
+
+
+def youtube_status(verify: bool = False) -> Dict[str, Any]:
+    from . import youtube as yt
+    st = yt.connection_status(verify=verify)
+    st["onboarding"] = onboarding_state(st)
+    return {"ok": True, "signed_in": st["state"] == "connected", "client": bool(st.get("client_source")), **st}
 
 
 def episode_folder(app: Any, episode: str = "") -> Path:
@@ -317,10 +423,31 @@ def get_route(app: Any, p: str, q: Dict[str, str]) -> Any:
     if p == "/live/publish/preflight":
         return preflight_doc(app, q.get("video", ""))
     if p == "/live/youtube":
-        return youtube_status()
+        return youtube_status(verify=q.get("verify") == "1")
     if p == "/live/youtube/setup":
         from . import youtube_setup as ys
         return ys.setup_doc()
+    if p == "/live/youtube/privacy-policy":
+        from . import youtube as yt
+        from . import youtube_setup as ys
+        ch = q.get("channel", "")
+        if not ch:
+            try:
+                ch = (chn.load(root_of(app)) or {}).get("name", "")
+            except Exception:  # noqa: BLE001
+                ch = ""
+        return {"ok": True, "text": ys.privacy_policy(app=q.get("app", ""), channel=ch, email=q.get("email", "")),
+                "steps": ys.GOOGLE_DOC_STEPS}
+    if p == "/live/youtube/watch":
+        from . import youtube_setup as ys
+        try:
+            since = float(q.get("since") or 0)
+        except ValueError:
+            since = 0.0
+        res = ys.watch_downloads(since, auto_import=q.get("import", "1") != "0")
+        if res.get("imported"):
+            res["status"] = youtube_status()
+        return {"ok": True, **res}
     if p == "/live/youtube/login/status":
         return login_status()
     if p == "/live/exports":
@@ -356,8 +483,29 @@ def post_route(app: Any, p: str, body: Dict[str, Any]) -> Any:
             text = str(body.get("text") or "")
         res = ys.save_client(text, probe=bool(body.get("probe", True)))
         return {"ok": True, **res, "status": youtube_status()}
+    if p == "/live/youtube/import":
+        from . import youtube as yt
+        from . import youtube_fix as yf
+        from . import youtube_setup as ys
+        try:
+            if body.get("text"):
+                res = ys.save_client(str(body["text"]), probe=bool(body.get("probe", True)))
+            else:
+                res = ys.import_values(str(body.get("client_id") or ""), str(body.get("client_secret") or ""),
+                                       probe=bool(body.get("probe", True)))
+        except yt.YouTubeError as e:
+            return {"ok": False, "error": str(e), "problem": yf.from_error(e)}
+        return {"ok": True, **res, "status": youtube_status()}
+    if p == "/live/youtube/channel":
+        from . import youtube as yt
+        yt.select_channel(str(body.get("channel_id") or ""))
+        return {"ok": True, "status": youtube_status()}
+    if p == "/live/youtube/onboarding":
+        return onboarding_action(body)
     if p == "/live/youtube/login":
-        return login_start()
+        return login_start(body)
+    if p == "/live/youtube/login/report":
+        return login_report(str(body.get("code") or ""))
     if p == "/live/youtube/login/cancel":
         _LOGIN["cancel"] = True
         return {"ok": True}

@@ -2220,35 +2220,161 @@
   const hms = (s) => { s = Math.round(+s || 0); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0"); };
   const mb = (n) => { const m = (+n || 0) / 1048576; return (m < 10 ? m.toFixed(1) : m.toFixed(0)) + " MB"; };
   const fmtDate = (d) => { try { return new Date(d).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }); } catch (_) { return d || ""; } };
-  let ytState = null, ytPoll = 0;
-  async function ytRefresh() {
-    const j = await (await fetch("/live/youtube")).json();
+  let ytState = null, ytPoll = 0, ytWatch = 0, ytRecheck = 0, ytWizard = false, ytWatchSince = 0;
+  // The errors Google shows on its own page (it does not come back to the Studio): the user names it in one click.
+  const YT_GOOGLE_ERRORS = [["client_user_mismatch", "“restricted to personal use only” (client_user_mismatch)"], ["access_denied", "“Access blocked” / not a tester (access_denied)"],
+    ["redirect_uri_mismatch", "redirect_uri_mismatch"], ["admin_policy_enforced", "Blocked by an administrator"]];
+  async function ytRefresh(verify) {
+    const j = await (await fetch("/live/youtube" + (verify ? "?verify=1" : ""))).json();
     ytState = j;
     const chip = $("ytChip"); chip.hidden = false;
     chip.dataset.state = j.state;
     $("ytChipTxt").textContent = j.state === "connected" ? (j.title || "YouTube") + (j.upgrade ? " · reconnect once" : "") : "YouTube: " + j.label.toLowerCase();
     $("ytChipImg").hidden = !(j.state === "connected" && j.avatar); if (j.avatar) $("ytChipImg").src = j.avatar;
     $("ytMenuDot").dataset.state = j.state;
+    // the reminder: only when the user really has to act (signed out, or a time-limited sign-in ends within 2 days)
+    const b = $("ytBanner"), show = !!j.remind && !sessionStorage.getItem("ytBannerX");
+    b.hidden = !show; chip.hidden = show;          // the reminder takes the chip's place in the menu bar
+    if (show) {
+      const p = j.problem;
+      $("ytBannerTxt").textContent = p ? p.title : j.message || "YouTube needs you to reconnect";
+      $("ytBannerTxt").title = p ? p.message : j.message || "";
+      $("ytBannerBtn").textContent = p && p.fix.action !== "reconnect" ? "Fix it" : "Reconnect";
+      $("ytBannerBtn").onclick = () => (p && p.fix.action === "open" ? youtubeDlg() : p ? ytFix(p, ytDlgUI) : ytConnect({}, ytDlgUI));
+    }
     return j;
   }
-  async function youtubeDlg() {
+  $("ytBannerX").onclick = () => { sessionStorage.setItem("ytBannerX", "1"); $("ytBanner").hidden = true; $("ytChip").hidden = false; };
+  // one-line plain problem + a single Fix it (steps for the Brand Account / Personal mode case)
+  function ytShowProblem(el, p, ui) {
+    if (!p) { el.hidden = true; el.innerHTML = ""; return; }
+    el.hidden = false; el.dataset.code = p.code;
+    const steps = (p.fix.steps || []).length ? `<ol>${p.fix.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>` : "";
+    const thenLbl = { reconnect: "Reconnect", reconnect_other: "Reconnect and pick your channel", import: "Add the new file" }[p.fix.then] || "";
+    el.innerHTML = `<b>${esc(p.title)}.</b> ${esc(p.message)} <button type="button" class="primary" data-fix>${esc(p.fix.label)}</button>${steps}` +
+      (thenLbl ? `<p data-then hidden>Done on Google's page? <button type="button" class="primary" data-then-btn>${esc(thenLbl)}</button></p>` : "");
+    el.querySelector("[data-fix]").onclick = () => { ytFix(p, ui); const t = el.querySelector("[data-then]"); if (t && p.fix.action === "open") t.hidden = false; };
+    const tb = el.querySelector("[data-then-btn]");
+    if (tb) tb.onclick = () => ytFix({ ...p, fix: { action: p.fix.then } }, ui);
+  }
+  function ytFix(p, ui) {
+    const a = p.fix.action;
+    if (a === "open") {
+      window.open(p.fix.url, "_blank", "noopener");                 // the desktop app hands it to the system browser
+      if (p.code === "api_disabled" || p.code === "testing_expiry_soon") ytRecheckLoop(ui);
+    } else if (a === "reconnect") ytConnect({}, ui);
+    else if (a === "reconnect_other") ytConnect({ other_account: true }, ui);
+    else if (a === "setup") { ytWizard = true; if ($("dlgWelcome").open) $("dlgWelcome").close(); youtubeDlg(true); }
+    else if (a === "import") { if ($("dlgWelcome").open) $("dlgWelcome").close(); youtubeDlg().then(() => { $("ytImport").open = true; $("ytImpId").focus(); }); }
+    else ytRefresh(true).then(() => ui.render && ui.render());
+  }
+  // after "Turn it on": re-check every 4 s (up to 3 min); the problem disappears by itself once Google has it
+  function ytRecheckLoop(ui) {
+    clearInterval(ytRecheck); let n = 0;
+    ytRecheck = setInterval(async () => {
+      if (++n > 45) return clearInterval(ytRecheck);
+      const j = await ytRefresh(true).catch(() => null);
+      if (j && !(j.problem && j.problem.code === "api_disabled")) { clearInterval(ytRecheck); if (ui.render) ui.render(); setStatus("YouTube: all set"); }
+    }, 4000);
+  }
+  function ytErrButtons(box, ui) {
+    box.innerHTML = YT_GOOGLE_ERRORS.map(([c, t]) => `<button type="button" class="btn" data-code="${c}">${esc(t)}</button>`).join("");
+    box.querySelectorAll("[data-code]").forEach((b) => (b.onclick = async () => {
+      const j = await postJ("/live/youtube/login/report", { code: b.dataset.code }).catch(() => null);
+      clearInterval(ytPoll); $(ui.wait).hidden = true;
+      if (j) ytShowProblem($(ui.problem), j.problem, ui);
+    }));
+  }
+  // the one sign-in flow, shared by the welcome card, the YouTube dialog and the banner
+  async function ytConnect(opts, ui) {
+    let j;
+    ytShowProblem($(ui.problem), null, ui);
+    try { j = await postJ("/live/youtube/login", opts || {}); } catch (e) { return ytShowProblem($(ui.problem), { code: "other", title: "Could not start", message: e.message, fix: { label: "Set up", action: "import" } }, ui); }
+    if (j.url && !j.opened) window.open(j.url, "_blank", "noopener");  // the server could not open the browser itself
+    if (j.url) $(ui.again).dataset.url = j.url;
+    $(ui.wait).hidden = false; clearInterval(ytPoll);
+    ytPoll = setInterval(async () => {
+      const s = await (await fetch("/live/youtube/login/status")).json();
+      if (s.running) return;
+      clearInterval(ytPoll); $(ui.wait).hidden = true;
+      if (s.error) { ytShowProblem($(ui.problem), s.problem, ui); setStatus("YouTube: " + (s.problem ? s.problem.title : s.error), true); }
+      else { setStatus("YouTube connected"); await ytRefresh(); if (ui.render) ui.render(); }
+    }, 1200);
+  }
+  const ytDlgUI = { wait: "ytWaiting", again: "ytOpenAgain", problem: "ytProblem", render: () => youtubeDlg() };
+  const wcUI = { wait: "wcWait", again: "wcOpenAgain", problem: "wcProblem", render: () => welcomeDlg(true) };
+  ytErrButtons($("ytErrHelp").querySelector(".yt-errbtns"), ytDlgUI);
+  ytErrButtons($("wcErrHelp").querySelector(".yt-errbtns"), wcUI);
+  for (const id of ["ytOpenAgain", "wcOpenAgain"]) $(id).onclick = (ev) => { ev.preventDefault(); if ($(id).dataset.url) window.open($(id).dataset.url, "_blank", "noopener"); };
+  function ytPicker(el, st, after) {
+    const ch = st.channels || [];
+    el.hidden = ch.length < 2;
+    el.innerHTML = ch.map((c) => `<button type="button" data-ch="${escA(c.channel_id)}" class="${c.channel_id === st.channel_id && !st.needs_pick ? "sel" : ""}">${c.avatar ? `<img alt="" src="${escA(c.avatar)}">` : ""}<span><b>${esc(c.title)}</b><br><small>${esc(c.custom_url || "")}</small></span></button>`).join("");
+    el.querySelectorAll("[data-ch]").forEach((b) => (b.onclick = async () => { await postJ("/live/youtube/channel", { channel_id: b.dataset.ch }); await ytRefresh(); after(); }));
+  }
+
+  // ---------------------------------------------------------------- first-run welcome: 1 Connect → 2 your channel
+  async function welcomeDlg(again) {
+    const st = again && ytState ? ytState : await ytRefresh();
+    const d = $("dlgWelcome"); if (!d.open) d.showModal();
+    const on = st.state === "connected";
+    $("wcS1").className = on ? "done" : "on"; $("wcS2").className = on ? "on" : "";
+    $("wcStep1").hidden = on; $("wcStep2").hidden = !on;
+    $("wcNoSetup").hidden = st.state !== "not_set_up"; $("wcConnect").hidden = st.state === "not_set_up";
+    $("wcConnect").textContent = st.state === "needs_reconnect" || st.state === "needs_channel" ? "Reconnect" : "Connect YouTube";
+    if (!on && st.problem) ytShowProblem($("wcProblem"), st.problem, wcUI);
+    if (on) {
+      $("wcName").textContent = st.title || "Your channel";
+      $("wcAvatar").hidden = !st.avatar; if (st.avatar) $("wcAvatar").src = st.avatar;
+      $("wcPickHint").hidden = !(st.channels && st.channels.length > 1);
+      ytPicker($("wcPick"), st, () => welcomeDlg(true));
+      ytShowProblem($("wcProblem"), null, wcUI);
+    }
+  }
+  $("wcConnect").onclick = () => ytConnect({}, wcUI);
+  $("wcOther").onclick = () => ytConnect({ other_account: true }, wcUI);
+  $("wcSetup").onclick = () => { $("dlgWelcome").close(); youtubeDlg(); };
+  $("wcImport").onclick = () => ytFix({ fix: { action: "import" } }, wcUI);
+  $("wcLater").onclick = async () => { await postJ("/live/youtube/onboarding", { action: "later" }).catch(() => {}); $("dlgWelcome").close(); };
+  $("wcDone").onclick = async () => { await postJ("/live/youtube/onboarding", { action: "done" }).catch(() => {}); $("dlgWelcome").close(); };
+
+  // ---------------------------------------------------------------- Channel → Connect YouTube (status, fixes; the Google Cloud wizard only as fallback)
+  async function youtubeDlg(fromStart) {
     if (!$("dlgYouTube").open) $("dlgYouTube").showModal();
     let st, setup;
     try { st = await ytRefresh(); setup = await (await fetch("/live/youtube/setup")).json(); } catch (e) { return setStatus("YouTube: " + e.message, true); }
-    $("ytName").textContent = st.state === "connected" ? st.title : "Not connected";
+    $("ytName").textContent = st.state === "connected" ? st.title : st.state === "not_set_up" ? "Set up once" : "Not connected";
     $("ytState").textContent = " · " + st.label; $("ytState").dataset.state = st.state;
-    $("ytMsg").textContent = st.message || (st.state === "connected" ? "Uploads, captions, playlists and Analytics are ready. You stay connected; tokens refresh by themselves." : "");
+    $("ytMsg").textContent = st.message || (st.state === "connected" ? "Publishing, captions, playlists and Analytics are ready. You stay connected." : "");
     $("ytAvatar").hidden = !st.avatar; if (st.avatar) $("ytAvatar").src = st.avatar;
-    $("ytConnect").textContent = st.state === "connected" ? (st.upgrade ? "Reconnect (grant the new permission)" : "Reconnect") : st.state === "needs_reconnect" ? "Reconnect" : "Connect YouTube";
-    $("ytConnect").disabled = st.state === "not_set_up";
+    $("ytConnect").textContent = st.state === "connected" ? (st.upgrade ? "Reconnect (one more permission)" : "Reconnect") : st.state === "needs_reconnect" || st.state === "needs_channel" ? "Reconnect" : "Connect YouTube";
+    $("ytConnect").hidden = st.state === "not_set_up";
+    $("ytOther").hidden = st.state === "not_set_up" || !!(st.problem && st.problem.fix.action === "reconnect_other");
     $("ytLogout").hidden = st.state !== "connected";
-    $("ytSetup").open = true;
-    $("ytSetup").hidden = st.state === "connected" && !st.upgrade;
-    $("ytSteps").innerHTML = setup.steps.map((s, i) => `<li class="${(i === 3 && setup.client_saved) || (i === 4 && st.state === "connected") ? "done" : ""}"><b>${esc(s.title)}</b>${s.url ? ` <a href="${escA(s.url)}" target="_blank" rel="noopener">Open ↗</a>` : ""}<ul>${s.do.map((d) => `<li>${esc(d)}</li>`).join("")}</ul></li>`).join("");
+    ytPicker($("ytPick"), st, youtubeDlg);
+    ytShowProblem($("ytProblem"), st.problem, ytDlgUI);
+    // the wizard is only for a computer with no setup (or right after one was added through it)
+    if (st.state === "not_set_up") ytWizard = true;
+    const wizard = st.state === "not_set_up" || (ytWizard && !(st.state === "connected" && !st.problem));
+    $("ytSetup").hidden = !wizard;
+    $("ytNeeds").textContent = setup.publish_needs || "";
+    $("ytDocSteps").textContent = "then follow step 2 below (File → Share → Publish to the web).";
+    $("ytSteps").innerHTML = setup.steps.map((s) => `<li class="${(s.id === "client" && setup.client_saved) || (s.id === "connect" && st.state === "connected") ? "done" : ""}"><b>${esc(s.title)}</b>${s.url ? ` <a href="${escA(s.url)}" target="_blank" rel="noopener">Open ↗</a>` : ""}<ul>${s.do.map((d) => `<li>${esc(d)}</li>`).join("")}</ul></li>`).join("");
     const alt = $("ytAlt"); alt.querySelector("summary").textContent = setup.alternative.title;
     alt.querySelector("ol").innerHTML = setup.alternative.steps.map((s) => `<li>${esc(s.title)} <a href="${escA(s.url)}" target="_blank" rel="noopener">Open ↗</a></li>`).join("");
     alt.querySelector("p").textContent = setup.alternative.note;
     ytFound(setup.found);
+    clearInterval(ytWatch);
+    if (wizard) {                               // watch Downloads: the file is taken the moment it lands
+      const since = fromStart === true ? (ytWatchSince = setup.now || Date.now() / 1000) : (ytWatchSince || (ytWatchSince = setup.now || Date.now() / 1000));
+      $("ytWatchMsg").hidden = false; $("ytWatchMsg").textContent = "Watching your Downloads folder for the file…";
+      ytWatch = setInterval(async () => {
+        if (!$("dlgYouTube").open) return clearInterval(ytWatch);
+        const w = await (await fetch("/live/youtube/watch?since=" + since)).json().catch(() => ({}));
+        if (w.imported) { clearInterval(ytWatch); ytWatchSince = Date.now() / 1000; $("ytWatchMsg").textContent = `✓ Found ${w.found.name} — added. Next: turn on YouTube (step 6), then Connect.`; setStatus("YouTube setup file added"); youtubeDlg(); }
+        else if (w.error) $("ytWatchMsg").textContent = `✗ ${w.found ? w.found.name + ": " : ""}${w.error}`;
+      }, 3000);
+    } else $("ytWatchMsg").hidden = true;
   }
   function ytFound(found) {
     $("ytFound").innerHTML = (found || []).map((f) => `<li>${f.ok ? "✓" : "✗"} ${esc(f.name)} <small>${esc(fmtDate(new Date(f.mtime * 1000)))}${f.problem ? " — " + esc(f.problem) : ""}</small>${f.ok ? ` <button type="button" class="btn" data-use="${escA(f.path)}">Use this file</button>` : ""}</li>`).join("");
@@ -2256,30 +2382,31 @@
   }
   async function ytSaveClient(body) {
     $("ytCheck").textContent = "Checking the file with Google…";
-    try { const j = await postJ("/live/youtube/client", body); $("ytCheck").innerHTML = `✓ Client file OK${j.note ? " — " + esc(j.note) : ""}${(j.warnings || []).map((w) => "<br>⚠ " + esc(w)).join("")}. Now press <b>Connect YouTube</b>.`; await youtubeDlg(); }
+    try { const j = await postJ("/live/youtube/client", body); ytWizard = true; $("ytCheck").innerHTML = `✓ File OK${j.note ? " — " + esc(j.note) : ""}${(j.warnings || []).map((w) => "<br>⚠ " + esc(w)).join("")}. Next: turn on YouTube, then press <b>Connect YouTube</b>.`; await youtubeDlg(); }
     catch (e) { $("ytCheck").textContent = "✗ " + e.message; }
   }
+  async function ytImport(body) {
+    $("ytImpMsg").textContent = "Checking with Google…";
+    const j = await postJ("/live/youtube/import", body).catch((e) => ({ ok: false, error: e.message }));
+    if (!j.ok) { $("ytImpMsg").textContent = "✗ " + (j.problem ? j.problem.message + " (" + j.error + ")" : j.error); return; }
+    $("ytImpMsg").textContent = "✓ Imported. Press Connect YouTube."; $("ytImpId").value = ""; $("ytImpSecret").value = ""; ytWizard = ytWizard || false;
+    await youtubeDlg();
+  }
+  $("ytImpGo").onclick = () => ytImport({ client_id: $("ytImpId").value, client_secret: $("ytImpSecret").value });
+  $("ytImpFile").onchange = async (ev) => { const f = ev.target.files[0]; if (f) ytImport({ text: await readFile(f) }); ev.target.value = ""; };
   const readFile = (f) => new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = bad; r.readAsText(f); });
   $("ytFile").onchange = async (ev) => { const f = ev.target.files[0]; if (f) ytSaveClient({ text: await readFile(f) }); ev.target.value = ""; };
   const ytDropZone = $("ytDrop");
   ytDropZone.ondragover = (ev) => { ev.preventDefault(); ytDropZone.classList.add("over"); };
   ytDropZone.ondragleave = () => ytDropZone.classList.remove("over");
   ytDropZone.ondrop = async (ev) => { ev.preventDefault(); ytDropZone.classList.remove("over"); const f = ev.dataTransfer.files[0]; if (f) ytSaveClient({ text: await readFile(f) }); };
-  $("ytFind").onclick = async () => { const j = await (await fetch("/live/youtube/setup")).json(); ytFound(j.found); if (!j.found.length) $("ytCheck").textContent = "No client_secret*.json in Downloads yet — download it in step 1."; };
-  $("ytConnect").onclick = async () => {
-    let j;
-    try { j = await postJ("/live/youtube/login", {}); } catch (e) { return setStatus("Connect: " + e.message, true); }
-    if (j.url) { window.open(j.url, "_blank", "noopener"); $("ytOpenAgain").href = j.url; }
-    $("ytWaiting").hidden = false; clearInterval(ytPoll);
-    ytPoll = setInterval(async () => {
-      const s = await (await fetch("/live/youtube/login/status")).json();
-      if (s.running) return;
-      clearInterval(ytPoll); $("ytWaiting").hidden = true;
-      if (s.error) { $("ytMsg").textContent = "✗ " + s.error; setStatus("YouTube sign-in: " + s.error, true); }
-      else { setStatus("YouTube connected"); youtubeDlg(); }
-    }, 1200);
+  $("ytFind").onclick = async () => { const j = await (await fetch("/live/youtube/setup")).json(); ytFound(j.found); if (!j.found.length) $("ytCheck").textContent = "No client_secret*.json in Downloads yet — download it in step 4."; };
+  $("ytPrivacy").onclick = async () => {
+    const j = await (await fetch("/live/youtube/privacy-policy?channel=" + encodeURIComponent((ytState && ytState.title) || ""))).json();
+    copyText(j.text, "Privacy policy text");
   };
-  $("ytOpenAgain").onclick = (ev) => { ev.preventDefault(); if ($("ytOpenAgain").href) window.open($("ytOpenAgain").href, "_blank", "noopener"); };
+  $("ytConnect").onclick = () => ytConnect({}, ytDlgUI);
+  $("ytOther").onclick = () => ytConnect({ other_account: true }, ytDlgUI);
   $("ytCancel").onclick = async (ev) => { ev.preventDefault(); await postJ("/live/youtube/login/cancel", {}); };
   $("ytLogout").onclick = async () => { if (!confirm("Disconnect YouTube? (Publishing needs a new sign-in afterwards.)")) return; await postJ("/live/youtube/logout", {}); youtubeDlg(); };
 
@@ -2326,22 +2453,26 @@
     const c = j.totals.current, t = j.totals.trend;
     const card = (lbl, v, tr) => `<div class="an-card"><small>${lbl}</small><b>${v}</b>${trend(tr)}</div>`;
     const vids = j.videos || [];
+    const rl = (j.range && j.range.label) || `${j.start} → ${j.end}`;
+    const H = (t, label) => `<h3>${t} <small class="an-range">${esc(label || rl)}</small></h3>`;
+    const bs = j.best_slot || {};
+    const pl = (p) => `<p>${esc(p.title)} — ${p.empty ? "<span class='muted'>no videos yet</span>" : `${num(p.views)} views · ${num(p.watch_hours)} h · ${p.episodes_published} of ${p.videos} published`}</p>`;
     $("anBody").innerHTML = `
       <div class="an-cards">${card("Subscribers", num(j.subscribers))}${card("Views", num(c.views), t.views)}${card("Watch time (h)", num(c.watch_hours), t.watch_hours)}${card("Avg view", hms(c.avg_view_duration), t.avg_view_duration)}${card("Subscribers ±", `+${num(c.subs_gained)} / −${num(c.subs_lost)}`, t.subs_net)}</div>
-      ${spark(j.totals.series, "views")}
-      <h3>Insights</h3><ul class="an-ins">${(j.insights || []).map((x) => `<li>${esc(x)}</li>`).join("") || "<li>Not enough data yet.</li>"}</ul>
-      <h3>Videos</h3><table class="an-vids"><thead><tr><th>Video</th><th>Views</th><th>Watch h</th><th>Avg view</th><th>Avg %</th><th>Subs</th></tr></thead><tbody>
+      ${H("Totals")}${spark(j.totals.series, "views")}
+      ${H("Insights")}<ul class="an-ins">${(j.insights || []).map((x) => `<li>${esc(x)}</li>`).join("") || "<li>Not enough data yet.</li>"}</ul>
+      ${H("Videos")}<table class="an-vids"><thead><tr><th>Video</th><th>Views</th><th>Watch h</th><th>Avg view</th><th>Avg %</th><th>Subs</th></tr></thead><tbody>
       ${vids.map((v) => `<tr data-vid="${escA(v.id)}" tabindex="0" title="Click for the retention curve"><td>${esc(v.title)}</td><td>${num(v.views)}</td><td>${num(v.watch_hours)}</td><td>${hms(v.avg_view_duration)}</td><td>${(+v.avg_view_pct).toFixed(0)}%</td><td>+${num(v.subs_gained)}</td></tr><tr class="ret-row" hidden><td colspan="6"></td></tr>`).join("") || "<tr><td colspan='6'>No views in this period yet.</td></tr>"}</tbody></table>
-      <div class="an-cols"><div><h3>Traffic sources</h3>${bars(j.traffic || [], (r) => r.name, (r) => r.share)}</div><div><h3>Top countries</h3>${bars(j.countries || [], (r) => r.country, (r) => r.share)}</div></div>
-      <div class="an-cols"><div><h3>Playlists</h3>${(j.playlists || []).map((p) => `<p>${esc(p.title)} — ${num(p.views)} views · ${num(p.watch_hours)} h · ${p.episodes_published} published</p>`).join("") || "<p class='hint'>No playlist episodes published yet.</p>"}</div>
-      <div><h3>Best posting slot</h3>${(j.best_slot.slots || []).slice(0, 6).map((s) => `<p>${esc(s.slot)} — ${num(s.avg_views)} views/video (${s.videos})</p>`).join("") || "<p class='hint'>Publish a few videos first.</p>"}</div></div>
+      <div class="an-cols"><div>${H("Traffic sources")}${(j.traffic || []).length ? bars(j.traffic, (r) => r.name, (r) => r.share) : `<p class="muted">${esc(j.traffic_note || "Not enough views yet to show where they come from")}</p>`}</div><div>${H("Top countries")}${(j.countries || []).length ? bars(j.countries, (r) => r.country, (r) => r.share) : `<p class="muted">${esc(j.countries_note || "Not enough views yet to show countries")}</p>`}</div></div>
+      <div class="an-cols"><div>${H("Playlists")}${(j.playlists || []).map(pl).join("") || "<p class='muted'>No playlists yet.</p>"}</div>
+      <div>${H("Best posting slot")}<p class="hint">${esc(bs.metric || "average views per video")}</p>${bs.enough_data ? (bs.slots || []).slice(0, 6).map((s) => `<p>${esc(s.slot)} — ${num(s.avg_views)} views/video (${s.videos} videos)</p>`).join("") : `<p class="muted">Need more data — ${esc(bs.rule || "a slot needs 2+ videos, and 2+ such slots")}.</p>`}</div></div>
       <p class="hint">Impressions and click-through rate are not available through YouTube's API — YouTube Studio shows them.</p>`;
     $("anBody").querySelectorAll("tr[data-vid]").forEach((tr) => (tr.onclick = async () => {
       const row = tr.nextElementSibling; row.hidden = !row.hidden; if (row.hidden || row.dataset.loaded) return;
       const v = vids.find((x) => x.id === tr.dataset.vid);
-      let r = v && v.retention ? { curve: v.retention, duration: v.duration } : null;
+      let r = v && v.retention ? { curve: v.retention, duration: v.duration, range: v.retention_range } : null;
       if (!r) { try { r = await (await fetch("/live/analytics/retention?video=" + encodeURIComponent(tr.dataset.vid))).json(); } catch (_) { r = { curve: [] }; } }
-      row.firstElementChild.innerHTML = retentionSvg(r.curve, r.duration || (v && v.duration) || 0) + (r.drop ? `<p class="hint">Biggest drop at ${hms(r.drop.at_sec)} (−${Math.round(r.drop.drop * 100)}%).</p>` : "");
+      row.firstElementChild.innerHTML = (r.range ? `<p class="hint">Audience retention · ${esc(r.range.label)}</p>` : "") + retentionSvg(r.curve, r.duration || (v && v.duration) || 0) + (r.drop ? `<p class="hint">Biggest drop at ${hms(r.drop.at_sec)} (−${Math.round(r.drop.drop * 100)}%).</p>` : "");
       row.dataset.loaded = "1";
     }));
   }
@@ -2413,7 +2544,7 @@
     const wait = async () => { try { const r = await fetch("/live/ping", { cache: "no-store" }); if (r.ok && Date.now() - t0 > 1500) return location.reload(); } catch (_) {} setTimeout(wait, 700); };
     setTimeout(wait, 1200);
   }
-  setTimeout(() => { ytRefresh().catch(() => {}); updCheck(false).then((s) => { if (s && s.updatable && Date.now() / 1000 - (s.fetched_at || 0) > 1800) updCheck(true); }); }, 1500);
+  setTimeout(() => { ytRefresh().then((j) => { if (j && j.onboarding && j.onboarding.show && !document.querySelector("dialog[open]")) welcomeDlg(true); }).catch(() => {}); updCheck(false).then((s) => { if (s && s.updatable && Date.now() / 1000 - (s.fetched_at || 0) > 1800) updCheck(true); }); }, 1500);
 
   // ---------------------------------------------------------------- menus
   const menus = [...document.querySelectorAll(".menu")];
@@ -2435,7 +2566,7 @@
     fullscreen: () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}),
     open: (b) => window.open(b.dataset.href, "_blank"), download: (b) => { const a = document.createElement("a"); a.href = b.dataset.href; a.download = b.dataset.name || b.dataset.href.split("/").pop(); a.click(); },
     phone, help, workflow, exportDlg: () => openExport(), openRecent, playlists: playlistsDlg, publishDlg: () => publishDlg(),
-    youtubeDlg, analyticsDlg: () => analyticsDlg(false), exportsDlg: () => exportsDlg(), updateDlg,
+    youtubeDlg, welcomeDlg: () => welcomeDlg(false), analyticsDlg: () => analyticsDlg(false), exportsDlg: () => exportsDlg(), updateDlg,
   };
   window.studio.act = (name, el) => ACT[name](el);
   document.querySelectorAll("[data-act]").forEach((b) => b.addEventListener("click", () => { closeMenus(); ACT[b.dataset.act](b); }));
