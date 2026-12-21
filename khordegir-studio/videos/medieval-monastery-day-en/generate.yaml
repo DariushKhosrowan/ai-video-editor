@@ -1,0 +1,42 @@
+# Pictures for "A Day Inside a Medieval Monastery" (Mazda Media, calm history).
+# python3 -m khordegir generate videos/medieval-monastery-day-en   (resumable; licences → img/LICENSES.md)
+# Every picture is a real public-domain / CC file; no AI pictures. `grade: calm` = warm, dim, soft vignette.
+size: [1920, 1080]
+quality: 88
+grade: calm
+build: stills
+images:
+  - {file: rv-girtin.jpg, beat: 1, subject: "Thomas Girtin, Rievaulx Abbey, Yorkshire (watercolour, c. 1798)", commons: "File:Thomas Girtin - Rievaulx Abbey, Yorkshire - Google Art Project.jpg"}
+  - {file: rv-ruins-sky.jpg, beat: 2, subject: "Rievaulx Abbey ruins", commons: "File:Rievaulx Abbey, Studley Park.jpg", crop: 0.5}
+  - {file: ms-citeaux-r.jpg, beat: 3, subject: "Moralia in Job made at Cîteaux (early 12th c.), Dijon BM MS 168 f. 4v", commons: "File:Frontispice, grande lettrine R, Ms.168, fol.4 V.jpg", crop: blur}
+  - {file: rv-terrace.jpg, beat: 4, subject: "Rievaulx Abbey seen from Rievaulx Terrace", commons: "File:Rievaulx Terrace from Flickr 15.jpg", crop: 0.5}
+  - {file: rv-turner.jpg, beat: 5, subject: "J. M. W. Turner, Rivaux Abbey, Yorkshire (Liber Studiorum, 1812)", commons: "File:Rivaux Abbey, Yorkshire (Liber Studiorum, part X, plate 51) MET DP821489.jpg", crop: 0.45}
+  - {file: fa-arch-sky.jpg, beat: 6, subject: "Fountains Abbey ruins, window arch", commons: "File:Fountains Abbey - 9444791119.jpg", crop: 0.5}
+  - {file: rv-greater-1908.jpg, beat: 7, subject: "Rievaulx valley, painting in The Greater Abbeys of England (1908)", commons: "File:The greater abbeys of England (1908) (14598412010).jpg", crop: 0.5}
+  - {file: hx-night-stair.jpg, beat: 8, subject: "The 13th-century night stair, Hexham Abbey", commons: "File:Night Stairs C13th, Hexham Abbey - geograph.org.uk - 7566126.jpg", crop: 0.5}
+  - {file: hx-quire.jpg, beat: 9, subject: "The choir (quire) and stalls, Hexham Abbey", commons: "File:Hexham Abbey (quire).jpg", crop: 0.55}
+  - {file: ms-eadwine-psalter.jpg, beat: 10, subject: "Eadwine Psalter (Canterbury, c. 1150), a psalter page", commons: "File:Eadwine Psalter f.10r (full page).jpg", crop: blur}
+  - {file: rv-presbytery.jpg, beat: 11, subject: "Rievaulx Abbey, the presbytery", commons: "File:1175724 Rievaulx Abbey, Church, Presbytery Rievaulx 20240522 0019 DxO.jpg", crop: 0.5}
+  - {file: rv-arches.jpg, beat: 12, subject: "Rievaulx Abbey, presbytery arcades", commons: "File:1175724 Rievaulx Abbey, Church, Presbytery Rievaulx 20240522 0006 DxO.jpg", crop: 0.5}
+  - {file: rv-chapter-1.jpg, beat: 13, subject: "Rievaulx Abbey, the chapter house", commons: "File:1175724 Rievaulx Abbey, Chapterhouse Rievaulx 20240522 0096 DxO.jpg", crop: 0.5}
+  - {file: fa-chapter-arcade.jpg, beat: 14, subject: "Fountains Abbey, arches of the chapter house front on the cloister", commons: "File:Fountains Abbey - North Yorkshire, England - DSC00646.jpg", crop: 0.5}
+  - {file: rv-chapter-2.jpg, beat: 15, subject: "Rievaulx Abbey, the chapter house", commons: "File:1175724 Rievaulx Abbey, Chapterhouse Rievaulx 20240522 0097 DxO.jpg", crop: 0.5}
+  - {file: gl-cloister.jpg, beat: 16, subject: "A cloister walk, Gloucester Cathedral (former Benedictine abbey)", commons: "File:Cathedral Church of St Peter and the Holy and Indivisible Trinity, Cloister Gloucester 1245952 20230819 0205.jpg", crop: 0.5}
+  - {file: ms-moralia-page.jpg, beat: 17, subject: "Moralia in Job, Cîteaux, Dijon BM MS 173 f. 111v", commons: "File:Saint Grégoire le Grand, Morales sur Job (Moralia in Job), livres XVII-XXV, ms 173, fol. 111V.jpg", crop: blur}
+  - {file: ms-moralia-170.jpg, beat: 18, subject: "Moralia in Job, Cîteaux, Dijon BM MS 170 f. 20r", commons: "File:Saint Grégoire le Grand, Morales sur Job (Moralia in Job), livres XIII-XVI, ms 170, fol. 20R.jpg", crop: blur}
+  - {file: ms-citeaux-work.jpg, beat: 19, subject: "Illuminated initial from a Cîteaux manuscript (photo at Cîteaux Abbey)", commons: "File:Abbaye de Cîteaux 236.jpg", crop: 0.5}
+  - {file: ms-eadwine-scribe.jpg, beat: 20, subject: "Eadwine the scribe at work, Eadwine Psalter (Canterbury, c. 1160-70)", commons: "File:Unknown-artist-eadwine-the-scribe-at-work-eadwine-psalter-christ-church-canterbury-england-uk-circa-1160-70.jpg", crop: blur}
+  - {file: lt-threshing.jpg, beat: 21, subject: "Two men threshing, Luttrell Psalter (c. 1325-35), BL Add MS 42130 f. 74v", commons: "File:Two men threshing sheaf - Luttrell Psalter (c.1325-1335), f.74v - BL Add MS 42130.jpg", crop: 0.5}
+  - {file: rv-fields.jpg, beat: 22, subject: "The Rye valley and Rievaulx from Rievaulx Terrace", commons: "File:Rievaulx Terrace 6 June 2021 (38).JPG", crop: 0.5}
+  - {file: se-calefactory.jpg, beat: 23, subject: "The warming room (calefactory), Sénanque Abbey (Cistercian)", commons: "File:Abbaye de Sénanque, calefactory.jpg", crop: [1400, 700, 4608, 2504]}
+  - {file: fa-ruins.jpg, beat: 24, subject: "Fountains Abbey ruins", commons: "File:Fountains Abbey - 9447422222.jpg", crop: 0.5}
+  - {file: rv-refectory.jpg, beat: 25, subject: "Rievaulx Abbey, the refectory", commons: "File:1175724 Rievaulx Abbey, Refectory Rievaulx 20240522 0091 DxO.jpg", crop: 0.5}
+  - {file: gl-lavatorium.jpg, beat: 26, subject: "The lavatorium (washing trough), Gloucester Cathedral cloister", commons: "File:Gloucester Cathedral lavatory.JPG", crop: 0.5}
+  - {file: lt-table.jpg, beat: 27, subject: "A 14th-century table, Luttrell Psalter (BL Add MS 42130 f. 208)", commons: "File:Dining room scene from the Luttrell Psalter.jpg", crop: 0.5}
+  - {file: ch-pulpit.jpg, beat: 28, subject: "The reader's pulpit in the refectory wall, Chester Cathedral (former Benedictine abbey)", commons: "File:Chester Cathedral - Refektorium 2 Kanzel.jpg", crop: 0.5}
+  - {file: ms-tiberius.jpg, beat: 29, subject: "BL Cotton Tiberius A iii f. 2v (Regularis Concordia), the manuscript that holds the Monasteriales Indicia", commons: "File:Edgar in Regularis Concordia.jpg", crop: blur}
+  - {file: rv-warren.jpg, beat: 30, subject: "Rievaulx Abbey, Yorkshire (watercolour, Warren)", commons: "File:Warren Rievaulx Abbey Yorkshire 2006.419.jpg", crop: 0.5}
+  - {file: sv-room.jpg, beat: 31, subject: "A vaulted room, Silvacane Abbey (Cistercian)", commons: "File:F10 44 Silvacane.0189.JPG", crop: 0.5}
+  - {file: pm-rievaulx.jpg, beat: 32, subject: "The Abbey of Rievaulx, Penny Magazine engraving (1836)", commons: "File:Penny Magazine 1836 241 The Abbey of Rievaulx.jpg", crop: 0.5}
+  - {file: rv-winter.jpg, beat: 33, subject: "Winter afternoon at Rievaulx", commons: "File:Winter afternoon at Rievaulx - geograph.org.uk - 5630154.jpg", crop: 0.5}
+  - {file: rv-south.jpg, beat: 34, subject: "Rievaulx Abbey, the presbytery seen from the south", commons: "File:1175724 Rievaulx Abbey, Church, Presbytery, seen from the south Rievaulx 20240522 0050 DxO.jpg", crop: 0.5}
