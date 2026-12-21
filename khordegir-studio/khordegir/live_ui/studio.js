@@ -153,7 +153,7 @@
     ["next", "prev", "blank"].forEach((a) => { const l = keyList(prefs.keys[a]); if (l.length) custom[a] = l; });
     if (window.KhordegirLive && KhordegirLive.setBindings) KhordegirLive.setBindings(Object.keys(custom).length ? custom : null);
     const sf = $("stageFrame");
-    document.body.classList.toggle("visuals-off", !!prefs.visualsOff); $("mVisualsOff").checked = !!prefs.visualsOff;
+    document.body.classList.toggle("visuals-off", !!prefs.visualsOff); $("mVisualsOff").checked = !!prefs.visualsOff; voChip();
     if (prefs.visualsOff) { $("nextThumb").hidden = true; if ($("thNext").getAttribute("src")) $("thNext").removeAttribute("src"); }
     const want = prefs.visualsOff ? "about:blank" : "/stage?studio=1" + (prefs.sfx ? "" : "&mute=1") + (prefs.labels ? "&labels=1" : "")
       + (recSource() === "voice" ? "&lite=1" : "");
@@ -1995,13 +1995,16 @@
       fetch("/live/state", { method: "POST", headers: { "Content-Type": "application/json" }, body }).catch(() => {});
     }, 300);
   }
-  const ago = (t) => { const s = Date.now() / 1000 - (t || 0); return s < 90 ? "just now" : s < 5400 ? Math.round(s / 60) + " min ago" : s < 129600 ? Math.round(s / 3600) + " h ago" : Math.round(s / 86400) + " days ago"; };
+  const ago = (t) => { const s = Date.now() / 1000 - (t || 0), d = Math.round(s / 86400); return s < 90 ? "just now" : s < 5400 ? Math.round(s / 60) + " min ago" : s < 129600 ? Math.round(s / 3600) + " h ago" : d + (d === 1 ? " day ago" : " days ago"); };
+  // "Dec 18, 2026 · 3 days ago" — the actual date and how long ago (Open project, Open recent)
+  const when = (t) => (t ? `${new Date(t * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })} · ${ago(t)}` : "");
+  const newestFirst = (items) => items.slice().sort((a, b) => (+b.at || 0) - (+a.at || 0));
   function recentRows(items) {
     return items.map((r) => {
       const cur = r.kind === "project" ? r.path === meta.project : r.project === meta.project;
       const what = r.kind === "project" ? "🎬 " + esc(r.name) + ` <i class="hint">${esc(r.path)}</i>` : "🎞 " + esc(r.name) + ` <i class="hint">${esc((r.project || "").split(/[\\/]/).pop())}</i>`;
       const btn = r.kind === "project" && cur ? "<i>open</i>" : `<button type="button" class="btn" data-recent="${esc(r.path)}">${r.kind === "project" ? "Open" : "Export…"}</button>`;
-      return `<div class="rec-row"><span class="nm">${what} · <span class="hint">${ago(r.at)}</span></span>${btn}</div>`;
+      return `<div class="rec-row"><span class="nm">${what} · <span class="hint rec-when">${when(r.at)}</span></span>${btn}</div>`;
     }).join("");
   }
   async function openRecentPath(path) {
@@ -2014,7 +2017,7 @@
   }
   async function openRecent() {
     try { recent = (await (await fetch("/live/state")).json()).recent || []; } catch (_) { recent = []; }
-    const pr = recent.filter((r) => r.kind === "project"), rc = recent.filter((r) => r.kind === "recording");
+    const pr = newestFirst(recent.filter((r) => r.kind === "project")), rc = newestFirst(recent.filter((r) => r.kind === "recording"));
     list("Open recent", (pr.length ? "<h3>Projects</h3>" + recentRows(pr) : "") + (rc.length ? "<h3>Recordings</h3>" + recentRows(rc) : "")
       + (recent.length ? '<p><button type="button" class="btn" id="recentClear">Clear recent</button></p>' : '<p class="hint">Nothing opened yet — projects and the recordings you finish or export show up here.</p>'));
     $("listBody").querySelectorAll("[data-recent]").forEach((b) => { b.onclick = () => openRecentPath(b.dataset.recent); });
@@ -2024,8 +2027,10 @@
   async function openProject() {
     const j = await (await fetch("/live/projects")).json();
     try { recent = (await (await fetch("/live/state")).json()).recent || []; } catch (_) { recent = []; }
-    const others = recent.filter((r) => r.kind === "project" && r.path !== meta.project).slice(0, 5);
-    list("Open project", (others.length ? "<h3>Recent</h3>" + recentRows(others) + "<h3>Next to this one</h3>" : "") + j.projects.map((p) => `<div class="rec-row"><span class="nm">${p.current ? "▸ " : ""}${esc(p.name)}</span>${p.current ? "<i>open</i>" : `<button type="button" class="btn" data-open="${esc(p.name)}">Open</button>`}</div>`).join("") +
+    const others = newestFirst(recent.filter((r) => r.kind === "project" && r.path !== meta.project)).slice(0, 5);
+    // the server sends them newest first with templates (_new-video …) last; sorted here too for an older server
+    const projs = j.projects.slice().sort((a, b) => (!!a.template - !!b.template) || (a.template ? a.name.localeCompare(b.name) : (+b.mtime || 0) - (+a.mtime || 0)));
+    list("Open project", (others.length ? "<h3>Recent</h3>" + recentRows(others) : "") + "<h3>Next to this one</h3>" + projs.map((p) => `<div class="rec-row${p.template ? " tpl" : ""}"><span class="nm">${p.current ? "▸ " : ""}${esc(p.name)}${p.template ? ' <i class="hint">template</i>' : ""} · <span class="hint proj-when">${when(p.mtime)}</span></span>${p.current ? "<i>open</i>" : `<button type="button" class="btn" data-open="${esc(p.name)}">Open</button>`}</div>`).join("") +
       '<p class="hint">Projects next to this one (videos/). New ones: File → New video from Master-Prompt package.</p>');
     $("listBody").querySelectorAll("[data-recent]").forEach((b) => { b.onclick = () => openRecentPath(b.dataset.recent); });
     $("listBody").querySelectorAll("[data-open]").forEach((b) => { b.onclick = async () => {
@@ -2649,6 +2654,19 @@
   $("mDictLine").onchange = () => { prefs.dictLine = $("mDictLine").checked; save(); };
   $("mLabels").onchange = () => { prefs.labels = $("mLabels").checked; save(); };
   $("mWebcam").onchange = () => { prefs.cam = $("mWebcam").checked; save(); };
+  // the Visuals off notice: a chip in the menu bar; full text for ~3 s, then just "Visuals off"; × hides it for this session
+  var voTimer = 0, voShown = false; // var: applyPrefs() may call voChip() before this line has run
+  function voChip() {
+    const c = $("visualsOffNote"); if (!c) return;
+    const on = !!prefs.visualsOff && sessionStorage.getItem("voDismissed") !== "1";
+    c.hidden = !on;
+    if (!on) { voShown = false; clearTimeout(voTimer); return; }
+    if (voShown) return;
+    voShown = true; c.classList.remove("short"); $("voTxt").textContent = "Visuals off — voice + slide timings are recorded";
+    clearTimeout(voTimer);
+    voTimer = setTimeout(() => { c.classList.add("short"); $("voTxt").textContent = "Visuals off"; }, 3000);
+  }
+  $("voClose").onclick = () => { sessionStorage.setItem("voDismissed", "1"); voChip(); };
   function setVisualsOff(on, why) {
     if (rec || window.studio.countingDown) { $("mVisualsOff").checked = !!prefs.visualsOff; setStatus("Stop the recording first, then switch Visuals off", true); return; }
     prefs.visualsOff = !!on; save(); applyPrefs(); $("batteryOffer").hidden = true;

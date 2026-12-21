@@ -286,14 +286,15 @@ class PrefsStore:
             self._write_state(st)
 
     def recent(self) -> List[Dict[str, Any]]:
-        """Recent entries whose file or folder still exists (the missing ones are pruned from the file too)."""
+        """Recent entries whose file or folder still exists (the missing ones are pruned from the file too), newest first."""
         with _LOCK:
             st = self.state()
             alive = [r for r in st["recent"] if _exists(r)]
             if len(alive) != len(st["recent"]):
                 st["recent"] = alive
                 self._write_state(st)
-            return alive
+            # newest first, whatever order an older file kept them in
+            return sorted(alive, key=lambda r: -float(r.get("at") or 0))
 
     def clear_recent(self) -> None:
         with _LOCK:

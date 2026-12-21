@@ -267,11 +267,9 @@ dialog button:focus-visible, dialog select:focus-visible, dialog input:focus-vis
 .ex-prov-msg { color: #ffb4a8; }
 
 /* Visuals off: no stage at all (unloaded, no CPU/GPU), a big prompter with the next line, timer and mic meter */
-.vo-note { display: none; }
 body.visuals-off #stageArea, body.visuals-off #nextThumb { display: none; }
 body.visuals-off #prompterArea { width: 100%; border-left: 0; }
 body.visuals-off #next { display: block; }
-body.visuals-off .vo-note { display: block; padding: 6px 14px; font-size: 13px; color: #9fd3a8; background: #10241a; border-bottom: 1px solid #1d3a2a; }
 body.visuals-off #main { flex-direction: column; }
 body.visuals-off #timer, body.visuals-off #recTime { font-size: 22px; font-weight: 700; }
 body.visuals-off #meter { width: 260px; height: 14px; }
@@ -488,3 +486,10 @@ button.big { font-size: 17px; padding: 10px 22px; }
 .yt-chip { white-space: nowrap; }
 .an-range { font-weight: 400; color: #8d897f; font-size: 12px; margin-left: 6px; }
 #anBody .muted { color: #7d796f; font-style: italic; }
+/* Visuals off notice: a small chip in the menu bar — never over the prompter text, never catching scroll / taps there */
+.vo-chip { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; flex-shrink: 1; min-width: 0; max-width: 34vw; margin-right: 8px;
+  padding: 1px 2px 1px 9px; border-radius: 999px; font-size: 11px; color: #9fd3a8; background: #10241a; border: 1px solid #1d3a2a; }
+.vo-chip[hidden] { display: none; }
+.vo-chip .vo-txt { overflow: hidden; text-overflow: ellipsis; transition: max-width .6s ease, opacity .6s ease; max-width: 30vw; }
+.vo-chip.short .vo-txt { max-width: 7.5em; }
+.vo-chip .vo-x { background: none; border: 0; color: #9fd3a8; cursor: pointer; font-size: 13px; line-height: 1; padding: 0 5px; }

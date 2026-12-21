@@ -150,6 +150,8 @@
   <span id="beatNo" class="beat">– / –</span>
   <span id="chapter" class="chap"></span>
   <span id="blankTag" class="blank-tag">STAGE BLANK</span>
+  <!-- Visuals off: a small chip in the menu bar (never over the script); the long text shows for 3 s, × hides it for the session -->
+  <span id="visualsOffNote" class="vo-chip" data-feature="view.visuals_off_chip" role="status" title="Visuals off — your voice and every slide change are recorded; Export rebuilds the scenes at full quality." hidden><span class="vo-txt" id="voTxt">Visuals off — voice + slide timings are recorded</span><button type="button" class="vo-x" id="voClose" title="Hide (until the Studio is reopened)" aria-label="Hide the Visuals off notice">×</button></span>
   <span id="conn" title="server connection">●</span>
   <span id="timer" title="Click to reset" data-feature="view.timer">00:00</span>
 </nav>
@@ -163,7 +165,6 @@
     <video id="camPreview" muted playsinline hidden></video>
     <!-- export preview of the logo watermark; also outside #stageBox, and hidden while recording, so it is never captured -->
     <img id="logoPreview" alt="" src="/live/logo" hidden></section>
-  <div id="visualsOffNote" class="vo-note">Visuals off — your voice and every slide change are recorded; Export rebuilds the scenes at full quality.</div>
   <section id="prompterArea"><div id="read" data-feature="prompter.tap"><div id="now">Loading…</div><div id="next"></div></div>
     <div id="nextThumb" hidden><div class="lbl">NEXT</div><div class="th"><iframe id="thNext" title="next" loading="lazy"></iframe></div></div></section>
 </main>

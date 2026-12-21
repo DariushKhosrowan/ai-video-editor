@@ -340,8 +340,8 @@
   {
    "id": "visuals_off",
    "before": "(new)",
-   "after": "View → Visuals off (save battery, render at export): the stage iframe and next-beat thumbnail are unloaded (no drawing, no CPU/GPU), webcam off, Record takes voice + beat timings only; the prompter fills the window with the next line, timer and mic meter. Export → Finish rebuilds every scene at full quality from the timings. On battery a banner offers it (Visuals off / Not now); prefs.batteryOffer=false never asks.",
-   "selector": "[data-feature='view.visuals_off'],#mVisualsOff,#batteryOffer,#bBatteryOn,#bBatteryNo,#visualsOffNote"
+   "after": "View → Visuals off (save battery, render at export): the stage iframe and next-beat thumbnail are unloaded (no drawing, no CPU/GPU), webcam off, Record takes voice + beat timings only; the prompter fills the window with the next line, timer and mic meter. Export → Finish rebuilds every scene at full quality from the timings. On battery a banner offers it (Visuals off / Not now); prefs.batteryOffer=false never asks. The “Visuals off” notice is a small chip in the menu bar (never over the script): full text for ~3 s, then just “Visuals off”; × hides it for the session.",
+   "selector": "[data-feature='view.visuals_off'],#mVisualsOff,#batteryOffer,#bBatteryOn,#bBatteryNo,#visualsOffNote,#voClose"
   },
   {
    "id": "read_aloud",
@@ -444,6 +444,12 @@
    "before": "git pull + npm install + restart by hand",
    "after": "Help → Update Khordegir Studio… (+ “Update available” badge, desktop App → Update…): your changes stashed and put back, fast-forward only, dependencies reinstalled only when they changed, rollback on failure, restart and the list of what changed; CLI `khordegir update [--check|--rollback]`",
    "selector": "[data-feature='help.update'],#updBadge,#dlgUpdate"
+  },
+  {
+   "id": "open_project_dates",
+   "before": "Open project: siblings in alphabetical order, Recent with “3 days ago” only",
+   "after": "File → Open project…: “Next to this one” newest first by last change (newest file in the folder) with “Dec 18, 2026 · 3 days ago”, templates (_new-video) pinned at the bottom; Recent (and File → Open recent) newest first with the date too",
+   "selector": "[data-feature='file.open']"
   }
  ]
 }

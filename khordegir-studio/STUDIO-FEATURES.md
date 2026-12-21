@@ -101,3 +101,10 @@ big **Record** and **Next**) and every other feature in the menu bar (File · Cr
 | **One line + one Fix it** for every connect problem: API switched off (that exact API's page), `client_user_mismatch` (Audience → External → Publish app → Reconnect with the chooser), no channel on the account (Google's chooser again), `access_denied`, `redirect_uri_mismatch`, deleted client, Testing-mode end; *Google showed an error page instead?* for errors Google keeps on its own page | Connect dialog, welcome card, reminder; CLI `khordegir youtube fix <code>` — §1.3 |
 | **Stay connected**: silent refresh with one quiet retry (network / 5xx never count as a sign-out); a reminder pill only when you must act (signed out, no channel, or a time-limited sign-in ends within 2 days); one Reconnect that keeps the picked channel | menu bar — §1.4 |
 | **Analytics fixes**: one window for every number (best posting slot uses the window's views, never lifetime), ranked only once 2+ slots have 2+ videos (else a muted "Need more data"); "Not enough views yet to show countries"; playlist counts from the playlist's real items on YouTube (matched by title while the yaml has no id), "no videos yet" when empty; the date range on every section header | Channel → Analytics…; `khordegir youtube stats` — `docs/youtube-publish.md` §7 |
+
+## Studio fixes (2026-12-21)
+
+| Feature | Where |
+|---|---|
+| **Open project with dates**: "Next to this one" newest first by last change (newest file in the folder, else the folder) as "Dec 18, 2026 · 3 days ago", templates like `_new-video` pinned at the bottom; Recent newest first with the actual date too | File → Open project… / Open recent… |
+| **Visuals off notice no longer covers the script**: a small chip in the menu bar (full text ~3 s, then "Visuals off"), × hides it for the session; never over the prompter, never in the way of reading or scrolling; the phone prompter shows no such notice | View → Visuals off |
