@@ -165,3 +165,18 @@ finds `photo.jpg`). png/jpg/jpeg/webp/avif/gif/bmp/svg are used as they are; tif
 once to `<stem>.jpg` (quality 88) beside the original. A reference that resolves to nothing is a lint ERROR.
 Project pictures are tracked by git whatever their format (`.gitignore` re-includes `khordegir-studio/videos/**/img/**`
 and `videos/*/thumbnail.*`; `out/` stays ignored), and `tools/import_deck_package.py` always writes JPEG.
+
+## Creator Quest motivation layer (2026-12-09) — `creator_quest.py`, `youtube_stats.py`, `creator_api.py`
+```mermaid
+flowchart LR
+  P[/quest page<br/>quest.src.html → quest.html/] -->|GET /creator/state · POST /creator/action| API[creator_api.py<br/>loopback-only routes]
+  API --> E[creator_quest.py<br/>XP · weekly streak + freezes · quests · loot · achievements · recap]
+  API --> Y[youtube_stats.py<br/>OAuth loopback+PKCE · Data API v3 · Analytics v2 · cache · CSV/manual]
+  Y -->|snapshot| E
+  E --> S[(.creator/quest-state.json)]
+  Y --> T[(.creator/youtube-token.json · youtube-cache.json)]
+  L[live.py] -.mounts /creator/*.-> API
+```
+The engine is pure (state dict + `Ctx(today, now, rng, snapshot)` → effects); the page only renders `view()` and
+plays effects. Stats snapshots are normalised (`channel`, `videos[]`, `period.d7/d28`, `daily[]`) whatever the source
+(YouTube, manual, CSV), so quests and achievements never care where numbers came from.

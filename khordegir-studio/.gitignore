@@ -10,3 +10,7 @@ __pycache__/
 videos/*/audio/guide/
 videos/*/audio/guide-track.wav
 .khordegir-drafts/
+# Creator Quest private files: quest state, YouTube OAuth client + refresh token, stats cache
+.creator/
+**/youtube-client.json
+**/youtube-token.json
