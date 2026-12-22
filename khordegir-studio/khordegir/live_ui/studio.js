@@ -1916,10 +1916,12 @@
   };
   $("exProfLang").onchange = () => { if (ex.prof) $("exProfLangTo").value = ex.prof.map[$("exProfLang").value] || ""; };
   $("exProfLangTo").onchange = () => profPost({ action: "map", lang: $("exProfLang").value, id: $("exProfLangTo").value });
-  async function openExport() {
-    if ($("dlgExport").open) return;
+  // one opening at a time (the restored dialog at start-up and a click on a chip must not both fill it)
+  function openExport() { return ex.opening || (ex.opening = openExportNow().finally(() => { ex.opening = null; })); }
+  async function openExportNow() {
+    if ($("dlgExport").open) { if (exFloat) exFloat.show(); return; }  // minimised: back from its chip
     closeMenus();
-    if (rec) setStatus("Recording — stop it before you export", "warn");
+    if (rec) setStatus("Recording — set the export up now; Export starts it once the take is saved", "warn");
     try { ex.recs = (await (await fetch("/live/recordings")).json()).recordings || []; } catch (_) { ex.recs = []; }
     if (!musicTracks.length) { try { musicTracks = (await (await fetch("/live/music")).json()).tracks || []; } catch (_) { musicTracks = []; } }
     await exProfiles();
@@ -1932,15 +1934,27 @@
     if (want && (snapshot.exportSource === "pick" || want !== exLastTake())) $("exSrcPick").checked = true;
     else if (prefs.exportSource === "pick" && takes.length) $("exSrcPick").checked = true;
     ex.nameTouched = false; $("exName").value = ""; ex.provFor = "";
-    if (!ex.job) { $("exProgress").hidden = true; }
+    // a result you have not seen yet (it ended while the panel was minimised or closed) stays: the report, Copy details,
+    // Resume; otherwise a fresh page
+    if (!ex.job && !ex.unseen) { $("exProgress").hidden = true; }
+    ex.unseen = false;
     exFill(); exAvailability(); exShow();
-    $("dlgExport").showModal();
+    // a floating panel, not a modal: the Studio stays usable (record, flag, next slide, menus) while it is open
+    if (exFloat) exFloat.show(); else $("dlgExport").showModal();
     if (!$("exVoiceNorm").hidden) $("exVoiceNorm")._vn.warm(); // Normalize only: measure the take while the dialog is read
     remember({ dialog: "export" });
-    $("exGo").focus();
   }
   function exStopPreview() { const a = $("exMusicAudio"); a.pause(); $("exMusicPlay").textContent = "▶ Play"; $("exMusicPlay").setAttribute("aria-pressed", "false"); }
   $("exClose").onclick = () => $("dlgExport").close();
+  // Export… floats (float-window.js): drag by its title bar, resize from its corner, minimise to a chip (bottom left:
+  // step, %, ETA; green / red when done / failed). Where it is, its size and whether it is minimised are in the prefs.
+  const exFloat = window.KhFloat ? window.KhFloat.make($("dlgExport"), {
+    key: "export", label: "Export", handle: $("exHead"), minButton: $("exMin"),
+    load: () => (prefs.floatWin && prefs.floatWin.export) || {},
+    save: (st) => { prefs.floatWin = Object.assign({}, prefs.floatWin, { export: st }); saveSoon(); },
+    reopen: () => openExport(), owns: (job) => !!(job && job.export),
+  }) : null;
+  window.studio.exportFloat = exFloat;
   $("dlgExport").addEventListener("close", () => { exStopPreview(); flushSave(); remember({ dialog: "" }); });
   document.querySelectorAll("input[name=exSource]").forEach((i) => i.addEventListener("change", () => { prefs.exportSource = i.value === "session" ? "auto" : i.value; saveSoon(); exAvailability(); exShow(); }));
   $("exRec").onchange = () => { $("exSrcPick").checked = true; prefs.exportSource = "pick"; saveSoon(); remember({ recording: $("exRec").value, exportSource: "pick" }); exAvailability(); exShow(); };
@@ -2099,6 +2113,7 @@
     const det = $("exLog").closest("details"); if (det) det.open = true;
     setStatus(KhError.headline(r), true);
     ex.job = null; exAvailability();
+    ex.unseen = !(exFloat && exFloat.expanded());
     return r;
   }
   // the log of a failed job, or — when its log is empty — the failed steps' own error + fix (never an empty log)
@@ -2135,6 +2150,7 @@
         if (nr && nr.ok) { $("exProgress").className = "ex-progress"; exReset(); exWatch(Object.assign({}, r, nr, { job: nr.job }), body); }
       } });
       if (!done) { ex.poll = setTimeout(tick, 600); return; }
+      if (s.stopped) $("exStep").textContent = "■ Stopped — press Resume from failed step to continue";
       const finished = !!((s.chain || [])[0] && s.chain[0].status === "done");
       $("exProgress").className = "ex-progress " + (s.status === "done" ? "ok" : "bad");
       if (s.status !== "done") {  // the full report: the reason, the failed step's fix, the log tail, the request
@@ -2167,12 +2183,34 @@
         : finished ? "Exported " + r.outName + " — the upload stopped: press Resume to continue (nothing is uploaded twice)"
         : "Export stopped — press Resume in Export… to continue from the failed step", s.status !== "done");
       ex.job = null; exAvailability();
+      ex.unseen = !(exFloat && exFloat.expanded());
       if (finished && prefs.exportOpen) fetch("/live/reveal", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => {});
     };
     if (window.JobPanel) window.JobPanel.track(r.job);
     tick();
   }
   window.studio.openExport = openExport;
+  // the page was reloaded (or reopened) while an export / upload runs in the Studio: the dialog follows it again
+  async function exAdopt() {
+    if (ex.job) return;
+    let r;
+    try { r = await (await fetch("/live/jobs")).json(); } catch (_) { return; }
+    for (const j of (r && r.running) || []) {
+      if (j.kind !== "export" && j.kind !== "upload") continue;
+      let s;
+      try { s = await (await fetch("/live/run/" + encodeURIComponent(j.id))).json(); } catch (_) { continue; }
+      if (s && s.status === "running" && s.export) { exReset(); $("exProgress").hidden = false; exWatch(Object.assign({ job: j.id }, s.export), null); return; }
+    }
+  }
+  // closing the browser tab while an export / upload runs: ask first (the desktop app asks itself, with Hide / Stop —
+  // desktop/lib/quitguard.js). The job runs in the Studio server, so it would go on; you just would not see it end.
+  window.addEventListener("beforeunload", (ev) => {
+    if (desk) return;
+    if (!ex.job && !(window.KhFloat && window.KhFloat.running().length)) return;
+    ev.preventDefault();
+    ev.returnValue = "An export/upload is running.";
+    return ev.returnValue;
+  });
 
   // ---- external voice enhance (Adobe Podcast …): export the take's voice, bring the enhanced file back
   ex.vf = { recording: "", enhanced: "" }; ex.vfFor = null;
@@ -2949,7 +2987,7 @@
     const wait = async () => { try { const r = await fetch("/live/ping", { cache: "no-store" }); if (r.ok && Date.now() - t0 > 1500) return location.reload(); } catch (_) {} setTimeout(wait, 700); };
     setTimeout(wait, 1200);
   }
-  setTimeout(() => { ytRefresh().then((j) => { if (j && j.onboarding && j.onboarding.show && !document.querySelector("dialog[open]")) welcomeDlg(true); }).catch(() => {}); updCheck(false).then((s) => { if (s && s.updatable && Date.now() / 1000 - (s.fetched_at || 0) > 1800) updCheck(true); }); }, 1500);
+  setTimeout(() => { ytRefresh().then((j) => { if (j && j.onboarding && j.onboarding.show && !document.querySelector("dialog[open]:not(.floating)")) welcomeDlg(true); }).catch(() => {}); updCheck(false).then((s) => { if (s && s.updatable && Date.now() / 1000 - (s.fetched_at || 0) > 1800) updCheck(true); }); }, 1500);
 
   // ---------------------------------------------------------------- menus
   const menus = [...document.querySelectorAll(".menu")];
@@ -3146,8 +3184,13 @@
   window.addEventListener("keydown", (ev) => {
     if (ev.key === "Escape") { closeMenus(); if (reader) readStop("Stopped reading"); return; }
     const tag = (ev.target && ev.target.tagName) || "";
-    const typing = (tag === "INPUT" && !/^(checkbox|radio|button)$/i.test(ev.target.type || "")) || tag === "TEXTAREA" || tag === "SELECT";
-    if (typing || document.querySelector("dialog[open]")) return; // a ticked menu checkbox must not swallow R / A / X
+    // a floating panel (Export…) keeps a key only for its text fields and keyboard-focused controls; a button or box you
+    // just clicked in it must not swallow Space / R / K: it loses focus and the shortcut runs (float-window.js)
+    const owner = window.KhFloat ? window.KhFloat.keyOwner(ev) : null;
+    if (owner === "dialog") return;
+    if (owner === "app") window.KhFloat.handOver(ev);
+    const typing = owner !== "app" && ((tag === "INPUT" && !/^(checkbox|radio|button)$/i.test(ev.target.type || "")) || tag === "TEXTAREA" || tag === "SELECT");
+    if (typing || document.querySelector("dialog[open]:not(.floating)")) return; // a ticked menu checkbox must not swallow R / A / X
     if (tag === "INPUT") ev.target.blur();
     if ((ev.ctrlKey || ev.metaKey) && ev.key === ",") { ev.preventDefault(); openPrefs(); return; }
     if ((ev.ctrlKey || ev.metaKey) && ev.shiftKey && (ev.key === "E" || ev.key === "e")) { ev.preventDefault(); openExport(); return; }
@@ -3228,7 +3271,11 @@
     checkPower(); setInterval(checkPower, 60000);
     window.studio.snapshot = () => snapshot;
     // bring back the dialog that was open when the studio closed (never a recording: that always starts fresh)
-    if (snapshot.dialog === "export") openExport();
+    await exAdopt();
+    if (snapshot.dialog === "export") {
+      const wasMin = !!(prefs.floatWin && prefs.floatWin.export && prefs.floatWin.export.min);
+      openExport().then(() => { if (wasMin && exFloat) exFloat.minimize(); });
+    }
     else if (snapshot.dialog === "prefs") openPrefs(snapshot.prefsTab);
   }
   boot().catch((e) => setStatus("Studio failed to start: " + e.message, true));

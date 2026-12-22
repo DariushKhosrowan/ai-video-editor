@@ -146,7 +146,7 @@
     return dock;
   }
 
-  function notify(job) {
+  function notify(job, seenRunning) {
     const ok = job.status === "done";
     try {
       const ac = new (window.AudioContext || window.webkitAudioContext)();
@@ -154,10 +154,19 @@
       o.frequency.value = ok ? 880 : 220; g.gain.setValueAtTime(0.08, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.5);
       o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.5);
     } catch (_) {}
+    // a system notification when you would not see it: the page is hidden, or (float-window.js) the job's panel is
+    // minimised / closed — through the desktop app when it runs in it, else the browser's own notifications
+    // (not for a job that had already ended when the panel first saw it: nothing new happened)
+    const want = seenRunning !== false && (document.hidden !== false || !!(window.KhFloat && window.KhFloat.wantsNotice(job)));
+    if (!want) return;
+    const ex = job.export || {};
+    const title = (ok ? "✓ " : "✗ ") + (ex.outName ? (ex.publish ? "Export + upload " : "Export ") + ex.outName : (job.title || "Job"));
+    const body = ok ? (ex.publish ? "Exported, uploaded and scheduled" : "Finished")
+      : job.stopped ? "Stopped — press Resume in the Studio to continue" : "Stopped — open the Studio to resume";
     try {
-      if (window.Notification && Notification.permission === "granted" && document.hidden !== false) {
-        new Notification((ok ? "✓ " : "✗ ") + (job.title || "Job"), { body: ok ? "Finished" : "Stopped — open the Studio to resume" });
-      }
+      const desk = window.khordegirDesktop;
+      if (desk && typeof desk.notify === "function") { desk.notify(title, body); return; }
+      if (window.Notification && Notification.permission === "granted") new Notification(title, { body });
     } catch (_) {}
   }
 
@@ -181,8 +190,10 @@
       const m = renderInto(slot.el, job, { logOpen: open });
       dock.querySelector(".jp-mini").innerHTML = `<span class="jp-mini-bar"><i style="width:${m.overall.toFixed(1)}%"></i></span> ${Math.floor(m.overall)}% ${esc(m.line.slice(0, 60))}`;
       if (slot.opts.onUpdate) slot.opts.onUpdate(job, m);
-      if (job.status === "running") { slot.timer = setTimeout(tick, 500); return; }
-      if (slot.last !== job.status) { notify(job); if (slot.opts.onDone) slot.opts.onDone(job, m); }
+      // every job update, for the floating panels' chips + the taskbar progress (float-window.js)
+      try { document.dispatchEvent(new CustomEvent("kh-job", { detail: { job, model: m } })); } catch (_) {}
+      if (job.status === "running") { slot.last = "running"; slot.timer = setTimeout(tick, 500); return; }
+      if (slot.last !== job.status) { notify(job, slot.last === "running"); if (slot.opts.onDone) slot.opts.onDone(job, m); }
       slot.last = job.status;
       loadUnfinished();
     };

@@ -8,10 +8,11 @@ const gpu = require("./lib/gpu");
 
 const gpuEnv = gpu.applyGpuEnvironment(); // before Electron starts the GPU process
 
-const { app, BrowserWindow, Menu, dialog, ipcMain, shell, session, desktopCapturer } = require("electron");
+const { app, BrowserWindow, Menu, Tray, Notification, dialog, ipcMain, shell, session, desktopCapturer } = require("electron");
 const { Servers } = require("./lib/servers");
 const { NativeRecorder } = require("./lib/recorder");
 const updater = require("./lib/update");
+const { QuitGuard } = require("./lib/quitguard");
 
 gpu.applyChromiumSwitches(app);
 app.setName("Khordegir Studio");
@@ -99,6 +100,47 @@ let servers = null;
 let recorder = null;
 let mainWin = null, editorWin = null;
 let quitting = false;
+// the quit guard (lib/quitguard.js): an export / upload running in the Studio server is never killed by closing the
+// window, App → Quit, Ctrl+Q, an update restart or a server restart without asking first. ``guardPassed``: the user
+// already answered (or nothing ran) for this quit; ``forceQuit``: a signal (SIGINT/SIGTERM) — never asks.
+let guardPassed = false, forceQuit = false;
+let tray = null, jobText = "";
+const quitGuard = new QuitGuard({
+  getBase: () => (servers && servers.studio && servers.studio.alive() ? servers.studioUrl : ""),
+  dialog, getWin: () => mainWin, log,
+  onHide: () => hideToTray(),
+});
+// "Hide window, keep running": a tray icon brings it back (where the desktop has no tray: minimised instead)
+function hideToTray() {
+  if (!mainWin || mainWin.isDestroyed()) return;
+  try {
+    if (!tray) {
+      tray = new Tray(windowIcon() || path.join(__dirname, "build", "icon.png"));
+      tray.setToolTip("Khordegir Studio — " + (jobText || "export / upload running"));
+      tray.setContextMenu(Menu.buildFromTemplate([
+        { label: "Show Khordegir Studio", click: showMain },
+        { type: "separator" },
+        { label: "Quit", click: () => app.quit() },
+      ]));
+      tray.on("click", showMain);
+    }
+    mainWin.hide();
+  } catch (e) {
+    log(`tray: ${e.message} — minimising instead`);
+    mainWin.minimize();
+  }
+}
+function showMain() {
+  if (!mainWin || mainWin.isDestroyed()) return;
+  mainWin.show(); if (mainWin.isMinimized()) mainWin.restore(); mainWin.focus();
+  if (tray) { try { tray.destroy(); } catch (_) {} tray = null; }
+}
+// ask before anything that would end the Studio server's jobs; ``then`` runs only when it may go on
+async function guarded(action, then) {
+  if (forceQuit) return then();
+  if (await quitGuard.check(action)) return then();
+  return undefined;
+}
 
 function windowIcon() {
   const p = path.join(__dirname, "build", "icon.png");
@@ -128,6 +170,12 @@ function createMainWindow() {
   mainWin.once("ready-to-show", () => mainWin.show());
   const saveBounds = () => { if (!mainWin || mainWin.isDestroyed()) return; config.maximized = mainWin.isMaximized(); if (!config.maximized && !mainWin.isFullScreen()) config.bounds = mainWin.getBounds(); writeConfig(config); };
   mainWin.on("close", saveBounds);
+  // × on the window: asks first while an export / upload runs (the answer then quits, hides, or does nothing)
+  mainWin.on("close", (e) => {
+    if (quitting || guardPassed || forceQuit) return;
+    e.preventDefault();
+    guarded("quit", () => { guardPassed = true; app.quit(); });
+  });
   // also while the app runs (a crash or a kill still remembers the window), at most twice a second
   let boundsTimer = null;
   const saveSoon = () => { clearTimeout(boundsTimer); boundsTimer = setTimeout(saveBounds, 500); };
@@ -150,9 +198,11 @@ function splashHtml(msg) {
   return `<!doctype html><meta charset=utf-8><body style="margin:0;height:100vh;display:grid;place-items:center;background:#0b0b0d;color:#f4f1ea;font:16px Inter,Segoe UI,sans-serif"><div style="text-align:center"><div style="font-size:28px;font-weight:800;color:#ffcc4d;margin-bottom:12px">Khordegir Studio</div><div>${msg}</div></div>`;
 }
 
-async function openProject(dir) {
+async function openProject(dir, opts) {
   if (!dir) return;
   if (recorder && recorder.job) { dialog.showErrorBox("Recording", "Stop the recording before switching projects."); return; }
+  // opening a project (or Restart Studio server) restarts the server: a running export / upload would die with it
+  if (!(opts && opts.guarded) && servers && servers.studio.alive()) return guarded("server", () => openProject(dir, { guarded: true }));
   config.project = dir; addRecent(dir); writeConfig(config); buildMenu();
   if (mainWin) mainWin.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(splashHtml("Opening " + path.basename(dir) + "…"))}`);
   try {
@@ -266,7 +316,7 @@ function buildMenu() {
       { label: "Slide editor", accelerator: "CmdOrCtrl+E", click: openEditor },
       { label: "Open recordings folder", click: () => { if (config.project) shell.openPath(path.join(config.project, "recordings")); } },
       { type: "separator" },
-      { label: "Restart Studio server", click: () => openProject(config.project) },
+      { label: "Restart Studio server", click: () => openProject(config.project) },  // asks first while a job runs
       { label: "Diagnostics", click: showDiagnostics },
       Object.assign(updater.menuItem(() => mainWin), { enabled: !IS_PACKAGED }),
       { type: "separator" },
@@ -308,10 +358,26 @@ ipcMain.handle("kd:rec:resume", guard(() => recorder.resume()));
 ipcMain.handle("kd:rec:stop", guard(() => recorder.stop()));
 ipcMain.handle("kd:mics", guard(() => require("./lib/devices").listMics()));
 // Help → Update… finished: restart the whole app on the new code (refused while a take is recording)
-ipcMain.handle("kd:restart", guard(() => {
+ipcMain.handle("kd:restart", guard(async () => {
   if (recorder && recorder.job) return { ok: false, error: "stop the recording first" };
+  if (!(await quitGuard.check("restart"))) return { ok: false, error: "an export / upload is running — restart when it is done" };
   log("restart requested after an update");
+  guardPassed = true;
   return updater.restartApp(app);
+}));
+// a running export / upload: its progress on the taskbar / dock icon (the updater's pattern) + the tray's tooltip
+ipcMain.handle("kd:job-progress", guard((p, text) => {
+  jobText = typeof text === "string" ? text.slice(0, 120) : "";
+  if (tray) { try { tray.setToolTip("Khordegir Studio — " + (jobText || "idle")); } catch (_) {} }
+  return updater.showProgress(mainWin, p);
+}));
+// an export / upload ended while its window was minimised or hidden: a system notification (click shows the app)
+ipcMain.handle("kd:notify", guard((n) => {
+  if (!Notification.isSupported()) return { ok: false, error: "notifications are not supported here" };
+  const note = new Notification({ title: String((n && n.title) || "Khordegir Studio").slice(0, 120), body: String((n && n.body) || "").slice(0, 400), icon: windowIcon() });
+  note.on("click", showMain);
+  note.show();
+  return { ok: true };
 }));
 // Help → Update… is downloading / installing: mirror its progress on the taskbar / dock icon (-1 clears it)
 ipcMain.handle("kd:update-progress", guard((p) => updater.showProgress(mainWin, p)));
@@ -331,7 +397,7 @@ ipcMain.handle("kd:project", guard((info) => {
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  app.on("second-instance", () => { if (mainWin) { if (mainWin.isMinimized()) mainWin.restore(); mainWin.focus(); } });
+  app.on("second-instance", () => showMain());  // also brings back a window hidden while a job runs
 
   app.whenReady().then(async () => {
     config = readConfig();
@@ -372,6 +438,12 @@ if (!app.requestSingleInstanceLock()) {
 
   app.on("before-quit", (e) => {
     if (quitting) return;
+    // App → Quit, Ctrl+Q, the tray's Quit: ask first while an export / upload runs
+    if (!guardPassed && !forceQuit) {
+      e.preventDefault();
+      guarded("quit", () => { guardPassed = true; app.quit(); });
+      return;
+    }
     quitting = true;
     e.preventDefault();
     (async () => {
@@ -381,5 +453,6 @@ if (!app.requestSingleInstanceLock()) {
     })();
   });
   app.on("window-all-closed", () => app.quit());
-  for (const sig of ["SIGINT", "SIGTERM"]) process.on(sig, () => app.quit());
+  // a signal (Ctrl+C in the terminal, the session ending) never asks: the Studio server stops its jobs cleanly itself
+  for (const sig of ["SIGINT", "SIGTERM"]) process.on(sig, () => { forceQuit = true; app.quit(); });
 }
