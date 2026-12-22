@@ -194,7 +194,8 @@
       if (slot.opts.onUpdate) slot.opts.onUpdate(job, m);
       // every job update, for the floating panels' chips + the taskbar progress (float-window.js)
       try { document.dispatchEvent(new CustomEvent("kh-job", { detail: { job, model: m } })); } catch (_) {}
-      if (job.status === "running") { slot.last = "running"; slot.timer = setTimeout(tick, 500); return; }
+      // Upload-only mode reads the progress every few seconds (the jobs run on the server either way)
+      if (job.status === "running") { slot.last = "running"; slot.timer = setTimeout(tick, window.KhPower ? window.KhPower.pollMs(500) : 500); return; }
       if (slot.last !== job.status) { notify(job, slot.last === "running"); if (slot.opts.onDone) slot.opts.onDone(job, m); }
       slot.last = job.status;
       loadUnfinished();

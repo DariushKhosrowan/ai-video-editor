@@ -8,11 +8,12 @@ const gpu = require("./lib/gpu");
 
 const gpuEnv = gpu.applyGpuEnvironment(); // before Electron starts the GPU process
 
-const { app, BrowserWindow, Menu, Tray, Notification, dialog, ipcMain, shell, session, desktopCapturer } = require("electron");
+const { app, BrowserWindow, Menu, Tray, Notification, dialog, ipcMain, shell, session, desktopCapturer, powerSaveBlocker } = require("electron");
 const { Servers } = require("./lib/servers");
 const { NativeRecorder } = require("./lib/recorder");
 const updater = require("./lib/update");
 const { QuitGuard } = require("./lib/quitguard");
+const { PowerMode } = require("./lib/powermode");
 
 gpu.applyChromiumSwitches(app);
 app.setName("Khordegir Studio");
@@ -185,6 +186,8 @@ function createMainWindow() {
   mainWin.on("minimize", winState(false)); mainWin.on("hide", winState(false));
   mainWin.on("restore", winState(true)); mainWin.on("show", winState(true));
   mainWin.on("closed", () => { mainWin = null; if (!quitting) app.quit(); });
+  // Upload-only mode lives in the page: a reload / another project / the splash ends it, so the app undoes its part too
+  mainWin.webContents.on("did-start-navigation", (d) => { if (d && d.isMainFrame && !d.isSameDocument && powerMode.on) powerMode.exit("page reloaded").catch(() => {}); });
   mainWin.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith(servers.studioUrl) || url.startsWith(servers.editorUrl || "\0")) {
       return { action: "allow", overrideBrowserWindowOptions: { autoHideMenuBar: true, backgroundColor: "#0b0b0d", icon: windowIcon(), webPreferences: { backgroundThrottling: false } } };
@@ -342,6 +345,18 @@ function buildMenu() {
   Menu.setApplicationMenu(Menu.buildFromTemplate(t));
 }
 
+// ---------------------------------------------------------------- Upload-only mode (lib/powermode.js)
+// window throttled, recording stage parked, the computer kept awake only while jobs run; Resume undoes it all
+const powerMode = new PowerMode({
+  blocker: powerSaveBlocker,
+  getWin: () => mainWin,
+  recorder: () => recorder,
+  studioUrl: () => (servers && servers.studioUrl) || "",
+  project: () => config.project || "",
+  fetchJson: async (url) => { const r = await fetch(url); return r.json(); },
+  log,
+});
+
 // ---------------------------------------------------------------- IPC (window.khordegirDesktop)
 const fromStudio = (e) => !!(servers && e.senderFrame && e.senderFrame.url.startsWith(servers.studioUrl));
 function guard(fn) {
@@ -372,6 +387,8 @@ ipcMain.handle("kd:rec:pause", guard(() => recorder.pause()));
 ipcMain.handle("kd:rec:resume", guard(() => recorder.resume()));
 ipcMain.handle("kd:rec:stop", guard(() => recorder.stop()));
 ipcMain.handle("kd:mics", guard(() => require("./lib/devices").listMics()));
+// View → Upload-only mode in the page (true) / Resume app (false)
+ipcMain.handle("kd:power-mode", guard((on) => (on ? powerMode.enter() : powerMode.exit("resume"))));
 // Help → Update… finished: restart the whole app on the new code (refused while a take is recording)
 ipcMain.handle("kd:restart", guard(async () => {
   if (recorder && recorder.job) return { ok: false, error: "stop the recording first" };
@@ -404,7 +421,8 @@ ipcMain.handle("kd:project", guard((info) => {
   if (changed) buildMenu();
   // File → Open project inside the page switches the server in place: the off-screen recording stage must follow, or
   // the next take records the previous project's slides
-  if (servers && servers.studioUrl && recorder && !recorder.job) recorder.warmStage(servers.studioUrl, dir).catch((e) => log(`warm stage: ${e.message}`));
+  // (Upload-only mode keeps it parked: Resume app warms it for the project open then)
+  if (servers && servers.studioUrl && recorder && !recorder.job && !powerMode.parked) recorder.warmStage(servers.studioUrl, dir).catch((e) => log(`warm stage: ${e.message}`));
   return { ok: true };
 }));
 
@@ -462,6 +480,7 @@ if (!app.requestSingleInstanceLock()) {
     quitting = true;
     e.preventDefault();
     (async () => {
+      try { powerMode.dispose(); } catch (_) {}
       try { if (recorder) await recorder.shutdown(); } catch (_) {}
       try { if (servers) await servers.stopAll(); } catch (_) {}
       app.exit(0);

@@ -57,6 +57,8 @@
   let beats = [], meta = {}, state = null, live = null, skew = 0, startedAt = Date.now() / 1000;
   let reader = null; // Read aloud (practice): { beat, token, timer, once } while the computer is reading
   window.studio = { ready: false, beat: 0, rec: null, prefs: () => prefs, lastTake: null, errors: [], session: null };
+  // Upload-only mode (View menu, or offered while only uploads run): the Studio pauses itself — see "upload-only mode"
+  const power = { on: false, since: 0 };
   // Desktop app (desktop/ — Electron): the stage is recorded by a native NVENC recorder instead of the share picker +
   // canvas + MediaRecorder. Same takes, same beat sidecar, same flags; only the capture path changes.
   const desk = window.khordegirDesktop || null;
@@ -139,8 +141,8 @@
     if (window.studio && window.studio.fitPrompter) window.studio.fitPrompter();
     ["side", "stack", "stage", "prompter"].forEach((l) => document.body.classList.toggle("layout-" + l, prefs.layout === l));
     $("nextThumb").hidden = !prefs.thumb;
-    if (prefs.thumb && !prefs.visualsOff && !$("thNext").src) $("thNext").src = "/stage?thumb=1&offset=1";
-    if (!prefs.thumb && $("thNext").getAttribute("src")) $("thNext").removeAttribute("src"); // not shown: no page, no work
+    if (prefs.thumb && !prefs.visualsOff && !power.on && !$("thNext").src) $("thNext").src = "/stage?thumb=1&offset=1";
+    if ((!prefs.thumb || power.on) && $("thNext").getAttribute("src")) $("thNext").removeAttribute("src"); // not shown: no page, no work
     document.body.classList.toggle("no-flags", !prefs.flags); $("mFlags").checked = !!prefs.flags;
     if (typeof renderFlags === "function" && window.studio.ready) renderFlags();
     $("mLogo").checked = !!prefs.logo; $("mVoice").checked = !!prefs.voice; $("mMusic").checked = !!prefs.music;
@@ -157,7 +159,8 @@
     const sf = $("stageFrame");
     document.body.classList.toggle("visuals-off", !!prefs.visualsOff); $("mVisualsOff").checked = !!prefs.visualsOff; voChip();
     if (prefs.visualsOff) { $("nextThumb").hidden = true; if ($("thNext").getAttribute("src")) $("thNext").removeAttribute("src"); }
-    const want = prefs.visualsOff ? "about:blank" : "/stage?studio=1" + (prefs.sfx ? "" : "&mute=1") + (prefs.labels ? "&labels=1" : "")
+    // Upload-only mode unloads the stage page: no WebGL / canvas / animation loop runs at all until Resume app
+    const want = prefs.visualsOff || power.on ? "about:blank" : "/stage?studio=1" + (prefs.sfx ? "" : "&mute=1") + (prefs.labels ? "&labels=1" : "")
       + (recSource() === "voice" ? "&lite=1" : "");
     $("mLabels").checked = !!prefs.labels;
     if ($("mLowPower")) { $("mLowPower").checked = !!prefs.lowPower; $("mLowPowerAuto").checked = prefs.lowPowerAuto !== false; }
@@ -308,7 +311,7 @@
   // once a second instead of four times
   let timerTxt = "", recTxt = "";
   setInterval(() => {
-    if (document.hidden) return;
+    if (document.hidden || power.on) return;
     const t = mmss(Math.max(0, Math.floor(Date.now() / 1000 - skew - startedAt)));
     if (t !== timerTxt) { $("timer").textContent = t; timerTxt = t; }
     if (rec) { const r = mmss(Math.floor(rec.clock())); if (r !== recTxt) { $("recTime").textContent = r; recTxt = r; } } else recTxt = "";
@@ -2166,7 +2169,7 @@
         const nr = await window.JobPanel.act(job, mode, failed);
         if (nr && nr.ok) { $("exProgress").className = "ex-progress"; exReset(); exWatch(Object.assign({}, r, nr, { job: nr.job }), body); }
       } });
-      if (!done) { ex.poll = setTimeout(tick, 600); return; }
+      if (!done) { ex.poll = setTimeout(tick, window.KhPower ? window.KhPower.pollMs(600) : 600); return; }
       if (s.stopped) $("exStep").textContent = "■ Stopped — press Resume from failed step to continue";
       const finished = !!((s.chain || [])[0] && s.chain[0].status === "done");
       $("exProgress").className = "ex-progress " + (s.status === "done" ? "ok" : "bad");
@@ -3025,7 +3028,7 @@
     finishSession: (b) => (rec ? setStatus("Stop the recording first", true) : session ? runTool(b.dataset.tool, session.name + ".session.json") : setStatus("No session yet — record, press A to flag, R to continue", true)), testMic, recordings, finishLast: (b) => finishLast(b.dataset.tool), voiceLast: (b) => voiceLast(b.dataset.tool), voiceBest: () => { Object.assign(prefs, voiceBest(), { voice: prefs.voice }); save(); setStatus("Podcast voice reset to best: Auto on every stage, Podcast preset, -16 LUFS, -1 dBTP"); }, font: (b) => { prefs.fs = Math.max(20, Math.min(160, prefs.fs + +b.dataset.d)); save(); },
     fullscreen: () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}),
     open: (b) => window.open(b.dataset.href, "_blank"), download: (b) => { const a = document.createElement("a"); a.href = b.dataset.href; a.download = b.dataset.name || b.dataset.href.split("/").pop(); a.click(); },
-    phone, help, workflow, exportDlg: () => openExport(), jobsQueue: () => window.KhJobs && window.KhJobs.openQueue(), openRecent, playlists: playlistsDlg, publishDlg: () => publishDlg(),
+    phone, help, workflow, exportDlg: () => openExport(), uploadOnly: () => powerEnter(""), jobsQueue: () => window.KhJobs && window.KhJobs.openQueue(), openRecent, playlists: playlistsDlg, publishDlg: () => publishDlg(),
     youtubeDlg, welcomeDlg: () => welcomeDlg(false), analyticsDlg: () => analyticsDlg(false), exportsDlg: () => exportsDlg(), updateDlg,
   };
   window.studio.act = (name, el) => ACT[name](el);
@@ -3132,6 +3135,71 @@
   $("mVisualsOff").onchange = () => setVisualsOff($("mVisualsOff").checked);
   $("bBatteryOn").onclick = () => setVisualsOff(true, "on battery");
   $("bBatteryNo").onclick = () => { $("batteryOffer").hidden = true; batteryDismissed = true; };
+
+  // ---------------------------------------------------------------- upload-only mode (power saving)
+  // One click pauses everything but the jobs: the stage page and the next-beat thumbnail are unloaded (no WebGL /
+  // canvas / animation loop), microphone / camera / screen and the level meter are released, read-aloud, music
+  // preview and the timeline stop, the clock stops ticking, job progress is read every 3 s instead of twice a second,
+  // and the desktop app lets the window throttle, parks its off-screen recording stage and only keeps the computer from
+  // sleeping while jobs run (uploads already run at a low CPU priority). A small screen says what is uploading; Resume
+  // app brings everything back exactly as it was (the same layout, thumbnail, devices on the next take).
+  const POWER_POLL = 3000;
+  function powerJobsText() {
+    const run = window.KhFloat ? window.KhFloat.running() : [];
+    const up = run.filter((c) => /upload/i.test(c.kind)).length;
+    if (!run.length) return "No upload or export is running — Resume app to keep working.";
+    return (up === run.length ? `Uploading… ${run.length} job${run.length > 1 ? "s" : ""}` : `${run.length} job${run.length > 1 ? "s" : ""} running (${up} upload${up === 1 ? "" : "s"})`) +
+      "\n" + run.map((c) => "• " + c.text).join("\n");
+  }
+  function powerRender() { if (power.on) $("pwJobs").textContent = powerJobsText(); }
+  document.addEventListener("kh-job", () => powerRender());
+  function powerEnter(why) {
+    if (power.on) return true;
+    if (rec) { setStatus("Recording — stop the take before Upload-only mode", true); return false; }
+    power.on = true; power.since = Date.now();
+    $("powerOffer").hidden = true;
+    if (reader) readStop("");
+    try { exStopPreview(); } catch (_) {}
+    if ($("dlgTimeline").open) $("dlgTimeline").close();
+    if (testStream) { testStream.getTracks().forEach((t) => t.stop()); testStream = null; meterOff(); }  // Test microphone
+    releaseDevices(true);
+    document.body.classList.add("power-save");
+    applyPrefs();  // stage + thumbnail unloaded
+    $("powerScreen").hidden = false; powerRender();
+    if (desk && desk.powerMode) desk.powerMode(true);
+    setStatus("Upload-only mode — the Studio is paused; your uploads keep running" + (why ? " (" + why + ")" : ""));
+    return true;
+  }
+  function powerExit() {
+    if (!power.on) return;
+    power.on = false;
+    document.body.classList.remove("power-save");
+    $("powerScreen").hidden = true;
+    applyPrefs();  // the stage, the thumbnail and the preview exactly as they were
+    if (desk && desk.powerMode) desk.powerMode(false);
+    setStatus("Welcome back — the Studio is running again");
+  }
+  window.KhPower = { get on() { return power.on; }, pollMs: (fast) => (power.on ? POWER_POLL : fast), enter: powerEnter, exit: powerExit };
+  $("pwResume").onclick = () => powerExit();
+  $("pwQueue").onclick = () => window.KhJobs && window.KhJobs.openQueue();
+  $("bPowerOn").onclick = () => powerEnter("suggested");
+  $("bPowerNo").onclick = () => { $("powerOffer").hidden = true; power.snooze = Date.now() + 30 * 60000; };
+  // the suggestion: only uploads run, and you have been away a while (or the computer is on battery)
+  let lastInput = Date.now();
+  ["pointerdown", "keydown", "wheel"].forEach((t) => window.addEventListener(t, () => { lastInput = Date.now(); }, { capture: true, passive: true }));
+  window.studio.powerIdleMs = 3 * 60000;
+  const uploadsOnly = (jobs) => { const run = (jobs || []).filter((j) => j.status === "running"); return run.length > 0 && run.every((j) => j.lane === "upload" || j.kind === "upload"); };
+  async function powerSuggest() {
+    if (power.on || rec || Date.now() < (power.snooze || 0)) return false;
+    if (window.KhFloat && !window.KhFloat.running().length) { $("powerOffer").hidden = true; return false; }
+    let q;
+    try { q = await (await fetch("/live/queue")).json(); } catch (_) { return false; }
+    const only = uploadsOnly(q.jobs), idle = Date.now() - lastInput >= window.studio.powerIdleMs;
+    $("powerOffer").hidden = !(only && (idle || onBattery));
+    return !$("powerOffer").hidden;
+  }
+  window.studio.powerSuggest = powerSuggest;
+  setInterval(powerSuggest, 30000);
   // on battery: offer Visuals off (once per unplug; Preferences store batteryOffer:false to never ask)
   let batteryDismissed = false, lastPower = "";
   async function checkPower() {
@@ -3199,6 +3267,7 @@
 
   let lastLayout = null;
   window.addEventListener("keydown", (ev) => {
+    if (power.on) return;  // Upload-only mode: the Studio is paused — Resume app first (no take, no slide change)
     if (ev.key === "Escape") { closeMenus(); if (reader) readStop("Stopped reading"); return; }
     const tag = (ev.target && ev.target.tagName) || "";
     // a floating panel (Export…) keeps a key only for its text fields and keyboard-focused controls; a button or box you
