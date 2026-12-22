@@ -30,6 +30,7 @@ import re
 import secrets
 import shutil
 import subprocess
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -176,7 +177,8 @@ def has_client() -> bool:
 
 def _write_private(path: Path, obj: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(".tmp")
+    # its own temp file per process + thread: two uploads refreshing at once never write into one half-written file
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
     tmp.write_text(json.dumps(obj, indent=1), encoding="utf-8")
     try:
         os.chmod(tmp, 0o600)
@@ -504,8 +506,54 @@ def explain_refresh_error(b: bytes, tok: Dict[str, Any], now: Optional[float] = 
     return "other", f"could not refresh the YouTube sign-in ({desc or err or _err(b)})"
 
 
+class _TokenLock:
+    """One refresh of the YouTube sign-in at a time across processes (several uploads / Studio windows): the second one
+    waits, then reads the token the first one just saved instead of refreshing again (POSIX flock; a no-op elsewhere)."""
+
+    def __enter__(self):
+        self.fh = None
+        try:
+            import fcntl
+            f = token_file()
+            f.parent.mkdir(parents=True, exist_ok=True)
+            self.fh = open(f.with_name(f.name + ".lock"), "a+")
+            fcntl.flock(self.fh.fileno(), fcntl.LOCK_EX)
+        except (ImportError, OSError):
+            self.fh = None
+        return self
+
+    def __exit__(self, *exc):
+        if self.fh is not None:
+            try:
+                import fcntl
+                fcntl.flock(self.fh.fileno(), fcntl.LOCK_UN)
+            finally:
+                self.fh.close()
+        return False
+
+
 def access_token(force: bool = False) -> str:
     """A valid access token, refreshed silently when it is about to expire (or when ``force``: after a 401)."""
+    f = token_file()
+    if f.is_file():
+        try:  # fast path: still valid, no lock
+            tok = json.loads(f.read_text(encoding="utf-8"))
+            if not force and not tok.get("revoked") and tok.get("access_token") and float(tok.get("expires_at", 0)) > time.time():
+                return tok["access_token"]
+        except (OSError, ValueError):
+            pass
+    with _TokenLock():
+        if force:  # another process may have refreshed while this one waited for the lock: use its token
+            try:
+                tok = json.loads(f.read_text(encoding="utf-8"))
+                if tok.get("access_token") and float(tok.get("refreshed_at", 0)) > time.time() - 30 and float(tok.get("expires_at", 0)) > time.time():
+                    return tok["access_token"]
+            except (OSError, ValueError):
+                pass
+        return _access_token_locked(force)
+
+
+def _access_token_locked(force: bool = False) -> str:
     f = token_file()
     if not f.is_file():
         raise YouTubeError(f"not signed in to YouTube — {SETUP_HINT}")
@@ -550,6 +598,7 @@ def access_token(force: bool = False) -> str:
     new = json.loads(b)
     tok.update({k: v for k, v in new.items() if k != "refresh_token" or v})
     tok["expires_at"] = time.time() + float(new.get("expires_in", 3600)) - 60
+    tok["refreshed_at"] = time.time()
     if new.get("refresh_token"):
         tok["obtained_at"] = time.time()
     _note_refresh_expiry(tok, new)

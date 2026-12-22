@@ -887,8 +887,13 @@ class Job:
             for p in it:
                 nm = p.name
                 if (nm.startswith(".part-") or ".tmp-" in nm or nm.startswith(".moving-")) and p.is_file():
+                    # the jobs folder is shared by every job: another job's temp file may be being written right now
+                    # (several exports / uploads at once) — only this job's own, or one an hour old (a crash), goes
                     try:
-                        if now - p.stat().st_mtime >= max_age:
+                        age = now - p.stat().st_mtime
+                        if d == self.dir and self.id not in nm and age < max(max_age, 3600):
+                            continue
+                        if age >= max_age:
                             p.unlink()
                             n += 1
                     except OSError:

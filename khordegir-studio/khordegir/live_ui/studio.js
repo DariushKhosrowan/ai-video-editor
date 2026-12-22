@@ -1747,6 +1747,13 @@
     return name.replace(/\.[^.]+$/, "") + (/\.mp4$/i.test(name) ? "-final" : "");
   }
   const exExtras = () => ["exStills", "exCues", "exBuild", "exGolden"].filter((id) => $(id).checked).map((id) => $(id).value);
+  // the take being recorded right now (its file is still growing) — any other take exports while you record
+  function exRecBusy(name) {
+    if (!rec) return false;
+    const t = rec.take && rec.take.name;
+    if (!t) return true;
+    return !name || name === t || (session && session.name && String(name).startsWith(session.name));
+  }
   function exAvailability() {
     const last = exLastTake(), takes = ex.recs.filter((r) => r.session || exIsTake(r.name));
     const set = (id, why, off) => { $(id + "Why").textContent = why ? "— " + why : ""; const i = $(id); i.disabled = !!off; i.closest("label").classList.toggle("disabled", !!off); };
@@ -1768,9 +1775,12 @@
     const crispOn = $("exVidCrisp").checked && !$("exVidCrisp").disabled;
     const pv = ex.prov && ex.prov.recording === rname ? ex.prov : null;
     const blocked = pv && (pv.conflict || (!crispOn && pv.picture && pv.picture.verdict === "mismatch"));
-    $("exGo").disabled = !rname || !!ex.job || !!rec || !!blocked;
-    $("exGo").title = rec ? "Stop the recording first" : !rname ? "Record a take first" : ex.job ? "An export is running" : blocked ? "This take's recorded picture is another project's slides" : "";
-    $("exGoWhy").textContent = rec ? "Stop the recording first" : !rname ? "Nothing to export yet — record a take (R)" : ex.job ? "Exporting…"
+    // several exports / uploads at once (any project): another one queues behind the running ones (Jobs & queue);
+    // only the take that is being recorded right now cannot be exported yet
+    const busy = exRecBusy(rname);
+    $("exGo").disabled = !rname || busy || !!blocked;
+    $("exGo").title = busy ? "This take is being recorded — stop it first" : !rname ? "Record a take first" : blocked ? "This take's recorded picture is another project's slides" : ex.job ? "Another export is running — this one joins the queue" : "";
+    $("exGoWhy").textContent = busy ? "This take is being recorded — stop it first" : !rname ? "Nothing to export yet — record a take (R)" : ex.job ? "Exporting — you can start another (it queues)"
       : blocked ? (pv.conflict ? pv.error : "The recorded picture shows another project — re-render the slides from this project") : "";
   }
   // ---- provenance: the take's own project (from its sidecar) + whether its recorded picture is that project's slides
@@ -1952,9 +1962,12 @@
     key: "export", label: "Export", handle: $("exHead"), minButton: $("exMin"),
     load: () => (prefs.floatWin && prefs.floatWin.export) || {},
     save: (st) => { prefs.floatWin = Object.assign({}, prefs.floatWin, { export: st }); saveSoon(); },
-    reopen: () => openExport(), owns: (job) => !!(job && job.export),
+    reopen: () => openExport(), owns: (job) => !!job && job.id === ex.cur,  // the job it started last
   }) : null;
   window.studio.exportFloat = exFloat;
+  // floating panels' places (Jobs & queue …) and the queue switches, kept in the prefs like Export…'s
+  window.studio.saveFloat = (key, st) => { prefs.floatWin = Object.assign({}, prefs.floatWin, { [key]: st }); saveSoon(); };
+  window.studio.saveQueue = (lanes) => { prefs.queue = { export: { parallel: !!lanes.export.parallel, limit: lanes.export.limit }, upload: { parallel: !!lanes.upload.parallel, limit: lanes.upload.limit } }; saveSoon(); };
   $("dlgExport").addEventListener("close", () => { exStopPreview(); flushSave(); remember({ dialog: "" }); });
   document.querySelectorAll("input[name=exSource]").forEach((i) => i.addEventListener("change", () => { prefs.exportSource = i.value === "session" ? "auto" : i.value; saveSoon(); exAvailability(); exShow(); }));
   $("exRec").onchange = () => { $("exSrcPick").checked = true; prefs.exportSource = "pick"; saveSoon(); remember({ recording: $("exRec").value, exportSource: "pick" }); exAvailability(); exShow(); };
@@ -2070,8 +2083,8 @@
     catch (e) { exFailed(window.KhError ? KhError.fromException(e, "Export dialog (exGo)", body) : { message: String(e && e.message || e) }); }
   };
   async function exGo(keep) {
-    if (rec) { setStatus("Stop the recording first", true); return; }
     const recording = exRecording();
+    if (exRecBusy(recording)) { setStatus("This take is being recorded — stop it first (another take can be exported now)", true); return; }
     if (!recording) { setStatus("No recording yet — press R to record a take first", true); return; }
     exStopPreview();
     const name = $("exName").value.trim();
@@ -2128,12 +2141,16 @@
   }
   // Live progress of an export job (the shared job panel, also docked over the Studio) + Resume / Retry step / Start over
   function exWatch(r, body) {
-    ex.job = r; exAvailability();
+    ex.job = r; ex.cur = r.job; exAvailability();
     setStatus("Exporting " + r.outName + (r.publish ? " → then upload + schedule on YouTube" : "") + " …");
     clearTimeout(ex.poll);
+    // a newer export took the panel over: this one goes on in its own window / chip (job-windows.js), not here
+    const gen = ex.gen = (ex.gen || 0) + 1;
     const tick = async () => {
+      if (gen !== ex.gen) return;
       const url = "/live/run/" + encodeURIComponent(r.job);
       const s = await KhError.fetchJSON(url, undefined, { job: r.job });
+      if (gen !== ex.gen) return;
       if (s.ok === false && s.report && /did not answer/.test(s.report.message)) { ex.poll = setTimeout(tick, 1500); return; }  // a blip: poll again
       if (s.ok === false || !s.status || s.status === "missing") {  // the job is unknown to the Studio: say so, don't just go red
         const rep = s.report || KhError.make({ where: url, message: s.error || "", request: { job: r.job } });
@@ -3008,7 +3025,7 @@
     finishSession: (b) => (rec ? setStatus("Stop the recording first", true) : session ? runTool(b.dataset.tool, session.name + ".session.json") : setStatus("No session yet — record, press A to flag, R to continue", true)), testMic, recordings, finishLast: (b) => finishLast(b.dataset.tool), voiceLast: (b) => voiceLast(b.dataset.tool), voiceBest: () => { Object.assign(prefs, voiceBest(), { voice: prefs.voice }); save(); setStatus("Podcast voice reset to best: Auto on every stage, Podcast preset, -16 LUFS, -1 dBTP"); }, font: (b) => { prefs.fs = Math.max(20, Math.min(160, prefs.fs + +b.dataset.d)); save(); },
     fullscreen: () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}),
     open: (b) => window.open(b.dataset.href, "_blank"), download: (b) => { const a = document.createElement("a"); a.href = b.dataset.href; a.download = b.dataset.name || b.dataset.href.split("/").pop(); a.click(); },
-    phone, help, workflow, exportDlg: () => openExport(), openRecent, playlists: playlistsDlg, publishDlg: () => publishDlg(),
+    phone, help, workflow, exportDlg: () => openExport(), jobsQueue: () => window.KhJobs && window.KhJobs.openQueue(), openRecent, playlists: playlistsDlg, publishDlg: () => publishDlg(),
     youtubeDlg, welcomeDlg: () => welcomeDlg(false), analyticsDlg: () => analyticsDlg(false), exportsDlg: () => exportsDlg(), updateDlg,
   };
   window.studio.act = (name, el) => ACT[name](el);

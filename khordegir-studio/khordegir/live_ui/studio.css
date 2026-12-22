@@ -576,3 +576,25 @@ button.fl-chip.panel { padding: 8px 14px; cursor: pointer; }
 .fl-spin { display: inline-block; width: 11px; height: 11px; border: 2px solid #3a4558; border-top-color: var(--acc, #ffcc4d); border-radius: 50%; animation: fl-rot .9s linear infinite; vertical-align: -1px; }
 @keyframes fl-rot { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .fl-chip.flash { animation: none; outline: 3px solid #fff; } .fl-spin { animation: none; } }
+
+/* one window per job + Jobs & queue (job-windows.js) */
+dialog.jobwin { padding: 0; width: 540px; }
+dialog.jobwin.floating[open] { display: flex; flex-direction: column; }
+dialog.jobwin .jw-body { padding: 8px 18px 16px; overflow: auto; flex: 1 1 auto; min-height: 0; }
+dialog.jobwin .jw-sub { margin: 0 0 6px; color: #b9b5ad; font-size: 13px; }
+dialog.jobwin .jw-queue { margin: 4px 0; padding: 7px 10px; border: 1px dashed #5a5340; border-radius: 8px; color: var(--acc, #ffcc4d); font-weight: 600; }
+dialog.jobwin .jw-result { margin-top: 8px; user-select: text; word-break: break-all; }
+dialog.jobwin .jw-result a { color: var(--acc, #ffcc4d); }
+dialog.queue { width: 760px; }
+.q-switches { gap: 18px; }
+.q-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.q-table th, .q-table td { text-align: left; padding: 6px 6px; border-bottom: 1px solid #2c2c34; vertical-align: middle; }
+.q-table th { color: #9a968d; font-weight: 600; }
+.q-table .q-step { max-width: 220px; color: #d9d5cc; }
+.q-table .q-acts { white-space: nowrap; }
+.q-table .q-acts .btn { padding: 3px 8px; margin: 0 2px; font-size: 12px; }
+.q-table tr.q-queued td { color: #e7d39a; }
+.q-table tr.q-done td { color: #8fd6ac; }
+.q-table tr.q-failed td, .q-table tr.q-cancelled td { color: #ff9a9a; }
+.q-table tr.q-paused td { color: #c9cfdb; }
+.fl-chip.fl-queue { background: #161b26; }

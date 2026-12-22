@@ -51,7 +51,9 @@
     const cur = running || failed;
     const idx = cur ? steps.indexOf(cur) + 1 : steps.filter((s) => s.status === "done" || s.status === "kept").length;
     let line = "";
-    if (job.status === "done") line = "✓ Done";
+    const q = job.queue || {};
+    if (job.status === "running" && (job.waiting || q.queued)) line = q.position ? `Queued — #${q.position} for the ${(job.waiting || q).lane === "upload" ? "YouTube upload" : "export"} queue` : "Queued";
+    else if (job.status === "done") line = "✓ Done";
     else if (job.status === "failed") line = failed ? `✗ Stopped at step ${idx}/${steps.length}: ${failed.label}` : "✗ Failed — see the log";
     else if (cur) {
       line = `Step ${idx}/${steps.length} · ${cur.label}`;

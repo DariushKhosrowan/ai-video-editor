@@ -58,12 +58,14 @@
     const pub = !!ex.publish;
     const kind = pub ? "Export + upload" : ex.outName ? "Export" : "Job";
     const status = job.status === "done" ? "done" : job.status === "failed" ? "failed" : "running";
-    const step = status === "done" ? "Done" : status === "failed" ? (job.stopped ? "Stopped" : "Failed") + (failed ? ": " + failed.label : "")
+    const q = job.queue || {};
+    const queued = status === "running" && !!(job.waiting || q.queued);
+    const step = queued ? (q.position ? `Queued #${q.position}` : "Queued") : status === "done" ? "Done" : status === "failed" ? (job.stopped ? "Stopped" : "Failed") + (failed ? ": " + failed.label : "")
       : run ? run.label : "Starting…";
     const pct = Math.floor(m.overall || 0);
     const eta = status === "running" && m.eta != null ? fmtTime(m.eta) : "";
-    const text = [kind + " " + name, step, status === "running" ? pct + "%" : "", eta ? "ETA " + eta : ""].filter(Boolean).join(" · ");
-    return { id: job.id, kind, name, step, pct, eta, status, text };
+    const text = [kind + " " + name, step, status === "running" && !queued ? pct + "%" : "", eta && !queued ? "ETA " + eta : ""].filter(Boolean).join(" · ");
+    return { id: job.id, kind, name, step, pct, eta: queued ? "" : eta, status, queued, text };
   }
 
   /** The taskbar: the running jobs' mean progress (0..1) and one line, or -1 when none runs. */
@@ -132,7 +134,10 @@
     return dock;
   }
 
-  function ownerOf(job) { return panels.find((p) => p.opts.owns && p.opts.owns(job)) || null; }
+  // the panels that show a job (the Export panel for the job it started last, the job's own window); the open one first
+  function ownersOf(job) { return panels.filter((p) => p.opts.owns && p.opts.owns(job)).sort((a, b) => (b.dialog.open ? 1 : 0) - (a.dialog.open ? 1 : 0)); }
+  function ownerOf(job) { return ownersOf(job)[0] || null; }
+  const shown = (job) => ownersOf(job).some((p) => p.expanded());
   const important = (job) => !!(job && (job.export || (job.spec && job.spec.steps)));
 
   function renderDock() {
@@ -144,10 +149,15 @@
         html.push(`<button type="button" class="fl-chip panel" data-panel="${esc(p.key)}" title="Show ${esc(p.opts.label)} again">▣ ${esc(p.opts.label)}</button>`);
       }
     });
+    const live = [...jobs.values()].filter((x) => !x.dismissed);
+    const qp = panels.find((p) => p.key === "queue");
+    if (root.KhJobs && live.length && !(qp && qp.dialog.open)) {
+      const n = live.filter((x) => x.chip.status === "running").length, nq = live.filter((x) => x.chip.queued).length;
+      html.push(`<button type="button" class="fl-chip panel fl-queue" data-queue="1" title="Every export / upload, its queue place — reorder, start now, pause, cancel, resume">☰ Jobs &amp; queue${n ? ` · ${n} running` : ""}${nq ? ` (${nq} queued)` : ""}</button>`);
+    }
     jobs.forEach((x) => {
       if (x.dismissed) return;
-      const own = ownerOf(x.job);
-      if (own && own.expanded()) return;  // its panel shows it
+      if (shown(x.job)) return;  // its panel shows it
       const c = x.chip;
       html.push(`<span class="fl-chip job ${esc(c.status)}${x.flash ? " flash" : ""}" data-job="${esc(c.id)}">` +
         `<button type="button" class="fl-open" title="${esc(c.text)} — click to show" aria-label="${esc(c.text)}">` +
@@ -159,6 +169,7 @@
     });
     dock.innerHTML = html.join("");
     dock.hidden = !html.length;
+    dock.querySelectorAll("[data-queue]").forEach((b) => { b.onclick = () => root.KhJobs && root.KhJobs.openQueue(); });
     dock.querySelectorAll("[data-panel]").forEach((b) => { b.onclick = () => { const p = panels.find((q) => q.key === b.dataset.panel); if (p) p.restore(); }; });
     dock.querySelectorAll("[data-job]").forEach((el) => {
       const x = jobs.get(el.dataset.job);
@@ -166,6 +177,7 @@
         if (x) x.flash = false;
         const own = x && ownerOf(x.job);
         if (own) own.restore(x.job);
+        else if (root.KhJobs) root.KhJobs.open(x.job.id);
         else { const d = document.getElementById("jobDock"); if (d) { d.hidden = false; d.classList.remove("collapsed"); } }
         if (x && x.chip.status !== "running") x.dismissed = true;
         renderDock();
@@ -193,8 +205,7 @@
     if (prev && prev.chip.status !== "running" && chip.status === "running") x.dismissed = false;  // resumed
     x.job = job; x.m = m; x.chip = chip;
     if (ended) {
-      const own = ownerOf(job);
-      if (!own || !own.expanded()) { x.flash = true; x.dismissed = false; }
+      if (!shown(job)) { x.flash = true; x.dismissed = false; }
     }
     jobs.set(job.id, x);
     renderDock();
@@ -203,8 +214,7 @@
   /** Should a job's end raise a system notification? Yes when its panel is minimised / closed (or the page hidden). */
   function wantsNotice(job) {
     if (typeof document !== "undefined" && document.hidden) return true;
-    const own = ownerOf(job);
-    return !own || !own.expanded();
+    return !shown(job);
   }
 
   function running() { return [...jobs.values()].filter((x) => x.chip.status === "running").map((x) => x.chip); }
@@ -245,7 +255,7 @@
         if (dlg.contains(document.activeElement)) document.activeElement.blur();  // keys go back to the Studio
         dlg.classList.add("minimized");
         st.min = true; persist();
-        jobs.forEach((x) => { if (ownerOf(x.job) === p) x.dismissed = false; });
+        jobs.forEach((x) => { if (ownersOf(x.job).includes(p)) x.dismissed = false; });
         renderDock();
         if (opts.onMinimize) opts.onMinimize();
       },
