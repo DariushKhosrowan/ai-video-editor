@@ -9,7 +9,8 @@
  *                    the two switches: Upload simultaneously · Exports in parallel (default: one at a time, queued —
  *                    recording stays smooth and one YouTube upload uses the quota at a time).
  * Data: GET /live/queue, POST /live/queue {action: move|now|pause|cancel|resume|dismiss|parallel, id, to, lane, on},
- * GET /live/run/<id> (the job + .queue: its place). Pure helpers (rowModel, queueLine) are exported for node tests.
+ * GET /live/run/<id> (the job + .queue: its place). A window whose job ends well closes by itself after a short countdown
+ * (job-autoclose.js; hover / click / Keep open keeps it). Pure helpers (rowModel, queueLine) are exported for node tests.
  */
 (function (root) {
   "use strict";
@@ -84,6 +85,7 @@
   }
 
   function render(w, job) {
+    const before = w.job && w.job.status;
     w.job = job;
     const q = job.queue || {};
     const ex = job.export || {};
@@ -127,6 +129,19 @@
       const m = (job.output || "").match(/✓ (https:\/\/youtu\.be\/[\w-]+)/);
       res.innerHTML = (ex.out ? `✓ <span class="hint">${esc(ex.out)}</span>` : "✓ Done") + (m ? ` · ▶ <a href="${esc(m[1])}" target="_blank" rel="noopener">${esc(m[1])}</a>` : "");
     } else res.innerHTML = "";
+    // it just ended well while you had it open: "Done ✓ — closing in 3s", then it closes (job-autoclose.js);
+    // the file / link stays one click away in a toast + the job's chip
+    if (before === "running" && root.KhAutoClose && root.KhAutoClose.isSuccess(job)) armAutoClose(w, job);
+  }
+
+  function armAutoClose(w, job) {
+    const ex = job.export || {};
+    const m = (job.output || "").match(/✓ (https:\/\/youtu\.be\/[\w-]+)/);
+    const name = ex.outName || job.title || "Job";
+    const actions = [{ label: "Show", run: () => open(w.id) }];
+    if (m) actions.push({ label: "▶ YouTube", href: m[1] });
+    if (ex.outName && root.studio && root.studio.act) actions.push({ label: "Exports…", run: () => root.studio.act("exportsDlg") });
+    root.KhAutoClose.arm(w.dlg, { toast: { text: "✓ " + (ex.publish ? "Exported + uploaded " : ex.outName ? "Exported " : "Done: ") + name, actions } });
   }
 
   async function fetchJob(id) {

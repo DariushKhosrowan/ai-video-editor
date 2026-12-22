@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Khordegir studio</title>
 <script src="/live_ui/live-sync.js?v=20261223a"></script>
-<link rel="stylesheet" href="/live_ui/studio.css?v=20261223a">
+<link rel="stylesheet" href="/live_ui/studio.css?v=20261223b">
 </head>
 <body class="layout-side">
 <!-- ============================== menu bar ============================== -->
@@ -261,6 +261,7 @@
     <label class="check"><input type="checkbox" id="pKeepLive"> Keep mic, camera &amp; screen share live between takes (next take and retakes start instantly, no share picker)</label>
     <label class="check"><input type="checkbox" id="pLevelWarn"> Warn while recording when the mic clips or goes silent</label>
     <label class="check"><input type="checkbox" id="pSfx"> Play stage sound effects in the studio (they can bleed into your mic)</label>
+    <label class="check" data-feature="prefs.job_autoclose" title="A job window (and Export…) shows “Done ✓ — closing in 3s” and closes; move the mouse over it or press Keep open to keep it. Failed or stopped jobs always stay open."><input type="checkbox" id="pJobAutoClose"> Close job windows when done (after a short countdown; failed jobs stay open)</label>
     <p class="hint" id="folderHint"></p>
   </section>
   <section data-pane="retakes" hidden>
@@ -644,9 +645,10 @@
 <script src="/live_ui/error-report.js?v=20261222a"></script>
 <script src="/live_ui/float-window.js?v=20261222g"></script>
 <script src="/live_ui/job-panel.js?v=20261223a"></script>
-<script src="/live_ui/job-windows.js?v=20261222g"></script>
+<script src="/live_ui/job-autoclose.js?v=20261223a"></script>
+<script src="/live_ui/job-windows.js?v=20261223a"></script>
 <script src="/live_ui/update_view.js?v=20261222a"></script>
-<script src="/live_ui/studio.js?v=20261223a"></script>
+<script src="/live_ui/studio.js?v=20261223b"></script>
 <script src="/live_ui/timeline.js?v=20261216a"></script>
 <script src="/live_ui/dictionary.js?v=20261219c"></script>
 <script src="/live_ui/setup-status.js?v=20261219a"></script>
