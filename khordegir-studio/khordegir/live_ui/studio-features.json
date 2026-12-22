@@ -295,6 +295,12 @@
    "selector": "#mVoice,[data-feature='export.voice_last'],[data-feature='export.voice_preview'],[data-feature='export.voice'],#pVoice,#pVoicePreset,#pVoiceControls,#pVoiceTp,#pVoiceBest,#pVoiceLufs,[data-feature='export.voice_best'],#pVoiceStatus,#pVoicePreview"
   },
   {
+   "id": "voice_normalize",
+   "before": "(new) — every voice option changed the sound (EQ, denoise, compression)",
+   "after": "Preset → *Normalize only (loudness, sound unchanged)* in Preferences → Voice and Export → Podcast voice: one measured gain to the target loudness (default -16 LUFS) + a true-peak limiter only when a peak would pass the ceiling (≤ -1.5 dBTP); **Hear it first** — 25 s of the take (from the part with the most speech, or a chosen second) rendered in a second or two, Original / Normalized toggle on one playhead, level-matched option, before/after LUFS + true peak (POST /live/voice/normalize-preview, cached) · `khordegir finish --voice normalize [--voice-lufs -16]`, `khordegir enhance-voice <file> --preset normalize [--preview]`",
+   "selector": "#pVoiceNormHint,#pVoiceNorm,#exVoiceNorm"
+  },
+  {
    "id": "layouts",
    "before": "(fixed)",
    "after": "View → 4 layouts; F = stage only",

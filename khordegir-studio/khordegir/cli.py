@@ -247,7 +247,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_fin.add_argument("--logo-size", type=float, default=12.0, help="Logo width in %% of the video width (default 12)")
     p_fin.add_argument("--logo-margin", type=float, default=2.5, help="Gap to the edges in %% of the video width (default 2.5)")
     p_fin.add_argument("--logo-position", default="br", choices=("br", "bl", "tr", "tl"), help="Logo corner: br (bottom-right, default), bl, tr, tl")
-    p_fin.add_argument("--voice", default=None, choices=("podcast", "light", "max", "off"), help="Podcast voice: enhance the recorded voice before the video is finished (podcast = smart, recommended)")
+    p_fin.add_argument("--voice", default=None, choices=("podcast", "light", "max", "normalize", "off"), help="Podcast voice: enhance the recorded voice before the video is finished (podcast = smart, recommended; normalize = loudness only, the sound itself unchanged: one gain to --voice-lufs + a true-peak safety limiter ≤ -1.5 dBTP)")
     p_fin.add_argument("--voice-strength", default="auto", help="AI clean-up blended with the original: auto (from the analysis) or 0-1")
     p_fin.add_argument("--voice-lufs", type=float, default=-16.0, help="Target loudness in LUFS (default -16; YouTube plays -14 at full level)")
     p_fin.add_argument("--voice-backend", default="auto", choices=("auto", "isolator", "mossformer2", "dsp"), help="ML backend (auto = best installed; dsp = no AI)")
@@ -294,7 +294,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_ev = sub.add_parser("enhance-voice", help="Podcast voice: smart AI + DSP enhancement of an already-recorded take or video (video copied, not re-encoded)")
     p_ev.add_argument("input", nargs="?", help="A take or video (.webm/.mp4/.mov/.mkv) or audio file (.wav/.m4a/.mp3/.flac …)")
     p_ev.add_argument("-o", "--out", default=None, help="Output file (default: <name>-voice.<ext> next to the input; .wav/.m4a/.mp3/.flac for audio only)")
-    p_ev.add_argument("--preset", default="podcast", choices=("podcast", "light", "max"), help="podcast = smart, recommended · light = gentle clean · max = studio max (+ super-resolution when installed)")
+    p_ev.add_argument("--preset", default="podcast", choices=("podcast", "light", "max", "normalize"), help="podcast = smart, recommended · light = gentle clean · max = studio max (+ super-resolution when installed) · normalize = loudness only (one gain + true-peak safety ≤ -1.5 dBTP, no EQ/denoise/compression)")
     p_ev.add_argument("--strength", default="auto", help="AI clean-up blended with the original: auto (from the analysis) or 0-1 (lower = more natural, more room tone)")
     p_ev.add_argument("--target-lufs", type=float, default=-16.0, help="Integrated loudness target (default -16 LUFS podcast/YouTube; -14 for YouTube's reference level)")
     p_ev.add_argument("--backend", default="auto", choices=("auto", "isolator", "mossformer2", "dsp"), help="ML backend (auto = best installed; dsp = no AI, ffmpeg chain + WPE dereverb when installed)")
@@ -410,6 +410,16 @@ def _enhance_voice(args: argparse.Namespace, argv: Optional[List[str]] = None) -
     if not args.input:
         print("enhance-voice: give a take/video/audio file (or --check)")
         return 2
+    if args.analyze and args.preset == ve.NORMALIZE:
+        m = ve.measure_loudness(args.input)
+        np_ = ve.normalize_plan(m, args.target_lufs, args.true_peak)
+        print(f"Loudness of {Path(args.input).name}: {m['lufs']:g} LUFS · true peak {m['true_peak']:g} dBTP · range {m['lra']:g} LU")
+        print("Plan:")
+        for line in ve.describe_normalize(np_):
+            print("  " + line)
+        if args.json:
+            print(json.dumps({"analysis": m, "plan": np_}, ensure_ascii=False))
+        return 0
     if args.analyze:
         a = ve.analyze(args.input)
         print(f"Voice analysis of {Path(args.input).name} ({a['duration']:g} s):")
@@ -883,7 +893,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"✓ {res['out']}" + (f"  (beats {res['beats']})" if res.get("beats") else ""))
         if voice and res.get("voice"):
             v = res["voice"]
-            print(f"  voice: {v['plan']['label']} · {(v.get('ml') or {}).get('license') or 'ffmpeg DSP'} · {v['after']['lufs']:.1f} LUFS · true peak {v['after']['true_peak']:.1f} dBTP")
+            print(f"  voice: {v['plan']['label']} · {(v.get('ml') or {}).get('license') or ('gain only' if v['plan'].get('preset') == 'normalize' else 'ffmpeg DSP')} · {v['after']['lufs']:.1f} LUFS · true peak {v['after']['true_peak']:.1f} dBTP")
         if res.get("voice_file"):
             vr = res["voice_file"]
             print(f"  voice file: {Path(vr['source']).name}" + (f" · aligned {vr['offset'] * 1000:+.0f} ms" if vr.get("aligned") else "")

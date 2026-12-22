@@ -39,6 +39,7 @@ MUSIC_DIR = Path(__file__).resolve().parent / "assets" / "music"
 LIBRARY_FILE = MUSIC_DIR / "library.json"
 AUDIO_EXTS = (".mp3", ".wav", ".m4a", ".aac", ".ogg", ".oga", ".opus", ".flac")
 DEFAULT_TRACK = "dark-secret"
+SPEECH_REF = -16.0          # LUFS the level / ducking are tuned for (spec "voice_lufs" moves both with the voice)
 DEFAULT_LEVEL = -14.0       # dB relative to -16 LUFS (speech reference)
 LEVEL_RANGE = (-36.0, -4.0)
 DEFAULT_DUCK = 9.0          # how far the bed dips under speech, dB (0 = no ducking)
@@ -247,13 +248,17 @@ def filter_graph(n_music: int, dur: float, spec: Dict[str, Any], durations: List
         bed += f",afade=t=out:st={max(0.0, dur - fo):.3f}:d={fo:.2f}"
     # fixed 1024-sample frames into the sidechain: the ducking no longer depends on how ffmpeg happened to chunk the
     # two inputs, so the same take always mixes to bit-identical audio (a resumed Finish == an uninterrupted one)
-    bed += f",volume={spec['level']:.1f}dB,asetnsamples=n=1024:p=0[bed]"
+    # a voice normalised to another loudness than -16 LUFS (spec "voice_lufs"): the bed and the ducking threshold move
+    # with it, so the music sits the same number of dB under the voice and still dips while you speak
+    shift = round(float(spec.get("voice_lufs", SPEECH_REF)) - SPEECH_REF, 2)
+    bed += f",volume={spec['level'] + shift:.1f}dB,asetnsamples=n=1024:p=0[bed]"
     parts.append(bed)
     parts.append("[0:a:0]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,asetnsamples=n=1024:p=0,asplit=2[voice][key]")
     if spec["duck"] > 0:
         # ratio sized so ~speech level (-16 LUFS, threshold ~-34 dBFS) pulls the bed down by about `duck` dB
         ratio = max(1.5, min(20.0, 18.0 / max(1.0, 18.0 - spec["duck"])))
-        parts.append(f"[bed][key]sidechaincompress=threshold=0.02:ratio={ratio:.2f}:attack=25:release=450:knee=4:makeup=1[duckd]")
+        thr = min(1.0, max(0.001, 0.02 * 10 ** (shift / 20))) if shift else 0.02
+        parts.append(f"[bed][key]sidechaincompress=threshold={thr:.6g}:ratio={ratio:.2f}:attack=25:release=450:knee=4:makeup=1[duckd]")
         music = "[duckd]"
     else:
         parts.append("[key]anullsink")
