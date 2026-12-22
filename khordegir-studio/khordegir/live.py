@@ -1312,7 +1312,8 @@ class Recorder:
         out = cache_dir / f"{f.stem}.{key}{f.suffix.lower()}"
         if not out.is_file():
             tmp = cache_dir / f"tmp-{uuid.uuid4().hex[:8]}-{out.name}"
-            args = ["-movflags", "+faststart"] if f.suffix.lower() in (".mp4", ".m4a") else []
+            # -strict experimental: the desktop recorder stores the voice as FLAC in MP4, which ffmpeg < 6 calls experimental
+            args = ["-strict", "experimental", "-movflags", "+faststart"] if f.suffix.lower() in (".mp4", ".m4a") else []
             try:
                 subprocess.run([_ffmpeg(), "-v", "error", "-y", "-i", str(f), "-c", "copy", *args, str(tmp)], check=True, capture_output=True)
                 tmp.replace(out)
@@ -2068,6 +2069,29 @@ class LiveApp:
             except OSError:
                 pass
 
+    # ---- sound check (Studio → Record → Sound check)
+    def sound_check(self, data: bytes, silence: float = 5.0, channel: str = "auto") -> Dict[str, Any]:
+        """Analyse a sound check the Studio recorded (WAV: ``silence`` s of room tone, then speech), save its room tone
+        next to the takes (``room-tone.wav`` + a stamped copy, the denoiser's noise profile) and the report."""
+        from . import soundcheck
+        if not data or len(data) > 64 << 20:
+            raise ValueError("the sound check is empty or larger than 64 MB")
+        d = self.recorder.folder / ".soundcheck"
+        d.mkdir(parents=True, exist_ok=True)
+        wav = d / "soundcheck.wav"
+        wav.write_bytes(data)
+        rep = soundcheck.analyze(wav, max(1.0, min(15.0, float(silence))), channel if channel in soundcheck.CHANNELS else "auto", d / "room-tone.wav")
+        rep = soundcheck.save_room_tone(self.recorder.folder, rep)
+        (d / "last.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf-8")
+        return rep
+
+    def last_sound_check(self) -> Dict[str, Any]:
+        f = self.recorder.folder / ".soundcheck" / "last.json"
+        try:
+            return json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {}
+
     # ---- background music (Preferences → Music)
     def music_list(self) -> List[Dict[str, Any]]:
         out = []
@@ -2294,6 +2318,8 @@ class LiveApp:
                         return self._json({"ok": False, "error": str(e)}, 404)
                 if p == "/live/voice/status":
                     return self._json(app.voice_status())
+                if p == "/live/soundcheck":
+                    return self._json(app.last_sound_check())
                 if p == "/live/logo":
                     qs = dict(x.split("=", 1) for x in url.query.split("&") if "=" in x)
                     return self._file(app.logo_file(unquote(qs["file"]) if "file" in qs else None))
@@ -2594,6 +2620,12 @@ class LiveApp:
                     try:
                         return self._json({"ok": True, **app.save_music(unquote(qs.get("name", "")), self.rfile.read(n) if n else b"")})
                     except (ValueError, OSError) as e:
+                        return self._json({"ok": False, "error": str(e)}, 400)
+                if url.path == "/live/soundcheck":
+                    try:
+                        rep = app.sound_check(self.rfile.read(n) if n else b"", float(qs.get("silence", 5) or 5), unquote(qs.get("channel", "auto")))
+                        return self._json({"ok": True, **rep})
+                    except (ValueError, RuntimeError, OSError) as e:
                         return self._json({"ok": False, "error": str(e)}, 400)
                 if url.path == "/live/rec/append":
                     try:

@@ -427,6 +427,7 @@ def finish(recording: str, *, out: Optional[str] = None, rerender_slides: bool =
             log("voice file given: the built-in Podcast voice clean-up is skipped")
         voice = None
     has_pic = session_has_video(rec) if is_session(rec) else has_video(rec)
+    voice = with_room_tone(rec, voice)
     job = finish_job(rec, out=out, rerender_slides=rerender_slides, pdir=pdir, crf=crf, watermark=watermark, voice=voice,
                      log=log, music=music, vf=vf, vf_lufs=voice_file_lufs, auto_crisp=auto_crisp,
                      check_picture=check_picture, has_pic=has_pic, progress=progress, argv=argv)
@@ -441,6 +442,16 @@ def finish(recording: str, *, out: Optional[str] = None, rerender_slides: bool =
     except Exception:  # noqa: BLE001 — the registry never blocks a finished export
         pass
     return res
+
+
+def with_room_tone(rec: Path, voice: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    """The voice spec with the sound check's room tone next to the take (its noise profile), when there is one."""
+    if voice and voice.get("room_tone") is None:
+        from .voice_enhance import find_room_tone
+        rt = find_room_tone(rec)
+        if rt:
+            return dict(voice, room_tone=str(rt))
+    return voice
 
 
 def finish_job_id(rec: Path, out: Optional[str], rerender_slides: bool) -> str:

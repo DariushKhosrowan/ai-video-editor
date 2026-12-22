@@ -255,8 +255,32 @@
   {
    "id": "level_warn",
    "before": "(new)",
-   "after": "Preferences → Recording → warn when the mic clips (red meter ring) or is silent for 8 s",
+   "after": "Preferences → Recording → warn while recording when the mic clips (red meter ring + red peak-hold tick for 2 s), is silent for 8 s, or stays too quiet (peaks under -24 dBFS for 15 s)",
    "selector": "#pLevelWarn,#meter"
+  },
+  {
+   "id": "sound_check",
+   "before": "(new)",
+   "after": "Record → Sound check… / Preferences → Recording → Sound check…: 5 s of silence (room tone) + 10 s of talking → noise floor, peak / headroom, clipping, hum, room echo, loudness, one-sided stereo input — with plain advice (raise / lower gain, mic one hand below the chin, noisy room, ground loop); saves room-tone.wav for the denoiser · POST /live/soundcheck · CLI khordegir sound-check",
+   "selector": "[data-feature='record.sound_check'],#dlgSound,#scStart,#scResult,#pSoundCheck"
+  },
+  {
+   "id": "mic_channel",
+   "before": "(new) — a stereo interface was always mixed to mono",
+   "after": "Preferences → Recording → Mic channel: Auto / Left only / Right only (browser and desktop recorder; the sound check suggests it when the mic is on one side)",
+   "selector": "#pMicChannel"
+  },
+  {
+   "id": "monitor",
+   "before": "(new)",
+   "after": "Record → Headphone monitoring / Preferences → Recording (off by default, headphones only, shows the output delay)",
+   "selector": "[data-feature='record.monitor'],#mMonitor,#pMonitor"
+  },
+  {
+   "id": "podcast_ready",
+   "before": "(new)",
+   "after": "Export → Podcast-ready setup (one click) / Preferences → Voice → 🎙 Podcast-ready setup / Sound check → 🎙 Podcast-ready setup: Podcast voice on, Podcast preset, every stage Auto, -16 LUFS, -1 dBTP, raw mic, level warnings on, music ducking on when music is on",
+   "selector": "[data-feature='export.podcast_ready'],#pPodcastReady,#scPodcast"
   },
   {
    "id": "sources",
@@ -273,8 +297,8 @@
   {
    "id": "mic",
    "before": "(OBS)",
-   "after": "mic level meter; Record → Test microphone; Preferences → Recording (devices, countdown, folder)",
-   "selector": "#meter,[data-feature='record.test_mic'],[data-feature='record.devices']"
+   "after": "mic meter (peak bar coloured by zone with the green -12…-6 dBFS podcast target band, RMS bar, peak hold, clip hold); Record → Test microphone; Preferences → Recording (devices, mic channel, countdown, folder)",
+   "selector": "#meter,#meterFill,#meterRms,#meterHold,[data-feature='record.test_mic'],[data-feature='record.devices']"
   },
   {
    "id": "finish",

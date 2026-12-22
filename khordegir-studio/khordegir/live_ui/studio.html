@@ -66,6 +66,8 @@
       <hr>
       <label class="check" data-feature="record.webcam"><input type="checkbox" id="mWebcam"> Webcam picture-in-picture</label>
       <button data-feature="record.test_mic" data-act="testMic">Test microphone (level meter)</button>
+      <button data-feature="record.sound_check" data-act="soundCheck">Sound check — room tone + level, noise, hum, echo advice…</button>
+      <label class="check" data-feature="record.monitor"><input type="checkbox" id="mMonitor"> Headphone monitoring (hear your mic — headphones only)</label>
       <button data-feature="record.devices" data-act="prefs" data-tab="recording">Devices, countdown & folder…</button>
       <button data-feature="record.flag_prefs" data-act="prefs" data-tab="retakes">Flags & retakes options…</button>
       <button data-feature="record.music" data-act="prefs" data-tab="music">Background music for this video…</button>
@@ -91,7 +93,8 @@
       <button data-feature="export.logo" data-act="prefs" data-tab="logo">Logo watermark options (opacity, size, corner, file)…</button>
       <button data-feature="export.voice" data-act="prefs" data-tab="voice">Podcast voice options (preset, every stage, loudness)…</button>
       <button data-feature="export.voice_best" data-act="voiceBest">Podcast voice: reset to best (Auto, -16 LUFS)</button>
-      <button data-feature="export.music" data-act="prefs" data-tab="music">Music options (track or playlist, level, ducking, your own files)…</button>
+      <button data-feature="export.podcast_ready" data-act="podcastReady">Podcast-ready setup (one click: Podcast voice on, Auto, -16 LUFS, -1 dBTP, raw mic, level warnings)</button>
+            <button data-feature="export.music" data-act="prefs" data-tab="music">Music options (track or playlist, level, ducking, your own files)…</button>
       <hr><div class="mlabel">Extras</div>
       <button data-feature="export.stills" data-act="tool" data-tool="stills">Contact sheet + slides PDF (stills)</button>
       <button data-feature="export.shorts" data-act="tool" data-tool="shorts" title="9:16 clips of the beat ranges in metadata.json → out/shorts/short-N.mp4">Shorts (9:16) from metadata.json</button>
@@ -190,7 +193,7 @@
   <div id="recRecover" class="rec-recover" data-feature="record.recover" role="alert" hidden></div>
   <button id="bReadAloud" class="ctl read" data-feature="controls.read_aloud" title="Read aloud (S): the computer reads each slide's script while the slides play, like a real presentation — learn the pronunciation, then record. Shift+S repeats this slide.">🔊 Read</button>
   <button id="bNext" class="ctl next" data-feature="controls.next" title="Next (→ / Space / PageDown)">Next ▶</button>
-  <div id="meter" title="microphone level" data-feature="controls.meter"><div id="meterFill"></div></div>
+  <div id="meter" title="microphone level — aim for peaks in the green band (-12 to -6 dBFS)" data-feature="controls.meter"><div id="meterRms"></div><div id="meterFill"></div><div id="meterHold"></div></div>
   <span id="status" class="status"></span>
 </footer>
 
@@ -241,7 +244,10 @@
   <section data-pane="recording" hidden>
     <label>Capture source <select id="pSource"><option value="tab">This tab — the stage, cropped (Chrome / Edge)</option><option value="window">Pick a window or screen</option><option value="voice">Voice + beat timings only (render slides later)</option></select></label>
     <label>Microphone <select id="pMic"></select></label>
-    <label class="check"><input type="checkbox" id="pClean"> Browser noise suppression / echo cancel (off = natural voice)</label>
+    <label>Mic channel <select id="pMicChannel"><option value="auto">Auto — the mic as the system gives it (mono mix of a stereo input)</option><option value="left">Left only — mic on input 1 / left of a stereo interface</option><option value="right">Right only — mic on input 2 / right</option></select></label>
+    <label class="check"><input type="checkbox" id="pClean"> Browser noise suppression / echo cancel / auto-gain (keep off: the raw voice is cleaned far better by Podcast voice)</label>
+    <label class="check"><input type="checkbox" id="pMonitor"> Headphone monitoring — hear your mic while testing / recording (headphones only; off by default)</label>
+    <p><button type="button" class="btn" id="pSoundCheck">Sound check…</button> <span class="hint">5 s of silence (room tone) + 10 s of talking → level, clipping, noise, hum, echo — with plain advice</span></p>
     <label class="check"><input type="checkbox" id="pCam"> Webcam picture-in-picture</label>
     <label>Camera <select id="pCamDev"></select></label>
     <label>PiP corner <select id="pCamPos"><option value="br">bottom right</option><option value="bl">bottom left</option><option value="tr">top right</option><option value="tl">top left</option></select></label>
@@ -301,7 +307,8 @@
     <label>True-peak ceiling <span class="range"><input type="range" id="pVoiceTp" min="-3" max="-0.5" step="0.5"> <output id="pVoiceTpVal"></output></span></label>
     <fieldset class="voice-ctl"><legend>Every stage <span class="hint">— <b>Auto</b> analyses each take and sets the stage itself (recommended); untick Auto or move a tone slider off 0 to adjust</span></legend>
       <div id="pVoiceControls"></div></fieldset>
-    <p><button type="button" class="btn" id="pVoiceBest" title="Everything back to Auto: Podcast preset, -16 LUFS, -1 dBTP">↺ Reset to best (Auto)</button></p>
+    <p><button type="button" class="btn" id="pVoiceBest" title="Everything back to Auto: Podcast preset, -16 LUFS, -1 dBTP">↺ Reset to best (Auto)</button>
+      <button type="button" class="btn" id="pPodcastReady" title="Podcast voice on, Podcast preset, every stage Auto, -16 LUFS, -1 dBTP, raw mic (no browser processing), level warnings on, music ducking on">🎙 Podcast-ready setup</button></p>
     <p class="hint" id="pVoiceStatus">Checking the AI voice models…</p>
     <p><button type="button" class="btn" id="pVoicePreview">A/B preview of the last take (15 s)</button> <button type="button" class="btn" id="pVoiceRun">Enhance voice of the last take now</button></p>
     <p class="hint"><b>Auto</b> analyses every take (noise floor, SNR, room echo, clipping, spectral tilt, sibilance, loudness range) and sets each stage from it, tuned for a clip-on lav like the BOYA mini. The preset is the starting point: <b>Podcast</b> (recommended), <b>Light clean</b> keeps more room tone, <b>Studio max</b> cleans hardest and adds AI super-resolution when installed. If the voice sounds processed, lower <i>AI clean-up mix</i> or <i>Noise reduction</i>; boomy → less <i>Warmth</i>; dull → more <i>Presence</i>/<i>Air</i>; harsh "s" → more <i>De-esser</i>. Every result is normalised to the target loudness with true peaks ≤ -1 dBTP. Install the AI models once with <code>bash khordegir-studio/install-voice.sh</code>; without them the ffmpeg denoiser is used.</p>
@@ -328,6 +335,14 @@
   <menu class="prefs-menu"><button id="prefsExport" type="button" data-feature="file.prefs_export" title="Download every setting as a .json file">Export settings…</button><label class="btn file-btn" data-feature="file.prefs_import" title="Load settings from an exported .json file">Import settings… <input type="file" id="prefsImport" accept="application/json,.json" hidden></label><span class="grow"></span><button value="cancel" type="submit" formnovalidate>Cancel</button><button id="prefsReset" type="button">Reset to defaults</button><button id="prefsSave" value="save" class="primary">Save</button></menu>
 </form></dialog>
 
+<dialog id="dlgSound" class="wide" data-feature="record.sound_check_dialog" aria-label="Sound check"><form method="dialog">
+  <h2>Sound check</h2>
+  <p class="hint" id="scIntro">Wear the mic exactly as you will record — a lav about <b>15 cm (one hand) below your chin</b>, centred, capsule up. Press <b>Start</b>, stay <b>silent for 5 s</b> (that records the room tone), then <b>talk normally for 10 s</b>, as loud as you will in the podcast. You get the noise floor, peak and headroom, clipping, hum, room echo and loudness — with what to change.</p>
+  <div class="sc-phase"><b id="scPhase">Ready</b> <span id="scClock" class="hint"></span></div>
+  <div class="sc-bar"><div id="scProgress"></div></div>
+  <div id="scResult"></div>
+  <menu><button type="button" class="primary" id="scStart">Start sound check</button><button type="button" id="scPodcast">🎙 Podcast-ready setup</button><button value="close">Close</button></menu>
+</form></dialog>
 <dialog id="dlgHelp" class="wide"><form method="dialog"><h2>Keyboard shortcuts</h2><div id="helpBody"></div><menu><button class="primary">Close</button></menu></form></dialog>
 <dialog id="dlgBeats" class="wide"><form method="dialog"><h2>Beats</h2><input type="search" id="beatSearch" placeholder="Search narration or template…"><ol id="beatList"></ol><menu><button class="primary">Close</button></menu></form></dialog>
 <dialog id="dlgOut" class="wide"><form method="dialog"><h2 id="outTitle">Output</h2><pre id="outBody"></pre><div id="outLinks"></div><menu><button class="primary">Close</button></menu></form></dialog>

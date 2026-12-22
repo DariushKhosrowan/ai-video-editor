@@ -23,6 +23,7 @@ The mix: every track is loudness-normalised (so ``level`` means the same for eac
 -16 LUFS speech reference (default -16 dB ⇒ the bed sits ~18-24 dB under the voice once ducking kicks in), faded in
 and out, and *ducked* by a side-chain compressor keyed on the voice: the music dips while you speak and comes back up in
 pauses. The voice itself is never changed and the picture is copied (no re-encode). Raw takes stay untouched.
+A 4× oversampled limiter keeps the mix's true peak at or below -1 dBTP, delay-compensated (A/V sync kept).
 A ``<video>.music-credits.txt`` with the CC BY attribution lines is written next to the output — paste it in the
 YouTube description.
 """
@@ -42,6 +43,7 @@ DEFAULT_TRACK = "dark-secret"
 SPEECH_REF = -16.0          # LUFS the level / ducking are tuned for (spec "voice_lufs" moves both with the voice)
 DEFAULT_LEVEL = -14.0       # dB relative to -16 LUFS (speech reference)
 LEVEL_RANGE = (-36.0, -4.0)
+TP_LIMIT = 10 ** (-1.5 / 20)  # limiter ceiling of the final mix (linear): true peak ≤ -1 dBTP after AAC
 DEFAULT_DUCK = 9.0          # how far the bed dips under speech, dB (0 = no ducking)
 DUCK_RANGE = (0.0, 18.0)
 DEFAULT_FADE_IN = 1.5
@@ -263,7 +265,10 @@ def filter_graph(n_music: int, dur: float, spec: Dict[str, Any], durations: List
     else:
         parts.append("[key]anullsink")
         music = "[bed]"
-    parts.append(f"[voice]{music}amix=inputs=2:duration=first:dropout_transition=0:normalize=0,alimiter=limit=0.966:level=disabled[aout]")
+    # true-peak safety for the podcast ceiling (-1 dBTP): limit 4× oversampled at -1.5 dBFS (room for the AAC encode's
+    # overshoot); latency=1 compensates the limiter's look-ahead — without it the whole mix landed 5 ms late (A/V sync)
+    parts.append(f"[voice]{music}amix=inputs=2:duration=first:dropout_transition=0:normalize=0,"
+                 f"aresample=192000,alimiter=limit={TP_LIMIT:.4f}:attack=3:release=60:level=disabled:latency=1,aresample=48000[aout]")
     return ";".join(parts)
 
 

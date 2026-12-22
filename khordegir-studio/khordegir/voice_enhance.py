@@ -532,6 +532,8 @@ def plan(a: Dict[str, Any], preset: str = DEFAULT_PRESET, strength: Any = None, 
     # what is left of the noise after the clean-up (at the pregain level): the expander and the leveller stay below it,
     # so pauses are pulled down rather than pumped up
     residual = a.get("noise_floor", -60.0) + p["pregain"] - (0.8 * p["afftdn_nr"] if not ml else min(30.0, -20 * math.log10(max(1e-3, 1 - s))))
+    if a.get("residual_floor") is not None and not ml:  # measured after the profile denoise (enhance) instead of estimated
+        residual = a["residual_floor"] + p["pregain"]
     p["gate_db"] = round(_clamp(residual + 8, -55, -30), 1)
     # pauses: when the noise left after the clean-up still sits above the preset's target, an expander pulls the
     # pauses down by the shortfall (≤ 10 dB, soft knee, 150 ms release → no chatter, words untouched)
@@ -605,7 +607,8 @@ def describe_plan(p: Dict[str, Any], backend: str = "") -> List[str]:
         out.append(f"AI voice isolation: {backend or 'ML'} · mix {round(p['strength'] * 100)}%" + (" (auto)" if p["strength_auto"] else " (manual)")
                    + (" + speech super-resolution" if p["restore"] else "") + (f" + residual denoise -{p['residual_nr']:g} dB" if p.get("residual_nr") else ""))
     else:
-        out.append(f"denoise (ffmpeg afftdn): -{p['afftdn_nr']:g} dB{m('denoise')}, noise floor {p['afftdn_nf']:g} dBFS")
+        out.append(f"denoise (ffmpeg afftdn): -{p['afftdn_nr']:g} dB{m('denoise')}, "
+                   + (f"noise profile from {p['noise_profile']}" if p.get("noise_profile") else f"noise floor {p['afftdn_nf']:g} dBFS"))
     eq = [f"high-pass {p['highpass']} Hz{m('highpass')}", f"de-mud {p['mud_cut']:g} dB @ 300 Hz"]
     if p.get("chest_cut"):
         eq.append(f"chest {p['chest_cut']:g} dB @ 800 Hz")
@@ -674,7 +677,7 @@ def dsp_filter(p: Dict[str, Any], loudnorm: Optional[Dict[str, Any]] = None) -> 
     if p.get("declip_hf_nr"):  # band split (Linkwitz-Riley, sums flat) → adaptive afftdn on > 8 kHz → sum
         f.append(f"acrossover=split=8000:order=4th[vlo][vhi];[vhi]{_afftdn('nr=%g:nf=-60:tn=1' % p['declip_hf_nr'])}[vh2];"
                  "[vlo][vh2]amix=inputs=2:normalize=0")
-    if p.get("afftdn_nr"):
+    if p.get("afftdn_nr") and not p.get("noise_profile"):  # with a noise profile the FFT denoise ran before (profile_denoise)
         f.append(_afftdn(f"nr={p['afftdn_nr']:g}:nf={p['afftdn_nf']:g}"))  # fixed floor from the analysis (tn=1 tracking smears speech into the estimate)
     if p.get("residual_nr"):
         f.append(_afftdn(f"nr={p['residual_nr']:g}:nf=-70"))
@@ -1091,13 +1094,124 @@ def best_window(levels: List[float], seconds: float) -> float:
     return round(at * FRAME / SR, 2)
 
 
+# ================================================================================================ room tone / noise profile
+# Without AI the FFT denoiser (afftdn) works far better from a *sampled* noise profile than from a flat noise-floor
+# guess: on a 17 s synthetic lav take (fan noise + 2.8 kHz whine, SNR ≈ 29 dB) the pauses drop to -54.9 dBFS instead of
+# -46.2 dBFS and the speech segmental SNR rises 23.8 → 26.9 dB at the same -26 dB setting (tests/test_podcast_voice.py).
+# The profile comes from the room tone recorded by Studio → Record → Sound check (``room-tone*.wav`` next to the takes),
+# else from the take's own longest pause. afftdn adapts the profile's level, so a gain change after the sound check is
+# harmless (±20 dB measured: same result).
+ROOM_TONE_GLOB = "room-tone*.wav"
+ROOM_TONE_WINDOW = (-3600.0, 12 * 3600.0)  # a sound check up to 12 h before the take (or 1 h after it) counts
+PROFILE_MIN_S, PROFILE_MAX_S = 0.4, 4.0
+
+
+def find_room_tone(src: str | Path) -> Optional[Path]:
+    """The room tone recorded for this take: the sidecar's ``room_tone`` (Studio writes the last sound check's file),
+    else the newest ``room-tone*.wav`` in the take's folder recorded within ROOM_TONE_WINDOW of the take."""
+    s = Path(src).resolve()
+    d = s.parent
+    side = s.with_name(s.stem + ".beats.json")
+    try:
+        name = json.loads(side.read_text(encoding="utf-8")).get("room_tone") if side.is_file() else None
+    except (OSError, ValueError):
+        name = None
+    if name and (d / Path(str(name)).name).is_file():
+        return d / Path(str(name)).name
+    try:
+        t = s.stat().st_mtime
+    except OSError:
+        return None
+    best: Optional[Tuple[float, Path]] = None
+    for f in d.glob(ROOM_TONE_GLOB):
+        age = t - f.stat().st_mtime  # > 0: the room tone is older than the take
+        if ROOM_TONE_WINDOW[0] <= age <= ROOM_TONE_WINDOW[1] and (best is None or abs(age) < best[0]):
+            best = (abs(age), f)
+    return best[1] if best else None
+
+
+def frame_levels(path: str | Path) -> List[float]:
+    """RMS level (dBFS) of every 20 ms frame of the first audio stream, mono at 48 kHz."""
+    with tempfile.TemporaryDirectory(prefix="kh-voice-lv-") as tmp:
+        _run([_ffmpeg(), "-hide_banner", "-nostats", "-i", str(Path(path).resolve()), "-filter_complex",
+              f"[0:a:0]aresample={SR},aformat=channel_layouts=mono,asetnsamples=n={FRAME}:p=0,astats=metadata=1:reset=1:measure_perchannel=none:measure_overall=RMS_level,"
+              "ametadata=mode=print:file=f.txt[out]", "-map", "[out]", "-f", "null", "-"], cwd=tmp)
+        return parse_frame_levels((Path(tmp) / "f.txt").read_text(encoding="utf-8", errors="replace"))
+
+
+def quiet_stretch(levels: List[float], min_s: float = PROFILE_MIN_S, max_s: float = PROFILE_MAX_S) -> Optional[Tuple[float, float]]:
+    """(start, duration) in seconds of the longest pause in a take: frames within 4 dB of its noise floor (5th
+    percentile) and ≥ 12 dB under the speech (95th), 60 ms kept clear of the words on both sides (pure: unit-tested).
+    None when no pause is long enough."""
+    live = [x for x in levels if x > -110]
+    if len(live) < 20:
+        return None
+    noise, speech = _pct(live, 5), _pct(live, 95)
+    top = min(noise + 4, speech - 12)
+    best, run, start = (0, 0), 0, 0
+    for i, x in enumerate(levels + [0.0]):
+        if -110 < x <= top:
+            if not run:
+                start = i
+            run += 1
+        else:
+            if run > best[1]:
+                best = (start, run)
+            run = 0
+    edge = 3  # 60 ms
+    n = best[1] - 2 * edge
+    if n * FRAME / SR < min_s:
+        return None
+    return round((best[0] + edge) * FRAME / SR, 3), round(min(n * FRAME / SR, max_s), 3)
+
+
+def profile_filter(n: int, nr: float, nf: float) -> str:
+    """[0] = noise profile (``n`` samples, 48 kHz mono), [1] = the voice: afftdn learns the profile while it plays,
+    then denoises the voice; the profile is cut off again sample-exactly (A/V sync kept)."""
+    secs = n / SR
+    stop = max(0.05, secs - 0.05)
+    return (f"[0][1]concat=n=2:v=0:a=1,asendcmd=c='0.0 afftdn sn start\\;{stop:.3f} afftdn sn stop',"
+            f"{_afftdn(f'nr={nr:g}:nf={nf:g}')},atrim=start_sample={n},asetpts=N/SR/TB")
+
+
+def noise_profile(src: Path, stage_in: Path, tmp: Path, room_tone: Any, a: Dict[str, Any]) -> Optional[Tuple[Path, int, str]]:
+    """Write the noise profile for ``stage_in`` (48 kHz mono float) → (wav, samples, where it came from) or None.
+    ``room_tone``: None = find it next to ``src``, False = only the take's own pause, a path = that file."""
+    prof = tmp / "profile.wav"
+    rt = None if room_tone is False else (Path(room_tone) if room_tone not in (None, True, "", "auto") else find_room_tone(src))
+    if rt is not None and Path(rt).is_file():
+        try:
+            lv = frame_levels(rt)
+            live = [x for x in lv if x > -110]
+            # a room tone that is louder than the take's pauses + 15 dB holds speech or a bump, not the room
+            if len(live) * FRAME / SR >= PROFILE_MIN_S + 0.2 and _pct(live, 90) <= a.get("noise_floor", -60.0) + 15:
+                _run([_ffmpeg(), "-y", "-i", str(rt), "-map", "0:a:0", "-af",
+                      f"aresample={SR},aformat=sample_fmts=flt:channel_layouts=mono,atrim=start=0.1:duration={PROFILE_MAX_S:g},asetpts=N/SR/TB",
+                      "-c:a", "pcm_f32le", str(prof)])
+                n = int(round(probe_streams(prof)["duration"] * SR))
+                if n >= PROFILE_MIN_S * SR:
+                    return prof, n, f"the room tone ({Path(rt).name})"
+        except (RuntimeError, OSError):
+            pass
+    q = quiet_stretch(frame_levels(stage_in))
+    if not q:
+        return None
+    t0, dur = q
+    n = int(round(dur * SR))
+    _run([_ffmpeg(), "-y", "-i", str(stage_in), "-af", f"atrim=start_sample={int(round(t0 * SR))}:end_sample={int(round(t0 * SR)) + n},asetpts=N/SR/TB",
+          "-c:a", "pcm_f32le", str(prof)])
+    return prof, n, f"the take's own pause at {t0:.1f} s ({dur:.1f} s)"
+
+
 def enhance(src: str | Path, out: Optional[str | Path] = None, *, preset: str = DEFAULT_PRESET, strength: Any = None,
             target_lufs: float = DEFAULT_LUFS, backend: str = "auto", device: str = "auto", start: float = 0.0,
             duration: Optional[float] = None, log: Optional[Log] = None, keep_temp: bool = False,
-            controls: Optional[Dict[str, Any]] = None, true_peak: Any = DEFAULT_TP) -> Dict[str, Any]:
+            controls: Optional[Dict[str, Any]] = None, true_peak: Any = DEFAULT_TP, room_tone: Any = None) -> Dict[str, Any]:
     """Enhance the voice of ``src`` (video or audio). Video is stream-copied; returns the report dict.
 
     ``controls``: per-stage settings (see CONTROLS; missing/"auto" = Auto from the analysis); ``true_peak``: ceiling.
+    ``room_tone``: noise profile for the FFT denoiser when no AI runs — None = the sound check's room tone next to the
+    take (``find_room_tone``) or else the take's own longest pause, a path = that file, False = no profile (v3 behaviour).
 
     ``backend``: auto | isolator | mossformer2 | dsp (no AI; WPE dereverb / breaths still run when installed). ``start``/``duration`` cut a piece
     (the A/B preview). ``preset`` "normalize": Normalize only (``normalize_only``: gain + true-peak safety, nothing else)."""
@@ -1165,6 +1279,23 @@ def enhance(src: str | Path, out: Optional[str | Path] = None, *, preset: str = 
                 ml_res = {}
         if not use_ml:
             say("[3/5] " + ("DSP only (ffmpeg afftdn)" + (f": {reason}" if reason else "")))
+            if p.get("afftdn_nr") and room_tone is not False:
+                try:
+                    prof = noise_profile(s, stage_in, tmp, room_tone, a)
+                except RuntimeError:
+                    prof = None
+                if prof:
+                    dn = tmp / "denoised.wav"
+                    _run([_ffmpeg(), "-y", "-i", str(prof[0]), "-i", str(stage_in), "-filter_complex",
+                          profile_filter(prof[1], p["afftdn_nr"], p["afftdn_nf"]), "-c:a", "pcm_f32le", str(dn)])
+                    stage_in = dn
+                    # what the profile denoise really left in the pauses → the expander / leveller thresholds follow it
+                    lv = [x for x in frame_levels(dn) if x > -110]
+                    if lv:
+                        p = plan(dict(a, residual_floor=_pct(lv, 10)), preset, strength, target_lufs, ml=False, controls=controls,
+                                 true_peak=true_peak, tools=tools)
+                        p["residual_measured"] = round(_pct(lv, 10), 1)
+                    p["noise_profile"] = prof[2]
         for line in describe_plan(p, ml_res.get("license", "")):
             say("      " + line)
         say(f"[4/5] podcast chain + loudness (pass 1: measure) …")
@@ -1193,7 +1324,7 @@ def enhance(src: str | Path, out: Optional[str | Path] = None, *, preset: str = 
     rep = {"ok": True, "in": str(s), "out": str(dst), "video_copied": has_video, "analysis": a, "plan": p,
            "ml": {k: ml_res.get(k) for k in ("backend", "license", "device", "gpu", "restored", "seconds", "dereverb", "breaths")} if ml_res.get("backend") not in (None, "none") else None,
            "worker": {k: ml_res.get(k) for k in ("dereverb", "breaths", "seconds")} if ml_res else None,
-           "fallback": reason or None, "after": after, "seconds": round(time.time() - t0, 1)}
+           "fallback": reason or None, "noise_profile": p.get("noise_profile"), "after": after, "seconds": round(time.time() - t0, 1)}
     say(f"✓ {dst.name}: {after['lufs']:.1f} LUFS · true peak {after['true_peak']:.1f} dBTP · noise floor {after['noise_floor']:.0f} dBFS "
         f"(was {a['noise_floor']:.0f}) · SNR ≈ {after['snr']:.0f} dB (was {a['snr']:.0f}) · {rep['seconds']} s")
     return rep
@@ -1324,8 +1455,11 @@ def make(preset: Optional[str] = DEFAULT_PRESET, strength: Any = None, lufs: Any
 
 def enhance_kwargs(v: Dict[str, Any]) -> Dict[str, Any]:
     """``enhance()`` keyword arguments for a spec from ``make``."""
-    return {"preset": v["preset"], "strength": v.get("strength"), "target_lufs": v["lufs"], "backend": v.get("backend") or "auto",
-            "controls": v.get("controls") or {}, "true_peak": v.get("true_peak", DEFAULT_TP)}
+    kw = {"preset": v["preset"], "strength": v.get("strength"), "target_lufs": v["lufs"], "backend": v.get("backend") or "auto",
+          "controls": v.get("controls") or {}, "true_peak": v.get("true_peak", DEFAULT_TP)}
+    if v.get("room_tone") is not None:
+        kw["room_tone"] = v["room_tone"]
+    return kw
 
 
 def settings_from_prefs(prefs: Dict[str, Any]) -> Dict[str, Any]:
