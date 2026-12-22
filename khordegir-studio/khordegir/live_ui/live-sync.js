@@ -99,6 +99,7 @@
       if (typing || ev.defaultPrevented || document.querySelector("dialog.timeline[open]")) return;
       // a floating panel (Export…) keeps only the keys of its own fields and keyboard-focused controls (float-window.js)
       if (window.KhFloat && window.KhFloat.keyOwner(ev) === "dialog") return;
+      if (window.KhPower && window.KhPower.on) return;  // Upload-only mode: the Studio is paused
       if (!ev.ctrlKey && !ev.metaKey && !ev.altKey && /^[0-9]$/.test(ev.key)) {
         if (Date.now() - digitsAt > 2000) digits = "";
         digits = (digits + ev.key).slice(-3); digitsAt = Date.now();

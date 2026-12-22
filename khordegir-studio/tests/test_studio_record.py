@@ -686,7 +686,7 @@ def test_visuals_off_mode_wiring():
     assert "visualsOff: false" in js and "batteryOffer: true" in js
     assert 'const recSource = () => (prefs.visualsOff ? "voice" : prefs.source);' in js
     assert "const src = recSource();" in js and "const src = prefs.source;" not in js
-    assert 'prefs.visualsOff ? "about:blank"' in js  # stage unloaded: no drawing at all
+    assert 'prefs.visualsOff || power.on ? "about:blank"' in js  # stage unloaded: no drawing at all (also Upload-only mode)
     assert "(nat && camOn())" in js and "if (camOn() && !nativeRec())" in js
     assert '"/live/system"' in js and 'p === "battery"' in js
     for el in ("mVisualsOff", "batteryOffer", "bBatteryOn", "bBatteryNo", "visualsOffNote"):

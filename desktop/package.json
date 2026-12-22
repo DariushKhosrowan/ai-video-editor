@@ -10,7 +10,7 @@
   "scripts": {
     "start": "electron .",
     "test": "node --test test/*.test.js",
-    "check": "node --check main.js && node --check preload.js && node --check lib/ffargs.js && node --check lib/devices.js && node --check lib/recorder.js && node --check lib/servers.js && node --check lib/gpu.js && node --check lib/update.js && node --check lib/quitguard.js",
+    "check": "node --check main.js && node --check preload.js && node --check lib/ffargs.js && node --check lib/devices.js && node --check lib/recorder.js && node --check lib/servers.js && node --check lib/gpu.js && node --check lib/update.js && node --check lib/quitguard.js && node --check lib/powermode.js",
     "dist": "npm --prefix .. install --omit=dev --no-audit && electron-builder --linux AppImage deb",
     "dist:appimage": "npm --prefix .. install --omit=dev --no-audit && electron-builder --linux AppImage"
   },

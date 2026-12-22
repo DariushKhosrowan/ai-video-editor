@@ -22,6 +22,9 @@ contextBridge.exposeInMainWorld("khordegirDesktop", {
   // the window was minimised/hidden (false) or shown again (true): the page keeps running in the background
   // (backgroundThrottling off for recording), so the Studio pauses its stage preview itself
   onWindowState: (cb) => { ipcRenderer.on("kd:window", (_e, s) => { try { cb(!!(s && s.visible)); } catch (_) {} }); },
+  // View → Upload-only mode (true) / Resume app (false): the app throttles the window, parks its hidden recording stage
+  // and keeps the computer awake only while jobs run (desktop/lib/powermode.js); resolves { ok, on, blocking, parked }
+  powerMode: (on) => ipcRenderer.invoke("kd:power-mode", !!on).catch((e) => ({ ok: false, error: String(e && e.message) })),
   recorder: {
     start: (opts) => ipcRenderer.invoke("kd:rec:start", opts),
     pause: () => ipcRenderer.invoke("kd:rec:pause"),

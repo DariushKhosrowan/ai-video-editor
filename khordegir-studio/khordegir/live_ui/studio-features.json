@@ -474,6 +474,12 @@
    "before": "(new) — exporting and publishing were two separate jobs: export, open Publish…, pick the file, press Publish",
    "after": "Export… → Upload + schedule on YouTube after export: the finished MP4 goes straight into khordegir publish as the last step of the same resumable job (pre-flight on the real file → resumable upload with exact %, MB, speed, time left and auto-reconnect → captions → thumbnail → playlist → schedule at the next free channel slot or a chosen time → processing). Checked before the export starts: YouTube connected, the youtube: block valid, not already on the channel. Resume continues at the failed step; nothing is exported or uploaded twice.",
    "selector": "[data-feature='export.publish_after'],#exPublish,#exPubWhen,#exPubAt,#exPubForce"
+  },
+  {
+   "id": "upload_only_mode",
+   "before": "(new) — while a long YouTube upload ran the whole Studio kept running: stage preview, next-beat thumbnail, devices, meters and 2×/s job polling, and the desktop app kept its hidden recording stage loaded",
+   "after": "View → Upload-only mode (save energy, keep uploading): the stage and next-beat thumbnail are unloaded, microphone / camera / screen and the meter are released, read-aloud, music preview, the timeline and the clock stop, recording and slide keys are ignored, job progress is read every 3 s; a small \"Uploading… N jobs\" screen with Resume app (everything back exactly as it was) and Jobs & queue…. Offered by itself (Upload-only mode / Not now = 30 min snooze) when only uploads run and you have been idle 3 min or the computer is on battery. Desktop app: the window may throttle, the hidden recording stage is parked (warmed again on Resume), the computer is kept awake only while jobs run; uploads always run at a low CPU priority.",
+   "selector": "[data-feature='view.upload_only'],#powerOffer,#powerScreen,#pwResume,#pwQueue"
   }
  ]
 }
