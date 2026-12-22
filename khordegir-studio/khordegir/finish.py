@@ -138,12 +138,15 @@ def transcode(rec: Path, out: Path, crf: int = 18, watermark: Optional[Dict[str,
     return out
 
 
-def _visuals_key(pdir: Path, start: int, end: int, durations: Dict[int, float], crf: int) -> str:
+def _visuals_key(pdir: Path, start: int, end: int, durations: Dict[int, float], crf: int, legacy: bool = False) -> str:
+    """Cache key of a crisp render: project id + what the slides are made of (provenance.visuals_hash — NOT the
+    music / voice / YouTube settings) + the beat plan. ``legacy``: the key used before, from the full content hash."""
     import hashlib
     from . import provenance as prov
     plan = json.dumps({"start": start, "end": end, "crf": crf, "d": {str(k): round(v, 3) for k, v in sorted(durations.items())}},
                       sort_keys=True)
-    return f"{prov.project_id(pdir)}-{prov.content_hash(pdir)}-{hashlib.sha1(plan.encode()).hexdigest()[:12]}"
+    h = prov.content_hash(pdir) if legacy else prov.visuals_hash(pdir)
+    return f"{prov.project_id(pdir)}-{h}-{hashlib.sha1(plan.encode()).hexdigest()[:12]}"
 
 
 def rerender_plan(rec: Path, project: Optional[str] = None) -> Dict[str, Any]:
@@ -184,6 +187,12 @@ def render_visuals(rec: Path, project: Optional[str], crf: int, dst: Optional[Pa
     pdir, start, end, durations = pl["pdir"], pl["start"], pl["end"], pl["durations"]
     key = _visuals_key(pdir, start, end, durations, crf)
     video = prov.cache_dir(pdir, "visuals") / (key + ".visuals.mp4")
+    if not (video.is_file() and video.stat().st_size > 0):  # a render cached under the old key is the same picture
+        old = video.with_name(_visuals_key(pdir, start, end, durations, crf, legacy=True) + ".visuals.mp4")
+        if old.is_file() and old.stat().st_size > 0:
+            link_or_copy(old, video)
+            if old.with_suffix(".cues.txt").is_file() and not video.with_suffix(".cues.txt").is_file():
+                link_or_copy(old.with_suffix(".cues.txt"), video.with_suffix(".cues.txt"))
     if not (video.is_file() and video.stat().st_size > 0):
         tmpv = video.with_name("tmp-" + video.name)
         extra: Dict[str, Any] = {}
@@ -562,7 +571,7 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
                     return r
                 job.add(Step("visuals", do_visuals, label="Re-render the slides crisp", deps=[src_step] if src_step else [],
                              outputs={"video": "visuals.mp4"}, inputs=side_in,
-                             options={"content": prov.content_hash(pdir) if pdir else "", "crf": crf}, version=2, weight=20))
+                             options={"content": prov.visuals_hash(pdir) if pdir else "", "crf": crf}, version=2, weight=20))
 
                 def do_mux(ctx):
                     mux_visuals(ctx.output("visuals", "video"), take_src(), ctx.out("out"), crf, watermark,
