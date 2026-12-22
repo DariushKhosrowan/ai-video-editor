@@ -165,3 +165,121 @@ def test_not_a_checkout(tmp_path):
     assert st["updatable"] is False and "installed package" in st["reason"]
     with pytest.raises(su.UpdateError):
         su.update(root=tmp_path, log=lambda m: None)
+
+
+# ------------------------------------------------------------------ progress, stall watchdog, one run at a time, report
+def test_parse_git_progress_lines():
+    d = su.parse_git_progress("Receiving objects:  25% (250/1000), 12.00 MiB | 2.00 MiB/s")
+    assert d["stage"] == "receiving" and d["pct"] == 25 and d["objects"] == 250 and d["objects_total"] == 1000
+    assert d["bytes"] == 12 * 1048576 and d["git_rate"] == 2 * 1048576 and d["total"] == 48 * 1048576
+    assert su.parse_git_progress("remote: Counting objects:  40% (4/10)", d)["stage"] == "preparing"
+    r = su.parse_git_progress("Resolving deltas: 100% (5/5), done.", d)
+    assert r["stage"] == "resolving" and r["total"] == r["bytes"]
+    assert su.parse_git_progress("From https://github.com/o/r") is None
+    line = su.transfer_line(dict(d, rate=2 * 1048576, eta=18))
+    assert line == "12.0 MB of ≈48.0 MB · 25% · 2.00 MB/s · 0:18 left"
+
+
+FAKE_GIT = r"""
+import sys, time
+for p in (10, 50, 100):
+    sys.stderr.write(f"Receiving objects:  {p}% ({p}/100), {p/10:.2f} MiB | 1.00 MiB/s\r"); sys.stderr.flush(); time.sleep(0.05)
+sys.stderr.write("\nResolving deltas: 100% (3/3), done.\n"); sys.stderr.flush()
+if len(sys.argv) > 1: time.sleep(30)   # "stall": the network stops sending
+"""
+
+
+def test_fetch_progress_streams_and_stall_is_a_plain_error(tmp_path):
+    import sys
+    import time
+    seen = []
+    last = su.fetch_progress(tmp_path, seen.append, cmd=[sys.executable, "-c", FAKE_GIT])
+    assert [d["pct"] for d in seen if d.get("stage") == "receiving"] == [10, 50, 100]
+    assert last["stage"] == "done" and last["bytes"] == last["total"] == 10 * 1048576
+    t = time.time()
+    with pytest.raises(su.UpdateError) as e:
+        su.fetch_progress(tmp_path, lambda d: None, stall=1, cmd=[sys.executable, "-c", FAKE_GIT, "stall"])
+    assert e.value.code == "stalled" and "no data arrived" in str(e.value) and "10.0 MB" in str(e.value)
+    assert time.time() - t < 10                                            # killed by the watchdog, not after 30 s
+
+
+def test_background_run_phases_events_report_and_single_run(repos):
+    u = repos["user"]
+    push(repos, {"README.md": "v2\n"}, "New chapters (#7)")
+    (u / "mine.txt").write_text("local edit\n")
+    r1 = su.start(root=u, runner=lambda *a, **k: None)
+    r2 = su.start(root=u)                                                  # “Check again” / a second click: no 2nd run
+    assert r1["started"] and r2.get("already") and r2["job"] == r1["job"]
+    p = su.wait()
+    assert not p["running"] and not p["error"], p["error"]
+    ph = p["phases"]
+    assert [ph[k]["state"] for k in su.PHASES] == ["done", "done", "done", "done", "pending"]   # restart: the app's part
+    assert all(ph[k]["secs"] >= 0 and ph[k]["end"] >= ph[k]["start"] > 0 for k in su.PHASES[:-1])
+    kinds = [e["type"] for e in su.progress()["events"]]
+    assert kinds[0] == "start" and kinds[-1] == "end" and "log" in kinds
+    running = [e["phase"] for e in su.progress()["events"] if e["type"] == "phase" and e["state"] == "running"]
+    assert running == ["check", "download", "verify", "install"]
+    seqs = [e["seq"] for e in su.progress()["events"]]
+    assert seqs == sorted(seqs) and su.progress(since=seqs[-1])["events"] == []
+    res = p["result"]
+    assert res["updated"] and res["from_commit"]["sha"] == res["from"] and res["to_commit"]["subject"] == "New chapters (#7)"
+    assert res["commits"][0]["pr"] == 7 and res["duration"] >= 0 and "downloaded_bytes" in res
+    assert (u / "mine.txt").read_text() == "local edit\n"
+
+
+def test_failed_run_names_the_step_and_retry_resumes(repos):
+    u = repos["user"]
+    push(repos, {"README.md": "v2\n"}, "docs")
+    good = sh(u, "remote", "get-url", "origin")
+    sh(u, "remote", "set-url", "origin", "https://127.0.0.1:9/nowhere.git")
+    su.start(root=u)
+    p = su.wait()
+    assert p["failed_step"] == "check" and p["failed_name"] == "Checking GitHub" and p["phases"]["check"]["state"] == "failed"
+    assert p["hint"] and p["code"] in ("offline", "fetch") and not p["changed"]
+    sh(u, "remote", "set-url", "origin", good)
+    assert su.start(root=u, resume=True, runner=lambda *a, **k: None)["started"]
+    p = su.wait()
+    assert p["resumed_from"] == "check" and not p["error"] and p["result"]["updated"]
+
+
+def test_status_shows_installed_latest_checked_dirty_and_rollback(repos):
+    u = repos["user"]
+    first = sh(u, "rev-parse", "HEAD")
+    st = su.status(fetch=True, root=u)
+    assert not st["available"] and st["installed"]["sha"] == first and st["latest"]["sha"] == first
+    assert st["installed"]["subject"] == "first" and st["installed"]["date"] and st["checked_at"] > 0
+    push(repos, {"README.md": "v2\n"}, "second")
+    su.update(root=u, log=lambda m: None, runner=lambda *a, **k: None)
+    (u / "README.md").write_text("my edit\n")
+    (u / "new.txt").write_text("x\n")
+    st = su.status(root=u)
+    assert {(d["path"], d["what"]) for d in st["dirty_detail"]} == {("README.md", "edited"), ("new.txt", "new file")}
+    rb = st["rollback"]
+    assert rb["to"]["sha"] == first and rb["from"]["subject"] == "second" and rb["at"] and rb["commits"] == 1
+
+
+def test_github_check_lists_changes_without_downloading(repos, monkeypatch):
+    u = repos["user"]
+    head = sh(u, "rev-parse", "HEAD")
+    sh(u, "remote", "set-url", "origin", "https://github.com/o/r.git")
+    new = "f" * 40
+    monkeypatch.setattr(su, "remote_head", lambda root, branch, timeout=0: {"master": new})
+    calls = []
+
+    def gh(path, timeout=10):
+        calls.append(path)
+        return {"ahead_by": 2, "behind_by": 0, "html_url": "https://github.com/o/r/compare/x...y", "commits": [
+            {"sha": "a" * 40, "commit": {"message": "Merge pull request #5 from o/fix\n\nFaster upload", "author": {"name": "D"}, "committer": {"date": "2026-12-21T10:00:00Z"}}},
+            {"sha": new, "commit": {"message": "Calm chapters (#6)", "author": {"name": "D"}, "committer": {"date": "2026-12-22T10:00:00Z"}}}]}
+    monkeypatch.setattr(su, "_gh_json", gh)
+    monkeypatch.setattr(su, "fetch_progress", lambda *a, **k: pytest.fail("the check must not download"))
+    st = su.status(fetch=True, root=u)
+    assert calls == [f"repos/o/r/compare/{head}...{new}"]
+    assert st["available"] and st["behind"] == 2 and not st["downloaded"]
+    assert st["latest"]["subject"] == "Calm chapters (#6)" and st["latest"]["date"].startswith("2026-12-22")
+    assert [c.get("pr") for c in st["commits"]] == [6, 5] and st["commits"][1]["pr_title"] == "Faster upload"
+    assert st["commits"][0]["pr_url"] == "https://github.com/o/r/pull/6"
+    # GitHub's API is rate-limited / unreachable: still “new version available”, the list comes with the download
+    monkeypatch.setattr(su, "_gh_json", lambda *a, **k: (_ for _ in ()).throw(OSError("403")))
+    st = su.status(fetch=True, root=u)
+    assert st["available"] and st["behind"] == -1 and st["commits"] == []

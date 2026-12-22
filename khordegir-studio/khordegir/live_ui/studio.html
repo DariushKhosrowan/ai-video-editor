@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Khordegir studio</title>
 <script src="/live_ui/live-sync.js?v=20261208g"></script>
-<link rel="stylesheet" href="/live_ui/studio.css?v=20261221ez">
+<link rel="stylesheet" href="/live_ui/studio.css?v=20261222u">
 </head>
 <body class="layout-side">
 <!-- ============================== menu bar ============================== -->
@@ -426,13 +426,23 @@
   <menu><button class="primary">Close</button></menu></form></dialog>
 <dialog id="dlgUpdate" class="wide update" data-feature="help.update_dialog" aria-labelledby="updTitle"><form method="dialog">
   <h2 id="updTitle">Update Khordegir Studio</h2>
-  <p id="updState" class="hint">Checking GitHub…</p>
-  <ul id="updCommits" class="upd-commits"></ul>
-  <p id="updDirty" class="hint"></p>
-  <ol id="updSteps" class="pub-steps" hidden></ol>
+  <div class="upd-head" aria-live="polite"><span id="updSpin" class="upd-spin" hidden></span><b id="updState">Checking GitHub…</b> <small id="updElapsed" class="hint"></small></div>
+  <p id="updDetail" class="hint"></p>
+  <dl id="updVersions" class="upd-kv" hidden><dt>Installed</dt><dd id="updInstalled"></dd><dt>Latest on GitHub</dt><dd id="updLatest"></dd></dl>
+  <p id="updChecked" class="hint"></p>
+  <ol id="updSteps" class="upd-steps" hidden aria-label="Update steps"></ol>
+  <div id="updBarBox" class="upd-barbox" hidden><progress id="updBar" max="1"></progress><p id="updXfer" class="upd-xfer" aria-live="polite"></p></div>
+  <details id="updChangesBox" class="upd-box" hidden><summary id="updChangesSum">What's new</summary><ul id="updCommits" class="upd-commits"></ul><p id="updCompare" class="hint"></p></details>
+  <details id="updDirtyBox" class="upd-box" hidden><summary id="updDirty"></summary>
+    <p class="hint">These are files you (or a tool) changed in this copy that are not on GitHub — your own local edits. An update puts them aside first (git stash) and puts them back after; if one clashes with the update it stays in the stash, so nothing is lost.</p>
+    <ul id="updDirtyList" class="upd-dirty"></ul></details>
+  <div id="updReport" class="upd-report" hidden></div>
+  <details id="updLogBox" class="upd-box upd-logbox" hidden><summary>Live log</summary><pre id="updLog" class="upd-log"></pre></details>
   <p id="updResult"></p>
+  <p id="updRollbackNote" class="hint" hidden></p>
   <menu><button type="button" class="btn" id="updCheck">Check again</button><button type="button" class="btn" id="updRollback" hidden>Roll back the last update</button><span class="grow"></span>
-    <button value="cancel" formnovalidate>Close</button><button type="button" class="primary" id="updGo" disabled>Update now</button></menu></form></dialog>
+    <small id="updGoWhy" class="hint" hidden></small>
+    <button value="cancel" formnovalidate id="updClose">Close</button><button type="button" class="primary" id="updRetry" hidden>Retry</button><button type="button" class="btn" id="updRestart" hidden>Restart now</button><button type="button" class="primary" id="updGo" hidden disabled>Update now</button></menu></form></dialog>
 <dialog id="dlgNew" class="wide"><form method="dialog"><h2>New video from a Master-Prompt package</h2>
   <label>Folder name <input type="text" id="newName" placeholder="my-next-video"></label>
   <label>Paste Gemini's whole answer (or a bare video.yaml)<textarea id="newText" rows="12"></textarea></label>
@@ -597,7 +607,8 @@
   <div id="tlLoading" class="tl-loading" hidden>Reading the waveform…</div>
 </dialog>
 <script src="/live_ui/job-panel.js?v=20261220a"></script>
-<script src="/live_ui/studio.js?v=20261221ez"></script>
+<script src="/live_ui/update_view.js?v=20261222a"></script>
+<script src="/live_ui/studio.js?v=20261222u"></script>
 <script src="/live_ui/timeline.js?v=20261216a"></script>
 <script src="/live_ui/dictionary.js?v=20261219c"></script>
 <script src="/live_ui/setup-status.js?v=20261219a"></script>

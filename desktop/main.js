@@ -300,6 +300,8 @@ ipcMain.handle("kd:restart", guard(() => {
   log("restart requested after an update");
   return updater.restartApp(app);
 }));
+// Help → Update… is downloading / installing: mirror its progress on the taskbar / dock icon (-1 clears it)
+ipcMain.handle("kd:update-progress", guard((p) => updater.showProgress(mainWin, p)));
 ipcMain.handle("kd:project", guard((info) => {
   const dir = info && typeof info.dir === "string" ? info.dir : "";
   if (!dir || !isProject(dir)) return { ok: false };
