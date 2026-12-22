@@ -6,14 +6,14 @@ All slide images and the thumbnail are AI-generated illustrations made for this 
 
 AI-generated illustrations made for this video (prompts in ../image-prompts.txt): symbolic or reconstructed scenes only, no photographs, no likenesses of real people, no logos or copyrighted artwork.
 - b002-hearth.jpg
-- b003-closed-workshop.jpg
-- b004-knock.jpg
+- b003-tools-down.jpg
+- b004-shadow-door.jpg
 - b005-manacles-feast.jpg
-- b006-court-ledger.jpg
+- b006-real-archive.jpg
 - b007-globe-seals.jpg
-- b008-hidden-tree-window.jpg
+- b008-hidden-tree-today.jpg
 - b009-empty-council.jpg
-- b010-decree-and-tree.jpg
+- b010-decree-blown-away.jpg
 - b013-colonial-court.jpg
 - b012-sealing-law.jpg
 - b014-feast-watched.jpg
@@ -84,3 +84,10 @@ AI-generated illustrations made for this video (prompts in ../image-prompts.txt)
 - b057-tree-is-back.jpg
 - b063-vatican-meeting.jpg
 - b068-anniversary-square.jpg
+- b001-dawn-footprints.jpg
+- b011-general-court.jpg
+- b003-closed-workshop.jpg (earlier version, no longer used in the deck)
+- b004-knock.jpg (earlier version, no longer used in the deck)
+- b006-court-ledger.jpg (earlier version, no longer used in the deck)
+- b008-hidden-tree-window.jpg (earlier version, no longer used in the deck)
+- b010-decree-and-tree.jpg (earlier version, no longer used in the deck)

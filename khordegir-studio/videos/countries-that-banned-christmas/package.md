@@ -26,7 +26,7 @@ theme: mazda-media
 presenter: hidden
 chapters:
 - title: CHRISTMAS WAS ILLEGAL
-  short: The hook
+  short: Christmas was illegal
   image: s02-crime.jpg
 - title: PART 1 · ENGLAND CANCELS CHRISTMAS
   short: England cancels Christmas
@@ -60,7 +60,7 @@ youtube:
 
     Chapters
 
-    0:00 The hook
+    0:00 Christmas Was Illegal
 
     1:18 England Cancels Christmas
 
@@ -101,7 +101,7 @@ youtube:
 
     (Chapter times are estimated at 150 words per minute; adjust after the voice-over is cut.)'
   chapters:
-  - 0:00 The hook
+  - 0:00 Christmas Was Illegal
   - 1:18 England Cancels Christmas
   - 5:12 Communists Rename Christmas
   - 8:18 Bans In Our Lifetime
@@ -2085,7 +2085,7 @@ a glowing Christmas tree wrapped in heavy iron chains with a padlock, on a near-
 From Puritan England and colonial Boston to Stalin's Soviet Union, Castro's Cuba, North Korea and the 2015 bans in Brunei, Somalia and Tajikistan, this is the story of every government that tried to ban Christmas, and why none of them could make it stick.
 
 Chapters
-0:00 The hook
+0:00 Christmas Was Illegal
 1:13 England Cancels Christmas
 5:07 Communists Rename Christmas
 8:13 Bans In Our Lifetime

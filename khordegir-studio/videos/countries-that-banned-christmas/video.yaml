@@ -10,7 +10,7 @@ theme: mazda-media
 presenter: hidden
 chapters:
 - title: CHRISTMAS WAS ILLEGAL
-  short: The hook
+  short: Christmas was illegal
   image: s02-crime.jpg
 - title: PART 1 · ENGLAND CANCELS CHRISTMAS
   short: England cancels Christmas
@@ -44,7 +44,7 @@ youtube:
 
     Chapters
 
-    0:00 The hook
+    0:00 Christmas Was Illegal
 
     1:18 England Cancels Christmas
 
@@ -85,7 +85,7 @@ youtube:
 
     (Chapter times are estimated at 150 words per minute; adjust after the voice-over is cut.)'
   chapters:
-  - 0:00 The hook
+  - 0:00 Christmas Was Illegal
   - 1:18 England Cancels Christmas
   - 5:12 Communists Rename Christmas
   - 8:18 Bans In Our Lifetime
@@ -149,7 +149,7 @@ sources:
 - https://www.voanews.com/a/somali-minister-no-ban-christmas-new-years-parties/3117617.html
 slides:
 - template: viral_podcast
-  photo: s02-crime.jpg
+  photo: b001-dawn-footprints.jpg
   visual_look: noir-doc
   font_style: cinema-impact
   motion: static
@@ -157,13 +157,13 @@ slides:
   text_position: lower
   shot:
     from:
-      x: 55
-      y: 57
+      x: 50
+      y: 60
       z: 1.0
     to:
-      x: 65
-      y: 62
-      z: 1.4
+      x: 62
+      y: 40
+      z: 1.3
   cine_letterbox: true
   retention: hook-consequence
   sfx:
@@ -198,13 +198,13 @@ slides:
   cine_transition: whip
 - template: zoom_to_detail
   ring: false
-  image: b003-closed-workshop.jpg
+  image: b003-tools-down.jpg
   focus:
-    x: 60
-    y: 52
-  zoom: 1.7
-  radius: 160
-  shape: box
+    x: 40
+    y: 43
+  zoom: 1.6
+  radius: 150
+  shape: circle
   label_side: right
   label: you stay home from *work*
   writer_note: hook
@@ -214,19 +214,20 @@ slides:
   act: 1
   chapter_title: CHRISTMAS WAS ILLEGAL
   source: Illustration (AI-generated)
+  focus_lock: true
 - template: viral_podcast
-  photo: b004-knock.jpg
+  photo: b004-shadow-door.jpg
   font_style: cinema-impact
   motion: static
   shot:
     from:
-      x: 54
-      y: 60
-      z: 1.5
+      x: 50
+      y: 45
+      z: 1.05
     to:
-      x: 61
-      y: 60
-      z: 1.15
+      x: 46
+      y: 68
+      z: 1.4
   say: And then there is a knock at the door,
   duration: 4.1
   act: 1
@@ -234,9 +235,17 @@ slides:
   source: Illustration (AI-generated)
   visual_look: noir-doc
   cine_transition: glitch
-- template: viral_podcast
-  font_style: cinema-impact
-  motion: static
+- template: zoom_to_detail
+  ring: false
+  image: b005-manacles-feast.jpg
+  focus: auto
+  zoom: 1.7
+  radius: 150
+  shape: circle
+  label_side: right
+  at: against
+  say: because what you just did is against the law.
+  duration: 4.1
   act: 1
   chapter_title: CHRISTMAS WAS ILLEGAL
   source: Illustration (AI-generated)
@@ -244,25 +253,23 @@ slides:
   - word: against
     text: AGAINST
     hold: 0.6
-  say: because what you just did is against the law.
-  duration: 4.1
-  photo: b005-manacles-feast.jpg
+  cine_transition: cut
+- template: viral_podcast
+  photo: b006-real-archive.jpg
+  visual_look: noir-doc
+  font_style: cinema-impact
+  motion: static
+  text: This is not a *movie* plot
+  text_position: lower
   shot:
     from:
-      x: 60
-      y: 56
-      z: 1.5
+      x: 42
+      y: 50
+      z: 1.0
     to:
-      x: 53
-      y: 51
-      z: 1.15
-  visual_look: noir-doc
-  cine_transition: cut
-- template: kinetic_text
-  text: This is not a *movie* plot
-  align: start
-  bg_image: b006-court-ledger.jpg
-  image: b006-court-ledger.jpg
+      x: 55
+      y: 45
+      z: 1.25
   writer_note: hook
   cine_transition: mask
   say: This is not a movie plot.
@@ -270,26 +277,25 @@ slides:
   act: 1
   chapter_title: CHRISTMAS WAS ILLEGAL
   source: Illustration (AI-generated)
-- template: viral_podcast
-  font_style: cinema-impact
-  motion: static
+- template: zoom_to_detail
+  ring: false
+  image: b007-globe-seals.jpg
+  focus:
+    x: 38
+    y: 36
+  zoom: 1.6
+  radius: 150
+  shape: circle
+  label_side: right
+  label: more than one *country*
+  at: country
+  cine_transition: cut
+  say: It really happened, in more than one country,
+  duration: 3.7
   act: 1
   chapter_title: CHRISTMAS WAS ILLEGAL
   source: Illustration (AI-generated)
-  say: It really happened, in more than one country,
-  duration: 3.7
-  photo: b007-globe-seals.jpg
-  shot:
-    from:
-      x: 47
-      y: 55
-      z: 1.0
-    to:
-      x: 57
-      y: 50
-      z: 1.4
-  visual_look: noir-doc
-  cine_transition: cut
+  focus_lock: true
 - template: viral_podcast
   font_style: cinema-impact
   motion: static
@@ -302,16 +308,16 @@ slides:
     hold: 0.6
   say: and in a few places something like it still happens today.
   duration: 4.9
-  photo: b008-hidden-tree-window.jpg
+  photo: b008-hidden-tree-today.jpg
   shot:
     from:
-      x: 50
-      y: 41
-      z: 1.1
+      x: 62
+      y: 40
+      z: 1.35
     to:
-      x: 43
-      y: 36
-      z: 1.5
+      x: 35
+      y: 62
+      z: 1.1
   visual_look: noir-doc
   cine_transition: whip
 - template: title_card
@@ -337,48 +343,56 @@ slides:
   chapter_title: CHRISTMAS WAS ILLEGAL
   say: and find out why none of them could make it stick.
   duration: 4.9
-  photo: b010-decree-and-tree.jpg
+  photo: b010-decree-blown-away.jpg
   shot:
     from:
-      x: 42
+      x: 62
       y: 48
-      z: 1.1
+      z: 1.45
     to:
-      x: 35
-      y: 53
-      z: 1.5
-  visual_look: warm-essay
+      x: 50
+      y: 50
+      z: 1.0
+  visual_look: noir-doc
   cine_transition: glitch
-- template: chapter_map
-  mode: overview
-  eyebrow: The roadmap
-  caption: The countries that banned *Christmas*
-  reveal_words:
-  - the
-  - Colony
+- template: viral_podcast
+  photo: b011-general-court.jpg
+  visual_look: noir-doc
+  font_style: cinema-impact
+  motion: static
+  shot:
+    from:
+      x: 35
+      y: 50
+      z: 1.25
+    to:
+      x: 60
+      y: 48
+      z: 1.05
+  cine_letterbox: true
+  cine_transition: leak
   say: In May 1659 the government of the Massachusetts Bay Colony
   duration: 4.5
   act: 1
   chapter_title: CHRISTMAS WAS ILLEGAL
-- template: viral_podcast
-  font_style: cinema-impact
-  motion: static
-  act: 1
-  chapter_title: CHRISTMAS WAS ILLEGAL
+  source: Illustration (AI-generated)
+- template: zoom_to_detail
+  ring: false
+  image: b012-sealing-law.jpg
+  focus:
+    x: 53
+    y: 66
+  zoom: 1.7
+  radius: 150
+  shape: box
+  label_side: right
+  at: law
+  cine_transition: mask
   say: 'passed a law with a very clear name:'
   duration: 3.7
-  photo: b012-sealing-law.jpg
-  shot:
-    from:
-      x: 45
-      y: 42
-      z: 1.0
-    to:
-      x: 38
-      y: 47
-      z: 1.4
-  visual_look: noir-doc
-  cine_transition: mask
+  act: 1
+  chapter_title: CHRISTMAS WAS ILLEGAL
+  focus_lock: true
 - template: viral_podcast
   font_style: cinema-impact
   motion: static
@@ -398,12 +412,14 @@ slides:
       z: 1.5
   visual_look: noir-doc
   cine_transition: cut
+  cine_slam:
+  - word: Penalty
+    text: PENALTY
+    hold: 0.6
 - template: zoom_to_detail
   ring: false
   image: b014-feast-watched.jpg
-  focus:
-    x: 50
-    y: 40
+  focus: auto
   zoom: 1.7
   radius: 160
   shape: circle
@@ -418,25 +434,21 @@ slides:
   chapter_title: CHRISTMAS WAS ILLEGAL
   source: Mass.gov Trial Court Law Libraries
   cine_transition: whip
-- template: viral_podcast
-  font_style: cinema-impact
-  motion: static
+- template: zoom_to_detail
+  ring: false
+  image: b015-five-shillings.jpg
+  focus: auto
+  zoom: 1.7
+  radius: 150
+  shape: circle
+  label_side: right
+  label: Five *shillings*
+  at: five
+  say: or 'any other way', had to pay five shillings.
+  duration: 4.1
   act: 1
   chapter_title: CHRISTMAS WAS ILLEGAL
   source: Mass.gov Trial Court Law Libraries
-  say: or 'any other way', had to pay five shillings.
-  duration: 4.1
-  photo: b015-five-shillings.jpg
-  shot:
-    from:
-      x: 52
-      y: 51
-      z: 1.45
-    to:
-      x: 59
-      y: 56
-      z: 1.05
-  visual_look: warm-essay
   cine_transition: zoom
 - template: viral_podcast
   photo: b016-law-library.jpg
@@ -475,6 +487,7 @@ slides:
     word: but
     text: WAIT.
     hold: 1.2
+  cine_transition: burn
 - template: viral_podcast
   photo: b018-market-brawl.jpg
   font_style: cinema-impact
@@ -495,59 +508,66 @@ slides:
   source: Mass.gov Trial Court Law Libraries
   visual_look: warm-essay
   cine_transition: cut
-- template: viral_podcast
-  photo: b019-hourglass-almanacs.jpg
-  font_style: cinema-impact
-  motion: static
-  shot:
-    from:
-      x: 45
-      y: 44
-      z: 1.25
-    to:
-      x: 37
-      y: 40
-      z: 1.0
+- template: zoom_to_detail
+  ring: false
+  image: b019-hourglass-almanacs.jpg
+  focus: auto
+  zoom: 1.7
+  radius: 150
+  shape: circle
+  label_side: right
+  at: back
   say: To understand it, we have to go back a few years.
   duration: 4.9
   act: 1
   chapter_title: CHRISTMAS WAS ILLEGAL
   source: Mass.gov Trial Court Law Libraries
-  visual_look: noir-doc
   cine_transition: mask
-- template: chapter_map
-  mode: enter
-  current: 2
-  prefix: PART
-  number: '1'
-  title: England cancels *Christmas*
-  sfx:
-  - type: whoosh-silk
-    t: 0
-    label: fly into the chapter
-  image: b020-myth-boots.jpg
+- template: viral_podcast
+  photo: b020-general-on-ridge.jpg
+  visual_look: noir-doc
+  font_style: cinema-impact
+  motion: static
+  text: England cancels *Christmas*
+  text_position: center
+  shot:
+    from:
+      x: 60
+      y: 40
+      z: 1.25
+    to:
+      x: 50
+      y: 50
+      z: 1.0
   say: 'Part one: England. And quick myth-buster before we start. People love to say Oliver Cromwell banned Christmas.'
   duration: 7.3
   act: 2
   chapter_title: PART 1 · ENGLAND CANCELS CHRISTMAS
   source: Oliver Cromwell Association, HistoryExtra
+  sfx:
+  - type: whoosh-silk
+    t: 0
+    label: fly into the chapter
+  cine_letterbox: true
+  cine_transition: dim
+  retention: re-hook
 - template: kinetic_text
-  eyebrow: PART 1
   text: A Puritan *Parliament* decided the feast was sinful
-  align: start
+  align: center
   bg_image: b021-commons-vote.jpg
+  bg_dim: 0.4
   say: He supported it, but historians say the ban came from Parliament as a whole, not from Cromwell personally.
   duration: 7.7
   act: 2
   chapter_title: PART 1 · ENGLAND CANCELS CHRISTMAS
   source: Oliver Cromwell Association, HistoryExtra
-  image: b021-commons-vote.jpg
+  cine_transition: mask
 - template: viral_podcast
   photo: b022-civil-war-field.jpg
   visual_look: noir-doc
   font_style: cinema-impact
   motion: static
-  text: The *1647* ordinance
+  text: A country at *war*
   text_position: lower
   shot:
     from:
@@ -564,12 +584,19 @@ slides:
   act: 2
   chapter_title: PART 1 · ENGLAND CANCELS CHRISTMAS
   source: History of Parliament, IALS
-- template: kinetic_text
-  text: To them, *Christmas* was a problem
-  align: start
-  bg_image: b023-puritan-bible.jpg
+- template: zoom_to_detail
+  ring: false
   image: b023-puritan-bible.jpg
-  eyebrow: ENGLAND CANCELS CHRISTMAS
+  focus:
+    x: 52
+    y: 47
+  zoom: 1.7
+  radius: 150
+  shape: circle
+  label_side: right
+  focus_lock: true
+  label: Nothing about *December 25*
+  at: Bible
   say: To them, Christmas was a problem. There was nothing in the Bible about celebrating on December 25.
   duration: 7.3
   act: 2
@@ -578,6 +605,7 @@ slides:
   sfx:
   - type: stamp-thud
     word: '25'
+  cine_transition: mask
 - template: viral_podcast
   photo: b024-tavern-revel.jpg
   font_style: cinema-impact
@@ -625,12 +653,11 @@ slides:
 - template: big_number
   number: '1647'
   color: danger
-  eyebrow: ENGLAND CANCELS CHRISTMAS
-  image: b026-ordinance-seal.jpg
+  bg_image: b026-ordinance-seal.jpg
   motion: zoom-out
   preset: slam-count
   from: 1607
-  cine_transition: cut
+  caption: Christmas *abolished*
   say: Then, in June 1647, it went all the way and passed an ordinance abolishing Christmas, Easter and Whitsun as holidays.
   duration: 8.5
   act: 2
@@ -639,6 +666,7 @@ slides:
   retention: re-hook
   cine_tease: Then, in June 1647
   cine_tease_pos: top-right-low
+  cine_transition: cut
 - template: viral_podcast
   photo: b027-crier-open-shops.jpg
   font_style: cinema-impact
@@ -685,26 +713,25 @@ slides:
   - word: '1647'
     text: '1647'
     hold: 0.6
-- template: checklist_reveal
-  eyebrow: England cancels Christmas
-  title: The town that rioted for *Christmas*
-  items:
-  - text: Canterbury · Crowds *forced* shops shut
-    tone: todo
-    at: who
-  - text: Ipswich · Riots *reported* with one death
-    tone: todo
-    at: the
-  - text: Norwich · Unrest in *1648*
-    tone: todo
-    at: going
+- template: zoom_to_detail
+  ring: false
   image: b029-closed-shop-summons.jpg
-  cine_transition: glitch
+  focus:
+    x: 66
+    y: 50
+  zoom: 1.7
+  radius: 150
+  shape: circle
+  label_side: right
+  focus_lock: true
+  label: Punished for *closing*
+  at: punished
   say: A shopkeeper who closed for the holiday was going to be punished.
   duration: 5.3
   act: 2
   chapter_title: PART 1 · ENGLAND CANCELS CHRISTMAS
   source: National Geographic, IALS (Ipswich); NTU explainer, 2 Dec 2026
+  cine_transition: glitch
 - template: viral_podcast
   photo: b030-mayor-knocked-down.jpg
   font_style: cinema-impact
@@ -748,23 +775,23 @@ slides:
 - template: big_number
   number: '1648'
   color: danger
-  eyebrow: ENGLAND CANCELS CHRISTMAS
-  caption: The town that rioted for *Christmas*
-  image: b032-gunpowder-blast.jpg
+  bg_image: b032-gunpowder-blast.jpg
   motion: zoom-out
   preset: slam-count
-  sfx:
-  - type: stamp-thud
-    word: '1648'
   from: 1608
+  caption: Norwich, the gunpowder store *explodes*
   say: And in Norwich in 1648, a standoff that began partly over Christmas ended when the city's gunpowder store exploded, killing dozens.
   duration: 8.9
   act: 2
   chapter_title: PART 1 · ENGLAND CANCELS CHRISTMAS
   source: National Geographic, IALS (Ipswich); NTU explainer, 2 Dec 2026
+  retention: re-hook
+  sfx:
+  - type: stamp-thud
+    word: '1648'
   cine_tease: And in Norwich in 1648
   cine_tease_pos: top-right-low
-  retention: re-hook
+  cine_transition: burn
 - template: viral_podcast
   photo: b033-banner-and-holly.jpg
   font_style: cinema-impact
@@ -786,7 +813,6 @@ slides:
   visual_look: noir-doc
   cine_transition: cut
 - template: hook_title
-  kicker: ENGLAND CANCELS CHRISTMAS
   title: Christmas came back with the king
   accent_line: And the ban mostly didn't work anyway
   cine_camera: push-in
@@ -847,18 +873,17 @@ slides:
 - template: big_number
   number: '1659'
   color: danger
-  eyebrow: ENGLAND CANCELS CHRISTMAS
-  caption: Which brings us back to *Boston*
-  image: s07-boston.jpg
+  bg_image: s07-boston.jpg
   motion: zoom-out
   preset: slam-count
   from: 1619
-  cine_transition: whip
+  caption: Back to *Boston*
   say: Which brings us back to Boston. The Puritans who founded Massachusetts shared the same views, and in 1659 they wrote the five-shilling fine into law.
   duration: 10.5
   act: 2
   chapter_title: PART 1 · ENGLAND CANCELS CHRISTMAS
   source: HISTORY.com, New England Historical Society
+  cine_transition: whip
 - template: zoom_to_detail
   ring: false
   image: b038-forbidden-mince-pie.jpg
@@ -868,7 +893,6 @@ slides:
   zoom: 1.7
   radius: 160
   shape: circle
-  eyebrow: England cancels Christmas
   label: Five *shillings* in Boston
   label_side: left
   caption: The colony's ban lasted *22* years
@@ -880,18 +904,18 @@ slides:
   chapter_title: PART 1 · ENGLAND CANCELS CHRISTMAS
   source: HISTORY.com, New England Historical Society
 - template: viral_podcast
-  photo: b039-no-prosecutions.jpg
+  photo: b039-empty-dock.jpg
   font_style: cinema-impact
   motion: static
   shot:
     from:
-      x: 58
-      y: 39
+      x: 40
+      y: 45
       z: 1.0
     to:
-      x: 53
-      y: 43
-      z: 1.15
+      x: 62
+      y: 58
+      z: 1.35
   say: The historian Stephen Nissenbaum looked for prosecutions under the law and found none.
   duration: 5.7
   act: 2
@@ -933,7 +957,6 @@ slides:
   radius: 180
   shape: circle
   label_side: right
-  eyebrow: England cancels Christmas
   cine_transition: mask
   say: Still, Christmas stayed unpopular in New England for a long time after that.
   duration: 5.7
@@ -963,26 +986,25 @@ slides:
   act: 2
   chapter_title: PART 1 · ENGLAND CANCELS CHRISTMAS
   source: National Records of Scotland, Historic Environment Scotland
-- template: checklist_reveal
-  eyebrow: England cancels Christmas
-  title: Scotland waits until *1958*
-  items:
-  - text: 1560 · The *Reformed* Kirk rejects
-    tone: todo
-    at: Scottish
-  - text: 1640 · *Parliament* abolishes the Yule
-    tone: todo
-    at: '1640'
-  - text: 1958 · *Christmas* Day finally becomes
-    tone: todo
-    at: thereof
+- template: zoom_to_detail
+  ring: false
   image: b043-scots-parliament.jpg
-  cine_transition: whip
+  focus:
+    x: 47
+    y: 79
+  zoom: 1.7
+  radius: 150
+  shape: circle
+  label_side: right
+  focus_lock: true
+  label: The *Yule* abolished
+  at: abolished
   say: In 1640 the Scottish Parliament abolished, in its words, the 'Yule vacation and all observation thereof in time coming'.
   duration: 8.1
   act: 2
   chapter_title: PART 1 · ENGLAND CANCELS CHRISTMAS
   source: National Records of Scotland, Historic Environment Scotland
+  cine_transition: mask
 - template: viral_podcast
   photo: b044-glasgow-church-doors.jpg
   font_style: cinema-impact
@@ -1006,32 +1028,40 @@ slides:
     text: SUBSCRIBE
   visual_look: warm-essay
   cine_transition: whip
-- template: viral_podcast
-  photo: b045-kirk-pulpit-holly.jpg
-  font_style: cinema-impact
-  motion: static
-  shot:
-    from:
-      x: 53
-      y: 59
-      z: 1.0
-    to:
-      x: 61
-      y: 63
-      z: 1.15
+- template: zoom_to_detail
+  ring: false
+  image: b045-kirk-pulpit-holly.jpg
+  focus:
+    x: 53
+    y: 81
+  zoom: 1.7
+  radius: 150
+  shape: circle
+  label_side: right
+  focus_lock: true
+  at: disapproval
   say: The laws were later relaxed, but the church's disapproval stayed.
   duration: 4.5
   act: 2
   chapter_title: PART 1 · ENGLAND CANCELS CHRISTMAS
   source: National Records of Scotland, Historic Environment Scotland
-  visual_look: noir-doc
   cine_transition: burn
-- template: kinetic_text
+- template: viral_podcast
+  photo: b046-hogmanay.jpg
+  visual_look: pure-cinema
+  font_style: cinema-impact
+  motion: static
   text: For centuries most Scots worked on December *25*
-  align: start
-  bg_image: b046-hogmanay.jpg
-  image: b046-hogmanay.jpg
-  eyebrow: ENGLAND CANCELS CHRISTMAS
+  text_position: lower
+  shot:
+    from:
+      x: 50
+      y: 60
+      z: 1.25
+    to:
+      x: 50
+      y: 40
+      z: 1.0
   say: For centuries most Scots worked on December 25, and the big winter party moved to New Year's Eve, which is why Hogmanay is such a huge deal there.
   duration: 11.7
   act: 2
@@ -1040,54 +1070,62 @@ slides:
   sfx:
   - type: stamp-thud
     word: '25'
-- template: viral_podcast
-  photo: b047-1950s-scottish-christmas.jpg
-  font_style: cinema-impact
-  motion: static
-  shot:
-    from:
-      x: 38
-      y: 51
-      z: 1.3
-    to:
-      x: 30
-      y: 55
-      z: 1.1
+  cine_transition: leak
+- template: zoom_to_detail
+  ring: false
+  image: b047-1950s-scottish-christmas.jpg
+  focus: auto
+  zoom: 1.7
+  radius: 150
+  shape: circle
+  label_side: right
+  at: '1958'
   say: Christmas Day is usually said to have become a public holiday in Scotland only in 1958, and Boxing Day in 1974.
   duration: 8.9
   act: 2
   chapter_title: PART 1 · ENGLAND CANCELS CHRISTMAS
   source: National Records of Scotland, Historic Environment Scotland
+  retention: open-loop
   cine_tease: Christmas Day is usually
   cine_tease_pos: top-right-low
-  retention: open-loop
-  visual_look: noir-doc
   cine_transition: cut
-- template: chapter_map
-  mode: enter
-  current: 3
-  prefix: PART
-  number: '2'
-  title: '*Communists* rename Christmas'
-  sfx:
-  - type: whoosh-silk
-    t: 0
-    label: fly into the chapter
-  image: s10-soviet.jpg
+- template: viral_podcast
+  photo: s10-soviet.jpg
+  visual_look: noir-doc
+  font_style: cinema-impact
+  motion: static
+  text: '*Communists* rename Christmas'
+  text_position: center
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.3
+    to:
+      x: 50
+      y: 50
+      z: 1.0
   say: Part two. The Puritans banned Christmas because they thought it wasn't religious enough.
   duration: 5.7
   act: 3
   chapter_title: PART 2 · COMMUNISTS RENAME CHRISTMAS
+  sfx:
+  - type: whoosh-silk
+    t: 0
+    label: fly into the chapter
+  cine_letterbox: true
+  cine_transition: dim
+  retention: re-hook
 - template: kinetic_text
-  eyebrow: PART 2
   text: In the *twentieth* century the bans came
-  align: start
+  align: center
   bg_image: b049-padlocked-church.jpg
+  bg_dim: 0.4
   say: Three hundred years later, a new kind of government banned it because it was too religious.
   duration: 6.9
   act: 3
   chapter_title: PART 2 · COMMUNISTS RENAME CHRISTMAS
-  image: b049-padlocked-church.jpg
+  cine_transition: cut
 - template: viral_podcast
   photo: b050-bell-taken-down.jpg
   visual_look: warm-essay
@@ -1113,21 +1151,20 @@ slides:
 - template: big_number
   number: '1920'
   color: danger
-  eyebrow: MOSCOW OUTLAWS THE TREE
-  caption: Moscow *outlaws* the tree
-  image: b051-cottage-and-campaign.jpg
+  bg_image: b051-cottage-and-campaign.jpg
   motion: zoom-out
   preset: slam-count
-  sfx:
-  - type: stamp-thud
-    word: '1920'
   from: 1880
+  suffix: s
+  caption: Moscow *outlaws* the tree
   say: At first the old customs carried on, but by the late 1920s the campaign got serious.
   duration: 6.9
   act: 3
   chapter_title: PART 2 · COMMUNISTS RENAME CHRISTMAS
   source: TASS, Wikipedia, Ded Moroz, Spanish Ministry of Culture archive
-  suffix: s
+  sfx:
+  - type: stamp-thud
+    word: '1920'
 - template: viral_podcast
   photo: b052-frost-costume.jpg
   font_style: cinema-impact
@@ -1182,7 +1219,6 @@ slides:
   radius: 150
   shape: circle
   label_side: right
-  eyebrow: Communists rename Christmas
   cine_transition: burn
   say: Volunteers were reportedly sent around to check whether people were hiding trees at home.
   duration: 6.1
@@ -1215,26 +1251,22 @@ slides:
   - word: '1935'
     text: '1935'
     hold: 0.6
-- template: checklist_reveal
-  eyebrow: Communists rename Christmas
-  title: The tree returns in *disguise*
-  items:
-  - text: 28 Dec 1935 · *Pravda* calls
-    tone: todo
-    at: revolution
-  - text: The swap · A red star *replaces*
-    tone: todo
-    at: trees
-  - text: 1947 · January *1* becomes an official day
-    tone: todo
-    at: through
+- template: zoom_to_detail
+  ring: false
   image: b056-rich-window-poor-children.jpg
-  cine_transition: mask
+  focus: auto
+  zoom: 1.7
+  radius: 150
+  shape: circle
+  label_side: right
+  label: Watching through the *window*
+  at: watched
   say: Before the revolution, he wrote, rich families had their trees, while workers' children watched through the windows.
   duration: 7.3
   act: 3
   chapter_title: PART 2 · COMMUNISTS RENAME CHRISTMAS
   source: Library of Congress, TASS
+  cine_transition: mask
 - template: viral_podcast
   photo: b057-tree-is-back.jpg
   font_style: cinema-impact
@@ -1259,7 +1291,6 @@ slides:
   visual_look: noir-doc
   cine_transition: mask
 - template: split_compare
-  eyebrow: Communists rename Christmas
   title: It came back with a new *identity*
   a_image: b053-felled-fir.jpg
   a_title: Christmas tree
@@ -1280,18 +1311,22 @@ slides:
     text: WAIT.
     hold: 1.2
   cine_transition: glitch
-- template: image_text
+- template: zoom_to_detail
+  ring: false
   image: b059-red-star-top.jpg
-  title: '*Grandfather* Frost returned too'
-  preset: editorial-split
-  motion: zoom-out
-  eyebrow: COMMUNISTS RENAME CHRISTMAS
-  cine_transition: whip
+  focus: auto
+  zoom: 1.7
+  radius: 150
+  shape: circle
+  label_side: right
+  label: A red Soviet *star*
+  at: star
   say: The star on top became a red Soviet star. Grandfather Frost returned too, bringing gifts on New Year's morning instead of at Christmas.
   duration: 9.7
   act: 3
   chapter_title: PART 2 · COMMUNISTS RENAME CHRISTMAS
   source: Library of Congress, TASS
+  cine_transition: whip
 - template: viral_podcast
   photo: b060-new-year-city.jpg
   font_style: cinema-impact
@@ -1347,7 +1382,6 @@ slides:
   zoom: 1.7
   radius: 160
   shape: circle
-  eyebrow: Communists rename Christmas
   label: Cuba trades *Christmas*
   label_side: left
   caption: Dropped in *1969* for a record harvest
@@ -1416,7 +1450,6 @@ slides:
   shape: box
   label_side: right
   label: A year *later*
-  eyebrow: Communists rename Christmas
   at: government
   cine_transition: whip
   say: A year later, the government made it permanent.
@@ -1447,43 +1480,38 @@ slides:
   act: 3
   chapter_title: PART 2 · COMMUNISTS RENAME CHRISTMAS
   source: Yonhap, BBC, CNN
-- template: checklist_reveal
-  eyebrow: Communists rename Christmas
-  title: North Korea gave *Christmas* Eve away
-  items:
-  - text: Dec 24 · *Birthday* of Kim Jong Suk
-    tone: todo
-    at: Dec
-  - text: 1971 to 2014 · A lit *tree-shaped* tower
-    tone: todo
-    at: December
-  - text: The threat · *Pyongyang* called it
-    tone: todo
-    at: but
+- template: zoom_to_detail
+  ring: false
   image: b067-hidden-cross.jpg
-  cine_transition: burn
+  focus: auto
+  zoom: 1.7
+  radius: 150
+  shape: circle
+  label_side: right
+  label: Faith kept *hidden*
+  at: Christians
   say: Religion is tightly controlled, and Christians who practise openly risk prison. December 24th is still a special day there, but for different reasons.
   duration: 9.7
   act: 3
   chapter_title: PART 2 · COMMUNISTS RENAME CHRISTMAS
   source: Yonhap, BBC, CNN
+  cine_transition: mask
 - template: big_number
   number: '1917'
   color: danger
-  eyebrow: COMMUNISTS RENAME CHRISTMAS
-  caption: North Korea gave *Christmas* Eve away
-  image: b068-anniversary-square.jpg
+  bg_image: b068-anniversary-square.jpg
   motion: zoom-out
   preset: slam-count
-  sfx:
-  - type: stamp-thud
-    word: '1917'
   from: 1877
+  caption: A birthday on *Christmas Eve*
   say: It is the birthday of Kim Jong Suk, Kim Jong Un's grandmother, born in 1917, and the anniversary of Kim Jong Il becoming supreme commander.
   duration: 10.5
   act: 3
   chapter_title: PART 2 · COMMUNISTS RENAME CHRISTMAS
   source: Yonhap, BBC, CNN
+  sfx:
+  - type: stamp-thud
+    word: '1917'
 - template: viral_podcast
   photo: b069-fortified-border.jpg
   font_style: cinema-impact
@@ -1527,13 +1555,11 @@ slides:
 - template: big_number
   number: '2014'
   color: danger
-  eyebrow: COMMUNISTS RENAME CHRISTMAS
-  caption: South Korea took it down in *2014*
-  image: b071-guns-and-tower.jpg
+  bg_image: b071-guns-and-tower.jpg
   motion: zoom-out
   preset: slam-count
   from: 1974
-  cine_transition: glitch
+  caption: The tower comes *down*
   say: Pyongyang called it psychological warfare and threatened to shell it. South Korea took it down in 2014.
   duration: 7.3
   act: 3
@@ -1542,34 +1568,43 @@ slides:
   retention: open-loop
   cine_tease: South Korea took it down in 2014
   cine_tease_pos: top-right-low
-- template: chapter_map
-  mode: enter
-  current: 4
-  prefix: PART
-  number: '3'
-  title: Bans in our *lifetime*
-  sfx:
-  - type: whoosh-silk
-    t: 0
-    label: fly into the chapter
-  image: b072-2015-headlines.jpg
+  cine_transition: glitch
+- template: viral_podcast
+  photo: b072-modern-bauble.jpg
+  visual_look: noir-doc
+  font_style: cinema-impact
+  motion: static
+  text: Bans in our *lifetime*
+  text_position: center
+  shot:
+    from:
+      x: 50
+      y: 60
+      z: 1.35
+    to:
+      x: 50
+      y: 50
+      z: 1.0
   say: Part three. You might think Christmas bans belong in history books. But just over a decade ago, three countries hit the news in the same week.
   duration: 10.9
   act: 4
   chapter_title: PART 3 · BANS IN OUR LIFETIME
+  sfx:
+  - type: whoosh-silk
+    t: 0
+    label: fly into the chapter
+  cine_letterbox: true
+  cine_transition: dim
+  retention: re-hook
 - template: montage
-  eyebrow: One week in 2015
   panels:
   - photo: s15-brunei.jpg
-    kicker: Brunei
     text: No public *celebration*
     at: Brunei
   - photo: s15-somalia.jpg
-    kicker: Somalia
     text: All *Christmas* and New Year events
     at: the
   - photo: s15-tajik.jpg
-    kicker: Tajikistan
     text: Trees, gifts and *fireworks*
     at: Christmas
   cine_transition: whip
@@ -1582,62 +1617,60 @@ slides:
   act: 4
   chapter_title: PART 3 · BANS IN OUR LIFETIME
   source: Guardian, Al Jazeera, Terrible Maps (with AFP/VOA citations)
-- template: viral_podcast
-  photo: b074-santa-hat-packed.jpg
-  visual_look: noir-doc
-  font_style: cinema-impact
-  motion: static
-  text: '*Somalia*'
-  text_position: lower
-  shot:
-    from:
-      x: 57
-      y: 48
-      z: 1.05
-    to:
-      x: 52
-      y: 48
-      z: 1.3
-  cine_transition: whip
+- template: zoom_to_detail
+  ring: false
+  image: b074-santa-hat-packed.jpg
+  focus: auto
+  zoom: 1.7
+  radius: 150
+  shape: circle
+  label_side: right
+  label: No *Santa* hats
+  at: Santa
   say: Muslims who joined in another religion's ceremonies could face up to five years in prison, and the government even warned against wearing hats or clothes that look like Santa's.
   duration: 12.1
   act: 4
   chapter_title: PART 3 · BANS IN OUR LIFETIME
   source: Guardian, Al Jazeera, Terrible Maps (with AFP/VOA citations)
-- template: viral_podcast
-  photo: s15-tajik.jpg
-  visual_look: warm-essay
-  font_style: cinema-impact
-  motion: static
-  text: '*Tajikistan*'
-  text_position: lower
-  shot:
-    from:
-      x: 53
-      y: 59
-      z: 1.0
-    to:
-      x: 58
-      y: 63
-      z: 1.15
-  cine_transition: burn
+  cine_transition: whip
+- template: zoom_to_detail
+  ring: false
+  image: b075-home-only.jpg
+  focus: auto
+  zoom: 1.7
+  radius: 150
+  shape: circle
+  label_side: right
+  label: Only at *home*
+  at: home
   say: Christians can still celebrate, but only in church or at home, and December 25 is still a public holiday there.
   duration: 8.5
   act: 4
   chapter_title: PART 3 · BANS IN OUR LIFETIME
   source: Guardian, Al Jazeera, Terrible Maps (with AFP/VOA citations)
-- template: kinetic_text
-  eyebrow: BANS IN OUR LIFETIME
+  cine_transition: burn
+- template: viral_podcast
+  photo: b076-hotel-tree.jpg
+  visual_look: warm-essay
+  font_style: cinema-impact
+  motion: static
   text: AFP *pointed* out the irony
-  align: start
-  bg_image: s15-brunei.jpg
-  cine_transition: glitch
+  text_position: lower
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.0
+    to:
+      x: 52
+      y: 45
+      z: 1.3
   say: 'AFP pointed out the irony: the Beverly Hills Hotel, owned by the sultan, was fully decorated for Christmas.'
   duration: 7.7
   act: 4
   chapter_title: PART 3 · BANS IN OUR LIFETIME
   source: Guardian, Al Jazeera, Terrible Maps (with AFP/VOA citations)
-  image: s15-brunei.jpg
+  cine_transition: glitch
 - template: viral_podcast
   photo: s15-somalia.jpg
   visual_look: noir-doc
@@ -1665,28 +1698,22 @@ slides:
   cine_tease: Then, in December 2015
   cine_tease_pos: top-right-low
   retention: re-hook
-- template: viral_podcast
-  photo: b078-tree-carried-out.jpg
-  visual_look: noir-doc
-  font_style: cinema-impact
-  motion: static
-  shot:
-    from:
-      x: 48
-      y: 42
-      z: 1.25
-    to:
-      x: 53
-      y: 42
-      z: 1.0
-  cine_transition: mask
+- template: zoom_to_detail
+  ring: false
+  image: b078-tree-carried-out.jpg
+  focus: auto
+  zoom: 1.7
+  radius: 150
+  shape: circle
+  label_side: right
+  at: trees
   say: And Tajikistan's education ministry banned trees, gifts, festive meals and fireworks in schools and universities.
   duration: 6.5
   act: 4
   chapter_title: PART 3 · BANS IN OUR LIFETIME
   source: Guardian, Al Jazeera, Terrible Maps (with AFP/VOA citations)
+  cine_transition: mask
 - template: hook_title
-  kicker: BANS IN OUR LIFETIME
   title: Somalia's ban lasted barely one day
   accent_line: But look closer and the story changes
   cine_camera: push-in
@@ -1740,30 +1767,29 @@ slides:
   source: Voice of America, Terrible Maps, link above
   visual_look: noir-doc
   cine_transition: whip
-- template: checklist_reveal
-  eyebrow: Recap
-  title: Four *centuries* of bans
-  items:
-  - text: 1647 · England abolishes *Christmas*
-    tone: todo
+- template: montage
+  panels:
+  - photo: s04-ordinance.jpg
+    text: England
     at: England
-  - text: 1659 · *Massachusetts* fines celebrants
-    tone: todo
-  - text: 1929 · *Soviet* Union bans the tree
-    tone: todo
-  - text: 1969 · Cuba drops the *holiday*
-    tone: todo
-  - text: 2015 · Brunei, Somalia, *Tajikistan*
-    tone: todo
-  sfx:
-  - type: pop
-    t: 0.4
-    label: items tick in
-  image: b082-evidence-desk.jpg
+  - photo: s08-scotland.jpg
+    text: Scotland
+    at: Scotland
+  - photo: s10-soviet.jpg
+    text: The Soviet Union
+    at: Soviet
+  - photo: s12-cuba.jpg
+    text: Cuba
+    at: Cuba
   say: So let's put it all together. Puritans in England and New England. The Kirk in Scotland. The Soviet Union. Cuba. (pause)
   duration: 9.7
   act: 4
   chapter_title: PART 3 · BANS IN OUR LIFETIME
+  sfx:
+  - type: pop
+    t: 0.4
+    label: items tick in
+  cine_transition: whip
 - template: viral_podcast
   photo: b083-three-doorways.jpg
   visual_look: noir-doc
@@ -1783,36 +1809,32 @@ slides:
   duration: 7.3
   act: 4
   chapter_title: PART 3 · BANS IN OUR LIFETIME
-- template: viral_podcast
-  photo: b084-four-reasons.jpg
-  visual_look: warm-essay
-  font_style: cinema-impact
-  motion: static
-  shot:
-    from:
-      x: 47
-      y: 42
-      z: 1.0
-    to:
-      x: 55
-      y: 42
-      z: 1.2
-  cine_transition: cut
+- template: montage
+  panels:
+  - photo: b024-tavern-revel.jpg
+    text: Too *wild*
+    at: wild
+  - photo: b049-padlocked-church.jpg
+    text: Too *religious*
+    at: religious
+  - photo: b062-sugar-harvest.jpg
+    text: The *sugar* harvest
+    at: sugar
   say: Some thought Christmas was too wild. Some thought it was too Catholic. Some thought it was too religious, and one thought it got in the way of the sugar harvest.
   duration: 12.5
   act: 4
   chapter_title: PART 3 · BANS IN OUR LIFETIME
+  cine_transition: cut
 - template: kinetic_text
-  eyebrow: BANS IN OUR LIFETIME
-  text: And yet in almost every case, the same thing *happened*
-  align: start
+  text: And yet, the same thing *happened*
+  align: center
   bg_image: b085-evergreen-through-chains.jpg
-  cine_transition: whip
+  bg_dim: 0.35
   say: And yet in almost every case, the same thing happened.
   duration: 4.5
   act: 4
   chapter_title: PART 3 · BANS IN OUR LIFETIME
-  image: b085-evergreen-through-chains.jpg
+  cine_transition: whip
 - template: viral_podcast
   photo: b086-secret-family-table.jpg
   visual_look: noir-doc
@@ -1832,19 +1854,23 @@ slides:
   duration: 8.9
   act: 4
   chapter_title: PART 3 · BANS IN OUR LIFETIME
-- template: kinetic_text
-  eyebrow: WHY IT MATTERS
-  text: '*Christmas* always comes back'
-  align: start
-  cine_transition: glitch
-  cine_letterbox: true
-  bg_image: b087-royalist-writer-desk.jpg
+- template: zoom_to_detail
+  ring: false
+  image: b087-royalist-writer-desk.jpg
+  focus: auto
+  zoom: 1.7
+  radius: 150
+  shape: circle
+  label_side: right
+  label: Father *Christmas* speaks
+  at: Father
   say: In 1652, a royalist writer put words into the mouth of Father Christmas himself.
   duration: 6.1
   act: 4
   chapter_title: PART 3 · BANS IN OUR LIFETIME
   source: John Taylor, The Vindication of Christmas (1652), cited at
-  image: b087-royalist-writer-desk.jpg
+  cine_letterbox: true
+  cine_transition: burn
 - template: viral_podcast
   photo: b088-father-christmas-returns.jpg
   visual_look: noir-doc
@@ -1887,52 +1913,57 @@ slides:
   cine_transition: whip
 - template: kinetic_text
   text: '*Governments* can close churches'
-  align: start
+  align: center
   bg_image: b090-bonfire-gathering.jpg
-  image: b090-bonfire-gathering.jpg
-  eyebrow: BANS IN OUR LIFETIME
-  cine_transition: burn
+  bg_dim: 0.3
   say: Governments can close churches, fine people and ban trees, but they've never found a way to stop people gathering on a cold night to eat, sing and be together.
   duration: 12.1
   act: 4
   chapter_title: PART 3 · BANS IN OUR LIFETIME
   source: John Taylor, The Vindication of Christmas (1652), cited at
-- template: viral_podcast
-  photo: b091-candles-on-map.jpg
-  font_style: cinema-impact
-  motion: static
-  shot:
-    from:
-      x: 42
-      y: 45
-      z: 1.3
-    to:
-      x: 34
-      y: 41
-      z: 1.1
+  cine_transition: burn
+- template: zoom_to_detail
+  ring: false
+  image: b091-candles-on-map.jpg
+  focus: auto
+  zoom: 1.7
+  radius: 150
+  shape: circle
+  label_side: right
+  at: surprised
   say: Which of these bans surprised you most? Tell me in the comments. (pause)
   duration: 6.5
   act: 4
   chapter_title: PART 3 · BANS IN OUR LIFETIME
   source: John Taylor, The Vindication of Christmas (1652), cited at
+  retention: re-hook
   cine_tease: Which of these bans surprised you
   cine_tease_pos: top-right-low
-  retention: re-hook
-  visual_look: noir-doc
   cine_transition: cut
-- template: chapter_map
-  mode: complete
-  caption: '*Christmas* always comes back'
-  cine_transition: dim
-  retention: payoff
-  caption_at: English
+- template: viral_podcast
+  photo: b001-dawn-footprints.jpg
+  visual_look: warm-essay
+  font_style: cinema-impact
+  motion: static
+  text: '*Christmas* always comes back'
+  text_position: center
+  shot:
+    from:
+      x: 62
+      y: 40
+      z: 1.3
+    to:
+      x: 50
+      y: 55
+      z: 1.0
   say: And if you enjoy history told in plain English, subscribe, because next time we're digging into another story they don't teach you in school.
   duration: 10.1
   act: 4
   chapter_title: PART 3 · BANS IN OUR LIFETIME
   source: John Taylor, The Vindication of Christmas (1652), cited at
+  retention: payoff
+  cine_transition: dim
 - template: end_screen
-  eyebrow: Why it matters
   question: Which of these bans *surprised* you most?
   subscribe: Subscribe
   retention: comment-question
