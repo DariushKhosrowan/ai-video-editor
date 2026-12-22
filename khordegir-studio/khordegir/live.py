@@ -264,9 +264,52 @@ RESUMABLE = {"finish", "build", "render", "stills", "enhance-voice", "shorts", "
 
 
 class StepFailedHint(RuntimeError):
-    def __init__(self, msg: str) -> None:
+    def __init__(self, msg: str, hint: str = "") -> None:
         super().__init__(msg)
-        self.hint = "see the log for the reason; after a fix press Resume — finished steps are kept"
+        self.hint = hint or "see the log for the reason; after a fix press Resume — finished steps are kept"
+
+
+PREFLIGHT_HINT = ("YouTube pre-flight refused the finished file (see the ✗ line in the log). Resume re-checks the SAME "
+                  "file, so fix the cause first: for Length, trim the take and export again, or raise format.max_minutes "
+                  "in channel.yaml (only if your YouTube channel is verified for long uploads), then press Resume")
+
+
+def _mmss(s: float) -> str:
+    s = int(round(s))
+    return f"{s // 60}:{s % 60:02d}"
+
+
+def take_length(rec: Path) -> float:
+    """Seconds the finished video will run: the take (or the kept parts of a flagged session). 0 when unknown."""
+    try:
+        if finish_mod.is_session(rec):
+            sess = json.loads(Path(rec).read_text(encoding="utf-8"))
+            durs = {str(s.get("name")): s.get("duration") for s in sess.get("segments") or [] if isinstance(s, dict)}
+            total = 0.0
+            for p in finish_mod.session_plan(sess):
+                ln = p["keep"] if p["keep"] is not None else durs.get(p["name"])
+                if ln is None:
+                    f = Path(rec).with_name(p["name"])
+                    ln = finish_mod._duration(f) if f.is_file() else None
+                if ln is None:
+                    return 0.0
+                total += float(ln)
+            return total
+        side = finish_mod.load_sidecar(Path(rec))
+        if side.get("duration"):
+            return float(side["duration"])
+        return float(finish_mod._duration(Path(rec)) or 0.0)
+    except Exception:
+        return 0.0
+
+
+def channel_max_seconds(tproj: Path) -> float:
+    try:
+        from . import channel as chn
+        ch = chn.load(chn.find_root(tproj))
+        return float(((ch.get("format") or {}).get("max_minutes")) or 15) * 60
+    except Exception:
+        return 0.0
 
 
 class Jobs:
@@ -399,7 +442,8 @@ class Jobs:
                 if code != 0:
                     if st.get("required"):
                         add_out("\n✗ stopped: this step is needed for the rest — press Resume to continue from the failed step\n")
-                    raise StepFailedHint(f"{st['label']} exited with code {code}")
+                    hint = PREFLIGHT_HINT if st["args"][:1] == ["publish"] and "pre-flight failed" in job["output"][-4000:] else ""
+                    raise StepFailedHint(f"{st['label']} exited with code {code}", hint)
                 return {"code": code}
             chain_job.add(stp.Step(f"c{i}", fn, label=st["label"], deps=[f"c{i - 1}"] if i > 1 else [],
                                    options={"args": st["args"]}, required=bool(st.get("required")), retries=0))
@@ -1224,7 +1268,7 @@ class LiveApp:
                 out = rec.with_name(rec_name[: -len(".session.json")] + ("-crisp-final.mp4" if crisp else "-final.mp4"))
             else:
                 out = rec.with_name(rec.stem + "-final.mp4") if rec.suffix.lower() == ".mp4" else rec.with_suffix(".mp4")
-        pub = self._export_publish_step(body, tproj, out)
+        pub = self._export_publish_step(body, tproj, out, rec)
         if pub:
             steps.append(pub)
         info = {"out": str(out), "outName": out.name, "folder": str(self.recorder.folder), "recording": rec_name,
@@ -1235,7 +1279,8 @@ class LiveApp:
         jid = self.jobs.start_chain(steps, PKG_DIR.parent, {"export": info})
         return {"job": jid, **info}
 
-    def _export_publish_step(self, body: Dict[str, Any], tproj: Path, out: Path) -> Optional[Dict[str, Any]]:
+    def _export_publish_step(self, body: Dict[str, Any], tproj: Path, out: Path,
+                             rec: Optional[Path] = None) -> Optional[Dict[str, Any]]:
         """Export → Upload + schedule on YouTube as the LAST step of the same resumable chain: the finished MP4 goes
         straight to ``khordegir publish`` (pre-flight on the real file → resumable upload → captions → thumbnail →
         playlist → schedule → processing). Everything that would stop it later is checked NOW, before a long export:
@@ -1265,6 +1310,15 @@ class LiveApp:
             errs = [x for x in meta["checks"]["errors"] if "video" not in x.lower() and "mp4" not in x.lower()]
             if errs:
                 raise ValueError("Upload after export: fix these in the episode first — " + "; ".join(errs))
+        if rec is not None:
+            ln = take_length(rec)
+            max_s = channel_max_seconds(Path(tproj))
+            if ln and max_s and ln > max_s + 0.5:
+                raise ValueError(
+                    f"Upload after export: this take runs {_mmss(ln)}, {_mmss(ln - max_s)} over the channel maximum "
+                    f"({_mmss(max_s)}), so YouTube pre-flight would refuse it after the whole export. Trim the take, or raise "
+                    f"format.max_minutes in channel.yaml (YouTube itself allows over 15 min only on a verified channel) — "
+                    f"or untick “Upload + schedule” to export without uploading")
         args = ["publish", str(tproj), "--video", str(out)]
         if when:
             args += ["--when", when]
