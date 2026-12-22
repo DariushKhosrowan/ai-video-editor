@@ -2051,6 +2051,11 @@
   };
   $("exForm").addEventListener("submit", (ev) => { if (ev.submitter !== $("exGo")) return; ev.preventDefault(); });
   $("exGo").onclick = async () => {
+    let body = null;
+    try { await exGo((b) => { body = b; }); }
+    catch (e) { exFailed(window.KhError ? KhError.fromException(e, "Export dialog (exGo)", body) : { message: String(e && e.message || e) }); }
+  };
+  async function exGo(keep) {
     if (rec) { setStatus("Stop the recording first", true); return; }
     const recording = exRecording();
     if (!recording) { setStatus("No recording yet — press R to record a take first", true); return; }
@@ -2059,37 +2064,89 @@
     const body = { prefs, recording, crisp: $("exVidCrisp").checked && !$("exVidCrisp").disabled, quality: $("exQuality").value,
       name: name.replace(/\.mp4$/i, "") === ex.autoName ? "" : name, extras: exExtras(),
       voiceFile: exUseVoiceFile(), voiceFileLufs: prefs.voiceFileLufs !== false ? -16 : "off" };
+    keep(body);
     try { body.publish = exPublishBody(); } catch (e) { setStatus("Upload after export: " + e.message, true); $("exPubAt").focus(); return; }
     clearTimeout(saveTimer); saveTimer = 0;
     try { localStorage.setItem(LS, JSON.stringify(prefs)); } catch (_) {}
     await saving;
+    exReset();
+    $("exError").dataset.khBusy = "1";  // an uncaught page error while starting shows up here too
     $("exProgress").hidden = false; $("exProgress").className = "ex-progress"; $("exBar").removeAttribute("value");
-    $("exStep").textContent = "Starting…"; $("exResult").innerHTML = ""; $("exLog").textContent = "";
-    let r;
-    try { r = await (await fetch("/live/export", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })).json(); }
-    catch (e) { r = { ok: false, error: e.message }; }
-    if (!r.ok) { $("exProgress").className = "ex-progress bad"; $("exStep").textContent = "✗ " + r.error; $("exBar").value = 0; return; }
+    $("exStep").textContent = "Starting…";
+    const r = await KhError.fetchJSON("/live/export", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }, body);
+    if (!r.ok) {
+      r.report.title = "Export could not start";
+      exFailed(r.report);
+      return;
+    }
     exWatch(r, body);
-  };
+  }
+  function exReset() {
+    $("exStep").hidden = true; $("exStep").classList.remove("ex-err");
+    $("exError").hidden = true; $("exError").innerHTML = ""; $("exError").dataset.khBusy = "";
+    $("exResult").innerHTML = ""; $("exLog").textContent = ""; $("exJob").innerHTML = "";
+  }
+  // a failed export: red, the full report (message, where + HTTP status, server traceback, request, JS stack, Copy
+  // details) in the dialog, the same on the console + the Studio's terminal + the desktop app's terminal — never empty
+  function exFailed(report, log) {
+    const r = window.KhError ? KhError.make(report) : report;
+    if (!log) $("exJob").innerHTML = "";  // not a job's failure: no earlier job's card under it
+    $("exProgress").hidden = false; $("exProgress").className = "ex-progress bad"; $("exBar").value = 0;
+    $("exStep").textContent = "✗ " + KhError.headline(r); $("exStep").hidden = false; $("exStep").classList.add("ex-err");
+    if (window.KhError) { KhError.show($("exError"), r); KhError.report(r); }
+    $("exError").dataset.khBusy = "1";
+    $("exLog").textContent = log || (window.KhError ? KhError.text(r) : "✗ " + r.message);
+    const det = $("exLog").closest("details"); if (det) det.open = true;
+    setStatus(KhError.headline(r), true);
+    ex.job = null; exAvailability();
+    return r;
+  }
+  // the log of a failed job, or — when its log is empty — the failed steps' own error + fix (never an empty log)
+  function exJobLog(s) {
+    if (s.output && s.output.trim()) return s.output;
+    if (s.status !== "failed") return s.output || "";
+    const lines = [];
+    ((s.inner && s.inner.steps) || []).forEach((x) => { if (x.status === "failed") lines.push(`✗ ${x.label}: ${x.error || "failed"}` + (x.hint ? `\n  fix: ${x.hint}` : "")); });
+    (s.chain || []).forEach((c) => { if (c.status === "failed" && !lines.length) lines.push(`✗ ${c.label} failed`); });
+    (s.results || []).forEach((x) => { if (x.code && !lines.length) lines.push(`✗ ${x.label} exited with code ${x.code}`); });
+    return (lines.length ? lines.join("\n") : "✗ the job failed without writing a log") + "\n(the Studio's terminal may have more)";
+  }
   // Live progress of an export job (the shared job panel, also docked over the Studio) + Resume / Retry step / Start over
   function exWatch(r, body) {
     ex.job = r; exAvailability();
     setStatus("Exporting " + r.outName + (r.publish ? " → then upload + schedule on YouTube" : "") + " …");
     clearTimeout(ex.poll);
     const tick = async () => {
-      let s;
-      try { s = await (await fetch("/live/run/" + r.job)).json(); } catch (_) { ex.poll = setTimeout(tick, 1500); return; }
+      const url = "/live/run/" + encodeURIComponent(r.job);
+      const s = await KhError.fetchJSON(url, undefined, { job: r.job });
+      if (s.ok === false && s.report && /did not answer/.test(s.report.message)) { ex.poll = setTimeout(tick, 1500); return; }  // a blip: poll again
+      if (s.ok === false || !s.status || s.status === "missing") {  // the job is unknown to the Studio: say so, don't just go red
+        const rep = s.report || KhError.make({ where: url, message: s.error || "", request: { job: r.job } });
+        rep.title = "The export job cannot be read";
+        exFailed(rep);
+        return;
+      }
       const steps = s.steps || 1, done = s.status !== "running";
       $("exBar").value = done ? 1 : Math.max(0.02, (Math.max(1, s.step) - 1) / steps);
       $("exStep").textContent = done ? (s.status === "done" ? "✓ Done" : "✗ Failed — see the log") : `Step ${s.step || 1} of ${steps}: ${s.label || "…"}`;
-      $("exLog").textContent = s.output || "";
+      $("exLog").textContent = exJobLog(s);
       if (window.JobPanel) window.JobPanel.renderInto($("exJob"), s, { log: false, onAction: async (job, mode, failed) => {
         const nr = await window.JobPanel.act(job, mode, failed);
-        if (nr && nr.ok) { $("exProgress").className = "ex-progress"; $("exResult").innerHTML = ""; exWatch(Object.assign({}, r, nr, { job: nr.job }), body); }
+        if (nr && nr.ok) { $("exProgress").className = "ex-progress"; exReset(); exWatch(Object.assign({}, r, nr, { job: nr.job }), body); }
       } });
       if (!done) { ex.poll = setTimeout(tick, 600); return; }
       const finished = !!((s.chain || [])[0] && s.chain[0].status === "done");
       $("exProgress").className = "ex-progress " + (s.status === "done" ? "ok" : "bad");
+      if (s.status !== "done") {  // the full report: the reason, the failed step's fix, the log tail, the request
+        const log = exJobLog(s);
+        const why = log.trim().split("\n").filter((x) => /^\s*✗/.test(x)).pop();
+        const failed = ((s.inner && s.inner.steps) || []).find((x) => x.status === "failed");
+        const tb = (log.match(/Traceback \(most recent call last\):[\s\S]*?(?=\n✗|\n\S[^\n]*Error:[^\n]*\n|$)/) || [""])[0];
+        exFailed({ where: "export job " + r.job + (s.label ? " · " + s.label : ""), message: (why || "").replace(/^\s*✗\s*/, "").trim()
+            || (failed && failed.error) || "", hint: (failed && failed.hint) || "", traceback: tb, request: body,
+          extra: "job log (last lines):\n" + log.split("\n").slice(-40).join("\n") }, log);
+        ex.job = r;  // keep the result handling below
+      }
       const u = (n) => "/recordings/" + encodeURIComponent(n) + "?v=" + Date.now();
       const links = [];
       const extras = (body && body.extras) || [];

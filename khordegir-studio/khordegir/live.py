@@ -312,6 +312,45 @@ def channel_max_seconds(tproj: Path) -> float:
         return 0.0
 
 
+def say_terminal(msg: str, prefix: str = "[studio error]") -> None:
+    """Print to the Studio's own terminal (stderr): request logging is quiet, so every error a dialog or a job shows
+    is printed here too, each line prefixed (the desktop app forwards these lines to its terminal)."""
+    try:
+        for line in str(msg).rstrip().splitlines() or [""]:
+            print(f"{prefix} {line}", file=sys.stderr, flush=True)
+    except Exception:  # noqa: BLE001 — a closed terminal never breaks a request
+        pass
+
+
+def request_summary(path: str, body: Any) -> str:
+    """What a request asked for, for an error report (Export: take, crisp, voice preset, music, logo, publish …)."""
+    if not isinstance(body, dict):
+        return "" if body is None else str(body)[:300]
+    p = body.get("prefs") if isinstance(body.get("prefs"), dict) else {}
+    out = []
+    for k in ("recording", "crisp", "quality", "name", "voiceFile", "extras", "publish", "profile", "mode", "step", "chain", "tool"):
+        if k in body and body[k] not in (None, "", []):
+            out.append(f"{k}={json.dumps(body[k], ensure_ascii=False, default=str)[:200]}")
+    if "voice" in p:
+        out.append("voice=" + (f"{p.get('voicePreset') or 'on'} @ {p.get('voiceLufs')} LUFS · TP {p.get('voiceTruePeak')}" if p.get("voice") else "off"))
+    if "music" in p:
+        out.append("music=" + (f"{p.get('musicTracks') or 'on'} @ {p.get('musicLevel')} dB" if p.get("music") else "off"))
+    if "logo" in p:
+        out.append("logo=" + (f"{p.get('logoFile') or 'built-in'} {p.get('logoPos') or ''}".strip() if p.get("logo") else "off"))
+    return " · ".join(out)
+
+
+def error_text(e: BaseException, tb: bool = False) -> str:
+    """``Type: message`` (+ the fix hint, + the traceback for an unexpected error) for a job log / an error reply."""
+    from . import steps as stp
+    ex = stp.explain(e)
+    out = f"✗ {ex['reason']}\n  fix: {ex['hint']}\n"
+    if tb:
+        import traceback
+        out = "".join(traceback.format_exception(type(e), e, e.__traceback__)) + out
+    return out
+
+
 class Jobs:
     """Background `python -m khordegir …` runs started from the studio menus (lint, stills/PDF, finish …)."""
 
@@ -361,9 +400,10 @@ class Jobs:
                     job["output"] = (job["output"] + line)[-20000:]
                 job["code"] = p.wait()
                 job["status"] = "done" if job["code"] == 0 else "failed"
-            except OSError as e:
-                job["output"] += f"\n{e}"
+            except Exception as e:  # noqa: BLE001 — the reason always reaches the log
+                job["output"] += "\n" + error_text(e, tb=not isinstance(e, OSError))
                 job["status"] = "failed"
+                say_terminal(f"job {jid} ({' '.join(args[:1])}) failed:\n" + error_text(e, tb=True))
 
         threading.Thread(target=run, daemon=True).start()
         return jid
@@ -397,11 +437,14 @@ class Jobs:
         def add_out(text: str) -> None:
             job["output"] = (job["output"] + text)[-60000:]
 
+        inner_failed: Dict[int, Dict[str, Any]] = {}  # chain step -> the last "step failed" event its command printed
+
         def run_cmd(i: int, st: Dict[str, Any], args: List[str]) -> int:
             env = dict(os.environ, KHORDEGIR_PROGRESS="1", PYTHONUNBUFFERED="1")
             p = subprocess.Popen([sys.executable, "-m", "khordegir", *args], cwd=str(cwd), stdout=subprocess.PIPE,
                                  stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", env=env)
             job["pid"] = p.pid
+            inner_failed.pop(i, None)
             assert p.stdout is not None
             for line in p.stdout:
                 ev = stp.parse_line(line)
@@ -418,6 +461,8 @@ class Jobs:
                             s2["pct"], s2["note"] = ev.get("pct"), ev.get("note")
                 elif ev.get("ev") == "step" and ev.get("status") in ("done", "failed"):
                     job["progress"] = None
+                    if ev.get("status") == "failed":
+                        inner_failed[i] = ev
             return p.wait()
 
         chain_job = stp.Job(jid, stp.config_dir() / "studio-jobs", kind="studio", title=job["title"], log=add_out,
@@ -435,8 +480,12 @@ class Jobs:
                 code = 1
                 try:
                     code = run_cmd(i, st, args)
-                except OSError as e:
-                    add_out(f"\n{e}")
+                except OSError as e:  # python itself could not be started
+                    add_out("\n" + error_text(e))
+                fev = inner_failed.pop(i, None)
+                if code != 0 and fev and str(fev.get("error") or "") not in job["output"][-8000:]:
+                    # the command reported its failed step only as a progress event: put the reason in the log too
+                    add_out(f"\n✗ {fev.get('label') or fev.get('step')}: {fev.get('error')}\n  fix: {fev.get('hint')}\n")
                 job["results"].append({"label": st["label"], "code": code})
                 job["chain"][i - 1]["status"] = "done" if code == 0 else "failed"
                 if code != 0:
@@ -456,27 +505,45 @@ class Jobs:
                 else:
                     chain_job.run(resume=mode != "restart", force=[f"c{i}" for i, st in enumerate(steps, 1)
                                                                    if st["args"] and st["args"][0] in RESUMABLE])
-            except stp.StepFailed:
+            except stp.StepFailed as e:
                 failed = True
+                if e.reason not in job["output"]:  # failed before a step ran (e.g. Retry step: an input is gone)
+                    add_out(f"\n✗ {e.reason}\n" + (f"  fix: {e.hint}\n" if e.hint else ""))
             except stp.JobLocked as e:
-                add_out(f"\n{e}\n")
-                failed = True
-            except Exception as e:  # noqa: BLE001
                 add_out(f"\n✗ {e}\n")
                 failed = True
-            for i, st in enumerate(steps, start=1):  # chain steps kept from an earlier run
-                rec = chain_job.manifest["steps"].get(f"c{i}") or {}
-                if rec.get("skipped") and job["chain"][i - 1]["status"] == "pending":
-                    job["chain"][i - 1]["status"] = "done"
-                    job["results"].insert(i - 1, {"label": st["label"], "code": 0, "kept": True})
-                elif rec.get("status") == "blocked":
-                    job["chain"][i - 1]["status"] = "blocked"
+            except Exception as e:  # noqa: BLE001 — unexpected: type, message, hint AND the traceback
+                add_out("\n" + error_text(e, tb=True))
+                failed = True
+            try:
+                self._after_chain(job, chain_job, steps)
+            except Exception as e:  # noqa: BLE001
+                add_out("\n" + error_text(e, tb=True))
+                failed = True
+            if failed and not job["output"].strip():
+                add_out("✗ the job stopped before any step started and gave no reason — press Resume, or Start over; "
+                        "if it stops again, run the same export from a terminal: python3 -m khordegir " + " ".join(steps[0]["args"][:2]) + "\n")
+            if failed:
+                last = [x for x in job["output"].strip().splitlines() if x.strip().startswith("✗")]
+                say_terminal(f"job {jid} ({job['title']}) failed: " + (last[-1].strip() if last else "see its log")
+                             + "\n  command: python3 -m khordegir " + " ".join(steps[min(max(job.get('step') or 1, 1), len(steps)) - 1]["args"] if steps else [])
+                             + "\n  log (last lines):\n" + "\n".join("    " + x for x in job["output"].rstrip().splitlines()[-30:]))
             job["code"] = 1 if failed else 0
             job["status"] = "failed" if failed else "done"
             job["finished"] = time.time()
 
         threading.Thread(target=run, daemon=True).start()
         return jid
+
+    @staticmethod
+    def _after_chain(job: Dict[str, Any], chain_job: Any, steps: List[Dict[str, Any]]) -> None:
+        for i, st in enumerate(steps, start=1):  # chain steps kept from an earlier run
+            rec = chain_job.manifest["steps"].get(f"c{i}") or {}
+            if rec.get("skipped") and job["chain"][i - 1]["status"] == "pending":
+                job["chain"][i - 1]["status"] = "done"
+                job["results"].insert(i - 1, {"label": st["label"], "code": 0, "kept": True})
+            elif rec.get("status") == "blocked":
+                job["chain"][i - 1]["status"] = "blocked"
 
     def resume(self, jid: str, mode: str = "resume", only: Optional[Dict[str, Any]] = None) -> str:
         """Resume / retry one step / start over — also for a job of an earlier Studio session (from its manifest)."""
@@ -1635,7 +1702,26 @@ class LiveApp:
                 self.wfile.write(body)
 
             def _json(self, obj: Any, code: int = 200):
-                self._send(code, json.dumps(obj, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
+                self._send(code, json.dumps(obj, ensure_ascii=False, default=str).encode("utf-8"), "application/json; charset=utf-8")
+
+            def _fail(self, path: str, e: BaseException, code: int, req: Any = None):
+                """An error reply the page can show completely: the message (``Type: message`` for an unexpected
+                error), the exception type, the traceback, the endpoint — and the same report on the Studio's terminal
+                (endpoint, status, request summary, traceback)."""
+                import traceback
+                unexpected = code >= 500
+                msg = str(e).strip() or f"{type(e).__name__} (no message)"
+                if isinstance(e, KeyError) or unexpected:
+                    msg = f"{type(e).__name__}: {msg}"
+                tb = "".join(traceback.format_exception(type(e), e, e.__traceback__))[-8000:]
+                out: Dict[str, Any] = {"ok": False, "error": msg, "type": type(e).__name__, "endpoint": path, "status": code,
+                                       "hint": getattr(e, "hint", "") or ""}
+                if unexpected or not isinstance(e, (ValueError, KeyError, FileNotFoundError, FileExistsError)):
+                    out["traceback"] = tb
+                summ = request_summary(path, req)
+                say_terminal(f"{path} → HTTP {code}: {msg}" + (f"\n  request: {summ}" if summ else "")
+                             + (("\n" + tb.rstrip()) if unexpected or "traceback" in out else ""))
+                return self._json(out, code)
 
             def _file(self, path: Path):
                 if not path.is_file():
@@ -1852,8 +1938,13 @@ class LiveApp:
                                        "running": [{"id": j["id"], "title": j.get("title"), "status": j["status"]}
                                                    for j in list(app.jobs.jobs.values()) if j.get("status") == "running"]})
                 if p.startswith("/live/run/"):
-                    job = app.jobs.get(p[len("/live/run/"):])
-                    return self._json(job) if job else self._json({"error": "no such job"}, 404)
+                    jid = p[len("/live/run/"):]
+                    job = app.jobs.get(jid)
+                    if job:
+                        return self._json(job)
+                    return self._json({"error": f"job {jid} is not known to this Studio (it was restarted, or the job "
+                                                "was started by another Studio window) — look for it under Resume in the "
+                                                "job panel, or press Export again", "status": "missing", "id": jid}, 404)
                 if p.startswith("/recordings/"):
                     return self._safe(app.recorder.folder, p[len("/recordings/"):])
                 if p == "/quest/prompt":  # with channel.yaml + playlists/ filled in (the open project's episode when it is one)
@@ -1960,6 +2051,14 @@ class LiveApp:
                 url = urlparse(self.path)
                 n = int(self.headers.get("Content-Length") or 0)
                 qs = dict(x.split("=", 1) for x in url.query.split("&") if "=" in x)
+                if url.path == "/live/client-error":  # a dialog / page error (error-report.js): print it on this terminal
+                    try:
+                        rep = json.loads(self.rfile.read(n) or b"{}")
+                    except ValueError:
+                        rep = {}
+                    rep = rep if isinstance(rep, dict) else {"text": str(rep)}
+                    say_terminal(f"page ({rep.get('where') or 'studio'}):\n" + str(rep.get("text") or "(no details sent)")[:20000])
+                    return self._json({"ok": True})
                 if url.path.startswith("/live/run/") and url.path.endswith("/resume"):
                     # Resume from the failed step (default) | Retry this step only | Start over
                     try:
@@ -1969,7 +2068,9 @@ class LiveApp:
                         only = {"chain": int(body.get("chain") or 1), "step": body.get("step")} if mode == "step" else None
                         new = app.jobs.resume(jid, "restart" if mode == "restart" else "resume", only)
                     except (ValueError, OSError) as e:
-                        return self._json({"ok": False, "error": str(e)}, 400)
+                        return self._fail(url.path, e, 400, locals().get("body"))
+                    except Exception as e:  # noqa: BLE001
+                        return self._fail(url.path, e, 500, locals().get("body"))
                     j = app.jobs.get(new) or {}
                     return self._json({"ok": True, "job": new, **{k: v for k, v in j.items() if k in ("export",)},
                                        **((j.get("export") or {}))})
@@ -2073,6 +2174,7 @@ class LiveApp:
                                 "/live/export", "/live/reveal", "/live/state", "/live/recent/clear", "/live/recent/open",
                                 "/live/prefs/import", "/live/prefs/reset", "/live/prefs/project", "/live/voice/extract",
                                 "/live/voice/normalize-preview"):
+                    body = None
                     try:
                         body = json.loads(self.rfile.read(n) or b"{}")
                         if url.path == "/live/rec/start":
@@ -2124,9 +2226,11 @@ class LiveApp:
                         app.open_project(str(body.get("name") or ""))
                         return self._json({"ok": True, "meta": app.meta})
                     except KeyError as e:
-                        return self._json({"ok": False, "error": str(e)}, 404)
+                        return self._fail(url.path, e, 404, body)
                     except (ValueError, TypeError, OSError) as e:
-                        return self._json({"ok": False, "error": str(e)}, 400)
+                        return self._fail(url.path, e, 400, body)
+                    except Exception as e:  # noqa: BLE001 — never a silent dropped request: type, message, traceback
+                        return self._fail(url.path, e, 500, body)
                 if url.path in ("/quest/state", "/quest/ingest"):
                     try:
                         body = json.loads(self.rfile.read(n) or b"{}")

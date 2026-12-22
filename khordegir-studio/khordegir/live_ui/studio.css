@@ -238,6 +238,7 @@ dialog.export form { display: flex; flex-direction: column; max-height: calc(92v
 .ex-progress pre { max-height: 22vh; overflow: auto; background: #0b0b0e; padding: 8px; border-radius: 6px; font: 12px/1.4 ui-monospace, Consolas, monospace; white-space: pre-wrap; user-select: text; }
 .ex-progress.ok { border-color: #2f6b4a; }
 .ex-progress.bad { border-color: #7a2a2e; }
+.ex-progress #exStep.ex-err { display: block; color: #ff9a9a; font-weight: 600; white-space: pre-wrap; user-select: text; }
 .ex-menu { padding: 0 20px 16px; align-items: center; }
 .ex-menu .grow { flex: 1; }
 dialog .primary.big { font-size: 16px; padding: 10px 28px; }
@@ -528,3 +529,11 @@ button.big { font-size: 17px; padding: 10px 22px; }
 .vo-chip .vo-txt { overflow: hidden; text-overflow: ellipsis; transition: max-width .6s ease, opacity .6s ease; max-width: 30vw; }
 .vo-chip.short .vo-txt { max-width: 7.5em; }
 .vo-chip .vo-x { background: none; border: 0; color: #9fd3a8; cursor: pointer; font-size: 13px; line-height: 1; padding: 0 5px; }
+
+/* error reports (error-report.js): complete, copyable, never an empty red box */
+.kh-error-box { margin: 8px 0; padding: 8px 10px; border: 1px solid #7a2a2e; border-radius: 8px; background: #1c0f11; user-select: text; }
+.kh-error-box .kh-err-head { color: #ff9a9a; font-weight: 600; white-space: pre-wrap; }
+.kh-error-box .kh-err-hint { color: #ffcf8a; margin-top: 3px; white-space: pre-wrap; }
+.kh-error-box .kh-err-meta { color: #9a96a0; font-size: 12px; margin-top: 3px; }
+.kh-error-box .kh-err-text { max-height: 30vh; overflow: auto; background: #0b0b0e; padding: 8px; border-radius: 6px; font: 12px/1.4 ui-monospace, Consolas, monospace; white-space: pre-wrap; user-select: text; }
+.kh-error-box .kh-err-copied { color: #9ad09a; font-size: 12px; }

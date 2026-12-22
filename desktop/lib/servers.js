@@ -45,12 +45,20 @@ function findPython(roots) {
   return "python3";
 }
 
+// a packaged app does not copy the servers' output to the terminal (main.js log()), so their error lines are echoed here
+const ECHO_ERRORS = (() => { try { return !!require("electron").app.isPackaged; } catch (_) { return false; } })();
+
 class ManagedProcess {
   constructor(name, log) { this.name = name; this.log = log; this.proc = null; this.tail = ""; this.port = 0; }
   spawn(cmd, args, opts) {
     this.tail = "";
     this.proc = spawn(cmd, args, Object.assign({ stdio: ["ignore", "pipe", "pipe"] }, opts));
-    const sink = (d) => { const s = String(d); this.tail = (this.tail + s).slice(-6000); this.log(`[${this.name}] ${s.trimEnd()}`); };
+    const sink = (d) => {
+      const s = String(d); this.tail = (this.tail + s).slice(-6000); this.log(`[${this.name}] ${s.trimEnd()}`);
+      // the Studio's error reports ("[studio error] …" lines) always reach the terminal, also in a packaged app
+      const errs = s.split("\n").filter((l) => l.startsWith("[studio error]"));
+      if (errs.length && ECHO_ERRORS) { try { process.stderr.write(errs.join("\n") + "\n"); } catch (_) {} }
+    };
     this.proc.stdout.on("data", sink); this.proc.stderr.on("data", sink);
     this.proc.on("error", (e) => sink(`spawn error: ${e.message}\n`));
     this.proc.on("exit", (code, sig) => this.log(`[${this.name}] exited ${code ?? sig}`));
