@@ -25,8 +25,9 @@ episodes:
   url: ''
 - slug: medieval-monastery-day-en
   title: A Quiet Day Inside a Medieval Monastery | Calm History for Bedtime
-  status: planned
+  status: scripted
   url: ''
+  publish_at: '2026-12-27T20:00:00Z'
 - slug: medieval-village-food-en
   title: What Medieval Villagers Ate Through the Year | Calm History for Bedtime
   status: planned

@@ -42,3 +42,26 @@
 | img/rv-south.jpg | 34 | Rievaulx Abbey, the presbytery seen from the south | Tilman2007 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:1175724_Rievaulx_Abbey,_Church,_Presbytery,_seen_from_the_south_Rievaulx_20240522_0050_DxO.jpg |
 
 <!-- khordegir generate: end -->
+
+## High-resolution versions and clips (process/licenses.py)
+
+Larger copies of pictures already listed above, for the calm cinema's push-ins and traverses (same Commons files, same licences), and the four muted clips shared with episode 1.
+
+- `hd/pm-rievaulx.jpg` — high-resolution version of `pm-rievaulx.jpg` · Penny Magazine 1836 241 The Abbey of Rievaulx.jpg · Unknown artistUnknown artist · Public domain · https://commons.wikimedia.org/wiki/File:Penny_Magazine_1836_241_The_Abbey_of_Rievaulx.jpg
+  - **Date / origin:** June 25, 1836 · The Abbey of Rievaulx, Penny Magazine engraving (1836)
+- `hd/rv-girtin.jpg` — high-resolution version of `rv-girtin.jpg` · Thomas Girtin - Rievaulx Abbey, Yorkshire - Google Art Project.jpg · Thomas Girtin · Public domain · https://commons.wikimedia.org/wiki/File:Thomas_Girtin_-_Rievaulx_Abbey,_Yorkshire_-_Google_Art_Project.jpg
+  - **Date / origin:** circa 1796date QS:P571,+1796-00-00T00:00:00Z/9,P1480,Q5727902 · Thomas Girtin, Rievaulx Abbey, Yorkshire (watercolour, c. 1798)
+- `hd/rv-greater-1908.jpg` — high-resolution version of `rv-greater-1908.jpg` · The greater abbeys of England (1908) (14598412010).jpg · Francis Aidan Gasquet · No restrictions · https://commons.wikimedia.org/wiki/File:The_greater_abbeys_of_England_(1908)_(14598412010).jpg
+  - **Date / origin:** 1908date QS:P571,+1908-00-00T00:00:00Z/9 · Rievaulx valley, painting in The Greater Abbeys of England (1908)
+- `hd/rv-terrace.jpg` — high-resolution version of `rv-terrace.jpg` · Rievaulx Terrace from Flickr 15.jpg · Martin Stone · CC BY-SA 2.0 · https://commons.wikimedia.org/wiki/File:Rievaulx_Terrace_from_Flickr_15.jpg
+  - **Date / origin:** 2019-08-19 16:34:40 · Rievaulx Abbey seen from Rievaulx Terrace
+- `hd/rv-turner.jpg` — high-resolution version of `rv-turner.jpg` · Rivaux Abbey, Yorkshire (Liber Studiorum, part X, plate 51) MET DP821489.jpg · Henry Dawe / J. M. W. Turner · Public domain · https://commons.wikimedia.org/wiki/File:Rivaux_Abbey,_Yorkshire_(Liber_Studiorum,_part_X,_plate_51)_MET_DP821489.jpg
+  - **Date / origin:** 23 May 1812date QS:P571,+1812-05-23T00:00:00Z/11 · J. M. W. Turner, Rivaux Abbey, Yorkshire (Liber Studiorum, 1812), The Met
+- `clips/clip-candle.webm` — Corona.Candle.webm · Bautsch · CC0 1.0 · https://commons.wikimedia.org/wiki/File:Corona.Candle.webm
+  - **Date:** 2020-06-29 · **Origin:** a single candle in the dark. Excerpt 0:01–0:15, cropped to the candle, graded.
+- `clips/clip-church-candles.webm` — Candles+camera dolly.ogv · Pixelmaniac pictures · Public domain · https://commons.wikimedia.org/wiki/File:Candles%2Bcamera_dolly.ogv
+  - **Date:** 2014-01-20 · **Origin:** votive candles, slow camera dolly. Excerpt 0:36–0:50, desaturated and graded.
+- `clips/clip-hearth-fire.webm` — Valley Forge Yule Log.webm · Gregory Purifoy, National Park Service / Valley Forge National Historical Park · Public domain (work of the US federal government) · https://commons.wikimedia.org/wiki/File:Valley_Forge_Yule_Log.webm
+  - **Date:** 2020-12-02 · **Origin:** a log fire in a stone hearth, Valley Forge NHP, Pennsylvania (USA). Excerpt 1:32–1:46, graded.
+- `clips/clip-snowfall.webm` — Snowfall.webm · Cody Logan (User:Clpo13) · CC BY 3.0 · https://commons.wikimedia.org/wiki/File:Snowfall.webm
+  - **Date:** 2019-02-03 · **Origin:** snow falling in front of an evergreen. Excerpt 0:06–0:18, cropped to the falling snow, denoised and graded (CC BY 3.0 derivative; credit below).
