@@ -112,6 +112,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_bench.add_argument("--duration", type=float, default=4.0, help="Synthetic audio length in seconds (default: 4.0)")
     p_bench.add_argument("--fps", type=int, default=60, help="Target FPS (default: 60)")
 
+    p_scr = sub.add_parser("script", help="Write <project>/script.md: the whole narration as clean Markdown, easy to copy into an AI tool")
+    p_scr.add_argument("project", nargs="?", default=".")
     p_lint = sub.add_parser("lint", help="Check a video.yaml project (templates, fields, images, markup, layouts) before building")
     p_lint.add_argument("folder", help="Project directory containing video.yaml")
     p_lint.add_argument("--strict", action="store_true", help="Treat WARN as failure too")
@@ -724,6 +726,15 @@ def main(argv: Optional[List[str]] = None) -> int:
         res = run_benchmark(duration_sec=args.duration, fps=args.fps)
         print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0
+
+    if args.command == "script":
+        from .script_md import write_script
+        return 0 if write_script(args.project, quiet=False) else 1
+
+    _proj = getattr(args, "folder", None) or getattr(args, "project", None)
+    if args.command in ("lint", "stills", "build", "render", "finish", "reel", "images", "live", "studio") and isinstance(_proj, (str, Path)):
+        from .script_md import write_script
+        write_script(_proj)
 
     if args.command == "lint":
         if getattr(args, "fit", False):
