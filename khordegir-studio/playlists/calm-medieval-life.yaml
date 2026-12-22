@@ -29,8 +29,9 @@ episodes:
   url: ''
 - slug: medieval-village-food-en
   title: What Medieval Villagers Ate Through the Year | Calm History for Bedtime
-  status: planned
+  status: scripted
   url: ''
+  publish_at: '2026-12-28T20:00:00Z'
 - slug: medieval-peasant-cottage-en
   title: 'Inside a Medieval Peasant Cottage: Hearth, Home and Animals | Calm History for Bedtime'
   status: planned
