@@ -49,6 +49,7 @@
     voiceFileLufs: true,
     music: false, musicTracks: "dark-secret", musicLevel: -14, musicDuck: 9, musicFadeIn: 1.5, musicFadeOut: 4,
     exportSource: "auto", exportVideo: "recorded", exportQuality: "high", exportExtras: "", exportOpen: false, exportPublish: false, exportPubWhen: "slot",
+    jobAutoClose: true, // job-autoclose.js: a job window / Export… closes itself a few seconds after its job ends well
   };
   // the keys Export… shows; "Reset to recommended" / "Save as my default" act on exactly these
   const EXPORT_KEYS = Object.keys(DEFAULTS).filter((k) => /^(logo(?!Bust)|voice|music|export)/.test(k));
@@ -1270,7 +1271,7 @@
     $("pKeepLive").checked = !!p.keepLive; $("pAutoFlag").checked = !!p.autoFlag; $("pRetakeCd").value = p.retakeCountdown; $("pPreroll").value = p.preroll; $("pLevelWarn").checked = !!p.levelWarn;
     $("pSource").value = p.source; $("pClean").checked = p.clean; $("pCam").checked = p.cam; $("pCamPos").value = p.camPos; $("pCamSize").value = p.camSize;
     $("pCountdown").value = p.countdown; $("pMbps").value = p.mbps || 0;
-    $("pQuality").value = p.quality; $("pEncoder").value = p.encoder; $("pDirect").checked = !!p.direct; $("pPerfWarn").checked = !!p.perfWarn; $("perfHint").textContent = ""; $("pPrefix").value = p.prefix; $("pFolder").value = p.folder; $("pSfx").checked = p.sfx;
+    $("pQuality").value = p.quality; $("pEncoder").value = p.encoder; $("pDirect").checked = !!p.direct; $("pPerfWarn").checked = !!p.perfWarn; $("pJobAutoClose").checked = p.jobAutoClose !== false; $("perfHint").textContent = ""; $("pPrefix").value = p.prefix; $("pFolder").value = p.folder; $("pSfx").checked = p.sfx;
     logoDraft = { logo: !!p.logo, logoFile: p.logoFile || "", logoOpacity: p.logoOpacity, logoSize: p.logoSize, logoMargin: p.logoMargin, logoPos: p.logoPos || "br" };
     $("pLogoPos").value = p.logoPos || "br"; $("pLogo").checked = !!p.logo; $("pLogoOpacity").value = p.logoOpacity; $("pLogoSize").value = p.logoSize; $("pLogoMargin").value = p.logoMargin;
     logoInputs();
@@ -1572,7 +1573,7 @@
       font: $("pFont").value, lh: n("pLh", 1.32), fg: $("pFg").value, bg: $("pBg").value, acc: $("pAcc").value,
       keys: { next: $("kNext").value, prev: $("kPrev").value, blank: $("kBlank").value, record: $("kRecord").value || "r, R", pause: $("kPause").value || "k, K, Pause", flag: $("kFlag").value || "a, A", flagPrev: $("kFlagPrev").value || "[", flagNext: $("kFlagNext").value || "]", retake: $("kRetake").value || "x, X", timeline: $("kTimeline").value || "t, T" },
       source: $("pSource").value, mic: $("pMic").value, clean: $("pClean").checked, cam: $("pCam").checked, camDev: $("pCamDev").value, camPos: $("pCamPos").value, camSize: n("pCamSize", 22),
-      countdown: Math.round(n("pCountdown", 3)), mbps: Math.max(0, n("pMbps", 0)), quality: $("pQuality").value, encoder: $("pEncoder").value, direct: $("pDirect").checked, perfWarn: $("pPerfWarn").checked, prefix: $("pPrefix").value || "take", folder: $("pFolder").value.trim(), sfx: $("pSfx").checked, flags: $("pFlags").checked,
+      countdown: Math.round(n("pCountdown", 3)), mbps: Math.max(0, n("pMbps", 0)), quality: $("pQuality").value, encoder: $("pEncoder").value, direct: $("pDirect").checked, perfWarn: $("pPerfWarn").checked, jobAutoClose: $("pJobAutoClose").checked, prefix: $("pPrefix").value || "take", folder: $("pFolder").value.trim(), sfx: $("pSfx").checked, flags: $("pFlags").checked,
       keepLive: $("pKeepLive").checked, autoFlag: $("pAutoFlag").checked, retakeCountdown: Math.max(0, Math.round(n("pRetakeCd", 2))),
       preroll: Math.max(0, Math.min(15, n("pPreroll", 0))), levelWarn: $("pLevelWarn").checked,
       logo: $("pLogo").checked, logoFile: logoDraft ? logoDraft.logoFile : prefs.logoFile, logoOpacity: Math.max(0, Math.min(1, n("pLogoOpacity", 0.35))),
@@ -2162,6 +2163,7 @@
         return;
       }
       const steps = s.steps || 1, done = s.status !== "running";
+      if (!done) ex.sawRun = r.job;
       $("exBar").value = done ? 1 : Math.max(0.02, (Math.max(1, s.step) - 1) / steps);
       $("exStep").textContent = done ? (s.status === "done" ? "✓ Done" : "✗ Failed — see the log") : `Step ${s.step || 1} of ${steps}: ${s.label || "…"}`;
       $("exLog").textContent = exJobLog(s);
@@ -2205,6 +2207,15 @@
       ex.job = null; exAvailability();
       ex.unseen = !(exFloat && exFloat.expanded());
       if (finished && prefs.exportOpen) fetch("/live/reveal", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => {});
+      // it ended well while you watched: "Done ✓ — closing in 3s", then the panel closes (Preferences → Recording →
+      // Close job windows when done); the file stays one click away (toast: ▶ Play · Show · Exports…, and its chip)
+      if (ex.sawRun === r.job && window.KhAutoClose && KhAutoClose.isSuccess(s) && exFloat && exFloat.expanded()) {
+        const yt = (s.output || "").match(/✓ (https:\/\/youtu\.be\/[\w-]+)/);
+        const actions = [{ label: "▶ Play", href: u(r.outName) }, { label: "Show", run: () => window.KhJobs && window.KhJobs.open(r.job) }];
+        if (yt) actions.push({ label: "▶ YouTube", href: yt[1] });
+        actions.push({ label: "Exports…", run: () => exportsDlg() });
+        KhAutoClose.arm($("dlgExport"), { host: $("exProgress"), toast: { text: "✓ " + (r.publish ? "Exported + uploaded " : "Exported ") + r.outName, actions } });
+      }
     };
     if (window.JobPanel) window.JobPanel.track(r.job);
     tick();
@@ -3181,7 +3192,7 @@
     prompter: ["fs", "mirror", "nextLine", "thumb", "layout", "split", "dictFa", "readVoice", "readRate", "readGap", "readStop"],
     look: ["font", "lh", "fg", "bg", "acc"],
     keys: ["keys"],
-    recording: ["source", "mic", "clean", "cam", "camDev", "camPos", "camSize", "countdown", "quality", "encoder", "mbps", "direct", "perfWarn", "prefix", "folder", "keepLive", "levelWarn", "sfx"],
+    recording: ["source", "mic", "clean", "cam", "camDev", "camPos", "camSize", "countdown", "quality", "encoder", "mbps", "direct", "perfWarn", "prefix", "folder", "keepLive", "levelWarn", "sfx", "jobAutoClose"],
     retakes: ["flags", "autoFlag", "retakeCountdown", "preroll"],
     logo: ["logo", "logoOpacity", "logoSize", "logoMargin", "logoPos"],   // your uploaded logo file stays
     voice: Object.keys(DEFAULTS).filter((k) => /^voice/.test(k)),
