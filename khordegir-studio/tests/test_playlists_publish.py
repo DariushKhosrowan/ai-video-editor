@@ -26,6 +26,13 @@ def studio(tmp_path, monkeypatch):
     shutil.copy(ROOT / "channel.yaml", tmp_path / "channel.yaml")
     (tmp_path / "playlists").mkdir()
     shutil.copy(ROOT / "playlists" / "calm-medieval-life.yaml", tmp_path / "playlists")
+    # freeze the seeded state (episode 1 scripted, 2-5 planned, nothing scheduled) so these tests don't depend on how far
+    # the real playlist has moved on as episodes are made
+    pl = pls.load("calm-medieval-life", tmp_path)
+    for e in pl["episodes"][1:]:
+        e["status"] = "planned"
+        e.pop("publish_at", None)
+    pls.save(pl, tmp_path)
     (tmp_path / "videos").mkdir()
     monkeypatch.setenv("KHORDEGIR_ROOT", str(tmp_path))
     return tmp_path
@@ -37,7 +44,11 @@ def test_seeded_playlist_has_christmas_first_and_four_planned():
     assert pl["title"] == "Calm Medieval Life | History for Bedtime"
     eps = pl["episodes"]
     assert len(eps) == 5 and eps[0]["slug"] == "medieval-christmas-en" and eps[0]["status"] == "scripted"
-    assert [e["status"] for e in eps[1:]] == ["planned"] * 4
+    assert [e["slug"] for e in eps[1:]] == ["medieval-winter-nights-en", "medieval-monastery-day-en",
+                                            "medieval-village-food-en", "medieval-peasant-cottage-en"]
+    assert all(e["status"] in pls.STATUSES for e in eps[1:])     # planned until made, then moved forward
+    sched = [e["publish_at"] for e in eps if e.get("publish_at")]
+    assert len(sched) == len(set(sched))                          # never two episodes in one slot
     titles = [e["title"] for e in eps]
     assert len(set(titles)) == 5 and all(t.endswith(" | Calm History for Bedtime") and len(t) <= 100 for t in titles)
     assert all(e["slug"].endswith("-en") for e in eps)
