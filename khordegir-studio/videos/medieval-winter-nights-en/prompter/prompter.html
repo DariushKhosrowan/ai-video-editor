@@ -1,0 +1,108 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><title>Teleprompter</title>
+<style>
+@font-face{font-family:V;src:url("fonts/Vazirmatn-Bold.ttf")}
+html,body{margin:0;background:#000;color:#fff;font-family:V,Vazirmatn,Tahoma,sans-serif;overflow:hidden;height:100%}
+#bar{position:fixed;top:0;left:0;right:0;background:#111;color:#FFD600;font-size:22px;padding:8px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:2}
+#bar-end{display:flex;align-items:center;gap:12px}
+#next{color:#9E9E9E}
+#focusBtn{background:#222;color:#FFD600;border:1px solid rgba(255,214,0,.45);border-radius:6px;padding:4px 10px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
+#focusBtn:hover{background:#333}
+#wrap{position:absolute;top:50px;bottom:122px;left:0;right:0;overflow:hidden;cursor:pointer}
+#txt{padding:30px 6%;font-size:var(--fs,46px);line-height:1.75;text-align:left;white-space:pre-wrap;word-break:break-word}
+#txt .cur{color:#fff}
+#guide{position:fixed;top:32%;left:0;right:0;height:3px;background:rgba(255,214,0,.35);z-index:1;pointer-events:none}
+body.mirror #wrap{transform:scaleX(-1)}
+#help{position:fixed;bottom:2px;left:10px;font-size:13px;color:#555}
+#tl{position:fixed;bottom:22px;left:10px;right:10px;height:64px;display:flex;gap:6px;z-index:3;direction:ltr}
+.act{position:relative;background:#222;border-radius:8px;overflow:hidden;color:#bbb;font-size:15px;padding:6px 8px;box-sizing:border-box}
+.act.done{background:#1B5E20;color:#fff}.act.rec{background:#B71C1C;color:#fff;animation:p 1s infinite}
+.act.here{outline:3px solid #FFD600}
+@keyframes p{50%{background:#E53935}}
+.act b{display:block;font-size:16px}
+#tot{position:fixed;bottom:92px;left:14px;font-size:16px;color:#9E9E9E;z-index:3}
+#recdot{position:fixed;top:60px;left:16px;font-size:22px;color:#E53935;z-index:3;display:none}
+body.focus-mode #bar,body.focus-mode #guide,body.focus-mode #help,body.focus-mode #recdot,body.focus-mode #tot,body.focus-mode #tl{display:none!important}
+body.focus-mode #wrap{position:fixed;inset:0;top:0;bottom:0;left:0;right:0;display:flex;flex-direction:column;justify-content:center;align-items:stretch;overflow:hidden;cursor:pointer}
+body.focus-mode #txt{padding:4vh 5vw;box-sizing:border-box;width:100%;font-size:var(--fs,46px);line-height:1.5;text-align:left;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+#txt{direction:ltr;font-family:Inter,'Segoe UI',Arial,sans-serif}</style></head><body>
+<div id="bar"><span id="where"></span><span id="bar-end"><span id="next"></span><button id="focusBtn" type="button" aria-pressed="false" title="Focus mode / max text (F)">Focus (F)</button></span></div><div id="guide"></div>
+<div id="wrap"><div id="txt"></div></div>
+<div id="help">←/→ or click: step · Space: auto-scroll · ↑/↓ speed · +/- size · M mirror · F focus</div>
+<script>window.TOTAL_HINT="11:30";
+const S=[{"n": 1, "act": 1, "lay": "full-frame slide", "slide": 1, "time": "", "text": "Welcome. Come in, and find a place near the fire. [pause 2s] It is a January evening in an English village, some six or seven hundred years ago. Snow lies on the thatch. Inside one small house, a fire glows in the middle of the floor, and its smoke drifts slowly up into the dark of the roof."}, {"n": 2, "act": 1, "lay": "full-frame slide", "slide": 2, "time": "", "text": "Outside, it is not yet four o'clock, and the light is already going. [pause 1s] At this time of year, the night here lasts for about sixteen hours. No lamps in the lane. No glow on the horizon. Only the stars, the snow, and a few small fires. [pause 2s] So how did people fill all those long, dark hours, night after night, until the spring?"}, {"n": 3, "act": 1, "lay": "full-frame slide", "slide": 3, "time": "", "text": "Tonight, we will spend one of those evenings with them. The Christmas feast is over, the twelve days are done, and the deep of winter has settled on the village. [pause 1s] Customs differed from place to place, so where the old records are thin, I will gently say so."}, {"n": 4, "act": 1, "lay": "full-frame slide", "slide": 4, "time": "", "text": "In the middle of a winter's day, the sun barely clears the trees. It rises after eight, by our clocks, and by four it has gone again. [pause 1s] Every hour of daylight is precious, and the work of the day is fitted carefully inside it."}, {"n": 5, "act": 1, "lay": "full-frame slide", "slide": 5, "time": "", "text": "The house is long and low, built of timber and clay, with a roof of thatch. The small windows are shuttered against the wind. [pause 1s] Inside, the main room is open all the way up to the rafters, and the fire burns on a hearth in the middle of the floor."}, {"n": 6, "act": 1, "lay": "full-frame slide", "slide": 6, "time": "", "text": "In some villages, especially in the hills of the south-west, the family's cattle spend the winter under the same roof. [pause 1s] They stand at the lower end of the house, beyond a passage that runs across it. In the quiet, you can hear them shift, and breathe, and their warmth drifts through the house."}, {"n": 7, "act": 1, "lay": "full-frame slide", "slide": 7, "time": "", "text": "At Hound Tor, on Dartmoor, you can still walk among the low stone walls of houses like these, lived in some seven hundred years ago. [pause 1s] The family lived at the upper end, around the hearth. The animals lived at the lower end, where a stone drain still runs down the middle of the floor."}, {"n": 8, "act": 2, "lay": "full-frame slide", "slide": 8, "time": "", "text": "The fire is the centre of everything. It gives heat, and light, and it cooks the food. [pause 1s] Keeping it fed is a daily task, and in winter, wood is precious."}, {"n": 9, "act": 2, "lay": "full-frame slide", "slide": 9, "time": "", "text": "On many manors, tenants had an old right to gather fuel from the lord's woods, sometimes called firebote. [pause 1s] Usually it meant dead wood: fallen branches, and the thin growth beneath the great trees. Cutting down a living tree was another matter, and the manor court could fine you for it."}, {"n": 10, "act": 2, "lay": "full-frame slide", "slide": 10, "time": "", "text": "There is an old saying, by hook or by crook. One explanation, and it is only one, is that it comes from rights like these: pulling down dead branches with a hook, or a shepherd's crook. [pause 2s] Whatever its origin, the woodpile by the door grows a little smaller, week by week."}, {"n": 11, "act": 2, "lay": "full-frame slide", "slide": 11, "time": "", "text": "When the fire is not enough, there are other small lights. [pause 1s] Churches and rich households burn candles of beeswax, which burn clean and smell sweet. But beeswax is costly. In ordinary homes, the light comes from tallow, or from rushes."}, {"n": 12, "act": 2, "lay": "full-frame slide", "slide": 12, "time": "", "text": "A rushlight is a simple thing. The rush is peeled to its soft white pith, and the pith is drawn through melted fat. [pause 1s] Held in a little stand, it burns with a small, steady flame. One about as long as your arm might last for half an hour."}, {"n": 13, "act": 2, "lay": "full-frame slide", "slide": 13, "time": "", "text": "Tallow candles are made from animal fat, saved from the cooking pot and the autumn butchering. [pause 1s] They burn a little longer than rushes, but they are brownish, and smoky, and they smell of the kitchen. Still, on a long night, a small flame is a welcome thing."}, {"n": 14, "act": 2, "lay": "full-frame slide", "slide": 14, "time": "", "text": "In the towns, when evening came, fires had to be put out or covered, against the danger of fire spreading. This was the curfew, from the old French couvre-feu: cover the fire. [pause 1s] A pottery cover could be set over the embers, keeping them alive until morning, when a breath from the bellows woke them again."}, {"n": 15, "act": 3, "lay": "full-frame slide", "slide": 15, "time": "", "text": "Winter evenings are not idle. There are many small tasks that can be done by firelight, with the hands, while the talk goes on. [pause 2s] And there is one task that is almost never finished."}, {"n": 16, "act": 3, "lay": "full-frame slide", "slide": 16, "time": "", "text": "Spinning. Every piece of cloth begins as thread, and every thread has to be spun. [pause 1s] For most of the Middle Ages, women spun with a distaff and a spindle: the wool held loosely on a stick, the spindle turning and dropping, slowly twisting the fibres into yarn."}, {"n": 17, "act": 3, "lay": "full-frame slide", "slide": 17, "time": "", "text": "A distaff could be tucked under the arm, so spinning went everywhere: by the fire, at the door, even along the path to the fields. [pause 2s] And in the early thirteen hundreds, a newer tool appears in English pictures: the great spinning wheel, turned by hand."}, {"n": 18, "act": 3, "lay": "full-frame slide", "slide": 18, "time": "", "text": "In the Luttrell Psalter, made in Lincolnshire around thirteen thirty, a woman turns one of these wheels, while beside her another woman cards the wool with a pair of fine-toothed hand cards. [pause 1s] It is a quiet scene at the foot of a page, a small window onto everyday work."}, {"n": 19, "act": 3, "lay": "full-frame slide", "slide": 19, "time": "", "text": "The men's hands are busy too. Perhaps a harness is mended, or a tool handle shaped, or a basket woven from willow. [pause 1s] There is always something to sharpen, or patch, or make again."}, {"n": 20, "act": 3, "lay": "full-frame slide", "slide": 20, "time": "", "text": "By day, the sound of threshing goes on in the barns all winter. Two men face each other and swing their flails in turn, beating the grain from the straw. [pause 2s] Thump, and thump. A slow and steady rhythm, from the morning into the short afternoon."}, {"n": 21, "act": 3, "lay": "full-frame slide", "slide": 21, "time": "", "text": "Supper is simple. A pottage of peas or beans, thickened with oats or barley, perhaps with a little bacon from the side that hangs in the smoke. [pause 1s] Coarse bread, and ale. The pot sits at the edge of the fire, and its smell fills the house."}, {"n": 22, "act": 4, "lay": "full-frame slide", "slide": 22, "time": "", "text": "And when the work is put away, there is talk. [pause 1s] News of the village, a neighbour's new calf, the price of grain at market. Old stories, told once more, as the fire settles."}, {"n": 23, "act": 4, "lay": "full-frame slide", "slide": 23, "time": "", "text": "Some stories had heroes. In a long English poem written around thirteen seventy seven, called Piers Plowman, a lazy priest admits that he cannot say his prayers properly. [pause 1s] But, he says, I know rhymes of Robin Hood. It is the earliest certain mention of Robin Hood that survives."}, {"n": 24, "act": 4, "lay": "full-frame slide", "slide": 24, "time": "", "text": "So by then, it seems, tales of the outlaw in the greenwood were already well known, passed from one teller to the next. [pause 2s] We cannot know exactly where they were told. But it is easy to picture one on a winter evening, close to the fire."}, {"n": 25, "act": 4, "lay": "full-frame slide", "slide": 25, "time": "", "text": "There were riddles, too, and some were very old. About a thousand years ago, someone copied nearly a hundred of them into a book that is still kept at Exeter Cathedral. [pause 1s] One of them is a single line. A wonder happened on the way. Water became bone. [pause 2s] Most readers think the answer is ice."}, {"n": 26, "act": 4, "lay": "full-frame slide", "slide": 26, "time": "", "text": "And there were games. One of the most popular in medieval Europe was merrills, which we now call nine men's morris. [pause 1s] Its board is just three squares, one inside another, joined by lines. It could be scratched into stone, cut into wood, or drawn in the earth, and played with pebbles."}, {"n": 27, "act": 4, "lay": "full-frame slide", "slide": 27, "time": "", "text": "Boards like these are still found scratched into old stone: on castle window seats, and on the benches of abbey cloisters. [pause 1s] Two players, a line of three, the quiet click of a counter, and the fire crackling beside them."}, {"n": 28, "act": 4, "lay": "full-frame slide", "slide": 28, "time": "", "text": "An old English rhyme about the months gives January a single line: by this fire I warm my hands. [pause 2s] And in the calendars painted in prayer books, the winter pictures are nearly always the same: people sitting close to the fire, warming their hands and feet."}, {"n": 29, "act": 5, "lay": "full-frame slide", "slide": 29, "time": "", "text": "Night after night, the winter goes on. Frost on the shutters. Icicles along the edge of the thatch. [pause 1s] And yet, so slowly at first that hardly anyone notices, the evenings begin to stretch."}, {"n": 30, "act": 5, "lay": "full-frame slide", "slide": 30, "time": "", "text": "By the start of February, the day is already well over an hour longer than it was at midwinter. [pause 1s] There is a little more light for the threshing, and a little more light for the walk home."}, {"n": 31, "act": 5, "lay": "full-frame slide", "slide": 31, "time": "", "text": "On the second of February comes Candlemas, when candles are carried to church to be blessed. [pause 1s] And in the old calendars, the other pictures for February show work beginning again: digging, and pruning, and the first turning of the soil."}, {"n": 32, "act": 5, "lay": "full-frame slide", "slide": 32, "time": "", "text": "So the village comes through the winter, the way it always has: with a fire kept alive, a little light, busy hands, and good company. [pause 2s] Thank you for spending this winter evening with me, in a village of long ago. If you enjoyed it, you are welcome to subscribe, and join me for another quiet story from the medieval world soon. [pause 2s] Until then, keep warm, and be well."}];
+const FOCUS_KEY='khordegir_prompter_focus_v1';
+let i=0,auto=false,speed=1.2,fs=58,y=0,lastStep=-1,focus=false,fitRaf=0;
+const q=new URLSearchParams(location.search);
+if(q.get('s'))i=Math.max(0,Math.min(S.length-1,parseInt(q.get('s'))-1));
+if(q.get('fs'))fs=parseInt(q.get('fs'));
+if(q.get('mirror'))document.body.classList.add('mirror');
+if(q.get('auto'))auto=true;
+try{focus=localStorage.getItem(FOCUS_KEY)==='1'}catch{}
+if(q.has('focus')){const fv=q.get('focus');focus=(fv==='1'||fv==='true')}
+const fa=n=>String(n);
+function fitFocus(){
+ const w=document.getElementById('wrap'),t=document.getElementById('txt');
+ if(!w||!t||w.clientHeight<=0||w.clientWidth<=0)return;
+ let lo=12,hi=Math.max(72,Math.min(320,Math.floor(w.clientHeight*0.75))),best=lo;
+ while(lo<=hi){
+  const mid=(lo+hi)>>1;
+  t.style.setProperty('--fs',mid+'px');
+  if(t.scrollHeight<=w.clientHeight&&t.scrollWidth<=w.clientWidth){best=mid;lo=mid+1}
+  else{hi=mid-1}
+ }
+ t.style.setProperty('--fs',best+'px');
+}
+function scheduleFit(){if(!focus)return;if(fitRaf)cancelAnimationFrame(fitRaf);fitRaf=requestAnimationFrame(()=>{fitRaf=0;if(focus)fitFocus()})}
+function setFocus(on){
+ focus=!!on;
+ document.body.classList.toggle('focus-mode',focus);
+ const fb=document.getElementById('focusBtn');
+ if(fb){fb.setAttribute('aria-pressed',focus?'true':'false');fb.textContent=focus?'Exit focus (F)':'Focus (F)'}
+ try{localStorage.setItem(FOCUS_KEY,focus?'1':'0')}catch{}
+ show();
+ scheduleFit();
+}
+function show(){
+ const t=document.getElementById('txt'),w=document.getElementById('wrap');
+ if(!S.length){document.getElementById('where').textContent='No steps';document.getElementById('next').textContent='';t.textContent='';return}
+ const s=S[i],nx=S[i+1];
+ document.getElementById('where').textContent='Act '+fa(s.act)+' · step '+fa(s.n)+' of '+fa(S.length)+' · '+s.lay+(s.slide?' · slide '+fa(s.slide):'')+(s.time?' · '+s.time:'');
+ document.getElementById('next').textContent=nx?('Next: '+nx.lay+(nx.slide?' '+fa(nx.slide):'')+(nx.act!=s.act?' — end of act, stop recording':'')):'End';
+ t.textContent=s.text;y=0;t.style.transform='translateY(0)';
+ if(focus){fitFocus();return}
+ let f=fs;t.style.setProperty('--fs',f+'px');while(f>28&&t.scrollHeight>w.clientHeight){f-=2;t.style.setProperty('--fs',f+'px')}
+}
+function tick(){if(auto){y-=speed;document.getElementById('txt').style.transform='translateY('+y+'px)';}requestAnimationFrame(tick)}
+document.getElementById('focusBtn').addEventListener('click',()=>setFocus(!focus));
+document.getElementById('wrap').addEventListener('click',()=>{if(i<S.length-1){i++;show()}});
+window.addEventListener('resize',scheduleFit);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(scheduleFit);
+document.addEventListener('keydown',e=>{
+ if(e.key=='ArrowLeft'||e.key=='PageDown'){if(i<S.length-1)i++;show()}
+ else if(e.key=='ArrowRight'||e.key=='PageUp'){if(i>0)i--;show()}
+ else if(e.key==' '){auto=!auto;e.preventDefault()}
+ else if(e.key=='ArrowUp'){speed=Math.max(.2,speed-.2)}
+ else if(e.key=='ArrowDown'){speed+=.2}
+ else if(e.key=='+'||e.key=='='){fs+=4;show()}
+ else if(e.key=='-'){fs=Math.max(20,fs-4);show()}
+ else if(e.key=='m'||e.key=='M'){document.body.classList.toggle('mirror')}
+ else if(e.key=='f'||e.key=='F'){e.preventDefault();setFocus(!focus)}
+ else if(e.key=='Escape'&&focus){e.preventDefault();setFocus(false)}
+});
+setFocus(focus);tick();
+</script><div id="recdot">● REC <span id="rt"></span></div><div id="tot"></div><div id="tl"></div>
+<script>
+const ACTS={};S.forEach(x=>{ACTS[x.act]=(ACTS[x.act]||0)+1});
+const mmss=s=>{s=Math.max(0,Math.round(s));return fa(String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'))};
+function render(){const st=window.HS_STATE;if(st&&st.step-1!==lastStep){lastStep=st.step-1;if(lastStep!==i&&lastStep>=0&&lastStep<S.length){i=lastStep;show()}}const tl=document.getElementById('tl');tl.innerHTML='';let tot=0;
+ Object.keys(ACTS).forEach(a=>{a=+a;const d=document.createElement('div');d.className='act';d.style.flex=ACTS[a];
+  const tk=st?st.takes.filter(t=>t.act==a):[];const last=tk[tk.length-1];let info='not recorded';
+  if(last){d.classList.add('done');const dur=last.stop-last.start;tot+=dur;info='take '+fa(tk.length)+' · '+mmss(dur)}
+  if(st&&st.recording&&st.rec_act==a){d.classList.remove('done');d.classList.add('rec');info='recording · '+mmss(Date.now()/1000-st.rec_start)}
+  if(S[i]&&S[i].act==a)d.classList.add('here');
+  d.innerHTML='<b>Act '+fa(a)+'</b>'+info;tl.appendChild(d)});
+ document.getElementById('tot').textContent='Recorded: '+mmss(tot)+' of about '+(window.TOTAL_HINT||'')+'';
+ const rd=document.getElementById('recdot');if(st&&st.recording){rd.style.display='block';document.getElementById('rt').textContent=mmss(Date.now()/1000-st.rec_start)}else rd.style.display='none';}
+function poll(){const sc=document.createElement('script');sc.src='state.js?t='+Date.now();sc.onload=sc.onerror=()=>{sc.remove();render()};document.body.appendChild(sc)}
+setInterval(poll,1000);poll();
+</script></body></html>
