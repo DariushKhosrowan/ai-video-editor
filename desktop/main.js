@@ -55,6 +55,14 @@ function log(line) {
   if (logStream) logStream.write(s);
   if (!IS_PACKAGED) process.stdout.write(s);
 }
+// errors are printed on the terminal the app runs in even when packaged (and kept in the log file)
+function logError(text) {
+  const lines = String(text || "").replace(/\s+$/, "").split("\n").map((l) => (l.startsWith("[studio error]") ? l : `[studio error] ${l}`));
+  const s = `${new Date().toISOString()} ${lines.join("\n")}\n`;
+  if (!logStream) log("");
+  if (logStream) logStream.write(s);
+  try { process.stderr.write(s); } catch (_) {}  // stderr: also when packaged (log() echoes only in a dev checkout)
+}
 
 // ---------------------------------------------------------------- projects
 const isProject = (d) => { try { return fs.existsSync(path.join(d, "video.yaml")) || fs.existsSync(path.join(d, "video.yml")); } catch (_) { return false; } };
@@ -283,6 +291,11 @@ function guard(fn) {
 const CODE_FILES = ["main.js", "lib/recorder.js", "lib/ffargs.js"].map((f) => path.join(__dirname, f));
 const codeStamp = () => CODE_FILES.map((f) => { try { return fs.statSync(f).mtimeMs; } catch (_) { return 0; } }).join(",");
 const CODE_AT_START = codeStamp();
+// the page's error reports (error-report.js → preload reportError): dialogs, uncaught JS errors, unhandled rejections
+ipcMain.on("kd:renderer-error", (e, text) => {
+  if (!fromStudio(e)) return;
+  logError(`page: ${String(text || "(no details)").slice(0, 20000)}`);
+});
 ipcMain.handle("kd:caps", guard(async () => {
   const caps = await recorder.capabilities();
   let gpuName = "";

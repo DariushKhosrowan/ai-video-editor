@@ -13,6 +13,8 @@ contextBridge.exposeInMainWorld("khordegirDesktop", {
   restartApp: () => ipcRenderer.invoke("kd:restart"),
   // the update's progress (0..1, 2 = busy with unknown size, -1 = done) on the taskbar / dock icon
   updateProgress: (p) => ipcRenderer.invoke("kd:update-progress", p).catch(() => {}),
+  // an error a dialog / the page showed (error-report.js): printed on the app's terminal + its log file
+  reportError: (text) => { try { ipcRenderer.send("kd:renderer-error", String(text || "").slice(0, 20000)); } catch (_) {} },
   // the window was minimised/hidden (false) or shown again (true): the page keeps running in the background
   // (backgroundThrottling off for recording), so the Studio pauses its stage preview itself
   onWindowState: (cb) => { ipcRenderer.on("kd:window", (_e, s) => { try { cb(!!(s && s.visible)); } catch (_) {} }); },

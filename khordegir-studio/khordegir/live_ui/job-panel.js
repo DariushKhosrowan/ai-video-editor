@@ -73,6 +73,15 @@
       failed: '<b class="jp-bad">✗</b>', blocked: '<b class="jp-dim">•</b>' }[s.status] || '<b class="jp-dim">•</b>';
   }
 
+  /** The log, or — for a failed job with an empty log — its failed steps' error + fix (never an empty failed log). */
+  function logText(job, m) {
+    const out = job.output || "";
+    if (out.trim() || job.status !== "failed") return out;
+    const lines = m.steps.filter((s) => s.status === "failed").map((s) => `✗ ${s.label}: ${s.error || "failed"}` + (s.hint ? `\n  fix: ${s.hint}` : ""));
+    if (job.error) lines.unshift("✗ " + job.error);
+    return lines.length ? lines.join("\n") : "✗ the job failed without writing a log (the Studio's terminal may have more)";
+  }
+
   function renderInto(el, job, opts) {
     opts = opts || {};
     const m = model(job);
@@ -95,7 +104,7 @@
       ${pulse ? '<div class="jp-dim jp-working">working…</div>' : ""}
       <div class="jp-meta">${esc(meta)}</div>
       <ol class="jp-steps">${list}</ol>${btns}
-      ${opts.log !== false ? `<details class="jp-log"${opts.logOpen ? " open" : ""}><summary>Log</summary><pre>${esc((job.output || "").slice(-6000))}</pre></details>` : ""}
+      ${opts.log !== false ? `<details class="jp-log"${opts.logOpen ? " open" : ""}><summary>Log</summary><pre>${esc(logText(job, m).slice(-6000))}</pre></details>` : ""}
     </div>`;
     el.querySelectorAll(".jp-actions button").forEach((b) => {
       b.onclick = () => (opts.onAction || act)(job, b.dataset.mode, m.failed);
@@ -107,8 +116,16 @@
   async function act(job, mode, failed) {
     const body = { mode };
     if (mode === "step" && failed) { body.step = failed.name; body.chain = failed.chain || 1; }
-    const r = await (await fetch("/live/run/" + encodeURIComponent(job.id) + "/resume", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })).json();
-    if (!r.ok) { alert(r.error || "could not resume"); return null; }
+    const url = "/live/run/" + encodeURIComponent(job.id) + "/resume";
+    let r;
+    if (window.KhError) r = await window.KhError.fetchJSON(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }, Object.assign({ job: job.id }, body));
+    else { try { r = await (await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })).json(); } catch (e) { r = { ok: false, error: String(e && e.message || e) }; } }
+    if (!r.ok) {
+      const rep = r.report || { message: r.error || "", where: url };
+      const t = window.KhError ? (window.KhError.report(window.KhError.make(rep)), window.KhError.text(window.KhError.make(rep))) : "✗ " + (r.error || "Unknown error — no message from " + url);
+      alert((mode === "restart" ? "Start over" : mode === "step" ? "Retry this step" : "Resume") + " failed:\n\n" + t);
+      return null;
+    }
     track(r.job);
     return r;
   }
