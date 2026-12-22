@@ -29,6 +29,8 @@ def test_take_length_session(tmp_path):
 def test_channel_max_default(tmp_path):
     (tmp_path / "channel.yaml").write_text("format:\n  max_minutes: 15\n")
     (tmp_path / "videos" / "ep").mkdir(parents=True)
+    assert live.channel_max_seconds(tmp_path / "videos" / "ep") == 720 * 60  # max_minutes is not an upload limit
+    (tmp_path / "channel.yaml").write_text("format:\n  max_minutes: 15\n  upload_max_minutes: 15\n")
     assert live.channel_max_seconds(tmp_path / "videos" / "ep") == 900
 
 

@@ -8,7 +8,8 @@ goal: >-
   Calm, peaceful night-time history stories that are genuinely interesting and on trending / searched topics
   (seasons, anniversaries, things people are looking up now).
 format:
-  max_minutes: 15
+  max_minutes: 15                  # script-length target for new episodes (not an upload limit)
+  upload_max_minutes: 720          # longest video pre-flight accepts (720 = YouTube max)
   words: [1300, 1650]              # at ~110 wpm
   wpm: 110
   chapters: [3, 5]
