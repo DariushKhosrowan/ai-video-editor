@@ -6367,6 +6367,181 @@ window.TEMPLATE_INDEX = [
   }
  },
  {
+  "name": "ec_phrase_hero",
+  "js": "../templates/ec_phrase_hero/template.js",
+  "schema": {
+   "name": "ec_phrase_hero",
+   "label": "English Convey · phrase hero (IPA + stress dots + syllable bounce)",
+   "aliases": [
+    "phrase_hero",
+    "english_phrase_hero",
+    "عبارت_انگلیسی"
+   ],
+   "category": "english-convey",
+   "order": 55,
+   "version": 2,
+   "description": "کارت قهرمان عبارت انگلیسی · The English phrase pops in word by word on the narration, the IPA line types in, the syllables land as chips with stress dots (big accent dot = stressed), a ball bounces across them on stress_at (the stressed syllable jumps and rings) and the natural Persian meaning wipes in right-to-left on meaning_at.",
+   "fields": [
+    {
+     "key": "phrase",
+     "label": "the English phrase (*accent* a word)",
+     "type": "text",
+     "required": true,
+     "editable": true,
+     "max_len": 40
+    },
+    {
+     "key": "ipa",
+     "label": "IPA, e.g. /ˌbreɪk ðə ˈaɪs/ (ˈ = primary stress)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "syllables",
+     "label": "syllables, stressed in CAPS: break · the · ICE",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "meaning_fa",
+     "label": "natural meaning (Persian)",
+     "type": "textarea",
+     "editable": true,
+     "max_len": 90
+    },
+    {
+     "key": "pos",
+     "label": "part of speech chip, e.g. idiom · اصطلاح",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "level",
+     "label": "CEFR level chip (A1–C2)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "eyebrow",
+     "label": "lesson tag",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "stress_at",
+     "label": "word of say that starts the syllable bounce",
+     "type": "text"
+    },
+    {
+     "key": "meaning_at",
+     "label": "word of say that reveals the meaning",
+     "type": "text"
+    },
+    {
+     "key": "image",
+     "label": "dim background photo",
+     "type": "image",
+     "editable": true
+    }
+   ],
+   "example": {
+    "template": "ec_phrase_hero",
+    "say": "عبارت امروز: break the ice. تکیه روی آخرین بخش است، ice. یعنی شکستن سکوت اول آشنایی.",
+    "phrase": "break the *ice*",
+    "ipa": "/ˌbreɪk ði ˈaɪs/",
+    "syllables": "break · the · ICE",
+    "meaning_fa": "شکستنِ سکوتِ اولِ آشنایی؛ «یخِ جمع را آب کردن»",
+    "pos": "idiom · اصطلاح",
+    "level": "B1",
+    "stress_at": "تکیه",
+    "meaning_at": "یعنی",
+    "image": "../assets/cafe-friends.jpg"
+   }
+  }
+ },
+ {
+  "name": "ec_say_dont_say",
+  "js": "../templates/ec_say_dont_say/template.js",
+  "schema": {
+   "name": "ec_say_dont_say",
+   "label": "English Convey · Don't say / Say (learner vs native)",
+   "aliases": [
+    "say_dont_say",
+    "dont_say_say",
+    "نگو_بگو"
+   ],
+   "category": "english-convey",
+   "order": 56,
+   "version": 2,
+   "description": "نگو / بگو · The \"Don't say\" card lands first with the learner sentence, a red strike draws through it and the card sinks; on reveal_at the \"Say\" card springs in, its check draws, a sheen sweeps and the native line glows. Each card can carry a one-line Persian note.",
+   "fields": [
+    {
+     "key": "wrong",
+     "label": "what learners say (English)",
+     "type": "text",
+     "required": true,
+     "editable": true,
+     "max_len": 60
+    },
+    {
+     "key": "right",
+     "label": "what natives say (English, *accent* the key words)",
+     "type": "text",
+     "required": true,
+     "editable": true,
+     "max_len": 60
+    },
+    {
+     "key": "wrong_note",
+     "label": "why it sounds off (Persian, one line)",
+     "type": "text",
+     "editable": true,
+     "max_len": 70
+    },
+    {
+     "key": "right_note",
+     "label": "when natives use it (Persian, one line)",
+     "type": "text",
+     "editable": true,
+     "max_len": 70
+    },
+    {
+     "key": "title",
+     "label": "headline above the cards",
+     "type": "text",
+     "editable": true,
+     "max_len": 50
+    },
+    {
+     "key": "eyebrow",
+     "label": "lesson tag",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "reveal_at",
+     "label": "word of say that brings in the Say card",
+     "type": "text"
+    },
+    {
+     "key": "image",
+     "label": "dim background photo",
+     "type": "image",
+     "editable": true
+    }
+   ],
+   "example": {
+    "template": "ec_say_dont_say",
+    "say": "خیلی‌ها برای سلام می‌گویند How do you do. اما امروز یک انگلیسی‌زبان معمولاً می‌گوید: How's it going?",
+    "wrong": "How do you do?",
+    "right": "*How's it going?*",
+    "wrong_note": "خیلی رسمی و قدیمی؛ در مهمانی عجیب به نظر می‌رسد",
+    "right_note": "دوستانه و طبیعی؛ جواب: Pretty good, you?",
+    "reveal_at": "معمولاً"
+   }
+  }
+ },
+ {
   "name": "pull_quote",
   "js": "../templates/pull_quote/template.js",
   "schema": {
@@ -6412,6 +6587,79 @@ window.TEMPLATE_INDEX = [
     "quote": "طراحی خوب یعنی حذف کردن هر چیز اضافی تا *تنها پیام اصلی* در آرامش نفس بکشد.",
     "speaker": "دیتر رامس",
     "role": "طراح صنعتی و نظریه‌پرداز طراحی"
+   }
+  }
+ },
+ {
+  "name": "ec_karaoke",
+  "js": "../templates/ec_karaoke/template.js",
+  "schema": {
+   "name": "ec_karaoke",
+   "label": "English Convey · karaoke example sentence + Persian translation",
+   "aliases": [
+    "karaoke_sentence",
+    "english_karaoke",
+    "جمله_کارائوکه"
+   ],
+   "category": "english-convey",
+   "order": 57,
+   "version": 2,
+   "description": "جملهٔ نمونه کلمه‌به‌کلمه · Each English word lights up exactly when it is spoken in say (else at `pace` words/s), a ball rides over the active word and a progress bar fills; *accent* words keep a marker. Then the Persian translation lands word by word right-to-left on translation_at.",
+   "fields": [
+    {
+     "key": "sentence",
+     "label": "the English example sentence (*accent* the phrase) — quote it in say so it syncs",
+     "type": "textarea",
+     "required": true,
+     "editable": true,
+     "max_len": 90
+    },
+    {
+     "key": "translation_fa",
+     "label": "natural Persian translation (*accent* the matching words)",
+     "type": "textarea",
+     "required": true,
+     "editable": true,
+     "max_len": 90
+    },
+    {
+     "key": "speaker",
+     "label": "speaker label (default: Native speaker)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "eyebrow",
+     "label": "lesson tag",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "translation_at",
+     "label": "word of say that brings in the translation",
+     "type": "text"
+    },
+    {
+     "key": "pace",
+     "label": "words per second when the sentence is not in say",
+     "type": "number",
+     "min": 1,
+     "max": 5,
+     "default": 2.6
+    },
+    {
+     "key": "image",
+     "label": "dim background photo",
+     "type": "image",
+     "editable": true
+    }
+   ],
+   "example": {
+    "template": "ec_karaoke",
+    "say": "گوش کن: It's so nice to finally meet you in person. یعنی چه خوب که بالاخره حضوری می‌بینمت.",
+    "sentence": "It's so nice to *finally meet you* in person.",
+    "translation_fa": "چه خوب که *بالاخره* حضوری می‌بینمت!",
+    "translation_at": "یعنی"
    }
   }
  },
@@ -6553,6 +6801,85 @@ window.TEMPLATE_INDEX = [
      "62 ; 52 ; هسته مرکزی ; بیشترین تمرکز داده و فعالیت",
      "45 ; 76 ; نقطه خروجی ; نتیجه نهایی در پایین نقشه"
     ]
+   }
+  }
+ },
+ {
+  "name": "ec_mistake_fix",
+  "js": "../templates/ec_mistake_fix/template.js",
+  "schema": {
+   "name": "ec_mistake_fix",
+   "label": "English Convey · common mistake (red ✗ → green ✓)",
+   "aliases": [
+    "mistake_fix",
+    "common_mistake",
+    "اشتباه_رایج"
+   ],
+   "category": "english-convey",
+   "order": 58,
+   "version": 2,
+   "description": "اشتباه رایج → شکل درست · The wrong sentence lands with its ~wrong part~ in red and a red ✗ slams with a shake; on fix_at the wrong line lifts away struck through, the card turns green, the right sentence rises with its *fixed part* glowing, the ✗ becomes a ✓ with confetti and a Persian \"why\" settles underneath.",
+   "fields": [
+    {
+     "key": "wrong",
+     "label": "the learner sentence, ~wrong part~ in tildes",
+     "type": "text",
+     "required": true,
+     "editable": true,
+     "max_len": 60
+    },
+    {
+     "key": "right",
+     "label": "the correct sentence, *fixed part* in stars",
+     "type": "text",
+     "required": true,
+     "editable": true,
+     "max_len": 60
+    },
+    {
+     "key": "explain_fa",
+     "label": "why (Persian, one sentence)",
+     "type": "textarea",
+     "editable": true,
+     "max_len": 90
+    },
+    {
+     "key": "label",
+     "label": "label chip (default: اشتباه رایج / COMMON MISTAKE)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "label_fixed",
+     "label": "label after the fix (default: شکل درست / NATIVE VERSION)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "eyebrow",
+     "label": "lesson tag",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "fix_at",
+     "label": "word of say that triggers the fix",
+     "type": "text"
+    },
+    {
+     "key": "image",
+     "label": "dim background photo",
+     "type": "image",
+     "editable": true
+    }
+   ],
+   "example": {
+    "template": "ec_mistake_fix",
+    "say": "این جمله را زیاد می‌شنوم: I'm agree with you. اما درستش این است: I agree with you. چون agree خودش فعل است.",
+    "wrong": "~I'm agree~ with you.",
+    "right": "*I agree* with you.",
+    "explain_fa": "agree خودش فعل است؛ am لازم ندارد.",
+    "fix_at": "درستش"
    }
   }
  },
@@ -6761,6 +7088,97 @@ window.TEMPLATE_INDEX = [
   }
  },
  {
+  "name": "ec_idiom",
+  "js": "../templates/ec_idiom/template.js",
+  "schema": {
+   "name": "ec_idiom",
+   "label": "English Convey · idiom card (literal vs real meaning + illustration)",
+   "aliases": [
+    "idiom_card",
+    "english_idiom",
+    "اصطلاح_انگلیسی"
+   ],
+   "category": "english-convey",
+   "order": 59,
+   "version": 2,
+   "description": "کارت اصطلاح · The illustration drops in as a tilted print (or a drawn placeholder), the idiom wipes in, the word-for-word Persian translation appears with a \"?\" badge — on meaning_at it is struck and dimmed and the real meaning stamps in green with a ✓. Optional example (EN + FA).",
+   "fields": [
+    {
+     "key": "idiom",
+     "label": "the idiom (English)",
+     "type": "text",
+     "required": true,
+     "editable": true,
+     "max_len": 36
+    },
+    {
+     "key": "literal_fa",
+     "label": "word-for-word translation (Persian)",
+     "type": "text",
+     "required": true,
+     "editable": true,
+     "max_len": 60
+    },
+    {
+     "key": "meaning_fa",
+     "label": "what it really means (Persian)",
+     "type": "textarea",
+     "required": true,
+     "editable": true,
+     "max_len": 80
+    },
+    {
+     "key": "image",
+     "label": "illustration (photo or drawing)",
+     "type": "image",
+     "editable": true
+    },
+    {
+     "key": "caption",
+     "label": "caption under the illustration (default: the idiom)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "example_en",
+     "label": "example sentence (English)",
+     "type": "text",
+     "editable": true,
+     "max_len": 70
+    },
+    {
+     "key": "example_fa",
+     "label": "its Persian translation",
+     "type": "text",
+     "editable": true,
+     "max_len": 70
+    },
+    {
+     "key": "eyebrow",
+     "label": "lesson tag",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "meaning_at",
+     "label": "word of say that reveals the real meaning",
+     "type": "text"
+    }
+   ],
+   "example": {
+    "template": "ec_idiom",
+    "say": "اگر بگویند we hit it off، یعنی به چیزی ضربه زدیم؟ نه! یعنی از همان اول با هم جور شدیم.",
+    "idiom": "hit it off",
+    "literal_fa": "به آن ضربه زدن",
+    "meaning_fa": "از همان اول با هم *جور شدن* و صمیمی شدن",
+    "image": "../assets/couple-dinner.jpg",
+    "example_en": "We met at a party and hit it off right away.",
+    "example_fa": "در یک مهمانی آشنا شدیم و همان اول با هم جور شدیم.",
+    "meaning_at": "نه"
+   }
+  }
+ },
+ {
   "name": "compare",
   "js": "../templates/compare/template.js",
   "schema": {
@@ -6937,6 +7355,116 @@ window.TEMPLATE_INDEX = [
    },
    "order": 60,
    "version": 1
+  }
+ },
+ {
+  "name": "ec_pronounce",
+  "js": "../templates/ec_pronounce/template.js",
+  "schema": {
+   "name": "ec_pronounce",
+   "label": "English Convey · pronunciation tip (waveform + mouth position)",
+   "aliases": [
+    "pronunciation_tip",
+    "english_pronounce",
+    "تلفظ_انگلیسی"
+   ],
+   "category": "english-convey",
+   "order": 60,
+   "version": 2,
+   "description": "نکتهٔ تلفظ · The word lands huge with its target letters (*th*ink) in accent, the IPA sound sits in a badge, a waveform plays (playhead sweeps, bars light) on focus_at, a mouth diagram shows the position with an airflow arrow, then the Persian tip and the common wrong version (red chip) settle.",
+   "fields": [
+    {
+     "key": "word",
+     "label": "the word, target letters in stars: *th*ink",
+     "type": "text",
+     "required": true,
+     "editable": true,
+     "max_len": 24
+    },
+    {
+     "key": "ipa",
+     "label": "IPA of the word, e.g. /θɪŋk/",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "sound",
+     "label": "the target sound (IPA), e.g. θ",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "tip_fa",
+     "label": "how to make the sound (Persian)",
+     "type": "textarea",
+     "required": true,
+     "editable": true,
+     "max_len": 90
+    },
+    {
+     "key": "wrong_fa",
+     "label": "the common wrong version (Persian), e.g. نه «سینک»، نه «تینک»",
+     "type": "text",
+     "editable": true,
+     "max_len": 50
+    },
+    {
+     "key": "mouth",
+     "label": "mouth position",
+     "type": "select",
+     "options": [
+      [
+       "teeth",
+       "tongue between teeth"
+      ],
+      [
+       "round",
+       "round lips"
+      ],
+      [
+       "wide",
+       "wide smile"
+      ],
+      [
+       "open",
+       "open jaw"
+      ],
+      [
+       "lips",
+       "lips together"
+      ]
+     ],
+     "default": "teeth"
+    },
+    {
+     "key": "eyebrow",
+     "label": "lesson tag",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "focus_at",
+     "label": "word of say that plays the waveform",
+     "type": "text"
+    },
+    {
+     "key": "image",
+     "label": "dim background photo",
+     "type": "image",
+     "editable": true
+    }
+   ],
+   "example": {
+    "template": "ec_pronounce",
+    "say": "حالا تلفظ think. صدای th در فارسی نیست. نوک زبان را آرام بین دندان‌ها بگذار و فوت کن.",
+    "word": "*th*ink",
+    "ipa": "/θɪŋk/",
+    "sound": "θ",
+    "tip_fa": "نوک زبان را آرام *بین دندان‌ها* بگذار و هوا را بیرون بده.",
+    "wrong_fa": "نه «سینک»، نه «تینک»",
+    "mouth": "teeth",
+    "focus_at": "think"
+   }
   }
  },
  {
@@ -7192,6 +7720,100 @@ window.TEMPLATE_INDEX = [
   }
  },
  {
+  "name": "ec_collocations",
+  "js": "../templates/ec_collocations/template.js",
+  "schema": {
+   "name": "ec_collocations",
+   "label": "English Convey · collocation web (hub + partner phrases, wrong ones in red)",
+   "aliases": [
+    "collocation_web",
+    "collocations",
+    "با_هم_آیند"
+   ],
+   "category": "english-convey",
+   "order": 61,
+   "version": 2,
+   "description": "شبکهٔ هم‌آیندها · The key word sits in a glowing hub, then each partner phrase pops out on an ellipse around it as its curved link draws in (on the item's `at` word, else staggered). Wrong collocations (wrong: true) land in red with a dashed link, a ✗ and a strike.",
+   "fields": [
+    {
+     "key": "center",
+     "label": "the key word (English)",
+     "type": "text",
+     "required": true,
+     "editable": true,
+     "max_len": 18
+    },
+    {
+     "key": "center_fa",
+     "label": "its Persian meaning",
+     "type": "text",
+     "editable": true,
+     "max_len": 18
+    },
+    {
+     "key": "items",
+     "label": "partner phrases [{text, fa, wrong, at}] (≤ 8)",
+     "type": "list",
+     "required": true,
+     "max_items": 8
+    },
+    {
+     "key": "title",
+     "label": "headline",
+     "type": "text",
+     "editable": true,
+     "max_len": 50
+    },
+    {
+     "key": "eyebrow",
+     "label": "lesson tag",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "image",
+     "label": "dim background photo",
+     "type": "image",
+     "editable": true
+    }
+   ],
+   "example": {
+    "template": "ec_collocations",
+    "say": "با conversation این فعل‌ها می‌آیند: start، strike up، make و keep going. ولی do a conversation غلط است.",
+    "center": "conversation",
+    "center_fa": "گفتگو",
+    "items": [
+     {
+      "text": "start a conversation",
+      "fa": "شروع کردن گفتگو",
+      "at": "start"
+     },
+     {
+      "text": "strike up a conversation",
+      "fa": "سرِ صحبت را باز کردن",
+      "at": "strike"
+     },
+     {
+      "text": "make conversation",
+      "fa": "حرف زدن برای پر کردن سکوت",
+      "at": "make"
+     },
+     {
+      "text": "keep it going",
+      "fa": "ادامه دادنش",
+      "at": "keep"
+     },
+     {
+      "text": "do a conversation",
+      "fa": "غلط",
+      "wrong": true,
+      "at": "غلط"
+     }
+    ]
+   }
+  }
+ },
+ {
   "name": "pros_cons",
   "js": "../templates/pros_cons/template.js",
   "schema": {
@@ -7417,6 +8039,93 @@ window.TEMPLATE_INDEX = [
     "views": "2.1M",
     "count_at": "لایکش",
     "bg": "../assets/office-desk-boundary.jpg"
+   }
+  }
+ },
+ {
+  "name": "ec_register",
+  "js": "../templates/ec_register/template.js",
+  "schema": {
+   "name": "ec_register",
+   "label": "English Convey · usage meter (formal ↔ casual)",
+   "aliases": [
+    "usage_meter",
+    "formality_meter",
+    "رسمی_خودمانی"
+   ],
+   "category": "english-convey",
+   "order": 62,
+   "version": 2,
+   "description": "رسمی یا خودمانی؟ · The meter draws in (blue = formal → orange = casual → pink = slang), then each phrase lands as a numbered card while a needle glides to its spot and drops a numbered pin (on the item's `at` word, else staggered). Formal sits on the reading-start side.",
+   "fields": [
+    {
+     "key": "items",
+     "label": "phrases [{text, fa, level (0–100 | formal | neutral | casual | slang), at}] (≤ 5)",
+     "type": "list",
+     "required": true,
+     "max_items": 5
+    },
+    {
+     "key": "title",
+     "label": "headline",
+     "type": "text",
+     "editable": true,
+     "max_len": 50
+    },
+    {
+     "key": "formal_label",
+     "label": "label of the formal end",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "casual_label",
+     "label": "label of the casual end",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "eyebrow",
+     "label": "lesson tag",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "image",
+     "label": "dim background photo",
+     "type": "image",
+     "editable": true
+    }
+   ],
+   "example": {
+    "template": "ec_register",
+    "say": "یک سلام، چهار لحن. Good afternoon برای جلسهٔ کاری. Hello, how are you معمولی. Hey, how's it going دوستانه. و What's up خیلی خودمانی.",
+    "items": [
+     {
+      "text": "Good afternoon.",
+      "fa": "جلسهٔ کاری",
+      "level": "formal",
+      "at": "afternoon"
+     },
+     {
+      "text": "Hello, how are you?",
+      "fa": "همه‌جا",
+      "level": "neutral",
+      "at": "hello"
+     },
+     {
+      "text": "Hey, how's it going?",
+      "fa": "دوستانه",
+      "level": "casual",
+      "at": "hey"
+     },
+     {
+      "text": "What's up?",
+      "fa": "خیلی خودمانی",
+      "level": "slang",
+      "at": "what's"
+     }
+    ]
    }
   }
  },
@@ -7659,6 +8368,103 @@ window.TEMPLATE_INDEX = [
   }
  },
  {
+  "name": "ec_quiz",
+  "js": "../templates/ec_quiz/template.js",
+  "schema": {
+   "name": "ec_quiz",
+   "label": "English Convey · mini quiz (countdown + reveal + XP)",
+   "aliases": [
+    "english_quiz",
+    "mini_quiz",
+    "کوییز_انگلیسی"
+   ],
+   "category": "english-convey",
+   "order": 63,
+   "version": 2,
+   "description": "کوییز کوتاه · The question builds word by word, English options pop in as lettered cards, a big ring counts down 3-2-1 with beeps, then the right card fills green with a ✓, the others dim with a shake, an \"+XP\" chip bursts out and a Persian explanation settles.",
+   "fields": [
+    {
+     "key": "question",
+     "label": "the question (Persian or English)",
+     "type": "textarea",
+     "required": true,
+     "editable": true,
+     "max_len": 90
+    },
+    {
+     "key": "options",
+     "label": "2–4 English options",
+     "type": "list",
+     "required": true,
+     "max_items": 4
+    },
+    {
+     "key": "answer",
+     "label": "right option (1-based)",
+     "type": "number",
+     "required": true,
+     "min": 1,
+     "max": 4
+    },
+    {
+     "key": "explain_fa",
+     "label": "why (one sentence)",
+     "type": "textarea",
+     "editable": true,
+     "max_len": 100
+    },
+    {
+     "key": "guess_seconds",
+     "label": "countdown seconds",
+     "type": "number",
+     "min": 0,
+     "max": 6,
+     "default": 3
+    },
+    {
+     "key": "reveal_at",
+     "label": "word of say that reveals the answer",
+     "type": "text"
+    },
+    {
+     "key": "xp",
+     "label": "XP shown on the reveal",
+     "type": "number",
+     "min": 0,
+     "max": 999,
+     "default": 10
+    },
+    {
+     "key": "eyebrow",
+     "label": "lesson tag",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "image",
+     "label": "dim background photo",
+     "type": "image",
+     "editable": true
+    }
+   ],
+   "example": {
+    "template": "ec_quiz",
+    "say": "سؤال: برای شروع صحبت با یک غریبه کدام طبیعی‌تر است؟ سه، دو، یک. جواب: B.",
+    "question": "برای شروع صحبت با یک غریبه، کدام *طبیعی‌تر* است؟",
+    "options": [
+     "Give me your name.",
+     "Hi, I don't think we've met.",
+     "Who are you?",
+     "Tell me about you."
+    ],
+    "answer": 2,
+    "explain_fa": "Hi, I don't think we've met گرم و مؤدبانه است؛ بقیه دستوری یا تند به نظر می‌رسند.",
+    "reveal_at": "جواب",
+    "xp": 20
+   }
+  }
+ },
+ {
   "name": "notification_stack",
   "js": "../templates/notification_stack/template.js",
   "schema": {
@@ -7873,6 +8679,91 @@ window.TEMPLATE_INDEX = [
   }
  },
  {
+  "name": "ec_fill_blank",
+  "js": "../templates/ec_fill_blank/template.js",
+  "schema": {
+   "name": "ec_fill_blank",
+   "label": "English Convey · fill in the blank (chip flies into the gap)",
+   "aliases": [
+    "fill_the_gap",
+    "fill_in_blank",
+    "جای_خالی"
+   ],
+   "category": "english-convey",
+   "order": 64,
+   "version": 2,
+   "description": "جای خالی · The sentence lands with an empty slot (dashed, blinking caret), the choice chips pop in while a timer drains; on reveal_at the right chip flies into the slot and locks in green, the wrong chips fall away struck through, then the Persian translation and a grammar hint settle.",
+   "fields": [
+    {
+     "key": "sentence",
+     "label": "the sentence, answer in [brackets]: I'm looking forward to [meeting] you.",
+     "type": "text",
+     "required": true,
+     "editable": true,
+     "max_len": 80
+    },
+    {
+     "key": "choices",
+     "label": "2–4 choices (the right one included)",
+     "type": "list",
+     "max_items": 4
+    },
+    {
+     "key": "translation_fa",
+     "label": "Persian translation",
+     "type": "text",
+     "editable": true,
+     "max_len": 80
+    },
+    {
+     "key": "hint_fa",
+     "label": "grammar hint (Persian, one line)",
+     "type": "text",
+     "editable": true,
+     "max_len": 70
+    },
+    {
+     "key": "guess_seconds",
+     "label": "think time (seconds)",
+     "type": "number",
+     "min": 0,
+     "max": 6,
+     "default": 3
+    },
+    {
+     "key": "reveal_at",
+     "label": "word of say that reveals the answer",
+     "type": "text"
+    },
+    {
+     "key": "eyebrow",
+     "label": "lesson tag",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "image",
+     "label": "dim background photo",
+     "type": "image",
+     "editable": true
+    }
+   ],
+   "example": {
+    "template": "ec_fill_blank",
+    "say": "جای خالی را پر کن: I'm really looking forward to … your friends. meet، meeting یا met؟ جواب: meeting.",
+    "sentence": "I'm really looking forward to [meeting] your friends.",
+    "choices": [
+     "meet",
+     "meeting",
+     "met"
+    ],
+    "translation_fa": "واقعاً مشتاقم دوستانت را ببینم.",
+    "hint_fa": "بعد از looking forward to فعل با ing می‌آید.",
+    "reveal_at": "جواب"
+   }
+  }
+ },
+ {
   "name": "ranking_podium",
   "js": "../templates/ranking_podium/template.js",
   "schema": {
@@ -7926,6 +8817,84 @@ window.TEMPLATE_INDEX = [
     "first": "روایت شفاف و آرام | ۹۴ امتیاز | مهم‌ترین عامل تماشای تا پایان",
     "second": "قلاب قوی ۵ ثانیه اول | ۸۶ امتیاز | تعیین‌کننده نرخ ماندن بیننده",
     "third": "صدا و موسیقی متعادل | ۷۹ امتیاز | ایجاد حس حرفه‌ای و اعتماد"
+   }
+  }
+ },
+ {
+  "name": "ec_dialogue",
+  "js": "../templates/ec_dialogue/template.js",
+  "schema": {
+   "name": "ec_dialogue",
+   "label": "English Convey · dialogue scene (chat bubbles + Persian under each line)",
+   "aliases": [
+    "english_dialogue",
+    "dialogue_bubbles",
+    "مکالمه_انگلیسی"
+   ],
+   "category": "english-convey",
+   "order": 65,
+   "version": 2,
+   "description": "مکالمه با حباب‌های چت · Over a dim photo of the scene, two speakers (A left, B right) exchange lines: a typing indicator, then the bubble pops with the English line and its Persian translation under a hairline; *accent* marks the phrase being taught; the column scrolls when it needs room. Each message lands on its `at` word, else on a reading rhythm.",
+   "fields": [
+    {
+     "key": "messages",
+     "label": "messages [{who: A|B, text (English), fa, at}] (≤ 6)",
+     "type": "list",
+     "required": true,
+     "max_items": 6
+    },
+    {
+     "key": "names",
+     "label": "speaker names: Sara | Ali",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "scene chip, e.g. At a party · در مهمانی",
+     "type": "text",
+     "editable": true,
+     "max_len": 40
+    },
+    {
+     "key": "eyebrow",
+     "label": "lesson tag",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "image",
+     "label": "scene photo (dimmed)",
+     "type": "image",
+     "editable": true
+    }
+   ],
+   "example": {
+    "template": "ec_dialogue",
+    "say": "ببین در یک مهمانی چطور شروع می‌شود. Hi, I don't think we've met. Nice to meet you. So, how do you know the host?",
+    "names": "Sara | Ali",
+    "title": "در یک مهمانی · At a party",
+    "messages": [
+     {
+      "who": "A",
+      "text": "Hi! *I don't think we've met.* I'm Sara.",
+      "fa": "سلام! فکر نکنم همدیگر را دیده باشیم. من سارا هستم.",
+      "at": "hi"
+     },
+     {
+      "who": "B",
+      "text": "*Nice to meet you*, Sara. I'm Ali.",
+      "fa": "از آشنایی‌ات خوشحالم سارا. من علی هستم.",
+      "at": "nice"
+     },
+     {
+      "who": "A",
+      "text": "So, *how do you know* the host?",
+      "fa": "خب، میزبان را از کجا می‌شناسی؟",
+      "at": "so"
+     }
+    ],
+    "image": "../assets/dinner-party-wine.jpg"
    }
   }
  },
@@ -8070,6 +9039,95 @@ window.TEMPLATE_INDEX = [
      "کاهش چشمگیر خروج بینندگان در ۶۰ ثانیه اول",
      "افزایش ۲.۳ برابری ذخیره و اشتراک‌گذاری توسط مخاطبان"
     ]
+   }
+  }
+ },
+ {
+  "name": "ec_flashcard",
+  "js": "../templates/ec_flashcard/template.js",
+  "schema": {
+   "name": "ec_flashcard",
+   "label": "English Convey · vocabulary flashcard (3D flip)",
+   "aliases": [
+    "vocab_flashcard",
+    "vocab_flip",
+    "فلش_کارت"
+   ],
+   "category": "english-convey",
+   "order": 66,
+   "version": 2,
+   "description": "فلش‌کارت لغت · The card floats in with the English word, IPA and part of speech; on flip_at it flips in 3D (perspective, sheen, thud) to the back: the Persian meaning big, then an example in English with its translation.",
+   "fields": [
+    {
+     "key": "front",
+     "label": "the English word",
+     "type": "text",
+     "required": true,
+     "editable": true,
+     "max_len": 22
+    },
+    {
+     "key": "back_fa",
+     "label": "Persian meaning (back of the card)",
+     "type": "textarea",
+     "required": true,
+     "editable": true,
+     "max_len": 60
+    },
+    {
+     "key": "ipa",
+     "label": "IPA, e.g. /ˈɔːkwərd/",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "pos",
+     "label": "part of speech, e.g. adjective · صفت",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "example_en",
+     "label": "example sentence (English, *accent* the word)",
+     "type": "text",
+     "editable": true,
+     "max_len": 70
+    },
+    {
+     "key": "example_fa",
+     "label": "its Persian translation",
+     "type": "text",
+     "editable": true,
+     "max_len": 70
+    },
+    {
+     "key": "flip_at",
+     "label": "word of say that flips the card",
+     "type": "text"
+    },
+    {
+     "key": "eyebrow",
+     "label": "lesson tag",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "image",
+     "label": "dim background photo",
+     "type": "image",
+     "editable": true
+    }
+   ],
+   "example": {
+    "template": "ec_flashcard",
+    "say": "لغت مهم امروز: awkward. معنی‌اش؟ معذب و ناجور. مثل وقتی یک سکوت عجیب بین آدم‌ها می‌افتد.",
+    "front": "awkward",
+    "ipa": "/ˈɔːkwərd/",
+    "pos": "adjective · صفت",
+    "back_fa": "معذب، *ناجور*",
+    "example_en": "There was an *awkward* silence.",
+    "example_fa": "یک سکوتِ معذب‌کننده حاکم شد.",
+    "flip_at": "معنی‌اش"
    }
   }
  },
@@ -8240,6 +9298,84 @@ window.TEMPLATE_INDEX = [
   }
  },
  {
+  "name": "ec_xp_recap",
+  "js": "../templates/ec_xp_recap/template.js",
+  "schema": {
+   "name": "ec_xp_recap",
+   "label": "English Convey · level-up XP recap",
+   "aliases": [
+    "xp_recap",
+    "level_up",
+    "جمع_بندی_درس"
+   ],
+   "category": "english-convey",
+   "order": 67,
+   "version": 2,
+   "description": "جمع‌بندی و لول‌آپ · Each phrase learned ticks in on a checklist (check draws, a \"+XP\" chip pops), the XP bar fills and the counter rolls up; when it tops out the level badge bursts: LEVEL UP, the ring completes, confetti, the new level lands.",
+   "fields": [
+    {
+     "key": "items",
+     "label": "phrases learned [{text, fa, at}] or \"text | fa\" (≤ 6)",
+     "type": "list",
+     "required": true,
+     "max_items": 6
+    },
+    {
+     "key": "xp",
+     "label": "total XP of the lesson",
+     "type": "number",
+     "min": 1,
+     "max": 9999,
+     "default": 150
+    },
+    {
+     "key": "level",
+     "label": "new level, e.g. 3 or سطح ۳",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "level_from",
+     "label": "level before (default: level − 1)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "headline (default: امروز یاد گرفتی / Today you learned)",
+     "type": "text",
+     "editable": true,
+     "max_len": 40
+    },
+    {
+     "key": "eyebrow",
+     "label": "lesson tag",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "image",
+     "label": "dim background photo",
+     "type": "image",
+     "editable": true
+    }
+   ],
+   "example": {
+    "template": "ec_xp_recap",
+    "say": "امروز پنج چیز یاد گرفتی: break the ice، hit it off، how's it going، strike up a conversation و looking forward to. رفتی سطح سه!",
+    "items": [
+     "break the ice | یخ جمع را شکستن",
+     "hit it off | زود جور شدن",
+     "How's it going? | سلام خودمانی",
+     "strike up a conversation | سر صحبت را باز کردن",
+     "looking forward to + ing | مشتاق بودن"
+    ],
+    "xp": 150,
+    "level": "3"
+   }
+  }
+ },
+ {
   "name": "myth_vs_fact",
   "js": "../templates/myth_vs_fact/template.js",
   "schema": {
@@ -8405,6 +9541,89 @@ window.TEMPLATE_INDEX = [
       "at": "پیشنهاد"
      }
     ]
+   }
+  }
+ },
+ {
+  "name": "ec_end_card",
+  "js": "../templates/ec_end_card/template.js",
+  "schema": {
+   "name": "ec_end_card",
+   "label": "English Convey · phrase-of-the-video end card (CTA + next video)",
+   "aliases": [
+    "phrase_end_card",
+    "convey_end_card",
+    "عبارت_ویدیو"
+   ],
+   "category": "english-convey",
+   "order": 68,
+   "version": 2,
+   "description": "کارت پایانی عبارت ویدیو · A ribbon drops, the phrase lands huge with a glow and a light sweep, the IPA and Persian meaning settle, then the comment CTA pulses on the reading-start side and the next-video card slides in on the other side (end-screen slot).",
+   "fields": [
+    {
+     "key": "phrase",
+     "label": "the phrase of the video (English)",
+     "type": "text",
+     "required": true,
+     "editable": true,
+     "max_len": 36
+    },
+    {
+     "key": "meaning_fa",
+     "label": "its meaning (Persian)",
+     "type": "textarea",
+     "required": true,
+     "editable": true,
+     "max_len": 80
+    },
+    {
+     "key": "ipa",
+     "label": "IPA",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "cta",
+     "label": "comment call to action",
+     "type": "text",
+     "editable": true,
+     "max_len": 70
+    },
+    {
+     "key": "next_title",
+     "label": "next video title",
+     "type": "text",
+     "editable": true,
+     "max_len": 60
+    },
+    {
+     "key": "next_image",
+     "label": "next video thumbnail",
+     "type": "image",
+     "editable": true
+    },
+    {
+     "key": "eyebrow",
+     "label": "ribbon text (default: عبارت این ویدیو / Phrase of the video)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "image",
+     "label": "dim background photo",
+     "type": "image",
+     "editable": true
+    }
+   ],
+   "example": {
+    "template": "ec_end_card",
+    "say": "عبارت این ویدیو: break the ice. حالا نوبت توست: با آن یک جمله بساز و کامنت کن. ویدیوی بعدی را از دست نده.",
+    "phrase": "Break the ice",
+    "ipa": "/ˌbreɪk ði ˈaɪs/",
+    "meaning_fa": "سکوتِ اولِ آشنایی را شکستن و جمع را راحت کردن",
+    "cta": "با break the ice یک جمله بساز و کامنت کن ↓",
+    "next_title": "۱۰ جملهٔ طبیعی برای تمام کردن یک گفتگو",
+    "next_image": "../assets/evening-sidewalk-cafe.jpg"
    }
   }
  },
