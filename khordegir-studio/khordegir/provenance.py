@@ -120,6 +120,43 @@ def content_hash(pdir: str | Path) -> str:
     return h.hexdigest()[:16]
 
 
+# video.yaml keys that never change a pixel of the slides: the sound mix, the YouTube metadata and the sources list.
+# Changing them must not throw away a crisp render (a long episode takes an hour or more to re-render).
+NON_VISUAL_KEYS = ("music", "voice", "youtube", "sources", "publish", "playlist", "export")
+
+
+def visuals_hash(pdir: str | Path) -> str:
+    """Hash of what the crisp SLIDES are made of: video.yaml without its sound / publish keys (parsed, so comments
+    and formatting do not count either), the pictures and audio the stage uses, and the logo files. Background music
+    (``music/``) and the voice / music / export settings are left out: changing them only re-mixes the sound."""
+    pdir = Path(pdir).resolve()
+    h = hashlib.sha1(b"visuals-v1\n")
+    y = _yaml_path(pdir)
+    if y:
+        raw = y.read_bytes()
+        try:
+            from .project import load_yaml
+            doc = load_yaml(raw.decode("utf-8"))
+        except Exception:
+            doc = None
+        if isinstance(doc, dict):
+            doc = {k: v for k, v in doc.items() if k not in NON_VISUAL_KEYS}
+            h.update(json.dumps(doc, sort_keys=True, ensure_ascii=False, default=str).encode("utf-8"))
+        else:
+            h.update(raw)
+    for sub in ("img", "audio"):
+        d = pdir / sub
+        if d.is_dir():
+            for f in sorted(d.rglob("*")):
+                if f.is_file():
+                    st = f.stat()
+                    h.update(f"{f.relative_to(pdir).as_posix()}:{st.st_size}:{st.st_mtime_ns}\n".encode("utf-8"))
+    for f in sorted(pdir.glob("logo.*")):
+        st = f.stat()
+        h.update(f"{f.name}:{st.st_size}:{st.st_mtime_ns}\n".encode("utf-8"))
+    return h.hexdigest()[:16]
+
+
 def identity(pdir: str | Path) -> Dict[str, str]:
     pdir = Path(pdir).resolve()
     return {"project": str(pdir), "projectId": project_id(pdir), "projectTitle": _title(pdir), "projectName": pdir.name}
