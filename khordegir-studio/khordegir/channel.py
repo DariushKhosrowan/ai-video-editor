@@ -27,7 +27,7 @@ DEFAULTS: Dict[str, Any] = {
     "name": "Mazda Media",
     "language": "en",
     "goal": "Calm, peaceful night-time history stories on searched topics.",
-    "format": {"max_minutes": 15, "words": [1300, 1650], "wpm": 110, "chapters": [3, 5]},
+    "format": {"max_minutes": 15, "upload_max_minutes": 720, "words": [1300, 1650], "wpm": 110, "chapters": [3, 5]},
     "title_pattern": "{story} | Calm History for Bedtime",
     "title_suffix": " | Calm History for Bedtime",
     "default_tags": ["calm history", "history for bedtime", "history stories", "relaxing history"],
@@ -93,6 +93,19 @@ def load(root: Optional[str | Path] = None) -> Dict[str, Any]:
 
 
 # ------------------------------------------------------------------ posting slots
+YOUTUBE_MAX_MINUTES = 720  # YouTube's own ceiling (12 h, verified channels)
+
+
+def upload_max_seconds(ch: Dict[str, Any]) -> float:
+    """The longest video pre-flight lets through: ``format.upload_max_minutes`` (default 720 = YouTube's own 12 h
+    ceiling). ``format.max_minutes`` is only the script-length target for new episodes, not an upload limit."""
+    v = ((ch.get("format") or {}).get("upload_max_minutes")) or YOUTUBE_MAX_MINUTES
+    try:
+        return min(float(v), YOUTUBE_MAX_MINUTES) * 60
+    except (TypeError, ValueError):
+        return YOUTUBE_MAX_MINUTES * 60
+
+
 def parse_when(s: str) -> dt.datetime:
     """'2026-12-23T20:00Z', '2026-12-23 20:00', '2026-12-23T20:00:00+00:00' → aware UTC datetime."""
     t = str(s).strip().replace(" ", "T")

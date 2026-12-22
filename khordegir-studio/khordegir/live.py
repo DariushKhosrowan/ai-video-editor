@@ -270,7 +270,7 @@ class StepFailedHint(RuntimeError):
 
 
 PREFLIGHT_HINT = ("YouTube pre-flight refused the finished file (see the ✗ line in the log). Resume re-checks the SAME "
-                  "file, so fix the cause first: for Length, trim the take and export again, or raise format.max_minutes "
+                  "file, so fix the cause first: for Length, trim the take and export again, or raise format.upload_max_minutes "
                   "in channel.yaml (only if your YouTube channel is verified for long uploads), then press Resume")
 
 
@@ -307,7 +307,7 @@ def channel_max_seconds(tproj: Path) -> float:
     try:
         from . import channel as chn
         ch = chn.load(chn.find_root(tproj))
-        return float(((ch.get("format") or {}).get("max_minutes")) or 15) * 60
+        return chn.upload_max_seconds(ch)
     except Exception:
         return 0.0
 
@@ -1382,9 +1382,9 @@ class LiveApp:
             max_s = channel_max_seconds(Path(tproj))
             if ln and max_s and ln > max_s + 0.5:
                 raise ValueError(
-                    f"Upload after export: this take runs {_mmss(ln)}, {_mmss(ln - max_s)} over the channel maximum "
+                    f"Upload after export: this take runs {_mmss(ln)}, {_mmss(ln - max_s)} over the upload maximum "
                     f"({_mmss(max_s)}), so YouTube pre-flight would refuse it after the whole export. Trim the take, or raise "
-                    f"format.max_minutes in channel.yaml (YouTube itself allows over 15 min only on a verified channel) — "
+                    f"format.upload_max_minutes in channel.yaml (YouTube allows over 15 min only on a verified channel) — "
                     f"or untick “Upload + schedule” to export without uploading")
         args = ["publish", str(tproj), "--video", str(out)]
         if when:

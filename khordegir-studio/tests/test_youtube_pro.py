@@ -488,7 +488,9 @@ def test_preflight_pass_warn_fail(studio):
     meta2 = dict(meta, title="Medieval Christmas")
     bad = pf.run(meta2, None, measured={"duration": 16 * 60, "size": 1, "width": 640, "height": 480, "vcodec": "h264", "fps": 30})
     by = {c["id"]: c for c in bad["checks"]}
-    assert by["duration"]["status"] == "fail" and "over the channel maximum" in by["duration"]["detail"]
+    assert by["duration"]["status"] == "pass"  # 16 min: format.max_minutes is a script target, not an upload limit
+    over = pf.run(meta2, None, measured={"duration": 721 * 60, "size": 1, "width": 640, "height": 480, "vcodec": "h264", "fps": 30})
+    assert {c["id"]: c for c in over["checks"]}["duration"]["status"] == "fail"  # YouTube's own 12 h ceiling
     assert by["resolution"]["status"] == "warn" and by["audio"]["status"] == "fail" and by["title"]["status"] == "warn"
     _episode(studio, say_extra=" Soon you will fall asleep.")
     sl = pf.run(yt.gather(ep, root=studio), None)
