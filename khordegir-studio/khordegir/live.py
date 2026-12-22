@@ -1468,7 +1468,19 @@ class LiveApp:
         rec = str(snap.get("recording") or "")
         if rec and not (self.recorder.folder / Path(rec).name).is_file():
             snap["recording"] = ""  # the selected recording was deleted / moved: nothing to restore
-        return {"project": str(self.pdir), "snapshot": snap, "recent": self.store.recent()}
+        return {"project": str(self.pdir), "snapshot": snap, "recent": self._recent_unarchived()}
+
+    def _recent_unarchived(self) -> List[Dict[str, Any]]:
+        """The recent list without archived projects (File → Open project → Archive hides them here too)."""
+        rec = self.store.recent()
+        try:
+            from . import projects_store as ps
+            hidden = set()
+            for parent in {str(Path(r["path"]).parent) for r in rec if r.get("kind") == "project"}:
+                hidden |= ps.archived_paths(Path(parent))
+        except Exception:  # noqa: BLE001 — the recent list is a nicety
+            return rec
+        return [r for r in rec if not (r.get("kind") == "project" and str(Path(r["path"]).resolve()) in hidden)]
 
     def remember_beat(self) -> None:
         """Save the current beat for the next launch, at most once a second (a burst of Next presses = one write)."""
@@ -1537,14 +1549,48 @@ class LiveApp:
 
     def projects(self) -> List[Dict[str, Any]]:
         """The projects next to this one (videos/), newest first by their last change (``mtime``: the newest file in
-        the folder, else the folder itself); templates (``_new-video`` …, a leading ``_``) pinned at the bottom."""
+        the folder, else the folder itself); pinned ones first, templates (``_new-video`` …, a leading ``_``) at the
+        bottom. Each row carries what File → Open project shows: title, language, words / runtime estimate, playlist +
+        episode number + status, thumbnail, pinned / archived (projects_store)."""
+        from . import projects_store as ps
+        videos = self.pdir.parent
+        marks = ps.load_marks(videos)
+        plidx = ps.playlist_index(videos.parent) if videos.name == "videos" else {}
+        cur = Path(self.pdir).resolve()
         out = []
-        for d in self.pdir.parent.iterdir():
-            if d.is_dir() and ((d / "video.yaml").is_file() or (d / "video.yml").is_file()):
-                out.append({"name": d.name, "dir": str(d), "current": d.resolve() == self.pdir,
-                            "mtime": project_mtime(d), "template": d.name.startswith("_")})
-        out.sort(key=lambda p: (p["template"], -p["mtime"] if not p["template"] else 0, p["name"]))
+        for d in videos.iterdir():
+            if ps.is_project(d):
+                out.append(ps.describe(d, cur, marks, plidx, project_mtime(d)))
+        out.sort(key=lambda p: (p["template"], not p["pinned"], -p["mtime"] if not p["template"] else 0, p["name"]))
         return out
+
+    def projects_doc(self) -> Dict[str, Any]:
+        from . import projects_store as ps
+        return {"projects": self.projects(), "videos": str(self.pdir.parent), "store": ps.STORE_FILE,
+                "statuses": ["planned", "scripted", "recorded", "published"]}
+
+    def mark_project(self, name: str, action: str) -> Dict[str, Any]:
+        """Archive / unarchive / pin / unpin a project next to this one (only a name list changes; no file moves)."""
+        from . import projects_store as ps
+        marks = ps.mark(self.pdir.parent, name, action)
+        return {"ok": True, "archived": marks["archived"], "pinned": marks["pinned"],
+                "current": name == self.pdir.name}
+
+    def project_thumb(self, name: str) -> Optional[Path]:
+        from . import projects_store as ps
+        d = ps.check_name(self.pdir.parent, name)
+        return ps.thumb_of(d)
+
+    def reveal_project(self, name: str) -> Dict[str, Any]:
+        """Open a project folder next to this one in the system file manager."""
+        from . import projects_store as ps
+        folder = ps.check_name(self.pdir.parent, name).resolve()
+        cmd = ["explorer", str(folder)] if sys.platform == "win32" else ["open" if sys.platform == "darwin" else "xdg-open", str(folder)]
+        try:
+            subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True)
+        except OSError as e:
+            return {"ok": False, "folder": str(folder), "error": f"could not open a file manager ({e.strerror or e})"}
+        return {"ok": True, "folder": str(folder)}
 
     def open_project(self, name: str) -> None:
         target = (self.pdir.parent / name).resolve()
@@ -2260,7 +2306,15 @@ class LiveApp:
                     except ValueError as e:
                         return self._send(404, str(e).encode(), "text/plain")
                 if p == "/live/projects":
-                    return self._json({"projects": app.projects()})
+                    return self._json(app.projects_doc())
+                if p == "/live/projects/thumb":  # the small picture on a File → Open project row
+                    try:
+                        f = app.project_thumb((parse_qs(url.query).get("name") or [""])[0])
+                    except ValueError as e:
+                        return self._json({"ok": False, "error": str(e)}, 400)
+                    if not f:
+                        return self._send(404, b"no picture", "text/plain")
+                    return self._send(200, f.read_bytes(), mimetypes.guess_type(f.name)[0] or "image/jpeg")
                 if p == "/live/update/stream":  # Help → Update: the running update's progress, pushed as it happens
                     from . import live_publish as lp
                     if not lp.is_local(self.client_address[0]):
@@ -2594,6 +2648,7 @@ class LiveApp:
                         return self._json({"ok": False, "error": str(e)}, 400)
                 if url.path in ("/live/rec/start", "/live/rec/stop", "/live/session", "/live/prefs", "/live/run", "/live/open",
                                 "/live/export", "/live/reveal", "/live/state", "/live/recent/clear", "/live/recent/open",
+                                "/live/projects/mark", "/live/projects/reveal",
                                 "/live/prefs/import", "/live/prefs/reset", "/live/prefs/project", "/live/voice/extract",
                                 "/live/voice/normalize-preview"):
                     body = None
@@ -2647,6 +2702,10 @@ class LiveApp:
                                 return self._json({"ok": False, "error": str(e)}, 500)
                         if url.path == "/live/reveal":
                             return self._json(app.reveal(str(body.get("what") or "")))
+                        if url.path == "/live/projects/mark":  # File → Open project: archive / unarchive / pin / unpin
+                            return self._json(app.mark_project(str(body.get("name") or ""), str(body.get("action") or "")))
+                        if url.path == "/live/projects/reveal":
+                            return self._json(app.reveal_project(str(body.get("name") or "")))
                         app.open_project(str(body.get("name") or ""))
                         return self._json({"ok": True, "meta": app.meta})
                     except KeyError as e:

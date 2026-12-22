@@ -480,6 +480,12 @@
    "before": "(new) — while a long YouTube upload ran the whole Studio kept running: stage preview, next-beat thumbnail, devices, meters and 2×/s job polling, and the desktop app kept its hidden recording stage loaded",
    "after": "View → Upload-only mode (save energy, keep uploading): the stage and next-beat thumbnail are unloaded, microphone / camera / screen and the meter are released, read-aloud, music preview, the timeline and the clock stop, recording and slide keys are ignored, job progress is read every 3 s; a small \"Uploading… N jobs\" screen with Resume app (everything back exactly as it was) and Jobs & queue…. Offered by itself (Upload-only mode / Not now = 30 min snooze) when only uploads run and you have been idle 3 min or the computer is on battery. Desktop app: the window may throttle, the hidden recording stage is parked (warmed again on Resume), the computer is kept awake only while jobs run; uploads always run at a low CPU priority.",
    "selector": "[data-feature='view.upload_only'],#powerOffer,#powerScreen,#pwResume,#pwQueue"
+  },
+  {
+   "id": "projects_dialog",
+   "before": "File → Open project…: a plain list of folder names with dates and an Open button",
+   "after": "File → Open project… (Ctrl+Shift+O): a Projects dialog — search (title, folder, playlist), filter chips (All · In a playlist · Not recorded · Recorded · Published · Archived), sort (Recently edited / Title / Playlist order); each row shows the real title, folder, playlist + episode, status, language, runtime estimate + words, last edited and a thumbnail; ▶ Open, open folder, exports, pin to top, archive / unarchive (a name list in videos/.studio-projects.json — nothing moved or deleted; archived projects are hidden from Open recent too); ↑ ↓ / Enter / double-click",
+   "selector": "[data-feature='file.open'],#dlgProjects,#pjSearch,#pjChips,#pjSort"
   }
  ]
 }

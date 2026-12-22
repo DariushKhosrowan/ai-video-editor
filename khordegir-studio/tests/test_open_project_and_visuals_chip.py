@@ -1,4 +1,4 @@
-"""Open project: siblings newest first by their last change with a readable date ("Dec 18, 2026 · 3 days ago"),
+"""Open project (the Projects dialog): siblings newest first by their last change with a readable date ("Dec 18, 2026 · 3 days ago"),
 templates (_new-video) pinned at the bottom; Recent newest first with the date too. Visuals off: a small chip in the
 menu bar that never covers the prompter (full text ~3 s, then short; × hides it for the session); the phone prompter
 has no such notice. Browser parts run in headless Chromium."""
@@ -125,18 +125,18 @@ def test_open_project_dialog_and_visuals_chip_in_the_browser(tmp_path):
             pg.goto(base + "/studio")
             pg.wait_for_function("document.getElementById('now') && document.getElementById('now').textContent !== 'Loading…'", timeout=20000)
             pg.evaluate('document.querySelector("[data-act=openProject]").click()')
-            pg.wait_for_selector("#listBody .proj-when", timeout=10000)
-            rows = pg.eval_on_selector_all("#listBody .rec-row", "els => els.map(e => e.querySelector('.nm').textContent)")
-            names = [r for r in rows if "older-recent" not in r]
-            order = [re.sub(r"^▸ ", "", r).split(" ")[0] for r in names]
-            assert order == ["ensaf-mehrabani", DECK.name, "can-congress-stop-the-war", "_new-video"], rows
-            dates = pg.eval_on_selector_all("#listBody .proj-when", "els => els.map(e => e.textContent)")
-            assert all(re.fullmatch(r"[A-Z][a-z]{2} \d{1,2}, \d{4} · .+ago|[A-Z][a-z]{2} \d{1,2}, \d{4} · just now", d) for d in dates), dates
+            pg.wait_for_selector("#pjList .pj-row .pj-when", timeout=10000)
+            order = pg.eval_on_selector_all("#dlgProjects .pj-row[data-name]", "els => els.map(e => e.dataset.name)")
+            assert order == ["ensaf-mehrabani", DECK.name, "can-congress-stop-the-war", "_new-video"], order   # template last
+            dates = pg.eval_on_selector_all("#dlgProjects .pj-row[data-name] .pj-when", "els => els.map(e => e.title)")
+            assert all(re.search(r"[A-Z][a-z]{2} \d{1,2}, \d{4} · (.+ago|just now)$", d) for d in dates), dates
             assert dates[1].endswith("3 days ago") and dates[2].endswith("30 days ago")
-            rec = pg.eval_on_selector_all("#listBody .rec-when", "els => els.map(e => e.textContent)")
+            texts = pg.eval_on_selector_all("#dlgProjects .pj-row[data-name] .pj-when", "els => els.map(e => e.textContent)")
+            assert texts[1] == "edited 3 days ago" and texts[2] == "edited 30 days ago", texts
+            rec = pg.eval_on_selector_all("#pjElse .rec-when", "els => els.map(e => e.textContent)")   # recent, in other folders
             assert rec and re.search(r"(ago|just now)$", rec[0]) and re.match(r"[A-Z][a-z]{2} \d{1,2}, \d{4} · ", rec[0])
             pg.screenshot(path=str(tmp_path / "open-project.png"))
-            pg.evaluate("document.getElementById('dlgList').close()")
+            pg.evaluate("document.getElementById('dlgProjects').close()")
             # Visuals off: a chip in the menu bar, never over the prompter text, short after ~3 s, × for the session
             pg.evaluate("window.studio.setVisualsOff(true)")
             pg.wait_for_selector("#visualsOffNote:not([hidden])")

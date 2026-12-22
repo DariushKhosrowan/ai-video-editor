@@ -1618,7 +1618,7 @@
       ["T", "Timeline: scrub the session, see the waveform and beats, place or drag flags precisely, Record from here"],
       ["X", "Retake this beat: stop and record again from the moment the current beat came on screen"],
       ["M", "Mirror prompter"], ["+ / −", "Prompter text size"], ["T", "Next-beat thumbnail"], ["F", "Stage only (record view) ↔ your layout"],
-      ["L", "Beat list / jump"], ["S", "Read aloud: the computer presents the slides, reading each script with the word highlighted (S or Esc stops)"], ["Shift + S", "Read this slide again"], ["Ctrl + ,", "Preferences"], ["?", "This help"], ["Esc", "Close menu / dialog"],
+      ["L", "Beat list / jump"], ["S", "Read aloud: the computer presents the slides, reading each script with the word highlighted (S or Esc stops)"], ["Shift + S", "Read this slide again"], ["Ctrl + Shift + O", "Open project (search, filter, pin, archive)"], ["Ctrl + ,", "Preferences"], ["?", "This help"], ["Esc", "Close menu / dialog"],
       ["Click the prompter text", "Right half = next, left half = back (phone friendly)"], ["Click the timer", "Reset timer"],
     ];
     $("helpBody").innerHTML = '<div class="help-grid">' + rows.map(([k, v]) => `<div>${k.split(" ").map((x) => (/^(or|then|half|the|prompter|text|timer|Click|\(or|G\))$/.test(x) ? x : `<kbd>${esc(x)}</kbd>`)).join(" ")}</div><div>${esc(v)}</div>`).join("") + "</div>" +
@@ -2346,20 +2346,143 @@
     const c = $("recentClear");
     if (c) c.onclick = async () => { await fetch("/live/recent/clear", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }); $("dlgList").close(); setStatus("Recent list cleared"); };
   }
-  async function openProject() {
-    const j = await (await fetch("/live/projects")).json();
-    try { recent = (await (await fetch("/live/state")).json()).recent || []; } catch (_) { recent = []; }
-    const others = newestFirst(recent.filter((r) => r.kind === "project" && r.path !== meta.project)).slice(0, 5);
-    // the server sends them newest first with templates (_new-video …) last; sorted here too for an older server
-    const projs = j.projects.slice().sort((a, b) => (!!a.template - !!b.template) || (a.template ? a.name.localeCompare(b.name) : (+b.mtime || 0) - (+a.mtime || 0)));
-    list("Open project", (others.length ? "<h3>Recent</h3>" + recentRows(others) : "") + "<h3>Next to this one</h3>" + projs.map((p) => `<div class="rec-row${p.template ? " tpl" : ""}"><span class="nm">${p.current ? "▸ " : ""}${esc(p.name)}${p.template ? ' <i class="hint">template</i>' : ""} · <span class="hint proj-when">${when(p.mtime)}</span></span>${p.current ? "<i>open</i>" : `<button type="button" class="btn" data-open="${esc(p.name)}">Open</button>`}</div>`).join("") +
-      '<p class="hint">Projects next to this one (videos/). New ones: File → New video from Master-Prompt package.</p>');
-    $("listBody").querySelectorAll("[data-recent]").forEach((b) => { b.onclick = () => openRecentPath(b.dataset.recent); });
-    $("listBody").querySelectorAll("[data-open]").forEach((b) => { b.onclick = async () => {
-      const r = await (await fetch("/live/open", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: b.dataset.open }) })).json();
-      if (r.ok) { await flushSave(); location.reload(); } else setStatus(r.error, true);
-    }; });
+  // ---------------------------------------------------------------- File → Open project: the Projects dialog
+  // GET /live/projects (title, playlist + episode, status, language, words / runtime, thumbnail, pinned, archived);
+  // POST /live/open {name} switches the Studio; POST /live/projects/mark {name, action} pins / archives (a name list in
+  // videos/.studio-projects.json — nothing is moved or deleted); POST /live/projects/reveal {name} opens the folder.
+  const pj = { all: [], f: "all", q: "", sort: localStorage.getItem("pjSort") || "recent", sel: "", elsewhere: [] };
+  const agoLong = (t) => { const s = Date.now() / 1000 - (t || 0), m = Math.round(s / 60), h = Math.round(s / 3600), d = Math.round(s / 86400);
+    return !t ? "" : s < 90 ? "just now" : s < 5400 ? m + " minutes ago" : s < 129600 ? h + (h === 1 ? " hour ago" : " hours ago") : d < 60 ? d + (d === 1 ? " day ago" : " days ago") : Math.round(d / 30) + " months ago"; };
+  const mins = (sec) => (sec >= 60 ? "~" + Math.round(sec / 60) + " min" : sec ? "<1 min" : "");
+  const pjNorm = (t) => String(t || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
+  const pjHay = (p) => pjNorm([p.title, p.name, p.playlist_title, p.playlist, p.lang].join(" "));
+  const pjMark = (text, q) => { const t = String(text || ""); if (!q) return esc(t); const i = pjNorm(t).indexOf(q); return i < 0 || pjNorm(t).length !== t.length ? esc(t) : esc(t.slice(0, i)) + "<mark>" + esc(t.slice(i, i + q.length)) + "</mark>" + esc(t.slice(i + q.length)); };
+  const PJ_FILTERS = {
+    all: (p) => !p.archived, playlist: (p) => !p.archived && !!p.playlist, notrec: (p) => !p.archived && (p.status === "planned" || p.status === "scripted"),
+    recorded: (p) => !p.archived && p.status === "recorded", published: (p) => !p.archived && p.status === "published", archived: (p) => p.archived };
+  const pjIc = (d) => `<svg class="pj-ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const PJ_IC = { folder: pjIc('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
+    film: pjIc('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>'),
+    archive: pjIc('<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8M10 12h4"/>'),
+    unarchive: pjIc('<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8M12 17v-5M9.5 14.5 12 12l2.5 2.5"/>'),
+    pin: pjIc('<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'),
+    pinned: pjIc('<path fill="currentColor" d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'),
+    list: pjIc('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>') };
+  function pjSorted(items) {
+    const by = { recent: (a, b) => (+b.mtime || 0) - (+a.mtime || 0),
+      title: (a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: "base" }),
+      playlist: (a, b) => (!a.playlist - !b.playlist) || (a.playlist_title || "").localeCompare(b.playlist_title || "") || (a.episode - b.episode) || ((+b.mtime || 0) - (+a.mtime || 0)) }[pj.sort];
+    return items.slice().sort((a, b) => (pj.sort !== "playlist" && (!a.pinned - !b.pinned)) || by(a, b) || a.name.localeCompare(b.name));
   }
+  function pjRow(p, q) {
+    const rtl = /[\u0600-\u06FF]/.test(p.title);
+    const th = p.thumb ? `<img loading="lazy" alt="" src="/live/projects/thumb?name=${encodeURIComponent(p.name)}&v=${Math.round(p.mtime || 0)}" onerror="this.remove()">` : "";
+    const ep = p.playlist ? `<span class="pj-pl" title="${escA(p.playlist_title)}">${PJ_IC.list} ${pjMark(p.playlist_title.replace(/\s*\|.*$/, ""), q)} · <b>Ep ${p.episode}</b></span>` : "";
+    const facts = [p.lang ? `<span class="pj-lang">${esc(p.lang.toUpperCase())}</span>` : "", p.runtime ? `<span title="${(p.words || 0).toLocaleString()} words of narration, ${p.slides} slides">${mins(p.runtime)} · ${(p.words || 0).toLocaleString()} words</span>` : "",
+      `<span class="pj-when" title="Last edited ${escA(when(p.mtime))}">edited ${agoLong(p.mtime)}</span>`].filter(Boolean).join("");
+    return `<div class="pj-row${p.current ? " cur" : ""}${p.archived ? " arch" : ""}" role="option" tabindex="-1" data-name="${escA(p.name)}" aria-selected="false">
+      <div class="pj-th">${th || esc((p.title || p.name).trim().charAt(0).toUpperCase())}</div>
+      <div class="pj-main"><div class="pj-t"${rtl ? ' dir="rtl"' : ""} title="${escA(p.title)}">${pjMark(p.title, q)}</div>
+        <div class="pj-sub"><code>${pjMark(p.name, q)}</code>${ep}${facts}</div></div>
+      <div class="pj-side"><div class="pj-badges">${p.pinned ? '<span class="pj-pin" title="Pinned to the top">★ pinned</span>' : ""}${p.archived ? '<span class="pj-arch">archived</span>' : ""}<span class="pj-st" data-st="${escA(p.status)}" title="${p.status_from === "playlist" ? "Status in the playlist" : "From the folder (a take or an export = recorded)"}">${esc(p.status)}</span>${p.current ? '<span class="pj-here" title="This project is open in the Studio">● open</span>' : ""}</div>
+        <div class="pj-acts">${p.current ? "" : `<button type="button" class="pl-go" data-pj="open" title="Open in the Studio (Enter)">▶ Open</button>`}<button type="button" data-pj="folder" title="Open the folder" aria-label="Open the folder">${PJ_IC.folder}</button><button type="button" data-pj="exports" title="Exports of this video" aria-label="Exports">${PJ_IC.film}</button>${p.archived ? "" : `<button type="button" data-pj="pin" aria-pressed="${p.pinned}" title="${p.pinned ? "Unpin" : "Pin to the top"}" aria-label="${p.pinned ? "Unpin" : "Pin"}">${p.pinned ? PJ_IC.pinned : PJ_IC.pin}</button>`}<button type="button" data-pj="archive" title="${p.archived ? "Unarchive — show it again" : "Archive — hide it from this list and Recent (nothing is deleted)"}">${p.archived ? PJ_IC.unarchive + " Unarchive" : PJ_IC.archive}</button></div></div></div>`;
+  }
+  function pjRender() {
+    const q = pjNorm(pj.q.trim());
+    const projs = pj.all.filter((p) => !p.template), tpl = pj.all.filter((p) => p.template);
+    $("pjChips").querySelectorAll("button").forEach((b) => { b.classList.toggle("on", b.dataset.f === pj.f); b.setAttribute("aria-selected", b.dataset.f === pj.f); b.querySelector("i").textContent = projs.filter(PJ_FILTERS[b.dataset.f]).filter((p) => !q || pjHay(p).includes(q)).length; });
+    const shown = pjSorted(projs.filter(PJ_FILTERS[pj.f]).filter((p) => !q || pjHay(p).includes(q)));
+    $("pjCount").textContent = `${projs.filter((p) => !p.archived).length} videos` + (projs.some((p) => p.archived) ? ` · ${projs.filter((p) => p.archived).length} archived` : "");
+    $("pjList").innerHTML = shown.map((p) => pjRow(p, q)).join("") || `<div class="pj-empty"><b>${q ? "No project matches “" + esc(pj.q.trim()) + "”" : pj.f === "archived" ? "Nothing archived" : "No projects here"}</b>${q && pj.f !== "all" ? "Try the All filter, or a shorter search." : pj.f === "archived" ? "Archive a project with the box button to hide it without deleting anything." : "Clear the search to see every project."}</div>`;
+    const tplShown = pj.f !== "all" ? [] : tpl.filter((p) => !q || pjHay(p).includes(q));
+    $("pjTpl").innerHTML = !tplShown.length ? "" : `<div class="pj-sec">Templates</div>` + tplShown.map((p) => `<div class="pj-row tpl" role="option" tabindex="-1" data-name="${escA(p.name)}"><div class="pj-main"><div class="pj-sub"><code>${esc(p.name)}</code><span>${esc(p.title)}</span><span class="pj-when" title="${escA(when(p.mtime))}">edited ${agoLong(p.mtime)}</span>${p.current ? '<span class="pj-here">● open</span>' : ""}</div></div><div class="pj-acts">${p.current ? "" : `<button type="button" class="pl-go" data-pj="open">▶ Open</button>`}<button type="button" data-pj="folder" title="Open the folder" aria-label="Open the folder">${PJ_IC.folder}</button></div></div>`).join("");
+    const elseR = pj.f === "all" ? pj.elsewhere.filter((r) => !q || pjNorm(r.name + " " + r.path).includes(q)) : [];
+    $("pjElse").innerHTML = elseR.length ? `<div class="pj-sec">Recent, in other folders</div>` + elseR.map((r) => `<div class="pj-row else rec-row" role="option" tabindex="-1" data-recent-path="${escA(r.path)}"><div class="pj-main"><div class="pj-sub nm"><span>${esc(r.name)}</span><code>${esc(r.path)}</code><span class="rec-when" title="${escA(when(r.at))}">${when(r.at)}</span></div></div><div class="pj-acts"><button type="button" class="pl-go" data-recent="${escA(r.path)}">▶ Open</button></div></div>`).join("") : "";
+    const rows = pjRows();
+    const keep = rows.find((r) => r.dataset.name === pj.sel);
+    rows.forEach((r) => r.setAttribute("tabindex", r === (keep || rows[0]) ? "0" : "-1"));
+    pjWire();
+  }
+  const pjRows = () => [...$("dlgProjects").querySelectorAll(".pj-row")];
+  function pjFocus(row) { if (!row) return; pjRows().forEach((r) => { r.setAttribute("tabindex", r === row ? "0" : "-1"); r.setAttribute("aria-selected", r === row); }); pj.sel = row.dataset.name || ""; row.focus(); row.scrollIntoView({ block: "nearest" }); }
+  async function pjOpen(name, btn) {
+    const p = pj.all.find((x) => x.name === name);
+    if (!p) return;
+    if (p.current) { $("dlgProjects").close(); setStatus("Already open: " + p.title); return; }
+    if (btn) btn.disabled = true;
+    try {
+      const r = await (await fetch("/live/open", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name }) })).json();
+      if (r.ok) { await flushSave(); location.reload(); } else { setStatus(r.error, true); if (btn) btn.disabled = false; }
+    } catch (e) { setStatus("Open project: " + e.message, true); if (btn) btn.disabled = false; }
+  }
+  async function pjAct(name, what, btn) {
+    const p = pj.all.find((x) => x.name === name);
+    if (!p) return;
+    if (what === "open") return pjOpen(name, btn);
+    if (what === "folder") { const j = await postJ("/live/projects/reveal", { name }).catch((e) => ({ ok: false, error: e.message })); return setStatus(j.ok ? "Opened " + j.folder : j.error, !j.ok); }
+    if (what === "exports") return exportsDlg(null, name);
+    const action = what === "pin" ? (p.pinned ? "unpin" : "pin") : (p.archived ? "unarchive" : "archive");
+    if (action === "archive" && p.current && !confirm(`“${p.title}” is open in the Studio right now.\n\nArchive it anyway? It stays open; it is only hidden from this list and from Open recent. Nothing is moved or deleted.`)) return;
+    try {
+      const j = await postJ("/live/projects/mark", { name, action });
+      pj.all.forEach((x) => { x.archived = j.archived.includes(x.name); x.pinned = j.pinned.includes(x.name); });
+      const verb = { pin: "Pinned", unpin: "Unpinned", archive: "Archived", unarchive: "Unarchived" }[action];
+      setStatus(`${verb}: ${p.title}${action === "archive" ? " — find it under the Archived filter" : ""}`);
+      const rows = pjRows(), i = rows.findIndex((r) => r.dataset.name === name);
+      pjRender();
+      const again = pjRows();
+      pjFocus(again.find((r) => r.dataset.name === name) || again[Math.min(i, again.length - 1)]);
+    } catch (e) { setStatus("Projects: " + e.message, true); }
+  }
+  function pjWire() {
+    $("dlgProjects").querySelectorAll(".pj-row").forEach((row) => {
+      row.onclick = (ev) => { if (!ev.target.closest("button")) pjFocus(row); };
+      row.ondblclick = (ev) => { if (ev.target.closest("button")) return; if (row.dataset.recentPath) openRecentPath(row.dataset.recentPath); else pjOpen(row.dataset.name); };
+      row.querySelectorAll("[data-pj]").forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); pjAct(row.dataset.name, b.dataset.pj, b); }));
+      row.querySelectorAll("[data-recent]").forEach((b) => (b.onclick = () => { $("dlgProjects").close(); openRecentPath(b.dataset.recent); }));
+    });
+  }
+  async function openProject() {
+    const d = $("dlgProjects");
+    let j;
+    try { j = await (await fetch("/live/projects")).json(); } catch (e) { return setStatus("Open project: " + e.message, true); }
+    try { recent = (await (await fetch("/live/state")).json()).recent || []; } catch (_) { recent = []; }
+    pj.all = (j.projects || []).map((p) => ({ status: "scripted", title: p.name, lang: "", words: 0, runtime: 0, playlist: "", playlist_title: "", episode: 0, ...p }));
+    const here = new Set(pj.all.map((p) => p.dir));  // recent projects outside this videos/ folder (the desktop app's Open project…)
+    pj.elsewhere = newestFirst(recent.filter((r) => r.kind === "project" && r.path !== meta.project && !here.has(r.path))).slice(0, 5);
+    pj.q = ""; pj.f = "all"; $("pjSearch").value = ""; $("pjSort").value = pj.sort;
+    pj.sel = (pj.all.find((p) => p.current) || {}).name || "";
+    pjRender();
+    if (!d.open) d.showModal();
+    $("pjSearch").focus();
+  }
+  $("pjSearch").oninput = () => { pj.q = $("pjSearch").value; pjRender(); };
+  $("pjSort").onchange = () => { pj.sort = $("pjSort").value; localStorage.setItem("pjSort", pj.sort); pjRender(); };
+  $("pjChips").querySelectorAll("button").forEach((b) => (b.onclick = () => { pj.f = b.dataset.f; pjRender(); }));
+  $("pjNew").onclick = () => { $("dlgProjects").close(); $("dlgNew").showModal(); };
+  $("dlgProjects").addEventListener("keydown", (ev) => {
+    const rows = pjRows(), row = ev.target.closest && ev.target.closest(".pj-row"), inSearch = ev.target === $("pjSearch");
+    if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+      if (!rows.length || (ev.target.tagName === "SELECT")) return;
+      ev.preventDefault();
+      const i = row ? rows.indexOf(row) : -1;
+      if (inSearch || !row) return pjFocus(ev.key === "ArrowDown" ? rows[0] : rows[rows.length - 1]);
+      if (ev.key === "ArrowUp" && i === 0) return $("pjSearch").focus();
+      return pjFocus(rows[Math.max(0, Math.min(rows.length - 1, i + (ev.key === "ArrowDown" ? 1 : -1)))]);
+    }
+    if (ev.key === "Home" && row) { ev.preventDefault(); return pjFocus(rows[0]); }
+    if (ev.key === "End" && row) { ev.preventDefault(); return pjFocus(rows[rows.length - 1]); }
+    if (ev.key === "Enter") {
+      if (ev.target.tagName === "BUTTON" || ev.target.tagName === "SELECT") return;
+      const r = row || (inSearch && rows.length ? rows[0] : null);
+      if (!r) return;
+      ev.preventDefault();
+      if (r.dataset.recentPath) { $("dlgProjects").close(); openRecentPath(r.dataset.recentPath); } else pjOpen(r.dataset.name);
+      return;
+    }
+    if (ev.key === "/" && !inSearch) { ev.preventDefault(); $("pjSearch").focus(); $("pjSearch").select(); return; }
+    if (row && ev.key.length === 1 && !ev.ctrlKey && !ev.metaKey && !ev.altKey && ev.key !== " ") { $("pjSearch").focus(); }  // type to search
+  });
   $("newGo").onclick = async () => {
     const r = await (await fetch("/quest/ingest", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: $("newName").value || "new-video", text: $("newText").value, force: $("newForce").checked }) })).json();
     $("dlgNew").close();
@@ -3287,6 +3410,7 @@
     if (typing || document.querySelector("dialog[open]:not(.floating)")) return; // a ticked menu checkbox must not swallow R / A / X
     if (tag === "INPUT") ev.target.blur();
     if ((ev.ctrlKey || ev.metaKey) && ev.key === ",") { ev.preventDefault(); openPrefs(); return; }
+    if ((ev.ctrlKey || ev.metaKey) && ev.shiftKey && (ev.key === "O" || ev.key === "o")) { ev.preventDefault(); openProject(); return; }
     if ((ev.ctrlKey || ev.metaKey) && ev.shiftKey && (ev.key === "E" || ev.key === "e")) { ev.preventDefault(); openExport(); return; }
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
     let hit = true;
