@@ -1,0 +1,40 @@
+{
+ "name": "social_post",
+ "label": "Social post (tweet / X card: words land on narration, metrics count up, heart pops)",
+ "aliases": ["tweet", "x_post", "social-card", "توییت"],
+ "category": "document",
+ "order": 61,
+ "version": 1,
+ "description": "پست شبکهٔ اجتماعی · A tweet/X/Threads post as on-screen evidence: the card rises, the post's words land as they are spoken, an optional photo wipes in, then replies / reposts / likes / views count up on `count_at` and the heart pops red. The card follows its own language (Persian post = RTL). Use when a real person's post IS the story.",
+ "fields": [
+  {"key": "name", "label": "display name", "type": "text", "required": true, "editable": true},
+  {"key": "handle", "label": "@handle", "type": "text"},
+  {"key": "text", "label": "post text (*key word*)", "type": "textarea", "required": true, "editable": true, "max_len": 280},
+  {"key": "avatar", "label": "avatar photo (else initials)", "type": "image"},
+  {"key": "verified", "label": "verified badge", "type": "select", "options": [["true", "yes"], ["false", "no"]], "default": "true"},
+  {"key": "date", "label": "date / time", "type": "text"},
+  {"key": "image", "label": "attached photo", "type": "image"},
+  {"key": "replies", "label": "replies (e.g. 1.2K)", "type": "text"},
+  {"key": "reposts", "label": "reposts", "type": "text"},
+  {"key": "likes", "label": "likes", "type": "text"},
+  {"key": "views", "label": "views", "type": "text"},
+  {"key": "count_at", "label": "word of say that starts the counters", "type": "text"},
+  {"key": "skin", "label": "skin", "type": "select", "options": [["dark", "dark"], ["light", "light"]], "default": "dark"},
+  {"key": "platform", "label": "platform mark", "type": "select", "options": [["x", "X"], ["threads", "Threads"], ["generic", "generic"]], "default": "x"},
+  {"key": "bg", "label": "backdrop photo", "type": "image"}
+ ],
+ "example": {
+  "template": "social_post",
+  "say": "یک نفر فقط نوشت: امروز به رئیسم گفتم نه، و هیچ اتفاقی نیفتاد. در دو روز، چهل و دو هزار نفر لایکش کردند.",
+  "name": "سارا م.",
+  "handle": "sara_writes",
+  "date": "۲ آبان",
+  "text": "امروز به رئیسم گفتم *نه*. و هیچ اتفاقی نیفتاد.",
+  "replies": "1.8K",
+  "reposts": "9.6K",
+  "likes": "42K",
+  "views": "2.1M",
+  "count_at": "لایکش",
+  "bg": "../assets/office-desk-boundary.jpg"
+ }
+}

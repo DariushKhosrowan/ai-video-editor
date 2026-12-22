@@ -1,0 +1,37 @@
+{
+ "name": "search_bar",
+ "label": "Search bar (query typed letter by letter, autocomplete, results page with a marked phrase)",
+ "aliases": ["google_search", "search", "googling", "جستجو"],
+ "category": "document",
+ "order": 62,
+ "version": 1,
+ "description": "نوار جستجو · 'Everyone was searching for it': a browser window, the query types in letter by letter with a caret, autocomplete suggestions drop (the `pick` one highlighted), then on `search_at` the page jumps to results — result count rolls, result cards rise, the `highlight` phrase gets a marker. Persian letters stay joined while typing.",
+ "fields": [
+  {"key": "query", "label": "query", "type": "text", "required": true, "editable": true, "max_len": 60},
+  {"key": "suggestions", "label": "autocomplete suggestions (one per line)", "type": "list", "max_items": 5},
+  {"key": "pick", "label": "which suggestion is chosen (1-based)", "type": "number", "min": 1, "max": 5},
+  {"key": "results", "label": "results [{title, url, snippet}]", "type": "list", "max_items": 3},
+  {"key": "highlight", "label": "phrase of a snippet to mark", "type": "text"},
+  {"key": "result_count", "label": "number of results", "type": "text"},
+  {"key": "brand", "label": "wordmark (default Google)", "type": "text"},
+  {"key": "type_at", "label": "word of say that starts the typing", "type": "text"},
+  {"key": "search_at", "label": "word of say that runs the search", "type": "text"},
+  {"key": "image", "label": "backdrop photo", "type": "image"}
+ ],
+ "example": {
+  "template": "search_bar",
+  "say": "هر سال میلیون‌ها نفر همین را جستجو می‌کنند: چطور نه بگویم بدون اینکه ناراحت شوند؟ و جواب اول همیشه یک چیز است.",
+  "query": "چطور نه بگویم",
+  "suggestions": ["چطور نه بگویم بدون اینکه ناراحت شوند", "چطور نه بگویم به رئیس", "چطور نه بگویم به خانواده"],
+  "pick": 1,
+  "result_count": "48200000",
+  "results": [
+   {"title": "۵ راه برای نه گفتن، بدون احساس گناه", "url": "www.psychologytoday.com › nein", "snippet": "تحقیقات نشان می‌دهد ما واکنش منفی دیگران را بیش از واقعیت تخمین می‌زنیم؛ یک نه کوتاه و محترمانه کافی است."},
+   {"title": "چرا نه گفتن این‌قدر سخت است؟", "url": "www.hbr.org › saying-no", "snippet": "ترس از قضاوت، ریشهٔ بیشتر بله‌های ناخواسته است."}
+  ],
+  "highlight": "بیش از واقعیت",
+  "type_at": "جستجو",
+  "search_at": "جواب",
+  "image": "../assets/office-desk-boundary.jpg"
+ }
+}

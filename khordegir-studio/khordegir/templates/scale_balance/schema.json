@@ -1,0 +1,33 @@
+{
+ "name": "scale_balance",
+ "label": "Scale / balance (items drop into two pans on their words, the beam tips to the heavier side)",
+ "aliases": ["balance", "weigh", "scales", "ترازو"],
+ "category": "compare",
+ "order": 68,
+ "version": 1,
+ "description": "ترازو · Weigh two options: a balance scale builds, the items of each side drop into their pan on their words (each landing nudges the beam), then on `tip_at` the beam tips to the heavier side with a spring, that pan glows and the verdict lands. Side a is the start side (right in Persian). Cost vs benefit, fear vs reality.",
+ "fields": [
+  {"key": "a_label", "label": "side a label (start side)", "type": "text", "required": true, "editable": true},
+  {"key": "b_label", "label": "side b label", "type": "text", "required": true, "editable": true},
+  {"key": "a_items", "label": "side a items (\"text | at\" or {text, at})", "type": "list", "max_items": 4},
+  {"key": "b_items", "label": "side b items", "type": "list", "max_items": 4},
+  {"key": "a_weight", "label": "side a weight (default = item count)", "type": "number"},
+  {"key": "b_weight", "label": "side b weight", "type": "number"},
+  {"key": "verdict", "label": "verdict line", "type": "text", "editable": true, "max_len": 80},
+  {"key": "tip_at", "label": "word of say that tips the beam", "type": "text"},
+  {"key": "title", "label": "title", "type": "text", "editable": true}
+ ],
+ "example": {
+  "template": "scale_balance",
+  "say": "یک طرف، چند ثانیه معذب بودن. طرف دیگر، یک آخر هفتهٔ کامل که مال خودت نیست، و کمی حس دلخوری. حالا ببین کدام سنگین‌تر است.",
+  "title": "واقعاً کدام *سنگین‌تر* است؟",
+  "a_label": "گفتن «نه»",
+  "b_label": "گفتن «بله»",
+  "a_items": [{"text": "۵ ثانیه معذب بودن", "at": "معذب"}],
+  "b_items": [{"text": "یک آخر هفته از دست رفته", "at": "هفتهٔ"}, {"text": "حس دلخوری", "at": "دلخوری"}],
+  "a_weight": 1,
+  "b_weight": 4,
+  "tip_at": "سنگین‌تر",
+  "verdict": "هزینهٔ «بله»ی ناخواسته معمولاً *بیشتر* است."
+ }
+}

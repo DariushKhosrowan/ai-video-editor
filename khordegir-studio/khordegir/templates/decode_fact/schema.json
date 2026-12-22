@@ -1,0 +1,25 @@
+{
+ "name": "decode_fact",
+ "label": "Decode fact ('did you know?' glitch card: the fact decodes from scrambled glyphs)",
+ "aliases": ["did_you_know", "glitch_fact", "brain_fact", "آیا_می‌دانستی"],
+ "category": "text",
+ "order": 74,
+ "version": 1,
+ "description": "آیا می‌دانستی؟ · A glitchy 'did you know?' card: scanlines + flicker, the eyebrow glitches in with an RGB split, then on `decode_at` the fact decodes from scrambled glyphs into the real sentence (Persian letters stay joined), an optional big stat decodes beside it and the icon pulses. A fast pattern interrupt for a surprising fact.",
+ "fields": [
+  {"key": "fact", "label": "the fact (one sentence)", "type": "textarea", "required": true, "editable": true, "max_len": 140},
+  {"key": "eyebrow", "label": "eyebrow (default: Did you know?)", "type": "text"},
+  {"key": "stat", "label": "big stat (optional)", "type": "text"},
+  {"key": "stat_label", "label": "stat label", "type": "text"},
+  {"key": "icon", "label": "icon (emoji, default 🧠)", "type": "text"},
+  {"key": "decode_at", "label": "word of say that starts the decode", "type": "text"}
+ ],
+ "example": {
+  "template": "decode_fact",
+  "say": "آیا می‌دانستی؟ مغز تو یک طرد اجتماعی را تقریباً در همان ناحیه‌ای پردازش می‌کند که درد فیزیکی را.",
+  "fact": "مغز، طرد اجتماعی را در همان ناحیه‌ای پردازش می‌کند که درد فیزیکی را.",
+  "stat": "1",
+  "stat_label": "ناحیهٔ مشترک: قشر کمربندی قدامی",
+  "decode_at": "طرد"
+ }
+}

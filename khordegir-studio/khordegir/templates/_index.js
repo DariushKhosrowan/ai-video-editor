@@ -6940,6 +6940,85 @@ window.TEMPLATE_INDEX = [
   }
  },
  {
+  "name": "headline_stack",
+  "js": "../templates/headline_stack/template.js",
+  "schema": {
+   "name": "headline_stack",
+   "label": "Headline stack (newspaper clippings pile up on their words, marker on the key words)",
+   "aliases": [
+    "headlines",
+    "newspaper_stack",
+    "clippings",
+    "تیترها"
+   ],
+   "category": "document",
+   "order": 60,
+   "version": 1,
+   "description": "تیترهای روزنامه روی هم · Newspaper clippings drop onto the desk one by one on the words that name them (seeded tilt, paper hit, the older ones sink and dim); the *starred* words of each headline get a marker sweep; an optional red banner slams in as the takeaway. Johnny Harris / Vox 'the headlines were everywhere' device.",
+   "fields": [
+    {
+     "key": "items",
+     "label": "clippings [{outlet, date, headline (*key words*), sub, image, at}]",
+     "type": "list",
+     "required": true,
+     "max_items": 5
+    },
+    {
+     "key": "eyebrow",
+     "label": "eyebrow",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "closing banner (optional)",
+     "type": "text",
+     "editable": true,
+     "max_len": 60
+    },
+    {
+     "key": "title_at",
+     "label": "word of say that slams the banner",
+     "type": "text"
+    },
+    {
+     "key": "image",
+     "label": "desk / background photo",
+     "type": "image"
+    }
+   ],
+   "example": {
+    "template": "headline_stack",
+    "say": "اول یک روزنامه نوشت. بعد دومی. و تا آخر هفته، همه داشتند از تنهایی حرف می‌زدند.",
+    "eyebrow": "یک هفته در سال ۲۰۲۳",
+    "image": "../assets/archive-newspaper.jpg",
+    "items": [
+     {
+      "outlet": "همشهری",
+      "date": "۱۲ اردیبهشت ۱۴۰۲",
+      "headline": "تنهایی، *اپیدمی خاموش* شهرهای بزرگ",
+      "at": "اول"
+     },
+     {
+      "outlet": "The Guardian",
+      "date": "May 3, 2023",
+      "headline": "Loneliness as deadly as *15 cigarettes a day*",
+      "at": "دومی"
+     },
+     {
+      "outlet": "شرق",
+      "date": "۱۸ اردیبهشت ۱۴۰۲",
+      "headline": "چرا نسل جوان *تنهاتر* از همیشه است؟",
+      "sub": "گزارشی از کافه‌های پر و دل‌های خالی",
+      "at": "هفته"
+     }
+    ],
+    "title": "همه از *تنهایی* حرف می‌زدند",
+    "title_at": "تنهایی"
+   }
+  }
+ },
+ {
   "name": "map_pin",
   "js": "../templates/map_pin/template.js",
   "schema": {
@@ -7191,6 +7270,157 @@ window.TEMPLATE_INDEX = [
   }
  },
  {
+  "name": "social_post",
+  "js": "../templates/social_post/template.js",
+  "schema": {
+   "name": "social_post",
+   "label": "Social post (tweet / X card: words land on narration, metrics count up, heart pops)",
+   "aliases": [
+    "tweet",
+    "x_post",
+    "social-card",
+    "توییت"
+   ],
+   "category": "document",
+   "order": 61,
+   "version": 1,
+   "description": "پست شبکهٔ اجتماعی · A tweet/X/Threads post as on-screen evidence: the card rises, the post's words land as they are spoken, an optional photo wipes in, then replies / reposts / likes / views count up on `count_at` and the heart pops red. The card follows its own language (Persian post = RTL). Use when a real person's post IS the story.",
+   "fields": [
+    {
+     "key": "name",
+     "label": "display name",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "handle",
+     "label": "@handle",
+     "type": "text"
+    },
+    {
+     "key": "text",
+     "label": "post text (*key word*)",
+     "type": "textarea",
+     "required": true,
+     "editable": true,
+     "max_len": 280
+    },
+    {
+     "key": "avatar",
+     "label": "avatar photo (else initials)",
+     "type": "image"
+    },
+    {
+     "key": "verified",
+     "label": "verified badge",
+     "type": "select",
+     "options": [
+      [
+       "true",
+       "yes"
+      ],
+      [
+       "false",
+       "no"
+      ]
+     ],
+     "default": "true"
+    },
+    {
+     "key": "date",
+     "label": "date / time",
+     "type": "text"
+    },
+    {
+     "key": "image",
+     "label": "attached photo",
+     "type": "image"
+    },
+    {
+     "key": "replies",
+     "label": "replies (e.g. 1.2K)",
+     "type": "text"
+    },
+    {
+     "key": "reposts",
+     "label": "reposts",
+     "type": "text"
+    },
+    {
+     "key": "likes",
+     "label": "likes",
+     "type": "text"
+    },
+    {
+     "key": "views",
+     "label": "views",
+     "type": "text"
+    },
+    {
+     "key": "count_at",
+     "label": "word of say that starts the counters",
+     "type": "text"
+    },
+    {
+     "key": "skin",
+     "label": "skin",
+     "type": "select",
+     "options": [
+      [
+       "dark",
+       "dark"
+      ],
+      [
+       "light",
+       "light"
+      ]
+     ],
+     "default": "dark"
+    },
+    {
+     "key": "platform",
+     "label": "platform mark",
+     "type": "select",
+     "options": [
+      [
+       "x",
+       "X"
+      ],
+      [
+       "threads",
+       "Threads"
+      ],
+      [
+       "generic",
+       "generic"
+      ]
+     ],
+     "default": "x"
+    },
+    {
+     "key": "bg",
+     "label": "backdrop photo",
+     "type": "image"
+    }
+   ],
+   "example": {
+    "template": "social_post",
+    "say": "یک نفر فقط نوشت: امروز به رئیسم گفتم نه، و هیچ اتفاقی نیفتاد. در دو روز، چهل و دو هزار نفر لایکش کردند.",
+    "name": "سارا م.",
+    "handle": "sara_writes",
+    "date": "۲ آبان",
+    "text": "امروز به رئیسم گفتم *نه*. و هیچ اتفاقی نیفتاد.",
+    "replies": "1.8K",
+    "reposts": "9.6K",
+    "likes": "42K",
+    "views": "2.1M",
+    "count_at": "لایکش",
+    "bg": "../assets/office-desk-boundary.jpg"
+   }
+  }
+ },
+ {
   "name": "matrix_2x2",
   "js": "../templates/matrix_2x2/template.js",
   "schema": {
@@ -7269,6 +7499,111 @@ window.TEMPLATE_INDEX = [
   }
  },
  {
+  "name": "search_bar",
+  "js": "../templates/search_bar/template.js",
+  "schema": {
+   "name": "search_bar",
+   "label": "Search bar (query typed letter by letter, autocomplete, results page with a marked phrase)",
+   "aliases": [
+    "google_search",
+    "search",
+    "googling",
+    "جستجو"
+   ],
+   "category": "document",
+   "order": 62,
+   "version": 1,
+   "description": "نوار جستجو · 'Everyone was searching for it': a browser window, the query types in letter by letter with a caret, autocomplete suggestions drop (the `pick` one highlighted), then on `search_at` the page jumps to results — result count rolls, result cards rise, the `highlight` phrase gets a marker. Persian letters stay joined while typing.",
+   "fields": [
+    {
+     "key": "query",
+     "label": "query",
+     "type": "text",
+     "required": true,
+     "editable": true,
+     "max_len": 60
+    },
+    {
+     "key": "suggestions",
+     "label": "autocomplete suggestions (one per line)",
+     "type": "list",
+     "max_items": 5
+    },
+    {
+     "key": "pick",
+     "label": "which suggestion is chosen (1-based)",
+     "type": "number",
+     "min": 1,
+     "max": 5
+    },
+    {
+     "key": "results",
+     "label": "results [{title, url, snippet}]",
+     "type": "list",
+     "max_items": 3
+    },
+    {
+     "key": "highlight",
+     "label": "phrase of a snippet to mark",
+     "type": "text"
+    },
+    {
+     "key": "result_count",
+     "label": "number of results",
+     "type": "text"
+    },
+    {
+     "key": "brand",
+     "label": "wordmark (default Google)",
+     "type": "text"
+    },
+    {
+     "key": "type_at",
+     "label": "word of say that starts the typing",
+     "type": "text"
+    },
+    {
+     "key": "search_at",
+     "label": "word of say that runs the search",
+     "type": "text"
+    },
+    {
+     "key": "image",
+     "label": "backdrop photo",
+     "type": "image"
+    }
+   ],
+   "example": {
+    "template": "search_bar",
+    "say": "هر سال میلیون‌ها نفر همین را جستجو می‌کنند: چطور نه بگویم بدون اینکه ناراحت شوند؟ و جواب اول همیشه یک چیز است.",
+    "query": "چطور نه بگویم",
+    "suggestions": [
+     "چطور نه بگویم بدون اینکه ناراحت شوند",
+     "چطور نه بگویم به رئیس",
+     "چطور نه بگویم به خانواده"
+    ],
+    "pick": 1,
+    "result_count": "48200000",
+    "results": [
+     {
+      "title": "۵ راه برای نه گفتن، بدون احساس گناه",
+      "url": "www.psychologytoday.com › nein",
+      "snippet": "تحقیقات نشان می‌دهد ما واکنش منفی دیگران را بیش از واقعیت تخمین می‌زنیم؛ یک نه کوتاه و محترمانه کافی است."
+     },
+     {
+      "title": "چرا نه گفتن این‌قدر سخت است؟",
+      "url": "www.hbr.org › saying-no",
+      "snippet": "ترس از قضاوت، ریشهٔ بیشتر بله‌های ناخواسته است."
+     }
+    ],
+    "highlight": "بیش از واقعیت",
+    "type_at": "جستجو",
+    "search_at": "جواب",
+    "image": "../assets/office-desk-boundary.jpg"
+   }
+  }
+ },
+ {
   "name": "checklist_progressive",
   "js": "../templates/checklist_progressive/template.js",
   "schema": {
@@ -7320,6 +7655,220 @@ window.TEMPLATE_INDEX = [
      "پایان‌بندی هدفمند | هدایت بیننده به ویدیوی بعدی"
     ],
     "summary": "با تیک زدن همین ۵ مورد، کیفیت خروجی شما در سطح حرفه‌ای قرار می‌گیرد."
+   }
+  }
+ },
+ {
+  "name": "notification_stack",
+  "js": "../templates/notification_stack/template.js",
+  "schema": {
+   "name": "notification_stack",
+   "label": "Notification stack (lock screen fills with banners on their words, counter climbs)",
+   "aliases": [
+    "notifications",
+    "lock_screen",
+    "phone_notifications",
+    "نوتیفیکیشن"
+   ],
+   "category": "document",
+   "order": 63,
+   "version": 1,
+   "description": "اعلان‌های گوشی · A phone lock screen fills with notification banners, one per narration word: each drops in with a spring and pushes the older ones down, the phone buzzes; beside it a title and a red counter climbing to `count` (e.g. 37 unanswered messages). The 'pressure / overwhelm' device.",
+   "fields": [
+    {
+     "key": "items",
+     "label": "banners [{app, icon (emoji/letter), title, text, time, color, at}]",
+     "type": "list",
+     "required": true,
+     "max_items": 7
+    },
+    {
+     "key": "title",
+     "label": "side title",
+     "type": "text",
+     "editable": true,
+     "max_len": 60
+    },
+    {
+     "key": "count",
+     "label": "final counter value",
+     "type": "text"
+    },
+    {
+     "key": "count_label",
+     "label": "counter label",
+     "type": "text"
+    },
+    {
+     "key": "clock",
+     "label": "lock-screen time",
+     "type": "text",
+     "default": "9:41"
+    },
+    {
+     "key": "date",
+     "label": "lock-screen date",
+     "type": "text"
+    },
+    {
+     "key": "image",
+     "label": "wallpaper",
+     "type": "image"
+    },
+    {
+     "key": "side",
+     "label": "phone side",
+     "type": "select",
+     "options": [
+      [
+       "end",
+       "end (left in Persian)"
+      ],
+      [
+       "start",
+       "start"
+      ]
+     ],
+     "default": "end"
+    }
+   ],
+   "example": {
+    "template": "notification_stack",
+    "say": "اول مامان پیام داد. بعد گروه دوستان. بعد رئیس. و تا ظهر، سی و هفت پیام بی‌جواب داشتی.",
+    "title": "نمی‌توانی به همه *بله* بگویی",
+    "count": "37",
+    "count_label": "پیام بی‌جواب",
+    "clock": "11:58",
+    "date": "شنبه، ۲ آذر",
+    "image": "../assets/phone-group-chat.jpg",
+    "items": [
+     {
+      "app": "پیام‌ها",
+      "icon": "💬",
+      "title": "مامان",
+      "text": "امشب شام می‌آیی؟ همه هستند",
+      "time": "۹:۰۲",
+      "at": "مامان"
+     },
+     {
+      "app": "تلگرام",
+      "icon": "✈️",
+      "title": "گروه بچه‌ها",
+      "text": "جمعه کوه؟ تو که حتماً هستی 😅",
+      "time": "۹:۴۰",
+      "at": "گروه"
+     },
+     {
+      "app": "اسلک",
+      "icon": "#",
+      "title": "رئیس",
+      "text": "می‌شود این گزارش را تا عصر تمام کنی؟",
+      "time": "۱۰:۱۵",
+      "at": "رئیس"
+     },
+     {
+      "app": "واتس‌اپ",
+      "icon": "📞",
+      "title": "علی",
+      "text": "یک لطف کوچک دارم…",
+      "time": "۱۱:۳۰",
+      "at": "ظهر"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "comment_wall",
+  "js": "../templates/comment_wall/template.js",
+  "schema": {
+   "name": "comment_wall",
+   "label": "Comment wall (comments scroll, one lifts forward on its word, the rest blur)",
+   "aliases": [
+    "comments",
+    "youtube_comments",
+    "comment_highlight",
+    "کامنت‌ها"
+   ],
+   "category": "document",
+   "order": 64,
+   "version": 1,
+   "description": "دیوار کامنت‌ها · YouTube-style comments scroll up under a header whose count rolls; on `highlight_at` the scroll settles on ONE comment, which lifts forward (scale + accent outline, its like-count ticks up) while the rest dims and blurs. Use to quote the audience ('one of you wrote…') or show a crowd's reaction.",
+   "fields": [
+    {
+     "key": "comments",
+     "label": "comments [{user, text, likes, time, avatar}]",
+     "type": "list",
+     "required": true,
+     "max_items": 9
+    },
+    {
+     "key": "highlight",
+     "label": "comment to lift (1-based, default last)",
+     "type": "number",
+     "min": 1,
+     "max": 9
+    },
+    {
+     "key": "highlight_at",
+     "label": "word of say that lifts it",
+     "type": "text"
+    },
+    {
+     "key": "count",
+     "label": "comment count in the header",
+     "type": "text"
+    },
+    {
+     "key": "title",
+     "label": "header label",
+     "type": "text"
+    },
+    {
+     "key": "image",
+     "label": "backdrop photo",
+     "type": "image"
+    }
+   ],
+   "example": {
+    "template": "comment_wall",
+    "say": "زیر ویدیوی قبلی صدها نفر نوشتند که همین تجربه را دارند. اما یک کامنت بود که همه را ساکت کرد.",
+    "count": "1284",
+    "title": "نظر",
+    "highlight": 4,
+    "highlight_at": "کامنت",
+    "comments": [
+     {
+      "user": "@nima.k",
+      "time": "۲ روز پیش",
+      "text": "دقیقاً من! حتی برای یک قهوه هم نمی‌توانم نه بگویم 😅",
+      "likes": "312"
+     },
+     {
+      "user": "@leila_r",
+      "time": "۳ روز پیش",
+      "text": "کاش این را ده سال پیش دیده بودم.",
+      "likes": "1.2K"
+     },
+     {
+      "user": "@arash",
+      "time": "۱ روز پیش",
+      "text": "This is literally me at every family dinner.",
+      "likes": "88"
+     },
+     {
+      "user": "@maryam.s",
+      "time": "۵ ساعت پیش",
+      "text": "اولین بار که نه گفتم، فکر کردم دوستی‌مان تمام شد. فردایش خودش زنگ زد و گفت *ممنون که صادق بودی*.",
+      "likes": "4.7K"
+     },
+     {
+      "user": "@hamed",
+      "time": "۱ ساعت پیش",
+      "text": "قسمت بعدی را زودتر بگذارید لطفاً",
+      "likes": "54"
+     }
+    ]
    }
   }
  },
@@ -7377,6 +7926,76 @@ window.TEMPLATE_INDEX = [
     "first": "روایت شفاف و آرام | ۹۴ امتیاز | مهم‌ترین عامل تماشای تا پایان",
     "second": "قلاب قوی ۵ ثانیه اول | ۸۶ امتیاز | تعیین‌کننده نرخ ماندن بیننده",
     "third": "صدا و موسیقی متعادل | ۷۹ امتیاز | ایجاد حس حرفه‌ای و اعتماد"
+   }
+  }
+ },
+ {
+  "name": "red_circle",
+  "js": "../templates/red_circle/template.js",
+  "schema": {
+   "name": "red_circle",
+   "label": "Red circle + arrow callout on a photo (thumbnail-style, on the narration words)",
+   "aliases": [
+    "mrbeast_circle",
+    "circle_arrow",
+    "callout_photo",
+    "دایره_قرمز"
+   ],
+   "category": "photo",
+   "order": 65,
+   "version": 1,
+   "description": "دایره قرمز و فلش · The MrBeast / thumbnail callout: on each callout's word the camera nudges toward the spot, a thick red hand-drawn circle draws around it, a fat red arrow slams in from the open side (shake + boom) and a white outlined label lands at its tail. 1–3 callouts; coordinates in % of the frame.",
+   "fields": [
+    {
+     "key": "image",
+     "label": "photo",
+     "type": "image",
+     "required": true
+    },
+    {
+     "key": "callouts",
+     "label": "callouts [{x, y, r (radius, % of height), label, at, color red|yellow|green}]",
+     "type": "list",
+     "required": true,
+     "max_items": 3
+    },
+    {
+     "key": "title",
+     "label": "top caption (thumbnail type)",
+     "type": "text",
+     "editable": true,
+     "max_len": 40
+    },
+    {
+     "key": "zoom",
+     "label": "camera push per callout (0–0.2)",
+     "type": "number",
+     "min": 0,
+     "max": 0.2
+    }
+   ],
+   "example": {
+    "template": "red_circle",
+    "say": "به این میز نگاه کن. همه دارند می‌خندند، جز یک نفر. و لیوان دست نخورده را ببین.",
+    "image": "../assets/dinner-party-wine.jpg",
+    "title": "متوجه شدی؟",
+    "callouts": [
+     {
+      "x": 69,
+      "y": 36,
+      "r": 15,
+      "label": "جز یک نفر",
+      "at": "جز"
+     },
+     {
+      "x": 33,
+      "y": 73,
+      "r": 11,
+      "label": "دست نخورده!",
+      "at": "لیوان",
+      "color": "yellow"
+     }
+    ]
    }
   }
  },
@@ -7451,6 +8070,108 @@ window.TEMPLATE_INDEX = [
      "کاهش چشمگیر خروج بینندگان در ۶۰ ثانیه اول",
      "افزایش ۲.۳ برابری ذخیره و اشتراک‌گذاری توسط مخاطبان"
     ]
+   }
+  }
+ },
+ {
+  "name": "price_tag",
+  "js": "../templates/price_tag/template.js",
+  "schema": {
+   "name": "price_tag",
+   "label": "Price tag (swinging tag, price rolls up with a cash ding + coin burst, old price struck)",
+   "aliases": [
+    "price",
+    "money_counter",
+    "cost",
+    "قیمت"
+   ],
+   "category": "number",
+   "order": 66,
+   "version": 1,
+   "description": "برچسب قیمت · 'How much does it cost?': a price tag swings in on its string and settles (damped pendulum), the price rolls up on `count_at` and lands with a cash ding and a burst of coins; an optional old price gets struck through on `strike_at`; optional product photo beside it. Money payoffs, MrBeast-style.",
+   "fields": [
+    {
+     "key": "value",
+     "label": "price",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "prefix",
+     "label": "prefix ($, €)",
+     "type": "text"
+    },
+    {
+     "key": "suffix",
+     "label": "currency word (تومان, dollars)",
+     "type": "text"
+    },
+    {
+     "key": "label",
+     "label": "what it is",
+     "type": "text",
+     "editable": true,
+     "max_len": 50
+    },
+    {
+     "key": "old_value",
+     "label": "old price (struck through)",
+     "type": "text"
+    },
+    {
+     "key": "strike_at",
+     "label": "word of say that strikes the old price",
+     "type": "text"
+    },
+    {
+     "key": "caption",
+     "label": "line under the tag",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "image",
+     "label": "product photo",
+     "type": "image"
+    },
+    {
+     "key": "count_at",
+     "label": "word of say that starts the roll",
+     "type": "text"
+    },
+    {
+     "key": "color",
+     "label": "tag color",
+     "type": "select",
+     "options": [
+      [
+       "accent",
+       "accent"
+      ],
+      [
+       "danger",
+       "danger"
+      ],
+      [
+       "good",
+       "good"
+      ]
+     ],
+     "default": "accent"
+    }
+   ],
+   "example": {
+    "template": "price_tag",
+    "say": "یک قهوه بیرون با دوستان. قیمتش؟ صد و هشتاد و پنج هزار تومان. پارسال نصف این بود.",
+    "label": "یک قهوه با دوستان",
+    "value": "185000",
+    "suffix": "تومان",
+    "old_value": "92000",
+    "strike_at": "پارسال",
+    "count_at": "قیمتش",
+    "image": "../assets/coffee-counter-pour.jpg",
+    "caption": "و هنوز سخت است بگویی *نه، امروز نمی‌آیم*."
    }
   }
  },
@@ -7615,6 +8336,79 @@ window.TEMPLATE_INDEX = [
   }
  },
  {
+  "name": "tier_list",
+  "js": "../templates/tier_list/template.js",
+  "schema": {
+   "name": "tier_list",
+   "label": "Tier list (S/A/B/C/D rows, items fly into their tier on their words)",
+   "aliases": [
+    "tierlist",
+    "tiers",
+    "ranking_tiers",
+    "رده‌بندی"
+   ],
+   "category": "list",
+   "order": 67,
+   "version": 1,
+   "description": "تیرلیست · The S/A/B/C/D tier list: rows build in, then every item flies from below into its tier on the word that names it (arc + spring + pop). Photo tiles with captions or text chips. Great for ranking habits, products, strategies ('this one goes straight to S').",
+   "fields": [
+    {
+     "key": "items",
+     "label": "items [{text, tier, image, at}]",
+     "type": "list",
+     "required": true,
+     "max_items": 14
+    },
+    {
+     "key": "tiers",
+     "label": "tier letters (default S A B C D)",
+     "type": "text",
+     "default": "S A B C D"
+    },
+    {
+     "key": "title",
+     "label": "title",
+     "type": "text",
+     "editable": true,
+     "max_len": 50
+    }
+   ],
+   "example": {
+    "template": "tier_list",
+    "say": "راه‌های نه گفتن را رتبه‌بندی کنیم. بهانهٔ دروغ؟ دی. سکوت؟ سی. نه با توضیح کوتاه؟ آ. و نه با یک پیشنهاد جایگزین؟ مستقیم اس.",
+    "title": "راه‌های *نه* گفتن، رتبه‌بندی‌شده",
+    "items": [
+     {
+      "text": "بهانهٔ دروغ",
+      "tier": "D",
+      "at": "دروغ"
+     },
+     {
+      "text": "سکوت",
+      "tier": "C",
+      "at": "سکوت"
+     },
+     {
+      "text": "پیام نخوانده",
+      "tier": "D",
+      "at": "دی"
+     },
+     {
+      "text": "نه + توضیح کوتاه",
+      "tier": "A",
+      "at": "توضیح"
+     },
+     {
+      "text": "نه + پیشنهاد جایگزین",
+      "tier": "S",
+      "image": "../assets/calm-coffee.jpg",
+      "at": "پیشنهاد"
+     }
+    ]
+   }
+  }
+ },
+ {
   "name": "percentage_ring",
   "js": "../templates/percentage_ring/template.js",
   "schema": {
@@ -7679,6 +8473,189 @@ window.TEMPLATE_INDEX = [
     ],
     "note": "طراحی تایمرهای تخفیف ساختگی نرخ خرید هیجانی را نزدیک به دو برابر افزایش می‌دهد.",
     "source": "پیمایش رفتار خرید دیجیتال ۱۴۰۳"
+   }
+  }
+ },
+ {
+  "name": "scale_balance",
+  "js": "../templates/scale_balance/template.js",
+  "schema": {
+   "name": "scale_balance",
+   "label": "Scale / balance (items drop into two pans on their words, the beam tips to the heavier side)",
+   "aliases": [
+    "balance",
+    "weigh",
+    "scales",
+    "ترازو"
+   ],
+   "category": "compare",
+   "order": 68,
+   "version": 1,
+   "description": "ترازو · Weigh two options: a balance scale builds, the items of each side drop into their pan on their words (each landing nudges the beam), then on `tip_at` the beam tips to the heavier side with a spring, that pan glows and the verdict lands. Side a is the start side (right in Persian). Cost vs benefit, fear vs reality.",
+   "fields": [
+    {
+     "key": "a_label",
+     "label": "side a label (start side)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "b_label",
+     "label": "side b label",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "a_items",
+     "label": "side a items (\"text | at\" or {text, at})",
+     "type": "list",
+     "max_items": 4
+    },
+    {
+     "key": "b_items",
+     "label": "side b items",
+     "type": "list",
+     "max_items": 4
+    },
+    {
+     "key": "a_weight",
+     "label": "side a weight (default = item count)",
+     "type": "number"
+    },
+    {
+     "key": "b_weight",
+     "label": "side b weight",
+     "type": "number"
+    },
+    {
+     "key": "verdict",
+     "label": "verdict line",
+     "type": "text",
+     "editable": true,
+     "max_len": 80
+    },
+    {
+     "key": "tip_at",
+     "label": "word of say that tips the beam",
+     "type": "text"
+    },
+    {
+     "key": "title",
+     "label": "title",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "template": "scale_balance",
+    "say": "یک طرف، چند ثانیه معذب بودن. طرف دیگر، یک آخر هفتهٔ کامل که مال خودت نیست، و کمی حس دلخوری. حالا ببین کدام سنگین‌تر است.",
+    "title": "واقعاً کدام *سنگین‌تر* است؟",
+    "a_label": "گفتن «نه»",
+    "b_label": "گفتن «بله»",
+    "a_items": [
+     {
+      "text": "۵ ثانیه معذب بودن",
+      "at": "معذب"
+     }
+    ],
+    "b_items": [
+     {
+      "text": "یک آخر هفته از دست رفته",
+      "at": "هفتهٔ"
+     },
+     {
+      "text": "حس دلخوری",
+      "at": "دلخوری"
+     }
+    ],
+    "a_weight": 1,
+    "b_weight": 4,
+    "tip_at": "سنگین‌تر",
+    "verdict": "هزینهٔ «بله»ی ناخواسته معمولاً *بیشتر* است."
+   }
+  }
+ },
+ {
+  "name": "cause_chain",
+  "js": "../templates/cause_chain/template.js",
+  "schema": {
+   "name": "cause_chain",
+   "label": "Cause → effect chain (a spark runs along the path and lights each step on its word)",
+   "aliases": [
+    "chain_reaction",
+    "cause_effect",
+    "domino",
+    "زنجیره"
+   ],
+   "category": "diagram",
+   "order": 69,
+   "version": 1,
+   "description": "زنجیرهٔ علت و معلول · Steps sit on a path in reading order (one row up to 4, a two-row snake for 5–6); a glowing spark runs along the connector and ignites each step on the word that names it (pop + glow, its text rises). The last step is the consequence (danger red by default). The 'one thing led to another' explainer device.",
+   "fields": [
+    {
+     "key": "steps",
+     "label": "steps [{text, icon (emoji/short), sub, at}]",
+     "type": "list",
+     "required": true,
+     "max_items": 6
+    },
+    {
+     "key": "title",
+     "label": "title",
+     "type": "text",
+     "editable": true,
+     "max_len": 50
+    },
+    {
+     "key": "final",
+     "label": "colour of the last step",
+     "type": "select",
+     "options": [
+      [
+       "danger",
+       "danger"
+      ],
+      [
+       "accent",
+       "accent"
+      ]
+     ],
+     "default": "danger"
+    }
+   ],
+   "example": {
+    "template": "cause_chain",
+    "say": "یک بله کوچک، فردا یک کار اضافه می‌شود. کار اضافه یعنی خستگی. خستگی یعنی دلخوری. و دلخوری، آخرش رابطه را خراب می‌کند.",
+    "title": "چطور یک «بله» کوچک بزرگ می‌شود",
+    "steps": [
+     {
+      "icon": "👍",
+      "text": "یک «بله» کوچک",
+      "at": "بله"
+     },
+     {
+      "icon": "📋",
+      "text": "کار اضافه",
+      "at": "کار"
+     },
+     {
+      "icon": "😮‍💨",
+      "text": "خستگی",
+      "at": "خستگی"
+     },
+     {
+      "icon": "😤",
+      "text": "دلخوری",
+      "at": "دلخوری"
+     },
+     {
+      "icon": "💔",
+      "text": "رابطهٔ آسیب‌دیده",
+      "at": "رابطه"
+     }
+    ]
    }
   }
  },
@@ -7922,6 +8899,93 @@ window.TEMPLATE_INDEX = [
    },
    "order": 70,
    "version": 1
+  }
+ },
+ {
+  "name": "globe_spin",
+  "js": "../templates/globe_spin/template.js",
+  "schema": {
+   "name": "globe_spin",
+   "label": "Globe spin (dotted 3D globe rotates to a place, its dots light up, label card)",
+   "aliases": [
+    "globe",
+    "earth_spin",
+    "spin_to_country",
+    "کره_زمین"
+   ],
+   "category": "map",
+   "order": 70,
+   "version": 1,
+   "description": "چرخش کره زمین · A dotted 3D globe (orthographic, shaded) spins from far away to the place, tilts to its latitude and pushes in; the place's dots light up in the accent, a pin ring pulses and a label card (place, region, fact) lands on the start side. Name a known place (Tehran / تهران, Iran / ایران, Paris, Tokyo …) or give lat/lon. The 'where in the world' opener.",
+   "fields": [
+    {
+     "key": "place",
+     "label": "known place name (or use lat/lon)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "lat",
+     "label": "latitude",
+     "type": "number"
+    },
+    {
+     "key": "lon",
+     "label": "longitude",
+     "type": "number"
+    },
+    {
+     "key": "label",
+     "label": "name on the card (default place)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "region",
+     "label": "region / subtitle",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "fact",
+     "label": "one fact",
+     "type": "textarea",
+     "editable": true,
+     "max_len": 120
+    },
+    {
+     "key": "eyebrow",
+     "label": "eyebrow",
+     "type": "text"
+    },
+    {
+     "key": "radius",
+     "label": "lit radius in degrees (country ≈ 5–12, city ≈ 2)",
+     "type": "number",
+     "min": 1,
+     "max": 30
+    },
+    {
+     "key": "from_lon",
+     "label": "start longitude of the spin",
+     "type": "number"
+    },
+    {
+     "key": "land_at",
+     "label": "word of say on which it lands",
+     "type": "text"
+    }
+   ],
+   "example": {
+    "template": "globe_spin",
+    "say": "این آزمایش نه در آمریکا، بلکه در ایران تکرار شد. با هزار و دویست دانشجو.",
+    "place": "ایران",
+    "label": "ایران",
+    "region": "تهران، شیراز و مشهد",
+    "fact": "تکرار آزمایش با *۱٬۲۰۰* دانشجو در سه شهر.",
+    "radius": 8,
+    "land_at": "ایران"
+   }
   }
  },
  {
@@ -8176,6 +9240,113 @@ window.TEMPLATE_INDEX = [
   }
  },
  {
+  "name": "flight_route",
+  "js": "../templates/flight_route/template.js",
+  "schema": {
+   "name": "flight_route",
+   "label": "Flight route (dotted map, plane flies the great-circle arc stop to stop, km odometer)",
+   "aliases": [
+    "route_map",
+    "travel_route",
+    "flight_path",
+    "مسیر_پرواز"
+   ],
+   "category": "map",
+   "order": 71,
+   "version": 1,
+   "description": "مسیر سفر · A journey on a dotted world map: the camera frames the route, a plane (or car/ship) flies the great-circle arc stop to stop — each leg starts on the word that names its destination — a dashed trail draws behind it, each stop drops a pin + label and a distance odometer counts the kilometres. Stops by known city name (Tehran / تهران, Istanbul, London …) or lat/lon.",
+   "fields": [
+    {
+     "key": "stops",
+     "label": "stops [{place, lat, lon, label, at}] (2–5)",
+     "type": "list",
+     "required": true,
+     "max_items": 5
+    },
+    {
+     "key": "title",
+     "label": "title",
+     "type": "text",
+     "editable": true,
+     "max_len": 50
+    },
+    {
+     "key": "mode",
+     "label": "vehicle",
+     "type": "select",
+     "options": [
+      [
+       "plane",
+       "plane"
+      ],
+      [
+       "car",
+       "car"
+      ],
+      [
+       "ship",
+       "ship"
+      ]
+     ],
+     "default": "plane"
+    },
+    {
+     "key": "unit",
+     "label": "unit",
+     "type": "select",
+     "options": [
+      [
+       "km",
+       "km"
+      ],
+      [
+       "mi",
+       "miles"
+      ]
+     ],
+     "default": "km"
+    },
+    {
+     "key": "show_distance",
+     "label": "distance odometer",
+     "type": "select",
+     "options": [
+      [
+       "true",
+       "show"
+      ],
+      [
+       "false",
+       "hide"
+      ]
+     ],
+     "default": "true"
+    }
+   ],
+   "example": {
+    "template": "flight_route",
+    "say": "پژوهشگرها از تهران شروع کردند، به استانبول رفتند و آخر سر در لندن همان آزمایش را تکرار کردند.",
+    "title": "یک آزمایش، *سه* شهر",
+    "stops": [
+     {
+      "place": "تهران",
+      "label": "تهران"
+     },
+     {
+      "place": "استانبول",
+      "label": "استانبول",
+      "at": "استانبول"
+     },
+     {
+      "place": "لندن",
+      "label": "لندن",
+      "at": "لندن"
+     }
+    ]
+   }
+  }
+ },
+ {
   "name": "quote_cinematic",
   "js": "../templates/quote_cinematic/template.js",
   "schema": {
@@ -8237,6 +9408,73 @@ window.TEMPLATE_INDEX = [
     "year": "1959",
     "image": "../assets/vintage-manuscript-desk.jpg",
     "source": "Goffman, The Presentation of Self in Everyday Life (1959)"
+   }
+  }
+ },
+ {
+  "name": "spotlight_focus",
+  "js": "../templates/spotlight_focus/template.js",
+  "schema": {
+   "name": "spotlight_focus",
+   "label": "Spotlight focus (photo dims + blurs except a spotlight that glides between spots on their words)",
+   "aliases": [
+    "spotlight",
+    "focus_blur",
+    "look_here",
+    "نورافکن"
+   ],
+   "category": "photo",
+   "order": 72,
+   "version": 1,
+   "description": "نورافکن روی عکس · 'Look here': the photo dims and blurs except a sharp spotlight that glides from spot to spot on the narration words; a ring traces each spot, its label chip lands beside it and the camera leans in. Starts fully clear so the cut never opens dark. 1–4 spots, coordinates in % of the frame.",
+   "fields": [
+    {
+     "key": "image",
+     "label": "photo",
+     "type": "image",
+     "required": true
+    },
+    {
+     "key": "spots",
+     "label": "spots [{x, y, r (% of height), label, at}]",
+     "type": "list",
+     "required": true,
+     "max_items": 4
+    },
+    {
+     "key": "dim",
+     "label": "darkness outside the spot (0–0.95)",
+     "type": "number",
+     "min": 0,
+     "max": 0.95
+    },
+    {
+     "key": "title",
+     "label": "title",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "template": "spotlight_focus",
+    "say": "در این آزمایش، همه جواب غلط را انتخاب می‌کنند. اما به این زن نگاه کن. و بعد به چهره‌اش.",
+    "image": "../assets/asch-conformity.jpg",
+    "spots": [
+     {
+      "x": 49,
+      "y": 45,
+      "r": 20,
+      "label": "شرکت‌کنندهٔ واقعی",
+      "at": "زن"
+     },
+     {
+      "x": 48.5,
+      "y": 32,
+      "r": 9,
+      "label": "تردید",
+      "at": "چهره‌اش"
+     }
+    ]
    }
   }
  },
@@ -8393,6 +9631,139 @@ window.TEMPLATE_INDEX = [
   }
  },
  {
+  "name": "magnifier_text",
+  "js": "../templates/magnifier_text/template.js",
+  "schema": {
+   "name": "magnifier_text",
+   "label": "Magnifier on text (a lens reads the page and stops on the key phrase, marker sweeps)",
+   "aliases": [
+    "magnifier",
+    "loupe",
+    "fine_print",
+    "ذره‌بین"
+   ],
+   "category": "document",
+   "order": 73,
+   "version": 1,
+   "description": "ذره‌بین روی متن · The fine print: a paper page holds a paragraph, a magnifying glass drifts along the lines as if reading, then on `target_at` glides onto the `target` phrase and holds while a marker sweeps it — in the page and, magnified 2.2×, inside the lens (a real copy of the page, Persian letters joined). Contracts, studies, terms and conditions.",
+   "fields": [
+    {
+     "key": "text",
+     "label": "paragraph",
+     "type": "textarea",
+     "required": true,
+     "editable": true,
+     "max_len": 600
+    },
+    {
+     "key": "target",
+     "label": "exact phrase of the paragraph to stop on",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "target_at",
+     "label": "word of say on which the lens lands",
+     "type": "text"
+    },
+    {
+     "key": "title",
+     "label": "page heading",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "citation",
+     "label": "citation line on the page",
+     "type": "text"
+    },
+    {
+     "key": "zoom",
+     "label": "lens zoom (1.4–3.2)",
+     "type": "number",
+     "min": 1.4,
+     "max": 3.2
+    },
+    {
+     "key": "image",
+     "label": "desk backdrop",
+     "type": "image"
+    }
+   ],
+   "example": {
+    "template": "magnifier_text",
+    "say": "مقاله را خط به خط خواندیم. یک جمله در وسطش بود که همه از آن رد شده بودند: مردم تقریباً نصف واقعیت را تخمین زدند.",
+    "title": "یافته‌های پژوهش",
+    "text": "در این مطالعه از شرکت‌کنندگان خواسته شد پیش‌بینی کنند برای گرفتن یک پاسخ مثبت باید از چند غریبه درخواست کنند. نتایج نشان داد که شرکت‌کنندگان احتمال موافقت دیگران را تقریباً نصف مقدار واقعی تخمین زدند؛ یعنی در عمل، مردم بسیار بیشتر از آنچه فکر می‌کنیم حاضرند کمک کنند. این الگو در هر سه آزمایش تکرار شد.",
+    "target": "تقریباً نصف مقدار واقعی",
+    "target_at": "نصف",
+    "image": "../assets/journal-writing-desk.jpg",
+    "citation": "Flynn & Lake (2008), JPSP 95(1)"
+   }
+  }
+ },
+ {
+  "name": "decode_fact",
+  "js": "../templates/decode_fact/template.js",
+  "schema": {
+   "name": "decode_fact",
+   "label": "Decode fact ('did you know?' glitch card: the fact decodes from scrambled glyphs)",
+   "aliases": [
+    "did_you_know",
+    "glitch_fact",
+    "brain_fact",
+    "آیا_می‌دانستی"
+   ],
+   "category": "text",
+   "order": 74,
+   "version": 1,
+   "description": "آیا می‌دانستی؟ · A glitchy 'did you know?' card: scanlines + flicker, the eyebrow glitches in with an RGB split, then on `decode_at` the fact decodes from scrambled glyphs into the real sentence (Persian letters stay joined), an optional big stat decodes beside it and the icon pulses. A fast pattern interrupt for a surprising fact.",
+   "fields": [
+    {
+     "key": "fact",
+     "label": "the fact (one sentence)",
+     "type": "textarea",
+     "required": true,
+     "editable": true,
+     "max_len": 140
+    },
+    {
+     "key": "eyebrow",
+     "label": "eyebrow (default: Did you know?)",
+     "type": "text"
+    },
+    {
+     "key": "stat",
+     "label": "big stat (optional)",
+     "type": "text"
+    },
+    {
+     "key": "stat_label",
+     "label": "stat label",
+     "type": "text"
+    },
+    {
+     "key": "icon",
+     "label": "icon (emoji, default 🧠)",
+     "type": "text"
+    },
+    {
+     "key": "decode_at",
+     "label": "word of say that starts the decode",
+     "type": "text"
+    }
+   ],
+   "example": {
+    "template": "decode_fact",
+    "say": "آیا می‌دانستی؟ مغز تو یک طرد اجتماعی را تقریباً در همان ناحیه‌ای پردازش می‌کند که درد فیزیکی را.",
+    "fact": "مغز، طرد اجتماعی را در همان ناحیه‌ای پردازش می‌کند که درد فیزیکی را.",
+    "stat": "1",
+    "stat_label": "ناحیهٔ مشترک: قشر کمربندی قدامی",
+    "decode_at": "طرد"
+   }
+  }
+ },
+ {
   "name": "radar_spider",
   "js": "../templates/radar_spider/template.js",
   "schema": {
@@ -8485,6 +9856,90 @@ window.TEMPLATE_INDEX = [
   }
  },
  {
+  "name": "countdown_clock",
+  "js": "../templates/countdown_clock/template.js",
+  "schema": {
+   "name": "countdown_clock",
+   "label": "Countdown clock (timer drains a ring, last 3 s red + shake, 'time's up' stamp)",
+   "aliases": [
+    "timer",
+    "countdown_timer",
+    "time_pressure",
+    "تایمر"
+   ],
+   "category": "number",
+   "order": 75,
+   "version": 1,
+   "description": "شمارش معکوس · Time pressure: a big digital (or analog) timer counts down inside a draining ring, each second ticks with a pulse, the last 3 seconds go red and shake, and at zero the `end_text` stamp slams. Starts on `start_at`; `run` compresses the countdown into the beat (60 s shown in 5 s). 'You have 10 seconds to decide…'",
+   "fields": [
+    {
+     "key": "seconds",
+     "label": "seconds on the clock",
+     "type": "number",
+     "required": true,
+     "min": 1
+    },
+    {
+     "key": "label",
+     "label": "line under the clock",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "title",
+     "label": "title",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "start_at",
+     "label": "word of say that starts the countdown",
+     "type": "text"
+    },
+    {
+     "key": "run",
+     "label": "screen seconds the countdown takes (default: rest of the narration)",
+     "type": "number"
+    },
+    {
+     "key": "end_text",
+     "label": "stamp at zero",
+     "type": "text"
+    },
+    {
+     "key": "style",
+     "label": "style",
+     "type": "select",
+     "options": [
+      [
+       "digital",
+       "digital"
+      ],
+      [
+       "analog",
+       "analog hand"
+      ]
+     ],
+     "default": "digital"
+    },
+    {
+     "key": "image",
+     "label": "backdrop photo",
+     "type": "image"
+    }
+   ],
+   "example": {
+    "template": "countdown_clock",
+    "say": "دوستت می‌پرسد فردا کمکش می‌کنی؟ ده ثانیه وقت داری جواب بدهی. ده، نه، هشت… و تو باز می‌گویی باشه.",
+    "title": "۱۰ ثانیه برای *نه* گفتن",
+    "seconds": 10,
+    "start_at": "ثانیه",
+    "label": "و هنوز داری دنبال بهانه می‌گردی",
+    "end_text": "گفتی «باشه»"
+   }
+  }
+ },
+ {
   "name": "unit_icon_array",
   "js": "../templates/unit_icon_array/template.js",
   "schema": {
@@ -8555,6 +10010,85 @@ window.TEMPLATE_INDEX = [
     "icon_shape": "person",
     "callout": "۱۳ نفر از هر ۲۰ نفر (۶۵٪)",
     "note": "استفاده از یک رمز مشترک در حساب‌های مختلف ریسک نفوذ زنجیره‌ای را به شدت بالا می‌برد."
+   }
+  }
+ },
+ {
+  "name": "book_flip",
+  "js": "../templates/book_flip/template.js",
+  "schema": {
+   "name": "book_flip",
+   "label": "Book flip (book opens, pages riffle, the key line of the passage gets a marker)",
+   "aliases": [
+    "book",
+    "page_flip",
+    "book_quote",
+    "کتاب"
+   ],
+   "category": "document",
+   "order": 76,
+   "version": 1,
+   "description": "ورق خوردن کتاب · A book opens, a few pages turn in 3D around the spine (Persian books turn left → right), it settles on the passage and the `highlight` phrase gets a marker sweep on `highlight_at`; the facing page carries the book title / author or a photo, and the camera leans into the passage. For quoting a book or a classic study.",
+   "fields": [
+    {
+     "key": "text",
+     "label": "passage",
+     "type": "textarea",
+     "required": true,
+     "editable": true,
+     "max_len": 420
+    },
+    {
+     "key": "highlight",
+     "label": "exact phrase of the passage to mark",
+     "type": "text"
+    },
+    {
+     "key": "highlight_at",
+     "label": "word of say for the marker",
+     "type": "text"
+    },
+    {
+     "key": "book",
+     "label": "book title",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "author",
+     "label": "author",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "page",
+     "label": "page number",
+     "type": "text"
+    },
+    {
+     "key": "flips",
+     "label": "pages that turn (1–6)",
+     "type": "number",
+     "min": 1,
+     "max": 6,
+     "default": 3
+    },
+    {
+     "key": "image",
+     "label": "photo on the facing page",
+     "type": "image"
+    }
+   ],
+   "example": {
+    "template": "book_flip",
+    "say": "سال‌ها بعد، در کتابش نوشت: هر بار که بله گفتم در حالی که منظورم نه بود، تکه‌ای از وقتم را به کسی دادم که هرگز نخواسته بودش.",
+    "book": "هنر نه گفتن",
+    "author": "نویسنده: نمونه",
+    "page": "۱۴۷",
+    "text": "هر بار که «بله» گفتم در حالی که منظورم «نه» بود، تکه‌ای از وقتم را به کسی دادم که هرگز نخواسته بودش. و هر بار، کمی کمتر از خودم باقی ماند. نه گفتن بی‌ادبی نیست؛ مرزی است که به دیگران نشان می‌دهد کجا تمام می‌شوی و کجا آن‌ها شروع می‌شوند.",
+    "highlight": "تکه‌ای از وقتم را به کسی دادم",
+    "highlight_at": "تکه‌ای",
+    "flips": 3
    }
   }
  },
@@ -8704,6 +10238,81 @@ window.TEMPLATE_INDEX = [
      }
     ],
     "conclusion": "هر گام با تمرکز بر سادگی تدوین و کیفیت حرفه‌ای برداشته شده است."
+   }
+  }
+ },
+ {
+  "name": "vhs_archive",
+  "js": "../templates/vhs_archive/template.js",
+  "schema": {
+   "name": "vhs_archive",
+   "label": "Archive footage (VHS camcorder look or old film print, date stamp, tape noise)",
+   "aliases": [
+    "vhs",
+    "archive_footage",
+    "old_film",
+    "found_footage",
+    "آرشیو"
+   ],
+   "category": "photo",
+   "order": 77,
+   "version": 1,
+   "description": "فیلم آرشیوی · Makes a photo read as archival footage. look vhs: chroma-split ghosts, scanlines, rolling tracking band, a tape-noise tear on the cut, blinking PLAY ▶ OSD and an orange camcorder date stamp with running time. look film: sepia print, gate weave, flicker, scratches and dust, sprocket strips running past both edges. Optional caption box (place + line). Documentary 'this is how it really looked' device.",
+   "fields": [
+    {
+     "key": "image",
+     "label": "photo",
+     "type": "image",
+     "required": true
+    },
+    {
+     "key": "date",
+     "label": "date stamp (e.g. JUN 12 1998 or ۱۳۷۷/۰۳/۲۲)",
+     "type": "text"
+    },
+    {
+     "key": "time",
+     "label": "start time of the running clock (hh:mm:ss)",
+     "type": "text"
+    },
+    {
+     "key": "look",
+     "label": "look",
+     "type": "select",
+     "options": [
+      [
+       "vhs",
+       "VHS camcorder"
+      ],
+      [
+       "film",
+       "old film print"
+      ]
+     ],
+     "default": "vhs"
+    },
+    {
+     "key": "caption",
+     "label": "caption line",
+     "type": "text",
+     "editable": true,
+     "max_len": 70
+    },
+    {
+     "key": "place",
+     "label": "place line above the caption",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "template": "vhs_archive",
+    "say": "این فیلم خانوادگی مال سال هفتاد و هفت است. همه دور سفره‌اند و هیچ‌کس جرئت نمی‌کند به عمو بگوید نه.",
+    "image": "../assets/dinner-party-wine.jpg",
+    "date": "JUN 12 1998",
+    "time": "21:47:03",
+    "place": "تهران، ۱۳۷۷",
+    "caption": "مهمانی خانوادگی، ضبط‌شده با دوربین هندی‌کم"
    }
   }
  },
