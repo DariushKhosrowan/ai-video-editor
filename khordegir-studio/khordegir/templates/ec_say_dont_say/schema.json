@@ -1,0 +1,28 @@
+{
+ "name": "ec_say_dont_say",
+ "label": "English Convey · Don't say / Say (learner vs native)",
+ "aliases": ["say_dont_say", "dont_say_say", "نگو_بگو"],
+ "category": "english-convey",
+ "order": 56,
+ "version": 2,
+ "description": "نگو / بگو · The \"Don't say\" card lands first with the learner sentence, a red strike draws through it and the card sinks; on reveal_at the \"Say\" card springs in, its check draws, a sheen sweeps and the native line glows. Each card can carry a one-line Persian note.",
+ "fields": [
+  {"key": "wrong", "label": "what learners say (English)", "type": "text", "required": true, "editable": true, "max_len": 60},
+  {"key": "right", "label": "what natives say (English, *accent* the key words)", "type": "text", "required": true, "editable": true, "max_len": 60},
+  {"key": "wrong_note", "label": "why it sounds off (Persian, one line)", "type": "text", "editable": true, "max_len": 70},
+  {"key": "right_note", "label": "when natives use it (Persian, one line)", "type": "text", "editable": true, "max_len": 70},
+  {"key": "title", "label": "headline above the cards", "type": "text", "editable": true, "max_len": 50},
+  {"key": "eyebrow", "label": "lesson tag", "type": "text", "editable": true},
+  {"key": "reveal_at", "label": "word of say that brings in the Say card", "type": "text"},
+  {"key": "image", "label": "dim background photo", "type": "image", "editable": true}
+ ],
+ "example": {
+  "template": "ec_say_dont_say",
+  "say": "خیلی‌ها برای سلام می‌گویند How do you do. اما امروز یک انگلیسی‌زبان معمولاً می‌گوید: How's it going?",
+  "wrong": "How do you do?",
+  "right": "*How's it going?*",
+  "wrong_note": "خیلی رسمی و قدیمی؛ در مهمانی عجیب به نظر می‌رسد",
+  "right_note": "دوستانه و طبیعی؛ جواب: Pretty good, you?",
+  "reveal_at": "معمولاً"
+ }
+}

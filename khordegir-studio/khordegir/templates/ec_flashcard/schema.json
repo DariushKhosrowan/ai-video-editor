@@ -1,0 +1,31 @@
+{
+ "name": "ec_flashcard",
+ "label": "English Convey · vocabulary flashcard (3D flip)",
+ "aliases": ["vocab_flashcard", "vocab_flip", "فلش_کارت"],
+ "category": "english-convey",
+ "order": 66,
+ "version": 2,
+ "description": "فلش‌کارت لغت · The card floats in with the English word, IPA and part of speech; on flip_at it flips in 3D (perspective, sheen, thud) to the back: the Persian meaning big, then an example in English with its translation.",
+ "fields": [
+  {"key": "front", "label": "the English word", "type": "text", "required": true, "editable": true, "max_len": 22},
+  {"key": "back_fa", "label": "Persian meaning (back of the card)", "type": "textarea", "required": true, "editable": true, "max_len": 60},
+  {"key": "ipa", "label": "IPA, e.g. /ˈɔːkwərd/", "type": "text", "editable": true},
+  {"key": "pos", "label": "part of speech, e.g. adjective · صفت", "type": "text", "editable": true},
+  {"key": "example_en", "label": "example sentence (English, *accent* the word)", "type": "text", "editable": true, "max_len": 70},
+  {"key": "example_fa", "label": "its Persian translation", "type": "text", "editable": true, "max_len": 70},
+  {"key": "flip_at", "label": "word of say that flips the card", "type": "text"},
+  {"key": "eyebrow", "label": "lesson tag", "type": "text", "editable": true},
+  {"key": "image", "label": "dim background photo", "type": "image", "editable": true}
+ ],
+ "example": {
+  "template": "ec_flashcard",
+  "say": "لغت مهم امروز: awkward. معنی‌اش؟ معذب و ناجور. مثل وقتی یک سکوت عجیب بین آدم‌ها می‌افتد.",
+  "front": "awkward",
+  "ipa": "/ˈɔːkwərd/",
+  "pos": "adjective · صفت",
+  "back_fa": "معذب، *ناجور*",
+  "example_en": "There was an *awkward* silence.",
+  "example_fa": "یک سکوتِ معذب‌کننده حاکم شد.",
+  "flip_at": "معنی‌اش"
+ }
+}

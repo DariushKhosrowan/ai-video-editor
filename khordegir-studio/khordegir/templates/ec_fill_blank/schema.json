@@ -1,0 +1,28 @@
+{
+ "name": "ec_fill_blank",
+ "label": "English Convey · fill in the blank (chip flies into the gap)",
+ "aliases": ["fill_the_gap", "fill_in_blank", "جای_خالی"],
+ "category": "english-convey",
+ "order": 64,
+ "version": 2,
+ "description": "جای خالی · The sentence lands with an empty slot (dashed, blinking caret), the choice chips pop in while a timer drains; on reveal_at the right chip flies into the slot and locks in green, the wrong chips fall away struck through, then the Persian translation and a grammar hint settle.",
+ "fields": [
+  {"key": "sentence", "label": "the sentence, answer in [brackets]: I'm looking forward to [meeting] you.", "type": "text", "required": true, "editable": true, "max_len": 80},
+  {"key": "choices", "label": "2–4 choices (the right one included)", "type": "list", "max_items": 4},
+  {"key": "translation_fa", "label": "Persian translation", "type": "text", "editable": true, "max_len": 80},
+  {"key": "hint_fa", "label": "grammar hint (Persian, one line)", "type": "text", "editable": true, "max_len": 70},
+  {"key": "guess_seconds", "label": "think time (seconds)", "type": "number", "min": 0, "max": 6, "default": 3},
+  {"key": "reveal_at", "label": "word of say that reveals the answer", "type": "text"},
+  {"key": "eyebrow", "label": "lesson tag", "type": "text", "editable": true},
+  {"key": "image", "label": "dim background photo", "type": "image", "editable": true}
+ ],
+ "example": {
+  "template": "ec_fill_blank",
+  "say": "جای خالی را پر کن: I'm really looking forward to … your friends. meet، meeting یا met؟ جواب: meeting.",
+  "sentence": "I'm really looking forward to [meeting] your friends.",
+  "choices": ["meet", "meeting", "met"],
+  "translation_fa": "واقعاً مشتاقم دوستانت را ببینم.",
+  "hint_fa": "بعد از looking forward to فعل با ing می‌آید.",
+  "reveal_at": "جواب"
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "name": "ec_pronounce",
+ "label": "English Convey · pronunciation tip (waveform + mouth position)",
+ "aliases": ["pronunciation_tip", "english_pronounce", "تلفظ_انگلیسی"],
+ "category": "english-convey",
+ "order": 60,
+ "version": 2,
+ "description": "نکتهٔ تلفظ · The word lands huge with its target letters (*th*ink) in accent, the IPA sound sits in a badge, a waveform plays (playhead sweeps, bars light) on focus_at, a mouth diagram shows the position with an airflow arrow, then the Persian tip and the common wrong version (red chip) settle.",
+ "fields": [
+  {"key": "word", "label": "the word, target letters in stars: *th*ink", "type": "text", "required": true, "editable": true, "max_len": 24},
+  {"key": "ipa", "label": "IPA of the word, e.g. /θɪŋk/", "type": "text", "editable": true},
+  {"key": "sound", "label": "the target sound (IPA), e.g. θ", "type": "text", "editable": true},
+  {"key": "tip_fa", "label": "how to make the sound (Persian)", "type": "textarea", "required": true, "editable": true, "max_len": 90},
+  {"key": "wrong_fa", "label": "the common wrong version (Persian), e.g. نه «سینک»، نه «تینک»", "type": "text", "editable": true, "max_len": 50},
+  {"key": "mouth", "label": "mouth position", "type": "select", "options": [["teeth", "tongue between teeth"], ["round", "round lips"], ["wide", "wide smile"], ["open", "open jaw"], ["lips", "lips together"]], "default": "teeth"},
+  {"key": "eyebrow", "label": "lesson tag", "type": "text", "editable": true},
+  {"key": "focus_at", "label": "word of say that plays the waveform", "type": "text"},
+  {"key": "image", "label": "dim background photo", "type": "image", "editable": true}
+ ],
+ "example": {
+  "template": "ec_pronounce",
+  "say": "حالا تلفظ think. صدای th در فارسی نیست. نوک زبان را آرام بین دندان‌ها بگذار و فوت کن.",
+  "word": "*th*ink",
+  "ipa": "/θɪŋk/",
+  "sound": "θ",
+  "tip_fa": "نوک زبان را آرام *بین دندان‌ها* بگذار و هوا را بیرون بده.",
+  "wrong_fa": "نه «سینک»، نه «تینک»",
+  "mouth": "teeth",
+  "focus_at": "think"
+ }
+}
