@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Khordegir studio</title>
-<script src="/live_ui/live-sync.js?v=20261222h"></script>
-<link rel="stylesheet" href="/live_ui/studio.css?v=20261222h">
+<script src="/live_ui/live-sync.js?v=20261223a"></script>
+<link rel="stylesheet" href="/live_ui/studio.css?v=20261223a">
 </head>
 <body class="layout-side">
 <!-- ============================== menu bar ============================== -->
@@ -13,7 +13,7 @@
   <span class="brand">Khordegir <b>Studio</b></span>
   <div class="menu" data-menu="file"><button class="mtop" aria-haspopup="true">File</button>
     <div class="drop" role="menu">
-      <button data-feature="file.open" data-act="openProject">Open project…</button>
+      <button data-feature="file.open" data-act="openProject">Open project…<kbd>Ctrl+Shift+O</kbd></button>
       <button data-feature="file.recent" data-act="openRecent">Open recent… (projects &amp; recordings)</button>
       <button data-feature="file.new" data-act="newFromPackage">New video from Master-Prompt package…</button>
       <hr>
@@ -330,6 +330,28 @@
 <dialog id="dlgHelp" class="wide"><form method="dialog"><h2>Keyboard shortcuts</h2><div id="helpBody"></div><menu><button class="primary">Close</button></menu></form></dialog>
 <dialog id="dlgBeats" class="wide"><form method="dialog"><h2>Beats</h2><input type="search" id="beatSearch" placeholder="Search narration or template…"><ol id="beatList"></ol><menu><button class="primary">Close</button></menu></form></dialog>
 <dialog id="dlgOut" class="wide"><form method="dialog"><h2 id="outTitle">Output</h2><pre id="outBody"></pre><div id="outLinks"></div><menu><button class="primary">Close</button></menu></form></dialog>
+<dialog id="dlgProjects" class="projects" data-feature="file.projects_dialog" aria-labelledby="pjTitle"><form method="dialog">
+  <header class="pj-head"><h2 id="pjTitle">Projects <span class="pj-count" id="pjCount"></span></h2>
+    <button type="submit" class="pj-x" aria-label="Close" title="Close (Esc)">✕</button></header>
+  <div class="pj-tools">
+    <input type="search" id="pjSearch" placeholder="Search title, folder or playlist…" aria-label="Search projects" autocomplete="off" spellcheck="false">
+    <label class="pj-sort">Sort <select id="pjSort" aria-label="Sort projects">
+      <option value="recent">Recently edited</option><option value="title">Title</option><option value="playlist">Playlist order</option></select></label>
+  </div>
+  <div class="pj-chips" id="pjChips" role="tablist" aria-label="Filter projects">
+    <button type="button" data-f="all" class="on">All <i></i></button>
+    <button type="button" data-f="playlist">In a playlist <i></i></button>
+    <button type="button" data-f="notrec">Not recorded <i></i></button>
+    <button type="button" data-f="recorded">Recorded <i></i></button>
+    <button type="button" data-f="published">Published <i></i></button>
+    <button type="button" data-f="archived">Archived <i></i></button>
+  </div>
+  <div class="pj-list" id="pjList" role="listbox" aria-label="Projects"></div>
+  <div id="pjElse"></div>
+  <div id="pjTpl"></div>
+  <footer class="pj-foot"><span class="hint"><kbd>↑</kbd><kbd>↓</kbd> move · <kbd>Enter</kbd> or double-click opens · <kbd>/</kbd> search · <kbd>Esc</kbd> close · Archive only hides a project (nothing is moved or deleted).</span>
+    <button type="button" class="btn" id="pjNew">New video…</button></footer>
+</form></dialog>
 <dialog id="dlgList" class="wide"><form method="dialog"><h2 id="listTitle"></h2><div id="listBody"></div><menu><button class="primary">Close</button></menu></form></dialog>
 <dialog id="dlgPlaylists" class="wide playlists" data-feature="channel.playlists_dialog" aria-labelledby="plTitle"><form method="dialog">
   <h2 id="plTitle">Playlists</h2>
@@ -621,10 +643,10 @@
 </dialog>
 <script src="/live_ui/error-report.js?v=20261222a"></script>
 <script src="/live_ui/float-window.js?v=20261222g"></script>
-<script src="/live_ui/job-panel.js?v=20261222h"></script>
+<script src="/live_ui/job-panel.js?v=20261223a"></script>
 <script src="/live_ui/job-windows.js?v=20261222g"></script>
 <script src="/live_ui/update_view.js?v=20261222a"></script>
-<script src="/live_ui/studio.js?v=20261222h"></script>
+<script src="/live_ui/studio.js?v=20261223a"></script>
 <script src="/live_ui/timeline.js?v=20261216a"></script>
 <script src="/live_ui/dictionary.js?v=20261219c"></script>
 <script src="/live_ui/setup-status.js?v=20261219a"></script>
