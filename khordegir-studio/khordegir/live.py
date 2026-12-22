@@ -1787,6 +1787,15 @@ class LiveApp:
                         return self._send(404, str(e).encode(), "text/plain")
                 if p == "/live/projects":
                     return self._json({"projects": app.projects()})
+                if p == "/live/update/stream":  # Help → Update: the running update's progress, pushed as it happens
+                    from . import live_publish as lp
+                    if not lp.is_local(self.client_address[0]):
+                        return self._json({"ok": False, "error": "only on the computer running the Studio"}, 403)
+                    try:
+                        since = int((parse_qs(url.query).get("since") or ["0"])[0] or 0)
+                    except ValueError:
+                        since = 0
+                    return self._update_sse(since)
                 if p.startswith(("/live/playlists", "/live/publish", "/live/youtube", "/live/exports", "/live/analytics", "/live/update")):
                     from . import live_publish as lp  # Channel → Playlists / Publish / Connect YouTube / Analytics, Help → Update
                     q = {k: v[0] for k, v in parse_qs(url.query).items()}
@@ -1891,6 +1900,37 @@ class LiveApp:
                 except ValueError:
                     return self._send(403, b"forbidden", "text/plain")
                 return self._file(target)
+
+            def _update_sse(self, since: int = 0):
+                """Server-Sent Events of the self-update (selfupdate.progress): each message is the job snapshot with the
+                events after the last one sent; ends after the run's last event (the page reconnects for the next run)."""
+                from . import selfupdate as su
+                try:
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/event-stream")
+                    self.send_header("Cache-Control", "no-store")
+                    self.send_header("Connection", "keep-alive")
+                    self.end_headers()
+                    self.wfile.write(b"retry: 3000\n\n")
+                    last_ping, first = time.time(), True
+                    while True:
+                        snap = su.progress(since=since)
+                        if snap["events"] or first:
+                            first, since = False, snap["seq"]
+                            self.wfile.write(f"data: {json.dumps(snap)}\n\n".encode())
+                            self.wfile.flush()
+                            last_ping = time.time()
+                        if not snap.get("running"):
+                            break
+                        if time.time() - last_ping > 10:
+                            self.wfile.write(b": ping\n\n")
+                            self.wfile.flush()
+                            last_ping = time.time()
+                        time.sleep(0.25)
+                except (BrokenPipeError, ConnectionResetError, OSError):
+                    pass
+                finally:
+                    self.close_connection = True
 
             def _sse(self):
                 q = app.state.subscribe()

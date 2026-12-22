@@ -454,7 +454,7 @@
   {
    "id": "help_update",
    "before": "git pull + npm install + restart by hand",
-   "after": "Help → Update Khordegir Studio… (+ “Update available” badge, desktop App → Update…): your changes stashed and put back, fast-forward only, dependencies reinstalled only when they changed, rollback on failure, restart and the list of what changed; CLI `khordegir update [--check|--rollback]`",
+   "after": "Help → Update Khordegir Studio… (+ “Update available” badge, desktop App → Update…): your changes stashed and put back, fast-forward only, dependencies reinstalled only when they changed, rollback on failure, restart and the list of what changed; CLI `khordegir update [--check|--rollback]`; the check only asks GitHub for the newest commit (quick, never downloads); the update shows Checking GitHub → Downloading → Verifying → Installing → Restart with ✓/✗ and each step's time, MB of MB · % · speed · time left, an expandable live log, then a report (from → to, size, duration, what changed with PR links) or the step that failed in plain words + Retry; a stalled download (no data for 30 s) stops with a clear message; only one run at a time; up to date shows installed vs latest + when checked, no Update now; your local edits listed; Roll back says which update it undoes",
    "selector": "[data-feature='help.update'],#updBadge,#dlgUpdate"
   },
   {

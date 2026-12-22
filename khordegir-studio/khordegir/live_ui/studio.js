@@ -2704,56 +2704,180 @@
   $("anRefresh").onclick = () => analyticsDlg(true);
 
   // ---------------------------------------------------------------- Help → Update (badge when GitHub is ahead)
-  let updTimer = 0;
-  async function updCheck(fetchIt) {
+  // The check asks GitHub only for the newest commit id + the list of changes (quick, 45 s limit); the update is one
+  // background run on the server (only one at a time) whose progress is streamed (/live/update/stream, else polled
+  // /live/update/progress?since=): Checking GitHub → Downloading (MB of MB, %, speed, ETA) → Verifying → Installing →
+  // Restart, each with its time, a live log, then a report (from → to, size, duration, what changed) or the failed
+  // step in plain words + Retry. Texts: update_view.js (window.KhordegirUpdate).
+  const UV = window.KhordegirUpdate;
+  const UPD = { checking: false, job: null, es: null, poll: 0, tick: 0, t0: 0, seq: 0, last: null, logN: 0, restartT: 0 };
+  async function updCheck(fetchIt, signal) {
     let s;
-    try { s = await (await fetch("/live/update" + (fetchIt ? "?fetch=1" : ""))).json(); } catch (_) { return null; }
+    try { s = await (await fetch("/live/update" + (fetchIt ? "?fetch=1" : ""), { signal })).json(); } catch (e) { if (signal && signal.aborted) throw e; return null; }
     $("updBadge").hidden = !s.available; $("updMenuDot").hidden = !s.available;
-    if (s.available) $("updBadge").textContent = `Update available (${s.behind})`;
+    if (s.available) $("updBadge").textContent = s.behind > 0 ? `Update available (${s.behind})` : "Update available";
     if (s.just_updated && !updShown) { updShown = true; showWhatChanged(s.just_updated); }
     return s;
   }
   let updShown = false;
   function showWhatChanged(u) {
-    list(u.rolled_back ? "Rolled back" : "Updated — what changed", u.rolled_back ? `<p>Back on ${esc((u.to || "").slice(0, 7))}.</p>`
-      : `<p>${esc((u.from || "").slice(0, 7))} → ${esc((u.to || "").slice(0, 7))} on ${esc(u.branch || "")}</p><ul>${(u.commits || []).map((c) => `<li><code>${esc(c.short)}</code> ${esc(c.subject)}</li>`).join("")}</ul>${u.installed && u.installed.length ? `<p class="hint">Reinstalled: ${esc(u.installed.join(", "))}</p>` : ""}${u.stash_note ? `<p class="hint">⚠ ${esc(u.stash_note)}</p>` : ""}`);
+    list(u.rolled_back ? "Rolled back" : "Updated — what changed", u.rolled_back ? `<p>Back on ${esc((u.to || "").slice(0, 7))}.</p>` : UV.reportHtml(u));
     postJ("/live/update/seen", {}).catch(() => {});
+  }
+  function updBusyUi(on, label) {
+    $("updSpin").hidden = !on;
+    $("updCheck").disabled = on;                       // never a second check / run while one is going
+    $("updCheck").textContent = on ? (label || "Working…") : "Check again";
+    $("updCheck").title = on ? "Wait for the current step to finish" : "Ask GitHub again for the newest version";
+    clearInterval(UPD.tick);
+    if (on) { UPD.t0 = Date.now(); UPD.tick = setInterval(updTick, 500); updTick(); } else $("updElapsed").textContent = "";
+  }
+  function updTick() {
+    const el = (Date.now() - UPD.t0) / 1000;
+    $("updElapsed").textContent = UV.dur(el) + (UPD.checking && el > 8 ? " — GitHub is slow to answer…" : "");
+    if (UPD.last && UPD.last.running) $("updSteps").innerHTML = UV.stepsHtml(UPD.last.phases, UPD.last.now + (Date.now() - UPD.lastAt) / 1000);
+  }
+  function updGoState(can, why) {
+    $("updGo").hidden = !can; $("updGo").disabled = !can;
+    $("updGoWhy").hidden = can || !why; $("updGoWhy").textContent = why || "";
+  }
+  function updReset() {
+    ["updSteps", "updBarBox", "updReport", "updLogBox", "updRetry", "updRestart", "updChangesBox", "updDirtyBox", "updVersions", "updRollbackNote"].forEach((id) => ($(id).hidden = true));
+    $("updResult").textContent = ""; $("updDetail").textContent = ""; $("updChecked").textContent = "";
   }
   async function updateDlg() {
     if (!$("dlgUpdate").open) $("dlgUpdate").showModal();
-    $("updState").textContent = "Checking GitHub…"; $("updResult").textContent = ""; $("updSteps").hidden = true;
-    const s = await updCheck(true);
-    if (!s) { $("updState").textContent = "Could not ask the Studio server."; return; }
-    const msg = s.error ? "✗ " + s.error : !s.updatable ? s.reason : s.diverged ? `This copy (“${s.branch}”) has ${s.ahead} commit(s) of its own and cannot move forward automatically.`
-      : s.available ? `${s.behind} new change(s) on ${s.target}:` : `Up to date (${s.branch} @ ${s.head}).` + (s.master_ahead ? ` origin/master has ${s.master_ahead} newer commit(s) — switch to master to get them.` : "");
-    $("updState").textContent = msg;
-    $("updCommits").innerHTML = (s.commits || []).map((c) => `<li><code>${esc(c.short)}</code> ${esc(c.subject)} <small>${esc(c.author)}</small></li>`).join("");
-    $("updDirty").textContent = s.dirty && s.dirty.length ? `You have ${s.dirty.length} changed file(s); they are put aside before the update and put back after (nothing is lost).` : "";
-    $("updGo").disabled = !s.available;
-    $("updRollback").hidden = !s.previous;
+    if (UPD.checking || (UPD.last && UPD.last.running)) return;                  // already checking / updating: keep showing it
+    const p = await fetch("/live/update/progress").then((r) => r.json()).catch(() => null);
+    if (p && p.running) return updFollow();                                     // a run started elsewhere (other window, menu)
+    if (p && p.job && (p.error || (p.result && p.result.updated))) {            // finished while this window was closed:
+      updReset(); $("updLogBox").hidden = false; UPD.logN = 0; return updDraw(p); // its report (+ restart, or Retry)
+    }
+    return updRunCheck();
   }
-  $("updCheck").onclick = updateDlg;
-  $("updGo").onclick = async () => {
+  async function updRunCheck() {
+    if (UPD.checking) return;
+    UPD.checking = true; updReset();
+    $("updState").textContent = "Checking GitHub…"; $("updDetail").textContent = "Asking GitHub for the newest version (this does not download it).";
+    updGoState(false, ""); updBusyUi(true, "Checking…");
+    const ac = new AbortController(), to = setTimeout(() => ac.abort(), 45000);
+    let s = null, timedOut = false;
+    try { s = await updCheck(true, ac.signal); } catch (_) { timedOut = true; }
+    clearTimeout(to); UPD.checking = false; updBusyUi(false);
+    if (timedOut) { $("updState").textContent = "✗ GitHub did not answer within 45 s"; $("updDetail").textContent = "Check the internet connection (or VPN), then press Check again."; return; }
+    if (s && s.running) return updFollow();
+    updShowStatus(s);
+  }
+  function updShowStatus(s) {
+    const v = UV.statusView(s, Date.now() / 1000);
+    $("updState").textContent = v.title;
+    $("updDetail").innerHTML = v.detail || "";
+    $("updChecked").textContent = v.checked || "";
+    $("updVersions").hidden = !v.versions;
+    if (v.versions) { $("updInstalled").innerHTML = v.installed; $("updLatest").innerHTML = v.latest; }
+    const cs = (s && s.commits) || [];
+    $("updChangesBox").hidden = !cs.length; $("updChangesBox").open = v.kind === "available";
+    $("updChangesSum").textContent = `What's new (${cs.length}${s && s.behind > cs.length ? " of " + s.behind : ""})`;
+    $("updCommits").innerHTML = cs.map(UV.commitLi).join("");
+    $("updCompare").innerHTML = s && s.compare_url ? `<a href="${escA(s.compare_url)}" target="_blank" rel="noopener">See every change on GitHub</a>` : "";
+    const dl = (s && s.dirty_detail) || ((s && s.dirty) || []).map((f) => ({ path: f, what: "changed", code: "M" }));
+    $("updDirtyBox").hidden = !dl.length; $("updDirty").textContent = UV.dirtySummary(dl); $("updDirtyList").innerHTML = UV.dirtyItems(dl);
+    $("updRollback").hidden = !(s && s.previous);
+    const rbt = UV.rollbackText(s && s.rollback);
+    $("updRollbackNote").hidden = !rbt; $("updRollbackNote").innerHTML = rbt;
+    $("updRollback").title = rbt.replace(/<[^>]+>/g, "");
+    updGoState(v.canUpdate, v.updateWhy);
+    if (v.canUpdate) $("updGo").textContent = s.behind > 0 ? `Update now (${s.behind} change${s.behind === 1 ? "" : "s"})` : "Update now";
+  }
+  $("updCheck").onclick = () => updRunCheck();
+  async function updStart(resume) {
     if (rec) return setStatus("Stop the recording first", true);
-    $("updGo").disabled = true;
-    try { await postJ("/live/update", { stash: true }); } catch (e) { $("updResult").textContent = "✗ " + e.message; return; }
-    const stages = ["changes", "fetch", "pull", "deps", "restore"];
-    clearInterval(updTimer);
-    updTimer = setInterval(async () => {
-      const p = await (await fetch("/live/update/progress")).json();
-      drawSteps($("updSteps"), stages, p.running ? p.step : (p.error ? p.step : "done"), !!p.error);
-      $("updResult").textContent = (p.log || []).slice(-1)[0] || "";
-      if (p.running) return;
-      clearInterval(updTimer);
-      if (p.error) { $("updResult").textContent = "✗ " + p.error; $("updGo").disabled = false; return; }
-      const r = p.result || {};
-      if (!r.updated) { $("updResult").textContent = "✓ Already up to date." + (r.stash_note ? " ⚠ " + r.stash_note : ""); return; }
-      $("updResult").textContent = `✓ Updated (${(r.commits || []).length} change(s)). Restarting…`;
-      setTimeout(restartAfterUpdate, 800);
-    }, 800);
-  };
+    if (UPD.last && UPD.last.running) return;
+    updGoState(false, ""); $("updRetry").hidden = true;
+    let j;
+    try { j = await postJ("/live/update", { stash: true, resume: !!resume }); } catch (e) { $("updResult").textContent = "✗ " + e.message; return; }
+    updFollow(j && j.already);
+  }
+  $("updGo").onclick = () => updStart(false);
+  $("updRetry").onclick = () => updStart(true);
+  // follow the running update: Server-Sent Events, falling back to polling
+  function updFollow() {
+    updReset();
+    $("updSteps").hidden = false; $("updLogBox").hidden = false; $("updLog").textContent = ""; UPD.logN = 0; UPD.seq = 0;
+    $("updState").textContent = "Starting the update…"; updGoState(false, "");
+    updBusyUi(true, "Updating…");
+    const onSnap = (p) => { if (p && p.ok) updDraw(p); };
+    if (UPD.es) UPD.es.close();
+    clearInterval(UPD.poll);
+    if (window.EventSource) {
+      const es = new EventSource("/live/update/stream");
+      UPD.es = es;
+      es.onmessage = (ev) => { try { const p = JSON.parse(ev.data); onSnap(p); if (!p.running) { es.close(); UPD.es = null; } } catch (_) {} };
+      es.onerror = () => { es.close(); UPD.es = null; if (!UPD.last || UPD.last.running) updPoll(); };
+    } else updPoll();
+  }
+  function updPoll() {
+    clearInterval(UPD.poll);
+    UPD.poll = setInterval(async () => {
+      const p = await fetch("/live/update/progress?since=" + UPD.seq).then((r) => r.json()).catch(() => null);
+      if (!p) { $("updDetail").textContent = "⚠ Lost contact with the Studio server — still trying…"; return; }
+      updDraw(p);
+      if (!p.running) clearInterval(UPD.poll);
+    }, 700);
+  }
+  function updDraw(p) {
+    UPD.last = p; UPD.lastAt = Date.now(); UPD.seq = p.seq || UPD.seq;
+    $("updSteps").hidden = false;
+    $("updSteps").innerHTML = UV.stepsHtml(p.phases, p.now);
+    const d = p.transfer || {};
+    const inDl = p.step === "download" && (d.stage || p.running);
+    if (inDl || d.bytes) {
+      $("updBarBox").hidden = false;
+      const f = UV.fraction(d);
+      if (f == null) $("updBar").removeAttribute("value"); else $("updBar").value = f;
+      $("updXfer").textContent = UV.transferLine(d);
+      if (window.khordegirDesktop && window.khordegirDesktop.updateProgress) window.khordegirDesktop.updateProgress(p.running ? (f == null ? 2 : f) : -1);
+    }
+    // the live log: append only what is new
+    const log = p.log || [];
+    if (log.length !== UPD.logN) {
+      const pre = $("updLog"), stick = pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 8;
+      pre.textContent = log.join("\n"); UPD.logN = log.length;
+      if (stick) pre.scrollTop = pre.scrollHeight;
+    }
+    if (p.running) {
+      $("updState").textContent = UV.runningTitle(p);
+      $("updDetail").textContent = p.resumed_from ? `Retrying (it stopped at ${UV.NAMES[p.resumed_from] || p.resumed_from} last time).` : "You can keep this window open or close it — the update continues; Help → Update shows it again.";
+      return;
+    }
+    // finished
+    updBusyUi(false);
+    if (window.khordegirDesktop && window.khordegirDesktop.updateProgress) window.khordegirDesktop.updateProgress(-1);
+    $("updDetail").textContent = `Total ${UV.dur((p.ended || p.now) - (p.started || p.now))}`;
+    $("updReport").hidden = false;
+    if (p.error) {
+      $("updState").textContent = "✗ The update stopped";
+      $("updReport").innerHTML = UV.failureHtml(p);
+      $("updRetry").hidden = false; $("updRetry").textContent = UV.retryLabel(p);
+      $("updLogBox").open = true;
+      return;
+    }
+    const r = p.result || {};
+    $("updReport").innerHTML = UV.reportHtml(r);
+    if (!r.updated) { $("updState").textContent = "✓ You're up to date"; return; }
+    $("updState").textContent = "✓ Updated — restarting to use the new version";
+    $("updSteps").innerHTML = UV.stepsHtml(Object.assign({}, p.phases, { restart: { state: "running", start: Date.now() / 1000 } }), Date.now() / 1000);
+    $("updRestart").hidden = false;
+    let n = 8;
+    clearInterval(UPD.restartT);
+    const tick = () => { $("updResult").textContent = `Restarting in ${n} s… (the report is shown again after the restart)`; if (n-- <= 0) { clearInterval(UPD.restartT); restartAfterUpdate(); } };
+    tick(); UPD.restartT = setInterval(tick, 1000);
+  }
+  $("updRestart").onclick = () => { clearInterval(UPD.restartT); restartAfterUpdate(); };
+  $("updClose").addEventListener("click", () => { if (UPD.es) { UPD.es.close(); UPD.es = null; } clearInterval(UPD.poll); clearInterval(UPD.tick); UPD.last = UPD.last && UPD.last.running ? null : UPD.last; });
   $("updRollback").onclick = async () => {
-    if (!confirm("Go back to the version before the last update?")) return;
+    const what = ($("updRollbackNote").textContent || "Go back to the version before the last update?");
+    if (!confirm(what + "\n\nRoll back now?")) return;
     const j = await postJ("/live/update/rollback", {}).catch((e) => ({ ok: false, error: e.message }));
     if (j.ok === false) { $("updResult").textContent = "✗ " + j.error; return; }
     $("updResult").textContent = "✓ Rolled back. Restarting…"; setTimeout(restartAfterUpdate, 800);

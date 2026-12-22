@@ -946,14 +946,26 @@ def main(argv: Optional[List[str]] = None) -> int:
             if args.rollback:
                 su.rollback()
                 return 0
-            res = su.update(stash=not args.no_stash, branch=args.branch, log=lambda m: print(m, flush=True))
+            shown = {"t": 0.0}
+
+            def _step(ph: str) -> None:
+                print(f"▶ {su.PHASE_NAMES.get(ph, ph)}…", flush=True)
+
+            def _prog(d: dict) -> None:  # one download line per second: "12.3 MB of ≈48.0 MB · 25% · 2.10 MB/s · 0:17 left"
+                if time.time() - shown["t"] < 1 and d.get("stage") != "done":
+                    return
+                shown["t"] = time.time()
+                print("  " + su.transfer_line(d), flush=True)
+            res = su.update(stash=not args.no_stash, branch=args.branch, log=lambda m: print(m, flush=True),
+                            step=_step, on_progress=_prog)
         except su.UpdateError as e:
             print(f"update: {e}")
             return 1
         if not res.get("updated"):
             print("✓ already up to date" + (f"\n⚠ {res['stash_note']}" if res.get("stash_note") else ""))
             return 0
-        print(f"✓ updated {res['from'][:7]} → {res['to'][:7]}:")
+        print(f"✓ updated {res['from'][:7]} → {res['to'][:7]} in {res.get('duration', 0):.0f} s"
+              + (f", {res['downloaded_bytes'] / 1048576:.1f} MB downloaded" if res.get("downloaded_bytes") else "") + ":")
         for c in res["commits"]:
             print(f"  {c['short']} {c['subject']}")
         if res.get("installed"):

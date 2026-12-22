@@ -462,7 +462,10 @@ def get_route(app: Any, p: str, q: Dict[str, str]) -> Any:
         return su.status(fetch=q.get("fetch") == "1")
     if p == "/live/update/progress":
         from . import selfupdate as su
-        return su.progress()
+        try:
+            return su.progress(since=int(q.get("since") or 0))
+        except ValueError:
+            return su.progress()
     return None
 
 
@@ -519,7 +522,7 @@ def post_route(app: Any, p: str, body: Dict[str, Any]) -> Any:
     if p.startswith("/live/update"):
         from . import selfupdate as su
         if p == "/live/update":
-            return su.start(app=app, **{k: body[k] for k in ("stash", "branch") if k in body})
+            return su.start(app=app, **{k: body[k] for k in ("stash", "branch", "resume") if k in body})
         if p == "/live/update/restart":
             return su.restart_server()
         if p == "/live/update/seen":
