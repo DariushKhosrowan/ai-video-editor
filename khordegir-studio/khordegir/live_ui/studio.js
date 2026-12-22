@@ -2404,7 +2404,7 @@
       <span class="n">${i + 1}</span>
       <span class="t"><b title="${esc(e.title)}">${esc(e.title)}</b><small>${esc(e.slug)} · ${e.folder ? (e.render ? "folder · rendered" : "folder") : "planned, no folder yet"}${e.publish_at ? " · publishes " + esc(e.publish_at) : ""}${e.url ? ` · <a href="${esc(e.url)}" target="_blank">${esc(e.url)}</a>` : ""}</small></span>
       <select class="pl-st" data-st="${e.status}" aria-label="Status">${opts(e.status)}</select>
-      <span class="acts"><button type="button" data-mv="up" title="Move up">▲</button><button type="button" data-mv="down" title="Move down">▼</button><button type="button" data-open title="Open the episode folder">📂</button>${e.folder ? `<button type="button" data-exports title="This episode's exports">🎞</button>` : ""}<button type="button" data-rm title="Remove from the playlist">✕</button></span></li>`).join("");
+      <span class="acts">${e.current ? `<span class="pl-here" title="This episode is open in the Studio">● open</span>` : e.folder ? `<button type="button" class="pl-go" data-go title="Open this episode in the Studio, ready to record">▶ Open</button>` : ""}<button type="button" data-mv="up" title="Move up">▲</button><button type="button" data-mv="down" title="Move down">▼</button><button type="button" data-open title="Open the episode folder">📂</button>${e.folder ? `<button type="button" data-exports title="This episode's exports">🎞</button>` : ""}<button type="button" data-rm title="Remove from the playlist">✕</button></span></li>`).join("");
     const act = async (body, msg) => { try { plDoc = await postJ("/live/playlists", { playlist: plCur, ...body }); renderPlaylist(); if (msg) setStatus(msg); } catch (e) { setStatus("Playlist: " + e.message, true); } };
     ol.querySelectorAll("li").forEach((li) => {
       const slug = li.dataset.slug;
@@ -2412,6 +2412,14 @@
       li.querySelectorAll("[data-mv]").forEach((b) => (b.onclick = () => act({ action: "move", episode: slug, to: b.dataset.mv })));
       li.querySelector("[data-rm]").onclick = () => { if (confirm(`Remove “${slug}” from this playlist? (its folder stays)`)) act({ action: "remove", episode: slug }, `${slug} removed`); };
       const ex = li.querySelector("[data-exports]"); if (ex) ex.onclick = () => exportsDlg(null, slug);
+      const go = li.querySelector("[data-go]");
+      if (go) go.onclick = async () => {  // switch the Studio to this episode, ready to record (same as File → Open project)
+        go.disabled = true;
+        try {
+          const r = await (await fetch("/live/open", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: slug }) })).json();
+          if (r.ok) { await flushSave(); location.reload(); } else { setStatus(r.error, true); go.disabled = false; }
+        } catch (err) { setStatus("Open: " + err.message, true); go.disabled = false; }
+      };
       li.querySelector("[data-open]").onclick = async () => { const j = await (await fetch("/live/playlists/open", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ episode: slug }) })).json(); setStatus(j.ok ? "Opened " + j.folder : j.error, !j.ok); };
       li.ondragstart = (ev) => { li.classList.add("drag"); ev.dataTransfer.setData("text/plain", slug); };
       li.ondragend = () => li.classList.remove("drag");
