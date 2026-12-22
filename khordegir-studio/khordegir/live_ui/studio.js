@@ -39,7 +39,7 @@
     source: "tab", mic: "", clean: false, cam: false, camDev: "", camPos: "br", camSize: 22,
     countdown: 3, mbps: 0, prefix: "take", folder: "", sfx: false, flags: true,
     keepLive: true, autoFlag: false, retakeCountdown: 2, preroll: 0, levelWarn: true,
-    quality: "1080p30", encoder: "auto", direct: true, perfWarn: true, perfV: 1, labels: false, visualsOff: false, batteryOffer: true,
+    quality: "1080p30", encoder: "auto", direct: true, perfWarn: true, perfV: 1, labels: false, visualsOff: false, batteryOffer: true, lowPower: false, lowPowerAuto: true,
     readVoice: "", readRate: 0.9, readGap: 0.6, readStop: false,
     dictTap: true, dictLine: false, dictFa: false, // dictionary.js: tap a word → English definitions/synonyms/antonyms; dictFa: show Persian (meaning, phrase translation, line under the prompter)
     logo: true, logoFile: "", logoOpacity: 0.35, logoSize: 12, logoMargin: 2.5, logoPos: "br",
@@ -48,7 +48,7 @@
     voiceAir: 0, voiceDeess: "auto", voiceCompress: "auto", voiceBreath: "auto", voicePlosive: "auto", voiceHum: "auto", voiceRepair: "auto", voiceLevel: "auto", voiceTube: "auto",
     voiceFileLufs: true,
     music: false, musicTracks: "dark-secret", musicLevel: -14, musicDuck: 9, musicFadeIn: 1.5, musicFadeOut: 4,
-    exportSource: "auto", exportVideo: "recorded", exportQuality: "high", exportExtras: "", exportOpen: false,
+    exportSource: "auto", exportVideo: "recorded", exportQuality: "high", exportExtras: "", exportOpen: false, exportPublish: false, exportPubWhen: "slot",
   };
   // the keys Export… shows; "Reset to recommended" / "Save as my default" act on exactly these
   const EXPORT_KEYS = Object.keys(DEFAULTS).filter((k) => /^(logo(?!Bust)|voice|music|export)/.test(k));
@@ -140,6 +140,7 @@
     ["side", "stack", "stage", "prompter"].forEach((l) => document.body.classList.toggle("layout-" + l, prefs.layout === l));
     $("nextThumb").hidden = !prefs.thumb;
     if (prefs.thumb && !prefs.visualsOff && !$("thNext").src) $("thNext").src = "/stage?thumb=1&offset=1";
+    if (!prefs.thumb && $("thNext").getAttribute("src")) $("thNext").removeAttribute("src"); // not shown: no page, no work
     document.body.classList.toggle("no-flags", !prefs.flags); $("mFlags").checked = !!prefs.flags;
     if (typeof renderFlags === "function" && window.studio.ready) renderFlags();
     $("mLogo").checked = !!prefs.logo; $("mVoice").checked = !!prefs.voice; $("mMusic").checked = !!prefs.music;
@@ -159,8 +160,38 @@
     const want = prefs.visualsOff ? "about:blank" : "/stage?studio=1" + (prefs.sfx ? "" : "&mute=1") + (prefs.labels ? "&labels=1" : "")
       + (recSource() === "voice" ? "&lite=1" : "");
     $("mLabels").checked = !!prefs.labels;
+    if ($("mLowPower")) { $("mLowPower").checked = !!prefs.lowPower; $("mLowPowerAuto").checked = prefs.lowPowerAuto !== false; }
     if (sf.getAttribute("src") !== want) sf.setAttribute("src", want);
     requestAnimationFrame(fit);
+    previewConfig();
+  }
+
+  // ---------------------------------------------------------------- preview budget (CPU while recording)
+  // The embedded stage is a PREVIEW: the desktop app records its own off-screen 1920x1080 stage, a voice take records
+  // no picture, and Export renders every scene again at full quality. So the preview draws only what is useful: at most
+  // 30 fps (the export's rate), 24 fps with ambient drift at 12 fps in Low-power preview, and nothing at all while the
+  // window is hidden/minimised or the stage is not on screen. The one exception: the browser recorder's tab/window
+  // capture films THIS preview, so while such a capture is live it draws every frame, exactly as before.
+  let winHidden = false, onBattery = false;
+  const lowPowerOn = () => !!prefs.lowPower || (prefs.lowPowerAuto !== false && onBattery);
+  const previewFilmed = () => { try { return !!(devs && devs.display && streamAlive(devs.display)); } catch (_) { return false; } };
+  function previewConfig() { try { sendPreviewConfig(); } catch (_) { /* early in boot (before quality/devices exist): the frame's load event sends it */ } }
+  function sendPreviewConfig() {
+    const sf = $("stageFrame"), w = sf && sf.contentWindow;
+    if (!w || prefs.visualsOff) return;
+    const filmed = previewFilmed(), low = lowPowerOn() && !filmed;
+    const shown = prefs.layout !== "prompter" && !winHidden;
+    const cfg = filmed ? { fps: 0, ambientFps: 0, paused: false, lite: false } // filmed: exactly as before, every frame
+      : { fps: low ? 24 : 30, ambientFps: low ? 12 : 0, paused: !shown, lite: low };
+    window.studio.preview = Object.assign({ low, filmed }, cfg);
+    try { w.postMessage(Object.assign({ cmd: "previewConfig" }, cfg), "*"); } catch (_) {}
+  }
+  window.studio.previewConfig = previewConfig;
+  $("stageFrame").addEventListener("load", () => previewConfig());
+  let deskHidden = false; // desktop app: minimised/hidden (its page never reports hidden: background throttling is off)
+  document.addEventListener("visibilitychange", () => { winHidden = document.hidden || deskHidden; previewConfig(); });
+  if (window.khordegirDesktop && window.khordegirDesktop.onWindowState) {
+    window.khordegirDesktop.onWindowState((visible) => { deskHidden = !visible; winHidden = document.hidden || deskHidden; previewConfig(); });
   }
 
   // ---------------------------------------------------------------- stage fit
@@ -273,10 +304,14 @@
     // reading aloud: a new slide (by the reader, a key, the phone) is read from its start once its entrance has begun
     if (reader && s.beat !== reader.beat) { clearTimeout(reader.timer); window.speechSynthesis.cancel(); reader.beat = s.beat; reader.timer = setTimeout(readBeat, 250); }
   }
+  // 4 Hz keeps the seconds honest; the DOM is only touched when the text changes (once a second), so the page repaints
+  // once a second instead of four times
+  let timerTxt = "", recTxt = "";
   setInterval(() => {
-    const t = Math.max(0, Math.floor(Date.now() / 1000 - skew - startedAt));
-    $("timer").textContent = mmss(t);
-    if (rec) { $("recTime").textContent = mmss(Math.floor(rec.clock())); }
+    if (document.hidden) return;
+    const t = mmss(Math.max(0, Math.floor(Date.now() / 1000 - skew - startedAt)));
+    if (t !== timerTxt) { $("timer").textContent = t; timerTxt = t; }
+    if (rec) { const r = mmss(Math.floor(rec.clock())); if (r !== recTxt) { $("recTime").textContent = r; recTxt = r; } } else recTxt = "";
   }, 250);
   const mmss = (t) => `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
 
@@ -331,6 +366,7 @@
   async function testMic() {
     try {
       window.studio.phase = "devices-ok";
+    previewConfig();
     if (testStream) { testStream.getTracks().forEach((t) => t.stop()); testStream = null; meterOff(); setStatus("Mic test off"); return; }
       testStream = await micStream(); meterOn(testStream); setStatus("Mic test on — speak; the bar should peak in the yellow. Record → Test microphone again to stop.");
       fillDevices();
@@ -498,6 +534,7 @@
       devs = { key: devKey(), mic, cam, display };
     }
     window.studio.phase = "devices-ok";
+    previewConfig();
     if (testStream) { testStream.getTracks().forEach((t) => t.stop()); testStream = null; }
     meterOn(mic);
     if (from) {
@@ -922,6 +959,7 @@
   function releaseDevices(quiet) {
     if (devs) [devs.mic, devs.cam, devs.display].forEach((st) => st && st.getTracks().forEach((t) => t.stop()));
     const had = !!devs; devs = null;
+    previewConfig();
     if (!rec) { $("camPreview").hidden = true; meterOff(); }
     if (!quiet) setStatus(had ? "Microphone, camera and screen share released" : "Nothing to release");
   }
@@ -1687,6 +1725,9 @@
     const extras = String(p.exportExtras || "").split(",");
     ["exStills", "exCues", "exBuild", "exGolden"].forEach((id) => { $(id).checked = extras.includes($(id).value); });
     $("exOpenAfter").checked = !!p.exportOpen;
+    $("exPublish").checked = !!p.exportPublish; $("exPubWhen").value = p.exportPubWhen === "custom" ? "custom" : "slot";
+    $("exPubAtRow").hidden = $("exPubWhen").value !== "custom";
+    ["exPubWhen", "exPubAt", "exPubForce"].forEach((id) => { $(id).disabled = !p.exportPublish; });
     $("exVoiceFileLufs").checked = p.voiceFileLufs !== false;
     $("exLoadDefault").hidden = !(p.exportMyDefault && typeof p.exportMyDefault === "object");
     exShow();
@@ -1863,6 +1904,21 @@
   };
   ["exStills", "exCues", "exBuild", "exGolden"].forEach((id) => $(id).addEventListener("change", () => exSet({ exportExtras: exExtras().join(",") }, true)));
   $("exOpenAfter").onchange = () => exSet({ exportOpen: $("exOpenAfter").checked }, true);
+  $("exPublish").onchange = () => exSet({ exportPublish: $("exPublish").checked }, true);
+  $("exPubWhen").onchange = () => exSet({ exportPubWhen: $("exPubWhen").value }, true);
+  // what Export → Upload + schedule sends: {when: ISO (UTC) or "" = next free channel slot, force}
+  function exPublishBody() {
+    if (!$("exPublish").checked) return null;
+    let when = "";
+    if ($("exPubWhen").value === "custom") {
+      const v = $("exPubAt").value;
+      if (!v) throw new Error("choose the publish date + time, or pick “Next free slot”");
+      const d = new Date(v);
+      if (!(d > new Date())) throw new Error("the publish time is in the past");
+      when = d.toISOString().replace(/\.\d{3}Z$/, "Z");
+    }
+    return { when, force: $("exPubForce").checked };
+  }
   $("exName").addEventListener("input", () => { ex.nameTouched = !!$("exName").value.trim(); exShow(); });
   $("exOpenFolder").onclick = async () => {
     try { const r = await (await fetch("/live/reveal", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })).json(); setStatus(r.ok ? "Opened " + r.folder : r.error, !r.ok); }
@@ -1893,6 +1949,7 @@
     const body = { prefs, recording, crisp: $("exVidCrisp").checked && !$("exVidCrisp").disabled, quality: $("exQuality").value,
       name: name.replace(/\.mp4$/i, "") === ex.autoName ? "" : name, extras: exExtras(),
       voiceFile: exUseVoiceFile(), voiceFileLufs: prefs.voiceFileLufs !== false ? -16 : "off" };
+    try { body.publish = exPublishBody(); } catch (e) { setStatus("Upload after export: " + e.message, true); $("exPubAt").focus(); return; }
     clearTimeout(saveTimer); saveTimer = 0;
     try { localStorage.setItem(LS, JSON.stringify(prefs)); } catch (_) {}
     await saving;
@@ -1907,7 +1964,7 @@
   // Live progress of an export job (the shared job panel, also docked over the Studio) + Resume / Retry step / Start over
   function exWatch(r, body) {
     ex.job = r; exAvailability();
-    setStatus("Exporting " + r.outName + " …");
+    setStatus("Exporting " + r.outName + (r.publish ? " → then upload + schedule on YouTube" : "") + " …");
     clearTimeout(ex.poll);
     const tick = async () => {
       let s;
@@ -1933,8 +1990,15 @@
         if (extras.includes("build")) links.push('<a href="/project/out/steps.json" target="_blank">steps.json</a> · <a href="/project/out/prompter.html" target="_blank">prompter.html</a>');
       }
       (s.results || []).slice(1).forEach((x) => { if (x.code) links.push("✗ " + esc(x.label) + " failed — see the log"); });
+      if (r.publish && s.status === "done") {
+        const m = (s.output || "").match(/✓ (https:\/\/youtu\.be\/[\w-]+)/);
+        links.push("▶ YouTube: " + (m ? `<a href="${escA(m[1])}" target="_blank">${esc(m[1])}</a>` : "uploaded") +
+          (r.publish.publish_at ? " · publishes " + esc(fmtDate(r.publish.publish_at)) : " · private"));
+      }
       $("exResult").innerHTML = links.join("<br>");
-      setStatus(finished ? "Exported " + r.out : "Export stopped — press Resume in Export… to continue from the failed step", !finished);
+      setStatus(s.status === "done" ? (r.publish ? "Exported, uploaded and scheduled: " + r.outName : "Exported " + r.out)
+        : finished ? "Exported " + r.outName + " — the upload stopped: press Resume to continue (nothing is uploaded twice)"
+        : "Export stopped — press Resume in Export… to continue from the failed step", s.status !== "done");
       ex.job = null; exAvailability();
       if (finished && prefs.exportOpen) fetch("/live/reveal", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => {});
     };
@@ -2224,6 +2288,16 @@
     ol.hidden = false;
     ol.innerHTML = stages.map((s, k) => `<li class="${k < i || cur === "done" ? "done" : k === i ? (failed ? "fail" : "cur") : ""}">${esc(STAGE_NAMES[s] || s)}</li>`).join("");
   }
+  // "Uploading 42.37% · 303.1 MB of 715.0 MB · 1.24 MB/s · 5:43 left" — or the reconnect state on a dropped line
+  function pubUploadLine(u) {
+    const MB = (n) => ((+n || 0) / 1048576).toFixed(1) + " MB";
+    let t = `${(+u.pct || 0).toFixed(2)}% · ${MB(u.sent)} of ${MB(u.size)}`;
+    if (u.state === "retrying") return "⚠ Upload paused at " + t + " — " + (u.note || "reconnecting…") + " (it resumes by itself)";
+    if (u.rate) t += ` · ${(u.rate / 1048576).toFixed(2)} MB/s`;
+    if (u.eta != null) t += ` · ${hms(u.eta)} left`;
+    if (u.resumed_at) t += ` · resumed at ${MB(u.resumed_at)}`;
+    return (u.state === "done" ? "✓ Uploaded " : "Uploading ") + t;
+  }
   async function pubStart(force) {
     const when = $("pubWhenIn").value.trim();
     if (!force && !confirm(`Publish “${$("pubTitleIn").value}” to YouTube${when ? ", scheduled for " + when + " (UTC)" : " as private"}?\n\nFile: ${$("pubFile").value || "(default)"}`)) return;
@@ -2237,16 +2311,18 @@
       const s = await (await fetch("/live/publish/status")).json();
       $("pubProg").value = s.progress || 0;
       drawSteps($("pubSteps"), s.stages || [], s.stage || "", !!s.error);
-      $("pubResult").textContent = (s.log || []).slice(-1)[0] || `Uploading… ${Math.round((s.progress || 0) * 100)}%`;
+      $("pubResult").textContent = s.stage === "upload" && s.upload ? pubUploadLine(s.upload) : (s.log || []).slice(-1)[0] || "Working…";
       if (!s.running) {
         clearInterval(pubTimer); $("pubUpload").disabled = false;
         if (s.error) {
-          $("pubResult").innerHTML = "✗ " + esc(s.error) + (s.need === "reconnect" ? ` <a href="#" data-yt>Reconnect…</a>` : "") + "<br><small>Press Publish again to continue from here — nothing is uploaded twice.</small>";
+          const at = s.stage === "upload" && s.upload ? ` (kept ${(+s.upload.pct || 0).toFixed(2)}% on YouTube)` : "";
+          $("pubResult").innerHTML = "✗ " + esc(s.error) + esc(at) + (s.need === "reconnect" ? ` <a href="#" data-yt>Reconnect…</a>` : "") + "<br><small>Press Resume upload to continue from the last byte — nothing is uploaded twice.</small>";
+          if (s.stage === "upload") $("pubUpload").textContent = "Resume upload";
           const a = $("pubResult").querySelector("[data-yt]"); if (a) a.onclick = (ev) => { ev.preventDefault(); youtubeDlg(); };
           setStatus("Publish stopped: " + s.error, true);
         } else if (s.result) {
           $("pubResult").innerHTML = `✓ <a href="${escA(s.result.url)}" target="_blank">${esc(s.result.url)}</a>${s.result.publish_at ? " · publishes " + esc(s.result.publish_at) : ""}${(s.result.warnings || []).map((w) => "<br>⚠ " + esc(w)).join("")}`;
-          setStatus("Published: " + s.result.url);
+          setStatus("Published: " + s.result.url); $("pubUpload").textContent = "Publish";
         }
       }
     }, 1000);
@@ -2713,9 +2789,16 @@
   // on battery: offer Visuals off (once per unplug; Preferences store batteryOffer:false to never ask)
   let batteryDismissed = false, lastPower = "";
   async function checkPower() {
-    if (!prefs.batteryOffer) return;
+    if (!prefs.batteryOffer && prefs.lowPowerAuto === false) return;
     let p = "";
     try { p = (await (await fetch("/live/system", { cache: "no-store" })).json()).power || ""; } catch (_) { return; }
+    const wasLow = lowPowerOn();
+    onBattery = p === "battery";
+    if (lowPowerOn() !== wasLow) {
+      previewConfig();
+      if (!prefs.lowPower) setStatus(onBattery ? "On battery — Low-power preview on (the stage preview draws less; recording and export unchanged)" : "Plugged in — full stage preview again");
+    }
+    if (!prefs.batteryOffer) return;
     if (p !== "battery") batteryDismissed = false;
     if (p === "battery" && lastPower !== "battery" && !prefs.visualsOff && !batteryDismissed && !rec) $("batteryOffer").hidden = false;
     if (p !== "battery") $("batteryOffer").hidden = true;
@@ -2723,6 +2806,11 @@
   }
   window.studio.checkPower = checkPower;
   $("mFlags").onchange = () => ACT.toggleFlags();
+  $("mLowPower").onchange = () => {
+    prefs.lowPower = $("mLowPower").checked; save(); previewConfig();
+    setStatus(prefs.lowPower ? "Low-power preview on — the stage preview draws at 24 fps (12 fps while only ambient motion moves); recordings and exports are unchanged" : "Low-power preview off" + (lowPowerOn() ? " (still on: Automatically on battery)" : ""));
+  };
+  $("mLowPowerAuto").onchange = () => { prefs.lowPowerAuto = $("mLowPowerAuto").checked; save(); checkPower(); previewConfig(); };
   $("mVoice").onchange = () => { prefs.voice = $("mVoice").checked; save(); setStatus(prefs.voice ? "Podcast voice on — Finish → MP4 enhances the voice first" : "Podcast voice off — finished videos keep the voice as recorded"); };
   $("mMusic").onchange = () => { prefs.music = $("mMusic").checked; save(); setStatus(prefs.music ? "Background music on — Finish → MP4 lays " + String(prefs.musicTracks).split(",").join(" → ") + " under your voice" : "Background music off"); };
   $("mLogo").onchange = () => { prefs.logo = $("mLogo").checked; save(); setStatus(prefs.logo ? "Logo watermark on — Finish → MP4 burns it in" : "Logo watermark off"); };
@@ -2839,6 +2927,7 @@
           if (deskCaps.codeStale) setStatus("Khordegir Studio was updated while the app was running — quit the app completely and open it again so the recorder uses the new code", true);
           else if (!(deskCaps.api >= 2)) setStatus("This Khordegir Studio app is older than its Studio page (it was left running across an update): its recording stage cannot confirm the project and may record another project's slides — quit the app completely and open it again before recording", true);
           else if (!(session && session.flags.length)) setStatus(`Desktop app · ${deskCaps.gpuName || "GPU"} · stage recorder ${deskCaps.encoder}${deskCaps.gpu ? " (GPU)" : " (CPU)"} · mic recorded raw — R to record`);
+          if (deskCaps.gpuSoftware) setStatus("⚠ The app draws without the GPU (software rendering), which costs a lot of CPU — Help → Diagnostics shows why; try KHORDEGIR_GPU=auto or KHORDEGIR_OZONE=wayland/x11", "warn");
         } else setStatus("Desktop app: native recorder unavailable (" + deskCaps.error + ") — using the browser recorder", "warn");
       } catch (e) { deskCaps = null; }
     }

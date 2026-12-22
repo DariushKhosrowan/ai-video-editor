@@ -31,14 +31,19 @@ Stage.template({
 
     // 1. 100% Pure Full-Bleed Cinema Photo Canvas
     const canvas = A.el("div", "pb-canvas fullbleed", root);
+    // Calm cinema (edit_style: calm, stage/calm.js): eased end-to-end camera moves, focal push-ins, traverses,
+    // 2–3 cross-dissolving shots (photos or muted PD/CC clips) per beat. Legacy / fast formats keep the code below.
+    const calmRig = Stage.calm && Stage.calm.isOn(s) ? Stage.calm.rig(canvas, s, A, baseDur) : null;
     const img = document.createElement("img");
     img.className = "pb-photo";
     img.src = photoSrc;
     img.alt = "";
     img.onerror = () => img.remove();
-    canvas.appendChild(img);
-    Stage._imgs.push(img);
-    A.field("photo", canvas);
+    if (!calmRig) {
+      canvas.appendChild(img);
+      Stage._imgs.push(img);
+      A.field("photo", canvas);
+    }
 
     // Cinema camera vectors (strictly zoom <= 1.05 so edges never clip and motion feels filmic)
     const motionVectors = {
@@ -142,8 +147,10 @@ Stage.template({
       }
     }
 
-    updatePhotoAt(0);
-    Stage.onSeek(updatePhotoAt);
+    if (!calmRig) {
+      updatePhotoAt(0);
+      Stage.onSeek(updatePhotoAt);
+    }
     s.duration = Math.round(baseDur * 10) / 10;
   },
 });

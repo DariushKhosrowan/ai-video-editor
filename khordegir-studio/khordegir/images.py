@@ -179,6 +179,31 @@ def parse_package(text: str) -> Dict[str, Any]:
     return {"yaml": yblocks[0], "data": data, "prompts": prompts, "thumbnail": thumb, "retention": retention}
 
 
+def _calm_episode(slug: str, data: Dict[str, Any], pdir: Path) -> Optional[Dict[str, Any]]:
+    """The package's video.yaml with the calm cinema defaults applied, when the episode is a calm one: the package says
+    `edit_style: calm`, looks like a calm-history episode (sleep bed / "Calm History" title), or its playlist is calm."""
+    from . import calm as _calm
+    if data.get("style"):
+        return None
+    calm = _calm.is_calm(data) or _calm.looks_calm(data)
+    ch: Dict[str, Any] = {}
+    try:
+        from . import channel as _chn
+        from . import playlists as _pls
+        root = _chn.find_root(pdir)
+        ch = _chn.load(root)
+        pl = _pls.playlist_of(slug, root)
+        if pl and str(pl.get("edit_style") or "") == "calm":
+            calm = True
+            if pl.get("calm"):
+                ch = dict(ch, calm=dict(ch.get("calm") or {}, **pl["calm"]))
+    except Exception:
+        pass
+    if not calm:
+        return None
+    return _calm.apply_defaults(json.loads(json.dumps(data)), ch)
+
+
 def new_project(name: str, package_text: str, videos_dir: str | Path, overwrite: bool = False) -> Dict[str, Any]:
     slug = re.sub(r"[^a-z0-9-]+", "-", name.lower()).strip("-") or "new-video"
     pkg = parse_package(package_text)
@@ -188,7 +213,11 @@ def new_project(name: str, package_text: str, videos_dir: str | Path, overwrite:
     for sub in ("img", "drop"):
         (pdir / sub).mkdir(parents=True, exist_ok=True)
     ytxt = pkg["yaml"].strip() + "\n"
-    if not pkg["data"].get("style"):  # the master prompt's kit: lock the look even if Gemini dropped the line
+    calm_doc = _calm_episode(slug, pkg["data"], pdir)
+    if calm_doc is not None:  # calm cinema (PRINCIPLES.md → Calm cinema): calm defaults instead of the viral kit
+        import yaml as _yaml
+        ytxt = _yaml.safe_dump(calm_doc, allow_unicode=True, sort_keys=False, width=4096)
+    elif not pkg["data"].get("style"):  # the master prompt's kit: lock the look even if Gemini dropped the line
         ytxt = "style: viral-v2\n" + ytxt
     (pdir / "video.yaml").write_text(ytxt, encoding="utf-8")
     (pdir / "package.md").write_text(package_text, encoding="utf-8")

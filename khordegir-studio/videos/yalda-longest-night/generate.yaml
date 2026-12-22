@@ -1,0 +1,297 @@
+# Pictures for 'Yalda: Why Iranians Refuse to Sleep Tonight' — real Commons photos/artworks + AI for symbolic beats.
+# Run: python3 -m khordegir generate videos/yalda-longest-night
+size:
+- 1920
+- 1080
+quality: 88
+images:
+- file: b001-lit-window-snow-night.jpg
+  beat: 1
+  subject: lit window snow night
+  ai: a single warm-lit window of a traditional Iranian house on a snowy winter night, deep blue darkness all around, photorealistic cinematic still, 16:9 landscape, 35mm documentary look, warm candlelit light, deep indigo night tones with crimson accents, shallow depth of field, no text, no logos, no
+    watermarks, no famous faces, negative space on the LEFT third for captions
+- file: b002-pomegranate-crack.jpg
+  beat: 2
+  subject: pomegranate crack
+  ai: extreme close-up of hands breaking open a deep red pomegranate, ruby seeds spilling, candlelight, photorealistic cinematic still, 16:9 landscape, 35mm documentary look, warm candlelit light, deep indigo night tones with crimson accents, shallow depth of field, no text, no logos, no watermarks, no
+    famous faces, negative space on the LEFT third for captions
+- file: b003-watermelon-december.jpg
+  beat: 3
+  subject: watermelon december
+  commons: File:هندوانه شب یلدا.jpg
+- file: b004-hafez-divan-1799.jpg
+  beat: 4
+  subject: hafez divan 1799
+  commons: File:Hafez (d. 1390 AD), divan, Zand production, Iran, 17 January 1799.jpg
+- file: b005-candle-two-worlds.jpg
+  beat: 5
+  subject: candle two worlds
+  ai: one candle on a Persian termeh cloth beside an old Syriac manuscript page, mysterious warm glow, photorealistic cinematic still, 16:9 landscape, 35mm documentary look, warm candlelit light, deep indigo night tones with crimson accents, shallow depth of field, no text, no logos, no watermarks, no
+    famous faces, negative space on the LEFT third for captions
+- file: b006-yalda-table-amsterdam.jpg
+  beat: 6
+  subject: yalda table amsterdam
+  commons: File:Yalda Night Table Amsterdam 2011 Photo by Pejman Akbarzadeh Persian Dutch Network.jpg
+- file: b007-poet-book-glow.jpg
+  beat: 7
+  subject: poet book glow
+  commons: File:Jalda Tablo kaj Hafez-gazalaro 2.jpg
+- file: b009-solstice-earth.png
+  beat: 9
+  subject: solstice earth
+  commons: File:Earth-lighting-winter-solstice EN.png
+- file: b010-earth-tilt-space.jpg
+  beat: 10
+  subject: earth tilt space
+  ai: planet Earth seen from space with its northern hemisphere tilted away from a distant sun, night side glowing with city lights, photorealistic cinematic still, 16:9 landscape, 35mm documentary look, warm candlelit light, deep indigo night tones with crimson accents, shallow depth of field, no text,
+    no logos, no watermarks, no famous faces, negative space on the LEFT third for captions
+- file: b011-winter-sun-low.jpg
+  beat: 11
+  subject: winter sun low
+  ai: a low pale winter sun setting early behind snowy Alborz-like mountains, long blue shadows, photorealistic cinematic still, 16:9 landscape, 35mm documentary look, warm candlelit light, deep indigo night tones with crimson accents, shallow depth of field, no text, no logos, no watermarks, no famous
+    faces, negative space on the LEFT third for captions
+- file: b012-tehran-midnight.jpg
+  beat: 12
+  subject: tehran midnight
+  ai: a quiet Iranian city street at midnight in winter, a few warm windows lit, light snow, no signs or text, photorealistic cinematic still, 16:9 landscape, 35mm documentary look, warm candlelit light, deep indigo night tones with crimson accents, shallow depth of field, no text, no logos, no watermarks,
+    no famous faces, negative space on the LEFT third for captions
+- file: b013-tabriz-chelleh.jpg
+  beat: 13
+  subject: tabriz chelleh
+  commons: File:Təbrizdə Çillə gecəsi.jpg
+- file: b014-snow-village-forty.jpg
+  beat: 14
+  subject: snow village forty
+  ai: a snowy mountain village in north-west Iran at dawn, smoke rising from chimneys, cold blue light, photorealistic cinematic still, 16:9 landscape, 35mm documentary look, warm candlelit light, deep indigo night tones with crimson accents, shallow depth of field, no text, no logos, no watermarks, no
+    famous faces, negative space on the LEFT third for captions
+- file: b015-ancient-dark-plain.jpg
+  beat: 15
+  subject: ancient dark plain
+  ai: an ancient mud-brick settlement on the Iranian plateau under a vast starry night sky, one small fire, photorealistic cinematic still, 16:9 landscape, 35mm documentary look, warm candlelit light, deep indigo night tones with crimson accents, shallow depth of field, no text, no logos, no watermarks,
+    no famous faces, negative space on the LEFT third for captions
+- file: b016-fire-temple-yazd.jpg
+  beat: 16
+  subject: fire temple yazd
+  commons: File:Zoroastrian Fire Temple, Yazd 01.jpg
+- file: b017-black-div.jpg
+  beat: 17
+  subject: black div
+  commons: File:Hushang Slays the Black Div, from the Shah Tahmasp's Shahnama.jpg
+- file: b018-family-gather-lamp.jpg
+  beat: 18
+  subject: family gather lamp
+  ai: an extended Iranian family huddled together around an oil lamp in an old room with carpets, warm faces seen from behind, cozy, photorealistic cinematic still, 16:9 landscape, 35mm documentary look, warm candlelit light, deep indigo night tones with crimson accents, shallow depth of field, no text,
+    no logos, no watermarks, no famous faces, negative space on the LEFT third for captions
+- file: b019-summer-fruits-saved.jpg
+  beat: 19
+  subject: summer fruits saved
+  ai: baskets of the last summer fruits, pomegranates, melons and grapes hung to dry in a cool storeroom, lantern light, photorealistic cinematic still, 16:9 landscape, 35mm documentary look, warm candlelit light, deep indigo night tones with crimson accents, shallow depth of field, no text, no logos,
+    no watermarks, no famous faces, negative space on the LEFT third for captions
+- file: b021-sunrise-first-day.jpg
+  beat: 21
+  subject: sunrise first day
+  ai: a golden winter sunrise over Iranian desert hills, first rays hitting an old caravanserai, photorealistic cinematic still, 16:9 landscape, 35mm documentary look, warm candlelit light, deep indigo night tones with crimson accents, shallow depth of field, no text, no logos, no watermarks, no famous
+    faces, negative space on the LEFT third for captions
+- file: b022-biruni-scholar-desk.jpg
+  beat: 22
+  subject: biruni scholar desk
+  ai: a medieval Persian scholar's desk with astrolabe, ink and manuscript by candlelight, no face visible, photorealistic cinematic still, 16:9 landscape, 35mm documentary look, warm candlelit light, deep indigo night tones with crimson accents, shallow depth of field, no text, no logos, no watermarks,
+    no famous faces, negative space on the LEFT third for captions
+- file: b024-shared-meal-commoners.jpg
+  beat: 24
+  subject: shared meal commoners
+  ai: a long simple feast cloth on the floor of an ancient courtyard, bread, fruit and bowls shared by many unseen people, photorealistic cinematic still, 16:9 landscape, 35mm documentary look, warm candlelit light, deep indigo night tones with crimson accents, shallow depth of field, no text, no logos,
+    no watermarks, no famous faces, negative space on the LEFT third for captions
+- file: b026-syriac-manuscript.jpg
+  beat: 26
+  subject: syriac manuscript
+  ai: an old Syriac Christian manuscript page with ornate script on parchment, oil lamp, Mesopotamian church interior blurred, no readable text, photorealistic cinematic still, 16:9 landscape, 35mm documentary look, warm candlelit light, deep indigo night tones with crimson accents, shallow depth of field,
+    no text, no logos, no watermarks, no famous faces, negative space on the LEFT third for captions
+- file: b030-church-of-east-ruins.jpg
+  beat: 30
+  subject: church of east ruins
+  ai: ruins of an ancient Church of the East monastery in a Mesopotamian landscape at golden hour, photorealistic cinematic still, 16:9 landscape, 35mm documentary look, warm candlelit light, deep indigo night tones with crimson accents, shallow depth of field, no text, no logos, no watermarks, no famous
+    faces, negative space on the LEFT third for captions
+- file: b031-nativity-candle-icon.jpg
+  beat: 31
+  subject: nativity candle icon
+  ai: a candlelit eastern church niche with a simple star motif carved in stone, symbolic, no figures, photorealistic cinematic still, 16:9 landscape, 35mm documentary look, warm candlelit light, deep indigo night tones with crimson accents, shallow depth of field, no text, no logos, no watermarks, no
+    famous faces, negative space on the LEFT third for captions
+- file: b032-bazaar-old-neighbours.jpg
+  beat: 32
+  subject: bazaar old neighbours
+  ai: an old covered Persian bazaar at evening, lanterns, two unseen merchants' hands exchanging pomegranates, photorealistic cinematic still, 16:9 landscape, 35mm documentary look, warm candlelit light, deep indigo night tones with crimson accents, shallow depth of field, no text, no logos, no watermarks,
+    no famous faces, negative space on the LEFT third for captions
+- file: b033-tajrish-bazaar.jpg
+  beat: 33
+  subject: tajrish bazaar
+  commons: File:Yalda in Tajrish Bazaar 1.jpg
+- file: b034-mithras-louvre.jpg
+  beat: 34
+  subject: mithras louvre
+  commons: File:Mithras tauroctony Louvre Ma3441.jpg
+- file: b020-lamp-dark-room.jpg
+  beat: 20
+  subject: lamp dark room
+  ai: a single brass oil lamp glowing in a dark mud-brick room, warm halo, hopeful mood, photorealistic cinematic still, 16:9 landscape, 35mm documentary look, warm candlelit light, deep indigo night tones with crimson accents, shallow depth of field, no text, no logos, no watermarks, no famous faces,
+    negative space on the LEFT third for captions
+- file: b037-dawn-window-light.jpg
+  beat: 37
+  subject: dawn window light
+  ai: first morning light streaming through an Iranian latticed window onto a carpet, dust in the air, photorealistic cinematic still, 16:9 landscape, 35mm documentary look, warm candlelit light, deep indigo night tones with crimson accents, shallow depth of field, no text, no logos, no watermarks, no
+    famous faces, negative space on the LEFT third for captions
+- file: b038-yalda-lands.jpg
+  beat: 38
+  subject: yalda taha
+  ai: a Central Asian home on a winter night with a Yalda table, suzani textiles, samovar, no people, photorealistic cinematic still
+- file: b040-gorgan-shopping.jpg
+  beat: 40
+  subject: gorgan shopping
+  commons: File:Yaldā Night Gorgan 2.jpg
+- file: b041-red-table-wide.jpg
+  beat: 41
+  subject: red table wide
+  commons: File:Fruits used in yalda at 2017.jpg
+- file: b042-pomegranate-arils.jpg
+  beat: 42
+  subject: pomegranate arils
+  commons: File:Pomegranate arils.jpg
+- file: b043-pomegranate-tree.jpg
+  beat: 43
+  subject: pomegranate tree
+  ai: a pomegranate tree heavy with ripe red fruit in a Persian garden in late autumn, golden light, photorealistic cinematic still, 16:9 landscape, 35mm documentary look, warm candlelit light, deep indigo night tones with crimson accents, shallow depth of field, no text, no logos, no watermarks, no famous
+    faces, negative space on the LEFT third for captions
+- file: b044-dawn-crimson-sky.jpg
+  beat: 44
+  subject: dawn crimson sky
+  ai: crimson and gold dawn sky over the Iranian desert, color echoing pomegranate seeds, photorealistic cinematic still, 16:9 landscape, 35mm documentary look, warm candlelit light, deep indigo night tones with crimson accents, shallow depth of field, no text, no logos, no watermarks, no famous faces,
+    negative space on the LEFT third for captions
+- file: b045-watermelon-carved.jpg
+  beat: 45
+  subject: watermelon carved
+  ai: an artistically carved watermelon on a Yalda table, Persian patterns cut into the rind, candles, photorealistic cinematic still, 16:9 landscape, 35mm documentary look, warm candlelit light, deep indigo night tones with crimson accents, shallow depth of field, no text, no logos, no watermarks, no
+    famous faces, negative space on the LEFT third for captions
+- file: b046-summer-heat-memory.jpg
+  beat: 46
+  subject: summer heat memory
+  ai: a blazing hot Iranian summer afternoon, shimmering heat over a courtyard pool, dreamlike, photorealistic cinematic still, 16:9 landscape, 35mm documentary look, warm candlelit light, deep indigo night tones with crimson accents, shallow depth of field, no text, no logos, no watermarks, no famous
+    faces, negative space on the LEFT third for captions
+- file: b047-storeroom-melons.jpg
+  beat: 47
+  subject: storeroom melons
+  ai: watermelons and melons resting on straw in a cool dark mud-brick storeroom, a beam of light, photorealistic cinematic still, 16:9 landscape, 35mm documentary look, warm candlelit light, deep indigo night tones with crimson accents, shallow depth of field, no text, no logos, no watermarks, no famous
+    faces, negative space on the LEFT third for captions
+- file: b049-forty-dishes.jpg
+  beat: 49
+  subject: forty dishes
+  ai: a long Persian floor spread with dozens of small bowls of fruits, nuts and sweets, overhead view, candles, photorealistic cinematic still, 16:9 landscape, 35mm documentary look, warm candlelit light, deep indigo night tones with crimson accents, shallow depth of field, no text, no logos, no watermarks,
+    no famous faces, negative space on the LEFT third for captions
+- file: b020-korsi-table.jpg
+  beat: 20
+  subject: korsi table
+  commons: File:Korsi table iran.jpg
+- file: b052-korsi-story-hands.jpg
+  beat: 52
+  subject: korsi story hands
+  ai: close-up of an old woman's hands gesturing while telling a story over a korsi blanket, children's hands nearby, warm lamp, photorealistic cinematic still, 16:9 landscape, 35mm documentary look, warm candlelit light, deep indigo night tones with crimson accents, shallow depth of field, no text, no
+    logos, no watermarks, no famous faces, negative space on the LEFT third for captions
+- file: b053-khorasan-scorpion-fruits.jpg
+  beat: 53
+  subject: khorasan scorpion fruits
+  ai: carrots, pears, pomegranates and green olives in clay bowls, a tiny harmless scorpion silhouette in shadow, playful, photorealistic cinematic still, 16:9 landscape, 35mm documentary look, warm candlelit light, deep indigo night tones with crimson accents, shallow depth of field, no text, no logos,
+    no watermarks, no famous faces, negative space on the LEFT third for captions
+- file: b054-garlic-bowl.jpg
+  beat: 54
+  subject: garlic bowl
+  ai: a bowl of garlic bulbs on a rustic Persian table, warm side light, slightly humorous still life, photorealistic cinematic still, 16:9 landscape, 35mm documentary look, warm candlelit light, deep indigo night tones with crimson accents, shallow depth of field, no text, no logos, no watermarks, no
+    famous faces, negative space on the LEFT third for captions
+- file: b055-kafbikh.jpg
+  beat: 55
+  subject: kafbikh
+  commons: File:KafBeex a kind of sweet in iran.jpg
+- file: b056-bride-gift-tulle.jpg
+  beat: 56
+  subject: bride gift tulle
+  ai: small bundles of nuts and dried fruit wrapped in white tulle tied with red ribbons on a silver tray, photorealistic cinematic still, 16:9 landscape, 35mm documentary look, warm candlelit light, deep indigo night tones with crimson accents, shallow depth of field, no text, no logos, no watermarks,
+    no famous faces, negative space on the LEFT third for captions
+- file: b057-hand-reaches-book.jpg
+  beat: 57
+  subject: hand reaches book
+  ai: a hand reaching for an old leather-bound Persian poetry book on a shelf, candlelight, anticipation, photorealistic cinematic still, 16:9 landscape, 35mm documentary look, warm candlelit light, deep indigo night tones with crimson accents, shallow depth of field, no text, no logos, no watermarks,
+    no famous faces, negative space on the LEFT third for captions
+- file: b058-hafez-tomb-stars.jpg
+  beat: 58
+  subject: hafez tomb stars
+  commons: File:Hafez StarTrail 2.jpg
+- file: b059-hafez-tomb.jpg
+  beat: 59
+  subject: hafez tomb
+  commons: File:Tomb of Hafez, 3 July 2019.jpg
+- file: b060-divan-manuscript.jpg
+  beat: 60
+  subject: divan manuscript
+  commons: File:Two pages from a Manuscript of the Divan of Hafiz, Malek National Library and Museum, No. 6031.jpg
+- file: b061-eyes-closed-wish.jpg
+  beat: 61
+  subject: eyes closed wish
+  ai: a young person with closed eyes holding a closed poetry book to their chest by candlelight, face softly turned away, not identifiable, photorealistic cinematic still, 16:9 landscape, 35mm documentary look, warm candlelit light, deep indigo night tones with crimson accents, shallow depth of field,
+    no text, no logos, no watermarks, no famous faces, negative space on the LEFT third for captions
+- file: b062-lady-recites-hafez.jpg
+  beat: 62
+  subject: lady recites hafez
+  commons: File:Persian Lady recites Hafez Poems in Yalda Night.jpg
+- file: b063-reader-first-line.jpg
+  beat: 63
+  subject: reader first line
+  ai: close-up of a finger tracing the first line of a Persian calligraphy poem in a candlelit book, photorealistic cinematic still, 16:9 landscape, 35mm documentary look, warm candlelit light, deep indigo night tones with crimson accents, shallow depth of field, no text, no logos, no watermarks, no famous
+    faces, negative space on the LEFT third for captions
+- file: b064-sama-miniature.jpg
+  beat: 64
+  subject: sama miniature
+  commons: File:A miniature from a manuscript of the Divan of Hafez, depicting the sama.jpg
+- file: b066-angry-candle-flicker.jpg
+  beat: 66
+  subject: angry candle flicker
+  ai: a candle flame flickering wildly beside a closed poetry book, wind from nowhere, playful spooky mood, photorealistic cinematic still, 16:9 landscape, 35mm documentary look, warm candlelit light, deep indigo night tones with crimson accents, shallow depth of field, no text, no logos, no watermarks,
+    no famous faces, negative space on the LEFT third for captions
+- file: b067-shahnameh-tahmasp.jpg
+  beat: 67
+  subject: shahnameh tahmasp
+  commons: File:Unknown, Iran - Page from the Shahnama of Shah Tahmasp - Google Art Project.jpg
+- file: b068-rostam-white-demon.jpg
+  beat: 68
+  subject: rostam white demon
+  commons: File:Rostam killing the White Demon.jpg
+- file: b069-candle-vs-dark.jpg
+  beat: 69
+  subject: candle vs dark
+  ai: a single candle flame pushing back deep darkness in an old Persian room, strong contrast, photorealistic cinematic still, 16:9 landscape, 35mm documentary look, warm candlelit light, deep indigo night tones with crimson accents, shallow depth of field, no text, no logos, no watermarks, no famous
+    faces, negative space on the LEFT third for captions
+- file: b071-modern-yalda-family.jpg
+  beat: 71
+  subject: modern yalda family
+  ai: a modern Iranian family Yalda gathering in an apartment, pomegranates, watermelon, Hafez book, laughter, faces turned away or blurred, photorealistic cinematic still, 16:9 landscape, 35mm documentary look, warm candlelit light, deep indigo night tones with crimson accents, shallow depth of field,
+    no text, no logos, no watermarks, no famous faces, negative space on the LEFT third for captions
+- file: b039-sarpol-zahab-night.jpg
+  beat: 39
+  subject: sarpol zahab night
+  commons: File:Sarpol-e Zahab Yalda Night 1.jpg
+- file: b048-nuts-bowl.jpg
+  beat: 48
+  subject: nuts bowl
+  commons: File:Nuksoj 3.jpg
+- file: b048-dried-figs.jpg
+  beat: 48
+  subject: dried figs
+  ai: dried figs, raisins and mulberries in hand-painted Persian ceramic bowls, candlelight, photorealistic cinematic still, 16:9 landscape, 35mm documentary look, warm candlelit light, deep indigo night tones with crimson accents, shallow depth of field, no text, no logos, no watermarks, no famous faces,
+    negative space on the LEFT third for captions
+- file: b048-yalda-isfahan.jpg
+  beat: 48
+  subject: yalda isfahan
+  commons: File:Yalda Night Isfahan a.jpg
+- file: b051-korsi-nain.jpg
+  beat: 51
+  subject: korsi nain
+  commons: File:A Korsi in Nain Museum of Anthropology.jpg
+lint: true
+build: stills

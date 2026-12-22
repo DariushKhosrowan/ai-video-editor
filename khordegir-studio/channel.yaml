@@ -21,6 +21,13 @@ synthetic_media_default: false     # set youtube.synthetic_media: true on an epi
 privacy: private                   # uploads go up private and publish at their slot (status.publishAt)
 notify_subscribers: true
 music_profile: sleep               # "Sleep Stories" bed (music.py PRESETS["sleep"])
+calm:                              # calm cinema defaults for every new episode (khordegir/calm.py, PRINCIPLES.md → "Calm cinema")
+  edit_style: calm                 # stage/calm.js: slow eased moves, 2–3 shots per beat, gentle transitions, ambient life
+  transition: auto                 # rotates dissolve / warm-dissolve / blur-dissolve / push-dissolve; dip-warm at chapters
+  film_grain: true
+  shot_seconds: [8, 14]            # the picture changes about every 8–14 s
+  chapter_cards: true              # a gentle animated title card on the first beat of every chapter
+  ambient: dust                    # fallback scene layer when the package gives none (choose per scene: snow, hearth, candle…)
 description:
   welcome: Welcome to Mazda Media. Settle in, get comfortable, and join me for a calm story from history.
   subscribe: If you enjoyed this quiet walk through the past, you are warmly welcome to subscribe for the next story.
@@ -40,8 +47,16 @@ rules:                             # the calm format, mirrored from PRINCIPLES.m
 - Never says the aim is to make viewers sleepy or bored, and never mentions sleep. The calm tone does the work.
 - Warm, slow (~110 wpm), gentle, sensory detail, even rhythm, marked pauses.
 - No hype, no cliffhangers, re-hooks or open loops, no gore or anxious content, no self-help.
-- Long image holds 15–40 s with slow Ken Burns; soft dissolves only; no kinetic text, no whooshes or hit FX.
-- Warm, dim grade; minimal on-screen text (chapter titles at most).
+- Picture change every 8–14 s; 2–3 cross-dissolving shots per beat (another picture, a detail, or a short PD/CC clip).
+- Every shot has a visible slow move; eased, once end-to-end — push-in onto a focal detail, pull-out, pan, tilt, drift (~8–15 %) or a full traverse across a wide painting (traverse-left / traverse-right, traverse-up on a tall page).
+- No two identical moves in a row (inside a beat or across the cut).
+- Sharp pictures only; no picture shown above ~1.1x its own pixels, push-ins and traverses use high-resolution originals (img/hd/).
+- Transitions from the gentle set, rotating; slow cross-dissolve, warm light dissolve, soft push dissolve, blur dissolve, a dip to warm black only at chapter changes.
+- Ambient life on every scene (ambient - drifting snow or dust motes, rising embers, mist, frost, hearth or candle glow flicker), low-opacity and slow; a breathing vignette and fine film grain on every beat.
+- Chapter cards; the first beat of every chapter opens on a gentle animated title card (chapter_card), no other on-screen text.
+- Moving footage; short muted B-roll clips (video, or a clip in shots), slowed and graded warm to match. Public-domain or free-licence footage only (Wikimedia Commons, Internet Archive / Prelinger, Pexels / Pixabay licence), logged in img/LICENSES.md. Never clips from copyrighted films or TV, not even short "fair use" ones — YouTube's Content ID claims or blocks them automatically.
+- Still forbidden; whooshes, hits and riser FX, flashes, glitches, whip pans, kinetic or slammed text, fast cuts.
+- Warm, dim grade on every picture and clip.
 - Every fact verified and logged with URLs in the video's FACT-AUDIT.md.
 - Legends labelled as legends; disputed numbers as ranges or "about"; no overclaims in titles or thumbnails.
 - Images public domain / CC (AI only for symbolic scenes, no real likeness, no logos), credited in img/LICENSES.md.

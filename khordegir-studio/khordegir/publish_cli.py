@@ -194,6 +194,100 @@ def playlist_cmd(args: argparse.Namespace) -> int:
         return 1
 
 
+PUBLISH_STAGES = [("timing", "Time chapters + captions"), ("preflight", "Pre-flight"), ("checks", "Duplicate + slot check"),
+                  ("upload", "Upload"), ("captions", "Captions"), ("thumbnail", "Thumbnail"), ("playlist", "Playlist"),
+                  ("schedule", "Schedule"), ("processing", "YouTube processing")]
+_STAGE_WEIGHT = {"upload": 85.0}  # the upload is nearly all of the time; the other stages share the rest
+
+
+def _mb(n: float) -> str:
+    return f"{n / 1048576:.1f} MB"
+
+
+def _hms(s: float) -> str:
+    s = int(round(s))
+    h, m, x = s // 3600, s % 3600 // 60, s % 60
+    return f"{h}:{m:02d}:{x:02d}" if h else f"{m}:{x:02d}"
+
+
+class _PublishReporter:
+    """Publish progress on stdout: plain lines in a terminal (exact %, MB, speed, ETA, retries), plus ``@@kh`` snapshot
+    lines when the Studio runs this as a step of Export → Upload + schedule (KHORDEGIR_PROGRESS=1), so its job panel
+    shows every publish stage and the live upload numbers."""
+
+    def __init__(self) -> None:
+        import os
+        import time
+        self.kh = os.environ.get("KHORDEGIR_PROGRESS") == "1"
+        self.cur = ""
+        self.done: List[str] = []
+        self.up: dict = {}
+        self.t0 = time.time()
+        self._last_print = 0.0
+        self._last_state = ""
+
+    def _overall(self) -> float:
+        other = (100.0 - _STAGE_WEIGHT["upload"]) / (len(PUBLISH_STAGES) - 1)
+        tot = 0.0
+        for k, _ in PUBLISH_STAGES:
+            w = _STAGE_WEIGHT.get(k, other)
+            if k in self.done:
+                tot += w
+            elif k == self.cur and k == "upload" and self.up.get("pct") is not None:
+                tot += w * float(self.up["pct"]) / 100.0
+        return round(min(100.0, tot), 2)
+
+    def _emit(self) -> None:
+        if not self.kh:
+            return
+        import time
+        from . import steps as stp
+        steps = []
+        for k, label in PUBLISH_STAGES:
+            st = "done" if k in self.done else "running" if k == self.cur else "pending"
+            row = {"name": k, "label": label, "status": st}
+            if k == "upload" and k == self.cur and self.up:
+                row["pct"], row["note"] = self.up.get("pct"), self._note()
+            steps.append(row)
+        snap = {"steps": steps, "overall": self._overall(), "eta": self.up.get("eta") if self.cur == "upload" else None}
+        ev = {"ev": "progress", "snapshot": snap, "step": self.cur, "label": dict(PUBLISH_STAGES).get(self.cur, self.cur),
+              "overall": snap["overall"], "eta": snap["eta"], "elapsed": round(time.time() - self.t0, 1)}
+        if self.cur == "upload" and self.up:
+            ev.update(done=self.up.get("sent"), total=self.up.get("size"), unit="B", pct=self.up.get("pct"),
+                      rate=self.up.get("rate"), rate_unit="B/s", note=self._note())
+        print(stp.PROGRESS_PREFIX + json.dumps(ev, ensure_ascii=False, default=str), flush=True)
+
+    def _note(self) -> str:
+        u = self.up
+        if not u:
+            return ""
+        t = f"{u.get('pct', 0):.2f}% · {_mb(u.get('sent', 0))} of {_mb(u.get('size', 0))}"
+        if u.get("state") == "retrying":
+            return t + " · ⚠ " + (u.get("note") or "reconnecting")
+        if u.get("rate"):
+            t += f" · {u['rate'] / 1048576:.2f} MB/s"
+        if u.get("eta") is not None:
+            t += f" · {_hms(u['eta'])} left"
+        return t
+
+    def stage(self, name: str) -> None:
+        names = [k for k, _ in PUBLISH_STAGES]
+        upto = len(names) if name == "done" else names.index(name) if name in names else 0
+        self.done = names[:upto]          # stages skipped on the way (e.g. timing already done) count as done
+        self.cur = "" if name == "done" else name
+        self._emit()
+
+    def detail(self, d: dict) -> None:
+        import time
+        self.up = d
+        now = time.time()
+        if not self.kh and (now - self._last_print >= 2 or d.get("state") != self._last_state or d.get("pct") == 100):
+            print("  upload " + self._note(), flush=True)
+            self._last_print = now
+        self._last_state = d.get("state", "")
+        self._emit()
+
+
 def publish_cmd(args: argparse.Namespace) -> int:
     from . import youtube as yt
     from . import youtube_preflight as pf
@@ -212,10 +306,12 @@ def publish_cmd(args: argparse.Namespace) -> int:
                 if res.get("preflight"):
                     print("\n" + pf.format_text(res["preflight"]))
             return 0 if res["ok"] else 1
+        rep = _PublishReporter()
         res = yt.publish(args.project, args.video, args.when, log=lambda m: print(m, flush=True),
-                         progress=lambda f: print(f"  upload {f * 100:5.1f}%", flush=True), force=args.force,
+                         progress=None, force=args.force,
                          preflight=not args.no_preflight, timing=not args.no_retime, captions=not args.no_captions,
-                         wait=not args.no_wait)
+                         wait=not args.no_wait, stage=rep.stage, detail=rep.detail)
+        rep.stage("done")
         print(json.dumps({k: v for k, v in res.items() if k not in ("meta", "preflight")}, ensure_ascii=False, indent=1) if args.json
               else f"✓ {res['url']}" + "".join(f"\n⚠ {w}" for w in res.get("warnings") or []))
         return 0

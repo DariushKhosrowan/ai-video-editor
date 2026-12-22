@@ -286,6 +286,13 @@ def _prepare_stage_slide(
     bg = s.get("background")
     if isinstance(bg, dict) and bg.get("_image_path"):
         bg["image"] = Path(bg["_image_path"]).as_uri()
+    calm_items = [s.get("video")] + [x for k in ("shots", "photos") if isinstance(s.get(k), list) for x in s[k]]
+    for item in calm_items:  # calm cinema shots: photos and muted clips
+        if isinstance(item, dict):
+            for ik in ("image", "photo", "video"):
+                if item.get(f"_{ik}_path"):
+                    item[ik] = Path(item[f"_{ik}_path"]).as_uri()
+                    item.pop(f"_{ik}_path", None)
     for list_key in ("events", "cards", "panels", "chapters", "_chapters", "videos", "items"):
         for item in (s.get(list_key) or []) if isinstance(s.get(list_key), list) else []:
             for ik in ("image", "photo"):
@@ -446,6 +453,18 @@ def render_project(
                 page = browser.new_page(viewport={"width": w, "height": h})
                 page.add_init_script("window.__KHORDEGIR_CAPTURE__ = true")  # headless capture: pure function of t (no-stall watchdog off)
                 page.goto(f"{stage_uri}?format={job['format']}", wait_until="load")
+                if str(job["slide"].get("edit_style") or "") == "calm" and job["index"] > 1:
+                    # Calm cinema: load the previous beat at its last frame so this clip opens with the soft
+                    # cross-transition out of it (stage/calm.js freezes the outgoing frame as a ghost).
+                    from .reel import reel_duration
+                    page.evaluate("() => Stage.calm && Stage.calm.reset()")
+                    prev = proj["slides"][job["index"] - 2]
+                    page.evaluate(
+                        "async ([slide, theme, fmt, fpsVal]) => await Stage.load(slide, { theme, format: fmt, fps: fpsVal })",
+                        [_prepare_stage_slide(prev, job["format"], fps=job_fps), proj["theme"], job["format"], job_fps],
+                    )
+                    page.evaluate("async t => { Stage.seek(t); if (Stage.mediaReady) await Stage.mediaReady(); }",
+                                  max(0.0, float(prev.get("duration") or reel_duration(prev)) - 1.0 / job_fps))
                 if str(job["slide"].get("edit_style") or "") == "cinematic" and job["index"] > 1:
                     # Cinematic edit: replay the previous beats (no frames) so this clip opens with the real
                     # cross-transition out of the previous beat's last frame — clips cut together seamlessly in OBS.
@@ -486,7 +505,7 @@ def render_project(
                     for f_idx in range(f_lo, f_hi):
                         t_sec = f_idx / float(job_fps)
                         sig = page.evaluate(
-                            "t => { Stage.seek(t); return { m: Stage.getMascotState ? Stage.getMascotState() : null, s: Stage._shotState || null, c: Stage._captionEl ? Stage._captionEl.textContent : '', tl: Stage.tl ? +(Stage.tl.progress().toFixed(4)) : 0, amb: +(t.toFixed(4)) }; }",
+                            "async t => { Stage.seek(t); if (Stage.mediaReady) await Stage.mediaReady(); return { m: Stage.getMascotState ? Stage.getMascotState() : null, s: Stage._shotState || null, c: Stage._captionEl ? Stage._captionEl.textContent : '', tl: Stage.tl ? +(Stage.tl.progress().toFixed(4)) : 0, amb: +(t.toFixed(4)) }; }",
                             t_sec,
                         )
                         sig_key = cache.hash_signature([job["index"], job["format"], sig])
@@ -518,7 +537,7 @@ def render_project(
                     for f_idx in range(f_lo, f_hi):
                         t_sec = f_idx / float(job_fps)
                         sig = page.evaluate(
-                            "t => { Stage.seek(t); return { m: Stage.getMascotState ? Stage.getMascotState() : null, s: Stage._shotState || null, c: Stage._captionEl ? Stage._captionEl.textContent : '', tl: Stage.tl ? +(Stage.tl.progress().toFixed(4)) : 0, amb: +(t.toFixed(4)) }; }",
+                            "async t => { Stage.seek(t); if (Stage.mediaReady) await Stage.mediaReady(); return { m: Stage.getMascotState ? Stage.getMascotState() : null, s: Stage._shotState || null, c: Stage._captionEl ? Stage._captionEl.textContent : '', tl: Stage.tl ? +(Stage.tl.progress().toFixed(4)) : 0, amb: +(t.toFixed(4)) }; }",
                             t_sec,
                         )
                         sig_key = cache.hash_signature([job["index"], job["format"], sig])
@@ -545,6 +564,8 @@ def render_project(
         prev = []
         if str(job["slide"].get("edit_style") or "") == "cinematic" and job["index"] > 1:
             prev = [proj["slides"][k - 1] for k in range(max(1, job["index"] - 6), job["index"])]
+        elif str(job["slide"].get("edit_style") or "") == "calm" and job["index"] > 1:
+            prev = [proj["slides"][job["index"] - 2]]
         seq = job["output_format"] == "png-seq"
         rjob.add(_steps.Step(
             f"clip-{job['index']:03d}-{job['format']}", lambda ctx, job=job: render_one(ctx, job),

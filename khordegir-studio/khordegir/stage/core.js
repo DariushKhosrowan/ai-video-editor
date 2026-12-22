@@ -1962,6 +1962,7 @@
     if (S.tl) S.tl.kill(); if (S.amb) S.amb.kill();
     S.tl = gsap.timeline({ paused: true }); S.amb = gsap.timeline({ paused: true });
     S._imgs = [];
+    S._mediaWait = []; S._mediaPending = [];
     S._seekHooks = []; S._timeWarp = null; S._warpUntil = 0; S._settleT = 0;
     if (S._idleTimer) { clearTimeout(S._idleTimer); S._idleTimer = null; }
     S._mascots = [];
@@ -1974,9 +1975,11 @@
     const stage = document.getElementById("stage");
     // Cinematic edit: freeze the outgoing frame as a "ghost" so the next beat cross-transitions through it.
     if (S.cine) S.cine.capture(stage, slide);
+    if (S.calm) S.calm.capture(stage, slide); // calm cinema (edit_style: calm): soft cross-transitions through the old frame
     stage.innerHTML = "";
     S.watchDigits(stage); // English video => every digit drawn on the stage stays 0-9 (see S.latinizeDigits)
     if (S.cine) S.cine.hold(stage);
+    if (S.calm) S.calm.hold(stage);
     const sceneBgPreset = (slide.puppet && slide.puppet.scene && slide.puppet.scene.background) || (typeof slide.background === "string" ? slide.background : "");
     const isTrans = !!(opts.transparent || slide.transparent || S._transparent || sceneBgPreset === "transparent");
     stage.classList.toggle("stage-transparent", isTrans);
@@ -2245,8 +2248,9 @@
       cg.innerHTML = `<span class="camguide-pill"><span class="camguide-dot"></span>${esc(hostName)}</span>`;
       stage.appendChild(cg);
     }
-    // Transition in (default "soft-fade" matches classic .fadein)
-    if (!isTrans) {
+    // Transition in (default "soft-fade" matches classic .fadein); calm cinema beats get their own (stage/calm.js)
+    const isCalm = Boolean(S.calm && S.calm.isOn(slide)) && !isTrans;
+    if (!isTrans && !isCalm) {
       if (S.fx && S.fx.transitionIn) {
         S.fx.transitionIn(stage, slide, th);
       } else {
@@ -2259,7 +2263,10 @@
       }
     }
 
+    S._calmInfo = S.calm ? (isCalm ? S.calm.apply(stage, content, slide, th) : S.calm.apply(stage, content, {}, th)) : null;
+
     await Promise.all(S._imgs.map((im) => im.decode().catch(() => {})));
+    await Promise.all((S._mediaWait || []).map((p) => Promise.resolve(p).catch(() => {})));
     if (loadSeq !== S._loadSeq) return { aborted: true, duration: S._dur || 6 };
     S._baked = await S.bakeBlurs(document.getElementById("stage")); // before the first frame: export and live start identical
     if (loadSeq !== S._loadSeq) return { aborted: true, duration: S._dur || 6 };
@@ -2544,6 +2551,7 @@
     S.latinizeDigits(stage); // sweep once more (no-op for Persian videos); the observer keeps tweens honest
     S.seek(0);
     S.ready = true;
+    S._ent = ent; // entrances end: after it only ambient drift moves (Studio low-power preview samples it slower)
     S._armIdleSettle(loadSeq, ent);
     const fxi = S.fx ? {
       variant: S.fx.cur.variant,
@@ -2563,6 +2571,7 @@
       fx: fxi,
       cues: (S.cues || []).sort((a, b) => a.t - b.t),
       cine: S._cineInfo || null,
+      calm: S._calmInfo || null,
       fit: fitReport,
     };
   };
@@ -2715,24 +2724,39 @@
     }, 1200);
   };
   /* preview playback (editor + live OBS loop): drives the same seek() from the clock */
-  let raf = null, watchdog = null;
-  S.play = function (from = 0, opts = {}) {
+  /* Preview budget (Studio's embedded stage only; set by stage.html ?studio=1 and the Studio's "previewConfig"
+     message): seek() is a pure function of t, so drawing fewer frames shows exactly the same picture, only sampled
+     less often. fps caps the frame loop (0 = every display frame), ambientFps applies once a beat's entrances have
+     settled and only ambient drift moves (Ken Burns, glow, dust), paused stops the loop entirely (window hidden,
+     stage not on screen) and resumes on the real clock. Renders, stills, the editor, the pop-out/OBS stage and the
+     desktop recording stage never receive it: they keep drawing every frame. */
+  S._preview = { fps: 0, ambientFps: 0, paused: false };
+  let raf = null, watchdog = null, playT0 = 0, playKeep = false, lastDrawT = -1;
+  const frameCap = (t) => {
+    const P = S._preview;
+    const settled = Math.max(S._settleT || 0, S._ent || 1.8) + 0.25;
+    const dur = S._dur || 0;
+    const ambient = P.ambientFps > 0 && t >= settled && !(dur > 0 && t > dur - 1.2 && t < dur + 0.25); // outro: full rate
+    return ambient ? P.ambientFps : (P.fps || 0);
+  };
+  function runLoop() {
     cancelAnimationFrame(raf);
     if (watchdog) clearInterval(watchdog);
-    const keepLiving = opts.liveLoop !== undefined ? Boolean(opts.liveLoop) : Boolean(S._liveLoop);
-    const t0 = performance.now() - from * 1000;
-    S._playing = true;
+    lastDrawT = -1;
     watchdog = setInterval(() => {
       if (!S._playing) { clearInterval(watchdog); watchdog = null; return; }
-      const real = (performance.now() - t0) / 1000;
+      const real = (performance.now() - playT0) / 1000;
       if (real - (S._t || 0) > 0.3) { // the frame loop stalled: catch the picture up to real time
-        if (keepLiving) S.seek(real, false);
+        if (playKeep) S.seek(real, false);
         else { S.seek(Math.min(real, S._dur), false); if (real >= S._dur) { S._playing = false; } }
       }
     }, 250);
     const loop = () => {
-      const t = (performance.now() - t0) / 1000;
-      if (keepLiving) {
+      const t = (performance.now() - playT0) / 1000;
+      const cap = frameCap(t), ending = !playKeep && t >= S._dur;
+      if (cap > 0 && lastDrawT >= 0 && !ending && t - lastDrawT < 1 / cap - 0.004) { raf = requestAnimationFrame(loop); return; }
+      lastDrawT = t;
+      if (playKeep) {
         S.seek(t, true);
         raf = requestAnimationFrame(loop);
       } else {
@@ -2742,12 +2766,36 @@
       }
     };
     raf = requestAnimationFrame(loop);
+  }
+  function haltLoop() {
+    cancelAnimationFrame(raf); raf = null;
+    if (watchdog) { clearInterval(watchdog); watchdog = null; }
+  }
+  S.play = function (from = 0, opts = {}) {
+    haltLoop();
+    playKeep = opts.liveLoop !== undefined ? Boolean(opts.liveLoop) : Boolean(S._liveLoop);
+    playT0 = performance.now() - from * 1000;
+    S._playing = true;
+    if (!S._preview.paused) runLoop();
   };
   S.stop = (cancelAutoPlay = true) => {
     if (cancelAutoPlay) S._autoPlayCancelled = true;
-    cancelAnimationFrame(raf);
+    haltLoop();
     S._playing = false;
-    if (watchdog) { clearInterval(watchdog); watchdog = null; }
+  };
+  S.setPreview = function (cfg = {}) {
+    const P = S._preview, was = P.paused;
+    const num = (v) => Math.max(0, Math.min(120, Number(v) || 0));
+    if (cfg.fps !== undefined) P.fps = num(cfg.fps);
+    if (cfg.ambientFps !== undefined) P.ambientFps = num(cfg.ambientFps);
+    if (cfg.paused !== undefined) P.paused = Boolean(cfg.paused);
+    if (P.paused && !was) haltLoop();
+    else if (!P.paused && was && S._playing) { // resume on the real clock: the very first frame is already where time is
+      const real = (performance.now() - playT0) / 1000;
+      S.seek(playKeep ? real : Math.min(real, S._dur), false);
+      runLoop();
+    }
+    return Object.assign({}, P);
   };
 
   /* editor bridge */
@@ -2818,6 +2866,8 @@
       }
     } else if (d.cmd === "presenter") {
       S.setPresenter(d.presenter);
+    } else if (d.cmd === "previewConfig") {
+      S.setPreview(d);
     } else if (d.cmd === "setFps") {
       S.setFps(d.fps || 30);
     } else if (d.cmd === "puppetDebug") {

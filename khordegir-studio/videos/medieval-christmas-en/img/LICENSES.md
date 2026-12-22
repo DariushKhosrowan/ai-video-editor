@@ -58,6 +58,36 @@ Most artworks are Flemish or French (the best-preserved calendar pictures of the
 - `wm-wharram-church.jpg` — Wharram Percy Church.jpg · HallCastleKing · CC0 · https://commons.wikimedia.org/wiki/File:Wharram_Percy_Church.jpg
   - **Date:** photo 2020-07-30 (church 12th century onwards) · **Origin:** Modern photograph: interior of the ruined church of St Martin, Wharram Percy deserted medieval village, North Yorkshire (England; English Heritage).
 
+## Higher-resolution versions for the calm cinema camera (`img/hd/`, made by `process/hd_images.py`)
+
+Same Commons sources as above unless noted, rebuilt at a larger size so slow push-ins and full traverses stay sharp,
+colour-matched to the episode's warm dim grade. Licences carry over (CC BY-SA derivatives stay CC BY-SA).
+
+- `hd/wm-bruegel-hunters-full.jpg` — the whole painting (3200 px), from the Google Art Project file of `wm-bruegel-hunters.jpg` · Pieter Bruegel the Elder · Public domain · https://commons.wikimedia.org/wiki/File:Pieter_Bruegel_the_Elder_-_Hunters_in_the_Snow_(Winter)_-_Google_Art_Project.jpg
+  - **Date:** 1565 · **Origin:** Kunsthistorisches Museum, Vienna. Used for the side-to-side traverse and detail push-ins (the hunters, the inn fire, the skaters).
+- `hd/wm-bruegel-census-full.jpg` — Pieter Bruegel the Elder - The Numbering at Bethlehem - Google Art Project.jpg (whole painting, 3200 px) · Pieter Bruegel the Elder · Public domain · https://commons.wikimedia.org/wiki/File:Pieter_Bruegel_the_Elder_-_The_Numbering_at_Bethlehem_-_Google_Art_Project.jpg
+  - **Date:** 1566 · **Origin:** Pieter Bruegel the Elder, *The Census at Bethlehem* (The Numbering at Bethlehem), oil on panel; Royal Museums of Fine Arts of Belgium, Brussels. Flemish, 16th century: a winter village used as a mood picture (no beat claims it shows England or the census).
+- `hd/wm-trh-january-page.jpg` — the whole January calendar page (2700 px high) from the file of `wm-trh-january.jpg` · Limbourg brothers · Public domain · https://commons.wikimedia.org/wiki/File:Les_Tr%C3%A8s_Riches_Heures_du_duc_de_Berry_Janvier-2.jpg
+  - **Date:** c. 1411–1416 · **Origin:** Musée Condé, Chantilly. Used for the bottom-to-top traverse (feast → tapestry).
+- `hd/wm-penshurst-hall.jpg` — 2880 px version of `wm-penshurst-hall.jpg` (same framing) · Marathon · CC BY-SA 2.0 · https://commons.wikimedia.org/wiki/File:In_the_Baron%27s_Hall_at_Penshurst_Place_-_geograph.org.uk_-_5460448.jpg
+- `hd/wm-ivy-frost.jpg` — 2880 px version of `wm-ivy-frost.jpg` (same framing) · Uoaei1 · CC BY-SA 4.0 · https://commons.wikimedia.org/wiki/File:Hedera_helix_mit_Reif_Pernegg_20170128_01.jpg
+- `hd/wm-bayleaf.jpg` — 2880 px version of `wm-bayleaf.jpg` (same framing) · A J Paxton · CC BY-SA 2.0 · https://commons.wikimedia.org/wiki/File:Bayleaf_Farmstead,_Weald_%5E_Downland_Museum_-_geograph.org.uk_-_7005028.jpg
+
+## Video clips (`img/clips/`, muted B-roll, public domain / CC only)
+
+Short excerpts, muted, slowed in the player (0.8x), cropped and graded warm and dim to match the paintings (VP9 WebM).
+Only public-domain or free-licence footage — never clips from films or TV (Content ID claims or blocks them, "fair use" or not).
+They are modern recordings used as mood shots (a fire, candles, falling snow); no beat claims they show the Middle Ages.
+
+- `clips/clip-hearth-fire.webm` — Valley Forge Yule Log.webm · Gregory Purifoy, National Park Service / Valley Forge National Historical Park · Public domain (work of the US federal government) · https://commons.wikimedia.org/wiki/File:Valley_Forge_Yule_Log.webm
+  - **Date:** 2020-12-02 · **Origin:** a log fire in a stone hearth, Valley Forge NHP, Pennsylvania (USA). Excerpt 1:32–1:46, graded.
+- `clips/clip-church-candles.webm` — Candles+camera dolly.ogv · Pixelmaniac pictures · Public domain · https://commons.wikimedia.org/wiki/File:Candles%2Bcamera_dolly.ogv
+  - **Date:** 2014-01-20 · **Origin:** votive candles, slow camera dolly. Excerpt 0:36–0:50, desaturated and graded.
+- `clips/clip-candle.webm` — Corona.Candle.webm · Bautsch · CC0 1.0 · https://commons.wikimedia.org/wiki/File:Corona.Candle.webm
+  - **Date:** 2020-06-29 · **Origin:** a single candle in the dark. Excerpt 0:01–0:15, cropped to the candle, graded.
+- `clips/clip-snowfall.webm` — Snowfall.webm · Cody Logan (User:Clpo13) · CC BY 3.0 · https://commons.wikimedia.org/wiki/File:Snowfall.webm
+  - **Date:** 2019-02-03 · **Origin:** snow falling in front of an evergreen. Excerpt 0:06–0:18, cropped to the falling snow, denoised and graded (CC BY 3.0 derivative; credit below).
+
 ## Credit block for the description
 
-Images: Pieter Bruegel the Elder, The Hunters in the Snow (1565, Kunsthistorisches Museum, Vienna; public domain); Limbourg brothers and later hands, Très Riches Heures du duc de Berry (c. 1411–16 / 1440 / 1485–89, Musée Condé, Chantilly; public domain); MS Bodley 264 (c. 1338–44, Bodleian Library; public domain); Luttrell Psalter (c. 1325–35) and The Golf Book (c. 1520–30), British Library (CC0); Grimani Breviary (c. 1490–1510, Biblioteca Marciana; public domain). Photos via Wikimedia Commons: Bayleaf Farmstead by A J Paxton (CC BY-SA 2.0); Baron's Hall, Penshurst Place by Marathon (CC BY-SA 2.0); Frosty field near Bolton by yorkshirelad (CC BY-SA 2.0); Winter holly by McKay Savage (CC BY 2.0); Ivy with rime by Uoaei1 (CC BY-SA 4.0); Wharram Percy Church by HallCastleKing (CC0). Bruegel details edited by ZorróAszter (public domain).
+Images: Pieter Bruegel the Elder, The Hunters in the Snow (1565, Kunsthistorisches Museum, Vienna; public domain); Limbourg brothers and later hands, Très Riches Heures du duc de Berry (c. 1411–16 / 1440 / 1485–89, Musée Condé, Chantilly; public domain); MS Bodley 264 (c. 1338–44, Bodleian Library; public domain); Luttrell Psalter (c. 1325–35) and The Golf Book (c. 1520–30), British Library (CC0); Grimani Breviary (c. 1490–1510, Biblioteca Marciana; public domain). Photos via Wikimedia Commons: Bayleaf Farmstead by A J Paxton (CC BY-SA 2.0); Baron's Hall, Penshurst Place by Marathon (CC BY-SA 2.0); Frosty field near Bolton by yorkshirelad (CC BY-SA 2.0); Winter holly by McKay Savage (CC BY 2.0); Ivy with rime by Uoaei1 (CC BY-SA 4.0); Wharram Percy Church by HallCastleKing (CC0). Bruegel details edited by ZorróAszter (public domain). Also Pieter Bruegel the Elder, The Census at Bethlehem (1566, Royal Museums of Fine Arts of Belgium; public domain). Video: Valley Forge Yule Log by Gregory Purifoy, National Park Service (public domain); Candles by Pixelmaniac pictures (public domain); Candle by Bautsch (CC0); Snowfall by Cody Logan (CC BY 3.0), via Wikimedia Commons.

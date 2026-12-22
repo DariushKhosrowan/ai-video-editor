@@ -6,6 +6,10 @@
   "use strict";
 
   const STAGE_ZOOM_CAP = 1.06;
+  /* Calm cinema profile only (edit_style: calm, stage/calm.js): slow, eased photo camera moves may travel further
+     (push-ins onto a detail, full side-to-side traverses). Every other format keeps STAGE_ZOOM_CAP. The calm rig also
+     caps each picture by its own resolution (no upscaling past ~1.1x of the source pixels). */
+  const CALM_ZOOM_CAP = 1.8;
   const PUPPET_SCHEMA_VERSION = 2;
 
   const FORMATS = {
@@ -2060,6 +2064,7 @@
 
   window.StageMotionTokens = {
     STAGE_ZOOM_CAP,
+    CALM_ZOOM_CAP,
     PUPPET_SCHEMA_VERSION,
     FORMATS,
     DURATION_TOKENS,

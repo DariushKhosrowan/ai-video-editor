@@ -124,6 +124,8 @@
       <label class="check dict-fa-only" data-feature="view.translate_line" title="Needs Preferences → Prompter → Show Persian translations"><input type="checkbox" id="mDictLine"> Persian translation under the prompter text</label>
       <button data-feature="view.my_words" data-act="myWords">★ My words… (saved words, export CSV)</button>
       <label class="check" data-feature="view.visuals_off" title="Saves battery: the stage stops drawing, Record takes your voice + slide timings, Export rebuilds every scene at full quality"><input type="checkbox" id="mVisualsOff"> Visuals off (save battery, render at export)</label>
+      <label class="check" data-feature="view.low_power" title="The stage preview draws at 24 fps (12 fps while only ambient motion moves) and swaps frosted glass for a tint. Only the preview: recordings and exports keep full quality."><input type="checkbox" id="mLowPower"> Low-power preview (lighter stage preview)</label>
+      <label class="check" data-feature="view.low_power_auto" title="Turns Low-power preview on by itself while the laptop runs on battery, and off again when plugged in"><input type="checkbox" id="mLowPowerAuto"> … automatically on battery</label>
       <label class="check" data-feature="view.project_view" title="Text size, font, read-aloud speed, layout and these View toggles for this project only (your defaults stay for the other projects)"><input type="checkbox" id="mProjView"> Remember view &amp; prompter for this project only</label>
       <label class="check" data-feature="view.presentation_labels" title="Off = clean video: no eyebrows, kickers, chapter chips or slide counters"><input type="checkbox" id="mLabels"> Presentation labels (eyebrows, chapter chips)</label>
       <hr>
@@ -512,6 +514,14 @@
       <label class="check"><input type="checkbox" id="exCues" title="Sound-cue sheet + edit list" value="cues"> Sound-cue sheet + edit list</label>
       <label class="check"><input type="checkbox" id="exBuild" title="Slide clips + steps.json + prompter.html (OBS)" value="build"> Slide clips + steps.json + prompter.html</label>
       <label class="check"><input type="checkbox" id="exGolden" title="Re-render and compare with the golden snapshot" value="golden"> Reproducibility check (golden)</label>
+    </fieldset>
+    <fieldset class="ex-sec ex-wide" id="exSecPublish" data-feature="export.publish_after"><legend><label class="check"><input type="checkbox" id="exPublish" title="When the MP4 is finished, the same job uploads it to YouTube and schedules it — pre-flight on the real file, resumable upload, captions, thumbnail, playlist, schedule"> Upload + schedule on YouTube after export</label></legend>
+      <label>Publish <select id="exPubWhen" title="When YouTube makes it public (it is uploaded private until then)">
+        <option value="slot">Next free slot (channel.yaml schedule)</option>
+        <option value="custom">At a time I choose…</option></select></label>
+      <label id="exPubAtRow" hidden>Date + time <input type="datetime-local" id="exPubAt" title="Your computer's local time"></label>
+      <label class="check"><input type="checkbox" id="exPubForce" title="This episode is already on YouTube — send another copy anyway"> upload a second copy if it is already on the channel</label>
+      <p class="hint" id="exPubInfo">Runs as the last step of the export: Pre-flight → Upload (exact %, MB, speed, time left; resumes by itself when the network drops) → Captions → Thumbnail → Playlist → Schedule → YouTube processing. If anything stops it, press Resume — nothing is exported or uploaded twice.</p>
     </fieldset>
     <fieldset class="ex-sec ex-wide" id="exSecOutput"><legend>Output</legend>
       <label>File name <span class="ex-pick"><input type="text" id="exName" title="Name of the finished MP4 (saved in the recordings folder). Empty = Finish's default name" spellcheck="false" aria-label="Output file name"><i>.mp4</i></span></label>

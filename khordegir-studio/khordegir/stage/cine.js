@@ -133,18 +133,35 @@
   }
 
   /* ---------------------------------------------------------- ghost (outgoing frame) */
+  /* Frozen copy of the frame on screen (shared by the cinematic edit and the calm cinema layer, stage/calm.js):
+     every stage child except `skip` classes, canvases repainted, playing <video> clips frozen into a canvas still. */
+  C.cloneFrame = function (stage, cls, skip) {
+    const g = document.createElement("div");
+    g.className = cls;
+    const skipSet = skip || [];
+    const keep = (ch) => !(ch.classList && skipSet.some((k) => ch.classList.contains(k)));
+    [...stage.children].filter(keep).forEach((ch) => g.appendChild(ch.cloneNode(true)));
+    const live = [...stage.children].filter(keep);
+    const src = live.flatMap((ch) => (ch.tagName === "CANVAS" ? [ch] : [...ch.querySelectorAll("canvas")]));
+    const dst = [...g.querySelectorAll("canvas")];
+    src.forEach((cv, i) => { try { if (dst[i]) dst[i].getContext("2d").drawImage(cv, 0, 0); } catch (_) {} });
+    const vSrc = live.flatMap((ch) => (ch.tagName === "VIDEO" ? [ch] : [...ch.querySelectorAll("video")]));
+    const vDst = [...g.querySelectorAll("video")];
+    vSrc.forEach((v, i) => {
+      const d = vDst[i];
+      if (!d) return;
+      const cv = document.createElement("canvas");
+      cv.width = Math.max(2, v.videoWidth || 2); cv.height = Math.max(2, v.videoHeight || 2);
+      cv.className = d.className; cv.style.cssText = d.style.cssText;
+      try { cv.getContext("2d").drawImage(v, 0, 0, cv.width, cv.height); } catch (_) {}
+      d.replaceWith(cv);
+    });
+    return g;
+  };
   C.capture = function (stage, nextSlide) {
     C.ghostNode = null;
     if (!C.isOn(nextSlide) || !stage || !C.prevSlide || !stage.children.length) return null;
-    const g = document.createElement("div");
-    g.className = "cine-ghost";
-    [...stage.children].forEach((ch) => {
-      if (ch.classList && (ch.classList.contains("cine-ghost") || ch.classList.contains("cine-post") || ch.classList.contains("cine-fx") || ch.classList.contains("cine-flyer"))) return;
-      g.appendChild(ch.cloneNode(true));
-    });
-    const src = [...stage.querySelectorAll("canvas")].filter((cv) => !cv.closest(".cine-ghost"));
-    const dst = [...g.querySelectorAll("canvas")];
-    src.forEach((cv, i) => { try { if (dst[i]) dst[i].getContext("2d").drawImage(cv, 0, 0); } catch (_) {} });
+    const g = C.cloneFrame(stage, "cine-ghost", ["cine-ghost", "cine-post", "cine-fx", "cine-flyer"]);
     C.ghostNode = g;
     return g;
   };

@@ -1057,7 +1057,8 @@
     if (window.Stage && window.Stage.stop) window.Stage.stop();
     // Cinematic edit: never dim/hard-swap — Stage.load keeps the outgoing frame as a ghost and the next beat
     // cross-transitions through it (whip / zoom / mask / burn …), exactly like the rendered reel.
-    const cineEdit = Boolean(window.Stage && Stage.cine && Stage.cine.isOn(slide));
+    // Calm cinema (edit_style: calm) does the same with its soft dissolves (stage/calm.js).
+    const cineEdit = Boolean(window.Stage && ((Stage.cine && Stage.cine.isOn(slide)) || (Stage.calm && Stage.calm.isOn(slide))));
     if (!cineEdit) stageSlot.classList.add("is-switching");
     try {
       const info = await window.Stage.load(slide, {

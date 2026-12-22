@@ -616,3 +616,35 @@ def test_studio_routes_and_local_only(studio, monkeypatch):
     assert lp.is_local("127.0.0.1") and lp.is_local("::1") and not lp.is_local("192.168.1.20")
     assert lp.origin_ok(None) and lp.origin_ok("http://127.0.0.1:8765") and not lp.origin_ok("https://evil.example")
     assert lp.get_route(App, "/live/nope", {}) is None
+
+
+def test_upload_survives_network_drops_and_reports_exact_progress(tmp_path, monkeypatch):
+    """Like YouTube Studio on a bad line: a dropped connection never ends the upload — it waits, asks YouTube what it
+    has, and carries on from that byte; the detail callback gives exact %, bytes, state and the reconnect note."""
+    _client_saved()
+    _token()
+    monkeypatch.setattr(yt, "CHUNK", 256 * 1024)
+    monkeypatch.setattr(yt.time, "sleep", lambda s: None)
+    g = Google()
+    real = g.__call__
+    n = {"put": 0}
+
+    def flaky(method, url, headers=None, data=None, timeout=300):
+        if url == "https://upload.example/s1" and data:
+            n["put"] += 1
+            if n["put"] in (2, 3):
+                if hasattr(data, "read"):
+                    data.read(8192)                       # a few bytes left before the line died
+                raise OSError("network is unreachable")
+        if hasattr(data, "read"):
+            data = data.read()
+        return real(method, url, headers, data, timeout)
+    monkeypatch.setattr(yt, "http", flaky)
+    meta = _meta(tmp_path)
+    details, logs = [], []
+    v = yt.upload_video(meta, log=logs.append, progress=lambda f: None, detail=details.append)
+    assert v["id"] == "VIDNEW" and g.received == 600 * 1024
+    assert any(d["state"] == "retrying" and "network dropped" in d["note"] for d in details)
+    assert details[-1]["pct"] == 100.0 and details[-1]["sent"] == details[-1]["size"] == 600 * 1024
+    assert any("connection back" in m for m in logs)
+    assert sum(1 for c in g.calls if "upload/youtube/v3/videos" in c[1]) == 1          # one session, resumed — never restarted
