@@ -1,0 +1,43 @@
+# Image licences — Auld Lang Syne (English channel)
+
+Every picture the deck and thumbnails use, where it came from, and its licence. Downloaded 2026-12-18 via the Wikimedia Commons API (≤2200 px rendition). Landscape images (≥1.45:1) cover-cropped to 1920×1080; everything else shown whole on a blurred, darkened copy of itself. No other edits.
+
+CC BY / CC BY-SA images **require the credit line** in the description (block below). Modern photos (Times Square, Edinburgh fireworks, Burns Cottage, Hong Kong, Japan school hall) are labelled as modern; the Appomattox and Truce pictures are illustrations, not photographs. The Roosevelt ballroom picture is an illustrative 1925 hotel-trade-magazine photo, not the 1929 broadcast.
+
+| File | Original title | Author | Licence | Source | Used for |
+|---|---|---|---|---|---|
+| wm-burns.jpg | 1794 Robert Burns portrait after A. Nasmyth by J. Beugo.jpg | John Beugo | Public domain | https://commons.wikimedia.org/wiki/File:1794_Robert_Burns_portrait_after_A._Nasmyth_by_J._Beugo.jpg | Robert Burns, engraving by John Beugo after Alexander Nasmyth — ch. 1, 2; thumbnail A |
+| wm-ms.jpg | Auld Lang Syne manuscript 1.jpg | Robert Burns | Public domain | https://commons.wikimedia.org/wiki/File:Auld_Lang_Syne_manuscript_1.jpg | Burns's earliest surviving 'Auld Lang Syne' manuscript (with the 'waught o' Malaga' lines) — ch. 1, 2, 8; thumbnail A |
+| wm-dunlop.jpg | Frances Anna Dunlop nee Wallace, 1747.jpg | Gill Mosman 1747 | Public domain | https://commons.wikimedia.org/wiki/File:Frances_Anna_Dunlop_nee_Wallace,_1747.jpg | Frances Anna Dunlop (Mrs Dunlop), engraved portrait — ch. 2 |
+| wm-ramsay.jpg | William Aikman (1682-1731) - Allan Ramsay (1684–1758), Poet - PG 973 - National Galleries of Scotland.jpg | William Aikman | Public domain | https://commons.wikimedia.org/wiki/File:William_Aikman_(1682-1731)_-_Allan_Ramsay_(1684–1758),_Poet_-_PG_973_-_National_Galleries_of_Scotland.jpg | Allan Ramsay, poet (portrait by William Aikman) — ch. 2 |
+| wm-lombardo.jpg | Guy Lombardo 1944.jpg | Music Corporation of America-photo by Maurice Seymour, Chica | Public domain | https://commons.wikimedia.org/wiki/File:Guy_Lombardo_1944.jpg | Guy Lombardo, 1944 publicity photo — ch. 1, 5; thumbnail C |
+| wm-timessq.jpg | Times Square New Year's Eve 2023 Numbers Ball drop (52580001173).jpg | Anthony Quintano from Mount Laurel, United States | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Times_Square_New_Year's_Eve_2023_Numbers_Ball_drop_(52580001173).jpg | Times Square, New Year's Eve 2023 (modern photo, labelled as such) — ch. 5; thumbnail C |
+| wm-hogmanay.jpg | Edinburgh 2013 New Year's Fireworks - 6 - geograph.org.uk - 3277773.jpg | M J Richardson | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Edinburgh_2013_New_Year's_Fireworks_-_6_-_geograph.org.uk_-_3277773.jpg | Edinburgh New Year fireworks, 2013 (modern) — ch. 1, 8, end screen |
+| wm-goldrush.jpg | Charlie Chaplin in the snow in publicity photo for The Gold Rush.jpg | United Artists | Public domain | https://commons.wikimedia.org/wiki/File:Charlie_Chaplin_in_the_snow_in_publicity_photo_for_The_Gold_Rush.jpg | Charlie Chaplin, publicity photo for The Gold Rush (1925) — ch. 5 |
+| wm-thomson.jpg | Auld-Lang-Syne-Burns-Kozeluch-1799.png | Robert Burns and Leopold Kozeluch | Public domain | https://commons.wikimedia.org/wiki/File:Auld-Lang-Syne-Burns-Kozeluch-1799.png | Auld Lang Syne in the 1799 Thomson setting (Kozeluch arrangement), music book — ch. 3 (same file as wm-sheet) |
+| wm-haydn.jpg | Francesco Bartolozzi - Portrait of Joseph Haydn - B1994.4.667 - Yale Center for British Art.jpg | Francesco Bartolozzi | CC0 | https://commons.wikimedia.org/wiki/File:Francesco_Bartolozzi_-_Portrait_of_Joseph_Haydn_-_B1994.4.667_-_Yale_Center_for_British_Art.jpg | Joseph Haydn, engraving by Bartolozzi — ch. 3 |
+| wm-sheet.jpg | Auld-Lang-Syne-Burns-Kozeluch-1799.png | Robert Burns and Leopold Kozeluch | Public domain | https://commons.wikimedia.org/wiki/File:Auld-Lang-Syne-Burns-Kozeluch-1799.png | Auld Lang Syne in the 1799 Thomson setting (Kozeluch arrangement) — ch. 1, 3, 6, 7; thumbnail B |
+| wm-sheet2.jpg | 37 Auld Lang Syne.png | Bbaker516 | Public domain | https://commons.wikimedia.org/wiki/File:37_Auld_Lang_Syne.png | Modern engraving of the score (Bbaker516) — ch. 3 (Shield beat; illustrative) |
+| wm-smm.jpg | The Scots Musical Museum - Title.png | Editor Robert Burns Publisher James Johnson | Public domain | https://commons.wikimedia.org/wiki/File:The_Scots_Musical_Museum_-_Title.png | Title page, The Scots Musical Museum — ch. 2, 3 |
+| wm-appomattox.jpg | Alonzo Chappel - Lee Surrendering to Grant at Appomattox - Smithsonian American Art Museum.jpg | Alonzo Chappel | Public domain | https://commons.wikimedia.org/wiki/File:Alonzo_Chappel_-_Lee_Surrendering_to_Grant_at_Appomattox_-_Smithsonian_American_Art_Museum.jpg | Lee surrendering to Grant at Appomattox (Alonzo Chappel painting; illustration, not a photo) — ch. 6 |
+| wm-cottage.jpg | Burns Cottage - Alloway.jpg | DeFacto | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Burns_Cottage_-_Alloway.jpg | Burns Cottage, Alloway (modern photo, DeFacto) — ch. 8 |
+| wm-supper.jpg | Burns Supper (38991605145).jpg | Number 10 | Public domain | https://commons.wikimedia.org/wiki/File:Burns_Supper_(38991605145).jpg | Burns Supper table (modern, 2018, Number 10) — ch. 4 |
+| wm-korea.jpg | Provisional Government of the Republic of Korea.jpg | Unknown | Public domain | https://commons.wikimedia.org/wiki/File:Provisional_Government_of_the_Republic_of_Korea.jpg | Provisional Government of the Republic of Korea, Shanghai, 1919 — ch. 7 |
+| wm-roosevelt.jpg | Hotel Monthly v 33 (1925) Roosevelt Hotel p 37 (Cinderella Ballroom).jpg | Text: staff author for Hotel Monthly magazine. Building: Geo | Public domain | https://commons.wikimedia.org/wiki/File:Hotel_Monthly_v_33_(1925)_Roosevelt_Hotel_p_37_(Cinderella_Ballroom).jpg | Roosevelt Hotel Cinderella Ballroom, Hotel Monthly 1925 (the 1929 Lombardo NYE show was at the Roosevelt Grill; ballroom shown is illustrative) — ch. 4, 5 |
+| wm-truce.jpg | Christmas Truce by Frederic Villiers.jpg | Frederic Villiers (1851–1922) | Public domain | https://commons.wikimedia.org/wiki/File:Christmas_Truce_by_Frederic_Villiers.jpg | Christmas Truce, illustration by Frederic Villiers — ch. 5, 6 (illustration, not a photo) |
+| wm-hongkong.jpg | Golden Bauhinia Square. Hong Kong. (16034131277).jpg | Bernard Spragg. NZ from Christchurch, New Zealand | CC0 | https://commons.wikimedia.org/wiki/File:Golden_Bauhinia_Square._Hong_Kong._(16034131277).jpg | Golden Bauhinia Square, Hong Kong (modern monument; marks the 1997 handover) — ch. 6 |
+| wm-edinburgh.jpg | The 'Heart of Midlothian', High Street, Edinburgh.jpg | Lithograph by W and A K Johnston, 1852 | Public domain | https://commons.wikimedia.org/wiki/File:The_'Heart_of_Midlothian',_High_Street,_Edinburgh.jpg | Edinburgh High Street, 1852 lithograph (Johnston) — ch. 4 |
+| wm-bannatyne.jpg | Bannatyne MS (Adv.MS.1.1.6) fol.211v.jpg | National Library of Scotland | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Bannatyne_MS_(Adv.MS.1.1.6)_fol.211v.jpg | Bannatyne Manuscript, fol. 211v (National Library of Scotland) — ch. 2 |
+| wm-hotaru.jpg | Graduation time at Yashima Junior High School.jpg | Douglas P Perkins | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Graduation_time_at_Yashima_Junior_High_School.jpg | School graduation hall, Yashima Junior High School, Japan (modern, illustrative) — ch. 7 |
+
+## Credit block for the YouTube description (required for CC BY / CC BY-SA)
+
+```
+Images: Wikimedia Commons —
+“Times Square New Year's Eve 2023 Numbers Ball drop (52580001173)” by Anthony Quintano from Mount Laurel, United States (CC BY 2.0), https://commons.wikimedia.org/wiki/File:Times_Square_New_Year's_Eve_2023_Numbers_Ball_drop_(52580001173).jpg
+“Edinburgh 2013 New Year's Fireworks - 6 - geograph.org.uk - 3277773” by M J Richardson (CC BY-SA 2.0), https://commons.wikimedia.org/wiki/File:Edinburgh_2013_New_Year's_Fireworks_-_6_-_geograph.org.uk_-_3277773.jpg
+“Burns Cottage - Alloway” by DeFacto (CC BY-SA 4.0), https://commons.wikimedia.org/wiki/File:Burns_Cottage_-_Alloway.jpg
+“Bannatyne MS (Adv.MS.1.1.6) fol.211v” by National Library of Scotland (CC BY 4.0), https://commons.wikimedia.org/wiki/File:Bannatyne_MS_(Adv.MS.1.1.6)_fol.211v.jpg
+“Graduation time at Yashima Junior High School” by Douglas P Perkins (CC BY 3.0), https://commons.wikimedia.org/wiki/File:Graduation_time_at_Yashima_Junior_High_School.jpg
+Other images: public domain / CC0 (Wikimedia Commons).
+```

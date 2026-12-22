@@ -1,0 +1,1 @@
+ok 6270 {'promptTokenCount': 4929, 'candidatesTokenCount': 1818, 'totalTokenCount': 7799, 'promptTokensDetails': [{'modality': 'TEXT', 'tokenCount': 4929}], 'thoughtsTokenCount': 1052, 'serviceTier': 'standard'}
