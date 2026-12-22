@@ -338,6 +338,12 @@
    "selector": "[data-feature='export.dialog'],#dlgExport,#exSummary,#exRec,#exQuality,#exVoice,#exMusic,#exMusicPick,#exMusicPlay,#exLogo,#exLogoPos,#exStills,#exName,#exGo,#exProgress,#exReset,#exSaveDefault"
   },
   {
+   "id": "export_floating",
+   "before": "Export… was a modal dialog: while it was open (and while its job ran in it) nothing else in the Studio could be clicked or pressed — no recording, no next slide, no menus",
+   "after": "Export… (with Upload + schedule on YouTube and its running job) is a floating panel: drag it by its title bar, resize it from its corner, minimise it (–) to a chip at the bottom left that shows the step, %, ETA and turns green / red when the job is done / failed (click to bring it back); close it and the job goes on. Its place, size and minimised state are remembered. Every Studio key works while it is open unless a field in it has the focus. Desktop app: taskbar progress, a system notification when a minimised export ends, and quitting asks first while an export / upload runs (Keep working · Hide window · Stop the job and quit — resumable).",
+   "selector": "#dlgExport,#exHead,#exMin"
+  },
+  {
    "id": "external_voice",
    "before": "(new)",
    "after": "Export… → External voice enhance: 1) Export voice for external enhance (48 kHz WAV, 24/16-bit, mono option → <take>-voice-for-enhance.wav, folder opened) + Open Adobe Podcast Enhance; 2) drop / choose the enhanced WAV/MP3 (saved as <take>-voice-enhanced.<ext>, length + start checked); 3) Use my enhanced voice file (remembered per recording) + optional -16 LUFS — finish --voice-file replaces the take's sound, lined up by cross-correlation, instead of the built-in clean-up; music + logo as usual. CLI: khordegir extract-voice, finish --voice-file/--voice-file-lufs.",

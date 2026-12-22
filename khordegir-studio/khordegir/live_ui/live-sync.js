@@ -97,6 +97,8 @@
       const tag = (ev.target && ev.target.tagName) || "";
       const typing = (tag === "INPUT" && !/^(checkbox|radio|button)$/i.test(ev.target.type || "")) || tag === "TEXTAREA" || tag === "SELECT";
       if (typing || ev.defaultPrevented || document.querySelector("dialog.timeline[open]")) return;
+      // a floating panel (Export…) keeps only the keys of its own fields and keyboard-focused controls (float-window.js)
+      if (window.KhFloat && window.KhFloat.keyOwner(ev) === "dialog") return;
       if (!ev.ctrlKey && !ev.metaKey && !ev.altKey && /^[0-9]$/.test(ev.key)) {
         if (Date.now() - digitsAt > 2000) digits = "";
         digits = (digits + ev.key).slice(-3); digitsAt = Date.now();

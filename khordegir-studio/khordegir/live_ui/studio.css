@@ -537,3 +537,42 @@ button.big { font-size: 17px; padding: 10px 22px; }
 .kh-error-box .kh-err-meta { color: #9a96a0; font-size: 12px; margin-top: 3px; }
 .kh-error-box .kh-err-text { max-height: 30vh; overflow: auto; background: #0b0b0e; padding: 8px; border-radius: 6px; font: 12px/1.4 ui-monospace, Consolas, monospace; white-space: pre-wrap; user-select: text; }
 .kh-error-box .kh-err-copied { color: #9ad09a; font-size: 12px; }
+
+/* Export… as a floating panel (float-window.js): no backdrop, dragged by its title bar, resized from its corner,
+   above the page but under the menus' drop-downs (menu bar z-index 20) and the job dock */
+dialog.floating { position: fixed; margin: 0; inset: auto; z-index: 15; resize: both; overflow: hidden; min-width: min(380px, 96vw); min-height: 200px;
+  box-shadow: 0 24px 70px rgba(0,0,0,.65), 0 0 0 1px rgba(255,255,255,.04); }
+dialog.floating:focus { outline: none; }
+dialog.floating.minimized { display: none !important; }
+dialog.export.floating[open] { display: flex; flex-direction: column; max-height: calc(100vh - 48px); }
+dialog.export.floating form { flex: 1 1 auto; min-height: 0; max-height: none; }
+dialog.floating .ex-head { cursor: move; user-select: none; touch-action: none; padding-bottom: 6px; }
+dialog.floating .ex-head.dragging { cursor: grabbing; }
+.ex-wbtns { display: inline-flex; gap: 2px; align-items: center; }
+.ex-min { font-size: 24px; }
+/* the dock of minimised panels + running exports (bottom left; the job dock is bottom right) */
+.fl-dock { position: fixed; left: 16px; bottom: 16px; z-index: 30; display: flex; flex-direction: column-reverse; gap: 6px; max-width: min(520px, calc(100vw - 32px)); }
+.fl-dock[hidden] { display: none; }
+.fl-chip { display: inline-flex; align-items: stretch; background: #10141c; color: #f4f6fb; border: 1px solid #2a3344; border-radius: 999px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.45); font: 13px/1.2 Inter, "Segoe UI", sans-serif; overflow: hidden; }
+button.fl-chip.panel { padding: 8px 14px; cursor: pointer; }
+.fl-chip .fl-open { position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 10px; background: none; border: 0; color: inherit;
+  font: inherit; cursor: pointer; min-width: 0; text-align: left; }
+.fl-chip .fl-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
+.fl-chip .fl-step { color: #c9cfdb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px; }
+.fl-chip .fl-pct { font-variant-numeric: tabular-nums; color: var(--acc, #ffcc4d); font-weight: 700; }
+.fl-chip .fl-eta { color: #9aa3b2; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fl-chip .fl-bar { position: absolute; left: 12px; right: 12px; bottom: 4px; height: 3px; border-radius: 2px; background: #2a3344; overflow: hidden; }
+.fl-chip .fl-bar i { display: block; height: 100%; background: var(--acc, #ffcc4d); transition: width .4s ease; }
+.fl-chip .fl-x { background: none; border: 0; border-left: 1px solid #2a3344; color: #c9cfdb; font-size: 16px; padding: 0 12px; cursor: pointer; }
+.fl-chip.done { border-color: #2f6b4a; background: #0f1d16; }
+.fl-chip.done .fl-bar i { background: #4cc38a; }
+.fl-chip.done .fl-ico { color: #4cc38a; }
+.fl-chip.failed { border-color: #7a2a2e; background: #1f1012; }
+.fl-chip.failed .fl-bar i { background: #e5484d; }
+.fl-chip.failed .fl-ico { color: #ff8a8a; }
+.fl-chip.flash { animation: fl-flash 0.7s ease-in-out 6; }
+@keyframes fl-flash { 50% { box-shadow: 0 0 0 4px rgba(255,255,255,.35), 0 8px 24px rgba(0,0,0,.45); filter: brightness(1.45); } }
+.fl-spin { display: inline-block; width: 11px; height: 11px; border: 2px solid #3a4558; border-top-color: var(--acc, #ffcc4d); border-radius: 50%; animation: fl-rot .9s linear infinite; vertical-align: -1px; }
+@keyframes fl-rot { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .fl-chip.flash { animation: none; outline: 3px solid #fff; } .fl-spin { animation: none; } }

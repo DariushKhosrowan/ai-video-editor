@@ -13,6 +13,10 @@ contextBridge.exposeInMainWorld("khordegirDesktop", {
   restartApp: () => ipcRenderer.invoke("kd:restart"),
   // the update's progress (0..1, 2 = busy with unknown size, -1 = done) on the taskbar / dock icon
   updateProgress: (p) => ipcRenderer.invoke("kd:update-progress", p).catch(() => {}),
+  // a running export / upload's progress (0..1, 2 = busy, -1 = none) on the taskbar / dock icon + a one-line state
+  jobProgress: (p, text) => ipcRenderer.invoke("kd:job-progress", p, text).catch(() => {}),
+  // a system notification (an export / upload finished or failed while its panel was minimised or the app hidden)
+  notify: (title, body) => ipcRenderer.invoke("kd:notify", { title, body }).catch(() => {}),
   // an error a dialog / the page showed (error-report.js): printed on the app's terminal + its log file
   reportError: (text) => { try { ipcRenderer.send("kd:renderer-error", String(text || "").slice(0, 20000)); } catch (_) {} },
   // the window was minimised/hidden (false) or shown again (true): the page keeps running in the background

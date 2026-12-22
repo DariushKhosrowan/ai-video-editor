@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Khordegir studio</title>
-<script src="/live_ui/live-sync.js?v=20261208g"></script>
-<link rel="stylesheet" href="/live_ui/studio.css?v=20261222e">
+<script src="/live_ui/live-sync.js?v=20261222f"></script>
+<link rel="stylesheet" href="/live_ui/studio.css?v=20261222f">
 </head>
 <body class="layout-side">
 <!-- ============================== menu bar ============================== -->
@@ -449,9 +449,12 @@
   <label class="check"><input type="checkbox" id="newForce"> Overwrite an existing video.yaml</label>
   <menu><button value="cancel" formnovalidate>Cancel</button><button id="newGo" type="button" class="primary">Create</button></menu></form></dialog>
 
-<!-- ============================== Export… (every export option on one page) ============================== -->
+<!-- ============================== Export… (every export option on one page) ==============================
+     A floating panel (float-window.js), not a modal: drag it by its title bar, resize it from its corner, minimise it
+     to a chip — recording, the prompter and the menus keep working while it is open and while its job runs. -->
 <dialog id="dlgExport" class="wide export" data-feature="export.dialog_page" aria-labelledby="exTitle"><form method="dialog" id="exForm">
-  <header class="ex-head"><h2 id="exTitle">Export</h2><button type="button" class="ex-x" id="exClose" title="Close (Esc)" aria-label="Close">×</button></header>
+  <header class="ex-head" id="exHead" data-feature="export.floating" title="Drag to move · double-click to minimise"><h2 id="exTitle">Export</h2>
+    <span class="ex-wbtns"><button type="button" class="ex-x ex-min" id="exMin" title="Minimise — the export goes on; a chip (bottom left) shows its step, % and ETA" aria-label="Minimise">–</button><button type="button" class="ex-x" id="exClose" title="Close (Esc) — a running export goes on; reopen it from its chip or Export → Export…" aria-label="Close">×</button></span></header>
   <p class="ex-summary" id="exSummary" aria-live="polite"></p>
   <div class="ex-grid">
     <fieldset class="ex-sec ex-wide" id="exSecProfile" data-feature="export.profile"><legend>Profile</legend>
@@ -608,9 +611,10 @@
   <div id="tlLoading" class="tl-loading" hidden>Reading the waveform…</div>
 </dialog>
 <script src="/live_ui/error-report.js?v=20261222a"></script>
-<script src="/live_ui/job-panel.js?v=20261222e"></script>
+<script src="/live_ui/float-window.js?v=20261222f"></script>
+<script src="/live_ui/job-panel.js?v=20261222f"></script>
 <script src="/live_ui/update_view.js?v=20261222a"></script>
-<script src="/live_ui/studio.js?v=20261222e"></script>
+<script src="/live_ui/studio.js?v=20261222f"></script>
 <script src="/live_ui/timeline.js?v=20261216a"></script>
 <script src="/live_ui/dictionary.js?v=20261219c"></script>
 <script src="/live_ui/setup-status.js?v=20261219a"></script>

@@ -1,0 +1,317 @@
+/* Floating panels — Export… (with its Upload + schedule step and its running job) floats over the Studio instead of
+ * blocking it: no backdrop, dragged by its title bar, resized from its corner, kept on top of the page while every
+ * click and key still reaches the rest of the Studio (record, flag, next slide, menus).
+ *
+ *   KhFloat.make(dialog, {key, handle, minButton, load, save, reopen, owns, label})  → a panel controller
+ *     .show()      open it as a floating, non-modal panel (where it was last, its last size)
+ *     .minimize()  collapse it to a chip in the bottom-left dock (live step, %, ETA; green/red when done/failed)
+ *     .restore()   back from the chip (or reopen it after Close: the job kept running)
+ *   Position, size and minimised state are kept in the prefs (``load`` / ``save``), so they survive a reopen and a
+ *   Studio restart.
+ *
+ *   KhFloat.keyOwner(ev) → who gets a key pressed while focus is inside a floating panel: "dialog" for a text field /
+ *     select, Tab / Escape, and Space / Enter / arrows on a control reached with the KEYBOARD (focus-visible);
+ *     "app" for everything else — a button or checkbox you just CLICKED must not swallow Space / R / K (studio.js blurs
+ *     it and runs the shortcut); null when focus is not in a floating panel.
+ *
+ * The dock (#floatDock) shows one chip per export / finish / upload job (job-panel.js fires "kh-job" on each update):
+ * the step, %, ETA; it flashes green / red when a job ends while its panel is minimised or closed, and the desktop app
+ * gets a system notification + the progress on its taskbar icon (khordegirDesktop.jobProgress / notify).
+ * Pure helpers (clampRect, chipModel, progressSummary, keyOwner) are exported for node tests.
+ */
+(function (root) {
+  "use strict";
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const TOP = 40;  // the menu bar stays reachable: a panel's title bar never goes under it
+
+  function fmtTime(sec) {
+    if (sec == null || !isFinite(sec)) return "";
+    sec = Math.max(0, Math.round(sec));
+    const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    return h ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}` : `${m}:${String(s).padStart(2, "0")}`;
+  }
+
+  /** A saved rectangle made to fit the window: never bigger than it, title bar always on screen. */
+  function clampRect(r, vw, vh, min) {
+    min = min || { w: 380, h: 220 };
+    const out = {};
+    const w = r && +r.w > 0 ? Math.max(Math.min(min.w, vw), Math.min(+r.w, vw)) : 0;
+    const h = r && +r.h > 0 ? Math.max(Math.min(min.h, vh - TOP), Math.min(+r.h, vh - TOP)) : 0;
+    // first time: a panel at the right that leaves the stage / prompter on the left in view; its height follows
+    // its content until you resize it
+    const ww = Math.round(w || Math.min(vw, Math.min(820, Math.max(min.w, vw * 0.6))));
+    out.w = ww;
+    if (h) out.h = Math.round(h);
+    const x = r && isFinite(+r.x) && r.x !== null && r.x !== "" ? +r.x : vw - ww - 20;
+    const y = r && isFinite(+r.y) && r.y !== null && r.y !== "" ? +r.y : TOP + 12;
+    out.x = Math.round(Math.max(0, Math.min(x, vw - Math.min(ww, 160))));
+    out.y = Math.round(Math.max(TOP, Math.min(y, vh - 48)));
+    return out;
+  }
+
+  /** What a chip shows for a job ({job, m} from job-panel.js: m = JobPanel.model(job)). */
+  function chipModel(job, m) {
+    const run = (m.steps || []).find((s) => s.status === "running");
+    const failed = (m.steps || []).find((s) => s.status === "failed");
+    const ex = job.export || {};
+    const name = ex.outName ? ex.outName : (job.title || "Job");
+    const pub = !!ex.publish;
+    const kind = pub ? "Export + upload" : ex.outName ? "Export" : "Job";
+    const status = job.status === "done" ? "done" : job.status === "failed" ? "failed" : "running";
+    const step = status === "done" ? "Done" : status === "failed" ? (job.stopped ? "Stopped" : "Failed") + (failed ? ": " + failed.label : "")
+      : run ? run.label : "Starting…";
+    const pct = Math.floor(m.overall || 0);
+    const eta = status === "running" && m.eta != null ? fmtTime(m.eta) : "";
+    const text = [kind + " " + name, step, status === "running" ? pct + "%" : "", eta ? "ETA " + eta : ""].filter(Boolean).join(" · ");
+    return { id: job.id, kind, name, step, pct, eta, status, text };
+  }
+
+  /** The taskbar: the running jobs' mean progress (0..1) and one line, or -1 when none runs. */
+  function progressSummary(chips) {
+    const run = chips.filter((c) => c.status === "running");
+    if (!run.length) return { value: -1, text: "" };
+    const v = run.reduce((a, c) => a + (c.pct || 0), 0) / run.length / 100;
+    const text = run.length === 1 ? run[0].text : `${run.length} jobs · ${Math.floor(v * 100)}%`;
+    return { value: Math.max(0, Math.min(1, v)), text };
+  }
+
+  const TYPING = (t) => {
+    const tag = (t && t.tagName) || "";
+    return (tag === "INPUT" && !/^(checkbox|radio|button|submit|reset|file)$/i.test(t.type || "")) || tag === "TEXTAREA" || tag === "SELECT" || !!(t && t.isContentEditable);
+  };
+  // was the focused control reached with the keyboard (Tab) or clicked? (:focus-visible is not reliable for a clicked
+  // checkbox in every Chromium: tracked here — a pointer press marks "clicked" until the next Tab)
+  let viaPointer = true;
+  if (root.addEventListener) {
+    root.addEventListener("pointerdown", () => { viaPointer = true; }, true);
+    root.addEventListener("keydown", (ev) => { if (ev.key === "Tab") viaPointer = false; }, true);
+  }
+  function keyboardFocused(t) { return !!t && !viaPointer; }
+
+  function keyOwner(ev) {
+    const t = ev && ev.target;
+    const dlg = t && t.closest ? t.closest("dialog.floating[open]") : null;
+    if (!dlg || dlg.classList.contains("minimized")) return null;
+    if (ev.key === "Tab" || ev.key === "Escape") return "dialog";
+    if (TYPING(t)) return "dialog";
+    if (ev.ctrlKey || ev.metaKey || ev.altKey) return "app";
+    // the panel itself, its title, a label …: nothing there uses a key
+    const ctl = /^(BUTTON|INPUT|SUMMARY|A)$/.test(t.tagName || "");
+    const own = ev.key === " " || ev.key === "Enter" || (/^Arrow/.test(ev.key) && /^radio$/i.test(t.type || ""));
+    return ctl && own && keyboardFocused(t) ? "dialog" : "app";
+  }
+
+  /** The key goes to the Studio: the control loses focus, and the click Space / Enter would still fire on it (a
+   *  checkbox toggling, a button pressing) is swallowed. */
+  function handOver(ev) {
+    const t = ev && ev.target;
+    if (!t || !t.blur) return;
+    if ((ev.key === " " || ev.key === "Enter") && /^(BUTTON|INPUT|SUMMARY|A)$/.test(t.tagName || "")) {
+      const stop = (e) => { if (e.target === t || (t.contains && t.contains(e.target))) { e.preventDefault(); e.stopImmediatePropagation(); } };
+      const done = () => { root.removeEventListener("click", stop, true); root.removeEventListener("keyup", up, true); };
+      const up = (e) => { if (e.key === ev.key) setTimeout(done, 0); };
+      root.addEventListener("click", stop, true);
+      root.addEventListener("keyup", up, true);
+      setTimeout(done, 3000);
+    }
+    t.blur();
+  }
+
+  // ---------------------------------------------------------------- the dock + chips
+  const panels = [];
+  const jobs = new Map();  // job id -> {job, m, chip, dismissed, flash}
+  let dock = null, lastProgress = null;
+  const desk = () => root.khordegirDesktop || null;
+
+  function ensureDock() {
+    if (dock || typeof document === "undefined") return dock;
+    dock = document.createElement("div");
+    dock.id = "floatDock"; dock.className = "fl-dock"; dock.setAttribute("aria-label", "Minimised panels and running exports");
+    dock.setAttribute("data-feature", "export.floating_chips");
+    document.body.appendChild(dock);
+    return dock;
+  }
+
+  function ownerOf(job) { return panels.find((p) => p.opts.owns && p.opts.owns(job)) || null; }
+  const important = (job) => !!(job && (job.export || (job.spec && job.spec.steps)));
+
+  function renderDock() {
+    if (!ensureDock()) return;
+    const html = [];
+    panels.forEach((p) => {
+      const mine = [...jobs.values()].filter((x) => !x.dismissed && ownerOf(x.job) === p);
+      if (p.minimized() && !mine.length) {
+        html.push(`<button type="button" class="fl-chip panel" data-panel="${esc(p.key)}" title="Show ${esc(p.opts.label)} again">▣ ${esc(p.opts.label)}</button>`);
+      }
+    });
+    jobs.forEach((x) => {
+      if (x.dismissed) return;
+      const own = ownerOf(x.job);
+      if (own && own.expanded()) return;  // its panel shows it
+      const c = x.chip;
+      html.push(`<span class="fl-chip job ${esc(c.status)}${x.flash ? " flash" : ""}" data-job="${esc(c.id)}">` +
+        `<button type="button" class="fl-open" title="${esc(c.text)} — click to show" aria-label="${esc(c.text)}">` +
+        `<b class="fl-ico">${c.status === "done" ? "✓" : c.status === "failed" ? "✗" : '<i class="fl-spin"></i>'}</b>` +
+        `<span class="fl-name">${esc(c.kind)} ${esc(c.name)}</span><span class="fl-step">${esc(c.step)}</span>` +
+        (c.status === "running" ? `<span class="fl-pct">${c.pct}%</span>` : "") + (c.eta ? `<span class="fl-eta">ETA ${esc(c.eta)}</span>` : "") +
+        `<span class="fl-bar"><i style="width:${c.status === "running" ? c.pct : 100}%"></i></span></button>` +
+        (c.status !== "running" ? '<button type="button" class="fl-x" title="Dismiss" aria-label="Dismiss">×</button>' : "") + "</span>");
+    });
+    dock.innerHTML = html.join("");
+    dock.hidden = !html.length;
+    dock.querySelectorAll("[data-panel]").forEach((b) => { b.onclick = () => { const p = panels.find((q) => q.key === b.dataset.panel); if (p) p.restore(); }; });
+    dock.querySelectorAll("[data-job]").forEach((el) => {
+      const x = jobs.get(el.dataset.job);
+      el.querySelector(".fl-open").onclick = () => {
+        if (x) x.flash = false;
+        const own = x && ownerOf(x.job);
+        if (own) own.restore(x.job);
+        else { const d = document.getElementById("jobDock"); if (d) { d.hidden = false; d.classList.remove("collapsed"); } }
+        if (x && x.chip.status !== "running") x.dismissed = true;
+        renderDock();
+      };
+      const xb = el.querySelector(".fl-x"); if (xb) xb.onclick = () => { if (x) x.dismissed = true; renderDock(); };
+    });
+    taskbar();
+  }
+
+  function taskbar() {
+    const s = progressSummary([...jobs.values()].map((x) => x.chip));
+    const key = s.value.toFixed(3) + s.text;
+    if (key === lastProgress) return;
+    lastProgress = key;
+    const d = desk();
+    if (d && typeof d.jobProgress === "function") { try { d.jobProgress(s.value, s.text); } catch (_) {} }
+  }
+
+  function onJob(job, m) {
+    if (!job || !job.id || !important(job)) return;
+    const prev = jobs.get(job.id);
+    const chip = chipModel(job, m);
+    const x = prev || { dismissed: false, flash: false };
+    const ended = prev && prev.chip.status === "running" && chip.status !== "running";
+    if (prev && prev.chip.status !== "running" && chip.status === "running") x.dismissed = false;  // resumed
+    x.job = job; x.m = m; x.chip = chip;
+    if (ended) {
+      const own = ownerOf(job);
+      if (!own || !own.expanded()) { x.flash = true; x.dismissed = false; }
+    }
+    jobs.set(job.id, x);
+    renderDock();
+  }
+
+  /** Should a job's end raise a system notification? Yes when its panel is minimised / closed (or the page hidden). */
+  function wantsNotice(job) {
+    if (typeof document !== "undefined" && document.hidden) return true;
+    const own = ownerOf(job);
+    return !own || !own.expanded();
+  }
+
+  function running() { return [...jobs.values()].filter((x) => x.chip.status === "running").map((x) => x.chip); }
+
+  // ---------------------------------------------------------------- a panel
+  function make(dlg, opts) {
+    opts = Object.assign({ key: dlg.id, label: "Panel", load: () => ({}), save: () => {} }, opts || {});
+    dlg.classList.add("floating");
+    const handle = opts.handle || dlg.querySelector("header") || dlg;
+    let st = Object.assign({}, opts.load() || {});
+    const vw = () => root.innerWidth || 1280, vh = () => root.innerHeight || 800;
+    const persist = () => { try { opts.save(Object.assign({}, st)); } catch (_) {} };
+
+    function place() {
+      const r = clampRect(st, vw(), vh());
+      dlg.style.left = r.x + "px"; dlg.style.top = r.y + "px";
+      dlg.style.width = r.w ? r.w + "px" : ""; dlg.style.height = r.h ? r.h + "px" : "";
+      dlg.style.maxHeight = Math.max(200, vh() - r.y - 8) + "px";  // its bottom edge (and resize corner) stays on screen
+    }
+    const p = {
+      key: opts.key, opts, dialog: dlg,
+      minimized: () => dlg.open && dlg.classList.contains("minimized"),
+      expanded: () => dlg.open && !dlg.classList.contains("minimized"),
+      state: () => Object.assign({}, st),
+      show() {
+        const was = p.expanded();
+        if (!dlg.open) dlg.show();
+        dlg.classList.remove("minimized");
+        place();
+        // show() would focus its first button (Minimise): Space would then press it. The panel itself takes the focus
+        // (Tab goes on into it); every Studio key still works until you click or Tab into a control.
+        if (!was) { dlg.tabIndex = -1; try { dlg.focus({ preventScroll: true }); } catch (_) {} }
+        if (st.min) { st.min = false; persist(); }
+        renderDock();
+      },
+      minimize() {
+        if (!dlg.open) return;
+        if (dlg.contains(document.activeElement)) document.activeElement.blur();  // keys go back to the Studio
+        dlg.classList.add("minimized");
+        st.min = true; persist();
+        jobs.forEach((x) => { if (ownerOf(x.job) === p) x.dismissed = false; });
+        renderDock();
+        if (opts.onMinimize) opts.onMinimize();
+      },
+      restore(job) {
+        if (!dlg.open) { if (opts.reopen) opts.reopen(job); else p.show(); }
+        else p.show();
+        if (opts.onRestore) opts.onRestore(job);
+      },
+      reset() { st = {}; persist(); if (dlg.open) place(); },
+    };
+    panels.push(p);
+
+    if (opts.minButton) opts.minButton.onclick = () => p.minimize();
+    dlg.addEventListener("close", () => { dlg.classList.remove("minimized"); if (st.min) { st.min = false; persist(); } renderDock(); });
+    // Esc inside the panel closes it (a non-modal dialog does not do that by itself); the job keeps running
+    dlg.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !ev.defaultPrevented) { ev.preventDefault(); dlg.close(); } });
+
+    // drag by the title bar
+    let drag = null;
+    handle.addEventListener("pointerdown", (ev) => {
+      if (ev.button !== 0 || (ev.target.closest && ev.target.closest("button, input, select, textarea, a"))) return;
+      const r = dlg.getBoundingClientRect();
+      drag = { dx: ev.clientX - r.left, dy: ev.clientY - r.top, id: ev.pointerId };
+      try { handle.setPointerCapture(ev.pointerId); } catch (_) {}
+      handle.classList.add("dragging");
+      ev.preventDefault();
+    });
+    handle.addEventListener("pointermove", (ev) => {
+      if (!drag || ev.pointerId !== drag.id) return;
+      const r = clampRect({ x: ev.clientX - drag.dx, y: ev.clientY - drag.dy, w: dlg.offsetWidth, h: st.h }, vw(), vh());
+      dlg.style.left = r.x + "px"; dlg.style.top = r.y + "px";
+      st.x = r.x; st.y = r.y;
+      dlg.style.maxHeight = Math.max(200, vh() - r.y - 8) + "px";
+    });
+    const endDrag = (ev) => {
+      if (!drag || (ev && ev.pointerId !== drag.id)) return;
+      drag = null; handle.classList.remove("dragging"); persist();
+    };
+    handle.addEventListener("pointerup", endDrag); handle.addEventListener("pointercancel", endDrag);
+    handle.addEventListener("dblclick", (ev) => { if (!(ev.target.closest && ev.target.closest("button"))) p.minimize(); });
+
+    // resize from the corner (CSS resize): remembered only when YOU resized it, never the content growing
+    let sizing = false;
+    dlg.addEventListener("pointerdown", (ev) => {
+      const r = dlg.getBoundingClientRect();
+      sizing = ev.clientX > r.right - 22 && ev.clientY > r.bottom - 22;
+    });
+    let sizeTimer = 0;
+    const keepSize = () => {
+      if (!dlg.open || dlg.classList.contains("minimized") || !dlg.offsetWidth) return;
+      if (st.w === dlg.offsetWidth && st.h === dlg.offsetHeight) return;
+      st.w = dlg.offsetWidth; st.h = dlg.offsetHeight; persist();
+    };
+    // the browser's own resizer may keep the pointer up to itself: the size is also taken while it changes
+    if (root.ResizeObserver) new root.ResizeObserver(() => { if (sizing) { clearTimeout(sizeTimer); sizeTimer = setTimeout(keepSize, 250); } }).observe(dlg);
+    root.addEventListener("pointerup", () => { if (sizing) { sizing = false; keepSize(); } });
+    root.addEventListener("resize", () => { if (dlg.open) place(); });
+    return p;
+  }
+
+  const api = { make, keyOwner, handOver, _setPointer: (v) => { viaPointer = !!v; }, clampRect, chipModel, progressSummary, fmtTime, onJob, wantsNotice, running, renderDock, panels, jobs };
+  root.KhFloat = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  if (typeof document !== "undefined" && document.addEventListener) {
+    document.addEventListener("kh-job", (ev) => { const d = ev.detail || {}; onJob(d.job, d.model); });
+    const init = () => { if (ensureDock()) dock.hidden = true; };  // there from the start (empty, hidden)
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+  }
+})(typeof window !== "undefined" ? window : globalThis);

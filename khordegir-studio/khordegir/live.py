@@ -358,6 +358,10 @@ class Jobs:
         self.jobs: Dict[str, Dict[str, Any]] = {}
         self._lock = threading.Lock()
         self.inproc: Dict[str, Any] = {}  # job id -> callable(mode) that starts it again (setup runs in the Studio itself)
+        # while a take is recording, export/upload commands run at a lower CPU priority (nice) so the recorder and the
+        # Studio page stay smooth; an unprivileged process can not raise it back, so a job keeps it until it ends
+        self.low_priority = False
+        self._procs: Dict[str, Any] = {}  # job id -> the Popen of the command it runs now (Stop, renice)
 
     def attach(self, jid: str, title: str, restart: Any) -> Any:
         """A steps.Job that runs inside the Studio process (setup): returns its ``progress`` callback, which keeps the
@@ -441,9 +445,19 @@ class Jobs:
 
         def run_cmd(i: int, st: Dict[str, Any], args: List[str]) -> int:
             env = dict(os.environ, KHORDEGIR_PROGRESS="1", PYTHONUNBUFFERED="1")
+            if job.get("stopping"):  # Stop was pressed between two commands
+                return STOPPED_CODE
+            # its own process group: Stop (and the Studio quitting) ends the command AND its ffmpeg / Chromium children
             p = subprocess.Popen([sys.executable, "-m", "khordegir", *args], cwd=str(cwd), stdout=subprocess.PIPE,
-                                 stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", env=env)
+                                 stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", env=env,
+                                 start_new_session=os.name == "posix")
             job["pid"] = p.pid
+            self._procs[jid] = p  # not in the job dict: that one is sent as JSON
+            if job.get("stopping"):  # Stop came while it was starting
+                _terminate(p)
+            if self.low_priority:
+                _renice(p.pid, LOW_NICE)
+                job["nice"] = LOW_NICE
             inner_failed.pop(i, None)
             assert p.stdout is not None
             for line in p.stdout:
@@ -463,12 +477,16 @@ class Jobs:
                     job["progress"] = None
                     if ev.get("status") == "failed":
                         inner_failed[i] = ev
-            return p.wait()
+            code = p.wait()
+            self._procs.pop(jid, None)
+            return STOPPED_CODE if job.get("stopping") else code
 
         chain_job = stp.Job(jid, stp.config_dir() / "studio-jobs", kind="studio", title=job["title"], log=add_out,
                             meta={"studio": True, "spec": {"steps": steps, "cwd": str(cwd), "extra": extra or {}, "title": title}})
         for i, st in enumerate(steps, start=1):
             def fn(ctx, i=i, st=st):
+                if job.get("stopping"):  # stopped: the steps after it wait for Resume too
+                    raise StepFailedHint(f"{st['label']}: not started — the job was stopped", STOPPED_HINT)
                 job["step"], job["label"] = i, st["label"]
                 job["chain"][i - 1]["status"] = "running"
                 job["inner"], job["progress"] = None, None
@@ -488,6 +506,9 @@ class Jobs:
                     add_out(f"\n✗ {fev.get('label') or fev.get('step')}: {fev.get('error')}\n  fix: {fev.get('hint')}\n")
                 job["results"].append({"label": st["label"], "code": code})
                 job["chain"][i - 1]["status"] = "done" if code == 0 else "failed"
+                if code == STOPPED_CODE:
+                    add_out(f"\n■ stopped by you at: {st['label']} — press Resume to continue from this step (nothing finished is redone)\n")
+                    raise StepFailedHint(f"{st['label']}: stopped by you", STOPPED_HINT)
                 if code != 0:
                     if st.get("required"):
                         add_out("\n✗ stopped: this step is needed for the rest — press Resume to continue from the failed step\n")
@@ -529,11 +550,60 @@ class Jobs:
                              + "\n  command: python3 -m khordegir " + " ".join(steps[min(max(job.get('step') or 1, 1), len(steps)) - 1]["args"] if steps else [])
                              + "\n  log (last lines):\n" + "\n".join("    " + x for x in job["output"].rstrip().splitlines()[-30:]))
             job["code"] = 1 if failed else 0
+            if job.get("stopping"):
+                job["stopped"] = True
+            job.pop("stopping", None)
+            self._procs.pop(jid, None)
             job["status"] = "failed" if failed else "done"
             job["finished"] = time.time()
 
         threading.Thread(target=run, daemon=True).start()
         return jid
+
+    # ---- Stop (the quit guard's "Stop the job and quit", the Studio quitting): the job stays resumable
+    def stop(self, jid: str, wait: float = 0.0) -> bool:
+        """Stop a running chain job cleanly: SIGTERM to its command's process group (ffmpeg, Chromium …), SIGKILL 5 s
+        later if it is still there. The step it was in is marked failed, so Resume continues from it (each command
+        keeps its own finished steps). ``wait``: seconds to wait for the job to end. False when it was not running."""
+        job = self.jobs.get(jid)
+        if not job or job.get("status") != "running":
+            return False
+        if not (job.get("spec") or {}).get("steps"):
+            raise ValueError("this job cannot be stopped from the Studio (it is not an export / finish / upload job)")
+        job["stopping"] = True
+        p = self._procs.get(jid)
+        if p is not None:
+            _terminate(p)
+        end = time.time() + max(0.0, wait)
+        while job.get("status") == "running" and time.time() < end:
+            time.sleep(0.05)
+        return True
+
+    def stop_all(self, wait: float = 6.0) -> List[str]:
+        """Stop every running chain job (the Studio is quitting): each stays resumable."""
+        ids = [j["id"] for j in list(self.jobs.values()) if j.get("status") == "running" and (j.get("spec") or {}).get("steps")]
+        for jid in ids:
+            self.stop(jid)
+        end = time.time() + wait
+        while any(self.jobs[j].get("status") == "running" for j in ids) and time.time() < end:
+            time.sleep(0.05)
+        return ids
+
+    def set_low_priority(self, on: bool) -> None:
+        """A take started (True) / stopped (False) recording: renice the running export / upload commands."""
+        self.low_priority = bool(on)
+        for job in list(self.jobs.values()):
+            p = self._procs.get(job["id"])
+            if job.get("status") != "running" or p is None:
+                continue
+            want = LOW_NICE if on else 0
+            if _renice(p.pid, want):
+                job["nice"] = want
+
+    def running(self) -> List[Dict[str, Any]]:
+        """The jobs running now, each with what the quit guard and the export chips show: the step, %, ETA."""
+        return [dict(id=j["id"], title=j.get("title"), status=j["status"], **job_brief(j))
+                for j in list(self.jobs.values()) if j.get("status") == "running"]
 
     @staticmethod
     def _after_chain(job: Dict[str, Any], chain_job: Any, steps: List[Dict[str, Any]]) -> None:
@@ -585,6 +655,73 @@ class Jobs:
 
     def get(self, jid: str) -> Optional[Dict[str, Any]]:
         return self.jobs.get(jid)
+
+
+STOPPED_CODE = -15  # the code a stopped step reports (like SIGTERM)
+STOPPED_HINT = "you stopped it — press Resume to continue from this step; nothing finished is done again"
+LOW_NICE = 10
+
+
+def _renice(pid: int, nice: int) -> bool:
+    """Set the CPU priority of a job's whole process group (POSIX). Raising it back needs privileges: False then."""
+    if not hasattr(os, "setpriority"):
+        return False
+    try:
+        os.setpriority(os.PRIO_PGRP, pid, nice)
+        return True
+    except (OSError, PermissionError):
+        return False
+
+
+def _terminate(p: Any) -> None:
+    """SIGTERM to the process group of ``p`` (else to ``p``), SIGKILL 5 s later if it is still running."""
+    import signal
+
+    def send(sig: int) -> None:
+        try:
+            if os.name == "posix":
+                os.killpg(p.pid, sig)
+            elif sig == getattr(signal, "SIGKILL", None):
+                p.kill()
+            else:
+                p.terminate()
+        except (OSError, ProcessLookupError):
+            pass
+
+    send(signal.SIGTERM)
+
+    def later() -> None:
+        try:
+            p.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            send(getattr(signal, "SIGKILL", signal.SIGTERM))
+        except Exception:  # noqa: BLE001
+            pass
+    threading.Thread(target=later, daemon=True).start()
+
+
+def job_brief(job: Dict[str, Any]) -> Dict[str, Any]:
+    """One running job in a line — what the quit guard and the export chips show: kind, step, %, ETA."""
+    n = max(1, int(job.get("steps") or len(job.get("chain") or []) or 1))
+    i = max(1, int(job.get("step") or 1))
+    inner = job.get("inner") or {}
+    pr = job.get("progress") or {}
+    io = inner.get("overall")
+    pct = 100.0 if job.get("status") == "done" else ((i - 1) + (float(io) / 100 if isinstance(io, (int, float)) else 0)) / n * 100
+    if isinstance(pr.get("overall"), (int, float)) and n == 1:
+        pct = float(pr["overall"])
+    step = job.get("label") or ""
+    cur = next((s for s in inner.get("steps") or [] if s.get("status") == "running"), None)
+    if cur and cur.get("label"):
+        step = f"{step} · {cur['label']}" if step and step != cur["label"] else cur["label"]
+    eta = pr.get("eta") if pr.get("eta") is not None else inner.get("eta")
+    spec = job.get("spec") or {}
+    kind = "export" if job.get("export") else "chain" if spec.get("steps") else "other"
+    ex = job.get("export") or {}
+    if ex.get("publish"):
+        kind = "upload" if i == n else "export"
+    return {"kind": kind, "stoppable": bool(spec.get("steps")), "step": step, "stepNo": i, "stepsTotal": n,
+            "pct": round(max(0.0, min(100.0, pct)), 1), "eta": eta if isinstance(eta, (int, float)) else None}
 
 
 _SAFE = re.compile(r"[^A-Za-z0-9._-]+")
@@ -1934,9 +2071,8 @@ class LiveApp:
                 if p == "/live/rec/orphans":  # takes interrupted by a crash / closed tab: Continue take · Keep · Discard
                     return self._json({"takes": app.recorder.orphans()})
                 if p == "/live/jobs":  # failed / interrupted jobs (also from before a Studio restart) that can be resumed
-                    return self._json({"jobs": app.jobs.unfinished(),
-                                       "running": [{"id": j["id"], "title": j.get("title"), "status": j["status"]}
-                                                   for j in list(app.jobs.jobs.values()) if j.get("status") == "running"]})
+                    # running: also each one's step, % and ETA (the desktop app's quit guard asks before quitting)
+                    return self._json({"jobs": app.jobs.unfinished(), "running": app.jobs.running()})
                 if p.startswith("/live/run/"):
                     jid = p[len("/live/run/"):]
                     job = app.jobs.get(jid)
@@ -2059,6 +2195,16 @@ class LiveApp:
                     rep = rep if isinstance(rep, dict) else {"text": str(rep)}
                     say_terminal(f"page ({rep.get('where') or 'studio'}):\n" + str(rep.get("text") or "(no details sent)")[:20000])
                     return self._json({"ok": True})
+                if url.path.startswith("/live/run/") and url.path.endswith("/stop"):
+                    # Stop the job (the quit guard's "Stop the job and quit"): it stays resumable
+                    jid = url.path[len("/live/run/"):-len("/stop")]
+                    try:
+                        body = json.loads(self.rfile.read(n) or b"{}")
+                        stopped = app.jobs.stop(jid, float((body or {}).get("wait") or 0))
+                    except (ValueError, TypeError) as e:
+                        return self._fail(url.path, e, 400, locals().get("body"))
+                    j = app.jobs.get(jid) or {}
+                    return self._json({"ok": True, "stopped": stopped, "status": j.get("status", "missing")})
                 if url.path.startswith("/live/run/") and url.path.endswith("/resume"):
                     # Resume from the failed step (default) | Retry this step only | Start over
                     try:
@@ -2178,9 +2324,11 @@ class LiveApp:
                     try:
                         body = json.loads(self.rfile.read(n) or b"{}")
                         if url.path == "/live/rec/start":
+                            app.jobs.set_low_priority(True)  # a running export must not make the take stutter
                             return self._json({"ok": True, **app.recorder.start(body.get("ext") or "webm", str(body.get("name") or ""),
                                                                                 str(body.get("folder") or ""), str(body.get("project") or ""))})
                         if url.path == "/live/rec/stop":
+                            app.jobs.set_low_priority(False)
                             side = body.get("sidecar") or {}  # the server stamps the take's project (stamp_sidecar)
                             return self._json({"ok": True, **app.recorder.stop(qs.get("id", ""), side)})
                         if url.path == "/live/session":
@@ -2369,10 +2517,43 @@ def serve(project_dir: str | Path, host: str = "0.0.0.0", port: int = 8765, open
     if auto_setup and os.environ.get("KHORDEGIR_NO_AUTOSETUP") != "1":
         app.start_setup()  # background: venv packages, dictionary, voice, Chromium — the Studio shows a banner
     print("  Ctrl+C to stop.")
-    try:
-        srv.serve_forever()
-    except KeyboardInterrupt:
-        pass
-    finally:
-        srv.server_close()
+    serve_guarded(srv, app.jobs)
     return 0
+
+
+def serve_guarded(srv: Any, jobs: Jobs, confirm_window: float = 5.0, out: Any = None) -> None:
+    """serve_forever, but Ctrl+C while an export / upload runs asks first: a second Ctrl+C within ``confirm_window``
+    seconds stops the job (it stays resumable) and the Studio. SIGTERM (the desktop app quitting, a service manager)
+    also stops running jobs cleanly before the Studio exits, so no ffmpeg is left running on its own."""
+    import signal
+    out = out or sys.stdout
+    armed = 0.0
+
+    def on_term(*_a):
+        raise SystemExit(0)
+    try:
+        if threading.current_thread() is threading.main_thread():
+            signal.signal(signal.SIGTERM, on_term)
+    except (ValueError, OSError):  # not the main thread / not supported here
+        pass
+    try:
+        while True:
+            try:
+                srv.serve_forever()
+                break
+            except KeyboardInterrupt:
+                busy = [j for j in jobs.running() if j.get("stoppable")]
+                if busy and time.time() - armed > confirm_window:
+                    armed = time.time()
+                    lines = "\n".join(f"    {j['title']}: step {j['stepNo']}/{j['stepsTotal']} · {j['step']} · {j['pct']:.0f}%"
+                                      + (f" · ETA {_mmss(j['eta'])}" if j.get("eta") is not None else "") for j in busy)
+                    print(f"\n  An export/upload is running — quitting now would stop it:\n{lines}\n"
+                          f"  Press Ctrl+C again within {confirm_window:.0f} s to stop it and quit (it stays resumable: "
+                          "press Resume next time). The Studio keeps running.", file=out, flush=True)
+                    continue
+                break
+    finally:
+        stopped = jobs.stop_all()
+        if stopped:
+            print(f"  Stopped {len(stopped)} running job(s) — Resume continues them next time.", file=out, flush=True)
+        srv.server_close()
