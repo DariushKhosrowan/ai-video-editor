@@ -20,6 +20,8 @@ Logo): burned into the bottom-right corner of the finished MP4 only — see ``wa
 Podcast voice (``--voice podcast|light|max``, ``--voice-strength``, ``--voice-lufs``; Studio → Preferences → Voice):
 the recorded voice is analysed and enhanced first (AI clean-up + podcast EQ/dynamics + -16 LUFS), then the video is
 finished with that audio track, logo and all — see ``voice_enhance.py``. Raw takes stay untouched.
+``--voice normalize`` (Normalize only) changes the level and nothing else: one gain to ``--voice-lufs`` + a true-peak
+safety limiter (≤ -1.5 dBTP) only when a peak would pass it.
 
 Your own enhanced voice (``--voice-file take-voice-enhanced.wav``, ``--voice-file-lufs -16|off``; Studio → Export… →
 External voice enhance): a voice track enhanced elsewhere (Adobe Podcast Enhance …) replaces the take's sound — lined up
@@ -590,6 +592,11 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
             spec = dict(music)
             if not spec.get("project") and pdir is not None:
                 spec["project"] = str(pdir)
+            # the bed's level and ducking follow the loudness the voice was normalised to (Podcast voice / Normalize
+            # only / a normalised voice file); -16 LUFS, the music's own reference, adds nothing (same graph as before)
+            ref = (voice or {}).get("lufs") if voice else (vf_lufs if vf else None)
+            if ref is not None and abs(float(ref) - _music.SPEECH_REF) > 0.05:
+                spec["voice_lufs"] = round(float(ref), 1)
             base = last
 
             def do_music(ctx):

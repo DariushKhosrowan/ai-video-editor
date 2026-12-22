@@ -41,10 +41,17 @@ room tone). A slider set by the user overrides that stage only; the tone sliders
     lufs       -24…-12 LUFS    -16 (podcast); -14 YouTube, -19 mono/Apple, -23 EBU broadcast
     truePeak   -3…-0.5 dBTP    -1                                           4× oversampled limiter ceiling
 
+**Normalize only** (``--voice normalize`` / ``enhance-voice --preset normalize``, Studio: Preset → *Normalize only*):
+the sound is NOT changed — no EQ, denoise, de-ess, compression, AI or resampling to mono. Two passes: the whole take is
+measured (EBU R128 integrated loudness + 4× oversampled true peak, ``ebur128``), then ONE linear gain moves it to the
+target (default -16 LUFS). Only when that gain would push the true peak over the ceiling (≤ -1.5 dBTP) does a
+transparent look-ahead true-peak limiter (4× oversampled, no make-up) catch the few peaks above it. The excerpt A/B in
+the Studio (``normalize_preview``) applies the whole take's gain to 25 s of it, so what you hear is what the export does.
+
 Studio prefs (``<project>/studio-prefs.json``, Preferences → Voice)::
 
     voice          on/off for Finish → MP4                (default off)
-    voicePreset    podcast | light | max                  (starting point for Auto; default podcast)
+    voicePreset    podcast | light | max | normalize      (starting point for Auto; default podcast; normalize = gain only)
     voiceLufs      target loudness, LUFS                  (default -16)
     voiceTruePeak  true-peak ceiling, dBTP                (default -1)
     voiceDenoise, voiceAiMix, voiceDereverb, voiceHighpass, voiceDeess, voiceCompress, voiceBreath   "auto" or a number
@@ -83,6 +90,13 @@ PRESETS: Dict[str, Dict[str, Any]] = {
             "plosive": 1.3, "repair": 1.3, "tube": 0.15},
 }
 DEFAULT_PRESET = "podcast"
+# "Normalize only": not a DSP preset (plan() never sees it) — a separate, gain-only path (normalize_only)
+NORMALIZE = "normalize"
+NORMALIZE_LABEL = "Normalize only (loudness, sound unchanged)"
+NORM_TP = -1.5        # Normalize only: the true-peak ceiling is never above this (dBTP)
+NORM_GAIN_MAX = 40.0  # dB: a take quieter than target-40 LUFS is silence/a muted mic, not something to blow up
+PREVIEW_SECONDS = 25.0
+MODES = tuple(PRESETS) + (NORMALIZE,)
 DEFAULT_LUFS = -16.0
 LUFS_RANGE = (-30.0, -9.0)
 LUFS_CHOICES = (-14.0, -16.0, -19.0, -23.0)  # YouTube/Spotify · podcast (Apple/most apps) · mono/speech AES · EBU R128 broadcast
@@ -765,6 +779,201 @@ def blend_filter(strength: float) -> str:
     return f"[0:a][1:a]amix=inputs=2:weights={1 - s:g} {s:g}:normalize=0:duration=first[a]"
 
 
+# ================================================================================================ Normalize only
+# Gain to the target loudness and a true-peak safety net — nothing else touches the sound (no EQ, denoise, de-ess,
+# compression, AI, no downmix, the sample rate kept). Two passes: measure the whole take, then one linear gain.
+def norm_ceiling(true_peak: Any = NORM_TP) -> float:
+    """The true-peak ceiling of Normalize only: the user's ceiling, but never above NORM_TP (-1.5 dBTP)."""
+    return round(min(parse_true_peak(true_peak), NORM_TP), 1)
+
+
+def measure_loudness(path: str | Path, start: float = 0.0, duration: Optional[float] = None) -> Dict[str, float]:
+    """Integrated loudness (LUFS), loudness range and 4× oversampled true peak (dBTP) of the first audio stream, as it
+    is (no resampling / downmix): EBU R128 ``ebur128``. Silence reads -70 LUFS."""
+    cut = (["-ss", f"{start:.3f}"] if start > 0 else []) + (["-t", f"{duration:.3f}"] if duration else [])
+    r = _run([_ffmpeg(), "-hide_banner", "-nostats", *cut, "-i", str(path), "-map", "0:a:0", "-vn",
+              "-af", "ebur128=peak=true:framelog=quiet", "-f", "null", "-"])
+    m = parse_ebur128(r.stderr)
+    return {"lufs": round(m["lufs"], 2), "true_peak": round(m["true_peak"], 2), "lra": round(m["lra"], 1)}
+
+
+def audio_rate(path: str | Path) -> int:
+    """Sample rate of the first audio stream (48000 when ffprobe cannot tell)."""
+    r = subprocess.run([_ffprobe(), "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=sample_rate", "-of", "csv=p=0", str(path)],
+                       capture_output=True, text=True)
+    try:
+        return int(float((r.stdout or "").strip().splitlines()[0]))
+    except (ValueError, IndexError):
+        return SR
+
+
+def normalize_plan(measured: Dict[str, Any], target_lufs: Any = DEFAULT_LUFS, true_peak: Any = NORM_TP) -> Dict[str, Any]:
+    """The whole decision of Normalize only (pure, unit-tested): one gain = target - measured loudness; the limiter
+    only when that gain would lift the measured true peak over the ceiling. Silence (≤ -70 LUFS) is left alone."""
+    target = round(_clamp(_f(target_lufs, DEFAULT_LUFS), *LUFS_RANGE), 1)
+    ceil = norm_ceiling(true_peak)
+    lufs, tp = _f(measured.get("lufs"), -70.0), _f(measured.get("true_peak"), -70.0)
+    silent = lufs <= -69.9
+    gain = 0.0 if silent else _clamp(target - lufs, -NORM_GAIN_MAX, NORM_GAIN_MAX)
+    predicted = tp + gain
+    limiter = (not silent) and predicted > ceil
+    return {"preset": NORMALIZE, "label": NORMALIZE_LABEL, "target_lufs": target, "true_peak": ceil,
+            "input_lufs": round(lufs, 2), "input_true_peak": round(tp, 2), "gain_db": round(gain, 2),
+            "predicted_true_peak": round(min(predicted, ceil) if limiter else predicted, 2),
+            "limiter": limiter, "limited_db": round(max(0.0, predicted - ceil), 2), "silent": silent,
+            "gain_capped": (not silent) and abs(target - lufs) > NORM_GAIN_MAX, "ml": False}
+
+
+def normalize_filter(np_: Dict[str, Any], sample_rate: int = SR, gain_db: Optional[float] = None) -> str:
+    """The ffmpeg chain of Normalize only: ``volume`` (one linear gain) and — only when the plan says so — a
+    look-ahead true-peak limiter at 4× the sample rate (inter-sample peaks), back to the take's own rate,
+    sample-aligned (``latency=1``), no make-up gain. Nothing else."""
+    g = np_["gain_db"] if gain_db is None else gain_db
+    f = [f"volume={g:.3f}dB:precision=double"]
+    if np_.get("limiter"):
+        sr = int(sample_rate) or SR
+        f += [f"aresample={sr * 4}",
+              f"alimiter=limit={np_['true_peak'] - 0.3:g}dB:attack=5:release=50:level=disabled:latency=1",
+              f"aresample={sr}"]
+    return ",".join(f)
+
+
+def describe_normalize(np_: Dict[str, Any]) -> List[str]:
+    if np_.get("silent"):
+        return ["normalize only: the take is silent (≤ -70 LUFS) — left as it is"]
+    out = [f"normalize only: {np_['input_lufs']:g} LUFS → {np_['target_lufs']:g} LUFS = gain {np_['gain_db']:+.2f} dB "
+           f"(no EQ, denoise, de-ess or compression)"]
+    if np_.get("gain_capped"):
+        out.append(f"gain capped at ±{NORM_GAIN_MAX:g} dB (the take is nearly silent — is the mic muted?)")
+    out.append(f"true peak {np_['input_true_peak']:g} → " + (
+        f"{np_['input_true_peak'] + np_['gain_db']:.1f} dBTP would pass the {np_['true_peak']:g} dBTP ceiling: "
+        f"a transparent true-peak limiter catches the top {np_['limited_db']:.1f} dB of the loudest peaks only"
+        if np_.get("limiter") else f"{np_['predicted_true_peak']:.1f} dBTP (under the {np_['true_peak']:g} dBTP ceiling: gain only, no limiter)"))
+    return out
+
+
+def _render_norm(src: Path, wav: Path, np_: Dict[str, Any], sr: int, cut: List[str], gain_db: Optional[float] = None) -> None:
+    _run([_ffmpeg(), "-y", *cut, "-i", str(src), "-map", "0:a:0", "-vn", "-af", normalize_filter(np_, sr, gain_db),
+          "-c:a", "pcm_f32le", str(wav)])
+
+
+def normalize_only(src: str | Path, out: Optional[str | Path] = None, *, target_lufs: Any = DEFAULT_LUFS, true_peak: Any = NORM_TP,
+                   start: float = 0.0, duration: Optional[float] = None, log: Optional[Log] = None,
+                   measured: Optional[Dict[str, Any]] = None, **_ignored: Any) -> Dict[str, Any]:
+    """Normalize only: the take's loudness moved to ``target_lufs`` with one gain (+ the true-peak limiter only when
+    needed); a video stream is copied. ``measured``: the take's loudness when already known (a cached scan).
+    Returns a report shaped like ``enhance``'s."""
+    say = log or (lambda m: None)
+    s = Path(src).resolve()
+    if not s.is_file():
+        raise FileNotFoundError(s)
+    info = probe_streams(s)
+    if not info["audio"]:
+        raise ValueError(f"{s.name} has no audio stream")
+    piece = start > 0 or duration is not None
+    dst = Path(out).resolve() if out else default_out(s, bool(info["video"]) and not piece)
+    has_video = bool(info["video"]) and not piece and dst.suffix.lower() in VIDEO_EXTS
+    if dst == s:
+        raise ValueError("the output would overwrite the input — pick another -o")
+    t0 = time.time()
+    cut = (["-ss", f"{start:.3f}"] if start > 0 else []) + (["-t", f"{duration:.3f}"] if duration else [])
+    say("[1/3] measuring the loudness (EBU R128, true peak) …")
+    m = dict(measured) if measured else measure_loudness(s, start, duration)
+    np_ = normalize_plan(m, target_lufs, true_peak)
+    for line in describe_normalize(np_):
+        say("      " + line)
+    sr = audio_rate(s)
+    a = {"lufs": m["lufs"], "true_peak": m["true_peak"], "lra": m.get("lra", 0.0), "notes": describe_normalize(np_)}
+    with tempfile.TemporaryDirectory(prefix="kh-voice-norm-") as tmpd:
+        wav = Path(tmpd) / "normalized.wav"
+        say("[2/3] applying the gain" + (" + true-peak limiter" if np_["limiter"] else "") + " …")
+        _render_norm(s, wav, np_, sr, cut)
+        after = measure_loudness(wav)
+        gain = np_["gain_db"]
+        # the limiter takes a hair off the loudness: one or two plain trims put it back on target (gain only, at most
+        # 1 dB over the plan; when the loud part IS the peaks the limiter holds, more gain cannot help → stop)
+        for _ in range(2):
+            if np_["silent"] or np_["gain_capped"] or abs(after["lufs"] - np_["target_lufs"]) <= 0.1:
+                break
+            trial = _clamp(gain + np_["target_lufs"] - after["lufs"], np_["gain_db"] - 1.0, np_["gain_db"] + 1.0)
+            if abs(trial - gain) < 0.05:
+                break
+            before_lufs, gain = after["lufs"], trial
+            _render_norm(s, wav, np_, sr, cut, gain)
+            after = measure_loudness(wav)
+            if abs(after["lufs"] - before_lufs) < 0.05:
+                break
+        np_["applied_gain_db"] = round(gain, 2)
+        say("[3/3] writing " + dst.name + (" (video copied, not re-encoded)" if has_video else "") + " …")
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        part = dst.with_name(dst.stem + ".partial" + dst.suffix)
+        if has_video:
+            off = audio_offset(s)
+            itso = ["-itsoffset", f"{off:.6f}"] if abs(off) > 0.0005 else []
+            _run([_ffmpeg(), "-y", "-i", str(s), *itso, "-i", str(wav), "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy",
+                  *audio_codec_args(dst), "-ar", str(sr), "-map_metadata", "0", "-movflags", "+faststart", str(part)])
+        else:
+            _run([_ffmpeg(), "-y", "-i", str(wav), *audio_codec_args(dst), "-ar", str(sr), str(part)])
+        os.replace(part, dst)
+    if dst.suffix.lower() not in (".wav", ".flac"):  # a lossy encode can move the true peak a little: report the file
+        after = measure_loudness(dst)
+    rep = {"ok": True, "in": str(s), "out": str(dst), "video_copied": has_video, "analysis": a, "plan": np_, "ml": None,
+           "worker": None, "fallback": None, "after": after, "seconds": round(time.time() - t0, 1)}
+    say(f"✓ {dst.name}: {after['lufs']:.1f} LUFS · true peak {after['true_peak']:.1f} dBTP (was {m['lufs']:.1f} LUFS · "
+        f"{m['true_peak']:.1f} dBTP) · {rep['seconds']} s")
+    return rep
+
+
+def scan_take(path: str | Path, seconds: float = PREVIEW_SECONDS) -> Dict[str, Any]:
+    """ONE decode of the whole take: its loudness + true peak (what Normalize only measures) and the start of the
+    ``seconds`` with the most speech (where the preview plays from)."""
+    src = Path(path).resolve()
+    with tempfile.TemporaryDirectory(prefix="kh-voice-scan-") as tmp:
+        r = _run([_ffmpeg(), "-hide_banner", "-nostats", "-i", str(src), "-filter_complex",
+                  "[0:a:0]asplit=2[e][s];[e]ebur128=peak=true:framelog=quiet[eo];"
+                  "[s]aresample=16000,aformat=sample_fmts=flt:channel_layouts=mono,asetnsamples=n=320:p=0,"
+                  "astats=metadata=1:reset=1:measure_perchannel=none:measure_overall=RMS_level,ametadata=mode=print:file=f.txt[so]",
+                  "-map", "[eo]", "-f", "null", "-", "-map", "[so]", "-f", "null", "-"], cwd=tmp)
+        lv = parse_frame_levels((Path(tmp) / "f.txt").read_text(encoding="utf-8", errors="replace"))
+    m = parse_ebur128(r.stderr)
+    dur = round(len(lv) * 0.02, 2)  # 320 samples at 16 kHz = 20 ms, the same frame as best_window counts in
+    return {"lufs": round(m["lufs"], 2), "true_peak": round(m["true_peak"], 2), "lra": round(m["lra"], 1),
+            "duration": dur, "speech_start": best_window(lv, seconds), "seconds": seconds}
+
+
+def normalize_preview(src: str | Path, out_dir: str | Path, *, start: Optional[float] = None, seconds: float = PREVIEW_SECONDS,
+                      target_lufs: Any = DEFAULT_LUFS, true_peak: Any = NORM_TP, scan: Optional[Dict[str, Any]] = None,
+                      stem: str = "", log: Optional[Log] = None) -> Dict[str, Any]:
+    """Instant A/B of Normalize only: ``seconds`` of the take from ``start`` (None = the part with the most speech),
+    as <stem>.orig.wav (untouched) and <stem>.norm.wav (the WHOLE take's gain + limiter applied — exactly what the
+    export does to that stretch), both measured. Only the excerpt is decoded and written; ``scan`` (the whole take's
+    loudness, see ``scan_take``) is measured once when not given."""
+    say = log or (lambda m: None)
+    s = Path(src).resolve()
+    d = Path(out_dir).resolve()
+    d.mkdir(parents=True, exist_ok=True)
+    seconds = round(_clamp(_f(seconds, PREVIEW_SECONDS), 3.0, 60.0), 2)
+    sc = scan or scan_take(s, seconds)
+    dur = _f(sc.get("duration"), 0.0)
+    if start is None:  # the part with the most speech (it always fits)
+        t = _clamp(_f(sc.get("speech_start"), 0.0), 0.0, max(0.0, dur - seconds)) if dur else 0.0
+    else:  # the second the user chose is kept; near the end the excerpt gets shorter (≥ 3 s)
+        t = _clamp(_f(start, 0.0), 0.0, max(0.0, dur - 3.0)) if dur else max(0.0, _f(start, 0.0))
+    t = round(t, 2)
+    seconds = round(min(seconds, dur - t), 2) if dur and dur - t > 0.5 else seconds
+    np_ = normalize_plan(sc, target_lufs, true_peak)
+    sr = audio_rate(s)
+    stem = stem or s.stem
+    orig, norm = d / f"{stem}.orig.wav", d / f"{stem}.norm.wav"
+    say(f"normalize preview: {seconds:g} s from {t:.1f} s · gain {np_['gain_db']:+.2f} dB" + (" + limiter" if np_["limiter"] else ""))
+    _run([_ffmpeg(), "-y", "-ss", f"{t:.3f}", "-t", f"{seconds:.3f}", "-i", str(s), "-filter_complex",
+          f"[0:a:0]asplit=2[o][n];[n]{normalize_filter(np_, sr)}[nn]",
+          "-map", "[o]", "-c:a", "pcm_s24le", str(orig), "-map", "[nn]", "-c:a", "pcm_s24le", str(norm)])
+    return {"start": t, "seconds": seconds, "original": str(orig), "normalized": str(norm), "plan": np_,
+            "take": {k: sc.get(k) for k in ("lufs", "true_peak", "lra", "duration")},
+            "before": measure_loudness(orig), "after": measure_loudness(norm), "notes": describe_normalize(np_)}
+
+
 # ================================================================================================ ML stage
 _ML_CACHE: Dict[str, Any] = {}
 
@@ -891,7 +1100,9 @@ def enhance(src: str | Path, out: Optional[str | Path] = None, *, preset: str = 
     ``controls``: per-stage settings (see CONTROLS; missing/"auto" = Auto from the analysis); ``true_peak``: ceiling.
 
     ``backend``: auto | isolator | mossformer2 | dsp (no AI; WPE dereverb / breaths still run when installed). ``start``/``duration`` cut a piece
-    (the A/B preview)."""
+    (the A/B preview). ``preset`` "normalize": Normalize only (``normalize_only``: gain + true-peak safety, nothing else)."""
+    if preset == NORMALIZE:
+        return normalize_only(src, out, target_lufs=target_lufs, true_peak=true_peak, start=start, duration=duration, log=log)
     say = log or (lambda m: None)
     s = Path(src).resolve()
     if not s.is_file():
@@ -1049,6 +1260,22 @@ def preview(src: str | Path, out_dir: Optional[str | Path] = None, seconds: floa
     s = Path(src).resolve()
     d = Path(out_dir).resolve() if out_dir else s.parent
     d.mkdir(parents=True, exist_ok=True)
+    if kw.get("preset") == NORMALIZE:  # gain only: the untouched excerpt vs the whole take's gain applied to it
+        r = normalize_preview(s, d, seconds=seconds, target_lufs=kw.get("target_lufs", DEFAULT_LUFS),
+                              true_peak=kw.get("true_peak", NORM_TP), stem=f"{s.stem}.voice-norm", log=say)
+        before, after = d / f"{s.stem}.voice-before.wav", d / f"{s.stem}.voice-after.wav"
+        os.replace(r["original"], before)
+        os.replace(r["normalized"], after)
+        ab, png = d / f"{s.stem}.voice-ab.mp3", d / f"{s.stem}.voice-ab.png"
+        _run([_ffmpeg(), "-y", "-i", str(before), "-i", str(after), "-filter_complex",
+              "[0:a]aresample=48000[b];[1:a]aresample=48000[x];[b]apad=pad_dur=0.8[bp];[bp][x]concat=n=2:v=0:a=1[a]",
+              "-map", "[a]", "-c:a", "libmp3lame", "-b:a", "192k", str(ab)])
+        spectrogram_pair(before, after, png, after_label="AFTER (Normalize only)")
+        rep = {"ok": True, "in": str(s), "plan": r["plan"], "analysis": dict(r["take"], notes=r["notes"]), "after": r["after"], "before": r["before"],
+               "preview": {"start": r["start"], "seconds": r["seconds"], "before": str(before), "after": str(after), "ab": str(ab), "png": str(png)}}
+        say(f"✓ before {r['before']['lufs']:.1f} LUFS · {r['before']['true_peak']:.1f} dBTP → after {r['after']['lufs']:.1f} LUFS · "
+            f"{r['after']['true_peak']:.1f} dBTP · {before.name} · {after.name} · {ab.name}")
+        return rep
     t = speechiest_window(s, seconds)
     say(f"A/B preview: {seconds:g} s from {t:.1f} s")
     after = d / f"{s.stem}.voice-after.wav"
@@ -1070,12 +1297,13 @@ def preview(src: str | Path, out_dir: Optional[str | Path] = None, seconds: floa
     return rep
 
 
-def spectrogram_pair(before: Path, after: Path, png: Path, width: int = 1400, height: int = 360) -> Path:
+def spectrogram_pair(before: Path, after: Path, png: Path, width: int = 1400, height: int = 360,
+                     after_label: str = "AFTER (Podcast voice)") -> Path:
     """Before (top) and after (bottom) spectrograms, 0-24 kHz, same colour scale."""
     sp = f"showspectrumpic=s={width}x{height}:mode=combined:color=intensity:scale=log:fscale=lin:legend=1:drange=100"
     _run([_ffmpeg(), "-y", "-i", str(before), "-i", str(after), "-filter_complex",
           f"[0:a]aformat=channel_layouts=mono,{sp},drawtext=text='BEFORE (raw take)':x=120:y=8:fontsize=26:fontcolor=white:box=1:boxcolor=black@0.6[t];"
-          f"[1:a]aformat=channel_layouts=mono,{sp},drawtext=text='AFTER (Podcast voice)':x=120:y=8:fontsize=26:fontcolor=white:box=1:boxcolor=black@0.6[b];"
+          f"[1:a]aformat=channel_layouts=mono,{sp},drawtext=text='{after_label}':x=120:y=8:fontsize=26:fontcolor=white:box=1:boxcolor=black@0.6[b];"
           "[t][b]vstack=inputs=2[v]", "-map", "[v]", "-frames:v", "1", str(png)])
     return png
 
@@ -1084,10 +1312,12 @@ def spectrogram_pair(before: Path, after: Path, png: Path, width: int = 1400, he
 def make(preset: Optional[str] = DEFAULT_PRESET, strength: Any = None, lufs: Any = DEFAULT_LUFS, backend: str = "auto",
          controls: Optional[Dict[str, Any]] = None, true_peak: Any = DEFAULT_TP) -> Dict[str, Any]:
     """A normalised voice spec for ``finish`` / ``enhance`` (None-safe). ``controls`` keeps only the non-Auto stages."""
-    pr = preset if preset in PRESETS else DEFAULT_PRESET
+    pr = preset if preset in MODES else DEFAULT_PRESET
     st = parse_strength(strength)
     lu = _f(lufs, DEFAULT_LUFS)
     c = {k: v for k, v in normalize_controls(controls).items() if v is not None and not (CONTROLS[k]["kind"] == "offset" and v == 0)}
+    if pr == NORMALIZE:  # gain only: no stage, no AI blend, no backend — nothing that could change the sound
+        st, c, backend = None, {}, "auto"
     return {"preset": pr, "strength": st, "lufs": round(_clamp(lu, *LUFS_RANGE), 1), "backend": backend or "auto",
             "true_peak": parse_true_peak(true_peak), "controls": c}
 

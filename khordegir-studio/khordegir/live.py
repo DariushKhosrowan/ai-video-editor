@@ -1432,6 +1432,90 @@ class LiveApp:
             return {"ok": False, "error": str(e)}
         return {"ok": True, **st}
 
+    # ---- Normalize only: instant A/B of an excerpt (Preferences → Voice, Export → Podcast voice)
+    NORM_PREVIEW_DIR = ".voice-preview"  # <recordings>/.voice-preview: cached excerpts (served under /recordings/)
+    NORM_PREVIEW_KEEP = 24               # newest previews kept; older ones are removed
+    _norm_lock = threading.Lock()
+
+    def voice_norm_preview(self, body: Dict[str, Any]) -> Dict[str, Any]:
+        """``body``: {recording, start? (s, or "auto" = the part with the most speech), seconds? (5-30, default 25),
+        lufs? / truePeak? (default: Preferences → Voice), warm? (only measure the take, render nothing)}. The take's loudness is measured ONCE (whole take, cached by
+        its size + mtime), then only the excerpt is cut, gained and measured: Original (untouched) + Normalized (the
+        whole take's gain, exactly what the export does), both under /recordings/.voice-preview/. Cached by settings."""
+        name = Path(str(body.get("recording") or "")).name
+        if not name:
+            raise ValueError("choose a take first — no recording yet")
+        if name.endswith(".session.json"):
+            raise ValueError("the normalize preview plays one take — pick a take (not a flagged session)")
+        f = self.recorder.folder / name
+        if not f.is_file():
+            raise ValueError(f"recording not found: {name!r}")
+        if not self.recorder.belongs(f):
+            raise ValueError(f"{name} was recorded for another project — open that project first")
+        prefs = self.prefs()
+        lufs = voice_enhance._f(body.get("lufs", prefs.get("voiceLufs")), voice_enhance.DEFAULT_LUFS)
+        lufs = round(min(max(lufs, voice_enhance.LUFS_RANGE[0]), voice_enhance.LUFS_RANGE[1]), 1)
+        ceil = voice_enhance.norm_ceiling(body.get("truePeak", prefs.get("voiceTruePeak", voice_enhance.NORM_TP)))
+        seconds = round(min(30.0, max(5.0, voice_enhance._f(body.get("seconds"), voice_enhance.PREVIEW_SECONDS))), 1)
+        st = body.get("start")
+        start = None if st in (None, "", "auto") else max(0.0, round(voice_enhance._f(st, 0.0), 2))
+        d = self.recorder.folder / self.NORM_PREVIEW_DIR
+        d.mkdir(parents=True, exist_ok=True)
+        t0 = time.time()
+        stat = f.stat()
+        take_key = hashlib.sha1(f"{name}|{stat.st_size}|{stat.st_mtime_ns}|{seconds}".encode()).hexdigest()[:16]
+        with self._norm_lock:  # one at a time: a double click must not render the same excerpt twice
+            scan_f = d / f"scan-{take_key}.json"
+            scan = None
+            if scan_f.is_file():
+                try:
+                    scan = json.loads(scan_f.read_text(encoding="utf-8"))
+                except ValueError:
+                    scan = None
+            if not scan:
+                scan = voice_enhance.scan_take(f, seconds)
+                atomic_write_json(scan_f, scan)
+            if body.get("warm"):  # the dialog showed the panel: measure the take now, so the first preview is instant
+                return {"warm": True, "recording": name, "take": scan, "ms": round((time.time() - t0) * 1000)}
+            key = hashlib.sha1(f"{take_key}|{start}|{lufs}|{ceil}".encode()).hexdigest()[:16]
+            res_f = d / f"{key}.json"
+            cached = False
+            res = None
+            if res_f.is_file() and (d / f"{key}.orig.wav").is_file() and (d / f"{key}.norm.wav").is_file():
+                try:
+                    res, cached = json.loads(res_f.read_text(encoding="utf-8")), True
+                except ValueError:
+                    res = None
+            if res is None:
+                res = voice_enhance.normalize_preview(f, d, start=start, seconds=seconds, target_lufs=lufs, true_peak=ceil,
+                                                      scan=scan, stem=key)
+                res = {k: v for k, v in res.items() if k not in ("original", "normalized")}
+                atomic_write_json(res_f, res)
+            for x in (res_f, d / f"{key}.orig.wav", d / f"{key}.norm.wav"):  # most recently used = kept longest
+                try:
+                    os.utime(x)
+                except OSError:
+                    pass
+            self._prune_norm_previews(d)
+        base = "/recordings/" + quote(self.NORM_PREVIEW_DIR) + "/"
+        return {**res, "recording": name, "cached": cached, "ms": round((time.time() - t0) * 1000),
+                "original": base + f"{key}.orig.wav", "normalized": base + f"{key}.norm.wav", "key": key}
+
+    def _prune_norm_previews(self, d: Path) -> None:
+        heads = sorted((x for x in d.glob("*.json") if not x.name.startswith("scan-")), key=lambda x: x.stat().st_mtime, reverse=True)
+        for old in heads[self.NORM_PREVIEW_KEEP:]:
+            for x in (old, d / f"{old.stem}.orig.wav", d / f"{old.stem}.norm.wav"):
+                try:
+                    x.unlink()
+                except OSError:
+                    pass
+        scans = sorted(d.glob("scan-*.json"), key=lambda x: x.stat().st_mtime, reverse=True)
+        for old in scans[self.NORM_PREVIEW_KEEP:]:
+            try:
+                old.unlink()
+            except OSError:
+                pass
+
     # ---- background music (Preferences → Music)
     def music_list(self) -> List[Dict[str, Any]]:
         out = []
@@ -1893,7 +1977,8 @@ class LiveApp:
                         return self._json({"ok": False, "error": str(e)}, 400)
                 if url.path in ("/live/rec/start", "/live/rec/stop", "/live/session", "/live/prefs", "/live/run", "/live/open",
                                 "/live/export", "/live/reveal", "/live/state", "/live/recent/clear", "/live/recent/open",
-                                "/live/prefs/import", "/live/prefs/reset", "/live/prefs/project", "/live/voice/extract"):
+                                "/live/prefs/import", "/live/prefs/reset", "/live/prefs/project", "/live/voice/extract",
+                                "/live/voice/normalize-preview"):
                     try:
                         body = json.loads(self.rfile.read(n) or b"{}")
                         if url.path == "/live/rec/start":
@@ -1935,6 +2020,11 @@ class LiveApp:
                             return self._json({"ok": True, **app.export(body if isinstance(body, dict) else {})})
                         if url.path == "/live/voice/extract":
                             return self._json({"ok": True, **app.voice_extract(body if isinstance(body, dict) else {})})
+                        if url.path == "/live/voice/normalize-preview":  # Normalize only: instant A/B of an excerpt
+                            try:
+                                return self._json({"ok": True, **app.voice_norm_preview(body if isinstance(body, dict) else {})})
+                            except RuntimeError as e:  # ffmpeg missing / failed on this file
+                                return self._json({"ok": False, "error": str(e)}, 500)
                         if url.path == "/live/reveal":
                             return self._json(app.reveal(str(body.get("what") or "")))
                         app.open_project(str(body.get("name") or ""))

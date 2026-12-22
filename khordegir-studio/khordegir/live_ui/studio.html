@@ -279,7 +279,10 @@
     <label>Preset <select id="pVoicePreset">
       <option value="podcast">Podcast (smart, recommended)</option>
       <option value="light">Light clean (most natural)</option>
-      <option value="max">Studio max</option></select></label>
+      <option value="max">Studio max</option>
+      <option value="normalize">Normalize only (loudness, sound unchanged)</option></select></label>
+    <p class="hint" id="pVoiceNormHint" hidden><b>Normalize only</b> changes nothing in your sound — no EQ, noise reduction, de-esser or compression. The whole take is measured, then one gain brings it to the target loudness; only if that would push a peak over the true-peak ceiling (never above -1.5 dBTP) does a transparent true-peak limiter catch those few peaks. Background music follows the new voice level.</p>
+    <div class="vnorm" id="pVoiceNorm" data-feature="voice.normalize_preview" hidden></div>
     <label>Target loudness <select id="pVoiceLufs">
       <option value="-16">-16 LUFS — podcast (Apple, most apps; recommended)</option>
       <option value="-14">-14 LUFS — YouTube / Spotify reference (louder)</option>
@@ -469,9 +472,10 @@
       <p class="hint" id="exVideoHint">1920×1080 · 30 fps · H.264 + AAC 192 kbps — fixed by Finish (NVENC when this computer has it).</p>
     </fieldset>
     <fieldset class="ex-sec" id="exSecVoice"><legend><label class="check"><input type="checkbox" id="exVoice" title="AI clean-up + podcast EQ/dynamics + loudness before the video is finished (raw takes stay untouched)"> Podcast voice</label></legend>
-      <label>Preset <select id="exVoicePreset"><option value="podcast">Podcast (smart, recommended)</option><option value="light">Light clean (most natural)</option><option value="max">Studio max</option></select></label>
+      <label>Preset <select id="exVoicePreset"><option value="podcast">Podcast (smart, recommended)</option><option value="light">Light clean (most natural)</option><option value="max">Studio max</option><option value="normalize">Normalize only (loudness, sound unchanged)</option></select></label>
       <label>Loudness <select id="exVoiceLufs"><option value="-16">-16 LUFS — podcast (recommended)</option><option value="-14">-14 LUFS — YouTube / Spotify</option><option value="-19">-19 LUFS — mono speech</option><option value="-23">-23 LUFS — broadcast</option></select></label>
       <p class="ex-row"><button type="button" class="btn" id="exVoicePreview" title="15 seconds of the take before and after, with players and spectrograms">A/B preview (15 s)</button> <button type="button" class="btn" id="exVoiceMore" title="Preferences → Voice: every stage of the chain">Every stage…</button></p>
+      <div class="vnorm" id="exVoiceNorm" hidden></div>
     </fieldset>
     <fieldset class="ex-sec ex-wide" id="exSecExtVoice" data-feature="export.external_voice"><legend>External voice enhance (Adobe Podcast …)</legend>
       <p class="ex-row"><b>1</b> <button type="button" class="btn" id="exVoiceExtract" title="The take's voice as a 48 kHz audio file next to the take, then the folder opens">Export voice for external enhance</button>

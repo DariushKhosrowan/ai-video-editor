@@ -1273,7 +1273,7 @@
     logoInputs();
     $("pVoice").checked = !!p.voice; $("pVoicePreset").value = p.voicePreset || "podcast";
     $("pVoiceLufs").value = String(p.voiceLufs || -16); if (!$("pVoiceLufs").value) $("pVoiceLufs").value = "-16";
-    voiceFill(p); voiceStatus();
+    voiceFill(p); voiceStatus(); voiceModeShow();
     musicFill(p);
     $("folderHint").textContent = "Takes are saved in: " + (meta.recordings || "recordings/") + " — a relative folder is inside the project.";
     fillDevices();
@@ -1343,7 +1343,7 @@
       if (a) r.disabled = a.checked;
       $("vcVal_" + c[0]).textContent = a && a.checked ? "auto" : c[2] === "offset" ? (v === 0 ? "auto" : (v > 0 ? "+" : "") + v + c[7]) : v + c[7];
     });
-    $("pVoiceTpVal").textContent = (+$("pVoiceTp").value).toFixed(1) + " dBTP";
+    $("pVoiceTpVal").textContent = (+$("pVoiceTp").value).toFixed(1) + " dBTP" + ($("pVoicePreset").value === "normalize" && +$("pVoiceTp").value > -1.5 ? " (Normalize only: -1.5)" : "");
   }
   $("pVoiceTp").addEventListener("input", voiceInputs);
   function voiceFill(p) {
@@ -1359,7 +1359,7 @@
   }
   // "Reset to best": Auto on every stage, Podcast preset, -16 LUFS, -1 dBTP (the on/off switch for Finish is kept)
   const voiceBest = () => Object.fromEntries(Object.entries(DEFAULTS).filter(([k]) => /^voice./.test(k)));
-  $("pVoiceBest").onclick = () => { const b = voiceBest(); $("pVoicePreset").value = b.voicePreset; $("pVoiceLufs").value = String(b.voiceLufs); voiceFill(b); setStatus("Podcast voice: every stage back to Auto (best). Save to keep it"); };
+  $("pVoiceBest").onclick = () => { const b = voiceBest(); $("pVoicePreset").value = b.voicePreset; $("pVoiceLufs").value = String(b.voiceLufs); voiceFill(b); voiceModeShow(); setStatus("Podcast voice: every stage back to Auto (best). Save to keep it"); };
   let voiceInfo = null;
   async function voiceStatus() {
     const el = $("pVoiceStatus");
@@ -1384,6 +1384,110 @@
   };
   // the preview/run buttons use the settings on screen: save them first so the server-side job reads them
   $("pVoicePreview").onclick = () => { Object.assign(prefs, voiceSettings()); save(); $("dlgPrefs").close(); voiceLast("voice_preview"); };
+  // ---- Normalize only: instant A/B of an excerpt of the take (Preferences → Voice, Export → Podcast voice).
+  // The server measures the whole take once, then renders only the excerpt: Original (untouched) and Normalized (the
+  // whole take's gain + limiter, exactly what the export does). Both play on one playhead; the toggle only switches
+  // which one you hear, so A/B is instant and at the same spot.
+  const vnT = (s) => Math.floor((+s || 0) / 60) + ":" + String(Math.floor((+s || 0) % 60)).padStart(2, "0");
+  const vnDb = (x, d = 1) => (Number.isFinite(+x) ? (+x > 0 ? "+" : "") + (+x).toFixed(d) : "—");
+  function normPanel(root, opts) {
+    root.innerHTML = `<div class="vn-row"><b>Hear it first</b> <label>from <input type="number" class="vn-start" min="0" step="1" placeholder="auto" title="Start of the excerpt in seconds — empty = the part of the take with the most speech"> s</label>
+      <button type="button" class="btn primary vn-run" title="Renders 25 seconds of the take with Normalize only — usually in a second or two">▶ Preview normalized (25 s)</button> <span class="hint vn-busy" aria-live="polite"></span></div>
+      <div class="vn-res" hidden>
+        <div class="vn-row"><span class="vn-ab" role="group" aria-label="Which version you hear"><button type="button" class="btn vn-orig" aria-pressed="false" title="Your take exactly as recorded">Original</button><button type="button" class="btn vn-norm" aria-pressed="true" title="Normalize only: the same sound, at the target loudness">Normalized</button></span>
+          <button type="button" class="btn vn-play">▶ Play</button><input type="range" class="vn-pos" min="0" max="25" step="0.05" value="0" aria-label="Position in the excerpt"><span class="vn-time">0:00</span></div>
+        <label class="check"><input type="checkbox" class="vn-match"> Level-matched: play both at the same loudness, to hear that only the volume changed</label>
+        <p class="hint vn-meter"></p></div>
+      <audio class="vn-a-orig" preload="auto" hidden></audio><audio class="vn-a-norm" preload="auto" hidden></audio>`;
+    const q = (c) => root.querySelector(c);
+    const A = { orig: q(".vn-a-orig"), norm: q(".vn-a-norm") };
+    let which = "norm", res = null, raf = 0;
+    const busy = (t, bad) => { q(".vn-busy").textContent = t || ""; q(".vn-busy").style.color = bad ? "#ff8a80" : ""; if (bad) setStatus(t, true); };
+    function setWhich(w) {
+      which = w;
+      q(".vn-orig").setAttribute("aria-pressed", String(w === "orig")); q(".vn-norm").setAttribute("aria-pressed", String(w === "norm"));
+      A.orig.muted = w !== "orig"; A.norm.muted = w !== "norm";
+    }
+    function levels() { // level-matched: the louder one is turned down by the gain (an <audio> can only attenuate)
+      const g = res ? +res.plan.gain_db || 0 : 0, m = q(".vn-match").checked;
+      A.orig.volume = m && g < 0 ? Math.pow(10, g / 20) : 1;
+      A.norm.volume = m && g > 0 ? Math.pow(10, -g / 20) : 1;
+    }
+    function stop() { A.orig.pause(); A.norm.pause(); q(".vn-play").textContent = "▶ Play"; cancelAnimationFrame(raf); }
+    function tick() { // the Normalized player is the clock; the Original follows it
+      const t = A.norm.currentTime;
+      if (Math.abs(A.orig.currentTime - t) > 0.08) A.orig.currentTime = t;
+      q(".vn-pos").value = t; q(".vn-time").textContent = vnT(t) + " / " + vnT(res ? res.seconds : 0);
+      if (!A.norm.paused) raf = requestAnimationFrame(tick);
+    }
+    async function play() {
+      if (!res) return;
+      if (!A.norm.paused) { stop(); return; }
+      A.orig.currentTime = A.norm.currentTime; setWhich(which); levels();
+      try { await Promise.all([A.orig.play(), A.norm.play()]); } catch (e) { busy("Playback: " + e.message, true); return; }
+      q(".vn-play").textContent = "❚❚ Pause"; tick();
+    }
+    A.norm.addEventListener("ended", () => { stop(); A.norm.currentTime = 0; A.orig.currentTime = 0; tick(); });
+    q(".vn-orig").onclick = () => setWhich("orig");
+    q(".vn-norm").onclick = () => setWhich("norm");
+    q(".vn-play").onclick = play;
+    q(".vn-match").onchange = levels;
+    q(".vn-pos").oninput = () => { const t = +q(".vn-pos").value; A.norm.currentTime = t; A.orig.currentTime = t; q(".vn-time").textContent = vnT(t) + " / " + vnT(res ? res.seconds : 0); };
+    function meter(r) {
+      const b = r.before, a = r.after, p = r.plan, tk = r.take || {};
+      const ok = a.true_peak <= p.true_peak + 0.05;
+      return `This excerpt (${vnT(r.start)}–${vnT(r.start + r.seconds)}): <b>Original</b> ${b.lufs.toFixed(1)} LUFS · true peak ${b.true_peak.toFixed(1)} dBTP → <b class="ok">Normalized</b> ${a.lufs.toFixed(1)} LUFS · true peak <b class="${ok ? "ok" : "warn"}">${a.true_peak.toFixed(1)} dBTP</b><br>`
+        + (p.silent ? "The take is silent — nothing to normalize. " : `Whole take: ${(+tk.lufs).toFixed(1)} LUFS · true peak ${(+tk.true_peak).toFixed(1)} dBTP → gain <b>${vnDb(p.gain_db)} dB</b> → ${p.target_lufs} LUFS, true peak ≤ ${p.true_peak} dBTP `
+        + (p.limiter ? `(a true-peak limiter catches only the loudest peaks, up to ${p.limited_db.toFixed(1)} dB). ` : "(gain only, no limiter needed). "))
+        + `The export sets the whole take to the target; one excerpt can read a little louder or quieter. ${r.cached ? "From the cache." : "Rendered in " + (r.ms / 1000).toFixed(1) + " s."}`;
+    }
+    async function run() {
+      const name = await opts.recording();
+      if (!name) { busy("No take yet — record one first", true); return; }
+      const s = opts.settings(), st = q(".vn-start").value.trim();
+      stop(); busy("Rendering 25 s of " + name + " …"); q(".vn-run").disabled = true;
+      try {
+        const r = await (await fetch("/live/voice/normalize-preview", { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ recording: name, start: st === "" ? "auto" : +st, seconds: 25, lufs: s.lufs, truePeak: s.truePeak }) })).json();
+        if (!r.ok) throw new Error(r.error);
+        res = r;
+        A.orig.src = r.original; A.norm.src = r.normalized;
+        q(".vn-pos").max = r.seconds; q(".vn-pos").value = 0; q(".vn-time").textContent = "0:00 / " + vnT(r.seconds);
+        if (st === "") q(".vn-start").placeholder = "auto (" + Math.round(r.start) + ")";
+        q(".vn-meter").innerHTML = meter(r); q(".vn-res").hidden = false;
+        setWhich("norm"); levels(); busy("");
+      } catch (e) { busy("Normalize preview: " + e.message, true); }
+      finally { q(".vn-run").disabled = false; }
+    }
+    q(".vn-run").onclick = run;
+    let warmed = "";
+    async function warm() { // measure the whole take in the background while the user reads the panel
+      const name = await opts.recording();
+      if (!name || name === warmed || !/\.(webm|mp4|mov|mkv)$/i.test(name)) return;
+      warmed = name;
+      fetch("/live/voice/normalize-preview", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ recording: name, seconds: 25, warm: true }) }).catch(() => { warmed = ""; });
+    }
+    root._vn = { stop, run, warm, stale() { if (res) { stop(); busy("Settings changed — press Preview again"); } } };
+    return root._vn;
+  }
+  const lastTakeName = async () => {
+    let name = window.studio.lastTake && window.studio.lastTake.name;
+    if (!name || !/\.(webm|mp4|mov|mkv)$/.test(name)) { try { const j = await (await fetch("/live/recordings")).json(); const r = j.recordings.find((x) => /\.(webm|mp4|mov|mkv)$/.test(x.name)); name = r && r.name; } catch (_) { name = ""; } }
+    return name || "";
+  };
+  const pNorm = normPanel($("pVoiceNorm"), { recording: lastTakeName,
+    settings: () => ({ lufs: parseFloat($("pVoiceLufs").value) || -16, truePeak: parseFloat($("pVoiceTp").value) || -1 }) });
+  function voiceModeShow() { // Normalize only has no stages: they are hidden, the explanation + the instant A/B shown
+    const norm = $("pVoicePreset").value === "normalize";
+    $("pVoiceNormHint").hidden = !norm; $("pVoiceNorm").hidden = !norm;
+    document.querySelector("#dlgPrefs fieldset.voice-ctl").hidden = norm;
+    if (!norm) pNorm.stop(); else pNorm.warm();
+    voiceInputs();
+  }
+  $("pVoicePreset").addEventListener("change", voiceModeShow);
+  ["pVoiceLufs", "pVoiceTp"].forEach((id) => $(id).addEventListener("change", () => pNorm.stale()));
+  $("dlgPrefs").addEventListener("close", () => pNorm.stop());
   // ---- Background music (Preferences → Music)
   let musicTracks = [], musicDraft = [];
   // named presets (music.py PRESETS): picked like a track, expanded by the mixer
@@ -1744,6 +1848,7 @@
     $("exLogoSizeVal").textContent = p.logoSize + "%";
     $("exLogoName").textContent = p.logoFile ? p.logoFile + " (project folder)" : "Built-in logo";
     const ls = logoSrc(p.logoFile, p.logoBust); if ($("exLogoImg").getAttribute("src") !== ls) $("exLogoImg").setAttribute("src", ls);
+    $("exVoiceNorm").hidden = $("exVoicePreset").value !== "normalize"; if ($("exVoiceNorm")._vn) { if ($("exVoiceNorm").hidden) $("exVoiceNorm")._vn.stop(); else if ($("dlgExport").open) $("exVoiceNorm")._vn.warm(); }
     $("exSecVoice").classList.toggle("off", !p.voice); $("exSecVoice").classList.toggle("replaced", exUseVoiceFile()); $("exSecMusic").classList.toggle("off", !p.music); $("exSecLogo").classList.toggle("off", !p.logo);
     $("exFolder").value = meta.recordings || "recordings/";
     const rname = exRecording(), crisp = $("exVidCrisp").checked && !$("exVidCrisp").disabled;
@@ -1830,6 +1935,7 @@
     if (!ex.job) { $("exProgress").hidden = true; }
     exFill(); exAvailability(); exShow();
     $("dlgExport").showModal();
+    if (!$("exVoiceNorm").hidden) $("exVoiceNorm")._vn.warm(); // Normalize only: measure the take while the dialog is read
     remember({ dialog: "export" });
     $("exGo").focus();
   }
@@ -1844,7 +1950,11 @@
   $("exQuality").onchange = () => exSet({ exportQuality: $("exQuality").value }, true);
   $("exVoice").onchange = () => exSet({ voice: $("exVoice").checked });
   $("exVoicePreset").onchange = () => exSet({ voicePreset: $("exVoicePreset").value });
-  $("exVoiceLufs").onchange = () => exSet({ voiceLufs: parseFloat($("exVoiceLufs").value) || -16 });
+  $("exVoiceLufs").onchange = () => { exSet({ voiceLufs: parseFloat($("exVoiceLufs").value) || -16 }); exNorm.stale(); };
+  // Normalize only: instant A/B of the take chosen above (Original / Normalized at the same spot, before/after LUFS + true peak)
+  const exNorm = normPanel($("exVoiceNorm"), { recording: async () => { const r = exRecording(); return exIsTake(r) ? r : exLastTake(); },
+    settings: () => ({ lufs: parseFloat($("exVoiceLufs").value) || -16, truePeak: +prefs.voiceTruePeak || -1 }) });
+  $("dlgExport").addEventListener("close", () => exNorm.stop());
   $("exVoicePreview").onclick = async () => {
     const r = exRecording(), name = exIsTake(r) ? r : exLastTake();
     if (!name) { setStatus("No take to preview — record one first", true); return; }

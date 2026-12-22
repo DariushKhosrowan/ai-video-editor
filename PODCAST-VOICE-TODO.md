@@ -1,5 +1,22 @@
 # Podcast voice — status and remaining tasks (handoff)
 
+## Normalize only + instant A/B (branch `feat/voice-normalize-only`) — 2026-12-22
+Loudness normalisation that does NOT change the sound: `voice_enhance.normalize_only` (preset/mode `normalize`).
+Two passes: `ebur128` (integrated LUFS + 4× true peak) on the whole take → ONE `volume` gain to the target (default
+-16 LUFS); only when `true peak + gain` would pass the ceiling (`min(user ceiling, -1.5 dBTP)`) a 4×-oversampled
+`alimiter` (no make-up, `latency=1`) catches the peaks; ≤ 2 gain-only trims put the loudness back within 0.1 LU.
+Channels and sample rate are kept; video stream copied. Everywhere a voice preset is chosen: Preferences → Voice,
+Export → Podcast voice, `finish --voice normalize`, `enhance-voice --preset normalize [--analyze|--preview]`.
+Music under the voice: `finish` passes `voice_lufs` to the mix when the voice target is not -16, so the bed level and
+the ducking threshold move with the voice (unchanged graph at -16).
+Instant A/B: `POST /live/voice/normalize-preview` {recording, start|"auto", seconds, lufs, truePeak, warm} → the
+take is scanned once (loudness + the 25 s with most speech, cached in `<recordings>/.voice-preview/scan-*.json`), then
+only the excerpt is cut and gained (~0.6 s; 20-min take: first scan ~7 s, done in the background when the panel opens).
+UI: *Hear it first* panel (Original / Normalized on one playhead, level-matched option, before/after LUFS + true peak).
+Tests: `tests/test_voice_normalize.py` (15).
+**Open:** heavy-crest takes (e.g. -38.5 LUFS / -19.4 dBTP → +22.5 dB) need ~4-5 dB of true-peak limiting on the
+loudest peaks at -16 LUFS — judge by ear with the A/B; a lower target (-19) avoids it.
+
 ## v3 (branch `voice/podcast-v3`, merged to master) — 2026-12-10
 See `docs/PODCAST-VOICE-V3-HANDOFF.md`. New De-plosive / Hum / Clicks & crackle / Level riding / Tube warmth controls,
 split-band de-ess, loudness lock (exact LUFS), harder synthetic lav benchmark (`bench/voice-v3/`).
