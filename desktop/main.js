@@ -201,8 +201,23 @@ function splashHtml(msg) {
 async function openProject(dir, opts) {
   if (!dir) return;
   if (recorder && recorder.job) { dialog.showErrorBox("Recording", "Stop the recording before switching projects."); return; }
-  // opening a project (or Restart Studio server) restarts the server: a running export / upload would die with it
-  if (!(opts && opts.guarded) && servers && servers.studio.alive()) return guarded("server", () => openProject(dir, { guarded: true }));
+  // another project while the server runs: switched in place (POST /live/open-dir) — every running or queued export /
+  // upload of any project goes on. Only Restart Studio server (or a server that is not running) starts a new one.
+  if (!(opts && opts.restart) && servers && servers.studio.alive() && mainWin) {
+    try {
+      const r = await fetch(`${servers.studioUrl}/live/open-dir`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path: dir }) });
+      const j = await r.json();
+      if (j && j.ok) {
+        config.project = dir; addRecent(dir, j.meta && j.meta.title); writeConfig(config); buildMenu();
+        await mainWin.loadURL(`${servers.studioUrl}/studio`);
+        await recorder.warmStage(servers.studioUrl, dir).catch((e) => log(`warm stage: ${e.message}`));
+        return;
+      }
+      log(`open in place: ${j && j.error} — restarting the Studio server`);
+    } catch (e) { log(`open in place: ${e.message} — restarting the Studio server`); }
+  }
+  // a server restart ends its running exports / uploads: ask first
+  if (!(opts && opts.guarded) && servers && servers.studio.alive()) return guarded("server", () => openProject(dir, Object.assign({}, opts, { guarded: true })));
   config.project = dir; addRecent(dir); writeConfig(config); buildMenu();
   if (mainWin) mainWin.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(splashHtml("Opening " + path.basename(dir) + "…"))}`);
   try {
@@ -316,7 +331,7 @@ function buildMenu() {
       { label: "Slide editor", accelerator: "CmdOrCtrl+E", click: openEditor },
       { label: "Open recordings folder", click: () => { if (config.project) shell.openPath(path.join(config.project, "recordings")); } },
       { type: "separator" },
-      { label: "Restart Studio server", click: () => openProject(config.project) },  // asks first while a job runs
+      { label: "Restart Studio server", click: () => openProject(config.project, { restart: true }) },  // asks first while a job runs
       { label: "Diagnostics", click: showDiagnostics },
       Object.assign(updater.menuItem(() => mainWin), { enabled: !IS_PACKAGED }),
       { type: "separator" },

@@ -351,6 +351,128 @@ def error_text(e: BaseException, tb: bool = False) -> str:
     return out
 
 
+# Heavy commands share the "export" lane (one at a time by default: recording stays smooth), YouTube uploads the
+# "upload" lane (one at a time by default: one channel, one quota); everything else runs at once.
+EXPORT_LANE_CMDS = {"finish", "render", "build", "golden", "reel", "stills", "shorts", "enhance-voice", "music"}
+LANE_LABEL = {"export": "export", "upload": "YouTube upload"}
+
+
+def lane_of(args: List[str]) -> str:
+    cmd = (args or [""])[0]
+    return "upload" if cmd == "publish" else "export" if cmd in EXPORT_LANE_CMDS else ""
+
+
+class Lanes:
+    """The export / upload queues: a job's step waits here for its lane. Order = the queue order (move to reorder);
+    ``start now`` lets one job past the limit; ``parallel`` turns a lane's limit off. Thread-safe; never one global lock
+    for every job — each lane has its own slots, and a job holds a slot only while its command runs."""
+
+    def __init__(self) -> None:
+        self.cv = threading.Condition()
+        self.limit = {"export": 1, "upload": 1}
+        self.parallel = {"export": False, "upload": False}
+        self.queue: Dict[str, List[str]] = {"export": [], "upload": []}
+        self.active: Dict[str, List[str]] = {"export": [], "upload": []}
+        self.now: set = set()
+
+    def _may(self, lane: str, jid: str) -> bool:
+        if jid in self.now or self.parallel[lane]:
+            return True
+        free = self.limit[lane] - len([j for j in self.active[lane] if j not in self.now])
+        waiting = [j for j in self.queue[lane] if j not in self.now]
+        return free > 0 and jid in waiting[:free]
+
+    def acquire(self, lane: str, jid: str, cancelled: Any = lambda: False, timeout: Optional[float] = None) -> bool:
+        """Block until ``jid`` may run in ``lane``; False when ``cancelled()`` turned true (Stop / Cancel) first."""
+        end = None if timeout is None else time.time() + timeout
+        with self.cv:
+            for other, q in self.queue.items():  # a place kept in another queue (its first step was skipped: kept)
+                if other != lane and jid in q:
+                    q.remove(jid)
+            if jid not in self.queue[lane]:
+                self.queue[lane].append(jid)
+            try:
+                while True:
+                    if cancelled() or (end is not None and time.time() > end):
+                        return False
+                    if self._may(lane, jid):
+                        self.active[lane].append(jid)
+                        return True
+                    self.cv.wait(0.25)
+            finally:
+                if jid in self.queue[lane]:
+                    self.queue[lane].remove(jid)
+                self.cv.notify_all()
+
+    def enqueue(self, lane: str, jid: str) -> None:
+        """Take a place in the queue now (when the job is started), so the queue order is the order jobs were started."""
+        with self.cv:
+            if lane in self.queue and jid not in self.queue[lane] and jid not in self.active[lane]:
+                self.queue[lane].append(jid)
+
+    def forget(self, jid: str) -> None:
+        """The job ended: out of every queue and slot."""
+        with self.cv:
+            for lane in self.queue:
+                if jid in self.queue[lane]:
+                    self.queue[lane].remove(jid)
+                if jid in self.active[lane]:
+                    self.active[lane].remove(jid)
+            self.now.discard(jid)
+            self.cv.notify_all()
+
+    def release(self, lane: str, jid: str) -> None:
+        with self.cv:
+            if jid in self.active[lane]:
+                self.active[lane].remove(jid)
+            self.now.discard(jid)
+            self.cv.notify_all()
+
+    def position(self, lane: str, jid: str) -> int:
+        """1 = next; 0 = not waiting."""
+        with self.cv:
+            q = self.queue.get(lane) or []
+            return q.index(jid) + 1 if jid in q else 0
+
+    def where(self, jid: str) -> tuple:
+        """(lane, place) of a waiting job, ("", 0) when it waits nowhere."""
+        with self.cv:
+            for lane, q in self.queue.items():
+                if jid in q:
+                    return lane, q.index(jid) + 1
+        return "", 0
+
+    def move(self, jid: str, to: int) -> bool:
+        """Put a waiting job at place ``to`` (1 = next) of its queue."""
+        with self.cv:
+            for q in self.queue.values():
+                if jid in q:
+                    q.remove(jid)
+                    q.insert(max(0, min(len(q), int(to) - 1)), jid)
+                    self.cv.notify_all()
+                    return True
+        return False
+
+    def start_now(self, jid: str) -> None:
+        with self.cv:
+            self.now.add(jid)
+            self.cv.notify_all()
+
+    def configure(self, lane: str, parallel: Optional[bool] = None, limit: Optional[int] = None) -> None:
+        if lane not in self.limit:
+            raise ValueError(f"unknown queue {lane!r} (export | upload)")
+        with self.cv:
+            if parallel is not None:
+                self.parallel[lane] = bool(parallel)
+            if limit is not None:
+                self.limit[lane] = max(1, min(8, int(limit)))
+            self.cv.notify_all()
+
+    def settings(self) -> Dict[str, Any]:
+        return {lane: {"parallel": self.parallel[lane], "limit": self.limit[lane], "waiting": list(self.queue[lane]),
+                       "active": list(self.active[lane])} for lane in self.limit}
+
+
 class Jobs:
     """Background `python -m khordegir …` runs started from the studio menus (lint, stills/PDF, finish …)."""
 
@@ -362,6 +484,7 @@ class Jobs:
         # Studio page stay smooth; an unprivileged process can not raise it back, so a job keeps it until it ends
         self.low_priority = False
         self._procs: Dict[str, Any] = {}  # job id -> the Popen of the command it runs now (Stop, renice)
+        self.lanes = Lanes()  # the export / upload queues (several projects' jobs at once, each with its own id)
 
     def attach(self, jid: str, title: str, restart: Any) -> Any:
         """A steps.Job that runs inside the Studio process (setup): returns its ``progress`` callback, which keeps the
@@ -430,6 +553,11 @@ class Jobs:
         old = self.jobs.get(jid)
         if old and old.get("status") == "running":
             return jid  # the job lock: the same job never runs twice
+        out = str(((extra or {}).get("export") or {}).get("out") or "")
+        for other in list(self.jobs.values()):  # one writer per output file (another project / settings, same MP4)
+            if other.get("status") == "running" and other["id"] != jid and out and str((other.get("export") or {}).get("out") or "") == out:
+                raise ValueError(f"{Path(out).name} is being written by another running job ({other.get('title')}) — wait for it, "
+                                 "stop it, or choose another file name")
         job: Dict[str, Any] = {"id": jid, "args": [s["args"] for s in steps], "status": "running", "output": "", "code": None,
                                "started": time.time(), "step": 0, "steps": len(steps), "label": "", "results": [],
                                "chain": [{"label": s["label"], "status": "pending"} for s in steps], "inner": None,
@@ -455,7 +583,8 @@ class Jobs:
             self._procs[jid] = p  # not in the job dict: that one is sent as JSON
             if job.get("stopping"):  # Stop came while it was starting
                 _terminate(p)
-            if self.low_priority:
+            # while a take records, and always for a YouTube upload (network-bound: it never needs the CPU first)
+            if self.low_priority or lane_of(args) == "upload":
                 _renice(p.pid, LOW_NICE)
                 job["nice"] = LOW_NICE
             inner_failed.pop(i, None)
@@ -488,8 +617,27 @@ class Jobs:
                 if job.get("stopping"):  # stopped: the steps after it wait for Resume too
                     raise StepFailedHint(f"{st['label']}: not started — the job was stopped", STOPPED_HINT)
                 job["step"], job["label"] = i, st["label"]
-                job["chain"][i - 1]["status"] = "running"
                 job["inner"], job["progress"] = None, None
+                lane = lane_of(st["args"])
+                if lane:  # wait for its turn in the export / upload queue (Start now skips it)
+                    job["chain"][i - 1]["status"] = "queued"
+                    job["waiting"] = {"lane": lane, "since": time.time()}
+                    try:
+                        ok = self.lanes.acquire(lane, jid, lambda: bool(job.get("stopping")))
+                    finally:
+                        job.pop("waiting", None)
+                    if not ok:
+                        job["chain"][i - 1]["status"] = "pending"
+                        add_out(f"\n■ {'cancelled' if job.get('cancelled') else 'stopped'} while queued: {st['label']} — press Resume to queue it again\n")
+                        raise StepFailedHint(f"{st['label']}: stopped while queued", STOPPED_HINT)
+                job["chain"][i - 1]["status"] = "running"
+                try:
+                    return run_step(ctx, i, st)
+                finally:
+                    if lane:
+                        self.lanes.release(lane, jid)
+
+            def run_step(ctx, i, st):
                 args = list(st["args"])
                 if st["args"] and st["args"][0] in RESUMABLE:
                     args += ["--restart"] if mode == "restart" else ["--resume"]
@@ -549,6 +697,7 @@ class Jobs:
                 say_terminal(f"job {jid} ({job['title']}) failed: " + (last[-1].strip() if last else "see its log")
                              + "\n  command: python3 -m khordegir " + " ".join(steps[min(max(job.get('step') or 1, 1), len(steps)) - 1]["args"] if steps else [])
                              + "\n  log (last lines):\n" + "\n".join("    " + x for x in job["output"].rstrip().splitlines()[-30:]))
+            self.lanes.forget(jid)
             job["code"] = 1 if failed else 0
             if job.get("stopping"):
                 job["stopped"] = True
@@ -557,6 +706,9 @@ class Jobs:
             job["status"] = "failed" if failed else "done"
             job["finished"] = time.time()
 
+        first = lane_of(steps[0]["args"]) if steps and not only else ""
+        if first:
+            self.lanes.enqueue(first, jid)  # its queue place is the order it was started in
         threading.Thread(target=run, daemon=True).start()
         return jid
 
@@ -601,9 +753,67 @@ class Jobs:
                 job["nice"] = want
 
     def running(self) -> List[Dict[str, Any]]:
-        """The jobs running now, each with what the quit guard and the export chips show: the step, %, ETA."""
-        return [dict(id=j["id"], title=j.get("title"), status=j["status"], **job_brief(j))
-                for j in list(self.jobs.values()) if j.get("status") == "running"]
+        """The jobs running (or queued) now, each with what the quit guard and the chips show: the step, %, ETA, queue."""
+        return [self.brief(j) for j in list(self.jobs.values()) if j.get("status") == "running"]
+
+    def brief(self, j: Dict[str, Any]) -> Dict[str, Any]:
+        b = dict(id=j["id"], title=j.get("title"), status=j["status"], **job_brief(j))
+        lane, pos = self.lanes.where(j["id"]) if j.get("status") == "running" else ("", 0)
+        w = j.get("waiting") or ({"lane": lane} if pos else None)
+        if w and j.get("status") == "running":
+            pos = pos or self.lanes.position(w["lane"], j["id"])
+            b.update(queued=True, lane=w["lane"], position=pos, eta=None,
+                     step=f"Queued — #{pos} for the {LANE_LABEL[w['lane']]} queue" if pos else f"Waiting for the {LANE_LABEL[w['lane']]} queue")
+        else:
+            b.update(queued=False, lane=lane_of(((j.get("spec") or {}).get("steps") or [{}])[max(0, min(len((j.get("spec") or {}).get("steps") or [1]), int(j.get("step") or 1)) - 1)].get("args") or []) if (j.get("spec") or {}).get("steps") else "", position=0)
+        ex = j.get("export") or {}
+        b.update(project=ex.get("projectName") or j.get("project") or "", projectTitle=ex.get("projectTitle") or "",
+                 out=ex.get("outName") or "", started=j.get("started"), finished=j.get("finished"), stopped=bool(j.get("stopped")),
+                 cancelled=bool(j.get("cancelled")), now=j["id"] in self.lanes.now)
+        return b
+
+    def queue(self) -> Dict[str, Any]:
+        """Every job of this Studio (running and queued first, in queue order; then the ones that ended, newest first) +
+        the queue settings — the Jobs & queue panel."""
+        js = list(self.jobs.values())
+        run = [self.brief(j) for j in js if j.get("status") == "running"]
+        run.sort(key=lambda b: (b["queued"], b.get("lane") or "", b.get("position") or 0, b.get("started") or 0))
+        ended = [self.brief(j) for j in js if j.get("status") != "running" and (j.get("spec") or {}).get("steps") and not j.get("dismissed")]
+        ended.sort(key=lambda b: -(b.get("finished") or b.get("started") or 0))
+        return {"jobs": run + ended[:30], "lanes": self.lanes.settings()}
+
+    def queue_action(self, body: Dict[str, Any]) -> Dict[str, Any]:
+        """The Jobs & queue panel: move · now · pause (= Stop, resumable) · cancel · resume · dismiss · parallel · limit."""
+        a = str(body.get("action") or "")
+        jid = str(body.get("id") or "")
+        if a == "parallel":
+            self.lanes.configure(str(body.get("lane") or ""), parallel=bool(body.get("on")))
+        elif a == "limit":
+            self.lanes.configure(str(body.get("lane") or ""), limit=int(body.get("limit") or 1))
+        elif a == "move":
+            if not self.lanes.move(jid, int(body.get("to") or 1)):
+                raise ValueError("that job is not waiting in a queue")
+        elif a == "now":
+            if jid not in self.jobs:
+                raise KeyError(jid)
+            self.lanes.start_now(jid)
+        elif a in ("pause", "cancel"):
+            j = self.jobs.get(jid)
+            if not j:
+                raise KeyError(jid)
+            if a == "cancel":
+                j["cancelled"] = True
+            self.stop(jid, float(body.get("wait") or 0))
+        elif a == "resume":
+            new = self.resume(jid, "restart" if body.get("mode") == "restart" else "resume")
+            return {"ok": True, "job": new, **self.queue()}
+        elif a == "dismiss":
+            j = self.jobs.get(jid)
+            if j and j.get("status") != "running":
+                j["dismissed"] = True
+        else:
+            raise ValueError(f"unknown queue action {a!r}")
+        return {"ok": True, **self.queue()}
 
     @staticmethod
     def _after_chain(job: Dict[str, Any], chain_job: Any, steps: List[Dict[str, Any]]) -> None:
@@ -718,8 +928,9 @@ def job_brief(job: Dict[str, Any]) -> Dict[str, Any]:
     spec = job.get("spec") or {}
     kind = "export" if job.get("export") else "chain" if spec.get("steps") else "other"
     ex = job.get("export") or {}
-    if ex.get("publish"):
-        kind = "upload" if i == n else "export"
+    steps = spec.get("steps") or []
+    if steps and (steps[min(i, len(steps)) - 1].get("args") or [""])[0] == "publish":
+        kind = "upload"
     return {"kind": kind, "stoppable": bool(spec.get("steps")), "step": step, "stepNo": i, "stepsTotal": n,
             "pct": round(max(0.0, min(100.0, pct)), 1), "eta": eta if isinstance(eta, (int, float)) else None}
 
@@ -1184,6 +1395,11 @@ class LiveApp:
             pass
         self.setup: Any = None  # autosetup.Setup running in the background (serve); None in tests / --no-setup
         self.store = store or PrefsStore()
+        try:  # the queue settings (Jobs & queue → Upload simultaneously / Exports in parallel) are yours, kept in prefs
+            q = self.store.get().get("queue")
+        except Exception:  # noqa: BLE001 — never block the Studio on a settings file
+            q = None
+        self._apply_queue(q)
         self._beat_lock = threading.Lock()
         self._beat_timer: Optional[threading.Timer] = None
         self._load(project_dir)
@@ -1272,6 +1488,36 @@ class LiveApp:
             self._beat_timer = threading.Timer(1.0, flush)
             self._beat_timer.daemon = True
             self._beat_timer.start()
+
+    def _apply_queue(self, q: Any) -> None:
+        if not isinstance(q, dict):
+            return
+        for lane in ("export", "upload"):
+            c = q.get(lane) if isinstance(q.get(lane), dict) else {}
+            try:
+                self.jobs.lanes.configure(lane, parallel=c.get("parallel"), limit=c.get("limit"))
+            except (ValueError, TypeError):
+                pass
+
+    def remember_queue(self) -> None:
+        """Keep the queue settings in the prefs (they apply to every project and the next Studio start)."""
+        st = self.jobs.lanes.settings()
+        prefs = dict(self.prefs())
+        prefs["queue"] = {lane: {"parallel": st[lane]["parallel"], "limit": st[lane]["limit"]} for lane in st}
+        self.save_prefs(prefs)
+
+    def open_dir(self, path: str) -> None:
+        """Open any project folder (the desktop app's File → Open project): the server — and every running or queued
+        export / upload of other projects — keeps running."""
+        target = Path(path).expanduser().resolve()
+        if not ((target / "video.yaml").is_file() or (target / "video.yml").is_file()):
+            raise ValueError(f"{target} is not a project (no video.yaml)")
+        if target != self.pdir:
+            self._switch(target)
+        try:
+            self.store.touch_recent("project", target)
+        except Exception:  # noqa: BLE001 — the recent list is a nicety
+            pass
 
     def open_recent(self, path: str) -> None:
         """Open a project (or the project of a recording) from the recent list — only paths the list holds."""
@@ -2070,14 +2316,16 @@ class LiveApp:
                     return self._json(app.profiles_info())
                 if p == "/live/rec/orphans":  # takes interrupted by a crash / closed tab: Continue take · Keep · Discard
                     return self._json({"takes": app.recorder.orphans()})
+                if p == "/live/queue":  # Jobs & queue: every job (project, step, %, ETA, queue place) + the queue settings
+                    return self._json(app.jobs.queue())
                 if p == "/live/jobs":  # failed / interrupted jobs (also from before a Studio restart) that can be resumed
                     # running: also each one's step, % and ETA (the desktop app's quit guard asks before quitting)
                     return self._json({"jobs": app.jobs.unfinished(), "running": app.jobs.running()})
                 if p.startswith("/live/run/"):
                     jid = p[len("/live/run/"):]
                     job = app.jobs.get(jid)
-                    if job:
-                        return self._json(job)
+                    if job:  # + its queue place, project, step, %, ETA (job windows, chips)
+                        return self._json(dict(job, queue=app.jobs.brief(job)))
                     return self._json({"error": f"job {jid} is not known to this Studio (it was restarted, or the job "
                                                 "was started by another Studio window) — look for it under Resume in the "
                                                 "job panel, or press Export again", "status": "missing", "id": jid}, 404)
@@ -2195,6 +2443,26 @@ class LiveApp:
                     rep = rep if isinstance(rep, dict) else {"text": str(rep)}
                     say_terminal(f"page ({rep.get('where') or 'studio'}):\n" + str(rep.get("text") or "(no details sent)")[:20000])
                     return self._json({"ok": True})
+                if url.path == "/live/queue":  # reorder · start now · pause · cancel · resume · parallel uploads / exports
+                    try:
+                        body = json.loads(self.rfile.read(n) or b"{}")
+                        r = app.jobs.queue_action(body if isinstance(body, dict) else {})
+                        if (body or {}).get("action") in ("parallel", "limit"):
+                            app.remember_queue()
+                        return self._json(r)
+                    except KeyError as e:
+                        return self._fail(url.path, ValueError(f"no such job: {e}"), 404, locals().get("body"))
+                    except (ValueError, TypeError, OSError) as e:
+                        return self._fail(url.path, e, 400, locals().get("body"))
+                if url.path == "/live/open-dir":  # the desktop app: File → Open project without restarting the server
+                    try:
+                        if self.client_address[0] not in ("127.0.0.1", "::1"):
+                            raise ValueError("only from this computer")
+                        body = json.loads(self.rfile.read(n) or b"{}")
+                        app.open_dir(str((body or {}).get("path") or ""))
+                        return self._json({"ok": True, "meta": app.meta})
+                    except (ValueError, TypeError, OSError) as e:
+                        return self._fail(url.path, e, 400, locals().get("body"))
                 if url.path.startswith("/live/run/") and url.path.endswith("/stop"):
                     # Stop the job (the quit guard's "Stop the job and quit"): it stays resumable
                     jid = url.path[len("/live/run/"):-len("/stop")]

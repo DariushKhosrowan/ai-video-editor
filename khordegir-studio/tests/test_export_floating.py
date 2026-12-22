@@ -201,7 +201,7 @@ def test_inproc_jobs_are_not_stoppable():
 
 def test_job_brief_upload_step_and_eta():
     j = {"status": "running", "step": 2, "steps": 2, "label": "Upload + schedule on YouTube",
-         "export": {"publish": {"publish_at": None}}, "spec": {"steps": [1, 2]},
+         "export": {"publish": {"publish_at": None}}, "spec": {"steps": [{"args": ["finish"]}, {"args": ["publish"]}]},
          "inner": {"overall": 50, "eta": 75, "steps": [{"name": "upload", "label": "Upload", "status": "running"}]}}
     b = job_brief(j)
     assert b["kind"] == "upload" and b["pct"] == 75.0 and b["eta"] == 75 and b["step"] == "Upload + schedule on YouTube · Upload"
@@ -443,6 +443,8 @@ def test_chips_follow_jobs_flash_and_tab_close_asks(tmp_path, monkeypatch):
             pg.wait_for_selector(f'#floatDock .fl-chip.job[data-job="{jid}"]', timeout=10000)
             chip = pg.inner_text(f'#floatDock [data-job="{jid}"]')
             assert "Export + upload take-a.mp4" in chip and "Upload" in chip and "ETA 3:10" in chip
+            # the page took the running export over (Export… follows the job it started last)
+            pg.wait_for_function("document.getElementById('exStep').textContent.startsWith('Step 2 of 2')", timeout=10000)
             pg.click(f'#floatDock [data-job="{jid}"] .fl-open')  # → the dialog with the running job
             pg.wait_for_selector("#dlgExport[open]")
             assert pg.is_visible("#exProgress") and "Upload" in pg.inner_text("#exJob")

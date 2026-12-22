@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Khordegir studio</title>
 <script src="/live_ui/live-sync.js?v=20261222f"></script>
-<link rel="stylesheet" href="/live_ui/studio.css?v=20261222f">
+<link rel="stylesheet" href="/live_ui/studio.css?v=20261222g">
 </head>
 <body class="layout-side">
 <!-- ============================== menu bar ============================== -->
@@ -74,6 +74,7 @@
   <div class="menu" data-menu="export"><button class="mtop">Export</button>
     <div class="drop" role="menu">
       <button data-feature="export.dialog" data-act="exportDlg" class="strong">Export… (every option on one page)<kbd>Ctrl+Shift+E</kbd></button>
+      <button data-feature="export.queue" data-act="jobsQueue" title="Every export / upload of every project: step, %, ETA, queue place — reorder, start now, pause, cancel, resume">Jobs &amp; queue…</button>
       <button data-feature="export.recordings" data-act="recordings">Recordings… (finish to MP4)</button>
       <hr><div class="mlabel">Quick export — uses the settings of Export…</div>
       <button data-feature="export.finish_last" data-act="finishLast" data-tool="finish">Finish last take → MP4</button>
@@ -611,10 +612,11 @@
   <div id="tlLoading" class="tl-loading" hidden>Reading the waveform…</div>
 </dialog>
 <script src="/live_ui/error-report.js?v=20261222a"></script>
-<script src="/live_ui/float-window.js?v=20261222f"></script>
-<script src="/live_ui/job-panel.js?v=20261222f"></script>
+<script src="/live_ui/float-window.js?v=20261222g"></script>
+<script src="/live_ui/job-panel.js?v=20261222g"></script>
+<script src="/live_ui/job-windows.js?v=20261222g"></script>
 <script src="/live_ui/update_view.js?v=20261222a"></script>
-<script src="/live_ui/studio.js?v=20261222f"></script>
+<script src="/live_ui/studio.js?v=20261222g"></script>
 <script src="/live_ui/timeline.js?v=20261216a"></script>
 <script src="/live_ui/dictionary.js?v=20261219c"></script>
 <script src="/live_ui/setup-status.js?v=20261219a"></script>

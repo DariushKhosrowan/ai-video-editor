@@ -108,7 +108,10 @@ test("main.js wires the guard into every way out, the tray, taskbar progress and
   assert.match(main, /mainWin\.on\("close", \(e\) => \{[\s\S]*?guarded\("quit"/);
   assert.match(main, /app\.on\("before-quit", \(e\) => \{[\s\S]*?guarded\("quit"/);
   assert.match(main, /ipcMain\.handle\("kd:restart"[\s\S]*?quitGuard\.check\("restart"\)/);
-  assert.match(main, /guarded\("server", \(\) => openProject\(dir, \{ guarded: true \}\)\)/);
+  assert.match(main, /guarded\("server", \(\) => openProject\(dir, Object\.assign\(\{\}, opts, \{ guarded: true \}\)\)\)/);
+  // another project opens in place: the server (and every project's running export / upload) goes on
+  assert.match(main, /\/live\/open-dir`/);
+  assert.match(main, /openProject\(config\.project, \{ restart: true \}\)/);
   assert.match(main, /forceQuit = true; app\.quit\(\)/);  // signals never ask
   assert.match(main, /new Tray\(/);
   assert.match(main, /ipcMain\.handle\("kd:job-progress"[\s\S]*?updater\.showProgress\(mainWin, p\)/);
