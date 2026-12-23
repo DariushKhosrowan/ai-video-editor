@@ -997,6 +997,94 @@ class Jobs:
         ended.sort(key=lambda b: -(b.get("finished") or b.get("started") or 0))
         return {"jobs": run + ended[:30], "lanes": self.lanes.settings()}
 
+    def window_view(self, detail: Optional[set] = None, log_lines: int = 80) -> Dict[str, Any]:
+        """The Jobs window ("Exports & Uploads"): every export / upload job with its steps, %, ETA, speed, bytes, files,
+        retry history and — for the ``detail`` ids (expanded rows) — the last lines of its log; worker jobs no Studio
+        chain follows (e.g. a ``khordegir publish`` queued from a terminal) as rows of their own; a summary."""
+        from . import upload_worker as uw
+        from . import export_worker as ew
+        detail = detail or set()
+        rows: List[Dict[str, Any]] = []
+        followed: set = set()
+        for b in self.queue()["jobs"]:
+            j = self.jobs.get(b["id"]) or {}
+            wk = j.get("worker") or {}
+            det = j.get("detached") or {}
+            q = ew.Q if det.get("kind") == "export" else uw.Q
+            wj = (q.get(wk["id"]) if wk.get("id") else None) or {}
+            st = "queued" if b.get("queued") else j.get("status", "running")
+            if st == "failed" and (j.get("stopped") or b.get("stopped")):
+                st = "cancelled" if j.get("cancelled") else "stopped"
+            pr = j.get("progress") or {}
+            sess = wj.get("session") or {}
+            ex = j.get("export") or {}
+            row = dict(b, state=st, kind="upload" if b.get("kind") == "upload" else "export",
+                       chain=[dict(c) for c in j.get("chain") or []],
+                       inner=[{k: x.get(k) for k in ("name", "label", "status", "seconds", "pct", "note", "error", "hint", "skipped")}
+                              for x in ((j.get("inner") or {}).get("steps") or [])],
+                       speed={"rate": pr.get("rate"), "unit": pr.get("rate_unit") or ""} if pr.get("rate") else None,
+                       done=pr.get("done"), total=pr.get("total"), unit=pr.get("unit") or "",
+                       bytes=({"sent": sess.get("offset"), "size": sess.get("size")} if sess.get("size") else
+                              {"sent": pr.get("done"), "size": pr.get("total")} if pr.get("unit") == "B" else None),
+                       outPath=ex.get("out") or "", folder=ex.get("folder") or "", recording=ex.get("recording") or "",
+                       url=((wj.get("result") or {}).get("url") or "") if wj else "",
+                       history=[{k: h.get(k) for k in ("run", "started", "ended", "code", "outcome", "reason")} for h in (wj.get("history") or [])],
+                       attempts=wj.get("attempts") or 0, error=wk.get("error") or "",
+                       results=list(j.get("results") or []), elapsed=round(((j.get("finished") or time.time()) - (j.get("started") or time.time())), 1))
+            if b["id"] in detail:
+                row["log"] = "\n".join((j.get("output") or "").rstrip().splitlines()[-log_lines:])
+            rows.append(row)
+            if wk.get("id"):
+                followed.add(wk["id"])
+        for q, kind in ((ew.Q, "export"), (uw.Q, "upload")):
+            for wj in q.list_jobs():
+                cid = (wj.get("meta") or {}).get("chain")
+                if wj["id"] in followed or (cid and cid in self.jobs) or (wj.get("state") in ENDED_W and wj.get("acked")):
+                    continue
+                pr = wj.get("progress") or {}
+                sess = wj.get("session") or {}
+                row = {"id": wj["id"], "worker": True, "queueKind": kind, "kind": kind, "title": wj.get("title") or kind,
+                       "state": wj.get("state"), "status": wj.get("state"), "step": (wj.get("meta") or {}).get("label") or " ".join(wj.get("args", [])[:1]),
+                       "pct": pr.get("overall") if pr.get("overall") is not None else pr.get("pct"), "eta": pr.get("eta"),
+                       "stepNo": 1, "stepsTotal": 1, "background": True, "blocksQuit": False,
+                       "project": (wj.get("meta") or {}).get("project") or "", "started": wj.get("started"), "finished": wj.get("finished"),
+                       "chain": [], "inner": [{k: x.get(k) for k in ("name", "label", "status", "seconds", "pct", "note")}
+                                              for x in ((wj.get("snapshot") or {}).get("steps") or [])],
+                       "speed": {"rate": pr.get("rate"), "unit": pr.get("rate_unit") or ""} if pr.get("rate") else None,
+                       "bytes": {"sent": sess.get("offset"), "size": sess.get("size")} if sess.get("size") else None,
+                       "history": wj.get("history") or [], "attempts": wj.get("attempts") or 0, "error": wj.get("error") or "",
+                       "url": (wj.get("result") or {}).get("url") or "", "outPath": "", "folder": ""}
+                if wj["id"] in detail:
+                    row["log"] = "\n".join(q.read_log(wj["id"])[0].rstrip().splitlines()[-log_lines:])
+                rows.append(row)
+        counts = {k: 0 for k in ("running", "queued", "done", "failed")}
+        for r in rows:
+            k = r["state"] if r["state"] in counts else "failed" if r["state"] in ("stopped", "cancelled") else "done"
+            counts[k] += 1
+        etas = [r.get("eta") for r in rows if r["state"] == "running" and isinstance(r.get("eta"), (int, float))]
+        return {"jobs": rows, "counts": counts, "active": counts["running"] + counts["queued"],
+                "eta": round(sum(etas), 1) if etas else None, "now": time.time()}
+
+    def bg_action(self, body: Dict[str, Any]) -> Dict[str, Any]:
+        """cancel · retry · dismiss a background worker job that no Studio chain follows."""
+        from . import upload_worker as uw
+        from . import export_worker as ew
+        q = ew.Q if str(body.get("queue")) == "export" else uw.Q
+        a, wid = str(body.get("action") or ""), str(body.get("id") or "")
+        if not q.get(wid):
+            raise KeyError(wid)
+        if a == "cancel":
+            q.cancel(wid)
+        elif a == "retry":
+            q.retry(wid)
+            q.ensure_worker()
+        elif a == "dismiss":
+            if not q.dismiss(wid):
+                raise ValueError("a queued or running job cannot be dismissed — cancel it first")
+        else:
+            raise ValueError(f"unknown action {a!r} (cancel | retry | dismiss)")
+        return {"ok": True}
+
     def queue_action(self, body: Dict[str, Any]) -> Dict[str, Any]:
         """The Jobs & queue panel: move · now · pause (= Stop, resumable) · cancel · resume · dismiss · parallel · limit."""
         a = str(body.get("action") or "")
@@ -1085,6 +1173,7 @@ class Jobs:
 
 
 STOPPED_CODE = -15  # the code a stopped step reports (like SIGTERM)
+ENDED_W = ("done", "failed", "cancelled")  # a background worker job that ended
 DETACHED_CODE = -1001  # the Studio closed while the background uploader runs the step: it goes on there
 DETACHED_HINT = ("the upload continues in the background uploader — reopening the Studio shows it again; "
                  "`python3 -m khordegir upload-worker status` shows it in a terminal")
@@ -1625,6 +1714,11 @@ class LiveApp:
         if self.jobs.detach_uploads or self.jobs.detach_exports:
             # exports / uploads the background workers ran while no Studio was open: back in the job panel
             threading.Thread(target=self.jobs.reattach_workers, name="khordegir-reattach-workers", daemon=True).start()
+        # When all jobs finish: Do nothing / Sleep / Shut down / Hibernate (power_after.py); ticks only in serve()
+        from .power_after import AfterJobs
+        self.after_jobs = AfterJobs(active=lambda: [r for r in self.jobs.window_view()["jobs"] if r["state"] in ("running", "queued")],
+                                    ended=lambda: [r for r in self.jobs.window_view()["jobs"] if r["state"] not in ("running", "queued")],
+                                    log=say_terminal)
         self.when_idle: Dict[str, Any] = {}  # "Restart / Update when finished": what waits for the running jobs
         self._beat_lock = threading.Lock()
         self._beat_timer: Optional[threading.Timer] = None
@@ -2634,6 +2728,14 @@ class LiveApp:
                     return handle_creator(self, "GET", url)
                 if p in ("/", "/index.html"):
                     return self._send(302, b"", "text/plain", {"Location": "/prompter"})
+                if p == "/jobs":  # Exports & Uploads: a window of its own (desktop app, or the Studio's pop-out)
+                    return self._file(LIVE_DIR / "jobs.html")
+                if p == "/live/jobs-window":
+                    q = parse_qs(url.query)
+                    det = {x for x in ",".join(q.get("detail") or []).split(",") if x}
+                    return self._json(dict(app.jobs.window_view(det), afterJobs=app.after_jobs.info()))
+                if p == "/live/after-jobs":
+                    return self._json(app.after_jobs.info())
                 if p in ("/stage", "/prompter", "/quest", "/studio"):
                     return self._file(LIVE_DIR / f"{p[1:]}.html")
                 if p == "/record":
@@ -2927,6 +3029,25 @@ class LiveApp:
                     except KeyError as e:
                         return self._fail(url.path, ValueError(f"no such upload: {e}"), 404, locals().get("body"))
                     except (ValueError, TypeError, OSError) as e:
+                        return self._fail(url.path, e, 400, locals().get("body"))
+                if url.path == "/live/after-jobs":  # {action, permanent} · {cancel: true} · {ack: true}
+                    try:
+                        body = json.loads(self.rfile.read(n) or b"{}") or {}
+                        if body.get("cancel"):
+                            return self._json(app.after_jobs.cancel())
+                        if body.get("ack"):
+                            app.after_jobs.acknowledge_last()
+                            return self._json(app.after_jobs.info())
+                        return self._json(app.after_jobs.set(str(body.get("action") or "none"), bool(body.get("permanent"))))
+                    except (ValueError, TypeError) as e:
+                        return self._fail(url.path, e, 400, locals().get("body"))
+                if url.path == "/live/bg":  # a background worker job no chain follows: {queue, action, id}
+                    try:
+                        body = json.loads(self.rfile.read(n) or b"{}") or {}
+                        return self._json(app.jobs.bg_action(body))
+                    except KeyError as e:
+                        return self._fail(url.path, ValueError(f"no such job: {e}"), 404, locals().get("body"))
+                    except (ValueError, TypeError) as e:
                         return self._fail(url.path, e, 400, locals().get("body"))
                 if url.path == "/live/queue":  # reorder · start now · pause · cancel · resume · parallel uploads / exports
                     try:
@@ -3295,6 +3416,8 @@ def serve(project_dir: str | Path, host: str = "0.0.0.0", port: int = 8765, open
         print(f"  Opened the Studio window{' on the high-performance GPU (' + Path(exe).name + ')' if exe else ' in your browser'}")
     if auto_setup and os.environ.get("KHORDEGIR_NO_AUTOSETUP") != "1":
         app.start_setup()  # background: venv packages, dictionary, voice, Chromium — the Studio shows a banner
+    print(f"  Exports & Uploads (its own window):    http://127.0.0.1:{port}/jobs")
+    app.after_jobs.start()
     print("  Ctrl+C to stop.")
     serve_guarded(srv, app.jobs)
     return 0
