@@ -87,6 +87,15 @@ Khordegir Studio — Third-Party & Original Component Licenses
     downloaded by `python3 -m khordegir dictionary --install` into ~/.cache/khordegir/dictionary (SHA-256 pinned).
     - Open English WordNet 2024 (`oewn:2024`): CC BY 4.0 (https://en-word.net); `wn` package: MIT.
     - CMU Pronouncing Dictionary (https://github.com/cmusphinx/cmudict @7479086): BSD-2-Clause — IPA (English-only default).
+    - Simple definitions pack `en-simple.sqlite` (release asset `dictionary-data-v2`, built by tools/build_dictionary_v2.py):
+      Simple English Wiktionary and English Wiktionary (Wiktionary contributors), extracted by kaikki.org / wiktextract
+      (https://kaikki.org, https://github.com/tatuylonen/wiktextract): CC BY-SA 4.0. Word frequencies: wordfreq
+      (https://github.com/rspeer/wordfreq) data CC BY-SA 4.0. The pack is shared under CC BY-SA 4.0.
+    - Picture index `en-pictures.sqlite` (same release): Wikidata (P8814 WordNet 3.1 synset ID, P18 image, lexeme P5137)
+      CC0; Collaborative Interlingual Index (https://github.com/globalwordnet/cili) CC BY 4.0. The pictures stay on
+      Wikimedia Commons and load from the network; only public-domain / CC0 / CC BY / CC BY-SA files are indexed, each
+      with its author + licence shown in the Studio. OpenMoji 15.1 icons inside the pack (https://openmoji.org):
+      CC BY-SA 4.0 — "All emojis designed by OpenMoji – the open-source emoji and icon project".
     Optional, only with `--install --with-persian`:
     - English–Persian Dictionary v3.1 (https://github.com/shahabahreini/English-Persian-Dictionary): MIT
       (upstream hossein1376/English-Persian-Kindle-Custom-Dictionary, MIT; original MHM data: terms unknown upstream).

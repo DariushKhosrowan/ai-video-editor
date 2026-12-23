@@ -1,11 +1,17 @@
 /* Khordegir Studio — offline English dictionary on the prompter (data-feature="prompter.dictionary").
-   Tap / click a word in the prompter: a small English-only popup — the word, its base form, IPA, 🔊 (the offline Studio
-   voice /live/tts, else speechSynthesis), then per part of speech: numbered definitions (📌 pins a favourite, remembered
-   per word), 1–2 examples, synonyms and antonyms (tap one to look it up), ★ Save (personal word list). Esc closes.
+   Tap / click a word in the prompter: a small English-only popup — the word, its base form, IPA, a frequency band, 🔊
+   (the offline Studio voice /live/tts, else speechSynthesis), pictures of its senses (Wikimedia Commons thumbnails when
+   online, OpenMoji icons offline; tap to enlarge, with author + licence), the Simple definitions (Simple English
+   Wiktionary, offline) and, as "More detail", WordNet per part of speech: numbered definitions (📌 pins a favourite,
+   remembered per word), 1–2 examples, synonyms and antonyms. Every word of a definition / example / synonym is a link:
+   tap it to look it up (← walks back). 🔍 search box with offline autocomplete (also in ★ My words). ★ Save. Esc closes.
+   Preferences → Prompter: Simple or WordNet first (prefs.dictFirst), pictures (prefs.dictPics), and "Read the word aloud
+   when tapped" (prefs.dictSpeak, also in the View menu; off by default; never while recording).
    Persian is OFF unless Preferences → Prompter → "Show Persian translations" (prefs.dictFa): then the popup also shows
    the Persian meaning, a selected phrase is translated, and View → "Persian translation under the prompter" appears.
    View → My words… lists the saved words (remove, export CSV).
-   Server: GET /live/dict?word= · /live/translate?text=&to=fa · /live/words(.csv) · POST /live/words(/remove|/pin).
+   Server: GET /live/dict?word= · /live/dict/suggest?q= · /live/dict/emoji/<hex>.svg · /live/translate?text=&to=fa ·
+   /live/words(.csv) · POST /live/words(/remove|/pin).
    Never while recording (the popup is outside #stageBox anyway), and never takes the keyboard: its buttons don't keep
    focus, so → / Space / R … keep driving the prompter. Clicks never change slides: the arrow keys do. */
 (function () {
@@ -24,12 +30,28 @@
     const w = text.slice(a, b).replace(/^['\u2019\-]+|['\u2019\-]+$/g, "");
     return /[A-Za-z]/.test(w) ? { word: w, start: a, end: b } : null;
   }
+  // every English word of a text as a tappable link (pure: the node test calls it); punctuation stays plain text
+  const TOKEN = /[A-Za-z][A-Za-z\u2019'\-]*[A-Za-z]|[A-Za-z]/g;
+  function linkify(text) {
+    text = String(text == null ? "" : text);
+    let out = "", last = 0, m;
+    TOKEN.lastIndex = 0;
+    while ((m = TOKEN.exec(text))) {
+      out += esc(text.slice(last, m.index)) + `<span class="dp-t" data-do="look" data-word="${esc(m[0])}">${esc(m[0])}</span>`;
+      last = m.index + m[0].length;
+    }
+    return out + esc(text.slice(last));
+  }
+  const short = (t, n) => { const w = String(t || "").split(/\s+/); return w.length > n ? w.slice(0, n).join(" ") + "…" : w.join(" "); };
   const api = () => (window.studio && window.studio.api) || {};
   const prefs = () => (window.studio && window.studio.prefs ? window.studio.prefs() : {});
   const recording = () => document.body.classList.contains("recording") || !!(api().recording && api().recording());
   const status = (m, bad) => (api().setStatus ? api().setStatus(m, bad) : null);
   const enabled = () => prefs().dictTap !== false && !recording();
   const showFa = () => !!prefs().dictFa; // Persian is opt-in (Preferences → Prompter → Show Persian translations)
+  const simpleFirst = () => prefs().dictFirst !== "wordnet"; // Preferences → Prompter → "Show first": Simple (default) or WordNet
+  const showPics = () => prefs().dictPics !== false;
+  const speakOnTap = () => !!prefs().dictSpeak && !recording(); // Read the word aloud when tapped (off by default)
   const cache = new Map();
   function getJSON(url) {
     if (cache.has(url)) return cache.get(url);
@@ -44,29 +66,38 @@
     return p;
   }
   const lookup = (w) => getJSON("/live/dict?word=" + encodeURIComponent(w));
+  const suggestions = (q) => getJSON("/live/dict/suggest?limit=8&q=" + encodeURIComponent(q));
   const translate = (t) => getJSON("/live/translate?to=fa&text=" + encodeURIComponent(t));
 
   // ---------------------------------------------------------------- popup
   let pop = null, cur = null;
+  const body = () => popup().querySelector(".dp-body");
   function popup() {
     if (pop) return pop;
     pop = document.createElement("div");
     pop.id = "dictPop"; pop.className = "dict-pop"; pop.hidden = true;
     pop.setAttribute("data-feature", "prompter.dictionary"); pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", "Dictionary");
+    pop.innerHTML = `<div class="dp-body"></div><div class="dp-zoom" hidden></div>${searchBox("dp-search-pop")}`;
     document.body.appendChild(pop);
-    // buttons never take focus: the prompter's keys (→ Space R …) keep working while the popup is open
-    pop.addEventListener("mousedown", (ev) => { if (ev.target.closest("button")) ev.preventDefault(); });
+    // buttons / word links never take focus: the prompter's keys (→ Space R …) keep working while the popup is open.
+    // Only the 🔍 box takes the keyboard, while you type in it (Enter looks up and hands the keys back).
+    pop.addEventListener("mousedown", (ev) => { if (ev.target.closest("button, a, [data-do], img")) ev.preventDefault(); });
     pop.addEventListener("click", (ev) => {
       ev.stopPropagation();
-      const b = ev.target.closest("button"); if (!b) return;
-      if (b.dataset.do === "close") close();
-      else if (b.dataset.do === "speak") speak(b.dataset.text || "");
-      else if (b.dataset.do === "save") save(b);
-      else if (b.dataset.do === "look" && cur) showWord(b.dataset.word, cur.rect, "", cur.word);
-      else if (b.dataset.do === "back" && cur && cur.back) showWord(cur.back, cur.rect, cur.backContext || "");
-      else if (b.dataset.do === "pin") pin(b);
-      else if (b.dataset.do === "more") { pop.classList.toggle("more"); b.textContent = pop.classList.contains("more") ? "less" : "more…"; }
+      const b = ev.target.closest("[data-do]"); if (!b) return;
+      const act = b.dataset.do;
+      if (act === "close") close();
+      else if (act === "speak") speak(b.dataset.text || "");
+      else if (act === "save") save(b);
+      else if (act === "look" && b.dataset.word) { hideSugg(pop); tapWord(b.dataset.word); }
+      else if (act === "back" && cur && cur.hist && cur.hist.length) back();
+      else if (act === "pin") pin(b);
+      else if (act === "zoom") zoom(+b.dataset.pic);
+      else if (act === "unzoom") unzoom();
+      else if (act === "more") { pop.classList.toggle("more"); b.textContent = pop.classList.contains("more") ? "less" : "more…"; }
+      else if (act === "detail") { pop.classList.toggle("detail"); }
     });
+    wireSearch(pop, () => (cur && cur.rect) || pop.getBoundingClientRect());
     return pop;
   }
   function place(rect) {
@@ -77,9 +108,21 @@
     let y = rect.bottom + m; if (y + h > vh - m) y = Math.max(m, rect.top - h - m);
     p.style.left = x + "px"; p.style.top = y + "px";
   }
-  function close() { if (pop) { pop.hidden = true; pop.innerHTML = ""; pop.classList.remove("more"); } cur = null; }
+  function close() {
+    if (pop) { pop.hidden = true; body().innerHTML = ""; pop.classList.remove("more", "detail"); unzoom(); hideSugg(pop); const q = pop.querySelector(".dp-q"); if (q) { q.value = ""; q.blur(); } }
+    cur = null;
+  }
+  // a word tapped inside the popup (definition, example, synonym, suggestion): look it up here, ← comes back
+  function tapWord(word) {
+    if (!cur) return;
+    showWord(word, cur.rect, "", { from: cur, tap: true });
+  }
+  function back() {
+    const h = cur.hist.slice(), prev = h.pop();
+    showWord(prev.word, cur.rect, prev.context || "", { hist: h });
+  }
   const head = (word, ipa, extra) => `<div class="dp-head"><b class="dp-word" lang="en">${esc(word)}</b>${ipa ? ` <span class="dp-ipa">${esc(ipa)}</span>` : ""}${extra || ""}
-    <span class="dp-btns">${cur && cur.back ? `<button type="button" data-do="back" title="Back to “${esc(cur.back)}”">←</button>` : ""}<button type="button" data-do="speak" data-text="${esc(word)}" title="Pronounce" data-feature="dictionary.speak">🔊</button><button type="button" data-do="close" title="Close (Esc)">✕</button></span></div>`;
+    <span class="dp-btns">${cur && cur.hist && cur.hist.length ? `<button type="button" data-do="back" title="Back to “${esc(cur.hist[cur.hist.length - 1].word)}”">←</button>` : ""}<button type="button" data-do="speak" data-text="${esc(word)}" title="Pronounce" data-feature="dictionary.speak">🔊</button><button type="button" data-do="close" title="Close (Esc)">✕</button></span></div>`;
   const words = (list, cls) => list.map((w) => `<button type="button" class="dp-w ${cls || ""}" data-do="look" data-word="${esc(w)}" title="Look up “${esc(w)}”">${esc(w)}</button>`).join(" ");
   // groups (per part of speech) from the server; older servers only send flat senses
   function groupsOf(d) {
@@ -89,39 +132,123 @@
     return Object.values(g).map((x) => Object.assign(x, { examples: [...new Set(x.senses.flatMap((s) => s.examples || []))].slice(0, 2),
       synonyms: [...new Set(x.senses.flatMap((s) => s.synonyms || []))], antonyms: [...new Set(x.senses.flatMap((s) => s.antonyms || []))] }));
   }
-  function renderWord(d, word) {
-    const p = popup();
-    if (d && d.installing) { // the Studio is still setting the dictionary up in the background (autosetup.py)
-      p.innerHTML = head(word, "") + `<div class="dp-wait dp-installing">⏳ ${esc(d.hint || "Installing the offline dictionary…")}</div>`;
-      if (window.khordegirSetupPoll) window.khordegirSetupPoll();
-      return;
-    }
-    if (!d || d.ok === false && !(d.senses && d.senses.length)) {
-      p.innerHTML = head(word, "") + `<div class="dp-err">${esc((d && (d.hint || d.error)) || "not found")}</div>`;
-      return;
-    }
-    const fa = showFa() ? (d.fa || []).slice(0, 3).map((x) => `<div class="dp-fa" dir="rtl" lang="fa">${x.pos ? `<i lang="en" dir="ltr">${esc(x.pos)}</i> ` : ""}${esc(x.text)}</div>`).join("") : "";
+
+  // ---------------------------------------------------------------- pictures
+  // The index is offline; images are Wikimedia Commons thumbnails (network). Offline / a failed image: the sense's
+  // OpenMoji icon (served by the Studio, offline) or nothing.
+  const online = () => typeof navigator === "undefined" || navigator.onLine !== false;
+  function picHtml(x, i, cls) {
+    const pic = x.picture || (x.pictures || [])[0], emo = x.emoji;
+    const cap = `${x.pos ? x.pos + " · " : ""}${short(x.definition, 9)}`;
+    const credit = pic ? `${pic.artist || "Unknown author"} · ${pic.licence} · Wikimedia Commons` : emo ? emo.credit : "";
+    const fallback = emo ? ` data-emoji="${esc(emo.url)}"` : "";
+    const src = pic && online() ? pic.thumb : emo ? emo.url : "";
+    if (!src) return "";
+    return `<button type="button" class="${cls}" data-do="zoom" data-pic="${i}" title="${esc(cap)} — ${esc(credit)} (tap to enlarge)" data-feature="dictionary.picture">`
+      + `<img src="${esc(src)}" alt="${esc(cap)}" loading="lazy" decoding="async" referrerpolicy="no-referrer"${fallback}${pic && src === pic.thumb ? "" : ' class="emo"'}>`
+      + (cls === "dp-gthumb" ? `<span class="dp-gcap">${esc(short(x.definition, 4))}</span>` : "") + `</button>`;
+  }
+  function fixImages(root) { // a thumbnail that cannot load (offline, blocked): its icon, else hide it
+    root.querySelectorAll("img").forEach((im) => {
+      im.addEventListener("error", () => {
+        if (im.dataset.emoji && im.src.indexOf(im.dataset.emoji) < 0) { im.src = im.dataset.emoji; im.classList.add("emo"); }
+        else { const b = im.closest("button"); if (b) b.hidden = true; const g = im.closest(".dp-gal"); if (g && !g.querySelector("button:not([hidden])")) g.hidden = true; }
+      }, { once: false });
+    });
+  }
+  function zoom(i) {
+    const x = cur && cur.pics && cur.pics[i]; if (!x) return;
+    const pic = x.picture || (x.pictures || [])[0], emo = x.emoji, z = pop.querySelector(".dp-zoom");
+    const big = pic && online() ? pic.full : emo ? emo.url : "";
+    const credit = pic ? `Picture: ${esc(pic.artist || "Unknown author")} · <a href="${esc(pic.licence_url || pic.page)}" target="_blank" rel="noopener">${esc(pic.licence)}</a> · <a href="${esc(pic.page)}" target="_blank" rel="noopener">Wikimedia Commons</a>`
+      : emo ? `Icon: <a href="https://openmoji.org" target="_blank" rel="noopener">OpenMoji</a> · CC BY-SA 4.0` : "";
+    z.innerHTML = `<div class="dp-zhead"><span class="dp-k">${esc(x.lemma || "")} · ${esc(x.pos || "")}</span><button type="button" data-do="unzoom" title="Back to the entry">✕</button></div>`
+      + `<img src="${esc(big)}" alt="${esc(x.definition || "")}" referrerpolicy="no-referrer"${emo ? ` data-emoji="${esc(emo.url)}"` : ""}>`
+      + `<div class="dp-zcap">${linkify(x.definition || "")}</div><div class="dp-credit" data-feature="dictionary.picture_credit">${credit}</div>`;
+    z.hidden = false; pop.classList.add("zoomed"); fixImages(z);
+  }
+  function unzoom() { if (!pop) return; const z = pop.querySelector(".dp-zoom"); if (z) { z.hidden = true; z.innerHTML = ""; } pop.classList.remove("zoomed"); }
+
+  // ---------------------------------------------------------------- the entry
+  function simpleHtml(d, compact) {
     const pinId = d.pinned && d.pinned.id;
-    let pinned = "";
-    const groups = groupsOf(d).slice(0, 4).map((g, gi) => {
+    return (d.simple || []).slice(0, 4).map((g, gi) => {
       const defs = g.senses.slice(0, 4).map((s, i) => {
         const on = pinId && s.id === pinId;
-        if (on) pinned = `<div class="dp-pinned" data-feature="dictionary.pinned">📌 <i>${esc(s.pos)}</i> ${esc(s.definition)}</div>`;
-        const ex = (s.examples || []).slice(0, 2).map((e) => `<div class="dp-sx">“${esc(e)}”</div>`).join("");
-        return `<li class="${i > 1 ? "dp-x" : ""}${on ? " on" : ""}">${esc(s.definition)} <button type="button" class="dp-pin" data-do="pin" data-g="${gi}" data-i="${i}" title="${on ? "Unpin" : "Pin as my favourite definition"}" data-feature="dictionary.pin">${on ? "📌" : "📍"}</button><div class="dp-x">${ex}</div></li>`;
+        const ex = (s.examples || []).slice(0, 2).map((e, k) => `<div class="dp-sx${i || k ? " dp-x" : ""}">“${linkify(e)}”</div>`).join("");
+        const lab = (s.labels || []).length ? `<i class="dp-lab">${esc(s.labels.join(", "))}</i> ` : "";
+        return `<li class="${i > (compact ? 0 : 1) ? "dp-x" : ""}${on ? " on" : ""}">${lab}${linkify(s.definition)} <button type="button" class="dp-pin" data-do="pin" data-k="simple" data-g="${gi}" data-i="${i}" title="${on ? "Unpin" : "Pin as my favourite definition"}" data-feature="dictionary.pin">${on ? "📌" : "📍"}</button>${ex}</li>`;
       }).join("");
-      const ex = (g.examples || []).slice(0, 2).map((e, i) => `<div class="dp-ex${i ? " dp-x" : ""}">“${esc(e)}”</div>`).join("");
+      const src = g.source === "wikt" ? `<span class="dp-tag" title="${esc(g.source_name || "")}">Wiktionary</span>` : `<span class="dp-tag simple" title="${esc(g.source_name || "")}">Simple</span>`;
+      return `<div class="dp-sgrp" data-feature="dictionary.simple"><div class="dp-pos"><i>${esc(g.pos)}</i>${g.lemma && g.lemma !== d.word ? ` <span class="dp-lemma">${esc(g.word || g.lemma)}</span>` : ""} ${src}</div><ol class="dp-def">${defs}</ol></div>`;
+    }).join("");
+  }
+  function wordnetHtml(d, compact) {
+    const pinId = d.pinned && d.pinned.id, pics = cur ? cur.pics : [];
+    return groupsOf(d).slice(0, 4).map((g, gi) => {
+      const defs = g.senses.slice(0, 4).map((s, i) => {
+        const on = pinId && s.id === pinId;
+        const ex = (s.examples || []).slice(0, 2).map((e) => `<div class="dp-sx">“${linkify(e)}”</div>`).join("");
+        let thumb = "";
+        if (showPics() && ((s.pictures && s.pictures.length) || s.emoji)) {
+          pics.push(Object.assign({ picture: (s.pictures || [])[0] }, s));
+          thumb = picHtml(pics[pics.length - 1], pics.length - 1, "dp-sthumb");
+        }
+        return `<li class="${i > (compact ? 0 : 1) ? "dp-x" : ""}${on ? " on" : ""}">${thumb}${linkify(s.definition)} <button type="button" class="dp-pin" data-do="pin" data-g="${gi}" data-i="${i}" title="${on ? "Unpin" : "Pin as my favourite definition"}" data-feature="dictionary.pin">${on ? "📌" : "📍"}</button><div class="dp-x">${ex}</div></li>`;
+      }).join("");
+      const ex = (g.examples || []).slice(0, 2).map((e, i) => `<div class="dp-ex${i || compact ? " dp-x" : ""}">“${linkify(e)}”</div>`).join("");
       const syn = (g.synonyms || []).slice(0, 24), ant = (g.antonyms || []).slice(0, 16);
       return `<div class="dp-grp"><div class="dp-pos"><i>${esc(g.pos)}</i>${g.lemma && g.lemma !== d.word ? ` <span class="dp-lemma">${esc(g.lemma)}</span>` : ""}</div>`
         + `<ol class="dp-def">${defs}</ol>${ex}`
         + `<div class="dp-syn"><span class="dp-k">Synonyms</span> ${syn.length ? words(syn.slice(0, 6)) + (syn.length > 6 ? ` <span class="dp-x">${words(syn.slice(6))}</span>` : "") : "—"}</div>`
         + `<div class="dp-ant"><span class="dp-k">Antonyms</span> ${ant.length ? words(ant.slice(0, 4), "ant") + (ant.length > 4 ? ` <span class="dp-x">${words(ant.slice(4), "ant")}</span>` : "") : "—"}</div></div>`;
     }).join("");
+  }
+  function pinnedSense(d) {
+    const id = d.pinned && d.pinned.id; if (!id) return null;
+    for (const g of d.simple || []) for (const s of g.senses) if (s.id === id) return s;
+    for (const g of groupsOf(d)) for (const s of g.senses) if (s.id === id) return s;
+    return d.pinned.definition ? d.pinned : null;
+  }
+  function renderWord(d, word) {
+    const p = popup(), b = body();
+    unzoom();
+    if (d && d.installing) { // the Studio is still setting the dictionary up in the background (autosetup.py)
+      b.innerHTML = head(word, "") + `<div class="dp-wait dp-installing">⏳ ${esc(d.hint || "Installing the offline dictionary…")}</div>`;
+      if (window.khordegirSetupPoll) window.khordegirSetupPoll();
+      return;
+    }
+    if (!d || d.ok === false && !(d.senses && d.senses.length) && !(d.simple && d.simple.length)) {
+      b.innerHTML = head(word, "") + `<div class="dp-err">${esc((d && (d.hint || d.error)) || "not found")}</div>`;
+      return;
+    }
+    if (cur) cur.pics = [];
+    const fa = showFa() ? (d.fa || []).slice(0, 3).map((x) => `<div class="dp-fa" dir="rtl" lang="fa">${x.pos ? `<i lang="en" dir="ltr">${esc(x.pos)}</i> ` : ""}${esc(x.text)}</div>`).join("") : "";
+    const ps = pinnedSense(d);
+    const pinned = ps ? `<div class="dp-pinned" data-feature="dictionary.pinned">📌 <i>${esc(ps.pos)}</i> ${linkify(ps.definition)}</div>` : "";
+    const hasSimple = !!(d.simple && d.simple.length), hasWn = groupsOf(d).length > 0;
+    // pictures of the senses (captioned with the sense, so each picture says which meaning it shows)
+    let gallery = "";
+    // (WordNet first: each picture sits beside its own sense instead)
+    if (showPics() && d.pictures && d.pictures.length && cur && (simpleFirst() || !groupsOf(d).length)) {
+      const items = d.pictures.slice(0, 6).map((x) => { cur.pics.push(x); return picHtml(x, cur.pics.length - 1, "dp-gthumb"); }).filter(Boolean);
+      if (items.length) gallery = `<div class="dp-gal" data-feature="dictionary.pictures">${items.join("")}</div>`;
+    }
+    const sFirst = simpleFirst() || !hasWn;
+    const simple = hasSimple ? simpleHtml(d, !sFirst) : "";
+    const wnet = hasWn ? wordnetHtml(d, hasSimple && sFirst) : "";
+    const lvl = d.level && d.level.band ? ` <span class="dp-level" title="How often it is used (wordfreq Zipf ${esc(d.level.zipf)})" data-feature="dictionary.level">${esc(d.level.band)}</span>` : "";
     const base = d.lemma && d.lemma !== d.word ? ` <span class="dp-lemma">← ${esc(d.lemma)}</span>` : "";
-    p.innerHTML = head(d.word || word, d.ipa, base) + fa + pinned + groups
+    let main;
+    if (hasSimple && hasWn) {
+      const second = (label) => `<div class="dp-sec"><span class="dp-k">${label}</span></div>`;
+      main = sFirst ? simple + second("More detail · WordNet") + wnet : wnet + second("Simple definitions") + simple;
+    } else main = simple + wnet;
+    b.innerHTML = head(d.word || word, d.ipa, base + lvl) + fa + pinned + gallery + main
       + `<div class="dp-foot"><button type="button" data-do="save" title="Save to My words" data-feature="dictionary.save"${d.saved ? " disabled" : ""}>${d.saved ? "★ Saved" : "★ Save"}</button>`
-      + `<button type="button" class="dp-more" data-do="more">more…</button></div>`
-      + `<div class="dp-src dp-x">${esc((d.sources || []).filter((x) => showFa() || !/Persian|Argos|Wiktionary \(CC/.test(x)).join(" · "))}</div>`;
+      + `<button type="button" class="dp-more" data-do="more">${p.classList.contains("more") ? "less" : "more…"}</button></div>`
+      + `<div class="dp-src dp-x">${esc((d.sources || []).filter((x) => showFa() || !/Persian|Argos|koreader/.test(x)).join(" · "))}</div>`;
+    fixImages(b);
   }
   // background setup finished an item: forget "not installed" answers; an open "Installing…" popup refreshes itself
   if (window.addEventListener) window.addEventListener("khordegir:setup-ready", (ev) => {
@@ -129,17 +256,65 @@
     if (got.includes("voice")) ttsOk = null;
     if (got.includes("dictionary")) {
       cache.clear();
-      if (cur && cur.kind === "word" && cur.data && cur.data.installing) showWord(cur.word, cur.rect, cur.context, cur.back);
+      if (cur && cur.kind === "word" && cur.data && cur.data.installing) showWord(cur.word, cur.rect, cur.context, { hist: cur.hist });
     }
   });
-  async function showWord(word, rect, context, back) {
-    if (!enabled() || !word) return;
-    cur = { kind: "word", word, context, data: null, rect, back: back || "", backContext: back && cur ? cur.context : "" };
+  // opts: {from: the entry it was tapped in (← goes back to it) | hist: history to keep, tap: a tap (read aloud if on), force}
+  async function showWord(word, rect, context, opts) {
+    if (typeof opts === "string") opts = opts ? { hist: [{ word: opts, context: "" }] } : {}; // old signature: (…, backWord)
+    opts = opts || {};
+    if (!word || recording() || (!enabled() && !opts.force)) return;
+    const hist = opts.from ? (opts.from.hist || []).concat([{ word: opts.from.word, context: opts.from.context || "" }]).slice(-30) : (opts.hist || []);
+    if (opts.tap && speakOnTap()) speak(word); // inside the tap's own event: the browser lets it play
+    cur = { kind: "word", word, context, data: null, rect, hist, pics: [] };
     const me = cur;
-    popup().innerHTML = head(word, "") + `<div class="dp-wait">…</div>`; place(rect);
+    if (pop) pop.classList.remove("more", "detail");
+    body().innerHTML = head(word, "") + `<div class="dp-wait">…</div>`; place(rect);
+    popup().scrollTop = 0;
     const d = await lookup(word);
     if (cur !== me) return;
     me.data = d; renderWord(d, word); place(rect);
+  }
+
+  // ---------------------------------------------------------------- 🔍 search (offline autocomplete)
+  function searchBox(id) {
+    return `<div class="dp-search" data-feature="dictionary.search"><input type="search" class="dp-q" id="${id}" placeholder="🔍 Look up any word…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Look up a word" enterkeyhint="search"><div class="dp-sugg" role="listbox" hidden></div></div>`;
+  }
+  function hideSugg(root) { const s = root && root.querySelector(".dp-sugg"); if (s) { s.hidden = true; s.innerHTML = ""; } }
+  // root: the popup or the My words dialog; at(): where the popup opens for a looked-up word
+  function wireSearch(root, at, onLook) {
+    const q = root.querySelector(".dp-q"), box = root.querySelector(".dp-sugg");
+    if (!q || q.dataset.wired) return; q.dataset.wired = "1";
+    let t = 0, sel = -1, seq = 0;
+    const go = (w) => {
+      w = String(w || "").trim(); if (!w) return;
+      hideSugg(root); q.value = ""; q.blur(); // hand the keyboard back to the prompter
+      if (onLook) onLook(w); else showWord(w, at(), "", cur ? { from: cur, tap: true, force: true } : { tap: true, force: true });
+    };
+    q.addEventListener("input", () => {
+      clearTimeout(t); sel = -1;
+      const v = q.value.trim();
+      if (!v) { hideSugg(root); return; }
+      t = setTimeout(async () => {
+        const me = ++seq, r = await suggestions(v);
+        if (me !== seq || q.value.trim() !== v) return;
+        const list = (r && r.words) || [];
+        box.innerHTML = list.map((w) => `<button type="button" role="option" data-do="look" data-word="${esc(w)}" class="dp-sopt">${esc(w)}</button>`).join("");
+        box.hidden = !list.length;
+      }, 120);
+    });
+    q.addEventListener("keydown", (ev) => {
+      const opts = [...box.querySelectorAll("button")];
+      if (ev.key === "Enter") { ev.preventDefault(); ev.stopPropagation(); go(sel >= 0 && opts[sel] ? opts[sel].dataset.word : q.value); }
+      else if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+        ev.preventDefault(); ev.stopPropagation(); if (!opts.length) return;
+        sel = (sel + (ev.key === "ArrowDown" ? 1 : -1) + opts.length) % opts.length;
+        opts.forEach((o, i) => o.classList.toggle("on", i === sel));
+      } else if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); if (q.value) { q.value = ""; hideSugg(root); } else q.blur(); }
+      else ev.stopPropagation(); // typing: no prompter shortcut sees these keys
+    });
+    if (onLook) box.addEventListener("click", (ev) => { const b = ev.target.closest("[data-word]"); if (b) { ev.preventDefault(); ev.stopPropagation(); go(b.dataset.word); } });
+    box.addEventListener("mousedown", (ev) => ev.preventDefault());
   }
   async function showTranslation(text, rect) {
     if (!enabled() || !showFa()) return;
@@ -147,13 +322,13 @@
     if (!text) return;
     cur = { kind: "sentence", text };
     const me = cur, short = text.length > 90 ? text.slice(0, 87) + "…" : text;
-    popup().innerHTML = `<div class="dp-head"><span class="dp-en">${esc(short)}</span><span class="dp-btns"><button type="button" data-do="speak" data-text="${esc(text)}" title="Read it aloud">🔊</button><button type="button" data-do="close" title="Close (Esc)">✕</button></span></div><div class="dp-wait">…</div>`;
+    popup(); body().innerHTML = `<div class="dp-head"><span class="dp-en">${esc(short)}</span><span class="dp-btns"><button type="button" data-do="speak" data-text="${esc(text)}" title="Read it aloud">🔊</button><button type="button" data-do="close" title="Close (Esc)">✕</button></span></div><div class="dp-wait">…</div>`;
     place(rect);
     const d = await translate(text);
     if (cur !== me) return;
-    const body = d && d.ok !== false ? `<div class="dp-fa dp-sent" dir="rtl" lang="fa">${esc(d.translation)}</div><div class="dp-src">machine translation · Argos Translate (offline)</div>`
+    const html = d && d.ok !== false ? `<div class="dp-fa dp-sent" dir="rtl" lang="fa">${esc(d.translation)}</div><div class="dp-src">machine translation · Argos Translate (offline)</div>`
       : `<div class="dp-err">${esc((d && (d.hint || d.error)) || "translation failed")}</div>`;
-    popup().querySelector(".dp-wait").outerHTML = body; place(rect);
+    popup().querySelector(".dp-wait").outerHTML = html; place(rect);
   }
 
   // ---------------------------------------------------------------- 🔊 pronunciation
@@ -161,6 +336,7 @@
   async function speak(text) {
     text = String(text || "").trim(); if (!text) return;
     if (recording()) return;
+    try { window.dispatchEvent(new CustomEvent("khordegir:dict-speak", { detail: { text } })); } catch (_) {} // tests / other panels can listen
     if (ttsOk === null) ttsOk = fetch("/live/tts/status", { cache: "no-store" }).then((r) => r.json()).then((s) => !!(s && s.engine && (s.engine !== "piper" || s.model_ready))).catch(() => false);
     const rate = Math.max(0.5, Math.min(1.3, +prefs().readRate || 0.9));
     if (await ttsOk) {
@@ -189,7 +365,7 @@
     const c = cur; if (!c || c.kind !== "word") return;
     const d = c.data || {};
     const body = { word: d.word || c.word, lemma: d.lemma || "", fa: showFa() ? (d.fa || []).map((x) => x.text).join(" | ").slice(0, 400) : "",
-      definition: (d.pinned && d.pinned.definition) || ((d.senses || [])[0] || {}).definition || "", context: c.context || "" };
+      definition: (d.pinned && d.pinned.definition) || firstDefinition(d), context: c.context || "" };
     try {
       const r = await (await fetch("/live/words", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })).json();
       if (r.ok === false) throw new Error(r.error);
@@ -197,10 +373,15 @@
       status(`★ “${body.word}” saved — View → My words… (${r.words.length})`);
     } catch (e) { status("Could not save the word: " + e.message, true); }
   }
+  // the definition the popup shows first (Simple or WordNet, per Preferences)
+  function firstDefinition(d) {
+    const s = (((d.simple || [])[0] || {}).senses || [])[0], w = (d.senses || [])[0];
+    return ((simpleFirst() ? s || w : w || s) || {}).definition || "";
+  }
   // 📌 a favourite definition, remembered per word (kept with My words; pinning saves the word)
   async function pin(btn) {
     const c = cur; if (!c || c.kind !== "word" || !c.data) return;
-    const d = c.data, s = ((groupsOf(d)[+btn.dataset.g] || {}).senses || [])[+btn.dataset.i]; if (!s) return;
+    const d = c.data, gs = btn.dataset.k === "simple" ? d.simple || [] : groupsOf(d), s = ((gs[+btn.dataset.g] || {}).senses || [])[+btn.dataset.i]; if (!s) return;
     const off = d.pinned && d.pinned.id === s.id;
     const pinned = off ? null : { id: s.id || "", pos: s.pos, definition: s.definition };
     try {
@@ -217,8 +398,20 @@
     if (d) return d;
     d = document.createElement("dialog"); d.id = "dlgWords"; d.className = "wide"; d.setAttribute("data-feature", "view.my_words_dialog");
     d.innerHTML = `<form method="dialog"><h2>My words</h2><p class="hint">Words you saved with ★ in the prompter popup (kept in your Khordegir settings folder, for every project).</p>
-      <div id="wordsBody"></div><menu><a class="btn" id="wordsCsv" href="/live/words.csv" download="my-words.csv" data-feature="view.my_words_csv">Export CSV</a><button class="primary">Close</button></menu></form>`;
+      ${searchBox("wordsSearch")}<div id="wordsBody"></div><menu><button type="button" class="primary" id="wordsPlay" data-feature="view.word_play_from_words" title="Word Play: a short game with these words (spaced review)">▶ Play</button><a class="btn" id="wordsCsv" href="/live/words.csv" download="my-words.csv" data-feature="view.my_words_csv">Export CSV</a><button class="primary">Close</button></menu></form>`;
     document.body.appendChild(d);
+    // 🔍 type any word: the popup opens over the dialog (inside it: a modal dialog keeps everything else inert)
+    wireSearch(d, null, (w) => {
+      const p = popup(); if (p.parentNode !== d) d.appendChild(p);
+      const r = d.querySelector(".dp-search").getBoundingClientRect();
+      showWord(w, r, "", cur && cur.kind === "word" && !pop.hidden ? { from: cur, tap: true, force: true } : { tap: true, force: true });
+    });
+    d.querySelector(".dp-search").addEventListener("click", (ev) => ev.stopPropagation());
+    d.querySelector(".dp-q").addEventListener("input", (ev) => { // also filters your saved words
+      const v = ev.target.value.trim().toLowerCase();
+      d.querySelectorAll("table.words tbody tr").forEach((tr) => { tr.hidden = !!v && !tr.textContent.toLowerCase().includes(v); });
+    });
+    d.addEventListener("close", () => { if (pop && pop.parentNode === d) { close(); document.body.appendChild(pop); } });
     d.addEventListener("click", async (ev) => {
       const b = ev.target.closest("button[data-del]"); if (!b) return;
       ev.preventDefault();
@@ -315,7 +508,7 @@
       if (!hit) { close(); return; } // blank space: nothing (slides move with the arrow keys only)
       ev.stopPropagation();
       if (cur && cur.kind === "word" && cur.word === hit.word && pop && !pop.hidden) { close(); return; }
-      showWord(hit.word, hit.rect, hit.context);
+      showWord(hit.word, hit.rect, hit.context, { tap: true });
     }, true);
     // touch: a long-press selection never fires a click
     document.addEventListener("selectionchange", () => {
@@ -329,8 +522,15 @@
       }, 700);
     });
     // Esc closes; nothing else is intercepted (studio.js owns every other key)
-    window.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && pop && !pop.hidden) close(); });
-    document.addEventListener("mousedown", (ev) => { if (pop && !pop.hidden && !pop.contains(ev.target) && !$("read").contains(ev.target)) close(); });
+    window.addEventListener("keydown", (ev) => {
+      if (ev.key !== "Escape" || !pop || pop.hidden) return;
+      if (pop.classList.contains("zoomed")) unzoom(); else close();
+    });
+    document.addEventListener("mousedown", (ev) => {
+      if (!pop || pop.hidden || pop.contains(ev.target) || $("read").contains(ev.target)) return;
+      if (pop.parentNode !== document.body && ev.target.closest && ev.target.closest(".dp-search")) return; // My words 🔍
+      close();
+    });
     // a new beat (or Read aloud re-rendering the text): the popup belongs to the old text
     const mo = new MutationObserver(() => { if (cur && cur.kind === "word") close(); updateLine(); });
     mo.observe($("now"), { childList: true, characterData: true, subtree: false });
@@ -344,9 +544,10 @@
     document.body.classList.toggle("dict-off", p.dictTap === false);
     document.body.classList.toggle("dict-line", !!p.dictLine && !!p.dictFa);
     document.body.classList.toggle("dict-fa", !!p.dictFa);
+    document.body.classList.toggle("dict-speak", !!p.dictSpeak);
     if (p.dictTap === false) close();
     updateLine();
   }
-  window.KhordegirDict = { wordAt, apply, openWords, close, showWord, showTranslation, speak, lookup, translate };
+  window.KhordegirDict = { wordAt, linkify, apply, openWords, close, showWord, showTranslation, speak, lookup, translate, suggestions };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

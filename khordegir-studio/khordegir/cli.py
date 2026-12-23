@@ -227,8 +227,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_voi.add_argument("--from", dest="source", default=None, help="Copy the model from a folder or .onnx file instead of downloading (when Hugging Face is blocked)")
     p_voi.add_argument("--url", default=None, help="Download from this mirror base URL instead of Hugging Face")
     p_voi.add_argument("--say", default=None, help="Speak this text into a WAV file (voices-test.wav) to hear the voice")
-    p_dic = sub.add_parser("dictionary", help="Offline English dictionary for the Studio prompter (definitions, synonyms, antonyms, IPA): show status; --install downloads the data once (~17 MB) and verifies it")
-    p_dic.add_argument("--install", action="store_true", help="Download WordNet + CMUdict (English only, ~17 MB) into ~/.cache/khordegir/dictionary, then verify")
+    p_dic = sub.add_parser("dictionary", help="Offline English dictionary for the Studio prompter (simple + WordNet definitions, pictures, synonyms, antonyms, IPA): show status; --install downloads the data once and verifies it")
+    p_dic.add_argument("--install", action="store_true", help="Download WordNet + CMUdict + simple definitions + the picture index (English only) into ~/.cache/khordegir/dictionary, then verify")
     g_dic = p_dic.add_mutually_exclusive_group()
     g_dic.add_argument("--english-only", dest="with_persian", action="store_false", help="(default) Skip the Persian dictionaries and the translation model")
     g_dic.add_argument("--with-persian", dest="with_persian", action="store_true", help="Also install the English–Persian dictionaries and the Argos en→fa translator (~143 MB more)")
@@ -489,10 +489,12 @@ def _dictionary_cmd(args) -> int:
         mb = lambda b: f"{b / 1e6:.1f} MB"
         extra = f", Persian dictionary {mb(sizes.get('persian_dictionary', 0))}, translator {mb(sizes.get('translator', 0))}" if persian else ""
         print(f"Sizes: downloaded {mb(sizes['downloads'])} · on disk {mb(sizes['total_on_disk'])} "
-              f"(WordNet {mb(sizes.get('wordnet', 0))}, IPA {mb(sizes.get('ipa', 0))}{extra})")
+              f"(WordNet {mb(sizes.get('wordnet', 0))}, IPA {mb(sizes.get('ipa', 0))}, simple definitions {mb(sizes.get('simple', 0))}, "
+              f"picture index {mb(sizes.get('pictures', 0))}{extra})")
     st = dic.status()
     print(f"Folder: {st['dir']}")
     print(f"English: WordNet {'ready' if st['wordnet'] else 'missing'} · IPA {'ready' if st['ipa'] else 'missing'}"
+          f" · simple definitions {'ready' if st['simple'] else 'missing'} · pictures {'ready' if st['pictures'] else 'missing'}"
           f"   |   Persian (optional, --with-persian): dictionary {'ready' if st['persian_dictionary'] else 'not installed'}"
           f" · translator {'ready' if st['translator'] else 'not installed'}")
     if args.lookup:
@@ -518,8 +520,12 @@ def _dictionary_cmd(args) -> int:
             print(f"✗ Verification failed: {e}"); return 1
         for w in ("remarkable", "running", "happy", "increase"):
             r = v[w]
+            simple = ((r.get("simple") or [{}])[0].get("senses") or [{}])[0].get("definition", "")
             print(f"✓ {w} → {r['lemma']} {r['ipa']} · {r['senses'][0]['definition'] if r['senses'] else ''}"
-                  f" · ≠ {', '.join(r['antonyms'][:4]) or '—'} ({r['wall_ms']} ms)")
+                  f" · ≠ {', '.join(r['antonyms'][:4]) or '—'}{' · simple: ' + simple if simple else ''} ({r['wall_ms']} ms)")
+        if "apple" in v:
+            pic = v["apple"]["pictures"][0]
+            print(f"✓ apple → picture for “{pic['definition'][:50]}”: {(pic.get('picture') or {}).get('file') or (pic.get('emoji') or {}).get('name')} ({v['apple']['wall_ms']} ms)")
         if persian:
             s = v["sentence"]
             print(f"✓ {s['text']} → {s['translation']} ({s['wall_ms']} ms, cached {v['sentence_cached_ms']} ms)")
