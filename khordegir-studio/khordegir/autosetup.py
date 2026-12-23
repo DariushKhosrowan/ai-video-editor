@@ -229,7 +229,7 @@ class Setup:
             "browser": Item("browser", "Chromium for Finish → MP4 (Playwright)",
                             f"{py} -m playwright install chromium chromium-headless-shell   (blocked: set PLAYWRIGHT_DOWNLOAD_HOST"
                             " to a mirror, or copy ~/.cache/ms-playwright from another PC)"),
-            "dictionary": Item("dictionary", "Offline English dictionary (WordNet + CMUdict, ~17 MB)",
+            "dictionary": Item("dictionary", "Offline English dictionary (WordNet + CMUdict + simple definitions + pictures index, ~34 MB)",
                                f"{stu}python3 -m khordegir dictionary --install"),
             "voice": Item("voice", "Offline read-aloud voice (Piper en_US-lessac, 63 MB)",
                           f"{stu}python3 -m khordegir voices --install   (Hugging Face blocked: download the 2 files elsewhere,"

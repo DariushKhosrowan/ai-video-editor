@@ -2,12 +2,23 @@
 
 Everything runs on this machine after a one-time ``python3 -m khordegir dictionary --install`` that downloads the data
 into ``~/.cache/khordegir/dictionary/`` (``KHORDEGIR_CACHE`` moves it), checks each file's SHA-256 and test-looks-up a
-few words. The default install is **English only** (WordNet + CMUdict, ~16.5 MB download); ``--with-persian`` adds the
+few words. The default install is **English only** (WordNet + CMUdict + the v2 simple-definition and picture packs, ~34 MB download); ``--with-persian`` adds the
 Persian dictionaries and the sentence translator (~143 MB more). Sources (all open; see LICENSES):
 
 * **Open English WordNet 2024** (``wn`` package, lexicon ``oewn:2024``, CC BY 4.0) — part of speech, definitions,
   examples, synonyms, antonyms; lemmatisation (``running`` → ``run``) with wn's Morphy.
 * **CMU Pronouncing Dictionary** (cmusphinx/cmudict, BSD-2-Clause; 135k words) — IPA (US), converted from ARPAbet.
+
+Learner extras (part of the default install, v2 data packs built by ``tools/build_dictionary_v2.py`` and published as
+assets of the GitHub release ``dictionary-data-v2``, SHA-256 pinned below):
+
+* **Simple definitions** (``en-simple.sqlite``, ~18 MB download): Simple English Wiktionary (kaikki.org wiktextract,
+  CC BY-SA 4.0) first, English Wiktionary glosses (kaikki.org, CC BY-SA 4.0) where Simple Wiktionary lacks the word or
+  a part of speech, an inflection index (ran → run) and a frequency band (wordfreq data, CC BY-SA 4.0). Fully offline.
+* **Pictures** (``en-pictures.sqlite``): per WordNet sense — Wikidata items with a WordNet 3.1 synset ID (P8814) and an
+  image (P18), mapped to OEWN 2024 through CILI; only public-domain / CC files, with author + licence. The index is
+  offline; the images load from Wikimedia Commons (thumbnails) when online. OpenMoji icons (CC BY-SA 4.0) are stored
+  in the pack for an offline picture where an emoji matches the sense.
 
 Optional (``--with-persian``; the Studio shows them only with Preferences → Prompter → "Show Persian translations"):
 
@@ -37,6 +48,7 @@ import sqlite3
 import struct
 import threading
 import time
+import urllib.parse
 import urllib.request
 import zipfile
 from collections import OrderedDict
@@ -47,6 +59,9 @@ INSTALL_CMD = "python3 -m khordegir dictionary --install"
 WN_LEXICON = "oewn:2024"
 ARGOS_DIR = "translate-en_fa-1_5"
 MAX_TRANSLATE = 2000
+DATA_RELEASE = "https://github.com/DariushKhosrowan/ai-video-editor/releases/download/dictionary-data-v2"
+COMMONS = "https://commons.wikimedia.org/wiki/"
+THUMB_W, FULL_W = 330, 1280  # Wikimedia's standard thumbnail steps
 
 SOURCES: Dict[str, Dict[str, Any]] = {
     "fa_mit": {
@@ -74,6 +89,20 @@ SOURCES: Dict[str, Dict[str, Any]] = {
         "license": "BSD-2-Clause (CMU Pronouncing Dictionary, Carnegie Mellon University; cmusphinx/cmudict @7479086)",
     },
     "wordnet": {"license": "CC BY 4.0 (Open English WordNet 2024, via the MIT-licensed wn package)"},
+    "simple": {
+        "file": "en-simple.sqlite.gz", "unpacked": "en-simple.sqlite",
+        "url": f"{DATA_RELEASE}/en-simple.sqlite.gz",
+        "sha256": "92c5bb1259119ab9fc3e9ca817860cb72820c1e57145a735e82fd8a1ca4b70ce", "size": 15420374,
+        "unpacked_sha256": "8c148a23dc688fd5cf1f7ec091a95ce7a650d99836a5c720c59429f8de11c9ce", "unpacked_size": 52867072,
+        "license": "CC BY-SA 4.0 (Simple English Wiktionary + English Wiktionary via kaikki.org/wiktextract; wordfreq data CC BY-SA 4.0)",
+    },
+    "pictures": {
+        "file": "en-pictures.sqlite.gz", "unpacked": "en-pictures.sqlite",
+        "url": f"{DATA_RELEASE}/en-pictures.sqlite.gz",
+        "sha256": "bd052fe8e33df4d08de073c338c88aca81bdefef0d0780d43e34cafb3211271b", "size": 2288573,
+        "unpacked_sha256": "0706e6de30a0ea8045599e50e921fcf440338c7cb068f2eb73586750aeb34c1f", "unpacked_size": 5992448,
+        "license": "index: CC0 (Wikidata) + CC BY 4.0 (CILI); images: each file's own PD / CC licence (Wikimedia Commons); icons CC BY-SA 4.0 (OpenMoji)",
+    },
 }
 
 _lock = threading.RLock()
@@ -106,6 +135,18 @@ def _cache_db_path() -> Path:
 
 def _ipa_db_path() -> Path:
     return data_dir() / "en-ipa.sqlite"
+
+
+def _pack_path(key: str) -> Path:
+    return data_dir() / SOURCES[key]["unpacked"]
+
+
+def simple_ready() -> bool:
+    return _pack_path("simple").is_file() and (data_dir() / "en-simple.ok").is_file()
+
+
+def pictures_ready() -> bool:
+    return _pack_path("pictures").is_file() and (data_dir() / "en-pictures.ok").is_file()
 
 
 def _argos_path() -> Path:
@@ -160,12 +201,18 @@ def status() -> Dict[str, Any]:
         "ipa": ipa_ready(),
         "persian_dictionary": fa_ready(),
         "translator": argos_ready() and m["ctranslate2"] and m["sentencepiece"],
+        "simple": simple_ready(),
+        "pictures": pictures_ready(),
         "packages": m,
     }
     st["ok"] = bool(st["wordnet"] or st["persian_dictionary"] or st["translator"])
     st["english"] = bool(st["wordnet"] and st["ipa"])  # what the popup needs
     st["persian"] = bool(st["persian_dictionary"] and st["translator"])  # optional (--with-persian)
-    st["complete"] = st["english"]
+    st["learner"] = bool(st["simple"] and st["pictures"])  # v2: simple definitions + the picture index
+    st["complete"] = bool(st["english"] and st["learner"])
+    for k in ("simple", "pictures"):
+        if st[k]:
+            st[k + "_stats"] = pack_stats(k)
     if not st["complete"]:
         missing = [k for k, v in m.items() if not v and k == "wn"]
         st["hint"] = ("python3 -m khordegir setup  (installs wn into .venv), then " if missing else "") + INSTALL_CMD
@@ -240,6 +287,153 @@ def _translator():
         return _mt["tr"], _mt["sp"]
 
 
+def _pack_db(key: str) -> Optional[sqlite3.Connection]:
+    with _lock:
+        if key not in _db:
+            if not (simple_ready() if key == "simple" else pictures_ready()):
+                return None
+            _db[key] = sqlite3.connect(f"file:{_pack_path(key)}?mode=ro", uri=True, check_same_thread=False)
+        return _db[key]
+
+
+def pack_stats(key: str) -> Dict[str, str]:
+    c = _pack_db(key)
+    if c is None:
+        return {}
+    with _lock:
+        try:
+            return dict(c.execute("SELECT k, v FROM meta").fetchall())
+        except sqlite3.Error:
+            return {}
+
+
+# ---------------------------------------------------------------- simple definitions (Simple English Wiktionary first)
+LEVELS = ((5.0, "very common"), (4.0, "common"), (3.0, "less common"), (0.01, "rare"))
+
+
+def level_of(zipf: Optional[float]) -> Dict[str, Any]:
+    """wordfreq Zipf frequency → a learner band (very common ≥ 5, common ≥ 4, less common ≥ 3, rare)."""
+    if zipf is None or zipf <= 0:
+        return {}
+    for lo, band in LEVELS:
+        if zipf >= lo:
+            return {"zipf": round(float(zipf), 2), "band": band}
+    return {}
+
+
+SIMPLE_SRC = {"simple": "Simple English Wiktionary (CC BY-SA 4.0)", "wikt": "English Wiktionary (CC BY-SA 4.0)"}
+
+
+def _simple_row(word: str):
+    c = _pack_db("simple")
+    if c is None:
+        return None
+    with _lock:
+        r = c.execute("SELECT word, simple, wikt, zipf FROM entry WHERE word = ?", (word,)).fetchone()
+        if not r:
+            f = c.execute("SELECT word FROM form WHERE form = ?", (word,)).fetchone()
+            if f:
+                r = c.execute("SELECT word, simple, wikt, zipf FROM entry WHERE word = ?", (f[0],)).fetchone()
+    return r
+
+
+def simple_entry(word: str, lemmas: Optional[List[str]] = None) -> Dict[str, Any]:
+    """Learner definitions for a word: its base form first (running → run), then the word itself.
+    → {simple: [{pos, word, source, senses: [{id, pos, definition, examples, labels}]}], level, form}"""
+    out: Dict[str, Any] = {"simple": [], "level": {}}
+    seen = set()
+    own = _simple_row(word)
+    c = _pack_db("simple")
+    with _lock:
+        known = c.execute("SELECT word FROM form WHERE form = ?", (word,)).fetchone() if c is not None else None
+    if own is not None and own[0] == word and own[1] and not known:
+        lemmas = []  # "news" has its own Simple entry: not "new" + s
+    for form in dict.fromkeys(list(lemmas or []) + [word]):
+        r = _simple_row(form)
+        if not r or r[0] in seen:
+            continue
+        seen.add(r[0])
+        if not out["level"]:
+            out["level"] = level_of(r[3] if form == word or r[0] == word else _zipf(word) or r[3])
+        for col, src in ((1, "simple"), (2, "wikt")):
+            for g in json.loads(r[col]) if r[col] else []:
+                senses = [{"id": f"{src}:{r[0]}:{g['pos']}:{i}", "pos": g["pos"], "definition": x.get("d", ""),
+                           "examples": list(x.get("x") or [])[:2], "labels": list(x.get("t") or [])[:3]}
+                          for i, x in enumerate(g.get("senses") or []) if x.get("d")]
+                if senses:
+                    out["simple"].append({"pos": g["pos"], "word": g.get("word") or r[0], "lemma": r[0], "source": src,
+                                          "source_name": SIMPLE_SRC[src], "senses": senses})
+    out["simple"] = out["simple"][:6]
+    return out
+
+
+def _zipf(word: str) -> Optional[float]:
+    c = _pack_db("simple")
+    if c is None:
+        return None
+    with _lock:
+        r = c.execute("SELECT zipf FROM headword WHERE word = ?", (word,)).fetchone()
+    return r[0] if r else None
+
+
+def suggest(prefix: str, limit: int = 8) -> List[str]:
+    """Offline autocomplete: headwords starting with ``prefix`` (the exact word first, then the most frequent)."""
+    p = re.sub(r"\s+", " ", str(prefix or "").replace("’", "'")).strip().lower()
+    limit = max(1, min(30, int(limit or 8)))
+    if not p or len(p) > 50:
+        return []
+    c = _pack_db("simple")
+    with _lock:
+        if c is not None:
+            rows = c.execute("SELECT word, zipf FROM (SELECT word, zipf FROM headword WHERE word >= ? AND word < ? LIMIT 20000) "
+                             "ORDER BY (word = ?) DESC, (instr(word, ' ') > 0), zipf DESC, length(word), word LIMIT ?", (p, p + "\uffff", p, limit)).fetchall()
+            return [r[0] for r in rows]
+        ic = _ipa_db()
+        if ic is None:
+            return []
+        rows = ic.execute("SELECT word FROM ipa WHERE word >= ? AND word < ? ORDER BY length(word), word LIMIT ?",
+                          (p, p + "\uffff", limit)).fetchall()
+    return [r[0] for r in rows]
+
+
+# ---------------------------------------------------------------- pictures (per WordNet sense)
+def commons_urls(file: str) -> Dict[str, str]:
+    q = urllib.parse.quote(file.replace(" ", "_"), safe="")
+    return {"thumb": f"{COMMONS}Special:FilePath/{q}?width={THUMB_W}", "full": f"{COMMONS}Special:FilePath/{q}?width={FULL_W}",
+            "page": f"{COMMONS}File:{q}"}
+
+
+def pictures_for(synset_ids: List[str]) -> Dict[str, Dict[str, Any]]:
+    """{synset id: {"pictures": [...], "emoji": {...}}} for the senses that have any."""
+    c = _pack_db("pictures")
+    out: Dict[str, Dict[str, Any]] = {}
+    if c is None or not synset_ids:
+        return out
+    ids = list(dict.fromkeys(synset_ids))
+    marks = ",".join("?" * len(ids))
+    with _lock:
+        pics = c.execute(f"SELECT synset, file, item, w, h, licence, licence_url, artist FROM pic WHERE synset IN ({marks}) ORDER BY synset, n", ids).fetchall()
+        emo = c.execute(f"SELECT synset, hex, name FROM emoji WHERE synset IN ({marks})", ids).fetchall()
+    for sid, f, item, w, h, lic, lurl, artist in pics:
+        out.setdefault(sid, {}).setdefault("pictures", []).append(dict(
+            commons_urls(f), file=f, w=w, h=h, licence=lic or "", licence_url=lurl or "", artist=artist or "",
+            wikidata=f"https://www.wikidata.org/wiki/{item}" if item else "",
+            credit=f"{artist or 'Unknown author'} · {lic} · Wikimedia Commons"))
+    for sid, hx, name in emo:
+        out.setdefault(sid, {})["emoji"] = {"hex": hx, "name": name, "url": f"/live/dict/emoji/{hx}.svg",
+                                            "credit": "OpenMoji (CC BY-SA 4.0)"}
+    return out
+
+
+def emoji_svg(hexcode: str) -> Optional[bytes]:
+    c = _pack_db("pictures")
+    if c is None or not re.fullmatch(r"[0-9A-Fa-f\-]{2,40}", str(hexcode or "")):
+        return None
+    with _lock:
+        r = c.execute("SELECT svg FROM emoji WHERE hex = ?", (hexcode.upper(),)).fetchone()
+    return gzip.decompress(r[0]) if r else None
+
+
 # ---------------------------------------------------------------- words
 _WORD = re.compile(r"[A-Za-z][A-Za-z'\-]*")
 
@@ -266,17 +460,26 @@ def _forms(word: str) -> List[tuple]:
     """(lemma, pos) pairs for a word as written, base forms of an inflection first: running → (run, v), …, (running, n).
     OEWN lists irregular and inflected forms itself (ran → run); Morphy's suffix rules cover the rest."""
     en = _wordnet()
-    cands = {word}
+    cands = {word: None}  # form → the parts of speech Morphy proposed it for (None: any)
     if " " in word:  # a phrase: thinned out → thin out (base forms of its first word)
         first, rest = word.split(" ", 1)
-        cands |= {f + " " + rest for f, _ in _forms(first)}
+        for f, _ in _forms(first):
+            cands.setdefault(f + " " + rest, None)
     else:
-        for fs in (_wn["morphy"](word) or {}).values():
-            cands |= set(fs)
+        for mpos, fs in (_wn["morphy"](word) or {}).items():
+            for f in fs:
+                if f != word:
+                    cands.setdefault(f, set()).add("a" if mpos == "s" else mpos)
     pairs: List[tuple] = []
     for f in sorted(cands, key=lambda x: (x != word, x)):
-        for x in en.words(f):
+        found = en.words(f)
+        exact = {x.lemma() for x in found}
+        for x in found:
             if x.lemma().isupper() and len(x.lemma()) > 1:  # it ≠ IT, us ≠ US
+                continue
+            if x.lemma() != f and x.lemma()[:1].isupper() and f in exact:  # new, not New (Testament)
+                continue
+            if cands[f] is not None and ("a" if x.pos == "s" else x.pos) not in cands[f]:  # news ≠ new + s (Morphy's noun rule, not an adjective)
                 continue
             pos = "a" if x.pos == "s" else x.pos
             if (x.lemma(), pos) not in pairs:
@@ -452,7 +655,7 @@ def _lookup(word: str) -> Dict[str, Any]:
             return dict(_lru[w], cached=True)
     t0 = time.perf_counter()
     have_wn, have_fa, have_mt = wordnet_ready(), fa_ready(), argos_ready()
-    if not (have_wn or have_fa or have_mt):
+    if not (have_wn or have_fa or have_mt or simple_ready()):
         raise _need("English dictionary (WordNet)")
     lemmas = _lemmas(w)
     res: Dict[str, Any] = {"ok": True, "word": w, "lemma": w, "lemmas": lemmas, "ipa": "", "ipa_all": [], "pos": [],
@@ -493,6 +696,34 @@ def _lookup(word: str) -> Dict[str, Any]:
                 res["lemma"] = senses[0]["lemma"]
         except NotInstalled:
             pass
+    # pictures per WordNet sense (index offline; images from Wikimedia Commons, OpenMoji icons offline)
+    if res["groups"] and pictures_ready():
+        allsenses = [x for g in res["groups"] for x in g["senses"]]
+        pics = pictures_for([x["id"] for x in allsenses])
+        gallery = []
+        for x in allsenses:
+            pk = pics.get(x["id"]) or {}
+            x["pictures"] = pk.get("pictures", [])[:3]
+            if pk.get("emoji"):
+                x["emoji"] = pk["emoji"]
+            if pk and len(gallery) < 6:
+                gallery.append({"id": x["id"], "pos": x["pos"], "lemma": x["lemma"], "definition": x["definition"],
+                                "picture": (x["pictures"] or [None])[0], "emoji": x.get("emoji")})
+        res["pictures"] = gallery
+        if gallery:
+            res["sources"].append("Pictures: Wikimedia Commons via Wikidata (PD / CC, credited per image)"
+                                  + ("; icons: OpenMoji (CC BY-SA 4.0)" if any(g["emoji"] for g in gallery) else ""))
+    else:
+        res["pictures"] = []
+    # simple, learner-friendly definitions (offline): the base form first, then the word as written
+    res["simple"], res["level"] = [], {}
+    if simple_ready():
+        se = simple_entry(w, [x for x in [res["lemma"]] + lemmas if x != w])
+        res["simple"], res["level"] = se["simple"], se["level"]
+        for src in dict.fromkeys(g["source"] for g in res["simple"]):
+            res["sources"].insert(0 if src == "simple" else len(res["sources"]), SIMPLE_SRC[src])
+        if res["simple"] and not res["senses"]:
+            res["lemma"] = res["simple"][0]["lemma"]
     # IPA (CMUdict): the word as written, else its base form
     for form in dict.fromkeys([w, res["lemma"]] + lemmas):
         ip = ipa_of(form)
@@ -533,10 +764,11 @@ def _lookup(word: str) -> Dict[str, Any]:
                 res["sources"].append(res["fa_source"])
         except (NotInstalled, ValueError):
             pass
-    if not res["senses"] and not res["fa"]:
+    if not res["senses"] and not res["fa"] and not res["simple"]:
         res.update(ok=False, error=f"“{w}” is not in the offline dictionary")
     res["ms"] = round((time.perf_counter() - t0) * 1000, 1)
-    res["installed"] = {"wordnet": have_wn, "ipa": ipa_ready(), "persian_dictionary": have_fa, "translator": have_mt}
+    res["installed"] = {"wordnet": have_wn, "ipa": ipa_ready(), "persian_dictionary": have_fa, "translator": have_mt,
+                        "simple": simple_ready(), "pictures": pictures_ready()}
     with _lock:
         _lru[w] = res
         while len(_lru) > LRU_MAX:
@@ -712,8 +944,40 @@ def _du(p: Path) -> int:
     return sum(f.stat().st_size for f in p.rglob("*") if f.is_file()) if p.exists() else 0
 
 
-ENGLISH_PARTS = ("wordnet", "ipa")
-ALL_PARTS = ("wordnet", "ipa", "persian", "translator")
+ENGLISH_PARTS = ("wordnet", "ipa", "simple", "pictures")
+ALL_PARTS = ENGLISH_PARTS + ("persian", "translator")
+PACK_OK = {"simple": "en-simple.ok", "pictures": "en-pictures.ok"}
+
+
+def _install_pack(key: str, log=print) -> int:
+    """Download a v2 pack (.sqlite.gz, SHA-256 checked), unpack it (SHA-256 checked again), mark it ready."""
+    s = SOURCES[key]
+    ok = data_dir() / PACK_OK[key]
+    dest = _pack_path(key)
+    if dest.is_file() and ok.is_file() and ok.read_text().strip() == s["unpacked_sha256"]:
+        log(f"  ✓ {dest.name} already installed ({dest.stat().st_size / 1e6:.1f} MB)")
+        return dest.stat().st_size
+    ok.unlink(missing_ok=True)
+    gz = _fetch(key, log)
+    tmp = dest.with_suffix(".tmp")
+    h = hashlib.sha256()
+    with gzip.open(gz, "rb") as f, tmp.open("wb") as o:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b); o.write(b)
+    if h.hexdigest() != s["unpacked_sha256"]:
+        tmp.unlink(missing_ok=True)
+        raise RuntimeError(f"{dest.name}: checksum mismatch after unpacking")
+    with _lock:
+        c = _db.pop(key, None)
+        if c is not None:
+            c.close()
+    os.replace(tmp, dest)
+    ok.write_text(s["unpacked_sha256"])
+    gz.unlink(missing_ok=True)  # the unpacked copy is checked; the download is not needed any more
+    st = pack_stats(key)
+    log(f"  ✓ {dest.name} {dest.stat().st_size / 1e6:.1f} MB unpacked, SHA-256 verified · "
+        + ", ".join(f"{k} {v}" for k, v in st.items() if k not in ("version",)))
+    return dest.stat().st_size
 
 
 def _wn_progress(progress):
@@ -767,6 +1031,16 @@ def install(log=print, parts=ENGLISH_PARTS, progress=None) -> Dict[str, Any]:
             _build_ipa_db(src, log)
             (d / "en-ipa.ok").write_text("cmudict@7479086")
         sizes["ipa"] = _ipa_db_path().stat().st_size
+    if "simple" in parts:
+        log("Simple definitions (Simple English Wiktionary + English Wiktionary via kaikki.org, CC BY-SA 4.0)")
+        if progress:
+            progress(0.94, "simple definitions")
+        sizes["simple"] = _install_pack("simple", log)
+    if "pictures" in parts:
+        log("Picture index (Wikidata + Wikimedia Commons, PD / CC; OpenMoji icons CC BY-SA 4.0)")
+        if progress:
+            progress(0.97, "picture index")
+        sizes["pictures"] = _install_pack("pictures", log)
     if "persian" in parts:
         log("English→Persian word dictionaries (MIT + CC BY-SA 4.0)")
         tsv, wz = _fetch("fa_mit", log), _fetch("fa_wikt", log)
@@ -787,7 +1061,7 @@ def install(log=print, parts=ENGLISH_PARTS, progress=None) -> Dict[str, Any]:
             log(f"  ✓ unpacked to {_argos_path()}")
         sizes["translator"] = _du(_argos_path())
     sizes["downloads"] = sum(SOURCES[k]["size"] for k, part in (("cmudict", "ipa"), ("fa_mit", "persian"), ("fa_wikt", "persian"),
-                                                                  ("argos", "translator")) if part in parts) + _du(d / "wn" / "downloads")
+                                                                  ("argos", "translator"), ("simple", "simple"), ("pictures", "pictures")) if part in parts) + _du(d / "wn" / "downloads")
     sizes["total_on_disk"] = _du(d)
     reset()
     return sizes
@@ -800,6 +1074,14 @@ def verify(log=print, persian: bool = False) -> Dict[str, Any]:
         t0 = time.perf_counter(); r = lookup(w); out[w] = dict(r, wall_ms=round((time.perf_counter() - t0) * 1000, 1))
         if not r.get("ok"):
             raise RuntimeError(f"lookup {w!r} failed: {r.get('error')}")
+    if simple_ready():
+        for w in ("remarkable", "running"):
+            if not out[w].get("simple"):
+                raise RuntimeError(f"no simple definition for {w!r}")
+    if pictures_ready():
+        t0 = time.perf_counter(); r = lookup("apple"); out["apple"] = dict(r, wall_ms=round((time.perf_counter() - t0) * 1000, 1))
+        if not r.get("pictures"):
+            raise RuntimeError("no picture for 'apple'")
     if not persian:
         return out
     s = "For 167 years it beat every mathematician."

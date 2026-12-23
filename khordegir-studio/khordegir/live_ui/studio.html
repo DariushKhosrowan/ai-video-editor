@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Khordegir studio</title>
 <script src="/live_ui/live-sync.js?v=20261223a"></script>
-<link rel="stylesheet" href="/live_ui/studio.css?v=20261223d">
+<link rel="stylesheet" href="/live_ui/studio.css?v=20261223dict">
 </head>
 <body class="layout-side">
 <!-- ============================== menu bar ============================== -->
@@ -126,6 +126,7 @@
       <label class="check" data-feature="view.next_thumb"><input type="checkbox" id="mThumb"> Next-beat thumbnail<kbd>T</kbd></label>
       <label class="check" data-feature="view.next_line"><input type="checkbox" id="mNextLine"> Next line preview</label>
       <label class="check" data-feature="view.dictionary" title="Offline English dictionary: tap a word for its definitions, examples, synonyms, antonyms, IPA and 🔊. Off while recording. Setup once: python3 -m khordegir dictionary --install"><input type="checkbox" id="mDictTap"> Dictionary: tap a word (definitions, synonyms, antonyms)</label>
+      <label class="check" data-feature="view.dict_speak" title="When you tap or click a word (in the prompter or inside the popup), it is read aloud: the offline Studio voice, else the browser's voice. Never while recording; it never takes the keyboard. Also in Preferences → Prompter"><input type="checkbox" id="mDictSpeak"> Dictionary: read the word aloud when tapped</label>
       <label class="check dict-fa-only" data-feature="view.translate_line" title="Needs Preferences → Prompter → Show Persian translations"><input type="checkbox" id="mDictLine"> Persian translation under the prompter text</label>
       <button data-feature="view.my_words" data-act="myWords">★ My words… (saved words, export CSV)</button>
       <label class="check" data-feature="view.visuals_off" title="Saves battery: the stage stops drawing, Record takes your voice + slide timings, Export rebuilds every scene at full quality"><input type="checkbox" id="mVisualsOff"> Visuals off (save battery, render at export)</label>
@@ -213,6 +214,11 @@
     <label>Prompter width (side by side, %) <input type="number" id="pSplit" min="25" max="70" step="1"></label>
     <label class="check" data-feature="prompter.project_view" title="On: text size, font, speed, layout and the View toggles are remembered for this project only; your defaults stay for the other projects. Off: this project uses your defaults again"><input type="checkbox" id="pProjView"> Remember view &amp; prompter settings (layout, text size, font, read-aloud speed, View toggles) for this project only</label>
     <label class="check" data-feature="prompter.dict_fa" title="Off: the dictionary popup is English only (definitions, synonyms, antonyms). On: it also shows the Persian meaning, a selected phrase is translated, and View → Persian translation under the prompter appears. Needs: python3 -m khordegir dictionary --install --with-persian"><input type="checkbox" id="pDictFa"> Show Persian translations (dictionary popup, selected phrases, line under the prompter)</label>
+    <fieldset class="dict-prefs" data-feature="prompter.dictionary_prefs"><legend>Dictionary (tap a word)</legend>
+    <label data-feature="prompter.dict_first" title="Simple: learner-friendly definitions (Simple English Wiktionary, offline) first, WordNet as “More detail”. WordNet: the detailed WordNet senses first">Show first <select id="pDictFirst"><option value="simple">Simple definitions (easier English)</option><option value="wordnet">WordNet (detailed)</option></select></label>
+    <label class="check" data-feature="prompter.dict_pics" title="Pictures of each meaning from Wikimedia Commons (needs internet; offline you see an icon where there is one). Tap one to enlarge it and see its author and licence"><input type="checkbox" id="pDictPics"> Show pictures of the meanings</label>
+    <label class="check" data-feature="prompter.dict_speak" title="When you tap a word it is read aloud (offline Studio voice, else the browser's). Never while recording. Also in the View menu"><input type="checkbox" id="pDictSpeak"> Read the word aloud when tapped</label>
+    </fieldset>
     <fieldset class="read-aloud" data-feature="prompter.read_aloud"><legend>Read aloud (practice pronunciation)</legend>
     <label>Voice <select id="pReadVoice"></select></label>
     <label>Speed <span class="range"><input type="range" id="pReadRate" min="0.5" max="1.3" step="0.05"> <output id="pReadRateVal"></output></span></label>
@@ -671,9 +677,9 @@
 <script src="/live_ui/update_view.js?v=20261222a"></script>
 <script src="/live_ui/upload-fields.js?v=20261223a"></script>
 <script src="/live_ui/mix-preview.js?v=20261223a"></script>
-<script src="/live_ui/studio.js?v=20261223e"></script>
+<script src="/live_ui/studio.js?v=20261223dict"></script>
 <script src="/live_ui/timeline.js?v=20261216a"></script>
-<script src="/live_ui/dictionary.js?v=20261219c"></script>
+<script src="/live_ui/dictionary.js?v=20261223d"></script>
 <script src="/live_ui/setup-status.js?v=20261219a"></script>
 </body>
 </html>
