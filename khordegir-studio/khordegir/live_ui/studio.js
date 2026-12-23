@@ -2092,6 +2092,7 @@
       p.logo ? `logo ${POS[p.logoPos] || "bottom-right"} ${Math.round(p.logoOpacity * 100)}%` : "no logo"];
     const extras = exExtras().map((x) => ({ stills: "contact sheet + PDF", cues: "cue sheet", build: "slide clips", golden: "golden check" }[x]));
     $("exSummary").innerHTML = "Will produce " + parts.join(" · ") + (extras.length ? " · then " + extras.join(", ") : "") + (p.music ? " · + music-credits.txt" : "");
+    if (typeof exMix !== "undefined" && exMix) exMix.refresh();
   }
   function exSet(patch, soon) {
     Object.assign(prefs, patch); if (soon) saveSoon(); else save(); exShow();
@@ -2171,7 +2172,17 @@
     if (!$("exVoiceNorm").hidden) $("exVoiceNorm")._vn.warm(); // Normalize only: measure the take while the dialog is read
     remember({ dialog: "export" });
   }
-  function exStopPreview() { const a = $("exMusicAudio"); a.pause(); $("exMusicPlay").textContent = "▶ Play"; $("exMusicPlay").setAttribute("aria-pressed", "false"); }
+  // 🎧 Listen to the mix: an excerpt of the chosen take with exactly the export's sound chain (voice preset + loudness or
+  // your enhanced voice file, music, limiter) — renders again by itself when one of those settings changes
+  const exMixSig = () => JSON.stringify([exRecording(), exUseVoiceFile(),
+    Object.keys(prefs).filter((k) => /^(voice|music)/.test(k)).sort().map((k) => [k, prefs[k]])]);
+  const exMix = window.KhMixPreview ? window.KhMixPreview.make($("exMix"), {
+    request: () => { const r = exRecording(); return r ? { recording: r, prefs, voiceFile: exUseVoiceFile(), voiceFileLufs: prefs.voiceFileLufs !== false ? -16 : "off" } : null; },
+    signature: exMixSig, onStatus: setStatus,
+    target: () => (exUseVoiceFile() ? (prefs.voiceFileLufs !== false ? -16 : NaN) : prefs.voice ? +prefs.voiceLufs : NaN),
+  }) : null;
+  window.studio.exMix = exMix;
+  function exStopPreview() { if (exMix) exMix.stop(); const a = $("exMusicAudio"); a.pause(); $("exMusicPlay").textContent = "▶ Play"; $("exMusicPlay").setAttribute("aria-pressed", "false"); }
   $("exClose").onclick = () => $("dlgExport").close();
   // Export… floats (float-window.js): drag by its title bar, resize from its corner, minimise to a chip (bottom left:
   // step, %, ETA; green / red when done / failed). Where it is, its size and whether it is minimised are in the prefs.
@@ -2219,6 +2230,7 @@
     const a = $("exMusicAudio"), id = $("exMusicPick").value;
     if (!id) return;
     if (!restart && !a.paused) { exStopPreview(); return; }
+    if (exMix) exMix.stop();  // one sound at a time
     const src = "/live/music/file?id=" + encodeURIComponent(id);
     if (a.dataset.id !== id) { a.src = src; a.dataset.id = id; }
     a.volume = 0.8;

@@ -35,6 +35,7 @@ import queue
 import re
 import socket
 import subprocess
+import tempfile
 import sys
 import threading
 import time
@@ -2054,6 +2055,102 @@ class LiveApp:
         return {**res, "recording": name, "cached": cached, "ms": round((time.time() - t0) * 1000),
                 "original": base + f"{key}.orig.wav", "normalized": base + f"{key}.norm.wav", "key": key}
 
+    # ---- Export → 🎧 Listen to the mix: the excerpt as the finished MP4 will sound (voice preset + loudness + music)
+    MIX_PREVIEW_DIR = ".mix-preview"  # <recordings>/.mix-preview (served under /recordings/)
+    MIX_PREVIEW_KEEP = 16
+    _mix_lock = threading.Lock()
+
+    def mix_preview(self, body: Dict[str, Any]) -> Dict[str, Any]:
+        """``body``: {recording, start? (s, or "auto"/None = the part with the most speech), seconds? (5-120, default 30),
+        prefs? (the Export page's current settings — applied, NOT saved), profile?, voiceFile? (use the enhanced voice
+        file), voiceFileLufs?}. Uses exactly the settings Export would use (prefs ⊕ export profile ⊕ project overrides);
+        a session plays its parts stitched at their flags. Cached by take + window + every setting that changes the sound."""
+        from . import mix_preview as mp
+        from . import profiles as _profiles
+        name = Path(str(body.get("recording") or "")).name
+        if not name:
+            raise ValueError("choose a take first — no recording yet")
+        rec = self.recorder.folder / name
+        if not rec.is_file():
+            raise ValueError(f"recording not found: {name!r}")
+        try:
+            tproj = prov.take_project(rec, self.pdir)
+        except prov.ProvenanceError as e:
+            raise ValueError(str(e)) from None
+        prefs = dict(self.prefs())
+        if isinstance(body.get("prefs"), dict):
+            prefs.update(body["prefs"])
+        prefs, _prof = _profiles.effective_prefs(prefs, tproj, str(body.get("profile") or "auto"))
+        voice = voice_enhance.from_prefs(prefs)
+        vf, vf_lufs = None, None
+        if body.get("voiceFile"):
+            vf = voice_file.find_enhanced(rec)
+            if not vf:
+                raise ValueError(f"no enhanced voice file for {name} yet — add it in the External voice section first")
+            lu = body.get("voiceFileLufs", -16)
+            vf_lufs = None if lu in (None, "off", False) else float(lu)
+            voice = None
+        music = music_lib.from_prefs(prefs, tproj)
+        seconds = round(min(mp.SECONDS_RANGE[1], max(mp.SECONDS_RANGE[0], voice_enhance._f(body.get("seconds"), mp.SECONDS))), 1)
+        st = body.get("start")
+        start = None if st in (None, "", "auto") else max(0.0, round(voice_enhance._f(st, 0.0), 2))
+        d = self.recorder.folder / self.MIX_PREVIEW_DIR
+        d.mkdir(parents=True, exist_ok=True)
+        t0 = time.time()
+        with self._mix_lock:  # one render at a time: a burst of slider moves renders the last settings only once each
+            with tempfile.TemporaryDirectory(prefix="kh-mixsrc-") as td:
+                src = voice_file.source_audio(rec, Path(td))  # a session: its parts stitched at the flags
+                stat = rec.stat()
+                take_key = hashlib.sha1(f"{name}|{stat.st_size}|{stat.st_mtime_ns}".encode()).hexdigest()[:16]
+                scan_f = d / f"scan-{take_key}.json"
+                scan = None
+                if scan_f.is_file():
+                    try:
+                        scan = json.loads(scan_f.read_text(encoding="utf-8"))
+                    except ValueError:
+                        scan = None
+                if not scan or abs(float(scan.get("seconds") or 0) - seconds) > 0.01:
+                    scan = voice_enhance.scan_take(src, seconds)
+                    atomic_write_json(scan_f, scan)
+                key = hashlib.sha1(f"{take_key}|{start}|{seconds}|{mp.settings_key(voice, vf, vf_lufs, music)}".encode()).hexdigest()[:16]
+                res_f = d / f"{key}.json"
+                res, cached = None, False
+                if res_f.is_file() and all((d / f"{key}.{k}.wav").is_file() for k in ("orig", "voice", "mix")):
+                    try:
+                        res, cached = json.loads(res_f.read_text(encoding="utf-8")), True
+                    except ValueError:
+                        res = None
+                if res is None:
+                    res = mp.render(src, d, start=start, seconds=seconds, voice=voice, voice_file=vf, voice_file_lufs=vf_lufs,
+                                    music=music, scan=scan, stem=key)
+                    res.pop("files", None)
+                    atomic_write_json(res_f, res)
+            for x in [res_f] + [d / f"{key}.{k}.wav" for k in ("orig", "voice", "mix")]:
+                try:
+                    os.utime(x)
+                except OSError:
+                    pass
+            self._prune_mix_previews(d)
+        base = "/recordings/" + quote(self.MIX_PREVIEW_DIR) + "/"
+        return {**res, "recording": name, "cached": cached, "key": key, "ms": round((time.time() - t0) * 1000),
+                "urls": {k: base + f"{key}.{k}.wav" for k in ("orig", "voice", "mix")},
+                "settings": {"voice": voice, "voiceFile": vf.name if vf else "", "voiceFileLufs": vf_lufs,
+                             "music": {k: v for k, v in music.items() if k != "project"} if music else None}}
+
+    def _prune_mix_previews(self, d: Path) -> None:
+        heads = sorted((x for x in d.glob("*.json") if not x.name.startswith("scan-")), key=lambda x: x.stat().st_mtime, reverse=True)
+        for old in heads[self.MIX_PREVIEW_KEEP:]:
+            for x in [old] + [d / f"{old.stem}.{k}.wav" for k in ("orig", "voice", "mix")]:
+                try:
+                    x.unlink()
+                except OSError:
+                    pass
+        for old in sorted(d.glob("scan-*.json"), key=lambda x: x.stat().st_mtime, reverse=True)[self.MIX_PREVIEW_KEEP:]:
+            try:
+                old.unlink()
+            except OSError:
+                pass
+
     def _prune_norm_previews(self, d: Path) -> None:
         heads = sorted((x for x in d.glob("*.json") if not x.name.startswith("scan-")), key=lambda x: x.stat().st_mtime, reverse=True)
         for old in heads[self.NORM_PREVIEW_KEEP:]:
@@ -2682,7 +2779,7 @@ class LiveApp:
                                 "/live/export", "/live/reveal", "/live/state", "/live/recent/clear", "/live/recent/open",
                                 "/live/projects/mark", "/live/projects/reveal",
                                 "/live/prefs/import", "/live/prefs/reset", "/live/prefs/project", "/live/voice/extract",
-                                "/live/voice/normalize-preview"):
+                                "/live/voice/normalize-preview", "/live/export/mix-preview"):
                     body = None
                     try:
                         body = json.loads(self.rfile.read(n) or b"{}")
@@ -2732,6 +2829,12 @@ class LiveApp:
                                 return self._json({"ok": True, **app.voice_norm_preview(body if isinstance(body, dict) else {})})
                             except RuntimeError as e:  # ffmpeg missing / failed on this file
                                 return self._json({"ok": False, "error": str(e)}, 500)
+                        if url.path == "/live/export/mix-preview":  # Export → Listen to the mix
+                            try:
+                                return self._json({"ok": True, **app.mix_preview(body if isinstance(body, dict) else {})})
+                            except (RuntimeError, subprocess.CalledProcessError) as e:  # ffmpeg missing / failed on this file
+                                msg = str(e) if isinstance(e, RuntimeError) else ("ffmpeg failed: " + str((e.stderr or "")[-600:] if isinstance(e.stderr, str) else e))
+                                return self._json({"ok": False, "error": msg}, 500)
                         if url.path == "/live/reveal":
                             return self._json(app.reveal(str(body.get("what") or "")))
                         if url.path == "/live/projects/mark":  # File → Open project: archive / unarchive / pin / unpin

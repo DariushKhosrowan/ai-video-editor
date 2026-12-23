@@ -34,7 +34,7 @@ import math
 import shutil
 import subprocess
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 MUSIC_DIR = Path(__file__).resolve().parent / "assets" / "music"
 LIBRARY_FILE = MUSIC_DIR / "library.json"
@@ -231,8 +231,13 @@ def _playlist(entries: List[Dict[str, Any]], need: float, xfade: float = XFADE) 
     return out
 
 
-def filter_graph(n_music: int, dur: float, spec: Dict[str, Any], durations: List[float]) -> str:
-    """The ffmpeg graph: input 0 = the video (its audio = the voice), inputs 1..n = the music playlist."""
+def filter_graph(n_music: int, dur: float, spec: Dict[str, Any], durations: List[float],
+                 window: Optional[Tuple[float, float]] = None) -> str:
+    """The ffmpeg graph: input 0 = the video (its audio = the voice), inputs 1..n = the music playlist.
+
+    ``window`` (start, seconds): Export → Listen to the mix — input 0 is only that excerpt of the voice; the bed is built
+    for the whole ``dur`` (fades at the video's start and end) and cut to the window, so the excerpt hears the music
+    exactly where it lies in the finished video. Without it the graph is unchanged (bit-identical exports)."""
     parts = []
     for i in range(1, n_music + 1):
         parts.append(f"[{i}:a:0]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,"
@@ -248,6 +253,9 @@ def filter_graph(n_music: int, dur: float, spec: Dict[str, Any], durations: List
         bed += f",afade=t=in:st=0:d={fi:.2f}"
     if fo > 0:
         bed += f",afade=t=out:st={max(0.0, dur - fo):.3f}:d={fo:.2f}"
+    if window is not None:
+        ws, wl = max(0.0, float(window[0])), max(0.1, float(window[1]))
+        bed += f",atrim={ws:.3f}:{ws + wl:.3f},asetpts=PTS-STARTPTS"
     # fixed 1024-sample frames into the sidechain: the ducking no longer depends on how ffmpeg happened to chunk the
     # two inputs, so the same take always mixes to bit-identical audio (a resumed Finish == an uninterrupted one)
     # a voice normalised to another loudness than -16 LUFS (spec "voice_lufs"): the bed and the ducking threshold move

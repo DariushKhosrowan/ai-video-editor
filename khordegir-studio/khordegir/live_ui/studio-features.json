@@ -510,6 +510,12 @@
    "before": "File → Open project…: a plain list of folder names with dates and an Open button",
    "after": "File → Open project… (Ctrl+Shift+O): a Projects dialog — search (title, folder, playlist), filter chips (All · In a playlist · Not recorded · Recorded · Published · Archived), sort (Recently edited / Title / Playlist order); each row shows the real title, folder, playlist + episode, status, language, runtime estimate + words, last edited and a thumbnail; ▶ Open, open folder, exports, pin to top, archive / unarchive (a name list in videos/.studio-projects.json — nothing moved or deleted; archived projects are hidden from Open recent too); ↑ ↓ / Enter / double-click",
    "selector": "[data-feature='file.open'],#dlgProjects,#pjSearch,#pjChips,#pjSort"
+  },
+  {
+   "id": "listen_mix",
+   "before": "(new)",
+   "after": "Export → 🎧 Listen to the mix: an excerpt (15 s – 2 min; from the part with most speech, the start, the end, or a chosen second) of the chosen take or session with exactly the export's sound chain — Podcast voice preset + loudness (or your enhanced voice file), background music (level, ducking, fades, crossfades, placed where the excerpt sits in the video) and the final true-peak limiter. Three players in step: Original · Voice only · Final mix (1/2/3), loop, level-matched A/B, volume; the final LUFS + true peak against the target, what each part does, and whether it is the same as the export (Normalize only / voice file / as recorded / music: identical) or very close (AI presets: the excerpt is analysed alone). Renders again by itself when the voice or music settings change and continues at the same second. Nothing is exported or saved.",
+   "selector": "[data-feature='export.listen_mix'],#exSecListen,#exMix"
   }
  ]
 }
