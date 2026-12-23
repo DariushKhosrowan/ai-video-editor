@@ -534,6 +534,12 @@
    "before": "(new)",
    "after": "Export → Upload + schedule on YouTube: ticking it shows the upload details right there — title, description, tags, playlist, AI-content, with YouTube's limits counted live, the thumbnail, the scheduled slot and the checks. Edits are saved for the episode (upload-edits.json, not video.yaml) and used by the upload after the export, Publish to YouTube and khordegir publish; Use generated forgets them. The Publish dialog saves its edits the same way (before: they were lost on reopen and never reached Upload after export).",
    "selector": "[data-feature='export.upload_fields'],#exUpFields,#pubUseGen,#pubSaved"
+  },
+  {
+   "id": "export.jobsWindow",
+   "before": "exports ran inside the Studio and ended with it; progress only in the Studio's job panel",
+   "after": "Export → Exports & Uploads window… (desktop: its own window, Ctrl+J, tray): every export / upload, compact or detailed, expandable, keeps working when the Studio is closed; When all jobs finish: sleep / shut down",
+   "selector": "[data-act=\"jobsWindow\"]"
   }
  ]
 }

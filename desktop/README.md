@@ -103,3 +103,15 @@ Stop ─► remux parts (pauses = separate parts) → recordings/<take>.mp4 (+fa
 ```
 
 Tests: `cd desktop && npm test` (command lines, mic/camera matching). End-to-end: `KHORDEGIR_E2E_RECORD=6 bin/khordegir-studio <project>`.
+
+## Exports & Uploads window, shutdown blocking
+
+* **App → Exports & Uploads…** (Ctrl+J), the tray, or by itself when an export / upload starts: a window of its own
+  (`lib/jobswindow.js`, `preload-jobs.js`, page `/jobs`). Closing the Studio window while a job runs keeps the app
+  running; closing the Jobs window / Quit while a job runs asks *Keep open · Hide to tray · Quit when finished · Stop
+  job(s) and quit*. Exports and uploads themselves run in detached background workers and survive the app quitting.
+* While a job runs the computer does not sleep and shutdown is blocked (`lib/inhibit.js`): logind `systemd-inhibit`
+  lock on Linux, `query-session-end` refused on Windows (+ `ShutdownBlockReasonCreate` with `npm i koffi`), logout
+  cancelled on macOS. The OS can still force a shutdown; jobs resume afterwards.
+* **When all jobs finish**: Do nothing / Sleep / Shut down / Hibernate (Jobs window, tray, App menu) with a 60 s
+  cancellable countdown and a notification.

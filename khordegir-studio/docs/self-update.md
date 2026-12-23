@@ -94,3 +94,10 @@ live progress. (An upload started from Channel → Publish to YouTube… still r
 update / restart like an export.)
 
 The installed AppImage / .deb is not a git checkout: it says so and is updated by installing the new release.
+
+## Exports and uploads during an update
+
+Exports and uploads run in the background workers (`docs/resumable-jobs.md`), each from a snapshot of the code taken
+when it was queued, so **Update now** and **Restart now** no longer wait for them: the checkout changes, the Studio
+restarts, and the running jobs keep their own copy; the new Studio re-attaches to them. Only a job still running inside
+the Studio (`KHORDEGIR_EXPORT_WORKER=0` / `KHORDEGIR_UPLOAD_WORKER=0`, Channel → Publish) is guarded as before.

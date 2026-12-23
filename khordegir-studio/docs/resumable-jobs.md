@@ -202,9 +202,74 @@ Studio and a self-update never stop an upload**.
   Studio API: `GET /live/uploads`, `POST /live/uploads {action: cancel|retry|dismiss, id}`.
 * `KHORDEGIR_UPLOAD_WORKER=0` turns it off (the upload runs as a child of the Studio, as before, and is guarded like an
   export). Channel → Publish to YouTube… still uploads inside the Studio; it is guarded like an export.
-* **Exports stay in the Studio** (they use the GPU / CPU and the recording priority logic); they are guarded instead:
-  see *Quit / restart / update guard* below. They could be detached the same way later — the export chain is already
-  resumable step by step — but that is not done.
+* Exports run in the **background exporter** the same way — see the next section.
+
+## Exports: the background exporter (`khordegir/export_worker.py`)
+
+Every step of an **Export…** chain except the upload (Finish → MP4, contact sheet, cues, build, golden) is handed to
+the background exporter: `python -m khordegir export-worker run`, detached like the uploader, queue in
+`~/.khordegir/export-queue/` (ids `ex-<hash of chain:step>`), one worker per user (`worker.lock`). Both workers share
+one engine, `khordegir/bg_worker.py` (`BgQueue`). **Closing the Studio or the app, a restart, a crash of the Studio and
+a self-update never stop an export.**
+
+* **Resumable**: each step runs with `--resume`; a worker that was killed (crash, reboot, out of memory) is followed by
+  the next one, which stops the orphaned run (its own process group) and runs the step again — the steps that finished
+  are kept (up to 4 crashes, then the job fails with “killed 5× — out of memory?”). A real error fails at once.
+* **The chain goes on without a Studio**: when a step ends (done, or failed and not `required`) the worker queues the
+  next step itself — another export step, or the `publish` step in the background uploader — with the key the Studio
+  would use, so an open Studio and the worker never run a step twice. *Retry this step only* does not continue.
+* **Re-attach** (`Jobs.reattach_workers`): a Studio start picks up every chain whose export / upload a worker still runs
+  or finished unseen; finished steps are kept (nothing is encoded again). A finished export whose result a Studio took
+  runs again only when the same chain runs again (`finish --resume` then keeps what is still valid).
+* **Pinned code**: the snapshot copies the package (templates, gallery, live_ui) and links `assets/` (symlink, Windows
+  junction); under an AppImage the assets are copied once per content stamp into `export-queue/data/`.
+* **Priority / limit**: while a take records the worker renices its runs (`settings.json` `nice`); the export limit /
+  *Exports in parallel* of Jobs & queue is the worker's limit. Reordering / *Start now* apply to in-Studio queues only.
+* **CLI**: `khordegir export-worker status [--json]` · `ensure` · `cancel ID` · `retry ID` · `dismiss ID` · `run`.
+  `KHORDEGIR_EXPORT_WORKER=0`: exports run inside the Studio again (guarded by the quit guard).
+
+## Exports & Uploads — the Jobs window
+
+`/jobs` (`live_ui/jobs.html|js|css`, data `GET /live/jobs-window?detail=<ids>`): every export / upload — compact (one
+row: kind, name, step, progress bar, %, ETA, speed, state, Stop / Retry) or detailed (+ the steps as segments); a row
+expands (click, Enter, →) to its step timeline with durations, file paths, bytes uploaded, retry history, live log and
+actions (Stop, Cancel, Resume, Start over, Open file, Show in folder, Open on YouTube, Dismiss). Filters All / Running /
+Queued / Done / Failed (1–5), Expand / Collapse all (E / C), ↑↓ / Home / End, S stop, R retry; density, filter and
+expanded rows are remembered. Rows are updated in place (no re-render); bars animate with `transform` only; all colours
+are custom properties (the Studio's `--k-*` theme tokens when loaded, else own dark values + a `prefers-color-scheme:
+light` block).
+
+* **Desktop app**: its own `BrowserWindow` (own taskbar entry, title, icon; `desktop/lib/jobswindow.js`), opened by
+  itself when an export / upload starts, from App → *Exports & Uploads…* (Ctrl+J) and from the tray. Closing the Studio
+  window while a job runs closes only that window; the app keeps running while the Jobs window or the tray is alive.
+  Closing the Jobs window, the tray's Quit or Ctrl+Q while a job runs asks: **Keep open** · **Hide to tray (keeps
+  working)** · **Quit when finished** · **Stop job(s) and quit** (each stays resumable).
+* **Browser**: Export → *Exports & Uploads window…* opens it as a pop-out (`window.open`), also by itself when a job
+  starts if the browser allows it (else a small chip offers it); it talks to the server, so it works with the tab closed.
+
+## No shutdown / sleep while a job runs (`desktop/lib/inhibit.js`)
+
+While any export / upload is queued or running the desktop app holds: `powerSaveBlocker('prevent-app-suspension')`;
+on **Linux** a logind lock — `systemd-inhibit --what=shutdown:sleep:idle --who="Khordegir Studio" --why="Exporting
+<name> — 45%" --mode=block` (falls back to `--mode=delay` where polkit refuses block), refreshed every ≥30 s as the %
+changes, released when the last job ends; on **Windows** `query-session-end` is refused (`preventDefault`), so Windows
+lists Khordegir Studio as preventing shutdown, and `ShutdownBlockReasonCreate` sets the reason text when the optional
+`koffi` module is installed (`npm i koffi` in `desktop/`; without it Windows shows the window title, which carries the
+same text); on **macOS** a logout / shutdown asks the app to quit — it is cancelled while busy and the close warning
+shows. **An OS can still force a shutdown** (holding the power button, `shutdown -f` / “Force shut down”, an admin
+policy, a flat battery, logind's `delay` timeout): then the jobs stop where they are and the workers resume them.
+
+## When all jobs finish: Do nothing / Sleep / Shut down / Hibernate (`khordegir/power_after.py`)
+
+In the Jobs window (and the tray / App menu): the choice is for the **current batch** (*always* keeps it for every
+batch). The Studio server waits until every queued / running export and upload has ended — done or failed — then
+starts a **60-second countdown** (the Jobs window shows it with **Cancel**; the desktop app also shows a notification
+with Cancel). A job that starts meanwhile stops the countdown. The desktop app's shutdown inhibitor is already released
+then (nothing is active). Commands, no sudo: Linux `systemctl suspend|poweroff|hibernate` (logind; Hibernate only
+where `CanHibernate` says yes), Windows `rundll32 powrprof.dll,SetSuspendState` / `shutdown /s /t 0` / `shutdown /h`,
+macOS `pmset sleepnow` / `osascript -e 'tell app "System Events" to shut down'`. A failed job does not stop it, but
+the result notes it; the outcome is kept in `~/.khordegir/after-jobs.json` and the next start shows it in the Jobs
+window. API: `GET/POST /live/after-jobs` (`{action, permanent}`, `{cancel: true}`, `{ack: true}`).
 
 ## Quit / restart / update guard
 
@@ -219,6 +284,10 @@ While an **export** runs (or an upload that runs inside the Studio), nothing end
 | Help → Update… → Update now | `POST /live/update` | refused while an export runs (the checkout would change under it); `when_idle` queues it |
 | automatic update | `POST /live/update {auto}` | deferred (`{deferred: true}`), tried again at the next check |
 | Ctrl+C in the terminal | `serve_guarded` | asks for a second Ctrl+C |
+
+Exports and uploads in the background workers carry `blocksQuit: false`, so restart / update / server restart no longer
+wait for them; the guard remains the fallback for anything still in the Studio (`KHORDEGIR_EXPORT_WORKER=0`, Channel →
+Publish). Quitting the desktop app while a job runs shows the Jobs window's close warning instead (see above).
 
 A queued “… when finished” is shown in the App menu (*Cancel “Restart when finished”*) and in `GET /live/jobs`
 (`whenIdle`). Uploads in the background uploader carry `blocksQuit: false` in `/live/jobs` and never block any of these.
@@ -280,3 +349,9 @@ redaction, code snapshot, one worker per user, the guard (refuse / “when finis
 runs in other processes — the Studio-like parent SIGKILLed mid-upload (the upload completes byte-identical in one
 session and a new Studio re-attaches to a done chain), the worker SIGKILLed mid-upload (the next one resumes from the
 confirmed byte), cancel + retry. `desktop/test/quitguard.test.js`: “… when finished”, `blocksQuit: false`.
+`tests/test_export_worker.py`: snapshot (assets linked / copied under AppImage), the worker continuing the chain, a
+real `finish` in the worker with the Studio-like parent SIGKILLed mid-export (finishes, next step run by the worker, a
+new Studio re-attaches without re-encoding), the worker SIGKILLed mid-export (the next one resumes), crash limit.
+`tests/test_jobs_window.py`: the window view, the page (in-place updates, expand, keyboard, filters, density), When all
+jobs finish with mocked OS commands. `desktop/test/jobswindow.test.js`, `desktop/test/inhibit.test.js`: auto-open,
+close warning, stop, keep-alive, logind / Windows / macOS inhibitor with mocks.
