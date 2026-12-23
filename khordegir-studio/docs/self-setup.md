@@ -15,7 +15,7 @@ What happens (`khordegir/autosetup.py`, `khordegir/browser.py`):
    - Python packages: `wn`, `piper-tts`, `playwright`, `PyYAML` (pip with `--retries 5 --timeout 60`; one blocked
      package does not stop the others).
    - Then in parallel: Chromium for Playwright (`playwright install chromium chromium-headless-shell`), the offline
-     dictionary (WordNet + CMUdict, ~17 MB) and the Piper voice (63 MB). Each download is retried 3× with backoff.
+     dictionary (WordNet + CMUdict + simple definitions + picture index, ~34 MB) and the Piper voice (63 MB). Each download is retried 3× with backoff.
    - The dictionary popup and 🔊 Read say "Installing…" meanwhile, and work as soon as their item is ready — no
      restart (the dictionary and TTS caches are reset after the install).
    - `--no-setup` (or `KHORDEGIR_NO_AUTOSETUP=1`) skips this.

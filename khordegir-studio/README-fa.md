@@ -148,10 +148,14 @@ Finish خودش یک‌بار نصبش می‌کند (در لاگ همان کا�
 [`docs/offline-reader.md`](docs/offline-reader.md).
 
 ### فرهنگ لغت انگلیسی آفلاین روی پرامپتر
-روی هر کلمهٔ پرامپتر بزنید: فقط انگلیسی — شکل پایهٔ کلمه، تلفظ (IPA و 🔊)، و برای هر نقش دستوری: تعریف‌ها، مثال،
-مترادف‌ها (Synonyms) و متضادها (Antonyms)؛ با زدن هر مترادف/متضاد همان کلمه باز می‌شود. 📍 تعریف دلخواه را برای آن کلمه
+روی هر کلمهٔ پرامپتر بزنید: فقط انگلیسی — شکل پایهٔ کلمه، تلفظ (IPA و 🔊)، میزان رایج بودن، **تصویر معنی‌ها** (از
+Wikimedia Commons با نام سازنده و مجوز؛ بی‌اینترنت آیکون OpenMoji)، **تعریف ساده** به انگلیسی آسان (Simple English
+Wiktionary، آفلاین) و سپس «More detail» از WordNet برای هر نقش دستوری: تعریف‌ها، مثال، مترادف‌ها (Synonyms) و متضادها
+(Antonyms). **هر کلمهٔ داخل تعریف و مثال** قابل زدن است و همان‌جا معنی‌اش باز می‌شود (← برمی‌گردد)؛ جعبهٔ 🔍 با پیشنهاد
+آفلاین هر کلمه‌ای را پیدا می‌کند (در My words هم). View → «Dictionary: read the word aloud when tapped» (پیش‌فرض خاموش؛
+در Preferences → Prompter هم هست) کلمهٔ زده‌شده را بلند می‌خواند — هرگز هنگام ضبط. 📍 تعریف دلخواه را برای آن کلمه
 سنجاق می‌کند و ★ در «My words» ذخیره می‌کند (خروجی CSV). هنگام ضبط هیچ‌چیز نشان داده نمی‌شود.
-خودکار نصب می‌شود (~۱۶٫۵ مگابایت)؛ راه دستی: `python3 -m khordegir setup` یا `python3 -m khordegir dictionary --install`.
+خودکار نصب می‌شود (~۳۴ مگابایت دانلود، ~۱۹۲ مگابایت روی دیسک؛ خود تصویرها هنگام نمایش از اینترنت می‌آیند)؛ راه دستی: `python3 -m khordegir setup` یا `python3 -m khordegir dictionary --install`.
 فارسی به‌طور پیش‌فرض خاموش است؛ برای معنی فارسی، ترجمهٔ جمله و خط فارسی زیر پرامپتر:
 `python3 -m khordegir dictionary --install --with-persian` و Preferences → Prompter → «Show Persian translations» —
 [`docs/dictionary.md`](docs/dictionary.md).

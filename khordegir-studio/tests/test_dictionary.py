@@ -394,7 +394,8 @@ def test_real_english_lookups(monkeypatch, tmp_path):
     monkeypatch.setenv("KHORDEGIR_DICT_DIR", str(d))
     dic.reset()
     st = dic.status()
-    assert st["complete"] and st["english"] and not st["persian_dictionary"] and not st["translator"]
+    # complete = English + the v2 learner packs (simple definitions, pictures); this folder has only the English part
+    assert st["english"] and not st["complete"] and not st["persian_dictionary"] and not st["translator"]
     r = dic.lookup("remarkable")
     assert r["ok"] and r["ipa"] == "/ɹɪˈmɑɹkəbəl/" and r["fa"] == [] and r["groups"][0]["pos"] == "adj"
     assert "unremarkable" in r["antonyms"] and len(r["groups"][0]["senses"][0]["examples"]) <= 2

@@ -2393,6 +2393,23 @@ class LiveApp:
                 if p == "/live/dict/status":
                     from . import dictionary as dic
                     return self._json(dic.status())
+                if p in ("/live/dict/suggest", "/dict/suggest"):  # offline autocomplete for the popup's 🔍 box
+                    from . import dictionary as dic
+                    q = {k: v[0] for k, v in parse_qs(url.query).items()}
+                    try:
+                        lim = int(q.get("limit") or 8)
+                    except ValueError:
+                        lim = 8
+                    try:
+                        return self._json({"ok": True, "q": q.get("q", ""), "words": dic.suggest(q.get("q", ""), lim)})
+                    except Exception as e:  # never break typing: an empty list
+                        return self._json({"ok": False, "words": [], "error": str(e)})
+                if p.startswith("/live/dict/emoji/") and p.endswith(".svg"):  # OpenMoji icons from the picture pack (offline)
+                    from . import dictionary as dic
+                    svg = dic.emoji_svg(p.rsplit("/", 1)[-1][:-4])
+                    if svg is None:
+                        return self._json({"ok": False, "error": "no such icon"}, 404)
+                    return self._send(200, svg, "image/svg+xml", {"Cache-Control": "max-age=604800"})
                 if p == "/live/words":
                     return self._json({"ok": True, "words": self._words().all()})
                 if p == "/live/words.csv":
