@@ -10,7 +10,7 @@
   "scripts": {
     "start": "electron .",
     "test": "node --test test/*.test.js",
-    "check": "node --check main.js && node --check preload.js && node --check lib/ffargs.js && node --check lib/devices.js && node --check lib/recorder.js && node --check lib/servers.js && node --check lib/gpu.js && node --check lib/update.js && node --check lib/quitguard.js && node --check lib/powermode.js",
+    "check": "node --check main.js && node --check preload.js && node --check lib/ffargs.js && node --check lib/devices.js && node --check lib/recorder.js && node --check lib/servers.js && node --check lib/gpu.js && node --check lib/update.js && node --check lib/quitguard.js && node --check lib/powermode.js && node --check lib/inhibit.js && node --check lib/jobswindow.js && node --check preload-jobs.js",
     "dist": "npm --prefix .. install --omit=dev --no-audit && electron-builder --linux AppImage deb",
     "dist:appimage": "npm --prefix .. install --omit=dev --no-audit && electron-builder --linux AppImage"
   },
@@ -23,7 +23,7 @@
     "productName": "Khordegir Studio",
     "executableName": "khordegir-studio",
     "directories": { "output": "dist", "buildResources": "build" },
-    "files": ["main.js", "preload.js", "lib/**", "build/icon.png", "package.json"],
+    "files": ["main.js", "preload.js", "preload-jobs.js", "lib/**", "build/icon.png", "package.json"],
     "extraResources": [
       { "from": "../khordegir-studio", "to": "khordegir-studio", "filter": ["**/*", "!videos/**", "videos/_new-video/**", "!tests/**", "!**/__pycache__/**", "!**/recordings/**", "!**/*.mp4"] },
       { "from": "..", "to": "app-root", "filter": ["server.js", "package.json", "lib/**", "public/**", "src/**", "node_modules/**", "!**/*.test.js"] }
