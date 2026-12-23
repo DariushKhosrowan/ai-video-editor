@@ -2148,13 +2148,46 @@
   $("exProfLangTo").onchange = () => profPost({ action: "map", lang: $("exProfLang").value, id: $("exProfLangTo").value });
   // one opening at a time (the restored dialog at start-up and a click on a chip must not both fill it)
   function openExport() { return ex.opening || (ex.opening = openExportNow().finally(() => { ex.opening = null; })); }
+  // the panel shows another export's progress / result (a job still running, or one of another episode): that job
+  // goes on in the Jobs dock + its chip, and the panel becomes a fresh Export page for THIS project's takes
+  function exDetach() {
+    if (!ex.job && $("exProgress").hidden) return false;
+    const was = ex.job;
+    ex.gen = (ex.gen || 0) + 1; clearTimeout(ex.poll);
+    ex.job = null; ex.unseen = false; ex.sawRun = "";
+    if (window.KhAutoClose && KhAutoClose.disarm) KhAutoClose.disarm($("dlgExport"), false);
+    exReset(); $("exProgress").hidden = true; $("exProgress").className = "ex-progress";
+    if (was && was.job && window.JobPanel) window.JobPanel.track(was.job);  // stays in the Jobs dock / queue
+    return !!was;
+  }
   async function openExportNow() {
-    if ($("dlgExport").open) { if (exFloat) exFloat.show(); return; }  // minimised: back from its chip
+    if ($("dlgExport").open) {  // already on screen (or minimised to its chip)
+      const running = !!ex.job;
+      if (exDetach() || !ex.recs || ex.recsFor !== meta.project) { await exRefreshTakes(); exFill(); exAvailability(); exShow(); }
+      if (exFloat) exFloat.show();
+      if (running) setStatus("The other export goes on in Jobs & queue — set this one up; Export queues it after that one");
+      return;
+    }
     closeMenus();
     if (rec) setStatus("Recording — set the export up now; Export starts it once the take is saved", "warn");
-    try { ex.recs = (await (await fetch("/live/recordings")).json()).recordings || []; } catch (_) { ex.recs = []; }
+    await exRefreshTakes();
     if (!musicTracks.length) { try { musicTracks = (await (await fetch("/live/music")).json()).tracks || []; } catch (_) { musicTracks = []; } }
     await exProfiles();
+    // a result you have not seen yet (it ended while the panel was minimised or closed) stays: the report, Copy details,
+    // Resume; otherwise a fresh page. An export still running (or of another episode) is not shown here: it is in Jobs.
+    if (ex.job && !exMine(ex.job)) exDetach();
+    if (!ex.job && !ex.unseen) { $("exProgress").hidden = true; }
+    ex.unseen = false;
+    exFill(); exAvailability(); exShow();
+    // a floating panel, not a modal: the Studio stays usable (record, flag, next slide, menus) while it is open
+    if (exFloat) exFloat.show(); else $("dlgExport").showModal();
+    if (!$("exVoiceNorm").hidden) $("exVoiceNorm")._vn.warm(); // Normalize only: measure the take while the dialog is read
+    remember({ dialog: "export" });
+  }
+  // the take list of the OPEN project (a new take recorded since the panel opened is in it)
+  async function exRefreshTakes() {
+    try { ex.recs = (await (await fetch("/live/recordings", { cache: "no-store" })).json()).recordings || []; } catch (_) { ex.recs = []; }
+    ex.recsFor = meta.project;
     const takes = ex.recs.filter((r) => r.session || exIsTake(r.name));
     $("exRec").innerHTML = takes.map((r) => `<option value="${esc(r.name)}">${esc(r.session ? "⚑ " + r.name.replace(/\.session\.json$/, "") + " (session)" : r.name)} · ${(r.bytes / 1e6).toFixed(1)} MB${r.mp4 ? " · mp4 ✓" : ""}</option>`).join("");
     // the recording selected last time in THIS project (session restore, Open recent → a recording)
@@ -2164,16 +2197,9 @@
     if (want && (snapshot.exportSource === "pick" || want !== exLastTake())) $("exSrcPick").checked = true;
     else if (prefs.exportSource === "pick" && takes.length) $("exSrcPick").checked = true;
     ex.nameTouched = false; $("exName").value = ""; ex.provFor = "";
-    // a result you have not seen yet (it ended while the panel was minimised or closed) stays: the report, Copy details,
-    // Resume; otherwise a fresh page
-    if (!ex.job && !ex.unseen) { $("exProgress").hidden = true; }
-    ex.unseen = false;
-    exFill(); exAvailability(); exShow();
-    // a floating panel, not a modal: the Studio stays usable (record, flag, next slide, menus) while it is open
-    if (exFloat) exFloat.show(); else $("dlgExport").showModal();
-    if (!$("exVoiceNorm").hidden) $("exVoiceNorm")._vn.warm(); // Normalize only: measure the take while the dialog is read
-    remember({ dialog: "export" });
   }
+  /** Is this export job of the project open now? (a job of the previous episode lives in Jobs & queue, not here) */
+  function exMine(j) { return !j || !j.project || !meta.project || samePath(j.project, meta.project); }
   // 🎧 Listen to the mix: an excerpt of the chosen take with exactly the export's sound chain (voice preset + loudness or
   // your enhanced voice file, music, limiter) — renders again by itself when one of those settings changes
   const exMixSig = () => JSON.stringify([exRecording(), exUseVoiceFile(),
@@ -2470,7 +2496,7 @@
       if (j.kind !== "export" && j.kind !== "upload") continue;
       let s;
       try { s = await (await fetch("/live/run/" + encodeURIComponent(j.id))).json(); } catch (_) { continue; }
-      if (s && s.status === "running" && s.export) { exReset(); $("exProgress").hidden = false; exWatch(Object.assign({ job: j.id }, s.export), null); return; }
+      if (s && s.status === "running" && s.export && exMine(s.export)) { exReset(); $("exProgress").hidden = false; exWatch(Object.assign({ job: j.id }, s.export), null); return; }
     }
   }
   // closing the browser tab while an export / upload runs: ask first (the desktop app asks itself, with Hide / Stop —
