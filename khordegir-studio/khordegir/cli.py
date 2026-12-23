@@ -273,6 +273,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_jobs = sub.add_parser("jobs", help="List unfinished / failed jobs that can be resumed (--all: finished ones too)")
     p_jobs.add_argument("--all", action="store_true", help="Also list finished jobs")
     p_jobs.add_argument("--json", action="store_true", help="Machine-readable output")
+    p_uw = sub.add_parser("upload-worker", help="The background uploader: YouTube uploads that survive closing, restarting or updating the Studio (status · ensure · cancel ID · retry ID · dismiss ID · run)")
+    p_uw.add_argument("action", nargs="?", default="status", choices=("status", "ensure", "cancel", "retry", "dismiss", "run"))
+    p_uw.add_argument("id", nargs="?", default=None, help="Upload job id (from `khordegir upload-worker status`)")
+    p_uw.add_argument("--json", action="store_true", help="Machine-readable status")
+    p_uw.add_argument("--idle", type=float, default=None, help="run: exit after this many idle seconds (default 90)")
     p_res = sub.add_parser("resume", help="Resume a job by id (from `khordegir jobs`): finished steps are kept, it continues at the failed step")
     p_res.add_argument("job_id", help="Job id (a unique prefix is enough)")
     p_res.add_argument("--only", default=None, help="Retry only this step")
@@ -943,6 +948,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.command == "playlist":
         from .publish_cli import playlist_cmd
         return playlist_cmd(args)
+    if args.command == "upload-worker":
+        from .upload_worker import cli as upload_worker_cli
+        return upload_worker_cli(args)
     if args.command == "publish":
         from .publish_cli import publish_cmd
         return publish_cmd(args)

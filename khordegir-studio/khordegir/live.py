@@ -43,7 +43,7 @@ import uuid
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
 from . import finish as finish_mod, music as music_lib, provenance as prov, voice_enhance, voice_file, watermark
@@ -486,6 +486,10 @@ class Jobs:
         self.low_priority = False
         self._procs: Dict[str, Any] = {}  # job id -> the Popen of the command it runs now (Stop, renice)
         self.lanes = Lanes()  # the export / upload queues (several projects' jobs at once, each with its own id)
+        # YouTube uploads are handed to the background uploader (upload_worker.py): a detached process with its own
+        # queue on disk, so closing / restarting / updating the Studio never ends an upload. KHORDEGIR_UPLOAD_WORKER=0:
+        # the old way (the upload runs as a child of the Studio, guarded by the quit guard like an export).
+        self.detach_uploads = os.environ.get("KHORDEGIR_UPLOAD_WORKER", "1") != "0"
 
     def attach(self, jid: str, title: str, restart: Any) -> Any:
         """A steps.Job that runs inside the Studio process (setup): returns its ``progress`` callback, which keeps the
@@ -542,7 +546,8 @@ class Jobs:
         return "studio-" + hashlib.sha1(json.dumps([s["args"] for s in steps], sort_keys=True).encode()).hexdigest()[:12]
 
     def start_chain(self, steps: List[Dict[str, Any]], cwd: Path, extra: Optional[Dict[str, Any]] = None,
-                    mode: str = "resume", only: Optional[Dict[str, Any]] = None, title: str = "") -> str:
+                    mode: str = "resume", only: Optional[Dict[str, Any]] = None, title: str = "",
+                    keep_done: bool = False, reattach: bool = False) -> str:
         """One RESUMABLE job that runs several ``python -m khordegir …`` steps in order (Export…: finish, then the
         extras). It is a steps.Job (manifest + registry entry), so it survives a Studio restart and a press of Resume
         continues at the failed step: finished chain steps are kept, and each khordegir command keeps its own
@@ -564,6 +569,8 @@ class Jobs:
                                "chain": [{"label": s["label"], "status": "pending"} for s in steps], "inner": None,
                                "progress": None, "title": title or (steps[0]["label"] if steps else "job"),
                                "spec": {"steps": steps, "cwd": str(cwd), "extra": extra or {}, "title": title}, **(extra or {})}
+        if reattach:  # a Studio start picking up an upload the background uploader ran meanwhile (reattach_uploads)
+            job["reattach"] = True
         with self._lock:
             self.jobs[jid] = job
 
@@ -576,6 +583,8 @@ class Jobs:
             env = dict(os.environ, KHORDEGIR_PROGRESS="1", PYTHONUNBUFFERED="1")
             if job.get("stopping"):  # Stop was pressed between two commands
                 return STOPPED_CODE
+            if self.detach_uploads and lane_of(args) == "upload":
+                return self._run_in_worker(job, jid, i, args, add_out, fresh=mode == "restart")
             # its own process group: Stop (and the Studio quitting) ends the command AND its ffmpeg / Chromium children
             p = subprocess.Popen([sys.executable, "-m", "khordegir", *args], cwd=str(cwd), stdout=subprocess.PIPE,
                                  stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", env=env,
@@ -620,6 +629,8 @@ class Jobs:
                 job["step"], job["label"] = i, st["label"]
                 job["inner"], job["progress"] = None, None
                 lane = lane_of(st["args"])
+                if lane == "upload" and self.detach_uploads:
+                    lane = ""  # the background uploader keeps its own queue (one at a time, or "Upload simultaneously")
                 if lane:  # wait for its turn in the export / upload queue (Start now skips it)
                     job["chain"][i - 1]["status"] = "queued"
                     job["waiting"] = {"lane": lane, "since": time.time()}
@@ -655,6 +666,8 @@ class Jobs:
                     add_out(f"\n✗ {fev.get('label') or fev.get('step')}: {fev.get('error')}\n  fix: {fev.get('hint')}\n")
                 job["results"].append({"label": st["label"], "code": code})
                 job["chain"][i - 1]["status"] = "done" if code == 0 else "failed"
+                if code == DETACHED_CODE:
+                    raise StepFailedHint(f"{st['label']}: continues in the background uploader", DETACHED_HINT)
                 if code == STOPPED_CODE:
                     add_out(f"\n■ stopped by you at: {st['label']} — press Resume to continue from this step (nothing finished is redone)\n")
                     raise StepFailedHint(f"{st['label']}: stopped by you", STOPPED_HINT)
@@ -673,8 +686,8 @@ class Jobs:
                 if only:
                     chain_job.run(only=f"c{int(only.get('chain') or 1)}")
                 else:
-                    chain_job.run(resume=mode != "restart", force=[f"c{i}" for i, st in enumerate(steps, 1)
-                                                                   if st["args"] and st["args"][0] in RESUMABLE])
+                    chain_job.run(resume=mode != "restart", force=[] if keep_done else [f"c{i}" for i, st in enumerate(steps, 1)
+                                                                                          if st["args"] and st["args"][0] in RESUMABLE])
             except stp.StepFailed as e:
                 failed = True
                 if e.reason not in job["output"]:  # failed before a step ran (e.g. Retry step: an input is gone)
@@ -703,11 +716,15 @@ class Jobs:
             if job.get("stopping"):
                 job["stopped"] = True
             job.pop("stopping", None)
+            job.pop("detaching", None)
+            job.pop("detached", None)
             self._procs.pop(jid, None)
             job["status"] = "failed" if failed else "done"
             job["finished"] = time.time()
 
         first = lane_of(steps[0]["args"]) if steps and not only else ""
+        if first == "upload" and self.detach_uploads:
+            first = ""
         if first:
             self.lanes.enqueue(first, jid)  # its queue place is the order it was started in
         threading.Thread(target=run, daemon=True).start()
@@ -736,11 +753,154 @@ class Jobs:
         """Stop every running chain job (the Studio is quitting): each stays resumable."""
         ids = [j["id"] for j in list(self.jobs.values()) if j.get("status") == "running" and (j.get("spec") or {}).get("steps")]
         for jid in ids:
+            if self.jobs[jid].get("detached"):
+                # an upload in the background uploader goes on without the Studio; the next Studio re-attaches
+                self.jobs[jid]["detaching"] = True
             self.stop(jid)
         end = time.time() + wait
         while any(self.jobs[j].get("status") == "running" for j in ids) and time.time() < end:
             time.sleep(0.05)
         return ids
+
+    # ---- the background uploader (upload_worker.py)
+    def _run_in_worker(self, job: Dict[str, Any], jid: str, i: int, args: List[str], add_out: Callable[[str], None],
+                       fresh: bool = False) -> int:
+        """Run an upload step in the background uploader and mirror it here (steps, %, ETA, log) until it ends. The
+        Studio quitting leaves it running (DETACHED_CODE); Stop / Cancel in the Studio cancels it there."""
+        from . import upload_worker as uw
+        key = f"{jid}:c{i}"
+        spec = job.get("spec") or {}
+        wj = uw.enqueue(key, args, title=job.get("title") or "YouTube upload", env=uw.job_env(args), fresh=fresh,
+                        retry_ended=not job.get("reattach"),
+                        meta={"chain": jid, "step": i, "spec": spec, "project": (job.get("export") or {}).get("projectName", "")})
+        wid = wj["id"]
+        job["detached"] = {"worker": wid}
+        if wj.get("state") in uw.ACTIVE:
+            uw.ensure_worker()
+            add_out(f"↗ handed to the background uploader ({wid}): it keeps going when the Studio is closed, restarted or "
+                    "updated — reopening the Studio shows it again\n")
+        off, last_check = 0, time.time()
+        try:
+            while True:
+                text, off = uw.read_log(wid, off)
+                if text:
+                    add_out(text)
+                wj = uw.get(wid) or wj
+                job["worker"] = {"id": wid, "state": wj.get("state"), "attempts": wj.get("attempts"),
+                                 "error": wj.get("error") or "", "next_try": wj.get("next_try"),
+                                 "position": uw.position(wid) if wj.get("state") == "queued" else 0}
+                if wj.get("snapshot"):
+                    job["inner"] = dict(wj["snapshot"], chain=i)
+                if wj.get("progress"):
+                    job["progress"] = wj["progress"]
+                st = wj.get("state")
+                if st in uw.ENDED:
+                    text, off = uw.read_log(wid, off)
+                    if text:
+                        add_out(text)
+                    uw.ack(wid)
+                    if st == "done":
+                        return 0
+                    if st == "cancelled":
+                        return STOPPED_CODE
+                    add_out(f"\n✗ {wj.get('error') or 'the upload failed'}\n")
+                    return 1
+                if job.get("stopping"):
+                    if job.get("detaching"):
+                        add_out("\n↗ the Studio is closing — the upload goes on in the background uploader\n")
+                        return DETACHED_CODE
+                    uw.cancel(wid)
+                    end = time.time() + 15
+                    while (uw.get(wid) or {}).get("state") in uw.ACTIVE and time.time() < end:
+                        time.sleep(0.1)
+                    return STOPPED_CODE
+                if time.time() - last_check > 5:  # the worker died (killed, reboot): start another, it resumes
+                    last_check = time.time()
+                    if not uw.worker_info().get("alive"):
+                        uw.ensure_worker()
+                time.sleep(0.4)
+        finally:
+            if not job.get("detaching"):
+                job.pop("detached", None)
+
+    def reattach_uploads(self) -> List[str]:
+        """Studio start: every export chain whose upload the background uploader still runs (or finished while no Studio
+        was open) is picked up again as a job of the job panel — finished chain steps are kept, so it only follows the
+        upload. Returns the chain ids."""
+        from . import upload_worker as uw
+        if not self.detach_uploads:
+            return []
+        out: List[str] = []
+        jobs = uw.list_jobs()
+        if any(j.get("state") in uw.ACTIVE for j in jobs):
+            uw.ensure_worker()
+        for wj in jobs:
+            meta = wj.get("meta") or {}
+            cid, spec = meta.get("chain"), meta.get("spec") or {}
+            if not cid or not spec.get("steps") or (wj.get("state") in uw.ENDED and wj.get("acked")):
+                continue
+            cur = self.jobs.get(cid)
+            if cur and cur.get("status") == "running":
+                continue
+            try:
+                self.start_chain(spec["steps"], Path(spec.get("cwd") or PKG_DIR.parent), spec.get("extra"), mode="resume",
+                                 title=spec.get("title", ""), keep_done=True, reattach=True)
+                out.append(cid)
+            except Exception as e:  # noqa: BLE001 — one bad record never blocks the Studio start
+                say_terminal(f"could not re-attach upload {wj.get('id')}: {e}")
+        return out
+
+    def uploads(self) -> Dict[str, Any]:
+        """The background uploader: is it running, and every upload in its queue (for the job panel / Jobs & queue)."""
+        from . import upload_worker as uw
+        return {"enabled": self.detach_uploads, "worker": uw.worker_info(), "jobs": [uw.public(j) for j in uw.list_jobs()]}
+
+    def upload_action(self, body: Dict[str, Any]) -> Dict[str, Any]:
+        """cancel · retry · dismiss one upload of the background uploader. Retry of an upload that belongs to an export
+        chain resumes that chain (finished steps kept), so the job panel follows it again."""
+        from . import upload_worker as uw
+        a, wid = str(body.get("action") or ""), str(body.get("id") or "")
+        wj = uw.get(wid)
+        if not wj:
+            raise KeyError(wid)
+        cid = (wj.get("meta") or {}).get("chain")
+        if a == "cancel":
+            if cid and (self.jobs.get(cid) or {}).get("status") == "running":
+                self.jobs[cid]["cancelled"] = True
+                self.stop(cid)
+            else:
+                uw.cancel(wid)
+        elif a == "retry":
+            spec = (wj.get("meta") or {}).get("spec") or {}
+            if cid and spec.get("steps") and (self.jobs.get(cid) or {}).get("status") != "running":
+                uw.retry(wid)
+                self.start_chain(spec["steps"], Path(spec.get("cwd") or PKG_DIR.parent), spec.get("extra"), mode="resume",
+                                 title=spec.get("title", ""), keep_done=True)
+            else:
+                uw.retry(wid)
+                uw.ensure_worker()
+        elif a == "dismiss":
+            if not uw.dismiss(wid):
+                raise ValueError("a queued or running upload cannot be dismissed — cancel it first")
+        else:
+            raise ValueError(f"unknown upload action {a!r} (cancel | retry | dismiss)")
+        return {"ok": True, **self.uploads()}
+
+    def sync_upload_limit(self) -> None:
+        """The Studio's "Upload simultaneously" / upload limit → the background uploader's settings."""
+        if not self.detach_uploads:
+            return
+        try:
+            from . import upload_worker as uw
+            st = self.lanes.settings()["upload"]
+            uw.set_limit(st["limit"] if st["parallel"] else 1)
+        except Exception:  # noqa: BLE001
+            pass
+
+    def blocking(self) -> List[Dict[str, Any]]:
+        """The running jobs that closing / restarting / updating the Studio would end (uploads in the background
+        uploader do not count: they go on by themselves)."""
+        return [b for b in self.running() if b.get("stoppable") and b.get("blocksQuit", True)]
 
     def set_low_priority(self, on: bool) -> None:
         """A take started (True) / stopped (False) recording: renice the running export / upload commands."""
@@ -768,6 +928,17 @@ class Jobs:
         else:
             b.update(queued=False, lane=lane_of(((j.get("spec") or {}).get("steps") or [{}])[max(0, min(len((j.get("spec") or {}).get("steps") or [1]), int(j.get("step") or 1)) - 1)].get("args") or []) if (j.get("spec") or {}).get("steps") else "", position=0)
         ex = j.get("export") or {}
+        wk = j.get("worker") or {}
+        if j.get("detached") and j.get("status") == "running":
+            # its upload runs in the background uploader: closing / restarting / updating the Studio does not end it
+            b.update(background=True, blocksQuit=False, workerId=wk.get("id") or j["detached"].get("worker"),
+                     workerState=wk.get("state") or "", workerError=wk.get("error") or "")
+            if wk.get("state") == "queued":
+                pos = wk.get("position") or 0
+                retry_in = max(0, int((wk.get("next_try") or 0) - time.time()))
+                b.update(queued=True, lane="upload", position=pos, eta=None,
+                         step=(f"Retrying in {retry_in} s — {wk.get('error')}" if retry_in and wk.get("error")
+                               else f"Queued — #{pos} in the background uploader" if pos else "Waiting for the background uploader"))
         b.update(project=ex.get("projectName") or j.get("project") or "", projectTitle=ex.get("projectTitle") or "",
                  out=ex.get("outName") or "", started=j.get("started"), finished=j.get("finished"), stopped=bool(j.get("stopped")),
                  cancelled=bool(j.get("cancelled")), now=j["id"] in self.lanes.now)
@@ -789,8 +960,10 @@ class Jobs:
         jid = str(body.get("id") or "")
         if a == "parallel":
             self.lanes.configure(str(body.get("lane") or ""), parallel=bool(body.get("on")))
+            self.sync_upload_limit()
         elif a == "limit":
             self.lanes.configure(str(body.get("lane") or ""), limit=int(body.get("limit") or 1))
+            self.sync_upload_limit()
         elif a == "move":
             if not self.lanes.move(jid, int(body.get("to") or 1)):
                 raise ValueError("that job is not waiting in a queue")
@@ -869,6 +1042,9 @@ class Jobs:
 
 
 STOPPED_CODE = -15  # the code a stopped step reports (like SIGTERM)
+DETACHED_CODE = -1001  # the Studio closed while the background uploader runs the step: it goes on there
+DETACHED_HINT = ("the upload continues in the background uploader — reopening the Studio shows it again; "
+                 "`python3 -m khordegir upload-worker status` shows it in a terminal")
 STOPPED_HINT = "you stopped it — press Resume to continue from this step; nothing finished is done again"
 LOW_NICE = 10
 
@@ -932,7 +1108,7 @@ def job_brief(job: Dict[str, Any]) -> Dict[str, Any]:
     steps = spec.get("steps") or []
     if steps and (steps[min(i, len(steps)) - 1].get("args") or [""])[0] == "publish":
         kind = "upload"
-    return {"kind": kind, "stoppable": bool(spec.get("steps")), "step": step, "stepNo": i, "stepsTotal": n,
+    return {"kind": kind, "stoppable": bool(spec.get("steps")), "blocksQuit": True, "step": step, "stepNo": i, "stepsTotal": n,
             "pct": round(max(0.0, min(100.0, pct)), 1), "eta": eta if isinstance(eta, (int, float)) else None}
 
 
@@ -1402,6 +1578,10 @@ class LiveApp:
         except Exception:  # noqa: BLE001 — never block the Studio on a settings file
             q = None
         self._apply_queue(q)
+        self.jobs.sync_upload_limit()
+        if self.jobs.detach_uploads:  # uploads the background uploader ran while no Studio was open: back in the job panel
+            threading.Thread(target=self.jobs.reattach_uploads, name="khordegir-reattach-uploads", daemon=True).start()
+        self.when_idle: Dict[str, Any] = {}  # "Restart / Update when finished": what waits for the running jobs
         self._beat_lock = threading.Lock()
         self._beat_timer: Optional[threading.Timer] = None
         self._load(project_dir)
@@ -1514,6 +1694,49 @@ class LiveApp:
                 self.jobs.lanes.configure(lane, parallel=c.get("parallel"), limit=c.get("limit"))
             except (ValueError, TypeError):
                 pass
+
+    # ---- restart / update guard: never while an export (or an upload that runs in the Studio) would be cut off
+    def busy_info(self) -> Dict[str, Any]:
+        """What a restart / update of the Studio would end now: a take being recorded, and the blocking jobs (each with
+        its step, % and ETA). Uploads in the background uploader are not in it: they go on by themselves."""
+        rec = False
+        try:
+            rec = bool(getattr(self.recorder, "open", None))
+        except Exception:  # noqa: BLE001
+            pass
+        from . import live_publish as _lp
+        jobs = self.jobs.blocking() + _lp.publish_brief()  # + an upload of Channel → Publish (it runs in the Studio)
+        lines = [f"{j.get('title') or 'Job'}: " + " · ".join(x for x in (
+            f"step {j['stepNo']}/{j['stepsTotal']}" if (j.get("stepsTotal") or 1) > 1 else "", str(j.get("step") or ""),
+            f"{float(j.get('pct') or 0):.0f}%", f"ETA {_mmss(j['eta'])}" if j.get("eta") is not None else "") if x) for j in jobs]
+        why = "a take is being recorded" if rec else (
+            f"an export is running ({lines[0]})" if len(jobs) == 1 else f"{len(jobs)} exports are running" if jobs else "")
+        return {"busy": bool(rec or jobs), "recording": rec, "jobs": jobs, "lines": lines, "reason": why}
+
+    def defer_until_idle(self, what: str, fn: Callable[[], Any], poll: float = 1.0) -> Dict[str, Any]:
+        """"Restart / Update when finished": run ``fn`` once nothing records or exports (one pending action per
+        ``what``; asking again replaces it). :meth:`cancel_when_idle` drops it."""
+        token = uuid.uuid4().hex
+        self.when_idle[what] = {"what": what, "since": time.time(), "token": token}
+
+        def wait() -> None:
+            while (self.when_idle.get(what) or {}).get("token") == token:
+                if not self.busy_info()["busy"]:
+                    self.when_idle.pop(what, None)
+                    try:
+                        fn()
+                    except Exception as e:  # noqa: BLE001
+                        say_terminal(f"{what} when finished failed: {error_text(e, tb=True)}")
+                    return
+                time.sleep(poll)
+        threading.Thread(target=wait, name=f"khordegir-when-idle-{what}", daemon=True).start()
+        return {"ok": True, "deferred": True, "what": what, **{k: v for k, v in self.busy_info().items() if k != "busy"}}
+
+    def cancel_when_idle(self, what: str) -> bool:
+        return self.when_idle.pop(what, None) is not None
+
+    def when_idle_info(self) -> List[Dict[str, Any]]:
+        return [{"what": w["what"], "since": w["since"]} for w in list(self.when_idle.values())]
 
     def remember_queue(self) -> None:
         """Keep the queue settings in the prefs (they apply to every project and the next Studio start)."""
@@ -2502,7 +2725,11 @@ class LiveApp:
                     return self._json(app.jobs.queue())
                 if p == "/live/jobs":  # failed / interrupted jobs (also from before a Studio restart) that can be resumed
                     # running: also each one's step, % and ETA (the desktop app's quit guard asks before quitting)
-                    return self._json({"jobs": app.jobs.unfinished(), "running": app.jobs.running()})
+                    from . import live_publish as _lp
+                    return self._json({"jobs": app.jobs.unfinished(), "running": app.jobs.running() + _lp.publish_brief(),
+                                       "blocking": app.jobs.blocking() + _lp.publish_brief(), "whenIdle": app.when_idle_info()})
+                if p == "/live/uploads":  # the background uploader: worker + every upload in its queue
+                    return self._json(app.jobs.uploads())
                 if p.startswith("/live/run/"):
                     jid = p[len("/live/run/"):]
                     job = app.jobs.get(jid)
@@ -2628,6 +2855,14 @@ class LiveApp:
                     rep = rep if isinstance(rep, dict) else {"text": str(rep)}
                     say_terminal(f"page ({rep.get('where') or 'studio'}):\n" + str(rep.get("text") or "(no details sent)")[:20000])
                     return self._json({"ok": True})
+                if url.path == "/live/uploads":  # the background uploader: {action: cancel | retry | dismiss, id}
+                    try:
+                        body = json.loads(self.rfile.read(n) or b"{}")
+                        return self._json(app.jobs.upload_action(body if isinstance(body, dict) else {}))
+                    except KeyError as e:
+                        return self._fail(url.path, ValueError(f"no such upload: {e}"), 404, locals().get("body"))
+                    except (ValueError, TypeError, OSError) as e:
+                        return self._fail(url.path, e, 400, locals().get("body"))
                 if url.path == "/live/queue":  # reorder · start now · pause · cancel · resume · parallel uploads / exports
                     try:
                         body = json.loads(self.rfile.read(n) or b"{}")
@@ -3012,7 +3247,7 @@ def serve_guarded(srv: Any, jobs: Jobs, confirm_window: float = 5.0, out: Any = 
                 srv.serve_forever()
                 break
             except KeyboardInterrupt:
-                busy = [j for j in jobs.running() if j.get("stoppable")]
+                busy = [j for j in jobs.running() if j.get("stoppable") and j.get("blocksQuit", True)]
                 if busy and time.time() - armed > confirm_window:
                     armed = time.time()
                     lines = "\n".join(f"    {j['title']}: step {j['stepNo']}/{j['stepsTotal']} · {j['step']} · {j['pct']:.0f}%"

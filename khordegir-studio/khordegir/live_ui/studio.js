@@ -2780,6 +2780,8 @@
 
   // ---------------------------------------------------------------- Channel → Playlists
   let plDoc = null, plCur = "";
+  // like postJ, but an {ok: false} answer is returned (the restart / update guard answers {ok: false, busy: true, …})
+  const postRaw = async (url, body) => { const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) }); return r.json(); };
   const postJ = async (url, body) => { const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) }); const j = await r.json(); if (!r.ok || j.ok === false) throw new Error(j.error || r.statusText); return j; };
   async function copyText(t, what) {
     try { await navigator.clipboard.writeText(t); setStatus(`${what} copied`); }
@@ -3345,7 +3347,15 @@
     if (UPD.last && UPD.last.running) return;
     updGoState(false, ""); $("updRetry").hidden = true;
     let j;
-    try { j = await postJ("/live/update", { stash: true, resume: !!resume }); } catch (e) { $("updResult").textContent = "✗ " + e.message; return; }
+    try { j = await postRaw("/live/update", { stash: true, resume: !!resume }); } catch (e) { $("updResult").textContent = "✗ " + e.message; return; }
+    if (j && j.ok === false && !j.busy) { $("updResult").textContent = "✗ " + (j.error || "the update did not start"); updGoState(true, ""); return; }
+    if (j && j.busy) {  // an export runs: the checkout must not change under it — update when it is finished?
+      updGoState(true, "");
+      if (!(await askWhenIdle(j, "updating"))) { $("updResult").textContent = "Not updated: " + j.error + "."; return; }
+      await postJ("/live/update", { stash: true, resume: !!resume, when_idle: true }).catch(() => {});
+      $("updResult").textContent = "⏳ The update starts by itself when the running export is finished (Help → Update… shows it).";
+      return;
+    }
     updFollow(j && j.already);
   }
   $("updGo").onclick = () => updStart(false);
@@ -3436,14 +3446,27 @@
     if (j.ok === false) { $("updResult").textContent = "✗ " + j.error; return; }
     $("updResult").textContent = "✓ Rolled back — restart the Studio when you are ready to use the previous version."; $("updRestart").hidden = false; updReadyBadge();
   };
+  // an export running (or a take recording) is never cut off by a restart: the server answers {busy, reason, lines};
+  // "Restart when finished" queues it (the server restarts by itself once nothing exports). Uploads that run in the
+  // background uploader do not hold it back — they go on through the restart.
+  async function askWhenIdle(r, verb) {
+    const lines = (r.lines || []).map((l) => "• " + l).join("\n");
+    return confirm(`${r.reason ? r.reason.charAt(0).toUpperCase() + r.reason.slice(1) : "An export is running"} — ${verb} now would stop it.\n\n${lines}\n\nOK: ${verb} by itself as soon as it is finished.\nCancel: keep working (nothing changes).`);
+  }
   async function restartAfterUpdate() {
     if (rec) { $("updResult").textContent = "Stop the recording first, then press Restart now."; return; }
     if (window.khordegirDesktop && window.khordegirDesktop.restartApp) {
       const r = await window.khordegirDesktop.restartApp().catch((e) => ({ ok: false, error: e.message }));
       if (r && r.ok) return;
+      if (r && r.deferred) { $("updResult").textContent = "⏳ The app restarts by itself when the running export is finished."; return; }
       if (r && r.error) { $("updResult").textContent = "Not restarted: " + r.error + "."; return; }
     }
-    await postJ("/live/update/restart", {}).catch(() => {});
+    const r0 = await postRaw("/live/update/restart", {}).catch((e) => ({ ok: false, error: e.message }));
+    if (r0 && r0.busy) {
+      if (!(await askWhenIdle(r0, "restarting"))) { $("updResult").textContent = "Not restarted: " + r0.error + "."; return; }
+      await postJ("/live/update/restart", { when_idle: true }).catch(() => {});
+      $("updResult").textContent = "⏳ The Studio restarts by itself when the running export is finished (then this page reloads).";
+    }
     const t0 = Date.now();
     const wait = async () => { try { const r = await fetch("/live/ping", { cache: "no-store" }); if (r.ok && Date.now() - t0 > 1500) return location.reload(); } catch (_) {} setTimeout(wait, 700); };
     setTimeout(wait, 1200);
@@ -3459,10 +3482,10 @@
   async function autoUpdate() {
     if (prefs.autoUpdate === false || AUTO.busy || UPD.ready || UPD.checking || (UPD.last && UPD.last.running)) return "off";
     if (AUTO.failedAt && Date.now() - AUTO.failedAt < 6 * 3600 * 1000) return "backoff";  // a failed one: not again for 6 h
-    if (rec || (window.KhFloat && KhFloat.running().length) || $("dlgUpdate").open) return "busy";
+    if (rec || (window.KhFloat && (KhFloat.blocking || KhFloat.running)().length) || $("dlgUpdate").open) return "busy";
     let s; try { s = await updCheck(true); } catch (_) { return "offline"; }
     if (!s || !s.available || !s.updatable) return "none";
-    if (rec || (window.KhFloat && KhFloat.running().length)) return "busy";  // tries again at the next check
+    if (rec || (window.KhFloat && (KhFloat.blocking || KhFloat.running)().length)) return "busy";  // tries again at the next check
     AUTO.busy = true;
     try {
       const j = await postJ("/live/update", { stash: true, auto: true }).catch((e) => ({ ok: false, error: e.message }));

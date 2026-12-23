@@ -41,8 +41,11 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 from . import channel as chn
 from . import playlists as pls
 
-API = "https://www.googleapis.com/youtube/v3"
-UPLOAD = "https://www.googleapis.com/upload/youtube/v3"
+# KHORDEGIR_GOOGLEAPIS_BASE: a stand-in for https://www.googleapis.com (the background uploader's integration test runs
+# a real `khordegir publish` in other processes against a local fake resumable-upload server)
+_GAPI = (os.environ.get("KHORDEGIR_GOOGLEAPIS_BASE") or "https://www.googleapis.com").rstrip("/")
+API = f"{_GAPI}/youtube/v3"
+UPLOAD = f"{_GAPI}/upload/youtube/v3"
 AUTH_URI = "https://accounts.google.com/o/oauth2/v2/auth"
 TOKEN_URI = "https://oauth2.googleapis.com/token"
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload", "https://www.googleapis.com/auth/youtube",
@@ -1386,6 +1389,7 @@ class _Meter:
         self.state, self.note, self.attempt, self.resumed_at = "uploading", "", 0, start
         self._last = 0.0
         self.pos = start
+        self.session = ""
 
     def at(self, pos: int, force: bool = False) -> None:
         now = time.time()
@@ -1402,9 +1406,14 @@ class _Meter:
         if self.progress:
             self.progress(self.pos / self.size)
         if self.detail:
-            self.detail({"sent": self.pos, "size": self.size, "pct": round(100.0 * self.pos / self.size, 2),
-                         "rate": rate, "eta": None if eta is None else round(eta), "state": self.state, "note": self.note,
-                         "attempt": self.attempt, "resumed_at": self.resumed_at})
+            d = {"sent": self.pos, "size": self.size, "pct": round(100.0 * self.pos / self.size, 2),
+                 "rate": rate, "eta": None if eta is None else round(eta), "state": self.state, "note": self.note,
+                 "attempt": self.attempt, "resumed_at": self.resumed_at}
+            if self.session and os.environ.get("KHORDEGIR_UPLOAD_JOB"):
+                # the background uploader (upload_worker.py) keeps the resumable session + byte offset in its job file;
+                # never sent to a page (the URI lets its holder upload to that video)
+                d["session"] = {"uri": self.session, "offset": self.pos, "size": self.size}
+            self.detail(d)
 
     def set(self, state: str, note: str = "") -> None:
         self.state, self.note = state, note
@@ -1462,6 +1471,7 @@ def upload_video(meta: Dict[str, Any], token: Optional[str] = None, progress: Op
         loc = hd["location"]
         _write_private(sf, {"location": loc, "video": str(path), "size": size, "created": time.time(), "title": meta.get("title", "")})
     m = _Meter(size, sent, progress, detail)
+    m.session = loc
     if sent:
         m.set("uploading", f"resumed at {sent / 1048576:.1f} MB")
     m.at(sent, force=True)

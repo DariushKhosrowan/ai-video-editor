@@ -65,7 +65,9 @@
     const pct = Math.floor(m.overall || 0);
     const eta = status === "running" && m.eta != null ? fmtTime(m.eta) : "";
     const text = [kind + " " + name, step, status === "running" && !queued ? pct + "%" : "", eta && !queued ? "ETA " + eta : ""].filter(Boolean).join(" · ");
-    return { id: job.id, kind, name, step, pct, eta: queued ? "" : eta, status, queued, text };
+    // background: the upload runs in the background uploader — it does not hold back a restart / an update
+    const background = status === "running" && !!q.background;
+    return { id: job.id, kind, name, step, pct, eta: queued ? "" : eta, status, queued, text, background };
   }
 
   /** The taskbar: the running jobs' mean progress (0..1) and one line, or -1 when none runs. */
@@ -283,6 +285,8 @@
   }
 
   function running() { return [...jobs.values()].filter((x) => x.chip.status === "running").map((x) => x.chip); }
+  // the running jobs a restart / an update would cut off (not the uploads of the background uploader)
+  function blocking() { return running().filter((c) => !c.background); }
 
   // ---------------------------------------------------------------- a panel
   function make(dlg, opts) {
@@ -381,7 +385,7 @@
     return p;
   }
 
-  const api = { make, movable, jobDockOn, keyOwner, handOver, _setPointer: (v) => { viaPointer = !!v; }, clampRect, chipModel, progressSummary, fmtTime, onJob, wantsNotice, running, renderDock, panels, jobs };
+  const api = { make, movable, jobDockOn, keyOwner, handOver, _setPointer: (v) => { viaPointer = !!v; }, clampRect, chipModel, progressSummary, fmtTime, onJob, wantsNotice, running, blocking, renderDock, panels, jobs };
   root.KhFloat = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (typeof document !== "undefined" && document.addEventListener) {

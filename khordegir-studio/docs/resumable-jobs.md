@@ -155,6 +155,75 @@ generate manifest (force-added; `.khordegir-jobs/` is otherwise ignored) next to
 * `autobuild checkpoint SLUG [--push]` — commit the progress (state + manifest + project files).
 * `autobuild release SLUG` — finished: drop the claim + manifest from the branch before the merge to master.
 
+## YouTube uploads: the background uploader (`khordegir/upload_worker.py`)
+
+The upload step of **Export → Upload + schedule on YouTube** does not run inside the Studio. The Studio hands it to the
+**background uploader** and only watches it, so **closing the Studio or the desktop app, a restart, a crash of the
+Studio and a self-update never stop an upload**.
+
+* **Hand-over**: the chain step `publish …` is queued as an upload job (`upload_worker.enqueue`, id `up-<hash of
+  chain:step>`, idempotent) and the worker is started if none runs (`ensure_worker`). The job panel mirrors the
+  worker's job (publish stages, %, MB, speed, ETA, its log) and says *“↗ in the background uploader — safe to close,
+  restart or update the Studio”*. Stop / Cancel in the Studio cancels it in the worker; **Resume** queues it again (the
+  upload session continues from the same byte).
+* **Detached process**: `python -m khordegir upload-worker run`, started in its own session (`setsid`; Windows:
+  `DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP`, breakaway from the job object when allowed), stdin/stdout not tied to
+  the Studio; it exits by itself after 90 s with nothing to do (`KHORDEGIR_UPLOAD_WORKER_IDLE`). The Studio quitting
+  (SIGTERM, the quit guard, Ctrl+C) leaves its uploads running; their chain step ends as *“continues in the background
+  uploader”*.
+* **One worker per user**: `worker.lock` is held with `flock` (Windows `msvcrt.locking`) for the worker's life — a second
+  worker exits at once; an OS lock dies with its process, so a crash never leaves a stale lock.
+* **Queue on disk** in `~/.khordegir/upload-queue/` (`KHORDEGIR_CONFIG_DIR`): `jobs/<id>.json` (state queued / running /
+  done / failed / cancelled, attempts, next retry, last progress, the resumable session URI + byte offset, result,
+  error; mode 0600 — the session URI lets its holder upload to that video, so it is never sent to a page),
+  `logs/<id>.log`, `cancel/<id>` flags, `settings.json` (how many at once: the Jobs & queue panel's *Upload
+  simultaneously* / limit), `worker.json` (pid, code), `worker.log`. Every write is atomic and made under `queue.lock`.
+* **Resumable protocol**: each run is a normal `khordegir publish`; its upload saves the session URI before the first
+  byte (`youtube.session_file`), and a rerun asks YouTube which bytes it has (`PUT Content-Range: bytes */size` → `308
+  Range`) and goes on from there; the steps after the upload (captions, thumbnail, playlist, schedule) are their own
+  resumable `steps.Job`, so a rerun never uploads twice.
+* **Retries**: a run that ends on a network-type error (timeouts, connection resets, HTTP 5xx / 429 …) is queued again
+  after 30 s, 2, 5, 15, 30 min (6 attempts; the upload itself also rides out short drops for 45 min); a run that was
+  killed (signal) resumes after 3 s; a real error (pre-flight, duplicate, sign-in, quota) fails the job with its reason.
+* **Crash / reboot**: a worker that died leaves `running` jobs behind; the next worker (started by the next Studio, or
+  `khordegir upload-worker ensure`) stops a publish run its predecessor left (so two runs never send the same upload)
+  and re-queues them — they resume from the confirmed byte. Nothing restarts the worker at boot by itself: the Studio
+  does when it opens.
+* **Re-attach**: at start the Studio (`Jobs.reattach_uploads`) picks up every export chain whose upload is still queued
+  / running — or finished while no Studio was open — as a job of the job panel again (`keep_done`: the finished export
+  steps are kept, nothing is re-encoded), shows its live progress, and acknowledges the result when it ends.
+* **Pinned code**: a job runs from a snapshot of the `khordegir` package taken when it was queued
+  (`upload-queue/code/<content hash>/khordegir/`, the big asset folders left out), and so does the worker — a self-update
+  that rewrites the git checkout (or an AppImage whose mount goes away when the app closes) cannot hand a running upload
+  half-updated modules. Snapshots no queued / running job needs are pruned after 2 days. The Python interpreter (the
+  venv) is shared: an update that reinstalls Python packages mid-upload is the remaining (small) risk — `publish` uses
+  only the standard library for the upload itself.
+* **CLI**: `khordegir upload-worker status [--json]` · `ensure` · `cancel ID` · `retry ID` · `dismiss ID` · `run`.
+  Studio API: `GET /live/uploads`, `POST /live/uploads {action: cancel|retry|dismiss, id}`.
+* `KHORDEGIR_UPLOAD_WORKER=0` turns it off (the upload runs as a child of the Studio, as before, and is guarded like an
+  export). Channel → Publish to YouTube… still uploads inside the Studio; it is guarded like an export.
+* **Exports stay in the Studio** (they use the GPU / CPU and the recording priority logic); they are guarded instead:
+  see *Quit / restart / update guard* below. They could be detached the same way later — the export chain is already
+  resumable step by step — but that is not done.
+
+## Quit / restart / update guard
+
+While an **export** runs (or an upload that runs inside the Studio), nothing ends it without asking:
+
+| way out | where | what happens |
+|---|---|---|
+| window ×, App → Quit, Ctrl+Q, tray → Quit | desktop `main.js` + `lib/quitguard.js` | dialog with the job, step, % and ETA: Keep working · Hide window · **Quit when finished** · Stop the job and quit |
+| Help → Update… → Restart now (desktop) | `kd:restart` IPC | same dialog for *restart*: **Restart when finished** relaunches by itself when the export ends |
+| App → Restart Studio server / Open project (server restart) | `openProject` | same dialog for *server* |
+| Help → Update… → Restart now (browser) | `POST /live/update/restart` | `{busy, reason, lines}` → the page asks; `{when_idle: true}` queues it, `{cancel: true}` drops it |
+| Help → Update… → Update now | `POST /live/update` | refused while an export runs (the checkout would change under it); `when_idle` queues it |
+| automatic update | `POST /live/update {auto}` | deferred (`{deferred: true}`), tried again at the next check |
+| Ctrl+C in the terminal | `serve_guarded` | asks for a second Ctrl+C |
+
+A queued “… when finished” is shown in the App menu (*Cancel “Restart when finished”*) and in `GET /live/jobs`
+(`whenIdle`). Uploads in the background uploader carry `blocksQuit: false` in `/live/jobs` and never block any of these.
+A signal (SIGTERM, the session ending) never asks.
+
 ## Editor autosave + crash recovery
 
 The slide editor (`/editor/`, `server.js`) keeps every unsaved edit twice: at once in the browser (localStorage
@@ -206,3 +275,8 @@ drop-in, manifest on another checkout), `tests/test_resumable_pipelines.py` (sti
 panel jobs), `tests/test_autobuild_resume.py` (cut off on one clone, continued on a fresh one),
 `tests/test_editor_recovery.py` + `lib/editorDraft.test.js` (autosave, restore, save clears),
 `tests/test_settings_sections.py` (section resets, per-project view, Profiles tab).
+`tests/test_upload_worker.py` (+ `tests/fake_youtube.py`, a local fake of the resumable upload protocol): queue,
+redaction, code snapshot, one worker per user, the guard (refuse / “when finished” / cancel), and real `khordegir publish`
+runs in other processes — the Studio-like parent SIGKILLed mid-upload (the upload completes byte-identical in one
+session and a new Studio re-attaches to a done chain), the worker SIGKILLed mid-upload (the next one resumes from the
+confirmed byte), cancel + retry. `desktop/test/quitguard.test.js`: “… when finished”, `blocksQuit: false`.

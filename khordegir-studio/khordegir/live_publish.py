@@ -17,7 +17,7 @@ import subprocess
 import sys
 import threading
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, List
 
 from . import channel as chn
 from . import playlists as pls
@@ -159,6 +159,21 @@ def publish(app: Any, body: Dict[str, Any]) -> Dict[str, Any]:
     return {"ok": True, "started": True}
 
 
+def publish_brief() -> List[Dict[str, Any]]:
+    """Channel → Publish runs its upload inside the Studio (not as a job of the job panel): while it runs, the quit /
+    restart / update guards see it as one running upload (step, %, ETA) — quitting would cut it off (the resumable
+    session is kept: Publish again continues from the last byte YouTube has)."""
+    if not _STATE.get("running"):
+        return []
+    up = _STATE.get("upload") or {}
+    st = str(_STATE.get("stage") or "")
+    pct = up.get("pct") if st == "upload" and up.get("pct") is not None else 100.0 * float(_STATE.get("progress") or 0)
+    return [{"id": "publish-dialog", "title": "YouTube upload (Channel → Publish)", "status": "running", "kind": "upload",
+             "stoppable": True, "blocksQuit": True, "step": "Upload" if st == "upload" else (st.capitalize() or "Starting"),
+             "stepNo": 1, "stepsTotal": 1, "pct": round(float(pct or 0), 1), "eta": up.get("eta") if st == "upload" else None,
+             "queued": False}]
+
+
 def publish_status() -> Dict[str, Any]:
     return {"ok": True, **{k: (list(v) if isinstance(v, list) else v) for k, v in _STATE.items()}}
 
@@ -194,11 +209,28 @@ def auto_update_busy(app: Any) -> str:
     except Exception:  # noqa: BLE001
         pass
     try:
-        if app.jobs.running():
+        # uploads in the background uploader do not count: they run from their own copy of the code
+        jobs = app.jobs.blocking() if hasattr(app.jobs, "blocking") else app.jobs.running()
+        if jobs or publish_brief():
             return "an export or upload is running"
     except Exception:  # noqa: BLE001
         pass
     return ""
+
+
+def _guarded(app: Any, body: Dict[str, Any], what: str, fn: Any, verb: str) -> Dict[str, Any]:
+    """A restart / update while an export runs (or a take records) would cut it off: refuse with what runs (step, %,
+    ETA) — or, with ``when_idle``, queue it to run by itself once it is finished. ``cancel``: drop a queued one."""
+    if body.get("cancel"):
+        return {"ok": True, "cancelled": bool(getattr(app, "cancel_when_idle", lambda w: False)(what))}
+    info = app.busy_info() if hasattr(app, "busy_info") else {"busy": False}
+    if not info.get("busy"):
+        return fn()
+    if body.get("when_idle") and hasattr(app, "defer_until_idle"):
+        return app.defer_until_idle(what, fn)
+    return {"ok": False, "busy": True, "error": f"{verb} now would stop it: {info['reason']}",
+            "reason": info["reason"], "lines": info.get("lines") or [], "jobs": info.get("jobs") or [],
+            "recording": info.get("recording", False), "canDefer": True}
 
 
 LOCAL_ONLY = ("/live/youtube", "/live/analytics", "/live/publish", "/live/update", "/live/exports")
@@ -554,9 +586,13 @@ def post_route(app: Any, p: str, body: Dict[str, Any]) -> Any:
                 busy = auto_update_busy(app)
                 if busy:
                     return {"ok": False, "deferred": True, "error": busy}
-            return su.start(app=app, **{k: body[k] for k in ("stash", "branch", "resume") if k in body})
-        if p == "/live/update/restart":
-            return su.restart_server()
+            kw = {k: body[k] for k in ("stash", "branch", "resume") if k in body}
+            if body.get("auto"):
+                return su.start(app=app, **kw)
+            # Update now: the checkout changes under a running export's process (it would load half-updated code)
+            return _guarded(app, body, "update", lambda: su.start(app=app, **kw), "Updating")
+        if p == "/live/update/restart":  # Restart now (browser): the server re-executes itself — never mid-export
+            return _guarded(app, body, "restart", su.restart_server, "Restarting the Studio")
         if p == "/live/update/seen":
             return su.mark_seen()
         if p == "/live/update/rollback":

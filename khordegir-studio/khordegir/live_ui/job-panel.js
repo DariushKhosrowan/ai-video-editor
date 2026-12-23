@@ -63,11 +63,14 @@
         if (typeof pr.pct === "number") line += ` · ${Math.round(pr.pct)}%`;
       }
     } else line = "Starting…";
+    // its upload runs in the background uploader (upload_worker.py): closing, restarting or updating the Studio does not stop it
+    const background = job.status === "running" && !!q.background;
+    if (background) line += " · ↗ in the background uploader — safe to close, restart or update the Studio";
     const stepPct = pr && running && pr.step === running.name && typeof pr.pct === "number" ? pr.pct : null;
     const eta = pr && pr.eta != null ? pr.eta : inner && inner.eta != null ? inner.eta : null;
     const elapsed = (job.finished || Date.now() / 1000) - (job.started || Date.now() / 1000);
     return { steps, overall: Math.max(0, Math.min(100, overall)), stepPct, line, eta: job.status === "running" ? eta : null,
-      elapsed, rate: pr ? fmtRate(pr.rate, pr.rate_unit) : "", failed: failed || null, status: job.status, title: job.title || "Job" };
+      elapsed, rate: pr ? fmtRate(pr.rate, pr.rate_unit) : "", failed: failed || null, status: job.status, title: job.title || "Job", background };
   }
 
   function stepIcon(s) {

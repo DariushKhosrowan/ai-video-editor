@@ -110,7 +110,12 @@ const quitGuard = new QuitGuard({
   getBase: () => (servers && servers.studio && servers.studio.alive() ? servers.studioUrl : ""),
   dialog, getWin: () => mainWin, log,
   onHide: () => hideToTray(),
+  // "… when finished": tell the page (a banner) and keep the tray tooltip honest; the menu can drop it again
+  onDefer: (p) => { log(`quit guard: ${p.action} queued until the running export is finished`); buildMenu(); notifyPage(p); },
 });
+function notifyPage(p) {
+  try { if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send("kd:deferred", { action: p.action, since: p.since }); } catch (_) {}
+}
 // "Hide window, keep running": a tray icon brings it back (where the desktop has no tray: minimised instead)
 function hideToTray() {
   if (!mainWin || mainWin.isDestroyed()) return;
@@ -137,9 +142,10 @@ function showMain() {
   if (tray) { try { tray.destroy(); } catch (_) {} tray = null; }
 }
 // ask before anything that would end the Studio server's jobs; ``then`` runs only when it may go on
+// (or, with "… when finished", by itself once the export ends)
 async function guarded(action, then) {
   if (forceQuit) return then();
-  if (await quitGuard.check(action)) return then();
+  if (await quitGuard.check(action, then)) return then();
   return undefined;
 }
 
@@ -335,6 +341,8 @@ function buildMenu() {
       { label: "Open recordings folder", click: () => { if (config.project) shell.openPath(path.join(config.project, "recordings")); } },
       { type: "separator" },
       { label: "Restart Studio server", click: () => openProject(config.project, { restart: true }) },  // asks first while a job runs
+      ...(quitGuard.pending ? [{ label: `Cancel “${({ quit: "Quit", restart: "Restart", server: "Restart the server" })[quitGuard.pending.action] || "Quit"} when finished”`,
+        click: () => { quitGuard.cancelPending(); log("quit guard: queued action cancelled"); buildMenu(); } }] : []),
       { label: "Diagnostics", click: showDiagnostics },
       Object.assign(updater.menuItem(() => mainWin), { enabled: !IS_PACKAGED }),
       { type: "separator" },
@@ -392,10 +400,12 @@ ipcMain.handle("kd:power-mode", guard((on) => (on ? powerMode.enter() : powerMod
 // Help → Update… finished: restart the whole app on the new code (refused while a take is recording)
 ipcMain.handle("kd:restart", guard(async () => {
   if (recorder && recorder.job) return { ok: false, error: "stop the recording first" };
-  if (!(await quitGuard.check("restart"))) return { ok: false, error: "an export / upload is running — restart when it is done" };
-  log("restart requested after an update");
-  guardPassed = true;
-  return updater.restartApp(app);
+  const restartNow = () => { log("restart requested after an update"); guardPassed = true; return updater.restartApp(app); };
+  if (!(await quitGuard.check("restart", restartNow))) {
+    if (quitGuard.pending && quitGuard.pending.action === "restart") return { ok: false, deferred: true, error: "the app restarts by itself when the running export is finished" };
+    return { ok: false, error: "an export is running — restart when it is done" };
+  }
+  return restartNow();
 }));
 // a running export / upload: its progress on the taskbar / dock icon (the updater's pattern) + the tray's tooltip
 ipcMain.handle("kd:job-progress", guard((p, text) => {

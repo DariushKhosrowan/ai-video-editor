@@ -4,11 +4,15 @@
    Before any of those the app asks the Studio (GET /live/jobs → running[]) and, when a job runs, shows:
 
      "An export/upload is running (Step 2/3 · Upload · 42% · ETA 3:10). Quitting now would stop it."
-     [Keep working] (default) · [Hide window, keep running] · [Stop the job and quit]
+     [Keep working] (default) · [Hide window, keep running] · [Quit when finished] · [Stop the job and quit]
 
    Hide puts the window away (a tray icon brings it back; minimised where no tray exists): the job runs on and the
-   Studio notifies when it ends. Stop asks the Studio to stop each job cleanly (POST /live/run/<id>/stop): the step it was
-   in is marked stopped and Resume continues from it next time. An unreachable Studio never blocks quitting. */
+   Studio notifies when it ends. "… when finished" queues the quit / restart: the guard polls the Studio and does it by
+   itself as soon as no export runs (``QuitGuard.pending``; asking again replaces it, ``cancelPending`` drops it). Stop asks the Studio to stop each job cleanly (POST /live/run/<id>/stop): the step it was
+   in is marked stopped and Resume continues from it next time. An unreachable Studio never blocks quitting.
+
+   Uploads handed to the background uploader (khordegir/upload_worker.py, ``blocksQuit: false`` in /live/jobs) never
+   block: they run in their own detached process and go on through a quit, a restart and an update. */
 
 function fmtTime(sec) {
   if (sec == null || !Number.isFinite(Number(sec))) return "";
@@ -28,6 +32,8 @@ function jobLine(j) {
   return parts.join(" · ");
 }
 
+const LATER = { quit: "Quit when finished", restart: "Restart when finished", server: "Restart the server when finished" };
+
 const ACTIONS = {
   quit: "Quitting now would stop it",
   restart: "Restarting the app now would stop it",
@@ -44,6 +50,7 @@ function describe(jobs, action = "quit") {
   const detail = (n > 1 ? lines.join("\n") + "\n\n" : "") +
     "Keep working: nothing changes.\n" +
     (action === "quit" ? "Hide window: the app keeps running in the background (tray icon) and tells you when it is done.\n" : "") +
+    `${LATER[action] || LATER.quit}: nothing stops now — it happens by itself as soon as the export is finished.\n` +
     "Stop the job: it stops cleanly and stays resumable — press Resume in the Studio's job panel next time; nothing finished is done again.";
   return { message, detail, title: "Export / upload running" };
 }
@@ -51,11 +58,12 @@ function describe(jobs, action = "quit") {
 function buttons(action, canHide) {
   const b = ["Keep working"];
   if (action === "quit" && canHide) b.push("Hide window, keep running");
+  b.push(LATER[action] || LATER.quit);
   b.push(action === "quit" ? "Stop the job and quit" : action === "restart" ? "Stop the job and restart" : "Stop the job and continue");
   return b;
 }
 
-/** Ask; resolves "keep" | "hide" | "stop". Esc / closing the box = Keep working. */
+/** Ask; resolves "keep" | "hide" | "later" | "stop". Esc / closing the box = Keep working. */
 async function ask(dialog, win, jobs, action = "quit", canHide = true) {
   const d = describe(jobs, action);
   const b = buttons(action, canHide);
@@ -64,7 +72,7 @@ async function ask(dialog, win, jobs, action = "quit", canHide = true) {
   const usable = win && !(win.isDestroyed && win.isDestroyed()) && !(win.isVisible && !win.isVisible());
   const r = usable ? await dialog.showMessageBox(win, opts) : await dialog.showMessageBox(opts);
   const label = b[r && typeof r.response === "number" ? r.response : 0] || b[0];
-  return label.startsWith("Hide") ? "hide" : label.startsWith("Stop") ? "stop" : "keep";
+  return label.startsWith("Hide") ? "hide" : label.startsWith("Stop") ? "stop" : label.endsWith("when finished") ? "later" : "keep";
 }
 
 async function getJSON(fetchImpl, url, init) {
@@ -76,12 +84,13 @@ async function getJSON(fetchImpl, url, init) {
   } finally { if (t) clearTimeout(t); }
 }
 
-/** The stoppable jobs running in the Studio at ``base`` ([] when it does not answer: it never blocks quitting). */
+/** The stoppable jobs running in the Studio at ``base`` that quitting would end ([] when it does not answer: it never
+ *  blocks quitting). Uploads in the background uploader (``blocksQuit: false``) are left out: they go on by themselves. */
 async function runningJobs(base, fetchImpl = globalThis.fetch) {
   if (!base || !fetchImpl) return [];
   try {
     const r = await getJSON(fetchImpl, `${base}/live/jobs`);
-    return ((r && r.running) || []).filter((j) => j && j.status === "running" && j.stoppable !== false);
+    return ((r && r.running) || []).filter((j) => j && j.status === "running" && j.stoppable !== false && j.blocksQuit !== false);
   } catch (_) { return []; }
 }
 
@@ -98,15 +107,43 @@ async function stopJobs(base, jobs, fetchImpl = globalThis.fetch) {
   return out;
 }
 
-/** One guard for every way out. ``check(action)`` resolves true when it may go on (nothing runs, or the user chose
- *  Stop and the jobs were stopped), false when it must not (Keep working, Hide, or a question already open). */
+/** One guard for every way out. ``check(action, later)`` resolves true when it may go on (nothing runs, or the user
+ *  chose Stop and the jobs were stopped), false when it must not (Keep working, Hide, "… when finished", or a question
+ *  already open). With "… when finished" ``later()`` is called by itself once no blocking job runs any more. */
 class QuitGuard {
-  constructor({ getBase, dialog, getWin, canHide = () => true, onHide = () => {}, fetchImpl = globalThis.fetch, log = () => {} }) {
-    Object.assign(this, { getBase, dialog, getWin, canHide, onHide, fetchImpl, log });
+  constructor({ getBase, dialog, getWin, canHide = () => true, onHide = () => {}, onDefer = () => {}, fetchImpl = globalThis.fetch, log = () => {}, pollMs = 2000 }) {
+    Object.assign(this, { getBase, dialog, getWin, canHide, onHide, onDefer, fetchImpl, log, pollMs });
     this.asking = null;
+    this.pending = null;  // {action, since, jobs} — the queued "… when finished"
   }
 
-  async check(action = "quit") {
+  /** Run ``fn`` as soon as nothing blocks any more (polls the Studio). One at a time: a new one replaces the old. */
+  defer(action, fn, jobs = []) {
+    this.cancelPending();
+    const p = { action, since: Date.now(), jobs: jobs.map((j) => j.id), timer: null };
+    this.pending = p;
+    const tick = async () => {
+      if (this.pending !== p) return;
+      const left = await runningJobs(this.getBase(), this.fetchImpl);
+      if (this.pending !== p) return;
+      if (left.length) { p.timer = setTimeout(tick, this.pollMs); return; }
+      this.pending = null;
+      this.log(`quit guard: ${action} when finished → now`);
+      try { await fn(); } catch (e) { this.log(`quit guard: ${action} failed: ${e && e.message || e}`); }
+    };
+    p.timer = setTimeout(tick, this.pollMs);
+    try { this.onDefer(p); } catch (_) {}
+    return p;
+  }
+
+  cancelPending() {
+    const p = this.pending;
+    this.pending = null;
+    if (p && p.timer) clearTimeout(p.timer);
+    return !!p;
+  }
+
+  async check(action = "quit", later = null) {
     if (this.asking) return this.asking.then(() => false);  // one question at a time; a second Ctrl+Q waits for it
     const base = this.getBase();
     const jobs = await runningJobs(base, this.fetchImpl);
@@ -116,10 +153,11 @@ class QuitGuard {
     try { choice = await this.asking; } finally { this.asking = null; }
     this.log(`quit guard (${action}): ${jobs.map((j) => j.id).join(",")} → ${choice}`);
     if (choice === "hide") { this.onHide(jobs); return false; }
+    if (choice === "later") { if (typeof later === "function") this.defer(action, later, jobs); return false; }
     if (choice !== "stop") return false;
     await stopJobs(base, jobs, this.fetchImpl);
     return true;
   }
 }
 
-module.exports = { QuitGuard, describe, buttons, ask, runningJobs, stopJobs, jobLine, fmtTime };
+module.exports = { QuitGuard, describe, buttons, ask, runningJobs, stopJobs, jobLine, fmtTime, LATER };
