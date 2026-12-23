@@ -149,23 +149,37 @@
     const steps = [0.1, 0.2, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300];
     return steps.find((s) => s * pps >= 70) || 600;
   }
+  // colours: the theme's tokens (theme.css --k-tl-*), read again when the theme changes
+  const TL_TOKENS = { bg: "#111115", ruler: "#17171c", tick: "#4a4a55", tickMinor: "#2f2f38", text: "#9a978f", empty: "#18181d", emptyText: "#8d8a83",
+    blank: "#1a1a1f", beatA: "#26303f", beatB: "#2d2a3e", beatNum: "#ffcc4d", say: "#c9c5bb", cur: "rgba(120, 200, 255, .07)", wave: "#3ddc97",
+    labelBg: "rgba(0,0,0,.45)", label: "#cfcac0", outside: "rgba(0,0,0,.5)", flagAuto: "#8d8a83", flag: "#e8b93a", flagText: "#111", hover: "rgba(255,255,255,.25)", head: "#ff3b30" };
+  let C = null;
+  function palette() {
+    const cs = getComputedStyle(document.documentElement), o = {};
+    for (const k of Object.keys(TL_TOKENS)) o[k] = cs.getPropertyValue("--k-tl-" + k.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase())).trim() || TL_TOKENS[k];
+    o.danger = cs.getPropertyValue("--k-danger").trim() || "#e74c3c";
+    o.dangerTint = cs.getPropertyValue("--k-tl-danger-tint").trim() || "rgba(231, 76, 60, .10)";
+    return o;
+  }
+  window.addEventListener("khordegir:theme", () => { C = null; if (typeof draw === "function") draw(); });
   function draw() {
     if (!ctx || !tl.open) return;
+    if (!C) C = palette();
     const A = api();
     const W = cv.width / dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = "#111115"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
     const yR = FLAGS, yB = FLAGS + RULER, yW = yB + BEATS, x0 = xOf(0), xEnd = xOf(tl.total);
     // ruler
-    ctx.fillStyle = "#17171c"; ctx.fillRect(0, yR, W, RULER);
+    ctx.fillStyle = C.ruler; ctx.fillRect(0, yR, W, RULER);
     const step = niceStep(tl.pps), from = Math.floor(tl.scroll / tl.pps / step) * step;
     ctx.font = "11px system-ui, sans-serif"; ctx.textBaseline = "middle";
     for (let t = from; t <= tl.total + step && xOf(t) < W + 50; t += step) {
       const x = Math.round(xOf(t)) + 0.5;
-      ctx.strokeStyle = "#4a4a55"; ctx.beginPath(); ctx.moveTo(x, yR + RULER - 9); ctx.lineTo(x, yR + RULER); ctx.stroke();
-      ctx.fillStyle = "#9a978f"; ctx.fillText(step < 1 ? tc(t).slice(0, 8) : tc(t).slice(0, 5), x + 3, yR + 8);
-      for (let k = 1; k < 5; k += 1) { const xs = Math.round(xOf(t + (step * k) / 5)) + 0.5; ctx.strokeStyle = "#2f2f38"; ctx.beginPath(); ctx.moveTo(xs, yR + RULER - 4); ctx.lineTo(xs, yR + RULER); ctx.stroke(); }
+      ctx.strokeStyle = C.tick; ctx.beginPath(); ctx.moveTo(x, yR + RULER - 9); ctx.lineTo(x, yR + RULER); ctx.stroke();
+      ctx.fillStyle = C.text; ctx.fillText(step < 1 ? tc(t).slice(0, 8) : tc(t).slice(0, 5), x + 3, yR + 8);
+      for (let k = 1; k < 5; k += 1) { const xs = Math.round(xOf(t + (step * k) / 5)) + 0.5; ctx.strokeStyle = C.tickMinor; ctx.beginPath(); ctx.moveTo(xs, yR + RULER - 4); ctx.lineTo(xs, yR + RULER); ctx.stroke(); }
     }
     // parts: beats lane + waveform
     tl.parts.forEach((p) => {
@@ -174,8 +188,8 @@
       // beats
       const ev = p.events;
       if (!ev.length) { // no beat timings for this part: say so — never borrow another video's (or beat 1's) scenes
-        ctx.fillStyle = "#18181d"; ctx.fillRect(px0, yB + 2, Math.max(1, px1 - px0 - 1), BEATS - 4);
-        ctx.fillStyle = "#8d8a83"; ctx.font = "italic 11px system-ui, sans-serif";
+        ctx.fillStyle = C.empty; ctx.fillRect(px0, yB + 2, Math.max(1, px1 - px0 - 1), BEATS - 4);
+        ctx.fillStyle = C.emptyText; ctx.font = "italic 11px system-ui, sans-serif";
         ctx.fillText(p.own ? "No scene data for this part (no beat timings)" : "Recorded for another project — no scene data", Math.max(px0, 0) + 8, yB + BEATS / 2);
       }
       for (let k = 0; k < ev.length; k += 1) {
@@ -183,24 +197,24 @@
         if (b <= a) continue;
         const bx0 = xOf(p.off + a), bx1 = xOf(p.off + b);
         if (bx1 < 0 || bx0 > W) continue;
-        ctx.fillStyle = ev[k].blank ? "#1a1a1f" : ev[k].beat % 2 ? "#26303f" : "#2d2a3e";
+        ctx.fillStyle = ev[k].blank ? C.blank : ev[k].beat % 2 ? C.beatA : C.beatB;
         ctx.fillRect(bx0, yB + 2, Math.max(1, bx1 - bx0 - 1), BEATS - 4);
         if (bx1 - bx0 > 26) {
           ctx.save(); ctx.beginPath(); ctx.rect(bx0, yB, bx1 - bx0 - 2, BEATS); ctx.clip();
           const say = sayOf(p, ev[k].beat).replace(/\(pause\)/gi, "").trim();
-          ctx.fillStyle = "#ffcc4d"; ctx.font = "bold 11px system-ui, sans-serif"; ctx.fillText(ev[k].blank ? "■" : String(ev[k].beat), Math.max(bx0, 0) + 5, yB + BEATS / 2);
-          ctx.fillStyle = "#c9c5bb"; ctx.font = "11px system-ui, sans-serif"; ctx.fillText(say, Math.max(bx0, 0) + 24, yB + BEATS / 2);
+          ctx.fillStyle = C.beatNum; ctx.font = "bold 11px system-ui, sans-serif"; ctx.fillText(ev[k].blank ? "■" : String(ev[k].beat), Math.max(bx0, 0) + 5, yB + BEATS / 2);
+          ctx.fillStyle = C.say; ctx.font = "11px system-ui, sans-serif"; ctx.fillText(say, Math.max(bx0, 0) + 24, yB + BEATS / 2);
           ctx.restore();
         }
       }
       // pauses (snap targets) as soft bands
       if (tl.snapPauses) {
-        ctx.fillStyle = "rgba(120, 200, 255, .07)";
+        ctx.fillStyle = C.cur;
         for (const z of p.pauses) ctx.fillRect(xOf(p.off + z.a), yW, Math.max(1, (z.b - z.a) * tl.pps), WAVE);
       }
       // waveform
       const mid = yW + WAVE / 2, amp = WAVE / 2 - 4;
-      ctx.fillStyle = "#3ddc97";
+      ctx.fillStyle = C.wave;
       const xa = Math.max(0, Math.floor(px0)), xb = Math.min(W, Math.ceil(px1));
       for (let x = xa; x < xb; x += 1) {
         const t0 = (x + tl.scroll) / tl.pps - p.off, t1 = (x + 1 + tl.scroll) / tl.pps - p.off;
@@ -211,33 +225,33 @@
       }
       // part boundary + label
       if (p.i > 0) {
-        ctx.strokeStyle = "#e74c3c"; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(Math.round(px0) + 0.5, yB); ctx.lineTo(Math.round(px0) + 0.5, H); ctx.stroke(); ctx.setLineDash([]);
+        ctx.strokeStyle = C.danger; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(Math.round(px0) + 0.5, yB); ctx.lineTo(Math.round(px0) + 0.5, H); ctx.stroke(); ctx.setLineDash([]);
       }
-      ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.fillRect(Math.max(px0, 0) + 2, yW + 2, 44, 15);
-      ctx.fillStyle = "#cfcac0"; ctx.font = "10px system-ui, sans-serif"; ctx.fillText(`Part ${p.i + 1}`, Math.max(px0, 0) + 6, yW + 10);
+      ctx.fillStyle = C.labelBg; ctx.fillRect(Math.max(px0, 0) + 2, yW + 2, 44, 15);
+      ctx.fillStyle = C.label; ctx.font = "10px system-ui, sans-serif"; ctx.fillText(`Part ${p.i + 1}`, Math.max(px0, 0) + 6, yW + 10);
     });
     // outside the program
-    ctx.fillStyle = "rgba(0,0,0,.5)"; if (x0 > 0) ctx.fillRect(0, yR, x0, H); if (xEnd < W) ctx.fillRect(xEnd, yR, W - xEnd, H);
+    ctx.fillStyle = C.outside; if (x0 > 0) ctx.fillRect(0, yR, x0, H); if (xEnd < W) ctx.fillRect(xEnd, yR, W - xEnd, H);
     // flags
     const fl = A.sortedFlags(), cur = A.resumeFlag();
     fl.forEach((f, n) => {
       const x = Math.round(xOf(A.flagAbs(f))) + 0.5; if (x < -20 || x > W + 20) return;
-      const on = cur && cur.id === f.id, col = on ? "#ffcc4d" : f.kind === "auto" ? "#8d8a83" : "#e8b93a";
+      const on = cur && cur.id === f.id, col = on ? C.beatNum : f.kind === "auto" ? C.flagAuto : C.flag;
       ctx.strokeStyle = col; ctx.lineWidth = on ? 2 : 1; ctx.beginPath(); ctx.moveTo(x, FLAGS - 2); ctx.lineTo(x, H); ctx.stroke(); ctx.lineWidth = 1;
       ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x, 1); ctx.lineTo(x + 16, 1); ctx.lineTo(x + 12, 7); ctx.lineTo(x + 16, 13); ctx.lineTo(x, 13); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = "#111"; ctx.font = "bold 10px system-ui, sans-serif"; ctx.fillText(String(n + 1), x + 2, 7.5);
+      ctx.fillStyle = C.flagText; ctx.font = "bold 10px system-ui, sans-serif"; ctx.fillText(String(n + 1), x + 2, 7.5);
     });
     // replaced-after band: everything after the chosen flag will be replaced by the next Record
     if (cur) {
       const x = xOf(A.flagAbs(cur));
-      if (x < W) { ctx.fillStyle = "rgba(231, 76, 60, .10)"; ctx.fillRect(Math.max(0, x), yB, Math.min(W, xEnd) - Math.max(0, x), H - yB); }
+      if (x < W) { ctx.fillStyle = C.dangerTint; ctx.fillRect(Math.max(0, x), yB, Math.min(W, xEnd) - Math.max(0, x), H - yB); }
     }
     // hover line
-    if (tl.hoverX >= 0 && !tl.drag) { ctx.strokeStyle = "rgba(255,255,255,.25)"; ctx.beginPath(); ctx.moveTo(tl.hoverX + 0.5, yR); ctx.lineTo(tl.hoverX + 0.5, H); ctx.stroke(); }
+    if (tl.hoverX >= 0 && !tl.drag) { ctx.strokeStyle = C.hover; ctx.beginPath(); ctx.moveTo(tl.hoverX + 0.5, yR); ctx.lineTo(tl.hoverX + 0.5, H); ctx.stroke(); }
     // playhead
     const hx = Math.round(xOf(tl.head)) + 0.5;
-    ctx.strokeStyle = "#ff3b30"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(hx, yR); ctx.lineTo(hx, H); ctx.stroke(); ctx.lineWidth = 1;
-    ctx.fillStyle = "#ff3b30"; ctx.beginPath(); ctx.moveTo(hx - 6, yR); ctx.lineTo(hx + 6, yR); ctx.lineTo(hx, yR + 8); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = C.head; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(hx, yR); ctx.lineTo(hx, H); ctx.stroke(); ctx.lineWidth = 1;
+    ctx.fillStyle = C.head; ctx.beginPath(); ctx.moveTo(hx - 6, yR); ctx.lineTo(hx + 6, yR); ctx.lineTo(hx, yR + 8); ctx.closePath(); ctx.fill();
   }
 
   // ------------------------------------------------------------------ preview + playhead

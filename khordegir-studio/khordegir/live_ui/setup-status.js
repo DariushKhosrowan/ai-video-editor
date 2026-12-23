@@ -14,7 +14,7 @@
     el.id = "setupBanner"; el.className = "setup-banner"; el.hidden = true; el.setAttribute("role", "status");
     el.setAttribute("data-feature", "studio.setup");
     el.style.cssText = "position:fixed;right:14px;bottom:14px;z-index:9999;max-width:420px;padding:8px 12px;border-radius:10px;" +
-      "background:rgba(20,24,32,.94);color:#e8eef6;font:13px/1.4 system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.4)";
+      "background:var(--k-toast-bg,rgba(20,24,32,.94));color:var(--k-toast-text,#e8eef6);font:13px/1.4 system-ui,sans-serif;box-shadow:0 4px 18px var(--k-shadow,rgba(0,0,0,.4))";
     el.addEventListener("click", (ev) => {
       const b = ev.target.closest("button"); if (!b) return;
       if (b.dataset.do === "retry") fetch("/live/setup/start", { method: "POST" }).then(() => poll(300)).catch(() => {});
@@ -29,7 +29,7 @@
     const bad = s.finished && !s.ready;
     const items = (s.items || []).filter((i) => !i.ok && i.state === "failed");
     b.innerHTML = `<b>${s.running ? "⏳" : bad ? "⚠️" : "✓"} ${esc(s.message)}</b>` +
-      (s.running ? `<div style="height:4px;margin-top:6px;background:#334;border-radius:2px"><div style="height:4px;width:${+s.percent || 0}%;background:#4fc3f7;border-radius:2px"></div></div>` : "") +
+      (s.running ? `<div style="height:4px;margin-top:6px;background:var(--k-progress-track,#334);border-radius:2px"><div style="height:4px;width:${+s.percent || 0}%;background:var(--k-progress,#4fc3f7);border-radius:2px"></div></div>` : "") +
       (bad ? items.map((i) => `<div style="margin-top:4px;opacity:.85">✗ ${esc(i.label)}${i.hint ? `<br><code style="font-size:11px;user-select:all">${esc(i.hint)}</code>` : ""}</div>`).join("") +
         `<div style="margin-top:6px"><button type="button" data-do="retry">Retry</button> <button type="button" data-do="hide">Hide</button></div>` : "");
     b.hidden = false;
