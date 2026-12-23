@@ -278,6 +278,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_uw.add_argument("id", nargs="?", default=None, help="Upload job id (from `khordegir upload-worker status`)")
     p_uw.add_argument("--json", action="store_true", help="Machine-readable status")
     p_uw.add_argument("--idle", type=float, default=None, help="run: exit after this many idle seconds (default 90)")
+    p_ew = sub.add_parser("export-worker", help="The background exporter: Export… chains that survive closing, restarting or updating the Studio (status · ensure · cancel ID · retry ID · dismiss ID · run)")
+    p_ew.add_argument("action", nargs="?", default="status", choices=("status", "ensure", "cancel", "retry", "dismiss", "run"))
+    p_ew.add_argument("id", nargs="?", default=None, help="Export job id (from `khordegir export-worker status`)")
+    p_ew.add_argument("--json", action="store_true", help="Machine-readable status")
+    p_ew.add_argument("--idle", type=float, default=None, help="run: exit after this many idle seconds (default 90)")
     p_res = sub.add_parser("resume", help="Resume a job by id (from `khordegir jobs`): finished steps are kept, it continues at the failed step")
     p_res.add_argument("job_id", help="Job id (a unique prefix is enough)")
     p_res.add_argument("--only", default=None, help="Retry only this step")
@@ -954,6 +959,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.command == "playlist":
         from .publish_cli import playlist_cmd
         return playlist_cmd(args)
+    if args.command == "export-worker":
+        from .export_worker import cli as export_worker_cli
+        return export_worker_cli(args)
     if args.command == "upload-worker":
         from .upload_worker import cli as upload_worker_cli
         return upload_worker_cli(args)

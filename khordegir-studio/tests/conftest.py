@@ -15,3 +15,5 @@ def _isolated_config_dir(tmp_path_factory, monkeypatch):
     # uploads run as a child of the Studio in the suite (the export / upload tests fake `python -m khordegir`); the
     # background uploader has its own tests (test_upload_worker.py), which turn it on
     monkeypatch.setenv("KHORDEGIR_UPLOAD_WORKER", "0")
+    # exports likewise run as a child of the Studio here; test_export_worker.py turns the background exporter on
+    monkeypatch.setenv("KHORDEGIR_EXPORT_WORKER", "0")

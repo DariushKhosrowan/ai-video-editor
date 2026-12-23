@@ -490,6 +490,10 @@ class Jobs:
         # queue on disk, so closing / restarting / updating the Studio never ends an upload. KHORDEGIR_UPLOAD_WORKER=0:
         # the old way (the upload runs as a child of the Studio, guarded by the quit guard like an export).
         self.detach_uploads = os.environ.get("KHORDEGIR_UPLOAD_WORKER", "1") != "0"
+        # Export… chains: every step but the upload is handed to the background exporter (export_worker.py), the same
+        # way, so closing / restarting / updating the Studio never ends an export either. KHORDEGIR_EXPORT_WORKER=0:
+        # the export runs as a child of the Studio (guarded by the quit guard).
+        self.detach_exports = os.environ.get("KHORDEGIR_EXPORT_WORKER", "1") != "0"
 
     def attach(self, jid: str, title: str, restart: Any) -> Any:
         """A steps.Job that runs inside the Studio process (setup): returns its ``progress`` callback, which keeps the
@@ -585,6 +589,9 @@ class Jobs:
                 return STOPPED_CODE
             if self.detach_uploads and lane_of(args) == "upload":
                 return self._run_in_worker(job, jid, i, args, add_out, fresh=mode == "restart")
+            if self._exports_detached(job, args):
+                return self._run_in_worker(job, jid, i, args, add_out, fresh=mode == "restart", export=True,
+                                           only=bool(only and only.get("chain") == i))
             # its own process group: Stop (and the Studio quitting) ends the command AND its ffmpeg / Chromium children
             p = subprocess.Popen([sys.executable, "-m", "khordegir", *args], cwd=str(cwd), stdout=subprocess.PIPE,
                                  stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", env=env,
@@ -631,6 +638,8 @@ class Jobs:
                 lane = lane_of(st["args"])
                 if lane == "upload" and self.detach_uploads:
                     lane = ""  # the background uploader keeps its own queue (one at a time, or "Upload simultaneously")
+                elif lane and self._exports_detached(job, st["args"]):
+                    lane = ""  # the background exporter keeps its own queue (the export limit / "Export simultaneously")
                 if lane:  # wait for its turn in the export / upload queue (Start now skips it)
                     job["chain"][i - 1]["status"] = "queued"
                     job["waiting"] = {"lane": lane, "since": time.time()}
@@ -725,6 +734,8 @@ class Jobs:
         first = lane_of(steps[0]["args"]) if steps and not only else ""
         if first == "upload" and self.detach_uploads:
             first = ""
+        elif first and self._exports_detached(job, steps[0]["args"]):
+            first = ""
         if first:
             self.lanes.enqueue(first, jid)  # its queue place is the order it was started in
         threading.Thread(target=run, daemon=True).start()
@@ -763,84 +774,102 @@ class Jobs:
         return ids
 
     # ---- the background uploader (upload_worker.py)
+    def _exports_detached(self, job: Dict[str, Any], args: List[str]) -> bool:
+        """This step of an Export… chain runs in the background exporter (not an upload; not a Studio-only job)."""
+        return bool(self.detach_exports and job.get("export") and args and lane_of(args) != "upload")
+
     def _run_in_worker(self, job: Dict[str, Any], jid: str, i: int, args: List[str], add_out: Callable[[str], None],
-                       fresh: bool = False) -> int:
-        """Run an upload step in the background uploader and mirror it here (steps, %, ETA, log) until it ends. The
-        Studio quitting leaves it running (DETACHED_CODE); Stop / Cancel in the Studio cancels it there."""
+                       fresh: bool = False, export: bool = False, only: bool = False) -> int:
+        """Run a chain step in a background worker — the uploader for ``publish``, the exporter (``export``) for the
+        other steps of an Export… chain — and mirror it here (steps, %, ETA, log) until it ends. The Studio quitting
+        leaves it running (DETACHED_CODE); Stop / Cancel in the Studio cancels it there."""
         from . import upload_worker as uw
+        from . import export_worker as ew
         key = f"{jid}:c{i}"
         spec = job.get("spec") or {}
-        wj = uw.enqueue(key, args, title=job.get("title") or "YouTube upload", env=uw.job_env(args), fresh=fresh,
-                        retry_ended=not job.get("reattach"),
-                        meta={"chain": jid, "step": i, "spec": spec, "project": (job.get("export") or {}).get("projectName", "")})
+        if export:
+            w = ew.Q
+            wj = ew.queue_step(jid, i, spec, args=args, fresh=fresh, retry_ended=not job.get("reattach"), only=only)
+            where = "background exporter"
+        else:
+            w = uw.Q
+            wj = uw.enqueue(key, args, title=job.get("title") or "YouTube upload", env=uw.job_env(args), fresh=fresh,
+                            retry_ended=not job.get("reattach"),
+                            meta={"chain": jid, "step": i, "spec": spec, "project": (job.get("export") or {}).get("projectName", ""),
+                                  "label": (spec.get("steps") or [{}] * i)[i - 1].get("label", "")})
+            where = "background uploader"
         wid = wj["id"]
-        job["detached"] = {"worker": wid}
+        job["detached"] = {"worker": wid, "kind": w.noun}
         if wj.get("state") in uw.ACTIVE:
-            uw.ensure_worker()
-            add_out(f"↗ handed to the background uploader ({wid}): it keeps going when the Studio is closed, restarted or "
+            w.ensure_worker()
+            add_out(f"↗ handed to the {where} ({wid}): it keeps going when the Studio is closed, restarted or "
                     "updated — reopening the Studio shows it again\n")
         off, last_check = 0, time.time()
         try:
             while True:
-                text, off = uw.read_log(wid, off)
+                text, off = w.read_log(wid, off)
                 if text:
                     add_out(text)
-                wj = uw.get(wid) or wj
+                wj = w.get(wid) or wj
                 job["worker"] = {"id": wid, "state": wj.get("state"), "attempts": wj.get("attempts"),
                                  "error": wj.get("error") or "", "next_try": wj.get("next_try"),
-                                 "position": uw.position(wid) if wj.get("state") == "queued" else 0}
+                                 "position": w.position(wid) if wj.get("state") == "queued" else 0}
                 if wj.get("snapshot"):
                     job["inner"] = dict(wj["snapshot"], chain=i)
                 if wj.get("progress"):
                     job["progress"] = wj["progress"]
                 st = wj.get("state")
                 if st in uw.ENDED:
-                    text, off = uw.read_log(wid, off)
+                    text, off = w.read_log(wid, off)
                     if text:
                         add_out(text)
-                    uw.ack(wid)
+                    w.ack(wid)
                     if st == "done":
                         return 0
                     if st == "cancelled":
                         return STOPPED_CODE
-                    add_out(f"\n✗ {wj.get('error') or 'the upload failed'}\n")
+                    add_out(f"\n✗ {wj.get('error') or 'the ' + w.noun + ' failed'}\n")
                     return 1
                 if job.get("stopping"):
                     if job.get("detaching"):
-                        add_out("\n↗ the Studio is closing — the upload goes on in the background uploader\n")
+                        add_out(f"\n↗ the Studio is closing — the {w.noun} goes on in the {where}\n")
                         return DETACHED_CODE
-                    uw.cancel(wid)
+                    w.cancel(wid)
                     end = time.time() + 15
-                    while (uw.get(wid) or {}).get("state") in uw.ACTIVE and time.time() < end:
+                    while (w.get(wid) or {}).get("state") in uw.ACTIVE and time.time() < end:
                         time.sleep(0.1)
                     return STOPPED_CODE
                 if time.time() - last_check > 5:  # the worker died (killed, reboot): start another, it resumes
                     last_check = time.time()
-                    if not uw.worker_info().get("alive"):
-                        uw.ensure_worker()
+                    if not w.worker_info().get("alive"):
+                        w.ensure_worker()
                 time.sleep(0.4)
         finally:
             if not job.get("detaching"):
                 job.pop("detached", None)
 
     def reattach_uploads(self) -> List[str]:
-        """Studio start: every export chain whose upload the background uploader still runs (or finished while no Studio
-        was open) is picked up again as a job of the job panel — finished chain steps are kept, so it only follows the
+        """Studio start: every export chain whose export step (background exporter) or upload (background uploader) a
+        worker still runs (or finished while no Studio was open) is picked up again as a job of the job panel — finished chain steps are kept, so it only follows the
         upload. Returns the chain ids."""
         from . import upload_worker as uw
-        if not self.detach_uploads:
-            return []
+        from . import export_worker as ew
         out: List[str] = []
-        jobs = uw.list_jobs()
-        if any(j.get("state") in uw.ACTIVE for j in jobs):
-            uw.ensure_worker()
+        jobs: List[Dict[str, Any]] = []
+        for on, q in ((self.detach_exports, ew.Q), (self.detach_uploads, uw.Q)):
+            if not on:
+                continue
+            qj = q.list_jobs()
+            if any(j.get("state") in uw.ACTIVE for j in qj):
+                q.ensure_worker()
+            jobs += qj
         for wj in jobs:
             meta = wj.get("meta") or {}
             cid, spec = meta.get("chain"), meta.get("spec") or {}
             if not cid or not spec.get("steps") or (wj.get("state") in uw.ENDED and wj.get("acked")):
                 continue
             cur = self.jobs.get(cid)
-            if cur and cur.get("status") == "running":
+            if (cur and cur.get("status") == "running") or cid in out:
                 continue
             try:
                 self.start_chain(spec["steps"], Path(spec.get("cwd") or PKG_DIR.parent), spec.get("extra"), mode="resume",
@@ -886,14 +915,20 @@ class Jobs:
             raise ValueError(f"unknown upload action {a!r} (cancel | retry | dismiss)")
         return {"ok": True, **self.uploads()}
 
+    reattach_workers = reattach_uploads
+
     def sync_upload_limit(self) -> None:
-        """The Studio's "Upload simultaneously" / upload limit → the background uploader's settings."""
-        if not self.detach_uploads:
-            return
+        """The Studio's "Upload / Export simultaneously" + limits → the background workers' settings."""
         try:
             from . import upload_worker as uw
-            st = self.lanes.settings()["upload"]
-            uw.set_limit(st["limit"] if st["parallel"] else 1)
+            from . import export_worker as ew
+            lanes = self.lanes.settings()
+            if self.detach_uploads:
+                st = lanes["upload"]
+                uw.set_limit(st["limit"] if st["parallel"] else 1)
+            if self.detach_exports:
+                st = lanes["export"]
+                ew.set_limit(st["limit"] if not st["parallel"] else 8)
         except Exception:  # noqa: BLE001
             pass
 
@@ -905,6 +940,12 @@ class Jobs:
     def set_low_priority(self, on: bool) -> None:
         """A take started (True) / stopped (False) recording: renice the running export / upload commands."""
         self.low_priority = bool(on)
+        if self.detach_exports:
+            try:  # the background exporter renices its running commands itself
+                from . import export_worker as ew
+                ew.set_nice(LOW_NICE if on else 0)
+            except Exception:  # noqa: BLE001
+                pass
         for job in list(self.jobs.values()):
             p = self._procs.get(job["id"])
             if job.get("status") != "running" or p is None:
@@ -932,13 +973,15 @@ class Jobs:
         if j.get("detached") and j.get("status") == "running":
             # its upload runs in the background uploader: closing / restarting / updating the Studio does not end it
             b.update(background=True, blocksQuit=False, workerId=wk.get("id") or j["detached"].get("worker"),
+                     workerKind=j["detached"].get("kind") or "upload",
                      workerState=wk.get("state") or "", workerError=wk.get("error") or "")
             if wk.get("state") == "queued":
                 pos = wk.get("position") or 0
                 retry_in = max(0, int((wk.get("next_try") or 0) - time.time()))
-                b.update(queued=True, lane="upload", position=pos, eta=None,
+                wname = "background exporter" if j["detached"].get("kind") == "export" else "background uploader"
+                b.update(queued=True, lane="export" if j["detached"].get("kind") == "export" else "upload", position=pos, eta=None,
                          step=(f"Retrying in {retry_in} s — {wk.get('error')}" if retry_in and wk.get("error")
-                               else f"Queued — #{pos} in the background uploader" if pos else "Waiting for the background uploader"))
+                               else f"Queued — #{pos} in the {wname}" if pos else f"Waiting for the {wname}"))
         b.update(project=ex.get("projectName") or j.get("project") or "", projectTitle=ex.get("projectTitle") or "",
                  out=ex.get("outName") or "", started=j.get("started"), finished=j.get("finished"), stopped=bool(j.get("stopped")),
                  cancelled=bool(j.get("cancelled")), now=j["id"] in self.lanes.now)
@@ -1579,8 +1622,9 @@ class LiveApp:
             q = None
         self._apply_queue(q)
         self.jobs.sync_upload_limit()
-        if self.jobs.detach_uploads:  # uploads the background uploader ran while no Studio was open: back in the job panel
-            threading.Thread(target=self.jobs.reattach_uploads, name="khordegir-reattach-uploads", daemon=True).start()
+        if self.jobs.detach_uploads or self.jobs.detach_exports:
+            # exports / uploads the background workers ran while no Studio was open: back in the job panel
+            threading.Thread(target=self.jobs.reattach_workers, name="khordegir-reattach-workers", daemon=True).start()
         self.when_idle: Dict[str, Any] = {}  # "Restart / Update when finished": what waits for the running jobs
         self._beat_lock = threading.Lock()
         self._beat_timer: Optional[threading.Timer] = None
