@@ -311,7 +311,10 @@ def test_queue_panel_job_windows_and_the_studio_stays_usable(tmp_path, monkeypat
             pg.on("pageerror", lambda e: errs.append(str(e)))
             pg.goto(base + "/studio")
             pg.wait_for_function("window.studio && window.studio.ready", timeout=30000)
-            # a chip per job (running + queued) and the Jobs & queue chip
+            # the Jobs dock shows both; closed, a chip per job (running + queued) and the Jobs & queue chip show bottom left
+            pg.wait_for_function(f"window.KhFloat.jobs.has('{a}') && window.KhFloat.jobs.has('{b}')", timeout=10000)
+            assert pg.locator(f'#floatDock [data-job="{b}"]').count() == 0
+            pg.click("#jobDock .jp-close")
             pg.wait_for_selector(f'#floatDock [data-job="{b}"]', timeout=10000)
             assert "Queued #1" in pg.inner_text(f'#floatDock [data-job="{b}"]')
             assert "1 queued" in pg.inner_text("#floatDock .fl-queue")

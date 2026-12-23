@@ -129,7 +129,7 @@ def test_upload_only_mode_pauses_everything_but_the_jobs_and_resume_restores_it(
             pg.add_init_script(SHIM)
             pg.goto(base + "/studio")
             pg.wait_for_function("window.studio && window.studio.ready", timeout=30000)
-            pg.wait_for_selector(f'#floatDock [data-job="{jid}"]', timeout=10000)
+            pg.wait_for_function(f"window.KhFloat.jobs.has('{jid}')", timeout=10000)
             fast, gap = _polls_in(pg, 3)  # (before the thumbnail page loads: headless software GL slows the page down)
             assert fast >= 4 and gap < 1500, f"normal mode reads a running job every ~0.5 s ({fast} in 3 s, gap {gap})"
             # View → Next-beat thumbnail on
@@ -150,7 +150,7 @@ def test_upload_only_mode_pauses_everything_but_the_jobs_and_resume_restores_it(
             assert pg.evaluate("window.__power") == [True]  # the desktop app was told
             pg.wait_for_function("document.getElementById('pwJobs').textContent.includes('Uploading… 1 job')", timeout=10000)
             assert "ep1.mp4" in pg.inner_text("#pwJobs")
-            assert pg.is_visible(f'#floatDock [data-job="{jid}"]')  # the job chip stays above the screen
+            assert pg.is_visible("#jobDock") or pg.is_visible(f'#floatDock [data-job="{jid}"]')  # the job stays above the screen
             # job progress every 3 s instead of twice a second
             pg.wait_for_timeout(600)
             slow, gap = _polls_in(pg, 7)
@@ -199,7 +199,7 @@ def test_offered_when_only_uploads_run_and_idle_not_now_snoozes(tmp_path):
             pg.add_init_script(SHIM)
             pg.goto(base + "/studio")
             pg.wait_for_function("window.studio && window.studio.ready", timeout=30000)
-            pg.wait_for_selector(f'#floatDock [data-job="{jid}"]', timeout=10000)
+            pg.wait_for_function(f"window.KhFloat.jobs.has('{jid}')", timeout=10000)
             # not idle yet (3 min): no offer
             assert pg.evaluate("window.studio.powerSuggest()") is False and pg.is_hidden("#powerOffer")
             pg.evaluate("window.studio.powerIdleMs = 0")
@@ -209,7 +209,7 @@ def test_offered_when_only_uploads_run_and_idle_not_now_snoozes(tmp_path):
             assert pg.is_hidden("#powerOffer") and pg.evaluate("window.studio.powerSuggest()") is False
             # a reload (snooze gone, still only the upload): accept the offer → the mode
             pg.reload(); pg.wait_for_function("window.studio && window.studio.ready", timeout=30000)
-            pg.wait_for_selector(f'#floatDock [data-job="{jid}"]', timeout=10000)
+            pg.wait_for_function(f"window.KhFloat.jobs.has('{jid}')", timeout=10000)
             pg.evaluate("window.studio.powerIdleMs = 0")
             assert pg.evaluate("window.studio.powerSuggest()") is True
             pg.click("#bPowerOn")
@@ -235,7 +235,7 @@ def test_export_running_beside_upload_is_not_offered(tmp_path):
             pg.add_init_script(SHIM)
             pg.goto(base + "/studio")
             pg.wait_for_function("window.studio && window.studio.ready", timeout=30000)
-            pg.wait_for_selector('#floatDock [data-job="studio-ex3"]', timeout=10000)
+            pg.wait_for_function("window.KhFloat.jobs.has('studio-ex3')", timeout=10000)
             pg.evaluate("window.studio.powerIdleMs = 0")
             assert pg.evaluate("window.studio.powerSuggest()") is False and pg.is_hidden("#powerOffer")
             # …but the menu item still works, and the screen says what runs

@@ -134,7 +134,9 @@
 
   // ---- the dock
   const tracked = new Map();
-  let dock = null;
+  let dock = null, closedFor = new Set();
+  const refloat = () => { try { if (window.KhFloat) window.KhFloat.renderDock(); } catch (_) {} };
+  const showDock = (id) => { if (dock.hidden && closedFor.has(id)) return; if (dock.hidden) { dock.hidden = false; refloat(); } };
   function ensureDock() {
     if (dock) return dock;
     dock = document.createElement("aside");
@@ -143,8 +145,13 @@
     document.body.appendChild(dock);
     const tg = dock.querySelector(".jp-toggle");
     tg.onclick = () => { const c = dock.classList.toggle("collapsed"); tg.textContent = c ? "▴" : "▾"; tg.setAttribute("aria-expanded", String(!c)); try { localStorage.setItem("kh.jobDock.collapsed", c ? "1" : ""); } catch (_) {} };
-    dock.querySelector(".jp-close").onclick = () => { dock.hidden = true; };
+    // × hides the dock for the jobs it shows now (a job started later brings it back); their chips then show bottom left
+    dock.querySelector(".jp-close").onclick = () => { closedFor = new Set(tracked.keys()); dock.hidden = true; refloat(); };
     try { if (localStorage.getItem("kh.jobDock.collapsed")) { dock.classList.add("collapsed"); tg.textContent = "▴"; } } catch (_) {}
+    // drag it by its title bar anywhere — expanded or collapsed (double-click the title: back to the corner)
+    const head = dock.querySelector(".jp-dock-head");
+    head.title = "Drag to move · double-click to put it back in the corner";
+    if (window.KhFloat && window.KhFloat.movable) window.KhFloat.movable(dock, "jobDock", head);
     return dock;
   }
 
@@ -174,7 +181,7 @@
 
   function track(id, opts) {
     if (!id) return;
-    ensureDock(); dock.hidden = false;
+    ensureDock(); showDock(id);
     if (window.Notification && Notification.permission === "default") { try { Notification.requestPermission(); } catch (_) {} }
     let slot = tracked.get(id);
     if (!slot) {
@@ -209,7 +216,7 @@
     const list = (r.jobs || []).filter((j) => !tracked.has(j.id));
     (r.running || []).forEach((j) => { if (!tracked.has(j.id)) track(j.id); });
     if (!list.length) { if (dock) dock.querySelector(".jp-unfinished").innerHTML = ""; return; }
-    ensureDock(); dock.hidden = false;
+    ensureDock(); if (list.some((j) => !closedFor.has(j.id))) showDock("");
     dock.querySelector(".jp-unfinished").innerHTML = "<b>Unfinished jobs</b>" + list.map((j) =>
       `<div class="jp-un"><span>${esc(j.label)}</span> <button type="button" class="btn primary" data-id="${esc(j.id)}" data-mode="resume">Resume</button> <button type="button" class="btn" data-id="${esc(j.id)}" data-mode="restart">Start over</button></div>`).join("");
     dock.querySelectorAll(".jp-un button").forEach((b) => { b.onclick = () => act({ id: b.dataset.id }, b.dataset.mode, null); });

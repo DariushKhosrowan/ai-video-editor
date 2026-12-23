@@ -439,8 +439,32 @@ def test_chips_follow_jobs_flash_and_tab_close_asks(tmp_path, monkeypatch):
             pg.add_init_script("window.__notes = []; window.khordegirDesktopShim = true;")
             pg.goto(base + "/studio")
             pg.wait_for_function("window.studio && window.studio.ready", timeout=30000)
-            # the reloaded page follows the running export again (its dialog shows the job; a chip while it is closed)
+            # the reloaded page follows the running export again. The Jobs dock (bottom right) shows it, so the
+            # bottom-left dock does NOT repeat it as a chip (it covered the Studio's buttons)
+            pg.wait_for_selector("#jobDock:not([hidden])", timeout=10000)
+            pg.wait_for_function(f"window.KhFloat.jobs.has('{jid}')", timeout=10000)
+            assert pg.locator(f'#floatDock [data-job="{jid}"]').count() == 0
+            # both docks move: dragged by the Jobs title bar (also collapsed) and by the bottom-left grip, remembered
+            pg.click("#jobDock .jp-toggle")  # collapsed to its mini bar
+            hb = pg.locator("#jobDock .jp-dock-head b").bounding_box()
+            pg.mouse.move(hb["x"] + 5, hb["y"] + 5); pg.mouse.down(); pg.mouse.move(400, 300, steps=5); pg.mouse.up()
+            box = pg.locator("#jobDock").bounding_box()
+            assert abs(box["x"] - 400) < 40 and abs(box["y"] - 300) < 40, box
+            assert pg.evaluate("JSON.parse(localStorage.getItem('kh.dock.jobDock')).x") > 300
+            pg.dblclick("#jobDock .jp-dock-head b")  # back to its corner
+            assert pg.locator("#jobDock").bounding_box()["x"] > 800
+            pg.click("#jobDock .jp-toggle")
+            # closed: now its chip shows bottom left
+            pg.click("#jobDock .jp-close")
             pg.wait_for_selector(f'#floatDock .fl-chip.job[data-job="{jid}"]', timeout=10000)
+            g = pg.locator("#floatDock .fl-grip").bounding_box()
+            pg.mouse.move(g["x"] + 4, g["y"] + 4); pg.mouse.down(); pg.mouse.move(700, 300, steps=5); pg.mouse.up()
+            g2 = pg.locator("#floatDock .fl-grip").bounding_box()  # the grip went where the mouse took it
+            assert abs(g2["x"] + 4 - 700) < 6 and abs(g2["y"] + 4 - 300) < 6, g2
+            pg.click("#floatDock .fl-fold")  # folded to one button, still movable
+            assert not pg.is_visible(f'#floatDock [data-job="{jid}"]') and pg.is_visible("#floatDock .fl-grip")
+            pg.click("#floatDock .fl-fold")
+            pg.dblclick("#floatDock .fl-grip")
             chip = pg.inner_text(f'#floatDock [data-job="{jid}"]')
             assert "Export + upload take-a.mp4" in chip and "Upload" in chip and "ETA 3:10" in chip
             # the page took the running export over (Export… follows the job it started last)
@@ -459,6 +483,8 @@ def test_chips_follow_jobs_flash_and_tab_close_asks(tmp_path, monkeypatch):
             pg.on("pageerror", lambda e: errs.append(str(e)))
             pg.goto(base + "/studio")
             pg.wait_for_function("window.studio && window.studio.ready", timeout=30000)
+            pg.wait_for_selector("#jobDock:not([hidden])", timeout=10000)
+            pg.click("#jobDock .jp-close")
             pg.wait_for_selector(f'#floatDock .fl-chip.job[data-job="{jid}"]', timeout=10000)
             # (the page has taken the running export over: its dialog follows it)
             pg.wait_for_function("document.getElementById('exStep').textContent.startsWith('Step 2 of 2')", timeout=10000)
@@ -520,7 +546,8 @@ def test_desktop_bridge_gets_taskbar_progress_and_a_notification(tmp_path):
             note = [c for c in pg.evaluate("window.__calls") if c[0] == "notify"][0]
             assert note[1] == "✓ Export take-b.mp4" and note[2] == "Finished"
             pg.wait_for_function("window.__calls.some((c) => c[0] === 'progress' && c[1] === -1)", timeout=10000)
-            assert pg.is_visible(f'#floatDock .fl-chip.job.done[data-job="{jid}"]')
+            pg.click("#jobDock .jp-close")  # the Jobs dock showed it; closed, the done chip stays bottom left
+            pg.wait_for_selector(f'#floatDock .fl-chip.job.done[data-job="{jid}"]', timeout=5000)
             # the desktop app asks before quitting itself: the page adds no beforeunload prompt
             assert pg.evaluate(UNLOAD_ASKS) is False
             b.close()

@@ -564,7 +564,15 @@ dialog.floating .ex-head.dragging { cursor: grabbing; }
 .ex-wbtns { display: inline-flex; gap: 2px; align-items: center; }
 .ex-min { font-size: 24px; }
 /* the dock of minimised panels + running exports (bottom left; the job dock is bottom right) */
-.fl-dock { position: fixed; left: 16px; bottom: 16px; z-index: 30; display: flex; flex-direction: column-reverse; gap: 6px; max-width: min(520px, calc(100vw - 32px)); }
+.fl-dock { position: fixed; left: 16px; bottom: 16px; z-index: 30; display: flex; align-items: flex-end; gap: 4px; max-width: min(560px, calc(100vw - 32px)); }
+.fl-dock .fl-items { display: flex; flex-direction: column-reverse; gap: 6px; min-width: 0; }
+.fl-dock .fl-grip { cursor: grab; user-select: none; touch-action: none; color: #9aa3b2; font-size: 16px; line-height: 1; padding: 9px 4px; border-radius: 8px; background: #10141c; border: 1px solid #2a3344; }
+.fl-dock.dragging .fl-grip { cursor: grabbing; }
+.fl-dock .fl-fold { background: #10141c; color: #c9cfdb; border: 1px solid #2a3344; border-radius: 8px; padding: 6px 8px; cursor: pointer; font: 13px/1 Inter, "Segoe UI", sans-serif; }
+.fl-dock.folded .fl-items { display: none; }
+.jp-dock-head { cursor: grab; user-select: none; touch-action: none; }
+.jp-dock.dragging .jp-dock-head { cursor: grabbing; }
+.jp-dock.collapsed { width: min(340px, calc(100vw - 32px)); }
 .fl-dock[hidden] { display: none; }
 .fl-chip { display: inline-flex; align-items: stretch; background: #10141c; color: #f4f6fb; border: 1px solid #2a3344; border-radius: 999px;
   box-shadow: 0 8px 24px rgba(0,0,0,.45); font: 13px/1.2 Inter, "Segoe UI", sans-serif; overflow: hidden; }

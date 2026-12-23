@@ -125,13 +125,74 @@
   let dock = null, lastProgress = null;
   const desk = () => root.khordegirDesktop || null;
 
+  let items = null, fold = null;
   function ensureDock() {
     if (dock || typeof document === "undefined") return dock;
     dock = document.createElement("div");
     dock.id = "floatDock"; dock.className = "fl-dock"; dock.setAttribute("aria-label", "Minimised panels and running exports");
     dock.setAttribute("data-feature", "export.floating_chips");
+    // a grip to drag the whole dock anywhere (double-click: back to its corner) and a fold that shrinks it to one dot
+    dock.innerHTML = '<span class="fl-grip" title="Drag to move · double-click to put it back in the corner" aria-hidden="true">⠿</span>'
+      + '<button type="button" class="fl-fold" title="Fold away / show again" aria-expanded="true">–</button><div class="fl-items"></div>';
     document.body.appendChild(dock);
+    items = dock.querySelector(".fl-items"); fold = dock.querySelector(".fl-fold");
+    let folded = false; try { folded = localStorage.getItem("kh.floatDock.folded") === "1"; } catch (_) {}
+    const setFold = (on) => {
+      dock.classList.toggle("folded", on); fold.setAttribute("aria-expanded", String(!on));
+      const n = items.children.length; fold.textContent = on ? "▸ " + n : "–";
+      try { localStorage.setItem("kh.floatDock.folded", on ? "1" : ""); } catch (_) {}
+    };
+    fold.onclick = () => setFold(!dock.classList.contains("folded"));
+    dock._setFold = setFold; setFold(folded);
+    movable(dock, "floatDock", dock.querySelector(".fl-grip"));
     return dock;
+  }
+
+  // ---------------------------------------------------------------- docks that move (also when folded / collapsed)
+  /** Drag ``el`` (a fixed dock) by ``handle`` anywhere on screen; the place is remembered (localStorage kh.dock.<key>),
+   *  kept on screen when the window or the dock changes size; double-click the handle: back to its own corner. */
+  function movable(el, key, handle) {
+    if (!el || !handle || el._movable) return;
+    el._movable = true;
+    const LSK = "kh.dock." + key;
+    let pos = null;
+    try { pos = JSON.parse(localStorage.getItem(LSK) || "null"); } catch (_) { pos = null; }
+    const save = () => { try { if (pos) localStorage.setItem(LSK, JSON.stringify(pos)); else localStorage.removeItem(LSK); } catch (_) {} };
+    function apply() {
+      if (!pos) { el.style.left = el.style.top = el.style.right = el.style.bottom = ""; el.classList.remove("moved"); return; }
+      const vw = root.innerWidth || 1280, vh = root.innerHeight || 800, w = el.offsetWidth || 160, h = el.offsetHeight || 40;
+      const x = Math.max(0, Math.min(+pos.x || 0, vw - Math.min(w, vw)));
+      const y = Math.max(TOP, Math.min(+pos.y || 0, vh - Math.min(h, vh - TOP) - 4));
+      el.style.left = x + "px"; el.style.top = y + "px"; el.style.right = "auto"; el.style.bottom = "auto";
+      el.classList.add("moved");
+    }
+    let drag = null;
+    handle.addEventListener("pointerdown", (ev) => {
+      if (ev.button !== 0 || (ev.target !== handle && ev.target.closest && ev.target.closest("button, input, select, a"))) return;
+      const r = el.getBoundingClientRect();
+      drag = { dx: ev.clientX - r.left, dy: ev.clientY - r.top, id: ev.pointerId, moved: false };
+      try { handle.setPointerCapture(ev.pointerId); } catch (_) {}
+      ev.preventDefault();
+    });
+    handle.addEventListener("pointermove", (ev) => {
+      if (!drag || ev.pointerId !== drag.id) return;
+      pos = { x: Math.round(ev.clientX - drag.dx), y: Math.round(ev.clientY - drag.dy) };
+      drag.moved = true; el.classList.add("dragging"); apply();
+    });
+    const end = (ev) => { if (!drag || (ev && ev.pointerId !== drag.id)) return; const m = drag.moved; drag = null; el.classList.remove("dragging"); if (m) save(); };
+    handle.addEventListener("pointerup", end); handle.addEventListener("pointercancel", end);
+    handle.addEventListener("dblclick", (ev) => { if (ev.target.closest && ev.target.closest("button") && ev.target !== handle) return; pos = null; save(); apply(); });
+    root.addEventListener("resize", apply);
+    if (root.ResizeObserver) new root.ResizeObserver(() => { if (pos) apply(); }).observe(el);
+    el._dockPlace = { apply, reset: () => { pos = null; save(); apply(); }, get: () => pos && Object.assign({}, pos) };
+    apply();
+  }
+
+  // the Jobs dock (job-panel.js, bottom right) already shows every job's progress: while it is on screen the job chips
+  // here would only repeat it (and cover the Studio's buttons), so they show only once you close it
+  function jobDockOn() {
+    const jd = typeof document !== "undefined" && document.getElementById("jobDock");
+    return !!(jd && !jd.hidden);
   }
 
   // the panels that show a job (the Export panel for the job it started last, the job's own window); the open one first
@@ -143,8 +204,10 @@
   function renderDock() {
     if (!ensureDock()) return;
     const html = [];
+    const jd = jobDockOn();
     panels.forEach((p) => {
-      const mine = [...jobs.values()].filter((x) => !x.dismissed && ownerOf(x.job) === p);
+      // a minimised panel gets its own chip unless one of its job chips stands for it (none while the Jobs dock shows)
+      const mine = jd ? [] : [...jobs.values()].filter((x) => !x.dismissed && ownerOf(x.job) === p);
       if (p.minimized() && !mine.length) {
         html.push(`<button type="button" class="fl-chip panel" data-panel="${esc(p.key)}" title="Show ${esc(p.opts.label)} again">▣ ${esc(p.opts.label)}</button>`);
       }
@@ -158,6 +221,7 @@
     jobs.forEach((x) => {
       if (x.dismissed) return;
       if (shown(x.job)) return;  // its panel shows it
+      if (jd) return;            // the Jobs dock shows it
       const c = x.chip;
       html.push(`<span class="fl-chip job ${esc(c.status)}${x.flash ? " flash" : ""}" data-job="${esc(c.id)}">` +
         `<button type="button" class="fl-open" title="${esc(c.text)} — click to show" aria-label="${esc(c.text)}">` +
@@ -167,8 +231,9 @@
         `<span class="fl-bar"><i style="width:${c.status === "running" ? c.pct : 100}%"></i></span></button>` +
         (c.status !== "running" ? '<button type="button" class="fl-x" title="Dismiss" aria-label="Dismiss">×</button>' : "") + "</span>");
     });
-    dock.innerHTML = html.join("");
+    items.innerHTML = html.join("");
     dock.hidden = !html.length;
+    if (dock._setFold) dock._setFold(dock.classList.contains("folded"));
     dock.querySelectorAll("[data-queue]").forEach((b) => { b.onclick = () => root.KhJobs && root.KhJobs.openQueue(); });
     dock.querySelectorAll("[data-panel]").forEach((b) => { b.onclick = () => { const p = panels.find((q) => q.key === b.dataset.panel); if (p) p.restore(); }; });
     dock.querySelectorAll("[data-job]").forEach((el) => {
@@ -316,7 +381,7 @@
     return p;
   }
 
-  const api = { make, keyOwner, handOver, _setPointer: (v) => { viaPointer = !!v; }, clampRect, chipModel, progressSummary, fmtTime, onJob, wantsNotice, running, renderDock, panels, jobs };
+  const api = { make, movable, jobDockOn, keyOwner, handOver, _setPointer: (v) => { viaPointer = !!v; }, clampRect, chipModel, progressSummary, fmtTime, onJob, wantsNotice, running, renderDock, panels, jobs };
   root.KhFloat = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (typeof document !== "undefined" && document.addEventListener) {
