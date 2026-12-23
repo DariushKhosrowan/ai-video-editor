@@ -627,8 +627,12 @@ class BgQueue:
                     if alive(j.get("pid")):
                         kill_orphan(int(j["pid"]))
                         log(f"{j['id']}: stopped the run the previous worker left behind (pid {j['pid']})")
-                    self.update(j["id"], lambda x: x.update(state="queued", next_try=0, pid=None,
-                                                             error=f"the previous {self.noun} worker stopped — resuming") and None)
+                    self.update(j["id"], lambda x: x.update(
+                        state="queued", next_try=0, pid=None, runs=int(x.get("runs") or 0) + 1,
+                        history=(list(x.get("history") or []) + [{"run": int(x.get("runs") or 0) + 1, "started": x.get("started"),
+                                                                  "ended": time.time(), "code": None, "outcome": "worker-stopped",
+                                                                  "reason": "the worker running it stopped"}])[-20:],
+                        error=f"the previous {self.noun} worker stopped — resuming") and None)
                     log(f"{j['id']}: resumed after the previous worker stopped")
             while True:
                 now = time.time()
