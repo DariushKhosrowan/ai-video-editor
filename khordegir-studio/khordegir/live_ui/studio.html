@@ -6,6 +6,7 @@
 <title>Khordegir studio</title>
 <script src="/live_ui/live-sync.js?v=20261223a"></script>
 <link rel="stylesheet" href="/live_ui/studio.css?v=20261223dict">
+<link rel="stylesheet" href="/live_ui/wordplay.css?v=20261223wp">
 </head>
 <body class="layout-side">
 <!-- ============================== menu bar ============================== -->
@@ -129,6 +130,7 @@
       <label class="check" data-feature="view.dict_speak" title="When you tap or click a word (in the prompter or inside the popup), it is read aloud: the offline Studio voice, else the browser's voice. Never while recording; it never takes the keyboard. Also in Preferences → Prompter"><input type="checkbox" id="mDictSpeak"> Dictionary: read the word aloud when tapped</label>
       <label class="check dict-fa-only" data-feature="view.translate_line" title="Needs Preferences → Prompter → Show Persian translations"><input type="checkbox" id="mDictLine"> Persian translation under the prompter text</label>
       <button data-feature="view.my_words" data-act="myWords">★ My words… (saved words, export CSV)</button>
+      <button data-feature="view.word_play" id="mWordPlay" title="A short game with your saved words: pictures, meanings, listening, spelling, gaps, synonyms, matching pairs — with spaced review, XP and a streak. Offline; never while recording">▶ Word Play… (learn your saved words)</button>
       <label class="check" data-feature="view.visuals_off" title="Saves battery: the stage stops drawing, Record takes your voice + slide timings, Export rebuilds every scene at full quality"><input type="checkbox" id="mVisualsOff"> Visuals off (save battery, render at export)</label>
       <label class="check" data-feature="view.low_power" title="The stage preview draws at 24 fps (12 fps while only ambient motion moves) and swaps frosted glass for a tint. Only the preview: recordings and exports keep full quality."><input type="checkbox" id="mLowPower"> Low-power preview (lighter stage preview)</label>
       <label class="check" data-feature="view.low_power_auto" title="Turns Low-power preview on by itself while the laptop runs on battery, and off again when plugged in"><input type="checkbox" id="mLowPowerAuto"> … automatically on battery</label>
@@ -679,7 +681,8 @@
 <script src="/live_ui/mix-preview.js?v=20261223a"></script>
 <script src="/live_ui/studio.js?v=20261223dict"></script>
 <script src="/live_ui/timeline.js?v=20261216a"></script>
-<script src="/live_ui/dictionary.js?v=20261223d"></script>
+<script src="/live_ui/dictionary.js?v=20261223wp"></script>
+<script src="/live_ui/wordplay.js?v=20261223wp"></script>
 <script src="/live_ui/setup-status.js?v=20261219a"></script>
 </body>
 </html>

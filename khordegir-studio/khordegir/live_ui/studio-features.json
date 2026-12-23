@@ -398,6 +398,12 @@
    "selector": "[data-feature='view.dictionary'],[data-feature='view.translate_line'],[data-feature='view.my_words'],#mDictTap,#mDictLine,#pDictFa,[data-feature='prompter.dict_fa'],[data-feature='view.dict_speak'],#mDictSpeak,#pDictSpeak,#pDictFirst,#pDictPics"
   },
   {
+   "id": "word_play",
+   "before": "(new)",
+   "after": "Word Play (wordplay.js): a short game with the saved words — View → ▶ Word Play… or ▶ Play in ★ My words. ~10 rounds mixing picture → word, simple definition → word, word → definition, 🔊 listen → type the spelling, fill the gap in an example, synonym / antonym, and one matching-pairs board; distractors from the other saved words (similar dictionary words when few are saved; 0–3 saved words: offers common words to add). Leitner spaced review per word (boxes 1–5: 1, 2, 4, 8, 16 days) saved in ~/.khordegir/words-progress.json via GET/POST /live/words/progress in batches; due count, day streak, XP, a small CSS celebration. Keys 1–4 (pairs 1–8), Enter, Esc; touch. Offline (pictures only when online, and only with Show pictures on). Never opens while recording, closes when Record starts; reads a word aloud by itself only with “Read the word aloud when tapped”.",
+   "selector": "#mWordPlay,[data-feature='view.word_play']"
+  },
+  {
    "id": "record_recover",
    "before": "a crashed Studio / closed tab mid-take lost the beat sidecar (and the browser-only chunks)",
    "after": "the take's journal + IndexedDB copy survive: Continue take · Keep as it is · Discard (and Save / Download for browser-kept parts)",

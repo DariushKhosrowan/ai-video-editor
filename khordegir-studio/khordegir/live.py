@@ -2412,6 +2412,10 @@ class LiveApp:
                     return self._send(200, svg, "image/svg+xml", {"Cache-Control": "max-age=604800"})
                 if p == "/live/words":
                     return self._json({"ok": True, "words": self._words().all()})
+                if p == "/live/words/progress":  # Word Play: spaced-repetition state, XP, streak, due count (word_progress.py)
+                    from .word_progress import WordProgress
+                    q = {k: v[0] for k, v in parse_qs(url.query).items()}
+                    return self._json(WordProgress(app.store.folder).snapshot(q.get("today")))
                 if p == "/live/words.csv":
                     return self._send(200, self._words().csv(), "text/csv; charset=utf-8",
                                       {"Content-Disposition": 'attachment; filename="my-words.csv"'})
@@ -2706,6 +2710,15 @@ class LiveApp:
                     except ValueError:
                         body = {}
                     return self._dict("dict" if url.path.endswith("/dict") else "translate", body if isinstance(body, dict) else {})
+                if url.path == "/live/words/progress":  # Word Play: a batch of reviews {day, reviews: [...], xp, rounds}
+                    try:
+                        body = json.loads(self.rfile.read(n) or b"{}")
+                        if not isinstance(body, dict):
+                            raise ValueError("expected a JSON object")
+                        from .word_progress import WordProgress
+                        return self._json(WordProgress(app.store.folder).update(body))
+                    except ValueError as e:
+                        return self._json({"ok": False, "error": str(e)}, 400)
                 if url.path in ("/live/words", "/live/words/remove", "/live/words/pin"):
                     try:
                         body = json.loads(self.rfile.read(n) or b"{}")
