@@ -8,12 +8,13 @@ const gpu = require("./lib/gpu");
 
 const gpuEnv = gpu.applyGpuEnvironment(); // before Electron starts the GPU process
 
-const { app, BrowserWindow, Menu, Tray, Notification, dialog, ipcMain, shell, session, desktopCapturer, powerSaveBlocker } = require("electron");
+const { app, BrowserWindow, Menu, Tray, Notification, dialog, ipcMain, shell, session, desktopCapturer, powerSaveBlocker, nativeTheme } = require("electron");
 const { Servers } = require("./lib/servers");
 const { NativeRecorder } = require("./lib/recorder");
 const updater = require("./lib/update");
 const { QuitGuard } = require("./lib/quitguard");
 const { PowerMode } = require("./lib/powermode");
+const themeLib = require("./lib/theme");
 
 gpu.applyChromiumSwitches(app);
 app.setName("Khordegir Studio");
@@ -106,6 +107,7 @@ let quitting = false;
 // already answered (or nothing ran) for this quit; ``forceQuit``: a signal (SIGINT/SIGTERM) — never asks.
 let guardPassed = false, forceQuit = false;
 let tray = null, jobText = "";
+let theme = null; // lib/theme.js: Preferences → Appearance → Theme (nativeTheme + window colours, before the first paint)
 const quitGuard = new QuitGuard({
   getBase: () => (servers && servers.studio && servers.studio.alive() ? servers.studioUrl : ""),
   dialog, getWin: () => mainWin, log,
@@ -163,7 +165,7 @@ function savedBounds() {
 function createMainWindow() {
   const b = savedBounds();
   mainWin = new BrowserWindow({
-    ...b, minWidth: 960, minHeight: 600, show: false, backgroundColor: "#0b0b0d", title: "Khordegir Studio", icon: windowIcon(),
+    ...b, minWidth: 960, minHeight: 600, show: false, backgroundColor: winBg(), title: "Khordegir Studio", icon: windowIcon(),
     autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, sandbox: false, backgroundThrottling: false, spellcheck: false },
   });
@@ -190,16 +192,16 @@ function createMainWindow() {
   mainWin.webContents.on("did-start-navigation", (d) => { if (d && d.isMainFrame && !d.isSameDocument && powerMode.on) powerMode.exit("page reloaded").catch(() => {}); });
   mainWin.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith(servers.studioUrl) || url.startsWith(servers.editorUrl || "\0")) {
-      return { action: "allow", overrideBrowserWindowOptions: { autoHideMenuBar: true, backgroundColor: "#0b0b0d", icon: windowIcon(), webPreferences: { backgroundThrottling: false } } };
+      return { action: "allow", overrideBrowserWindowOptions: { autoHideMenuBar: true, backgroundColor: winBg(), icon: windowIcon(), webPreferences: { backgroundThrottling: false } } };
     }
     shell.openExternal(url); return { action: "deny" };
   });
   mainWin.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(splashHtml("Starting the Studio…"))}`);
 }
 
-function splashHtml(msg) {
-  return `<!doctype html><meta charset=utf-8><body style="margin:0;height:100vh;display:grid;place-items:center;background:#0b0b0d;color:#f4f1ea;font:16px Inter,Segoe UI,sans-serif"><div style="text-align:center"><div style="font-size:28px;font-weight:800;color:#ffcc4d;margin-bottom:12px">Khordegir Studio</div><div>${msg}</div></div>`;
-}
+function splashHtml(msg) { return themeLib.splashHtml(msg, theme ? theme.choice() : config.theme, nativeTheme.shouldUseDarkColors); }
+// every window opens in the theme's colour (no dark flash under a light page)
+function winBg() { return theme ? theme.bg() : themeLib.colors(config.theme, nativeTheme.shouldUseDarkColors).bg; }
 
 async function openProject(dir, opts) {
   if (!dir) return;
@@ -278,7 +280,7 @@ async function openEditor() {
   try {
     const base = await servers.startEditor();
     if (editorWin && !editorWin.isDestroyed()) { editorWin.focus(); return; }
-    editorWin = new BrowserWindow({ width: 1500, height: 920, title: "Khordegir Editor", backgroundColor: "#0b0b0d", autoHideMenuBar: true, icon: windowIcon(), webPreferences: { backgroundThrottling: false, contextIsolation: true } });
+    editorWin = new BrowserWindow({ width: 1500, height: 920, title: "Khordegir Editor", backgroundColor: "#0b0b0d" /* the Editor page is dark-only */, autoHideMenuBar: true, icon: windowIcon(), webPreferences: { backgroundThrottling: false, contextIsolation: true } });
     editorWin.on("closed", () => { editorWin = null; });
     editorWin.loadURL(`${base}/editor/`);
   } catch (e) { dialog.showErrorBox("Editor", e.message); }
@@ -387,6 +389,8 @@ ipcMain.handle("kd:rec:pause", guard(() => recorder.pause()));
 ipcMain.handle("kd:rec:resume", guard(() => recorder.resume()));
 ipcMain.handle("kd:rec:stop", guard(() => recorder.stop()));
 ipcMain.handle("kd:mics", guard(() => require("./lib/devices").listMics()));
+// Preferences → Appearance → Theme (the page, theme.js): native menus / dialogs / title bar follow it; kept for the next launch
+ipcMain.handle("kd:theme", guard((choice) => (theme ? theme.apply(choice) : { ok: false })));
 // View → Upload-only mode in the page (true) / Resume app (false)
 ipcMain.handle("kd:power-mode", guard((on) => (on ? powerMode.enter() : powerMode.exit("resume"))));
 // Help → Update… finished: restart the whole app on the new code (refused while a take is recording)
@@ -434,6 +438,7 @@ if (!app.requestSingleInstanceLock()) {
 
   app.whenReady().then(async () => {
     config = readConfig();
+    theme = themeLib.install({ nativeTheme, BrowserWindow, config, writeConfig });
     log(`start v${app.getVersion()} packaged=${IS_PACKAGED} nvidia=${gpuEnv.nvidia} studioRoot=${STUDIO_ROOT}`);
     app.on("child-process-gone", (_e, d) => {
       if (d.type !== "GPU") return;
