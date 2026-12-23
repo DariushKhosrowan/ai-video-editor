@@ -866,6 +866,60 @@ def parse_plan(text: str) -> Dict[str, Any]:
     return out
 
 
+# ---------------------------------------------------------------- upload fields edited in the Studio (kept)
+# Title / description / tags / playlist / AI-content / publish time typed in Publish to YouTube or Export → Upload are
+# SAVED in <episode>/upload-edits.json, so every later upload (Publish, Upload after export, khordegir publish) uses them.
+# Not in video.yaml: that file is the stage's (its hash decides whether a take matches the project). Delete a key (or
+# "Use generated") to go back to the generated value.
+EDITS_FILE = "upload-edits.json"
+EDIT_KEYS = ("title", "description", "tags", "playlist", "contains_synthetic_media", "publish_at")
+
+
+def load_edits(folder: str | Path) -> Dict[str, Any]:
+    f = Path(folder) / EDITS_FILE
+    try:
+        d = json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {}
+    except (OSError, ValueError):
+        return {}
+    return {k: d[k] for k in EDIT_KEYS if isinstance(d, dict) and k in d and d[k] is not None}
+
+
+def save_edits(folder: str | Path, changes: Dict[str, Any], reset: bool = False) -> Dict[str, Any]:
+    """Merge ``changes`` into the saved edits (a value of None removes that key); ``reset`` removes all. Values are
+    checked the way YouTube would take them. Returns the saved edits."""
+    folder = Path(folder)
+    cur = {} if reset else load_edits(folder)
+    for k, v in (changes or {}).items():
+        if k not in EDIT_KEYS:
+            raise ValueError(f"not an upload field: {k}")
+        if v is None:
+            cur.pop(k, None)
+            continue
+        if k == "tags":
+            v = [t.strip() for t in (v.split(",") if isinstance(v, str) else v) if str(t).strip()]
+        elif k == "contains_synthetic_media":
+            v = bool(v)
+        elif k == "publish_at":
+            v = str(v).strip()
+            if v:
+                v = chn.iso(chn.parse_when(v))  # ValueError for a time it cannot read
+        else:
+            v = str(v)
+            if k == "title":
+                v = v.strip()
+                if not v:
+                    raise ValueError("the title cannot be empty")
+        cur[k] = v
+    f = folder / EDITS_FILE
+    if cur:
+        tmp = f.with_suffix(".tmp")
+        tmp.write_text(json.dumps(cur, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        os.replace(tmp, f)
+    elif f.exists():
+        f.unlink()
+    return cur
+
+
 def _yaml_doc(folder: Path) -> Dict[str, Any]:
     y = folder / "video.yaml"
     if not y.is_file():
@@ -1041,9 +1095,16 @@ def gather(folder: str | Path, video: Optional[str] = None, when: Optional[str] 
         "privacy": "private" if publish_at else str(yt.get("privacy") or ch.get("privacy") or "private"),
         "publish_at": chn.iso(publish_at) if publish_at else "", "thumbnail": str(thumb) if thumb else "",
         "thumbnail_text": (th.get("text") if isinstance(th, dict) else "") or "", "playlist": str(playlist or ""),
-        "chapters": chapters, "sources": src,
+        "chapters": chapters, "sources": src, "edited": [],
     }
-    for k, v in (overrides or {}).items():
+    saved = load_edits(folder)
+    if saved.get("publish_at"):
+        try:
+            if when or chn.parse_when(saved["publish_at"]) <= nowv:  # an explicit --when wins; a past time is dropped
+                saved.pop("publish_at")
+        except ValueError:
+            saved.pop("publish_at")
+    for k, v in {**saved, **(overrides or {})}.items():
         if k in meta and v is not None:
             if k == "tags" and isinstance(v, str):
                 v = [t.strip() for t in v.split(",") if t.strip()]
@@ -1051,7 +1112,7 @@ def gather(folder: str | Path, video: Optional[str] = None, when: Optional[str] 
                 v = chn.iso(chn.parse_when(str(v)))
                 meta["privacy"] = "private"
             meta[k] = v
-            meta["sources"][k] = "edited in the Studio"
+            meta["sources"][k] = "edited in the Studio" if k in (overrides or {}) else "your edit (saved)"
     # chapters + captions re-timed from this exact final video (youtube_timing.build), when done
     from . import youtube_timing as tim
     trec = tim.load_for(folder, Path(meta["video"])) if meta["video"] else None
@@ -1061,10 +1122,11 @@ def gather(folder: str | Path, video: Optional[str] = None, when: Optional[str] 
             meta["chapters"] = list(trec["chapters"])
             meta["chapters_method"] = trec.get("method", "")
             meta["sources"]["chapters"] = "re-timed from the final video"
-            if "description" not in (overrides or {}):
+            if "description" not in (overrides or {}) and "description" not in saved:
                 meta["description"] = tim.replace_chapters_in_description(meta["description"], meta["chapters"])
         if trec.get("srt") and Path(trec["srt"]).is_file():
             meta["captions"] = trec["srt"]
+    meta["edited"] = sorted(saved)
     meta["checks"] = validate(meta, now=nowv)
     if yt:  # the AI-written block itself: missing keys / pattern problems as hints (the upload fields above are already filled)
         b = validate_block(yt, ch)

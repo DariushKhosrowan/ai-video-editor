@@ -2060,6 +2060,7 @@
     $("exPublish").checked = !!p.exportPublish; $("exPubWhen").value = p.exportPubWhen === "custom" ? "custom" : "slot";
     $("exPubAtRow").hidden = $("exPubWhen").value !== "custom";
     ["exPubWhen", "exPubAt", "exPubForce"].forEach((id) => { $(id).disabled = !p.exportPublish; });
+    exUpShow();
     $("exVoiceFileLufs").checked = p.voiceFileLufs !== false;
     $("exLoadDefault").hidden = !(p.exportMyDefault && typeof p.exportMyDefault === "object");
     exShow();
@@ -2271,7 +2272,15 @@
   };
   ["exStills", "exCues", "exBuild", "exGolden"].forEach((id) => $(id).addEventListener("change", () => exSet({ exportExtras: exExtras().join(",") }, true)));
   $("exOpenAfter").onchange = () => exSet({ exportOpen: $("exOpenAfter").checked }, true);
-  $("exPublish").onchange = () => exSet({ exportPublish: $("exPublish").checked }, true);
+  $("exPublish").onchange = () => { exSet({ exportPublish: $("exPublish").checked }, true); exUpShow(); };
+  // the upload fields (title, description, tags, playlist, AI content) right here when Upload is ticked; edits are saved
+  const exUp = window.KhUploadFields ? KhUploadFields.make($("exUpFields"), {}) : null;
+  window.studio.exUp = exUp;
+  function exUpShow() {
+    const on = $("exPublish").checked && !!exUp;
+    $("exUpFields").hidden = !on;
+    if (on) exUp.load();
+  }
   $("exPubWhen").onchange = () => exSet({ exportPubWhen: $("exPubWhen").value }, true);
   // what Export → Upload + schedule sends: {when: ISO (UTC) or "" = next free channel slot, force}
   function exPublishBody() {
@@ -2323,6 +2332,11 @@
       voiceFile: exUseVoiceFile(), voiceFileLufs: prefs.voiceFileLufs !== false ? -16 : "off" };
     keep(body);
     try { body.publish = exPublishBody(); } catch (e) { setStatus("Upload after export: " + e.message, true); $("exPubAt").focus(); return; }
+    if (body.publish && exUp) {  // your last edit is saved before the export starts; a field YouTube would refuse stops it now
+      await exUp.flush();
+      const bad = exUp.errors();
+      if (bad.length) { setStatus("Upload after export: fix the upload details first — " + bad.join("; "), true); $("exUpFields").scrollIntoView({ block: "center" }); return; }
+    }
     clearTimeout(saveTimer); saveTimer = 0;
     try { localStorage.setItem(LS, JSON.stringify(prefs)); } catch (_) {}
     await saving;
@@ -2815,6 +2829,7 @@
     $("pubTitleIn").value = m.title; $("pubDescIn").value = m.description; $("pubTagsIn").value = m.tags.join(", ");
     $("pubWhenIn").value = m.publish_at || ""; $("pubPlIn").value = m.playlist || ""; $("pubSynth").checked = !!m.contains_synthetic_media;
     $("pubWhenSrc").textContent = m.sources && m.sources.publish_at && m.sources.publish_at !== "—" ? `(${m.sources.publish_at})` : "";
+    $("pubUseGen").hidden = !(m.edited && m.edited.length);
     $("pubFixed").textContent = `Category ${m.category_id}${m.category_id === "27" ? " (Education)" : ""} · language ${m.default_language} / audio ${m.default_audio_language} · made for kids: ${m.made_for_kids ? "yes" : "no"} · ${m.privacy}${m.publish_at ? " until the publish time" : ""} · notify subscribers: ${m.notify_subscribers ? "yes" : "no"}`;
     const img = $("pubThumb");
     if (m.thumbnail) { img.src = "/live/publish/thumb?t=" + Date.now(); img.hidden = false; $("pubThumbNote").textContent = m.thumbnail.split(/[\\/]/).pop() + " → 1280×720 JPG under 2 MB" + (m.thumbnail_text ? ` · text “${m.thumbnail_text}”` : ""); }
@@ -2872,6 +2887,29 @@
     catch (e) { setStatus("Re-time: " + e.message, true); }
   };
   ["pubTitleIn", "pubDescIn", "pubTagsIn"].forEach((id) => $(id).addEventListener("input", pubCounts));
+  // edits here are SAVED for this episode (upload-edits.json): reopening, another file, Upload after export all keep them
+  let pubSaveT = 0;
+  async function pubSave() {
+    clearTimeout(pubSaveT); pubSaveT = 0;
+    const o = pubOverrides(); delete o.publish_at;  // the time is per upload here (blank = next free slot)
+    if (!Object.keys(o).length) return;
+    $("pubSaved").textContent = "Saving…";
+    const j = await postJ("/live/publish/edits", { fields: o, video: $("pubFile").value }).catch((e) => ({ ok: false, error: e.message }));
+    if (j.ok === false) { $("pubSaved").textContent = "✗ " + j.error; return; }
+    const when = $("pubWhenIn").value, focus = document.activeElement;
+    const keep = ["pubTitleIn", "pubDescIn", "pubTagsIn", "pubPlIn"].map((id) => [id, $(id).value]);
+    pubShow(j.meta); $("pubWhenIn").value = when;
+    keep.forEach(([id, v]) => { if ($(id) === focus) $(id).value = v; });
+    $("pubSaved").textContent = "✓ Saved for this episode";
+  }
+  ["pubTitleIn", "pubDescIn", "pubTagsIn", "pubPlIn"].forEach((id) => $(id).addEventListener("input", () => { $("pubSaved").textContent = "Editing…"; clearTimeout(pubSaveT); pubSaveT = setTimeout(pubSave, 700); }));
+  $("pubSynth").addEventListener("change", pubSave);
+  $("pubUseGen").onclick = async () => {
+    if (!confirm("Forget your edits and use the generated title, description, tags and playlist again?")) return;
+    const j = await postJ("/live/publish/edits", { reset: true, video: $("pubFile").value }).catch((e) => ({ ok: false, error: e.message }));
+    if (j.ok === false) { $("pubSaved").textContent = "✗ " + j.error; return; }
+    pubShow(j.meta); $("pubSaved").textContent = "Generated values back";
+  };
   document.querySelectorAll("#dlgPublish [data-copy]").forEach((b) => (b.onclick = () => copyText($(b.dataset.copy).value, b.closest("label").firstChild.textContent.trim())));
   $("pubDry").onclick = async () => { try { const j = await postJ("/live/publish", { mode: "dry", overrides: pubOverrides(), video: $("pubFile").value }); pubShow(j.meta); pubPreflight(); setStatus(j.meta.checks.errors.length ? "Dry run: fix the ✗ lines" : "Dry run OK — ready to publish"); } catch (e) { setStatus("Dry run: " + e.message, true); } };
   $("pubKit").onclick = async () => { try { const j = await postJ("/live/publish", { mode: "kit", overrides: pubOverrides(), video: $("pubFile").value }); $("pubResult").textContent = "Upload kit: " + j.kit; setStatus("Upload kit written: " + j.files.join(", ")); } catch (e) { setStatus("Upload kit: " + e.message, true); } };
@@ -2892,6 +2930,7 @@
     return (u.state === "done" ? "✓ Uploaded " : "Uploading ") + t;
   }
   async function pubStart(force) {
+    if (pubSaveT) await pubSave();
     const when = $("pubWhenIn").value.trim();
     if (!force && !confirm(`Publish “${$("pubTitleIn").value}” to YouTube${when ? ", scheduled for " + when + " (UTC)" : " as private"}?\n\nFile: ${$("pubFile").value || "(default)"}`)) return;
     let j;

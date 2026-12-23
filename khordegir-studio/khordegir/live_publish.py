@@ -476,6 +476,9 @@ def get_route(app: Any, p: str, q: Dict[str, str]) -> Any:
     if p == "/live/update":
         from . import selfupdate as su
         return su.status(fetch=q.get("fetch") == "1")
+    if p == "/live/publish/edits":
+        from . import youtube as yt
+        return {"ok": True, "edits": yt.load_edits(app.pdir), "file": yt.EDITS_FILE}
     if p == "/live/update/progress":
         from . import selfupdate as su
         try:
@@ -492,6 +495,15 @@ def post_route(app: Any, p: str, body: Dict[str, Any]) -> Any:
         return open_episode(app, str(body.get("episode") or ""))
     if p == "/live/publish":
         return publish(app, body)
+    if p == "/live/publish/edits":  # {fields: {title: …, tags: […], key: null = back to generated}, reset: bool}
+        from . import youtube as yt
+        try:
+            saved = yt.save_edits(app.pdir, body.get("fields") or {}, reset=bool(body.get("reset")))
+        except ValueError as e:
+            return {"ok": False, "error": str(e)}
+        res = preview(app, {"video": _video_choice(app, str(body["video"]))} if body.get("video") else None)
+        res["edits"] = saved
+        return res
     if p == "/live/publish/retime":
         return retime_doc(app, body)
     if p == "/live/youtube/client":

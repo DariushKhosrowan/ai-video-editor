@@ -743,3 +743,18 @@ dialog .pj-sort select { min-width: 0; }
 .mx .mx-notes { margin: 2px 0 0; padding-left: 18px; font-size: 12.5px; color: #c9c5bd; }
 .mx .mx-when { margin: 0; }
 .upd-badge.ready { background: #10261a; border-color: #4cc38a; color: #9be3bd; }
+
+/* Export → Upload: the upload fields (upload-fields.js) */
+.uf { margin-top: 8px; border-top: 1px solid #2a2a33; padding-top: 8px; }
+.uf .uf-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 4px; }
+.uf .uf-saved { color: #9ccc65; }
+.uf .uf-reset { margin-left: auto; padding: 2px 9px; font-size: 12px; }
+.uf .uf-grid { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 12px; }
+@media (max-width: 760px) { .uf .uf-grid { grid-template-columns: 1fr; } }
+.uf input[type=text], .uf textarea { width: 100%; box-sizing: border-box; }
+.uf textarea { resize: vertical; font: inherit; }
+.uf label.uf-f { display: flex; justify-content: flex-start; gap: 8px; margin: 8px 0 3px; font-weight: 600; }
+.uf .uf-n { font-weight: 400; color: #9aa3b2; font-variant-numeric: tabular-nums; } .uf .uf-n.bad { color: #ff8a80; font-weight: 700; }
+.uf .uf-row { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; } .uf .uf-row label.uf-f { flex: 1 1 220px; flex-direction: column; font-weight: 600; }
+.uf .uf-thumb { width: 100%; border-radius: 6px; border: 1px solid #2a2a33; }
+.uf .uf-side p { margin: 4px 0; }
