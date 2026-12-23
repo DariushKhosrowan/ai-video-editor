@@ -283,3 +283,35 @@ def test_github_check_lists_changes_without_downloading(repos, monkeypatch):
     monkeypatch.setattr(su, "_gh_json", lambda *a, **k: (_ for _ in ()).throw(OSError("403")))
     st = su.status(fetch=True, root=u)
     assert st["available"] and st["behind"] == -1 and st["commits"] == []
+
+
+# ------------------------------------------------------------------ automatic updates, restart always manual (2026-12-23)
+def test_auto_update_waits_for_recording_and_jobs_and_never_restarts_by_itself():
+    from khordegir import live_publish as lp
+
+    class Rec:
+        open = {}
+
+    class Jobs:
+        def __init__(self, run):
+            self.run = run
+
+        def running(self):
+            return self.run
+
+    class App:
+        def __init__(self, recording=False, jobs=()):
+            self.recorder = Rec()
+            self.recorder.open = {"r1": "take.webm"} if recording else {}
+            self.jobs = Jobs(list(jobs))
+
+    assert lp.auto_update_busy(App()) == ""
+    assert "recorded" in lp.auto_update_busy(App(recording=True))
+    assert "export" in lp.auto_update_busy(App(jobs=[{"id": "j"}]))
+    js = (Path(su.__file__).parent / "live_ui" / "studio.js").read_text(encoding="utf-8")
+    # no countdown, no timer that restarts: Restart now is the only way, after Update now, Roll back or an automatic update
+    assert "Restarting in" not in js and "setTimeout(restartAfterUpdate" not in js and "restartT" not in js and "Restarting…" not in js
+    assert js.count("restartAfterUpdate()") - js.count("function restartAfterUpdate()") == 1 and '$("updRestart").onclick = () => restartAfterUpdate();' in js
+    assert "postJ(\"/live/update\", { stash: true, auto: true })" in js and "autoUpdate: true" in js
+    html = (Path(su.__file__).parent / "live_ui" / "studio.html").read_text(encoding="utf-8")
+    assert 'id="mAutoUpdate"' in html and 'data-feature="help.auto_update"' in html

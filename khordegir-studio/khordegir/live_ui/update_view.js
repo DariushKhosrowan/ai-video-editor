@@ -12,7 +12,7 @@
   "use strict";
   const esc = (t) => String(t == null ? "" : t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const PHASES = ["check", "download", "verify", "install", "restart"];
-  const NAMES = { check: "Checking GitHub", download: "Downloading", verify: "Verifying", install: "Installing", restart: "Restart" };
+  const NAMES = { check: "Checking GitHub", download: "Downloading", verify: "Verifying", install: "Installing", restart: "Restart (when you choose)" };
   const ICON = { pending: "○", running: "◌", done: "✓", failed: "✗", skipped: "–" };
 
   function mb(n) { return ((+n || 0) / 1048576).toFixed(1) + " MB"; }

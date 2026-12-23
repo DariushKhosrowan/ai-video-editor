@@ -185,6 +185,22 @@ def publish_status() -> Dict[str, Any]:
 # The YouTube, analytics, publish and update routes answer only the computer the Studio runs on (not the phone on the LAN).
 _LOGIN: Dict[str, Any] = {"running": False, "url": "", "error": "", "code": "", "done": False, "cancel": False, "opened": False}
 ONBOARDING_SNOOZE = 3 * 86400       # "Later" on the welcome card hides it for 3 days (while still not connected)
+def auto_update_busy(app: Any) -> str:
+    """Why an automatic update must wait now ("" = it may run): a take is being recorded, or an export / upload runs
+    (its process would load half-updated code). The page tries again at its next check."""
+    try:
+        if getattr(app.recorder, "open", None):
+            return "a take is being recorded"
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        if app.jobs.running():
+            return "an export or upload is running"
+    except Exception:  # noqa: BLE001
+        pass
+    return ""
+
+
 LOCAL_ONLY = ("/live/youtube", "/live/analytics", "/live/publish", "/live/update", "/live/exports")
 
 
@@ -522,6 +538,10 @@ def post_route(app: Any, p: str, body: Dict[str, Any]) -> Any:
     if p.startswith("/live/update"):
         from . import selfupdate as su
         if p == "/live/update":
+            if body.get("auto"):  # Help → Install updates automatically: never while a take records or a job runs
+                busy = auto_update_busy(app)
+                if busy:
+                    return {"ok": False, "deferred": True, "error": busy}
             return su.start(app=app, **{k: body[k] for k in ("stash", "branch", "resume") if k in body})
         if p == "/live/update/restart":
             return su.restart_server()

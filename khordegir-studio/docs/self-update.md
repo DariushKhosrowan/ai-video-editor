@@ -17,6 +17,18 @@ non-GitHub origin, such as a local mirror, is fetched directly.) The code is
 `khordegir-studio/khordegir/selfupdate.py`; the desktop app only adds the menu item and restarts itself
 (`desktop/lib/update.js`).
 
+## Automatic updates (on by default)
+
+**Help → Install updates automatically.** 20 s after the Studio opens and then every 30 minutes it asks GitHub for a
+newer version. When there is one and nothing is recording, exporting or uploading (the server checks too, and answers
+`{"deferred": true}` otherwise), it runs the same update as **Update now** in the background: your edits are put aside
+and back, only what changed is reinstalled, a failed install rolls back. A failed automatic update is not tried again
+for 6 hours (Help → Update… shows why).
+
+**It never restarts by itself.** The badge then reads **✓ Updated — restart when ready**; the new version runs after you
+restart (**Restart now** in Help → Update…, or close and reopen the Studio / app). The same holds for Update now and
+Roll back: no countdown, the restart is always your click.
+
 ## What the dialog shows
 
 - **Up to date**: “✓ You're up to date”, *Installed* and *Latest on GitHub* (commit, title, date), when it was checked
@@ -33,8 +45,8 @@ non-GitHub origin, such as a local mirror, is fetched directly.) The code is
   expandable **Live log**. The desktop app mirrors the bar on its taskbar / dock icon. Closing the dialog does not
   stop the update — opening it again shows the same run.
 - **Done**: a report — from → to (commit, title, date), MB downloaded, how long it took, files changed, what changed
-  (with PR links), what was reinstalled — then the app restarts (8 s countdown, or **Restart now**); the same report
-  is shown once after the restart.
+  (with PR links), what was reinstalled — then **Restart now** — the Studio never restarts by itself; the same report is shown once
+  after you restart.
 - **Failed**: “✗ Stopped at *Downloading*” (the step that failed), the reason in plain words, whether anything was
   changed, the technical details folded away, and **Retry** (“Retry download” / “Retry from Installing”). Finished
   steps go quickly the second time: a completed download is not repeated (git fetches only what is missing); a
@@ -65,7 +77,7 @@ Progress is a list of events on the server (`selfupdate.progress(since=seq)`): t
    (`git reset --keep`), the previous dependencies are reinstalled, and your stashed work is put back.
 6. **Your changes back**: `git stash apply`. If they clash with the update, the updated version stays and your changes
    remain in the stash (named in the message) — nothing is lost (`git stash list`, `git stash apply`).
-7. **Restart and what changed**: the desktop app relaunches itself (refused while recording); in a browser the Studio
-   server restarts and the page reloads. The next start shows the list of new commits once.
+7. **Restart (yours) and what changed**: when you press Restart now, the desktop app relaunches itself (refused while
+   recording or exporting); in a browser the Studio server restarts and the page reloads. Nothing restarts on its own. The next start shows the list of new commits once.
 
 The installed AppImage / .deb is not a git checkout: it says so and is updated by installing the new release.

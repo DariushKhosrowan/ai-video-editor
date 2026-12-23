@@ -43,7 +43,7 @@
     source: "tab", mic: "", micChannel: "auto", monitor: false, clean: false, cam: false, camDev: "", camPos: "br", camSize: 22,
     countdown: 3, mbps: 0, prefix: "take", folder: "", sfx: false, flags: true,
     keepLive: true, autoFlag: false, retakeCountdown: 2, preroll: 0, levelWarn: true,
-    quality: "1080p30", encoder: "auto", direct: true, perfWarn: true, perfV: 1, labels: false, visualsOff: false, batteryOffer: true, lowPower: false, lowPowerAuto: true,
+    quality: "1080p30", encoder: "auto", direct: true, perfWarn: true, perfV: 1, labels: false, visualsOff: false, batteryOffer: true, lowPower: false, lowPowerAuto: true, autoUpdate: true,
     readVoice: "", readRate: 0.9, readGap: 0.6, readStop: false,
     dictTap: true, dictLine: false, dictFa: false, // dictionary.js: tap a word → English definitions/synonyms/antonyms; dictFa: show Persian (meaning, phrase translation, line under the prompter)
     logo: true, logoFile: "", logoOpacity: 0.35, logoSize: 12, logoMargin: 2.5, logoPos: "br",
@@ -170,6 +170,7 @@
       + (recSource() === "voice" ? "&lite=1" : "");
     $("mLabels").checked = !!prefs.labels;
     if ($("mLowPower")) { $("mLowPower").checked = !!prefs.lowPower; $("mLowPowerAuto").checked = prefs.lowPowerAuto !== false; }
+    if ($("mAutoUpdate")) $("mAutoUpdate").checked = prefs.autoUpdate !== false;
     if (sf.getAttribute("src") !== want) sf.setAttribute("src", want);
     requestAnimationFrame(fit);
     previewConfig();
@@ -3192,11 +3193,13 @@
   // Restart, each with its time, a live log, then a report (from → to, size, duration, what changed) or the failed
   // step in plain words + Retry. Texts: update_view.js (window.KhordegirUpdate).
   const UV = window.KhordegirUpdate;
-  const UPD = { checking: false, job: null, es: null, poll: 0, tick: 0, t0: 0, seq: 0, last: null, logN: 0, restartT: 0 };
+  const UPD = { checking: false, job: null, es: null, poll: 0, tick: 0, t0: 0, seq: 0, last: null, logN: 0, ready: false };
   async function updCheck(fetchIt, signal) {
     let s;
     try { s = await (await fetch("/live/update" + (fetchIt ? "?fetch=1" : ""), { signal })).json(); } catch (e) { if (signal && signal.aborted) throw e; return null; }
+    if (UPD.ready) return s;  // installed in the background: the badge says “restart when ready” until you do
     $("updBadge").hidden = !s.available; $("updMenuDot").hidden = !s.available;
+    $("updBadge").classList.remove("ready");
     if (s.available) $("updBadge").textContent = s.behind > 0 ? `Update available (${s.behind})` : "Update available";
     if (s.just_updated && !updShown) { updShown = true; showWhatChanged(s.just_updated); }
     return s;
@@ -3347,27 +3350,33 @@
     const r = p.result || {};
     $("updReport").innerHTML = UV.reportHtml(r);
     if (!r.updated) { $("updState").textContent = "✓ You're up to date"; return; }
-    $("updState").textContent = "✓ Updated — restarting to use the new version";
-    $("updSteps").innerHTML = UV.stepsHtml(Object.assign({}, p.phases, { restart: { state: "running", start: Date.now() / 1000 } }), Date.now() / 1000);
+    // never restarts by itself: the new version runs once YOU restart (Restart now here, or close + reopen the app)
+    $("updState").textContent = "✓ Updated — restart the Studio when you are ready";
     $("updRestart").hidden = false;
-    let n = 8;
-    clearInterval(UPD.restartT);
-    const tick = () => { $("updResult").textContent = `Restarting in ${n} s… (the report is shown again after the restart)`; if (n-- <= 0) { clearInterval(UPD.restartT); restartAfterUpdate(); } };
-    tick(); UPD.restartT = setInterval(tick, 1000);
+    $("updResult").textContent = "The new version is installed. It is used after a restart — press Restart now when nothing is recording or exporting, or just close and reopen the Studio later.";
+    updReadyBadge();
   }
-  $("updRestart").onclick = () => { clearInterval(UPD.restartT); restartAfterUpdate(); };
+  function updReadyBadge() {
+    UPD.ready = true;
+    $("updBadge").hidden = false; $("updMenuDot").hidden = false; $("updBadge").classList.add("ready");
+    $("updBadge").textContent = "✓ Updated — restart when ready";
+    $("updBadge").title = "A new version is installed; it is used after you restart the Studio (never automatically)";
+  }
+  $("updRestart").onclick = () => restartAfterUpdate();
   $("updClose").addEventListener("click", () => { if (UPD.es) { UPD.es.close(); UPD.es = null; } clearInterval(UPD.poll); clearInterval(UPD.tick); UPD.last = UPD.last && UPD.last.running ? null : UPD.last; });
   $("updRollback").onclick = async () => {
     const what = ($("updRollbackNote").textContent || "Go back to the version before the last update?");
     if (!confirm(what + "\n\nRoll back now?")) return;
     const j = await postJ("/live/update/rollback", {}).catch((e) => ({ ok: false, error: e.message }));
     if (j.ok === false) { $("updResult").textContent = "✗ " + j.error; return; }
-    $("updResult").textContent = "✓ Rolled back. Restarting…"; setTimeout(restartAfterUpdate, 800);
+    $("updResult").textContent = "✓ Rolled back — restart the Studio when you are ready to use the previous version."; $("updRestart").hidden = false; updReadyBadge();
   };
   async function restartAfterUpdate() {
+    if (rec) { $("updResult").textContent = "Stop the recording first, then press Restart now."; return; }
     if (window.khordegirDesktop && window.khordegirDesktop.restartApp) {
       const r = await window.khordegirDesktop.restartApp().catch((e) => ({ ok: false, error: e.message }));
       if (r && r.ok) return;
+      if (r && r.error) { $("updResult").textContent = "Not restarted: " + r.error + "."; return; }
     }
     await postJ("/live/update/restart", {}).catch(() => {});
     const t0 = Date.now();
@@ -3375,6 +3384,46 @@
     setTimeout(wait, 1200);
   }
   setTimeout(() => { ytRefresh().then((j) => { if (j && j.onboarding && j.onboarding.show && !document.querySelector("dialog[open]:not(.floating)")) welcomeDlg(true); }).catch(() => {}); updCheck(false).then((s) => { if (s && s.updatable && Date.now() / 1000 - (s.fetched_at || 0) > 1800) updCheck(true); }); }, 1500);
+
+  // ---- Help → Install updates automatically (on by default): every 30 min (and 20 s after start) GitHub is asked for a
+  // newer version; when there is one, and nothing records, exports or uploads, it is downloaded and installed in the
+  // background exactly like Update now (your edits put aside and back, rollback on failure). It NEVER restarts: the
+  // badge then reads “✓ Updated — restart when ready” and the new version runs after you restart.
+  const AUTO = { busy: false, failedAt: 0 };
+  window.studio.autoUpdate = autoUpdate;
+  async function autoUpdate() {
+    if (prefs.autoUpdate === false || AUTO.busy || UPD.ready || UPD.checking || (UPD.last && UPD.last.running)) return "off";
+    if (AUTO.failedAt && Date.now() - AUTO.failedAt < 6 * 3600 * 1000) return "backoff";  // a failed one: not again for 6 h
+    if (rec || (window.KhFloat && KhFloat.running().length) || $("dlgUpdate").open) return "busy";
+    let s; try { s = await updCheck(true); } catch (_) { return "offline"; }
+    if (!s || !s.available || !s.updatable) return "none";
+    if (rec || (window.KhFloat && KhFloat.running().length)) return "busy";  // tries again at the next check
+    AUTO.busy = true;
+    try {
+      const j = await postJ("/live/update", { stash: true, auto: true }).catch((e) => ({ ok: false, error: e.message }));
+      if (j.deferred) return "busy";
+      if (j.ok === false) { AUTO.failedAt = Date.now(); return "failed"; }
+      $("updBadge").hidden = false; $("updBadge").textContent = "Updating in the background…";
+      let p = null;
+      for (let i = 0; i < 2400; i++) {  // up to ~3 h, like the update's own safety net
+        await new Promise((ok) => setTimeout(ok, 4000));
+        p = await fetch("/live/update/progress").then((r) => r.json()).catch(() => null);
+        if (p && !p.running) break;
+      }
+      if (p && !p.running && !p.error && p.result && p.result.updated) {
+        updReadyBadge();
+        setStatus("Khordegir Studio was updated in the background — restart it when you are ready (it never restarts by itself)");
+        return "updated";
+      }
+      if (p && p.error) { AUTO.failedAt = Date.now(); setStatus("Automatic update stopped: " + (p.error || "") + " — Help → Update… shows why", "warn"); }
+      updCheck(false).catch(() => {});
+      return p && p.error ? "failed" : "none";
+    } finally { AUTO.busy = false; }
+  }
+  setTimeout(autoUpdate, 20000);
+  setInterval(autoUpdate, 30 * 60 * 1000);
+  $("mAutoUpdate").checked = prefs.autoUpdate !== false;
+  $("mAutoUpdate").onchange = () => { prefs.autoUpdate = $("mAutoUpdate").checked; save(); if (prefs.autoUpdate) autoUpdate(); setStatus(prefs.autoUpdate ? "Updates install automatically in the background; you restart when you are ready" : "Automatic updates off — Help → Update… when you want one"); };
 
   // ---------------------------------------------------------------- menus
   const menus = [...document.querySelectorAll(".menu")];

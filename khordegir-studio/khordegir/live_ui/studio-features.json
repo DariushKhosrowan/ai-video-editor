@@ -516,6 +516,12 @@
    "before": "(new)",
    "after": "Export → 🎧 Listen to the mix: an excerpt (15 s – 2 min; from the part with most speech, the start, the end, or a chosen second) of the chosen take or session with exactly the export's sound chain — Podcast voice preset + loudness (or your enhanced voice file), background music (level, ducking, fades, crossfades, placed where the excerpt sits in the video) and the final true-peak limiter. Three players in step: Original · Voice only · Final mix (1/2/3), loop, level-matched A/B, volume; the final LUFS + true peak against the target, what each part does, and whether it is the same as the export (Normalize only / voice file / as recorded / music: identical) or very close (AI presets: the excerpt is analysed alone). Renders again by itself when the voice or music settings change and continues at the same second. Nothing is exported or saved.",
    "selector": "[data-feature='export.listen_mix'],#exSecListen,#exMix"
+  },
+  {
+   "id": "auto_update",
+   "before": "(new)",
+   "after": "Help → Install updates automatically (on by default): checks GitHub 20 s after start and every 30 min, installs a newer version in the background when nothing records, exports or uploads (same safe update as Update now: edits kept, rollback on failure). Never restarts: the badge reads “✓ Updated — restart when ready”, Restart now is always your click (no countdown after Update now / Roll back either).",
+   "selector": "[data-feature='help.auto_update'],#mAutoUpdate"
   }
  ]
 }
