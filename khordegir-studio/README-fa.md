@@ -160,6 +160,12 @@ Wiktionary، آفلاین) و سپس «More detail» از WordNet برای هر 
 `python3 -m khordegir dictionary --install --with-persian` و Preferences → Prompter → «Show Persian translations» —
 [`docs/dictionary.md`](docs/dictionary.md).
 
+**Word Play — بازی با کلمه‌های ذخیره‌شده:** View → «▶ Word Play…» (یا دکمهٔ ▶ Play در ★ My words) یک بازی کوتاه ~۱۰
+مرحله‌ای فقط با کلمه‌هایی که ذخیره کرده‌اید: تصویر ← کلمه، تعریف ساده ← کلمه، کلمه ← تعریف، شنیدن 🔊 و نوشتن املا، پر کردن
+جای خالی در جملهٔ مثال، مترادف/متضاد و جفت‌کردن کلمه با معنی. مرور فاصله‌دار (Leitner: ۱، ۲، ۴، ۸، ۱۶ روز) برای هر کلمه،
+تعداد کلمه‌های موعد مرور، روزهای پیاپی (🔥) و XP. آفلاین کار می‌کند (تصویرها فقط با اینترنت)، کلید ۱–۴ / Enter / Esc و
+لمسی؛ هنگام ضبط باز نمی‌شود — [`docs/word-game.md`](docs/word-game.md).
+
 ## ادامه از همان‌جا که ماند · Resumable jobs
 
 هر کار چندمرحله‌ای (Finish → MP4، رندر، نصب و …) ادامه‌پذیر است: اگر وسط کار خطا داد، برنامه بسته شد یا برق رفت،

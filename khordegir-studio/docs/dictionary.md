@@ -62,6 +62,7 @@ For 🔊 the Studio's offline English voice is used when installed (`pip install
 | Select a word or a phrase of up to 5 words (thin out) | dictionary entry for it |
 | View → Dictionary: tap a word | on by default; off = taps step the prompter everywhere |
 | View → ★ My words… | your saved words with the pinned definition (remove ×, Export CSV); its 🔍 box filters the list and looks any word up (the popup opens over the dialog) |
+| View → ▶ Word Play… (or ▶ Play in ★ My words) | a ~10-round game with your saved words — pictures, simple definitions, listening + spelling, gaps, synonyms / antonyms, matching pairs — with Leitner spaced review, XP and a day streak; see [word-game.md](word-game.md) |
 
 Never while recording: the popup vanishes the moment Record starts and nothing opens (and nothing is read aloud) until
 it stops. The popup never takes keyboard focus, so → / Space / R / A … keep driving the prompter while it is open — only
@@ -125,6 +126,7 @@ the prompter text". With it off, nothing Persian is shown and selecting a phrase
 * `GET /translate?text=…&to=fa` (alias `/live/translate`, also POST JSON) → `{translation, sentences:[{en, fa}], cached, ms}` — Persian extras only; 503 otherwise
 * `GET /live/dict/status` → `{wordnet, ipa, simple, pictures, persian_dictionary, translator, english, learner, persian, complete, simple_stats, pictures_stats}` — `complete` = English + the two v2 packs
 * `GET /live/words`, `GET /live/words.csv`, `POST /live/words {word, lemma, definition, context, fa?}`, `POST /live/words/pin {word, pinned: {id, pos, definition} | null}`, `POST /live/words/remove {word}` — stored in `~/.khordegir/words.json` beside `prefs.json` (per user, every project).
+* `GET /live/words/progress?today=` / `POST /live/words/progress` — Word Play's spaced-review state, XP and streak in `~/.khordegir/words-progress.json` ([word-game.md](word-game.md)).
 * Not installed → HTTP 503 `{"ok": false, "error": "not installed", "hint": "…", "install": "python3 -m khordegir dictionary --install"}`.
 
 Word lookups are cached in memory; translations in memory and in `cache.sqlite`.
