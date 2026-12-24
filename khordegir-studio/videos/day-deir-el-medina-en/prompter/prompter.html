@@ -1,0 +1,108 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><title>Teleprompter</title>
+<style>
+@font-face{font-family:V;src:url("fonts/Vazirmatn-Bold.ttf")}
+html,body{margin:0;background:#000;color:#fff;font-family:V,Vazirmatn,Tahoma,sans-serif;overflow:hidden;height:100%}
+#bar{position:fixed;top:0;left:0;right:0;background:#111;color:#FFD600;font-size:22px;padding:8px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:2}
+#bar-end{display:flex;align-items:center;gap:12px}
+#next{color:#9E9E9E}
+#focusBtn{background:#222;color:#FFD600;border:1px solid rgba(255,214,0,.45);border-radius:6px;padding:4px 10px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
+#focusBtn:hover{background:#333}
+#wrap{position:absolute;top:50px;bottom:122px;left:0;right:0;overflow:hidden;cursor:pointer}
+#txt{padding:30px 6%;font-size:var(--fs,46px);line-height:1.75;text-align:left;white-space:pre-wrap;word-break:break-word}
+#txt .cur{color:#fff}
+#guide{position:fixed;top:32%;left:0;right:0;height:3px;background:rgba(255,214,0,.35);z-index:1;pointer-events:none}
+body.mirror #wrap{transform:scaleX(-1)}
+#help{position:fixed;bottom:2px;left:10px;font-size:13px;color:#555}
+#tl{position:fixed;bottom:22px;left:10px;right:10px;height:64px;display:flex;gap:6px;z-index:3;direction:ltr}
+.act{position:relative;background:#222;border-radius:8px;overflow:hidden;color:#bbb;font-size:15px;padding:6px 8px;box-sizing:border-box}
+.act.done{background:#1B5E20;color:#fff}.act.rec{background:#B71C1C;color:#fff;animation:p 1s infinite}
+.act.here{outline:3px solid #FFD600}
+@keyframes p{50%{background:#E53935}}
+.act b{display:block;font-size:16px}
+#tot{position:fixed;bottom:92px;left:14px;font-size:16px;color:#9E9E9E;z-index:3}
+#recdot{position:fixed;top:60px;left:16px;font-size:22px;color:#E53935;z-index:3;display:none}
+body.focus-mode #bar,body.focus-mode #guide,body.focus-mode #help,body.focus-mode #recdot,body.focus-mode #tot,body.focus-mode #tl{display:none!important}
+body.focus-mode #wrap{position:fixed;inset:0;top:0;bottom:0;left:0;right:0;display:flex;flex-direction:column;justify-content:center;align-items:stretch;overflow:hidden;cursor:pointer}
+body.focus-mode #txt{padding:4vh 5vw;box-sizing:border-box;width:100%;font-size:var(--fs,46px);line-height:1.5;text-align:left;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+#txt{direction:ltr;font-family:Inter,'Segoe UI',Arial,sans-serif}</style></head><body>
+<div id="bar"><span id="where"></span><span id="bar-end"><span id="next"></span><button id="focusBtn" type="button" aria-pressed="false" title="Focus mode / max text (F)">Focus (F)</button></span></div><div id="guide"></div>
+<div id="wrap"><div id="txt"></div></div>
+<div id="help">←/→ or click: step · Space: auto-scroll · ↑/↓ speed · +/- size · M mirror · F focus</div>
+<script>window.TOTAL_HINT="11:54";
+const S=[{"n": 1, "act": 1, "lay": "full-frame slide", "slide": 1, "time": "", "text": "More than three thousand two hundred years ago, a man named Seba missed a day of work, and we know exactly why. [pause 1s] The scorpion stung him. [pause 1s] How can we possibly know that? Because someone wrote it down, in red ink, on a flake of limestone. And that stone still exists."}, {"n": 2, "act": 1, "lay": "full-frame slide", "slide": 2, "time": "", "text": "On the same stone are forty names, and almost a year of excuses. Ill. Bad eyes. Brewing beer. [pause 1s] These men carved and painted the tombs of the pharaohs. [pause 1s] By the end of tonight, you'll know how they worked in the dark, what they were paid, what they feared, and why, a century later, their village did something no workers had done before, as far as we know. They put down their tools."}, {"n": 3, "act": 1, "lay": "full-frame slide", "slide": 3, "time": "", "text": "Welcome to Mazda Media. Pour yourself something warm, and settle in. [pause 1s] Tonight we spend a day in Deir el-Medina, a village on the west bank of the Nile, across from modern Luxor. [pause 1s] Its own people called it the Place of Truth."}, {"n": 4, "act": 1, "lay": "full-frame slide", "slide": 4, "time": "", "text": "Why do we know it so well? [pause 1s] Because its people wrote on everything. Papyrus was costly, but limestone chips were free: letters, receipts, lists, school lessons. [pause 1s] In one great pit by the village, archaeologists found about five thousand of them."}, {"n": 5, "act": 1, "lay": "full-frame slide", "slide": 5, "time": "", "text": "Seba's stone is one of the largest, about the size of a serving tray. It is in the British Museum, number EA 5634. [pause 1s] At the top, a date: year forty of Ramesses the Second, around 1250 BC. [pause 1s] So, what was that list really for?"}, {"n": 6, "act": 2, "lay": "full-frame slide", "slide": 6, "time": "", "text": "The village sits in a narrow, sun-baked valley: about seventy houses along one main street. [pause 1s] Mud brick on stone, whitewashed. A front room with a little shrine, a living room, a cellar, a kitchen open to the sky, and stairs to the flat roof."}, {"n": 7, "act": 2, "lay": "full-frame slide", "slide": 7, "time": "", "text": "Nothing grew here, and there was no well. [pause 1s] Water, fish, vegetables and firewood came up from the green valley, brought by carriers paid by the state. [pause 1s] It was a village with one purpose. And that purpose lay over the hill."}, {"n": 8, "act": 2, "lay": "full-frame slide", "slide": 8, "time": "", "text": "On a working morning, the men climb a steep path over the cliffs, into the Valley of the Kings. [pause 1s] Above it rises a peak shaped like a pyramid. A goddess lived there, they believed, a cobra called Meretseger. Her name means She Who Loves Silence."}, {"n": 9, "act": 2, "lay": "full-frame slide", "slide": 9, "time": "", "text": "The crew was split like a ship's crew, into a right side and a left side, each with a foreman. [pause 1s] The Egyptian week had ten days: eight of work, two off. On working nights, the men often stayed in stone huts up on the pass, close to the tomb."}, {"n": 10, "act": 2, "lay": "full-frame slide", "slide": 10, "time": "", "text": "And the work? [pause 1s] Stonecutters chipped corridors deep into the hill. Plasterers smoothed the walls. Draughtsmen sketched in red, a master corrected in black, and then came the sculptors and painters. [pause 1s] Two shifts a day, about four hours each, with a meal between."}, {"n": 11, "act": 2, "lay": "full-frame slide", "slide": 11, "time": "", "text": "Deep inside, there was no daylight at all. [pause 1s] They worked by lamps: twisted linen wicks, greased with fat. Salt, it seems, kept them from smoking. [pause 1s] Every wick was counted out, morning and afternoon, and written down."}, {"n": 12, "act": 2, "lay": "full-frame slide", "slide": 12, "time": "", "text": "The goddess's mountain had its fears. [pause 1s] A draughtsman named Neferabu set up a stone to her, after an illness he blamed on his own wrongdoing. I called to the wind, he wrote, and it came not to me. [pause 1s] Then she came to him as a sweet breeze. Beware the Peak, he warns. There is a lion within her."}, {"n": 13, "act": 3, "lay": "full-frame slide", "slide": 13, "time": "", "text": "So, who was keeping the list? [pause 1s] Every crew had a scribe of the tomb, noting who came and who did not, the tools, the wicks, the grain. [pause 1s] We don't know who wrote Seba's stone. But in those years, the scribe of the tomb was a man named Kenherkhepeshef. Hold on to that name."}, {"n": 14, "act": 3, "lay": "full-frame slide", "slide": 14, "time": "", "text": "He held the post for more than forty years. [pause 1s] Egyptologists know his writing at a glance, because it is famously messy. One great scholar called it execrable. [pause 1s] A receipt for lamps, found inside a royal tomb, was known as his by the handwriting alone."}, {"n": 15, "act": 3, "lay": "full-frame slide", "slide": 15, "time": "", "text": "Now look again at the excuses. [pause 1s] A man named Pennub was off one day carrying stones for the scribe. Others were away with the boss, on private jobs. That was allowed, in moderation. [pause 1s] But Kenherkhepeshef himself was accused of using the king's workmen for his own projects."}, {"n": 16, "act": 3, "lay": "full-frame slide", "slide": 16, "time": "", "text": "The other excuses are wonderfully human. [pause 1s] Ten men stayed home because a wife or daughter was menstruating. A man called Paherypedjet was away again and again, making remedies: the village healer, it seems. [pause 1s] And brewing beer comes up mostly before festivals."}, {"n": 17, "act": 3, "lay": "full-frame slide", "slide": 17, "time": "", "text": "But the most surprising thing he left was not a list. [pause 1s] In 1928, French archaeologists found papyri that had belonged to Kenherkhepeshef and his family. Among them was a book for reading dreams, [pause 1s] one of the oldest known anywhere, and perhaps already old when he owned it."}, {"n": 18, "act": 3, "lay": "full-frame slide", "slide": 18, "time": "", "text": "Every line begins the same way. If a man sees himself in a dream... [pause 1s] a large cat: good, a big harvest. Being given white bread: good, something will make his face light up. Looking out of a window: good, his cry will be heard. [pause 1s] The word bad is always in red."}, {"n": 19, "act": 3, "lay": "full-frame slide", "slide": 19, "time": "", "text": "On the back, in his untidy hand, he copied a poem about the king's battle at Kadesh, and a letter to the vizier. [pause 1s] Later, another owner found a blank space on the roll and wrote in his own name. [pause 1s] People have always liked to sign a good book."}, {"n": 20, "act": 3, "lay": "full-frame slide", "slide": 20, "time": "", "text": "Quarrels went to the village's own court: a foreman, a scribe and senior workmen. One case dragged on for eleven years. [pause 1s] For harder questions, they asked a god: the statue of a long-dead king, Amenhotep the First, carried by priests. Is it he who stole my goods? If the statue dipped forward, yes."}, {"n": 21, "act": 4, "lay": "full-frame slide", "slide": 21, "time": "", "text": "So what did the work earn? [pause 1s] There were no coins. Each month, a workman got four sacks of emmer wheat for bread, and a sack and a half of barley for beer. About four hundred litres of grain. [pause 1s] Up to three times what a farm worker might earn."}, {"n": 22, "act": 4, "lay": "full-frame slide", "slide": 22, "time": "", "text": "Then came fish, vegetables, water, firewood, and at great festivals, extra food and drink. [pause 1s] At home the women ground the grain and baked, and the brewing was run by the mistress of the house. So brewing beer, as an excuse, was a family affair."}, {"n": 23, "act": 4, "lay": "full-frame slide", "slide": 23, "time": "", "text": "On days off, the men worked for themselves: private orders for coffins and furniture, and their own tombs beside the village. [pause 1s] One of them, Sennedjem, painted himself and his wife Iineferti harvesting in a paradise of endless fields. A workman's tomb, and one of the loveliest in Egypt."}, {"n": 24, "act": 4, "lay": "full-frame slide", "slide": 24, "time": "", "text": "For generations, the system held. Paying the workers was part of maat, the right order of the world. [pause 1s] But under Ramesses the Third, Egypt was under strain, and the grain began to come late. [pause 1s] So what happens when the pay doesn't come?"}, {"n": 25, "act": 5, "lay": "full-frame slide", "slide": 25, "time": "", "text": "Year twenty-nine of Ramesses the Third, around 1157 BC. The scribe Amennakht writes: [pause 1s] Today the crew passed the five guard-posts of the tomb, saying: We are hungry. Eighteen days have already passed in this month. And they sat down at the back of the temple of Thutmose the Third."}, {"n": 26, "act": 5, "lay": "full-frame slide", "slide": 26, "time": "", "text": "Officials came and called them back inside. The men swore great oaths, and stayed. [pause 1s] Over the next two days they moved on to the great temple of Ramesses the Second, the Ramesseum, with its long rows of grain stores. They spent the night at its gate."}, {"n": 27, "act": 5, "lay": "full-frame slide", "slide": 27, "time": "", "text": "Then they said why. [pause 1s] Hunger and thirst have driven us to this. There is no clothing, no ointment, no fish, no vegetables. [pause 1s] Send to Pharaoh, our good lord, and to the vizier, our superior, so that we may be supplied."}, {"n": 28, "act": 5, "lay": "full-frame slide", "slide": 28, "time": "", "text": "And it worked, at first. That same day, the late ration was handed out. [pause 1s] But over the months that followed, the crew walked out again and again, whenever the grain ran short, and sat by the temples until someone listened."}, {"n": 29, "act": 5, "lay": "full-frame slide", "slide": 29, "time": "", "text": "The vizier himself sent word. [pause 1s] It so happens, he said, that there is nothing in the granaries. But I shall give you what I have found. [pause 1s] Not quite a victory. But workers had stopped together, and made the most powerful men in Egypt answer. It is the earliest strike we know of."}, {"n": 30, "act": 5, "lay": "full-frame slide", "slide": 30, "time": "", "text": "The village lasted about another century. Then, around 1100 BC, its people moved away, and the sand crept over the houses. [pause 1s] Archaeologists dug it out again in the last century: the street, the tombs, and that great pit of written stones."}, {"n": 31, "act": 5, "lay": "full-frame slide", "slide": 31, "time": "", "text": "The light fades on the Peak, as it did for them. In London, a flake of limestone still says that Seba was stung by a scorpion. [pause 2s] We will never see their faces. But we know their names, their excuses, their wages, and the day they said, we are hungry. [pause 1s] Kings built these tombs to be remembered forever. It is the workers who are still talking."}, {"n": 32, "act": 5, "lay": "full-frame slide", "slide": 32, "time": "", "text": "Thank you for spending the day with us. [pause 1s] Next time, we go to Persepolis, in ancient Persia, where clay tablets record the pay of the people who built a palace, and an extra ration for new mothers. Until then, goodnight."}];
+const FOCUS_KEY='khordegir_prompter_focus_v1';
+let i=0,auto=false,speed=1.2,fs=58,y=0,lastStep=-1,focus=false,fitRaf=0;
+const q=new URLSearchParams(location.search);
+if(q.get('s'))i=Math.max(0,Math.min(S.length-1,parseInt(q.get('s'))-1));
+if(q.get('fs'))fs=parseInt(q.get('fs'));
+if(q.get('mirror'))document.body.classList.add('mirror');
+if(q.get('auto'))auto=true;
+try{focus=localStorage.getItem(FOCUS_KEY)==='1'}catch{}
+if(q.has('focus')){const fv=q.get('focus');focus=(fv==='1'||fv==='true')}
+const fa=n=>String(n);
+function fitFocus(){
+ const w=document.getElementById('wrap'),t=document.getElementById('txt');
+ if(!w||!t||w.clientHeight<=0||w.clientWidth<=0)return;
+ let lo=12,hi=Math.max(72,Math.min(320,Math.floor(w.clientHeight*0.75))),best=lo;
+ while(lo<=hi){
+  const mid=(lo+hi)>>1;
+  t.style.setProperty('--fs',mid+'px');
+  if(t.scrollHeight<=w.clientHeight&&t.scrollWidth<=w.clientWidth){best=mid;lo=mid+1}
+  else{hi=mid-1}
+ }
+ t.style.setProperty('--fs',best+'px');
+}
+function scheduleFit(){if(!focus)return;if(fitRaf)cancelAnimationFrame(fitRaf);fitRaf=requestAnimationFrame(()=>{fitRaf=0;if(focus)fitFocus()})}
+function setFocus(on){
+ focus=!!on;
+ document.body.classList.toggle('focus-mode',focus);
+ const fb=document.getElementById('focusBtn');
+ if(fb){fb.setAttribute('aria-pressed',focus?'true':'false');fb.textContent=focus?'Exit focus (F)':'Focus (F)'}
+ try{localStorage.setItem(FOCUS_KEY,focus?'1':'0')}catch{}
+ show();
+ scheduleFit();
+}
+function show(){
+ const t=document.getElementById('txt'),w=document.getElementById('wrap');
+ if(!S.length){document.getElementById('where').textContent='No steps';document.getElementById('next').textContent='';t.textContent='';return}
+ const s=S[i],nx=S[i+1];
+ document.getElementById('where').textContent='Act '+fa(s.act)+' · step '+fa(s.n)+' of '+fa(S.length)+' · '+s.lay+(s.slide?' · slide '+fa(s.slide):'')+(s.time?' · '+s.time:'');
+ document.getElementById('next').textContent=nx?('Next: '+nx.lay+(nx.slide?' '+fa(nx.slide):'')+(nx.act!=s.act?' — end of act, stop recording':'')):'End';
+ t.textContent=s.text;y=0;t.style.transform='translateY(0)';
+ if(focus){fitFocus();return}
+ let f=fs;t.style.setProperty('--fs',f+'px');while(f>28&&t.scrollHeight>w.clientHeight){f-=2;t.style.setProperty('--fs',f+'px')}
+}
+function tick(){if(auto){y-=speed;document.getElementById('txt').style.transform='translateY('+y+'px)';}requestAnimationFrame(tick)}
+document.getElementById('focusBtn').addEventListener('click',()=>setFocus(!focus));
+document.getElementById('wrap').addEventListener('click',()=>{if(i<S.length-1){i++;show()}});
+window.addEventListener('resize',scheduleFit);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(scheduleFit);
+document.addEventListener('keydown',e=>{
+ if(e.key=='ArrowLeft'||e.key=='PageDown'){if(i<S.length-1)i++;show()}
+ else if(e.key=='ArrowRight'||e.key=='PageUp'){if(i>0)i--;show()}
+ else if(e.key==' '){auto=!auto;e.preventDefault()}
+ else if(e.key=='ArrowUp'){speed=Math.max(.2,speed-.2)}
+ else if(e.key=='ArrowDown'){speed+=.2}
+ else if(e.key=='+'||e.key=='='){fs+=4;show()}
+ else if(e.key=='-'){fs=Math.max(20,fs-4);show()}
+ else if(e.key=='m'||e.key=='M'){document.body.classList.toggle('mirror')}
+ else if(e.key=='f'||e.key=='F'){e.preventDefault();setFocus(!focus)}
+ else if(e.key=='Escape'&&focus){e.preventDefault();setFocus(false)}
+});
+setFocus(focus);tick();
+</script><div id="recdot">● REC <span id="rt"></span></div><div id="tot"></div><div id="tl"></div>
+<script>
+const ACTS={};S.forEach(x=>{ACTS[x.act]=(ACTS[x.act]||0)+1});
+const mmss=s=>{s=Math.max(0,Math.round(s));return fa(String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'))};
+function render(){const st=window.HS_STATE;if(st&&st.step-1!==lastStep){lastStep=st.step-1;if(lastStep!==i&&lastStep>=0&&lastStep<S.length){i=lastStep;show()}}const tl=document.getElementById('tl');tl.innerHTML='';let tot=0;
+ Object.keys(ACTS).forEach(a=>{a=+a;const d=document.createElement('div');d.className='act';d.style.flex=ACTS[a];
+  const tk=st?st.takes.filter(t=>t.act==a):[];const last=tk[tk.length-1];let info='not recorded';
+  if(last){d.classList.add('done');const dur=last.stop-last.start;tot+=dur;info='take '+fa(tk.length)+' · '+mmss(dur)}
+  if(st&&st.recording&&st.rec_act==a){d.classList.remove('done');d.classList.add('rec');info='recording · '+mmss(Date.now()/1000-st.rec_start)}
+  if(S[i]&&S[i].act==a)d.classList.add('here');
+  d.innerHTML='<b>Act '+fa(a)+'</b>'+info;tl.appendChild(d)});
+ document.getElementById('tot').textContent='Recorded: '+mmss(tot)+' of about '+(window.TOTAL_HINT||'')+'';
+ const rd=document.getElementById('recdot');if(st&&st.recording){rd.style.display='block';document.getElementById('rt').textContent=mmss(Date.now()/1000-st.rec_start)}else rd.style.display='none';}
+function poll(){const sc=document.createElement('script');sc.src='state.js?t='+Date.now();sc.onload=sc.onerror=()=>{sc.remove();render()};document.body.appendChild(sc)}
+setInterval(poll,1000);poll();
+</script></body></html>
