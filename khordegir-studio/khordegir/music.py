@@ -26,6 +26,14 @@ pauses. The voice itself is never changed and the picture is copied (no re-encod
 A 4× oversampled limiter keeps the mix's true peak at or below -1 dBTP, delay-compensated (A/V sync kept).
 A ``<video>.music-credits.txt`` with the CC BY attribution lines is written next to the output — paste it in the
 YouTube description.
+
+Auto (smart), the default: the level and the ducking are not set by hand — ``smart_mix`` analyses the voice and the
+music and rides the bed like a broadcast engineer (18-24 LU under speech, rising in pauses, full in the intro / outro /
+long gaps, look-ahead ducking, a dynamic EQ dip in the voice's presence band, bar-length loops, the mix at the
+profile's loudness with a true-peak limiter). ``strength`` (subtle / balanced / forward) shifts its targets. A spec
+with ``auto: False`` (Manual, an explicit ``--music-level`` / ``--music-duck``, or the ``sleep`` preset) mixes exactly
+as before. Each smart mix writes ``<video>.smart-mix.json`` (voice LUFS, music LU under voice, duck depth, final
+LUFS / dBTP) next to the output.
 """
 from __future__ import annotations
 
@@ -57,7 +65,29 @@ PRESETS: Dict[str, Dict[str, Any]] = {
               "label": "Sleep stories: calm piano bed, constant ~-30 LUFS, no ducking, long fades, seamless loop"},
 }
 PREFS_DEFAULTS = {"music": False, "musicTracks": DEFAULT_TRACK, "musicLevel": DEFAULT_LEVEL, "musicDuck": DEFAULT_DUCK,
-                  "musicFadeIn": DEFAULT_FADE_IN, "musicFadeOut": DEFAULT_FADE_OUT}
+                  "musicFadeIn": DEFAULT_FADE_IN, "musicFadeOut": DEFAULT_FADE_OUT, "musicStrength": "balanced"}  # musicAuto: auto_from_prefs
+STRENGTHS = ("subtle", "balanced", "forward")
+STRENGTH_LABELS = {"subtle": "Subtle", "balanced": "Balanced", "forward": "Music-forward"}
+
+
+def _strength(v: Any) -> str:
+    s = str(v or "").strip().lower().replace("_", "-")
+    s = {"music-forward": "forward", "musicforward": "forward"}.get(s, s)
+    return s if s in STRENGTHS else "balanced"
+
+
+def _auto_flag(v: Any) -> Optional[bool]:
+    """True / False from a pref, a CLI value (auto / smart / manual) or None when not said."""
+    if v is None or v == "":
+        return None
+    if isinstance(v, str):
+        t = v.strip().lower()
+        if t in ("auto", "smart", "on", "true", "1", "yes"):
+            return True
+        if t in ("manual", "off", "false", "0", "no"):
+            return False
+        return None
+    return bool(v)
 
 
 def _ffmpeg() -> str:
@@ -153,15 +183,22 @@ def _num(v: Any, d: float, lo: float, hi: float) -> float:
 
 def make(tracks: Any = DEFAULT_TRACK, level: Any = None, duck: Any = None,
          fade_in: Any = None, fade_out: Any = None, project: Optional[str | Path] = None,
-         xfade: Any = None) -> Optional[Dict[str, Any]]:
+         xfade: Any = None, auto: Any = None, strength: Any = None) -> Optional[Dict[str, Any]]:
     """A normalised music spec for ``finish`` / ``mix`` (None when no track is given or the tracks are 'off').
 
     ``tracks`` may be a preset name (``sleep``): it brings its tracks, loop crossfade and — for every value left None —
-    its level / duck / fades."""
+    its level / duck / fades.
+
+    ``auto``: the Smart mix (True) or the classic level + side-chain duck (False). Not said (None): Smart, unless a
+    level or duck is given explicitly or a preset (``sleep``: a constant bed by design) is used — so every existing
+    manual setting keeps mixing exactly as before. ``level`` / ``duck`` stay in the spec either way (Manual's values)."""
     ts = parse_tracks(tracks)
     if not ts or ts == ["off"]:
         return None
     pre = PRESETS.get(ts[0].lower()) if len(ts) == 1 else None
+    a = _auto_flag(auto)
+    if a is None:
+        a = not pre and level is None and duck is None
     if pre:
         ts = list(pre["tracks"])
         level = pre["level"] if level is None else level
@@ -175,14 +212,37 @@ def make(tracks: Any = DEFAULT_TRACK, level: Any = None, duck: Any = None,
             **({"project": str(project)} if project else {})}
     if pre:
         spec["preset"] = parse_tracks(tracks)[0].lower()
+    if a:
+        spec["auto"] = True
+        spec["strength"] = _strength(strength)
     if xfade is not None:
         spec["xfade"] = round(_num(xfade, XFADE, *XFADE_RANGE), 2)
     return spec
 
 
+def auto_from_prefs(prefs: Dict[str, Any]) -> bool:
+    """Is the music level Auto (smart)? ``musicAuto`` when set; prefs saved before Smart mix existed (no such key) are
+    Auto unless their level / duck were moved off the old defaults — those keep their manual mix — or they use the
+    ``sleep`` preset (a constant bed)."""
+    p = prefs or {}
+    a = _auto_flag(p.get("musicAuto"))
+    if a is not None:
+        return a
+    tr = parse_tracks(p.get("musicTracks"))
+    if len(tr) == 1 and tr[0].lower() in PRESETS:
+        return False
+    for k, d in (("musicLevel", DEFAULT_LEVEL), ("musicDuck", DEFAULT_DUCK)):
+        v = p.get(k)
+        if v is not None and abs(_num(v, d, -99, 99) - d) > 0.05:
+            return False
+    return True
+
+
 def settings_from_prefs(prefs: Dict[str, Any], project: Optional[str | Path] = None) -> Optional[Dict[str, Any]]:
     p = dict(PREFS_DEFAULTS, **(prefs or {}))
-    return make(p.get("musicTracks"), p.get("musicLevel"), p.get("musicDuck"), p.get("musicFadeIn"), p.get("musicFadeOut"), project)
+    auto = auto_from_prefs(dict(prefs or {}))
+    return make(p.get("musicTracks"), p.get("musicLevel"), p.get("musicDuck"), p.get("musicFadeIn"), p.get("musicFadeOut"), project,
+                auto=auto, strength=p.get("musicStrength"))
 
 
 def from_prefs(prefs: Dict[str, Any], project: Optional[str | Path] = None) -> Optional[Dict[str, Any]]:
@@ -202,6 +262,9 @@ def cli_args(m: Optional[Dict[str, Any]], flag: str = "--music") -> List[str]:
          "--music-fade-out" if flag == "--music" else "--fade-out", f"{m['fade_out']:g}"]
     if m.get("project"):
         a += ["--music-project" if flag == "--music" else "--project", m["project"]]
+    a += ["--music-mix" if flag == "--music" else "--mix", "auto" if m.get("auto") else "manual"]
+    if m.get("auto"):
+        a += ["--music-strength" if flag == "--music" else "--strength", m.get("strength") or "balanced"]
     return a
 
 
@@ -215,6 +278,11 @@ def add_cli_args(parser: Any, prefix: str = "") -> None:
     parser.add_argument(f"--{prefix}fade-in", type=float, default=None, help=f"Fade-in seconds (default {DEFAULT_FADE_IN:g}, preset 'sleep' 5)")
     parser.add_argument(f"--{prefix}fade-out", type=float, default=None, help=f"Fade-out seconds at the end (default {DEFAULT_FADE_OUT:g}, preset 'sleep' 10)")
     parser.add_argument(f"--{prefix}project", default=None, help="Project folder (for project:<file> tracks in <project>/music/)")
+    parser.add_argument(f"--{prefix}mix", default=None, choices=("auto", "manual"),
+                        help="auto = Smart mix (default unless a level/duck is given): levels, ducking and EQ from an analysis of "
+                             "the voice and the music; manual = the --level / --duck you give")
+    parser.add_argument(f"--{prefix}strength", default=None, choices=STRENGTHS,
+                        help="Smart mix strength: subtle (music lower), balanced (default), forward (music-forward)")
 
 
 # ---------------------------------------------------------------- mixing
@@ -278,6 +346,134 @@ def filter_graph(n_music: int, dur: float, spec: Dict[str, Any], durations: List
     parts.append(f"[voice]{music}amix=inputs=2:duration=first:dropout_transition=0:normalize=0,"
                  f"aresample=192000,alimiter=limit={TP_LIMIT:.4f}:attack=3:release=60:level=disabled:latency=1,aresample=48000[aout]")
     return ";".join(parts)
+
+
+# ---------------------------------------------------------------- Smart mix (Auto)
+def smart_ready(spec: Optional[Dict[str, Any]]) -> bool:
+    """The spec asks for Auto and numpy is there (without it the classic mix runs, with a log line)."""
+    if not spec or not spec.get("auto"):
+        return False
+    from . import smart_mix
+    return smart_mix.available()
+
+
+def _track_analysis(path: str) -> Dict[str, Any]:
+    from . import smart_mix as sm
+    cmd = [_ffmpeg(), "-v", "error", "-nostdin", "-i", str(path), "-map", "0:a:0", "-vn",
+           "-af", f"aresample={sm.AN_SR},aformat=sample_fmts=flt:channel_layouts=stereo", "-f", "f32le", "-"]
+    return sm.analyze_cmd(cmd, 2)
+
+
+def smart_playlist(entries: List[Dict[str, Any]], need: float, xfade: Optional[float] = None) -> List[Dict[str, Any]]:
+    """Like ``_playlist``, but each repeat is cut to whole bars (``loop`` = length used, ``xf`` = crossfade into the
+    next) — entries carry ``dur`` and ``info`` (``smart_mix.track_info``)."""
+    from . import smart_mix as sm
+    out: List[Dict[str, Any]] = []
+    total, i = 0.0, 0
+    while total < need and i < 400:
+        e = dict(entries[i % len(entries)])
+        e["loop"], e["xf"] = sm.loop_plan(e.get("info") or {}, e["dur"], xfade)
+        total += e["loop"] - (out[-1]["xf"] if out else 0.0)
+        out.append(e)
+        i += 1
+    if out:  # the last one plays to its natural end (or the video's)
+        out[-1]["loop"] = out[-1]["dur"]
+    return out
+
+
+def smart_bed_graph(plan: List[Dict[str, Any]], dur: float, spec: Dict[str, Any], window: Optional[Tuple[float, float]] = None,
+                    rate: int = 48000, band: Optional[float] = None) -> str:
+    """The bed for the Smart mix — inputs 0..n-1 are the playlist. Each track gained to -16 LUFS (a static gain: its
+    dynamics are kept), cut to whole bars, crossfaded a bar long, faded in / out, cut to ``window``. Output ``[out]``:
+    stereo at ``rate``; with ``band`` (Hz) 4 channels = the bed + its band-pass at ``band`` (the carve's side chain)."""
+    from . import smart_mix as sm
+    parts = []
+    for i, e in enumerate(plan):
+        g = max(-24.0, min(24.0, sm.BED_REF - float((e.get("info") or {}).get("lufs", sm.BED_REF))))
+        parts.append(f"[{i}:a:0]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,volume={g:.2f}dB,"
+                     f"atrim=0:{min(e['dur'], e['loop']):.3f},asetpts=PTS-STARTPTS[m{i}]")
+    prev = "[m0]"
+    for i in range(1, len(plan)):
+        a, b = plan[i - 1], plan[i]
+        xf = max(0.1, min(a["xf"], min(a["dur"], a["loop"]) / 3, min(b["dur"], b["loop"]) / 3))
+        parts.append(f"{prev}[m{i}]acrossfade=d={xf:.3f}:c1=qsin:c2=qsin[x{i}]")
+        prev = f"[x{i}]"
+    fi = max(0.5, float(spec.get("fade_in") or 0))
+    fo = min(max(1.5, float(spec.get("fade_out") or 0)), max(0.0, dur / 3))
+    bed = f"{prev}apad,atrim=0:{dur:.3f},asetpts=PTS-STARTPTS,afade=t=in:st=0:d={fi:.2f}:curve=qsin"
+    if fo > 0:
+        bed += f",afade=t=out:st={max(0.0, dur - fo):.3f}:d={fo:.2f}:curve=qsin"
+    if window is not None:
+        ws, wl = max(0.0, float(window[0])), max(0.1, float(window[1]))
+        bed += f",atrim={ws:.3f}:{ws + wl:.3f},asetpts=PTS-STARTPTS"
+    if band:
+        bed += f",asplit=2[bd][bk];[bk]bandpass=f={band:.1f}:width_type=q:width=1.0:csg=0[bp];[bd][bp]amerge=inputs=2"
+    if rate != 48000:
+        bed += f",aresample={rate}"
+    parts.append(bed + ",aformat=sample_fmts=flt[out]")
+    return ";".join(parts)
+
+
+def smart_mix(voice_src: str | Path, spec: Dict[str, Any], entries: List[Dict[str, Any]], total: float,
+              enc_pre: List[str], enc_post: List[str], window: Optional[Tuple[float, float]] = None,
+              log=None, progress=None, music_only: bool = False, voice_cut: bool = True) -> Dict[str, Any]:
+    """Analyse, plan and render the Smart mix. The voice is input 0 audio of ``voice_src`` (``window`` = (start,
+    seconds) of the video it shows; None = all of it). The encoder is ``ffmpeg -y <enc_pre> -f f32le … -i pipe:0
+    <enc_post>`` (its last item the output). Returns the report (``smart_mix.plan`` + the final loudness)."""
+    from . import smart_mix as sm
+    say = log or (lambda m: None)
+    start, seconds = (float(window[0]), float(window[1])) if window else (0.0, float(total))
+    infos: Dict[str, Dict[str, Any]] = {}
+    for e in entries:
+        if e["path"] not in infos:
+            infos[e["path"]] = sm.track_info(_track_analysis(e["path"]), e["dur"])
+        e["info"] = infos[e["path"]]
+    plan = smart_playlist(entries, min(total, start + seconds) + 0.5, spec.get("xfade"))
+    def tick(frac: float, note: str = "") -> None:
+        if progress:
+            progress(round(frac * seconds, 2), seconds, "s", None, "", note)
+    tick(0.05, "analysing the voice")
+    # ``voice_cut`` False: voice_src already IS the window (Listen to the mix's excerpt)
+    cut = (["-ss", f"{start:.3f}", "-t", f"{seconds:.3f}"] if window and voice_cut else [])
+    ff = _ffmpeg()
+    v_an = [ff, "-v", "error", "-nostdin", *cut, "-i", str(voice_src), "-map", "0:a:0", "-vn",
+            "-af", f"aresample={sm.AN_SR},aformat=sample_fmts=flt:channel_layouts=stereo", "-f", "f32le", "-"]
+    fv = sm.analyze_cmd(v_an, 2)
+    ins = sum([["-i", e["path"]] for e in plan], [])
+    tick(0.15, "analysing the music")
+    fm = sm.analyze_cmd([ff, "-v", "error", "-nostdin", *ins, "-filter_complex", smart_bed_graph(plan, total, spec, window, sm.AN_SR),
+                         "-map", "[out]", "-f", "f32le", "-"], 2)
+    target = float(spec.get("voice_lufs", SPEECH_REF))
+    pl = sm.plan(fv, fm, target_lufs=target, strength=spec.get("strength") or "balanced", offset=start, total=total,
+                 chapters=spec.get("chapters") or ())
+    rep = dict(pl["report"])
+    say(f"smart mix: voice {rep['voice_lufs']:g} LUFS · music {rep['levels']['under']:g} LU under speech, "
+        f"{rep['levels']['pause']:g} in pauses, {rep['levels']['full']:g} in the intro/outro · carve -{rep['carve_db']:g} dB "
+        f"at {rep['carve_hz']} Hz · target {target:g} LUFS")
+    v_r = [ff, "-v", "error", "-nostdin", *cut, "-i", str(voice_src), "-map", "0:a:0", "-vn",
+           "-af", "aresample=48000,aformat=sample_fmts=flt:channel_layouts=stereo", "-f", "f32le", "-"]
+    b_r = [ff, "-v", "error", "-nostdin", *ins, "-filter_complex", smart_bed_graph(plan, total, spec, window, 48000, band=pl["fc"]),
+           "-map", "[out]", "-f", "f32le", "-"]
+    enc = [ff, "-y", "-hide_banner", "-nostats", "-nostdin", *enc_pre, "-f", "f32le", "-ar", "48000", "-ac", "2", "-i", "pipe:0", *enc_post]
+    n_frames = int(round(seconds * sm.FPS))
+    for k in ("music_gain_db", "carve_db", "mid_db"):
+        pl[k] = sm._fit(pl[k], n_frames)
+    fin: Dict[str, Any] = {}
+    for attempt in range(2):
+        fin = sm.render(v_r, b_r, enc, pl, seconds, music_only=music_only,
+                        progress=lambda f: tick(0.25 + 0.75 * f, "mixing"))
+        err = target - fin["lufs"]
+        if music_only or abs(err) <= 0.3 or fin["lufs"] <= -69 or attempt:
+            break
+        say(f"smart mix: {fin['lufs']:g} LUFS, {err:+.1f} LU off the target — once more with the gain corrected")
+        pl["mix_gain_db"] = round(pl["mix_gain_db"] + err, 3)
+    rep.update({"final_lufs": fin["lufs"], "final_true_peak": fin["true_peak"], "limiter_db": fin["limiter_db"],
+                "target_lufs": target, "mix_gain_db": pl["mix_gain_db"],
+                "loops": [{"track": e["id"], "bpm": (e.get("info") or {}).get("bpm"), "seconds": round(min(e["dur"], e["loop"]), 2),
+                           "crossfade": e["xf"]} for e in plan]})
+    rep["line"] = sm.summary_line(rep)
+    say(rep["line"])
+    return sm.jsonable(rep)
 
 
 def credits_text(entries: List[Dict[str, Any]]) -> str:
@@ -352,13 +548,36 @@ def mix(video: str | Path, out: Optional[str | Path], spec: Dict[str, Any], log=
     plan = _playlist(entries, dur + 0.5, float(spec.get("xfade") or XFADE))
     durs = [e["dur"] for e in plan]
     tmp = dst if dst != src else dst.with_name(dst.stem + ".music-tmp" + dst.suffix)
+    acodec = "libopus" if tmp.suffix.lower() in (".webm", ".ogg", ".opus") else "aac"  # WebM takes no AAC
+    if spec.get("auto") and not smart_ready(spec) and log:
+        log("music: Auto (smart) needs numpy (pip install numpy) — mixing at the manual level / ducking instead")
+    if smart_ready(spec):
+        post = (["-map", "0:v:0", "-c:v", "copy"] if has_v else []) + ["-map", "1:a:0", "-af", "ebur128=peak=true:framelog=quiet",
+                                                                     "-c:a", acodec, "-b:a", "192k", "-ar", "48000"]
+        if tmp.suffix.lower() in (".mp4", ".mov", ".m4a"):
+            post += ["-movflags", "+faststart"]
+        post += ["-t", f"{dur:.3f}", str(tmp)]
+        if log:
+            log(f"music: {' → '.join(e['title'] for e in entries)} · Auto (smart, {spec.get('strength') or 'balanced'}) · {dur:.0f}s")
+        rep = smart_mix(src, spec, entries, dur, ["-i", str(src)], post, log=log, progress=progress)
+        if tmp != dst:
+            tmp.replace(dst)
+        rfile = dst.with_name(dst.stem + ".smart-mix.json")
+        rfile.write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf-8")
+        credits = credits_text(entries)
+        cfile = None
+        if credits:
+            cfile = dst.with_name(dst.stem + ".music-credits.txt")
+            cfile.write_text(credits, encoding="utf-8")
+        return {"out": str(dst), "tracks": [e["id"] for e in entries], "level": spec["level"], "duck": spec["duck"],
+                "auto": True, "smart": rep, "smart_report": str(rfile),
+                "credits": str(cfile) if cfile else None, "credits_text": credits}
     args = [_ffmpeg(), "-y", "-i", str(src)]
     for e in plan:
         args += ["-i", e["path"]]
     args += ["-filter_complex", filter_graph(len(plan), dur, spec, durs)]
     if has_v:
         args += ["-map", "0:v:0", "-c:v", "copy"]
-    acodec = "libopus" if tmp.suffix.lower() in (".webm", ".ogg", ".opus") else "aac"  # WebM takes no AAC
     args += ["-map", "[aout]", "-c:a", acodec, "-b:a", "192k", "-ar", "48000"]
     if tmp.suffix.lower() in (".mp4", ".mov", ".m4a"):
         args += ["-movflags", "+faststart"]

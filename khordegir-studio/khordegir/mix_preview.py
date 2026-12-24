@@ -13,7 +13,9 @@ How close it is to the export, part by part:
     gain, the excerpt only gets that gain (and the true-peak limiter when the export would use one).
   * Podcast / Light / Studio max: the same chain and settings, run on the excerpt — the analysis (noise, room,
     loudness lock) sees only that excerpt, so the sound is the export's but the level can differ by a fraction of a dB.
-  * Music: the same graph as Finish (``music.filter_graph``): the playlist placed where the excerpt sits in the whole
+  * Music, Auto (smart): the export's analysis, gain curves, carve and limiter (``music.smart_mix``) on this window;
+    the excerpt's voice is analysed on its own, so a pause right at the excerpt's edge can read a little differently.
+  * Music, Manual: the same graph as Finish (``music.filter_graph``): the playlist placed where the excerpt sits in the whole
     take (fade-in at the start of the video, fade-out at its end, crossfades between tracks), its level following the
     voice loudness, ducked by the excerpt's own voice.
 """
@@ -101,8 +103,9 @@ def _voice(take: Path, d: Path, w: Dict[str, float], scan: Dict[str, Any], voice
     return {"mode": "enhance", "exact": False, "notes": notes, "lufs": voice["lufs"]}
 
 
-def _music(voice_wav: Path, out: Path, w: Dict[str, float], spec: Dict[str, Any], tmp: Path) -> List[str]:
-    """The export's music graph for this window of the video → out (WAV)."""
+def _music(voice_wav: Path, out: Path, w: Dict[str, float], spec: Dict[str, Any], tmp: Path,
+           info: Optional[Dict[str, Any]] = None) -> List[str]:
+    """The export's music for this window of the video → out (WAV). ``info["smart"]``: the Smart mix report."""
     entries = []
     for t in spec["tracks"]:
         e = dict(music_lib.resolve(t, spec.get("project")))
@@ -111,6 +114,20 @@ def _music(voice_wav: Path, out: Path, w: Dict[str, float], spec: Dict[str, Any]
     total = w["duration"] or (w["start"] + w["seconds"])
     # only the part of the playlist up to the end of the excerpt is decoded (the bed is trimmed to the window)
     plan = music_lib._playlist(entries, min(total, w["start"] + w["seconds"]) + 0.5, float(spec.get("xfade") or music_lib.XFADE))
+    if music_lib.smart_ready(spec):  # Auto (smart): the export's analysis + gain curves, on this window of the video
+        post = ["-map", "0:a:0", "-af", "ebur128=peak=true:framelog=quiet", "-c:a", "pcm_s24le", "-ar", "48000",
+                "-t", f"{w['seconds']:.3f}", str(out)]
+        rep = music_lib.smart_mix(voice_wav, spec, entries, total, [], post, window=(w["start"], w["seconds"]), voice_cut=False)
+        notes = [f"music: {' → '.join(e.get('title') or e['id'] for e in entries)} · Auto (smart, "
+                 f"{music_lib.STRENGTH_LABELS.get(rep.get('strength'), 'Balanced')})",
+                 f"under your words the music sits {rep['music_lu_under_voice']:g} LU below the voice; in pauses it rises "
+                 f"(by {rep['duck_db']:g} dB), and it plays full in the intro, outro and long gaps",
+                 f"a {rep['carve_db']:g} dB dip around {rep['carve_hz']} Hz in the music while you speak keeps the words clear"]
+        if w["start"] < spec["fade_in"]:
+            notes.append(f"the music fades in over the first {max(0.5, spec['fade_in']):g} s of the video")
+        if info is not None:
+            info["smart"] = rep
+        return notes
     durs = [e["dur"] for e in plan]
     args = [music_lib._ffmpeg(), "-y", "-i", str(voice_wav)]
     for e in plan:
@@ -153,8 +170,11 @@ def render(take: str | Path, out_dir: str | Path, *, start: Optional[float] = No
             ref = v["lufs"]  # the bed follows the voice loudness, exactly like finish does
             if ref is not None and abs(float(ref) - music_lib.SPEECH_REF) > 0.05:
                 spec["voice_lufs"] = round(float(ref), 1)
-            notes += _music(tmp / "voice.wav", tmp / "mix.wav", w, spec, tmp)
+            info: Dict[str, Any] = {}
+            notes += _music(tmp / "voice.wav", tmp / "mix.wav", w, spec, tmp, info)
+            smart = info.get("smart")
         else:
+            smart = None
             shutil.copyfile(tmp / "voice.wav", tmp / "mix.wav")
             notes.append("no background music")
         files = {}
@@ -162,9 +182,14 @@ def render(take: str | Path, out_dir: str | Path, *, start: Optional[float] = No
             dst = d / f"{stem}.{k}.wav"
             shutil.move(str(tmp / f"{k}.wav"), dst)
             files[k] = str(dst)
+    loud = {"orig": ve.measure_loudness(files["orig"]), "voice": ve.measure_loudness(files["voice"]),
+            "mix": ve.measure_loudness(files["mix"])}
+    if smart:  # the report line with the excerpt's own final loudness / true peak
+        from . import smart_mix as sm
+        smart = dict(smart, final_lufs=loud["mix"]["lufs"], final_true_peak=loud["mix"]["true_peak"])
+        smart["line"] = sm.summary_line(smart)
     return {**w, "files": files, "voice_mode": v["mode"], "exact": v["exact"], "music": bool(music), "notes": notes,
-            "loudness": {"orig": ve.measure_loudness(files["orig"]), "voice": ve.measure_loudness(files["voice"]),
-                         "mix": ve.measure_loudness(files["mix"])},
+            "smart": smart, "loudness": loud,
             "take": {k: sc.get(k) for k in ("lufs", "true_peak", "lra", "duration")}}
 
 

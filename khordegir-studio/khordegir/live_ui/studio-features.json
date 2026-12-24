@@ -576,6 +576,18 @@
    "before": "(new) My words and Word Play progress lived on one computer only",
    "after": "File → Preferences → Cloud sync: sync ★ My words (pins, context, meanings) and Word Play progress (Leitner boxes, due dates, XP, rounds, studied days) to a hidden app-only folder in your Google Drive (appDataFolder, permission drive.appdata, added to the YouTube sign-in incrementally). Off until Connect Google Drive, then stays on. Merges word by word (newest change wins, removals are tombstones, XP is a per-computer counter summed once, streak days are a union), so two computers never overwrite each other. Syncs at start, ~10 s after a change, every 10 min and on ⟳ Sync now; offline the changes wait and go up later. Shows the Google account and last sync; ⬇ Download from Drive / restore; Delete my cloud copy… (asks first). A small dot in the tab, ★ My words and ▶ Word Play shows the state (green synced, amber syncing, grey offline, red needs you) and opens this tab. Server: /live/sync/status|now|connect|disconnect|delete-remote; CLI khordegir sync [--status|--now|--restore].",
    "selector": "[data-feature='prefs.cloud_sync'],[data-feature='prefs.cloud_tab'],#csOn,#csConnect,#csNow,#csRestore,#csDelete,#dlgCloudDelete"
+  },
+  {
+   "id": "music.smart_mix",
+   "before": "(new) the music level and ducking were set by hand (a level in dB under the voice + a side-chain duck)",
+   "after": "Export → Background music → Level: Auto (smart) — the default — or Manual; Strength Subtle / Balanced / Music-forward. Smart mix analyses the voice (speech activity, BS.1770 loudness, centroid) and the music (loudness, 1-4 kHz energy, sections, tempo): under speech the music sits 18-24 LU below the voice (busier music lower), rises toward 8-12 LU in pauses over 1.2 s and plays full in the intro, outro and long gaps; look-ahead ducking (~0.25 s before the words, hold, slow release — breaths never pump), a 2-5 dB dynamic EQ dip at the voice's centroid while speech is active, bar-length loops, a swell at chapter changes, the mix gained to the profile loudness with a true-peak limiter (≤ -1 dBTP). Report <video>.smart-mix.json + the line 'Smart mix: music 21 LU under voice, ducks 9 dB, final -14.0 LUFS' in the export result and in Listen to the mix (its Mix row has the same switch + strength). Preferences → Music has the same switch. CLI: finish --music-mix auto|manual --music-strength subtle|balanced|forward; khordegir music --mix / --strength.",
+   "selector": "#exMusicAuto,#exMusicStrength,#exMusicSmartInfo,#pMusicAuto,#pMusicStrength"
+  },
+  {
+   "id": "export.section_fold",
+   "before": "(new) every Export… section showed all its controls at once",
+   "after": "Export…: each optional section (Listen to the mix, Podcast voice, External voice enhance, Background music, Logo watermark, Extras, Upload + schedule) is one header row — its switch and a one-line summary of its settings (e.g. 'Auto (smart) · Balanced · Dark Secret'). Its details show only while it is switched on; the ▸ button (click, Enter / Space) or a click on the header folds / unfolds it by hand, remembered per section (prefs.exSecOpen). A section that is off stays folded. aria-expanded / aria-controls, theme tokens, reduced-motion aware.",
+   "selector": "#exSecListen,#exSecVoice,#exSecExtVoice,#exSecMusic,#exSecLogo,#exSecExtras,#exSecPublish,.ex-fold,.ex-sum"
   }
  ]
 }

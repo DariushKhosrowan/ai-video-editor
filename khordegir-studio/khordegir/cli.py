@@ -403,7 +403,7 @@ def _music_cmd(args: argparse.Namespace) -> int:
         if not args.video:
             print("\nAdd music: python -m khordegir music <video.mp4> --track dark-secret   (playlist: strain,dark-secret,moon)")
         return 0
-    spec = mu.make(args.track, args.level, args.duck, args.fade_in, args.fade_out, args.project)
+    spec = mu.make(args.track, args.level, args.duck, args.fade_in, args.fade_out, args.project, auto=args.mix, strength=args.strength)
     if not spec:
         print("music: no track given")
         return 2
@@ -928,7 +928,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                            true_peak=args.voice_true_peak) if args.voice and args.voice != "off" else None
         from .music import make as make_music
         mus = make_music(args.music, args.music_level, args.music_duck, args.music_fade_in, args.music_fade_out,
-                         args.music_project or args.project) if args.music and args.music != "off" else None
+                         args.music_project or args.project, auto=args.music_mix, strength=args.music_strength) if args.music and args.music != "off" else None
         from .voice_file import parse_lufs
         from .provenance import ProvenanceError
         try:

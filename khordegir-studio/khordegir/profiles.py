@@ -40,6 +40,7 @@ PROFILE_DEFAULTS: Dict[str, Any] = {
     "logo": True, "logoFile": "", "logoPos": "br", "logoSize": 12.0, "logoOpacity": 0.35, "logoMargin": 2.5,
     "intro": "", "outro": "",
     "music": None, "musicTracks": "", "musicLevel": None, "musicDuck": None, "musicFadeIn": None, "musicFadeOut": None,
+    "musicAuto": None, "musicStrength": "",
     "captionsFont": "", "captionsDirection": "ltr",
     "theme": "", "channelName": "", "channelHandle": "", "endScreen": True,
     "exportQuality": "high", "resolution": "1920x1080", "outputFolder": "",
@@ -49,7 +50,8 @@ PROFILE_DEFAULTS: Dict[str, Any] = {
 PREFS_KEYS = {"logo": "logo", "logoFile": "logoFile", "logoPos": "logoPos", "logoSize": "logoSize", "logoOpacity": "logoOpacity",
               "logoMargin": "logoMargin", "exportQuality": "exportQuality", "musicTracks": "musicTracks",
               "musicLevel": "musicLevel", "musicDuck": "musicDuck", "outputFolder": "exportFolder",
-              "music": "music", "musicFadeIn": "musicFadeIn", "musicFadeOut": "musicFadeOut"}
+              "music": "music", "musicFadeIn": "musicFadeIn", "musicFadeOut": "musicFadeOut",
+              "musicAuto": "musicAuto", "musicStrength": "musicStrength"}
 
 BUILTINS: Dict[str, Dict[str, Any]] = {
     "mazda-media": {"name": "Mazda Media", "languages": ["en"], "builtin": True, "logo": True, "logoFile": "default",
@@ -59,6 +61,7 @@ BUILTINS: Dict[str, Dict[str, Any]] = {
     "sleep-stories": {"name": "Sleep Stories", "languages": [], "builtin": True, "logo": False, "logoFile": "",
                       "captionsFont": "Inter", "captionsDirection": "ltr", "endScreen": True,
                       "music": True, "musicTracks": "sleep", "musicLevel": -14.0, "musicDuck": 0.0, "musicFadeIn": 5.0, "musicFadeOut": 10.0,
+                      "musicAuto": False,  # a constant bed by design: the Smart mix would duck it
                       "note": "English sleep stories · calm piano bed at ~-30 LUFS, no ducking, long fades, loops to any length · credits in the description (see assets/music/MUSIC-LICENSES.md)"},
     "khordegir": {"name": "Khordegir", "languages": ["fa"], "builtin": True, "logo": False, "logoFile": "",
                   "theme": "khordegir-dark", "captionsFont": "Vazirmatn", "captionsDirection": "rtl",
