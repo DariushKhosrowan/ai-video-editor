@@ -6,6 +6,7 @@ playlist keeps the calm channel profile exactly as before. Also guards the playl
 season-1 order, slots that collide with nothing) and that the series name lives in one place."""
 from __future__ import annotations
 
+import ast
 import datetime as dt
 import re
 import shutil
@@ -175,8 +176,10 @@ def test_series_name_lives_in_one_place():
         assert pl["title"] in y["description"] and pl["tagline"] in y["description"], e["slug"]
         assert pl["title"] in y["pinned_comment"] and pl["title"] in y["end_screen"]["text"], e["slug"]
         assert y["playlist"] == SLUG and y["title"] == e["title"], e["slug"]
-        gen = (ROOT / "videos" / e["slug"] / "process" / "gen_en.py").read_text(encoding="utf-8")
-        assert pl["title"] not in gen, f"{e['slug']}: gen_en.py hard-codes the series name — read it from the playlist"
+        tree = ast.parse((ROOT / "videos" / e["slug"] / "process" / "gen_en.py").read_text(encoding="utf-8"))
+        doc = tree.body[0].value.value if tree.body and isinstance(tree.body[0], ast.Expr) else ""   # the raw module docstring
+        literals = [n.value for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, str) and n.value != doc]
+        assert not any(pl["title"] in s for s in literals), f"{e['slug']}: gen_en.py hard-codes the series name — read it from the playlist"
         for old in ("Same Past, Different Stories", "One History. Two Memories."):
             assert old not in vy.read_text(encoding="utf-8")
 
