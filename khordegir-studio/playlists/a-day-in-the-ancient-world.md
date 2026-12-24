@@ -118,11 +118,18 @@ no cliffhangers, no unanswered open loops, no shock).
   Edo* (1856–59, PD) for pictures; city life: bathhouses, fire watch, street food, the bells that told the hours.
 - Verify: Edo population (often given as about 1 million in the 18th century; present as "about").
 
-### Ep 6 · Aztec — `day-tenochtitlan-en` — planned
+### Ep 6 · Aztec — `day-tenochtitlan-en` — **scripted 2026-12-24** (package merged; waiting for the owner's recording)
 **What Was a Day Like in Tenochtitlan, the City on a Lake? | Calm History**
 - Anchor: **Bernal Díaz del Castillo**'s description of the Tlatelolco market (1519) and the **Codex Mendoza** (c. 1541,
   Bodleian; daily-life pages: children's upbringing, tribute). Chinampas, canoes, cacao as money.
 - Care: present Spanish eyewitness bias; no gore (calm format).
+- Built: 30 beats, 1,543 words, est. 14:54, lint 0/0, 25 real Commons pictures (no AI) + 2 clips, FACT-AUDIT F1–F19.
+  Shape: opens on the market (outsider's eye), then the Mexica's own painted pages for the family day. Cold open: Díaz's
+  market (algae cakes "like cheese", gold dust in clear quills, three judges, a hum heard a league away). Bias named on screen
+  (Díaz writing ~50 years later as an invader; Cortés writing to impress the king; the Codex painted for the new rulers);
+  Díaz's temple pages not used; conquest in one sentence. Verified: Codex date c. 1541 (1529–1553) and the pirate story is
+  Purchas's, flagged as uncertain; the 1545 cacao prices are from Tlaxcala (said so); population deliberately not given.
+  Publish slot Mon 4 Jan 2027 20:00 UTC in series order (dry-run decides).
 
 ### Ep 7 · Medieval London — `day-medieval-london-en` — planned
 **What Was a Day Like in Medieval London? | Calm History**

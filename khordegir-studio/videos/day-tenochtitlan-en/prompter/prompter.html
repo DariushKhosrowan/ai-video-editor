@@ -1,0 +1,108 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><title>Teleprompter</title>
+<style>
+@font-face{font-family:V;src:url("fonts/Vazirmatn-Bold.ttf")}
+html,body{margin:0;background:#000;color:#fff;font-family:V,Vazirmatn,Tahoma,sans-serif;overflow:hidden;height:100%}
+#bar{position:fixed;top:0;left:0;right:0;background:#111;color:#FFD600;font-size:22px;padding:8px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:2}
+#bar-end{display:flex;align-items:center;gap:12px}
+#next{color:#9E9E9E}
+#focusBtn{background:#222;color:#FFD600;border:1px solid rgba(255,214,0,.45);border-radius:6px;padding:4px 10px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
+#focusBtn:hover{background:#333}
+#wrap{position:absolute;top:50px;bottom:122px;left:0;right:0;overflow:hidden;cursor:pointer}
+#txt{padding:30px 6%;font-size:var(--fs,46px);line-height:1.75;text-align:left;white-space:pre-wrap;word-break:break-word}
+#txt .cur{color:#fff}
+#guide{position:fixed;top:32%;left:0;right:0;height:3px;background:rgba(255,214,0,.35);z-index:1;pointer-events:none}
+body.mirror #wrap{transform:scaleX(-1)}
+#help{position:fixed;bottom:2px;left:10px;font-size:13px;color:#555}
+#tl{position:fixed;bottom:22px;left:10px;right:10px;height:64px;display:flex;gap:6px;z-index:3;direction:ltr}
+.act{position:relative;background:#222;border-radius:8px;overflow:hidden;color:#bbb;font-size:15px;padding:6px 8px;box-sizing:border-box}
+.act.done{background:#1B5E20;color:#fff}.act.rec{background:#B71C1C;color:#fff;animation:p 1s infinite}
+.act.here{outline:3px solid #FFD600}
+@keyframes p{50%{background:#E53935}}
+.act b{display:block;font-size:16px}
+#tot{position:fixed;bottom:92px;left:14px;font-size:16px;color:#9E9E9E;z-index:3}
+#recdot{position:fixed;top:60px;left:16px;font-size:22px;color:#E53935;z-index:3;display:none}
+body.focus-mode #bar,body.focus-mode #guide,body.focus-mode #help,body.focus-mode #recdot,body.focus-mode #tot,body.focus-mode #tl{display:none!important}
+body.focus-mode #wrap{position:fixed;inset:0;top:0;bottom:0;left:0;right:0;display:flex;flex-direction:column;justify-content:center;align-items:stretch;overflow:hidden;cursor:pointer}
+body.focus-mode #txt{padding:4vh 5vw;box-sizing:border-box;width:100%;font-size:var(--fs,46px);line-height:1.5;text-align:left;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+#txt{direction:ltr;font-family:Inter,'Segoe UI',Arial,sans-serif}</style></head><body>
+<div id="bar"><span id="where"></span><span id="bar-end"><span id="next"></span><button id="focusBtn" type="button" aria-pressed="false" title="Focus mode / max text (F)">Focus (F)</button></span></div><div id="guide"></div>
+<div id="wrap"><div id="txt"></div></div>
+<div id="help">←/→ or click: step · Space: auto-scroll · ↑/↓ speed · +/- size · M mirror · F focus</div>
+<script>window.TOTAL_HINT="11:57";
+const S=[{"n": 1, "act": 1, "lay": "full-frame slide", "slide": 1, "time": "", "text": "On a November morning in 1519, a young Spanish soldier walked into a market so large he could hardly take it in. [pause 1s] Fisherwomen sold little cakes made from a green ooze skimmed off the lake. They tasted, he thought, a little like cheese. Gold dust changed hands in clear feather quills. In a hall nearby, three judges sat, settling quarrels. [pause 1s] And the hum of voices could be heard more than a league away. [pause 2s] He wrote it all down, as an old man, half a century later. And his book survived."}, {"n": 2, "act": 1, "lay": "full-frame slide", "slide": 2, "time": "", "text": "Welcome. Pour yourself something warm, and settle in. [pause 1s] Tonight we spend a day in Tenochtitlan, the city of the Mexica, the people we often call the Aztecs. It stood on an island in a wide, shallow lake, high in the Valley of Mexico, with snowy volcanoes on the horizon. [pause 2s] Today, Mexico City stands in its place."}, {"n": 3, "act": 1, "lay": "full-frame slide", "slide": 3, "time": "", "text": "Our guide is that soldier, Bernal Díaz del Castillo, who came with Hernán Cortés. He finished his True History of the Conquest of New Spain in Guatemala, around 1568. [pause 1s] So we listen with care. He was remembering across fifty years. He was one of the invaders, and he wanted his own part in the story remembered."}, {"n": 4, "act": 1, "lay": "full-frame slide", "slide": 4, "time": "", "text": "Our second guide was made by the Mexica themselves: a book of their own paintings, the Codex Mendoza. [pause 1s] On its first page, an eagle stands on a cactus, and blue lines of water divide the island city into four parts. So, what did people here actually do all day? Between them, our two guides can tell us."}, {"n": 5, "act": 2, "lay": "full-frame slide", "slide": 5, "time": "", "text": "Morning comes early on the lake. Mist lies on the water, and the canals between the houses are still dark. [pause 1s] By later accounts, drums and conch-shell trumpets sounded from the temples at set times of the day and night, so the whole city could hear the hours pass."}, {"n": 6, "act": 2, "lay": "full-frame slide", "slide": 6, "time": "", "text": "Then the canoes begin to move. From a temple top, Díaz saw the lake covered with them, coming and going with goods. [pause 1s] Three causeways joined the island to the shore, with bridges that could be lifted away. And because the lake was salty, fresh water came in by aqueduct from the springs of Chapultepec."}, {"n": 7, "act": 2, "lay": "full-frame slide", "slide": 7, "time": "", "text": "Around the city lay the chinampas. They are often called floating gardens, but they did not float. [pause 1s] Farmers fenced off long strips of the shallow lake with reeds and stakes, and piled them with mud and plants until the beds rose above the water. Willows along the edges held them firm."}, {"n": 8, "act": 2, "lay": "full-frame slide", "slide": 8, "time": "", "text": "Between the beds ran canals just wide enough for a canoe. The roots never went thirsty, and a farmer could lift rich mud from the canal to feed the soil again. [pause 2s] Maize, beans, squash and flowers grew there, and the harvest went to market by boat."}, {"n": 9, "act": 2, "lay": "full-frame slide", "slide": 9, "time": "", "text": "In the houses, the day began with maize, ground on a stone and patted into tortillas. [pause 1s] In one picture from the time, a woman breathes softly onto the maize before it goes into the pot. That way, people said, the maize would not be afraid of the fire."}, {"n": 10, "act": 2, "lay": "full-frame slide", "slide": 10, "time": "", "text": "And out on the lake, people gathered that green ooze from the opening. They called it tecuitlatl. We know it as spirulina. [pause 1s] They swept it up with fine nets and dried it into flat cakes. One Spanish friar wrote that those who came to share the local taste found it very good."}, {"n": 11, "act": 3, "lay": "full-frame slide", "slide": 11, "time": "", "text": "Now, the market. It stood in Tlatelolco, the twin city on the north of the same island. [pause 1s] Díaz says they were astounded at the crowds and the goods, and above all at the good order that was kept. Each kind of goods had its own place, he writes, just like the fairs in his home town, Medina del Campo."}, {"n": 12, "act": 3, "lay": "full-frame slide", "slide": 12, "time": "", "text": "Then he walks us through it, row by row. Gold and feathers. Cotton and sandals. Beans, turkeys and rabbits, honey, and pottery of a thousand shapes. [pause 1s] There was a hard side too. Enslaved men and women were sold there, as in many markets of that age."}, {"n": 13, "act": 3, "lay": "full-frame slide", "slide": 13, "time": "", "text": "Some things puzzled him. Paper, called amatl. Reeds filled with tobacco, for smoking. And, asking his reader's pardon, canoes of human waste, moored nearby, used for making salt and tanning hides. [pause 1s] I know some gentlemen laugh at this, he writes. But I say that it is so."}, {"n": 14, "act": 3, "lay": "full-frame slide", "slide": 14, "time": "", "text": "There were no coins. Small things were often paid for in cacao beans, the seeds that chocolate is made from. [pause 1s] A price list from nearby Tlaxcala, from 1545, gives an idea. A good turkey hen, one hundred beans. A turkey egg, three. A large tomato, one. [pause 1s] Larger sums were reckoned in cotton cloaks, or in quills of gold dust."}, {"n": 15, "act": 3, "lay": "full-frame slide", "slide": 15, "time": "", "text": "Cortés described it too, in a letter to the emperor. He counted more than sixty thousand people there each day, and barbers' shops, and houses selling food and drink. [pause 1s] It was a letter written to impress a king, so his numbers are best taken gently."}, {"n": 16, "act": 3, "lay": "full-frame slide", "slide": 16, "time": "", "text": "From the top of the great temple nearby, Díaz looked down at it all. Some of our soldiers, he wrote, had been in Constantinople, all over Italy, and in Rome. [pause 1s] They said they had never seen a market so large, so full of people, and so well arranged."}, {"n": 17, "act": 4, "lay": "full-frame slide", "slide": 17, "time": "", "text": "Díaz saw the market as a stranger. For life inside the houses, we turn to the Mexica painters. [pause 1s] Their book was made in Mexico City around 1541, probably for the Spanish viceroy. The book never reached Spain. By 1553 it was in France, then England, where one owner called it the choicest of my jewels. Today it rests in the Bodleian Library, in Oxford."}, {"n": 18, "act": 4, "lay": "full-frame slide", "slide": 18, "time": "", "text": "Its last pages follow a life from the beginning. Four days after a birth, a midwife carried the baby out at daybreak to be bathed. [pause 1s] Beside the water lay tiny tools: a shield and arrows for a boy, a spindle and a broom for a girl. And three young boys called out the baby's new name."}, {"n": 19, "act": 4, "lay": "full-frame slide", "slide": 19, "time": "", "text": "Then come the years of growing up, and the painters do something lovely. Beside each child, they draw the tortillas. [pause 1s] At three, half a tortilla at each meal. At four and five, a whole one. At six, one and a half. By thirteen, two. [pause 2s] Someone, five hundred years ago, counted."}, {"n": 20, "act": 4, "lay": "full-frame slide", "slide": 20, "time": "", "text": "At five, a boy carried small bundles to the market, and a girl learned to hold the spindle. [pause 1s] At six, boys were sent to pick up grains of maize that traders had dropped. Spilled maize, people said, lay on the ground and wept. So nothing was wasted."}, {"n": 21, "act": 4, "lay": "full-frame slide", "slide": 21, "time": "", "text": "At thirteen, a boy brought reeds home by canoe, and a girl made the family's tortillas. At fourteen, he fished on the lake, and she wove cloth on a loom tied around her waist. [pause 1s] The pages are strict, too. Children who would not listen were punished hard, and the painters show it."}, {"n": 22, "act": 4, "lay": "full-frame slide", "slide": 22, "time": "", "text": "At about fifteen, boys went to school: the calmecac, for future priests and leaders, or the house of youth, the telpochcalli. [pause 1s] Below, on the same page, is a wedding. The bride is carried to her new home at night, and the couple sit together on a mat, with the edges of their cloaks tied in a knot."}, {"n": 23, "act": 4, "lay": "full-frame slide", "slide": 23, "time": "", "text": "We should remember who this book was made for. It was painted for the new Spanish rulers, and it shows an ideal of how a good family ought to live. Real days were surely messier. [pause 1s] Even so, it is the closest we come to the Mexica describing their own lives, in their own pictures."}, {"n": 24, "act": 5, "lay": "full-frame slide", "slide": 24, "time": "", "text": "In the afternoon, the market thins. Canoes push off for home, low in the water. [pause 1s] Supper is simple: tortillas, beans, a sauce of chillies and tomatoes, perhaps a little fish. In one picture from the time, a family sits around a single shared bowl."}, {"n": 25, "act": 5, "lay": "full-frame slide", "slide": 25, "time": "", "text": "For lords and rich merchants, the great drink was chocolate: not sweet, but bitter, and whipped into a froth. [pause 1s] Whole provinces sent cacao as tribute. Díaz, watching the ruler Moctezuma dine, saw more than fifty great jugs of it brought in, all frothed up."}, {"n": 26, "act": 5, "lay": "full-frame slide", "slide": 26, "time": "", "text": "This world did not last. Less than two years after that morning in the market, war came to the lake, and in 1521 the city fell. [pause 2s] Writing in old age, Díaz remembered the wonders he had first seen, and put it simply. Today, all is overthrown and lost. Nothing is left standing."}, {"n": 27, "act": 5, "lay": "full-frame slide", "slide": 27, "time": "", "text": "But that was not quite true. [pause 1s] One February night in 1978, electricity workers digging beside the cathedral struck a great carved stone. It led archaeologists to the Templo Mayor, the city's great temple, which you can walk around today, in the middle of Mexico City."}, {"n": 28, "act": 5, "lay": "full-frame slide", "slide": 28, "time": "", "text": "In Xochimilco, farmers still tend chinampas between the canals, and still move their harvest by boat. [pause 1s] And whenever you say tomato, avocado, chilli or chocolate, you are speaking a little of the Mexica language, Nahuatl."}, {"n": 29, "act": 5, "lay": "full-frame slide", "slide": 29, "time": "", "text": "The light fades over the lake. The last canoes slide home. In a courtyard, a mother counts out the tortillas, and the city on the water grows quiet. [pause 2s] A soldier's memory of a market, and a painter's pages of children. Between them, a day in Tenochtitlan is not entirely lost."}, {"n": 30, "act": 5, "lay": "full-frame slide", "slide": 30, "time": "", "text": "Thank you for spending the day with us. [pause 1s] Next time, we go to medieval London, where boys tied bones to their feet to skate on the frozen marsh. Until then, goodnight."}];
+const FOCUS_KEY='khordegir_prompter_focus_v1';
+let i=0,auto=false,speed=1.2,fs=58,y=0,lastStep=-1,focus=false,fitRaf=0;
+const q=new URLSearchParams(location.search);
+if(q.get('s'))i=Math.max(0,Math.min(S.length-1,parseInt(q.get('s'))-1));
+if(q.get('fs'))fs=parseInt(q.get('fs'));
+if(q.get('mirror'))document.body.classList.add('mirror');
+if(q.get('auto'))auto=true;
+try{focus=localStorage.getItem(FOCUS_KEY)==='1'}catch{}
+if(q.has('focus')){const fv=q.get('focus');focus=(fv==='1'||fv==='true')}
+const fa=n=>String(n);
+function fitFocus(){
+ const w=document.getElementById('wrap'),t=document.getElementById('txt');
+ if(!w||!t||w.clientHeight<=0||w.clientWidth<=0)return;
+ let lo=12,hi=Math.max(72,Math.min(320,Math.floor(w.clientHeight*0.75))),best=lo;
+ while(lo<=hi){
+  const mid=(lo+hi)>>1;
+  t.style.setProperty('--fs',mid+'px');
+  if(t.scrollHeight<=w.clientHeight&&t.scrollWidth<=w.clientWidth){best=mid;lo=mid+1}
+  else{hi=mid-1}
+ }
+ t.style.setProperty('--fs',best+'px');
+}
+function scheduleFit(){if(!focus)return;if(fitRaf)cancelAnimationFrame(fitRaf);fitRaf=requestAnimationFrame(()=>{fitRaf=0;if(focus)fitFocus()})}
+function setFocus(on){
+ focus=!!on;
+ document.body.classList.toggle('focus-mode',focus);
+ const fb=document.getElementById('focusBtn');
+ if(fb){fb.setAttribute('aria-pressed',focus?'true':'false');fb.textContent=focus?'Exit focus (F)':'Focus (F)'}
+ try{localStorage.setItem(FOCUS_KEY,focus?'1':'0')}catch{}
+ show();
+ scheduleFit();
+}
+function show(){
+ const t=document.getElementById('txt'),w=document.getElementById('wrap');
+ if(!S.length){document.getElementById('where').textContent='No steps';document.getElementById('next').textContent='';t.textContent='';return}
+ const s=S[i],nx=S[i+1];
+ document.getElementById('where').textContent='Act '+fa(s.act)+' · step '+fa(s.n)+' of '+fa(S.length)+' · '+s.lay+(s.slide?' · slide '+fa(s.slide):'')+(s.time?' · '+s.time:'');
+ document.getElementById('next').textContent=nx?('Next: '+nx.lay+(nx.slide?' '+fa(nx.slide):'')+(nx.act!=s.act?' — end of act, stop recording':'')):'End';
+ t.textContent=s.text;y=0;t.style.transform='translateY(0)';
+ if(focus){fitFocus();return}
+ let f=fs;t.style.setProperty('--fs',f+'px');while(f>28&&t.scrollHeight>w.clientHeight){f-=2;t.style.setProperty('--fs',f+'px')}
+}
+function tick(){if(auto){y-=speed;document.getElementById('txt').style.transform='translateY('+y+'px)';}requestAnimationFrame(tick)}
+document.getElementById('focusBtn').addEventListener('click',()=>setFocus(!focus));
+document.getElementById('wrap').addEventListener('click',()=>{if(i<S.length-1){i++;show()}});
+window.addEventListener('resize',scheduleFit);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(scheduleFit);
+document.addEventListener('keydown',e=>{
+ if(e.key=='ArrowLeft'||e.key=='PageDown'){if(i<S.length-1)i++;show()}
+ else if(e.key=='ArrowRight'||e.key=='PageUp'){if(i>0)i--;show()}
+ else if(e.key==' '){auto=!auto;e.preventDefault()}
+ else if(e.key=='ArrowUp'){speed=Math.max(.2,speed-.2)}
+ else if(e.key=='ArrowDown'){speed+=.2}
+ else if(e.key=='+'||e.key=='='){fs+=4;show()}
+ else if(e.key=='-'){fs=Math.max(20,fs-4);show()}
+ else if(e.key=='m'||e.key=='M'){document.body.classList.toggle('mirror')}
+ else if(e.key=='f'||e.key=='F'){e.preventDefault();setFocus(!focus)}
+ else if(e.key=='Escape'&&focus){e.preventDefault();setFocus(false)}
+});
+setFocus(focus);tick();
+</script><div id="recdot">● REC <span id="rt"></span></div><div id="tot"></div><div id="tl"></div>
+<script>
+const ACTS={};S.forEach(x=>{ACTS[x.act]=(ACTS[x.act]||0)+1});
+const mmss=s=>{s=Math.max(0,Math.round(s));return fa(String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'))};
+function render(){const st=window.HS_STATE;if(st&&st.step-1!==lastStep){lastStep=st.step-1;if(lastStep!==i&&lastStep>=0&&lastStep<S.length){i=lastStep;show()}}const tl=document.getElementById('tl');tl.innerHTML='';let tot=0;
+ Object.keys(ACTS).forEach(a=>{a=+a;const d=document.createElement('div');d.className='act';d.style.flex=ACTS[a];
+  const tk=st?st.takes.filter(t=>t.act==a):[];const last=tk[tk.length-1];let info='not recorded';
+  if(last){d.classList.add('done');const dur=last.stop-last.start;tot+=dur;info='take '+fa(tk.length)+' · '+mmss(dur)}
+  if(st&&st.recording&&st.rec_act==a){d.classList.remove('done');d.classList.add('rec');info='recording · '+mmss(Date.now()/1000-st.rec_start)}
+  if(S[i]&&S[i].act==a)d.classList.add('here');
+  d.innerHTML='<b>Act '+fa(a)+'</b>'+info;tl.appendChild(d)});
+ document.getElementById('tot').textContent='Recorded: '+mmss(tot)+' of about '+(window.TOTAL_HINT||'')+'';
+ const rd=document.getElementById('recdot');if(st&&st.recording){rd.style.display='block';document.getElementById('rt').textContent=mmss(Date.now()/1000-st.rec_start)}else rd.style.display='none';}
+function poll(){const sc=document.createElement('script');sc.src='state.js?t='+Date.now();sc.onload=sc.onerror=()=>{sc.remove();render()};document.body.appendChild(sc)}
+setInterval(poll,1000);poll();
+</script></body></html>
