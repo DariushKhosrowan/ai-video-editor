@@ -1,0 +1,53 @@
+# Playlist · A Day in the Ancient World | Calm History — series plan: playlists/a-day-in-the-ancient-world.md
+# Edit by hand or with `python3 -m khordegir playlist …` / Studio → Channel → Playlists
+title: A Day in the Ancient World | Calm History
+description: 'One ordinary day in one real place in history, hour by hour, told calmly and built on real sources: a Roman''s
+  own letter, the tomb-builders of Egypt, the pay slips of Persepolis, a Viking longhouse in winter, the streets of Edo and
+  more. Home, food, work, beliefs and the quiet of nightfall, one civilisation at a time.'
+tags:
+- daily life in history
+- ancient history
+- a day in the life
+- ancient rome
+- ancient egypt
+- persia
+- calm history
+- history for bedtime
+- relaxing history
+- history stories
+- history documentary
+youtube_playlist_id: ''
+privacy: public
+episodes:
+- slug: day-ancient-rome-en
+  title: What Was a Normal Day Like in Ancient Rome? | Calm History
+  status: scripted
+  url: ''
+- slug: day-deir-el-medina-en
+  title: What Was Life Like for the Workers Who Built Egypt's Royal Tombs? | Calm History
+  status: planned
+  url: ''
+- slug: day-persepolis-en
+  title: What Was a Day Like at Persepolis? | Calm History
+  status: planned
+  url: ''
+- slug: day-viking-longhouse-en
+  title: What Was Winter Like in a Viking Longhouse? | Calm History
+  status: planned
+  url: ''
+- slug: day-edo-en
+  title: What Was a Normal Day Like in Edo, the City That Became Tokyo? | Calm History
+  status: planned
+  url: ''
+- slug: day-tenochtitlan-en
+  title: What Was a Day Like in Tenochtitlan, the City on a Lake? | Calm History
+  status: planned
+  url: ''
+- slug: day-medieval-london-en
+  title: What Was a Day Like in Medieval London? | Calm History
+  status: planned
+  url: ''
+- slug: day-song-kaifeng-en
+  title: What Was a Day Like in the Greatest City of the Medieval World? | Calm History
+  status: planned
+  url: ''

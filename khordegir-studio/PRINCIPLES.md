@@ -89,6 +89,20 @@ Engine `edit_style: calm` (`khordegir/stage/calm.js`, rules in `khordegir/calm.p
 
 **Legacy:** the earlier ~10-minute viral packages (e.g. Banned & Backfired: Christmas, Coffee, Prohibition) stay on their branches as legacy; they are not the template for new episodes.
 
+## سری «یک روز در جهان باستان» (درخواست صاحب پروژه، ۲۰۲۶-۱۲-۲۴) / Series: A Day in the Ancient World
+
+> خلاصه: هر قسمت یک روز معمولی در یک مکان واقعی تاریخی است، ساعت به ساعت، بر پایهٔ یک منبع دست‌اول واقعی؛ فرهنگ (خانه، غذا، کار، باور، خانواده، قانون، سلامت، تفریح) در دل روز روایت می‌شود.
+
+Full plan, research and episode list: `playlists/a-day-in-the-ancient-world.md` (playlist file `playlists/a-day-in-the-ancient-world.yaml`). Calm format and calm cinema rules above apply unchanged, with these series rules:
+- **One real anchor source per episode** (a letter, register, tablet, inscription or eyewitness account), shown on screen as a real document and quoted accurately; what the source says, what historians infer and what is unknown are kept apart.
+- **Distinct story per episode** (YouTube "inauthentic content" policy: no repeated storyline template). The day is the frame; each episode has its own big story, and the order of the day may vary (start at night, open on the story, follow two people).
+- **Global rotation**: never two episodes in a row from the same region.
+- **Real pictures first** (frescoes, manuscripts, museum objects, site photos, PD/CC); AI only for symbolic scenes; never film/TV clips.
+- **Title**: `<question or story> | Calm History` (series decision 2026-12-24: no "for Bedtime" in this playlist's titles; bedtime/sleep wording stays in tags and description). Thumbnail ≤ 4 words on a real artwork.
+- **Hooks (2026-12-24)**: beat 1 is a calm cold open on the most surprising true moment of the anchor source (scene + 2–3 delightful details + "how we know"), the welcome comes second, and every chapter carries at least one delight beat (a real quote, complaint, price or name). See the series plan §4b.
+- **Owner's own voice** on every final cut.
+- Every episode is merged into master when its package is done (owner request 2026-12-24) so it can be pulled and recorded.
+
 ## اصل ۲۰ · تراکم تصویری (درخواست صاحب پروژه، ۲۰۲۶-۱۲-۱۵) / #20 Visual density
 
 > خلاصه: هر ویدیو از نظر تصویری پُر است؛ تقریباً روی هر بیت یک تصویر تازه و مرتبط، و شروع ویدیو پُرتصویرترین بخش آن است.

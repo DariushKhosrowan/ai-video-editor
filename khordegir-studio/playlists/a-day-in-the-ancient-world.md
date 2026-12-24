@@ -1,0 +1,158 @@
+# SERIES PLAN — A Day in the Ancient World | Calm History (Mazda Media)
+
+> Source of truth for this playlist. Any AI or person continuing the series starts here, then reads
+> `PRINCIPLES.md` → "Mazda Media channel theme" (calm format) and → "Series: A Day in the Ancient World".
+> Playlist file: `playlists/a-day-in-the-ancient-world.yaml` (status planned → scripted → recorded → published).
+> Created 2026-12-24 by the owner's request ("a really historical, valuable topic that works for a global audience").
+
+## 1. The idea in one sentence
+Each calm episode follows **one ordinary day in one real place in history**, hour by hour, **anchored on a real
+primary source** (a letter, a register, a tablet, an eyewitness account) that lets us actually see that day, and
+weaves the culture (home, food, work, money, beliefs, family, law, health, leisure, night) through it.
+
+## 2. Why this topic (research, 2026-12-24)
+- **Own channel data** (YouTube Studio, 16–22 Dec 2026, 731 views): long calm videos hold viewers longest
+  (Browse features 5:12 average view duration); the best long video was Yalda (Persian culture, 1.8% CTR);
+  Shorts bring 87% of views. Audience: Canada, US, UK, Australia.
+- **Market**: "daily life" is the strongest breakout format in history YouTube: "What Did Ancient Humans Actually Do All
+  Day?" (Ink Explainer, ~19M views, OutlierKit), History Hit "What Was Everyday Life Like In Medieval Britain?" (1.8M,
+  20x channel average), Odyssey "What Would Your Life (And Death) Be Like In Ancient Egypt?" (1.5M, 146x).
+  vidIQ estimates (VidNexus, 23 Oct 2026): "sleep history documentary" 24.7k monthly searches, **+84%**, low competition
+  (28.9); "ancient history documentary" 126k, +7%; "medieval history documentary" +86%. Ancient-civilisation documentary
+  views doubled in one month (trendreport, week of 17 Nov 2026).
+- **Global**: a different civilisation every episode (Europe, Middle East, Africa, Asia, the Americas), so no single
+  country's viewers carry the channel.
+- **Calm-friendly**: a slow walk from first light to lamplight is naturally soothing, with no need to say "sleep".
+
+## 3. Monetisation safety (YouTube "inauthentic content" / "reused content", policy page checked 2026-12-24)
+YouTube allows "a series ... in which each video has a distinct storyline, focus, or concept" and forbids "a highly
+similar storyline template across multiple videos" and "AI-generated content made with generic or unoriginal templates".
+Rules that keep this series safe:
+1. **Every episode has its own anchor source and its own big story** (a strike, a letter, a ration tablet, a market seen by
+   a foreigner). The day is the frame; the story is the substance.
+2. **Vary the shape**: not every episode runs dawn → dusk in the same order. Some start at night (a scribe by lamplight),
+   some open on the big story, some follow two people.
+3. **The owner's own voice** narrates every episode (never TTS in the final cut).
+4. **Real pictures first** (museum paintings, manuscripts, frescoes, archaeological photos, PD/CC); AI only for symbolic
+   scenes, always logged in `img/LICENSES.md`. Never film/TV clips.
+5. **Original analysis**: every episode states clearly what the source says, what historians infer, and what is unknown.
+6. Never re-upload the same Short twice (the duplicate "Why Scotland banned Christmas" Short should be deleted).
+
+## 4. Format (calm cinema, PRINCIPLES.md)
+- 12–15 minutes, ~1,300–1,650 words at ~110 wpm, 4–5 chapters, gentle welcome, quiet close at nightfall.
+- `edit_style: calm`: 2–3 cross-dissolving shots per beat (picture changes every 8–14 s), one slow eased move per shot,
+  full traverses across wide paintings, ambient life (dust, candle, hearth, mist), chapter cards, warm dim grade.
+- Never mentions sleep. No hype, cliffhangers, re-hooks, gore.
+- **Title**: `<Question or story> | Calm History` — e.g. "What Was a Normal Day Like in Ancient Rome? | Calm History".
+  Series decision 2026-12-24: this playlist drops "for Bedtime" from the title to reach history fans as well as
+  night-time viewers; "calm history, history for bedtime, relaxing history, history to fall asleep to" stay in tags and
+  the description. (The channel default suffix in `channel.yaml` is unchanged for other playlists.)
+- Thumbnail: one warm real artwork, ≤ 4 words, e.g. "A DAY IN ROME".
+- 2 Shorts per episode (optional for calm episodes): one surprising true daily-life fact each, linking the full episode.
+
+## 4b. Hooks and story craft (owner request 2026-12-24: "make the hooks and script really interesting")
+Calm does not mean flat. Every episode must be genuinely gripping while staying inside the calm rules (no hype words,
+no cliffhangers, no unanswered open loops, no shock).
+1. **Cold open (beat 1, 25–45 s), before the welcome**: open on the single most surprising, concrete, TRUE moment from the
+   anchor source, told as a scene (a person, a place, an action, one sensory detail), stacked with two or three other
+   delightful true details of the same day, then the reveal of how we know ("he wrote it down, and the letter survived").
+   Examples: Rome — a Roman who keeps his shutters closed at dawn, on purpose; Egypt — a register where a worker's excuse
+   for missing work is "brewing beer"; Persepolis — a pay slip that gives a new mother extra rations.
+2. **Beat 2 = welcome** ("Welcome. Pour yourself something warm…"), then who/where/how we know.
+3. **A natural question, answered**: beat 3 frames the question every viewer has ("what did they actually do all day?")
+   and promises the source will answer it. Never hold back an answer to the end.
+4. **Delight beats**: at least one per chapter — a real quote, a joke or complaint from the source, a price, a name, a tiny
+   human detail (Pliny's uncle: "we have lost more than ten lines"). Specific beats general every time.
+5. **Real people by name**, quoted from the source, with the document shown on screen.
+6. **Close**: a quiet "what's still with us" + a soft preview of the next episode (one sentence, not a cliffhanger).
+7. Titles and thumbnails promise exactly what the cold open delivers.
+
+## 5. Episode anatomy (vary the order, keep the parts)
+1. Cold open on the most surprising true moment (§4b), then the welcome.
+2. **Who and how we know**: the person/place and the source (show the real document).
+3. The day, hour by hour, with culture woven in: home · food · work & money · beliefs · family & society · law & danger ·
+   health · leisure.
+4. **The big story** of this episode (the thing only this source can tell).
+5. What their world left us (a word, a habit, a place you can still visit).
+6. Quiet close at nightfall.
+
+## 6. Episodes (planned order; slug = folder `videos/<slug>/`, branch `video/<slug>`)
+
+### Ep 1 · Rome — `day-ancient-rome-en` — **scripted 2026-12-24** (package merged; waiting for the owner's recording)
+**What Was a Normal Day Like in Ancient Rome? | Calm History**
+- Anchor: **Pliny the Younger, Letter 9.36** (his summer day at the Tuscan villa, c. AD 100) + Letter 3.1 (old Spurinna's
+  orderly day) + Letter 3.5 (his uncle Pliny the Elder working by lamplight before dawn) + **Martial 4.8** (the hours of
+  the Roman day: morning calls, work, rest at the sixth hour, baths at the eighth/ninth, dinner).
+- Culture: Roman hours (12 daylight hours that stretch and shrink with the seasons), the salutatio, bread and the
+  prandium, the baths, the dinner couch, slaves and freedmen, the household gods (Lares), reading aloud, tenants.
+- Big story: a real man telling a friend exactly how he spends his day, 1,900 years ago, and how much of it is ours.
+- Pictures: Pompeii/Herculaneum frescoes, Alma-Tadema & 19th-c. reconstructions (PD), Roman baths at Bath, villa photos.
+
+### Ep 2 · Egypt — `day-deir-el-medina-en` — planned
+**What Was Life Like for the Workers Who Built Egypt's Royal Tombs? | Calm History**
+- Anchor: the village of **Deir el-Medina** (Thebes, New Kingdom) and its ostraca: the **absence register of year 40 of
+  Ramesses II** (British Museum EA 5634: reasons like "brewing beer", "bitten by a scorpion", "his wife was bleeding"),
+  the scribe **Kenherkhepeshef** and his papyrus archive (incl. a dream book), and the **Turin Strike Papyrus** (year 29 of
+  Ramesses III, the first recorded strike, when rations were late).
+- Culture: the 10-day week, rations of grain and beer, houses, tomb work by lamp, local gods (Meretseger), courts.
+- Verify: exact regnal years / BM object numbers before scripting.
+
+### Ep 3 · Persia — `day-persepolis-en` — planned
+**What Was a Day Like at Persepolis? | Calm History**
+- Anchor: the **Persepolis Fortification Tablets** (c. 509–493 BC, Elamite): rations of grain, wine and beer for workers,
+  travellers with sealed travel documents on the royal roads, and extra rations for mothers after childbirth.
+- Big story: the workforce of men and women who built and ran the palace, seen through their pay slips.
+- Honesty note: the idea that Persepolis was built for Nowruz is a popular theory, not proven; say so.
+- Publish around Nowruz (20 March 2027) for search interest.
+
+### Ep 4 · The Norse world — `day-viking-longhouse-en` — planned
+**What Was Winter Like in a Viking Longhouse? | Calm History**
+- Anchor: the **Hávamál** (hospitality verses: fire and food for the guest with frozen knees) + archaeology of
+  Icelandic/Norwegian longhouses (e.g. reconstructed longhouses; Stöng / Þjóðveldisbærinn) + **Ibn Fadlan** (AD 922) as
+  an outsider's eye, used carefully.
+- Culture: the long hearth, sleeping benches, weaving, storytelling, the thing (assembly), gods and luck.
+
+### Ep 5 · Japan — `day-edo-en` — planned
+**What Was a Normal Day Like in Edo, the City That Became Tokyo? | Calm History**
+- Anchor: **Engelbert Kaempfer**'s account of his journey to Edo (1691–92) + Hiroshige's *One Hundred Famous Views of
+  Edo* (1856–59, PD) for pictures; city life: bathhouses, fire watch, street food, the bells that told the hours.
+- Verify: Edo population (often given as about 1 million in the 18th century; present as "about").
+
+### Ep 6 · Aztec — `day-tenochtitlan-en` — planned
+**What Was a Day Like in Tenochtitlan, the City on a Lake? | Calm History**
+- Anchor: **Bernal Díaz del Castillo**'s description of the Tlatelolco market (1519) and the **Codex Mendoza** (c. 1541,
+  Bodleian; daily-life pages: children's upbringing, tribute). Chinampas, canoes, cacao as money.
+- Care: present Spanish eyewitness bias; no gore (calm format).
+
+### Ep 7 · Medieval London — `day-medieval-london-en` — planned
+**What Was a Day Like in Medieval London? | Calm History**
+- Anchor: **William FitzStephen's description of London** (c. 1173): the public cookshop by the river, boys skating on
+  bones on the frozen marsh, the bells, the schools. Link to the *Calm Medieval Life* playlist.
+
+### Ep 8 · China — `day-song-kaifeng-en` — planned
+**What Was a Day Like in the Greatest City of the Medieval World? | Calm History**
+- Anchor: **Zhang Zeduan, *Along the River During the Qingming Festival*** (Song dynasty scroll; perfect for a full
+  traverse) + **Meng Yuanlao, *Dreams of Splendour of the Eastern Capital*** (1147, Kaifeng remembered after its fall).
+
+### Later candidates
+Athens (Xenophon's *Oeconomicus*: Ischomachus describes his day) · Abbasid Baghdad · Mansa Musa's Mali / Timbuktu
+manuscripts · a Roman soldier at Vindolanda (the Vindolanda tablets, incl. the birthday invitation) · Inca Cusco ·
+Mughal Delhi · Ottoman Istanbul (Evliya Çelebi).
+
+## 7. How to make an episode (pipeline, same as `videos/medieval-christmas-en`)
+1. Claim: playlist status stays `planned` until the package is done; work on branch `video/<slug>`.
+2. Research the anchor source(s) first; log every fact with URL in `FACT-AUDIT.md` (F-numbers).
+3. Narration: `process/beats.py` (one entry per beat, `[pause Ns]` marks).
+4. Pictures: `process/images.py` (Commons originals → graded 1920×1080 in `img/` + high-res in `img/hd/`), the camera in
+   `process/visuals.py`, licences in `img/LICENSES.md`.
+5. `python3 process/gen_en.py` → `video.yaml`, `script.md`, `prompter/`; `python3 -m khordegir lint videos/<slug>` must be
+   0 errors and 0 calm-cinema warnings.
+6. `PLAN.md` (titles, thumbnail, description with chapters + sources + image and music credits, tags, pinned comment,
+   publish slot), `HANDOFF.md`, `thumbnail.jpg`, `RECORDING-CHECKLIST.md`.
+7. Set the playlist episode to `scripted`, merge the branch into master so the owner can pull, then record.
+
+## 8. Status log
+- 2026-12-24 — Series created: plan, principles section, playlist file (PR #54).
+- 2026-12-24 — Ep 1 Rome built (33 beats, 13:55, lint 0/0, 23 real pictures) and merged. Next: Ep 2 Egypt (`day-deir-el-medina-en`).
+- 2026-12-24 — Hook pass on Ep 1 (cold open + Pliny the Elder anecdote; 14:49) and §4b hook rules added.
+  Lesson: avoid Alma-Tadema bath paintings with nudity (advertiser-friendly); Commons API rate-limits, so cache and go slowly.
