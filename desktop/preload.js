@@ -11,6 +11,8 @@ contextBridge.exposeInMainWorld("khordegirDesktop", {
   projectOpened: (info) => ipcRenderer.invoke("kd:project", info),
   // after Help → Update…: relaunch the app so main.js, the recorder and the Studio server run the new code
   restartApp: () => ipcRenderer.invoke("kd:restart"),
+  // Preferences → Appearance → Theme ("system" | "light" | "dark"): nativeTheme + window colours (desktop/lib/theme.js)
+  setTheme: (choice) => ipcRenderer.invoke("kd:theme", String(choice || "system")).catch(() => ({ ok: false })),
   // the update's progress (0..1, 2 = busy with unknown size, -1 = done) on the taskbar / dock icon
   updateProgress: (p) => ipcRenderer.invoke("kd:update-progress", p).catch(() => {}),
   // a running export / upload's progress (0..1, 2 = busy, -1 = none) on the taskbar / dock icon + a one-line state

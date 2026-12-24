@@ -1,4 +1,4 @@
-/* Exports & Uploads — the Jobs window. Every colour is a custom property: the Studio's theme tokens (--k-*, theme.css)
+/* Exports & Uploads — the Jobs window (themed: theme.css + theme.js load first). Every colour is a custom property: the Studio's theme tokens (--k-*, theme.css)
    when they are loaded, else the dark values below; prefers-color-scheme: light (or html[data-color-scheme=light])
    switches to the light values. No literal colour in any rule. */
 :root {
@@ -23,22 +23,22 @@
   --jw-fail: var(--k-danger-text, #ff8a80);
   --jw-fail-fill: var(--k-danger, #e74c3c);
   --jw-warn: var(--k-warn, #ffb74d);
-  --jw-queue: #a99cff;
+  --jw-queue: var(--k-jobs-queue, #a99cff);
   --jw-track: var(--k-progress-track, #2a2a33);
-  --jw-tint-run: rgba(90, 169, 255, 0.12);
-  --jw-tint-ok: rgba(46, 204, 113, 0.12);
-  --jw-tint-fail: rgba(255, 138, 128, 0.12);
-  --jw-tint-queue: rgba(169, 156, 255, 0.13);
-  --jw-tint-warn: rgba(255, 183, 77, 0.14);
-  --jw-tint-acc: rgba(255, 204, 77, 0.12);
-  --jw-shine: rgba(255, 255, 255, 0.22);
-  --jw-shadow: rgba(0, 0, 0, 0.35);
-  --jw-log-bg: #0d0d10;
+  --jw-tint-run: var(--k-jobs-tint-run, rgba(90, 169, 255, 0.12));
+  --jw-tint-ok: var(--k-jobs-tint-ok, rgba(46, 204, 113, 0.12));
+  --jw-tint-fail: var(--k-jobs-tint-fail, rgba(255, 138, 128, 0.12));
+  --jw-tint-queue: var(--k-jobs-tint-queue, rgba(169, 156, 255, 0.13));
+  --jw-tint-warn: var(--k-jobs-tint-warn, rgba(255, 183, 77, 0.14));
+  --jw-tint-acc: var(--k-jobs-tint-acc, rgba(255, 204, 77, 0.12));
+  --jw-shine: var(--k-jobs-shine, rgba(255, 255, 255, 0.22));
+  --jw-shadow: var(--k-jobs-shadow, rgba(0, 0, 0, 0.35));
+  --jw-log-bg: var(--k-jobs-log-bg, #0d0d10);
   --jw-radius: 10px;
   --jw-ease: cubic-bezier(.2, .7, .2, 1);
 }
 @media (prefers-color-scheme: light) {
-  :root:not([data-color-scheme="dark"]) {
+  :root:not([data-color-scheme]) {  /* no theme.js (an old Studio): follow the OS */
     color-scheme: light;
     --jw-bg: var(--k-bg, #f5f4f0);
     --jw-surface: var(--k-surface, #ffffff);
@@ -60,17 +60,17 @@
     --jw-fail: var(--k-danger-text, #b42318);
     --jw-fail-fill: var(--k-danger, #d92d20);
     --jw-warn: var(--k-warn, #9a5b00);
-    --jw-queue: #5b47d6;
+    --jw-queue: var(--k-jobs-queue, #5b47d6);
     --jw-track: var(--k-progress-track, #e4e1da);
-    --jw-tint-run: rgba(31, 111, 209, 0.09);
-    --jw-tint-ok: rgba(21, 128, 61, 0.09);
-    --jw-tint-fail: rgba(180, 35, 24, 0.08);
-    --jw-tint-queue: rgba(91, 71, 214, 0.09);
-    --jw-tint-warn: rgba(154, 91, 0, 0.1);
-    --jw-tint-acc: rgba(242, 183, 5, 0.16);
-    --jw-shine: rgba(255, 255, 255, 0.55);
-    --jw-shadow: rgba(30, 25, 15, 0.08);
-    --jw-log-bg: #faf9f6;
+    --jw-tint-run: var(--k-jobs-tint-run, rgba(31, 111, 209, 0.09));
+    --jw-tint-ok: var(--k-jobs-tint-ok, rgba(21, 128, 61, 0.09));
+    --jw-tint-fail: var(--k-jobs-tint-fail, rgba(180, 35, 24, 0.08));
+    --jw-tint-queue: var(--k-jobs-tint-queue, rgba(91, 71, 214, 0.09));
+    --jw-tint-warn: var(--k-jobs-tint-warn, rgba(154, 91, 0, 0.1));
+    --jw-tint-acc: var(--k-jobs-tint-acc, rgba(242, 183, 5, 0.16));
+    --jw-shine: var(--k-jobs-shine, rgba(255, 255, 255, 0.55));
+    --jw-shadow: var(--k-jobs-shadow, rgba(30, 25, 15, 0.08));
+    --jw-log-bg: var(--k-jobs-log-bg, #faf9f6);
   }
 }
 
