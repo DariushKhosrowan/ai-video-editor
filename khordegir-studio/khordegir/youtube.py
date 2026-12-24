@@ -1147,6 +1147,48 @@ def gather(folder: str | Path, video: Optional[str] = None, when: Optional[str] 
     return meta
 
 
+
+def relax_for_upload(meta: Dict[str, Any], log: Callable[[str], None] = print) -> List[str]:
+    """Nothing but a missing video file stops an upload. Everything else the checks flag is either just shown, or
+    quietly adjusted so YouTube accepts it (title / description / tags trimmed to YouTube's limits, a past publish
+    time dropped, a scheduled upload made private). Returns the notes, which are logged as warnings."""
+    notes: List[str] = []
+    t = str(meta.get("title") or "").replace("<", "").replace(">", "").strip() or "Untitled"
+    if len(t) > TITLE_MAX:
+        t = t[:TITLE_MAX].rstrip()
+        notes.append(f"title trimmed to {TITLE_MAX} characters")
+    meta["title"] = t
+    d = str(meta.get("description") or "").replace("<", "").replace(">", "")
+    if len(d.encode("utf-8")) > DESC_MAX:
+        d = d.encode("utf-8")[:DESC_MAX].decode("utf-8", "ignore")
+        notes.append(f"description trimmed to {DESC_MAX} bytes")
+    meta["description"] = d
+    tags = list(meta.get("tags") or [])
+    while tags and tags_length(tags) > TAGS_MAX:
+        tags.pop()
+    if len(tags) != len(meta.get("tags") or []):
+        notes.append(f"tags trimmed to {TAGS_MAX} characters")
+    meta["tags"] = tags
+    th = meta.get("thumbnail") or ""
+    if th and not Path(th).is_file():
+        meta["thumbnail"] = ""
+        notes.append(f"thumbnail not found ({th}) — uploading without it")
+    pa = meta.get("publish_at")
+    if pa:
+        try:
+            past = chn.parse_when(pa) <= dt.datetime.now(dt.timezone.utc)
+        except Exception:  # noqa: BLE001
+            past = True
+        if past:
+            meta["publish_at"] = None
+            notes.append(f"publish time {pa} is not in the future — uploaded without a schedule")
+        elif meta.get("privacy") != "private":
+            meta["privacy"] = "private"
+            notes.append("scheduled upload set to private (YouTube requires it for a publish time)")
+    for n in notes:
+        log("⚠ " + n)
+    return notes
+
 def tags_length(tags: List[str]) -> int:
     """How YouTube counts the 500-character tag limit: commas between tags, and a tag with a space counts its quotes."""
     return sum(len(t) + (2 if " " in t else 0) for t in tags) + max(0, len(tags) - 1)
@@ -1835,19 +1877,26 @@ def publish(folder: str | Path, video: Optional[str] = None, when: Optional[str]
             out["preflight"] = pf.run(meta, chn.load(r), Path(meta["captions"]) if meta.get("captions") else None)
             out["ok"] = out["ok"] and out["preflight"]["ok"]
         return out
-    if meta["checks"]["errors"]:
-        raise YouTubeError("fix these first: " + "; ".join(meta["checks"]["errors"]))
+    blocking = [e for e in meta["checks"]["errors"] if e.startswith("no rendered video") or e.startswith("video file not found")]
+    if blocking:
+        raise YouTubeError("fix these first: " + "; ".join(blocking))
+    for e in meta["checks"]["errors"]:
+        if e not in blocking:
+            log("⚠ " + e + " (not blocking the upload)")
+    relaxed = relax_for_upload(meta, log)
     if timing and meta.get("video") and Path(meta["video"]).is_file():
         stage("timing")
         if retime(folder, Path(meta["video"]), log):
             meta = gather(folder, video, when, r, overrides)
+            relax_for_upload(meta, lambda m: None)
     pre = None
     if preflight:
         stage("preflight")
         pre = pf.run(meta, chn.load(r), Path(meta["captions"]) if meta.get("captions") else None)
         log(pf.format_text(pre))
-        if not pre["ok"]:
-            raise YouTubeError("pre-flight failed: " + "; ".join(f"{c['label']}: {c['detail']}" for c in pre["checks"] if c["status"] == "fail"))
+        for c in pre["checks"]:
+            if c["status"] == "fail":
+                log(f"⚠ pre-flight: {c['label']}: {c['detail']} (shown only, not blocking the upload)")
     access_token()  # signed in? (fails early with a plain message)
     job = stp.Job("publish-" + stp.stable_hash(str(folder))[:12], folder, kind="publish", title=f"Publish · {folder.name}", log=log, parallel=1)
     if force and prev.get("video_id"):
@@ -1871,6 +1920,7 @@ def publish(folder: str | Path, video: Optional[str] = None, when: Optional[str]
             log(f"⚠ {meta['publish_at']} is already taken by a video scheduled on the channel → moved to the next free slot {moved}")
             warnings.append(f"slot {meta['publish_at']} was taken on the channel; scheduled for {moved} instead")
             meta["publish_at"] = moved
+    warnings = relaxed + warnings
     res: Dict[str, Any] = {"ok": True, "meta": meta, "warnings": warnings, "preflight": pre}
     sig = stp.file_sig(Path(meta["video"]))
 

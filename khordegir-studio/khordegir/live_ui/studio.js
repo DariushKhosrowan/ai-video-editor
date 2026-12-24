@@ -3039,7 +3039,7 @@
     const c = m.checks || { errors: [], warnings: [] };
     $("pubChecks").innerHTML = c.errors.map((x) => `<li class="e">✗ ${esc(x)}</li>`).join("") + c.warnings.map((x) => `<li class="w">⚠ ${esc(x)}</li>`).join("")
       + (c.errors.length ? "" : `<li class="ok">✓ every field within YouTube's limits</li>`);
-    $("pubUpload").disabled = !!c.errors.length || !pubPreOk;
+    $("pubUpload").disabled = !m.video;  // only a missing video blocks; every other check is shown, never blocking
     pubCounts();
   }
   async function publishDlg(opts) {
@@ -3076,8 +3076,8 @@
       if (j.ok === false) throw new Error(j.error);
       const ic = { pass: "✓", warn: "⚠", fail: "✗" }, cl = { pass: "ok", warn: "w", fail: "e" };
       $("pubPre").innerHTML = j.preflight.checks.map((c) => `<li class="${cl[c.status]}" data-check="${escA(c.id)}">${ic[c.status]} <b>${esc(c.label)}</b> — ${esc(c.detail)}</li>`).join("");
-      pubPreOk = j.preflight.ok;
-      $("pubUpload").disabled = !pubPreOk || !!(pubMeta && pubMeta.checks.errors.length);
+      pubPreOk = true;  // pre-flight is informational only
+      $("pubUpload").disabled = !(pubMeta && pubMeta.video);
     } catch (e) { $("pubPre").innerHTML = `<li class="e">✗ ${esc(e.message)}</li>`; }
   }
   let pubPreOk = false;

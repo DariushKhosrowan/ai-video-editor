@@ -2376,10 +2376,6 @@ class LiveApp:
                 raise ValueError(f"Upload after export: {e}") from None
         except ValueError as e:
             raise ValueError(f"Upload after export: the publish time is not valid — {e}") from None
-        if meta:
-            errs = [x for x in meta["checks"]["errors"] if "video" not in x.lower() and "mp4" not in x.lower()]
-            if errs:
-                raise ValueError("Upload after export: fix these in the episode first — " + "; ".join(errs))
         args = ["publish", str(tproj), "--video", str(out)]
         if when:
             args += ["--when", when]

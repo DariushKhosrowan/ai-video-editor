@@ -452,7 +452,8 @@ def test_publish_uploads_sets_thumbnail_and_playlist(studio, monkeypatch):
 def test_publish_refuses_invalid_and_needs_login(studio, monkeypatch):
     ep = _episode(studio)
     monkeypatch.setattr(yt, "http", FakeGoogle())
-    with pytest.raises(yt.YouTubeError, match="fix these first"):
+    # a too-long title no longer blocks: it is trimmed to YouTube's limit, and the run goes on to the sign-in check
+    with pytest.raises(yt.YouTubeError, match="not signed in"):
         yt.publish(ep, root=studio, overrides={"title": "x" * 120}, log=lambda m: None)
     with pytest.raises(yt.YouTubeError, match="not signed in"):
         yt.publish(ep, when="2030-01-06T20:00Z", root=studio, log=lambda m: None, preflight=False)
