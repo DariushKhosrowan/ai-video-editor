@@ -5,7 +5,9 @@
    JobsWatch polls GET /live/jobs-window: it opens the window by itself when a new export / upload starts, feeds the
    shutdown inhibitor (lib/inhibit.js) and the tray tooltip, and answers "is anything running?" for the close warning.
    The close warning (closing the Jobs window, the tray's Quit, Ctrl+Q while a job runs) names the jobs, their step and %:
-     [Keep open] (default) · [Hide to tray (keeps working)] · [Quit when finished] · [Stop job(s) and quit]          */
+     [Keep open] (default) · [Hide to tray (keeps working)] · [Quit when finished] · [Pause job(s) and quit]
+   Pause all / Resume all (tray, Jobs window): every export / upload stops at its next safe point and stays paused on
+   disk — also over an app restart, an update or a reboot — until Resume continues it from there.                   */
 const { reasonFor } = require("./inhibit");
 
 const active = (jobs) => (jobs || []).filter((j) => j && (j.state === "running" || j.state === "queued"));
@@ -19,7 +21,8 @@ function line(j) {
   return bits.join(" · ");
 }
 
-const CLOSE_BUTTONS = ["Keep open", "Hide to tray (keeps working)", "Quit when finished", "Stop job(s) and quit"];
+const CLOSE_BUTTONS = ["Keep open", "Hide to tray (keeps working)", "Quit when finished", "Pause job(s) and quit"];
+const paused = (jobs) => (jobs || []).filter((j) => j && j.state === "paused");
 
 /** The close warning's text (pure: unit-tested). ``what``: "close" (the Jobs window ×) | "quit". */
 function describeClose(jobs, what = "close") {
@@ -35,7 +38,7 @@ function describeClose(jobs, what = "close") {
     "Keep open: nothing changes.\n" +
     "Hide to tray: the window goes away, the jobs keep working and the computer stays awake; the tray icon brings it back.\n" +
     "Quit when finished: the app quits by itself as soon as every job has ended.\n" +
-    "Stop job(s) and quit: each job stops cleanly and stays resumable (Resume continues it; nothing finished is redone).";
+    "Pause job(s) and quit: each job stops at its next safe point and stays paused — Resume (any time later, also after a restart) continues it from there; nothing finished is redone.";
   return { title: "Exports & uploads running", message, detail, buttons: CLOSE_BUTTONS.slice() };
 }
 
@@ -53,18 +56,23 @@ async function postJSON(fetchImpl, url, body) {
   return r.json();
 }
 
-/** Stop every running / queued job cleanly (resumable): chain jobs through /live/queue, worker-only jobs through /live/bg. */
+/** Pause every running / queued job (resumable at any later time): chain jobs through /live/queue, worker-only jobs
+    through /live/bg. A job running inside the Studio server stops now; one in a background worker at its next safe point. */
 async function stopAll(base, jobs, fetchImpl = globalThis.fetch) {
   const out = [];
   for (const j of active(jobs)) {
     try {
-      const r = j.worker ? await postJSON(fetchImpl, `${base}/live/bg`, { queue: j.queueKind, action: "cancel", id: j.id })
+      const r = j.worker ? await postJSON(fetchImpl, `${base}/live/bg`, { queue: j.queueKind, action: "pause", id: j.id })
         : await postJSON(fetchImpl, `${base}/live/queue`, { action: "pause", id: j.id, wait: 3 });
       out.push({ id: j.id, ok: !!(r && r.ok) });
     } catch (e) { out.push({ id: j.id, ok: false, error: String(e && e.message || e) }); }
   }
   return out;
 }
+
+/** Pause all / Resume all (the tray, the Jobs window): one call, the server does every queue. */
+async function pauseAll(base, fetchImpl = globalThis.fetch) { return postJSON(fetchImpl, `${base}/live/queue`, { action: "pause-all" }); }
+async function resumeAll(base, fetchImpl = globalThis.fetch) { return postJSON(fetchImpl, `${base}/live/queue`, { action: "resume-all" }); }
 
 class JobsWatch {
   /** ``openWindow({inactive})``: show the Jobs window; ``onChange(view)``: after every poll (tray, menu). */
@@ -132,4 +140,4 @@ function keepAlive({ jobsWinOpen, busy, quitting }) {
   return !quitting && (jobsWinOpen || busy);
 }
 
-module.exports = { JobsWatch, describeClose, askClose, stopAll, keepAlive, active, line, CLOSE_BUTTONS };
+module.exports = { JobsWatch, describeClose, askClose, stopAll, pauseAll, resumeAll, keepAlive, active, paused, line, CLOSE_BUTTONS };

@@ -234,7 +234,7 @@ a self-update never stop an export.**
 row: kind, name, step, progress bar, %, ETA, speed, state, Stop / Retry) or detailed (+ the steps as segments); a row
 expands (click, Enter, →) to its step timeline with durations, file paths, bytes uploaded, retry history, live log and
 actions (Stop, Cancel, Resume, Start over, Open file, Show in folder, Open on YouTube, Dismiss). Filters All / Running /
-Queued / Done / Failed (1–5), Expand / Collapse all (E / C), ↑↓ / Home / End, S stop, R retry; density, filter and
+Queued / Paused / Done / Failed (1–6), Pause / Resume (P / U), Pause all / Resume all, Expand / Collapse all (E / C), ↑↓ / Home / End, S stop, R retry; density, filter and
 expanded rows are remembered. Rows are updated in place (no re-render); bars animate with `transform` only; all colours
 are custom properties (the Studio's `--k-*` theme tokens when loaded, else own dark values + a `prefers-color-scheme:
 light` block).
@@ -243,9 +243,52 @@ light` block).
   itself when an export / upload starts, from App → *Exports & Uploads…* (Ctrl+J) and from the tray. Closing the Studio
   window while a job runs closes only that window; the app keeps running while the Jobs window or the tray is alive.
   Closing the Jobs window, the tray's Quit or Ctrl+Q while a job runs asks: **Keep open** · **Hide to tray (keeps
-  working)** · **Quit when finished** · **Stop job(s) and quit** (each stays resumable).
+  working)** · **Quit when finished** · **Pause job(s) and quit** (each stops at its next safe point and stays paused until Resume).
 * **Browser**: Export → *Exports & Uploads window…* opens it as a pop-out (`window.open`), also by itself when a job
   starts if the browser allows it (else a small chip offers it); it talks to the server, so it works with the tab closed.
+
+## Pause / Resume — stop now, continue any time later (`khordegir/pausectl.py`, `bg_worker.py`)
+
+**Where**: a **Pause** button on every running / queued row of the Exports & Uploads window (and **P**), **Pause all**
+in its toolbar; **Pause all (n)** in the desktop tray menu; **Pause** in the Studio's job panel, each job window and the
+Jobs & queue panel (which also has **Pause all**). A paused job shows **Paused** with its progress (step, %, bytes
+kept) and a **Resume** button (**U**; **Resume all** in the window, the tray and Jobs & queue). Terminal:
+`khordegir export-worker|upload-worker pause ID | resume ID | pause-all | resume-all`.
+
+**How a pause stops** — at a *safe point*, so nothing done is lost and CPU / GPU / network are released:
+
+| job | safe point | what is kept | what Resume does |
+|---|---|---|---|
+| any export chain | between two steps (`steps.Job`) | every finished step | continues with the next step |
+| crisp render (Re-render the slides) | after each beat (`reel.render_reel`, per-beat checkpoints) | every rendered beat | continues at the next beat; joined result bit-identical |
+| a step with no inner checkpoint (an ffmpeg encode, voice clean-up) | none inside: given `KHORDEGIR_PAUSE_GRACE` s (90 s; uploads 180 s) to finish, then stopped | the finished steps before it | redoes only that step |
+| YouTube upload | after the chunk being sent (4 MiB) | the resumable session URI + the byte offset YouTube confirmed | asks YouTube for the offset, sends the next byte — same session, no byte sent twice |
+
+A session older than about a week (`SESSION_MAX_AGE`, 6 days) or one YouTube no longer knows is started again
+cleanly from the first byte (logged: *“the earlier upload session is older than YouTube keeps one … starting this
+upload again from the first byte”*).
+
+**What survives**: the paused state lives in the worker queue on disk (`jobs/<id>.json` state `paused` + the
+`pause/<id>` flag), so it survives closing the Studio, quitting / restarting the app, a self-update (the job keeps its
+pinned code snapshot, never pruned while paused) and a reboot. A Studio that opens re-attaches the chain and shows it
+as Paused. Resume works any time later.
+
+**What a paused job does not do**: it is not *active* — the worker exits when only paused jobs are left, the shutdown /
+sleep inhibitor is released, the close / quit warning does not count it, and **When all jobs finish** treats the batch
+as finished without it (a paused job never keeps the computer awake).
+
+**Mechanics** (for developers): `BgQueue.pause(id)` writes `pause/<id>`; a queued job becomes `paused` at once; a
+running one gets `KHORDEGIR_PAUSE_FILE` in its environment and `pausectl.check()` raises `pausectl.Paused` (a
+`BaseException`, so no `except Exception` swallows it) at the safe points above; `python -m khordegir` exits with code
+**75**; `steps.Job` marks the step `paused` (not failed) and the manifest `paused`. The worker records `state: paused`,
+the progress and `pause_point` (*safe point* or *stopped*). `BgQueue.resume(id)` removes the flag and queues it again;
+`Jobs.resume_paused(chain)` does that for every worker job of a chain and continues the chain with its finished steps
+kept. A job running inside the Studio (`KHORDEGIR_EXPORT_WORKER=0`) is stopped at once on Pause (its step is redone on
+Resume) and shows as Paused until the Studio closes; after that it is listed under Unfinished jobs.
+
+Tests: `tests/test_pause_resume.py` — pause mid-export, kill the worker, resume later → streams identical to an
+uninterrupted run; pause an upload after a chunk, restart the Studio, resume → the same session, byte-identical; an
+expired session starts again cleanly; a `steps.Job` stops with code 75 between steps and continues there.
 
 ## No shutdown / sleep while a job runs (`desktop/lib/inhibit.js`)
 

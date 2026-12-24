@@ -14,7 +14,7 @@ const DONE = { id: "studio-d", state: "done", kind: "export", out: "old.mp4" };
 test("the close warning names the jobs, their step and %; Keep open is the default", async () => {
   const d = describeClose([RUN, DONE]);
   assert.strictEqual(d.message, "An export is running: ep3.mp4 (step 1/2 · Finish → MP4 · Re-render · 45%).");
-  assert.deepStrictEqual(d.buttons, ["Keep open", "Hide to tray (keeps working)", "Quit when finished", "Stop job(s) and quit"]);
+  assert.deepStrictEqual(d.buttons, ["Keep open", "Hide to tray (keeps working)", "Quit when finished", "Pause job(s) and quit"]);
   assert.match(d.detail, /background workers, so quitting the app does not stop them/);
   const two = describeClose([RUN, UP]);
   assert.match(two.message, /^2 exports \/ uploads are running\.$/);
@@ -28,13 +28,25 @@ test("the close warning names the jobs, their step and %; Keep open is the defau
   assert.strictEqual(CLOSE_BUTTONS.length, 4);
 });
 
-test("Stop job(s): chain jobs pause (resumable) through /live/queue, worker-only jobs cancel through /live/bg", async () => {
+test("Pause job(s): chain jobs pause through /live/queue, worker-only jobs pause through /live/bg", async () => {
   const calls = [];
   const f = async (url, init) => { calls.push([url, JSON.parse(init.body)]); return { json: async () => ({ ok: true }) }; };
   const r = await stopAll("http://s", [RUN, UP, DONE], f);
   assert.deepStrictEqual(r.map((x) => x.ok), [true, true]);
   assert.deepStrictEqual(calls, [["http://s/live/queue", { action: "pause", id: "studio-a", wait: 3 }],
-    ["http://s/live/bg", { queue: "upload", action: "cancel", id: "up-1" }]]);
+    ["http://s/live/bg", { queue: "upload", action: "pause", id: "up-1" }]]);
+});
+
+test("Pause all / Resume all post one action; paused jobs are not active (no inhibitor, no close warning)", async () => {
+  const { pauseAll, resumeAll, active, paused } = require("../lib/jobswindow");
+  const calls = [];
+  const f = async (url, init) => { calls.push([url, JSON.parse(init.body)]); return { json: async () => ({ ok: true }) }; };
+  await pauseAll("http://s", f); await resumeAll("http://s", f);
+  assert.deepStrictEqual(calls, [["http://s/live/queue", { action: "pause-all" }], ["http://s/live/queue", { action: "resume-all" }]]);
+  const P = { id: "p", state: "paused", kind: "export", title: "Ep", pct: 40 };
+  assert.deepStrictEqual(active([P]), []);
+  assert.deepStrictEqual(paused([P, RUN]).map((j) => j.id), ["p"]);
+  assert.strictEqual(describeClose([P, RUN]).message.includes("An export is running"), true);
 });
 
 test("a new job opens the Jobs window (inactive) once; the inhibitor follows; the countdown notifies once", async () => {

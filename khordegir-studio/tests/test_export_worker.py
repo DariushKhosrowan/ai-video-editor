@@ -110,7 +110,10 @@ def _spec(*steps):
     return {"steps": [dict(s) for s in steps], "cwd": str(ROOT), "title": "Export ep", "extra": {"export": {"projectName": "ep"}}}
 
 
-def test_the_worker_queues_the_next_chain_step_itself():
+def test_the_worker_queues_the_next_chain_step_itself(monkeypatch):
+    # only the queueing is tested here: no worker may pick a job up meanwhile (it would run "lint p" and end it — a race)
+    for q in (ew.Q, uw.Q):
+        monkeypatch.setattr(q, "ensure_worker", lambda *a, **k: {"alive": False})
     spec = _spec({"label": "Finish → MP4", "args": ["finish", "t.mp4"], "required": True},
                  {"label": "Lint", "args": ["lint", "p"]},
                  {"label": "Upload + schedule on YouTube", "args": ["publish", "ep", "--video", "o.mp4"]})

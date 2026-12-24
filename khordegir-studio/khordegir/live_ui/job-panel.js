@@ -48,12 +48,15 @@
     const innerOverall = inner && typeof inner.overall === "number" ? inner.overall : null;
     let overall = job.status === "done" ? 100 : ((i - 1) + (innerOverall != null ? innerOverall / 100 : 0)) / n * 100;
     if (pr && typeof pr.overall === "number" && n === 1) overall = pr.overall;
-    const cur = running || failed;
+    const pausedS = steps.find((s) => s.status === "paused");
+    const cur = running || failed || pausedS;
     const idx = cur ? steps.indexOf(cur) + 1 : steps.filter((s) => s.status === "done" || s.status === "kept").length;
     let line = "";
     const q = job.queue || {};
     if (job.status === "running" && (job.waiting || q.queued)) line = q.position ? `Queued — #${q.position} for the ${(job.waiting || q).lane === "upload" ? "YouTube upload" : "export"} queue` : "Queued";
     else if (job.status === "done") line = "✓ Done";
+    else if (job.status === "paused") line = `⏸ Paused${cur ? ` at step ${idx}/${steps.length}: ${cur.label}` : ""} — Resume continues from here (any time, also after a restart)`;
+    else if (job.status === "running" && job.pause_req) line = `Pausing${cur ? ` · ${cur.label}` : ""} — finishing the current beat / chunk…`;
     else if (job.status === "failed") line = failed ? `✗ Stopped at step ${idx}/${steps.length}: ${failed.label}` : "✗ Failed — see the log";
     else if (cur) {
       line = `Step ${idx}/${steps.length} · ${cur.label}`;
@@ -75,7 +78,7 @@
 
   function stepIcon(s) {
     return { done: '<b class="jp-ok">✓</b>', kept: '<b class="jp-ok" title="kept from the earlier run">✓</b>', running: '<i class="jp-spin" aria-label="running"></i>',
-      failed: '<b class="jp-bad">✗</b>', blocked: '<b class="jp-dim">•</b>' }[s.status] || '<b class="jp-dim">•</b>';
+      failed: '<b class="jp-bad">✗</b>', paused: '<b class="jp-dim" title="paused">⏸</b>', blocked: '<b class="jp-dim">•</b>' }[s.status] || '<b class="jp-dim">•</b>';
   }
 
   /** The log, or — for a failed job with an empty log — its failed steps' error + fix (never an empty failed log). */
@@ -100,7 +103,12 @@
     const btns = m.status === "failed" ? `<div class="jp-actions">
         <button type="button" class="btn primary jp-resume" data-mode="resume">Resume from failed step</button>
         ${m.failed && !m.failed.outer ? '<button type="button" class="btn jp-retry" data-mode="step">Retry this step only</button>' : ""}
-        <button type="button" class="btn jp-restart" data-mode="restart">Start over</button></div>` : "";
+        <button type="button" class="btn jp-restart" data-mode="restart">Start over</button></div>`
+      : m.status === "paused" ? `<div class="jp-actions">
+        <button type="button" class="btn primary jp-resume" data-mode="resume" title="Continue from where it paused">Resume</button>
+        <button type="button" class="btn jp-restart" data-mode="restart">Start over</button></div>`
+      : m.status === "running" && !job.pause_req && (job.spec || job.queue || job.chain) ? `<div class="jp-actions">
+        <button type="button" class="btn jp-pause" data-mode="pause" title="Stop at the next safe point (a finished beat or upload chunk), release the CPU / GPU; Resume continues from there any time later">Pause</button></div>` : "";
     el.innerHTML = `<div class="jp-card ${esc(m.status)}" role="group" aria-label="${esc(m.title)}">
       <div class="jp-head"><b class="jp-title">${esc(m.title)}</b> <span class="jp-big">${Math.floor(m.overall)}%</span></div>
       <div class="jp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(m.overall)}"><i style="width:${m.overall.toFixed(1)}%"></i></div>
@@ -119,6 +127,11 @@
   }
 
   async function act(job, mode, failed) {
+    if (mode === "pause") {
+      try { await fetch("/live/queue", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "pause", id: job.id }) }); } catch (_) {}
+      track(job.id);
+      return { ok: true, job: job.id };
+    }
     const body = { mode };
     if (mode === "step" && failed) { body.step = failed.name; body.chain = failed.chain || 1; }
     const url = "/live/run/" + encodeURIComponent(job.id) + "/resume";
@@ -172,6 +185,7 @@
     const want = seenRunning !== false && (document.hidden !== false || !!(window.KhFloat && window.KhFloat.wantsNotice(job)));
     if (!want) return;
     const ex = job.export || {};
+    if (job.status === "paused") return;  // you pressed Pause: nothing to tell
     const title = (ok ? "✓ " : "✗ ") + (ex.outName ? (ex.publish ? "Export + upload " : "Export ") + ex.outName : (job.title || "Job"));
     const body = ok ? (ex.publish ? "Exported, uploaded and scheduled" : "Finished")
       : job.stopped ? "Stopped — press Resume in the Studio to continue" : "Stopped — open the Studio to resume";

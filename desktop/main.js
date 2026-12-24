@@ -15,7 +15,7 @@ const updater = require("./lib/update");
 const { QuitGuard } = require("./lib/quitguard");
 const { PowerMode } = require("./lib/powermode");
 const { Inhibitor, windowsShutdownBlock } = require("./lib/inhibit");
-const { JobsWatch, askClose, stopAll, keepAlive } = require("./lib/jobswindow");
+const { JobsWatch, askClose, stopAll, pauseAll, resumeAll, keepAlive, active: activeJobs, paused: pausedJobs } = require("./lib/jobswindow");
 
 gpu.applyChromiumSwitches(app);
 app.setName("Khordegir Studio");
@@ -124,10 +124,27 @@ function trayMenu() {
     { label: "Show Khordegir Studio", click: showMain },
     { label: "Exports & Uploads…", click: () => openJobsWindow() },
     { type: "separator" },
+    ...pauseMenu(),
     afterJobsMenu(),
     { type: "separator" },
     { label: "Quit", click: () => app.quit() },
   ]);
+}
+// Pause all / Resume all: every export / upload stops at its next safe point and stays paused (also over a restart)
+function pauseMenu() {
+  const jobs = (jobsWatch && jobsWatch.jobs) || [];
+  const base = servers && servers.studio && servers.studio.alive() ? servers.studioUrl : "";
+  const nA = activeJobs(jobs).length, nP = pausedJobs(jobs).length;
+  const run = (fn, what) => async () => {
+    try { await fn(base); log(`tray: ${what}`); } catch (e) { log(`tray: ${what} failed: ${e.message}`); }
+    try { await jobsWatch.poll(); } catch (_) {}
+    if (tray) tray.setContextMenu(trayMenu());
+  };
+  const items = [];
+  if (nA) items.push({ label: `Pause all (${nA})`, enabled: !!base, click: run(pauseAll, "pause all") });
+  if (nP) items.push({ label: `Resume all (${nP} paused)`, enabled: !!base, click: run(resumeAll, "resume all") });
+  if (items.length) items.push({ type: "separator" });
+  return items;
 }
 // the tray icon: there while a job runs or a window is hidden; it carries the jobs' progress in its tooltip
 function ensureTray() {
@@ -157,6 +174,7 @@ function showMain() {
 
 // ---------------------------------------------------------------- Exports & Uploads (lib/jobswindow.js)
 const inhibitor = new Inhibitor({ blocker: powerSaveBlocker, log, winBlock: process.platform === "win32" ? windowsShutdownBlock(() => jobsWin || mainWin) : null });
+let lastPauseSig = "";
 const jobsWatch = new JobsWatch({
   getBase: () => (servers && servers.studio && servers.studio.alive() ? servers.studioUrl : ""),
   inhibitor, log,
@@ -169,6 +187,8 @@ const jobsWatch = new JobsWatch({
     if (tray) { try { tray.setToolTip("Khordegir Studio — " + (jobText || "idle")); } catch (_) {} }
     const aj = v.afterJobs && v.afterJobs.action;
     if (aj !== lastAfter) { lastAfter = aj; if (tray) tray.setContextMenu(trayMenu()); buildMenu(); }
+    const ps = `${a.length}/${pausedJobs(v.jobs).length}`;  // Pause all / Resume all follow the jobs
+    if (ps !== lastPauseSig) { lastPauseSig = ps; if (tray) tray.setContextMenu(trayMenu()); }
     if (jobsWin && !jobsWin.isDestroyed()) updater.showProgress(jobsWin, r && r.state === "running" ? Math.max(0.01, (r.pct || 0) / 100) : a.length ? 2 : -1);
   },
   onNotify: (cd) => {  // "When all jobs finish": the 60-second countdown, also as a notification

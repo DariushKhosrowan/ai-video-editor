@@ -141,7 +141,7 @@ def test_window_view_rows_counts_and_log_tail_only_for_expanded():
     fx.fill(jobs)
     v = jobs.window_view({"studio-a1"})
     by = {r["id"]: r for r in v["jobs"]}
-    assert v["counts"] == {"running": 2, "queued": 1, "done": 1, "failed": 1} and v["active"] == 3
+    assert v["counts"] == {"running": 2, "queued": 1, "paused": 0, "done": 1, "failed": 1} and v["active"] == 3
     assert by["studio-a1"]["kind"] == "export" and by["studio-b2"]["kind"] == "upload"
     assert by["studio-a1"]["background"] and by["studio-a1"]["blocksQuit"] is False
     assert by["studio-b2"]["bytes"] == {"sent": 1299227607, "size": 2061584302}

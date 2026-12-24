@@ -39,7 +39,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from . import bg_worker as bg
-from .bg_worker import ACTIVE, ENDED, FileLock, PKG  # noqa: F401 — the public names of this module
+from .bg_worker import ACTIVE, ENDED, PAUSED, FileLock, PKG  # noqa: F401 — the public names of this module
 
 MAX_ATTEMPTS = 6
 BACKOFF = (30, 120, 300, 900, 1800)  # seconds before retry 1, 2, 3 … (the last repeats)
@@ -125,6 +125,11 @@ list_jobs = Q.list_jobs
 position = Q.position
 public = Q.public
 cancel = Q.cancel
+pause = Q.pause
+resume = Q.resume
+pause_all = Q.pause_all
+resume_all = Q.resume_all
+pause_flag = Q.pause_flag
 retry = Q.retry
 ack = Q.ack
 dismiss = Q.dismiss

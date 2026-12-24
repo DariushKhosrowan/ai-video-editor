@@ -274,17 +274,18 @@ def test_job_windows_js_models_rows(tmp_path):
       { id: "a", status: "running", queued: false, step: "Finish · Encode", pct: 41.7, eta: 75, project: "proj-a", out: "a.mp4" },
       { id: "b", status: "running", queued: true, lane: "upload", position: 2, project: "proj-b", projectTitle: "Project B", out: "b.mp4" },
       { id: "c", status: "failed", stopped: true, out: "c.mp4" }, { id: "d", status: "done", pct: 100, out: "d.mp4" },
-      { id: "e", status: "failed", cancelled: true, out: "e.mp4" } ].map(J.rowModel);
+      { id: "e", status: "failed", cancelled: true, out: "e.mp4" }, { id: "f", status: "paused", pct: 37, out: "f.mp4" } ].map(J.rowModel);
     console.log(JSON.stringify({ rows, ql: J.queueLine({ queued: true, lane: "export", position: 1 }), none: J.queueLine({ queued: false }) }));
     """
     r = subprocess.run(["node", "-e", script, str(cjs)], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
     o = json.loads(r.stdout)
-    a, b, c, d, e = o["rows"]
+    a, b, c, d, e, f = o["rows"]
     assert a["state"] == "running" and a["pct"] == 41 and a["eta"] == "1:15" and a["actions"] == ["pause", "cancel", "open"]
     assert b["state"] == "queued" and b["where"] == "#2 YouTube upload" and b["project"] == "Project B"
     assert b["step"] == "Queued — #2 for the YouTube upload queue" and b["actions"] == ["up", "down", "now", "cancel", "open"]
-    assert c["state"] == "paused" and "resume" in c["actions"] and d["state"] == "done" and d["pct"] == 100
+    assert c["state"] == "stopped" and "resume" in c["actions"] and d["state"] == "done" and d["pct"] == 100
+    assert f["state"] == "paused" and f["actions"][:2] == ["resume", "cancel"] and f["pct"] == 37
     assert e["state"] == "cancelled" and "resume" in e["actions"]
     assert o["ql"] == "Queued — #1 for the export queue" and o["none"] == ""
 

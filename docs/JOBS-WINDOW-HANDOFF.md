@@ -1,4 +1,4 @@
-# Jobs window / background exporter — handoff (2026-12-23)
+# Jobs window / background exporter — handoff (2026-12-23, updated 2026-12-24)
 
 Branch `feature/upload-daemon` (PR #50). Stopped here because the daily agent credit reached ~90–95 %.
 
@@ -23,3 +23,16 @@ Branch `feature/upload-daemon` (PR #50). Stopped here because the daily agent cr
 4. Fetch master; if `feature/system-theme` landed, merge it in, add `<link rel="stylesheet" href="/live_ui/theme.css">`
    + theme.js to `jobs.html` (jobs.css already reads the `--k-*` tokens), re-run tests.
 5. Update PR #50 title/description, then merge it (the user gave the go-ahead) and verify master contains it.
+
+## 2026-12-24 — merged latest master, Pause / Resume added
+* `master` merged in (only new video content; no conflicts).
+* **Pause / Resume** (`khordegir/pausectl.py`, `bg_worker.BgQueue.pause/resume/pause_all/resume_all`, `live.Jobs.pause /
+  resume_paused / pause_all / resume_all`, `/live/queue` actions `pause` (now a real pause) · `stop` · `pause-all` ·
+  `resume-all`, `/live/bg` `pause|resume`): safe points between steps, after each crisp-render beat, after each upload
+  chunk; grace `KHORDEGIR_PAUSE_GRACE`; exit code 75; state `paused` (not active, not ended). UI: Jobs window (Pause,
+  Resume, Pause all, Resume all, Paused tab, P / U), tray (Pause all / Resume all), job panel + job windows + Jobs & queue.
+  The close warning's last button is now *Pause job(s) and quit*. Docs in `docs/resumable-jobs.md`.
+* Tests: `tests/test_pause_resume.py` (8). Fixed a race in `test_export_worker::test_the_worker_queues_the_next_chain_step_itself`
+  (a worker could run the queued step meanwhile; it also failed on the pre-merge branch).
+* Not verified here (no display / no Windows / macOS / no real YouTube): the real Electron app, tray menu, Windows and
+  macOS shutdown behaviour, a real YouTube upload.

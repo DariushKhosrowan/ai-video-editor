@@ -32,7 +32,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from . import bg_worker as bg
-from .bg_worker import ACTIVE, ENDED, PKG  # noqa: F401
+from .bg_worker import ACTIVE, ENDED, PAUSED, PKG  # noqa: F401
 
 MAX_CRASHES = 4
 # the commands that take --resume / --restart / --only (live.RESUMABLE; a test keeps the two equal)
@@ -133,6 +133,11 @@ list_jobs = Q.list_jobs
 position = Q.position
 public = Q.public
 cancel = Q.cancel
+pause = Q.pause
+resume = Q.resume
+pause_all = Q.pause_all
+resume_all = Q.resume_all
+pause_flag = Q.pause_flag
 retry = Q.retry
 ack = Q.ack
 dismiss = Q.dismiss

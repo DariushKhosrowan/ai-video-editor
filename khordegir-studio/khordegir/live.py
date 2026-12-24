@@ -585,7 +585,7 @@ class Jobs:
 
         def run_cmd(i: int, st: Dict[str, Any], args: List[str]) -> int:
             env = dict(os.environ, KHORDEGIR_PROGRESS="1", PYTHONUNBUFFERED="1")
-            if job.get("stopping"):  # Stop was pressed between two commands
+            if job.get("stopping"):  # Stop / Pause was pressed between two commands
                 return STOPPED_CODE
             if self.detach_uploads and lane_of(args) == "upload":
                 return self._run_in_worker(job, jid, i, args, add_out, fresh=mode == "restart")
@@ -677,6 +677,11 @@ class Jobs:
                 job["chain"][i - 1]["status"] = "done" if code == 0 else "failed"
                 if code == DETACHED_CODE:
                     raise StepFailedHint(f"{st['label']}: continues in the background uploader", DETACHED_HINT)
+                if code == PAUSED_CHAIN_CODE or (code == STOPPED_CODE and job.get("pause_req")):
+                    job["chain"][i - 1]["status"] = "paused"
+                    job["paused"] = True
+                    add_out(f"\n⏸ paused at: {st['label']} — press Resume to continue from here (nothing finished is redone)\n")
+                    raise StepFailedHint(f"{st['label']}: paused by you", PAUSED_HINT)
                 if code == STOPPED_CODE:
                     add_out(f"\n■ stopped by you at: {st['label']} — press Resume to continue from this step (nothing finished is redone)\n")
                     raise StepFailedHint(f"{st['label']}: stopped by you", STOPPED_HINT)
@@ -728,7 +733,11 @@ class Jobs:
             job.pop("detaching", None)
             job.pop("detached", None)
             self._procs.pop(jid, None)
-            job["status"] = "failed" if failed else "done"
+            paused = failed and bool(job.get("paused") or job.get("pause_req"))
+            job.pop("pause_req", None)
+            job["status"] = "paused" if paused else "failed" if failed else "done"
+            if paused:
+                job["stopped"] = False
             job["finished"] = time.time()
 
         first = lane_of(steps[0]["args"]) if steps and not only else ""
@@ -759,6 +768,101 @@ class Jobs:
         while job.get("status") == "running" and time.time() < end:
             time.sleep(0.05)
         return True
+
+    # ---- Pause / Resume (Jobs window, tray, Studio job panel): stops at a safe point, continues any time later
+    def pause(self, jid: str, wait: float = 0.0) -> bool:
+        """Pause a running chain job. Its step in a background worker stops at the next safe point (a finished step,
+        a rendered beat, an uploaded chunk — pausectl.py) and its job stays ``paused`` in the worker's queue on disk,
+        so it survives closing the Studio, an app restart, an update and a reboot. A step that runs inside the Studio
+        (no background worker) is stopped cleanly; Resume redoes only that step. A job still waiting for its queue
+        turn is paused before it starts."""
+        job = self.jobs.get(jid)
+        if not job or job.get("status") != "running":
+            return False
+        if not (job.get("spec") or {}).get("steps"):
+            raise ValueError("this job cannot be paused (it is not an export / finish / upload job)")
+        job["pause_req"] = True
+        det = job.get("detached") or {}
+        wid = (job.get("worker") or {}).get("id") or det.get("worker")
+        if wid:
+            from . import upload_worker as uw
+            from . import export_worker as ew
+            (ew.Q if det.get("kind") == "export" else uw.Q).pause(wid)
+        job["stopping"] = True
+        if not wid:
+            p = self._procs.get(jid)
+            if p is not None:
+                _terminate(p)
+        end = time.time() + max(0.0, wait)
+        while job.get("status") == "running" and time.time() < end:
+            time.sleep(0.05)
+        return True
+
+    def _worker_jobs_of(self, jid: str) -> List[Any]:
+        from . import upload_worker as uw
+        from . import export_worker as ew
+        out = []
+        for q in (ew.Q, uw.Q):
+            for wj in q.list_jobs():
+                if (wj.get("meta") or {}).get("chain") == jid or wj["id"] == jid:
+                    out.append((q, wj))
+        return out
+
+    def resume_paused(self, jid: str) -> str:
+        """Resume a paused job: its background job(s) are queued again and the chain continues from its checkpoint."""
+        for q, wj in self._worker_jobs_of(jid):
+            if wj.get("state") == "paused":
+                q.resume(wj["id"])
+                q.ensure_worker()
+        job = self.jobs.get(jid)
+        if job and job.get("status") == "running":
+            return jid
+        spec = (job or {}).get("spec") or {}
+        if not spec.get("steps"):
+            wjs = self._worker_jobs_of(jid)
+            spec = next((((wj.get("meta") or {}).get("spec") or {}) for _q, wj in wjs if (wj.get("meta") or {}).get("spec")), {})
+        if not spec.get("steps"):
+            return jid  # a worker job no chain follows: the worker alone continues it
+        return self.start_chain(spec["steps"], Path(spec.get("cwd") or PKG_DIR.parent), spec.get("extra"), mode="resume",
+                                title=spec.get("title", ""), keep_done=True)
+
+    def pause_all(self) -> List[str]:
+        """Pause every running / queued export and upload (chains and the background workers' own jobs)."""
+        from . import upload_worker as uw
+        from . import export_worker as ew
+        ids = []
+        for j in list(self.jobs.values()):
+            if j.get("status") == "running" and (j.get("spec") or {}).get("steps") and self.pause(j["id"]):
+                ids.append(j["id"])
+        for q in (ew.Q, uw.Q):
+            ids += q.pause_all()
+        return ids
+
+    def resume_all(self) -> List[str]:
+        """Resume every paused job."""
+        from . import upload_worker as uw
+        from . import export_worker as ew
+        ids = []
+        chains = set()
+        for q in (ew.Q, uw.Q):
+            for wj in q.list_jobs():
+                if wj.get("state") == "paused":
+                    cid = (wj.get("meta") or {}).get("chain")
+                    if cid and (wj.get("meta") or {}).get("spec"):
+                        chains.add(cid)
+                    else:
+                        q.resume(wj["id"])
+                        q.ensure_worker()
+                        ids.append(wj["id"])
+        for j in list(self.jobs.values()):
+            if j.get("status") == "paused":
+                chains.add(j["id"])
+        for cid in chains:
+            try:
+                ids.append(self.resume_paused(cid))
+            except Exception as e:  # noqa: BLE001 — one job that cannot resume never blocks the others
+                say_terminal(f"could not resume {cid}: {e}")
+        return ids
 
     def stop_all(self, wait: float = 6.0) -> List[str]:
         """Stop every running chain job (the Studio is quitting): each stays resumable."""
@@ -819,6 +923,12 @@ class Jobs:
                 if wj.get("progress"):
                     job["progress"] = wj["progress"]
                 st = wj.get("state")
+                if st == "paused":
+                    text, off = w.read_log(wid, off)
+                    if text:
+                        add_out(text)
+                    job["paused"] = True
+                    return PAUSED_CHAIN_CODE
                 if st in uw.ENDED:
                     text, off = w.read_log(wid, off)
                     if text:
@@ -830,7 +940,10 @@ class Jobs:
                         return STOPPED_CODE
                     add_out(f"\n✗ {wj.get('error') or 'the ' + w.noun + ' failed'}\n")
                     return 1
-                if job.get("stopping"):
+                if job.get("stopping") and job.get("pause_req"):  # Pause: the worker stops it at a safe point
+                    if not wj.get("pausing") and st in uw.ACTIVE and not w.pause_flag(wid).exists():
+                        w.pause(wid)
+                elif job.get("stopping"):
                     if job.get("detaching"):
                         add_out(f"\n↗ the Studio is closing — the {w.noun} goes on in the {where}\n")
                         return DETACHED_CODE
@@ -908,11 +1021,22 @@ class Jobs:
             else:
                 uw.retry(wid)
                 uw.ensure_worker()
+        elif a == "pause":
+            if cid and (self.jobs.get(cid) or {}).get("status") == "running":
+                self.pause(cid)
+            else:
+                uw.pause(wid)
+        elif a == "resume":
+            if cid:
+                self.resume_paused(cid)
+            else:
+                uw.resume(wid)
+                uw.ensure_worker()
         elif a == "dismiss":
             if not uw.dismiss(wid):
                 raise ValueError("a queued or running upload cannot be dismissed — cancel it first")
         else:
-            raise ValueError(f"unknown upload action {a!r} (cancel | retry | dismiss)")
+            raise ValueError(f"unknown upload action {a!r} (pause | resume | cancel | retry | dismiss)")
         return {"ok": True, **self.uploads()}
 
     reattach_workers = reattach_uploads
@@ -1013,6 +1137,8 @@ class Jobs:
             q = ew.Q if det.get("kind") == "export" else uw.Q
             wj = (q.get(wk["id"]) if wk.get("id") else None) or {}
             st = "queued" if b.get("queued") else j.get("status", "running")
+            if st == "running" and wj.get("state") == "paused":
+                st = "paused"
             if st == "failed" and (j.get("stopped") or b.get("stopped")):
                 st = "cancelled" if j.get("cancelled") else "stopped"
             pr = j.get("progress") or {}
@@ -1030,7 +1156,11 @@ class Jobs:
                        url=((wj.get("result") or {}).get("url") or "") if wj else "",
                        history=[{k: h.get(k) for k in ("run", "started", "ended", "code", "outcome", "reason")} for h in (wj.get("history") or [])],
                        attempts=wj.get("attempts") or 0, error=wk.get("error") or "",
-                       results=list(j.get("results") or []), elapsed=round(((j.get("finished") or time.time()) - (j.get("started") or time.time())), 1))
+                       results=list(j.get("results") or []), elapsed=round(((j.get("finished") or time.time()) - (j.get("started") or time.time())), 1),
+                       pausing=bool(st == "running" and (j.get("pause_req") or wj.get("pausing"))),
+                       paused=wj.get("paused") if st == "paused" else None)
+            if st == "paused" and row.get("pct") is None and isinstance(pr.get("overall"), (int, float)):
+                row["pct"] = pr["overall"]
             if b["id"] in detail:
                 row["log"] = "\n".join((j.get("output") or "").rstrip().splitlines()[-log_lines:])
             rows.append(row)
@@ -1053,11 +1183,12 @@ class Jobs:
                        "speed": {"rate": pr.get("rate"), "unit": pr.get("rate_unit") or ""} if pr.get("rate") else None,
                        "bytes": {"sent": sess.get("offset"), "size": sess.get("size")} if sess.get("size") else None,
                        "history": wj.get("history") or [], "attempts": wj.get("attempts") or 0, "error": wj.get("error") or "",
-                       "url": (wj.get("result") or {}).get("url") or "", "outPath": "", "folder": ""}
+                       "url": (wj.get("result") or {}).get("url") or "", "outPath": "", "folder": "",
+                       "pausing": bool(wj.get("state") == "running" and wj.get("pausing")), "paused": wj.get("paused")}
                 if wj["id"] in detail:
                     row["log"] = "\n".join(q.read_log(wj["id"])[0].rstrip().splitlines()[-log_lines:])
                 rows.append(row)
-        counts = {k: 0 for k in ("running", "queued", "done", "failed")}
+        counts = {k: 0 for k in ("running", "queued", "paused", "done", "failed")}
         for r in rows:
             k = r["state"] if r["state"] in counts else "failed" if r["state"] in ("stopped", "cancelled") else "done"
             counts[k] += 1
@@ -1075,14 +1206,16 @@ class Jobs:
             raise KeyError(wid)
         if a == "cancel":
             q.cancel(wid)
-        elif a == "retry":
-            q.retry(wid)
+        elif a == "pause":
+            q.pause(wid)
+        elif a in ("retry", "resume"):
+            (q.resume if a == "resume" else q.retry)(wid)
             q.ensure_worker()
         elif a == "dismiss":
             if not q.dismiss(wid):
                 raise ValueError("a queued or running job cannot be dismissed — cancel it first")
         else:
-            raise ValueError(f"unknown action {a!r} (cancel | retry | dismiss)")
+            raise ValueError(f"unknown action {a!r} (pause | resume | cancel | retry | dismiss)")
         return {"ok": True}
 
     def queue_action(self, body: Dict[str, Any]) -> Dict[str, Any]:
@@ -1102,15 +1235,35 @@ class Jobs:
             if jid not in self.jobs:
                 raise KeyError(jid)
             self.lanes.start_now(jid)
-        elif a in ("pause", "cancel"):
+        elif a == "pause":
+            j = self.jobs.get(jid)
+            if not j:
+                raise KeyError(jid)
+            self.pause(jid, float(body.get("wait") or 0))
+        elif a in ("stop", "cancel"):
             j = self.jobs.get(jid)
             if not j:
                 raise KeyError(jid)
             if a == "cancel":
                 j["cancelled"] = True
+                if j.get("status") == "paused":  # a paused job: its background job ends too
+                    for q, wj in self._worker_jobs_of(jid):
+                        if wj.get("state") == "paused":
+                            q.cancel(wj["id"])
+                    j.update(status="failed", cancelled=True, stopped=True)
+                    return {"ok": True, **self.queue()}
             self.stop(jid, float(body.get("wait") or 0))
+        elif a == "pause-all":
+            return {"ok": True, "paused": self.pause_all(), **self.queue()}
+        elif a == "resume-all":
+            return {"ok": True, "resumed": self.resume_all(), **self.queue()}
         elif a == "resume":
-            new = self.resume(jid, "restart" if body.get("mode") == "restart" else "resume")
+            j = self.jobs.get(jid)
+            if body.get("mode") != "restart" and ((j or {}).get("status") == "paused"
+                                                    or any(wj.get("state") == "paused" for _q, wj in self._worker_jobs_of(jid))):
+                new = self.resume_paused(jid)
+            else:
+                new = self.resume(jid, "restart" if body.get("mode") == "restart" else "resume")
             return {"ok": True, "job": new, **self.queue()}
         elif a == "dismiss":
             j = self.jobs.get(jid)
@@ -1135,6 +1288,13 @@ class Jobs:
         from . import steps as stp
         job = self.jobs.get(jid)
         spec = (job or {}).get("spec")
+        if mode == "resume" and not only and ((job or {}).get("status") == "paused"
+                                               or any(wj.get("state") == "paused" for _q, wj in self._worker_jobs_of(jid))):
+            return self.resume_paused(jid)
+        if mode != "resume" or only:  # Start over / Retry one step: a paused background job is ended first (re-queued fresh)
+            for q, wj in self._worker_jobs_of(jid):
+                if wj.get("state") == "paused":
+                    q.cancel(wj["id"])
         if (spec or {}).get("inproc") or (not spec and jid == "setup"):
             starter = self.inproc.get(jid)
             if not starter:
@@ -1173,6 +1333,9 @@ class Jobs:
 
 
 STOPPED_CODE = -15  # the code a stopped step reports (like SIGTERM)
+PAUSED_CHAIN_CODE = -1002  # the step's background job was paused by you: the chain waits (status "paused") for Resume
+PAUSED_HINT = ("you paused it — press Resume (any time later, also after closing the Studio or a reboot) to continue "
+               "from where it stopped; nothing finished is done again")
 ENDED_W = ("done", "failed", "cancelled")  # a background worker job that ended
 DETACHED_CODE = -1001  # the Studio closed while the background uploader runs the step: it goes on there
 DETACHED_HINT = ("the upload continues in the background uploader — reopening the Studio shows it again; "

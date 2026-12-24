@@ -110,6 +110,7 @@ button.danger-ghost:hover { background: var(--jw-tint-fail); }
 .sum b { color: var(--jw-strong); font-variant-numeric: tabular-nums; margin-right: 2px; }
 .sum.running b { color: var(--jw-run); } .sum.queued b { color: var(--jw-queue); }
 .sum.done b { color: var(--jw-ok); } .sum.failed b { color: var(--jw-fail); }
+.sum.paused b { color: var(--jw-warn); }
 .sum.eta { color: var(--jw-strong); background: var(--jw-tint-acc); }
 
 /* ---- toolbar */
@@ -165,6 +166,9 @@ button.danger-ghost:hover { background: var(--jw-tint-fail); }
 .job[data-state="queued"] { --c: var(--jw-queue); --tint: var(--jw-tint-queue); }
 .job[data-state="done"] { --c: var(--jw-ok); --tint: var(--jw-tint-ok); }
 .job[data-state="failed"] { --c: var(--jw-fail); --tint: var(--jw-tint-fail); }
+.job[data-state="paused"] { --c: var(--jw-warn); --tint: var(--jw-tint-warn); }
+.job[data-state="paused"] .bar i { opacity: .55; }
+.job[data-pausing="1"] .chip::after { content: " …"; }
 .job[data-state="stopped"], .job[data-state="cancelled"] { --c: var(--jw-warn); --tint: var(--jw-tint-warn); }
 .job[hidden] { display: none; }
 
@@ -268,3 +272,4 @@ body[data-density="detailed"] .job-line2 { display: flex; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+.sum[hidden] { display: none; }

@@ -205,6 +205,10 @@ def render_reel(project_dir, *, start: int = 1, end: Optional[int] = None, out: 
                     tmpj = sj.with_name(".part-" + sj.name)
                     tmpj.write_text(json.dumps({"beat": b, "cine": info.get("cine"), "cues": cues}, ensure_ascii=False), encoding="utf-8")
                     os.replace(tmpj, sj)  # the marker that this beat is finished
+                    # a safe point: Pause of a background export stops here — this beat is checkpointed, the next run
+                    # replays the finished beats without frames and continues at the next one (bit-identical result)
+                    from .pausectl import check as _pause_check
+                    _pause_check(f"after beat {b['index']}")
                 b["cine"] = info.get("cine")
             if ff is not None:
                 ff.stdin.close(); ff.wait()

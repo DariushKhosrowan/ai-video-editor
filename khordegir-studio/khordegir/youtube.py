@@ -1443,6 +1443,9 @@ def upload_video(meta: Dict[str, Any], token: Optional[str] = None, progress: Op
     if sf.is_file():
         try:
             s = json.loads(sf.read_text(encoding="utf-8"))
+            if s.get("size") == size and time.time() - float(s.get("created", 0)) >= SESSION_MAX_AGE:
+                log("the earlier upload session is older than YouTube keeps one (about a week) — starting this upload "
+                    "again from the first byte")
             if s.get("size") == size and time.time() - float(s.get("created", 0)) < SESSION_MAX_AGE:
                 st, hd, b = _put(s["location"], {"Content-Range": f"bytes */{size}", "Content-Length": "0"}, b"")
                 if st in (200, 201):
@@ -1451,6 +1454,8 @@ def upload_video(meta: Dict[str, Any], token: Optional[str] = None, progress: Op
                     if progress:
                         progress(1.0)
                     return json.loads(b)
+                if st in (404, 410):
+                    log("the earlier upload session is gone on YouTube's side — starting this upload again from the first byte")
                 if st == 308:
                     loc, sent = s["location"], _range_end(hd)
                     log(f"resuming the interrupted upload at {sent / 1048576:.1f} of {size / 1048576:.1f} MB "
@@ -1476,8 +1481,17 @@ def upload_video(meta: Dict[str, Any], token: Optional[str] = None, progress: Op
         m.set("uploading", f"resumed at {sent / 1048576:.1f} MB")
     m.at(sent, force=True)
     tries, stalled_since = 0, None
+    from . import pausectl
     with path.open("rb") as fh:
         while True:
+            if pausectl.requested():
+                # Pause: stop between two chunks. The session file (URI) stays, YouTube keeps the bytes it confirmed;
+                # the next run asks it for the offset and continues with the next byte (a session older than
+                # SESSION_MAX_AGE, or one YouTube forgot, is started again cleanly from the first byte)
+                m.set("paused", f"paused at {sent / 1048576:.1f} of {size / 1048576:.1f} MB")
+                log(f"⏸ upload paused at {sent / 1048576:.1f} of {size / 1048576:.1f} MB ({100.0 * sent / max(1, size):.2f}%) — "
+                    "Resume continues from this byte")
+                raise pausectl.Paused(f"upload at {100.0 * sent / max(1, size):.1f}%")
             fh.seek(sent)
             chunk = fh.read(CHUNK)
             end = sent + len(chunk) - 1
@@ -1517,7 +1531,11 @@ def upload_video(meta: Dict[str, Any], token: Optional[str] = None, progress: Op
                 m.pos = sent          # only what YouTube confirmed counts while we wait
                 m.set("retrying", f"{why} — retry {tries} in {wait} s, kept {sent / 1048576:.1f} MB")
                 log(f"⚠ {why} at {100.0 * sent / size:.2f}% — waiting {wait} s, then resuming (attempt {tries})")
-                time.sleep(wait)
+                end_wait = time.time() + wait
+                while time.time() < end_wait and not pausectl.requested():
+                    time.sleep(min(0.5, max(0.0, end_wait - time.time())))
+                if pausectl.requested():
+                    continue  # the top of the loop pauses
                 try:
                     st2, hd2, _ = _put(loc, {"Content-Range": f"bytes */{size}", "Content-Length": "0"}, b"")
                 except OSError:

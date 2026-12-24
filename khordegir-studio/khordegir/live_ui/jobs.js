@@ -17,7 +17,8 @@
     export: '<svg viewBox="0 0 16 16"><rect x="1.5" y="3" width="13" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 6v4l3.5-2z" fill="currentColor"/></svg>',
     upload: '<svg viewBox="0 0 16 16"><path d="M4.5 12.5h7.2a3 3 0 0 0 .3-6 4 4 0 0 0-7.7-1A3.3 3.3 0 0 0 4.5 12.5z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 11V7.2M6.3 8.7L8 7l1.7 1.7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
   };
-  const STATE = { running: "running", queued: "queued", done: "done", failed: "failed", stopped: "stopped", cancelled: "cancelled" };
+  const STATE = { running: "running", queued: "queued", paused: "paused", done: "done", failed: "failed", stopped: "stopped", cancelled: "cancelled" };
+  const FILTERS = ["all", "running", "queued", "paused", "done", "failed"];
   const group = (s) => (s === "stopped" || s === "cancelled" ? "failed" : s);
 
   // ---------------------------------------------------------------- formatting
@@ -72,11 +73,15 @@
     last = d;
     const jobs = d.jobs || [];
     const c = d.counts || {};
-    for (const k of ["running", "queued", "done", "failed"]) setText($(`#summary [data-k="${k}"] b`), String(c[k] || 0));
+    for (const k of ["running", "queued", "paused", "done", "failed"]) setText($(`#summary [data-k="${k}"] b`), String(c[k] || 0));
+    $('#summary [data-k="paused"]').hidden = !(c.paused > 0);
+    $("#pauseAll").hidden = !d.active;
+    $("#resumeAll").hidden = !(c.paused > 0);
     setText($("#totalEta"), d.eta ? `≈ ${fmtDur(d.eta)} left` : (d.active ? "working…" : "idle"));
-    const counts = { all: jobs.length, running: c.running || 0, queued: c.queued || 0, done: c.done || 0, failed: c.failed || 0 };
+    const counts = { all: jobs.length, running: c.running || 0, queued: c.queued || 0, paused: c.paused || 0, done: c.done || 0, failed: c.failed || 0 };
     for (const b of $$("#tabs button")) setText($("i", b), String(counts[b.dataset.f] || 0));
     setText($("#sub"), d.active ? `${d.active} job${d.active > 1 ? "s" : ""} in progress — safe to close the Studio window; exports and uploads run in the background workers`
+      : c.paused ? `${c.paused} paused — press Resume any time (also after a restart): it continues from where it stopped`
       : jobs.length ? "Nothing running. Finished jobs stay here until you dismiss them." : "Nothing running.");
     document.title = d.active ? `${headline(jobs)} — Exports & Uploads` : "Exports & Uploads — Khordegir Studio";
     const seen = new Set();
@@ -110,6 +115,8 @@
     });
     $(".q-stop", el).addEventListener("click", () => act(rows.get(j.id).data, "stop"));
     $(".q-retry", el).addEventListener("click", () => act(rows.get(j.id).data, "retry"));
+    $(".q-pause", el).addEventListener("click", () => act(rows.get(j.id).data, "pause"));
+    $(".q-resume", el).addEventListener("click", () => act(rows.get(j.id).data, "resume"));
     if (expanded.has(j.id)) el.setAttribute("aria-expanded", "true");
     return el;
   }
@@ -124,7 +131,9 @@
     setText($(".title", el), j.out || j.title || j.id);
     const meta = [j.out && j.title ? j.title : "", j.projectTitle || j.project, j.started ? `started ${when(j.started)}` : ""].filter(Boolean).join(" · ");
     setText($(".meta", el), meta);
-    const step = j.state === "queued" ? (j.step || "Waiting in the queue")
+    setAttr(el, "data-pausing", j.pausing ? "1" : "0");
+    const step = j.state === "paused" ? `Paused${j.stepsTotal > 1 ? ` at ${j.stepNo}/${j.stepsTotal}` : ""}${j.step ? " · " + j.step : ""}`
+      : j.state === "queued" ? (j.step || "Waiting in the queue")
       : `${j.stepsTotal > 1 ? `${j.stepNo}/${j.stepsTotal} · ` : ""}${j.step || (j.state === "done" ? "Finished" : "")}`;
     setText($(".step", el), step);
     const pct = j.state === "done" ? 100 : Math.max(0, Math.min(100, Number(j.pct) || 0));
@@ -132,16 +141,18 @@
     const scale = `scaleX(${(pct / 100).toFixed(4)})`;
     if (bar.style.transform !== scale) bar.style.transform = scale;
     setAttr(el, "data-indet", j.state === "running" && !j.pct ? "1" : "0");
-    setText($(".pct", el), j.state === "queued" || (!pct && j.state !== "running") ? "" : `${Math.floor(pct)}%`);
+    setText($(".pct", el), j.state === "paused" ? (pct ? `${Math.floor(pct)}%` : "") : j.state === "queued" || (!pct && j.state !== "running") ? "" : `${Math.floor(pct)}%`);
     setText($(".eta", el), j.state === "running" && j.eta != null ? fmtDur(j.eta) + " left" : j.state === "done" && j.elapsed ? fmtDur(j.elapsed) : "");
     setText($(".speed", el), j.state === "running" ? fmtSpeed(j.speed) : "");
     const chip = $(".chip", el);
-    setText(chip, j.state === "queued" && j.position ? `queued #${j.position}` : state);
+    setText(chip, j.pausing ? "pausing" : j.state === "queued" && j.position ? `queued #${j.position}` : state);
     chip.classList.toggle("bg", !!j.background && (j.state === "running" || j.state === "queued"));
     chip.title = j.background ? "Runs in the background worker: closing, restarting or updating the Studio does not stop it" : "Runs inside the Studio server";
     const live = j.state === "running" || j.state === "queued";
+    $(".q-pause", el).hidden = !live || !!j.pausing;
+    $(".q-resume", el).hidden = j.state !== "paused" && !j.pausing;
     $(".q-stop", el).hidden = !live;
-    $(".q-retry", el).hidden = live || j.state === "done";
+    $(".q-retry", el).hidden = live || j.state === "done" || j.state === "paused";
     setAttr(el, "aria-label", `${j.kind === "upload" ? "Upload" : "Export"} ${j.out || j.title}: ${state}${live ? `, ${Math.floor(pct)} percent` : ""}`);
     // second line (Detailed): the steps as segments + the note of the current step
     const steps = (j.inner && j.inner.length ? j.inner : j.chain) || [];
@@ -151,7 +162,9 @@
       s.segs = segSig;
     }
     const cur = steps.find((x) => x.status === "running");
-    setText($(".note", el), j.error ? j.error : cur && cur.note ? cur.note : j.bytes && j.bytes.size ? `${fmtBytes(j.bytes.sent)} of ${fmtBytes(j.bytes.size)}` : "");
+    setText($(".note", el), j.pausing ? "Pausing — finishing the current beat / chunk, then it stops (nothing is lost)"
+      : j.state === "paused" ? `Paused${j.paused ? " since " + when(j.paused) : ""}${j.bytes && j.bytes.size ? ` · ${fmtBytes(j.bytes.sent)} of ${fmtBytes(j.bytes.size)} kept` : ""} — Resume continues from here`
+      : j.error ? j.error : cur && cur.note ? cur.note : j.bytes && j.bytes.size ? `${fmtBytes(j.bytes.sent)} of ${fmtBytes(j.bytes.size)}` : "");
     if (el.getAttribute("aria-expanded") === "true") updateMore(r, j);
   }
 
@@ -187,6 +200,7 @@
     if (j.elapsed) facts.push(["Elapsed", esc(fmtDur(j.elapsed))]);
     facts.push(["Runs in", j.background ? `the background ${j.workerKind === "export" || j.queueKind === "export" ? "exporter" : "uploader"} (${esc(j.workerId || j.id)})` : "the Studio server"]);
     if (j.url) facts.push(["YouTube", `<a href="${esc(j.url)}" target="_blank" rel="noopener">${esc(j.url)}</a>`]);
+    if (j.state === "paused" && j.paused) facts.push(["Paused", esc(new Date(j.paused * 1000).toLocaleString())]);
     if (j.error) facts.push(["Note", esc(j.error)]);
     const fHtml = facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
     if (s.facts !== fHtml) { $(".facts dl", el).innerHTML = fHtml; s.facts = fHtml; }
@@ -204,12 +218,15 @@
     // actions
     const a = [];
     const live = j.state === "running" || j.state === "queued";
+    if (live && !j.pausing) a.push(["pause", "Pause", "Stops at the next safe point (a finished beat or upload chunk); Resume continues from there any time later", "primary"]);
+    if (j.state === "paused" || j.pausing) a.push(["resume", "Resume", "Continues from where it paused", "primary"]);
     if (live) a.push(["stop", "Stop", "Stops cleanly; Resume continues from this step"], ["cancel", "Cancel", ""]);
-    if (!live && j.state !== "done") a.push(["retry", "Resume from failed step", "", "primary"], ["restart", "Start over", "Forgets the finished steps"]);
+    if (j.state === "paused") a.push(["restart", "Start over", "Forgets the finished steps"], ["cancel", "Cancel", "Ends the paused job"]);
+    if (!live && j.state !== "done" && j.state !== "paused") a.push(["retry", "Resume from failed step", "", "primary"], ["restart", "Start over", "Forgets the finished steps"]);
     if (j.outPath && (j.state === "done" || j.kind === "upload")) a.push(["open", "Open file", ""], ["folder", "Show in folder", ""]);
     if (j.url) a.push(["youtube", "Open on YouTube", ""]);
     if (!live) a.push(["dismiss", "Dismiss", "Remove from the list"]);
-    const aSig = a.map((x) => x[0]).join(",");
+    const aSig = a.map((x) => x[0]).join(",") + (j.pausing ? ":p" : "");
     if (s.act !== aSig) {
       const box = $(".actions", el);
       box.innerHTML = "";
@@ -228,9 +245,11 @@
     if (!j) return;
     try {
       if (j.worker) {  // a background job no Studio chain follows
-        const m = { stop: "cancel", cancel: "cancel", retry: "retry", restart: "retry", dismiss: "dismiss" }[what];
+        const m = { stop: "cancel", cancel: "cancel", retry: "retry", restart: "retry", dismiss: "dismiss", pause: "pause", resume: "resume" }[what];
         if (m) await api("/live/bg", { queue: j.queueKind, action: m, id: j.id });
-      } else if (what === "stop") await api("/live/queue", { action: "pause", id: j.id });
+      } else if (what === "pause") await api("/live/queue", { action: "pause", id: j.id });
+      else if (what === "resume") await api("/live/queue", { action: "resume", id: j.id });
+      else if (what === "stop") await api("/live/queue", { action: "stop", id: j.id });
       else if (what === "cancel") await api("/live/queue", { action: "cancel", id: j.id });
       else if (what === "retry") await api(`/live/run/${encodeURIComponent(j.id)}/resume`, { mode: "resume" });
       else if (what === "restart") { if (!confirm("Start over? The finished steps of this job are done again.")) return; await api(`/live/run/${encodeURIComponent(j.id)}/resume`, { mode: "restart" }); }
@@ -245,6 +264,12 @@
     poll();
   }
   function flash(msg) { setText($("#sub"), "⚠ " + msg); }
+  async function all(what) {
+    try { await api("/live/queue", { action: what === "pause" ? "pause-all" : "resume-all" }); } catch (e) { flash(e.message); }
+    poll();
+  }
+  $("#pauseAll").addEventListener("click", () => all("pause"));
+  $("#resumeAll").addEventListener("click", () => all("resume"));
 
   function toggle(id, force) {
     const r = rows.get(id); if (!r) return;
@@ -328,15 +353,17 @@
     else if (cur && (k === "Enter" || k === " ") && e.target === cur) { toggle(cur.dataset.id); e.preventDefault(); }
     else if (cur && k === "ArrowRight") toggle(cur.dataset.id, true);
     else if (cur && k === "ArrowLeft") toggle(cur.dataset.id, false);
+    else if (cur && (k === "p" || k === "P")) act(rows.get(cur.dataset.id).data, "pause");
+    else if (cur && (k === "u" || k === "U")) act(rows.get(cur.dataset.id).data, "resume");
     else if (cur && (k === "s" || k === "S")) act(rows.get(cur.dataset.id).data, "stop");
     else if (cur && (k === "r" || k === "R")) act(rows.get(cur.dataset.id).data, "retry");
     else if (k === "e" || k === "E") $("#expandAll").click();
     else if (k === "c" || k === "C") $("#collapseAll").click();
-    else if (/^[1-5]$/.test(k)) setFilter(["all", "running", "queued", "done", "failed"][Number(k) - 1]);
+    else if (/^[1-6]$/.test(k)) setFilter(FILTERS[Number(k) - 1]);
   });
 
   setDensity(st.density === "detailed" ? "detailed" : "compact");
-  setFilter(["all", "running", "queued", "done", "failed"].includes(st.filter) ? st.filter : "all");
-  window.khordegirJobsView = { render, poll, rows, toggle };  // tests
+  setFilter(FILTERS.includes(st.filter) ? st.filter : "all");
+  window.khordegirJobsView = { render, poll, rows, toggle, pauseAll: () => all("pause"), resumeAll: () => all("resume") };  // tests
   poll();
 })();
