@@ -255,6 +255,8 @@ class _PublishReporter:
         if self.cur == "upload" and self.up:
             ev.update(done=self.up.get("sent"), total=self.up.get("size"), unit="B", pct=self.up.get("pct"),
                       rate=self.up.get("rate"), rate_unit="B/s", note=self._note())
+            if self.up.get("session"):  # only under the background uploader (KHORDEGIR_UPLOAD_JOB): it keeps it private
+                ev["session"] = self.up["session"]
         print(stp.PROGRESS_PREFIX + json.dumps(ev, ensure_ascii=False, default=str), flush=True)
 
     def _note(self) -> str:

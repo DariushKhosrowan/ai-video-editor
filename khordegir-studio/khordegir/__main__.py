@@ -10,4 +10,9 @@ if __name__ == "__main__":
     from .autosetup import maybe_reexec
     maybe_reexec()
     from .cli import main
-    sys.exit(main())
+    from .pausectl import PAUSED_CODE, Paused
+    try:
+        sys.exit(main())
+    except Paused as e:  # the user paused this background job at a safe point: everything finished is on disk
+        print(f"⏸ paused{(' — ' + e.where) if e.where else ''} — press Resume to continue from here", flush=True)
+        sys.exit(PAUSED_CODE)

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Exports &amp; Uploads — Khordegir Studio</title>
+<link rel="icon" href="/live_ui/jobs-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/live_ui/jobs.css?v=20261224a">
+</head>
+<body>
+<header class="jw-head">
+  <div class="jw-title">
+    <svg class="jw-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h11l5 5v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 14l3 3 5-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <div>
+      <h1>Exports &amp; Uploads</h1>
+      <p class="jw-sub" id="sub">Connecting to the Studio…</p>
+    </div>
+  </div>
+  <div class="jw-summary" id="summary" aria-live="polite">
+    <span class="sum running" data-k="running"><b>0</b> running</span>
+    <span class="sum queued" data-k="queued"><b>0</b> queued</span>
+    <span class="sum paused" data-k="paused"><b>0</b> paused</span>
+    <span class="sum done" data-k="done"><b>0</b> done</span>
+    <span class="sum failed" data-k="failed"><b>0</b> failed</span>
+    <span class="sum eta" id="totalEta" title="Time left for the running jobs">—</span>
+  </div>
+</header>
+
+<div class="jw-bar" role="toolbar" aria-label="View">
+  <nav class="jw-tabs" role="tablist" aria-label="Filter" id="tabs">
+    <button role="tab" data-f="all" aria-selected="true">All <i>0</i></button>
+    <button role="tab" data-f="running">Running <i>0</i></button>
+    <button role="tab" data-f="queued">Queued <i>0</i></button>
+    <button role="tab" data-f="paused">Paused <i>0</i></button>
+    <button role="tab" data-f="done">Done <i>0</i></button>
+    <button role="tab" data-f="failed">Failed <i>0</i></button>
+  </nav>
+  <div class="jw-tools">
+    <div class="seg" role="radiogroup" aria-label="Density" id="density">
+      <button role="radio" data-d="compact" aria-checked="true" title="One dense row per job">Compact</button>
+      <button role="radio" data-d="detailed" aria-checked="false" title="Two lines per job, with the steps">Detailed</button>
+    </div>
+    <button class="ghost" id="pauseAll" title="Pause every export and upload at its next safe point (P) — Resume continues any time later, also after a restart">Pause all</button>
+    <button class="ghost" id="resumeAll" title="Resume every paused job (U)" hidden>Resume all</button>
+    <button class="ghost" id="expandAll" title="Expand every job (E)">Expand all</button>
+    <button class="ghost" id="collapseAll" title="Collapse every job (C)">Collapse all</button>
+  </div>
+</div>
+
+<div class="jw-after" id="after">
+  <label for="afterSel">When all jobs finish</label>
+  <select id="afterSel">
+    <option value="none">Do nothing</option>
+    <option value="sleep">Sleep</option>
+    <option value="shutdown">Shut down</option>
+    <option value="hibernate">Hibernate</option>
+  </select>
+  <label class="chk"><input type="checkbox" id="afterAlways"> always, not just this batch</label>
+  <span class="jw-after-note" id="afterNote"></span>
+</div>
+
+<div class="jw-banner countdown" id="countdown" hidden role="alert">
+  <div class="cd-ring" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5"/><circle class="cd-arc" id="cdArc" cx="18" cy="18" r="15.5"/></svg><b id="cdNum">60</b></div>
+  <div class="cd-text"><strong id="cdTitle">Shutting down in 60 s</strong><span id="cdNote">Every export and upload has finished.</span></div>
+  <button class="danger-ghost" id="cdCancel">Cancel</button>
+</div>
+<div class="jw-banner last" id="last" hidden>
+  <span id="lastText"></span>
+  <button class="ghost" id="lastOk">Dismiss</button>
+</div>
+
+<main class="jw-list" id="list" role="list" aria-label="Jobs" tabindex="-1"></main>
+<div class="jw-empty" id="empty" hidden>
+  <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="12" width="32" height="24" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 24h16M16 30h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  <p>No exports or uploads <span id="emptyWhat"></span></p>
+  <small>Start one from the Studio: Export → Export… — it shows up here, and keeps going when the Studio is closed.</small>
+</div>
+
+<footer class="jw-foot">
+  <span id="conn" class="conn">●</span>
+  <span class="keys">↑↓ move · Enter expand · ← → collapse / expand · P pause · U resume · S stop · R retry · E / C all · 1–6 filter</span>
+</footer>
+
+<template id="rowTpl">
+  <article class="job" role="listitem" tabindex="0" aria-expanded="false">
+    <div class="job-row">
+      <span class="kind" aria-hidden="true"></span>
+      <div class="name"><b class="title"></b><span class="meta"></span></div>
+      <div class="stepcell"><span class="step"></span><div class="bar" aria-hidden="true"><i></i></div></div>
+      <span class="pct num"></span>
+      <span class="eta num"></span>
+      <span class="speed num"></span>
+      <span class="chip"></span>
+      <span class="quick"><button class="q-pause" title="Pause at the next safe point — P. Resume continues from there, any time later">Pause</button><button class="q-resume" title="Resume from where it paused — U">Resume</button><button class="q-stop" title="Stop (resumable) — S">Stop</button><button class="q-retry" title="Resume from the failed step — R">Retry</button></span>
+      <button class="chev" aria-label="Expand" tabindex="-1"><svg viewBox="0 0 16 16"><path d="M5 6l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="job-line2"><div class="segs"></div><span class="note"></span></div>
+    <div class="job-more"><div class="more-in">
+      <section class="tl"><h3>Steps</h3><ol class="timeline"></ol></section>
+      <section class="facts"><h3>Details</h3><dl></dl>
+        <h3 class="hist-h">Retry history</h3><ul class="hist"></ul></section>
+      <section class="logbox"><h3>Log <small>live</small></h3><pre class="log" tabindex="0"></pre></section>
+      <div class="actions"></div>
+    </div></div>
+  </article>
+</template>
+<script src="/live_ui/jobs.js?v=20261224a"></script>
+</body>
+</html>

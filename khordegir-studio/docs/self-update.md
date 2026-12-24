@@ -20,8 +20,8 @@ non-GitHub origin, such as a local mirror, is fetched directly.) The code is
 ## Automatic updates (on by default)
 
 **Help → Install updates automatically.** 20 s after the Studio opens and then every 30 minutes it asks GitHub for a
-newer version. When there is one and nothing is recording, exporting or uploading (the server checks too, and answers
-`{"deferred": true}` otherwise), it runs the same update as **Update now** in the background: your edits are put aside
+newer version. When there is one and nothing is recording or exporting (the server checks too, and answers
+`{"deferred": true}` otherwise; uploads in the background uploader do not hold it back), it runs the same update as **Update now** in the background: your edits are put aside
 and back, only what changed is reinstalled, a failed install rolls back. A failed automatic update is not tried again
 for 6 hours (Help → Update… shows why).
 
@@ -77,7 +77,27 @@ Progress is a list of events on the server (`selfupdate.progress(since=seq)`): t
    (`git reset --keep`), the previous dependencies are reinstalled, and your stashed work is put back.
 6. **Your changes back**: `git stash apply`. If they clash with the update, the updated version stays and your changes
    remain in the stash (named in the message) — nothing is lost (`git stash list`, `git stash apply`).
-7. **Restart (yours) and what changed**: when you press Restart now, the desktop app relaunches itself (refused while
-   recording or exporting); in a browser the Studio server restarts and the page reloads. Nothing restarts on its own. The next start shows the list of new commits once.
+7. **Restart (yours) and what changed**: when you press Restart now, the desktop app relaunches itself; in a browser the
+   Studio server restarts and the page reloads. Nothing restarts on its own. The next start shows the list of new commits once.
+   While a take records it is refused; while an **export** runs you are asked first (the job, step, % and ETA) and can
+   choose **Restart when finished** — it then restarts by itself as soon as the export ends (App → Cancel “Restart when
+   finished” drops it). **Update now** is held back the same way (*update when finished*), because the checkout must not
+   change under a running export.
+
+## Uploads go on through an update
+
+YouTube uploads of Export → Upload + schedule run in the **background uploader** (`khordegir upload-worker`, see
+`docs/resumable-jobs.md`): a detached process that runs a **pinned copy** of the code (`~/.khordegir/upload-queue/code/
+<hash>/`), so an update — automatic or Update now — and the restart after it neither stop an upload nor swap its files
+mid-run. The automatic update and Restart now do not wait for them; the restarted Studio shows the upload again with its
+live progress. (An upload started from Channel → Publish to YouTube… still runs inside the Studio and holds back an
+update / restart like an export.)
 
 The installed AppImage / .deb is not a git checkout: it says so and is updated by installing the new release.
+
+## Exports and uploads during an update
+
+Exports and uploads run in the background workers (`docs/resumable-jobs.md`), each from a snapshot of the code taken
+when it was queued, so **Update now** and **Restart now** no longer wait for them: the checkout changes, the Studio
+restarts, and the running jobs keep their own copy; the new Studio re-attaches to them. Only a job still running inside
+the Studio (`KHORDEGIR_EXPORT_WORKER=0` / `KHORDEGIR_UPLOAD_WORKER=0`, Channel → Publish) is guarded as before.

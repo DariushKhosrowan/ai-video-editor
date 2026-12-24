@@ -14,6 +14,8 @@ const { NativeRecorder } = require("./lib/recorder");
 const updater = require("./lib/update");
 const { QuitGuard } = require("./lib/quitguard");
 const { PowerMode } = require("./lib/powermode");
+const { Inhibitor, windowsShutdownBlock } = require("./lib/inhibit");
+const { JobsWatch, askClose, stopAll, pauseAll, resumeAll, keepAlive, active: activeJobs, paused: pausedJobs } = require("./lib/jobswindow");
 
 gpu.applyChromiumSwitches(app);
 app.setName("Khordegir Studio");
@@ -99,7 +101,7 @@ async function chooseProject(parent) {
 // ---------------------------------------------------------------- app state
 let servers = null;
 let recorder = null;
-let mainWin = null, editorWin = null;
+let mainWin = null, editorWin = null, jobsWin = null;
 let quitting = false;
 // the quit guard (lib/quitguard.js): an export / upload running in the Studio server is never killed by closing the
 // window, App → Quit, Ctrl+Q, an update restart or a server restart without asking first. ``guardPassed``: the user
@@ -110,36 +112,163 @@ const quitGuard = new QuitGuard({
   getBase: () => (servers && servers.studio && servers.studio.alive() ? servers.studioUrl : ""),
   dialog, getWin: () => mainWin, log,
   onHide: () => hideToTray(),
+  // "… when finished": tell the page (a banner) and keep the tray tooltip honest; the menu can drop it again
+  onDefer: (p) => { log(`quit guard: ${p.action} queued until the running export is finished`); buildMenu(); notifyPage(p); },
 });
+function notifyPage(p) {
+  try { if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send("kd:deferred", { action: p.action, since: p.since }); } catch (_) {}
+}
 // "Hide window, keep running": a tray icon brings it back (where the desktop has no tray: minimised instead)
-function hideToTray() {
-  if (!mainWin || mainWin.isDestroyed()) return;
+function trayMenu() {
+  return Menu.buildFromTemplate([
+    { label: "Show Khordegir Studio", click: showMain },
+    { label: "Exports & Uploads…", click: () => openJobsWindow() },
+    { type: "separator" },
+    ...pauseMenu(),
+    afterJobsMenu(),
+    { type: "separator" },
+    { label: "Quit", click: () => app.quit() },
+  ]);
+}
+// Pause all / Resume all: every export / upload stops at its next safe point and stays paused (also over a restart)
+function pauseMenu() {
+  const jobs = (jobsWatch && jobsWatch.jobs) || [];
+  const base = servers && servers.studio && servers.studio.alive() ? servers.studioUrl : "";
+  const nA = activeJobs(jobs).length, nP = pausedJobs(jobs).length;
+  const run = (fn, what) => async () => {
+    try { await fn(base); log(`tray: ${what}`); } catch (e) { log(`tray: ${what} failed: ${e.message}`); }
+    try { await jobsWatch.poll(); } catch (_) {}
+    if (tray) tray.setContextMenu(trayMenu());
+  };
+  const items = [];
+  if (nA) items.push({ label: `Pause all (${nA})`, enabled: !!base, click: run(pauseAll, "pause all") });
+  if (nP) items.push({ label: `Resume all (${nP} paused)`, enabled: !!base, click: run(resumeAll, "resume all") });
+  if (items.length) items.push({ type: "separator" });
+  return items;
+}
+// the tray icon: there while a job runs or a window is hidden; it carries the jobs' progress in its tooltip
+function ensureTray() {
   try {
     if (!tray) {
       tray = new Tray(windowIcon() || path.join(__dirname, "build", "icon.png"));
-      tray.setToolTip("Khordegir Studio — " + (jobText || "export / upload running"));
-      tray.setContextMenu(Menu.buildFromTemplate([
-        { label: "Show Khordegir Studio", click: showMain },
-        { type: "separator" },
-        { label: "Quit", click: () => app.quit() },
-      ]));
-      tray.on("click", showMain);
+      tray.on("click", () => (mainWin && !mainWin.isDestroyed() ? showMain() : openJobsWindow()));
     }
-    mainWin.hide();
-  } catch (e) {
-    log(`tray: ${e.message} — minimising instead`);
-    mainWin.minimize();
-  }
+    tray.setToolTip("Khordegir Studio — " + (jobText || "export / upload running"));
+    tray.setContextMenu(trayMenu());
+    return true;
+  } catch (e) { log(`tray: ${e.message}`); return false; }
+}
+function hideToTray() {
+  if (!mainWin || mainWin.isDestroyed()) return;
+  if (ensureTray()) mainWin.hide(); else { log("tray: none here — minimising instead"); mainWin.minimize(); }
 }
 function showMain() {
-  if (!mainWin || mainWin.isDestroyed()) return;
+  if (!mainWin || mainWin.isDestroyed()) {
+    // the Studio window was closed while jobs ran: open it again
+    if (servers && servers.studio && servers.studio.alive()) { createMainWindow(); mainWin.loadURL(`${servers.studioUrl}/studio`).catch(() => {}); }
+    return;
+  }
   mainWin.show(); if (mainWin.isMinimized()) mainWin.restore(); mainWin.focus();
-  if (tray) { try { tray.destroy(); } catch (_) {} tray = null; }
+  if (tray && !jobsWatch.busy) { try { tray.destroy(); } catch (_) {} tray = null; }
 }
+
+// ---------------------------------------------------------------- Exports & Uploads (lib/jobswindow.js)
+const inhibitor = new Inhibitor({ blocker: powerSaveBlocker, log, winBlock: process.platform === "win32" ? windowsShutdownBlock(() => jobsWin || mainWin) : null });
+let lastPauseSig = "";
+const jobsWatch = new JobsWatch({
+  getBase: () => (servers && servers.studio && servers.studio.alive() ? servers.studioUrl : ""),
+  inhibitor, log,
+  openWindow: (o) => openJobsWindow(o),
+  onChange: (v) => {
+    const a = (v.jobs || []).filter((j) => j.state === "running" || j.state === "queued");
+    const r = a.find((j) => j.state === "running") || a[0];
+    jobText = r ? `${r.kind === "upload" ? "Uploading" : "Exporting"} ${r.out || r.title} — ${r.state === "running" ? Math.floor(r.pct || 0) + "%" : "queued"}${a.length > 1 ? ` (+${a.length - 1})` : ""}` : "";
+    if (a.length) ensureTray();
+    if (tray) { try { tray.setToolTip("Khordegir Studio — " + (jobText || "idle")); } catch (_) {} }
+    const aj = v.afterJobs && v.afterJobs.action;
+    if (aj !== lastAfter) { lastAfter = aj; if (tray) tray.setContextMenu(trayMenu()); buildMenu(); }
+    const ps = `${a.length}/${pausedJobs(v.jobs).length}`;  // Pause all / Resume all follow the jobs
+    if (ps !== lastPauseSig) { lastPauseSig = ps; if (tray) tray.setContextMenu(trayMenu()); }
+    if (jobsWin && !jobsWin.isDestroyed()) updater.showProgress(jobsWin, r && r.state === "running" ? Math.max(0.01, (r.pct || 0) / 100) : a.length ? 2 : -1);
+  },
+  onNotify: (cd) => {  // "When all jobs finish": the 60-second countdown, also as a notification
+    if (!Notification.isSupported()) return;
+    const n = new Notification({ title: `${cd.label} in ${Math.round((cd.at - cd.started))} s`, body: `Every export and upload has finished${cd.failed && cd.failed.length ? ` (${cd.failed.length} failed)` : ""}. Click to cancel.`,
+      icon: windowIcon(), actions: [{ type: "button", text: "Cancel" }], urgency: "critical", timeoutType: "never" });
+    const cancel = () => fetch(`${servers.studioUrl}/live/after-jobs`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cancel: true }) }).catch(() => {});
+    n.on("action", cancel); n.on("click", () => { cancel(); openJobsWindow(); });
+    n.show();
+  },
+});
+let lastAfter = null;
+function afterJobsMenu() {
+  const cur = (jobsWatch.view.afterJobs || {}).action || "none";
+  const avail = (jobsWatch.view.afterJobs || {}).available || ["none"];
+  const set = (action) => fetch(`${servers.studioUrl}/live/after-jobs`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) })
+    .then(() => jobsWatch.poll()).catch((e) => log(`after jobs: ${e.message}`));
+  return { label: "When all jobs finish", submenu: [["none", "Do nothing"], ["sleep", "Sleep"], ["shutdown", "Shut down"], ["hibernate", "Hibernate"]]
+    .filter(([k]) => k === "none" || avail.includes(k)).map(([k, label]) => ({ label, type: "radio", checked: cur === k, click: () => set(k) })) };
+}
+function openJobsWindow(opts) {
+  const base = servers && servers.studioUrl;
+  if (!base) return;
+  if (jobsWin && !jobsWin.isDestroyed()) {
+    if (opts && opts.inactive) { if (!jobsWin.isVisible()) jobsWin.showInactive(); } else { jobsWin.show(); jobsWin.focus(); }
+    return;
+  }
+  const b = config.jobsBounds && config.jobsBounds.width > 300 ? config.jobsBounds : { width: 880, height: 640 };
+  jobsWin = new BrowserWindow({
+    ...b, minWidth: 360, minHeight: 300, show: false, title: "Exports & Uploads — Khordegir Studio", icon: windowIcon(), backgroundColor: "#0b0b0d",
+    autoHideMenuBar: true,
+    webPreferences: { preload: path.join(__dirname, "preload-jobs.js"), contextIsolation: true, sandbox: true, backgroundThrottling: true, spellcheck: false },
+  });
+  // its own taskbar entry on Windows (another AppUserModelID than the Studio window)
+  if (process.platform === "win32") { try { jobsWin.setAppDetails({ appId: "ir.khosrowan.khordegir.studio.jobs", relaunchDisplayName: "Exports & Uploads" }); } catch (_) {} }
+  jobsWin.once("ready-to-show", () => { if (opts && opts.inactive) jobsWin.showInactive(); else jobsWin.show(); });
+  jobsWin.on("close", (e) => {
+    try { if (!jobsWin.isMaximized()) { config.jobsBounds = jobsWin.getBounds(); writeConfig(config); } } catch (_) {}
+    if (quitting || guardPassed || forceQuit || !jobsWatch.busy) return;
+    e.preventDefault();
+    closeWarning("close");
+  });
+  jobsWin.on("query-session-end", (e) => { if (jobsWatch.busy) { log("session end refused: a job runs"); e.preventDefault(); } });
+  jobsWin.on("closed", () => {
+    jobsWin = null;
+    if (!quitting && !keepAlive({ jobsWinOpen: false, busy: jobsWatch.busy }) && (!mainWin || mainWin.isDestroyed())) app.quit();
+  });
+  jobsWin.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: "deny" }; });
+  jobsWin.loadURL(`${base}/jobs`);
+}
+// closing the Jobs window / the tray's Quit / Ctrl+Q while a job runs: Keep open · Hide to tray · Quit when finished · Stop and quit
+let closeAsking = null;
+async function closeWarning(what) {
+  if (closeAsking) return closeAsking;
+  await jobsWatch.poll();
+  if (!jobsWatch.busy) { if (what === "quit") { guardPassed = true; app.quit(); } else if (jobsWin) jobsWin.destroy(); return "go"; }
+  const win = jobsWin && !jobsWin.isDestroyed() && jobsWin.isVisible() ? jobsWin : mainWin;
+  closeAsking = askClose(dialog, win, jobsWatch.jobs, what);
+  let choice;
+  try { choice = await closeAsking; } finally { closeAsking = null; }
+  log(`close warning (${what}): ${choice}`);
+  if (choice === "hide") {
+    if (ensureTray()) { if (jobsWin && !jobsWin.isDestroyed()) jobsWin.hide(); if (mainWin && !mainWin.isDestroyed() && what === "quit") mainWin.hide(); }
+    else if (jobsWin && !jobsWin.isDestroyed()) jobsWin.minimize();
+  } else if (choice === "later") {
+    quitWhenIdle = true; buildMenu();
+    if (jobsWin && !jobsWin.isDestroyed()) jobsWin.minimize();
+    jobsWatch.whenIdle(() => { if (!quitWhenIdle) return; log("quit when finished → now"); guardPassed = true; app.quit(); });
+  } else if (choice === "stop") {
+    await stopAll(servers.studioUrl, jobsWatch.jobs);
+    guardPassed = true; app.quit();
+  }
+  return choice;
+}
+let quitWhenIdle = false;
 // ask before anything that would end the Studio server's jobs; ``then`` runs only when it may go on
+// (or, with "… when finished", by itself once the export ends)
 async function guarded(action, then) {
   if (forceQuit) return then();
-  if (await quitGuard.check(action)) return then();
+  if (await quitGuard.check(action, then)) return then();
   return undefined;
 }
 
@@ -174,9 +303,16 @@ function createMainWindow() {
   // × on the window: asks first while an export / upload runs (the answer then quits, hides, or does nothing)
   mainWin.on("close", (e) => {
     if (quitting || guardPassed || forceQuit) return;
+    // a job runs (or the Jobs window is open): only the Studio window closes — the app, the Studio server and the
+    // jobs go on, shown by the Jobs window (and the tray)
+    if (jobsWatch.busy || (jobsWin && !jobsWin.isDestroyed())) {
+      if (jobsWatch.busy) { openJobsWindow(); ensureTray(); }
+      return;
+    }
     e.preventDefault();
     guarded("quit", () => { guardPassed = true; app.quit(); });
   });
+  mainWin.on("query-session-end", (e) => { if (jobsWatch.busy) e.preventDefault(); });
   // also while the app runs (a crash or a kill still remembers the window), at most twice a second
   let boundsTimer = null;
   const saveSoon = () => { clearTimeout(boundsTimer); boundsTimer = setTimeout(saveBounds, 500); };
@@ -185,7 +321,7 @@ function createMainWindow() {
   const winState = (visible) => () => { try { if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send("kd:window", { visible }); } catch (_) {} };
   mainWin.on("minimize", winState(false)); mainWin.on("hide", winState(false));
   mainWin.on("restore", winState(true)); mainWin.on("show", winState(true));
-  mainWin.on("closed", () => { mainWin = null; if (!quitting) app.quit(); });
+  mainWin.on("closed", () => { mainWin = null; if (!quitting && !keepAlive({ jobsWinOpen: !!jobsWin, busy: jobsWatch.busy })) app.quit(); });
   // Upload-only mode lives in the page: a reload / another project / the splash ends it, so the app undoes its part too
   mainWin.webContents.on("did-start-navigation", (d) => { if (d && d.isMainFrame && !d.isSameDocument && powerMode.on) powerMode.exit("page reloaded").catch(() => {}); });
   mainWin.webContents.setWindowOpenHandler(({ url }) => {
@@ -226,6 +362,7 @@ async function openProject(dir, opts) {
   try {
     const base = await servers.startStudio(dir);
     log(`studio at ${base} for ${dir}`);
+    if (jobsWin && !jobsWin.isDestroyed()) jobsWin.loadURL(`${base}/jobs`).catch(() => {});
     await mainWin.loadURL(`${base}/studio`);
     await recorder.warmStage(base, dir).catch((e) => log(`warm stage: ${e.message}`));
     if (process.env.KHORDEGIR_E2E_RECORD) selfTest(Number(process.env.KHORDEGIR_E2E_RECORD) || 4);
@@ -332,9 +469,14 @@ function buildMenu() {
           : [{ label: "(nothing yet)", enabled: false }];
       })() },
       { label: "Slide editor", accelerator: "CmdOrCtrl+E", click: openEditor },
+      { label: "Exports & Uploads…", accelerator: "CmdOrCtrl+J", click: () => openJobsWindow() },
+      afterJobsMenu(),
+      ...(quitWhenIdle ? [{ label: "Cancel “Quit when finished”", click: () => { quitWhenIdle = false; buildMenu(); } }] : []),
       { label: "Open recordings folder", click: () => { if (config.project) shell.openPath(path.join(config.project, "recordings")); } },
       { type: "separator" },
       { label: "Restart Studio server", click: () => openProject(config.project, { restart: true }) },  // asks first while a job runs
+      ...(quitGuard.pending ? [{ label: `Cancel “${({ quit: "Quit", restart: "Restart", server: "Restart the server" })[quitGuard.pending.action] || "Quit"} when finished”`,
+        click: () => { quitGuard.cancelPending(); log("quit guard: queued action cancelled"); buildMenu(); } }] : []),
       { label: "Diagnostics", click: showDiagnostics },
       Object.assign(updater.menuItem(() => mainWin), { enabled: !IS_PACKAGED }),
       { type: "separator" },
@@ -392,10 +534,12 @@ ipcMain.handle("kd:power-mode", guard((on) => (on ? powerMode.enter() : powerMod
 // Help → Update… finished: restart the whole app on the new code (refused while a take is recording)
 ipcMain.handle("kd:restart", guard(async () => {
   if (recorder && recorder.job) return { ok: false, error: "stop the recording first" };
-  if (!(await quitGuard.check("restart"))) return { ok: false, error: "an export / upload is running — restart when it is done" };
-  log("restart requested after an update");
-  guardPassed = true;
-  return updater.restartApp(app);
+  const restartNow = () => { log("restart requested after an update"); guardPassed = true; return updater.restartApp(app); };
+  if (!(await quitGuard.check("restart", restartNow))) {
+    if (quitGuard.pending && quitGuard.pending.action === "restart") return { ok: false, deferred: true, error: "the app restarts by itself when the running export is finished" };
+    return { ok: false, error: "an export is running — restart when it is done" };
+  }
+  return restartNow();
 }));
 // a running export / upload: its progress on the taskbar / dock icon (the updater's pattern) + the tray's tooltip
 ipcMain.handle("kd:job-progress", guard((p, text) => {
@@ -425,6 +569,13 @@ ipcMain.handle("kd:project", guard((info) => {
   if (servers && servers.studioUrl && recorder && !recorder.job && !powerMode.parked) recorder.warmStage(servers.studioUrl, dir).catch((e) => log(`warm stage: ${e.message}`));
   return { ok: true };
 }));
+
+// the Jobs window: open a finished file / its folder — only a file one of the listed jobs wrote
+const jobFile = (p) => (jobsWatch.jobs || []).some((j) => j.outPath && j.outPath === p) && fs.existsSync(p);
+ipcMain.handle("kd:jobs:open-file", guard(async (p) => (jobFile(p) ? { ok: !(await shell.openPath(p)) } : { ok: false, error: "not a file of a listed job" })));
+ipcMain.handle("kd:jobs:show-in-folder", guard(async (p) => { if (!jobFile(p)) return { ok: false, error: "not a file of a listed job" }; shell.showItemInFolder(p); return { ok: true }; }));
+ipcMain.on("kd:jobs:report", (e, v) => { if (fromStudio(e) && v && Array.isArray(v.jobs)) jobsWatch.apply(v); });
+ipcMain.handle("kd:jobs:open", guard(() => { openJobsWindow(); return { ok: true }; }));
 
 // ---------------------------------------------------------------- lifecycle
 if (!app.requestSingleInstanceLock()) {
@@ -460,6 +611,7 @@ if (!app.requestSingleInstanceLock()) {
 
     buildMenu();
     createMainWindow();
+    jobsWatch.start();
     let project = process.argv.slice(IS_PACKAGED ? 1 : 2).find((a) => !a.startsWith("-") && isProject(path.resolve(a)));
     // reopen what was open last: the command line, else this app's last project, else the studio's own last project
     // (switched inside the page), else the newest project folder
@@ -474,6 +626,8 @@ if (!app.requestSingleInstanceLock()) {
     // App → Quit, Ctrl+Q, the tray's Quit: ask first while an export / upload runs
     if (!guardPassed && !forceQuit) {
       e.preventDefault();
+      // a job runs (also in a background worker): the close warning — on macOS this also cancels a logout / shutdown
+      if (jobsWatch.busy) { closeWarning("quit"); return; }
       guarded("quit", () => { guardPassed = true; app.quit(); });
       return;
     }
@@ -481,12 +635,15 @@ if (!app.requestSingleInstanceLock()) {
     e.preventDefault();
     (async () => {
       try { powerMode.dispose(); } catch (_) {}
+      try { jobsWatch.stop(); } catch (_) {}
       try { if (recorder) await recorder.shutdown(); } catch (_) {}
       try { if (servers) await servers.stopAll(); } catch (_) {}
       app.exit(0);
     })();
   });
-  app.on("window-all-closed", () => app.quit());
+  // every window closed while a job runs: the app stays in the tray (the jobs keep their shutdown / sleep block)
+  app.on("window-all-closed", () => { if (keepAlive({ jobsWinOpen: false, busy: jobsWatch.busy }) && ensureTray()) return; app.quit(); });
+  app.on("activate", () => { if (!mainWin) showMain(); });
   // a signal (Ctrl+C in the terminal, the session ending) never asks: the Studio server stops its jobs cleanly itself
   for (const sig of ["SIGINT", "SIGTERM"]) process.on(sig, () => { forceQuit = true; app.quit(); });
 }
