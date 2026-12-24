@@ -124,7 +124,8 @@ def test_sleep_preset_and_tracks():
     for tid in ("sleep-relaxing-piano", "sleep-peace-of-mind", "sleep-rain-pads-cc0"):
         assert lib[tid]["sleep"] is True and lib[tid]["duration"] >= 600  # long beds: few loop seams in a 2 h episode
     sleep = [t for t in lib.values() if t.get("sleep")]
-    assert len(sleep) >= 9 and {t.get("tag") for t in sleep} >= {"ambient", "piano", "eastern"}
+    assert {"sleep-mh-free-skies", "sleep-mh-evas-theme-piano", "sleep-mh-angelic", "sleep-mh-frozen-space"} <= {t["id"] for t in sleep}
+    assert len(sleep) >= 13 and {t.get("tag") for t in sleep} >= {"ambient", "piano", "eastern"}
     for t in sleep:  # every sleep bed: a mood tag, a licence that allows monetised use, and a file under 25 MB
         assert t.get("tag") and t.get("mood") and t.get("page")
         assert t["license"].startswith(("CC0", "CC BY", "Public domain"))

@@ -86,3 +86,24 @@ No credit is legally needed for any of these six. `khordegir finish … --music 
 Content ID: none of the six sources registers its music with Content ID (CC0 / public domain, no distributor). The
 two classical pieces are famous, so a false automatic match against some label's recording is possible though unlikely;
 if one lands, dispute it as "public domain" and link the source page above.
+
+## Mikael Hellman sleep beds (added 2026-12-24)
+
+Four calm tracks, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), each checked against YouTube Content ID by
+the composer (https://mikaelhellman.com/content-id/), so monetised use is fine with credit in the description.
+Chosen by measurement for sleep: low brightness (spectral centroid 700–1,900 Hz), narrow loudness range (LRA 3–6 LU),
+no swells louder than the rest of the track.
+
+| id | Title | Artist | Length | Integrated / LRA | Source |
+|---|---|---|---|---|---|
+| `sleep-mh-free-skies` | Free Skies | Mikael Hellman | 2:34 | -18.0 LUFS / 5.3 LU | https://mikaelhellman.com/tracks/free-skies/ |
+| `sleep-mh-evas-theme-piano` | Eva's Theme (Intimate Classical Piano) | Mikael Hellman & Lennart 3000 | 2:10 | -14.5 LUFS / 5.8 LU | https://mikaelhellman.com/tracks/evas-theme-piano/ |
+| `sleep-mh-angelic` | Angelic | Mikael Hellman | 3:56 | -15.4 LUFS / 3.1 LU | https://mikaelhellman.com/tracks/angelic/ |
+| `sleep-mh-frozen-space` | Frozen Space | Mikael Hellman | 3:24 | -17.7 LUFS / 3.9 LU | https://mikaelhellman.com/tracks/frozen-space/ |
+
+Attribution line (written to `<video>.music-credits.txt` automatically):
+
+```
+"Free Skies" by Mikael Hellman (mikaelhellman.com), licensed under CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+```
