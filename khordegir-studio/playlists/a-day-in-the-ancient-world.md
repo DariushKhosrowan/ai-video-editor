@@ -88,7 +88,7 @@ no cliffhangers, no unanswered open loops, no shock).
 - Big story: a real man telling a friend exactly how he spends his day, 1,900 years ago, and how much of it is ours.
 - Pictures: Pompeii/Herculaneum frescoes, Alma-Tadema & 19th-c. reconstructions (PD), Roman baths at Bath, villa photos.
 
-### Ep 2 · Egypt — `day-deir-el-medina-en` — planned
+### Ep 2 · Egypt — `day-deir-el-medina-en` — **scripted 2026-12-24** (package merged; waiting for the owner's recording)
 **What Was Life Like for the Workers Who Built Egypt's Royal Tombs? | Calm History**
 - Anchor: the village of **Deir el-Medina** (Thebes, New Kingdom) and its ostraca: the **absence register of year 40 of
   Ramesses II** (British Museum EA 5634: reasons like "brewing beer", "bitten by a scorpion", "his wife was bleeding"),
@@ -96,6 +96,14 @@ no cliffhangers, no unanswered open loops, no shock).
   Ramesses III, the first recorded strike, when rations were late).
 - Culture: the 10-day week, rations of grain and beer, houses, tomb work by lamp, local gods (Meretseger), courts.
 - Verify: exact regnal years / BM object numbers before scripting.
+- Built: 32 beats, 1,500 words, est. 14:44, lint 0/0, 29 real Commons pictures (no AI) + 2 clips, FACT-AUDIT F1–F16, full
+  `youtube:` block in video.yaml. Verified: EA 5634 = year 40 of Ramesses II (c. 1250 BC; 40 names, 280 days, reasons in red);
+  EA 10683 = P. Chester Beatty III (c. 1220 BC; Kenherkhepeshef's hand on the verso); Turin Cat. 1880 = year 29 of Ramesses III
+  (c. 1157 BC; scribe Amennakht; month name left out, sources disagree). Shape: opens on Seba's excuse ("the scorpion stung him"),
+  follows the scribe Kenherkhepeshef as guide, escalates to late rations and the strike ("We are hungry") as the climax; open loops
+  asked softly and all paid off (owner direction: story craft of breakout history channels, inside the calm voice). 4 hook versions in
+  HANDOFF.md for the owner to pick. The three anchor documents have no free photos: real same-village ostraca/papyri used as
+  stand-ins and logged. Publish slot Mon 28 Dec 2026 20:00 UTC (series order; dry-run decides).
 
 ### Ep 3 · Persia — `day-persepolis-en` — planned
 **What Was a Day Like at Persepolis? | Calm History**
@@ -163,3 +171,5 @@ Mughal Delhi · Ottoman Istanbul (Evliya Çelebi).
 - 2026-12-24 — Ep 1 Rome built (33 beats, 13:55, lint 0/0, 23 real pictures) and merged. Next: Ep 2 Egypt (`day-deir-el-medina-en`).
 - 2026-12-24 — Hook pass on Ep 1 (cold open + Pliny the Elder anecdote; 14:49) and §4b hook rules added.
   Lesson: avoid Alma-Tadema bath paintings with nudity (advertiser-friendly); Commons API rate-limits, so cache and go slowly.
+- 2026-12-24 — Ep 2 Egypt built (32 beats, 14:44, lint 0/0, 29 real pictures, 4 hook options) and merged. Lesson: museum photos of the
+  anchor objects are often NC-licensed; use same-site Commons documents as labelled stand-ins. Next free in order: Ep 3 Persepolis.
