@@ -122,12 +122,19 @@ no cliffhangers, no unanswered open loops, no shock).
   Tablet photos are labelled stand-ins (none of the quoted tablets has a free photo). Publish slot Mon 11 Jan 2027 20:00 UTC (weekly series
   order; Nowruz 20 Mar 2027 noted as an option).
 
-### Ep 4 · The Norse world — `day-viking-longhouse-en` — planned
+### Ep 4 · The Norse world — `day-viking-longhouse-en` — **scripted 2026-12-24** (package merged; waiting for the owner's recording)
 **What Was Winter Like in a Viking Longhouse? | Calm History**
 - Anchor: the **Hávamál** (hospitality verses: fire and food for the guest with frozen knees) + archaeology of
   Icelandic/Norwegian longhouses (e.g. reconstructed longhouses; Stöng / Þjóðveldisbærinn) + **Ibn Fadlan** (AD 922) as
   an outsider's eye, used carefully.
 - Culture: the long hearth, sleeping benches, weaving, storytelling, the thing (assembly), gods and luck.
+- Built: 33 beats, 1,483 words, est. 14:19, lint 0/0, 28 real Commons pictures (no AI) + 2 clips, FACT-AUDIT F1–F14, full `youtube:` block.
+  Added anchor: **Ohthere of Hålogaland**'s account to King Alfred (c. 890, Old English Orosius: 600 reindeer, 20 cattle/sheep/pigs, Sami tax, walrus
+  teeth brought to the king) — the real page from Cotton Tiberius B i is on screen. Shape: the day starts in the polar dark; the house from archaeology
+  (Borg 83 m, Stöng vats and Hekla 1104, natmus, Swedish History Museum); the evening from the Hávamál (Bellows st. 3–4, 7, 11–12, 35, 47, 77);
+  Ibn Fadlan (922) only for his description of the Rus traders (funeral not used). Open loops: the decoy reindeer, the stranger at the door, how the poems
+  survived (Codex Regius, 1270s; home to Reykjavík 21 Apr 1971), why Ohthere came (honestly unknown; he brought walrus ivory). Reconstructions labelled.
+  4 hook versions in HANDOFF.md. Publish slot Mon 18 Jan 2027 20:00 UTC.
 
 ### Ep 5 · Japan — `day-edo-en` — planned
 **What Was a Normal Day Like in Edo, the City That Became Tokyo? | Calm History**
@@ -184,3 +191,5 @@ Mughal Delhi · Ottoman Istanbul (Evliya Çelebi).
   anchor objects are often NC-licensed; use same-site Commons documents as labelled stand-ins. Next free in order: Ep 3 Persepolis.
 - 2026-12-24 — Ep 3 Persepolis built (32 beats, 14:36, lint 0/0, 35 real pictures, 4 hook options) and merged. Lesson: Luigi Pesce's 1850s
   photographs (MET CC0, BnF PD) and Diego Delso's numbered site series cover Persepolis well when Commons search is down. Next free in order: Ep 4 Viking longhouse.
+- 2026-12-24 — Ep 4 Viking longhouse built (33 beats, 14:19, lint 0/0, 28 real pictures, 4 hook options) and merged. Lesson: Wikipedia article image
+  lists are a reliable way to find exact Commons titles while Commons search is down. Next free in order: Ep 5 Edo.

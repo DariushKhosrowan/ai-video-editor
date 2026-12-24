@@ -1,0 +1,108 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><title>Teleprompter</title>
+<style>
+@font-face{font-family:V;src:url("fonts/Vazirmatn-Bold.ttf")}
+html,body{margin:0;background:#000;color:#fff;font-family:V,Vazirmatn,Tahoma,sans-serif;overflow:hidden;height:100%}
+#bar{position:fixed;top:0;left:0;right:0;background:#111;color:#FFD600;font-size:22px;padding:8px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:2}
+#bar-end{display:flex;align-items:center;gap:12px}
+#next{color:#9E9E9E}
+#focusBtn{background:#222;color:#FFD600;border:1px solid rgba(255,214,0,.45);border-radius:6px;padding:4px 10px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
+#focusBtn:hover{background:#333}
+#wrap{position:absolute;top:50px;bottom:122px;left:0;right:0;overflow:hidden;cursor:pointer}
+#txt{padding:30px 6%;font-size:var(--fs,46px);line-height:1.75;text-align:left;white-space:pre-wrap;word-break:break-word}
+#txt .cur{color:#fff}
+#guide{position:fixed;top:32%;left:0;right:0;height:3px;background:rgba(255,214,0,.35);z-index:1;pointer-events:none}
+body.mirror #wrap{transform:scaleX(-1)}
+#help{position:fixed;bottom:2px;left:10px;font-size:13px;color:#555}
+#tl{position:fixed;bottom:22px;left:10px;right:10px;height:64px;display:flex;gap:6px;z-index:3;direction:ltr}
+.act{position:relative;background:#222;border-radius:8px;overflow:hidden;color:#bbb;font-size:15px;padding:6px 8px;box-sizing:border-box}
+.act.done{background:#1B5E20;color:#fff}.act.rec{background:#B71C1C;color:#fff;animation:p 1s infinite}
+.act.here{outline:3px solid #FFD600}
+@keyframes p{50%{background:#E53935}}
+.act b{display:block;font-size:16px}
+#tot{position:fixed;bottom:92px;left:14px;font-size:16px;color:#9E9E9E;z-index:3}
+#recdot{position:fixed;top:60px;left:16px;font-size:22px;color:#E53935;z-index:3;display:none}
+body.focus-mode #bar,body.focus-mode #guide,body.focus-mode #help,body.focus-mode #recdot,body.focus-mode #tot,body.focus-mode #tl{display:none!important}
+body.focus-mode #wrap{position:fixed;inset:0;top:0;bottom:0;left:0;right:0;display:flex;flex-direction:column;justify-content:center;align-items:stretch;overflow:hidden;cursor:pointer}
+body.focus-mode #txt{padding:4vh 5vw;box-sizing:border-box;width:100%;font-size:var(--fs,46px);line-height:1.5;text-align:left;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+#txt{direction:ltr;font-family:Inter,'Segoe UI',Arial,sans-serif}</style></head><body>
+<div id="bar"><span id="where"></span><span id="bar-end"><span id="next"></span><button id="focusBtn" type="button" aria-pressed="false" title="Focus mode / max text (F)">Focus (F)</button></span></div><div id="guide"></div>
+<div id="wrap"><div id="txt"></div></div>
+<div id="help">←/→ or click: step · Space: auto-scroll · ↑/↓ speed · +/- size · M mirror · F focus</div>
+<script>window.TOTAL_HINT="11:31";
+const S=[{"n": 1, "act": 1, "lay": "full-frame slide", "slide": 1, "time": "", "text": "Around the year 890, a Norwegian named Ohthere stood before Alfred, king of the English, and told him where he lived. [pause 1s] Further north than any other Norseman, he said. [pause 1s] He owned six hundred tame reindeer, but only twenty cattle, twenty sheep and twenty pigs. What was a man from the edge of the world doing at an English king's table?"}, {"n": 2, "act": 1, "lay": "full-frame slide", "slide": 2, "time": "", "text": "We know his words because the king's scholars wrote them down, in Old English, and two copies of that book survive. [pause 1s] By the end of tonight, you'll know how his people lived through a winter with almost no sun, what they ate, what they owed a stranger at the door, and what Ohthere carried all that way to show the king. And why six of those reindeer were special."}, {"n": 3, "act": 1, "lay": "full-frame slide", "slide": 3, "time": "", "text": "Welcome to Mazda Media. Pour yourself something warm, and settle in. [pause 1s] Tonight we spend a winter day in the Viking north, in a longhouse, around the year 900. And this day begins in the dark."}, {"n": 4, "act": 1, "lay": "full-frame slide", "slide": 4, "time": "", "text": "Ohthere's home was in Halgoland, Hålogaland today, the long coast of northern Norway. Historians think it was somewhere near modern Tromsø. [pause 1s] No one, he said, lived north of him, except the Sami: hunting in winter, and fishing by the sea in summer."}, {"n": 5, "act": 1, "lay": "full-frame slide", "slide": 5, "time": "", "text": "His wealth came from the north itself. [pause 1s] The six special reindeer were decoys, tame animals used to lure wild herds. And the Sami paid him in the riches of the Arctic: marten skins, reindeer skins, bearskins, feathers, and ship's ropes, sixty ells long, cut from whale or seal hide."}, {"n": 6, "act": 2, "lay": "full-frame slide", "slide": 6, "time": "", "text": "Now imagine midwinter, there on that coast. [pause 1s] Near Tromsø today, the sun does not rise above the horizon from about the first of December to the tenth of January. Around noon, there is only a blue twilight, and then the dark comes back."}, {"n": 7, "act": 2, "lay": "full-frame slide", "slide": 7, "time": "", "text": "So the day is lived by firelight, inside one long building. [pause 1s] Norse families lived in longhouses: a single long hall, often bowed like a ship, its roof carried on two rows of posts."}, {"n": 8, "act": 2, "lay": "full-frame slide", "slide": 8, "time": "", "text": "In Lofoten, in the same northern region, archaeologists found the largest Viking Age building known in Norway, at a place called Borg: a chieftain's hall eighty-three metres long. [pause 1s] It was rebuilt and enlarged in the seven hundreds, and the seat was abandoned around 950. Today it stands again, rebuilt as a museum."}, {"n": 9, "act": 2, "lay": "full-frame slide", "slide": 9, "time": "", "text": "Step through the low door, and your eyes need a moment. [pause 1s] There are no windows and no chimney. The only daylight comes through a hole in the roof, where the smoke goes out. And there is a great deal of smoke."}, {"n": 10, "act": 2, "lay": "full-frame slide", "slide": 10, "time": "", "text": "Down the middle of the floor runs the long fire. Along both walls, raised wooden benches, where people sit, eat, work, and at night lie down between skins. [pause 1s] Only the master and mistress might have a proper bed, in a closet of their own."}, {"n": 11, "act": 2, "lay": "full-frame slide", "slide": 11, "time": "", "text": "And at one end of the house, if there was no separate stable, the animals. [pause 1s] Cattle in their stalls, under the same roof, breathing warm air into the hall. It sounds strange. But in a northern winter, a cow is also a stove."}, {"n": 12, "act": 3, "lay": "full-frame slide", "slide": 12, "time": "", "text": "The long fire is the kitchen, the lamp and the heater all at once. [pause 1s] For light away from it, there were small clay lamps burning oil, and tar torches. Wax candles were a luxury, for the well-to-do."}, {"n": 13, "act": 3, "lay": "full-frame slide", "slide": 13, "time": "", "text": "What do you eat when nothing grows for months? Whatever you saved. [pause 1s] In Iceland, at a farm called Stöng, the pantry held wooden vats more than a metre across, for skyr, a thick soured milk, and perhaps for meat kept in sour whey."}, {"n": 14, "act": 3, "lay": "full-frame slide", "slide": 14, "time": "", "text": "Stöng is one of the best-preserved Norse farms we have, for a simple reason. [pause 1s] It is believed to have been buried under ash when the volcano Hekla erupted, in 1104. Its rooms were sealed, and they waited, until archaeologists came."}, {"n": 15, "act": 3, "lay": "full-frame slide", "slide": 15, "time": "", "text": "And in the corner of many houses stood the loom. [pause 1s] It was upright, leaning against the wall, with the threads hanging down, held tight by rows of clay or stone weights. Through the dark months, it turned wool into the cloth that dressed the whole household."}, {"n": 16, "act": 3, "lay": "full-frame slide", "slide": 16, "time": "", "text": "There were games as well. On a board of squares, two sides played a game the Norse later called hnefatafl, the king's table: a small king and his guards in the middle, trying to escape a larger army. [pause 1s] Pieces like these were found at Birka, in Sweden."}, {"n": 17, "act": 3, "lay": "full-frame slide", "slide": 17, "time": "", "text": "Then, at the darkest point of the year, came the feast. [pause 1s] One saga, written down centuries later, says the old Yule began on midwinter night and lasted three days: feasting, drinking together, and the swearing of oaths."}, {"n": 18, "act": 3, "lay": "full-frame slide", "slide": 18, "time": "", "text": "So that is the house: the fire, the benches, the cattle breathing at the far end, the loom, the stored milk, the game board. [pause 1s] Now imagine a knock at the door, in the dark. A traveller, half frozen. What do you owe him?"}, {"n": 19, "act": 4, "lay": "full-frame slide", "slide": 19, "time": "", "text": "The Norse had an answer, in verse. It is called the Hávamál, the Sayings of the High One, and much of it is advice on how to be a good guest, and a good host. [pause 1s] Scholars think it was composed around the Viking Age, perhaps between 900 and 1000."}, {"n": 20, "act": 4, "lay": "full-frame slide", "slide": 20, "time": "", "text": "And here is its answer. [pause 1s] Fire he needs, who with frozen knees has come from the cold without. Food and clothes must the farer have, the man from the mountains come. [pause 1s] Water and towels, and welcoming speech, should he find who comes to the feast."}, {"n": 21, "act": 4, "lay": "full-frame slide", "slide": 21, "time": "", "text": "But the poem has advice for the guest too. Listen more than you talk. Don't drink too much ale. [pause 1s] And don't stay too long, because love becomes loathing, if long one sits by the hearth in another's home."}, {"n": 22, "act": 4, "lay": "full-frame slide", "slide": 22, "time": "", "text": "And some of it is simply tender. [pause 1s] Young was I once, and wandered alone. Rich did I feel when a comrade I found, for man is man's delight. In a long dark winter, a guest was not a burden. A guest was news, and company, and a story."}, {"n": 23, "act": 4, "lay": "full-frame slide", "slide": 23, "time": "", "text": "Outsiders noticed these northerners too. In 922, an envoy from Baghdad, Ahmad ibn Fadlan, met Norse traders on the river Volga. [pause 1s] I have never seen more perfect physical specimens, he wrote. Tall as date palms, blond and ruddy. Each man kept an axe, a sword and a knife by him at all times."}, {"n": 24, "act": 4, "lay": "full-frame slide", "slide": 24, "time": "", "text": "He was a stranger to them, and not always a kind observer. But he wrote down what he saw, and it is one of the few eyewitness pictures we have of Norse travellers, from the outside. [pause 1s] From the inside, we have the poems. And we nearly lost them."}, {"n": 25, "act": 5, "lay": "full-frame slide", "slide": 25, "time": "", "text": "The Hávamál survives in a single book: the Codex Regius, forty-five leaves of vellum, written in Iceland in the 1270s. [pause 1s] So how did words like these last so long?"}, {"n": 26, "act": 5, "lay": "full-frame slide", "slide": 26, "time": "", "text": "For generations, most likely, they were spoken, not written, around fires like the one in our longhouse. Then an Icelandic scribe copied them down. [pause 1s] In 1662, a bishop sent the book as a gift to the king of Denmark. And on the twenty-first of April 1971, it came home to Reykjavík."}, {"n": 27, "act": 5, "lay": "full-frame slide", "slide": 27, "time": "", "text": "Ohthere's words lasted too, by a stranger route: in an English history book. [pause 1s] And they hold the oldest written use we know of the word Denmark, and perhaps of the word Norway."}, {"n": 28, "act": 5, "lay": "full-frame slide", "slide": 28, "time": "", "text": "So why did he come? [pause 1s] Honestly, nobody knows. There is no record of his journey to England, or of why he came. Historians have guessed at trade, or at a king curious about the world. [pause 1s] But we do know what he told the king about his greatest journey."}, {"n": 29, "act": 5, "lay": "full-frame slide", "slide": 29, "time": "", "text": "He wanted to see how far the land went north, and whether anyone lived beyond the empty places. So he sailed north along the coast for days, then east, then south, around the top of the world as he knew it, to the White Sea, where he met a people he called the Beormas."}, {"n": 30, "act": 5, "lay": "full-frame slide", "slide": 30, "time": "", "text": "And he went for the walrus. [pause 1s] They have very noble bone in their teeth, he told the king, and he brought some of those teeth with him, to put in Alfred's hands. That is the answer to our question: a man from the far north, holding out ivory to a king."}, {"n": 31, "act": 5, "lay": "full-frame slide", "slide": 31, "time": "", "text": "Back home, the dark would lift a little more each day after Yule. [pause 1s] The cattle would go out to grass, the boats out to sea, and the loom would still be clacking in the corner."}, {"n": 32, "act": 5, "lay": "full-frame slide", "slide": 32, "time": "", "text": "The fire burns low in the long hall. [pause 2s] Cattle die, says the Hávamál, and kinsmen die, and so one dies one's self. [pause 1s] But a noble name will never die, if good renown one gets. Eleven hundred years later, we still know the name of a man who owned six hundred reindeer, and lived further north than anyone."}, {"n": 33, "act": 5, "lay": "full-frame slide", "slide": 33, "time": "", "text": "Thank you for spending the winter with us. [pause 1s] Next time, we go to Edo, the city that became Tokyo, where bells told the hours, fire watchmen kept the night, and a German doctor walked to meet the shogun. Until then, goodnight."}];
+const FOCUS_KEY='khordegir_prompter_focus_v1';
+let i=0,auto=false,speed=1.2,fs=58,y=0,lastStep=-1,focus=false,fitRaf=0;
+const q=new URLSearchParams(location.search);
+if(q.get('s'))i=Math.max(0,Math.min(S.length-1,parseInt(q.get('s'))-1));
+if(q.get('fs'))fs=parseInt(q.get('fs'));
+if(q.get('mirror'))document.body.classList.add('mirror');
+if(q.get('auto'))auto=true;
+try{focus=localStorage.getItem(FOCUS_KEY)==='1'}catch{}
+if(q.has('focus')){const fv=q.get('focus');focus=(fv==='1'||fv==='true')}
+const fa=n=>String(n);
+function fitFocus(){
+ const w=document.getElementById('wrap'),t=document.getElementById('txt');
+ if(!w||!t||w.clientHeight<=0||w.clientWidth<=0)return;
+ let lo=12,hi=Math.max(72,Math.min(320,Math.floor(w.clientHeight*0.75))),best=lo;
+ while(lo<=hi){
+  const mid=(lo+hi)>>1;
+  t.style.setProperty('--fs',mid+'px');
+  if(t.scrollHeight<=w.clientHeight&&t.scrollWidth<=w.clientWidth){best=mid;lo=mid+1}
+  else{hi=mid-1}
+ }
+ t.style.setProperty('--fs',best+'px');
+}
+function scheduleFit(){if(!focus)return;if(fitRaf)cancelAnimationFrame(fitRaf);fitRaf=requestAnimationFrame(()=>{fitRaf=0;if(focus)fitFocus()})}
+function setFocus(on){
+ focus=!!on;
+ document.body.classList.toggle('focus-mode',focus);
+ const fb=document.getElementById('focusBtn');
+ if(fb){fb.setAttribute('aria-pressed',focus?'true':'false');fb.textContent=focus?'Exit focus (F)':'Focus (F)'}
+ try{localStorage.setItem(FOCUS_KEY,focus?'1':'0')}catch{}
+ show();
+ scheduleFit();
+}
+function show(){
+ const t=document.getElementById('txt'),w=document.getElementById('wrap');
+ if(!S.length){document.getElementById('where').textContent='No steps';document.getElementById('next').textContent='';t.textContent='';return}
+ const s=S[i],nx=S[i+1];
+ document.getElementById('where').textContent='Act '+fa(s.act)+' · step '+fa(s.n)+' of '+fa(S.length)+' · '+s.lay+(s.slide?' · slide '+fa(s.slide):'')+(s.time?' · '+s.time:'');
+ document.getElementById('next').textContent=nx?('Next: '+nx.lay+(nx.slide?' '+fa(nx.slide):'')+(nx.act!=s.act?' — end of act, stop recording':'')):'End';
+ t.textContent=s.text;y=0;t.style.transform='translateY(0)';
+ if(focus){fitFocus();return}
+ let f=fs;t.style.setProperty('--fs',f+'px');while(f>28&&t.scrollHeight>w.clientHeight){f-=2;t.style.setProperty('--fs',f+'px')}
+}
+function tick(){if(auto){y-=speed;document.getElementById('txt').style.transform='translateY('+y+'px)';}requestAnimationFrame(tick)}
+document.getElementById('focusBtn').addEventListener('click',()=>setFocus(!focus));
+document.getElementById('wrap').addEventListener('click',()=>{if(i<S.length-1){i++;show()}});
+window.addEventListener('resize',scheduleFit);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(scheduleFit);
+document.addEventListener('keydown',e=>{
+ if(e.key=='ArrowLeft'||e.key=='PageDown'){if(i<S.length-1)i++;show()}
+ else if(e.key=='ArrowRight'||e.key=='PageUp'){if(i>0)i--;show()}
+ else if(e.key==' '){auto=!auto;e.preventDefault()}
+ else if(e.key=='ArrowUp'){speed=Math.max(.2,speed-.2)}
+ else if(e.key=='ArrowDown'){speed+=.2}
+ else if(e.key=='+'||e.key=='='){fs+=4;show()}
+ else if(e.key=='-'){fs=Math.max(20,fs-4);show()}
+ else if(e.key=='m'||e.key=='M'){document.body.classList.toggle('mirror')}
+ else if(e.key=='f'||e.key=='F'){e.preventDefault();setFocus(!focus)}
+ else if(e.key=='Escape'&&focus){e.preventDefault();setFocus(false)}
+});
+setFocus(focus);tick();
+</script><div id="recdot">● REC <span id="rt"></span></div><div id="tot"></div><div id="tl"></div>
+<script>
+const ACTS={};S.forEach(x=>{ACTS[x.act]=(ACTS[x.act]||0)+1});
+const mmss=s=>{s=Math.max(0,Math.round(s));return fa(String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'))};
+function render(){const st=window.HS_STATE;if(st&&st.step-1!==lastStep){lastStep=st.step-1;if(lastStep!==i&&lastStep>=0&&lastStep<S.length){i=lastStep;show()}}const tl=document.getElementById('tl');tl.innerHTML='';let tot=0;
+ Object.keys(ACTS).forEach(a=>{a=+a;const d=document.createElement('div');d.className='act';d.style.flex=ACTS[a];
+  const tk=st?st.takes.filter(t=>t.act==a):[];const last=tk[tk.length-1];let info='not recorded';
+  if(last){d.classList.add('done');const dur=last.stop-last.start;tot+=dur;info='take '+fa(tk.length)+' · '+mmss(dur)}
+  if(st&&st.recording&&st.rec_act==a){d.classList.remove('done');d.classList.add('rec');info='recording · '+mmss(Date.now()/1000-st.rec_start)}
+  if(S[i]&&S[i].act==a)d.classList.add('here');
+  d.innerHTML='<b>Act '+fa(a)+'</b>'+info;tl.appendChild(d)});
+ document.getElementById('tot').textContent='Recorded: '+mmss(tot)+' of about '+(window.TOTAL_HINT||'')+'';
+ const rd=document.getElementById('recdot');if(st&&st.recording){rd.style.display='block';document.getElementById('rt').textContent=mmss(Date.now()/1000-st.rec_start)}else rd.style.display='none';}
+function poll(){const sc=document.createElement('script');sc.src='state.js?t='+Date.now();sc.onload=sc.onerror=()=>{sc.remove();render()};document.body.appendChild(sc)}
+setInterval(poll,1000);poll();
+</script></body></html>
