@@ -1,0 +1,82 @@
+# Image licences — What Was a Day Like at Persepolis? (Mazda Media · A Day in the Ancient World, Ep 3)
+
+All pictures are real objects, reliefs, historic photographs, 19th-century drawings and paintings, or modern site photos from Wikimedia Commons (no AI images in this episode). Each file is graded by Mazda Media (warm dim grade, 16:9 crop, or shown whole on a blurred backdrop: 'pillar' for tall pictures, 'frame' for small ones); CC BY / CC BY-SA derivatives keep their licence. `img/hd/` holds larger versions of the same files for traverses and push-ins.
+Each entry: file — Commons title · author · licence · source URL, then **Date** and **Origin** (checked 2026-12-24). No picture shows nudity or violence in focus.
+**Stand-ins (honest note):** the tablets quoted in the narration (PF 1224, PF 849, PF 2067, PF 1318, PF 1550, PF 1795, Fort. 1383) have no freely licensed photos on Commons. The deck shows real Persepolis / Achaemenid Elamite administrative tablets of the same kind (Persepolis Museum, the Oriental Institute tray, MARQ exhibition loan from the National Museum of Iran); the narration never says 'this is the tablet', and no circle or callout is used (#22). The gold daric is a real Achaemenid coin shown as an object of the period, not a portrait of Irtashduna. The Chipiez drawing is a 19th-century reconstruction (logged as such; used only for the closing shots).
+
+- `pp-tablet-oi.jpg` — Persepolis clay tablet.jpg · Pentocelo · Public domain · https://commons.wikimedia.org/wiki/File:Persepolis_clay_tablet.jpg
+  - **Date:** Achaemenid, c. 509–493 BC (archive date range) · **Origin:** Clay tablet in the Persepolis Museum, Iran (photo Pentocelo, 2007): a real Persepolis administrative tablet; stand-in for the tablets quoted.
+- `pp-tablet-2.jpg` — Persepolis tablet.jpg · Pentocelo · Public domain · https://commons.wikimedia.org/wiki/File:Persepolis_tablet.jpg
+  - **Date:** Achaemenid · **Origin:** Persepolis tablet (crop of a Pentocelo photo, public domain): stand-in for the tablets quoted.
+- `pp-tablet-seal.jpg` — PTF 1208-101.jpg · اردشیر خسروی · CC BY-SA 4.0 · https://commons.wikimedia.org/wiki/File:PTF_1208-101.jpg
+  - **Date:** Achaemenid · **Origin:** An Achaemenid administrative clay tablet with cuneiform and seal impression (Commons file 'PTF 1208-101'; photo Ardeshir Khosravi). The file name may refer to a Fortification tablet number; not identified with certainty, so it is shown only as 'a tablet of this kind'.
+- `pp-tablet-marq.jpg` (also `hd/pp-tablet-marq.jpg`) — Tablilla con inscripción cuneiforme en lengua elamita. Período aqueménida (559-331 a. C.) - MARQ.jpg · Dorieo · CC BY-SA 4.0 · https://commons.wikimedia.org/wiki/File:Tablilla_con_inscripci%C3%B3n_cuneiforme_en_lengua_elamita._Per%C3%ADodo_aquem%C3%A9nida_%28559-331_a._C.%29_-_MARQ.jpg
+  - **Date:** Achaemenid period (559–331 BC); from Persepolis · **Origin:** Elamite cuneiform tablet from Persepolis, National Museum of Iran, shown in the exhibition 'Irán, cuna de civilizaciones', MARQ Alicante 2019 (photo Dorieo).
+- `pp-tablet-box.jpg` (also `hd/pp-tablet-box.jpg`) — Persepolis Fortification Archive Tablets.jpg · Pfa16 · CC BY-SA 4.0 · https://commons.wikimedia.org/wiki/File:Persepolis_Fortification_Archive_Tablets.jpg
+  - **Date:** tablets 509–493 BC; photo 2017 · **Origin:** Persepolis Fortification Archive tablets in a storage tray at the Oriental Institute (ISAC), University of Chicago (photo Pfa16).
+- `pp-daric.jpg` — Monnaie - Darique, Or, Sardes, Lydie - btv1b84790906 (1 of 2).jpg · Sardes (Lydie ; atelier monétaire). Atelier monétaire · Public domain · https://commons.wikimedia.org/wiki/File:Monnaie_-_Darique%2C_Or%2C_Sardes%2C_Lydie_-_btv1b84790906_%281_of_2%29.jpg
+  - **Date:** Achaemenid, 5th–4th century BC · **Origin:** Gold daric minted at Sardis, Bibliothèque nationale de France (Gallica, public domain). An object of the period; not a likeness of anyone named.
+- `pp-apadana-1880s.jpg` (also `hd/pp-apadana-1880s.jpg`) — View 12 - Persépolis. Relief de l'Apadana.jpg · Luigi Pesce · Public domain · https://commons.wikimedia.org/wiki/File:View_12_-_Pers%C3%A9polis._Relief_de_l%27Apadana.jpg
+  - **Date:** 1851–1860 · **Origin:** Luigi Pesce, photograph of the Apadana reliefs (BnF / Gallica, 'View 12'), public domain.
+- `pp-apadana-view14.jpg` (also `hd/pp-apadana-view14.jpg`) — View 14 - Persepolis. Relief of Apadana.jpg · Luigi Pesce · Public domain · https://commons.wikimedia.org/wiki/File:View_14_-_Persepolis._Relief_of_Apadana.jpg
+  - **Date:** 1851–1860 · **Origin:** Luigi Pesce, photograph of the Apadana reliefs ('View 14'), public domain.
+- `pp-procession-met.jpg` (also `hd/pp-procession-met.jpg`) — Processione sulla facciata della grande scala MET DP163257.jpg · Luigi Pesce · CC0 · https://commons.wikimedia.org/wiki/File:Processione_sulla_facciata_della_grande_scala_MET_DP163257.jpg
+  - **Date:** 1858 · **Origin:** Luigi Pesce, 'Processione sulla facciata della grande scala' (procession on the great stair), Metropolitan Museum of Art (CC0).
+- `pp-guards.jpg` (also `hd/pp-guards.jpg`) — Persepolis apadana stairs guards.jpg · Bernd81 · CC BY-SA 4.0 · https://commons.wikimedia.org/wiki/File:Persepolis_apadana_stairs_guards.jpg
+  - **Date:** photo 2017 · **Origin:** Apadana stairs, Persepolis: relief of guards (photo Bernd81).
+- `pp-tree.jpg` (also `hd/pp-tree.jpg`) — Persepolis apadana stairs tree.jpg · Bernd81 · CC BY-SA 4.0 · https://commons.wikimedia.org/wiki/File:Persepolis_apadana_stairs_tree.jpg
+  - **Date:** photo 2017 · **Origin:** Apadana stairs, Persepolis: relief of a tree (photo Bernd81).
+- `pp-delegates.jpg` (also `hd/pp-delegates.jpg`) — Persepolis stairs of the Apadana relief02.JPG · Taranis-iuppiter · CC BY-SA 3.0 · https://commons.wikimedia.org/wiki/File:Persepolis_stairs_of_the_Apadana_relief02.JPG
+  - **Date:** photo 2011 · **Origin:** Apadana stairs, Persepolis: relief of delegations (photo Taranis-iuppiter).
+- `pp-bearers.jpg` (also `hd/pp-bearers.jpg`) — Persépolis, Irán, 2016-09-24, DD 43.jpg · Diego Delso · CC BY-SA 4.0 · https://commons.wikimedia.org/wiki/File:Pers%C3%A9polis%2C_Ir%C3%A1n%2C_2016-09-24%2C_DD_43.jpg
+  - **Date:** photo 2016 · **Origin:** Persepolis: reliefs of gift-bearing delegations (photo Diego Delso).
+- `pp-rows.jpg` (also `hd/pp-rows.jpg`) — Persépolis, Irán, 2016-09-24, DD 49.jpg · Diego Delso · CC BY-SA 4.0 · https://commons.wikimedia.org/wiki/File:Pers%C3%A9polis%2C_Ir%C3%A1n%2C_2016-09-24%2C_DD_49.jpg
+  - **Date:** photo 2016 · **Origin:** Persepolis: long registers of relief figures (photo Diego Delso).
+- `pp-face.jpg` (also `hd/pp-face.jpg`) — Persépolis, Irán, 2016-09-24, DD 52.jpg · Diego Delso · CC BY-SA 4.0 · https://commons.wikimedia.org/wiki/File:Pers%C3%A9polis%2C_Ir%C3%A1n%2C_2016-09-24%2C_DD_52.jpg
+  - **Date:** photo 2016 · **Origin:** Persepolis: relief head of a Persian (photo Diego Delso). Not a portrait of Parnakka; shown as a face of the period.
+- `pp-horse.jpg` (also `hd/pp-horse.jpg`) — Persépolis, Irán, 2016-09-24, DD 22.jpg · Diego Delso · CC BY-SA 4.0 · https://commons.wikimedia.org/wiki/File:Pers%C3%A9polis%2C_Ir%C3%A1n%2C_2016-09-24%2C_DD_22.jpg
+  - **Date:** photo 2016 · **Origin:** Persepolis: relief of a delegate leading a horse (photo Diego Delso).
+- `pp-guards-two.jpg` (also `hd/pp-guards-two.jpg`) — Persépolis, Irán, 2016-09-24, DD 20.jpg · Diego Delso · CC BY-SA 4.0 · https://commons.wikimedia.org/wiki/File:Pers%C3%A9polis%2C_Ir%C3%A1n%2C_2016-09-24%2C_DD_20.jpg
+  - **Date:** photo 2016 · **Origin:** Persepolis: relief of two guards (photo Diego Delso).
+- `pp-lionbull.jpg` (also `hd/pp-lionbull.jpg`) — Persépolis, Irán, 2016-09-24, DD 23.jpg · Diego Delso · CC BY-SA 4.0 · https://commons.wikimedia.org/wiki/File:Pers%C3%A9polis%2C_Ir%C3%A1n%2C_2016-09-24%2C_DD_23.jpg
+  - **Date:** photo 2016 · **Origin:** Persepolis: relief of a lion attacking a bull (photo Diego Delso); a symbolic motif, no gore.
+- `pp-hadish.jpg` (also `hd/pp-hadish.jpg`) — Hadish stairs, Persepolis 046 (8497544575).jpg · Stefan Krasowski from New York, NY, USA · CC BY 2.0 · https://commons.wikimedia.org/wiki/File:Hadish_stairs%2C_Persepolis_046_%288497544575%29.jpg
+  - **Date:** photo 2011 · **Origin:** Hadish staircase, Persepolis, with reliefs of servants and peoples of the empire (photo Stefan Krasowski).
+- `pp-terrace.jpg` (also `hd/pp-terrace.jpg`) — Persépolis, Irán, 2016-09-24, DD 01.jpg · Diego Delso · CC BY-SA 4.0 · https://commons.wikimedia.org/wiki/File:Pers%C3%A9polis%2C_Ir%C3%A1n%2C_2016-09-24%2C_DD_01.jpg
+  - **Date:** photo 2016 · **Origin:** Persepolis, the terrace (photo Diego Delso).
+- `pp-columns.jpg` (also `hd/pp-columns.jpg`) — Persépolis, Irán, 2016-09-24, DD 26.jpg · Diego Delso · CC BY-SA 4.0 · https://commons.wikimedia.org/wiki/File:Pers%C3%A9polis%2C_Ir%C3%A1n%2C_2016-09-24%2C_DD_26.jpg
+  - **Date:** photo 2016 · **Origin:** Persepolis, columns (photo Diego Delso).
+- `pp-hall.jpg` (also `hd/pp-hall.jpg`) — Persépolis, Irán, 2016-09-24, DD 37.jpg · Diego Delso · CC BY-SA 4.0 · https://commons.wikimedia.org/wiki/File:Pers%C3%A9polis%2C_Ir%C3%A1n%2C_2016-09-24%2C_DD_37.jpg
+  - **Date:** photo 2016 · **Origin:** Persepolis, column bases of a great hall (photo Diego Delso).
+- `pp-griffin.jpg` (also `hd/pp-griffin.jpg`) — Persépolis, Irán, 2016-09-24, DD 30.jpg · Diego Delso · CC BY-SA 4.0 · https://commons.wikimedia.org/wiki/File:Pers%C3%A9polis%2C_Ir%C3%A1n%2C_2016-09-24%2C_DD_30.jpg
+  - **Date:** photo 2016 · **Origin:** Persepolis, griffin (homa) capital (photo Diego Delso).
+- `pp-tachara.jpg` (also `hd/pp-tachara.jpg`) — 2018-09-21 Iran, Persepolis, Tachara (from the southeast).jpg · Laurens R. Krol · CC BY 4.0 · https://commons.wikimedia.org/wiki/File:2018-09-21_Iran%2C_Persepolis%2C_Tachara_%28from_the_southeast%29.jpg
+  - **Date:** photo 2018 · **Origin:** Persepolis, the Tachara (palace of Darius) from the south-east (photo Laurens R. Krol).
+- `pp-xerxes-palace.jpg` (also `hd/pp-xerxes-palace.jpg`) — Palace of Xerxes, Persepolis.jpg · Carole Raddato · CC BY-SA 2.0 · https://commons.wikimedia.org/wiki/File:Palace_of_Xerxes%2C_Persepolis.jpg
+  - **Date:** photo 2019 · **Origin:** Persepolis, palace doorways (Commons title 'Palace of Xerxes'; photo Carole Raddato).
+- `pp-gate.jpg` (also `hd/pp-gate.jpg`) — Gate of All Nations, Persepolis, Iran.jpg · 4009dayton · CC BY-SA 4.0 · https://commons.wikimedia.org/wiki/File:Gate_of_All_Nations%2C_Persepolis%2C_Iran.jpg
+  - **Date:** photo 2016 · **Origin:** Persepolis, the Gate of All Nations (photo 4009dayton).
+- `pp-plain.jpg` (also `hd/pp-plain.jpg`) — Persepolis (16757774537).jpg · Philipp Bock · CC BY-SA 2.0 · https://commons.wikimedia.org/wiki/File:Persepolis_%2816757774537%29.jpg
+  - **Date:** photo 2015 · **Origin:** Persepolis and the plain of Marvdasht (photo Philipp Bock).
+- `pp-gate-met.jpg` (also `hd/pp-gate-met.jpg`) — (15) -Gate of all Nations, Persepolis, Fars- MET DP203042.jpg · Luigi Pesce · CC0 · https://commons.wikimedia.org/wiki/File:%2815%29_-Gate_of_all_Nations%2C_Persepolis%2C_Fars-_MET_DP203042.jpg
+  - **Date:** 1840s · **Origin:** Luigi Pesce, the Gate of All Nations, Metropolitan Museum of Art (CC0).
+- `pp-veduta-met.jpg` (also `hd/pp-veduta-met.jpg`) — Veduta generale di Persepolis presa dalla Montagna MET DP163279.jpg · Luigi Pesce · CC0 · https://commons.wikimedia.org/wiki/File:Veduta_generale_di_Persepolis_presa_dalla_Montagna_MET_DP163279.jpg
+  - **Date:** 1858 · **Origin:** Luigi Pesce, general view of Persepolis from the mountain, Metropolitan Museum of Art (CC0).
+- `pp-ruins-sepia.jpg` (also `hd/pp-ruins-sepia.jpg`) — Ruins of Persepolis (10466472433).jpg · Gary Todd from Xinzheng, China · CC0 · https://commons.wikimedia.org/wiki/File:Ruins_of_Persepolis_%2810466472433%29.jpg
+  - **Date:** historic photo; reproduced 2007 · **Origin:** Historic photograph of the ruins of Persepolis displayed at the Oriental Institute, Chicago (photo Gary Todd, CC0).
+- `pp-schwarzenbach.jpg` (also `hd/pp-schwarzenbach.jpg`) — CH-NB - Persien, Persepolis- Ruinen - Annemarie Schwarzenbach - SLA-Schwarzenbach-A-5-04-218.jpg · Annemarie Schwarzenbach · Public domain · https://commons.wikimedia.org/wiki/File:CH-NB_-_Persien%2C_Persepolis-_Ruinen_-_Annemarie_Schwarzenbach_-_SLA-Schwarzenbach-A-5-04-218.jpg
+  - **Date:** 1933–1934 · **Origin:** Annemarie Schwarzenbach, Persepolis ruins (porch of Xerxes), Swiss Literary Archives / Swiss National Library, public domain — taken in the years the archive was found.
+- `pp-flandin-4.jpg` — Persepolis , view the ruins 4 by Eugène Flandin.jpg · Eugène Flandin · Public domain · https://commons.wikimedia.org/wiki/File:Persepolis_%2C_view_the_ruins_4_by_Eug%C3%A8ne_Flandin.jpg
+  - **Date:** 1840 · **Origin:** Eugène Flandin, view of the ruins of Persepolis (Voyage en Perse), public domain.
+- `pp-flandin-5.jpg` — Persepolis , view the ruins 5 by Eugène Flandin.jpg · Eugène Flandin · Public domain · https://commons.wikimedia.org/wiki/File:Persepolis_%2C_view_the_ruins_5_by_Eug%C3%A8ne_Flandin.jpg
+  - **Date:** 1840 · **Origin:** Eugène Flandin, view of the ruins of Persepolis, public domain.
+- `pp-chipiez.jpg` (also `hd/pp-chipiez.jpg`) — Persepolis T Chipiez.jpg · see Commons record · Public domain · https://commons.wikimedia.org/wiki/File:Persepolis_T_Chipiez.jpg
+  - **Date:** 19th century · **Origin:** Charles Chipiez (1835–1901), reconstruction drawing of the palace of Darius at Persepolis, public domain. A reconstruction, not a record.
+- `pp-pasini.jpg` — Alberto PASINI Persepolis 1856.jpg · ALBERTO PASINI (1826-1899) · Public domain · https://commons.wikimedia.org/wiki/File:Alberto_PASINI_Persepolis_1856.jpg
+  - **Date:** 1856 · **Origin:** Alberto Pasini, 'Persepolis', oil sketch, public domain.
+
+## Video clips (muted, graded; copied from videos/day-deir-el-medina-en/img/clips)
+- `clips/clip-candle.webm` — Corona.Candle.webm · Bautsch · CC0 1.0 · https://commons.wikimedia.org/wiki/File:Corona.Candle.webm
+  - **Origin:** a candle flame, used for the clerks' lamplight and the close (beats 15, 31, 32).
+- `clips/clip-hearth-fire.webm` — Valley Forge Yule Log.webm · Gregory Purifoy, National Park Service / Valley Forge National Historical Park · Public domain (work of the US federal government) · https://commons.wikimedia.org/wiki/File:Valley_Forge_Yule_Log.webm
+  - **Origin:** a hearth fire, used for baking the ration grain (beat 10).

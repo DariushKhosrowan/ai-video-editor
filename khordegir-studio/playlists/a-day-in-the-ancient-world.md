@@ -105,13 +105,22 @@ no cliffhangers, no unanswered open loops, no shock).
   HANDOFF.md for the owner to pick. The three anchor documents have no free photos: real same-village ostraca/papyri used as
   stand-ins and logged. Publish slot Mon 28 Dec 2026 20:00 UTC (series order; dry-run decides).
 
-### Ep 3 · Persia — `day-persepolis-en` — planned
+### Ep 3 · Persia — `day-persepolis-en` — **scripted 2026-12-24** (package merged; waiting for the owner's recording)
 **What Was a Day Like at Persepolis? | Calm History**
 - Anchor: the **Persepolis Fortification Tablets** (c. 509–493 BC, Elamite): rations of grain, wine and beer for workers,
   travellers with sealed travel documents on the royal roads, and extra rations for mothers after childbirth.
 - Big story: the workforce of men and women who built and ran the palace, seen through their pay slips.
 - Honesty note: the idea that Persepolis was built for Nowruz is a popular theory, not proven; say so.
 - Publish around Nowruz (20 March 2027) for search interest.
+- Built: 32 beats, 1,507 words, est. 14:36, lint 0/0, 35 real Commons pictures (no AI) + 2 clips, FACT-AUDIT F1–F17, full `youtube:` block.
+  Every tablet read in Hallock's OIP 92 translation: PF 1224 (23 Ionian mothers; 2 BAR for a son, 1 for a daughter; year 22, month 12, c. 499 BC),
+  PF 849 (Irdabama's 43 workers), Fort. 1383 + H texts (Parnakka: 18 BAR flour and ~2 sheep a day, 300 'boys'), PF 2067 (his replaced seal),
+  PF 1318 (Abbatema, India → Susa, elite guide), PF 1550 (a woman escorted to Kandahar), PF 1795 (200 marris of wine for Irtashduna, "ordered by the king").
+  Shape: no single narrator; the empire read from the bottom up through its pay slips, from one ration to the director, the road, the royal women,
+  and back to the mothers (boys paid twice girls: Hallock's "reward" reading; Brosius on near-equal births). Nowruz origin said to be a theory;
+  the fire "may have" preserved the archive; Parnakka not called Darius's uncle; US lawsuit left out. 4 hook versions in HANDOFF.md.
+  Tablet photos are labelled stand-ins (none of the quoted tablets has a free photo). Publish slot Mon 11 Jan 2027 20:00 UTC (weekly series
+  order; Nowruz 20 Mar 2027 noted as an option).
 
 ### Ep 4 · The Norse world — `day-viking-longhouse-en` — planned
 **What Was Winter Like in a Viking Longhouse? | Calm History**
@@ -173,3 +182,5 @@ Mughal Delhi · Ottoman Istanbul (Evliya Çelebi).
   Lesson: avoid Alma-Tadema bath paintings with nudity (advertiser-friendly); Commons API rate-limits, so cache and go slowly.
 - 2026-12-24 — Ep 2 Egypt built (32 beats, 14:44, lint 0/0, 29 real pictures, 4 hook options) and merged. Lesson: museum photos of the
   anchor objects are often NC-licensed; use same-site Commons documents as labelled stand-ins. Next free in order: Ep 3 Persepolis.
+- 2026-12-24 — Ep 3 Persepolis built (32 beats, 14:36, lint 0/0, 35 real pictures, 4 hook options) and merged. Lesson: Luigi Pesce's 1850s
+  photographs (MET CC0, BnF PD) and Diego Delso's numbered site series cover Persepolis well when Commons search is down. Next free in order: Ep 4 Viking longhouse.
