@@ -404,6 +404,12 @@
    "selector": "#mWordPlay,[data-feature='view.word_play']"
   },
   {
+   "id": "word_levels",
+   "before": "(new)",
+   "after": "Word Levels (wordlevels.js + word_levels.py): learn the dictionary's words world by world — View → 🗺 Word Levels…, 🗺 Levels in ★ My words and in Word Play. ~15 worlds (Food & Drink, People, Body & Health, Feelings, Animals, Nature & Weather, Places, Things & Tools, Moving & Travel, Talking & Writing, Mind & Senses, Time & Events, Work, Money & Society, Everyday Actions, Describing Words) merged from the WordNet categories; in each, levels of ~10 words from the most frequent (wordfreq Zipf) to rarer ones, built offline from the installed packs and cached (offensive, proper-noun, function and very obscure words left out). A level: meet the words (IPA, 🔊, simple meaning, offline icon), then one Word Play round per word; 80 %+ right passes (1–3 stars) and opens the next level. Map with stars and overall progress, ★ Most valuable next across worlds. Words of a passed level join ★ My words with their Leitner state (Word Play's spaced review), XP and streak shared; progress in ~/.khordegir/levels-progress.json, one POST per level (sendBeacon on close). Pictures only for the current round via /live/dict/img; never while recording.",
+   "selector": "#mWordLevels,[data-feature='view.word_levels']"
+  },
+  {
    "id": "record_recover",
    "before": "a crashed Studio / closed tab mid-take lost the beat sidecar (and the browser-only chunks)",
    "after": "the take's journal + IndexedDB copy survive: Continue take · Keep as it is · Discard (and Save / Download for browser-kept parts)",

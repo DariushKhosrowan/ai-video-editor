@@ -1,16 +1,22 @@
-# Word Play — learn your saved words
+# Word Play and Word Levels
+
+* **Word Play** asks the words you saved (★ My words) with spaced review — below.
+* **Word Levels** teaches new words from the dictionary, world by world and level by level, the most useful words
+  first — [further down](#word-levels--learn-new-words-level-by-level). Words you learn there join Word Play's review.
+
+## Word Play — learn your saved words
 
 A short game in the Studio that asks **only the words you saved** with ★ in the dictionary popup
 ([dictionary.md](dictionary.md)), with spaced review so each word comes back when it is about to be forgotten.
 
-## Open it
+### Open it
 
 * **View → ▶ Word Play… (learn your saved words)**, or
 * **View → ★ My words… → ▶ Play**.
 
 It never opens while recording, and it closes the moment Record starts (nothing is read aloud then).
 
-## A session
+### A session
 
 About **10 rounds**, mixing these modes (each round picks one the word supports, never the same mode twice in a row):
 
@@ -37,7 +43,7 @@ listening round) only when **View → Dictionary: read the word aloud when tappe
 when installed, else the browser's voice. Pictures follow Preferences → Prompter → **Show pictures of the meanings**
 (off = no picture rounds, nothing from the network).
 
-## Review scheduling (Leitner)
+### Review scheduling (Leitner)
 
 Each saved word sits in a box 1–5:
 
@@ -60,7 +66,7 @@ day), ⭐ **XP** (10 per right answer, 12 for spelling, +2 per combo step up to 
 and 📅 how many saved words are **due** today. The end screen has a small CSS-only celebration, your score and the words
 to practise.
 
-## Storage and API
+### Storage and API
 
 Progress is kept in `~/.khordegir/words-progress.json`, beside `words.json` (per user, for every project). The game
 sends it in **batches**: every 4 reviewed words, at the end of a session, when you close it, and with `sendBeacon` when
@@ -78,3 +84,99 @@ installed, the saved definition is used (definition, pairs and listening rounds 
 
 Code: `khordegir/live_ui/wordplay.js` (logic + UI), `wordplay.css`, `khordegir/word_progress.py`; tests:
 `tests/test_word_play.py` (store, endpoints, the game logic in node, a whole session in Chromium).
+
+## Word Levels — learn new words level by level
+
+Open it with **View → 🗺 Word Levels… (learn new words level by level)**, **★ My words → 🗺 Levels** or the
+**🗺 Levels** button at the top of Word Play. Like Word Play it never opens while recording and closes the moment Record
+starts.
+
+### Worlds
+
+Every word of the offline dictionary has a category — the WordNet *lexicographer file* of its main sense
+(`noun.food`, `verb.motion`, `adj.all` …). Word Levels merges the 45 categories into 15 friendly **worlds**:
+
+| World | WordNet categories |
+|---|---|
+| 🍎 Food & Drink | noun.food, verb.consumption |
+| 🧑 People | noun.person |
+| 💪 Body & Health | noun.body, verb.body, noun.state |
+| 💛 Feelings | noun.feeling, verb.emotion, noun.motive |
+| 🐾 Animals | noun.animal |
+| 🌿 Nature & Weather | noun.plant, noun.object, noun.phenomenon, noun.substance, verb.weather |
+| 🗺️ Places | noun.location |
+| 🔧 Things & Tools | noun.artifact |
+| 🏃 Moving & Travel | verb.motion |
+| 💬 Talking & Writing | noun.communication, verb.communication |
+| 🧠 Mind & Senses | noun.cognition, verb.cognition, verb.perception |
+| ⏰ Time & Events | noun.time, noun.event, noun.process |
+| 🏛️ Work, Money & Society | noun.act, noun.group, noun.possession, verb.possession, verb.social, verb.competition |
+| ✋ Everyday Actions | verb.contact, verb.change, verb.creation, verb.stative |
+| 🎨 Describing Words | adj.all, adj.ppl, adj.pert, adv.all, noun.attribute, noun.shape, noun.quantity, noun.relation |
+
+A word belongs to one world: the category of the first WordNet sense of its main part of speech (the first part of
+speech of its learner entry). *bank* is in Work, Money & Society, *run* in Moving & Travel.
+
+### Levels
+
+Inside a world the words are sorted by **value** — how often they are used (wordfreq Zipf frequency; +0.25 when Simple
+English Wiktionary has a learner definition) — and cut into **levels of 10 words**: level 1 has the most useful words,
+the later levels rarer ones (each level shows its band: very common, common, less common, rare). A world has at most 60
+levels (600 words); a last chunk of fewer than 5 words joins the level before it.
+
+Left out: words rarer than Zipf 2.5 (very obscure), offensive words (a block list, and entries whose main meaning — or
+every meaning — is labelled vulgar, offensive, derogatory or a slur; *head* with one slang sense stays), proper nouns
+(names: only capitalised in WordNet or the learner entry), function words (*the*, *of*: no WordNet sense), inflections
+without their own entry (*ran* → *run*), non-letters and one-letter words.
+
+The worlds are built **offline** from the installed packs (`en-simple.sqlite` + WordNet) by `khordegir/word_levels.py`
+and cached in `word-levels.json` in the dictionary folder; they are rebuilt only when a pack or the builder changes.
+The first time Word Levels opens it builds them in the background (the map says "Preparing the word worlds…"); `python3
+-m khordegir dictionary --levels` builds them at once, and `dictionary --install` does it after installing.
+
+### Playing a level
+
+1. **Meet the words** — the 10 words with IPA, 🔊 (a real speaker's recording when there is one, else the Studio
+   voice), part of speech, the simple meaning and the offline icon when the dictionary has one.
+2. **The quiz** — one round per word, in Word Play's round types (picture → word, definition → word, word →
+   definition, 🔊 listen → spell, fill the gap, synonym / antonym, one matching-pairs board). Distractors come from the
+   level's neighbours in the same world and are never graded. Keys **1–4** (pairs **1–8**), **Enter**, **Esc**.
+3. **The result** — 8 of 10 right (**80 %**) passes: ★ (80 %), ★★ (90 %), ★★★ (100 %). Passing opens the next level of
+   that world; the best stars are kept. Level 1 of every world is always open.
+
+The **map** shows each world with its current level, its stars and a progress bar, plus the total stars and how many
+words you have passed. **★ Most valuable next** (or **Enter** on the map) opens the best level to play across all
+worlds: in each world the first level not passed yet, and of those the one with the most frequent words.
+
+### Spaced review, XP and streak
+
+The words of a **passed** level are added to **★ My words** with their Leitner state (right → box 2, due in 2 days;
+wrong → box 1, due today), so **Word Play** brings them back when they are about to be forgotten. Turn this off on the
+map ("Add the words of passed levels to ★ My words"); words you had saved already are always updated. XP (same points
+as Word Play) and the day streak are shared with Word Play.
+
+### Pictures, sound, offline
+
+Everything works offline except Wikimedia pictures and human recordings. A picture is loaded only for the round that
+shows it, through the cached proxy `/live/dict/img` (offline: the OpenMoji icon, or the meaning as the clue); the "Meet
+the words" list shows only the offline icons. Words are read aloud by themselves only with **View → Dictionary: read
+the word aloud when tapped**; 🔊 always works on a tap; nothing is read while recording.
+
+### Storage and API
+
+`~/.khordegir/levels-progress.json`, beside `words.json` and `words-progress.json`:
+`{"levels": {"food:1": {stars, best, right, total, plays, last}}, "settings": {"feed": true}}`. A level's result is
+sent **once**, when it ends; closing the window mid-level (or leaving the page, with `sendBeacon`) sends only the XP of
+the rounds played — never one request per answer.
+
+* `GET /live/levels?today=YYYY-MM-DD` → `{ok, ready, building, error?, hint?, worlds: [{id, name, icon, blurb, words,
+  levels: [{n, band, zipf, count}]}], progress: {levels, settings}, next: {world, level, name, icon, band}, summary:
+  {stars, max_stars, levels_passed, levels, words_done, words_total}, stats, review_due, word_progress}`.
+* `GET /live/levels/level?world=food&n=3` → `{ok, world, name, icon, n, band, words, pool, levels}` (404: no such level).
+* `POST /live/levels/progress {day, world, level, results: [{word, correct}], reviews: [{word, box, due, …}],
+  meanings: {word: text}, xp, rounds, settings?: {feed}}` → the snapshot plus `level: {stars, best, right, total,
+  plays, earned, passed, unlocked_next}`. A locked level, an unknown level or bad JSON → 400; words that are not in the
+  level are ignored.
+
+Code: `khordegir/word_levels.py` (builder, cache, progress), `khordegir/live_ui/wordlevels.js` + `wordlevels.css` (the
+game; it reuses the round logic of `wordplay.js`); tests: `tests/test_word_levels.py`.

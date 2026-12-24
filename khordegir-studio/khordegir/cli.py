@@ -234,6 +234,7 @@ def build_parser() -> argparse.ArgumentParser:
     g_dic.add_argument("--with-persian", dest="with_persian", action="store_true", help="Also install the English–Persian dictionaries and the Argos en→fa translator (~143 MB more)")
     p_dic.set_defaults(with_persian=False)
     p_dic.add_argument("--lookup", default=None, help="Look a word up (JSON)")
+    p_dic.add_argument("--levels", action="store_true", help="Build (or rebuild) the Word Levels worlds from the installed dictionary now (the Studio otherwise builds them the first time Word Levels opens)")
     p_dic.add_argument("--translate", default=None, help="Translate this English text to Persian")
     p_gpu = sub.add_parser("gpu", help="Show the NVIDIA GPU, NVENC and power state; --prefer-nvidia makes Chrome/Edge use the NVIDIA GPU (Windows)")
     p_gpu.add_argument("--prefer-nvidia", action="store_true", help="Windows: set Chrome and Edge to 'High performance' in Settings → Display → Graphics")
@@ -496,6 +497,13 @@ def _dictionary_cmd(args) -> int:
         print(f"Sizes: downloaded {mb(sizes['downloads'])} · on disk {mb(sizes['total_on_disk'])} "
               f"(WordNet {mb(sizes.get('wordnet', 0))}, IPA {mb(sizes.get('ipa', 0))}, simple definitions {mb(sizes.get('simple', 0))}, "
               f"picture index {mb(sizes.get('pictures', 0))}{extra})")
+        args.levels = True  # the Word Levels worlds are built from the new packs right away
+    if getattr(args, "levels", False):
+        from . import word_levels
+        try:
+            word_levels.main_build()
+        except Exception as e:
+            print(f"✗ Word Levels: {e}")
     st = dic.status()
     print(f"Folder: {st['dir']}")
     print(f"English: WordNet {'ready' if st['wordnet'] else 'missing'} · IPA {'ready' if st['ipa'] else 'missing'}"

@@ -252,6 +252,7 @@
         <span class="wp-chip" title="Experience points" data-feature="word_play.xp">⭐ <b id="wpXp">0</b> XP</span>
         <span class="wp-chip" title="Saved words due for review today" data-feature="word_play.due">📅 <b id="wpDue">0</b> due</span>
         <span class="wp-chip wp-prog" id="wpProg"></span><span class="wp-float" id="wpFloat"></span></div>
+        <button type="button" class="wp-lv" data-wp="levels" data-feature="word_play.levels" title="Word Levels: learn new words world by world, the most useful first">🗺 Levels</button>
         <button type="button" class="wp-x" data-wp="close" title="Close (Esc)">✕</button></div>
       <div class="wp-bar"><i id="wpBar"></i></div>
       <div class="wp-stage" id="wpStage" tabindex="-1"></div>
@@ -447,7 +448,7 @@
     flush();
     const n = G.rounds.length, streak = nextStreak(G.stats, G.day);
     const missed = G.missed.filter((c) => !c.filler).slice(0, 6);
-    stage().innerHTML = `<div class="wp-end" data-feature="word_play.summary"><div class="wp-burst" aria-hidden="true">${"⭐✨🎉⭐✨🌟⭐✨🎉🌟".split("").filter((x) => x.trim()).map((e, i) => `<span style="--a:${i * 36}deg">${e}</span>`).join("")}</div>
+    stage().innerHTML = `<div class="wp-end" data-feature="word_play.summary"><div class="wp-burst" aria-hidden="true">${Array.from("⭐✨🎉⭐✨🌟⭐✨🎉🌟").filter((x) => x.trim() && x !== "\ufe0f").map((e, i) => `<span style="--a:${i * 36}deg">${e}</span>`).join("")}</div>
       <p class="wp-big">${G.right} / ${n} right · +${G.xp} XP</p>
       <p>🔥 ${streak}-day streak · 📅 ${dueCount(G.words, G.progress, G.day)} still due today</p>
       ${missed.length ? `<div class="wp-missed"><div class="hint">To practise:</div>${missed.map((c) => `<div><b>${esc(c.word)}</b> <button type="button" class="wp-say" data-wp="say" data-text="${esc(c.word)}" title="Hear it">🔊</button> — ${esc(c.meaning)}</div>`).join("")}</div>` : ""}
