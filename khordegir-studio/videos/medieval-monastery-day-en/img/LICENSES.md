@@ -2,7 +2,7 @@
 
 <!-- khordegir generate: begin (managed block — edit generate.yaml, not this table) -->
 
-## Pictures made by `khordegir generate` (34)
+## Pictures made by `khordegir generate` (58)
 
 | File | Beat | Subject | Author / credit | Licence | Source |
 |---|---|---|---|---|---|
@@ -40,5 +40,29 @@
 | img/pm-rievaulx.jpg | 32 | The Abbey of Rievaulx, Penny Magazine engraving (1836) | Unknown artistUnknown artist | Public domain | https://commons.wikimedia.org/wiki/File:Penny_Magazine_1836_241_The_Abbey_of_Rievaulx.jpg |
 | img/rv-winter.jpg | 33 | Winter afternoon at Rievaulx | Colin Grice | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Winter_afternoon_at_Rievaulx_-_geograph.org.uk_-_5630154.jpg |
 | img/rv-south.jpg | 34 | Rievaulx Abbey, the presbytery seen from the south | Tilman2007 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:1175724_Rievaulx_Abbey,_Church,_Presbytery,_seen_from_the_south_Rievaulx_20240522_0050_DxO.jpg |
+| img/hd/rv-girtin-full.jpg | 1 | Thomas Girtin, Rievaulx Abbey, Yorkshire (c. 1798), whole painting | Thomas Girtin | Public domain | https://commons.wikimedia.org/wiki/File:Thomas_Girtin_-_Rievaulx_Abbey,_Yorkshire_-_Google_Art_Project.jpg |
+| img/hd/rv-ruins-sky.jpg | 2 | Rievaulx Abbey ruins (2880 px) | Juliet220 | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Rievaulx_Abbey,_Studley_Park.jpg |
+| img/hd/rv-terrace.jpg | 4 | Rievaulx Abbey from Rievaulx Terrace (2880 px) | Martin Stone | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Rievaulx_Terrace_from_Flickr_15.jpg |
+| img/hd/hx-quire.jpg | 9 | The quire, Hexham Abbey (2880 px) | Hadrianus1959 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Hexham_Abbey_(quire).jpg |
+| img/hd/rv-presbytery.jpg | 11 | Rievaulx Abbey, the presbytery (2880 px) | Tilman2007 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:1175724_Rievaulx_Abbey,_Church,_Presbytery_Rievaulx_20240522_0019_DxO.jpg |
+| img/hd/rv-arches.jpg | 12 | Rievaulx Abbey, presbytery arcades (2880 px) | Tilman2007 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:1175724_Rievaulx_Abbey,_Church,_Presbytery_Rievaulx_20240522_0006_DxO.jpg |
+| img/hd/rv-chapter-1.jpg | 13 | Rievaulx Abbey, the chapter house (2880 px) | Tilman2007 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:1175724_Rievaulx_Abbey,_Chapterhouse_Rievaulx_20240522_0096_DxO.jpg |
+| img/hd/fa-chapter-arcade.jpg | 14 | Fountains Abbey, chapter house arches (2880 px) | Daderot | Public domain | https://commons.wikimedia.org/wiki/File:Fountains_Abbey_-_North_Yorkshire,_England_-_DSC00646.jpg |
+| img/hd/gl-cloister.jpg | 16 | Cloister walk, Gloucester Cathedral (2880 px) | Tilman2007 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Cathedral_Church_of_St_Peter_and_the_Holy_and_Indivisible_Trinity,_Cloister_Gloucester_1245952_20230819_0205.jpg |
+| img/hd/rv-fields.jpg | 22 | The Rye valley from Rievaulx Terrace (2880 px) | Storye book | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Rievaulx_Terrace_6_June_2021_(38).JPG |
+| img/hd/se-calefactory.jpg | 23 | Warming room, Sénanque Abbey (2880 px) | Olivier | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Abbaye_de_S%C3%A9nanque,_calefactory.jpg |
+| img/hd/rv-refectory.jpg | 25 | Rievaulx Abbey, the refectory (2880 px) | Tilman2007 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:1175724_Rievaulx_Abbey,_Refectory_Rievaulx_20240522_0091_DxO.jpg |
+| img/hd/gl-lavatorium.jpg | 26 | The lavatorium, Gloucester Cathedral (2880 px) | Fæ | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Gloucester_Cathedral_lavatory.JPG |
+| img/hd/sv-room.jpg | 31 | Vaulted room, Silvacane Abbey (2880 px) | Jochen Jahnke | Copyrighted free use | https://commons.wikimedia.org/wiki/File:F10_44_Silvacane.0189.JPG |
+| img/hd/rv-south.jpg | 34 | Rievaulx presbytery from the south (2880 px) | Tilman2007 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:1175724_Rievaulx_Abbey,_Church,_Presbytery,_seen_from_the_south_Rievaulx_20240522_0050_DxO.jpg |
+| img/hd/rv-cloister.jpg | 16 | Rievaulx Abbey, the church and the cloister | Tilman2007 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:1175724_Rievaulx_Abbey,_Church_and_Cloisters_Rievaulx_20240522_0102_DxO.jpg |
+| img/hd/rv-chapter-3.jpg | 15 | Rievaulx Abbey, the chapter house | Tilman2007 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:1175724_Rievaulx_Abbey,_chapter_house_Rievaulx_20240522_0126_DxO.jpg |
+| img/hd/rv-north.jpg | 2 | Rievaulx Abbey church seen from the north | Tilman2007 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:1175724_Rievaulx_Abbey,_Church,_seen_from_the_North_Rievaulx_20240522_0087_DxO.jpg |
+| img/hd/rv-presbytery-2.jpg | 10 | Rievaulx Abbey, the presbytery | Tilman2007 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:1175724_Rievaulx_Abbey,_Church,_Presbytery_Rievaulx_20240522_0033_DxO.jpg |
+| img/hd/rv-presbytery-3.jpg | 33 | Rievaulx Abbey, the presbytery | Tilman2007 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:1175724_Rievaulx_Abbey,_Church,_Presbytery_Rievaulx_20240522_0072_DxO.jpg |
+| img/hd/rv-late.jpg | 34 | Rievaulx Abbey, the later (15th-16th century) buildings | Tilman2007 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:1175724_Rievaulx_Abbey,_15-16_century_parts_Rievaulx_20240522_0148_DxO.jpg |
+| img/hd/fa-cellarium.jpg | 21 | Fountains Abbey, the cellarium (lay brothers' range) | Michael D Beckwith | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Fountains_Abbey_Cellarium.jpg |
+| img/hd/fa-vaulted-walk.jpg | 8 | Fountains Abbey, vaulted walk | Colin Smith | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Fountains_Abbey_-_Vaulted_Walk_-_geograph.org.uk_-_7278068.jpg |
+| img/hd/fa-cellarium-2.jpg | 24 | Fountains Abbey, the monks' cellarium | Martin Dawes | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Fountains_Abbey_the_Cellarium_-_geograph.org.uk_-_3224074.jpg |
 
 <!-- khordegir generate: end -->

@@ -98,11 +98,14 @@
     "Westminster Abbey, The Benedictine monastery (washing trough, chapter). https://www.westminster-abbey.org/history/explore-our-history/benedictine-monastery"
   ],
   "images": {
-    "distinct_files": 34,
-    "real_photos_and_public_domain_art": 34,
+    "distinct_files": 58,
+    "real_photos_and_public_domain_art": 43,
     "ai_illustrations": 0,
     "license_log": "img/LICENSES.md",
-    "grade": "calm (generate.yaml)"
+    "grade": "calm (generate.yaml)",
+    "shots": 75,
+    "hd_versions": "img/hd/ (2880 px, 24 files incl. the whole Girtin painting) for the calm-cinema camera"
   },
-  "music": "Music: \"Too Brief A Time To Be Anything\" by HoliznaCC0 (Free Music Archive), CC0 1.0 public domain."
+  "music": "Music: \"Too Brief A Time To Be Anything\" by HoliznaCC0 (Free Music Archive), CC0 1.0 public domain.",
+  "edit_style": "calm"
 }

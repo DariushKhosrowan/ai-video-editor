@@ -40,3 +40,30 @@ images:
   - {file: pm-rievaulx.jpg, beat: 32, subject: "The Abbey of Rievaulx, Penny Magazine engraving (1836)", commons: "File:Penny Magazine 1836 241 The Abbey of Rievaulx.jpg", crop: 0.5}
   - {file: rv-winter.jpg, beat: 33, subject: "Winter afternoon at Rievaulx", commons: "File:Winter afternoon at Rievaulx - geograph.org.uk - 5630154.jpg", crop: 0.5}
   - {file: rv-south.jpg, beat: 34, subject: "Rievaulx Abbey, the presbytery seen from the south", commons: "File:1175724 Rievaulx Abbey, Church, Presbytery, seen from the south Rievaulx 20240522 0050 DxO.jpg", crop: 0.5}
+  # ---- calm cinema (edit_style: calm): higher-resolution versions for slow push-ins (img/hd/, 2880x1620) and a
+  #      whole-painting file for the opening traverse; same sources, same crop, same calm grade.
+  - {file: img/hd/rv-girtin-full.jpg, beat: 1, size: [3200, 2415], subject: "Thomas Girtin, Rievaulx Abbey, Yorkshire (c. 1798), whole painting", commons: "File:Thomas Girtin - Rievaulx Abbey, Yorkshire - Google Art Project.jpg"}
+  - {file: img/hd/rv-ruins-sky.jpg, beat: 2, size: [2880, 1620], subject: "Rievaulx Abbey ruins (2880 px)", commons: "File:Rievaulx Abbey, Studley Park.jpg", crop: 0.5}
+  - {file: img/hd/rv-terrace.jpg, beat: 4, size: [2880, 1620], subject: "Rievaulx Abbey from Rievaulx Terrace (2880 px)", commons: "File:Rievaulx Terrace from Flickr 15.jpg", crop: 0.5}
+  - {file: img/hd/hx-quire.jpg, beat: 9, size: [2880, 1620], subject: "The quire, Hexham Abbey (2880 px)", commons: "File:Hexham Abbey (quire).jpg", crop: 0.55}
+  - {file: img/hd/rv-presbytery.jpg, beat: 11, size: [2880, 1620], subject: "Rievaulx Abbey, the presbytery (2880 px)", commons: "File:1175724 Rievaulx Abbey, Church, Presbytery Rievaulx 20240522 0019 DxO.jpg", crop: 0.5}
+  - {file: img/hd/rv-arches.jpg, beat: 12, size: [2880, 1620], subject: "Rievaulx Abbey, presbytery arcades (2880 px)", commons: "File:1175724 Rievaulx Abbey, Church, Presbytery Rievaulx 20240522 0006 DxO.jpg", crop: 0.5}
+  - {file: img/hd/rv-chapter-1.jpg, beat: 13, size: [2880, 1620], subject: "Rievaulx Abbey, the chapter house (2880 px)", commons: "File:1175724 Rievaulx Abbey, Chapterhouse Rievaulx 20240522 0096 DxO.jpg", crop: 0.5}
+  - {file: img/hd/fa-chapter-arcade.jpg, beat: 14, size: [2880, 1620], subject: "Fountains Abbey, chapter house arches (2880 px)", commons: "File:Fountains Abbey - North Yorkshire, England - DSC00646.jpg", crop: 0.5}
+  - {file: img/hd/gl-cloister.jpg, beat: 16, size: [2880, 1620], subject: "Cloister walk, Gloucester Cathedral (2880 px)", commons: "File:Cathedral Church of St Peter and the Holy and Indivisible Trinity, Cloister Gloucester 1245952 20230819 0205.jpg", crop: 0.5}
+  - {file: img/hd/rv-fields.jpg, beat: 22, size: [2880, 1620], subject: "The Rye valley from Rievaulx Terrace (2880 px)", commons: "File:Rievaulx Terrace 6 June 2021 (38).JPG", crop: 0.5}
+  - {file: img/hd/se-calefactory.jpg, beat: 23, size: [2880, 1620], subject: "Warming room, Sénanque Abbey (2880 px)", commons: "File:Abbaye de Sénanque, calefactory.jpg", crop: [1380, 690, 4608, 2506]}
+  - {file: img/hd/rv-refectory.jpg, beat: 25, size: [2880, 1620], subject: "Rievaulx Abbey, the refectory (2880 px)", commons: "File:1175724 Rievaulx Abbey, Refectory Rievaulx 20240522 0091 DxO.jpg", crop: 0.5}
+  - {file: img/hd/gl-lavatorium.jpg, beat: 26, size: [2880, 1620], subject: "The lavatorium, Gloucester Cathedral (2880 px)", commons: "File:Gloucester Cathedral lavatory.JPG", crop: 0.5}
+  - {file: img/hd/sv-room.jpg, beat: 31, size: [2880, 1620], subject: "Vaulted room, Silvacane Abbey (2880 px)", commons: "File:F10 44 Silvacane.0189.JPG", crop: 0.5}
+  - {file: img/hd/rv-south.jpg, beat: 34, size: [2880, 1620], subject: "Rievaulx presbytery from the south (2880 px)", commons: "File:1175724 Rievaulx Abbey, Church, Presbytery, seen from the south Rievaulx 20240522 0050 DxO.jpg", crop: 0.5}
+  # ---- calm cinema: extra real pictures for the 2nd and 3rd shots of a beat (2880x1620)
+  - {file: img/hd/rv-cloister.jpg, beat: 16, size: [2880, 1620], subject: "Rievaulx Abbey, the church and the cloister", commons: "File:1175724 Rievaulx Abbey, Church and Cloisters Rievaulx 20240522 0102 DxO.jpg", crop: 0.5}
+  - {file: img/hd/rv-chapter-3.jpg, beat: 15, size: [2880, 1620], subject: "Rievaulx Abbey, the chapter house", commons: "File:1175724 Rievaulx Abbey, chapter house Rievaulx 20240522 0126 DxO.jpg", crop: 0.5}
+  - {file: img/hd/rv-north.jpg, beat: 2, size: [2880, 1620], subject: "Rievaulx Abbey church seen from the north", commons: "File:1175724 Rievaulx Abbey, Church, seen from the North Rievaulx 20240522 0087 DxO.jpg", crop: 0.5}
+  - {file: img/hd/rv-presbytery-2.jpg, beat: 10, size: [2880, 1620], subject: "Rievaulx Abbey, the presbytery", commons: "File:1175724 Rievaulx Abbey, Church, Presbytery Rievaulx 20240522 0033 DxO.jpg", crop: 0.5}
+  - {file: img/hd/rv-presbytery-3.jpg, beat: 33, size: [2880, 1620], subject: "Rievaulx Abbey, the presbytery", commons: "File:1175724 Rievaulx Abbey, Church, Presbytery Rievaulx 20240522 0072 DxO.jpg", crop: 0.5}
+  - {file: img/hd/rv-late.jpg, beat: 34, size: [2880, 1620], subject: "Rievaulx Abbey, the later (15th-16th century) buildings", commons: "File:1175724 Rievaulx Abbey, 15-16 century parts Rievaulx 20240522 0148 DxO.jpg", crop: 0.5}
+  - {file: img/hd/fa-cellarium.jpg, beat: 21, size: [2880, 1620], subject: "Fountains Abbey, the cellarium (lay brothers' range)", commons: "File:Fountains Abbey Cellarium.jpg", crop: 0.5}
+  - {file: img/hd/fa-vaulted-walk.jpg, beat: 8, size: [2880, 1620], subject: "Fountains Abbey, vaulted walk", commons: "File:Fountains Abbey - Vaulted Walk - geograph.org.uk - 7278068.jpg", crop: 0.5}
+  - {file: img/hd/fa-cellarium-2.jpg, beat: 24, size: [2880, 1620], subject: "Fountains Abbey, the monks' cellarium", commons: "File:Fountains Abbey the Cellarium - geograph.org.uk - 3224074.jpg", crop: 0.5}

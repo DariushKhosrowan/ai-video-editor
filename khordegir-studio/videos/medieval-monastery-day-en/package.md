@@ -5,9 +5,9 @@ One winter day at Rievaulx Abbey (North Yorkshire) in the 1160s, under the Rule 
 stair, Vigils and Lauds, the chapter house, reading in the cloister, work, the warming house, one silent meal with a reader and
 hand signs, Vespers, Compline and the silence after it. Episode 2 of the playlist *Calm Medieval Life | History for Bedtime*.
 
-Status (2026-12-21): script fact-checked (`FACT-AUDIT.md`, F1–F31), **34 beats / 1,412 words, est. 13:55** at 110 wpm incl.
-pauses (≤ 15:00), 5 calm chapters; `video.yaml` lint **0 errors / 0 warnings** (`lint` and `lint --fit`); 34 stills, 0 QA flags
-(`preview/contact-sheet.jpg`); 3 thumbnails; **34 real public-domain / CC pictures, 0 AI**, all made by `khordegir generate` from
+Status (2026-12-24): script fact-checked (`FACT-AUDIT.md`, F1–F31), **34 beats / 1,412 words, est. 13:55** at 110 wpm incl.
+pauses (≤ 15:00), 5 calm chapters; `video.yaml` lint **0 errors / 0 warnings** (`lint` and `lint --fit`); calm cinema edit (`edit_style: calm`, 75 shots, 2–3 per beat, chapter cards, ambient life); 34 stills, 0 QA flags
+(`preview/contact-sheet.jpg`); 3 thumbnails; **43 real public-domain / CC pictures (+ 2880 px versions in img/hd/), 0 AI**, all made by `khordegir generate` from
 `generate.yaml` with one calm grade; music wired (`music:` in video.yaml). **Next: record the narration**, finish with the
 music command below, then publish (`python3 -m khordegir publish videos/medieval-monastery-day-en --dry-run` first).
 
@@ -16,7 +16,7 @@ music command below, then publish (`python3 -m khordegir publish videos/medieval
 | `process/beats.py` | Narration source of truth (34 beats, F-numbers → FACT-AUDIT) |
 | `process/gen_en.py` | Builds `video.yaml` (incl. `music:`, `youtube:`, `sources:`), `script.md`, `prompter/` |
 | `generate.yaml` | Every picture (Commons file, crop, beat) + `grade: calm`; `python3 -m khordegir generate videos/medieval-monastery-day-en` |
-| `video.yaml` | The deck: theme `mazda-media`, presenter hidden, soft fades, film grain, chapter titles only |
+| `video.yaml` | The deck: theme `mazda-media`, presenter hidden, `edit_style: calm` (2–3 slow-moving shots per beat, gentle dissolves, ambient life, chapter cards), film grain |
 | `script.md`, `prompter/` | Readable script with timestamps; teleprompter files |
 | `FACT-AUDIT.md` | Every claim → source URL |
 | `metadata.json` | Titles, description, chapters, tags, Shorts, end screen, pinned comment |
