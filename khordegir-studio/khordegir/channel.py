@@ -197,3 +197,52 @@ def render_description(ch: Dict[str, Any], parts: Dict[str, str]) -> str:
             body = h + "\n" + body
         blocks.append(body)
     return "\n\n".join(blocks).strip() + "\n"
+
+
+# ------------------------------------------------------------------ series types (per-playlist format exceptions)
+# channel.yaml `series_types:` holds named overrides of this profile (e.g. `documentary` for "One Past, Two Memories": no
+# "| Calm History for Bedtime" suffix, documentary tags, ~145 wpm, its own music bed and rules). A playlist opts in with
+# `series_type: <name>`; every episode of that playlist is then checked and published with the merged profile. Playlists
+# without a series type (every calm playlist) keep the channel profile exactly as before.
+def series_type_names(ch: Dict[str, Any]) -> List[str]:
+    return sorted((ch.get("series_types") or {}).keys())
+
+
+def for_series(ch: Dict[str, Any], series_type: Optional[str]) -> Dict[str, Any]:
+    """The channel profile with the named series type merged over it (lists such as tags and rules are replaced).
+    Unknown or empty names return ``ch`` unchanged; applying the same type twice is a no-op."""
+    name = str(series_type or "").strip().lower()
+    if not name or ch.get("_series_type") == name:
+        return ch
+    over = (ch.get("series_types") or {}).get(name)
+    if not isinstance(over, dict):
+        return ch
+    out = _merge(ch, over)
+    out["_series_type"] = name
+    return out
+
+
+def series_type_of(folder: str | Path, root: Optional[str | Path] = None) -> str:
+    """The series type of the playlist an episode folder belongs to ('' when none). Looks the folder name up in
+    playlists/*.yaml, then falls back to the playlist slug in its video.yaml `youtube.playlist`."""
+    from . import playlists as pls
+    folder = Path(folder)
+    r = Path(root) if root else find_root(folder)
+    try:
+        pl = pls.playlist_of(folder.resolve().name, r)
+        if not pl:
+            vy = folder / "video.yaml"
+            if vy.is_file():
+                yt = (_yaml_load(vy.read_text(encoding="utf-8")) or {}).get("youtube") or {}
+                slug = yt.get("playlist") if isinstance(yt, dict) else None
+                pl = pls.load(str(slug), r) if slug else None
+    except (OSError, ValueError):
+        return ""
+    return str((pl or {}).get("series_type") or "").strip().lower()
+
+
+def for_episode(ch: Dict[str, Any], folder: Optional[str | Path], root: Optional[str | Path] = None) -> Dict[str, Any]:
+    """The profile an episode is published with: the channel profile, plus its playlist's series type when it has one."""
+    if not folder:
+        return ch
+    return for_series(ch, series_type_of(folder, root))

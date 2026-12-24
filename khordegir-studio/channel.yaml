@@ -61,3 +61,35 @@ rules:                             # the calm format, mirrored from PRINCIPLES.m
 - Every fact verified and logged with URLs in the video's FACT-AUDIT.md.
 - Legends labelled as legends; disputed numbers as ranges or "about"; no overclaims in titles or thumbnails.
 - Images public domain / CC (AI only for symbolic scenes, no real likeness, no logos), credited in img/LICENSES.md.
+series_types:                      # per-playlist format exceptions: a playlist sets `series_type: <name>` (khordegir/channel.py for_series)
+  documentary:                     # "One Past, Two Memories" (playlists/one-past-two-memories.yaml, series bible playlists/one-past-two-memories.md)
+    goal: >-
+      Cinematic historical inquiry: engaging 11–14 minute documentaries on how different societies remember the same
+      rulers, wars, empires and turning points, built on primary and scholarly sources.
+    format:
+      max_minutes: 14
+      words: [1600, 2000]          # at ~145 wpm (11–14 min)
+      wpm: 145
+      chapters: [6, 8]
+    title_pattern: '{story}'       # no "| Calm History for Bedtime" suffix
+    title_suffix: ''
+    default_tags: [history documentary, history explained, mazda media]
+    music_profile: documentary     # music.py PRESETS["documentary"]: low atmospheric bed, ducks under the voice
+    description:
+      welcome: ''
+      subscribe: Subscribe to Mazda Media for the next episode of the series.
+      hashtags: ['#history', '#historydocumentary', '#mazdamedia']
+      sections: [summary, chapters, sources, music, images, subscribe, hashtags]
+    checks:
+      no_sleep_words: false        # the bedtime red line does not apply
+      banned_phrases: [shocking, unbelievable, the truth they hid, everything you know is wrong]
+    rules:                         # mirrored from PRINCIPLES.md → "Series: One Past, Two Memories" (a test checks it)
+    - Cinematic historical inquiry, 11–14 minutes (~1,600–2,000 words at ~145 wpm), 6–8 chapters following the series formula.
+    - Open on a genuine contradiction in the first 30 seconds; no greeting or channel intro before it.
+    - Separate what happened (the best evidence) from how contemporaries described it and how later generations remembered it.
+    - Never treat a country as one person; name the source group (ancient Greek writers, Persian literary traditions, state narratives, textbooks of a period).
+    - Be fair, but never manufacture balance; weigh claims by the evidence.
+    - End with understanding, not a verdict.
+    - Curiosity loops are allowed and must be paid off; no hype words (shocking, unbelievable, the truth they hid, everything you know is wrong).
+    - Every fact verified and logged with URLs in the video's FACT-AUDIT.md, primary and scholarly sources first.
+    - Images public domain / CC (AI only for symbolic scenes, never presented as authentic), credited in img/LICENSES.md.

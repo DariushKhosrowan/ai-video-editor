@@ -1,0 +1,89 @@
+# Playlist · One Past, Two Memories — edit by hand or with `python3 -m khordegir playlist …` / Studio → Channel → Playlists
+# THE ONE PLACE FOR THE SERIES NAME: title / subtitle / tagline / description below. Every episode's description, pinned comment,
+# end screen and PLAN read them when `python3 process/gen_en.py` runs in its folder — rename here, then re-run the generators.
+# Format: series_type documentary (channel.yaml series_types) · series bible: playlists/one-past-two-memories.md
+title: One Past, Two Memories
+description: 'Every historical event leaves more than one memory.
+
+
+  In this series, Mazda Media explores how different societies remember the same rulers, wars, empires and turning
+  points — and why their interpretations of the past can be so different.
+
+
+  Through historical sources, forgotten perspectives and carefully researched storytelling, we look beyond familiar
+  versions of history to understand how memory, identity and power shape the stories we inherit.
+
+
+  The past happened once. Its meaning did not.'
+tags:
+- history documentary
+- history explained
+- historical memory
+- how nations remember history
+- one past two memories
+- world history
+- mazda media
+youtube_playlist_id: ''
+privacy: public
+edit_style: calm
+series_type: documentary
+subtitle: A Mazda Media history series
+tagline: The past happened once. Its meaning did not.
+episodes:
+- slug: alexander-two-memories-en
+  title: Why Do Persian and Greek Histories Tell Different Stories About Alexander the Great?
+  status: planned
+  url: ''
+  publish_at: '2027-01-01T20:00:00Z'
+- slug: british-empire-two-memories-en
+  title: Why Do Britain and India Remember the British Empire So Differently?
+  status: planned
+  url: ''
+  publish_at: '2027-01-03T20:00:00Z'
+- slug: ww2-two-memories-en
+  title: Why Does Every Country Tell a Different Story About World War II?
+  status: planned
+  url: ''
+  publish_at: '2027-01-06T20:00:00Z'
+- slug: constantinople-two-memories-en
+  title: Why Do Greece and Turkey Remember the Fall of Constantinople So Differently?
+  status: planned
+  url: ''
+  publish_at: '2027-01-08T20:00:00Z'
+- slug: vietnam-war-two-memories-en
+  title: Why Do America and Vietnam Remember the Vietnam War So Differently?
+  status: planned
+  url: ''
+  publish_at: '2027-01-10T20:00:00Z'
+- slug: adwa-two-memories-en
+  title: Why Do Ethiopia and Italy Remember the Battle of Adwa So Differently?
+  status: planned
+  url: ''
+- slug: vikings-two-memories-en
+  title: Raiders or Settlers? How Britain and Scandinavia Remember the Vikings
+  status: planned
+  url: ''
+- slug: genghis-khan-two-memories-en
+  title: Why Do Mongolia and China Remember Genghis Khan So Differently?
+  status: planned
+  url: ''
+- slug: partition-two-memories-en
+  title: Why Do India and Pakistan Remember Partition So Differently?
+  status: planned
+  url: ''
+- slug: cyrus-two-memories-en
+  title: Why Does the World Remember Cyrus the Great So Differently?
+  status: planned
+  url: ''
+- slug: saladin-two-memories-en
+  title: Why Do Crusader and Muslim Chronicles Remember Saladin So Differently?
+  status: planned
+  url: ''
+- slug: ottoman-rule-two-memories-en
+  title: Why Is Ottoman Rule Remembered So Differently in Turkey and the Balkans?
+  status: planned
+  url: ''
+- slug: arab-conquest-persia-two-memories-en
+  title: Why Is the Arab Conquest of Persia Remembered So Differently?
+  status: planned
+  url: ''

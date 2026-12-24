@@ -825,7 +825,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         from .channel import load as _load_ch, find_root as _fr
         from .project import load_yaml as _ly
         _doc = _ly((Path(res["dir"]) / "video.yaml").read_text(encoding="utf-8"))
-        _chk = _yt.validate_block(_doc.get("youtube"), _load_ch(_fr(Path(res["dir"]))))
+        from .channel import for_episode as _for_ep
+        _chk = _yt.validate_block(_doc.get("youtube"), _for_ep(_load_ch(_fr(Path(res["dir"]))), Path(res["dir"])))
         for _m in _chk["errors"]:
             print("  ✗ youtube:", _m)
         for _m in _chk["warnings"]:

@@ -992,7 +992,7 @@ def gather(folder: str | Path, video: Optional[str] = None, when: Optional[str] 
     """Every upload field for one episode, plus where each came from and warnings. No network."""
     folder = Path(folder).resolve()
     r = Path(root) if root else chn.find_root(folder)
-    ch = chn.load(r)
+    ch = chn.for_episode(chn.load(r), folder, r)   # + the playlist's series type (channel.yaml series_types)
     doc = _yaml_doc(folder)
     yt = dict(doc.get("youtube") or {}) if isinstance(doc.get("youtube"), dict) else {}
     meta_json: Dict[str, Any] = {}

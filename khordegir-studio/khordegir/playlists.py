@@ -100,6 +100,10 @@ def normalize(doc: Dict[str, Any], slug: str = "") -> Dict[str, Any]:
         out["edit_style"] = str(doc["edit_style"])
     if isinstance(doc.get("calm"), dict):
         out["calm"] = dict(doc["calm"])
+    # a series with its own format (channel.yaml `series_types:`, e.g. `documentary`) and its branding lines
+    for k in ("series_type", "subtitle", "tagline"):
+        if doc.get(k):
+            out[k] = str(doc[k])
     out["episodes"] = eps
     return out
 
