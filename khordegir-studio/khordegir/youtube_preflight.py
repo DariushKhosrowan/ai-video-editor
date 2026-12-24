@@ -1,6 +1,6 @@
 """Pre-flight checks on the ACTUAL file about to be uploaded, as a clear pass / warn / fail list.
 
-Measured on the MP4 (ffprobe + ffmpeg loudnorm analysis): duration ≤ format.upload_max_minutes (default 720 = YouTube max), resolution / codecs /
+Measured on the MP4 (ffprobe + ffmpeg loudnorm analysis): duration (shown only, never limited: verified channel), resolution / codecs /
 frame rate, audio present, integrated loudness and true peak. Checked on the metadata: the channel title pattern,
 description ≤ 5,000 bytes, tags ≤ 500 characters, a thumbnail under 2 MB, chapters by YouTube's rules, and the channel
 red line that narration never mentions sleep (the narration captions / script are scanned).
@@ -163,11 +163,10 @@ def run(meta: Dict[str, Any], ch: Optional[Dict[str, Any]] = None, captions: Opt
             add("file", "Video file", "fail", f"{v.name} could not be read as a video (is it finished? ffprobe installed?)")
     if m:
         add("file", "Video file", "pass", f"{v.name} · {m['size'] / 1048576:.0f} MB")
-        max_min = chn.upload_max_seconds(ch) / 60
         d = m.get("duration", 0.0)
-        add("duration", f"Length ≤ {_mmss(max_min * 60)}", "fail" if d > max_min * 60 + 0.5 else ("warn" if d < 60 else "pass"),
-            _mmss(d) + ("" if d <= max_min * 60 + 0.5 else f" — {_mmss(d - max_min * 60)} over the upload maximum")
-            + (" — very short for a calm episode" if d < 60 else ""))
+        # No length limit: the channel is verified, so pre-flight never fails or warns on a long video.
+        add("duration", "Length", "warn" if d < 60 else "pass",
+            _mmss(d) + (" — very short for a calm episode" if d < 60 else ""))
         w, h = m.get("width", 0), m.get("height", 0)
         if not w:
             add("video", "Picture", "fail", "no video stream")

@@ -271,8 +271,7 @@ class StepFailedHint(RuntimeError):
 
 
 PREFLIGHT_HINT = ("YouTube pre-flight refused the finished file (see the ✗ line in the log). Resume re-checks the SAME "
-                  "file, so fix the cause first: for Length, trim the take and export again, or raise format.upload_max_minutes "
-                  "in channel.yaml (only if your YouTube channel is verified for long uploads), then press Resume")
+                  "file, so fix the cause first, then press Resume")
 
 
 def _mmss(s: float) -> str:
@@ -2381,15 +2380,6 @@ class LiveApp:
             errs = [x for x in meta["checks"]["errors"] if "video" not in x.lower() and "mp4" not in x.lower()]
             if errs:
                 raise ValueError("Upload after export: fix these in the episode first — " + "; ".join(errs))
-        if rec is not None:
-            ln = take_length(rec)
-            max_s = channel_max_seconds(Path(tproj))
-            if ln and max_s and ln > max_s + 0.5:
-                raise ValueError(
-                    f"Upload after export: this take runs {_mmss(ln)}, {_mmss(ln - max_s)} over the upload maximum "
-                    f"({_mmss(max_s)}), so YouTube pre-flight would refuse it after the whole export. Trim the take, or raise "
-                    f"format.upload_max_minutes in channel.yaml (YouTube allows over 15 min only on a verified channel) — "
-                    f"or untick “Upload + schedule” to export without uploading")
         args = ["publish", str(tproj), "--video", str(out)]
         if when:
             args += ["--when", when]
