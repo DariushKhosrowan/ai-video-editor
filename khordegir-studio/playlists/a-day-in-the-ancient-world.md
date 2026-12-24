@@ -50,8 +50,25 @@ Rules that keep this series safe:
 - Thumbnail: one warm real artwork, ≤ 4 words, e.g. "A DAY IN ROME".
 - 2 Shorts per episode (optional for calm episodes): one surprising true daily-life fact each, linking the full episode.
 
+## 4b. Hooks and story craft (owner request 2026-12-24: "make the hooks and script really interesting")
+Calm does not mean flat. Every episode must be genuinely gripping while staying inside the calm rules (no hype words,
+no cliffhangers, no unanswered open loops, no shock).
+1. **Cold open (beat 1, 25–45 s), before the welcome**: open on the single most surprising, concrete, TRUE moment from the
+   anchor source, told as a scene (a person, a place, an action, one sensory detail), stacked with two or three other
+   delightful true details of the same day, then the reveal of how we know ("he wrote it down, and the letter survived").
+   Examples: Rome — a Roman who keeps his shutters closed at dawn, on purpose; Egypt — a register where a worker's excuse
+   for missing work is "brewing beer"; Persepolis — a pay slip that gives a new mother extra rations.
+2. **Beat 2 = welcome** ("Welcome. Pour yourself something warm…"), then who/where/how we know.
+3. **A natural question, answered**: beat 3 frames the question every viewer has ("what did they actually do all day?")
+   and promises the source will answer it. Never hold back an answer to the end.
+4. **Delight beats**: at least one per chapter — a real quote, a joke or complaint from the source, a price, a name, a tiny
+   human detail (Pliny's uncle: "we have lost more than ten lines"). Specific beats general every time.
+5. **Real people by name**, quoted from the source, with the document shown on screen.
+6. **Close**: a quiet "what's still with us" + a soft preview of the next episode (one sentence, not a cliffhanger).
+7. Titles and thumbnails promise exactly what the cold open delivers.
+
 ## 5. Episode anatomy (vary the order, keep the parts)
-1. Welcome + one vivid moment (a sound, a smell, a light).
+1. Cold open on the most surprising true moment (§4b), then the welcome.
 2. **Who and how we know**: the person/place and the source (show the real document).
 3. The day, hour by hour, with culture woven in: home · food · work & money · beliefs · family & society · law & danger ·
    health · leisure.
@@ -137,4 +154,5 @@ Mughal Delhi · Ottoman Istanbul (Evliya Çelebi).
 ## 8. Status log
 - 2026-12-24 — Series created: plan, principles section, playlist file (PR #54).
 - 2026-12-24 — Ep 1 Rome built (33 beats, 13:55, lint 0/0, 23 real pictures) and merged. Next: Ep 2 Egypt (`day-deir-el-medina-en`).
+- 2026-12-24 — Hook pass on Ep 1 (cold open + Pliny the Elder anecdote; 14:49) and §4b hook rules added.
   Lesson: avoid Alma-Tadema bath paintings with nudity (advertiser-friendly); Commons API rate-limits, so cache and go slowly.

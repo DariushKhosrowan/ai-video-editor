@@ -99,6 +99,7 @@ Full plan, research and episode list: `playlists/a-day-in-the-ancient-world.md` 
 - **Global rotation**: never two episodes in a row from the same region.
 - **Real pictures first** (frescoes, manuscripts, museum objects, site photos, PD/CC); AI only for symbolic scenes; never film/TV clips.
 - **Title**: `<question or story> | Calm History` (series decision 2026-12-24: no "for Bedtime" in this playlist's titles; bedtime/sleep wording stays in tags and description). Thumbnail ≤ 4 words on a real artwork.
+- **Hooks (2026-12-24)**: beat 1 is a calm cold open on the most surprising true moment of the anchor source (scene + 2–3 delightful details + "how we know"), the welcome comes second, and every chapter carries at least one delight beat (a real quote, complaint, price or name). See the series plan §4b.
 - **Owner's own voice** on every final cut.
 - Every episode is merged into master when its package is done (owner request 2026-12-24) so it can be pulled and recorded.
 
