@@ -29,7 +29,7 @@ def S(pic, move, focus=(50, 50), **kw):
 
 V = {
     # ------------------------------------------------------------------ I · The first hour
-    1: dict(shots=[S(HOMER, "traverse-right", (50, 55)), S(HOMER, "push-in", (78, 40), zoom=1.5)],
+    1: dict(shots=[S(CANDLE, "push-in", (40, 46)), S(im("rm-carriage"), "pan-right", (50, 50)), S(HOMER, "traverse-left", (50, 55)), S(HOMER, "push-in", (78, 40), zoom=1.5)],
             ambient=[{"type": "dust", "amount": 0.6}], card=("I", "The first hour")),
     2: dict(shots=[S(im("rm-pliny-como"), "tilt-up", (50, 55)), S(im("rm-tablet-stylus"), "pan-right", (45, 45)),
                    S(im("rm-pliny-como"), "push-in", (50, 35))],
@@ -94,7 +94,7 @@ V = {
              ambient=[{"type": "mist", "amount": 0.7}], transition="warm-dissolve"),
     25: dict(shots=[S(CARA, "traverse-up", (50, 50)), S(BATH, "pan-right", (50, 50))],
              ambient=[{"type": "mist", "amount": 0.6}], transition="push-dissolve"),
-    26: dict(shots=[S(im("rm-strigil"), "push-in", (40, 50))],
+    26: dict(shots=[S(im("rm-strigil"), "push-in", (40, 50)), S(BATH2, "pull-out", (50, 50)), S(CANDLE, "drift-left", (40, 48), start=1)],
              ambient=[{"type": "mist", "amount": 0.4}], transition="dissolve"),
     # ------------------------------------------------------------------ V · Dinner and dusk
     27: dict(shots=[S(im("rm-banquet"), "pan-right", (50, 50)), S(im("rm-banquet"), "push-in", (35, 40))],

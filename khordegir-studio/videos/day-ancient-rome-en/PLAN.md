@@ -5,7 +5,7 @@ format: PRINCIPLES.md → "Mazda Media channel theme" + "Series: A Day in the An
 One summer day in the Roman world, c. AD 100, told through Pliny the Younger's own letter to his friend Fuscus (Letter 9.36),
 with his uncle Pliny the Elder, old Spurinna, his wife Calpurnia, and Martial's hours of the Roman day.
 
-Status (2026-12-24): script fact-checked (`FACT-AUDIT.md`, F1–F18), 33 beats / 1,432 words, est. **13:55** at 110 wpm incl.
+Status (2026-12-24): script fact-checked (`FACT-AUDIT.md`, F1–F18), 33 beats / 1,528 words, est. **14:49** at 110 wpm incl.
 pauses (≤ 15:00), 5 calm chapters; `video.yaml` lint **0 errors, 0 warnings** (calm cinema); prompter (LTR); 23 real
 pictures (Wikimedia Commons, no AI) + 2 PD/CC0 clips, licences in `img/LICENSES.md`; 2 thumbnails; music wired.
 **Next: record the narration** (`RECORDING-CHECKLIST.md`), then finish with the music bed and publish.
@@ -44,10 +44,10 @@ Every detail comes from Roman sources: Pliny's own letters and the poet Martial.
 
 Chapters
 00:00 The first hour
-03:23 A room kept dark
-06:36 The middle of the day
-09:06 The baths
-11:07 Dinner and dusk
+03:55 A room kept dark
+07:09 The middle of the day
+09:39 The baths
+12:01 Dinner and dusk
 
 Sources
 - Pliny the Younger, Letters 9.36, 3.1, 3.5, 4.19, 1.9, 5.6, 6.16 (tr. J. B. Firth): https://www.attalus.org/pliny/ep9.html

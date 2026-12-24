@@ -1,12 +1,14 @@
 # What Was a Normal Day Like in Ancient Rome? | Calm History
 
-_1494 words · about 9:58 at 150 words per minute. Generated from video.yaml; edit video.yaml, not this file._
+_1594 words · about 10:38 at 150 words per minute. Generated from video.yaml; edit video.yaml, not this file._
 
 ## THE FIRST HOUR
 
-Welcome. Pour yourself something warm, and settle in. [pause 2s] Tonight we spend a single day in the Roman world, almost two thousand years ago. And we will spend it with a man who wrote down, in his own words, exactly how his days went. His name was Gaius Plinius Caecilius Secundus. We know him as Pliny the Younger. He was a lawyer, a senator and a writer, born around the year sixty-one in Comum, on Lake Como, in northern Italy. [pause 1s] A statue of him still sits on the front of the cathedral there.
+Almost two thousand years ago, a Roman gentleman woke before sunrise and did something strange. He kept his shutters closed, and lay there in the dark, on purpose. [pause 1s] Later that day he would dictate to a secretary from a moving carriage, read a speech out loud to help his stomach, and end the evening listening to a comic actor over dinner. [pause 2s] We know all of this because he wrote it down, in a letter to a friend. And the letter survived.
 
-Pliny wrote hundreds of letters to his friends, and later gathered them into books. [pause 1s] In one of them, a friend called Fuscus has asked him a simple question. How do you spend your day? [pause 2s] Pliny's answer has survived. So tonight, we will let him show us. He is not in the city. It is summer, and he is at his country house in Tuscany, in the green valley of the upper Tiber, below the Apennine hills. [pause 1s] In another letter he describes it with real love: hills covered in woods, vineyards, meadows bright with flowers, and the river carrying the harvest down to Rome.
+Welcome. Pour yourself something warm, and settle in. [pause 1s] Tonight we spend one whole Roman day with him, hour by hour, in his own words. His name was Gaius Plinius Caecilius Secundus. We know him as Pliny the Younger: a lawyer, a senator and a writer, born around the year sixty-one in Comum, on Lake Como. A statue of him still sits on the front of the cathedral there.
+
+Pliny wrote hundreds of letters, and later gathered them into books. [pause 1s] In one of them, a friend called Fuscus has asked him a simple question. How do you spend your day? [pause 2s] It is the question we all ask about the past. And for once, someone answered it. He is not in the city. It is summer, and he is at his country house in Tuscany, in the green valley of the upper Tiber, below the Apennine hills. [pause 1s] In another letter he describes it with real love: hills covered in woods, vineyards, meadows bright with flowers, and the river carrying the harvest down to Rome.
 
 First, a word about time. A Roman did not count the day from midnight. The daylight was divided into twelve hours, beginning at sunrise. [pause 1s] So the hours stretched in summer and shrank in winter. Near Rome, a summer hour was about an hour and a quarter of ours. A winter hour, about three quarters. Pliny wakes, he says, whenever he likes. Usually around the first hour. Often earlier, and rarely later. [pause 2s] The house is still cool and dim. Around him lives a whole household: his wife, Calpurnia, guests, and the many servants, enslaved and freed, who were up long before him.
 
@@ -36,7 +38,7 @@ In the afternoon came the part of the day many Romans loved most. The baths. [pa
 
 There was no soap as we know it. Bathers rubbed oil into the skin, and then scraped it off again with a curved metal tool called a strigil, taking the dust and the sweat away with it. A large bath led from warm rooms to hot ones, and then to a cold plunge. The tepidarium, the caldarium, and the frigidarium. [pause 2s] Great country houses like Pliny's had baths of their own.
 
-In the towns, the public baths were for nearly everyone. For a very small fee, a shopkeeper and a senator could sit in the same warm water. [pause 1s] They were places to talk, to do a little business, and to hear the news. Even here, Pliny's uncle would not rest. While he was being scraped and rubbed down, he listened to a reader, or dictated.
+In the towns, the public baths were for nearly everyone. For a very small fee, a shopkeeper and a senator could sit in the same warm water. [pause 1s] They were places to talk, to do a little business, and to hear the news. Even here, Pliny's uncle would not rest. While he was being scraped and rubbed down, he listened to a reader, or dictated. [pause 1s] Once, at dinner, a friend made the reader go back over a word he had said wrongly. Did you understand it, the uncle asked? Yes. Then why make him go back? We have lost more than ten lines.
 
 ## DINNER AND DUSK
 

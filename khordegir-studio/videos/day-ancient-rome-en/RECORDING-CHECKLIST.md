@@ -13,7 +13,7 @@ Paper copy: `script.md` (same text, with timestamps).
 - [ ] Warm up with the welcome (beat 1) and the close (beat 32).
 
 ## Pace and delivery
-- **Slow, soft, low.** ~110 wpm: 1,432 words + pauses ≈ **13:55** (hard limit 15:00). Beats 1–3 ≈ 80 s together.
+- **Slow, soft, low.** ~110 wpm: 1,528 words + pauses ≈ **14:49** (hard limit 15:00). Beats 1–3 ≈ 100 s together (beat 1 is the cold open: calm, curious).
 - `[pause 1s]` / `[pause 2s]` = real silence. Breathe there.
 - No hype, no dramatic stress. Never ad-lib anything about sleep.
 - Quotes from Pliny and Martial (beats 8, 13, 30): read them plainly, a touch slower, as if reading a friend's letter.

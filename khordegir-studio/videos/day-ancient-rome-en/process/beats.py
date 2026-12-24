@@ -31,17 +31,20 @@ def beat(act, say, photo, **f):
 P936 = "Pliny, Letters 9.36 (to Fuscus)"
 
 # ======================================================================= I · THE FIRST HOUR
-beat(1, "Welcome. Pour yourself something warm, and settle in. [pause 2s] "
-        "Tonight we spend a single day in the Roman world, almost two thousand years ago. "
-        "And we will spend it with a man who wrote down, in his own words, exactly how his days went.",
-     "img/rm-reading-homer.jpg", writer_note="Welcome. Soft, low, unhurried.")
-beat(1, "His name was Gaius Plinius Caecilius Secundus. We know him as Pliny the Younger. "
-        "He was a lawyer, a senator and a writer, born around the year sixty-one in Comum, on Lake Como, in northern Italy. [pause 1s] "
-        "A statue of him still sits on the front of the cathedral there.",
+beat(1, "Almost two thousand years ago, a Roman gentleman woke before sunrise and did something strange. "
+        "He kept his shutters closed, and lay there in the dark, on purpose. [pause 1s] "
+        "Later that day he would dictate to a secretary from a moving carriage, read a speech out loud to help his stomach, "
+        "and end the evening listening to a comic actor over dinner. [pause 2s] "
+        "We know all of this because he wrote it down, in a letter to a friend. And the letter survived.",
+     "img/rm-reading-homer.jpg", writer_note="Cold open. Calm, curious, a small smile on 'on purpose'.", source="F8 · " + P936)
+beat(1, "Welcome. Pour yourself something warm, and settle in. [pause 1s] "
+        "Tonight we spend one whole Roman day with him, hour by hour, in his own words. "
+        "His name was Gaius Plinius Caecilius Secundus. We know him as Pliny the Younger: a lawyer, a senator and a writer, "
+        "born around the year sixty-one in Comum, on Lake Como. A statue of him still sits on the front of the cathedral there.",
      "img/rm-pliny-como.jpg", source="F1, F2")
-beat(1, "Pliny wrote hundreds of letters to his friends, and later gathered them into books. [pause 1s] "
+beat(1, "Pliny wrote hundreds of letters, and later gathered them into books. [pause 1s] "
         "In one of them, a friend called Fuscus has asked him a simple question. How do you spend your day? [pause 2s] "
-        "Pliny's answer has survived. So tonight, we will let him show us.",
+        "It is the question we all ask about the past. And for once, someone answered it.",
      "img/rm-tablet-stylus.jpg", source="F3, " + P936)
 beat(1, "He is not in the city. It is summer, and he is at his country house in Tuscany, "
         "in the green valley of the upper Tiber, below the Apennine hills. [pause 1s] "
@@ -144,7 +147,9 @@ beat(4, "In the towns, the public baths were for nearly everyone. "
         "They were places to talk, to do a little business, and to hear the news.",
      "img/rm-caracalla.jpg", source="F16")
 beat(4, "Even here, Pliny's uncle would not rest. "
-        "While he was being scraped and rubbed down, he listened to a reader, or dictated.",
+        "While he was being scraped and rubbed down, he listened to a reader, or dictated. [pause 1s] "
+        "Once, at dinner, a friend made the reader go back over a word he had said wrongly. "
+        "Did you understand it, the uncle asked? Yes. Then why make him go back? We have lost more than ten lines.",
      "img/rm-strigil.jpg", source="F9 · Letters 3.5")
 
 # ======================================================================= V · DINNER AND DUSK
