@@ -1,0 +1,108 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><title>Teleprompter</title>
+<style>
+@font-face{font-family:V;src:url("fonts/Vazirmatn-Bold.ttf")}
+html,body{margin:0;background:#000;color:#fff;font-family:V,Vazirmatn,Tahoma,sans-serif;overflow:hidden;height:100%}
+#bar{position:fixed;top:0;left:0;right:0;background:#111;color:#FFD600;font-size:22px;padding:8px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:2}
+#bar-end{display:flex;align-items:center;gap:12px}
+#next{color:#9E9E9E}
+#focusBtn{background:#222;color:#FFD600;border:1px solid rgba(255,214,0,.45);border-radius:6px;padding:4px 10px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
+#focusBtn:hover{background:#333}
+#wrap{position:absolute;top:50px;bottom:122px;left:0;right:0;overflow:hidden;cursor:pointer}
+#txt{padding:30px 6%;font-size:var(--fs,46px);line-height:1.75;text-align:left;white-space:pre-wrap;word-break:break-word}
+#txt .cur{color:#fff}
+#guide{position:fixed;top:32%;left:0;right:0;height:3px;background:rgba(255,214,0,.35);z-index:1;pointer-events:none}
+body.mirror #wrap{transform:scaleX(-1)}
+#help{position:fixed;bottom:2px;left:10px;font-size:13px;color:#555}
+#tl{position:fixed;bottom:22px;left:10px;right:10px;height:64px;display:flex;gap:6px;z-index:3;direction:ltr}
+.act{position:relative;background:#222;border-radius:8px;overflow:hidden;color:#bbb;font-size:15px;padding:6px 8px;box-sizing:border-box}
+.act.done{background:#1B5E20;color:#fff}.act.rec{background:#B71C1C;color:#fff;animation:p 1s infinite}
+.act.here{outline:3px solid #FFD600}
+@keyframes p{50%{background:#E53935}}
+.act b{display:block;font-size:16px}
+#tot{position:fixed;bottom:92px;left:14px;font-size:16px;color:#9E9E9E;z-index:3}
+#recdot{position:fixed;top:60px;left:16px;font-size:22px;color:#E53935;z-index:3;display:none}
+body.focus-mode #bar,body.focus-mode #guide,body.focus-mode #help,body.focus-mode #recdot,body.focus-mode #tot,body.focus-mode #tl{display:none!important}
+body.focus-mode #wrap{position:fixed;inset:0;top:0;bottom:0;left:0;right:0;display:flex;flex-direction:column;justify-content:center;align-items:stretch;overflow:hidden;cursor:pointer}
+body.focus-mode #txt{padding:4vh 5vw;box-sizing:border-box;width:100%;font-size:var(--fs,46px);line-height:1.5;text-align:left;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+#txt{direction:ltr;font-family:Inter,'Segoe UI',Arial,sans-serif}</style></head><body>
+<div id="bar"><span id="where"></span><span id="bar-end"><span id="next"></span><button id="focusBtn" type="button" aria-pressed="false" title="Focus mode / max text (F)">Focus (F)</button></span></div><div id="guide"></div>
+<div id="wrap"><div id="txt"></div></div>
+<div id="help">←/→ or click: step · Space: auto-scroll · ↑/↓ speed · +/- size · M mirror · F focus</div>
+<script>window.TOTAL_HINT="11:10";
+const S=[{"n": 1, "act": 1, "lay": "full-frame slide", "slide": 1, "time": "", "text": "In 1691, in a great hall in Edo, the city we now call Tokyo, a German doctor was asked by the ruler of Japan to dance. [pause 1s] Then to jump, to pretend to be drunk, to speak broken Japanese, and to sing. [pause 1s] So he did. He sang a love song, in German. How do we know? Because he wrote it all down."}, {"n": 2, "act": 1, "lay": "full-frame slide", "slide": 2, "time": "", "text": "His name was Engelbert Kaempfer, and his book about Japan was read across Europe for more than a century. [pause 1s] By the end of tonight, you'll know what he saw on the road into what may have been the largest city in the world, how a city of wood and paper lived with fire, how its people told the time with hours that changed length, and why the shogun wanted to watch him dance."}, {"n": 3, "act": 1, "lay": "full-frame slide", "slide": 3, "time": "", "text": "Welcome to Mazda Media. Pour yourself something warm, and settle in. [pause 1s] Tonight we spend a day in Edo, around the year 1691, with a curious foreigner as our guide. We'll walk in with him over the most famous bridge in the country, and end the day in the shogun's own hall."}, {"n": 4, "act": 1, "lay": "full-frame slide", "slide": 4, "time": "", "text": "Kaempfer was a physician, born in Lemgo in Germany, who had already travelled through Russia, Persia and India. [pause 1s] In 1690 he arrived in Nagasaki, as doctor to the Dutch trading post on the little island of Dejima."}, {"n": 5, "act": 1, "lay": "full-frame slide", "slide": 5, "time": "", "text": "In those years, the Dutch were the only Europeans allowed to trade in Japan, and only from that island. [pause 1s] But once a year, they were summoned to pay their respects to the shogun in Edo. Kaempfer went twice, in 1691 and 1692. So, what did he see on the way in?"}, {"n": 6, "act": 2, "lay": "full-frame slide", "slide": 6, "time": "", "text": "The journey took them overland and by sea, from Nagasaki through Osaka and Kyoto, and up the great road to Edo. Kaempfer drew the procession: porters, horses, guards, and the Dutch, carried along in the middle of it all."}, {"n": 7, "act": 2, "lay": "full-frame slide", "slide": 7, "time": "", "text": "Beside him, most of the way, rode his interpreter, Imamura Genemon, from Nagasaki, who helped him with his questions. And Kaempfer had a great many questions. [pause 1s] He collected everything: plants, maps, words, roads."}, {"n": 8, "act": 2, "lay": "full-frame slide", "slide": 8, "time": "", "text": "And then, Edo. [pause 1s] They crossed bridge after bridge over small rivers and muddy ditches, and came to one bridge, he says, famous all over Japan, because from it the roads and distances to every part of the empire were measured. It was called Nihonbashi: the Bridge of Japan."}, {"n": 9, "act": 2, "lay": "full-frame slide", "slide": 9, "time": "", "text": "The main street was about fifty paces broad, and the crowd in it, he wrote, was incredible. [pause 1s] Princes and great men passed with their trains. Ladies, richly dressed, were carried in chairs and palanquins."}, {"n": 10, "act": 2, "lay": "full-frame slide", "slide": 10, "time": "", "text": "On both sides were shops: drapers, silk merchants, druggists, booksellers, glass-blowers, apothecaries, and sellers of images of the gods. [pause 1s] A black cloth hung down over half of each shop front. Multitudes of shops, he says, and well furnished."}, {"n": 11, "act": 2, "lay": "full-frame slide", "slide": 11, "time": "", "text": "How big was all this? Nobody counted exactly. But historians believe that by the early seventeen hundreds, more than a million people lived in Edo, which may have made it, by many estimates, the largest city in the world."}, {"n": 12, "act": 3, "lay": "full-frame slide", "slide": 12, "time": "", "text": "Then Kaempfer looked at the houses. [pause 1s] They were small and low, built of fir wood, with thin clay walls, divided inside into rooms by paper screens. Fine mats covered the floors. The roofs were made of wood shavings. A whole city of wood and paper. So what happens when it burns?"}, {"n": 13, "act": 3, "lay": "full-frame slide", "slide": 13, "time": "", "text": "Kaempfer had an answer to that too. [pause 1s] Almost every house, he wrote, kept a tub full of water on or under the roof, with a couple of mops, and a ladder to reach it from outside. That could put out a fire in one house."}, {"n": 14, "act": 3, "lay": "full-frame slide", "slide": 14, "time": "", "text": "But not a fire that had already taken hold. [pause 1s] Against that, they knew only one remedy: to pull down the neighbouring houses before the flames reached them. So whole companies of firemen patrolled the streets, day and night."}, {"n": 15, "act": 3, "lay": "full-frame slide", "slide": 15, "time": "", "text": "He met them on his way in: about a hundred firemen on foot, marching in order like soldiers in Europe, in brown leather coats against the heat, some with long pikes, some with fire hooks on their shoulders, and their captain on horseback in the middle."}, {"n": 16, "act": 3, "lay": "full-frame slide", "slide": 16, "time": "", "text": "The city had good reason. Thirty-four years before Kaempfer arrived, in 1657, the Great Fire of Meireki burned for three days and destroyed most of Edo, perhaps two thirds of it, and the great keep of Edo Castle itself. [pause 1s] Kaempfer saw a city that had rebuilt."}, {"n": 17, "act": 3, "lay": "full-frame slide", "slide": 17, "time": "", "text": "Later, in 1718, the townspeople's own fire brigades were made official. There were forty-seven of them, each named after a sound of the Japanese syllable poem, the iroha, and each with its own standard."}, {"n": 18, "act": 3, "lay": "full-frame slide", "slide": 18, "time": "", "text": "And at the end of a smoky, dusty day, there was the bathhouse. In Edo, the public baths had sizeable pools of hot water, and they were called yuya: hot-water shops. [pause 1s] For a few coins, a whole neighbourhood could soak."}, {"n": 19, "act": 4, "lay": "full-frame slide", "slide": 19, "time": "", "text": "Now, how did anyone know what time it was? [pause 1s] Japan used temporal hours: daytime and night-time were each divided into six parts, so in summer a daytime hour was long, and in winter it was short."}, {"n": 20, "act": 4, "lay": "full-frame slide", "slide": 20, "time": "", "text": "So clockmakers built special clocks, called wadokei, to follow the changing hours. [pause 1s] This one, made in the Edo period, has two balance arms instead of one: a clever answer to a day that kept changing its length."}, {"n": 21, "act": 4, "lay": "full-frame slide", "slide": 21, "time": "", "text": "Kaempfer noticed the night sounds too. In Osaka, on the way, the night watch announced each hour with a different instrument: a drum for the first hour after sunset, a brass gong for the second, and for midnight, a bell struck with a wooden stick."}, {"n": 22, "act": 4, "lay": "full-frame slide", "slide": 22, "time": "", "text": "And who ruled over all these hours? The fifth Tokugawa shogun, Tsunayoshi, who ruled from 1680 to 1709. [pause 1s] He loved the Noh theatre, and Chinese classics. And he is remembered for something else: his laws of compassion for living things."}, {"n": 23, "act": 4, "lay": "full-frame slide", "slide": 23, "time": "", "text": "He was born in the Year of the Dog, and Edo had many stray dogs. So his laws protected them. Huge kennels were built on the edge of the city, at Nakano and elsewhere. [pause 1s] People called him, not kindly, the Dog Shogun."}, {"n": 24, "act": 4, "lay": "full-frame slide", "slide": 24, "time": "", "text": "The kennels are said to have held tens of thousands of dogs, fed every day on rice, bean paste and sardines. [pause 1s] This was the man waiting behind the lattice, in the great hall, for the Dutch."}, {"n": 25, "act": 5, "lay": "full-frame slide", "slide": 25, "time": "", "text": "So let's go back into the hall. [pause 1s] Kaempfer was questioned about medicine. Which was the best? He answered: a spirit he called Sal volatile oleosum Sylvii. Somewhere behind the lattices, the shogun was listening."}, {"n": 26, "act": 5, "lay": "full-frame slide", "slide": 26, "time": "", "text": "The name was written down, behind the lattices. They made him repeat it several times. Could he make it? His own chief whispered to him to say no. He said yes, but not here. And the shogun asked for some to be sent on the next ships."}, {"n": 27, "act": 5, "lay": "full-frame slide", "slide": 27, "time": "", "text": "Then the shogun, who had been sitting among the ladies of the court, came closer, and sat behind the lattice, as near to them as he could. [pause 1s] And the requests began. Take off your cloaks. Stand up. Walk. Compliment each other. Dance."}, {"n": 28, "act": 5, "lay": "full-frame slide", "slide": 28, "time": "", "text": "So why ask a doctor to dance? [pause 1s] Kaempfer called it the court's diversion, and he did not enjoy it. But the shogun had almost no other way to see how Europeans moved, spoke and behaved. Japan's door to the West was one small island, and these few men were the whole view through it."}, {"n": 29, "act": 5, "lay": "full-frame slide", "slide": 29, "time": "", "text": "And it went both ways. The ambassador was spared, because he represented his masters. [pause 1s] Kaempfer was not. He danced, and he watched them watching him, and he wrote down every detail. In the end, his notes would travel much further than he ever did."}, {"n": 30, "act": 5, "lay": "full-frame slide", "slide": 30, "time": "", "text": "He left Japan in November 1692, and never came back. His History of Japan was published in English in 1727, after his death, and for over a century it was Europe's main window into Japan. [pause 1s] Then, in 1801, a Japanese translator, Shizuki Tadao, reading Kaempfer, coined a new word for his own country's policy: sakoku. The closed country."}, {"n": 31, "act": 5, "lay": "full-frame slide", "slide": 31, "time": "", "text": "A century and a half after that audience, the artist Hiroshige made his One Hundred Famous Views of Edo: the bridges, the snow, the fireworks over the river. [pause 1s] Ten years later, the city's name changed. Edo became Tokyo, in 1868."}, {"n": 32, "act": 5, "lay": "full-frame slide", "slide": 32, "time": "", "text": "The lanterns come on along Nihonbashi, as they did for him. [pause 2s] A shogun watched a stranger dance, to learn what the outside world was like. [pause 1s] And the stranger watched back, and wrote it down, so that more than three hundred years later, we can still stand in that hall, and hear him sing."}, {"n": 33, "act": 5, "lay": "full-frame slide", "slide": 33, "time": "", "text": "Thank you for spending the day with us. [pause 1s] Next time, we go to medieval London, where Thomas Becket's clerk described boys skating on bones across a frozen marsh, and a public cookshop by the river. Until then, goodnight."}];
+const FOCUS_KEY='khordegir_prompter_focus_v1';
+let i=0,auto=false,speed=1.2,fs=58,y=0,lastStep=-1,focus=false,fitRaf=0;
+const q=new URLSearchParams(location.search);
+if(q.get('s'))i=Math.max(0,Math.min(S.length-1,parseInt(q.get('s'))-1));
+if(q.get('fs'))fs=parseInt(q.get('fs'));
+if(q.get('mirror'))document.body.classList.add('mirror');
+if(q.get('auto'))auto=true;
+try{focus=localStorage.getItem(FOCUS_KEY)==='1'}catch{}
+if(q.has('focus')){const fv=q.get('focus');focus=(fv==='1'||fv==='true')}
+const fa=n=>String(n);
+function fitFocus(){
+ const w=document.getElementById('wrap'),t=document.getElementById('txt');
+ if(!w||!t||w.clientHeight<=0||w.clientWidth<=0)return;
+ let lo=12,hi=Math.max(72,Math.min(320,Math.floor(w.clientHeight*0.75))),best=lo;
+ while(lo<=hi){
+  const mid=(lo+hi)>>1;
+  t.style.setProperty('--fs',mid+'px');
+  if(t.scrollHeight<=w.clientHeight&&t.scrollWidth<=w.clientWidth){best=mid;lo=mid+1}
+  else{hi=mid-1}
+ }
+ t.style.setProperty('--fs',best+'px');
+}
+function scheduleFit(){if(!focus)return;if(fitRaf)cancelAnimationFrame(fitRaf);fitRaf=requestAnimationFrame(()=>{fitRaf=0;if(focus)fitFocus()})}
+function setFocus(on){
+ focus=!!on;
+ document.body.classList.toggle('focus-mode',focus);
+ const fb=document.getElementById('focusBtn');
+ if(fb){fb.setAttribute('aria-pressed',focus?'true':'false');fb.textContent=focus?'Exit focus (F)':'Focus (F)'}
+ try{localStorage.setItem(FOCUS_KEY,focus?'1':'0')}catch{}
+ show();
+ scheduleFit();
+}
+function show(){
+ const t=document.getElementById('txt'),w=document.getElementById('wrap');
+ if(!S.length){document.getElementById('where').textContent='No steps';document.getElementById('next').textContent='';t.textContent='';return}
+ const s=S[i],nx=S[i+1];
+ document.getElementById('where').textContent='Act '+fa(s.act)+' · step '+fa(s.n)+' of '+fa(S.length)+' · '+s.lay+(s.slide?' · slide '+fa(s.slide):'')+(s.time?' · '+s.time:'');
+ document.getElementById('next').textContent=nx?('Next: '+nx.lay+(nx.slide?' '+fa(nx.slide):'')+(nx.act!=s.act?' — end of act, stop recording':'')):'End';
+ t.textContent=s.text;y=0;t.style.transform='translateY(0)';
+ if(focus){fitFocus();return}
+ let f=fs;t.style.setProperty('--fs',f+'px');while(f>28&&t.scrollHeight>w.clientHeight){f-=2;t.style.setProperty('--fs',f+'px')}
+}
+function tick(){if(auto){y-=speed;document.getElementById('txt').style.transform='translateY('+y+'px)';}requestAnimationFrame(tick)}
+document.getElementById('focusBtn').addEventListener('click',()=>setFocus(!focus));
+document.getElementById('wrap').addEventListener('click',()=>{if(i<S.length-1){i++;show()}});
+window.addEventListener('resize',scheduleFit);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(scheduleFit);
+document.addEventListener('keydown',e=>{
+ if(e.key=='ArrowLeft'||e.key=='PageDown'){if(i<S.length-1)i++;show()}
+ else if(e.key=='ArrowRight'||e.key=='PageUp'){if(i>0)i--;show()}
+ else if(e.key==' '){auto=!auto;e.preventDefault()}
+ else if(e.key=='ArrowUp'){speed=Math.max(.2,speed-.2)}
+ else if(e.key=='ArrowDown'){speed+=.2}
+ else if(e.key=='+'||e.key=='='){fs+=4;show()}
+ else if(e.key=='-'){fs=Math.max(20,fs-4);show()}
+ else if(e.key=='m'||e.key=='M'){document.body.classList.toggle('mirror')}
+ else if(e.key=='f'||e.key=='F'){e.preventDefault();setFocus(!focus)}
+ else if(e.key=='Escape'&&focus){e.preventDefault();setFocus(false)}
+});
+setFocus(focus);tick();
+</script><div id="recdot">● REC <span id="rt"></span></div><div id="tot"></div><div id="tl"></div>
+<script>
+const ACTS={};S.forEach(x=>{ACTS[x.act]=(ACTS[x.act]||0)+1});
+const mmss=s=>{s=Math.max(0,Math.round(s));return fa(String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'))};
+function render(){const st=window.HS_STATE;if(st&&st.step-1!==lastStep){lastStep=st.step-1;if(lastStep!==i&&lastStep>=0&&lastStep<S.length){i=lastStep;show()}}const tl=document.getElementById('tl');tl.innerHTML='';let tot=0;
+ Object.keys(ACTS).forEach(a=>{a=+a;const d=document.createElement('div');d.className='act';d.style.flex=ACTS[a];
+  const tk=st?st.takes.filter(t=>t.act==a):[];const last=tk[tk.length-1];let info='not recorded';
+  if(last){d.classList.add('done');const dur=last.stop-last.start;tot+=dur;info='take '+fa(tk.length)+' · '+mmss(dur)}
+  if(st&&st.recording&&st.rec_act==a){d.classList.remove('done');d.classList.add('rec');info='recording · '+mmss(Date.now()/1000-st.rec_start)}
+  if(S[i]&&S[i].act==a)d.classList.add('here');
+  d.innerHTML='<b>Act '+fa(a)+'</b>'+info;tl.appendChild(d)});
+ document.getElementById('tot').textContent='Recorded: '+mmss(tot)+' of about '+(window.TOTAL_HINT||'')+'';
+ const rd=document.getElementById('recdot');if(st&&st.recording){rd.style.display='block';document.getElementById('rt').textContent=mmss(Date.now()/1000-st.rec_start)}else rd.style.display='none';}
+function poll(){const sc=document.createElement('script');sc.src='state.js?t='+Date.now();sc.onload=sc.onerror=()=>{sc.remove();render()};document.body.appendChild(sc)}
+setInterval(poll,1000);poll();
+</script></body></html>
