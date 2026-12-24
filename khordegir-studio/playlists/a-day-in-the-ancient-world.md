@@ -136,11 +136,19 @@ no cliffhangers, no unanswered open loops, no shock).
   survived (Codex Regius, 1270s; home to Reykjavík 21 Apr 1971), why Ohthere came (honestly unknown; he brought walrus ivory). Reconstructions labelled.
   4 hook versions in HANDOFF.md. Publish slot Mon 18 Jan 2027 20:00 UTC.
 
-### Ep 5 · Japan — `day-edo-en` — planned
+### Ep 5 · Japan — `day-edo-en` — **scripted 2026-12-24** (package merged; waiting for the owner's recording)
 **What Was a Normal Day Like in Edo, the City That Became Tokyo? | Calm History**
 - Anchor: **Engelbert Kaempfer**'s account of his journey to Edo (1691–92) + Hiroshige's *One Hundred Famous Views of
   Edo* (1856–59, PD) for pictures; city life: bathhouses, fire watch, street food, the bells that told the hours.
 - Verify: Edo population (often given as about 1 million in the 18th century; present as "about").
+- Built: 33 beats, 1,450 words, est. 13:54, lint 0/0, 32 real Commons pictures (no AI) + 1 clip, FACT-AUDIT F1–F15, full `youtube:` block.
+  Anchor read in full: Kaempfer, History of Japan (1906 ed., vol. 3, archive.org): the 1691 audience with Tsunayoshi (asked to take off his cloak, walk,
+  jump, play drunk, speak broken Japanese, dance; he sang "a love-song in High German"; "Sal volatile Oleosum Sylvii"; "Yes… but not here"), the entry
+  over Nihonbashi (streets ~50 paces broad, shop list), houses of fir wood and paper screens, roof water tubs, ~100 firemen in leather coats, the Osaka night
+  watch (said to be Osaka). Shape: opens on the climax, rewinds through road and city, returns to the hall. Population softened ("historians believe… by many
+  estimates"); kennels "said to have held tens of thousands"; b28's reason for the dance flagged as our reading; Meireki death toll, yuna, executions and
+  persecutions left out. Stand-ins labelled (audience plate tied to 1692; Hiroshige ~165 years later, said on air). 4 hook versions in HANDOFF.md.
+  Publish slot Mon 25 Jan 2027 20:00 UTC.
 
 ### Ep 6 · Aztec — `day-tenochtitlan-en` — **scripted 2026-12-24** (package merged; waiting for the owner's recording)
 **What Was a Day Like in Tenochtitlan, the City on a Lake? | Calm History**
@@ -193,3 +201,5 @@ Mughal Delhi · Ottoman Istanbul (Evliya Çelebi).
   photographs (MET CC0, BnF PD) and Diego Delso's numbered site series cover Persepolis well when Commons search is down. Next free in order: Ep 4 Viking longhouse.
 - 2026-12-24 — Ep 4 Viking longhouse built (33 beats, 14:19, lint 0/0, 28 real pictures, 4 hook options) and merged. Lesson: Wikipedia article image
   lists are a reliable way to find exact Commons titles while Commons search is down. Next free in order: Ep 5 Edo.
+- 2026-12-24 — Ep 5 Edo built (33 beats, 13:54, lint 0/0, 32 real pictures, 4 hook options) and merged. Lesson: archive.org djvu text of the
+  1906 Kaempfer edition is searchable and reliable for exact quotes. Next free in order: Ep 7 Medieval London.
