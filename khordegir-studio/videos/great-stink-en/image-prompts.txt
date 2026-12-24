@@ -1,0 +1,14 @@
+# AI image prompts — Great Stink (only symbolic beats; no real person's likeness, no logos).
+# Generated with Hark's image generator, saved as drop-ins (drop/<file>), cropped to 1920x1080 by `khordegir generate`.
+
+b001-ai-hazeriver.jpg | Photorealistic cinematic still, 16:9. A wide murky brown river under a white-hot sun and shimmering heat haze, mudbanks exposed, distant blurred Victorian skyline silhouettes, muted sepia-teal grade. No people, text, logos or identifiable landmarks.
+b004-ai-curtains.jpg | Photorealistic cinematic still, 16:9. Heavy dark Victorian curtains soaked and hanging at a tall gothic-arched window, sickly yellow-green hazy light, dust, muted sepia-teal grade. No people, text or logos.
+b005-ai-benches.jpg | Photorealistic cinematic still, 16:9. Rows of empty green leather benches in a grand wood-panelled legislative chamber, tall windows with pale light, dust, muted sepia-teal grade. No people, text, flags or logos.
+b011-ai-tunnel.jpg | Photorealistic cinematic still, 16:9. A dark brick-lined Victorian tunnel with an arched ceiling, a thin stream of water on the floor, a faint warm light far at the end, muted sepia-teal grade. No people, text or logos.
+b014-ai-lime.jpg | Photorealistic cinematic still, 16:9. Sacks and open barrels of white lime powder stacked on a stone river wharf at hazy dawn, brown river behind, heat haze, muted sepia-teal grade. No people, text, logos or landmarks.
+b019-ai-hanky.jpg | Photorealistic cinematic still, 16:9. A white linen handkerchief and a sprig of lavender on a dark wooden table beside a closed sash window, hazy light, muted sepia-teal grade. No people, text or logos.
+b024-ai-thermo.jpg | Photorealistic cinematic still, 16:9. A brass Victorian mercury thermometer in strong sunlight on a window ledge, blurred hot street behind, muted sepia-teal grade. No readable numerals, text, logos or people.
+b039-ai-pennies.jpg | Photorealistic cinematic still, 16:9. Old copper pennies and a leather ledger with blurred illegible columns on a dark wooden table, candle light, muted sepia-teal grade. No readable text, numerals, logos or people.
+b042-ai-plans.jpg | Photorealistic cinematic still, 16:9. Unrolled Victorian engineering drawings on a wooden desk with brass dividers, an inkwell and an oil lamp, plan lines blurred and illegible, muted sepia-teal grade. No readable text, logos or people.
+b053-ai-bricks.jpg | Photorealistic cinematic still, 16:9. A towering wall of stacked red clay bricks in golden low sun, shallow depth of field, muted sepia-teal grade. No people, text or logos.
+b066-ai-water.jpg | Photorealistic cinematic still, 16:9. A glass of perfectly clear water on a wooden table in soft window light, a few ripples, shallow depth of field, warm muted grade. No people, text or logos.
