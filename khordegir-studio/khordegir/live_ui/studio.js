@@ -276,7 +276,19 @@
 
   // ---------------------------------------------------------------- prompter
   const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
-  const fmtSay = (t) => esc(t || "(no narration — visual beat)").replace(/\(pause\)/gi, '<span class="pause">⏸ pause</span>');
+  // Stage directions in the narration — [pause 1s], [pause 500ms], (pause), [breath], [beat] … — are cues for the
+  // speaker, never words: the prompter shows them as small chips, Read aloud waits a pause's length and skips the rest.
+  const CUE = /^\[([a-z][a-z \-]{0,20})(?:\s+(\d+(?:\.\d+)?)\s*(ms|s|sec|secs|seconds?)?)?\s*\]$|^\(pause\)$/i;
+  function cueOf(tok) {
+    const m = CUE.exec(String(tok || "").trim()); if (!m) return null;
+    const name = (m[1] || "pause").trim().toLowerCase();
+    const n = m[2] != null ? +m[2] : null, ms = n == null ? null : /^ms$/i.test(m[3] || "") ? n : n * 1000;
+    const pause = name === "pause" || name === "beat" || name === "silence";
+    return { name, pause, ms: pause ? Math.min(10000, ms != null ? ms : 650) : 0, label: tok.trim().replace(/^[\[(]|[\])]$/g, "") };
+  }
+  const CUE_SPLIT = /(\[[a-z][a-z \-]{0,20}(?:\s+\d+(?:\.\d+)?\s*(?:ms|s|sec|secs|seconds?)?)?\s*\]|\(pause\))/i;
+  const cueHtml = (c) => `<span class="pause" title="A cue for you — not read aloud">${c.pause ? "⏸ " : ""}${esc(c.label)}</span>`;
+  const fmtSay = (t) => String(t || "").split(CUE_SPLIT).map((p, i) => { const c = i % 2 ? cueOf(p) : null; return c ? cueHtml(c) : esc(p); }).join("") || esc("(no narration — visual beat)");
   const firstLine = (t) => { const m = String(t || "").match(/^.*?[.!?](\s|$)/); return (m ? m[0] : String(t || "")).replace(/\(pause\)/gi, "").trim(); };
   let lastCue = null;
   // another window switched the project (File → Open project there, or the desktop app restarted the server on the same
@@ -1206,9 +1218,14 @@
     const chunks = [{ text: "", spans: [], gap: 0 }];
     let html = "";
     const cur = () => chunks[chunks.length - 1];
-    String(say || "").split(/(\s+|\(pause\))/i).forEach((tok) => {
+    String(say || "").split(CUE_SPLIT).flatMap((part, pi) => (pi % 2 ? [part] : part.split(/(\s+)/))).forEach((tok) => {
       if (!tok) return;
-      if (/^\(pause\)$/i.test(tok)) { html += '<span class="pause">⏸ pause</span>'; if (cur().text.trim()) chunks.push({ text: "", spans: [], gap: 650 }); else cur().gap = 650; return; }
+      const cue = cueOf(tok);
+      if (cue) { // never spoken: a pause waits its length, any other cue is skipped
+        html += cueHtml(cue);
+        if (cue.pause) { if (cur().text.trim()) chunks.push({ text: "", spans: [], gap: cue.ms }); else cur().gap = Math.max(cur().gap, cue.ms); }
+        return;
+      }
       if (/^\s+$/.test(tok)) { html += esc(tok); if (cur().text && !cur().text.endsWith(" ")) cur().text += " "; return; }
       const c = chunks.length - 1, i = cur().spans.length;
       cur().spans.push(cur().text.length); cur().text += tok;

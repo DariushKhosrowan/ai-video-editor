@@ -1115,7 +1115,7 @@ class Jobs:
         """Every job of this Studio (running and queued first, in queue order; then the ones that ended, newest first) +
         the queue settings — the Jobs & queue panel."""
         js = list(self.jobs.values())
-        run = [self.brief(j) for j in js if j.get("status") == "running"]
+        run = [self.brief(j) for j in js if j.get("status") == "running" and not j.get("dismissed")]
         run.sort(key=lambda b: (b["queued"], b.get("lane") or "", b.get("position") or 0, b.get("started") or 0))
         ended = [self.brief(j) for j in js if j.get("status") != "running" and (j.get("spec") or {}).get("steps") and not j.get("dismissed")]
         ended.sort(key=lambda b: -(b.get("finished") or b.get("started") or 0))
@@ -1169,6 +1169,9 @@ class Jobs:
         for q, kind in ((ew.Q, "export"), (uw.Q, "upload")):
             for wj in q.list_jobs():
                 cid = (wj.get("meta") or {}).get("chain")
+                if wj.get("removed"):  # removed while it was still stopping: gone from the list, dropped once it ended
+                    q.dismiss(wj["id"])
+                    continue
                 if wj["id"] in followed or (cid and cid in self.jobs) or (wj.get("state") in ENDED_W and wj.get("acked")):
                     continue
                 pr = wj.get("progress") or {}
@@ -1214,9 +1217,38 @@ class Jobs:
         elif a == "dismiss":
             if not q.dismiss(wid):
                 raise ValueError("a queued or running job cannot be dismissed — cancel it first")
+        elif a == "remove":  # whatever its state: cancelled first when it is queued / running / paused
+            if (q.get(wid) or {}).get("state") in ("queued", "running", "paused"):
+                q.cancel(wid)
+            q.update(wid, lambda w: w.update(removed=True) and None)
+            q.dismiss(wid)
         else:
-            raise ValueError(f"unknown action {a!r} (pause | resume | cancel | retry | dismiss)")
+            raise ValueError(f"unknown action {a!r} (pause | resume | cancel | retry | dismiss | remove)")
         return {"ok": True}
+
+    def remove_job(self, jid: str, wait: float = 3.0) -> Dict[str, Any]:
+        """Remove a job from the job list, whatever its state: a queued, running or paused job is cancelled first (it
+        stops cleanly; nothing it already finished is deleted), then the job and its background worker jobs leave the
+        list. Its files (the export, the upload session) stay on disk."""
+        from . import upload_worker as uw
+        from . import export_worker as ew
+        j = self.jobs.get(jid)
+        if not j:
+            raise KeyError(jid)
+        if j.get("status") in ("running", "paused"):
+            j["cancelled"] = True
+            for q, wj in self._worker_jobs_of(jid):
+                if wj.get("state") in ("queued", "running", "paused"):
+                    q.cancel(wj["id"])
+            if j.get("status") == "paused":
+                j.update(status="failed", cancelled=True, stopped=True)
+            else:
+                self.stop(jid, wait)
+        j["dismissed"] = True
+        for q, wj in self._worker_jobs_of(jid):
+            q.update(wj["id"], lambda w: w.update(removed=True) and None)
+            q.dismiss(wj["id"])  # an ended one goes now; a still-stopping one when the Jobs window next looks
+        return self.queue()
 
     def queue_action(self, body: Dict[str, Any]) -> Dict[str, Any]:
         """The Jobs & queue panel: move · now · pause (= Stop, resumable) · cancel · resume · dismiss · parallel · limit."""
@@ -1269,6 +1301,8 @@ class Jobs:
             j = self.jobs.get(jid)
             if j and j.get("status") != "running":
                 j["dismissed"] = True
+        elif a == "remove":
+            return {"ok": True, **self.remove_job(jid, float(body.get("wait") if body.get("wait") is not None else 3))}
         else:
             raise ValueError(f"unknown queue action {a!r}")
         return {"ok": True, **self.queue()}
@@ -2936,6 +2970,15 @@ class LiveApp:
                         return self._json({"ok": True, "q": q.get("q", ""), "words": dic.suggest(q.get("q", ""), lim)})
                     except Exception as e:  # never break typing: an empty list
                         return self._json({"ok": False, "words": [], "error": str(e)})
+                if p == "/live/dict/img":  # a dictionary / Word Play picture: downloaded once, then from the disk cache
+                    from . import dictionary as dic
+                    u = (parse_qs(url.query).get("u") or [""])[0]
+                    if not dic.img_allowed(u):
+                        return self._json({"ok": False, "error": "only Wikimedia pictures"}, 400)
+                    got = dic.cached_image(u)
+                    if got is None:
+                        return self._json({"ok": False, "error": "picture not available (offline?)"}, 502)
+                    return self._send(200, got[0], got[1], {"Cache-Control": "max-age=31536000, immutable", "X-Khordegir-Cache": got[2]})
                 if p.startswith("/live/dict/emoji/") and p.endswith(".svg"):  # OpenMoji icons from the picture pack (offline)
                     from . import dictionary as dic
                     svg = dic.emoji_svg(p.rsplit("/", 1)[-1][:-4])

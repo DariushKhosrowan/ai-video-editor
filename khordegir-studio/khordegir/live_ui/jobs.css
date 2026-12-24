@@ -273,3 +273,4 @@ body[data-density="detailed"] .job-line2 { display: flex; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 .sum[hidden] { display: none; }
+button.remove { margin-left: auto; }

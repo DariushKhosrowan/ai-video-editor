@@ -196,6 +196,7 @@ def argos_ready() -> bool:
 def status() -> Dict[str, Any]:
     m = _mods()
     st = {
+        "pictureCache": img_cache_stats(),
         "dir": str(data_dir()),
         "wordnet": wordnet_ready() and m["wn"],
         "ipa": ipa_ready(),
@@ -423,6 +424,102 @@ def pictures_for(synset_ids: List[str]) -> Dict[str, Dict[str, Any]]:
         out.setdefault(sid, {})["emoji"] = {"hex": hx, "name": name, "url": f"/live/dict/emoji/{hx}.svg",
                                             "credit": "OpenMoji (CC BY-SA 4.0)"}
     return out
+
+
+# ---------------------------------------------------------------- picture cache (Wikimedia images, saved once)
+# Each picture the dictionary or Word Play shows is downloaded once and kept on disk; later it is served from the disk
+# (no data used, works offline too). Least-recently-used files are pruned when the cache passes its size cap.
+IMG_HOSTS = ("commons.wikimedia.org", "upload.wikimedia.org")
+IMG_CACHE_MAX = int(os.environ.get("KHORDEGIR_IMG_CACHE_MB") or 500) * 1024 * 1024
+IMG_MAX_FILE = 15 * 1024 * 1024
+_img_lock = threading.Lock()
+_img_fetching: Dict[str, threading.Lock] = {}
+_IMG_TYPES = ((b"\xff\xd8\xff", "image/jpeg"), (b"\x89PNG", "image/png"), (b"GIF8", "image/gif"), (b"RIFF", "image/webp"))
+
+
+def img_cache_dir() -> Path:
+    return data_dir() / "img-cache"
+
+
+def _img_type(data: bytes) -> str:
+    for magic, t in _IMG_TYPES:
+        if data.startswith(magic):
+            return t
+    head = data[:512].lstrip().lower()
+    return "image/svg+xml" if head.startswith(b"<?xml") or head.startswith(b"<svg") else "application/octet-stream"
+
+
+def img_allowed(url: str) -> bool:
+    try:
+        u = urllib.parse.urlsplit(str(url or ""))
+    except ValueError:
+        return False
+    return u.scheme == "https" and (u.hostname or "") in IMG_HOSTS
+
+
+def img_cache_stats() -> Dict[str, Any]:
+    d = img_cache_dir()
+    files = [f for f in d.glob("*.img")] if d.is_dir() else []
+    return {"dir": str(d), "files": len(files), "bytes": sum(f.stat().st_size for f in files if f.exists()), "max_bytes": IMG_CACHE_MAX}
+
+
+def _img_prune(keep: Optional[Path] = None) -> None:
+    d = img_cache_dir()
+    files = []
+    for f in d.glob("*.img"):
+        try:
+            st = f.stat()
+        except OSError:
+            continue
+        files.append((st.st_mtime, st.st_size, f))
+    total = sum(s for _m, s, _f in files)
+    for _m, size, f in sorted(files):  # oldest use first
+        if total <= IMG_CACHE_MAX:
+            break
+        if keep is not None and f == keep:
+            continue
+        f.unlink(missing_ok=True)
+        total -= size
+
+
+def cached_image(url: str, timeout: float = 20.0) -> Optional[tuple]:
+    """(bytes, content type, "hit" | "miss") of a Wikimedia picture: from the disk cache when it was downloaded before
+    (its use time is refreshed), else downloaded once, saved, and the cache pruned to its cap. None when it is not a
+    Wikimedia https address or cannot be downloaded (offline): the page then shows the sense's icon."""
+    if not img_allowed(url):
+        return None
+    key = hashlib.sha256(url.encode("utf-8")).hexdigest()
+    path = img_cache_dir() / f"{key}.img"
+    with _img_lock:
+        lk = _img_fetching.setdefault(key, threading.Lock())
+    with lk:  # one download per picture, even when several popups ask at once
+        if path.is_file():
+            try:
+                data = path.read_bytes()
+                os.utime(path, None)
+                return data, _img_type(data), "hit"
+            except OSError:
+                pass
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "KhordegirStudio/1.0 (dictionary pictures; https://github.com/DariushKhosrowan/ai-video-editor)"})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                final = r.geturl()
+                if not img_allowed(final):
+                    return None
+                data = r.read(IMG_MAX_FILE + 1)
+        except Exception:
+            return None
+        if not data or len(data) > IMG_MAX_FILE or not _img_type(data).startswith("image/"):
+            return None
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = path.with_suffix(f".{os.getpid()}.{threading.get_ident()}.part")
+            tmp.write_bytes(data)
+            os.replace(tmp, path)
+            _img_prune(keep=path)
+        except OSError:
+            pass  # a full / read-only disk: still show the picture
+        return data, _img_type(data), "miss"
 
 
 def emoji_svg(hexcode: str) -> Optional[bytes]:

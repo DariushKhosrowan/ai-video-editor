@@ -127,6 +127,7 @@
   }
 
   async function act(job, mode, failed) {
+    if (mode === "restart" && !confirm("Start over? Everything this job already finished is done again from the beginning.")) return null;
     if (mode === "pause") {
       try { await fetch("/live/queue", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "pause", id: job.id }) }); } catch (_) {}
       track(job.id);

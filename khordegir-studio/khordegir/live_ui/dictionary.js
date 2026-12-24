@@ -137,15 +137,17 @@
   // The index is offline; images are Wikimedia Commons thumbnails (network). Offline / a failed image: the sense's
   // OpenMoji icon (served by the Studio, offline) or nothing.
   const online = () => typeof navigator === "undefined" || navigator.onLine !== false;
+  // Wikimedia pictures go through the Studio's picture cache: downloaded once, then from the disk (no data, offline too)
+  const cached = (u) => (/^https:\/\/(commons|upload)\.wikimedia\.org\//.test(u || "") ? "/live/dict/img?u=" + encodeURIComponent(u) : u);
   function picHtml(x, i, cls) {
     const pic = x.picture || (x.pictures || [])[0], emo = x.emoji;
     const cap = `${x.pos ? x.pos + " · " : ""}${short(x.definition, 9)}`;
     const credit = pic ? `${pic.artist || "Unknown author"} · ${pic.licence} · Wikimedia Commons` : emo ? emo.credit : "";
     const fallback = emo ? ` data-emoji="${esc(emo.url)}"` : "";
-    const src = pic && online() ? pic.thumb : emo ? emo.url : "";
+    const src = pic ? cached(pic.thumb) : emo ? emo.url : "";
     if (!src) return "";
     return `<button type="button" class="${cls}" data-do="zoom" data-pic="${i}" title="${esc(cap)} — ${esc(credit)} (tap to enlarge)" data-feature="dictionary.picture">`
-      + `<img src="${esc(src)}" alt="${esc(cap)}" loading="lazy" decoding="async" referrerpolicy="no-referrer"${fallback}${pic && src === pic.thumb ? "" : ' class="emo"'}>`
+      + `<img src="${esc(src)}" alt="${esc(cap)}" loading="lazy" decoding="async" referrerpolicy="no-referrer"${fallback}${pic && src === cached(pic.thumb) ? "" : ' class="emo"'}>`
       + (cls === "dp-gthumb" ? `<span class="dp-gcap">${esc(short(x.definition, 4))}</span>` : "") + `</button>`;
   }
   function fixImages(root) { // a thumbnail that cannot load (offline, blocked): its icon, else hide it
@@ -159,7 +161,7 @@
   function zoom(i) {
     const x = cur && cur.pics && cur.pics[i]; if (!x) return;
     const pic = x.picture || (x.pictures || [])[0], emo = x.emoji, z = pop.querySelector(".dp-zoom");
-    const big = pic && online() ? pic.full : emo ? emo.url : "";
+    const big = pic ? cached(pic.full) : emo ? emo.url : "";
     const credit = pic ? `Picture: ${esc(pic.artist || "Unknown author")} · <a href="${esc(pic.licence_url || pic.page)}" target="_blank" rel="noopener">${esc(pic.licence)}</a> · <a href="${esc(pic.page)}" target="_blank" rel="noopener">Wikimedia Commons</a>`
       : emo ? `Icon: <a href="https://openmoji.org" target="_blank" rel="noopener">OpenMoji</a> · CC BY-SA 4.0` : "";
     z.innerHTML = `<div class="dp-zhead"><span class="dp-k">${esc(x.lemma || "")} · ${esc(x.pos || "")}</span><button type="button" data-do="unzoom" title="Back to the entry">✕</button></div>`

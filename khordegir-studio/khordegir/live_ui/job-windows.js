@@ -39,9 +39,9 @@
     const actions = [];
     if (state === "queued") actions.push("up", "down", "now", "cancel");
     if (state === "running") actions.push("pause", "cancel");
-    if (state === "paused") actions.push("resume", "cancel", "dismiss");
-    if (state === "failed" || state === "stopped" || state === "cancelled") actions.push("resume", "dismiss");
-    if (state === "done") actions.push("dismiss");
+    if (state === "paused") actions.push("resume", "cancel");
+    if (state === "failed" || state === "stopped" || state === "cancelled") actions.push("resume");
+    actions.push("remove");
     actions.push("open");
     return { id: b.id, project: b.projectTitle || b.project || "", name: b.out || b.title || "Job", step: state === "queued" ? queueLine(b) : b.step || "",
       pct: state === "done" ? 100 : Math.floor(b.pct || 0), eta: state === "running" && b.eta != null ? fmtTime(b.eta) : "", state, where, actions };
@@ -211,7 +211,7 @@
     if (ra) ra.hidden = !rows.some((x) => x.state === "paused");
     d.querySelector("#qEmpty").hidden = !!rows.length;
     const B = { up: ["▲", "Move up in its queue"], down: ["▼", "Move down"], now: ["Start now", "Run it now, in parallel"], pause: ["Pause", "Stop at the next safe point — Resume continues from there, any time later"],
-      cancel: ["Cancel", "Stop it and take it out of the queue"], resume: ["Resume", "Continue from where it stopped"], dismiss: ["✓ Clear", "Remove from this list"], open: ["Open", "Its own window"] };
+      cancel: ["Cancel", "Stop it and take it out of the queue"], resume: ["Resume", "Continue from where it stopped"], dismiss: ["✓ Clear", "Remove from this list"], remove: ["✕ Remove", "Remove it from the list — a queued, running or paused job is cancelled first (asks); its files stay"], open: ["Open", "Its own window"] };
     d.querySelector("#qBody").innerHTML = rows.map((x) => `<tr class="q-${esc(x.state)}" data-id="${esc(x.id)}"><td>${esc(x.project)}</td><td><b>${esc(x.name)}</b></td>
       <td class="q-step">${esc(x.step)}</td><td>${x.state === "queued" ? "" : x.pct + "%"}</td><td>${esc(x.eta)}</td><td>${esc(x.where)}</td>
       <td class="q-acts">${x.actions.map((a) => `<button type="button" class="btn" data-a="${a}" title="${esc(B[a][1])}">${esc(B[a][0])}</button>`).join("")}</td></tr>`).join("");
@@ -221,6 +221,8 @@
         btn.onclick = async () => {
           const a = btn.dataset.a, id = tr.dataset.id;
           if (a === "open") { open(id); return; }
+          if (a === "remove" && b && (b.status === "running" || b.status === "paused")
+              && !confirm(`Remove “${b.out || b.title || "this job"}”? It is cancelled first. What it already finished stays on disk.`)) return;
           btn.disabled = true;
           const body = a === "up" ? { action: "move", id, to: Math.max(1, (b.position || 1) - 1) } : a === "down" ? { action: "move", id, to: (b.position || 1) + 1 } : { action: a, id };
           const res = await post(body);

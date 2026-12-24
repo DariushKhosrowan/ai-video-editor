@@ -360,8 +360,8 @@
     const c = r.card;
     let q = "", body = "";
     if (r.mode === "picture") {
-      const p = r.clue, src = p.thumb && online() ? p.thumb : p.emoji;
-      q = `<div class="wp-pic"><img src="${esc(src)}" alt="a picture of a saved word" referrerpolicy="no-referrer" decoding="async"${p.emoji ? ` data-emoji="${esc(p.emoji)}"` : ""}${src === p.emoji ? ' class="emo"' : ""}><small class="wp-credit">${esc(p.thumb && src === p.thumb ? p.credit : "")}</small><span class="wp-alt" hidden>${esc(maskWord(c.simple, c).text)}</span></div>`;
+      const p = r.clue, src = p.thumb && online() ? (/^https:\/\/(commons|upload)\.wikimedia\.org\//.test(p.thumb) ? "/live/dict/img?u=" + encodeURIComponent(p.thumb) : p.thumb) : p.emoji;
+      q = `<div class="wp-pic"><img src="${esc(src)}" alt="a picture of a saved word" referrerpolicy="no-referrer" decoding="async"${p.emoji ? ` data-emoji="${esc(p.emoji)}"` : ""}${src === p.emoji ? ' class="emo"' : ""}><small class="wp-credit">${esc(p.thumb && src !== p.emoji ? p.credit : "")}</small><span class="wp-alt" hidden>${esc(maskWord(c.simple, c).text)}</span></div>`;
     } else if (r.mode === "def2word" || r.mode === "gap") q = `<div class="wp-clue">${r.mode === "gap" ? "“" + esc(r.clue) + "”" : esc(r.clue)}</div>`;
     else if (r.mode === "word2def") q = `<div class="wp-word">${esc(c.word)} ${c.ipa ? `<span class="wp-ipa">${esc(c.ipa)}</span>` : ""}<button type="button" class="wp-say" data-wp="say" title="Hear it">🔊</button></div>`;
     else if (r.mode === "synant") q = `<div class="wp-clue">Which word is ${r.kind === "synonym" ? "a <b>synonym</b> of (means the same as)" : "an <b>antonym</b> of (means the opposite of)"} <b class="wp-w">${esc(c.word)}</b>?</div>`;

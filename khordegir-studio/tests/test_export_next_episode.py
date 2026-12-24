@@ -4,7 +4,12 @@ from __future__ import annotations
 
 import threading
 
-from tests.test_export_queue import _chain, _fake, _project, _until, needs_browser, posix, sync_playwright  # noqa: F401
+from tests.test_export_queue import _chain, _fake, _project, _until, needs_browser, posix  # noqa: F401
+
+try:
+    from playwright.sync_api import sync_playwright  # type: ignore
+except ImportError:  # the browser tests are skipped then
+    sync_playwright = None
 from khordegir.live import LiveApp
 
 

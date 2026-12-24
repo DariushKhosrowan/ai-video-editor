@@ -221,11 +221,11 @@
     if (live && !j.pausing) a.push(["pause", "Pause", "Stops at the next safe point (a finished beat or upload chunk); Resume continues from there any time later", "primary"]);
     if (j.state === "paused" || j.pausing) a.push(["resume", "Resume", "Continues from where it paused", "primary"]);
     if (live) a.push(["stop", "Stop", "Stops cleanly; Resume continues from this step"], ["cancel", "Cancel", ""]);
-    if (j.state === "paused") a.push(["restart", "Start over", "Forgets the finished steps"], ["cancel", "Cancel", "Ends the paused job"]);
-    if (!live && j.state !== "done" && j.state !== "paused") a.push(["retry", "Resume from failed step", "", "primary"], ["restart", "Start over", "Forgets the finished steps"]);
+    if (j.state === "paused") a.push(["cancel", "Cancel", "Ends the paused job"]);
+    if (!live && j.state !== "done" && j.state !== "paused") a.push(["retry", "Resume from failed step", "", "primary"]);
     if (j.outPath && (j.state === "done" || j.kind === "upload")) a.push(["open", "Open file", ""], ["folder", "Show in folder", ""]);
     if (j.url) a.push(["youtube", "Open on YouTube", ""]);
-    if (!live) a.push(["dismiss", "Dismiss", "Remove from the list"]);
+    a.push(["remove", "✕ Remove", live || j.state === "paused" ? "Cancel this job and remove it from the list (asks first)" : "Remove it from the list (its files stay)", "remove"]);
     const aSig = a.map((x) => x[0]).join(",") + (j.pausing ? ":p" : "");
     if (s.act !== aSig) {
       const box = $(".actions", el);
@@ -243,9 +243,11 @@
   // ---------------------------------------------------------------- actions
   async function act(j, what) {
     if (!j) return;
+    if (what === "remove" && (j.state === "running" || j.state === "queued" || j.state === "paused")
+        && !confirm(`Remove “${j.title || j.out || "this job"}”? It is cancelled first. What it already finished stays on disk.`)) return;
     try {
       if (j.worker) {  // a background job no Studio chain follows
-        const m = { stop: "cancel", cancel: "cancel", retry: "retry", restart: "retry", dismiss: "dismiss", pause: "pause", resume: "resume" }[what];
+        const m = { stop: "cancel", cancel: "cancel", retry: "retry", restart: "retry", dismiss: "dismiss", remove: "remove", pause: "pause", resume: "resume" }[what];
         if (m) await api("/live/bg", { queue: j.queueKind, action: m, id: j.id });
       } else if (what === "pause") await api("/live/queue", { action: "pause", id: j.id });
       else if (what === "resume") await api("/live/queue", { action: "resume", id: j.id });
@@ -254,6 +256,7 @@
       else if (what === "retry") await api(`/live/run/${encodeURIComponent(j.id)}/resume`, { mode: "resume" });
       else if (what === "restart") { if (!confirm("Start over? The finished steps of this job are done again.")) return; await api(`/live/run/${encodeURIComponent(j.id)}/resume`, { mode: "restart" }); }
       else if (what === "dismiss") await api("/live/queue", { action: "dismiss", id: j.id });
+      else if (what === "remove") await api("/live/queue", { action: "remove", id: j.id });
       if (what === "open" || what === "folder") {
         if (desk) await desk[what === "open" ? "openFile" : "showInFolder"](j.outPath);
         else if (what === "open") window.open(`/recordings/${encodeURIComponent(base(j.outPath))}`, "_blank");
