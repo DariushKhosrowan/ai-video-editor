@@ -117,6 +117,12 @@ tts: {beats: all, rate: 1.0}
 build: stills
 ```
 
+* `grade: calm` (plan-wide, or per picture; `none` = as is) gives pictures from many archives one look: warm, dim,
+  soft vignette — the calm night-time edit. It is part of the picture step's options only when set, so older plans keep
+  their finished pictures.
+* A box crop `[x0, y0, x1, y1]` is in the ORIGINAL file's pixels (what Commons shows); it is scaled to the downloaded
+  rendition automatically.
+
 Every beat is its own step, cached by content (source + crop + size): a resume redoes only missing or changed beats,
 an edited crop reruns that one picture (then licences + lint), a deleted picture comes back from the cache, a failed
 picture blocks only lint/build while the other pictures still finish. `--plan` shows what would run and why;

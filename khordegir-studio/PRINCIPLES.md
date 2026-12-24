@@ -104,6 +104,7 @@ Engine `edit_style: calm` (`khordegir/stage/calm.js`, rules in `khordegir/calm.p
 **Enforced, not optional**
 - `tools/import_deck_package.py` applies it by default (`tools/visual_density.py`: splits the opening into short beats, gives each beat its own picture, varies the compositions) and writes `image-needs.txt` — the beats that still need their own picture, with a prompt seed — until every beat has one. Existing projects: `python3 tools/visual_density.py videos/<slug>`.
 - `khordegir lint` WARNs (`khordegir/density.py`) when a photo sits on 2 beats in a row, is used more than twice, repeats in the first 60 s, or when a single shot in the first 60 s lasts longer than ~5 s. A video ships with 0 errors and 0 of these warnings.
+- Calm episodes (`music: {profile: sleep}` or `edit: calm` in video.yaml) skip only the fast-cut opening WARNs (`density.is_calm`); the no-repeat rules still apply (2026-12-21).
 
 **Addendum (2026-12-17): every slide shows a visible image.**
 - No empty text cards: every beat shows a real or AI picture (the template's own photo field, or `image:` as a backdrop). `khordegir/visuals.py` falls back to the nearest beat image when one is missing, and `khordegir lint` WARNs on a beat with no visible image.

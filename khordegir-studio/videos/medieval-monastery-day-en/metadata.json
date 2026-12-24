@@ -1,0 +1,111 @@
+{
+  "slug": "medieval-monastery-day-en",
+  "format": "Mazda Media calm night-time history (PRINCIPLES 2026-12-21)",
+  "theme": "mazda-media",
+  "beats": 34,
+  "title": "A Day Inside a Medieval Monastery | Calm History for Bedtime",
+  "alternate_titles": [
+    "How Medieval Monks Lived | Calm History for Bedtime",
+    "A Winter Day in a Medieval Abbey | Calm History for Bedtime",
+    "Silence, Bells and Candlelight | Calm History for Bedtime"
+  ],
+  "thumbnail": {
+    "file": "thumbnail.jpg",
+    "text": "A Monk's Winter Day",
+    "concept": "The 13th-century night stair at Hexham Abbey rising into the dark (real photo), calm gold title."
+  },
+  "thumbnail_options": [
+    "thumbnails/thumb-A-monks-winter-day.png (recommended)",
+    "thumbnails/thumb-B-inside-a-monastery.png",
+    "thumbnails/thumb-C-silence-and-bells.png"
+  ],
+  "description": "Welcome to Mazda Media. Settle in, get comfortable, and join me for a calm story from history.\n\nTonight we spend one winter day at Rievaulx Abbey, in a quiet Yorkshire valley, in the 1160s: the bell in the small hours, the night stair down into the dark church, psalms in the choir, the daily chapter meeting, slow reading in the cloister, a fire in the warming house from November to Good Friday, one late meal eaten in silence with a reader at the pulpit and a sign language for bread and fish, and the deep quiet after Compline.\n\nEvery detail comes from the Rule of Saint Benedict and from the records of English Cistercian abbeys. Where a detail belongs to another abbey (the night stair at Hexham, the fireplaces at Fountains, the sign list from Canterbury), the story says so.\n\nChapters\n00:00 The valley\n02:10 Before the dawn\n04:53 Morning in the cloister\n08:57 Fire and bread\n11:48 The quiet hours\n\nSources\n- The Rule of St Benedict, tr. L. J. Doyle: https://www.gutenberg.org/ebooks/50040\n- English Heritage, Rievaulx Abbey Teachers' Kit: https://www.english-heritage.org.uk/siteassets/home/visit/places-to-visit/rievaulx-abbey/schools/accordion-items/rievaulx_abbey_teachers_kit.pdf\n- Cistercians in Yorkshire, Fountains Abbey warming house: https://www.dhi.ac.uk/blogs/cistercians/fountains-abbey/buildings/warming-house\n- Cistercians in Yorkshire, The Cistercian Order: https://www.dhi.ac.uk/cistercians/cistercian_life/the_cistercians/index.php\n- Hexham Abbey, The Night Stair: https://hexhamabbey.org.uk/night-stair\n- A. Hamilton Thompson, English Monasteries (1913): https://www.gutenberg.org/cache/epub/49832/pg49832-images.html\n- Monasteriales Indicia (the Old English monastic sign list): https://signa.kub.cz/rukopisy/21\n- Westminster Abbey, The Benedictine monastery: https://www.westminster-abbey.org/history/explore-our-history/benedictine-monastery\n\nIf you enjoyed this quiet walk through the past, you are warmly welcome to subscribe for the next story.\n\n#history #calmhistory #historystories",
+  "chapters": [
+    "00:00 The valley",
+    "02:10 Before the dawn",
+    "04:53 Morning in the cloister",
+    "08:57 Fire and bread",
+    "11:48 The quiet hours"
+  ],
+  "tags": [
+    "calm history",
+    "history for bedtime",
+    "history stories",
+    "relaxing history",
+    "medieval monastery",
+    "medieval monks",
+    "monastic life",
+    "rievaulx abbey",
+    "cistercian monks",
+    "rule of saint benedict",
+    "middle ages",
+    "medieval history",
+    "monk daily life",
+    "medieval england",
+    "mazda media"
+  ],
+  "pinned_comment": "Thank you for spending a winter day at Rievaulx with us. Which part of the monks' day would you keep: the quiet reading in the cloister, the fire in the warming house, or the deep silence after Compline?",
+  "end_screen": {
+    "videos": [
+      "What Christmas Was Really Like for Medieval Peasants | Calm History for Bedtime (videos/medieval-christmas-en)",
+      "Playlist: Calm Medieval Life | History for Bedtime"
+    ],
+    "subscribe": true
+  },
+  "shorts": [
+    {
+      "beats": [
+        8,
+        8
+      ],
+      "seconds": 33,
+      "title": "The 800-year-old stairs monks walked in the dark",
+      "hook_caption": "THE NIGHT STAIR"
+    },
+    {
+      "beats": [
+        23,
+        24
+      ],
+      "seconds": 46,
+      "title": "The only fire medieval monks could sit by",
+      "hook_caption": "ONE FIRE, ALL WINTER"
+    },
+    {
+      "beats": [
+        28,
+        29
+      ],
+      "seconds": 52,
+      "title": "Medieval monks had their own sign language",
+      "hook_caption": "FISH, BREAD, HONEY: IN SIGNS"
+    }
+  ],
+  "estimated_runtime": "13:55",
+  "narration_words": 1412,
+  "publish_at": "2026-12-25T20:00:00Z",
+  "playlist": "calm-medieval-life",
+  "sources": [
+    "Rule of St Benedict, tr. Leonard J. Doyle (Project Gutenberg #50040), ch. 8, 16, 18, 22, 38-42, 48. https://www.gutenberg.org/ebooks/50040",
+    "English Heritage, Rievaulx Abbey Teachers' Kit (history, site tour). https://www.english-heritage.org.uk/siteassets/home/visit/places-to-visit/rievaulx-abbey/schools/accordion-items/rievaulx_abbey_teachers_kit.pdf",
+    "Cistercians in Yorkshire (Univ. of Sheffield / DHI), Fountains Abbey: Warming House. https://www.dhi.ac.uk/blogs/cistercians/fountains-abbey/buildings/warming-house",
+    "Cistercians in Yorkshire (Univ. of Sheffield / DHI), The Cistercian Order. https://www.dhi.ac.uk/cistercians/cistercian_life/the_cistercians/index.php",
+    "Hexham Abbey, The Night Stair. https://hexhamabbey.org.uk/night-stair",
+    "A. Hamilton Thompson, English Monasteries (1913), Project Gutenberg #49832, sections on the night-stair and chapter-house. https://www.gutenberg.org/cache/epub/49832/pg49832-images.html",
+    "Monasteriales Indicia (BL Cotton Tiberius A iii), 127 signs; translation at Signa (Czech Academy). https://signa.kub.cz/rukopisy/21",
+    "The Cambridge Old English Reader, practice text: Sign-language in the monastery. https://www.cambridge.org/highereducation/books/the-cambridge-old-english-reader/F2667FCAEC8089571DD43E533B2273E5/practice-texts/7333460B14343FA254A471B661471262",
+    "Wikipedia, Matins (Benedict's eighth hour of the night, about 2 a.m.). https://en.wikipedia.org/wiki/Matins",
+    "Westminster Abbey, The Benedictine monastery (washing trough, chapter). https://www.westminster-abbey.org/history/explore-our-history/benedictine-monastery"
+  ],
+  "images": {
+    "distinct_files": 58,
+    "real_photos_and_public_domain_art": 43,
+    "ai_illustrations": 0,
+    "license_log": "img/LICENSES.md",
+    "grade": "calm (generate.yaml)",
+    "shots": 75,
+    "hd_versions": "img/hd/ (2880 px, 24 files incl. the whole Girtin painting) for the calm-cinema camera"
+  },
+  "music": "Music: \"Too Brief A Time To Be Anything\" by HoliznaCC0 (Free Music Archive), CC0 1.0 public domain.",
+  "edit_style": "calm"
+}
