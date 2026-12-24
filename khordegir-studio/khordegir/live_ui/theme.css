@@ -356,6 +356,18 @@
   --p-line-255-255-255-015: rgba(255,255,255,0.15);
   --p-shadow-255-204-77-038: rgba(255,204,77,0.38);
   /* @end:dark */
+
+  /* Exports & Uploads window (jobs.css) */
+  --k-jobs-queue: #a99cff;
+  --k-jobs-tint-run: rgba(90, 169, 255, 0.12);
+  --k-jobs-tint-ok: rgba(46, 204, 113, 0.12);
+  --k-jobs-tint-fail: rgba(255, 138, 128, 0.12);
+  --k-jobs-tint-queue: rgba(169, 156, 255, 0.13);
+  --k-jobs-tint-warn: rgba(255, 183, 77, 0.14);
+  --k-jobs-tint-acc: rgba(255, 204, 77, 0.12);
+  --k-jobs-shine: rgba(255, 255, 255, 0.22);
+  --k-jobs-shadow: rgba(0, 0, 0, 0.35);
+  --k-jobs-log-bg: #0d0d10;
 }
 
 :root[data-color-scheme="light"] {
@@ -665,6 +677,18 @@
   --k-shadow-e74c3c: rgba(231,76,60,0.6);
   --k-shadow-ff7a00: rgba(240,115,0,0.6);
   /* @end:light */
+
+  /* Exports & Uploads window (jobs.css) */
+  --k-jobs-queue: #5b47d6;
+  --k-jobs-tint-run: rgba(31, 111, 209, 0.09);
+  --k-jobs-tint-ok: rgba(21, 128, 61, 0.09);
+  --k-jobs-tint-fail: rgba(180, 35, 24, 0.08);
+  --k-jobs-tint-queue: rgba(91, 71, 214, 0.09);
+  --k-jobs-tint-warn: rgba(154, 91, 0, 0.1);
+  --k-jobs-tint-acc: rgba(242, 183, 5, 0.16);
+  --k-jobs-shine: rgba(255, 255, 255, 0.55);
+  --k-jobs-shadow: rgba(30, 25, 15, 0.08);
+  --k-jobs-log-bg: #faf9f6;
 }
 
 /* the prompter text area follows the theme only when "Prompter always dark" is off (and you kept the default colours) */
