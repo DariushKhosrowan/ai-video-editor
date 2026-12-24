@@ -2997,6 +2997,26 @@ class LiveApp:
                     from .word_progress import WordProgress
                     q = {k: v[0] for k, v in parse_qs(url.query).items()}
                     return self._json(WordProgress(app.store.folder).snapshot(q.get("today")))
+                if p == "/live/levels":  # Word Levels: the worlds map + progress (word_levels.py; first call builds the index)
+                    from . import word_levels as wlv
+                    q = {k: v[0] for k, v in parse_qs(url.query).items()}
+                    got = wlv.get_index()
+                    idx = got.pop("index", None)
+                    out = dict(got)
+                    out.update(wlv.LevelProgress(app.store.folder).snapshot(idx, q.get("today")))
+                    if idx is not None:
+                        out.update(worlds=wlv.public_worlds(idx), level_size=idx.get("level_size"), pass_ratio=idx.get("pass"))
+                    return self._json(out)
+                if p == "/live/levels/level":  # Word Levels: one level's words + neighbouring words for the distractors
+                    from . import word_levels as wlv
+                    q = {k: v[0] for k, v in parse_qs(url.query).items()}
+                    got = wlv.get_index()
+                    if not got.get("index"):
+                        return self._json(dict(got, ok=False, error=got.get("error") or "the word levels are still being prepared"), 503)
+                    try:
+                        return self._json(wlv.level_words(got["index"], q.get("world", ""), int(q.get("n") or 0)))
+                    except ValueError as e:
+                        return self._json({"ok": False, "error": str(e)}, 404)
                 if p == "/live/words.csv":
                     return self._send(200, self._words().csv(), "text/csv; charset=utf-8",
                                       {"Content-Disposition": 'attachment; filename="my-words.csv"'})
@@ -3329,6 +3349,18 @@ class LiveApp:
                             raise ValueError("expected a JSON object")
                         from .word_progress import WordProgress
                         return self._json(WordProgress(app.store.folder).update(body))
+                    except ValueError as e:
+                        return self._json({"ok": False, "error": str(e)}, 400)
+                if url.path == "/live/levels/progress":  # Word Levels: a finished level (stars, unlock) + its words' reviews
+                    try:
+                        body = json.loads(self.rfile.read(n) or b"{}")
+                        if not isinstance(body, dict):
+                            raise ValueError("expected a JSON object")
+                        from . import word_levels as wlv
+                        got = wlv.get_index()
+                        if not got.get("index"):
+                            return self._json(dict(got, ok=False, error=got.get("error") or "the word levels are still being prepared"), 503)
+                        return self._json(wlv.LevelProgress(app.store.folder).update(got["index"], body))
                     except ValueError as e:
                         return self._json({"ok": False, "error": str(e)}, 400)
                 if url.path in ("/live/words", "/live/words/remove", "/live/words/pin"):

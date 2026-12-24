@@ -428,7 +428,7 @@
     if (d) return d;
     d = document.createElement("dialog"); d.id = "dlgWords"; d.className = "wide"; d.setAttribute("data-feature", "view.my_words_dialog");
     d.innerHTML = `<form method="dialog"><h2>My words</h2><p class="hint">Words you saved with ★ in the prompter popup (kept in your Khordegir settings folder, for every project).</p>
-      ${searchBox("wordsSearch")}<div id="wordsBody"></div><menu><button type="button" class="primary" id="wordsPlay" data-feature="view.word_play_from_words" title="Word Play: a short game with these words (spaced review)">▶ Play</button><a class="btn" id="wordsCsv" href="/live/words.csv" download="my-words.csv" data-feature="view.my_words_csv">Export CSV</a><button class="primary">Close</button></menu></form>`;
+      ${searchBox("wordsSearch")}<div id="wordsBody"></div><menu><button type="button" class="primary" id="wordsPlay" data-feature="view.word_play_from_words" title="Word Play: a short game with these words (spaced review)">▶ Play</button><button type="button" id="wordsLevels" data-feature="view.word_levels_from_words" title="Word Levels: learn new words world by world, the most useful first">🗺 Levels</button><a class="btn" id="wordsCsv" href="/live/words.csv" download="my-words.csv" data-feature="view.my_words_csv">Export CSV</a><button class="primary">Close</button></menu></form>`;
     document.body.appendChild(d);
     // 🔍 type any word: the popup opens over the dialog (inside it: a modal dialog keeps everything else inert)
     wireSearch(d, null, (w) => {

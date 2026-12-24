@@ -8,6 +8,8 @@ dialog.wp { width: min(720px, 94vw); padding: 14px 18px 12px; overflow: auto; }
 .wp-prog { color: var(--k-fg-a9a6a0); }
 .wp-prog:empty { display: none; }
 .wp-x { background: none; border: 0; color: var(--k-fg-aaaaaa); font-size: 18px; cursor: pointer; padding: 4px 8px; border-radius: 6px; }
+.wp-lv { background: var(--k-control); border: 1px solid var(--k-line-strong); color: var(--k-text); border-radius: 999px; padding: 3px 10px; font-size: 13px; cursor: pointer; }
+.wp-lv:hover { background: var(--k-hover); }
 .wp-x:hover { background: var(--k-bg-26262d); color: var(--k-text-max); }
 .wp-float { position: absolute; left: 120px; top: -2px; pointer-events: none; }
 .wp-plus { position: absolute; font-weight: 800; color: var(--k-acc); animation: wp-up .85s ease-out forwards; white-space: nowrap; }

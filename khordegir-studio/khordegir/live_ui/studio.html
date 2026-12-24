@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Khordegir studio</title>
 <meta name="color-scheme" content="dark light">
-<script src="/live_ui/theme.js?v=20261224q"></script>
-<link rel="stylesheet" href="/live_ui/theme.css?v=20261224q">
+<script src="/live_ui/theme.js?v=20261224r"></script>
+<link rel="stylesheet" href="/live_ui/theme.css?v=20261224r">
 <script src="/live_ui/live-sync.js?v=20261223a"></script>
-<link rel="stylesheet" href="/live_ui/studio.css?v=20261224q">
-<link rel="stylesheet" href="/live_ui/wordplay.css?v=20261224q">
+<link rel="stylesheet" href="/live_ui/studio.css?v=20261224r">
+<link rel="stylesheet" href="/live_ui/wordplay.css?v=20261224r">
+<link rel="stylesheet" href="/live_ui/wordlevels.css?v=20261224r">
 </head>
 <body class="layout-side">
 <!-- ============================== menu bar ============================== -->
@@ -135,6 +136,7 @@
       <label class="check dict-fa-only" data-feature="view.translate_line" title="Needs Preferences → Prompter → Show Persian translations"><input type="checkbox" id="mDictLine"> Persian translation under the prompter text</label>
       <button data-feature="view.my_words" data-act="myWords">★ My words… (saved words, export CSV)</button>
       <button data-feature="view.word_play" id="mWordPlay" title="A short game with your saved words: pictures, meanings, listening, spelling, gaps, synonyms, matching pairs — with spaced review, XP and a streak. Offline; never while recording">▶ Word Play… (learn your saved words)</button>
+      <button data-feature="view.word_levels" id="mWordLevels" title="Learn new words world by world (Food, People, Body, Feelings, Moving, Talking…), the most useful words first, ~10 words a level; pass a level (80 %) to open the next. Learned words join the spaced review. Offline; never while recording">🗺 Word Levels… (learn new words level by level)</button>
       <label class="check" data-feature="view.visuals_off" title="Saves battery: the stage stops drawing, Record takes your voice + slide timings, Export rebuilds every scene at full quality"><input type="checkbox" id="mVisualsOff"> Visuals off (save battery, render at export)</label>
       <label class="check" data-feature="view.low_power" title="The stage preview draws at 24 fps (12 fps while only ambient motion moves) and swaps frosted glass for a tint. Only the preview: recordings and exports keep full quality."><input type="checkbox" id="mLowPower"> Low-power preview (lighter stage preview)</label>
       <label class="check" data-feature="view.low_power_auto" title="Turns Low-power preview on by itself while the laptop runs on battery, and off again when plugged in"><input type="checkbox" id="mLowPowerAuto"> … automatically on battery</label>
@@ -698,10 +700,11 @@
 <script src="/live_ui/update_view.js?v=20261222a"></script>
 <script src="/live_ui/upload-fields.js?v=20261223a"></script>
 <script src="/live_ui/mix-preview.js?v=20261223a"></script>
-<script src="/live_ui/studio.js?v=20261224q"></script>
-<script src="/live_ui/timeline.js?v=20261224q"></script>
+<script src="/live_ui/studio.js?v=20261224r"></script>
+<script src="/live_ui/timeline.js?v=20261224r"></script>
 <script src="/live_ui/dictionary.js?v=20261223wp"></script>
-<script src="/live_ui/wordplay.js?v=20261223wp"></script>
-<script src="/live_ui/setup-status.js?v=20261224q"></script>
+<script src="/live_ui/wordplay.js?v=20261224r"></script>
+<script src="/live_ui/wordlevels.js?v=20261224r"></script>
+<script src="/live_ui/setup-status.js?v=20261224r"></script>
 </body>
 </html>
