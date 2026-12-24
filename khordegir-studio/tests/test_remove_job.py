@@ -36,3 +36,24 @@ def test_the_jobs_list_offers_remove_and_no_start_over():
     assert 'actions.push("remove")' in w
     p = (UI / "job-panel.js").read_text(encoding="utf-8")
     assert 'mode === "restart" && !confirm(' in p  # Start over in the job panel asks first
+
+
+@posix
+def test_remove_an_unfinished_job_of_an_earlier_session(tmp_path, monkeypatch):
+    """A job stopped in an earlier Studio session is listed under "Unfinished jobs"; ✕ Remove forgets it for good."""
+    log = _fake(tmp_path, monkeypatch)
+    jobs = Jobs()
+    a = _chain(jobs, tmp_path, "a", project="A")
+    assert _until(lambda: _started(log) == ["a"])
+    jobs.stop(a, 8)
+    assert _until(lambda: jobs.get(a)["status"] != "running", 10)
+    later = Jobs()  # the Studio restarted: the job is only on disk now
+    assert a in [j["id"] for j in later.unfinished()]
+    later.queue_action({"action": "remove", "id": a})
+    assert a not in [j["id"] for j in later.unfinished()]
+    assert a not in [j["id"] for j in Jobs().unfinished()]  # and stays gone after another restart
+
+
+def test_the_job_panel_offers_remove_for_unfinished_failed_and_paused_jobs():
+    p = (UI / "job-panel.js").read_text(encoding="utf-8")
+    assert p.count('data-mode="remove"') >= 3 and 'mode === "remove"' in p and 'action: "remove"' in p

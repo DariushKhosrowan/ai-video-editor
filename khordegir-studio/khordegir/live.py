@@ -1232,9 +1232,21 @@ class Jobs:
         list. Its files (the export, the upload session) stay on disk."""
         from . import upload_worker as uw
         from . import export_worker as ew
+        from . import steps as stp
         j = self.jobs.get(jid)
         if not j:
-            raise KeyError(jid)
+            # an unfinished job of an earlier Studio session (only on disk): forget its record, so it is no longer
+            # listed under "Unfinished jobs" and never offered for Resume again; its files and caches stay
+            if not any(k["id"] == jid for k in stp.list_jobs()):
+                raise KeyError(jid)
+            stp.forget(jid)
+            for q, wj in self._worker_jobs_of(jid):
+                if wj.get("state") in ("queued", "running", "paused"):
+                    q.cancel(wj["id"])
+                q.update(wj["id"], lambda w: w.update(removed=True) and None)
+                q.dismiss(wj["id"])
+            return self.queue()
+        stp.forget(jid)  # also off the "Unfinished jobs" list after a restart
         if j.get("status") in ("running", "paused"):
             j["cancelled"] = True
             for q, wj in self._worker_jobs_of(jid):

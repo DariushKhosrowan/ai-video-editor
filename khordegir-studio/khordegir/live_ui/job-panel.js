@@ -103,10 +103,12 @@
     const btns = m.status === "failed" ? `<div class="jp-actions">
         <button type="button" class="btn primary jp-resume" data-mode="resume">Resume from failed step</button>
         ${m.failed && !m.failed.outer ? '<button type="button" class="btn jp-retry" data-mode="step">Retry this step only</button>' : ""}
-        <button type="button" class="btn jp-restart" data-mode="restart">Start over</button></div>`
+        <button type="button" class="btn jp-restart" data-mode="restart">Start over</button>
+        <button type="button" class="btn jp-remove" data-mode="remove" title="Remove it from the job list (its files stay)">✕ Remove</button></div>`
       : m.status === "paused" ? `<div class="jp-actions">
         <button type="button" class="btn primary jp-resume" data-mode="resume" title="Continue from where it paused">Resume</button>
-        <button type="button" class="btn jp-restart" data-mode="restart">Start over</button></div>`
+        <button type="button" class="btn jp-restart" data-mode="restart">Start over</button>
+        <button type="button" class="btn jp-remove" data-mode="remove" title="Cancel it and remove it from the job list (its files stay)">✕ Remove</button></div>`
       : m.status === "running" && !job.pause_req && (job.spec || job.queue || job.chain) ? `<div class="jp-actions">
         <button type="button" class="btn jp-pause" data-mode="pause" title="Stop at the next safe point (a finished beat or upload chunk), release the CPU / GPU; Resume continues from there any time later">Pause</button></div>` : "";
     el.innerHTML = `<div class="jp-card ${esc(m.status)}" role="group" aria-label="${esc(m.title)}">
@@ -128,6 +130,17 @@
 
   async function act(job, mode, failed) {
     if (mode === "restart" && !confirm("Start over? Everything this job already finished is done again from the beginning.")) return null;
+    if (mode === "remove") { // an unfinished / failed / paused job: off the list for good (never offered for Resume again)
+      if (!confirm(`Remove “${job.title || job.label || "this job"}” from the job list?\n\nIt will not be offered for Resume again. Files it already made stay on disk.`)) return null;
+      try {
+        const r = await (await fetch("/live/queue", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "remove", id: job.id }) })).json();
+        if (r.ok === false) throw new Error(r.error || "failed");
+      } catch (e) { alert("Remove failed:\n\n" + e.message); return null; }
+      const slot = tracked.get(job.id); if (slot) { clearTimeout(slot.timer); slot.el.remove(); }
+      tracked.delete(job.id); closedFor.add(job.id);
+      loadUnfinished();
+      return { ok: true, removed: job.id };
+    }
     if (mode === "pause") {
       try { await fetch("/live/queue", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "pause", id: job.id }) }); } catch (_) {}
       track(job.id);
@@ -236,8 +249,8 @@
     if (!list.length) { if (dock) dock.querySelector(".jp-unfinished").innerHTML = ""; return; }
     ensureDock(); if (list.some((j) => !closedFor.has(j.id))) showDock("");
     dock.querySelector(".jp-unfinished").innerHTML = "<b>Unfinished jobs</b>" + list.map((j) =>
-      `<div class="jp-un"><span>${esc(j.label)}</span> <button type="button" class="btn primary" data-id="${esc(j.id)}" data-mode="resume">Resume</button> <button type="button" class="btn" data-id="${esc(j.id)}" data-mode="restart">Start over</button></div>`).join("");
-    dock.querySelectorAll(".jp-un button").forEach((b) => { b.onclick = () => act({ id: b.dataset.id }, b.dataset.mode, null); });
+      `<div class="jp-un"><span>${esc(j.label)}</span> <button type="button" class="btn primary" data-id="${esc(j.id)}" data-mode="resume">Resume</button> <button type="button" class="btn" data-id="${esc(j.id)}" data-mode="restart">Start over</button> <button type="button" class="btn jp-remove" data-id="${esc(j.id)}" data-mode="remove" title="Remove it from the list — it will not be offered again (its files stay)">✕ Remove</button></div>`).join("");
+    dock.querySelectorAll(".jp-un button").forEach((b) => { b.onclick = () => act({ id: b.dataset.id, label: (list.find((j) => j.id === b.dataset.id) || {}).title }, b.dataset.mode, null); });
   }
 
   const api = { model, renderInto, track, act, loadUnfinished, fmtTime, fmtRate };
