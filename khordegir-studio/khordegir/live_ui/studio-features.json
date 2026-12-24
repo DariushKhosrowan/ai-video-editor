@@ -570,6 +570,12 @@
    "before": "(new)",
    "after": "Preferences → Appearance → Prompter always dark (default off): the prompter follows the theme; on: the prompter text stays light-on-dark in the light theme too — readable on camera and through teleprompter glass unless you picked your own colours",
    "selector": "[data-feature='prefs.prompter_dark'],#pPrompterDark"
+  },
+  {
+   "id": "prefs.cloud_sync",
+   "before": "(new) My words and Word Play progress lived on one computer only",
+   "after": "File → Preferences → Cloud sync: sync ★ My words (pins, context, meanings) and Word Play progress (Leitner boxes, due dates, XP, rounds, studied days) to a hidden app-only folder in your Google Drive (appDataFolder, permission drive.appdata, added to the YouTube sign-in incrementally). Off until Connect Google Drive, then stays on. Merges word by word (newest change wins, removals are tombstones, XP is a per-computer counter summed once, streak days are a union), so two computers never overwrite each other. Syncs at start, ~10 s after a change, every 10 min and on ⟳ Sync now; offline the changes wait and go up later. Shows the Google account and last sync; ⬇ Download from Drive / restore; Delete my cloud copy… (asks first). A small dot in the tab, ★ My words and ▶ Word Play shows the state (green synced, amber syncing, grey offline, red needs you) and opens this tab. Server: /live/sync/status|now|connect|disconnect|delete-remote; CLI khordegir sync [--status|--now|--restore].",
+   "selector": "[data-feature='prefs.cloud_sync'],[data-feature='prefs.cloud_tab'],#csOn,#csConnect,#csNow,#csRestore,#csDelete,#dlgCloudDelete"
   }
  ]
 }

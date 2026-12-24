@@ -247,7 +247,7 @@
     if (d) return d;
     d = document.createElement("dialog"); d.id = "dlgWordPlay"; d.className = "wide wp"; d.setAttribute("data-feature", "view.word_play_dialog");
     d.setAttribute("aria-label", "Word Play");
-    d.innerHTML = `<div class="wp-top"><h2>▶ Word Play</h2><div class="wp-hud">
+    d.innerHTML = `<div class="wp-top"><h2>▶ Word Play <span class="cloud-dot" data-cloud-dot data-feature="cloud_sync.dot_play" hidden></span></h2><div class="wp-hud">
         <span class="wp-chip" title="Days in a row you played" data-feature="word_play.streak">🔥 <b id="wpStreak">0</b></span>
         <span class="wp-chip" title="Experience points" data-feature="word_play.xp">⭐ <b id="wpXp">0</b> XP</span>
         <span class="wp-chip" title="Saved words due for review today" data-feature="word_play.due">📅 <b id="wpDue">0</b> due</span>

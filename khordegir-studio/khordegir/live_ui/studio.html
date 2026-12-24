@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Khordegir studio</title>
 <meta name="color-scheme" content="dark light">
-<script src="/live_ui/theme.js?v=20261224r"></script>
-<link rel="stylesheet" href="/live_ui/theme.css?v=20261224r">
+<script src="/live_ui/theme.js?v=20261224s"></script>
+<link rel="stylesheet" href="/live_ui/theme.css?v=20261224s">
 <script src="/live_ui/live-sync.js?v=20261223a"></script>
-<link rel="stylesheet" href="/live_ui/studio.css?v=20261224r">
-<link rel="stylesheet" href="/live_ui/wordplay.css?v=20261224r">
-<link rel="stylesheet" href="/live_ui/wordlevels.css?v=20261224r">
+<link rel="stylesheet" href="/live_ui/studio.css?v=20261224s">
+<link rel="stylesheet" href="/live_ui/wordplay.css?v=20261224s">
+<link rel="stylesheet" href="/live_ui/wordlevels.css?v=20261224s">
 </head>
 <body class="layout-side">
 <!-- ============================== menu bar ============================== -->
@@ -221,7 +221,7 @@
 <!-- ============================== dialogs ============================== -->
 <dialog id="dlgPrefs" class="wide"><form method="dialog">
   <h2>Preferences</h2>
-  <div class="tabs"><button type="button" data-tab="prompter" class="on">Prompter</button><button type="button" data-tab="appearance">Appearance</button><button type="button" data-tab="look">Fonts &amp; colours</button><button type="button" data-tab="keys">Keys</button><button type="button" data-tab="recording">Recording</button><button type="button" data-tab="retakes">Flags &amp; retakes</button><button type="button" data-tab="logo">Logo</button><button type="button" data-tab="voice">Voice</button><button type="button" data-tab="music">Music</button><button type="button" data-tab="profiles">Profiles</button></div>
+  <div class="tabs"><button type="button" data-tab="prompter" class="on">Prompter</button><button type="button" data-tab="appearance">Appearance</button><button type="button" data-tab="look">Fonts &amp; colours</button><button type="button" data-tab="keys">Keys</button><button type="button" data-tab="recording">Recording</button><button type="button" data-tab="retakes">Flags &amp; retakes</button><button type="button" data-tab="logo">Logo</button><button type="button" data-tab="voice">Voice</button><button type="button" data-tab="music">Music</button><button type="button" data-tab="profiles">Profiles</button><button type="button" data-tab="cloud" data-feature="prefs.cloud_tab">Cloud sync <span class="cloud-dot" data-cloud-dot hidden></span></button></div>
   <section data-pane="prompter">
     <label>Text size (px) <input type="number" id="pFs" min="20" max="160" step="2"></label>
     <label class="check"><input type="checkbox" id="pMirror"> Mirror (beam-splitter glass)</label>
@@ -361,7 +361,36 @@
     <p class="hint">Export → Profile "Auto" picks the brand preset from the video's language. Which profile each language gets (the same map as Export → Profile → Language → profile):</p>
     <div id="pProfMap" class="prof-map"></div>
   </section>
+  <section data-pane="cloud" hidden data-feature="prefs.cloud_sync" aria-label="Cloud sync">
+    <p class="cs-head"><span class="cloud-dot" data-cloud-dot hidden></span> <b id="csState">Cloud sync is off</b></p>
+    <p class="hint">Keeps <b>★ My words</b> (with 📌 pins, context and meanings) and your <b>Word Play</b> progress (boxes, due dates, XP, streak) in your own Google Drive, so every computer you use has them. Each computer merges word by word — two computers never overwrite each other, and a word you remove is removed everywhere.</p>
+    <label class="check" data-feature="prefs.cloud_on" title="Off until you connect Google Drive; once connected it stays on"><input type="checkbox" id="csOn"> Sync with Google Drive</label>
+    <div class="cs-account" id="csAccount" hidden><span class="cs-avatar" id="csAvatar" aria-hidden="true"></span><span><b id="csName"></b><br><small id="csEmail"></small></span></div>
+    <p class="hint" id="csLast"></p>
+    <p class="cs-problem" id="csProblem" role="status" hidden></p>
+    <p class="cs-btns"><button type="button" class="btn primary" id="csConnect" data-feature="prefs.cloud_connect">Connect Google Drive</button>
+      <button type="button" class="btn" id="csNow" data-feature="prefs.cloud_now" title="Upload this computer's changes and download the other computers' now">⟳ Sync now</button>
+      <button type="button" class="btn" id="csRestore" data-feature="prefs.cloud_restore" title="Bring My words and your progress from Google Drive to this computer (merged with what is here; nothing is uploaded)">⬇ Download from Drive / restore</button>
+      <a class="btn" id="csOpenAgain" href="#" hidden>Open Google's page again</a></p>
+    <p class="hint" id="csWait" hidden>Waiting for Google… press <b>Allow</b> in the browser page that just opened (the same Google account as your YouTube channel).</p>
+    <details class="cs-more"><summary>What syncs, privacy, how to delete</summary>
+      <ul class="hint">
+        <li><b>Synced:</b> My words, Word Play progress (and Word Levels when you have it). <b>Not synced:</b> pictures, recordings and dictionary downloads (each computer keeps its own cache), projects, videos, your sign-in.</li>
+        <li><b>Private:</b> one file, <code>khordegir-sync.json</code>, in the hidden app folder of your Google Drive — your Drive does not show it and Khordegir Studio cannot see any other file there (permission “drive.appdata”). It uses your YouTube sign-in with one extra permission.</li>
+        <li><b>When:</b> at start, ~10 seconds after a change, every 10 minutes, and on Sync now. Offline, changes wait on this computer and go up later.</li>
+        <li><b>Delete:</b> the button below removes the cloud copy (your words stay on this computer). You can also remove the app's access at <a href="https://myaccount.google.com/connections" target="_blank" rel="noopener">myaccount.google.com/connections</a> — that removes YouTube publishing too.</li>
+      </ul>
+      <p><button type="button" class="btn cs-danger" id="csDelete" data-feature="prefs.cloud_delete">Delete my cloud copy…</button></p>
+    </details>
+  </section>
   <menu class="prefs-menu"><button id="prefsExport" type="button" data-feature="file.prefs_export" title="Download every setting as a .json file">Export settings…</button><label class="btn file-btn" data-feature="file.prefs_import" title="Load settings from an exported .json file">Import settings… <input type="file" id="prefsImport" accept="application/json,.json" hidden></label><span class="grow"></span><button value="cancel" type="submit" formnovalidate>Cancel</button><button id="prefsReset" type="button">Reset to defaults</button><button id="prefsSave" value="save" class="primary">Save</button></menu>
+</form></dialog>
+
+<dialog id="dlgCloudDelete" data-feature="prefs.cloud_delete_dialog" aria-label="Delete my cloud copy"><form method="dialog">
+  <h2>Delete your cloud copy?</h2>
+  <p>This removes <code>khordegir-sync.json</code> (My words and your game progress) from the hidden app folder of your Google Drive and turns cloud sync off on this computer. Your words and progress <b>stay on this computer</b>.</p>
+  <p class="hint">Another computer with sync still on uploads its copy again at its next sync — turn sync off there first if you want the cloud copy gone for good.</p>
+  <menu><button value="cancel" class="primary">Keep it</button><button value="delete" id="csDeleteYes" class="cs-danger">Delete cloud copy</button></menu>
 </form></dialog>
 
 <dialog id="dlgSound" class="wide" data-feature="record.sound_check_dialog" aria-label="Sound check"><form method="dialog">
@@ -700,11 +729,12 @@
 <script src="/live_ui/update_view.js?v=20261222a"></script>
 <script src="/live_ui/upload-fields.js?v=20261223a"></script>
 <script src="/live_ui/mix-preview.js?v=20261223a"></script>
-<script src="/live_ui/studio.js?v=20261224r"></script>
-<script src="/live_ui/timeline.js?v=20261224r"></script>
-<script src="/live_ui/dictionary.js?v=20261223wp"></script>
-<script src="/live_ui/wordplay.js?v=20261224r"></script>
-<script src="/live_ui/wordlevels.js?v=20261224r"></script>
-<script src="/live_ui/setup-status.js?v=20261224r"></script>
+<script src="/live_ui/studio.js?v=20261224s"></script>
+<script src="/live_ui/timeline.js?v=20261224s"></script>
+<script src="/live_ui/dictionary.js?v=20261224s"></script>
+<script src="/live_ui/wordplay.js?v=20261224s"></script>
+<script src="/live_ui/wordlevels.js?v=20261224s"></script>
+<script src="/live_ui/setup-status.js?v=20261224s"></script>
+<script src="/live_ui/cloud-sync.js?v=20261224s"></script>
 </body>
 </html>

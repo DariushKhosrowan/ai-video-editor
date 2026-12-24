@@ -2993,6 +2993,10 @@ class LiveApp:
                     return self._send(200, svg, "image/svg+xml", {"Cache-Control": "max-age=604800"})
                 if p == "/live/words":
                     return self._json({"ok": True, "words": self._words().all()})
+                if p.startswith("/live/sync/"):  # Preferences → Cloud sync (cloud_sync.py)
+                    from . import cloud_sync
+                    code, out = cloud_sync.handle_http(app.store.folder, "GET", p)
+                    return self._json(out, code)
                 if p == "/live/words/progress":  # Word Play: spaced-repetition state, XP, streak, due count (word_progress.py)
                     from .word_progress import WordProgress
                     q = {k: v[0] for k, v in parse_qs(url.query).items()}
@@ -3342,6 +3346,14 @@ class LiveApp:
                     except ValueError:
                         body = {}
                     return self._dict("dict" if url.path.endswith("/dict") else "translate", body if isinstance(body, dict) else {})
+                if url.path.startswith("/live/sync/"):  # Preferences → Cloud sync: now · connect · disconnect · delete-remote
+                    try:
+                        body = json.loads(self.rfile.read(n) or b"{}")
+                    except ValueError:
+                        body = {}
+                    from . import cloud_sync
+                    code, out = cloud_sync.handle_http(app.store.folder, "POST", url.path, body if isinstance(body, dict) else {})
+                    return self._json(out, code)
                 if url.path == "/live/words/progress":  # Word Play: a batch of reviews {day, reviews: [...], xp, rounds}
                     try:
                         body = json.loads(self.rfile.read(n) or b"{}")
@@ -3662,8 +3674,13 @@ def serve(project_dir: str | Path, host: str = "0.0.0.0", port: int = 8765, open
         app.start_setup()  # background: venv packages, dictionary, voice, Chromium — the Studio shows a banner
     print(f"  Exports & Uploads (its own window):    http://127.0.0.1:{port}/jobs")
     app.after_jobs.start()
+    from . import cloud_sync  # Preferences → Cloud sync: at start, after changes, every 10 min (only when turned on)
+    cloud_sync.start(app.store.folder)
     print("  Ctrl+C to stop.")
-    serve_guarded(srv, app.jobs)
+    try:
+        serve_guarded(srv, app.jobs)
+    finally:
+        cloud_sync.stop_all(flush=True)  # changes of the last seconds go up before the Studio closes (8 s at most)
     return 0
 
 

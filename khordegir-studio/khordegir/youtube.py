@@ -52,6 +52,9 @@ SCOPES = ["https://www.googleapis.com/auth/youtube.upload", "https://www.googlea
           "https://www.googleapis.com/auth/yt-analytics.readonly", "https://www.googleapis.com/auth/youtube.force-ssl"]
 # youtube.force-ssl: captions.insert accepts only it (or youtubepartner) — https://developers.google.com/youtube/v3/docs/captions/insert
 SCOPE_NAMES = {SCOPES[0]: "uploading", SCOPES[1]: "playlists and scheduling", SCOPES[2]: "Analytics", SCOPES[3]: "captions"}
+# Preferences → Cloud sync (cloud_sync.py): the Studio's own hidden folder in the user's Google Drive, added to the same
+# sign-in on demand (incremental: include_granted_scopes keeps every YouTube permission)
+DRIVE_APPDATA = "https://www.googleapis.com/auth/drive.appdata"
 ANALYTICS = "https://youtubeanalytics.googleapis.com/v2/reports"
 TITLE_MAX = 100
 DESC_MAX = 5000
@@ -219,7 +222,8 @@ def _jcall(method: str, url: str, token: str, body: Any = None, ctype: str = "ap
     return json.loads(b or b"{}")
 
 
-API_NAMES = {"youtube.googleapis.com": "The YouTube Data API", "youtubeanalytics.googleapis.com": "The YouTube Analytics API"}
+API_NAMES = {"youtube.googleapis.com": "The YouTube Data API", "youtubeanalytics.googleapis.com": "The YouTube Analytics API",
+             "drive.googleapis.com": "The Google Drive API"}
 
 
 def api_disabled_info(b: bytes) -> Optional[Dict[str, str]]:
@@ -313,7 +317,8 @@ def auth_url(client: Dict[str, Any], redirect: str, state: str, challenge: str, 
     return (client.get("auth_uri") or AUTH_URI) + "?" + urllib.parse.urlencode(q)
 
 
-def exchange_code(client: Dict[str, Any], code: str, redirect: str, verifier: str) -> Dict[str, Any]:
+def exchange_code(client: Dict[str, Any], code: str, redirect: str, verifier: str,
+                  scopes: Optional[List[str]] = None) -> Dict[str, Any]:
     body = urllib.parse.urlencode({"code": code, "client_id": client["client_id"], "client_secret": client.get("client_secret", ""),
                                    "redirect_uri": redirect, "grant_type": "authorization_code", "code_verifier": verifier}).encode()
     st, _, b = http("POST", client.get("token_uri") or TOKEN_URI, {"Content-Type": "application/x-www-form-urlencoded"}, body)
@@ -325,7 +330,7 @@ def exchange_code(client: Dict[str, Any], code: str, redirect: str, verifier: st
     tok["obtained_at"] = time.time()          # when this refresh token was issued (Testing-mode 7-day detection)
     tok["client_id"] = client["client_id"]    # a token only works with the client that got it
     _note_refresh_expiry(tok, tok)
-    tok.setdefault("scope", " ".join(SCOPES))
+    tok.setdefault("scope", " ".join(scopes or SCOPES))
     return tok
 
 
@@ -366,9 +371,12 @@ CONSENT_ERRORS = {
 def login(client_secret: Optional[str] = None, open_browser: bool = True, port: int = 0,
           log: Callable[[str], None] = print, on_url: Optional[Callable[[str], None]] = None,
           timeout: float = 300, cancel: Optional[Callable[[], bool]] = None, select_account: bool = False,
-          login_hint: str = "") -> Dict[str, Any]:
+          login_hint: str = "", scopes: Optional[List[str]] = None) -> Dict[str, Any]:
     """Copy the client file into ~/.khordegir (when given), open Google's consent page, catch the redirect on
-    127.0.0.1 and store the token. ``on_url`` gets the sign-in URL (the Studio opens it in a new tab). Returns whoami()."""
+    127.0.0.1 and store the token. ``on_url`` gets the sign-in URL (the Studio opens it in a new tab). Returns whoami().
+
+    ``scopes``: ask for these permissions only, added to the ones already granted (``include_granted_scopes``) — e.g.
+    :data:`DRIVE_APPDATA` for cloud sync. The YouTube channel card is left as it is and ``{"scope": ...}`` is returned."""
     from http.server import BaseHTTPRequestHandler, HTTPServer
     if client_secret:
         from . import youtube_setup as ys
@@ -402,7 +410,7 @@ def login(client_secret: Optional[str] = None, open_browser: bool = True, port: 
 
     srv = HTTPServer(("127.0.0.1", port), H)
     redirect = f"http://127.0.0.1:{srv.server_address[1]}"
-    url = auth_url(client, redirect, state, challenge, select_account=select_account, login_hint=login_hint)
+    url = auth_url(client, redirect, state, challenge, scopes=scopes, select_account=select_account, login_hint=login_hint)
     log("Open this page to connect your YouTube channel (it opens by itself if it can):\n  " + url)
     if on_url:
         on_url(url)
@@ -422,11 +430,13 @@ def login(client_secret: Optional[str] = None, open_browser: bool = True, port: 
         e = got.get("error", "")
         raise YouTubeError("sign-in did not finish: " + (CONSENT_ERRORS.get(e, e) if e else f"timed out after {int(timeout)} s"),
                            code=e or "timeout")
-    tok = exchange_code(client, got["code"], redirect, verifier)
+    tok = exchange_code(client, got["code"], redirect, verifier, scopes=scopes)
     old = _read_token()
     if not tok.get("refresh_token") and old.get("refresh_token"):
         tok["refresh_token"] = old["refresh_token"]
     _write_private(token_file(), tok)
+    if scopes:  # one more permission on the same sign-in: the channel and its cache are untouched
+        return {"scope": tok.get("scope", "")}
     cf = channel_cache_file()
     keep = ""
     try:

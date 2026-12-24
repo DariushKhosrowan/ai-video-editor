@@ -325,6 +325,8 @@ def build_parser() -> argparse.ArgumentParser:
     _job_flags(p_ev)
     from .publish_cli import add_parsers as _publish_parsers
     _publish_parsers(sub)
+    from .cloud_sync import add_parser as _sync_parser
+    _sync_parser(sub)
 
     p_sc = sub.add_parser("sound-check", help="Before recording: 5 s of silence (room tone) + 10 s of speech → noise floor, peak/headroom, clipping, hum, room echo, loudness + plain advice")
     p_sc.add_argument("input", nargs="?", help="A sound-check recording whose first --silence seconds are silent (any file ffmpeg reads); with --record: where to save it (default soundcheck.wav)")
@@ -897,6 +899,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 0 if not errs else 1
     if args.command == "profiles":
         return _profiles_cmd(args)
+    if args.command == "sync":  # cloud sync of My words + Word Play progress (cloud_sync.py)
+        from .cloud_sync import cli as sync_cli
+        return sync_cli(args)
+
     if args.command == "jobs":
         return _jobs_cmd(args)
     if args.command == "resume":
