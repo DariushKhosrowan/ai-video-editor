@@ -343,12 +343,13 @@ def test_queue_panel_job_windows_and_the_studio_stays_usable(tmp_path, monkeypat
             assert not pg.is_visible(win) and pg.is_visible(f'#floatDock [data-job="{b}"]')
             # pause it from the queue panel: resumable, shown as paused with Resume
             pg.click(f'#qBody tr[data-id="{b}"] [data-a="pause"]')
-            assert _until(lambda: app.jobs.get(b)["status"] == "failed" and app.jobs.get(b)["stopped"], 10)
+            assert _until(lambda: app.jobs.get(b)["status"] == "paused", 10)
             pg.wait_for_selector(f'#qBody tr.q-paused[data-id="{b}"] [data-a="resume"]', timeout=10000)
-            # its window shows the report with Copy details
+            # its window shows Paused with a Resume button (a pause is not an error: no red report)
             pg.click(f'#floatDock [data-job="{b}"] .fl-open')
-            pg.wait_for_selector(win + " .jw-error:not([hidden]) .kh-err-copy", timeout=10000)
-            assert "stopped by you" in pg.text_content(win + " .jw-error")
+            pg.wait_for_selector(win + ' .jw-acts [data-a="resume"]', timeout=10000)
+            assert "Paused" in pg.text_content(win + " .jw-card")
+            assert pg.is_hidden(win + " .jw-error")
             # the Export panel still starts more exports while the others run (never "an export is running")
             pg.keyboard.press("Control+Shift+E")
             pg.wait_for_selector("#dlgExport[open]")
