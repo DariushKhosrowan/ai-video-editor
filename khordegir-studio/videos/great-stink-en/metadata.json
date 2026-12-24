@@ -1,0 +1,94 @@
+{
+ "slug": "great-stink-en",
+ "style": "viral-v2",
+ "theme": "mazda-media",
+ "beats": 81,
+ "title": "The Smell That Almost Shut Down Parliament",
+ "alternate_titles": [
+  "London's Great Stink: 3 Million People, 1 River",
+  "How a Stink in 1858 Saved Thousands of Lives",
+  "The Summer London Smelled So Bad MPs Fled"
+ ],
+ "ab_test": {
+  "A": "The Smell That Almost Shut Down Parliament",
+  "B": "London's Great Stink: 3 Million People, 1 River"
+ },
+ "thumbnail": {
+  "file": "thumbnail.jpg",
+  "text": "THE GREAT STINK",
+  "concept": "Real Punch cartoon \"Father Thames introducing his offspring to the fair city of London\" (1858, public domain) darkened, with big white text THE GREAT STINK and STINK in gold (1280x720), crest bottom-right."
+ },
+ "hook_15s": "Three million people. One river. And it was their toilet. In the summer of 1858 that river began to cook, and the smell pushed lawmakers out of their own rooms. So how did one smell save thousands of lives?",
+ "description": "Three million people. One river. And it was their toilet. In the summer of 1858 a heatwave turned the Thames into a stinking open sewer, and the smell pushed Britain's lawmakers out of their own rooms in Parliament.\n\nThis is the story of the Great Stink: how London's sewers failed, how MPs soaked the curtains in chemicals and talked of fleeing to Oxford, how engineer Joseph Bazalgette built 1,100 miles of sewers, and why the theory behind the fix was wrong. It ends with the new Thames Tideway \"super sewer\", fully connected in 2025.\n\nChapters\n0:00 The hook\n0:30 The River\n1:26 The Summer\n3:14 The Fix\n4:48 The Twist\n5:33 The Tunnel\n\nSources\nhttps://en.wikipedia.org/wiki/Great_Stink (Wikipedia, Great Stink, with its cited sources)\nhttps://www.londonmuseum.org.uk/collections/london-stories/great-stink-of-1858/ (London Museum)\nhttps://www.rmg.co.uk/stories/maritime-history/library-archive/dickens-great-stink-1858 (Royal Museums Greenwich, Dickens and the Great Stink)\nhttps://www.bbc.co.uk/news/education-45009749 (BBC News, 2018, 1858 heatwave)\nhttps://hansard.parliament.uk/commons/1858-06-18/debates/76e50dcc-f37b-4987-a498-6fd7d6485aaa/StateOfTheThames%E2%80%94Question (Hansard, 18 June 1858)\nhttps://historicengland.org.uk/images-books/archive/collections/photographs/the-great-stink (Historic England)\nhttps://www.sciencemuseum.org.uk/objects-and-stories/medicine/cholera-victorian-london (Science Museum, Cholera in Victorian London)\nhttps://pmc.ncbi.nlm.nih.gov/articles/PMC1121911 (JRSM/PMC, Death and miasma in Victorian London)\nhttps://www.bbc.co.uk/news/articles/cvg875g71lvo (BBC News, 14 Feb 2025, Thames Tideway Tunnel fully connected)\nhttps://www.ice.org.uk/what-is-civil-engineering/infrastructure-projects/thames-tideway (ICE, Thames Tideway)\nhttps://tideway.london/media/7785/interim-report-2026.pdf (Tideway interim report, six months to 30 Sept 2026)\n\nPictures: public-domain and Creative Commons images from Wikimedia Commons and the Wellcome Collection (credits in the video's licence file). Symbolic illustrations (lime sacks, curtains, a brick tunnel, a thermometer, plans, pennies, a gas lamp, empty benches, a glass of water, a handkerchief) are AI-generated; no AI images of real people.\n\n(Chapter times are estimated at 150 words per minute; adjust after the voice-over is cut.)\n\n#history #london #greatstink",
+ "chapters": [
+  "0:00 The hook",
+  "0:30 The River",
+  "1:26 The Summer",
+  "3:14 The Fix",
+  "4:48 The Twist",
+  "5:33 The Tunnel"
+ ],
+ "tags": [
+  "great stink",
+  "great stink 1858",
+  "london history",
+  "joseph bazalgette",
+  "victorian london",
+  "thames",
+  "london sewers",
+  "history of london",
+  "cholera",
+  "miasma theory",
+  "thames tideway tunnel",
+  "super sewer",
+  "victorian history",
+  "history explained",
+  "mazda media"
+ ],
+ "pinned_comment": "Would you have stayed in London that summer, or left for the countryside?",
+ "shorts": [
+  {
+   "beats": [
+    1,
+    6
+   ],
+   "seconds": 24,
+   "hook_caption": "THE RIVER THAT COOKED",
+   "title": "The summer London's river cooked"
+  },
+  {
+   "beats": [
+    31,
+    36
+   ],
+   "seconds": 28,
+   "hook_caption": "PARLIAMENT SOAKED ITS CURTAINS",
+   "title": "How MPs fought a smell with chemicals"
+  },
+  {
+   "beats": [
+    75,
+    80
+   ],
+   "seconds": 27,
+   "hook_caption": "LONDON'S SUPER SEWER",
+   "title": "The tunnel finished last year"
+  }
+ ],
+ "sources": [
+  "https://en.wikipedia.org/wiki/Great_Stink (Wikipedia, Great Stink, with its cited sources)",
+  "https://www.londonmuseum.org.uk/collections/london-stories/great-stink-of-1858/ (London Museum)",
+  "https://www.rmg.co.uk/stories/maritime-history/library-archive/dickens-great-stink-1858 (Royal Museums Greenwich, Dickens and the Great Stink)",
+  "https://www.bbc.co.uk/news/education-45009749 (BBC News, 2018, 1858 heatwave)",
+  "https://hansard.parliament.uk/commons/1858-06-18/debates/76e50dcc-f37b-4987-a498-6fd7d6485aaa/StateOfTheThames%E2%80%94Question (Hansard, 18 June 1858)",
+  "https://historicengland.org.uk/images-books/archive/collections/photographs/the-great-stink (Historic England)",
+  "https://www.sciencemuseum.org.uk/objects-and-stories/medicine/cholera-victorian-london (Science Museum, Cholera in Victorian London)",
+  "https://pmc.ncbi.nlm.nih.gov/articles/PMC1121911 (JRSM/PMC, Death and miasma in Victorian London)",
+  "https://www.bbc.co.uk/news/articles/cvg875g71lvo (BBC News, 14 Feb 2025, Thames Tideway Tunnel fully connected)",
+  "https://www.ice.org.uk/what-is-civil-engineering/infrastructure-projects/thames-tideway (ICE, Thames Tideway)",
+  "https://tideway.london/media/7785/interim-report-2026.pdf (Tideway interim report, six months to 30 Sept 2026)"
+ ],
+ "estimated_runtime": "6:29",
+ "narration_words": 974,
+ "political": false
+}
