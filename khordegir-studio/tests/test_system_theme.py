@@ -184,7 +184,7 @@ def test_studio_light_and_dark_in_browser(server, monkeypatch, tmp_path):
             # System (the default) follows the emulated OS theme before anything else ran
             assert pg.evaluate("document.documentElement.dataset.colorScheme") == scheme
             assert pg.evaluate("document.documentElement.dataset.themeChoice") == "system"
-            assert pg.evaluate("studio.prefs().theme") == "system" and pg.evaluate("studio.prefs().prompterDark") is True
+            assert pg.evaluate("studio.prefs().theme") == "system" and pg.evaluate("studio.prefs().prompterAlwaysDark") is False
             seen[scheme] = {s: _bg(pg, s) for s in ("body", "#menubar", "#controls", "#prompterArea", "#stageArea")}
             pg.wait_for_timeout(300)
             pg.screenshot(path=str(shots / f"theme-studio-{scheme}.png"))
@@ -199,7 +199,7 @@ def test_studio_light_and_dark_in_browser(server, monkeypatch, tmp_path):
             pg.evaluate("document.querySelector('[data-act=prefs]').click()")
             pg.wait_for_selector("#dlgPrefs[open]")
             pg.click("#dlgPrefs .tabs button[data-tab=appearance]")
-            assert pg.input_value("#pTheme") == "system" and pg.is_checked("#pPrompterDark")
+            assert pg.input_value("#pTheme") == "system" and not pg.is_checked("#pPrompterDark")
             pg.wait_for_timeout(150)
             pg.screenshot(path=str(shots / f"theme-preferences-{scheme}.png"))
             seen[scheme]["dlg"] = _bg(pg, "#dlgPrefs")
@@ -215,8 +215,8 @@ def test_studio_light_and_dark_in_browser(server, monkeypatch, tmp_path):
         for s in ("body", "#menubar", "#controls", "pop", "dlg"):
             assert seen["dark"][s] != seen["light"][s], s
         assert seen["dark"]["#stageArea"] == seen["light"]["#stageArea"] == "rgb(0, 0, 0)"
-        assert seen["dark"]["#prompterArea"] == seen["light"]["#prompterArea"] == "rgb(11, 11, 13)"  # prompter always dark
         lum = lambda c: sum(int(x) for x in re.findall(r"\d+", c)[:3])
+        assert seen["dark"]["#prompterArea"] == "rgb(11, 11, 13)" and lum(seen["light"]["#prompterArea"]) > 700  # the prompter follows the theme
         assert lum(seen["light"]["body"]) > 600 and lum(seen["dark"]["body"]) < 60
 
         # ---- live switching + the setting
@@ -236,15 +236,15 @@ def test_studio_light_and_dark_in_browser(server, monkeypatch, tmp_path):
         assert pg.evaluate("document.documentElement.dataset.colorScheme") == "light"
         pg.emulate_media(color_scheme="dark")           # an explicit Light ignores the OS
         assert pg.evaluate("document.documentElement.dataset.colorScheme") == "light"
-        # Prompter always dark off → the prompter text area follows the light theme
-        assert _bg(pg, "#prompterArea") == "rgb(11, 11, 13)"
-        with pg.expect_request(lambda r: r.method == "POST" and r.url.endswith("/live/prefs"), timeout=5000):
-            pg.uncheck("#pPrompterDark")
+        # by default the prompter follows the light theme; "Prompter always dark" on keeps it dark
         assert lum(_bg(pg, "#prompterArea")) > 700 and pg.evaluate("document.documentElement.dataset.prompter") == "theme"
+        with pg.expect_request(lambda r: r.method == "POST" and r.url.endswith("/live/prefs"), timeout=5000):
+            pg.check("#pPrompterDark")
+        assert _bg(pg, "#prompterArea") == "rgb(11, 11, 13)" and pg.evaluate("document.documentElement.dataset.prompter") == "dark"
         pg.keyboard.press("Escape")
         pg.wait_for_timeout(500)
         saved = json.loads(__import__("urllib.request").request.build_opener(__import__("urllib.request").request.ProxyHandler({})).open(url + "/live/prefs").read())
-        assert saved.get("theme") == "light" and saved.get("prompterDark") is False, saved
+        assert saved.get("theme") == "light" and saved.get("prompterAlwaysDark") is True, saved
         pg.reload()
         pg.wait_for_function("window.studio && studio.ready", timeout=30000)
         assert pg.evaluate("document.documentElement.dataset.colorScheme") == "light"   # before first paint: from the cache

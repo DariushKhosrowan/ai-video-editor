@@ -5,7 +5,7 @@
  * before the first paint, so a light window never flashes dark (and the other way round).
  *
  * The choice is Preferences → Appearance → Theme (prefs.theme: "system" (default) | "light" | "dark") and
- * "Prompter always dark" (prefs.prompterDark, default on: the prompter is read on camera / through beam-splitter
+ * "Prompter always dark" (prefs.prompterAlwaysDark, default off — the prompter follows the theme; on: the prompter is read on camera / through beam-splitter
  * glass, where light text on black is the readable one and a white page lights up your face and the glass).
  * It is read from the Studio's prefs cache (localStorage "khordegir_studio_prefs"); System follows the OS
  * (prefers-color-scheme) live — switching the OS theme updates every open window at once, no reload. In the desktop
@@ -22,13 +22,13 @@
   const doc = root.document.documentElement;
   const mq = root.matchMedia ? root.matchMedia("(prefers-color-scheme: light)") : null;
   const norm = (t) => (t === "light" || t === "dark" ? t : "system");
-  let cur = { theme: "system", prompterDark: true };
+  let cur = { theme: "system", prompterDark: false };
 
   function stored() {
     try {
       const p = JSON.parse(root.localStorage.getItem(LS) || "{}") || {};
-      return { theme: norm(p.theme), prompterDark: p.prompterDark !== false };
-    } catch (_) { return { theme: "system", prompterDark: true }; }
+      return { theme: norm(p.theme), prompterDark: p.prompterAlwaysDark === true };
+    } catch (_) { return { theme: "system", prompterDark: false }; }
   }
   const effective = () => (cur.theme === "system" ? (mq && mq.matches ? "light" : "dark") : cur.theme);
 
@@ -57,7 +57,7 @@
   function set(o) {
     o = o || {};
     if ("theme" in o) cur.theme = norm(o.theme);
-    if ("prompterDark" in o) cur.prompterDark = o.prompterDark !== false;
+    if ("prompterDark" in o) cur.prompterDark = o.prompterDark === true;
     tellDesktop();
     return paint();
   }

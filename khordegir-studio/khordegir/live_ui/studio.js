@@ -55,7 +55,7 @@
     music: false, musicTracks: "dark-secret", musicLevel: -14, musicDuck: 9, musicFadeIn: 1.5, musicFadeOut: 4,
     exportSource: "auto", exportVideo: "recorded", exportQuality: "high", exportExtras: "", exportOpen: false, exportPublish: false, exportPubWhen: "slot",
     jobAutoClose: true, // job-autoclose.js: a job window / Export… closes itself a few seconds after its job ends well
-    theme: "system", prompterDark: true, // theme.js: Preferences → Appearance (System / Light / Dark; prompter text area stays dark)
+    theme: "system", prompterAlwaysDark: false, // theme.js: Preferences → Appearance (System / Light / Dark; the prompter follows the theme unless "Prompter always dark")
   };
   // the keys Export… shows; "Reset to recommended" / "Save as my default" act on exactly these
   const EXPORT_KEYS = Object.keys(DEFAULTS).filter((k) => /^(logo(?!Bust)|voice|music|export)/.test(k));
@@ -146,7 +146,7 @@
     // the prompter's own colours (Fonts & colours): kept as you picked them; the defaults follow the theme (theme.css)
     const ownColours = [["fg", "--p-fg"], ["bg", "--p-bg"], ["acc", "--p-acc"]].some(([k]) => String(prefs[k]).toLowerCase() !== DEFAULTS[k]);
     [["fg", "--p-fg"], ["bg", "--p-bg"], ["acc", "--p-acc"]].forEach(([k, v]) => { if (ownColours) r.setProperty(v, prefs[k]); else r.removeProperty(v); });
-    if (window.KhordegirTheme) window.KhordegirTheme.set({ theme: prefs.theme, prompterDark: prefs.prompterDark !== false });
+    if (window.KhordegirTheme) window.KhordegirTheme.set({ theme: prefs.theme, prompterDark: prefs.prompterAlwaysDark === true });
     document.body.classList.toggle("mirror", !!prefs.mirror);
     document.body.classList.toggle("no-nextline", !prefs.nextLine);
     if (window.studio && window.studio.fitPrompter) window.studio.fitPrompter();
@@ -1514,7 +1514,7 @@
     fillDevices();
     prefsProfilesFill();
     if ($("pProjView")) $("pProjView").checked = projOn;
-    $("pTheme").value = ["light", "dark"].includes(p.theme) ? p.theme : "system"; $("pPrompterDark").checked = p.prompterDark !== false;
+    $("pTheme").value = ["light", "dark"].includes(p.theme) ? p.theme : "system"; $("pPrompterDark").checked = p.prompterAlwaysDark === true;
     $("dlgPrefs").showModal();
     showTab(tab || snapshot.prefsTab || "prompter");
   }
@@ -1827,7 +1827,7 @@
   };
   // Appearance: applies (and is saved) the moment you pick it — no Save needed, Cancel does not undo it
   $("pTheme").onchange = () => { prefs.theme = $("pTheme").value; save(); };
-  $("pPrompterDark").onchange = () => { prefs.prompterDark = $("pPrompterDark").checked; save(); };
+  $("pPrompterDark").onchange = () => { prefs.prompterAlwaysDark = $("pPrompterDark").checked; save(); };
   $("bPerfCheck").onclick = async (ev) => {
     ev.preventDefault(); $("perfHint").textContent = "Checking…";
     const keep = { quality: prefs.quality, encoder: prefs.encoder, mbps: prefs.mbps };
@@ -3582,7 +3582,7 @@
   const SECTION_KEYS = {
     prompter: ["fs", "mirror", "nextLine", "thumb", "layout", "split", "dictFa", "dictSpeak", "dictFirst", "dictPics", "readVoice", "readRate", "readGap", "readStop"],
     look: ["font", "lh", "fg", "bg", "acc"],
-    appearance: ["theme", "prompterDark"],
+    appearance: ["theme", "prompterAlwaysDark"],
     keys: ["keys"],
     recording: ["source", "mic", "clean", "cam", "camDev", "camPos", "camSize", "countdown", "quality", "encoder", "mbps", "direct", "perfWarn", "prefix", "folder", "keepLive", "levelWarn", "sfx", "jobAutoClose"],
     retakes: ["flags", "autoFlag", "retakeCountdown", "preroll"],
