@@ -1,0 +1,1130 @@
+# Mazda Media · The Smell That Almost Shut Down Parliament — SOURCE OF TRUTH (edit this file). Style kit: viral-v2 · theme mazda-media.
+# 81 beats · ~6:29 at 150 wpm. The Great Stink of 1858: the river, the summer, Bazalgette's fix, the miasma twist, the Tideway tunnel.
+# Visual density (PRINCIPLES #20): own picture per beat, fast-cut opening. Real public-domain / CC photos first (img/LICENSES.md); AI only for symbolic beats.
+# say = teleprompter text. Check: python3 -m khordegir lint .   Review: python3 -m khordegir stills .   Record: python3 -m khordegir live .
+title: The Smell That Almost Shut Down Parliament
+style: viral-v2
+theme: mazda-media
+presenter: hidden
+chapters:
+- title: THE SMELL
+  short: London, 1858
+  image: b001-ai-hazeriver.jpg
+- title: PART 1 · THE RIVER
+  short: The 1850s
+  image: b009-grimshaw.jpg
+- title: PART 2 · THE SUMMER
+  short: June 1858
+  image: b022-highwayman.jpg
+- title: PART 3 · THE FIX
+  short: Bazalgette
+  image: b043-main-drainage.jpg
+- title: PART 4 · THE TWIST
+  short: Bad air or bad water?
+  image: b062-broadwick-pump.jpg
+- title: PART 5 · THE TUNNEL
+  short: London, today
+  image: b071-tideway-putney.jpg
+podcast:
+  show: Mazda Media
+  host: Dariush Khosrowan
+copy:
+- mp4
+- png
+- prompter
+youtube:
+  title: The Smell That Almost Shut Down Parliament
+  alternate_titles:
+  - 'London''s Great Stink: 3 Million People, 1 River'
+  - How a Stink in 1858 Saved Thousands of Lives
+  - The Summer London Smelled So Bad MPs Fled
+  ab_test:
+    A: The Smell That Almost Shut Down Parliament
+    B: 'London''s Great Stink: 3 Million People, 1 River'
+  thumbnail:
+    file: thumbnail.jpg
+    text: THE GREAT STINK
+    concept: Real Punch cartoon "Father Thames introducing his offspring to the fair city of London" (1858, public domain) darkened, with big white text
+      THE GREAT STINK and STINK in gold (1280x720), crest bottom-right.
+  hook_15s: Three million people. One river. And it was their toilet. In the summer of 1858 that river began to cook, and the smell pushed lawmakers out
+    of their own rooms. So how did one smell save thousands of lives?
+  description: 'Three million people. One river. And it was their toilet. In the summer of 1858 a heatwave turned the Thames into a stinking open sewer,
+    and the smell pushed Britain''s lawmakers out of their own rooms in Parliament.
+
+
+    This is the story of the Great Stink: how London''s sewers failed, how MPs soaked the curtains in chemicals and talked of fleeing to Oxford, how engineer
+    Joseph Bazalgette built 1,100 miles of sewers, and why the theory behind the fix was wrong. It ends with the new Thames Tideway "super sewer", fully
+    connected in 2025.
+
+
+    Chapters
+
+    0:00 The hook
+
+    0:30 The River
+
+    1:26 The Summer
+
+    3:14 The Fix
+
+    4:48 The Twist
+
+    5:33 The Tunnel
+
+
+    Sources
+
+    https://en.wikipedia.org/wiki/Great_Stink (Wikipedia, Great Stink, with its cited sources)
+
+    https://www.londonmuseum.org.uk/collections/london-stories/great-stink-of-1858/ (London Museum)
+
+    https://www.rmg.co.uk/stories/maritime-history/library-archive/dickens-great-stink-1858 (Royal Museums Greenwich, Dickens and the Great Stink)
+
+    https://www.bbc.co.uk/news/education-45009749 (BBC News, 2018, 1858 heatwave)
+
+    https://hansard.parliament.uk/commons/1858-06-18/debates/76e50dcc-f37b-4987-a498-6fd7d6485aaa/StateOfTheThames%E2%80%94Question (Hansard, 18 June 1858)
+
+    https://historicengland.org.uk/images-books/archive/collections/photographs/the-great-stink (Historic England)
+
+    https://www.sciencemuseum.org.uk/objects-and-stories/medicine/cholera-victorian-london (Science Museum, Cholera in Victorian London)
+
+    https://pmc.ncbi.nlm.nih.gov/articles/PMC1121911 (JRSM/PMC, Death and miasma in Victorian London)
+
+    https://www.bbc.co.uk/news/articles/cvg875g71lvo (BBC News, 14 Feb 2025, Thames Tideway Tunnel fully connected)
+
+    https://www.ice.org.uk/what-is-civil-engineering/infrastructure-projects/thames-tideway (ICE, Thames Tideway)
+
+    https://tideway.london/media/7785/interim-report-2026.pdf (Tideway interim report, six months to 30 Sept 2026)
+
+
+    Pictures: public-domain and Creative Commons images from Wikimedia Commons and the Wellcome Collection (credits in the video''s licence file). Symbolic
+    illustrations (lime sacks, curtains, a brick tunnel, a thermometer, plans, pennies, a gas lamp, empty benches, a glass of water, a handkerchief) are
+    AI-generated; no AI images of real people.
+
+
+    (Chapter times are estimated at 150 words per minute; adjust after the voice-over is cut.)
+
+
+    #history #london #greatstink'
+  chapters:
+  - 0:00 The hook
+  - 0:30 The River
+  - 1:26 The Summer
+  - 3:14 The Fix
+  - 4:48 The Twist
+  - 5:33 The Tunnel
+  tags:
+  - great stink
+  - great stink 1858
+  - london history
+  - joseph bazalgette
+  - victorian london
+  - thames
+  - london sewers
+  - history of london
+  - cholera
+  - miasma theory
+  - thames tideway tunnel
+  - super sewer
+  - victorian history
+  - history explained
+  - mazda media
+  political: false
+  pinned_comment: Would you have stayed in London that summer, or left for the countryside?
+  shorts:
+  - beats:
+    - 1
+    - 6
+    seconds: 24
+    hook_caption: THE RIVER THAT COOKED
+    title: The summer London's river cooked
+  - beats:
+    - 31
+    - 36
+    seconds: 28
+    hook_caption: PARLIAMENT SOAKED ITS CURTAINS
+    title: How MPs fought a smell with chemicals
+  - beats:
+    - 75
+    - 80
+    seconds: 27
+    hook_caption: LONDON'S SUPER SEWER
+    title: The tunnel finished last year
+  estimated_runtime: '6:29'
+  narration_words: 974
+sources:
+- https://en.wikipedia.org/wiki/Great_Stink (Wikipedia, Great Stink, with its cited sources)
+- https://www.londonmuseum.org.uk/collections/london-stories/great-stink-of-1858/ (London Museum)
+- https://www.rmg.co.uk/stories/maritime-history/library-archive/dickens-great-stink-1858 (Royal Museums Greenwich, Dickens and the Great Stink)
+- https://www.bbc.co.uk/news/education-45009749 (BBC News, 2018, 1858 heatwave)
+- https://hansard.parliament.uk/commons/1858-06-18/debates/76e50dcc-f37b-4987-a498-6fd7d6485aaa/StateOfTheThames%E2%80%94Question (Hansard, 18 June 1858)
+- https://historicengland.org.uk/images-books/archive/collections/photographs/the-great-stink (Historic England)
+- https://www.sciencemuseum.org.uk/objects-and-stories/medicine/cholera-victorian-london (Science Museum, Cholera in Victorian London)
+- https://pmc.ncbi.nlm.nih.gov/articles/PMC1121911 (JRSM/PMC, Death and miasma in Victorian London)
+- https://www.bbc.co.uk/news/articles/cvg875g71lvo (BBC News, 14 Feb 2025, Thames Tideway Tunnel fully connected)
+- https://www.ice.org.uk/what-is-civil-engineering/infrastructure-projects/thames-tideway (ICE, Thames Tideway)
+- https://tideway.london/media/7785/interim-report-2026.pdf (Tideway interim report, six months to 30 Sept 2026)
+slides:
+- template: big_number
+  act: 1
+  chapter_title: THE SMELL
+  say: Three million people. One river. And it was their toilet.
+  number: 3,000,000
+  suffix: ' people'
+  caption: one river · London, *1858*
+  image: b001-ai-hazeriver.jpg
+  motion: zoom-out
+  retention: hook-consequence
+  source: 'Wikipedia: Great Stink (population about 3 million by the 1850s)'
+- template: viral_podcast
+  act: 1
+  chapter_title: THE SMELL
+  say: That summer, the river began to cook.
+  photo: b002-monster-soup.jpg
+  text: The river *cooked*
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.0
+    to:
+      x: 50
+      y: 44
+      z: 1.18
+  source: 'Wikipedia: Great Stink; BBC News (2018)'
+- template: viral_podcast
+  act: 1
+  chapter_title: THE SMELL
+  say: The smell pushed lawmakers out of their own rooms.
+  photo: b003-punch-offspring.jpg
+  text: Lawmakers *fled* the smell
+  shot:
+    from:
+      x: 45
+      y: 55
+      z: 1.15
+    to:
+      x: 55
+      y: 50
+      z: 1.0
+  cine_transition: whip
+  source: 'Hansard, 18 June 1858; Wikipedia: Great Stink'
+- template: kinetic_words
+  act: 1
+  chapter_title: THE SMELL
+  say: They soaked the curtains in chemicals. It did not work.
+  text: Curtains in *chemicals*. / It didn't *work*.
+  image: b004-ai-curtains.jpg
+  cine_transition: punch
+  source: BBC News (2018); Hansard 18 June 1858
+- template: montage
+  act: 1
+  chapter_title: THE SMELL
+  say: Some wanted to move the government to Oxford. Or St Albans.
+  panels:
+  - photo: b005-parliament.jpg
+    text: Move to *Oxford*
+    at: Oxford
+  - photo: b005-ai-benches.jpg
+    text: Or *St Albans*
+    at: Albans
+  retention: open-loop
+  source: 'Wikipedia: Great Stink (Oxford or St Albans discussed)'
+- template: question_hook
+  act: 1
+  chapter_title: THE SMELL
+  say: So how did one smell save thousands of lives?
+  question: How did a *smell* save lives?
+  cta: Stay to the end
+  guess_seconds: 0
+  image: b006-foreshore.jpg
+  source: 'Wikipedia: Great Stink; PMC, Halliday/BMJ on 1866 cholera'
+- template: kinetic_text
+  act: 1
+  chapter_title: THE SMELL
+  say: Stay for the twist, and a tunnel finished last year.
+  text: The tunnel finished *last year*
+  subtext: Thames Tideway, 2025
+  image: b007-tideway-site.jpg
+  align: start
+  retention: payoff-promise
+  source: BBC News, 14 Feb 2025
+- template: chapter_map
+  act: 1
+  chapter_title: THE SMELL
+  say: The river. The summer. The fix. The twist. The tunnel.
+  mode: overview
+  title: The *story*
+  reveal_words:
+  - river
+  - summer
+  - fix
+  - twist
+  - tunnel
+  chapters:
+  - title: The river
+  - title: The summer
+  - title: The fix
+  - title: The twist
+  - title: The tunnel
+  image: b008-westminster-bridge-nash.jpg
+- template: chapter_title
+  act: 2
+  chapter_title: PART 1 · THE RIVER
+  say: Part one. The river.
+  number: 1
+  total: 5
+  title: The *river*
+  subtitle: London, 1850s
+  image: b009-grimshaw.jpg
+- template: viral_podcast
+  act: 2
+  chapter_title: PART 1 · THE RIVER
+  say: By the 1850s, London was growing faster than its pipes.
+  photo: b010-sewer-entrance.jpg
+  text: Growing faster than its *pipes*
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 50
+      y: 52
+      z: 1.2
+  source: 'Wikipedia: Great Stink'
+- template: stat_counter
+  act: 2
+  chapter_title: PART 1 · THE RIVER
+  say: About two hundred thousand cesspits lay under the houses.
+  value: 200,000
+  label: cesspits under London in 1856 · plus about *360* sewers
+  color: danger
+  count_at: cesspits
+  image: b011-ai-tunnel.jpg
+  source: 'Wikipedia: Great Stink (around 200,000 cesspits and 360 sewers in 1856)'
+- template: kinetic_text
+  act: 2
+  chapter_title: PART 1 · THE RIVER
+  say: Then came flushing toilets, sending far more waste into the drains.
+  text: Drains straight into the *Thames*
+  subtext: Flush toilets sent more waste down the pipes
+  image: b012-sewer-section.jpg
+  align: start
+  source: 'Wikipedia: Great Stink'
+- template: viral_podcast
+  act: 2
+  chapter_title: PART 1 · THE RIVER
+  say: A law in 1844 sent even more waste towards the river.
+  photo: b013-embank-ilnn.jpg
+  text: More waste, *same river*
+  shot:
+    from:
+      x: 45
+      y: 55
+      z: 1.15
+    to:
+      x: 55
+      y: 50
+      z: 1.0
+  source: 'Wikipedia: Great Stink (Building Act 1844)'
+- template: kinetic_words
+  act: 2
+  chapter_title: PART 1 · THE RIVER
+  say: In 1857 they poured lime and acid into the river.
+  source: 'Wikipedia: Great Stink (1857)'
+  text: Lime, chalk, *acid*
+  image: b014-ai-lime.jpg
+- template: viral_podcast
+  act: 2
+  chapter_title: PART 1 · THE RIVER
+  say: Punch magazine drew what lurked in a single drop of Thames water.
+  photo: b015-drop-thames.jpg
+  text: A *drop* of Thames water
+  shot:
+    from:
+      x: 45
+      y: 55
+      z: 1.15
+    to:
+      x: 55
+      y: 50
+      z: 1.0
+  source: Punch, 1850 (Wikimedia Commons)
+- template: name_tag
+  act: 2
+  chapter_title: PART 1 · THE RIVER
+  say: In 1855 the scientist Michael Faraday tested the river by dropping in white paper.
+  image: b016-faraday-portrait.jpg
+  name: Michael Faraday
+  role: Scientist, letter to The Times, July 1855
+  at: Faraday
+  source: 'Wikipedia: Great Stink (Faraday, The Times, July 1855)'
+- template: quote_highlight
+  act: 2
+  chapter_title: PART 1 · THE RIVER
+  say: He wrote that the whole river was, for the time, a real sewer.
+  quote: The whole river was for the time a *real sewer*.
+  highlights:
+  - real sewer
+  speaker: Michael Faraday
+  role: letter to The Times, July 1855
+  image: b017-faraday-card.jpg
+  source: 'Wikipedia: Great Stink (Faraday quote)'
+- template: viral_podcast
+  act: 2
+  chapter_title: PART 1 · THE RIVER
+  say: Charles Dickens called the Thames a deadly sewer.
+  photo: b018-whitewashed.jpg
+  text: '"A deadly *sewer*"'
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.0
+    to:
+      x: 50
+      y: 44
+      z: 1.18
+  source: 'Dickens, Little Dorrit (1855-57), as quoted in Wikipedia: Great Stink'
+- template: true_false
+  act: 2
+  chapter_title: PART 1 · THE RIVER
+  say: True or false? Doctors blamed the smell itself for spreading disease. Three, two, one. True.
+  statement: Doctors blamed the *smell* for disease
+  verdict: 'true'
+  verdict_at: 'True'
+  explanation: They called it *miasma*, or bad air
+  image: b019-ai-hanky.jpg
+  source: 'Wikipedia: Great Stink (miasma theory)'
+- template: stat_counter
+  act: 2
+  chapter_title: PART 1 · THE RIVER
+  say: Cholera had already killed more than thirty-one thousand Londoners.
+  value: 31,411
+  label: Londoners killed in three cholera outbreaks · 1831 to *1854*
+  color: danger
+  count_at: thirty-one
+  image: b020-snow-map.jpg
+  source: 'Wikipedia: Great Stink (6,536 in 1831; 14,137 in 1848-49; 10,738 in 1853-54)'
+- template: rehook_card
+  act: 2
+  chapter_title: PART 1 · THE RIVER
+  say: The cause was still a mystery. So what would finally force London to act?
+  kicker: Nobody knew the cause
+  question: What would force London to *act*?
+  next: 'Next · Part 2: The summer'
+  image: b014-ai-lime.jpg
+  at: act
+  retention: re-hook
+- template: chapter_title
+  act: 3
+  chapter_title: PART 2 · THE SUMMER
+  say: Part two. The summer.
+  number: 2
+  total: 5
+  title: The *summer*
+  subtitle: June 1858
+  image: b022-highwayman.jpg
+- template: viral_podcast
+  act: 3
+  chapter_title: PART 2 · THE SUMMER
+  say: Anyone who could afford it left town. Everyone else kept the windows shut.
+  photo: b019-ai-hanky.jpg
+  text: Windows *shut*
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.0
+    to:
+      x: 50
+      y: 44
+      z: 1.18
+  source: London Museum, The Great Stink of 1858
+- template: big_number
+  act: 3
+  chapter_title: PART 2 · THE SUMMER
+  say: In June 1858, shade temperatures averaged up to ninety-seven degrees Fahrenheit.
+  number: '97'
+  suffix: °F
+  caption: average *shade* temperature · June 1858
+  image: b024-ai-thermo.jpg
+  motion: breathe
+  source: 'Wikipedia: Great Stink (34-36 C average shade temperatures, June 1858)'
+- template: viral_podcast
+  act: 3
+  chapter_title: PART 2 · THE SUMMER
+  say: With no rain, the river dropped. Waste stayed on the banks.
+  photo: b001-ai-hazeriver.jpg
+  text: Waste *baked* on the banks
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 50
+      y: 52
+      z: 1.2
+  source: 'Wikipedia: Great Stink'
+- template: viral_podcast
+  act: 3
+  chapter_title: PART 2 · THE SUMMER
+  say: One writer said the mud was six feet deep in places.
+  photo: b006-foreshore.jpg
+  text: Six feet *deep*
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.0
+    to:
+      x: 50
+      y: 44
+      z: 1.18
+  source: 'George Godwin, quoted in Wikipedia: Great Stink'
+- template: quote_cinematic
+  act: 3
+  chapter_title: PART 2 · THE SUMMER
+  say: 'A newspaper wrote: gentility of speech is at an end. It stinks.'
+  quote: Gentility of speech is at an end. It *stinks*.
+  author: The City Press
+  role: leading article
+  year: '1858'
+  image: b027-embank-postcard.jpg
+  source: 'Wikipedia: Great Stink (City Press leading article)'
+- template: but_wait
+  act: 3
+  chapter_title: PART 2 · THE SUMMER
+  say: 'But wait. The papers soon gave it a name: the Great Stink.'
+  sub: 'The papers named it: the *Great Stink*'
+  at: wait
+  image: b003-punch-offspring.jpg
+  source: 'Wikipedia: Great Stink'
+  retention: re-hook
+- template: zoom_to_detail
+  act: 3
+  chapter_title: PART 2 · THE SUMMER
+  say: Another cartoon showed Father Thames being whitewashed to hide the problem.
+  image: b018-whitewashed.jpg
+  focus: auto
+  zoom: 1.6
+  label: Punch, 1858
+  at: cartoon
+  caption: Whitewashing the Thames
+  caption_at: whitewashed
+  source: 'Wikimedia Commons: How Dirty Old Father Thames was Whitewashed (Punch)'
+- template: quote_cinematic
+  act: 3
+  chapter_title: PART 2 · THE SUMMER
+  say: 'One paper wrote: we can conquer India, but we cannot clean the River Thames.'
+  quote: We can conquer India, but we cannot *clean the River Thames*.
+  author: The Illustrated London News
+  role: leading article
+  year: '1858'
+  image: b008-westminster-bridge-nash.jpg
+  source: 'Illustrated London News, via Wikipedia: Great Stink'
+- template: viral_podcast
+  act: 3
+  chapter_title: PART 2 · THE SUMMER
+  say: Queen Victoria and Prince Albert reportedly cut a river cruise short.
+  photo: b009-grimshaw.jpg
+  text: A cruise *cut short*
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 50
+      y: 52
+      z: 1.2
+  source: 'Wikipedia: Great Stink (reported)'
+- template: viral_podcast
+  act: 3
+  chapter_title: PART 2 · THE SUMMER
+  say: Parliament sits right on the riverbank.
+  photo: b005-parliament.jpg
+  text: Right on the *bank*
+  shot:
+    from:
+      x: 45
+      y: 55
+      z: 1.15
+    to:
+      x: 55
+      y: 50
+      z: 1.0
+  source: 'Wikipedia: Great Stink'
+- template: name_tag
+  act: 3
+  chapter_title: PART 2 · THE SUMMER
+  say: The finance minister, Benjamin Disraeli, left a committee room with a handkerchief pressed to his nose.
+  image: b033-disraeli.jpg
+  name: Benjamin Disraeli
+  role: Chancellor of the Exchequer, 1858
+  at: Disraeli
+  source: 'The Examiner, via Wikipedia: Great Stink'
+- template: viral_podcast
+  act: 3
+  chapter_title: PART 2 · THE SUMMER
+  say: One MP said members could not use the library or committee rooms. The minister replied that the river was not the government's business.
+  photo: b034-metboard.jpg
+  text: Not the *government's* job
+  shot:
+    from:
+      x: 45
+      y: 55
+      z: 1.15
+    to:
+      x: 55
+      y: 50
+      z: 1.0
+  source: 'Hansard, 18 June 1858; Wikipedia: Great Stink'
+- template: viral_podcast
+  act: 3
+  chapter_title: PART 2 · THE SUMMER
+  say: Punch joked that the real culprit in the poisoning plot was old Father Thames.
+  photo: b022-highwayman.jpg
+  text: 'The *culprit*: Father Thames'
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.0
+    to:
+      x: 50
+      y: 44
+      z: 1.18
+  source: 'Punch, via Wikipedia: Great Stink'
+- template: kinetic_words
+  act: 3
+  chapter_title: PART 2 · THE SUMMER
+  say: He called the river a Stygian pool, reeking with intolerable horrors.
+  text: '"A *Stygian pool*, / reeking with *horrors*."'
+  image: b005-ai-benches.jpg
+  source: 'Disraeli, 15 June 1858, via Wikipedia: Great Stink'
+- template: stat_counter
+  act: 3
+  chapter_title: PART 2 · THE SUMMER
+  say: Men spread up to two hundred and fifty tons of lime along the shore.
+  value: '250'
+  label: tons of lime · spread near the sewer mouths, at £1,500 a week
+  color: accent
+  count_at: tons
+  image: b004-ai-curtains.jpg
+  source: 'Wikipedia: Great Stink (200-250 long tons; cost £1,500/week)'
+- template: subscribe_nudge
+  act: 3
+  chapter_title: PART 2 · THE SUMMER
+  say: Quick pause. If you like stories like this, subscribe. It really helps a small channel.
+  text: If you like stories like this, *subscribe*.
+  channel: Mazda Media
+  at: subscribe
+  image: b038-hungerford.jpg
+  dim: 0.4
+  retention: subscribe-nudge
+- template: viral_podcast
+  act: 3
+  chapter_title: PART 2 · THE SUMMER
+  say: Disraeli tabled a bill. London would borrow three million pounds, repaid over forty years.
+  photo: b039-ai-pennies.jpg
+  text: £3 million. *Forty years*.
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.0
+    to:
+      x: 48
+      y: 50
+      z: 1.2
+  source: 'Wikipedia: Great Stink (Metropolis Local Management Amendment Bill)'
+- template: quote_cinematic
+  act: 3
+  chapter_title: PART 2 · THE SUMMER
+  say: The Times said Parliament was all but compelled to act by the force of sheer stench.
+  quote: Parliament was all but compelled to legislate by the force of sheer *stench*.
+  author: The Times
+  role: leading article
+  year: '1858'
+  image: b034-metboard.jpg
+  source: 'The Times, 1858, via Wikipedia: Great Stink'
+- template: kinetic_text
+  act: 3
+  chapter_title: PART 2 · THE SUMMER
+  say: It became law on the second of August, less than eight weeks later.
+  text: Law by *2 August*
+  subtext: Eight weeks after the bill was tabled
+  image: b041-sewers-1860.jpg
+  align: start
+  source: 'Wikipedia: Great Stink (tabled 15 June; passed 2 August 1858)'
+- template: rehook_card
+  act: 3
+  chapter_title: PART 2 · THE SUMMER
+  say: But a law is only a promise. Who could actually build a sewer for three million people?
+  kicker: But a law is just paper
+  question: Who could *build* it?
+  next: 'Next · Part 3: The fix'
+  image: b042-ai-plans.jpg
+  at: promise
+  retention: re-hook
+- template: chapter_title
+  act: 4
+  chapter_title: PART 3 · THE FIX
+  say: Part three. The fix.
+  number: 3
+  total: 5
+  title: The *fix*
+  subtitle: Joseph Bazalgette
+  image: b043-main-drainage.jpg
+- template: name_tag
+  act: 4
+  chapter_title: PART 3 · THE FIX
+  say: Joseph Bazalgette was chief engineer of London's Metropolitan Board of Works.
+  image: b044-baz-lock.jpg
+  name: Joseph Bazalgette
+  role: Chief Engineer, Metropolitan Board of Works
+  at: Bazalgette
+  source: 'Wikipedia: Great Stink'
+- template: viral_podcast
+  act: 4
+  chapter_title: PART 3 · THE FIX
+  say: His plan had been ready since 1856, waiting for a push.
+  photo: b045-ice-reports.jpg
+  text: The plan was *ready*
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 50
+      y: 52
+      z: 1.2
+  source: 'Wikipedia: Great Stink (definitive plans June 1856); his reports are shown'
+- template: stat_counter
+  act: 4
+  chapter_title: PART 3 · THE FIX
+  say: His plan was priced at two point four million pounds. A rival version cost more than twice as much.
+  value: '2.4'
+  label: '£ million · Bazalgette''s estimate · a rival plan: *£5.4 million*'
+  color: accent
+  count_at: two
+  image: b042-ai-plans.jpg
+  source: 'Wikipedia: Great Stink (£2.4m vs over £5.4m)'
+- template: viral_podcast
+  act: 4
+  chapter_title: PART 3 · THE FIX
+  say: Sewers would run along the river and carry everything miles east.
+  photo: b047-sewerage-install.jpg
+  text: Everything flows *east*
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.0
+    to:
+      x: 50
+      y: 44
+      z: 1.18
+  source: 'Wikipedia: Great Stink'
+- template: stat_counter
+  act: 4
+  chapter_title: PART 3 · THE FIX
+  say: It meant eleven hundred miles of street sewers, feeding eighty-two miles of main tunnels.
+  value: 1,100
+  label: miles of street sewers · feeding *82 miles* of main sewers
+  color: accent
+  count_at: eleven
+  image: b043-main-drainage.jpg
+  source: 'Wikipedia: Great Stink (1,100 miles; 82 miles)'
+- template: kinetic_text
+  act: 4
+  chapter_title: PART 3 · THE FIX
+  say: Gravity did most of the work. Where London sat too low, giant steam engines lifted the waste.
+  text: Gravity, then *giant engines*
+  subtext: Pumping stations lifted the waste
+  image: b049-crossness-engine.jpg
+  align: start
+  source: 'Wikipedia: Great Stink'
+- template: viral_podcast
+  act: 4
+  chapter_title: PART 3 · THE FIX
+  say: The great station at Crossness opened in 1865.
+  photo: b050-crossness-ext.jpg
+  text: '*Crossness*, 1865'
+  shot:
+    from:
+      x: 45
+      y: 55
+      z: 1.15
+    to:
+      x: 55
+      y: 50
+      z: 1.0
+  source: 'Wikipedia: Great Stink (opened April 1865)'
+- template: zoom_to_detail
+  act: 4
+  chapter_title: PART 3 · THE FIX
+  say: The Prince of Wales started the engines, then five hundred guests sat down to dinner inside.
+  image: b051-prince-crossness.jpg
+  focus: auto
+  zoom: 1.5
+  label: Illustrated London News, 1865
+  at: engines
+  caption: Opening day, 1865
+  caption_at: dinner
+  source: 'Wikipedia: Great Stink (dinner for 500); Illustrated London News 1865'
+- template: viral_podcast
+  act: 4
+  chapter_title: PART 3 · THE FIX
+  say: Even the engine house was covered in cast-iron flowers.
+  photo: b052-crossness-deco.jpg
+  text: Iron *flowers*
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 50
+      y: 52
+      z: 1.2
+  source: 'Wikimedia Commons; Wikipedia: Crossness Pumping Station'
+- template: viral_podcast
+  act: 4
+  chapter_title: PART 3 · THE FIX
+  say: He had cement tested batch by batch, which one maker said no public body had done before.
+  photo: b053-ai-bricks.jpg
+  text: Every batch *tested*
+  shot:
+    from:
+      x: 45
+      y: 55
+      z: 1.15
+    to:
+      x: 55
+      y: 50
+      z: 1.0
+  source: 'Wikipedia: Great Stink (cement quality control)'
+- template: quote_cinematic
+  act: 4
+  chapter_title: PART 3 · THE FIX
+  say: One architect called it exciting architecture applied to the most foul purposes.
+  quote: Exciting architecture applied to the most *foul* purposes.
+  author: Nikolaus Pevsner
+  role: architectural historian, on Abbey Mills
+  year: Buildings of England
+  image: b054-abbey-inside.jpg
+  source: 'Pevsner, quoted in Wikipedia: Great Stink'
+- template: stat_counter
+  act: 4
+  chapter_title: PART 3 · THE FIX
+  say: It took three hundred and eighteen million bricks.
+  value: 318,000,000
+  label: bricks · plus 880,000 cubic yards of concrete and mortar
+  color: accent
+  count_at: million
+  image: b053-ai-bricks.jpg
+  source: 'Wikipedia: Great Stink (318 million bricks)'
+- template: but_wait
+  act: 4
+  chapter_title: PART 3 · THE FIX
+  say: But wait. On top of the sewers, he built three new embankments.
+  sub: Plus *three embankments* on top
+  at: wait
+  image: b013-embank-ilnn.jpg
+  source: 'Wikipedia: Great Stink'
+  retention: re-hook
+- template: big_number
+  act: 4
+  chapter_title: PART 3 · THE FIX
+  say: Together they won fifty-two acres back from the river.
+  number: '52'
+  suffix: ' acres'
+  caption: of new land won from the *Thames*
+  image: b027-embank-postcard.jpg
+  motion: breathe
+  source: 'Wikipedia: Great Stink (over 52 acres)'
+- template: viral_podcast
+  act: 4
+  chapter_title: PART 3 · THE FIX
+  say: Stroll the Embankment today, and you are walking on top of his sewer.
+  photo: b058-baz-photo.jpg
+  text: His *memorial*, on the Embankment
+  shot:
+    from:
+      x: 45
+      y: 55
+      z: 1.15
+    to:
+      x: 55
+      y: 50
+      z: 1.0
+  source: 'Wikipedia: Great Stink (sewers run inside the embankments)'
+- template: kinetic_words
+  act: 4
+  chapter_title: PART 3 · THE FIX
+  say: The final bill was about six and a half million pounds. The work finished in 1875.
+  source: 'Wikipedia: Great Stink (approx. £6.5 million; 1875)'
+  text: £6.5 million / *1875*
+  image: b039-ai-pennies.jpg
+- template: viral_podcast
+  act: 4
+  chapter_title: PART 3 · THE FIX
+  say: The Victorian pumps at Crossness kept running until the 1950s.
+  photo: b052-crossness-deco.jpg
+  text: Still running in the *1950s*
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 50
+      y: 52
+      z: 1.2
+  source: 'Wikipedia: Great Stink (Crossness in use until mid-1950s)'
+- template: rehook_card
+  act: 4
+  chapter_title: PART 3 · THE FIX
+  say: 'The sewers worked. But here is the strange part: the theory behind them was wrong. Do you know why?'
+  kicker: Here's the strange part
+  question: Why was the *theory* wrong?
+  next: 'Next · Part 4: The twist'
+  image: b010-sewer-entrance.jpg
+  at: wrong
+  retention: re-hook
+- template: chapter_title
+  act: 5
+  chapter_title: PART 4 · THE TWIST
+  say: Part four. The twist.
+  number: 4
+  total: 5
+  title: The *twist*
+  subtitle: Bad air or bad water?
+  image: b062-broadwick-pump.jpg
+- template: viral_podcast
+  act: 5
+  chapter_title: PART 4 · THE TWIST
+  say: Doctor John Snow argued that cholera came from water, not air.
+  photo: b020-snow-map.jpg
+  text: Water, not *air*
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.0
+    to:
+      x: 50
+      y: 44
+      z: 1.18
+  source: 'Science Museum; Wikipedia: Great Stink (John Snow)'
+- template: kinetic_text
+  act: 5
+  chapter_title: PART 4 · THE TWIST
+  say: Most officials disagreed. They blamed the bad air. And they were wrong.
+  text: Blamed the air. *Wrong.*
+  subtext: Miasma theory
+  image: b017-faraday-card.jpg
+  align: start
+  source: 'PMC: Death and miasma in Victorian London'
+- template: stat_counter
+  act: 5
+  chapter_title: PART 4 · THE TWIST
+  say: In 1866, cholera hit the East End, which was not yet joined to the new sewers. 5,596 people died.
+  value: 5,596
+  label: died in 1866 · in an area *not yet* connected to the new sewers
+  color: danger
+  count_at: '1866'
+  image: b011-ai-tunnel.jpg
+  source: 'Wikipedia: Great Stink (1866 outbreak, 5,596 deaths; 93% in unconnected area)'
+- template: viral_podcast
+  act: 5
+  chapter_title: PART 4 · THE TWIST
+  say: Investigators traced it to drinking water, fouled with sewage. It was London's last cholera outbreak.
+  photo: b066-ai-water.jpg
+  text: The *last* outbreak
+  shot:
+    from:
+      x: 45
+      y: 55
+      z: 1.15
+    to:
+      x: 55
+      y: 50
+      z: 1.0
+  source: 'Wikipedia: Great Stink (Farr report; last outbreak in the capital)'
+- template: viral_podcast
+  act: 5
+  chapter_title: PART 4 · THE TWIST
+  say: John Snow died in 1858, the very year of the Stink, with most officials still unconvinced.
+  photo: b062-broadwick-pump.jpg
+  text: Died in *1858*
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.0
+    to:
+      x: 50
+      y: 44
+      z: 1.18
+  source: 'PMC: Death and miasma in Victorian London (BMJ/JRSM)'
+- template: kinetic_words
+  act: 5
+  chapter_title: PART 4 · THE TWIST
+  say: Right fix. Wrong theory. Cleaner water either way.
+  text: Right *fix*. / Wrong *theory*.
+  image: b068-hammersmith.jpg
+  source: 'Wikipedia: Great Stink; PMC: Death and miasma in Victorian London'
+- template: kinetic_text
+  act: 5
+  chapter_title: PART 4 · THE TWIST
+  say: One historian said Bazalgette probably saved more lives than any other Victorian official.
+  text: More lives saved than any *Victorian official*
+  subtext: Historian John Doxat
+  image: b058-baz-photo.jpg
+  align: start
+  source: 'John Doxat, quoted in Wikipedia: Great Stink'
+- template: rehook_card
+  act: 5
+  chapter_title: PART 4 · THE TWIST
+  say: And it still works today. So why did London just finish building a second one?
+  kicker: It still works today
+  question: Why build a *second* sewer?
+  next: 'Next · Part 5: The tunnel'
+  image: b012-sewer-section.jpg
+  at: second
+  retention: re-hook
+- template: chapter_title
+  act: 6
+  chapter_title: PART 5 · THE TUNNEL
+  say: Part five. The tunnel.
+  number: 5
+  total: 5
+  title: The *tunnel*
+  subtitle: London, today
+  image: b071-tideway-putney.jpg
+- template: big_number
+  act: 6
+  chapter_title: PART 5 · THE TUNNEL
+  say: Bazalgette planned for four and a half million people. Today, it serves over nine million.
+  number: '9'
+  suffix: ' million+'
+  caption: people served by his sewers *today*
+  image: b045-ice-reports.jpg
+  motion: breathe
+  source: 'Wikipedia: Great Stink (planned for 4.5 million; city of over nine million)'
+- template: kinetic_text
+  act: 6
+  chapter_title: PART 5 · THE TUNNEL
+  say: But in heavy rain, the old pipes can overflow into the river.
+  text: Heavy rain, *overflowing pipes*
+  subtext: A combined system that outgrew its city
+  image: b041-sewers-1860.jpg
+  align: start
+  source: BBC News, 14 Feb 2025
+- template: stat_counter
+  act: 6
+  chapter_title: PART 5 · THE TUNNEL
+  say: So London dug a super sewer, sixteen miles long, fully connected in February 2025.
+  value: '16'
+  label: miles long · the Thames Tideway Tunnel, connected *February 2025*
+  color: accent
+  count_at: sixteen
+  image: b007-tideway-site.jpg
+  source: BBC News, 14 Feb 2025 (16 miles / 25 km)
+- template: viral_podcast
+  act: 6
+  chapter_title: PART 5 · THE TUNNEL
+  say: It is wide enough to fit three London buses side by side.
+  photo: b075-tideway-con.jpg
+  text: Three *buses* wide
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 50
+      y: 52
+      z: 1.2
+  source: BBC News, 14 Feb 2025
+- template: big_number
+  act: 6
+  chapter_title: PART 5 · THE TUNNEL
+  say: By September 2026, it had kept over twenty-two million tonnes of sewage out of the Thames.
+  number: 22,000,000
+  suffix: ' tonnes'
+  caption: of sewage kept out of the *Thames*
+  image: b038-hungerford.jpg
+  motion: zoom-out
+  source: Tideway interim report, 30 Sept 2026
+- template: kinetic_text
+  act: 6
+  chapter_title: PART 5 · THE TUNNEL
+  say: A summer of smell, a hundred and sixty-eight years ago, still shapes how a city treats its river.
+  text: A *smell* that changed a city
+  subtext: 1858 to today
+  image: b066-ai-water.jpg
+  align: start
+- template: viral_podcast
+  act: 6
+  chapter_title: PART 5 · THE TUNNEL
+  say: King Charles marked its opening in May 2025.
+  photo: b075-tideway-con.jpg
+  text: Opened *May 2025*
+  shot:
+    from:
+      x: 45
+      y: 55
+      z: 1.15
+    to:
+      x: 55
+      y: 50
+      z: 1.0
+  source: BBC News, 7 May 2025
+- template: kinetic_text
+  act: 6
+  chapter_title: PART 5 · THE TUNNEL
+  say: The company that built it is called Bazalgette Tunnel Limited.
+  source: Thames Water; Emerald/ICE Proceedings
+  text: Named for *Bazalgette*
+  subtext: Bazalgette Tunnel Limited
+  image: b049-crossness-engine.jpg
+  align: start
+- template: viral_podcast
+  act: 6
+  chapter_title: PART 5 · THE TUNNEL
+  say: The trust restoring Crossness is led by his great-great-grandson, Peter Bazalgette.
+  photo: b050-crossness-ext.jpg
+  text: '*Great-great-grandson*'
+  shot:
+    from:
+      x: 50
+      y: 50
+      z: 1.0
+    to:
+      x: 50
+      y: 44
+      z: 1.18
+  source: 'Wikipedia: Great Stink (Crossness Engines Trust)'
+- template: end_screen
+  act: 6
+  chapter_title: PART 5 · THE TUNNEL
+  say: Would you have stayed in London that summer? Tell me in the comments. And next, see what else got banned.
+  question: Would you have *stayed* in London?
+  eyebrow: Comment below
+  videos:
+  - title: The Countries That Banned Christmas (And Lost)
+    image: b081-end-banned.jpg
+    label: Watch next
+  - title: Can Congress Stop Trump's War?
+    image: b081-end-congress.jpg
+    label: Also on the channel
+  subscribe: SUBSCRIBE
+  image: b047-sewerage-install.jpg
+  retention: comment-question
