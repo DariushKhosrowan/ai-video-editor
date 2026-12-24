@@ -179,6 +179,9 @@ def test_export_end_to_end_one_job(tmp_path):
         assert job["steps"] == 1 and job["results"][0]["code"] == 0
         out = app.recorder.folder / "e2e-out.mp4"
         assert out.is_file() and (app.recorder.folder / "e2e-out.music-credits.txt").is_file()
+        if mu.smart_ready(mu.make("strain")):  # Auto (smart), the default: its report next to the MP4
+            rep = json.loads((app.recorder.folder / "e2e-out.smart-mix.json").read_text(encoding="utf-8"))
+            assert rep["line"].startswith("Smart mix: music ") and rep["final_true_peak"] <= -1.0
         codecs = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_name", "-of", "csv=p=0", str(out)],
                                 capture_output=True, text=True).stdout.split()
         assert "h264" in codecs and "aac" in codecs

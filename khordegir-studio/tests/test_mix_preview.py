@@ -71,7 +71,7 @@ def test_filter_graph_without_window_is_unchanged():
 @needs_ffmpeg
 def test_preview_sounds_like_the_export(tmp_path):
     take = _tone(tmp_path / "take.wav")
-    spec = music.make("dark-secret")
+    spec = music.make("dark-secret", auto=False)  # Manual: the classic graph, sample-exact (Auto: its own test)
     voice = ve.make("normalize", None, -16)
     r = mp.render(take, tmp_path / "out", start=25, seconds=10, voice=voice, music=spec, stem="w")
     assert r["start"] == 25.0 and r["seconds"] == 10.0 and r["exact"] and r["voice_mode"] == "normalize"

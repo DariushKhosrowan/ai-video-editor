@@ -83,6 +83,29 @@ def load_sidecar(rec: Path) -> Dict[str, Any]:
     return json.loads(p.read_text(encoding="utf-8"))
 
 
+def chapter_times(rec: Path, pdir: Optional[Path]) -> List[float]:
+    """Seconds into the take where a new chapter starts (its beat sidecar + the project's ``chapter_title``s) — for
+    the Smart mix's swell at chapter changes. [] when either is missing; never raises."""
+    try:
+        if pdir is None or not sidecar_path(rec).is_file():
+            return []
+        from .project import load_project
+        slides = load_project(Path(pdir), auto_lipsync=False).get("slides") or []
+        chap, names = "", {}
+        for i, sl in enumerate(slides, start=1):
+            chap = str(sl.get("chapter_title") or chap or "")
+            names[i] = chap
+        out, prev = [], None
+        for b, t, _d in beat_segments(load_sidecar(rec)):
+            c = names.get(b, "")
+            if prev is not None and c and c != prev and t > 1.0:
+                out.append(round(t, 2))
+            prev = c if c else prev
+        return out
+    except Exception:  # noqa: BLE001 — chapters only shape a swell; a broken project must not stop a Finish
+        return []
+
+
 def beat_segments(side: Dict[str, Any]) -> List[Tuple[int, float, float]]:
     """[(beat, start, duration)] on the recording clock (pauses already removed by the recorder)."""
     ev = [e for e in side.get("events") or [] if isinstance(e, dict) and e.get("beat")]
@@ -617,6 +640,10 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
             ref = (voice or {}).get("lufs") if voice else (vf_lufs if vf else None)
             if ref is not None and abs(float(ref) - _music.SPEECH_REF) > 0.05:
                 spec["voice_lufs"] = round(float(ref), 1)
+            if spec.get("auto") and not session:
+                ch = chapter_times(rec, pdir)
+                if ch:  # Smart mix: a gentle swell in the pause at each chapter change
+                    spec["chapters"] = ch
             base = last
 
             def do_music(ctx):
@@ -628,6 +655,12 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
                     if c.is_file():
                         os.replace(c, cf)
                     r["credits"] = str(cf)
+                if r.get("smart_report"):
+                    c = Path(r["smart_report"])
+                    sf = fin.with_name(fin.stem + ".smart-mix.json")
+                    if c.is_file() and c != sf:
+                        os.replace(c, sf)
+                    r["smart_report"] = str(sf)
                 r["out"] = str(fin)
                 return r
             tracks = []

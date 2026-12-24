@@ -1,3 +1,4 @@
 # Optional enhancement dependencies (core lipsync + project/index run cleanly on Python 3.11+ stdlib + ffmpeg)
 PyYAML>=6.0
 playwright>=1.45.0
+numpy>=1.24          # Smart mix (background music levels, khordegir/smart_mix.py); without it the manual music mix runs

@@ -335,7 +335,8 @@ def request_summary(path: str, body: Any) -> str:
     if "voice" in p:
         out.append("voice=" + (f"{p.get('voicePreset') or 'on'} @ {p.get('voiceLufs')} LUFS · TP {p.get('voiceTruePeak')}" if p.get("voice") else "off"))
     if "music" in p:
-        out.append("music=" + (f"{p.get('musicTracks') or 'on'} @ {p.get('musicLevel')} dB" if p.get("music") else "off"))
+        out.append("music=" + ((f"{p.get('musicTracks') or 'on'} @ auto ({p.get('musicStrength') or 'balanced'})" if music_lib.auto_from_prefs(p)
+                                else f"{p.get('musicTracks') or 'on'} @ {p.get('musicLevel')} dB") if p.get("music") else "off"))
     if "logo" in p:
         out.append("logo=" + (f"{p.get('logoFile') or 'built-in'} {p.get('logoPos') or ''}".strip() if p.get("logo") else "off"))
     return " · ".join(out)
