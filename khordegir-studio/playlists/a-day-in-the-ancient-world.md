@@ -61,7 +61,7 @@ Rules that keep this series safe:
 
 ## 6. Episodes (planned order; slug = folder `videos/<slug>/`, branch `video/<slug>`)
 
-### Ep 1 · Rome — `day-ancient-rome-en` — planned (next)
+### Ep 1 · Rome — `day-ancient-rome-en` — **scripted 2026-12-24** (package merged; waiting for the owner's recording)
 **What Was a Normal Day Like in Ancient Rome? | Calm History**
 - Anchor: **Pliny the Younger, Letter 9.36** (his summer day at the Tuscan villa, c. AD 100) + Letter 3.1 (old Spurinna's
   orderly day) + Letter 3.5 (his uncle Pliny the Elder working by lamplight before dawn) + **Martial 4.8** (the hours of
@@ -135,4 +135,6 @@ Mughal Delhi · Ottoman Istanbul (Evliya Çelebi).
 7. Set the playlist episode to `scripted`, merge the branch into master so the owner can pull, then record.
 
 ## 8. Status log
-- 2026-12-24 — Series created: plan, principles section, playlist file. Next: Ep 1 (Rome).
+- 2026-12-24 — Series created: plan, principles section, playlist file (PR #54).
+- 2026-12-24 — Ep 1 Rome built (33 beats, 13:55, lint 0/0, 23 real pictures) and merged. Next: Ep 2 Egypt (`day-deir-el-medina-en`).
+  Lesson: avoid Alma-Tadema bath paintings with nudity (advertiser-friendly); Commons API rate-limits, so cache and go slowly.
