@@ -1324,6 +1324,11 @@ class WordList:
     def _save(self, words: List[Dict[str, Any]]) -> None:
         from .prefs_store import atomic_write_json
         atomic_write_json(self.path, {"schema": 1, "words": words})
+        try:  # Preferences → Cloud sync: the change goes to Google Drive a few seconds later (cloud_sync.py)
+            from .cloud_sync import local_changed
+            local_changed(self.path.parent)
+        except Exception:  # noqa: BLE001 — sync never gets in the way of saving a word
+            pass
 
     def add(self, item: Dict[str, Any]) -> Dict[str, Any]:
         word = normalize(item.get("word", ""))
