@@ -17,7 +17,6 @@ const { PowerMode } = require("./lib/powermode");
 const themeLib = require("./lib/theme");
 const { Inhibitor, windowsShutdownBlock } = require("./lib/inhibit");
 const { JobsWatch, askClose, stopAll, pauseAll, resumeAll, keepAlive, active: activeJobs, paused: pausedJobs } = require("./lib/jobswindow");
-const themeLib = require("./lib/theme");
 
 gpu.applyChromiumSwitches(app);
 app.setName("Khordegir Studio");
