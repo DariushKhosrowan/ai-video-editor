@@ -441,6 +441,33 @@ dialog a.btn { display: inline-block; padding: 6px 12px; border: 1px solid var(-
 .rec-recover .rr-row span { flex: 1 1 320px; }
 /* Preferences / Export: "Reset to defaults" per section; Preferences → Profiles (language → profile) */
 .sec-reset { margin-top: 1em; border-top: 1px solid var(--k-line-255-255-255-0102); padding-top: .6em; }
+/* Export… sections fold: header row = switch + one-line summary; details only while on (studio.js FOLD) */
+.ex-fold-sec > legend { display: flex; align-items: center; gap: 6px; max-width: 100%; min-width: 0; cursor: pointer; }
+.ex-fold-sec > legend > label { flex: none; }
+.ex-fold { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 2px 4px; margin: 0;
+  color: inherit; font: inherit; font-weight: 700; cursor: pointer; border-radius: 6px; flex: none; }
+.ex-fold:hover { background: var(--k-hover); }
+.ex-fold:focus-visible { outline: 2px solid var(--k-focus); outline-offset: 1px; }
+.ex-fold[aria-disabled=true] { cursor: default; opacity: .55; }
+.ex-fold[aria-disabled=true]:hover { background: none; }
+.ex-chev { display: inline-block; width: 1em; text-align: center; color: var(--k-text-dim); transition: transform .18s ease; }
+.ex-fold[aria-expanded=true] .ex-chev { transform: rotate(90deg); color: var(--k-acc); }
+.ex-sum { min-width: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 12px; font-weight: 400; color: var(--k-text-dim); }
+.ex-sum::before { content: "· "; }
+.ex-body { display: grid; grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows .2s ease, opacity .2s ease; }
+.ex-body-in { min-height: 0; }
+.ex-fold-sec.folded { padding-bottom: 6px; }
+.ex-fold-sec.folded > .ex-body { grid-template-rows: 0fr; opacity: 0; visibility: hidden;
+  transition: grid-template-rows .2s ease, opacity .2s ease, visibility 0s linear .2s; }
+.ex-fold-sec.folded > .ex-body > .ex-body-in { overflow: hidden; }
+.ex-sec.off.folded > :not(legend) { opacity: 0; }
+.ex-smart { font-weight: 600; color: var(--k-ok); }
+.mx-smart { margin: 4px 0; font-weight: 600; color: var(--k-ok); }
+.mx-mix { border-top: 1px solid var(--k-line); padding-top: 6px; }
+.mx-mix .mx-mix-h { color: var(--k-text-strong); }
+.mx-mix .mx-str { accent-color: var(--k-acc); width: 110px; }
+@media (prefers-reduced-motion: reduce) { .ex-body, .ex-fold-sec.folded > .ex-body, .ex-chev { transition: none; } }
 .ex-sec-reset { float: right; font-size: .8em; padding: .1em .5em; opacity: .75; }
 .ex-sec-reset:hover { opacity: 1; }
 .prof-map label { display: block; margin: .35em 0; }

@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Khordegir studio</title>
 <meta name="color-scheme" content="dark light">
-<script src="/live_ui/theme.js?v=20261224s"></script>
-<link rel="stylesheet" href="/live_ui/theme.css?v=20261224s">
+<script src="/live_ui/theme.js?v=20261224t"></script>
+<link rel="stylesheet" href="/live_ui/theme.css?v=20261224t">
 <script src="/live_ui/live-sync.js?v=20261223a"></script>
-<link rel="stylesheet" href="/live_ui/studio.css?v=20261224s">
-<link rel="stylesheet" href="/live_ui/wordplay.css?v=20261224s">
-<link rel="stylesheet" href="/live_ui/wordlevels.css?v=20261224s">
+<link rel="stylesheet" href="/live_ui/studio.css?v=20261224t">
+<link rel="stylesheet" href="/live_ui/wordplay.css?v=20261224t">
+<link rel="stylesheet" href="/live_ui/wordlevels.css?v=20261224t">
 </head>
 <body class="layout-side">
 <!-- ============================== menu bar ============================== -->
@@ -350,8 +350,10 @@
     <p><audio id="pMusicPlayer" controls preload="none"></audio></p>
     <p class="hint" id="pMusicInfo"></p>
     <p class="hint">Choosing a track (or changing the playlist) is saved at once — it is the music Finish and Export… use.</p>
-    <label>Music level <span class="range"><input type="range" id="pMusicLevel" min="-36" max="-4" step="1"> <output id="pMusicLevelVal"></output></span></label>
-    <label>Duck under the voice <span class="range"><input type="range" id="pMusicDuck" min="0" max="18" step="1"> <output id="pMusicDuckVal"></output></span></label>
+    <label data-feature="music.smart_mix">Music level <select id="pMusicAuto" title="Auto (smart): the level, the ducking and an EQ dip for your words are set from an analysis of your voice and the music — nothing to adjust. Manual: the level and ducking below"><option value="auto">Auto (smart) — recommended</option><option value="manual">Manual</option></select>
+      <select id="pMusicStrength" aria-label="Smart mix strength" title="Subtle: the music sits lower · Balanced · Music-forward: more music"><option value="subtle">Subtle</option><option value="balanced">Balanced</option><option value="forward">Music-forward</option></select></label>
+    <label class="p-music-manual">Level (manual) <span class="range"><input type="range" id="pMusicLevel" min="-36" max="-4" step="1"> <output id="pMusicLevelVal"></output></span></label>
+    <label class="p-music-manual">Duck under the voice <span class="range"><input type="range" id="pMusicDuck" min="0" max="18" step="1"> <output id="pMusicDuckVal"></output></span></label>
     <label>Fade in / out (s) <span class="range"><input type="number" id="pMusicFadeIn" min="0" max="20" step="0.5" style="width:5em"> <input type="number" id="pMusicFadeOut" min="0" max="30" step="0.5" style="width:5em"></span></label>
     <p><label class="btn file-btn">Add your own music file… <input type="file" id="pMusicUpload" accept="audio/*" hidden></label>
       <button type="button" class="btn" id="pMusicRun">Add music to the last take now</button></p>
@@ -623,8 +625,11 @@
       <p class="hint" id="exMusicInfo"></p>
       <p class="ex-row">Playlist: <b id="exMusicList"></b></p>
       <p class="ex-row"><button type="button" class="btn" id="exMusicOne">Use only this track</button> <button type="button" class="btn" id="exMusicAdd">+ Add to playlist</button> <button type="button" class="btn" id="exMusicClear">Clear playlist</button> <label class="btn file-btn">Your own file… <input type="file" id="exMusicUpload" accept="audio/*" hidden></label></p>
-      <label>Level <span class="range"><input type="range" id="exMusicLevel" title="Music loudness relative to the voice (dB)" min="-36" max="-4" step="1"> <output id="exMusicLevelVal"></output></span></label>
-      <label>Duck under the voice <span class="range"><input type="range" id="exMusicDuck" title="How far the music dips while you speak" min="0" max="18" step="1"> <output id="exMusicDuckVal"></output></span></label>
+      <label data-feature="music.smart_mix">Level <select id="exMusicAuto" title="Auto (smart): the music's level, its ducking under your words and an EQ dip that keeps the words clear are set from an analysis of your voice and the music — nothing to adjust by hand. Manual: the level and ducking below"><option value="auto">Auto (smart) — recommended</option><option value="manual">Manual</option></select></label>
+      <label class="ex-music-auto">Strength <span class="range"><input type="range" id="exMusicStrength" min="0" max="2" step="1" title="Subtle: the music sits lower under the voice · Balanced · Music-forward: more music" aria-valuetext="Balanced"> <output id="exMusicStrengthVal"></output></span></label>
+      <p class="hint ex-music-auto" id="exMusicSmartInfo">Under your words the music sits 18-24 LU below the voice (busier music lower), rises in pauses longer than 1.2 s and plays full in the intro, outro and long gaps; it ducks a quarter second before you speak, a gentle EQ dip clears your voice's presence band, and the mix lands on the loudness target with true peaks ≤ -1 dBTP.</p>
+      <label class="ex-music-manual">Level (manual) <span class="range"><input type="range" id="exMusicLevel" title="Music loudness relative to the voice (dB)" min="-36" max="-4" step="1"> <output id="exMusicLevelVal"></output></span></label>
+      <label class="ex-music-manual">Duck under the voice <span class="range"><input type="range" id="exMusicDuck" title="How far the music dips while you speak" min="0" max="18" step="1"> <output id="exMusicDuckVal"></output></span></label>
       <label>Fade in / out (s) <span class="range"><input type="number" id="exMusicFadeIn" min="0" max="20" step="0.5" aria-label="Fade in seconds"> <input type="number" id="exMusicFadeOut" min="0" max="30" step="0.5" aria-label="Fade out seconds"></span></label>
     </fieldset>
     <fieldset class="ex-sec" id="exSecLogo"><legend><label class="check"><input type="checkbox" id="exLogo" title="Logo burned into the finished MP4 only — raw takes stay clean"> Logo watermark</label></legend>
@@ -729,12 +734,12 @@
 <script src="/live_ui/update_view.js?v=20261222a"></script>
 <script src="/live_ui/upload-fields.js?v=20261223a"></script>
 <script src="/live_ui/mix-preview.js?v=20261223a"></script>
-<script src="/live_ui/studio.js?v=20261224s"></script>
-<script src="/live_ui/timeline.js?v=20261224s"></script>
-<script src="/live_ui/dictionary.js?v=20261224s"></script>
-<script src="/live_ui/wordplay.js?v=20261224s"></script>
-<script src="/live_ui/wordlevels.js?v=20261224s"></script>
-<script src="/live_ui/setup-status.js?v=20261224s"></script>
-<script src="/live_ui/cloud-sync.js?v=20261224s"></script>
+<script src="/live_ui/studio.js?v=20261224t"></script>
+<script src="/live_ui/timeline.js?v=20261224t"></script>
+<script src="/live_ui/dictionary.js?v=20261224t"></script>
+<script src="/live_ui/wordplay.js?v=20261224t"></script>
+<script src="/live_ui/wordlevels.js?v=20261224t"></script>
+<script src="/live_ui/setup-status.js?v=20261224t"></script>
+<script src="/live_ui/cloud-sync.js?v=20261224t"></script>
 </body>
 </html>

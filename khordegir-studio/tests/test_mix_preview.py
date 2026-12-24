@@ -3,6 +3,7 @@ music, limiter). The preview must SOUND like the export: the music graph is the 
 from __future__ import annotations
 
 import json
+import re
 import os
 import shutil
 import subprocess
@@ -174,12 +175,24 @@ def test_export_page_listen_to_the_mix(tmp_path):
             st = pg.evaluate("() => window.studio.exMix.state()")
             assert st["res"]["seconds"] == 15 and st["which"] == "mix"
             assert "LUFS" in pg.inner_text("#exMix .mx-meter") and "same as the export" in pg.inner_text("#exMix .mx-meter")
+            # music is Auto (smart) by default: the readout and the section's header carry the Smart mix report
+            assert re.search(r"Smart mix: music \d+ LU under voice, ducks \d+ dB, final -?[\d.]+ LUFS", pg.inner_text("#exMix .mx-smart"))
+            assert "Smart mix" in pg.inner_text("#exSecListenSum")
+            assert st["res"]["smart"]["music_lu_under_voice"] > 10
             srcs = pg.eval_on_selector_all("#exMix audio", "els => els.map(a => a.getAttribute('src'))")
             assert all(s and s.endswith(".wav") for s in srcs) and len(set(srcs)) == 3
             pg.click("#exMix .mx-ab button[data-k=voice]")
             assert pg.evaluate("() => window.studio.exMix.state().which") == "voice"
-            # a sound setting changes → it renders again by itself (Auto-update) with the new music level
+            # the Mix row (shared with Export → Background music): switch the music level to Manual → renders again
+            pg.evaluate("() => window.studio.exMix.syncMix()")
+            assert pg.is_visible("#exMix .mx-mix") and pg.input_value("#exMix .mx-mode") == "auto"
             key = st["res"]["key"]
+            pg.select_option("#exMix .mx-mode", "manual")
+            assert pg.evaluate("() => window.studio.prefs().musicAuto") is False and pg.input_value("#exMusicAuto") == "manual"
+            pg.wait_for_function(f"() => window.studio.exMix.state().res.key !== '{key}'", timeout=90000)
+            assert pg.evaluate("() => window.studio.exMix.state().res.smart") is None
+            # a sound setting changes → it renders again by itself (Auto-update) with the new music level
+            key = pg.evaluate("() => window.studio.exMix.state().res.key")
             pg.evaluate("() => { const r = document.getElementById('exMusicLevel'); r.value = '-24'; r.dispatchEvent(new Event('input')); }")
             pg.wait_for_function(f"() => window.studio.exMix.state().res.key !== '{key}'", timeout=90000)
             assert pg.evaluate("() => window.studio.exMix.state().res.settings.music.level") == -24

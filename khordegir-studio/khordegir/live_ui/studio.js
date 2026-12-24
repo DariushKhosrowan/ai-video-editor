@@ -53,6 +53,8 @@
     voiceAir: 0, voiceDeess: "auto", voiceCompress: "auto", voiceBreath: "auto", voicePlosive: "auto", voiceHum: "auto", voiceRepair: "auto", voiceLevel: "auto", voiceTube: "auto",
     voiceFileLufs: true,
     music: false, musicTracks: "dark-secret", musicLevel: -14, musicDuck: 9, musicFadeIn: 1.5, musicFadeOut: 4,
+    musicAuto: true, musicStrength: "balanced", // Smart mix (khordegir/smart_mix.py): Auto level + ducking + carve; Manual = level / duck
+    exSecOpen: {}, // Export… sections folded / unfolded by hand (section id → true / false); unset = open while switched on
     exportSource: "auto", exportVideo: "recorded", exportQuality: "high", exportExtras: "", exportOpen: false, exportPublish: false, exportPubWhen: "slot",
     jobAutoClose: true, // job-autoclose.js: a job window / Export… closes itself a few seconds after its job ends well
     theme: "system", prompterAlwaysDark: false, // theme.js: Preferences → Appearance (System / Light / Dark; the prompter follows the theme unless "Prompter always dark")
@@ -92,6 +94,12 @@
     if (!p) { try { p = JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch (_) { p = {}; } }
     p = Object.assign({}, p);
     if (!p.perfV && p.mbps === 12) p.mbps = 0; // the old fixed 12 Mbps default → Auto (sized to the quality)
+    // saved before Smart mix: a level / duck moved off the old defaults (or the sleep bed) keeps its manual mix —
+    // the same rule as music.auto_from_prefs on the server
+    if (p.musicAuto === undefined && Object.keys(p).length) {
+      const moved = (k, d) => p[k] !== undefined && p[k] !== null && Math.abs(+p[k] - d) > 0.05;
+      if (moved("musicLevel", -14) || moved("musicDuck", 9) || String(p.musicTracks || "").trim().toLowerCase() === "sleep") p.musicAuto = false;
+    }
     // defaults fill only what is missing — a value you set is never replaced
     return Object.assign({}, DEFAULTS, p, { keys: Object.assign({}, DEFAULTS.keys, p.keys || {}), perfV: 1 });
   }
@@ -1785,6 +1793,9 @@
     $("pMusicList").textContent = musicDraft.length ? musicDraft.map(musicTitle).join(" → ") : "(empty — the selected track is used)";
     $("pMusicLevelVal").textContent = $("pMusicLevel").value + " dB";
     $("pMusicDuckVal").textContent = +$("pMusicDuck").value ? "−" + $("pMusicDuck").value + " dB while you speak" : "off";
+    const manual = $("pMusicAuto").value === "manual";
+    document.querySelectorAll("#dlgPrefs .p-music-manual").forEach((el) => { el.hidden = !manual; });
+    $("pMusicStrength").hidden = manual;
     const t = musicTracks.find((x) => x.id === $("pMusicPick").value);
     $("pMusicInfo").textContent = t ? [t.artist && "by " + t.artist, t.license, t.use && "best for: " + t.use, Number.isFinite(t.neutral) && "neutral score " + Math.round(t.neutral) + "/100"].filter(Boolean).join(" · ") : "";
     const src = t ? "/live/music/file?id=" + encodeURIComponent(t.id) : "";
@@ -1794,6 +1805,7 @@
     $("pMusic").checked = !!p.music;
     musicDraft = String(p.musicTracks || "").split(",").map((x) => x.trim()).filter(Boolean);
     $("pMusicLevel").value = p.musicLevel; $("pMusicDuck").value = p.musicDuck; $("pMusicFadeIn").value = p.musicFadeIn; $("pMusicFadeOut").value = p.musicFadeOut;
+    $("pMusicAuto").value = p.musicAuto === false ? "manual" : "auto"; $("pMusicStrength").value = musicStrength(p);
     await musicLoad();
     if (musicDraft[0]) $("pMusicPick").value = musicDraft[0];
     musicShow();
@@ -1801,8 +1813,14 @@
   function musicSettings() {
     const n = (id, d) => (Number.isFinite(parseFloat($(id).value)) ? parseFloat($(id).value) : d);
     return { music: $("pMusic").checked, musicTracks: musicDraft.join(",") || $("pMusicPick").value || DEFAULTS.musicTracks, musicLevel: Math.max(-36, Math.min(-4, n("pMusicLevel", -14))),
-      musicDuck: Math.max(0, Math.min(18, n("pMusicDuck", 9))), musicFadeIn: Math.max(0, Math.min(20, n("pMusicFadeIn", 1.5))), musicFadeOut: Math.max(0, Math.min(30, n("pMusicFadeOut", 4))) };
+      musicDuck: Math.max(0, Math.min(18, n("pMusicDuck", 9))), musicFadeIn: Math.max(0, Math.min(20, n("pMusicFadeIn", 1.5))), musicFadeOut: Math.max(0, Math.min(30, n("pMusicFadeOut", 4))),
+      musicAuto: $("pMusicAuto").value !== "manual", musicStrength: $("pMusicStrength").value || "balanced" };
   }
+  // Smart mix strength as stored (subtle / balanced / forward); anything else reads Balanced
+  var STRENGTHS = ["subtle", "balanced", "forward"], STRENGTH_IDX = { subtle: 0, balanced: 1, forward: 2 };
+  var STRENGTH_LABEL = { subtle: "Subtle", balanced: "Balanced", forward: "Music-forward" };
+  function musicStrength(p) { const v = String((p || prefs).musicStrength || ""); return ["subtle", "balanced", "forward"].includes(v) ? v : "balanced"; }
+  $("pMusicAuto").addEventListener("change", musicShow);
   ["pMusicLevel", "pMusicDuck"].forEach((id) => $(id).addEventListener("input", musicShow));
   // picking a track = that track (a playlist of several keeps its order; "+ Add" appends the picked one)
   $("pMusicPick").onchange = () => { const v = $("pMusicPick").value; if (v && musicDraft.length <= 1) { musicDraft = [v]; commitMusic(musicDraft, true); } musicShow(); };
@@ -2099,6 +2117,7 @@
     $("exMusicPick").innerHTML = musicOptions(musicPlaylist(p));
     const pl = musicPlaylist(p); if (pl[0]) $("exMusicPick").value = pl[0];
     $("exMusicLevel").value = p.musicLevel; $("exMusicDuck").value = p.musicDuck; $("exMusicFadeIn").value = p.musicFadeIn; $("exMusicFadeOut").value = p.musicFadeOut;
+    $("exMusicAuto").value = p.musicAuto === false ? "manual" : "auto"; $("exMusicStrength").value = String(STRENGTH_IDX[musicStrength(p)]);
     $("exLogo").checked = !!p.logo; $("exLogoPos").value = p.logoPos || "br"; $("exLogoOpacity").value = p.logoOpacity; $("exLogoSize").value = p.logoSize;
     const extras = String(p.exportExtras || "").split(",");
     ["exStills", "exCues", "exBuild", "exGolden"].forEach((id) => { $(id).checked = extras.includes($(id).value); });
@@ -2119,6 +2138,10 @@
     $("exMusicInfo").textContent = t ? [Number.isFinite(t.neutral) && "neutral score " + Math.round(t.neutral) + "/100", t.mood, t.artist && "by " + t.artist, t.license, t.duration && Math.round(t.duration) + " s"].filter(Boolean).join(" · ") : "";
     $("exMusicLevelVal").textContent = p.musicLevel + " dB";
     $("exMusicDuckVal").textContent = +p.musicDuck ? "−" + p.musicDuck + " dB" : "off";
+    const smartOn = p.musicAuto !== false, strL = STRENGTH_LABEL[musicStrength(p)];
+    document.querySelectorAll("#exSecMusic .ex-music-auto").forEach((el) => { el.hidden = !smartOn; });
+    document.querySelectorAll("#exSecMusic .ex-music-manual").forEach((el) => { el.hidden = smartOn; });
+    $("exMusicStrengthVal").textContent = strL; $("exMusicStrength").setAttribute("aria-valuetext", strL);
     $("exLogoOpacityVal").textContent = Math.round(p.logoOpacity * 100) + "%";
     $("exLogoSizeVal").textContent = p.logoSize + "%";
     $("exLogoName").textContent = p.logoFile ? p.logoFile + " (project folder)" : "Built-in logo";
@@ -2136,11 +2159,13 @@
       `1080p30 H.264, slides ${crisp ? "re-rendered crisp" : "as recorded"}, ${{ best: "best", high: "high", small: "smaller-file" }[$("exQuality").value]} quality`,
       exUseVoiceFile() ? `your enhanced voice (${esc(ex.vf.enhanced)}${p.voiceFileLufs !== false ? ", -16 LUFS" : ""})`
         : p.voice ? `podcast voice (${$("exVoicePreset").selectedOptions[0].text.split(" (")[0]}, ${p.voiceLufs} LUFS)` : "voice as recorded",
-      p.music ? `music: ${esc(pl.map(musicTitle).join(" → ") || "—")} at ${p.musicLevel} dB${+p.musicDuck ? ", ducked " + p.musicDuck + " dB" : ""}` : "no music",
+      p.music ? (smartOn ? `music: ${esc(pl.map(musicTitle).join(" → ") || "—")}, Smart mix (${strL})`
+        : `music: ${esc(pl.map(musicTitle).join(" → ") || "—")} at ${p.musicLevel} dB${+p.musicDuck ? ", ducked " + p.musicDuck + " dB" : ""}`) : "no music",
       p.logo ? `logo ${POS[p.logoPos] || "bottom-right"} ${Math.round(p.logoOpacity * 100)}%` : "no logo"];
     const extras = exExtras().map((x) => ({ stills: "contact sheet + PDF", cues: "cue sheet", build: "slide clips", golden: "golden check" }[x]));
     $("exSummary").innerHTML = "Will produce " + parts.join(" · ") + (extras.length ? " · then " + extras.join(", ") : "") + (p.music ? " · + music-credits.txt" : "");
     if (typeof exMix !== "undefined" && exMix) exMix.refresh();
+    if (typeof foldShow === "function") foldShow();
   }
   function exSet(patch, soon) {
     Object.assign(prefs, patch); if (soon) saveSoon(); else save(); exShow();
@@ -2254,6 +2279,10 @@
     request: () => { const r = exRecording(); return r ? { recording: r, prefs, voiceFile: exUseVoiceFile(), voiceFileLufs: prefs.voiceFileLufs !== false ? -16 : "off" } : null; },
     signature: exMixSig, onStatus: setStatus,
     target: () => (exUseVoiceFile() ? (prefs.voiceFileLufs !== false ? -16 : NaN) : prefs.voice ? +prefs.voiceLufs : NaN),
+    // the "Mix" row: the same Smart mix switch + strength as Export → Background music (one shared setting)
+    mix: { get: () => ({ music: !!prefs.music, auto: prefs.musicAuto !== false, strength: musicStrength(prefs) }),
+      set: (patch) => { const o = {}; if ("auto" in patch) o.musicAuto = !!patch.auto; if ("strength" in patch) o.musicStrength = patch.strength; exSet(o, true); exFill(); } },
+    onResult: () => { if (typeof foldShow === "function") foldShow(); },
   }) : null;
   window.studio.exMix = exMix;
   function exStopPreview() { if (exMix) exMix.stop(); const a = $("exMusicAudio"); a.pause(); $("exMusicPlay").textContent = "▶ Play"; $("exMusicPlay").setAttribute("aria-pressed", "false"); }
@@ -2324,6 +2353,8 @@
     $("exMusicUpload").value = "";
   };
   const exNum = (id, d, lo, hi) => { const v = parseFloat($(id).value); return Math.max(lo, Math.min(hi, Number.isFinite(v) ? v : d)); };
+  $("exMusicAuto").onchange = () => exSet({ musicAuto: $("exMusicAuto").value !== "manual" });
+  $("exMusicStrength").oninput = () => exSet({ musicStrength: STRENGTHS[+$("exMusicStrength").value] || "balanced" }, true);
   $("exMusicLevel").oninput = () => exSet({ musicLevel: exNum("exMusicLevel", -14, -36, -4) }, true);
   $("exMusicDuck").oninput = () => exSet({ musicDuck: exNum("exMusicDuck", 9, 0, 18) }, true);
   $("exMusicFadeIn").onchange = () => exSet({ musicFadeIn: exNum("exMusicFadeIn", 1.5, 0, 20) }, true);
@@ -2353,6 +2384,100 @@
     $("exUpFields").hidden = !on;
     if (on) exUp.load();
   }
+  // ---- Export… sections fold (tidy page): each optional section is one header row — its switch and a one-line
+  // summary of its settings — and shows its details only while it is switched on. Clicking the header (or its ▸
+  // button: Enter / Space) folds / unfolds it by hand; that choice is remembered per section in prefs.exSecOpen.
+  // A section that is switched off always stays folded. Sections without a switch fold by hand only.
+  var FOLD_POS = { br: "bottom right", bl: "bottom left", tr: "top right", tl: "top left" };
+  var FOLD = {  // var: exShow (hoisted, may run before this line) checks it is set
+    exSecListen: { open: true, sum: () => {
+      const st = exMix && exMix.state(), r = st && st.res;
+      if (r && r.smart && r.smart.line) return r.smart.line;
+      if (r && r.loudness && r.loudness.mix) return "Final mix " + (+r.loudness.mix.lufs).toFixed(1) + " LUFS";
+      return "Hear an excerpt of the finished sound before you export";
+    } },
+    exSecVoice: { toggle: "exVoice", sum: () => (exUseVoiceFile() ? "Replaced by your enhanced voice file"
+      : ($("exVoicePreset").selectedOptions[0] || { text: "" }).text.split(" (")[0] + " · " + prefs.voiceLufs + " LUFS") },
+    exSecExtVoice: { open: () => exUseVoiceFile(), sum: () => {
+      const f = ex.vf && ex.vf.enhanced;
+      if (exUseVoiceFile()) return "Using " + f + (prefs.voiceFileLufs !== false ? " · normalised to -16 LUFS" : " · as delivered");
+      return f ? f + " is ready — not used" : "Not used — export the voice, enhance it (Adobe Podcast …), drop it back";
+    } },
+    exSecMusic: { toggle: "exMusic", sum: () => {
+      const pl = musicPlaylist(prefs).map(musicTitle).join(" → ") || "—";
+      return (prefs.musicAuto !== false ? "Auto (smart) · " + STRENGTH_LABEL[musicStrength(prefs)]
+        : "Manual · " + prefs.musicLevel + " dB" + (+prefs.musicDuck ? " · ducks " + prefs.musicDuck + " dB" : " · no ducking")) + " · " + pl;
+    } },
+    exSecLogo: { toggle: "exLogo", sum: () => (FOLD_POS[prefs.logoPos] || "bottom right") + " · " + Math.round(prefs.logoOpacity * 100) + "% opacity · size " + prefs.logoSize + "%" },
+    exSecExtras: { open: false, sum: () => {
+      const x = exExtras().map((v) => ({ stills: "contact sheet + PDF", cues: "cue sheet + edit list", build: "slide clips + prompter", golden: "golden check" }[v]));
+      return x.length ? x.join(", ") : "None";
+    } },
+    exSecPublish: { toggle: "exPublish", sum: () => ($("exPubWhen").value === "custom"
+      ? ($("exPubAt").value ? "Publishes " + $("exPubAt").value.replace("T", " ") : "At a time you choose") : "Next free slot (channel.yaml)") + " · uploaded private until then" },
+  };
+  const foldSwitchOn = (id) => { const f = FOLD[id]; return !f.toggle || ($(f.toggle) && $(f.toggle).checked); };
+  function foldOpen(id) {
+    const f = FOLD[id], st = prefs.exSecOpen || {};
+    if (!foldSwitchOn(id)) return false;
+    if (Object.prototype.hasOwnProperty.call(st, id)) return !!st[id];
+    if (typeof f.open !== "function") return f.open !== false;
+    try { return !!f.open(); } catch (_) { return false; }  // a helper defined further down is not there yet at start-up
+  }
+  function foldToggle(id) {
+    if (!foldSwitchOn(id)) return;  // a section that is off stays folded: its switch is the way in
+    prefs.exSecOpen = Object.assign({}, prefs.exSecOpen, { [id]: !foldOpen(id) });
+    saveSoon(); foldShow();
+  }
+  function foldShow() {
+    if (!FOLD) return;
+    Object.keys(FOLD).forEach((id) => {
+      const fs = $(id), btn = $(id + "Fold"), sum = $(id + "Sum"); if (!fs || !btn) return;
+      const on = foldSwitchOn(id), open = foldOpen(id);
+      fs.classList.toggle("folded", !open);
+      btn.setAttribute("aria-expanded", String(open));
+      btn.setAttribute("aria-disabled", String(!on));
+      btn.title = !on ? "Switch it on to see its settings" : open ? "Hide the details" : "Show the details";
+      $(id + "Body").inert = !open;
+      let t = "";
+      try { t = on ? FOLD[id].sum() : "Off"; } catch (_) { t = ""; }
+      if (sum.textContent !== t) sum.textContent = t;
+      sum.title = t;
+    });
+  }
+  (function foldInit() {
+    Object.entries(FOLD).forEach(([id, f]) => {
+      const fs = $(id); if (!fs || fs.querySelector(":scope > .ex-body")) return;
+      const lg = fs.querySelector(":scope > legend");
+      const body = document.createElement("div"); body.className = "ex-body"; body.id = id + "Body";
+      const inner = document.createElement("div"); inner.className = "ex-body-in"; body.appendChild(inner);
+      [...fs.childNodes].forEach((n) => { if (n !== lg) inner.appendChild(n); });
+      fs.appendChild(body);
+      const btn = document.createElement("button"); btn.type = "button"; btn.className = "ex-fold"; btn.id = id + "Fold";
+      btn.setAttribute("aria-controls", body.id); btn.setAttribute("aria-expanded", "false");
+      const chev = '<span class="ex-chev" aria-hidden="true">▸</span>';
+      if (f.toggle) {  // [▸] [☑ Background music] summary
+        btn.innerHTML = chev; btn.setAttribute("aria-label", "Details: " + lg.textContent.trim());
+        lg.prepend(btn);
+      } else {         // [▸ Extras (after the MP4)] summary — the title is the button
+        btn.innerHTML = chev; [...lg.childNodes].forEach((n) => btn.appendChild(n)); lg.appendChild(btn);
+      }
+      const sum = document.createElement("span"); sum.className = "ex-sum"; sum.id = id + "Sum";
+      lg.appendChild(sum);
+      fs.classList.add("ex-fold-sec");
+      btn.addEventListener("click", (ev) => { ev.preventDefault(); foldToggle(id); });
+      // the rest of the header row (the summary, the empty space) folds too; the switch itself only switches
+      lg.addEventListener("click", (ev) => { if (ev.target.closest("button, input, label, select, a")) return; foldToggle(id); });
+      // switched on → opens (a fold by hand is forgotten), switched off → folds
+      if (f.toggle) $(f.toggle).addEventListener("change", () => {
+        if (prefs.exSecOpen && id in prefs.exSecOpen) { const o = Object.assign({}, prefs.exSecOpen); delete o[id]; prefs.exSecOpen = o; saveSoon(); }
+        foldShow();
+      });
+    });
+    ["exPubAt", "exPubWhen", "exVoiceFileUse", "exVoiceFileLufs"].forEach((x) => $(x) && $(x).addEventListener("change", foldShow));
+    foldShow();
+  })();
+  window.studio.exFold = { open: foldOpen, toggle: foldToggle, show: foldShow };
   $("exPubWhen").onchange = () => exSet({ exportPubWhen: $("exPubWhen").value }, true);
   // what Export → Upload + schedule sends: {when: ISO (UTC) or "" = next free channel slot, force}
   function exPublishBody() {
@@ -2503,6 +2628,8 @@
       if (finished) {
         links.push(`<a href="${u(r.outName)}" target="_blank">▶ ${esc(r.outName)}</a> <span class="hint">${esc(r.out)}</span>`);
         if (r.music) links.push(`<a href="${u(r.outName.replace(/\.mp4$/i, "") + ".music-credits.txt")}" target="_blank">music-credits.txt</a> (paste in the description)`);
+        const sm = (exJobLog(s).match(/Smart mix: music [^\n]+/g) || []).pop();  // music.smart_mix's report line
+        if (r.music && sm) links.push(`<span class="ex-smart">${esc(sm.trim())}</span> · <a href="${u(r.outName.replace(/\.mp4$/i, "") + ".smart-mix.json")}" target="_blank">report</a>`);
         if (extras.includes("stills")) links.push('<a href="/project/contact-sheet.png" target="_blank">contact-sheet.png</a> · <a href="/project/slides.pdf" target="_blank">slides.pdf</a>');
         if (extras.includes("build")) links.push('<a href="/project/out/steps.json" target="_blank">steps.json</a> · <a href="/project/out/prompter.html" target="_blank">prompter.html</a>');
       }
@@ -3631,14 +3758,14 @@
     const fs = $(id); if (!fs) return;
     const b = document.createElement("button"); b.type = "button"; b.className = "btn ex-sec-reset"; b.textContent = "↺ Defaults";
     b.title = "This section back to its defaults (with a profile active: back to the profile's value for this project)";
-    fs.appendChild(b);
+    (fs.querySelector(":scope > .ex-body > .ex-body-in") || fs).appendChild(b);  // a folded section hides it with its details
     b.onclick = async () => {
       resetKeys(keys);
       const managed = ((ex.prof && ex.prof.keys) || []).filter((k) => keys.includes(k));
       await Promise.all(managed.map((k) => profPost({ action: "override", key: k, value: null }, true)));
       if (managed.length) await exProfiles();
       exFill(); exAvailability(); exShow();
-      setStatus((fs.querySelector("legend") || fs).textContent.trim() + ": back to defaults");
+      setStatus(((fs.querySelector("legend label") || fs.querySelector("legend .ex-fold") || fs.querySelector("legend") || fs).textContent.trim()) + ": back to defaults");
     };
   });
   // Preferences → Profiles: which export profile each language gets (the same map as Export → Profile)

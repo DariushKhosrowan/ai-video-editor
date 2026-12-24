@@ -237,9 +237,12 @@ def test_export_dialog_and_music_choice_survive_reload(tmp_path):
             assert pg.is_checked("#exSrcLast") and not pg.is_disabled("#exGo")
             assert pg.is_disabled("#exVidCrisp")  # t.webm has no .beats.json
             assert "t.mp4" in pg.inner_text("#exSummary")
-            pg.select_option("#exMusicPick", "km-desert-city")
+            # a section shows its details while it is switched on (Export… folds the others): switch music on first;
+            # Extras has no switch — open it by its header
             pg.check("#exMusic")
+            pg.select_option("#exMusicPick", "km-desert-city")
             pg.select_option("#exLogoPos", "tr")
+            pg.click("#exSecExtrasFold")
             pg.check("#exStills")
             assert _until(lambda: app.prefs()["exportExtras"] == "stills" and app.prefs()["musicTracks"] == "km-desert-city")
             p = app.prefs()

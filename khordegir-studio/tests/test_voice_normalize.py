@@ -389,7 +389,9 @@ def test_studio_normalize_preview_in_prefs_and_export(tmp_path):
             # Export… → Podcast voice: the preset is shared, the preview is there for the chosen take
             pg.keyboard.press("Control+Shift+E")
             pg.wait_for_selector("#dlgExport[open]")
-            assert pg.input_value("#exVoicePreset") == "normalize" and pg.is_visible("#exVoiceNorm")
+            assert pg.input_value("#exVoicePreset") == "normalize"
+            pg.check("#exVoice")  # Podcast voice switched on: its section (with the preview) unfolds
+            pg.wait_for_selector("#exVoiceNorm", state="visible")
             pg.fill("#exVoiceNorm .vn-start", "10")
             pg.click("#exVoiceNorm .vn-run")
             pg.wait_for_selector("#exVoiceNorm .vn-res:not([hidden])", timeout=30000)

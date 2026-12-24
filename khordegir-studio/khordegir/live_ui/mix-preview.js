@@ -7,6 +7,9 @@
  *     request()   → the request body ({recording, prefs, voiceFile, voiceFileLufs, profile}) or null (no take yet)
  *     signature() → a string of every setting that changes the sound: when it changes after a preview was rendered,
  *                   the preview renders again by itself (Auto-update, on by default) and swaps in at the same second
+ *     mix         → {get() → {music, auto, strength}, set({auto?, strength?})}: the "Mix" row — Music level Auto (smart) /
+ *                   Manual and the Smart mix strength (Subtle / Balanced / Music-forward), shown while music is on
+ *     onResult(r) → called after each render (r.smart = the Smart mix report when it ran)
  *
  * Three players run in step (Original · Voice only · Final mix): switching is instant, at the same moment, so the A/B
  * is honest; "Level-matched" plays all three at the same loudness so you judge the sound, not the volume.
@@ -18,6 +21,8 @@
   const fmt = (s) => { s = Math.max(0, +s || 0); return Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0"); };
   const KINDS = ["orig", "voice", "mix"];
   const LABEL = { orig: "Original", voice: "Voice only", mix: "Final mix" };
+  const STRENGTHS = ["subtle", "balanced", "forward"];
+  const STRENGTH_LABEL = { subtle: "Subtle", balanced: "Balanced", forward: "Music-forward" };
 
   /** How a loudness reads against the target (green within ±1 LU, amber otherwise). */
   function lufsClass(v, target) {
@@ -45,12 +50,13 @@
     const how = r.exact ? '<span class="mx-badge ok" title="The export produces this same sound for this stretch">same as the export</span>'
       : '<span class="mx-badge warn" title="The voice chain runs on this excerpt alone; the export analyses the whole take, so the level can differ by a fraction of a dB">very close to the export</span>';
     const notes = (r.notes || []).map((n) => `<li>${esc(n)}</li>`).join("");
-    return `<p class="mx-meter">${head} ${how}</p><ul class="mx-notes">${notes}</ul>`
+    const sm = r.smart && r.smart.line ? `<p class="mx-smart" title="Measured on this excerpt: the music's loudness under your words, how far it rises in pauses, and the final loudness / true peak">${esc(r.smart.line)}</p>` : "";
+    return `<p class="mx-meter">${head} ${how}</p>${sm}<ul class="mx-notes">${notes}</ul>`
       + `<p class="hint mx-when">${r.cached ? "From the cache" : "Rendered in " + ((+r.ms || 0) / 1000).toFixed(1) + " s"} · nothing is exported or saved.</p>`;
   }
 
   function make(rootEl, opts) {
-    opts = Object.assign({ request: () => null, signature: () => "", onStatus: () => {}, target: () => -16 }, opts || {});
+    opts = Object.assign({ request: () => null, signature: () => "", onStatus: () => {}, target: () => -16, mix: null, onResult: () => {} }, opts || {});
     rootEl.innerHTML = `
       <div class="mx-row">
         <button type="button" class="btn primary mx-run" title="Renders an excerpt of the take with the voice preset, loudness and music chosen here — exactly the export's sound chain">🎧 Listen to the mix</button>
@@ -58,6 +64,11 @@
         <label>From <select class="mx-from" aria-label="Where the excerpt starts"><option value="auto" selected>the part with most speech</option><option value="0">the start (hear the music fade in)</option><option value="end">the end (hear the music fade out)</option><option value="custom">a moment I choose…</option></select></label>
         <span class="mx-at" hidden><input type="range" class="mx-at-r" min="0" max="60" step="1" value="0" aria-label="Start of the excerpt"> <output class="mx-at-v">0:00</output></span>
         <span class="hint mx-busy" aria-live="polite"></span>
+      </div>
+      <div class="mx-row mx-mix" hidden data-feature="music.smart_mix" role="group" aria-label="Mix">
+        <b class="mx-mix-h">Mix</b>
+        <label>Music level <select class="mx-mode" aria-label="Music level"><option value="auto">Auto (smart)</option><option value="manual">Manual</option></select></label>
+        <label class="mx-strw">Strength <input type="range" class="mx-str" min="0" max="2" step="1" value="1" aria-label="Smart mix strength" title="Subtle: the music sits lower · Balanced · Music-forward: more music"> <output class="mx-str-v">Balanced</output></label>
       </div>
       <div class="mx-res" hidden>
         <div class="mx-row">
@@ -138,6 +149,21 @@
     q(".mx-len").onchange = () => { if (res) run(true); };
     q(".mx-at-r").oninput = showFrom;
     q(".mx-at-r").onchange = () => { if (res) run(true); };
+    // the Mix row mirrors the Music section's Smart mix setting (one shared preference)
+    function syncMix() {
+      const m = opts.mix && opts.mix.get();
+      q(".mx-mix").hidden = !(m && m.music);
+      if (!m) return;
+      q(".mx-mode").value = m.auto ? "auto" : "manual";
+      q(".mx-strw").hidden = !m.auto;
+      const i = Math.max(0, STRENGTHS.indexOf(m.strength));
+      q(".mx-str").value = String(i); q(".mx-str-v").textContent = STRENGTH_LABEL[STRENGTHS[i]] || "Balanced";
+      q(".mx-str").setAttribute("aria-valuetext", q(".mx-str-v").textContent);
+    }
+    q(".mx-mode").onchange = () => { if (opts.mix) opts.mix.set({ auto: q(".mx-mode").value === "auto" }); syncMix(); };
+    q(".mx-str").oninput = () => { q(".mx-str-v").textContent = STRENGTH_LABEL[STRENGTHS[+q(".mx-str").value]]; };
+    q(".mx-str").onchange = () => { if (opts.mix) opts.mix.set({ strength: STRENGTHS[+q(".mx-str").value] || "balanced" }); syncMix(); };
+    syncMix();
 
     async function run(keepPlace) {
       const body = opts.request();
@@ -177,6 +203,7 @@
       rootEl.classList.remove("stale");
       setWhich(which);
       status(r.cached ? "" : "Ready");
+      try { opts.onResult(r); } catch (_) { /* a readout callback never breaks the player */ }
       if (was || !keepPlace) play();
       if (pending || opts.signature() !== sig) refresh();  // the settings moved while it rendered
     }
@@ -184,6 +211,7 @@
 
     /** Settings changed: re-render (debounced) when Auto-update is on and a preview exists; else mark it stale. */
     function refresh() {
+      syncMix();
       if (!res) return;
       const now = opts.signature();
       if (now === sig) { rootEl.classList.remove("stale"); return; }
@@ -192,7 +220,7 @@
       if (q(".mx-run").disabled) { pending = true; return; }
       clearTimeout(timer); timer = setTimeout(() => run(true), 650);
     }
-    const api = { run, stop, refresh, setDuration, stale: refresh, state: () => ({ res, which, sig, playing: playing() }) };
+    const api = { run, stop, refresh, setDuration, syncMix, stale: refresh, state: () => ({ res, which, sig, playing: playing() }) };
     rootEl._mx = api;
     return api;
   }
