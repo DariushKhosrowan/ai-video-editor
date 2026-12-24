@@ -55,3 +55,24 @@ git smart-HTTP server (`git http-backend`) and a fake GitHub (API + raw files) b
 including the **throttled** profile (2–5 KB/s, 2–5 s latency, pauses of 60–75 s, drops). The suite runs that profile
 time-scaled (×0.1); `KHORDEGIR_SLOW_NET_TESTS=1 python3 -m pytest tests/test_update_resilient.py -k throttled` runs it in
 real time.
+
+## Every network operation, and how it is protected
+
+| Operation | Code | Protection |
+|---|---|---|
+| Update: newest commit id | `selfupdate.remote_head` (`git ls-remote`) | watched process (stall = silence only), 4 tries, HTTP/1.1 on later tries |
+| Update: download | `update_fetch.obtain` | git (only that branch) → small steps → file-by-file (Range, blob + tree verified) → archive; every step retried; resumable across restarts |
+| Update: list of changes | `selfupdate._gh_json` / `github_compare` | idempotent GET, retried; mirror via `api_base` |
+| YouTube video upload | `youtube.upload_video` | resumable session (URI saved to `~/.khordegir/uploads/` before the first byte, so it survives an app / PC restart); after a drop it asks YouTube for the confirmed offset and continues from that byte; chunk size adapts to the uplink (256 KiB … 4 MiB, ~30 s per chunk); backoff + jitter; keeps trying while any byte is confirmed (45 min of no progress → stops, resumable); Pause / Resume between chunks |
+| YouTube / Drive / OAuth API calls | `youtube.http` (`api`, `cloud_sync`, `youtube_setup`) | via `net.request`: GET / DELETE and token refreshes retried on drops / 429 / 5xx (`Retry-After` honoured); other POSTs sent once (never twice); stall limit, no total limit |
+| YouTube statistics / analytics | `youtube_stats.urllib_transport` | `net.request`, GET + token retried |
+| Wikimedia Commons API (licences) | `generate.commons_info` | `net.get_json`, retried |
+| Picture downloads for a video | `generate` (`img-*` steps) → `steps.download` | Range resume (`.part`), size / SHA-256 checked, retried (count reset by progress) |
+| AI pictures (Gemini) | `generate.ai_generate`; Node `lib/aiImageGenerator.js` | POST marked idempotent (no side effect): retried with backoff + jitter (`net.request` / `lib/resilientNet.js withRetry`) |
+| Offline voice model (Piper), dictionary packs | `offline_tts`, `dictionary._fetch` → `steps.download` | Range resume, SHA-256 / size verified, retried |
+| Dictionary pictures, Wiktionary recordings | `dictionary.cached_image`, `dictionary.pronunciation` | short retried GETs (popups never wait long), cached on disk; offline → the offline result |
+| git push of build checkpoints | `autobuild._push` → `net.git_push` | retries with backoff + jitter, then HTTP/1.1, then a small `http.postBuffer` |
+| `install.sh --update` | `git pull --rebase --no-tags` | 6 tries with growing waits, HTTP/1.1 after two, `lowSpeedLimit=1` |
+| Python packages / Chromium | `autosetup` (`pip install`, `playwright install`) | pip `--retries 10 --timeout 120` (pip honours the proxy variables); the setup step is resumable and retried |
+| Studio page ↔ local server, desktop app ↔ server | `fetch('/live/…')`, `desktop/lib/servers.js` | loopback only (never proxied) |
+| Dictionary build tool | `tools/build_dictionary_v2.py` | maintainer-only offline build; its own retries — not used by the app |

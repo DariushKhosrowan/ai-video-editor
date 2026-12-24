@@ -39,6 +39,16 @@ def git(repo: Path, *args: str, check: bool = True) -> str:
     return r.stdout.strip()
 
 
+def _push(repo: Path, *args: str) -> str:
+    """git push through the shared resilient layer (net.git_push): retried with backoff + jitter, then over HTTP/1.1
+    with a small http.postBuffer — a weak VPN line does not lose a build's checkpoint."""
+    from . import net
+    try:
+        return net.git_push(repo, list(args))
+    except net.NetError as e:
+        raise RuntimeError(f"git push {' '.join(args)}: {e}") from e
+
+
 def repo_root(repo: Optional[str] = None) -> Path:
     start = Path(repo) if repo else Path(__file__).resolve().parent
     return Path(git(start, "rev-parse", "--show-toplevel"))
@@ -138,7 +148,7 @@ def claim(repo: Path, slug: str, push: bool = False) -> Dict[str, Any]:
     st = write_state(repo, slug, status="building")
     _commit(repo, slug, f"build: claim {slug}")
     if push:
-        git(repo, "push", "-q", "-u", "origin", br)
+        _push(repo, "-q", "-u", "origin", br)
     return st
 
 
@@ -157,7 +167,7 @@ def checkpoint(repo: Path, slug: str, push: bool = False) -> Dict[str, Any]:
     st = write_state(repo, slug, status="building")
     _commit(repo, slug, f"build: checkpoint {slug} ({st['progress']['summary']})")
     if push:
-        git(repo, "push", "-q", "-u", "origin", PREFIX + slug)
+        _push(repo, "-q", "-u", "origin", PREFIX + slug)
     return st
 
 
@@ -171,7 +181,7 @@ def release(repo: Path, slug: str, push: bool = False) -> None:
     if git(repo, "diff", "--cached", "--name-only", check=False):
         git(repo, "commit", "-q", "-m", f"build: {slug} finished — release the claim")
     if push:
-        git(repo, "push", "-q", "origin", PREFIX + slug)
+        _push(repo, "-q", "origin", PREFIX + slug)
 
 
 def resume(repo: Path, slug: Optional[str] = None, *, build: Optional[str] = None, push: bool = False,

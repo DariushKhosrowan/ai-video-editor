@@ -501,12 +501,12 @@ def cached_image(url: str, timeout: float = 20.0) -> Optional[tuple]:
             except OSError:
                 pass
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "KhordegirStudio/1.0 (dictionary pictures; https://github.com/DariushKhosrowan/ai-video-editor)"})
-            with urllib.request.urlopen(req, timeout=timeout) as r:
-                final = r.geturl()
-                if not img_allowed(final):
-                    return None
-                data = r.read(IMG_MAX_FILE + 1)
+            from . import net  # a short, retried GET (popups must never wait long); offline → None (the icon)
+            r = net.request("GET", url, {"User-Agent": "KhordegirStudio/1.0 (dictionary pictures; https://github.com/DariushKhosrowan/ai-video-editor)"},
+                            attempts=2, stall=timeout, max_bytes=IMG_MAX_FILE + 1, what="Wikimedia")
+            if r.status >= 400 or not img_allowed(r.url or url):
+                return None
+            data = r.body[:IMG_MAX_FILE + 1]
         except Exception:
             return None
         if not data or len(data) > IMG_MAX_FILE or not _img_type(data).startswith("image/"):
@@ -540,9 +540,10 @@ def say_cache_dir() -> Path:
 
 def _api_json(url: str, params: Dict[str, str], timeout: float) -> Dict[str, Any]:
     q = urllib.parse.urlencode(dict(params, format="json", formatversion="2"))
-    req = urllib.request.Request(f"{url}?{q}", headers={"User-Agent": "KhordegirStudio/1.0 (dictionary pronunciation; https://github.com/DariushKhosrowan/ai-video-editor)"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.loads(r.read(2_000_000).decode("utf-8", "replace"))
+    from . import net
+    r = net.request("GET", f"{url}?{q}", {"User-Agent": "KhordegirStudio/1.0 (dictionary pronunciation; https://github.com/DariushKhosrowan/ai-video-editor)"},
+                    attempts=2, stall=timeout, max_bytes=2_000_000, what="Wiktionary", raise_for_status=True)
+    return json.loads(r.body[:2_000_000].decode("utf-8", "replace"))
 
 
 def _say_rank(title: str, word: str) -> Optional[int]:
@@ -622,11 +623,12 @@ def pronunciation(word: str, timeout: float = 12.0) -> Optional[tuple]:
                 d.mkdir(parents=True, exist_ok=True)
                 neg.write_text(str(time.time()))
                 return None
-            req = urllib.request.Request(url, headers={"User-Agent": "KhordegirStudio/1.0 (dictionary pronunciation)"})
-            with urllib.request.urlopen(req, timeout=timeout) as r:
-                if not img_allowed(r.geturl()):
-                    return None
-                data = r.read(3_000_000)
+            from . import net
+            r = net.request("GET", url, {"User-Agent": "KhordegirStudio/1.0 (dictionary pronunciation)"}, attempts=2,
+                            stall=timeout, max_bytes=3_000_000, what="Wikimedia", raise_for_status=True)
+            if not img_allowed(r.url or url):
+                return None
+            data = r.body[:3_000_000]
         except Exception:
             return None  # offline / blocked: not remembered, asked again next time
         ct = _audio_type(data)

@@ -102,8 +102,8 @@ def commons_info(title: str, width: int = 2400) -> Dict[str, Any]:
     t = title if title.startswith("File:") else "File:" + title
     q = urllib.parse.urlencode(dict(action="query", titles=t, prop="imageinfo", iiprop="url|size|extmetadata",
                                     iiurlwidth=width, format="json"))
-    with urllib.request.urlopen(urllib.request.Request(f"{COMMONS_API}?{q}", headers=UA), timeout=60) as r:
-        data = json.load(r)
+    from . import net  # idempotent GET: retried on a weak line (backoff + jitter), slow answers waited for
+    data = net.get_json(f"{COMMONS_API}?{q}", dict(UA), what="Wikimedia Commons")
     pages = list((data.get("query") or {}).get("pages", {}).values())
     if not pages or "imageinfo" not in pages[0]:
         raise FileNotFoundError(f"Commons has no file {t!r} — check the title (copy it from the file page)")
@@ -143,10 +143,16 @@ def ai_generate(prompt: str, out: Path, size: tuple) -> Dict[str, Any]:
         key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
         body = json.dumps({"contents": [{"parts": [{"text": prompt + f" — wide 16:9 picture, {size[0]}x{size[1]}, no text, no logos"}]}],
                            "generationConfig": {"responseModalities": ["IMAGE"]}}).encode()
-        req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                                     data=body, headers={"Content-Type": "application/json", "x-goog-api-key": key or ""})
-        with urllib.request.urlopen(req, timeout=300) as r:
-            data = json.load(r)
+        from . import net
+        # generating a picture has no side effect, so the POST is safe to retry (drops, 429, 5xx: backoff + jitter)
+        resp = net.request("POST", f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                           {"Content-Type": "application/json", "x-goog-api-key": key or ""}, body, idempotent=True,
+                           stall=300, what="Gemini")
+        if resp.status >= 400:
+            if resp.status in (429, 500, 502, 503, 504):
+                raise stp.TransientError(f"Gemini: HTTP {resp.status}")
+            raise RuntimeError(f"Gemini: HTTP {resp.status} {resp.body[:300]!r}")
+        data = resp.json()
         for c in data.get("candidates") or []:
             for p in (c.get("content") or {}).get("parts") or []:
                 inl = p.get("inlineData") or p.get("inline_data")

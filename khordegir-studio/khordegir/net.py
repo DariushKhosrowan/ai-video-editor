@@ -407,9 +407,12 @@ class Response:
 
 
 def _read_all(r: Any, clock: StallClock, gate: PauseGate, throttle: Optional[Throttle], block: int = 16384,
-              sink: Optional[Callable[[bytes], None]] = None, on_bytes: Optional[Callable[[int], None]] = None) -> bytes:
+              sink: Optional[Callable[[bytes], None]] = None, on_bytes: Optional[Callable[[int], None]] = None,
+              limit: int = 0) -> bytes:
     out = bytearray()
     while True:
+        if limit and len(out) > limit:
+            break
         if gate.paused:
             clock.shift(gate.wait())
         gate.check()
@@ -432,7 +435,7 @@ def request(method: str, url: str, headers: Optional[Dict[str, str]] = None, dat
             idempotent: Optional[bool] = None, attempts: Optional[int] = None, stall: Optional[float] = None,
             log: Optional[Log] = None, gate: PauseGate = NO_GATE, proxy: Optional[Dict[str, str]] = None,
             what: str = "", raise_for_status: bool = False, backoff: Optional[Backoff] = None,
-            retry_status: Iterable[int] = RETRY_STATUS) -> Response:
+            retry_status: Iterable[int] = RETRY_STATUS, max_bytes: int = 0) -> Response:
     """One HTTP request with retries. Idempotent requests (GET/HEAD/PUT/DELETE/OPTIONS by default, or
     ``idempotent=True``) are retried on drops, stalls, timeouts and 408/429/5xx (Retry-After honoured); a non-idempotent
     one is retried only when it never reached the server (connection refused / DNS). The socket timeout is the stall
@@ -452,8 +455,9 @@ def request(method: str, url: str, headers: Optional[Dict[str, str]] = None, dat
         req.add_header("User-Agent", (headers or {}).get("User-Agent") or "khordegir-studio")
         try:
             with _open(req, timeout=clock.limit, proxy=proxy) as r:
-                body = _read_all(r, clock, gate, None)
-                return Response(getattr(r, "status", 200) or 200, {k.lower(): v for k, v in r.headers.items()}, body,
+                body = _read_all(r, clock, gate, None, limit=max_bytes)
+                hdrs = getattr(r, "headers", None) or {}
+                return Response(getattr(r, "status", 200) or 200, {k.lower(): v for k, v in hdrs.items()}, body,
                                 getattr(r, "geturl", lambda: url)())
         except urllib.error.HTTPError as e:
             try:
@@ -464,6 +468,7 @@ def request(method: str, url: str, headers: Optional[Dict[str, str]] = None, dat
             if e.code in retry_status and idem:
                 ra = resp.headers.get("retry-after", "")
                 err = NetError(f"{label}: HTTP {e.code}", "http", e.code)
+                err.resp = resp  # type: ignore[attr-defined]
                 err.retry_after = float(ra) if ra.isdigit() else 0.0  # type: ignore[attr-defined]
                 raise err
             return resp
@@ -499,7 +504,7 @@ def request(method: str, url: str, headers: Optional[Dict[str, str]] = None, dat
                      retryable=lambda e: isinstance(e, NetError) and e.code != "unsure" and is_transient(e))
     except NetError as e:
         if e.status and not raise_for_status:
-            return Response(e.status, {}, b"", url)
+            return getattr(e, "resp", None) or Response(e.status, {}, b"", url)
         raise
     if raise_for_status and resp.status >= 400:
         raise NetError(f"{label}: HTTP {resp.status}", "http", resp.status)
@@ -577,7 +582,7 @@ def download(url: str, dest: Path, *, size: Optional[int] = None, sha256: Option
         try:
             with _open(req, timeout=clock.limit, proxy=proxy) as r:
                 code = getattr(r, "status", None) or 200
-                cl = r.headers.get("Content-Length")
+                cl = (getattr(r, "headers", None) or {}).get("Content-Length")
                 mode = "ab"
                 if have and code != 206:
                     have, mode = 0, "wb"            # the server ignored Range: start this file again

@@ -44,7 +44,9 @@ PACKAGES: Dict[str, Dict[str, str]] = {
     "wn": {"pip": "wn>=0.9", "label": "wn (offline dictionary)"},
     "piper": {"pip": "piper-tts>=1.2", "label": "Piper (offline read-aloud voice)"},
 }
-PIP_ARGS = ["--disable-pip-version-check", "--retries", "5", "--timeout", "60", "--progress-bar", "off"]
+# pip on a weak line: more retries, a longer per-read timeout (pip's --timeout is a socket timeout, not a total limit);
+# pip honours HTTPS_PROXY / HTTP_PROXY itself
+PIP_ARGS = ["--disable-pip-version-check", "--retries", "10", "--timeout", "120", "--progress-bar", "off"]
 PW_BROWSERS = ["chromium", "chromium-headless-shell"]
 
 
