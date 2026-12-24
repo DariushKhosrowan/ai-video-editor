@@ -1,0 +1,108 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><title>Teleprompter</title>
+<style>
+@font-face{font-family:V;src:url("fonts/Vazirmatn-Bold.ttf")}
+html,body{margin:0;background:#000;color:#fff;font-family:V,Vazirmatn,Tahoma,sans-serif;overflow:hidden;height:100%}
+#bar{position:fixed;top:0;left:0;right:0;background:#111;color:#FFD600;font-size:22px;padding:8px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:2}
+#bar-end{display:flex;align-items:center;gap:12px}
+#next{color:#9E9E9E}
+#focusBtn{background:#222;color:#FFD600;border:1px solid rgba(255,214,0,.45);border-radius:6px;padding:4px 10px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
+#focusBtn:hover{background:#333}
+#wrap{position:absolute;top:50px;bottom:122px;left:0;right:0;overflow:hidden;cursor:pointer}
+#txt{padding:30px 6%;font-size:var(--fs,46px);line-height:1.75;text-align:left;white-space:pre-wrap;word-break:break-word}
+#txt .cur{color:#fff}
+#guide{position:fixed;top:32%;left:0;right:0;height:3px;background:rgba(255,214,0,.35);z-index:1;pointer-events:none}
+body.mirror #wrap{transform:scaleX(-1)}
+#help{position:fixed;bottom:2px;left:10px;font-size:13px;color:#555}
+#tl{position:fixed;bottom:22px;left:10px;right:10px;height:64px;display:flex;gap:6px;z-index:3;direction:ltr}
+.act{position:relative;background:#222;border-radius:8px;overflow:hidden;color:#bbb;font-size:15px;padding:6px 8px;box-sizing:border-box}
+.act.done{background:#1B5E20;color:#fff}.act.rec{background:#B71C1C;color:#fff;animation:p 1s infinite}
+.act.here{outline:3px solid #FFD600}
+@keyframes p{50%{background:#E53935}}
+.act b{display:block;font-size:16px}
+#tot{position:fixed;bottom:92px;left:14px;font-size:16px;color:#9E9E9E;z-index:3}
+#recdot{position:fixed;top:60px;left:16px;font-size:22px;color:#E53935;z-index:3;display:none}
+body.focus-mode #bar,body.focus-mode #guide,body.focus-mode #help,body.focus-mode #recdot,body.focus-mode #tot,body.focus-mode #tl{display:none!important}
+body.focus-mode #wrap{position:fixed;inset:0;top:0;bottom:0;left:0;right:0;display:flex;flex-direction:column;justify-content:center;align-items:stretch;overflow:hidden;cursor:pointer}
+body.focus-mode #txt{padding:4vh 5vw;box-sizing:border-box;width:100%;font-size:var(--fs,46px);line-height:1.5;text-align:left;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+#txt{direction:ltr;font-family:Inter,'Segoe UI',Arial,sans-serif}</style></head><body>
+<div id="bar"><span id="where"></span><span id="bar-end"><span id="next"></span><button id="focusBtn" type="button" aria-pressed="false" title="Focus mode / max text (F)">Focus (F)</button></span></div><div id="guide"></div>
+<div id="wrap"><div id="txt"></div></div>
+<div id="help">←/→ or click: step · Space: auto-scroll · ↑/↓ speed · +/- size · M mirror · F focus</div>
+<script>window.TOTAL_HINT="11:46";
+const S=[{"n": 1, "act": 1, "lay": "full-frame slide", "slide": 1, "time": "", "text": "About two thousand five hundred years ago, in the last month of the year, twenty-three women at Persepolis had just given birth. [pause 1s] They were from Ionia, in the far west of the empire, and a clerk gave each of them an extra ration of grain. [pause 1s] How can we possibly know that? Because he pressed it into a tablet of clay. And that tablet still exists."}, {"n": 2, "act": 1, "lay": "full-frame slide", "slide": 2, "time": "", "text": "Nine had sons, and each was given about twenty quarts of grain. Fourteen had daughters, and each was given half as much. [pause 1s] By the end of tonight, you'll know what everyone around them was paid, who signed for it, and why a clerk would write down a birth at all. And we'll come back to that difference."}, {"n": 3, "act": 1, "lay": "full-frame slide", "slide": 3, "time": "", "text": "Welcome to Mazda Media. Pour yourself something warm, and settle in. [pause 1s] Tonight we spend a day at Persepolis, in the south of modern Iran, in the reign of Darius the Great. Its own people called it Parsa. [pause 1s] Not through the eyes of kings, this time, but through their paperwork."}, {"n": 4, "act": 1, "lay": "full-frame slide", "slide": 4, "time": "", "text": "In March 1933, archaeologists from the University of Chicago were clearing a path at the north-east corner of the terrace. Inside the old fortification wall, they found two small rooms, their doorways bricked up in antiquity. [pause 1s] They were full of clay tablets."}, {"n": 5, "act": 1, "lay": "full-frame slide", "slide": 5, "time": "", "text": "Tens of thousands of them. They were packed in cotton into two thousand three hundred and fifty-three numbered boxes. [pause 1s] Most are written in Elamite, an old language of south-west Iran, and they date from 509 to 493 BC. [pause 1s] Almost all are about one thing. Food. Who received it, how much, and why."}, {"n": 6, "act": 1, "lay": "full-frame slide", "slide": 6, "time": "", "text": "That sounds dull. It isn't. [pause 1s] Because every ration has a name beside it, a place, a month, and often a reason. Put enough of them together, and a whole working day comes back."}, {"n": 7, "act": 2, "lay": "full-frame slide", "slide": 7, "time": "", "text": "So let's begin at first light, on the plain of Marvdasht. The great terrace rises against the mountain, and on it the halls of Darius are still going up. [pause 1s] Building began around 515 BC and went on under his son Xerxes and the kings after him."}, {"n": 8, "act": 2, "lay": "full-frame slide", "slide": 8, "time": "", "text": "Who builds a place like this? [pause 1s] The tablets call them kurtash: workers. They came from all over the empire: the tablets name Egyptians, Carians, Ionians, blacksmiths from Sardis. [pause 1s] On the stairs of the great hall, the peoples of the empire walk in stone. In the clay, we meet them month by month."}, {"n": 9, "act": 2, "lay": "full-frame slide", "slide": 9, "time": "", "text": "A real pay slip, from year twenty-two of Darius: grain for forty-three workers who belong to a woman called Irdabama. [pause 1s] Ten men, thirty quarts each a month. Eighteen women, twenty each. Children, from twenty-five quarts down to five. [pause 1s] Every person, counted. Hold on to that name, Irdabama."}, {"n": 10, "act": 2, "lay": "full-frame slide", "slide": 10, "time": "", "text": "Thirty quarts a month comes to about one quart of grain a day, roughly a litre. [pause 1s] Sometimes there was wine or beer too, and now and then an extra day's ration, perhaps as a reward. Pay, here, was something you could eat."}, {"n": 11, "act": 2, "lay": "full-frame slide", "slide": 11, "time": "", "text": "For unskilled work, women usually received about a third less than men. For skilled work, the historian Maria Brosius found, they could be paid the same. [pause 1s] And some work groups were led by a woman. She drew the highest ration on the list: fifty quarts of grain a month, thirty of wine, and a third of a sheep."}, {"n": 12, "act": 2, "lay": "full-frame slide", "slide": 12, "time": "", "text": "A woman at the top of the pay list, two and a half thousand years ago. [pause 1s] But who decided all of this? Every ration needed an order, and every order needed a seal. And near the top of the whole system sat one man."}, {"n": 13, "act": 3, "lay": "full-frame slide", "slide": 13, "time": "", "text": "His name was Parnakka. [pause 1s] In the tablets he is the great director. Travellers carry his sealed papers, storehouses obey his letters, and his letters all begin the same way: Tell so-and-so. Parnakka speaks as follows."}, {"n": 14, "act": 3, "lay": "full-frame slide", "slide": 14, "time": "", "text": "He was paid in food too, but on another scale. [pause 1s] His allowance was about one hundred and eighty quarts of flour a day, and usually, it seems, two sheep a day. [pause 1s] He wasn't eating it all, of course. One tablet adds flour for three hundred of his boys, his staff."}, {"n": 15, "act": 3, "lay": "full-frame slide", "slide": 15, "time": "", "text": "Seals mattered more than signatures. Each official rolled his own small picture across the wet clay. [pause 1s] And one day, in the third month of year twenty-two, Parnakka sent a letter about wine, and added a note: The seal that formerly was mine has been replaced. Now this seal, applied to this tablet, is mine."}, {"n": 16, "act": 3, "lay": "full-frame slide", "slide": 16, "time": "", "text": "The wine, thirty marris of it, was for priests at Kemarukkas, for an offering to the gods. [pause 1s] The same storehouses paid for offerings to Ahuramazda, the god of Darius's inscriptions, and to Humban, an old Elamite god, side by side."}, {"n": 17, "act": 3, "lay": "full-frame slide", "slide": 17, "time": "", "text": "Even the clerks have names: that letter, it says, was written by a man called Shakshabanush, who was given the message by another man, Pilidan. [pause 1s] So the king and his officials spoke Persian, but their clerks kept the books mostly in Elamite: an empire that talked in one language, and wrote in another."}, {"n": 18, "act": 3, "lay": "full-frame slide", "slide": 18, "time": "", "text": "One letter, one seal, one jar of wine for the gods. [pause 1s] But the tablets don't stay on the terrace. Some of the most moving of them are about people on the road."}, {"n": 19, "act": 4, "lay": "full-frame slide", "slide": 19, "time": "", "text": "From Persepolis, roads ran out to Susa, to Sardis, to Kandahar and to India. And along them, at way stations, food was waiting. [pause 1s] A traveller showed a sealed travel document, and the storekeeper handed over the day's ration, and wrote it down."}, {"n": 20, "act": 4, "lay": "full-frame slide", "slide": 20, "time": "", "text": "Here is one, from the spring of year twenty-three. A man named Abbatema received flour for himself and twenty men. [pause 1s] He carried a sealed document of the king. They went forth from India. They went to Susa. [pause 1s] And with them went an elite guide, Ishbaramishtima, who pressed his own seal into the clay."}, {"n": 21, "act": 4, "lay": "full-frame slide", "slide": 21, "time": "", "text": "Another guide, Bakabadush, collected wine for five hundred and forty-seven Egyptian workers on the move. [pause 1s] And another, Zisandush, escorted a woman travelling from Susa all the way to Kandahar. We don't know her name, or why she went. Only that she was fed along the way."}, {"n": 22, "act": 4, "lay": "full-frame slide", "slide": 22, "time": "", "text": "Herodotus wrote that the king's messengers, man and horse, waited a day's journey apart. [pause 1s] They are stopped, he said, neither by snow nor rain nor heat nor darkness."}, {"n": 23, "act": 4, "lay": "full-frame slide", "slide": 23, "time": "", "text": "Almost two and a half thousand years later, a version of those words was carved above New York's main post office. [pause 1s] And the same storehouses that fed those riders fed the mothers we met at the start. So who were the women of the tablets?"}, {"n": 24, "act": 5, "lay": "full-frame slide", "slide": 24, "time": "", "text": "Remember Irdabama, whose workers we met at dawn? [pause 1s] The Greek historians never mention her. But in the tablets she is everywhere: a royal woman at the court of Darius, with her own estates near Shiraz, a workforce of up to four hundred and eighty people, and her own seal."}, {"n": 25, "act": 5, "lay": "full-frame slide", "slide": 25, "time": "", "text": "And there is Irtashduna, whom the Greeks called Artystone, Cyrus's daughter and Darius's wife. Herodotus says Darius loved her best of all his wives, and had an image of her made of hammered gold. [pause 1s] In the tablets, in year nineteen, she is sent two hundred marris of wine. It was ordered by the king."}, {"n": 26, "act": 5, "lay": "full-frame slide", "slide": 26, "time": "", "text": "Which brings us back to the twenty-three Ionian mothers, and that difference. [pause 1s] The birth payments follow one rule. The mother of a boy received twice as much as the mother of a girl. [pause 1s] Richard Hallock, who first published them, concluded they were a reward, not pay for time off. The state wanted more workers."}, {"n": 27, "act": 5, "lay": "full-frame slide", "slide": 27, "time": "", "text": "It isn't a comfortable rule. But look closer. [pause 1s] These mothers were workers, recorded in the books of an empire, and fed while they recovered. And boys and girls appear in almost equal numbers, a sign, Brosius argues, that baby girls were kept and raised."}, {"n": 28, "act": 5, "lay": "full-frame slide", "slide": 28, "time": "", "text": "Their tablet is dated to the twelfth month of year twenty-two, around 499 BC. [pause 1s] At about that time, far to the west, the Ionian cities rose in revolt against Darius. And here, at the heart of his empire, Ionian women were being handed grain for their newborns."}, {"n": 29, "act": 5, "lay": "full-frame slide", "slide": 29, "time": "", "text": "In 330 BC, Alexander the Great took the city, and the palaces burned. [pause 1s] But the fire may have done one gentle thing. It probably helped bring down the top of that wall, and kept the archive rooms sealed and safe, until 1933."}, {"n": 30, "act": 5, "lay": "full-frame slide", "slide": 30, "time": "", "text": "People often say Persepolis was built for Nowruz, the Persian new year. It's a lovely idea, first argued by Ernst Herzfeld, but it isn't proven. [pause 1s] Every spring, thousands still gather there at Nowruz. What the tablets prove is quieter: ordinary people built this place, and were fed, month by month."}, {"n": 31, "act": 5, "lay": "full-frame slide", "slide": 31, "time": "", "text": "The light goes gold on the columns, as it did for them. [pause 2s] Kings carved their names in stone, in three languages, so the world would remember them. [pause 1s] But it is the clay that remembers the rest: the guide on the road from India, the woman at the head of the list, and twenty-three mothers from Ionia, in the last month of the year."}, {"n": 32, "act": 5, "lay": "full-frame slide", "slide": 32, "time": "", "text": "Thank you for spending the day with us. [pause 1s] Next time, we go north, to a Viking longhouse in deep winter, where an old poem says how to welcome a guest who comes in from the cold. Until then, goodnight."}];
+const FOCUS_KEY='khordegir_prompter_focus_v1';
+let i=0,auto=false,speed=1.2,fs=58,y=0,lastStep=-1,focus=false,fitRaf=0;
+const q=new URLSearchParams(location.search);
+if(q.get('s'))i=Math.max(0,Math.min(S.length-1,parseInt(q.get('s'))-1));
+if(q.get('fs'))fs=parseInt(q.get('fs'));
+if(q.get('mirror'))document.body.classList.add('mirror');
+if(q.get('auto'))auto=true;
+try{focus=localStorage.getItem(FOCUS_KEY)==='1'}catch{}
+if(q.has('focus')){const fv=q.get('focus');focus=(fv==='1'||fv==='true')}
+const fa=n=>String(n);
+function fitFocus(){
+ const w=document.getElementById('wrap'),t=document.getElementById('txt');
+ if(!w||!t||w.clientHeight<=0||w.clientWidth<=0)return;
+ let lo=12,hi=Math.max(72,Math.min(320,Math.floor(w.clientHeight*0.75))),best=lo;
+ while(lo<=hi){
+  const mid=(lo+hi)>>1;
+  t.style.setProperty('--fs',mid+'px');
+  if(t.scrollHeight<=w.clientHeight&&t.scrollWidth<=w.clientWidth){best=mid;lo=mid+1}
+  else{hi=mid-1}
+ }
+ t.style.setProperty('--fs',best+'px');
+}
+function scheduleFit(){if(!focus)return;if(fitRaf)cancelAnimationFrame(fitRaf);fitRaf=requestAnimationFrame(()=>{fitRaf=0;if(focus)fitFocus()})}
+function setFocus(on){
+ focus=!!on;
+ document.body.classList.toggle('focus-mode',focus);
+ const fb=document.getElementById('focusBtn');
+ if(fb){fb.setAttribute('aria-pressed',focus?'true':'false');fb.textContent=focus?'Exit focus (F)':'Focus (F)'}
+ try{localStorage.setItem(FOCUS_KEY,focus?'1':'0')}catch{}
+ show();
+ scheduleFit();
+}
+function show(){
+ const t=document.getElementById('txt'),w=document.getElementById('wrap');
+ if(!S.length){document.getElementById('where').textContent='No steps';document.getElementById('next').textContent='';t.textContent='';return}
+ const s=S[i],nx=S[i+1];
+ document.getElementById('where').textContent='Act '+fa(s.act)+' · step '+fa(s.n)+' of '+fa(S.length)+' · '+s.lay+(s.slide?' · slide '+fa(s.slide):'')+(s.time?' · '+s.time:'');
+ document.getElementById('next').textContent=nx?('Next: '+nx.lay+(nx.slide?' '+fa(nx.slide):'')+(nx.act!=s.act?' — end of act, stop recording':'')):'End';
+ t.textContent=s.text;y=0;t.style.transform='translateY(0)';
+ if(focus){fitFocus();return}
+ let f=fs;t.style.setProperty('--fs',f+'px');while(f>28&&t.scrollHeight>w.clientHeight){f-=2;t.style.setProperty('--fs',f+'px')}
+}
+function tick(){if(auto){y-=speed;document.getElementById('txt').style.transform='translateY('+y+'px)';}requestAnimationFrame(tick)}
+document.getElementById('focusBtn').addEventListener('click',()=>setFocus(!focus));
+document.getElementById('wrap').addEventListener('click',()=>{if(i<S.length-1){i++;show()}});
+window.addEventListener('resize',scheduleFit);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(scheduleFit);
+document.addEventListener('keydown',e=>{
+ if(e.key=='ArrowLeft'||e.key=='PageDown'){if(i<S.length-1)i++;show()}
+ else if(e.key=='ArrowRight'||e.key=='PageUp'){if(i>0)i--;show()}
+ else if(e.key==' '){auto=!auto;e.preventDefault()}
+ else if(e.key=='ArrowUp'){speed=Math.max(.2,speed-.2)}
+ else if(e.key=='ArrowDown'){speed+=.2}
+ else if(e.key=='+'||e.key=='='){fs+=4;show()}
+ else if(e.key=='-'){fs=Math.max(20,fs-4);show()}
+ else if(e.key=='m'||e.key=='M'){document.body.classList.toggle('mirror')}
+ else if(e.key=='f'||e.key=='F'){e.preventDefault();setFocus(!focus)}
+ else if(e.key=='Escape'&&focus){e.preventDefault();setFocus(false)}
+});
+setFocus(focus);tick();
+</script><div id="recdot">● REC <span id="rt"></span></div><div id="tot"></div><div id="tl"></div>
+<script>
+const ACTS={};S.forEach(x=>{ACTS[x.act]=(ACTS[x.act]||0)+1});
+const mmss=s=>{s=Math.max(0,Math.round(s));return fa(String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'))};
+function render(){const st=window.HS_STATE;if(st&&st.step-1!==lastStep){lastStep=st.step-1;if(lastStep!==i&&lastStep>=0&&lastStep<S.length){i=lastStep;show()}}const tl=document.getElementById('tl');tl.innerHTML='';let tot=0;
+ Object.keys(ACTS).forEach(a=>{a=+a;const d=document.createElement('div');d.className='act';d.style.flex=ACTS[a];
+  const tk=st?st.takes.filter(t=>t.act==a):[];const last=tk[tk.length-1];let info='not recorded';
+  if(last){d.classList.add('done');const dur=last.stop-last.start;tot+=dur;info='take '+fa(tk.length)+' · '+mmss(dur)}
+  if(st&&st.recording&&st.rec_act==a){d.classList.remove('done');d.classList.add('rec');info='recording · '+mmss(Date.now()/1000-st.rec_start)}
+  if(S[i]&&S[i].act==a)d.classList.add('here');
+  d.innerHTML='<b>Act '+fa(a)+'</b>'+info;tl.appendChild(d)});
+ document.getElementById('tot').textContent='Recorded: '+mmss(tot)+' of about '+(window.TOTAL_HINT||'')+'';
+ const rd=document.getElementById('recdot');if(st&&st.recording){rd.style.display='block';document.getElementById('rt').textContent=mmss(Date.now()/1000-st.rec_start)}else rd.style.display='none';}
+function poll(){const sc=document.createElement('script');sc.src='state.js?t='+Date.now();sc.onload=sc.onerror=()=>{sc.remove();render()};document.body.appendChild(sc)}
+setInterval(poll,1000);poll();
+</script></body></html>
