@@ -131,8 +131,12 @@ class FlakyProxy:
                         self.stats["drops"] += 1
                     c.shutdown(socket.SHUT_RDWR)
                     break
-                if plan["stall_at"] is not None and not stalled and sent >= plan["stall_at"]:
-                    stalled = True
+                if plan["stall_at"] is not None and not stalled and sent + len(b) > plan["stall_at"]:
+                    stalled = True                      # the line goes silent part way through this block
+                    k = max(0, plan["stall_at"] - sent)
+                    c.sendall(b[:k])
+                    sent += k
+                    b = b[k:]
                     with self._lock:
                         self.stats["stalls"] += 1
                     time.sleep(plan["stall"])
