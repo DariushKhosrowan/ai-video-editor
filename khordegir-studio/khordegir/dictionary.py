@@ -522,6 +522,126 @@ def cached_image(url: str, timeout: float = 20.0) -> Optional[tuple]:
         return data, _img_type(data), "miss"
 
 
+# ---------------------------------------------------------------- online pronunciation (human recordings)
+# A word's 🔊 plays a real speaker's recording from Wiktionary / Wikimedia Commons (en-us first, then en-gb / en-uk,
+# then other English ones) when one exists and the computer is online; it is downloaded once and kept on disk like the
+# pictures, so the next time it plays offline and uses no data. Words without a recording use the offline Studio voice.
+WIKT_API = "https://en.wiktionary.org/w/api.php"
+COMMONS_API = "https://commons.wikimedia.org/w/api.php"
+SAY_NEG_DAYS = 30  # "no recording" answers are remembered this long, then asked again
+_AUDIO_EXT = (".ogg", ".oga", ".opus", ".mp3", ".wav", ".flac")
+_say_lock = threading.Lock()
+_say_busy: Dict[str, threading.Lock] = {}
+
+
+def say_cache_dir() -> Path:
+    return data_dir() / "say-cache"
+
+
+def _api_json(url: str, params: Dict[str, str], timeout: float) -> Dict[str, Any]:
+    q = urllib.parse.urlencode(dict(params, format="json", formatversion="2"))
+    req = urllib.request.Request(f"{url}?{q}", headers={"User-Agent": "KhordegirStudio/1.0 (dictionary pronunciation; https://github.com/DariushKhosrowan/ai-video-editor)"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read(2_000_000).decode("utf-8", "replace"))
+
+
+def _say_rank(title: str, word: str) -> Optional[int]:
+    """Lower is better; None: not an English recording of this word."""
+    t = title.split(":", 1)[-1].lower()
+    if not t.endswith(_AUDIO_EXT):
+        return None
+    stem = re.sub(r"\.[a-z0-9]+$", "", t).replace("_", " ")
+    w = word.lower()
+    for k, pre in enumerate(("en-us-", "en-gb-", "en-uk-", "en-ca-", "en-au-", "en-")):
+        if stem == pre + w or stem.startswith(pre) and stem.endswith("-" + w) and len(stem) - len(w) <= len(pre) + 8:
+            return k
+    if stem.startswith("ll-q1860 (eng)") and stem.endswith("-" + w):  # Lingua Libre, English
+        return 6
+    return None
+
+
+def _say_find(word: str, timeout: float) -> Optional[str]:
+    """The best English recording's file URL on Wikimedia, or None."""
+    files: List[str] = []
+    for title in dict.fromkeys((word, word.lower())):
+        pages = _api_json(WIKT_API, {"action": "query", "prop": "images", "imlimit": "100", "titles": title}, timeout).get("query", {}).get("pages", [])
+        for p in pages:
+            files += [i["title"] for i in p.get("images", []) or []]
+    ranked = sorted((r, f) for f in dict.fromkeys(files) if (r := _say_rank(f, word)) is not None)
+    if not ranked:
+        return None
+    info = _api_json(COMMONS_API, {"action": "query", "prop": "imageinfo", "iiprop": "url|mime|size",
+                                   "titles": "|".join(f"File:{f.split(':', 1)[-1]}" for _r, f in ranked[:6])}, timeout)
+    urls = {p.get("title", "").lower(): (p.get("imageinfo") or [{}])[0].get("url") for p in info.get("query", {}).get("pages", [])}
+    for _r, f in ranked:
+        u = urls.get(("File:" + f.split(":", 1)[-1]).lower())
+        if u and img_allowed(u):
+            return u.split("?", 1)[0]
+    return None
+
+
+def _audio_type(data: bytes) -> str:
+    if data.startswith(b"OggS"):
+        return "audio/ogg"
+    if data.startswith(b"ID3") or data[:2] in (b"\xff\xfb", b"\xff\xf3", b"\xff\xf2"):
+        return "audio/mpeg"
+    if data.startswith(b"RIFF"):
+        return "audio/wav"
+    if data.startswith(b"fLaC"):
+        return "audio/flac"
+    return ""
+
+
+def pronunciation(word: str, timeout: float = 12.0) -> Optional[tuple]:
+    """(bytes, content type, "hit" | "miss") of a human recording of an English word, or None (no recording, or
+    offline and not downloaded before). Recordings and "none" answers are cached on disk."""
+    w = str(word or "").strip()
+    if not _WORD.fullmatch(w) or len(w) > 40:
+        return None
+    key = hashlib.sha256(w.lower().encode("utf-8")).hexdigest()[:32]
+    d = say_cache_dir()
+    clip, neg = d / f"{key}.audio", d / f"{key}.none"
+    with _say_lock:
+        lk = _say_busy.setdefault(key, threading.Lock())
+    with lk:
+        if clip.is_file():
+            try:
+                data = clip.read_bytes()
+                os.utime(clip, None)
+                return data, _audio_type(data) or "audio/ogg", "hit"
+            except OSError:
+                pass
+        try:
+            if neg.is_file() and time.time() - neg.stat().st_mtime < SAY_NEG_DAYS * 86400:
+                return None
+        except OSError:
+            pass
+        try:
+            url = _say_find(w, timeout)
+            if not url:
+                d.mkdir(parents=True, exist_ok=True)
+                neg.write_text(str(time.time()))
+                return None
+            req = urllib.request.Request(url, headers={"User-Agent": "KhordegirStudio/1.0 (dictionary pronunciation)"})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                if not img_allowed(r.geturl()):
+                    return None
+                data = r.read(3_000_000)
+        except Exception:
+            return None  # offline / blocked: not remembered, asked again next time
+        ct = _audio_type(data)
+        if not ct:
+            return None
+        try:
+            d.mkdir(parents=True, exist_ok=True)
+            tmp = clip.with_suffix(f".{os.getpid()}.{threading.get_ident()}.part")
+            tmp.write_bytes(data)
+            os.replace(tmp, clip)
+        except OSError:
+            pass
+        return data, ct, "miss"
+
+
 def emoji_svg(hexcode: str) -> Optional[bytes]:
     c = _pack_db("pictures")
     if c is None or not re.fullmatch(r"[0-9A-Fa-f\-]{2,40}", str(hexcode or "")):

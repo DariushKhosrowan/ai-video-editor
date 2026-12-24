@@ -314,7 +314,11 @@ def test_popup_v2_in_browser(server, monkeypatch, packs, tmp_path):
         txt = pg.inner_text("#dictPop")
         assert txt.index("An apple is a sweet fruit.") < txt.index("fruit with red or yellow")  # Simple first, WordNet as "More detail"
         assert "more detail · wordnet" in txt.lower() and "common" in txt
-        assert pg.query_selector("#dictPop .dp-gal img") is not None and pg.query_selector("#dictPop .dp-sthumb img") is not None
+        # pictures: one gallery at the bottom, under more… — nothing loads until it is opened
+        assert pg.query_selector("#dictPop .dp-gal img") is None and pg.query_selector("#dictPop .dp-sthumb") is None
+        pg.click("#dictPop [data-do=more]")
+        pg.wait_for_selector("#dictPop .dp-gal img", timeout=5000)
+        assert pg.evaluate("[...document.querySelectorAll('#dictPop .dp-body > *')].findIndex((e) => e.matches('.dp-gal')) > [...document.querySelectorAll('#dictPop .dp-body > *')].findIndex((e) => e.matches('.dp-grp'))")
         pg.screenshot(path=str(shots / "dict-v2-popup.png"))
         # tap a picture → enlarged with its author + licence; Esc goes back to the entry
         pg.click("#dictPop .dp-gal button")

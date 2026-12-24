@@ -94,7 +94,7 @@
       else if (act === "pin") pin(b);
       else if (act === "zoom") zoom(+b.dataset.pic);
       else if (act === "unzoom") unzoom();
-      else if (act === "more") { pop.classList.toggle("more"); b.textContent = pop.classList.contains("more") ? "less" : "more…"; }
+      else if (act === "more") { pop.classList.toggle("more"); b.textContent = pop.classList.contains("more") ? "less" : "more…"; if (pop.classList.contains("more")) loadPictures(); }
       else if (act === "detail") { pop.classList.toggle("detail"); }
     });
     wireSearch(pop, () => (cur && cur.rect) || pop.getBoundingClientRect());
@@ -191,11 +191,7 @@
       const defs = g.senses.slice(0, 4).map((s, i) => {
         const on = pinId && s.id === pinId;
         const ex = (s.examples || []).slice(0, 2).map((e) => `<div class="dp-sx">“${linkify(e)}”</div>`).join("");
-        let thumb = "";
-        if (showPics() && ((s.pictures && s.pictures.length) || s.emoji)) {
-          pics.push(Object.assign({ picture: (s.pictures || [])[0] }, s));
-          thumb = picHtml(pics[pics.length - 1], pics.length - 1, "dp-sthumb");
-        }
+        const thumb = ""; // pictures: one gallery at the bottom, under more… (loaded only when it is opened)
         return `<li class="${i > (compact ? 0 : 1) ? "dp-x" : ""}${on ? " on" : ""}">${thumb}${linkify(s.definition)} <button type="button" class="dp-pin" data-do="pin" data-g="${gi}" data-i="${i}" title="${on ? "Unpin" : "Pin as my favourite definition"}" data-feature="dictionary.pin">${on ? "📌" : "📍"}</button><div class="dp-x">${ex}</div></li>`;
       }).join("");
       const ex = (g.examples || []).slice(0, 2).map((e, i) => `<div class="dp-ex${i || compact ? " dp-x" : ""}">“${linkify(e)}”</div>`).join("");
@@ -230,12 +226,9 @@
     const pinned = ps ? `<div class="dp-pinned" data-feature="dictionary.pinned">📌 <i>${esc(ps.pos)}</i> ${linkify(ps.definition)}</div>` : "";
     const hasSimple = !!(d.simple && d.simple.length), hasWn = groupsOf(d).length > 0;
     // pictures of the senses (captioned with the sense, so each picture says which meaning it shows)
-    let gallery = "";
-    // (WordNet first: each picture sits beside its own sense instead)
-    if (showPics() && d.pictures && d.pictures.length && cur && (simpleFirst() || !groupsOf(d).length)) {
-      const items = d.pictures.slice(0, 6).map((x) => { cur.pics.push(x); return picHtml(x, cur.pics.length - 1, "dp-gthumb"); }).filter(Boolean);
-      if (items.length) gallery = `<div class="dp-gal" data-feature="dictionary.pictures">${items.join("")}</div>`;
-    }
+    // At the bottom, under more…: nothing is downloaded until more… is opened (then once, from the picture cache).
+    const gallery = showPics() && d.pictures && d.pictures.length
+      ? `<div class="dp-sec dp-x dp-pics-sec"><span class="dp-k">Pictures</span></div><div class="dp-gal dp-x" data-feature="dictionary.pictures" data-lazy="1"></div>` : "";
     const sFirst = simpleFirst() || !hasWn;
     const simple = hasSimple ? simpleHtml(d, !sFirst) : "";
     const wnet = hasWn ? wordnetHtml(d, hasSimple && sFirst) : "";
@@ -246,11 +239,21 @@
       const second = (label) => `<div class="dp-sec"><span class="dp-k">${label}</span></div>`;
       main = sFirst ? simple + second("More detail · WordNet") + wnet : wnet + second("Simple definitions") + simple;
     } else main = simple + wnet;
-    b.innerHTML = head(d.word || word, d.ipa, base + lvl) + fa + pinned + gallery + main
-      + `<div class="dp-foot"><button type="button" data-do="save" title="Save to My words" data-feature="dictionary.save"${d.saved ? " disabled" : ""}>${d.saved ? "★ Saved" : "★ Save"}</button>`
+    b.innerHTML = head(d.word || word, d.ipa, base + lvl) + fa + pinned + main + gallery
+      + `<div class="dp-foot"><button type="button" data-do="save" class="${d.saved ? "on" : ""}" aria-pressed="${d.saved ? "true" : "false"}" title="${d.saved ? "Saved — tap to remove it from My words" : "Save to My words"}" data-feature="dictionary.save">${d.saved ? "★ Saved" : "☆ Save"}</button>`
       + `<button type="button" class="dp-more" data-do="more">${p.classList.contains("more") ? "less" : "more…"}</button></div>`
       + `<div class="dp-src dp-x">${esc((d.sources || []).filter((x) => showFa() || !/Persian|Argos|koreader/.test(x)).join(" · "))}</div>`;
     fixImages(b);
+    if (p.classList.contains("more")) loadPictures();
+  }
+  function loadPictures() { // fill the bottom gallery the first time more… shows it
+    const g = pop && pop.querySelector(".dp-gal[data-lazy]"), d = cur && cur.data;
+    if (!g || !d || !cur) return;
+    g.removeAttribute("data-lazy");
+    cur.pics = [];
+    const items = (d.pictures || []).slice(0, 6).map((x) => { cur.pics.push(x); return picHtml(x, cur.pics.length - 1, "dp-gthumb"); }).filter(Boolean);
+    if (!items.length) { g.hidden = true; const s = pop.querySelector(".dp-pics-sec"); if (s) s.hidden = true; return; }
+    g.innerHTML = items.join(""); fixImages(g);
   }
   // background setup finished an item: forget "not installed" answers; an open "Installing…" popup refreshes itself
   if (window.addEventListener) window.addEventListener("khordegir:setup-ready", (ev) => {
@@ -341,6 +344,19 @@
     try { window.dispatchEvent(new CustomEvent("khordegir:dict-speak", { detail: { text } })); } catch (_) {} // tests / other panels can listen
     if (ttsOk === null) ttsOk = fetch("/live/tts/status", { cache: "no-store" }).then((r) => r.json()).then((s) => !!(s && s.engine && (s.engine !== "piper" || s.model_ready))).catch(() => false);
     const rate = Math.max(0.5, Math.min(1.3, +prefs().readRate || 0.9));
+    // a single English word: a real speaker's recording (Wiktionary / Commons), downloaded once and then cached —
+    // more accurate than any synthetic voice; words without one (and phrases) use the voices below
+    if (/^[A-Za-z][A-Za-z'\-]*$/.test(text) && prefs().dictHumanVoice !== false) {
+      try {
+        const r = await fetch(`/live/dict/say?word=${encodeURIComponent(text)}`);
+        if (r.ok) {
+          const url = URL.createObjectURL(await r.blob());
+          if (audio) { try { audio.pause(); } catch (_) {} }
+          audio = new Audio(url); audio.onended = () => URL.revokeObjectURL(url);
+          await audio.play(); return;
+        }
+      } catch (_) { /* offline / no recording: the voices below */ }
+    }
     if (await ttsOk) {
       try {
         const r = await fetch(`/live/tts?rate=${rate.toFixed(2)}&text=${encodeURIComponent(text)}`);
@@ -366,12 +382,24 @@
   async function save(btn) {
     const c = cur; if (!c || c.kind !== "word") return;
     const d = c.data || {};
+    if (d.saved) { // ★ Saved again: unsave (remove from My words)
+      const w = d.word || c.word;
+      try {
+        btn.disabled = true;
+        const r = await (await fetch("/live/words/remove", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ word: w }) })).json();
+        if (r.ok === false) throw new Error(r.error);
+        d.saved = false; btn.textContent = "☆ Save"; btn.classList.remove("on"); btn.setAttribute("aria-pressed", "false"); btn.title = "Save to My words";
+        status(`“${w}” removed from My words (${(r.words || []).length})`);
+      } catch (e) { status("Could not remove the word: " + e.message, true); }
+      btn.disabled = false;
+      return;
+    }
     const body = { word: d.word || c.word, lemma: d.lemma || "", fa: showFa() ? (d.fa || []).map((x) => x.text).join(" | ").slice(0, 400) : "",
       definition: (d.pinned && d.pinned.definition) || firstDefinition(d), context: c.context || "" };
     try {
       const r = await (await fetch("/live/words", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })).json();
       if (r.ok === false) throw new Error(r.error);
-      btn.textContent = "★ Saved"; btn.disabled = true; d.saved = true;
+      btn.textContent = "★ Saved"; btn.classList.add("on"); btn.setAttribute("aria-pressed", "true"); btn.title = "Saved — tap to remove it from My words"; d.saved = true;
       status(`★ “${body.word}” saved — View → My words… (${r.words.length})`);
     } catch (e) { status("Could not save the word: " + e.message, true); }
   }

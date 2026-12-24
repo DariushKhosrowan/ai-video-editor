@@ -2970,6 +2970,12 @@ class LiveApp:
                         return self._json({"ok": True, "q": q.get("q", ""), "words": dic.suggest(q.get("q", ""), lim)})
                     except Exception as e:  # never break typing: an empty list
                         return self._json({"ok": False, "words": [], "error": str(e)})
+                if p == "/live/dict/say":  # a human recording of a word (Wiktionary / Commons), cached on disk
+                    from . import dictionary as dic
+                    got = dic.pronunciation((parse_qs(url.query).get("word") or [""])[0])
+                    if got is None:
+                        return self._json({"ok": False, "error": "no recording (or offline)"}, 404)
+                    return self._send(200, got[0], got[1], {"Cache-Control": "max-age=2592000", "X-Khordegir-Cache": got[2]})
                 if p == "/live/dict/img":  # a dictionary / Word Play picture: downloaded once, then from the disk cache
                     from . import dictionary as dic
                     u = (parse_qs(url.query).get("u") or [""])[0]

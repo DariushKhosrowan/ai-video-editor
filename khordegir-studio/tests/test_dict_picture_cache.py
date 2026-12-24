@@ -59,3 +59,32 @@ def test_downloaded_once_then_from_disk_and_pruned(tmp_path, monkeypatch):
     dic.cached_image(URL.replace("Apple", "B"))
     dic.cached_image(URL.replace("Apple", "C"))
     assert not old.exists() and dic.img_cache_stats()["files"] == 2
+
+
+def test_pronunciation_finds_the_us_recording_caches_it_and_remembers_none(tmp_path, monkeypatch):
+    import json as _json
+    monkeypatch.setenv("KHORDEGIR_DICT_DIR", str(tmp_path))
+    OGG = b"OggS" + b"\0" * 500
+    calls = []
+
+    def fake_open(req, timeout=0):
+        u = req.full_url; calls.append(u)
+        if u.startswith(dic.WIKT_API):
+            imgs = [{"title": "File:En-uk-thorough.ogg"}, {"title": "File:En-us-thorough.ogg"}, {"title": "File:Map.png"}] if "thorough" in u else []
+            return _Resp(_json.dumps({"query": {"pages": [{"title": "x", "images": imgs}]}}).encode(), u)
+        if u.startswith(dic.COMMONS_API):
+            return _Resp(_json.dumps({"query": {"pages": [
+                {"title": "File:En-us-thorough.ogg", "imageinfo": [{"url": "https://upload.wikimedia.org/wikipedia/commons/b/b0/En-us-thorough.ogg?utm=x"}]},
+                {"title": "File:En-uk-thorough.ogg", "imageinfo": [{"url": "https://upload.wikimedia.org/x/En-uk-thorough.ogg"}]}]}}).encode(), u)
+        return _Resp(OGG, u)
+
+    monkeypatch.setattr(dic.urllib.request, "urlopen", fake_open)
+    data, ct, how = dic.pronunciation("thorough")
+    assert (data, ct, how) == (OGG, "audio/ogg", "miss")
+    assert calls[-1] == "https://upload.wikimedia.org/wikipedia/commons/b/b0/En-us-thorough.ogg"  # en-us first
+    n = len(calls)
+    assert dic.pronunciation("thorough")[2] == "hit" and len(calls) == n  # cached: nothing downloaded
+    assert dic.pronunciation("zzqxw") is None
+    n = len(calls)
+    assert dic.pronunciation("zzqxw") is None and len(calls) == n  # "no recording" remembered
+    assert dic.pronunciation("two words") is None

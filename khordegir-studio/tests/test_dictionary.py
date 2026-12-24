@@ -326,7 +326,12 @@ def test_popup_in_browser(server, monkeypatch):
         assert pg.query_selector("#dictPop .dp-fa") is None and "قابل" not in txt  # English only by default
         assert pg.evaluate("document.activeElement === document.body")
         pg.click("#dictPop [data-do=save]")
-        pg.wait_for_function("document.querySelector('#dictPop [data-do=save]').disabled", timeout=5000)
+        pg.wait_for_function("document.querySelector('#dictPop [data-do=save]').getAttribute('aria-pressed') === 'true'", timeout=5000)
+        # ★ Saved again unsaves, and once more saves it back
+        pg.click("#dictPop [data-do=save]")
+        pg.wait_for_function("document.querySelector('#dictPop [data-do=save]').getAttribute('aria-pressed') === 'false'", timeout=5000)
+        pg.click("#dictPop [data-do=save]")
+        pg.wait_for_function("document.querySelector('#dictPop [data-do=save]').getAttribute('aria-pressed') === 'true'", timeout=5000)
         # 📌 pin the 2nd definition: shown on top, kept with My words
         pg.click("#dictPop li:nth-child(2) [data-do=pin]")
         pg.wait_for_selector("#dictPop .dp-pinned", timeout=5000)
@@ -341,7 +346,7 @@ def test_popup_in_browser(server, monkeypatch):
         pg.wait_for_function("document.querySelector('#dictPop').hidden", timeout=5000)  # new beat: popup closed
         pg.keyboard.press("ArrowLeft"); pg.wait_for_function(f"studio.beat === {beat0}", timeout=10000)
         pg.mouse.click(box["x"], box["y"]); pg.wait_for_selector("#dictPop .dp-grp", timeout=10000)
-        assert pg.evaluate("document.querySelector('#dictPop [data-do=save]').disabled")  # saved (★ and 📌) above: the server says so
+        assert pg.evaluate("document.querySelector('#dictPop [data-do=save]').getAttribute('aria-pressed') === 'true'")  # saved (★ and 📌) above: the server says so
         pg.keyboard.press("Escape")
         assert pg.evaluate("document.querySelector('#dictPop').hidden")
         # English only: selecting a sentence opens nothing
