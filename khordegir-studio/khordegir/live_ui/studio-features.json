@@ -552,6 +552,18 @@
    "before": "(new)",
    "after": "⚙ beside 🔊 Read: a small panel for the reader's Speed, Tone (pitch) and Pause between slides — applies live, saved at once; while Read is on, tapping a word reads again from that word and goes on with the rest; [pause 1s] and other bracketed cues are never read (a pause waits its length)",
    "selector": "#bReadTune,#readTune,#rtRate,#rtPitch,#rtGap"
+  },
+  {
+   "id": "prefs.theme",
+   "before": "dark only",
+   "after": "File → Preferences → Appearance → Theme: System (default, follows the computer's light / dark setting live) · Light · Dark — every menu, dialog, panel, the prompter page, the Exports & Uploads window and the desktop app's windows; applied before the first paint, saved with the preferences; never the video (stage, slides, exported frames identical)",
+   "selector": "[data-feature='prefs.theme'],#pTheme"
+  },
+  {
+   "id": "prefs.prompter_dark",
+   "before": "(new)",
+   "after": "Preferences → Appearance → Prompter always dark (default off): the prompter follows the theme; on: the prompter text stays light-on-dark in the light theme too — readable on camera and through teleprompter glass unless you picked your own colours",
+   "selector": "[data-feature='prefs.prompter_dark'],#pPrompterDark"
   }
  ]
 }

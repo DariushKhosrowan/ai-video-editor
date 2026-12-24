@@ -17,6 +17,7 @@ const { PowerMode } = require("./lib/powermode");
 const themeLib = require("./lib/theme");
 const { Inhibitor, windowsShutdownBlock } = require("./lib/inhibit");
 const { JobsWatch, askClose, stopAll, pauseAll, resumeAll, keepAlive, active: activeJobs, paused: pausedJobs } = require("./lib/jobswindow");
+const themeLib = require("./lib/theme");
 
 gpu.applyChromiumSwitches(app);
 app.setName("Khordegir Studio");
@@ -220,7 +221,7 @@ function openJobsWindow(opts) {
   }
   const b = config.jobsBounds && config.jobsBounds.width > 300 ? config.jobsBounds : { width: 880, height: 640 };
   jobsWin = new BrowserWindow({
-    ...b, minWidth: 360, minHeight: 300, show: false, title: "Exports & Uploads — Khordegir Studio", icon: windowIcon(), backgroundColor: "#0b0b0d",
+    ...b, minWidth: 360, minHeight: 300, show: false, title: "Exports & Uploads — Khordegir Studio", icon: windowIcon(), backgroundColor: winBg() /* the Studio theme (lib/theme.js) */,
     autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, "preload-jobs.js"), contextIsolation: true, sandbox: true, backgroundThrottling: true, spellcheck: false },
   });

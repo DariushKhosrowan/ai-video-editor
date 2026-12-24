@@ -236,7 +236,7 @@ def test_studio_light_and_dark_in_browser(server, monkeypatch, tmp_path):
         assert pg.evaluate("document.documentElement.dataset.colorScheme") == "light"
         pg.emulate_media(color_scheme="dark")           # an explicit Light ignores the OS
         assert pg.evaluate("document.documentElement.dataset.colorScheme") == "light"
-        # by default the prompter follows the light theme; "Prompter always dark" on keeps it dark
+        # Prompter always dark off → the prompter text area follows the light theme
         assert lum(_bg(pg, "#prompterArea")) > 700 and pg.evaluate("document.documentElement.dataset.prompter") == "theme"
         with pg.expect_request(lambda r: r.method == "POST" and r.url.endswith("/live/prefs"), timeout=5000):
             pg.check("#pPrompterDark")
@@ -297,3 +297,55 @@ def test_stage_render_is_byte_identical_in_every_theme(server):
     assert len(first) > 10000
     for k, v in shots.items():
         assert v == first, k
+
+
+def test_jobs_window_uses_the_theme_tokens():
+    """The Exports & Uploads window (jobs.html / jobs.css) loads theme.js + theme.css first and reads every colour from
+    the --k-* tokens (its own --jw-* names only alias them; the literals left are fallbacks for an old Studio)."""
+    html = (LIVE_UI / "jobs.html").read_text(encoding="utf-8")
+    i_js, i_css, i_jobs = html.index("/live_ui/theme.js"), html.index("/live_ui/theme.css"), html.index("/live_ui/jobs.css")
+    assert i_js < i_css < i_jobs
+    css = (LIVE_UI / "jobs.css").read_text(encoding="utf-8")
+    tokens = (LIVE_UI / "theme.css").read_text(encoding="utf-8")
+    for line in css.splitlines():
+        m = re.match(r"\s*(--jw-[a-z-]+):\s*(.+);", line)
+        if m and re.search(r"#[0-9a-fA-F]{3,8}\b|rgba?\(", m.group(2)):
+            assert m.group(2).startswith("var(--k-"), line  # a literal only as the token's fallback
+    for t in sorted(set(re.findall(r"var\((--k-[a-z0-9-]+)", css))):
+        assert tokens.count(f"  {t}:") >= 2 or t in ("--k-shadow",), t  # a dark AND a light value
+    # outside the custom-property blocks: no literal colours at all
+    body = css[css.index("@media (prefers-color-scheme: light)"):]
+    body = body[body.index("}\n}") + 3:]
+    assert not re.search(r"(?<![\w-])#[0-9a-fA-F]{3,8}\b|rgba?\(", body), re.findall(r".*(?:#[0-9a-fA-F]{3,8}\b|rgba?\().*", body)[:5]
+
+
+@pytest.mark.skipif(not _HAVE_PW or os.environ.get("KHORDEGIR_SKIP_BROWSER") == "1", reason="playwright not installed")
+def test_jobs_window_follows_the_studio_theme(server):
+    errs = []
+    with sync_playwright() as pw:
+        try:
+            pw.chromium.launch(args=["--no-proxy-server"]).close()
+        except Exception as e:  # noqa: BLE001
+            pytest.skip(f"chromium not available: {e}")
+        b = pw.chromium.launch(args=["--no-proxy-server"])
+        try:
+            got = {}
+            for os_scheme, choice in (("dark", "system"), ("light", "system"), ("dark", "light"), ("light", "dark")):
+                ctx = b.new_context(viewport={"width": 900, "height": 600}, color_scheme=os_scheme)
+                pg = ctx.new_page()
+                pg.on("pageerror", lambda e: errs.append(f"pageerror: {e}"))
+                pg.goto(server + "/jobs")
+                pg.evaluate("c => { localStorage.setItem('khordegir_studio_prefs', JSON.stringify({theme: c})); }", choice)
+                pg.reload()
+                pg.wait_for_selector("#summary")
+                eff = pg.evaluate("document.documentElement.dataset.colorScheme")
+                bg = pg.evaluate("getComputedStyle(document.body).backgroundColor")
+                tok = pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--k-bg').trim()")
+                got[(os_scheme, choice)] = (eff, bg, tok)
+                ctx.close()
+        finally:
+            b.close()
+    assert got[("dark", "system")][0] == "dark" and got[("light", "system")][0] == "light"
+    assert got[("dark", "light")][0] == "light" and got[("light", "dark")][0] == "dark"  # the Studio's choice wins over the OS
+    assert got[("dark", "light")][1] == got[("light", "system")][1] != got[("light", "dark")][1] == got[("dark", "system")][1]
+    assert not errs, errs
