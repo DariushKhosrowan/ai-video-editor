@@ -32,13 +32,15 @@
 
   /** One row of the Jobs & queue panel (from a /live/queue job). */
   function rowModel(b) {
-    const state = b.status === "running" ? (b.queued ? "queued" : "running") : b.status === "done" ? "done" : b.cancelled ? "cancelled" : b.stopped ? "paused" : "failed";
+    const state = b.status === "running" ? (b.queued ? "queued" : "running") : b.status === "done" ? "done" : b.status === "paused" ? "paused"
+      : b.cancelled ? "cancelled" : b.stopped ? "stopped" : "failed";
     const where = state === "queued" ? `#${b.position || "?"} ${LANE[b.lane] || b.lane}` : state === "running" ? (b.now ? "running (started now)" : "running")
-      : state === "paused" ? "paused" : state;
+      : state === "paused" ? "paused — Resume any time" : state === "stopped" ? "stopped" : state;
     const actions = [];
     if (state === "queued") actions.push("up", "down", "now", "cancel");
     if (state === "running") actions.push("pause", "cancel");
-    if (state === "failed" || state === "paused" || state === "cancelled") actions.push("resume", "dismiss");
+    if (state === "paused") actions.push("resume", "cancel", "dismiss");
+    if (state === "failed" || state === "stopped" || state === "cancelled") actions.push("resume", "dismiss");
     if (state === "done") actions.push("dismiss");
     actions.push("open");
     return { id: b.id, project: b.projectTitle || b.project || "", name: b.out || b.title || "Job", step: state === "queued" ? queueLine(b) : b.step || "",
@@ -96,7 +98,8 @@
     const qel = dlg.querySelector(".jw-queue"); qel.hidden = !ql; qel.textContent = ql;
     const acts = [];
     if (ql) acts.push('<button type="button" class="btn primary" data-a="now" title="Run it now, beside the jobs already running">Start now (run in parallel)</button>', '<button type="button" class="btn" data-a="up">Move up</button>');
-    if (job.status === "running") acts.push(`<button type="button" class="btn" data-a="pause" title="Stop it cleanly — Resume continues from this step">${ql ? "Pause" : "Pause (stop, resumable)"}</button>`,
+    if (job.status === "paused") acts.push('<button type="button" class="btn primary" data-a="resume" title="Continue from where it paused">Resume</button>');
+    if (job.status === "running") acts.push(`<button type="button" class="btn" data-a="pause" title="Stop at the next safe point (a finished beat or upload chunk) — Resume continues from there any time later, also after a restart">Pause</button>`,
       '<button type="button" class="btn" data-a="cancel" title="Stop it and leave it out of the queue">Cancel</button>');
     dlg.querySelector(".jw-acts").innerHTML = acts.join(" ");
     dlg.querySelectorAll(".jw-acts [data-a]").forEach((b) => {
@@ -174,7 +177,9 @@
         <button type="button" class="ex-x" id="qClose" title="Close — every job goes on" aria-label="Close">×</button></span></header>
       <div class="jw-body"><p class="ex-row q-switches">
         <label class="check" title="Off (recommended): one YouTube upload at a time, the next starts by itself — one channel, one quota"><input type="checkbox" id="qUpPar"> Upload simultaneously</label>
-        <label class="check" title="Off (recommended): one heavy export at a time, the next starts by itself — recording stays smooth"><input type="checkbox" id="qExPar"> Exports in parallel</label></p>
+        <label class="check" title="Off (recommended): one heavy export at a time, the next starts by itself — recording stays smooth"><input type="checkbox" id="qExPar"> Exports in parallel</label>
+        <button type="button" class="btn" id="qPauseAll" title="Pause every export and upload at its next safe point — Resume continues any time later">Pause all</button>
+        <button type="button" class="btn" id="qResumeAll" title="Resume every paused job">Resume all</button></p>
         <table class="q-table"><thead><tr><th>Project</th><th>Job</th><th>Step</th><th>%</th><th>ETA</th><th>Queue</th><th></th></tr></thead><tbody id="qBody"></tbody></table>
         <p class="hint" id="qEmpty">No exports or uploads yet.</p></div>`;
     document.body.appendChild(dlg);
@@ -186,6 +191,8 @@
     dlg.addEventListener("close", () => { clearTimeout(qtimer); });
     dlg.querySelector("#qUpPar").onchange = (ev) => setPar("upload", ev.target.checked);
     dlg.querySelector("#qExPar").onchange = (ev) => setPar("export", ev.target.checked);
+    dlg.querySelector("#qPauseAll").onclick = async () => { const r = await post({ action: "pause-all" }); if (r.ok) renderQueue(r); };
+    dlg.querySelector("#qResumeAll").onclick = async () => { const r = await post({ action: "resume-all" }); if (r.ok) renderQueue(r); };
     qwin = { dlg, panel };
     return qwin;
   }
@@ -199,8 +206,11 @@
     d.querySelector("#qUpPar").checked = !!(r.lanes && r.lanes.upload && r.lanes.upload.parallel);
     d.querySelector("#qExPar").checked = !!(r.lanes && r.lanes.export && r.lanes.export.parallel);
     const rows = (r.jobs || []).map(rowModel);
+    const pa = d.querySelector("#qPauseAll"), ra = d.querySelector("#qResumeAll");
+    if (pa) pa.hidden = !rows.some((x) => x.state === "running" || x.state === "queued");
+    if (ra) ra.hidden = !rows.some((x) => x.state === "paused");
     d.querySelector("#qEmpty").hidden = !!rows.length;
-    const B = { up: ["▲", "Move up in its queue"], down: ["▼", "Move down"], now: ["Start now", "Run it now, in parallel"], pause: ["Pause", "Stop cleanly — Resume continues"],
+    const B = { up: ["▲", "Move up in its queue"], down: ["▼", "Move down"], now: ["Start now", "Run it now, in parallel"], pause: ["Pause", "Stop at the next safe point — Resume continues from there, any time later"],
       cancel: ["Cancel", "Stop it and take it out of the queue"], resume: ["Resume", "Continue from where it stopped"], dismiss: ["✓ Clear", "Remove from this list"], open: ["Open", "Its own window"] };
     d.querySelector("#qBody").innerHTML = rows.map((x) => `<tr class="q-${esc(x.state)}" data-id="${esc(x.id)}"><td>${esc(x.project)}</td><td><b>${esc(x.name)}</b></td>
       <td class="q-step">${esc(x.step)}</td><td>${x.state === "queued" ? "" : x.pct + "%"}</td><td>${esc(x.eta)}</td><td>${esc(x.where)}</td>

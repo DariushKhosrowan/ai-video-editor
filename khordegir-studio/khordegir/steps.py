@@ -717,6 +717,15 @@ class Job:
                         t.unlink(missing_ok=True)
                     except OSError:
                         pass
+                from . import pausectl
+                if isinstance(e, pausectl.Paused) or (pausectl.requested() and not isinstance(e, (KeyboardInterrupt, SystemExit))):
+                    # paused by the user (at a safe point inside the step, or the step's tool stopped for it): the step
+                    # is redone on Resume from its own checkpoints; nothing finished is lost
+                    with self._mlock:
+                        rec.update(status="paused", error=None, hint="press Resume to continue", seconds=round(time.time() - rec["started"], 2))
+                        self.save()
+                    self._emit({"ev": "step", "step": step.name, "status": "paused", "label": step.label, "snapshot": self.snapshot()})
+                    raise e if isinstance(e, pausectl.Paused) else pausectl.Paused(step.label) from e
                 if isinstance(e, (KeyboardInterrupt, SystemExit)):
                     with self._mlock:
                         rec.update(status="failed", error="interrupted", hint="press Resume to continue", seconds=round(time.time() - rec["started"], 2))
@@ -793,7 +802,11 @@ class Job:
             with (ThreadPoolExecutor(max_workers=self.parallel) if self.parallel > 1 else _Inline()) as pool:
                 while pending or running:
                     moved = False
-                    for n in list(pending):
+                    hold = bool(pending) and _pause_requested()
+                    if hold and not running:
+                        from .pausectl import Paused
+                        raise Paused(f"before {self.steps[pending[0]].label}")
+                    for n in ([] if hold else list(pending)):
                         st = self.steps[n]
                         if any(d in blocked for d in st.deps):
                             pending.remove(n)
@@ -844,9 +857,10 @@ class Job:
                 if any(self.steps[f.step].required for f in failed):
                     raise first
             return {n: (self.manifest["steps"].get(n) or {}).get("result") for n in self.steps}
-        except BaseException:
+        except BaseException as e:
             if self.manifest.get("status") == "running":
-                self.manifest["status"] = "failed"
+                from .pausectl import Paused
+                self.manifest["status"] = "paused" if isinstance(e, Paused) else "failed"
                 try:
                     self.save()
                 except OSError:
@@ -899,6 +913,11 @@ class Job:
                     except OSError:
                         pass
         return n
+
+
+def _pause_requested() -> bool:
+    from .pausectl import requested
+    return requested()
 
 
 class _Done:

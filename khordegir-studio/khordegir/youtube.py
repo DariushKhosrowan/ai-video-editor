@@ -41,8 +41,11 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 from . import channel as chn
 from . import playlists as pls
 
-API = "https://www.googleapis.com/youtube/v3"
-UPLOAD = "https://www.googleapis.com/upload/youtube/v3"
+# KHORDEGIR_GOOGLEAPIS_BASE: a stand-in for https://www.googleapis.com (the background uploader's integration test runs
+# a real `khordegir publish` in other processes against a local fake resumable-upload server)
+_GAPI = (os.environ.get("KHORDEGIR_GOOGLEAPIS_BASE") or "https://www.googleapis.com").rstrip("/")
+API = f"{_GAPI}/youtube/v3"
+UPLOAD = f"{_GAPI}/upload/youtube/v3"
 AUTH_URI = "https://accounts.google.com/o/oauth2/v2/auth"
 TOKEN_URI = "https://oauth2.googleapis.com/token"
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload", "https://www.googleapis.com/auth/youtube",
@@ -1386,6 +1389,7 @@ class _Meter:
         self.state, self.note, self.attempt, self.resumed_at = "uploading", "", 0, start
         self._last = 0.0
         self.pos = start
+        self.session = ""
 
     def at(self, pos: int, force: bool = False) -> None:
         now = time.time()
@@ -1402,9 +1406,14 @@ class _Meter:
         if self.progress:
             self.progress(self.pos / self.size)
         if self.detail:
-            self.detail({"sent": self.pos, "size": self.size, "pct": round(100.0 * self.pos / self.size, 2),
-                         "rate": rate, "eta": None if eta is None else round(eta), "state": self.state, "note": self.note,
-                         "attempt": self.attempt, "resumed_at": self.resumed_at})
+            d = {"sent": self.pos, "size": self.size, "pct": round(100.0 * self.pos / self.size, 2),
+                 "rate": rate, "eta": None if eta is None else round(eta), "state": self.state, "note": self.note,
+                 "attempt": self.attempt, "resumed_at": self.resumed_at}
+            if self.session and os.environ.get("KHORDEGIR_UPLOAD_JOB"):
+                # the background uploader (upload_worker.py) keeps the resumable session + byte offset in its job file;
+                # never sent to a page (the URI lets its holder upload to that video)
+                d["session"] = {"uri": self.session, "offset": self.pos, "size": self.size}
+            self.detail(d)
 
     def set(self, state: str, note: str = "") -> None:
         self.state, self.note = state, note
@@ -1434,6 +1443,9 @@ def upload_video(meta: Dict[str, Any], token: Optional[str] = None, progress: Op
     if sf.is_file():
         try:
             s = json.loads(sf.read_text(encoding="utf-8"))
+            if s.get("size") == size and time.time() - float(s.get("created", 0)) >= SESSION_MAX_AGE:
+                log("the earlier upload session is older than YouTube keeps one (about a week) — starting this upload "
+                    "again from the first byte")
             if s.get("size") == size and time.time() - float(s.get("created", 0)) < SESSION_MAX_AGE:
                 st, hd, b = _put(s["location"], {"Content-Range": f"bytes */{size}", "Content-Length": "0"}, b"")
                 if st in (200, 201):
@@ -1442,6 +1454,8 @@ def upload_video(meta: Dict[str, Any], token: Optional[str] = None, progress: Op
                     if progress:
                         progress(1.0)
                     return json.loads(b)
+                if st in (404, 410):
+                    log("the earlier upload session is gone on YouTube's side — starting this upload again from the first byte")
                 if st == 308:
                     loc, sent = s["location"], _range_end(hd)
                     log(f"resuming the interrupted upload at {sent / 1048576:.1f} of {size / 1048576:.1f} MB "
@@ -1462,12 +1476,22 @@ def upload_video(meta: Dict[str, Any], token: Optional[str] = None, progress: Op
         loc = hd["location"]
         _write_private(sf, {"location": loc, "video": str(path), "size": size, "created": time.time(), "title": meta.get("title", "")})
     m = _Meter(size, sent, progress, detail)
+    m.session = loc
     if sent:
         m.set("uploading", f"resumed at {sent / 1048576:.1f} MB")
     m.at(sent, force=True)
     tries, stalled_since = 0, None
+    from . import pausectl
     with path.open("rb") as fh:
         while True:
+            if pausectl.requested():
+                # Pause: stop between two chunks. The session file (URI) stays, YouTube keeps the bytes it confirmed;
+                # the next run asks it for the offset and continues with the next byte (a session older than
+                # SESSION_MAX_AGE, or one YouTube forgot, is started again cleanly from the first byte)
+                m.set("paused", f"paused at {sent / 1048576:.1f} of {size / 1048576:.1f} MB")
+                log(f"⏸ upload paused at {sent / 1048576:.1f} of {size / 1048576:.1f} MB ({100.0 * sent / max(1, size):.2f}%) — "
+                    "Resume continues from this byte")
+                raise pausectl.Paused(f"upload at {100.0 * sent / max(1, size):.1f}%")
             fh.seek(sent)
             chunk = fh.read(CHUNK)
             end = sent + len(chunk) - 1
@@ -1507,7 +1531,11 @@ def upload_video(meta: Dict[str, Any], token: Optional[str] = None, progress: Op
                 m.pos = sent          # only what YouTube confirmed counts while we wait
                 m.set("retrying", f"{why} — retry {tries} in {wait} s, kept {sent / 1048576:.1f} MB")
                 log(f"⚠ {why} at {100.0 * sent / size:.2f}% — waiting {wait} s, then resuming (attempt {tries})")
-                time.sleep(wait)
+                end_wait = time.time() + wait
+                while time.time() < end_wait and not pausectl.requested():
+                    time.sleep(min(0.5, max(0.0, end_wait - time.time())))
+                if pausectl.requested():
+                    continue  # the top of the loop pauses
                 try:
                     st2, hd2, _ = _put(loc, {"Content-Range": f"bytes */{size}", "Content-Length": "0"}, b"")
                 except OSError:
