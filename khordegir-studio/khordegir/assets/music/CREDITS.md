@@ -69,3 +69,16 @@ lines and Content ID notes are in `MUSIC-LICENSES.md`.
 | sleep-piano-adagio | Pathétique Sonata – II. Adagio cantabile, Beethoven (perf. Daniel Veesey) | Public domain | https://freemusicarchive.org/music/Daniel_Veesey/Beethovens_Sonata_No_in_C_Minor_Pathetique/Sonata_8_Pathetique_-_II_Adagio_cantabile/ |
 | sleep-eastern-temple-cc0 | Egyptian meditation music (HaelDB) | CC0 1.0 | https://opengameart.org/content/egyptian-meditation-music |
 | sleep-eastern-ney-cc0 | Ney over drone: ney-1.wav (avnonsen) over 20 Minute Meditation 1 (HoliznaCC0), arranged | CC0 1.0 | https://freesound.org/people/avnonsen/sounds/440815/ · https://freemusicarchive.org/music/holiznacc0/space-sleep-meditation/20-minute-meditation-1/ |
+
+### Mikael Hellman sleep beds (added 2026-12-24)
+
+Calm tracks from the composer's "Calm" and "Dreamy" moods, CC BY 4.0, checked against YouTube Content ID by the
+composer (https://mikaelhellman.com/content-id/). Credit in the description; re-encoded to 160 kbps, otherwise unchanged.
+They are short (2–4 min), so the mixer loops them with its crossfade.
+
+| id | Title | Licence | Source |
+|---|---|---|---|
+| sleep-mh-free-skies | Free Skies (Mikael Hellman) | CC BY 4.0 | https://mikaelhellman.com/tracks/free-skies/ |
+| sleep-mh-evas-theme-piano | Eva's Theme, Intimate Classical Piano (Mikael Hellman & Lennart 3000) | CC BY 4.0 | https://mikaelhellman.com/tracks/evas-theme-piano/ |
+| sleep-mh-angelic | Angelic (Mikael Hellman) | CC BY 4.0 | https://mikaelhellman.com/tracks/angelic/ |
+| sleep-mh-frozen-space | Frozen Space (Mikael Hellman) | CC BY 4.0 | https://mikaelhellman.com/tracks/frozen-space/ |

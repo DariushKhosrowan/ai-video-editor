@@ -515,6 +515,62 @@
    "license": "CC0 1.0",
    "sleep": true,
    "changes": "new 10:00 mix: 'ney-1.wav' (avnonsen, Freesound, CC0) placed twice with light echo over '20 Minute Meditation 1' (HoliznaCC0, FMA, CC0, 1:00-11:00, low-passed)"
+  },
+  {
+   "id": "sleep-mh-free-skies",
+   "title": "Free Skies",
+   "artist": "Mikael Hellman",
+   "file": "sleep-mh-free-skies.mp3",
+   "duration": 154.0,
+   "mood": "Soft, warm solo piano, slow and quiet (the quietest of the sleep beds)",
+   "use": "Sleep-story bed: gentle piano for calm chapters",
+   "page": "https://mikaelhellman.com/tracks/free-skies/",
+   "license": "CC BY 4.0",
+   "sleep": true,
+   "tag": "piano",
+   "changes": "re-encoded to 160 kbps MP3, otherwise unchanged"
+  },
+  {
+   "id": "sleep-mh-evas-theme-piano",
+   "title": "Eva's Theme (Intimate Classical Piano)",
+   "artist": "Mikael Hellman & Lennart 3000",
+   "file": "sleep-mh-evas-theme-piano.mp3",
+   "duration": 129.6,
+   "mood": "Intimate, tender classical piano, warm low register",
+   "use": "Sleep-story bed: lullaby-like piano for openings and endings",
+   "page": "https://mikaelhellman.com/tracks/evas-theme-piano/",
+   "license": "CC BY 4.0",
+   "sleep": true,
+   "tag": "piano",
+   "changes": "re-encoded to 160 kbps MP3, otherwise unchanged"
+  },
+  {
+   "id": "sleep-mh-angelic",
+   "title": "Angelic",
+   "artist": "Mikael Hellman",
+   "file": "sleep-mh-angelic.mp3",
+   "duration": 236.0,
+   "mood": "Peaceful floating pads, very steady loudness, no drums",
+   "use": "Sleep-story bed: soft ambient wash under long narration",
+   "page": "https://mikaelhellman.com/tracks/angelic/",
+   "license": "CC BY 4.0",
+   "sleep": true,
+   "tag": "ambient",
+   "changes": "re-encoded to 160 kbps MP3, otherwise unchanged"
+  },
+  {
+   "id": "sleep-mh-frozen-space",
+   "title": "Frozen Space",
+   "artist": "Mikael Hellman",
+   "file": "sleep-mh-frozen-space.mp3",
+   "duration": 204.0,
+   "mood": "Slow electronic meditation pads, calm and spacious",
+   "use": "Sleep-story bed: night-sky / cosmic chapters",
+   "page": "https://mikaelhellman.com/tracks/frozen-space/",
+   "license": "CC BY 4.0",
+   "sleep": true,
+   "tag": "ambient",
+   "changes": "re-encoded to 160 kbps MP3, otherwise unchanged"
   }
  ]
 }
