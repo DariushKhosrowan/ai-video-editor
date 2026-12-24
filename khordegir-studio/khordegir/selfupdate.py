@@ -5,8 +5,10 @@
     python3 -m khordegir update --rollback  # back to the commit before the last update
 
 The run is split into five phases the dialog shows as a step list (each with its time):
-**Checking GitHub** (``git ls-remote``, 20 s — tiny, never downloads) → **Downloading** (``git fetch --progress``,
-parsed live: MB received, %, speed, ETA; stopped with a plain error when no data arrives for 30 s) → **Verifying**
+**Checking GitHub** (``git ls-remote``, tiny, never downloads; retried) → **Downloading** (update_fetch.py: only the
+announced commit, never other branches; layered strategies git-pack → small steps → file-by-file → archive, each
+retried with backoff + jitter; a slow line is never cut off, only real silence counts as a stall — net.py and
+docs/weak-internet.md) → **Verifying**
 (the downloaded commit is the one GitHub announced and moves forward cleanly; your changes put aside) →
 **Installing** (fast-forward, reinstall what changed, your changes back) → **Restart** (done by the app/page).
 Progress is a list of events (``progress(since=seq)``, streamed by ``/live/update/stream``); only one run at a time.
@@ -15,8 +17,11 @@ What it does, in order, and how each failure is handled (never loses work):
 
 1. **Your own changes** (at Verifying, after the download): ``git status``: uncommitted changes are stashed (``git stash push -u``, message
    ``khordegir-update …``) and put back after the update. With ``stash=False`` the update stops and lists the files.
-2. **Fetch.** ``git fetch --progress origin``, no overall limit but stopped after 30 s without any data (a stalled
-   network) → "the download stalled", nothing changed; Retry runs again (a completed download is not repeated).
+2. **Download.** When the announced commit is already here nothing is downloaded (the remote-tracking ref is moved
+   locally). Otherwise ``update_fetch.obtain``: git fetch of that one branch/commit, then small steps, then
+   file-by-file over HTTPS (each file verified by its git blob id, the whole tree by its tree id). Stalls and drops are
+   retried automatically; the error appears only after every strategy failed. What arrived is kept for Retry.
+   ``download_only`` (the "Download in background" button) stops here: gentle, pausable, installs later.
 3. **Fast-forward only.** The current branch moves to its upstream (``origin/<branch>``, else ``origin/master``) with
    ``git merge --ff-only``. A branch with its own commits that are not on GitHub cannot be fast-forwarded → a plain
    message; nothing changed. A detached checkout is refused.
@@ -47,14 +52,17 @@ import time
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
+from . import net
+from . import update_fetch as uf
+
 PKG_DIR = Path(__file__).resolve().parent
 NPM_ROOT_FILES = ("package.json", "package-lock.json")
 NPM_DESKTOP_FILES = ("desktop/package.json", "desktop/package-lock.json")
 PY_FILES = ("khordegir-studio/requirements.txt", "khordegir-studio/requirements-voice.txt", "khordegir-studio/pyproject.toml")
 APP_CODE = ("desktop/main.js", "desktop/preload.js", "desktop/lib/")
 CHECK_EVERY = 30 * 60
-STALL_SECS = 30            # no byte / progress line from git for this long → the network stalled
-CHECK_TIMEOUT = 20         # git ls-remote (asks GitHub for the newest commit id: a few hundred bytes)
+STALL_SECS = 120           # default stall limit (no byte at all); net.StallClock makes it adaptive, settings override
+CHECK_TIMEOUT = 60         # git ls-remote (asks GitHub for the newest commit id: a few hundred bytes)
 PHASES = ("check", "download", "verify", "install", "restart")
 PHASE_NAMES = {"check": "Checking GitHub", "download": "Downloading", "verify": "Verifying", "install": "Installing",
                "restart": "Restart"}
@@ -62,8 +70,11 @@ PHASE_OF = {"changes": "verify", "fetch": "download", "pull": "install", "deps":
             "rollback": "install"}   # the older fine-grained step names → the five phases
 PLAIN_HINT = {
     "offline": "GitHub could not be reached. Check the internet connection (or VPN), then Retry.",
-    "stalled": "The download stopped: no data arrived from GitHub for 30 seconds. Check the connection (or VPN), then "
-               "Retry — the download starts again.",
+    "stalled": "The download stopped: no data arrived from GitHub for a long time, even after several automatic "
+               "retries. Check the connection (or VPN), then Retry — what already arrived is kept.",
+    "network": "The connection is too unstable right now: every download method (git, small steps, file by file) was "
+               "tried several times. What already arrived is kept — Retry continues from there.",
+    "cancelled": "The download was cancelled. What already arrived is kept — Update continues from there.",
     "timeout": "GitHub did not answer in time. Check the connection, then Retry.",
     "no_ff": "This copy has commits of its own, so it cannot simply move forward. Nothing was changed.",
     "rolled_back": "Installing what the new version needs failed, so the update was undone. Your copy works as before.",
@@ -204,18 +215,26 @@ def has_commit(root: Path, sha: str) -> bool:
 # ------------------------------------------------------------------ GitHub (the newest commit + what changed, without downloading)
 def github_repo(root: Path) -> str:
     """"owner/name" when origin is GitHub, else ""."""
+    if os.environ.get("KHORDEGIR_GITHUB_REPO"):         # a GitHub mirror / the test suite's fake GitHub
+        return os.environ["KHORDEGIR_GITHUB_REPO"]
     url = git(root, "remote", "get-url", "origin", check=False).stdout.strip()
     m = re.search(r"github\.com[:/]([^/]+)/([^/]+?)(?:\.git)?/?$", url)
     return f"{m.group(1)}/{m.group(2)}" if m else ""
 
 
 def _gh_json(path: str, timeout: float = 10) -> Any:
-    """GET api.github.com/<path> (anonymous). Raises OSError/ValueError on any failure."""
-    import urllib.request
-    req = urllib.request.Request("https://api.github.com/" + path.lstrip("/"),
-                                 headers={"Accept": "application/vnd.github+json", "User-Agent": "khordegir-studio-update"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.loads(r.read().decode("utf-8"))
+    """GET <api_base>/<path> (anonymous; api.github.com unless a mirror API is set) through net.request: idempotent,
+    retried a few times on a weak line. Raises OSError/ValueError on any failure."""
+    s = net.settings()
+    try:
+        r = net.request("GET", s["api_base"].rstrip("/") + "/" + path.lstrip("/"),
+                        {"Accept": "application/vnd.github+json", "User-Agent": "khordegir-studio-update"},
+                        attempts=3, what="GitHub API")
+    except net.NetError as e:
+        raise OSError(str(e)) from e
+    if r.status >= 400:
+        raise OSError(f"GitHub API: HTTP {r.status}")
+    return json.loads(r.body.decode("utf-8"))
 
 
 def github_compare(repo: str, base: str, head: str) -> Dict[str, Any]:
@@ -287,12 +306,13 @@ def parse_git_progress(line: str, cur: Optional[Dict[str, Any]] = None) -> Optio
 
 
 def fetch_progress(root: Path, on_progress: Callable[[Dict[str, Any]], None] = lambda d: None,
-                   log: Callable[[str], None] = lambda m: None, stall: float = STALL_SECS, timeout: float = 3 * 3600,
+                   log: Callable[[str], None] = lambda m: None, stall: float = 0, timeout: float = 6 * 3600,
                    cmd: Optional[List[str]] = None) -> Dict[str, Any]:
     """``git fetch --progress origin`` with live progress (parsed from git's own \\r-updated lines) and a watchdog:
     nothing from git for ``stall`` seconds → killed, UpdateError("stalled"). Returns the last progress dict."""
     env = dict(os.environ, GIT_TERMINAL_PROMPT="0", LC_ALL="C")
-    cmd = cmd or ["git", "fetch", "--progress", "origin"]
+    stall = stall or float(net.settings()["stall_secs"])
+    cmd = cmd or ["git", "fetch", "--no-tags", "--progress", "origin"]
     try:
         proc = subprocess.Popen(cmd, cwd=str(root), stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
     except OSError as e:
@@ -397,26 +417,47 @@ def transfer_line(d: Dict[str, Any]) -> str:
 
 
 def _fetch(root: Path, on_progress: Callable[[Dict[str, Any]], None] = lambda d: None,
-           log: Callable[[str], None] = lambda m: None) -> Dict[str, Any]:
-    return fetch_progress(root, on_progress, log)
+           log: Callable[[str], None] = lambda m: None, branch: str = "") -> Dict[str, Any]:
+    """Fetch only ``branch`` (default: all of origin's heads would be far too much on a weak line)."""
+    refspec = [f"+refs/heads/{branch}:refs/remotes/origin/{branch}"] if branch else []
+    return fetch_progress(root, on_progress, log, cmd=["git", "fetch", "--no-tags", "--progress", "origin", *refspec])
 
 
 def remote_head(root: Path, branch: str, timeout: float = CHECK_TIMEOUT) -> Dict[str, str]:
     """{branch: sha} for origin's ``branch``, master and main — via ``git ls-remote`` (a few hundred bytes, never the
     commits themselves), so “Checking GitHub” is quick even when the update is large."""
     refs = [f"refs/heads/{b}" for b in dict.fromkeys([branch, "master", "main"]) if b]
+    s = net.settings()
+    remote = s.get("mirror") or "origin"
+    lines: List[str] = []
+
+    def once(n: int) -> List[str]:
+        out_lines: List[str] = []
+        cmd = ["git", "-c", "protocol.version=2", "-c", "http.lowSpeedLimit=1",
+               "-c", f"http.lowSpeedTime={int(max(timeout, float(s['stall_secs'])))}"]
+        if n > 2:
+            cmd += ["-c", "http.version=HTTP/1.1"]
+        rc, tail = net.run_watched(cmd + ["ls-remote", remote, *refs], root, on_line=out_lines.append,
+                                   stall=max(timeout, float(s["stall_secs"])))
+        if rc != 0:
+            text = "\n".join(tail)
+            if net.is_transient_text(text) or "could not read" in text.lower():
+                raise net.NetError(text[-300:], "offline")
+            raise net.NetError(text[-300:], "fatal")
+        return out_lines
     try:
-        r = git(root, "ls-remote", "origin", *refs, timeout=timeout, check=False)
-    except UpdateError:
-        raise UpdateError(f"GitHub did not answer within {int(timeout)} s — check the internet connection (or VPN) "
-                          "and Check again", "offline")
-    if r.returncode != 0:
-        msg = (r.stderr or "").lower()
-        if any(w in msg for w in ("could not resolve", "unable to access", "network", "timed out", "connection", "could not read")):
-            raise UpdateError("could not reach GitHub — check the internet connection (or VPN) and try again", "offline")
-        raise UpdateError(f"could not ask GitHub: {(r.stderr or r.stdout).strip()[:300]}", "fetch")
+        lines = net.retry(once, attempts=min(4, int(s["attempts"])), backoff=net.Backoff(s["backoff_base"], 20),
+                          retryable=lambda e: isinstance(e, net.NetError) and e.code in ("offline", "stalled"))
+    except net.Stalled:
+        raise UpdateError("GitHub did not answer (no data for a long time, several tries) — check the internet "
+                          "connection (or VPN) and Check again", "offline")
+    except net.NetError as e:
+        if e.code == "offline":
+            raise UpdateError("could not reach GitHub after several tries — check the internet connection (or VPN) "
+                              "and try again", "offline")
+        raise UpdateError(f"could not ask GitHub: {str(e).strip()[:300]}", "fetch")
     out = {}
-    for ln in r.stdout.splitlines():
+    for ln in lines:
         sha, _, ref = ln.partition("\t")
         if ref.startswith("refs/heads/"):
             out[ref[len("refs/heads/"):]] = sha.strip()
@@ -477,8 +518,11 @@ def _status(root: Path, st: Dict[str, Any], base: Dict[str, Any], fetch: bool) -
         gh: Dict[str, Any] = {}
         if fetch:
             remote = remote_head(root, branch)
-            if not repo:
-                _fetch(root)                                   # a local / non-GitHub mirror: small, fetch it
+            if not repo:                                       # a local / non-GitHub mirror: fetch only that branch
+                try:
+                    _fetch(root, branch=branch if branch in remote else ("master" if "master" in remote else "main"))
+                except UpdateError:
+                    pass
             st = _state()
             st["fetched_at"] = st["checked_at"] = time.time()
             st["remote"] = remote
@@ -491,16 +535,28 @@ def _status(root: Path, st: Dict[str, Any], base: Dict[str, Any], fetch: bool) -
         if not target and tname not in remote:
             raise UpdateError("this copy has no origin/master to update from (is it a clone of the GitHub repository?)", "no_remote")
         target = target or f"origin/{tname}"
-        head = _head(root)
+        head = uf.remote_base(root, _head(root))          # a file-by-file stand-in counts as the commit it stands for
         latest_sha = remote.get(tname) or git(root, "rev-parse", target, check=False).stdout.strip()
         installed = commit_info(root, "HEAD")
         downloaded = has_commit(root, latest_sha)
+        standin = git(root, "rev-parse", "-q", "--verify", uf.STANDIN_PREFIX + latest_sha, check=False).stdout.strip()
+        if not downloaded and standin:
+            downloaded, latest_sha_local = True, standin
+        else:
+            latest_sha_local = latest_sha
+        if latest_sha == head:
+            downloaded, latest_sha_local = True, _head(root)
         if downloaded:
-            ref = latest_sha
+            ref = latest_sha_local
             behind = int(git(root, "rev-list", "--count", f"HEAD..{ref}").stdout.strip() or 0)
             ahead = int(git(root, "rev-list", "--count", f"{ref}..HEAD").stdout.strip() or 0)
             commits = commits_between(root, "HEAD", ref, 30)
             latest = commit_info(root, ref)
+            if ref != latest_sha and latest:
+                latest["sha"], latest["short"] = latest_sha, latest_sha[:7]
+                for c in commits:
+                    if c["sha"] == ref:
+                        c["sha"], c["short"] = latest_sha, latest_sha[:7]
         else:                                                   # GitHub has commits this copy has not downloaded yet
             gh = github_compare(repo, head, latest_sha) if fetch else {}
             behind = gh.get("behind", 0) if gh else -1          # -1: “new commits, count unknown until downloaded”
@@ -515,6 +571,8 @@ def _status(root: Path, st: Dict[str, Any], base: Dict[str, Any], fetch: bool) -
                     available=bool(is_new) and ahead == 0, diverged=bool(is_new) and ahead > 0, master_ahead=master_ahead,
                     commits=_with_links(commits, repo), dirty=dirty_files(root), dirty_detail=dirty_entries(root),
                     installed=installed, latest=latest, downloaded=downloaded, repo=repo,
+                    ready=bool(downloaded and is_new and (st.get("ready") or {}).get("sha") == latest_sha),
+                    net={k: v for k, v in net.settings().items() if k in ("gentle", "stall_secs", "attempts", "max_conns", "mirror")},
                     compare_url=gh.get("url") or (f"https://github.com/{repo}/compare/{head[:12]}...{latest_sha[:12]}" if repo and is_new else ""),
                     fetched_at=st.get("fetched_at", 0), checked_at=st.get("checked_at", st.get("fetched_at", 0)),
                     check_secs=round(time.time() - t0, 1), previous=st.get("previous", ""), rollback=_rollback_info(root, st))
@@ -573,9 +631,15 @@ def install_deps(root: Path, acts: Dict[str, bool], log: Callable[[str], None], 
 def update(stash: bool = True, branch: Optional[str] = None, root: Optional[Path] = None,
            log: Callable[[str], None] = print, runner: Optional[Callable[..., None]] = None,
            step: Callable[[str], None] = lambda s: None,
-           on_progress: Callable[[Dict[str, Any]], None] = lambda d: None) -> Dict[str, Any]:
-    """check → download (live progress) → verify (+ your changes put aside) → install. ``step`` gets each phase name
-    (PHASES), ``on_progress`` the download's {bytes, total, pct, rate, eta, …}."""
+           on_progress: Callable[[Dict[str, Any]], None] = lambda d: None,
+           on_status: Callable[[Dict[str, Any]], None] = lambda d: None, gate: Optional[net.PauseGate] = None,
+           download_only: bool = False, gentle: Optional[bool] = None,
+           strategies: Optional[List[str]] = None) -> Dict[str, Any]:
+    """check → download (live progress, resilient: update_fetch.obtain) → verify (+ your changes put aside) → install.
+    ``step`` gets each phase name (PHASES), ``on_progress`` the download's {bytes, total, pct, rate, eta, strategy, …},
+    ``on_status`` what the downloader is doing ({strategy, attempt, attempts, wait, note, files_done, files_total}).
+    ``download_only``: stop after the verified download (background / gentle mode) — install later, when you choose.
+    ``gate``: pause / resume / cancel of the download."""
     t0 = time.time()
     root = root or repo_root()
     step("check")
@@ -591,38 +655,91 @@ def update(stash: bool = True, branch: Optional[str] = None, root: Optional[Path
     remote = remote_head(root, cur)
     want = branch or (cur if cur in remote else "master" if "master" in remote else "main")
     announced = remote.get(want, "")
+    st0 = _state()
+    st0.update(remote=remote, checked_at=time.time())
+    _save_state(st0)
     log(f"✓ GitHub: {want} is at {announced[:7] or '?'}; this copy is at {_head(root)[:7]}")
 
     step("download")
-    already = has_commit(root, announced)
-    log("everything is already downloaded — only refreshing the branch pointers" if already
-        else "downloading the new commits (git fetch --progress)…")
-    got = fetch_progress(root, on_progress, log)
-    nbytes = int(got.get("bytes") or 0)
-    log(f"✓ downloaded {nbytes / 1048576:.1f} MB" if nbytes else "✓ nothing large to download")
+    gate = gate or net.PauseGate()
+    if uf.reconcile(root, cur, log):                    # a stand-in from an earlier file-by-file update → the real one
+        pass
+    head_now = _head(root)
+    head_remote = uf.remote_base(root, head_now)
+    got_bytes = {"n": 0}
+
+    def prog(d: Dict[str, Any]) -> None:
+        got_bytes["n"] = max(got_bytes["n"], int(d.get("bytes") or 0))
+        on_progress(d)
+    chain: List[str] = []
+    if announced and announced != head_remote and not has_commit(root, announced) and repo:
+        try:
+            cmp_ = github_compare(repo, head_remote, announced)
+            chain = [c["sha"] for c in reversed(cmp_.get("commits") or [])]
+        except Exception:  # noqa: BLE001
+            chain = []
+    if not announced or announced == head_remote:
+        got = {"commit": head_now, "real": announced or head_now, "strategy": "local", "standin": head_now != head_remote}
+    else:
+        try:
+            got = uf.obtain(root, announced, want, repo=repo, log=log, on_progress=prog, status=on_status, gate=gate,
+                            chain=chain, settings=net.settings(gentle=gentle), strategies=strategies)
+        except net.Cancelled:
+            raise UpdateError("the download was cancelled — nothing was changed; what arrived is kept", "cancelled")
+        except uf.FetchFailed as e:
+            raise UpdateError(str(e) + " Nothing was changed.", "network")
+        except net.NetError as e:
+            if e.code == "verify":
+                raise UpdateError(f"{e} — nothing was changed; Retry", "verify")
+            raise UpdateError(f"could not download the update: {e} — nothing was changed", "network")
+    nbytes = got_bytes["n"]
+    if not got["standin"]:
+        uf.reconcile(root, cur, log)                    # the real commit behind an earlier stand-in may be here now
+    if not got["standin"] and announced and has_commit(root, announced):
+        # the remote-tracking ref follows what GitHub announced (locally: no network)
+        git(root, "update-ref", "-m", "khordegir-update", f"refs/remotes/origin/{want}", announced, check=False)
+    if got["strategy"] not in ("local", "local-standin"):
+        log((f"✓ downloaded {nbytes / 1048576:.1f} MB" if nbytes else "✓ downloaded") + f" ({got['strategy']})")
+    target = got["commit"]
+    label = f"origin/{want}"
 
     step("verify")
-    target = _target(root, cur, branch)
-    tsha = git(root, "rev-parse", target).stdout.strip()
-    if announced and tsha != announced and not has_commit(root, announced):
-        raise UpdateError(f"the downloaded {target} ({tsha[:7]}) is not the version GitHub announced ({announced[:7]}) — "
+    if not has_commit(root, target):
+        raise UpdateError(f"the downloaded version ({target[:7]}) is not complete on this computer — nothing was "
+                          "changed; Retry", "verify")
+    if not got["standin"] and announced and target != announced:
+        raise UpdateError(f"the downloaded {label} ({target[:7]}) is not the version GitHub announced ({announced[:7]}) — "
                           "nothing was changed; Retry", "verify")
+    tsha = target
+    if got["standin"]:
+        log(f"✓ verified file by file: the files are exactly those of {announced[:7]} on GitHub")
+    if download_only:
+        st = _state()
+        st["ready"] = {"sha": announced, "commit": target, "branch": cur, "strategy": got["strategy"], "at": time.time()}
+        _save_state(st)
+        behind_n = int(git(root, "rev-list", "--count", f"HEAD..{target}").stdout.strip() or 0)
+        log("✓ downloaded in the background and verified — install it when you choose (nothing was changed yet)")
+        return {"ok": True, "updated": False, "downloaded": True, "ready": True, "branch": cur, "target": label,
+                "behind": behind_n, "strategy": got["strategy"], "downloaded_bytes": nbytes, "stash_note": "",
+                "installed_commit": commit_info(root, "HEAD"), "duration": round(time.time() - t0, 1),
+                "message": "downloaded — ready to install"}
     prev = _head(root)
     behind = int(git(root, "rev-list", "--count", f"HEAD..{target}").stdout.strip() or 0)
     if behind == 0:
         st = _state()
         st["fetched_at"] = st["checked_at"] = time.time()
+        st.pop("ready", None)
         _save_state(st)
         log("✓ already up to date")
-        return {"ok": True, "updated": False, "message": "already up to date", "branch": cur, "target": target,
+        return {"ok": True, "updated": False, "message": "already up to date", "branch": cur, "target": label,
                 "stash_note": "", "installed_commit": commit_info(root, "HEAD"), "duration": round(time.time() - t0, 1),
                 "downloaded_bytes": nbytes}
     if git(root, "merge-base", "--is-ancestor", "HEAD", target, check=False).returncode != 0:
         ahead = int(git(root, "rev-list", "--count", f"{target}..HEAD").stdout.strip() or 0)
         raise UpdateError(
             f"this copy has {ahead} commit(s) of its own on “{cur}” that are not on GitHub, so it cannot simply move "
-            f"forward to {target} — nothing was changed. Push or merge those commits first (or switch to master).", "no_ff")
-    log(f"✓ {target} @ {tsha[:7]} checked: {behind} new commit(s), moves forward cleanly")
+            f"forward to {label} — nothing was changed. Push or merge those commits first (or switch to master).", "no_ff")
+    log(f"✓ {label} @ {(announced or tsha)[:7]} checked: {behind} new commit(s), moves forward cleanly")
     dirty = dirty_files(root)
     stash_ref = ""
     if dirty:
@@ -674,14 +791,17 @@ def update(stash: bool = True, branch: Optional[str] = None, root: Optional[Path
             raise UpdateError(f"the update was rolled back to {prev[:7]} because installing what it needs failed: {e}"
                               + (f" ({note})" if note else ""), "rolled_back")
         note = restore_stash()
-        res = {"ok": True, "updated": True, "branch": cur, "target": target, "from": prev, "to": new, "commits": commits,
+        res = {"ok": True, "updated": True, "branch": cur, "target": label, "from": prev, "to": new, "commits": commits,
+               "to_real": announced or new, "strategy": got["strategy"],
                "files": files[:200], "files_count": len(files), "installed": installed, "restart_app": acts["app_restart"],
                "stash_note": note, "at": time.strftime("%Y-%m-%dT%H:%M:%S"), "from_commit": commit_info(root, prev),
                "to_commit": commit_info(root, new), "downloaded_bytes": nbytes, "duration": round(time.time() - t0, 1),
                "repo": repo, "compare_url": f"https://github.com/{repo}/compare/{prev[:12]}...{new[:12]}" if repo else ""}
         st = _state()
         st.update(previous=prev, last_update=res, seen=False, fetched_at=time.time(), checked_at=time.time())
+        st.pop("ready", None)
         _save_state(st)
+        uf.clean_staging(root)
         return res
     except UpdateError:
         if stash_ref and _stash_index(root, stash_ref) is not None and not dirty_files(root):
@@ -761,6 +881,8 @@ def _log(line: str) -> None:
 
 
 def _transfer(d: Dict[str, Any]) -> None:
+    keep = {k: v for k, v in (_PROG.get("transfer") or {}).items() if k in ("note", "attempt", "attempts", "files_done", "files_total")}
+    d = {**keep, **d}
     _PROG["transfer"] = d
     _emit("transfer", **d)
     # thin out: only the newest transfer tick matters to a reader that joins late
@@ -769,8 +891,48 @@ def _transfer(d: Dict[str, Any]) -> None:
         del evs[-2]
 
 
+_GATE: Dict[str, net.PauseGate] = {"g": net.PauseGate()}
+
+
+def pause() -> Dict[str, Any]:
+    """Pause the running download (a git transfer is suspended, an HTTP download waits between blocks)."""
+    if not _PROG.get("running"):
+        return {"ok": False, "error": "no update is running"}
+    _GATE["g"].pause()
+    _PROG["paused"] = True
+    _emit("paused", paused=True)
+    _log("⏸ paused — Resume continues where it stopped")
+    return {"ok": True, "paused": True}
+
+
+def resume_download() -> Dict[str, Any]:
+    _GATE["g"].resume()
+    _PROG["paused"] = False
+    if _PROG.get("running"):
+        _emit("paused", paused=False)
+        _log("▶ resumed")
+    return {"ok": True, "paused": False}
+
+
+def cancel() -> Dict[str, Any]:
+    """Stop a running download (only while downloading: Installing is never interrupted). What arrived is kept."""
+    if not _PROG.get("running") or _PROG.get("step") not in ("check", "download"):
+        return {"ok": False, "error": "nothing to cancel" if not _PROG.get("running") else "installing — cannot stop now"}
+    _GATE["g"].cancel()
+    return {"ok": True, "cancelled": True}
+
+
+def _net_status(d: Dict[str, Any]) -> None:
+    _PROG["net"] = dict(d)
+    t = dict(_PROG.get("transfer") or {})
+    t.update({k: v for k, v in d.items() if k in ("strategy", "note", "attempt", "attempts", "files_done", "files_total")})
+    _PROG["transfer"] = t
+    _emit("net", **d)
+
+
 def start(app: Any = None, stash: bool = True, branch: Optional[str] = None, resume: bool = False,
-          runner: Optional[Callable[..., None]] = None, root: Optional[Path] = None) -> Dict[str, Any]:
+          runner: Optional[Callable[..., None]] = None, root: Optional[Path] = None, download_only: bool = False,
+          gentle: Optional[bool] = None) -> Dict[str, Any]:
     """Start the update in the background — or, when one is already running, just say so (the dialog then follows the
     running one: “Check again” / a second click / the desktop menu never start a second run). ``resume``: Retry after a
     failure — steps that finished go quickly the second time (a download that completed is not repeated: git only
@@ -781,14 +943,18 @@ def start(app: Any = None, stash: bool = True, branch: Optional[str] = None, res
         prev_fail = _PROG.get("failed_step") if resume else ""
         job = f"u{int(time.time() * 1000)}"
         _PROG.clear()
+        _GATE["g"] = net.PauseGate()
         _PROG.update(running=True, job=job, step="check", log=[], events=[], seq=0, result=None, error="", code="", hint="",
+                     paused=False, net={}, download_only=bool(download_only), gentle=bool(gentle),
                      failed_step="", resumed_from=prev_fail or "", started=_now(), ended=0.0, transfer={},
                      phases={k: {"state": "pending", "start": 0.0, "end": 0.0, "secs": 0.0} for k in PHASES})
         _emit("start", job=job, resume=bool(resume), resumed_from=prev_fail or "")
 
     def run() -> None:
         try:
-            res = update(stash=bool(stash), branch=branch, root=root, log=_log, runner=runner, step=_phase, on_progress=_transfer)
+            res = update(stash=bool(stash), branch=branch, root=root, log=_log, runner=runner, step=_phase,
+                         on_progress=_transfer, on_status=_net_status, gate=_GATE["g"], download_only=bool(download_only),
+                         gentle=gentle)
             now = _now()
             for k in PHASES[:-1]:
                 p = _PROG["phases"][k]

@@ -99,3 +99,21 @@ test("the up-to-date state: no Update now, installed vs latest, checked time, lo
   assert.match(rb, /undoes the update of .*: goes back from <code>bbbbbbb<\/code> “new” to <code>ccccccc<\/code> “old” \(2 changes\)/);
   assert.strictEqual(UV.rollbackText({}), "");
 });
+
+test("weak internet: strategy notes, file-by-file progress, pause and background-ready states (update_view.js)", () => {
+  const UV = loadUpdateView();
+  assert.strictEqual(UV.transferLine({ strategy: "file-by-file", files_done: 3, files_total: 12, bytes: 40 * 1024, rate: 3.2 * 1024 }),
+    "File by file: 3 of 12 files · 40 KB · 3.2 KB/s");
+  assert.strictEqual(UV.fraction({ strategy: "file-by-file", files_done: 3, files_total: 12 }), 0.25);
+  assert.strictEqual(UV.transferLine({ note: "Weak connection, retrying (attempt 3/6) in 8 s…" }), "Weak connection, retrying (attempt 3/6) in 8 s…");
+  assert.match(UV.transferLine({ note: "Switching to file-by-file download…", strategy: "file-by-file", files_done: 0, files_total: 4 }),
+    /^Switching to file-by-file download… · File by file: 0 of 4 files/);
+  assert.match(UV.transferLine({ stage: "receiving", pct: 50, bytes: 2048, rate: 3000, strategy: "git-steps" }), /KB\/s \(small steps\)$/);
+  assert.match(UV.runningTitle({ step: "download", paused: true, transfer: {} }), /Paused/);
+  assert.match(UV.runningTitle({ step: "download", transfer: { strategy: "file-by-file", files_done: 2, files_total: 5 } }), /file by file… 2\/5/);
+  assert.match(UV.reportHtml({ ready: true }), /Downloaded and verified in the background — nothing was changed yet/);
+  assert.match(UV.reportHtml({ updated: true, strategy: "file-by-file", downloaded_bytes: 1048576, commits: [] }), /1\.0 MB \(file by file\)/);
+  const r = UV.statusView({ ok: true, updatable: true, available: true, ready: true, behind: 2, target: "origin/master" });
+  assert.strictEqual(r.ready, true);
+  assert.match(r.title, /downloaded — ready to install/);
+});

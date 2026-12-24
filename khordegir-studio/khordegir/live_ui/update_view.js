@@ -43,8 +43,20 @@
   }
 
   // the download line under the progress bar
+  // how the downloader gets the update on a weak line (update_fetch.py): shown before the numbers
+  const STRATEGY = { "git-pack": "git", "git-steps": "small steps", "file-by-file": "file by file", archive: "archive" };
+  function kb(n) { n = +n || 0; return n >= 1048576 ? mb(n) : Math.round(n / 1024) + " KB"; }
+  function rateText(r) { r = +r || 0; return r >= 1048576 ? (r / 1048576).toFixed(2) + " MB/s" : (r / 1024).toFixed(1) + " KB/s"; }
   function transferLine(d) {
     d = d || {};
+    const pre = d.note && /retrying|Switching|paused/i.test(d.note) ? d.note + " · " : "";
+    if (d.strategy === "file-by-file" && d.files_total != null) {
+      let t = `File by file: ${d.files_done || 0} of ${d.files_total} files`;
+      if (d.bytes) t += ` · ${kb(d.bytes)}`;
+      if (d.rate) t += ` · ${rateText(d.rate)}`;
+      return pre + t;
+    }
+    if (pre && !d.bytes) return d.note;
     if (d.stage === "preparing") return `GitHub is preparing the download… ${d.stage_pct || 0}%`;
     if (d.stage === "resolving") return `Unpacking what arrived… ${d.stage_pct || 0}% (${mb(d.bytes)})`;
     if (!d.bytes && d.objects_total) return `Receiving ${d.objects || 0} of ${d.objects_total} objects · ${d.pct || 0}%`;
@@ -52,14 +64,16 @@
     let t = mb(d.bytes);
     if (d.total) t += ` of ${d.stage === "done" || d.pct >= 100 ? "" : "≈"}${mb(d.total)}`;
     if (d.pct != null) t += ` · ${d.pct}%`;
-    if (d.rate) t += ` · ${(d.rate / 1048576).toFixed(2)} MB/s`;
+    if (d.rate) t += ` · ${rateText(d.rate)}`;
     if (d.eta != null && d.stage !== "done") t += ` · ${dur(d.eta)} left`;
-    return t;
+    if (d.strategy && STRATEGY[d.strategy] && d.strategy !== "git-pack") t += ` (${STRATEGY[d.strategy]})`;
+    return pre + t;
   }
   // 0..1 for the bar (and the desktop taskbar), or null while the size is unknown (bar shows "busy")
   function fraction(d) {
     if (!d) return null;
     if (d.stage === "done" || d.stage === "resolving") return 1;
+    if (d.strategy === "file-by-file" && d.files_total) return Math.max(0, Math.min(1, (d.files_done || 0) / d.files_total));
     if (d.pct != null) return Math.max(0, Math.min(1, d.pct / 100));
     return null;
   }
@@ -79,6 +93,8 @@
   // the headline while running: "Downloading… 25%" / "Installing…"
   function runningTitle(p) {
     const k = (p && p.step) || "check", d = (p && p.transfer) || {};
+    if (p && p.paused) return "Paused — Resume continues where it stopped";
+    if (k === "download" && d.strategy === "file-by-file" && d.files_total) return `Downloading file by file… ${d.files_done || 0}/${d.files_total}`;
     if (k === "download" && d.pct != null && d.stage === "receiving") return `Downloading… ${d.pct}%`;
     return `${NAMES[k] || k}…`;
   }
@@ -108,6 +124,8 @@
       detail: `“${s.branch}” has ${s.ahead} commit(s) of its own that are not on GitHub. Push or merge them first (or switch to master).`, updateWhy: "This copy has its own commits" });
     if (s.available) {
       const n = s.behind > 0 ? `${s.behind} new change${s.behind === 1 ? "" : "s"}` : "A new version";
+      if (s.ready) return Object.assign(v, { kind: "available", ready: true, title: `${n} downloaded — ready to install`, canUpdate: true,
+        detail: "Already on this computer and verified: installing needs no internet." });
       return Object.assign(v, { kind: "available", title: `${n} on ${String(s.target || "").replace(/^origin\//, "")}`, canUpdate: true,
         detail: s.behind < 0 ? "The list of changes appears once they are downloaded." : "" });
     }
@@ -133,11 +151,12 @@
   // the finished run
   function reportHtml(r) {
     r = r || {};
+    if (r.ready) return `<p class="upd-ok">✓ Downloaded and verified in the background — nothing was changed yet.</p><p class="hint">Press <b>Install now</b> when you choose; the Studio restarts only when you say so.</p>`;
     if (!r.updated) return `<p class="upd-ok">✓ Already up to date — nothing to install.</p>`;
     const fc = r.from_commit || { sha: r.from, short: (r.from || "").slice(0, 7) }, tc = r.to_commit || { sha: r.to, short: (r.to || "").slice(0, 7) };
     const rows = [
       ["From", commitLine(fc)], ["To", commitLine(tc)],
-      ["Downloaded", r.downloaded_bytes ? mb(r.downloaded_bytes) : "already on this computer"],
+      ["Downloaded", (r.downloaded_bytes ? mb(r.downloaded_bytes) : "already on this computer") + (r.strategy && STRATEGY[r.strategy] && r.strategy !== "git-pack" ? ` (${STRATEGY[r.strategy]})` : "")],
       ["Took", dur(r.duration)],
       ["Files changed", String(r.files_count != null ? r.files_count : (r.files || []).length)],
     ];
@@ -162,7 +181,7 @@
     return k === "download" ? "Retry download" : k && k !== "check" ? `Retry from ${NAMES[k]}` : "Retry";
   }
 
-  const api = { PHASES, NAMES, mb, dur, when, ago, transferLine, fraction, stepsHtml, runningTitle, commitLine, commitLi,
+  const api = { PHASES, NAMES, STRATEGY, kb, rateText, mb, dur, when, ago, transferLine, fraction, stepsHtml, runningTitle, commitLine, commitLi,
     statusView, dirtySummary, dirtyItems, rollbackText, reportHtml, failureHtml, retryLabel, esc };
   root.KhordegirUpdate = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;

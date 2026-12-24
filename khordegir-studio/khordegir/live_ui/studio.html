@@ -550,7 +550,7 @@
   <p id="updRollbackNote" class="hint" hidden></p>
   <menu><button type="button" class="btn" id="updCheck">Check again</button><button type="button" class="btn" id="updRollback" hidden>Roll back the last update</button><span class="grow"></span>
     <small id="updGoWhy" class="hint" hidden></small>
-    <button value="cancel" formnovalidate id="updClose">Close</button><button type="button" class="primary" id="updRetry" hidden>Retry</button><button type="button" class="btn" id="updRestart" hidden>Restart now</button><button type="button" class="primary" id="updGo" hidden disabled>Update now</button></menu></form></dialog>
+    <button value="cancel" formnovalidate id="updClose">Close</button><button type="button" class="primary" id="updRetry" hidden>Retry</button><button type="button" class="btn" id="updRestart" hidden>Restart now</button><button type="button" class="btn" id="updPause" hidden title="Pause the download (the line is needed for something else); Resume continues where it stopped">Pause</button><button type="button" class="btn" id="updBg" hidden title="Download quietly in the background (low priority, one connection, pausable) — keep working; install and restart only when you choose">Download in background</button><button type="button" class="primary" id="updGo" hidden disabled>Update now</button></menu></form></dialog>
 <dialog id="dlgNew" class="wide"><form method="dialog"><h2>New video from a Master-Prompt package</h2>
   <label>Folder name <input type="text" id="newName" placeholder="my-next-video"></label>
   <label>Paste Gemini's whole answer (or a bare video.yaml)<textarea id="newText" rows="12"></textarea></label>

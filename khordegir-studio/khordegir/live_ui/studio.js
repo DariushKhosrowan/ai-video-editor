@@ -3485,11 +3485,11 @@
     UPD.checking = true; updReset();
     $("updState").textContent = "Checking GitHub…"; $("updDetail").textContent = "Asking GitHub for the newest version (this does not download it).";
     updGoState(false, ""); updBusyUi(true, "Checking…");
-    const ac = new AbortController(), to = setTimeout(() => ac.abort(), 45000);
+    const ac = new AbortController(), to = setTimeout(() => ac.abort(), 300000);  // a weak line: retried server-side
     let s = null, timedOut = false;
     try { s = await updCheck(true, ac.signal); } catch (_) { timedOut = true; }
     clearTimeout(to); UPD.checking = false; updBusyUi(false);
-    if (timedOut) { $("updState").textContent = "✗ GitHub did not answer within 45 s"; $("updDetail").textContent = "Check the internet connection (or VPN), then press Check again."; return; }
+    if (timedOut) { $("updState").textContent = "✗ GitHub did not answer within 5 minutes (after several automatic retries)"; $("updDetail").textContent = "Check the internet connection (or VPN), then press Check again."; return; }
     if (s && s.running) return updFollow();
     updShowStatus(s);
   }
@@ -3512,15 +3512,18 @@
     $("updRollbackNote").hidden = !rbt; $("updRollbackNote").innerHTML = rbt;
     $("updRollback").title = rbt.replace(/<[^>]+>/g, "");
     updGoState(v.canUpdate, v.updateWhy);
-    if (v.canUpdate) $("updGo").textContent = s.behind > 0 ? `Update now (${s.behind} change${s.behind === 1 ? "" : "s"})` : "Update now";
+    if (v.canUpdate) $("updGo").textContent = v.ready ? "Install now" : s.behind > 0 ? `Update now (${s.behind} change${s.behind === 1 ? "" : "s"})` : "Update now";
+    // weak line / busy uplink: download quietly in the background (low priority, 1 connection, pausable), install later
+    $("updBg").hidden = !(v.canUpdate && !v.ready);
   }
   $("updCheck").onclick = () => updRunCheck();
-  async function updStart(resume) {
-    if (rec) return setStatus("Stop the recording first", true);
+  async function updStart(resume, bg) {
+    if (!bg && rec) return setStatus("Stop the recording first", true);
     if (UPD.last && UPD.last.running) return;
-    updGoState(false, ""); $("updRetry").hidden = true;
+    updGoState(false, ""); $("updRetry").hidden = true; $("updBg").hidden = true;
     let j;
-    try { j = await postRaw("/live/update", { stash: true, resume: !!resume }); } catch (e) { $("updResult").textContent = "✗ " + e.message; return; }
+    const body = bg ? { stash: true, resume: !!resume, download_only: true, gentle: true } : { stash: true, resume: !!resume };
+    try { j = await postRaw("/live/update", body); } catch (e) { $("updResult").textContent = "✗ " + e.message; return; }
     if (j && j.ok === false && !j.busy) { $("updResult").textContent = "✗ " + (j.error || "the update did not start"); updGoState(true, ""); return; }
     if (j && j.busy) {  // an export runs: the checkout must not change under it — update when it is finished?
       updGoState(true, "");
@@ -3532,6 +3535,11 @@
     updFollow(j && j.already);
   }
   $("updGo").onclick = () => updStart(false);
+  $("updBg").onclick = () => updStart(false, true);
+  $("updPause").onclick = async () => {
+    const paused = UPD.last && UPD.last.paused;
+    await postJ(paused ? "/live/update/resume" : "/live/update/pause", {}).catch(() => {});
+  };
   $("updRetry").onclick = () => updStart(true);
   // follow the running update: Server-Sent Events, falling back to polling
   function updFollow() {
@@ -3578,6 +3586,8 @@
       pre.textContent = log.join("\n"); UPD.logN = log.length;
       if (stick) pre.scrollTop = pre.scrollHeight;
     }
+    $("updPause").hidden = !(p.running && (p.step === "download" || p.step === "check"));
+    $("updPause").textContent = p.paused ? "Resume" : "Pause";
     if (p.running) {
       $("updState").textContent = UV.runningTitle(p);
       $("updDetail").textContent = p.resumed_from ? `Retrying (it stopped at ${UV.NAMES[p.resumed_from] || p.resumed_from} last time).` : "You can keep this window open or close it — the update continues; Help → Update shows it again.";
@@ -3597,6 +3607,7 @@
     }
     const r = p.result || {};
     $("updReport").innerHTML = UV.reportHtml(r);
+    if (r.ready) { $("updState").textContent = "✓ Downloaded — install when you choose"; updGoState(true, ""); $("updGo").textContent = "Install now"; return; }
     if (!r.updated) { $("updState").textContent = "✓ You're up to date"; return; }
     // never restarts by itself: the new version runs once YOU restart (Restart now here, or close + reopen the app)
     $("updState").textContent = "✓ Updated — restart the Studio when you are ready";

@@ -12,6 +12,9 @@ def _isolated_config_dir(tmp_path_factory, monkeypatch):
     for k in ("KHORDEGIR_GOOGLE_CLIENT", "KHORDEGIR_GOOGLE_CLIENT_ID", "KHORDEGIR_GOOGLE_CLIENT_SECRET"):
         monkeypatch.delenv(k, raising=False)
     monkeypatch.setenv("KHORDEGIR_NO_WELCOME", "1")
+    # the resilient network layer (khordegir/net.py) waits 2, 4, 8 … s between retries on a real weak line; the suite
+    # does not (tests of the backoff itself use net.Backoff directly)
+    monkeypatch.setenv("KHORDEGIR_NET_BACKOFF", "0")
     # uploads run as a child of the Studio in the suite (the export / upload tests fake `python -m khordegir`); the
     # background uploader has its own tests (test_upload_worker.py), which turn it on
     monkeypatch.setenv("KHORDEGIR_UPLOAD_WORKER", "0")
