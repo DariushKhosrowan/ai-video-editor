@@ -586,13 +586,22 @@ def post_route(app: Any, p: str, body: Dict[str, Any]) -> Any:
                 busy = auto_update_busy(app)
                 if busy:
                     return {"ok": False, "deferred": True, "error": busy}
-            kw = {k: body[k] for k in ("stash", "branch", "resume") if k in body}
-            if body.get("auto"):
+            kw = {k: body[k] for k in ("stash", "branch", "resume", "download_only", "gentle") if k in body}
+            if body.get("auto") or body.get("download_only"):  # a download alone never touches the checkout
                 return su.start(app=app, **kw)
             # Update now: the checkout changes under a running export's process (it would load half-updated code)
             return _guarded(app, body, "update", lambda: su.start(app=app, **kw), "Updating")
         if p == "/live/update/restart":  # Restart now (browser): the server re-executes itself — never mid-export
             return _guarded(app, body, "restart", su.restart_server, "Restarting the Studio")
+        if p == "/live/update/pause":   # the download only (gentle / background mode): Resume continues
+            return su.pause()
+        if p == "/live/update/resume":
+            return su.resume_download()
+        if p == "/live/update/cancel":
+            return su.cancel()
+        if p == "/live/update/net":     # weak-internet settings (net.json): gentle, mirror, stall_secs, attempts …
+            from . import net as _net
+            return {"ok": True, "settings": _net.save_settings(**{k: v for k, v in body.items() if k in _net.DEFAULTS})}
         if p == "/live/update/seen":
             return su.mark_seen()
         if p == "/live/update/rollback":

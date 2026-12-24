@@ -215,6 +215,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_up.add_argument("--no-stash", action="store_true", help="Stop instead of putting uncommitted changes aside")
     p_up.add_argument("--branch", default=None, help="Update to origin/<branch> (default: the current branch's, else master)")
     p_up.add_argument("--rollback", action="store_true", help="Go back to the commit before the last update")
+    p_up.add_argument("--download-only", action="store_true", help="Only download + verify the new version (install later)")
+    p_up.add_argument("--gentle", action="store_true", help="Low priority, one connection (e.g. while a video uploads)")
     p_set = sub.add_parser("setup", help="Set everything up (idempotent): .venv, Python packages, Chromium for Finish, offline dictionary + voice; --check only reports")
     p_set.add_argument("--check", action="store_true", help="Only show the ✓/✗ checklist with a fix per item")
     p_set.add_argument("--no-voice", dest="voice", action="store_false", help="Skip the offline read-aloud voice (63 MB)")
@@ -1020,10 +1022,15 @@ def main(argv: Optional[List[str]] = None) -> int:
                 shown["t"] = time.time()
                 print("  " + su.transfer_line(d), flush=True)
             res = su.update(stash=not args.no_stash, branch=args.branch, log=lambda m: print(m, flush=True),
-                            step=_step, on_progress=_prog)
+                            step=_step, on_progress=_prog, download_only=bool(getattr(args, "download_only", False)),
+                            gentle=True if getattr(args, "gentle", False) else None,
+                            on_status=lambda d: d.get("note") and print("  " + d["note"], flush=True))
         except su.UpdateError as e:
             print(f"update: {e}")
             return 1
+        if res.get("ready"):
+            print("✓ downloaded and verified — run `khordegir update` to install it (no download needed then)")
+            return 0
         if not res.get("updated"):
             print("✓ already up to date" + (f"\n⚠ {res['stash_note']}" if res.get("stash_note") else ""))
             return 0

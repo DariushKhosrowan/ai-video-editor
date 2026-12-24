@@ -51,9 +51,12 @@ Roll back: no countdown, the restart is always your click.
   changed, the technical details folded away, and **Retry** (“Retry download” / “Retry from Installing”). Finished
   steps go quickly the second time: a completed download is not repeated (git fetches only what is missing); a
   download that was cut off starts again.
-- **Stalled network**: when git receives nothing for 30 s the download is stopped with “the download stalled — no data
-  arrived from GitHub for 30 s (after 12.3 MB)”; there is no overall time limit for a slow but moving download
-  (3 hours as a safety net).
+- **Weak / filtered internet** (see [weak-internet.md](weak-internet.md)): a slow but moving download is never cut
+  off; a stall (no byte at all for an adaptive 2–15 min) or a dropped connection is retried automatically
+  (“Weak connection, retrying (attempt 3/6) in 8 s…”), then the next method is tried (“Switching to file-by-file
+  download…”). The error appears only after git, small steps and file-by-file all failed — and what arrived is kept
+  for Retry. **Pause** / **Resume** while downloading; **Download in background** downloads gently and installs only
+  when you press **Install now**. When the new version is already on this computer, nothing is downloaded at all.
 
 Progress is a list of events on the server (`selfupdate.progress(since=seq)`): the page follows
 `GET /live/update/stream` (Server-Sent Events, the job snapshot after each event) and falls back to polling
