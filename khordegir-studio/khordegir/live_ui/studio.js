@@ -44,7 +44,7 @@
     countdown: 3, mbps: 0, prefix: "take", folder: "", sfx: false, flags: true,
     keepLive: true, autoFlag: false, retakeCountdown: 2, preroll: 0, levelWarn: true,
     quality: "1080p30", encoder: "auto", direct: true, perfWarn: true, perfV: 1, labels: false, visualsOff: false, batteryOffer: true, lowPower: false, lowPowerAuto: true, autoUpdate: true,
-    readVoice: "", readRate: 0.9, readGap: 0.6, readStop: false,
+    readVoice: "", readRate: 0.9, readPitch: 1, readGap: 0.6, readStop: false,
     dictTap: true, dictLine: false, dictFa: false, // dictionary.js: tap a word → English definitions/synonyms/antonyms; dictFa: show Persian (meaning, phrase translation, line under the prompter)
     dictSpeak: false, dictFirst: "simple", dictPics: true, // dictionary v2: read the word aloud when tapped; Simple or WordNet definitions first; sense pictures
     logo: true, logoFile: "", logoOpacity: 0.35, logoSize: 12, logoMargin: 2.5, logoPos: "br",
@@ -1248,6 +1248,7 @@
     return tts.status || Promise.resolve({ ok: false, engine: null });
   }
   const ttsRate = (r) => Math.max(0.5, Math.min(1.3, +r || 0.9));
+  const readPitch = () => Math.max(0.7, Math.min(1.4, +prefs.readPitch || 1));
   const ttsUrl = (text, rate) => `/live/tts?rate=${ttsRate(rate).toFixed(2)}&text=${encodeURIComponent(String(text || "").trim())}`;
   function ttsFetch(text, rate) { // a blob: URL of the WAV, memoised so the next chunk can be prefetched while one plays
     const url = ttsUrl(text, rate);
@@ -1298,6 +1299,12 @@
     };
     draw(null); ttsStatus().then(draw);
   }
+  // Tap a word while Read is on: it reads again from that word and goes on with the rest
+  function readFromWord(c, i) {
+    if (!reader || !state) return;
+    readBeat({ c: +c, i: +i });
+    setStatus("Reading from the word you tapped — tap another word to jump again, S stops");
+  }
   function readStart(once) {
     const synthOk = !!window.speechSynthesis && typeof SpeechSynthesisUtterance === "function";
     if (!synthOk && meta.dir === "rtl") { setStatus("This browser can't read aloud — open the Studio in Chrome or Edge", true); return; }
@@ -1318,23 +1325,31 @@
     const b = state && beats[state.beat - 1]; if (b) $("now").innerHTML = fmtSay(b.say);
     if (msg) setStatus(msg);
   }
-  function readBeat() {
+  function readBeat(from) {
     const r = reader; if (!r || !state) return;
     const n = state.beat, b = beats[n - 1]; if (!b) { readStop(); return; }
     r.beat = n; clearTimeout(r.timer);
     const synth = window.speechSynthesis; if (synth) synth.cancel();
     ttsHalt();
     const chunks = readChunks(b.say), token = r.token = {};
-    $("now").innerHTML = chunks.html || fmtSay(b.say); $("read").scrollTop = 0;
+    $("now").innerHTML = chunks.html || fmtSay(b.say); if (!from) $("read").scrollTop = 0;
     const spans = [...$("now").querySelectorAll(".rw")];
+    let ci = 0;
+    if (from && chunks[from.c] && from.i < chunks[from.c].spans.length) { // start from a tapped word: that chunk from the word on
+      const ch = chunks[from.c], off = ch.spans[from.i];
+      chunks[from.c] = { text: ch.text.slice(off), spans: ch.spans.slice(from.i).map((x) => x - off), gap: 0, base: from.i };
+      ci = from.c;
+      const first = $("now").querySelector(`.rw[data-c="${from.c}"][data-i="${from.i}"]`), at = spans.indexOf(first);
+      spans.forEach((sp, j) => sp.classList.toggle("done", j < at));
+    }
     let offline = wantOffline() || !synth || typeof SpeechSynthesisUtterance !== "function";
     let voice = offline ? null : pickVoice();
     const lit = (c, k) => {
+      k += (chunks[c] && chunks[c].base) || 0;
       const el = $("now").querySelector(`.rw[data-c="${c}"][data-i="${k}"]`), at = spans.indexOf(el);
       spans.forEach((sp, j) => { sp.classList.toggle("spk", j === at); sp.classList.toggle("done", j < at); });
       if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest" });
     };
-    let ci = 0;
     const done = () => {
       spans.forEach((sp) => { sp.classList.remove("spk"); sp.classList.add("done"); });
       if (r.once || prefs.readStop) { readStop(r.once ? "Read — Shift+S again, or R to record it" : "Slide read — S reads on from the next slide"); if (!r.once && live && n < state.total) live.go("next"); return; }
@@ -1343,7 +1358,9 @@
     };
     const afterChunk = () => { if (r.token !== token) return; const nx = chunks.slice(ci).find((x) => x.text.trim()); r.timer = setTimeout(speakNext, nx ? nx.gap : 0); };
     const speakOffline = (c, ch) => {
-      const rate = ttsRate(prefs.readRate);
+      // the tone: the offline voice is played faster / slower with its pitch following (preservesPitch off), and
+      // synthesized correspondingly slower / faster, so the speed stays what you set
+      const pitch = readPitch(), rate = Math.max(0.5, Math.min(1.5, ttsRate(prefs.readRate) / pitch));
       // prefetch what comes next: the next chunk of this slide, or the first line of the next slide
       const nx = chunks.slice(ci).find((x) => x.text.trim()) || (beats[n] && readChunks(beats[n].say).find((x) => x.text.trim()));
       ttsFetch(ch.text, rate).then((src) => {
@@ -1352,7 +1369,7 @@
         const a = tts.audio || (tts.audio = new Audio());
         a.onended = () => { clearInterval(tts.tick); tts.tick = 0; lit(c, ch.spans.length - 1); afterChunk(); };
         a.onerror = () => { if (r.token === token) offlineFailed(c, new Error("the offline voice's audio could not be played")); };
-        a.src = src; a.playbackRate = 1; lit(c, 0);
+        a.src = src; a.preservesPitch = a.mozPreservesPitch = a.webkitPreservesPitch = pitch === 1; a.playbackRate = pitch; lit(c, 0);
         const words = ch.text.trim().split(/\s+/);
         clearInterval(tts.tick);
         tts.tick = setInterval(() => { if (r.token !== token) { clearInterval(tts.tick); return; } if (a.duration > 0) lit(c, ttsWordAt(words, a.currentTime / a.duration)); }, 60);
@@ -1373,7 +1390,7 @@
       if (offline) { speakOffline(c, ch); return; }
       const u = new SpeechSynthesisUtterance(ch.text.trim());
       if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = meta.dir === "rtl" ? "fa-IR" : "en-US";
-      u.rate = ttsRate(prefs.readRate);
+      u.rate = ttsRate(prefs.readRate); u.pitch = readPitch();
       u.onstart = () => { if (r.token === token) lit(c, 0); };
       u.onboundary = (ev) => {
         if (r.token !== token || (ev.name && ev.name !== "word")) return;
@@ -3580,7 +3597,7 @@
 
   // ---- "Reset to defaults" per section: every Preferences tab, every Export section, the language → profile map
   const SECTION_KEYS = {
-    prompter: ["fs", "mirror", "nextLine", "thumb", "layout", "split", "dictFa", "dictSpeak", "dictFirst", "dictPics", "readVoice", "readRate", "readGap", "readStop"],
+    prompter: ["fs", "mirror", "nextLine", "thumb", "layout", "split", "dictFa", "dictSpeak", "dictFirst", "dictPics", "readVoice", "readRate", "readPitch", "readGap", "readStop"],
     look: ["font", "lh", "fg", "bg", "acc"],
     appearance: ["theme", "prompterAlwaysDark"],
     keys: ["keys"],
@@ -3780,6 +3797,31 @@
     const f = resumeFlag(); if (f) setStatus(`Next Record continues from ⚑${flagNo(f)} (${mmss(Math.floor(flagAbs(f)))} · beat ${f.beat})`);
   });
   $("bReadAloud").onclick = () => (reader ? readStop("Stopped reading") : readStart(false));
+  // ⚙ beside Read: a small panel to set the reader's speed, tone and the pause between slides — live, saved at once
+  (function readTune() {
+    const btn = $("bReadTune"), pan = $("readTune"); if (!btn || !pan) return;
+    const val = () => { $("rtRateVal").textContent = `${(+prefs.readRate || 0.9).toFixed(2)}×`; $("rtPitchVal").textContent = readPitch() === 1 ? "normal" : `${readPitch() > 1 ? "higher" : "deeper"} ${readPitch().toFixed(2)}`; $("rtGapVal").textContent = `${(+prefs.readGap || 0).toFixed(1)} s`; };
+    const fill = () => { $("rtRate").value = prefs.readRate; $("rtPitch").value = readPitch(); $("rtGap").value = prefs.readGap; val(); };
+    let t = 0;
+    const apply = (key, v, lo, hi) => {
+      prefs[key] = Math.max(lo, Math.min(hi, +v)); val();
+      clearTimeout(t); t = setTimeout(() => { save(); if (reader && key !== "readGap") { const k = reader; readBeat(); if (reader === k) setStatus("Reader updated"); } }, 350);
+    };
+    $("rtRate").addEventListener("input", (e) => apply("readRate", e.target.value, 0.5, 1.3));
+    $("rtPitch").addEventListener("input", (e) => apply("readPitch", e.target.value, 0.7, 1.4));
+    $("rtGap").addEventListener("input", (e) => apply("readGap", e.target.value, 0, 5));
+    $("rtReset").onclick = () => { prefs.readRate = 0.9; prefs.readPitch = 1; prefs.readGap = 0.6; fill(); save(); };
+    btn.onclick = (e) => { e.stopPropagation(); pan.hidden = !pan.hidden; if (!pan.hidden) fill(); };
+    document.addEventListener("click", (e) => { if (!pan.hidden && !pan.contains(e.target) && e.target !== btn) pan.hidden = true; });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !pan.hidden) { pan.hidden = true; e.stopPropagation(); } }, true);
+  })();
+  // while Read is on, tapping a word reads on from that word (instead of opening the dictionary)
+  document.addEventListener("click", (e) => {
+    const w = reader && e.target && e.target.closest && e.target.closest("#now .rw");
+    if (!w) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    readFromWord(w.dataset.c, w.dataset.i);
+  }, true);
   $("pReadRate").addEventListener("input", () => { $("pReadRateVal").textContent = `${(+$("pReadRate").value).toFixed(2)}×`; });
   $("bReadTest").onclick = () => {
     const b = beats[(state ? state.beat : 1) - 1], sel = $("pReadVoice").value, rate = +$("pReadRate").value || 0.9;

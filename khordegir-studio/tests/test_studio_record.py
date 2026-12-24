@@ -63,6 +63,19 @@ SCRUB = "() => { const d = Stage._dur || 4; for (let t = 0; t <= d + 0.3; t += 0
 
 
 # ------------------------------------------------------------------ static / unit
+def _in_other_ui(sel):
+    """A control that lives in another Studio window (the Jobs window, the job panel …): its id / class / attribute is
+    in that window's page or script."""
+    import re as _re
+    text = "".join(p.read_text(encoding="utf-8", errors="replace") for p in LIVE_UI.glob("*") if p.suffix in (".html", ".js"))
+    if sel.startswith("#"):
+        return f'id="{sel[1:]}"' in text or f"id='{sel[1:]}'" in text or f'"{sel[1:]}"' in text
+    if sel.startswith("."):
+        return _re.search(r"[\s\"'`]" + _re.escape(sel[1:]) + r"[\s\"'`]", text) is not None
+    m = _re.fullmatch(r'\[([\w-]+)="([^"]+)"\]', sel)
+    return bool(m) and (f'{m.group(1)}="{m.group(2)}"' in text or f'"{m.group(2)}"' in text)
+
+
 def test_feature_inventory_complete_in_studio_html():
     html = (LIVE_UI / "studio.html").read_text(encoding="utf-8")
     ids = set(re.findall(r'id="([^"]+)"', html)) | {f"[data-feature='{f}']" for f in re.findall(r'data-feature="([^"]+)"', html)}
@@ -70,7 +83,7 @@ def test_feature_inventory_complete_in_studio_html():
     for f in FEATURES:
         for sel in f["selector"].split(","):
             sel = sel.strip()
-            if not ((sel.startswith("#") and sel[1:] in ids) or sel in ids):
+            if not ((sel.startswith("#") and sel[1:] in ids) or sel in ids or _in_other_ui(sel)):
                 missing.append(f"{f['id']}: {sel}")
     assert not missing, missing
     # every old prompter control is in the inventory
@@ -756,6 +769,7 @@ def test_read_aloud_presents_the_deck_with_the_computers_voice():
     start = js.index("  // ---------------------------------------------------------------- Read aloud")
     end = js.index("  function toggleRecord() {")
     engine = js[start:end]
+    engine = js[js.index("  const CUE = "):js.index("  const fmtSay = ")] + engine  # the stage-direction cues the reader skips
     harness = r"""
 const els = {};
 const el = (id) => els[id] || (els[id] = { id, innerHTML: "", textContent: "", scrollTop: 0, classList: { add() {}, remove() {}, toggle() {} },
@@ -793,3 +807,14 @@ setTimeout(() => {
     assert all(s["voice"].startswith("Microsoft Aria Online") and s["rate"] == 0.85 for s in out["spoken"])  # best English voice
     assert out["beat"] == 3 and out["reading"] is False and "Read to the end" in out["status"][-1]
     assert ["Silence.", 650] in out["chunks"]  # (pause) is a real silence
+    # tap a word while reading: it reads again from that word and goes on with the rest
+    h2 = harness.replace("readStart(false);", "beats[0].say = 'One two three four. Five six.'; readStart(true); setTimeout(() => { spoken.length = 0; readFromWord(0, 2); }, 40);")
+    r = subprocess.run(["node", "-e", h2], capture_output=True, text=True, timeout=30)
+    assert r.returncode == 0, r.stderr
+    out = json.loads(r.stdout.strip().splitlines()[-1])
+    assert [s["text"] for s in out["spoken"]][:2] == ["three four.", "Five six."], out["spoken"]
+    assert "Reading from the word you tapped" in " ".join(out["status"])
+    # [pause 1s] and other cues are never spoken
+    h3 = harness.replace("readStart(false);", "beats[0].say = 'Hello there. [pause 1s] Again [breath] now.'; readStart(true);")
+    out = json.loads(subprocess.run(["node", "-e", h3], capture_output=True, text=True, timeout=30).stdout.strip().splitlines()[-1])
+    assert [s["text"] for s in out["spoken"]] == ["Hello there.", "Again now."]

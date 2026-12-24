@@ -546,6 +546,12 @@
    "before": "a job could only be stopped (resumable while the Studio stayed open) or cancelled; a stopped background upload had to be retried",
    "after": "Pause / Resume on every export and upload (Exports & Uploads window, tray, job panel, Jobs & queue; Pause all / Resume all): stops at a safe point (a finished step, a rendered beat, an uploaded chunk with YouTube's session kept), releases CPU / GPU, shows Paused with progress, survives closing the Studio, restart, update and reboot, and Resume continues from there any time later",
    "selector": "#pauseAll,#qPauseAll,.q-pause,.jp-pause,[data-a=\"pause\"]"
+  },
+  {
+   "id": "read_tune",
+   "before": "(new)",
+   "after": "⚙ beside 🔊 Read: a small panel for the reader's Speed, Tone (pitch) and Pause between slides — applies live, saved at once; while Read is on, tapping a word reads again from that word and goes on with the rest; [pause 1s] and other bracketed cues are never read (a pause waits its length)",
+   "selector": "#bReadTune,#readTune,#rtRate,#rtPitch,#rtGap"
   }
  ]
 }

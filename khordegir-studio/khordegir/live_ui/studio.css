@@ -792,3 +792,14 @@ dialog .pj-sort select { min-width: 0; }
 .uf .uf-row { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; } .uf .uf-row label.uf-f { flex: 1 1 220px; flex-direction: column; font-weight: 600; }
 .uf .uf-thumb { width: 100%; border-radius: 6px; border: 1px solid var(--k-line-2a2a33); }
 .uf .uf-side p { margin: 4px 0; }
+
+/* ⚙ reader speed & tone panel (beside 🔊 Read) */
+.read-tune-pan { position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%); z-index: 60; width: 300px; padding: 12px 14px; border-radius: 10px;
+  background: var(--panel); color: var(--fg); border: 1px solid var(--line); box-shadow: 0 8px 28px rgba(0, 0, 0, .35); display: grid; gap: 8px; font-size: 13px; }
+.read-tune-pan[hidden] { display: none; }
+.read-tune-pan label { display: grid; grid-template-columns: 1fr; gap: 2px; }
+.read-tune-pan input[type=range] { width: 100%; }
+.read-tune-pan output { color: var(--dim); font-size: 12px; }
+.read-tune-pan .hint { margin: 0; color: var(--dim); font-size: 12px; }
+body.reading #now .rw { cursor: pointer; }
+body.reading #now .rw:hover { text-decoration: underline dotted; }

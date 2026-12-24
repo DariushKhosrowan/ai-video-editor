@@ -200,6 +200,15 @@
   <div id="flagBar" class="flag-bar" data-feature="controls.flags" hidden></div>
   <div id="recRecover" class="rec-recover" data-feature="record.recover" role="alert" hidden></div>
   <button id="bReadAloud" class="ctl read" data-feature="controls.read_aloud" title="Read aloud (S): the computer reads each slide's script while the slides play, like a real presentation — learn the pronunciation, then record. Shift+S repeats this slide.">🔊 Read</button>
+  <button id="bReadTune" class="ctl read-tune" type="button" title="Reader speed &amp; tone" aria-label="Reader speed and tone" data-feature="controls.read_tune">⚙</button>
+  <div id="readTune" class="read-tune-pan" role="dialog" aria-label="Reader speed and tone" hidden data-feature="controls.read_tune_panel">
+    <b>Reader</b>
+    <label>Speed <input type="range" id="rtRate" min="0.5" max="1.3" step="0.05"> <output id="rtRateVal"></output></label>
+    <label>Tone <input type="range" id="rtPitch" min="0.7" max="1.4" step="0.05"> <output id="rtPitchVal"></output></label>
+    <label>Pause between slides <input type="range" id="rtGap" min="0" max="5" step="0.1"> <output id="rtGapVal"></output></label>
+    <p class="hint">While it reads, tap any word to read again from there.</p>
+    <button type="button" id="rtReset" class="btn">Reset</button>
+  </div>
   <button id="bNext" class="ctl next" data-feature="controls.next" title="Next (→ / Space / PageDown)">Next ▶</button>
   <div id="meter" title="microphone level — aim for peaks in the green band (-12 to -6 dBFS)" data-feature="controls.meter"><div id="meterRms"></div><div id="meterFill"></div><div id="meterHold"></div></div>
   <span id="status" class="status"></span>
