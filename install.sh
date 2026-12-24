@@ -52,7 +52,18 @@ if [ "$IS_UPDATE" = true ]; then
   echo -e "${AMBER}🔄 در حال بررسی و دریافت آخرین بروزرسانی‌ها...${NC}"
   if [ -d ".git" ]; then
     echo "• Git repository detected: pulling latest changes..."
-    git pull --rebase || echo -e "${AMBER}⚠️ هشدار: دریافت خودکار از گیت انجام نشد، ادامه با فایل‌های موجود.${NC}"
+    # weak / filtered line: only the current branch, no tags; curl gives up only on real silence (1 B/s for 120 s);
+    # retried with growing waits, the later tries over HTTP/1.1 (docs: khordegir-studio/docs/weak-internet.md)
+    pulled=false
+    for try_n in 1 2 3 4 5 6; do
+      extra=""
+      [ "$try_n" -gt 2 ] && extra="-c http.version=HTTP/1.1"
+      if git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=120 $extra pull --rebase --no-tags; then pulled=true; break; fi
+      wait_s=$(( (2 ** try_n) + (RANDOM % 3) )); [ "$wait_s" -gt 60 ] && wait_s=60
+      echo "  ⟳ weak connection — retrying (attempt $((try_n + 1))/6) in ${wait_s} s…"
+      sleep "$wait_s"
+    done
+    $pulled || echo -e "${AMBER}⚠️ هشدار: دریافت خودکار از گیت انجام نشد، ادامه با فایل‌های موجود.${NC}"
   fi
 fi
 

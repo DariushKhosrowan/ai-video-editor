@@ -56,14 +56,14 @@ class YTError(Exception):
 
 
 def urllib_transport(method: str, url: str, headers: Dict[str, str], body: Optional[bytes]) -> Tuple[int, bytes]:
-    req = urllib.request.Request(url, data=body, headers=headers, method=method)
+    from . import net  # GETs (and the token refresh) retried on a weak line; slow answers are waited for
+    idem = method.upper() == "GET" or url.startswith(TOKEN_URL)
     try:
-        with urllib.request.urlopen(req, timeout=20) as r:
-            return r.status, r.read()
-    except urllib.error.HTTPError as e:
-        return e.code, e.read() or b""
-    except (urllib.error.URLError, OSError) as e:
+        r = net.request(method, url, headers, body, idempotent=idem, attempts=None if idem else 1, stall=60,
+                        what="YouTube")
+    except OSError as e:
         raise YTError(f"network: {e}", "network") from e
+    return r.status, r.body
 
 
 # ------------------------------------------------------------------ config

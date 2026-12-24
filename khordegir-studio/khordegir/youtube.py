@@ -196,12 +196,18 @@ def _write_private(path: Path, obj: Any) -> None:
 # ------------------------------------------------------------------ HTTP (tests replace this)
 def http(method: str, url: str, headers: Optional[Dict[str, str]] = None, data: Optional[bytes] = None,
          timeout: float = 300) -> Tuple[int, Dict[str, str], bytes]:
-    req = urllib.request.Request(url, data=data, method=method, headers=headers or {})
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            return r.status, {k.lower(): v for k, v in r.headers.items()}, r.read()
-    except urllib.error.HTTPError as e:
-        return e.code, {k.lower(): v for k, v in (e.headers or {}).items()}, e.read() or b""
+    """One Google API call through the shared resilient layer (net.request, docs/weak-internet.md): ``timeout`` is a
+    stall limit (no byte for that long), never a limit on a slow answer. GET/DELETE and the token endpoint (a refresh
+    grant is idempotent) are retried on drops / 429 / 5xx with backoff + jitter; an upload PUT is tried once here — the
+    resumable upload loop (upload_video) asks YouTube for its offset and continues itself. A network failure raises
+    an OSError (net.NetError), as before."""
+    from . import net
+    m = method.upper()
+    token = "oauth2.googleapis.com/token" in url or url.rstrip("/").endswith("/token")
+    idem = m in ("GET", "HEAD", "DELETE") or token
+    r = net.request(m, url, headers or {}, data, idempotent=idem, attempts=None if idem else 1, stall=timeout,
+                    what=url.split("?")[0].split("/")[2] if "//" in url else "Google")
+    return r.status, r.headers, r.body
 
 
 def _jcall(method: str, url: str, token: str, body: Any = None, ctype: str = "application/json",
@@ -1534,6 +1540,11 @@ def upload_video(meta: Dict[str, Any], token: Optional[str] = None, progress: Op
     m.at(sent, force=True)
     tries, stalled_since = 0, None
     from . import pausectl
+    from . import net
+    # chunk size follows the measured upload rate (a saturated uplink at a few KB/s gets 256 KiB chunks, so a dropped
+    # chunk costs seconds, not minutes); never above CHUNK; always a multiple of 256 KiB (the protocol's unit)
+    ach = net.AdaptiveChunk(start=CHUNK, lo=min(CHUNK, 256 * 1024), hi=CHUNK, target=30.0, align=min(CHUNK, 256 * 1024))
+    bo = net.Backoff(2, 60)
     with path.open("rb") as fh:
         while True:
             if pausectl.requested():
@@ -1545,14 +1556,16 @@ def upload_video(meta: Dict[str, Any], token: Optional[str] = None, progress: Op
                     "Resume continues from this byte")
                 raise pausectl.Paused(f"upload at {100.0 * sent / max(1, size):.1f}%")
             fh.seek(sent)
-            chunk = fh.read(CHUNK)
+            chunk = fh.read(ach.size)
             end = sent + len(chunk) - 1
+            t_chunk = time.monotonic()
             h = {"Content-Length": str(len(chunk)), "Content-Range": f"bytes {sent}-{end}/{size}" if chunk else f"bytes */{size}"}
             base = sent
             try:
                 st, hd, b = _put(loc, h, chunk, (lambda n, base=base: m.at(base + n)) if (progress or detail) else None)
             except OSError as e:  # network dropped / timed out: ask the server what it has, after a pause
                 st, hd, b = 599, {}, str(e).encode()
+                ach.failed()
             if st in (200, 201):
                 sf.unlink(missing_ok=True)
                 m.set("done")
@@ -1563,6 +1576,7 @@ def upload_video(meta: Dict[str, Any], token: Optional[str] = None, progress: Op
             if st == 308:
                 new = _range_end(hd)
                 if new > sent:
+                    ach.ok(new - sent, time.monotonic() - t_chunk)
                     tries, stalled_since = 0, None
                     if m.state != "uploading":
                         log(f"↻ connection back — continuing at {new / 1048576:.1f} MB ({100.0 * new / size:.2f}%)")
@@ -1577,7 +1591,7 @@ def upload_video(meta: Dict[str, Any], token: Optional[str] = None, progress: Op
                                        f"{sent / 1048576:.1f} of {size / 1048576:.1f} MB ({100.0 * sent / size:.2f}%). "
                                        "Press Publish again when the network is back: it resumes from this byte")
                 tries += 1
-                wait = min(60, 2 ** min(tries, 6)) if POLL_INTERVAL else 0
+                wait = max(1, round(bo.delay(tries))) if POLL_INTERVAL else 0   # backoff + jitter (net.Backoff)
                 why = "network dropped" if st == 599 else ("YouTube is busy (429)" if st == 429 else f"YouTube error {st}")
                 m.attempt = tries
                 m.pos = sent          # only what YouTube confirmed counts while we wait
