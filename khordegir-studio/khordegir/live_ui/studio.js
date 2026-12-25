@@ -222,7 +222,11 @@
     try { w.postMessage(Object.assign({ cmd: "previewConfig" }, cfg), "*"); } catch (_) {}
   }
   window.studio.previewConfig = previewConfig;
-  $("stageFrame").addEventListener("load", () => previewConfig());
+  $("stageFrame").addEventListener("load", () => {
+    previewConfig();
+    // stage sound effects follow Preferences → Recording → Sound output device (same origin; the stage engine is untouched)
+    try { if (window.KhordegirSound && KhordegirSound.installFrame) KhordegirSound.installFrame($("stageFrame").contentWindow); } catch (_) {}
+  });
   let deskHidden = false; // desktop app: minimised/hidden (its page never reports hidden: background throttling is off)
   document.addEventListener("visibilitychange", () => { winHidden = document.hidden || deskHidden; previewConfig(); });
   if (window.khordegirDesktop && window.khordegirDesktop.onWindowState) {

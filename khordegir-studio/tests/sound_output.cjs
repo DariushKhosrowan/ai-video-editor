@@ -81,6 +81,12 @@ const tick = () => new Promise((r) => setTimeout(r, 5));
   // 7. AudioContexts (notification chime, stage sound effects)
   const c = new h.AC(); await h.S.applyCtx(c, "studio");
   out.ctx = { sink: c.sinkId };
+  // 7b. the stage frame's sound effects: an AudioContext made inside the frame follows too (stage engine untouched)
+  class FrameAC { constructor() { this.sinkId = ""; } setSinkId(id) { this.sinkId = id; return Promise.resolve(); } }
+  const frame = { AudioContext: FrameAC };
+  const hooked = h.S.installFrame(frame), again = h.S.installFrame(frame);
+  const fc = new frame.AudioContext(); await new Promise((r) => setTimeout(r, 0));
+  out.frame = { hooked, again, sink: fc.sinkId, isAC: fc instanceof FrameAC, cross: h.S.installFrame(null) };
   // 8. a device that refuses: back to System default, said quietly
   h = load({ prefs: { soundOut: "browser:dev-usb", soundOutLabel: "USB Speaker" }, failSink: true });
   r = h.S.playUrl("blob:6", "studio"); await r.done;

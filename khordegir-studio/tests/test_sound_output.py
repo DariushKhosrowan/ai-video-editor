@@ -83,6 +83,13 @@ def test_every_media_element_follows_but_vibe_and_muted_are_left_alone(so):
     assert so["ctx"]["sink"] == "dev-usb"  # AudioContexts (chime, stage sound effects)
 
 
+def test_stage_frame_sound_effects_follow_without_touching_the_stage_engine(so):
+    f = so["frame"]
+    assert f["hooked"] is True and f["again"] is True and f["isAC"] is True and f["cross"] is False
+    assert f["sink"] == "dev-usb"  # an AudioContext the stage makes after the Studio hooked its frame
+    assert "KhordegirSound" not in (LIVE_UI.parent / "stage" / "sfx.js").read_text(encoding="utf-8")  # viral-v1 / v2 locks hold
+
+
 def test_refused_or_missing_device_falls_back_quietly(so):
     assert so["refused"]["played"][0]["sink"] == "" and "System default" in so["refused"]["notes"][0]
     assert so["missing"]["t"]["missing"] is True and so["missing"]["t"]["plan"]["browserId"] == ""

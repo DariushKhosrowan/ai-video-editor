@@ -106,6 +106,27 @@
     P.__ksInstalled = true;
     return true;
   }
+  // a framed page (the stage): its AudioContexts (sound effects) and media elements follow the Studio output too.
+  // Hooked from the Studio side so the stage engine (stage/*.js, under the style version lock) stays untouched.
+  function installFrame(win) {
+    if (!win) return false;
+    try {
+      install(win);
+      ["AudioContext", "webkitAudioContext"].forEach((k) => {
+        const Orig = win[k];
+        if (typeof Orig !== "function" || Orig.__ksWrapped) return;
+        const Wrapped = function () {
+          const ctx = new (Function.prototype.bind.apply(Orig, [null].concat(Array.prototype.slice.call(arguments))))();
+          try { applyCtx(ctx, "studio"); } catch (_) {}
+          return ctx;
+        };
+        Wrapped.prototype = Orig.prototype;
+        Wrapped.__ksWrapped = true;
+        win[k] = Wrapped;
+      });
+      return true;
+    } catch (_) { return false; } // another origin: leave it alone
+  }
   function configure(o) {
     o = o || {};
     if (o.prefs) getPrefs = o.prefs;
@@ -114,7 +135,7 @@
     if (o.onNote) onNote = o.onNote;
     if (o.enable) enableHook = o.enable;
   }
-  const api = { SAME, configure, choice, target, applyEl, applyCtx, playUrl, install, get outputs() { return outputs; }, get caps() { return caps; } };
+  const api = { SAME, configure, choice, target, applyEl, applyCtx, playUrl, install, installFrame, get outputs() { return outputs; }, get caps() { return caps; } };
   root.KhordegirSound = api;
   if (root.HTMLMediaElement) install(root);
   if (typeof module !== "undefined" && module.exports) module.exports = api;

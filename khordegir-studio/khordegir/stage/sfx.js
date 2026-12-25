@@ -97,11 +97,7 @@
     if (typeof window === "undefined") return null;
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
-    if (!ctx) {
-      ctx = new AC();
-      // the Studio's Sound output device (sound-output.js in the Studio page that frames this stage); same origin only
-      try { const S = window.parent && window.parent !== window && window.parent.KhordegirSound; if (S && S.applyCtx) S.applyCtx(ctx, "studio"); } catch (_) {}
-    }
+    if (!ctx) ctx = new AC();
     if (ctx.state === "suspended") ctx.resume().catch(() => {});
     return ctx;
   }
