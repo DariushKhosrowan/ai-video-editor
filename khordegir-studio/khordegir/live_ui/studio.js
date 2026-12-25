@@ -803,7 +803,9 @@
     if (testStream) { testStream.getTracks().forEach((t) => t.stop()); testStream = null; }
     meterOn(mic);
     meter.clips = 0; meter.maxDb = -120;
-    vibeOnRecord("start");
+    // the music leads in by the pre-roll / countdown, so that when the take starts it is exactly where it belongs
+    const vibeLead = from ? (prefs.preroll > 0 && from.t >= 0.3 ? Math.min(prefs.preroll, from.t) : Math.round(prefs.retakeCountdown)) : Math.round(prefs.countdown);
+    vibeOnRecord("start", { from, lead: vibeLead });
     if (from) {
       // put the stage + prompter back on the beat the flag was set on, so the countdown shows the right line
       if (live) { live.go("goto", from.beat); if (state && !!state.blank !== !!from.blank) live.go("blank"); }
@@ -999,6 +1001,7 @@
         rec.events.forEach((e) => { e.t = +Math.max(0, e.t - gap).toFixed(3); });
         rec.pauses.forEach((p) => { p.at = +Math.max(0, p.at - gap).toFixed(3); });
         if (session && rec.seg != null) session.flags.forEach((f) => { if (f.seg === rec.seg) f.t = +Math.max(0, f.t - gap).toFixed(3); });
+        if (rec.vibeLog) rec.vibeLog.forEach((v) => { v.t = +Math.max(0, v.t - gap).toFixed(3); });
         duration = +rec.mr.fileDuration.toFixed(3);
       }
       if (!nat && src === "tab") rec.stageProjectEnd = stageFrameProject();
@@ -1012,7 +1015,7 @@
         encoder: enc.label + (enc.hw ? " (hardware)" : enc.hw === false ? " (software)" : ""), direct, health: rec.health.stop(),
         mic: { label: micLabelOf(mic), channel: prefs.micChannel || "auto", raw: !prefs.clean, peak: +rec.level.maxPeak.toFixed(1), clips: rec.level.clips },
         ...(lastRoomTone ? { room_tone: lastRoomTone } : {}),
-        total: meta.total, duration, events: rec.events, pauses: rec.pauses,
+        total: meta.total, duration, events: rec.events, pauses: rec.pauses, ...(rec.vibeLog && rec.vibeLog.length ? { vibe: rec.vibeLog } : {}),
         note: "t = seconds on the recording clock (pauses removed) when the stage showed `beat`." };
       let result = null;
       if (take) {
@@ -1036,13 +1039,14 @@
       if (rec.seg != null && session && session.segments[rec.seg]) {
         const sg = session.segments[rec.seg];
         sg.duration = duration; sg.lastBeat = state ? state.beat : null; sg.lastBlank = !!(state && state.blank);
+        if (rec.vibeLog && rec.vibeLog.length) sg.vibe = rec.vibeLog; // the music's position during this part (resume from a flag)
         saveSession();
       }
       window.studio.lastSidecar = sidecar;
       const hl = sidecar.health;
       if (hl && (hl.audioLostMs > 40 || (hl.videoFrames && hl.videoDropped / hl.videoFrames > 0.05)))
         setStatus(`Saved — but this take lost ${hl.audioLostMs > 40 ? Math.round(hl.audioLostMs) + " ms of audio" : Math.round(100 * hl.videoDropped / hl.videoFrames) + "% of video frames"}. Preferences → Recording → Quality 720p 30 is much lighter`, "warn");
-      rec.stopAll(); rec = null; window.studio.rec = null;
+      clearInterval(rec.vibeTimer); rec.stopAll(); rec = null; window.studio.rec = null;
       document.body.classList.remove("recording"); $("recBadge").hidden = true; $("bPause").hidden = true; $("recLabel").textContent = "Record";
       if (!devs) { $("camPreview").hidden = true; meterOff(); }
       renderFlags();
@@ -1052,6 +1056,7 @@
     };
     mr.start(1000);
     rec.mark(from ? { beat: from.beat, blank: !!from.blank } : state || { beat: 1, blank: false }); // the goto may not have echoed back yet
+    vibeOnRecord("rolling", { from });
     document.body.classList.add("recording"); $("recBadge").hidden = false; $("bPause").hidden = false; $("recLabel").textContent = "Stop";
     setStatus(`Recording ${hasVideo ? `${QW}×${QH} ${QF} fps (capture ${window.studio.captureSize}${direct ? ", direct" : ", composed"})` : "voice + beat timings"} · ${enc.label}${enc.hw ? " hardware" : enc.hw === false ? " software" : ""}`);
     rec.togglePause = () => {
@@ -3936,14 +3941,60 @@
     if (on) { vibeLoad().then(vibeShow); vibeOutList().then(() => vibeOutApply(true)); }
   }
   // Record / pause / stop drive the music when it is switched on (and "Pause it when …" is ticked)
-  function vibeOnRecord(what) {
+  // ---- the music remembers the take: where it was at every moment (rec.vibeLog, saved with the part in the session
+  // and in the sidecar), so a recording continued from a flag / a beat retake resumes the music exactly there.
+  // A fresh take starts the track from the top.
+  function vibeAt(f) { // the music's track + position at flag f, from the log of the part it is in (null = not logged)
+    const sg = f && session && session.segments[f.seg];
+    return sg && window.KhordegirVibe ? KhordegirVibe.posAt(sg.vibe, f.t) : null;
+  }
+  function vibeLogStart() {
+    if (!rec || !vibe) return;
+    rec.vibeLog = [];
+    const sample = () => {
+      if (!rec || !rec.vibeLog || rec.mr.state !== "recording") return;
+      const p = vibe.position ? vibe.position() : null;
+      if (!p || !p.playing) return;
+      const t = +rec.clock().toFixed(3), last = rec.vibeLog[rec.vibeLog.length - 1];
+      // a sample every 0.5 s (and on every track change) — between two samples the music simply runs on
+      // … and at once when it jumped (the loop starting again, a crossfade to another spot)
+      const jumped = last && Math.abs(p.pos - (last.pos + (t - last.t))) > 0.3;
+      if (last && last.track === p.track && t - last.t < 0.45 && !jumped) return;
+      rec.vibeLog.push({ t, track: p.track, pos: +p.pos.toFixed(3), dur: +(+p.dur || 0).toFixed(3) });
+    };
+    sample();
+    clearInterval(rec.vibeTimer); rec.vibeTimer = setInterval(() => { if (!rec) return; sample(); }, 250);
+  }
+  function vibeOnRecord(what, o) {
     if (!vibe) return;
+    o = o || {};
     const st = vibe.state();
     if (what === "start") {
       if (!prefs.vibe) return;
-      if (!st.playing) { vibeLoad().catch(() => {}); vibeOutSuggest(); vibe.play(); vibeByRec = true; }
+      vibeLoad().catch(() => {});
+      if (!st.playing) vibeOutSuggest();
+      // where the take begins in the music: the flag's moment of the earlier part, or the top of the track; the music
+      // starts that far before it (lead = the pre-roll / countdown you hear first)
+      const at = o.from ? vibeAt(o.from) : { track: prefs.vibeTrack || DEFAULTS.vibeTrack, pos: 0, fresh: true };
+      // a continued take re-syncs exactly when it starts rolling; a fresh take just plays on from the top of the track
+      window.studio.vibeTarget = at && !at.fresh ? at : null;
+      if (at) {
+        let p = at.fresh ? 0 : at.pos - (+o.lead || 0);
+        if (p < 0) p = at.dur > 0 ? (p % at.dur + at.dur) % at.dur : 0;
+        vibe.startAt(at.track, p, st.playing ? 0.6 : Math.min(1.5, +prefs.vibeFade || 0));
+        if (at.track !== prefs.vibeTrack) { prefs.vibeTrack = at.track; save(); }
+      } else if (!st.playing) vibe.play(); // a part recorded before the music was logged: just keep playing
+      vibeByRec = true;
       vibePausedByRec = false;
       if (!window.studio.vibeHinted) { window.studio.vibeHinted = true; setStatus("🎧 Vibe music on — use headphones so the mic doesn't pick it up (it is never in the take)"); }
+    } else if (what === "rolling") {
+      // the take has started: put the music exactly where it belongs (a pre-roll or a slow start can drift it a little)
+      const at = window.studio.vibeTarget;
+      if (prefs.vibe && at && vibe.position) {
+        const p = vibe.position(), want = at.pos;
+        if (p.track !== at.track || Math.abs(p.pos - want) > 0.25) vibe.startAt(at.track, want, 0.4);
+      }
+      vibeLogStart();
     } else if (what === "pause") {
       if (prefs.vibeFollow && st.playing) { vibe.pause(); vibePausedByRec = true; }
     } else if (what === "resume") {

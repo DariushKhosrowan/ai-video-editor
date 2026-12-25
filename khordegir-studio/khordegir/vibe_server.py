@@ -60,9 +60,10 @@ def available() -> Dict[str, Any]:
 
 
 class _Decoder:
-    def __init__(self, path: str, spawn: Callable[[str], Any]):
+    def __init__(self, path: str, spawn: Callable[..., Any], start: float = 0.0):
         self.path, self.spawn = path, spawn
-        self.proc = spawn(path)
+        # start > 0: resume the track there (a recording continued from a flag); the loop after it starts at 0
+        self.proc = spawn(path, start) if start > 0 else spawn(path)
 
     def read(self, nbytes: int) -> bytes:
         buf = b""
@@ -84,8 +85,9 @@ class _Decoder:
                 pass
 
 
-def _spawn_ffmpeg(path: str) -> Any:
-    return subprocess.Popen([shutil.which("ffmpeg") or "ffmpeg", "-v", "error", "-nostdin", "-stream_loop", "-1", "-i", path,
+def _spawn_ffmpeg(path: str, start: float = 0.0) -> Any:
+    ss = ["-ss", f"{start:.3f}"] if start > 0 else []
+    return subprocess.Popen([shutil.which("ffmpeg") or "ffmpeg", "-v", "error", "-nostdin", "-stream_loop", "-1", *ss, "-i", path,
                              "-f", "s16le", "-ar", str(RATE), "-ac", str(CH), "-"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
 
 
@@ -187,6 +189,7 @@ class ServerVibe:
         self.xf_s = 2.0
         self.player: Any = None
         self.frames = 0
+        self.pos0, self.pos_frames, self.dur = 0.0, 0, 0.0   # where in the current track: pos0 + frames since pos_frames
         self.last_ping = clock()
         self.error = ""
         self.alive = True
@@ -210,19 +213,47 @@ class ServerVibe:
             except Exception:
                 pass
 
-    def play(self, track: str, path: str, sink: str = "") -> None:
+    def _track_dur(self, path: str) -> float:
+        try:
+            from .music import duration
+            return float(duration(path))
+        except Exception:  # noqa: BLE001 - unknown length: positions just don't wrap
+            return 0.0
+
+    def position(self) -> float:
+        with self.lock:
+            p = self.pos0 + (self.frames - self.pos_frames) / RATE
+            return round(p % self.dur, 3) if self.dur > 0 else round(p, 3)
+
+    def play(self, track: str, path: str, sink: str = "", at: Optional[float] = None) -> None:
         with self.lock:
             self.error = ""
             if sink != self.sink:
                 self._close_player()
                 self.sink = sink
-            if self.cur is None or path != self.path:
+            if at is not None and at >= 0:
+                # resume exactly there (a recording continued from a flag): a short crossfade if it is already playing
+                if self.cur is not None and self.g_fade > 0.01:
+                    if self.nxt:
+                        self.nxt.close()
+                    self.nxt, self.xf, self.xf_s = _Decoder(path, self.spawn_decoder, float(at)), 0.0, 0.6
+                else:
+                    if self.cur:
+                        self.cur.close()
+                    self.cur = _Decoder(path, self.spawn_decoder, float(at))
+                if path != self.path:
+                    self.dur = self._track_dur(path)
+                self.track, self.path = track, path
+                self.pos0, self.pos_frames = float(at), self.frames
+            elif self.cur is None or path != self.path:
                 if self.cur is not None and self.g_fade > 0.01:
                     self._crossfade(track, path)
                 else:
                     if self.cur:
                         self.cur.close()
                     self.cur, self.track, self.path = _Decoder(path, self.spawn_decoder), track, path
+                self.dur = self._track_dur(path)
+                self.pos0, self.pos_frames = 0.0, self.frames
             self.wanted = True
             self.last_ping = self.clock()
             self._ensure_player()
@@ -235,6 +266,8 @@ class ServerVibe:
         self.nxt, self.xf = _Decoder(path, self.spawn_decoder), 0.0
         self.xf_s = _clamp(self.fade_s, 0.5, 4.0)
         self.track, self.path = track, path
+        self.dur = self._track_dur(path)
+        self.pos0, self.pos_frames = 0.0, self.frames
 
     def set_track(self, track: str, path: str) -> None:
         with self.lock:
@@ -288,7 +321,7 @@ class ServerVibe:
         with self.lock:
             return {"mode": "server", "playing": self.wanted and self.cur is not None, "fading": not self.wanted and self.g_fade > 0,
                     "track": self.track, "sink": self.sink, "volume": self.volume, "ducked": self.ducked,
-                    "time": round(self.frames / RATE, 2), "error": self.error}
+                    "time": round(self.frames / RATE, 2), "pos": self.position(), "dur": self.dur, "error": self.error}
 
     # ---- the audio loop
     def _start(self) -> None:
@@ -366,7 +399,11 @@ def handle(body: Dict[str, Any], music_file: Callable[[str], Path], p: Optional[
         p.set(body.get("volume"), body.get("fade"), body.get("duck"))
     if act == "play":
         track = str(body.get("track") or "")
-        p.play(track, str(music_file(track)), str(body.get("sink") or ""))
+        at = body.get("at")
+        if isinstance(at, (int, float)) and not isinstance(at, bool):
+            p.play(track, str(music_file(track)), str(body.get("sink") or ""), float(at))
+        else:
+            p.play(track, str(music_file(track)), str(body.get("sink") or ""))
     elif act == "next":
         track = str(body.get("track") or "")
         p.set_track(track, str(music_file(track)))

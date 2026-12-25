@@ -141,7 +141,8 @@ def test_recorder_stream_is_the_microphone_only_static():
     start = js.index("  async function startRecording() {")
     end = js.index("  // MediaRecorder-shaped wrapper around the desktop app's native recorder")
     rec = js[start:end]
-    assert "vibe" not in re.sub(r'vibeOnRecord\("\w+"\);?|//[^\n]*', "", rec)  # the recorder never touches the player
+    # the recorder never touches the player's sound: it only tells it when the take starts / stops and logs its position
+    assert not re.search(r"\bvibe\.(?!position)", re.sub(r"//[^\n]*", "", rec))
     assert "audio: false" in rec  # the tab capture brings no page sound (the vibe music would be in it)
     adds = re.findall(r"addTrack\(([^)]*)\)", rec)
     assert adds == ["t"] and "mic.getAudioTracks().forEach((t) => stream.addTrack(t))" in rec

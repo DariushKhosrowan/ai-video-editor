@@ -111,10 +111,10 @@
       const xf = clamp(+cfg.fade || 0, 1.5, 6);
       if (d.el.currentTime >= dur - Math.min(xf, dur / 3)) crossTo(cfg.track, Math.min(xf, dur / 3));
     }
-    function crossTo(id, secs) {
+    function crossTo(id, secs, at) {
       const from = decks[active], to = decks[1 - active];
       load(to, id);
-      try { to.el.currentTime = 0; } catch (_) {}
+      seekEl(to.el, at || 0);
       xfading = true;
       if (ctx) { ramp(to.gain.gain, 1, secs); ramp(from.gain.gain, 0, secs); }
       else { to.mix = 0; from.mix = 1; const steps = Math.max(1, Math.round(secs * 10)); let n = 0;
@@ -123,15 +123,38 @@
       active = 1 - active;
       timers.setTimeout(() => { from.el.pause(); from.mix = null; to.mix = null; xfading = false; fallbackVolumes(); }, secs * 1000 + 60);
     }
-    function play() {
+    // set an element's position, also before its metadata has loaded (then as soon as it has)
+    function seekEl(el, at) {
+      at = Math.max(0, +at || 0);
+      const go = () => { try { el.currentTime = at; } catch (_) {} };
+      if (el.readyState >= 1 || !el.addEventListener) go();
+      else { go(); el.addEventListener("loadedmetadata", function once() { el.removeEventListener && el.removeEventListener("loadedmetadata", once); go(); }); }
+    }
+    // where the music is: the track and the second in it (a recording logs this to resume exactly there later)
+    function position() {
+      const d = decks[active];
+      return { track: (d && d.id) || cfg.track, pos: d ? +d.el.currentTime || 0 : 0, dur: d ? +d.el.duration || 0 : 0, playing: playing && wanted };
+    }
+    // play `track` from `at` seconds: a short crossfade when it is already playing, else a fade in of `fade` s
+    function startAt(track, at, fade) {
+      ensure();
+      if (track) cfg.track = track;
+      if (playing && wanted) { crossTo(cfg.track, clamp(+fade || 0.6, 0.2, 4), at); onChange({}); return; }
+      const d = decks[active];
+      load(d, cfg.track);
+      seekEl(d.el, at);
+      play(fade);
+    }
+    function play(fadeOverride) {
       ensure();
       wanted = true;
       timers.clearTimeout(stopTimer); stopTimer = 0;
       if (ctx && ctx.state === "suspended" && ctx.resume) ctx.resume().catch(() => {});
       const d = decks[active];
       load(d, cfg.track);
-      if (ctx) { ramp(d.gain.gain, 1, 0.05); ramp(fadeG.gain, 1, clamp(+cfg.fade || 0, 0.05, 20)); }
-      else { const steps = Math.max(1, Math.round(clamp(+cfg.fade || 0, 0.1, 20) * 10)); fadeLevel = 0; let n = 0;
+      const fadeIn = fadeOverride != null && Number.isFinite(+fadeOverride) ? +fadeOverride : +cfg.fade || 0;
+      if (ctx) { ramp(d.gain.gain, 1, 0.05); ramp(fadeG.gain, 1, clamp(fadeIn, 0.05, 20)); }
+      else { const steps = Math.max(1, Math.round(clamp(fadeIn, 0.1, 20) * 10)); fadeLevel = 0; let n = 0;
         const iv = timers.setInterval(() => { n += 1; fadeLevel = n / steps; fallbackVolumes(); if (n >= steps || !wanted) timers.clearInterval(iv); }, 100); }
       const p = d.el.play();
       playing = true; onChange({});
@@ -190,7 +213,7 @@
     // for tests / diagnostics: what the player's sound is connected to (it must end at the speakers only)
     function graph() { return { ctx, nodes: { fade: fadeG, duck: duckG, volume: volG, ref: refAn, decks: decks.map((d) => d.gain) }, elements: decks.map((d) => d.el) }; }
     function destroy() { timers.clearInterval(tick); decks.forEach((d) => { d.el.pause(); d.el.removeAttribute && d.el.removeAttribute("src"); }); if (ctx && ctx.close) ctx.close().catch(() => {}); decks = []; ctx = null; playing = wanted = false; }
-    return { play, pause, toggle, setTrack, set, voice, refBands, state, graph, destroy, setSink, get sink() { return sinkId; },
+    return { play: () => play(), pause, toggle, setTrack, set, voice, refBands, position, startAt, state, graph, destroy, setSink, get sink() { return sinkId; },
       get config() { return Object.assign({}, cfg); } };
   }
 
@@ -211,7 +234,7 @@
     let cfg = { track: "audionautix-atlantis", volume: 35, fade: 3, duck: true };
     let sink = "", wanted = false, ducked = false, lastVoice = 0, srv = {}, iv = 0;
     const send = (body) => post(Object.assign({ volume: cfg.volume, fade: cfg.fade, duck: cfg.duck }, body)).then((st) => {
-      srv = st || {};
+      srv = st || {}; srvAt = Date.now();
       if (st && (st.ok === false || st.error)) { if (body.action === "play") wanted = false; onChange({ error: "Vibe music (server): " + (st.error || "failed") }); }
       onChange({});
       return st;
@@ -223,6 +246,11 @@
       if (tickFn.n % 25 === 0) send({ action: "ping" });
     }
     function play() { wanted = true; if (!iv) iv = timers.setInterval(tickFn, 200); onChange({}); return send({ action: "play", track: cfg.track, sink }); }
+    // resume exactly there (the server decodes from `at` with ffmpeg -ss)
+    function startAt(track, at) { if (track) cfg.track = track; wanted = true; if (!iv) iv = timers.setInterval(tickFn, 200); onChange({}); return send({ action: "play", track: cfg.track, sink, at: Math.max(0, +at || 0) }); }
+    // the server's position as of its last answer, moved on by the time since (it answers every few seconds)
+    let srvAt = 0;
+    function position() { const age = wanted && srvAt ? (Date.now() - srvAt) / 1000 : 0; let p = (+srv.pos || 0) + age; if (+srv.dur > 0) p %= +srv.dur; return { track: cfg.track, pos: p, dur: +srv.dur || 0, playing: wanted }; }
     function pause() { if (!wanted) return; wanted = false; ducked = false; onChange({}); return send({ action: "pause" }); }
     function setTrack(id) { if (!id || id === cfg.track) return; cfg.track = id; if (wanted) send({ action: "next", track: id }); onChange({}); }
     function set(c) {
@@ -239,7 +267,7 @@
     function setSink(s) { sink = s || ""; if (wanted) return send({ action: "play", track: cfg.track, sink }).then(() => ({ ok: true })); return Promise.resolve({ ok: true }); }
     function state() { return { playing: wanted, fading: false, track: cfg.track, volume: cfg.volume, ducked, webAudio: false, server: true, sink, time: +srv.time || 0, duration: 0 }; }
     function destroy() { wanted = false; timers.clearInterval(iv); iv = 0; return send({ action: "stop" }); }
-    return { play, pause, toggle: () => (wanted ? pause() : play()), setTrack, set, voice, refBands: () => null, state, setSink, destroy, graph: () => ({ ctx: null, nodes: {}, elements: [] }),
+    return { play, pause, toggle: () => (wanted ? pause() : play()), setTrack, set, voice, refBands: () => null, position, startAt, state, setSink, destroy, graph: () => ({ ctx: null, nodes: {}, elements: [] }),
       get sink() { return sink; }, get config() { return Object.assign({}, cfg); } };
   }
 
@@ -301,7 +329,8 @@
     }
     const api = {
       play: () => pick().play(), pause: () => pick().pause(), toggle: () => pick().toggle(), setTrack: (id) => { web.setTrack(id); srv.setTrack(id); },
-      set: (c) => { web.set(c); srv.set(c); }, voice: (db, sp) => pick().voice(db, sp), refBands: () => (cur === web ? web.refBands() : null), state: () => Object.assign(pick().state(), { mode: cur === srv ? "server" : "browser" }),
+      set: (c) => { web.set(c); srv.set(c); }, voice: (db, sp) => pick().voice(db, sp), refBands: () => (cur === web ? web.refBands() : null),
+      position: () => pick().position(), startAt: (track, at, fade) => pick().startAt(track, at, fade), state: () => Object.assign(pick().state(), { mode: cur === srv ? "server" : "browser" }),
       graph: () => web.graph(), destroy: () => { web.destroy(); if (srv.state().playing) srv.destroy(); }, route, mode: () => (cur === srv ? "server" : "browser"),
       stopServer: () => srv.destroy(), web, server: srv,
     };
@@ -309,7 +338,20 @@
     return api;
   }
 
-  const api = { create, createServer, createRouted, sinkSupported, mergeOutputs, resolveOutput, planOutput, OUR_SINK, DUCK_DB, VOICE_DB };
+  // a take's music log [{t, track, pos, dur}] (t = recording clock, a sample every ~0.5 s) → where the music was at t:
+  // the last sample before t, run on to t, wrapped when the track looped. null when nothing was logged.
+  function posAt(log, t) {
+    if (!Array.isArray(log) || !log.length) return null;
+    t = Math.max(0, +t || 0);
+    let s = log[0];
+    for (const v of log) { if (v && v.t <= t + 1e-6) s = v; else break; }
+    let pos = (+s.pos || 0) + Math.max(0, t - (+s.t || 0));
+    const dur = +s.dur || 0;
+    if (dur > 0 && pos >= dur) pos %= dur;
+    return { track: s.track, pos: +pos.toFixed(3), dur };
+  }
+
+  const api = { create, createServer, createRouted, sinkSupported, posAt, mergeOutputs, resolveOutput, planOutput, OUR_SINK, DUCK_DB, VOICE_DB };
   root.KhordegirVibe = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

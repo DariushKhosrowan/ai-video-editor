@@ -66,6 +66,13 @@ Calm music in your ears while you record, to get the mood — it is **never in t
 - **Use headphones so the mic doesn't pick it up.** The recorder takes the microphone track alone (and the tab capture
   asks for no audio); the player has its own audio graph that ends at your speakers, so the only way music can reach
   the take is through the air from loudspeakers.
+- **The music remembers the take:** a fresh take starts the track from the top (with the countdown). While you record,
+  the music's track and position are logged on the recording clock every 0.5 s (and at every loop / jump) — kept with
+  the part in the session file (`segments[].vibe`) and in the sidecar (`vibe`). Continue from a flag or retake a beat
+  (X) and the music resumes exactly where it was at that moment of the earlier part: it starts the pre-roll / countdown
+  earlier so it is on the spot when the take rolls, and re-syncs with a 0.4 s crossfade if it drifted more than 0.25 s.
+  Works in the browser player and the server player (`ffmpeg -ss`). Parts recorded before this have no log: the music
+  just keeps playing there. Tests: `tests/test_vibe_resume.py`.
 - **Self-detection (speakers):** when the music does reach the mic through the air, *Duck the music while I speak* and the
   footer level meter ignore it. `vibe-echo.js` compares the mic spectrum (16 bands, 150 Hz–7 kHz) with the music the
   player is sending out (an analyser tap after the duck + volume gains): it measures the speaker→mic delay (multi-band
