@@ -147,6 +147,8 @@ def run(meta: Dict[str, Any], ch: Optional[Dict[str, Any]] = None, captions: Opt
     from . import youtube as yt
     from . import youtube_timing as tim
     ch = ch or chn.DEFAULTS
+    if meta.get("folder"):
+        ch = chn.for_episode(ch, meta["folder"])   # a series type (channel.yaml series_types) replaces the calm defaults
     checks: List[Dict[str, str]] = []
 
     def add(cid: str, label: str, status: str, detail: str = "") -> None:
@@ -202,7 +204,11 @@ def run(meta: Dict[str, Any], ch: Optional[Dict[str, Any]] = None, captions: Opt
     text = narration_text(folder, captions)
     hits = sorted({x.group(0).lower() for x in SLEEP_RX.finditer(text)})
     allowed = sleep_words_allowed(folder)
-    if hits and allowed:
+    if ch.get("_series_type") and not (ch.get("checks") or {}).get("no_sleep_words", False):
+        # the bedtime red line belongs to the calm format; a series type (e.g. documentary) opts out of it
+        add("no_sleep", "Narration never mentions sleep", "pass",
+            f"not a bedtime episode (series type: {ch['_series_type']})" + (f" — found: {', '.join(hits)}" if hits else ""))
+    elif hits and allowed:
         add("no_sleep", "Narration never mentions sleep", "warn",
             "found: " + ", ".join(hits) + " — allowed for this video (allow_sleep_words: true in video.yaml)")
     else:

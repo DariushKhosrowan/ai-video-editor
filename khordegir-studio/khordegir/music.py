@@ -63,6 +63,10 @@ XFADE_RANGE = (0.5, 20.0)
 PRESETS: Dict[str, Dict[str, Any]] = {
     "sleep": {"tracks": ["sleep-relaxing-piano"], "level": -14.0, "duck": 0.0, "fade_in": 5.0, "fade_out": 10.0, "xfade": 8.0,
               "label": "Sleep stories: calm piano bed, constant ~-30 LUFS, no ducking, long fades, seamless loop"},
+    # documentary series (channel.yaml series_types.documentary): low atmospheric beds that duck under the narration
+    "documentary": {"tracks": ["km-echoes-of-time-v2", "km-desert-city", "km-lost-frontier"], "level": -16.0, "duck": 9.0,
+                    "fade_in": 3.0, "fade_out": 8.0, "xfade": 4.0,
+                    "label": "Documentary: low atmospheric bed (Kevin MacLeod, CC BY 4.0), ducks under the voice"},
 }
 PREFS_DEFAULTS = {"music": False, "musicTracks": DEFAULT_TRACK, "musicLevel": DEFAULT_LEVEL, "musicDuck": DEFAULT_DUCK,
                   "musicFadeIn": DEFAULT_FADE_IN, "musicFadeOut": DEFAULT_FADE_OUT, "musicStrength": "balanced"}  # musicAuto: auto_from_prefs

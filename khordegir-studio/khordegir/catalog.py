@@ -813,6 +813,8 @@ def channel_context(root: Optional[str | Path] = None, episode: Optional[Dict[st
     from . import playlists as pls
     r = Path(root) if root else chn.find_root()
     ch = chn.load(r)
+    if episode and episode.get("slug"):
+        ch = chn.for_episode(ch, r / "videos" / str(episode["slug"]), r)   # the playlist's series type, if any
     fm = ch.get("format") or {}
     days = ", ".join(f"{s['day'].title()} {s['time']}" for s in (ch.get("schedule") or {}).get("slots") or [])
     d = ch.get("description") or {}
@@ -828,7 +830,11 @@ def channel_context(root: Optional[str | Path] = None, episode: Optional[Dict[st
          f"- Description template, in this order: {', '.join(d.get('sections') or [])}. Welcome line: \"{d.get('welcome', '')}\" · "
          f"subscribe line: \"{d.get('subscribe', '')}\" · hashtags: {' '.join(d.get('hashtags') or [])}",
          f"- Posting slots (UTC): {days}"]
-    if ch.get("rules"):
+    if ch.get("rules") and ch.get("_series_type"):
+        L.append(f"- Series format rules (series type '{ch['_series_type']}' — these replace the calm-format rules; "
+                 "follow the playlist's series bible):")
+        L += [f"  · {x}" for x in ch["rules"]]
+    elif ch.get("rules"):
         L.append("- Format rules (these replace the viral-editor pacing, retention-storytelling and publish-ready rules above: no shock hook, "
                  "no re-hooks or open loops, no subscribe nudge mid-video, no end-screen push, no Shorts):")
         L += [f"  · {x}" for x in ch["rules"]]

@@ -490,6 +490,8 @@ def lint_video(video_dir: str | Path, pkg_root: Path | None = None) -> list[tupl
         from .catalog import lint_style
         issues.extend(lint_style(doc))
         issues.extend(license_issues(vdir, doc, slides))
+    from .series import series_issues
+    issues.extend(series_issues(vdir, doc, [s if isinstance(s, dict) else {} for s in slides]))  # series bible (documentary)
     if is_calm(doc):
         # calm cinema (PRINCIPLES.md → Calm cinema) replaces the fast-format density rules (#20)
         issues.extend(calm_issues(vdir, doc, [s if isinstance(s, dict) else {} for s in slides]))
