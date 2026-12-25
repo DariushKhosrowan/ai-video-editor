@@ -377,7 +377,7 @@
     const vs = (j && j.variants) || []; if (vs.length < 2) return;
     let box = pop.querySelector(".dp-variants");
     if (!box) { box = document.createElement("div"); box.className = "dp-variants"; const h = pop.querySelector(".dp-head"); if (!h) return; h.insertAdjacentElement("afterend", box); }
-    box.innerHTML = `<span class="dp-variants-h">${vs.length} recordings:</span> ` + vs.map((v) => `<button type="button" class="say-online dp-variant${v.id === current ? " on" : ""}" data-do="speak-variant" data-text="${esc(word)}" data-variant="${esc(v.id)}" title="${esc((v.label || "recording") + " — " + (v.source_name || v.source || ""))}">🌐 ${esc(v.label || v.source || "recording")}</button>`).join(" ");
+    box.innerHTML = `<span class="dp-variants-h">${vs.length} recordings:</span> ` + vs.map((v) => `<button type="button" class="${v.id === current ? "say-online dp-variant on" : "say-online dp-variant"}" data-do="speak-variant" data-text="${esc(word)}" data-variant="${esc(v.id)}" title="${esc((v.label || "recording") + " — " + (v.source_name || v.source || ""))}">🌐 ${esc(v.label || v.source || "recording")}</button>`).join(" ");
   }
   // → "played" | "none" (no recording) | "offline" (network failed / too slow) | "ratelimited" (servers busy) | "busy" (recording)
   async function playSample(word, waitMs, variant) {
