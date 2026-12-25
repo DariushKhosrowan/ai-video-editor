@@ -8,7 +8,7 @@
 <script src="/live_ui/theme.js?v=20261224t"></script>
 <link rel="stylesheet" href="/live_ui/theme.css?v=20261224t">
 <script src="/live_ui/live-sync.js?v=20261223a"></script>
-<link rel="stylesheet" href="/live_ui/studio.css?v=20261224t">
+<link rel="stylesheet" href="/live_ui/studio.css?v=20261225v">
 <link rel="stylesheet" href="/live_ui/wordplay.css?v=20261224t">
 <link rel="stylesheet" href="/live_ui/wordlevels.css?v=20261224t">
 </head>
@@ -55,6 +55,7 @@
       <button data-feature="record.read_once" data-act="readOnce">Read this slide again<kbd>Shift+S</kbd></button>
       <button data-feature="record.read_prefs" data-act="prefs" data-tab="prompter">Read-aloud voice &amp; speed…</button>
       <button data-feature="record.pause" data-act="pause">Pause / resume<kbd>K</kbd></button>
+      <button data-feature="record.vibe" data-act="vibePanel" title="Calm music in your headphones while you record — never in the take">Vibe music while recording (headphones only)…</button>
       <hr>
       <label class="check" data-feature="record.flags_toggle"><input type="checkbox" id="mFlags"> Flags: retake from a good point</label>
       <button data-feature="record.flag" data-act="flag" class="needs-flags">Flag: good up to here (record on from it)<kbd>A</kbd></button>
@@ -212,6 +213,25 @@
     <button type="button" id="rtReset" class="btn">Reset</button>
   </div>
   <button id="bNext" class="ctl next" data-feature="controls.next" title="Next (→ / Space / PageDown)">Next ▶</button>
+  <!-- Vibe music while recording (vibe-music.js): plays only to YOUR ears, never into the take — the recorder gets the mic
+       track alone. Its buttons never change slides, and arrow keys pressed on its controls still go to the slides. -->
+  <div id="vibeBar" class="vibe-bar" data-feature="controls.vibe">
+    <button type="button" id="vibePlay" class="ctl vibe" aria-pressed="false" title="Vibe music: play / pause — only in your headphones, never recorded">🎧 ▶</button>
+    <button type="button" id="vibeNext" class="ctl vibe" title="Next vibe track (crossfades)">⏭</button>
+    <button type="button" id="vibeMore" class="ctl vibe" aria-expanded="false" aria-controls="vibePanel" title="Vibe music options">▾</button>
+    <div id="vibePanel" class="vibe-panel" role="group" aria-label="Vibe music while recording" hidden>
+      <label class="check"><input type="checkbox" id="vibeOn"> <span><b>Vibe music while recording</b> — starts with Record, plays only in your ears</span></label>
+      <label>Track <select id="vibeTrack" aria-label="Vibe track"></select></label>
+      <label>Volume <span class="range"><input type="range" id="vibeVol" min="0" max="100" step="1" aria-label="Vibe volume"> <output id="vibeVolVal"></output></span></label>
+      <label>Fade in / out (s) <input type="number" id="vibeFade" min="0" max="20" step="0.5" style="width:5em" aria-label="Vibe fade seconds"></label>
+      <label class="check"><input type="checkbox" id="vibeDuck"> Duck the music while I speak</label>
+      <label class="check"><input type="checkbox" id="vibeFollow"> Pause it when the recording is paused or stopped</label>
+      <p class="vibe-hint" id="vibeHint">🎧 Use headphones so the mic doesn't pick it up.</p>
+      <p class="hint" id="vibeInfo"></p>
+      <p class="hint">Never in the recording: the take gets your microphone only. Loops with a crossfade; works offline.</p>
+      <p><button type="button" class="btn" id="vibeReset" title="Only the vibe music settings go back to their defaults">↺ Reset to defaults</button></p>
+    </div>
+  </div>
   <div id="meter" title="microphone level — aim for peaks in the green band (-12 to -6 dBFS)" data-feature="controls.meter"><div id="meterRms"></div><div id="meterFill"></div><div id="meterHold"></div></div>
   <span id="status" class="status"></span>
 </footer>
@@ -277,6 +297,7 @@
     <label class="check"><input type="checkbox" id="pClean"> Browser noise suppression / echo cancel / auto-gain (keep off: the raw voice is cleaned far better by Podcast voice)</label>
     <label class="check"><input type="checkbox" id="pMonitor"> Headphone monitoring — hear your mic while testing / recording (headphones only; off by default)</label>
     <p><button type="button" class="btn" id="pSoundCheck">Sound check…</button> <span class="hint">5 s of silence (room tone) + 10 s of talking → level, clipping, noise, hum, echo — with plain advice</span></p>
+    <p class="hint">Vibe music while recording (calm music only in your headphones, never in the take): the 🎧 buttons next to Next, ▾ for the track, volume and fades. <button type="button" class="btn" data-act="vibePanel">Vibe music options…</button></p>
     <label class="check"><input type="checkbox" id="pCam"> Webcam picture-in-picture</label>
     <label>Camera <select id="pCamDev"></select></label>
     <label>PiP corner <select id="pCamPos"><option value="br">bottom right</option><option value="bl">bottom left</option><option value="tr">top right</option><option value="tl">top left</option></select></label>
@@ -734,7 +755,8 @@
 <script src="/live_ui/update_view.js?v=20261222a"></script>
 <script src="/live_ui/upload-fields.js?v=20261223a"></script>
 <script src="/live_ui/mix-preview.js?v=20261223a"></script>
-<script src="/live_ui/studio.js?v=20261224t"></script>
+<script src="/live_ui/vibe-music.js?v=20261225a"></script>
+<script src="/live_ui/studio.js?v=20261225v"></script>
 <script src="/live_ui/timeline.js?v=20261224t"></script>
 <script src="/live_ui/dictionary.js?v=20261224t"></script>
 <script src="/live_ui/wordplay.js?v=20261224t"></script>

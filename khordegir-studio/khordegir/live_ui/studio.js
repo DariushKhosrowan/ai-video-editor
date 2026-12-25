@@ -58,6 +58,8 @@
     exportSource: "auto", exportVideo: "recorded", exportQuality: "high", exportExtras: "", exportOpen: false, exportPublish: false, exportPubWhen: "slot",
     jobAutoClose: true, // job-autoclose.js: a job window / Export… closes itself a few seconds after its job ends well
     theme: "system", prompterAlwaysDark: false, // theme.js: Preferences → Appearance (System / Light / Dark; the prompter follows the theme unless "Prompter always dark")
+    // Vibe music while recording (footer 🎧, vibe-music.js): only in your ears, never in the take; not an export setting
+    vibe: false, vibeTrack: "audionautix-atlantis", vibeVolume: 35, vibeFade: 3, vibeDuck: true, vibeFollow: true,
   };
   // the keys Export… shows; "Reset to recommended" / "Save as my default" act on exactly these
   const EXPORT_KEYS = Object.keys(DEFAULTS).filter((k) => /^(logo(?!Bust)|voice|music|export)/.test(k));
@@ -68,6 +70,7 @@
   window.studio = { ready: false, beat: 0, rec: null, prefs: () => prefs, lastTake: null, errors: [], session: null };
   // Upload-only mode (View menu, or offered while only uploads run): the Studio pauses itself — see "upload-only mode"
   const power = { on: false, since: 0 };
+  let vibe = null; // the vibe music player (set up with its controls below); applyPrefs() may run before that line
   // Desktop app (desktop/ — Electron): the stage is recorded by a native NVENC recorder instead of the share picker +
   // canvas + MediaRecorder. Same takes, same beat sidecar, same flags; only the capture path changes.
   const desk = window.khordegirDesktop || null;
@@ -178,6 +181,7 @@
     if (window.KhordegirLive && KhordegirLive.setBindings) KhordegirLive.setBindings(Object.keys(custom).length ? custom : null);
     const sf = $("stageFrame");
     document.body.classList.toggle("visuals-off", !!prefs.visualsOff); $("mVisualsOff").checked = !!prefs.visualsOff; voChip();
+    if (typeof vibeApply === "function") vibeApply();
     if (prefs.visualsOff) { $("nextThumb").hidden = true; if ($("thNext").getAttribute("src")) $("thNext").removeAttribute("src"); }
     // Upload-only mode unloads the stage page: no WebGL / canvas / animation loop runs at all until Resume app
     const want = prefs.visualsOff || power.on ? "about:blank" : "/stage?studio=1" + (prefs.sfx ? "" : "&mute=1") + (prefs.labels ? "&labels=1" : "")
@@ -396,6 +400,7 @@
         lastTitleAt = now;
       }
       levelWatch(peak, db, pdb);
+      if (vibe && prefs.vibeDuck) vibe.voice(db); // vibe music dips while you speak (your ears only)
     };
     meterRaf = setInterval(tick, 50); // 20 Hz is smooth for a meter and a fraction of the work of every frame
     tick();
@@ -771,6 +776,7 @@
     if (testStream) { testStream.getTracks().forEach((t) => t.stop()); testStream = null; }
     meterOn(mic);
     meter.clips = 0; meter.maxDb = -120;
+    vibeOnRecord("start");
     if (from) {
       // put the stage + prompter back on the beat the flag was set on, so the countdown shows the right line
       if (live) { live.go("goto", from.beat); if (state && !!state.blank !== !!from.blank) live.go("blank"); }
@@ -795,6 +801,7 @@
     if (window.studio.cancelCountdown) {
       window.studio.cancelCountdown = false;
       if (!prefs.keepLive) releaseDevices(true);
+      vibeOnRecord("stop");
       setStatus("Recording cancelled"); return;
     }
     window.studio.phase = "compose";
@@ -859,6 +866,8 @@
       window.studio.captureSize = "voice";
     }
     window.studio.directCapture = direct;
+    // what the take hears: the microphone's own tracks, nothing else (the vibe music has no MediaStream at all)
+    window.studio.recAudio = { recorded: stream ? stream.getAudioTracks().map((t) => t.id) : [], mic: mic.getAudioTracks().map((t) => t.id), native: nat };
     let mr, mime, enc;
     if (nat) {
       mime = hasVideo ? "video/mp4" : "audio/mp4";
@@ -1012,14 +1021,15 @@
       renderFlags();
       window.studio.saved = (window.studio.saved || 0) + 1;
       if (window.studio.retakeChain) { window.studio.retakeChain = false; setTimeout(startRecording, 30); } // X: record again from the beat's start
+      else vibeOnRecord("stop");
     };
     mr.start(1000);
     rec.mark(from ? { beat: from.beat, blank: !!from.blank } : state || { beat: 1, blank: false }); // the goto may not have echoed back yet
     document.body.classList.add("recording"); $("recBadge").hidden = false; $("bPause").hidden = false; $("recLabel").textContent = "Stop";
     setStatus(`Recording ${hasVideo ? `${QW}×${QH} ${QF} fps (capture ${window.studio.captureSize}${direct ? ", direct" : ", composed"})` : "voice + beat timings"} · ${enc.label}${enc.hw ? " hardware" : enc.hw === false ? " software" : ""}`);
     rec.togglePause = () => {
-      if (mr.state === "recording") { mr.pause(); t0.pausedAt = performance.now(); rec.pauses.push({ at: +rec.clock().toFixed(3) }); $("recBadge").classList.add("paused"); $("bPause").textContent = "▶"; setStatus("Paused — K to resume"); }
-      else if (mr.state === "paused") { const d = performance.now() - t0.pausedAt; t0.paused += d; t0.pausedAt = 0; rec.pauses[rec.pauses.length - 1].dur = +(d / 1000).toFixed(3); mr.resume(); $("recBadge").classList.remove("paused"); $("bPause").textContent = "❚❚"; setStatus("Recording"); }
+      if (mr.state === "recording") { mr.pause(); t0.pausedAt = performance.now(); rec.pauses.push({ at: +rec.clock().toFixed(3) }); $("recBadge").classList.add("paused"); $("bPause").textContent = "▶"; setStatus("Paused — K to resume"); vibeOnRecord("pause"); }
+      else if (mr.state === "paused") { const d = performance.now() - t0.pausedAt; t0.paused += d; t0.pausedAt = 0; rec.pauses[rec.pauses.length - 1].dur = +(d / 1000).toFixed(3); mr.resume(); $("recBadge").classList.remove("paused"); $("bPause").textContent = "❚❚"; setStatus("Recording"); vibeOnRecord("resume"); }
     };
   }
   // MediaRecorder-shaped wrapper around the desktop app's native recorder, so the take / flags / sidecar code is shared.
@@ -3717,6 +3727,7 @@
     fullscreen: () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}),
     open: (b) => window.open(b.dataset.href, "_blank"), download: (b) => { const a = document.createElement("a"); a.href = b.dataset.href; a.download = b.dataset.name || b.dataset.href.split("/").pop(); a.click(); },
     phone, help, workflow, soundCheck: openSoundCheck, podcastReady: () => { podcastReady(); }, exportDlg: () => openExport(), uploadOnly: () => powerEnter(""), jobsQueue: () => window.KhJobs && window.KhJobs.openQueue(), jobsWindow: () => window.khordegirJobsPopout && window.khordegirJobsPopout.open(true), openRecent, playlists: playlistsDlg, publishDlg: () => publishDlg(),
+    vibePanel: () => { if ($("dlgPrefs").open) $("dlgPrefs").close(); vibePanel(true); },
     youtubeDlg, welcomeDlg: () => welcomeDlg(false), analyticsDlg: () => analyticsDlg(false), exportsDlg: () => exportsDlg(), updateDlg,
   };
   window.studio.act = (name, el) => ACT[name](el);
@@ -3733,6 +3744,116 @@
   if ($("mProjView")) $("mProjView").onchange = () => setProjView($("mProjView").checked);
   if ($("pProjView")) $("pProjView").onchange = () => setProjView($("pProjView").checked);
 
+  // ---- Vibe music while recording (footer 🎧 + ▾ panel; the player is vibe-music.js)
+  // Calm music in YOUR ears while you record, to get the mood — never in the take: the recorder's stream is built from
+  // mic.getAudioTracks() alone and the tab capture asks for no audio; the player only plays to the speakers/headphones.
+  // Its buttons never change slides; arrow keys pressed on its controls still move the slides (they are not swallowed).
+  // var, not let: applyPrefs() → vibeApply() can run before this block has executed
+  var vibeTracks = null, vibeByRec = false, vibePausedByRec = false;
+  vibe = window.KhordegirVibe ? window.KhordegirVibe.create({ onChange: (ev) => { if (ev && ev.error) setStatus(ev.error, true); vibeShow(); } }) : null;
+  window.studio.vibe = vibe;
+  const vibeTitle = (id) => { const t = (vibeTracks || []).find((x) => x.id === id); return t ? t.title + (t.artist ? " — " + t.artist : "") : String(id || "").replace(/^project:/, ""); };
+  async function vibeLoad() {
+    if (vibeTracks) return vibeTracks;
+    try { vibeTracks = ((await (await fetch("/live/music")).json()).tracks || []).filter((t) => t && t.id); } catch (_) { vibeTracks = []; }
+    // the default (Atlantis) first, then the bundled library, then your own files
+    vibeTracks.sort((a, b) => (b.id === DEFAULTS.vibeTrack) - (a.id === DEFAULTS.vibeTrack) || (a.source === "project") - (b.source === "project"));
+    const sel = $("vibeTrack"), cur = prefs.vibeTrack;
+    const missing = cur && !vibeTracks.some((t) => t.id === cur) ? `<option value="${esc(cur)}">${esc(cur)} (missing)</option>` : "";
+    sel.innerHTML = missing + vibeTracks.map((t) => `<option value="${esc(t.id)}">${t.id === DEFAULTS.vibeTrack ? "★ " : ""}${esc(t.title)}${t.artist ? " — " + esc(t.artist) : ""}${t.source === "project" ? " · your file" : ""}</option>`).join("");
+    sel.value = cur;
+    return vibeTracks;
+  }
+  function vibeApply() { // prefs → player + controls (after any change, a section reset, an import …)
+    if (!$("vibeBar")) return;
+    if (vibe) vibe.set({ track: prefs.vibeTrack || DEFAULTS.vibeTrack, volume: +prefs.vibeVolume, fade: +prefs.vibeFade, duck: !!prefs.vibeDuck });
+    vibeShow();
+  }
+  function vibeShow() {
+    if (!$("vibeBar")) return;
+    const st = vibe ? vibe.state() : { playing: false };
+    $("vibeBar").classList.toggle("armed", !!prefs.vibe);
+    $("vibePlay").textContent = st.playing ? "🎧 ❚❚" : "🎧 ▶";
+    $("vibePlay").setAttribute("aria-pressed", st.playing ? "true" : "false");
+    $("vibePlay").title = (st.playing ? "Pause" : "Play") + " vibe music: " + vibeTitle(prefs.vibeTrack) + " — only in your headphones, never recorded";
+    const a = document.activeElement;
+    const put = (id, prop, v) => { const el = $(id); if (el !== a && el[prop] !== v) el[prop] = v; };
+    put("vibeOn", "checked", !!prefs.vibe); put("vibeDuck", "checked", !!prefs.vibeDuck); put("vibeFollow", "checked", !!prefs.vibeFollow);
+    put("vibeVol", "value", String(prefs.vibeVolume)); put("vibeFade", "value", String(prefs.vibeFade));
+    if (vibeTracks && $("vibeTrack") !== a && $("vibeTrack").value !== prefs.vibeTrack) $("vibeTrack").value = prefs.vibeTrack;
+    $("vibeVolVal").textContent = Math.round(prefs.vibeVolume) + "%";
+    $("vibeInfo").textContent = (st.playing ? "Playing: " : "Track: ") + vibeTitle(prefs.vibeTrack) + (vibe ? "" : " (this browser cannot play it)");
+  }
+  function vibePanel(open) {
+    const p = $("vibePanel"), on = open === undefined ? p.hidden : !!open;
+    p.hidden = !on; $("vibeMore").setAttribute("aria-expanded", on ? "true" : "false");
+    if (on) vibeLoad().then(vibeShow);
+  }
+  // Record / pause / stop drive the music when it is switched on (and "Pause it when …" is ticked)
+  function vibeOnRecord(what) {
+    if (!vibe) return;
+    const st = vibe.state();
+    if (what === "start") {
+      if (!prefs.vibe) return;
+      if (!st.playing) { vibeLoad().catch(() => {}); vibe.play(); vibeByRec = true; }
+      vibePausedByRec = false;
+      if (!window.studio.vibeHinted) { window.studio.vibeHinted = true; setStatus("🎧 Vibe music on — use headphones so the mic doesn't pick it up (it is never in the take)"); }
+    } else if (what === "pause") {
+      if (prefs.vibeFollow && st.playing) { vibe.pause(); vibePausedByRec = true; }
+    } else if (what === "resume") {
+      if (vibePausedByRec) { vibePausedByRec = false; vibe.play(); }
+    } else if (what === "stop") {
+      if (prefs.vibeFollow && (st.playing || vibePausedByRec)) vibe.pause();
+      vibeByRec = false; vibePausedByRec = false;
+    }
+  }
+  async function vibeNext() {
+    const list = await vibeLoad();
+    if (!list.length) { setStatus("No music tracks found", true); return; }
+    const i = list.findIndex((t) => t.id === prefs.vibeTrack);
+    prefs.vibeTrack = list[(i + 1) % list.length].id;
+    save(); // the player crossfades to it while playing (vibeApply)
+    setStatus("🎧 Vibe: " + vibeTitle(prefs.vibeTrack));
+  }
+  if ($("vibeBar")) {
+    // the transport never keeps the keyboard focus, so Space / Enter / arrows keep going to the slides
+    const noFocus = (el) => el.addEventListener("mousedown", (ev) => ev.preventDefault());
+    ["vibePlay", "vibeNext", "vibeMore"].forEach((id) => noFocus($(id)));
+    $("vibePlay").onclick = (ev) => {
+      ev.stopPropagation();
+      if (!vibe) { setStatus("This browser cannot play the vibe music", true); return; }
+      vibeLoad().catch(() => {});
+      if (vibe.state().playing) { vibe.pause(); vibePausedByRec = false; } else vibe.play();
+      vibeShow();
+    };
+    $("vibeNext").onclick = (ev) => { ev.stopPropagation(); vibeNext(); };
+    $("vibeMore").onclick = (ev) => { ev.stopPropagation(); vibePanel(); };
+    $("vibeOn").onchange = () => {
+      prefs.vibe = $("vibeOn").checked; save();
+      if (!prefs.vibe && vibe && vibe.state().playing) vibe.pause();
+      else if (prefs.vibe && rec && rec.mr.state === "recording") vibeOnRecord("start");
+      setStatus(prefs.vibe ? "🎧 Vibe music will play while you record — use headphones so the mic doesn't pick it up" : "Vibe music off");
+    };
+    $("vibeTrack").onchange = () => { prefs.vibeTrack = $("vibeTrack").value; save(); };
+    $("vibeVol").addEventListener("input", () => { prefs.vibeVolume = +$("vibeVol").value; vibeApply(); saveSoon(); });
+    $("vibeFade").onchange = () => { const v = parseFloat($("vibeFade").value); prefs.vibeFade = Number.isFinite(v) ? Math.max(0, Math.min(20, v)) : DEFAULTS.vibeFade; save(); };
+    $("vibeDuck").onchange = () => { prefs.vibeDuck = $("vibeDuck").checked; save(); };
+    $("vibeFollow").onchange = () => { prefs.vibeFollow = $("vibeFollow").checked; save(); };
+    $("vibeReset").onclick = () => { resetKeys(SECTION_KEYS.vibe); setStatus("Vibe music settings reset to defaults"); };
+    // arrow keys / PageUp / PageDown on the slider, the picker or a box: the slides move, the control does not change
+    $("vibePanel").addEventListener("keydown", (ev) => {
+      if (!/^(Arrow(Left|Right|Up|Down)|PageUp|PageDown)$/.test(ev.key) || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      ev.preventDefault(); ev.stopPropagation();
+      const a = window.KhordegirLive && KhordegirLive.actionForKey ? KhordegirLive.actionForKey(ev) : null;
+      if (ev.target && ev.target.blur) ev.target.blur();
+      if (a && live && !ev.repeat) live.go(a, undefined, ev.timeStamp);
+    });
+    $("vibePanel").addEventListener("click", (ev) => ev.stopPropagation());
+    document.addEventListener("click", (ev) => { if (!$("vibePanel").hidden && !$("vibeBar").contains(ev.target)) vibePanel(false); });
+    window.studio.vibePanel = vibePanel;
+    vibeApply();
+  }
+
   // ---- "Reset to defaults" per section: every Preferences tab, every Export section, the language → profile map
   const SECTION_KEYS = {
     prompter: ["fs", "mirror", "nextLine", "thumb", "layout", "split", "dictFa", "dictSpeak", "dictFirst", "dictPics", "readVoice", "readRate", "readPitch", "readGap", "readStop"],
@@ -3744,6 +3865,7 @@
     logo: ["logo", "logoOpacity", "logoSize", "logoMargin", "logoPos"],   // your uploaded logo file stays
     voice: Object.keys(DEFAULTS).filter((k) => /^voice/.test(k)),
     music: Object.keys(DEFAULTS).filter((k) => /^music/.test(k)),
+    vibe: Object.keys(DEFAULTS).filter((k) => /^vibe/.test(k)), // the footer 🎧 panel's own "Reset to defaults"
   };
   const EXPORT_SECTIONS = { exSecSource: ["exportSource"], exSecVideo: ["exportVideo", "exportQuality"], exSecVoice: SECTION_KEYS.voice,
     exSecMusic: SECTION_KEYS.music, exSecLogo: SECTION_KEYS.logo, exSecExtras: ["exportExtras", "exportOpen"] };
@@ -3850,6 +3972,7 @@
     $("powerOffer").hidden = true;
     if (reader) readStop("");
     try { exStopPreview(); } catch (_) {}
+    if (vibe && vibe.state().playing) vibe.pause(); // vibe music while recording: nothing plays in Upload-only mode
     if ($("dlgTimeline").open) $("dlgTimeline").close();
     if (testStream) { testStream.getTracks().forEach((t) => t.stop()); testStream = null; meterOff(); }  // Test microphone
     releaseDevices(true);
@@ -3987,7 +4110,7 @@
   let lastLayout = null;
   window.addEventListener("keydown", (ev) => {
     if (power.on) return;  // Upload-only mode: the Studio is paused — Resume app first (no take, no slide change)
-    if (ev.key === "Escape") { closeMenus(); if (reader) readStop("Stopped reading"); return; }
+    if (ev.key === "Escape") { closeMenus(); if (window.studio.vibePanel) window.studio.vibePanel(false); if (reader) readStop("Stopped reading"); return; }
     const tag = (ev.target && ev.target.tagName) || "";
     // a floating panel (Export…) keeps a key only for its text fields and keyboard-focused controls; a button or box you
     // just clicked in it must not swallow Space / R / K: it loses focus and the shortcut runs (float-window.js)

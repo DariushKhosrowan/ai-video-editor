@@ -68,6 +68,10 @@ PRESETS: Dict[str, Dict[str, Any]] = {
                     "fade_in": 3.0, "fade_out": 8.0, "xfade": 4.0,
                     "label": "Documentary: low atmospheric bed (Kevin MacLeod, CC BY 4.0), ducks under the voice"},
 }
+# Vibe music while recording (Studio footer 🎧): played only to the user's ears while recording, never into the take or
+# a finished video — so it is not part of PREFS_DEFAULTS (the export / profile keys); the Studio keeps these with the rest.
+VIBE_TRACK = "audionautix-atlantis"
+VIBE_DEFAULTS = {"vibe": False, "vibeTrack": VIBE_TRACK, "vibeVolume": 35, "vibeFade": 3, "vibeDuck": True, "vibeFollow": True}
 PREFS_DEFAULTS = {"music": False, "musicTracks": DEFAULT_TRACK, "musicLevel": DEFAULT_LEVEL, "musicDuck": DEFAULT_DUCK,
                   "musicFadeIn": DEFAULT_FADE_IN, "musicFadeOut": DEFAULT_FADE_OUT, "musicStrength": "balanced"}  # musicAuto: auto_from_prefs
 STRENGTHS = ("subtle", "balanced", "forward")

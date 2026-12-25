@@ -588,6 +588,12 @@
    "before": "(new) every Export… section showed all its controls at once",
    "after": "Export…: each optional section (Listen to the mix, Podcast voice, External voice enhance, Background music, Logo watermark, Extras, Upload + schedule) is one header row — its switch and a one-line summary of its settings (e.g. 'Auto (smart) · Balanced · Dark Secret'). Its details show only while it is switched on; the ▸ button (click, Enter / Space) or a click on the header folds / unfolds it by hand, remembered per section (prefs.exSecOpen). A section that is off stays folded. aria-expanded / aria-controls, theme tokens, reduced-motion aware.",
    "selector": "#exSecListen,#exSecVoice,#exSecExtVoice,#exSecMusic,#exSecLogo,#exSecExtras,#exSecPublish,.ex-fold,.ex-sum"
+  },
+  {
+   "id": "vibe_music",
+   "before": "(new) — no way to hear calm music while recording",
+   "after": "Footer 🎧 ▶ / ⏭ / ▾ + Record → Vibe music while recording…: a toggle (starts with Record), track picker (library + your project files, default Atlantis by Audionautix), volume, fade in/out, duck while you speak, pause with the recording; loops with a crossfade; only in your ears (the take gets the mic alone); settings saved with the rest, ↺ Reset to defaults",
+   "selector": "#vibeBar,#vibePlay,#vibeNext,#vibePanel,[data-feature='record.vibe']"
   }
  ]
 }
