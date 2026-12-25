@@ -136,7 +136,7 @@ def test_recorder_stream_is_the_microphone_only_static():
     # the player makes no MediaStream at all: nothing a recorder could take
     for bad in ("createMediaStreamDestination", "captureStream", "MediaStream", "MediaRecorder", "getUserMedia", "getDisplayMedia"):
         assert bad not in code, bad
-    assert "ctx.destination" in code and code.count(".connect(") == 5  # deck src→gain, gain→fade, fade→duck→volume→destination
+    assert "ctx.destination" in code and code.count(".connect(") == 6  # deck src→gain, gain→fade, fade→duck→volume→ref tap (analyser)→destination
     # the recorder: every audio track it records is the microphone's
     start = js.index("  async function startRecording() {")
     end = js.index("  // MediaRecorder-shaped wrapper around the desktop app's native recorder")
@@ -169,6 +169,7 @@ class FakeCtx {
   constructor() { this.state = "running"; this.destination = node("destination"); }
   get currentTime() { return clock; }
   createGain() { return node("gain", { gain: Param(1) }); }
+  createAnalyser() { return node("analyser", { fftSize: 2048 }); }
   createMediaElementSource(el) { return node("element", { el }); }
   createMediaStreamDestination() { throw new Error("must never be used"); }
   resume() { return Promise.resolve(); }
@@ -211,7 +212,7 @@ console.log(JSON.stringify(out));
     out = json.loads(r.stdout.strip().splitlines()[-1])
     assert out["src0"] == "/live/music/file?id=audionautix-atlantis" and out["playing"] is True
     assert out["sinks"] == ["destination"] and out["elements"] == 2
-    assert out["kinds"] == ["destination", "element", "gain"]  # no stream destination, no recorder node
+    assert out["kinds"] == ["analyser", "destination", "element", "gain"]  # + the echo-guard tap; no stream destination, no recorder node
     assert out["fadeIn"] == [1, 3] and out["volume"] == 0.25  # 3 s fade in; 50 % on the slider = 0.25 gain
     assert out["ducked"] is True and out["duck"][0] == pytest.approx(10 ** (-10 / 20), abs=1e-6)
     assert out["loopSrc"].endswith("audionautix-atlantis") and out["loopPlaying"] and out["firstStopped"]

@@ -36,7 +36,7 @@
     const onChange = opts.onChange || (() => {});
     const timers = opts.timers || root;
     let cfg = { track: "audionautix-atlantis", volume: 35, fade: 3, duck: true };
-    let ctx = null, fadeG = null, duckG = null, volG = null, decks = [], active = 0;
+    let ctx = null, fadeG = null, duckG = null, volG = null, refAn = null, refBuf = null, refOut = null, decks = [], active = 0;
     let playing = false, wanted = false, ducked = false, lastVoice = 0, tick = 0, stopTimer = 0, xfading = false;
     let fadeLevel = 0; // element-volume fallback
     let sinkId = "";   // the chosen output device ("" = system default); only this player's sound goes there
@@ -57,7 +57,11 @@
       if (ctx) {
         fadeG = ctx.createGain(); duckG = ctx.createGain(); volG = ctx.createGain();
         fadeG.gain.value = 0; duckG.gain.value = 1; volG.gain.value = linVol();
-        fadeG.connect(duckG); duckG.connect(volG); volG.connect(ctx.destination); // speakers / headphones only
+        fadeG.connect(duckG); duckG.connect(volG);
+        // the reference tap (vibe-echo.js): an analyser passes the sound through unchanged, so the graph still ends at
+        // the speakers only; it sees the music exactly as it leaves (after duck + volume) to tell it apart from your voice
+        refAn = ctx.createAnalyser(); refAn.fftSize = ctx.sampleRate > 50000 ? 8192 : 4096; refAn.smoothingTimeConstant = 0;
+        volG.connect(refAn); refAn.connect(ctx.destination); // speakers / headphones only
       }
       for (let i = 0; i < 2; i += 1) {
         const el = makeAudio();
@@ -161,12 +165,21 @@
       if (!cfg.duck && ducked) unduck();
     }
     // the mic level (dBFS, ~20 Hz from the Studio's meter): duck while a voice is there
-    function voice(db) {
+    // speaking (optional): the echo guard's verdict (vibe-echo.js), which already ignores the music the mic hears
+    function voice(db, speaking) {
       if (!cfg.duck || !playing) return;
-      if (db > VOICE_DB) {
+      if (typeof speaking === "boolean" ? speaking : db > VOICE_DB) {
         lastVoice = Date.now();
         if (!ducked) { ducked = true; if (duckG) ramp(duckG.gain, Math.pow(10, DUCK_DB / 20), 0.12); else fallbackVolumes(); }
       }
+    }
+    // the music as it leaves the player, as band powers (vibe-echo.js bandPowers); null when nothing is playing
+    function refBands() {
+      if (!refAn || !playing || !root.KhordegirVibeEcho) return null;
+      if (!refBuf || refBuf.length !== refAn.frequencyBinCount) refBuf = new Float32Array(refAn.frequencyBinCount);
+      refAn.getFloatFrequencyData(refBuf);
+      refOut = root.KhordegirVibeEcho.bandPowers(refBuf, ctx.sampleRate, refAn.fftSize, refOut);
+      return refOut;
     }
     function unduck() { ducked = false; if (duckG) ramp(duckG.gain, 1, 0.8); else fallbackVolumes(); }
     function state() {
@@ -175,9 +188,9 @@
         time: d ? +d.el.currentTime || 0 : 0, duration: d ? +d.el.duration || 0 : 0 };
     }
     // for tests / diagnostics: what the player's sound is connected to (it must end at the speakers only)
-    function graph() { return { ctx, nodes: { fade: fadeG, duck: duckG, volume: volG, decks: decks.map((d) => d.gain) }, elements: decks.map((d) => d.el) }; }
+    function graph() { return { ctx, nodes: { fade: fadeG, duck: duckG, volume: volG, ref: refAn, decks: decks.map((d) => d.gain) }, elements: decks.map((d) => d.el) }; }
     function destroy() { timers.clearInterval(tick); decks.forEach((d) => { d.el.pause(); d.el.removeAttribute && d.el.removeAttribute("src"); }); if (ctx && ctx.close) ctx.close().catch(() => {}); decks = []; ctx = null; playing = wanted = false; }
-    return { play, pause, toggle, setTrack, set, voice, state, graph, destroy, setSink, get sink() { return sinkId; },
+    return { play, pause, toggle, setTrack, set, voice, refBands, state, graph, destroy, setSink, get sink() { return sinkId; },
       get config() { return Object.assign({}, cfg); } };
   }
 
@@ -218,15 +231,15 @@
       if (cfg.track !== before.track) { const t = cfg.track; cfg.track = before.track; setTrack(t); }
       if (wanted && (cfg.volume !== before.volume || cfg.fade !== before.fade || cfg.duck !== before.duck)) send({ action: "set" });
     }
-    function voice(db) {
-      if (!cfg.duck || !wanted || !(db > VOICE_DB)) return;
+    function voice(db, speaking) {
+      if (!cfg.duck || !wanted || !(typeof speaking === "boolean" ? speaking : db > VOICE_DB)) return;
       lastVoice = Date.now();
       if (!ducked) { ducked = true; send({ action: "voice", speaking: true }); }
     }
     function setSink(s) { sink = s || ""; if (wanted) return send({ action: "play", track: cfg.track, sink }).then(() => ({ ok: true })); return Promise.resolve({ ok: true }); }
     function state() { return { playing: wanted, fading: false, track: cfg.track, volume: cfg.volume, ducked, webAudio: false, server: true, sink, time: +srv.time || 0, duration: 0 }; }
     function destroy() { wanted = false; timers.clearInterval(iv); iv = 0; return send({ action: "stop" }); }
-    return { play, pause, toggle: () => (wanted ? pause() : play()), setTrack, set, voice, state, setSink, destroy, graph: () => ({ ctx: null, nodes: {}, elements: [] }),
+    return { play, pause, toggle: () => (wanted ? pause() : play()), setTrack, set, voice, refBands: () => null, state, setSink, destroy, graph: () => ({ ctx: null, nodes: {}, elements: [] }),
       get sink() { return sink; }, get config() { return Object.assign({}, cfg); } };
   }
 
@@ -288,7 +301,7 @@
     }
     const api = {
       play: () => pick().play(), pause: () => pick().pause(), toggle: () => pick().toggle(), setTrack: (id) => { web.setTrack(id); srv.setTrack(id); },
-      set: (c) => { web.set(c); srv.set(c); }, voice: (db) => pick().voice(db), state: () => Object.assign(pick().state(), { mode: cur === srv ? "server" : "browser" }),
+      set: (c) => { web.set(c); srv.set(c); }, voice: (db, sp) => pick().voice(db, sp), refBands: () => (cur === web ? web.refBands() : null), state: () => Object.assign(pick().state(), { mode: cur === srv ? "server" : "browser" }),
       graph: () => web.graph(), destroy: () => { web.destroy(); if (srv.state().playing) srv.destroy(); }, route, mode: () => (cur === srv ? "server" : "browser"),
       stopServer: () => srv.destroy(), web, server: srv,
     };

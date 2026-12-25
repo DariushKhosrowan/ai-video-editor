@@ -66,6 +66,13 @@ Calm music in your ears while you record, to get the mood — it is **never in t
 - **Use headphones so the mic doesn't pick it up.** The recorder takes the microphone track alone (and the tab capture
   asks for no audio); the player has its own audio graph that ends at your speakers, so the only way music can reach
   the take is through the air from loudspeakers.
+- **Self-detection (speakers):** when the music does reach the mic through the air, *Duck the music while I speak* and the
+  footer level meter ignore it. `vibe-echo.js` compares the mic spectrum (16 bands, 150 Hz–7 kHz) with the music the
+  player is sending out right now (an analyser tap after the duck + volume gains), finds the speaker→mic delay by
+  envelope correlation and learns the room coupling per band (fast during the first 2.5 s — the Record countdown —
+  then a slow minimum tracker). Only what is left after subtracting the predicted music counts as your voice: it ducks
+  the music (after 100 ms) and drives the meter; clip warnings stay on the raw signal. Not in the server-player route
+  (an output the page can't reach): there the old level-only ducking applies. Tests: `tests/test_vibe_echo.py`.
 - Its buttons never change slides; arrow keys pressed on its slider / picker still move the slides. Served by the local
   Studio server (`/live/music/file`, HTTP Range), so it works offline. Desktop app: same, the native recorder records
   only the microphone.

@@ -520,7 +520,7 @@ const sinkCalls = [], elSink = [];
 let failIds = new Set(["gone-device"]);
 function node(kind) { return { kind, connect(o) { return o; }, gain: { value: 1, cancelScheduledValues() {}, setValueAtTime() {}, linearRampToValueAtTime(x) { this.value = x; } } }; }
 class Ctx { constructor() { this.state = "running"; this.destination = node("dest"); this.currentTime = 0; }
-  createGain() { return node("gain"); } createMediaElementSource() { return node("el"); } resume() { return Promise.resolve(); } close() { return Promise.resolve(); }
+  createGain() { return node("gain"); } createAnalyser() { return node("analyser"); } createMediaElementSource() { return node("el"); } resume() { return Promise.resolve(); } close() { return Promise.resolve(); }
   setSinkId(id) { sinkCalls.push(id); return failIds.has(id) ? Promise.reject(new Error("NotFoundError: device not found")) : Promise.resolve(); } }
 class OldCtx extends Ctx {} OldCtx.prototype.setSinkId = undefined;
 const makeAudio = () => ({ src: "", currentTime: 0, duration: NaN, paused: true, play() { this.paused = false; return Promise.resolve(); }, pause() { this.paused = true; },

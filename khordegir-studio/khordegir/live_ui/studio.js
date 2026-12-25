@@ -385,6 +385,10 @@
     if (meterCtx.state === "suspended") meterCtx.resume().catch(() => {});
     meterSrc = meterCtx.createMediaStreamSource(stream); meterStream = stream;
     const an = meterCtx.createAnalyser(); an.fftSize = meterCtx.sampleRate > 50000 ? 8192 : 4096; meterSrc.connect(an);
+    an.smoothingTimeConstant = 0; // only the spectrum read below uses it (the echo guard); the level read is time-domain
+    const spec = new Float32Array(an.frequencyBinCount), echo = window.KhordegirVibeEcho;
+    const guard = echo ? echo.createGuard() : null; let micBands = null;
+    window.studio.echoGuard = guard;
     const buf = new Float32Array(an.fftSize), fill = $("meterFill"), rmsBar = $("meterRms"), hold = $("meterHold"), box = $("meter");
     let lastW = "", lastR = "", lastTitleAt = 0;
     Object.assign(meter, { peakDb: -120, holdDb: -120, holdAt: 0, last: performance.now() });
@@ -395,11 +399,23 @@
       for (let i = 0; i < buf.length; i += 1) { const v = buf[i]; sum += v * v; const a = v < 0 ? -v : v; if (a > peak) peak = a; }
       const db = 20 * Math.log10(Math.sqrt(sum / buf.length) + 1e-6), pdb = 20 * Math.log10(peak + 1e-6);
       const now = performance.now(), dt = Math.min(0.5, (now - meter.last) / 1000); meter.last = now;
-      meter.peakDb = Math.max(pdb, meter.peakDb - 24 * dt);
-      if (pdb >= meter.holdDb || now - meter.holdAt > 1500) { meter.holdDb = pdb; meter.holdAt = now; }
+      // Vibe music self-detection (vibe-echo.js): the mic spectrum vs the music the player is sending out right now.
+      // Only the part that is NOT the music counts — for the ducking and for the bar. Clip warnings stay raw.
+      let vdb = db, vpdb = pdb, speaking;
+      const ref = vibe && vibe.refBands ? vibe.refBands() : null;
+      if (guard && ref) {
+        an.getFloatFrequencyData(spec);
+        micBands = echo.bandPowers(spec, meterCtx.sampleRate, an.fftSize, micBands);
+        const g = guard.update(micBands, ref, db, dt);
+        const off = 10 * Math.log10(Math.max(g.fraction, 1e-12));
+        vdb = db + off; vpdb = pdb + off; speaking = g.speaking;
+      } else if (guard && guard.last && guard.last.music) guard.update(new Float64Array(echo.BANDS), null, db, dt); // music stopped: forget the history
+      meter.voiceDb = vdb;
+      meter.peakDb = Math.max(vpdb, meter.peakDb - 24 * dt);
+      if (vpdb >= meter.holdDb || now - meter.holdAt > 1500) { meter.holdDb = vpdb; meter.holdAt = now; }
       if (peak >= 0.985) { meter.clipAt = now; meter.clips += 1; }
       meter.maxDb = Math.max(meter.maxDb, pdb);
-      const w = meterPos(meter.peakDb).toFixed(0) + "%", r = meterPos(db).toFixed(0) + "%";
+      const w = meterPos(meter.peakDb).toFixed(0) + "%", r = meterPos(vdb).toFixed(0) + "%";
       if (w !== lastW) { fill.style.width = w; lastW = w; }
       if (r !== lastR) { rmsBar.style.width = r; lastR = r; }
       const clipped = now - meter.clipAt < 2000;
@@ -407,11 +423,11 @@
       hold.classList.toggle("on", meter.holdDb > METER_FLOOR); hold.classList.toggle("clip", clipped);
       box.classList.toggle("clip", clipped);
       if (now - lastTitleAt > 500) {
-        box.title = `microphone: peak ${pdb.toFixed(0)} dBFS · level ${db.toFixed(0)} dBFS${clipped ? " · CLIPPED" : ""} — aim for peaks in the green band (-12 to -6 dBFS)`;
+        box.title = `microphone: peak ${vpdb.toFixed(0)} dBFS · level ${vdb.toFixed(0)} dBFS${ref ? " (vibe music filtered out)" : ""}${clipped ? " · CLIPPED" : ""} — aim for peaks in the green band (-12 to -6 dBFS)`;
         lastTitleAt = now;
       }
-      levelWatch(peak, db, pdb);
-      if (vibe && prefs.vibeDuck) vibe.voice(db); // vibe music dips while you speak (your ears only)
+      levelWatch(peak, vdb, pdb); // the voice level (music filtered out); clips use the raw peak
+      if (vibe && prefs.vibeDuck) vibe.voice(vdb, speaking); // dips while YOU speak — the music the mic hears is ignored
     };
     meterRaf = setInterval(tick, 50); // 20 Hz is smooth for a meter and a fraction of the work of every frame
     tick();
