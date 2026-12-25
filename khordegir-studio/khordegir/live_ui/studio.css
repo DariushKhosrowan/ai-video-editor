@@ -856,3 +856,15 @@ section[data-pane=cloud] .cs-more ul { padding-left: 18px; line-height: 1.5; }
 section[data-pane=cloud] .cs-more a { color: var(--k-acc); }
 dialog .cs-danger, dialog button.cs-danger { border-color: var(--k-danger); color: var(--k-danger-text); }
 #dlgCloudDelete { width: min(520px, 92vw); }
+/* Vibe music while recording (footer 🎧): its own transport + a small options panel above the footer */
+.vibe-bar { position: relative; display: flex; gap: 6px; align-items: center; }
+.ctl.vibe { padding: 12px 12px; font-size: 16px; white-space: nowrap; }
+.ctl.vibe[aria-pressed="true"] { background: var(--k-hover); border-color: var(--k-ok); color: var(--k-ok); }
+.vibe-bar.armed #vibePlay { border-color: var(--k-acc-line); }
+.vibe-panel { position: absolute; bottom: calc(100% + 12px); left: 0; z-index: 30; width: 360px; display: grid; gap: 8px; padding: 14px 16px;
+  background: var(--k-raised); color: var(--k-text); border: 1px solid var(--k-line-strong); border-radius: 12px; box-shadow: 0 10px 30px var(--k-shadow); font-size: 14px; }
+.vibe-panel[hidden] { display: none; }
+.vibe-panel label { display: flex; gap: 8px; align-items: center; }
+.vibe-panel select { flex: 1; min-width: 0; }
+.vibe-panel p { margin: 0; }
+.vibe-hint { color: var(--k-acc); font-weight: 700; }

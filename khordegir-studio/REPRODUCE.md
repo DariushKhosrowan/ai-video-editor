@@ -54,6 +54,22 @@ python3 -m khordegir golden videos/my-video --update         # snapshot = proof 
    pixel-perfect slides whatever the capture size (Record → Source "voice + beat timings" records only the voice and
    always finishes this way). A take that went back/jumped is re-rendered per beat with a warning (sync can drift there).
 
+### Vibe music while recording (headphones only)
+
+Calm music in your ears while you record, to get the mood — it is **never in the take**.
+
+- Footer **🎧 ▶** plays / pauses it, **⏭** crossfades to the next track, **▾** opens its options (also **Record → Vibe
+  music while recording…**): *Vibe music while recording* on = it starts with **R**; track (the bundled library + your
+  project `music/` files, default ★ **Atlantis — Audionautix**, CC BY 4.0); volume; fade in / out; *Duck the music while I
+  speak*; *Pause it when the recording is paused or stopped*. It loops with a crossfade. **↺ Reset to defaults** resets
+  only these; they are saved with the other settings (`~/.khordegir/prefs.json`, global — not per project).
+- **Use headphones so the mic doesn't pick it up.** The recorder takes the microphone track alone (and the tab capture
+  asks for no audio); the player has its own audio graph that ends at your speakers, so the only way music can reach
+  the take is through the air from loudspeakers.
+- Its buttons never change slides; arrow keys pressed on its slider / picker still move the slides. Served by the local
+  Studio server (`/live/music/file`, HTTP Range), so it works offline. Desktop app: same, the native recorder records
+  only the microphone.
+
 ## The kit
 
 `style: viral-v1` sets: `edit_style: cinematic`, `presenter: hidden`, 16:9, film grain, no burned captions,
