@@ -522,10 +522,13 @@ def cached_image(url: str, timeout: float = 20.0) -> Optional[tuple]:
         return data, _img_type(data), "miss"
 
 
-# ---------------------------------------------------------------- online pronunciation (human recordings)
-# A word's 🔊 plays a real speaker's recording from Wiktionary / Wikimedia Commons (en-us first, then en-gb / en-uk,
-# then other English ones) when one exists and the computer is online; it is downloaded once and kept on disk like the
-# pictures, so the next time it plays offline and uses no data. Words without a recording use the offline Studio voice.
+# ---------------------------------------------------------------- online pronunciation sample (human recordings)
+# The default pronunciation (▶) is OFFLINE: the Studio's own voice (/live/tts: Piper / espeak-ng) — it never waits on
+# the network. Only when the user asks for it (🌐 Online sample, or Preferences → Prompter → Dictionary → Pronunciation
+# source: "Online sample when available") a real speaker's recording from Wiktionary / Wikimedia Commons (en-us first,
+# then en-gb / en-uk, then other English ones) is fetched through net.py; it is downloaded once and kept on disk like
+# the pictures, so the next time it plays offline and uses no data. A failed / slow network is reported, never waited on
+# by the offline path.
 WIKT_API = "https://en.wiktionary.org/w/api.php"
 COMMONS_API = "https://commons.wikimedia.org/w/api.php"
 SAY_NEG_DAYS = 30  # "no recording" answers are remembered this long, then asked again
@@ -593,12 +596,22 @@ def _audio_type(data: bytes) -> str:
     return ""
 
 
-def pronunciation(word: str, timeout: float = 12.0) -> Optional[tuple]:
+def pronunciation(word: str, timeout: float = 12.0, cached_only: bool = False) -> Optional[tuple]:
     """(bytes, content type, "hit" | "miss") of a human recording of an English word, or None (no recording, or
-    offline and not downloaded before). Recordings and "none" answers are cached on disk."""
+    offline and not downloaded before). Recordings and "none" answers are cached on disk. cached_only: never touch the
+    network (a clip already on disk, else None)."""
+    got = pronunciation_sample(word, timeout, cached_only)
+    return (got["data"], got["type"], got["status"]) if got.get("data") else None
+
+
+def pronunciation_sample(word: str, timeout: float = 12.0, cached_only: bool = False) -> Dict[str, Any]:
+    """{"status": "hit" | "miss" | "none" | "offline" | "not_cached" | "invalid", "data"?, "type"?} — like
+    pronunciation(), but says WHY there is no clip: "none" = Wiktionary has no recording of the word (remembered for
+    SAY_NEG_DAYS), "offline" = the network failed or was too slow (not remembered: asked again next time),
+    "not_cached" = cached_only and nothing on disk yet."""
     w = str(word or "").strip()
     if not _WORD.fullmatch(w) or len(w) > 40:
-        return None
+        return {"status": "invalid"}
     key = hashlib.sha256(w.lower().encode("utf-8")).hexdigest()[:32]
     d = say_cache_dir()
     clip, neg = d / f"{key}.audio", d / f"{key}.none"
@@ -609,31 +622,33 @@ def pronunciation(word: str, timeout: float = 12.0) -> Optional[tuple]:
             try:
                 data = clip.read_bytes()
                 os.utime(clip, None)
-                return data, _audio_type(data) or "audio/ogg", "hit"
+                return {"status": "hit", "data": data, "type": _audio_type(data) or "audio/ogg"}
             except OSError:
                 pass
         try:
             if neg.is_file() and time.time() - neg.stat().st_mtime < SAY_NEG_DAYS * 86400:
-                return None
+                return {"status": "none"}
         except OSError:
             pass
+        if cached_only:
+            return {"status": "not_cached"}
         try:
             url = _say_find(w, timeout)
             if not url:
                 d.mkdir(parents=True, exist_ok=True)
                 neg.write_text(str(time.time()))
-                return None
+                return {"status": "none"}
             from . import net
             r = net.request("GET", url, {"User-Agent": "KhordegirStudio/1.0 (dictionary pronunciation)"}, attempts=2,
                             stall=timeout, max_bytes=3_000_000, what="Wikimedia", raise_for_status=True)
             if not img_allowed(r.url or url):
-                return None
+                return {"status": "none"}
             data = r.body[:3_000_000]
         except Exception:
-            return None  # offline / blocked: not remembered, asked again next time
+            return {"status": "offline"}  # offline / blocked / too slow: not remembered, asked again next time
         ct = _audio_type(data)
         if not ct:
-            return None
+            return {"status": "none"}
         try:
             d.mkdir(parents=True, exist_ok=True)
             tmp = clip.with_suffix(f".{os.getpid()}.{threading.get_ident()}.part")
@@ -641,7 +656,7 @@ def pronunciation(word: str, timeout: float = 12.0) -> Optional[tuple]:
             os.replace(tmp, clip)
         except OSError:
             pass
-        return data, ct, "miss"
+        return {"status": "miss", "data": data, "type": ct}
 
 
 def emoji_svg(hexcode: str) -> Optional[bytes]:

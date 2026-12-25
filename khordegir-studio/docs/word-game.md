@@ -24,8 +24,8 @@ About **10 rounds**, mixing these modes (each round picks one the word supports,
 |---|---|---|
 | Picture → word | the picture of the word's meaning (Wikimedia Commons when online; the offline OpenMoji icon otherwise) | 1 of 4 words |
 | Definition → word | its **simple** definition (Simple English Wiktionary; else the pinned / WordNet one), the word hidden | 1 of 4 words |
-| Word → definition | the word, IPA, 🔊 | 1 of 4 definitions (the pinned definition first) |
-| Listen → spell | 🔊, IPA, number of letters | type it (one letter off says "so close" but counts as wrong) |
+| Word → definition | the word, IPA, ▶ 🌐 | 1 of 4 definitions (the pinned definition first) |
+| Listen → spell | ▶ 🌐, IPA, number of letters | type it (one letter off says "so close" but counts as wrong) |
 | Fill the gap | an example sentence (dictionary examples, or the prompter sentence you saved it from) with the word hidden | 1 of 4 words |
 | Synonym / antonym | "Which word means the same as / the opposite of …?" | 1 of 4 words |
 | Matching pairs | 4 words and 4 short meanings (at most one board per session) | tap a word, then its meaning |
@@ -38,9 +38,12 @@ offline word list) and common words fill in; they are never graded. **0–3 save
 Keys: **1–4** choose (pairs: **1–4** the words, **5–8** the meanings), **Enter** checks / next / play again, **Esc**
 closes. Everything is a big button for touch.
 
-Sound: 🔊 always plays on a tap. A word is read aloud **by itself** (when the answer is shown, and at the start of a
-listening round) only when **View → Dictionary: read the word aloud when tapped** is on. The offline Studio voice is used
-when installed, else the browser's voice. Pictures follow Preferences → Prompter → **Show pictures of the meanings**
+Sound: ▶ always plays on a tap — the **offline** voice by default (the Studio voice, else an on-device browser voice;
+never the network) — and 🌐 next to it plays the word's online sample (a real speaker's recording, downloaded once and
+kept) only when tapped; see [dictionary.md](dictionary.md#pronunciation-offline-by-default--online-sample-on-request).
+Preferences → Prompter → Dictionary → **Pronunciation source** = "Online sample when available" makes ▶ use the sample
+when there is one. A word is read aloud **by itself** (when the answer is shown, and at the start of a listening round)
+only when **View → Dictionary: read the word aloud when tapped** is on. Pictures follow Preferences → Prompter → **Show pictures of the meanings**
 (off = no picture rounds, nothing from the network).
 
 ### Review scheduling (Leitner)
@@ -136,10 +139,10 @@ The first time Word Levels opens it builds them in the background (the map says 
 
 ### Playing a level
 
-1. **Meet the words** — the 10 words with IPA, 🔊 (a real speaker's recording when there is one, else the Studio
-   voice), part of speech, the simple meaning and the offline icon when the dictionary has one.
+1. **Meet the words** — the 10 words with IPA, ▶ (the offline voice; 🌐 beside it plays a real speaker's
+   recording on request), part of speech, the simple meaning and the offline icon when the dictionary has one.
 2. **The quiz** — one round per word, in Word Play's round types (picture → word, definition → word, word →
-   definition, 🔊 listen → spell, fill the gap, synonym / antonym, one matching-pairs board). Distractors come from the
+   definition, ▶ listen → spell, fill the gap, synonym / antonym, one matching-pairs board). Distractors come from the
    level's neighbours in the same world and are never graded. Keys **1–4** (pairs **1–8**), **Enter**, **Esc**.
 3. **The result** — 8 of 10 right (**80 %**) passes: ★ (80 %), ★★ (90 %), ★★★ (100 %). Passing opens the next level of
    that world; the best stars are kept. Level 1 of every world is always open.
@@ -157,10 +160,10 @@ as Word Play) and the day streak are shared with Word Play.
 
 ### Pictures, sound, offline
 
-Everything works offline except Wikimedia pictures and human recordings. A picture is loaded only for the round that
+Everything works offline except Wikimedia pictures and the 🌐 online samples (only when asked for). A picture is loaded only for the round that
 shows it, through the cached proxy `/live/dict/img` (offline: the OpenMoji icon, or the meaning as the clue); the "Meet
 the words" list shows only the offline icons. Words are read aloud by themselves only with **View → Dictionary: read
-the word aloud when tapped**; 🔊 always works on a tap; nothing is read while recording.
+the word aloud when tapped**; ▶ (offline) and 🌐 (online sample) always work on a tap; nothing is read while recording.
 
 ### Storage and API
 

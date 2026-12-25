@@ -1,7 +1,7 @@
 # Offline English dictionary on the prompter
 
 Tap a word in the Studio prompter to learn it while you read — **in English**: the word, its base form, IPA, how
-common it is, 🔊, **pictures** of its meanings, a **simple definition** in easy English first, then — as "More detail" —
+common it is, ▶ pronunciation (offline voice; 🌐 a real speaker's recording only when you ask), **pictures** of its meanings, a **simple definition** in easy English first, then — as "More detail" —
 WordNet's numbered definitions for each part of speech (📌 pins your favourite), 1–2 examples, **synonyms** and
 **antonyms**. **Every word** inside a definition, an example or a synonym list is a link: tap it to look it up (← walks
 back). A 🔍 box looks up any word you type, with offline autocomplete. ★ Save keeps it in My words. The text
@@ -40,18 +40,40 @@ The install downloads each file, checks its SHA-256, builds the IPA table, then 
 terminal. Restart `khordegir live` and reload the Studio afterwards. (`KHORDEGIR_CACHE` / `KHORDEGIR_DICT_DIR` move
 the folder `~/.cache/khordegir/dictionary/`.)
 
-For 🔊 the Studio's offline English voice is used when installed (`pip install piper-tts` +
-`python3 -m khordegir voices --install`, see `offline-reader.md`); otherwise the browser's own voice.
+### Pronunciation: offline by default, 🌐 online sample on request
+
+▶ (in the popup, ★ My words, Word Play and Word Levels) plays the **offline** pronunciation by default: the Studio's own
+English voice on this computer (`pip install piper-tts` + `python3 -m khordegir voices --install`, see
+`offline-reader.md`), else one of the browser's **on-device** voices — never an online Google / Microsoft voice, and it
+never waits on the network. With no offline voice at all the status bar says how to install it.
+
+**🌐** next to ▶ (single words only) plays an **online sample** — a real speaker's recording from Wiktionary / Wikimedia
+Commons (en-US first, then en-GB, other English, Lingua Libre) — only when you tap it. It is downloaded once (through
+the Studio's resilient network layer) and kept in `say-cache/` beside the pictures, so the next time it plays without
+internet and without data. When the network is slow (up to ~20 s) or fails, the status bar says so quietly ("The online
+sample could not be loaded (offline or slow network) — ▶ plays the offline voice") and ▶ keeps working; a word with
+no recording says "No online sample for …".
+
+Preferences → Prompter → Dictionary → **Pronunciation source**:
+
+| Setting | ▶ and "read the word aloud when tapped" |
+|---|---|
+| **Offline (default)** | the offline voice; 🌐 only on request |
+| **Online sample when available** | the online sample (cached, or fetched with a ~6 s limit), else — no recording, offline, slow — the offline voice at once |
+
+The choice is saved the moment you pick it (no Save needed); Preferences → Prompter → ↺ Reset this section brings back
+Offline. Phrases and sentences are always read with the offline voice. Nothing is played while recording. Taps on ▶ / 🌐
+never change slides (← → do).
 
 ## In the Studio
 
 | Do | Result |
 |---|---|
-| Click / tap a word | popup: word, IPA, ← base form (running ← run), frequency band (very common / common / less common / rare), 🔊; pictures of its meanings (each captioned with the meaning it shows); **Simple** definitions (Simple English Wiktionary; English Wiktionary where Simple lacks the word or a part of speech); **More detail · WordNet** per part of speech: definitions (2 shown, up to 4 with more…; 1 when Simple is shown first), an example, synonyms, antonyms (— when none), a small picture beside a sense that has one; ★ Save |
+| Click / tap a word | popup: word, IPA, ← base form (running ← run), frequency band (very common / common / less common / rare), ▶ (offline voice) and 🌐 (online sample, on request); pictures of its meanings (each captioned with the meaning it shows); **Simple** definitions (Simple English Wiktionary; English Wiktionary where Simple lacks the word or a part of speech); **More detail · WordNet** per part of speech: definitions (2 shown, up to 4 with more…; 1 when Simple is shown first), an example, synonyms, antonyms (— when none), a small picture beside a sense that has one; ★ Save |
 | Tap a picture | enlarged, with the meaning it shows and its credit line — "Picture: author · licence (link) · Wikimedia Commons (link)"; ✕ or Esc goes back to the entry |
 | Tap any word inside a definition or example | looks that word up in the same popup (its base form: "fruits" → fruit; punctuation stripped; small words like "of" are links too); ← walks back through every word you followed |
 | 🔍 at the bottom of the popup | type any word: suggestions from the offline word list as you type (↑ ↓, Enter, or tap one); Enter looks it up and gives the keyboard back to the prompter; Esc clears |
-| View → **Dictionary: read the word aloud when tapped** (also Preferences → Prompter) | off by default; on: the word you tap — in the prompter, inside the popup, a suggestion — is spoken at once (offline Studio voice, else the browser's voice). Never while recording |
+| View → **Dictionary: read the word aloud when tapped** (also Preferences → Prompter) | off by default; on: the word you tap — in the prompter, inside the popup, a suggestion — is spoken at once with the **Pronunciation source** (offline voice by default). Never while recording |
 | Preferences → Prompter → Dictionary → **Show first** | Simple definitions (default) or WordNet (detailed) first; the other one follows |
 | Preferences → Prompter → Dictionary → **Show pictures of the meanings** | on by default; off = no pictures, nothing loaded from the network |
 | 📍 beside a definition | pins it as your favourite for that word (📌, shown on top next time; kept with My words — pinning saves the word) |
@@ -121,6 +143,7 @@ the prompter text". With it off, nothing Persian is shown and selecting a phrase
   * `pictures: [{id, pos, lemma, definition, picture: {thumb, full, page, file, w, h, licence, licence_url, artist, wikidata, credit} | null, emoji: {hex, name, url, credit} | null}]` (≤ 6 senses), and the same `pictures` / `emoji` on each WordNet sense;
   * `installed.simple`, `installed.pictures`.
   Works with WordNet alone (`fa` stays `[]` without the Persian data; IPA needs CMUdict); with only the simple pack it answers from that.
+* `GET /live/dict/say?word=thorough[&cached=1][&timeout=S]` → the word's online sample (audio, `X-Khordegir-Cache: hit|miss`), fetched only when the Studio asks for it (🌐 or the "online" Pronunciation source). `cached=1` never touches the network; `timeout` is the stall limit (1–15 s). No clip → `{ok: false, reason, error}`: 404 `none` (Wiktionary has no recording; remembered 30 days), 404 `not_cached`, 404 `invalid`, 503 `offline` (network failed / too slow; asked again next time).
 * `GET /live/dict/suggest?q=ban&limit=8` → `{words: ["ban", "bank", "band", …]}` (offline; CMUdict words when the simple pack is missing)
 * `GET /live/dict/emoji/<HEX>.svg` → an OpenMoji icon from the picture pack (offline)
 * `GET /translate?text=…&to=fa` (alias `/live/translate`, also POST JSON) → `{translation, sentences:[{en, fa}], cached, ms}` — Persian extras only; 503 otherwise

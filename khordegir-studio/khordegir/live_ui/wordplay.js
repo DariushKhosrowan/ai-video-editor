@@ -1,6 +1,6 @@
 /* Khordegir Studio — Word Play (data-feature="view.word_play"): a short game that teaches the words saved with ★ in the
    dictionary popup (View → ★ My words). Opened from View → ▶ Word Play… and the ▶ Play button of ★ My words.
-   A session is ~10 rounds mixing: picture → word, simple definition → word, word → definition, 🔊 listen → type the
+   A session is ~10 rounds mixing: picture → word, simple definition → word, word → definition, ▶ listen → type the
    spelling, fill the gap in an example, synonym / antonym, and one matching-pairs board. Only the saved words (their
    pinned / simple / WordNet definitions, examples, synonyms, antonyms, pictures and IPA from /live/dict) are asked;
    distractors come from the other saved words, or from similar dictionary words when few are saved. Everything is
@@ -8,7 +8,8 @@
    Review scheduling: Leitner boxes 1–5 (1, 2, 4, 8, 16 days), saved in ~/.khordegir/words-progress.json through
    GET/POST /live/words/progress in batches (every 4 reviewed words, at the end, on close). XP, a day streak, due count.
    Never while recording: it does not open, closes when Record starts, and reads nothing aloud then. A word is read aloud
-   by itself only when "Read the word aloud when tapped" is on (prefs.dictSpeak); 🔊 always works on a tap.
+   by itself only when "Read the word aloud when tapped" is on (prefs.dictSpeak); ▶ always works on a tap
+   (offline voice by default) and 🌐 plays the online sample of the word only when tapped.
    Keyboard: 1–4 pick (pairs: 1–4 words, 5–8 meanings), Enter checks / next, Esc closes. Touch: big buttons.
    Cheap by design: one innerHTML per round, feedback by class toggles, CSS-only celebration (no canvas), no timers. */
 (function (root) {
@@ -235,7 +236,10 @@
   const lookup = (w) => (D().lookup ? D().lookup(w) : fetch("/live/dict?word=" + encodeURIComponent(w)).then((r) => r.json()).catch(() => ({ ok: false })));
   const getJSON = (u) => fetch(u, { cache: "no-store" }).then((r) => r.json()).catch((e) => ({ ok: false, error: e.message }));
   const postJSON = (u, b) => fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then((r) => r.json());
-  function speak(text) { if (!text || recording()) return; if (D().speak) D().speak(text); }
+  // ▶ = the preferred pronunciation (offline unless Preferences → Pronunciation source says online); 🌐 = the online sample
+  function speak(text, source) { if (!text || recording()) return; if (D().speak) D().speak(text, source ? { source } : undefined); }
+  // in a round the word is not written into the page (listen → spell): the click reads it from the round
+  const sampleBtn = (w, big, list) => { const h = D().onlineButton ? D().onlineButton(w, 'data-wp="say-online"', "wp-say" + (big ? " big" : "")) : ""; return list ? h : h.replace(/ data-text="[^"]*"/, ""); };
   const autoSpeak = () => !!prefs().dictSpeak && !recording();
 
   const G = { day: "", words: [], saved: {}, progress: {}, stats: {}, due: 0, rounds: [], i: 0, answered: false, combo: 0, xp: 0, right: 0,
@@ -364,10 +368,10 @@
       const p = r.clue, src = p.thumb && online() ? (/^https:\/\/(commons|upload)\.wikimedia\.org\//.test(p.thumb) ? "/live/dict/img?u=" + encodeURIComponent(p.thumb) : p.thumb) : p.emoji;
       q = `<div class="wp-pic"><img src="${esc(src)}" alt="a picture of a saved word" referrerpolicy="no-referrer" decoding="async"${p.emoji ? ` data-emoji="${esc(p.emoji)}"` : ""}${src === p.emoji ? ' class="emo"' : ""}><small class="wp-credit">${esc(p.thumb && src !== p.emoji ? p.credit : "")}</small><span class="wp-alt" hidden>${esc(maskWord(c.simple, c).text)}</span></div>`;
     } else if (r.mode === "def2word" || r.mode === "gap") q = `<div class="wp-clue">${r.mode === "gap" ? "“" + esc(r.clue) + "”" : esc(r.clue)}</div>`;
-    else if (r.mode === "word2def") q = `<div class="wp-word">${esc(c.word)} ${c.ipa ? `<span class="wp-ipa">${esc(c.ipa)}</span>` : ""}<button type="button" class="wp-say" data-wp="say" title="Hear it">🔊</button></div>`;
+    else if (r.mode === "word2def") q = `<div class="wp-word">${esc(c.word)} ${c.ipa ? `<span class="wp-ipa">${esc(c.ipa)}</span>` : ""}<button type="button" class="wp-say" data-wp="say" title="Hear it">▶</button>${sampleBtn(c.word)}</div>`;
     else if (r.mode === "synant") q = `<div class="wp-clue">Which word is ${r.kind === "synonym" ? "a <b>synonym</b> of (means the same as)" : "an <b>antonym</b> of (means the opposite of)"} <b class="wp-w">${esc(c.word)}</b>?</div>`;
     if (r.mode === "listen") {
-      body = `<div class="wp-listen"><button type="button" class="wp-say big" data-wp="say" title="Play the word">🔊</button>
+      body = `<div class="wp-listen"><button type="button" class="wp-say big" data-wp="say" title="Play the word">▶</button>${sampleBtn(c.word, true)}
         <div class="wp-hintline">${c.ipa ? `<span class="wp-ipa">${esc(c.ipa)}</span> · ` : ""}${c.word.length} letters${c.pos ? " · " + esc(c.pos) : ""}</div>
         <input type="text" id="wpType" class="wp-type" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type the word" aria-label="Type the word you hear">
         <button type="button" class="primary" data-wp="check">Check ↵</button></div>`;
@@ -403,7 +407,7 @@
     if (ok) G.right += 1; else if (G.missed.indexOf(c) < 0) G.missed.push(c);
     fb.className = "wp-fb " + (ok ? "ok" : "bad");
     fb.innerHTML = (ok ? `✓ Right${gain ? ` · +${gain} XP` : ""}${G.combo > 1 ? ` · combo ×${G.combo}` : ""}` : `✗ It was <b>${esc(c.word)}</b>`)
-      + (r.mode === "pairs" ? "" : ` — <i>${esc(c.pos)}</i> ${esc(c.meaning)}`) + ` <button type="button" class="wp-say" data-wp="say" title="Hear it">🔊</button>`;
+      + (r.mode === "pairs" ? "" : ` — <i>${esc(c.pos)}</i> ${esc(c.meaning)}`) + ` <button type="button" class="wp-say" data-wp="say" title="Hear it">▶</button>${sampleBtn(c.word)}`;
     const card = stage().querySelector(".wp-card"); if (card) card.classList.add(ok ? "won" : "lost");
     if (ok) floatXp(gain);
     G.answered = true; stage().querySelector(".wp-next").hidden = false; hud();
@@ -451,7 +455,7 @@
     stage().innerHTML = `<div class="wp-end" data-feature="word_play.summary"><div class="wp-burst" aria-hidden="true">${Array.from("⭐✨🎉⭐✨🌟⭐✨🎉🌟").filter((x) => x.trim() && x !== "\ufe0f").map((e, i) => `<span style="--a:${i * 36}deg">${e}</span>`).join("")}</div>
       <p class="wp-big">${G.right} / ${n} right · +${G.xp} XP</p>
       <p>🔥 ${streak}-day streak · 📅 ${dueCount(G.words, G.progress, G.day)} still due today</p>
-      ${missed.length ? `<div class="wp-missed"><div class="hint">To practise:</div>${missed.map((c) => `<div><b>${esc(c.word)}</b> <button type="button" class="wp-say" data-wp="say" data-text="${esc(c.word)}" title="Hear it">🔊</button> — ${esc(c.meaning)}</div>`).join("")}</div>` : ""}
+      ${missed.length ? `<div class="wp-missed"><div class="hint">To practise:</div>${missed.map((c) => `<div><b>${esc(c.word)}</b> <button type="button" class="wp-say" data-wp="say" data-text="${esc(c.word)}" title="Hear it">▶</button>${sampleBtn(c.word, false, true)} — ${esc(c.meaning)}</div>`).join("")}</div>` : ""}
       <div class="wp-row"><button type="button" class="primary" data-wp="again">▶ Play again ↵</button><button type="button" data-wp="close">Close</button></div></div>`;
     G.rounds = []; G.answered = true; G.done = true; hud();
     const b = stage().querySelector(".wp-burst"); setTimeout(() => b && b.remove(), 1300);
@@ -483,6 +487,7 @@
     else if (a === "check") check();
     else if (a === "next") next();
     else if (a === "say") speak(b.dataset.text || (r && r.card.word) || "");
+    else if (a === "say-online") speak(b.dataset.text || (r && r.card.word) || "", "online");
     else if (a === "pl" || a === "pr") pairTap(a, b.dataset.w, b);
     else if (a === "again") start();
     else if (a === "start") start();

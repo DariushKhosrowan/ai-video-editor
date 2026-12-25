@@ -50,6 +50,8 @@ dialog.wp { width: min(720px, 94vw); padding: 14px 18px 12px; overflow: auto; }
 dialog input.wp-type { font-size: 22px; text-align: center; min-width: 0; width: min(360px, 80vw); padding: 10px; }
 .wp-say { background: var(--k-bg-23232a); border: 1px solid var(--k-line-383841); border-radius: 8px; cursor: pointer; padding: 2px 8px; font-size: 15px; }
 .wp-say.big { font-size: 40px; padding: 10px 26px; border-radius: 16px; }
+.wp-say.say-online { margin-left: 4px; opacity: .85; }
+.wp-say.big.say-online { font-size: 22px; padding: 8px 14px; vertical-align: middle; }
 .wp-fb { min-height: 24px; font-size: 15px; line-height: 1.45; }
 .wp-fb.ok { color: var(--k-fg-8fe0a8); }
 .wp-fb.bad { color: var(--k-fg-f3a39b); }

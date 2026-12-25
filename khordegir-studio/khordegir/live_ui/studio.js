@@ -47,6 +47,7 @@
     readVoice: "", readRate: 0.9, readPitch: 1, readGap: 0.6, readStop: false,
     dictTap: true, dictLine: false, dictFa: false, // dictionary.js: tap a word → English definitions/synonyms/antonyms; dictFa: show Persian (meaning, phrase translation, line under the prompter)
     dictSpeak: false, dictFirst: "simple", dictPics: true, // dictionary v2: read the word aloud when tapped; Simple or WordNet definitions first; sense pictures
+    dictPronSource: "offline", // ▶ pronunciation: "offline" (the Studio voice, default, never the network) | "online" (a recorded sample when available)
     logo: true, logoFile: "", logoOpacity: 0.35, logoSize: 12, logoMargin: 2.5, logoPos: "br",
     voice: false, voicePreset: "podcast", voiceStrength: "auto", voiceLufs: -16,
     voiceTruePeak: -1, voiceDenoise: "auto", voiceAiMix: "auto", voiceDereverb: "auto", voiceHighpass: "auto", voiceWarmth: 0, voicePresence: 0,
@@ -1530,7 +1531,7 @@
   function openPrefs(tab) {
     const p = prefs;
     fillReadVoices(); $("pReadRate").value = p.readRate; $("pReadRateVal").textContent = `${(+p.readRate).toFixed(2)}×`; $("pReadGap").value = p.readGap; $("pReadStop").checked = !!p.readStop; $("pDictFa").checked = !!p.dictFa;
-    $("pDictSpeak").checked = !!p.dictSpeak; $("pDictFirst").value = p.dictFirst === "wordnet" ? "wordnet" : "simple"; $("pDictPics").checked = p.dictPics !== false;
+    $("pDictSpeak").checked = !!p.dictSpeak; $("pDictFirst").value = p.dictFirst === "wordnet" ? "wordnet" : "simple"; $("pDictPics").checked = p.dictPics !== false; $("pDictPron").value = p.dictPronSource === "online" ? "online" : "offline";
     $("pFs").value = p.fs; $("pMirror").checked = p.mirror; $("pNextLine").checked = p.nextLine; $("pThumb").checked = p.thumb; $("pLayout").value = p.layout; $("pSplit").value = p.split;
     $("pFont").value = p.font; $("pLh").value = p.lh; $("pFg").value = p.fg; $("pBg").value = p.bg; $("pAcc").value = p.acc;
     $("kNext").value = p.keys.next; $("kPrev").value = p.keys.prev; $("kBlank").value = p.keys.blank; $("kRecord").value = p.keys.record; $("kPause").value = p.keys.pause; $("kFlag").value = p.keys.flag; $("kFlagPrev").value = p.keys.flagPrev; $("kFlagNext").value = p.keys.flagNext; $("pFlags").checked = !!p.flags; $("kRetake").value = p.keys.retake; $("kTimeline").value = p.keys.timeline || "t, T";
@@ -1853,7 +1854,7 @@
     const n = (id, d) => (Number.isFinite(parseFloat($(id).value)) ? parseFloat($(id).value) : d);
     Object.assign(prefs, {
       readVoice: $("pReadVoice").value, readRate: Math.max(0.5, Math.min(1.3, n("pReadRate", 0.9))), readGap: Math.max(0, Math.min(5, n("pReadGap", 0.6))), readStop: $("pReadStop").checked, dictFa: $("pDictFa").checked,
-      dictSpeak: $("pDictSpeak").checked, dictFirst: $("pDictFirst").value === "wordnet" ? "wordnet" : "simple", dictPics: $("pDictPics").checked,
+      dictSpeak: $("pDictSpeak").checked, dictFirst: $("pDictFirst").value === "wordnet" ? "wordnet" : "simple", dictPics: $("pDictPics").checked, dictPronSource: $("pDictPron").value === "online" ? "online" : "offline",
       fs: n("pFs", 52), mirror: $("pMirror").checked, nextLine: $("pNextLine").checked, thumb: $("pThumb").checked, layout: $("pLayout").value, split: n("pSplit", 38),
       font: $("pFont").value, lh: n("pLh", 1.32), fg: $("pFg").value, bg: $("pBg").value, acc: $("pAcc").value,
       keys: { next: $("kNext").value, prev: $("kPrev").value, blank: $("kBlank").value, record: $("kRecord").value || "r, R", pause: $("kPause").value || "k, K, Pause", flag: $("kFlag").value || "a, A", flagPrev: $("kFlagPrev").value || "[", flagNext: $("kFlagNext").value || "]", retake: $("kRetake").value || "x, X", timeline: $("kTimeline").value || "t, T" },
@@ -1873,6 +1874,8 @@
   // Appearance: applies (and is saved) the moment you pick it — no Save needed, Cancel does not undo it
   $("pTheme").onchange = () => { prefs.theme = $("pTheme").value; save(); };
   $("pPrompterDark").onchange = () => { prefs.prompterAlwaysDark = $("pPrompterDark").checked; save(); };
+  // Pronunciation source: saved the moment you pick it too (↺ Reset this section brings back Offline)
+  $("pDictPron").onchange = () => { prefs.dictPronSource = $("pDictPron").value === "online" ? "online" : "offline"; save(); setStatus(prefs.dictPronSource === "online" ? "▶ plays the online sample when there is one (else the offline voice) — saved" : "▶ plays the offline voice; 🌐 fetches the online sample — saved"); };
   $("bPerfCheck").onclick = async (ev) => {
     ev.preventDefault(); $("perfHint").textContent = "Checking…";
     const keep = { quality: prefs.quality, encoder: prefs.encoder, mbps: prefs.mbps };
@@ -3856,7 +3859,7 @@
 
   // ---- "Reset to defaults" per section: every Preferences tab, every Export section, the language → profile map
   const SECTION_KEYS = {
-    prompter: ["fs", "mirror", "nextLine", "thumb", "layout", "split", "dictFa", "dictSpeak", "dictFirst", "dictPics", "readVoice", "readRate", "readPitch", "readGap", "readStop"],
+    prompter: ["fs", "mirror", "nextLine", "thumb", "layout", "split", "dictFa", "dictSpeak", "dictFirst", "dictPics", "dictPronSource", "readVoice", "readRate", "readPitch", "readGap", "readStop"],
     look: ["font", "lh", "fg", "bg", "acc"],
     appearance: ["theme", "prompterAlwaysDark"],
     keys: ["keys"],

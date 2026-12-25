@@ -2969,12 +2969,22 @@ class LiveApp:
                         return self._json({"ok": True, "q": q.get("q", ""), "words": dic.suggest(q.get("q", ""), lim)})
                     except Exception as e:  # never break typing: an empty list
                         return self._json({"ok": False, "words": [], "error": str(e)})
-                if p == "/live/dict/say":  # a human recording of a word (Wiktionary / Commons), cached on disk
+                if p == "/live/dict/say":  # 🌐 Online sample: a human recording (Wiktionary / Commons), cached on disk.
+                    # Only on the user's request (the default ▶ is the offline voice, /live/tts). ?cached=1 never
+                    # touches the network; ?timeout= the stall limit in seconds (1–15).
                     from . import dictionary as dic
-                    got = dic.pronunciation((parse_qs(url.query).get("word") or [""])[0])
-                    if got is None:
-                        return self._json({"ok": False, "error": "no recording (or offline)"}, 404)
-                    return self._send(200, got[0], got[1], {"Cache-Control": "max-age=2592000", "X-Khordegir-Cache": got[2]})
+                    q = {k: v[0] for k, v in parse_qs(url.query).items()}
+                    try:
+                        tmo = max(1.0, min(15.0, float(q.get("timeout") or 12)))
+                    except ValueError:
+                        tmo = 12.0
+                    got = dic.pronunciation_sample(q.get("word", ""), tmo, cached_only=q.get("cached") in ("1", "true"))
+                    if got.get("data"):
+                        return self._send(200, got["data"], got["type"], {"Cache-Control": "max-age=2592000", "X-Khordegir-Cache": got["status"]})
+                    why = got.get("status", "none")
+                    msg = {"offline": "the online sample could not be downloaded (offline or slow network)",
+                           "not_cached": "no online sample downloaded yet", "invalid": "not a single English word"}.get(why, "no online sample for this word")
+                    return self._json({"ok": False, "reason": why, "error": msg}, 503 if why == "offline" else 404)
                 if p == "/live/dict/img":  # a dictionary / Word Play picture: downloaded once, then from the disk cache
                     from . import dictionary as dic
                     u = (parse_qs(url.query).get("u") or [""])[0]

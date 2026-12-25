@@ -1,6 +1,7 @@
 /* Khordegir Studio — offline English dictionary on the prompter (data-feature="prompter.dictionary").
-   Tap / click a word in the prompter: a small English-only popup — the word, its base form, IPA, a frequency band, 🔊
-   (the offline Studio voice /live/tts, else speechSynthesis), pictures of its senses (Wikimedia Commons thumbnails when
+   Tap / click a word in the prompter: a small English-only popup — the word, its base form, IPA, a frequency band, ▶
+   (offline: the Studio voice /live/tts, else an on-device browser voice; never the network) and 🌐 Online sample (a
+   real speaker's recording, only when tapped or with Preferences → Pronunciation source = online), pictures of its senses (Wikimedia Commons thumbnails when
    online, OpenMoji icons offline; tap to enlarge, with author + licence), the Simple definitions (Simple English
    Wiktionary, offline) and, as "More detail", WordNet per part of speech: numbered definitions (📌 pins a favourite,
    remembered per word), 1–2 examples, synonyms and antonyms. Every word of a definition / example / synonym is a link:
@@ -87,7 +88,8 @@
       const b = ev.target.closest("[data-do]"); if (!b) return;
       const act = b.dataset.do;
       if (act === "close") close();
-      else if (act === "speak") speak(b.dataset.text || "");
+      else if (act === "speak") speak(b.dataset.text || ""); // ▶: Preferences → Pronunciation source (offline by default)
+      else if (act === "speak-online") speak(b.dataset.text || "", { source: "online" });
       else if (act === "save") save(b);
       else if (act === "look" && b.dataset.word) { hideSugg(pop); tapWord(b.dataset.word); }
       else if (act === "back" && cur && cur.hist && cur.hist.length) back();
@@ -122,7 +124,7 @@
     showWord(prev.word, cur.rect, prev.context || "", { hist: h });
   }
   const head = (word, ipa, extra) => `<div class="dp-head"><b class="dp-word" lang="en">${esc(word)}</b>${ipa ? ` <span class="dp-ipa">${esc(ipa)}</span>` : ""}${extra || ""}
-    <span class="dp-btns">${cur && cur.hist && cur.hist.length ? `<button type="button" data-do="back" title="Back to “${esc(cur.hist[cur.hist.length - 1].word)}”">←</button>` : ""}<button type="button" data-do="speak" data-text="${esc(word)}" title="Pronounce" data-feature="dictionary.speak">🔊</button><button type="button" data-do="close" title="Close (Esc)">✕</button></span></div>`;
+    <span class="dp-btns">${cur && cur.hist && cur.hist.length ? `<button type="button" data-do="back" title="Back to “${esc(cur.hist[cur.hist.length - 1].word)}”">←</button>` : ""}<button type="button" data-do="speak" data-text="${esc(word)}" title="${esc(playTitle())}" aria-label="Pronounce" data-feature="dictionary.speak">▶</button>${onlineButton(word, 'data-do="speak-online"', "dp-online")}<button type="button" data-do="close" title="Close (Esc)">✕</button></span></div>`;
   const words = (list, cls) => list.map((w) => `<button type="button" class="dp-w ${cls || ""}" data-do="look" data-word="${esc(w)}" title="Look up “${esc(w)}”">${esc(w)}</button>`).join(" ");
   // groups (per part of speech) from the server; older servers only send flat senses
   function groupsOf(d) {
@@ -327,7 +329,7 @@
     if (!text) return;
     cur = { kind: "sentence", text };
     const me = cur, short = text.length > 90 ? text.slice(0, 87) + "…" : text;
-    popup(); body().innerHTML = `<div class="dp-head"><span class="dp-en">${esc(short)}</span><span class="dp-btns"><button type="button" data-do="speak" data-text="${esc(text)}" title="Read it aloud">🔊</button><button type="button" data-do="close" title="Close (Esc)">✕</button></span></div><div class="dp-wait">…</div>`;
+    popup(); body().innerHTML = `<div class="dp-head"><span class="dp-en">${esc(short)}</span><span class="dp-btns"><button type="button" data-do="speak" data-text="${esc(text)}" title="Read it aloud — offline voice">🔊</button><button type="button" data-do="close" title="Close (Esc)">✕</button></span></div><div class="dp-wait">…</div>`;
     place(rect);
     const d = await translate(text);
     if (cur !== me) return;
@@ -336,46 +338,88 @@
     popup().querySelector(".dp-wait").outerHTML = html; place(rect);
   }
 
-  // ---------------------------------------------------------------- 🔊 pronunciation
+  // ---------------------------------------------------------------- ▶ pronunciation: offline by default, 🌐 online sample on request
+  // ▶ (the default) is OFFLINE and never waits on the network: the Studio's own voice (/live/tts — Piper / espeak-ng on
+  // this computer), else one of the browser's ON-DEVICE voices (never an online Google / Microsoft voice). A real
+  // speaker's recording (Wiktionary / Commons, /live/dict/say) plays only when asked: the 🌐 Online sample button, or
+  // Preferences → Prompter → Dictionary → Pronunciation source = "Online sample when available" (prefs.dictPronSource).
+  // Downloaded once (server disk cache + this page's memory); a slow / failed network is said quietly in the status bar
+  // and the offline ▶ keeps working.
   let ttsOk = null, audio = null;
-  async function speak(text) {
-    text = String(text || "").trim(); if (!text) return;
-    if (recording()) return;
-    try { window.dispatchEvent(new CustomEvent("khordegir:dict-speak", { detail: { text } })); } catch (_) {} // tests / other panels can listen
+  const isWord = (t) => /^[A-Za-z][A-Za-z'\-]*$/.test(String(t || ""));
+  const pronSource = () => (prefs().dictPronSource === "online" ? "online" : "offline"); // default: offline
+  const playTitle = () => (pronSource() === "online" ? "Pronounce — the online sample when there is one (Preferences → Prompter → Pronunciation source), else the offline voice" : "Pronounce — offline voice (no internet needed)");
+  const samples = new Map(); // word → blob: URL of its online sample (fetched once)
+  const noSample = new Set(); // words Wiktionary has no recording of (this session)
+  const ONLINE_WAIT = { button: 20000, pref: 6000 }; // ms: the explicit button waits longer than the setting
+  function play(url, keep) {
+    if (audio) { try { audio.pause(); } catch (_) {} }
+    audio = new Audio(url); if (!keep) audio.onended = () => URL.revokeObjectURL(url);
+    return audio.play();
+  }
+  // the 🌐 button for a word (Word Play / Word Levels / the popup use it); attrs: the button's action attribute(s)
+  function onlineButton(word, attrs, cls) {
+    if (!isWord(word)) return "";
+    return `<button type="button" class="say-online ${cls || ""}" ${attrs} data-text="${esc(word)}" title="Online sample — a real speaker's recording (Wiktionary / Wikimedia Commons); needs the internet once, then it is kept. ▶ is the offline voice" aria-label="Online sample" data-feature="dictionary.online_sample">🌐</button>`;
+  }
+  // → "played" | "none" (no recording) | "offline" (network failed / too slow) | "busy" (recording)
+  async function playSample(word, waitMs) {
+    const w = word.toLowerCase();
+    if (samples.has(w)) { await play(samples.get(w), true); return "played"; }
+    if (noSample.has(w)) return "none";
+    const ctl = typeof AbortController === "function" ? new AbortController() : null;
+    const timer = ctl ? setTimeout(() => ctl.abort(), waitMs) : 0;
+    try {
+      const r = await fetch(`/live/dict/say?word=${encodeURIComponent(word)}&timeout=${Math.max(1, Math.round(waitMs / 2000))}`, ctl ? { signal: ctl.signal } : {});
+      if (!r.ok) { let j = {}; try { j = await r.json(); } catch (_) {} if (j.reason === "none" || j.reason === "invalid") { noSample.add(w); return "none"; } return "offline"; }
+      const url = URL.createObjectURL(await r.blob());
+      samples.set(w, url); if (samples.size > 200) samples.delete(samples.keys().next().value);
+      if (recording()) return "busy";
+      await play(url, true); return "played";
+    } catch (_) { return "offline"; } finally { clearTimeout(timer); }
+  }
+  // the offline voice: never the network
+  async function speakOffline(text) {
     if (ttsOk === null) ttsOk = fetch("/live/tts/status", { cache: "no-store" }).then((r) => r.json()).then((s) => !!(s && s.engine && (s.engine !== "piper" || s.model_ready))).catch(() => false);
     const rate = Math.max(0.5, Math.min(1.3, +prefs().readRate || 0.9));
-    // a single English word: a real speaker's recording (Wiktionary / Commons), downloaded once and then cached —
-    // more accurate than any synthetic voice; words without one (and phrases) use the voices below
-    if (/^[A-Za-z][A-Za-z'\-]*$/.test(text) && prefs().dictHumanVoice !== false) {
-      try {
-        const r = await fetch(`/live/dict/say?word=${encodeURIComponent(text)}`);
-        if (r.ok) {
-          const url = URL.createObjectURL(await r.blob());
-          if (audio) { try { audio.pause(); } catch (_) {} }
-          audio = new Audio(url); audio.onended = () => URL.revokeObjectURL(url);
-          await audio.play(); return;
-        }
-      } catch (_) { /* offline / no recording: the voices below */ }
-    }
     if (await ttsOk) {
       try {
         const r = await fetch(`/live/tts?rate=${rate.toFixed(2)}&text=${encodeURIComponent(text)}`);
         if (!r.ok) throw new Error("HTTP " + r.status);
-        const url = URL.createObjectURL(await r.blob());
-        if (audio) { try { audio.pause(); } catch (_) {} }
-        audio = new Audio(url); audio.onended = () => URL.revokeObjectURL(url);
-        await audio.play(); return;
-      } catch (_) { /* fall through to the browser's voice */ }
+        if (recording()) return;
+        await play(URL.createObjectURL(await r.blob())); return;
+      } catch (_) { /* the browser's on-device voice below */ }
     }
     const synth = window.speechSynthesis;
-    if (!synth || typeof SpeechSynthesisUtterance !== "function") { status("No voice to pronounce it — install the offline voice: python3 -m khordegir voices --install", true); return; }
+    // on-device voices only: an online one (Google, Microsoft "Online (Natural)") would need the network
+    const v = synth && typeof SpeechSynthesisUtterance === "function" ? synth.getVoices().filter((x) => /^en/i.test(x.lang) && x.localService)[0] : null;
+    if (!v) { status("No offline voice to pronounce it — install it: python3 -m khordegir voices --install", true); return; }
     try {
       synth.cancel();
-      const u = new SpeechSynthesisUtterance(text), v = synth.getVoices().filter((x) => /^en/i.test(x.lang)).sort((a, b) => (b.localService ? 1 : 0) - (a.localService ? 1 : 0))[0];
-      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-US";
-      u.rate = rate; u.onerror = (e) => { if (e.error !== "interrupted" && e.error !== "canceled") status(`The browser's voice failed (${e.error}) — install the offline voice: python3 -m khordegir voices --install`, true); };
+      const u = new SpeechSynthesisUtterance(text);
+      u.voice = v; u.lang = v.lang; u.rate = rate;
+      u.onerror = (e) => { if (e.error !== "interrupted" && e.error !== "canceled") status(`The browser's voice failed (${e.error}) — install the offline voice: python3 -m khordegir voices --install`, true); };
       synth.speak(u);
     } catch (e) { status("Could not pronounce it: " + e.message, true); }
+  }
+  // opts.source: "offline" (▶) | "online" (🌐, explicit) | omitted = the preference (offline unless the user chose online)
+  async function speak(text, opts) {
+    text = String(text || "").trim(); if (!text) return;
+    if (recording()) return;
+    opts = opts || {};
+    const explicit = opts.source === "online", wantOnline = isWord(text) && (explicit || (!opts.source && pronSource() === "online"));
+    try { window.dispatchEvent(new CustomEvent("khordegir:dict-speak", { detail: { text, source: wantOnline ? "online" : "offline", explicit } })); } catch (_) {} // tests / other panels can listen
+    if (explicit && !isWord(text)) { status("An online sample is only for a single English word — ▶ reads it with the offline voice"); return; }
+    if (!wantOnline) return speakOffline(text);
+    if (explicit && !samples.has(text.toLowerCase())) status(`🌐 Getting the online sample of “${text}”…`);
+    const got = await playSample(text, explicit ? ONLINE_WAIT.button : ONLINE_WAIT.pref);
+    try { window.dispatchEvent(new CustomEvent("khordegir:dict-sample", { detail: { text, result: got } })); } catch (_) {}
+    if (got === "played") { if (explicit) status(`🌐 Online sample of “${text}”`); return; }
+    if (got === "busy") return;
+    const why = got === "none" ? `No online sample for “${text}”` : "The online sample could not be loaded (offline or slow network)";
+    if (explicit) { status(`${why} — ▶ plays the offline voice`); return; } // quietly; the offline ▶ stays available
+    status(`${why} — offline voice instead`);
+    return speakOffline(text); // the setting asked for "online when available": fall back to the offline voice
   }
 
   // ---------------------------------------------------------------- ★ My words
@@ -583,6 +627,6 @@
     if (p.dictTap === false) close();
     updateLine();
   }
-  window.KhordegirDict = { wordAt, linkify, apply, openWords, close, showWord, showTranslation, speak, lookup, translate, suggestions };
+  window.KhordegirDict = { wordAt, linkify, apply, openWords, close, showWord, showTranslation, speak, onlineButton, pronSource, playTitle, lookup, translate, suggestions };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
