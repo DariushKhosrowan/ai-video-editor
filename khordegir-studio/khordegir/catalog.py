@@ -547,6 +547,47 @@ CALM_CINEMA_PROMPT = [
 ]
 
 
+# Authentic host + variety (PRINCIPLES.md #26–#30, channel.yaml `authenticity:`, khordegir/authenticity.py): what keeps a
+# faceless channel out of YouTube's "reused / inauthentic content" bucket, adapted to a calm history podcast.
+AUTHENTIC_HOST_PROMPT = [
+    "AUTHENTIC HOST — every Mazda Media episode (calm and documentary; the lint WARNs on the checkable parts, docs/authenticity.md):",
+    "1. Hook first, and strong: the FIRST sentence (the first 3 s) is a startling true fact, a primary-source quote, a mystery question "
+    "or a vivid high-stakes moment. Powerful content, calm delivery: no hype words, no shouting, but never a greeting, a reflection or a "
+    "bland setup in its place. Variety applies to the hook's TYPE, never its strength.",
+    "2. Sign-on right after the hook, within ~30 s: one short calm line with the host's FIRST NAME only — \"I'm Dariush, and this is "
+    "Mazda Media.\" (variations allowed: \"This is Mazda Media, and I'm Dariush.\"). Never a surname, city or other personal details; "
+    "never before the hook. Then the welcome.",
+    "3. An active host, not an encyclopedia narrator: Dariush talks to the viewer (\"you\", \"I\", \"we\"). About one gentle reflection "
+    "or reasoned judgement every ~5 minutes (never more than ~one a minute), always clearly apart from sourced fact: \"The register "
+    "says only 'absent, brewing beer.' [pause] I find it oddly comforting that someone still needed a day off.\" · \"Herodotus says "
+    "more than five million. If I'm honest, the sources make me doubt it.\" Never an opinion on modern politics, never an invented "
+    "personal experience (\"I remember walking these ruins\" is forbidden).",
+    "4. Original synthesis: give the episode its own angle (why this story matters tonight) and at least one primary-source or "
+    "lesser-known detail (log it in FACT-AUDIT.md). Never re-narrate an encyclopedia article.",
+    "5. Variety in form: rotate the hook type, the title pattern, the thumbnail composition and the chapter structure; never the same "
+    "as the previous episode (see PREVIOUS EPISODE in the channel context). Mix elements of several successful videos; never copy "
+    "one video's whole structure.",
+    "6. Voice and pictures: the host records every published episode in his own voice (no stock / default TTS voices). Real PD/CC "
+    "archive first; a famous picture already used in 2 episodes needs another view or detail; AI only for symbolic scenes in the "
+    "channel's warm painterly look; no generic stock footage.",
+    "7. Record it in VIDEO.YAML (top level) and the thumbnail:", "",
+    "```yaml",
+    "authenticity:",
+    "  opening: startling-fact         # startling-fact · source-quote · mystery-question · vivid-moment (+ contradiction in One Past, Two Memories)",
+    "  angle: \"Why a city of paper and wood still feels close tonight\"   # one line: this episode's own angle",
+    "youtube:",
+    "  thumbnail: {file: thumbnail.jpg, text: \"DANCE FOR THE SHOGUN\", concept: \"…\", composition: document}   # portrait · object · document · landscape · architecture · scene · detail",
+    "```", "",
+    "Strong calm hook + sign-on (GOOD):",
+    "  \"In 1691, the ruler of Japan asked a German doctor to dance for him. [pause] So he did. [pause] I'm Dariush, and this is Mazda Media.\"",
+    "  \"'Absent. Brewing beer.' [pause] That is how one worker's day was recorded, three thousand years ago.\"",
+    "Weak or bland (BAD): \"Welcome back to Mazda Media. Tonight, settle in for a calm story about Edo.\" · \"Long ago, Japan was a very "
+    "different place.\" · \"I've always found Japanese history fascinating.\" (a reflection instead of the hook) · \"You WON'T BELIEVE "
+    "what this shogun did!\" (hype).",
+    "Before you answer, check the AUTHENTICITY CHECKLIST (channel context) item by item.", "",
+]
+
+
 def master_prompt(name: str = DEFAULT_STYLE) -> str:
     if load_style(name).get("prompt"):
         return _master_prompt_v2(name)
@@ -749,7 +790,7 @@ def _master_prompt_v2(name: str) -> str:
           "  publish_at: \"<NEXT FREE SLOT from the channel context, YYYY-MM-DDTHH:MM:SSZ>\"",
           "  synthetic_media: false           # true only when realistic AI scenes could pass for real footage",
           "  chapters: [\"0:00 <welcome>\", \"<m:ss> <chapter>\"]   # one per chapter, timed at the channel's words per minute",
-          "```", "", *CALM_CINEMA_PROMPT,
+          "```", "", *CALM_CINEMA_PROMPT, *AUTHENTIC_HOST_PROMPT,
           "## 4b. RETENTION MAP", "One fenced block that starts with ```retention — one line per storytelling device, in order:",
           "`00:04 · beat 2 · hook-consequence · the silence after «نه»` (estimate at 150 words per minute).", "",
           "SCHEMA — beat = `template` + `say` + `act` + `chapter_title` + the component's fields (+ optional directives).",
@@ -835,9 +876,34 @@ def channel_context(root: Optional[str | Path] = None, episode: Optional[Dict[st
                  "follow the playlist's series bible):")
         L += [f"  · {x}" for x in ch["rules"]]
     elif ch.get("rules"):
-        L.append("- Format rules (these replace the viral-editor pacing, retention-storytelling and publish-ready rules above: no shock hook, "
+        L.append("- Format rules (these replace the viral-editor pacing, retention-storytelling and publish-ready rules above: a strong hook in "
+                 "the first 3 s told in the calm voice (no shock words), "
                  "no re-hooks or open loops, no subscribe nudge mid-video, no end-screen push, no Shorts):")
         L += [f"  · {x}" for x in ch["rules"]]
+    au = ch.get("authenticity") or {}
+    host = au.get("host") or {}
+    if au.get("rules"):
+        L.append(f"- Host: {host.get('name', 'Dariush')} (first name only on air) · sign-on after the hook: \"{host.get('sign_on', '')}\" · "
+                 f"hook types: {', '.join(au.get('opening_types') or [])} · thumbnail compositions: {', '.join(au.get('thumbnail_compositions') or [])}")
+        L.append("- Authentic host rules (every format; PRINCIPLES.md #26–#30):")
+        L += [f"  · {x}" for x in au["rules"]]
+    if au.get("checklist"):
+        L.append("- AUTHENTICITY CHECKLIST (answer each before you output the package):")
+        L += [f"  · {x}" for x in au["checklist"]]
+    if episode and episode.get("slug"):
+        try:
+            from .authenticity import episode_record, previous_episode
+            from .project import load_yaml
+            ep_dir = r / "videos" / str(episode["slug"])
+            vy = ep_dir / "video.yaml"
+            me = load_yaml(vy.read_text(encoding="utf-8")) if vy.is_file() else {}
+            prev = previous_episode(ep_dir, me if isinstance(me, dict) else {}, r)
+            if prev:
+                pr = episode_record(prev[1])
+                L.append(f"- PREVIOUS EPISODE ({prev[0]}): hook type {pr['opening'] or '?'} · title pattern {pr['title_pattern'] or '?'} · "
+                         f"thumbnail composition {pr['composition'] or '?'} — use a different one of each.")
+        except Exception:
+            pass
     L += ["", "PLAYLISTS (playlists/*.yaml — what exists, in order, and how far each episode is):"]
     all_pl = pls.list_all(r)
     for pl in all_pl:

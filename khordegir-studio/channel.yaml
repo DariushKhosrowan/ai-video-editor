@@ -43,7 +43,59 @@ schedule:
   - {day: wed, time: '20:00'}
   - {day: fri, time: '20:00'}
   - {day: sun, time: '20:00'}
+authenticity:                      # authentic host + variety, every format (PRINCIPLES.md #26–#30, khordegir/authenticity.py, docs/authenticity.md)
+  host:
+    name: Dariush                  # first name only on air; never a surname, city or other personal details
+    show: Mazda Media
+    sign_on: I'm Dariush, and this is Mazda Media.   # right after the hook, within ~30 s; variations allowed
+    sign_on_examples:
+    - I'm Dariush, and this is Mazda Media.
+    - This is Mazda Media, and I'm Dariush.
+    - I'm Dariush. Welcome to Mazda Media.
+    - I'm Dariush, and tonight, on Mazda Media, we follow her into the city.
+  opening_types: [startling-fact, source-quote, mystery-question, vivid-moment]   # the hook's TYPE rotates, never its strength
+  thumbnail_compositions: [portrait, object, document, landscape, architecture, scene, detail]
+  checks:                          # soft WARNs in `khordegir lint` (calm-engine episodes)
+    reflections_per_minutes: 5     # about one host reflection every ~5 minutes of narration
+    reflections_max_per_minute: 1  # never more than ~one a minute
+    sign_on_within_s: 45           # ~30 s target; 45 s tolerance for a longer cold open
+    max_image_episodes: 2          # one source picture in at most 2 episodes of the channel
+    max_clip_episodes: 3           # one B-roll clip in at most 3 episodes
+    host_name: Dariush
+    host_private: [Khosrowan]      # words the narration must never say (surname)
+  rules:                           # mirrored in PRINCIPLES.md #26–#30 (a test checks it)
+  - Active host, not a narrator reciting an encyclopedia; the host is Dariush, speaking to the viewer in his own recorded voice.
+  - Hook first; the first sentence (the first 3 seconds) is a strong hook — a startling true fact, a primary-source quote, a mystery question or a vivid high-stakes moment — powerful content, calm delivery; never a greeting, a reflection or a bland setup.
+  - Sign-on right after the hook, within ~30 seconds; a short calm line with the first name only ("I'm Dariush, and this is Mazda Media.", variations allowed); never a surname, city or other personal details, never before the hook.
+  - Gentle first-person reflections and reasoned historical judgements, sparingly (about one every ~5 minutes, never more than ~one a minute), always clearly separated from sourced fact; no opinions on modern politics; never invented personal experiences.
+  - Original synthesis, not encyclopedia re-narration; every episode has its own angle (why this story matters tonight, authenticity.angle) and at least one primary-source or lesser-known detail, logged in FACT-AUDIT.md.
+  - Variety in form, never in calm or hook strength; rotate the hook type and record it (authenticity.opening), no two consecutive episodes with the same hook type, title pattern or thumbnail composition, vary the chapter structure, mix elements of several successful videos and never copy one video's structure.
+  - The host's own recorded voice on every published episode; no stock or default TTS voices (TTS only for drafts, marked draft - true).
+  - Real PD/CC archive pictures first; one source picture in at most 2 episodes and one B-roll clip in at most 3, AI images only for symbolic scenes in the channel's own warm painterly look, no generic stock footage.
+  - Fewer, better episodes; every episode passes the authenticity checklist before it is published.
+  checklist:                       # pre-publish, every episode (PRINCIPLES.md #30)
+  - The first sentence is a strong hook (startling fact, source quote, mystery question or vivid moment), delivered calmly.
+  - The host signs on with his first name right after the hook, within ~30 s; no surname or personal details.
+  - At least one gentle reflection or reasoned judgement in the host's voice, kept apart from sourced fact.
+  - Active voice to the viewer ("you", "I"), not a passive encyclopedia read.
+  - A unique angle (authenticity.angle) and at least one primary-source or lesser-known detail in FACT-AUDIT.md.
+  - Hook type differs from the previous episode's (authenticity.opening).
+  - Title pattern and thumbnail composition differ from the previous episode's.
+  - Recorded in the host's own voice (no TTS on a published cut).
+  - Image reuse checked (no source picture in more than 2 episodes, no clip in more than 3); no generic stock footage.
+  - khordegir lint shows no authenticity warnings (or each remaining one is a conscious choice noted in package.md).
+  channel_description_draft:       # DRAFT for the owner to approve; not published by any tool. Paste it yourself into
+    status: draft                  # YouTube Studio → Customization → Basic info → Description once approved.
+    text: |-
+      I'm Dariush, and Mazda Media is where I tell true stories from history, slowly, at the end of the day.
+
+      I have always loved the moments the sources let slip: a worker's excuse for missing a shift, carved into a stone register; a doctor asked to dance for the ruler of Japan; a pay slip that gave a new mother extra bread. Those small, human details are what I go looking for.
+
+      Every episode is one story, told in my own voice. I read the old documents and the historians, and I tell you what we know, what we can only guess, and, now and then, what I make of it. No hype and no shouting, just a quiet quarter of an hour with the past.
+
+      Pour yourself something warm, and stay a while.
 rules:                             # the calm format, mirrored from PRINCIPLES.md
+- Strong hook in the first 3 seconds, delivered in the calm voice; a startling fact, a primary-source quote, a mystery question or a vivid moment (powerful content, calm delivery), then the host's sign-on and the welcome.
 - 15 minutes maximum (~1,300–1,650 words at ~110 wpm; aim 12–15 min), 3–5 calm chapters, a gentle welcome and a quiet close.
 - Never says the aim is to make viewers sleepy or bored, and never mentions sleep. The calm tone does the work.
 - Warm, slow (~110 wpm), gentle, sensory detail, even rhythm, marked pauses.
@@ -80,6 +132,8 @@ series_types:                      # per-playlist format exceptions: a playlist 
       subscribe: Subscribe to Mazda Media for the next episode of the series.
       hashtags: ['#history', '#historydocumentary', '#mazdamedia']
       sections: [summary, chapters, sources, music, images, subscribe, hashtags]
+    authenticity:                  # the hook types of this series (the contradiction cold open is its signature)
+      opening_types: [contradiction, startling-fact, source-quote, mystery-question, vivid-moment]
     checks:
       no_sleep_words: false        # the bedtime red line does not apply
       banned_phrases: [shocking, unbelievable, the truth they hid, everything you know is wrong]

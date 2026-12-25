@@ -58,6 +58,8 @@ Colours: gold **#D4A52A** on charcoal **#0A0E15**. Themes `mazda-media` (EN) / `
 - Never says the aim is to make viewers sleepy or bored, and never mentions sleep. The calm tone does the work.
 - Warm, slow (~110 wpm), gentle, sensory detail, even rhythm, marked pauses (`[pause]` in the script). Plain native English.
 - No hype, no cliffhangers, re-hooks or open loops, no gore or anxious content, no self-help.
+- Strong hook in the first 3 seconds, delivered in the calm voice; a startling fact, a primary-source quote, a mystery question or a vivid moment (powerful content, calm delivery), then the host's sign-on and the welcome. Calm is the delivery, never a weaker hook (#27).
+- An active host, Dariush, in his own voice, with sparing reflections and an original angle; variety in form from episode to episode (#26–#30).
 
 **Shape:** 15 minutes maximum (~1,300–1,650 words at ~110 wpm; aim 12–15 min), 3–5 calm chapters, a gentle welcome and a quiet close. More frequent short episodes while the channel is new (owner decision 2026-12-21).
 
@@ -157,7 +159,7 @@ and the master prompt; `khordegir/series.py` lint; tests `tests/test_series_docu
 
 > خلاصه: عکس واقعیِ آزاد اول، قلاب با عدد، یک «دنبال کن» وسط ویدیو، صفحهٔ پایانی با دو ویدیو، لحن بی‌طرف، منبع برای هر عدد، سه شورتس.
 
-**Scope (2026-12-21):** hook/re-hook, subscribe-nudge, density and Shorts rules apply to fast explainer / legacy viral formats, not Mazda Media calm episodes; licensing, sourcing and neutral-tone rules apply everywhere.
+**Scope (2026-12-21):** hook/re-hook, subscribe-nudge, density and Shorts rules apply to fast explainer / legacy viral formats, not Mazda Media calm episodes; licensing, sourcing and neutral-tone rules apply everywhere. **Hook (2026-12-25):** calm episodes keep a strong hook in the first 3 s too (a startling fact, a source quote, a mystery or a vivid high-stakes moment), only delivered calmly with no shock words or slammed visuals; see #27.
 
 Learned building "Can Congress Stop Trump's War?" (Dec 2026). The measurable parts are WARNs in `khordegir lint`
 (style viral-v2 `publish` block → `catalog.lint_publish`, licence log → `lint.license_issues`); MASTER-PROMPT.md carries all of them.
@@ -194,6 +196,65 @@ Learned building "Can Congress Stop Trump's War?" (Dec 2026). The measurable par
 - It is generated from `video.yaml` (still the only source of truth) and rewritten automatically by `new`, `lint`, `stills`, `build`/`render`, `finish`, `reel`, `images` and whenever the Studio loads a project; on demand: `python3 -m khordegir script <project>`. Never edit it by hand. Commit it with the deck.
 - `tests/test_script_md.py` guards it.
 
+## اصل ۲۶ · میزبان واقعی، نه راوی دانشنامه (درخواست صاحب پروژه، ۲۰۲۶-۱۲-۲۵) / #26 An authentic host, not an encyclopedia narrator
+
+> خلاصه: یوتیوب محتوای «تکراری/ساختهٔ AI» را از درآمد محروم می‌کند. Mazda Media یک میزبان واقعی دارد: داریوش، با صدای خودش، که بعد از قلاب با نام کوچکش خودش را معرفی می‌کند، گاهی برداشت شخصی و آرامش را می‌گوید و برای هر قسمت زاویهٔ خودش را دارد.
+
+Why (from "YouTube's NEW Rules For Faceless Channels", 2026-12): faceless is fine, but channels that re-narrate Wikipedia through AI with a passive voice are being demonetized as reused / inauthentic content. Adapted for a calm history channel:
+- Active host, not a narrator reciting an encyclopedia; the host is Dariush, speaking to the viewer in his own recorded voice.
+- Sign-on right after the hook, within ~30 seconds; a short calm line with the first name only ("I'm Dariush, and this is Mazda Media.", variations allowed); never a surname, city or other personal details, never before the hook.
+- Gentle first-person reflections and reasoned historical judgements, sparingly (about one every ~5 minutes, never more than ~one a minute), always clearly separated from sourced fact; no opinions on modern politics; never invented personal experiences.
+- Original synthesis, not encyclopedia re-narration; every episode has its own angle (why this story matters tonight, `authenticity.angle`) and at least one primary-source or lesser-known detail, logged in FACT-AUDIT.md.
+
+Good (calm, active, separated from fact):
+- "The register says only this: 'absent, brewing beer.' [pause] I find it oddly comforting that three thousand years ago, someone still needed a day off."
+- "Herodotus says Xerxes led more than five million people into Greece. If I'm honest, the sources make me doubt it; most historians today think the army was a small fraction of that."
+- "We don't know what she thought that night. What strikes me is that she kept the letter."
+
+Bad:
+- "The Persian Empire was founded in 550 BC by Cyrus the Great. It was the largest empire of its time." (encyclopedia read, no host, no angle)
+- "I remember walking through these ruins myself…" (an invented personal experience)
+- "Honestly, I think this is just like today's politicians." (modern political opinion)
+- "I'm Dariush Khosrowan, from …" (surname and personal details on air)
+
+## اصل ۲۷ · قلاب قوی، تنوع در فرم (درخواست صاحب پروژه، ۲۰۲۶-۱۲-۲۵) / #27 A strong hook, variety in form
+
+> خلاصه: قلاب همیشه قوی است (در ۳ ثانیهٔ اول)، فقط با لحن آرام. نوع قلاب، الگوی عنوان، ترکیب تامبنیل و ساختار فصل‌ها از قسمتی به قسمت بعد عوض می‌شود؛ آرامش و قدرت قلاب هرگز.
+
+- Hook first; the first sentence (the first 3 seconds) is a strong hook — a startling true fact, a primary-source quote, a mystery question or a vivid high-stakes moment — powerful content, calm delivery; never a greeting, a reflection or a bland setup.
+- Variety in form, never in calm or hook strength; rotate the hook type and record it (authenticity.opening), no two consecutive episodes with the same hook type, title pattern or thumbnail composition, vary the chapter structure, mix elements of several successful videos and never copy one video's structure.
+- Hook types (`authenticity.opening`): `startling-fact`, `source-quote`, `mystery-question`, `vivid-moment` (+ `contradiction` for One Past, Two Memories). The first-person reflection never replaces or delays the hook. Thumbnail compositions (`youtube.thumbnail.composition`): portrait, object, document, landscape, architecture, scene, detail.
+
+Good hook (calm voice, strong content, first 3 s):
+- startling-fact: "In 1691, the ruler of Japan asked a German doctor to dance for him. [pause] So he did."
+- source-quote: "'Absent. Brewing beer.' [pause] That is how one worker's day was recorded, three thousand years ago."
+- mystery-question: "Why did the builders of Newgrange, five thousand years ago, cut a narrow window that lets in the sun on only a few mornings a year?"
+- vivid-moment: "The Thames is frozen solid, and on the ice, someone is roasting an ox."
+Then: "I'm Dariush, and this is Mazda Media. Pour yourself something warm…"
+
+Bad hook:
+- "Welcome back to Mazda Media. Tonight, settle in for a calm story about Edo." (greeting first, no hook)
+- "Long ago, Japan was a very different place." (bland setup)
+- "I've always found Japanese history fascinating." (a reflection in place of the hook)
+- "You WON'T BELIEVE what this shogun did!" (hype; the content is strong, the delivery must stay calm)
+
+## اصل ۲۸ · صدای خود، تصویرهای خود (درخواست صاحب پروژه، ۲۰۲۶-۱۲-۲۵) / #28 Own voice, own look
+
+- The host's own recorded voice on every published episode; no stock or default TTS voices (TTS only for drafts, marked draft - true).
+- Real PD/CC archive pictures first; one source picture in at most 2 episodes and one B-roll clip in at most 3, AI images only for symbolic scenes in the channel's own warm painterly look, no generic stock footage.
+- The reuse index is the channel's own LICENSES logs: `khordegir lint` compares the Commons sources in this episode's `img/LICENSES.md` with every other episode's and WARNs past the limits.
+
+## اصل ۲۹ · هویت کانال (درخواست صاحب پروژه، ۲۰۲۶-۱۲-۲۵) / #29 Channel identity
+
+- The channel is a person, not a "cool history channel": host Dariush (first name only), the gold flame-crest "M" (unique, ours), the calm voice, and an About text written in his own words.
+- The About text draft lives in `channel.yaml` → `authenticity.channel_description_draft` (status: draft). No tool publishes it: the owner approves it and pastes it himself into YouTube Studio → Customization → Basic info. Never a ChatGPT-sounding description ("Welcome to our channel, where we explore the fascinating world of…").
+
+## اصل ۳۰ · کمتر، بهتر: چک‌لیست اصالت (درخواست صاحب پروژه، ۲۰۲۶-۱۲-۲۵) / #30 Fewer, better: the authenticity checklist
+
+- Fewer, better episodes; every episode passes the authenticity checklist before it is published.
+- The checklist is `channel.yaml` → `authenticity.checklist` (strong calm hook first · first-name sign-on right after it · at least one reflection apart from fact · active voice · unique angle + one primary-source or lesser-known detail · hook type, title pattern and thumbnail composition differ from the previous episode · own voice · image reuse checked · no authenticity lint warnings left unexplained).
+- Enforced softly: `khordegir lint` WARNs (`khordegir/authenticity.py`, docs `docs/authenticity.md`, tests `tests/test_authenticity.py`) on calm-engine episodes — never ERRORs, so older episodes still lint with 0 errors. The master prompt carries all of it (AUTHENTIC HOST section).
+
 ## English (for contributors / AI)
 Preview == output · deterministic seek rendering · video.yaml is the only source of truth · templates are data + schema · user transforms on an outer wrapper, GSAP on the inner node · themes are semantic tokens · Persian/RTL first, DOM text · offline, 127.0.0.1 only · one implementation per logic (Python) · every PR ships a test.
 Red lines: no new templates/themes/FX before the MVP loop works; no terminal/code/keyframes for users; nothing that breaks editor-free rebuilds; no preview/output divergence; nothing in the SCAM webcam zone; no cloud/paid dependency in the core path; ≤30 template folders; no merge/force-push without owner approval; license-compatible deps only (GSAP no-code clause flagged, unverified).
@@ -205,3 +266,8 @@ Channel: Mazda Media (was English Convey until 2026-12-17) = since 2026-12-21 ca
 #24 Every multi-step job is resumable; never redo finished work (khordegir/steps.py, docs/resumable-jobs.md).
 Series One Past, Two Memories (playlists/one-past-two-memories.md): documentary exception for that playlist only (series_type documentary): no bedtime suffix, ~145 wpm 11–14 min, cold open on a contradiction, paid-off curiosity loops, documentary music bed, never a country treated as one person, end with understanding not a verdict; accuracy/licensing/brand/calm picture engine unchanged.
 #25 Script file: every video folder keeps script.md (the full narration from video.yaml, by chapter), auto-regenerated by new/lint/stills/build/finish/Studio load and `khordegir script`; never hand-edited, always committed.
+#26 Authentic host: Dariush, the owner's own voice, an active host talking to the viewer, a first-name-only sign-on right after the hook (within ~30 s), sparing reflections and reasoned judgements kept apart from sourced fact (no modern politics, no invented experiences), an original angle + one primary-source or lesser-known detail per episode.
+#27 Strong hook, variety in form: the first 3 s are always a strong hook (startling fact, source quote, mystery question, vivid moment) in the calm voice; the hook type, title pattern, thumbnail composition and chapter structure rotate between consecutive episodes, never the calm or the hook's strength.
+#28 Own voice, own look: the host's recorded voice on every published cut (TTS drafts only), real PD/CC archive first, one source picture in ≤ 2 episodes and one clip in ≤ 3, AI only symbolic in the channel's look, no generic stock footage.
+#29 Channel identity: a person (Dariush), a unique logo, an About text in his own words (draft in channel.yaml, pasted by the owner).
+#30 Fewer, better: the authenticity checklist (channel.yaml authenticity.checklist) before every publish; lint WARNs on the checkable parts.

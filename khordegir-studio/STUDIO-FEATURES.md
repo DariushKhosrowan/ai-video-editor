@@ -82,6 +82,7 @@ big **Record** and **Next**) and every other feature in the menu bar (File · Cr
 | Feature | Where |
 |---|---|
 | **Playlists & YouTube publishing**: playlists/*.yaml (order, status planned → scripted → recorded → published, moved forward automatically), Copy export text, compile; Publish with every field filled (title, description, tags, thumbnail, playlist, next free slot Mon/Wed/Fri/Sun 20:00 UTC), dry run, upload kit, upload | Channel → Playlists… / Publish to YouTube…; CLI `khordegir playlist …`, `khordegir publish`, `khordegir youtube login` — see `docs/youtube-publish.md` |
+| **Authentic host & variety lint** (2026-12-25, PRINCIPLES #26–#30): soft WARNs on calm-engine episodes — strong hook in the first sentence (no greeting / reflection / bland setup), first-name sign-on right after it ("I'm Dariush, and this is Mazda Media."), host reflections present but sparing, an `authenticity.angle`, hook type / title pattern / thumbnail composition different from the previous episode, own voice (TTS only with `draft: true`), source pictures reused in ≤ 2 episodes (clips ≤ 3); the master prompt carries the rules, the checklist and the previous episode's record | `khordegir lint videos/<slug>` · channel.yaml → `authenticity:` — see `docs/authenticity.md` |
 
 ## YouTube Pro + one-click update (2026-12-21)
 

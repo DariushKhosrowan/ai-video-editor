@@ -444,6 +444,29 @@ slides:
 
 Moves: push-in, pull-out, pan-left/right, tilt-up/down, drift-left/right, traverse-left/right (a full journey across a wide painting — use its whole high-resolution image), traverse-up/down (a tall page); never the same move twice in a row. Pictures: public-domain / CC paintings and photos first, large originals for push-ins and traverses. Clips: only public-domain or free-licence footage (Wikimedia Commons, Internet Archive / Prelinger, Pexels / Pixabay), logged in img/LICENSES.md — never clips from films or TV, not even short "fair use" ones (YouTube's Content ID claims or blocks them).
 
+AUTHENTIC HOST — every Mazda Media episode (calm and documentary; the lint WARNs on the checkable parts, docs/authenticity.md):
+1. Hook first, and strong: the FIRST sentence (the first 3 s) is a startling true fact, a primary-source quote, a mystery question or a vivid high-stakes moment. Powerful content, calm delivery: no hype words, no shouting, but never a greeting, a reflection or a bland setup in its place. Variety applies to the hook's TYPE, never its strength.
+2. Sign-on right after the hook, within ~30 s: one short calm line with the host's FIRST NAME only — "I'm Dariush, and this is Mazda Media." (variations allowed: "This is Mazda Media, and I'm Dariush."). Never a surname, city or other personal details; never before the hook. Then the welcome.
+3. An active host, not an encyclopedia narrator: Dariush talks to the viewer ("you", "I", "we"). About one gentle reflection or reasoned judgement every ~5 minutes (never more than ~one a minute), always clearly apart from sourced fact: "The register says only 'absent, brewing beer.' [pause] I find it oddly comforting that someone still needed a day off." · "Herodotus says more than five million. If I'm honest, the sources make me doubt it." Never an opinion on modern politics, never an invented personal experience ("I remember walking these ruins" is forbidden).
+4. Original synthesis: give the episode its own angle (why this story matters tonight) and at least one primary-source or lesser-known detail (log it in FACT-AUDIT.md). Never re-narrate an encyclopedia article.
+5. Variety in form: rotate the hook type, the title pattern, the thumbnail composition and the chapter structure; never the same as the previous episode (see PREVIOUS EPISODE in the channel context). Mix elements of several successful videos; never copy one video's whole structure.
+6. Voice and pictures: the host records every published episode in his own voice (no stock / default TTS voices). Real PD/CC archive first; a famous picture already used in 2 episodes needs another view or detail; AI only for symbolic scenes in the channel's warm painterly look; no generic stock footage.
+7. Record it in VIDEO.YAML (top level) and the thumbnail:
+
+```yaml
+authenticity:
+  opening: startling-fact         # startling-fact · source-quote · mystery-question · vivid-moment (+ contradiction in One Past, Two Memories)
+  angle: "Why a city of paper and wood still feels close tonight"   # one line: this episode's own angle
+youtube:
+  thumbnail: {file: thumbnail.jpg, text: "DANCE FOR THE SHOGUN", concept: "…", composition: document}   # portrait · object · document · landscape · architecture · scene · detail
+```
+
+Strong calm hook + sign-on (GOOD):
+  "In 1691, the ruler of Japan asked a German doctor to dance for him. [pause] So he did. [pause] I'm Dariush, and this is Mazda Media."
+  "'Absent. Brewing beer.' [pause] That is how one worker's day was recorded, three thousand years ago."
+Weak or bland (BAD): "Welcome back to Mazda Media. Tonight, settle in for a calm story about Edo." · "Long ago, Japan was a very different place." · "I've always found Japanese history fascinating." (a reflection instead of the hook) · "You WON'T BELIEVE what this shogun did!" (hype).
+Before you answer, check the AUTHENTICITY CHECKLIST (channel context) item by item.
+
 ## 4b. RETENTION MAP
 One fenced block that starts with ```retention — one line per storytelling device, in order:
 `00:04 · beat 2 · hook-consequence · the silence after «نه»` (estimate at 150 words per minute).

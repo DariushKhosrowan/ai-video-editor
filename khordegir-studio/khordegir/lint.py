@@ -495,6 +495,9 @@ def lint_video(video_dir: str | Path, pkg_root: Path | None = None) -> list[tupl
     if is_calm(doc):
         # calm cinema (PRINCIPLES.md → Calm cinema) replaces the fast-format density rules (#20)
         issues.extend(calm_issues(vdir, doc, [s if isinstance(s, dict) else {} for s in slides]))
+        # authentic host + variety (PRINCIPLES #26–#30, docs/authenticity.md): soft WARNs only
+        from .authenticity import authenticity_issues
+        issues.extend(authenticity_issues(vdir, doc, [s if isinstance(s, dict) else {} for s in slides]))
     else:
         issues.extend(lint_hint(doc, vdir))
         # visual density (PRINCIPLES #20): no photo on 2 beats in a row, <= 2 uses, a fast-cut opening

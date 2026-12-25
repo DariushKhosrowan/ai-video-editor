@@ -32,6 +32,10 @@ English; sentences mostly under ~25 words; one line of context before any name, 
    supported, when a number is disputed (give the range), and when something is legend.
 5. **Make history human:** ambition, fear, humiliation, survival, pride, faith, loss. Named people with stakes.
 6. **End with understanding, not a verdict.** The viewer leaves knowing *why* the memories differ, not which side "won".
+7. **An authentic host (2026-12-25, PRINCIPLES #26–#30, docs/authenticity.md).** The contradiction is the hook (beat 1, no
+   greeting); "I'm Dariush, and this is Mazda Media." (first name only) opens beat 2. Reasoned judgements on the evidence in
+   the host's voice ("If I'm honest, this account convinces me less, because…") are welcome and kept apart from the
+   sources; they weigh evidence, they never hand down a verdict on a people, and never touch modern politics.
 
 ## 3. Script formula (11–14 minutes, ~1,600–2,000 words at ~145 wpm)
 

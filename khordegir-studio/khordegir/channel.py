@@ -48,6 +48,8 @@ DEFAULTS: Dict[str, Any] = {
     "schedule": {"timezone": "UTC", "slots": [{"day": d, "time": "20:00"} for d in ("mon", "wed", "fri", "sun")],
                  "min_lead_hours": 2},
     "rules": [],
+    # authentic host + variety (PRINCIPLES.md #26–#30, khordegir/authenticity.py): host, hook types, checks, checklist
+    "authenticity": {"host": {"name": "Dariush", "show": "Mazda Media"}, "rules": [], "checklist": []},
 }
 
 

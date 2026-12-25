@@ -17,6 +17,15 @@ off (daily limit, crash, a new sandbox), the next run finds the claim, checks th
     python3 -m khordegir autobuild resume [SLUG]        # check out the interrupted build and continue it
     python3 -m khordegir autobuild checkpoint SLUG [--push]   # commit the progress (state + manifest + project files)
     python3 -m khordegir autobuild release SLUG         # build finished: drop the claim files before the merge
+
+What a scheduled build writes follows the same rules as a hand-made episode: the master prompt + channel context
+(``khordegir prompt --context`` / ``khordegir new``) carry the channel format AND the authentic-host rules (PRINCIPLES.md
+#26–#30, channel.yaml ``authenticity:``): a strong hook in the first sentence told calmly, "I'm Dariush, and this is Mazda
+Media." right after it, sparing host reflections, its own angle, a hook type / title pattern / thumbnail composition that
+differ from the previous episode, and the owner's own voice (a build never publishes a TTS cut). Record
+``authenticity.opening`` / ``angle`` and ``youtube.thumbnail.composition``; the episode ships with 0 lint errors and no
+unexplained ``authenticity:`` warnings (docs/authenticity.md). Fewer, better episodes: skip a slot rather than ship a
+generic one.
 """
 from __future__ import annotations
 

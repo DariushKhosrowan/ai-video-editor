@@ -66,6 +66,11 @@ no cliffhangers, no unanswered open loops, no shock).
 5. **Real people by name**, quoted from the source, with the document shown on screen.
 6. **Close**: a quiet "what's still with us" + a soft preview of the next episode (one sentence, not a cliffhanger).
 7. Titles and thumbnails promise exactly what the cold open delivers.
+8. **Authentic host (2026-12-25, PRINCIPLES #26–#30, docs/authenticity.md)**: the cold open's FIRST sentence is the hook
+   (startling fact, source quote, mystery question or vivid moment — strong content, calm voice); the sign-on "I'm Dariush,
+   and this is Mazda Media." (first name only) opens beat 2 with the welcome; about one gentle reflection every ~5 minutes,
+   kept apart from the source; record `authenticity.opening` / `angle` and the thumbnail `composition`, and change the hook
+   type, title pattern and thumbnail composition from the previous episode.
 
 ## 5. Episode anatomy (vary the order, keep the parts)
 1. Cold open on the most surprising true moment (§4b), then the welcome.
