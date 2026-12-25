@@ -515,6 +515,17 @@
    "license": "CC0 1.0",
    "sleep": true,
    "changes": "new 10:00 mix: 'ney-1.wav' (avnonsen, Freesound, CC0) placed twice with light echo over '20 Minute Meditation 1' (HoliznaCC0, FMA, CC0, 1:00-11:00, low-passed)"
+  },
+  {
+   "id": "audionautix-atlantis",
+   "title": "Atlantis",
+   "artist": "Audionautix (Jason Shaw)",
+   "file": "audionautix-atlantis.mp3",
+   "duration": 113.7,
+   "mood": "Added by Dariush (favourite), 1:54, loops with crossfade",
+   "use": "Background bed",
+   "page": "https://audionautix.com/",
+   "license": "CC BY 4.0"
   }
  ]
 }

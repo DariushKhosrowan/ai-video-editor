@@ -69,3 +69,13 @@ lines and Content ID notes are in `MUSIC-LICENSES.md`.
 | sleep-piano-adagio | Pathétique Sonata – II. Adagio cantabile, Beethoven (perf. Daniel Veesey) | Public domain | https://freemusicarchive.org/music/Daniel_Veesey/Beethovens_Sonata_No_in_C_Minor_Pathetique/Sonata_8_Pathetique_-_II_Adagio_cantabile/ |
 | sleep-eastern-temple-cc0 | Egyptian meditation music (HaelDB) | CC0 1.0 | https://opengameart.org/content/egyptian-meditation-music |
 | sleep-eastern-ney-cc0 | Ney over drone: ney-1.wav (avnonsen) over 20 Minute Meditation 1 (HoliznaCC0), arranged | CC0 1.0 | https://freesound.org/people/avnonsen/sounds/440815/ · https://freemusicarchive.org/music/holiznacc0/space-sleep-meditation/20-minute-meditation-1/ |
+
+## Audionautix (Jason Shaw)
+
+Licensed under **CC BY 4.0** (https://creativecommons.org/licenses/by/4.0/). Downloaded unchanged (320 kbps MP3) from
+the composer's own site, https://audionautix.com/Music/Atlantis.mp3. Credit line for the description:
+`Atlantis by Audionautix is licensed under a Creative Commons Attribution 4.0 license. https://creativecommons.org/licenses/by/4.0/`
+
+| id | Title | Length | Source |
+|---|---|---|---|
+| audionautix-atlantis | Atlantis | 1:54 | https://audionautix.com/ |
