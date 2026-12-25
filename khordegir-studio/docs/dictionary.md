@@ -47,12 +47,34 @@ English voice on this computer (`pip install piper-tts` + `python3 -m khordegir 
 `offline-reader.md`), else one of the browser's **on-device** voices — never an online Google / Microsoft voice, and it
 never waits on the network. With no offline voice at all the status bar says how to install it.
 
-**🌐** next to ▶ (single words only) plays an **online sample** — a real speaker's recording from Wiktionary / Wikimedia
-Commons (en-US first, then en-GB, other English, Lingua Libre) — only when you tap it. It is downloaded once (through
-the Studio's resilient network layer) and kept in `say-cache/` beside the pictures, so the next time it plays without
-internet and without data. When the network is slow (up to ~20 s) or fails, the status bar says so quietly ("The online
-sample could not be loaded (offline or slow network) — ▶ plays the offline voice") and ▶ keeps working; a word with
-no recording says "No online sample for …".
+**🌐** next to ▶ (single words only) plays an **online sample** — a real speaker's recording — only when you tap it.
+The Studio asks a chain of **free sources that need no key** (`khordegir/pronounce.py`), each only while the ones
+before it found nothing in your preferred accent:
+
+1. **Wiktionary / Wikimedia Commons** — the word's English pronunciation section (accent from `a=US` / the file name,
+   part of speech from the section or the file name);
+2. **Lingua Libre** — volunteers' recordings on Commons (`LL-Q1860 (eng)-<speaker>-<word>.wav`);
+3. **Free Dictionary API** (dictionaryapi.dev) — its `phonetics` audio.
+
+It also tries the word's **other spellings in case** (warsaw → *Warsaw*, nasa → *NASA*, in the same request) and, when
+nothing has the word itself, its **base form** from the offline dictionary data (the simple pack's inflection table:
+tomatoes → *tomato*, children → *child*; then WordNet / suffix rules: recorded → *record*) — the status bar then says
+"base form “tomato”". A word with **several recordings** keeps them all: *record* plays "noun · US" and shows small 🌐
+buttons under the word for every other one ("verb · US", "verb · UK" …). Preferences → Prompter → Dictionary →
+**Accent of online samples**: **US** (default — it matches the US IPA shown), UK, or Any; the others are still offered.
+
+Each recording is downloaded once (through the Studio's resilient network layer) and kept in `say-cache/` beside the
+pictures, so the next time it plays without internet and without data. The answers are cached too: found recordings
+(their addresses) for 60 days, "no recording anywhere" for 7 days. When a source **rate-limits** the Studio (HTTP 429 /
+503) it waits and retries a few seconds (Retry-After honoured), then leaves that source alone for a while and says
+"🌐 The pronunciation servers are busy right now — try again in a moment" — never "offline", and that answer is not
+remembered. When the network is slow (up to ~20 s) or fails the status bar says so quietly ("The online sample could not
+be loaded (offline or slow network) — ▶ plays the offline voice") and ▶ keeps working; a word no source has says
+"No online sample for …". **The dictionary text never needs the network — only this audio does.**
+
+Pronunciations come out of Preferences → Prompter → Dictionary → **Pronunciation output**: *Same as Studio sound*
+(default — Preferences → Recording → **Sound output device**, see below), System default, or any output, e.g. the
+laptop speakers while headphones carry everything else.
 
 Preferences → Prompter → Dictionary → **Pronunciation source**:
 
@@ -143,7 +165,8 @@ the prompter text". With it off, nothing Persian is shown and selecting a phrase
   * `pictures: [{id, pos, lemma, definition, picture: {thumb, full, page, file, w, h, licence, licence_url, artist, wikidata, credit} | null, emoji: {hex, name, url, credit} | null}]` (≤ 6 senses), and the same `pictures` / `emoji` on each WordNet sense;
   * `installed.simple`, `installed.pictures`.
   Works with WordNet alone (`fa` stays `[]` without the Persian data; IPA needs CMUdict); with only the simple pack it answers from that.
-* `GET /live/dict/say?word=thorough[&cached=1][&timeout=S]` → the word's online sample (audio, `X-Khordegir-Cache: hit|miss`), fetched only when the Studio asks for it (🌐 or the "online" Pronunciation source). `cached=1` never touches the network; `timeout` is the stall limit (1–15 s). No clip → `{ok: false, reason, error}`: 404 `none` (Wiktionary has no recording; remembered 30 days), 404 `not_cached`, 404 `invalid`, 503 `offline` (network failed / too slow; asked again next time).
+* `GET /live/dict/say?word=thorough[&accent=us|uk|any][&variant=ID][&cached=1][&timeout=S]` → the word's online sample (audio; headers `X-Khordegir-Cache: hit|miss`, `X-Khordegir-Variant` (its id), `X-Khordegir-Variants` (how many recordings), `X-Khordegir-Label` (URL-encoded, e.g. "verb · US"), `X-Khordegir-Source`), fetched only when the Studio asks for it (🌐 or the "online" Pronunciation source). `cached=1` never touches the network; `timeout` is the stall limit (1–15 s). No clip → `{ok: false, reason, error}`: 404 `none` (no source has a recording of the word or its base form; remembered 7 days), 404 `not_cached`, 404 `invalid`, 503 `busy` (rate-limited; `retry_after` + a `Retry-After` header; not remembered), 503 `offline` (network failed / too slow; asked again next time).
+* `GET /live/dict/say/variants?word=record[&accent=][&cached=1]` → `{ok, status, variants: [{id, label, accent, pos, source, source_name, form, via: exact|case|lemma, file, url}]}` (no audio downloaded).
 * `GET /live/dict/suggest?q=ban&limit=8` → `{words: ["ban", "bank", "band", …]}` (offline; CMUdict words when the simple pack is missing)
 * `GET /live/dict/emoji/<HEX>.svg` → an OpenMoji icon from the picture pack (offline)
 * `GET /translate?text=…&to=fa` (alias `/live/translate`, also POST JSON) → `{translation, sentences:[{en, fa}], cached, ms}` — Persian extras only; 503 otherwise
@@ -154,6 +177,26 @@ the prompter text". With it off, nothing Persian is shown and selecting a phrase
 
 Word lookups are cached in memory; translations in memory and in `cache.sqlite`.
 
+## Sound output device (every Studio sound)
+
+Preferences → Recording → **Sound output device (Studio sounds)**: System default (default), 🔈 Laptop speakers (listed
+even while a plug in the combo jack — e.g. the BOYA mic — hides them), the jack, HDMI, USB, Bluetooth. Every Studio
+*playback* sound follows it: pronunciations (🌐 and the offline voice), Word Play / Word Levels, the job-done chime, the
+stage's sound effects, the read-aloud voice and the previews (voice before/after, music, takes). Its own overrides:
+Prompter → Dictionary → **Pronunciation output** (*Same as Studio sound* by default) and the 🎧 vibe music's Output device
+(its own pick, or *Same as Studio sound*). Saved at once, remembered by device id + name, ↺ Reset this section brings
+back System default; an unplugged device → System default until it comes back. **Recording is not affected**: the take
+is always the microphone alone.
+
+Choosing the hidden laptop speakers runs the same helper as the vibe picker (`audio_out.py`: forced Speakers port +
+WirePlumber rule → auto-mute off → Pro Audio → a direct sink); **Still silent? Try the next way**, **↩ Undo** and
+**▶ Test** sit under the list. Chrome, Edge and the desktop app route each sound with `setSinkId`; where the page can't
+reach the output (Firefox, or a sink the browser doesn't list yet) the Studio server plays pronunciations into that
+sink (`POST /live/audio/play?sink=` → ffmpeg → pacat / pw-cat; only listed playback sinks) and other sounds stay on
+System default. The browser's own speech voice (used only when the Studio's offline voice is not installed) can't be
+routed. The mic monitor (hearing yourself) is not moved. Code: `live_ui/sound-output.js`; tests:
+`tests/test_sound_output.py`.
+
 ## Sources and licences
 
 | Part | Source | Licence |
@@ -163,6 +206,7 @@ Word lookups are cached in memory; translations in memory and in `cache.sqlite`.
 | Simple definitions | Simple English Wiktionary (dump 2026-12-02) + English Wiktionary, extracted by kaikki.org / wiktextract (Tatu Ylonen, LREC 2022) | CC BY-SA 4.0 |
 | Frequency band, autocomplete ranking | wordfreq (Robyn Speer et al.) word frequencies | data CC BY-SA 4.0 (code Apache-2.0; only the numbers are in the pack) |
 | Picture index | Wikidata (P8814, P18, lexeme P5137) mapped through CILI (globalwordnet/cili) | CC0 (Wikidata), CC BY 4.0 (CILI) |
+| 🌐 Online pronunciation (audio only, on request) | Wiktionary / Wikimedia Commons recordings, Lingua Libre (Commons), Free Dictionary API (dictionaryapi.dev) | each recording's own licence (mostly CC BY-SA / CC0); downloaded on request, never bundled |
 | Pictures | Wikimedia Commons — each file's own licence and author, shown on the picture | public domain, CC0, CC BY, CC BY-SA only; loaded from the network, never bundled |
 | Offline icons | OpenMoji 15.1 ("All emojis designed by OpenMoji – the open-source emoji and icon project") | CC BY-SA 4.0 |
 | *Persian (optional)* — word meanings | English–Persian Dictionary v3.1 (shahabahreini), 164k entries | MIT — built on hossein1376's v2.4 (MIT), originally the "MHM Advance English-Persian Dictionary" (terms unknown); v3.1 rewrites were AI-generated |

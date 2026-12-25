@@ -485,9 +485,12 @@ def find_variants(word: str, timeout: float = 10.0, accent: str = DEFAULT_ACCENT
             return {"status": "offline", "variants": [], "error": "; ".join(offline[:3])}
         return {"status": "none", "variants": [], "partial": bool(offline)}  # partial: not remembered
     found.sort(key=lambda v: _rank(v, accent))
+    seen: Dict[str, int] = {}
     for v in found:
         v["id"] = hashlib.sha1(v["url"].encode()).hexdigest()[:10]
-        v["label"] = _label(v)
+        lab = _label(v) or "recording"
+        seen[lab] = seen.get(lab, 0) + 1
+        v["label"] = lab if seen[lab] == 1 else f"{lab} ({seen[lab]})"  # two speakers, same accent: "UK", "UK (2)"
         v["source_name"] = SOURCE_NAMES[v["source"]]
     return {"status": "found", "variants": found, "partial": bool(busy or offline)}
 
