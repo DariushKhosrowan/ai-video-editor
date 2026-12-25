@@ -9,6 +9,8 @@ The plan is ``<project>/generate.yaml`` (every key optional)::
 
     size: [1920, 1080]          # pictures are cropped + resized to this (JPEG/PNG by the file's extension)
     quality: 88
+    grade: calm                 # optional colour grade for every picture: calm (warm + dim, the calm night-time edit) ·
+                                # none (default); a picture can override it with its own `grade:`
     images:
       - file: b002-riemann.jpg  # written to img/<file>
         beat: 2                 # shown in the job panel ("beat 2")
@@ -179,8 +181,40 @@ def tts_engine() -> str:
 
 
 # ------------------------------------------------------------------ picture processing
-def process_image(src: Path, dst: Path, crop: Any = None, size: tuple = DEFAULT_SIZE, quality: int = 88) -> Dict[str, Any]:
-    """Crop to the target aspect (focus-y, a box, or the whole picture on a blurred copy of itself) and resize."""
+GRADES = {
+    # name: (brightness, contrast, saturation, (r, g, b) channel gains, vignette strength 0..1)
+    "calm": (0.84, 0.94, 0.82, (1.05, 1.0, 0.90), 0.32),   # warm, dim, soft: the calm night-time edit
+}
+
+
+def grade_image(im, grade: Optional[str]):
+    """A consistent colour grade so pictures from many archives look like one film (`grade: calm`). None/'none' = as is."""
+    g = GRADES.get(str(grade or "").strip().lower())
+    if not g:
+        return im
+    from PIL import Image, ImageEnhance, ImageDraw, ImageFilter
+    b, c, sat, gains, vig = g
+    im = ImageEnhance.Color(im).enhance(sat)
+    im = ImageEnhance.Contrast(im).enhance(c)
+    im = ImageEnhance.Brightness(im).enhance(b)
+    r, gg, bb = im.split()
+    r = r.point(lambda v: min(255, int(v * gains[0])))
+    gg = gg.point(lambda v: min(255, int(v * gains[1])))
+    bb = bb.point(lambda v: min(255, int(v * gains[2])))
+    im = Image.merge("RGB", (r, gg, bb))
+    if vig > 0:
+        W, H = im.size
+        mask = Image.new("L", (W, H), 0)
+        ImageDraw.Draw(mask).ellipse((-W * 0.15, -H * 0.2, W * 1.15, H * 1.2), fill=255)
+        mask = mask.filter(ImageFilter.GaussianBlur(min(W, H) * 0.18))
+        dark = ImageEnhance.Brightness(im).enhance(1 - vig)
+        im = Image.composite(im, dark, mask)
+    return im
+
+
+def process_image(src: Path, dst: Path, crop: Any = None, size: tuple = DEFAULT_SIZE, quality: int = 88,
+                  grade: Optional[str] = None) -> Dict[str, Any]:
+    """Crop to the target aspect (focus-y, a box, or the whole picture on a blurred copy of itself), resize, grade."""
     from PIL import Image, ImageFilter, ImageEnhance
     with Image.open(src) as im0:
         im = im0.convert("RGB")
@@ -214,6 +248,7 @@ def process_image(src: Path, dst: Path, crop: Any = None, size: tuple = DEFAULT_
             top = int(max(0, min(h - th, h * fy - th / 2)))
             im = im.crop((0, top, w, top + th))
         out = im.resize((W, H), Image.LANCZOS)
+    out = grade_image(out, grade)
     fmt = "PNG" if dst.suffix.lower() == ".png" else "WEBP" if dst.suffix.lower() == ".webp" else "JPEG"
     kw = {"quality": int(quality), "optimize": True} if fmt == "JPEG" else {}
     out.save(dst, fmt, **kw)
@@ -282,6 +317,9 @@ def build_job(project: str | Path, *, build: Optional[str] = None, tts: Optional
         target = pdir / fname if "/" in fname else img_dir / fname
         key = slug_key(fname)
         crop = it.get("crop")
+        grade = it.get("grade", plan.get("grade"))
+        grade = None if str(grade or "none").lower() == "none" else str(grade)
+        gopt = {"grade": grade} if grade else {}   # only when set, so finished steps of older plans stay valid
         isz = tuple(int(x) for x in (it.get("size") or size))
         beat = it.get("beat")
         where = f" · beat {beat}" if beat else ""
@@ -293,29 +331,29 @@ def build_job(project: str | Path, *, build: Optional[str] = None, tts: Optional
                              outputs={"json": pdir / "gen" / "licences" / f"{key}.json"}, final=("json",),
                              options={"commons": it["commons"], "w": max(isz[0], 2400)}, cache=True, retries=3, weight=0.2))
             name = f"img-{key}"
-            job.add(stp.Step(name, (lambda ctx, lic=lic, crop=crop, isz=isz: _commons_img(ctx, lic, crop, isz, quality)),
+            job.add(stp.Step(name, (lambda ctx, lic=lic, crop=crop, isz=isz, g=grade: _commons_img(ctx, lic, crop, isz, quality, g)),
                              label=f"Picture {fname}{where}", deps=[lic], outputs={"img": target}, final=("img",),
-                             options={"crop": crop, "size": isz, "q": quality}, cache=True, retries=3, weight=0.6))
+                             options={"crop": crop, "size": isz, "q": quality, **gopt}, cache=True, retries=3, weight=0.6))
             row.update(lic_step=lic)
         elif it.get("url"):
             name = f"img-{key}"
-            job.add(stp.Step(name, (lambda ctx, u=it["url"], crop=crop, isz=isz: _url_img(ctx, u, crop, isz, quality)),
+            job.add(stp.Step(name, (lambda ctx, u=it["url"], crop=crop, isz=isz, g=grade: _url_img(ctx, u, crop, isz, quality, g)),
                              label=f"Picture {fname}{where}", outputs={"img": target}, final=("img",),
-                             options={"url": it["url"], "crop": crop, "size": isz, "q": quality}, cache=True, retries=3, weight=0.6))
+                             options={"url": it["url"], "crop": crop, "size": isz, "q": quality, **gopt}, cache=True, retries=3, weight=0.6))
         elif it.get("local"):
             src = (pdir / str(it["local"])).resolve()
             name = f"img-{key}"
-            job.add(stp.Step(name, (lambda ctx, s=src, crop=crop, isz=isz: _local_img(ctx, s, crop, isz, quality)),
+            job.add(stp.Step(name, (lambda ctx, s=src, crop=crop, isz=isz, g=grade: _local_img(ctx, s, crop, isz, quality, g)),
                              label=f"Picture {fname}{where}", outputs={"img": target}, final=("img",), inputs=[src],
-                             options={"crop": crop, "size": isz, "q": quality}, cache=True, retries=0, weight=0.3))
+                             options={"crop": crop, "size": isz, "q": quality, **gopt}, cache=True, retries=0, weight=0.3))
         else:
             name = f"ai-{key}"
             drop = _drop_in(pdir, fname)
-            job.add(stp.Step(name, (lambda ctx, p=str(it["ai"]), crop=crop, isz=isz, f=fname: _ai_img(ctx, pdir, f, p, crop, isz, quality)),
+            job.add(stp.Step(name, (lambda ctx, p=str(it["ai"]), crop=crop, isz=isz, f=fname, g=grade: _ai_img(ctx, pdir, f, p, crop, isz, quality, g)),
                              label=f"AI picture {fname}{where}", outputs={"img": target}, final=("img",),
                              inputs=[drop] if drop else [],
                              options={"prompt": str(it["ai"]), "backend": ai_backend() if not drop else "drop-in", "crop": crop,
-                                      "size": isz, "q": quality}, cache=not drop, retries=3, weight=2.0))
+                                      "size": isz, "q": quality, **gopt}, cache=not drop, retries=3, weight=2.0))
             row.update(author="AI illustration (" + (ai_backend() or "drop-in") + ")", licence="AI-generated (no copyright claimed)",
                        source=f"prompt: {str(it['ai'])[:120]}")
         if it.get("licence"):
@@ -390,27 +428,46 @@ def _lic_step(ctx: stp.Ctx, title: str) -> Dict[str, Any]:
     return {"licence": info.get("licence"), "url": info.get("url")}
 
 
-def _commons_img(ctx: stp.Ctx, lic: str, crop: Any, size: tuple, q: int) -> Dict[str, Any]:
+def _commons_img(ctx: stp.Ctx, lic: str, crop: Any, size: tuple, q: int, grade: Optional[str] = None) -> Dict[str, Any]:
     info = json.loads(ctx.output(lic, "json").read_text(encoding="utf-8"))
     raw = _fetch_url(ctx, info["url"])
-    return process_image(raw, ctx.out("img"), crop, size, q)
+    return process_image(raw, ctx.out("img"), _scale_box(crop, raw, info.get("width")), size, q, **_g(grade))
 
 
-def _url_img(ctx: stp.Ctx, url: str, crop: Any, size: tuple, q: int) -> Dict[str, Any]:
-    return process_image(_fetch_url(ctx, url), ctx.out("img"), crop, size, q)
+def _g(grade: Optional[str]) -> Dict[str, Any]:
+    """Pass `grade` only when one is set (keeps the process_image call shape of ungraded plans)."""
+    return {"grade": grade} if grade else {}
 
 
-def _local_img(ctx: stp.Ctx, src: Path, crop: Any, size: tuple, q: int) -> Dict[str, Any]:
+def _scale_box(crop: Any, raw: Path, source_width: Any) -> Any:
+    """A box crop is written in the ORIGINAL file's pixels (what Commons shows); the download may be a smaller
+    rendition (`w` in the licence step), so scale the box to the downloaded picture."""
+    if not (isinstance(crop, (list, tuple)) and len(crop) == 4 and source_width):
+        return crop
+    try:
+        from PIL import Image
+        with Image.open(raw) as im:
+            f = im.size[0] / float(source_width)
+    except Exception:
+        return crop
+    return crop if abs(f - 1) < 1e-3 else [round(float(v) * f) for v in crop]
+
+
+def _url_img(ctx: stp.Ctx, url: str, crop: Any, size: tuple, q: int, grade: Optional[str] = None) -> Dict[str, Any]:
+    return process_image(_fetch_url(ctx, url), ctx.out("img"), crop, size, q, **_g(grade))
+
+
+def _local_img(ctx: stp.Ctx, src: Path, crop: Any, size: tuple, q: int, grade: Optional[str] = None) -> Dict[str, Any]:
     if not src.is_file():
         raise FileNotFoundError(f"{src} (local: in generate.yaml)")
-    return process_image(src, ctx.out("img"), crop, size, q)
+    return process_image(src, ctx.out("img"), crop, size, q, **_g(grade))
 
 
-def _ai_img(ctx: stp.Ctx, pdir: Path, fname: str, prompt: str, crop: Any, size: tuple, q: int) -> Dict[str, Any]:
+def _ai_img(ctx: stp.Ctx, pdir: Path, fname: str, prompt: str, crop: Any, size: tuple, q: int, grade: Optional[str] = None) -> Dict[str, Any]:
     drop = _drop_in(pdir, fname)
     if drop:
         ctx.log(f"  ↳ {fname}: using your drop-in {drop.name}")
-        r = process_image(drop, ctx.out("img"), crop, size, q)
+        r = process_image(drop, ctx.out("img"), crop, size, q, **_g(grade))
         r["backend"] = "drop-in"
         return r
     raw = ctx.checkpoint_dir("ai") / (hashlib.sha1(json.dumps([prompt, list(size), ai_backend()]).encode()).hexdigest()[:16] + ".img")
@@ -420,7 +477,7 @@ def _ai_img(ctx: stp.Ctx, pdir: Path, fname: str, prompt: str, crop: Any, size: 
         os.replace(tmp, raw)
     else:
         meta = {"backend": ai_backend(), "kept": True}
-    r = process_image(raw, ctx.out("img"), crop, size, q)
+    r = process_image(raw, ctx.out("img"), crop, size, q, **_g(grade))
     r.update(meta)
     return r
 

@@ -571,6 +571,17 @@
    "sleep": true,
    "tag": "ambient",
    "changes": "re-encoded to 160 kbps MP3, otherwise unchanged"
+  },
+  {
+   "id": "audionautix-atlantis",
+   "title": "Atlantis",
+   "artist": "Audionautix (Jason Shaw)",
+   "file": "audionautix-atlantis.mp3",
+   "duration": 113.7,
+   "mood": "Added by Dariush (favourite), 1:54, loops with crossfade",
+   "use": "Background bed",
+   "page": "https://audionautix.com/",
+   "license": "CC BY 4.0"
   }
  ]
 }
