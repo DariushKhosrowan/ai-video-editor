@@ -203,9 +203,14 @@
     const ok = job.status === "done";
     try {
       const ac = new (window.AudioContext || window.webkitAudioContext)();
-      const o = ac.createOscillator(), g = ac.createGain();
-      o.frequency.value = ok ? 880 : 220; g.gain.setValueAtTime(0.08, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.5);
-      o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.5);
+      const chime = () => {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.frequency.value = ok ? 880 : 220; g.gain.setValueAtTime(0.08, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.5);
+        o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.5);
+      };
+      // Preferences → Recording → Sound output device (sound-output.js) — the chime plays where the Studio's sounds go
+      const S = window.KhordegirSound;
+      if (S && S.applyCtx) S.applyCtx(ac, "studio").then(chime, chime); else chime();
     } catch (_) {}
     // a system notification when you would not see it: the page is hidden, or (float-window.js) the job's panel is
     // minimised / closed — through the desktop app when it runs in it, else the browser's own notifications

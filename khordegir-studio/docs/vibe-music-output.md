@@ -10,6 +10,7 @@ output you pick, while the **recording stays your microphone alone**.
 | Entry | What it is |
 |---|---|
 | System default | Whatever the computer plays to (the old behaviour; the default) |
+| Same as Studio sound | Follows Preferences → Recording → **Sound output device** (every other Studio sound, [dictionary.md](dictionary.md#sound-output-device-every-studio-sound)) |
 | 🔈 Laptop speakers | The built-in speakers — listed **even while a plug in the jack hides them** ("hidden by the jack — choosing it makes them available") |
 | 🎧 Built-in Audio Analog Stereo — Headphones | The 3.5 mm jack |
 | 🖥 HDMI / DisplayPort, 🔌 USB, 📶 Bluetooth | Monitors, USB and Bluetooth speakers show up by themselves |

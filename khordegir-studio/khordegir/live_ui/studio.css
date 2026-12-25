@@ -311,6 +311,11 @@ body:not(.dict-off):not(.recording) #now { cursor: help; user-select: text; -web
 .dict-pop { position: fixed; z-index: 60; width: min(400px, 92vw); max-height: 60vh; overflow: auto; background: var(--k-bg-17171c); color: var(--k-text);
   border: 1px solid var(--k-line-3a3a44); border-radius: 12px; padding: 10px 12px; box-shadow: 0 10px 34px var(--k-shadow); font: 14px/1.45 Inter, "Segoe UI", Arial, sans-serif; }
 .dict-pop .dp-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+/* several recordings of one word (record: noun · US, verb · US) — small 🌐 buttons under the head */
+.dict-pop .dp-variants { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 4px 0 2px; font-size: 0.85em; }
+.dict-pop .dp-variants-h { opacity: 0.75; }
+.dict-pop .dp-variant { font-size: 0.95em; padding: 1px 8px; border-radius: 999px; }
+.dict-pop .dp-variant.on { outline: 2px solid var(--k-acc); outline-offset: 1px; }
 .dict-pop .dp-word { font-size: 18px; }
 .dict-pop .dp-ipa, .dict-pop .dp-lemma, .dict-pop .dp-src { color: var(--k-fg-9b97a8); font-size: 12.5px; }
 .dict-pop .dp-en { flex: 1; color: var(--k-fg-c9c5d4); font-size: 13px; }
@@ -871,7 +876,10 @@ dialog .cs-danger, dialog button.cs-danger { border-color: var(--k-danger); colo
 .vibe-panel select { flex: 1; min-width: 0; }
 .vibe-panel p { margin: 0; }
 .vibe-hint { color: var(--k-acc); font-weight: 700; }
-.vibe-note { white-space: pre-line; }
+.vibe-note, .sound-note { white-space: pre-line; }
+.sound-note:empty { display: none; }
+.sound-spk { display: flex; flex-wrap: wrap; gap: 6px; }
+fieldset.sound-out { margin: 8px 0; }
 .vibe-note:empty, .vibe-spk:empty { display: none; }
 .vibe-spk { display: flex; flex-wrap: wrap; gap: 6px; }
 .vibe-panel { max-height: min(80vh, 640px); overflow-y: auto; width: 400px; }

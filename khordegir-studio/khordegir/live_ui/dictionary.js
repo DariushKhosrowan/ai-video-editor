@@ -90,6 +90,7 @@
       if (act === "close") close();
       else if (act === "speak") speak(b.dataset.text || ""); // ▶: Preferences → Pronunciation source (offline by default)
       else if (act === "speak-online") speak(b.dataset.text || "", { source: "online" });
+      else if (act === "speak-variant") speak(b.dataset.text || "", { source: "online", variant: b.dataset.variant || "" }); // one of several recordings (record: noun / verb)
       else if (act === "save") save(b);
       else if (act === "look" && b.dataset.word) { hideSugg(pop); tapWord(b.dataset.word); }
       else if (act === "back" && cur && cur.hist && cur.hist.length) back();
@@ -349,35 +350,59 @@
   const isWord = (t) => /^[A-Za-z][A-Za-z'\-]*$/.test(String(t || ""));
   const pronSource = () => (prefs().dictPronSource === "online" ? "online" : "offline"); // default: offline
   const playTitle = () => (pronSource() === "online" ? "Pronounce — the online sample when there is one (Preferences → Prompter → Pronunciation source), else the offline voice" : "Pronounce — offline voice (no internet needed)");
-  const samples = new Map(); // word → blob: URL of its online sample (fetched once)
-  const noSample = new Set(); // words Wiktionary has no recording of (this session)
+  const samples = new Map(); // word|variant → {url, variant, count} of an online sample (fetched once)
+  const noSample = new Set(); // words no free source has a recording of (this session)
   const ONLINE_WAIT = { button: 20000, pref: 6000 }; // ms: the explicit button waits longer than the setting
+  // Preferences → Prompter → Dictionary → Accent of online samples: US (default) / UK / any — the preferred one first
+  const pronAccent = () => (["us", "uk", "any"].indexOf(prefs().dictPronAccent) >= 0 ? prefs().dictPronAccent : "us");
+  // every Studio sound goes to the chosen output (sound-output.js: Preferences → Sound output device; the
+  // dictionary's own "Pronunciation output" can override it); without that module: the system default
   function play(url, keep) {
     if (audio) { try { audio.pause(); } catch (_) {} }
+    const S = window.KhordegirSound;
+    if (S && S.playUrl) { const h = S.playUrl(url, "pron"); audio = h.audio || null; if (audio && !keep) audio.onended = () => URL.revokeObjectURL(url); return h.done; }
     audio = new Audio(url); if (!keep) audio.onended = () => URL.revokeObjectURL(url);
     return audio.play();
   }
   // the 🌐 button for a word (Word Play / Word Levels / the popup use it); attrs: the button's action attribute(s)
   function onlineButton(word, attrs, cls) {
     if (!isWord(word)) return "";
-    return `<button type="button" class="say-online ${cls || ""}" ${attrs} data-text="${esc(word)}" title="Online sample — a real speaker's recording (Wiktionary / Wikimedia Commons); needs the internet once, then it is kept. ▶ is the offline voice" aria-label="Online sample" data-feature="dictionary.online_sample">🌐</button>`;
+    return `<button type="button" class="say-online ${cls || ""}" ${attrs} data-text="${esc(word)}" title="Online sample — a real speaker's recording (Wiktionary / Commons, Lingua Libre, Free Dictionary API); needs the internet once, then it is kept. ▶ is the offline voice" aria-label="Online sample" data-feature="dictionary.online_sample">🌐</button>`;
   }
-  // → "played" | "none" (no recording) | "offline" (network failed / too slow) | "busy" (recording)
-  async function playSample(word, waitMs) {
-    const w = word.toLowerCase();
-    if (samples.has(w)) { await play(samples.get(w), true); return "played"; }
+  // several recordings of one word (record: noun · US, verb · US): small 🌐 buttons under the popup's head
+  async function showVariants(word, current) {
+    const pop = document.getElementById("dictPop"); if (!pop || pop.hidden || !cur || String(cur.word || "").toLowerCase() !== word.toLowerCase()) return;
+    let j = null;
+    try { j = await (await fetch(`/live/dict/say/variants?cached=1&accent=${pronAccent()}&word=${encodeURIComponent(word)}`)).json(); } catch (_) { return; }
+    const vs = (j && j.variants) || []; if (vs.length < 2) return;
+    let box = pop.querySelector(".dp-variants");
+    if (!box) { box = document.createElement("div"); box.className = "dp-variants"; const h = pop.querySelector(".dp-head"); if (!h) return; h.insertAdjacentElement("afterend", box); }
+    box.innerHTML = `<span class="dp-variants-h">${vs.length} recordings:</span> ` + vs.map((v) => `<button type="button" class="${v.id === current ? "say-online dp-variant on" : "say-online dp-variant"}" data-do="speak-variant" data-text="${esc(word)}" data-variant="${esc(v.id)}" title="${esc((v.label || "recording") + " — " + (v.source_name || v.source || ""))}">🌐 ${esc(v.label || v.source || "recording")}</button>`).join(" ");
+  }
+  // → "played" | "none" (no recording) | "offline" (network failed / too slow) | "ratelimited" (servers busy) | "busy" (recording)
+  async function playSample(word, waitMs, variant) {
+    const w = word.toLowerCase(), k = w + "|" + (variant || "") + "|" + pronAccent();
+    if (samples.has(k)) { const c = samples.get(k); await play(c.url, true); lastSample = c; return "played"; }
     if (noSample.has(w)) return "none";
     const ctl = typeof AbortController === "function" ? new AbortController() : null;
     const timer = ctl ? setTimeout(() => ctl.abort(), waitMs) : 0;
     try {
-      const r = await fetch(`/live/dict/say?word=${encodeURIComponent(word)}&timeout=${Math.max(1, Math.round(waitMs / 2000))}`, ctl ? { signal: ctl.signal } : {});
-      if (!r.ok) { let j = {}; try { j = await r.json(); } catch (_) {} if (j.reason === "none" || j.reason === "invalid") { noSample.add(w); return "none"; } return "offline"; }
-      const url = URL.createObjectURL(await r.blob());
-      samples.set(w, url); if (samples.size > 200) samples.delete(samples.keys().next().value);
+      const r = await fetch(`/live/dict/say?word=${encodeURIComponent(word)}&accent=${pronAccent()}${variant ? "&variant=" + encodeURIComponent(variant) : ""}&timeout=${Math.max(1, Math.round(waitMs / 2000))}`, ctl ? { signal: ctl.signal } : {});
+      if (!r.ok) {
+        let j = {}; try { j = await r.json(); } catch (_) {}
+        if (j.reason === "none" || j.reason === "invalid") { noSample.add(w); return "none"; }
+        return j.reason === "busy" ? "ratelimited" : "offline"; // a rate limit is never reported as "offline"
+      }
+      const h = (n) => (r.headers && r.headers.get ? r.headers.get(n) || "" : "");
+      let label = ""; try { label = decodeURIComponent(h("X-Khordegir-Label")); } catch (_) {}
+      const c = { url: URL.createObjectURL(await r.blob()), variant: h("X-Khordegir-Variant"), count: +h("X-Khordegir-Variants") || 0, label };
+      samples.set(k, c); if (samples.size > 200) samples.delete(samples.keys().next().value);
+      lastSample = c;
       if (recording()) return "busy";
-      await play(url, true); return "played";
+      await play(c.url, true); return "played";
     } catch (_) { return "offline"; } finally { clearTimeout(timer); }
   }
+  let lastSample = null;
   // the offline voice: never the network
   async function speakOffline(text) {
     if (ttsOk === null) ttsOk = fetch("/live/tts/status", { cache: "no-store" }).then((r) => r.json()).then((s) => !!(s && s.engine && (s.engine !== "piper" || s.model_ready))).catch(() => false);
@@ -411,12 +436,19 @@
     try { window.dispatchEvent(new CustomEvent("khordegir:dict-speak", { detail: { text, source: wantOnline ? "online" : "offline", explicit } })); } catch (_) {} // tests / other panels can listen
     if (explicit && !isWord(text)) { status("An online sample is only for a single English word — ▶ reads it with the offline voice"); return; }
     if (!wantOnline) return speakOffline(text);
-    if (explicit && !samples.has(text.toLowerCase())) status(`🌐 Getting the online sample of “${text}”…`);
-    const got = await playSample(text, explicit ? ONLINE_WAIT.button : ONLINE_WAIT.pref);
-    try { window.dispatchEvent(new CustomEvent("khordegir:dict-sample", { detail: { text, result: got } })); } catch (_) {}
-    if (got === "played") { if (explicit) status(`🌐 Online sample of “${text}”`); return; }
+    if (explicit && !samples.has(text.toLowerCase() + "|" + (opts.variant || "") + "|" + pronAccent())) status(`🌐 Getting the online sample of “${text}”…`);
+    const got = await playSample(text, explicit ? ONLINE_WAIT.button : ONLINE_WAIT.pref, opts.variant || "");
+    try { window.dispatchEvent(new CustomEvent("khordegir:dict-sample", { detail: { text, result: got, variant: lastSample && got === "played" ? lastSample.variant : "" } })); } catch (_) {}
+    if (got === "played") {
+      const c = lastSample || {};
+      if (explicit) status(`🌐 Online sample of “${text}”${c.label ? " (" + c.label + ")" : ""}${c.count > 1 ? ` — ${c.count} recordings, tap one under the word` : ""}`);
+      if (c.count > 1) showVariants(text, c.variant).catch(() => {});
+      return;
+    }
     if (got === "busy") return;
-    const why = got === "none" ? `No online sample for “${text}”` : "The online sample could not be loaded (offline or slow network)";
+    const why = got === "none" ? `No online sample for “${text}”`
+      : got === "ratelimited" ? "🌐 The pronunciation servers are busy right now — try again in a moment"
+      : "The online sample could not be loaded (offline or slow network)";
     if (explicit) { status(`${why} — ▶ plays the offline voice`); return; } // quietly; the offline ▶ stays available
     status(`${why} — offline voice instead`);
     return speakOffline(text); // the setting asked for "online when available": fall back to the offline voice
@@ -627,6 +659,6 @@
     if (p.dictTap === false) close();
     updateLine();
   }
-  window.KhordegirDict = { wordAt, linkify, apply, openWords, close, showWord, showTranslation, speak, onlineButton, pronSource, playTitle, lookup, translate, suggestions };
+  window.KhordegirDict = { wordAt, linkify, apply, openWords, close, showWord, showTranslation, speak, onlineButton, pronSource, pronAccent, playTitle, lookup, translate, suggestions };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

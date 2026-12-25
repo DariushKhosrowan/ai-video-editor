@@ -525,63 +525,16 @@ def cached_image(url: str, timeout: float = 20.0) -> Optional[tuple]:
 # ---------------------------------------------------------------- online pronunciation sample (human recordings)
 # The default pronunciation (▶) is OFFLINE: the Studio's own voice (/live/tts: Piper / espeak-ng) — it never waits on
 # the network. Only when the user asks for it (🌐 Online sample, or Preferences → Prompter → Dictionary → Pronunciation
-# source: "Online sample when available") a real speaker's recording from Wiktionary / Wikimedia Commons (en-us first,
-# then en-gb / en-uk, then other English ones) is fetched through net.py; it is downloaded once and kept on disk like
-# the pictures, so the next time it plays offline and uses no data. A failed / slow network is reported, never waited on
-# by the offline path.
-WIKT_API = "https://en.wiktionary.org/w/api.php"
-COMMONS_API = "https://commons.wikimedia.org/w/api.php"
-SAY_NEG_DAYS = 30  # "no recording" answers are remembered this long, then asked again
-_AUDIO_EXT = (".ogg", ".oga", ".opus", ".mp3", ".wav", ".flac")
-_say_lock = threading.Lock()
-_say_busy: Dict[str, threading.Lock] = {}
+# source: "Online sample when available") real speakers' recordings are looked up through a chain of free sources
+# (pronounce.py: Wiktionary / Commons → Lingua Libre → dictionaryapi.dev; case and base-form fallbacks; every variant
+# with its part of speech / accent) and fetched through net.py; each is downloaded once and kept on disk like the
+# pictures, so the next time it plays offline and uses no data. A rate limit is "busy" (try again), never "offline".
+from .pronounce import COMMONS_API, WIKT_API  # noqa: E402,F401 — tests and older callers use these names
+from .pronounce import FREEDICT_API  # noqa: E402,F401
 
 
 def say_cache_dir() -> Path:
     return data_dir() / "say-cache"
-
-
-def _api_json(url: str, params: Dict[str, str], timeout: float) -> Dict[str, Any]:
-    q = urllib.parse.urlencode(dict(params, format="json", formatversion="2"))
-    from . import net
-    r = net.request("GET", f"{url}?{q}", {"User-Agent": "KhordegirStudio/1.0 (dictionary pronunciation; https://github.com/DariushKhosrowan/ai-video-editor)"},
-                    attempts=2, stall=timeout, max_bytes=2_000_000, what="Wiktionary", raise_for_status=True)
-    return json.loads(r.body[:2_000_000].decode("utf-8", "replace"))
-
-
-def _say_rank(title: str, word: str) -> Optional[int]:
-    """Lower is better; None: not an English recording of this word."""
-    t = title.split(":", 1)[-1].lower()
-    if not t.endswith(_AUDIO_EXT):
-        return None
-    stem = re.sub(r"\.[a-z0-9]+$", "", t).replace("_", " ")
-    w = word.lower()
-    for k, pre in enumerate(("en-us-", "en-gb-", "en-uk-", "en-ca-", "en-au-", "en-")):
-        if stem == pre + w or stem.startswith(pre) and stem.endswith("-" + w) and len(stem) - len(w) <= len(pre) + 8:
-            return k
-    if stem.startswith("ll-q1860 (eng)") and stem.endswith("-" + w):  # Lingua Libre, English
-        return 6
-    return None
-
-
-def _say_find(word: str, timeout: float) -> Optional[str]:
-    """The best English recording's file URL on Wikimedia, or None."""
-    files: List[str] = []
-    for title in dict.fromkeys((word, word.lower())):
-        pages = _api_json(WIKT_API, {"action": "query", "prop": "images", "imlimit": "100", "titles": title}, timeout).get("query", {}).get("pages", [])
-        for p in pages:
-            files += [i["title"] for i in p.get("images", []) or []]
-    ranked = sorted((r, f) for f in dict.fromkeys(files) if (r := _say_rank(f, word)) is not None)
-    if not ranked:
-        return None
-    info = _api_json(COMMONS_API, {"action": "query", "prop": "imageinfo", "iiprop": "url|mime|size",
-                                   "titles": "|".join(f"File:{f.split(':', 1)[-1]}" for _r, f in ranked[:6])}, timeout)
-    urls = {p.get("title", "").lower(): (p.get("imageinfo") or [{}])[0].get("url") for p in info.get("query", {}).get("pages", [])}
-    for _r, f in ranked:
-        u = urls.get(("File:" + f.split(":", 1)[-1]).lower())
-        if u and img_allowed(u):
-            return u.split("?", 1)[0]
-    return None
 
 
 def _audio_type(data: bytes) -> str:
@@ -604,59 +557,38 @@ def pronunciation(word: str, timeout: float = 12.0, cached_only: bool = False) -
     return (got["data"], got["type"], got["status"]) if got.get("data") else None
 
 
-def pronunciation_sample(word: str, timeout: float = 12.0, cached_only: bool = False) -> Dict[str, Any]:
-    """{"status": "hit" | "miss" | "none" | "offline" | "not_cached" | "invalid", "data"?, "type"?} — like
-    pronunciation(), but says WHY there is no clip: "none" = Wiktionary has no recording of the word (remembered for
-    SAY_NEG_DAYS), "offline" = the network failed or was too slow (not remembered: asked again next time),
-    "not_cached" = cached_only and nothing on disk yet."""
+def pronunciation_sample(word: str, timeout: float = 12.0, cached_only: bool = False, accent: str = "",
+                         variant: Optional[str] = None) -> Dict[str, Any]:
+    """{"status": "hit" | "miss" | "none" | "offline" | "busy" | "not_cached" | "invalid", "data"?, "type"?,
+    "variant"?, "variants": [...], "retry_after"?} — like pronunciation(), but says WHY there is no clip: "none" = no
+    free source has a recording of the word or its base form (remembered for pronounce.MISS_TTL_DAYS), "busy" = a
+    source rate-limited us (try again in a moment; not remembered), "offline" = the network failed or was too slow
+    (not remembered), "not_cached" = cached_only and nothing on disk yet. The chain of sources, case / base-form
+    fallbacks and the variants (record: noun · US, verb · US) are in pronounce.py."""
+    from . import pronounce
     w = str(word or "").strip()
     if not _WORD.fullmatch(w) or len(w) > 40:
-        return {"status": "invalid"}
-    key = hashlib.sha256(w.lower().encode("utf-8")).hexdigest()[:32]
-    d = say_cache_dir()
-    clip, neg = d / f"{key}.audio", d / f"{key}.none"
-    with _say_lock:
-        lk = _say_busy.setdefault(key, threading.Lock())
-    with lk:
-        if clip.is_file():
-            try:
-                data = clip.read_bytes()
-                os.utime(clip, None)
-                return {"status": "hit", "data": data, "type": _audio_type(data) or "audio/ogg"}
-            except OSError:
-                pass
+        return {"status": "invalid", "variants": []}
+    got = pronounce.sample(w, timeout, cached_only, accent or pronounce.DEFAULT_ACCENT, variant)
+    if not got.get("data") and got.get("status") in ("not_cached", "offline", "busy") and not variant:
+        # a clip downloaded by the Studio before the source chain (one file per word) still plays offline
+        old = say_cache_dir() / f"{hashlib.sha256(w.lower().encode('utf-8')).hexdigest()[:32]}.audio"
         try:
-            if neg.is_file() and time.time() - neg.stat().st_mtime < SAY_NEG_DAYS * 86400:
-                return {"status": "none"}
+            data = old.read_bytes()
+            return {"status": "hit", "data": data, "type": _audio_type(data) or "audio/ogg", "variants": []}
         except OSError:
             pass
-        if cached_only:
-            return {"status": "not_cached"}
-        try:
-            url = _say_find(w, timeout)
-            if not url:
-                d.mkdir(parents=True, exist_ok=True)
-                neg.write_text(str(time.time()))
-                return {"status": "none"}
-            from . import net
-            r = net.request("GET", url, {"User-Agent": "KhordegirStudio/1.0 (dictionary pronunciation)"}, attempts=2,
-                            stall=timeout, max_bytes=3_000_000, what="Wikimedia", raise_for_status=True)
-            if not img_allowed(r.url or url):
-                return {"status": "none"}
-            data = r.body[:3_000_000]
-        except Exception:
-            return {"status": "offline"}  # offline / blocked / too slow: not remembered, asked again next time
-        ct = _audio_type(data)
-        if not ct:
-            return {"status": "none"}
-        try:
-            d.mkdir(parents=True, exist_ok=True)
-            tmp = clip.with_suffix(f".{os.getpid()}.{threading.get_ident()}.part")
-            tmp.write_bytes(data)
-            os.replace(tmp, clip)
-        except OSError:
-            pass
-        return {"status": "miss", "data": data, "type": ct}
+    return got
+
+
+def pronunciation_variants(word: str, timeout: float = 12.0, cached_only: bool = False, accent: str = "") -> Dict[str, Any]:
+    """Every recording of a word the free sources have (no audio downloaded): {"status", "variants": [{id, accent,
+    pos, label, source, source_name, form, via, file, url}], "retry_after"?}."""
+    from . import pronounce
+    got = pronounce.variants(word, timeout, accent or pronounce.DEFAULT_ACCENT, cached_only)
+    out = {k: got[k] for k in ("status", "retry_after", "error") if k in got}
+    out["variants"] = pronounce.public(got.get("variants") or [])
+    return out
 
 
 def emoji_svg(hexcode: str) -> Optional[bytes]:

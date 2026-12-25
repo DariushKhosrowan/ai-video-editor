@@ -2988,22 +2988,39 @@ class LiveApp:
                         return self._json({"ok": True, "q": q.get("q", ""), "words": dic.suggest(q.get("q", ""), lim)})
                     except Exception as e:  # never break typing: an empty list
                         return self._json({"ok": False, "words": [], "error": str(e)})
-                if p == "/live/dict/say":  # 🌐 Online sample: a human recording (Wiktionary / Commons), cached on disk.
-                    # Only on the user's request (the default ▶ is the offline voice, /live/tts). ?cached=1 never
-                    # touches the network; ?timeout= the stall limit in seconds (1–15).
+                if p in ("/live/dict/say", "/live/dict/say/variants"):  # 🌐 Online sample: real speakers' recordings
+                    # (pronounce.py: Wiktionary / Commons → Lingua Libre → dictionaryapi.dev), cached on disk. Only on the
+                    # user's request (the default ▶ is the offline voice, /live/tts). ?cached=1 never touches the
+                    # network; ?timeout= the stall limit in seconds (1–15); ?accent=us|uk|any; ?variant=<id> one recording.
                     from . import dictionary as dic
                     q = {k: v[0] for k, v in parse_qs(url.query).items()}
                     try:
                         tmo = max(1.0, min(15.0, float(q.get("timeout") or 12)))
                     except ValueError:
                         tmo = 12.0
-                    got = dic.pronunciation_sample(q.get("word", ""), tmo, cached_only=q.get("cached") in ("1", "true"))
+                    cached = q.get("cached") in ("1", "true")
+                    acc = q.get("accent", "") if q.get("accent", "") in ("us", "uk", "any") else ""
+                    if p == "/live/dict/say/variants":
+                        got = dic.pronunciation_variants(q.get("word", ""), tmo, cached_only=cached, accent=acc)
+                        code = 200 if got.get("status") == "found" else 503 if got.get("status") in ("offline", "busy") else 404
+                        return self._json(dict(got, ok=got.get("status") == "found", word=q.get("word", "")), code)
+                    got = dic.pronunciation_sample(q.get("word", ""), tmo, cached_only=cached, accent=acc, variant=q.get("variant") or None)
                     if got.get("data"):
-                        return self._send(200, got["data"], got["type"], {"Cache-Control": "max-age=2592000", "X-Khordegir-Cache": got["status"]})
+                        v = got.get("variant") or {}
+                        hdr = {"Cache-Control": "max-age=2592000", "X-Khordegir-Cache": got["status"],
+                               "X-Khordegir-Variant": str(v.get("id", "")), "X-Khordegir-Variants": str(len(got.get("variants") or [])),
+                               "X-Khordegir-Label": quote(str(v.get("label", ""))), "X-Khordegir-Source": str(v.get("source", ""))}
+                        return self._send(200, got["data"], got["type"], hdr)
                     why = got.get("status", "none")
                     msg = {"offline": "the online sample could not be downloaded (offline or slow network)",
+                           "busy": "the pronunciation servers are busy right now — try again in a moment",
                            "not_cached": "no online sample downloaded yet", "invalid": "not a single English word"}.get(why, "no online sample for this word")
-                    return self._json({"ok": False, "reason": why, "error": msg}, 503 if why == "offline" else 404)
+                    body = {"ok": False, "reason": why, "error": msg}
+                    hdr = {}
+                    if why == "busy":
+                        body["retry_after"] = got.get("retry_after", 5)
+                        hdr["Retry-After"] = str(int(max(1, float(got.get("retry_after") or 5))))
+                    return self._send(503 if why in ("offline", "busy") else 404, json.dumps(body).encode("utf-8"), "application/json; charset=utf-8", hdr)
                 if p == "/live/dict/img":  # a dictionary / Word Play picture: downloaded once, then from the disk cache
                     from . import dictionary as dic
                     u = (parse_qs(url.query).get("u") or [""])[0]
@@ -3313,6 +3330,17 @@ class LiveApp:
                     rep = rep if isinstance(rep, dict) else {"text": str(rep)}
                     say_terminal(f"page ({rep.get('where') or 'studio'}):\n" + str(rep.get("text") or "(no details sent)")[:20000])
                     return self._json({"ok": True})
+                if url.path == "/live/audio/play":  # a Studio sound played by the server into ?sink= (sound-output.js fallback)
+                    from . import audio_out, vibe_server
+                    data = self.rfile.read(min(n, vibe_server.CLIP_MAX + 1)) if n else b""
+                    sink = unquote(qs.get("sink", ""))
+                    try:
+                        known = [o.get("sink") for o in (audio_out.outputs().get("outputs") or []) if o.get("sink")]
+                    except Exception:  # noqa: BLE001 — no pactl: only the system default
+                        known = []
+                    if sink and sink not in known:
+                        return self._json({"ok": False, "error": f"{sink}: not a connected output"}, 400)
+                    return self._json(vibe_server.play_clip(data, sink))
                 if url.path == "/live/audio/speakers":  # {action: on | next | off | status} — laptop speakers for the vibe music
                     from . import audio_out
                     try:

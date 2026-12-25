@@ -264,6 +264,8 @@
     <label class="check" data-feature="prompter.dict_pics" title="Pictures of each meaning from Wikimedia Commons (needs internet; offline you see an icon where there is one). Tap one to enlarge it and see its author and licence"><input type="checkbox" id="pDictPics"> Show pictures of the meanings</label>
     <label class="check" data-feature="prompter.dict_speak" title="When you tap a word it is read aloud (from the Pronunciation source below: the offline voice by default). Never while recording. Also in the View menu"><input type="checkbox" id="pDictSpeak"> Read the word aloud when tapped</label>
     <label data-feature="prompter.dict_pron" title="Offline (default): ▶ uses the Studio's offline voice on this computer — no internet, never waits on the network. Online sample when available: ▶ plays a real speaker's recording (Wiktionary / Wikimedia Commons, downloaded once and kept), else the offline voice. 🌐 next to ▶ always fetches the online sample on request. Saved at once">Pronunciation source <select id="pDictPron"><option value="offline">Offline (default)</option><option value="online">Online sample when available</option></select></label>
+    <label data-feature="prompter.dict_accent" title="Which accent the 🌐 online sample prefers when a word has several recordings (they are all offered under the word). US matches the US IPA shown. Saved at once">Accent of online samples <select id="pDictAccent"><option value="us">US (default)</option><option value="uk">UK</option><option value="any">Any</option></select></label>
+    <label data-feature="prompter.dict_pron_out" title="Where pronunciations (🌐 and the offline voice) come out — e.g. the laptop speakers while headphones carry the rest. Same as Studio sound (default) follows Preferences → Recording → Sound output device. Saved at once">Pronunciation output <select id="pDictPronOut" aria-label="Pronunciation output device"><option value="@studio">Same as Studio sound</option><option value="">System default</option></select></label>
     </fieldset>
     <fieldset class="read-aloud" data-feature="prompter.read_aloud"><legend>Read aloud (practice pronunciation)</legend>
     <label>Voice <select id="pReadVoice"></select></label>
@@ -305,6 +307,15 @@
     <label>Mic channel <select id="pMicChannel"><option value="auto">Auto — the mic as the system gives it (mono mix of a stereo input)</option><option value="left">Left only — mic on input 1 / left of a stereo interface</option><option value="right">Right only — mic on input 2 / right</option></select></label>
     <label class="check"><input type="checkbox" id="pClean"> Browser noise suppression / echo cancel / auto-gain (keep off: the raw voice is cleaned far better by Podcast voice)</label>
     <label class="check"><input type="checkbox" id="pMonitor"> Headphone monitoring — hear your mic while testing / recording (headphones only; off by default)</label>
+    <fieldset class="sound-out" data-feature="recording.sound_output"><legend>Sound output device (Studio sounds)</legend>
+    <label title="Where every Studio sound comes out: pronunciation (🌐 online samples and the offline voice), Word Play sounds, notification and UI sounds, previews. The vibe music and the pronunciation can override it. Saved at once. Recording is not affected — the take is always your microphone alone">Play Studio sounds on <select id="pSoundOut" aria-label="Studio sound output device"><option value="">System default</option></select></label>
+    <p class="hint sound-note" id="pSoundNote" aria-live="polite"></p>
+    <p class="sound-spk"><button type="button" class="btn" id="pSoundTest" title="Plays a short test sound on the chosen output">▶ Test</button>
+      <button type="button" class="btn" id="pSoundSpk" hidden title="Linux: when a mic (e.g. BOYA) in the combo jack hides the laptop speakers, make them a normal output (undo any time)">🔈 Make laptop speakers available</button>
+      <button type="button" class="btn" id="pSoundSpkNext" hidden title="Tries the next way (auto-mute off → Pro Audio → a direct sink)">Still silent? Try the next way</button>
+      <button type="button" class="btn" id="pSoundSpkOff" hidden title="Puts the port, profile, auto-mute and everything else back as it was">↩ Undo</button></p>
+    <p class="hint">Only what you hear moves — the recording always captures only your microphone.</p>
+    </fieldset>
     <p><button type="button" class="btn" id="pSoundCheck">Sound check…</button> <span class="hint">5 s of silence (room tone) + 10 s of talking → level, clipping, noise, hum, echo — with plain advice</span></p>
     <p class="hint">Vibe music while recording (calm music only in your headphones, never in the take): the 🎧 buttons next to Next, ▾ for the track, volume and fades. <button type="button" class="btn" data-act="vibePanel">Vibe music options…</button></p>
     <label class="check"><input type="checkbox" id="pCam"> Webcam picture-in-picture</label>
@@ -775,17 +786,18 @@
 </dialog>
 <script src="/live_ui/error-report.js?v=20261222a"></script>
 <script src="/live_ui/float-window.js?v=20261223a"></script>
-<script src="/live_ui/job-panel.js?v=20261223b"></script>
+<script src="/live_ui/job-panel.js?v=20261225p"></script>
 <script src="/live_ui/job-autoclose.js?v=20261223a"></script>
 <script src="/live_ui/job-windows.js?v=20261223a"></script>
 <script src="/live_ui/jobs-popout.js?v=20261223a"></script>
 <script src="/live_ui/update_view.js?v=20261222a"></script>
 <script src="/live_ui/upload-fields.js?v=20261223a"></script>
 <script src="/live_ui/mix-preview.js?v=20261223a"></script>
-<script src="/live_ui/vibe-music.js?v=20261225o"></script>
-<script src="/live_ui/studio.js?v=20261225o"></script>
+<script src="/live_ui/vibe-music.js?v=20261225p"></script>
+<script src="/live_ui/sound-output.js?v=20261225p"></script>
+<script src="/live_ui/studio.js?v=20261225p"></script>
 <script src="/live_ui/timeline.js?v=20261224t"></script>
-<script src="/live_ui/dictionary.js?v=20261224t"></script>
+<script src="/live_ui/dictionary.js?v=20261225p"></script>
 <script src="/live_ui/wordplay.js?v=20261224t"></script>
 <script src="/live_ui/wordlevels.js?v=20261224t"></script>
 <script src="/live_ui/setup-status.js?v=20261224t"></script>

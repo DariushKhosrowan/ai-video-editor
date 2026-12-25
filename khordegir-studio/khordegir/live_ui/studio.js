@@ -48,6 +48,8 @@
     dictTap: true, dictLine: false, dictFa: false, // dictionary.js: tap a word → English definitions/synonyms/antonyms; dictFa: show Persian (meaning, phrase translation, line under the prompter)
     dictSpeak: false, dictFirst: "simple", dictPics: true, // dictionary v2: read the word aloud when tapped; Simple or WordNet definitions first; sense pictures
     dictPronSource: "offline", // ▶ pronunciation: "offline" (the Studio voice, default, never the network) | "online" (a recorded sample when available)
+    dictPronAccent: "us", // 🌐 online samples: the preferred accent ("us" default — the US IPA shown; "uk"; "any"), every recording stays offered
+    dictPronOut: "@studio", dictPronOutLabel: "", // Pronunciation output: "@studio" = Same as Studio sound (default), "" = System default, else an output
     logo: true, logoFile: "", logoOpacity: 0.35, logoSize: 12, logoMargin: 2.5, logoPos: "br",
     voice: false, voicePreset: "podcast", voiceStrength: "auto", voiceLufs: -16,
     voiceTruePeak: -1, voiceDenoise: "auto", voiceAiMix: "auto", voiceDereverb: "auto", voiceHighpass: "auto", voiceWarmth: 0, voicePresence: 0,
@@ -62,7 +64,9 @@
     theme: "system", prompterAlwaysDark: false, // theme.js: Preferences → Appearance (System / Light / Dark; the prompter follows the theme unless "Prompter always dark")
     // Vibe music while recording (footer 🎧, vibe-music.js): only in your ears, never in the take; not an export setting
     vibe: false, vibeTrack: "audionautix-atlantis", vibeVolume: 35, vibeFade: 3, vibeDuck: true, vibeFollow: true,
-    vibeOut: "", vibeOutLabel: "", vibeOutPicked: false, // its Output device ("" = System default, "speakers" = laptop speakers); only the vibe music moves
+    vibeOut: "", vibeOutLabel: "", vibeOutPicked: false, // its Output device ("" = System default, "speakers" = laptop speakers, "@studio" = Same as Studio sound); only the vibe music moves
+    // Sound output device (Preferences → Recording, sound-output.js): every Studio playback sound; "" = System default
+    soundOut: "", soundOutLabel: "",
   };
   // the keys Export… shows; "Reset to recommended" / "Save as my default" act on exactly these
   const EXPORT_KEYS = Object.keys(DEFAULTS).filter((k) => /^(logo(?!Bust)|voice|music|export)/.test(k));
@@ -218,7 +222,11 @@
     try { w.postMessage(Object.assign({ cmd: "previewConfig" }, cfg), "*"); } catch (_) {}
   }
   window.studio.previewConfig = previewConfig;
-  $("stageFrame").addEventListener("load", () => previewConfig());
+  $("stageFrame").addEventListener("load", () => {
+    previewConfig();
+    // stage sound effects follow Preferences → Recording → Sound output device (same origin; the stage engine is untouched)
+    try { if (window.KhordegirSound && KhordegirSound.installFrame) KhordegirSound.installFrame($("stageFrame").contentWindow); } catch (_) {}
+  });
   let deskHidden = false; // desktop app: minimised/hidden (its page never reports hidden: background throttling is off)
   document.addEventListener("visibilitychange", () => { winHidden = document.hidden || deskHidden; previewConfig(); });
   if (window.khordegirDesktop && window.khordegirDesktop.onWindowState) {
@@ -1534,6 +1542,7 @@
     const p = prefs;
     fillReadVoices(); $("pReadRate").value = p.readRate; $("pReadRateVal").textContent = `${(+p.readRate).toFixed(2)}×`; $("pReadGap").value = p.readGap; $("pReadStop").checked = !!p.readStop; $("pDictFa").checked = !!p.dictFa;
     $("pDictSpeak").checked = !!p.dictSpeak; $("pDictFirst").value = p.dictFirst === "wordnet" ? "wordnet" : "simple"; $("pDictPics").checked = p.dictPics !== false; $("pDictPron").value = p.dictPronSource === "online" ? "online" : "offline";
+    $("pDictAccent").value = ["us", "uk", "any"].indexOf(p.dictPronAccent) >= 0 ? p.dictPronAccent : "us"; soundOutList();
     $("pFs").value = p.fs; $("pMirror").checked = p.mirror; $("pNextLine").checked = p.nextLine; $("pThumb").checked = p.thumb; $("pLayout").value = p.layout; $("pSplit").value = p.split;
     $("pFont").value = p.font; $("pLh").value = p.lh; $("pFg").value = p.fg; $("pBg").value = p.bg; $("pAcc").value = p.acc;
     $("kNext").value = p.keys.next; $("kPrev").value = p.keys.prev; $("kBlank").value = p.keys.blank; $("kRecord").value = p.keys.record; $("kPause").value = p.keys.pause; $("kFlag").value = p.keys.flag; $("kFlagPrev").value = p.keys.flagPrev; $("kFlagNext").value = p.keys.flagNext; $("pFlags").checked = !!p.flags; $("kRetake").value = p.keys.retake; $("kTimeline").value = p.keys.timeline || "t, T";
@@ -1878,6 +1887,7 @@
   $("pTheme").onchange = () => { prefs.theme = $("pTheme").value; save(); };
   $("pPrompterDark").onchange = () => { prefs.prompterAlwaysDark = $("pPrompterDark").checked; save(); };
   // Pronunciation source: saved the moment you pick it too (↺ Reset this section brings back Offline)
+  $("pDictAccent").onchange = () => { prefs.dictPronAccent = $("pDictAccent").value; save(); setStatus(`🌐 Online samples prefer ${{ us: "US", uk: "UK", any: "any" }[prefs.dictPronAccent] || "US"} English — saved`); };
   $("pDictPron").onchange = () => { prefs.dictPronSource = $("pDictPron").value === "online" ? "online" : "offline"; save(); setStatus(prefs.dictPronSource === "online" ? "▶ plays the online sample when there is one (else the offline voice) — saved" : "▶ plays the offline voice; 🌐 fetches the online sample — saved"); };
   // Performance: saved the moment you pick it (the background exporter reads it before each step)
   function perfText(sm) {
@@ -3816,6 +3826,8 @@
   var vibeOuts = [], vibeOutSrv = null, vibeOutLast, vibeSpkFailed = false;
   const VIBE_KIND = { speakers: "🔈", jack: "🎧", usb: "🔌", bluetooth: "📶", hdmi: "🖥", other: "🔊" };
   const vibeKey = (o) => (o.virtual || o.sink === KhordegirVibe.OUR_SINK ? "speakers" : o.id);
+  // the vibe's own pick, or (@studio) the Studio-wide Sound output device
+  const vibeResolve = () => (prefs.vibeOut === "@studio" ? KhordegirVibe.resolveOutput(vibeOuts, prefs.soundOut, prefs.soundOutLabel) : KhordegirVibe.resolveOutput(vibeOuts, prefs.vibeOut, prefs.vibeOutLabel));
   function vibeOutNote(t) { if ($("vibeOutNote")) $("vibeOutNote").textContent = t || ""; }
   async function vibeOutList() {
     if (!window.KhordegirVibe || !$("vibeOut")) return [];
@@ -3823,11 +3835,12 @@
     try { srv = await (await fetch("/live/audio/outputs")).json(); } catch (_) {}
     try { devs = navigator.mediaDevices && navigator.mediaDevices.enumerateDevices ? await navigator.mediaDevices.enumerateDevices() : []; } catch (_) {}
     vibeOutSrv = srv; vibeOuts = KhordegirVibe.mergeOutputs(srv, devs);
-    const r = KhordegirVibe.resolveOutput(vibeOuts, prefs.vibeOut, prefs.vibeOutLabel);
+    const r = vibeResolve();
     const sel = $("vibeOut");
-    sel.innerHTML = '<option value="">System default</option>' + vibeOuts.map((o) => `<option value="${esc(vibeKey(o))}">${VIBE_KIND[o.kind] || "🔊"} ${esc(o.label)}</option>`).join("")
+    sel.innerHTML = '<option value="">System default</option><option value="@studio">Same as Studio sound</option>' + vibeOuts.map((o) => `<option value="${esc(vibeKey(o))}">${VIBE_KIND[o.kind] || "🔊"} ${esc(o.label)}</option>`).join("")
       + (r.missing ? `<option value="${esc(prefs.vibeOut)}">${esc(prefs.vibeOutLabel || prefs.vibeOut)} (not connected — System default for now)</option>` : "");
-    sel.value = r.entry ? vibeKey(r.entry) : prefs.vibeOut || "";
+    sel.value = prefs.vibeOut === "@studio" ? "@studio" : r.entry ? vibeKey(r.entry) : prefs.vibeOut || "";
+    soundConfigure(srv, devs);
     $("vibeSpk").hidden = !(srv.linux && vibeOuts.some((o) => o.kind === "speakers" || o.virtual)) && !(srv.linux && srv.jack_in_use);
     if (devs.some((d) => d.kind === "audiooutput" && !d.label)) vibeOutNote("Allow the microphone so the outputs show their names.");
     return vibeOuts;
@@ -3836,8 +3849,8 @@
     if (!vibe || !window.KhordegirVibe) return;
     vibeOutLast = prefs.vibeOut;
     const caps = { setSink: KhordegirVibe.sinkSupported(), server: !!(vibeOutSrv && vibeOutSrv.server_player && vibeOutSrv.server_player.ffmpeg && vibeOutSrv.server_player.player) };
-    const r = KhordegirVibe.resolveOutput(vibeOuts, prefs.vibeOut, prefs.vibeOutLabel);
-    if (r.relabel) { prefs.vibeOut = vibeOutLast = r.relabel; saveSoon(); }
+    const r = vibeResolve();
+    if (r.relabel && prefs.vibeOut !== "@studio") { prefs.vibeOut = vibeOutLast = r.relabel; saveSoon(); }
     let plan = KhordegirVibe.planOutput(r.entry, caps);
     if (plan.mode === "enable") {
       if (!vibeSpkFailed) return vibeSpeakers("on", true);
@@ -3845,7 +3858,7 @@
     }
     const res = await vibe.route(plan);
     const e = r.entry, name = e ? e.label : "System default";
-    let note = r.missing ? `${prefs.vibeOutLabel || "That output"} isn't connected — playing on System default (it comes back by itself).`
+    let note = r.missing ? `${(prefs.vibeOut === "@studio" ? prefs.soundOutLabel : prefs.vibeOutLabel) || "That output"} isn't connected — playing on System default (it comes back by itself).`
       : plan.unreachable ? "This browser can't send sound to another output (Firefox) — use Chrome or the desktop app."
       : res && res.ok === false ? `⚠ ${name}: ${res.error || "not available"} — playing on System default.`
       : plan.mode === "server" ? `Playing on ${name} through the Studio (this page can't reach that output itself).` : e ? `Vibe music → ${name}` : "";
@@ -3958,8 +3971,8 @@
     $("vibeFollow").onchange = () => { prefs.vibeFollow = $("vibeFollow").checked; save(); };
     $("vibeReset").onclick = () => { resetKeys(SECTION_KEYS.vibe); setStatus("Vibe music settings reset to defaults"); vibeOutList().then(() => vibeOutApply(true)); };
     $("vibeOut").onchange = () => {
-      const v = $("vibeOut").value, e = vibeOuts.find((o) => vibeKey(o) === v);
-      prefs.vibeOut = v; prefs.vibeOutLabel = e ? (v === "speakers" ? "Laptop speakers" : e.label) : v ? prefs.vibeOutLabel : ""; prefs.vibeOutPicked = true; // the user's pick wins, remembered
+      const v = $("vibeOut").value, e = v === "@studio" ? null : vibeOuts.find((o) => vibeKey(o) === v);
+      prefs.vibeOut = v; prefs.vibeOutLabel = e ? (v === "speakers" ? "Laptop speakers" : e.label) : v && v !== "@studio" ? prefs.vibeOutLabel : ""; prefs.vibeOutPicked = true; // the user's pick wins, remembered
       vibeSpkFailed = false; vibeOutLast = prefs.vibeOut; save(); vibeOutApply();
     };
     $("vibeSpk").onclick = () => { vibeSpkFailed = false; vibeSpeakers("on"); };
@@ -3990,14 +4003,106 @@
     vibeApply();
   }
 
+  // ---- Sound output device (Preferences → Recording; sound-output.js): where every Studio playback sound goes —
+  // pronunciation (🌐 + offline voice), Word Play, notification / UI sounds, previews. The same list as the vibe picker
+  // (the server's sinks + the browser's devices, "Laptop speakers" even while the jack hides them) and the same
+  // laptop-speakers helper. Per-feature overrides: Pronunciation output (dictionary prefs), the vibe's own Output device.
+  // Saved at once; the take stays the microphone alone (only playback moves).
+  var soundSrv = null, soundSpkTried = false;
+  function soundNote(t) { if ($("pSoundNote")) $("pSoundNote").textContent = t || ""; }
+  function soundCaps(srv) {
+    srv = srv || soundSrv || {};
+    return { setSink: !!(window.KhordegirVibe && KhordegirVibe.sinkSupported()), server: !!(srv.server_player && srv.server_player.ffmpeg && srv.server_player.player) };
+  }
+  function soundConfigure(srv, devs) {
+    if (!window.KhordegirSound || !window.KhordegirVibe) return;
+    soundSrv = srv || soundSrv;
+    KhordegirSound.configure({ prefs: () => prefs, outputs: KhordegirVibe.mergeOutputs(soundSrv || { outputs: [] }, devs || []), caps: soundCaps(soundSrv),
+      onNote: (t) => { soundNote(t); setStatus(t, "warn"); },
+      enable: () => { if (!soundSpkTried) { soundSpkTried = true; soundSpeakers("on", true); } } });
+  }
+  const outOption = (o) => `<option value="${esc(vibeKey(o))}">${VIBE_KIND[o.kind] || "🔊"} ${esc(o.label)}</option>`;
+  async function soundOutList() {
+    if (!window.KhordegirVibe || !$("pSoundOut")) return [];
+    let srv = { outputs: [] }, devs = [];
+    try { srv = await (await fetch("/live/audio/outputs")).json(); } catch (_) {}
+    try { devs = navigator.mediaDevices && navigator.mediaDevices.enumerateDevices ? await navigator.mediaDevices.enumerateDevices() : []; } catch (_) {}
+    soundConfigure(srv, devs);
+    const list = KhordegirSound.outputs;
+    const fill = (sel, first, val, label) => {
+      const r = val && val !== "@studio" ? KhordegirVibe.resolveOutput(list, val, label) : { entry: null, missing: false };
+      sel.innerHTML = first + list.map(outOption).join("")
+        + (r.missing ? `<option value="${esc(val)}">${esc(label || val)} (not connected — System default for now)</option>` : "");
+      sel.value = val === "@studio" ? "@studio" : r.entry ? vibeKey(r.entry) : val || "";
+      return r;
+    };
+    const r = fill($("pSoundOut"), '<option value="">System default</option>', prefs.soundOut || "", prefs.soundOutLabel);
+    if ($("pDictPronOut")) fill($("pDictPronOut"), '<option value="@studio">Same as Studio sound</option><option value="">System default</option>', prefs.dictPronOut == null ? "@studio" : prefs.dictPronOut, prefs.dictPronOutLabel);
+    $("pSoundSpk").hidden = !(srv.linux && (list.some((o) => o.kind === "speakers" || o.virtual) || srv.jack_in_use));
+    const t = KhordegirSound.target("studio");
+    soundNote(r.missing ? `${prefs.soundOutLabel || "That output"} isn't connected — Studio sounds play on System default (it comes back by itself).`
+      : t.plan.unreachable ? "This browser can't send sound to another output (Firefox) — pronunciations go through the Studio; for every sound use Chrome or the desktop app."
+      : t.plan.mode === "server" ? `${t.entry.label}: this page can't reach it itself — pronunciations are played by the Studio there; other sounds stay on System default.`
+      : devs.some((d) => d.kind === "audiooutput" && !d.label) ? "Allow the microphone so the outputs show their names." : "");
+    return list;
+  }
+  function soundPick(sel, key, labelKey) {
+    const v = sel.value, e = KhordegirSound.outputs.find((o) => vibeKey(o) === v);
+    prefs[key] = v; prefs[labelKey] = e ? (v === "speakers" ? "Laptop speakers" : e.label) : v && v !== "@studio" ? prefs[labelKey] : "";
+    save();
+    const t = KhordegirSound.target(key === "soundOut" ? "studio" : "pron");
+    if (t.plan.mode === "enable") soundSpeakers("on");
+    if (prefs.vibeOut === "@studio" && typeof vibeOutList === "function") vibeOutList().then(() => vibeOutApply(true)).catch(() => {});
+    return e;
+  }
+  // 🔈 Make laptop speakers available (audio_out.py through the server — the vibe picker's helper): on · next · off
+  async function soundSpeakers(action, auto) {
+    soundNote(action === "off" ? "Putting the audio back…" : "Making the laptop speakers available…");
+    let rep = {};
+    try { rep = await (await fetch("/live/audio/speakers", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) })).json(); }
+    catch (e) { rep = { ok: false, message: String(e) }; }
+    if (action !== "off" && rep.ok && !auto && prefs.soundOut !== "speakers" && prefs.dictPronOut !== "speakers") { prefs.soundOut = "speakers"; prefs.soundOutLabel = rep.sink_description || "Laptop speakers"; save(); }
+    if ($("pSoundSpkNext")) $("pSoundSpkNext").hidden = !(rep.ok && rep.more) && action !== "next";
+    if ($("pSoundSpkOff")) $("pSoundSpkOff").hidden = action === "off";
+    await new Promise((res) => setTimeout(res, 900)); // the new sink takes a moment to show up in the browser's list
+    await soundOutList();
+    if (rep.mic_changed && typeof vibeMicFollow === "function") vibeMicFollow();
+    soundNote((rep.message || "") + (rep.notes && rep.notes.length ? "\n" + rep.notes.join("\n") : ""));
+    return rep;
+  }
+  if ($("pSoundOut")) {
+    $("pSoundOut").onchange = () => { const e = soundPick($("pSoundOut"), "soundOut", "soundOutLabel"); setStatus(`Studio sounds → ${e ? e.label : "System default"} — saved (the recording is still your microphone alone)`); soundOutList(); };
+    if ($("pDictPronOut")) $("pDictPronOut").onchange = () => { const v = $("pDictPronOut").value, e = soundPick($("pDictPronOut"), "dictPronOut", "dictPronOutLabel"); setStatus(`Pronunciations → ${v === "@studio" ? "Same as Studio sound" : e ? e.label : "System default"} — saved`); };
+    $("pSoundSpk").onclick = () => soundSpeakers("on");
+    $("pSoundSpkNext").onclick = () => soundSpeakers("next");
+    $("pSoundSpkOff").onclick = () => { if (prefs.soundOut === "speakers") { prefs.soundOut = ""; prefs.soundOutLabel = ""; } if (prefs.dictPronOut === "speakers") { prefs.dictPronOut = "@studio"; prefs.dictPronOutLabel = ""; } save(); soundSpeakers("off"); };
+    $("pSoundTest").onclick = () => { // a short chime, on the Studio output (the same path as the pronunciations)
+      try {
+        const sr = 22050, n = Math.round(sr * 0.35), buf = new DataView(new ArrayBuffer(44 + n * 2));
+        const w = (o, t) => { for (let i = 0; i < t.length; i += 1) buf.setUint8(o + i, t.charCodeAt(i)); };
+        w(0, "RIFF"); buf.setUint32(4, 36 + n * 2, true); w(8, "WAVEfmt "); buf.setUint32(16, 16, true); buf.setUint16(20, 1, true); buf.setUint16(22, 1, true);
+        buf.setUint32(24, sr, true); buf.setUint32(28, sr * 2, true); buf.setUint16(32, 2, true); buf.setUint16(34, 16, true); w(36, "data"); buf.setUint32(40, n * 2, true);
+        for (let i = 0; i < n; i += 1) buf.setInt16(44 + i * 2, Math.round(Math.sin(2 * Math.PI * (i < n / 2 ? 660 : 880) * i / sr) * 9000 * Math.min(1, (n - i) / 2000)), true);
+        const url = URL.createObjectURL(new Blob([buf.buffer], { type: "audio/wav" }));
+        const h = KhordegirSound.playUrl(url, "studio");
+        Promise.resolve(h.done).catch((e) => soundNote("Could not play: " + ((e && e.message) || e)));
+      } catch (e) { soundNote("Could not play: " + e.message); }
+    };
+    if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+      let t2 = 0;
+      navigator.mediaDevices.addEventListener("devicechange", () => { clearTimeout(t2); t2 = setTimeout(() => soundOutList().catch(() => {}), 700); });
+    }
+    setTimeout(() => soundOutList().catch(() => {}), 1700); // the remembered output, before the first sound
+  }
+
   // ---- "Reset to defaults" per section: every Preferences tab, every Export section, the language → profile map
   const SECTION_KEYS = {
-    prompter: ["fs", "mirror", "nextLine", "thumb", "layout", "split", "dictFa", "dictSpeak", "dictFirst", "dictPics", "dictPronSource", "readVoice", "readRate", "readPitch", "readGap", "readStop"],
+    prompter: ["fs", "mirror", "nextLine", "thumb", "layout", "split", "dictFa", "dictSpeak", "dictFirst", "dictPics", "dictPronSource", "dictPronAccent", "dictPronOut", "dictPronOutLabel", "readVoice", "readRate", "readPitch", "readGap", "readStop"],
     look: ["font", "lh", "fg", "bg", "acc"],
     appearance: ["theme", "prompterAlwaysDark"],
     performance: ["perfMode", "perfAppGpu"],
     keys: ["keys"],
-    recording: ["source", "mic", "clean", "cam", "camDev", "camPos", "camSize", "countdown", "quality", "encoder", "mbps", "direct", "perfWarn", "prefix", "folder", "keepLive", "levelWarn", "sfx", "jobAutoClose"],
+    recording: ["soundOut", "soundOutLabel", "source", "mic", "clean", "cam", "camDev", "camPos", "camSize", "countdown", "quality", "encoder", "mbps", "direct", "perfWarn", "prefix", "folder", "keepLive", "levelWarn", "sfx", "jobAutoClose"],
     retakes: ["flags", "autoFlag", "retakeCountdown", "preroll"],
     logo: ["logo", "logoOpacity", "logoSize", "logoMargin", "logoPos"],   // your uploaded logo file stays
     voice: Object.keys(DEFAULTS).filter((k) => /^voice/.test(k)),
