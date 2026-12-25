@@ -68,11 +68,14 @@ Calm music in your ears while you record, to get the mood — it is **never in t
   the take is through the air from loudspeakers.
 - **Self-detection (speakers):** when the music does reach the mic through the air, *Duck the music while I speak* and the
   footer level meter ignore it. `vibe-echo.js` compares the mic spectrum (16 bands, 150 Hz–7 kHz) with the music the
-  player is sending out right now (an analyser tap after the duck + volume gains), finds the speaker→mic delay by
-  envelope correlation and learns the room coupling per band (fast during the first 2.5 s — the Record countdown —
-  then a slow minimum tracker). Only what is left after subtracting the predicted music counts as your voice: it ducks
-  the music (after 100 ms) and drives the meter; clip warnings stay on the raw signal. Not in the server-player route
-  (an output the page can't reach): there the old level-only ducking applies. Tests: `tests/test_vibe_echo.py`.
+  player is sending out (an analyser tap after the duck + volume gains): it measures the speaker→mic delay (multi-band
+  envelope correlation, confirmed for 0.5 s, only on music-only frames), models the room's echo tail, learns the room
+  coupling per band (fast during the first 2.5 s — the Record countdown — then only on music-only frames), tracks the
+  room noise, and widens its safety margin by itself in a noisy or distorting room. Speaking = your voice above the
+  predicted music + noise in at least 2 voice bands (or the whole frame clearly not the music) for 100 ms. Clip
+  warnings stay on the raw signal. Not in the server-player route (an output the page can't reach): there the old
+  level-only ducking applies. Check a room: `node tools/vibe_echo_sim.cjs music.f32 voice.f32 --snr 0 --noise -45`
+  (16 kHz mono float32). Tests: `tests/test_vibe_echo.py`.
 - Its buttons never change slides; arrow keys pressed on its slider / picker still move the slides. Served by the local
   Studio server (`/live/music/file`, HTTP Range), so it works offline. Desktop app: same, the native recorder records
   only the microphone.
