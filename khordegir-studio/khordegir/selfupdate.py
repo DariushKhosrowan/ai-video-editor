@@ -742,6 +742,7 @@ def update(stash: bool = True, branch: Optional[str] = None, root: Optional[Path
     log(f"✓ {label} @ {(announced or tsha)[:7]} checked: {behind} new commit(s), moves forward cleanly")
     dirty = dirty_files(root)
     stash_ref = ""
+    status_snap = _status_snapshot(root, log)  # episode status + YouTube links, put back forward-only after the update
     if dirty:
         if not stash:
             raise UpdateError("you have changes that are not committed: " + ", ".join(dirty[:8]) + (" …" if len(dirty) > 8 else "")
@@ -788,13 +789,15 @@ def update(stash: bool = True, branch: Optional[str] = None, root: Optional[Path
             except UpdateError:
                 pass
             note = restore_stash()
+            _status_restore(root, status_snap, log)
             raise UpdateError(f"the update was rolled back to {prev[:7]} because installing what it needs failed: {e}"
                               + (f" ({note})" if note else ""), "rolled_back")
         note = restore_stash()
+        kept = _status_restore(root, status_snap, log)
         res = {"ok": True, "updated": True, "branch": cur, "target": label, "from": prev, "to": new, "commits": commits,
                "to_real": announced or new, "strategy": got["strategy"],
                "files": files[:200], "files_count": len(files), "installed": installed, "restart_app": acts["app_restart"],
-               "stash_note": note, "at": time.strftime("%Y-%m-%dT%H:%M:%S"), "from_commit": commit_info(root, prev),
+               "stash_note": note, "status_kept": kept, "at": time.strftime("%Y-%m-%dT%H:%M:%S"), "from_commit": commit_info(root, prev),
                "to_commit": commit_info(root, new), "downloaded_bytes": nbytes, "duration": round(time.time() - t0, 1),
                "repo": repo, "compare_url": f"https://github.com/{repo}/compare/{prev[:12]}...{new[:12]}" if repo else ""}
         st = _state()
@@ -807,6 +810,42 @@ def update(stash: bool = True, branch: Optional[str] = None, root: Optional[Path
         if stash_ref and _stash_index(root, stash_ref) is not None and not dirty_files(root):
             restore_stash()
         raise
+
+
+def _studio_root(root: Path) -> Optional[Path]:
+    for d in (root / "khordegir-studio", root):
+        if (d / "playlists").is_dir():
+            return d
+    return None
+
+
+def _status_snapshot(root: Path, log: Callable[[str], None]) -> Dict[str, Any]:
+    """Every playlist's episode status and links before the update touches the tree (khordegir/episode_status.py).
+    An update whose copy of a playlist is older (or whose stash clashes) can then never move an episode back."""
+    try:
+        sr = _studio_root(root)
+        if sr is None:
+            return {}
+        from . import playlists as pls
+        return {"root": str(sr), "playlists": pls.snapshot(sr)}
+    except Exception as e:  # noqa: BLE001 — never block an update on bookkeeping
+        log(f"⚠ could not read the playlists before the update ({e})")
+        return {}
+
+
+def _status_restore(root: Path, snap: Dict[str, Any], log: Callable[[str], None]) -> List[str]:
+    if not snap or not snap.get("playlists"):
+        return []
+    try:
+        from . import playlists as pls
+        back = pls.restore(snap["playlists"], Path(snap["root"]))
+        if back:
+            log(f"✓ episode status kept: {len(back)} episode(s) put back as they were before the update (" + ", ".join(back[:6])
+                + (" …" if len(back) > 6 else "") + ")")
+        return back
+    except Exception as e:  # noqa: BLE001
+        log(f"⚠ could not check the playlists after the update ({e}) — run `python3 -m khordegir playlist sync`")
+        return []
 
 
 def _stash_index(root: Path, ref: str) -> Optional[int]:

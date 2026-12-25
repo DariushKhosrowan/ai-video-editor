@@ -132,6 +132,12 @@ def record(video: str | Path, settings: Optional[Dict[str, Any]] = None, folder:
     e.update(_probe(v))
     d["exports"][rel] = e
     _save(folder, d)
+    if _kind(e) == "full":
+        try:  # a finished full-length export of a playlist episode: → exported (forward only, never back)
+            from . import playlists as _pls
+            _pls.auto_status(folder, "exported")
+        except Exception:  # noqa: BLE001 — bookkeeping never fails an export
+            pass
     return e
 
 

@@ -81,6 +81,15 @@ def studio(tmp_path, monkeypatch):
     shutil.copy(ROOT / "channel.yaml", tmp_path / "channel.yaml")
     (tmp_path / "playlists").mkdir()
     shutil.copy(ROOT / "playlists" / "calm-medieval-life.yaml", tmp_path / "playlists")
+    # freeze: nothing published yet, whatever the real playlist says by now (a deliberate reset needs force)
+    from khordegir import playlists as pls
+    pl = pls.load("calm-medieval-life", tmp_path)
+    for e in pl["episodes"]:
+        if e["status"] == "published":
+            e.update(status="scripted", url="")
+            for k in ("video_id", "published_at", "youtube_title"):
+                e.pop(k, None)
+    pls.save(pl, tmp_path, force=True)
     (tmp_path / "videos").mkdir()
     monkeypatch.setenv("KHORDEGIR_ROOT", str(tmp_path))
     yt._write_private(yt.secret_file(), CLIENT)

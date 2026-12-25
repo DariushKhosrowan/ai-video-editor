@@ -80,6 +80,11 @@ Progress is a list of events on the server (`selfupdate.progress(since=seq)`): t
    (`git reset --keep`), the previous dependencies are reinstalled, and your stashed work is put back.
 6. **Your changes back**: `git stash apply`. If they clash with the update, the updated version stays and your changes
    remain in the stash (named in the message) — nothing is lost (`git stash list`, `git stash apply`).
+   **Episode status and YouTube links are always kept**: before the update the Studio takes a snapshot of every
+   playlist (statuses, links, upload receipts) and afterwards merges it back forward-only, so an update whose copy of
+   a playlist is older — or a clash that leaves your changes in the stash — can never move an episode back to
+   *scripted* or drop a published link. The upload receipts (`videos/<slug>/youtube-upload.json`) are git-ignored, so
+   the update never stashes or cleans them away ([episode-status.md](episode-status.md)).
 7. **Restart (yours) and what changed**: when you press Restart now, the desktop app relaunches itself; in a browser the
    Studio server restarts and the page reloads. Nothing restarts on its own. The next start shows the list of new commits once.
    While a take records it is refused; while an **export** runs you are asked first (the job, step, % and ETA) and can

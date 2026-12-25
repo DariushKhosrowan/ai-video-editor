@@ -17,8 +17,11 @@ edit_style: calm   # calm cinema for every episode (PRINCIPLES.md → "Calm cine
 episodes:
 - slug: medieval-christmas-en
   title: What Christmas Was Really Like for Medieval Peasants | Calm History for Bedtime
-  status: scripted
-  url: ''
+  status: published
+  url: https://youtu.be/TElR1jW-WTM
+  video_id: TElR1jW-WTM
+  published_at: '2026-12-23'
+  youtube_title: Inside a Medieval Peasant's Christmas | Bedtime story
 - slug: medieval-winter-nights-en
   title: How Medieval Peasants Got Through the Long Winter Nights | Calm History for Bedtime
   status: scripted
@@ -26,9 +29,12 @@ episodes:
   publish_at: '2026-12-25T20:00:00Z'
 - slug: medieval-monastery-day-en
   title: A Quiet Day Inside a Medieval Monastery | Calm History for Bedtime
-  status: scripted
-  url: ''
+  status: published
+  url: https://youtu.be/3-EYZYTBwHI
   publish_at: '2026-12-27T20:00:00Z'
+  video_id: 3-EYZYTBwHI
+  published_at: '2026-12-24'
+  youtube_title: What Actually Happened Inside a Medieval Monastery | Calm History
 - slug: medieval-village-food-en
   title: What Medieval Villagers Ate Through the Year | Calm History for Bedtime
   status: scripted

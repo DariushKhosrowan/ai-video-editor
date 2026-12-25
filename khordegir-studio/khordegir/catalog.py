@@ -729,6 +729,12 @@ def _master_prompt_v2(name: str) -> str:
           "title pattern, tags, description template and schedule. Fill the whole `youtube:` block of VIDEO.YAML from it, so the video",
           "can be uploaded with no field left to type (`python3 -m khordegir publish videos/<name>`).", "",
           "If a SCRIPT is given: keep its words (fix only grammar), split it into beats of one idea each, and design the visuals for it.", "",
+          "PLAYLIST STATUS (read-only for you): the statuses and YouTube links in the context are the owner's record of what is",
+          "scripted, recorded and published. Never regenerate or rewrite `playlists/*.yaml` or the status tables in `playlists/*.md`,",
+          "and never change another episode's status or link. To add or advance ONLY this episode run",
+          "`python3 -m khordegir playlist add <playlist> <slug>` / `python3 -m khordegir playlist status <playlist> <slug> scripted`",
+          "(forward only: planned → scripted → recorded → exported → published; it refuses to move back and keeps every published",
+          "link), then `python3 -m khordegir playlist check` before committing. Details: docs/episode-status.md.", "",
           "Rules",
           "- Every fact, number, quote or study must be real and attributable; put the source in the beat's `source` field. If unsure, say so",
           "  in the narration. Never invent quotes, studies or numbers.",
@@ -913,6 +919,11 @@ def channel_context(root: Optional[str | Path] = None, episode: Optional[Dict[st
                      + (f" (publishes {e['publish_at']})" if e.get("publish_at") else ""))
     if not all_pl:
         L.append("- (none yet)")
+    L.append("- STATUS RULE: the statuses and YouTube links above are the owner's record — read-only for you. Never rewrite "
+             "playlists/*.yaml or the status tables in playlists/*.md, never change another episode's status or link. Move ONLY "
+             "this episode forward with `python3 -m khordegir playlist status <playlist> <slug> <status>` (planned → scripted → "
+             "recorded → exported → published; it refuses to go back) and run `python3 -m khordegir playlist check` before "
+             "committing (docs/episode-status.md).")
     ep = episode or pls.next_planned(r)
     if ep:
         L += ["", f"THIS EPISODE: \"{ep.get('title')}\" — folder videos/{ep.get('slug')}/"

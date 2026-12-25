@@ -2139,7 +2139,7 @@ class LiveApp:
     def projects_doc(self) -> Dict[str, Any]:
         from . import projects_store as ps
         return {"projects": self.projects(), "videos": str(self.pdir.parent), "store": ps.STORE_FILE,
-                "statuses": ["planned", "scripted", "recorded", "published"]}
+                "statuses": ["planned", "scripted", "recorded", "exported", "published"]}
 
     def mark_project(self, name: str, action: str) -> Dict[str, Any]:
         """Archive / unarchive / pin / unpin a project next to this one (only a name list changes; no file moves)."""

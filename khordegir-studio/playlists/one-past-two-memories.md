@@ -116,22 +116,31 @@ Implemented in code: `channel.yaml` → `series_types.documentary`, `khordegir/c
 
 ## 9. Season 1
 
-| # | Episode | Folder | Status |
-|---|---|---|---|
-| 1 | Alexander the Great: Persian vs Greek histories | `alexander-two-memories-en` | in production — Fri 1 Jan 2027 |
-| 2 | Britain vs India: the British Empire | `british-empire-two-memories-en` | next — Sun 3 Jan 2027 |
-| 3 | Why every country tells a different story about WWII | `ww2-two-memories-en` | next — Wed 6 Jan 2027 |
-| 4 | Greece vs Turkey: the Fall of Constantinople | `constantinople-two-memories-en` | next — Fri 8 Jan 2027 |
-| 5 | America vs Vietnam: the Vietnam War | `vietnam-war-two-memories-en` | next — Sun 10 Jan 2027 |
-| 6 | Ethiopia vs Italy: Adwa | `adwa-two-memories-en` | planned |
-| 7 | Vikings in Britain vs Scandinavia | `vikings-two-memories-en` | planned |
-| 8 | Mongolia vs China: Genghis Khan | `genghis-khan-two-memories-en` | planned |
-| 9 | India vs Pakistan: Partition 1947 | `partition-two-memories-en` | planned |
-| 10 | Cyrus the Great across cultures | `cyrus-two-memories-en` | planned |
-| 11 | Saladin in Crusader vs Muslim chronicles | `saladin-two-memories-en` | planned |
-| 12 | Ottoman rule in Turkey and the Balkans | `ottoman-rule-two-memories-en` | planned |
-| 13 | Extra: the Arab conquest of Persia | `arab-conquest-persia-two-memories-en` | planned extra |
+Episode order, titles, folders, status, publish slots and YouTube links live in `playlists/one-past-two-memories.yaml` (the
+one source of truth; status only moves forward: planned → scripted → recorded → exported → published). The table below is
+generated from it — never edit it by hand; change ONE episode with
+`python3 -m khordegir playlist status one-past-two-memories <slug> <status> [--url …]` (docs/episode-status.md).
+
+<!-- episode-status:begin — generated from playlists/one-past-two-memories.yaml by `python3 -m khordegir playlist sync`; do not edit by hand, change one episode with `python3 -m khordegir playlist status` -->
+
+| # | Episode | Folder | Status | Publish slot | YouTube |
+|---|---|---|---|---|---|
+| 1 | Why Do Persian and Greek Histories Tell Different Stories About Alexander the Great? | `alexander-two-memories-en` | **scripted** | 2027-01-01T20:00:00Z | — |
+| 2 | Mutiny or War of Independence? Why Britain and India Remember the Empire So Differently | `british-empire-two-memories-en` | **scripted** | 2027-01-03T20:00:00Z | — |
+| 3 | Why Does Every Country Tell a Different Story About World War II? | `ww2-two-memories-en` | **scripted** | 2027-01-06T20:00:00Z | — |
+| 4 | Why Do Greece and Turkey Remember the Fall of Constantinople So Differently? | `constantinople-two-memories-en` | **scripted** | 2027-01-08T20:00:00Z | — |
+| 5 | Victory, Defeat, Exile: Why the Vietnam War Has So Many Memories | `vietnam-war-two-memories-en` | **scripted** | 2027-01-10T20:00:00Z | — |
+| 6 | Why Do Ethiopia and Italy Remember the Battle of Adwa So Differently? | `adwa-two-memories-en` | **planned** | — | — |
+| 7 | Raiders or Settlers? How Britain and Scandinavia Remember the Vikings | `vikings-two-memories-en` | **planned** | — | — |
+| 8 | Why Do Mongolia and China Remember Genghis Khan So Differently? | `genghis-khan-two-memories-en` | **planned** | — | — |
+| 9 | Why Do India and Pakistan Remember Partition So Differently? | `partition-two-memories-en` | **planned** | — | — |
+| 10 | Why Does the World Remember Cyrus the Great So Differently? | `cyrus-two-memories-en` | **planned** | — | — |
+| 11 | Why Do Crusader and Muslim Chronicles Remember Saladin So Differently? | `saladin-two-memories-en` | **planned** | — | — |
+| 12 | Why Is Ottoman Rule Remembered So Differently in Turkey and the Balkans? | `ottoman-rule-two-memories-en` | **planned** | — | — |
+| 13 | Why Is the Arab Conquest of Persia Remembered So Differently? | `arab-conquest-persia-two-memories-en` | **planned** | — | — |
+
+<!-- episode-status:end -->
 
 Slots: Mon/Wed/Fri/Sun 20:00 UTC. Mon 4 Jan 2027 is skipped because `videos/day-tenochtitlan-en/PLAN.md` already plans it
-(A Day in the Ancient World, Ep 6); the episode dates above live in the playlist YAML (`publish_at`), so
+(A Day in the Ancient World, Ep 6); the episode dates live in the playlist YAML (`publish_at`), so
 `khordegir publish --dry-run` and `next_free_slot()` see them.

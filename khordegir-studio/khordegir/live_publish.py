@@ -57,11 +57,14 @@ def playlists_action(app: Any, body: Dict[str, Any]) -> Dict[str, Any]:
     elif a == "add":
         pls.add(slug, ep, str(body.get("title") or ""), str(body.get("status") or ""), root=r)
     elif a == "remove":
-        pls.remove(slug, ep, r)
+        pls.remove(slug, ep, r, force=bool(body.get("force")))
     elif a == "move":
         pls.move(slug, ep, str(body.get("to") or ""), r)
     elif a == "status":
-        pls.set_status(slug, ep, str(body.get("status") or ""), str(body.get("url") or ""), r)
+        from .publish_cli import yt_id
+        url = str(body.get("url") or "")
+        pls.set_status(slug, ep, str(body.get("status") or ""), url, r, force=bool(body.get("force")),
+                       video_id=str(body.get("video_id") or yt_id(url)))  # forward only unless force (episode_status.py)
     else:
         raise ValueError(f"unknown playlist action {a!r}")
     return playlists_doc(app)

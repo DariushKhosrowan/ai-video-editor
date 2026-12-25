@@ -304,6 +304,13 @@ can be uploaded with no field left to type (`python3 -m khordegir publish videos
 
 If a SCRIPT is given: keep its words (fix only grammar), split it into beats of one idea each, and design the visuals for it.
 
+PLAYLIST STATUS (read-only for you): the statuses and YouTube links in the context are the owner's record of what is
+scripted, recorded and published. Never regenerate or rewrite `playlists/*.yaml` or the status tables in `playlists/*.md`,
+and never change another episode's status or link. To add or advance ONLY this episode run
+`python3 -m khordegir playlist add <playlist> <slug>` / `python3 -m khordegir playlist status <playlist> <slug> scripted`
+(forward only: planned → scripted → recorded → exported → published; it refuses to move back and keeps every published
+link), then `python3 -m khordegir playlist check` before committing. Details: docs/episode-status.md.
+
 Rules
 - Every fact, number, quote or study must be real and attributable; put the source in the beat's `source` field. If unsure, say so
   in the narration. Never invent quotes, studies or numbers.

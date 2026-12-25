@@ -203,15 +203,19 @@ python3 -m khordegir playlist export calm-medieval-life -o playlist.txt   # YouT
 python3 -m khordegir playlist compile calm-medieval-life --out compilation.mp4   # one long video + .chapters.txt
 ```
 
-**Status moves forward on its own:** planned → scripted → recorded → published.
+**Status moves forward on its own:** planned → scripted → recorded → exported → published.
 
 | Step | Status it sets |
 |---|---|
 | `khordegir new <slug> --from package.md` (package ingested) | scripted |
 | `khordegir finish …` (a take finished for that episode) | recorded |
-| `khordegir publish videos/<slug>` (upload done) | published, plus `url`, `publish_at`, `video_id` |
+| a full-length export finished (Studio export / `khordegir finish`) | exported |
+| `khordegir publish videos/<slug>` (upload done) | published, plus `url`, `publish_at`, `video_id`, `published_at` |
 
-Status never moves backwards automatically. Use `playlist status` to set it by hand.
+Status never moves backwards and a published link is never removed — not by the Studio, not by a rewrite of the YAML
+from an older copy, not by an update. Uploaded by hand on youtube.com? Mark it with
+`python3 -m khordegir playlist status <playlist> <slug> published --url https://youtu.be/…` (or the status select in
+Channel → Playlists). How the guard works, and how to undo a mistake on purpose (`--force`): [episode-status.md](episode-status.md).
 
 `compile` joins the rendered episodes in playlist order with 2 s dissolves (`--xfade`). Every clip is scaled and padded
 to the first episode's size, and a clip with no audio gets silence. When no episode has its own music it adds the

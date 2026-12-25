@@ -13,7 +13,7 @@ from . import playlists as pls
 
 
 def add_parsers(sub: Any) -> None:
-    p = sub.add_parser("playlist", help="Playlists (playlists/<slug>.yaml): new | list | show | add | remove | move | status | export | compile")
+    p = sub.add_parser("playlist", help="Playlists (playlists/<slug>.yaml): new | list | show | add | remove | move | status | sync | check | export | compile")
     p.add_argument("--root", default=None, help="Studio root (default: found from the current folder; KHORDEGIR_ROOT)")
     ps = p.add_subparsers(dest="pl_cmd", required=True)
     a = ps.add_parser("new", help="Create a playlist")
@@ -32,18 +32,27 @@ def add_parsers(sub: Any) -> None:
     a.add_argument("--title", default="", help="Working title (a planned episode needs no folder)")
     a.add_argument("--status", default="", choices=("",) + pls.STATUSES)
     a.add_argument("--at", type=int, default=None, help="1-based position (default: at the end)")
-    a = ps.add_parser("remove", help="Remove an episode (slug or position)")
+    a = ps.add_parser("remove", help="Remove an episode (slug or position); a recorded / published one needs --force")
     a.add_argument("playlist")
     a.add_argument("episode")
+    a.add_argument("--force", action="store_true", help="Remove it even though it is recorded / published (its link goes too)")
     a = ps.add_parser("move", help="Move an episode to a position (1…n) or up / down / first / last")
     a.add_argument("playlist")
     a.add_argument("episode")
     a.add_argument("to")
-    a = ps.add_parser("status", help="Set an episode's status (planned / scripted / recorded / published [--url])")
+    a = ps.add_parser("status", help="Add to or advance ONE episode (planned → scripted → recorded → exported → published [--url]); "
+                                     "never moves back, never touches the other episodes")
     a.add_argument("playlist")
     a.add_argument("episode")
     a.add_argument("status", choices=pls.STATUSES)
-    a.add_argument("--url", default="")
+    a.add_argument("--url", default="", help="The YouTube link (published)")
+    a.add_argument("--video-id", default="", help="The YouTube video id (default: read from --url)")
+    a.add_argument("--publish-at", default="", help="The scheduled publish time")
+    a.add_argument("--force", action="store_true", help="Allow moving the episode BACK or replacing a published link (deliberate fixes only)")
+    ps.add_parser("sync", help="Write every upload receipt (videos/<slug>/youtube-upload.json) into the playlists, forward only, "
+                               "and regenerate the status tables in playlists/<series>.md")
+    a = ps.add_parser("check", help="Refuse a playlist change that moves an episode back or loses a link (compares with a git ref)")
+    a.add_argument("--against", default="HEAD", help="Git ref to compare with (default HEAD)")
     a = ps.add_parser("export", help="YouTube-ready playlist title + description (episodes in order, links when published)")
     a.add_argument("playlist")
     a.add_argument("-o", "--out", default=None)
@@ -120,6 +129,13 @@ def add_parsers(sub: Any) -> None:
     a.add_argument("--json", action="store_true")
 
 
+def yt_id(url: str) -> str:
+    """The 11-character video id in a youtu.be / watch?v= / shorts/ link ('' when there is none)."""
+    import re
+    m = re.search(r"(?:youtu\.be/|[?&]v=|/shorts/|/live/)([A-Za-z0-9_-]{11})", url or "")
+    return m.group(1) if m else ""
+
+
 def _counts(pl: dict) -> str:
     c = {s: 0 for s in pls.STATUSES}
     for e in pl.get("episodes") or []:
@@ -162,11 +178,23 @@ def playlist_cmd(args: argparse.Namespace) -> int:
                 return 2
             pl = pls.add(args.playlist, args.episode, args.title, args.status, args.at, root)
         elif c == "remove":
-            pl = pls.remove(args.playlist, args.episode, root)
+            pl = pls.remove(args.playlist, args.episode, root, force=args.force)
         elif c == "move":
             pl = pls.move(args.playlist, args.episode, args.to, root)
         elif c == "status":
-            pl = pls.set_status(args.playlist, args.episode, args.status, args.url, root)
+            vid = args.video_id or yt_id(args.url)
+            pl = pls.set_status(args.playlist, args.episode, args.status, args.url, root, force=args.force,
+                                video_id=vid, publish_at=args.publish_at)
+        elif c == "sync":
+            for slug, moved in pls.sync(root).items():
+                print(f"{slug}: " + (", ".join(moved) + " → from upload receipts" if moved else "up to date"))
+            return 0
+        elif c == "check":
+            bad = pls.check(root, args.against)
+            for b in bad:
+                print("✗ " + b)
+            print("✓ no episode moved back, no link lost" if not bad else f"{len(bad)} problem(s) — restore them before committing")
+            return 1 if bad else 0
         elif c == "export":
             txt = pls.export_text(args.playlist, root)
             if args.out:
@@ -187,6 +215,8 @@ def playlist_cmd(args: argparse.Namespace) -> int:
             return 0
         else:
             return 2
+        for w in pls.LAST_WARNINGS:
+            print("⚠ " + w)
         _show(pl, root)
         return 0
     except (FileNotFoundError, FileExistsError, ValueError, RuntimeError) as e:

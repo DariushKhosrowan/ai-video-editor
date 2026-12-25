@@ -1986,7 +1986,8 @@ def publish(folder: str | Path, video: Optional[str] = None, when: Optional[str]
     def do_schedule(ctx):
         stage("schedule")
         u = ctx.result("upload") or {}
-        pls.auto_status(folder, "published", u["url"], r, publish_at=meta["publish_at"], video_id=u["video_id"])
+        # forward only; a new link replaces the old one only on "Upload again" (force) — episode_status.py
+        pls.auto_status(folder, "published", u["url"], r, force=bool(force), publish_at=meta["publish_at"], video_id=u["video_id"])
         return {"publish_at": meta["publish_at"]}
 
     def do_wait(ctx):

@@ -14,3 +14,6 @@ videos/*/audio/guide-track.wav
 .creator/
 **/youtube-client.json
 **/youtube-token.json
+# the upload receipt `khordegir publish` writes (video id, link, schedule): machine-local, never committed, and kept out
+# of `git stash -u` / `git clean` so a Studio update can never take it away (docs/episode-status.md)
+videos/*/youtube-upload.json

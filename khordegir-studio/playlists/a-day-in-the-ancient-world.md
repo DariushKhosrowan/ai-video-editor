@@ -2,7 +2,10 @@
 
 > Source of truth for this playlist. Any AI or person continuing the series starts here, then reads
 > `PRINCIPLES.md` → "Mazda Media channel theme" (calm format) and → "Series: A Day in the Ancient World".
-> Playlist file: `playlists/a-day-in-the-ancient-world.yaml` (status planned → scripted → recorded → published).
+> Playlist file: `playlists/a-day-in-the-ancient-world.yaml` — THE source of truth for each episode's status and YouTube link
+> (planned → scripted → recorded → exported → published, forward only). Never edit statuses in this file: the table in §6 is
+> generated. Change ONE episode with `python3 -m khordegir playlist status a-day-in-the-ancient-world <slug> <status> [--url …]`
+> (docs/episode-status.md).
 > Created 2026-12-24 by the owner's request ("a really historical, valuable topic that works for a global audience").
 
 ## 1. The idea in one sentence
@@ -83,7 +86,24 @@ no cliffhangers, no unanswered open loops, no shock).
 
 ## 6. Episodes (planned order; slug = folder `videos/<slug>/`, branch `video/<slug>`)
 
-### Ep 1 · Rome — `day-ancient-rome-en` — **scripted 2026-12-24** (package merged; waiting for the owner's recording)
+Status and links (generated from the playlist YAML; the notes below never carry a status):
+
+<!-- episode-status:begin — generated from playlists/a-day-in-the-ancient-world.yaml by `python3 -m khordegir playlist sync`; do not edit by hand, change one episode with `python3 -m khordegir playlist status` -->
+
+| # | Episode | Folder | Status | Publish slot | YouTube |
+|---|---|---|---|---|---|
+| 1 | What Was a Normal Day Like in Ancient Rome? \| Calm History | `day-ancient-rome-en` | **scripted** | — | — |
+| 2 | What Was Life Like for the Workers Who Built Egypt's Royal Tombs? \| Calm History | `day-deir-el-medina-en` | **scripted** | — | — |
+| 3 | What Was a Day Like at Persepolis? \| Calm History | `day-persepolis-en` | **scripted** | — | — |
+| 4 | What Was Winter Like in a Viking Longhouse? \| Calm History | `day-viking-longhouse-en` | **scripted** | — | — |
+| 5 | What Was a Normal Day Like in Edo, the City That Became Tokyo? \| Calm History | `day-edo-en` | **scripted** | — | — |
+| 6 | What Was a Day Like in Tenochtitlan, the City on a Lake? \| Calm History | `day-tenochtitlan-en` | **scripted** | — | — |
+| 7 | What Was a Day Like in Medieval London? \| Calm History | `day-medieval-london-en` | **planned** | — | — |
+| 8 | What Was a Day Like in the Greatest City of the Medieval World? \| Calm History | `day-song-kaifeng-en` | **planned** | — | — |
+
+<!-- episode-status:end -->
+
+### Ep 1 · Rome — `day-ancient-rome-en` — package built 2026-12-24
 **What Was a Normal Day Like in Ancient Rome? | Calm History**
 - Anchor: **Pliny the Younger, Letter 9.36** (his summer day at the Tuscan villa, c. AD 100) + Letter 3.1 (old Spurinna's
   orderly day) + Letter 3.5 (his uncle Pliny the Elder working by lamplight before dawn) + **Martial 4.8** (the hours of
@@ -93,7 +113,7 @@ no cliffhangers, no unanswered open loops, no shock).
 - Big story: a real man telling a friend exactly how he spends his day, 1,900 years ago, and how much of it is ours.
 - Pictures: Pompeii/Herculaneum frescoes, Alma-Tadema & 19th-c. reconstructions (PD), Roman baths at Bath, villa photos.
 
-### Ep 2 · Egypt — `day-deir-el-medina-en` — **scripted 2026-12-24** (package merged; waiting for the owner's recording)
+### Ep 2 · Egypt — `day-deir-el-medina-en` — package built 2026-12-24
 **What Was Life Like for the Workers Who Built Egypt's Royal Tombs? | Calm History**
 - Anchor: the village of **Deir el-Medina** (Thebes, New Kingdom) and its ostraca: the **absence register of year 40 of
   Ramesses II** (British Museum EA 5634: reasons like "brewing beer", "bitten by a scorpion", "his wife was bleeding"),
@@ -110,7 +130,7 @@ no cliffhangers, no unanswered open loops, no shock).
   HANDOFF.md for the owner to pick. The three anchor documents have no free photos: real same-village ostraca/papyri used as
   stand-ins and logged. Publish slot Mon 28 Dec 2026 20:00 UTC (series order; dry-run decides).
 
-### Ep 3 · Persia — `day-persepolis-en` — **scripted 2026-12-24** (package merged; waiting for the owner's recording)
+### Ep 3 · Persia — `day-persepolis-en` — package built 2026-12-24
 **What Was a Day Like at Persepolis? | Calm History**
 - Anchor: the **Persepolis Fortification Tablets** (c. 509–493 BC, Elamite): rations of grain, wine and beer for workers,
   travellers with sealed travel documents on the royal roads, and extra rations for mothers after childbirth.
@@ -127,7 +147,7 @@ no cliffhangers, no unanswered open loops, no shock).
   Tablet photos are labelled stand-ins (none of the quoted tablets has a free photo). Publish slot Mon 11 Jan 2027 20:00 UTC (weekly series
   order; Nowruz 20 Mar 2027 noted as an option).
 
-### Ep 4 · The Norse world — `day-viking-longhouse-en` — **scripted 2026-12-24** (package merged; waiting for the owner's recording)
+### Ep 4 · The Norse world — `day-viking-longhouse-en` — package built 2026-12-24
 **What Was Winter Like in a Viking Longhouse? | Calm History**
 - Anchor: the **Hávamál** (hospitality verses: fire and food for the guest with frozen knees) + archaeology of
   Icelandic/Norwegian longhouses (e.g. reconstructed longhouses; Stöng / Þjóðveldisbærinn) + **Ibn Fadlan** (AD 922) as
@@ -141,7 +161,7 @@ no cliffhangers, no unanswered open loops, no shock).
   survived (Codex Regius, 1270s; home to Reykjavík 21 Apr 1971), why Ohthere came (honestly unknown; he brought walrus ivory). Reconstructions labelled.
   4 hook versions in HANDOFF.md. Publish slot Mon 18 Jan 2027 20:00 UTC.
 
-### Ep 5 · Japan — `day-edo-en` — **scripted 2026-12-24** (package merged; waiting for the owner's recording)
+### Ep 5 · Japan — `day-edo-en` — package built 2026-12-24
 **What Was a Normal Day Like in Edo, the City That Became Tokyo? | Calm History**
 - Anchor: **Engelbert Kaempfer**'s account of his journey to Edo (1691–92) + Hiroshige's *One Hundred Famous Views of
   Edo* (1856–59, PD) for pictures; city life: bathhouses, fire watch, street food, the bells that told the hours.
@@ -155,7 +175,7 @@ no cliffhangers, no unanswered open loops, no shock).
   persecutions left out. Stand-ins labelled (audience plate tied to 1692; Hiroshige ~165 years later, said on air). 4 hook versions in HANDOFF.md.
   Publish slot Mon 25 Jan 2027 20:00 UTC.
 
-### Ep 6 · Aztec — `day-tenochtitlan-en` — **scripted 2026-12-24** (package merged; waiting for the owner's recording)
+### Ep 6 · Aztec — `day-tenochtitlan-en` — package built 2026-12-24
 **What Was a Day Like in Tenochtitlan, the City on a Lake? | Calm History**
 - Anchor: **Bernal Díaz del Castillo**'s description of the Tlatelolco market (1519) and the **Codex Mendoza** (c. 1541,
   Bodleian; daily-life pages: children's upbringing, tribute). Chinampas, canoes, cacao as money.
@@ -168,12 +188,12 @@ no cliffhangers, no unanswered open loops, no shock).
   Purchas's, flagged as uncertain; the 1545 cacao prices are from Tlaxcala (said so); population deliberately not given.
   Publish slot Mon 4 Jan 2027 20:00 UTC in series order (dry-run decides).
 
-### Ep 7 · Medieval London — `day-medieval-london-en` — planned
+### Ep 7 · Medieval London — `day-medieval-london-en`
 **What Was a Day Like in Medieval London? | Calm History**
 - Anchor: **William FitzStephen's description of London** (c. 1173): the public cookshop by the river, boys skating on
   bones on the frozen marsh, the bells, the schools. Link to the *Calm Medieval Life* playlist.
 
-### Ep 8 · China — `day-song-kaifeng-en` — planned
+### Ep 8 · China — `day-song-kaifeng-en`
 **What Was a Day Like in the Greatest City of the Medieval World? | Calm History**
 - Anchor: **Zhang Zeduan, *Along the River During the Qingming Festival*** (Song dynasty scroll; perfect for a full
   traverse) + **Meng Yuanlao, *Dreams of Splendour of the Eastern Capital*** (1147, Kaifeng remembered after its fall).
@@ -193,7 +213,9 @@ Mughal Delhi · Ottoman Istanbul (Evliya Çelebi).
    0 errors and 0 calm-cinema warnings.
 6. `PLAN.md` (titles, thumbnail, description with chapters + sources + image and music credits, tags, pinned comment,
    publish slot), `HANDOFF.md`, `thumbnail.jpg`, `RECORDING-CHECKLIST.md`.
-7. Set the playlist episode to `scripted`, merge the branch into master so the owner can pull, then record.
+7. Move THIS episode forward with `python3 -m khordegir playlist status a-day-in-the-ancient-world <slug> scripted`
+   (never rewrite the YAML or the table above, never touch another episode's status or link; `python3 -m khordegir
+   playlist check` before committing), merge the branch into master so the owner can pull, then record.
 
 ## 8. Status log
 - 2026-12-24 — Series created: plan, principles section, playlist file (PR #54).
