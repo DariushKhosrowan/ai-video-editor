@@ -82,3 +82,13 @@ They are short (2–4 min), so the mixer loops them with its crossfade.
 | sleep-mh-evas-theme-piano | Eva's Theme, Intimate Classical Piano (Mikael Hellman & Lennart 3000) | CC BY 4.0 | https://mikaelhellman.com/tracks/evas-theme-piano/ |
 | sleep-mh-angelic | Angelic (Mikael Hellman) | CC BY 4.0 | https://mikaelhellman.com/tracks/angelic/ |
 | sleep-mh-frozen-space | Frozen Space (Mikael Hellman) | CC BY 4.0 | https://mikaelhellman.com/tracks/frozen-space/ |
+
+## Audionautix (Jason Shaw)
+
+Licensed under **CC BY 4.0** (https://creativecommons.org/licenses/by/4.0/). Downloaded unchanged (320 kbps MP3) from
+the composer's own site, https://audionautix.com/Music/Atlantis.mp3. Credit line for the description:
+`Atlantis by Audionautix is licensed under a Creative Commons Attribution 4.0 license. https://creativecommons.org/licenses/by/4.0/`
+
+| id | Title | Length | Source |
+|---|---|---|---|
+| audionautix-atlantis | Atlantis | 1:54 | https://audionautix.com/ |
