@@ -3330,6 +3330,17 @@ class LiveApp:
                     rep = rep if isinstance(rep, dict) else {"text": str(rep)}
                     say_terminal(f"page ({rep.get('where') or 'studio'}):\n" + str(rep.get("text") or "(no details sent)")[:20000])
                     return self._json({"ok": True})
+                if url.path == "/live/audio/play":  # a Studio sound played by the server into ?sink= (sound-output.js fallback)
+                    from . import audio_out, vibe_server
+                    data = self.rfile.read(min(n, vibe_server.CLIP_MAX + 1)) if n else b""
+                    sink = unquote(qs.get("sink", ""))
+                    try:
+                        known = [o.get("sink") for o in (audio_out.outputs().get("outputs") or []) if o.get("sink")]
+                    except Exception:  # noqa: BLE001 — no pactl: only the system default
+                        known = []
+                    if sink and sink not in known:
+                        return self._json({"ok": False, "error": f"{sink}: not a connected output"}, 400)
+                    return self._json(vibe_server.play_clip(data, sink))
                 if url.path == "/live/audio/speakers":  # {action: on | next | off | status} — laptop speakers for the vibe music
                     from . import audio_out
                     try:

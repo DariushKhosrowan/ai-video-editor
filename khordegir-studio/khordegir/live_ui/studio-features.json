@@ -602,6 +602,18 @@
    "selector": "#vibeOut,#vibeSpk,#vibeSpkNext,#vibeSpkOff,#vibeDiag,#vibeBleed"
   },
   {
+   "id": "sound_output",
+   "before": "every Studio sound (pronunciation, Word Play, notifications, previews) played on the system's default output only — with a mic (e.g. BOYA) in the combo jack the laptop speakers could not be chosen",
+   "after": "Preferences → Recording → Sound output device (Studio sounds): System default (default), Laptop speakers (even while the jack hides them), the jack, HDMI, USB / Bluetooth — every Studio playback sound follows it (pronunciation 🌐 + offline voice, Word Play / Word Levels, notification chime, stage sound effects, previews); setSinkId in Chrome / Edge / the desktop app, else the Studio server plays short clips into that sink (POST /live/audio/play). Same laptop-speakers helper as the vibe picker (🔈 Make laptop speakers available, Still silent? Try the next way, ↩ Undo), ▶ Test. Per-feature overrides: Preferences → Prompter → Dictionary → Pronunciation output (Same as Studio sound by default) and the vibe music's Output device (its own pick, or Same as Studio sound). Saved at once, remembered by id + label. Recording still captures only the microphone.",
+   "selector": "#pSoundOut,#pSoundTest,#pSoundSpk,#pSoundSpkNext,#pSoundSpkOff,#pDictPronOut,[data-feature='recording.sound_output'],[data-feature='prompter.dict_pron_out']"
+  },
+  {
+   "id": "dictionary.online_pronunciation_v2",
+   "before": "🌐 played one Wiktionary / Commons recording: missed words with two pronunciations (record), capitalised words (Warsaw), plurals / inflections (tomatoes), and a rate limit was reported as 'offline'",
+   "after": "🌐 asks a chain of free, no-key sources (Wiktionary / Commons → Lingua Libre → dictionaryapi.dev), tries case variants (warsaw → Warsaw, nasa → NASA) and base forms from the offline dictionary data (tomatoes → tomato, recorded → record), offers every recording of a word with its part of speech / accent (record: noun · US, verb · US — small 🌐 buttons under the word), Preferences → Prompter → Dictionary → Accent of online samples (US default / UK / Any); a rate limit is retried with backoff and shown as 'busy — try again in a moment'; found URLs and misses cached on disk with a TTL; the dictionary text stays offline",
+   "selector": "#pDictAccent,[data-feature='prompter.dict_accent'],.dp-variants,.dp-variant"
+  },
+  {
    "id": "prefs.performance",
    "before": "exports ran at full CPU priority with libx264 on every core (GPU only via KHORDEGIR_GPU), so the window lagged while exporting",
    "after": "File → Preferences → Performance: Performance mode Auto (GPU on AC power, power-saving on battery; default) · Prefer GPU · CPU only · Keep my computer responsive — saved at once, per-section reset; detected GPUs / encoders (real test encode, cached) with Detect again / Try the GPU again; exports run below the app's priority (nice + ionice) with cores−2 ffmpeg threads; a live line in the job panel says which GPU / CPU encodes and why (🔋 power-saving, ⚡ GPU). GPU failures fall back to the CPU at once and are remembered. CLI: khordegir gpu --check",

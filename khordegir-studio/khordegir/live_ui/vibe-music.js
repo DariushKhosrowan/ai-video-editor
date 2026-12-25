@@ -62,6 +62,7 @@
       for (let i = 0; i < 2; i += 1) {
         const el = makeAudio();
         el.preload = "auto"; el.loop = false; el.crossOrigin = "anonymous";
+        el.__ksSkip = true; // its own Output device (below) — the Studio sound output (sound-output.js) leaves it alone
         const d = { el, id: "", gain: null, src: null };
         if (ctx) {
           d.src = ctx.createMediaElementSource(el); d.gain = ctx.createGain(); d.gain.gain.value = i === 0 ? 1 : 0;

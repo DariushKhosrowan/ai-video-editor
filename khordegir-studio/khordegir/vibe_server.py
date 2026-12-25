@@ -96,6 +96,65 @@ def _spawn_player(sink: str) -> Any:
     return subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
+# ---------------------------------------------------------------- one-shot clips (Studio sound output, server path)
+CLIP_MAX = 8 * 1024 * 1024
+
+
+def _spawn_clip_decoder(path: str) -> Any:
+    return subprocess.Popen([shutil.which("ffmpeg") or "ffmpeg", "-v", "error", "-nostdin", "-i", path,
+                             "-f", "s16le", "-ar", str(RATE), "-ac", str(CH), "-"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+
+
+def play_clip(data: bytes, sink: str = "", spawn_decoder: Callable[[str], Any] = _spawn_clip_decoder,
+              spawn_player: Callable[[str], Any] = _spawn_player, wait: bool = False) -> Dict[str, Any]:
+    """Play a short sound (a pronunciation, a Word Play sound, a preview) on ``sink`` from the server — for a page that
+    can't send sound to that output itself (no setSinkId, e.g. Firefox; or a sink the browser does not list, like the
+    "Laptop speakers" the jack hides). ffmpeg decodes it → pacat / pw-cat into that playback sink."""
+    import os
+    import tempfile
+    if not data or len(data) > CLIP_MAX:
+        return {"ok": False, "error": "no sound / too long"}
+    from .audio_out import valid_sink  # a playback sink only (the check lives with the sink listing)
+    if not valid_sink(sink):
+        return {"ok": False, "error": "not a playback output"}
+    if not (shutil.which("ffmpeg") or spawn_decoder is not _spawn_clip_decoder) or (player_cmd(sink) is None and spawn_player is _spawn_player):
+        return {"ok": False, "error": "the Studio can't play sound itself here (needs ffmpeg and pacat / pw-cat)"}
+    fd, path = tempfile.mkstemp(prefix="khordegir-clip-", suffix=".audio")
+    with os.fdopen(fd, "wb") as f:
+        f.write(data)
+
+    def run() -> None:
+        dec = pl = None
+        try:
+            dec = spawn_decoder(path)
+            pl = spawn_player(sink)
+            while True:
+                b = dec.stdout.read(CHUNK * CH * 2 * 5)
+                if not b:
+                    break
+                pl.stdin.write(b)
+            pl.stdin.close()
+            pl.wait(timeout=30)
+        except Exception:  # noqa: BLE001 — a clip that can't play is just silent
+            pass
+        finally:
+            for p in (dec, pl):
+                try:
+                    if p is not None and p.poll() is None:
+                        p.kill()
+                except Exception:  # noqa: BLE001
+                    pass
+            try:
+                os.unlink(path)
+            except OSError:
+                pass
+    if wait:
+        run()
+    else:
+        threading.Thread(target=run, daemon=True, name="khordegir-clip").start()
+    return {"ok": True, "sink": sink}
+
+
 def _scale(data: bytes, g: float, other: Optional[bytes] = None, g2: float = 0.0) -> bytes:
     if _np is not None:  # pragma: no cover - exercised where numpy is installed
         a = _np.frombuffer(data, dtype=_np.int16).astype(_np.float32) * g

@@ -323,6 +323,16 @@ def _kind(s: Dict[str, Any]) -> str:
     return "other"
 
 
+def valid_sink(sink: str, known: Optional[List[str]] = None) -> bool:
+    """A playback sink name the Studio may write to: '' (the system default) or one of the listed output sinks —
+    never a monitor or a recording source (the take only ever hears the microphone)."""
+    if not sink:
+        return True
+    if sink.endswith(".monitor") or not all(c.isalnum() or c in "._-:" for c in sink) or len(sink) > 200:
+        return False
+    return known is None or sink in known
+
+
 def outputs() -> Dict[str, Any]:
     """Every playback output for the Studio's Output device list — sinks (with their active port) plus a
     "Laptop speakers" entry while jack detection hides the Speakers port (choosing it runs ``speakers_on``)."""

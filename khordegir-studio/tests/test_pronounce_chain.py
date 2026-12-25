@@ -338,3 +338,46 @@ def test_only_audio_hosts_are_downloaded():
     assert pr.audio_allowed("https://upload.wikimedia.org/a.ogg")
     assert pr.audio_allowed("https://api.dictionaryapi.dev/media/pronunciations/en/x-us.mp3")
     assert not pr.audio_allowed("http://upload.wikimedia.org/a.ogg") and not pr.audio_allowed("https://example.com/a.mp3")
+
+
+# ---------------------------------------------------------------- the server endpoints
+def test_say_endpoints_busy_variants_and_variant_audio(tmp_path, monkeypatch):
+    import shutil
+    import threading
+    import urllib.request
+    from pathlib import Path
+    deck = Path(__file__).resolve().parent.parent / "videos" / "english-convey-video1"
+    if not (deck / "video.yaml").is_file():
+        pytest.skip("deck not present")
+    from khordegir.live import LiveApp
+    monkeypatch.setenv("KHORDEGIR_CONFIG_DIR", str(tmp_path / "config"))
+    proj = tmp_path / deck.name
+    shutil.copytree(deck, proj, ignore=shutil.ignore_patterns("out", "exports", "golden", "recordings", "img"))
+    srv = LiveApp(proj).make_server("127.0.0.1", 0)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{srv.server_address[1]}"
+    op = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    real_open = op.open  # the test's own HTTP to the Studio must not go through the fake
+
+    def get(u):
+        try:
+            r = real_open(base + u, timeout=30)
+            return r.status, r.read(), r.headers
+        except urllib.error.HTTPError as e:
+            return e.code, e.read(), e.headers
+    try:
+        _install(monkeypatch, FakeNet(pages={"record": RECORD_WIKITEXT}, rate={"en.wiktionary.org": None, "commons.wikimedia.org": None, "api.dictionaryapi.dev": None}))
+        code, body, h = get("/live/dict/say?word=record&timeout=2")
+        j = json.loads(body)
+        assert code == 503 and j["reason"] == "busy" and "try again" in j["error"] and int(h["Retry-After"]) >= 1
+        pr.reset_cooldowns()
+        _install(monkeypatch, FakeNet(pages={"record": RECORD_WIKITEXT}))
+        code, body, h = get("/live/dict/say/variants?word=record&accent=us")
+        j = json.loads(body)
+        assert code == 200 and j["ok"] and [v["label"] for v in j["variants"]][:2] == ["noun · US", "verb · US"]
+        vid = j["variants"][1]["id"]
+        code, body, h = get(f"/live/dict/say?word=record&variant={vid}")
+        assert code == 200 and body == OGG and h["X-Khordegir-Variant"] == vid and h["X-Khordegir-Variants"] == "3"
+        assert urllib.parse.unquote(h["X-Khordegir-Label"]) == "verb · US"
+    finally:
+        srv.shutdown()
