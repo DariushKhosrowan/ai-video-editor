@@ -446,7 +446,7 @@ async function showDiagnostics() {
   try { gpuInfo = await app.getGPUInfo("basic"); } catch (_) {}
   const mics = await require("./lib/devices").listMics();
   const detail = [
-    `GPU (rendering): ${gpu.describeGpu(gpuInfo)}${gpuEnv.nvidia ? " — NVIDIA offload on" : ""}`,
+    `GPU (rendering): ${gpu.describeGpu(gpuInfo)}${gpuEnv.nvidia ? " — NVIDIA offload on" : ""} (${gpuEnv.why || gpuEnv.mode}; Preferences → Performance → App drawing GPU)`,
     `GPU compositing: ${gpuStatusLine()}${gpuCrashes ? ` — GPU process crashed ${gpuCrashes}×` : ""}`,
     `Recorder encoder: ${caps.ok ? caps.encoder + (caps.gpu ? " (GPU)" : " (CPU)") : "unavailable — " + caps.error}`,
     `Microphone (default source): ${mics.default || "?"}`,
@@ -524,7 +524,7 @@ ipcMain.handle("kd:caps", guard(async () => {
   const caps = await recorder.capabilities();
   let gpuName = "";
   try { gpuName = gpu.describeGpu(await app.getGPUInfo("basic")); } catch (_) {}
-  return Object.assign({}, caps, { gpuName, gpuSoftware: softwareRendering(), nvidia: gpuEnv.nvidia, version: app.getVersion(), codeStale: !IS_PACKAGED && codeStamp() !== CODE_AT_START });
+  return Object.assign({}, caps, { gpuName, gpuSoftware: softwareRendering(), nvidia: gpuEnv.nvidia, appGpu: { mode: gpuEnv.mode, choice: gpuEnv.choice, why: gpuEnv.why }, version: app.getVersion(), codeStale: !IS_PACKAGED && codeStamp() !== CODE_AT_START });
 }));
 ipcMain.handle("kd:rec:start", guard((opts) => recorder.start(Object.assign({}, opts, { baseUrl: servers.studioUrl }))));
 ipcMain.handle("kd:rec:pause", guard(() => recorder.pause()));
@@ -590,7 +590,7 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(async () => {
     config = readConfig();
     theme = themeLib.install({ nativeTheme, BrowserWindow, config, writeConfig });
-    log(`start v${app.getVersion()} packaged=${IS_PACKAGED} nvidia=${gpuEnv.nvidia} studioRoot=${STUDIO_ROOT}`);
+    log(`start v${app.getVersion()} packaged=${IS_PACKAGED} nvidia=${gpuEnv.nvidia} appGpu=${gpuEnv.mode} (${gpuEnv.why}) studioRoot=${STUDIO_ROOT}`);
     app.on("child-process-gone", (_e, d) => {
       if (d.type !== "GPU") return;
       gpuCrashes += 1;

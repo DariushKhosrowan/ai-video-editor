@@ -90,9 +90,18 @@
     return lines.length ? lines.join("\n") : "✗ the job failed without writing a log (the Studio's terminal may have more)";
   }
 
+  /** The Performance indicator under a running job: which GPU / CPU encodes it and why (perf.py → job.perf). Pure. */
+  function perfLine(perf) {
+    if (!perf || !perf.label) return null;
+    const icon = perf.saving ? "🔋" : perf.backend && perf.backend !== "cpu" ? "⚡" : "🖥";
+    return { text: `${icon} ${perf.label}`, title: "Preferences → Performance decides this. " + (perf.reason || ""),
+      cls: perf.saving ? "saving" : perf.backend && perf.backend !== "cpu" ? "gpu" : "cpu" };
+  }
+
   function renderInto(el, job, opts) {
     opts = opts || {};
     const m = model(job);
+    const pf = m.status === "running" ? perfLine(job.perf) : null;
     const pulse = m.status === "running" && m.stepPct == null;
     const list = m.steps.map((s) => `<li class="jp-step ${esc(s.status)}">${stepIcon(s)} <span class="jp-lbl">${esc(s.label)}</span>` +
       (s.status === "running" && typeof s.pct === "number" ? ` <span class="jp-pct">${Math.round(s.pct)}%</span>` : "") +
@@ -111,16 +120,21 @@
         <button type="button" class="btn jp-remove" data-mode="remove" title="Cancel it and remove it from the job list (its files stay)">✕ Remove</button></div>`
       : m.status === "running" && !job.pause_req && (job.spec || job.queue || job.chain) ? `<div class="jp-actions">
         <button type="button" class="btn jp-pause" data-mode="pause" title="Stop at the next safe point (a finished beat or upload chunk), release the CPU / GPU; Resume continues from there any time later">Pause</button></div>` : "";
-    el.innerHTML = `<div class="jp-card ${esc(m.status)}" role="group" aria-label="${esc(m.title)}">
+    const html = `<div class="jp-card ${esc(m.status)}" role="group" aria-label="${esc(m.title)}">
       <div class="jp-head"><b class="jp-title">${esc(m.title)}</b> <span class="jp-big">${Math.floor(m.overall)}%</span></div>
       <div class="jp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(m.overall)}"><i style="width:${m.overall.toFixed(1)}%"></i></div>
       <div class="jp-line" aria-live="polite">${esc(m.line)}</div>
       ${m.status === "running" ? `<div class="jp-bar jp-sub ${pulse ? "pulse" : ""}"><i style="width:${pulse ? 100 : m.stepPct.toFixed(1)}%"></i></div>` : ""}
       ${pulse ? '<div class="jp-dim jp-working">working…</div>' : ""}
       <div class="jp-meta">${esc(meta)}</div>
+      ${pf ? `<div class="jp-perf ${pf.cls}" title="${esc(pf.title)}">${esc(pf.text)}</div>` : ""}
       <ol class="jp-steps">${list}</ol>${btns}
       ${opts.log !== false ? `<details class="jp-log"${opts.logOpen ? " open" : ""}><summary>Log</summary><pre>${esc(logText(job, m).slice(-6000))}</pre></details>` : ""}
     </div>`;
+    // the same picture as last time (polled twice a second): no DOM rebuild, no relayout — the window stays smooth
+    if (el.__khHtml === html) return m;
+    el.__khHtml = html;
+    el.innerHTML = html;
     el.querySelectorAll(".jp-actions button").forEach((b) => {
       b.onclick = () => (opts.onAction || act)(job, b.dataset.mode, m.failed);
     });
@@ -224,7 +238,8 @@
     clearTimeout(slot.timer);
     const tick = async () => {
       let job;
-      try { job = await (await fetch("/live/run/" + encodeURIComponent(id))).json(); } catch (_) { slot.timer = setTimeout(tick, 1500); return; }
+      // ?tail: the last 8 kB of the log are all the panel shows (the whole log is up to 60 kB, read twice a second)
+      try { job = await (await fetch("/live/run/" + encodeURIComponent(id) + "?tail=8000")).json(); } catch (_) { slot.timer = setTimeout(tick, 1500); return; }
       if (job.error) return;
       const open = slot.el.querySelector(".jp-log") && slot.el.querySelector(".jp-log").open;
       const m = renderInto(slot.el, job, { logOpen: open });
@@ -233,12 +248,19 @@
       // every job update, for the floating panels' chips + the taskbar progress (float-window.js)
       try { document.dispatchEvent(new CustomEvent("kh-job", { detail: { job, model: m } })); } catch (_) {}
       // Upload-only mode reads the progress every few seconds (the jobs run on the server either way)
-      if (job.status === "running") { slot.last = "running"; slot.timer = setTimeout(tick, window.KhPower ? window.KhPower.pollMs(500) : 500); return; }
+      if (job.status === "running") { slot.last = "running"; slot.timer = setTimeout(tick, pollMs()); return; }
       if (slot.last !== job.status) { notify(job, slot.last === "running"); if (slot.opts.onDone) slot.opts.onDone(job, m); }
       slot.last = job.status;
       loadUnfinished();
     };
     tick();
+  }
+
+  /** How often a running job is read: once a second (progress moves smoothly at that rate), every 4 s while the
+   *  window is hidden, Upload-only mode's own slow rate when it is on. */
+  function pollMs() {
+    if (typeof document !== "undefined" && document.hidden) return 4000;
+    return window.KhPower ? window.KhPower.pollMs(1000) : 1000;
   }
 
   async function loadUnfinished() {
@@ -253,7 +275,7 @@
     dock.querySelectorAll(".jp-un button").forEach((b) => { b.onclick = () => act({ id: b.dataset.id, label: (list.find((j) => j.id === b.dataset.id) || {}).title }, b.dataset.mode, null); });
   }
 
-  const api = { model, renderInto, track, act, loadUnfinished, fmtTime, fmtRate };
+  const api = { model, renderInto, track, act, loadUnfinished, fmtTime, fmtRate, perfLine, pollMs };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (typeof window !== "undefined") {
     window.JobPanel = api;

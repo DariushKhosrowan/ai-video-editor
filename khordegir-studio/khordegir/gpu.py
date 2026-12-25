@@ -10,6 +10,9 @@
 * ``browser_command(url)`` — a Chrome/Edge command for the Studio in its own profile with
   ``--force_high_performance_gpu`` (only honoured by a new browser process, hence the separate profile).
 
+Exports no longer call ``encoder_args`` (kept for older callers and tests): they write ``perf.cpu_args`` and
+``perf.run`` / ``perf.prepare`` pick NVENC / VAAPI / Quick Sync / CPU from Preferences → Performance (docs/performance.md).
+
 Policy: environment variable ``KHORDEGIR_GPU`` = ``auto`` (default: NVENC when it works and the laptop is plugged
 in or has no battery), ``nvidia`` (always NVENC when it works) or ``cpu`` (never).
 """

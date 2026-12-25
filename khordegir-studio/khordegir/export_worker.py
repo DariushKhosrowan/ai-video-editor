@@ -19,8 +19,11 @@ so **closing the Studio, a restart, a crash of the Studio and a self-update neve
   per key, so the two never run a step twice. A Studio that opens later re-attaches (``Jobs.reattach_workers``).
 * **Rerun of a finished export**: a done job whose result a Studio already took (``acked``) is queued again when the
   same chain runs again — ``finish --resume`` then checks the outputs and keeps everything that is still valid.
-* **CPU priority**: while a take records, the Studio sets ``settings.json`` ``nice`` = 10 and the worker renices the
-  running commands' process groups (and back to 0 when the take stops, where the OS allows it).
+* **CPU priority**: every step starts below the app's priority (``nice -n 10 ionice -c2 -n4``, more in power-saving or
+  "Keep my computer responsive"; perf.py decides, ``perf.tune_queue`` applies it each round and caps how many steps
+  run at once when the computer is busy). While a take records the Studio sets ``settings.json`` ``nice`` = 10 too.
+* **GPU**: each ffmpeg command of a step picks its encoder when it starts (perf.py); a GPU encode that fails mid-stream
+  prints ``perf.MARK`` and the step is re-queued (``classify`` → ``crash``) to resume on the CPU.
 * **Pinned code**: the snapshot copies the package (templates, gallery, live_ui included) and links the big
   ``assets/`` folder (symlink / Windows junction); under an AppImage, whose mount goes away when the app closes, the
   assets are copied once per content stamp into ``export-queue/data/``.
@@ -47,6 +50,9 @@ def classify(code: Optional[int], tail: str) -> str:
     if code == 0:
         return "done"
     if code is not None and code < 0:
+        return "crash"
+    from .perf import MARK
+    if MARK in (tail or ""):  # a GPU encode failed mid-stream: the GPU is remembered as broken, the step resumes on the CPU
         return "crash"
     return "fatal"
 
@@ -122,7 +128,12 @@ def _after_end(q: bg.BgQueue, j: Dict[str, Any]) -> None:
 Q = bg.BgQueue("export-queue", "ex-", "export-worker", "export", classify=classify, max_attempts=1, crash_delay=2,
                max_crashes=MAX_CRASHES, idle_env="KHORDEGIR_EXPORT_WORKER_IDLE", idle_default=90,
                snapshot_skip=("__pycache__",), link_dirs=("assets",), reuse_acked_done=False, limit_max=8,
-               after_end=_after_end)
+               after_end=_after_end, default_nice=10, tune=lambda st: _tune(st))
+
+
+def _tune(st: Dict[str, Any]) -> Dict[str, Any]:
+    from . import perf
+    return perf.tune_queue(st)
 
 queue_dir = Q.queue_dir
 log_path = Q.log_path

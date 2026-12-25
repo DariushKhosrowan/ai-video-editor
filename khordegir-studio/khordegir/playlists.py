@@ -711,9 +711,14 @@ def compile_playlist(slug: str, out: str | Path, root: Optional[str | Path] = No
     args += ["-filter_complex", ";".join(fg), "-map", vl, "-map", al, "-c:v", "libx264", "-preset", preset, "-crf", str(crf),
              "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", str(dst)]
     log(f"compile: {len(clips)} episode(s) · {fmt_ts(total, total >= 3600)} · {x:g} s dissolves → {out.name}")
-    rr = subprocess.run(args, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
-    if rr.returncode != 0:
-        raise RuntimeError("ffmpeg compile failed:\n" + (rr.stderr or "")[-1500:])
+    from . import perf
+
+    def _ff(c: List[str]) -> Any:
+        rr = subprocess.run(c, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+        if rr.returncode != 0:
+            raise RuntimeError("ffmpeg compile failed:\n" + (rr.stderr or "")[-1500:])
+        return rr
+    perf.run(args, _ff, log=log)  # the GPU encoder the Performance mode picks; the CPU again when it fails
     credits = None
     if spec:
         from . import music as mu

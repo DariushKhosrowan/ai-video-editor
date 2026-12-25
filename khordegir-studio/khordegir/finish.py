@@ -146,7 +146,7 @@ def transcode(rec: Path, out: Path, crf: int = 18, watermark: Optional[Dict[str,
               audio: Optional[Path] = None, progress: Optional[Callable[..., None]] = None) -> Path:
     """``audio``: replace the take's sound with this track (Podcast voice)."""
     vf = "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,fps=30"
-    from .gpu import encoder_args
+    from .perf import cpu_args
     args = [_ffmpeg(), "-y", "-i", str(rec)]
     if watermark:
         args += ["-i", watermark["file"]]
@@ -158,7 +158,7 @@ def transcode(rec: Path, out: Path, crf: int = 18, watermark: Optional[Dict[str,
         args += ["-vf", vf, "-map", "0:v:0", *amap]
     else:
         args += ["-vf", vf]
-    _run_ff([*args, *encoder_args(crf, "medium", _ffmpeg()),
+    _run_ff([*args, *cpu_args(crf, "medium"),
              "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(out)], rec, progress)
     return out
 
@@ -259,11 +259,16 @@ def mux_visuals(video: Path, rec: Path, out: Path, crf: int = 18, watermark: Opt
 
 
 def _run_ff(args: List[str], timing_src: Optional[Path], progress: Optional[Callable[..., None]]) -> None:
+    """Run an encode written with ``perf.cpu_args``: on the GPU the Performance mode picks (perf.py), and again on
+    the CPU when the GPU run fails — the step never fails because of the GPU."""
+    from . import perf
     if progress is None:
-        subprocess.run(args, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        perf.run(args, lambda c: subprocess.run(c, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True),
+                 log=lambda m: print(m, flush=True))
         return
     from .steps import run_ffmpeg
-    run_ffmpeg(args, duration=_duration(timing_src) if timing_src else None, progress=progress)
+    dur = _duration(timing_src) if timing_src else None
+    perf.run(args, lambda c: run_ffmpeg(c, duration=dur, progress=progress), log=lambda m: print(m, flush=True))
 
 
 def _duration(p: Path) -> Optional[float]:
@@ -374,20 +379,22 @@ def stitch_session(session_file: str | Path, out: Optional[str | Path] = None, c
         vf = "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,fps=30,setsar=1,format=yuv420p"
         chains = [f"[{i}:v:0]{vf},setpts=PTS-STARTPTS[v{i}];[{i}:a:0]aresample=48000,aformat=channel_layouts=stereo,asetpts=PTS-STARTPTS[a{i}]" for i in range(n)]
         graph = ";".join(chains) + ";" + "".join(f"[v{i}][a{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=1[v][a]"
-        from .gpu import encoder_args
+        from .perf import cpu_args
         vout = "[v]"
         if watermark:
             args += ["-i", watermark["file"]]
             graph += ";" + _wm.overlay_filter("[v]", n, "[vw]", watermark, 1920)
             vout = "[vw]"
-        args += ["-filter_complex", graph, "-map", vout, "-map", "[a]", *encoder_args(crf, "medium", _ffmpeg()),
+        args += ["-filter_complex", graph, "-map", vout, "-map", "[a]", *cpu_args(crf, "medium"),
                  "-pix_fmt", "yuv420p", "-r", "30"]
     else:
         chains = [f"[{i}:a:0]aresample=48000,aformat=channel_layouts=stereo,asetpts=PTS-STARTPTS[a{i}]" for i in range(n)]
         graph = ";".join(chains) + ";" + "".join(f"[a{i}]" for i in range(n)) + f"concat=n={n}:v=0:a=1[a]"
         args += ["-filter_complex", graph, "-map", "[a]"]
     args += ["-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(dst)]
-    subprocess.run(args, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    from . import perf
+    perf.run(args, lambda c: subprocess.run(c, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE),
+             log=lambda m: print(m, flush=True))
     sides = []
     for p, f in zip(plan, files):
         sp = sidecar_path(f)

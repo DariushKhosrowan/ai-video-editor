@@ -592,16 +592,35 @@ class Jobs:
             if self._exports_detached(job, args):
                 return self._run_in_worker(job, jid, i, args, add_out, fresh=mode == "restart", export=True,
                                            only=bool(only and only.get("chain") == i))
-            # its own process group: Stop (and the Studio quitting) ends the command AND its ffmpeg / Chromium children
-            p = subprocess.Popen([sys.executable, "-m", "khordegir", *args], cwd=str(cwd), stdout=subprocess.PIPE,
+            # its own process group: Stop (and the Studio quitting) ends the command AND its ffmpeg / Chromium children.
+            # Every export / render command starts below the Studio's priority (perf.py: nice + ionice on Linux, a lower
+            # priority class on Windows), so the window stays smooth however hard the export works
+            prefix: List[str] = []
+            prio_kw: Dict[str, Any] = {}
+            want_nice = 0
+            if lane_of(args) != "upload":
+                try:
+                    from . import perf as _perf
+                    dec = _perf.current()
+                    want_nice = int(dec.get("nice") or 0)
+                    prefix = _perf.priority_prefix(want_nice, dec.get("ionice")) if os.name == "posix" else []
+                    prio_kw = _perf.popen_priority_kwargs(want_nice) if os.name != "posix" else {}
+                    job["perf"] = _perf.brief(dec)
+                except Exception:  # noqa: BLE001 — never stop an export over its priority
+                    prefix, prio_kw = [], {}
+            p = subprocess.Popen(prefix + [sys.executable, "-m", "khordegir", *args], cwd=str(cwd), stdout=subprocess.PIPE,
                                  stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", env=env,
-                                 start_new_session=os.name == "posix")
+                                 start_new_session=os.name == "posix", **prio_kw)
+            if want_nice:
+                job["nice"] = want_nice
             job["pid"] = p.pid
             self._procs[jid] = p  # not in the job dict: that one is sent as JSON
             if job.get("stopping"):  # Stop came while it was starting
                 _terminate(p)
             # while a take records, and always for a YouTube upload (network-bound: it never needs the CPU first)
-            if self.low_priority or lane_of(args) == "upload":
+            if (self.low_priority or lane_of(args) == "upload") and not (prefix and want_nice >= LOW_NICE):
+                # (a command started through `nice -n` is low already: renicing it now could race the relative
+                # `nice` and push it to 19)
                 _renice(p.pid, LOW_NICE)
                 job["nice"] = LOW_NICE
             inner_failed.pop(i, None)
@@ -3138,15 +3157,26 @@ class LiveApp:
                 if p == "/live/jobs":  # failed / interrupted jobs (also from before a Studio restart) that can be resumed
                     # running: also each one's step, % and ETA (the desktop app's quit guard asks before quitting)
                     from . import live_publish as _lp
+                    from . import perf as _perf
                     return self._json({"jobs": app.jobs.unfinished(), "running": app.jobs.running() + _lp.publish_brief(),
-                                       "blocking": app.jobs.blocking() + _lp.publish_brief(), "whenIdle": app.when_idle_info()})
+                                       "blocking": app.jobs.blocking() + _lp.publish_brief(), "whenIdle": app.when_idle_info(),
+                                       "perf": _perf.brief()})
                 if p == "/live/uploads":  # the background uploader: worker + every upload in its queue
                     return self._json(app.jobs.uploads())
                 if p.startswith("/live/run/"):
                     jid = p[len("/live/run/"):]
                     job = app.jobs.get(jid)
                     if job:  # + its queue place, project, step, %, ETA (job windows, chips)
-                        return self._json(dict(job, queue=app.jobs.brief(job)))
+                        out = dict(job, queue=app.jobs.brief(job))
+                        tail = (parse_qs(url.query).get("tail") or [""])[0]
+                        if tail.isdigit() and len(out.get("output") or "") > int(tail):
+                            # the job panel polls twice a second: the last lines are enough (the full log is 60 kB)
+                            out["output"] = out["output"][-int(tail):]
+                            out["outputCut"] = True
+                        if out.get("status") == "running":
+                            from . import perf as _perf
+                            out["perf"] = _perf.brief(job.get("perf"))
+                        return self._json(out)
                     return self._json({"error": f"job {jid} is not known to this Studio (it was restarted, or the job "
                                                 "was started by another Studio window) — look for it under Resume in the "
                                                 "job panel, or press Export again", "status": "missing", "id": jid}, 404)
@@ -3176,6 +3206,9 @@ class LiveApp:
                 if p == "/live/system":  # GPU / NVENC / power, for Preferences → Check this computer
                     from .gpu import status
                     return self._json(status())
+                if p == "/live/perf":  # Preferences → Performance: mode, detected GPUs / encoders, what an export uses now
+                    from . import perf as _perf
+                    return self._json(_perf.summary())
                 if p == "/live/meta":
                     return self._json(app.meta)
                 if p == "/live/beats":
@@ -3267,6 +3300,15 @@ class LiveApp:
                     rep = rep if isinstance(rep, dict) else {"text": str(rep)}
                     say_terminal(f"page ({rep.get('where') or 'studio'}):\n" + str(rep.get("text") or "(no details sent)")[:20000])
                     return self._json({"ok": True})
+                if url.path == "/live/perf":  # {action: "probe"} detect the GPUs again · {action: "clear-failures"}
+                    from . import perf as _perf
+                    try:
+                        body = json.loads(self.rfile.read(n) or b"{}") or {}
+                    except ValueError:
+                        body = {}
+                    if body.get("action") == "clear-failures":
+                        _perf.clear_failures()
+                    return self._json(dict(_perf.summary(force=body.get("action") == "probe"), ok=True))
                 if url.path == "/live/uploads":  # the background uploader: {action: cancel | retry | dismiss, id}
                     try:
                         body = json.loads(self.rfile.read(n) or b"{}")

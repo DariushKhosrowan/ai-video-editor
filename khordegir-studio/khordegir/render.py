@@ -166,9 +166,8 @@ def build_ffmpeg_command(
             cmd += ["-c:a", "pcm_s16le", "-shortest"]
     else:
         cmd += [
-            "-c:v", "libx264",
+            "-c:v", "libx264", "-preset", "medium", "-crf", "18",  # perf.prepare swaps it for the chosen GPU encoder
             "-pix_fmt", "yuv420p",
-            "-crf", "18",
             "-movflags", "+faststart",
         ]
         if has_audio:
@@ -531,7 +530,8 @@ def render_project(
                         audio_path=job.get("audio_path"),
                         srt_burnin_path=srt_for_ff,
                     )
-                    ff = subprocess.Popen(ff_cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+                    from . import perf as _perf
+                    ff, ff_dec = _perf.popen_stream(ff_cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
                     assert ff.stdin is not None
                     last_png = None
                     for f_idx in range(f_lo, f_hi):
@@ -555,6 +555,7 @@ def render_project(
                     rc = ff.wait()
                     if rc != 0:
                         err = ff.stderr.read().decode("utf-8", errors="replace") if ff.stderr else ""
+                        _perf.stream_failed(ff_dec, ff_cmd, err)  # a GPU encode: remembered, the step is retried on the CPU
                         raise RuntimeError(f"ffmpeg failed rendering {out_path.name}: {err}")
                     rendered.append(str(target_out / job["output_name"]))
                 page.close()

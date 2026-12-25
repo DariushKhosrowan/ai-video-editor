@@ -214,7 +214,8 @@ def test_recording_lowers_the_running_export_priority(tmp_path, monkeypatch):
     jid = jobs.start_chain([{"label": "a", "args": ["finish", "z"], "required": True}], tmp_path, title="t")
     assert _until(lambda: gpid.is_file() and gpid.read_text().strip())
     child = int(gpid.read_text())
-    assert os.getpriority(os.PRIO_PROCESS, child) == os.getpriority(os.PRIO_PROCESS, 0)
+    # every export starts below the Studio's priority now (perf.py: nice 10 + ionice), so the window stays smooth
+    assert os.getpriority(os.PRIO_PROCESS, child) >= min(19, os.getpriority(os.PRIO_PROCESS, 0) + live_mod.LOW_NICE)
     jobs.set_low_priority(True)
     assert os.getpriority(os.PRIO_PROCESS, child) == live_mod.LOW_NICE and jobs.get(jid)["nice"] == live_mod.LOW_NICE
     jobs.set_low_priority(False)  # raising it back needs privileges: tried, never an error

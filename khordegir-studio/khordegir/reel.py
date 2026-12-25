@@ -21,7 +21,7 @@ from typing import Any, Dict, List, Optional
 
 from .browser import launch_chromium
 from .project import PKG_DIR, load_project
-from .gpu import encoder_args
+from . import perf
 from .render import _prepare_stage_slide
 
 WPS = 2.5  # words per second of calm narration (~150 wpm)
@@ -54,7 +54,15 @@ _LOAD = "async ([s, th]) => { const i = await Stage.load(s, { theme: th, format:
 
 
 def _open(pw):
-    browser = launch_chromium(pw)
+    browser = None
+    if os.environ.get("KHORDEGIR_HEADLESS_GPU") == "1":  # opt-in: draw the slides on the GPU the Performance mode picks
+        hg = perf.headless_gpu()
+        if hg:
+            try:
+                browser = launch_chromium(pw, args=hg.get("args") or [], **({"env": hg["env"]} if hg.get("env") else {}))
+            except Exception:  # noqa: BLE001 — Chromium's own drawing is always there
+                browser = None
+    browser = browser or launch_chromium(pw)
     page = browser.new_page(viewport={"width": 1920, "height": 1080})
     page.add_init_script("window.__KHORDEGIR_CAPTURE__ = true")  # headless capture: pure function of t (no-stall watchdog off)
     page.goto((PKG_DIR / "stage" / "stage.html").as_uri() + "?format=16:9", wait_until="load")
@@ -101,9 +109,10 @@ def render_reel(project_dir, *, start: int = 1, end: Optional[int] = None, out: 
         assert seg_dir is not None
         lst = seg_dir / "concat.txt"
         lst.write_text("".join(f"file '{(seg_dir / f'seg-{b['index']:03d}.mp4').resolve()}'\n" for b in plan), encoding="utf-8")
-        subprocess.run([ffmpeg, "-y", "-f", "concat", "-safe", "0", "-i", str(lst), *encoder_args(crf, "medium", ffmpeg),
-                        "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out_path)], check=True,
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        perf.run([ffmpeg, "-y", "-f", "concat", "-safe", "0", "-i", str(lst), *perf.cpu_args(crf, "medium"),
+                  "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out_path)],
+                 lambda c: subprocess.run(c, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE),
+                 log=lambda m: print(m, flush=True))
         cues = []
         for b in plan:
             cf = seg_dir / f"seg-{b['index']:03d}.json"
@@ -153,10 +162,9 @@ def render_reel(project_dir, *, start: int = 1, end: Optional[int] = None, out: 
         try:
             ff = None
             if seg_dir is None:
-                ff = subprocess.Popen([ffmpeg, "-y", "-f", "image2pipe", "-vcodec", "mjpeg", "-r", str(fps), "-i", "pipe:0",
-                                       *encoder_args(crf, "medium", ffmpeg), "-pix_fmt", "yuv420p",
-                                       "-movflags", "+faststart", str(out_path)], stdin=subprocess.PIPE,
-                                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                ff_cmd = [ffmpeg, "-y", "-f", "image2pipe", "-vcodec", "mjpeg", "-r", str(fps), "-i", "pipe:0",
+                          *perf.cpu_args(crf, "medium"), "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out_path)]
+                ff, ff_dec = perf.popen_stream(ff_cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             # every beat of the plan is visited in order so transition choice + ghost match a full run: beats before the
             # first target, and beats already rendered by an earlier (crashed) run, are replayed without frames
             first = targets[0]["index"]
@@ -180,10 +188,11 @@ def render_reel(project_dir, *, start: int = 1, end: Optional[int] = None, out: 
                     seg_dir.mkdir(parents=True, exist_ok=True)
                     seg_mp4 = seg_dir / f"seg-{b['index']:03d}.mp4"
                     seg_tmp = seg_dir / f".part-seg-{b['index']:03d}.mp4"
-                    sp = subprocess.Popen([ffmpeg, "-y", "-f", "image2pipe", "-vcodec", "mjpeg", "-r", str(fps), "-i", "pipe:0",
-                                           "-c:v", "libx264", "-preset", "fast", "-crf", "16", "-pix_fmt", "yuv420p",
-                                           str(seg_tmp)], stdin=subprocess.PIPE,
-                                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                    # the encoder is chosen per beat segment (perf.py): a switch between CPU and GPU only ever happens
+                    # between two segments, and the concat re-encodes them into one consistent file
+                    sp_cmd = [ffmpeg, "-y", "-f", "image2pipe", "-vcodec", "mjpeg", "-r", str(fps), "-i", "pipe:0",
+                              *perf.cpu_args(16, "fast"), "-pix_fmt", "yuv420p", str(seg_tmp)]
+                    sp, sp_dec = perf.popen_stream(sp_cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 sink = sp or ff
                 for f in range(n):
                     page.evaluate("t => Stage.seek(t)", f / fps)
@@ -199,6 +208,7 @@ def render_reel(project_dir, *, start: int = 1, end: Optional[int] = None, out: 
                 if sp is not None:
                     sp.stdin.close()
                     if sp.wait() != 0:
+                        perf.stream_failed(sp_dec, sp_cmd, "")  # GPU: remembered; the retry of this beat runs on the CPU
                         raise RuntimeError(f"ffmpeg failed encoding beat {b['index']}")
                     os.replace(seg_tmp, seg_mp4)
                     sj = seg_dir / f"seg-{b['index']:03d}.json"
@@ -211,7 +221,10 @@ def render_reel(project_dir, *, start: int = 1, end: Optional[int] = None, out: 
                     _pause_check(f"after beat {b['index']}")
                 b["cine"] = info.get("cine")
             if ff is not None:
-                ff.stdin.close(); ff.wait()
+                ff.stdin.close()
+                if ff.wait() != 0:
+                    perf.stream_failed(ff_dec, ff_cmd, "")
+                    raise RuntimeError("ffmpeg failed encoding the reel")
                 res["cues"] = write_cues(all_cues)
         finally:
             browser.close()

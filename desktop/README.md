@@ -68,7 +68,7 @@ present on PipeWire desktops), NVIDIA driver for GPU encoding.
 
 | Variable | Meaning |
 |---|---|
-| `KHORDEGIR_GPU=nvidia\|auto\|off` | `nvidia` (default) forces PRIME offload when an NVIDIA driver is loaded; `auto` leaves it to the system; `off` disables GPU rendering |
+| `KHORDEGIR_GPU=nvidia\|auto\|onboard\|off` | overrides Preferences → Performance → App drawing GPU (default Auto: NVIDIA PRIME offload on AC power, the onboard GPU on battery / low / hot battery); `nvidia` forces the offload; `auto` / `onboard` leave it to the system; `off` disables GPU rendering |
 | `KHORDEGIR_VOICE_PYTHON` | Python that has the Podcast voice AI models (default: this Python, then `<repo>/.venv`) |
 | `KHORDEGIR_VOICE_MODELS` | Where the voice model weights are cached (default `~/.cache/khordegir/voice-models`) |
 | `KHORDEGIR_VOICE_SEGMENT` | Seconds per piece for the Voice Isolator backend (default by GPU memory) |

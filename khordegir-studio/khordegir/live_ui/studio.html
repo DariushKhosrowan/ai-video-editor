@@ -241,7 +241,7 @@
 <!-- ============================== dialogs ============================== -->
 <dialog id="dlgPrefs" class="wide"><form method="dialog">
   <h2>Preferences</h2>
-  <div class="tabs"><button type="button" data-tab="prompter" class="on">Prompter</button><button type="button" data-tab="appearance">Appearance</button><button type="button" data-tab="look">Fonts &amp; colours</button><button type="button" data-tab="keys">Keys</button><button type="button" data-tab="recording">Recording</button><button type="button" data-tab="retakes">Flags &amp; retakes</button><button type="button" data-tab="logo">Logo</button><button type="button" data-tab="voice">Voice</button><button type="button" data-tab="music">Music</button><button type="button" data-tab="profiles">Profiles</button><button type="button" data-tab="cloud" data-feature="prefs.cloud_tab">Cloud sync <span class="cloud-dot" data-cloud-dot hidden></span></button></div>
+  <div class="tabs"><button type="button" data-tab="prompter" class="on">Prompter</button><button type="button" data-tab="appearance">Appearance</button><button type="button" data-tab="look">Fonts &amp; colours</button><button type="button" data-tab="keys">Keys</button><button type="button" data-tab="recording">Recording</button><button type="button" data-tab="retakes">Flags &amp; retakes</button><button type="button" data-tab="logo">Logo</button><button type="button" data-tab="voice">Voice</button><button type="button" data-tab="music">Music</button><button type="button" data-tab="profiles">Profiles</button><button type="button" data-tab="performance" data-feature="prefs.performance">Performance</button><button type="button" data-tab="cloud" data-feature="prefs.cloud_tab">Cloud sync <span class="cloud-dot" data-cloud-dot hidden></span></button></div>
   <section data-pane="prompter">
     <label>Text size (px) <input type="number" id="pFs" min="20" max="160" step="2"></label>
     <label class="check"><input type="checkbox" id="pMirror"> Mirror (beam-splitter glass)</label>
@@ -328,6 +328,24 @@
     <label>Pre-roll before a retake (seconds, 0 = off) <input type="number" id="pPreroll" min="0" max="15" step="0.5"></label>
     <p class="hint">Pre-roll plays the last seconds you recorded before the flag, then recording starts the moment it ends — so your voice picks up in the same tone and pace. Use headphones, or the speaker sound can reach your mic.</p>
     <p class="hint">Keys: <kbd>A</kbd> flag · <kbd>X</kbd> retake this beat · <kbd>[</kbd> <kbd>]</kbd> pick an earlier / later flag · R records on from the chosen flag. The phone prompter has ⚑ Flag and ↺ Retake beat buttons too. Every part and flag is kept in <code>recordings/&lt;session&gt;.session.json</code>; Export → Finish session stitches them into one MP4.</p>
+  </section>
+  <section data-pane="performance" hidden data-feature="prefs.performance" data-title="Performance">
+    <label title="How exports, renders and other heavy jobs share this computer with the app. Saved the moment you pick it; the next step of a running export uses it">Performance mode <select id="pPerfMode">
+      <option value="auto">Auto — GPU on AC power, power-saving on battery (recommended)</option>
+      <option value="prefer_gpu">Prefer GPU — always the fastest GPU, also on battery</option>
+      <option value="cpu">CPU only — never a GPU encoder</option>
+      <option value="responsive">Keep my computer responsive — lowest priority, one job at a time</option></select></label>
+    <p class="hint">Auto: plugged in, exports encode on the graphics card (NVIDIA NVENC first, then the onboard GPU). On battery, below 30 % or when the battery / GPU runs hot, they use the onboard GPU (or the CPU) with fewer threads and a lower priority. Exports always run below the app's priority and leave two CPU cores free, so the window stays smooth. A GPU that fails is retried on the CPU at once and skipped after that — the export never fails because of it, and nothing finished is done again.</p>
+    <label data-feature="prefs.app_gpu" title="Desktop app only, applies the next time the app starts">App drawing GPU (desktop app) <select id="pAppGpu">
+      <option value="auto">Auto — NVIDIA on AC power, onboard GPU on battery</option>
+      <option value="nvidia">NVIDIA GPU always (smoothest)</option>
+      <option value="onboard">Onboard GPU always (saves battery)</option></select></label>
+    <p class="hint" id="perfAppHint">Applies when the desktop app starts again. On NVIDIA the app runs through X11 (XWayland), which keeps the NVIDIA + Wayland crash into slow software drawing away.</p>
+    <fieldset><legend>This computer</legend>
+    <p class="hint" id="perfDetected" style="white-space: pre-line">…</p>
+    <p><button type="button" class="btn" id="bPerfProbe" title="Test every GPU encoder again with a tiny real encode (a few seconds)">Detect again</button> <button type="button" class="btn" id="bPerfRetryGpu" hidden title="A GPU encoder failed during an export and is being skipped — try it again">Try the GPU again</button></p>
+    <p class="hint">In a terminal: <code>python3 -m khordegir gpu --check</code></p>
+    </fieldset>
   </section>
   <section data-pane="logo" hidden>
     <label class="check"><input type="checkbox" id="pLogo"> <span><b>Logo watermark</b> on finished videos — in a corner (bottom-right by default), semi-transparent (Export → Finish … → MP4)</span></label>

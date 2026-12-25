@@ -2,7 +2,7 @@
 # Khordegir Studio desktop app launcher (from a git checkout).
 #   desktop/bin/khordegir-studio                      # last project
 #   desktop/bin/khordegir-studio videos/my-video      # a specific project
-# Env: KHORDEGIR_GPU=nvidia|auto|off · KHORDEGIR_ENCODER=h264_nvenc|h264_vaapi|libx264 · KHORDEGIR_PYTHON=/path/python3
+# Env: KHORDEGIR_GPU=nvidia|auto|onboard|off (default: Preferences → Performance → App drawing GPU) · KHORDEGIR_ENCODER=h264_nvenc|h264_vaapi|libx264 · KHORDEGIR_PYTHON=/path/python3
 set -e
 DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
 
@@ -11,8 +11,9 @@ if [ ! -x "$DIR/node_modules/.bin/electron" ]; then
   (cd "$DIR" && npm install --no-audit --no-fund)
 fi
 
-# Hybrid laptops: render on the NVIDIA card (PRIME offload). Harmless on NVIDIA-only desktops.
-if [ -e /proc/driver/nvidia/version ] && [ "${KHORDEGIR_GPU:-nvidia}" = "nvidia" ]; then
+# Hybrid laptops: which GPU the app draws on is decided by the app itself (desktop/lib/gpu.js: Preferences →
+# Performance → App drawing GPU; Auto = NVIDIA on AC power, onboard on battery). Forced here only with KHORDEGIR_GPU=nvidia.
+if [ -e /proc/driver/nvidia/version ] && [ "${KHORDEGIR_GPU:-}" = "nvidia" ]; then
   export __NV_PRIME_RENDER_OFFLOAD="${__NV_PRIME_RENDER_OFFLOAD:-1}"
   export __GLX_VENDOR_LIBRARY_NAME="${__GLX_VENDOR_LIBRARY_NAME:-nvidia}"
   export __VK_LAYER_NV_optimus="${__VK_LAYER_NV_optimus:-NVIDIA_only}"

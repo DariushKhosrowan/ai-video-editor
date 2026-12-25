@@ -20,3 +20,6 @@ def _isolated_config_dir(tmp_path_factory, monkeypatch):
     monkeypatch.setenv("KHORDEGIR_UPLOAD_WORKER", "0")
     # exports likewise run as a child of the Studio here; test_export_worker.py turns the background exporter on
     monkeypatch.setenv("KHORDEGIR_EXPORT_WORKER", "0")
+    # exports encode on the CPU in the suite (no GPU probe per test, the same bytes on every machine);
+    # test_perf.py drives the GPU policy with a mocked probe
+    monkeypatch.setenv("KHORDEGIR_PERF_MODE", "cpu")

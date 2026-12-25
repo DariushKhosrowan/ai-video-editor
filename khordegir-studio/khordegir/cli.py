@@ -240,6 +240,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_dic.add_argument("--translate", default=None, help="Translate this English text to Persian")
     p_gpu = sub.add_parser("gpu", help="Show the NVIDIA GPU, NVENC and power state; --prefer-nvidia makes Chrome/Edge use the NVIDIA GPU (Windows)")
     p_gpu.add_argument("--prefer-nvidia", action="store_true", help="Windows: set Chrome and Edge to 'High performance' in Settings → Display → Graphics")
+    p_gpu.add_argument("--check", action="store_true", help="Detect the GPU encoders again (a real test encode each) and say what an export would use now and why")
     p_fin = sub.add_parser("finish", help="Studio recording (.webm from /studio Record) -> MP4; --rerender re-renders the slides crisp on the take's beat timings + your recorded audio")
     p_fin.add_argument("recording", help="recordings/<take>.webm (its <take>.beats.json sidecar sits next to it), or recordings/<session>.session.json to stitch a flagged session")
     p_fin.add_argument("-o", "--out", default=None, help="Output MP4 (default: next to the recording)")
@@ -1064,6 +1065,24 @@ def main(argv: Optional[List[str]] = None) -> int:
                      auto_setup=getattr(args, "auto_setup", True), strict_port=getattr(args, "strict_port", False)) or 0
     if args.command == "gpu":
         from . import gpu
+        if getattr(args, "check", False):
+            from . import perf
+            sm = perf.summary(force=True)
+            print(f"Performance mode: {perf.MODE_LABELS.get(sm['mode'], sm['mode'])}")
+            pw = sm.get("power") or {}
+            print("Power: " + ("AC" if pw.get("on_ac") else "battery" if pw.get("on_ac") is False else "unknown")
+                  + (f" · battery {pw['battery']}%" if pw.get("battery") is not None else "")
+                  + (f" · battery {pw['battery_temp']:.0f} °C" if pw.get("battery_temp") is not None else ""))
+            for b in sm["probe"].get("backends") or []:
+                print(f"  {'✓' if b.get('ok') else '✗'} {b['api']:<12} {b['encoder']:<18} {b.get('gpu', '')} "
+                      f"[{b.get('kind')}]{' ' + b['device'] if b.get('device') else ''}{'' if b.get('ok') else ' — ' + str(b.get('error', ''))}")
+            if not sm["probe"].get("backends"):
+                print("  (this ffmpeg lists no GPU encoder)")
+            for k, v in (sm.get("failed") or {}).items():
+                print(f"  ⚠ {k} failed during an export earlier — skipped until ffmpeg/driver changes (Preferences → Performance → Try the GPU again)")
+            print("Hardware decoders: " + (", ".join(sm["probe"].get("hwaccels") or []) or "none"))
+            print("An export now: " + sm["decision"]["label"])
+            return 0
         print(json.dumps(gpu.status(), indent=2))
         if args.prefer_nvidia:
             done = [exe for exe in gpu._browser_candidates() if gpu.prefer_high_performance(exe)]

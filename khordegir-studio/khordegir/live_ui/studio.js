@@ -57,6 +57,7 @@
     musicAuto: true, musicStrength: "balanced", // Smart mix (khordegir/smart_mix.py): Auto level + ducking + carve; Manual = level / duck
     exSecOpen: {}, // Export… sections folded / unfolded by hand (section id → true / false); unset = open while switched on
     exportSource: "auto", exportVideo: "recorded", exportQuality: "high", exportExtras: "", exportOpen: false, exportPublish: false, exportPubWhen: "slot",
+    perfMode: "auto", perfAppGpu: "auto", // Preferences → Performance (perf.py: exports; desktop/lib/gpu.js: the app's own GPU)
     jobAutoClose: true, // job-autoclose.js: a job window / Export… closes itself a few seconds after its job ends well
     theme: "system", prompterAlwaysDark: false, // theme.js: Preferences → Appearance (System / Light / Dark; the prompter follows the theme unless "Prompter always dark")
     // Vibe music while recording (footer 🎧, vibe-music.js): only in your ears, never in the take; not an export setting
@@ -1551,6 +1552,7 @@
     prefsProfilesFill();
     if ($("pProjView")) $("pProjView").checked = projOn;
     $("pTheme").value = ["light", "dark"].includes(p.theme) ? p.theme : "system"; $("pPrompterDark").checked = p.prompterAlwaysDark === true;
+    $("pPerfMode").value = p.perfMode || "auto"; $("pAppGpu").value = p.perfAppGpu || "auto"; perfShow(false);
     $("dlgPrefs").showModal();
     showTab(tab || snapshot.prefsTab || "prompter");
   }
@@ -1876,6 +1878,32 @@
   $("pPrompterDark").onchange = () => { prefs.prompterAlwaysDark = $("pPrompterDark").checked; save(); };
   // Pronunciation source: saved the moment you pick it too (↺ Reset this section brings back Offline)
   $("pDictPron").onchange = () => { prefs.dictPronSource = $("pDictPron").value === "online" ? "online" : "offline"; save(); setStatus(prefs.dictPronSource === "online" ? "▶ plays the online sample when there is one (else the offline voice) — saved" : "▶ plays the offline voice; 🌐 fetches the online sample — saved"); };
+  // Performance: saved the moment you pick it (the background exporter reads it before each step)
+  function perfText(sm) {
+    if (!sm || !sm.decision) return "Could not read this computer's GPUs.";
+    const pw = sm.power || {}, lines = [];
+    lines.push("Power: " + (pw.on_ac ? "AC" : pw.on_ac === false ? "battery" : "unknown") + (pw.battery != null ? ` · battery ${pw.battery}%` : "") + (pw.battery_temp != null ? ` · ${Math.round(pw.battery_temp)} °C` : ""));
+    const bs = (sm.probe && sm.probe.backends) || [];
+    if (!bs.length) lines.push("GPU encoders: none in this ffmpeg — exports use the CPU");
+    bs.forEach((b) => lines.push(`${b.ok && !(sm.failed || {})[b.id] ? "✓" : "✗"} ${b.api} · ${b.gpu || ""} (${b.kind === "discrete" ? "graphics card" : "onboard"})` +
+      ((sm.failed || {})[b.id] ? " — failed during an export, skipped for now" : b.ok ? "" : " — " + (b.error || "test encode failed"))));
+    if (sm.probe && (sm.probe.hwaccels || []).length) lines.push("Hardware decoding: " + sm.probe.hwaccels.join(", "));
+    lines.push("An export now: " + sm.decision.label);
+    if (sm.worker && sm.worker.label) lines.push("Running now: " + sm.worker.label);
+    return lines.join("\n");
+  }
+  async function perfShow(action) {
+    $("perfDetected").textContent = action === "probe" ? "Testing the GPU encoders…" : ($("perfDetected").textContent || "…");
+    let sm = null;
+    try { sm = await (await (action ? fetch("/live/perf", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) }) : fetch("/live/perf", { cache: "no-store" }))).json(); } catch (_) {}
+    $("perfDetected").textContent = perfText(sm);
+    $("bPerfRetryGpu").hidden = !(sm && sm.failed && Object.keys(sm.failed).length);
+    if (desk && deskCaps && deskCaps.appGpu) $("perfAppHint").textContent = `The app draws on: ${deskCaps.gpuName || "?"} — ${deskCaps.appGpu.why || deskCaps.appGpu.mode}. A change applies when the app starts again.`;
+  }
+  $("pPerfMode").onchange = async () => { prefs.perfMode = $("pPerfMode").value; save(); await Promise.resolve(flushSave()).catch(() => {}); perfShow(false); setStatus("Performance: " + $("pPerfMode").selectedOptions[0].textContent.split(" — ")[0] + " — the next export step uses it"); };
+  $("pAppGpu").onchange = async () => { prefs.perfAppGpu = $("pAppGpu").value; save(); await Promise.resolve(flushSave()).catch(() => {}); setStatus("App drawing GPU saved — it applies the next time the desktop app starts"); };
+  $("bPerfProbe").onclick = () => perfShow("probe");
+  $("bPerfRetryGpu").onclick = () => perfShow("clear-failures");
   $("bPerfCheck").onclick = async (ev) => {
     ev.preventDefault(); $("perfHint").textContent = "Checking…";
     const keep = { quality: prefs.quality, encoder: prefs.encoder, mbps: prefs.mbps };
@@ -2603,7 +2631,8 @@
     const tick = async () => {
       if (gen !== ex.gen) return;
       const url = "/live/run/" + encodeURIComponent(r.job);
-      const s = await KhError.fetchJSON(url, undefined, { job: r.job });
+      // while it runs, the last 12 kB of the log are plenty (the whole log is re-read when it ends, for the report)
+      const s = await KhError.fetchJSON(url + (ex.sawRun === r.job ? "?tail=12000" : ""), undefined, { job: r.job });
       if (gen !== ex.gen) return;
       if (s.ok === false && s.report && /did not answer/.test(s.report.message)) { ex.poll = setTimeout(tick, 1500); return; }  // a blip: poll again
       if (s.ok === false || !s.status || s.status === "missing") {  // the job is unknown to the Studio: say so, don't just go red
@@ -2616,12 +2645,18 @@
       if (!done) ex.sawRun = r.job;
       $("exBar").value = done ? 1 : Math.max(0.02, (Math.max(1, s.step) - 1) / steps);
       $("exStep").textContent = done ? (s.status === "done" ? "✓ Done" : "✗ Failed — see the log") : `Step ${s.step || 1} of ${steps}: ${s.label || "…"}`;
-      $("exLog").textContent = exJobLog(s);
+      // the log only when it is open and has changed: a 60 kB text node re-laid out twice a second was a real source
+      // of lag in the Studio while exporting
+      if (done || ($("exLog").closest("details") || {}).open) { const lt = exJobLog(s); if (lt !== ex.logShown) { ex.logShown = lt; $("exLog").textContent = lt; } }
       if (window.JobPanel) window.JobPanel.renderInto($("exJob"), s, { log: false, onAction: async (job, mode, failed) => {
         const nr = await window.JobPanel.act(job, mode, failed);
         if (nr && nr.ok) { $("exProgress").className = "ex-progress"; exReset(); exWatch(Object.assign({}, r, nr, { job: nr.job }), body); }
       } });
-      if (!done) { ex.poll = setTimeout(tick, window.KhPower ? window.KhPower.pollMs(600) : 600); return; }
+      if (!done) { ex.poll = setTimeout(tick, window.JobPanel && window.JobPanel.pollMs ? window.JobPanel.pollMs() : 1000); return; }
+      if (s.outputCut) {  // the end of the job: the whole log for the report and the Details box
+        const full = await KhError.fetchJSON(url, undefined, { job: r.job });
+        if (full && full.output) { s.output = full.output; $("exLog").textContent = ex.logShown = exJobLog(s); }
+      }
       if (s.stopped) $("exStep").textContent = "■ Stopped — press Resume from failed step to continue";
       const finished = !!((s.chain || [])[0] && s.chain[0].status === "done");
       $("exProgress").className = "ex-progress " + (s.status === "done" ? "ok" : "bad");
@@ -3862,6 +3897,7 @@
     prompter: ["fs", "mirror", "nextLine", "thumb", "layout", "split", "dictFa", "dictSpeak", "dictFirst", "dictPics", "dictPronSource", "readVoice", "readRate", "readPitch", "readGap", "readStop"],
     look: ["font", "lh", "fg", "bg", "acc"],
     appearance: ["theme", "prompterAlwaysDark"],
+    performance: ["perfMode", "perfAppGpu"],
     keys: ["keys"],
     recording: ["source", "mic", "clean", "cam", "camDev", "camPos", "camSize", "countdown", "quality", "encoder", "mbps", "direct", "perfWarn", "prefix", "folder", "keepLive", "levelWarn", "sfx", "jobAutoClose"],
     retakes: ["flags", "autoFlag", "retakeCountdown", "preroll"],

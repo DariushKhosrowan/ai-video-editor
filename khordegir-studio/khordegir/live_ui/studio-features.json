@@ -594,6 +594,18 @@
    "before": "(new) — no way to hear calm music while recording",
    "after": "Footer 🎧 ▶ / ⏭ / ▾ + Record → Vibe music while recording…: a toggle (starts with Record), track picker (library + your project files, default Atlantis by Audionautix), volume, fade in/out, duck while you speak, pause with the recording; loops with a crossfade; only in your ears (the take gets the mic alone); settings saved with the rest, ↺ Reset to defaults",
    "selector": "#vibeBar,#vibePlay,#vibeNext,#vibePanel,[data-feature='record.vibe']"
+  },
+  {
+   "id": "prefs.performance",
+   "before": "exports ran at full CPU priority with libx264 on every core (GPU only via KHORDEGIR_GPU), so the window lagged while exporting",
+   "after": "File → Preferences → Performance: Performance mode Auto (GPU on AC power, power-saving on battery; default) · Prefer GPU · CPU only · Keep my computer responsive — saved at once, per-section reset; detected GPUs / encoders (real test encode, cached) with Detect again / Try the GPU again; exports run below the app's priority (nice + ionice) with cores−2 ffmpeg threads; a live line in the job panel says which GPU / CPU encodes and why (🔋 power-saving, ⚡ GPU). GPU failures fall back to the CPU at once and are remembered. CLI: khordegir gpu --check",
+   "selector": "[data-feature='prefs.performance'],#pPerfMode,#perfDetected,#bPerfProbe,#bPerfRetryGpu,.jp-perf"
+  },
+  {
+   "id": "prefs.app_gpu",
+   "before": "the desktop app always forced the NVIDIA GPU (or KHORDEGIR_GPU by hand)",
+   "after": "Preferences → Performance → App drawing GPU (desktop app): Auto (NVIDIA on AC power, onboard GPU on battery; default) · NVIDIA always · Onboard always — applied at the next start; NVIDIA keeps the X11 fix for the NVIDIA + Wayland crash; KHORDEGIR_GPU still overrides",
+   "selector": "[data-feature='prefs.app_gpu'],#pAppGpu"
   }
  ]
 }

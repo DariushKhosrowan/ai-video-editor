@@ -271,7 +271,8 @@ class BgQueue:
                  max_crashes: int = 0, idle_env: str = "", idle_default: float = 90,
                  snapshot_skip: Iterable[str] = ("__pycache__",), link_dirs: Iterable[str] = (),
                  reuse_acked_done: bool = True, limit_max: int = 4, default_nice: int = 0,
-                 after_end: Optional[Callable[["BgQueue", Dict[str, Any]], None]] = None) -> None:
+                 after_end: Optional[Callable[["BgQueue", Dict[str, Any]], None]] = None,
+                 tune: Optional[Callable[[Dict[str, Any]], Dict[str, Any]]] = None) -> None:
         self.name, self.prefix, self.command, self.noun = name, prefix, command, noun
         self.classify = classify
         self.max_attempts, self.backoff_s, self.crash_delay, self.max_crashes = max_attempts, tuple(backoff), crash_delay, max_crashes
@@ -282,6 +283,9 @@ class BgQueue:
         self.limit_max = limit_max
         self.default_nice = default_nice
         self.after_end = after_end
+        # tune(settings) → settings: the worker's priority / parallelism adjusted each round (perf.tune_queue for
+        # exports: never above the Performance decision's priority, fewer jobs at once when the computer is busy)
+        self.tune = tune
 
     # ---------------------------------------------------------- files
     def idle_exit(self) -> float:
@@ -751,6 +755,11 @@ class BgQueue:
                     elif j.get("state") == "queued" and self.pause_flag(j["id"]).exists() and j["id"] not in runs:
                         self.update(j["id"], lambda x: x.update(state=PAUSED, paused=time.time(), error="") and None)
                 st = self.settings()
+                if self.tune is not None:
+                    try:
+                        st = self.tune(st)
+                    except Exception:  # noqa: BLE001 — tuning must never stop the queue
+                        pass
                 if st["nice"] != nice_now["v"]:  # a take started / stopped recording in the Studio
                     nice_now["v"] = st["nice"]
                     for r in runs.values():
@@ -762,7 +771,7 @@ class BgQueue:
                                                                  worker=os.getpid()) and None)
                     if not j or j.get("state") != "running":
                         continue
-                    r = _Run(self, j, log, nice=st["nice"])
+                    r = _Run(self, j, log, nice=st["nice"], ionice=st.get("ionice"))
                     runs[j["id"]] = r
                     r.start()
                     log(f"{j['id']}: started {' '.join(j['args'][:2])}")
@@ -846,7 +855,8 @@ class _Run:
     """One job's command inside the worker: its own process group, output → the job's log, ``@@kh`` progress → the
     job file (at most every 0.5 s)."""
 
-    def __init__(self, q: BgQueue, job: Dict[str, Any], log: Callable[[str], None], nice: int = 0) -> None:
+    def __init__(self, q: BgQueue, job: Dict[str, Any], log: Callable[[str], None], nice: int = 0,
+                 ionice: Optional[int] = None) -> None:
         self.q, self.job, self.wlog = q, job, log
         self.id = job["id"]
         self.proc: Any = None
@@ -856,6 +866,7 @@ class _Run:
         self.tail = ""
         self.url = ""
         self.nice = nice
+        self.ionice = ionice
         self.t0 = time.time()
         self.pending: Dict[str, Any] = {}
         self._last_write = 0.0
@@ -885,12 +896,20 @@ class _Run:
         env[f"KHORDEGIR_{self.q.noun.upper()}_JOB"] = self.id
         env["KHORDEGIR_PAUSE_FILE"] = str(self.q.pause_flag(self.id))  # pausectl.py: the command's safe points look at it
         cmd = [j.get("python") or sys.executable, "-u", "-m", "khordegir", *j["args"]]
+        try:  # started below the app's priority (CPU and, on Linux, disk): the window stays smooth during an export
+            from .perf import priority_prefix, popen_priority_kwargs
+            prefix = priority_prefix(self.nice, self.ionice) if os.name == "posix" else []
+            prio_kw = popen_priority_kwargs(self.nice) if os.name != "posix" else {}
+        except Exception:  # noqa: BLE001
+            prefix, prio_kw = [], {}
+        cmd = prefix + cmd
         with open(self.q.log_path(self.id), "a", encoding="utf-8") as logf:
             logf.write(f"— run {j.get('runs', 0) + 1} · attempt {j.get('attempts', 0) + 1} · {time.strftime('%Y-%m-%d %H:%M:%S')} · "
                        f"worker {os.getpid()} —\n")
             logf.flush()
             try:
-                kw: Dict[str, Any] = {"start_new_session": True} if os.name == "posix" else {"creationflags": 0x00000200}
+                kw: Dict[str, Any] = {"start_new_session": True} if os.name == "posix" else {
+                    "creationflags": 0x00000200 | int(prio_kw.get("creationflags") or 0)}
                 self.proc = subprocess.Popen(cmd, cwd=j.get("code_dir") or None, env=env, stdin=subprocess.DEVNULL,
                                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
                                              errors="replace", **kw)
@@ -899,7 +918,7 @@ class _Run:
                 self.tail = str(e)
                 self.code = 127
                 return
-            if self.nice and os.name == "posix":
+            if self.nice and os.name == "posix" and not prefix:  # with the `nice` prefix it starts low already
                 renice_group(self.proc.pid, self.nice)
             self.q.update(self.id, lambda x: x.update(pid=self.proc.pid) and None)
             assert self.proc.stdout is not None

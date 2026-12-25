@@ -418,6 +418,9 @@ dialog a.btn { display: inline-block; padding: 6px 12px; border: 1px solid var(-
 .jp-bar.pulse i { background: linear-gradient(90deg, transparent 0%, #5aa9ff 50%, transparent 100%); background-size: 50% 100%; background-repeat: no-repeat; animation: jp-pulse 1.4s linear infinite; }
 @keyframes jp-pulse { from { background-position: -50% 0; } to { background-position: 150% 0; } }
 .jp-line { font-weight: 600; font-variant-numeric: tabular-nums; }
+.jp-perf { font-size: 12.5px; margin: 2px 0; color: var(--k-fg-b8c2d6); }
+.jp-perf.gpu { color: var(--k-fg-8fe0a8); }
+.jp-perf.saving { color: var(--k-fg-ffd27a); }
 .jp-meta { color: var(--k-fg-b8c2d6); font-size: 12.5px; font-variant-numeric: tabular-nums; min-height: 1em; }
 .jp-working { font-size: 12px; animation: jp-blink 1.2s ease-in-out infinite; }
 @keyframes jp-blink { 50% { opacity: .35; } }
