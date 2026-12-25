@@ -71,7 +71,11 @@ PRESETS: Dict[str, Dict[str, Any]] = {
 # Vibe music while recording (Studio footer 🎧): played only to the user's ears while recording, never into the take or
 # a finished video — so it is not part of PREFS_DEFAULTS (the export / profile keys); the Studio keeps these with the rest.
 VIBE_TRACK = "audionautix-atlantis"
-VIBE_DEFAULTS = {"vibe": False, "vibeTrack": VIBE_TRACK, "vibeVolume": 35, "vibeFade": 3, "vibeDuck": True, "vibeFollow": True}
+VIBE_DEFAULTS = {"vibe": False, "vibeTrack": VIBE_TRACK, "vibeVolume": 35, "vibeFade": 3, "vibeDuck": True, "vibeFollow": True,
+                 # Output device for the vibe music only ("" = System default; "speakers" = the laptop speakers, made
+                 # available by audio_out.py while the jack is in use); vibeOutPicked = the user chose it (wins over the
+                 # "laptop speakers while the jack is in use" suggestion)
+                 "vibeOut": "", "vibeOutLabel": "", "vibeOutPicked": False}
 PREFS_DEFAULTS = {"music": False, "musicTracks": DEFAULT_TRACK, "musicLevel": DEFAULT_LEVEL, "musicDuck": DEFAULT_DUCK,
                   "musicFadeIn": DEFAULT_FADE_IN, "musicFadeOut": DEFAULT_FADE_OUT, "musicStrength": "balanced"}  # musicAuto: auto_from_prefs
 STRENGTHS = ("subtle", "balanced", "forward")

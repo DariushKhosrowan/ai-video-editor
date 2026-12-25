@@ -3076,6 +3076,19 @@ class LiveApp:
                     return self._file(app.logo_file(unquote(qs["file"]) if "file" in qs else None))
                 if p == "/live/music":
                     return self._json({"tracks": app.music_list()})
+                # Vibe music output device (audio_out.py): every output incl. "Laptop speakers" hidden by the jack
+                if p == "/live/audio/outputs":
+                    from . import audio_out, vibe_server
+                    return self._json(dict(audio_out.outputs(), server_player=vibe_server.available()))
+                if p == "/live/audio/speakers":
+                    from . import audio_out
+                    return self._json(audio_out.status())
+                if p == "/live/audio/diagnose":
+                    from . import audio_out
+                    return self._send(200, audio_out.diagnose().encode("utf-8"), "text/plain; charset=utf-8")
+                if p == "/live/vibe/server":
+                    from . import vibe_server
+                    return self._json(vibe_server.handle({"action": "state"}, app.music_file))
                 if p == "/live/music/file":
                     qs = dict(x.split("=", 1) for x in url.query.split("&") if "=" in x)
                     try:
@@ -3300,6 +3313,27 @@ class LiveApp:
                     rep = rep if isinstance(rep, dict) else {"text": str(rep)}
                     say_terminal(f"page ({rep.get('where') or 'studio'}):\n" + str(rep.get("text") or "(no details sent)")[:20000])
                     return self._json({"ok": True})
+                if url.path == "/live/audio/speakers":  # {action: on | next | off | status} — laptop speakers for the vibe music
+                    from . import audio_out
+                    try:
+                        body = json.loads(self.rfile.read(n) or b"{}") or {}
+                    except ValueError:
+                        body = {}
+                    act = body.get("action") if isinstance(body, dict) else None
+                    if act == "on":
+                        return self._json(audio_out.speakers_on(start=body.get("method") if body.get("method") in audio_out.METHODS else None))
+                    if act == "next":
+                        return self._json(audio_out.speakers_on(next_way=True))
+                    if act == "off":
+                        return self._json(audio_out.speakers_off())
+                    return self._json(audio_out.status())
+                if url.path == "/live/vibe/server":  # the server-side vibe player (fallback output): play|pause|next|set|voice|ping|stop
+                    from . import vibe_server
+                    try:
+                        body = json.loads(self.rfile.read(n) or b"{}") or {}
+                        return self._json(vibe_server.handle(body if isinstance(body, dict) else {}, app.music_file))
+                    except (ValueError, KeyError, RuntimeError, OSError) as e:
+                        return self._json({"ok": False, "error": str(e)}, 400)
                 if url.path == "/live/perf":  # {action: "probe"} detect the GPUs again · {action: "clear-failures"}
                     from . import perf as _perf
                     try:

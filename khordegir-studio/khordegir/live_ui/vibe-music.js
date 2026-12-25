@@ -13,6 +13,12 @@
      <audio> → MediaElementSource → deck gain ─┴→ fade gain → duck gain → volume gain → ctx.destination
    Without Web Audio (very old browsers) the same levels are set on <audio>.volume; still speakers-only.
 
+   Output device (▾ → Output device): the player's own AudioContext is moved with AudioContext.setSinkId (the
+   <audio> elements' setSinkId without Web Audio) — only this player's sound moves; the mic, the take and every other
+   sound stay where they were. When the page can't reach the chosen output (no setSinkId, e.g. Firefox, or a sink the
+   browser does not list) createRouted() hands playback to the Studio server (vibe_server.py: ffmpeg → pacat/pw-cat into
+   that sink) with the same controls. Either way it is a playback sink, never something the recorder takes.
+
    Files come from the local Studio server (/live/music/file?id=…, HTTP Range), so it works offline and seeking /
    looping work. Exposed as window.KhordegirVibe.create(opts); also require()-able for the node unit test. */
 (function (root) {
@@ -33,6 +39,7 @@
     let ctx = null, fadeG = null, duckG = null, volG = null, decks = [], active = 0;
     let playing = false, wanted = false, ducked = false, lastVoice = 0, tick = 0, stopTimer = 0, xfading = false;
     let fadeLevel = 0; // element-volume fallback
+    let sinkId = "";   // the chosen output device ("" = system default); only this player's sound goes there
 
     const linVol = () => Math.pow(clamp(+cfg.volume || 0, 0, 100) / 100, 2); // a slider that feels even
     const now = () => (ctx ? ctx.currentTime : 0);
@@ -64,6 +71,23 @@
         decks.push(d);
       }
       tick = timers.setInterval(loopTick, 200);
+      if (sinkId) applySink().then((r) => { if (!r.ok) onChange({ sinkError: r.error || "output device not available" }); });
+    }
+    // Output device: the AudioContext (or, without Web Audio, the <audio> elements) plays to sinkId
+    function applySink() {
+      const fail = (e) => ({ ok: false, error: (e && (e.message || e.name)) || String(e) });
+      if (ctx) {
+        if (typeof ctx.setSinkId !== "function") return Promise.resolve(sinkId ? { ok: false, unsupported: true, error: "this browser cannot choose an output device" } : { ok: true });
+        try { return Promise.resolve(ctx.setSinkId(sinkId)).then(() => ({ ok: true }), fail); } catch (e) { return Promise.resolve(fail(e)); }
+      }
+      const els = decks.map((d) => d.el);
+      if (els.some((el) => typeof el.setSinkId !== "function")) return Promise.resolve(sinkId ? { ok: false, unsupported: true, error: "this browser cannot choose an output device" } : { ok: true });
+      return Promise.all(els.map((el) => el.setSinkId(sinkId))).then(() => ({ ok: true }), fail);
+    }
+    function setSink(id) {
+      sinkId = id || "";
+      if (!decks.length) return Promise.resolve({ ok: true, pending: true }); // applied when the player is built
+      return applySink().then((r) => { if (!r.ok && sinkId) { sinkId = ""; return applySink().then(() => r); } return r; }); // gone → quietly back to the default
     }
     function fallbackVolumes() { // no Web Audio: the same levels on the elements themselves
       if (ctx) return;
@@ -152,10 +176,126 @@
     // for tests / diagnostics: what the player's sound is connected to (it must end at the speakers only)
     function graph() { return { ctx, nodes: { fade: fadeG, duck: duckG, volume: volG, decks: decks.map((d) => d.gain) }, elements: decks.map((d) => d.el) }; }
     function destroy() { timers.clearInterval(tick); decks.forEach((d) => { d.el.pause(); d.el.removeAttribute && d.el.removeAttribute("src"); }); if (ctx && ctx.close) ctx.close().catch(() => {}); decks = []; ctx = null; playing = wanted = false; }
-    return { play, pause, toggle, setTrack, set, voice, state, graph, destroy, get config() { return Object.assign({}, cfg); } };
+    return { play, pause, toggle, setTrack, set, voice, state, graph, destroy, setSink, get sink() { return sinkId; },
+      get config() { return Object.assign({}, cfg); } };
   }
 
-  const api = { create, DUCK_DB, VOICE_DB };
+  // can this page move the player's sound to another output?
+  function sinkSupported(r, AC) {
+    r = r || root;
+    AC = AC !== undefined ? AC : (r.AudioContext || r.webkitAudioContext || null);
+    if (AC) return typeof (AC.prototype || {}).setSinkId === "function";
+    return !!(r.HTMLMediaElement && typeof r.HTMLMediaElement.prototype.setSinkId === "function");
+  }
+
+  // ---- the server-side player (vibe_server.py) behind the same controls: for outputs the page can't reach
+  function createServer(opts) {
+    opts = opts || {};
+    const post = opts.post || ((body) => root.fetch("/live/vibe/server", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json()));
+    const onChange = opts.onChange || (() => {});
+    const timers = opts.timers || root;
+    let cfg = { track: "audionautix-atlantis", volume: 35, fade: 3, duck: true };
+    let sink = "", wanted = false, ducked = false, lastVoice = 0, srv = {}, iv = 0;
+    const send = (body) => post(Object.assign({ volume: cfg.volume, fade: cfg.fade, duck: cfg.duck }, body)).then((st) => {
+      srv = st || {};
+      if (st && (st.ok === false || st.error)) { if (body.action === "play") wanted = false; onChange({ error: "Vibe music (server): " + (st.error || "failed") }); }
+      onChange({});
+      return st;
+    }, (e) => { if (body.action === "play") wanted = false; onChange({ error: "Vibe music (server): " + ((e && e.message) || e) }); });
+    function tickFn() { // keep-alive (the server fades out by itself without it) + the duck release
+      if (!wanted) return;
+      if (ducked && Date.now() - lastVoice > RELEASE_MS) { ducked = false; send({ action: "voice", speaking: false }); }
+      tickFn.n = (tickFn.n || 0) + 1;
+      if (tickFn.n % 25 === 0) send({ action: "ping" });
+    }
+    function play() { wanted = true; if (!iv) iv = timers.setInterval(tickFn, 200); onChange({}); return send({ action: "play", track: cfg.track, sink }); }
+    function pause() { if (!wanted) return; wanted = false; ducked = false; onChange({}); return send({ action: "pause" }); }
+    function setTrack(id) { if (!id || id === cfg.track) return; cfg.track = id; if (wanted) send({ action: "next", track: id }); onChange({}); }
+    function set(c) {
+      const before = Object.assign({}, cfg);
+      cfg = Object.assign({}, cfg, c || {});
+      if (cfg.track !== before.track) { const t = cfg.track; cfg.track = before.track; setTrack(t); }
+      if (wanted && (cfg.volume !== before.volume || cfg.fade !== before.fade || cfg.duck !== before.duck)) send({ action: "set" });
+    }
+    function voice(db) {
+      if (!cfg.duck || !wanted || !(db > VOICE_DB)) return;
+      lastVoice = Date.now();
+      if (!ducked) { ducked = true; send({ action: "voice", speaking: true }); }
+    }
+    function setSink(s) { sink = s || ""; if (wanted) return send({ action: "play", track: cfg.track, sink }).then(() => ({ ok: true })); return Promise.resolve({ ok: true }); }
+    function state() { return { playing: wanted, fading: false, track: cfg.track, volume: cfg.volume, ducked, webAudio: false, server: true, sink, time: +srv.time || 0, duration: 0 }; }
+    function destroy() { wanted = false; timers.clearInterval(iv); iv = 0; return send({ action: "stop" }); }
+    return { play, pause, toggle: () => (wanted ? pause() : play()), setTrack, set, voice, state, setSink, destroy, graph: () => ({ ctx: null, nodes: {}, elements: [] }),
+      get sink() { return sink; }, get config() { return Object.assign({}, cfg); } };
+  }
+
+  // ---- outputs: the server's sinks (with "Laptop speakers" while the jack hides them) + the browser's devices, merged
+  const OUR_SINK = "khordegir_speakers";
+  const SKIP_IDS = { default: 1, communications: 1 };
+  function mergeOutputs(server, devices) {
+    const outs = ((server && server.outputs) || []).map((o) => Object.assign({}, o));
+    const norm = (t) => String(t || "").toLowerCase().replace(/^(default|communications) - /, "").trim();
+    (devices || []).filter((d) => d && d.kind === "audiooutput" && !SKIP_IDS[d.deviceId]).forEach((d, i) => {
+      const l = norm(d.label);
+      const hit = l && outs.find((o) => !o.virtual && !o.browserId && (norm(o.description) === l || norm(o.label) === l || l.indexOf(norm(o.description)) === 0));
+      if (hit) hit.browserId = d.deviceId;
+      else outs.push({ id: "browser:" + d.deviceId, browserId: d.deviceId, label: d.label || "Output " + (i + 1), description: d.label || "", kind: /hdmi|displayport/i.test(d.label) ? "hdmi" : /bluetooth|bluez/i.test(d.label) ? "bluetooth" : /usb/i.test(d.label) ? "usb" : "other" });
+    });
+    return outs;
+  }
+  // the remembered pick → an entry of the current list (null = System default); missing → quietly the default
+  function resolveOutput(list, pref, label) {
+    if (!pref) return { entry: null, missing: false };
+    if (pref === "speakers") {
+      const real = list.find((o) => o.sink === OUR_SINK && !o.virtual) || list.find((o) => o.kind === "speakers" && !o.virtual && /speaker/i.test(o.label || ""));
+      const virt = list.find((o) => o.virtual && o.id === "speakers");
+      return real ? { entry: real, missing: false } : virt ? { entry: virt, missing: false } : { entry: null, missing: true };
+    }
+    const byId = list.find((o) => o.id === pref || (o.browserId && "browser:" + o.browserId === pref));
+    if (byId) return { entry: byId, missing: false };
+    const byLabel = label && list.find((o) => o.label === label || o.description === label);
+    return byLabel ? { entry: byLabel, missing: false, relabel: byLabel.id } : { entry: null, missing: true };
+  }
+  // where to play an entry: the page (setSinkId) when it can, else the server player into that sink
+  function planOutput(entry, caps) {
+    caps = caps || {};
+    if (!entry) return { mode: "browser", browserId: "" };
+    if (entry.virtual) return { mode: "enable", sink: entry.sink };
+    if (entry.browserId && caps.setSink) return { mode: "browser", browserId: entry.browserId };
+    if (entry.sink && caps.server) return { mode: "server", sink: entry.sink };
+    return { mode: "browser", browserId: "", unreachable: true };
+  }
+
+  // both players behind one set of controls; route() moves the music between them (continuing if it was playing)
+  function createRouted(opts) {
+    opts = opts || {};
+    const web = opts.web || create(opts);
+    const srv = opts.server || createServer(opts);
+    let cur = web;
+    const pick = () => cur;
+    function route(plan) {
+      const next = plan && plan.mode === "server" ? srv : web;
+      const wasPlaying = cur.state().playing;
+      const go = () => (next === srv ? srv.setSink(plan.sink || "") : web.setSink((plan && plan.browserId) || ""));
+      if (next !== cur) {
+        next.set(cur.config);
+        if (wasPlaying) { if (cur === srv) srv.destroy(); else cur.pause(); }
+        cur = next;
+        return Promise.resolve(go()).then((r) => { if (wasPlaying) cur.play(); return r; });
+      }
+      return Promise.resolve(go());
+    }
+    const api = {
+      play: () => pick().play(), pause: () => pick().pause(), toggle: () => pick().toggle(), setTrack: (id) => { web.setTrack(id); srv.setTrack(id); },
+      set: (c) => { web.set(c); srv.set(c); }, voice: (db) => pick().voice(db), state: () => Object.assign(pick().state(), { mode: cur === srv ? "server" : "browser" }),
+      graph: () => web.graph(), destroy: () => { web.destroy(); if (srv.state().playing) srv.destroy(); }, route, mode: () => (cur === srv ? "server" : "browser"),
+      stopServer: () => srv.destroy(), web, server: srv,
+    };
+    Object.defineProperty(api, "config", { get: () => pick().config });
+    return api;
+  }
+
+  const api = { create, createServer, createRouted, sinkSupported, mergeOutputs, resolveOutput, planOutput, OUR_SINK, DUCK_DB, VOICE_DB };
   root.KhordegirVibe = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -62,6 +62,7 @@
     theme: "system", prompterAlwaysDark: false, // theme.js: Preferences → Appearance (System / Light / Dark; the prompter follows the theme unless "Prompter always dark")
     // Vibe music while recording (footer 🎧, vibe-music.js): only in your ears, never in the take; not an export setting
     vibe: false, vibeTrack: "audionautix-atlantis", vibeVolume: 35, vibeFade: 3, vibeDuck: true, vibeFollow: true,
+    vibeOut: "", vibeOutLabel: "", vibeOutPicked: false, // its Output device ("" = System default, "speakers" = laptop speakers); only the vibe music moves
   };
   // the keys Export… shows; "Reset to recommended" / "Save as my default" act on exactly these
   const EXPORT_KEYS = Object.keys(DEFAULTS).filter((k) => /^(logo(?!Bust)|voice|music|export)/.test(k));
@@ -3788,7 +3789,8 @@
   // Its buttons never change slides; arrow keys pressed on its controls still move the slides (they are not swallowed).
   // var, not let: applyPrefs() → vibeApply() can run before this block has executed
   var vibeTracks = null, vibeByRec = false, vibePausedByRec = false;
-  vibe = window.KhordegirVibe ? window.KhordegirVibe.create({ onChange: (ev) => { if (ev && ev.error) setStatus(ev.error, true); vibeShow(); } }) : null;
+  // createRouted: the page's own player, or — for an output the page can't reach — the Studio server's (vibe_server.py)
+  vibe = window.KhordegirVibe ? window.KhordegirVibe.createRouted({ onChange: (ev) => { if (ev && ev.error) setStatus(ev.error, true); if (ev && ev.sinkError) vibeOutNote("⚠ " + ev.sinkError + " — playing on System default"); vibeShow(); } }) : null;
   window.studio.vibe = vibe;
   const vibeTitle = (id) => { const t = (vibeTracks || []).find((x) => x.id === id); return t ? t.title + (t.artist ? " — " + t.artist : "") : String(id || "").replace(/^project:/, ""); };
   async function vibeLoad() {
@@ -3805,7 +3807,84 @@
   function vibeApply() { // prefs → player + controls (after any change, a section reset, an import …)
     if (!$("vibeBar")) return;
     if (vibe) vibe.set({ track: prefs.vibeTrack || DEFAULTS.vibeTrack, volume: +prefs.vibeVolume, fade: +prefs.vibeFade, duck: !!prefs.vibeDuck });
+    if (vibe && typeof vibeOutApply === "function" && vibeOutSrv && vibeOutLast !== prefs.vibeOut) vibeOutApply(true);
     vibeShow();
+  }
+  // ---- its Output device: every output (sinks from the server + the browser's devices), "Laptop speakers" even while
+  // the jack hides them. Only the vibe music moves (AudioContext.setSinkId, or the server player into that sink); the
+  // take stays the microphone alone. The pick is remembered by id + label; a vanished device → quietly System default.
+  var vibeOuts = [], vibeOutSrv = null, vibeOutLast, vibeSpkFailed = false;
+  const VIBE_KIND = { speakers: "🔈", jack: "🎧", usb: "🔌", bluetooth: "📶", hdmi: "🖥", other: "🔊" };
+  const vibeKey = (o) => (o.virtual || o.sink === KhordegirVibe.OUR_SINK ? "speakers" : o.id);
+  function vibeOutNote(t) { if ($("vibeOutNote")) $("vibeOutNote").textContent = t || ""; }
+  async function vibeOutList() {
+    if (!window.KhordegirVibe || !$("vibeOut")) return [];
+    let srv = { outputs: [] }, devs = [];
+    try { srv = await (await fetch("/live/audio/outputs")).json(); } catch (_) {}
+    try { devs = navigator.mediaDevices && navigator.mediaDevices.enumerateDevices ? await navigator.mediaDevices.enumerateDevices() : []; } catch (_) {}
+    vibeOutSrv = srv; vibeOuts = KhordegirVibe.mergeOutputs(srv, devs);
+    const r = KhordegirVibe.resolveOutput(vibeOuts, prefs.vibeOut, prefs.vibeOutLabel);
+    const sel = $("vibeOut");
+    sel.innerHTML = '<option value="">System default</option>' + vibeOuts.map((o) => `<option value="${esc(vibeKey(o))}">${VIBE_KIND[o.kind] || "🔊"} ${esc(o.label)}</option>`).join("")
+      + (r.missing ? `<option value="${esc(prefs.vibeOut)}">${esc(prefs.vibeOutLabel || prefs.vibeOut)} (not connected — System default for now)</option>` : "");
+    sel.value = r.entry ? vibeKey(r.entry) : prefs.vibeOut || "";
+    $("vibeSpk").hidden = !(srv.linux && vibeOuts.some((o) => o.kind === "speakers" || o.virtual)) && !(srv.linux && srv.jack_in_use);
+    if (devs.some((d) => d.kind === "audiooutput" && !d.label)) vibeOutNote("Allow the microphone so the outputs show their names.");
+    return vibeOuts;
+  }
+  async function vibeOutApply(quiet) {
+    if (!vibe || !window.KhordegirVibe) return;
+    vibeOutLast = prefs.vibeOut;
+    const caps = { setSink: KhordegirVibe.sinkSupported(), server: !!(vibeOutSrv && vibeOutSrv.server_player && vibeOutSrv.server_player.ffmpeg && vibeOutSrv.server_player.player) };
+    const r = KhordegirVibe.resolveOutput(vibeOuts, prefs.vibeOut, prefs.vibeOutLabel);
+    if (r.relabel) { prefs.vibeOut = vibeOutLast = r.relabel; saveSoon(); }
+    let plan = KhordegirVibe.planOutput(r.entry, caps);
+    if (plan.mode === "enable") {
+      if (!vibeSpkFailed) return vibeSpeakers("on", true);
+      plan = { mode: "browser", browserId: "" };
+    }
+    const res = await vibe.route(plan);
+    const e = r.entry, name = e ? e.label : "System default";
+    let note = r.missing ? `${prefs.vibeOutLabel || "That output"} isn't connected — playing on System default (it comes back by itself).`
+      : plan.unreachable ? "This browser can't send sound to another output (Firefox) — use Chrome or the desktop app."
+      : res && res.ok === false ? `⚠ ${name}: ${res.error || "not available"} — playing on System default.`
+      : plan.mode === "server" ? `Playing on ${name} through the Studio (this page can't reach that output itself).` : e ? `Vibe music → ${name}` : "";
+    if (!caps.setSink && !plan.unreachable && e) note += " (This browser can't pick outputs itself; Chrome or the desktop app can.)";
+    if (!quiet || r.missing || (res && res.ok === false) || plan.unreachable) vibeOutNote(note);
+    $("vibeBleed").hidden = !(e && e.kind !== "jack");
+  }
+  // "Make laptop speakers available" (audio_out.py through the server): on · next (still silent) · off (undo)
+  async function vibeSpeakers(action, auto) {
+    vibeOutNote(action === "off" ? "Putting the audio back…" : "Making the laptop speakers available…");
+    let rep = {};
+    try { rep = await (await fetch("/live/audio/speakers", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) })).json(); }
+    catch (e) { rep = { ok: false, message: String(e) }; }
+    vibeSpkFailed = action !== "off" && !rep.ok;
+    if (action !== "off" && rep.ok && (!prefs.vibeOutPicked || prefs.vibeOut === "speakers" || !auto)) {
+      prefs.vibeOut = "speakers"; prefs.vibeOutLabel = rep.sink_description || "Laptop speakers";
+      if (!auto) prefs.vibeOutPicked = true;
+      vibeOutLast = prefs.vibeOut; save(); // applied below, once the new sink is listed
+    }
+    $("vibeSpkNext").hidden = !(rep.ok && rep.more) && action !== "next";
+    $("vibeSpkOff").hidden = action === "off";
+    await new Promise((res) => setTimeout(res, 900)); // the new sink takes a moment to show up in the browser's list
+    await vibeOutList();
+    if (rep.mic_changed) vibeMicFollow();
+    await vibeOutApply(true);
+    vibeOutNote((rep.message || "") + (rep.notes && rep.notes.length ? "\n" + rep.notes.join("\n") : ""));
+    return rep;
+  }
+  // Pro Audio renames the mic input: a mic picked by id that is gone → System default (the helper moved it there)
+  async function vibeMicFollow() {
+    try {
+      const ds = await navigator.mediaDevices.enumerateDevices();
+      if (prefs.mic && !ds.some((d) => d.kind === "audioinput" && d.deviceId === prefs.mic)) { prefs.mic = ""; save(); setStatus("Microphone → System default (the card's input was renamed)", "warn"); }
+    } catch (_) {}
+  }
+  // the suggestion: the jack is in use (e.g. a BOYA mic) and no output was ever picked → the laptop speakers
+  function vibeOutSuggest() {
+    if (prefs.vibeOutPicked || prefs.vibeOut || !vibeOutSrv || !vibeOutSrv.jack_in_use) return;
+    prefs.vibeOut = "speakers"; prefs.vibeOutLabel = "Laptop speakers"; save();
   }
   function vibeShow() {
     if (!$("vibeBar")) return;
@@ -3825,7 +3904,7 @@
   function vibePanel(open) {
     const p = $("vibePanel"), on = open === undefined ? p.hidden : !!open;
     p.hidden = !on; $("vibeMore").setAttribute("aria-expanded", on ? "true" : "false");
-    if (on) vibeLoad().then(vibeShow);
+    if (on) { vibeLoad().then(vibeShow); vibeOutList().then(() => vibeOutApply(true)); }
   }
   // Record / pause / stop drive the music when it is switched on (and "Pause it when …" is ticked)
   function vibeOnRecord(what) {
@@ -3833,7 +3912,7 @@
     const st = vibe.state();
     if (what === "start") {
       if (!prefs.vibe) return;
-      if (!st.playing) { vibeLoad().catch(() => {}); vibe.play(); vibeByRec = true; }
+      if (!st.playing) { vibeLoad().catch(() => {}); vibeOutSuggest(); vibe.play(); vibeByRec = true; }
       vibePausedByRec = false;
       if (!window.studio.vibeHinted) { window.studio.vibeHinted = true; setStatus("🎧 Vibe music on — use headphones so the mic doesn't pick it up (it is never in the take)"); }
     } else if (what === "pause") {
@@ -3861,7 +3940,7 @@
       ev.stopPropagation();
       if (!vibe) { setStatus("This browser cannot play the vibe music", true); return; }
       vibeLoad().catch(() => {});
-      if (vibe.state().playing) { vibe.pause(); vibePausedByRec = false; } else vibe.play();
+      if (vibe.state().playing) { vibe.pause(); vibePausedByRec = false; } else { vibeOutSuggest(); vibe.play(); }
       vibeShow();
     };
     $("vibeNext").onclick = (ev) => { ev.stopPropagation(); vibeNext(); };
@@ -3877,7 +3956,26 @@
     $("vibeFade").onchange = () => { const v = parseFloat($("vibeFade").value); prefs.vibeFade = Number.isFinite(v) ? Math.max(0, Math.min(20, v)) : DEFAULTS.vibeFade; save(); };
     $("vibeDuck").onchange = () => { prefs.vibeDuck = $("vibeDuck").checked; save(); };
     $("vibeFollow").onchange = () => { prefs.vibeFollow = $("vibeFollow").checked; save(); };
-    $("vibeReset").onclick = () => { resetKeys(SECTION_KEYS.vibe); setStatus("Vibe music settings reset to defaults"); };
+    $("vibeReset").onclick = () => { resetKeys(SECTION_KEYS.vibe); setStatus("Vibe music settings reset to defaults"); vibeOutList().then(() => vibeOutApply(true)); };
+    $("vibeOut").onchange = () => {
+      const v = $("vibeOut").value, e = vibeOuts.find((o) => vibeKey(o) === v);
+      prefs.vibeOut = v; prefs.vibeOutLabel = e ? (v === "speakers" ? "Laptop speakers" : e.label) : v ? prefs.vibeOutLabel : ""; prefs.vibeOutPicked = true; // the user's pick wins, remembered
+      vibeSpkFailed = false; vibeOutLast = prefs.vibeOut; save(); vibeOutApply();
+    };
+    $("vibeSpk").onclick = () => { vibeSpkFailed = false; vibeSpeakers("on"); };
+    $("vibeSpkNext").onclick = () => vibeSpeakers("next");
+    $("vibeSpkOff").onclick = () => { if (prefs.vibeOut === "speakers") { prefs.vibeOut = vibeOutLast = ""; prefs.vibeOutLabel = ""; save(); } vibeSpeakers("off"); };
+    $("vibeDiag").onclick = async () => {
+      try { const t = await (await fetch("/live/audio/diagnose")).text(); await navigator.clipboard.writeText(t); vibeOutNote("Audio diagnostics copied — paste them into your message."); }
+      catch (e) { vibeOutNote("Could not copy: run  python3 -m khordegir audio diagnose  in a terminal"); }
+    };
+    if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+      let t = 0;
+      navigator.mediaDevices.addEventListener("devicechange", () => { clearTimeout(t); t = setTimeout(() => vibeOutList().then(() => vibeOutApply(true)), 600); });
+    }
+    // the server player keeps going without the page: stop it when the Studio closes (it also fades out after 30 s alone)
+    window.addEventListener("pagehide", () => { try { if (vibe.mode() === "server") navigator.sendBeacon("/live/vibe/server", new Blob([JSON.stringify({ action: "stop" })], { type: "application/json" })); } catch (_) {} });
+    setTimeout(() => vibeOutList().then(() => vibeOutApply(true)).catch(() => {}), 1500); // the remembered output, before the first play
     // arrow keys / PageUp / PageDown on the slider, the picker or a box: the slides move, the control does not change
     $("vibePanel").addEventListener("keydown", (ev) => {
       if (!/^(Arrow(Left|Right|Up|Down)|PageUp|PageDown)$/.test(ev.key) || ev.ctrlKey || ev.metaKey || ev.altKey) return;

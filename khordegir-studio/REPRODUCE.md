@@ -69,6 +69,13 @@ Calm music in your ears while you record, to get the mood — it is **never in t
 - Its buttons never change slides; arrow keys pressed on its slider / picker still move the slides. Served by the local
   Studio server (`/live/music/file`, HTTP Range), so it works offline. Desktop app: same, the native recorder records
   only the microphone.
+- **Output device** (▾): System default, **🔈 Laptop speakers** (listed even while a mic in the combo jack hides them),
+  the jack, HDMI, USB / Bluetooth. Only the vibe music moves there; your pick is remembered (id + name) and falls back
+  quietly to System default while the device is gone. **🔈 Make laptop speakers available** / `python3 -m khordegir audio
+  speakers --on` (Linux) forces the hidden Speakers port and adds a "Laptop speakers" output (then, if still silent:
+  auto-mute off → Pro Audio → a direct sink; `--next`, `--off` undoes all). Firefox can't choose outputs: the Studio
+  server plays it into the sink instead. `python3 -m khordegir audio diagnose` for a bug report. Details:
+  `docs/vibe-music-output.md`.
 
 ## The kit
 

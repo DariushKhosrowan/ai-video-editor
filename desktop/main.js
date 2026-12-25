@@ -604,8 +604,9 @@ if (!app.requestSingleInstanceLock()) {
     // mic / camera for our own pages only; the share picker is replaced by the native recorder
     const ses = session.defaultSession;
     const ours = (url) => /^http:\/\/(127\.0\.0\.1|localhost):\d+\//.test(String(url || ""));
-    ses.setPermissionRequestHandler((wc, perm, cb, details) => cb(ours(details.requestingUrl || wc.getURL()) && ["media", "display-capture", "clipboard-sanitized-write", "clipboard-read", "fullscreen", "notifications"].includes(perm)));
-    ses.setPermissionCheckHandler((wc, perm, origin) => ours(origin) && ["media", "display-capture", "clipboard-sanitized-write", "clipboard-read", "fullscreen"].includes(perm));
+    // "speaker-selection": the vibe music's Output device (AudioContext.setSinkId / enumerateDevices audiooutput)
+    ses.setPermissionRequestHandler((wc, perm, cb, details) => cb(ours(details.requestingUrl || wc.getURL()) && ["media", "display-capture", "clipboard-sanitized-write", "clipboard-read", "fullscreen", "notifications", "speaker-selection"].includes(perm)));
+    ses.setPermissionCheckHandler((wc, perm, origin) => ours(origin) && ["media", "display-capture", "clipboard-sanitized-write", "clipboard-read", "fullscreen", "speaker-selection"].includes(perm));
     // "Pick a window / screen" source still works: the first screen, or the system picker where the desktop offers one (Wayland portal)
     ses.setDisplayMediaRequestHandler(async (req, cb) => {
       try {

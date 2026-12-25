@@ -330,6 +330,8 @@ def build_parser() -> argparse.ArgumentParser:
     _publish_parsers(sub)
     from .cloud_sync import add_parser as _sync_parser
     _sync_parser(sub)
+    from .audio_out import add_parser as _audio_parser
+    _audio_parser(sub)  # `audio speakers --on|--next|--off|--status`, `audio diagnose` (vibe music → laptop speakers)
 
     p_sc = sub.add_parser("sound-check", help="Before recording: 5 s of silence (room tone) + 10 s of speech → noise floor, peak/headroom, clipping, hum, room echo, loudness + plain advice")
     p_sc.add_argument("input", nargs="?", help="A sound-check recording whose first --silence seconds are silent (any file ffmpeg reads); with --record: where to save it (default soundcheck.wav)")
@@ -903,6 +905,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 0 if not errs else 1
     if args.command == "profiles":
         return _profiles_cmd(args)
+    if args.command == "audio":  # laptop speakers for the vibe music while a mic is in the combo jack (audio_out.py)
+        from .audio_out import cli as audio_cli
+        return audio_cli(args)
+
     if args.command == "sync":  # cloud sync of My words + Word Play progress (cloud_sync.py)
         from .cloud_sync import cli as sync_cli
         return sync_cli(args)

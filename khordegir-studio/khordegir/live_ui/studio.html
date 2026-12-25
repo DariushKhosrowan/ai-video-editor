@@ -8,7 +8,7 @@
 <script src="/live_ui/theme.js?v=20261224t"></script>
 <link rel="stylesheet" href="/live_ui/theme.css?v=20261224t">
 <script src="/live_ui/live-sync.js?v=20261223a"></script>
-<link rel="stylesheet" href="/live_ui/studio.css?v=20261225v">
+<link rel="stylesheet" href="/live_ui/studio.css?v=20261225o">
 <link rel="stylesheet" href="/live_ui/wordplay.css?v=20261224t">
 <link rel="stylesheet" href="/live_ui/wordlevels.css?v=20261224t">
 </head>
@@ -224,6 +224,14 @@
       <label>Track <select id="vibeTrack" aria-label="Vibe track"></select></label>
       <label>Volume <span class="range"><input type="range" id="vibeVol" min="0" max="100" step="1" aria-label="Vibe volume"> <output id="vibeVolVal"></output></span></label>
       <label>Fade in / out (s) <input type="number" id="vibeFade" min="0" max="20" step="0.5" style="width:5em" aria-label="Vibe fade seconds"></label>
+      <label>Output device <select id="vibeOut" aria-label="Vibe music output device" title="Only the vibe music goes there — the recording is always your microphone alone"></select></label>
+      <p class="hint vibe-note" id="vibeOutNote" aria-live="polite"></p>
+      <p class="vibe-spk"><button type="button" class="btn" id="vibeSpk" title="Linux: when a mic (e.g. BOYA) in the combo jack hides the laptop speakers, make them a normal output (undo any time)">🔈 Make laptop speakers available</button>
+        <button type="button" class="btn" id="vibeSpkNext" hidden title="Tries the next way (auto-mute off → Pro Audio → a direct sink)">Still silent? Try the next way</button>
+        <button type="button" class="btn" id="vibeSpkOff" hidden title="Puts the port, profile, auto-mute and everything else back as it was">↩ Undo</button>
+        <button type="button" class="btn" id="vibeDiag" title="Copies a report of your sound cards for a bug report">Copy audio diagnostics</button></p>
+      <p class="hint">USB and Bluetooth speakers show up in the list by themselves.</p>
+      <p class="vibe-hint" id="vibeBleed" hidden>🔈 Speakers near the mic: the mic will hear the music in the take — keep it low (it still ducks while you speak), or use headphones.</p>
       <label class="check"><input type="checkbox" id="vibeDuck"> Duck the music while I speak</label>
       <label class="check"><input type="checkbox" id="vibeFollow"> Pause it when the recording is paused or stopped</label>
       <p class="vibe-hint" id="vibeHint">🎧 Use headphones so the mic doesn't pick it up.</p>
@@ -774,8 +782,8 @@
 <script src="/live_ui/update_view.js?v=20261222a"></script>
 <script src="/live_ui/upload-fields.js?v=20261223a"></script>
 <script src="/live_ui/mix-preview.js?v=20261223a"></script>
-<script src="/live_ui/vibe-music.js?v=20261225a"></script>
-<script src="/live_ui/studio.js?v=20261225v"></script>
+<script src="/live_ui/vibe-music.js?v=20261225o"></script>
+<script src="/live_ui/studio.js?v=20261225o"></script>
 <script src="/live_ui/timeline.js?v=20261224t"></script>
 <script src="/live_ui/dictionary.js?v=20261224t"></script>
 <script src="/live_ui/wordplay.js?v=20261224t"></script>

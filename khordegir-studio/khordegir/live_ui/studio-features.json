@@ -596,6 +596,12 @@
    "selector": "#vibeBar,#vibePlay,#vibeNext,#vibePanel,[data-feature='record.vibe']"
   },
   {
+   "id": "vibe_music.output_device",
+   "before": "the vibe music always played on the system's default output — with a mic (e.g. BOYA) in the laptop's combo jack the speakers were hidden (port flagged unavailable) and could not be chosen",
+   "after": "▾ → Output device: System default, Laptop speakers (even while the jack hides them), the jack, HDMI, USB / Bluetooth; only the vibe music moves (AudioContext.setSinkId, or the Studio server plays it into that sink when the page can't); remembered by id + label, quietly System default while a device is gone, reset with the section. 🔈 Make laptop speakers available (Linux: forced Speakers port + WirePlumber rule → auto-mute off → Pro Audio → direct sink; Still silent? next way; ↩ Undo), Copy audio diagnostics; speakers-near-the-mic warning",
+   "selector": "#vibeOut,#vibeSpk,#vibeSpkNext,#vibeSpkOff,#vibeDiag,#vibeBleed"
+  },
+  {
    "id": "prefs.performance",
    "before": "exports ran at full CPU priority with libx264 on every core (GPU only via KHORDEGIR_GPU), so the window lagged while exporting",
    "after": "File → Preferences → Performance: Performance mode Auto (GPU on AC power, power-saving on battery; default) · Prefer GPU · CPU only · Keep my computer responsive — saved at once, per-section reset; detected GPUs / encoders (real test encode, cached) with Detect again / Try the GPU again; exports run below the app's priority (nice + ionice) with cores−2 ffmpeg threads; a live line in the job panel says which GPU / CPU encodes and why (🔋 power-saving, ⚡ GPU). GPU failures fall back to the CPU at once and are remembered. CLI: khordegir gpu --check",
