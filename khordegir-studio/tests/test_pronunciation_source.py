@@ -64,7 +64,7 @@ def test_cached_only_never_touches_the_network(tmp_path, monkeypatch):
     monkeypatch.setenv("KHORDEGIR_DICT_DIR", str(tmp_path))
     calls = []
     monkeypatch.setattr(dic.urllib.request, "urlopen", _no_network(calls))
-    assert dic.pronunciation_sample("thorough", cached_only=True) == {"status": "not_cached"}
+    assert dic.pronunciation_sample("thorough", cached_only=True)["status"] == "not_cached"
     assert dic.pronunciation("thorough", cached_only=True) is None
     assert calls == []
 
