@@ -392,9 +392,12 @@ class FakeGoogle:
             return 200, {}, b'{"items": []}'
         if "upload/youtube/v3/captions" in url:
             return 200, {}, b'{"id": "CAP1"}'
-        if "/playlists?" in url:
+        if "/playlists?" in url and method == "POST":
             self.playlists += 1
             return 200, {}, b'{"id": "PL999"}'
+        if "/playlists?" in url:
+            return 200, {}, json.dumps({"items": [{"id": "PL999", "snippet": {"title": "x"}, "contentDetails": {"itemCount": 1}}]
+                                                  if self.playlists else []}).encode()
         if "/playlistItems?" in url and method == "POST":
             return 200, {}, b'{"id": "PI1"}'
         if "/playlistItems?" in url:
