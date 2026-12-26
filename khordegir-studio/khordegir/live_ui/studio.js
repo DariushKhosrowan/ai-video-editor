@@ -63,7 +63,7 @@
     jobAutoClose: true, // job-autoclose.js: a job window / Export… closes itself a few seconds after its job ends well
     theme: "system", prompterAlwaysDark: false, // theme.js: Preferences → Appearance (System / Light / Dark; the prompter follows the theme unless "Prompter always dark")
     // Vibe music while recording (footer 🎧, vibe-music.js): only in your ears, never in the take; not an export setting
-    vibe: false, vibeTrack: "audionautix-atlantis", vibeVolume: 35, vibeFade: 3, vibeDuck: true, vibeFollow: true,
+    vibe: false, vibeTrack: "audionautix-atlantis", vibeVolume: 35, vibeFade: 3, vibeDuck: true, vibeFollow: true, vibeLevel: true, vibeGuard: true, vibeGuardDb: -50,
     vibeOut: "", vibeOutLabel: "", vibeOutPicked: false, // its Output device ("" = System default, "speakers" = laptop speakers, "@studio" = Same as Studio sound); only the vibe music moves
     // Sound output device (Preferences → Recording, sound-output.js): every Studio playback sound; "" = System default
     soundOut: "", soundOutLabel: "",
@@ -428,6 +428,13 @@
       }
       levelWatch(peak, vdb, pdb); // the voice level (music filtered out); clips use the raw peak
       if (vibe && prefs.vibeDuck) vibe.voice(vdb, speaking); // dips while YOU speak — the music the mic hears is ignored
+      // the mic guard: how loud the MUSIC is in the microphone (the mic level × the music's share of it, from the echo
+      // guard), smoothed; above the ceiling the player takes the music down until the mic hears it below it again
+      if (vibe && vibe.guard && prefs.vibeGuard && guard && ref && guard.last && guard.last.music && !speaking) {
+        const mdb = db + 10 * Math.log10(Math.max(1 - guard.last.fraction, 1e-12));
+        meter.musicDb = meter.musicDb == null || mdb > meter.musicDb ? mdb : meter.musicDb + (mdb - meter.musicDb) * Math.min(1, dt / 0.6);
+        vibe.guard(meter.musicDb, Number.isFinite(+prefs.vibeGuardDb) ? +prefs.vibeGuardDb : -50, dt);
+      } else if (!ref) meter.musicDb = null;
     };
     meterRaf = setInterval(tick, 50); // 20 Hz is smooth for a meter and a fraction of the work of every frame
     tick();
@@ -3876,7 +3883,7 @@ function _bytesRate(r) {
   }
   function vibeApply() { // prefs → player + controls (after any change, a section reset, an import …)
     if (!$("vibeBar")) return;
-    if (vibe) vibe.set({ track: prefs.vibeTrack || DEFAULTS.vibeTrack, volume: +prefs.vibeVolume, fade: +prefs.vibeFade, duck: !!prefs.vibeDuck });
+    if (vibe) vibe.set({ track: prefs.vibeTrack || DEFAULTS.vibeTrack, volume: +prefs.vibeVolume, fade: +prefs.vibeFade, duck: !!prefs.vibeDuck, level: prefs.vibeLevel !== false });
     if (vibe && typeof vibeOutApply === "function" && vibeOutSrv && vibeOutLast !== prefs.vibeOut) vibeOutApply(true);
     vibeShow();
   }
@@ -3968,7 +3975,7 @@ function _bytesRate(r) {
     $("vibePlay").title = (st.playing ? "Pause" : "Play") + " vibe music: " + vibeTitle(prefs.vibeTrack) + " — only in your headphones, never recorded";
     const a = document.activeElement;
     const put = (id, prop, v) => { const el = $(id); if (el !== a && el[prop] !== v) el[prop] = v; };
-    put("vibeOn", "checked", !!prefs.vibe); put("vibeDuck", "checked", !!prefs.vibeDuck); put("vibeFollow", "checked", !!prefs.vibeFollow);
+    put("vibeOn", "checked", !!prefs.vibe); put("vibeDuck", "checked", !!prefs.vibeDuck); put("vibeLevel", "checked", prefs.vibeLevel !== false); put("vibeGuard", "checked", prefs.vibeGuard !== false); put("vibeFollow", "checked", !!prefs.vibeFollow);
     put("vibeVol", "value", String(prefs.vibeVolume)); put("vibeFade", "value", String(prefs.vibeFade));
     if (vibeTracks && $("vibeTrack") !== a && $("vibeTrack").value !== prefs.vibeTrack) $("vibeTrack").value = prefs.vibeTrack;
     $("vibeVolVal").textContent = Math.round(prefs.vibeVolume) + "%";
@@ -4074,6 +4081,17 @@ function _bytesRate(r) {
     $("vibeVol").addEventListener("input", () => { prefs.vibeVolume = +$("vibeVol").value; vibeApply(); saveSoon(); });
     $("vibeFade").onchange = () => { const v = parseFloat($("vibeFade").value); prefs.vibeFade = Number.isFinite(v) ? Math.max(0, Math.min(20, v)) : DEFAULTS.vibeFade; save(); };
     $("vibeDuck").onchange = () => { prefs.vibeDuck = $("vibeDuck").checked; save(); };
+    $("vibeLevel").onchange = () => { prefs.vibeLevel = $("vibeLevel").checked; save(); };
+    $("vibeGuard").onchange = () => { prefs.vibeGuard = $("vibeGuard").checked; if (!prefs.vibeGuard && vibe && vibe.guard) vibe.guard(-200, 0, 0.5); save(); };
+    // what the automatic level is doing right now (Even volume / mic guard), refreshed while the panel is open
+    setInterval(() => {
+      const el = $("vibeAuto"); if (!el || !vibe || $("vibePanel").hidden) return;
+      const st = vibe.state(); if (!st.playing) { el.textContent = ""; return; }
+      const bits = [];
+      if (prefs.vibeLevel !== false && st.webAudio) bits.push(`Even volume ${st.levelDb > 0 ? "+" : ""}${(+st.levelDb || 0).toFixed(0)} dB`);
+      if (prefs.vibeGuard !== false && meter.musicDb != null) bits.push(`mic hears the music at ${meter.musicDb.toFixed(0)} dBFS${st.guardDb < -0.5 ? ` → lowered ${(-st.guardDb).toFixed(0)} dB` : ""}`);
+      el.textContent = bits.join(" · ");
+    }, 500);
     $("vibeFollow").onchange = () => { prefs.vibeFollow = $("vibeFollow").checked; save(); };
     $("vibeReset").onclick = () => { resetKeys(SECTION_KEYS.vibe); setStatus("Vibe music settings reset to defaults"); vibeOutList().then(() => vibeOutApply(true)); };
     $("vibeOut").onchange = () => {

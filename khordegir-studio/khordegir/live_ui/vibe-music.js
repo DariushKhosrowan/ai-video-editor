@@ -10,7 +10,16 @@
 
    Graph (per deck A / B, two decks for the loop crossfade):
      <audio> → MediaElementSource → deck gain ─┐
-     <audio> → MediaElementSource → deck gain ─┴→ fade gain → duck gain → volume gain → ctx.destination
+     <audio> → MediaElementSource → deck gain ─┴→ level meter → auto-level gain → limiter → fade gain → duck gain
+                                                 → mic guard gain → volume gain → ctx.destination
+
+   Even volume (cfg.level, on by default): a track's loud passages no longer jump out. The level meter reads the music
+   itself (before fades, ducking and your volume) every 50 ms; an auto-level gain rides it toward one steady loudness
+   (comes down within ~0.2 s when the music swells, goes back up slowly, never boosts quiet passages by more than
+   +6 dB), and a limiter catches the drum hits and peaks the rider is too slow for.
+   Mic guard (guard(), fed by the Studio's echo guard): when the microphone hears the music above a ceiling — the music
+   is too loud for the room — the mic guard gain takes it down until the mic hears it below the ceiling again, then
+   gives it back slowly.
    Without Web Audio (very old browsers) the same levels are set on <audio>.volume; still speakers-only.
 
    Output device (▾ → Output device): the player's own AudioContext is moved with AudioContext.setSinkId (the
@@ -27,6 +36,11 @@
   const DUCK_DB = -10;          // how far the music dips while you speak
   const VOICE_DB = -42;         // mic level (dBFS) that counts as "speaking"
   const RELEASE_MS = 450;       // the music comes back this long after you stop speaking
+  const LEVEL_TARGET_DB = -20;  // Even volume: the steady loudness (RMS dBFS of the track itself) the rider aims for
+  const LEVEL_MAX_CUT_DB = -18, LEVEL_MAX_BOOST_DB = 6;
+  const LEVEL_SILENT_DB = -55;  // quieter than this = a gap / fade: hold the gain (never pump the noise up)
+  const LEVEL_ATTACK_S = 0.08, LEVEL_RELEASE_S = 2.5; // the loudness estimate: rises fast, falls slowly
+  const GUARD_MIN_DB = -30;     // the mic guard never takes the music down more than this
 
   function create(opts) {
     opts = opts || {};
@@ -35,8 +49,9 @@
     const urlFor = opts.urlFor || ((id) => "/live/music/file?id=" + encodeURIComponent(id));
     const onChange = opts.onChange || (() => {});
     const timers = opts.timers || root;
-    let cfg = { track: "audionautix-atlantis", volume: 35, fade: 3, duck: true };
+    let cfg = { track: "audionautix-atlantis", volume: 35, fade: 3, duck: true, level: true };
     let ctx = null, fadeG = null, duckG = null, volG = null, refAn = null, refBuf = null, refOut = null, decks = [], active = 0;
+    let lvlAn = null, lvlG = null, lim = null, guardG = null, lvlBuf = null, lvlTick = 0, loudDb = -120, levelDb = 0, guardDb = 0;
     let playing = false, wanted = false, ducked = false, lastVoice = 0, tick = 0, stopTimer = 0, xfading = false;
     let fadeLevel = 0; // element-volume fallback
     let sinkId = "";   // the chosen output device ("" = system default); only this player's sound goes there
@@ -57,7 +72,14 @@
       if (ctx) {
         fadeG = ctx.createGain(); duckG = ctx.createGain(); volG = ctx.createGain();
         fadeG.gain.value = 0; duckG.gain.value = 1; volG.gain.value = linVol();
-        fadeG.connect(duckG); duckG.connect(volG);
+        // Even volume: meter (pass-through) → rider gain → limiter, ahead of the fades; the mic guard after the duck
+        lvlAn = ctx.createAnalyser(); lvlAn.fftSize = 2048; lvlAn.smoothingTimeConstant = 0;
+        lvlG = ctx.createGain(); lvlG.gain.value = 1; guardG = ctx.createGain(); guardG.gain.value = 1;
+        lim = typeof ctx.createDynamicsCompressor === "function" ? ctx.createDynamicsCompressor() : null;
+        setLimiter();
+        lvlAn.connect(lvlG);
+        if (lim) { lvlG.connect(lim); lim.connect(fadeG); } else lvlG.connect(fadeG);
+        fadeG.connect(duckG); duckG.connect(guardG); guardG.connect(volG);
         // the reference tap (vibe-echo.js): an analyser passes the sound through unchanged, so the graph still ends at
         // the speakers only; it sees the music exactly as it leaves (after duck + volume) to tell it apart from your voice
         refAn = ctx.createAnalyser(); refAn.fftSize = ctx.sampleRate > 50000 ? 8192 : 4096; refAn.smoothingTimeConstant = 0;
@@ -70,12 +92,13 @@
         const d = { el, id: "", gain: null, src: null };
         if (ctx) {
           d.src = ctx.createMediaElementSource(el); d.gain = ctx.createGain(); d.gain.gain.value = i === 0 ? 1 : 0;
-          d.src.connect(d.gain); d.gain.connect(fadeG);
+          d.src.connect(d.gain); d.gain.connect(lvlAn || fadeG);
         }
         el.addEventListener && el.addEventListener("error", () => { if (decks[active] === d && playing) { playing = false; wanted = false; onChange({ error: "Vibe music: this track could not be played" }); } });
         decks.push(d);
       }
       tick = timers.setInterval(loopTick, 200);
+      if (ctx) lvlTick = timers.setInterval(levelTick, 50);
       if (sinkId) applySink().then((r) => { if (!r.ok) onChange({ sinkError: r.error || "output device not available" }); });
     }
     // Output device: the AudioContext (or, without Web Audio, the <audio> elements) plays to sinkId
@@ -94,9 +117,47 @@
       if (!decks.length) return Promise.resolve({ ok: true, pending: true }); // applied when the player is built
       return applySink().then((r) => { if (!r.ok && sinkId) { sinkId = ""; return applySink().then(() => r); } return r; }); // gone → quietly back to the default
     }
+    // ---- Even volume: ride the track's own loudness toward LEVEL_TARGET_DB, a limiter on top
+    function setLimiter() {
+      if (!lim) return;
+      const on = cfg.level !== false, set = (p, v) => { if (p && "value" in p) p.value = v; };
+      set(lim.threshold, on ? -14 : 0); set(lim.knee, on ? 4 : 0); set(lim.ratio, on ? 20 : 1);
+      set(lim.attack, 0.003); set(lim.release, 0.25);
+    }
+    function levelTick() {
+      if (!lvlAn || !playing) return;
+      if (!lvlBuf || lvlBuf.length !== lvlAn.fftSize) lvlBuf = new Float32Array(lvlAn.fftSize);
+      if (typeof lvlAn.getFloatTimeDomainData !== "function") return;
+      lvlAn.getFloatTimeDomainData(lvlBuf);
+      let sum = 0; for (let i = 0; i < lvlBuf.length; i += 1) sum += lvlBuf[i] * lvlBuf[i];
+      level(10 * Math.log10(sum / lvlBuf.length + 1e-12), 0.05);
+    }
+    // one reading of the music's own level (dBFS) → the rider's gain; exposed for tests
+    function level(db, dt) {
+      if (db > LEVEL_SILENT_DB) {
+        const tau = db > loudDb ? LEVEL_ATTACK_S : LEVEL_RELEASE_S;
+        loudDb = loudDb < -100 ? db : loudDb + (db - loudDb) * (1 - Math.exp(-dt / tau));
+      }
+      const want = cfg.level === false || loudDb < -100 ? 0 : clamp(LEVEL_TARGET_DB - loudDb, LEVEL_MAX_CUT_DB, LEVEL_MAX_BOOST_DB);
+      if (Math.abs(want - levelDb) < 0.25) return levelDb;
+      levelDb = want;
+      if (lvlG) { const t = now(); try { lvlG.gain.cancelScheduledValues(t); lvlG.gain.setTargetAtTime(Math.pow(10, want / 20), t, want < 20 * Math.log10(lvlG.gain.value || 1) ? 0.04 : 0.6); } catch (_) { lvlG.gain.value = Math.pow(10, want / 20); } }
+      return levelDb;
+    }
+    // ---- mic guard: the Studio tells how loud the music is IN THE MICROPHONE (dBFS, from the echo guard); above
+    // `ceiling` the music comes down (12 dB/s) until the mic hears it below the ceiling, 4 dB under it it comes back (1 dB/s)
+    function guard(micMusicDb, ceiling, dt) {
+      dt = clamp(+dt || 0.05, 0.01, 0.5);
+      if (!playing || !Number.isFinite(micMusicDb)) return guardDb;
+      const over = micMusicDb - ceiling;
+      if (over > 0) guardDb = Math.max(GUARD_MIN_DB, guardDb - Math.min(over, 12 * dt));
+      else if (over < -4) guardDb = Math.min(0, guardDb + 1 * dt);
+      if (guardG) ramp(guardG.gain, Math.pow(10, guardDb / 20), 0.06); else fallbackVolumes();
+      return guardDb;
+    }
     function fallbackVolumes() { // no Web Audio: the same levels on the elements themselves
       if (ctx) return;
-      const lvl = linVol() * fadeLevel * (ducked ? Math.pow(10, DUCK_DB / 20) : 1);
+      const lvl = linVol() * fadeLevel * (ducked ? Math.pow(10, DUCK_DB / 20) : 1) * Math.pow(10, guardDb / 20);
       decks.forEach((d, i) => { d.el.volume = clamp(lvl * (d.mix != null ? d.mix : i === active ? 1 : 0), 0, 1); });
     }
     function load(d, id) {
@@ -186,6 +247,7 @@
       if (cfg.track !== before) { const t = cfg.track; cfg.track = before; setTrack(t); }
       if (volG) ramp(volG.gain, linVol(), 0.15); else fallbackVolumes();
       if (!cfg.duck && ducked) unduck();
+      setLimiter(); if (cfg.level === false) level(-120, 0.05);
     }
     // the mic level (dBFS, ~20 Hz from the Studio's meter): duck while a voice is there
     // speaking (optional): the echo guard's verdict (vibe-echo.js), which already ignores the music the mic hears
@@ -208,12 +270,13 @@
     function state() {
       const d = decks[active];
       return { playing: playing && wanted, fading: playing && !wanted, track: cfg.track, volume: cfg.volume, ducked, webAudio: !!ctx,
+        levelDb: +levelDb.toFixed(1), musicDb: loudDb < -100 ? null : +loudDb.toFixed(1), guardDb: +guardDb.toFixed(1),
         time: d ? +d.el.currentTime || 0 : 0, duration: d ? +d.el.duration || 0 : 0 };
     }
     // for tests / diagnostics: what the player's sound is connected to (it must end at the speakers only)
-    function graph() { return { ctx, nodes: { fade: fadeG, duck: duckG, volume: volG, ref: refAn, decks: decks.map((d) => d.gain) }, elements: decks.map((d) => d.el) }; }
-    function destroy() { timers.clearInterval(tick); decks.forEach((d) => { d.el.pause(); d.el.removeAttribute && d.el.removeAttribute("src"); }); if (ctx && ctx.close) ctx.close().catch(() => {}); decks = []; ctx = null; playing = wanted = false; }
-    return { play: () => play(), pause, toggle, setTrack, set, voice, refBands, position, startAt, state, graph, destroy, setSink, get sink() { return sinkId; },
+    function graph() { return { ctx, nodes: { fade: fadeG, duck: duckG, volume: volG, ref: refAn, level: lvlG, meter: lvlAn, limiter: lim, guard: guardG, decks: decks.map((d) => d.gain) }, elements: decks.map((d) => d.el) }; }
+    function destroy() { timers.clearInterval(tick); timers.clearInterval(lvlTick); decks.forEach((d) => { d.el.pause(); d.el.removeAttribute && d.el.removeAttribute("src"); }); if (ctx && ctx.close) ctx.close().catch(() => {}); decks = []; ctx = null; playing = wanted = false; }
+    return { play: () => play(), pause, toggle, setTrack, set, voice, level, guard, refBands, position, startAt, state, graph, destroy, setSink, get sink() { return sinkId; },
       get config() { return Object.assign({}, cfg); } };
   }
 
@@ -232,8 +295,10 @@
     const onChange = opts.onChange || (() => {});
     const timers = opts.timers || root;
     let cfg = { track: "audionautix-atlantis", volume: 35, fade: 3, duck: true };
-    let sink = "", wanted = false, ducked = false, lastVoice = 0, srv = {}, iv = 0;
-    const send = (body) => post(Object.assign({ volume: cfg.volume, fade: cfg.fade, duck: cfg.duck }, body)).then((st) => {
+    let sink = "", wanted = false, ducked = false, lastVoice = 0, srv = {}, iv = 0, guardDb = 0, guardSent = 0, guardAt = 0;
+    // the slider is squared into a gain, so a gain change of G dB is the slider × 10^(G/40)
+    const sentVol = () => Math.round(clamp(+cfg.volume || 0, 0, 100) * Math.pow(10, guardDb / 40));
+    const send = (body) => post(Object.assign({ volume: sentVol(), fade: cfg.fade, duck: cfg.duck }, body)).then((st) => {
       srv = st || {}; srvAt = Date.now();
       if (st && (st.ok === false || st.error)) { if (body.action === "play") wanted = false; onChange({ error: "Vibe music (server): " + (st.error || "failed") }); }
       onChange({});
@@ -264,10 +329,20 @@
       lastVoice = Date.now();
       if (!ducked) { ducked = true; send({ action: "voice", speaking: true }); }
     }
+    function guard(micMusicDb, ceiling, dt) {
+      dt = clamp(+dt || 0.05, 0.01, 0.5);
+      if (!wanted || !Number.isFinite(micMusicDb)) return guardDb;
+      const over = micMusicDb - ceiling;
+      if (over > 0) guardDb = Math.max(GUARD_MIN_DB, guardDb - Math.min(over, 12 * dt));
+      else if (over < -4) guardDb = Math.min(0, guardDb + 1 * dt);
+      // the server player is told at most 4× a second, and only for a 1 dB change
+      if (Math.abs(guardDb - guardSent) >= 1 && Date.now() - guardAt > 250) { guardSent = guardDb; guardAt = Date.now(); send({ action: "set" }); }
+      return guardDb;
+    }
     function setSink(s) { sink = s || ""; if (wanted) return send({ action: "play", track: cfg.track, sink }).then(() => ({ ok: true })); return Promise.resolve({ ok: true }); }
-    function state() { return { playing: wanted, fading: false, track: cfg.track, volume: cfg.volume, ducked, webAudio: false, server: true, sink, time: +srv.time || 0, duration: 0 }; }
+    function state() { return { playing: wanted, fading: false, track: cfg.track, volume: cfg.volume, ducked, webAudio: false, server: true, sink, time: +srv.time || 0, duration: 0, levelDb: 0, musicDb: null, guardDb: +guardDb.toFixed(1) }; }
     function destroy() { wanted = false; timers.clearInterval(iv); iv = 0; return send({ action: "stop" }); }
-    return { play, pause, toggle: () => (wanted ? pause() : play()), setTrack, set, voice, refBands: () => null, position, startAt, state, setSink, destroy, graph: () => ({ ctx: null, nodes: {}, elements: [] }),
+    return { play, pause, toggle: () => (wanted ? pause() : play()), setTrack, set, voice, level: () => 0, guard, refBands: () => null, position, startAt, state, setSink, destroy, graph: () => ({ ctx: null, nodes: {}, elements: [] }),
       get sink() { return sink; }, get config() { return Object.assign({}, cfg); } };
   }
 

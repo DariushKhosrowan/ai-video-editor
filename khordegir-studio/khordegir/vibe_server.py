@@ -18,6 +18,7 @@ Pipeline: ``ffmpeg -stream_loop -1`` decodes the track to 48 kHz s16 stereo → 
 """
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 import threading
@@ -85,10 +86,16 @@ class _Decoder:
                 pass
 
 
+# Even volume (the page player does the same in Web Audio): a track's loud passages are brought down to one steady level
+# (dynaudnorm: 0.5 s windows, at most +12 dB, peaks to -6 dBFS) and a limiter catches what is left. KHORDEGIR_VIBE_EVEN=0 off.
+EVEN_VOLUME_AF = ([] if os.environ.get("KHORDEGIR_VIBE_EVEN") == "0"
+                  else ["-af", "dynaudnorm=f=500:g=15:m=4:p=0.5,alimiter=limit=0.6:attack=5:release=200:level=false"])
+
+
 def _spawn_ffmpeg(path: str, start: float = 0.0) -> Any:
     ss = ["-ss", f"{start:.3f}"] if start > 0 else []
     return subprocess.Popen([shutil.which("ffmpeg") or "ffmpeg", "-v", "error", "-nostdin", "-stream_loop", "-1", *ss, "-i", path,
-                             "-f", "s16le", "-ar", str(RATE), "-ac", str(CH), "-"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+                             *EVEN_VOLUME_AF, "-f", "s16le", "-ar", str(RATE), "-ac", str(CH), "-"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
 
 
 def _spawn_player(sink: str) -> Any:
