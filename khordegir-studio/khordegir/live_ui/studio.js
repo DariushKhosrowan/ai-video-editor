@@ -1280,7 +1280,7 @@
       const c = chunks.length - 1, i = cur().spans.length;
       cur().spans.push(cur().text.length); cur().text += tok;
       html += `<span class="rw" data-c="${c}" data-i="${i}">${esc(tok)}</span>`;
-      if (/[.!?؟…]["'”’»)]*$/.test(tok)) chunks.push({ text: "", spans: [], gap: 120 }); // sentence end
+      if (/[.!?؟…]["'”’»)]*$/.test(tok)) chunks.push({ text: "", spans: [], gap: 300 }); // sentence end: a breath, as a person reads
     });
     chunks.html = html;
     return chunks;
@@ -1294,14 +1294,19 @@
   // the background setup installed the offline voice: ask the server again (Read uses Piper without a restart)
   if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("khordegir:setup-ready", (ev) => { if (((ev.detail && ev.detail.items) || []).includes("voice")) { tts.status = null; tts.cache.clear(); } });
   function ttsStatus() {
-    if (!tts.status && typeof fetch === "function") tts.status = fetch("/live/tts/status", { cache: "no-store" }).then((r) => r.json()).catch(() => ({ ok: false, engine: null }));
+    if (!tts.status && typeof fetch === "function") tts.status = fetch("/live/tts/status", { cache: "no-store" }).then((r) => r.json()).catch(() => ({ ok: false, engine: null })).then((st) => { tts.st = st; return st; });
     return tts.status || Promise.resolve({ ok: false, engine: null });
   }
-  const ttsRate = (r) => Math.max(0.5, Math.min(1.3, +r || 0.9));
+  const RATE_MIN = 0.5, RATE_MAX = 2;
+  const ttsRate = (r) => Math.max(RATE_MIN, Math.min(RATE_MAX, +r || 0.9));
+  // "__offline__" = the Studio voice's best (the natural Kokoro reader when installed); "__offline__:bm_george" = one of its voices
+  const offVoiceOf = (want) => (String(want || "").startsWith(OFFLINE + ":") ? String(want).slice(OFFLINE.length + 1) : "");
+  const isOffline = (want) => want === OFFLINE || String(want || "").startsWith(OFFLINE + ":");
+  const naturalReady = () => !!(tts.st && tts.st.engine === "kokoro");
   const readPitch = () => Math.max(0.7, Math.min(1.4, +prefs.readPitch || 1));
-  const ttsUrl = (text, rate) => `/live/tts?rate=${ttsRate(rate).toFixed(2)}&text=${encodeURIComponent(String(text || "").trim())}`;
-  function ttsFetch(text, rate) { // a blob: URL of the WAV, memoised so the next chunk can be prefetched while one plays
-    const url = ttsUrl(text, rate);
+  const ttsUrl = (text, rate, voice) => { const v = voice != null ? voice : offVoiceOf(prefs.readVoice); return `/live/tts?rate=${(Math.max(RATE_MIN, Math.min(RATE_MAX, +rate || 0.9))).toFixed(2)}${v ? "&voice=" + encodeURIComponent(v) : ""}&text=${encodeURIComponent(String(text || "").trim())}`; };
+  function ttsFetch(text, rate, voice) { // a blob: URL of the WAV, memoised so the next chunk can be prefetched while one plays
+    const url = ttsUrl(text, rate, voice);
     if (!tts.cache.has(url)) {
       const p = fetch(url).then(async (res) => {
         if (!res.ok) { let j = {}; try { j = await res.json(); } catch (_) {} const e = new Error(j.installing ? (j.hint || "Installing the offline voice…") : (j.error || `offline voice HTTP ${res.status}`)); e.hint = j.installing ? "" : (j.hint || ""); e.installing = !!j.installing; if (j.installing) { tts.status = null; if (window.khordegirSetupPoll) window.khordegirSetupPoll(); } throw e; }
@@ -1323,14 +1328,15 @@
   function wantOffline(name) { // the offline voice is English only
     if (meta.dir === "rtl") return false;
     const want = name != null ? name : prefs.readVoice;
-    if (want === OFFLINE || (tts.sticky && (!want || failedVoices.has(want)))) return true; // sticky: a browser voice already failed this session
+    if (isOffline(want) || (tts.sticky && (!want || failedVoices.has(want)))) return true; // sticky: a browser voice already failed this session
+    if (!want && naturalReady()) return true; // "Best": the natural Studio reader beats the browser's robotic voices
     const vs = allVoices().filter((v) => !failedVoices.has(v.name));
     return !vs.some((v) => /^en/i.test(v.lang)); // no (working) English browser voice: read offline
   }
   function pickVoice(name) {
     const vs = allVoices(); if (!vs.length) return null;
     const want = name != null ? name : prefs.readVoice;
-    if (want && want !== OFFLINE && !failedVoices.has(want)) { const v = vs.find((x) => x.name === want); if (v) return v; }
+    if (want && !isOffline(want) && !failedVoices.has(want)) { const v = vs.find((x) => x.name === want); if (v) return v; }
     const lang = meta.dir === "rtl" ? /^fa/i : /^en/i;
     // On-device voices first: online ones (Google, "Online (Natural)") need their servers and fail with
     // "synthesis-failed" when those are blocked or slow; a voice that failed this session is skipped.
@@ -1339,16 +1345,42 @@
   }
   function fillReadVoices() {
     const sel = $("pReadVoice"), vs = allVoices(), auto = wantOffline("") ? null : pickVoice("");
-    const offLabel = (st) => "Offline — Studio voice (English)" + (!st ? "" : st.engine === "piper" && st.model_ready ? "" : st.engine === "espeak-ng" ? " · espeak-ng" : st.piper ? " · downloads once (63 MB)" : " · not installed: python3 -m khordegir voices --install");
+    const offLabel = (st) => "Offline — Studio voice (English)" + (!st ? "" : st.engine === "kokoro" ? " · natural (Heart)" : st.engine === "piper" && st.model_ready ? (st.kokoro ? " · natural reader downloads once (120 MB)" : " · install the natural reader: python3 -m khordegir setup") : st.engine === "espeak-ng" ? " · espeak-ng" : st.piper || st.kokoro ? " · downloads once" : " · not installed: python3 -m khordegir voices --install");
     const draw = (st) => {
       const keep = sel.value || prefs.readVoice;
-      sel.innerHTML = `<option value="${OFFLINE}">${esc(offLabel(st))}</option><option value="">Best for this project (${auto ? esc(auto.name) : "Offline — Studio voice"})</option>` + vs
+      const nat = st && st.engine === "kokoro" ? (st.voices || []) : [];
+      const best = !keep && nat.length ? "Natural Studio reader" : auto ? auto.name : "Offline — Studio voice";
+      sel.innerHTML = (nat.length ? `<optgroup label="Natural Studio reader (offline, human-sounding)">` + nat.map((v) => `<option value="${OFFLINE}:${esc(v.id)}">${esc(v.label)}</option>`).join("") + `</optgroup><optgroup label="Other voices">` : "")
+        + `<option value="${OFFLINE}">${esc(offLabel(st))}</option><option value="">Best for this project (${esc(best)})</option>` + vs
         .slice().sort((a, b) => a.lang.localeCompare(b.lang) || a.name.localeCompare(b.name))
         .map((v) => `<option value="${esc(v.name).replace(/"/g, "&quot;")}">${esc(v.name)} — ${esc(v.lang)}</option>`).join("");
-      sel.value = keep === OFFLINE || vs.some((v) => v.name === keep) ? keep : "";
+      sel.innerHTML += nat.length ? "</optgroup>" : "";
+      sel.value = keep === OFFLINE || (isOffline(keep) && nat.some((v) => OFFLINE + ":" + v.id === keep)) || vs.some((v) => v.name === keep) ? keep : "";
     };
     draw(null); ttsStatus().then(draw);
   }
+  // The reader's speed, changed at any moment (the − / + chip, the ⚙ slider, the , and . keys): the offline voice
+  // speeds up or slows down in place, no gap and no restart (the next sentences are made at the new speed); a browser
+  // voice can't change mid-sentence, so it re-reads from the word it was on.
+  let speedSave = 0, speedRestart = 0;
+  function readSpeed(v) {
+    const rate = Math.round(ttsRate(v) * 100) / 100;
+    prefs.readRate = rate;
+    paintSpeed();
+    if (window.studio.readTuneFill) window.studio.readTuneFill();
+    clearTimeout(speedSave); speedSave = setTimeout(() => save(false), 500);
+    if (!reader) { setStatus(`Reader speed ${rate.toFixed(2)}×`); return; }
+    const a = tts.audio, p = tts.playing;
+    if (reader.at && reader.at.offline && a && p && !a.paused) {
+      a.preservesPitch = a.mozPreservesPitch = a.webkitPreservesPitch = p.pitch === 1;
+      a.playbackRate = Math.max(0.25, Math.min(4, p.pitch * (rate / readPitch()) / p.rate));
+      setStatus(`Reader speed ${rate.toFixed(2)}×`);
+      return;
+    }
+    clearTimeout(speedRestart);
+    speedRestart = setTimeout(() => { if (reader && reader.at) readBeat({ c: reader.at.c, i: reader.at.i }); setStatus(`Reader speed ${rate.toFixed(2)}×`); }, 300);
+  }
+  function paintSpeed() { const o = $("readSpeedVal"); if (o) o.textContent = `${ttsRate(prefs.readRate).toFixed(2)}×`; }
   // Tap a word while Read is on: it reads again from that word and goes on with the rest
   function readFromWord(c, i) {
     if (!reader || !state) return;
@@ -1396,6 +1428,7 @@
     let voice = offline ? null : pickVoice();
     const lit = (c, k) => {
       k += (chunks[c] && chunks[c].base) || 0;
+      r.at = { c, i: k, offline };
       const el = $("now").querySelector(`.rw[data-c="${c}"][data-i="${k}"]`), at = spans.indexOf(el);
       spans.forEach((sp, j) => { sp.classList.toggle("spk", j === at); sp.classList.toggle("done", j < at); });
       if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest" });
@@ -1406,15 +1439,16 @@
       if (n >= state.total) { readStop("Read to the end — R records when you're ready"); return; }
       r.timer = setTimeout(() => { if (reader === r && r.token === token && live) live.go("next"); }, Math.max(0, +prefs.readGap || 0) * 1000);
     };
-    const afterChunk = () => { if (r.token !== token) return; const nx = chunks.slice(ci).find((x) => x.text.trim()); r.timer = setTimeout(speakNext, nx ? nx.gap : 0); };
+    const afterChunk = () => { if (r.token !== token) return; const nx = chunks.slice(ci).find((x) => x.text.trim()); r.timer = setTimeout(speakNext, nx ? Math.round(nx.gap / ttsRate(prefs.readRate)) : 0); };
     const speakOffline = (c, ch) => {
       // the tone: the offline voice is played faster / slower with its pitch following (preservesPitch off), and
       // synthesized correspondingly slower / faster, so the speed stays what you set
-      const pitch = readPitch(), rate = Math.max(0.5, Math.min(1.5, ttsRate(prefs.readRate) / pitch));
+      const pitch = readPitch(), rate = Math.max(RATE_MIN, Math.min(RATE_MAX, ttsRate(prefs.readRate) / pitch));
       // prefetch what comes next: the next chunk of this slide, or the first line of the next slide
       const nx = chunks.slice(ci).find((x) => x.text.trim()) || (beats[n] && readChunks(beats[n].say).find((x) => x.text.trim()));
       ttsFetch(ch.text, rate).then((src) => {
         if (r.token !== token) return;
+        tts.playing = { rate, pitch };
         if (nx) ttsFetch(nx.text, rate).catch(() => {});
         const a = tts.audio || (tts.audio = new Audio());
         a.onended = () => { clearInterval(tts.tick); tts.tick = 0; lit(c, ch.spans.length - 1); afterChunk(); };
@@ -1886,7 +1920,7 @@
     ev.preventDefault();
     const n = (id, d) => (Number.isFinite(parseFloat($(id).value)) ? parseFloat($(id).value) : d);
     Object.assign(prefs, {
-      readVoice: $("pReadVoice").value, readRate: Math.max(0.5, Math.min(1.3, n("pReadRate", 0.9))), readGap: Math.max(0, Math.min(5, n("pReadGap", 0.6))), readStop: $("pReadStop").checked, dictFa: $("pDictFa").checked,
+      readVoice: $("pReadVoice").value, readRate: Math.max(0.5, Math.min(2, n("pReadRate", 0.9))), readGap: Math.max(0, Math.min(5, n("pReadGap", 0.6))), readStop: $("pReadStop").checked, dictFa: $("pDictFa").checked,
       dictSpeak: $("pDictSpeak").checked, dictFirst: $("pDictFirst").value === "wordnet" ? "wordnet" : "simple", dictPics: $("pDictPics").checked, dictPronSource: $("pDictPron").value === "online" ? "online" : "offline",
       fs: n("pFs", 52), mirror: $("pMirror").checked, nextLine: $("pNextLine").checked, thumb: $("pThumb").checked, layout: $("pLayout").value, split: n("pSplit", 38),
       font: $("pFont").value, lh: n("pLh", 1.32), fg: $("pFg").value, bg: $("pBg").value, acc: $("pAcc").value,
@@ -4372,6 +4406,7 @@ function _bytesRate(r) {
     const f = resumeFlag(); if (f) setStatus(`Next Record continues from ⚑${flagNo(f)} (${mmss(Math.floor(flagAbs(f)))} · beat ${f.beat})`);
   });
   $("bReadAloud").onclick = () => (reader ? readStop("Stopped reading") : readStart(false));
+  if ($("bReadSlower")) { $("bReadSlower").onclick = () => readSpeed(ttsRate(prefs.readRate) - 0.05); $("bReadFaster").onclick = () => readSpeed(ttsRate(prefs.readRate) + 0.05); $("readSpeedVal").onclick = () => readSpeed(1); paintSpeed(); ttsStatus(); }
   // ⚙ beside Read: a small panel to set the reader's speed, tone and the pause between slides — live, saved at once
   (function readTune() {
     const btn = $("bReadTune"), pan = $("readTune"); if (!btn || !pan) return;
@@ -4380,12 +4415,14 @@ function _bytesRate(r) {
     let t = 0;
     const apply = (key, v, lo, hi) => {
       prefs[key] = Math.max(lo, Math.min(hi, +v)); val();
+      if (key === "readRate") { readSpeed(prefs.readRate); return; }
       clearTimeout(t); t = setTimeout(() => { save(); if (reader && key !== "readGap") { const k = reader; readBeat(); if (reader === k) setStatus("Reader updated"); } }, 350);
     };
-    $("rtRate").addEventListener("input", (e) => apply("readRate", e.target.value, 0.5, 1.3));
+    window.studio.readTuneFill = () => { if (!pan.hidden) fill(); };
+    $("rtRate").addEventListener("input", (e) => apply("readRate", e.target.value, RATE_MIN, RATE_MAX));
     $("rtPitch").addEventListener("input", (e) => apply("readPitch", e.target.value, 0.7, 1.4));
     $("rtGap").addEventListener("input", (e) => apply("readGap", e.target.value, 0, 5));
-    $("rtReset").onclick = () => { prefs.readRate = 0.9; prefs.readPitch = 1; prefs.readGap = 0.6; fill(); save(); };
+    $("rtReset").onclick = () => { prefs.readPitch = 1; prefs.readGap = 0.6; readSpeed(0.9); fill(); save(); };
     btn.onclick = (e) => { e.stopPropagation(); pan.hidden = !pan.hidden; if (!pan.hidden) fill(); };
     document.addEventListener("click", (e) => { if (!pan.hidden && !pan.contains(e.target) && e.target !== btn) pan.hidden = true; });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !pan.hidden) { pan.hidden = true; e.stopPropagation(); } }, true);
@@ -4452,6 +4489,8 @@ function _bytesRate(r) {
     else if (ev.key === "t" || ev.key === "T") { prefs.thumb = !prefs.thumb; save(); }
     else if (ev.key === "f" || ev.key === "F") { if (prefs.layout === "stage") { prefs.layout = lastLayout && lastLayout !== "stage" ? lastLayout : "side"; } else { lastLayout = prefs.layout; prefs.layout = "stage"; } save(false); }
     else if (ev.key === "l" || ev.key === "L") beatsDlg();
+    else if (ev.key === "," || ev.key === "<") readSpeed(ttsRate(prefs.readRate) - 0.05);
+    else if (ev.key === "." || ev.key === ">") readSpeed(ttsRate(prefs.readRate) + 0.05);
     else if (ev.key === "s" || ev.key === "S") { if (!ev.repeat) { if (ev.shiftKey) readStart(true); else if (reader) readStop("Stopped reading"); else readStart(false); } }
     else if (ev.key === "?") help();
     else hit = false;

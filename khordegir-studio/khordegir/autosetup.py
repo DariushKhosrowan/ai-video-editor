@@ -43,6 +43,7 @@ PACKAGES: Dict[str, Dict[str, str]] = {
     "playwright": {"pip": "playwright>=1.45.0", "label": "Playwright (Finish → MP4, stills)"},
     "wn": {"pip": "wn>=0.9", "label": "wn (offline dictionary)"},
     "piper": {"pip": "piper-tts>=1.2", "label": "Piper (offline read-aloud voice)"},
+    "kokoro_onnx": {"pip": "kokoro-onnx>=0.4", "label": "Kokoro (natural, human-sounding read-aloud voice)"},
 }
 # pip on a weak line: more retries, a longer per-read timeout (pip's --timeout is a socket timeout, not a total limit);
 # pip honours HTTPS_PROXY / HTTP_PROXY itself
@@ -225,7 +226,7 @@ class Setup:
         py = str(venv_python()) if venv_python().is_file() else "python3"
         self.items: Dict[str, Item] = {
             "venv": Item("venv", "Python environment (.venv)", "sudo apt install python3-venv, then: python3 -m khordegir setup"),
-            "packages": Item("packages", "Python packages (wn, piper-tts, playwright, PyYAML)",
+            "packages": Item("packages", "Python packages (wn, piper-tts, kokoro-onnx, playwright, PyYAML)",
                              f"{stu}{py} -m pip install " + " ".join(p["pip"] for p in PACKAGES.values())
                              + "   (slow PyPI: set PIP_INDEX_URL to a mirror)"),
             "browser": Item("browser", "Chromium for Finish → MP4 (Playwright)",
@@ -233,7 +234,7 @@ class Setup:
                             " to a mirror, or copy ~/.cache/ms-playwright from another PC)"),
             "dictionary": Item("dictionary", "Offline English dictionary (WordNet + CMUdict + simple definitions + pictures index, ~34 MB)",
                                f"{stu}python3 -m khordegir dictionary --install"),
-            "voice": Item("voice", "Offline read-aloud voice (Piper en_US-lessac, 63 MB)",
+            "voice": Item("voice", "Offline read-aloud voices (natural Kokoro reader 120 MB + Piper 63 MB)",
                           f"{stu}python3 -m khordegir voices --install   (Hugging Face blocked: download the 2 files elsewhere,"
                           " then: python3 -m khordegir voices --from <folder>)"),
         }
@@ -292,7 +293,7 @@ class Setup:
 
     def check_packages(self) -> List[str]:
         importlib.invalidate_caches()
-        return [k for k in missing_packages() if self.voice or k != "piper"]
+        return [k for k in missing_packages() if self.voice or k not in ("piper", "kokoro_onnx")]
 
     def check_dictionary(self) -> bool:
         from . import dictionary as dic
@@ -300,7 +301,10 @@ class Setup:
 
     def check_voice(self) -> bool:
         from . import offline_tts as tts
-        return tts.piper_installed() and tts.model_ready()
+        piper_ok = tts.piper_installed() and tts.model_ready()
+        if tts.kokoro_installed():
+            return tts.kokoro_ready() and (piper_ok or not tts.piper_installed())
+        return piper_ok
 
     def check_browser(self) -> bool:
         return _has_module("playwright") and _pw_launch_ok()
@@ -375,18 +379,29 @@ class Setup:
         importlib.invalidate_caches()
         if self.check_voice():
             self._set("voice", ok=True, state="ok", progress=1.0); return
-        if not tts.piper_installed():
-            self._set("voice", ok=False, state="failed", detail="needs the piper-tts package"); return
+        if not tts.piper_installed() and not tts.kokoro_installed():
+            self._set("voice", ok=False, state="failed", detail="needs the kokoro-onnx or piper-tts package"); return
         self._set("voice", state="installing", progress=0.02)
-        try:
-            _retry(lambda: tts.install(log=self.log, progress=lambda f: self._set("voice", progress=max(0.02, min(0.98, f)))),
-                   log=self.log, what="voice download")
-            tts.reset()
-            ok = self.check_voice()
-        except Exception as e:
-            ok = False
-            self._set("voice", detail=str(e))
-            self.log(f"✗ voice: {e}")
+        errs = []
+        # the natural Kokoro reader first (0–70 %), then Piper as the fallback voice (70–100 %)
+        if tts.kokoro_installed() and not tts.kokoro_ready():
+            try:
+                _retry(lambda: tts.install_kokoro(log=self.log, progress=lambda f: self._set("voice", progress=max(0.02, min(0.7, 0.7 * f)))),
+                       log=self.log, what="natural voice download")
+            except Exception as e:
+                errs.append(f"Kokoro: {e}")
+                self.log(f"✗ natural voice: {e}")
+        if tts.piper_installed() and not tts.model_ready():
+            try:
+                _retry(lambda: tts.install(log=self.log, progress=lambda f: self._set("voice", progress=max(0.7, min(0.98, 0.7 + 0.3 * f)))),
+                       log=self.log, what="voice download")
+            except Exception as e:
+                errs.append(f"Piper: {e}")
+                self.log(f"✗ voice: {e}")
+        tts.reset()
+        ok = self.check_voice()
+        if errs:
+            self._set("voice", detail="; ".join(errs))
         self._set("voice", ok=ok, state="ok" if ok else "failed", progress=1.0 if ok else 0.0)
 
     def install_browser(self) -> None:

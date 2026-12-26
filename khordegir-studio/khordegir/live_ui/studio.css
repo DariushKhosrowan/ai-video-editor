@@ -883,3 +883,8 @@ fieldset.sound-out { margin: 8px 0; }
 .vibe-note:empty, .vibe-spk:empty { display: none; }
 .vibe-spk { display: flex; flex-wrap: wrap; gap: 6px; }
 .vibe-panel { max-height: min(80vh, 640px); overflow-y: auto; width: 400px; }
+
+/* reader speed chip beside 🔊 Read: − 0.90× + */
+.read-speed { display: inline-flex; align-items: center; gap: 2px; }
+.read-speed .ctl { min-width: 28px; padding-left: 6px; padding-right: 6px; }
+.read-speed output { min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; cursor: pointer; color: var(--dim); font-size: 13px; }

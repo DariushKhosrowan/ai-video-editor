@@ -203,13 +203,16 @@
   <div id="flagBar" class="flag-bar" data-feature="controls.flags" hidden></div>
   <div id="recRecover" class="rec-recover" data-feature="record.recover" role="alert" hidden></div>
   <button id="bReadAloud" class="ctl read" data-feature="controls.read_aloud" title="Read aloud (S): the computer reads each slide's script while the slides play, like a real presentation — learn the pronunciation, then record. Shift+S repeats this slide.">🔊 Read</button>
+  <span class="read-speed" data-feature="controls.read_speed" title="Reader speed — , slower · . faster · tap the number for 1×">
+    <button type="button" id="bReadSlower" class="ctl" aria-label="Read slower">−</button><output id="readSpeedVal">0.90×</output><button type="button" id="bReadFaster" class="ctl" aria-label="Read faster">+</button>
+  </span>
   <button id="bReadTune" class="ctl read-tune" type="button" title="Reader speed &amp; tone" aria-label="Reader speed and tone" data-feature="controls.read_tune">⚙</button>
   <div id="readTune" class="read-tune-pan" role="dialog" aria-label="Reader speed and tone" hidden data-feature="controls.read_tune_panel">
     <b>Reader</b>
-    <label>Speed <input type="range" id="rtRate" min="0.5" max="1.3" step="0.05"> <output id="rtRateVal"></output></label>
+    <label>Speed <input type="range" id="rtRate" min="0.5" max="2" step="0.05"> <output id="rtRateVal"></output></label>
     <label>Tone <input type="range" id="rtPitch" min="0.7" max="1.4" step="0.05"> <output id="rtPitchVal"></output></label>
     <label>Pause between slides <input type="range" id="rtGap" min="0" max="5" step="0.1"> <output id="rtGapVal"></output></label>
-    <p class="hint">While it reads, tap any word to read again from there.</p>
+    <p class="hint">While it reads, tap any word to read again from there. Speed changes as it reads: , slower · . faster.</p>
     <button type="button" id="rtReset" class="btn">Reset</button>
   </div>
   <button id="bNext" class="ctl next" data-feature="controls.next" title="Next (→ / Space / PageDown)">Next ▶</button>
@@ -269,11 +272,11 @@
     </fieldset>
     <fieldset class="read-aloud" data-feature="prompter.read_aloud"><legend>Read aloud (practice pronunciation)</legend>
     <label>Voice <select id="pReadVoice"></select></label>
-    <label>Speed <span class="range"><input type="range" id="pReadRate" min="0.5" max="1.3" step="0.05"> <output id="pReadRateVal"></output></span></label>
+    <label>Speed <span class="range"><input type="range" id="pReadRate" min="0.5" max="2" step="0.05"> <output id="pReadRateVal"></output></span></label>
     <label>Pause between slides (seconds) <input type="number" id="pReadGap" min="0" max="5" step="0.1"></label>
     <label class="check"><input type="checkbox" id="pReadStop"> Stop after each slide (press S or → to go on)</label>
     <p><button type="button" id="bReadTest">▶ Test voice</button></p>
-    <p class="hint">"Offline — Studio voice (English)" is spoken by Khordegir itself, no internet needed (one-time setup: <code>pip install piper-tts</code> then <code>python3 -m khordegir voices --install</code>). The browser's own voices (Edge's "Natural"/"Online") need their servers; when one fails, reading carries on with the offline voice. The spoken word is highlighted on the prompter; nothing is recorded while it reads.</p>
+    <p class="hint">"Natural Studio reader" voices (Kokoro) sound like a person reading — real pauses at commas and full stops, questions that rise — and are spoken by Khordegir itself, no internet needed (one-time setup, 120 MB: <code>python3 -m khordegir setup</code>, or <code>pip install kokoro-onnx</code> then <code>python3 -m khordegir voices --install</code>). Speed 0.5× to 2×, changeable while it reads. The browser's own voices (Edge's "Natural"/"Online") need their servers; when one fails, reading carries on with the offline voice. The spoken word is highlighted on the prompter; nothing is recorded while it reads.</p>
     </fieldset>
   </section>
   <section data-pane="appearance" hidden data-feature="prefs.theme">

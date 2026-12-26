@@ -31,6 +31,13 @@ def _wav(seconds=0.5, rate=16000):
     return buf.getvalue()
 
 
+@pytest.fixture(autouse=True)
+def _no_natural_reader(monkeypatch, request):
+    """The older tests are about Piper / espeak-ng: keep an installed kokoro-onnx out of them."""
+    if "kokoro" not in request.node.name:
+        monkeypatch.setenv("KHORDEGIR_NO_KOKORO", "1")
+
+
 @pytest.fixture
 def cache(tmp_path, monkeypatch):
     monkeypatch.setenv("KHORDEGIR_CACHE", str(tmp_path / "cache"))
@@ -155,6 +162,9 @@ def _run(mode):
         pytest.skip("node not installed")
     js = (LIVE_UI / "studio.js").read_text(encoding="utf-8")
     engine = js[js.index("  // ---------------------------------------------------------------- Read aloud"):js.index("  function toggleRecord() {")]
+    a = js.index("  const CUE = ")  # the (pause) / [cue] parser the reader uses
+    cues = js[a:js.index("\n", js.index("  const cueHtml", a)) + 1]
+    engine = cues + "function save() {}\n" + engine
     r = subprocess.run(["node", "-e", HARNESS.replace("ENGINE", engine), mode], capture_output=True, text=True, timeout=30)
     assert r.returncode == 0, r.stderr
     return json.loads(r.stdout.strip().splitlines()[-1])
@@ -194,3 +204,41 @@ def test_voices_cli_reports_missing_engine(cache, monkeypatch, capsys):
     monkeypatch.setattr(offline_tts, "espeak_bin", lambda: None)
     assert main(["voices", "--install"]) == 1
     assert "pip install piper-tts" in capsys.readouterr().out
+
+
+def test_kokoro_voice_and_speed_are_part_of_the_cache(cache, monkeypatch):
+    calls = []
+    monkeypatch.setattr(offline_tts, "pick_engine", lambda download=True: "kokoro")
+    monkeypatch.setattr(offline_tts, "_synth_kokoro", lambda text, rate, voice: calls.append((rate, voice)) or _wav())
+    offline_tts.synth("A quiet morning in Rome.", 1.0, voice="bm_george")
+    offline_tts.synth("A quiet morning in Rome.", 1.0, voice="bm_george")    # cached
+    offline_tts.synth("A quiet morning in Rome.", 1.0, voice="af_heart")     # other voice
+    offline_tts.synth("A quiet morning in Rome.", 3.0, voice="nobody")       # clamped to 2×, unknown voice → default
+    assert calls == [(1.0, "bm_george"), (1.0, "af_heart"), (2.0, "af_heart")]
+
+
+def test_status_prefers_the_natural_reader_kokoro(cache, monkeypatch):
+    monkeypatch.setattr(offline_tts, "kokoro_installed", lambda: True)
+    monkeypatch.setattr(offline_tts, "kokoro_ready", lambda: True)
+    st = offline_tts.status()
+    assert st["engine"] == "kokoro" and st["rate_max"] == 2.0 and any(v["id"] == "af_heart" for v in st["voices"])
+    monkeypatch.setattr(offline_tts, "kokoro_ready", lambda: False)
+    monkeypatch.setattr(offline_tts, "piper_installed", lambda: True)
+    monkeypatch.setattr(offline_tts, "model_ready", lambda: True)
+    st = offline_tts.status()
+    assert st["engine"] == "piper" and "natural" in st["hint"]
+
+
+@pytest.mark.skipif(not offline_tts.kokoro_installed(), reason="kokoro-onnx not installed")
+def test_real_kokoro_synth_when_the_model_is_there(tmp_path, monkeypatch):
+    import os
+    src = os.environ.get("KHORDEGIR_KOKORO_TEST_DIR")
+    if not src or not all((Path(src) / f).is_file() for f in offline_tts.KOKORO_FILES):
+        pytest.skip("no Kokoro model (set KHORDEGIR_KOKORO_TEST_DIR)")
+    monkeypatch.setenv("KHORDEGIR_KOKORO_DIR", src)
+    monkeypatch.setenv("KHORDEGIR_CACHE", str(tmp_path))
+    offline_tts.reset()
+    slow, eng = offline_tts.synth("The house was still dark, and outside a cart rolled over the stones.", 0.8, use_cache=False)
+    fast, _ = offline_tts.synth("The house was still dark, and outside a cart rolled over the stones.", 1.6, use_cache=False)
+    dur = lambda b: (lambda w: w.getnframes() / w.getframerate())(wave.open(io.BytesIO(b)))
+    assert eng == "kokoro" and dur(slow) > 1.6 * dur(fast) * 0.9 and dur(fast) > 1.0

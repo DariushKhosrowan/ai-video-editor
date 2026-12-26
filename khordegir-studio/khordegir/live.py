@@ -2890,14 +2890,14 @@ class LiveApp:
                 except (BrokenPipeError, ConnectionResetError):
                     pass
 
-            def _tts(self, text: str, rate: Any):
-                """Offline read-aloud voice (Piper / espeak-ng) as WAV; a JSON error when no engine can speak."""
+            def _tts(self, text: str, rate: Any, voice: str = ""):
+                """Offline read-aloud voice (Kokoro / Piper / espeak-ng) as WAV; a JSON error when no engine can speak."""
                 from . import offline_tts
                 inst = app.setup_busy("voice")
-                if inst and not offline_tts.model_ready():
+                if inst and not offline_tts.model_ready() and not offline_tts.kokoro_ready():
                     return self._json({**offline_tts.status(), "ok": False, "installing": True, "error": "installing", "hint": inst}, 503)
                 try:
-                    wav, engine = offline_tts.synth(text, float(rate or 1.0))
+                    wav, engine = offline_tts.synth(text, float(rate or 1.0), voice=voice or None)
                 except offline_tts.TTSUnavailable as e:
                     return self._json({**offline_tts.status(), "ok": False, "error": "no offline voice installed", "hint": str(e)}, 503)
                 except ValueError as e:
@@ -2965,7 +2965,7 @@ class LiveApp:
                                       {"Content-Disposition": 'attachment; filename="khordegir-studio-settings.json"'})
                 if p in ("/live/tts", "/tts"):
                     q = parse_qs(url.query)
-                    return self._tts((q.get("text") or [""])[0], (q.get("rate") or ["1"])[0])
+                    return self._tts((q.get("text") or [""])[0], (q.get("rate") or ["1"])[0], (q.get("voice") or [""])[0])
                 if p in ("/dict", "/live/dict", "/translate", "/live/translate"):
                     q = {k: v[0] for k, v in parse_qs(url.query).items()}
                     return self._dict("dict" if p.endswith("/dict") else "translate", q)
@@ -3452,7 +3452,7 @@ class LiveApp:
                         body = json.loads(self.rfile.read(n) or b"{}")
                     except ValueError:
                         return self._json({"ok": False, "error": "bad JSON"}, 400)
-                    return self._tts(str(body.get("text") or ""), body.get("rate") or 1)
+                    return self._tts(str(body.get("text") or ""), body.get("rate") or 1, str(body.get("voice") or ""))
                 if url.path in ("/dict", "/live/dict", "/translate", "/live/translate"):
                     try:
                         body = json.loads(self.rfile.read(n) or b"{}")
