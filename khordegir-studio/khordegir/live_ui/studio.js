@@ -53,7 +53,7 @@
     logo: true, logoFile: "", logoOpacity: 0.35, logoSize: 12, logoMargin: 2.5, logoPos: "br",
     voice: false, voicePreset: "podcast", voiceStrength: "auto", voiceLufs: -16,
     voiceTruePeak: -1, voiceDenoise: "auto", voiceAiMix: "auto", voiceDereverb: "auto", voiceHighpass: "auto", voiceWarmth: 0, voicePresence: 0,
-    voiceAir: 0, voiceDeess: "auto", voiceCompress: "auto", voiceBreath: "auto", voicePlosive: "auto", voiceHum: "auto", voiceRepair: "auto", voiceLevel: "auto", voiceTube: "auto",
+    voiceAir: 0, voiceDeess: "auto", voiceCompress: "auto", voiceBreath: "auto", voicePlosive: "auto", voiceHum: "auto", voiceRepair: "auto", voiceLevel: "auto", voiceTube: "auto", voiceDepth: "auto",
     voiceFileLufs: true,
     music: false, musicTracks: "dark-secret", musicLevel: -14, musicDuck: 9, musicFadeIn: 1.5, musicFadeOut: 4,
     musicAuto: true, musicStrength: "balanced", // Smart mix (khordegir/smart_mix.py): Auto level + ducking + carve; Manual = level / duck
@@ -1675,6 +1675,7 @@
     ["repair", "voiceRepair", "amount", "Clicks & crackle repair", 0, 100, 5, "%", "mouth clicks, cable crackle and short impulses"],
     ["level", "voiceLevel", "amount", "Level riding (auto leveller)", 0, 100, 5, "%", "evens out head turns and lav distance before the compressor"],
     ["tube", "voiceTube", "amount", "Tube warmth (saturation)", 0, 100, 5, "%", "gentle 2nd-harmonic warmth; Auto = off on Podcast"],
+    ["depth", "voiceDepth", "amount", "Depth (deep, full voice)", 0, 100, 5, "%", "puts back the chest and low end a lav misses (EQ only: no pitch change, no distortion); Auto = none on a boomy take"],
   ];
   const voiceMid = (c) => (c[2] === "offset" ? 0 : c[2] === "value" ? 80 : 50);
   (function buildVoiceControls() {

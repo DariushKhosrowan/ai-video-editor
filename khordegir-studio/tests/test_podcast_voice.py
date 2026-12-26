@@ -594,3 +594,19 @@ def test_v3_lock_loudness_and_all_v3_stages_keep_sync(tmp_path):
     n = 48000 * 2
     c = np.correlate(b[48000:48000 + n], a[48000 - 3000:48000 + n + 3000], "valid")
     assert abs(3000 - int(np.argmax(c))) <= 2  # 0 ms: no v3 stage moves the audio
+
+
+def test_depth_puts_the_low_end_back_without_boom():
+    """v4 Depth: EQ only (low shelf 120 Hz + bell 200 Hz), Auto by how thin the take is, none on a boomy take."""
+    thin = dict(CLEAN, tone=dict(CLEAN.get("tone") or {}, low=-4.0))
+    boomy = dict(CLEAN, tone=dict(CLEAN.get("tone") or {}, low=5.0))
+    p = ve.plan(thin, "podcast")
+    assert p["depth"] > 0.4 and 2 <= p["depth_shelf"] <= 6 and p["depth_bell"] > 0
+    assert p["low_shelf"] + p["depth_shelf"] <= 7.0 and p["mud_cut"] >= -3
+    f = ve.dsp_filter(p)
+    assert "bass=g=%g:f=120" % p["depth_shelf"] in f and "equalizer=f=200:t=q" in f
+    assert "aeval" not in f and "rubberband" not in f and "asetrate" not in f  # no saturation, no pitch change
+    assert ve.plan(boomy, "podcast")["depth"] == 0 and "f=120:w=0.6" not in ve.dsp_filter(ve.plan(boomy, "podcast"))
+    assert ve.plan(thin, "light")["depth"] < p["depth"] < ve.plan(thin, "max")["depth"]
+    assert ve.plan(thin, "podcast", controls={"depth": 0})["depth_shelf"] == 0
+    assert ve.plan(thin, "podcast", controls={"depth": 100})["depth_shelf"] == 6.0

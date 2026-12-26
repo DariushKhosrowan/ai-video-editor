@@ -81,13 +81,13 @@ FRAME = 960  # 20 ms analysis frames
 PRESETS: Dict[str, Dict[str, Any]] = {
     "podcast": {"label": "Podcast (smart, recommended)", "snr_target": 58, "eq": 1.0, "deess": 1.0, "comp": 1.0, "dereverb": 1.0,
                 "breath": 1.0, "level": True, "expander": True, "restore": False,
-                "plosive": 1.0, "repair": 1.0, "tube": 0.0},
+                "plosive": 1.0, "repair": 1.0, "tube": 0.0, "depth": 1.0},
     "light": {"label": "Light clean (most natural)", "snr_target": 46, "eq": 0.5, "deess": 0.6, "comp": 0.6, "dereverb": 0.6,
               "breath": 0.5, "level": False, "expander": False, "restore": False,
-              "plosive": 0.7, "repair": 0.6, "tube": 0.0},
+              "plosive": 0.7, "repair": 0.6, "tube": 0.0, "depth": 0.5},
     "max": {"label": "Studio max", "snr_target": 66, "eq": 1.25, "deess": 1.2, "comp": 1.2, "dereverb": 1.3,
             "breath": 1.4, "level": True, "expander": True, "restore": True,
-            "plosive": 1.3, "repair": 1.3, "tube": 0.15},
+            "plosive": 1.3, "repair": 1.3, "tube": 0.15, "depth": 1.25},
 }
 DEFAULT_PRESET = "podcast"
 # "Normalize only": not a DSP preset (plan() never sees it) — a separate, gain-only path (normalize_only)
@@ -124,6 +124,8 @@ CONTROLS: Dict[str, Dict[str, Any]] = {
     "repair": {"kind": "amount", "min": 0, "max": 100, "step": 5, "unit": "%", "label": "Clicks & crackle repair", "flag": "repair", "pref": "voiceRepair"},
     "level": {"kind": "amount", "min": 0, "max": 100, "step": 5, "unit": "%", "label": "Level riding (auto leveller)", "flag": "level", "pref": "voiceLevel"},
     "tube": {"kind": "amount", "min": 0, "max": 100, "step": 5, "unit": "%", "label": "Tube warmth (saturation)", "flag": "tube", "pref": "voiceTube"},
+    # v4
+    "depth": {"kind": "amount", "min": 0, "max": 100, "step": 5, "unit": "%", "label": "Depth (deep, full voice)", "flag": "depth", "pref": "voiceDepth"},
 }
 # hum probes: narrow band-passes (Q 20, twice) in the pauses; the mains hum shows as a peak at 50 or 60 Hz over the
 # 40 / 70 Hz references (room noise and rumble are smooth there)
@@ -589,6 +591,34 @@ def plan(a: Dict[str, Any], preset: str = DEFAULT_PRESET, strength: Any = None, 
     # engages only when the s/sh really stick out (sib_peak ramps -3 → 0 dB); otherwise the classic deesser alone (as v2)
     p["deess_dyn"] = round(_clamp(de * 0.5 * _clamp((a.get("sib_peak", -20.0) + 3) / 3, 0, 1), 0, 1), 2)
 
+    # ---- v4: depth — a deep, full voice without boom or mud. A lav sits on the chest, below the mouth, and misses the
+    # proximity bass a studio mic in front of the mouth gets; the voice sounds thin and small. Depth puts that low end
+    # back as EQ only (no pitch change, no saturation — nothing that can corrupt the sound):
+    #   * a broad low shelf at 120 Hz (the fundamental of a male voice sits at 85-180 Hz) — up to +5 dB
+    #   * a gentle bell at 200 Hz (chest resonance, the "full" of a radio voice) — up to +2 dB
+    #   (measured: a dynamic "boom limiter" on 90-220 Hz with ffmpeg's adaptive threshold cut the band ~5 dB on every
+    #   word and took the depth away again; the boom guard is Auto itself — no depth on a take that is already boomy —
+    #   plus the compressor and the de-plosive after it)
+    #   * the low-mid "mud" dip is made narrower and gentler while depth is on, so depth is not cut away again
+    # Auto: by how thin the take is (the 80-250 Hz band vs a well recorded voice) — none on a take that is already
+    # boomy, more on a thin one; Podcast 35 % on a normal take.
+    low = tone.get("low", 0.0) if tone else 0.0
+    auto["depth"] = round(_clamp(0.35 - 0.06 * low, 0, 0.7) * P.get("depth", 1.0) * (0 if low >= 4 or a.get("rumble", -60) >= -3 else 1) * 100)
+    dp = (c["depth"] if c["depth"] is not None else auto["depth"]) / 100
+    p["depth"] = round(_clamp(dp, 0, 1), 2)
+    if p["depth"] > 0:
+        p["depth_shelf"] = round(6.0 * p["depth"], 1)
+        p["depth_bell"] = round(3.0 * p["depth"], 1)
+        # the shelf + the existing body shelf together never above +7 dB
+        p["low_shelf"] = round(min(p["low_shelf"], max(0.0, 7.0 - p["depth_shelf"])), 1)
+        # mud: only what is really there is cut (a gentler, narrower dip), so the depth is not taken away again
+        p["mud_cut"] = round(max(p["mud_cut"], -(1.0 + 0.5 * max(0.0, tone.get("mud", 0) if tone else 0.0))) if c["warmth"] is None or c["warmth"] >= 0 else p["mud_cut"], 1)
+        p["mud_q"] = 1.8
+        if p.get("expander"):  # the lift raises the room's low hum in the pauses a little: the expander takes it back
+            p["expander_db"] = round(min(12.0, p["expander_db"] + 1.5 * p["depth"]), 1)
+    else:
+        p["depth_shelf"] = p["depth_bell"] = 0.0
+
     p["auto"] = auto
     p["controls"] = {key: c[key] for key in CONTROLS}  # None = Auto
     return p
@@ -619,6 +649,8 @@ def describe_plan(p: Dict[str, Any], backend: str = "") -> List[str]:
         eq.append(f"de-harsh {p['harsh_cut']:g} dB @ 7.5 kHz")
     if p["low_shelf"]:
         eq.insert(1, f"body +{p['low_shelf']:g} dB @ 150 Hz{m('warmth')}")
+    if p.get("depth_shelf"):
+        eq.insert(1, f"depth {round(p['depth'] * 100)}%{m('depth')}: +{p['depth_shelf']:g} dB @ 120 Hz, +{p['depth_bell']:g} dB @ 200 Hz")
     out.append("EQ: " + ", ".join(eq))
     out.append(f"de-esser {round(p['deess'] * 100)}%{m('deess')} · " + (f"compressor {p['ratio']:g}:1" if p["ratio"] > 1 else "no compressor") + m("compress")
                + (" · leveller" if p["leveler"] else ""))
@@ -694,7 +726,10 @@ def dsp_filter(p: Dict[str, Any], loudnorm: Optional[Dict[str, Any]] = None) -> 
         f.append(f"adeclick=window=40:overlap=75:arorder=4:threshold={p.get('declick_th', _clamp(9 - 5 * p.get('breath', 0.3), 3, 8)):g}:burst=2")
     if p.get("low_shelf"):
         f.append(f"bass=g={p['low_shelf']:g}:f=150:w=0.7")
-    f.append(f"equalizer=f=300:t=q:w=1.2:g={p['mud_cut']:g}")
+    if p.get("depth_shelf"):  # v4 depth: low shelf at 120 Hz + chest bell at 200 Hz …
+        f.append(f"bass=g={p['depth_shelf']:g}:f=120:w=0.6")
+        f.append(f"equalizer=f=200:t=q:w=1.0:g={p['depth_bell']:g}")
+    f.append(f"equalizer=f=300:t=q:w={p.get('mud_q', 1.2):g}:g={p['mud_cut']:g}")
     if p.get("chest_cut"):
         f.append(f"equalizer=f=800:t=q:w=1.4:g={p['chest_cut']:g}")
     f.append(f"equalizer=f=4000:t=q:w=1.0:g={p['presence']:g}")
