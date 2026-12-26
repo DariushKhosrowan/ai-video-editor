@@ -2351,7 +2351,7 @@ app.post("/api/projects/:name/export-pdf", express.json({ limit: "10mb" }), hand
 app.get("/api/projects/:name/export-pdf", handleProjectPdfExport);
 
 // Logo watermark for exports: the Studio's Preferences → Logo (<project>/studio-prefs.json) are the defaults,
-// the export request may override them. Default logo: the bundled Mazda Media crest (transparent PNG; the channel was English Convey until 2026-12-17).
+// the export request may override them. Default logo: the bundled Mazda Podcast crest (transparent PNG; the channel was English Convey until 2026-12-17).
 const DEFAULT_LOGO_FILE = path.join(PKG_ROOT, "assets", "logos", "mazda-media-512.png");
 
 function resolveLogoWatermark(projDir, overrides = {}) {
@@ -2382,7 +2382,7 @@ app.get("/api/projects/:name/logo-watermark", (req, res) => {
     opacity: wm.opacity,
     sizePct: wm.sizePct,
     marginPct: wm.marginPct,
-    logoName: wm.custom ? path.basename(wm.filePath) : "Mazda Media",
+    logoName: wm.custom ? path.basename(wm.filePath) : "Mazda Podcast",
     imageUrl: `/api/projects/${encodeURIComponent(path.basename(projDir))}/logo-watermark/image`,
   });
 });

@@ -1640,7 +1640,7 @@
     $("pLogoOpacityVal").textContent = Math.round(d.logoOpacity * 100) + "%";
     $("pLogoSizeVal").textContent = d.logoSize + "%";
     $("pLogoMarginVal").textContent = d.logoMargin + "%";
-    $("pLogoName").textContent = d.logoFile ? "Logo: " + d.logoFile + " (in the project folder)" : "Logo: Mazda Media (built in)";
+    $("pLogoName").textContent = d.logoFile ? "Logo: " + d.logoFile + " (in the project folder)" : "Logo: Mazda Podcast (built in)";
     $("pLogoImg").src = logoSrc(d.logoFile, d.logoBust);
     $("pLogoImg").style.opacity = d.logo ? "" : ".35";
     placeLogo();
@@ -4248,7 +4248,7 @@ function _bytesRate(r) {
     p.innerHTML = `<button type="button" class="btn" data-reset="${name}" title="Only this tab goes back to its defaults; the other tabs are not touched">↺ Reset ${name === "profiles" ? "language → profile" : "this section"} to defaults</button>`;
     sec.appendChild(p);
     p.querySelector("button").onclick = async () => {
-      if (name === "profiles") { await profPost({ action: "map_reset" }, true); prefsProfilesFill(); setStatus("Language → profile back to the defaults (Persian, Arabic → Khordegir · English → Mazda Media)"); return; }
+      if (name === "profiles") { await profPost({ action: "map_reset" }, true); prefsProfilesFill(); setStatus("Language → profile back to the defaults (Persian, Arabic → Khordegir · English → Mazda Podcast)"); return; }
       resetKeys(SECTION_KEYS[name]);
       $("dlgPrefs").close(); openPrefs(name);
       setStatus(`${sec.dataset.title || name[0].toUpperCase() + name.slice(1)} settings reset to defaults`);

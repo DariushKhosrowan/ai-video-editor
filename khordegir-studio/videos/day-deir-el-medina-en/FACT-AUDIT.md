@@ -1,4 +1,4 @@
-# Fact audit — What Was Life Like for the Workers Who Built Egypt's Royal Tombs? (Mazda Media · A Day in the Ancient World, Ep 2)
+# Fact audit — What Was Life Like for the Workers Who Built Egypt's Royal Tombs? (Mazda Podcast · A Day in the Ancient World, Ep 2)
 
 Checked 2026-12-24. Anchor sources: **the absence register ostracon, British Museum EA 5634** (year 40 of Ramesses II, c. 1250 BC;
 museum record + Gräßler's CSMC study + Janssen 1980); **the scribe Kenherkhepeshef and his library**, incl. **the dream book,

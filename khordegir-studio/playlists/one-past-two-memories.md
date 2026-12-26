@@ -1,6 +1,6 @@
 # One Past, Two Memories — series bible
 
-> **A Mazda Media history series** · *The past happened once. Its meaning did not.*
+> **A Mazda Podcast history series** · *The past happened once. Its meaning did not.*
 >
 > Playlist file: `playlists/one-past-two-memories.yaml` (the ONE place for the series name, subtitle, tagline and
 > description; every episode generator reads them). Format: `series_type: documentary` (channel.yaml → `series_types`).
@@ -33,7 +33,7 @@ English; sentences mostly under ~25 words; one line of context before any name, 
 5. **Make history human:** ambition, fear, humiliation, survival, pride, faith, loss. Named people with stakes.
 6. **End with understanding, not a verdict.** The viewer leaves knowing *why* the memories differ, not which side "won".
 7. **An authentic host (2026-12-25, PRINCIPLES #26–#30, docs/authenticity.md).** The contradiction is the hook (beat 1, no
-   greeting); "I'm Dariush, and this is Mazda Media." (first name only) opens beat 2. Reasoned judgements on the evidence in
+   greeting); "I'm Dariush, and this is Mazda Podcast." (first name only) opens beat 2. Reasoned judgements on the evidence in
    the host's voice ("If I'm honest, this account convinces me less, because…") are welcome and kept apart from the
    sources; they weigh evidence, they never hand down a verdict on a people, and never touch modern politics.
 
@@ -93,7 +93,7 @@ in `youtube.alternate_titles`. No overclaims.
 
 ## 8. What is different from the calm format (the exception, and why)
 
-The channel's calm bedtime rules (PRINCIPLES.md → "Mazda Media channel theme") were written for night-time stories. This
+The channel's calm bedtime rules (PRINCIPLES.md → "Mazda Podcast channel theme") were written for night-time stories. This
 playlist is a documentary series, so for its episodes only:
 
 | Calm format | This series |
@@ -103,7 +103,7 @@ playlist is a documentary series, so for its episodes only:
 | No hooks, cliffhangers, re-hooks or open loops | Cold open on a contradiction; curiosity loops that are paid off |
 | Gentle welcome first | No greeting before the contradiction |
 | "Sleep Stories" bed at ~-30 LUFS | `documentary` bed (Kevin MacLeod, CC BY 4.0), ducked under the voice |
-| Tags `calm history, history for bedtime…` | `history documentary, history explained, mazda media` |
+| Tags `calm history, history for bedtime…` | `history documentary, history explained, mazda podcast` |
 | "Never mentions sleep" pre-flight fail | Not applied (the red line is a bedtime rule) |
 
 Kept from the channel: accuracy and fact audit, licensing, no gore for its own sake, real pictures first, brand, slots, the

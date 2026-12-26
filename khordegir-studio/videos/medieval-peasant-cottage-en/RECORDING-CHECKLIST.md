@@ -1,4 +1,4 @@
-# Inside a Medieval Peasant Cottage (Mazda Media, calm history): recording checklist
+# Inside a Medieval Peasant Cottage (Mazda Podcast, calm history): recording checklist
 
 Presenter is **hidden** (voice only): you record **narration only**; the deck plays the pictures with slow moves and soft fades.
 Open: `cd khordegir-studio && python3 -m khordegir live videos/medieval-peasant-cottage-en`

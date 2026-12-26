@@ -309,7 +309,7 @@
   {
    "id": "logo",
    "before": "(new)",
-   "after": "Export → Logo watermark on finished videos (toggle) / Logo watermark options…; Preferences → Logo: on/off, opacity, size, margin, choose a logo file (default: Mazda Media) — live preview on the stage, burned in bottom-right by Finish → MP4",
+   "after": "Export → Logo watermark on finished videos (toggle) / Logo watermark options…; Preferences → Logo: on/off, opacity, size, margin, choose a logo file (default: Mazda Podcast) — live preview on the stage, burned in bottom-right by Finish → MP4",
    "selector": "#mLogo,[data-feature='export.logo'],#pLogo,#pLogoOpacity,#pLogoSize,#logoPreview,#pLogoPos"
   },
   {
@@ -424,7 +424,7 @@
   {
    "id": "export_profiles",
    "before": "one set of export settings for every channel",
-   "after": "Export → Profile: brand presets (Mazda Media, Khordegir, your own), auto from the video's language with a badge, remembered per project; duplicate / rename / delete / import / export JSON; language → profile map",
+   "after": "Export → Profile: brand presets (Mazda Podcast, Khordegir, your own), auto from the video's language with a badge, remembered per project; duplicate / rename / delete / import / export JSON; language → profile map",
    "selector": "#exProfile"
   },
   {

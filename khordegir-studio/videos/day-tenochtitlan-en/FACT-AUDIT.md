@@ -1,4 +1,4 @@
-# Fact audit — What Was a Day Like in Tenochtitlan, the City on a Lake? (Mazda Media · A Day in the Ancient World, Ep 6)
+# Fact audit — What Was a Day Like in Tenochtitlan, the City on a Lake? (Mazda Podcast · A Day in the Ancient World, Ep 6)
 
 Checked 2026-12-24. Anchor sources: **Bernal Díaz del Castillo, *True History of the Conquest of New Spain*, ch. 92** (the
 market of Tlatelolco), read in full in A. P. Maudslay's translation (vol. 2, pp. 69–83,

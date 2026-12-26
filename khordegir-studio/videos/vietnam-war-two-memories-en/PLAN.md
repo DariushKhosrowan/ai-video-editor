@@ -1,6 +1,6 @@
-# Victory, Defeat, Exile: Why the Vietnam War Has So Many Memories — Mazda Media publish plan
+# Victory, Defeat, Exile: Why the Vietnam War Has So Many Memories — Mazda Podcast publish plan
 
-**One Past, Two Memories · Episode 5** — A Mazda Media history series. *The past happened once. Its meaning did not.*
+**One Past, Two Memories · Episode 5** — A Mazda Podcast history series. *The past happened once. Its meaning did not.*
 Series bible: `playlists/one-past-two-memories.md` · format: documentary series type (PRINCIPLES.md → "Series: One Past, Two Memories").
 
 One war, many memories: American veterans and the Wall, the antiwar movement and My Lai, presidents arguing over a 'noble cause' and a 'syndrome'; the Vietnamese state's Resistance War against America, its martyrs, missing and museum; Bảo Ninh's restricted novel; reconciliation between the governments; and what fits neither: South Vietnamese soldiers and graves, re-education camps, the boat people and Black April, the Hmong and the secret war in Laos, and the massacres each memory names or leaves aside.
@@ -89,24 +89,24 @@ Music: "Echoes of Time v2" by Kevin MacLeod (incompetech.com); "Desert City" by 
 
 Images via Wikimedia Commons: 17 public-domain / CC0 pictures; photos and scans by Gonzo Gooner, trungydang (CC BY 3.0); François Bianco (CC BY-SA 2.0); Kontrollstellekundl (CC BY-SA 3.0). Full list: img/LICENSES.md in the project.
 
-One Past, Two Memories — A Mazda Media history series. The past happened once. Its meaning did not. Every episode compares how different societies remember the same past.
+One Past, Two Memories — A Mazda Podcast history series. The past happened once. Its meaning did not. Every episode compares how different societies remember the same past.
 Next in One Past, Two Memories: Why Do Ethiopia and Italy Remember the Battle of Adwa So Differently?
 
-Subscribe to Mazda Media for the next episode of the series.
+Subscribe to Mazda Podcast for the next episode of the series.
 
-#history #historydocumentary #vietnamwar #blackapril #mazdamedia
+#history #historydocumentary #vietnamwar #blackapril #mazdapodcast
 ```
 Chapters are estimates at 145 wpm: **re-time them from the real take** (0:00 first, ≥ 10 s each).
 
 ## 5. Tags
 
-vietnam war, american war, fall of saigon, 30 april 1975, black april, reunification day, vietnam veterans memorial, boat people, hmong, secret war laos, how history is remembered, historical memory, one past two memories, history documentary, history explained, mazda media
+vietnam war, american war, fall of saigon, 30 april 1975, black april, reunification day, vietnam veterans memorial, boat people, hmong, secret war laos, how history is remembered, historical memory, one past two memories, history documentary, history explained, mazda podcast
 
 ## 6. Pinned comment
 
 Where you grew up, was it called the Vietnam War, the American War, or something else, and what did your family or your school tell you about it? 📜
 
-This is episode 5 of One Past, Two Memories, a mazda media history series: how different societies remember the same past. Next: Why Do Ethiopia and Italy Remember the Battle of Adwa So Differently?
+This is episode 5 of One Past, Two Memories, a mazda podcast history series: how different societies remember the same past. Next: Why Do Ethiopia and Italy Remember the Battle of Adwa So Differently?
 
 ## 7. End screen (last 20 s)
 

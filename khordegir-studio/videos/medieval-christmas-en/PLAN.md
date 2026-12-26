@@ -1,6 +1,6 @@
-# What Christmas Was Really Like for Medieval Peasants — Mazda Media publish plan
+# What Christmas Was Really Like for Medieval Peasants — Mazda Podcast publish plan
 
-**Mazda Media · calm night-time history** (format: PRINCIPLES.md, "Mazda Media channel theme: calm night-time history", 2026-12-21).
+**Mazda Podcast · calm night-time history** (format: PRINCIPLES.md, "Mazda Podcast channel theme: calm night-time history", 2026-12-21).
 One English village through its Christmas, c. 1300–1450: Advent, greenery, Christmas Day and the manor dinner, the twelve
 days, Plough Monday and Candlemas. Searched topic in the week of Christmas ("medieval christmas", "what did peasants do at
 christmas", "twelve days of christmas history").
@@ -41,7 +41,7 @@ belonged to great households and the court), and anything implying the pictures 
 
 ## 2. Thumbnails (1280×720; checked at 320×180 in `thumbnails/preview-320.png`)
 Calm rules applied: warm, dim grade; brand gold #D4A52A and cream on charcoal #0A0E15; ≤ 4 words; no red pills, outlines,
-arrows or shock faces; small Mazda Media flame mark; no overclaim.
+arrows or shock faces; small Mazda Podcast flame mark; no overclaim.
 - **A: "Medieval · A Peasant's Christmas"** (`thumbnails/thumb-A-peasants-christmas.png`) ← **RECOMMENDED**. The Limbourg
   brothers' February (Très Riches Heures, c. 1412–16): a snowy farmyard, sheep in the fold, a family warming themselves
   at the fire. A real medieval picture of peasants in winter, so the image matches the words; reads clearly at phone size;
@@ -91,7 +91,7 @@ Images: Pieter Bruegel the Elder, The Hunters in the Snow (1565, Kunsthistorisch
 
 Music: "Too Brief A Time To Be Anything" by HoliznaCC0 (Free Music Archive), CC0 1.0 public domain.
 
-Mazda Media: calm stories from history, told slowly.
+Mazda Podcast: calm stories from history, told slowly.
 
 #history #medieval #christmas
 ```
@@ -99,7 +99,7 @@ Chapters follow `script.md` (110 wpm estimate incl. pauses; total 14:09). **Re-t
 publishing (00:00 first, ≥ 3 chapters, each ≥ 10 s), and keep the total ≤ 15:00.
 
 ## 4. Tags
-calm history, history for bedtime, history stories, relaxing history, medieval christmas, christmas history, medieval peasants, medieval england, middle ages, twelve days of christmas, history of christmas, plough monday, wassail, holly and the ivy, medieval village life, yule log history, lord of misrule, mummers, candlemas, calm stories, mazda media
+calm history, history for bedtime, history stories, relaxing history, medieval christmas, christmas history, medieval peasants, medieval england, middle ages, twelve days of christmas, history of christmas, plough monday, wassail, holly and the ivy, medieval village life, yule log history, lord of misrule, mummers, candlemas, calm stories, mazda podcast
 
 ## 5. Pinned comment
 > Thank you for spending a winter evening in the village with us. 🕯️ One record from the 1200s says that if a tenant forgot to bring his bundle of firewood to the lord's Christmas dinner, his greens would be served raw. Which old custom would you keep: twelve quiet days off, holly and ivy carols, or the plough going door to door in January?

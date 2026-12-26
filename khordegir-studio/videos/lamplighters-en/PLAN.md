@@ -1,4 +1,4 @@
-# PLAN: The Lamplighters (Mazda Media, calm history)
+# PLAN: The Lamplighters (Mazda Podcast, calm history)
 
 Status 2026-12-22: package complete except the recording. 35 beats, **1,476 words, est. 14:28** at 110 wpm incl. pauses (limit 15:00).
 Lint: **0 errors**; 3 WARNs intended by the calm style (opening shots of ~19-22 s instead of <= 5 s; some pictures reused twice). Never mentions sleep. Legends and stories labelled; see FACT-AUDIT.md.

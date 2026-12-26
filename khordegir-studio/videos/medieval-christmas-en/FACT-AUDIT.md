@@ -1,4 +1,4 @@
-# Fact audit — What Christmas Was Really Like for Medieval Peasants (Mazda Media, calm history), 2026-12-21
+# Fact audit — What Christmas Was Really Like for Medieval Peasants (Mazda Podcast, calm history), 2026-12-21
 
 Every narration beat (33, see `script.md` / `process/beats.py`) is mapped to the fact(s) it states. Each fact was checked on
 2026-12-21 against a source that was **opened** (URLs below; the archive.org editions were read in their full-text OCR,

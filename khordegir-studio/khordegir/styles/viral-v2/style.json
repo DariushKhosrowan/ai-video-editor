@@ -885,8 +885,8 @@
  },
  "lock": {
   "stage/cine.js": "fcf36a143665485c",
-  "stage/calm.js": "c4df9ae2a0b4c266",
-  "stage/core.js": "a8d103eba3d57483",
+  "stage/calm.js": "c40a71cad569d6bc",
+  "stage/core.js": "3c3d224d0159ec80",
   "stage/template-lib.js": "be2303a1c7914166",
   "stage/fx.js": "e7f1535822ac38c7",
   "stage/sfx.js": "61a782405fd81c3b",
@@ -894,11 +894,11 @@
   "stage/charts.js": "d54a494f99d51d5f",
   "stage/stage.css": "fe5fdd90c640251b",
   "stage/stage.html": "423ae81714a02f41",
-  "themes/english-convey.js": "053ca8ff12ee24a4",
+  "themes/english-convey.js": "e592a7019b549e07",
   "stage/viral-kit.js": "278fd902a8764755",
   "themes/khordegir-dark.js": "601cb5901dd69be3",
-  "themes/mazda-media.js": "d1b13b50656744c2",
-  "themes/mazda-media-fa.js": "634d81131e0b8234",
+  "themes/mazda-media.js": "3b0afd00a77ef3a6",
+  "themes/mazda-media-fa.js": "ed5f231c4e920856",
   "templates/annotate_text/template.js": "f3558f0d94784cf1",
   "templates/asch_lines/template.js": "5a76bec26656a933",
   "templates/bad_vs_good/template.js": "071797fb89595c4f",
@@ -913,7 +913,7 @@
   "templates/checklist_reveal/template.js": "722144f9cbb4eba1",
   "templates/data_reveal/template.js": "5e971967b21c02a4",
   "templates/define_term/template.js": "0ce5857b6933908c",
-  "templates/end_screen/template.js": "285be482f34d6cc6",
+  "templates/end_screen/template.js": "3c5af412f8c88046",
   "templates/evidence_doc/template.js": "6b10567899077821",
   "templates/evidence_split/template.js": "53171dbcf775bb47",
   "templates/fact_check/template.js": "0e6067e9d8df4392",
@@ -948,7 +948,7 @@
   "templates/stat_bars/template.js": "f27c39f02e637fc4",
   "templates/stat_counter/template.js": "430d676f99519240",
   "templates/study_card/template.js": "1a6533b58695a310",
-  "templates/subscribe_nudge/template.js": "29f580754cc95159",
+  "templates/subscribe_nudge/template.js": "220b2f9830a7bd0f",
   "templates/three_cards/template.js": "7fcfdcdbf15885c0",
   "templates/timeline_track/template.js": "67c7972eafe6f4da",
   "templates/title_card/template.js": "20bc77e1843577df",
@@ -962,7 +962,7 @@
   "templates/zoom_to_detail/template.js": "24b3d70bd80875ff"
  },
  "publish": {
-  "title": "Publish-ready rules (learned building Mazda Media videos, formerly English Convey; the lint checks the measurable parts)",
+  "title": "Publish-ready rules (learned building Mazda Podcast videos, formerly English Convey; the lint checks the measurable parts)",
   "rules": [
    "Pictures: real public-domain / Creative Commons photos FIRST (Wikimedia Commons, Library of Congress, National Archives, DVIDS, official government portraits, museum open-access). Log every file in img/LICENSES.md (file · subject · author · licence · source URL). AI illustrations only for symbolic beats (a vote board, a clock, a vault, a scale), never a real person's likeness, never a logo; their prompts go in image-prompts.txt. Reject blurry, watermarked or low-resolution files (crop width under ~1100 px); crop to 16:9 at 1600×900, portraits for split panels at 3:4.",
    "Hook formula (first ~40 s): a NUMBER or a shock in the first 3 s (beat 1 says it or shows it: vote_tally, big_number, stat_counter or a cine_slam) → the open question (a `?`) → the stakes → a truthful promise of the best later moment (tag it `retention: payoff-promise`).",
@@ -976,7 +976,7 @@
    "Every slide shows a visible image: no empty text cards — every beat has a real or AI picture (its photo field, or `image:` as a backdrop); a backdrop behind text is dimmed at most 0.55 (`dim` ≤ 0.55); chapter_map tiles always have photos (each chapter's first picture).",
    "Circles only on real evidence: a circle / spotlight / zoom callout (zoom_to_detail with a ring) only on a REAL, sourced document or photo of the thing discussed (the actual law, the actual scan, the actual official portrait), logged in img/LICENSES.md as real with a `source:` URL. Never on AI, fake, symbolic or unrelated imagery — on those use `ring: false` (a plain push-in).",
    "Counters and animations never wait on the timeline: counts start at once and the final number is visible within ~0.6 s; never put a bare large number in an `*_at` field (e.g. `count_at: \"213\"`) — use a word from `say` or leave it out.",
-   "Brand: channel Mazda Media — `theme: mazda-media` (or `mazda-media-fa`), subscribe_nudge `channel: Mazda Media`, leave `handle` empty until the channel handle is chosen; the gold crest logo is added automatically."
+   "Brand: channel Mazda Podcast — `theme: mazda-media` (or `mazda-media-fa`), subscribe_nudge `channel: Mazda Podcast`, leave `handle` empty until the channel handle is chosen; the gold crest logo is added automatically."
   ],
   "lint": {
    "min_runtime_s": 180,

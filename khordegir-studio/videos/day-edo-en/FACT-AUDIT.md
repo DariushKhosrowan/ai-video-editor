@@ -1,4 +1,4 @@
-# Fact audit — What Was a Normal Day Like in Edo, the City That Became Tokyo? (Mazda Media · A Day in the Ancient World, Ep 5)
+# Fact audit — What Was a Normal Day Like in Edo, the City That Became Tokyo? (Mazda Podcast · A Day in the Ancient World, Ep 5)
 
 Checked 2026-12-24. Anchor source: **Engelbert Kaempfer, *The History of Japan*** (English 1727; Glasgow 1906 edition, vol. 3, full text
 opened on archive.org, `historyofjapanto03kaem`): the entry into Edo (pp. 71–74), the night watch at Osaka, and the 1691 audience (pp. 92–93).

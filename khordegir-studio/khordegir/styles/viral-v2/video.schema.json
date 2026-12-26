@@ -1151,7 +1151,7 @@
         },
         "subscribe": {},
         "channel": {
-         "description": "channel name under the subscribe slot (default: the brand — Mazda Media)"
+         "description": "channel name under the subscribe slot (default: the brand — Mazda Podcast)"
         },
         "avatar": {
          "description": "subscribe-slot avatar (default: the brand logo)"
@@ -2753,10 +2753,10 @@
          "description": "the line on the card"
         },
         "channel": {
-         "description": "channel name (default: the brand — Mazda Media)"
+         "description": "channel name (default: the brand — Mazda Podcast)"
         },
         "handle": {
-         "description": "@handle (optional; default: the brand's, none confirmed yet for Mazda Media)"
+         "description": "@handle (optional; default: the brand's, none confirmed yet for Mazda Podcast)"
         },
         "button": {
          "description": "button text (default SUBSCRIBE)"

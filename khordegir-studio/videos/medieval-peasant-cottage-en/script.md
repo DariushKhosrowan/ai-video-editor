@@ -1,6 +1,6 @@
 # Inside a Medieval Peasant Cottage: Hearth, Home and Animals | Calm History for Bedtime
 
-**Mazda Media · calm history · full narration script (native English, ~110 wpm, soft and low)**
+**Mazda Podcast · calm history · full narration script (native English, ~110 wpm, soft and low)**
 
 > Generated from `process/beats.py`: the same text the teleprompter shows (one paragraph = one picture / beat).
 > `[pause 2s]` = a deliberate silence of that length. Times are estimates at 110 wpm incl. pauses and a 0.4 s fade per beat.

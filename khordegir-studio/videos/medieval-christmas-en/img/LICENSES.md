@@ -1,6 +1,6 @@
 # Image licences
 
-All files graded by Mazda Media (warm dim grade, 16:9 crop or blurred-backdrop pillarbox). CC BY-SA derivatives stay CC BY-SA.
+All files graded by Mazda Podcast (warm dim grade, 16:9 crop or blurred-backdrop pillarbox). CC BY-SA derivatives stay CC BY-SA.
 Each entry: file — Commons title · author · licence · source URL, then **Date** and **Origin** (manuscript / collection / place).
 Dates for artworks are when the artwork was made (from the Commons record, checked 2026-12-21); for photos, when the photo was taken.
 Most artworks are Flemish or French (the best-preserved calendar pictures of the period); they are used as mood pictures for an English village and no beat claims they show England. English artworks: Luttrell Psalter; English places: Bayleaf, Penshurst, Wharram Percy, Bolton.

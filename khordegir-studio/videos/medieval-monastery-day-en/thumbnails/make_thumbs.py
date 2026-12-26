@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Calm thumbnails for A Quiet Day Inside a Medieval Monastery (Mazda Media, calm history).
+"""Calm thumbnails for A Quiet Day Inside a Medieval Monastery (Mazda Podcast, calm history).
 1280x720 PNG (+ a JPG copy that git keeps), HTML + headless Chromium (same tool as the other video/* packages).
 Run from the video folder:  python3 thumbnails/make_thumbs.py
 Also writes thumbnails/preview-320.png (all three at 320x180, the size YouTube shows on phones) to check readability.
 
-Calm rules (PRINCIPLES.md, Mazda Media 2026-12-21): warm, dim pictures; brand gold #D4A52A on charcoal #0A0E15;
+Calm rules (PRINCIPLES.md, Mazda Podcast 2026-12-21): warm, dim pictures; brand gold #D4A52A on charcoal #0A0E15;
 few words (<= 4); no red pills, no arrows, no shock faces, no outlines; no overclaim (the words match the video).
 """
 from pathlib import Path

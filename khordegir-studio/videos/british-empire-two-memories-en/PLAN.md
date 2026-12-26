@@ -1,6 +1,6 @@
-# Mutiny or War of Independence? Why Britain and India Remember the Empire So Differently — Mazda Media publish plan
+# Mutiny or War of Independence? Why Britain and India Remember the Empire So Differently — Mazda Podcast publish plan
 
-**One Past, Two Memories · Episode 2** — A Mazda Media history series. *The past happened once. Its meaning did not.*
+**One Past, Two Memories · Episode 2** — A Mazda Podcast history series. *The past happened once. Its meaning did not.*
 Series bible: `playlists/one-past-two-memories.md` · format: documentary series type (PRINCIPLES.md → "Series: One Past, Two Memories").
 
 Two memories of two hundred years: the imperial story of improvement (Macaulay, the Crown's proclamation, Ferguson) and its British critics (Burke, Porter); the nationalist story of drain, massacre and famine (Naoroji, Jallianwala Bagh, Bengal 1943, Savarkar, Tharoor); how words, polls, statues and street names shape both; and the soldiers and partners who fit neither. Partition is left for its own episode (Season 1, #9).
@@ -85,24 +85,24 @@ Music: "Echoes of Time v2" by Kevin MacLeod (incompetech.com); "Desert City" by 
 
 Images via Wikimedia Commons: 14 public-domain / CC0 pictures; photos and scans by Municipal Archives of Trondheim from Trondheim, Norway (CC BY 2.0); Pinakpani (CC BY 4.0); Bernard Gagnon, Joe Ravi, Nvvchar, Yann (CC BY-SA 3.0); Bernard Gagnon, DeepanjanGhosh, Habbakadal, Rickard Törnblad, Yann (CC BY-SA 4.0). Full list: img/LICENSES.md in the project.
 
-One Past, Two Memories — A Mazda Media history series. The past happened once. Its meaning did not. Every episode compares how different societies remember the same past.
+One Past, Two Memories — A Mazda Podcast history series. The past happened once. Its meaning did not. Every episode compares how different societies remember the same past.
 Next in One Past, Two Memories: Why Does Every Country Tell a Different Story About World War II?
 
-Subscribe to Mazda Media for the next episode of the series.
+Subscribe to Mazda Podcast for the next episode of the series.
 
-#history #historydocumentary #britishempire #india #mazdamedia
+#history #historydocumentary #britishempire #india #mazdapodcast
 ```
 Chapters are estimates at 145 wpm: **re-time them from the real take** (0:00 first, ≥ 10 s each).
 
 ## 5. Tags
 
-british empire, british raj, india history, 1857, indian rebellion of 1857, jallianwala bagh, bengal famine 1943, east india company, colonialism, british india, how history is remembered, historical memory, one past two memories, history documentary, history explained, mazda media
+british empire, british raj, india history, 1857, indian rebellion of 1857, jallianwala bagh, bengal famine 1943, east india company, colonialism, british india, how history is remembered, historical memory, one past two memories, history documentary, history explained, mazda podcast
 
 ## 6. Pinned comment
 
 Was 1857 called a mutiny or a war of independence in your school books? Tell us where you studied, and what you were taught about the British Empire. 📜
 
-This is episode 2 of One Past, Two Memories, a mazda media history series: how different societies remember the same past. Next: Why Does Every Country Tell a Different Story About World War II?
+This is episode 2 of One Past, Two Memories, a mazda podcast history series: how different societies remember the same past. Next: Why Does Every Country Tell a Different Story About World War II?
 
 ## 7. End screen (last 20 s)
 

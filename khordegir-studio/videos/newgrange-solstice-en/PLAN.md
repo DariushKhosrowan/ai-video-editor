@@ -1,4 +1,4 @@
-# PLAN: Newgrange and the Winter Sun (Mazda Media, calm history)
+# PLAN: Newgrange and the Winter Sun (Mazda Podcast, calm history)
 
 Status 2026-12-21: package complete except the recording. 35 beats, **1,450 words, est. 14:20** at 110 wpm incl. pauses (limit 15:00).
 Lint: **0 errors**; WARNs intended by the calm style (opening shots of 17-22 s; some pictures reused 3-4 times because the

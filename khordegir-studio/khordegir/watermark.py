@@ -5,7 +5,7 @@ so a take can be finished again with another logo or none. Settings live with th
 (``<project>/studio-prefs.json``, Preferences → Logo):
 
     logo         on/off                                    (default on)
-    logoFile     custom logo, relative to the project      (default: the bundled Mazda Media logo)
+    logoFile     custom logo, relative to the project      (default: the bundled Mazda Podcast logo)
     logoOpacity  0 … 1                                     (default 0.35)
     logoSize     logo width, % of the video width          (default 12)
     logoMargin   gap to the edges, % of width               (default 2.5)
@@ -24,7 +24,7 @@ from typing import Any, Dict, List, Optional
 from .project import PKG_DIR
 
 LOGO_DIR = PKG_DIR / "assets" / "logos"
-DEFAULT_LOGO = LOGO_DIR / "mazda-media-512.png"  # the Mazda Media crest (English Convey logo kept for old videos)
+DEFAULT_LOGO = LOGO_DIR / "mazda-media-512.png"  # the Mazda Podcast crest (English Convey logo kept for old videos)
 LOGO_EXTS = (".png", ".webp", ".jpg", ".jpeg")
 DEFAULTS: Dict[str, Any] = {"logo": True, "logoFile": "", "logoOpacity": 0.35, "logoSize": 12.0, "logoMargin": 2.5, "logoPos": "br"}
 POSITIONS = {"br": "bottom-right", "bl": "bottom-left", "tr": "top-right", "tl": "top-left"}

@@ -1,6 +1,6 @@
 # FACT-AUDIT — Why Do Persian and Greek Histories Tell Different Stories About Alexander the Great?
 
-Mazda Media · One Past, Two Memories, Ep 1 · checked 2026-12-25. Every claim in `process/beats.py` carries an F-number
+Mazda Podcast · One Past, Two Memories, Ep 1 · checked 2026-12-25. Every claim in `process/beats.py` carries an F-number
 (its `source:` field). Status: ✅ verified on the opened source · ⚠️ verified but worded carefully / disputed · 🔎 rests on a
 search snippet only (not opened) — **flagged for the owner**.
 

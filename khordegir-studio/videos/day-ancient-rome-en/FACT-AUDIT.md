@@ -1,4 +1,4 @@
-# Fact audit — What Was a Normal Day Like in Ancient Rome? (Mazda Media · A Day in the Ancient World, Ep 1)
+# Fact audit — What Was a Normal Day Like in Ancient Rome? (Mazda Podcast · A Day in the Ancient World, Ep 1)
 
 Checked 2026-12-24. Anchor source: Pliny the Younger, Letter 9.36 (to Fuscus), read in full (J. B. Firth translation,
 1900, https://www.attalus.org/pliny/ep9.html). Every narration claim below is tied to a source that was opened.

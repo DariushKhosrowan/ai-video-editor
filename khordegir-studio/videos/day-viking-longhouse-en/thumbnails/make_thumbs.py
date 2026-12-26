@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Calm thumbnails for What Was Winter Like in a Viking Longhouse? (Mazda Media · A Day in the Ancient World, Ep 4).
+"""Calm thumbnails for What Was Winter Like in a Viking Longhouse? (Mazda Podcast · A Day in the Ancient World, Ep 4).
 1280x720 PNG, HTML + headless Chromium (same tool as videos/day-deir-el-medina-en/thumbnails/make_thumbs.py), Pillow fallback.
 Run from the video folder:  python3 thumbnails/make_thumbs.py   (also writes thumbnails/preview-320.png and ../thumbnail.jpg = A)
 Calm rules: warm dim real artwork, gold #D4A52A + cream on charcoal #0A0E15, <= 4 words, no arrows / shock faces / overclaim.

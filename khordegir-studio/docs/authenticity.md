@@ -1,7 +1,7 @@
 # Authentic host & variety (PRINCIPLES.md #26–#30)
 
 YouTube demonetizes "reused" / "inauthentic" content: AI-recited encyclopedia scripts in a passive voice, the same
-template every episode, the stock voice and pictures everyone else uses. Faceless is fine; generic is not. Mazda Media
+template every episode, the stock voice and pictures everyone else uses. Faceless is fine; generic is not. Mazda Podcast
 answers with a real host (Dariush, the owner's own recorded voice), original angles, and variety in **form** — never in
 the calm delivery and never in the strength of the hook.
 
@@ -9,7 +9,7 @@ Where the rules live (keep them in sync; tests check it):
 
 | What | Where |
 |---|---|
-| Principles with good / bad examples | `PRINCIPLES.md` #26–#30 (+ the hook line in "Mazda Media channel theme") |
+| Principles with good / bad examples | `PRINCIPLES.md` #26–#30 (+ the hook line in "Mazda Podcast channel theme") |
 | Machine-readable rules, host, hook types, thresholds, checklist, About-text draft | `channel.yaml` → `authenticity:` (+ the hook rule in `rules:`) |
 | What the script-writing AI reads | `MASTER-PROMPT.md` → "AUTHENTIC HOST" (generated from `khordegir/catalog.py` `AUTHENTIC_HOST_PROMPT`) and the channel context (`khordegir prompt --context`, `khordegir new`, Studio → Create → Copy master prompt): host, rules, checklist, PREVIOUS EPISODE |
 | Lint | `khordegir/authenticity.py` (`authenticity_issues`), called by `khordegir lint` for calm-engine episodes (`edit_style: calm`, incl. One Past, Two Memories) |
@@ -20,7 +20,7 @@ Where the rules live (keep them in sync; tests check it):
 1. **Hook first, and strong.** The first sentence (first 3 s) is a startling true fact, a primary-source quote, a mystery
    question or a vivid high-stakes moment — powerful content, calm delivery. Never a greeting, a reflection or a bland
    setup. Hook types rotate; strength never does.
-2. **Sign-on right after the hook, within ~30 s**, first name only: "I'm Dariush, and this is Mazda Media." (variations
+2. **Sign-on right after the hook, within ~30 s**, first name only: "I'm Dariush, and this is Mazda Podcast." (variations
    allowed). Never a surname, city or other personal detail; never before the hook.
 3. **Active host.** About one gentle reflection or reasoned judgement every ~5 minutes (never more than ~one a minute),
    clearly apart from sourced fact. No modern-politics opinions, no invented personal experiences.
@@ -34,9 +34,9 @@ Where the rules live (keep them in sync; tests check it):
 
 Good hook + sign-on (calm voice):
 
-> In 1691, the ruler of Japan asked a German doctor to dance for him. [pause] So he did. [pause] I'm Dariush, and this is Mazda Media.
+> In 1691, the ruler of Japan asked a German doctor to dance for him. [pause] So he did. [pause] I'm Dariush, and this is Mazda Podcast.
 
-Bad: "Welcome back to Mazda Media. Tonight, settle in for a calm story about Edo." (greeting first) · "Long ago, Japan
+Bad: "Welcome back to Mazda Podcast. Tonight, settle in for a calm story about Edo." (greeting first) · "Long ago, Japan
 was a very different place." (bland) · "I've always found Japanese history fascinating." (reflection instead of the hook)
 · "You WON'T BELIEVE what this shogun did!" (hype).
 

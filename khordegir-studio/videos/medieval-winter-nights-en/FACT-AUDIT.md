@@ -1,4 +1,4 @@
-# Fact audit — How Medieval Peasants Got Through the Long Winter Nights (Mazda Media, calm history), 2026-12-22
+# Fact audit — How Medieval Peasants Got Through the Long Winter Nights (Mazda Podcast, calm history), 2026-12-22
 
 Every narration beat (32, see `script.md` / `process/beats.py`) is mapped to the fact(s) it states. Each fact was checked on
 2026-12-22 against a source that was **opened** (URLs below; the *Agricultural History Review* articles as PDFs). Sources:

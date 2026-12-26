@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""What Was Winter Like in a Viking Longhouse? (Mazda Media · A Day in the Ancient World, Ep 4) — SOURCE OF THE NARRATION.
+"""What Was Winter Like in a Viking Longhouse? (Mazda Podcast · A Day in the Ancient World, Ep 4) — SOURCE OF THE NARRATION.
 
-Calm format (PRINCIPLES.md → "Mazda Media channel theme" + "Series: A Day in the Ancient World", hook rules §4b of the
+Calm format (PRINCIPLES.md → "Mazda Podcast channel theme" + "Series: A Day in the Ancient World", hook rules §4b of the
 series plan): ~110 wpm, short even sentences, marked pauses, no gore, never mentions sleep.
 Owner direction (2026-12-24): story craft of the history videos that broke out (Johnny Harris, Fall of Civilizations,
 Kurzgesagt, OverSimplified, top "a day in the life" videos): a vivid true human moment first, a burning question inside 15 s,
@@ -52,7 +52,7 @@ beat(1, "We know his words because the king's scholars wrote them down, in Old E
         "what they owed a stranger at the door, and what Ohthere carried all that way to show the king. "
         "And why six of those reindeer were special.",
      "img/vk-orosius.jpg", writer_note="The payoff promise. Even, unhurried.", source="F1")
-beat(1, "Welcome to Mazda Media. Pour yourself something warm, and settle in. [pause 1s] "
+beat(1, "Welcome to Mazda Podcast. Pour yourself something warm, and settle in. [pause 1s] "
         "Tonight we spend a winter day in the Viking north, in a longhouse, around the year 900. "
         "And this day begins in the dark.",
      "img/vk-tromso-dark.jpg", source="F3")

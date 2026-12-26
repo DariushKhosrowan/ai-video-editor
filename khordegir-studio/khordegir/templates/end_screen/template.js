@@ -2,7 +2,7 @@
    the right (the next episode + one more, where YouTube's end-screen elements go) and a round subscribe slot.
    The slots are real thumbnails with titles so the frame works even before YouTube overlays its elements.
    Fields: question*, eyebrow (default COMMENT BELOW), videos [{title, image, label}] (max 2), subscribe
-   (label, default SUBSCRIBE), channel (default: the theme brand, Mazda Media), avatar (default: the brand logo), image (bg). Pure function of t. */
+   (label, default SUBSCRIBE), channel (default: the theme brand, Mazda Podcast), avatar (default: the brand logo), image (bg). Pure function of t. */
 Stage.template({
   name: "end_screen",
   build(s, A) {
@@ -32,7 +32,7 @@ Stage.template({
       const tt = A.el("div", "", c, { position: "absolute", left: "18px", right: "18px", bottom: "16px", font: "800 32px/1.15 Inter,sans-serif", color: "#F8FAFC" }); tt.innerHTML = S.rich(v.title || "");
       return c;
     });
-    // the round subscribe slot is where YouTube puts the channel avatar: the brand logo (Mazda Media by default),
+    // the round subscribe slot is where YouTube puts the channel avatar: the brand logo (Mazda Podcast by default),
     // with the channel name and a red SUBSCRIBE pill under it; no logo -> the old red play-button circle
     const brand = S.brand ? S.brand() : {};
     const chName = String(s.channel || brand.channel || "");

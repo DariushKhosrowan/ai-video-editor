@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""A Quiet Day Inside a Medieval Monastery (Mazda Media, calm history) — SOURCE OF THE NARRATION.
+"""A Quiet Day Inside a Medieval Monastery (Mazda Podcast, calm history) — SOURCE OF THE NARRATION.
 
 Episode 3 of the playlist "Calm Medieval Life | History for Bedtime" (playlists/calm-medieval-life.yaml).
 One winter day at Rievaulx Abbey (North Yorkshire) in the 1160s, under Abbot Aelred, following the Rule of St Benedict.
-Calm format (khordegir-studio/PRINCIPLES.md, "Mazda Media channel theme: calm night-time history", 2026-12-21):
+Calm format (khordegir-studio/PRINCIPLES.md, "Mazda Podcast channel theme: calm night-time history", 2026-12-21):
 ~110 wpm, short even sentences, marked pauses, no hype / cliffhangers / re-hooks, never mentions sleep.
 Every fact is logged in ../FACT-AUDIT.md (F-numbers below point there).
 

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Why Do Greece and Turkey Remember the Fall of Constantinople So Differently?
-(Mazda Media · One Past, Two Memories, Ep 4) — SOURCE OF THE NARRATION.
+(Mazda Podcast · One Past, Two Memories, Ep 4) — SOURCE OF THE NARRATION.
 
 Series bible: playlists/one-past-two-memories.md. Documentary voice, ~145 wpm. Every claim → a C-number in
 ../FACT-AUDIT.md. Never "the Greeks remember" / "Turks believe": each memory is named by its source group (Ottoman

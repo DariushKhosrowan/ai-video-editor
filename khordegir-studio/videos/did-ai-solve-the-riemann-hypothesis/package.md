@@ -1,4 +1,4 @@
-# Did AI Just Solve Math's Biggest Mystery? — Mazda Media package
+# Did AI Just Solve Math's Biggest Mystery? — Mazda Podcast package
 
 > **TODO (live story, check before publishing):** two lines may change. (1) Beat 65 says the Clay Mathematics Institute has not paid the $1M prize (true as of its 4 Dec 2026 statement). (2) Beat 67 says experts are still checking Alessandro Masullo's 940-page human proof. If either changes, update that ONE line in video.yaml (keep it neutral) and the description.
 > News hook: Science named "AI's transformation of mathematics" its 2026 Breakthrough of the Year on Thu 17 Dec 2026 (the proof itself was posted 20 Nov 2026). Publish within 24–48 h of 17 Dec (by Sat 19 Dec 2026).

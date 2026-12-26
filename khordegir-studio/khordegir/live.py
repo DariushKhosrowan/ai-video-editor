@@ -2794,7 +2794,7 @@ class LiveApp:
     # ---- logo watermark (Preferences → Logo)
     def logo_file(self, name: Optional[str] = None) -> Path:
         """The logo the next export uses: the project's own (``logoFile``, or ``name`` while the Preferences dialog is
-        still open) or the bundled Mazda Media logo."""
+        still open) or the bundled Mazda Podcast logo."""
         prefs = self.prefs() if name is None else {"logoFile": name}
         return watermark.custom_logo(prefs, self.pdir) or watermark.DEFAULT_LOGO
 

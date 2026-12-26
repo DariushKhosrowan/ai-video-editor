@@ -5,7 +5,7 @@ music defaults, captions font + direction, theme, channel name/handle, end scree
 
 | Built-in | For | Logo | Theme | Captions |
 |---|---|---|---|---|
-| **Mazda Media** | English videos | gold flame-crest M (`assets/logos/mazda-media-512.png`) | `mazda-media` | LTR, Inter |
+| **Mazda Podcast** | English videos | gold flame-crest M (`assets/logos/mazda-media-512.png`) | `mazda-media` | LTR, Inter |
 | **Khordegir** | Persian / Farsi videos | **not set yet** — no Khordegir channel logo is in the repo; set yours with Export → Profile → Logo… (or `khordegir profiles --set-logo khordegir FILE`). Until then its watermark stays off — it never borrows the Mazda logo. | `khordegir-dark` | RTL, Vazirmatn |
 | **Sleep Stories** | English "history stories for sleep" (slow, ~2 h narration). Pick it by hand; it is never chosen automatically by language. | not set yet (watermark off) | default | LTR, Inter. Background music **on** with the `sleep` preset: calm piano bed `sleep-relaxing-piano` at a constant ~-30 LUFS (level -14, no ducking), 5 s fade-in, 10 s fade-out, 8 s loop crossfades. Licences and credit lines: `khordegir/assets/music/MUSIC-LICENSES.md` |
 

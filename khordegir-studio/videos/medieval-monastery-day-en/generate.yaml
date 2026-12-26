@@ -1,4 +1,4 @@
-# Pictures for "A Day Inside a Medieval Monastery" (Mazda Media, calm history).
+# Pictures for "A Day Inside a Medieval Monastery" (Mazda Podcast, calm history).
 # python3 -m khordegir generate videos/medieval-monastery-day-en   (resumable; licences → img/LICENSES.md)
 # Every picture is a real public-domain / CC file; no AI pictures. `grade: calm` = warm, dim, soft vignette.
 size: [1920, 1080]

@@ -166,7 +166,7 @@ def test_compile_keeps_episode_music_and_errors_when_nothing_rendered(studio):
 # ------------------------------------------------------------------ channel.yaml + slots
 def test_channel_yaml_defaults_and_rules_in_sync_with_principles():
     ch = chn.load(ROOT)
-    assert ch["name"] == "Mazda Media" and ch["language"] == "en" and ch["category_id"] == "27" and ch["made_for_kids"] is False
+    assert ch["name"] == "Mazda Podcast" and ch["language"] == "en" and ch["category_id"] == "27" and ch["made_for_kids"] is False
     assert ch["music_profile"] == "sleep" and ch["title_pattern"] == "{story} | Calm History for Bedtime"
     assert chn.slots(ch) == [(0, 20, 0), (2, 20, 0), (4, 20, 0), (6, 20, 0)]
     principles = (ROOT / "PRINCIPLES.md").read_text(encoding="utf-8")
@@ -210,7 +210,7 @@ def test_master_prompt_has_context_slot_and_youtube_block(studio):
         assert k in mp
     full = cat.prompt_with_context(root=studio)
     assert cat.CONTEXT_PLACEHOLDER not in full
-    assert "CHANNEL PROFILE" in full and "Mazda Media" in full and "never mentions sleep" in full
+    assert "CHANNEL PROFILE" in full and "Mazda Podcast" in full and "never mentions sleep" in full
     assert "TOPIC / SCRIPT: How Medieval Peasants Got Through the Long Winter Nights" in full
     assert "1. [scripted] What Christmas Was Really Like" in full and "NEXT FREE PUBLISH SLOT: 20" in full
     assert "LANGUAGE: English (en)" in full
@@ -260,7 +260,7 @@ Alternates:
 
 ## Description
 ```text
-Welcome to Mazda Media.
+Welcome to Mazda Podcast.
 
 Chapters
 0:00 Welcome
@@ -278,7 +278,7 @@ Chapters
 def test_parse_plan_robust():
     p = yt.parse_plan(PLAN)
     assert p["title"] == "What Christmas Was Really Like for Medieval Peasants | Calm History for Bedtime"
-    assert p["description"].startswith("Welcome to Mazda Media.") and "0:00 Welcome" in p["description"]
+    assert p["description"].startswith("Welcome to Mazda Podcast.") and "0:00 Welcome" in p["description"]
     assert p["tags"] == ["medieval christmas", "medieval peasants", "twelve days of christmas"]
     assert p["thumbnail"] == {"file": "thumbnails/thumb-a.png"}
     assert p["publish_at"] == "2027-01-04T20:00Z" and p["synthetic_media"] is True and p["playlist"] == "calm-medieval-life"
@@ -407,7 +407,7 @@ class FakeGoogle:
         if "/videos?" in url:
             return 200, {}, json.dumps({"items": self.videos}).encode()
         if "channels?" in url:
-            return 200, {}, b'{"items": [{"id": "UC1", "snippet": {"title": "Mazda Media"}, "contentDetails": {"relatedPlaylists": {"uploads": "UU1"}}}]}'
+            return 200, {}, b'{"items": [{"id": "UC1", "snippet": {"title": "Mazda Podcast"}, "contentDetails": {"relatedPlaylists": {"uploads": "UU1"}}}]}'
         return 404, {}, b'{"error": {"message": "unexpected"}}'
 
 
@@ -482,7 +482,7 @@ def test_token_refresh_and_whoami(monkeypatch, tmp_path):
             return 200, {}, b'{"access_token": "new", "expires_in": 3600}'
         return FakeGoogle()(method, url, headers, data)
     monkeypatch.setattr(yt, "http", fake)
-    assert yt.whoami()["title"] == "Mazda Media"
+    assert yt.whoami()["title"] == "Mazda Podcast"
     assert b"grant_type=refresh_token" in calls[0][1]
     tok = json.loads(yt.token_file().read_text())
     assert tok["access_token"] == "new" and tok["refresh_token"] == "r1"

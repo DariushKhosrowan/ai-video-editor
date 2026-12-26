@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""What Was a Day Like in Tenochtitlan, the City on a Lake? (Mazda Media · A Day in the Ancient World, Ep 6) — SOURCE OF THE NARRATION.
+"""What Was a Day Like in Tenochtitlan, the City on a Lake? (Mazda Podcast · A Day in the Ancient World, Ep 6) — SOURCE OF THE NARRATION.
 
-Calm format (PRINCIPLES.md → "Mazda Media channel theme" + "Series: A Day in the Ancient World", hook rules §4b of the
+Calm format (PRINCIPLES.md → "Mazda Podcast channel theme" + "Series: A Day in the Ancient World", hook rules §4b of the
 series plan): ~110 wpm, short even sentences, marked pauses, no hype / cliffhangers / re-hooks, no gore, never mentions sleep.
 Anchor source: Bernal Díaz del Castillo, True History of the Conquest of New Spain, ch. 92 (the market of Tlatelolco,
 November 1519), with ch. 87 and 91; and the Codex Mendoza (c. 1541, Bodleian MS. Arch. Selden. A. 1), folios 2r, 47r, 57r–61r.

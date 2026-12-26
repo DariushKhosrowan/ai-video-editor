@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""How Medieval Peasants Got Through the Long Winter Nights (Mazda Media, calm history) — SOURCE OF THE NARRATION.
+"""How Medieval Peasants Got Through the Long Winter Nights (Mazda Podcast, calm history) — SOURCE OF THE NARRATION.
 
 Episode 2 of the playlist "Calm Medieval Life | History for Bedtime" (playlists/calm-medieval-life.yaml): the same English
 village as episode 1 (medieval-christmas-en), now in January, c. 1300–1400, after the twelve days of Christmas.
-Calm format (khordegir-studio/PRINCIPLES.md, "Mazda Media channel theme: calm night-time history", 2026-12-21):
+Calm format (khordegir-studio/PRINCIPLES.md, "Mazda Podcast channel theme: calm night-time history", 2026-12-21):
 ~110 wpm, short even sentences, marked pauses, no hype / cliffhangers / re-hooks, never mentions sleep.
 Every fact is logged in ../FACT-AUDIT.md (F-numbers below point there).
 

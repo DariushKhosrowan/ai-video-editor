@@ -1,7 +1,7 @@
-# What Was a Normal Day Like in Edo, the City That Became Tokyo? — Mazda Media publish plan
+# What Was a Normal Day Like in Edo, the City That Became Tokyo? — Mazda Podcast publish plan
 
-**Mazda Media · A Day in the Ancient World, Episode 5** (series plan: `playlists/a-day-in-the-ancient-world.md`;
-format: PRINCIPLES.md → "Mazda Media channel theme" + "Series: A Day in the Ancient World", hook rules §4b).
+**Mazda Podcast · A Day in the Ancient World, Episode 5** (series plan: `playlists/a-day-in-the-ancient-world.md`;
+format: PRINCIPLES.md → "Mazda Podcast channel theme" + "Series: A Day in the Ancient World", hook rules §4b).
 One day in Edo, the city that became Tokyo, in 1691, seen through the eyes of **Engelbert Kaempfer**, the German doctor of the Dutch post at Dejima, whose *History of Japan* (1727) describes the road in, the Bridge of Japan (Nihonbashi), the firemen and the houses of wood and paper, and the audience at which the shogun **Tokugawa Tsunayoshi** had him take off his cloak, walk, jump, play drunk, dance and sing. Shape (distinct from Eps 1–4, 6): opens on the climax, rewinds through the road and the city, and returns to the hall for the full scene and its meaning (Japan's one small window on the West; the word sakoku later coined from Kaempfer's book). Hiroshige's views (1856–58) show the same city later, and the narration says so.
 
 Status (2026-12-24): script fact-checked (`FACT-AUDIT.md`, F1–F15), 33 beats / 1,450 words, est. **13:54** at 110 wpm incl. pauses (≤ 15:00), 5 chapters; `video.yaml` lint **0 errors, 0 warnings** (calm cinema) with a complete `youtube:` block; prompter (LTR); 32 real pictures (Wikimedia Commons, no AI) + 1 CC0 clip, licences in `img/LICENSES.md`; 2 thumbnails; music wired. **Next: pick a hook (HANDOFF.md), record the narration** (`RECORDING-CHECKLIST.md`), then finish with the music bed and publish.
@@ -32,7 +32,7 @@ Avoid: "samurai" clickbait, "geisha", "Japan banned all foreigners" (the Dutch a
 
 ## 3. Description
 ```
-Welcome to Mazda Media. Settle in, get comfortable, and join me for a calm story from history.
+Welcome to Mazda Podcast. Settle in, get comfortable, and join me for a calm story from history.
 
 In 1691, in the audience hall in Edo, the shogun Tokugawa Tsunayoshi asked a German doctor to take off his cloak, walk, jump, pretend to be drunk, speak broken Japanese, dance and sing. Engelbert Kaempfer sang a love song in German, and wrote it all down in his History of Japan (1727).
 
@@ -74,7 +74,7 @@ Chapters follow `process/gen_en.py` (110 wpm estimate); **re-time them from the 
 in `process/gen_en.py` output → `video.yaml youtube.chapters` and here.
 
 ## 4. Tags
-calm history, history for bedtime, relaxing history, history stories, history to fall asleep to, a day in the life, edo, edo period, old tokyo, tokugawa japan, engelbert kaempfer, tokugawa tsunayoshi, dog shogun, dejima, nihonbashi, hiroshige, japanese history, edo period daily life, sakoku, mazda media
+calm history, history for bedtime, relaxing history, history stories, history to fall asleep to, a day in the life, edo, edo period, old tokyo, tokugawa japan, engelbert kaempfer, tokugawa tsunayoshi, dog shogun, dejima, nihonbashi, hiroshige, japanese history, edo period daily life, sakoku, mazda podcast
 
 ## 5. Pinned comment
 Thank you for spending a day in Edo with us. 🏮 Kaempfer was asked to dance, jump and sing for the shogun, and chose a German love song. What song would you have sung?

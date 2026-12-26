@@ -1523,7 +1523,7 @@
      "type": "string",
      "required": false,
      "max_len": 30,
-     "help": "channel name under the subscribe slot (default: the brand — Mazda Media)"
+     "help": "channel name under the subscribe slot (default: the brand — Mazda Podcast)"
     },
     "avatar": {
      "type": "string",
@@ -2577,7 +2577,7 @@
    "example": {
     "eyebrow": "THE CORE IDEA",
     "quote": "A personal boundary tells people what *you* won't do. A principled refusal can make people question what *they're* doing.",
-    "author": "Mazda Media",
+    "author": "Mazda Podcast",
     "role": "The thesis of this video",
     "tone": "accent",
     "layout": "SCAM"

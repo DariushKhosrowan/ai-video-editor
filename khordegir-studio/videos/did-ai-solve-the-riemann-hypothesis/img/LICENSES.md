@@ -41,9 +41,9 @@ Real photographs, scans and documents come first. Each is public domain or Creat
 
 | File | Subject | Author / credit | Licence | Source |
 |---|---|---|---|---|
-| b024-ulam-spiral-primes.jpg | Ulam spiral of the primes up to 144,400 (computed for this video) | Mazda Media (computed with Python / mpmath) | Public domain (CC0) | source: mathematics, script comp.py |
-| b034-zeta-on-critical-line.jpg | |ζ(½+it)| for 0<t<60 with its first 13 zeros (computed with mpmath for this video) | Mazda Media (computed with Python / mpmath) | Public domain (CC0) | source: mathematics, script comp.py |
-| b039-zeta-zeros-critical-line.jpg | The first 30 non-trivial zeros of ζ on the critical line Re = ½ (computed with mpmath) | Mazda Media (computed with Python / mpmath) | Public domain (CC0) | source: mathematics, script comp.py |
+| b024-ulam-spiral-primes.jpg | Ulam spiral of the primes up to 144,400 (computed for this video) | Mazda Podcast (computed with Python / mpmath) | Public domain (CC0) | source: mathematics, script comp.py |
+| b034-zeta-on-critical-line.jpg | |ζ(½+it)| for 0<t<60 with its first 13 zeros (computed with mpmath for this video) | Mazda Podcast (computed with Python / mpmath) | Public domain (CC0) | source: mathematics, script comp.py |
+| b039-zeta-zeros-critical-line.jpg | The first 30 non-trivial zeros of ζ on the critical line Re = ½ (computed with mpmath) | Mazda Podcast (computed with Python / mpmath) | Public domain (CC0) | source: mathematics, script comp.py |
 
 ## End-screen thumbnails (channel's own videos)
 

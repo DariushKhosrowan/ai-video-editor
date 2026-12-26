@@ -1,4 +1,4 @@
-# Newgrange and the Winter Sun (Mazda Media, calm history): recording checklist
+# Newgrange and the Winter Sun (Mazda Podcast, calm history): recording checklist
 
 Presenter is **hidden** (voice only): record **narration only**; the deck plays the pictures with slow moves and soft fades.
 Open: `cd khordegir-studio && python3 -m khordegir live videos/newgrange-solstice-en`

@@ -1,6 +1,6 @@
 # What Was a Normal Day Like in Edo, the City That Became Tokyo? | Calm History
 
-**Mazda Media · calm history · full narration script (native English, ~110 wpm, soft and low)**
+**Mazda Podcast · calm history · full narration script (native English, ~110 wpm, soft and low)**
 
 > Generated from `process/beats.py`: the same text the teleprompter shows (one paragraph = one picture / beat).
 > `[pause 2s]` = a deliberate silence of that length. Times are estimates at 110 wpm incl. pauses and a 0.4 s fade per beat.
@@ -14,7 +14,7 @@
 
 **[02 · 00:35 · 41 s · ed-frontispiece.jpg + ed-kaempfer-hand.jpg + ed-map-1844.jpg]** His name was Engelbert Kaempfer, and his book about Japan was read across Europe for more than a century. [pause 1s] By the end of tonight, you'll know what he saw on the road into what may have been the largest city in the world, how a city of wood and paper lived with fire, how its people told the time with hours that changed length, and why the shogun wanted to watch him dance.
 
-**[03 · 01:16 · 29 s · ed-h-kanda-sunrise.jpg + ed-h-nihonbashi-edobashi.jpg]** Welcome to Mazda Media. Pour yourself something warm, and settle in. [pause 1s] Tonight we spend a day in Edo, around the year 1691, with a curious foreigner as our guide. We'll walk in with him over the most famous bridge in the country, and end the day in the shogun's own hall.
+**[03 · 01:16 · 29 s · ed-h-kanda-sunrise.jpg + ed-h-nihonbashi-edobashi.jpg]** Welcome to Mazda Podcast. Pour yourself something warm, and settle in. [pause 1s] Tonight we spend a day in Edo, around the year 1691, with a curious foreigner as our guide. We'll walk in with him over the most famous bridge in the country, and end the day in the shogun's own hall.
 
 **[04 · 01:46 · 22 s · ed-dejima-bay.jpg + ed-kaempfer-imamura.jpg]** Kaempfer was a physician, born in Lemgo in Germany, who had already travelled through Russia, Persia and India. [pause 1s] In 1690 he arrived in Nagasaki, as doctor to the Dutch trading post on the little island of Dejima.
 

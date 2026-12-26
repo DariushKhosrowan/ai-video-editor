@@ -1,6 +1,6 @@
-# How Medieval Peasants Got Through the Long Winter Nights — Mazda Media publish plan
+# How Medieval Peasants Got Through the Long Winter Nights — Mazda Podcast publish plan
 
-**Mazda Media · calm night-time history** (format: PRINCIPLES.md, "Mazda Media channel theme: calm night-time history", 2026-12-21).
+**Mazda Podcast · calm night-time history** (format: PRINCIPLES.md, "Mazda Podcast channel theme: calm night-time history", 2026-12-21).
 Episode 2 of the playlist **Calm Medieval Life | History for Bedtime** (`playlists/calm-medieval-life.yaml`). The same English
 village as episode 1, now in January, after the twelve days: the early dark, firewood and the right to gather it, rushlights,
 tallow and the curfew, spinning and threshing, Robin Hood rhymes, an Exeter Book riddle and merrills, and the evenings
@@ -45,7 +45,7 @@ being for sleeping (channel rule); "the curfew was the Conqueror's law" (a later
 
 ## 2. Thumbnails (1280×720; checked at 320×180 in `thumbnails/preview-320.jpg`)
 Calm rules applied: warm, dim grade; brand gold #D4A52A and cream on charcoal #0A0E15; ≤ 4 words; no red pills, outlines,
-arrows or shock faces; small Mazda Media flame mark; no overclaim.
+arrows or shock faces; small Mazda Podcast flame mark; no overclaim.
 - **A: "Medieval · Long Winter Nights"** (`thumbnails/thumb-A-long-winter-nights.jpg`) ← **RECOMMENDED**. Bruegel's snowy
   village roofs with chimney smoke (*Hunters in the Snow*, 1565) beside the title on charcoal. Same layout as episode 1's
   recommended thumbnail, so the playlist reads as a series on the channel page; the words say exactly what the video is.
@@ -90,7 +90,7 @@ Images: Pieter Bruegel the Elder, The Hunters in the Snow (1565, Kunsthistorisch
 
 Music: "Too Brief A Time To Be Anything" by HoliznaCC0 (Free Music Archive), CC0 1.0 public domain.
 
-Mazda Media: calm stories from history, told slowly.
+Mazda Podcast: calm stories from history, told slowly.
 
 #history #medieval #calmhistory
 ```
@@ -98,7 +98,7 @@ Chapters follow `script.md` (110 wpm estimate incl. pauses; total 14:27). **Re-t
 publishing (00:00 first, ≥ 3 chapters, each ≥ 10 s), and keep the total ≤ 15:00.
 
 ## 4. Tags
-calm history, history for bedtime, history stories, relaxing history, medieval winter, medieval life, medieval peasants, middle ages, medieval england, winter nights history, rushlight, tallow candles, medieval longhouse, hound tor, spinning wheel history, luttrell psalter, piers plowman, robin hood history, exeter book riddles, nine men's morris, medieval village life, calm stories, mazda media
+calm history, history for bedtime, history stories, relaxing history, medieval winter, medieval life, medieval peasants, middle ages, medieval england, winter nights history, rushlight, tallow candles, medieval longhouse, hound tor, spinning wheel history, luttrell psalter, piers plowman, robin hood history, exeter book riddles, nine men's morris, medieval village life, calm stories, mazda podcast
 
 ## 5. Pinned comment
 > Thank you for spending a long winter evening in the village with us. 🕯️ A rushlight about as long as your arm burned for roughly half an hour, so every evening was measured in small flames. Which would you have spent your winter nights on: a game of merrills, an old riddle, or a rhyme of Robin Hood?

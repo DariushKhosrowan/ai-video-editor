@@ -24,7 +24,7 @@ CHANNEL_FILE = "channel.yaml"
 DAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 
 DEFAULTS: Dict[str, Any] = {
-    "name": "Mazda Media",
+    "name": "Mazda Podcast",
     "language": "en",
     "goal": "Calm, peaceful night-time history stories on searched topics.",
     "format": {"max_minutes": 15, "upload_max_minutes": 720, "words": [1300, 1650], "wpm": 110, "chapters": [3, 5]},
@@ -40,7 +40,7 @@ DEFAULTS: Dict[str, Any] = {
     "calm": {"edit_style": "calm", "transition": "auto", "film_grain": True, "shot_seconds": [8, 14],
              "chapter_cards": True, "ambient": "dust"},  # calm cinema defaults for new episodes (khordegir/calm.py)
     "description": {
-        "welcome": "Welcome to Mazda Media. Settle in for a calm story from history.",
+        "welcome": "Welcome to Mazda Podcast. Settle in for a calm story from history.",
         "subscribe": "If you enjoyed this quiet hour of history, you are welcome to subscribe for the next story.",
         "hashtags": ["#history", "#calmhistory", "#historystories"],
         "sections": ["welcome", "summary", "chapters", "sources", "music", "images", "subscribe", "hashtags"],
@@ -49,7 +49,7 @@ DEFAULTS: Dict[str, Any] = {
                  "min_lead_hours": 2},
     "rules": [],
     # authentic host + variety (PRINCIPLES.md #26–#30, khordegir/authenticity.py): host, hook types, checks, checklist
-    "authenticity": {"host": {"name": "Dariush", "show": "Mazda Media"}, "rules": [], "checklist": []},
+    "authenticity": {"host": {"name": "Dariush", "show": "Mazda Podcast"}, "rules": [], "checklist": []},
 }
 
 

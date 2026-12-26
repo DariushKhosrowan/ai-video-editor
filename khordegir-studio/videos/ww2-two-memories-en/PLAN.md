@@ -1,6 +1,6 @@
-# Why Does Every Country Tell a Different Story About World War II? — Mazda Media publish plan
+# Why Does Every Country Tell a Different Story About World War II? — Mazda Podcast publish plan
 
-**One Past, Two Memories · Episode 3** — A Mazda Media history series. *The past happened once. Its meaning did not.*
+**One Past, Two Memories · Episode 3** — A Mazda Podcast history series. *The past happened once. Its meaning did not.*
 Series bible: `playlists/one-past-two-memories.md` · format: documentary series type (PRINCIPLES.md → "Series: One Past, Two Memories").
 
 One war, many memories: the Soviet and Russian Great Patriotic War (1941–45, the Immortal Regiment) and the 1939 pact it leaves out; the American and British Good War (Brokaw, Terkel, Churchill, Calder) and the IFOP poll that turned upside down; Germany's 'day of liberation' (Weizsäcker 1985); Japan's Hiroshima, Yasukuni, Ienaga and Murayama; China's Nanjing and its fourteen-year war; Ukraine's move to 8 May; then Katyn, Vel d'Hiv, the Enola Gay exhibit and the Indian Army, which fit no single memory.
@@ -89,24 +89,24 @@ Music: "Echoes of Time v2" by Kevin MacLeod (incompetech.com); "Desert City" by 
 
 Images via Wikimedia Commons: 7 public-domain / CC0 pictures; photos and scans by Flickr user: 陈鹰 Beijing https://www.flickr.com/photos/40713859@N00/ (CC BY 2.0); APK, Jakub Hałun, duma.gov.ru, Правительство города Москвы (CC BY 4.0); Myrabella, Visem (CC BY-SA 3.0); Unknown authorUnknown author (CC BY-SA 3.0 de); Christian David, Derbrauni, 維基小霸王 (CC BY-SA 4.0). Full list: img/LICENSES.md in the project.
 
-One Past, Two Memories — A Mazda Media history series. The past happened once. Its meaning did not. Every episode compares how different societies remember the same past.
+One Past, Two Memories — A Mazda Podcast history series. The past happened once. Its meaning did not. Every episode compares how different societies remember the same past.
 Next in One Past, Two Memories: Why Do Greece and Turkey Remember the Fall of Constantinople So Differently?
 
-Subscribe to Mazda Media for the next episode of the series.
+Subscribe to Mazda Podcast for the next episode of the series.
 
-#history #historydocumentary #ww2 #secondworldwar #mazdamedia
+#history #historydocumentary #ww2 #secondworldwar #mazdapodcast
 ```
 Chapters are estimates at 145 wpm: **re-time them from the real take** (0:00 first, ≥ 10 s each).
 
 ## 5. Tags
 
-world war 2, ww2, second world war, victory day, 9 may, ve day, great patriotic war, hiroshima, nanjing, weizsacker 1985, how history is remembered, historical memory, one past two memories, history documentary, history explained, mazda media
+world war 2, ww2, second world war, victory day, 9 may, ve day, great patriotic war, hiroshima, nanjing, weizsacker 1985, how history is remembered, historical memory, one past two memories, history documentary, history explained, mazda podcast
 
 ## 6. Pinned comment
 
 On what date does your country remember the end of the Second World War, and what was the war called at your school? Tell us where you studied. 📜
 
-This is episode 3 of One Past, Two Memories, a mazda media history series: how different societies remember the same past. Next: Why Do Greece and Turkey Remember the Fall of Constantinople So Differently?
+This is episode 3 of One Past, Two Memories, a mazda podcast history series: how different societies remember the same past. Next: Why Do Greece and Turkey Remember the Fall of Constantinople So Differently?
 
 ## 7. End screen (last 20 s)
 

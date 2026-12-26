@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""What Christmas Was Really Like for Medieval Peasants (Mazda Media, calm history) — SOURCE OF THE NARRATION.
+"""What Christmas Was Really Like for Medieval Peasants (Mazda Podcast, calm history) — SOURCE OF THE NARRATION.
 
-Calm format (khordegir-studio/PRINCIPLES.md, "Mazda Media channel theme: calm night-time history", 2026-12-21):
+Calm format (khordegir-studio/PRINCIPLES.md, "Mazda Podcast channel theme: calm night-time history", 2026-12-21):
 ~110 wpm, short even sentences, marked pauses, no hype / cliffhangers / re-hooks, never mentions sleep.
 Every fact is logged in ../FACT-AUDIT.md (F-numbers below point there).
 

@@ -1,6 +1,6 @@
-# What Medieval Villagers Ate Through the Year — Mazda Media publish plan
+# What Medieval Villagers Ate Through the Year — Mazda Podcast publish plan
 
-**Mazda Media · calm night-time history** (format: PRINCIPLES.md, "Mazda Media channel theme: calm night-time history", 2026-12-21).
+**Mazda Podcast · calm night-time history** (format: PRINCIPLES.md, "Mazda Podcast channel theme: calm night-time history", 2026-12-21).
 Episode 4 of the playlist **Calm Medieval Life | History for Bedtime** (`playlists/calm-medieval-life.yaml`). The same English
 village as episodes 1–2, followed through one year of meals: bread from the mill, the pottage pot of oats, peas and leeks,
 fresh ale brewed every few days, fish days and Lent, the lord's harvest meals (Lawling, Sedgeford), and Martinmas. Searched
@@ -74,14 +74,14 @@ Images: Pieter Bruegel the Elder, The Harvesters (1565, The Metropolitan Museum 
 
 Music: "Too Brief A Time To Be Anything" by HoliznaCC0 (Free Music Archive), CC0 1.0 public domain.
 
-Mazda Media: calm stories from history, told slowly.
+Mazda Podcast: calm stories from history, told slowly.
 
 #history #medieval #calmhistory
 ```
 Chapters follow `script.md` (total 13:59). **Re-time them from the real take** and keep the total ≤ 15:00.
 
 ## 4. Tags
-calm history, history for bedtime, history stories, relaxing history, medieval food, what did medieval peasants eat, medieval diet, pottage, medieval bread, medieval ale, alewives, fasting in the middle ages, medieval harvest, martinmas, medieval peasants, medieval village life, middle ages, food history, calm stories, mazda media
+calm history, history for bedtime, history stories, relaxing history, medieval food, what did medieval peasants eat, medieval diet, pottage, medieval bread, medieval ale, alewives, fasting in the middle ages, medieval harvest, martinmas, medieval peasants, medieval village life, middle ages, food history, calm stories, mazda podcast
 
 ## 5. Pinned comment
 > Thank you for sharing a year of meals in the village with us. 🥣 One manor in Essex wrote down exactly what harvest workers got: at midday a wheaten loaf, milk and cheese; in the evening ale, pottage, a platter of meat, and bread and milk with cheese. Which would you have looked forward to most: fresh bread, the pottage pot, or the harvest supper?

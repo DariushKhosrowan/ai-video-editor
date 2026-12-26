@@ -1,4 +1,4 @@
-# The Smell That Almost Shut Down Parliament — Mazda Media package
+# The Smell That Almost Shut Down Parliament — Mazda Podcast package
 
 > Evergreen history, not news-dependent. Strong fit for any time; a 2025-26 hook (the Thames Tideway "super sewer" fully connected Feb 2025, 22 million tonnes of sewage intercepted by 30 Sept 2026). Neutral, no party politics (the 1858 bill is told as events).
 

@@ -1,4 +1,4 @@
-# What Medieval Villagers Ate Through the Year (Mazda Media, calm history): recording checklist
+# What Medieval Villagers Ate Through the Year (Mazda Podcast, calm history): recording checklist
 
 Presenter is **hidden** (voice only): you record **narration only**; the deck plays the pictures with slow moves and soft fades.
 Open: `cd khordegir-studio && python3 -m khordegir live videos/medieval-village-food-en`

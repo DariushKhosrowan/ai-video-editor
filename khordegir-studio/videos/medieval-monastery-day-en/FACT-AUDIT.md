@@ -1,4 +1,4 @@
-# Fact audit — A Quiet Day Inside a Medieval Monastery (Mazda Media, calm history), 2026-12-22
+# Fact audit — A Quiet Day Inside a Medieval Monastery (Mazda Podcast, calm history), 2026-12-22
 
 Every narration beat (34, see `script.md` / `process/beats.py`) is mapped to the fact(s) it states. Each fact was checked on
 2026-12-22 against a source that was **opened**: English Heritage's *Rievaulx Abbey Teachers' Kit* (PDF, read in full text),

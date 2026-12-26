@@ -1,7 +1,7 @@
-# What Was Winter Like in a Viking Longhouse? — Mazda Media publish plan
+# What Was Winter Like in a Viking Longhouse? — Mazda Podcast publish plan
 
-**Mazda Media · A Day in the Ancient World, Episode 4** (series plan: `playlists/a-day-in-the-ancient-world.md`;
-format: PRINCIPLES.md → "Mazda Media channel theme" + "Series: A Day in the Ancient World", hook rules §4b).
+**Mazda Podcast · A Day in the Ancient World, Episode 4** (series plan: `playlists/a-day-in-the-ancient-world.md`;
+format: PRINCIPLES.md → "Mazda Podcast channel theme" + "Series: A Day in the Ancient World", hook rules §4b).
 One midwinter day in the Viking north, around 900, in a longhouse on the coast of Hålogaland, where the sun does not rise for weeks. One real Norseman speaks for himself: **Ohthere**, whose account to King Alfred (c. 890) survives in the Old English Orosius (600 reindeer, 20 pigs, the Sami tax, the walrus teeth he brought the king). The house comes from archaeology (Borg in Lofoten, Stöng in Iceland, Danish and Swedish museum evidence); the evening from the **Hávamál**'s guest-verses ("Fire he needs who with frozen knees…"); the outsider's eye from **Ibn Fadlan** (922). Shape (distinct from Eps 1–3, 6): the day starts in the dark and barely gets light; a single voice from the edge of the world, and a poem.
 
 Status (2026-12-24): script fact-checked (`FACT-AUDIT.md`, F1–F14), 33 beats / 1,483 words, est. **14:19** at 110 wpm incl. pauses (≤ 15:00), 5 chapters; `video.yaml` lint **0 errors, 0 warnings** (calm cinema) with a complete `youtube:` block; prompter (LTR); 28 real pictures (Wikimedia Commons, no AI) + 2 PD/CC0 clips, licences in `img/LICENSES.md`; 2 thumbnails; music wired. **Next: pick a hook (HANDOFF.md), record the narration** (`RECORDING-CHECKLIST.md`), then finish with the music bed and publish.
@@ -32,7 +32,7 @@ Avoid: horned helmets, "bloodthirsty raiders", "cursed", Ibn Fadlan's funeral sc
 
 ## 3. Description
 ```
-Welcome to Mazda Media. Settle in, get comfortable, and join me for a calm story from history.
+Welcome to Mazda Podcast. Settle in, get comfortable, and join me for a calm story from history.
 
 Around the year 890, a Norwegian named Ohthere told Alfred, king of the English, that he lived further north than any other Norseman. He owned 600 tame reindeer but only 20 cattle, 20 sheep and 20 pigs, and the king's scholars wrote his words down in Old English.
 
@@ -77,7 +77,7 @@ Chapters follow `process/gen_en.py` (110 wpm estimate); **re-time them from the 
 in `process/gen_en.py` output → `video.yaml youtube.chapters` and here.
 
 ## 4. Tags
-calm history, history for bedtime, relaxing history, history stories, history to fall asleep to, a day in the life, vikings, viking longhouse, viking winter, viking daily life, norse history, havamal, ohthere, ottar of halogaland, king alfred, polar night, lofotr, viking age documentary, norse mythology poems, mazda media
+calm history, history for bedtime, relaxing history, history stories, history to fall asleep to, a day in the life, vikings, viking longhouse, viking winter, viking daily life, norse history, havamal, ohthere, ottar of halogaland, king alfred, polar night, lofotr, viking age documentary, norse mythology poems, mazda podcast
 
 ## 5. Pinned comment
 Thank you for spending a winter night in the longhouse with us. 🔥 'Fire he needs who with frozen knees has come from the cold without.' Ohthere brought a king walrus ivory. What would you bring to show someone where you live?

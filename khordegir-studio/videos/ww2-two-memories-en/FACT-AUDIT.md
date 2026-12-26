@@ -1,6 +1,6 @@
 # FACT-AUDIT — Why Does Every Country Tell a Different Story About World War II?
 
-Mazda Media · One Past, Two Memories, Ep 3 · checked 2026-12-25. Every claim in `process/beats.py` carries a W-number
+Mazda Podcast · One Past, Two Memories, Ep 3 · checked 2026-12-25. Every claim in `process/beats.py` carries a W-number
 (its `source:` field). Status: ✅ verified on the opened source · ⚠️ verified but worded carefully / disputed / interpretive ·
 🔎 rests on a search snippet only (not opened) — **flagged for the owner**.
 

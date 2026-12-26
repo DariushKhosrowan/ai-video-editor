@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Victory, Defeat, Exile: Why the Vietnam War Has So Many Memories
-(Mazda Media · One Past, Two Memories, Ep 5) — SOURCE OF THE NARRATION.
+(Mazda Podcast · One Past, Two Memories, Ep 5) — SOURCE OF THE NARRATION.
 
 Series bible: playlists/one-past-two-memories.md. Documentary voice, ~145 wpm. Every claim → a C-number in
 ../FACT-AUDIT.md. Never "the Americans remember" / "the Vietnamese believe": each memory is named by its source group

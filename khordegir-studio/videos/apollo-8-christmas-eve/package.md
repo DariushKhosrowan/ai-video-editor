@@ -1,4 +1,4 @@
-# The Christmas Photo That Changed How We See Earth — Mazda Media package
+# The Christmas Photo That Changed How We See Earth — Mazda Podcast package
 
 > Anniversary video: Apollo 8 launched 21 Dec 1968; Earthrise and the Genesis broadcast were 24 Dec; the "Santa Claus" call was 25 Dec. Publish before Christmas Eve if possible. No breaking-news lines to update.
 
@@ -81,7 +81,7 @@ Photos: public-domain NASA images (images.nasa.gov), including the original Eart
 #history #apollo8 #space
 
 ## 8. TAGS
-apollo 8, earthrise, apollo 8 christmas eve, christmas eve 1968, nasa history, space history, first humans to orbit the moon, frank borman, jim lovell, bill anders, saturn v, genesis reading, moon mission, artemis ii, history explained, mazda media
+apollo 8, earthrise, apollo 8 christmas eve, christmas eve 1968, nasa history, space history, first humans to orbit the moon, frank borman, jim lovell, bill anders, saturn v, genesis reading, moon mission, artemis ii, history explained, mazda podcast
 
 ## 9. PINNED COMMENT
 Would you have said yes to flying around the Moon with only 16 weeks to prepare?

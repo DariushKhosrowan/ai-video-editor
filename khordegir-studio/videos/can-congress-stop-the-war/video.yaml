@@ -1,4 +1,4 @@
-# Mazda Media · Can Congress Stop Trump's War? — SOURCE OF TRUTH (edit this file). Style kit: viral-v2 · theme mazda-media.
+# Mazda Podcast · Can Congress Stop Trump's War? — SOURCE OF TRUTH (edit this file). Style kit: viral-v2 · theme mazda-media.
 # 86 beats · ~8:31 at 150 wpm. History of Congress vs the president, framed by the Dec 2026 Iran war-powers vote.
 # Visual density (PRINCIPLES #20): own picture per beat, fast-cut opening. Real public-domain / CC photos first (img/LICENSES.md); AI only for symbolic beats.
 # say = teleprompter text. Check: python3 -m khordegir lint .   Review: python3 -m khordegir stills .   Record: python3 -m khordegir live .
@@ -32,7 +32,7 @@ chapters:
   short: January 2027
   image: b081-jan3.jpg
 podcast:
-  show: Mazda Media
+  show: Mazda Podcast
   host: Dariush Khosrowan
 copy:
 - mp4
@@ -155,7 +155,7 @@ youtube:
   - gulf of tonkin
   - great compromise
   - history explained
-  - mazda media
+  - mazda podcast
   political: true
   news_date: '2026-12-10'
   pinned_comment: 'Who do you think should decide when America goes to war: Congress, or the president?'
@@ -720,7 +720,7 @@ slides:
   chapter_title: PART 3 · THE BREAKING POINT
   say: Quick pause. If you're enjoying this, subscribe. It really helps a small channel.
   text: If you're enjoying this, *subscribe*. It helps a small channel.
-  channel: Mazda Media
+  channel: Mazda Podcast
   at: subscribe
   image: b015-capitol-dome.jpg
 - template: rehook_card

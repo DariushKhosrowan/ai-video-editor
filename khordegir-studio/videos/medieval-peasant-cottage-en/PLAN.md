@@ -1,6 +1,6 @@
-# Inside a Medieval Peasant Cottage: Hearth, Home and Animals — Mazda Media publish plan
+# Inside a Medieval Peasant Cottage: Hearth, Home and Animals — Mazda Podcast publish plan
 
-**Mazda Media · calm night-time history** (format: PRINCIPLES.md, "Mazda Media channel theme: calm night-time history", 2026-12-21).
+**Mazda Podcast · calm night-time history** (format: PRINCIPLES.md, "Mazda Podcast channel theme: calm night-time history", 2026-12-21).
 Episode 5 of the playlist **Calm Medieval Life | History for Bedtime** (`playlists/calm-medieval-life.yaml`). One peasant house,
 its yard and its animals, room by room, as archaeology has found them: the toft and croft, the great rebuilding, crucks and
 box frames, wattle and daub and thatch, the hall and its open hearth, the chamber, the brass pot and the Staxton bowls, a
@@ -68,14 +68,14 @@ Images: Très Riches Heures du duc de Berry, February (c. 1412–16, Musée Cond
 
 Music: "Too Brief A Time To Be Anything" by HoliznaCC0 (Free Music Archive), CC0 1.0 public domain.
 
-Mazda Media: calm stories from history, told slowly.
+Mazda Podcast: calm stories from history, told slowly.
 
 #history #medieval #calmhistory
 ```
 Chapters follow `script.md` (total 13:31). **Re-time them from the real take** and keep the total ≤ 15:00.
 
 ## 4. Tags
-calm history, history for bedtime, history stories, relaxing history, medieval house, medieval peasant house, medieval cottage, inside a medieval house, wharram percy, deserted medieval village, hound tor, longhouse, cruck frame, wattle and daub, medieval peasants, medieval village life, middle ages, archaeology, calm stories, mazda media
+calm history, history for bedtime, history stories, relaxing history, medieval house, medieval peasant house, medieval cottage, inside a medieval house, wharram percy, deserted medieval village, hound tor, longhouse, cruck frame, wattle and daub, medieval peasants, medieval village life, middle ages, archaeology, calm stories, mazda podcast
 
 ## 5. Pinned comment
 > Thank you for stepping inside with us. 🏡 At Wharram Percy, archaeologists found a child's goat-skin shoe in the village pond that had been patched four separate times. Which small find from the cottage would you most like to hold: the key, the spindle whorl, or a humming buzz bone?

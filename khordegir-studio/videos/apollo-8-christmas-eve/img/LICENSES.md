@@ -62,7 +62,7 @@
 | img/b076-apollo11.jpg | 76 | Buzz Aldrin beside the flag, Apollo 11, 20 Jul 1969 (AS11-40-5875) | NASA | Public domain (NASA) | https://images.nasa.gov/details/as11-40-5875 |
 | img/b077-artemis-earthset.jpg | 77 | Earthset from Orion, Artemis II, 6 Apr 2026 (art002e021278) | NASA | Public domain (NASA) | https://images.nasa.gov/details/art002e021278 |
 | img/b079-earthrise-end.jpg | 79 | Earthrise, second colour frame (AS08-14-2384) | NASA | Public domain (NASA) | https://images.nasa.gov/details/as08-14-2384 |
-| img/b080-end-invented.jpg | 80 | Thumbnail of this channel's video 'Who Really Invented Christmas?' (end-screen slot) | Mazda Media | Channel's own thumbnail (see that video's img/LICENSES.md) | videos/who-really-invented-christmas/thumbnail.jpg |
-| img/b080-end-banned.jpg | 80 | Thumbnail of this channel's video 'The Countries That Banned Christmas (And Lost)' (end-screen slot) | Mazda Media | Channel's own thumbnail (see that video's img/LICENSES.md) | videos/countries-that-banned-christmas/thumbnail.jpg |
+| img/b080-end-invented.jpg | 80 | Thumbnail of this channel's video 'Who Really Invented Christmas?' (end-screen slot) | Mazda Podcast | Channel's own thumbnail (see that video's img/LICENSES.md) | videos/who-really-invented-christmas/thumbnail.jpg |
+| img/b080-end-banned.jpg | 80 | Thumbnail of this channel's video 'The Countries That Banned Christmas (And Lost)' (end-screen slot) | Mazda Podcast | Channel's own thumbnail (see that video's img/LICENSES.md) | videos/countries-that-banned-christmas/thumbnail.jpg |
 
 <!-- khordegir generate: end -->

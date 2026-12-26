@@ -1,4 +1,4 @@
-# Fact audit — Inside a Medieval Peasant Cottage: Hearth, Home and Animals (Mazda Media, calm history), 2026-12-22
+# Fact audit — Inside a Medieval Peasant Cottage: Hearth, Home and Animals (Mazda Podcast, calm history), 2026-12-22
 
 Every narration beat (31, see `script.md` / `process/beats.py`) is mapped to the fact(s) it states. The spine of this episode
 is one peer-reviewed survey of the archaeology of English peasant houses, read in full text on 2026-12-22: C. Dyer, 'The

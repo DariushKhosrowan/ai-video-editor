@@ -694,7 +694,7 @@ window.TEMPLATE_INDEX = [
     "points": "Flynn & Lake (2008): Askers underestimate refusal pressure\nGivi & Kirk (2024): 5 studies across 2,000+ participants\nInviters think about intentions, not just the bare word no",
     "image": "/assets/couple-dinner.jpg",
     "image_caption": "Everyday dinner invitations — expected hurt vs. actual reaction",
-    "show": "Mazda Media Podcast",
+    "show": "Mazda Podcast",
     "host": "Dariush Khosrowan",
     "layout": "SCAM",
     "duration": 20
@@ -3929,14 +3929,14 @@ window.TEMPLATE_INDEX = [
     },
     {
      "key": "channel",
-     "label": "channel name (default: the brand — Mazda Media)",
+     "label": "channel name (default: the brand — Mazda Podcast)",
      "type": "text",
      "editable": true,
      "max_len": 30
     },
     {
      "key": "handle",
-     "label": "@handle (optional; default: the brand's, none confirmed yet for Mazda Media)",
+     "label": "@handle (optional; default: the brand's, none confirmed yet for Mazda Podcast)",
      "type": "text",
      "editable": true
     },
@@ -3983,7 +3983,7 @@ window.TEMPLATE_INDEX = [
     "template": "subscribe_nudge",
     "say": "If you're enjoying this, subscribe. It really helps a small channel.",
     "text": "If you're enjoying this, *subscribe*. It helps a small channel.",
-    "channel": "Mazda Media",
+    "channel": "Mazda Podcast",
     "at": "subscribe"
    }
   }
@@ -12575,7 +12575,7 @@ window.TEMPLATE_INDEX = [
    "example": {
     "eyebrow": "THE CORE IDEA",
     "quote": "A personal boundary tells people what *you* won't do. A principled refusal can make people question what *they're* doing.",
-    "author": "Mazda Media",
+    "author": "Mazda Podcast",
     "role": "The thesis of this video",
     "tone": "accent",
     "layout": "SCAM"
@@ -16443,7 +16443,7 @@ window.TEMPLATE_INDEX = [
     },
     {
      "key": "channel",
-     "label": "channel name under the subscribe slot (default: the brand — Mazda Media)",
+     "label": "channel name under the subscribe slot (default: the brand — Mazda Podcast)",
      "type": "text",
      "editable": true,
      "max_len": 30

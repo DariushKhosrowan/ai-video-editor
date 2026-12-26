@@ -521,7 +521,7 @@ def _param_line(k: str, p: Dict[str, Any]) -> str:
 
 # Calm cinema (PRINCIPLES.md → "Calm cinema", khordegir/calm.py, stage/calm.js): the VIDEO.YAML shape for calm episodes
 CALM_CINEMA_PROMPT = [
-    "CALM CINEMA — use this shape instead when the CHANNEL PROFILE or the playlist is calm (Mazda Media calm history): "
+    "CALM CINEMA — use this shape instead when the CHANNEL PROFILE or the playlist is calm (Mazda Podcast calm history): "
     "drop `style:` and every viral device (sfx, cine_*, kinetic text, subscribe nudge, re-hooks, end screen) and write:", "",
     "```yaml",
     "edit_style: calm                   # slow eased camera, cross-dissolving shots, gentle transitions, ambient life",
@@ -550,12 +550,12 @@ CALM_CINEMA_PROMPT = [
 # Authentic host + variety (PRINCIPLES.md #26–#30, channel.yaml `authenticity:`, khordegir/authenticity.py): what keeps a
 # faceless channel out of YouTube's "reused / inauthentic content" bucket, adapted to a calm history podcast.
 AUTHENTIC_HOST_PROMPT = [
-    "AUTHENTIC HOST — every Mazda Media episode (calm and documentary; the lint WARNs on the checkable parts, docs/authenticity.md):",
+    "AUTHENTIC HOST — every Mazda Podcast episode (calm and documentary; the lint WARNs on the checkable parts, docs/authenticity.md):",
     "1. Hook first, and strong: the FIRST sentence (the first 3 s) is a startling true fact, a primary-source quote, a mystery question "
     "or a vivid high-stakes moment. Powerful content, calm delivery: no hype words, no shouting, but never a greeting, a reflection or a "
     "bland setup in its place. Variety applies to the hook's TYPE, never its strength.",
     "2. Sign-on right after the hook, within ~30 s: one short calm line with the host's FIRST NAME only — \"I'm Dariush, and this is "
-    "Mazda Media.\" (variations allowed: \"This is Mazda Media, and I'm Dariush.\"). Never a surname, city or other personal details; "
+    "Mazda Podcast.\" (variations allowed: \"This is Mazda Podcast, and I'm Dariush.\"). Never a surname, city or other personal details; "
     "never before the hook. Then the welcome.",
     "3. An active host, not an encyclopedia narrator: Dariush talks to the viewer (\"you\", \"I\", \"we\"). About one gentle reflection "
     "or reasoned judgement every ~5 minutes (never more than ~one a minute), always clearly apart from sourced fact: \"The register "
@@ -579,9 +579,9 @@ AUTHENTIC_HOST_PROMPT = [
     "  thumbnail: {file: thumbnail.jpg, text: \"DANCE FOR THE SHOGUN\", concept: \"…\", composition: document}   # portrait · object · document · landscape · architecture · scene · detail",
     "```", "",
     "Strong calm hook + sign-on (GOOD):",
-    "  \"In 1691, the ruler of Japan asked a German doctor to dance for him. [pause] So he did. [pause] I'm Dariush, and this is Mazda Media.\"",
+    "  \"In 1691, the ruler of Japan asked a German doctor to dance for him. [pause] So he did. [pause] I'm Dariush, and this is Mazda Podcast.\"",
     "  \"'Absent. Brewing beer.' [pause] That is how one worker's day was recorded, three thousand years ago.\"",
-    "Weak or bland (BAD): \"Welcome back to Mazda Media. Tonight, settle in for a calm story about Edo.\" · \"Long ago, Japan was a very "
+    "Weak or bland (BAD): \"Welcome back to Mazda Podcast. Tonight, settle in for a calm story about Edo.\" · \"Long ago, Japan was a very "
     "different place.\" · \"I've always found Japanese history fascinating.\" (a reflection instead of the hook) · \"You WON'T BELIEVE "
     "what this shogun did!\" (hype).",
     "Before you answer, check the AUTHENTICITY CHECKLIST (channel context) item by item.", "",

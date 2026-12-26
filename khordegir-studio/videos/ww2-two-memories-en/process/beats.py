@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Why Does Every Country Tell a Different Story About World War II?
-(Mazda Media · One Past, Two Memories, Ep 3) — SOURCE OF THE NARRATION.
+(Mazda Podcast · One Past, Two Memories, Ep 3) — SOURCE OF THE NARRATION.
 
 Series bible: playlists/one-past-two-memories.md. Documentary voice, ~145 wpm. Every claim → a W-number in
 ../FACT-AUDIT.md. Never "the Russians remember" / "Americans believe": each memory is named by its source group (a state's

@@ -24,7 +24,7 @@ from image_jobs import JOBS  # noqa: E402
 
 HEAD = """# Image licences
 
-All files graded by Mazda Media (warm dim grade, 16:9 crop or blurred-backdrop pillarbox). CC BY-SA derivatives stay CC BY-SA.
+All files graded by Mazda Podcast (warm dim grade, 16:9 crop or blurred-backdrop pillarbox). CC BY-SA derivatives stay CC BY-SA.
 Each entry: file — Commons title · author · licence · source URL, then **Date** and **Origin** (manuscript / collection / place).
 Pictures shared with earlier episodes of the playlist "Calm Medieval Life | History for Bedtime" are logged as there.
 Many artworks are Flemish, French or Italian (the best-preserved pictures of the period); they are used as mood pictures for

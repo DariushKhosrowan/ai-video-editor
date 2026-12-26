@@ -26,7 +26,7 @@ UTC = dt.timezone.utc
 SLUG = "one-past-two-memories"
 DESCRIPTION = """Every historical event leaves more than one memory.
 
-In this series, Mazda Media explores how different societies remember the same rulers, wars, empires and turning points — and why their interpretations of the past can be so different.
+In this series, Mazda Podcast explores how different societies remember the same rulers, wars, empires and turning points — and why their interpretations of the past can be so different.
 
 Through historical sources, forgotten perspectives and carefully researched storytelling, we look beyond familiar versions of history to understand how memory, identity and power shape the stories we inherit.
 
@@ -69,7 +69,7 @@ def test_documentary_series_type_drops_the_bedtime_rules_only_for_its_playlist()
     assert d["_series_type"] == "documentary" and d["title_suffix"] == "" and d["title_pattern"] == "{story}"
     assert "history for bedtime" not in d["default_tags"] and "history documentary" in d["default_tags"]
     assert d["format"]["wpm"] == 145 and d["format"]["words"] == [1600, 2000] and d["format"]["max_minutes"] == 14
-    assert d["music_profile"] == "documentary" and d["name"] == "Mazda Media" and chn.slots(d) == chn.slots(ch)
+    assert d["music_profile"] == "documentary" and d["name"] == "Mazda Podcast" and chn.slots(d) == chn.slots(ch)
     assert d["calm"]["edit_style"] == "calm"                                    # the picture engine is kept
     assert chn.for_series(d, "documentary") is d                                # idempotent
     assert chn.for_series(ch, "") is ch and chn.for_series(ch, "no-such-type") is ch
@@ -83,17 +83,17 @@ def test_for_episode_reads_the_playlist_series_type(studio):
     assert chn.series_type_of(studio / "videos" / "medieval-christmas-en", studio) == ""
     assert chn.for_episode(ch, studio / "videos" / "medieval-winter-nights-en", studio) is ch
     # an episode folder not listed in any playlist falls back to its video.yaml youtube.playlist
-    ep = _ep(studio, "not-listed-en", "Why Y?", ["history documentary", "history explained", "mazda media"])
+    ep = _ep(studio, "not-listed-en", "Why Y?", ["history documentary", "history explained", "mazda podcast"])
     assert chn.for_episode(ch, ep, studio)["_series_type"] == "documentary"
     pl = pls.load(SLUG, studio)
-    assert pl["series_type"] == "documentary" and pl["subtitle"] == "A Mazda Media history series"
+    assert pl["series_type"] == "documentary" and pl["subtitle"] == "A Mazda Podcast history series"
     pls.save(pl, studio)                                                       # round-trips through save()
     assert pls.load(SLUG, studio)["tagline"] == "The past happened once. Its meaning did not."
 
 
 def test_gather_and_block_check_use_the_documentary_profile(studio):
     title = "Why Do Persian and Greek Histories Tell Different Stories About Alexander the Great?"
-    ep = _ep(studio, "alexander-two-memories-en", title, ["alexander the great", "history documentary", "history explained", "mazda media"])
+    ep = _ep(studio, "alexander-two-memories-en", title, ["alexander the great", "history documentary", "history explained", "mazda podcast"])
     m = yt.gather(ep, root=studio, now=dt.datetime(2026, 12, 25, tzinfo=UTC))
     assert m["title"] == title                                                  # no bedtime suffix appended
     assert "history for bedtime" not in m["tags"] and "calm history" not in m["tags"]
@@ -107,7 +107,7 @@ def test_gather_and_block_check_use_the_documentary_profile(studio):
 
 def test_preflight_title_and_sleep_checks_follow_the_series(studio):
     title = "Why Does Every Country Tell a Different Story About World War II?"
-    ep = _ep(studio, "ww2-two-memories-en", title, ["history documentary", "history explained", "mazda media"],
+    ep = _ep(studio, "ww2-two-memories-en", title, ["history documentary", "history explained", "mazda podcast"],
              say="Soldiers slept in the snow before the attack.")
     (ep / "script.md").write_text("Soldiers slept in the snow before the attack.\n", encoding="utf-8")
     meta = {"folder": str(ep), "title": title, "description": "x", "tags": ["a"], "video": "", "chapters": []}
@@ -121,7 +121,7 @@ def test_preflight_title_and_sleep_checks_follow_the_series(studio):
 def test_series_lint_warns_on_the_bible_breaches(studio):
     ep = _ep(studio, "alexander-two-memories-en", "T", ["history documentary"])
     ch = chn.for_episode(chn.load(studio), ep, studio)
-    slides = [{"say": "Welcome to Mazda Media. Tonight, a shocking story."},
+    slides = [{"say": "Welcome to Mazda Podcast. Tonight, a shocking story."},
               {"say": "The Iranians believe one thing and the Greeks remembered another."}]
     msgs = " | ".join(m for _, _, m in series_issues(ep, {"title": "X | Calm History"}, slides, ch))
     for frag in ("hype phrase 'shocking'", "'The Iranians believe'", "'the Greeks remembered'", "beat 1 greets", "script is",
@@ -136,7 +136,7 @@ def test_series_lint_warns_on_the_bible_breaches(studio):
 def test_playlist_file_name_description_and_season_one():
     pl = pls.load(SLUG, ROOT)
     assert pl["title"] == "One Past, Two Memories" and pl["description"] == DESCRIPTION
-    assert pl["subtitle"] == "A Mazda Media history series" and pl["tagline"] == "The past happened once. Its meaning did not."
+    assert pl["subtitle"] == "A Mazda Podcast history series" and pl["tagline"] == "The past happened once. Its meaning did not."
     assert pl["series_type"] == "documentary" and pl["edit_style"] == "calm"
     slugs = [e["slug"] for e in pl["episodes"]]
     assert slugs == [f"{s}-two-memories-en" for s in SEASON_1]

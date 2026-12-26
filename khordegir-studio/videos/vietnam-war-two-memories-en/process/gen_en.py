@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""The Vietnam War (Mazda Media · One Past, Two Memories, Ep 5): build ../video.yaml, ../script.md, ../prompter/,
+"""The Vietnam War (Mazda Podcast · One Past, Two Memories, Ep 5): build ../video.yaml, ../script.md, ../prompter/,
 ../PLAN.md, ../RECORDING-CHECKLIST.md and ../img/LICENSES.md with the shared series kit. Title, slot, position and the series
 name, subtitle and tagline come from playlists/one-past-two-memories.yaml.
 
@@ -79,7 +79,7 @@ SOURCES = [
 ]
 TAGS = ["vietnam war", "american war", "fall of saigon", "30 april 1975", "black april", "reunification day",
         "vietnam veterans memorial", "boat people", "hmong", "secret war laos", "how history is remembered",
-        "historical memory", "one past two memories", "history documentary", "history explained", "mazda media"]
+        "historical memory", "one past two memories", "history documentary", "history explained", "mazda podcast"]
 
 EP = {
     "alt_titles": [
@@ -108,7 +108,7 @@ EP = {
                 "massacres each memory names or leaves aside. A note on numbers: deaths are given as the ranges historians and "
                 "governments publish."),
     "sources": SOURCES, "tags": TAGS, "political": True,
-    "hashtags": ["#history", "#historydocumentary", "#vietnamwar", "#blackapril", "#mazdamedia"],
+    "hashtags": ["#history", "#historydocumentary", "#vietnamwar", "#blackapril", "#mazdapodcast"],
     "series_hook": "Every episode compares how different societies remember the same past.",
     "thumb_text": "WHOSE WAR?",
     "thumb_concept": ("A (recommended): left, the black granite of the Vietnam Veterans Memorial; right, the Ho Chi Minh "
