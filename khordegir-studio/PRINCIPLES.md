@@ -85,6 +85,24 @@ Engine `edit_style: calm` (`khordegir/stage/calm.js`, rules in `khordegir/calm.p
 - Legends labelled as legends; disputed numbers as ranges or "about"; no overclaims in titles or thumbnails.
 - Images public domain / CC (AI only for symbolic scenes, no real likeness, no logos), credited in `img/LICENSES.md`.
 
+**Audience, packaging and growth (review baseline 2026-12-26)**
+
+The detailed working guide is `docs/MAZDA-PODCAST-EDITORIAL-PLAYBOOK.md`. These rules are mirrored in `channel.yaml` so they travel with new AI-generated packages:
+
+- Read `docs/MAZDA-PODCAST-EDITORIAL-PLAYBOOK.md` before packaging a new Mazda Podcast episode; it is the detailed editorial and growth guide.
+- Keep every default-channel upload aligned with the same promise: calm, source-led, human-scale history about how people lived and understood their world; use declared playlist exceptions deliberately.
+- Prioritise everyday life, ancient civilisations through human details, and customs or forgotten traditions; do not mix unrelated AI/mathematics explainers or contemporary political commentary into the channel by default.
+- Plan coherent topic clusters for the same viewer; judge a strategic direction across at least five related long-form episodes rather than pivoting after one upload.
+- Package before scripting: create three genuinely different accurate title angles and two or three materially different thumbnail concepts; align the selected title, thumbnail and cold open around one honest promise.
+- Thumbnails should be simple and human-made in feel: one focal subject or visual idea, restrained composition, mobile-readable contrast, optional 1–4-word text; avoid clutter, glossy synthetic imagery and competing elements.
+- The first frame and first spoken sentence deliver a strong, true calm-history hook within about three seconds; no greeting first. Sign on after the hook and bring the viewer to the story, evidence and reason to care within roughly 30–45 seconds.
+- Every episode needs original synthesis and a distinct human story anchored in verifiable evidence; separate what sources say, what historians infer and what remains unknown, with claims logged in FACT-AUDIT.md.
+- Start with two or three distinct, self-contained Shorts per long-form episode as a test, not seven by default; keep them on-topic, avoid duplicates and connect each to its full episode where possible.
+- Evaluate long-form and Shorts separately at comparable video ages; use source-level CTR, early retention, average view duration/percentage viewed, watch time, returning viewers and subscriber conversion where available.
+- Treat small samples and outlier multipliers cautiously; do not invent missing CTR or growth data, apply universal performance thresholds, or claim that Shorts automatically help or hurt long-form.
+
+**Evidence discipline:** the 2026-12-26 audit is a small early-stage baseline, not a market verdict. It showed that a few human-scale history episodes beat the channel's own low baseline, while subscriber conversion and returning-audience growth were not yet demonstrated. The available report did not include usable thumbnail impressions/CTR or complete prior-period comparisons for each format. The Christmas episode's retention curve fell sharply in its opening section, so future openings should reach the specific source-backed story sooner while keeping the calm voice. Do not treat these observations as universal performance thresholds or claim causation from one video.
+
 **Publishing:** every episode belongs to a playlist (`playlists/<slug>.yaml`, the one source of truth for status and links: planned → scripted → recorded → exported → published, moved forward automatically and never back, published links never removed — #31); channel defaults live in `channel.yaml`; posting slots are Mon, Wed, Fri, Sun at 20:00 UTC (next free slot taken automatically); the master prompt fills the whole `youtube:` block (title, description, tags, thumbnail, playlist, publish slot); publish in one click from Studio → Channel → Publish to YouTube (pre-flight on the file, chapters + captions timed from the narration, resumable upload, duplicate and slot checks) or `khordegir publish videos/<slug>` (`--dry-run` first); Channel → Analytics for the numbers. Setup (3 minutes, once): `docs/youtube-publish.md`.
 
 **Delivery:** one folder `khordegir-studio/videos/<slug>-en/` on branch `video/<slug>-en` (PLAN, script, `video.yaml` linting 0 errors, prompter, thumbnails, FACT-AUDIT, LICENSES, description with sources and music credit).
