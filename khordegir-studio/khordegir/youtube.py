@@ -205,8 +205,14 @@ def http(method: str, url: str, headers: Optional[Dict[str, str]] = None, data: 
     m = method.upper()
     token = "oauth2.googleapis.com/token" in url or url.rstrip("/").endswith("/token")
     idem = m in ("GET", "HEAD", "DELETE") or token
-    r = net.request(m, url, headers or {}, data, idempotent=idem, attempts=None if idem else 1, stall=timeout,
-                    what=url.split("?")[0].split("/")[2] if "//" in url else "Google")
+    import http.client
+    try:
+        r = net.request(m, url, headers or {}, data, idempotent=idem, attempts=None if idem else 1, stall=timeout,
+                        what=url.split("?")[0].split("/")[2] if "//" in url else "Google")
+    except http.client.HTTPException as e:
+        # IncompleteRead / RemoteDisconnected / BadStatusLine are a dropped line, not a bug: as an OSError the upload
+        # loop asks YouTube for its offset and the uploader retries, instead of ending the publish as "fatal"
+        raise net.NetError(f"the connection to Google dropped mid-answer ({type(e).__name__})", "offline") from e
     return r.status, r.headers, r.body
 
 
@@ -1753,6 +1759,47 @@ def find_duplicate(meta: Dict[str, Any], videos: List[Dict[str, Any]]) -> Option
     return next((v for v in videos if _same_title(v["title"], meta["title"]) and v.get("upload_status") not in ("deleted", "rejected", "failed")), None)
 
 
+def _saved_sessions() -> List[Tuple[Path, Dict[str, Any]]]:
+    d = config_dir() / "uploads"
+    out: List[Tuple[Path, Dict[str, Any]]] = []
+    for f in sorted(d.glob("*.json")) if d.is_dir() else []:
+        try:
+            out.append((f, json.loads(f.read_text(encoding="utf-8"))))
+        except (OSError, ValueError):
+            continue
+    return out
+
+
+def own_interrupted_upload(meta: Dict[str, Any], dup: Dict[str, Any]) -> Optional[str]:
+    """Is the same-title video on the channel the Studio's own unfinished upload of this episode? A resumable upload
+    shows up on the channel (private, uploadStatus "uploaded") as soon as it starts, so after a dropped line the
+    duplicate check would otherwise block the very upload it belongs to.
+
+    "resume": a saved session for this exact file still exists — upload_video continues it from YouTube's offset.
+    "stale": the Studio started an upload with this title but it can no longer continue (the file was rendered again,
+    or the session is older than YouTube keeps one) — a fresh upload replaces the unfinished copy.
+    None: someone else's / a finished video — the guard stays."""
+    if dup.get("upload_status") not in ("uploaded", ""):
+        return None
+    dur = str(dup.get("duration") or "")
+    if dur not in ("", "P0D", "PT0S"):
+        return None          # it has a length → YouTube received the whole file; a real duplicate
+    mine = [s for _, s in _saved_sessions() if _same_title(s.get("title", ""), meta["title"])]
+    if not mine:
+        return None
+    video = Path(meta["video"]) if meta.get("video") else None
+    if video and video.is_file():
+        sf = session_file(video)
+        if sf.is_file():
+            try:
+                s = json.loads(sf.read_text(encoding="utf-8"))
+                if s.get("size") == video.stat().st_size and time.time() - float(s.get("created", 0)) < SESSION_MAX_AGE:
+                    return "resume"
+            except (OSError, ValueError):
+                pass
+    return "stale"
+
+
 def scheduled_slots(videos: List[Dict[str, Any]], now: Optional[dt.datetime] = None) -> List[dt.datetime]:
     """publishAt of the channel's videos still waiting to go public."""
     now = now or dt.datetime.now(dt.timezone.utc)
@@ -1917,6 +1964,7 @@ def publish(folder: str | Path, video: Optional[str] = None, when: Optional[str]
         job.reset()
     upload_done = (job.manifest.get("steps", {}).get("upload") or {}).get("status") == "done" and prev.get("video_id") and not force
     warnings: List[str] = []
+    stale_stub = ""
     if not upload_done:
         stage("checks")
         try:
@@ -1926,6 +1974,15 @@ def publish(folder: str | Path, video: Optional[str] = None, when: Optional[str]
             warnings.append(f"could not read the channel's videos to check duplicates / slots: {e}")
             log("⚠ " + warnings[-1])
         dup = find_duplicate(meta, vids)
+        own = own_interrupted_upload(meta, dup) if dup and not force else None
+        if own == "resume":
+            log(f"↻ https://youtu.be/{dup['id']} is this episode's own interrupted upload — continuing it, not a duplicate")
+            dup = None
+        elif own == "stale":
+            log(f"⚠ https://youtu.be/{dup['id']} is an unfinished upload of this episode that can't be continued (the file "
+                "changed or the session expired) — uploading again; the unfinished copy is removed once the new one is in")
+            stale_stub = dup["id"]
+            dup = None
         if dup and not force:
             raise DuplicateUpload(f"a video with this title is already on the channel: https://youtu.be/{dup['id']} "
                                   f"({dup['privacy']}) — use --force to upload anyway")
@@ -1950,6 +2007,12 @@ def publish(folder: str | Path, video: Optional[str] = None, when: Optional[str]
                "privacy": (v.get("status") or {}).get("privacyStatus", meta["privacy"]), "title": meta["title"],
                "uploaded_at": chn.iso(dt.datetime.now(dt.timezone.utc)), "video": Path(meta["video"]).name, "complete": False}
         stp.atomic_write_json(folder / "youtube-upload.json", rec)
+        if stale_stub and stale_stub != v["id"]:
+            try:
+                api("DELETE", f"{API}/videos?" + urllib.parse.urlencode({"id": stale_stub}))
+                log(f"✓ removed the unfinished earlier upload https://youtu.be/{stale_stub}")
+            except (YouTubeError, OSError) as e:
+                log(f"⚠ could not remove the unfinished earlier upload https://youtu.be/{stale_stub} ({e}) — delete it in YouTube Studio")
         log(f"✓ uploaded: {rec['url']} ({rec['privacy']}" + (f", publishes {meta['publish_at']}" if meta["publish_at"] else "") + ")")
         return rec
 

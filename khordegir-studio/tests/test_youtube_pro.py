@@ -356,6 +356,76 @@ def test_duplicate_guard_local_and_on_channel(studio, monkeypatch):
     assert r["ok"] is False and r["duplicate"] and "Upload again" in r["error"]
 
 
+def _stub(id_, title):
+    v = _vid(id_, title, privacy="private")
+    v["status"]["uploadStatus"] = "uploaded"
+    v["contentDetails"]["duration"] = "P0D"
+    return v
+
+
+def test_interrupted_upload_on_channel_is_continued_not_called_a_duplicate(studio, monkeypatch):
+    """A resumable upload shows on the channel as soon as it starts; after a dropped line, Publish/Resume continues it
+    instead of refusing it as "a video with this title is already on the channel"."""
+    ep = _episode(studio)
+    (ep / "final.mp4").write_bytes(b"\0" * (600 * 1024))
+    _client_saved()
+    _token()
+    title = "Medieval Christmas | Calm History for Bedtime"
+    g = Google(videos=[_stub("HALF", title)])
+    monkeypatch.setattr(yt, "CHUNK", 256 * 1024)
+    monkeypatch.setattr(yt, "http", g)
+    sf = yt.session_file(ep / "final.mp4")
+    yt._write_private(sf, {"location": "https://upload.example/s1", "video": str(ep / "final.mp4"), "size": 600 * 1024,
+                           "created": __import__("time").time(), "title": title})
+    g.received = 256 * 1024           # YouTube already holds the first chunk
+    logs = []
+    res = yt.publish(ep, when="2031-01-05T20:00:00Z", root=studio, log=logs.append, preflight=False, timing=False)
+    assert res["video_id"] == "VIDNEW" and g.received == 600 * 1024
+    assert any("own interrupted upload" in m for m in logs) and any("resuming" in m for m in logs)
+    assert sum(1 for c in g.calls if "upload/youtube/v3/videos" in c[1] and c[0] == "POST") == 0   # never a second upload
+    assert not any(c[0] == "DELETE" for c in g.calls)
+
+
+def test_unfinished_upload_of_an_older_render_is_replaced(studio, monkeypatch):
+    ep = _episode(studio)
+    (ep / "final.mp4").write_bytes(b"\0" * 1000)
+    _client_saved()
+    _token()
+    title = "Medieval Christmas | Calm History for Bedtime"
+    g = Google(videos=[_stub("HALF", title)])
+    monkeypatch.setattr(yt, "http", g)
+    # a session from an earlier render of the file (other key) — it can't continue with the new bytes
+    yt._write_private(yt.config_dir() / "uploads" / "final-old.json",
+                      {"location": "https://upload.example/old", "video": str(ep / "final.mp4"), "size": 999, "created": 0, "title": title})
+    logs = []
+    res = yt.publish(ep, when="2031-01-05T20:00:00Z", root=studio, log=logs.append, preflight=False, timing=False)
+    assert res["video_id"] == "VIDNEW"
+    assert any(c[0] == "DELETE" and "id=HALF" in c[1] for c in g.calls)
+    assert any("removed the unfinished earlier upload" in m for m in logs)
+
+
+def test_finished_or_foreign_same_title_video_still_blocks(studio, monkeypatch):
+    ep = _episode(studio)
+    (ep / "final.mp4").write_bytes(b"\0" * 1000)
+    _client_saved()
+    _token()
+    title = "Medieval Christmas | Calm History for Bedtime"
+    monkeypatch.setattr(yt, "http", Google(videos=[_stub("HALF", title)]))   # unfinished, but no Studio session for it
+    with pytest.raises(yt.DuplicateUpload, match="youtu.be/HALF"):
+        yt.publish(ep, when="2031-01-05T20:00:00Z", root=studio, log=lambda m: None, preflight=False, timing=False)
+
+
+def test_incomplete_read_is_a_network_error(monkeypatch):
+    import http.client
+    from khordegir import net
+
+    def boom(*a, **k):
+        raise http.client.IncompleteRead(b"")
+    monkeypatch.setattr(net, "request", boom)
+    with pytest.raises(OSError):
+        yt.http("GET", "https://www.googleapis.com/youtube/v3/videos?id=x")
+
+
 def test_slot_taken_on_channel_moves_to_next_free_slot(studio, monkeypatch):
     ep = _episode(studio)
     (ep / "final.mp4").write_bytes(b"\0" * 1000)
