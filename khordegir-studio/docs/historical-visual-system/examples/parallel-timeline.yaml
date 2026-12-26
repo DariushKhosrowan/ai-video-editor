@@ -3,7 +3,6 @@
   template: timeline
   duration: 12
   say: "Several changes unfolded over the following decades."
-  theme: mazda-living-atlas
   seed: 0
   title: "A sequence of changes"
   events:

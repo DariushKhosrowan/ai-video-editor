@@ -506,6 +506,12 @@ def lint_video(video_dir: str | Path, pkg_root: Path | None = None) -> list[tupl
     # every beat shows a picture (#20 addendum) · circles only on real evidence (#22) — visuals.py
     from .visuals import image_issues
     issues.extend(image_issues(vdir, doc, slides, root))
+    # historical documentary system (khordegir/history, docs/historical-visual-system/HANDOFF.md): theme registration for every
+    # project; the history: block (contract version, sources, asset registry) and historical scene payloads
+    from .history.validate import project_issues, slide_scene_issues, theme_issues
+    issues.extend(theme_issues(doc, slides, root))
+    issues.extend(project_issues(vdir, doc, root))
+    issues.extend(slide_scene_issues(vdir, doc, slides, schemas, aliases))
     issues.extend(fit_issues(vdir, yaml_path))
     return issues
 

@@ -1,0 +1,39 @@
+# history-foundation — Phase 1.1 fixture of the historical documentary visual system.
+# Synthetic placeholders only: no real places, dates or historical claims.
+# It proves the foundation, not the future map engine: the project-level `history:` block (contract version,
+# sources, asset registry pins) is validated by `python3 -m khordegir lint` (the pre-render gate) and
+# fingerprinted by `python3 -m khordegir history examples/history-foundation`. The beats use templates that
+# exist today (timeline, flight_route) in the selectable mazda-living-atlas theme.
+title: "Historical system foundation (synthetic fixture)"
+theme: mazda-living-atlas
+seed: 7
+presenter: hidden
+history:
+  contract: hsd/1.0.0
+  asset_registry: builtin
+  assets: [map.synthetic.open_valley]
+  sources:
+    - id: src.synthetic.fixture
+      title: "Synthetic fixture note"
+      type: editorial_note
+      note: "Placeholder data for engine tests; supports no historical claim."
+slides:
+  - template: timeline
+    say: "Several changes unfolded over the following decades."
+    title: "A sequence of changes"
+    seed: 1
+    events:
+      - {date: "Period 1", text: "A settlement expands"}
+      - {date: "Period 2", text: "Trade activity grows"}
+      - {date: "Period 3", text: "New crafts become more common"}
+  - template: flight_route
+    say: "The journey connected a chain of markets across the region."
+    title: "An overland trading route"
+    seed: 17
+    stops:
+      - {place: "City A", label: "City A"}
+      - {place: "City B", label: "City B", at: "City B"}
+      - {place: "City C", label: "City C", at: "City C"}
+    mode: ship
+    unit: km
+    show_distance: "false"

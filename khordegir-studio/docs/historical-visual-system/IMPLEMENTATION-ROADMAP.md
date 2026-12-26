@@ -1,10 +1,46 @@
 # Historical Visual System — Implementation Roadmap
 
+## Status — phased delivery (master implementation brief, 2026-12-26)
+
+The owner's master brief defines **eight phases**, delivered one phase or numbered sub-phase per session on branch
+`feat/historical-visual-system-spec-v1`, each tested, documented, committed, pushed and handed off
+(`HANDOFF.md` in this folder). Its numbering is authoritative; the older "Phase 0–7" plan in §3 below is kept as
+design input and is mapped in the last column.
+
+| Phase | Scope | Status | Older plan (§3) |
+|---|---|---|---|
+| 0 (spec) | Theme `mazda-living-atlas`, spec, contract draft, proposal schemas, examples | **Done** — PR #76, merged into master (ee6cc52) | Phase 0 (theme part) |
+| **1.1** | Deterministic scene foundation: HSD contract versioning, asset registry (local, sha256-pinned, licensed), semantic validation in the real lint gate, theme registration check, fx.js-identical seeded RNG, fingerprint CLI, tests | **Done** — this checkpoint | — |
+| 1.2 | Historical dates & uncertainty model (BCE/CE, approximate, ranges, calendars — no implicit conversion), date validation, timeline-consistency checks, source/claim coverage report | Next | Phase 2 (date parts) |
+| 1.3 | Stage-side foundation: `stage/history-core.js` loaded by stage.html (contract constants, seeded RNG via `Stage.fx`, normalised-coordinate → stage transform, easing tokens), Python/JS parity tests, one real preview+export smoke render through `render.py` | Planned | Phase 1 |
+| 2 | Cartographic engine (map data model, projections, layers, camera, routes, territories) integrated into the Stage | Planned | Phases 1, 3 |
+| 3 | Military & battle engine (vector unit packs, formations, movements, phases) | Planned | Phase 4 |
+| 4 | Timeline engine (parallel lanes, uncertain dates) & historical networks (trade, migration) | Planned | Phase 2 |
+| 5 | Documentary visual system: templates, transitions, annotations/evidence, five demo projects | Planned | Phase 5 |
+| 6 | AI scene authoring (structured data only, never images) | Planned | Phase 6 |
+| 7 | Studio integration (editor panels, asset browser, validation feedback, preview/export) | Planned | Phase 6 |
+| 8 | Production verification (all tests, determinism, preview/export parity, real video exports) | Planned | Phase 7 |
+
+### Phase 1.1 acceptance (verified 2026-12-27)
+
+- [x] `khordegir/history/` package: `contract.py`, `determinism.py`, `registry.py`, `themes.py`, `validate.py`.
+- [x] Contract `hsd/1.0.0`, registry format `1.0.0`, engine `1.1.0`, theme `mazda-living-atlas` `1.0.0`; version
+      compatibility rule enforced (SCENE-DATA-CONTRACT §11).
+- [x] Built-in asset registry `khordegir/assets/history/registry.json` with one synthetic hand-written SVG base map,
+      sha256-pinned; registry rejects URLs, absolute/`..` paths, missing files, hash mismatches, unknown licences,
+      rejected rights, mislabelled synthetic assets; never overrides or substitutes ids.
+- [x] Semantic validation inside `lint.lint_video` (the gate `build`/`render` run and the Studio "Lint deck" tool):
+      theme registration for every project, `history:` block, scene payloads of templates flagged `history_scene`.
+- [x] `python3 -m khordegir history <project>` — validation + reproducibility fingerprint (`--expect` check).
+- [x] Seeded RNG bit-identical to `stage/fx.js` (tested by running fx.js in node).
+- [x] Fixture `examples/history-foundation` lints 0 errors / 0 warnings; 88 new tests pass; doc schema tool passes.
+- [ ] Not in 1.1 (by design): dates/calendars (1.2), any Stage/JS rendering of historical data (1.3+).
+
 ## 0. Goal and current scope
 
 Goal: make reusable historical maps, timelines, formations, trade networks, evidence scenes and everyday-life explainers available through Khordegir's normal theme/template workflow. AI should create new episodes by filling structured slide data; it should not write per-video rendering code.
 
-This documentation/theme PR includes the optional Mazda theme, generated theme-list entry, specification, scene-data contract, future schemas, fixtures and AI implementation brief. It does **not** implement new map/battle templates.
+PR #76 (merged) included the optional Mazda theme, generated theme-list entry, specification, scene-data contract, future schemas, fixtures and AI implementation brief. It does **not** implement new map/battle templates.
 
 Not the goal: rebuild Khordegir, add a second project format, create an independent animation renderer, make twelve new template folders, copy another channel's signature art or simulate battles as a game.
 

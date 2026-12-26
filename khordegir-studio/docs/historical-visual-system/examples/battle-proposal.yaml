@@ -5,7 +5,6 @@
   mode: battle
   duration: 15
   say: "The two forces approached across an open valley."
-  theme: mazda-living-atlas
   seed: 4
   map_asset: map.demo.open_valley
   period_label: "Synthetic tactical demonstration"

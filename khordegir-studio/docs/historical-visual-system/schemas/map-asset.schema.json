@@ -7,6 +7,7 @@
   "properties":{
     "id":{"type":"string"},"file":{"type":"string","pattern":"^(?!https?://).+"},
     "license":{"type":"string"},"rights_verified":{"type":"boolean"},"period":{"type":"string"},"region":{"type":"string"},
+    "source_refs":{"type":"array","items":{"type":"string"}},"notes":{"type":"string"},
     "coordinate_system":{"type":"object","additionalProperties":false,
       "required":["source_space","render_space","projection","calibration"],
       "properties":{

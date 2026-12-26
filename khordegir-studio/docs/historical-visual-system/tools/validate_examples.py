@@ -13,6 +13,7 @@ import jsonschema
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
+STUDIO = ROOT.parents[1]  # khordegir-studio/
 SCHEMAS = ROOT / "schemas"
 EXAMPLES = ROOT / "examples"
 
@@ -70,8 +71,17 @@ def main() -> None:
         jsonschema.validate(read_json(EXAMPLES / fixture_name), schemas[schema_name])
         print("DATA OK", fixture_name)
 
+    # Real engine data (Phase 1.1): the built-in registry and the fixture project's history: block.
+    jsonschema.validate(read_json(STUDIO / "khordegir" / "assets" / "history" / "registry.json"),
+                        schemas["asset-registry.schema.json"])
+    print("DATA OK khordegir/assets/history/registry.json (built-in asset registry)")
+    fixture = read_yaml(STUDIO / "examples" / "history-foundation" / "video.yaml")
+    jsonschema.validate(fixture["history"], schemas["history-project.schema.json"])
+    print("DATA OK examples/history-foundation/video.yaml history: block")
+
     print("\nAll schema and example structure checks passed.")
-    print("Not tested: historical accuracy, rights clearance, local file existence, projection quality,")
+    print("Semantic checks (file existence, sha256, licences, references) run in `python3 -m khordegir lint`.")
+    print("Not tested here: historical accuracy, rights clearance, local file existence, projection quality,")
     print("Studio template registration, or preview/export parity.")
 
 

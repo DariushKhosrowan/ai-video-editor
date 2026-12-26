@@ -22,7 +22,6 @@ A currently registered route example:
       template: flight_route
       duration: 13
       say: "The journey connected a chain of markets across the region."
-      theme: mazda-living-atlas
       seed: 17
       title: "An overland trading route"
       stops:
@@ -47,7 +46,6 @@ Future consolidated map template proposal (not currently registered):
       mode: route
       duration: 14
       say: "The route connected several trading cities across the region."
-      theme: mazda-living-atlas
       seed: 17
       map_asset: map.central_asia.period_a
       period_label: "Researched period label"
@@ -81,7 +79,7 @@ This target shape becomes valid only after the history_map template and its sche
 | mode | Controlled enum in the template schema; no arbitrary mode strings. |
 | duration | Positive seconds within project/export limits. |
 | say | Narration used for cue matching. |
-| theme | Existing optional theme selector; mazda-living-atlas does not change old videos. |
+| theme | **Project-level** (`video.yaml → theme:`), never per slide: build/render pass the project theme to every slide, so a slide-level `theme:` is ignored by export (and lint warns it is an unknown field). Must name a registered theme (lint ERROR otherwise). mazda-living-atlas does not change old videos. |
 | seed | Stable integer; all decorative variation must repeat from it. |
 | x,y | Normalised map-viewBox values 0–1, origin top-left. |
 | certainty | high, medium, low, disputed or unknown. |
@@ -213,3 +211,64 @@ Warnings:
 - rights metadata incomplete.
 
 Schema validation proves structure only; it does not prove that the facts are true or assets are licensed.
+
+## 11. Implemented contract — HSD 1.0.0 (Phase 1.1)
+
+Everything above is the design. This section states what the code enforces today. The single machine-readable
+source is `khordegir/history/contract.py`; the JSON Schemas in `schemas/` mirror it for external tools.
+
+### 11.1 Versions
+
+| Version | Value | Where | Rule |
+|---|---|---|---|
+| HSD contract | `1.0.0` | `video.yaml → history.contract` (`hsd/1.0.0`, `hsd/1.0` or `1.0`) | same MAJOR, MINOR not newer than the Studio's; anything else is a blocking lint error, never reinterpreted |
+| Asset registry format | `1.0.0` | `registry.json → registry_version` | same rule |
+| Engine | `1.1.0` | `contract.ENGINE_VERSION` | part of every fingerprint; bump on any behaviour change that can alter output |
+| Theme | `mazda-living-atlas` `1.0.0` | `version:` in `Stage.defineTheme({...})` | bump on any token/type/motion change; the theme file's sha256 is part of the fingerprint |
+
+### 11.2 Project block (`video.yaml`, schema `schemas/history-project.schema.json`)
+
+    theme: mazda-living-atlas          # project level; must be a registered theme
+    history:
+      contract: hsd/1.0.0              # required
+      asset_registry: builtin          # default; or a JSON path inside the project folder (merged, never overriding)
+      assets: [map.synthetic.open_valley]   # asset ids the project pins; each must resolve
+      sources:                         # source records scenes cite by id
+        - {id: src.example, title: "…", type: scholarly_source, note: "what it supports", author: "…", year: 1999}
+
+Unknown keys, an unknown source `type`, duplicate ids, an unresolved asset or an unreadable registry are blocking
+errors. A project without `history:` is not affected (only the theme check applies to every project).
+
+### 11.3 Asset registry (schema `schemas/asset-registry.schema.json`)
+
+Built-in registry: `khordegir/assets/history/registry.json`. Required per asset: `id, name, kind, file, format,
+sha256, license, creator, rights_status, attribution, reconstruction, period` (optional: `region, culture, category,
+themes, source_url, license_url, historical_refs, dimensions, notes`).
+
+- `file` is relative to the registry folder: no URL, no absolute path, no `..`; it must exist and match `sha256`.
+- `rights_status`: `verified` (production), `synthetic` (own vector fixture, development), `pending` (WARN; development
+  only, will block production export), `rejected` (ERROR).
+- `reconstruction`: `authentic | replica | reconstruction | illustrative | synthetic` — a synthetic asset can never be
+  labelled authentic.
+- Licence `""/unknown/unspecified/none/all rights reserved` is an ERROR.
+- Resolution is exact; an unknown id gets a "did you mean" hint and is never substituted.
+
+### 11.4 Scene payload (validated now, rendered from Phase 2)
+
+`validate_scene` checks the keys `id, contract, seed, period_label, coordinate_space, map_asset, source_refs,
+asset_refs, places, routes, territories, edges, events` with the rules of §3–§5 and §10: slug ids unique per scene,
+normalised `[0, 1]` coordinates, controlled enums, `certainty: high|medium` requires `source_refs` (or lower the
+certainty), every reference resolves (sources, places, event targets, assets), every event has explicit timing
+(`cue` + `fallback_s`, `at_s` or `at`; never both `at_s` and `at`), `0 < duration_s <= 30`, easing only from
+`linear, soft_in_out, soft_out, slow_in_out, gentle_settle` (mapped to GSAP names in `contract.EASE_TOKENS`).
+
+Lint runs it on every slide whose template `schema.json` declares `"history_scene": true`. No registered template
+declares it yet; Phase 2's map template is the first.
+
+### 11.5 Determinism utilities
+
+- `determinism.canonical_json` / `fingerprint`: sorted keys, no whitespace, NaN rejected → sha256.
+- `determinism.rng_for(key)`: bit-identical to `Stage.fx.rngFor` (fx.js), tested against fx.js in node.
+- Random keys come only from `seed_key(project, slide_no, seed, element_id)`.
+- `python3 -m khordegir history <project> [--json] [--expect SHA]` prints contract/engine/theme/asset hashes and
+  the project fingerprint (contract + engine + theme sha + asset shas + parsed video.yaml).

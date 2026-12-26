@@ -1,0 +1,25 @@
+{
+  "registry_version": "1.0.0",
+  "notes": "Built-in historical asset registry. Every entry: stable id, local file pinned by sha256, licence, rights status and reconstruction status. Add assets only with verified rights or as clearly synthetic development fixtures. See docs/historical-visual-system/SCENE-DATA-CONTRACT.md §8.",
+  "assets": [
+    {
+      "id": "map.synthetic.open_valley",
+      "name": "Synthetic open valley (development base map)",
+      "kind": "map_base",
+      "file": "synthetic/open-valley.svg",
+      "format": "svg",
+      "sha256": "e2e0f57d344451f53933835ba264d8c0f1a8bbfa99c13b6a77133eabf669e926",
+      "license": "MIT (repository LICENSE); synthetic fixture, no third-party content",
+      "creator": "Khordegir Studio contributors (hand-written vector geometry)",
+      "rights_status": "synthetic",
+      "attribution": "None required; never present as a real place",
+      "reconstruction": "synthetic",
+      "period": "none (synthetic)",
+      "region": "none (synthetic)",
+      "category": "base_map",
+      "themes": ["mazda-living-atlas"],
+      "dimensions": [1600, 900],
+      "notes": "viewBox 0 0 1600 900 maps to map_viewbox [0,1]x[0,1], origin top-left. Development and test fixture only."
+    }
+  ]
+}

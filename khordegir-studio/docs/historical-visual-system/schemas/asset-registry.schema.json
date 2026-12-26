@@ -1,18 +1,44 @@
 {
-  "$schema":"https://json-schema.org/draft/2020-12/schema",
-  "$id":"https://khordegir.local/schemas/asset-registry-v1.json",
-  "title":"Historical visual asset record",
-  "type":"object","additionalProperties":false,
-  "required":["id","kind","file","license","rights_verified","reconstruction","period"],
-  "properties":{
-    "id":{"type":"string","pattern":"^[a-zA-Z0-9][a-zA-Z0-9._-]*$"},
-    "kind":{"enum":["map_base","map_overlay","terrain","unit_symbol","character_rig","character_pose","building_part","artifact_photo","document_scan","illustration","texture","sound","font"]},
-    "file":{"type":"string","pattern":"^(?!https?://).+"},
-    "license":{"type":"string","minLength":1},"source_url":{"type":"string","format":"uri"},
-    "creator":{"type":"string"},"rights_holder":{"type":"string"},
-    "rights_verified":{"type":"boolean"},"reconstruction":{"type":"boolean"},
-    "period":{"type":"string"},"region":{"type":"string"},
-    "dimensions":{"type":"array","items":{"type":"integer","minimum":1},"minItems":2,"maxItems":2},
-    "sha256":{"type":"string","pattern":"^[a-fA-F0-9]{64}$"},"notes":{"type":"string"}
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://khordegir.local/schemas/asset-registry-v1.json",
+  "title": "Historical asset registry file (registry_version 1.x)",
+  "description": "Structure of khordegir/assets/history/registry.json and of a project registry named by history.asset_registry. Mirrors khordegir/history/contract.py + registry.py; semantic checks (file exists, sha256 matches, licence acceptable, no id override) are done by the Python validator, not this schema.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["registry_version", "assets"],
+  "properties": {
+    "registry_version": {"type": "string", "pattern": "^1\\.[0-9]+(\\.[0-9]+)?$"},
+    "notes": {"type": "string"},
+    "assets": {"type": "array", "items": {"$ref": "#/$defs/asset"}}
+  },
+  "$defs": {
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "kind", "file", "format", "sha256", "license", "creator", "rights_status", "attribution", "reconstruction", "period"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9](?:[a-z0-9_.-]{0,94}[a-z0-9])?$"},
+        "name": {"type": "string", "minLength": 1},
+        "kind": {"enum": ["map_base", "map_overlay", "terrain", "unit_symbol", "building_part", "artifact_photo", "document_scan", "illustration", "texture", "sound", "font"]},
+        "file": {"type": "string", "minLength": 1, "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*://)(?!/)(?!.*(^|/)\\.\\.(/|$)).+"},
+        "format": {"enum": ["svg", "png", "jpg", "webp", "json", "geojson", "woff2", "wav", "ogg"]},
+        "sha256": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},
+        "license": {"type": "string", "minLength": 1},
+        "license_url": {"type": "string", "format": "uri"},
+        "creator": {"type": "string", "minLength": 1},
+        "source_url": {"type": "string", "format": "uri"},
+        "rights_status": {"enum": ["verified", "synthetic", "pending", "rejected"]},
+        "attribution": {"type": "string", "minLength": 1},
+        "reconstruction": {"enum": ["authentic", "replica", "reconstruction", "illustrative", "synthetic"]},
+        "period": {"type": "string", "minLength": 1},
+        "region": {"type": "string"},
+        "culture": {"type": "string"},
+        "category": {"type": "string"},
+        "themes": {"type": "array", "items": {"type": "string"}},
+        "historical_refs": {"type": "array", "items": {"type": "string"}},
+        "dimensions": {"type": "array", "items": {"type": "integer", "minimum": 1}, "minItems": 2, "maxItems": 2},
+        "notes": {"type": "string"}
+      }
+    }
   }
 }

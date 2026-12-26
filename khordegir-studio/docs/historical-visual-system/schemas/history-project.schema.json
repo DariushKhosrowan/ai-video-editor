@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://khordegir.local/schemas/history-project-v1.json",
+  "title": "video.yaml → history: block (HSD contract 1.x)",
+  "description": "Project-level historical scene data. Mirrors khordegir/history/contract.py (PROJECT_KEYS, SOURCE_*); validated by khordegir/history/validate.py inside `python3 -m khordegir lint` (the pre-render gate).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract"],
+  "properties": {
+    "contract": {"type": "string", "pattern": "^(hsd/)?1\\.[0-9]+(\\.[0-9]+)?$"},
+    "asset_registry": {"type": "string", "minLength": 1, "description": "'builtin' (default) or a registry JSON path relative to the project folder"},
+    "assets": {"type": "array", "items": {"type": "string", "pattern": "^[a-z0-9](?:[a-z0-9_.-]{0,94}[a-z0-9])?$"}},
+    "notes": {"type": "string"},
+    "sources": {"type": "array", "items": {"$ref": "#/$defs/source"}}
+  },
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "type", "note"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9](?:[a-z0-9_.-]{0,94}[a-z0-9])?$"},
+        "title": {"type": "string", "minLength": 1},
+        "type": {"enum": ["primary_source", "secondary_source", "scholarly_source", "museum_record", "archive_record", "dataset", "editorial_note"]},
+        "author": {"type": "string"},
+        "year": {"type": ["integer", "string"]},
+        "page": {"type": "string"},
+        "url": {"type": "string", "pattern": "^https?://"},
+        "access_date": {"type": "string"},
+        "supports": {"type": "array", "items": {"type": "string"}},
+        "note": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}
