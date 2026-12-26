@@ -136,11 +136,14 @@ def test_export_runs_finish_with_every_option_then_extras(tmp_path):
     assert extra["export"]["out"].endswith("My video.mp4")
     assert app.prefs()["fs"] == 70 and app.prefs()["musicTracks"] == "km-angevin-b,strain"  # the dialog's prefs were saved first
 
-    # defaults: Finish's own output name, the Upload quality (CRF 21 + its tuning), no music when it is off
+    # defaults: Finish's own output name, Smallest upload (AV1 / HEVC; H.264 Upload when neither works), no music when it is off
     app.export({"prefs": {"music": False, "logo": False}, "recording": "t.webm"})
     fin = chains[-1][0][0]["args"]
     assert "-o" not in fin and fin[fin.index("--crf") + 1] == "21" and "--music" not in fin and "--logo" not in fin
-    assert fin[fin.index("--quality") + 1] == "upload"
+    assert fin[fin.index("--quality") + 1] == "smallest"
+    app.export({"prefs": {"music": False, "logo": False}, "recording": "t.webm", "quality": "upload"})
+    fin = chains[-1][0][0]["args"]
+    assert fin[fin.index("--quality") + 1] == "upload" and fin[fin.index("--crf") + 1] == "21"  # Upload stays available
     app.export({"prefs": {"music": False, "logo": False, "exportQuality": "high"}, "recording": "t.webm", "quality": "high"})
     fin = chains[-1][0][0]["args"]
     assert fin[fin.index("--quality") + 1] == "high" and fin[fin.index("--crf") + 1] == "18"  # High stays available

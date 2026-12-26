@@ -568,7 +568,7 @@ def mix(video: str | Path, out: Optional[str | Path], spec: Dict[str, Any], log=
         log("music: Auto (smart) needs numpy (pip install numpy) — mixing at the manual level / ducking instead")
     if smart_ready(spec):
         post = (["-map", "0:v:0", "-c:v", "copy"] if has_v else []) + ["-map", "1:a:0", "-af", "ebur128=peak=true:framelog=quiet",
-                                                                     "-c:a", acodec, "-b:a", "192k", "-ar", "48000"]
+                                                                     "-c:a", acodec, "-b:a", str(spec.get("audio_bitrate") or "192k"), "-ar", "48000"]
         if tmp.suffix.lower() in (".mp4", ".mov", ".m4a"):
             post += ["-movflags", "+faststart"]
         post += ["-t", f"{dur:.3f}", str(tmp)]
@@ -593,7 +593,7 @@ def mix(video: str | Path, out: Optional[str | Path], spec: Dict[str, Any], log=
     args += ["-filter_complex", filter_graph(len(plan), dur, spec, durs)]
     if has_v:
         args += ["-map", "0:v:0", "-c:v", "copy"]
-    args += ["-map", "[aout]", "-c:a", acodec, "-b:a", "192k", "-ar", "48000"]
+    args += ["-map", "[aout]", "-c:a", acodec, "-b:a", str(spec.get("audio_bitrate") or "192k"), "-ar", "48000"]
     if tmp.suffix.lower() in (".mp4", ".mov", ".m4a"):
         args += ["-movflags", "+faststart"]
     args += ["-t", f"{dur:.3f}", str(tmp)]

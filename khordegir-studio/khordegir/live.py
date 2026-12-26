@@ -2258,7 +2258,7 @@ class LiveApp:
 
     # ---- Export… (one dialog: source, video, voice, music, logo, extras, output → one chained job)
     EXTRAS = ("stills", "cues", "build", "golden")
-    CRF = {"best": 15, "high": 18, "upload": 21, "small": 23}  # = perf.QUALITY (upload: CRF 21 + Upload tuning)
+    CRF = {"best": 15, "high": 18, "upload": 21, "smallest": 21, "small": 23}  # = perf.QUALITY (smallest: AV1/HEVC)
 
     def provenance(self, name: str, deep: bool = False) -> Dict[str, Any]:
         """For the Export dialog: which project the take belongs to (from its own sidecar / session) and whether its
@@ -2286,7 +2286,7 @@ class LiveApp:
 
     # ---- Export… (one dialog: source, video, voice, music, logo, extras, output → one chained job)
     EXTRAS = ("stills", "cues", "build", "golden")
-    CRF = {"best": 15, "high": 18, "upload": 21, "small": 23}  # = perf.QUALITY (upload: CRF 21 + Upload tuning)
+    CRF = {"best": 15, "high": 18, "upload": 21, "smallest": 21, "small": 23}  # = perf.QUALITY (smallest: AV1/HEVC)
 
     def export(self, body: Dict[str, Any]) -> Dict[str, Any]:
         """Run everything the Export dialog chose as ONE job: ``khordegir finish`` (voice → logo → music in that one
@@ -2320,9 +2320,9 @@ class LiveApp:
         # export profile (brand preset): global prefs ⊕ the profile ⊕ this project's own settings
         from . import profiles as _profiles
         prefs, prof = _profiles.effective_prefs(prefs, tproj, str(body.get("profile") or "auto"))
-        quality = str(body.get("quality") or prefs.get("exportQuality") or "upload")
+        quality = str(body.get("quality") or prefs.get("exportQuality") or "smallest")
         if quality not in self.CRF:
-            quality = "upload"
+            quality = "smallest"
         crf = self.CRF[quality]
         stem = re.sub(r"[^\w.\- ]+", "_", str(body.get("name") or "")).strip(" .")
         stem = re.sub(r"\.mp4$", "", stem, flags=re.I)

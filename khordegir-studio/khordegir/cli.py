@@ -247,8 +247,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_fin.add_argument("--rerender", action="store_true", help="Re-render visuals crisp from the beat sidecar and lay the recorded audio under them")
     p_fin.add_argument("--project", default=None, help="The project you expect: the take's OWN project (from its sidecar) is always used, and the export is refused when it differs; only a take that names no project at all uses this folder")
     p_fin.add_argument("--auto-crisp", action="store_true", help="As recorded, but when the recorded picture shows another project's slides, re-render the slides crisp from the take's project instead of refusing")
-    p_fin.add_argument("--quality", default=None, choices=("best", "high", "upload", "small"),
-                       help="Export quality: upload (default — smaller file, same look: CRF 21 + x264 aq-mode 3 + a peak "
+    p_fin.add_argument("--quality", default=None, choices=("best", "high", "upload", "smallest", "small"),
+                       help="Export quality: smallest (default — Smallest upload: AV1 (SVT-AV1) or HEVC (x265) when this "
+                            "ffmpeg has a working encoder, else the H.264 upload level; the smallest file that looks the same, "
+                            "slowest export; AAC 128k), upload (H.264, smaller file, same look: CRF 21 + x264 aq-mode 3 + a peak "
                             "bitrate cap near YouTube's recommended upload rate; about a third smaller than high), high (CRF 18), "
                             "best (CRF 15, biggest), small (CRF 23). See docs/export-quality.md")
     p_fin.add_argument("--crf", type=int, default=None, help="x264 CRF by hand (plain constant quality, no Upload tuning); "
@@ -961,11 +963,13 @@ def main(argv: Optional[List[str]] = None) -> int:
         from .voice_file import parse_lufs
         from .provenance import ProvenanceError
         try:
-            from .perf import QUALITY, DEFAULT_QUALITY
+            from .perf import QUALITY, DEFAULT_QUALITY, level_of, smallest_encoder
             _q = args.quality or (None if args.crf is not None else DEFAULT_QUALITY)
             _crf = args.crf if args.crf is not None else QUALITY[_q]
-            print(f"quality: {_q or 'custom'} (CRF {_crf}{', Upload tuning' if _q == 'upload' else ''})", flush=True)
-            res = finish(args.recording, out=args.out, rerender_slides=args.rerender, project=args.project, crf=_crf, upload=_q == "upload", watermark=wm,
+            _enc = smallest_encoder() if _q == "smallest" else ""
+            print(f"quality: {_q or 'custom'} " + (f"({_enc}{' — no AV1/HEVC encoder works here: H.264 Upload level' if _enc == 'libx264' else ''})"
+                                                    if _q == "smallest" else f"(CRF {_crf}{', Upload tuning' if _q == 'upload' else ''})"), flush=True)
+            res = finish(args.recording, out=args.out, rerender_slides=args.rerender, project=args.project, crf=_crf, upload=level_of(_q), watermark=wm,
                          voice=voice, log=lambda m: print(m, flush=True), music=mus,
                          voice_file=args.voice_file, voice_file_lufs=parse_lufs(args.voice_file_lufs), auto_crisp=args.auto_crisp,
                          resume=args.resume, only=args.only, progress=_progress_sink(args), argv=_argv_for_resume(argv))

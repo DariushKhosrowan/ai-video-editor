@@ -43,7 +43,7 @@ PROFILE_DEFAULTS: Dict[str, Any] = {
     "musicAuto": None, "musicStrength": "",
     "captionsFont": "", "captionsDirection": "ltr",
     "theme": "", "channelName": "", "channelHandle": "", "endScreen": True,
-    "exportQuality": "upload", "resolution": "1920x1080", "outputFolder": "",
+    "exportQuality": "smallest", "resolution": "1920x1080", "outputFolder": "",
     "note": "",
 }
 # profile key → Studio prefs key (the Export page reads prefs)
@@ -76,16 +76,18 @@ def store_path() -> Path:
     return config_dir() / "profiles.json"
 
 
-# a profile saved before the Upload level stored the old default "high" in every profile: that was no choice of yours,
-# so it reads as the new default (a profile saved since carries x-qualityV and keeps whatever you chose)
-QUALITY_V = 1
+# a profile saved before the Upload level stored the old default "high" in every profile, and one saved with x-qualityV 1
+# the next default "upload": no choice of yours, so it reads as the new default, Smallest upload (a profile saved since
+# carries x-qualityV 2 and keeps whatever you chose)
+QUALITY_V = 2
 
 
 def _norm(p: Dict[str, Any]) -> Dict[str, Any]:
     out = copy.deepcopy(PROFILE_DEFAULTS)
     p = p or {}
     out.update({k: v for k, v in p.items() if k in PROFILE_DEFAULTS or k.startswith("x-")})
-    if not p.get("x-qualityV") and p.get("exportQuality") == "high":
+    v = p.get("x-qualityV") or 0
+    if (v < 1 and p.get("exportQuality") == "high") or (v < 2 and p.get("exportQuality") == "upload"):
         out["exportQuality"] = PROFILE_DEFAULTS["exportQuality"]
     out["x-qualityV"] = QUALITY_V
     return out
