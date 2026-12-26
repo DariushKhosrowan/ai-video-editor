@@ -217,3 +217,7 @@ tests/
 ## مجوز
 
 MIT
+
+## Mazda Podcast editorial standard
+
+The channel-specific guidance for topic selection, historical sourcing, scripts, cold opens, titles, thumbnails, calm editing, Shorts and analytics lives in [the Mazda Podcast Editorial & Growth Playbook](khordegir-studio/docs/MAZDA-PODCAST-EDITORIAL-PLAYBOOK.md). The concise rules are also included in `khordegir-studio/channel.yaml` so new creator packages inherit the channel's positioning and packaging standards. The playbook supplements — it does not replace — the calm-history and series-specific rules in `khordegir-studio/PRINCIPLES.md`.
