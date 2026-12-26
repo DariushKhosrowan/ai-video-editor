@@ -89,6 +89,7 @@ class Google:
         self.received = 0
         self.put_401_once = False
         self.reports = {}
+        self.pls = []          # the channel's playlists: {"id", "title", "items"}
 
     def __call__(self, method, url, headers=None, data=None, timeout=300):
         h = dict(headers or {})
@@ -124,8 +125,13 @@ class Google:
             return 200, {}, b'{"id": "CAP1"}'
         if "thumbnails/set" in url:
             return 200, {}, b"{}"
+        if "/playlists?" in url and method == "POST":
+            pid = "PL1" if not self.pls else f"PL{len(self.pls) + 1}"
+            self.pls.append({"id": pid, "title": json.loads(data)["snippet"]["title"], "items": 0})
+            return 200, {}, json.dumps({"id": pid}).encode()
         if "/playlists?" in url:
-            return 200, {}, b'{"id": "PL1"}'
+            return 200, {}, json.dumps({"items": [{"id": x["id"], "snippet": {"title": x["title"]},
+                                                   "contentDetails": {"itemCount": x["items"]}} for x in self.pls]}).encode()
         if "/playlistItems?" in url and method == "POST":
             return 200, {}, b'{"id": "PI1"}'
         if "/playlistItems?" in url:
@@ -424,6 +430,37 @@ def test_incomplete_read_is_a_network_error(monkeypatch):
     monkeypatch.setattr(net, "request", boom)
     with pytest.raises(OSError):
         yt.http("GET", "https://www.googleapis.com/youtube/v3/videos?id=x")
+
+
+def test_playlist_is_reused_not_created_again(studio, monkeypatch):
+    """The id in playlists/<slug>.yaml gets reset by a git pull / self-update; the Studio must find the channel's
+    playlist by title instead of creating one more on every upload."""
+    from khordegir import playlists as P
+    ep = _episode(studio)
+    (ep / "final.mp4").write_bytes(b"\0" * 1000)
+    _client_saved()
+    _token()
+    P.save({"slug": "calm-medieval", "title": "Calm Medieval Life | History for Bedtime", "description": "d", "tags": [],
+            "episodes": [{"slug": "medieval-christmas-en", "title": "Medieval Christmas"}]}, studio)
+    g = Google()
+    g.pls = [{"id": "PLsmall", "title": "Calm Medieval Life | History for Bedtime", "items": 1},
+             {"id": "PLbig", "title": "Calm Medieval Life | History for Bedtime", "items": 5}]
+    monkeypatch.setattr(yt, "http", g)
+    logs = []
+    pid = yt.ensure_playlist("calm-medieval", None, studio, logs.append)
+    assert pid == "PLbig" and not any(c[0] == "POST" and "/playlists?" in c[1] for c in g.calls)
+    assert any("delete the other copies" in m and "PLsmall" in m for m in logs)
+    # the repo file is reset (git pull): the id outside the repo still finds it, still no new playlist
+    pl = P.load("calm-medieval", studio)
+    pl["youtube_playlist_id"] = ""
+    (P.path_of("calm-medieval", studio)).write_text((P.path_of("calm-medieval", studio)).read_text().replace("PLbig", ""))
+    assert yt.ensure_playlist("calm-medieval", None, studio, lambda m: None) == "PLbig"
+    assert not any(c[0] == "POST" and "/playlists?" in c[1] for c in g.calls)
+    # a playlist that really does not exist is created once, then reused
+    g.pls = []
+    a = yt.ensure_playlist("calm-medieval", None, studio, lambda m: None)
+    b = yt.ensure_playlist("calm-medieval", None, studio, lambda m: None)
+    assert a == b and sum(1 for c in g.calls if c[0] == "POST" and "/playlists?" in c[1]) == 1
 
 
 def test_slot_taken_on_channel_moves_to_next_free_slot(studio, monkeypatch):

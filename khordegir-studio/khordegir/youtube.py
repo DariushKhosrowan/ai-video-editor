@@ -1659,18 +1659,90 @@ def upload_captions(video_id: str, srt: Path, language: str = "en", name: str = 
     return api("POST", f"{UPLOAD}/captions?uploadType=multipart&part=snippet", ctype=f"multipart/related; boundary={boundary}", raw=body)
 
 
+_PLAYLIST_LOCK = threading.Lock()
+
+
+def _playlist_cache_file() -> Path:
+    return config_dir() / "youtube-playlists.json"
+
+
+def _playlist_cache() -> Dict[str, Any]:
+    try:
+        return json.loads(_playlist_cache_file().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def _remember_playlist(channel_id: str, slug: str, pid: str) -> None:
+    c = _playlist_cache()
+    c.setdefault(channel_id or "-", {})[slug] = pid
+    _write_private(_playlist_cache_file(), c)
+
+
 def ensure_playlist(slug: str, token: Optional[str], root: Path, log: Callable[[str], None] = print) -> str:
+    """The YouTube playlist of this series — created only when the channel really has none with its title.
+
+    The id kept in playlists/<slug>.yaml is lost whenever that tracked file is reset (git pull, self-update, a second
+    checkout, the background uploader's own copy), and a dropped answer to the create call made a retry create it
+    again — both made a new playlist per upload. Now: the id is also kept outside the repo (per channel), and before
+    creating, the channel's own playlists are searched by title; an existing one is reused (the one with the most
+    videos when there are several). One create at a time (lock)."""
     pl = pls.load(slug, root)
-    if pl.get("youtube_playlist_id"):
-        return pl["youtube_playlist_id"]
-    ch = chn.load(root)
-    body = {"snippet": {"title": pl["title"][:150], "description": pl["description"][:5000], "tags": pl["tags"],
-                        "defaultLanguage": ch.get("language", "en")}, "status": {"privacyStatus": pl.get("privacy") or "public"}}
-    j = api("POST", f"{API}/playlists?part=snippet,status", body)
-    pl["youtube_playlist_id"] = j["id"]
-    pls.save(pl, root)
-    log(f"created the YouTube playlist '{pl['title']}' ({j['id']})")
-    return j["id"]
+    try:
+        chan = (whoami() or {}).get("channel_id", "")
+    except (YouTubeError, OSError):
+        chan = ""
+    with _PLAYLIST_LOCK, _file_lock(config_dir() / "youtube-playlists.lock"):
+        known = (_playlist_cache().get(chan or "-") or {}).get(slug) or pl.get("youtube_playlist_id") or ""
+        mine = channel_playlists()
+        ids = {x["id"] for x in mine}
+        if known and known in ids:
+            pid = known
+        else:
+            same = [x for x in mine if _same_title(x["title"], pl["title"][:150])]
+            if same:
+                pick = max(same, key=lambda x: x.get("item_count", 0))
+                pid = pick["id"]
+                log(f"using the channel's existing playlist '{pl['title']}' ({pid})")
+                if len(same) > 1:
+                    log(f"⚠ the channel has {len(same)} playlists named '{pl['title']}' — kept {pid} "
+                        f"({pick.get('item_count', 0)} videos); delete the other copies in YouTube Studio: "
+                        + ", ".join(f"https://www.youtube.com/playlist?list={x['id']} ({x.get('item_count', 0)} videos)"
+                                    for x in same if x["id"] != pid))
+            else:
+                ch = chn.load(root)
+                body = {"snippet": {"title": pl["title"][:150], "description": pl["description"][:5000], "tags": pl["tags"],
+                                    "defaultLanguage": ch.get("language", "en")},
+                        "status": {"privacyStatus": pl.get("privacy") or "public"}}
+                j = api("POST", f"{API}/playlists?part=snippet,status", body)
+                pid = j["id"]
+                log(f"created the YouTube playlist '{pl['title']}' ({pid})")
+        _remember_playlist(chan, slug, pid)
+    if pl.get("youtube_playlist_id") != pid:
+        pl["youtube_playlist_id"] = pid
+        pls.save(pl, root)
+    return pid
+
+
+def _file_lock(path: Path):
+    """An exclusive lock across processes (the Studio and the background uploader); a no-op where fcntl is missing."""
+    import contextlib
+
+    @contextlib.contextmanager
+    def cm():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            import fcntl
+        except ImportError:
+            yield
+            return
+        with open(path, "a+") as fh:
+            fcntl.flock(fh, fcntl.LOCK_EX)
+            try:
+                yield
+            finally:
+                fcntl.flock(fh, fcntl.LOCK_UN)
+    return cm()
 
 
 def add_to_playlist(playlist_id: str, video_id: str, token: Optional[str] = None) -> Dict[str, Any]:
@@ -2042,8 +2114,11 @@ def publish(folder: str | Path, video: Optional[str] = None, when: Optional[str]
         if not meta["playlist"]:
             return {"skipped": "no playlist"}
         pid = ensure_playlist(meta["playlist"], None, r, log)
-        add_to_playlist(pid, vid(ctx), None)
-        log(f"✓ added to playlist {meta['playlist']}")
+        if any(it["video_id"] == vid(ctx) for it in playlist_items(pid)):
+            log(f"✓ already in playlist {meta['playlist']}")
+        else:
+            add_to_playlist(pid, vid(ctx), None)
+            log(f"✓ added to playlist {meta['playlist']}")
         return {"playlist_id": pid}
 
     def do_schedule(ctx):
