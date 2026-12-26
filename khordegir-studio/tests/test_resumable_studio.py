@@ -68,7 +68,7 @@ def test_job_panel_js_parses_and_models_progress(tmp_path):
     const m = jp.model(job);
     const out = { line: m.line, overall: Math.round(m.overall), eta: m.eta, rate: m.rate, n: m.steps.length,
       failed: jp.model(Object.assign({}, job, { status: "failed", inner: Object.assign({}, job.inner, { steps: job.inner.steps.map((s) => s.name === "visuals" ? Object.assign({}, s, { status: "failed", error: "boom" }) : s) }) })).line,
-      time: jp.fmtTime(3725), mbs: jp.fmtRate(5 * 1048576, "B/s") };
+      time: jp.fmtTime(3725), mbs: jp.fmtRate(5 * 1048576, "B/s"), kbs: jp.fmtRate(48 * 1024, "B/s"), bs: jp.fmtRate(700, "B/s") };
     console.log(JSON.stringify(out));
     """
     cjs = tmp_path / "job-panel.cjs"  # the repo's package.json says "type": "module"; the panel is a classic script
@@ -79,7 +79,7 @@ def test_job_panel_js_parses_and_models_progress(tmp_path):
     assert out["line"] == "Step 2/4 · Re-render the slides crisp · beat 41/76 · 54%"
     assert out["overall"] == 20 and out["eta"] == 80 and out["rate"] == "12 fps" and out["n"] == 4
     assert out["failed"] == "✗ Stopped at step 2/4: Re-render the slides crisp"
-    assert out["time"] == "1:02:05" and out["mbs"] == "5.0 MB/s"
+    assert out["time"] == "1:02:05" and out["mbs"] == "5.00 MB/s" and out["kbs"] == "48.0 KB/s" and out["bs"] == "700 B/s"
 
 
 try:

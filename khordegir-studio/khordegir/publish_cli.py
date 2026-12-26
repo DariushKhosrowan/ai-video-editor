@@ -297,7 +297,7 @@ class _PublishReporter:
         if u.get("state") == "retrying":
             return t + " · ⚠ " + (u.get("note") or "reconnecting")
         if u.get("rate"):
-            t += f" · {u['rate'] / 1048576:.2f} MB/s"
+            t += " · " + __import__("khordegir.net", fromlist=["fmt_rate"]).fmt_rate(u["rate"])
         if u.get("eta") is not None:
             t += f" · {_hms(u['eta'])} left"
         return t
