@@ -1,6 +1,6 @@
-# Why Do Greece and Turkey Remember the Fall of Constantinople So Differently? — Mazda Media publish plan
+# Why Do Greece and Turkey Remember the Fall of Constantinople So Differently? — Mazda Podcast publish plan
 
-**One Past, Two Memories · Episode 4** — A Mazda Media history series. *The past happened once. Its meaning did not.*
+**One Past, Two Memories · Episode 4** — A Mazda Podcast history series. *The past happened once. Its meaning did not.*
 Series bible: `playlists/one-past-two-memories.md` · format: documentary series type (PRINCIPLES.md → "Series: One Past, Two Memories").
 
 One morning, two words: the Ottoman and Turkish memory of the Fetih (Fatih, the prophecy, Kayser-i Rum, Ulubatlı Hasan, the Republic's distance and the anniversary's return) and the Greek memory of the Halosis (laments, the Marble Emperor, the Great Idea, Mystras); Hagia Sophia from 1453 to 2020; and what fits neither: Christian troops on both sides, the Union quarrel, Critobulus, Gennadios, the Romans, and the 1955 pogrom.
@@ -77,24 +77,24 @@ Music: "Echoes of Time v2" by Kevin MacLeod (incompetech.com); "Desert City" by 
 
 Images via Wikimedia Commons: 7 public-domain / CC0 pictures; photos and scans by Carole Raddato from FRANKFURT, Germany (CC BY-SA 2.0); Arild Vågen, Ronan Reinart, Кардам (CC BY-SA 3.0); Bombon mi, Peter Christian Riemann (CC BY-SA 4.0). Full list: img/LICENSES.md in the project.
 
-One Past, Two Memories — A Mazda Media history series. The past happened once. Its meaning did not. Every episode compares how different societies remember the same past.
+One Past, Two Memories — A Mazda Podcast history series. The past happened once. Its meaning did not. Every episode compares how different societies remember the same past.
 Next in One Past, Two Memories: Why Do America and Vietnam Remember the Vietnam War So Differently?
 
-Subscribe to Mazda Media for the next episode of the series.
+Subscribe to Mazda Podcast for the next episode of the series.
 
-#history #historydocumentary #constantinople #1453 #mazdamedia
+#history #historydocumentary #constantinople #1453 #mazdapodcast
 ```
 Chapters are estimates at 145 wpm: **re-time them from the real take** (0:00 first, ≥ 10 s each).
 
 ## 5. Tags
 
-fall of constantinople, 1453, constantinople, istanbul, mehmed the conqueror, constantine xi, hagia sophia, byzantine empire, ottoman empire, greece and turkey, how history is remembered, historical memory, one past two memories, history documentary, history explained, mazda media
+fall of constantinople, 1453, constantinople, istanbul, mehmed the conqueror, constantine xi, hagia sophia, byzantine empire, ottoman empire, greece and turkey, how history is remembered, historical memory, one past two memories, history documentary, history explained, mazda podcast
 
 ## 6. Pinned comment
 
 In your school, was 1453 taught as a conquest or as a fall? Tell us where you studied, and what you learned about it. 📜
 
-This is episode 4 of One Past, Two Memories, a mazda media history series: how different societies remember the same past. Next: Why Do America and Vietnam Remember the Vietnam War So Differently?
+This is episode 4 of One Past, Two Memories, a mazda podcast history series: how different societies remember the same past. Next: Why Do America and Vietnam Remember the Vietnam War So Differently?
 
 ## 7. End screen (last 20 s)
 

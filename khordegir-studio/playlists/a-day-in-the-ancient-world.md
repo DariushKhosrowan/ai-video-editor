@@ -1,7 +1,7 @@
-# SERIES PLAN — A Day in the Ancient World | Calm History (Mazda Media)
+# SERIES PLAN — A Day in the Ancient World | Calm History (Mazda Podcast)
 
 > Source of truth for this playlist. Any AI or person continuing the series starts here, then reads
-> `PRINCIPLES.md` → "Mazda Media channel theme" (calm format) and → "Series: A Day in the Ancient World".
+> `PRINCIPLES.md` → "Mazda Podcast channel theme" (calm format) and → "Series: A Day in the Ancient World".
 > Playlist file: `playlists/a-day-in-the-ancient-world.yaml` — THE source of truth for each episode's status and YouTube link
 > (planned → scripted → recorded → exported → published, forward only). Never edit statuses in this file: the table in §6 is
 > generated. Change ONE episode with `python3 -m khordegir playlist status a-day-in-the-ancient-world <slug> <status> [--url …]`
@@ -71,7 +71,7 @@ no cliffhangers, no unanswered open loops, no shock).
 7. Titles and thumbnails promise exactly what the cold open delivers.
 8. **Authentic host (2026-12-25, PRINCIPLES #26–#30, docs/authenticity.md)**: the cold open's FIRST sentence is the hook
    (startling fact, source quote, mystery question or vivid moment — strong content, calm voice); the sign-on "I'm Dariush,
-   and this is Mazda Media." (first name only) opens beat 2 with the welcome; about one gentle reflection every ~5 minutes,
+   and this is Mazda Podcast." (first name only) opens beat 2 with the welcome; about one gentle reflection every ~5 minutes,
    kept apart from the source; record `authenticity.opening` / `angle` and the thumbnail `composition`, and change the hook
    type, title pattern and thumbnail composition from the previous episode.
 

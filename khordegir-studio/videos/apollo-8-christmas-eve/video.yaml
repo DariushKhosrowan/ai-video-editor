@@ -1,4 +1,4 @@
-# Mazda Media · The Christmas Photo That Changed How We See Earth — SOURCE OF TRUTH (edit this file). Style kit: viral-v2 · theme mazda-media.
+# Mazda Podcast · The Christmas Photo That Changed How We See Earth — SOURCE OF TRUTH (edit this file). Style kit: viral-v2 · theme mazda-media.
 # 80 beats · ~7:10 at 150 wpm. Apollo 8 (21–27 Dec 1968): the gamble, the far side, Earthrise, the Christmas Eve broadcast.
 # Visual density (PRINCIPLES #20): own picture per beat, fast-cut opening. Real public-domain NASA photos first (img/LICENSES.md); AI only for symbolic beats.
 # say = teleprompter text. Check: python3 -m khordegir lint .   Review: python3 -m khordegir stills .   Record: python3 -m khordegir live .
@@ -29,7 +29,7 @@ chapters:
   short: Coming home
   image: b034-ai-radio.jpg
 podcast:
-  show: Mazda Media
+  show: Mazda Podcast
   host: Dariush Khosrowan
 copy:
 - mp4
@@ -141,7 +141,7 @@ youtube:
   - moon mission
   - artemis ii
   - history explained
-  - mazda media
+  - mazda podcast
   political: false
   pinned_comment: Would you have said yes to flying around the Moon with only 16 weeks to prepare?
   shorts:
@@ -663,7 +663,7 @@ slides:
   chapter_title: PART 3 · THE FAR SIDE
   say: Quick pause. If you're enjoying this, subscribe. It really helps a small channel.
   text: If you're enjoying this, *subscribe*. It helps a small channel.
-  channel: Mazda Media
+  channel: Mazda Podcast
   at: subscribe
   image: b041-tranquility.jpg
   dim: 0.4

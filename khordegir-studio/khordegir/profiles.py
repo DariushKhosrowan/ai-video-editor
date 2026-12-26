@@ -3,7 +3,7 @@
 A profile bundles the logo watermark (file, position, size, opacity, margin), intro/outro, music defaults, captions
 (font, direction), theme, channel name/handle, end screen, quality (CRF), resolution and output folder. Built-ins:
 
-* **Mazda Media** — English videos: the gold flame-crest "M" logo, theme ``mazda-media``, LTR captions.
+* **Mazda Podcast** — English videos: the gold flame-crest "M" logo, theme ``mazda-media``, LTR captions.
 * **Sleep Stories** — English "history stories for sleep" (slow, ~2 h narration): Background music switched on with
   the ``sleep`` preset (calm piano bed ``sleep-relaxing-piano``, constant ~-30 LUFS, no ducking, 5 s / 10 s fades,
   seamless 8 s loop crossfades). Chosen by hand (Studio → Export → Profile), never automatically by language. No logo yet.
@@ -54,9 +54,9 @@ PREFS_KEYS = {"logo": "logo", "logoFile": "logoFile", "logoPos": "logoPos", "log
               "musicAuto": "musicAuto", "musicStrength": "musicStrength"}
 
 BUILTINS: Dict[str, Dict[str, Any]] = {
-    "mazda-media": {"name": "Mazda Media", "languages": ["en"], "builtin": True, "logo": True, "logoFile": "default",
+    "mazda-media": {"name": "Mazda Podcast", "languages": ["en"], "builtin": True, "logo": True, "logoFile": "default",
                     "theme": "mazda-media", "captionsFont": "Inter", "captionsDirection": "ltr",
-                    "channelName": "Mazda Media", "endScreen": True,
+                    "channelName": "Mazda Podcast", "endScreen": True,
                     "note": "English videos · gold flame-crest M logo (assets/logos/mazda-media-512.png)"},
     "sleep-stories": {"name": "Sleep Stories", "languages": [], "builtin": True, "logo": False, "logoFile": "",
                       "captionsFont": "Inter", "captionsDirection": "ltr", "endScreen": True,
@@ -256,7 +256,7 @@ def prefs_from_profile(profile: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     elif not profile.get("logoFile"):
         out["logo"] = False  # a profile without a logo file never borrows another brand's logo
     if profile.get("logoFile") == "default":
-        out["logoFile"] = ""  # the bundled Mazda Media crest (watermark.DEFAULT_LOGO)
+        out["logoFile"] = ""  # the bundled Mazda Podcast crest (watermark.DEFAULT_LOGO)
     return out
 
 
@@ -352,7 +352,7 @@ def set_language(lang: str, pid: str) -> None:
 
 
 def reset_map() -> Dict[str, str]:
-    """Language → profile back to the built-in defaults (Persian/Arabic → Khordegir, English → Mazda Media)."""
+    """Language → profile back to the built-in defaults (Persian/Arabic → Khordegir, English → Mazda Podcast)."""
     with _LOCK:
         doc = load()
         doc["map"] = dict(DEFAULT_MAP)

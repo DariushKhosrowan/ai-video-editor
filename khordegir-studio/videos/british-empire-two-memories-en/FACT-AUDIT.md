@@ -1,6 +1,6 @@
 # FACT-AUDIT — Mutiny or War of Independence? Why Britain and India Remember the Empire So Differently
 
-Mazda Media · One Past, Two Memories, Ep 2 · checked 2026-12-25. Every claim in `process/beats.py` carries an E-number
+Mazda Podcast · One Past, Two Memories, Ep 2 · checked 2026-12-25. Every claim in `process/beats.py` carries an E-number
 (its `source:` field). Status: ✅ verified on the opened source · ⚠️ verified but worded carefully / disputed · 🔎 rests on a
 search snippet only (not opened) — **flagged for the owner**.
 

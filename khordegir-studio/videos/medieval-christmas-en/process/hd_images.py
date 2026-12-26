@@ -24,7 +24,7 @@ HERE = Path(__file__).resolve().parent
 IMG = HERE.parent / "img"
 OUT = IMG / "hd"
 CACHE = Path.home() / ".cache" / "khordegir-commons"
-UA = {"User-Agent": "KhordegirStudio/1.0 (Mazda Media; dariushkhosrovan@gmail.com)"}
+UA = {"User-Agent": "KhordegirStudio/1.0 (Mazda Podcast; dariushkhosrovan@gmail.com)"}
 
 # name: (Commons title, request width or 0 = original, kind, grade reference in img/, options)
 #   kind full   = whole picture, long side ~3200 (traverses / push-ins)

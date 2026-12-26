@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""What Was a Day Like at Persepolis? (Mazda Media · A Day in the Ancient World, Ep 3) — SOURCE OF THE NARRATION.
+"""What Was a Day Like at Persepolis? (Mazda Podcast · A Day in the Ancient World, Ep 3) — SOURCE OF THE NARRATION.
 
-Calm format (PRINCIPLES.md → "Mazda Media channel theme" + "Series: A Day in the Ancient World", hook rules §4b of the
+Calm format (PRINCIPLES.md → "Mazda Podcast channel theme" + "Series: A Day in the Ancient World", hook rules §4b of the
 series plan): ~110 wpm, short even sentences, marked pauses, no gore, never mentions sleep.
 Owner direction (2026-12-24): story craft of the history videos that broke out (Johnny Harris, Fall of Civilizations,
 Kurzgesagt, OverSimplified, top "a day in the life" videos): a vivid true human moment first, a burning question inside 15 s,
@@ -54,7 +54,7 @@ beat(1, "Nine had sons, and each was given about twenty quarts of grain. "
         "By the end of tonight, you'll know what everyone around them was paid, who signed for it, "
         "and why a clerk would write down a birth at all. And we'll come back to that difference.",
      "img/pp-tablet-2.jpg", writer_note="The payoff promise. Even and unhurried.", source="F1, F12")
-beat(1, "Welcome to Mazda Media. Pour yourself something warm, and settle in. [pause 1s] "
+beat(1, "Welcome to Mazda Podcast. Pour yourself something warm, and settle in. [pause 1s] "
         "Tonight we spend a day at Persepolis, in the south of modern Iran, in the reign of Darius the Great. Its own people called it Parsa. [pause 1s] "
         "Not through the eyes of kings, this time, but through their paperwork.",
      "img/pp-terrace.jpg", source="F2")

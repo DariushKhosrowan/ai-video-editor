@@ -1,4 +1,4 @@
-/* Khordegir Studio — "calm cinema" layer (edit_style: calm). The Mazda Media calm-history look (PRINCIPLES.md → Calm cinema).
+/* Khordegir Studio — "calm cinema" layer (edit_style: calm). The Mazda Podcast calm-history look (PRINCIPLES.md → Calm cinema).
 
    Calm, but alive: nothing flashes, whooshes or cuts fast, yet the picture is never still.
      * camera: every photo/clip on a beat makes ONE slow, eased move end-to-end over its own time on screen

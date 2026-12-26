@@ -52,7 +52,7 @@
 | img/b068-hammersmith.jpg | 68 | Hammersmith Bridge Detail | bixentro | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Hammersmith_Bridge_Detail.jpg |
 | img/b071-tideway-putney.jpg | 71 | Putney Embankment, Thames Tideway Tunnel construction | AndyScott | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Putney_Embankment,_Thames_Tideway_Tunnel_construction.jpg |
 | img/b075-tideway-con.jpg | 75 | Thames Tideway construction site, Putney | Ian Alexander | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Thames_Tideway_construction_site,_Putney.jpg |
-| img/b081-end-banned.jpg | 81 | Thumbnail of this channel's video 'The Countries That Banned Christmas (And Lost)' (end-screen slot) | Mazda Media | Channel's own thumbnail (see that video's img/LICENSES.md) | videos/countries-that-banned-christmas/thumbnail.jpg |
-| img/b081-end-congress.jpg | 81 | Thumbnail of this channel's video 'Can Congress Stop Trump's War?' (end-screen slot) | Mazda Media | Channel's own thumbnail (see that video's img/LICENSES.md) | videos/can-congress-stop-the-war/thumbnail.jpg |
+| img/b081-end-banned.jpg | 81 | Thumbnail of this channel's video 'The Countries That Banned Christmas (And Lost)' (end-screen slot) | Mazda Podcast | Channel's own thumbnail (see that video's img/LICENSES.md) | videos/countries-that-banned-christmas/thumbnail.jpg |
+| img/b081-end-congress.jpg | 81 | Thumbnail of this channel's video 'Can Congress Stop Trump's War?' (end-screen slot) | Mazda Podcast | Channel's own thumbnail (see that video's img/LICENSES.md) | videos/can-congress-stop-the-war/thumbnail.jpg |
 
 <!-- khordegir generate: end -->

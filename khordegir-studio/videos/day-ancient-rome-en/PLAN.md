@@ -1,7 +1,7 @@
-# What Was a Normal Day Like in Ancient Rome? — Mazda Media publish plan
+# What Was a Normal Day Like in Ancient Rome? — Mazda Podcast publish plan
 
-**Mazda Media · A Day in the Ancient World, Episode 1** (series plan: `playlists/a-day-in-the-ancient-world.md`;
-format: PRINCIPLES.md → "Mazda Media channel theme" + "Series: A Day in the Ancient World").
+**Mazda Podcast · A Day in the Ancient World, Episode 1** (series plan: `playlists/a-day-in-the-ancient-world.md`;
+format: PRINCIPLES.md → "Mazda Podcast channel theme" + "Series: A Day in the Ancient World").
 One summer day in the Roman world, c. AD 100, told through Pliny the Younger's own letter to his friend Fuscus (Letter 9.36),
 with his uncle Pliny the Elder, old Spurinna, his wife Calpurnia, and Martial's hours of the Roman day.
 
@@ -71,7 +71,7 @@ A Day in the Ancient World: one ordinary day in one real place in history, told 
 Chapters follow `script.md` (110 wpm estimate); **re-time them from the real take** before publishing (00:00 first, ≥ 10 s each).
 
 ## 4. Tags
-calm history, history for bedtime, relaxing history, history stories, a day in the life, ancient rome, daily life in ancient rome, roman daily life, pliny the younger, pliny letters, roman baths, roman hours, roman dinner, martial epigrams, ancient history documentary, history to fall asleep to, mazda media
+calm history, history for bedtime, relaxing history, history stories, a day in the life, ancient rome, daily life in ancient rome, roman daily life, pliny the younger, pliny letters, roman baths, roman hours, roman dinner, martial epigrams, ancient history documentary, history to fall asleep to, mazda podcast
 
 ## 5. Pinned comment
 > Thank you for spending a Roman summer day with us. 🏛️ Pliny thought in a darkened room every morning before letting in the light. Which part of his day would you keep: the quiet first hour, the rest at the sixth hour, or the long dinner with a book read aloud?

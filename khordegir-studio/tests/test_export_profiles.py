@@ -109,7 +109,7 @@ def test_studio_export_and_cli_use_the_profile_logo(tmp_path, monkeypatch):
     monkeypatch.setattr(app.jobs, "start_chain", lambda steps, cwd, extra=None, **k: started.setdefault("steps", steps) and "jid")
     info = app.export({"recording": "take-1.webm", "crisp": True, "prefs": {"logo": True}})
     args = started["steps"][0]["args"]
-    assert "--logo" in args and str(wm.DEFAULT_LOGO.resolve()) in args and info["profile"].startswith("Auto: Mazda Media")
+    assert "--logo" in args and str(wm.DEFAULT_LOGO.resolve()) in args and info["profile"].startswith("Auto: Mazda Podcast")
     assert args[args.index("--profile") + 1] == "none"
     pf.set_project_override(en, "khordegir")
     started.clear()
@@ -147,7 +147,7 @@ def test_export_page_profile_switcher_badge_and_override(tmp_path):
         pg.wait_for_function("window.studio && window.studio.ready", timeout=30000)
         pg.evaluate("window.studio.openExport()")
         pg.wait_for_function("document.querySelector('#exProfileBadge').textContent.length > 0")
-        assert pg.inner_text("#exProfileBadge") == "Auto: Mazda Media (detected English)"
+        assert pg.inner_text("#exProfileBadge") == "Auto: Mazda Podcast (detected English)"
         pg.select_option("#exProfile", "khordegir")
         pg.wait_for_function("document.querySelector('#exProfileBadge').textContent.startsWith('Khordegir')")
         assert pf.resolve(proj)["id"] == "khordegir"

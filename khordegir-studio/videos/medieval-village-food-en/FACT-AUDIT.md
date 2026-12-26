@@ -1,4 +1,4 @@
-# Fact audit — What Medieval Villagers Ate Through the Year (Mazda Media, calm history), 2026-12-22
+# Fact audit — What Medieval Villagers Ate Through the Year (Mazda Podcast, calm history), 2026-12-22
 
 Every narration beat (34, see `script.md` / `process/beats.py`) is mapped to the fact(s) it states. Each fact was checked on
 2026-12-22 against a source that was **opened**: the *Agricultural History Review* articles of Dyer (1988, 2014), Birrell (2015)

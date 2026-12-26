@@ -1,4 +1,4 @@
-# Fact audit — What Was a Day Like at Persepolis? (Mazda Media · A Day in the Ancient World, Ep 3)
+# Fact audit — What Was a Day Like at Persepolis? (Mazda Podcast · A Day in the Ancient World, Ep 3)
 
 Checked 2026-12-24. Anchor source: **the Persepolis Fortification Archive**, read in **R. T. Hallock, *Persepolis Fortification
 Tablets*, OIP 92 (Chicago 1969)** — the full text was opened (archive.org djvu text of the ISAC PDF) and every tablet quoted was read in

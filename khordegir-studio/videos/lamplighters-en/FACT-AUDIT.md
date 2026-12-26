@@ -1,4 +1,4 @@
-# FACT-AUDIT: The Lamplighters (Mazda Media, calm history)
+# FACT-AUDIT: The Lamplighters (Mazda Podcast, calm history)
 
 Audited 2026-12-22. Sources marked (opened) were fetched in full on that date; (excerpt) were read as search-result excerpts only.
 Legends and stories are labelled as such in the narration. Where sources differ, the script hedges.

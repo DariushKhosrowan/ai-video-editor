@@ -46,7 +46,7 @@ class Google:
         self.calls.append(url)
         q = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
         if "channels?" in url:
-            return 200, {}, json.dumps({"items": [{"id": "UC1", "snippet": {"title": "Mazda Media"}, "statistics": {"subscriberCount": "12"},
+            return 200, {}, json.dumps({"items": [{"id": "UC1", "snippet": {"title": "Mazda Podcast"}, "statistics": {"subscriberCount": "12"},
                                                    "contentDetails": {"relatedPlaylists": {"uploads": "UU1"}}}]}).encode()
         if "/playlistItems?" in url:
             pid = q["playlistId"][0]

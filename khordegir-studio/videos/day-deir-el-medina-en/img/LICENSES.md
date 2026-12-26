@@ -1,6 +1,6 @@
-# Image licences — What Was Life Like for the Workers Who Built Egypt's Royal Tombs? (Mazda Media · A Day in the Ancient World, Ep 2)
+# Image licences — What Was Life Like for the Workers Who Built Egypt's Royal Tombs? (Mazda Podcast · A Day in the Ancient World, Ep 2)
 
-All pictures are real objects, tomb paintings, archive photos or places from Wikimedia Commons (no AI images in this episode). Each file is graded by Mazda Media (warm dim grade, 16:9 crop, or shown whole on a blurred backdrop: 'pillar' for tall pages, 'frame' for small pictures); CC BY / CC BY-SA derivatives keep their licence. `img/hd/` holds larger versions of the same files for traverses and push-ins.
+All pictures are real objects, tomb paintings, archive photos or places from Wikimedia Commons (no AI images in this episode). Each file is graded by Mazda Podcast (warm dim grade, 16:9 crop, or shown whole on a blurred backdrop: 'pillar' for tall pages, 'frame' for small pictures); CC BY / CC BY-SA derivatives keep their licence. `img/hd/` holds larger versions of the same files for traverses and push-ins.
 Each entry: file — Commons title · author · licence · source URL, then **Date** and **Origin** (checked 2026-12-24). No picture shows nudity or violence in focus.
 **Stand-ins (honest note):** the three anchor documents have no freely licensed image on Commons (the British Museum's photos of EA 5634 and EA 10683 are CC BY-NC-SA; the Strike Papyrus is not on Commons). The narration never says 'this is Seba's stone'; the deck shows real documents of the same kind from the same village (Turin S 9619, Ashmolean absence and ration ostraca, Papyrus Kiseleff 2), and no circle or callout is used (#22).
 

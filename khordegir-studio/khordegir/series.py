@@ -22,7 +22,7 @@ PEOPLES = ("Iranians|Persians|Greeks|Arabs|Turks|British|Britons|English|Indians
            "Mongols|Mongolians|Italians|Ethiopians|Germans|Russians|Soviets|Japanese|French|Scandinavians|Byzantines|Ottomans")
 VERBS = "believe|believed|believes|think|thought|feel|felt|remember|remembered|see|saw|view|viewed|hate|hated|love|loved|insist|insisted"
 COUNTRY_AS_PERSON = re.compile(rf"\b(?:the\s+)?(?:{PEOPLES})\s+(?:all\s+|still\s+|always\s+)?(?:{VERBS})\b", re.I)
-GREETING = re.compile(r"\b(welcome (?:back )?to|hello(?:,)? (?:everyone|friends)|hi everyone|subscribe|mazda media)\b", re.I)
+GREETING = re.compile(r"\b(welcome (?:back )?to|hello(?:,)? (?:everyone|friends)|hi everyone|subscribe|mazda (?:media|podcast))\b", re.I)
 PAUSE = re.compile(r"\[pause[^\]]*\]", re.I)
 
 

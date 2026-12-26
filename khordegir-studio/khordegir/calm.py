@@ -1,4 +1,4 @@
-"""Calm cinema — the Mazda Media calm-history look (PRINCIPLES.md → "Calm cinema"; engine: stage/calm.js).
+"""Calm cinema — the Mazda Podcast calm-history look (PRINCIPLES.md → "Calm cinema"; engine: stage/calm.js).
 
 A calm episode (``edit_style: calm`` in video.yaml) stays bedtime-calm — no whooshes, hit FX, flashes, kinetic text or fast
 cuts — but is never visually still. This module holds the measurable standard and checks it:

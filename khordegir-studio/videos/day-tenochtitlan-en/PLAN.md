@@ -1,7 +1,7 @@
-# What Was a Day Like in Tenochtitlan, the City on a Lake? — Mazda Media publish plan
+# What Was a Day Like in Tenochtitlan, the City on a Lake? — Mazda Podcast publish plan
 
-**Mazda Media · A Day in the Ancient World, Episode 6** (series plan: `playlists/a-day-in-the-ancient-world.md`;
-format: PRINCIPLES.md → "Mazda Media channel theme" + "Series: A Day in the Ancient World", hook rules §4b).
+**Mazda Podcast · A Day in the Ancient World, Episode 6** (series plan: `playlists/a-day-in-the-ancient-world.md`;
+format: PRINCIPLES.md → "Mazda Podcast channel theme" + "Series: A Day in the Ancient World", hook rules §4b).
 One day in the Mexica capital in 1519, seen two ways: from outside, through a Spanish soldier's memory of the great market of
 Tlatelolco (Bernal Díaz del Castillo, *True History*, ch. 92), and from inside, through the Mexica painters' own pages of
 family life in the Codex Mendoza (c. 1541). The episode keeps asking who is telling the story.
@@ -40,7 +40,7 @@ Note on 1: true to the source (Díaz's soldiers "had been ... in Rome" and said 
 
 ## 3. Description
 ```
-Welcome to Mazda Media. Settle in, get comfortable, and join me for a calm story from history.
+Welcome to Mazda Podcast. Settle in, get comfortable, and join me for a calm story from history.
 
 What did people actually do all day in Tenochtitlan, the Aztec city on a lake? In November 1519 a Spanish soldier, Bernal Díaz del Castillo, walked into its great market at Tlatelolco and never forgot it: cakes made from lake algae that tasted like cheese, gold dust traded in clear feather quills, judges keeping order, and a hum of voices heard more than a league away. Tonight we follow a day on the lake, from the first canoes and the chinampa gardens to the market, the family home and the evening cup of chocolate.
 
@@ -78,7 +78,7 @@ If you enjoyed this quiet walk through the past, you are warmly welcome to subsc
 Chapters follow `process/gen_en.py` (110 wpm estimate); **re-time them from the real take** before publishing (00:00 first, ≥ 10 s each).
 
 ## 4. Tags
-calm history, history for bedtime, relaxing history, history stories, history to fall asleep to, a day in the life, tenochtitlan, aztecs, aztec daily life, mexica, aztec market, tlatelolco market, bernal diaz del castillo, codex mendoza, chinampas, xochimilco, cacao money, aztec history documentary, mexico city history, mazda media
+calm history, history for bedtime, relaxing history, history stories, history to fall asleep to, a day in the life, tenochtitlan, aztecs, aztec daily life, mexica, aztec market, tlatelolco market, bernal diaz del castillo, codex mendoza, chinampas, xochimilco, cacao money, aztec history documentary, mexico city history, mazda podcast
 
 ## 5. Pinned comment
 > Thank you for spending a day on the lake with us. 🌽 The Codex Mendoza counts children's tortillas year by year: half at three, two by thirteen. Which part of the day would you most like to have seen: the canoes at dawn, the great market, or the evening cup of chocolate?

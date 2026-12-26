@@ -1,6 +1,6 @@
 """Scheduled / automatic builds that resume instead of starting over.
 
-A scheduled build (the twice-weekly Mazda Media video) works on a claim branch ``video/<slug>``. While it builds, the
+A scheduled build (the twice-weekly Mazda Podcast video) works on a claim branch ``video/<slug>``. While it builds, the
 branch carries two small files next to the project:
 
 * ``videos/<slug>/BUILD-STATE.json`` — the claim: who claimed it, when, its status (building / done) and where the

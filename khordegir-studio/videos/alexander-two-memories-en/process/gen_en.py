@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Alexander (Mazda Media · One Past, Two Memories, Ep 1): build ../video.yaml, ../script.md, ../prompter/, ../PLAN.md,
+"""Alexander (Mazda Podcast · One Past, Two Memories, Ep 1): build ../video.yaml, ../script.md, ../prompter/, ../PLAN.md,
 ../RECORDING-CHECKLIST.md and ../img/LICENSES.md from beats.py + visuals.py, with the shared series kit.
 
     cd khordegir-studio/videos/alexander-two-memories-en && python3 process/gen_en.py
@@ -83,7 +83,7 @@ SOURCES = [
 
 TAGS = ["alexander the great", "persepolis", "alexander the great persia", "iskandar", "shahnameh", "nizami", "zoroastrian",
         "achaemenid empire", "darius iii", "persian history", "greek history", "ancient persia", "how history is remembered",
-        "historical memory", "one past two memories", "history documentary", "history explained", "mazda media"]
+        "historical memory", "one past two memories", "history documentary", "history explained", "mazda podcast"]
 
 EP = {
     "alt_titles": [
@@ -109,7 +109,7 @@ EP = {
                 "accounts were written down more than a thousand years later, and most scholars doubt their details; the Thais story "
                 "of the fire is one ancient version among several."),
     "sources": SOURCES, "tags": TAGS,
-    "hashtags": ["#history", "#historydocumentary", "#alexanderthegreat", "#persepolis", "#mazdamedia"],
+    "hashtags": ["#history", "#historydocumentary", "#alexanderthegreat", "#persepolis", "#mazdapodcast"],
     "series_hook": "Every episode compares how different societies remember the same past.",
     "thumb_text": "TWO LEGACIES",
     "thumb_concept": ("A (recommended): Alexander's marble portrait head (Ny Carlsberg Glyptotek) on the left, the columns of Persepolis "

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Pictures for this episode (Mazda Media, calm history): fetch the Wikimedia Commons originals listed in
+"""Pictures for this episode (Mazda Podcast, calm history): fetch the Wikimedia Commons originals listed in
 process/image_jobs.py, crop / pillarbox them to 1920x1080 (and a high-resolution copy in img/hd/ for push-ins and
 traverses), give them the series' warm dim grade, and write process/image_meta.json (author, licence, date, URL), from
 which img/LICENSES.md is written.
@@ -29,7 +29,7 @@ VDIR = HERE.parent
 IMG = VDIR / "img"
 HD = IMG / "hd"
 CACHE = Path.home() / ".cache" / "khordegir-commons"
-UA = {"User-Agent": "KhordegirStudio/1.0 (https://github.com/DariushKhosrowan/ai-video-editor; Mazda Media)"}
+UA = {"User-Agent": "KhordegirStudio/1.0 (https://github.com/DariushKhosrowan/ai-video-editor; Mazda Podcast)"}
 GRADE_MIX = 0.75
 sys.path.insert(0, str(HERE))
 from image_jobs import JOBS  # noqa: E402  name: dict(title, mode, focus, ref, hd, box)

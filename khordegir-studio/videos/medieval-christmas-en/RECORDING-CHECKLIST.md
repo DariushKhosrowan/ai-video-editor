@@ -1,4 +1,4 @@
-# What Christmas Was Really Like for Medieval Peasants (Mazda Media, calm history): recording checklist
+# What Christmas Was Really Like for Medieval Peasants (Mazda Podcast, calm history): recording checklist
 
 Presenter is **hidden** (voice only): you record **narration only**; the deck plays the pictures with slow moves and soft fades.
 Open: `cd khordegir-studio && python3 -m khordegir live videos/medieval-christmas-en`

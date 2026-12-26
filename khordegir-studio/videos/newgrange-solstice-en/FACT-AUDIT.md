@@ -1,4 +1,4 @@
-# FACT-AUDIT: Newgrange and the Winter Sun (Mazda Media, calm history)
+# FACT-AUDIT: Newgrange and the Winter Sun (Mazda Podcast, calm history)
 
 Audited 2026-12-21. Every source below was opened (web_fetch) or read as a full search excerpt on that date.
 Legends are labelled as legends in the narration. No overclaims: where sources disagree, the script hedges.

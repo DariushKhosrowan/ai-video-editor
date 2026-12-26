@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""World War II (Mazda Media · One Past, Two Memories, Ep 3): build ../video.yaml, ../script.md, ../prompter/, ../PLAN.md,
+"""World War II (Mazda Podcast · One Past, Two Memories, Ep 3): build ../video.yaml, ../script.md, ../prompter/, ../PLAN.md,
 ../RECORDING-CHECKLIST.md and ../img/LICENSES.md with the shared series kit. Title, slot, position and the series name,
 subtitle and tagline come from playlists/one-past-two-memories.yaml.
 
@@ -73,7 +73,7 @@ SOURCES = [
 ]
 TAGS = ["world war 2", "ww2", "second world war", "victory day", "9 may", "ve day", "great patriotic war", "hiroshima",
         "nanjing", "weizsacker 1985", "how history is remembered", "historical memory", "one past two memories",
-        "history documentary", "history explained", "mazda media"]
+        "history documentary", "history explained", "mazda podcast"]
 
 EP = {
     "alt_titles": [
@@ -97,7 +97,7 @@ EP = {
                 "memory leaves out: the 1939 pact, Katyn, the Vel d'Hiv roundup, the Enola Gay exhibit, the Indian Army. "
                 "A note on numbers: casualty figures are given as the ranges historians use."),
     "sources": SOURCES, "tags": TAGS, "political": True,
-    "hashtags": ["#history", "#historydocumentary", "#ww2", "#secondworldwar", "#mazdamedia"],
+    "hashtags": ["#history", "#historydocumentary", "#ww2", "#secondworldwar", "#mazdapodcast"],
     "series_hook": "Every episode compares how different societies remember the same past.",
     "thumb_text": "8 MAY · 9 MAY",
     "thumb_concept": ("B (recommended): the authentic photograph of Keitel signing the surrender in Berlin, with the two dates "

@@ -1,11 +1,11 @@
 """Authentic host + variety checks in `khordegir lint` (PRINCIPLES.md #26–#30; channel.yaml `authenticity:`).
 
 YouTube demonetizes "reused" / "inauthentic" content: AI-recited encyclopedia scripts, the same template every episode,
-stock voices and the same pictures as everyone else. Mazda Media answers that with a real host (the owner's own voice
+stock voices and the same pictures as everyone else. Mazda Podcast answers that with a real host (the owner's own voice
 and his reasoned reflections), original angles and variety in FORM (never in calm, never in hook strength). This module
 WARNs (never ERRORs, so older episodes still lint with 0 errors) on the parts a machine can check:
 
-* sign-on (#26): no short host sign-on with his first name ("I'm Dariush, and this is Mazda Media.") right after the
+* sign-on (#26): no short host sign-on with his first name ("I'm Dariush, and this is Mazda Podcast.") right after the
   hook in the first ~30 s, a sign-on before the hook, or a private detail (surname) in the narration;
 * hook (#27): the first sentence of beat 1 is a greeting, a channel intro, a host reflection or a bland setup instead of
   a strong hook (startling fact, primary-source quote, mystery question, vivid moment);
@@ -45,7 +45,7 @@ PAUSE = re.compile(r"\[pause[^\]]*\]|\(pause\)", re.I)
 QUOTED = re.compile(r"“[^”]*”|\"[^\"]*\"|‘[^’]*’|«[^»]*»|(?<![A-Za-z])'[^']{12,}'(?![A-Za-z])")
 FIRST_PERSON = re.compile(r"\b(?:I|I'm|I’m|I've|I’ve|I'd|I’d|I'll|I’ll)\b|\b(?:strikes me|moves me|stays with me|to me,|for me,|my favou?rite)\b")
 GREETING = re.compile(r"^\s*(?:welcome|hello|hi\b|good evening|tonight\b|settle in|in this (?:episode|video)|today we|"
-                      r"this is mazda media|mazda media)", re.I)
+                      r"this is mazda (?:media|podcast)|mazda (?:media|podcast))", re.I)
 BLAND = re.compile(r"^\s*(?:long ago|once upon a time|throughout history|for centuries|since the dawn|history is full|"
                    r"have you ever wondered|let's talk about|let us talk about|in the (?:year|past)\b(?![^.?!]*\d))", re.I)
 def sign_on_re(name: str) -> "re.Pattern[str]":
@@ -274,10 +274,10 @@ def authenticity_issues(vdir: Optional[Path], doc: Dict[str, Any], slides: List[
         opening = " ".join(head)
         rest = opening[len(s1):] if s1 and opening.strip().startswith(s1) else opening
         if s1 and sign.search(s1):
-            out.append((1, "WARN", f"{tag}: the host signs on before the hook — hook first, then \"I'm {name}, and this is Mazda Media.\""))
+            out.append((1, "WARN", f"{tag}: the host signs on before the hook — hook first, then \"I'm {name}, and this is Mazda Podcast.\""))
         elif not sign.search(rest):
             out.append((1, "WARN", f"{tag}: no host sign-on in the opening — right after the hook, within ~30 s, a short calm line "
-                                   f"such as \"I'm {name}, and this is Mazda Media.\" (first name only)"))
+                                   f"such as \"I'm {name}, and this is Mazda Podcast.\" (first name only)"))
         for priv in cfg.get("host_private") or []:
             if any(re.search(rf"\b{re.escape(str(priv))}\b", str((x or {}).get("say") or ""), re.I) for x in slides):
                 out.append((0, "WARN", f"{tag}: the narration says '{priv}' — the host gives his first name only (no surname, city or personal details)"))

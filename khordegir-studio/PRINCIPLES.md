@@ -44,11 +44,11 @@
 - ⛔ ادغام در `master`، force-push یا حذف تاریخچه بدون تأیید صاحب پروژه.
 - ⛔ کتابخانه‌ای با مجوز ناسازگار. **هشدار باز:** مجوز استاندارد GSAP استفاده در ابزارهای ساخت انیمیشن بی‌کد که با Webflow رقابت کنند را منع می‌کند (به نقل Gemini، هنوز تأیید حقوقی نشده). پیش از انتشار عمومی/تجاری باید بررسی و در صورت لزوم جایگزین MIT (مثلاً anime.js یا Motion One) سنجیده شود.
 
-## تم کانال Mazda Media: تاریخ آرام شبانه (درخواست صاحب پروژه، ۲۰۲۶-۱۲-۲۱) / Mazda Media channel theme: calm night-time history
+## تم کانال Mazda Podcast: تاریخ آرام شبانه (درخواست صاحب پروژه، ۲۰۲۶-۱۲-۲۱) / Mazda Podcast channel theme: calm night-time history
 
-> خلاصه: از ۲۰۲۶-۱۲-۲۱ کانال (English Convey تا ۲۰۲۶-۱۲-۱۷، اکنون Mazda Media) داستان‌های تاریخی **آرام و دلنشین برای شب** می‌سازد: واقعاً جالب، روی موضوعات پرجست‌وجو، با لحنی آرام؛ نه وایرال و پرهیجان.
+> خلاصه: از ۲۰۲۶-۱۲-۲۱ کانال (English Convey تا ۲۰۲۶-۱۲-۱۷، اکنون Mazda Podcast) داستان‌های تاریخی **آرام و دلنشین برای شب** می‌سازد: واقعاً جالب، روی موضوعات پرجست‌وجو، با لحنی آرام؛ نه وایرال و پرهیجان.
 
-**Brand (since 2026-12-17):** channel name **Mazda Media** (was English Convey). Logo: the gold flame-crest "M",
+**Brand (since 2026-12-17):** channel name **Mazda Podcast** (was English Convey). Logo: the gold flame-crest "M",
 `khordegir/assets/logos/mazda-media-512.png` (also `-256`, `-1024`, `-watermark.png`, `-favicon.ico`, `mazda-media.jpg`, `mazda-media-on-white.jpg`).
 Colours: gold **#D4A52A** on charcoal **#0A0E15**. Themes `mazda-media` (EN) / `mazda-media-fa` (FA). Handle: **TBD**. Old videos keep the `english-convey` theme and logo.
 
@@ -111,14 +111,14 @@ Full plan, research and episode list: `playlists/a-day-in-the-ancient-world.md` 
 
 **Series bible:** `playlists/one-past-two-memories.md` (tone, principles, script formula, thumbnails, titles, season 1).
 Playlist file `playlists/one-past-two-memories.yaml` is the one place for the series name ("One Past, Two Memories"),
-subtitle ("A Mazda Media history series"), tagline ("The past happened once. Its meaning did not.") and description.
+subtitle ("A Mazda Podcast history series"), tagline ("The past happened once. Its meaning did not.") and description.
 
 **A documented exception to the calm format, for this playlist only** (`series_type: documentary` in the playlist →
 channel.yaml `series_types.documentary`, merged by `khordegir/channel.py` `for_episode()` in publish, pre-flight, `new`
 and the master prompt; `khordegir/series.py` lint; tests `tests/test_series_documentary.py`):
 - Titles have **no** "| Calm History for Bedtime" suffix; ~145 wpm, 1,600–2,000 words, 11–14 min, 6–8 chapters.
 - A cold open on a genuine contradiction (no greeting first) and curiosity loops that are paid off are **required**, not forbidden.
-- Music: the `documentary` bed (Kevin MacLeod, CC BY 4.0) ducked under the voice, not "Sleep Stories". Tags: history documentary, history explained, mazda media.
+- Music: the `documentary` bed (Kevin MacLeod, CC BY 4.0) ducked under the voice, not "Sleep Stories". Tags: history documentary, history explained, mazda podcast.
 - The "never mentions sleep" pre-flight check does not apply.
 - Kept unchanged: accuracy, FACT-AUDIT.md, licences, real pictures first, brand, slots, and the calm cinema picture engine (`edit_style: calm`).
 
@@ -138,7 +138,7 @@ and the master prompt; `khordegir/series.py` lint; tests `tests/test_series_docu
 
 > خلاصه: هر ویدیو از نظر تصویری پُر است؛ تقریباً روی هر بیت یک تصویر تازه و مرتبط، و شروع ویدیو پُرتصویرترین بخش آن است.
 
-**Scope (2026-12-21):** applies to fast explainer / legacy viral formats; Mazda Media calm episodes follow the calm cinema rules above instead (licensing and real-photos-first still apply).
+**Scope (2026-12-21):** applies to fast explainer / legacy viral formats; Mazda Podcast calm episodes follow the calm cinema rules above instead (licensing and real-photos-first still apply).
 
 **Every video is visually dense, to hold the audience.**
 - **A fresh, relevant picture on nearly every beat.** No photo on 2 consecutive beats, no photo used on more than 2 beats in a video.
@@ -159,7 +159,7 @@ and the master prompt; `khordegir/series.py` lint; tests `tests/test_series_docu
 
 > خلاصه: عکس واقعیِ آزاد اول، قلاب با عدد، یک «دنبال کن» وسط ویدیو، صفحهٔ پایانی با دو ویدیو، لحن بی‌طرف، منبع برای هر عدد، سه شورتس.
 
-**Scope (2026-12-21):** hook/re-hook, subscribe-nudge, density and Shorts rules apply to fast explainer / legacy viral formats, not Mazda Media calm episodes; licensing, sourcing and neutral-tone rules apply everywhere. **Hook (2026-12-25):** calm episodes keep a strong hook in the first 3 s too (a startling fact, a source quote, a mystery or a vivid high-stakes moment), only delivered calmly with no shock words or slammed visuals; see #27.
+**Scope (2026-12-21):** hook/re-hook, subscribe-nudge, density and Shorts rules apply to fast explainer / legacy viral formats, not Mazda Podcast calm episodes; licensing, sourcing and neutral-tone rules apply everywhere. **Hook (2026-12-25):** calm episodes keep a strong hook in the first 3 s too (a startling fact, a source quote, a mystery or a vivid high-stakes moment), only delivered calmly with no shock words or slammed visuals; see #27.
 
 Learned building "Can Congress Stop Trump's War?" (Dec 2026). The measurable parts are WARNs in `khordegir lint`
 (style viral-v2 `publish` block → `catalog.lint_publish`, licence log → `lint.license_issues`); MASTER-PROMPT.md carries all of them.
@@ -198,11 +198,11 @@ Learned building "Can Congress Stop Trump's War?" (Dec 2026). The measurable par
 
 ## اصل ۲۶ · میزبان واقعی، نه راوی دانشنامه (درخواست صاحب پروژه، ۲۰۲۶-۱۲-۲۵) / #26 An authentic host, not an encyclopedia narrator
 
-> خلاصه: یوتیوب محتوای «تکراری/ساختهٔ AI» را از درآمد محروم می‌کند. Mazda Media یک میزبان واقعی دارد: داریوش، با صدای خودش، که بعد از قلاب با نام کوچکش خودش را معرفی می‌کند، گاهی برداشت شخصی و آرامش را می‌گوید و برای هر قسمت زاویهٔ خودش را دارد.
+> خلاصه: یوتیوب محتوای «تکراری/ساختهٔ AI» را از درآمد محروم می‌کند. Mazda Podcast یک میزبان واقعی دارد: داریوش، با صدای خودش، که بعد از قلاب با نام کوچکش خودش را معرفی می‌کند، گاهی برداشت شخصی و آرامش را می‌گوید و برای هر قسمت زاویهٔ خودش را دارد.
 
 Why (from "YouTube's NEW Rules For Faceless Channels", 2026-12): faceless is fine, but channels that re-narrate Wikipedia through AI with a passive voice are being demonetized as reused / inauthentic content. Adapted for a calm history channel:
 - Active host, not a narrator reciting an encyclopedia; the host is Dariush, speaking to the viewer in his own recorded voice.
-- Sign-on right after the hook, within ~30 seconds; a short calm line with the first name only ("I'm Dariush, and this is Mazda Media.", variations allowed); never a surname, city or other personal details, never before the hook.
+- Sign-on right after the hook, within ~30 seconds; a short calm line with the first name only ("I'm Dariush, and this is Mazda Podcast.", variations allowed); never a surname, city or other personal details, never before the hook.
 - Gentle first-person reflections and reasoned historical judgements, sparingly (about one every ~5 minutes, never more than ~one a minute), always clearly separated from sourced fact; no opinions on modern politics; never invented personal experiences.
 - Original synthesis, not encyclopedia re-narration; every episode has its own angle (why this story matters tonight, `authenticity.angle`) and at least one primary-source or lesser-known detail, logged in FACT-AUDIT.md.
 
@@ -230,10 +230,10 @@ Good hook (calm voice, strong content, first 3 s):
 - source-quote: "'Absent. Brewing beer.' [pause] That is how one worker's day was recorded, three thousand years ago."
 - mystery-question: "Why did the builders of Newgrange, five thousand years ago, cut a narrow window that lets in the sun on only a few mornings a year?"
 - vivid-moment: "The Thames is frozen solid, and on the ice, someone is roasting an ox."
-Then: "I'm Dariush, and this is Mazda Media. Pour yourself something warm…"
+Then: "I'm Dariush, and this is Mazda Podcast. Pour yourself something warm…"
 
 Bad hook:
-- "Welcome back to Mazda Media. Tonight, settle in for a calm story about Edo." (greeting first, no hook)
+- "Welcome back to Mazda Podcast. Tonight, settle in for a calm story about Edo." (greeting first, no hook)
 - "Long ago, Japan was a very different place." (bland setup)
 - "I've always found Japanese history fascinating." (a reflection in place of the hook)
 - "You WON'T BELIEVE what this shogun did!" (hype; the content is strong, the delivery must stay calm)
@@ -265,7 +265,7 @@ Bad hook:
 ## English (for contributors / AI)
 Preview == output · deterministic seek rendering · video.yaml is the only source of truth · templates are data + schema · user transforms on an outer wrapper, GSAP on the inner node · themes are semantic tokens · Persian/RTL first, DOM text · offline, 127.0.0.1 only · one implementation per logic (Python) · every PR ships a test.
 Red lines: no new templates/themes/FX before the MVP loop works; no terminal/code/keyframes for users; nothing that breaks editor-free rebuilds; no preview/output divergence; nothing in the SCAM webcam zone; no cloud/paid dependency in the core path; ≤30 template folders; no merge/force-push without owner approval; license-compatible deps only (GSAP no-code clause flagged, unverified).
-Channel: Mazda Media (was English Convey until 2026-12-17) = since 2026-12-21 calm, peaceful night-time history stories on searched topics: max 15 min (~1.3–1.65k words), 3–5 calm chapters, ~110 wpm warm narration that never mentions sleep, no hype/cliffhangers/re-hooks/gore/self-help; titles "<Story> | Calm History for Bedtime"; calm cinema edit (`edit_style: calm`: the picture changes every 8–14 s — 2–3 cross-dissolving shots per beat, each with one slow eased move such as a focal push-in or a full side-to-side traverse, never two identical moves in a row, no zoom past a file's resolution; gentle rotating dissolves, dip to warm black at chapters; ambient life per scene (snow, dust, embers, hearth/candle glow, mist) + breathing vignette + grain; animated chapter cards, no other text; muted PD/CC video B-roll allowed, never film/TV clips (Content ID); still no whooshes, hits, flashes, kinetic text or fast cuts; warm dim grade; "Sleep Stories" beatless bed ~-30 LUFS, credit in description); every fact in FACT-AUDIT.md with URLs. Earlier ~10-min viral packages are legacy on their branches. Brand: gold flame-crest "M" (khordegir/assets/logos/mazda-media-512.png), gold #D4A52A on charcoal #0A0E15, themes mazda-media / mazda-media-fa, handle TBD.
+Channel: Mazda Podcast (was English Convey until 2026-12-17) = since 2026-12-21 calm, peaceful night-time history stories on searched topics: max 15 min (~1.3–1.65k words), 3–5 calm chapters, ~110 wpm warm narration that never mentions sleep, no hype/cliffhangers/re-hooks/gore/self-help; titles "<Story> | Calm History for Bedtime"; calm cinema edit (`edit_style: calm`: the picture changes every 8–14 s — 2–3 cross-dissolving shots per beat, each with one slow eased move such as a focal push-in or a full side-to-side traverse, never two identical moves in a row, no zoom past a file's resolution; gentle rotating dissolves, dip to warm black at chapters; ambient life per scene (snow, dust, embers, hearth/candle glow, mist) + breathing vignette + grain; animated chapter cards, no other text; muted PD/CC video B-roll allowed, never film/TV clips (Content ID); still no whooshes, hits, flashes, kinetic text or fast cuts; warm dim grade; "Sleep Stories" beatless bed ~-30 LUFS, credit in description); every fact in FACT-AUDIT.md with URLs. Earlier ~10-min viral packages are legacy on their branches. Brand: gold flame-crest "M" (khordegir/assets/logos/mazda-media-512.png), gold #D4A52A on charcoal #0A0E15, themes mazda-media / mazda-media-fa, handle TBD.
 #20 Visual density (fast/legacy formats, not calm episodes): a fresh relevant picture (real PD/CC photo first, else AI) on nearly every beat (never 2 beats in a row, max 2 uses), varied templates + camera moves so the screen changes every few seconds, a fast-cut opening (new picture every 2–4 s in the first 60 s); enforced by the importer default and lint. Every slide shows a visible image (no empty text cards), backdrop dim ≤ 0.55, chapter_map tiles always have photos.
 #21 Publish-ready (hook/re-hook/nudge/Shorts parts: fast/legacy formats only): real PD/CC photos first with img/LICENSES.md (AI only symbolic, no real likeness), hook = number/shock in 3 s + open question + stakes + promise, a re-hook ending every chapter, one subscribe nudge at 40–50 %, end_screen with 2 videos, 3 titles ≤ 60 chars, thumbnail ≤ 4 words, neutral framing on politics, sources in metadata, publish news within 24–48 h, 3 Shorts; lint WARNs on the measurable parts.
 #22 Circles only on real evidence: any circle/spotlight/zoom callout sits on a real, sourced document or photo of the thing discussed (logged as real in img/LICENSES.md with a source:), never on AI, fake or unrelated imagery; otherwise ring: false.

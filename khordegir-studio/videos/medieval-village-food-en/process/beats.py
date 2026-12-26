@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""What Medieval Villagers Ate Through the Year (Mazda Media, calm history) — SOURCE OF THE NARRATION.
+"""What Medieval Villagers Ate Through the Year (Mazda Podcast, calm history) — SOURCE OF THE NARRATION.
 
 Episode 4 of the playlist "Calm Medieval Life | History for Bedtime" (playlists/calm-medieval-life.yaml): the same English
 village as episodes 1–2, c. 1250–1450, followed through one year of food: bread, pottage, ale, fish days, harvest and
-Martinmas. Calm format (khordegir-studio/PRINCIPLES.md, "Mazda Media channel theme: calm night-time history", 2026-12-21):
+Martinmas. Calm format (khordegir-studio/PRINCIPLES.md, "Mazda Podcast channel theme: calm night-time history", 2026-12-21):
 ~110 wpm, short even sentences, marked pauses, no hype / cliffhangers / re-hooks, never mentions sleep.
 Every fact is logged in ../FACT-AUDIT.md (F-numbers below point there).
 

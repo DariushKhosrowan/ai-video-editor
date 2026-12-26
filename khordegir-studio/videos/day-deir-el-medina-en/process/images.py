@@ -23,7 +23,7 @@ VDIR = HERE.parent
 IMG = VDIR / "img"
 HD = IMG / "hd"
 CACHE = Path.home() / ".cache" / "khordegir-commons"
-UA = {"User-Agent": "KhordegirStudio/1.0 (https://github.com/DariushKhosrowan/ai-video-editor; Mazda Media)"}
+UA = {"User-Agent": "KhordegirStudio/1.0 (https://github.com/DariushKhosrowan/ai-video-editor; Mazda Podcast)"}
 REF = VDIR.parent / "medieval-christmas-en" / "img" / "wm-bodley-feast.jpg"   # the channel's warm dim grade
 GRADE = 0.6   # how far to move towards the reference grade (frescoes keep some of their own colour)
 

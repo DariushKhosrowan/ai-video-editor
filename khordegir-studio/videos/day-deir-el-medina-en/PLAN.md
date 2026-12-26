@@ -1,7 +1,7 @@
-# What Was Life Like for the Workers Who Built Egypt's Royal Tombs? — Mazda Media publish plan
+# What Was Life Like for the Workers Who Built Egypt's Royal Tombs? — Mazda Podcast publish plan
 
-**Mazda Media · A Day in the Ancient World, Episode 2** (series plan: `playlists/a-day-in-the-ancient-world.md`;
-format: PRINCIPLES.md → "Mazda Media channel theme" + "Series: A Day in the Ancient World", hook rules §4b).
+**Mazda Podcast · A Day in the Ancient World, Episode 2** (series plan: `playlists/a-day-in-the-ancient-world.md`;
+format: PRINCIPLES.md → "Mazda Podcast channel theme" + "Series: A Day in the Ancient World", hook rules §4b).
 One working day — and one hungry season — in Deir el-Medina, the village of the men who cut and painted the royal tombs in the
 Valley of the Kings. Three real documents carry it: the absence register **BM EA 5634** (year 40 of Ramesses II: "the scorpion stung
 him", "brewing beer"), the scribe **Kenherkhepeshef** and his dream book (**P. Chester Beatty III, BM EA 10683**), and the
@@ -42,7 +42,7 @@ Avoid: "slaves built the pyramids" (they were neither slaves nor pyramid builder
 
 ## 3. Description
 ```
-Welcome to Mazda Media. Settle in, get comfortable, and join me for a calm story from history.
+Welcome to Mazda Podcast. Settle in, get comfortable, and join me for a calm story from history.
 
 More than 3,200 years ago, a man named Seba missed a day of work, and a scribe wrote down why: "the scorpion stung him". His name is on a limestone register in the British Museum (EA 5634), with forty workmen and almost a year of excuses: ill, bad eyes, brewing beer, carrying stones for the scribe.
 
@@ -88,7 +88,7 @@ Chapters follow `process/gen_en.py` (110 wpm estimate); **re-time them from the 
 in `process/gen_en.py` output → `video.yaml youtube.chapters` and here.
 
 ## 4. Tags
-calm history, history for bedtime, relaxing history, history stories, history to fall asleep to, a day in the life, ancient egypt, deir el-medina, valley of the kings, tomb builders, ancient egypt daily life, first strike in history, turin strike papyrus, ramesses ii, ramesses iii, ostracon, ancient egyptian sick notes, egyptian dream book, ancient egypt documentary, mazda media
+calm history, history for bedtime, relaxing history, history stories, history to fall asleep to, a day in the life, ancient egypt, deir el-medina, valley of the kings, tomb builders, ancient egypt daily life, first strike in history, turin strike papyrus, ramesses ii, ramesses iii, ostracon, ancient egyptian sick notes, egyptian dream book, ancient egypt documentary, mazda podcast
 
 ## 5. Pinned comment
 > Thank you for spending a day in the Place of Truth with us. 🏺 Seba's excuse was "the scorpion stung him"; others wrote "brewing beer". If a scribe kept your attendance list, what would your excuse be?

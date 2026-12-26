@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""What Was Life Like for the Workers Who Built Egypt's Royal Tombs? (Mazda Media · A Day in the Ancient World, Ep 2) — SOURCE OF THE NARRATION.
+"""What Was Life Like for the Workers Who Built Egypt's Royal Tombs? (Mazda Podcast · A Day in the Ancient World, Ep 2) — SOURCE OF THE NARRATION.
 
-Calm format (PRINCIPLES.md → "Mazda Media channel theme" + "Series: A Day in the Ancient World", hook rules §4b of the
+Calm format (PRINCIPLES.md → "Mazda Podcast channel theme" + "Series: A Day in the Ancient World", hook rules §4b of the
 series plan): ~110 wpm, short even sentences, marked pauses, no gore, never mentions sleep.
 Owner direction for this episode (2026-12-24): story craft of the history videos that broke out (Johnny Harris, Fall of
 Civilizations, Kurzgesagt, OverSimplified, Vox): a vivid true human moment first, a burning question inside 15 s, a payoff
@@ -50,7 +50,7 @@ beat(1, "On the same stone are forty names, and almost a year of excuses. Ill. B
         "By the end of tonight, you'll know how they worked in the dark, what they were paid, what they feared, "
         "and why, a century later, their village did something no workers had done before, as far as we know. They put down their tools.",
      "img/dm-scorpion-report.jpg", writer_note="The payoff promise. Even, unhurried; the last line soft.", source="F1, F10")
-beat(1, "Welcome to Mazda Media. Pour yourself something warm, and settle in. [pause 1s] "
+beat(1, "Welcome to Mazda Podcast. Pour yourself something warm, and settle in. [pause 1s] "
         "Tonight we spend a day in Deir el-Medina, a village on the west bank of the Nile, across from modern Luxor. [pause 1s] "
         "Its own people called it the Place of Truth.",
      "img/dm-village-aerial.jpg", source="F2")

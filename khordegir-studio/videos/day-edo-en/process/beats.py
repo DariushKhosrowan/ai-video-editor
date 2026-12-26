@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""What Was a Normal Day Like in Edo, the City That Became Tokyo? (Mazda Media · A Day in the Ancient World, Ep 5) — NARRATION SOURCE.
+"""What Was a Normal Day Like in Edo, the City That Became Tokyo? (Mazda Podcast · A Day in the Ancient World, Ep 5) — NARRATION SOURCE.
 
-Calm format (PRINCIPLES.md → "Mazda Media channel theme" + "Series: A Day in the Ancient World", hook rules §4b of the
+Calm format (PRINCIPLES.md → "Mazda Podcast channel theme" + "Series: A Day in the Ancient World", hook rules §4b of the
 series plan): ~110 wpm, short even sentences, marked pauses, no gore, never mentions sleep.
 Owner direction (2026-12-24): story craft of the history videos that broke out (Johnny Harris, Fall of Civilizations,
 Kurzgesagt, OverSimplified, top "a day in the life" videos): a vivid true human moment first, a burning question inside 15 s,
@@ -48,7 +48,7 @@ beat(1, "His name was Engelbert Kaempfer, and his book about Japan was read acro
         "By the end of tonight, you'll know what he saw on the road into what may have been the largest city in the world, how a city of wood and paper "
         "lived with fire, how its people told the time with hours that changed length, and why the shogun wanted to watch him dance.",
      "img/ed-frontispiece.jpg", writer_note="The payoff promise. Even, unhurried.", source="F2, F8")
-beat(1, "Welcome to Mazda Media. Pour yourself something warm, and settle in. [pause 1s] "
+beat(1, "Welcome to Mazda Podcast. Pour yourself something warm, and settle in. [pause 1s] "
         "Tonight we spend a day in Edo, around the year 1691, with a curious foreigner as our guide. "
         "We'll walk in with him over the most famous bridge in the country, and end the day in the shogun's own hall.",
      "img/ed-h-kanda-sunrise.jpg", source="F2")

@@ -1,4 +1,4 @@
-# Can Congress Stop Trump's War? — Mazda Media package
+# Can Congress Stop Trump's War? — Mazda Podcast package
 
 > **TODO (breaking news, update before publishing):** the House override vote on H.R. 185 (Epstein Files Transparency Act II) is scheduled for Thu 17 Dec 2026, about 10:15 a.m. ET. After the vote, update ONE line: beat 68 in video.yaml (say: "Congress is voting to override as this video goes out. It needs two-thirds of both chambers.") — e.g. "The House voted to override, 3XX to XX; the Senate is next." or "The override fell short in the House." Keep it neutral. Also add the result to the description.
 > Publish news-framed videos within 24–48 h of the news (the Iran war-powers vote was 10 Dec; the veto 16 Dec).
@@ -90,7 +90,7 @@ Photos: public-domain and Creative Commons images from Wikimedia Commons, the Li
 #history #congress #explained
 
 ## 8. TAGS
-congress, war powers, war powers resolution, trump iran war, can congress stop a war, who decides war, declaration of war, us history, constitution explained, thomas massie, ro khanna, gulf of tonkin, great compromise, history explained, mazda media
+congress, war powers, war powers resolution, trump iran war, can congress stop a war, who decides war, declaration of war, us history, constitution explained, thomas massie, ro khanna, gulf of tonkin, great compromise, history explained, mazda podcast
 
 ## 9. PINNED COMMENT
 Who do you think should decide when America goes to war: Congress, or the president?

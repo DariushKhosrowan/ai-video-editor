@@ -1,7 +1,7 @@
 # Channel profile — read by `khordegir publish`, `khordegir playlist compile`, `khordegir new` and the master prompt
 # (`khordegir prompt --context`, Studio → Create → Copy master prompt). Edit freely; missing keys fall back to
-# khordegir/channel.py DEFAULTS. Keep `rules` in sync with PRINCIPLES.md → "Mazda Media channel theme" (a test checks it).
-name: Mazda Media
+# khordegir/channel.py DEFAULTS. Keep `rules` in sync with PRINCIPLES.md → "Mazda Podcast channel theme" (a test checks it).
+name: Mazda Podcast
 handle: ''                         # TBD
 language: en
 goal: >-
@@ -30,7 +30,7 @@ calm:                              # calm cinema defaults for every new episode 
   chapter_cards: true              # a gentle animated title card on the first beat of every chapter
   ambient: dust                    # fallback scene layer when the package gives none (choose per scene: snow, hearth, candle…)
 description:
-  welcome: Welcome to Mazda Media. Settle in, get comfortable, and join me for a calm story from history.
+  welcome: Welcome to Mazda Podcast. Settle in, get comfortable, and join me for a calm story from history.
   subscribe: If you enjoyed this quiet walk through the past, you are warmly welcome to subscribe for the next story.
   hashtags: ['#history', '#calmhistory', '#historystories']
   # order of the description; summary / chapters / sources / music / images come from the episode
@@ -46,13 +46,13 @@ schedule:
 authenticity:                      # authentic host + variety, every format (PRINCIPLES.md #26–#30, khordegir/authenticity.py, docs/authenticity.md)
   host:
     name: Dariush                  # first name only on air; never a surname, city or other personal details
-    show: Mazda Media
-    sign_on: I'm Dariush, and this is Mazda Media.   # right after the hook, within ~30 s; variations allowed
+    show: Mazda Podcast
+    sign_on: I'm Dariush, and this is Mazda Podcast.   # right after the hook, within ~30 s; variations allowed
     sign_on_examples:
-    - I'm Dariush, and this is Mazda Media.
-    - This is Mazda Media, and I'm Dariush.
-    - I'm Dariush. Welcome to Mazda Media.
-    - I'm Dariush, and tonight, on Mazda Media, we follow her into the city.
+    - I'm Dariush, and this is Mazda Podcast.
+    - This is Mazda Podcast, and I'm Dariush.
+    - I'm Dariush. Welcome to Mazda Podcast.
+    - I'm Dariush, and tonight, on Mazda Podcast, we follow her into the city.
   opening_types: [startling-fact, source-quote, mystery-question, vivid-moment]   # the hook's TYPE rotates, never its strength
   thumbnail_compositions: [portrait, object, document, landscape, architecture, scene, detail]
   checks:                          # soft WARNs in `khordegir lint` (calm-engine episodes)
@@ -66,7 +66,7 @@ authenticity:                      # authentic host + variety, every format (PRI
   rules:                           # mirrored in PRINCIPLES.md #26–#30 (a test checks it)
   - Active host, not a narrator reciting an encyclopedia; the host is Dariush, speaking to the viewer in his own recorded voice.
   - Hook first; the first sentence (the first 3 seconds) is a strong hook — a startling true fact, a primary-source quote, a mystery question or a vivid high-stakes moment — powerful content, calm delivery; never a greeting, a reflection or a bland setup.
-  - Sign-on right after the hook, within ~30 seconds; a short calm line with the first name only ("I'm Dariush, and this is Mazda Media.", variations allowed); never a surname, city or other personal details, never before the hook.
+  - Sign-on right after the hook, within ~30 seconds; a short calm line with the first name only ("I'm Dariush, and this is Mazda Podcast.", variations allowed); never a surname, city or other personal details, never before the hook.
   - Gentle first-person reflections and reasoned historical judgements, sparingly (about one every ~5 minutes, never more than ~one a minute), always clearly separated from sourced fact; no opinions on modern politics; never invented personal experiences.
   - Original synthesis, not encyclopedia re-narration; every episode has its own angle (why this story matters tonight, authenticity.angle) and at least one primary-source or lesser-known detail, logged in FACT-AUDIT.md.
   - Variety in form, never in calm or hook strength; rotate the hook type and record it (authenticity.opening), no two consecutive episodes with the same hook type, title pattern or thumbnail composition, vary the chapter structure, mix elements of several successful videos and never copy one video's structure.
@@ -87,7 +87,7 @@ authenticity:                      # authentic host + variety, every format (PRI
   channel_description_draft:       # DRAFT for the owner to approve; not published by any tool. Paste it yourself into
     status: draft                  # YouTube Studio → Customization → Basic info → Description once approved.
     text: |-
-      I'm Dariush, and Mazda Media is where I tell true stories from history, slowly, at the end of the day.
+      I'm Dariush, and Mazda Podcast is where I tell true stories from history, slowly, at the end of the day.
 
       I have always loved the moments the sources let slip: a worker's excuse for missing a shift, carved into a stone register; a doctor asked to dance for the ruler of Japan; a pay slip that gave a new mother extra bread. Those small, human details are what I go looking for.
 
@@ -125,12 +125,12 @@ series_types:                      # per-playlist format exceptions: a playlist 
       chapters: [6, 8]
     title_pattern: '{story}'       # no "| Calm History for Bedtime" suffix
     title_suffix: ''
-    default_tags: [history documentary, history explained, mazda media]
+    default_tags: [history documentary, history explained, mazda podcast]
     music_profile: documentary     # music.py PRESETS["documentary"]: low atmospheric bed, ducks under the voice
     description:
       welcome: ''
-      subscribe: Subscribe to Mazda Media for the next episode of the series.
-      hashtags: ['#history', '#historydocumentary', '#mazdamedia']
+      subscribe: Subscribe to Mazda Podcast for the next episode of the series.
+      hashtags: ['#history', '#historydocumentary', '#mazdapodcast']
       sections: [summary, chapters, sources, music, images, subscribe, hashtags]
     authenticity:                  # the hook types of this series (the contradiction cold open is its signature)
       opening_types: [contradiction, startling-fact, source-quote, mystery-question, vivid-moment]

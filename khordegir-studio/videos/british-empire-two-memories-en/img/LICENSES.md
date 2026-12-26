@@ -1,6 +1,6 @@
-# Image licences — Mutiny or War of Independence? Why Britain and India Remember the Empire So Differently (Mazda Media · One Past, Two Memories)
+# Image licences — Mutiny or War of Independence? Why Britain and India Remember the Empire So Differently (Mazda Podcast · One Past, Two Memories)
 
-All pictures are real objects, manuscripts, sculpture, paintings, historic photographs or site photos from Wikimedia Commons (no AI images). Each file is graded by Mazda Media (warm grade; 16:9 crop, or shown whole on a blurred backdrop: 'pillar' for tall pictures, 'frame' for small ones); CC BY / CC BY-SA derivatives keep their licence. `img/hd/` holds larger versions of the same files for traverses and push-ins. Each entry: file — Commons title · author · licence · source, then **Date** and **Origin** (checked 2026-12-24).
+All pictures are real objects, manuscripts, sculpture, paintings, historic photographs or site photos from Wikimedia Commons (no AI images). Each file is graded by Mazda Podcast (warm grade; 16:9 crop, or shown whole on a blurred backdrop: 'pillar' for tall pictures, 'frame' for small ones); CC BY / CC BY-SA derivatives keep their licence. `img/hd/` holds larger versions of the same files for traverses and push-ins. Each entry: file — Commons title · author · licence · source, then **Date** and **Origin** (checked 2026-12-24).
 
 **Honest notes:** no photograph of famine victims, of the dead at Jallianwala Bagh or of the 1857 dead is used; the Beato photograph shows the building only. Paintings of the Rani of Jhansi are 19th-century Indian popular art, not eyewitness records. No circles or callouts are used on any picture.
 

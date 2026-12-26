@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Calm thumbnails for What Was Life Like for the Workers Who Built Egypt's Royal Tombs? (Mazda Media · A Day in the Ancient World, Ep 2).
+"""Calm thumbnails for What Was Life Like for the Workers Who Built Egypt's Royal Tombs? (Mazda Podcast · A Day in the Ancient World, Ep 2).
 1280x720 PNG, HTML + headless Chromium (same tool as videos/medieval-christmas-en/thumbnails/make_thumbs.py).
 Run from the video folder:  python3 thumbnails/make_thumbs.py   (also writes thumbnails/preview-320.png)
 Calm rules: warm dim real artwork, gold #D4A52A + cream on charcoal #0A0E15, <= 4 words, no arrows / shock faces / overclaim.

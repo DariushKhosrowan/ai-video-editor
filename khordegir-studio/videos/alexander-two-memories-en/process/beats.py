@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Why Do Persian and Greek Histories Tell Different Stories About Alexander the Great?
-(Mazda Media · One Past, Two Memories, Ep 1) — SOURCE OF THE NARRATION.
+(Mazda Podcast · One Past, Two Memories, Ep 1) — SOURCE OF THE NARRATION.
 
 Series bible: playlists/one-past-two-memories.md. Documentary voice, ~145 wpm, cinematic historical inquiry
 (intrigue → discovery → tension → understanding → reflection). No greeting before the contradiction. Every claim → an

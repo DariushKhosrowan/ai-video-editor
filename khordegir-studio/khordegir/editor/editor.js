@@ -4526,7 +4526,7 @@ async function refreshMasterPromptText() {
     beatSeconds: 5,
     topicOrScript: mpEls.topicInput ? mpEls.topicInput.value : "",
     hostName: (state.data && state.data.podcast && state.data.podcast.host) || "Dariush Khosrowan",
-    showName: (state.data && state.data.podcast && state.data.podcast.show) || "Mazda Media Podcast",
+    showName: (state.data && state.data.podcast && state.data.podcast.show) || "Mazda Podcast",
   };
   try {
     const resp = await fetch("/api/ai-master-prompt/generate", {
@@ -4896,7 +4896,7 @@ bg_blur: 0
 hide_captions: true
 shot_text_mode: selective
 podcast:
-  show: "Mazda Media Podcast"
+  show: "Mazda Podcast"
   host: "Dariush Khosrowan"
 slides:
   - template: podcast_reel

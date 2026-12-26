@@ -3,7 +3,7 @@ style: viral-v1
 theme: mazda-media
 presenter: hidden
 podcast:
-  show: Mazda Media
+  show: Mazda Podcast
   host: Dariush Khosrowan
 youtube:
   allow_sleep_words: true
@@ -94,9 +94,9 @@ youtube:
   - persian history
   - winter solstice traditions
   - unesco heritage
-  - mazda media
+  - mazda podcast
   synthetic_media: false
-  pinned_comment: If you asked Hafez one question tonight, what would it be? 🍉 Happy Yalda from Mazda Media!
+  pinned_comment: If you asked Hafez one question tonight, what would it be? 🍉 Happy Yalda from Mazda Podcast!
 chapters:
 - title: THE NIGHT NOBODY SLEEPS
   short: The night nobody sleeps
@@ -804,5 +804,5 @@ slides:
   say: Tell me in the comments. If you asked Hafez one question tonight, what would it be? Happy Yalda.
   image: img/b006-yalda-table-amsterdam.jpg
   question: If you asked Hafez *one* question tonight, what would it be?
-  channel: Mazda Media
+  channel: Mazda Podcast
   retention: comment-question

@@ -1,6 +1,6 @@
-# Image licences — What Was a Day Like in Tenochtitlan, the City on a Lake? (Mazda Media · A Day in the Ancient World, Ep 6)
+# Image licences — What Was a Day Like in Tenochtitlan, the City on a Lake? (Mazda Podcast · A Day in the Ancient World, Ep 6)
 
-All pictures are real manuscripts, prints, objects or places from Wikimedia Commons (no AI images in this episode). Each file is graded by Mazda Media (warm dim grade, 16:9 crop, or shown whole on a blurred backdrop: 'pillar' for tall pages, 'frame' for small codex vignettes); CC BY / CC BY-SA derivatives keep their licence. `img/hd/` holds larger versions of the same files for traverses and push-ins.
+All pictures are real manuscripts, prints, objects or places from Wikimedia Commons (no AI images in this episode). Each file is graded by Mazda Podcast (warm dim grade, 16:9 crop, or shown whole on a blurred backdrop: 'pillar' for tall pages, 'frame' for small codex vignettes); CC BY / CC BY-SA derivatives keep their licence. `img/hd/` holds larger versions of the same files for traverses and push-ins.
 Each entry: file — Commons title · author · licence · source URL, then **Date** and **Origin** (checked 2026-12-24). Codex pictures (Mendoza, Florentine, Tudela) were painted after 1521 by Indigenous artists for Spanish patrons; the 1755 view is a European imagining. No picture shows violence, sacrifice or nudity in focus.
 
 - `tn-map-1524.jpg` — First European map of Tenochtitlan.jpg · Friedrich Peypus · Public domain · https://commons.wikimedia.org/wiki/File:First_European_map_of_Tenochtitlan.jpg

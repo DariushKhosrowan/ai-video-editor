@@ -8,7 +8,7 @@ Around the year 890, a Norwegian named Ohthere stood before Alfred, king of the 
 
 We know his words because the king's scholars wrote them down, in Old English, and two copies of that book survive. [pause 1s] By the end of tonight, you'll know how his people lived through a winter with almost no sun, what they ate, what they owed a stranger at the door, and what Ohthere carried all that way to show the king. And why six of those reindeer were special.
 
-Welcome to Mazda Media. Pour yourself something warm, and settle in. [pause 1s] Tonight we spend a winter day in the Viking north, in a longhouse, around the year 900. And this day begins in the dark. Ohthere's home was in Halgoland, Hålogaland today, the long coast of northern Norway. Historians think it was somewhere near modern Tromsø. [pause 1s] No one, he said, lived north of him, except the Sami: hunting in winter, and fishing by the sea in summer.
+Welcome to Mazda Podcast. Pour yourself something warm, and settle in. [pause 1s] Tonight we spend a winter day in the Viking north, in a longhouse, around the year 900. And this day begins in the dark. Ohthere's home was in Halgoland, Hålogaland today, the long coast of northern Norway. Historians think it was somewhere near modern Tromsø. [pause 1s] No one, he said, lived north of him, except the Sami: hunting in winter, and fishing by the sea in summer.
 
 His wealth came from the north itself. [pause 1s] The six special reindeer were decoys, tame animals used to lure wild herds. And the Sami paid him in the riches of the Arctic: marten skins, reindeer skins, bearskins, feathers, and ship's ropes, sixty ells long, cut from whale or seal hide.
 

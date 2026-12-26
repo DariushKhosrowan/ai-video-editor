@@ -1,5 +1,5 @@
 /* subscribe_nudge — the mid-video "if you're enjoying this, subscribe" moment (viral-v2): the picture blurs back, a
-   channel card rises (the brand logo — Mazda Media by default — or initials, channel name, optional handle, the spoken line), a cursor glides to the red SUBSCRIBE
+   channel card rises (the brand logo — Mazda Podcast by default — or initials, channel name, optional handle, the spoken line), a cursor glides to the red SUBSCRIBE
    button and clicks it on `at` — it flips to SUBSCRIBED, the bell rings, sparks burst — then the card settles.
    Fields: text (the line on the card), channel, handle, button (default SUBSCRIBE), done (default SUBSCRIBED),
    at (word of say for the click), image (the previous beat's photo), avatar (image). Pure function of t. */
@@ -14,10 +14,10 @@ Stage.template({
     const card = VK.div(X.root, { position: "absolute", left: "360px", right: "360px", top: "250px", height: "540px", borderRadius: "36px", background: "rgba(10,14,22,.9)", border: "2px solid rgba(255,255,255,.12)", boxShadow: "0 50px 140px rgba(0,0,0,.6)", display: "flex", flexDirection: "column", alignItems: "center", padding: "50px 70px", boxSizing: "border-box" });
     const top = VK.div(card, { display: "flex", alignItems: "center", gap: "30px", alignSelf: "stretch" });
     const av = VK.div(top, { width: "130px", height: "130px", borderRadius: "50%", overflow: "hidden", position: "relative", flex: "0 0 auto", background: `linear-gradient(135deg, ${X.accent}, ${X.danger})`, display: "flex", alignItems: "center", justifyContent: "center", font: `900 56px/1 ${X.display}`, color: "#0b0f17" });
-    const brand = S.brand ? S.brand() : { channel: "Mazda Media", handle: "", logo: "" };
-    const ch = String(s.channel || brand.channel || "Mazda Media");
+    const brand = S.brand ? S.brand() : { channel: "Mazda Podcast", handle: "", logo: "" };
+    const ch = String(s.channel || brand.channel || "Mazda Podcast");
     const handle = s.handle != null && s.handle !== "" ? s.handle : brand.handle;
-    // avatar: the slide's own image, else the brand logo (Mazda Media crest), else the channel's initials
+    // avatar: the slide's own image, else the brand logo (Mazda Podcast crest), else the channel's initials
     if (s.avatar) VK.img(av, X.res(s.avatar));
     else if (brand.logo && (!s.channel || ch === brand.channel)) {
       av.style.background = "radial-gradient(circle at 50% 40%, #1a2130 0%, #0a0e15 75%)"; av.style.boxShadow = `0 0 0 4px ${X.accent}`;

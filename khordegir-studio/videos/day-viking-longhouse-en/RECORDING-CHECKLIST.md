@@ -1,4 +1,4 @@
-# What Was Winter Like in a Viking Longhouse? (Mazda Media · A Day in the Ancient World, Ep 4): recording checklist
+# What Was Winter Like in a Viking Longhouse? (Mazda Podcast · A Day in the Ancient World, Ep 4): recording checklist
 
 Presenter is **hidden** (voice only): you record **narration only**; the deck plays the pictures with slow moves and soft fades.
 Open: `cd khordegir-studio && python3 -m khordegir live videos/day-viking-longhouse-en`

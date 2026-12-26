@@ -1,7 +1,7 @@
-# What Was a Day Like at Persepolis? — Mazda Media publish plan
+# What Was a Day Like at Persepolis? — Mazda Podcast publish plan
 
-**Mazda Media · A Day in the Ancient World, Episode 3** (series plan: `playlists/a-day-in-the-ancient-world.md`;
-format: PRINCIPLES.md → "Mazda Media channel theme" + "Series: A Day in the Ancient World", hook rules §4b).
+**Mazda Podcast · A Day in the Ancient World, Episode 3** (series plan: `playlists/a-day-in-the-ancient-world.md`;
+format: PRINCIPLES.md → "Mazda Podcast channel theme" + "Series: A Day in the Ancient World", hook rules §4b).
 One working day at Persepolis under Darius the Great, read through the pay slips of the **Persepolis Fortification Archive** (Elamite clay tablets, 509–493 BC, found in 1933 in two bricked-up rooms of the fortification wall; Hallock's edition, OIP 92). Tablets carry it: **PF 1224** (23 Ionian mothers, extra grain, boys twice girls), **PF 849** (Irdabama's 43 workers, monthly grain), **Fort. 1383** (Parnakka's daily flour and 300 'boys'), **PF 2067** (Parnakka's new seal), **PF 1318** (Abbatema from India to Susa with a sealed document of the king), **PF 1550** (a woman escorted from Susa to Kandahar), **PF 1795** (200 marris of wine for Irtashduna, ordered by the king). Shape (distinct from Eps 1, 2, 6): no single narrator; the empire is read from the bottom up through its paperwork, from one mother's ration to the director, the road and the royal women, and back to the mothers for the meaning.
 
 Status (2026-12-24): script fact-checked (`FACT-AUDIT.md`, F1–F17), 32 beats / 1,507 words, est. **14:36** at 110 wpm incl. pauses (≤ 15:00), 5 chapters; `video.yaml` lint **0 errors, 0 warnings** (calm cinema) with a complete `youtube:` block; prompter (LTR); 35 real pictures (Wikimedia Commons, no AI) + 2 PD/CC0 clips, licences in `img/LICENSES.md`; 2 thumbnails; music wired. **Next: pick a hook (HANDOFF.md), record the narration** (`RECORDING-CHECKLIST.md`), then finish with the music bed and publish.
@@ -32,7 +32,7 @@ Avoid: "built by slaves" (the tablets show paid workers; their exact legal statu
 
 ## 3. Description
 ```
-Welcome to Mazda Media. Settle in, get comfortable, and join me for a calm story from history.
+Welcome to Mazda Podcast. Settle in, get comfortable, and join me for a calm story from history.
 
 About 2,500 years ago, in the last month of the year, twenty-three women from Ionia gave birth at Persepolis, and a clerk pressed their extra grain into a clay tablet (PF 1224): nine mothers of sons, about twenty quarts each; fourteen mothers of daughters, half as much.
 
@@ -73,7 +73,7 @@ Chapters follow `process/gen_en.py` (110 wpm estimate); **re-time them from the 
 in `process/gen_en.py` output → `video.yaml youtube.chapters` and here.
 
 ## 4. Tags
-calm history, history for bedtime, relaxing history, history stories, history to fall asleep to, a day in the life, persepolis, ancient persia, achaemenid empire, darius the great, persian empire daily life, persepolis fortification tablets, persepolis tablets, ancient iran, elamite, royal road, women in ancient persia, nowruz history, ancient persia documentary, mazda media
+calm history, history for bedtime, relaxing history, history stories, history to fall asleep to, a day in the life, persepolis, ancient persia, achaemenid empire, darius the great, persian empire daily life, persepolis fortification tablets, persepolis tablets, ancient iran, elamite, royal road, women in ancient persia, nowruz history, ancient persia documentary, mazda podcast
 
 ## 5. Pinned comment
 Thank you for spending a day at Persepolis with us. 🏺 Twenty-three mothers from Ionia, a director who had to announce his new seal, a guide on the road from India. If a clerk kept your pay slip for 2,500 years, what would it say?

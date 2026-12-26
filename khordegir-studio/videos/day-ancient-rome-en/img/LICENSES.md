@@ -1,6 +1,6 @@
-# Image licences — What Was a Normal Day Like in Ancient Rome? (Mazda Media · A Day in the Ancient World, Ep 1)
+# Image licences — What Was a Normal Day Like in Ancient Rome? (Mazda Podcast · A Day in the Ancient World, Ep 1)
 
-All pictures are real artworks, objects or places from Wikimedia Commons (no AI images in this episode). Each file is graded by Mazda Media (warm dim grade, 16:9 crop or blurred-backdrop pillarbox); CC BY-SA derivatives stay CC BY-SA. `img/hd/` holds larger versions of the same files for traverses and push-ins.
+All pictures are real artworks, objects or places from Wikimedia Commons (no AI images in this episode). Each file is graded by Mazda Podcast (warm dim grade, 16:9 crop or blurred-backdrop pillarbox); CC BY-SA derivatives stay CC BY-SA. `img/hd/` holds larger versions of the same files for traverses and push-ins.
 Each entry: file — Commons title · author · licence · source URL, then **Date** (from the Commons record, checked 2026-12-24) and **Origin**. Victorian paintings (Alma-Tadema, Godward) are 19th/20th-century imaginings used as mood pictures; no beat claims they show Pliny.
 
 - `rm-reading-homer.jpg` (also `hd/rm-reading-homer.jpg`) — Sir Lawrence Alma-Tadema, English (born Netherlands) - A Reading from Homer - Google Art Project.jpg · Lawrence Alma-Tadema · Public domain · https://commons.wikimedia.org/wiki/File:Sir_Lawrence_Alma-Tadema,_English_(born_Netherlands)_-_A_Reading_from_Homer_-_Google_Art_Project.jpg

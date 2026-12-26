@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""British Empire (Mazda Media · One Past, Two Memories, Ep 2): build ../video.yaml, ../script.md, ../prompter/, ../PLAN.md,
+"""British Empire (Mazda Podcast · One Past, Two Memories, Ep 2): build ../video.yaml, ../script.md, ../prompter/, ../PLAN.md,
 ../RECORDING-CHECKLIST.md and ../img/LICENSES.md with the shared series kit. Title, slot, position and the series name,
 subtitle and tagline come from playlists/one-past-two-memories.yaml.
 
@@ -76,7 +76,7 @@ SOURCES = [
 ]
 TAGS = ["british empire", "british raj", "india history", "1857", "indian rebellion of 1857", "jallianwala bagh",
         "bengal famine 1943", "east india company", "colonialism", "british india", "how history is remembered",
-        "historical memory", "one past two memories", "history documentary", "history explained", "mazda media"]
+        "historical memory", "one past two memories", "history documentary", "history explained", "mazda podcast"]
 
 EP = {
     "alt_titles": [
@@ -98,7 +98,7 @@ EP = {
                 "how words, polls, statues and street names shaped both; and the soldiers, partners and buildings that fit neither story. "
                 "A note on numbers: casualty and famine figures are given as the ranges historians use."),
     "sources": SOURCES, "tags": TAGS, "political": True,
-    "hashtags": ["#history", "#historydocumentary", "#britishempire", "#india", "#mazdamedia"],
+    "hashtags": ["#history", "#historydocumentary", "#britishempire", "#india", "#mazdapodcast"],
     "series_hook": "Every episode compares how different societies remember the same past.",
     "thumb_text": "WHO STANDS HERE?",
     "thumb_concept": ("A (recommended): left, the India Gate canopy in 1952 with George V's statue; right, the same canopy today with "

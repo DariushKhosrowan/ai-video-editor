@@ -126,7 +126,7 @@ python3 -m khordegir youtube connect --other-account       # Google's account / 
 python3 -m khordegir youtube connect --channel UC…         # when the sign-in reaches several channels
 python3 -m khordegir youtube import-client ~/Downloads/client_secret_….json   # or --id … --secret …
 python3 -m khordegir youtube fix client_user_mismatch      # explain an error Google showed, with its fix
-python3 -m khordegir youtube privacy-policy --channel "Mazda Media" --email you@example.com   # for Branding
+python3 -m khordegir youtube privacy-policy --channel "Mazda Podcast" --email you@example.com   # for Branding
 python3 -m khordegir youtube status                        # connected / needs reconnect / pick your channel / not set up
 python3 -m khordegir youtube logout                        # revoke + delete the sign-in
 ```
@@ -170,7 +170,7 @@ leave out falls back to `khordegir/channel.py` `DEFAULTS`. Current values:
 
 | Key | Value |
 |---|---|
-| name / language | Mazda Media / `en` |
+| name / language | Mazda Podcast / `en` |
 | title_pattern | `{story} \| Calm History for Bedtime` |
 | default_tags | calm history, history for bedtime, history stories, relaxing history |
 | category_id / made_for_kids | `27` (Education) / `false` |

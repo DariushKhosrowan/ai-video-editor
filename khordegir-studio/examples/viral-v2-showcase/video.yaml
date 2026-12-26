@@ -2,7 +2,7 @@
 # Build/preview:  python3 -m khordegir lint examples/viral-v2-showcase
 #                 python3 -m khordegir stills examples/viral-v2-showcase --presenter hidden
 #                 python3 -m khordegir reel examples/viral-v2-showcase --from 1 --to 8
-# Photos are the studio's bundled stock (khordegir/assets/…); facts are the ones the original English Convey (now Mazda Media) deck cites.
+# Photos are the studio's bundled stock (khordegir/assets/…); facts are the ones the original English Convey (now Mazda Podcast) deck cites.
 title: "چرا گفتن «نه» این‌قدر سخت است؟"
 style: viral-v2
 theme: khordegir-dark

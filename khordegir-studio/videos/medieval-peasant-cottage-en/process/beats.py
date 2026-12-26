@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Inside a Medieval Peasant Cottage: Hearth, Home and Animals (Mazda Media, calm history) — SOURCE OF THE NARRATION.
+"""Inside a Medieval Peasant Cottage: Hearth, Home and Animals (Mazda Podcast, calm history) — SOURCE OF THE NARRATION.
 
 Episode 5 of the playlist "Calm Medieval Life | History for Bedtime" (playlists/calm-medieval-life.yaml): the same English
 village as episodes 1, 2 and 4, c. 1250–1450, seen through one house, its yard and its animals, as archaeology has found them
 (Wharram Percy and the excavated villages surveyed by C. Dyer, AgHR 62, 2014).
-Calm format (khordegir-studio/PRINCIPLES.md, "Mazda Media channel theme: calm night-time history", 2026-12-21):
+Calm format (khordegir-studio/PRINCIPLES.md, "Mazda Podcast channel theme: calm night-time history", 2026-12-21):
 ~110 wpm, short even sentences, marked pauses, no hype / cliffhangers / re-hooks, never mentions sleep.
 Every fact is logged in ../FACT-AUDIT.md (F-numbers below point there).
 

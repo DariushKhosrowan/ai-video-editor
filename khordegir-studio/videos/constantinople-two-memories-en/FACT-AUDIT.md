@@ -1,6 +1,6 @@
 # FACT-AUDIT — Why Do Greece and Turkey Remember the Fall of Constantinople So Differently?
 
-Mazda Media · One Past, Two Memories, Ep 4 · checked 2026-12-25. Every claim in `process/beats.py` carries a C-number
+Mazda Podcast · One Past, Two Memories, Ep 4 · checked 2026-12-25. Every claim in `process/beats.py` carries a C-number
 (its `source:` field). Status: ✅ verified on the opened source · ⚠️ verified but worded carefully / disputed / interpretive ·
 🔎 rests on a search snippet only (not opened) — **flagged for the owner**.
 

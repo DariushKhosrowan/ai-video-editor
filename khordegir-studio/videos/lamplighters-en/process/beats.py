@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""The Lamplighters (Mazda Media, calm history) - SOURCE OF THE NARRATION.
+"""The Lamplighters (Mazda Podcast, calm history) - SOURCE OF THE NARRATION.
 
 Calm format (khordegir-studio/PRINCIPLES.md, 2026-12-21): ~110 wpm, short even sentences, marked pauses, no hype /
 cliffhangers / re-hooks, never mentions sleep. Every fact is logged in ../FACT-AUDIT.md (F-numbers point there).

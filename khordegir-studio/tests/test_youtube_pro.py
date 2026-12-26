@@ -35,7 +35,7 @@ ff = pytest.mark.skipif(not HAS_FF, reason="ffmpeg not installed")
 CLIENT = {"installed": {"client_id": "123-abc.apps.googleusercontent.com", "client_secret": "s3", "project_id": "mm",
                         "auth_uri": "https://accounts.google.com/o/oauth2/auth", "token_uri": "https://oauth2.googleapis.com/token",
                         "redirect_uris": ["http://localhost"]}}
-CHANNEL = {"items": [{"id": "UC1", "snippet": {"title": "Mazda Media", "customUrl": "@mazdamedia",
+CHANNEL = {"items": [{"id": "UC1", "snippet": {"title": "Mazda Podcast", "customUrl": "@mazdamedia",
                                                 "thumbnails": {"default": {"url": "https://yt3.example/a.jpg"}}},
                       "statistics": {"subscriberCount": "1234"}, "contentDetails": {"relatedPlaylists": {"uploads": "UU1"}}}]}
 
@@ -178,13 +178,13 @@ def test_login_loopback_pkce_stores_token_privately_and_channel(monkeypatch):
     assert set(q["scope"].split()) == set(yt.SCOPES) and q["redirect_uri"].startswith("http://127.0.0.1:")
     page = DIRECT.open(f"{q['redirect_uri']}/?state={q['state']}&code=CODE1", timeout=5).read().decode()
     t.join(10)
-    assert "Connected" in page and out["me"]["title"] == "Mazda Media" and out["me"]["avatar"].endswith("a.jpg")
+    assert "Connected" in page and out["me"]["title"] == "Mazda Podcast" and out["me"]["avatar"].endswith("a.jpg")
     tok = json.loads(yt.token_file().read_text())
     assert tok["refresh_token"] == "ref1" and tok["obtained_at"] > 0
     if os.name == "posix":
         assert stat.S_IMODE(yt.token_file().stat().st_mode) == 0o600
     st = yt.connection_status()
-    assert st["state"] == "connected" and st["title"] == "Mazda Media" and "upgrade" not in st
+    assert st["state"] == "connected" and st["title"] == "Mazda Podcast" and "upgrade" not in st
 
 
 def test_login_reports_consent_errors_in_plain_words(monkeypatch):

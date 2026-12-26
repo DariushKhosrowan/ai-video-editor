@@ -725,7 +725,7 @@ slides:
   say: Tell me in the comments. If you asked Hafez one question tonight, what would it be? Happy Yalda.
   image: img/b006-yalda-table-amsterdam.jpg
   question: If you asked Hafez *one* question tonight, what would it be?
-  channel: Mazda Media
+  channel: Mazda Podcast
   retention: comment-question
 ```
 
@@ -850,10 +850,10 @@ Real photographs and historic artworks from Wikimedia Commons (credits in the vi
 #Yalda #ShabeYalda #PersianCulture
 
 ## 8. TAGS
-yalda, yalda night, shab e yalda, shabe yalda, shab-e chelleh, chelleh night, longest night of the year, winter solstice, persian festival, iranian traditions, persian culture, hafez, fal e hafez, divan of hafez, pomegranate, watermelon yalda, korsi, shahnameh, zoroastrian, iran history, persian history, winter solstice traditions, unesco heritage, mazda media
+yalda, yalda night, shab e yalda, shabe yalda, shab-e chelleh, chelleh night, longest night of the year, winter solstice, persian festival, iranian traditions, persian culture, hafez, fal e hafez, divan of hafez, pomegranate, watermelon yalda, korsi, shahnameh, zoroastrian, iran history, persian history, winter solstice traditions, unesco heritage, mazda podcast
 
 ## 9. PINNED COMMENT
-If you asked Hafez one question tonight, what would it be? 🍉 Happy Yalda from Mazda Media!
+If you asked Hafez one question tonight, what would it be? 🍉 Happy Yalda from Mazda Podcast!
 
 ## 10. END SCREEN
 Last 20 s: "Tell me in the comments. If you asked Hafez one question tonight, what would it be? Happy Yalda." Point to "Who Really Invented Christmas? (Not Coca-Cola)": same season, and it pays off the Yalda/Christmas name twist.

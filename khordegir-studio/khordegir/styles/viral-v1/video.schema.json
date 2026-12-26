@@ -688,7 +688,7 @@
         },
         "subscribe": {},
         "channel": {
-         "description": "channel name under the subscribe slot (default: the brand — Mazda Media)"
+         "description": "channel name under the subscribe slot (default: the brand — Mazda Podcast)"
         },
         "avatar": {
          "description": "subscribe-slot avatar (default: the brand logo)"

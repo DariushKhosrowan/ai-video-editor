@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Mutiny or War of Independence? Why Britain and India Remember the Empire So Differently
-(Mazda Media · One Past, Two Memories, Ep 2) — SOURCE OF THE NARRATION.
+(Mazda Podcast · One Past, Two Memories, Ep 2) — SOURCE OF THE NARRATION.
 
 Series bible: playlists/one-past-two-memories.md. Documentary voice, ~145 wpm. Every claim → an E-number in
 ../FACT-AUDIT.md. Never "the British believe" / "Indians remember": each memory is named by its source group (Victorian

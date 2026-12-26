@@ -1,4 +1,4 @@
-# Mazda Media · Did AI Just Solve Math's Biggest Mystery? — SOURCE OF TRUTH (edit this file). Style kit: viral-v2 · theme mazda-media.
+# Mazda Podcast · Did AI Just Solve Math's Biggest Mystery? — SOURCE OF TRUTH (edit this file). Style kit: viral-v2 · theme mazda-media.
 # 76 beats · ~7:29 at 150 wpm. News hook: Science's 2026 Breakthrough of the Year (17 Dec 2026) — the AI-assisted proof of the Riemann hypothesis (20 Nov 2026); body: the 167-year history.
 # Visual density (PRINCIPLES #20): own picture per beat, fast-cut opening. Real public-domain / CC photos and scans first (img/LICENSES.md); computed charts; AI only for symbolic beats.
 # say = teleprompter text. Check: python3 -m khordegir lint .   Review: python3 -m khordegir stills .   Record: python3 -m khordegir live .
@@ -29,7 +29,7 @@ chapters:
   short: Is it solved?
   image: b069-puzzle.jpg
 podcast:
-  show: Mazda Media
+  show: Mazda Podcast
   host: Dariush Khosrowan
 copy:
 - mp4
@@ -152,7 +152,7 @@ youtube:
   - lean proof
   - math explained
   - history of math
-  - mazda media
+  - mazda podcast
   political: false
   news_date: '2026-12-17'
   pinned_comment: 'Who deserves the credit for solving the Riemann hypothesis: the AI, the mathematician, or 167 years of humans?'
@@ -732,7 +732,7 @@ slides:
   say: Quick pause. If you're enjoying this, subscribe. It really helps a small channel.
   dim: 0.4
   text: If you're enjoying this, *subscribe*. It helps a small channel.
-  channel: Mazda Media
+  channel: Mazda Podcast
   at: subscribe
   image: b043-riemann-memorial-stone-breselenz.jpg
 - template: rehook_card

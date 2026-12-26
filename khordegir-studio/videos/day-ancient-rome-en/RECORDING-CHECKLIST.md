@@ -1,4 +1,4 @@
-# What Was a Normal Day Like in Ancient Rome? (Mazda Media · A Day in the Ancient World, Ep 1): recording checklist
+# What Was a Normal Day Like in Ancient Rome? (Mazda Podcast · A Day in the Ancient World, Ep 1): recording checklist
 
 Presenter is **hidden** (voice only): you record **narration only**; the deck plays the pictures with slow moves and soft fades.
 Open: `cd khordegir-studio && python3 -m khordegir live videos/day-ancient-rome-en`

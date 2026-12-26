@@ -1,4 +1,4 @@
-# Fact audit — What Was Winter Like in a Viking Longhouse? (Mazda Media · A Day in the Ancient World, Ep 4)
+# Fact audit — What Was Winter Like in a Viking Longhouse? (Mazda Podcast · A Day in the Ancient World, Ep 4)
 
 Checked 2026-12-24. Anchor sources: **Ohthere's account in the Old English Orosius** (c. 890; quoted via the Wikipedia article, which
 cites Thorpe's 1900 edition and translation line by line) and **the Hávamál** (Codex Regius; Bellows' 1936 translation read in full on

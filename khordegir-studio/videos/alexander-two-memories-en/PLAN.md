@@ -1,6 +1,6 @@
-# Why Do Persian and Greek Histories Tell Different Stories About Alexander the Great? — Mazda Media publish plan
+# Why Do Persian and Greek Histories Tell Different Stories About Alexander the Great? — Mazda Podcast publish plan
 
-**One Past, Two Memories · Episode 1** — A Mazda Media history series. *The past happened once. Its meaning did not.*
+**One Past, Two Memories · Episode 1** — A Mazda Podcast history series. *The past happened once. Its meaning did not.*
 Series bible: `playlists/one-past-two-memories.md` · format: documentary series type (PRINCIPLES.md → "Series: One Past, Two Memories").
 
 One man, three memories: the conqueror and civiliser of Greek writers under Rome, the accursed destroyer of the Zoroastrian priestly books, and Iskandar, the half-Persian king of Ferdowsi and Nizami; then the modern national narratives, and a Babylonian tablet that saw him simply as the next king. Owner's brief: Greek views of Persia ranged from admiration to contempt; Alexander presented himself as a legitimate Persian ruler after the conquest.
@@ -78,24 +78,24 @@ Music: "Echoes of Time v2" by Kevin MacLeod (incompetech.com); "Desert City" by 
 
 Images via Wikimedia Commons: 19 public-domain / CC0 pictures; photos and scans by TyB (CC BY 2.0); Laurens R. Krol (CC BY 4.0); Carole Raddato (CC BY-SA 2.0); Nizami Ganjevi (CC BY-SA 3.0); 4009dayton, Arashk rp2, Diego Delso, Kritzolina, Livioandronico2013, Sefer azeri, Zunkir (CC BY-SA 4.0). Full list: img/LICENSES.md in the project.
 
-One Past, Two Memories — A Mazda Media history series. The past happened once. Its meaning did not. Every episode compares how different societies remember the same past.
+One Past, Two Memories — A Mazda Podcast history series. The past happened once. Its meaning did not. Every episode compares how different societies remember the same past.
 Next in One Past, Two Memories: Why Do Britain and India Remember the British Empire So Differently?
 
-Subscribe to Mazda Media for the next episode of the series.
+Subscribe to Mazda Podcast for the next episode of the series.
 
-#history #historydocumentary #alexanderthegreat #persepolis #mazdamedia
+#history #historydocumentary #alexanderthegreat #persepolis #mazdapodcast
 ```
 Chapters are estimates at 145 wpm: **re-time them from the real take** (0:00 first, ≥ 10 s each).
 
 ## 5. Tags
 
-alexander the great, persepolis, alexander the great persia, iskandar, shahnameh, nizami, zoroastrian, achaemenid empire, darius iii, persian history, greek history, ancient persia, how history is remembered, historical memory, one past two memories, history documentary, history explained, mazda media
+alexander the great, persepolis, alexander the great persia, iskandar, shahnameh, nizami, zoroastrian, achaemenid empire, darius iii, persian history, greek history, ancient persia, how history is remembered, historical memory, one past two memories, history documentary, history explained, mazda podcast
 
 ## 6. Pinned comment
 
 Which Alexander did you learn about first: the Greek conqueror, the accursed destroyer, or Iskandar of the Shahnameh? Tell us where you went to school, and what you were taught. 📜
 
-This is episode 1 of One Past, Two Memories, a mazda media history series: how different societies remember the same past. Next: Why Do Britain and India Remember the British Empire So Differently?
+This is episode 1 of One Past, Two Memories, a mazda podcast history series: how different societies remember the same past. Next: Why Do Britain and India Remember the British Empire So Differently?
 
 ## 7. End screen (last 20 s)
 

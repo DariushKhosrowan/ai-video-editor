@@ -1,4 +1,4 @@
-/* Mazda Media — Persian variant (RTL, Persian digits): same antique-gold brand for Persian videos. */
+/* Mazda Podcast — Persian variant (RTL, Persian digits): same antique-gold brand for Persian videos. */
 (function () {
   const colors = {
     bg: "#0A0E15", bg2: "#131923",
@@ -16,9 +16,9 @@
   };
   Stage.defineTheme({
     name: "mazda-media-fa",
-    label: "Mazda Media · فارسی (RTL، پیش‌فرض فارسی)",
+    label: "Mazda Podcast · فارسی (RTL، پیش‌فرض فارسی)",
     /* the channel brand: every channel card, end screen, watermark and avatar reads it (Stage.brand()) */
-    brand: { channel: "Mazda Media", handle: "", logo: "../assets/logos/mazda-media-512.png", mark: "../assets/logos/mazda-media-256.png" },
+    brand: { channel: "Mazda Podcast", handle: "", logo: "../assets/logos/mazda-media-512.png", mark: "../assets/logos/mazda-media-256.png" },
 
     motionPersonality: "editorial",
     tokens: colors,

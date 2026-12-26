@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""What Was a Normal Day Like in Ancient Rome? (Mazda Media · A Day in the Ancient World, Ep 1) — SOURCE OF THE NARRATION.
+"""What Was a Normal Day Like in Ancient Rome? (Mazda Podcast · A Day in the Ancient World, Ep 1) — SOURCE OF THE NARRATION.
 
-Calm format (PRINCIPLES.md → "Mazda Media channel theme" + "Series: A Day in the Ancient World"):
+Calm format (PRINCIPLES.md → "Mazda Podcast channel theme" + "Series: A Day in the Ancient World"):
 ~110 wpm, short even sentences, marked pauses, no hype / cliffhangers / re-hooks, never mentions sleep.
 Anchor source: Pliny the Younger, Letter 9.36 (his summer day at the Tuscan villa), with Letters 3.1 (Spurinna),
 3.5 (Pliny the Elder), 4.19 (Calpurnia), 5.6 (the Tuscan villa), 1.9 (days in Rome) and Martial, Epigrams 4.8.

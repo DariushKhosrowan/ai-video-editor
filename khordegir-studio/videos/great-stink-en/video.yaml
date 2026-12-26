@@ -1,4 +1,4 @@
-# Mazda Media · The Smell That Almost Shut Down Parliament — SOURCE OF TRUTH (edit this file). Style kit: viral-v2 · theme mazda-media.
+# Mazda Podcast · The Smell That Almost Shut Down Parliament — SOURCE OF TRUTH (edit this file). Style kit: viral-v2 · theme mazda-media.
 # 81 beats · ~6:29 at 150 wpm. The Great Stink of 1858: the river, the summer, Bazalgette's fix, the miasma twist, the Tideway tunnel.
 # Visual density (PRINCIPLES #20): own picture per beat, fast-cut opening. Real public-domain / CC photos first (img/LICENSES.md); AI only for symbolic beats.
 # say = teleprompter text. Check: python3 -m khordegir lint .   Review: python3 -m khordegir stills .   Record: python3 -m khordegir live .
@@ -26,7 +26,7 @@ chapters:
   short: London, today
   image: b071-tideway-putney.jpg
 podcast:
-  show: Mazda Media
+  show: Mazda Podcast
   host: Dariush Khosrowan
 copy:
 - mp4
@@ -128,7 +128,7 @@ youtube:
   - super sewer
   - victorian history
   - history explained
-  - mazda media
+  - mazda podcast
   political: false
   pinned_comment: Would you have stayed in London that summer, or left for the countryside?
   shorts:
@@ -620,7 +620,7 @@ slides:
   chapter_title: PART 2 · THE SUMMER
   say: Quick pause. If you like stories like this, subscribe. It really helps a small channel.
   text: If you like stories like this, *subscribe*.
-  channel: Mazda Media
+  channel: Mazda Podcast
   at: subscribe
   image: b038-hungerford.jpg
   dim: 0.4

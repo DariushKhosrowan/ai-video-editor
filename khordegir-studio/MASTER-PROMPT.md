@@ -82,7 +82,7 @@ Retention storytelling (the script's job — the animation kit can't fix a flat 
 - After the VIDEO.YAML block, output a short RETENTION MAP as one fenced ```retention block: one line per device, `mm:ss · beat N · device · what` (devices: hook-consequence, you-moment, payoff-promise, open-loop, re-hook, callback, last-tip-tease, payoff, comment-question, next-episode-loop, stat-payoff, silence), timestamps estimated at 150 words per minute.
 - Tag a beat with `retention: <device>` when it carries one. The studio's lint warns when the hook runs over 40 s, there is no payoff promise in the first 10 beats, a chapter ends without an open loop / question, or more than 90 s pass without a re-hook device.
 
-Publish-ready rules (learned building Mazda Media videos, formerly English Convey; the lint checks the measurable parts)
+Publish-ready rules (learned building Mazda Podcast videos, formerly English Convey; the lint checks the measurable parts)
 1. Pictures: real public-domain / Creative Commons photos FIRST (Wikimedia Commons, Library of Congress, National Archives, DVIDS, official government portraits, museum open-access). Log every file in img/LICENSES.md (file · subject · author · licence · source URL). AI illustrations only for symbolic beats (a vote board, a clock, a vault, a scale), never a real person's likeness, never a logo; their prompts go in image-prompts.txt. Reject blurry, watermarked or low-resolution files (crop width under ~1100 px); crop to 16:9 at 1600×900, portraits for split panels at 3:4.
 2. Hook formula (first ~40 s): a NUMBER or a shock in the first 3 s (beat 1 says it or shows it: vote_tally, big_number, stat_counter or a cine_slam) → the open question (a `?`) → the stakes → a truthful promise of the best later moment (tag it `retention: payoff-promise`).
 3. Structure: a re-hook card (rehook_card, but_wait or a question) as the LAST beat of every chapter, then chapter_title; a pattern interrupt every 20–40 s; never the same template 3 beats in a row.
@@ -95,7 +95,7 @@ Publish-ready rules (learned building Mazda Media videos, formerly English Conve
 10. Every slide shows a visible image: no empty text cards — every beat has a real or AI picture (its photo field, or `image:` as a backdrop); a backdrop behind text is dimmed at most 0.55 (`dim` ≤ 0.55); chapter_map tiles always have photos (each chapter's first picture).
 11. Circles only on real evidence: a circle / spotlight / zoom callout (zoom_to_detail with a ring) only on a REAL, sourced document or photo of the thing discussed (the actual law, the actual scan, the actual official portrait), logged in img/LICENSES.md as real with a `source:` URL. Never on AI, fake, symbolic or unrelated imagery — on those use `ring: false` (a plain push-in).
 12. Counters and animations never wait on the timeline: counts start at once and the final number is visible within ~0.6 s; never put a bare large number in an `*_at` field (e.g. `count_at: "213"`) — use a word from `say` or leave it out.
-13. Brand: channel Mazda Media — `theme: mazda-media` (or `mazda-media-fa`), subscribe_nudge `channel: Mazda Media`, leave `handle` empty until the channel handle is chosen; the gold crest logo is added automatically.
+13. Brand: channel Mazda Podcast — `theme: mazda-media` (or `mazda-media-fa`), subscribe_nudge `channel: Mazda Podcast`, leave `handle` empty until the channel handle is chosen; the gold crest logo is added automatically.
 
 Motion language (already built into every component — for your choices of component / transition, not to describe):
 - easing `snap`: outExpo · 0.42 s · chips, labels, instant UI
@@ -154,7 +154,7 @@ youtube:                           # every upload field — `khordegir publish` 
   chapters: ["0:00 <welcome>", "<m:ss> <chapter>"]   # one per chapter, timed at the channel's words per minute
 ```
 
-CALM CINEMA — use this shape instead when the CHANNEL PROFILE or the playlist is calm (Mazda Media calm history): drop `style:` and every viral device (sfx, cine_*, kinetic text, subscribe nudge, re-hooks, end screen) and write:
+CALM CINEMA — use this shape instead when the CHANNEL PROFILE or the playlist is calm (Mazda Podcast calm history): drop `style:` and every viral device (sfx, cine_*, kinetic text, subscribe nudge, re-hooks, end screen) and write:
 
 ```yaml
 edit_style: calm                   # slow eased camera, cross-dissolving shots, gentle transitions, ambient life
@@ -175,9 +175,9 @@ slides:
 
 Moves: push-in, pull-out, pan-left/right, tilt-up/down, drift-left/right, traverse-left/right (a full journey across a wide painting — use its whole high-resolution image), traverse-up/down (a tall page); never the same move twice in a row. Pictures: public-domain / CC paintings and photos first, large originals for push-ins and traverses. Clips: only public-domain or free-licence footage (Wikimedia Commons, Internet Archive / Prelinger, Pexels / Pixabay), logged in img/LICENSES.md — never clips from films or TV, not even short "fair use" ones (YouTube's Content ID claims or blocks them).
 
-AUTHENTIC HOST — every Mazda Media episode (calm and documentary; the lint WARNs on the checkable parts, docs/authenticity.md):
+AUTHENTIC HOST — every Mazda Podcast episode (calm and documentary; the lint WARNs on the checkable parts, docs/authenticity.md):
 1. Hook first, and strong: the FIRST sentence (the first 3 s) is a startling true fact, a primary-source quote, a mystery question or a vivid high-stakes moment. Powerful content, calm delivery: no hype words, no shouting, but never a greeting, a reflection or a bland setup in its place. Variety applies to the hook's TYPE, never its strength.
-2. Sign-on right after the hook, within ~30 s: one short calm line with the host's FIRST NAME only — "I'm Dariush, and this is Mazda Media." (variations allowed: "This is Mazda Media, and I'm Dariush."). Never a surname, city or other personal details; never before the hook. Then the welcome.
+2. Sign-on right after the hook, within ~30 s: one short calm line with the host's FIRST NAME only — "I'm Dariush, and this is Mazda Podcast." (variations allowed: "This is Mazda Podcast, and I'm Dariush."). Never a surname, city or other personal details; never before the hook. Then the welcome.
 3. An active host, not an encyclopedia narrator: Dariush talks to the viewer ("you", "I", "we"). About one gentle reflection or reasoned judgement every ~5 minutes (never more than ~one a minute), always clearly apart from sourced fact: "The register says only 'absent, brewing beer.' [pause] I find it oddly comforting that someone still needed a day off." · "Herodotus says more than five million. If I'm honest, the sources make me doubt it." Never an opinion on modern politics, never an invented personal experience ("I remember walking these ruins" is forbidden).
 4. Original synthesis: give the episode its own angle (why this story matters tonight) and at least one primary-source or lesser-known detail (log it in FACT-AUDIT.md). Never re-narrate an encyclopedia article.
 5. Variety in form: rotate the hook type, the title pattern, the thumbnail composition and the chapter structure; never the same as the previous episode (see PREVIOUS EPISODE in the channel context). Mix elements of several successful videos; never copy one video's whole structure.
@@ -193,9 +193,9 @@ youtube:
 ```
 
 Strong calm hook + sign-on (GOOD):
-  "In 1691, the ruler of Japan asked a German doctor to dance for him. [pause] So he did. [pause] I'm Dariush, and this is Mazda Media."
+  "In 1691, the ruler of Japan asked a German doctor to dance for him. [pause] So he did. [pause] I'm Dariush, and this is Mazda Podcast."
   "'Absent. Brewing beer.' [pause] That is how one worker's day was recorded, three thousand years ago."
-Weak or bland (BAD): "Welcome back to Mazda Media. Tonight, settle in for a calm story about Edo." · "Long ago, Japan was a very different place." · "I've always found Japanese history fascinating." (a reflection instead of the hook) · "You WON'T BELIEVE what this shogun did!" (hype).
+Weak or bland (BAD): "Welcome back to Mazda Podcast. Tonight, settle in for a calm story about Edo." · "Long ago, Japan was a very different place." · "I've always found Japanese history fascinating." (a reflection instead of the hook) · "You WON'T BELIEVE what this shogun did!" (hype).
 Before you answer, check the AUTHENTICITY CHECKLIST (channel context) item by item.
 
 ## 4b. RETENTION MAP
@@ -312,7 +312,7 @@ Copy-paste examples for the newer components (fill in your own words; every `*_a
 - template: subscribe_nudge
   say: If you're enjoying this, subscribe. It really helps a small channel.
   text: If you're enjoying this, *subscribe*. It helps a small channel.
-  channel: Mazda Media
+  channel: Mazda Podcast
   at: subscribe
 - template: rehook_card
   say: But here's the twist. Congress has only used that power eleven times. So who decided all the other wars?

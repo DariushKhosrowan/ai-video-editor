@@ -1,6 +1,6 @@
-# A Quiet Day Inside a Medieval Monastery — Mazda Media publish plan
+# A Quiet Day Inside a Medieval Monastery — Mazda Podcast publish plan
 
-**Mazda Media · calm night-time history** (format: PRINCIPLES.md, "Mazda Media channel theme: calm night-time history", 2026-12-21).
+**Mazda Podcast · calm night-time history** (format: PRINCIPLES.md, "Mazda Podcast channel theme: calm night-time history", 2026-12-21).
 Episode 3 of the playlist **Calm Medieval Life | History for Bedtime** (`playlists/calm-medieval-life.yaml`). One winter day at
 Rievaulx Abbey, North Yorkshire, in the 1160s under Abbot Aelred: the bell before dawn and the night stair, the psalms in the
 dark, the chapter house, slow reading in the cloister, copying and the lay brothers' farms, the warming house fire, the one
@@ -76,7 +76,7 @@ Images: Thomas Girtin, Rievaulx Abbey (c. 1798) and J. M. W. Turner, Rivaux Abbe
 
 Music: "Too Brief A Time To Be Anything" by HoliznaCC0 (Free Music Archive), CC0 1.0 public domain.
 
-Mazda Media: calm stories from history, told slowly.
+Mazda Podcast: calm stories from history, told slowly.
 
 #history #medieval #calmhistory
 ```
@@ -84,7 +84,7 @@ Before upload, paste the photographers' names from `img/LICENSES.md` into the Im
 Chapters follow `script.md` (total 14:42). **Re-time them from the real take** and keep the total ≤ 15:00.
 
 ## 4. Tags
-calm history, history for bedtime, history stories, relaxing history, medieval monastery, medieval monks, a day in the life of a monk, rievaulx abbey, cistercians, white monks, rule of saint benedict, aelred of rievaulx, medieval abbey, monastic life, night stair, warming house, medieval england, middle ages, calm stories, mazda media
+calm history, history for bedtime, history stories, relaxing history, medieval monastery, medieval monks, a day in the life of a monk, rievaulx abbey, cistercians, white monks, rule of saint benedict, aelred of rievaulx, medieval abbey, monastic life, night stair, warming house, medieval england, middle ages, calm stories, mazda podcast
 
 ## 5. Pinned comment
 > Thank you for spending a winter day at Rievaulx with us. 🕯️ At table the monks asked for things with signs: for honey, a finger laid on the tongue; for fish, a hand moving like a fish's tail. Which part of their day would you have liked best: the reading in the cloister, the warming house fire, or the quiet after Compline?

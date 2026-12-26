@@ -1,4 +1,4 @@
-# Mazda Media · France Hid a Masked Man for 34 Years. No One Knows Who — SOURCE OF TRUTH (edit this file). Style kit: viral-v2 · theme mazda-media.
+# Mazda Podcast · France Hid a Masked Man for 34 Years. No One Knows Who — SOURCE OF TRUTH (edit this file). Style kit: viral-v2 · theme mazda-media.
 # 90 beats · ~8:21 at 150 wpm. History of Louis XIV's masked prisoner (1669–1703), opened through Robert Downey Jr.'s
 # Walk of Fame star (15 Dec 2026) and his Doctor Doom (Avengers: Doomsday, 18 Dec 2026).
 # Visual density (PRINCIPLES #20): own picture per beat, fast-cut opening. Real public-domain / CC images first (img/LICENSES.md); AI only for symbolic scenes.
@@ -30,7 +30,7 @@ chapters:
   short: What the records say
   image: b084-ai-prisoner-window-sea.jpg
 podcast:
-  show: Mazda Media
+  show: Mazda Podcast
   host: Dariush Khosrowan
 copy:
 - mp4
@@ -150,7 +150,7 @@ youtube:
   - sainte-marguerite
   - pignerol
   - history explained
-  - mazda media
+  - mazda podcast
   political: false
   news_date: '2026-12-15'
   pinned_comment: 'Who do you think he was: a servant, a diplomat, or the king''s twin?'
@@ -824,7 +824,7 @@ slides:
 - template: subscribe_nudge
   say: Quick pause. If you're enjoying this, subscribe. It really helps a small channel.
   text: If you're enjoying this, *subscribe*. It helps a small channel.
-  channel: Mazda Media
+  channel: Mazda Podcast
   at: subscribe
   image: b046-fort-royal-3.jpg
   dim: 0.4
@@ -1433,7 +1433,7 @@ slides:
   - title: A Secret Room Hidden in a Pyramid for 4,500 Years
     image: b090-end-pyramid.jpg
   subscribe: SUBSCRIBE
-  channel: Mazda Media
+  channel: Mazda Podcast
   image: b090-fort-royal-7.jpg
   retention: comment-question
   act: 7

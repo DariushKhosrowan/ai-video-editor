@@ -47,7 +47,7 @@ class Google:
 
     def __init__(self, channels=None, data_off=False, analytics_off=False, token_extra=None, refresh=None):
         self.calls = []
-        self.channels = [_item("UC1", "Mazda Media")] if channels is None else channels
+        self.channels = [_item("UC1", "Mazda Podcast")] if channels is None else channels
         self.data_off, self.analytics_off = data_off, analytics_off
         self.token_extra = token_extra or {}
         self.refresh = refresh or [(200, {"access_token": "new", "expires_in": 3600})]
@@ -140,7 +140,7 @@ def test_bundled_client_makes_connect_one_step(tmp_path, monkeypatch):
     assert q["client_id"] == CID and q["prompt"] == "consent" and q["code_challenge_method"] == "S256"
     assert "Connected" in br.answer(code="CODE1")
     s = _wait_login()
-    assert s["done"] and s["status"]["state"] == "connected" and s["status"]["title"] == "Mazda Media"
+    assert s["done"] and s["status"]["state"] == "connected" and s["status"]["title"] == "Mazda Podcast"
     assert json.loads(yt.token_file().read_text())["client_id"] == CID
     assert not yt.secret_file().exists()                             # nothing copied out of the app's config
 
@@ -481,13 +481,13 @@ def test_cli_connect_one_step_with_a_bundled_setup(tmp_path, monkeypatch, capsys
     def fake_login(**kw):
         seen.update(kw)
         _token()
-        yt._write_private(yt.channel_cache_file(), {"channel_id": "UC1", "title": "Mazda Media"})
-        return {"channel_id": "UC1", "title": "Mazda Media"}
+        yt._write_private(yt.channel_cache_file(), {"channel_id": "UC1", "title": "Mazda Podcast"})
+        return {"channel_id": "UC1", "title": "Mazda Podcast"}
     monkeypatch.setattr(yt, "login", fake_login)
     monkeypatch.setattr(yt, "http", Google())
     assert main(["youtube", "connect", "--no-browser"]) == 0
     out = capsys.readouterr().out
-    assert "✓ connected: 'Mazda Media'" in out and "Make your app" not in out and seen["open_browser"] is False
+    assert "✓ connected: 'Mazda Podcast'" in out and "Make your app" not in out and seen["open_browser"] is False
 
 
 def test_cli_connect_no_channel_and_mismatch_explained(tmp_path, monkeypatch, capsys):
@@ -516,7 +516,7 @@ def test_cli_connect_without_setup_watches_downloads(tmp_path, monkeypatch, caps
     assert "Publish app" in capsys.readouterr().out
     monkeypatch.setattr(publish_cli, "WATCH_EVERY", 0.05)
     threading.Timer(0.3, lambda: (dl / "client_secret_new.json").write_text(json.dumps(DESKTOP))).start()
-    monkeypatch.setattr(yt, "login", lambda **kw: {"channel_id": "UC1", "title": "Mazda Media"})
+    monkeypatch.setattr(yt, "login", lambda **kw: {"channel_id": "UC1", "title": "Mazda Podcast"})
     monkeypatch.setattr(yt, "check_services", lambda: None)
     assert main(["youtube", "connect", "--no-browser", "--wait", "20"]) == 0
     out = capsys.readouterr().out
@@ -524,15 +524,15 @@ def test_cli_connect_without_setup_watches_downloads(tmp_path, monkeypatch, caps
 
 
 def test_privacy_policy_ready_to_paste(tmp_path, monkeypatch, capsys):
-    t = ys.privacy_policy(app="My Studio", channel="Mazda Media", email="me@example.com")
-    assert "Mazda Media" in t and "me@example.com" in t and "myaccount.google.com/permissions" in t
+    t = ys.privacy_policy(app="My Studio", channel="Mazda Podcast", email="me@example.com")
+    assert "Mazda Podcast" in t and "me@example.com" in t and "myaccount.google.com/permissions" in t
     assert "YouTube API Services" in t and "youtube.com/t/terms" in t and "policies.google.com/privacy" in t
     assert "[your email]" in ys.privacy_policy()
 
     class App:
         pdir = tmp_path
-    r = lp.get_route(App, "/live/youtube/privacy-policy", {"channel": "Mazda Media", "email": "a@b.c"})
-    assert r["ok"] and "Mazda Media" in r["text"] and "a@b.c" in r["text"] and len(r["steps"]) == 3
-    assert main(["youtube", "privacy-policy", "--channel", "Mazda Media"]) == 0
+    r = lp.get_route(App, "/live/youtube/privacy-policy", {"channel": "Mazda Podcast", "email": "a@b.c"})
+    assert r["ok"] and "Mazda Podcast" in r["text"] and "a@b.c" in r["text"] and len(r["steps"]) == 3
+    assert main(["youtube", "privacy-policy", "--channel", "Mazda Podcast"]) == 0
     out = capsys.readouterr().out
     assert "Privacy Policy" in out and "Publish to the web" in out

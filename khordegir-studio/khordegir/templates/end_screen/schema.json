@@ -39,7 +39,7 @@
   },
   {
    "key": "channel",
-   "label": "channel name under the subscribe slot (default: the brand — Mazda Media)",
+   "label": "channel name under the subscribe slot (default: the brand — Mazda Podcast)",
    "type": "text",
    "editable": true,
    "max_len": 30
