@@ -456,10 +456,12 @@ NV_PRESET = {"ultrafast": "p1", "superfast": "p2", "veryfast": "p3", "faster": "
 # bits where the eye sees them — dark gradients, skies, text — instead of on noise) + a peak-bitrate cap near YouTube's
 # recommended upload rates. Benchmarked on a calm-documentary clip (Ken Burns photos, titles, crossfades, light grain):
 # docs/export-quality.md. YouTube re-encodes every upload, so bits above what it keeps are only upload time.
-QUALITY = {"best": 15, "high": 18, "upload": 21, "small": 23}
+# "smallest" = Smallest upload: a newer codec (AV1 / HEVC, see SMALLEST) for the smallest file that still looks the same —
+# for slow upload lines. Its number below is the H.264 Upload CRF it falls back to when no such encoder works here.
+QUALITY = {"best": 15, "high": 18, "upload": 21, "smallest": 21, "small": 23}
 QUALITY_LABELS = {"best": "Best (CRF 15)", "high": "High (CRF 18)", "upload": "Upload (smaller, same look)",
-                  "small": "Smaller (CRF 23)"}
-DEFAULT_QUALITY = "upload"
+                  "smallest": "Smallest upload (AV1/HEVC)", "small": "Smaller (CRF 23)"}
+DEFAULT_QUALITY = "smallest"
 UPLOAD_CRF = QUALITY["upload"]
 UPLOAD_X264 = "aq-mode=3"
 # peak caps (maxrate Mbit/s) by height at <= 30 fps; 1.5x for 48-60 fps. YouTube recommends 8 / 12 (1080p30 / 60), 16 / 24
@@ -472,10 +474,117 @@ def quality_crf(quality: Optional[str], default: int = 18) -> int:
     return QUALITY.get(str(quality or "").strip().lower(), default)
 
 
-def quality_label(crf: int, upload: bool = False) -> str:
+def quality_label(crf: int, upload: Any = False) -> str:
+    """``upload``: False, True / "upload" (the H.264 Upload level) or "smallest"."""
+    if upload == "smallest":
+        return QUALITY_LABELS["smallest"]
     if upload:
         return QUALITY_LABELS["upload"]
-    return {v: QUALITY_LABELS[k] for k, v in QUALITY.items() if k != "upload"}.get(int(crf), f"CRF {int(crf)}")
+    return {v: QUALITY_LABELS[k] for k, v in QUALITY.items() if k not in ("upload", "smallest")}.get(int(crf), f"CRF {int(crf)}")
+
+
+def level_of(quality: Optional[str]) -> Any:
+    """The ``upload`` argument of the encode functions for a quality name: "smallest", True (Upload) or False."""
+    q = str(quality or "").strip().lower()
+    return "smallest" if q == "smallest" else q == "upload"
+
+
+# ---- Smallest upload: encoder, settings, runtime detection (docs/export-quality.md has the benchmark)
+# software encoders first: per bit they beat the GPU ones clearly, and at a slow upload line the upload, not the
+# encode, is the long part. GPU encoders only when no software one works; H.264 Upload when none does.
+SMALLEST_ORDER = ("libsvtav1", "libx265", "av1_nvenc", "hevc_nvenc")
+SMALLEST = {
+    # SVT-AV1: preset 5, CRF 36, 10 s GOP, overlays on; film grain synthesis off (benchmarked: on grainy footage it failed
+    # the quality gate at the same size and encoded 3x slower). CRF 36 passed the gate on clean and grainy clips; 38 is
+    # below the H.264 Upload level's XPSNR (docs/export-quality.md)
+    "libsvtav1": {"codec": "av1", "tag": "av01", "args": lambda crf, gop: ["-preset", "5", "-crf", str(crf), "-g", str(gop),
+                                                                           "-svtav1-params", "enable-overlays=1"], "crf": 36},
+    # x265: preset slow, CRF 24, aq-mode 3, 10 s GOP
+    "libx265": {"codec": "hevc", "tag": "hvc1", "args": lambda crf, gop: ["-preset", "slow", "-crf", str(crf), "-x265-params",
+                                                                          f"log-level=error:aq-mode=3:keyint={gop}:min-keyint={max(1, gop // 10)}"], "crf": 24},
+    # NVENC (not benchmarked here: no NVIDIA GPU in the bench machine) — highest-quality preset, constant quality
+    "av1_nvenc": {"codec": "av1", "tag": "av01", "args": lambda crf, gop: ["-preset", "p7", "-tune", "hq", "-rc", "vbr", "-cq", str(crf),
+                                                                           "-b:v", "0", "-rc-lookahead", "32", "-spatial-aq", "1",
+                                                                           "-temporal-aq", "1", "-g", str(gop)], "crf": 36},
+    "hevc_nvenc": {"codec": "hevc", "tag": "hvc1", "args": lambda crf, gop: ["-preset", "p7", "-tune", "hq", "-rc", "vbr", "-cq", str(crf),
+                                                                            "-b:v", "0", "-rc-lookahead", "32", "-spatial-aq", "1",
+                                                                            "-temporal-aq", "1", "-bf", "3", "-g", str(gop)], "crf": 27},
+}
+SMALLEST_GOP_S = 10
+SMALLEST_AUDIO = "128k"   # AAC stereo: voice-led narration + a quiet bed; the other levels keep 192k
+_SMALLEST_CACHE: Dict[str, str] = {}
+
+
+def smallest_encoder(ffmpeg: Optional[str] = None, run: Optional[Callable[..., Any]] = None) -> str:
+    """The encoder Smallest upload uses on this computer: the first of SMALLEST_ORDER that this ffmpeg has AND that
+    makes a real tiny encode, else "libx264" (the H.264 Upload level). ``KHORDEGIR_SMALLEST`` = av1 | hevc | h264 |
+    an encoder name forces a choice (when it works). Cached per ffmpeg for the process."""
+    ffmpeg = ffmpeg or shutil.which("ffmpeg") or "ffmpeg"
+    force = (os.environ.get("KHORDEGIR_SMALLEST") or "").strip().lower()
+    key = f"{ffmpeg}|{force}"
+    if run is None and key in _SMALLEST_CACHE:
+        return _SMALLEST_CACHE[key]
+    run = run or (lambda c: _run(c, timeout=60))
+    order = list(SMALLEST_ORDER)
+    if force in ("h264", "x264", "libx264"):
+        order = []
+    elif force:
+        want = [e for e in SMALLEST_ORDER if e == force or SMALLEST[e]["codec"] == force or force in ("hevc", "x265") and SMALLEST[e]["codec"] == "hevc"]
+        order = want + [e for e in order if e not in want]
+    pick = "libx264"
+    try:
+        listed = run([ffmpeg, "-hide_banner", "-encoders"]).stdout or ""
+    except Exception:  # noqa: BLE001
+        listed = ""
+    for enc in order:
+        if enc not in listed:
+            continue
+        try:
+            r = run([ffmpeg, "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=s=320x180:r=30:d=0.2",
+                     "-c:v", enc, *SMALLEST[enc]["args"](SMALLEST[enc]["crf"], 30), "-pix_fmt", "yuv420p", "-f", "null", "-"])
+        except Exception:  # noqa: BLE001
+            continue
+        if getattr(r, "returncode", 1) == 0:
+            pick = enc
+            break
+    _SMALLEST_CACHE[key] = pick
+    return pick
+
+
+def smallest_args(height: int = 1080, fps: float = 30, encoder: Optional[str] = None) -> List[str]:
+    """Video arguments of the Smallest upload level (ends with ``-tag:v``); the H.264 Upload level when no AV1 / HEVC
+    encoder works here."""
+    enc = encoder or smallest_encoder()
+    if enc not in SMALLEST:
+        return video_args(None, QUALITY["smallest"], "medium", upload_cap(height, fps))
+    sp = SMALLEST[enc]
+    gop = max(1, int(round(float(fps) * SMALLEST_GOP_S)))
+    return ["-c:v", enc, *sp["args"](sp["crf"], gop), "-tag:v", sp["tag"]]
+
+
+def audio_args(upload: Any = False) -> List[str]:
+    """AAC arguments of a final export: 128k for Smallest upload, 192k otherwise."""
+    return ["-c:a", "aac", "-b:a", SMALLEST_AUDIO if upload == "smallest" else "192k"]
+
+
+def smallest_span(cmd: Sequence[str]) -> Optional[tuple]:
+    """(start, end) of the Smallest-upload encoder run (``-c:v <AV1/HEVC encoder> … -tag:v T``) in ``cmd``."""
+    cmd = list(cmd)
+    for i in range(len(cmd) - 1):
+        if cmd[i] in ("-c:v", "-vcodec") and cmd[i + 1] in SMALLEST:
+            for j in range(i + 2, len(cmd) - 1):
+                if cmd[j] == "-tag:v":
+                    return i, j + 2
+    return None
+
+
+def h264_fallback(cmd: Sequence[str], height: int = 1080, fps: float = 30) -> List[str]:
+    """``cmd`` with its Smallest-upload encoder replaced by the H.264 Upload level (for a run that failed)."""
+    cmd = list(cmd)
+    sp = smallest_span(cmd)
+    if not sp:
+        return cmd
+    return cmd[:sp[0]] + video_args(None, QUALITY["smallest"], "medium", upload_cap(height, fps)) + cmd[sp[1]:]
 
 
 def upload_cap(height: int = 1080, fps: float = 30) -> tuple:
@@ -565,9 +674,12 @@ def hw_setup(b: Optional[Dict[str, Any]]) -> tuple:
     return [], ""
 
 
-def cpu_args(crf: int = 18, preset: str = "medium", upload: bool = False, height: int = 1080, fps: float = 30) -> List[str]:
+def cpu_args(crf: int = 18, preset: str = "medium", upload: Any = False, height: int = 1080, fps: float = 30) -> List[str]:
     """What a call site writes: the CPU encoder. ``run`` / ``prepare`` turn it into the chosen backend.
-    ``upload``: the Upload quality level (its tuning + a peak cap for ``height`` / ``fps``) — final exports only."""
+    ``upload``: True / "upload" = the Upload quality level (its tuning + a peak cap for ``height`` / ``fps``);
+    "smallest" = Smallest upload (AV1 / HEVC, ``smallest_args``; H.264 Upload when neither works) — final exports only."""
+    if upload == "smallest":
+        return smallest_args(height, fps)
     return video_args(None, crf, preset, upload_cap(height, fps) if upload else None)
 
 
@@ -779,6 +891,15 @@ def run(cmd: Sequence[str], runner: Callable[[List[str]], Any], *, decision: Opt
         log: Optional[Callable[[str], None]] = None) -> Any:
     """Run an ffmpeg command written with ``cpu_args`` through ``runner`` on the chosen backend; when the GPU run
     fails, remember the backend as broken and run the CPU command (same output, same quality)."""
+    if smallest_span(cmd):  # Smallest upload: a software AV1 / HEVC encode (or the GPU one detected for it)
+        try:
+            return runner(list(cmd))
+        except Exception as e:  # noqa: BLE001 — never lose the export: the H.264 Upload level instead, said out loud
+            why = getattr(e, "stderr", None) or str(e)
+            if log:
+                log(f"⚠ Smallest upload encoder failed ({str(why).strip().splitlines()[-1][:160] if str(why).strip() else 'error'})"
+                    " — encoding with H.264 (Upload quality) instead")
+            cmd = h264_fallback(cmd)
     d = decision or current(cmd[0] if cmd else None)
     hw = prepare(cmd, d)
     if d.get("backend", "cpu") == "cpu" or hw == prepare(cmd, dict(d, backend="cpu")):

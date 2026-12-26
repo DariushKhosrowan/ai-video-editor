@@ -51,7 +51,7 @@ def server_defaults() -> Dict[str, Any]:
     d.update(music.VIBE_DEFAULTS)  # Vibe music while recording: the Studio's own setting, kept with the rest
     # Preferences → Performance (perf.py reads perfMode; the desktop app reads perfAppGpu before it starts)
     d.update({"perfMode": "auto", "perfAppGpu": "auto"})
-    d.update({"exportSource": "auto", "exportVideo": "recorded", "exportQuality": "upload", "exportExtras": "", "exportOpen": False})
+    d.update({"exportSource": "auto", "exportVideo": "recorded", "exportQuality": "smallest", "exportExtras": "", "exportOpen": False})
     return d
 
 
@@ -130,13 +130,14 @@ def migrate(raw: Any) -> Dict[str, Any]:
         if isinstance(vs, (int, float)) and p.get("voiceAiMix") in (None, "auto"):
             p["voiceAiMix"] = round(float(vs) * 100)
         doc["schema"] = 2
-    if not p.get("exportQualityV"):
-        # the Upload level (smaller file, same look) became the default: the old default "high" follows it, once
-        # (the page sets exportQualityV too, so High chosen since then stays High)
-        if p.get("exportQuality") == "high":
-            p["exportQuality"] = "upload"
+    qv = p.get("exportQualityV") or 0
+    if qv < 2:
+        # Smallest upload became the default: the earlier defaults ("high" before v1, "upload" in v1) follow it, once
+        # (the page sets exportQualityV too, so a level chosen since then stays)
+        if (qv < 1 and p.get("exportQuality") == "high") or p.get("exportQuality") == "upload":
+            p["exportQuality"] = "smallest"
         if p:
-            p["exportQualityV"] = 1
+            p["exportQualityV"] = 2
     return doc
 
 

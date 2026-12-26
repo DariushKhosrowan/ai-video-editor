@@ -897,7 +897,8 @@ def _render_norm(src: Path, wav: Path, np_: Dict[str, Any], sr: int, cut: List[s
 
 def normalize_only(src: str | Path, out: Optional[str | Path] = None, *, target_lufs: Any = DEFAULT_LUFS, true_peak: Any = NORM_TP,
                    start: float = 0.0, duration: Optional[float] = None, log: Optional[Log] = None,
-                   measured: Optional[Dict[str, Any]] = None, **_ignored: Any) -> Dict[str, Any]:
+                   measured: Optional[Dict[str, Any]] = None, audio_bitrate: Optional[str] = None,
+                   **_ignored: Any) -> Dict[str, Any]:
     """Normalize only: the take's loudness moved to ``target_lufs`` with one gain (+ the true-peak limiter only when
     needed); a video stream is copied. ``measured``: the take's loudness when already known (a cached scan).
     Returns a report shaped like ``enhance``'s."""
@@ -949,9 +950,9 @@ def normalize_only(src: str | Path, out: Optional[str | Path] = None, *, target_
             off = audio_offset(s)
             itso = ["-itsoffset", f"{off:.6f}"] if abs(off) > 0.0005 else []
             _run([_ffmpeg(), "-y", "-i", str(s), *itso, "-i", str(wav), "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy",
-                  *audio_codec_args(dst), "-ar", str(sr), "-map_metadata", "0", "-movflags", "+faststart", str(part)])
+                  *audio_codec_args(dst, audio_bitrate), "-ar", str(sr), "-map_metadata", "0", "-movflags", "+faststart", str(part)])
         else:
-            _run([_ffmpeg(), "-y", "-i", str(wav), *audio_codec_args(dst), "-ar", str(sr), str(part)])
+            _run([_ffmpeg(), "-y", "-i", str(wav), *audio_codec_args(dst, audio_bitrate), "-ar", str(sr), str(part)])
         os.replace(part, dst)
     if dst.suffix.lower() not in (".wav", ".flac"):  # a lossy encode can move the true peak a little: report the file
         after = measure_loudness(dst)
@@ -1085,7 +1086,8 @@ def default_out(src: Path, has_video: bool) -> Path:
     return src.with_name(src.stem + OUT_SUFFIX + ".wav")
 
 
-def audio_codec_args(out: Path) -> List[str]:
+def audio_codec_args(out: Path, bitrate: Optional[str] = None) -> List[str]:
+    """``bitrate``: the AAC rate of a video / .m4a out (None = 256k; Smallest upload passes 128k)."""
     ext = out.suffix.lower()
     if ext == ".wav":
         return ["-c:a", "pcm_s24le"]
@@ -1095,7 +1097,7 @@ def audio_codec_args(out: Path) -> List[str]:
         return ["-c:a", "libmp3lame", "-b:a", "256k"]
     if ext in (".webm", ".ogg", ".opus"):
         return ["-c:a", "libopus", "-b:a", "192k"]
-    return ["-c:a", "aac", "-b:a", "256k"]
+    return ["-c:a", "aac", "-b:a", bitrate or "256k"]
 
 
 def measure(path: str | Path) -> Dict[str, Any]:
@@ -1241,7 +1243,8 @@ def noise_profile(src: Path, stage_in: Path, tmp: Path, room_tone: Any, a: Dict[
 def enhance(src: str | Path, out: Optional[str | Path] = None, *, preset: str = DEFAULT_PRESET, strength: Any = None,
             target_lufs: float = DEFAULT_LUFS, backend: str = "auto", device: str = "auto", start: float = 0.0,
             duration: Optional[float] = None, log: Optional[Log] = None, keep_temp: bool = False,
-            controls: Optional[Dict[str, Any]] = None, true_peak: Any = DEFAULT_TP, room_tone: Any = None) -> Dict[str, Any]:
+            controls: Optional[Dict[str, Any]] = None, true_peak: Any = DEFAULT_TP, room_tone: Any = None,
+            audio_bitrate: Optional[str] = None) -> Dict[str, Any]:
     """Enhance the voice of ``src`` (video or audio). Video is stream-copied; returns the report dict.
 
     ``controls``: per-stage settings (see CONTROLS; missing/"auto" = Auto from the analysis); ``true_peak``: ceiling.
@@ -1251,7 +1254,8 @@ def enhance(src: str | Path, out: Optional[str | Path] = None, *, preset: str = 
     ``backend``: auto | isolator | mossformer2 | dsp (no AI; WPE dereverb / breaths still run when installed). ``start``/``duration`` cut a piece
     (the A/B preview). ``preset`` "normalize": Normalize only (``normalize_only``: gain + true-peak safety, nothing else)."""
     if preset == NORMALIZE:
-        return normalize_only(src, out, target_lufs=target_lufs, true_peak=true_peak, start=start, duration=duration, log=log)
+        return normalize_only(src, out, target_lufs=target_lufs, true_peak=true_peak, start=start, duration=duration, log=log,
+                              audio_bitrate=audio_bitrate)
     say = log or (lambda m: None)
     s = Path(src).resolve()
     if not s.is_file():
@@ -1349,9 +1353,9 @@ def enhance(src: str | Path, out: Optional[str | Path] = None, *, preset: str = 
             off = audio_offset(s)
             itso = ["-itsoffset", f"{off:.6f}"] if abs(off) > 0.0005 else []
             _run([_ffmpeg(), "-y", "-i", str(s), *itso, "-i", str(final_wav), "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy",
-                  *audio_codec_args(dst), "-ac", "2", "-ar", str(SR), "-map_metadata", "0", "-movflags", "+faststart", str(part)])
+                  *audio_codec_args(dst, audio_bitrate), "-ac", "2", "-ar", str(SR), "-map_metadata", "0", "-movflags", "+faststart", str(part)])
         else:
-            _run([_ffmpeg(), "-y", "-i", str(final_wav), *audio_codec_args(dst), "-ar", str(SR), str(part)])
+            _run([_ffmpeg(), "-y", "-i", str(final_wav), *audio_codec_args(dst, audio_bitrate), "-ar", str(SR), str(part)])
         os.replace(part, dst)
         if keep_temp:
             shutil.copy2(stage_in, dst.with_name(dst.stem + ".cleaned.wav"))
