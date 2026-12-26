@@ -46,7 +46,11 @@
   // how the downloader gets the update on a weak line (update_fetch.py): shown before the numbers
   const STRATEGY = { "git-pack": "git", "git-steps": "small steps", "file-by-file": "file by file", archive: "archive" };
   function kb(n) { n = +n || 0; return n >= 1048576 ? mb(n) : Math.round(n / 1024) + " KB"; }
-  function rateText(r) { r = +r || 0; return r >= 1048576 ? (r / 1048576).toFixed(2) + " MB/s" : (r / 1024).toFixed(1) + " KB/s"; }
+  function rateText(r) {
+    r = +r || 0;
+    const [v, u] = r >= 1048576 ? [r / 1048576, "MB/s"] : r >= 1024 ? [r / 1024, "KB/s"] : [r, "B/s"];
+    return u === "B/s" ? `${Math.round(v)} B/s` : `${v.toFixed(v >= 100 ? 0 : v >= 10 ? 1 : 2)} ${u}`;
+  }
   function transferLine(d) {
     d = d || {};
     const pre = d.note && /retrying|Switching|paused/i.test(d.note) ? d.note + " · " : "";

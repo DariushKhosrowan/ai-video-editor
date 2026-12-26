@@ -22,9 +22,14 @@
     return h ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}` : `${m}:${String(s).padStart(2, "0")}`;
   }
 
+  function _bytesRate(r) {
+    r = +r || 0;
+    const [v, u] = r >= 1048576 ? [r / 1048576, "MB/s"] : r >= 1024 ? [r / 1024, "KB/s"] : [r, "B/s"];
+    return u === "B/s" ? `${Math.round(v)} B/s` : `${v.toFixed(v >= 100 ? 0 : v >= 10 ? 1 : 2)} ${u}`;
+  }
   function fmtRate(r, unit) {
     if (r == null || !isFinite(r) || r <= 0) return "";
-    if (unit === "B/s") return (r / 1048576).toFixed(r > 10485760 ? 0 : 1) + " MB/s";
+    if (unit === "B/s") return _bytesRate(r);
     return (r >= 10 ? r.toFixed(0) : r.toFixed(1)) + " " + (unit || "/s");
   }
 

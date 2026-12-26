@@ -410,7 +410,7 @@ def transfer_line(d: Dict[str, Any]) -> str:
     if d.get("pct") is not None:
         t += f" · {d['pct']}%"
     if d.get("rate"):
-        t += f" · {d['rate'] / 1048576:.2f} MB/s"
+        t += " · " + __import__("khordegir.net", fromlist=["fmt_rate"]).fmt_rate(d["rate"])
     if d.get("eta") is not None and d.get("stage") != "done":
         t += f" · {int(d['eta']) // 60}:{int(d['eta']) % 60:02d} left"
     return t

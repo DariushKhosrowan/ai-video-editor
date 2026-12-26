@@ -276,3 +276,12 @@ def test_git_push_retries_then_falls_back_to_http11(tmp_path, monkeypatch):
     with pytest.raises(net.NetError) as e:
         net.git_push(tmp_path, ["origin", "master"], backoff=net.Backoff(0))
     assert e.value.code == "fatal"
+
+
+def test_fmt_rate_picks_the_unit_that_fits():
+    from khordegir.net import fmt_rate
+    assert fmt_rate(700) == "700 B/s"
+    assert fmt_rate(48 * 1024) == "48.0 KB/s"
+    assert fmt_rate(5.5 * 1024) == "5.50 KB/s"
+    assert fmt_rate(1.24 * 1048576) == "1.24 MB/s"
+    assert fmt_rate(150 * 1048576) == "150 MB/s"

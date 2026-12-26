@@ -108,6 +108,18 @@ def save_settings(**kw: Any) -> Dict[str, Any]:
     return settings()
 
 
+def fmt_rate(bps: float) -> str:
+    """Bytes per second in the unit that fits: "820 B/s", "48.3 KB/s", "1.24 MB/s" (never "0.05 MB/s" on a slow line)."""
+    r = float(bps or 0)
+    if r >= 1048576:
+        v, u = r / 1048576, "MB/s"
+    elif r >= 1024:
+        v, u = r / 1024, "KB/s"
+    else:
+        return f"{r:.0f} B/s"
+    return f"{v:.0f} {u}" if v >= 100 else f"{v:.1f} {u}" if v >= 10 else f"{v:.2f} {u}"
+
+
 # ------------------------------------------------------------------ errors + classification
 class NetError(OSError):
     """A network operation that failed after every retry. ``code``: offline | stalled | http | verify | cancelled.

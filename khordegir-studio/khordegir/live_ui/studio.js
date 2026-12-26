@@ -3201,11 +3201,16 @@
     ol.innerHTML = stages.map((s, k) => `<li class="${k < i || cur === "done" ? "done" : k === i ? (failed ? "fail" : "cur") : ""}">${esc(STAGE_NAMES[s] || s)}</li>`).join("");
   }
   // "Uploading 42.37% · 303.1 MB of 715.0 MB · 1.24 MB/s · 5:43 left" — or the reconnect state on a dropped line
+function _bytesRate(r) {
+    r = +r || 0;
+    const [v, u] = r >= 1048576 ? [r / 1048576, "MB/s"] : r >= 1024 ? [r / 1024, "KB/s"] : [r, "B/s"];
+    return u === "B/s" ? `${Math.round(v)} B/s` : `${v.toFixed(v >= 100 ? 0 : v >= 10 ? 1 : 2)} ${u}`;
+  }
   function pubUploadLine(u) {
     const MB = (n) => ((+n || 0) / 1048576).toFixed(1) + " MB";
     let t = `${(+u.pct || 0).toFixed(2)}% · ${MB(u.sent)} of ${MB(u.size)}`;
     if (u.state === "retrying") return "⚠ Upload paused at " + t + " — " + (u.note || "reconnecting…") + " (it resumes by itself)";
-    if (u.rate) t += ` · ${(u.rate / 1048576).toFixed(2)} MB/s`;
+    if (u.rate) t += ` · ${_bytesRate(u.rate)}`;
     if (u.eta != null) t += ` · ${hms(u.eta)} left`;
     if (u.resumed_at) t += ` · resumed at ${MB(u.resumed_at)}`;
     return (u.state === "done" ? "✓ Uploaded " : "Uploading ") + t;
