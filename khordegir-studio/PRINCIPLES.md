@@ -319,3 +319,26 @@ Series One Past, Two Memories (playlists/one-past-two-memories.md): documentary 
 #29 Channel identity: a person (Dariush), a unique logo, an About text in his own words (draft in channel.yaml, pasted by the owner).
 #30 Fewer, better: the authenticity checklist (channel.yaml authenticity.checklist) before every publish; lint WARNs on the checkable parts.
 #31 Episode status only moves forward: playlists/<series>.yaml is the source of truth; change one episode with `khordegir playlist status` (never rewrite other episodes' rows or the generated table); published links are never removed; `khordegir playlist check` before committing.
+
+
+## اصل ۳۲ · هویت بصری تاریخی بازتولیدپذیر / #32 Reproducible Historical Visual System (2026-12-27)
+
+**هدف:** برای مستندهای آرام و انسان‌محور Mazda Podcast یک زبان بصری منسجم و قابل‌بازتولید بسازیم: **The Annotated Living Atlas** با سه جهان بصری:
+- **The Atlas:** جغرافیا، مرزهای تاریخی، مسیرها، تجارت، مهاجرت و نقشهٔ کارزارها.
+- **The Chronicle:** خط زمان، رویدادهای موازی، سلسله‌ها، علت و معلول و تغییر تاریخی.
+- **The Living Archive:** زندگی روزمره، خانه‌ها، کارگاه‌ها، اشیا، اسناد، غذا و شواهد مادی.
+
+**قواعد محصول و معماری**
+- تم اختیاری Studio با نام `mazda-living-atlas` در `khordegir/themes/mazda-living-atlas.js` تعریف می‌شود و در `themes/_list.js` ثبت می‌شود. رنگ‌های اصلی Mazda (زغالی #0A0E15 و طلایی #D4A52A)، لوگو، هندل و تم پیش‌فرض حفظ می‌شوند. انتخاب تم فقط برای پروژه/ویدیوی جدید است؛ ویدیوهای قبلی تغییر نمی‌کنند.
+- `video.yaml` تنها منبع حقیقت باقی می‌ماند. قالب‌ها همچنان `schema.json + template.js` و تم‌ها همچنان `Stage.defineTheme` هستند.
+- ابتدا قالب‌های موجود را گسترش بده: `map_pin`, `map_dots`, `map_choropleth`, `flight_route`, `globe_spin`, `timeline`, `cycle_diagram`, `flowchart`, `mind_map`, `compare`, `docu_evidence`, `evidence_doc`, `layers`, `parallax_photo`, `image_full`, `photo_beat`.
+- قالب جدید برای هر حالت، دوره، کشور، سرباز یا افکت ممنوع است. فقط پس از ممیزی reuse و عبور از دروازهٔ MVP می‌توان یک قالب تجمیعی `history_map` با حالت‌های کنترل‌شدهٔ `establish/route/territory/network/campaign/battle` را بررسی کرد. افزودن آن باید با سقف حدود ۳۰ پوشهٔ قالب سازگار باشد.
+- AI فقط دادهٔ ساختاریافته و معتبر داخل اسلایدهای معمولی `video.yaml` تولید می‌کند؛ نه JavaScript/CSS/HTML/Python برای هر صحنه، نه renderer دوم، نه پروژهٔ موازی.
+- پیش‌نمایش و خروجی از Stage یکسان و `seek(t)` قطعی استفاده می‌کنند. هر تغییر تصادفی فقط با seed ثابت؛ بدون `Math.random()`, ساعت واقعی، `requestAnimationFrame`, CSS animation clock یا درخواست شبکه.
+- نقشه‌ها projection، coordinate system، extent، calibration و دورهٔ تاریخی مشخص دارند. مسیر نامطمئن به‌صورت corridor و مرز مورد اختلاف به‌صورت dashed/shaded نمایش داده می‌شود. مرزهای امروزی جای مرز تاریخی را نمی‌گیرند.
+- دارایی‌های سرباز/کشتی/ساختمان/شیء باید محلی، نسخه‌بندی‌شده، دارای مجوز، دوره/فرهنگ/منطقه و provenance باشند. هر نماد سرباز معمولاً یک یگان/گروه را نشان می‌دهد، نه تعداد دقیق افراد.
+- هر تاریخ، مسیر، مرز، تعداد، آرایش نظامی، شیء و نقل‌قول باید منبع یا وضعیت عدم‌قطعیت صریح داشته باشد. بازسازی AI هرگز به‌عنوان عکس آرشیوی معرفی نمی‌شود.
+- حرکت آرام و هدفمند باقی می‌ماند: نقشه و دیاگرام برای توضیح‌اند، نه نمایش دائمی افکت؛ بدون HUD بازی، نئون، خون‌ریزی، حرکت بی‌دلیل یا شلوغی متن.
+- هر قالب/قابلیت جدید به schema، fixture، تست خودکار، فریم نمونه، آزمون برابری preview/export و تأیید مالک نیاز دارد. قبل از کارکرد حلقهٔ MVP، تغییرات نمایشی تازه اضافه نمی‌شوند.
+- برنامهٔ کامل و قرارداد کدنویسی AI در `docs/historical-visual-system/` نگهداری می‌شود. این بخش قانون و نقشهٔ راه است، نه ادعای پیاده‌سازی renderer نقشه/نبرد.
+

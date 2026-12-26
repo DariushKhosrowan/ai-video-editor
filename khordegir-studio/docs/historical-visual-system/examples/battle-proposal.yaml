@@ -1,0 +1,30 @@
+# FUTURE TEMPLATE PROPOSAL ONLY: history_map is not registered in Studio yet.
+# Synthetic tactical data only; not a real battle or historical claim.
+- id: demo-battle-formation
+  template: history_map
+  mode: battle
+  duration: 15
+  say: "The two forces approached across an open valley."
+  theme: mazda-living-atlas
+  seed: 4
+  map_asset: map.demo.open_valley
+  period_label: "Synthetic tactical demonstration"
+  projection: image_viewbox
+  coordinate_space: map_viewbox
+  factions:
+    - {id: force_a, label: "Force A", style_token: atlasRust, pattern: solid}
+    - {id: force_b, label: "Force B", style_token: atlasSea, pattern: dashed}
+  units:
+    - {id: infantry_left, faction: force_a, unit_pack: unit_pack.demo, unit_type: generic_shield_infantry, formation: line, anchor: [0.22, 0.51], facing: east, strength_label: "unknown", certainty: unknown, source_refs: [src_demo]}
+    - {id: cavalry_right, faction: force_b, unit_pack: unit_pack.demo, unit_type: generic_cavalry, formation: wedge, anchor: [0.78, 0.28], facing: southwest, strength_label: "unknown", certainty: unknown, source_refs: [src_demo]}
+  phases:
+    - id: initial_positions
+      label: "Initial positions"
+      cue: "two forces approached"
+      fallback_s: 0.5
+      actions:
+        - {action: place, target: infantry_left}
+        - {action: place, target: cavalry_right}
+  source_refs:
+    - {id: src_demo, title: "Synthetic scene fixture", type: editorial_note, supports: [infantry_left, cavalry_right], note: "No real historical assertions."}
+  asset_refs: [map.demo.open_valley, unit_pack.demo]

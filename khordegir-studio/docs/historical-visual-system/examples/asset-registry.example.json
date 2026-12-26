@@ -1,0 +1,11 @@
+{
+  "id": "map.demo.open_valley",
+  "kind": "map_base",
+  "file": "assets/demo/maps/open-valley.svg",
+  "license": "SYNTHETIC DEVELOPMENT PLACEHOLDER — no production rights asserted",
+  "rights_verified": false,
+  "reconstruction": true,
+  "period": "Generic synthetic demo",
+  "region": "No real region",
+  "notes": "Fixture only; replace before production."
+}

@@ -1,0 +1,12 @@
+# Current template example: timeline. Synthetic chronology placeholders only.
+- id: demo-simple-timeline
+  template: timeline
+  duration: 12
+  say: "Several changes unfolded over the following decades."
+  theme: mazda-living-atlas
+  seed: 0
+  title: "A sequence of changes"
+  events:
+    - {date: "Period 1", text: "A settlement expands"}
+    - {date: "Period 2", text: "Trade activity grows"}
+    - {date: "Period 3", text: "New crafts become more common"}

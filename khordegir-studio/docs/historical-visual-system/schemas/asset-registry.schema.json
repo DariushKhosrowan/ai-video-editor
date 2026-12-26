@@ -1,0 +1,18 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://khordegir.local/schemas/asset-registry-v1.json",
+  "title":"Historical visual asset record",
+  "type":"object","additionalProperties":false,
+  "required":["id","kind","file","license","rights_verified","reconstruction","period"],
+  "properties":{
+    "id":{"type":"string","pattern":"^[a-zA-Z0-9][a-zA-Z0-9._-]*$"},
+    "kind":{"enum":["map_base","map_overlay","terrain","unit_symbol","character_rig","character_pose","building_part","artifact_photo","document_scan","illustration","texture","sound","font"]},
+    "file":{"type":"string","pattern":"^(?!https?://).+"},
+    "license":{"type":"string","minLength":1},"source_url":{"type":"string","format":"uri"},
+    "creator":{"type":"string"},"rights_holder":{"type":"string"},
+    "rights_verified":{"type":"boolean"},"reconstruction":{"type":"boolean"},
+    "period":{"type":"string"},"region":{"type":"string"},
+    "dimensions":{"type":"array","items":{"type":"integer","minimum":1},"minItems":2,"maxItems":2},
+    "sha256":{"type":"string","pattern":"^[a-fA-F0-9]{64}$"},"notes":{"type":"string"}
+  }
+}

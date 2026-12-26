@@ -1,0 +1,39 @@
+{
+  "id": "unit_pack.demo",
+  "label": "Synthetic unit symbols — fixture only",
+  "culture": "Generic demo, not a historical culture",
+  "period": "No historical period assigned",
+  "region": "None",
+  "source_refs": [
+    "src_demo"
+  ],
+  "rights_and_provenance_note": "All symbols are placeholders. No production rights or historical accuracy claims.",
+  "status": "draft",
+  "unit_types": [
+    {
+      "id": "generic_shield_infantry",
+      "label": "Generic shield infantry",
+      "role": "infantry",
+      "equipment_notes": "Not period-accurate; replace with researched references.",
+      "assets": [
+        {
+          "asset_id": "unit.demo.infantry.topdown",
+          "view": "topdown",
+          "file": "assets/demo/units/infantry.svg",
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "facing": "north",
+          "poses": [
+            "idle",
+            "defend",
+            "march"
+          ],
+          "tint_policy": "banner_only",
+          "scale_class": "map_symbol"
+        }
+      ]
+    }
+  ]
+}

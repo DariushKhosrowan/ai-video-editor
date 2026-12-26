@@ -1,0 +1,15 @@
+# Current template example: flight_route. Synthetic place names only.
+- id: demo-trade-route
+  template: flight_route
+  duration: 13
+  say: "The journey connected a chain of markets across the region."
+  theme: mazda-living-atlas
+  seed: 17
+  title: "An overland trading route"
+  stops:
+    - {place: "City A", label: "City A"}
+    - {place: "City B", label: "City B", at: "City B"}
+    - {place: "City C", label: "City C", at: "City C"}
+  mode: ship
+  unit: km
+  show_distance: "false"
