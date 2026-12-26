@@ -80,6 +80,28 @@ Engine `edit_style: calm` (`khordegir/stage/calm.js`, rules in `khordegir/calm.p
 - Music profile **"Sleep Stories"**: soft beatless bed at ~-30 LUFS under the voice; the track's credit line goes in the description.
 - Enforced: `khordegir lint` WARNs on a calm episode that breaks these (holds > 14 s, a still or repeated move, a transition outside the gentle set or the same one three times running, a scene without ambient life, a chapter without a card, text, unlogged pictures or clips, zoom beyond a file's resolution) and hints `edit_style: calm` on a calm-history episode without it. A calm episode ships with 0 errors and 0 of these warnings.
 
+## Originality and YouTube monetization safeguards (2026-12-27)
+
+**The Original Story Rule:** Mazda Podcast may learn from the success of other creators, but must never reproduce their creative work. Full operational guidance: `docs/MAZDA-PODCAST-EDITORIAL-PLAYBOOK.md` → `Originality, competitor research and monetization safety`. Per-episode record: `docs/ORIGINALITY-AUDIT-TEMPLATE.md`.
+
+- Competitor research may reveal audience demand and unanswered questions, but it is never a blueprint for another creator's script, hook, chapter order, visual sequence, thumbnail or distinctive presentation.
+- A shared historical subject is acceptable; copied creative execution is not. Build each episode independently from its own question, source base, narrative angle, interpretation and visual plan.
+- Never copy, translate, closely paraphrase or lightly rewrite another YouTube script, transcript, narration, article or documentary. Research primary and scholarly sources directly and write original narration in the channel's own voice.
+- Every episode needs a distinct, evidence-led story and meaningful educational or entertainment value beyond a generic summary. The recurring calm format may remain consistent, but the substance, evidence, narrative progression and conclusions must materially differ.
+- Do not mass-produce interchangeable episodes by swapping only the city, century, people, food or objects in an identical script. Let the evidence determine each episode's structure.
+- The same intro, outro, visual identity and calm editing grammar may frame episodes, but recurring elements must not substitute for original substance in the main body.
+- AI may assist production, but the final work must demonstrate the channel's own creative vision and viewer value. AI use alone does not determine monetization eligibility.
+- Never present generated reconstructions, invented documents, synthetic dialogue or speculative scenes as authentic historical evidence. Label reconstructions and document asset provenance and licences.
+- Avoid low-effort slideshows, repetitive stock sequences, generic narration of web pages and readings of material the channel did not create. Narration, visuals and editing must explain the specific story.
+- Complete ORIGINALITY-AUDIT.md for every episode, documenting its unique question, independent sources, original angle, distinct structure, creator contribution and asset provenance.
+- Monetization eligibility is a channel-level policy review, not a checklist guarantee. Copyright clearance, permission and reused-content eligibility are separate questions.
+
+**Policy interpretation:** YouTube permits recurring formats and AI-assisted production when the final work remains original, materially varied and valuable to viewers. A familiar intro/outro, visual identity or calm editing grammar is not the problem by itself. The risk is interchangeable episodes, generic mass production, thin readings of third-party material, or reused content without meaningful original contribution. Reused-content review and copyright are separate: permission or the absence of a copyright claim does not by itself establish monetization eligibility. No internal checklist can guarantee approval; reviewers assess the channel as a whole under the current official policy.
+
+Official references:
+- https://support.google.com/youtube/answer/1311392
+- https://support.google.com/youtube/blog/356734251/response-to-creator-questions-about-ypp-policies-july-2025
+
 **Accuracy (non-negotiable, unchanged)**
 - Every fact verified and logged with URLs in the video's `FACT-AUDIT.md`.
 - Legends labelled as legends; disputed numbers as ranges or "about"; no overclaims in titles or thumbnails.
