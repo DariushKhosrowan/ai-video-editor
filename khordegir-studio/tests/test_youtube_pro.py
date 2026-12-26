@@ -35,7 +35,7 @@ ff = pytest.mark.skipif(not HAS_FF, reason="ffmpeg not installed")
 CLIENT = {"installed": {"client_id": "123-abc.apps.googleusercontent.com", "client_secret": "s3", "project_id": "mm",
                         "auth_uri": "https://accounts.google.com/o/oauth2/auth", "token_uri": "https://oauth2.googleapis.com/token",
                         "redirect_uris": ["http://localhost"]}}
-CHANNEL = {"items": [{"id": "UC1", "snippet": {"title": "Mazda Podcast", "customUrl": "@mazdamedia",
+CHANNEL = {"items": [{"id": "UC1", "snippet": {"title": "Mazda Podcast", "customUrl": "@mazdapodcast",
                                                 "thumbnails": {"default": {"url": "https://yt3.example/a.jpg"}}},
                       "statistics": {"subscriberCount": "1234"}, "contentDetails": {"relatedPlaylists": {"uploads": "UU1"}}}]}
 

@@ -3936,7 +3936,7 @@ window.TEMPLATE_INDEX = [
     },
     {
      "key": "handle",
-     "label": "@handle (optional; default: the brand's, none confirmed yet for Mazda Podcast)",
+     "label": "@handle (optional; default: the brand's, @MazdaPodcast for Mazda Podcast)",
      "type": "text",
      "editable": true
     },

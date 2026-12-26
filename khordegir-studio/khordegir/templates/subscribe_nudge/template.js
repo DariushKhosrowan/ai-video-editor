@@ -14,7 +14,7 @@ Stage.template({
     const card = VK.div(X.root, { position: "absolute", left: "360px", right: "360px", top: "250px", height: "540px", borderRadius: "36px", background: "rgba(10,14,22,.9)", border: "2px solid rgba(255,255,255,.12)", boxShadow: "0 50px 140px rgba(0,0,0,.6)", display: "flex", flexDirection: "column", alignItems: "center", padding: "50px 70px", boxSizing: "border-box" });
     const top = VK.div(card, { display: "flex", alignItems: "center", gap: "30px", alignSelf: "stretch" });
     const av = VK.div(top, { width: "130px", height: "130px", borderRadius: "50%", overflow: "hidden", position: "relative", flex: "0 0 auto", background: `linear-gradient(135deg, ${X.accent}, ${X.danger})`, display: "flex", alignItems: "center", justifyContent: "center", font: `900 56px/1 ${X.display}`, color: "#0b0f17" });
-    const brand = S.brand ? S.brand() : { channel: "Mazda Podcast", handle: "", logo: "" };
+    const brand = S.brand ? S.brand() : { channel: "Mazda Podcast", handle: "@MazdaPodcast", logo: "" };
     const ch = String(s.channel || brand.channel || "Mazda Podcast");
     const handle = s.handle != null && s.handle !== "" ? s.handle : brand.handle;
     // avatar: the slide's own image, else the brand logo (Mazda Podcast crest), else the channel's initials
