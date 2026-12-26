@@ -84,6 +84,12 @@ authenticity:                      # authentic host + variety, every format (PRI
   - Recorded in the host's own voice (no TTS on a published cut).
   - Image reuse checked (no source picture in more than 2 episodes, no clip in more than 3); no generic stock footage.
   - khordegir lint shows no authenticity warnings (or each remaining one is a conscious choice noted in package.md).
+  - The episode has a complete ORIGINALITY-AUDIT.md using docs/ORIGINALITY-AUDIT-TEMPLATE.md.
+  - No competitor script, transcript, hook, chapter order, visual sequence or distinctive thumbnail has been copied, translated or lightly rewritten.
+  - This episode has its own evidence-led question, original synthesis, materially distinct narrative progression and story-specific visual plan.
+  - Recurring intro/outro and calm visual grammar are only framing; the main content is not interchangeable with recent episodes.
+  - AI reconstructions are not presented as authentic evidence; all source, asset, music and footage provenance is recorded.
+  - The package does not claim that any checklist guarantees YouTube monetization.
   channel_description_draft:       # DRAFT for the owner to approve; not published by any tool. Paste it yourself into
     status: draft                  # YouTube Studio → Customization → Basic info → Description once approved.
     text: |-
@@ -113,6 +119,17 @@ rules:                             # the calm format, mirrored from PRINCIPLES.m
 - Every fact verified and logged with URLs in the video's FACT-AUDIT.md.
 - Legends labelled as legends; disputed numbers as ranges or "about"; no overclaims in titles or thumbnails.
 - Images public domain / CC (AI only for symbolic scenes, no real likeness, no logos), credited in img/LICENSES.md.
+- Competitor research may reveal audience demand and unanswered questions, but it is never a blueprint for another creator's script, hook, chapter order, visual sequence, thumbnail or distinctive presentation.
+- A shared historical subject is acceptable; copied creative execution is not. Build each episode independently from its own question, source base, narrative angle, interpretation and visual plan.
+- Never copy, translate, closely paraphrase or lightly rewrite another YouTube script, transcript, narration, article or documentary. Research primary and scholarly sources directly and write original narration in the channel's own voice.
+- Every episode needs a distinct, evidence-led story and meaningful educational or entertainment value beyond a generic summary. The recurring calm format may remain consistent, but the substance, evidence, narrative progression and conclusions must materially differ.
+- Do not mass-produce interchangeable episodes by swapping only the city, century, people, food or objects in an identical script. Let the evidence determine each episode's structure.
+- The same intro, outro, visual identity and calm editing grammar may frame episodes, but recurring elements must not substitute for original substance in the main body.
+- AI may assist production, but the final work must demonstrate the channel's own creative vision and viewer value. AI use alone does not determine monetization eligibility.
+- Never present generated reconstructions, invented documents, synthetic dialogue or speculative scenes as authentic historical evidence. Label reconstructions and document asset provenance and licences.
+- Avoid low-effort slideshows, repetitive stock sequences, generic narration of web pages and readings of material the channel did not create. Narration, visuals and editing must explain the specific story.
+- Complete ORIGINALITY-AUDIT.md for every episode, documenting its unique question, independent sources, original angle, distinct structure, creator contribution and asset provenance.
+- Monetization eligibility is a channel-level policy review, not a checklist guarantee. Copyright clearance, permission and reused-content eligibility are separate questions.
 - Read `docs/MAZDA-PODCAST-EDITORIAL-PLAYBOOK.md` before packaging a new Mazda Podcast episode; it is the detailed editorial and growth guide.
 - Keep every default-channel upload aligned with the same promise: calm, source-led, human-scale history about how people lived and understood their world; use declared playlist exceptions deliberately.
 - Prioritise everyday life, ancient civilisations through human details, and customs or forgotten traditions; do not mix unrelated AI/mathematics explainers or contemporary political commentary into the channel by default.
