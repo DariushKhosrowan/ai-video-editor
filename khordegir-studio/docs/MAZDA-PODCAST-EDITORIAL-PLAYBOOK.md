@@ -73,6 +73,57 @@ Accuracy is a hard requirement, not a style preference.
 
 **AI reconstruction rule:** AI may help depict a clearly labelled, plausible scene when no authentic image exists. It must not be presented as an archival photograph, an actual artefact, a real historical person or proof of a claim. Prefer authentic public-domain or appropriately licensed material where it exists. Never invent a document and then use it as evidence.
 
+## 4. Originality, competitor research and monetization safety
+
+**The Original Story Rule: Mazda Podcast may learn from the success of other creators, but must never reproduce their creative work.**
+
+Competitor research is used to understand audience demand, identify subjects viewers respond to, notice unanswered historical questions and learn broad packaging lessons. It is not a production template. A successful video is evidence that an audience may care about a subject; it is not permission to copy the creator's script, hook, chapter sequence, thumbnail, scene order, visual motifs or distinctive delivery.
+
+### The boundary: same subject is fine; copied execution is not
+
+- Covering the same city, historical person, civilisation, custom or event as another channel is not inherently copying. Historical facts and broad ideas can be explored independently.
+- Build the episode from its own historical question, independently gathered evidence, original synthesis, narrative decisions and visual plan.
+- Never download, copy, translate, closely paraphrase or lightly rewrite a competitor's script, transcript, narration, article or documentary. Do not use another creator's chapter headings or beat-by-beat structure as the skeleton for a new script.
+- Do not reproduce a competitor's distinctive thumbnail composition, illustration, typography arrangement, visual identity, scene order or recurring creative device. Study what makes the promise clear, then design a different execution.
+- Do not change only the location, date, names, food or objects while retaining substantially the same narration and sequence. A recurring series can keep a familiar identity, but the episode's core substance must be materially different.
+- Primary sources, scholarly research, museum catalogues and archaeological reports should form the research foundation. Other YouTube videos may point to a subject worth investigating, but they are leads, not evidence.
+- A narration that merely reads or lightly rewrites a website, article, encyclopedia entry or source text is not an original documentary. The host must add original explanation, synthesis, context, judgement or a distinctive story.
+- A standard channel intro/outro, colour palette, calm narration style and editing grammar are acceptable recurring elements. They are the frame, not the substance.
+
+### Required original contribution in every episode
+
+Every episode must be able to answer these questions clearly:
+
+1. **What is our own question?** State the question in a way that is specific to this episode, not copied from the competitor's title or hook.
+2. **What evidence makes our telling different?** Identify the primary source, archaeological record, object, local archive or scholarly finding that anchors the story.
+3. **What is our own angle?** Explain the interpretation or synthesis that the viewer receives from Mazda Podcast, beyond a list of facts available in a generic summary.
+4. **Why is this structure right for this evidence?** Choose chapter progression based on the story. Do not reuse the same dawn-to-night sequence or five generic life categories automatically.
+5. **What did the creator contribute?** The script, historical judgement, narration direction, source selection, visual choices and final edit must reflect a real human editorial process.
+6. **What is original about the visuals?** Select visuals for this story, document their source and licence, and do not imitate another creator's distinctive artwork or thumbnail.
+
+### AI and automation
+
+- AI may assist with research organisation, outlining, script editing, translation, illustration, narration cleanup and editing. Its use is not, by itself, a reason a video cannot be monetized.
+- The final work must still demonstrate the channel's own creative vision and deliver distinct educational or entertainment value.
+- Reject generic AI scripts, repeated scene prompts, templated narration and near-identical visual sequences that make a catalogue of videos feel mass-produced.
+- Do not invent a quotation, source document, artefact, archival photograph, testimony or exact reconstruction. Synthetic visuals must not be presented as documentary evidence.
+- Use the host's own recorded voice as the channel profile requires, but do not assume voice ownership alone makes a repetitive or copied video original.
+
+### YouTube policy distinction
+
+YouTube's monetization rules assess whether a channel's content is original and authentic, and whether it is repetitive or mass-produced. Its examples distinguish materially different episodes in a series from interchangeable videos that use a template with little original value. Reused-content review is also distinct from copyright: having permission or avoiding a copyright claim does not automatically make minimally transformed material eligible for monetization.
+
+Official policy references (re-check before monetization applications because policies can change):
+
+- [YouTube Channel Monetization Policies](https://support.google.com/youtube/answer/1311392) — inauthentic content, reused content, and examples of permitted recurring formats.
+- [TeamYouTube: response to creator questions about YPP policies (July 2025)](https://support.google.com/youtube/blog/356734251/response-to-creator-questions-about-ypp-policies-july-2025) — AI tools can assist storytelling; the final content must still meet originality and authenticity requirements.
+
+This playbook is an internal editorial safeguard, **not a guarantee of monetization** and not legal advice. A channel can meet these production standards and still be reviewed against the full YouTube Partner Program policies and all other applicable requirements.
+
+### Required per-episode deliverable: ORIGINALITY-AUDIT.md
+
+Every new episode package must include `ORIGINALITY-AUDIT.md`, completed before the script is approved. Use [ORIGINALITY-AUDIT-TEMPLATE.md](ORIGINALITY-AUDIT-TEMPLATE.md). If a competitor inspired the topic, name the video only as a research lead and explain precisely how Mazda Podcast's question, evidence, structure, script and visuals differ. If the team cannot articulate a meaningful independent contribution, rework the concept before production.
+
 ## 4. Packaging before the full script
 
 Do not write a long script and only then try to discover what the video is about. Package the central promise first.
@@ -255,19 +306,27 @@ For each new episode, the AI assistant/editor should deliver the following, in t
 
 1. **Channel-fit brief:** intended viewer, editorial lane, why this topic belongs now and what makes it distinctive.
 2. **Research brief:** story question, primary-source anchor, source hierarchy, disputed points and visual source opportunities.
-3. **One-sentence angle and promise:** what the viewer will understand by the end, without exaggeration.
-4. **Cold-open options:** three genuinely different, source-backed openings; choose one and explain why it fits the calm tone.
-5. **Packaging:** three differentiated titles, two or three distinct thumbnail concepts, selected title/thumbnail pairing and a one-sentence promise check.
-6. **Script:** spoken-language narration, chapter outline, source cues, pauses and a natural host sign-on after the hook.
-7. **Fact and asset audit:** `FACT-AUDIT.md`, `img/LICENSES.md`, music credit and clear markers for uncertainty or reconstruction.
-8. **Edit plan:** calm visual beats that support the spoken story, plus the required `video.yaml` fields and a successful lint.
-9. **Shorts plan:** two or three distinct, self-contained cutdowns with their own hooks and a direct connection to the long-form episode.
-10. **Publishing metadata:** accurate description, chapters, relevant tags, playlist and publish slot. Metadata must describe the actual video; do not use generic unrelated tags.
-11. **Post-publication experiment:** what to inspect at 7 and 28 days and the one next improvement to test.
+3. **Originality audit:** complete `ORIGINALITY-AUDIT.md` using `docs/ORIGINALITY-AUDIT-TEMPLATE.md`; document how the episode differs from any competitor inspiration.
+4. **One-sentence angle and promise:** what the viewer will understand by the end, without exaggeration.
+5. **Cold-open options:** three genuinely different, source-backed openings; choose one and explain why it fits the calm tone.
+6. **Packaging:** three differentiated titles, two or three distinct thumbnail concepts, selected title/thumbnail pairing and a one-sentence promise check.
+7. **Script:** spoken-language narration, chapter outline, source cues, pauses and a natural host sign-on after the hook.
+8. **Fact and asset audit:** `FACT-AUDIT.md`, `img/LICENSES.md`, music credit and clear markers for uncertainty or reconstruction.
+9. **Edit plan:** calm visual beats that support the spoken story, plus the required `video.yaml` fields and a successful lint.
+10. **Shorts plan:** two or three distinct, self-contained cutdowns with their own hooks and a direct connection to the long-form episode.
+11. **Publishing metadata:** accurate description, chapters, relevant tags, playlist and publish slot. Metadata must describe the actual video; do not use generic unrelated tags.
+12. **Post-publication experiment:** what to inspect at 7 and 28 days and the one next improvement to test.
 
 If the topic fails the channel-fit test, say so plainly and recommend a better-aligned topic. Do not manufacture a package just because the user supplied a topic.
 
 ## 11. Preflight checklist
+
+- [ ] The concept was researched independently; competitor work was not used as a script, outline, scene or thumbnail template.
+- [ ] The episode has a distinct question, evidence base, angle and narrative progression; it is not a location-swapped copy of another episode.
+- [ ] The narration contains original synthesis and commentary, not a lightly rewritten reading of third-party material.
+- [ ] The visual plan is independently designed, every asset has provenance, and generated reconstructions are not presented as evidence.
+- [ ] `ORIGINALITY-AUDIT.md` is complete and identifies the creator's meaningful contribution.
+
 
 Before a package is approved, verify:
 
