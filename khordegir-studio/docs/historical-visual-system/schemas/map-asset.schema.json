@@ -1,0 +1,33 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://khordegir.local/schemas/map-asset-v1.json",
+  "title":"Historical map asset manifest",
+  "type":"object","additionalProperties":false,
+  "required":["id","file","license","rights_verified","period","coordinate_system"],
+  "properties":{
+    "id":{"type":"string"},"file":{"type":"string","pattern":"^(?!https?://).+"},
+    "license":{"type":"string"},"rights_verified":{"type":"boolean"},"period":{"type":"string"},"region":{"type":"string"},
+    "coordinate_system":{"type":"object","additionalProperties":false,
+      "required":["source_space","render_space","projection","calibration"],
+      "properties":{
+        "source_space":{"enum":["wgs84","image_pixels","svg_viewbox","local_scene"]},
+        "render_space":{"const":"map_viewbox"},
+        "projection":{"enum":["image_viewbox","equirectangular","mercator","natural_earth","svg_viewbox","local_scene","custom"]},
+        "extent":{"type":"array","items":{"type":"number"},"minItems":4,"maxItems":4},
+        "calibration":{"type":"object","additionalProperties":false,"required":["method"],"properties":{
+          "method":{"enum":["native_viewbox","preprojected","control_points","manual_viewbox"]},
+          "notes":{"type":"string"},
+          "control_points":{"type":"array","minItems":3,"items":{"type":"object","required":["source","render"],"properties":{
+            "source":{"type":"array","items":{"type":"number"},"minItems":2,"maxItems":2},
+            "render":{"type":"array","prefixItems":[{"type":"number","minimum":0,"maximum":1},{"type":"number","minimum":0,"maximum":1}],"minItems":2,"maxItems":2}
+          }}}
+        }}
+      }
+    },
+    "layers":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","kind","z","file"],"properties":{
+      "id":{"type":"string"},"kind":{"enum":["water","land","terrain","river","mountain","region","border","road","route","frontline","settlement","uncertainty"]},
+      "z":{"type":"integer"},"file":{"type":"string","pattern":"^(?!https?://).+"},"period":{"type":"string"},
+      "source_refs":{"type":"array","items":{"type":"string"}},"certainty":{"enum":["high","medium","low","disputed","unknown"]}
+    }}}
+  }
+}

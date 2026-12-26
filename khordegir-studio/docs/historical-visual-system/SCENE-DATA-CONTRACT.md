@@ -1,0 +1,215 @@
+# Declarative Historical Scene Data Contract
+
+## 1. Principle
+
+AI describes historical scenes as structured data inside the existing video.yaml. Khordegir's current contract remains authoritative:
+
+- a slide names a registered template;
+- its schema.json declares editable/data fields;
+- template.js renders through the shared Stage API;
+- the project loader normalises and resolves local assets;
+- the same Stage serves editor preview and deterministic export.
+
+There is no second project file, hidden database, per-episode JavaScript or independent renderer.
+
+The term Historical Scene Data (HSD) describes this schema-backed authoring convention. It is LaTeX-like in spirit—compact declarative source produces a designed result—but uses YAML because Khordegir already uses video.yaml.
+
+## 2. Current versus future envelope
+
+A currently registered route example:
+
+    - id: demo-trade-route
+      template: flight_route
+      duration: 13
+      say: "The journey connected a chain of markets across the region."
+      theme: mazda-living-atlas
+      seed: 17
+      title: "An overland trading route"
+      stops:
+        - place: "City A"
+          label: "City A"
+        - place: "City B"
+          label: "City B"
+          at: "City B"
+        - place: "City C"
+          label: "City C"
+          at: "City C"
+      mode: ship
+      unit: km
+      show_distance: "false"
+
+This is a synthetic fixture using the current flight_route fields. City names are placeholders.
+
+Future consolidated map template proposal (not currently registered):
+
+    - id: medieval-route
+      template: history_map
+      mode: route
+      duration: 14
+      say: "The route connected several trading cities across the region."
+      theme: mazda-living-atlas
+      seed: 17
+      map_asset: map.central_asia.period_a
+      period_label: "Researched period label"
+      places:
+        - {id: city_a, label: "City A", x: 0.18, y: 0.70, certainty: high}
+        - {id: city_b, label: "City B", x: 0.49, y: 0.49, certainty: medium}
+      routes:
+        - id: main_route
+          points: [[0.18, 0.70], [0.31, 0.61], [0.49, 0.49]]
+          style: corridor
+          certainty: medium
+          source_refs: [src_route_01]
+      events:
+        - id: route_reveal
+          action: draw
+          target: main_route
+          cue: "connected several trading cities"
+          fallback_s: 2.0
+          duration_s: 2.5
+      source_refs: []
+      asset_refs: [map.central_asia.period_a]
+
+This target shape becomes valid only after the history_map template and its schema/renderer/fields are implemented and registered.
+
+## 3. Shared field rules
+
+| Field | Rule |
+|---|---|
+| id | Stable unique slug; never use visible label as unique key. |
+| template | Must name a registered current or approved future template. |
+| mode | Controlled enum in the template schema; no arbitrary mode strings. |
+| duration | Positive seconds within project/export limits. |
+| say | Narration used for cue matching. |
+| theme | Existing optional theme selector; mazda-living-atlas does not change old videos. |
+| seed | Stable integer; all decorative variation must repeat from it. |
+| x,y | Normalised map-viewBox values 0–1, origin top-left. |
+| certainty | high, medium, low, disputed or unknown. |
+| source_refs | Stable IDs into the slide's evidence records or project research audit. |
+| asset_refs | Stable local asset IDs, never guessed filenames or remote runtime URLs. |
+
+## 4. Animation cues are not historical events
+
+The historical fact and its visual reveal are separate. A historical date belongs to the event/timeline data. An animation cue belongs to the scene and controls when an element appears.
+
+Example visual cue:
+
+    events:
+      - id: reveal-route
+        action: draw
+        target: main_route
+        cue: "the route connected the cities"
+        fallback_s: 2.0
+        duration_s: 2.5
+        ease: slow_in_out
+
+Allowed actions: reveal, draw, place, move, fill, shift, highlight, connect, compare, settle.
+
+Allowed easing tokens: linear, soft_in_out, soft_out, slow_in_out, gentle_settle. These map to tested Stage/VK definitions; AI never emits arbitrary GSAP strings.
+
+Cue policy:
+- If cue is found in narration, align to it using the existing narration clock.
+- Every cue has numeric fallback_s so missing speech alignment stays deterministic.
+- Explicit timing can use at_s; normalised scene progress can use at between 0 and 1.
+- Unresolved cues become a linter warning; do not silently guess a different phrase.
+
+## 5. Map payload contract
+
+The future history_map template uses one shared data model and a mode switch, not one template for every map effect.
+
+Modes: establish, route, territory, network, campaign, battle.
+
+Core fields:
+- map_asset, period_label, projection and camera;
+- places: stable ID, label, x, y, kind, priority, certainty and sources;
+- routes: stable ID, points, style, direction, certainty and sources;
+- territories: dated states, polygons or calibrated overlay references, certainty and sources;
+- edges: graph links between declared place IDs, flow type, direction, certainty and sources;
+- factions: ID, label, style token, line/pattern identity;
+- units: faction ID, unit-pack ID, unit type, formation, anchor, facing, optional strength label/range, certainty and sources;
+- phases: labelled tactical state with short visual actions and narration cues;
+- legend, events, sources and assets.
+
+Rules:
+- all references resolve to declared IDs;
+- every route/boundary/unit claim has a source or explicit uncertainty;
+- map coordinate system and calibration come from the map manifest;
+- map data is local and offline;
+- labels have priority; low-priority labels may be hidden rather than shrunk;
+- line style communicates certainty/type in addition to colour;
+- no unverified modern-border overlay on an ancient or medieval map.
+
+## 6. Battle / unit payload
+
+A battle scene references a reusable unit pack, not a fresh per-episode character illustration.
+
+Fields include faction, unit_pack, unit_type, formation, anchor [x,y], facing, optional strength label/range, certainty and sources. Phases contain named actions and paths.
+
+Formation presets: line, column, block, wedge, shieldwall, skirmish, crescent, screen, camp, ship_line, siege_line.
+
+Screen-space facing convention: 0° up, 90° right, 180° down, 270° left. A directional/asymmetric symbol needs approved view variants instead of arbitrary rotation.
+
+This data describes an editorial explanation, not a combat simulation. A token represents a unit or group unless a documented scale says otherwise. Do not invent exact troop strengths or positions.
+
+## 7. Timeline payload
+
+Extend the existing timeline template rather than replace it.
+
+Proposed modes:
+- single;
+- parallel (two to four lanes);
+- ranges (uncertain start/end periods, overlapping reigns/phases).
+
+Each event can include date_label, optional machine start/end, calendar, certainty and source_refs. No implicit calendar conversion.
+
+Scale:
+- proportional means visual spacing represents time;
+- editorial means spacing is adjusted for readability and must be identified as non-proportional when necessary.
+
+## 8. Asset and provenance contract
+
+An asset is local, stable and versioned. Record:
+- ID and asset kind;
+- local file path;
+- licence and rights verification status;
+- source URL or collection record;
+- creator/rights holder where known;
+- period, region and culture;
+- reconstruction/authentic/replica status;
+- dimensions and file hash on ingest.
+
+AI must not invent asset IDs or licence fields. Asset resolution checks that every ID exists and the local file is present. Unverified rights block production export; synthetic fixture assets may be used for development only.
+
+## 9. Deterministic contract
+
+- Every scene is a pure function of slide data + theme + asset registry + time + explicit seed.
+- No runtime network requests, real-time clock, uncontrolled random numbers, CSS keyframe clocks or requestAnimationFrame.
+- All animation uses the existing paused Stage timeline/seek API.
+- Same input, toolchain and seed yields identical frames.
+- Same Stage for browser preview and final render.
+- Fonts, map files, images, symbols and overlays are local before rendering.
+
+## 10. Validation requirements
+
+Blocking errors:
+- unknown field/mode/action;
+- missing required data;
+- duplicate or unresolved IDs;
+- coordinate-space mismatch or out-of-range map point;
+- missing local asset or invalid asset reference;
+- movement to undeclared target;
+- faction ID missing from a unit;
+- invalid time/duration;
+- no source or explicit uncertainty for factual map boundaries, troop figures, object attribution or historical claims.
+
+Warnings:
+- uncertain fact shown as exact;
+- current national border used for an earlier period;
+- too many labels / overlapping callouts;
+- unit pack period/region mismatch;
+- route drawn as exact road though evidence supports only a corridor;
+- same template/composition repeated without narrative reason;
+- no readable hold after scene reveal;
+- rights metadata incomplete.
+
+Schema validation proves structure only; it does not prove that the facts are true or assets are licensed.

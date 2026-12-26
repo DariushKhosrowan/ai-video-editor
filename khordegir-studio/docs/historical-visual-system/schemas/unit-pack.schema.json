@@ -1,0 +1,32 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://khordegir.local/schemas/unit-pack-v1.json",
+  "title":"Period- and culture-specific unit pack",
+  "type":"object","additionalProperties":false,
+  "required":["id","label","culture","period","region","source_refs","unit_types","status"],
+  "properties":{
+    "id":{"type":"string"},"label":{"type":"string"},"culture":{"type":"string"},"period":{"type":"string"},"region":{"type":"string"},
+    "source_refs":{"type":"array","minItems":1,"items":{"type":"string"}},
+    "rights_and_provenance_note":{"type":"string"},
+    "status":{"enum":["draft","reviewed","approved","retired"]},
+    "unit_types":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,
+      "required":["id","label","role","assets"],
+      "properties":{
+        "id":{"type":"string"},"label":{"type":"string"},
+        "role":{"enum":["infantry","ranged_infantry","light_cavalry","heavy_cavalry","commander","standard_bearer","support","siege","naval","other"]},
+        "equipment_notes":{"type":"string"},
+        "assets":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,
+          "required":["asset_id","view","file","anchor","facing","poses","tint_policy","scale_class"],
+          "properties":{
+            "asset_id":{"type":"string"},"view":{"enum":["topdown","front","side","profile","three_quarter"]},"file":{"type":"string"},
+            "anchor":{"type":"array","prefixItems":[{"type":"number","minimum":0,"maximum":1},{"type":"number","minimum":0,"maximum":1}],"minItems":2,"maxItems":2},
+            "facing":{"enum":["north","east","south","west","northeast","southeast","southwest","northwest","any"]},
+            "poses":{"type":"array","minItems":1,"items":{"enum":["idle","march","defend","aim","ride","carry","work","sail","siege"]}},
+            "tint_policy":{"enum":["none","banner_only","accent_only","silhouette_allowed"]},
+            "scale_class":{"enum":["map_symbol","formation_group","illustration_character"]}
+          }
+        }}
+      }
+    }}
+  }
+}
