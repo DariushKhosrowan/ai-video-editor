@@ -136,7 +136,7 @@ def test_recorder_stream_is_the_microphone_only_static():
     # the player makes no MediaStream at all: nothing a recorder could take
     for bad in ("createMediaStreamDestination", "captureStream", "MediaStream", "MediaRecorder", "getUserMedia", "getDisplayMedia"):
         assert bad not in code, bad
-    assert "ctx.destination" in code and code.count(".connect(") == 6  # deck src→gain, gain→fade, fade→duck→volume→ref tap (analyser)→destination
+    assert "ctx.destination" in code and code.count(".connect(") == 11  # deck src→gain→level meter→rider→limiter (or →fade without one)→fade→duck→mic guard→volume→ref tap→destination
     # the recorder: every audio track it records is the microphone's
     start = js.index("  async function startRecording() {")
     end = js.index("  // MediaRecorder-shaped wrapper around the desktop app's native recorder")
@@ -301,3 +301,64 @@ def test_studio_vibe_toggle_transport_keys_and_a_mic_only_take(tmp_path):
         srv.shutdown()
     assert errs == [], errs
     assert Path(take["file"]).stat().st_size > 500
+
+
+@needs_node
+def test_vibe_even_volume_and_mic_guard():
+    """Even volume: a loud passage of the track is brought down fast, a quiet one boosted at most +6 dB, a gap holds.
+    Mic guard: music heard in the mic above the ceiling lowers the player until it is under it, then comes back slowly."""
+    harness = r"""
+const fs = require("fs");
+const mod = { exports: {} };
+new Function("module", fs.readFileSync(process.argv[process.argv.length - 1], "utf8"))(mod);
+const V = mod.exports;
+let clock = 0;
+function Param(v) { return { value: v, cancelScheduledValues() {}, setValueAtTime(x) { this.value = x; }, linearRampToValueAtTime(x) { this.value = x; }, setTargetAtTime(x) { this.value = x; } }; }
+function node(kind, extra) { return Object.assign({ kind, connect(o) { return o; }, disconnect() {} }, extra || {}); }
+class FakeCtx { constructor() { this.state = "running"; this.destination = node("destination"); } get currentTime() { return clock; }
+  createGain() { return node("gain", { gain: Param(1) }); } createAnalyser() { return node("analyser", { fftSize: 2048 }); }
+  createDynamicsCompressor() { return node("comp", { threshold: Param(0), knee: Param(0), ratio: Param(1), attack: Param(0), release: Param(0) }); }
+  createMediaElementSource(el) { return node("element", { el }); } resume() { return Promise.resolve(); } close() { return Promise.resolve(); } }
+function makeAudio() { return { src: "", currentTime: 0, duration: NaN, paused: true, play() { this.paused = false; return Promise.resolve(); }, pause() { this.paused = true; }, addEventListener() {} }; }
+const timers = { setInterval() { return 1; }, clearInterval() {}, setTimeout(f) { f(); return 0; }, clearTimeout() {} };
+const p = V.create({ AudioContext: FakeCtx, makeAudio, timers });
+p.set({ volume: 50, level: true }); p.play();
+const g = p.graph(), out = {};
+out.limiter = [g.nodes.limiter.threshold.value, g.nodes.limiter.ratio.value];
+for (let i = 0; i < 40; i += 1) p.level(-20, 0.05);            // the track at the target: no change
+out.steady = p.state().levelDb;
+for (let i = 0; i < 6; i += 1) p.level(-8, 0.05);              // it swells 12 dB: down within 0.3 s
+out.loud = p.state().levelDb; out.loudGain = +(20 * Math.log10(g.nodes.level.gain.value)).toFixed(1);
+for (let i = 0; i < 200; i += 1) p.level(-40, 0.05);           // a long quiet part: boosted, at most +6 dB
+out.quiet = p.state().levelDb;
+for (let i = 0; i < 40; i += 1) p.level(-90, 0.05);            // a gap: held, no pumping
+out.gap = p.state().levelDb;
+p.set({ level: false }); out.off = [p.state().levelDb, g.nodes.limiter.ratio.value];
+// mic guard: the mic hears the music at -38 dBFS, the ceiling is -50 → lowered until it isn't
+let mic = -38, steps = 0;
+while (steps < 100) { const gd = p.guard(mic, -50, 0.05); mic = -38 + gd; steps += 1; if (mic <= -50) break; }
+out.guardDb = p.state().guardDb; out.guardSteps = steps; out.guardGain = +(20 * Math.log10(g.nodes.guard.gain.value)).toFixed(1);
+for (let i = 0; i < 40; i += 1) p.guard(-60, -50, 0.05);       // quiet in the mic again: 2 s → back up 2 dB
+out.back = p.state().guardDb;
+console.log(JSON.stringify(out));
+"""
+    r = subprocess.run(["node", "-e", harness, str(LIVE_UI / "vibe-music.js")], capture_output=True, text=True, timeout=30)
+    assert r.returncode == 0, r.stderr
+    out = json.loads(r.stdout.strip().splitlines()[-1])
+    assert out["limiter"] == [-14, 20]
+    assert out["steady"] == 0
+    assert -12.5 <= out["loud"] <= -9 and out["loudGain"] == pytest.approx(out["loud"], abs=0.1)
+    assert out["quiet"] == 6
+    assert out["gap"] == out["quiet"] or abs(out["gap"] - out["quiet"]) < 1
+    assert out["off"] == [0, 1]
+    assert -12.5 <= out["guardDb"] <= -11.5 and out["guardSteps"] <= 25 and out["guardGain"] == pytest.approx(out["guardDb"], abs=0.2)
+    assert out["back"] == pytest.approx(out["guardDb"] + 2, abs=0.2)
+
+
+def test_studio_wires_even_volume_and_mic_guard():
+    js = (LIVE_UI / "studio.js").read_text(encoding="utf-8")
+    html = (LIVE_UI / "studio.html").read_text(encoding="utf-8")
+    assert 'id="vibeLevel"' in html and 'id="vibeGuard"' in html and 'id="vibeAuto"' in html
+    assert "vibe.guard(meter.musicDb" in js and "level: prefs.vibeLevel !== false" in js
+    from khordegir import vibe_server as vs
+    assert "dynaudnorm" in " ".join(vs.EVEN_VOLUME_AF) and "alimiter" in " ".join(vs.EVEN_VOLUME_AF)

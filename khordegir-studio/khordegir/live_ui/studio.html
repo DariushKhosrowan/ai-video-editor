@@ -236,6 +236,9 @@
       <p class="hint">USB and Bluetooth speakers show up in the list by themselves.</p>
       <p class="vibe-hint" id="vibeBleed" hidden>🔈 Speakers near the mic: the mic will hear the music in the take — keep it low (it still ducks while you speak), or use headphones.</p>
       <label class="check"><input type="checkbox" id="vibeDuck"> Duck the music while I speak</label>
+      <label class="check" title="Loud passages of the track are brought down to one steady level (a limiter catches the peaks)"><input type="checkbox" id="vibeLevel"> Even volume — tame the track's loud parts</label>
+      <label class="check" title="When the microphone hears the music above about -50 dBFS, the music is lowered until it doesn't; it comes back slowly"><input type="checkbox" id="vibeGuard"> Lower the music when the mic hears it too loud</label>
+      <p class="hint" id="vibeAuto" aria-live="off"></p>
       <label class="check"><input type="checkbox" id="vibeFollow"> Pause it when the recording is paused or stopped</label>
       <p class="vibe-hint" id="vibeHint">🎧 Use headphones so the mic doesn't pick it up.</p>
       <p class="hint" id="vibeInfo"></p>

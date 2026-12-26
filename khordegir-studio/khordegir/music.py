@@ -72,6 +72,9 @@ PRESETS: Dict[str, Dict[str, Any]] = {
 # a finished video — so it is not part of PREFS_DEFAULTS (the export / profile keys); the Studio keeps these with the rest.
 VIBE_TRACK = "audionautix-atlantis"
 VIBE_DEFAULTS = {"vibe": False, "vibeTrack": VIBE_TRACK, "vibeVolume": 35, "vibeFade": 3, "vibeDuck": True, "vibeFollow": True,
+                 # Even volume (ride the track's loudness + limiter) and the mic guard (lower the music when the mic hears
+                 # it above vibeGuardDb dBFS)
+                 "vibeLevel": True, "vibeGuard": True, "vibeGuardDb": -50,
                  # Output device for the vibe music only ("" = System default; "speakers" = the laptop speakers, made
                  # available by audio_out.py while the jack is in use); vibeOutPicked = the user chose it (wins over the
                  # "laptop speakers while the jack is in use" suggestion)
