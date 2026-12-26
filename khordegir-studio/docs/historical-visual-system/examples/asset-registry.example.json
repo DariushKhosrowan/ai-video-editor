@@ -1,11 +1,22 @@
 {
-  "id": "map.demo.open_valley",
-  "kind": "map_base",
-  "file": "assets/demo/maps/open-valley.svg",
-  "license": "SYNTHETIC DEVELOPMENT PLACEHOLDER — no production rights asserted",
-  "rights_verified": false,
-  "reconstruction": true,
-  "period": "Generic synthetic demo",
-  "region": "No real region",
-  "notes": "Fixture only; replace before production."
+  "registry_version": "1.0.0",
+  "notes": "Example only. The real built-in registry is khordegir/assets/history/registry.json.",
+  "assets": [
+    {
+      "id": "map.demo.open_valley",
+      "name": "Demo open valley",
+      "kind": "map_base",
+      "file": "assets/demo/maps/open-valley.svg",
+      "format": "svg",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "license": "SYNTHETIC DEVELOPMENT PLACEHOLDER — no production rights asserted",
+      "creator": "Example",
+      "rights_status": "synthetic",
+      "attribution": "None",
+      "reconstruction": "synthetic",
+      "period": "Generic synthetic demo",
+      "region": "No real region",
+      "notes": "Fixture only; replace before production."
+    }
+  ]
 }

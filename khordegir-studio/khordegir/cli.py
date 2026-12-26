@@ -114,6 +114,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_scr = sub.add_parser("script", help="Write <project>/script.md: the whole narration as clean Markdown, easy to copy into an AI tool")
     p_scr.add_argument("project", nargs="?", default=".")
+    p_hist = sub.add_parser("history", help="Historical scene system: validate a project's history: block + scenes and print its reproducibility fingerprint")
+    p_hist.add_argument("project", nargs="?", default=".", help="Project directory containing video.yaml")
+    p_hist.add_argument("--json", action="store_true", help="Print the full report as JSON")
+    p_hist.add_argument("--expect", metavar="SHA256", help="Fail unless the fingerprint equals this value (reproducibility check)")
     p_lint = sub.add_parser("lint", help="Check a video.yaml project (templates, fields, images, markup, layouts) before building")
     p_lint.add_argument("folder", help="Project directory containing video.yaml")
     p_lint.add_argument("--strict", action="store_true", help="Treat WARN as failure too")
@@ -786,6 +790,29 @@ def main(argv: Optional[List[str]] = None) -> int:
         else:
             print(f"Indexed {len(res['templates'])} templates and {len(res['themes'])} themes.")
         return 0
+
+    if args.command == "history":
+        from .history import project_report
+        rep = project_report(args.project)
+        if args.json:
+            print(json.dumps(rep, ensure_ascii=False, indent=2))
+        else:
+            th = rep["theme"]
+            print(f"history: contract {rep['contract']} (project declares {rep['declared_contract'] or '—'}) · engine {rep['engine']}")
+            print(f"  theme {th['name']} {th['version'] or ''} sha256 {str(th['sha256'])[:12] if th['sha256'] else 'UNREGISTERED'}")
+            for a in rep["assets"]:
+                print(f"  asset {a['id']} sha256 {a['sha256'][:12]}")
+            for a in rep["unresolved_assets"]:
+                print(f"  asset {a} UNRESOLVED")
+            print(f"  sources {len(rep['sources'])}")
+            for n, lvl, msg in rep["history_issues"]:
+                print("  " + format_issue(n, lvl, msg))
+            print(f"  fingerprint {rep['fingerprint']}")
+            print(f"history: {len(rep['errors'])} lint error(s)")
+        if args.expect and args.expect != rep["fingerprint"]:
+            print(f"history: fingerprint mismatch (expected {args.expect})", file=sys.stderr)
+            return 2
+        return 1 if rep["errors"] else 0
 
     if args.command == "benchmark":
         res = run_benchmark(duration_sec=args.duration, fps=args.fps)

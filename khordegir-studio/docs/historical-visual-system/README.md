@@ -1,7 +1,7 @@
 # Historical Visual System — Mazda Podcast / Khordegir Studio
 
 **Working name:** The Annotated Living Atlas.  
-**Status:** Optional theme included in this change; the historical scene engine remains planned, gated implementation work.
+**Status:** Optional theme shipped (PR #76). Phase 1.1 engine foundation implemented (`khordegir/history/`: contract versioning, asset registry, semantic validation in lint, fingerprint CLI). Map/battle/timeline renderers are not implemented yet — see [roadmap status](IMPLEMENTATION-ROADMAP.md) and [handoff](HANDOFF.md).
 
 Three connected visual worlds:
 1. **The Atlas:** geography, historical borders, routes, trade, migration, campaign context and troop formations.
@@ -32,6 +32,8 @@ Do not create a folder per visual mode. Only after a reuse audit and MVP gate, c
 - [Declarative scene-data contract](SCENE-DATA-CONTRACT.md)
 - [Implementation roadmap](IMPLEMENTATION-ROADMAP.md)
 - [AI coding-agent contract](AI-AUTHORING-PROMPT.md)
+- [Progress / handoff report](HANDOFF.md)
+- Engine code: `khordegir/history/` · built-in asset registry: `khordegir/assets/history/registry.json` · fixture: `examples/history-foundation/`
 - Schemas: `schemas/`
 - Examples: `examples/`
 - Validation tool: `tools/validate_examples.py`
@@ -60,6 +62,8 @@ The theme provides palette, typography and motion profile. It does not itself im
 
 ## Validation
 
-Install validation dependencies and run `python tools/validate_examples.py`. The checks prove schema/example structure, not historical accuracy, local asset existence, rights, map calibration, registered template support or render parity.
+Engine checks (no extra dependencies): `python3 -m khordegir lint <project>` validates the `history:` block, assets and theme before any render; `python3 -m khordegir history <project>` adds the reproducibility fingerprint; `python3 -m pytest tests/test_history_foundation.py`.
+
+Doc schemas: install validation dependencies and run `python tools/validate_examples.py`. The checks prove schema/example structure, not historical accuracy, local asset existence, rights, map calibration, registered template support or render parity.
 
 **Implementation boundary:** the theme is included; historical map/battle renderers, period-specific asset packs, parallel timeline mode and AI scene-generation UI are planned, not implemented.

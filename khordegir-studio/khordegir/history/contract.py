@@ -1,0 +1,146 @@
+"""Historical Scene Data (HSD) contract — versions, identifiers and controlled vocabularies.
+
+This module is the single machine-readable statement of the contract described in
+docs/historical-visual-system/SCENE-DATA-CONTRACT.md. Everything that validates, fingerprints or
+(later) renders historical scene data imports its constants from here, so a vocabulary is never
+spelt twice. Pure stdlib, no I/O.
+
+Versioning (semantic):
+* ``CONTRACT_VERSION`` — the HSD contract a project declares in ``video.yaml → history.contract``.
+  A project is accepted when its MAJOR equals ours and its MINOR is not newer than ours.
+  A newer minor or another major is a blocking error (never silently reinterpreted).
+* ``REGISTRY_VERSION`` — the asset-registry file format (``registry_version`` in registry.json).
+* ``ENGINE_VERSION`` — the Python/stage implementation of the contract; part of every scene
+  fingerprint so a change in engine behaviour changes the fingerprint.
+"""
+from __future__ import annotations
+
+import re
+from typing import Optional, Tuple
+
+CONTRACT_NAME = "hsd"
+CONTRACT_VERSION = "1.0.0"
+REGISTRY_VERSION = "1.0.0"
+ENGINE_VERSION = "1.1.0"  # Phase 1.1 foundation; bump on any behaviour change that can alter output
+
+# Stable identifiers: lowercase slug, dots / dashes / underscores allowed between segments.
+# Visible labels are never identifiers (SCENE-DATA-CONTRACT §3).
+ID_RE = re.compile(r"^[a-z0-9](?:[a-z0-9_.-]{0,94}[a-z0-9])?$")
+
+CERTAINTY = ("high", "medium", "low", "disputed", "unknown")
+# certainty levels that assert a fact and therefore need at least one source reference
+ASSERTIVE_CERTAINTY = frozenset({"high", "medium"})
+
+VISUAL_ACTIONS = ("reveal", "draw", "place", "move", "fill", "shift", "highlight", "connect", "compare", "settle")
+# easing tokens AI / authors may use; each maps to an existing Stage ease name (stage/core.js S.ease)
+EASE_TOKENS = {
+    "linear": "none",
+    "soft_in_out": "sine.inOut",
+    "soft_out": "power2.out",
+    "slow_in_out": "power3.inOut",
+    "gentle_settle": "power4.out",
+}
+MAX_EVENT_DURATION_S = 30.0
+
+SOURCE_TYPES = ("primary_source", "secondary_source", "scholarly_source", "museum_record",
+                "archive_record", "dataset", "editorial_note")
+
+# Asset registry vocabularies (docs/historical-visual-system/schemas/asset-registry.schema.json mirrors these)
+ASSET_KINDS = ("map_base", "map_overlay", "terrain", "unit_symbol", "building_part", "artifact_photo",
+               "document_scan", "illustration", "texture", "sound", "font")
+ASSET_FORMATS = ("svg", "png", "jpg", "webp", "json", "geojson", "woff2", "wav", "ogg")
+# rights status gates use: verified → production; synthetic → development fixtures (own vector work, no claim);
+# pending → development only, blocks production export; rejected → never usable.
+RIGHTS_STATUS = ("verified", "synthetic", "pending", "rejected")
+# what an asset *is*, so a reconstruction is never presented as archival evidence (brief Part 9.1)
+RECONSTRUCTION_STATUS = ("authentic", "replica", "reconstruction", "illustrative", "synthetic")
+UNACCEPTABLE_LICENSES = frozenset({"", "unknown", "unspecified", "all rights reserved", "none"})
+
+# Atlas design tokens a historical scene reads from the theme. A theme that does not define one gets the
+# explicit default below (the mazda-living-atlas value) — documented, never hidden. Keep in sync with
+# khordegir/themes/mazda-living-atlas.js (tests/test_history_foundation.py checks it).
+ATLAS_TOKENS = {
+    "atlasPaper": "#E9E1D2", "atlasPaperDeep": "#D8CBB6", "atlasPaperLight": "#F5F0E7",
+    "atlasInk": "#292923", "atlasInkSoft": "#5D5A50", "atlasRust": "#965447", "atlasSea": "#607A83",
+    "atlasOlive": "#788064", "atlasGold": "#B99A61", "atlasNight": "#252A2A", "atlasLine": "#8A8173",
+    "atlasGrid": "rgba(41,41,35,.12)", "atlasUncertain": "#858174", "atlasWater": "#CBD6D3",
+    "atlasLand": "#E9E1D2", "atlasHighlight": "#D4A52A",
+}
+
+# Scene payload collections: name → (required keys, optional keys, flags). Table-driven so later phases
+# extend the contract by data. "factual": the item is a historical claim (needs certainty + sources rule).
+# "point": keys holding one normalised [x, y]; "points": keys holding a list of them; "xy": separate x/y keys.
+SCENE_COLLECTIONS = {
+    "places": {"required": ("id", "label", "x", "y", "certainty"),
+               "optional": ("kind", "priority", "source_refs", "asset_ref"),
+               "factual": True, "xy": True},
+    "routes": {"required": ("id", "points", "style", "certainty"),
+               "optional": ("label", "direction", "source_refs"),
+               "factual": True, "points": ("points",)},
+    "territories": {"required": ("id", "date_label", "geometry", "certainty"),
+                    "optional": ("label", "source_refs"),
+                    "factual": True, "points": ("geometry",), "min_points": {"geometry": 3}},
+    "edges": {"required": ("id", "from", "to", "style", "certainty"),
+              "optional": ("flow", "source_refs"),
+              "factual": True, "refs": ("from", "to")},
+    "events": {"required": ("id", "action", "duration_s"),
+               "optional": ("target", "cue", "fallback_s", "at_s", "at", "ease"),
+               "factual": False},
+}
+SCENE_TOP_KEYS = ("id", "contract", "seed", "period_label", "coordinate_space", "map_asset",
+                  "source_refs", "asset_refs") + tuple(SCENE_COLLECTIONS)
+ENUMS = {
+    ("places", "kind"): ("city", "settlement", "port", "fort", "camp", "landmark", "region"),
+    ("places", "priority"): ("primary", "secondary", "minor"),
+    ("routes", "style"): ("solid", "dashed", "dotted", "corridor", "uncertainty_band"),
+    ("routes", "direction"): ("forward", "reverse", "both", "unknown"),
+    ("edges", "style"): ("solid", "dashed", "dotted", "corridor"),
+    ("events", "action"): VISUAL_ACTIONS,
+    ("events", "ease"): tuple(EASE_TOKENS),
+}
+COORDINATE_SPACES = ("map_viewbox",)
+
+# video.yaml → history: (project block)
+PROJECT_KEYS = ("contract", "asset_registry", "sources", "assets", "notes")
+SOURCE_KEYS_REQUIRED = ("id", "title", "type", "note")
+SOURCE_KEYS_OPTIONAL = ("author", "year", "page", "url", "access_date", "supports")
+
+
+def parse_version(text) -> Optional[Tuple[int, int, int]]:
+    """'hsd/1.0', '1.0', '1.0.0' → (1, 0, 0). Anything else → None (never guessed)."""
+    if isinstance(text, (int, float)) and not isinstance(text, bool):
+        text = str(text)
+    if not isinstance(text, str):
+        return None
+    s = text.strip()
+    if s.lower().startswith(CONTRACT_NAME + "/"):
+        s = s[len(CONTRACT_NAME) + 1:]
+    m = re.fullmatch(r"(\d+)\.(\d+)(?:\.(\d+))?", s)
+    if not m:
+        return None
+    return int(m.group(1)), int(m.group(2)), int(m.group(3) or 0)
+
+
+def compatibility(declared, supported: str = CONTRACT_VERSION) -> Tuple[bool, str]:
+    """(ok, message). Same major and a minor no newer than ours is accepted."""
+    want = parse_version(declared)
+    have = parse_version(supported)
+    if want is None:
+        return False, f"invalid contract version '{declared}' (expected e.g. '{CONTRACT_NAME}/{supported}')"
+    assert have is not None
+    if want[0] != have[0]:
+        return False, (f"contract {CONTRACT_NAME}/{'.'.join(map(str, want))} has another major version than this "
+                       f"Studio ({CONTRACT_NAME}/{supported}); migrate the project or update the Studio")
+    if want[1] > have[1]:
+        return False, (f"contract {CONTRACT_NAME}/{'.'.join(map(str, want))} is newer than this Studio "
+                       f"({CONTRACT_NAME}/{supported}); update the Studio")
+    return True, ""
+
+
+def is_id(value) -> bool:
+    return isinstance(value, str) and bool(ID_RE.match(value))
+
+
+def is_unit(value) -> bool:
+    """A normalised map-viewBox coordinate: a real number in [0, 1] (bools are not numbers)."""
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and 0.0 <= float(value) <= 1.0

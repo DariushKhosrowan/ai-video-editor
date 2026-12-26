@@ -1,7 +1,8 @@
 /* Mazda Living Atlas — optional historical-documentary visual profile.
    Derived from the current mazda-media theme contract. Adds semantic atlas tokens
    without changing the existing default theme, brand, motion APIs or old projects.
-   Historical scene renderers are future work; this file is the selectable visual profile. */
+   Historical scene renderers are future work; this file is the selectable visual profile.
+   The atlas* tokens are the contract's ATLAS_TOKENS (khordegir/history/contract.py); keep both in sync. */
 (function () {
   const colors = {
     bg: "#0A0E15", bg2: "#131923", surface: "#141A25",
@@ -38,6 +39,7 @@
   Stage.defineTheme({
     name: "mazda-living-atlas",
     label: "Mazda Podcast · Annotated Living Atlas",
+    version: "1.0.0", // theme version: bump on any token/type/motion change (part of the history fingerprint)
     brand: {
       channel: "Mazda Podcast",
       handle: "@MazdaPodcast",
