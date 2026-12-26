@@ -143,8 +143,8 @@ def _audio_input(audio: Optional[Path], rec: Path) -> List[str]:
 
 
 def transcode(rec: Path, out: Path, crf: int = 18, watermark: Optional[Dict[str, Any]] = None,
-              audio: Optional[Path] = None, progress: Optional[Callable[..., None]] = None) -> Path:
-    """``audio``: replace the take's sound with this track (Podcast voice)."""
+              audio: Optional[Path] = None, progress: Optional[Callable[..., None]] = None, upload: bool = False) -> Path:
+    """``audio``: replace the take's sound with this track (Podcast voice). ``upload``: the Upload quality level."""
     vf = "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,fps=30"
     from .perf import cpu_args
     args = [_ffmpeg(), "-y", "-i", str(rec)]
@@ -158,18 +158,21 @@ def transcode(rec: Path, out: Path, crf: int = 18, watermark: Optional[Dict[str,
         args += ["-vf", vf, "-map", "0:v:0", *amap]
     else:
         args += ["-vf", vf]
-    _run_ff([*args, *cpu_args(crf, "medium"),
+    _run_ff([*args, *cpu_args(crf, "medium", upload),
              "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(out)], rec, progress)
     return out
 
 
-def _visuals_key(pdir: Path, start: int, end: int, durations: Dict[int, float], crf: int, legacy: bool = False) -> str:
+def _visuals_key(pdir: Path, start: int, end: int, durations: Dict[int, float], crf: int, legacy: bool = False,
+                 upload: bool = False) -> str:
     """Cache key of a crisp render: project id + what the slides are made of (provenance.visuals_hash — NOT the
     music / voice / YouTube settings) + the beat plan. ``legacy``: the key used before, from the full content hash."""
     import hashlib
     from . import provenance as prov
-    plan = json.dumps({"start": start, "end": end, "crf": crf, "d": {str(k): round(v, 3) for k, v in sorted(durations.items())}},
-                      sort_keys=True)
+    plan_d: Dict[str, Any] = {"start": start, "end": end, "crf": crf, "d": {str(k): round(v, 3) for k, v in sorted(durations.items())}}
+    if upload:  # only then: every cache key of the other levels stays what it was
+        plan_d["q"] = "upload"
+    plan = json.dumps(plan_d, sort_keys=True)
     h = prov.content_hash(pdir) if legacy else prov.visuals_hash(pdir)
     return f"{prov.project_id(pdir)}-{h}-{hashlib.sha1(plan.encode()).hexdigest()[:12]}"
 
@@ -200,7 +203,8 @@ def rerender_plan(rec: Path, project: Optional[str] = None) -> Dict[str, Any]:
 
 
 def render_visuals(rec: Path, project: Optional[str], crf: int, dst: Optional[Path] = None,
-                   checkpoint: Optional[Path] = None, progress: Optional[Callable[..., None]] = None) -> Dict[str, Any]:
+                   checkpoint: Optional[Path] = None, progress: Optional[Callable[..., None]] = None,
+                   upload: bool = False) -> Dict[str, Any]:
     """The crisp slides of a take (no sound). Cached INSIDE the take's project, keyed by project id + content hash +
     the beat plan: two projects (or two takes with the same name in a shared recordings folder) can never be served
     each other's slides. ``checkpoint``: a folder for per-beat segments, so a crashed render resumes at its beat.
@@ -210,9 +214,9 @@ def render_visuals(rec: Path, project: Optional[str], crf: int, dst: Optional[Pa
     from .steps import link_or_copy
     pl = rerender_plan(rec, project)
     pdir, start, end, durations = pl["pdir"], pl["start"], pl["end"], pl["durations"]
-    key = _visuals_key(pdir, start, end, durations, crf)
+    key = _visuals_key(pdir, start, end, durations, crf, upload=upload)
     video = prov.cache_dir(pdir, "visuals") / (key + ".visuals.mp4")
-    if not (video.is_file() and video.stat().st_size > 0):  # a render cached under the old key is the same picture
+    if not upload and not (video.is_file() and video.stat().st_size > 0):  # a render cached under the old key is the same picture
         old = video.with_name(_visuals_key(pdir, start, end, durations, crf, legacy=True) + ".visuals.mp4")
         if old.is_file() and old.stat().st_size > 0:
             link_or_copy(old, video)
@@ -223,6 +227,8 @@ def render_visuals(rec: Path, project: Optional[str], crf: int, dst: Optional[Pa
         extra: Dict[str, Any] = {}
         if checkpoint is not None and _accepts(render_reel, "skip_done"):  # per-beat checkpoints (resumable render)
             extra = {"segments": str(Path(checkpoint) / key), "skip_done": True, "progress": progress}
+        if upload:
+            extra["upload"] = True
         render_reel(str(pdir), start=start, end=end, out=str(tmpv), durations=durations, crf=crf, **extra)
         tmpv.replace(video)
         for extra in (tmpv.with_suffix(".cues.txt"),):
@@ -245,11 +251,12 @@ def _accepts(fn: Callable[..., Any], name: str) -> bool:
 
 
 def mux_visuals(video: Path, rec: Path, out: Path, crf: int = 18, watermark: Optional[Dict[str, Any]] = None,
-                audio: Optional[Path] = None, progress: Optional[Callable[..., None]] = None) -> Path:
-    """Crisp visuals + the take's sound (or ``audio``), logo burned in when given."""
+                audio: Optional[Path] = None, progress: Optional[Callable[..., None]] = None, upload: bool = False) -> Path:
+    """Crisp visuals + the take's sound (or ``audio``), logo burned in when given. ``upload``: the Upload quality level."""
+    from .perf import cpu_args
     if watermark:  # the logo needs a re-encode of the crisp visuals; without it they are copied as rendered
         vmap = ["-i", watermark["file"], "-filter_complex", _wm.overlay_filter("[0:v:0]", 2, "[v]", watermark, _wm.video_width(video)),
-                "-map", "[v]", "-map", "1:a:0?", "-c:v", "libx264", "-preset", "medium", "-crf", str(crf), "-pix_fmt", "yuv420p"]
+                "-map", "[v]", "-map", "1:a:0?", *cpu_args(crf, "medium", upload), "-pix_fmt", "yuv420p"]
     else:
         vmap = ["-map", "0:v:0", "-map", "1:a:0?", "-c:v", "copy"]
     src = _audio_input(audio, rec) if audio else ["-i", str(rec)]
@@ -280,11 +287,11 @@ def _duration(p: Path) -> Optional[float]:
 
 
 def rerender(rec: Path, out: Path, project: Optional[str] = None, crf: int = 18,
-             watermark: Optional[Dict[str, Any]] = None, audio: Optional[Path] = None) -> Dict[str, Any]:
+             watermark: Optional[Dict[str, Any]] = None, audio: Optional[Path] = None, upload: bool = False) -> Dict[str, Any]:
     """Crisp slides on the take's beat timings. The slides come from the take's OWN project (its sidecar), never from
     ``project`` — that is only the expected project and must agree (see provenance.take_project)."""
-    v = render_visuals(rec, project, crf)
-    mux_visuals(Path(v["visuals"]), rec, Path(out), crf, watermark, audio)
+    v = render_visuals(rec, project, crf, upload=upload)
+    mux_visuals(Path(v["visuals"]), rec, Path(out), crf, watermark, audio, upload=upload)
     return {"out": str(out), "visuals": v["visuals"], "beats": v["beats"], "note": v["note"], "project": v["project"],
             "picture": {"verdict": "rendered", "by": "rerender", "detail": f"slides rendered from {Path(v['project']).name}"}}
 
@@ -350,7 +357,7 @@ def session_has_video(session_file: str | Path) -> bool:
 
 
 def stitch_session(session_file: str | Path, out: Optional[str | Path] = None, crf: int = 18,
-                   watermark: Optional[Dict[str, Any]] = None, audio_only: bool = False) -> Dict[str, Any]:
+                   watermark: Optional[Dict[str, Any]] = None, audio_only: bool = False, upload: bool = False) -> Dict[str, Any]:
     """Cut every part of a flagged session at its flag and join them into one normalised MP4 + merged beat sidecar."""
     sf = Path(session_file).resolve()
     session = json.loads(sf.read_text(encoding="utf-8"))
@@ -385,7 +392,7 @@ def stitch_session(session_file: str | Path, out: Optional[str | Path] = None, c
             args += ["-i", watermark["file"]]
             graph += ";" + _wm.overlay_filter("[v]", n, "[vw]", watermark, 1920)
             vout = "[vw]"
-        args += ["-filter_complex", graph, "-map", vout, "-map", "[a]", *cpu_args(crf, "medium"),
+        args += ["-filter_complex", graph, "-map", vout, "-map", "[a]", *cpu_args(crf, "medium", upload),
                  "-pix_fmt", "yuv420p", "-r", "30"]
     else:
         chains = [f"[{i}:a:0]aresample=48000,aformat=channel_layouts=stereo,asetpts=PTS-STARTPTS[a{i}]" for i in range(n)]
@@ -423,8 +430,10 @@ def finish(recording: str, *, out: Optional[str] = None, rerender_slides: bool =
            log: Optional[Callable[[str], None]] = None, music: Optional[Dict[str, Any]] = None,
            voice_file: Optional[str] = None, voice_file_lufs: Optional[float] = -16.0, auto_crisp: bool = False,
            check_picture: bool = True, resume: bool = True, only: Optional[str] = None,
-           progress: Optional[Callable[[Dict[str, Any]], None]] = None, argv: Optional[List[str]] = None) -> Dict[str, Any]:
-    """``watermark``: a spec from ``watermark.make`` / ``watermark.from_prefs`` (None = no logo); applied to the final file only.
+           progress: Optional[Callable[[Dict[str, Any]], None]] = None, argv: Optional[List[str]] = None,
+           upload: bool = False) -> Dict[str, Any]:
+    """``upload``: the Upload quality level (perf.QUALITY: CRF 21 + tuning + a peak cap — a much smaller file that looks
+    the same; ``crf`` is then its CRF). ``watermark``: a spec from ``watermark.make`` / ``watermark.from_prefs`` (None = no logo); applied to the final file only.
     ``voice``: a spec from ``voice_enhance.make`` / ``voice_enhance.from_prefs`` (None = the voice as recorded); the
     audio is enhanced before the video is finished.
     ``voice_file``: a voice track enhanced elsewhere that replaces the take's sound (aligned, trimmed to the take,
@@ -460,12 +469,12 @@ def finish(recording: str, *, out: Optional[str] = None, rerender_slides: bool =
     voice = with_room_tone(rec, voice)
     job = finish_job(rec, out=out, rerender_slides=rerender_slides, pdir=pdir, crf=crf, watermark=watermark, voice=voice,
                      log=log, music=music, vf=vf, vf_lufs=voice_file_lufs, auto_crisp=auto_crisp,
-                     check_picture=check_picture, has_pic=has_pic, progress=progress, argv=argv)
+                     check_picture=check_picture, has_pic=has_pic, progress=progress, argv=argv, upload=upload)
     res = run_finish_job(job, resume=resume, only=only)
     try:  # remember the export with how it was made (Studio → the episode's Exports / Publish file picker)
         from . import exports as _ex
         _ex.record(res["out"], {"source": rec.name, "slides": "re-rendered" if (rerender_slides or getattr(job, "crisp", False)) else "as recorded",
-                                "crf": crf, "quality": {15: "Best (CRF 15)", 18: "High (CRF 18)", 23: "Smaller (CRF 23)"}.get(crf, ""),
+                                "crf": crf, "quality": _quality_label(crf, upload),
                                 "voice": ("voice file " + vf.name) if vf else ((voice or {}).get("preset") or ("Podcast voice" if voice else "")),
                                 "music": ", ".join(map(str, (music or {}).get("tracks") or [])) or bool(music),
                                 "logo": bool(watermark)}, folder=pdir)
@@ -499,6 +508,16 @@ def default_out(rec: Path, rerender_slides: bool) -> Path:
     return rec.with_name(rec.stem + "-final.mp4") if rec.suffix.lower() == ".mp4" else rec.with_suffix(".mp4")
 
 
+def _q(upload: bool) -> Dict[str, Any]:
+    """Step option of the Upload quality level — absent for the other levels, so their step caches stay valid."""
+    return {"q": "upload"} if upload else {}
+
+
+def _quality_label(crf: int, upload: bool) -> str:
+    from .perf import quality_label
+    return quality_label(crf, upload) if upload or crf in (15, 18, 23) else ""
+
+
 def _wm_opts(watermark: Optional[Dict[str, Any]]) -> Any:
     if not watermark:
         return None
@@ -520,7 +539,7 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
                watermark: Optional[Dict[str, Any]], voice: Optional[Dict[str, Any]], log: Optional[Callable[[str], None]],
                music: Optional[Dict[str, Any]], vf: Optional[Path], vf_lufs: Optional[float], auto_crisp: bool,
                check_picture: bool, has_pic: bool, progress: Optional[Callable[[Dict[str, Any]], None]] = None,
-               argv: Optional[List[str]] = None) -> "_FinishJob":
+               argv: Optional[List[str]] = None, upload: bool = False) -> "_FinishJob":
     """Build the resumable Finish job (see steps.py). Steps, in order (only those the options need):
 
     picture  check the recorded picture shows this project's slides (as-recorded exports)
@@ -561,7 +580,7 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
 
             def do_stitch(ctx, as_rec=as_rec):
                 tmp = ctx.out("out")
-                r = stitch_session(rec, tmp, crf, watermark if as_rec else None, audio_only=not session_pic)
+                r = stitch_session(rec, tmp, crf, watermark if as_rec else None, audio_only=not session_pic, upload=upload and as_rec)
                 fin = ctx.final_path("out")
                 _move(sidecar_path(tmp), sidecar_path(fin))
                 if as_rec and fin != dst:
@@ -570,7 +589,7 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
             job.add(Step("stitch", do_stitch, label="Join the session's parts", outputs={"out": st_out},
                          final=("out",) if plain and not music else (), inputs=[rec],
                          options={"crf": crf, "wm": _wm_opts(watermark) if as_rec else None, "parts": session_plan(json.loads(rec.read_text(encoding="utf-8"))),
-                                  "audio_only": not session_pic}, weight=2))
+                                  "audio_only": not session_pic, **_q(upload and as_rec)}, weight=2))
             src_step = last = "stitch"
             if plain:
                 pass
@@ -610,15 +629,15 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
 
                 def do_visuals(ctx):
                     r = render_visuals(take_src(), str(pdir) if pdir else None, crf, dst=ctx.out("video"),
-                                       checkpoint=ctx.checkpoint_dir(), progress=prog(ctx))
+                                       checkpoint=ctx.checkpoint_dir(), progress=prog(ctx), upload=upload)
                     return r
                 job.add(Step("visuals", do_visuals, label="Re-render the slides crisp", deps=[src_step] if src_step else [],
                              outputs={"video": "visuals.mp4"}, inputs=side_in,
-                             options={"content": prov.visuals_hash(pdir) if pdir else "", "crf": crf}, version=2, weight=20))
+                             options={"content": prov.visuals_hash(pdir) if pdir else "", "crf": crf, **_q(upload)}, version=2, weight=20))
 
                 def do_mux(ctx):
                     mux_visuals(ctx.output("visuals", "video"), take_src(), ctx.out("out"), crf, watermark,
-                                ctx.output("voice", "wav") if has_voice else None, prog(ctx))
+                                ctx.output("voice", "wav") if has_voice else None, prog(ctx), upload=upload)
                     v = ctx.result("visuals") or {}
                     return {"visuals": v.get("visuals"), "beats": v.get("beats"), "note": v.get("note"), "project": v.get("project"),
                             "picture": {"verdict": "rendered", "by": "rerender",
@@ -626,15 +645,16 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
                 job.add(Step("mux", do_mux, label="Combine slides + voice" + (" + logo" if watermark else ""),
                              deps=(["voice"] if has_voice else []) + ["visuals"] + ([src_step] if src_step else []),
                              outputs={"out": body_out}, final=() if music else ("out",), inputs=[] if session else [rec],
-                             options={"crf": crf, "wm": _wm_opts(watermark)}, weight=3))
+                             options={"crf": crf, "wm": _wm_opts(watermark), **_q(upload)}, weight=3))
                 last = "mux"
             else:
                 def do_encode(ctx):
-                    transcode(rec, ctx.out("out"), crf, watermark, ctx.output("voice", "wav") if has_voice else None, prog(ctx))
+                    transcode(rec, ctx.out("out"), crf, watermark, ctx.output("voice", "wav") if has_voice else None, prog(ctx),
+                              upload=upload)
                     return {"logo": watermark["file"]} if watermark else {}
                 job.add(Step("encode", do_encode, label="Encode the MP4" + (" + logo" if watermark else ""),
                              deps=["voice"] if has_voice else [], outputs={"out": body_out}, final=() if music else ("out",),
-                             inputs=[rec], options={"crf": crf, "wm": _wm_opts(watermark)}, weight=6))
+                             inputs=[rec], options={"crf": crf, "wm": _wm_opts(watermark), **_q(upload)}, weight=6))
                 last = "encode"
         # ---- music
         if music:

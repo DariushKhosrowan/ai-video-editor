@@ -2258,7 +2258,7 @@ class LiveApp:
 
     # ---- Export… (one dialog: source, video, voice, music, logo, extras, output → one chained job)
     EXTRAS = ("stills", "cues", "build", "golden")
-    CRF = {"best": 15, "high": 18, "small": 23}
+    CRF = {"best": 15, "high": 18, "upload": 21, "small": 23}  # = perf.QUALITY (upload: CRF 21 + Upload tuning)
 
     def provenance(self, name: str, deep: bool = False) -> Dict[str, Any]:
         """For the Export dialog: which project the take belongs to (from its own sidecar / session) and whether its
@@ -2286,7 +2286,7 @@ class LiveApp:
 
     # ---- Export… (one dialog: source, video, voice, music, logo, extras, output → one chained job)
     EXTRAS = ("stills", "cues", "build", "golden")
-    CRF = {"best": 15, "high": 18, "small": 23}
+    CRF = {"best": 15, "high": 18, "upload": 21, "small": 23}  # = perf.QUALITY (upload: CRF 21 + Upload tuning)
 
     def export(self, body: Dict[str, Any]) -> Dict[str, Any]:
         """Run everything the Export dialog chose as ONE job: ``khordegir finish`` (voice → logo → music in that one
@@ -2320,8 +2320,10 @@ class LiveApp:
         # export profile (brand preset): global prefs ⊕ the profile ⊕ this project's own settings
         from . import profiles as _profiles
         prefs, prof = _profiles.effective_prefs(prefs, tproj, str(body.get("profile") or "auto"))
-        quality = str(body.get("quality") or "high")
-        crf = self.CRF.get(quality, 18)
+        quality = str(body.get("quality") or prefs.get("exportQuality") or "upload")
+        if quality not in self.CRF:
+            quality = "upload"
+        crf = self.CRF[quality]
         stem = re.sub(r"[^\w.\- ]+", "_", str(body.get("name") or "")).strip(" .")
         stem = re.sub(r"\.mp4$", "", stem, flags=re.I)
         out = self.recorder.folder / f"{stem}.mp4" if stem else None
@@ -2330,7 +2332,7 @@ class LiveApp:
         if out is not None and out.is_file() and (out.with_name(out.stem + ".beats.json").is_file() or VOICE_OUT.search(out.name) is None
                                                   and any(x["name"] == out.name for x in self.recordings())):
             raise ValueError(f"{out.name} is one of your raw takes — choose another file name so it is not overwritten")
-        args = ["finish", str(rec), "--crf", str(crf), "--project", str(tproj), "--profile", "none"]  # profile applied above
+        args = ["finish", str(rec), "--quality", quality, "--crf", str(crf), "--project", str(tproj), "--profile", "none"]  # profile applied above
         if crisp:
             args.append("--rerender")
         if out is not None:
