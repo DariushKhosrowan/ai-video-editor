@@ -2,7 +2,7 @@
 # (`khordegir prompt --context`, Studio → Create → Copy master prompt). Edit freely; missing keys fall back to
 # khordegir/channel.py DEFAULTS. Keep `rules` in sync with PRINCIPLES.md → "Mazda Podcast channel theme" (a test checks it).
 name: Mazda Podcast
-handle: ''                         # TBD
+handle: '@MazdaPodcast'              # confirmed 2026-12-26
 language: en
 goal: >-
   Calm, peaceful night-time history stories that are genuinely interesting and on trending / searched topics

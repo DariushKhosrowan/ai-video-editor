@@ -4730,7 +4730,7 @@
     "handle": {
      "type": "string",
      "required": false,
-     "help": "@handle (optional; default: the brand's, none confirmed yet for Mazda Podcast)"
+     "help": "@handle (optional; default: the brand's, @MazdaPodcast for Mazda Podcast)"
     },
     "button": {
      "type": "string",

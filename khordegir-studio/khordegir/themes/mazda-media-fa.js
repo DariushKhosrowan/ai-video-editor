@@ -18,7 +18,7 @@
     name: "mazda-media-fa",
     label: "Mazda Podcast · فارسی (RTL، پیش‌فرض فارسی)",
     /* the channel brand: every channel card, end screen, watermark and avatar reads it (Stage.brand()) */
-    brand: { channel: "Mazda Podcast", handle: "", logo: "../assets/logos/mazda-media-512.png", mark: "../assets/logos/mazda-media-256.png" },
+    brand: { channel: "Mazda Podcast", handle: "@MazdaPodcast", logo: "../assets/logos/mazda-media-512.png", mark: "../assets/logos/mazda-media-256.png" },
 
     motionPersonality: "editorial",
     tokens: colors,

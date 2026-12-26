@@ -374,7 +374,7 @@
   /* The channel brand (2026-12-17: Mazda Podcast is the default everywhere). A theme may carry its own `brand`
      ({channel, handle, logo, mark}); a theme without one (khordegir-dark, …) gets the default brand. A slide's own
      channel / handle / avatar always wins. Logo paths are relative to stage/ (../assets/logos/…). */
-  S.DEFAULT_BRAND = { channel: "Mazda Podcast", handle: "", logo: "../assets/logos/mazda-media-512.png", mark: "../assets/logos/mazda-media-256.png" };
+  S.DEFAULT_BRAND = { channel: "Mazda Podcast", handle: "@MazdaPodcast", logo: "../assets/logos/mazda-media-512.png", mark: "../assets/logos/mazda-media-256.png" };
   S.brand = function () {
     const b = Object.assign({}, S.DEFAULT_BRAND, (S.theme && S.theme.brand) || {});
     const abs = (u) => { if (!u || /^(https?:|file:|data:|blob:|\/)/.test(u)) return u || ""; try { return new URL(u, document.baseURI).href; } catch (_) { return u; } };

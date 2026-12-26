@@ -2756,7 +2756,7 @@
          "description": "channel name (default: the brand — Mazda Podcast)"
         },
         "handle": {
-         "description": "@handle (optional; default: the brand's, none confirmed yet for Mazda Podcast)"
+         "description": "@handle (optional; default: the brand's, @MazdaPodcast for Mazda Podcast)"
         },
         "button": {
          "description": "button text (default SUBSCRIBE)"
