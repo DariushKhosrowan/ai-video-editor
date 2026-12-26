@@ -4,7 +4,7 @@ import pytest
 
 
 @pytest.fixture(autouse=True)
-def _isolated_config_dir(tmp_path_factory, monkeypatch):
+def _isolated_config_dir(tmp_path_factory, monkeypatch, request):
     monkeypatch.setenv("KHORDEGIR_CONFIG_DIR", str(tmp_path_factory.mktemp("khordegir-config")))
     # the app-level Google sign-in setup (config/google_oauth_client.json, KHORDEGIR_GOOGLE_CLIENT*) of whoever runs the
     # suite must not leak in; and the first-run welcome card must not cover the Studio page in the browser tests
@@ -23,3 +23,8 @@ def _isolated_config_dir(tmp_path_factory, monkeypatch):
     # exports encode on the CPU in the suite (no GPU probe per test, the same bytes on every machine);
     # test_perf.py drives the GPU policy with a mocked probe
     monkeypatch.setenv("KHORDEGIR_PERF_MODE", "cpu")
+    # the natural Kokoro reader (offline_tts) would download 120 MB into the real ~/.cache on first use; the suite keeps it
+    # out (its own tests have "kokoro" in their name and point KHORDEGIR_KOKORO_DIR at a model folder)
+    monkeypatch.setenv("KHORDEGIR_KOKORO_DIR", str(tmp_path_factory.mktemp("khordegir-kokoro")))
+    if "kokoro" not in request.node.name:
+        monkeypatch.setenv("KHORDEGIR_NO_KOKORO", "1")

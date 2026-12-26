@@ -182,6 +182,8 @@ def server(tmp_path, monkeypatch):
         pytest.skip("deck not present")
     monkeypatch.setenv("KHORDEGIR_DICT_DIR", str(tmp_path / "dict"))
     monkeypatch.setenv("KHORDEGIR_PIPER_DIR", str(tmp_path / "piper"))
+    monkeypatch.setenv("KHORDEGIR_KOKORO_DIR", str(tmp_path / "kokoro"))
+    monkeypatch.setenv("KHORDEGIR_NO_KOKORO", "1")
     dic.reset()
     proj = tmp_path / DECK.name
     shutil.copytree(DECK, proj, ignore=shutil.ignore_patterns("out", "exports", "golden", "recordings", "img"))

@@ -557,23 +557,37 @@ def _dictionary_cmd(args) -> int:
 def _voices_cmd(args) -> int:
     from . import offline_tts as tts
     if args.install or args.source:
-        if not tts.piper_installed():
-            print("✗ Piper is not installed: pip install piper-tts   (then run this again)")
+        if not tts.piper_installed() and not tts.kokoro_installed():
+            print("✗ No voice engine installed: pip install piper-tts kokoro-onnx   (then run this again)")
             return 1
-        if args.source or not tts.model_ready():
+        if tts.kokoro_installed() and (args.source or not tts.kokoro_ready()):
             try:
-                tts.install(args.source, args.url)
+                src = args.source if args.source and all((Path(args.source).expanduser() / f).is_file() for f in tts.KOKORO_FILES) else None
+                if src or not args.source:  # --from with only the Piper files: leave Kokoro for later
+                    tts.install_kokoro(src)
+                    print(f"✓ Natural reader (Kokoro) in {tts.kokoro_dir()}")
             except Exception as e:
-                print(f"✗ Could not get the voice model: {e}")
+                print(f"✗ Could not get the natural reader (Kokoro): {e}")
+                print(f"  Download {' and '.join(tts.KOKORO_FILES)} from {tts.KOKORO_BASE}/ on another network,")
+                print(f"  then: python3 -m khordegir voices --from <folder>   (or copy both into {tts.kokoro_dir()})")
+        if tts.piper_installed() and (args.source or not tts.model_ready()):
+            try:
+                if not args.source or (Path(args.source).expanduser() / f"{tts.VOICE}.onnx").is_file() or str(args.source).endswith(".onnx"):
+                    tts.install(args.source, args.url)
+            except Exception as e:
+                print(f"✗ Could not get the Piper voice model: {e}")
                 print(f"  Download {tts.VOICE}.onnx and {tts.VOICE}.onnx.json from {tts.HF_BASE}/ on another network,")
                 print(f"  then: python3 -m khordegir voices --from <folder>   (or copy both into {tts.model_dir()})")
-                return 1
-        m = tts.model_path()
-        print(f"✓ Model {m} ({m.stat().st_size / 1e6:.0f} MB)")
+                if not tts.kokoro_ready():
+                    return 1
+        if tts.model_ready():
+            m = tts.model_path()
+            print(f"✓ Model {m} ({m.stat().st_size / 1e6:.0f} MB)")
     st = tts.status()
-    print(f"Piper: {'installed' if st['piper'] else 'not installed'} · model: {'ready' if st['model_ready'] else 'missing'} ({st['model']})"
+    print(f"Kokoro (natural): {'ready' if st['kokoro_ready'] else 'installed, model missing' if st['kokoro'] else 'not installed'}"
+          f" · Piper: {'installed' if st['piper'] else 'not installed'} · model: {'ready' if st['model_ready'] else 'missing'} ({st['model']})"
           f" · espeak-ng: {st['espeak'] or 'not found'}")
-    if not st["engine"] or (st["engine"] == "piper" and not st["model_ready"]):
+    if not st["engine"] or (st["engine"] == "piper" and not st["model_ready"]) or (st["engine"] == "kokoro" and not st["kokoro_ready"]):
         print(f"✗ No offline voice yet — {st['hint']}")
         return 1
     try:
