@@ -20,6 +20,11 @@ page while a profile is active is remembered for this project only; **Reset to p
 still at its default never masks your own setting, and logo on/off stays your choice (a profile only switches it off
 when it has no logo file).
 
+**Quality** — every profile defaults to **Upload (smaller, same look)** (`exportQuality: "upload"`, see
+[export-quality.md](export-quality.md)); set Best / High / Smaller on a profile to make that its choice. A profile saved
+before the Upload level existed stored the old default `high` without a choice behind it: it reads as the new default
+(profiles saved since carry `x-qualityV` and keep exactly what you set).
+
 **Manage** — create (Duplicate), Rename, Delete (not the built-ins; edit or duplicate them), Export JSON / Import JSON.
 Stored in `~/.khordegir/profiles.json` (schema 1; keys added later get their defaults when an older file is read).
 

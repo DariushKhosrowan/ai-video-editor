@@ -451,11 +451,93 @@ NV_PRESET = {"ultrafast": "p1", "superfast": "p2", "veryfast": "p3", "faster": "
              "slow": "p6", "slower": "p7", "veryslow": "p7"}
 
 
-def video_args(b: Optional[Dict[str, Any]], crf: int, preset: str = "medium") -> List[str]:
-    """Encoder arguments for H.264 at a quality equivalent to libx264 ``-crf crf`` (constant-quality modes)."""
+# ---- export quality levels (Studio → Export → Quality, ``khordegir finish --quality``)
+# "upload" = smaller file, same look: CRF UPLOAD_CRF + the x264 tuning below (adaptive quantisation mode 3, which spends
+# bits where the eye sees them — dark gradients, skies, text — instead of on noise) + a peak-bitrate cap near YouTube's
+# recommended upload rates. Benchmarked on a calm-documentary clip (Ken Burns photos, titles, crossfades, light grain):
+# docs/export-quality.md. YouTube re-encodes every upload, so bits above what it keeps are only upload time.
+QUALITY = {"best": 15, "high": 18, "upload": 21, "small": 23}
+QUALITY_LABELS = {"best": "Best (CRF 15)", "high": "High (CRF 18)", "upload": "Upload (smaller, same look)",
+                  "small": "Smaller (CRF 23)"}
+DEFAULT_QUALITY = "upload"
+UPLOAD_CRF = QUALITY["upload"]
+UPLOAD_X264 = "aq-mode=3"
+# peak caps (maxrate Mbit/s) by height at <= 30 fps; 1.5x for 48-60 fps. YouTube recommends 8 / 12 (1080p30 / 60), 16 / 24
+# (1440p), 35-45 / 53-68 (4K) for SDR uploads: the cap sits a little above, so calm footage never reaches it and only
+# a burst (a grainy crossfade) is held back. bufsize = 2 x maxrate (the cap is a ~2 s average, not a per-frame ceiling).
+UPLOAD_CAP_MBPS = ((720, 6.0), (1080, 10.0), (1440, 18.0), (2160, 45.0))
+
+
+def quality_crf(quality: Optional[str], default: int = 18) -> int:
+    return QUALITY.get(str(quality or "").strip().lower(), default)
+
+
+def quality_label(crf: int, upload: bool = False) -> str:
+    if upload:
+        return QUALITY_LABELS["upload"]
+    return {v: QUALITY_LABELS[k] for k, v in QUALITY.items() if k != "upload"}.get(int(crf), f"CRF {int(crf)}")
+
+
+def upload_cap(height: int = 1080, fps: float = 30) -> tuple:
+    """(maxrate, bufsize) ffmpeg strings for the Upload level at this frame height / rate."""
+    mb = UPLOAD_CAP_MBPS[-1][1]
+    for h, m in UPLOAD_CAP_MBPS:
+        if int(height) <= h:
+            mb = m
+            break
+    if float(fps) > 31:
+        mb *= 1.5
+    return f"{mb:g}M", f"{2 * mb:g}M"
+
+
+def size_report(path: Any, probe_fn: Optional[Callable[[str], Dict[str, Any]]] = None) -> Dict[str, Any]:
+    """{mb, seconds, mbps, height, fps, cap_mbps, big, note} of a finished MP4 — said before a YouTube upload, so a file
+    far above what YouTube keeps is visible (it is never re-encoded behind your back). ``big``: the average bitrate is
+    above the Upload level's peak cap for its size, i.e. re-exporting with Quality → Upload would make it clearly smaller."""
+    p = Path(path)
+    mb = p.stat().st_size / 1e6
+    info: Dict[str, Any] = {}
+    try:
+        info = (probe_fn or _probe_video)(str(p))
+    except Exception:  # noqa: BLE001 — a report only
+        info = {}
+    sec = float(info.get("seconds") or 0)
+    h, fps = int(info.get("height") or 1080), float(info.get("fps") or 30)
+    cap = float(upload_cap(h, fps)[0].rstrip("M"))
+    mbps = mb * 8 / sec if sec > 0 else 0.0
+    big = mbps > cap
+    note = f"{mb:,.0f} MB" + (f" · {mbps:.1f} Mbit/s average" if mbps else "")
+    if big:
+        note += (f" — above the {cap:g} Mbit/s cap of the Upload quality for {h}p: re-exporting with Export → Quality → "
+                 "Upload (smaller, same look) would make it clearly smaller and quicker to upload")
+    return {"mb": round(mb, 1), "seconds": round(sec, 1), "mbps": round(mbps, 2), "height": h, "fps": fps,
+            "cap_mbps": cap, "big": big, "note": note}
+
+
+def _probe_video(path: str) -> Dict[str, Any]:
+    ff = shutil.which("ffprobe")
+    if not ff:
+        return {}
+    r = _run([ff, "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=height,avg_frame_rate:format=duration",
+              "-of", "json", path])
+    d = json.loads(r.stdout or "{}")
+    st = (d.get("streams") or [{}])[0]
+    num, _, den = str(st.get("avg_frame_rate") or "30/1").partition("/")
+    fps = float(num) / float(den or 1) if float(den or 1) else 30.0
+    return {"seconds": float((d.get("format") or {}).get("duration") or 0), "height": st.get("height"), "fps": fps}
+
+
+def video_args(b: Optional[Dict[str, Any]], crf: int, preset: str = "medium", upload: Optional[tuple] = None) -> List[str]:
+    """Encoder arguments for H.264 at a quality equivalent to libx264 ``-crf crf`` (constant-quality modes).
+    ``upload``: (maxrate, bufsize) — the Upload level: the same constant quality with its tuning and peak cap."""
     crf = int(crf)
     bid = (b or {}).get("id", "cpu")
+    cap = ["-maxrate", upload[0], "-bufsize", upload[1]] if upload else []
     if bid == "nvenc":
+        if upload:  # slower preset + lookahead + both AQs: NVENC's own "same look, fewer bits" settings
+            return ["-c:v", "h264_nvenc", "-preset", "p6", "-tune", "hq", "-rc", "vbr", "-cq", str(min(51, crf + 1)),
+                    "-b:v", "0", *cap, "-rc-lookahead", "32", "-spatial-aq", "1", "-temporal-aq", "1", "-bf", "3",
+                    "-profile:v", "high"]
         return ["-c:v", "h264_nvenc", "-preset", NV_PRESET.get(preset, "p5"), "-tune", "hq", "-rc", "vbr",
                 "-cq", str(min(51, crf + 1)), "-b:v", "0", "-spatial-aq", "1", "-temporal-aq", "1", "-bf", "3",
                 "-profile:v", "high"]
@@ -468,6 +550,8 @@ def video_args(b: Optional[Dict[str, Any]], crf: int, preset: str = "medium") ->
     if bid == "amf":
         return ["-c:v", "h264_amf", "-quality", "quality", "-rc", "cqp", "-qp_i", str(crf), "-qp_p", str(min(51, crf + 2)),
                 "-qp_b", str(min(51, crf + 4))]
+    if upload:
+        return ["-c:v", "libx264", "-preset", preset, "-crf", str(crf), "-x264-params", UPLOAD_X264, *cap]
     return ["-c:v", "libx264", "-preset", preset, "-crf", str(crf)]
 
 
@@ -481,20 +565,22 @@ def hw_setup(b: Optional[Dict[str, Any]]) -> tuple:
     return [], ""
 
 
-def cpu_args(crf: int = 18, preset: str = "medium") -> List[str]:
-    """What a call site writes: the CPU encoder. ``run`` / ``prepare`` turn it into the chosen backend."""
-    return video_args(None, crf, preset)
+def cpu_args(crf: int = 18, preset: str = "medium", upload: bool = False, height: int = 1080, fps: float = 30) -> List[str]:
+    """What a call site writes: the CPU encoder. ``run`` / ``prepare`` turn it into the chosen backend.
+    ``upload``: the Upload quality level (its tuning + a peak cap for ``height`` / ``fps``) — final exports only."""
+    return video_args(None, crf, preset, upload_cap(height, fps) if upload else None)
 
 
 _VIDEO_EXT = (".mp4", ".mkv", ".mov", ".webm", ".m4v", ".avi", ".ts")
 
 
 def _x264_span(cmd: List[str]) -> Optional[tuple]:
-    """(start, end, crf, preset) of the ``-c:v libx264 [-preset P] [-crf N] [-tune T]`` run in ``cmd``."""
+    """(start, end, crf, preset) of the ``-c:v libx264 [-preset P] [-crf N] [-tune T]`` run in ``cmd`` — plus, for the
+    Upload level (``cpu_args(upload=True)``), its ``-x264-params`` / ``-maxrate`` / ``-bufsize``: see ``upload_of``."""
     for i in range(len(cmd) - 1):
         if cmd[i] in ("-c:v", "-vcodec") and cmd[i + 1] == "libx264":
             j, crf, preset = i + 2, None, "medium"
-            while j + 1 < len(cmd) and cmd[j] in ("-preset", "-crf", "-tune"):
+            while j + 1 < len(cmd) and cmd[j] in ("-preset", "-crf", "-tune", "-x264-params", "-maxrate", "-bufsize"):
                 if cmd[j] == "-crf":
                     crf = cmd[j + 1]
                 elif cmd[j] == "-preset":
@@ -510,6 +596,16 @@ def _x264_span(cmd: List[str]) -> Optional[tuple]:
     return None
 
 
+def upload_of(cmd: Sequence[str], i: int, j: int) -> Optional[tuple]:
+    """(maxrate, bufsize) when the encoder run ``cmd[i:j]`` is the Upload level, else None."""
+    run = list(cmd[i:j])
+    if "-x264-params" not in run or run[run.index("-x264-params") + 1] != UPLOAD_X264:
+        return None
+    get = lambda k, d: run[run.index(k) + 1] if k in run else d  # noqa: E731
+    mr, bs = upload_cap()
+    return get("-maxrate", mr), get("-bufsize", bs)
+
+
 def prepare(cmd: Sequence[str], d: Dict[str, Any]) -> List[str]:
     """``cmd`` (an ffmpeg command line written with ``cpu_args``) for decision ``d``: the encoder swapped, frames moved
     to the GPU where the encoder needs it, hardware decoding of video-file inputs, and ``-threads`` capped."""
@@ -522,7 +618,8 @@ def prepare(cmd: Sequence[str], d: Dict[str, Any]) -> List[str]:
     b = {"id": d.get("backend", "cpu"), "device": d.get("device")}
     if b["id"] == "cpu" or crf <= 0:
         return cmd[:i] + ["-threads", threads] + cmd[i:]
-    enc = video_args(b, crf, preset)
+    up = upload_of(cmd, i, j)
+    enc = video_args(b, crf, preset, up)
     cmd = cmd[:i] + enc + cmd[j:]
     pre, tail = hw_setup(b)
     if tail:
@@ -541,7 +638,7 @@ def prepare(cmd: Sequence[str], d: Dict[str, Any]) -> List[str]:
             maps = [m for m in range(len(cmd) - 1) if cmd[m] == "-map" and cmd[m + 1].startswith("[")]
             vm = next((m for m in maps if cmd[m + 1][1:2] == "v"), None)
             if vm is None:  # the video label cannot be told apart: this command stays on the CPU
-                return prepare(cmd[:i] + video_args(None, crf, preset) + cmd[i + len(enc):], dict(d, backend="cpu"))
+                return prepare(cmd[:i] + video_args(None, crf, preset, up) + cmd[i + len(enc):], dict(d, backend="cpu"))
             lab = cmd[vm + 1]
             cmd[k + 1] = f"{cmd[k + 1]};{lab}{tail}[khhw]"
             cmd[vm + 1] = "[khhw]"

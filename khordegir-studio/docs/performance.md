@@ -57,6 +57,12 @@ The GPU encoders run in constant-quality modes matched to the libx264 CRF the ex
 | VideoToolbox (mac) | `-q:v 70` |
 | AMF (Windows) | `-rc cqp -qp_i 18 -qp_p 20 -qp_b 22` |
 
+The **Upload** quality level (Studio → Export → Quality, `khordegir finish --quality upload`, the default — see
+[export-quality.md](export-quality.md)) is the same constant quality at CRF 21 with its own tuning, kept on every backend:
+CPU `-preset medium -crf 21 -x264-params aq-mode=3 -maxrate 10M -bufsize 20M`; NVENC `-preset p6 -tune hq -rc vbr
+-cq 22 -b:v 0 -maxrate 10M -bufsize 20M -rc-lookahead 32 -spatial-aq 1 -temporal-aq 1 -bf 3` (caps for 1080p30; 1.5x at
+48-60 fps, 45M for 4K). The onboard encoders (VAAPI / Quick Sync / VideoToolbox / AMF) get its CRF in their own mapping.
+
 Lossless / fixed-QP encodes (`-qp 0`) and stream copies are never touched.
 
 ## Detection

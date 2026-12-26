@@ -58,7 +58,7 @@
     music: false, musicTracks: "dark-secret", musicLevel: -14, musicDuck: 9, musicFadeIn: 1.5, musicFadeOut: 4,
     musicAuto: true, musicStrength: "balanced", // Smart mix (khordegir/smart_mix.py): Auto level + ducking + carve; Manual = level / duck
     exSecOpen: {}, // Export… sections folded / unfolded by hand (section id → true / false); unset = open while switched on
-    exportSource: "auto", exportVideo: "recorded", exportQuality: "high", exportExtras: "", exportOpen: false, exportPublish: false, exportPubWhen: "slot",
+    exportSource: "auto", exportVideo: "recorded", exportQuality: "upload", exportQualityV: 1, exportExtras: "", exportOpen: false, exportPublish: false, exportPubWhen: "slot",
     perfMode: "auto", perfAppGpu: "auto", // Preferences → Performance (perf.py: exports; desktop/lib/gpu.js: the app's own GPU)
     jobAutoClose: true, // job-autoclose.js: a job window / Export… closes itself a few seconds after its job ends well
     theme: "system", prompterAlwaysDark: false, // theme.js: Preferences → Appearance (System / Light / Dark; the prompter follows the theme unless "Prompter always dark")
@@ -104,6 +104,8 @@
     if (!p) { try { p = JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch (_) { p = {}; } }
     p = Object.assign({}, p);
     if (!p.perfV && p.mbps === 12) p.mbps = 0; // the old fixed 12 Mbps default → Auto (sized to the quality)
+    // Export → Quality: the old default "high" → Upload (smaller, same look), once; High chosen since then stays
+    if (!p.exportQualityV && p.exportQuality === "high") p.exportQuality = "upload";
     // saved before Smart mix: a level / duck moved off the old defaults (or the sleep bed) keeps its manual mix —
     // the same rule as music.auto_from_prefs on the server
     if (p.musicAuto === undefined && Object.keys(p).length) {
@@ -111,7 +113,7 @@
       if (moved("musicLevel", -14) || moved("musicDuck", 9) || String(p.musicTracks || "").trim().toLowerCase() === "sleep") p.musicAuto = false;
     }
     // defaults fill only what is missing — a value you set is never replaced
-    return Object.assign({}, DEFAULTS, p, { keys: Object.assign({}, DEFAULTS.keys, p.keys || {}), perfV: 1 });
+    return Object.assign({}, DEFAULTS, p, { keys: Object.assign({}, DEFAULTS.keys, p.keys || {}), perfV: 1, exportQualityV: 1 });
   }
   // Every change: the localStorage cache at once, the server store (the truth) a moment later — one write per burst.
   let saving = Promise.resolve(), saveTimer = 0;
@@ -2225,7 +2227,7 @@
   function exFill() {
     const p = prefs;
     $("exVidRecorded").checked = p.exportVideo !== "crisp"; $("exVidCrisp").checked = p.exportVideo === "crisp";
-    $("exQuality").value = ["best", "high", "small"].includes(p.exportQuality) ? p.exportQuality : "high";
+    $("exQuality").value = ["best", "high", "upload", "small"].includes(p.exportQuality) ? p.exportQuality : "upload";
     $("exVoice").checked = !!p.voice; $("exVoicePreset").value = p.voicePreset || "podcast"; $("exVoiceLufs").value = String(p.voiceLufs || -16);
     if (!$("exVoiceLufs").value) $("exVoiceLufs").value = "-16";
     $("exMusic").checked = !!p.music;
@@ -2271,7 +2273,7 @@
     const POS = { br: "bottom-right", bl: "bottom-left", tr: "top-right", tl: "top-left" };
     const out = ($("exName").value.trim() || auto || "…").replace(/\.mp4$/i, "") + ".mp4";
     const parts = [`<b>${esc(out)}</b> from ${rname ? esc(/\.session\.json$/.test(rname) ? "the session " + rname.replace(/\.session\.json$/, "") : rname) : "<i>no recording yet</i>"}`,
-      `1080p30 H.264, slides ${crisp ? "re-rendered crisp" : "as recorded"}, ${{ best: "best", high: "high", small: "smaller-file" }[$("exQuality").value]} quality`,
+      `1080p30 H.264, slides ${crisp ? "re-rendered crisp" : "as recorded"}, ${{ best: "best", high: "high", upload: "Upload (smaller file, same look)", small: "smaller-file" }[$("exQuality").value]} quality`,
       exUseVoiceFile() ? `your enhanced voice (${esc(ex.vf.enhanced)}${p.voiceFileLufs !== false ? ", -16 LUFS" : ""})`
         : p.voice ? `podcast voice (${$("exVoicePreset").selectedOptions[0].text.split(" (")[0]}, ${p.voiceLufs} LUFS)` : "voice as recorded",
       p.music ? (smartOn ? `music: ${esc(pl.map(musicTitle).join(" → ") || "—")}, Smart mix (${strL})`

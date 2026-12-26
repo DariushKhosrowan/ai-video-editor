@@ -80,8 +80,10 @@ def render_reel(project_dir, *, start: int = 1, end: Optional[int] = None, out: 
                 segments: Optional[str] = None, beat: Optional[int] = None, concat: bool = False,
                 fps: int = 30, crf: int = 21, cues_only: bool = False,
                 durations: Optional[Dict[int, float]] = None, skip_done: bool = False,
-                progress: Optional[Any] = None) -> Dict[str, Any]:
-    """``segments`` + ``skip_done``: resumable per-beat render — a beat whose ``seg-NNN.json`` marker exists (written
+                progress: Optional[Any] = None, upload: bool = False) -> Dict[str, Any]:
+    """``upload``: the final reel at the Upload quality level (perf.QUALITY — smaller file, same look); the per-beat
+    segments stay near-lossless intermediates either way.
+    ``segments`` + ``skip_done``: resumable per-beat render — a beat whose ``seg-NNN.json`` marker exists (written
     only after its ``seg-NNN.mp4`` was completed and moved into place) is replayed without frames, so a crashed render
     continues at the beat it stopped in. ``progress(done, total, unit, rate, rate_unit, note)`` gets real frame counts."""
     proj = load_project(project_dir, auto_lipsync=False)
@@ -109,7 +111,7 @@ def render_reel(project_dir, *, start: int = 1, end: Optional[int] = None, out: 
         assert seg_dir is not None
         lst = seg_dir / "concat.txt"
         lst.write_text("".join(f"file '{(seg_dir / f'seg-{b['index']:03d}.mp4').resolve()}'\n" for b in plan), encoding="utf-8")
-        perf.run([ffmpeg, "-y", "-f", "concat", "-safe", "0", "-i", str(lst), *perf.cpu_args(crf, "medium"),
+        perf.run([ffmpeg, "-y", "-f", "concat", "-safe", "0", "-i", str(lst), *perf.cpu_args(crf, "medium", upload, 1080, fps),
                   "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out_path)],
                  lambda c: subprocess.run(c, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE),
                  log=lambda m: print(m, flush=True))
@@ -163,7 +165,7 @@ def render_reel(project_dir, *, start: int = 1, end: Optional[int] = None, out: 
             ff = None
             if seg_dir is None:
                 ff_cmd = [ffmpeg, "-y", "-f", "image2pipe", "-vcodec", "mjpeg", "-r", str(fps), "-i", "pipe:0",
-                          *perf.cpu_args(crf, "medium"), "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out_path)]
+                          *perf.cpu_args(crf, "medium", upload, 1080, fps), "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out_path)]
                 ff, ff_dec = perf.popen_stream(ff_cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             # every beat of the plan is visited in order so transition choice + ghost match a full run: beats before the
             # first target, and beats already rendered by an earlier (crashed) run, are replayed without frames
@@ -230,5 +232,5 @@ def render_reel(project_dir, *, start: int = 1, end: Optional[int] = None, out: 
             browser.close()
     if skip_done and seg_dir is not None and out and beat is None:  # resumable full render: join the beats
         return render_reel(project_dir, start=start, end=end, out=out, segments=segments, concat=True, fps=fps, crf=crf,
-                           durations=durations)
+                           durations=durations, upload=upload)
     return res

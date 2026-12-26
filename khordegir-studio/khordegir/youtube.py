@@ -1502,6 +1502,11 @@ def upload_video(meta: Dict[str, Any], token: Optional[str] = None, progress: Op
     ignored (kept for old callers): every request takes a fresh token, refreshed silently."""
     path = Path(meta["video"])
     size = path.stat().st_size
+    try:  # the size, said up front (a file far above what YouTube keeps gets the Upload-quality hint; never re-encoded here)
+        from .perf import size_report
+        log("video: " + size_report(path)["note"])
+    except Exception:  # noqa: BLE001 — a report only
+        pass
     sf = session_file(path)
     loc, sent = "", 0
     if sf.is_file():
