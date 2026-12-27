@@ -67,6 +67,12 @@ ATLAS_TOKENS = {
     "atlasLand": "#E9E1D2", "atlasHighlight": "#D4A52A",
 }
 
+# Timeline lanes (Phase 4.1): what a lane is, and the atlas colour token it is drawn in (never a raw colour).
+LANE_KINDS = ("civilization", "empire", "state", "dynasty", "ruler", "war", "politics", "economy", "culture",
+              "religion", "other")
+LANE_COLORS = ("atlasRust", "atlasSea", "atlasOlive", "atlasGold", "atlasInk", "atlasInkSoft", "atlasNight",
+               "atlasLine", "atlasUncertain", "atlasHighlight")
+
 # Scene payload collections: name → (required keys, optional keys, flags). Table-driven so later phases
 # extend the contract by data. "factual": the item is a historical claim (needs certainty + sources rule).
 # "point": keys holding one normalised [x, y]; "points": keys holding a list of them; "xy": separate x/y keys.
@@ -87,12 +93,16 @@ SCENE_COLLECTIONS = {
     "chronology": {"required": ("id", "label", "date", "certainty"),
                    "optional": ("date_label", "lane", "source_refs"),
                    "factual": True},
+    # timeline lanes (Phase 4.1, history_timeline): parallel tracks a chronology item names in `lane`; not a claim
+    "lanes": {"required": ("id", "label"),
+              "optional": ("color", "kind"),
+              "factual": False},
     "events": {"required": ("id", "action", "duration_s"),
                "optional": ("target", "cue", "fallback_s", "at_s", "at", "ease"),
                "factual": False},
 }
 SCENE_TOP_KEYS = ("id", "contract", "seed", "period_label", "period", "chronology_order", "coordinate_space",
-                  "map_asset", "source_refs", "asset_refs") + tuple(SCENE_COLLECTIONS)
+                  "map_asset", "source_refs", "asset_refs", "timeline") + tuple(SCENE_COLLECTIONS)
 # keys holding a machine date or range (khordegir/history/dates.py); `period` is the scene-level one
 DATE_FIELDS = ("date",)
 # chronology_order: "chronological" = the scene states its chronology items are listed in time order (checked);
@@ -110,6 +120,8 @@ ENUMS = {
     ("routes", "direction"): ("forward", "reverse", "both", "unknown"),
     ("edges", "style"): ("solid", "dashed", "dotted", "corridor"),
     ("events", "action"): VISUAL_ACTIONS,
+    ("lanes", "kind"): LANE_KINDS,
+    ("lanes", "color"): LANE_COLORS,
     ("events", "ease"): tuple(EASE_TOKENS),
 }
 # certainty ↔ sources (beyond "high/medium need a source"): a high-certainty claim should rest on more than an

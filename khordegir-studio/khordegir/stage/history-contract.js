@@ -59,5 +59,91 @@ window.HISTORY_CONTRACT = {
   "soft_out": "power2.out"
  },
  "engine_version": "1.2.0",
- "registry_version": "1.0.0"
+ "registry_version": "1.0.0",
+ "timeline": {
+  "certainty_note": {
+   "disputed": "disputed",
+   "low": "uncertain",
+   "unknown": "unknown"
+  },
+  "default_lane": "_",
+  "event_actions": [
+   "reveal",
+   "place",
+   "highlight"
+  ],
+  "lane_colors": [
+   "atlasRust",
+   "atlasSea",
+   "atlasOlive",
+   "atlasGold",
+   "atlasInk",
+   "atlasInkSoft",
+   "atlasNight",
+   "atlasLine",
+   "atlasUncertain",
+   "atlasHighlight"
+  ],
+  "layout": {
+   "bar_h": 16.0,
+   "bar_y": 30.0,
+   "bottom": 130.0,
+   "char_em": 0.6,
+   "chevron_px": 18.0,
+   "date_font": 17.0,
+   "date_y": 50.0,
+   "dot_r": 9.0,
+   "era_tick_min": 0.6,
+   "feather_px": 56.0,
+   "gap_px": 22.0,
+   "gutter": 250.0,
+   "lane_gap": 10.0,
+   "lane_pad": 12.0,
+   "margin_x": 64.0,
+   "min_tick_px": 150.0,
+   "name_font": 24.0,
+   "name_y": 0.0,
+   "row_h": 76.0,
+   "tick_font": 20.0,
+   "top": 200.0,
+   "unknown_px": 90.0
+  },
+  "min_span_years": 10.0,
+  "months": [
+   "January",
+   "February",
+   "March",
+   "April",
+   "May",
+   "June",
+   "July",
+   "August",
+   "September",
+   "October",
+   "November",
+   "December"
+  ],
+  "tick_steps": [
+   1,
+   2,
+   5,
+   10,
+   20,
+   25,
+   50,
+   100,
+   200,
+   250,
+   500,
+   1000,
+   2000,
+   2500,
+   5000,
+   10000,
+   20000,
+   25000,
+   50000,
+   100000
+  ]
+ }
 };

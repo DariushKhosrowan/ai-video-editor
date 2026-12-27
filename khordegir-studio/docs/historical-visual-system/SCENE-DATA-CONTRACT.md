@@ -264,7 +264,8 @@ certainty), every reference resolves (sources, places, event targets, assets), e
 `linear, soft_in_out, soft_out, slow_in_out, gentle_settle` (mapped to GSAP names in `contract.EASE_TOKENS`).
 
 Lint runs it on every slide whose template `schema.json` declares `"history_scene": true` — today `history_map`
-(Phase 1.3), which also gets its `camera` move checked (§11.8).
+(Phase 1.3), which also gets its `camera` move checked (§11.8), and `history_timeline` (Phase 4.1), which
+also gets its `timeline`, `lanes` and timing checked (§11.10).
 
 ### 11.5 Determinism utilities
 
@@ -346,3 +347,64 @@ the fingerprint (it is derived from the same data).
   duration_s, ease}`; `0 <= at_s, duration_s <= 30`; `ease` a contract token.
 - Project-local registries (`history.asset_registry: <path>`) are validated by lint but not yet exported to the
   Stage; `history_map` draws built-in registry assets only (Phase 2).
+
+### 11.10 Timeline (Phase 4.1, template `history_timeline`, `khordegir/history/timeline_math.py`)
+
+New scene fields (added to `contract.py` **without** a contract-version bump in this sub-phase; the next minor that
+ships them should also list them in `contract.FIELD_SINCE` — see HANDOFF):
+- `lanes: [{id, label, color?, kind?}]` — scene collection (not a claim; shares the scene's id namespace).
+  `color` is an atlas token from `contract.LANE_COLORS` (never a raw colour); `kind` ∈ `contract.LANE_KINDS`
+  (`civilization, empire, state, dynasty, ruler, war, politics, economy, culture, religion, other`). When `lanes` is
+  declared, a `chronology[].lane` naming an undeclared lane is an ERROR (scene validation); without `lanes` the lane
+  stays a free slug as in HSD 1.1.
+- `timeline: {range, view?, playhead?}` — scene key:
+  - `range: {start, end}` (dates, §11.6) — the stated axis; **required** for `history_timeline`; ≥ 10 years.
+  - `view: {from: {start, end}, to: {start, end}, at_s, duration_s, ease}` — the camera over time; both windows
+    inside `range`, each ≥ 10 years; centre interpolates linearly, span geometrically, by the eased progress.
+  - `playhead: {from: <date>, to: <date>, at_s, duration_s, ease (default linear)}` — a year cursor + chip.
+- `events` on a timeline: `reveal` without target = axis + lanes; `reveal` / `place` with a lane or chronology
+  target = that lane / item; `highlight` with a chronology target = a band across all lanes over the item's span.
+  An item without its own event appears with its lane; a lane without one with the axis; no axis event = visible at 0.
+
+Time coordinate (internal, never shown): astronomical year `ay` covers `[ay, ay+1)` (1 BCE = `[0, 1)`, 1 CE = `[1, 2)`);
+a month covers `ay + (m−1)/12 … ay + m/12`; a day `1/372` of a year inside its month (a calendar-free subdivision —
+dates are never converted); decade / century cover their stated bounds.
+
+Drawing rules (what the Stage draws is what the data says):
+
+| Data | Drawn as |
+|---|---|
+| range end `day` / `month` / `year` | crisp edge at the bound |
+| range end `circa` | feathered edge `feather_px` wide centred on the year + "c." in the date line (no invented width in years) |
+| range end `decade` / `century` | edge fading across the whole stated interval |
+| range end `open` (`..`) | bar runs to the axis-range edge and ends in a chevron |
+| range end `unknown` (`?`) | bar stops at the last known value; dashed stub `unknown_px` long + "?" |
+| single date exact / circa / decade–century | solid dot / dashed ring / soft band over the interval |
+| certainty `high` / `medium` | solid fill |
+| certainty `low` / `disputed` / `unknown` | lighter fill / hatched fill / dashed outline; date line ends "· uncertain" / "· disputed" / "· unknown" |
+
+Axis: ticks at round historical years `k·step BCE` and `k·step CE` (k ≥ 1 — never a year 0), plus the era boundary
+`1 CE` when no tick is within `0.6·step`; `step` is the smallest of `1, 2, 5, 10, 20, 25, 50, 100, …` whose spacing is
+≥ `min_tick_px`; ticks are recomputed from the view every frame. Labels read `600 BCE`, `1 CE`, `200 CE`.
+
+Layout: plot from `margin_x + gutter` to `W − margin_x`, `top` to `H − bottom` (px at a 1080-px short side, scaled by
+`min(W, H)/1080`); lanes stacked top to bottom. In each lane items take rows by first fit on their drawn extent (mark +
+uncertainty decoration + label-width estimate `char_em × font × code points`) at the widest view of the scene, sorted
+by (start, end, id) with a `gap_px` gap — deterministic and collision-free at every zoom the camera reaches. Labels are
+clipped to that estimate; a range whose start scrolled off the left edge keeps its label pinned at the edge but never
+past its own bar end (`label_x`). Rows that do not fit the frame are a lint ERROR.
+
+Lint (`timeline_math.timeline_issues`, run by `slide_scene_issues` for `history_timeline` slides; ERROR unless noted):
+missing/invalid `timeline.range`; an item whose stated span lies outside the range (open/unknown ends exempt);
+lanes declared but an item without `lane`; > 6 lanes or > 40 items; view windows outside the range or < 10 years;
+playhead dates outside the range; `at_s`/`duration_s` outside [0, 30] or a non-contract easing token; any event, view
+or playhead ending after the slide's `duration` (INFO when the slide has no explicit duration); event actions other
+than `reveal`/`place`/`highlight`, unknown targets, `highlight` without a chronology target; stacked rows taller than
+the frame.
+
+Stage side: `Stage.history.timeline` is defined at the top of `templates/history_timeline/template.js` (so no locked
+Stage file changes); its constants (`layout`, `tick_steps`, `min_span_years`, `certainty_note`, `months`,
+`event_actions`, `lane_colors`) come from `HISTORY_CONTRACT.timeline`, generated by `python3 -m khordegir index`.
+It carries a twin of the `dates.py` parser. Parity (`tests/test_history_timeline.py`, node): date parsing (incl. the
+same rejections), display texts, geometry, ticks, frame and the whole layout are bit-identical; view and playhead
+≤ 1e-12 relative (exp/log). `Stage._historyTimeline` exposes `{view, playhead, ticks}` per seek for tests/preview.

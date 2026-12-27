@@ -15,7 +15,8 @@ design input and is mapped in the last column.
 | **1.3** | Stage-side foundation: `stage/history-core.js` loaded by stage.html (contract constants, seeded RNG via `Stage.fx`, normalised-coordinate → stage transform, easing tokens), Python/JS parity tests, one real preview+export smoke render through `render.py` | **Done** — merged into the feature branch (engine `1.2.0`) | Phase 1 |
 | 2 | Cartographic engine (map data model, projections, layers, camera, routes, territories) integrated into the Stage | Planned | Phases 1, 3 |
 | 3 | Military & battle engine (vector unit packs, formations, movements, phases) | Planned | Phase 4 |
-| 4 | Timeline engine (parallel lanes, uncertain dates) & historical networks (trade, migration) | Planned | Phase 2 |
+| **4.1** | Timeline engine: one template `history_timeline` rendering `chronology` on a BCE/CE axis — parallel `lanes`, period bars + point events, adaptive ticks (never a year 0), uncertain ends drawn honestly (circa feather, decade/century band, open chevron, unknown "?" stub), certainty styling, deterministic stacking, playhead, camera over time, explicit reveals; `timeline_math.py` ↔ JS twin parity; validation; real example | **Done** — branch `feat/history-4.1-timeline` (not merged) | Phase 2 |
+| 4.2 | Historical networks: trade and migration (routes, hubs, flows) on the Phase 2 map engine | Planned — needs Phase 2 maps | Phase 3 |
 | 5 | Documentary visual system: templates, transitions, annotations/evidence, five demo projects | Planned | Phase 5 |
 | 6 | AI scene authoring (structured data only, never images) | Planned | Phase 6 |
 | 7 | Studio integration (editor panels, asset browser, validation feedback, preview/export) | Planned | Phase 6 |
@@ -73,6 +74,33 @@ design input and is mapped in the last column.
       stage iframe) loads it with no history errors and the same camera values.
 - [x] Engine `1.2.0`; `viral-v1` / `viral-v2` locks re-frozen for the `stage.html` script tags only (frames of 8 locked
       templates byte-identical before/after).
+
+### Phase 4.1 acceptance (verified 2026-12-27, branch `feat/history-4.1-timeline`)
+
+- [x] One new template `history_timeline` (`"history_scene": true`) — no template per mode — rendering a scene's
+      `chronology` through the real Stage (export and editor preview alike).
+- [x] Parallel lanes `lanes: [{id, label, color (atlas token), kind}]` (≤ 6); every item names a declared lane; items
+      without lanes go to one implicit lane.
+- [x] Period bars for ranges, dots for single dates, proportional BCE/CE axis; ticks at round historical years with
+      the step adapting to the zoom, the era boundary shown as `1 CE`, **never a year 0**.
+- [x] Uncertainty drawn, never hidden: circa = feathered edge + "c.", decade/century = edge fading across the stated
+      interval, open = chevron to the axis edge, unknown = dashed "?" stub; certainty `low` / `disputed` / `unknown` get
+      their own fill and a note under the label; no fake exact point.
+- [x] Overlapping and simultaneous items stack into rows by first fit at the widest view, sorted by (start, end, id):
+      deterministic for any input order, no mark/label overlap at any zoom the camera reaches (labels clipped to the
+      estimate the stacking reserved; core's text fit is opted out for the timeline layers).
+- [x] `timeline.view` (camera over time: centre linear, span geometric), `timeline.playhead`, `events`
+      `reveal` / `place` / `highlight` with explicit times; period highlight = band across all lanes.
+- [x] `khordegir/history/timeline_math.py` ↔ `Stage.history.timeline` (in `templates/history_timeline/template.js`,
+      constants from `HISTORY_CONTRACT.timeline`): date parsing, texts, ticks, geometry, layout bit-identical in node;
+      camera/playhead ≤ 1e-12 relative (exp/log).
+- [x] Validation in the lint gate: lane references, axis range covering every item, view/playhead inside the range,
+      event actions/targets, every reveal / camera / playhead inside the slide duration, rows fitting the frame.
+- [x] Contract: scene collection `lanes`, scene key `timeline` (no version bump in this sub-phase — see HANDOFF).
+- [x] `examples/history-parallel-timeline` — Rome alongside Achaemenid, Parthian and Sasanian Iran, real dates with
+      certainty and reference-work sources; lint 0/0/0; rendered twice through `khordegir render`, byte-identical.
+- [ ] Not in 4.1: trade/migration networks (4.2, needs Phase 2), a structured timeline editor panel (Phase 7),
+      non-proportional ("editorial") spacing, label wrapping.
 
 ## 0. Goal and current scope
 

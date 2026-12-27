@@ -13,6 +13,7 @@ from typing import Any, Dict, Tuple
 
 from . import contract as C
 from . import stage_math as M
+from . import timeline_math as TM
 from .registry import BUILTIN_REGISTRY, load_registry_file
 
 PKG_ROOT = Path(__file__).resolve().parents[1]
@@ -43,6 +44,11 @@ def stage_payload(registry_path: Path = BUILTIN_REGISTRY) -> Dict[str, Any]:
         "atlas_tokens": dict(C.ATLAS_TOKENS),
         "camera": {"min_zoom": M.MIN_ZOOM, "max_zoom": M.MAX_ZOOM, "fits": list(M.FITS)},
         "assets": assets,
+        # Phase 4.1 timeline engine (history_timeline): layout constants, tick steps, display vocab
+        "timeline": {"layout": dict(TM.LAYOUT), "tick_steps": list(TM.TICK_STEPS), "min_span_years": TM.MIN_SPAN_YEARS,
+                     "certainty_note": dict(TM.CERTAINTY_NOTE), "months": list(TM.MONTHS),
+                     "default_lane": TM.DEFAULT_LANE, "event_actions": list(TM.EVENT_ACTIONS),
+                     "lane_colors": list(C.LANE_COLORS)},
     }
 
 
