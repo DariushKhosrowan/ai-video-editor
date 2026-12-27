@@ -7,32 +7,70 @@ Newest checkpoint first.
 
 ---
 
-## Phase 3.1 in progress — military unit packs, symbols and formations (branch `feat/history-3.1-units`)
+## Checkpoint: Phase 3.1 — Military unit packs, symbols and formations (2026-12-27)
 
-**Resume here.** Built step by step with small `WIP:` commits; another session can continue from the last one.
-Base: `feat/historical-visual-system-spec-v1` @ `ff0789e`. Phase 2.2 (camera/routes) is built in parallel on its own
-branch and owns the `CONTRACT_VERSION` / `ENGINE_VERSION` bumps this round — do not touch those two lines.
+Branch **`feat/history-3.1-units`** (from `feat/historical-visual-system-spec-v1` @ `ff0789e`), small commits:
+`a755219` formation geometry · `85f1afa` unit pack format, registry and packs · `13aec03` unit scene fields and
+validation · `95799e6` JS twin + parity · `483c965` units drawn in history_map · then the example + render commit and
+this docs commit (`git log --oneline ff0789e..feat/history-3.1-units`). Built in parallel with Phase 2.2 (camera /
+routes, its own branch). **Not merged, no PR** (owner's instruction).
 
-Done so far:
-1. formation geometry, Python (`khordegir/history/formations.py`: 8 presets single/line/column/wedge/phalanx/crescent/square/skirmish, facing, corners, SAT overlap) + tests — `a755219`.
-2. unit pack format v1 + asset kind `unit_pack` + 2 synthetic MIT packs (`units.app6.neutral`, `units.classical.achaemenid_greek`, 14 types each) built by `tools/build_unit_packs.py` (byte-reproducible, `--check`), registered + sha256-pinned; loader/validator `khordegir/history/units.py` (`pack_issues`, `resolve_pack`, `builtin_packs`); `schemas/unit-pack.schema.json` rewritten to the implemented format; registry-count assertions in test_history_foundation/stage updated — commit `WIP: unit pack format, registry and packs`.
+### 1. Completed
+Phase **3.1**: reusable, period-tagged vector unit packs in the asset registry; formation presets with facing; scene
+`sides` / `units` / `unit_pack` with a strength model that keeps troop figures as their own, honestly uncertain
+claims; validation in the real lint gate; a Stage twin with node parity; units drawn on the map (map mode); a real,
+sourced example (Gaugamela 331 BCE) rendered through the existing render path.
 
-3. contract fields `sides` / `units` (scene collections) + scene key `unit_pack`, strength model, `units.unit_issues`
-   wired into `validate.validate_scene` (unknown side/type/pack with did-you-mean, pack missing / refused (unpinned,
-   hash), strength certainty ↔ sources, uncertain figure shown as exact, pack era vs period, overlaps, outside the
-   map) + `units.plan` + tests — commit `WIP: unit scene fields and validation`. **Not in `FIELD_SINCE` yet** (dated at merge).
+### 2. Implemented
+| File | What |
+|---|---|
+| `khordegir/history/formations.py` (new) | 8 presets (`single` default, `line, column, wedge, phalanx, crescent, square, skirmish`), explicit defaults + limits, facing (degrees / compass; exact at right angles), `layout`, `corners`, SAT `polygons_overlap`, `footprint` |
+| `khordegir/history/units.py` (new) | pack format v1 (`pack_issues`, `resolve_pack`, `builtin_packs`); scene data: `SIDE_COLORS`, `PLACEMENTS`, strength model (`strength_issues`, `strength_label`), `scene_aspect`, `unit_blocks`, `plan`, `unit_issues` |
+| `khordegir/assets/history/units/*.json`, `registry.json` | `units.app6.neutral` (APP-6-inspired, any period) and `units.classical.achaemenid_greek` (illustrative, c. 550–300 BCE), 14 types each, synthetic MIT, sha256-pinned; built by `tools/build_unit_packs.py` (`--check` byte-reproducible) |
+| `khordegir/history/contract.py` | asset kind `unit_pack`; scene collections `sides` `{id, label, color?, strength?, source_refs?}` and `units` `{id, side, type, anchor, certainty, label?, unit_pack?, formation?, facing?, strength?, placement?, source_refs?}`; scene key `unit_pack`; enums `(sides, color)`, `(units, placement)`. **`CONTRACT_VERSION` / `ENGINE_VERSION` lines untouched** |
+| `khordegir/history/validate.py` | `validate_scene` runs `units.unit_issues`; lint WARN for units on an image-mode `history_map` |
+| `khordegir/stage/history-units.js` (new) | `Stage.history.units` — twin of formations.py + the units.py plan / pack resolution / strength label; loaded by `history-core.js` (document.write, like history-carto.js; no locked Stage file touched) |
+| `khordegir/history/stage_export.py` → `stage/history-contract.js` | `HISTORY_CONTRACT.units`: formation tables, unit types, side colours, and the built-in packs embedded with their pinned sha256 |
+| `khordegir/templates/history_map/{template.js,schema.json}` | map mode draws units in their own `<g data-layer="units">` before `labels` (cartography.LAYERS unchanged): map-space formation blocks with a front edge, constant-size pack symbol + label + strength, a sides key above the legend (army strength, "Unit positions schematic"); `place` events time units; schema fields `unit_pack`, `sides`, `units`; `_index.js` regenerated |
+| `examples/history-units-formations/video.yaml` (new) | 2 beats: the region (Nineveh, Arbela, Tigris, two **disputed** candidate sites) and the order of battle (13 units, positions **schematic**, Persian total = disputed range of ancient figures, Macedonian total = Arrian's, chariot/elephant figures = Arrian's); 5 sources with `supports` (Arrian/Wikisource, Britannica, Iranica/Badian, Livius, Wikipedia coordinates) |
+| `tests/test_history_units.py` | 96 tests: formations, packs + registry, scene validation (errors/warnings), strength labels, plan, node parity (formations, rejections, overlap, plan × 3 aspects, pack resolution), stage export, example lint + sourcing, image-mode warning, real stage.html (Playwright) draws exactly the Python plan in its own layer |
+| docs | SCENE-DATA-CONTRACT **§11.11** (+ §11.4 key list); roadmap rows 3.1 (done) / 3.2 (planned); this checkpoint |
 
-4. JS twin `stage/history-units.js` (`Stage.history.units`: parse/layout/corners/overlap, resolvePack/symbol, strengthLabel,
-   sideColors, plan), included by `history-core.js` like history-carto.js; `stage_export.units_payload` embeds the
-   formation tables + the pinned built-in packs in `history-contract.js`; node parity tests — commit `WIP: units JS twin`.
+### 3. Verification (run in `khordegir-studio/`, 2-CPU sandbox shared with the Phase 2.2 session)
+- `python3 -m pytest -q tests/test_history_units.py tests/test_history_foundation.py tests/test_history_stage.py tests/test_history_map.py`
+  → **257 passed, 1 skipped** (units 96; the skip is the basemap rebuild that needs Natural Earth sources; the
+  Playwright tests ran, not skipped)
+- `python3 -m pytest -q tests/test_history_timeline.py tests/test_history_dates.py` → 186 passed (validate.py touched)
+- `python3 docs/historical-visual-system/tools/build_unit_packs.py --check` → exit 0 (byte-identical)
+- `python3 docs/historical-visual-system/tools/validate_examples.py` → "All schema and example structure checks passed."
+- `python3 -m khordegir index` → 171 templates, no diff after the commit (history-contract.js and _index.js current)
+- `python3 -m khordegir lint examples/history-units-formations` → 0 errors, 2 pacing WARNs (see §4), 1 INFO;
+  `python3 -m khordegir history examples/history-units-formations` → claims 19 · sourced 19 · 0 unsupported;
+  history-map-layers and history-parallel-timeline still lint 0/0/0
+- Render: `python3 -m khordegir render examples/history-units-formations --fps 30 -o /tmp/hist-units` → 2 clips,
+  1920×1080, 30 fps: `slide-01.mp4` 7.000 s (210 frames) sha256 `46b2e8810574c7bd8d53c8152e013d4c87f5136f21b944a4938abfed75ddfe06`;
+  `slide-02.mp4` 11.100 s (333 frames) sha256 `9def2c8cd8a8e397ca3993818211c5221ad7aabaa5675fbf0fb2d9f8b12fca92`
+  (slide 2 rendered byte-identically twice, before and after an unrelated slide-1 edit). Frames checked by eye:
+  slide 1 at 5.5 s (region, two disputed candidates, legend), slide 2 at 2 s (Persian line appearing) and 10.5 s
+  (both lines, chariots/elephants with Arrian's figures, sides key with both army totals and "Unit positions schematic").
 
-Next: history_map rendering → example `examples/history-units-formations` (Gaugamela 331 BCE) + render → docs.
-
-Verify (in `khordegir-studio/`): `python3 -m pytest -q tests/test_history_units.py tests/test_history_foundation.py tests/test_history_stage.py tests/test_history_map.py`;
-`python3 docs/historical-visual-system/tools/build_unit_packs.py --check`; `python3 docs/historical-visual-system/tools/validate_examples.py` (needs jsonschema)
-
-Open decisions: units draw in their own `<g data-layer="units">` (map mode only), not in the 2.1 layer stack, to keep
-`cartography.LAYERS` (and 2.2's merge) unchanged.
+### 4. Open items / decisions for the merge
+- **Date the new fields at merge** (Phase 2.2 owns this round's bump): add to `contract.FIELD_SINCE`
+  `("scene", "sides")`, `("scene", "units")`, `("scene", "unit_pack")` at the minor that ships them (expected
+  `hsd/1.5` if 2.2 takes 1.4 — decide at merge), bump `ENGINE_VERSION` for the new drawing, then update
+  `examples/history-units-formations` (declares `hsd/1.3.0` today), regenerate with `python3 -m khordegir index`,
+  and the assertion `test_units_and_sides_are_scene_collections_and_unit_pack_a_scene_key` (which checks they are
+  *not* dated yet).
+- Merge touch points with 2.2: `history-core.js` (the units include sits next to the carto include),
+  `history_map/template.js` (units built after symbols, moved in `apply()`), `validate.py` (`slide_scene_issues`).
+- Unit labels are not part of the 2.1 collision placer (they can overlap map labels); units are not drawn in image
+  mode (validated + lint WARN); a scene's units are not in the fingerprint's asset list unless the project lists
+  the pack in `history.assets` (the example does).
+- The example's two pacing WARNs ("opening: one shot lasts ~6 s / ~10 s") are the generic pacing rule; a
+  historical beat holds longer — accepted.
+- Phase 3.2: movements along paths, phases, engagement arrows (on the 2.2 camera / route engine).
+- Environment note: this sandbox needed `libatk1.0-0t64 libxcomposite1 libxdamage1 libatspi2.0-0t64` (apt) for
+  Playwright's Chromium and `pip install --user jsonschema` for `validate_examples.py`.
 
 ---
 
