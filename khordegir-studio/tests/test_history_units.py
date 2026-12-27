@@ -87,3 +87,96 @@ def test_bad_facing_is_refused():
         F.parse_facing("up")
     with pytest.raises(F.FormationError):
         F.parse_facing(True)
+
+
+# ------------------------------------------------------------------------------------------- unit packs + registry
+import copy  # noqa: E402
+import subprocess  # noqa: E402
+import sys  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+from khordegir.history import contract as C  # noqa: E402
+from khordegir.history import units as U  # noqa: E402
+from khordegir.history.registry import BUILTIN_REGISTRY, load_registry_file  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+PACK_TOOL = ROOT / "docs" / "historical-visual-system" / "tools" / "build_unit_packs.py"
+PACK_IDS = ("units.app6.neutral", "units.classical.achaemenid_greek")
+
+
+def test_builtin_packs_are_registered_pinned_and_complete():
+    reg = load_registry_file(BUILTIN_REGISTRY)
+    assert [m for lv, m in reg.issues if lv == "ERROR"] == []
+    packs = U.builtin_packs()
+    assert sorted(packs) == sorted(PACK_IDS)
+    for pid, doc in packs.items():
+        rec = reg.assets[pid].record
+        assert rec["kind"] == "unit_pack" and rec["format"] == "json" and len(rec["sha256"]) == 64
+        assert rec["rights_status"] == "synthetic" and rec["license"].startswith("MIT")
+        assert sorted(doc["types"]) == sorted(U.UNIT_TYPES)  # every engine type, both packs
+        assert U.pack_issues(doc, pid, rec) == []
+    assert packs["units.app6.neutral"]["era"]["range"] is None
+    assert packs["units.classical.achaemenid_greek"]["reconstruction"] == "illustrative"
+
+
+def test_pack_build_tool_is_byte_reproducible():
+    r = subprocess.run([sys.executable, str(PACK_TOOL), "--check"], capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_unit_pack_kind_is_in_the_contract():
+    assert "unit_pack" in C.ASSET_KINDS
+
+
+def _pack():
+    return copy.deepcopy(U.builtin_packs()["units.app6.neutral"])
+
+
+@pytest.mark.parametrize("mutate,msg", [
+    (lambda d: d.update(license="unknown"), "licence"),
+    (lambda d: d.update(reconstruction="authentic"), "authentic"),
+    (lambda d: d.update(pack_format="2.0.0"), "major"),
+    (lambda d: d.update(extra=1), "unknown field 'extra'"),
+    (lambda d: d["types"].update(musketeers={"label": "x", "shapes": [{"el": "circle", "cx": 0, "cy": 0, "r": 1, "fill": "ink", "stroke": "none", "stroke_width": 0}]}), "unknown unit type"),
+    (lambda d: d["types"]["archers"]["shapes"].append({"el": "image", "href": "x.png"}), "never an image"),
+    (lambda d: d["types"]["archers"]["shapes"].append({"el": "path", "d": "M0 0 url(#x)", "fill": "ink", "stroke": "none", "stroke_width": 0}), "plain path data"),
+    (lambda d: d["types"]["archers"]["shapes"].append({"el": "circle", "cx": 0, "cy": 0, "r": 2, "fill": "#ff0000", "stroke": "none", "stroke_width": 0}), "raw colour"),
+    (lambda d: d.update(era={"label": "x", "range": "0 BCE/1 CE"}), "era.range"),
+    (lambda d: d.update(era="any"), "era must be"),
+])
+def test_bad_packs_are_refused(mutate, msg):
+    d = _pack()
+    mutate(d)
+    errs = [m for lv, m in U.pack_issues(d) if lv == "ERROR"]
+    assert any(msg in m for m in errs), errs
+
+
+def test_pack_must_agree_with_its_registry_entry():
+    reg = load_registry_file(BUILTIN_REGISTRY)
+    rec = dict(reg.assets["units.app6.neutral"].record, rights_status="verified")
+    assert any("rights_status differs" in m for _, m in U.pack_issues(_pack(), "p", rec))
+
+
+def test_resolve_pack_is_exact_and_never_substitutes():
+    reg = load_registry_file(BUILTIN_REGISTRY)
+    doc, iss = U.resolve_pack("units.app6.neutral", reg)
+    assert doc is not None and iss == []
+    doc, iss = U.resolve_pack("units.app6.nuetral", reg)
+    assert doc is None and "did you mean 'units.app6.neutral'" in iss[0][1]
+    doc, iss = U.resolve_pack("geo.ne50m.east_med", reg)
+    assert doc is None and "not a unit_pack" in iss[0][1]
+
+
+def test_an_edited_pack_is_refused_by_its_pin(tmp_path):
+    import json as _j
+    import shutil
+    d = tmp_path / "reg"
+    (d / "units").mkdir(parents=True)
+    shutil.copy(ROOT / "khordegir/assets/history/units/app6-neutral.json", d / "units" / "app6-neutral.json")
+    rec = dict(load_registry_file(BUILTIN_REGISTRY).assets["units.app6.neutral"].record)
+    (d / "registry.json").write_text(_j.dumps({"registry_version": "1.0.0", "assets": [rec]}), encoding="utf-8")
+    assert [m for lv, m in load_registry_file(d / "registry.json").issues if lv == "ERROR"] == []
+    with open(d / "units" / "app6-neutral.json", "a", encoding="utf-8") as fh:
+        fh.write(" ")
+    errs = [m for lv, m in load_registry_file(d / "registry.json").issues if lv == "ERROR"]
+    assert any("sha256 mismatch" in m for m in errs)

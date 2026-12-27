@@ -29,6 +29,30 @@ window.HISTORY_CONTRACT = {
    "themes": [
     "mazda-living-atlas"
    ]
+  },
+  {
+   "file": "units/app6-neutral.json",
+   "format": "json",
+   "id": "units.app6.neutral",
+   "kind": "unit_pack",
+   "reconstruction": "synthetic",
+   "rights_status": "synthetic",
+   "sha256": "eed3d7f1633a1362c10ca28ee39886b9ba932084ced1192610974f24f6fc5fac",
+   "themes": [
+    "mazda-living-atlas"
+   ]
+  },
+  {
+   "file": "units/classical-achaemenid-greek.json",
+   "format": "json",
+   "id": "units.classical.achaemenid_greek",
+   "kind": "unit_pack",
+   "reconstruction": "illustrative",
+   "rights_status": "synthetic",
+   "sha256": "b5a4bff790dda31fb464eadd38f4b9c7302d51cf20d9231ff6368c6a62e97ae6",
+   "themes": [
+    "mazda-living-atlas"
+   ]
   }
  ],
  "atlas_tokens": {

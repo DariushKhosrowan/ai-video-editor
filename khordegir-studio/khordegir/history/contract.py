@@ -46,8 +46,8 @@ SOURCE_TYPES = ("primary_source", "secondary_source", "scholarly_source", "museu
                 "archive_record", "dataset", "editorial_note")
 
 # Asset registry vocabularies (docs/historical-visual-system/schemas/asset-registry.schema.json mirrors these)
-ASSET_KINDS = ("map_base", "map_overlay", "terrain", "unit_symbol", "building_part", "artifact_photo",
-               "document_scan", "illustration", "texture", "sound", "font")
+ASSET_KINDS = ("map_base", "map_overlay", "terrain", "unit_symbol", "unit_pack", "building_part", "artifact_photo",
+               "document_scan", "illustration", "texture", "sound", "font")  # unit_pack: Phase 3.1 (history/units.py)
 ASSET_FORMATS = ("svg", "png", "jpg", "webp", "json", "geojson", "woff2", "wav", "ogg")
 # rights status gates use: verified → production; synthetic → development fixtures (own vector work, no claim);
 # pending → development only, blocks production export; rejected → never usable.
