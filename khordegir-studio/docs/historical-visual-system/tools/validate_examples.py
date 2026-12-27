@@ -79,6 +79,17 @@ def main() -> None:
     jsonschema.validate(fixture["history"], schemas["history-project.schema.json"])
     print("DATA OK examples/history-foundation/video.yaml history: block")
 
+    # Phase 1.2: the canonical data form of khordegir/history/dates.py matches historical-date.schema.json.
+    import sys
+    sys.path.insert(0, str(STUDIO))
+    from khordegir.history import dates as DT
+    samples = ["480 BCE", "c. 480 BCE", "480s BCE", "5th century BCE", "331 BCE-10-01", "1066-10-14 [julian]",
+               "480 BCE/479 BCE", "../479 BCE", "c. 480 BCE/?", {"century": 5, "era": "BCE"}]
+    for sample in samples:
+        jsonschema.validate(sample, schemas["historical-date.schema.json"])
+        jsonschema.validate(DT.to_data(DT.parse_temporal(sample)), schemas["historical-date.schema.json"])
+    print(f"DATA OK historical-date.schema.json ({len(samples)} samples, text and canonical data form)")
+
     print("\nAll schema and example structure checks passed.")
     print("Semantic checks (file existence, sha256, licences, references) run in `python3 -m khordegir lint`.")
     print("Not tested here: historical accuracy, rights clearance, local file existence, projection quality,")

@@ -6,6 +6,49 @@ Phase plan and status table: [IMPLEMENTATION-ROADMAP.md](IMPLEMENTATION-ROADMAP.
 
 ---
 
+## Checkpoint: Phase 1.2 — Historical dates & uncertainty model (2026-12-27)
+
+Commit `feat(history): add historical dates and uncertainty model` on branch `feat/history-1.2-dates` (from
+`feat/historical-visual-system-spec-v1` @ `b9e01a1`). Built in parallel with Phase 1.3 (sibling branch
+`feat/history-1.3-stage`); the owner's main agent merges both into the feature branch — not merged, no PR from here.
+
+### 1. Implemented
+| File | What |
+|---|---|
+| `khordegir/history/dates.py` (new) | `HistDate` / `DateRange`, parse (strings, numbers, mappings, PyYAML dates) + canonical format/data, astronomical sort key (1 BCE = 0), bounds per precision, leap rules per written calendar, `order_relation` (ok / reversed / uncertain). No calendar conversion, no clock, stdlib only |
+| `khordegir/history/contract.py` | `CONTRACT_VERSION` `1.1.0`; `chronology` collection; scene `period`, `chronology_order`; `territories[].date`; `DATE_FIELDS`, `CHRONOLOGY_ORDERS`, `FIELD_SINCE` (1.1 fields refused in 1.0 data), `EDITORIAL_SOURCE_TYPES`, `DISPUTED_MIN_SOURCES`. `ENGINE_VERSION` untouched (1.3 owns that bump) |
+| `khordegir/history/validate.py` | date parsing errors, period/label consistency, chronology order, certainty ↔ sources, contract-minor field gate, `sources[].year`; `SceneContext` carries source types/supports + declared contract; `history_scene_slides` / `scene_of` helpers |
+| `khordegir/history/coverage.py` (new) | per-claim source-coverage report |
+| `khordegir/history/__init__.py`, `khordegir/cli.py` | `source_coverage` in `history --json`; summary line in text mode |
+| `tests/test_history_dates.py` (new) | 166 tests: year 0, BCE ordering, circa/decade/century bounds, calendars, ranges, round trip, errors, scene/lint/CLI/coverage |
+| `tests/test_history_foundation.py` | CLI test reads the contract version from `contract.py` instead of a literal |
+| docs | SCENE-DATA-CONTRACT §11 → HSD 1.1.0, new §11.6 dates, §11.7 coverage; roadmap 1.2 row + acceptance; README; new `schemas/historical-date.schema.json`; `tools/validate_examples.py` checks it against `dates.to_data` |
+
+The fixture `examples/history-foundation` still declares `hsd/1.0.0` on purpose: it proves 1.0 projects load unchanged.
+
+### 2. Verification (in `khordegir-studio/`)
+- `python3 -m pytest -q tests/test_history_foundation.py tests/test_history_dates.py tests/test_news_history_kit.py` → all pass (88 + 166 + 22)
+- `python3 docs/historical-visual-system/tools/validate_examples.py` → all checks pass (incl. historical-date schema)
+- `python3 -m khordegir lint examples/history-foundation` → 0 errors, 0 warnings
+- `python3 -m khordegir history examples/history-foundation --json` → contract `hsd/1.1.0`, `source_coverage` (0 scenes)
+- Only `examples/history-foundation` has a `history:` block and no registered template declares `history_scene`, so no
+  other project's lint output changes.
+
+### 3. Known issues / decisions
+- Calendars other than Julian/Gregorian (Solar Hijri, Islamic, Hebrew, regnal years) are **rejected**, not misread;
+  they need their own era vocabulary (future minor).
+- `circa` has no numeric width; ordering involving a compared circa endpoint is only a WARN.
+- A bare year is CE (`1066`); negative years are refused. Decades/centuries are stored by their first year.
+- The certainty ↔ sources rules are WARNs (not ERRORs) so existing 1.0 data with editorial-note sources keeps passing.
+- Merge note: roadmap table rows 1.2/1.3 and the top of this file are adjacent to Phase 1.3's edits — expect a trivial
+  text conflict when merging both branches.
+
+### 4. Next
+Phase 1.3 (in progress on its own branch), then Phase 2 (cartographic engine) — the first `history_scene` template;
+Phase 4's timeline engine renders `chronology` (lanes, ranges, uncertain ends) from this model.
+
+---
+
 ## Checkpoint: Phase 1.1 — Deterministic scene foundation (2026-12-27)
 
 The checkpoint commit is the one that adds this file section: `feat(history): establish deterministic scene foundation`

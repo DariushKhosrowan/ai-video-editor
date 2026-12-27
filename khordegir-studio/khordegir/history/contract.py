@@ -19,7 +19,7 @@ import re
 from typing import Optional, Tuple
 
 CONTRACT_NAME = "hsd"
-CONTRACT_VERSION = "1.0.0"
+CONTRACT_VERSION = "1.1.0"  # 1.1: historical dates & uncertainty (Phase 1.2, additive)
 REGISTRY_VERSION = "1.0.0"
 ENGINE_VERSION = "1.1.0"  # Phase 1.1 foundation; bump on any behaviour change that can alter output
 
@@ -78,17 +78,31 @@ SCENE_COLLECTIONS = {
                "optional": ("label", "direction", "source_refs"),
                "factual": True, "points": ("points",)},
     "territories": {"required": ("id", "date_label", "geometry", "certainty"),
-                    "optional": ("label", "source_refs"),
+                    "optional": ("label", "source_refs", "date"),
                     "factual": True, "points": ("geometry",), "min_points": {"geometry": 3}},
     "edges": {"required": ("id", "from", "to", "style", "certainty"),
               "optional": ("flow", "source_refs"),
               "factual": True, "refs": ("from", "to")},
+    # historical events (dated claims) — not animation cues; a scene's `events` are cues (SCENE-DATA-CONTRACT §4)
+    "chronology": {"required": ("id", "label", "date", "certainty"),
+                   "optional": ("date_label", "lane", "source_refs"),
+                   "factual": True},
     "events": {"required": ("id", "action", "duration_s"),
                "optional": ("target", "cue", "fallback_s", "at_s", "at", "ease"),
                "factual": False},
 }
-SCENE_TOP_KEYS = ("id", "contract", "seed", "period_label", "coordinate_space", "map_asset",
-                  "source_refs", "asset_refs") + tuple(SCENE_COLLECTIONS)
+SCENE_TOP_KEYS = ("id", "contract", "seed", "period_label", "period", "chronology_order", "coordinate_space",
+                  "map_asset", "source_refs", "asset_refs") + tuple(SCENE_COLLECTIONS)
+# keys holding a machine date or range (khordegir/history/dates.py); `period` is the scene-level one
+DATE_FIELDS = ("date",)
+# chronology_order: "chronological" = the scene states its chronology items are listed in time order (checked);
+# "editorial" = listed for narrative reasons (not checked). Absent = no ordering claim (not checked).
+CHRONOLOGY_ORDERS = ("chronological", "editorial")
+# Contract minor that introduced a field. A scene/project declaring an older minor may not use it.
+FIELD_SINCE = {
+    ("scene", "period"): (1, 1), ("scene", "chronology_order"): (1, 1), ("scene", "chronology"): (1, 1),
+    ("territories", "date"): (1, 1),
+}
 ENUMS = {
     ("places", "kind"): ("city", "settlement", "port", "fort", "camp", "landmark", "region"),
     ("places", "priority"): ("primary", "secondary", "minor"),
@@ -98,6 +112,10 @@ ENUMS = {
     ("events", "action"): VISUAL_ACTIONS,
     ("events", "ease"): tuple(EASE_TOKENS),
 }
+# certainty ↔ sources (beyond "high/medium need a source"): a high-certainty claim should rest on more than an
+# editorial note; a disputed claim should cite the sources that disagree.
+EDITORIAL_SOURCE_TYPES = frozenset({"editorial_note"})
+DISPUTED_MIN_SOURCES = 2
 COORDINATE_SPACES = ("map_viewbox",)
 
 # video.yaml → history: (project block)

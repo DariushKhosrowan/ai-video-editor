@@ -62,7 +62,7 @@ The theme provides palette, typography and motion profile. It does not itself im
 
 ## Validation
 
-Engine checks (no extra dependencies): `python3 -m khordegir lint <project>` validates the `history:` block, assets and theme before any render; `python3 -m khordegir history <project>` adds the reproducibility fingerprint; `python3 -m pytest tests/test_history_foundation.py`.
+Engine checks (no extra dependencies): `python3 -m khordegir lint <project>` validates the `history:` block, assets and theme before any render; `python3 -m khordegir history <project>` adds the reproducibility fingerprint; `python3 -m pytest tests/test_history_foundation.py tests/test_history_dates.py`. Dates/uncertainty: SCENE-DATA-CONTRACT §11.6.
 
 Doc schemas: install validation dependencies and run `python tools/validate_examples.py`. The checks prove schema/example structure, not historical accuracy, local asset existence, rights, map calibration, registered template support or render parity.
 

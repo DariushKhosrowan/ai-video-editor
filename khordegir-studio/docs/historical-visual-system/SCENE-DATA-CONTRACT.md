@@ -212,7 +212,7 @@ Warnings:
 
 Schema validation proves structure only; it does not prove that the facts are true or assets are licensed.
 
-## 11. Implemented contract — HSD 1.0.0 (Phase 1.1)
+## 11. Implemented contract — HSD 1.1.0 (Phases 1.1–1.2)
 
 Everything above is the design. This section states what the code enforces today. The single machine-readable
 source is `khordegir/history/contract.py`; the JSON Schemas in `schemas/` mirror it for external tools.
@@ -221,7 +221,7 @@ source is `khordegir/history/contract.py`; the JSON Schemas in `schemas/` mirror
 
 | Version | Value | Where | Rule |
 |---|---|---|---|
-| HSD contract | `1.0.0` | `video.yaml → history.contract` (`hsd/1.0.0`, `hsd/1.0` or `1.0`) | same MAJOR, MINOR not newer than the Studio's; anything else is a blocking lint error, never reinterpreted |
+| HSD contract | `1.1.0` | `video.yaml → history.contract` (`hsd/1.1.0`, `hsd/1.1` or `1.1`; `1.0` still accepted) | same MAJOR, MINOR not newer than the Studio's; anything else is a blocking lint error, never reinterpreted. A field added in a later minor (`contract.FIELD_SINCE`) is an ERROR in data that declares an older minor |
 | Asset registry format | `1.0.0` | `registry.json → registry_version` | same rule |
 | Engine | `1.1.0` | `contract.ENGINE_VERSION` | part of every fingerprint; bump on any behaviour change that can alter output |
 | Theme | `mazda-living-atlas` `1.0.0` | `version:` in `Stage.defineTheme({...})` | bump on any token/type/motion change; the theme file's sha256 is part of the fingerprint |
@@ -255,8 +255,9 @@ themes, source_url, license_url, historical_refs, dimensions, notes`).
 
 ### 11.4 Scene payload (validated now, rendered from Phase 2)
 
-`validate_scene` checks the keys `id, contract, seed, period_label, coordinate_space, map_asset, source_refs,
-asset_refs, places, routes, territories, edges, events` with the rules of §3–§5 and §10: slug ids unique per scene,
+`validate_scene` checks the keys `id, contract, seed, period_label, period, chronology_order, coordinate_space,
+map_asset, source_refs, asset_refs, places, routes, territories, edges, chronology, events` with the rules of §3–§5
+and §10 (dates: §11.6): slug ids unique per scene,
 normalised `[0, 1]` coordinates, controlled enums, `certainty: high|medium` requires `source_refs` (or lower the
 certainty), every reference resolves (sources, places, event targets, assets), every event has explicit timing
 (`cue` + `fallback_s`, `at_s` or `at`; never both `at_s` and `at`), `0 < duration_s <= 30`, easing only from
@@ -272,3 +273,54 @@ declares it yet; Phase 2's map template is the first.
 - Random keys come only from `seed_key(project, slide_no, seed, element_id)`.
 - `python3 -m khordegir history <project> [--json] [--expect SHA]` prints contract/engine/theme/asset hashes and
   the project fingerprint (contract + engine + theme sha + asset shas + parsed video.yaml).
+
+### 11.6 Historical dates and uncertainty (HSD 1.1, `khordegir/history/dates.py`, schema `schemas/historical-date.schema.json`)
+
+A historical date is data, not a timestamp: year (≥ 1, never 0) + era, month/day only when known, the precision the
+sources allow, and the calendar it is written in. **Calendars are never converted**: a Julian date keeps its Julian
+numbers; a date without a calendar is `unspecified` (never assumed Gregorian).
+
+| Written | Meaning | Canonical text |
+|---|---|---|
+| `480 BCE`, `480 BC`, `44 B.C.` | year, BCE | `480 BCE` |
+| `1066`, `1066 CE`, `AD 1066`, `1066` (number) | year, CE (a bare year is CE) | `1066` |
+| `c. 480 BCE`, `ca.`, `circa`, `~` | `circa`: approximate year, no invented width | `c. 480 BCE` |
+| `480s BCE`, `1640s` | `decade` (489–480 BCE; 1640–1649) | `480s BCE` |
+| `5th century BCE`, `11th century`, `{century: 5, era: BCE}` | `century` (500–401 BCE; 1001–1100) | `5th century BCE` |
+| `331 BCE-10`, `331 BCE-10-01`, `1066-10-14`, unquoted YAML `1066-10-14` | `month` / `day` | `331 BCE-10-01` |
+| `… [julian]` / `{calendar: julian}` | calendar `julian`, `gregorian` (only from 1582-10-15), `proleptic_gregorian`, `unspecified` | `1066-10-14 [julian]` |
+| `480 BCE/479 BCE`, `{start, end}` | range; an end may be `open` (`..`) or `unknown` (`?`) | `c. 480 BCE/?` |
+| `{year, era, month, day, precision, calendar}` | structured form (also the canonical data form, `dates.to_data`) | — |
+
+Rejected (ERROR, never guessed): year `0` in any form, negative years (`-480` is ambiguous between BCE and
+astronomical numbering), a range whose end is before its start, a day outside the month of its calendar (leap rule of
+the written calendar; `unspecified` uses the Julian rule), a Gregorian date before 1582-10-15, `circa` with a month,
+unknown calendars, unknown keys.
+
+Ordering uses **astronomical year numbering** (1 BCE = 0, 480 BCE = −479) on the earliest bound, then finer precision,
+then calendar — a deterministic total order (`dates.sort_key`). `dates.order_relation(a, b)` answers whether `a` may
+be listed before `b`: `reversed` only when `a` certainly starts after `b` ends; `uncertain` when the compared endpoint is
+`circa`, or when day/month dates in different calendars fall in the same year (no conversion, so undecidable).
+
+Scene fields (1.1):
+- `chronology: [{id, label, date, certainty, date_label?, lane?, source_refs?}]` — dated historical claims, separate
+  from the animation `events` (§4); factual (certainty/source rule applies); event `target` may name one.
+- `chronology_order: chronological | editorial` — `chronological` asserts the list is in time order and is checked
+  (reversed = ERROR, undecidable = WARN); `editorial` or absent = not checked.
+- `period` — the scene's machine date/range next to `period_label`; a dated item certainly outside it = WARN.
+- `territories[].date` — machine date next to the required `date_label`.
+- A `date_label` / `period_label` that itself reads as a date must say the same: exact label on an approximate date =
+  WARN "uncertain fact shown as exact"; another date = WARN. Free text ("Late period") is not compared.
+
+Certainty ↔ sources (in addition to "high/medium need `source_refs`", ERROR): `high` backed only by `editorial_note`
+sources = WARN; `disputed` citing exactly one source = WARN (zero sources stays the explicit "uncertain, unsourced"
+marker); a cited source whose `supports` list omits the claim id = WARN. `history.sources[].year` must parse as a date.
+
+### 11.7 Source-coverage report
+
+`python3 -m khordegir history <project> --json` → `source_coverage`: `claims` (every factual item of every
+`history_scene` slide: `claim` = `<scene id>/<item id>`, slide, collection, certainty, canonical date, sorted
+`source_refs`, `status` = `sourced | uncertain | unsupported | unresolved | invalid`), `sources` (per source: type,
+title, `cited_by`, declared `supports`, `supports_uncited`), `summary` (counts, `unused_sources`, `covered` = every
+claim is sourced or explicitly uncertain). Text mode prints one summary line. Sorted and deterministic; not part of
+the fingerprint (it is derived from the same data).
