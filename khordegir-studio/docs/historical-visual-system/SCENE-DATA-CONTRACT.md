@@ -257,7 +257,7 @@ themes, source_url, license_url, historical_refs, dimensions, notes`).
 
 `validate_scene` checks the keys `id, contract, seed, period_label, period, chronology_order, coordinate_space,
 map_asset, source_refs, asset_refs, map, layers, legend, timeline, unit_pack, places, routes, territories, edges, features, chronology,
-lanes, sides, units, events`
+lanes, sides, units, phases, events`
 with the rules of §3–§5 and §10 (dates: §11.6, maps: §11.9): slug ids unique per scene,
 normalised `[0, 1]` coordinates, controlled enums, `certainty: high|medium` requires `source_refs` (or lower the
 certainty), every reference resolves (sources, places, event targets, assets), every event has explicit timing
@@ -267,7 +267,8 @@ certainty), every reference resolves (sources, places, event targets, assets), e
 Lint runs it on every slide whose template `schema.json` declares `"history_scene": true` — today `history_map`
 (Phase 1.3), which also gets its `camera` move checked (§11.8), and `history_timeline` (Phase 4.1), which
 also gets its `timeline`, `lanes` and timing checked (§11.10). `sides`, `units` and `unit_pack` (Phase 3.1) are
-checked by `units.unit_issues` (§11.12).
+checked by `units.unit_issues` (§11.12); battle `phases` and the battle events (Phase 3.2) by
+`battle.battle_issues` (§11.13).
 
 ### 11.5 Determinism utilities
 
@@ -648,3 +649,76 @@ unit is schematic) sits above the legend, aligned to its outer edge. Units appea
 them (else after the reveal, like symbols). With an animated route (§11.11) the unit layer goes into the per-frame route `<svg>`,
 directly under `labels` (above the routes). Geometry is `units.plan` ↔ `Stage.history.units.plan` (node parity:
 exact at right angles, ≤ 1e-12 otherwise).
+
+### 11.13 Battle movements and phases (Phase 3.2, `khordegir/history/battle.py`, `Stage.history.units.battle`; fields not yet dated)
+
+New fields (listed in HANDOFF for `contract.FIELD_SINCE` dating at the merge; `CONTRACT_VERSION` / `ENGINE_VERSION`
+unchanged on the feature branch): scene collection `phases`; event actions `move_unit`, `unit_state`, `unit_strength`,
+`engage`; event keys `to, path, formation, facing, state, strength, casualties, certainty, source_refs, note, label,
+against`.
+
+```yaml
+phases:   # named time windows (slide seconds); a phase is a claim: certainty + sources
+  - {id: ph.cavalry, label: "Cavalry fight on the flank", caption: "Arrian 3.13.2–6", at_s: 7, duration_s: 7.6,
+     certainty: low, source_refs: [src.arrian, src.livius]}
+events:
+  - {id: m1, action: move_unit, target: u.mac.companions, at_s: 15.2, duration_s: 3, ease: soft_in_out,
+     path: [[0.47, 0.76], [0.545, 0.69]], facing: 45, formation: wedge}        # or to: [x, y]; or neither (turn / re-form in place)
+  - {id: s1, action: unit_state, target: u.per.centre, state: routed, at_s: 20.2, duration_s: 0.8,
+     certainty: disputed, source_refs: [src.arrian, src.livius], note: "…"}      # routed | withdrawing | destroyed | active
+  - {id: c1, action: unit_strength, target: side.mac, at_s: 34, duration_s: 0.8,  # target: a unit or a side
+     casualties: {certainty: disputed, range: [100, 500], basis: ancient_source, label: "100–500 killed (…)", source_refs: [...]}}
+  - {id: e1, action: engage, target: u.mac.companions, against: u.per.centre, at_s: 18, duration_s: 3.4,
+     certainty: disputed, source_refs: [...], label: "Alexander's charge (Arrian)"}
+```
+
+- **Movement**: from where the unit is (its anchor, or the end of its previous move) along `path` (≤ 32 points) or
+  straight to `to`, by arc length measured on the map's aspect (the Phase 2.2 `routes.measure` / `routes.point_at`),
+  progress = ease(token, (t − at) / duration). `facing` turns the short way (`turn` ∈ (−180, 180]); a new
+  `formation` morphs block by block when the block count is the same (centres, sizes and block turns interpolated in
+  the local frame, then rotated by the current facing), else the old blocks fade out while the new ones fade in.
+  Outside a move the blocks are exactly the Phase 3.1 layout (`units.unit_blocks`) at the rest position. One move at
+  a time per unit (overlap = ERROR).
+- **States**: `unit_state` is a claim; the token gets a tag above it — `routed`, `routed?` (low / unknown),
+  `routed (disputed)` — and a lighter formation (fill × `STATE_FILL`: routed 0.45, withdrawing 0.8, destroyed 0.2;
+  destroyed also dims the symbol); `duration_s` is the cross-fade; `active` clears it.
+- **Strength over time**: `unit_strength` adds a version {strength, casualties} (each the Phase 3.1 strength model,
+  each its own claim, the label derived so uncertainty stays visible); the token's strength line and its
+  `losses: …` line (or the side's lines in the sides key, space reserved for every version) cross-fade over
+  `duration_s`.
+- **Engagements**: an attack arrow (viewport space, constant width, side colour over a paper halo) from the target to
+  the unit it engages, drawn over `min(0.8 s, 40 %)` of the event with `soft_out`, its ends kept 40 / 42 px off the
+  two tokens, a contact marker (ring + rays) at its tip once 70 % drawn, optional italic label at its middle; visible
+  for `duration_s`, then fading over 0.5 s; both ends follow moving units; uncertain (low / disputed / unknown) →
+  dashed arrow, dashed ring, label + `(?)`.
+- **Phases**: a card in the top right (fixed box sized for the widest phase: `battle.phase_box`): kicker
+  `PHASE 2 / 5` (+ `· ACCOUNT UNCERTAIN` / `ACCOUNTS DIFFER` / `SEQUENCE UNKNOWN` for low / disputed / unknown,
+  in rust), label, italic caption (cut at 620 px; lint WARN); fades in / out over 0.4 s at its window's edges.
+- **Camera (2.2 hooks)**: `focus` / `fit` may name units — resolved at the keyframe's **end** time from where the
+  units are then (`battle.positions_at`; `start` at t = 0); a keyframe may start `"on"` a phase id (its window; an
+  event with the same id wins). `choreo.build_track(…, pos_at, extra_windows)`, twin `Cc.choreo.buildTrack`.
+- **Labels (3.1 open item)**: every unit token (symbol, state tag, label, every strength / losses line;
+  `battle.token_box`) is an obstacle for map labels at each place the unit rests (anchor + every move end), and the
+  phase card is a fixed obstacle. Tokens in motion are not sampled.
+- **Drawing**: dynamic units keep a fixed pool of block paths / front lines (`max_blocks`), rewritten every frame;
+  opacities only on leaves. A scene with any battle motion (moves, states, strength versions, engagements, phases)
+  puts the unit layer and everything above it in the per-frame `<svg>` (as animated routes do) so frames do not
+  depend on earlier frames; static scenes are drawn exactly as in Phase 3.1. `Stage._historyBattle` exposes
+  `{units: {id: {u, v, facing, state, moving, xy}}, engagements: [{id, p, o, tip, contact}], phases: [opacity]}`.
+
+Validation (`battle.battle_issues`, ERROR unless noted): battle keys on other actions, or a key the action does
+not take; targets (`unit_strength`: unit or side; else a unit); `to` xor `path`, points in [0, 1], ≤ 32 path points,
+valid formation / facing; overlapping moves of one unit; `state` ∈ states; state / engagement certainty required,
+`high|medium` need sources, `disputed` with one source WARN, `supports` lists (event id or target) WARN, `high`
+citing only editorial notes WARN; `against` required, a unit, not the target (same side WARN); `unit_strength`
+needs `strength` and / or `casualties` (each checked with the 3.1 strength rules — an exact uncertain figure WARNs);
+phases: `at_s ≥ 0`, `duration_s > 0`, no overlaps, ≤ 12, caption too wide WARN. Motion lint (WARN, once per pair /
+unit): units overlapping (separating axis) at any move boundary or 8 samples inside each move, unless an engagement
+between them is active or one is destroyed; a unit leaving the map while moving; a move after `destroyed`. Per
+slide: battle events and phases must end inside the slide's `duration`. Source coverage (§11.7) now also lists
+unit / side strengths (`<id>.strength`), state and engagement events and `unit_strength` figures as claims.
+
+Parity (`tests/test_history_battle.py`, node): plan bit-identical; unit states, engagements, phases and positions
+over 21 times ≤ 1e-12; phase box, token boxes, map-plan labels and the camera track identical. Example:
+`examples/history-battle-phases`.
+
