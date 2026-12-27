@@ -232,3 +232,152 @@ def test_choreography_plan_parity(size):
     for t, jc in zip(times, out["cams"]):
         pc = CH.camera_at_track(t, py["track"], vp)
         assert max(abs(jc[k] - pc[k]) for k in ("x", "y", "zoom")) <= TOL, t
+
+
+# ------------------------------------------------------------------------------------------- routes (arc length)
+from khordegir.history import routes as R  # noqa: E402
+
+
+def _route_slide(follow=True):
+    s = _layers_slide()
+    for f in s["features"]:
+        if f["id"] == "route.xerxes":
+            f["segments"] = [{"from": 2, "to": 4, "certainty": "disputed"}]
+            f["waypoints"] = ["site.sardis", "site.athens", "battle.marathon"]
+    s["events"] = [
+        {"id": "ev.reveal", "action": "reveal", "at_s": 0, "duration_s": 0.6},
+        {"id": "ev.routes", "action": "reveal_route", "targets": ["route.xerxes", "road.royal"], "stagger_s": 0.7,
+         "at_s": 0.5, "duration_s": 2.5, "ease": "soft_in_out", "route_style": {"trail_px": 80, "ghost": True}},
+    ]
+    if follow:
+        s["events"].append({"id": "ev.follow", "action": "follow_route", "target": "route.xerxes", "at_s": 0.5,
+                            "duration_s": 2.5, "zoom": 2.5, "offset": [0.05, -0.02], "blend_s": 0.6})
+    s["camera"] = {"start": {"x": 0.5, "y": 0.5, "zoom": 1},
+                   "keyframes": [{"id": "kf.back", "to": {"fit": ["route.xerxes", "road.royal"], "padding": 80},
+                                  "on": "ev.routes", "on_edge": "end", "delay_s": 0.1, "duration_s": 1.0}]}
+    return s
+
+
+def test_arc_length_point_at_and_gaps():
+    r = R.measure([[[0, 0], [3, 4], [3, 10]], [[100, 100], [100, 110]]])
+    assert r["seg"] == [5.0, 6.0, 0.0, 10.0] and r["gap"] == [False, False, True, False] and r["total"] == 21.0
+    assert r["cum"] == [0.0, 5.0, 11.0, 11.0, 21.0]
+    assert R.point_at(r, 0) == [0.0, 0.0, 0.6, 0.8] and R.point_at(r, 2.5) == [1.5, 2.0, 0.6, 0.8]
+    assert R.point_at(r, 11.0) == [3.0, 10.0, 0.0, 1.0]       # end of part 1, never inside the gap
+    assert R.point_at(r, 16.0) == [100.0, 105.0, 0.0, 1.0]
+    assert R.point_at(r, 99) == [100.0, 110.0, 0.0, 1.0] and R.point_at(r, -1)[:2] == [0.0, 0.0]
+    cert = R.segment_certainty({"certainty": "high", "segments": [{"from": 1, "to": 2, "certainty": "low"}]}, 4)
+    assert cert == ["high", "low", "high", "high"]
+    rs = R.runs(r, cert)
+    assert [(x["a"], x["b"], x["certainty"], x["uncertain"]) for x in rs] == [(0, 1, "high", False), (1, 2, "low", True),
+                                                                              (3, 4, "high", False)]
+    assert R.partial(r, rs[0], 0) == [] and R.partial(r, rs[0], 2.5) == [[0.0, 0.0], [1.5, 2.0]]
+    assert R.partial(r, rs[1], 8) == [[3.0, 4.0], [3.0, 7.0]] and R.partial(r, rs[2], 21) == [[100.0, 100.0], [100.0, 110.0]]
+    assert R.nearest(r, 10, 7) == (11.0 - 3.0, 7.0) and R.nearest(r, 90, 104)[0] == 15.0
+    ch = R.chevrons(R.measure([[[0, 0], [400, 0]]]), 110)
+    assert [c[0] for c in ch] == [55.0, 165.0, 275.0, 385.0] and all(c[3:] == [1.0, 0.0] for c in ch)
+
+
+def test_progress_pass_time_and_stagger():
+    s = _route_slide()
+    w = R.windows(s["events"], ["route.xerxes", "road.royal"])
+    assert w["route.xerxes"]["t0"] == 0.5 and w["road.royal"]["t0"] == 0.5 + 0.7
+    assert w["road.royal"]["style"]["trail_px"] == 80 and w["road.royal"]["style"]["ghost"] is True and w["road.royal"]["style"]["head"]
+    win = w["route.xerxes"]
+    assert R.progress(win, 0.4) == 0 and R.progress(win, 3.0) == 1 and R.progress(win, 99) == 1
+    for frac in (0.1, 0.37, 0.5, 0.93):
+        t = R.pass_time(win, frac)
+        assert R.progress(win, t) >= frac and R.progress(win, t - 1e-6) < frac + 1e-6
+
+
+def test_route_plan_waypoints_label_and_runs():
+    s = _route_slide()
+    p = MP.plan(s, 1920, 1080)
+    rt = {r["id"]: r for r in p["routes"]}
+    assert set(rt) == {"route.xerxes", "road.royal"}
+    x = rt["route.xerxes"]
+    assert [r["certainty"] for r in x["runs"]] == ["medium", "disputed", "medium"] and x["runs"][1]["uncertain"]
+    wp = {w["id"]: w for w in x["waypoints"]}
+    assert wp["site.sardis"]["s"] == 0.0 and wp["site.sardis"]["d"] < 1e-9           # first vertex
+    assert abs(wp["site.athens"]["s"] - x["geo"]["total"]) < 1e-9                         # last vertex
+    assert 0 < wp["battle.marathon"]["d"] < R.WAYPOINT_MAX_PX * 3                        # near, not on, the route
+    assert wp["site.sardis"]["t"] == 0.5 and x["label"] and x["win"]["t0"] < x["label"]["t"] < x["end"]
+    # stage-independent totals: the sum of the drawn segments
+    g = x["geo"]
+    assert g["total"] == sum(g["seg"]) or abs(g["total"] - sum(g["seg"])) < 1e-9
+
+
+def test_follow_route_camera_tracks_the_head():
+    s = _route_slide()
+    s["events"][-1].update({"smooth": 0, "offset": [0, 0], "blend_s": 0})
+    p = MP.plan(s, 1920, 1080)
+    f, vp = _vp(s)
+    seg = [x for x in p["track"]["segs"] if x["kind"] == "follow"][0]
+    x = {r["id"]: r for r in p["routes"]}["route.xerxes"]
+    for t in (0.6, 1.0, 1.9, 2.95):
+        cam = CH.camera_at_track(t, p["track"], vp)
+        head = R.point_at(x["geo"], R.progress(x["win"], t) * x["geo"]["total"])
+        want = M.clamp_camera({"x": head[0] / vp["mw"], "y": head[1] / vp["mh"], "zoom": 2.5}, vp)
+        assert cam == want
+    # the keyframe after it starts where the follow ended, and holds after
+    kf = [x for x in p["track"]["segs"] if x["kind"] == "move"][0]
+    assert kf["from"] == seg["end_view"] and kf["t0"] == 0.5 + 0.7 + 2.5 + 0.1
+
+
+def test_follow_blend_is_continuous_and_offset_places_the_head():
+    s = _route_slide()
+    p = MP.plan(s, 1920, 1080)
+    f, vp = _vp(s)
+    seg = [x for x in p["track"]["segs"] if x["kind"] == "follow"][0]
+    c0 = CH.camera_at_track(0.5, p["track"], vp)
+    assert all(abs(c0[k] - seg["from"][k]) < 1e-12 for k in ("x", "y", "zoom"))
+    a = CH.camera_at_track(0.5 + 0.6 - 1e-7, p["track"], vp)
+    b = CH.camera_at_track(0.5 + 0.6, p["track"], vp)
+    assert all(abs(a[k] - b[k]) < 1e-5 for k in ("x", "y", "zoom"))
+    t = 1.3  # head in Thrace, far enough from the frame edge that the camera is not clamped
+    cam = CH.camera_at_track(t, p["track"], vp)
+    hx, hy = R.follow_point(seg, R.progress(seg["win"], t))
+    s0 = vp["base"] * cam["zoom"]
+    free = {"x": hx / vp["mw"] - 0.05 * 1920 / (s0 * vp["mw"]), "y": hy / vp["mh"] + 0.02 * 1080 / (s0 * vp["mh"]), "zoom": cam["zoom"]}
+    assert M.clamp_camera(free, vp) == free
+    sx, sy = M.to_viewport(hx / vp["mw"], hy / vp["mh"], cam, vp)
+    assert abs(sx - (960 + 0.05 * 1920)) < 1e-6 and abs(sy - (540 - 0.02 * 1080)) < 1e-6
+
+
+@needs_node
+@pytest.mark.parametrize("size", [(1920, 1080), (1080, 1920)])
+def test_route_plan_and_follow_parity(size):
+    W, H = size
+    s = _route_slide()
+    times = [0, 0.5, 0.7, 1.05, 1.1, 1.6, 2.2, 2.99, 3.0, 3.6, 3.75, 4.0, 4.3, 4.81, 9]
+    js = _harness(f"const s={json.dumps(s)};const p=Cc.plan(s,{W},{H});const RT=Cc.routes;"
+                  f"const T={json.dumps(times)};"
+                  "const cams=T.map(t=>Cc.choreo.cameraAt(t,p.track,p._vp));"
+                  "const heads=T.map(t=>p.routes.map(r=>RT.pointAt(r.geo,RT.progress(r.win,t)*r.geo.total)));"
+                  "const parts=p.routes.map(r=>r.runs.map(run=>RT.partial(r.geo,run,r.geo.total*0.61)));"
+                  "delete p._frame;delete p._vp;delete p._requests;console.log(JSON.stringify({p,cams,heads,parts}));")
+    out = _node(js)
+    py = json.loads(json.dumps(MP.plan(s, W, H)))
+    # the plan: geometry, runs, chevrons, waypoint arc lengths, samples, labels — bit-identical; pass times use the
+    # ease (sine = libm cos) → compared within 1e-9
+    def strip(p):
+        q = copy.deepcopy(p)
+        for r in q["routes"]:
+            for w in r["waypoints"]:
+                w.pop("t")
+            if r["label"]:
+                r["label"].pop("t")
+        return q
+    assert strip(out["p"]) == strip(py)
+    for jr, pr in zip(out["p"]["routes"], py["routes"]):
+        for a, b in zip(jr["waypoints"], pr["waypoints"]):
+            assert abs(a["t"] - b["t"]) <= 1e-9
+    f, vp = _vp(s, W, H)
+    plan = MP.plan(s, W, H)
+    for t, jc, jh in zip(times, out["cams"], out["heads"]):
+        pc = CH.camera_at_track(t, plan["track"], vp)
+        assert max(abs(jc[k] - pc[k]) for k in ("x", "y", "zoom")) <= 1e-9, t
+        for r, h in zip(plan["routes"], jh):
+            ph = R.point_at(r["geo"], R.progress(r["win"], t) * r["geo"]["total"])
+            assert max(abs(a - b) for a, b in zip(h, ph)) <= 1e-9
+    assert out["parts"] == [[R.partial(r["geo"], run, r["geo"]["total"] * 0.61) for run in r["runs"]] for r in plan["routes"]]

@@ -1092,6 +1092,36 @@ window.HISTORY_CONTRACT = {
    "web_mercator",
    "natural_earth"
   ],
+  "routes": {
+   "actions": [
+    "reveal_route",
+    "follow_route"
+   ],
+   "blend_ease": "soft_in_out",
+   "chevron_spacing": 110.0,
+   "default_blend_s": 0.8,
+   "default_smooth": 0.03,
+   "follow_samples": 8,
+   "kinds": [
+    "road",
+    "trade_route",
+    "military_route"
+   ],
+   "pass_steps": 40,
+   "smooth_samples": 9,
+   "style_defaults": {
+    "chevrons": true,
+    "ghost": false,
+    "head": true,
+    "trail_px": 120.0
+   },
+   "style_keys": [
+    "head",
+    "chevrons",
+    "ghost",
+    "trail_px"
+   ]
+  },
   "symbol_kinds": [
    "capital",
    "city",

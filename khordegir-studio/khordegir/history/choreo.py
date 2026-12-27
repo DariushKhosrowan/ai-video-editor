@@ -219,12 +219,13 @@ def build_track(camera: Any, scene: Mapping[str, Any], frame: Any, vp: Mapping[s
             seg["to"] = resolve_view(seg.pop("_to"), prev, pos, vp)
             prev = seg["to"]
         else:
-            prev = seg["end_view"]
+            from . import routes as R
+            prev = R.finish_follow(seg, prev, vp)["end_view"]
         segs.append(seg)
     return {"start": start, "segs": segs}
 
 
-def camera_at_track(t: float, track: Mapping[str, Any], vp: Mapping[str, float], follow_at=None) -> Dict[str, float]:
+def camera_at_track(t: float, track: Mapping[str, Any], vp: Mapping[str, float]) -> Dict[str, float]:
     """The camera at time t: holds between segments; a move interpolates like stage_math.camera_at."""
     cam = track["start"]
     for seg in track["segs"]:
@@ -236,7 +237,8 @@ def camera_at_track(t: float, track: Mapping[str, Any], vp: Mapping[str, float],
         if seg["kind"] == "move":
             dur = seg["t1"] - seg["t0"]
             return interp(seg["from"], seg["to"], M.ease(seg["ease"], (t - seg["t0"]) / dur), vp)
-        return follow_at(t, seg, vp)
+        from . import routes as R
+        return R.follow_camera(t, seg, vp)
     return cam
 
 
@@ -249,7 +251,7 @@ def _sample_zoom(za: float, zb: float, e: float) -> float:
     return math.sqrt(zm * zb)
 
 
-def track_samples(track: Mapping[str, Any], vp: Mapping[str, float], follow_samples=None) -> List[Tuple[Dict[str, float], bool]]:
+def track_samples(track: Mapping[str, Any], vp: Mapping[str, float]) -> List[Tuple[Dict[str, float], bool]]:
     """(camera, rest) pairs where labels are checked: start; per move e = 0.25 / 0.5 / 0.75 and its end (rest);
     follow segments add their own samples (routes.follow_samples)."""
     out: List[Tuple[Dict[str, float], bool]] = [(track["start"], True)]
@@ -260,8 +262,9 @@ def track_samples(track: Mapping[str, Any], vp: Mapping[str, float], follow_samp
                 out.append((M.clamp_camera({"x": a["x"] + (b["x"] - a["x"]) * e, "y": a["y"] + (b["y"] - a["y"]) * e,
                                             "zoom": _sample_zoom(a["zoom"], b["zoom"], e)}, vp), False))
             out.append((b, True))
-        elif follow_samples is not None:
-            out.extend(follow_samples(seg, vp))
+        else:
+            from . import routes as R
+            out.extend(R.follow_samples(seg, vp))
     return out
 
 

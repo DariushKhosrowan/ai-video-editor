@@ -467,18 +467,18 @@
       const seg = Object.assign({}, s0);
       seg.from = prev;
       if (seg.kind === "move") { seg.to = CH.resolveView(seg._to, prev, pos, vp); delete seg._to; prev = seg.to; }
-      else prev = seg.end_view;
+      else prev = RT.finishFollow(seg, prev, vp).end_view;
       segs.push(seg);
     });
     return { start, segs };
   };
-  CH.cameraAt = function (t, track, vp, followAt) {
+  CH.cameraAt = function (t, track, vp) {
     let cam = track.start;
     for (const seg of track.segs) {
       if (t < seg.t0) break;
       if (t >= seg.t1) { cam = seg.kind === "move" ? seg.to : seg.end_view; continue; }
       if (seg.kind === "move") return CH.interp(seg.from, seg.to, H.ease(seg.ease, (t - seg.t0) / (seg.t1 - seg.t0)), vp);
-      return followAt(t, seg, vp);
+      return RT.followCamera(t, seg, vp);
     }
     return cam;
   };
@@ -488,7 +488,7 @@
     if (e === 0.25) return Math.sqrt(za * zm);
     return Math.sqrt(zm * zb);
   }
-  CH.samples = function (track, vp, followSamples) {
+  CH.samples = function (track, vp) {
     const out = [[track.start, true]];
     track.segs.forEach((seg) => {
       if (seg.kind === "move") {
@@ -497,11 +497,241 @@
           out.push([H.clampCamera({ x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e, zoom: sampleZoom(a.zoom, b.zoom, e) }, vp), false]);
         });
         out.push([b, true]);
-      } else if (followSamples) followSamples(seg, vp).forEach((r) => out.push(r));
+      } else RT.followSamples(seg, vp).forEach((r) => out.push(r));
     });
     return out;
   };
   CH.trackEnd = (track) => track.segs.reduce((m, s) => (s.t1 > m ? s.t1 : m), 0.0);
+
+  /* ------------------------------------------------------------------ route animation (routes.py, Phase 2.2) */
+  const RK = K.routes;
+  const RT = C.routes = {};
+  RT.parts = function (item, frame, mw, mh) {
+    const g = item.geometry || {};
+    const f = toUnitFn(frame, g.space || "lonlat");
+    const c = g.coordinates;
+    const lines = g.type === "line" ? [c] : g.type === "multiline" ? c : [];
+    return lines.map((ln) => ln.map((q) => { const uv = f(q[0], q[1]); return [uv[0] * mw, uv[1] * mh]; }));
+  };
+  RT.measure = function (parts) {
+    const pts = [], gap = [];
+    parts.forEach((part) => part.forEach((p, i) => { if (pts.length) gap.push(i === 0); pts.push([+p[0], +p[1]]); }));
+    const seg = [], cum = [0.0];
+    for (let j = 0; j < pts.length - 1; j++) {
+      let L;
+      if (gap[j]) L = 0.0;
+      else { const dx = pts[j + 1][0] - pts[j][0], dy = pts[j + 1][1] - pts[j][1]; L = Math.sqrt(dx * dx + dy * dy); }
+      seg.push(L);
+      cum.push(cum[j] + L);
+    }
+    return { pts, seg, gap, cum, total: cum[cum.length - 1] };
+  };
+  RT.pointAt = function (r, a) {
+    const total = r.total;
+    a = a <= 0 ? 0.0 : a >= total ? total : a;
+    const seg = r.seg, cum = r.cum, pts = r.pts;
+    let last = -1;
+    for (let j = 0; j < seg.length; j++) if (seg[j] > 0) last = j;
+    if (last < 0) { const p = pts.length ? pts[0] : [0.0, 0.0]; return [p[0], p[1], 1.0, 0.0]; }
+    for (let j = 0; j < seg.length; j++) {
+      const L = seg[j];
+      if (L <= 0) continue;
+      if (a <= cum[j] + L || j === last) {
+        let t = (a - cum[j]) / L;
+        t = t < 0 ? 0.0 : t > 1 ? 1.0 : t;
+        const [x0, y0] = pts[j], [x1, y1] = pts[j + 1];
+        return [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, (x1 - x0) / L, (y1 - y0) / L];
+      }
+    }
+    return [pts[0][0], pts[0][1], 1.0, 0.0];
+  };
+  RT.nearest = function (r, x, y) {
+    const seg = r.seg, cum = r.cum, pts = r.pts;
+    if (pts.length === 1 || !seg.some((L) => L > 0)) { const dx = x - pts[0][0], dy = y - pts[0][1]; return [0.0, Math.sqrt(dx * dx + dy * dy)]; }
+    let bestS = 0.0, bestD2 = null;
+    for (let j = 0; j < seg.length; j++) {
+      const L = seg[j];
+      if (L <= 0) continue;
+      const x0 = pts[j][0], y0 = pts[j][1], ex = pts[j + 1][0] - x0, ey = pts[j + 1][1] - y0;
+      let t = ((x - x0) * ex + (y - y0) * ey) / (ex * ex + ey * ey);
+      t = t < 0 ? 0.0 : t > 1 ? 1.0 : t;
+      const qx = x0 + ex * t, qy = y0 + ey * t;
+      const d2 = (x - qx) * (x - qx) + (y - qy) * (y - qy);
+      if (bestD2 === null || d2 < bestD2) { bestD2 = d2; bestS = cum[j] + L * t; }
+    }
+    return [bestS, Math.sqrt(bestD2)];
+  };
+  RT.segmentCertainty = function (item, nseg) {
+    const cert = []; for (let j = 0; j < nseg; j++) cert.push(item.certainty === undefined ? null : item.certainty);
+    (Array.isArray(item.segments) ? item.segments : []).forEach((sg) => {
+      if (!isObj(sg) || !Number.isInteger(sg.from) || !Number.isInteger(sg.to)) return;
+      for (let j = Math.max(0, sg.from); j < Math.min(nseg, sg.to); j++) cert[j] = sg.certainty !== undefined ? sg.certainty : cert[j];
+    });
+    return cert;
+  };
+  RT.runs = function (r, cert) {
+    const out = [];
+    let cur = null;
+    for (let j = 0; j < r.seg.length; j++) {
+      if (r.gap[j]) { cur = null; continue; }
+      if (cur !== null && cur.certainty === cert[j]) { cur.b = j + 1; continue; }
+      cur = { a: j, b: j + 1, certainty: cert[j], uncertain: K.uncertain.indexOf(cert[j]) >= 0 };
+      out.push(cur);
+    }
+    return out;
+  };
+  RT.partial = function (r, run, a) {
+    const cum = r.cum, pts = r.pts;
+    if (a <= cum[run.a]) return [];
+    const out = [pts[run.a]];
+    for (let k = run.a + 1; k <= run.b; k++) {
+      if (cum[k] <= a) out.push(pts[k]);
+      else { const p = RT.pointAt(r, a); out.push([p[0], p[1]]); break; }
+    }
+    return out;
+  };
+  RT.chevrons = function (r, spacing = RK.chevron_spacing) {
+    const out = [];
+    for (let k = 0; ; k++) {
+      const s = spacing / 2 + k * spacing;
+      if (s >= r.total) break;
+      out.push([s].concat(RT.pointAt(r, s)));
+    }
+    return out;
+  };
+  RT.windows = function (events, ids) {
+    const out = {};
+    const evs = (Array.isArray(events) ? events : []).filter(isObj);
+    RK.actions.forEach((action) => evs.forEach((ev) => {
+      if (ev.action !== action) return;
+      const tg = Array.isArray(ev.targets) ? ev.targets : [ev.target];
+      const st = isNum(ev.stagger_s) ? +ev.stagger_s : 0.0;
+      const t0 = CH.eventStart(ev);
+      const dur = isNum(ev.duration_s) && +ev.duration_s > 0 ? +ev.duration_s : 0.0;
+      const ease = Object.prototype.hasOwnProperty.call(HC.ease_tokens, ev.ease) ? ev.ease : HC.default_ease;
+      const style = Object.assign({}, RK.style_defaults);
+      if (isObj(ev.route_style)) RK.style_keys.forEach((k) => {
+        const v = ev.route_style[k];
+        if (k === "trail_px" && isNum(v)) style[k] = +v;
+        else if (k !== "trail_px" && typeof v === "boolean") style[k] = v;
+      });
+      tg.forEach((rid, k) => {
+        if (typeof rid !== "string" || ids.indexOf(rid) < 0 || Object.prototype.hasOwnProperty.call(out, rid)) return;
+        out[rid] = { t0: t0 + st * k, dur, ease, event: String(ev.id), style };
+      });
+    }));
+    return out;
+  };
+  RT.progress = (win, t) => (win.dur <= 0 ? (t >= win.t0 ? 1.0 : 0.0) : H.ease(win.ease, (t - win.t0) / win.dur));
+  RT.passTime = function (win, frac) {
+    if (win.dur <= 0 || frac <= 0) return win.t0;
+    let lo = 0.0, hi = 1.0;
+    for (let i = 0; i < RK.pass_steps; i++) { const mid = (lo + hi) / 2; if (H.ease(win.ease, mid) >= frac) hi = mid; else lo = mid; }
+    return win.t0 + hi * win.dur;
+  };
+  RT.animatedIds = function (events) {
+    const out = [];
+    (Array.isArray(events) ? events : []).forEach((ev) => {
+      if (!isObj(ev) || RK.actions.indexOf(ev.action) < 0) return;
+      (Array.isArray(ev.targets) ? ev.targets : [ev.target]).forEach((x) => { if (typeof x === "string" && out.indexOf(x) < 0) out.push(x); });
+    });
+    return out;
+  };
+  RT.plan = function (scene, frame, mw, mh) {
+    const want = RT.animatedIds(scene.events);
+    const feats = (scene.features || []).filter((f) => isObj(f) && RK.kinds.indexOf(f.kind) >= 0 && want.indexOf(String(f.id)) >= 0
+      && isObj(f.geometry) && (f.geometry.type === "line" || f.geometry.type === "multiline"));
+    const wins = RT.windows(scene.events, feats.map((f) => String(f.id)));
+    const pos = CH.itemPositions(scene, frame);
+    const out = [];
+    feats.forEach((f) => {
+      const rid = String(f.id);
+      const r = RT.measure(RT.parts(f, frame, mw, mh));
+      if (r.total <= 0 || !Object.prototype.hasOwnProperty.call(wins, rid)) return;
+      const win = wins[rid];
+      const cert = RT.segmentCertainty(f, r.seg.length);
+      const wps = [];
+      (Array.isArray(f.waypoints) ? f.waypoints : []).forEach((wid) => {
+        const p = pos[String(wid)];
+        if (!p || !p.length) return;
+        const [s, d] = RT.nearest(r, p[0][0] * mw, p[0][1] * mh);
+        wps.push({ id: String(wid), s, d, t: RT.passTime(win, s / r.total) });
+      });
+      let label = null;
+      if (typeof f.label === "string" && f.label.trim()) {
+        const anc = C.labelAnchor(f, frame);
+        if (anc) { const [s] = RT.nearest(r, anc[0] * mw, anc[1] * mh); label = { s, t: RT.passTime(win, s / r.total) }; }
+      }
+      out.push({ id: rid, kind: f.kind, certainty: f.certainty === undefined ? null : f.certainty, geo: r, cert,
+        runs: RT.runs(r, cert), chevrons: RT.chevrons(r), win, waypoints: wps, label, end: win.t0 + win.dur });
+    });
+    return out;
+  };
+  RT.followSegments = function (scene, routes) {
+    const byId = {};
+    routes.forEach((r) => { byId[r.id] = r; });
+    const out = [];
+    (scene.events || []).forEach((ev, i) => {
+      if (!(isObj(ev) && ev.action === "follow_route")) return;
+      const r = Object.prototype.hasOwnProperty.call(byId, String(ev.target)) ? byId[String(ev.target)] : null;
+      if (!r) return;
+      const t0 = CH.eventStart(ev);
+      const dur = isNum(ev.duration_s) && +ev.duration_s > 0 ? +ev.duration_s : 0.0;
+      const off = Array.isArray(ev.offset) && ev.offset.length === 2 && ev.offset.every(isNum) ? [+ev.offset[0], +ev.offset[1]] : [0.0, 0.0];
+      const blend = isNum(ev.blend_s) ? +ev.blend_s : RK.default_blend_s;
+      out.push({ kind: "follow", id: String(ev.id || `follow.${i}`), t0, t1: t0 + dur, route: r.id,
+        zoom: isNum(ev.zoom) ? +ev.zoom : null, offset: off, smooth: isNum(ev.smooth) ? +ev.smooth : RK.default_smooth,
+        blend: blend < dur ? blend : dur, win: r.win, geo: { pts: r.geo.pts, seg: r.geo.seg, cum: r.geo.cum, total: r.geo.total } });
+    });
+    return out;
+  };
+  RT.followPoint = function (seg, p) {
+    const g = seg.geo;
+    const a = p * g.total;
+    if (seg.smooth <= 0) { const q = RT.pointAt(g, a); return [q[0], q[1]]; }
+    const N = RK.smooth_samples, h = (N - 1) / 2, w = seg.smooth * g.total;
+    let sx = 0.0, sy = 0.0;
+    for (let k = 0; k < N; k++) { const q = RT.pointAt(g, a + (k - h) / h * w); sx = sx + q[0]; sy = sy + q[1]; }
+    return [sx / N, sy / N];
+  };
+  RT.followView = function (seg, p, vp) {
+    const [x, y] = RT.followPoint(seg, p);
+    const z = seg.zoom, s = vp.base * z;
+    return H.clampCamera({ x: x / vp.mw - seg.offset[0] * vp.w / (s * vp.mw), y: y / vp.mh - seg.offset[1] * vp.h / (s * vp.mh), zoom: z }, vp);
+  };
+  RT.finishFollow = function (seg, prev, vp) {
+    if (seg.zoom === null) seg.zoom = prev.zoom;
+    seg.zoom = H.clampCamera({ zoom: seg.zoom }, vp).zoom;
+    seg.end_view = RT.followView(seg, RT.progress(seg.win, seg.t1), vp);
+    return seg;
+  };
+  RT.followCamera = function (t, seg, vp) {
+    const F = RT.followView(seg, RT.progress(seg.win, t), vp);
+    if (seg.blend > 0 && t < seg.t0 + seg.blend) return CH.interp(seg.from, F, H.ease(RK.blend_ease, (t - seg.t0) / seg.blend), vp);
+    return F;
+  };
+  RT.followSamples = function (seg, vp) {
+    const p0 = RT.progress(seg.win, seg.t0), p1 = RT.progress(seg.win, seg.t1);
+    const out = [];
+    const first = RT.followView(seg, p0, vp);
+    if (seg.blend > 0) {
+      const a = seg.from;
+      out.push([H.clampCamera({ x: (a.x + first.x) / 2, y: (a.y + first.y) / 2, zoom: Math.sqrt(a.zoom * first.zoom) }, vp), false]);
+    }
+    const N = RK.follow_samples;
+    for (let k = 0; k <= N; k++) out.push([RT.followView(seg, p0 + (p1 - p0) * k / N, vp), k === N]);
+    return out;
+  };
+  C.legacyAsChoreography = function (camera) {
+    const raw = isObj(camera) ? camera : {};
+    const out = { start: H.parseCamera(raw.from || raw.to), keyframes: [] };
+    const d = raw.duration_s;
+    if (raw.to != null && isNum(d) && d > 0) {
+      out.keyframes.push({ id: "camera.move", to: H.parseCamera(raw.to), at_s: raw.at_s !== undefined ? raw.at_s : 0, duration_s: d,
+        ease: raw.ease !== undefined ? raw.ease : HC.default_ease });
+    }
+    return out;
+  };
 
   /* ------------------------------------------------------------------ the whole plan (map_plan.py) */
   const parse = (v) => { if (typeof v !== "string") return v; try { return JSON.parse(v); } catch (_) { return null; } };
@@ -525,11 +755,14 @@
     const stack = C.layerStack(parse(slide.layers));
     const visible = stack.filter((x) => x.visible).map((x) => x.id);
     const vp = H.viewport(width, height, frame.width, frame.height, "cover");
-    const camera = parse(slide.camera);
+    let camera = parse(slide.camera);
     let track = null, rest = null, cams;
+    scene.events = parse(slide.events) || [];
+    const routes = RT.plan(scene, frame, frame.width, frame.height);   // Phase 2.2: animated routes
+    const follow = RT.followSegments(scene, routes);
+    if (follow.length && !CH.isChoreography(camera)) camera = C.legacyAsChoreography(camera);
     if (CH.isChoreography(camera)) {   // Phase 2.2: keyframes (+ follow segments); labels checked along the whole path
-      scene.events = parse(slide.events) || [];
-      track = CH.buildTrack(camera, scene, frame, vp);
+      track = CH.buildTrack(camera, scene, frame, vp, follow);
       const smp = CH.samples(track, vp);
       cams = smp.map((r) => r[0]);
       rest = smp.map((r) => r[1]);
@@ -551,7 +784,7 @@
     reqs.forEach((q) => { q.pts = cams.map((c) => H.toViewport(q.u, q.v, c, vp)); });
     const placed = C.place(reqs, width, height, obstacles, rest);
     return { frame: frame.describe(), stack, cameras: cams, symbols: syms, labels: placed,
-      legend: { rows, box: lbox }, cartouche: cbox, track, rest, _frame: frame, _vp: vp, _requests: reqs };
+      legend: { rows, box: lbox }, cartouche: cbox, track, rest, routes, _frame: frame, _vp: vp, _requests: reqs };
   };
 
   /* ------------------------------------------------------------------ basemaps (generated history-geodata.js) */

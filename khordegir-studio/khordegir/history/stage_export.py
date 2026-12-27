@@ -13,6 +13,7 @@ from typing import Any, Dict, Tuple
 
 from . import cartography as K
 from . import choreo as CH
+from . import routes as R
 from . import contract as C
 from . import labels as L
 from . import projection as P
@@ -82,6 +83,11 @@ def carto_payload() -> Dict[str, Any]:
                                 "period_ls": L.CART_PERIOD_LS}},
         # Phase 2.2 camera choreography (history/choreo.py)
         "choreo": {"default_fit_padding": CH.DEFAULT_FIT_PADDING, "sample_eases": list(CH.SAMPLE_EASES)},
+        "routes": {"kinds": list(R.ROUTE_KINDS), "actions": list(R.ROUTE_ACTIONS), "style_keys": list(R.ROUTE_STYLE_KEYS),
+                   "style_defaults": dict(R.ROUTE_STYLE_DEFAULTS), "chevron_spacing": R.CHEVRON_SPACING,
+                   "smooth_samples": R.FOLLOW_SMOOTH_SAMPLES, "default_smooth": R.DEFAULT_SMOOTH,
+                   "default_blend_s": R.DEFAULT_BLEND_S, "follow_samples": R.FOLLOW_SAMPLES, "pass_steps": R.PASS_STEPS,
+                   "blend_ease": R.FOLLOW_BLEND_EASE},
         "metrics": {"upm": L.metrics()["upm"],
                     "weights": {w: {"fallback": v["fallback"], "advances": v["advances"]}
                                 for w, v in L.metrics()["weights"].items()}},
