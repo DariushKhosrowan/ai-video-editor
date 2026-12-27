@@ -459,3 +459,122 @@ def test_a_conquest_highlights_only_the_conqueror_own_gain():
                         "change": "loss", "at_s": 10, "duration_s": 1})
     tr = _plan(s)["transitions"][-1]
     assert tr["subject"] == "pol.b" and tr["shown"] == ["st.b1"] and tr["cut"] == []
+
+
+# ------------------------------------------------------------------------------------------- example + real Stage
+import yaml  # noqa: E402
+
+EXAMPLE = ROOT / "examples" / "history-territories"
+BUILD_TOOL = ROOT / "docs" / "historical-visual-system" / "tools" / "build_territory_example.py"
+
+
+def _example():
+    return yaml.safe_load((EXAMPLE / "video.yaml").read_text(encoding="utf-8"))
+
+
+def test_example_lints_clean_and_every_claim_is_sourced():
+    from khordegir.lint import lint_video
+    items = lint_video(EXAMPLE)
+    (EXAMPLE / "script.md").unlink(missing_ok=True)  # lint writes a script preview; not part of the example
+    assert [m for _, lvl, m in items if lvl == "ERROR"] == []
+    # the only warnings are the generic opening-pacing rule (a history beat holds longer than ~5 s); no dropped labels
+    assert all("opening (first 60 s)" in m for _, lvl, m in items if lvl == "WARN"), items
+    doc = _example()
+    srcs = {s["id"]: s for s in doc["history"]["sources"]}
+    assert all(s.get("url", "").startswith("https://") and s.get("supports") for s in srcs.values()
+               if s["type"] != "editorial_note")
+    states = [f for sl in doc["slides"] for f in sl["features"] if T.is_state(f)]
+    assert len(states) == 19 and all(f.get("source_refs") for f in states)
+    for f in states:   # every state is cited by a source that says it supports it (beyond the editorial note)
+        assert any(f["id"] in srcs[r].get("supports", []) for r in f["source_refs"]), f["id"]
+    by = {f["id"]: f for f in states}
+    # Media's extent is disputed, and every Persian state containing it says so with conjectural borders
+    assert by["st.media.553"]["certainty"] == "disputed"
+    assert all(by[i]["certainty"] == "disputed" and by[i]["boundary"] == "conjectural"
+               for i in ("st.persia.550", "st.persia.547", "st.persia.539", "st.persia.525"))
+    claim = by["st.seleucus.claim"]
+    assert claim["status"] == "claimed" and claim["polity"] == "pol.seleucus"
+    evs = {e["id"]: e for sl in doc["slides"] for e in sl["events"]}
+    assert evs["ev.lydia"]["date_label"] == "547 or 546 BCE"   # the source's own uncertainty, not a chosen year
+    assert [evs[i]["change"] for i in ("ev.merge", "ev.lydia", "ev.babylon", "ev.egypt", "ev.ipsus")] == \
+        ["merge", "expansion", "expansion", "expansion", "fragmentation"]
+
+
+def test_example_build_tool_is_reproducible():
+    pytest.importorskip("shapely")
+    r = subprocess.run(["python3", str(BUILD_TOOL), "--check"], capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0, r.stdout + r.stderr
+
+
+def _stage(slide_index, times, extra=""):
+    pw = pytest.importorskip("playwright.sync_api")
+    from khordegir.project import load_project
+    from khordegir.render import _prepare_stage_slide
+    proj = load_project(EXAMPLE, auto_lipsync=False, fps=30)
+    slide = _prepare_stage_slide(proj["slides"][slide_index], "16:9", fps=30)
+    out = []
+    try:
+        with pw.sync_playwright() as p:
+            from khordegir.browser import launch_chromium
+            b = launch_chromium(p)
+            page = b.new_page(viewport={"width": 1920, "height": 1080})
+            errors = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+            page.route(re.compile(r"^https?://"), lambda r: r.abort())
+            page.goto((STAGE / "stage.html").as_uri() + "?format=16:9", wait_until="load")
+            page.evaluate("async ([s, th]) => await Stage.load(s, {theme: th, format: '16:9', fps: 30})", [slide, proj["theme"]])
+            for t in times:
+                page.evaluate("t => Stage.seek(t)", t)
+                out.append(page.evaluate("""() => ({
+                  state: Stage._historyTerritories,
+                  states: Array.from(document.querySelectorAll('#stage [data-state]')).map(g => [g.getAttribute('data-state'), g.getAttribute('visibility')]),
+                  hl: Array.from(document.querySelectorAll('#stage [data-highlight]')).map(g => [g.getAttribute('data-highlight'), g.getAttribute('data-transition')]),
+                  chip: Array.from(document.querySelectorAll('#stage [data-territory-chip] text')).map(t => [t.textContent, +t.getAttribute('fill-opacity')]),
+                  labels: Array.from(document.querySelectorAll('#stage [data-label]')).map(g => [g.getAttribute('data-label'), g.getAttribute('opacity')]),
+                  layers: Array.from(document.querySelectorAll('#stage svg g[data-layer]')).map(g => g.getAttribute('data-layer')),
+                  routesSvg: !!document.querySelector('#stage svg[data-svg="routes"] g[data-layer="territories"]'),
+                  err: document.body.innerText.includes('history_map:')})"""))
+            b.close()
+    except Exception as exc:
+        if "Executable doesn't exist" in str(exc) or "playwright install" in str(exc):
+            pytest.skip("Playwright Chromium not installed")
+        raise
+    return out, [e for e in errors if "net::ERR" not in e and "Failed to load resource" not in e]
+
+
+def test_real_stage_draws_the_territory_plan():
+    doc = _example()
+    s = doc["slides"][0]
+    times = [0.5, 3.5, 5.8, 10.1, 16.0, 23.0]
+    got, errors = _stage(0, times)
+    assert errors == []
+    fr = MapFrame(s["map"])
+    tp = T.plan(s, fr, fr.width, fr.height)
+    for t, g in zip(times, got):
+        assert not g["err"]
+        py = [[x["id"], T.state_alpha(x, t)] for x in tp["states"]]
+        assert [x[0] for x in g["state"]] == [x[0] for x in py]
+        for (_, a), (_, b) in zip(g["state"], py):
+            assert abs(a - b) <= 1e-12, t
+        assert [x[0] for x in g["states"]] == [x["id"] for x in tp["states"]]
+        # one label per polity, faded with its states (the 4 dropped-free polity labels of slide 1)
+        lab = dict(g["labels"])
+        for p in tp["polities"]:
+            if p["id"] in lab:
+                assert abs(float(lab[p["id"]]) - T.polity_alpha(tp, p["id"], t)) <= 1e-4, (t, p["id"])
+        chip = [round(a, 4) for _, a in g["chip"]]
+        assert chip == [round(a, 4) for a in T.chip_alphas(tp, t)]
+    assert ["old_border", "ev.merge"] in got[0]["hl"] and ["gain", "ev.lydia"] in got[0]["hl"]
+    assert got[0]["routesSvg"]                    # dynamic territories re-rasterise in the per-frame <svg>
+    assert "units" not in got[0]["layers"] and "territories" in got[0]["layers"]
+
+
+def test_real_stage_draws_the_claim_over_the_partition():
+    got, errors = _stage(1, [3.0, 8.0, 12.5])
+    assert errors == []
+    st = [dict(g["state"]) for g in got]
+    assert st[0]["st.antigonus.303"] == 1.0 and st[0]["st.seleucus.claim"] == 0.0
+    assert st[1]["st.antigonus.303"] == 0.0 and st[1]["st.ptolemy.301"] == 1.0
+    assert st[2]["st.seleucus.claim"] == 1.0 and st[2]["st.ptolemy.301"] == 1.0   # claim drawn over control
+    assert ["new_border", "ev.ipsus"] in got[0]["hl"]
