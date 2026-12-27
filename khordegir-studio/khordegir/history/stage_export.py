@@ -77,6 +77,20 @@ def units_payload() -> Dict[str, Any]:
         "unit_types": list(U.UNIT_TYPES), "side_colors": list(U.SIDE_COLORS), "lane_colors": list(C.LANE_COLORS),
         "placements": list(U.PLACEMENTS), "default_placement": U.DEFAULT_PLACEMENT, "default_aspect": U.DEFAULT_ASPECT,
         "paints": list(U.PAINTS), "packs": packs,
+        "battle": battle_payload(),
+    }
+
+
+def battle_payload() -> Dict[str, Any]:
+    """Phase 3.2 battle tables (history/battle.py) shared with Stage.history.units.battle."""
+    from . import battle as B
+    return {
+        "actions": {"move": B.MOVE, "state": B.STATE, "strength": B.STRENGTH, "engage": B.ENGAGE},
+        "unit_states": list(B.UNIT_STATES), "state_fill": dict(B.STATE_FILL), "state_symbol": dict(B.STATE_SYMBOL),
+        "uncertain": list(B.UNCERTAIN), "phase_tags": dict(B.PHASE_TAGS), "engage_draw_s": B.ENGAGE_DRAW_S,
+        "engage_draw_frac": B.ENGAGE_DRAW_FRAC, "engage_fade_s": B.ENGAGE_FADE_S, "engage_ease": B.ENGAGE_EASE,
+        "phase_fade_s": B.PHASE_FADE_S, "phase_box": dict(B.PHASE_BOX), "token": dict(B.TOKEN),
+        "eases": list(M.EASES), "default_ease": M.DEFAULT_EASE,
     }
 
 

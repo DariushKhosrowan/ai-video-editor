@@ -460,11 +460,14 @@
     const z = Math.exp(Math.log(a.zoom) + (Math.log(b.zoom) - Math.log(a.zoom)) * e);
     return H.clampCamera({ x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e, zoom: z }, vp);
   };
-  CH.buildTrack = function (camera, scene, frame, vp, follow) {
+  /* Phase 3.2 hooks (choreo.py build_track): posAt(t) → {id: points} of moving units merged over the static positions;
+     extraWindows {id: [start, end]} (battle phases) a keyframe may start "on" (events win a shared id) */
+  const posMerged = (pos, posAt, t) => (posAt ? Object.assign({}, pos, posAt(t)) : pos);
+  CH.buildTrack = function (camera, scene, frame, vp, follow, posAt, extraWindows) {
     const cam = isObj(camera) ? camera : {};
     const pos = CH.itemPositions(scene, frame);
-    const windows = CH.eventWindows(scene.events);
-    const start = CH.resolveView(cam.start, H.clampCamera({ x: 0.5, y: 0.5, zoom: 1.0 }, vp), pos, vp);
+    const windows = Object.assign({}, extraWindows || {}, CH.eventWindows(scene.events));
+    const start = CH.resolveView(cam.start, H.clampCamera({ x: 0.5, y: 0.5, zoom: 1.0 }, vp), posMerged(pos, posAt, 0.0), vp);
     const pending = [];
     (Array.isArray(cam.keyframes) ? cam.keyframes : []).forEach((kf, i) => {
       if (!isObj(kf)) return;
@@ -481,7 +484,7 @@
     pending.forEach(([, , s0]) => {
       const seg = Object.assign({}, s0);
       seg.from = prev;
-      if (seg.kind === "move") { seg.to = CH.resolveView(seg._to, prev, pos, vp); delete seg._to; prev = seg.to; }
+      if (seg.kind === "move") { seg.to = CH.resolveView(seg._to, prev, posMerged(pos, posAt, seg.t1), vp); delete seg._to; prev = seg.to; }
       else prev = RT.finishFollow(seg, prev, vp).end_view;
       segs.push(seg);
     });
@@ -775,9 +778,11 @@
     scene.events = parse(slide.events) || [];
     const routes = RT.plan(scene, frame, frame.width, frame.height);   // Phase 2.2: animated routes
     const follow = RT.followSegments(scene, routes);
+    const bp = C.battlePlan(slide, frame);   // Phase 3.2: unit movements / phases (null without units or phases)
     if (follow.length && !CH.isChoreography(camera)) camera = C.legacyAsChoreography(camera);
     if (CH.isChoreography(camera)) {   // Phase 2.2: keyframes (+ follow segments); labels checked along the whole path
-      track = CH.buildTrack(camera, scene, frame, vp, follow);
+      const hk = C.battleHooks(bp);
+      track = CH.buildTrack(camera, scene, frame, vp, follow, hk.posAt, hk.extraWindows);
       const smp = CH.samples(track, vp);
       cams = smp.map((r) => r[0]);
       rest = smp.map((r) => r[1]);
@@ -795,11 +800,48 @@
     const obstacles = C.symbolBoxes(syms);
     if (cbox) obstacles.push(cams.map(() => cbox));
     if (lbox) obstacles.push(cams.map(() => lbox));
+    let pbox = null;
+    if (bp) {   // Phase 3.2: the phase indicator and the unit tokens (where they rest) are fixed obstacles
+      pbox = H.units.battle.phaseBox(bp.phases, width);
+      if (pbox) obstacles.push(cams.map(() => pbox));
+      C.unitObstacles(slide, frame, bp, cams, vp).forEach((o) => obstacles.push(o));
+    }
     const reqs = C.labelRequests(scene, frame, visible);
     reqs.forEach((q) => { q.pts = cams.map((c) => H.toViewport(q.u, q.v, c, vp)); });
     const placed = C.place(reqs, width, height, obstacles, rest);
     return { frame: frame.describe(), stack, cameras: cams, symbols: syms, labels: placed,
-      legend: { rows, box: lbox }, cartouche: cbox, track, rest, routes, _frame: frame, _vp: vp, _requests: reqs };
+      legend: { rows, box: lbox }, cartouche: cbox, track, rest, routes, battle: bp, phase_box: pbox, _frame: frame, _vp: vp, _requests: reqs };
+  };
+  /* Phase 3.2 (map_plan.py battle_plan / battle_hooks / unit_obstacles): the battle timeline lives in
+     Stage.history.units.battle (history-units.js, loaded after this file; called at plan time only) */
+  C.battlePlan = function (slide, frame) {
+    const units = parse(slide.units), phases = parse(slide.phases);
+    if (!(Array.isArray(units) && units.length) && !(Array.isArray(phases) && phases.length)) return null;
+    if (!H.units || !H.units.battle) throw new Error("Stage.history.units is not loaded (history-units.js): units / phases need it");
+    const scene = {};
+    ["units", "sides", "events", "phases", "unit_pack"].forEach((k) => { const v = parse(slide[k]); scene[k] = v === undefined ? null : v; });
+    return H.units.battle.plan(scene, frame.width / frame.height);
+  };
+  C.battleHooks = function (bp) {
+    if (!bp) return { posAt: null, extraWindows: null };
+    const ew = {};
+    bp.phases.forEach((p) => { ew[p.id] = [p.t0, p.t1]; });
+    return { posAt: bp.order.length ? ((t) => H.units.battle.positionsAt(bp, t)) : null, extraWindows: ew };
+  };
+  C.unitObstacles = function (slide, frame, bp, cams, vp) {
+    const UJ = H.units, out = [];
+    const items = {};
+    UJ.plan(slide, frame.width / frame.height).forEach((it) => { items[it.id] = it; });
+    bp.order.forEach((id) => {
+      const it = items[id], tr = bp.units[id];
+      if (!it) return;
+      const box = UJ.battle.tokenBox(it, tr.versions, tr.states.length > 0);
+      if (!box) return;
+      [tr.rest0].concat(tr.moves.map((m) => m.to)).forEach((r) => {
+        out.push(cams.map((c) => { const xy = H.toViewport(r.u, r.v, c, vp); return [xy[0] + box[0], xy[1] + box[1], box[2], box[3]]; }));
+      });
+    });
+    return out;
   };
 
   /* ------------------------------------------------------------------ basemaps (generated history-geodata.js) */

@@ -1285,6 +1285,78 @@ window.HISTORY_CONTRACT = {
   ]
  },
  "units": {
+  "battle": {
+   "actions": {
+    "engage": "engage",
+    "move": "move_unit",
+    "state": "unit_state",
+    "strength": "unit_strength"
+   },
+   "default_ease": "soft_in_out",
+   "eases": [
+    "linear",
+    "soft_in_out",
+    "soft_out",
+    "slow_in_out",
+    "gentle_settle"
+   ],
+   "engage_draw_frac": 0.4,
+   "engage_draw_s": 0.8,
+   "engage_ease": "soft_out",
+   "engage_fade_s": 0.5,
+   "phase_box": {
+    "caption": 20.0,
+    "gap": 6.0,
+    "kicker": 17.0,
+    "kicker_ls": 0.1,
+    "max_caption_px": 620.0,
+    "pad_x": 24.0,
+    "pad_y": 16.0,
+    "right": 64.0,
+    "title": 30.0,
+    "top": 56.0
+   },
+   "phase_fade_s": 0.4,
+   "phase_tags": {
+    "disputed": "accounts differ",
+    "low": "account uncertain",
+    "unknown": "sequence unknown"
+   },
+   "state_fill": {
+    "active": 1.0,
+    "destroyed": 0.2,
+    "routed": 0.45,
+    "withdrawing": 0.8
+   },
+   "state_symbol": {
+    "active": 1.0,
+    "destroyed": 0.45,
+    "routed": 1.0,
+    "withdrawing": 1.0
+   },
+   "token": {
+    "gap": 8.0,
+    "label": 22.0,
+    "label_weight": 600,
+    "line": 1.2,
+    "pad": 4.0,
+    "strength": 18.0,
+    "symbol_px": 46.0,
+    "tag": 16.0,
+    "tag_gap": 6.0
+   },
+   "uncertain": [
+    "low",
+    "disputed",
+    "unknown"
+   ],
+   "unit_states": [
+    "active",
+    "routed",
+    "withdrawing",
+    "destroyed"
+   ]
+  },
   "compass": {
    "east": 90.0,
    "north": 0.0,

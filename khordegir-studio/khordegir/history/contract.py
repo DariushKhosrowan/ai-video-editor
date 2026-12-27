@@ -32,7 +32,8 @@ CERTAINTY = ("high", "medium", "low", "disputed", "unknown")
 ASSERTIVE_CERTAINTY = frozenset({"high", "medium"})
 
 VISUAL_ACTIONS = ("reveal", "draw", "place", "move", "fill", "shift", "highlight", "connect", "compare", "settle",
-                  "reveal_route", "follow_route")  # the last two: HSD 1.4 route animation (history/routes.py)
+                  "reveal_route", "follow_route",  # HSD 1.4 route animation (history/routes.py)
+                  "move_unit", "unit_state", "unit_strength", "engage")  # Phase 3.2 battle events (history/battle.py)
 # easing tokens AI / authors may use; each maps to an existing Stage ease name (stage/core.js S.ease)
 EASE_TOKENS = {
     "linear": "none",
@@ -115,8 +116,17 @@ SCENE_COLLECTIONS = {
     "events": {"required": ("id", "action", "duration_s"),
                "optional": ("target", "cue", "fallback_s", "at_s", "at", "ease",
                             # HSD 1.4 route animation (reveal_route / follow_route; history/routes.py)
-                            "targets", "stagger_s", "route_style", "zoom", "offset", "smooth", "blend_s"),
+                            "targets", "stagger_s", "route_style", "zoom", "offset", "smooth", "blend_s",
+                            # Phase 3.2 battle events (move_unit / unit_state / unit_strength / engage; history/battle.py);
+                            # state / engagement / strength claims carry their own certainty + sources (battle_issues)
+                            "to", "path", "formation", "facing", "state", "strength", "casualties", "certainty",
+                            "source_refs", "note", "label", "against"),
                "factual": False},
+    # battle phases (Phase 3.2, history/battle.py): named time windows of a battle scene; a phase is a claim (this
+    # happened, in this order) — certainty + sources like any other claim
+    "phases": {"required": ("id", "label", "at_s", "duration_s", "certainty"),
+               "optional": ("caption", "source_refs"),
+               "factual": True},
 }
 SCENE_TOP_KEYS = ("id", "contract", "seed", "period_label", "period", "chronology_order", "coordinate_space",
                   "map_asset", "source_refs", "asset_refs", "map", "layers", "legend", "timeline", "unit_pack") + tuple(SCENE_COLLECTIONS)

@@ -276,4 +276,280 @@
     });
     return out;
   };
+  /* ------------------------------------------------------------------ battle.py (Phase 3.2) */
+  /* Unit movements, formation / facing changes, states, strength changes, engagements and phases: the twin of
+     khordegir/history/battle.py (same operations, same order). Route arc length from Stage.history.carto.routes
+     (history/routes.py measure / point_at), easing from Stage.history.ease. Pure: no DOM, no clock. */
+  const BT = T.battle;
+  const B = U.battle = {};
+  const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+  const parseJ = (v) => { if (typeof v !== "string") return v; try { return JSON.parse(v); } catch (_) { return null; } };
+  const isPt = (p) => Array.isArray(p) && p.length === 2 && p.every(isUnit);
+  B.eventStart = (ev) => (isNum(ev.at_s) ? +ev.at_s : isNum(ev.fallback_s) ? +ev.fallback_s : 0.0);
+  B.eventDur = (ev) => (isNum(ev.duration_s) && +ev.duration_s > 0 ? +ev.duration_s : 0.0);
+  const ACTS = [BT.actions.move, BT.actions.state, BT.actions.strength, BT.actions.engage];
+  B.battleEvents = function (events) {
+    const out = [];
+    (Array.isArray(events) ? events : []).forEach((e, i) => { if (isObj(e) && ACTS.indexOf(e.action) >= 0) out.push([i, e]); });
+    out.sort((a, b) => (B.eventStart(a[1]) - B.eventStart(b[1])) || (a[0] - b[0]));
+    return out;
+  };
+  B.turn = function (f0, f1) {
+    const d = pyMod(f1 - f0 + 540.0, 360.0) - 180.0;
+    return d === -180.0 ? 180.0 : d + 0.0;
+  };
+  B.sameFormation = (a, b) => ["type"].concat(T.formation_fields).every((k) => a[k] === b[k]);
+  B.stateTag = function (state, certainty) {
+    if (state === "active") return null;
+    if (certainty === "low" || certainty === "unknown") return state + "?";
+    if (certainty === "disputed") return state + " (disputed)";
+    return state;
+  };
+  B.phaseKicker = function (index, count, certainty) {
+    let txt = `Phase ${index + 1} / ${count}`;
+    if (Object.prototype.hasOwnProperty.call(BT.phase_tags, certainty)) txt += " · " + BT.phase_tags[certainty];
+    return txt.toUpperCase();
+  };
+  const strengthText = (st) => (isObj(st) ? U.strengthLabel(st) : null);
+  const RTf = () => {
+    const RT = H.carto && H.carto.routes;
+    if (!RT) throw new Error("Stage.history.carto is not loaded (history-carto.js): battle movement needs its route math");
+    return RT;
+  };
+
+  B.plan = function (scene, aspect) {
+    const RT = RTf();
+    const units = parseJ(scene.units) || [], sides = parseJ(scene.sides) || [], events = parseJ(scene.events) || [];
+    const colors = U.sideColors(sides);
+    const tracks = {}, order = [];
+    (Array.isArray(units) ? units : []).forEach((u) => {
+      if (!(isObj(u) && typeof u.id === "string" && Object.prototype.hasOwnProperty.call(colors, u.side) && isPt(u.anchor))) return;
+      let form, facing;
+      try { form = U.parse(u.formation === undefined ? null : u.formation); facing = U.parseFacing(u.facing === undefined ? null : u.facing); }
+      catch (e) { if (e instanceof FormationError) return; throw e; }
+      const rest = { u: +u.anchor[0], v: +u.anchor[1], formation: u.formation === undefined ? null : u.formation, spec: form, facing };
+      const st = isObj(u.strength) ? u.strength : null;
+      tracks[u.id] = { id: u.id, side: u.side, rest0: rest, moves: [], states: [],
+        versions: [{ t0: 0.0, dur: 0.0, strength: strengthText(st), casualties: null }],
+        max_blocks: U.layout(rest.formation, facing).length };
+      order.push(u.id);
+    });
+    const sideVersions = {};
+    (Array.isArray(sides) ? sides : []).forEach((sd) => {
+      if (isObj(sd) && typeof sd.id === "string") {
+        sideVersions[sd.id] = [{ t0: 0.0, dur: 0.0, strength: strengthText(isObj(sd.strength) ? sd.strength : null), casualties: null }];
+      }
+    });
+    const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+    const engagements = [];
+    const cur = {};
+    order.forEach((id) => { cur[id] = tracks[id].rest0; });
+    B.battleEvents(events).forEach(([, ev]) => {
+      const act = ev.action, t0 = B.eventStart(ev), dur = B.eventDur(ev), tg = ev.target;
+      if (act === BT.actions.move && typeof tg === "string" && has(tracks, tg)) {
+        const a = cur[tg];
+        let pts = [];
+        if (isPt(ev.to)) pts = [ev.to];
+        else if (Array.isArray(ev.path) && ev.path.length && ev.path.every(isPt)) pts = ev.path.slice();
+        let form1, face1;
+        try {
+          form1 = ev.formation !== undefined && ev.formation !== null ? U.parse(ev.formation) : a.spec;
+          face1 = ev.facing !== undefined && ev.facing !== null ? U.parseFacing(ev.facing) : a.facing;
+        } catch (e) { if (e instanceof FormationError) return; throw e; }
+        const b = { u: pts.length ? +pts[pts.length - 1][0] : a.u, v: pts.length ? +pts[pts.length - 1][1] : a.v,
+          formation: ev.formation !== undefined && ev.formation !== null ? ev.formation : a.formation, spec: form1, facing: face1 };
+        const line = [[a.u * aspect, a.v]].concat(pts.map((p) => [+p[0] * aspect, +p[1]]));
+        const geo = RT.measure([line]);
+        const ease = BT.eases.indexOf(ev.ease) >= 0 ? ev.ease : BT.default_ease;
+        const same = B.sameFormation(a.spec, form1);
+        const l0 = local(a.spec), l1 = local(form1);
+        const mode = same ? "keep" : (l0.length === l1.length ? "morph" : "fade");
+        tracks[tg].moves.push({ event: String(ev.id), t0, t1: t0 + dur, ease, geo, from: a, to: b, turn: B.turn(a.facing, face1), mode, l0, l1 });
+        const n = mode === "fade" ? l0.length + l1.length : l1.length;
+        if (n > tracks[tg].max_blocks) tracks[tg].max_blocks = n;
+        cur[tg] = b;
+      } else if (act === BT.actions.state && typeof tg === "string" && has(tracks, tg) && BT.unit_states.indexOf(ev.state) >= 0) {
+        const c = ev.certainty === undefined ? null : ev.certainty;
+        tracks[tg].states.push({ event: String(ev.id), t0, dur, state: ev.state, certainty: c, tag: B.stateTag(ev.state, c) });
+      } else if (act === BT.actions.strength && typeof tg === "string" && (has(tracks, tg) || has(sideVersions, tg))) {
+        const vs = has(tracks, tg) ? tracks[tg].versions : sideVersions[tg];
+        const last = vs[vs.length - 1];
+        const st = isObj(ev.strength) ? strengthText(ev.strength) : last.strength;
+        const cs = isObj(ev.casualties) ? strengthText(ev.casualties) : last.casualties;
+        vs.push({ t0, dur, strength: st, casualties: cs, event: String(ev.id) });
+      } else if (act === BT.actions.engage && typeof tg === "string" && has(tracks, tg) && typeof ev.against === "string"
+          && has(tracks, ev.against) && ev.against !== tg) {
+        const draw = BT.engage_draw_s < BT.engage_draw_frac * dur ? BT.engage_draw_s : BT.engage_draw_frac * dur;
+        const c = ev.certainty === undefined ? null : ev.certainty;
+        engagements.push({ id: String(ev.id), a: tg, b: ev.against, t0, t1: t0 + dur, draw, certainty: c,
+          uncertain: BT.uncertain.indexOf(c) >= 0,
+          label: typeof ev.label === "string" && ev.label.trim() ? ev.label : null });
+      }
+    });
+    const phases = B.phasePlan(scene);
+    let end = 0.0;
+    order.forEach((id) => {
+      tracks[id].moves.forEach((m) => { end = m.t1 > end ? m.t1 : end; });
+      tracks[id].states.forEach((s) => { end = s.t0 + s.dur > end ? s.t0 + s.dur : end; });
+    });
+    engagements.forEach((e) => { end = e.t1 + BT.engage_fade_s > end ? e.t1 + BT.engage_fade_s : end; });
+    phases.forEach((p) => { end = p.t1 > end ? p.t1 : end; });
+    return { aspect, order, units: tracks, sides: sideVersions, engagements, phases, end };
+  };
+
+  B.phasePlan = function (scene) {
+    const raw = parseJ(scene.phases) || [];
+    const items = [];
+    (Array.isArray(raw) ? raw : []).forEach((p, i) => {
+      if (!(isObj(p) && typeof p.id === "string" && typeof p.label === "string" && isNum(p.at_s) && isNum(p.duration_s) && +p.duration_s > 0)) return;
+      items.push([+p.at_s, i, p]);
+    });
+    items.sort((a, b) => (a[0] - b[0]) || (a[1] - b[1]));
+    const n = items.length;
+    return items.map(([t0, , p], k) => {
+      const c = p.certainty === undefined ? null : p.certainty;
+      return { id: p.id, label: p.label.trim(), caption: typeof p.caption === "string" && p.caption.trim() ? p.caption.trim() : null,
+        t0, t1: t0 + +p.duration_s, index: k, count: n, certainty: c, kicker: B.phaseKicker(k, n, c) };
+    });
+  };
+
+  function rotate(loc, facing, Uc, Vc, aspect, o) {
+    const [c, s] = U.cosSin(facing);
+    return loc.map(([x, y, w, h, a]) => ({ u: Uc + ((x * c - y * s) + 0.0), v: Vc + ((x * s + y * c) + 0.0) * aspect, w, h,
+      a: pyMod(facing + a, 360.0) + 0.0, o }));
+  }
+  function restBlocks(st, aspect) {
+    return U.layout(st.formation, st.facing).map((b) => ({ u: st.u + b.x, v: st.v + b.y * aspect, w: b.w, h: b.h, a: b.a, o: 1.0 }));
+  }
+  function lerpLocal(l0, l1, e) {
+    return l0.map((p, i) => {
+      const q = l1[i];
+      return [p[0] + (q[0] - p[0]) * e, p[1] + (q[1] - p[1]) * e, p[2] + (q[2] - p[2]) * e, p[3] + (q[3] - p[3]) * e, p[4] + B.turn(p[4], q[4]) * e];
+    });
+  }
+
+  B.unitAt = function (track, t, aspect) {
+    let rest = track.rest0, active = null;
+    for (const m of track.moves) {
+      if (t >= m.t1) rest = m.to;
+      else if (t > m.t0) { active = m; break; } else break;
+    }
+    let u, v, facing, blocks;
+    if (active === null) {
+      u = rest.u; v = rest.v; facing = rest.facing;
+      blocks = restBlocks(rest, aspect);
+    } else {
+      const m = active;
+      const e = H.ease(m.ease, (t - m.t0) / (m.t1 - m.t0));
+      const a = m.from, geo = m.geo;
+      if (geo.total > 0) { const q = RTf().pointAt(geo, e * geo.total); u = q[0] / aspect; v = q[1]; } else { u = a.u; v = a.v; }
+      facing = pyMod(a.facing + m.turn * e, 360.0) + 0.0;
+      if (m.mode === "keep") blocks = rotate(m.l0, facing, u, v, aspect, 1.0);
+      else if (m.mode === "morph") blocks = rotate(lerpLocal(m.l0, m.l1, e), facing, u, v, aspect, 1.0);
+      else blocks = rotate(m.l0, facing, u, v, aspect, 1.0 - e).concat(rotate(m.l1, facing, u, v, aspect, e));
+    }
+    let cur = -1;
+    track.states.forEach((s, k) => { if (s.t0 <= t) cur = k; });
+    const tags = track.states.map(() => 0.0);
+    let state = "active", fill = 1.0, sym = 1.0;
+    if (cur >= 0) {
+      const s = track.states[cur];
+      const k = s.dur <= 0 ? 1.0 : Math.min(1.0, (t - s.t0) / s.dur);
+      const prev = cur > 0 ? track.states[cur - 1].state : "active";
+      state = s.state;
+      fill = BT.state_fill[prev] + (BT.state_fill[state] - BT.state_fill[prev]) * k;
+      sym = BT.state_symbol[prev] + (BT.state_symbol[state] - BT.state_symbol[prev]) * k;
+      tags[cur] = k;
+      if (cur > 0) tags[cur - 1] = 1.0 - k;
+    }
+    return { u, v, facing, moving: active !== null, blocks, state, fill, symbol: sym, tags, versions: B.versionWeights(track.versions, t) };
+  };
+
+  B.versionWeights = function (vs, t) {
+    let cur = 0;
+    vs.forEach((v, k) => { if (v.t0 <= t && k > 0) cur = k; });
+    const out = vs.map(() => 0.0);
+    const v = vs[cur];
+    const k = cur === 0 || v.dur <= 0 ? 1.0 : Math.min(1.0, (t - v.t0) / v.dur);
+    out[cur] = k;
+    if (cur > 0) out[cur - 1] = 1.0 - k;
+    return out;
+  };
+
+  B.engageAt = function (eng, t) {
+    if (t < eng.t0) return { p: 0.0, o: 0.0 };
+    const p = eng.draw <= 0 ? 1.0 : H.ease(BT.engage_ease, (t - eng.t0) / eng.draw);
+    const o = t <= eng.t1 ? 1.0 : Math.max(0.0, 1.0 - (t - eng.t1) / BT.engage_fade_s);
+    return { p, o };
+  };
+
+  B.phaseAt = function (phases, t) {
+    return phases.map((p) => {
+      if (t < p.t0 || t > p.t1) return 0.0;
+      const f = BT.phase_fade_s < (p.t1 - p.t0) / 2 ? BT.phase_fade_s : (p.t1 - p.t0) / 2;
+      const a = f > 0 ? (t - p.t0) / f : 1.0, b = f > 0 ? (p.t1 - t) / f : 1.0;
+      const o = a < b ? a : b;
+      return o > 1.0 ? 1.0 : o;
+    });
+  };
+
+  B.positionsAt = function (bp, t) {
+    const out = {};
+    bp.order.forEach((id) => {
+      const st = B.unitAt(bp.units[id], t, bp.aspect);
+      const pts = [];
+      st.blocks.forEach((b) => {
+        U.corners({ x: 0.0, y: 0.0, w: b.w, h: b.h, a: b.a }).forEach(([x, y]) => pts.push([b.u + x, b.v + y * bp.aspect]));
+      });
+      out[id] = pts;
+    });
+    return out;
+  };
+
+  B.phaseWindows = function (scene) {
+    const out = {};
+    B.phasePlan(scene).forEach((p) => { out[p.id] = [p.t0, p.t1]; });
+    return out;
+  };
+
+  B.phaseBox = function (phases, width) {
+    if (!phases.length) return null;
+    const tw = H.carto.textWidth, PB = BT.phase_box;
+    let w = 0.0, cap = false;
+    phases.forEach((p) => {
+      [[p.kicker, PB.kicker, 600, PB.kicker_ls, false], [p.label, PB.title, 600, 0.0, false], [p.caption, PB.caption, 400, 0.0, true]].forEach(([txt, size, weight, ls, isCap]) => {
+        if (txt === null) return;
+        let x = tw(txt, size, weight, ls);
+        if (isCap) { cap = true; x = x < PB.max_caption_px ? x : PB.max_caption_px; }
+        w = x > w ? x : w;
+      });
+    });
+    const bw = w + 2 * PB.pad_x;
+    const bh = 2 * PB.pad_y + PB.kicker * 1.3 + PB.gap + PB.title * 1.2 + (cap ? PB.gap + PB.caption * 1.3 : 0.0);
+    return [width - PB.right - bw, PB.top, bw, bh];
+  };
+
+  B.tokenBox = function (item, versions, tags) {
+    const sym = item.pack ? U.resolvePack(item.pack) : { error: "no pack" };
+    if (sym.error) return null;
+    const vb = sym.pack.symbol.viewbox, TK = BT.token, tw = H.carto.textWidth;
+    const k = TK.symbol_px / vb[3];
+    let x0 = vb[0] * k, x1 = (vb[0] + vb[2]) * k;
+    const y0 = vb[1] * k - (tags ? TK.tag_gap + TK.tag * TK.line : 0.0);
+    const widths = [];
+    let h = 0.0;
+    if (item.label) { h = h + TK.label * TK.line; widths.push(tw(String(item.label), TK.label, 600)); }
+    const vs = versions && versions.length ? versions : [{ strength: item.strength_label, casualties: null }];
+    let vh = 0.0;
+    vs.forEach((v) => {
+      let x = 0.0;
+      if (v.strength) { x = x + TK.strength * TK.line; widths.push(tw(String(v.strength), TK.strength, 400)); }
+      if (v.casualties) { x = x + TK.strength * TK.line; widths.push(tw("losses: " + String(v.casualties), TK.strength, 400)); }
+      vh = x > vh ? x : vh;
+    });
+    widths.forEach((w) => { x0 = -w / 2 < x0 ? -w / 2 : x0; x1 = w / 2 > x1 ? w / 2 : x1; });
+    const y1 = (vb[1] + vb[3]) * k + TK.gap + h + vh;
+    const p = TK.pad;
+    return [x0 - p, y0 - p, x1 - x0 + 2 * p, y1 - y0 + 2 * p];
+  };
 })();
