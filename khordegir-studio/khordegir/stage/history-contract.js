@@ -591,6 +591,7 @@ window.HISTORY_CONTRACT = {
    "province": "Province",
    "rivers": "River",
    "roads": "Road",
+   "route_uncertain": "Uncertain stretch of route",
    "terrain": "Mountains",
    "territories": "Territory",
    "trade_route": "Trade route",
@@ -1101,12 +1102,21 @@ window.HISTORY_CONTRACT = {
    "chevron_spacing": 110.0,
    "default_blend_s": 0.8,
    "default_smooth": 0.03,
+   "draw": {
+    "band_opacity": 0.3,
+    "band_width_px": 16.0,
+    "chevron_fade_px": 30.0,
+    "ghost_opacity": 0.22,
+    "head_fade_s": 0.6,
+    "trail_opacity": 0.65
+   },
    "follow_samples": 8,
    "kinds": [
     "road",
     "trade_route",
     "military_route"
    ],
+   "max_trail_px": 600.0,
    "pass_steps": 40,
    "smooth_samples": 9,
    "style_defaults": {

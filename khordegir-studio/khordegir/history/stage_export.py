@@ -87,7 +87,10 @@ def carto_payload() -> Dict[str, Any]:
                    "style_defaults": dict(R.ROUTE_STYLE_DEFAULTS), "chevron_spacing": R.CHEVRON_SPACING,
                    "smooth_samples": R.FOLLOW_SMOOTH_SAMPLES, "default_smooth": R.DEFAULT_SMOOTH,
                    "default_blend_s": R.DEFAULT_BLEND_S, "follow_samples": R.FOLLOW_SAMPLES, "pass_steps": R.PASS_STEPS,
-                   "blend_ease": R.FOLLOW_BLEND_EASE},
+                   "blend_ease": R.FOLLOW_BLEND_EASE, "max_trail_px": R.MAX_TRAIL_PX,
+                   "draw": {"band_width_px": R.BAND_WIDTH_PX, "band_opacity": R.BAND_OPACITY,
+                            "ghost_opacity": R.GHOST_OPACITY, "trail_opacity": R.TRAIL_OPACITY,
+                            "head_fade_s": R.HEAD_FADE_S, "chevron_fade_px": R.CHEVRON_FADE_PX}},
         "metrics": {"upm": L.metrics()["upm"],
                     "weights": {w: {"fallback": v["fallback"], "advances": v["advances"]}
                                 for w, v in L.metrics()["weights"].items()}},

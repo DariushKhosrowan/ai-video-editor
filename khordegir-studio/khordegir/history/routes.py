@@ -53,6 +53,13 @@ FOLLOW_SAMPLES = 8               # label samples along a follow (k = 0..8)
 PASS_STEPS = 40
 WAYPOINT_MAX_PX = 30.0           # map px; farther = lint WARN (the waypoint is not on the route)
 FOLLOW_BLEND_EASE = "soft_in_out"
+# drawing (template.js reads these through HISTORY_CONTRACT.carto.routes; widths in screen px, lengths in map px)
+BAND_WIDTH_PX = 16.0             # soft uncertainty band under an uncertain run
+BAND_OPACITY = 0.30
+GHOST_OPACITY = 0.22             # the whole route, faint and dotted, before the head reaches it (route_style.ghost)
+TRAIL_OPACITY = 0.65             # highlight over the last trail_px map px behind the head
+HEAD_FADE_S = 0.6                # head + trail fade out after the route is fully drawn
+CHEVRON_FADE_PX = 30.0           # a chevron fades in over this much arc after the head passes it
 
 
 def _num(v: Any) -> bool:

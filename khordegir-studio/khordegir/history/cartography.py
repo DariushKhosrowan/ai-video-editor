@@ -143,7 +143,9 @@ LEGEND_TEXT = {
     "trade_route": "Trade route", "military_route": "Military route", "capital": "Capital", "city": "City",
     "port": "Port", "fortress": "Fortress", "battle": "Battle", "empire": "Empire", "province": "Province",
     "uncertain": "Dashed: uncertain / disputed",
+    "route_uncertain": "Uncertain stretch of route",
 }
+ROUTE_KINDS_ANIMATED = ("road", "trade_route", "military_route")  # = routes.ROUTE_KINDS (routes.py imports this module)
 
 
 def _num(v: Any) -> bool:
@@ -548,6 +550,31 @@ def legend_items(scene: Mapping[str, Any], visible_layers: Sequence[str], basema
         kinds = [k for k, v in KINDS.items() if v["layer"] == lid]
         if any(present.get(k) for k in kinds):
             rows.append({"key": lid, "layer": lid, "text": LEGEND_TEXT[lid]})
+    if route_uncertain_present(scene, visible_layers):
+        rows.append({"key": "route_uncertain", "layer": "routes", "text": LEGEND_TEXT["route_uncertain"]})
     if uncertain:
         rows.append({"key": "uncertain", "layer": "legend", "text": LEGEND_TEXT["uncertain"]})
     return rows
+
+
+def route_uncertain_present(scene: Mapping[str, Any], visible_layers: Sequence[str]) -> bool:
+    """Phase 2.2: an animated route (target of a reveal_route / follow_route event) on a visible layer has an
+    uncertain stretch — its own certainty or a `segments` entry low / disputed / unknown. Those stretches are drawn
+    dashed over a soft band, so the legend gets one extra row for that style (the solid route row keys the rest)."""
+    events = scene.get("events") if isinstance(scene.get("events"), list) else []
+    animated = set()
+    for ev in events:
+        if isinstance(ev, Mapping) and ev.get("action") in ("reveal_route", "follow_route"):
+            tg = ev.get("targets") if isinstance(ev.get("targets"), list) else [ev.get("target")]
+            animated.update(str(x) for x in tg if isinstance(x, str))
+    for f in scene.get("features") or []:
+        if not (isinstance(f, Mapping) and f.get("kind") in ROUTE_KINDS_ANIMATED and str(f.get("id")) in animated):
+            continue
+        if KINDS[f["kind"]]["layer"] not in visible_layers:
+            continue
+        if f.get("certainty") in UNCERTAIN:
+            return True
+        for sg in f.get("segments") or []:
+            if isinstance(sg, Mapping) and sg.get("certainty") in UNCERTAIN:
+                return True
+    return False

@@ -229,8 +229,23 @@
       const kinds = Object.keys(K.kinds).filter((k) => K.kinds[k].layer === lid);
       if (kinds.some((k) => present[k])) add(lid, lid);
     });
+    if (C.routeUncertainPresent(scene, visible)) rows.push({ key: "route_uncertain", layer: "routes", text: K.legend_text.route_uncertain });
     if (uncertain) rows.push({ key: "uncertain", layer: "legend", text: K.legend_text.uncertain });
     return rows;
+  };
+  C.routeUncertainPresent = function (scene, visible) {   // cartography.route_uncertain_present (Phase 2.2)
+    const evs = Array.isArray(scene.events) ? scene.events : [];
+    const animated = {};
+    evs.forEach((ev) => {
+      if (!(ev && typeof ev === "object" && (ev.action === "reveal_route" || ev.action === "follow_route"))) return;
+      (Array.isArray(ev.targets) ? ev.targets : [ev.target]).forEach((x) => { if (typeof x === "string") animated[x] = true; });
+    });
+    return (scene.features || []).some((f) => {
+      if (!(f && typeof f === "object" && ["road", "trade_route", "military_route"].indexOf(f.kind) >= 0 && animated[String(f.id)])) return false;
+      if (visible.indexOf(K.kinds[f.kind].layer) < 0) return false;
+      if (K.uncertain.indexOf(f.certainty) >= 0) return true;
+      return (Array.isArray(f.segments) ? f.segments : []).some((sg) => sg && typeof sg === "object" && K.uncertain.indexOf(sg.certainty) >= 0);
+    });
   };
 
   /* ------------------------------------------------------------------ labels (labels.py) */
