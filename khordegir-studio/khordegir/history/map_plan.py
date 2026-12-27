@@ -12,6 +12,7 @@ from typing import Any, Dict, List, Mapping, Optional
 from . import cartography as K
 from . import choreo as CH
 from . import routes as R
+from . import territories as T
 from . import labels as L
 from . import stage_math as M
 from .projection import MapFrame, ProjectionError
@@ -70,7 +71,9 @@ def plan(slide: Mapping[str, Any], width: float, height: float) -> Optional[Dict
     track = None
     rest = None
     scene["events"] = _parse(slide.get("events")) or []
+    scene["polities"] = _parse(slide.get("polities")) or []
     routes = R.plan_routes(scene, frame, frame.width, frame.height)  # Phase 2.2: animated routes
+    terr = T.plan(scene, frame, frame.width, frame.height) if "territories" in visible else None  # Phase 2.3
     follow = R.follow_segments(scene, routes)
     if follow and not CH.is_choreography(camera):
         camera = legacy_as_choreography(camera)
@@ -87,6 +90,8 @@ def plan(slide: Mapping[str, Any], width: float, height: float) -> Optional[Dict
     legend = _parse(slide.get("legend")) or {}
     show_legend = "legend" in visible and legend.get("show", True) is True
     rows = K.legend_items(scene, visible, bool(spec.get("basemap"))) if show_legend else []
+    if terr and show_legend:
+        rows = T.legend_rows(rows, scene, terr, visible)
     lbox = L.legend_box(rows, str(legend.get("title", "Legend")), str(legend.get("position", "bottom_right")),
                         width, height) if show_legend else None
     cbox = L.cartouche_box(str(slide.get("title") or ""), str(slide.get("period_label") or ""))
@@ -95,13 +100,19 @@ def plan(slide: Mapping[str, Any], width: float, height: float) -> Optional[Dict
         obstacles.append([cbox] * len(cams))
     if lbox:
         obstacles.append([lbox] * len(cams))
+    chip = T.chip_box(terr, cbox) if terr else None
+    if chip:
+        obstacles.append([chip] * len(cams))
     reqs = K.label_requests(scene, frame, visible)
+    if terr:  # one label per polity instead of per state (a state's outline changes; its polity's label does not)
+        sids = {x["id"] for x in terr["states"]}
+        reqs = [q for q in reqs if q["id"] not in sids] + T.label_requests(terr, scene, frame, frame.width, frame.height, visible)
     for q in reqs:
         q["pts"] = [list(M.to_viewport(q["u"], q["v"], c, vp)) for c in cams]
     placed = L.place(reqs, width, height, obstacles, rest)
     return {"frame": frame.describe(), "stack": stack, "cameras": cams, "symbols": syms, "labels": placed,
             "legend": {"rows": rows, "box": list(lbox) if lbox else None}, "cartouche": list(cbox) if cbox else None,
-            "track": track, "rest": rest, "routes": routes}
+            "track": track, "rest": rest, "routes": routes, "territories": terr, "chip": list(chip) if chip else None}
 
 
 def dropped_labels(slide: Mapping[str, Any], width: float = 1920, height: float = 1080) -> List[str]:

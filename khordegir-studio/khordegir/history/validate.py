@@ -374,7 +374,18 @@ def validate_scene(scene: Any, ctx: Optional[SceneContext] = None, strict_keys: 
     out.extend(map_issues(scene, ctx, declared))
     from .units import unit_issues  # Phase 3.1: sides, units, unit packs, strengths, formations
     out.extend(unit_issues(scene, ctx))
+    if any(k in scene for k in ("polities", "features", "events")):  # Phase 2.3: polities, territory states + events
+        from .territories import territory_issues
+        out.extend(territory_issues(scene, _map_frame(scene), declared or ctx.contract))
     return out
+
+
+def _map_frame(scene: Dict[str, Any]) -> Any:
+    from .projection import MapFrame, ProjectionError
+    try:
+        return MapFrame(scene["map"]) if isinstance(scene.get("map"), dict) else None
+    except ProjectionError:
+        return None
 
 
 def map_issues(scene: Dict[str, Any], ctx: SceneContext, declared: Optional[Tuple[int, int, int]] = None) -> List[Issue3]:
@@ -549,6 +560,8 @@ def slide_scene_issues(vdir: Path, doc: Dict[str, Any], slides: List[Any], schem
                       if isinstance(s.get("events"), list))
         if s.get("map") is not None and isinstance(s.get("events"), list):  # Phase 2.2: routes run inside the slide
             res.extend((idx, lvl, f"history scene: {msg}") for lvl, msg in _route_timing_lint(s))
+            from .territories import timing_issues as _territory_timing  # Phase 2.3
+            res.extend((idx, lvl, f"history scene: {msg}") for lvl, msg in _territory_timing(scene_of(s), _slide_duration(s)))
         if "camera" in s or follows:  # history_map camera: Phase 1.3 single move, or Phase 2.2 choreography (choreo.py)
             from . import choreo as CH
             if CH.is_choreography(s.get("camera")) or follows:

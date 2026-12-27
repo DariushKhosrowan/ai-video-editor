@@ -211,6 +211,8 @@
     // moves, and then whole), so a frame does not depend on which frames were rendered before it (Chromium rasterises
     // a partly invalidated base map with history-dependent antialiasing). Scenes without animated routes: one <svg>.
     const routeLayers = (plan.routes || []).map((r) => K.kinds[r.kind].layer);
+    const terr = plan.territories;   // Phase 2.3: territory states (Stage.history.territories)
+    if (terr && terr.dynamic) routeLayers.push("territories");   // changing states re-rasterise like routes
     const firstDyn = stack.findIndex((l) => routeLayers.indexOf(l.id) >= 0);
     let svgTop = null;
     if (firstDyn >= 0) {
@@ -310,12 +312,15 @@
     // data features (vector layers), data order inside each layer; animated routes (Phase 2.2) are drawn below
     const animated = {};
     (plan.routes || []).forEach((r) => { animated[r.id] = r; });
+    const terrIds = {};
+    if (terr) terr.states.forEach((x) => { terrIds[x.id] = true; });
     items.forEach((it) => {
       const kd = K.kinds[it.kind];
       const lid = kd.layer;
       const g = it.geometry;
       if (!layerG[lid] || vectorLayers.indexOf(lid) < 0 || g.type === "point") return;
       if (Object.prototype.hasOwnProperty.call(animated, String(it.id))) return;
+      if (terrIds[String(it.id)]) return;   // territory states are drawn by Stage.history.territories (below)
       const st = styleOf(it, lid);
       if (lid === "terrain") { if (g.type === "polygon" || g.type === "multipolygon") st.fill = null; }
       const d = pathD(parts(g), toPxFn(g.space || "lonlat"));
@@ -332,6 +337,19 @@
       }
       if (lid === "territories" && spec.basemap) path.setAttribute("clip-path", "url(#hm-land)");
     });
+
+    /* territory states and transitions (Phase 2.3, Stage.history.territories = history/territories.py): dated
+       outlines per polity, cross-faded (or morphed when the outlines share a structure) by reveal_territory /
+       transition_territory events, with gain / loss / border highlights, claim hatching and certainty edges; one
+       label per polity and a date chip. Drawn once, re-styled on every seek (apply below). */
+    const terrView = terr && layerG.territories ? H.territories.draw({ svgEl, defs, col, mapW, mapH, tp: terr, FONT,
+      mapSpace, clipLand: !!spec.basemap, chip: plan.chip, chipParent: layerG.labels || layerG.legend || layerG.territories }) : null;
+    if (terr) {
+      let end = 0;
+      terr.transitions.forEach((tr) => { const e = tr.t0 + tr.d + (tr.highlight ? tr.hold + H.contract.territories.highlight_fade_s : 0); if (e > end) end = e; });
+      terr.states.forEach((x) => { [x.appear, x.vanish].forEach((w) => { if (w && w.t0 + w.d > end) end = w.t0 + w.d; }); });
+      if (end > 0) Stage.tl.to({ _terr: 0 }, { _terr: 1, duration: end, ease: "none" }, 0); // keeps the changes inside the clip
+    }
 
     /* animated routes (Phase 2.2, Stage.history.carto.routes = history/routes.py): per certainty run a soft band
        (uncertain runs) + the line drawn up to the head, optional ghost of the whole route, a highlight trail behind
@@ -527,7 +545,9 @@
           "font-style": lc.italic ? "italic" : "normal", fill: col(lc.color), stroke: col("atlasPaperLight"),
           "stroke-width": 5, "stroke-linejoin": "round", "paint-order": "stroke" }, outer);
         t.textContent = q.text;
-        labels.push({ pl, q, outer });
+        const tlab = !!(terrView && terrView.labelIds[pl.id]);   // a polity label fades with its states (apply)
+        if (tlab) terrView.bindLabel(pl.id, outer);
+        labels.push({ pl, q, outer, tlab });
       });
     }
 
@@ -576,6 +596,7 @@
             "stroke-opacity": K.routes.draw.band_opacity, "stroke-linecap": "round" }, sw);
           lineSw("atlasInk", 3, K.uncertain_dash);
         }
+        else if (terrView && terrView.legendSwatch(k, sw, sx)) { /* Phase 2.3 territory rows */ }
         else {
           const ss = symbols.find((x) => x.sy.kind === k);
           if (ss) { const c = ss.inner.cloneNode(true); c.setAttribute("transform", `translate(${f2(sx / 2)},0)`); sw.appendChild(c); }
@@ -632,6 +653,7 @@
     });
     if (units.key) Stage.tl.fromTo(units.key, { opacity: 0 }, { opacity: 1, duration: 0.6, ease: H.gsapEase("soft_out"), immediateRender: true }, rAt + rDur);
     labels.forEach((x) => {
+      if (x.tlab) return;
       const tm = timed[x.pl.id] || timing(x.pl.id);
       Stage.tl.fromTo(x.outer, { opacity: 0 }, { opacity: 1, duration: tm.dur, ease: tm.ease, immediateRender: true }, tm.at + tm.dur * 0.35);
     });
@@ -666,6 +688,7 @@
         x.outer.setAttribute("transform", `translate(${f2(xy[0] + x.pl.dx)},${f2(xy[1] + x.pl.dy)})`);
       });
       if (routeViews.length) drawRoutes(t, cam, m);
+      if (terrView) { terrView.apply(t, m); Stage._historyTerritories = terrView.state; }
       // The route layer changes in part every frame; a partly invalidated layer is re-rasterised only inside the damaged
       // rect, and Chromium's antialiasing there depends on earlier frames. A sub-pixel shift that differs for every
       // time (< 1e-4 px, a pure function of t) invalidates the whole layer, so each frame is rasterised from scratch.
