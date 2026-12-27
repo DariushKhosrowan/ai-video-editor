@@ -1,0 +1,39 @@
+{
+ "name": "history_map",
+ "label": "History map (registry base map, places from data, deterministic camera)",
+ "aliases": ["historical_map", "نقشه_تاریخی"],
+ "category": "map",
+ "order": 72,
+ "version": 1,
+ "history_scene": true,
+ "description": "نقشه‌ی تاریخی · Historical documentary map scene (HSD contract). The base map comes only from the asset registry (map_asset id), places are normalised map_viewbox coordinates [0,1] with certainty and sources, timing comes from events (reveal / place), and the camera moves deterministically from `camera.from` to `camera.to` with a contract easing token. Phase 1.3 foundation: base map, place markers and labels, one camera move; routes, territories and the full map engine arrive in Phase 2.",
+ "fields": [
+  {"key": "title", "label": "Scene title (optional cartouche)", "type": "text", "editable": true},
+  {"key": "period_label", "label": "Period label shown under the title (never a machine date)", "type": "text", "editable": true},
+  {"key": "map_asset", "label": "Base map asset id from the history asset registry (e.g. map.synthetic.open_valley)", "type": "text", "required": true},
+  {"key": "places", "label": "places [{id, label, x, y, certainty, kind, priority, source_refs}] — x/y normalised 0..1 (1–12)", "type": "list", "required": true, "max_items": 12},
+  {"key": "events", "label": "events [{id, action: reveal|place, target, at_s | cue+fallback_s, duration_s, ease}]", "type": "list"},
+  {"key": "camera", "label": "camera {from:{x,y,zoom}, to:{x,y,zoom}, at_s, duration_s, ease} — normalised centre, zoom 1–8", "type": "text"},
+  {"key": "id", "label": "Stable scene id (slug)", "type": "text"},
+  {"key": "contract", "label": "HSD contract of the scene (default: the project's)", "type": "text"},
+  {"key": "coordinate_space", "label": "Coordinate space (map_viewbox)", "type": "text"},
+  {"key": "source_refs", "label": "Scene-level source ids", "type": "list"},
+  {"key": "asset_refs", "label": "Other registry asset ids the scene uses", "type": "list"}
+ ],
+ "example": {
+  "template": "history_map",
+  "say": "A small settlement grew where the river leaves the hills.",
+  "title": "Synthetic valley",
+  "period_label": "Synthetic period (no real date)",
+  "id": "scene.synthetic.valley",
+  "seed": 3,
+  "coordinate_space": "map_viewbox",
+  "map_asset": "map.synthetic.open_valley",
+  "places": [{"id": "place.synthetic.ford", "label": "Ford settlement", "x": 0.4, "y": 0.62, "certainty": "low", "kind": "settlement", "priority": "primary"}],
+  "events": [
+   {"id": "ev.reveal", "action": "reveal", "at_s": 0, "duration_s": 0.8, "ease": "soft_out"},
+   {"id": "ev.ford", "action": "place", "target": "place.synthetic.ford", "at_s": 0.9, "duration_s": 0.6, "ease": "gentle_settle"}
+  ],
+  "camera": {"from": {"x": 0.5, "y": 0.5, "zoom": 1}, "to": {"x": 0.42, "y": 0.6, "zoom": 1.6}, "at_s": 0.3, "duration_s": 2.2, "ease": "slow_in_out"}
+ }
+}
