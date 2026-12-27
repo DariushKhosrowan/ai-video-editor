@@ -310,6 +310,7 @@
       } else if (hl === "new_border" || hl === "old_border") {
         const list = hl === "new_border" ? tr.to : tr.from;
         const wrap = svgEl("g", { "data-highlight": hl, "data-transition": tr.id }, g);
+        if (ctx.clipLand) wrap.setAttribute("clip-path", "url(#hm-land)");   // outlines drawn loosely over the sea
         const p = stroke(wrap, { d: pathD(ringsOf(list)), stroke: col(D.flash_color) }, D.flash_width, hl === "old_border" ? D.old_border_dash : null);
         highlights.push({ tr, el: p, attr: "stroke-opacity", base: 1 });
       }
