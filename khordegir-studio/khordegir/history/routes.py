@@ -40,6 +40,7 @@ from . import stage_math as M
 
 ROUTE_KINDS = ("road", "trade_route", "military_route")
 ROUTE_ACTIONS = ("reveal_route", "follow_route")
+NETWORK_ACTIONS = ("reveal_network", "highlight_path")  # Phase 4.2 (network.py) — also take targets / stagger_s
 SEGMENT_KEYS = ("from", "to", "certainty", "source_refs", "note")
 ROUTE_STYLE_KEYS = ("head", "chevrons", "ghost", "trail_px")
 ROUTE_STYLE_DEFAULTS = {"head": True, "chevrons": True, "ghost": False, "trail_px": 120.0}
@@ -412,6 +413,8 @@ def route_issues(scene: Mapping[str, Any], frame: Any = None, sources: Optional[
         act = ev.get("action")
         if act not in ROUTE_ACTIONS:
             for k in ("targets", "stagger_s", "route_style", "zoom", "offset", "smooth", "blend_s"):
+                if k in ("targets", "stagger_s") and act in NETWORK_ACTIONS:
+                    continue  # Phase 4.2: reveal_network / highlight_path take targets + stagger_s (network.py)
                 if k in ev:
                     out.append(("ERROR", f"{p}.{k}", f"'{k}' is only used by reveal_route / follow_route events"))
             continue

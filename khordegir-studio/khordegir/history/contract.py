@@ -32,7 +32,8 @@ CERTAINTY = ("high", "medium", "low", "disputed", "unknown")
 ASSERTIVE_CERTAINTY = frozenset({"high", "medium"})
 
 VISUAL_ACTIONS = ("reveal", "draw", "place", "move", "fill", "shift", "highlight", "connect", "compare", "settle",
-                  "reveal_route", "follow_route")  # the last two: HSD 1.4 route animation (history/routes.py)
+                  "reveal_route", "follow_route",  # HSD 1.4 route animation (history/routes.py)
+                  "reveal_network", "highlight_path")  # Phase 4.2 networks (history/network.py; not dated yet)
 # easing tokens AI / authors may use; each maps to an existing Stage ease name (stage/core.js S.ease)
 EASE_TOKENS = {
     "linear": "none",
@@ -112,14 +113,27 @@ SCENE_COLLECTIONS = {
     "units": {"required": ("id", "side", "type", "anchor", "certainty"),
               "optional": ("label", "unit_pack", "formation", "facing", "strength", "placement", "source_refs"),
               "factual": True},
+    # historical networks (Phase 4.2, history/network.py): a hub is a site's role in a network (its importance is a
+    # claim); a link is a connection between two hubs (a claim), with goods / migrating groups, a direction and an
+    # ordinal volume that is a claim of its own (never an invented number)
+    "hubs": {"required": ("id", "site", "importance", "certainty"),
+             "optional": ("kind", "source_refs", "note"),
+             "factual": True},
+    "links": {"required": ("id", "from", "to", "certainty"),
+              "optional": ("kind", "direction", "goods", "groups", "volume", "via", "curve", "date", "date_label",
+                           "label", "source_refs", "note"),
+              "factual": True},
     "events": {"required": ("id", "action", "duration_s"),
                "optional": ("target", "cue", "fallback_s", "at_s", "at", "ease",
                             # HSD 1.4 route animation (reveal_route / follow_route; history/routes.py)
-                            "targets", "stagger_s", "route_style", "zoom", "offset", "smooth", "blend_s"),
+                            "targets", "stagger_s", "route_style", "zoom", "offset", "smooth", "blend_s",
+                            # Phase 4.2 networks (reveal_network / highlight_path; history/network.py)
+                            "order", "path"),
                "factual": False},
 }
 SCENE_TOP_KEYS = ("id", "contract", "seed", "period_label", "period", "chronology_order", "coordinate_space",
-                  "map_asset", "source_refs", "asset_refs", "map", "layers", "legend", "timeline", "unit_pack") + tuple(SCENE_COLLECTIONS)
+                  "map_asset", "source_refs", "asset_refs", "map", "layers", "legend", "timeline", "unit_pack",
+                  "network") + tuple(SCENE_COLLECTIONS)  # network: Phase 4.2 settings (history/network.py)
 # keys holding a machine date or range (khordegir/history/dates.py); `period` is the scene-level one
 DATE_FIELDS = ("date",)
 # chronology_order: "chronological" = the scene states its chronology items are listed in time order (checked);

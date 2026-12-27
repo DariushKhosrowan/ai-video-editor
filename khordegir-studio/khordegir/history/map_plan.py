@@ -13,6 +13,7 @@ from . import cartography as K
 from . import choreo as CH
 from . import routes as R
 from . import labels as L
+from . import network as NW
 from . import stage_math as M
 from .projection import MapFrame, ProjectionError
 
@@ -63,6 +64,9 @@ def plan(slide: Mapping[str, Any], width: float, height: float) -> Optional[Dict
     except ProjectionError:
         return None
     scene = {"places": _parse(slide.get("places")) or [], "features": _parse(slide.get("features")) or []}
+    for k in ("hubs", "links", "network"):  # Phase 4.2 networks
+        if slide.get(k) is not None:
+            scene[k] = _parse(slide.get(k))
     stack = K.layer_stack(_parse(slide.get("layers")))
     visible = [x["id"] for x in stack if x["visible"]]
     vp = M.viewport(width, height, frame.width, frame.height, "cover")
@@ -72,6 +76,7 @@ def plan(slide: Mapping[str, Any], width: float, height: float) -> Optional[Dict
     scene["events"] = _parse(slide.get("events")) or []
     routes = R.plan_routes(scene, frame, frame.width, frame.height)  # Phase 2.2: animated routes
     follow = R.follow_segments(scene, routes)
+    net = NW.plan(scene, frame, frame.width, frame.height)  # Phase 4.2: hubs, links, flows (None without a network)
     if follow and not CH.is_choreography(camera):
         camera = legacy_as_choreography(camera)
     if CH.is_choreography(camera):  # Phase 2.2: keyframes (+ follow segments); labels checked along the whole path
@@ -87,6 +92,8 @@ def plan(slide: Mapping[str, Any], width: float, height: float) -> Optional[Dict
     legend = _parse(slide.get("legend")) or {}
     show_legend = "legend" in visible and legend.get("show", True) is True
     rows = K.legend_items(scene, visible, bool(spec.get("basemap"))) if show_legend else []
+    if show_legend and net is not None:
+        rows = rows + NW.legend_rows(scene)
     lbox = L.legend_box(rows, str(legend.get("title", "Legend")), str(legend.get("position", "bottom_right")),
                         width, height) if show_legend else None
     cbox = L.cartouche_box(str(slide.get("title") or ""), str(slide.get("period_label") or ""))
@@ -95,13 +102,16 @@ def plan(slide: Mapping[str, Any], width: float, height: float) -> Optional[Dict
         obstacles.append([cbox] * len(cams))
     if lbox:
         obstacles.append([lbox] * len(cams))
-    reqs = K.label_requests(scene, frame, visible)
+    reqs = K.label_requests(scene, frame, visible) + NW.label_requests(net, visible)
     for q in reqs:
         q["pts"] = [list(M.to_viewport(q["u"], q["v"], c, vp)) for c in cams]
+    if net is not None:  # Phase 4.2: hub rings are obstacles; a hub site's label sits outside its ring
+        obstacles.extend(NW.ring_boxes(net, cams, vp))
+        NW.widen_hub_labels(reqs, net)
     placed = L.place(reqs, width, height, obstacles, rest)
     return {"frame": frame.describe(), "stack": stack, "cameras": cams, "symbols": syms, "labels": placed,
             "legend": {"rows": rows, "box": list(lbox) if lbox else None}, "cartouche": list(cbox) if cbox else None,
-            "track": track, "rest": rest, "routes": routes}
+            "track": track, "rest": rest, "routes": routes, "network": net}
 
 
 def dropped_labels(slide: Mapping[str, Any], width: float = 1920, height: float = 1080) -> List[str]:

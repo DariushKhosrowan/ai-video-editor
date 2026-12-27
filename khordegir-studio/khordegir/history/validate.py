@@ -384,7 +384,7 @@ def map_issues(scene: Dict[str, Any], ctx: SceneContext, declared: Optional[Tupl
     out: List[Issue3] = []
     spec = scene.get("map")
     if spec is None:
-        for k in ("features", "layers", "legend"):
+        for k in ("features", "layers", "legend", "network", "hubs", "links"):
             if scene.get(k) is not None:
                 out.append(("ERROR", k, f"'{k}' needs a map: frame (projection + bounds) in the same scene"))
         return out
@@ -418,6 +418,8 @@ def map_issues(scene: Dict[str, Any], ctx: SceneContext, declared: Optional[Tupl
         out.extend(K.legend_issues(scene["legend"]))
     from . import routes as R  # HSD 1.4 (Phase 2.2): reveal_route / follow_route, segments, waypoints
     out.extend(R.route_issues(scene, frame, sorted(ctx.sources) if ctx.sources else None, declared or ctx.contract))
+    from . import network as NW  # Phase 4.2: hubs, links, flows, reveal_network / highlight_path
+    out.extend(NW.network_issues(scene, frame, sorted(ctx.sources) if ctx.sources else None))
     return out
 
 
@@ -549,6 +551,7 @@ def slide_scene_issues(vdir: Path, doc: Dict[str, Any], slides: List[Any], schem
                       if isinstance(s.get("events"), list))
         if s.get("map") is not None and isinstance(s.get("events"), list):  # Phase 2.2: routes run inside the slide
             res.extend((idx, lvl, f"history scene: {msg}") for lvl, msg in _route_timing_lint(s))
+            res.extend((idx, lvl, f"history scene: {msg}") for lvl, msg in _network_timing_lint(s))
         if "camera" in s or follows:  # history_map camera: Phase 1.3 single move, or Phase 2.2 choreography (choreo.py)
             from . import choreo as CH
             if CH.is_choreography(s.get("camera")) or follows:
@@ -630,4 +633,18 @@ def _route_timing_lint(s: Dict[str, Any]) -> List[Tuple[str, str]]:
     try:
         return R.route_timing_issues(scene_of(s), frame, _slide_duration(s))
     except Exception:  # malformed route data is reported by route_issues
+        return []
+
+
+def _network_timing_lint(s: Dict[str, Any]) -> List[Tuple[str, str]]:
+    """Phase 4.2: links finish drawing and highlights end inside the slide."""
+    from . import network as NW
+    from .projection import MapFrame, ProjectionError
+    try:
+        frame = MapFrame(s["map"]) if isinstance(s.get("map"), dict) else None
+    except ProjectionError:
+        frame = None
+    try:
+        return NW.network_timing_issues(scene_of(s), frame, _slide_duration(s))
+    except Exception:  # malformed network data is reported by network_issues
         return []

@@ -21,6 +21,7 @@ from . import projection as P
 from . import stage_math as M
 from . import timeline_math as TM
 from . import units as U
+from . import network as NW
 from .registry import BUILTIN_REGISTRY, load_registry_file
 
 PKG_ROOT = Path(__file__).resolve().parents[1]
@@ -60,6 +61,25 @@ def stage_payload(registry_path: Path = BUILTIN_REGISTRY) -> Dict[str, Any]:
                      "lane_colors": list(C.LANE_COLORS)},
         # Phase 3.1 units (stage/history-units.js): formation presets + the built-in unit packs (validated, pinned)
         "units": units_payload(),
+        # Phase 4.2 networks (stage/history-network.js): vocabularies, widths, flow and pulse constants
+        "network": network_payload(),
+    }
+
+
+def network_payload() -> Dict[str, Any]:
+    """The network tables (Phase 4.2) the Stage twin (history-network.js) shares with Python."""
+    return {
+        "network_kinds": list(NW.NETWORK_KINDS), "path_modes": list(NW.PATH_MODES), "pulse_modes": list(NW.PULSE_MODES),
+        "hub_kinds": list(NW.HUB_KINDS), "importance": list(NW.IMPORTANCE), "link_kinds": list(NW.LINK_KINDS),
+        "directions": list(NW.DIRECTIONS), "ranks": list(NW.RANKS), "actions": list(NW.NETWORK_ACTIONS),
+        "curve_steps": NW.CURVE_STEPS, "default_stagger_s": NW.DEFAULT_STAGGER_S, "default_draw_s": NW.DEFAULT_DRAW_S,
+        "default_ease": NW.DEFAULT_EASE, "width_px": dict(NW.WIDTH_PX), "unknown_opacity": NW.UNKNOWN_OPACITY,
+        "spacing": dict(NW.SPACING), "flow_speed": NW.FLOW_SPEED, "flow_fade_px": NW.FLOW_FADE_PX,
+        "mark_len_px": NW.MARK_LEN_PX, "both_gap_px": NW.BOTH_GAP_PX, "hub_ring_px": dict(NW.HUB_RING_PX),
+        "hub_fade_s": NW.HUB_FADE_S, "pulse_period_s": NW.PULSE_PERIOD_S, "pulse_grow_px": NW.PULSE_GROW_PX,
+        "pulse_opacity": NW.PULSE_OPACITY, "highlight_fade_s": NW.HIGHLIGHT_FADE_S,
+        "highlight_extra_px": NW.HIGHLIGHT_EXTRA_PX, "highlight_opacity": NW.HIGHLIGHT_OPACITY,
+        "dim_opacity": NW.DIM_OPACITY, "link_colors": dict(NW.LINK_COLORS), "legend_text": dict(NW.LEGEND_TEXT),
     }
 
 
