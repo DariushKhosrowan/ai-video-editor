@@ -257,7 +257,7 @@ themes, source_url, license_url, historical_refs, dimensions, notes`).
 
 `validate_scene` checks the keys `id, contract, seed, period_label, period, chronology_order, coordinate_space,
 map_asset, source_refs, asset_refs, map, layers, legend, timeline, unit_pack, places, routes, territories, edges, features, chronology,
-lanes, sides, units, events`
+lanes, sides, units, polities, events`
 with the rules of §3–§5 and §10 (dates: §11.6, maps: §11.9): slug ids unique per scene,
 normalised `[0, 1]` coordinates, controlled enums, `certainty: high|medium` requires `source_refs` (or lower the
 certainty), every reference resolves (sources, places, event targets, assets), every event has explicit timing
@@ -267,7 +267,8 @@ certainty), every reference resolves (sources, places, event targets, assets), e
 Lint runs it on every slide whose template `schema.json` declares `"history_scene": true` — today `history_map`
 (Phase 1.3), which also gets its `camera` move checked (§11.8), and `history_timeline` (Phase 4.1), which
 also gets its `timeline`, `lanes` and timing checked (§11.10). `sides`, `units` and `unit_pack` (Phase 3.1) are
-checked by `units.unit_issues` (§11.12).
+checked by `units.unit_issues` (§11.12); `polities`, territory states and territory events (Phase 2.3) by
+`territories.territory_issues` (§11.13).
 
 ### 11.5 Determinism utilities
 
@@ -437,7 +438,7 @@ disputed" when a historical feature is uncertain. Its box is computed from the s
 stack, camera samples, symbol positions, label placement and legend box; for natural_earth the whole plan is
 bit-identical (tests/test_history_map.py, node). The template draws one SVG (each layer a `<g>` in stack order, map
 layers under one camera matrix), no DOM measuring, no clock, no `Math.random` (paper grain via `Stage.history.rng`).
-Phase 2.2 adds camera choreography and route animation (§11.11); Phases 2.3–2.4 add territory states and transitions and map export tests.
+Phase 2.2 adds camera choreography and route animation (§11.11); Phase 2.3 territory states and transitions (§11.13); Phase 2.4 map export tests.
 
 ### 11.10 Timeline (HSD 1.3, engine 1.4.0, Phase 4.1, template `history_timeline`, `khordegir/history/timeline_math.py`)
 
@@ -648,3 +649,55 @@ unit is schematic) sits above the legend, aligned to its outer edge. Units appea
 them (else after the reveal, like symbols). With an animated route (§11.11) the unit layer goes into the per-frame route `<svg>`,
 directly under `labels` (above the routes). Geometry is `units.plan` ↔ `Stage.history.units.plan` (node parity:
 exact at right angles, ≤ 1e-12 otherwise).
+
+### 11.13 Territory states and transitions (HSD 1.6, engine 1.7.0, Phase 2.3, `khordegir/history/territories.py`, `stage/history-territories.js`)
+
+New fields, dated in `contract.FIELD_SINCE` at the merge into the feature branch (data declaring an older minor may
+not use them): scene collection `polities`; on `features`: `polity`, `valid`, `status`, `boundary`; on `events`:
+`from`, `to`, `change`, `mode`, `hold_s`, `date_label`. New visual actions `reveal_territory`, `transition_territory`.
+
+- `polities: [{id, label, color?, label_at?: [lon, lat], priority?}]` — scene collection, not a claim (each state is
+  the claim). `color` ∈ `contract.LANE_COLORS`, default by position `territories.POLITY_COLORS`; each polity also
+  gets a hatch angle by position (`HATCH_ANGLES` 35°, −35°, 75°, −75°, 10°, −10°) so overlapping claims cross-hatch.
+  Needs a `map:` frame.
+- **Territory state** = an `empire` / `province` polygon or multipolygon feature with `polity`. `valid` is a §11.6
+  date **range** (`"301 BCE/.."` open end allowed; a single date is an ERROR) — the dates its outline is claimed to
+  hold. `status`: `controlled` (default) | `claimed` (a claim, not control: hatched in the polity colour, no solid
+  fill, dash-dot outline). `boundary`: `defined` (crisp line) | `approximate` (feathered edge) | `conjectural`
+  (hatched band + dashed line); default from certainty (`high` → defined, `medium` → approximate, else conjectural).
+  A state's own `label` is not drawn (WARN): one label per polity, at the polity's `label_at`, else the label
+  anchor of its largest state, placed once by the 2.1 placer and faded with the polity's presence.
+- `reveal_territory {target: <state id>, at_s | cue + fallback_s, duration_s, ease?, date_label?}` — a state appears.
+- `transition_territory {from: [state ids], to: [state ids], change, mode?, hold_s?, date_label?, at_s …, duration_s}`.
+  `change` decides the highlight, never the geometry: `expansion` (one polity grows; to names one polity already on
+  the map; shades the gained area = new outline minus old, an SVG mask), `loss` (shades what the first `from`
+  polity lost; `to` may be empty — the polity leaves the map), `fragmentation` (to ≥ 2 and ≥ from; flashes the new
+  borders), `merge` (from ≥ 2, 1 ≤ to < from; dashes the borders that disappear), `replace` (no highlight).
+  Highlights rise with the transition, hold `hold_s` (default 1.2, max 10) and fade over 0.8 s.
+  `mode`: `crossfade` (default; old states fade out while new ones fade in, no in-between border is drawn) |
+  `morph` (from 1 → to 1, same polity, outlines of identical structure — same polygon / ring / vertex counts; the
+  in-between shape is drawn dashed with the legend row "Outline interpolated between dates", the only case where a
+  border no source dates is shown).
+- Date chip: the `date_label` of the latest reveal / transition, in a fixed box under the title cartouche (an
+  obstacle for the label placer). Lint WARNs when a `date_label` disagrees with the `valid` start of the states it
+  shows, or shows an uncertain date as exact.
+
+Validation (`territories.territory_issues` from `validate_scene`, `territories.timing_issues` per slide). ERROR:
+state fields on a non-territory feature or without `polity`; undeclared polity (did-you-mean); bad `status` /
+`boundary` / `change` / `mode` / `hold_s`; missing or non-range `valid`; a state that is not a polygon /
+multipolygon; > 80 states; territory events without a `map:` frame; a reveal with other than one target, a target
+that is not a state, a state appearing twice; transition `from` / `to` not lists of state ids, duplicates, an id in
+both; change-kind shape rules above; morph rules above; `from` naming a state not yet on the map or already gone;
+a reveal / transition ending after the slide. WARN: a `defined` border on a low / disputed / unknown state; `valid`
+outside the scene `period`; a `to` state dated before the `from` state it replaces; a loss whose polity has several
+states (the highlight is their union); two **controlled** states of different polities overlapping at the same time
+(grid sample, ≥ 2 % of the smaller); a highlight still showing when the slide ends; a polity with no state;
+`date_label` on other actions.
+
+Drawing (`history_map` map mode): the states are drawn by `Stage.history.territories.draw` in the `territories`
+layer (clipped to land when a basemap is set), built once and re-styled on every seek (fill-/stroke-opacity per
+element, never group opacity; widths and dashes in screen px). When any state appears or vanishes the territories
+layer goes into the per-frame `<svg>` with the animated routes (§11.11) so frames do not depend on render history.
+Legend rows (only those used): claimed, approximate, conjectural, gained, lost, new border, former border,
+interpolated. Plan = `territories.plan` ↔ `Stage.history.territories.plan` (node parity); the real `stage.html`
+draws exactly the Python plan (Playwright test).

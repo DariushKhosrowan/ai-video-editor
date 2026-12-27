@@ -15,7 +15,7 @@ design input and is mapped in the last column.
 | **1.3** | Stage-side foundation: `stage/history-core.js` loaded by stage.html (contract constants, seeded RNG via `Stage.fx`, normalised-coordinate → stage transform, easing tokens), Python/JS parity tests, one real preview+export smoke render through `render.py` | **Done** — merged into the feature branch (engine `1.2.0`) | Phase 1 |
 | **2.1** | Cartographic data model (points / lines / polygons / multipolygons, lon/lat or normalised, feature kinds, dates, certainty, sources, labels), projections (equirectangular, web_mercator, natural_earth) with explicit bounds and a deterministic lon/lat → normalised → viewport chain (Python + JS twins), ordered configurable layer stack styled from atlas tokens, collision-free deterministic labels, legend, Natural Earth 1:50m basemap in the registry; `history_map` map mode; example `history-map-layers` | **Done** — merged into the feature branch (contract `hsd/1.2.0`, engine `1.3.0`) | Phases 1, 3 |
 | **2.2** | Map camera choreography (`start` + keyframes: `{x,y,zoom}` / `focus` / `fit` views timed by `at_s`, `cue` + `fallback_s` or `"on"` an event, holds between moves, follow-a-route segments) and route animation (`reveal_route` / `follow_route` events: arc-length draw-on, per-stretch certainty `segments` drawn dashed over an uncertainty band, ghost, trail, fixed direction chevrons, head; `waypoints` + route label revealed at pass times; legend row for uncertain stretches); labels checked along the whole camera path; Python ↔ JS twins; lint; example `history-route-campaign` | **Done** — merged into the feature branch (contract `hsd/1.4.0`, engine `1.5.0`) | Phase 3 |
-| 2.3 | Territory states and transitions (dated states, expansion / loss / fragmentation, competing claims, uncertain boundaries) | Planned | Phase 3 |
+| **2.3** | Territory states and transitions: scene `polities`; `empire` / `province` features as dated states (`polity`, `valid` range, `status` controlled / claimed, `boundary` defined / approximate / conjectural); `reveal_territory` / `transition_territory` events (`expansion, loss, fragmentation, merge, replace`; `crossfade` or structure-checked `morph`) with gain / loss / border highlights; claims hatched per polity (overlaps cross-hatch); one label per polity, a date chip, legend rows; validation + per-slide timing lint; JS twin `stage/history-territories.js` with node parity; example `history-territories` (Persia 553–525 BCE; partition after Ipsus 301 BCE) | **Done** — branch `feat/history-2.3-territories` (versions dated at merge) | Phase 3 |
 | 2.4 | Map integration tests and export (multi-beat map projects, 9:16, preview ↔ export parity, performance on large layers) | Planned | Phases 3, 7 |
 | **3.1** | Military unit packs, symbols and formations: unit pack format v1 (registry kind `unit_pack`, sha256-pinned, procedural vector shapes painted from atlas tokens), two synthetic MIT packs (APP-6-inspired neutral; Classical Achaemenid/Greek silhouettes), formation presets with facing (`formations.py`), scene `sides` / `units` / `unit_pack` with an honest strength model (its own certainty, sources, basis), validation, JS twin `stage/history-units.js` with node parity, units drawn in `history_map` map mode in their own `units` layer; example `history-units-formations` (Gaugamela 331 BCE) | **Done** — merged into the feature branch (contract `hsd/1.5.0`: `sides`, `units`, `unit_pack` in `FIELD_SINCE`; engine `1.6.0`) | Phase 4 |
 | 3.2 | Battle movements and phases (unit moves along paths, phase states, engagement arrows) on the 2.2 camera/routes | Planned — 2.2 + 3.1 merged, ready to start | Phase 4 |
@@ -125,6 +125,25 @@ design input and is mapped in the last column.
 - [x] Tests: `test_history_motion.py` 25 (incl. node parity + real `stage.html` Playwright = Python); history suites 186 passed / 1 skipped.
 - [ ] Not in 2.2: title box fades during a follow (sites under it lose labels; the example uses the legend title
       instead); diagonal label slots next to large capital/battle symbols; seek-vs-playback colour drift ≤ 9 levels.
+
+### Phase 2.3 acceptance (verified 2026-12-28, branch `feat/history-2.3-territories`)
+
+- [x] Dated territory states: `empire` / `province` features with `polity` + `valid` (a §11.6 range, open end allowed),
+      one polity label per polity (2.1 placer), date chip under the cartouche.
+- [x] Expansion / loss / fragmentation (+ merge, replace) as `transition_territory` change kinds that decide the
+      highlight only (gained / lost area masks, new / former border flashes); crossfade by default, `morph` only
+      between outlines of identical structure, drawn and legended as interpolated.
+- [x] Competing claims: `status: claimed` hatched at the polity's own angle (overlapping claims cross-hatch), dash-dot
+      outline; overlapping *controlled* states of two polities at the same time = lint WARN.
+- [x] Uncertain boundaries: `defined` / `approximate` (feathered) / `conjectural` (hatched band + dashes), default
+      from certainty; a crisp border on an uncertain state = WARN.
+- [x] Validation in the lint gate (`territory_issues`, per-slide `timing_issues`), contract enums, export payload
+      `HISTORY_CONTRACT.territories`, Python ↔ JS plan parity (node) and real `stage.html` = Python plan (Playwright).
+- [x] Example `history-territories` (2 beats, 7 sources, 25/25 claims sourced; outlines schematic unions built by
+      `tools/build_territory_example.py`, `--check` reproducible) lints 0 errors (2 accepted pacing WARNs, 1 INFO).
+- [x] Tests: `test_history_territories.py` 57 (incl. node parity, Playwright, build-tool reproducibility).
+- [ ] Not in 2.3: polygon clipping for highlights is an SVG mask (no computed geometry); the example uses crossfade
+      only (morph is covered by tests, not rendered); example outlines are schematic (not traced from an atlas).
 
 ### Phase 4.1 acceptance (verified 2026-12-27, branch `feat/history-4.1-timeline`)
 

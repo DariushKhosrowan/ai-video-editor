@@ -7,6 +7,50 @@ Newest checkpoint first.
 
 ---
 
+## Checkpoint: Phase 2.3 — territory states and transitions (2026-12-28)
+
+Branch `feat/history-2.3-territories` (from `feat/historical-visual-system-spec-v1` @ `e7d60b2`). Commits:
+`e6a869c` territory model, change kinds, validation, Stage twin, template drawing · `0684e77` example
+`history-territories` + schema fields + land-clipped border flashes · `31c0e56` tests (example lint / sourcing,
+build-tool reproducibility, real stage.html = Python plan) · then this docs commit (SCENE-DATA-CONTRACT §11.13,
+roadmap row + acceptance, this checkpoint).
+
+**What it adds** (contract §11.13): scene `polities`; `empire` / `province` features as dated territory states
+(`polity`, `valid` range, `status` controlled | claimed, `boundary` defined | approximate | conjectural);
+`reveal_territory` / `transition_territory` events with `change` (expansion, loss, fragmentation, merge, replace →
+gain / loss masks, new / former border flashes), `mode` (crossfade | structure-checked morph), `hold_s`,
+`date_label` (date chip under the cartouche); one label per polity; claims hatched per polity; legend rows.
+Files: `khordegir/history/territories.py` (new), `stage/history-territories.js` (new, loaded by history-core.js),
+`contract.py` (actions, collections, enums), `validate.py`, `map_plan.py` / `history-carto.js` (plan wiring),
+`stage_export.py` → `history-contract.js` (`HISTORY_CONTRACT.territories`), `history_map/{template.js,schema.json}`,
+`_index.js`, `examples/history-territories/video.yaml`, `docs/.../tools/build_territory_example.py` (shapely,
+authoring-time only), `tests/test_history_territories.py`.
+
+**Versions:** the branch does not bump the contract or engine and does not date its fields; the merge does
+(`FIELD_SINCE`: `("scene", "polities")`, `("features", polity|valid|status|boundary)`, `("events",
+from|to|change|mode|hold_s|date_label)`; next minor contract + engine; the example's `history.contract`; flip the
+assertion in `test_contract_carries_the_territory_fields_undated_until_the_merge` that they are not dated yet).
+
+**Verify** (in `khordegir-studio/`, shared 2-CPU arm64 sandbox, Playwright 1.66.1 / chromium 1260; needs apt
+`libatk1.0-0t64 libxcomposite1 libxdamage1 libatspi2.0-0t64`, `pip install --user shapely jsonschema`):
+territories 57 passed; foundation + stage + map 161 passed / 1 skipped (basemap rebuild needs `NATURAL_EARTH_DIR`);
+units + motion + timeline + dates + news kit 330 passed → **548 passed / 1 skipped**. `build_territory_example.py
+--check` "example is current"; `validate_examples.py` passes; `python3 -m khordegir index` no diff; lint (copy)
+`history-territories` 0 errors, 2 pacing WARNs (one shot ~7 s; accepted, as for the units example), 1 INFO;
+`khordegir history`: 25 claims · 25 sourced, 7 sources.
+**Render** (`render … --fps 30`, from a copy, 1920×1080): `slide-01.mp4` 24.400 s (732 frames) sha256
+`cf36a0e87632d8e5cc1e23427345d66be6fd97c31d9adcb82bacbc1aa66124e9`; `slide-02.mp4` 18.800 s (564 frames) sha256
+`1db46ce3a973f872174ef3f0dd6027b1289a3f1667a2676aed3a548b69b289cf`. Frames checked by eye: slide 1 at 11 s
+(Lydia gained, date chip "547 or 546 BCE", Media merged into Persia) and 21 s (525 BCE, Egypt gained);
+slide 2 at 13 s (Seleucus' claim hatched over Ptolemaic Coele Syria, "Claimed, not controlled" row).
+
+**Open items:** highlights are SVG masks (no computed polygon difference); the example uses crossfade only (morph
+covered by tests, not rendered); example outlines are schematic unions of hand-drawn regions (the example's
+editorial source says so); with territories changing, the territories layer joins the animated routes' per-frame
+`<svg>` — check combined scenes (units / routes / battle / networks) at each merge.
+
+---
+
 ## Merge checkpoint: Phases 2.2 + 3.1 (2026-12-27)
 
 Phase 2.2 (`7c3226f`, branch `feat/history-2.2-camera-routes`) and Phase 3.1 (`2a13ab3`, branch `feat/history-3.1-units`)
