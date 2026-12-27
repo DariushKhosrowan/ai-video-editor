@@ -256,8 +256,8 @@ themes, source_url, license_url, historical_refs, dimensions, notes`).
 ### 11.4 Scene payload (validated now, rendered from Phase 2)
 
 `validate_scene` checks the keys `id, contract, seed, period_label, period, chronology_order, coordinate_space,
-map_asset, source_refs, asset_refs, map, layers, legend, timeline, unit_pack, places, routes, territories, edges, features, chronology,
-lanes, sides, units, events`
+map_asset, source_refs, asset_refs, map, layers, legend, timeline, unit_pack, network, places, routes, territories, edges, features, chronology,
+lanes, sides, units, hubs, links, events`
 with the rules of §3–§5 and §10 (dates: §11.6, maps: §11.9): slug ids unique per scene,
 normalised `[0, 1]` coordinates, controlled enums, `certainty: high|medium` requires `source_refs` (or lower the
 certainty), every reference resolves (sources, places, event targets, assets), every event has explicit timing
@@ -267,7 +267,7 @@ certainty), every reference resolves (sources, places, event targets, assets), e
 Lint runs it on every slide whose template `schema.json` declares `"history_scene": true` — today `history_map`
 (Phase 1.3), which also gets its `camera` move checked (§11.8), and `history_timeline` (Phase 4.1), which
 also gets its `timeline`, `lanes` and timing checked (§11.10). `sides`, `units` and `unit_pack` (Phase 3.1) are
-checked by `units.unit_issues` (§11.12).
+checked by `units.unit_issues` (§11.12). `network`, `hubs` and `links` (Phase 4.2) are checked by `network.network_issues` (§11.13).
 
 ### 11.5 Determinism utilities
 
@@ -648,3 +648,93 @@ unit is schematic) sits above the legend, aligned to its outer edge. Units appea
 them (else after the reveal, like symbols). With an animated route (§11.11) the unit layer goes into the per-frame route `<svg>`,
 directly under `labels` (above the routes). Geometry is `units.plan` ↔ `Stage.history.units.plan` (node parity:
 exact at right angles, ≤ 1e-12 otherwise).
+
+### 11.13 Historical networks — trade and migration (Phase 4.2, `khordegir/history/network.py`, `stage/history-network.js`)
+
+**Not dated yet:** the fields below are in `contract.py` without a contract / engine bump (Phase 4.2 was built in
+parallel with 2.3 and 3.2); the merge that ships them adds them to `contract.FIELD_SINCE` at the next minor and bumps
+`ENGINE_VERSION` (HANDOFF lists them). The draft `edges` collection (§5, links between places, not drawn) is unchanged.
+
+```yaml
+network: {kind: trade, paths: schematic, pulse: major, flow: true}     # scene key, every key optional
+hubs:
+  - {id: hub.petra, site: site.petra, importance: major, kind: caravan_city, certainty: high, source_refs: [src.unesco.petra]}
+links:
+  - id: link.myos_india
+    from: hub.myos_hormos
+    to: hub.gate_red_sea
+    certainty: high
+    kind: trade                         # trade | migration | other (default: from network.kind)
+    direction: both                     # forward | reverse | both | unknown
+    goods: [pepper, malabathrum]        # or groups: [...] for migrating groups
+    volume: {rank: major, certainty: medium, basis: ancient_source, source_refs: [src.strabo.2], label: "Strabo: as many as 120 vessels"}
+    via: [[35.4, 25.0], [37.0, 23.4]]   # optional lon/lat points; or curve: -0.5..0.5
+    date: c. 25 BCE                     # optional; orders a reveal `order: date`
+    label: "Strabo: up to 120 ships to India"
+    source_refs: [src.strabo.2]
+events:
+  - {id: ev.net, action: reveal_network, at_s: 1.2, duration_s: 1.6, stagger_s: 0.95, order: date}   # targets: [...] optional
+  - {id: ev.path, action: highlight_path, path: [hub.gate_red_sea, hub.myos_hormos, hub.coptos], at_s: 14.5, duration_s: 6.5}
+```
+
+- `network` (scene key, not a claim): `kind` `trade | migration | mixed` (default link kind), `paths` `schematic`
+  (default; legend says "Link lines schematic, not exact tracks") `| approximate`, `pulse` `major` (default) `| all |
+  none`, `flow` (default true).
+- `hubs` (collection, **claims**): `{id, site, importance, certainty, kind?, source_refs?, note?}`. `site` is a place or
+  a point feature of the scene (it keeps its own symbol and label); one hub per site. `importance` ∈ `major | secondary
+  | minor` (ring 21 / 16 / 12 px); `kind` ∈ `port, market, caravan_city, capital, city, waystation, origin,
+  destination, gateway` (a gateway stands for a route that continues off the map; drawn as a dashed ring).
+- `links` (collection, **claims**): `{id, from, to, certainty, kind?, direction?, goods?, groups?, volume?, via? | curve?,
+  date?, date_label?, label?, source_refs?, note?}` between two different declared hubs.
+- **Volume is ordinal, never an invented number**: `volume: {rank, certainty, basis?, source_refs?, note?, label?}`,
+  `rank` ∈ `major | moderate | minor | unknown` keys the line width (7 / 4.5 / 2.5 px); a link without `volume` is
+  `unknown` and drawn at 3 px, 0.55 opacity — faint, never "small". The volume is its own claim with its own certainty
+  and sources. A figure may appear only as text in `label`, with the volume's own `source_refs`; no numeric field exists.
+- Geometry: hub site → `via` points → hub site, or a quadratic curve (`curve` × the chord, left of from → to on a
+  y-down map) flattened into 16 pieces; measured in projected map px with the Phase 2.2 arc-length code
+  (`routes.measure` / `point_at`).
+
+Timing (all pure functions of the seek time):
+- `reveal_network` draws its links (all, or `targets` — hub and link ids) one after another, `stagger_s` (default 0.35)
+  apart, in data / `targets` order or `order: date` (start of the link's `date` on the timeline axis; undated links
+  last, in order); each grows from → to over `duration_s` by arc length. An explicit `place` event on a link or hub
+  wins; the first reveal wins. A link nobody reveals is drawn over 1 s when the map appears.
+- A hub appears (0.5 s) when its first link leaves it (`from`) or arrives (`to`), unless targeted or placed; its site's
+  symbol and label appear with it (an explicit `place` on the site still wins). A link label appears when its link arrives.
+- **Flow marks**: `n = max(1, ⌊L / spacing⌋)` marks per stream (spacing 48 / 72 / 104 / 104 map px by rank), evenly
+  spaced (`L / n`), moving 56 map px/s along the link from its reveal start: `s_k = fmod(k + 56·(t − t0)/sp, n)·sp`
+  (`both`: a second stream against the line, half a step apart, the two streams offset to either side of the line);
+  visible only on the drawn part, fading over 24 map px at the ends; none for `direction: unknown` or `flow: false`.
+  Drawn as short light dashes (`atlasPaperLight`, 9 px + the link width) in viewport space.
+- **Pulse**: a ring growing 26 px and fading from 0.55 every 2.4 s around pulsing hubs.
+- **highlight_path**: the links joining consecutive `path` hubs (either direction; `targets` = link ids also work) get
+  an `atlasHighlight` underlay (width + 8 px, 0.6 opacity); every link and hub off the path is dimmed to 0.3; the
+  highlight ramps in and out over 0.5 s.
+
+Drawing (`history_map` map mode): one `<g data-layer="network">` in the per-frame `<svg>` (§11.11), inserted below
+`symbols` (or `labels` / `legend`) — `cartography.LAYERS` unchanged; a scene with a network always gets the per-frame
+`<svg>` (from `symbols` up). Links in map space as one `<line>` per segment (a soft `atlasUncertain` band + dashes for
+uncertain links, as for routes); marks, rings and pulses in viewport space. Colours: trade `atlasRust`, migration
+`atlasSea`, other `atlasInkSoft`. Hub rings are label obstacles and a hub site's label is offset from its ring.
+Legend rows (after the map rows): link kinds, "Moving marks: direction of flow", "Line width: relative volume
+(qualitative)" (or "(editorial ranking)" when a rank's basis is editorial), "Volume not known", "Uncertain link",
+"Direction not known (no flow marks)", "Hub (ring size: importance)", "Link lines schematic, not exact tracks" — each
+only when present. `Stage._historyNetwork` exposes `{links: [{id, a, hl, alpha}], hubs: [{id, ring, r, pulse, xy}]}`.
+
+Validation (`network.network_issues`, from `validate.map_issues`; generic required keys / enums / certainty-vs-sources
+from `contract.SCENE_COLLECTIONS`). ERROR: unknown `network` key or value; hub site not a place / point feature, a site
+used twice, bad importance / kind; link end not a hub, from = to, bad kind / direction, empty `goods` / `groups`, `via`
+and `curve` together, bad `via` point, `curve` outside ±0.5; volume not a mapping, unknown key (`value`, `range`,
+`amount` get a hint), missing rank / certainty, a rank `high | medium` without its own `source_refs`, a figure in
+`label` without them; > 40 hubs / > 80 links, links without hubs; network events without links, `target` (use
+`targets`), unknown targets, hub targets on `highlight_path`, a `path` with < 2 hubs, an unknown hub or two consecutive
+hubs no link joins, `order` not `listed | date`, `path` / `order` on the wrong action; network fields without a map.
+WARN: uncertain hub / link without `note`, disputed link with < 2 sources, repeated link, hub without links, goods on a
+migration link / groups on a trade link, rank without `basis`, editorial rank without `note`, a figure shown with
+certainty below high and no attribution, `order: date` with undated links, a link revealed twice. Per slide: a link
+still drawing or a highlight still running after the slide's `duration` is an ERROR.
+
+Parity (`tests/test_history_network.py`, node): the whole map plan with the network, flow marks, emphasis, pulses and
+drawn arcs bit-identical at 16:9 and 9:16; date keys (a copy of the timeline twin of `dates.py`) identical; a
+Playwright test checks the real `stage.html` against Python. Example: `examples/history-trade-network`.
+

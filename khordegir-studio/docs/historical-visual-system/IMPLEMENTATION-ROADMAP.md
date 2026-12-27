@@ -20,7 +20,7 @@ design input and is mapped in the last column.
 | **3.1** | Military unit packs, symbols and formations: unit pack format v1 (registry kind `unit_pack`, sha256-pinned, procedural vector shapes painted from atlas tokens), two synthetic MIT packs (APP-6-inspired neutral; Classical Achaemenid/Greek silhouettes), formation presets with facing (`formations.py`), scene `sides` / `units` / `unit_pack` with an honest strength model (its own certainty, sources, basis), validation, JS twin `stage/history-units.js` with node parity, units drawn in `history_map` map mode in their own `units` layer; example `history-units-formations` (Gaugamela 331 BCE) | **Done** — merged into the feature branch (contract `hsd/1.5.0`: `sides`, `units`, `unit_pack` in `FIELD_SINCE`; engine `1.6.0`) | Phase 4 |
 | 3.2 | Battle movements and phases (unit moves along paths, phase states, engagement arrows) on the 2.2 camera/routes | Planned — 2.2 + 3.1 merged, ready to start | Phase 4 |
 | **4.1** | Timeline engine: one template `history_timeline` rendering `chronology` on a BCE/CE axis — parallel `lanes`, period bars + point events, adaptive ticks (never a year 0), uncertain ends drawn honestly (circa feather, decade/century band, open chevron, unknown "?" stub), certainty styling, deterministic stacking, playhead, camera over time, explicit reveals; `timeline_math.py` ↔ JS twin parity; validation; real example | **Done** — merged into the feature branch (contract `hsd/1.3.0`, engine `1.4.0`) | Phase 2 |
-| 4.2 | Historical networks: trade and migration (routes, hubs, flows) on the Phase 2 map engine | Planned — needs Phase 2 maps | Phase 3 |
+| **4.2** | Historical networks: trade and migration — scene `network` settings, `hubs` at sites (importance, kind), `links` between hubs (goods / migrating groups, direction, ordinal volume claim with its own certainty — never an invented number; via / curve geometry on the 2.2 arc-length code), `reveal_network` (listed / date order, stagger) and `highlight_path` events, deterministic flow marks, hub pulses, legend rows; JS twin `stage/history-network.js` with node parity; drawn in `history_map` map mode; example `history-trade-network` (Red Sea and caravan trade of the Roman Near East) | **Done** on branch `feat/history-4.2-networks` — not merged (fields not yet in `FIELD_SINCE`; contract / engine bump at merge) | Phase 3 |
 | 5 | Documentary visual system: templates, transitions, annotations/evidence, five demo projects | Planned | Phase 5 |
 | 6 | AI scene authoring (structured data only, never images) | Planned | Phase 6 |
 | 7 | Studio integration (editor panels, asset browser, validation feedback, preview/export) | Planned | Phase 6 |
@@ -125,6 +125,27 @@ design input and is mapped in the last column.
 - [x] Tests: `test_history_motion.py` 25 (incl. node parity + real `stage.html` Playwright = Python); history suites 186 passed / 1 skipped.
 - [ ] Not in 2.2: title box fades during a follow (sites under it lose labels; the example uses the legend title
       instead); diagonal label slots next to large capital/battle symbols; seek-vs-playback colour drift ≤ 9 levels.
+
+### Phase 4.2 acceptance (verified 2026-12-27, branch `feat/history-4.2-networks`)
+
+- [x] Network data model in the contract (additive, not dated yet): scene key `network {kind, paths, pulse, flow}`,
+      collections `hubs {id, site, importance, certainty, kind?, source_refs?, note?}` and `links {id, from, to, certainty,
+      kind?, direction?, goods?, groups?, volume?, via? | curve?, date?, date_label?, label?, source_refs?, note?}`; volume =
+      `{rank: major|moderate|minor|unknown, certainty, basis?, source_refs?, note?, label?}` — ordinal only, a figure only as
+      sourced text; events `reveal_network` (`targets`, `stagger_s`, `order: listed|date`) and `highlight_path` (`path` | `targets`).
+- [x] Link geometry through via points or a flattened quadratic curve, measured with the Phase 2.2 route arc-length code.
+- [x] Deterministic rendering in `history_map` map mode (own `network` group in the per-frame `<svg>`): links growing
+      from → to, rank widths, faint "volume not known", uncertain links banded + dashed, flow marks at fixed arc positions
+      (two streams for `both`, none for `unknown`), hub rings + pulses, highlight underlay + dimming; legend rows.
+- [x] Lint: `network.network_issues` (in `validate.map_issues`) + per-slide timing; route checks accept `targets` /
+      `stagger_s` on network events.
+- [x] Python ↔ JS twin (`stage/history-network.js`): whole plan, flow marks, emphasis, pulses bit-identical (node, 16:9 + 9:16).
+- [x] Example `history-trade-network` lints 0 errors (accepted WARNs: opening pacing, two sea-name labels dropped); two renders
+      byte-identical; existing renders unchanged (route, map-layers, units slide-02).
+- [x] Tests: `tests/test_history_network.py` 50 (incl. node parity + real `stage.html`).
+- [ ] Not in 4.2: networks in image mode; a 9:16 layout check of the example (the plan is computed and parity-tested at 9:16,
+      not rendered); curved labels along links; time-varying networks (links that close, e.g. after 227 CE) — would need
+      link `until`/state changes; volumes as numbers (deliberately absent).
 
 ### Phase 4.1 acceptance (verified 2026-12-27, branch `feat/history-4.1-timeline`)
 
