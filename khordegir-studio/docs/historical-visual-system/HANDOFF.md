@@ -7,6 +7,35 @@ Newest checkpoint first.
 
 ---
 
+## Checkpoint: Phase 4.2 — historical networks: trade and migration (2026-12-28)
+
+Branch `feat/history-4.2-networks` (from `feat/historical-visual-system-spec-v1` @ `e7d60b2`), built in parallel with
+2.3 territories and 3.2 battle. Commits: `cd70638` data model + plan (`history/network.py`) with JS twin
+`stage/history-network.js` · `fef99e8` networks drawn in `history_map` map mode + example `history-trade-network`
+(Red Sea and caravan trade of the Roman Near East) · `2cdc08e` 50 tests · `30bd642` SCENE-DATA-CONTRACT §11.13,
+roadmap row + acceptance · then this checkpoint.
+
+**Not dated yet (do at merge):** add to `contract.FIELD_SINCE` at the next free minor — scene key `network`, scene
+collections `hubs`, `links`, events `order`, `path`, actions `reveal_network`, `highlight_path` (wherever the merge
+dates actions) — bump `CONTRACT_VERSION` + `ENGINE_VERSION` one minor past the integration branch, set
+`examples/history-trade-network` `history.contract` to the new version, regenerate (`python3 -m khordegir index`),
+update §11.1 and the §11.13 "Not dated yet" paragraph. §11.13 collides with 3.2 battle: whoever merges second renumbers.
+
+**Verify** (in `khordegir-studio/`): `python3 -m khordegir index` (generated files unchanged) and
+`python3 -m pytest -q tests/test_history_network.py` → 50 passed (incl. node parity 16:9 + 9:16, real `stage.html`).
+**Render** (`render /tmp/copy --fps 30 --no-frame-cache`, Playwright 1.66.1 / chromium 1260): `history-trade-network`
+slide-01 sha256 `2de7d248e18b4a60f51e9df78a5ebde918b8a02324cebeb0b1cee7afcf108f7c` (720 frames, 24 s; runs 1 and 3
+identical, framemd5 too). Run 2 (3 other phases rendering on the 2 CPUs) came out `d82b016e…`: first difference
+frame 224 (12 px, ≤ 10 levels near a link end), then x264 carries it to frame 499 (≤ 39 levels, along the Red Sea
+links) — the known Chromium history-dependent rasterisation flake (2.2 open item), not a data change.
+
+**Open items** (see the roadmap's "Not in 4.2"): networks in image mode; no rendered 9:16 layout check of the example;
+curved labels along links; time-varying networks (links that close); volumes as numbers (deliberately absent).
+Combination checks for the merge: a network together with units (both in the per-frame `<svg>`; units go under
+`labels`, the network under `symbols`) and with an animated route.
+
+---
+
 ## Merge checkpoint: Phases 2.2 + 3.1 (2026-12-27)
 
 Phase 2.2 (`7c3226f`, branch `feat/history-2.2-camera-routes`) and Phase 3.1 (`2a13ab3`, branch `feat/history-3.1-units`)
