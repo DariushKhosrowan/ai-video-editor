@@ -35,6 +35,7 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from . import cartography as K
 from . import choreo as CH
+from . import contract as C
 from . import stage_math as M
 
 ROUTE_KINDS = ("road", "trade_route", "military_route")
@@ -382,4 +383,218 @@ def follow_samples(seg: Mapping[str, Any], vp: Mapping[str, float]) -> List[Tupl
                                     "zoom": math.sqrt(a["zoom"] * first["zoom"])}, vp), False))
     for k in range(FOLLOW_SAMPLES + 1):
         out.append((follow_view(seg, p0 + (p1 - p0) * k / FOLLOW_SAMPLES, vp), k == FOLLOW_SAMPLES))
+    return out
+
+
+# ------------------------------------------------------------------------------------------- lint (HSD 1.4)
+def _evt_targets(ev: Mapping[str, Any]) -> List[Any]:
+    return ev["targets"] if isinstance(ev.get("targets"), list) else [ev.get("target")] if "target" in ev else []
+
+
+def route_issues(scene: Mapping[str, Any], frame: Any = None, sources: Optional[Sequence[str]] = None,
+                 contract: Optional[Tuple[int, int, int]] = None) -> List[Tuple[str, str, str]]:
+    """(level, path, message) for the Phase 2.2 route data: reveal_route / follow_route events, feature `segments`
+    and `waypoints`. The generic event checks (timing, duration, `target` exists) live in validate.py; timing
+    against the slide length and the camera track is checked per slide (``route_timing_issues``)."""
+    out: List[Tuple[str, str, str]] = []
+    feats = [f for f in scene.get("features") or [] if isinstance(f, Mapping)]
+    by_id = {str(f.get("id")): f for f in feats}
+    places = {str(p.get("id")) for p in scene.get("places") or [] if isinstance(p, Mapping)}
+    point_feats = {str(f.get("id")) for f in feats if isinstance(f.get("geometry"), Mapping) and f["geometry"].get("type") == K.POINT}
+    evs = scene.get("events") if isinstance(scene.get("events"), list) else []
+    old = contract is not None and contract[:2] < (1, 4)
+    revealed: Dict[str, str] = {}
+    followed: Dict[str, str] = {}
+    for i, ev in enumerate(evs):
+        if not isinstance(ev, Mapping):
+            continue
+        p = f"events[{i}]"
+        act = ev.get("action")
+        if act not in ROUTE_ACTIONS:
+            for k in ("targets", "stagger_s", "route_style", "zoom", "offset", "smooth", "blend_s"):
+                if k in ev:
+                    out.append(("ERROR", f"{p}.{k}", f"'{k}' is only used by reveal_route / follow_route events"))
+            continue
+        if old:
+            out.append(("ERROR", f"{p}.action", f"'{act}' needs contract hsd/1.4.0 or newer (declared "
+                                                f"hsd/{'.'.join(map(str, contract))})"))
+        if "target" in ev and "targets" in ev:
+            out.append(("ERROR", p, "give either target or targets, not both"))
+        if "targets" in ev:
+            tg = ev["targets"]
+            if act == "follow_route":
+                out.append(("ERROR", f"{p}.targets", "follow_route follows one route: use target"))
+            elif not (isinstance(tg, list) and tg and all(isinstance(x, str) for x in tg)):
+                out.append(("ERROR", f"{p}.targets", "targets must be a non-empty list of route feature ids"))
+                tg = []
+            elif len(set(tg)) != len(tg):
+                out.append(("ERROR", f"{p}.targets", "targets lists a route twice"))
+        elif "target" not in ev:
+            out.append(("ERROR", p, f"{act} needs a target (a road / trade_route / military_route feature id)"))
+        for k, rid in enumerate(_evt_targets(ev)):
+            if not isinstance(rid, str):
+                continue
+            q = f"{p}.targets[{k}]" if "targets" in ev else f"{p}.target"
+            f = by_id.get(rid)
+            if f is None:
+                if "targets" in ev:
+                    out.append(("ERROR", q, f"'{rid}' is not a declared feature"))
+                continue  # an unknown single target is reported by the generic event check
+            g = f.get("geometry") if isinstance(f.get("geometry"), Mapping) else {}
+            if f.get("kind") not in ROUTE_KINDS or g.get("type") not in K.LINES:
+                out.append(("ERROR", q, f"'{rid}' is a {f.get('kind')} {g.get('type') or ''}".rstrip() +
+                            f"; {act} animates a line or multiline of kind {', '.join(ROUTE_KINDS)}"))
+                continue
+            if act == "reveal_route":
+                if rid in revealed:
+                    out.append(("ERROR", q, f"route '{rid}' is already revealed by event '{revealed[rid]}' (one reveal per route)"))
+                else:
+                    revealed[rid] = str(ev.get("id"))
+            else:
+                if rid in followed:
+                    out.append(("WARN", q, f"route '{rid}' is already followed by event '{followed[rid]}'"))
+                followed[rid] = str(ev.get("id"))
+        if "stagger_s" in ev:
+            st = ev["stagger_s"]
+            if not (_num(st) and 0 <= float(st) <= 30):
+                out.append(("ERROR", f"{p}.stagger_s", "stagger_s must be seconds in [0, 30]"))
+            elif "targets" not in ev:
+                out.append(("WARN", f"{p}.stagger_s", "stagger_s is used only with targets"))
+        rs = ev.get("route_style")
+        if rs is not None:
+            if act != "reveal_route":
+                out.append(("ERROR", f"{p}.route_style", "route_style belongs on the reveal_route event"))
+            elif not isinstance(rs, Mapping):
+                out.append(("ERROR", f"{p}.route_style", f"route_style must be a mapping of {', '.join(ROUTE_STYLE_KEYS)}"))
+            else:
+                for k, v in rs.items():
+                    if k not in ROUTE_STYLE_KEYS:
+                        out.append(("ERROR", f"{p}.route_style.{k}", f"unknown route_style key (expected {', '.join(ROUTE_STYLE_KEYS)})"))
+                    elif k == "trail_px" and not (_num(v) and 0 <= float(v) <= MAX_TRAIL_PX):
+                        out.append(("ERROR", f"{p}.route_style.trail_px", f"trail_px must be map px in [0, {MAX_TRAIL_PX:g}]"))
+                    elif k != "trail_px" and not isinstance(v, bool):
+                        out.append(("ERROR", f"{p}.route_style.{k}", f"{k} must be true or false"))
+        follow_only = ("zoom", "offset", "smooth", "blend_s")
+        if act == "reveal_route":
+            for k in follow_only:
+                if k in ev:
+                    out.append(("ERROR", f"{p}.{k}", f"'{k}' belongs on a follow_route event"))
+            continue
+        if "zoom" in ev and not (_num(ev["zoom"]) and M.MIN_ZOOM <= float(ev["zoom"]) <= M.MAX_ZOOM):
+            out.append(("ERROR", f"{p}.zoom", f"zoom must be in [{M.MIN_ZOOM:g}, {M.MAX_ZOOM:g}]"))
+        off = ev.get("offset")
+        if off is not None and not (isinstance(off, list) and len(off) == 2 and all(_num(v) and abs(float(v)) <= MAX_OFFSET for v in off)):
+            out.append(("ERROR", f"{p}.offset", f"offset must be [dx, dy] viewport fractions in [-{MAX_OFFSET:g}, {MAX_OFFSET:g}]"))
+        if "smooth" in ev and not (_num(ev["smooth"]) and 0 <= float(ev["smooth"]) <= MAX_SMOOTH):
+            out.append(("ERROR", f"{p}.smooth", f"smooth must be a fraction of the route length in [0, {MAX_SMOOTH:g}]"))
+        if "blend_s" in ev:
+            b = ev["blend_s"]
+            if not (_num(b) and float(b) >= 0):
+                out.append(("ERROR", f"{p}.blend_s", "blend_s must be seconds >= 0"))
+            elif _num(ev.get("duration_s")) and float(b) > float(ev["duration_s"]):
+                out.append(("WARN", f"{p}.blend_s", "blend_s is longer than the event; it is cut to duration_s"))
+    # features: segments / waypoints
+    animated = set(revealed) | set(followed)
+    for i, f in enumerate(scene.get("features") or []):
+        if not isinstance(f, Mapping):
+            continue
+        p = f"features[{i}]"
+        rid = str(f.get("id"))
+        g = f.get("geometry") if isinstance(f.get("geometry"), Mapping) else {}
+        is_route = f.get("kind") in ROUTE_KINDS and g.get("type") in K.LINES
+        for key in ("segments", "waypoints"):
+            if key in f and not is_route:
+                out.append(("ERROR", f"{p}.{key}", f"'{key}' belong to a road / trade_route / military_route line"))
+            elif key in f and rid not in animated:
+                out.append(("WARN", f"{p}.{key}", f"'{key}' take effect only when the route is animated "
+                                                  "(reveal_route / follow_route); a static route is drawn whole"))
+        nseg = None
+        if is_route and frame is not None:
+            try:
+                nseg = len(measure(route_parts(f, frame, 1.0, 1.0))["seg"])
+            except Exception:  # bad geometry is reported by the feature checks
+                nseg = None
+        if "segments" in f and is_route:
+            sgs = f["segments"]
+            if not isinstance(sgs, list) or not sgs:
+                out.append(("ERROR", f"{p}.segments", "segments must be a non-empty list of {from, to, certainty}"))
+                sgs = []
+            spans: List[Tuple[int, int, int]] = []
+            for j, sg in enumerate(sgs):
+                q = f"{p}.segments[{j}]"
+                if not isinstance(sg, Mapping):
+                    out.append(("ERROR", q, "segment must be a mapping {from, to, certainty, source_refs?, note?}"))
+                    continue
+                for k in sg:
+                    if k not in SEGMENT_KEYS:
+                        out.append(("ERROR", f"{q}.{k}", f"unknown segment key (expected {', '.join(SEGMENT_KEYS)})"))
+                a, b = sg.get("from"), sg.get("to")
+                ok = all(isinstance(v, int) and not isinstance(v, bool) for v in (a, b))
+                if not ok or a < 0 or b <= a:
+                    out.append(("ERROR", q, "from / to must be vertex indices with 0 <= from < to (the stretch "
+                                            "from vertex `from` to vertex `to` of the flattened line)"))
+                elif nseg is not None and b > nseg:
+                    out.append(("ERROR", q, f"to = {b} is past the last vertex ({nseg}) of '{rid}'"))
+                else:
+                    spans.append((a, b, j))
+                cert = sg.get("certainty")
+                if cert is None:
+                    out.append(("ERROR", q, "segment needs certainty (high | medium | low | disputed | unknown)"))
+                elif cert not in C.CERTAINTY:
+                    out.append(("ERROR", f"{q}.certainty", f"invalid certainty '{cert}' (expected {', '.join(C.CERTAINTY)})"))
+                elif cert in UNCERTAIN_SET and not (isinstance(sg.get("note"), str) and sg["note"].strip()):
+                    out.append(("WARN", q, f"uncertain stretch ({cert}) of '{rid}' has no note saying why"))
+                refs = sg.get("source_refs")
+                if refs is not None:
+                    if not (isinstance(refs, list) and all(isinstance(x, str) for x in refs)):
+                        out.append(("ERROR", f"{q}.source_refs", "source_refs must be a list of source ids"))
+                    elif sources is not None:
+                        for x in refs:
+                            if x not in sources:
+                                out.append(("ERROR", f"{q}.source_refs", f"'{x}' is not a declared source id"))
+                if cert in C.ASSERTIVE_CERTAINTY and not refs and not f.get("source_refs"):
+                    out.append(("ERROR", q, f"stretch asserts certainty '{cert}' without source_refs on it or its route"))
+                if cert == "disputed" and isinstance(refs, list) and len(set(refs)) == 1:
+                    out.append(("WARN", q, "disputed stretch cites a single source — cite the sources that disagree"))
+            spans.sort()
+            for (a0, b0, j0), (a1, b1, j1) in zip(spans, spans[1:]):
+                if a1 < b0:
+                    out.append(("ERROR", f"{p}.segments[{j1}]", f"overlaps segments[{j0}] ({a0}–{b0}); give each stretch once"))
+        if "waypoints" in f and is_route:
+            wps = f["waypoints"]
+            if not (isinstance(wps, list) and wps and all(isinstance(x, str) for x in wps)):
+                out.append(("ERROR", f"{p}.waypoints", "waypoints must be a non-empty list of place / point-feature ids"))
+                continue
+            if len(set(wps)) != len(wps):
+                out.append(("ERROR", f"{p}.waypoints", "waypoints lists a site twice"))
+            pos = CH.item_positions(scene, frame) if frame is not None else {}
+            r = None
+            if frame is not None:
+                try:
+                    r = measure(route_parts(f, frame, frame.width, frame.height))
+                except Exception:
+                    r = None
+            for j, wid in enumerate(wps):
+                if wid not in places and wid not in point_feats:
+                    out.append(("ERROR", f"{p}.waypoints[{j}]", f"'{wid}' is not a place or point feature of this scene"))
+                    continue
+                if r is not None and r["total"] > 0 and wid in pos:
+                    _, d = nearest(r, pos[wid][0][0] * frame.width, pos[wid][0][1] * frame.height)
+                    if d > WAYPOINT_MAX_PX:
+                        out.append(("WARN", f"{p}.waypoints[{j}]", f"'{wid}' is {d:.0f} map px from '{rid}' (> "
+                                                                   f"{WAYPOINT_MAX_PX:g}); it is revealed when the head is nearest"))
+    return out
+
+
+UNCERTAIN_SET = frozenset(K.UNCERTAIN)
+
+
+def route_timing_issues(scene: Mapping[str, Any], frame: Any, duration: Optional[float]) -> List[Tuple[str, str]]:
+    """Per slide: route runs inside the slide."""
+    out: List[Tuple[str, str]] = []
+    if duration is None or frame is None:
+        return out
+    for r in plan_routes(scene, frame, frame.width, frame.height):
+        if r["end"] > duration + 1e-9:
+            out.append(("ERROR", f"route '{r['id']}' is still drawing at {r['end']:g} s, past the end of the slide ({duration:g} s)"))
     return out
