@@ -41,6 +41,122 @@
     }
   }
 
+  /* Phase 3.1 — the unit layer of map mode (see the call site in buildMapMode) */
+  const UNIT_SYMBOL_PX = 46;          // pack symbol height on screen
+  const UNIT_BLOCK_OPACITY = 0.55;    // formation block fill (uncertain units: × 0.5, dashed outline)
+  function buildUnits(s, plan, svg, layerG, mapGroups, strokeGroups, mapW, mapH, col, FONT, fail, viewH) {
+    const H = Stage.history, UJ = H.units, K = H.contract.carto, Cc = H.carto;
+    const parse = (v) => { if (typeof v !== "string") return v; try { return JSON.parse(v); } catch (_) { return null; } };
+    const res = { items: [], key: null };
+    const raw = parse(s.units);
+    if (!Array.isArray(raw) || !raw.length) return res;
+    if (!UJ) { fail("Stage.history.units is not loaded (stage/history-units.js)"); return res; }
+    const g = svgEl("g", { "data-layer": "units" }, null);
+    const before = layerG.labels || layerG.legend || null;
+    if (before) svg.insertBefore(g, before); else svg.appendChild(g);
+    const mapG = svgEl("g", { "data-space": "map" }, g);
+    mapGroups.push(mapG);
+    const viewG = svgEl("g", {}, g);
+    const ink = col("atlasInk"), paper = col("atlasPaperLight");
+    const items = UJ.plan(s, mapW / mapH);
+    const paint = (role, side) => (role === "ink" ? ink : role === "paper" ? paper : role === "side" || role === "side_soft" ? side : "none");
+    const shapeEl = (sh, side, parent) => {
+      const a = {};
+      Object.keys(sh).forEach((k) => { if (k !== "el" && k !== "fill" && k !== "stroke" && k !== "stroke_width") a[k] = sh[k]; });
+      a.fill = paint(sh.fill, side);
+      a.stroke = paint(sh.stroke, side);
+      a["stroke-width"] = sh.stroke_width;
+      if (sh.fill === "side_soft") a["fill-opacity"] = 0.35;
+      if (sh.stroke === "side_soft") a["stroke-opacity"] = 0.35;
+      a["stroke-linecap"] = "round"; a["stroke-linejoin"] = "round";
+      return svgEl(sh.el, a, parent);
+    };
+    for (const it of items) {
+      const sym = UJ.symbol(it.pack, it.type);
+      if (sym.error) { fail(sym.error); return res; }
+      const side = col(it.color);
+      const unsure = K.uncertain.indexOf(it.certainty) >= 0;
+      // formation blocks (map pixels: u·mapW, v·mapH; sizes in map-width units → ·mapW)
+      const bg = svgEl("g", { "data-unit": String(it.id), fill: side, "fill-opacity": unsure ? UNIT_BLOCK_OPACITY * 0.5 : UNIT_BLOCK_OPACITY,
+        stroke: ink, "stroke-linejoin": "round" }, mapG);
+      strokeGroups.push({ g: bg, width: 1.6, dash: unsure ? K.uncertain_dash : null });
+      const front = svgEl("g", { fill: "none", stroke: side, "stroke-linecap": "round" }, mapG);
+      strokeGroups.push({ g: front, width: 4.5, dash: null });
+      it.blocks.forEach((b) => {
+        const cs = UJ.corners({ x: 0, y: 0, w: b.w, h: b.h, a: b.a }).map(([x, y]) => [b.u * mapW + x * mapW, b.v * mapH + y * mapW]);
+        svgEl("path", { d: "M" + cs.map((q) => f2(q[0]) + " " + f2(q[1])).join("L") + "Z" }, bg);
+        // the front edge (corner 0 → 1: front-left → front-right) marks the facing
+        svgEl("line", { x1: f2(cs[0][0]), y1: f2(cs[0][1]), x2: f2(cs[1][0]), y2: f2(cs[1][1]) }, front);
+      });
+      // symbol + label (viewport space, constant size)
+      const outer = svgEl("g", { "data-unit-symbol": String(it.id) }, viewG);
+      const inner = svgEl("g", {}, outer);
+      const vb = sym.viewbox, k = UNIT_SYMBOL_PX / vb[3];
+      const sg = svgEl("g", { transform: `scale(${k.toFixed(4)})` }, inner);
+      sym.frame.forEach((sh) => { const e = shapeEl(sh, side, sg); if (unsure) e.setAttribute("stroke-dasharray", "6 4"); });
+      sym.shapes.forEach((sh) => shapeEl(sh, side, sg));
+      const lines = [];
+      if (it.label) lines.push([String(it.label), 600, 22]);
+      if (it.strength_label) lines.push([String(it.strength_label), 400, 18]);
+      let y = (vb[1] + vb[3]) * k + 8;
+      lines.forEach(([txt, w, size]) => {
+        const t = svgEl("text", { x: 0, y: f2(y + size * 0.8), "text-anchor": "middle", "font-family": FONT, "font-weight": w, "font-size": size,
+          fill: ink, stroke: paper, "stroke-width": 5, "stroke-linejoin": "round", "paint-order": "stroke" }, inner);
+        t.textContent = txt;
+        y += size * 1.2;
+      });
+      res.items.push({ id: it.id, u: it.u, v: it.v, outer, inner, blocks: [bg, front] });
+    }
+    // sides key (viewport space): one swatch per side; says when positions are schematic. Above the legend box
+    // when there is one, else bottom-left. Widths from the bundled-font metrics (Cc.textWidth), no DOM measuring.
+    const sides = (parse(s.sides) || []).filter((x) => x && typeof x === "object");
+    const colors = UJ.sideColors(sides);
+    if (sides.length) {
+      const rows = sides.map((x) => [colors[x.id], String(x.label || x.id),
+        x.strength && typeof x.strength === "object" ? UJ.strengthLabel(x.strength) : null]);
+      const note = items.some((x) => x.placement === "schematic") ? "Unit positions schematic" : null;
+      const pad = 14, row = 30, sub = 22, sw = 22, ts = 20, ss = 16;
+      let w = 0;
+      rows.forEach(([, t, st]) => {
+        const tw = Cc.textWidth(t, ts, 400); if (tw > w) w = tw;
+        if (st) { const sx = Cc.textWidth(st, ss, 400); if (sx > w) w = sx; }
+      });
+      if (note) { const tw = Cc.textWidth(note, ss, 400); if (tw > w + sw + 10) w = tw - sw - 10; }
+      let bh = pad * 2 + (note ? 24 : 0);
+      rows.forEach(([, , st]) => { bh += row + (st ? sub : 0); });
+      const bw = pad * 2 + sw + 10 + w;
+      const lb = plan.legend && plan.legend.box;
+      // aligned with the legend's outer edge (right-hand legends: right edges), kept inside a 24 px safe frame
+      const viewW = +svg.getAttribute("width");
+      let x0 = lb ? (lb[0] + lb[2] / 2 > viewW / 2 ? lb[0] + lb[2] - bw : lb[0]) : 64;
+      x0 = Math.max(24, Math.min(x0, viewW - 24 - bw));
+      const y0 = lb ? lb[1] - bh - 14 : viewH - 64 - bh;
+      const kg = svgEl("g", { "data-units-key": "1", transform: `translate(${f2(x0)},${f2(y0)})` }, viewG);
+      svgEl("rect", { x: 0, y: 0, width: f2(bw), height: f2(bh), fill: col(K.layer_styles.legend.fill), stroke: col(K.layer_styles.legend.stroke),
+        "stroke-width": K.layer_styles.legend.width }, kg);
+      let y = pad;
+      rows.forEach(([tok, t, st]) => {
+        const cy = y + row / 2;
+        svgEl("rect", { x: pad, y: f2(cy - 8), width: sw, height: 16, fill: col(tok), "fill-opacity": UNIT_BLOCK_OPACITY, stroke: ink, "stroke-width": 1.4 }, kg);
+        const tt = svgEl("text", { x: pad + sw + 10, y: f2(cy), "dominant-baseline": "central", "font-family": FONT, "font-size": ts, fill: ink }, kg);
+        tt.textContent = t;
+        y += row;
+        if (st) {
+          const sx = svgEl("text", { x: pad + sw + 10, y: f2(y + sub / 2 - 4), "dominant-baseline": "central", "font-family": FONT, "font-size": ss, fill: col("atlasInkSoft") }, kg);
+          sx.textContent = st;
+          y += sub;
+        }
+      });
+      if (note) {
+        const nt = svgEl("text", { x: pad, y: f2(y + 14), "dominant-baseline": "central", "font-family": FONT,
+          "font-size": ss, "font-style": "italic", fill: col("atlasInkSoft") }, kg);
+        nt.textContent = note;
+      }
+      res.key = kg;
+    }
+    return res;
+  }
+
   function buildMapMode(s, A, fail) {
     const H = Stage.history, Cc = H.carto, K = H.contract.carto;
     const W = A.W, Hh = A.H;
@@ -233,6 +349,12 @@
     }).filter(Boolean);
     void symG;
 
+    /* units (Phase 3.1): their own <g data-layer="units">, not part of the 2.1 layer stack (cartography.LAYERS is
+       unchanged), drawn above the map layers and below labels/legend. Formation blocks live in map space (they zoom
+       with the camera); the pack symbol, its label and strength stay a constant size in viewport space.
+       Geometry from Stage.history.units.plan (twin of khordegir/history/units.py plan); deterministic. */
+    const units = buildUnits(s, plan, svg, layerG, mapGroups, strokeGroups, mapW, mapH, col, FONT, fail, Hh);
+
     /* labels (viewport space, placed once by Stage.history.carto.place; dropped labels are never drawn) */
     const reqById = {};
     plan._requests.forEach((q) => { reqById[q.id] = q; });
@@ -340,6 +462,12 @@
       const tm = timing(x.sy.id); timed[x.sy.id] = tm;
       Stage.tl.fromTo(x.inner, { opacity: 0, scale: 0.2, svgOrigin: "0 0" }, { opacity: 1, scale: 1, svgOrigin: "0 0", duration: tm.dur, ease: tm.ease, immediateRender: true }, tm.at);
     });
+    units.items.forEach((x) => {
+      const tm = timing(x.id); timed[x.id] = tm;
+      Stage.tl.fromTo(x.blocks, { opacity: 0 }, { opacity: 1, duration: tm.dur, ease: tm.ease, immediateRender: true }, tm.at);
+      Stage.tl.fromTo(x.inner, { opacity: 0, scale: 0.2, svgOrigin: "0 0" }, { opacity: 1, scale: 1, svgOrigin: "0 0", duration: tm.dur, ease: tm.ease, immediateRender: true }, tm.at);
+    });
+    if (units.key) Stage.tl.fromTo(units.key, { opacity: 0 }, { opacity: 1, duration: 0.6, ease: H.gsapEase("soft_out"), immediateRender: true }, rAt + rDur);
     labels.forEach((x) => {
       const tm = timed[x.pl.id] || timing(x.pl.id);
       Stage.tl.fromTo(x.outer, { opacity: 0 }, { opacity: 1, duration: tm.dur, ease: tm.ease, immediateRender: true }, tm.at + tm.dur * 0.35);
@@ -359,6 +487,10 @@
       });
       symbols.forEach((x) => {
         const xy = H.toViewport(x.sy.u, x.sy.v, cam, vp);
+        x.outer.setAttribute("transform", `translate(${f2(xy[0])},${f2(xy[1])})`);
+      });
+      units.items.forEach((x) => {
+        const xy = H.toViewport(x.u, x.v, cam, vp);
         x.outer.setAttribute("transform", `translate(${f2(xy[0])},${f2(xy[1])})`);
       });
       labels.forEach((x) => {

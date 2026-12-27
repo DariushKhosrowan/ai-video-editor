@@ -102,9 +102,10 @@ SCENE_COLLECTIONS = {
               "optional": ("color", "kind"),
               "factual": False},
     # military sides and units (Phase 3.1, history/units.py): a side is a grouping, not a claim; a unit is a claim
-    # (it was there, of that type) and its `strength` is a separate claim with its own certainty and sources
+    # (it was there, of that type); a `strength` (a unit's, or a side's army total) is a separate claim with its own
+    # certainty and sources
     "sides": {"required": ("id", "label"),
-              "optional": ("color", "source_refs"),
+              "optional": ("color", "strength", "source_refs"),
               "factual": False},
     "units": {"required": ("id", "side", "type", "anchor", "certainty"),
               "optional": ("label", "unit_pack", "formation", "facing", "strength", "placement", "source_refs"),

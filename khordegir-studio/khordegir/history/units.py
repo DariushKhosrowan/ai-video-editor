@@ -22,8 +22,9 @@ Pack file format (``pack_format`` 1.x)::
 
 Scene data (HSD, Phase 3.1; SCENE-DATA-CONTRACT §11.11)
 ------------------------------------------------------
-* ``sides``  ``[{id, label, color?, source_refs?}]`` — the belligerents; ``color`` is an atlas token (default: the
-  side's position in ``SIDE_COLORS``). A side is a grouping, not a claim.
+* ``sides``  ``[{id, label, color?, strength?, source_refs?}]`` — the belligerents; ``color`` is an atlas token
+  (default: the side's position in ``SIDE_COLORS``). A side is a grouping, not a claim; its optional ``strength`` (an
+  army total) is a claim with the same rules as a unit's.
 * ``unit_pack`` (scene) — the registry id of the pack every unit draws from unless the unit names its own.
 * ``units``  ``[{id, side, type, anchor: [x, y], certainty, label?, unit_pack?, formation?, facing?, placement?,
   strength?, source_refs?}]`` — a unit is a claim (it was there, of that type); ``anchor`` is normalised map_viewbox;
@@ -447,6 +448,9 @@ def unit_issues(scene: Mapping[str, Any], ctx) -> List[Issue3]:
     if len(units) > MAX_UNITS:
         out.append(("ERROR", "units", f"{len(units)} units — at most {MAX_UNITS} per scene stay readable"))
     side_ids = set(side_colors(sides))
+    for i, sd in enumerate(sides if isinstance(sides, list) else []):
+        if isinstance(sd, dict) and "strength" in sd:  # an army total: its own claim, same rules as a unit's
+            strength_issues(sd.get("id"), sd["strength"], ctx, f"sides[{i}].strength", out)
     if not side_ids:
         out.append(("ERROR", "sides", "units need declared sides: [{id, label, color?}]"))
     cache: Dict[str, Any] = {}
