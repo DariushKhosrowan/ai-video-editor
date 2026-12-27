@@ -75,6 +75,10 @@ def main() -> None:
     jsonschema.validate(read_json(STUDIO / "khordegir" / "assets" / "history" / "registry.json"),
                         schemas["asset-registry.schema.json"])
     print("DATA OK khordegir/assets/history/registry.json (built-in asset registry)")
+    # Phase 3.1: the built-in unit packs follow the implemented unit-pack format
+    for pack in sorted((STUDIO / "khordegir" / "assets" / "history" / "units").glob("*.json")):
+        jsonschema.validate(read_json(pack), schemas["unit-pack.schema.json"])
+        print("DATA OK khordegir/assets/history/units/" + pack.name + " (built-in unit pack)")
     fixture = read_yaml(STUDIO / "examples" / "history-foundation" / "video.yaml")
     jsonschema.validate(fixture["history"], schemas["history-project.schema.json"])
     print("DATA OK examples/history-foundation/video.yaml history: block")

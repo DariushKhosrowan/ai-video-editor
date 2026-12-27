@@ -40,6 +40,44 @@
       "category": "geodata",
       "themes": ["mazda-living-atlas"],
       "notes": "Built by docs/historical-visual-system/tools/build_naturalearth_geodata.py from ne_50m_land, ne_50m_rivers_lake_centerlines and ne_50m_lakes (Natural Earth 5.x at the commit in source_url; input sha256 in the file's properties). Douglas–Peucker 0.02°, clipped to the bbox, 3 decimals. Modern canals and reservoirs removed (Suez/Ismailiya/Gharraf canals, Lake Nasser, Tharthar, Razzaza, Habbaniyah). Features: properties.kind land|coastline|river|lake. Modern geography: ancient coastlines (e.g. the head of the Persian Gulf, the Nile delta, the Maeander mouth) differed — scenes must say so."
+    },
+    {
+      "id": "units.app6.neutral",
+      "name": "Neutral unit symbology (NATO APP-6-inspired, synthetic)",
+      "kind": "unit_pack",
+      "file": "units/app6-neutral.json",
+      "format": "json",
+      "sha256": "eed3d7f1633a1362c10ca28ee39886b9ba932084ced1192610974f24f6fc5fac",
+      "license": "MIT (repository LICENSE); synthetic vector work of Khordegir Studio contributors, no third-party content",
+      "creator": "Khordegir Studio contributors (procedural vector symbols, docs/historical-visual-system/tools/build_unit_packs.py)",
+      "rights_status": "synthetic",
+      "attribution": "None required; abstract symbols, never presented as historical imagery",
+      "reconstruction": "synthetic",
+      "period": "any (abstract symbology)",
+      "region": "any",
+      "culture": "none (abstract symbology)",
+      "category": "unit_symbols",
+      "themes": ["mazda-living-atlas"],
+      "notes": "NATO APP-6-inspired frame-and-glyph grammar, neutral (one frame for every side). 14 unit types. Built by docs/historical-visual-system/tools/build_unit_packs.py (byte-reproducible)."
+    },
+    {
+      "id": "units.classical.achaemenid_greek",
+      "name": "Classical Greek, Macedonian and Achaemenid unit silhouettes (illustrative, synthetic)",
+      "kind": "unit_pack",
+      "file": "units/classical-achaemenid-greek.json",
+      "format": "json",
+      "sha256": "b5a4bff790dda31fb464eadd38f4b9c7302d51cf20d9231ff6368c6a62e97ae6",
+      "license": "MIT (repository LICENSE); synthetic vector work of Khordegir Studio contributors, no third-party content",
+      "creator": "Khordegir Studio contributors (procedural vector symbols, docs/historical-visual-system/tools/build_unit_packs.py)",
+      "rights_status": "synthetic",
+      "attribution": "None required; label scenes using it 'illustrative'",
+      "reconstruction": "illustrative",
+      "period": "c. 550–300 BCE",
+      "region": "Aegean, Anatolia, Near East, Iran",
+      "culture": "Greek, Macedonian and Achaemenid Persian armies (generic roles)",
+      "category": "unit_symbols",
+      "themes": ["mazda-living-atlas"],
+      "notes": "Generic role silhouettes, deliberately simplified; not a depiction of any specific army's equipment, never evidence. 14 unit types."
     }
   ]
 }

@@ -19,9 +19,9 @@ import re
 from typing import Optional, Tuple
 
 CONTRACT_NAME = "hsd"
-CONTRACT_VERSION = "1.4.0"  # 1.1: historical dates & uncertainty (Phase 1.2); 1.2: map frame, features, layers, legend (Phase 2.1); 1.3: timeline lanes + timeline (Phase 4.1); 1.4: route animation events, segments, waypoints (Phase 2.2); additive
+CONTRACT_VERSION = "1.5.0"  # 1.1: historical dates & uncertainty (Phase 1.2); 1.2: map frame, features, layers, legend (Phase 2.1); 1.3: timeline lanes + timeline (Phase 4.1); 1.4: route animation events, segments, waypoints (Phase 2.2); 1.5: sides, units, unit_pack (Phase 3.1); additive
 REGISTRY_VERSION = "1.0.0"
-ENGINE_VERSION = "1.5.0"  # 1.2.0: Phase 1.3 Stage history core + history_map; 1.3.0: Phase 2.1 cartographic layers; 1.4.0: Phase 4.1 history_timeline; 1.5.0: Phase 2.2 camera choreography + route animation. Bump on any behaviour change that can alter output
+ENGINE_VERSION = "1.6.0"  # 1.2.0: Phase 1.3 Stage history core + history_map; 1.3.0: Phase 2.1 cartographic layers; 1.4.0: Phase 4.1 history_timeline; 1.5.0: Phase 2.2 camera choreography + route animation; 1.6.0: Phase 3.1 units drawn in history_map. Bump on any behaviour change that can alter output
 
 # Stable identifiers: lowercase slug, dots / dashes / underscores allowed between segments.
 # Visible labels are never identifiers (SCENE-DATA-CONTRACT §3).
@@ -47,8 +47,8 @@ SOURCE_TYPES = ("primary_source", "secondary_source", "scholarly_source", "museu
                 "archive_record", "dataset", "editorial_note")
 
 # Asset registry vocabularies (docs/historical-visual-system/schemas/asset-registry.schema.json mirrors these)
-ASSET_KINDS = ("map_base", "map_overlay", "terrain", "unit_symbol", "building_part", "artifact_photo",
-               "document_scan", "illustration", "texture", "sound", "font")
+ASSET_KINDS = ("map_base", "map_overlay", "terrain", "unit_symbol", "unit_pack", "building_part", "artifact_photo",
+               "document_scan", "illustration", "texture", "sound", "font")  # unit_pack: Phase 3.1 (history/units.py)
 ASSET_FORMATS = ("svg", "png", "jpg", "webp", "json", "geojson", "woff2", "wav", "ogg")
 # rights status gates use: verified → production; synthetic → development fixtures (own vector work, no claim);
 # pending → development only, blocks production export; rejected → never usable.
@@ -103,6 +103,15 @@ SCENE_COLLECTIONS = {
     "lanes": {"required": ("id", "label"),
               "optional": ("color", "kind"),
               "factual": False},
+    # military sides and units (Phase 3.1, history/units.py): a side is a grouping, not a claim; a unit is a claim
+    # (it was there, of that type); a `strength` (a unit's, or a side's army total) is a separate claim with its own
+    # certainty and sources
+    "sides": {"required": ("id", "label"),
+              "optional": ("color", "strength", "source_refs"),
+              "factual": False},
+    "units": {"required": ("id", "side", "type", "anchor", "certainty"),
+              "optional": ("label", "unit_pack", "formation", "facing", "strength", "placement", "source_refs"),
+              "factual": True},
     "events": {"required": ("id", "action", "duration_s"),
                "optional": ("target", "cue", "fallback_s", "at_s", "at", "ease",
                             # HSD 1.4 route animation (reveal_route / follow_route; history/routes.py)
@@ -110,7 +119,7 @@ SCENE_COLLECTIONS = {
                "factual": False},
 }
 SCENE_TOP_KEYS = ("id", "contract", "seed", "period_label", "period", "chronology_order", "coordinate_space",
-                  "map_asset", "source_refs", "asset_refs", "map", "layers", "legend", "timeline") + tuple(SCENE_COLLECTIONS)
+                  "map_asset", "source_refs", "asset_refs", "map", "layers", "legend", "timeline", "unit_pack") + tuple(SCENE_COLLECTIONS)
 # keys holding a machine date or range (khordegir/history/dates.py); `period` is the scene-level one
 DATE_FIELDS = ("date",)
 # chronology_order: "chronological" = the scene states its chronology items are listed in time order (checked);
@@ -125,6 +134,7 @@ FIELD_SINCE = {
     ("features", "segments"): (1, 4), ("features", "waypoints"): (1, 4),
     ("events", "targets"): (1, 4), ("events", "stagger_s"): (1, 4), ("events", "route_style"): (1, 4),
     ("events", "zoom"): (1, 4), ("events", "offset"): (1, 4), ("events", "smooth"): (1, 4), ("events", "blend_s"): (1, 4),
+    ("scene", "sides"): (1, 5), ("scene", "units"): (1, 5), ("scene", "unit_pack"): (1, 5),
 }
 ENUMS = {
     ("places", "kind"): ("city", "settlement", "port", "fort", "camp", "landmark", "region"),
@@ -135,6 +145,8 @@ ENUMS = {
     ("events", "action"): VISUAL_ACTIONS,
     ("lanes", "kind"): LANE_KINDS,
     ("lanes", "color"): LANE_COLORS,
+    ("sides", "color"): LANE_COLORS,
+    ("units", "placement"): ("schematic", "approximate", "attested"),
     ("events", "ease"): tuple(EASE_TOKENS),
 }
 # certainty ↔ sources (beyond "high/medium need a source"): a high-certainty claim should rest on more than an

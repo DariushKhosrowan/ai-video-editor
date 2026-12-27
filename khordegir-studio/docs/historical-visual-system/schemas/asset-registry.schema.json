@@ -19,7 +19,7 @@
       "properties": {
         "id": {"type": "string", "pattern": "^[a-z0-9](?:[a-z0-9_.-]{0,94}[a-z0-9])?$"},
         "name": {"type": "string", "minLength": 1},
-        "kind": {"enum": ["map_base", "map_overlay", "terrain", "unit_symbol", "building_part", "artifact_photo", "document_scan", "illustration", "texture", "sound", "font"]},
+        "kind": {"enum": ["map_base", "map_overlay", "terrain", "unit_symbol", "unit_pack", "building_part", "artifact_photo", "document_scan", "illustration", "texture", "sound", "font"]},
         "file": {"type": "string", "minLength": 1, "pattern": "^(?![a-zA-Z][a-zA-Z0-9+.-]*://)(?!/)(?!.*(^|/)\\.\\.(/|$)).+"},
         "format": {"enum": ["svg", "png", "jpg", "webp", "json", "geojson", "woff2", "wav", "ogg"]},
         "sha256": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},

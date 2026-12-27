@@ -15,10 +15,12 @@ from . import cartography as K
 from . import choreo as CH
 from . import routes as R
 from . import contract as C
+from . import formations as F
 from . import labels as L
 from . import projection as P
 from . import stage_math as M
 from . import timeline_math as TM
+from . import units as U
 from .registry import BUILTIN_REGISTRY, load_registry_file
 
 PKG_ROOT = Path(__file__).resolve().parents[1]
@@ -56,6 +58,25 @@ def stage_payload(registry_path: Path = BUILTIN_REGISTRY) -> Dict[str, Any]:
                      "certainty_note": dict(TM.CERTAINTY_NOTE), "months": list(TM.MONTHS),
                      "default_lane": TM.DEFAULT_LANE, "event_actions": list(TM.EVENT_ACTIONS),
                      "lane_colors": list(C.LANE_COLORS)},
+        # Phase 3.1 units (stage/history-units.js): formation presets + the built-in unit packs (validated, pinned)
+        "units": units_payload(),
+    }
+
+
+def units_payload() -> Dict[str, Any]:
+    """Formation tables and built-in unit packs the Stage twin (history-units.js) shares with Python. Packs are
+    embedded whole (a file:// stage cannot fetch JSON) with the sha256 they are pinned by."""
+    reg = load_registry_file(BUILTIN_REGISTRY, verify_hash=True)
+    packs = {pid: {"sha256": reg.assets[pid].record["sha256"], "doc": doc} for pid, doc in U.builtin_packs().items()}
+    return {
+        "formations": {k: dict(v) for k, v in F.FORMATIONS.items()}, "formation_types": list(F.FORMATION_TYPES),
+        "formation_fields": list(F.FORMATIONS[F.DEFAULT_FORMATION]), "formation_keys": list(F.FORMATION_KEYS),
+        "default_formation": F.DEFAULT_FORMATION, "limits": {k: list(v) for k, v in F.LIMITS.items()},
+        "compass": dict(F.COMPASS), "compass_order": list(F.COMPASS), "skirmish_fill": F.SKIRMISH_FILL,
+        "skirmish_stagger": F.SKIRMISH_STAGGER,
+        "unit_types": list(U.UNIT_TYPES), "side_colors": list(U.SIDE_COLORS), "lane_colors": list(C.LANE_COLORS),
+        "placements": list(U.PLACEMENTS), "default_placement": U.DEFAULT_PLACEMENT, "default_aspect": U.DEFAULT_ASPECT,
+        "paints": list(U.PAINTS), "packs": packs,
     }
 
 

@@ -465,7 +465,8 @@ def test_route_validation_errors():
 
 def test_route_fields_need_contract_1_4():
     from khordegir.history import contract as C
-    assert C.CONTRACT_VERSION == "1.4.0" and C.ENGINE_VERSION == "1.5.0"
+    # 2.2 introduced hsd/1.4 + engine 1.5; later phases bump further (Phase 3.1 merge: hsd/1.5.0, engine 1.6.0)
+    assert C.parse_version(C.CONTRACT_VERSION) >= (1, 4, 0) and C.parse_version(C.ENGINE_VERSION) >= (1, 5, 0)
     for k in ("targets", "stagger_s", "route_style", "zoom", "offset", "smooth", "blend_s"):
         assert C.FIELD_SINCE[("events", k)] == (1, 4) and k in C.SCENE_COLLECTIONS["events"]["optional"]
     for k in ("segments", "waypoints"):

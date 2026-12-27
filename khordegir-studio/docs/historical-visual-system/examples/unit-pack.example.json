@@ -1,39 +1,25 @@
 {
-  "id": "unit_pack.demo",
-  "label": "Synthetic unit symbols — fixture only",
-  "culture": "Generic demo, not a historical culture",
-  "period": "No historical period assigned",
-  "region": "None",
-  "source_refs": [
-    "src_demo"
-  ],
-  "rights_and_provenance_note": "All symbols are placeholders. No production rights or historical accuracy claims.",
-  "status": "draft",
-  "unit_types": [
-    {
-      "id": "generic_shield_infantry",
-      "label": "Generic shield infantry",
-      "role": "infantry",
-      "equipment_notes": "Not period-accurate; replace with researched references.",
-      "assets": [
-        {
-          "asset_id": "unit.demo.infantry.topdown",
-          "view": "topdown",
-          "file": "assets/demo/units/infantry.svg",
-          "anchor": [
-            0.5,
-            0.5
-          ],
-          "facing": "north",
-          "poses": [
-            "idle",
-            "defend",
-            "march"
-          ],
-          "tint_policy": "banner_only",
-          "scale_class": "map_symbol"
-        }
-      ]
-    }
-  ]
+  "pack_format": "1.0.0",
+  "id": "units.example.minimal",
+  "name": "Minimal unit pack (schema example, not registered)",
+  "version": "1.0.0",
+  "style": "symbology",
+  "license": "MIT (repository LICENSE)",
+  "creator": "Khordegir Studio contributors",
+  "rights_status": "synthetic",
+  "reconstruction": "synthetic",
+  "culture": "none (abstract symbology)",
+  "era": {"label": "any period", "range": null},
+  "region": "any",
+  "basis": "Example only. Real packs: khordegir/assets/history/units/*.json (built by tools/build_unit_packs.py).",
+  "symbol": {
+    "viewbox": [-28, -20, 56, 52],
+    "anchor": [0, 0],
+    "frame": [{"el": "rect", "x": -24, "y": -16, "width": 48, "height": 32, "fill": "paper", "stroke": "side", "stroke_width": 3.5}]
+  },
+  "types": {
+    "infantry_light": {"label": "Light infantry", "shapes": [
+      {"el": "line", "x1": -24, "y1": -16, "x2": 24, "y2": 16, "fill": "none", "stroke": "ink", "stroke_width": 2.5},
+      {"el": "line", "x1": -24, "y1": 16, "x2": 24, "y2": -16, "fill": "none", "stroke": "ink", "stroke_width": 2.5}]}
+  }
 }

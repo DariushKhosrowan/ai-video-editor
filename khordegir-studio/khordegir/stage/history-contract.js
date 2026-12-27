@@ -29,6 +29,30 @@ window.HISTORY_CONTRACT = {
    "themes": [
     "mazda-living-atlas"
    ]
+  },
+  {
+   "file": "units/app6-neutral.json",
+   "format": "json",
+   "id": "units.app6.neutral",
+   "kind": "unit_pack",
+   "reconstruction": "synthetic",
+   "rights_status": "synthetic",
+   "sha256": "eed3d7f1633a1362c10ca28ee39886b9ba932084ced1192610974f24f6fc5fac",
+   "themes": [
+    "mazda-living-atlas"
+   ]
+  },
+  {
+   "file": "units/classical-achaemenid-greek.json",
+   "format": "json",
+   "id": "units.classical.achaemenid_greek",
+   "kind": "unit_pack",
+   "reconstruction": "illustrative",
+   "rights_status": "synthetic",
+   "sha256": "b5a4bff790dda31fb464eadd38f4b9c7302d51cf20d9231ff6368c6a62e97ae6",
+   "themes": [
+    "mazda-living-atlas"
+   ]
   }
  ],
  "atlas_tokens": {
@@ -1160,7 +1184,7 @@ window.HISTORY_CONTRACT = {
   "uncertain_fill_factor": 0.6
  },
  "contract": "hsd",
- "contract_version": "1.4.0",
+ "contract_version": "1.5.0",
  "coordinate_spaces": [
   "map_viewbox"
  ],
@@ -1172,7 +1196,7 @@ window.HISTORY_CONTRACT = {
   "soft_in_out": "sine.inOut",
   "soft_out": "power2.out"
  },
- "engine_version": "1.5.0",
+ "engine_version": "1.6.0",
  "registry_version": "1.0.0",
  "timeline": {
   "certainty_note": {
@@ -1258,6 +1282,1559 @@ window.HISTORY_CONTRACT = {
    25000,
    50000,
    100000
+  ]
+ },
+ "units": {
+  "compass": {
+   "east": 90.0,
+   "north": 0.0,
+   "northeast": 45.0,
+   "northwest": 315.0,
+   "south": 180.0,
+   "southeast": 135.0,
+   "southwest": 225.0,
+   "west": 270.0
+  },
+  "compass_order": [
+   "north",
+   "northeast",
+   "east",
+   "southeast",
+   "south",
+   "southwest",
+   "west",
+   "northwest"
+  ],
+  "default_aspect": 1.7777777777777777,
+  "default_formation": "single",
+  "default_placement": "schematic",
+  "formation_fields": [
+   "blocks",
+   "frontage",
+   "depth",
+   "spacing",
+   "ranks",
+   "curve"
+  ],
+  "formation_keys": [
+   "type",
+   "blocks",
+   "frontage",
+   "depth",
+   "spacing",
+   "ranks",
+   "curve"
+  ],
+  "formation_types": [
+   "single",
+   "line",
+   "column",
+   "wedge",
+   "phalanx",
+   "crescent",
+   "square",
+   "skirmish"
+  ],
+  "formations": {
+   "column": {
+    "blocks": 4,
+    "curve": 0.0,
+    "depth": 0.064,
+    "frontage": 0.016,
+    "ranks": 1,
+    "spacing": 0.12
+   },
+   "crescent": {
+    "blocks": 6,
+    "curve": 70.0,
+    "depth": 0.012,
+    "frontage": 0.09,
+    "ranks": 1,
+    "spacing": 0.1
+   },
+   "line": {
+    "blocks": 4,
+    "curve": 0.0,
+    "depth": 0.012,
+    "frontage": 0.08,
+    "ranks": 1,
+    "spacing": 0.12
+   },
+   "phalanx": {
+    "blocks": 8,
+    "curve": 0.0,
+    "depth": 0.02,
+    "frontage": 0.08,
+    "ranks": 2,
+    "spacing": 0.04
+   },
+   "single": {
+    "blocks": 1,
+    "curve": 0.0,
+    "depth": 0.014,
+    "frontage": 0.04,
+    "ranks": 1,
+    "spacing": 0.0
+   },
+   "skirmish": {
+    "blocks": 8,
+    "curve": 0.0,
+    "depth": 0.016,
+    "frontage": 0.09,
+    "ranks": 1,
+    "spacing": 0.0
+   },
+   "square": {
+    "blocks": 8,
+    "curve": 0.0,
+    "depth": 0.008,
+    "frontage": 0.04,
+    "ranks": 1,
+    "spacing": 0.1
+   },
+   "wedge": {
+    "blocks": 6,
+    "curve": 0.0,
+    "depth": 0.03,
+    "frontage": 0.048,
+    "ranks": 1,
+    "spacing": 0.12
+   }
+  },
+  "lane_colors": [
+   "atlasRust",
+   "atlasSea",
+   "atlasOlive",
+   "atlasGold",
+   "atlasInk",
+   "atlasInkSoft",
+   "atlasNight",
+   "atlasLine",
+   "atlasUncertain",
+   "atlasHighlight"
+  ],
+  "limits": {
+   "blocks": [
+    1,
+    64
+   ],
+   "curve": [
+    10.0,
+    180.0
+   ],
+   "depth": [
+    0.002,
+    0.5
+   ],
+   "frontage": [
+    0.002,
+    0.5
+   ],
+   "ranks": [
+    1,
+    16
+   ],
+   "spacing": [
+    0.0,
+    1.0
+   ]
+  },
+  "packs": {
+   "units.app6.neutral": {
+    "doc": {
+     "basis": "Inspired by the frame-and-glyph grammar of NATO APP-6 joint military symbology (infantry cross, cavalry diagonal, supply bar, headquarters staff). Neutral by design: one rectangular frame for every side, no friend/hostile frame shapes; ancient types use simple invented glyphs. Not an implementation of APP-6.",
+     "creator": "Khordegir Studio contributors (procedural vector symbols, docs/historical-visual-system/tools/build_unit_packs.py)",
+     "culture": "none (abstract symbology)",
+     "era": {
+      "label": "any period (abstract symbols)",
+      "range": null
+     },
+     "id": "units.app6.neutral",
+     "license": "MIT (repository LICENSE); synthetic vector work of Khordegir Studio contributors, no third-party content",
+     "name": "Neutral unit symbology (NATO APP-6-inspired, synthetic)",
+     "notes": "Development and production use; never presented as a historical image.",
+     "pack_format": "1.0.0",
+     "reconstruction": "synthetic",
+     "region": "any",
+     "rights_status": "synthetic",
+     "style": "symbology",
+     "symbol": {
+      "anchor": [
+       0,
+       0
+      ],
+      "frame": [
+       {
+        "el": "rect",
+        "fill": "paper",
+        "height": 32,
+        "stroke": "side",
+        "stroke_width": 3.5,
+        "width": 48,
+        "x": -24,
+        "y": -16
+       }
+      ],
+      "viewbox": [
+       -28,
+       -20,
+       56,
+       52
+      ]
+     },
+     "types": {
+      "archers": {
+       "label": "Archers",
+       "shapes": [
+        {
+         "d": "M-8 -11 Q8 0 -8 11",
+         "el": "path",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 2.5
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 2,
+         "x1": -12,
+         "x2": 11,
+         "y1": 0,
+         "y2": 0
+        },
+        {
+         "el": "polygon",
+         "fill": "ink",
+         "points": "13,0 7,-4 7,4",
+         "stroke": "none",
+         "stroke_width": 0
+        }
+       ]
+      },
+      "baggage": {
+       "label": "Baggage train",
+       "shapes": [
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 2.5,
+         "x1": -24,
+         "x2": 24,
+         "y1": 6,
+         "y2": 6
+        },
+        {
+         "cx": -9,
+         "cy": 11,
+         "el": "circle",
+         "fill": "ink",
+         "r": 3.2,
+         "stroke": "none",
+         "stroke_width": 0
+        },
+        {
+         "cx": 9,
+         "cy": 11,
+         "el": "circle",
+         "fill": "ink",
+         "r": 3.2,
+         "stroke": "none",
+         "stroke_width": 0
+        }
+       ]
+      },
+      "camp": {
+       "label": "Camp",
+       "shapes": [
+        {
+         "d": "M-14 10 L0 -10 L14 10 Z",
+         "el": "path",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 2.5
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 1.6,
+         "x1": 0,
+         "x2": 0,
+         "y1": -10,
+         "y2": 10
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 2.5,
+         "x1": -18,
+         "x2": 18,
+         "y1": 10,
+         "y2": 10
+        }
+       ]
+      },
+      "cavalry_heavy": {
+       "label": "Heavy cavalry",
+       "shapes": [
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 2.5,
+         "x1": -24,
+         "x2": 24,
+         "y1": 16,
+         "y2": -16
+        },
+        {
+         "el": "rect",
+         "fill": "ink",
+         "height": 5,
+         "stroke": "none",
+         "stroke_width": 0,
+         "width": 48,
+         "x": -24,
+         "y": 11
+        }
+       ]
+      },
+      "cavalry_light": {
+       "label": "Light cavalry",
+       "shapes": [
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 2.5,
+         "x1": -24,
+         "x2": 24,
+         "y1": 16,
+         "y2": -16
+        }
+       ]
+      },
+      "chariots": {
+       "label": "Chariots",
+       "shapes": [
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 2.5,
+         "x1": -24,
+         "x2": 24,
+         "y1": 16,
+         "y2": -16
+        },
+        {
+         "cx": 0,
+         "cy": 4,
+         "el": "circle",
+         "fill": "none",
+         "r": 7,
+         "stroke": "ink",
+         "stroke_width": 2
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 1.6,
+         "x1": -7,
+         "x2": 7,
+         "y1": 4,
+         "y2": 4
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 1.6,
+         "x1": 0,
+         "x2": 0,
+         "y1": -3,
+         "y2": 11
+        }
+       ]
+      },
+      "commander": {
+       "label": "Commander / standard",
+       "shapes": [
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 3,
+         "x1": -24,
+         "x2": -24,
+         "y1": 16,
+         "y2": 30
+        },
+        {
+         "el": "polygon",
+         "fill": "side",
+         "points": "-6,-10 12,-5 -6,0",
+         "stroke": "none",
+         "stroke_width": 0
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 2.5,
+         "x1": -6,
+         "x2": -6,
+         "y1": -12,
+         "y2": 10
+        }
+       ]
+      },
+      "elephants": {
+       "label": "War elephants",
+       "shapes": [
+        {
+         "d": "M-14 6 Q-14 -8 0 -8 Q12 -8 12 2 Q12 10 16 10",
+         "el": "path",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 2.5
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 2.5,
+         "x1": -10,
+         "x2": -10,
+         "y1": 6,
+         "y2": 12
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 2.5,
+         "x1": 6,
+         "x2": 6,
+         "y1": 4,
+         "y2": 12
+        }
+       ]
+      },
+      "horse_archers": {
+       "label": "Horse archers",
+       "shapes": [
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 2.5,
+         "x1": -24,
+         "x2": 24,
+         "y1": 16,
+         "y2": -16
+        },
+        {
+         "d": "M-2 -12 Q12 -2 -2 9",
+         "el": "path",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 2
+        }
+       ]
+      },
+      "infantry_heavy": {
+       "label": "Heavy infantry",
+       "shapes": [
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 2.5,
+         "x1": -24,
+         "x2": 24,
+         "y1": -16,
+         "y2": 16
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 2.5,
+         "x1": -24,
+         "x2": 24,
+         "y1": 16,
+         "y2": -16
+        },
+        {
+         "el": "rect",
+         "fill": "ink",
+         "height": 5,
+         "stroke": "none",
+         "stroke_width": 0,
+         "width": 48,
+         "x": -24,
+         "y": 11
+        }
+       ]
+      },
+      "infantry_light": {
+       "label": "Light infantry",
+       "shapes": [
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 2.5,
+         "x1": -24,
+         "x2": 24,
+         "y1": -16,
+         "y2": 16
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 2.5,
+         "x1": -24,
+         "x2": 24,
+         "y1": 16,
+         "y2": -16
+        }
+       ]
+      },
+      "ships": {
+       "label": "Ships",
+       "shapes": [
+        {
+         "d": "M-16 -2 L16 -2 L10 8 L-12 8 Z",
+         "el": "path",
+         "fill": "ink",
+         "stroke": "none",
+         "stroke_width": 0
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 1.6,
+         "x1": -10,
+         "x2": -14,
+         "y1": 8,
+         "y2": 14
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 1.6,
+         "x1": -2,
+         "x2": -4,
+         "y1": 8,
+         "y2": 14
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 1.6,
+         "x1": 6,
+         "x2": 6,
+         "y1": 8,
+         "y2": 14
+        }
+       ]
+      },
+      "siege": {
+       "label": "Siege train",
+       "shapes": [
+        {
+         "cx": 0,
+         "cy": 0,
+         "el": "circle",
+         "fill": "ink",
+         "r": 7,
+         "stroke": "none",
+         "stroke_width": 0
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 2,
+         "x1": -14,
+         "x2": 14,
+         "y1": 12,
+         "y2": 12
+        }
+       ]
+      },
+      "slingers": {
+       "label": "Slingers",
+       "shapes": [
+        {
+         "d": "M-14 6 Q-4 -14 8 -4",
+         "el": "path",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 2
+        },
+        {
+         "cx": 10,
+         "cy": -3,
+         "el": "circle",
+         "fill": "ink",
+         "r": 3.5,
+         "stroke": "none",
+         "stroke_width": 0
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 2,
+         "x1": -14,
+         "x2": -6,
+         "y1": 6,
+         "y2": 10
+        }
+       ]
+      }
+     },
+     "version": "1.0.0"
+    },
+    "sha256": "eed3d7f1633a1362c10ca28ee39886b9ba932084ced1192610974f24f6fc5fac"
+   },
+   "units.classical.achaemenid_greek": {
+    "doc": {
+     "basis": "Generic role silhouettes (round-shield spear infantry, light infantry with crescent shield and javelins, archer, slinger, horseman with lance/javelins/bow, scythed chariot, elephant, siege tower, trireme, standard) drawn as simple geometric vectors from general reference knowledge of the period; no specific monument, artefact or reconstruction drawing was copied. Illustrative only: equipment detail is deliberately omitted and must not be read as evidence.",
+     "creator": "Khordegir Studio contributors (procedural vector symbols, docs/historical-visual-system/tools/build_unit_packs.py)",
+     "culture": "Greek, Macedonian and Achaemenid Persian armies (generic roles)",
+     "era": {
+      "label": "c. 550–300 BCE",
+      "range": "c. 550 BCE/c. 300 BCE"
+     },
+     "id": "units.classical.achaemenid_greek",
+     "license": "MIT (repository LICENSE); synthetic vector work of Khordegir Studio contributors, no third-party content",
+     "name": "Classical Greek, Macedonian and Achaemenid unit silhouettes (illustrative, synthetic)",
+     "notes": "Silhouettes sit in a round frame stroked with the side colour; tinted from atlas tokens only.",
+     "pack_format": "1.0.0",
+     "reconstruction": "illustrative",
+     "region": "Aegean, Anatolia, Near East, Iran",
+     "rights_status": "synthetic",
+     "style": "silhouette",
+     "symbol": {
+      "anchor": [
+       0,
+       0
+      ],
+      "frame": [
+       {
+        "cx": 0,
+        "cy": 0,
+        "el": "circle",
+        "fill": "paper",
+        "r": 23,
+        "stroke": "side",
+        "stroke_width": 3.5
+       }
+      ],
+      "viewbox": [
+       -26,
+       -26,
+       52,
+       52
+      ]
+     },
+     "types": {
+      "archers": {
+       "label": "Archers",
+       "shapes": [
+        {
+         "cx": 0,
+         "cy": -11,
+         "el": "circle",
+         "fill": "side",
+         "r": 3.6,
+         "stroke": "none",
+         "stroke_width": 0
+        },
+        {
+         "d": "M0 -7 L0 6 M0 6 L-4 15 M0 6 L4 15",
+         "el": "path",
+         "fill": "none",
+         "stroke": "side",
+         "stroke_width": 2.6
+        },
+        {
+         "d": "M8 -14 Q16 -2 8 10",
+         "el": "path",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 2
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 1,
+         "x1": 8,
+         "x2": 8,
+         "y1": -14,
+         "y2": 10
+        }
+       ]
+      },
+      "baggage": {
+       "label": "Baggage train",
+       "shapes": [
+        {
+         "el": "rect",
+         "fill": "side",
+         "height": 10,
+         "stroke": "none",
+         "stroke_width": 0,
+         "width": 22,
+         "x": -13,
+         "y": -6
+        },
+        {
+         "cx": -7,
+         "cy": 8,
+         "el": "circle",
+         "fill": "paper",
+         "r": 4,
+         "stroke": "ink",
+         "stroke_width": 1.8
+        },
+        {
+         "cx": 4,
+         "cy": 8,
+         "el": "circle",
+         "fill": "paper",
+         "r": 4,
+         "stroke": "ink",
+         "stroke_width": 1.8
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 1.8,
+         "x1": 9,
+         "x2": 18,
+         "y1": 0,
+         "y2": -3
+        }
+       ]
+      },
+      "camp": {
+       "label": "Camp",
+       "shapes": [
+        {
+         "d": "M-17 10 L-8 -6 L1 10 Z",
+         "el": "path",
+         "fill": "side",
+         "stroke": "none",
+         "stroke_width": 0
+        },
+        {
+         "d": "M-1 10 L8 -10 L17 10 Z",
+         "el": "path",
+         "fill": "side",
+         "stroke": "paper",
+         "stroke_width": 1.2
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 2,
+         "x1": -19,
+         "x2": 19,
+         "y1": 10,
+         "y2": 10
+        }
+       ]
+      },
+      "cavalry_heavy": {
+       "label": "Heavy cavalry",
+       "shapes": [
+        {
+         "cx": -1,
+         "cy": 4,
+         "el": "ellipse",
+         "fill": "side",
+         "rx": 10,
+         "ry": 4.5,
+         "stroke": "none",
+         "stroke_width": 0
+        },
+        {
+         "el": "polygon",
+         "fill": "side",
+         "points": "6,2 12,-8 15,-7 11,4",
+         "stroke": "none",
+         "stroke_width": 0
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "side",
+         "stroke_width": 2.2,
+         "x1": -8,
+         "x2": -9,
+         "y1": 7,
+         "y2": 14
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "side",
+         "stroke_width": 2.2,
+         "x1": -4,
+         "x2": -4,
+         "y1": 7,
+         "y2": 14
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "side",
+         "stroke_width": 2.2,
+         "x1": 4,
+         "x2": 4,
+         "y1": 7,
+         "y2": 14
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "side",
+         "stroke_width": 2.2,
+         "x1": 8,
+         "x2": 9,
+         "y1": 7,
+         "y2": 14
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "side",
+         "stroke_width": 2,
+         "x1": -11,
+         "x2": -15,
+         "y1": 2,
+         "y2": 9
+        },
+        {
+         "cx": -1,
+         "cy": -10,
+         "el": "circle",
+         "fill": "side",
+         "r": 3,
+         "stroke": "none",
+         "stroke_width": 0
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "side",
+         "stroke_width": 2.6,
+         "x1": -1,
+         "x2": -1,
+         "y1": -7,
+         "y2": 0
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 1.8,
+         "x1": -16,
+         "x2": 15,
+         "y1": -13,
+         "y2": -3
+        },
+        {
+         "cx": -5,
+         "cy": -3,
+         "el": "circle",
+         "fill": "side",
+         "r": 4,
+         "stroke": "paper",
+         "stroke_width": 1.2
+        }
+       ]
+      },
+      "cavalry_light": {
+       "label": "Light cavalry",
+       "shapes": [
+        {
+         "cx": -1,
+         "cy": 4,
+         "el": "ellipse",
+         "fill": "side",
+         "rx": 10,
+         "ry": 4.5,
+         "stroke": "none",
+         "stroke_width": 0
+        },
+        {
+         "el": "polygon",
+         "fill": "side",
+         "points": "6,2 12,-8 15,-7 11,4",
+         "stroke": "none",
+         "stroke_width": 0
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "side",
+         "stroke_width": 2.2,
+         "x1": -8,
+         "x2": -9,
+         "y1": 7,
+         "y2": 14
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "side",
+         "stroke_width": 2.2,
+         "x1": -4,
+         "x2": -4,
+         "y1": 7,
+         "y2": 14
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "side",
+         "stroke_width": 2.2,
+         "x1": 4,
+         "x2": 4,
+         "y1": 7,
+         "y2": 14
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "side",
+         "stroke_width": 2.2,
+         "x1": 8,
+         "x2": 9,
+         "y1": 7,
+         "y2": 14
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "side",
+         "stroke_width": 2,
+         "x1": -11,
+         "x2": -15,
+         "y1": 2,
+         "y2": 9
+        },
+        {
+         "cx": -1,
+         "cy": -10,
+         "el": "circle",
+         "fill": "side",
+         "r": 3,
+         "stroke": "none",
+         "stroke_width": 0
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "side",
+         "stroke_width": 2.6,
+         "x1": -1,
+         "x2": -1,
+         "y1": -7,
+         "y2": 0
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 1.6,
+         "x1": 3,
+         "x2": 7,
+         "y1": -14,
+         "y2": -2
+        }
+       ]
+      },
+      "chariots": {
+       "label": "Chariots",
+       "shapes": [
+        {
+         "cx": -6,
+         "cy": 8,
+         "el": "circle",
+         "fill": "none",
+         "r": 7,
+         "stroke": "side",
+         "stroke_width": 2.4
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "side",
+         "stroke_width": 1.4,
+         "x1": -13,
+         "x2": 1,
+         "y1": 8,
+         "y2": 8
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "side",
+         "stroke_width": 1.4,
+         "x1": -6,
+         "x2": -6,
+         "y1": 1,
+         "y2": 15
+        },
+        {
+         "el": "rect",
+         "fill": "side",
+         "height": 6,
+         "stroke": "none",
+         "stroke_width": 0,
+         "width": 14,
+         "x": -13,
+         "y": -4
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "side",
+         "stroke_width": 2,
+         "x1": 1,
+         "x2": 16,
+         "y1": 2,
+         "y2": -2
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 1.6,
+         "x1": -13,
+         "x2": -19,
+         "y1": 8,
+         "y2": 12
+        },
+        {
+         "cx": -7,
+         "cy": -9,
+         "el": "circle",
+         "fill": "side",
+         "r": 3,
+         "stroke": "none",
+         "stroke_width": 0
+        }
+       ]
+      },
+      "commander": {
+       "label": "Commander / standard",
+       "shapes": [
+        {
+         "cx": 0,
+         "cy": -11,
+         "el": "circle",
+         "fill": "side",
+         "r": 3.6,
+         "stroke": "none",
+         "stroke_width": 0
+        },
+        {
+         "d": "M0 -7 L0 6 M0 6 L-4 15 M0 6 L4 15",
+         "el": "path",
+         "fill": "none",
+         "stroke": "side",
+         "stroke_width": 2.6
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 1.8,
+         "x1": 8,
+         "x2": 8,
+         "y1": -18,
+         "y2": 15
+        },
+        {
+         "el": "rect",
+         "fill": "side",
+         "height": 8,
+         "stroke": "none",
+         "stroke_width": 0,
+         "width": 10,
+         "x": 8,
+         "y": -18
+        }
+       ]
+      },
+      "elephants": {
+       "label": "War elephants",
+       "shapes": [
+        {
+         "cx": -2,
+         "cy": 2,
+         "el": "ellipse",
+         "fill": "side",
+         "rx": 12,
+         "ry": 8,
+         "stroke": "none",
+         "stroke_width": 0
+        },
+        {
+         "cx": 10,
+         "cy": -4,
+         "el": "circle",
+         "fill": "side",
+         "r": 6,
+         "stroke": "none",
+         "stroke_width": 0
+        },
+        {
+         "d": "M14 -1 Q18 8 13 14",
+         "el": "path",
+         "fill": "none",
+         "stroke": "side",
+         "stroke_width": 3
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "side",
+         "stroke_width": 3.4,
+         "x1": -9,
+         "x2": -9,
+         "y1": 8,
+         "y2": 15
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "side",
+         "stroke_width": 3.4,
+         "x1": 5,
+         "x2": 5,
+         "y1": 8,
+         "y2": 15
+        },
+        {
+         "el": "rect",
+         "fill": "ink",
+         "height": 5,
+         "stroke": "none",
+         "stroke_width": 0,
+         "width": 10,
+         "x": -8,
+         "y": -11
+        }
+       ]
+      },
+      "horse_archers": {
+       "label": "Horse archers",
+       "shapes": [
+        {
+         "cx": -1,
+         "cy": 4,
+         "el": "ellipse",
+         "fill": "side",
+         "rx": 10,
+         "ry": 4.5,
+         "stroke": "none",
+         "stroke_width": 0
+        },
+        {
+         "el": "polygon",
+         "fill": "side",
+         "points": "6,2 12,-8 15,-7 11,4",
+         "stroke": "none",
+         "stroke_width": 0
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "side",
+         "stroke_width": 2.2,
+         "x1": -8,
+         "x2": -9,
+         "y1": 7,
+         "y2": 14
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "side",
+         "stroke_width": 2.2,
+         "x1": -4,
+         "x2": -4,
+         "y1": 7,
+         "y2": 14
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "side",
+         "stroke_width": 2.2,
+         "x1": 4,
+         "x2": 4,
+         "y1": 7,
+         "y2": 14
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "side",
+         "stroke_width": 2.2,
+         "x1": 8,
+         "x2": 9,
+         "y1": 7,
+         "y2": 14
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "side",
+         "stroke_width": 2,
+         "x1": -11,
+         "x2": -15,
+         "y1": 2,
+         "y2": 9
+        },
+        {
+         "cx": -1,
+         "cy": -10,
+         "el": "circle",
+         "fill": "side",
+         "r": 3,
+         "stroke": "none",
+         "stroke_width": 0
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "side",
+         "stroke_width": 2.6,
+         "x1": -1,
+         "x2": -1,
+         "y1": -7,
+         "y2": 0
+        },
+        {
+         "d": "M4 -15 Q11 -7 4 1",
+         "el": "path",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 1.8
+        }
+       ]
+      },
+      "infantry_heavy": {
+       "label": "Heavy infantry",
+       "shapes": [
+        {
+         "cx": -2,
+         "cy": -11,
+         "el": "circle",
+         "fill": "side",
+         "r": 3.6,
+         "stroke": "none",
+         "stroke_width": 0
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "side",
+         "stroke_width": 2.6,
+         "x1": -2,
+         "x2": -2,
+         "y1": -7,
+         "y2": 13
+        },
+        {
+         "cx": -4,
+         "cy": 1,
+         "el": "circle",
+         "fill": "side",
+         "r": 8,
+         "stroke": "paper",
+         "stroke_width": 1.6
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 1.8,
+         "x1": 9,
+         "x2": 3,
+         "y1": -17,
+         "y2": 15
+        }
+       ]
+      },
+      "infantry_light": {
+       "label": "Light infantry",
+       "shapes": [
+        {
+         "cx": 0,
+         "cy": -11,
+         "el": "circle",
+         "fill": "side",
+         "r": 3.6,
+         "stroke": "none",
+         "stroke_width": 0
+        },
+        {
+         "d": "M0 -7 L0 6 M0 6 L-4 15 M0 6 L4 15",
+         "el": "path",
+         "fill": "none",
+         "stroke": "side",
+         "stroke_width": 2.6
+        },
+        {
+         "d": "M-11 -2 Q-5 6 1 -2 Q-5 1 -11 -2 Z",
+         "el": "path",
+         "fill": "side",
+         "stroke": "none",
+         "stroke_width": 0
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 1.6,
+         "x1": 6,
+         "x2": 9,
+         "y1": -16,
+         "y2": 8
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 1.6,
+         "x1": 9,
+         "x2": 12,
+         "y1": -15,
+         "y2": 9
+        }
+       ]
+      },
+      "ships": {
+       "label": "Ships",
+       "shapes": [
+        {
+         "d": "M-17 2 L15 2 L19 5 L14 8 L-13 8 Z",
+         "el": "path",
+         "fill": "side",
+         "stroke": "none",
+         "stroke_width": 0
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 1.6,
+         "x1": -1,
+         "x2": -1,
+         "y1": 2,
+         "y2": -15
+        },
+        {
+         "d": "M-1 -14 L9 -12 L9 -3 L-1 -1 Z",
+         "el": "path",
+         "fill": "paper",
+         "stroke": "side",
+         "stroke_width": 1.4
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "side",
+         "stroke_width": 1.4,
+         "x1": -12,
+         "x2": -15,
+         "y1": 8,
+         "y2": 14
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "side",
+         "stroke_width": 1.4,
+         "x1": -6,
+         "x2": -8,
+         "y1": 8,
+         "y2": 14
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "side",
+         "stroke_width": 1.4,
+         "x1": 0,
+         "x2": -1,
+         "y1": 8,
+         "y2": 14
+        },
+        {
+         "el": "line",
+         "fill": "none",
+         "stroke": "side",
+         "stroke_width": 1.4,
+         "x1": 6,
+         "x2": 6,
+         "y1": 8,
+         "y2": 14
+        }
+       ]
+      },
+      "siege": {
+       "label": "Siege train",
+       "shapes": [
+        {
+         "el": "rect",
+         "fill": "side",
+         "height": 26,
+         "stroke": "none",
+         "stroke_width": 0,
+         "width": 16,
+         "x": -8,
+         "y": -14
+        },
+        {
+         "d": "M-8 -14 L-8 -18 L-4 -18 L-4 -14 M0 -14 L0 -18 L4 -18 L4 -14",
+         "el": "path",
+         "fill": "side",
+         "stroke": "side",
+         "stroke_width": 1.4
+        },
+        {
+         "cx": -6,
+         "cy": 14,
+         "el": "circle",
+         "fill": "ink",
+         "r": 3,
+         "stroke": "none",
+         "stroke_width": 0
+        },
+        {
+         "cx": 6,
+         "cy": 14,
+         "el": "circle",
+         "fill": "ink",
+         "r": 3,
+         "stroke": "none",
+         "stroke_width": 0
+        },
+        {
+         "el": "rect",
+         "fill": "paper",
+         "height": 7,
+         "stroke": "none",
+         "stroke_width": 0,
+         "width": 6,
+         "x": -3,
+         "y": -6
+        }
+       ]
+      },
+      "slingers": {
+       "label": "Slingers",
+       "shapes": [
+        {
+         "cx": 0,
+         "cy": -11,
+         "el": "circle",
+         "fill": "side",
+         "r": 3.6,
+         "stroke": "none",
+         "stroke_width": 0
+        },
+        {
+         "d": "M0 -7 L0 6 M0 6 L-4 15 M0 6 L4 15",
+         "el": "path",
+         "fill": "none",
+         "stroke": "side",
+         "stroke_width": 2.6
+        },
+        {
+         "d": "M0 -5 Q10 -18 14 -6",
+         "el": "path",
+         "fill": "none",
+         "stroke": "ink",
+         "stroke_width": 1.6
+        },
+        {
+         "cx": 14,
+         "cy": -6,
+         "el": "circle",
+         "fill": "ink",
+         "r": 2.4,
+         "stroke": "none",
+         "stroke_width": 0
+        }
+       ]
+      }
+     },
+     "version": "1.0.0"
+    },
+    "sha256": "b5a4bff790dda31fb464eadd38f4b9c7302d51cf20d9231ff6368c6a62e97ae6"
+   }
+  },
+  "paints": [
+   "ink",
+   "paper",
+   "side",
+   "side_soft",
+   "none"
+  ],
+  "placements": [
+   "schematic",
+   "approximate",
+   "attested"
+  ],
+  "side_colors": [
+   "atlasRust",
+   "atlasSea",
+   "atlasOlive",
+   "atlasGold",
+   "atlasNight",
+   "atlasInkSoft"
+  ],
+  "skirmish_fill": 0.45,
+  "skirmish_stagger": 0.25,
+  "unit_types": [
+   "infantry_heavy",
+   "infantry_light",
+   "archers",
+   "slingers",
+   "cavalry_heavy",
+   "cavalry_light",
+   "horse_archers",
+   "chariots",
+   "elephants",
+   "siege",
+   "ships",
+   "commander",
+   "camp",
+   "baggage"
   ]
  }
 };

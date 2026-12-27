@@ -372,6 +372,8 @@ def validate_scene(scene: Any, ctx: Optional[SceneContext] = None, strict_keys: 
     if scene.get("chronology_order") == "chronological":
         out.extend(chronology_issues(ordered))
     out.extend(map_issues(scene, ctx, declared))
+    from .units import unit_issues  # Phase 3.1: sides, units, unit packs, strengths, formations
+    out.extend(unit_issues(scene, ctx))
     return out
 
 
@@ -531,6 +533,9 @@ def slide_scene_issues(vdir: Path, doc: Dict[str, Any], slides: List[Any], schem
             res.append((idx, lvl, f"history scene: {path}: {msg}"))
         if aliases.get(str(s.get("template", "")).strip()) == "history_map" and s.get("map_asset") is None and s.get("map") is None:
             res.append((idx, "ERROR", "history scene: give map_asset (a registry base image) or map (a projected frame)"))
+        if s.get("units") and s.get("map") is None and aliases.get(str(s.get("template", "")).strip()) == "history_map":
+            res.append((idx, "WARN", "history scene: units are drawn in map mode only (map: frame); with map_asset they "
+                                     "are validated but not drawn"))
         if s.get("map") is not None:  # labels the placer cannot fit (16:9 export frame) are dropped, never overlapped
             from .map_plan import dropped_labels
             try:

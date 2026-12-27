@@ -221,9 +221,9 @@ source is `khordegir/history/contract.py`; the JSON Schemas in `schemas/` mirror
 
 | Version | Value | Where | Rule |
 |---|---|---|---|
-| HSD contract | `1.4.0` (1.1 = dates, Phase 1.2; 1.2 = map frame / features / layers / legend, Phase 2.1; 1.3 = timeline lanes + `timeline`, Phase 4.1; 1.4 = route animation events, `segments`, `waypoints`, Phase 2.2) | `video.yaml → history.contract` (`hsd/1.4.0`, `hsd/1.4` or `1.4`; `1.0`–`1.3` still accepted) | same MAJOR, MINOR not newer than the Studio's; anything else is a blocking lint error, never reinterpreted. A field added in a later minor (`contract.FIELD_SINCE`) is an ERROR in data that declares an older minor |
+| HSD contract | `1.5.0` (1.1 = dates, Phase 1.2; 1.2 = map frame / features / layers / legend, Phase 2.1; 1.3 = timeline lanes + `timeline`, Phase 4.1; 1.4 = route animation events, `segments`, `waypoints`, Phase 2.2; 1.5 = `sides`, `units`, `unit_pack`, Phase 3.1) | `video.yaml → history.contract` (`hsd/1.5.0`, `hsd/1.5` or `1.5`; `1.0`–`1.4` still accepted) | same MAJOR, MINOR not newer than the Studio's; anything else is a blocking lint error, never reinterpreted. A field added in a later minor (`contract.FIELD_SINCE`) is an ERROR in data that declares an older minor |
 | Asset registry format | `1.0.0` | `registry.json → registry_version` | same rule |
-| Engine | `1.5.0` (1.1.0 = Phase 1.1; 1.2.0 = Phase 1.3 Stage core; 1.3.0 = Phase 2.1 cartographic layers; 1.4.0 = Phase 4.1 timeline; 1.5.0 = Phase 2.2 camera choreography + route animation) | `contract.ENGINE_VERSION` | part of every fingerprint; bump on any behaviour change that can alter output |
+| Engine | `1.6.0` (1.1.0 = Phase 1.1; 1.2.0 = Phase 1.3 Stage core; 1.3.0 = Phase 2.1 cartographic layers; 1.4.0 = Phase 4.1 timeline; 1.5.0 = Phase 2.2 camera choreography + route animation; 1.6.0 = Phase 3.1 units drawn in `history_map`) | `contract.ENGINE_VERSION` | part of every fingerprint; bump on any behaviour change that can alter output |
 | Theme | `mazda-living-atlas` `1.0.0` | `version:` in `Stage.defineTheme({...})` | bump on any token/type/motion change; the theme file's sha256 is part of the fingerprint |
 
 ### 11.2 Project block (`video.yaml`, schema `schemas/history-project.schema.json`)
@@ -256,7 +256,8 @@ themes, source_url, license_url, historical_refs, dimensions, notes`).
 ### 11.4 Scene payload (validated now, rendered from Phase 2)
 
 `validate_scene` checks the keys `id, contract, seed, period_label, period, chronology_order, coordinate_space,
-map_asset, source_refs, asset_refs, map, layers, legend, places, routes, territories, edges, features, chronology, events`
+map_asset, source_refs, asset_refs, map, layers, legend, timeline, unit_pack, places, routes, territories, edges, features, chronology,
+lanes, sides, units, events`
 with the rules of §3–§5 and §10 (dates: §11.6, maps: §11.9): slug ids unique per scene,
 normalised `[0, 1]` coordinates, controlled enums, `certainty: high|medium` requires `source_refs` (or lower the
 certainty), every reference resolves (sources, places, event targets, assets), every event has explicit timing
@@ -265,7 +266,8 @@ certainty), every reference resolves (sources, places, event targets, assets), e
 
 Lint runs it on every slide whose template `schema.json` declares `"history_scene": true` — today `history_map`
 (Phase 1.3), which also gets its `camera` move checked (§11.8), and `history_timeline` (Phase 4.1), which
-also gets its `timeline`, `lanes` and timing checked (§11.10).
+also gets its `timeline`, `lanes` and timing checked (§11.10). `sides`, `units` and `unit_pack` (Phase 3.1) are
+checked by `units.unit_issues` (§11.12).
 
 ### 11.5 Determinism utilities
 
@@ -593,3 +595,56 @@ samples, arc lengths, runs, chevrons, waypoint arc lengths, labels and legend bi
 ≤ 1e-9 (libm). A Playwright test checks the real `stage.html` against Python (camera, head, runs, reveals).
 `Stage._historyRoutes` exposes `[{id, p, a, head}]` per seek for tests / preview. Example:
 `examples/history-route-campaign`.
+
+### 11.12 Military units, sides and formations (HSD 1.5, engine 1.6.0, Phase 3.1, `khordegir/history/{units,formations}.py`, `stage/history-units.js`)
+
+New scene fields, **HSD 1.5 / engine 1.6.0** (dated at the Phase 2.2 + 3.1 merge: `contract.FIELD_SINCE`
+`("scene", "sides")`, `("scene", "units")`, `("scene", "unit_pack")` = 1.5; data declaring `hsd/1.4` or older may
+not use them):
+
+- `unit_pack: <registry id>` — scene key: the unit pack every unit draws from unless it names its own.
+- `sides: [{id, label, color?, strength?, source_refs?}]` — scene collection, not a claim (shares the scene's id
+  namespace). `color` ∈ `contract.LANE_COLORS` (atlas tokens, never a raw colour); default by position
+  `units.SIDE_COLORS` (`atlasRust, atlasSea, atlasOlive, atlasGold, atlasNight, atlasInkSoft`). `strength` = the
+  army total, a claim with the strength rules below.
+- `units: [{id, side, type, anchor: [x, y], certainty, label?, unit_pack?, formation?, facing?, placement?, strength?,
+  source_refs?}]` — scene collection; a unit **is a claim** (it was there, of that type): `certainty: high|medium`
+  needs `source_refs`, `disputed` should cite ≥ 2. `type` ∈ `units.UNIT_TYPES` (`infantry_heavy, infantry_light,
+  archers, slingers, cavalry_heavy, cavalry_light, horse_archers, chariots, elephants, siege, ships, commander, camp,
+  baggage`) and must have a symbol in the resolved pack. `anchor` is normalised map_viewbox. `placement` says how the
+  position is known: `schematic` (default — an explanatory arrangement, not a position), `approximate`, `attested`
+  (needs `source_refs`).
+- `formation`: a preset name or `{type, blocks, frontage, depth, spacing, ranks, curve}`; presets `single` (default),
+  `line, column, wedge, phalanx, crescent, square, skirmish` with explicit defaults in `formations.FORMATIONS`.
+  A formation is a layout primitive, not a claim. Sizes are **map-width units** (fractions of the map width; vertical
+  offsets are scaled by the map aspect so blocks keep their shape). `facing`: degrees clockwise from up (0 up, 90
+  right, 180 down, 270 left) or a compass word (`north … northwest`; north = up). Multiples of 90° rotate exactly.
+- `strength: {certainty, value | range: [lo, hi], label?, basis?, source_refs?, note?}` — a troop figure is its own
+  claim, never inheriting the unit's sources. `basis` ∈ `ancient_source, modern_estimate, editorial`. Shown text:
+  the `label`, else derived so the uncertainty stays visible (`c. 40,000`, `50,000–100,000 (disputed)`,
+  `strength unknown`; exact numbers only for `high`).
+
+Pack resolution: exact registry id of kind `unit_pack` (format `json`, sha256-pinned); never substituted. The Stage
+reads the built-in packs embedded in `HISTORY_CONTRACT.units.packs` with the sha256 they are pinned by.
+
+Validation (`units.unit_issues`, called from `validate_scene`). ERROR: unknown side / type / pack (did-you-mean),
+a unit without any pack, a pack that is not a `unit_pack`, a pack the registry refused (unpinned, hash mismatch —
+the registry's reason is quoted), a type the pack has no symbol for, anchor outside `[0, 1]`, invalid formation or
+facing, `placement: attested` without sources, units without declared sides, > 60 units, strength without
+`certainty`, `high|medium` strength without its own `source_refs`, bad value/range/basis, unresolved strength
+sources. WARN: strength `high` citing only editorial notes; `disputed` strength with one source; a source whose
+`supports` names neither `<id>.strength` nor `<id>`; an exact `value` with certainty below `high` and no label that
+shows it (`uncertain troop figure shown as exact`); an ancient author's figure marked `high`; a pack whose era lies
+(possibly) outside the scene `period`; a unit whose formation crosses the map edge; two units whose blocks overlap
+(separating-axis test); `unit_pack` / `sides` without units. Lint WARN: units on a `history_map` in image mode
+(validated, not drawn).
+
+Drawing (`history_map`, **map mode only**): one `<g data-layer="units">` inserted before the `labels` layer — not
+part of the 2.1 layer stack (`cartography.LAYERS` unchanged). Formation blocks are map-space paths (side colour at
+0.55 opacity, ink outline, side-coloured front edge marking the facing; certainty `low|disputed|unknown` → half the
+fill and a dashed outline); the pack symbol (46 px), the unit label and its strength text stay constant-size in
+viewport space and follow the camera. A sides key (swatch, label, army strength, "Unit positions schematic" when any
+unit is schematic) sits above the legend, aligned to its outer edge. Units appear with `place` events that target
+them (else after the reveal, like symbols). With an animated route (§11.11) the unit layer goes into the per-frame route `<svg>`,
+directly under `labels` (above the routes). Geometry is `units.plan` ↔ `Stage.history.units.plan` (node parity:
+exact at right angles, ≤ 1e-12 otherwise).

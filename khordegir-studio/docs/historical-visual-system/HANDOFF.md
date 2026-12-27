@@ -7,6 +7,54 @@ Newest checkpoint first.
 
 ---
 
+## Merge checkpoint: Phases 2.2 + 3.1 (2026-12-27)
+
+Phase 2.2 (`7c3226f`, branch `feat/history-2.2-camera-routes`) and Phase 3.1 (`2a13ab3`, branch `feat/history-3.1-units`)
+were built in parallel and merged, in that order, into `feat/historical-visual-system-spec-v1` (PR #77); feature
+branches kept. Version reconciliation at merge: **contract `hsd/1.5.0`** (1.4 = 2.2 route/camera fields: features
+`segments`, `waypoints`; events `targets`, `stagger_s`, `route_style`, `zoom`, `offset`, `smooth`, `blend_s`;
+1.5 = 3.1 scene `sides`, `units`, `unit_pack`, added to `FIELD_SINCE`), **engine `1.6.0`** (1.5.0 = 2.2 camera +
+route animation, 1.6.0 = 3.1 units drawn in `history_map`). `examples/history-units-formations` now declares
+`hsd/1.5.0` (declaring `hsd/1.4` gives the three "needs contract hsd/1.5" lint errors). `history-contract.js` and
+`_index.js` (171 templates) regenerated with `python3 -m khordegir index`; the export payload carries `carto` (with
+routes / choreography) and `units`. SCENE-DATA-CONTRACT: §11.11 camera + routes (2.2), **§11.12** units (3.1's
+§11.11, renumbered); §11.1 version table updated. Conflicts resolved by hand: `contract.py` (`FIELD_SINCE`),
+`validate.py` (2.2's `map_issues(scene, ctx, declared)` + 3.1's `unit_issues`), the three docs;
+`history-core.js` and `history_map/template.js` merged cleanly. Tests adjusted: 3.1's
+`test_units_and_sides_are_scene_collections_and_unit_pack_a_scene_key` now asserts the fields are dated at (1, 5);
+2.2's `test_route_fields_need_contract_1_4` asserts `>=` 1.4 / 1.5 instead of exact versions.
+
+**Merge fix (found by the units + routes check):** with an animated route, 2.2 draws the layers from the first route
+layer up (labels, legend) in a second per-frame `<svg data-svg="routes">`; 3.1's `buildUnits` did
+`svg.insertBefore(g, labels)` on the base `<svg>` and threw `NotFoundError`, so a scene with both units and an
+animated route drew nothing past the base map. It now inserts next to the labels in whichever `<svg>` holds them
+(units above routes, below labels). Scenes without animated routes are unchanged (same parent). Regression test
+`test_real_stage_draws_units_next_to_animated_routes` (Playwright: route example + the Gaugamela units injected,
+13 units drawn, route mid-draw at 14 s, `units` directly under `labels`; fails without the fix).
+
+**Verified after merge** (in `khordegir-studio/`, 2-CPU arm64 sandbox, Playwright 1.66.1 / chromium 1260):
+history tests **491 passed / 1 skipped** (units 97, foundation 88, stage 15, map 58 + 1 skip = basemap rebuild needs
+`NATURAL_EARTH_DIR`, motion 25, timeline 20, dates 166, news-history kit 22); `validate_examples.py` passes;
+`build_unit_packs.py --check` exit 0; `catalog --check` viral-v2 + viral-v1 lock OK; `npm run lint` OK; `node --check`
+on all history JS; lint (on copies) 0 errors on all six history examples — 0/0/0 except `history-units-formations`
+(the 2 accepted pacing WARNs + 1 INFO from 3.1); `khordegir history` on it: hsd/1.5.0, engine 1.6.0, 19/19 claims sourced.
+**Renders** (`render … --fps 30`, from copies): `history-route-campaign` sha256 `a03519ec…4bf4b50775` (720 frames,
+24.000 s) = the 2.2 branch render; `history-units-formations` slide-02 `9def2c8c…b12fca92` = the 3.1 branch render
+(before and after the merge fix); `history-map-layers` `c18b47a4…` unchanged. The engine bump changes no pixels
+(the version only reaches script `?v=` query strings and fingerprints). **Flake:** the first post-merge
+`history-route-campaign` render came out `e2e15fb8…` (frames 179–249 differ, ≤ 7 levels near the route head and
+antialiasing on frame 249); the 2.2 head rendered in the same environment and later merged renders gave
+`a03519ec…`, so this is the known Chromium history-dependent rasterisation (2.2 open item: seek-vs-playback drift
+near routes) on a cold first run, not a merge change. Re-render if a hash check fails once.
+
+**Open items:** with units + an animated route + a tall legend the sides key (stacked above the legend) can be pushed
+off the top of the frame during a zoom (seen in the manual check; units then share the route's per-frame `<svg>`);
+unit labels are still outside the 2.1 label placer; plus the 2.2 and 3.1 open items below.
+
+**Next (parallel-safe):** 2.3 territories, 3.2 unit movements & battle phases, 4.2 networks.
+
+---
+
 ## Checkpoint: Phase 2.2 — camera choreography and route animation (2026-12-27)
 
 Branch `feat/history-2.2-camera-routes` (from `feat/historical-visual-system-spec-v1` @ `ff0789e`). Not merged, no PR.
@@ -31,6 +79,71 @@ stated (Britannica 31 Oct vs Livius 1 Oct); Persian Gates not plotted.
 **Merge with 3.1** (`feat/history-3.1-units`): expect conflicts in `stage/history-core.js`,
 `templates/history_map/template.js`, `history/validate.py`; 3.1's `sides` / `units` / `unit_pack` then need
 `FIELD_SINCE` at `hsd/1.5.0` and engine `1.6.0`.
+
+## Checkpoint: Phase 3.1 — Military unit packs, symbols and formations (2026-12-27)
+
+Branch **`feat/history-3.1-units`** (from `feat/historical-visual-system-spec-v1` @ `ff0789e`), small commits:
+`a755219` formation geometry · `85f1afa` unit pack format, registry and packs · `13aec03` unit scene fields and
+validation · `95799e6` JS twin + parity · `483c965` units drawn in history_map · then the example + render commit and
+this docs commit (`git log --oneline ff0789e..feat/history-3.1-units`). Built in parallel with Phase 2.2 (camera /
+routes, its own branch). **Not merged, no PR** (owner's instruction).
+
+### 1. Completed
+Phase **3.1**: reusable, period-tagged vector unit packs in the asset registry; formation presets with facing; scene
+`sides` / `units` / `unit_pack` with a strength model that keeps troop figures as their own, honestly uncertain
+claims; validation in the real lint gate; a Stage twin with node parity; units drawn on the map (map mode); a real,
+sourced example (Gaugamela 331 BCE) rendered through the existing render path.
+
+### 2. Implemented
+| File | What |
+|---|---|
+| `khordegir/history/formations.py` (new) | 8 presets (`single` default, `line, column, wedge, phalanx, crescent, square, skirmish`), explicit defaults + limits, facing (degrees / compass; exact at right angles), `layout`, `corners`, SAT `polygons_overlap`, `footprint` |
+| `khordegir/history/units.py` (new) | pack format v1 (`pack_issues`, `resolve_pack`, `builtin_packs`); scene data: `SIDE_COLORS`, `PLACEMENTS`, strength model (`strength_issues`, `strength_label`), `scene_aspect`, `unit_blocks`, `plan`, `unit_issues` |
+| `khordegir/assets/history/units/*.json`, `registry.json` | `units.app6.neutral` (APP-6-inspired, any period) and `units.classical.achaemenid_greek` (illustrative, c. 550–300 BCE), 14 types each, synthetic MIT, sha256-pinned; built by `tools/build_unit_packs.py` (`--check` byte-reproducible) |
+| `khordegir/history/contract.py` | asset kind `unit_pack`; scene collections `sides` `{id, label, color?, strength?, source_refs?}` and `units` `{id, side, type, anchor, certainty, label?, unit_pack?, formation?, facing?, strength?, placement?, source_refs?}`; scene key `unit_pack`; enums `(sides, color)`, `(units, placement)`. **`CONTRACT_VERSION` / `ENGINE_VERSION` lines untouched** |
+| `khordegir/history/validate.py` | `validate_scene` runs `units.unit_issues`; lint WARN for units on an image-mode `history_map` |
+| `khordegir/stage/history-units.js` (new) | `Stage.history.units` — twin of formations.py + the units.py plan / pack resolution / strength label; loaded by `history-core.js` (document.write, like history-carto.js; no locked Stage file touched) |
+| `khordegir/history/stage_export.py` → `stage/history-contract.js` | `HISTORY_CONTRACT.units`: formation tables, unit types, side colours, and the built-in packs embedded with their pinned sha256 |
+| `khordegir/templates/history_map/{template.js,schema.json}` | map mode draws units in their own `<g data-layer="units">` before `labels` (cartography.LAYERS unchanged): map-space formation blocks with a front edge, constant-size pack symbol + label + strength, a sides key above the legend (army strength, "Unit positions schematic"); `place` events time units; schema fields `unit_pack`, `sides`, `units`; `_index.js` regenerated |
+| `examples/history-units-formations/video.yaml` (new) | 2 beats: the region (Nineveh, Arbela, Tigris, two **disputed** candidate sites) and the order of battle (13 units, positions **schematic**, Persian total = disputed range of ancient figures, Macedonian total = Arrian's, chariot/elephant figures = Arrian's); 5 sources with `supports` (Arrian/Wikisource, Britannica, Iranica/Badian, Livius, Wikipedia coordinates) |
+| `tests/test_history_units.py` | 96 tests: formations, packs + registry, scene validation (errors/warnings), strength labels, plan, node parity (formations, rejections, overlap, plan × 3 aspects, pack resolution), stage export, example lint + sourcing, image-mode warning, real stage.html (Playwright) draws exactly the Python plan in its own layer |
+| docs | SCENE-DATA-CONTRACT **§11.11** (renumbered **§11.12** at the 2.2 + 3.1 merge; + §11.4 key list); roadmap rows 3.1 (done) / 3.2 (planned); this checkpoint |
+
+### 3. Verification (run in `khordegir-studio/`, 2-CPU sandbox shared with the Phase 2.2 session)
+- `python3 -m pytest -q tests/test_history_units.py tests/test_history_foundation.py tests/test_history_stage.py tests/test_history_map.py`
+  → **257 passed, 1 skipped** (units 96; the skip is the basemap rebuild that needs Natural Earth sources; the
+  Playwright tests ran, not skipped)
+- `python3 -m pytest -q tests/test_history_timeline.py tests/test_history_dates.py` → 186 passed (validate.py touched)
+- `python3 docs/historical-visual-system/tools/build_unit_packs.py --check` → exit 0 (byte-identical)
+- `python3 docs/historical-visual-system/tools/validate_examples.py` → "All schema and example structure checks passed."
+- `python3 -m khordegir index` → 171 templates, no diff after the commit (history-contract.js and _index.js current)
+- `python3 -m khordegir lint examples/history-units-formations` → 0 errors, 2 pacing WARNs (see §4), 1 INFO;
+  `python3 -m khordegir history examples/history-units-formations` → claims 19 · sourced 19 · 0 unsupported;
+  history-map-layers and history-parallel-timeline still lint 0/0/0
+- Render: `python3 -m khordegir render examples/history-units-formations --fps 30 -o /tmp/hist-units` → 2 clips,
+  1920×1080, 30 fps: `slide-01.mp4` 7.000 s (210 frames) sha256 `46b2e8810574c7bd8d53c8152e013d4c87f5136f21b944a4938abfed75ddfe06`;
+  `slide-02.mp4` 11.100 s (333 frames) sha256 `9def2c8cd8a8e397ca3993818211c5221ad7aabaa5675fbf0fb2d9f8b12fca92`
+  (slide 2 rendered byte-identically twice, before and after an unrelated slide-1 edit). Frames checked by eye:
+  slide 1 at 5.5 s (region, two disputed candidates, legend), slide 2 at 2 s (Persian line appearing) and 10.5 s
+  (both lines, chariots/elephants with Arrian's figures, sides key with both army totals and "Unit positions schematic").
+
+### 4. Open items / decisions for the merge
+- **Date the new fields at merge** (Phase 2.2 owns this round's bump): add to `contract.FIELD_SINCE`
+  `("scene", "sides")`, `("scene", "units")`, `("scene", "unit_pack")` at the minor that ships them (expected
+  `hsd/1.5` if 2.2 takes 1.4 — decide at merge), bump `ENGINE_VERSION` for the new drawing, then update
+  `examples/history-units-formations` (declares `hsd/1.3.0` today), regenerate with `python3 -m khordegir index`,
+  and the assertion `test_units_and_sides_are_scene_collections_and_unit_pack_a_scene_key` (which checks they are
+  *not* dated yet).
+- Merge touch points with 2.2: `history-core.js` (the units include sits next to the carto include),
+  `history_map/template.js` (units built after symbols, moved in `apply()`), `validate.py` (`slide_scene_issues`).
+- Unit labels are not part of the 2.1 collision placer (they can overlap map labels); units are not drawn in image
+  mode (validated + lint WARN); a scene's units are not in the fingerprint's asset list unless the project lists
+  the pack in `history.assets` (the example does).
+- The example's two pacing WARNs ("opening: one shot lasts ~6 s / ~10 s") are the generic pacing rule; a
+  historical beat holds longer — accepted.
+- Phase 3.2: movements along paths, phases, engagement arrows (on the 2.2 camera / route engine).
+- Environment note: this sandbox needed `libatk1.0-0t64 libxcomposite1 libxdamage1 libatspi2.0-0t64` (apt) for
+  Playwright's Chromium and `pip install --user jsonschema` for `validate_examples.py`.
 
 ---
 

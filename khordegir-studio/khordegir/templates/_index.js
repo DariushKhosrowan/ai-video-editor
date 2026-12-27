@@ -10579,7 +10579,7 @@ window.TEMPLATE_INDEX = [
    "order": 72,
    "version": 2,
    "history_scene": true,
-   "description": "نقشه‌ی تاریخی · Historical documentary map scene (HSD contract). Two modes. Map mode (Phase 2.1): `map: {projection, bounds, basemap}` projects lon/lat features (land, water, coastline, river, lake, mountain, forest, desert, borders, empire, province, city, capital, port, fortress, road, trade_route, military_route, battle, annotation) through equirectangular / web_mercator / natural_earth into an ordered, configurable layer stack styled from the theme's atlas tokens, with collision-free deterministic labels and an automatic legend; the basemap is a registry geojson (e.g. Natural Earth, public domain). Image mode (Phase 1.3): `map_asset` = a registry base image with normalised places. Timing from events (reveal / place); one deterministic camera move. Camera animation, routes drawing on and territory transitions arrive in Phases 2.2–2.3.",
+   "description": "نقشه‌ی تاریخی · Historical documentary map scene (HSD contract). Two modes. Map mode (Phase 2.1): `map: {projection, bounds, basemap}` projects lon/lat features (land, water, coastline, river, lake, mountain, forest, desert, borders, empire, province, city, capital, port, fortress, road, trade_route, military_route, battle, annotation) through equirectangular / web_mercator / natural_earth into an ordered, configurable layer stack styled from the theme's atlas tokens, with collision-free deterministic labels and an automatic legend; the basemap is a registry geojson (e.g. Natural Earth, public domain). Image mode (Phase 1.3): `map_asset` = a registry base image with normalised places. Timing from events (reveal / place); one deterministic camera move. Military units (Phase 3.1, map mode): `sides`, `units` drawn from a registry unit pack with formations, facing and honest strength labels. Camera animation, routes drawing on and territory transitions arrive in Phases 2.2–2.3.",
    "fields": [
     {
      "key": "title",
@@ -10618,6 +10618,23 @@ window.TEMPLATE_INDEX = [
      "key": "legend",
      "label": "legend {show, title, position: bottom_right|bottom_left|top_right|top_left} (map mode)",
      "type": "text"
+    },
+    {
+     "key": "unit_pack",
+     "label": "Units (map mode, Phase 3.1): registry id of the unit pack the units draw from (e.g. units.app6.neutral, units.classical.achaemenid_greek)",
+     "type": "text"
+    },
+    {
+     "key": "sides",
+     "label": "sides [{id, label, color: atlas token}] — the belligerents (map mode)",
+     "type": "list",
+     "max_items": 8
+    },
+    {
+     "key": "units",
+     "label": "units [{id, side, type, anchor: [x, y] normalised, certainty, label, unit_pack, formation: preset|{type, blocks, frontage, depth, spacing, ranks, curve}, facing: degrees|compass, placement: schematic|approximate|attested, strength: {certainty, value|range, label, basis, source_refs, note}, source_refs}] (map mode)",
+     "type": "list",
+     "max_items": 60
     },
     {
      "key": "places",
