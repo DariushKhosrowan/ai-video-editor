@@ -90,6 +90,7 @@ HIGHLIGHT_OPACITY = 0.6
 DIM_OPACITY = 0.3             # links / hubs off a highlighted path, at full highlight
 LINK_COLORS = {"trade": "atlasRust", "migration": "atlasSea", "other": "atlasInkSoft"}
 LEGEND_TEXT = {"net_trade": "Trade link", "net_migration": "Migration route", "net_other": "Link",
+               "net_flow": "Moving marks: direction of flow",
                "net_width": "Line width: relative volume (qualitative)",
                "net_width_editorial": "Line width: relative volume (editorial ranking)",
                "net_unknown": "Volume not known", "net_uncertain": "Uncertain link",
@@ -444,6 +445,8 @@ def legend_rows(scene: Mapping[str, Any]) -> List[Dict[str, str]]:
     for k in LINK_KINDS:
         if k in kinds:
             rows.append({"key": "net_" + k, "layer": "network", "text": LEGEND_TEXT["net_" + k]})
+    if st["flow"] and any(l.get("direction") != "unknown" for l in links):
+        rows.append({"key": "net_flow", "layer": "network", "text": LEGEND_TEXT["net_flow"]})
     ranked = [l for l in links if rank_of(l) != "unknown"]
     if ranked:
         ed = any(isinstance(l.get("volume"), Mapping) and l["volume"].get("basis") == "editorial" for l in ranked)

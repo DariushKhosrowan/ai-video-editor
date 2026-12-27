@@ -1,0 +1,261 @@
+# history-trade-network — Phase 4.2 example of the historical documentary visual system: one history_map beat in map
+# mode with a historical NETWORK (hubs, links, flows), through the real pipeline (project.py → stage.html → render.py).
+#
+# Red Sea and caravan trade of the Roman Near East, c. 25 BCE – 2nd century CE. Every hub and link is taken from the
+# sources below; nothing is added from general knowledge. What the sources do NOT give is left visibly open:
+#   - Volumes: no ancient source gives trade volumes for these links. Line width keys an ORDINAL rank only where a
+#     source compares routes (Strabo 16.4.24: aromatics "at the present time ... for the most part" go by Myos Hormos,
+#     Coptos and the Nile rather than by Petra); every other link is drawn as "volume not known". The only figure shown
+#     is Strabo's own (2.5.12: "as many as one hundred and twenty vessels were sailing from Myos Hormos to India"),
+#     attributed to him on the map. Pliny's India figure (6.26) is NOT used: translations give different numbers.
+#   - Leuke Kome ("White Village", Periplus 19) is not securely located: Aynuna (drawn) or al-Wajh, about 250 km south; the
+#     hub is dashed and the two links touching it are marked low.
+#   - Charax Spasinou's position is approximate; the Palmyra caravan route from Charax up the Euphrates is attested by
+#     inscriptions (e.g. 155 CE), its track is not (Dien, after Gawlikowski) — the line is schematic.
+#   - All link lines are schematic joins (via a few points along the Nile, the Red Sea and the Euphrates), not tracks.
+# Base map: Natural Earth 1:50m (public domain) — MODERN coastlines and rivers. Site coordinates are rounded modern
+# positions (UNESCO coordinates for Petra and Palmyra; others from general reference, not gazetteer-checked).
+#   python3 -m khordegir lint examples/history-trade-network
+#   python3 -m khordegir render examples/history-trade-network --fps 30 -o /tmp/hist-network
+title: "Red Sea and caravan trade of the Roman Near East (schematic network)"
+theme: mazda-living-atlas
+seed: 42
+presenter: hidden
+history:
+  contract: hsd/1.5.0
+  asset_registry: builtin
+  assets: [geo.ne50m.east_med]
+  sources:
+    - id: src.periplus
+      title: "The Periplus of the Erythraean Sea, tr. W. H. Schoff (1912) — §1, §19, §§35–36, §56 (Internet Ancient History Sourcebook)"
+      type: primary_source
+      author: anonymous Greek merchant, 1st century CE
+      url: https://sourcebooks.fordham.edu/ancient/periplus.asp
+      access_date: 2026-12-27
+      note: "§1: the Egyptian ports Mussel Harbor (Myos Hormos) and Berenice. §19: from Mussel Harbor across the gulf to the White Village (Leuke Kome), 'from which there is a road to Petra'; a market-town 'for the small vessels sent there from Arabia', with a centurion collecting one-fourth of the merchandise. §35: Apologus at the head of the Persian Gulf 'near Charax Spasini and the River Euphrates'; §36: 'large vessels are regularly sent from Barygaza' to Apologus and Ommana. §56: voyages from Egypt to Muziris and Nelcynda for pepper and malabathrum."
+      supports: [hub.myos_hormos, hub.berenike, hub.leuke_kome, hub.charax, hub.gate_red_sea, hub.gate_gulf, link.berenike_india, link.arabia_leuke, link.arabia_leuke.volume, link.leuke_petra, link.charax_india, site.myos_hormos, site.berenike, site.leuke_kome, site.charax, site.alexandria]
+    - id: src.strabo.16
+      title: "Strabo, Geography 16.4.24 (Loeb, tr. H. L. Jones, 1932) — LacusCurtius"
+      type: primary_source
+      author: Strabo
+      url: https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/16D*.html
+      access_date: 2026-12-27
+      note: "'Now the loads of aromatics are conveyed from Leucê Comê to Petra, and thence to Rhinocolura, which is in Phoenicia near Aegypt ... but at the present time they are for the most part transported by the Nile to Alexandria; and they are landed from Arabia and India at Myus Harbour; and then they are conveyed by camels over to Coptus in Thebaïs ... and then to Alexandria.' Strabo wrote under Augustus and Tiberius."
+      supports: [link.myos_india, link.leuke_petra, link.petra_rhinocolura, link.petra_rhinocolura.volume, link.myos_coptos, link.myos_coptos.volume, link.coptos_alexandria, link.coptos_alexandria.volume, hub.alexandria, hub.coptos, hub.petra, hub.rhinocolura, site.coptos, site.rhinocolura, site.alexandria]
+    - id: src.strabo.2
+      title: "Strabo, Geography 2.5.12 (Loeb, tr. H. L. Jones, 1917) — LacusCurtius"
+      type: primary_source
+      author: Strabo
+      url: https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/2E1*.html
+      access_date: 2026-12-27
+      note: "When Aelius Gallus was prefect of Egypt (Strabo travelled with him), 'I learned that as many as one hundred and twenty vessels were sailing from Myos Hormos to India, whereas formerly, under the Ptolemies, only a very few ventured'. The figure is Strabo's report, not a count; no year is given."
+      supports: [link.myos_india, link.myos_india.volume, hub.myos_hormos]
+    - id: src.pliny
+      title: "Pliny the Elder, Natural History 6.26 'Voyages to India' (tr. J. Bostock & H. T. Riley, 1855) — Perseus"
+      type: primary_source
+      author: Pliny the Elder
+      url: http://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.02.0137:book=6:chapter=26
+      access_date: 2026-12-27
+      note: "From Juliopolis near Alexandria up the Nile to Coptos (twelve days with the Etesian winds); from Coptos by camel with watering stations to Berenice on the Red Sea (twelve days); from Berenice ships sail at midsummer to Ocelis or Cane in Arabia and on to India. The India-trade sum in this chapter is not used here (translations differ)."
+      supports: [link.berenike_coptos, link.coptos_alexandria, link.berenike_india, hub.berenike, hub.coptos, hub.gate_red_sea, site.berenike, site.coptos]
+    - id: src.unesco.petra
+      title: "Petra — UNESCO World Heritage Centre (list no. 326)"
+      type: secondary_source
+      url: https://whc.unesco.org/en/list/326
+      access_date: 2026-12-27
+      note: "'the rock-cut capital city of the Nabateans, became during Hellenistic and Roman times a major caravan centre for the incense of Arabia, the silks of China and the spices of India, a crossroads between Arabia, Egypt and Syria-Phoenicia'. Coordinates N30 19 50 E35 26 36."
+      supports: [hub.petra, site.petra]
+    - id: src.unesco.incense
+      title: "Incense Route – Desert Cities in the Negev — UNESCO World Heritage Centre (list no. 1107)"
+      type: secondary_source
+      url: https://whc.unesco.org/en/list/1107
+      access_date: 2026-12-27
+      note: "Sites 'along, or near to, the main trade route from Petra, capital of the Nabatean Empire in Jordan, to the Mediterranean ports'; the frankincense and myrrh trade from south Arabia to the Mediterranean flourished from the 3rd century BCE to the 2nd century CE."
+      supports: [link.petra_rhinocolura, hub.petra]
+    - id: src.unesco.palmyra
+      title: "Site of Palmyra — UNESCO World Heritage Centre (list no. 23)"
+      type: secondary_source
+      url: https://whc.unesco.org/en/list/23
+      access_date: 2026-12-27
+      note: "'an established caravan oasis when it came under Roman control in the mid-first century AD'; 'a city on the trade route linking Persia, India and China with the Roman Empire'. Coordinates N34 33 15 E38 16 0."
+      supports: [hub.palmyra, site.palmyra]
+    - id: src.britannica.palmyra
+      title: "Palmyra — Encyclopaedia Britannica"
+      type: secondary_source
+      url: https://www.britannica.com/place/Palmyra-Syria
+      access_date: 2026-12-27
+      note: "The 2nd and 3rd centuries CE were the great age of Palmyra's trading; 'The Palmyrenes exchanged goods with India via the Persian Gulf route and also with such cities as Coptos on the Nile River, Rome, and Doura-Europus in Syria'; after 227 'the road to the Persian Gulf was soon closed to Palmyrene trade'."
+      supports: [hub.palmyra, link.palmyra_dura, hub.dura, site.dura, link.palmyra_charax]
+    - id: src.dien.palmyra
+      title: "Albert E. Dien, 'Palmyra as a Caravan City' — Silk Road Seattle, University of Washington"
+      type: scholarly_source
+      author: Albert E. Dien
+      url: https://depts.washington.edu/silkroad/cities/syria/palmyra/palmyra.html
+      access_date: 2026-12-27
+      note: "Honorific inscription for Marcus Ulpius Yarhai 'dedicated by the caravan that came from Charax Spasinou', dated August 155 CE. The inscriptions name one caravan route: from Charax on the Persian Gulf up the Euphrates through Vologesias, 'probably to Dura-Europos or another river port such as Hit (neither of these are mentioned)', then overland to Palmyra."
+      supports: [link.palmyra_charax, hub.charax, site.charax, hub.palmyra]
+    - id: src.leuke
+      title: "Leuke Kome — Wikipedia (location section; cites D. Nappo, 'On the location of Leuke Kome', JRA 23, 2010)"
+      type: secondary_source
+      url: https://en.wikipedia.org/wiki/Leuke_Kome
+      access_date: 2026-12-27
+      note: "'It may have been in the vicinity of the village now known as Aynuna ... but other theories suggest that it was located at al-Wajh' (about 250 km farther south); a third proposal is the Farasan Islands. Aynuna coordinates 28.094 N, 35.200 E."
+      supports: [hub.leuke_kome, site.leuke_kome, link.leuke_petra, link.arabia_leuke]
+    - id: src.editorial.network
+      title: "Editorial note on the network geometry, coordinates and ranks in this example"
+      type: editorial_note
+      note: "Hubs at rounded modern positions (UNESCO coordinates for Petra and Palmyra; Myos Hormos at Quseir al-Qadim, Berenike, Coptos at Qift, Rhinocolura at el-Arish, Dura-Europos, Charax near the head of the Gulf — from general reference, not gazetteer-checked; verify against Pleiades before production). Lines are schematic joins through a few points along the Nile, the Red Sea and the Euphrates. The two gateway hubs stand for sea routes continuing off the map. Dates order the reveal only: the date of the source that attests each link (Strabo c. 25 BCE; Periplus 1st century CE; Pliny c. 77 CE; Palmyrene inscription 155 CE; Britannica 2nd century CE)."
+      supports: [hub.gate_red_sea, hub.gate_gulf, site.myos_hormos, site.rhinocolura, site.dura]
+slides:
+  - template: history_map
+    say: "Red Sea ports, caravan cities and the routes between them — with what the sources leave open."
+    duration: 24
+    seed: 11
+    id: scene.trade.network
+    period: "c. 25 BCE/2nd century CE"
+    source_refs: [src.editorial.network]
+    asset_refs: [geo.ne50m.east_med]
+    map:
+      projection: natural_earth
+      bounds: [24.5, 21.8, 54.5, 36.0]
+      basemap: geo.ne50m.east_med
+      graticule_step: 5
+    legend: {title: "c. 25 BCE – 2nd CENTURY CE", position: bottom_right}
+    network: {kind: trade, paths: schematic, pulse: major, flow: true}
+    features:
+      - {id: water.red_sea, kind: water, label: "Red Sea", geometry: {type: point, coordinates: [36.9, 23.6]}}
+      - {id: water.gulf, kind: water, label: "Persian Gulf", geometry: {type: point, coordinates: [50.0, 27.2]}}
+      - {id: water.med, kind: water, label: "Mediterranean", geometry: {type: point, coordinates: [30.5, 33.3]}}
+      - {id: site.alexandria, kind: port, label: "Alexandria", priority: primary, certainty: high, source_refs: [src.strabo.16, src.periplus], geometry: {type: point, coordinates: [29.92, 31.20]}}
+      - {id: site.coptos, kind: city, label: "Coptos", certainty: high, source_refs: [src.strabo.16, src.pliny], geometry: {type: point, coordinates: [32.81, 26.00]}}
+      - {id: site.myos_hormos, kind: port, label: "Myos Hormos", certainty: medium, source_refs: [src.periplus, src.editorial.network], geometry: {type: point, coordinates: [34.23, 26.15]}}
+      - {id: site.berenike, kind: port, label: "Berenike", certainty: medium, source_refs: [src.periplus, src.pliny], geometry: {type: point, coordinates: [35.48, 23.91]}}
+      - {id: site.leuke_kome, kind: port, label: "Leuke Kome (?)", certainty: disputed, source_refs: [src.leuke, src.periplus], geometry: {type: point, coordinates: [35.20, 28.09]}}
+      - {id: site.petra, kind: city, label: "Petra", priority: primary, certainty: high, source_refs: [src.unesco.petra], geometry: {type: point, coordinates: [35.44, 30.33]}}
+      - {id: site.rhinocolura, kind: city, label: "Rhinocolura", certainty: medium, source_refs: [src.strabo.16, src.editorial.network], geometry: {type: point, coordinates: [33.80, 31.13]}}
+      - {id: site.palmyra, kind: city, label: "Palmyra", priority: primary, certainty: high, source_refs: [src.unesco.palmyra], geometry: {type: point, coordinates: [38.27, 34.55]}}
+      - {id: site.dura, kind: city, label: "Dura-Europos", certainty: medium, source_refs: [src.britannica.palmyra, src.editorial.network], geometry: {type: point, coordinates: [40.73, 34.75]}}
+      - {id: site.charax, kind: port, label: "Charax Spasinou", certainty: low, source_refs: [src.dien.palmyra, src.periplus], geometry: {type: point, coordinates: [47.6, 30.9]}}
+      - {id: site.gate_red_sea, kind: annotation, label: "to South Arabia & India", geometry: {type: point, coordinates: [38.0, 22.3]}}
+      - {id: site.gate_gulf, kind: annotation, label: "to India", geometry: {type: point, coordinates: [50.1, 29.4]}}
+    hubs:
+      - {id: hub.alexandria, site: site.alexandria, importance: major, kind: port, certainty: high, source_refs: [src.strabo.16]}
+      - {id: hub.coptos, site: site.coptos, importance: secondary, kind: market, certainty: high, source_refs: [src.strabo.16, src.pliny]}
+      - {id: hub.myos_hormos, site: site.myos_hormos, importance: major, kind: port, certainty: high, source_refs: [src.strabo.2, src.periplus]}
+      - {id: hub.berenike, site: site.berenike, importance: major, kind: port, certainty: high, source_refs: [src.periplus, src.pliny]}
+      - {id: hub.leuke_kome, site: site.leuke_kome, importance: secondary, kind: port, certainty: disputed, source_refs: [src.periplus, src.leuke], note: "The White Village is known from the Periplus and Strabo; its site is not established (Aynuna, drawn here, or al-Wajh)."}
+      - {id: hub.petra, site: site.petra, importance: major, kind: caravan_city, certainty: high, source_refs: [src.unesco.petra, src.strabo.16]}
+      - {id: hub.rhinocolura, site: site.rhinocolura, importance: minor, kind: waystation, certainty: medium, source_refs: [src.strabo.16]}
+      - {id: hub.palmyra, site: site.palmyra, importance: major, kind: caravan_city, certainty: high, source_refs: [src.unesco.palmyra, src.britannica.palmyra, src.dien.palmyra]}
+      - {id: hub.dura, site: site.dura, importance: minor, kind: city, certainty: medium, source_refs: [src.britannica.palmyra]}
+      - {id: hub.charax, site: site.charax, importance: secondary, kind: port, certainty: medium, source_refs: [src.dien.palmyra, src.periplus]}
+      - {id: hub.gate_red_sea, site: site.gate_red_sea, importance: secondary, kind: gateway, certainty: high, source_refs: [src.periplus, src.pliny]}
+      - {id: hub.gate_gulf, site: site.gate_gulf, importance: minor, kind: gateway, certainty: medium, source_refs: [src.periplus]}
+    links:
+      - id: link.myos_coptos
+        from: hub.myos_hormos
+        to: hub.coptos
+        certainty: high
+        direction: forward
+        date: c. 25 BCE
+        goods: [aromatics, goods from Arabia and India]
+        source_refs: [src.strabo.16]
+        volume: {rank: major, certainty: medium, basis: ancient_source, source_refs: [src.strabo.16], note: "Strabo 16.4.24: 'for the most part' this way rather than by Petra — a comparison, not a quantity."}
+        curve: 0.15
+      - id: link.coptos_alexandria
+        from: hub.coptos
+        to: hub.alexandria
+        certainty: high
+        direction: forward
+        date: c. 25 BCE
+        label: "by the Nile"
+        goods: [aromatics, goods from Arabia and India]
+        source_refs: [src.strabo.16, src.pliny]
+        volume: {rank: major, certainty: medium, basis: ancient_source, source_refs: [src.strabo.16], note: "Same comparison as the Myos Hormos – Coptos stretch (Strabo 16.4.24)."}
+        via: [[32.2, 26.3], [31.2, 27.2], [30.8, 28.1], [31.1, 29.1], [31.2, 30.1], [30.5, 30.8]]
+      - id: link.myos_india
+        from: hub.myos_hormos
+        to: hub.gate_red_sea
+        certainty: high
+        direction: both
+        date: c. 25 BCE
+        label: "Strabo: up to 120 ships to India"
+        source_refs: [src.strabo.2, src.strabo.16]
+        volume: {rank: major, certainty: medium, basis: ancient_source, source_refs: [src.strabo.2], label: "Strabo: as many as 120 vessels", note: "Strabo's report under Aelius Gallus; no year or count method given."}
+        via: [[35.4, 25.0], [37.0, 23.4]]
+      - id: link.leuke_petra
+        from: hub.leuke_kome
+        to: hub.petra
+        certainty: low
+        direction: forward
+        date: c. 25 BCE
+        goods: [aromatics]
+        source_refs: [src.periplus, src.strabo.16, src.leuke]
+        note: "The road is attested (Periplus 19; Strabo 16.4.24); its southern end is not located — Leuke Kome may lie at Aynuna (drawn) or about 250 km south at al-Wajh."
+        curve: -0.1
+      - id: link.petra_rhinocolura
+        from: hub.petra
+        to: hub.rhinocolura
+        certainty: medium
+        direction: forward
+        date: c. 25 BCE
+        goods: [aromatics]
+        source_refs: [src.strabo.16, src.unesco.incense]
+        volume: {rank: minor, certainty: low, basis: ancient_source, source_refs: [src.strabo.16], note: "Relative only: Strabo says that 'at the present time' most aromatics go by Myos Hormos and the Nile instead."}
+        curve: 0.12
+      - id: link.berenike_india
+        from: hub.berenike
+        to: hub.gate_red_sea
+        certainty: high
+        direction: both
+        date: 1st century CE
+        goods: [pepper, malabathrum, pearls, ivory, silk cloth]
+        source_refs: [src.periplus, src.pliny]
+        curve: 0.15
+      - id: link.arabia_leuke
+        from: hub.gate_red_sea
+        to: hub.leuke_kome
+        certainty: low
+        direction: forward
+        date: 1st century CE
+        source_refs: [src.periplus, src.leuke]
+        note: "Periplus 19: a market-town for small vessels from Arabia; drawn to the unconfirmed Aynuna site."
+        volume: {rank: minor, certainty: low, basis: ancient_source, source_refs: [src.periplus], note: "Periplus 19 calls them 'small vessels' — a size, read here as a small trade; not a quantity."}
+        via: [[37.0, 24.2], [36.2, 26.2]]
+      - id: link.charax_india
+        from: hub.charax
+        to: hub.gate_gulf
+        certainty: medium
+        direction: both
+        date: 1st century CE
+        goods: [copper, sandalwood, teak, blackwood, ebony, pearls, dates]
+        source_refs: [src.periplus]
+        via: [[48.9, 29.9]]
+      - id: link.berenike_coptos
+        from: hub.berenike
+        to: hub.coptos
+        certainty: high
+        direction: both
+        date: c. 77 CE
+        source_refs: [src.pliny]
+        curve: -0.12
+      - id: link.palmyra_dura
+        from: hub.palmyra
+        to: hub.dura
+        certainty: medium
+        direction: both
+        date: 2nd century CE
+        source_refs: [src.britannica.palmyra]
+      - id: link.palmyra_charax
+        from: hub.charax
+        to: hub.palmyra
+        certainty: medium
+        direction: forward
+        date: 155 CE
+        source_refs: [src.dien.palmyra, src.britannica.palmyra]
+        note: "A caravan 'from Charax Spasinou' honoured at Palmyra in 155 CE; up the Euphrates via Vologesias (track not attested)."
+        via: [[46.2, 31.0], [44.4, 32.4], [42.8, 33.6]]
+    events:
+      - {id: ev.reveal, action: reveal, at_s: 0, duration_s: 0.8, ease: soft_out}
+      - {id: ev.network, action: reveal_network, at_s: 1.2, duration_s: 1.6, stagger_s: 0.95, order: date, ease: soft_in_out}
+      - {id: ev.main_way, action: highlight_path, path: [hub.gate_red_sea, hub.myos_hormos, hub.coptos, hub.alexandria], at_s: 14.5, duration_s: 6.5}

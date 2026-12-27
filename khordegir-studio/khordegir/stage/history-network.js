@@ -424,6 +424,7 @@
       if (!inn(kinds, k)) kinds.push(k);
     });
     NK.link_kinds.forEach((k) => { if (inn(kinds, k)) rows.push({ key: "net_" + k, layer: "network", text: T["net_" + k] }); });
+    if (st.flow && links.some((l) => l.direction !== "unknown")) rows.push({ key: "net_flow", layer: "network", text: T.net_flow });
     const ranked = links.filter((l) => NW.rankOf(l) !== "unknown");
     if (ranked.length) {
       const ed = ranked.some((l) => isObj(l.volume) && l.volume.basis === "editorial");

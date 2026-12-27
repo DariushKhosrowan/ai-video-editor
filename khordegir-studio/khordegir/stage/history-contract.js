@@ -1242,6 +1242,7 @@ window.HISTORY_CONTRACT = {
    "minor"
   ],
   "legend_text": {
+   "net_flow": "Moving marks: direction of flow",
    "net_hub": "Hub (ring size: importance)",
    "net_migration": "Migration route",
    "net_other": "Link",
