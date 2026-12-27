@@ -20,6 +20,26 @@
       "themes": ["mazda-living-atlas"],
       "dimensions": [1600, 900],
       "notes": "viewBox 0 0 1600 900 maps to map_viewbox [0,1]x[0,1], origin top-left. Development and test fixture only."
+    },
+    {
+      "id": "geo.ne50m.east_med",
+      "name": "Natural Earth 1:50m physical base map — Eastern Mediterranean & Near East (clipped, simplified)",
+      "kind": "map_base",
+      "file": "naturalearth/ne50m-east-med.geojson",
+      "format": "geojson",
+      "sha256": "eae1728c58630ec3592030c84dad2051107cb56432891d193ae9ef43e127babf",
+      "license": "Public domain (Natural Earth terms of use)",
+      "license_url": "https://www.naturalearthdata.com/about/terms-of-use/",
+      "source_url": "https://github.com/nvkelso/natural-earth-vector/tree/ca96624a56bd078437bca8184e78163e5039ad19/geojson",
+      "creator": "Natural Earth (naturalearthdata.com); clipped and simplified by Khordegir Studio contributors",
+      "rights_status": "verified",
+      "attribution": "Not required (public domain); the map legend credits 'Natural Earth'",
+      "reconstruction": "authentic",
+      "period": "modern (present-day coastlines, rivers and lakes — not ancient shorelines)",
+      "region": "Eastern Mediterranean, Aegean, Anatolia, Levant, Egypt, Mesopotamia, western Iran (lon 16–56°E, lat 20–46°N)",
+      "category": "geodata",
+      "themes": ["mazda-living-atlas"],
+      "notes": "Built by docs/historical-visual-system/tools/build_naturalearth_geodata.py from ne_50m_land, ne_50m_rivers_lake_centerlines and ne_50m_lakes (Natural Earth 5.x at the commit in source_url; input sha256 in the file's properties). Douglas–Peucker 0.02°, clipped to the bbox, 3 decimals. Modern canals and reservoirs removed (Suez/Ismailiya/Gharraf canals, Lake Nasser, Tharthar, Razzaza, Habbaniyah). Features: properties.kind land|coastline|river|lake. Modern geography: ancient coastlines (e.g. the head of the Persian Gulf, the Nile delta, the Maeander mouth) differed — scenes must say so."
     }
   ]
 }

@@ -1,6 +1,8 @@
 """Per-claim source coverage (HSD 1.1, Phase 1.2).
 
-Every factual item of every historical scene is a *claim* (a place, route, territory, edge or chronology entry).
+Every factual item of every historical scene is a *claim* (a place, route, territory, edge or chronology entry, or a
+map feature of a historical kind — a physical feature such as a river or a sea label is a claim only when it states a
+certainty).
 The report says, for each claim, which sources back it and whether that is enough for the certainty it states;
 and, for each source, which claims cite it. It is part of ``python3 -m khordegir history <project> --json``.
 
@@ -33,6 +35,12 @@ def _date_text(item: Dict[str, Any]) -> Any:
     return None
 
 
+def _physical_without_claim(it: Dict[str, Any]) -> bool:
+    from .cartography import KINDS
+    spec = KINDS.get(it.get("kind")) if isinstance(it.get("kind"), str) else None
+    return spec is not None and not spec["historical"] and it.get("certainty") is None
+
+
 def claim_status(certainty: Any, refs: List[str], declared: set) -> str:
     known = [r for r in refs if r in declared]
     if certainty not in C.CERTAINTY:
@@ -62,6 +70,8 @@ def source_coverage(doc: Dict[str, Any], scene_slides: List[Tuple[int, Dict[str,
             for it in scene.get(coll) or []:
                 if not isinstance(it, dict):
                     continue
+                if coll == "features" and _physical_without_claim(it):
+                    continue  # land, rivers, sea names … are not historical claims unless they state a certainty
                 refs = it.get("source_refs") or []
                 refs = [r for r in refs if isinstance(r, str)] if isinstance(refs, list) else []
                 cert = it.get("certainty")

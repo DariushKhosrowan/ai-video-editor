@@ -13,7 +13,10 @@ design input and is mapped in the last column.
 | **1.1** | Deterministic scene foundation: HSD contract versioning, asset registry (local, sha256-pinned, licensed), semantic validation in the real lint gate, theme registration check, fx.js-identical seeded RNG, fingerprint CLI, tests | **Done** — this checkpoint | — |
 | **1.2** | Historical dates & uncertainty model (BCE/CE, approximate, ranges, calendars — no implicit conversion), date validation, timeline-consistency checks, source/claim coverage report | **Done** — merged into the feature branch (contract `hsd/1.1.0`) | Phase 2 (date parts) |
 | **1.3** | Stage-side foundation: `stage/history-core.js` loaded by stage.html (contract constants, seeded RNG via `Stage.fx`, normalised-coordinate → stage transform, easing tokens), Python/JS parity tests, one real preview+export smoke render through `render.py` | **Done** — merged into the feature branch (engine `1.2.0`) | Phase 1 |
-| 2 | Cartographic engine (map data model, projections, layers, camera, routes, territories) integrated into the Stage | Planned | Phases 1, 3 |
+| **2.1** | Cartographic data model (points / lines / polygons / multipolygons, lon/lat or normalised, feature kinds, dates, certainty, sources, labels), projections (equirectangular, web_mercator, natural_earth) with explicit bounds and a deterministic lon/lat → normalised → viewport chain (Python + JS twins), ordered configurable layer stack styled from atlas tokens, collision-free deterministic labels, legend, Natural Earth 1:50m basemap in the registry; `history_map` map mode; example `history-map-layers` | **Done** — branch `feat/history-2.1-map` (contract `hsd/1.2.0`, engine `1.3.0`) | Phases 1, 3 |
+| 2.2 | Map camera choreography (focus, follow-a-route, multi-step moves, map-to-detail) and route animation (draw-on, direction, uncertainty bands) | Planned | Phase 3 |
+| 2.3 | Territory states and transitions (dated states, expansion / loss / fragmentation, competing claims, uncertain boundaries) | Planned | Phase 3 |
+| 2.4 | Map integration tests and export (multi-beat map projects, 9:16, preview ↔ export parity, performance on large layers) | Planned | Phases 3, 7 |
 | 3 | Military & battle engine (vector unit packs, formations, movements, phases) | Planned | Phase 4 |
 | 4 | Timeline engine (parallel lanes, uncertain dates) & historical networks (trade, migration) | Planned | Phase 2 |
 | 5 | Documentary visual system: templates, transitions, annotations/evidence, five demo projects | Planned | Phase 5 |
@@ -73,6 +76,37 @@ design input and is mapped in the last column.
       stage iframe) loads it with no history errors and the same camera values.
 - [x] Engine `1.2.0`; `viral-v1` / `viral-v2` locks re-frozen for the `stage.html` script tags only (frames of 8 locked
       templates byte-identical before/after).
+
+### Phase 2.1 acceptance (verified 2026-12-27, branch `feat/history-2.1-map`)
+
+- [x] Phase 2 split into 2.1 (data model, projections, static layers), 2.2 (camera choreography + route animation),
+      2.3 (territory states + transitions), 2.4 (map integration tests + export).
+- [x] Map feature data model in the contract (`features`, HSD **1.2.0**, additive; 1.0 / 1.1 data unchanged, 1.2 fields
+      refused in data declaring an older minor): point / line / multiline / polygon / multipolygon, `space: lonlat |
+      normalized`, 21 kinds (land … annotation), `date` + `certainty` (§11.6 rules), `source_refs`, `label`, `label_at`,
+      `priority`, `style` (atlas tokens only). Validation errors: bad coordinates, unknown kind (did-you-mean), wrong
+      geometry for a kind, unclosed / short polygon ring, lon/lat without a frame, historical kind without certainty,
+      bad date, raw colours, unknown / duplicate layers, bad legend; `map` XOR `map_asset`.
+- [x] Projections `equirectangular`, `web_mercator`, `natural_earth` with explicit bounds and explicit defaults;
+      exact projected bounding box → normalised `map_viewbox` → viewport (Phase 1.3 camera); inverses; Python
+      (`projection.py`) and JS (`history-carto.js`) twins — natural_earth bit-identical, libm projections ≤ 1e-12.
+- [x] Ordered, independently configurable layer stack (17 layers, default order, explicit `layers:` with
+      `visible` / `opacity`), styles from atlas tokens; terrain hatching, desert stipple, forest dots; territories
+      clipped to the basemap's land; uncertain claims dashed; symbols for capital / city / port / fortress / battle /
+      mountain; collision-free deterministic labels (font-metric widths, 8 / 3 slots, checked at 5 camera samples,
+      dropped never overlapped, lint WARN); automatic legend. Whole map plan Python ↔ JS bit-identical (node).
+- [x] Natural Earth 1:50m basemap `geo.ne50m.east_med` (public domain; 85 KB; sha256, licence, source URL at a
+      pinned commit, input hashes; modern canals / reservoirs removed) + build tool; generated `stage/history-geodata.js`
+      loaded on demand (no network at runtime).
+- [x] `history_map` grown (no new template): image mode unchanged (smoke frames identical to Phase 1.3), map mode added.
+- [x] Example `examples/history-map-layers` (Eastern Mediterranean & Near East, c. 600–450 BCE, illustrative; every
+      historical feature has certainty + sources) lints 0/0; rendered twice through `python3 -m khordegir render`
+      (ffprobe + per-frame framemd5 identical).
+- [x] `tests/test_history_map.py` (projection math, layer order, validation errors, label determinism, Python ↔ JS
+      parity, basemap registry, real Stage draw); engine **1.3.0**; `python3 -m khordegir index` regenerated.
+- [ ] Not in 2.1: camera choreography / route draw-on (2.2), territory transitions (2.3), multi-beat / 9:16 map
+      export checks (2.4); antimeridian-crossing frames; label placement along curved lines; non-Latin label metrics
+      (measured with a fallback width).
 
 ## 0. Goal and current scope
 

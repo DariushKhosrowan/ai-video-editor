@@ -1,0 +1,81 @@
+"""The whole map-mode plan of a history_map slide, as the Stage computes it (Phase 2.1).
+
+``plan(slide, width, height)`` = frame + resolved layer stack + symbols + label placement + legend box, from the slide
+data and the viewport alone. ``stage/history-carto.js`` ``Stage.history.carto.plan`` computes the same object;
+tests compare the two in node (labels, boxes and positions bit-identical; projected values ≤ 1e-12 where libm is
+involved) and lint reports dropped labels from this Python side.
+"""
+from __future__ import annotations
+
+from typing import Any, Dict, List, Mapping, Optional
+
+from . import cartography as K
+from . import labels as L
+from . import stage_math as M
+from .projection import MapFrame, ProjectionError
+
+
+def _parse(v: Any) -> Any:
+    if isinstance(v, str):
+        import json
+        try:
+            return json.loads(v)
+        except ValueError:
+            return None
+    return v
+
+
+def camera_samples(camera: Any, vp: Mapping[str, float], n: int = L.LABEL_SAMPLES) -> List[Dict[str, float]]:
+    """The camera at n evenly spaced points of the move's progress (from → to), clamped. A still frame → n equal
+    cameras. Linear in centre and zoom (only + − × ÷); labels are checked at each sample."""
+    raw = _parse(camera) or {}
+    if not isinstance(raw, Mapping):
+        raw = {}
+    a = M.clamp_camera(M.parse_camera(raw.get("from") or raw.get("to")), vp)
+    b = M.clamp_camera(M.parse_camera(raw.get("to") or raw.get("from")), vp)
+    out = []
+    for k in range(n):
+        e = k / (n - 1)
+        out.append(M.clamp_camera({"x": a["x"] + (b["x"] - a["x"]) * e, "y": a["y"] + (b["y"] - a["y"]) * e,
+                                   "zoom": a["zoom"] + (b["zoom"] - a["zoom"]) * e}, vp))
+    return out
+
+
+def plan(slide: Mapping[str, Any], width: float, height: float) -> Optional[Dict[str, Any]]:
+    spec = _parse(slide.get("map"))
+    if not isinstance(spec, Mapping):
+        return None
+    try:
+        frame = MapFrame(spec)
+    except ProjectionError:
+        return None
+    scene = {"places": _parse(slide.get("places")) or [], "features": _parse(slide.get("features")) or []}
+    stack = K.layer_stack(_parse(slide.get("layers")))
+    visible = [x["id"] for x in stack if x["visible"]]
+    vp = M.viewport(width, height, frame.width, frame.height, "cover")
+    cams = camera_samples(slide.get("camera"), vp)
+    syms = K.symbol_items(scene, frame, visible)
+    for s in syms:
+        s["pts"] = [list(M.to_viewport(s["u"], s["v"], c, vp)) for c in cams]
+    legend = _parse(slide.get("legend")) or {}
+    show_legend = "legend" in visible and legend.get("show", True) is True
+    rows = K.legend_items(scene, visible, bool(spec.get("basemap"))) if show_legend else []
+    lbox = L.legend_box(rows, str(legend.get("title", "Legend")), str(legend.get("position", "bottom_right")),
+                        width, height) if show_legend else None
+    cbox = L.cartouche_box(str(slide.get("title") or ""), str(slide.get("period_label") or ""))
+    obstacles: List[Any] = L.symbol_boxes(syms)
+    if cbox:
+        obstacles.append([cbox] * len(cams))
+    if lbox:
+        obstacles.append([lbox] * len(cams))
+    reqs = K.label_requests(scene, frame, visible)
+    for q in reqs:
+        q["pts"] = [list(M.to_viewport(q["u"], q["v"], c, vp)) for c in cams]
+    placed = L.place(reqs, width, height, obstacles)
+    return {"frame": frame.describe(), "stack": stack, "cameras": cams, "symbols": syms, "labels": placed,
+            "legend": {"rows": rows, "box": list(lbox) if lbox else None}, "cartouche": list(cbox) if cbox else None}
+
+
+def dropped_labels(slide: Mapping[str, Any], width: float = 1920, height: float = 1080) -> List[str]:
+    p = plan(slide, width, height)
+    return [x["id"] for x in p["labels"] if not x["placed"]] if p else []

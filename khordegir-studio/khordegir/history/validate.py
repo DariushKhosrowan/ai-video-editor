@@ -366,6 +366,49 @@ def validate_scene(scene: Any, ctx: Optional[SceneContext] = None, strict_keys: 
                 _event_checks(it, p, targets, out)
     if scene.get("chronology_order") == "chronological":
         out.extend(chronology_issues(ordered))
+    out.extend(map_issues(scene, ctx))
+    return out
+
+
+def map_issues(scene: Dict[str, Any], ctx: SceneContext) -> List[Issue3]:
+    """HSD 1.2 map mode (Phase 2.1): the `map` frame, `features`, `layers`, `legend` (history/cartography.py)."""
+    from . import cartography as K
+    from .projection import MapFrame, ProjectionError
+    out: List[Issue3] = []
+    spec = scene.get("map")
+    if spec is None:
+        for k in ("features", "layers", "legend"):
+            if scene.get(k) is not None:
+                out.append(("ERROR", k, f"'{k}' needs a map: frame (projection + bounds) in the same scene"))
+        return out
+    out.extend(K.frame_issues(spec))
+    if scene.get("map_asset") is not None:
+        out.append(("ERROR", "map", "give either map_asset (a registry image) or map (a projected vector frame), not both"))
+    frame = None
+    try:
+        frame = MapFrame(spec) if isinstance(spec, dict) else None
+    except ProjectionError:
+        frame = None
+    if isinstance(spec, dict) and spec.get("basemap") is not None:
+        _asset(spec["basemap"], ctx, "map.basemap", out, kinds=("map_base",))
+        if ctx.registry is not None:
+            a, _ = ctx.registry.resolve(spec["basemap"]) if isinstance(spec["basemap"], str) else (None, None)
+            if a is not None:
+                out.extend(("ERROR", "map.basemap", m) for m in K.basemap_issues(a.record))
+    feats = scene.get("features")
+    if isinstance(feats, list):
+        for i, it in enumerate(feats):
+            if isinstance(it, dict):
+                fi = K.feature_issues(it, f"features[{i}]", spec if isinstance(spec, dict) else None)
+                out.extend(fi)
+                if frame is not None and not any(lv == "ERROR" and ".geometry" in p for lv, p, _ in fi):
+                    w = K.outside_frame_issue(it, frame, f"features[{i}]")
+                    if w:
+                        out.append(w)
+    if scene.get("layers") is not None:
+        out.extend(K.layer_issues(scene["layers"]))
+    if scene.get("legend") is not None:
+        out.extend(K.legend_issues(scene["legend"]))
     return out
 
 
@@ -479,6 +522,17 @@ def slide_scene_issues(vdir: Path, doc: Dict[str, Any], slides: List[Any], schem
         scene = scene_of(s)
         for lvl, path, msg in validate_scene(scene, ctx, strict_keys=False):
             res.append((idx, lvl, f"history scene: {path}: {msg}"))
+        if aliases.get(str(s.get("template", "")).strip()) == "history_map" and s.get("map_asset") is None and s.get("map") is None:
+            res.append((idx, "ERROR", "history scene: give map_asset (a registry base image) or map (a projected frame)"))
+        if s.get("map") is not None:  # labels the placer cannot fit (16:9 export frame) are dropped, never overlapped
+            from .map_plan import dropped_labels
+            try:
+                gone = dropped_labels(s)
+            except Exception:  # invalid data is reported by validate_scene above
+                gone = []
+            if gone:
+                res.append((idx, "WARN", f"history scene: {len(gone)} label(s) have no free position at 16:9 and are not "
+                                         f"drawn: {', '.join(gone)} (raise their priority, shorten them or zoom in)"))
         if "camera" in s:  # history_map camera move (template field, Phase 1.3; stage_math.camera_issues)
             from .stage_math import camera_issues
             res.extend((idx, lvl, f"history scene: {msg}") for lvl, msg in camera_issues(s["camera"]))
