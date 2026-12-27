@@ -1,11 +1,13 @@
-"""Historical documentary visual system — engine foundation (Phase 1.1).
+"""Historical documentary visual system — engine foundation (Phases 1.1–1.2).
 
 Modules
 * ``contract``     — HSD contract version, id rules, controlled vocabularies, atlas token defaults.
 * ``determinism``  — canonical JSON, fingerprints, fx.js-identical seeded RNG.
 * ``registry``     — asset registry (stable ids → local, licensed, hashed files).
 * ``themes``       — theme registration as the Stage sees it (themes/*.js → Stage.defineTheme).
+* ``dates``        — historical dates & ranges: BCE/CE, precision, calendars (never converted), ordering.
 * ``validate``     — semantic validation, wired into ``lint.lint_video`` (the pre-render gate).
+* ``coverage``     — per-claim source coverage report.
 
 ``project_report`` backs ``python3 -m khordegir history <project>``: validation plus a reproducibility
 fingerprint of everything that determines the historical output.
@@ -55,8 +57,9 @@ def project_report(project: str | Path) -> Dict[str, Any]:
 
     from .determinism import fingerprint
     from .themes import registered_themes
-    from .validate import project_context
-    from ..lint import lint_video
+    from .coverage import source_coverage
+    from .validate import history_scene_slides, project_context
+    from ..lint import lint_video, load_schemas
 
     p = Path(project)
     vdir = p.parent if p.is_file() else p
@@ -68,6 +71,9 @@ def project_report(project: str | Path) -> Dict[str, Any]:
     th = registered_themes().get(theme_name)
     ctx, _ = project_context(vdir, doc) if isinstance(doc.get("history"), dict) else (None, [])
     used = _asset_ids(doc)
+    schemas, aliases = load_schemas()
+    slides = doc.get("slides") if isinstance(doc.get("slides"), list) else []
+    coverage = source_coverage(doc, history_scene_slides(slides, schemas, aliases))
     assets = ctx.registry.fingerprint_entries(used) if ctx and ctx.registry else []
     basis = {
         "contract": CONTRACT_VERSION,
@@ -85,6 +91,7 @@ def project_report(project: str | Path) -> Dict[str, Any]:
         "assets": assets,
         "unresolved_assets": [a for a in used if not any(e["id"] == a for e in assets)],
         "sources": sorted(ctx.sources) if ctx else [],
+        "source_coverage": coverage,
         "errors": [list(i) for i in issues if i[1] == "ERROR"],
         "history_issues": [list(i) for i in hist_issues],
         "fingerprint": fingerprint(basis),

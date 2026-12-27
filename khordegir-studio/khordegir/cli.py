@@ -805,6 +805,10 @@ def main(argv: Optional[List[str]] = None) -> int:
             for a in rep["unresolved_assets"]:
                 print(f"  asset {a} UNRESOLVED")
             print(f"  sources {len(rep['sources'])}")
+            cov = rep["source_coverage"]["summary"]
+            print(f"  claims {cov['claims']} · sourced {cov['sourced']} · uncertain {cov['uncertain']} · "
+                  f"unsupported {cov['unsupported']} · unresolved {cov['unresolved']} · invalid {cov['invalid']}"
+                  + (f" · unused sources {', '.join(cov['unused_sources'])}" if cov["unused_sources"] else ""))
             for n, lvl, msg in rep["history_issues"]:
                 print("  " + format_issue(n, lvl, msg))
             print(f"  fingerprint {rep['fingerprint']}")

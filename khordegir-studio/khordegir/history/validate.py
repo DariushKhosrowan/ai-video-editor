@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
 from . import contract as C
+from . import dates as DT
 from .registry import AssetRegistry, load_for_project
 from .themes import PSEUDO_THEMES, registered_themes
 
@@ -29,6 +30,11 @@ Issue3 = Tuple[str, str, str]  # (level, path, message)
 class SceneContext:
     sources: Set[str] = field(default_factory=set)
     registry: Optional[AssetRegistry] = None
+    # source id → type / declared `supports` ids (empty when the caller only knows the ids)
+    source_types: Dict[str, str] = field(default_factory=dict)
+    source_supports: Dict[str, Tuple[str, ...]] = field(default_factory=dict)
+    # the contract the project declares (scene-level `contract:` overrides it); None = the Studio's own
+    contract: Optional[Tuple[int, int, int]] = None
 
 
 def _num(v) -> bool:
@@ -95,7 +101,97 @@ def source_issues(sources: Any, where: str = "history.sources") -> Tuple[Set[str
         sup = s.get("supports")
         if sup is not None and not (isinstance(sup, list) and all(isinstance(x, str) for x in sup)):
             out.append(("ERROR", p, "supports must be a list of ids"))
+        if s.get("year") not in (None, ""):
+            try:
+                DT.parse_temporal(s["year"])
+            except DT.DateError as e:
+                out.append(("ERROR", f"{p}.year", f"invalid publication date: {e}"))
     return ids, out
+
+
+def source_meta(sources: Any) -> Tuple[Dict[str, str], Dict[str, Tuple[str, ...]]]:
+    """(id → type, id → supports) for well-formed source records (errors are reported by source_issues)."""
+    types: Dict[str, str] = {}
+    supports: Dict[str, Tuple[str, ...]] = {}
+    for s in sources if isinstance(sources, list) else []:
+        if isinstance(s, dict) and C.is_id(s.get("id")) and s["id"] not in types:
+            types[s["id"]] = str(s.get("type") or "")
+            sup = s.get("supports")
+            if isinstance(sup, list) and all(isinstance(x, str) for x in sup):
+                supports[s["id"]] = tuple(sup)
+    return types, supports
+
+
+# ------------------------------------------------------------------------------------------------ dates
+def _temporal(value: Any, p: str, out: List[Issue3]) -> Optional[DT.Temporal]:
+    try:
+        return DT.parse_temporal(value)
+    except DT.DateError as e:
+        out.append(("ERROR", p, f"invalid date {value!r}: {e}"))
+        return None
+
+
+def _label_vs_date(label: Any, value: DT.Temporal, p: str, out: List[Issue3]) -> None:
+    """A date_label that itself reads as a date must say the same thing as the machine date."""
+    if not isinstance(label, (str, int)) or isinstance(label, bool):
+        return
+    try:
+        shown = DT.parse_temporal(label)
+    except DT.DateError:
+        return  # free text such as "Period 1" or "Late Achaemenid" — nothing to compare
+    if shown == value:
+        return
+    if value.is_approximate and not shown.is_approximate:
+        out.append(("WARN", f"{p}.date_label", f"uncertain fact shown as exact: label '{label}' but the date is "
+                                               f"'{DT.format_temporal(value)}' — show the uncertainty in the label"))
+    else:
+        out.append(("WARN", f"{p}.date_label", f"label '{label}' does not match the date '{DT.format_temporal(value)}'"))
+
+
+def _certainty_vs_sources(iid: Any, cert: Any, srcs: List[str], ctx: SceneContext, p: str, out: List[Issue3]) -> None:
+    known = [s for s in srcs if s in ctx.sources]
+    if cert == "high" and known and ctx.source_types and \
+            all(ctx.source_types.get(s) in C.EDITORIAL_SOURCE_TYPES for s in known):
+        out.append(("WARN", p, f"'{iid}' has certainty 'high' but cites only editorial notes — cite the evidence or "
+                               "lower the certainty"))
+    # disputed with no source is the explicit "uncertain, unsourced" marker (1.0 rule); with sources, cite both sides
+    if cert == "disputed" and 0 < len(set(known)) < C.DISPUTED_MIN_SOURCES:
+        out.append(("WARN", p, f"'{iid}' is disputed but cites a single source — cite the sources that disagree"))
+    for s in known:
+        sup = ctx.source_supports.get(s)
+        if sup is not None and iid not in sup:
+            out.append(("WARN", f"{p}.source_refs", f"source '{s}' lists what it supports ({', '.join(sup) or 'nothing'}) "
+                                                   f"and '{iid}' is not among them"))
+
+
+def _since(where: str, key: str, contract: Optional[Tuple[int, int, int]], p: str, out: List[Issue3]) -> None:
+    need = C.FIELD_SINCE.get((where, key))
+    if need and contract is not None and contract[:2] < need and contract[0] == need[0]:
+        out.append(("ERROR", p, f"'{key}' needs contract {C.CONTRACT_NAME}/{need[0]}.{need[1]} or newer; this data declares "
+                                f"{C.CONTRACT_NAME}/{contract[0]}.{contract[1]}"))
+
+
+def chronology_issues(items: List[Tuple[str, DT.Temporal]], p: str = "chronology") -> List[Issue3]:
+    """Items (path, date) a scene says are in chronological order. ERROR when a later-listed item certainly
+    ends before an earlier one starts; WARN when approximate dates or mixed calendars leave it undecidable."""
+    out: List[Issue3] = []
+    for j in range(1, len(items)):
+        pj, dj = items[j]
+        worst = None
+        for i in range(j):
+            rel = DT.order_relation(items[i][1], dj)
+            if rel == "reversed":
+                worst = ("ERROR", items[i])
+                break
+            if rel == "uncertain" and worst is None:
+                worst = ("WARN", items[i])
+        if worst:
+            lvl, (pi, di) = worst
+            what = "is listed after" if lvl == "ERROR" else "may be out of order after"
+            out.append((lvl, pj, f"chronology_order is chronological but '{DT.format_temporal(dj)}' {what} "
+                                 f"'{DT.format_temporal(di)}' ({pi})" +
+                        (" — approximate dates or different calendars, check the order" if lvl == "WARN" else "")))
+    return out
 
 
 # ------------------------------------------------------------------------------------------------ scene
@@ -138,10 +234,23 @@ def validate_scene(scene: Any, ctx: Optional[SceneContext] = None, strict_keys: 
             if k not in C.SCENE_TOP_KEYS:
                 close = difflib.get_close_matches(str(k), C.SCENE_TOP_KEYS, n=1, cutoff=0.6)
                 out.append(("ERROR", str(k), f"unknown scene field '{k}'" + (f" (did you mean '{close[0]}'?)" if close else "")))
+    declared = ctx.contract
     if "contract" in scene:
         ok, msg = C.compatibility(scene["contract"])
         if not ok:
             out.append(("ERROR", "contract", msg))
+        else:
+            declared = C.parse_version(scene["contract"])
+    for k in scene:
+        _since("scene", str(k), declared, str(k), out)
+    period = _temporal(scene["period"], "period", out) if scene.get("period") is not None else None
+    if period is not None and scene.get("period_label") is not None:
+        _label_vs_date(scene["period_label"], period, "$", out)
+    order = scene.get("chronology_order")
+    if order is not None and order not in C.CHRONOLOGY_ORDERS:
+        out.append(("ERROR", "chronology_order", f"invalid chronology_order '{order}' (expected {', '.join(C.CHRONOLOGY_ORDERS)})"))
+    elif order is not None and not scene.get("chronology"):
+        out.append(("WARN", "chronology_order", "chronology_order is set but the scene has no chronology items"))
     sid = scene.get("id")
     if sid is None:
         out.append(("ERROR", "id", "scene needs a stable id"))
@@ -164,7 +273,7 @@ def validate_scene(scene: Any, ctx: Optional[SceneContext] = None, strict_keys: 
     _refs(scene, "source_refs", ctx.sources, "source", "$", out)
 
     # pass 1: ids across every collection (one namespace per scene)
-    declared: Dict[str, str] = {}
+    ids: Dict[str, str] = {}
     for coll in C.SCENE_COLLECTIONS:
         items = scene.get(coll)
         if items is None:
@@ -175,12 +284,13 @@ def validate_scene(scene: Any, ctx: Optional[SceneContext] = None, strict_keys: 
         for i, it in enumerate(items):
             if isinstance(it, dict) and isinstance(it.get("id"), str):
                 iid = it["id"]
-                if iid in declared:
-                    out.append(("ERROR", f"{coll}[{i}].id", f"duplicate id '{iid}' (already a {declared[iid]})"))
+                if iid in ids:
+                    out.append(("ERROR", f"{coll}[{i}].id", f"duplicate id '{iid}' (already a {ids[iid]})"))
                 else:
-                    declared[iid] = coll
-    places = {i for i, c in declared.items() if c == "places"}
-    targets = {i for i, c in declared.items() if c != "events"}
+                    ids[iid] = coll
+    places = {i for i, c in ids.items() if c == "places"}
+    targets = {i for i, c in ids.items() if c != "events"}
+    ordered: List[Tuple[str, DT.Temporal]] = []
 
     # pass 2: every item
     for coll, spec in C.SCENE_COLLECTIONS.items():
@@ -199,6 +309,23 @@ def validate_scene(scene: Any, ctx: Optional[SceneContext] = None, strict_keys: 
             for k in it:
                 if k not in allowed:
                     out.append(("ERROR", f"{p}.{k}", f"unknown field '{k}' for {coll}"))
+                else:
+                    _since(coll, str(k), declared, f"{p}.{k}", out)
+            when = None
+            for k in C.DATE_FIELDS:
+                if k in allowed and it.get(k) is not None:
+                    when = _temporal(it[k], f"{p}.{k}", out)
+            if when is not None:
+                if it.get("date_label") is not None:
+                    _label_vs_date(it["date_label"], when, p, out)
+                if period is not None and DT.order_relation(period, when) == "reversed" or \
+                        period is not None and DT.order_relation(when, period) == "reversed":
+                    out.append(("WARN", f"{p}.date", f"'{DT.format_temporal(when)}' lies outside the scene period "
+                                                     f"'{DT.format_temporal(period)}'"))
+                if coll == "chronology":
+                    ordered.append((f"{p}.date", when))
+            if "lane" in it and not C.is_id(it["lane"]):
+                out.append(("ERROR", f"{p}.lane", f"lane must be a slug id, got {it['lane']!r}"))
             iid = it.get("id")
             if iid is not None and not C.is_id(iid):
                 out.append(("ERROR", f"{p}.id", f"invalid id '{iid}' (lowercase slug; never the visible label)"))
@@ -233,8 +360,12 @@ def validate_scene(scene: Any, ctx: Optional[SceneContext] = None, strict_keys: 
                 elif cert in C.ASSERTIVE_CERTAINTY and not srcs:
                     out.append(("ERROR", p, f"'{iid}' asserts certainty '{cert}' without source_refs — add a source "
                                             "or mark the uncertainty (low, disputed or unknown)"))
+                else:
+                    _certainty_vs_sources(iid, cert, srcs, ctx, p, out)
             if coll == "events":
                 _event_checks(it, p, targets, out)
+    if scene.get("chronology_order") == "chronological":
+        out.extend(chronology_issues(ordered))
     return out
 
 
@@ -281,7 +412,10 @@ def project_context(vdir: Path, doc: Dict[str, Any], verify_hash: bool = True) -
     out.extend(sissues)
     reg = load_for_project(Path(vdir), hist, verify_hash=verify_hash)
     out.extend((lvl, "history.asset_registry", msg) for lvl, msg in reg.issues)
-    ctx = SceneContext(sources=sids, registry=reg)
+    types, supports = source_meta(hist.get("sources"))
+    ok, _ = C.compatibility(hist.get("contract"))
+    ctx = SceneContext(sources=sids, registry=reg, source_types=types, source_supports=supports,
+                       contract=C.parse_version(hist.get("contract")) if ok else None)
     assets = hist.get("assets")
     if assets is not None:
         if not isinstance(assets, list):
@@ -308,10 +442,9 @@ def project_issues(vdir: Path, doc: Dict[str, Any], pkg_root: Optional[Path] = N
     return res
 
 
-def slide_scene_issues(vdir: Path, doc: Dict[str, Any], slides: List[Any], schemas: Dict[str, Dict[str, Any]],
-                       aliases: Dict[str, str]) -> List[Tuple[int, str, str]]:
-    """Validate the scene payload of every slide whose template schema declares ``"history_scene": true``.
-    No template declares it yet (Phase 2 adds the first); the hook is exercised by tests with a test template."""
+def history_scene_slides(slides: List[Any], schemas: Dict[str, Dict[str, Any]],
+                         aliases: Dict[str, str]) -> List[Tuple[int, Dict[str, Any]]]:
+    """(1-based slide number, slide) for slides whose template schema declares ``"history_scene": true``."""
     flagged = []
     for idx, s in enumerate(slides, start=1):
         if not isinstance(s, dict):
@@ -319,6 +452,19 @@ def slide_scene_issues(vdir: Path, doc: Dict[str, Any], slides: List[Any], schem
         name = aliases.get(str(s.get("template", "")).strip())
         if name and (schemas.get(name) or {}).get("history_scene") is True:
             flagged.append((idx, s))
+    return flagged
+
+
+def scene_of(slide: Dict[str, Any]) -> Dict[str, Any]:
+    """The scene payload of a history-scene slide (its HSD keys)."""
+    return {k: slide[k] for k in C.SCENE_TOP_KEYS if k in slide}
+
+
+def slide_scene_issues(vdir: Path, doc: Dict[str, Any], slides: List[Any], schemas: Dict[str, Dict[str, Any]],
+                       aliases: Dict[str, str]) -> List[Tuple[int, str, str]]:
+    """Validate the scene payload of every slide whose template schema declares ``"history_scene": true``.
+    No template declares it yet (Phase 2 adds the first); the hook is exercised by tests with a test template."""
+    flagged = history_scene_slides(slides, schemas, aliases)
     if not flagged:
         return []
     res: List[Tuple[int, str, str]] = []
@@ -330,7 +476,7 @@ def slide_scene_issues(vdir: Path, doc: Dict[str, Any], slides: List[Any], schem
         ctx, _ = project_context(vdir, doc)  # its own issues are reported once by project_issues
     seen: Dict[str, int] = {}
     for idx, s in flagged:
-        scene = {k: s[k] for k in C.SCENE_TOP_KEYS if k in s}
+        scene = scene_of(s)
         for lvl, path, msg in validate_scene(scene, ctx, strict_keys=False):
             res.append((idx, lvl, f"history scene: {path}: {msg}"))
         sid = s.get("id")

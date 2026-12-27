@@ -390,7 +390,7 @@ def test_history_cli_fingerprint_is_reproducible(tmp_path):
     assert r1.returncode == 0, r1.stderr + r1.stdout
     a, b = json.loads(r1.stdout), json.loads(r2.stdout)
     assert a["fingerprint"] == b["fingerprint"] and len(a["fingerprint"]) == 64
-    assert a["contract"] == "hsd/1.0.0" and a["theme"]["name"] == "mazda-living-atlas" and a["theme"]["version"] == "1.0.0"
+    assert a["contract"] == f"hsd/{C.CONTRACT_VERSION}" and a["theme"]["name"] == "mazda-living-atlas" and a["theme"]["version"] == "1.0.0"
     assert [x["id"] for x in a["assets"]] == ["map.synthetic.open_valley"]
     assert _cli("history", str(tmp_path / "fx"), "--expect", a["fingerprint"]).returncode == 0
     assert _cli("history", str(tmp_path / "fx"), "--expect", "0" * 64).returncode == 2

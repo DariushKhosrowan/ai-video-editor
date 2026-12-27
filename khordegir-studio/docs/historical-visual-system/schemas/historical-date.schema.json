@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://khordegir.local/schemas/historical-date-v1.json",
+  "title": "Historical date or range (HSD contract 1.1)",
+  "description": "Structure of a machine date (`date:` on territories and chronology items, a scene's `period:`). Mirrors khordegir/history/dates.py; semantic rules (no year 0, day within the month of the written calendar, Gregorian only from 1582-10-15, century/decade stored by their first year, range end not before start) are enforced by `python3 -m khordegir lint`. Calendars are never converted.",
+  "anyOf": [{"$ref": "#/$defs/date"}, {"$ref": "#/$defs/range"}],
+  "$defs": {
+    "date_text": {
+      "type": "string",
+      "minLength": 1,
+      "description": "e.g. '480 BCE', 'c. 480 BCE', '480s BCE', '5th century BCE', '331 BCE-10-01', '1066-10-14 [julian]'; with a '/' it is a range: '480 BCE/479 BCE', '../479 BCE' (open start), 'c. 480 BCE/?' (unknown end)"
+    },
+    "date_object": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "year": {"type": "integer", "minimum": 1},
+        "century": {"type": "integer", "minimum": 1},
+        "era": {"enum": ["BCE", "CE", "BC", "AD"]},
+        "month": {"type": "integer", "minimum": 1, "maximum": 12},
+        "day": {"type": "integer", "minimum": 1, "maximum": 31},
+        "precision": {"enum": ["day", "month", "year", "circa", "decade", "century"]},
+        "calendar": {"enum": ["unspecified", "julian", "gregorian", "proleptic_gregorian"]}
+      },
+      "oneOf": [{"required": ["year"]}, {"required": ["century"]}]
+    },
+    "date": {"anyOf": [{"$ref": "#/$defs/date_text"}, {"type": "integer", "minimum": 1}, {"$ref": "#/$defs/date_object"}]},
+    "end": {"anyOf": [{"enum": ["open", "unknown", "..", "?"]}, {"$ref": "#/$defs/date"}]},
+    "range": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "end"],
+      "properties": {"start": {"$ref": "#/$defs/end"}, "end": {"$ref": "#/$defs/end"}}
+    }
+  }
+}

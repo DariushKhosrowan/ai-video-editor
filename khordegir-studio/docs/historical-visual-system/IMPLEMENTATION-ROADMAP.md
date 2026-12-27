@@ -11,7 +11,7 @@ design input and is mapped in the last column.
 |---|---|---|---|
 | 0 (spec) | Theme `mazda-living-atlas`, spec, contract draft, proposal schemas, examples | **Done** — PR #76, merged into master (ee6cc52) | Phase 0 (theme part) |
 | **1.1** | Deterministic scene foundation: HSD contract versioning, asset registry (local, sha256-pinned, licensed), semantic validation in the real lint gate, theme registration check, fx.js-identical seeded RNG, fingerprint CLI, tests | **Done** — this checkpoint | — |
-| 1.2 | Historical dates & uncertainty model (BCE/CE, approximate, ranges, calendars — no implicit conversion), date validation, timeline-consistency checks, source/claim coverage report | Next | Phase 2 (date parts) |
+| **1.2** | Historical dates & uncertainty model (BCE/CE, approximate, ranges, calendars — no implicit conversion), date validation, timeline-consistency checks, source/claim coverage report | **Done** — branch `feat/history-1.2-dates` (contract `hsd/1.1.0`) | Phase 2 (date parts) |
 | 1.3 | Stage-side foundation: `stage/history-core.js` loaded by stage.html (contract constants, seeded RNG via `Stage.fx`, normalised-coordinate → stage transform, easing tokens), Python/JS parity tests, one real preview+export smoke render through `render.py` | Planned | Phase 1 |
 | 2 | Cartographic engine (map data model, projections, layers, camera, routes, territories) integrated into the Stage | Planned | Phases 1, 3 |
 | 3 | Military & battle engine (vector unit packs, formations, movements, phases) | Planned | Phase 4 |
@@ -35,6 +35,27 @@ design input and is mapped in the last column.
 - [x] Seeded RNG bit-identical to `stage/fx.js` (tested by running fx.js in node).
 - [x] Fixture `examples/history-foundation` lints 0 errors / 0 warnings; 88 new tests pass; doc schema tool passes.
 - [ ] Not in 1.1 (by design): dates/calendars (1.2), any Stage/JS rendering of historical data (1.3+).
+
+### Phase 1.2 acceptance (verified 2026-12-27)
+
+- [x] `khordegir/history/dates.py`: `HistDate` (year ≥ 1 + era BCE/CE, month/day when known, precision
+      `day|month|year|circa|decade|century`, calendar `unspecified|julian|gregorian|proleptic_gregorian`), `DateRange`
+      (ends: date, `open`, `unknown`), astronomical sort key (1 BCE = 0), parse/format of YAML strings, numbers,
+      mappings and PyYAML dates; canonical text and data forms round-trip; no calendar conversion anywhere.
+- [x] Contract `hsd/1.1.0` (additive minor; 1.0 projects unchanged): `chronology` collection (dated historical
+      events, separate from animation `events`), scene `period` + `chronology_order`, optional `territories[].date`;
+      a 1.0-declaring scene/project using a 1.1 field is an ERROR. `ENGINE_VERSION` unchanged (owned by 1.3).
+- [x] `validate.py`: invalid dates / year 0 / negative years / end-before-start ranges = ERROR; chronology listed
+      out of order when `chronology_order: chronological` = ERROR (WARN when circa dates or mixed calendars make it
+      undecidable); date label vs machine date ("uncertain fact shown as exact") and dates outside the scene period
+      = WARN; certainty ↔ sources: `high` backed only by editorial notes, `disputed` with a single source, a source
+      whose `supports` list omits the claim = WARN; `sources[].year` must be a valid date.
+- [x] `python3 -m khordegir history <project> [--json]` adds `source_coverage` (per-claim status, per-source
+      citations, unused sources, `supports` ids nobody cites).
+- [x] `schemas/historical-date.schema.json`; `tools/validate_examples.py` checks it against the Python data form.
+- [x] `tests/test_history_dates.py` (166 tests) + `tests/test_history_foundation.py` (88) pass.
+- [ ] Not in 1.2: rendering dates (Phase 4 timeline engine), non-Julian/Gregorian calendars (e.g. Solar Hijri,
+      Islamic) — they need their own era vocabulary and are rejected today rather than misread.
 
 ## 0. Goal and current scope
 
