@@ -139,21 +139,21 @@
   };
   T.morphRings = (a, b, p) => a.map((ra, i) => ra.map((q, j) => { const r = b[i][j]; return [q[0] + (r[0] - q[0]) * p, q[1] + (r[1] - q[1]) * p]; }));
   T.polityAlpha = function (tp, polity, t) {
-    let best = 0.0;
-    tp.states.forEach((s) => { if (s.polity === polity) { const a = T.stateAlpha(s, t); if (a > best) best = a; } });
+    let total = 0.0;
+    tp.states.forEach((s) => { if (s.polity === polity) total = total + T.stateAlpha(s, t); });
     tp.transitions.forEach((tr) => {
       if (T.morphProgress(tr, t) !== null) {
         const sid = tr.from[0];
-        if (tp.states.some((s) => s.id === sid && s.polity === polity)) best = 1.0;
+        if (tp.states.some((s) => s.id === sid && s.polity === polity)) total = 1.0;
       }
     });
-    return best;
+    return total < 1.0 ? total : 1.0;
   };
   T.chipAlphas = function (tp, t) {
     const ch = tp.chip;
     return ch.map((c, k) => {
-      let a = T.alphaAt(c, t);
-      if (k + 1 < ch.length) a = a * (1.0 - T.alphaAt(ch[k + 1], t));
+      let a = T.alphaAt({ t0: c.t0 + c.d / 2, d: c.d / 2, ease: c.ease }, t);
+      if (k + 1 < ch.length) { const n = ch[k + 1]; a = a * (1.0 - T.alphaAt({ t0: n.t0, d: n.d / 2, ease: n.ease }, t)); }
       return a;
     });
   };
@@ -333,10 +333,39 @@
       });
       chipView = { box, texts };
     }
+    // legend swatches for the territory rows (the template's legend calls api.legendSwatch for keys it does not know)
+    const lh = svgEl("pattern", { id: "ht-hatch-legend", patternUnits: "userSpaceOnUse", width: 7, height: 7, patternTransform: "rotate(35)" }, defs);
+    svgEl("line", { x1: 0, y1: 0, x2: 0, y2: 7, stroke: col("atlasInk"), "stroke-width": 1.6 }, lh);
+    const polBy = {};
+    tp.polities.forEach((p) => { polBy[p.id] = p; });
+    const legendSwatch = (key, sw, sx) => {
+      const rect = (a) => svgEl("rect", Object.assign({ x: 2, y: -9, width: sx - 4, height: 18 }, a), sw);
+      const line = (a) => svgEl("line", Object.assign({ x1: 2, y1: 0, x2: sx - 2, y2: 0, "stroke-linecap": "round" }, a), sw);
+      if (key.indexOf("polity:") === 0) {
+        const p = polBy[key.slice(7)];
+        if (!p) return false;
+        rect({ fill: col(p.color), "fill-opacity": 0.4, stroke: col(p.color), "stroke-width": 2.4 });
+        return true;
+      }
+      switch (key) {
+        case "territory_claimed": rect({ fill: "url(#ht-hatch-legend)", stroke: col("atlasInk"), "stroke-width": 2, "stroke-dasharray": D.claimed_dash.join(" ") }); return true;
+        case "territory_approximate": D.feather.forEach(([w, op]) => line({ stroke: col("atlasInk"), "stroke-width": w * 0.6, "stroke-opacity": op })); return true;
+        case "territory_conjectural":
+          line({ stroke: "url(#ht-hatch-legend)", "stroke-width": D.conjectural_band, "stroke-linecap": "butt" });
+          line({ stroke: col("atlasInk"), "stroke-width": D.conjectural_width, "stroke-dasharray": D.conjectural_dash.join(" ") }); return true;
+        case "territory_gain": rect({ fill: col(D.gain_color), "fill-opacity": D.gain_opacity }); return true;
+        case "territory_loss": rect({ fill: col(D.loss_color), "fill-opacity": D.loss_opacity }); return true;
+        case "territory_new_border": line({ stroke: col(D.flash_color), "stroke-width": D.flash_width }); return true;
+        case "territory_old_border": line({ stroke: col(D.flash_color), "stroke-width": D.flash_width, "stroke-dasharray": D.old_border_dash.join(" ") }); return true;
+        case "territory_morph": rect({ fill: "none", stroke: col("atlasInk"), "stroke-width": D.morph_width, "stroke-dasharray": D.morph_dash.join(" ") }); return true;
+        default: return false;
+      }
+    };
     const labelEls = {};
     const api = {
       labelIds: tp.polities.reduce((o, p) => { o[p.id] = true; return o; }, {}),
       bindLabel(id, el) { labelEls[id] = el; },
+      legendSwatch,
       state: [],
       apply(t, m) {
         api.state = [];

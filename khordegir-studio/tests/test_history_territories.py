@@ -274,8 +274,9 @@ def test_alpha_envelope_and_morph():
     assert T.morph_rings(a2["rings"], a3["rings"], 1.0) == a3["rings"]
     assert T.polity_alpha(tp, "pol.a", 8.0) == 1.0          # the moving outline keeps its label
     assert T.polity_alpha(tp, "pol.a", 0.5) == 0.0 and T.polity_alpha(tp, "pol.b", 0.5) == 1.0
-    al = T.chip_alphas(tp, 4.0)
-    assert al[0] > 0 and al[1] > 0 and al[2] == 0 and abs(al[0] + al[1] - al[0] * al[1] * 0 - (al[0] + al[1])) == 0
+    al = T.chip_alphas(tp, 3.5)
+    assert al[0] > 0 and al[1] == 0 and al[2] == 0          # 3.5 s: the old date still fading out, the new not in yet
+    assert T.chip_alphas(tp, 4.6)[0] == 0 and T.chip_alphas(tp, 4.6)[1] > 0   # never two dates at once
     assert T.chip_alphas(tp, 0.5) == [0.0, 0.0, 0.0] and T.chip_alphas(tp, 10) == [0.0, 0.0, 1.0]
 
 

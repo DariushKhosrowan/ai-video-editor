@@ -280,29 +280,30 @@ def morph_rings(a: Sequence[Sequence[Sequence[float]]], b: Sequence[Sequence[Seq
 
 
 def polity_alpha(tp: Mapping[str, Any], polity: str, t: float) -> float:
-    """A polity label's opacity: its most visible state (a running morph counts as fully visible)."""
-    best = 0.0
+    """A polity label's opacity: the summed presence of its states, at most 1 (a cross-fade between two of its own
+    outlines keeps the label; a running morph counts as fully present)."""
+    total = 0.0
     for s in tp["states"]:
         if s["polity"] == polity:
-            a = state_alpha(s, t)
-            if a > best:
-                best = a
+            total = total + state_alpha(s, t)
     for tr in tp["transitions"]:
         if morph_progress(tr, t) is not None:
             sid = tr["from"][0]
             if any(s["id"] == sid and s["polity"] == polity for s in tp["states"]):
-                best = 1.0
-    return best
+                total = 1.0
+    return total if total < 1.0 else 1.0
 
 
 def chip_alphas(tp: Mapping[str, Any], t: float) -> List[float]:
-    """Opacity of each date-chip text: fades in over its event, out while the next one fades in."""
+    """Opacity of each date-chip text: the old date fades out over the first half of the next event, the new one in
+    over the second half (never two dates over each other)."""
     out = []
     ch = tp["chip"]
     for k, c in enumerate(ch):
-        a = alpha_at(c, t)
+        a = alpha_at({"t0": c["t0"] + c["d"] / 2, "d": c["d"] / 2, "ease": c["ease"]}, t)
         if k + 1 < len(ch):
-            a = a * (1.0 - alpha_at(ch[k + 1], t))
+            n = ch[k + 1]
+            a = a * (1.0 - alpha_at({"t0": n["t0"], "d": n["d"] / 2, "ease": n["ease"]}, t))
         out.append(a)
     return out
 
