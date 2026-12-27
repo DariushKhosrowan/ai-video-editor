@@ -3,6 +3,91 @@
 Read this first in every new session, then verify it against `git log` and the code (never trust it blindly).
 Branch: `feat/historical-visual-system-spec-v1` · target `master` (never merge without the owner's explicit approval).
 Phase plan and status table: [IMPLEMENTATION-ROADMAP.md](IMPLEMENTATION-ROADMAP.md) (top section).
+Newest checkpoint first.
+
+---
+
+## Checkpoint: Phase 1.3 — Stage-side history foundation + smoke render (2026-12-27)
+
+Commit `feat(history): add stage history core and smoke render` on branch **`feat/history-1.3-stage`** (from
+`feat/historical-visual-system-spec-v1` @ `b9e01a1`; `git log --oneline -- khordegir-studio/khordegir/stage/history-core.js`).
+Not merged, no PR (owner's instruction). Phase **1.2 (dates)** was built in parallel on `feat/history-1.2-dates` by another
+session; whoever merges second resolves the expected small conflicts (see §6).
+
+### 1. Completed
+Phase **1.3**: the browser Stage can draw historical scene data deterministically, the math is proven identical in
+Python and JS, and one real `history_map` beat goes through the real export (`render.py`) and the real editor preview.
+
+### 2. Implemented
+| File | What |
+|---|---|
+| `khordegir/stage/history-core.js` | `Stage.history`: contract constants, easing tokens as pure curves, normalised `map_viewbox` ↔ viewport transform, camera `{x,y,zoom}` (clamp to map, geometric zoom, `cameraAt(t)`), seeded keys + `rng()` only via `Stage.fx.rngFor`, registry-only exact asset lookup, atlas colours (SCENE-DATA-CONTRACT §11.6) |
+| `khordegir/stage/history-contract.js` | GENERATED `window.HISTORY_CONTRACT` (versions, ease/atlas tokens, camera limits, built-in registry assets) |
+| `khordegir/history/stage_math.py` | Python twin of the easing / transform / camera / slide seed-key math + `camera_issues` (lint rules for the camera move) |
+| `khordegir/history/stage_export.py` | builds `history-contract.js` from `contract.py` + `registry.py`; `is_current()` |
+| `khordegir/index.py` | `python3 -m khordegir index` also regenerates `stage/history-contract.js` |
+| `khordegir/history/validate.py` | `slide_scene_issues` also lints a `history_map` `camera:` (3 lines) |
+| `khordegir/history/contract.py` | `ENGINE_VERSION` 1.1.0 → **1.2.0** (CONTRACT_VERSION untouched) |
+| `khordegir/stage/stage.html`, `live_ui/stage.html`, `obs_stage/index.html` | load `history-contract.js` + `history-core.js` after `fx.js` |
+| `khordegir/templates/history_map/` (`schema.json`, `template.js`) + `_index.js` | the one consolidated history template (`"history_scene": true`): registry base map, place markers + labels from data (certainty high/medium solid, else dashed), seeded paper grain, `reveal`/`place` events, one camera move; bundled Inter font only. 169 → 170 templates |
+| `khordegir/styles/viral-v1/style.json`, `viral-v2/style.json` | lock re-frozen: only the `stage/stage.html` hash changed (2 script tags). 16/16 frames of 8 locked templates byte-identical with old vs new `stage.html` |
+| `examples/history-stage-smoke/video.yaml` | smoke project: 1 `history_map` beat, 5 s, synthetic data, `history:` block |
+| `tests/test_history_stage.py` | 15 tests: generated file current, Python↔JS (node) parity for easing (+ GSAP parseEase), transform/camera, RNG/keys, asset lookup; no clock/random/network in JS; stage pages include order; template flagged + indexed; lint clean; camera lint; real stage.html camera = Python (Playwright, skips if absent) |
+| `docs/historical-visual-system/tools/preview_check.py` | real `server.js` → editor → stage iframe check (network blocked) |
+| docs | this file; roadmap status row + Phase 1.3 acceptance; SCENE-DATA-CONTRACT §11.1 engine row, §11.4, new §11.6 |
+
+No AI images, no runtime network in the new code (the only image is the existing hand-written SVG).
+
+### 3. Verification (run in `khordegir-studio/`, 2-CPU sandbox)
+- `python3 -m pytest -q tests/test_history_foundation.py tests/test_history_stage.py` → **103 passed** (88 + 15)
+- `python3 -m pytest -q tests/test_style_kit.py tests/test_schema_and_project.py tests/test_studio_motion_and_templates.py tests/test_resumable_render.py` → 17 passed
+- `python3 -m pytest -q tests/test_viral_v2.py tests/test_wave4_motion_and_templates.py tests/test_wave5_templates.py tests/test_slow_pacing_and_wave3_templates.py tests/test_lag_proof_export.py tests/test_export_quality.py tests/test_news_history_kit.py tests/test_cinematic_edit.py tests/test_number_grid.py` → 120 passed, 1 skipped
+- `node --test tests/test_stage_render.mjs` → 20 pass / 18 fail; the **same 18** fail on the untouched base `b9e01a1` (pre-existing)
+- `npm run lint` (repo root) and `node --check` on the 3 new JS files → OK; `pyflakes` on `khordegir/history/` + new test → clean
+- `python3 -m khordegir catalog --check` → `viral-v2: lock OK`; `--style viral-v1` → `viral-v1: lock OK`
+- `python3 -m khordegir lint examples/history-stage-smoke` / `examples/history-foundation` → 0 errors, 0 warnings
+- `python3 -m khordegir history examples/history-stage-smoke` → hsd/1.0.0, engine 1.2.0, fingerprint `a5b52e12fbc8…`
+- **Export smoke**: `python3 -m khordegir render examples/history-stage-smoke --fps 30 -o /tmp/hist-rN --no-frame-cache` (×2, ~21–30 s each).
+  `ffprobe`: h264 High, yuv420p, 1920×1080, r/avg_frame_rate 30/1, nb_frames 150 (counted 150), duration 5.000000 s, video only.
+  Determinism: both mp4 files sha256 `c6965d35276e998f1c1681e263aaa026983393cf1b41c98d335416786387361b`; `ffmpeg -f framemd5` lists identical → **byte-identical, no tolerance needed**.
+- **Preview**: `python3 docs/historical-visual-system/tools/preview_check.py` (Playwright Chromium + `npm install`): editor loads the slide
+  in the stage iframe, `Stage.history` engine 1.2.0, base map from `/assets/history/…`, duration 5 s / entrances 2.5 s (same as export),
+  camera at 7 times = Python exactly (max |Δ| 0.0); **0 history errors**. The only console error is the blocked Google Fonts request in
+  `stage.html` (pre-existing; see §6).
+
+### 4. Not completed (by design)
+- Phase 1.2 (dates) lives on its own branch. Project-local asset registries are linted but not exported to the Stage
+  (`history_map` draws built-in registry assets only). Routes, territories, edges, layers, label collision → Phase 2.
+- The editor's generic inspector shows list/object fields (`places`, `events`, `camera`) as plain text (same as other
+  object-list templates); a structured editor is Phase 7.
+- No `preview.png` for `history_map` (optional; 26 of 170 templates have one).
+
+### 5. Next assignment
+**Phase 2 — cartographic engine**, growing `history_map` (never a new template per mode). First task: routes — draw
+`routes[].points` (normalised) as SVG paths in map space under the camera matrix with `draw`/`reveal` events, `style`
+(solid/dashed/dotted/corridor/uncertainty_band) and a seeded hand-drawn wobble via `Stage.history.rng`, mirrored in
+`stage_math.py` and covered by the same node parity + render-twice framemd5 check.
+
+### 6. Known issues
+- Merge with 1.2: both branches touch `contract.py` (1.2 owns `CONTRACT_VERSION`, 1.3 bumped `ENGINE_VERSION` on the
+  adjacent line), `validate.py`, the roadmap table and this file → expect textual conflicts; after merging, run
+  `python3 -m khordegir index` (regenerates `history-contract.js` with the merged versions) and the two history test files.
+- `stage.html` still links Google Fonts (pre-existing). The history template uses only bundled fonts, so its frames do
+  not depend on it, but other templates' text can differ offline vs online — a Phase 8 determinism item.
+- `render.py` / `khordegir render` creates `.venv` at the repo root (gitignored) and `lint` writes `script.md` next to
+  `video.yaml`; neither is committed for the smoke example.
+- Pre-existing 18 failures in `tests/test_stage_render.mjs` (identical on base) — unrelated, not touched.
+
+### 7. Instructions for the next session
+1. `git fetch origin`; decide with the owner how `feat/history-1.2-dates` and `feat/history-1.3-stage` join
+   `feat/historical-visual-system-spec-v1` (never merge to master without approval).
+2. Read this file, the roadmap table, SCENE-DATA-CONTRACT §11 (esp. §11.6).
+3. `python3 -m pytest -q tests/test_history_foundation.py tests/test_history_stage.py`; `pip install playwright &&
+   python3 -m playwright install chromium` for the browser test and the smoke render.
+4. Any change to `stage.html` / locked engine files: prove locked frames unchanged, then `python3 -m khordegir catalog
+   --style viral-v2 --freeze` and `--style viral-v1 --freeze`.
+5. Any output-affecting change: bump `ENGINE_VERSION`, run `python3 -m khordegir index`, re-render the smoke twice and
+   compare `framemd5`.
 
 ---
 

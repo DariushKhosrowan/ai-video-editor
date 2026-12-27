@@ -333,6 +333,9 @@ def slide_scene_issues(vdir: Path, doc: Dict[str, Any], slides: List[Any], schem
         scene = {k: s[k] for k in C.SCENE_TOP_KEYS if k in s}
         for lvl, path, msg in validate_scene(scene, ctx, strict_keys=False):
             res.append((idx, lvl, f"history scene: {path}: {msg}"))
+        if "camera" in s:  # history_map camera move (template field, Phase 1.3; stage_math.camera_issues)
+            from .stage_math import camera_issues
+            res.extend((idx, lvl, f"history scene: {msg}") for lvl, msg in camera_issues(s["camera"]))
         sid = s.get("id")
         if isinstance(sid, str):
             if sid in seen:

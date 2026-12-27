@@ -21,7 +21,7 @@ from typing import Optional, Tuple
 CONTRACT_NAME = "hsd"
 CONTRACT_VERSION = "1.0.0"
 REGISTRY_VERSION = "1.0.0"
-ENGINE_VERSION = "1.1.0"  # Phase 1.1 foundation; bump on any behaviour change that can alter output
+ENGINE_VERSION = "1.2.0"  # 1.2.0: Phase 1.3 Stage history core + history_map; bump on any behaviour change that can alter output
 
 # Stable identifiers: lowercase slug, dots / dashes / underscores allowed between segments.
 # Visible labels are never identifiers (SCENE-DATA-CONTRACT §3).

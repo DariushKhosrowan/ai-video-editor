@@ -12,7 +12,7 @@ design input and is mapped in the last column.
 | 0 (spec) | Theme `mazda-living-atlas`, spec, contract draft, proposal schemas, examples | **Done** — PR #76, merged into master (ee6cc52) | Phase 0 (theme part) |
 | **1.1** | Deterministic scene foundation: HSD contract versioning, asset registry (local, sha256-pinned, licensed), semantic validation in the real lint gate, theme registration check, fx.js-identical seeded RNG, fingerprint CLI, tests | **Done** — this checkpoint | — |
 | 1.2 | Historical dates & uncertainty model (BCE/CE, approximate, ranges, calendars — no implicit conversion), date validation, timeline-consistency checks, source/claim coverage report | Next | Phase 2 (date parts) |
-| 1.3 | Stage-side foundation: `stage/history-core.js` loaded by stage.html (contract constants, seeded RNG via `Stage.fx`, normalised-coordinate → stage transform, easing tokens), Python/JS parity tests, one real preview+export smoke render through `render.py` | Planned | Phase 1 |
+| 1.3 | Stage-side foundation: `stage/history-core.js` loaded by stage.html (contract constants, seeded RNG via `Stage.fx`, normalised-coordinate → stage transform, easing tokens), Python/JS parity tests, one real preview+export smoke render through `render.py` | **Done** — branch `feat/history-1.3-stage` (not merged; HANDOFF.md §Phase 1.3) | Phase 1 |
 | 2 | Cartographic engine (map data model, projections, layers, camera, routes, territories) integrated into the Stage | Planned | Phases 1, 3 |
 | 3 | Military & battle engine (vector unit packs, formations, movements, phases) | Planned | Phase 4 |
 | 4 | Timeline engine (parallel lanes, uncertain dates) & historical networks (trade, migration) | Planned | Phase 2 |
@@ -35,6 +35,23 @@ design input and is mapped in the last column.
 - [x] Seeded RNG bit-identical to `stage/fx.js` (tested by running fx.js in node).
 - [x] Fixture `examples/history-foundation` lints 0 errors / 0 warnings; 88 new tests pass; doc schema tool passes.
 - [ ] Not in 1.1 (by design): dates/calendars (1.2), any Stage/JS rendering of historical data (1.3+).
+
+### Phase 1.3 acceptance (verified 2026-12-27, branch `feat/history-1.3-stage`)
+
+- [x] `stage/history-core.js` (`Stage.history`) loaded by `stage/stage.html` (export + editor preview iframe), `live_ui/stage.html`
+      and `obs_stage/index.html`, after `fx.js` and the generated `stage/history-contract.js`.
+- [x] Contract constants + built-in asset registry exported to JS by `python3 -m khordegir index`
+      (`history/stage_export.py`); a test fails when the generated file is stale.
+- [x] Easing tokens, normalised `map_viewbox` ↔ viewport transform, camera `{x, y, zoom}` (clamp, geometric zoom) and
+      seeded keys implemented twice (`history/stage_math.py` / `history-core.js`) and compared in node: bit-identical for
+      + − × ÷ paths, ≤ 1e-12 where libm (`cos`, `exp`, `log`) is involved; each token also equals its GSAP ease.
+- [x] One template `history_map` (`"history_scene": true`): registry base map, place markers + labels from data, one
+      deterministic camera move; camera move linted (`stage_math.camera_issues`).
+- [x] `examples/history-stage-smoke` rendered by `python3 -m khordegir render`: 1920×1080, 30 fps, 150 frames, 5.000 s;
+      two renders byte-identical (file sha256 and per-frame `framemd5`). Editor preview (real `server.js` → editor →
+      stage iframe) loads it with no history errors and the same camera values.
+- [x] Engine `1.2.0`; `viral-v1` / `viral-v2` locks re-frozen for the `stage.html` script tags only (frames of 8 locked
+      templates byte-identical before/after).
 
 ## 0. Goal and current scope
 
