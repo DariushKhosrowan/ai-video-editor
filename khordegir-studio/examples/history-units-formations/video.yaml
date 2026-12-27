@@ -1,0 +1,158 @@
+# history-units-formations — Phase 3.1 example of the historical documentary visual system: the order of battle at
+# Gaugamela (1 October 331 BCE) as military units from a registry unit pack, with formations, facing and honest
+# strength labels, on a history_map in map mode, through the real pipeline (project.py → stage.html → render.py).
+#
+# What is a claim and what is not:
+# * The battle site cannot be recovered (Badian, Encyclopaedia Iranica): two candidate areas are shown as DISPUTED.
+# * Unit POSITIONS are SCHEMATIC (placement: schematic, the default): left/right order follows Arrian 3.11–12 and
+#   Britannica; distances, frontages and the east–west orientation of the two lines are an explanatory layout, not
+#   a reconstruction of where anyone stood. The units key says so on screen.
+# * Troop figures are ancient authors' numbers. The Persian total is shown as the disputed range of the ancient
+#   sources (Badian: "worthless"); the Macedonian total is Arrian's (medium). Unit figures (chariots, elephants) are
+#   Arrian's, marked as such. No modern estimate is invented.
+# * Unit pack units.classical.achaemenid_greek: synthetic, illustrative silhouettes (MIT), not archaeological evidence.
+# * Coordinates of places: Wikipedia coordinates (MediaWiki API), rounded to 0.01°, not gazetteer-checked.
+#   python3 -m khordegir lint examples/history-units-formations
+#   python3 -m khordegir render examples/history-units-formations --fps 30 -o /tmp/hist-units
+title: "Gaugamela, 331 BCE — order of battle (schematic)"
+theme: mazda-living-atlas
+seed: 17
+presenter: hidden
+history:
+  contract: hsd/1.3.0
+  asset_registry: builtin
+  assets: [geo.ne50m.east_med, units.classical.achaemenid_greek]
+  sources:
+    - id: src.arrian
+      title: "Arrian, Anabasis of Alexander 3.8 (Persian army), 3.11 (Persian order), 3.12 (second line, totals)"
+      type: primary_source
+      author: "Arrian (tr. E. J. Chinnock, 1884)"
+      url: https://en.wikisource.org/wiki/The_Anabasis_of_Alexander/Book_III/Chapter_VIII
+      access_date: 2026-12-27
+      note: "3.8.6: Darius' army 'said to contain' 40,000 cavalry, 1,000,000 infantry, 200 scythed chariots, about 15 elephants. 3.12.5: Alexander's army 7,000 cavalry and about 40,000 infantry; second line in reserve. 3.11 order (quoted by Livius): Bactrians/Saka and 100 chariots on the left, elephants and 50 chariots by Darius, Armenian/Cappadocian horse and 50 chariots on the right, Greek mercenaries beside Darius."
+      supports: [side.mac.strength, side.per.strength, u.per.left, u.per.chariots_left, u.per.centre, u.per.elephants,
+                 u.per.chariots_centre, u.per.right, u.per.chariots_right, u.per.levies, u.mac.companions, u.mac.second_line]
+    - id: src.britannica
+      title: "Battle of Gaugamela"
+      type: secondary_source
+      author: "The Editors of Encyclopaedia Britannica"
+      url: https://www.britannica.com/event/Battle-of-Gaugamela
+      access_date: 2026-12-27
+      note: "Date 1 October 331 BCE; plain NE of Nineveh; chariots 50 on the right and centre, 100 on the left; Bessus left, Mazaeus right, Darius centre with Greek mercenaries; Alexander right with the Companions, hypaspists, six phalanx battalions, Parmenion with Thessalian and Greek cavalry on the left; second infantry line."
+      supports: [site.nineveh, u.per.left, u.per.chariots_left, u.per.centre, u.per.chariots_centre, u.per.right,
+                 u.per.chariots_right, u.mac.companions, u.mac.hypaspists, u.mac.phalanx, u.mac.thessalian, u.mac.second_line]
+    - id: src.iranica
+      title: "GAUGAMELA"
+      type: scholarly_source
+      author: "Ernst Badian (Encyclopaedia Iranica X/3)"
+      year: 2000
+      url: https://www.iranicaonline.org/articles/gaugamela-/
+      access_date: 2026-12-27
+      note: "Exact location cannot be recovered (south of Jabal Maqlub near Kermales/Qaraqosh per the sources; Tell Jomel often suggested). Ancient figures 40,000–200,000 cavalry and 200,000–1,000,000 infantry are 'worthless'; Alexander's 7,000 cavalry (Arrian 3.12.5)."
+      supports: [site.gaugamela.north, site.gaugamela.south, side.per.strength, u.mac.second_line]
+    - id: src.livius
+      title: "Gaugamela (331 BCE)"
+      type: secondary_source
+      author: "Jona Lendering (Livius.org)"
+      url: https://www.livius.org/articles/battle/gaugamela-331-bce/
+      access_date: 2026-12-27
+      note: "Darius' base at Arba'il (Arbela); Macedonian phalanx centre, hypaspists and Companions right, Parmenion's Thessalian horse left, second line; quotes Arrian 3.11.5 for the Persian order incl. the Babylonians and others behind the centre."
+      supports: [site.arbela, u.per.levies, u.mac.hypaspists, u.mac.phalanx, u.mac.thessalian]
+    - id: src.coords
+      title: "Wikipedia coordinates (MediaWiki API prop=coordinates): Nineveh, Erbil, Karamlesh, Battle of Gaugamela"
+      type: dataset
+      url: https://en.wikipedia.org/w/api.php?action=query&prop=coordinates&titles=Nineveh|Erbil|Karamlesh|Battle_of_Gaugamela
+      access_date: 2026-12-27
+      note: "Nineveh 36.36 N 43.15 E; Erbil 36.19 N 44.01 E; Karamlesh 36.30 N 43.41 E; the Battle of Gaugamela article 36.56 N 43.44 E (the Tell Gomel area). Rounded to 0.01°, not gazetteer-checked."
+      supports: [site.nineveh, site.arbela, site.gaugamela.north, site.gaugamela.south]
+slides:
+  - template: history_map
+    say: "Darius chose a level plain near Arbela; exactly where it lay, nobody can say."
+    duration: 5
+    seed: 7
+    id: scene.gaugamela.region
+    title: "Gaugamela"
+    period_label: "1 October 331 BCE · site disputed"
+    period: 331 BCE
+    map:
+      projection: natural_earth
+      bounds: [42.7, 35.8, 44.5, 36.9]
+      basemap: geo.ne50m.east_med
+      graticule_step: 0.5
+    layers: [water, land, rivers, graticule, symbols, labels, legend]
+    legend: {show: true, title: "Legend", position: bottom_right}
+    features:
+      - {id: site.nineveh, kind: city, label: "Nineveh", priority: primary, certainty: medium, source_refs: [src.coords, src.britannica], geometry: {type: point, coordinates: [43.15, 36.36]}}
+      - {id: site.arbela, kind: city, label: "Arbela (Erbil)", priority: primary, certainty: medium, source_refs: [src.coords, src.livius], geometry: {type: point, coordinates: [44.01, 36.19]}}
+      - {id: site.gaugamela.north, kind: battle, label: "Gaugamela? (Tell Gomel area)", certainty: disputed, date: 331 BCE, source_refs: [src.iranica, src.coords], geometry: {type: point, coordinates: [43.44, 36.56]}}
+      - {id: site.gaugamela.south, kind: battle, label: "Gaugamela? (Karamlesh area)", certainty: disputed, date: 331 BCE, source_refs: [src.iranica, src.coords], geometry: {type: point, coordinates: [43.41, 36.30]}}
+      - {id: river.tigris, kind: river, label: "Tigris", geometry: {type: point, coordinates: [43.26, 36.2]}}
+    events:
+      - {id: ev.reveal, action: reveal, at_s: 0, duration_s: 0.8, ease: soft_out}
+      - {id: ev.nineveh, action: place, target: site.nineveh, at_s: 0.9, duration_s: 0.6, ease: gentle_settle}
+      - {id: ev.arbela, action: place, target: site.arbela, at_s: 1.2, duration_s: 0.6, ease: gentle_settle}
+      - {id: ev.gn, action: place, target: site.gaugamela.north, at_s: 1.8, duration_s: 0.6, ease: gentle_settle}
+      - {id: ev.gs, action: place, target: site.gaugamela.south, at_s: 2.1, duration_s: 0.6, ease: gentle_settle}
+    camera: {from: {x: 0.5, y: 0.5, zoom: 1}, to: {x: 0.47, y: 0.5, zoom: 1.12}, at_s: 0.4, duration_s: 4.2, ease: slow_in_out}
+  - template: history_map
+    say: "Alexander's smaller army faced a line that overlapped both his wings — how many men stood in it, the ancient numbers cannot tell us."
+    duration: 9
+    seed: 8
+    id: scene.gaugamela.order_of_battle
+    title: "Order of battle"
+    period_label: "1 October 331 BCE · positions schematic"
+    period: 331 BCE
+    map:
+      projection: natural_earth
+      bounds: [43.05, 36.25, 43.85, 36.62]
+      basemap: geo.ne50m.east_med
+      graticule_step: 0.5
+    layers: [water, land, graticule, symbols, labels, legend]
+    legend: {show: true, title: "Legend", position: bottom_right}
+    features:
+      - {id: site.gaugamela.north, kind: battle, label: "Gaugamela? (Tell Gomel area)", certainty: disputed, date: 331 BCE, source_refs: [src.iranica, src.coords], geometry: {type: point, coordinates: [43.44, 36.56]}}
+      - {id: site.gaugamela.south, kind: battle, label: "Gaugamela? (Karamlesh area)", certainty: disputed, date: 331 BCE, source_refs: [src.iranica, src.coords], geometry: {type: point, coordinates: [43.41, 36.30]}}
+    unit_pack: units.classical.achaemenid_greek
+    sides:
+      - id: side.mac
+        label: "Macedonians & allies (Alexander)"
+        color: atlasRust
+        strength: {certainty: medium, value: 47000, basis: ancient_source, label: "c. 47,000 (Arrian: 7,000 horse, c. 40,000 foot)", source_refs: [src.arrian]}
+      - id: side.per
+        label: "Achaemenid army (Darius III)"
+        color: atlasSea
+        strength: {certainty: disputed, range: [240000, 1200000], basis: ancient_source, label: "240,000–1,200,000 in ancient sources (not credible)", source_refs: [src.arrian, src.iranica]}
+    units:
+      # Achaemenid line schematic in the east facing west (Persian right = north); Macedonians west facing east
+      # (Macedonian left = north, Parmenion; right = south, Alexander). Left/right order per Arrian 3.11-12 and Britannica.
+      - {id: u.per.right, side: side.per, type: cavalry_heavy, label: Mazaeus, anchor: [0.591, 0.34], facing: west, formation: {type: line, blocks: 3, frontage: 0.087, depth: 0.029}, certainty: high, source_refs: [src.arrian, src.britannica]}
+      - {id: u.per.centre, side: side.per, type: infantry_heavy, label: Darius, anchor: [0.591, 0.533], facing: west, formation: {type: phalanx, blocks: 6, ranks: 2, frontage: 0.0928, depth: 0.0348}, certainty: high, source_refs: [src.arrian, src.britannica]}
+      - {id: u.per.left, side: side.per, type: cavalry_heavy, label: Bessus, anchor: [0.591, 0.738], facing: west, formation: {type: line, blocks: 3, frontage: 0.0928, depth: 0.029}, certainty: high, source_refs: [src.arrian, src.britannica]}
+      - {id: u.per.levies, label: Levies, side: side.per, type: infantry_light, anchor: [0.653, 0.533], facing: west, formation: {type: line, blocks: 4, frontage: 0.087, depth: 0.0203}, certainty: medium, source_refs: [src.arrian, src.livius]}
+      - {id: u.per.chariots_right, label: Chariots, side: side.per, type: chariots, anchor: [0.524, 0.34], facing: west, formation: {type: single, frontage: 0.0348, depth: 0.0145}, certainty: medium, source_refs: [src.arrian, src.britannica], strength: {certainty: medium, value: 50, basis: ancient_source, label: 50 (Arrian), source_refs: [src.arrian]}}
+      - {id: u.per.chariots_centre, label: Chariots, side: side.per, type: chariots, anchor: [0.524, 0.479], facing: west, formation: {type: single, frontage: 0.0348, depth: 0.0145}, certainty: medium, source_refs: [src.arrian, src.britannica], strength: {certainty: medium, value: 50, basis: ancient_source, label: 50 (Arrian), source_refs: [src.arrian]}}
+      - {id: u.per.elephants, label: Elephants, side: side.per, type: elephants, anchor: [0.524, 0.587], facing: west, formation: {type: single, frontage: 0.029, depth: 0.0145}, certainty: medium, source_refs: [src.arrian], strength: {certainty: medium, value: 15, basis: ancient_source, label: c. 15 (Arrian), source_refs: [src.arrian]}}
+      - {id: u.per.chariots_left, label: Chariots, side: side.per, type: chariots, anchor: [0.524, 0.738], facing: west, formation: {type: single, frontage: 0.0406, depth: 0.0145}, certainty: medium, source_refs: [src.arrian, src.britannica], strength: {certainty: medium, value: 100, basis: ancient_source, label: 100 (Arrian), source_refs: [src.arrian]}}
+      - {id: u.mac.thessalian, side: side.mac, type: cavalry_heavy, label: Parmenion, anchor: [0.389, 0.417], facing: east, formation: {type: line, blocks: 2, frontage: 0.0464, depth: 0.029}, certainty: high, source_refs: [src.britannica, src.livius]}
+      - {id: u.mac.phalanx, side: side.mac, type: infantry_heavy, label: Phalanx, anchor: [0.389, 0.564], facing: east, formation: {type: phalanx, blocks: 6, ranks: 1, frontage: 0.087, depth: 0.0232}, certainty: high, source_refs: [src.britannica, src.livius]}
+      - {id: u.mac.hypaspists, label: Hypaspists, side: side.mac, type: infantry_heavy, anchor: [0.389, 0.684], facing: east, formation: {type: line, blocks: 3, frontage: 0.0319, depth: 0.0232}, certainty: high, source_refs: [src.britannica, src.livius]}
+      - {id: u.mac.companions, side: side.mac, type: cavalry_heavy, label: Alexander, anchor: [0.395, 0.776], facing: east, formation: {type: wedge, blocks: 6, frontage: 0.0348, depth: 0.029}, certainty: high, source_refs: [src.arrian, src.britannica]}
+      - {id: u.mac.second_line, label: Second line, side: side.mac, type: infantry_heavy, anchor: [0.331, 0.583], facing: east, formation: {type: line, blocks: 4, frontage: 0.0986, depth: 0.0174}, certainty: medium, source_refs: [src.arrian, src.britannica, src.iranica]}
+    events:
+      - {id: ev.reveal, action: reveal, at_s: 0, duration_s: 0.6, ease: soft_out}
+      - {id: ev.gn, action: place, target: site.gaugamela.north, at_s: 0.5, duration_s: 0.5, ease: gentle_settle}
+      - {id: ev.gs, action: place, target: site.gaugamela.south, at_s: 0.6, duration_s: 0.5, ease: gentle_settle}
+      - {id: ev.p1, action: place, target: u.per.right, at_s: 1.0, duration_s: 0.6, ease: gentle_settle}
+      - {id: ev.p2, action: place, target: u.per.centre, at_s: 1.2, duration_s: 0.6, ease: gentle_settle}
+      - {id: ev.p3, action: place, target: u.per.left, at_s: 1.4, duration_s: 0.6, ease: gentle_settle}
+      - {id: ev.p4, action: place, target: u.per.levies, at_s: 1.6, duration_s: 0.6, ease: gentle_settle}
+      - {id: ev.p5, action: place, target: u.per.chariots_right, at_s: 2.2, duration_s: 0.5, ease: gentle_settle}
+      - {id: ev.p6, action: place, target: u.per.chariots_centre, at_s: 2.3, duration_s: 0.5, ease: gentle_settle}
+      - {id: ev.p7, action: place, target: u.per.elephants, at_s: 2.4, duration_s: 0.5, ease: gentle_settle}
+      - {id: ev.p8, action: place, target: u.per.chariots_left, at_s: 2.5, duration_s: 0.5, ease: gentle_settle}
+      - {id: ev.m1, action: place, target: u.mac.thessalian, at_s: 3.4, duration_s: 0.6, ease: gentle_settle}
+      - {id: ev.m2, action: place, target: u.mac.phalanx, at_s: 3.6, duration_s: 0.6, ease: gentle_settle}
+      - {id: ev.m3, action: place, target: u.mac.hypaspists, at_s: 3.8, duration_s: 0.6, ease: gentle_settle}
+      - {id: ev.m4, action: place, target: u.mac.companions, at_s: 4.0, duration_s: 0.6, ease: gentle_settle}
+      - {id: ev.m5, action: place, target: u.mac.second_line, at_s: 4.4, duration_s: 0.6, ease: gentle_settle}
+    camera: {from: {x: 0.5, y: 0.5, zoom: 1}, to: {x: 0.5, y: 0.52, zoom: 1.08}, at_s: 0.2, duration_s: 8.5, ease: soft_in_out}

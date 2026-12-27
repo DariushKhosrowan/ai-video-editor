@@ -474,3 +474,101 @@ def test_units_js_is_loaded_by_history_core_and_has_no_clock_randomness_or_netwo
     src = re.sub(r"/\*.*?\*/|//[^\n]*", "", (STAGE / "history-units.js").read_text(encoding="utf-8"), flags=re.S)
     for bad in ("Math.random", "Date.now", "new Date", "performance.now", "fetch(", "XMLHttpRequest", "getBBox", "measureText"):
         assert bad not in src, bad
+
+
+# ------------------------------------------------------------------------------------------- example + real Stage
+import yaml  # noqa: E402
+
+EXAMPLE = ROOT / "examples" / "history-units-formations"
+
+
+def _example():
+    return yaml.safe_load((EXAMPLE / "video.yaml").read_text(encoding="utf-8"))
+
+
+def test_side_strength_is_its_own_claim():
+    s = _scene()
+    s["sides"][0]["strength"] = {"certainty": "high", "value": 47000}
+    errs = _errs(V.validate_scene(s, _ctx()))
+    assert any("sides[0].strength" in e and "without source_refs" in e for e in errs), errs
+    s["sides"][0]["strength"] = {"certainty": "disputed", "range": [240000, 1200000], "source_refs": ["src.a", "src.b"]}
+    assert _errs(V.validate_scene(s, _ctx())) == []
+
+
+def test_example_lints_clean_and_every_claim_is_sourced():
+    from khordegir.lint import lint_video
+    items = lint_video(EXAMPLE)
+    assert [m for _, lvl, m in items if lvl == "ERROR"] == []
+    # the only warnings are the generic opening-pacing rule (a history beat holds longer than ~5 s)
+    assert all("opening (first 60 s)" in m for _, lvl, m in items if lvl == "WARN"), items
+    (EXAMPLE / "script.md").unlink(missing_ok=True)  # lint writes a script preview; not part of the example
+    doc = _example()
+    srcs = {s["id"]: s for s in doc["history"]["sources"]}
+    assert all(s.get("url", "").startswith("https://") and s.get("supports") for s in srcs.values())
+    units = [u for sl in doc["slides"] for u in sl.get("units", [])]
+    assert len(units) == 13 and all(u.get("source_refs") for u in units)
+    assert all(u.get("placement", "schematic") == "schematic" for u in units)  # positions are not claimed
+    per = next(sd for sd in doc["slides"][1]["sides"] if sd["id"] == "side.per")
+    assert per["strength"]["certainty"] == "disputed" and "range" in per["strength"]  # ancient figures, disputed
+    for u in units:  # every troop figure is an ancient author's, marked as such, never 'high'
+        st = u.get("strength")
+        if st:
+            assert st["basis"] == "ancient_source" and st["certainty"] != "high" and "Arrian" in st["label"]
+
+
+def test_units_in_image_mode_are_flagged(tmp_path):
+    from khordegir.lint import lint_video
+    doc = _example()
+    s = doc["slides"][1]
+    for k in ("map", "features", "layers", "legend"):
+        s.pop(k)
+    s["map_asset"] = "map.synthetic.open_valley"
+    doc["slides"] = [s]
+    (tmp_path / "p").mkdir()
+    (tmp_path / "p" / "video.yaml").write_text(yaml.safe_dump(doc, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    warns = [m for _, lvl, m in lint_video(tmp_path / "p") if lvl == "WARN"]
+    assert any("units are drawn in map mode only" in m for m in warns), warns
+
+
+def test_real_stage_draws_the_units_in_their_own_layer():
+    pw = pytest.importorskip("playwright.sync_api")
+    from khordegir.history import cartography as K
+    from khordegir.project import load_project
+    from khordegir.render import _prepare_stage_slide
+    proj = load_project(EXAMPLE, auto_lipsync=False, fps=30)
+    slide = _prepare_stage_slide(proj["slides"][1], "16:9", fps=30)
+    try:
+        with pw.sync_playwright() as p:
+            from khordegir.browser import launch_chromium
+            b = launch_chromium(p)
+            page = b.new_page(viewport={"width": 1920, "height": 1080})
+            errors = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+            page.route(re.compile(r"^https?://"), lambda r: r.abort())
+            page.goto((STAGE / "stage.html").as_uri() + "?format=16:9", wait_until="load")
+            page.evaluate("async ([s, th]) => await Stage.load(s, {theme: th, format: '16:9', fps: 30})", [slide, proj["theme"]])
+            page.evaluate("t => Stage.seek(t)", 7.0)
+            got = page.evaluate("""() => ({
+              layers: Array.from(document.querySelectorAll('#stage svg > g[data-layer]')).map(g => g.getAttribute('data-layer')),
+              units: Array.from(document.querySelectorAll('#stage [data-unit]')).map(g => [g.getAttribute('data-unit'), g.querySelectorAll('path').length]),
+              symbols: document.querySelectorAll('#stage [data-unit-symbol]').length,
+              key: document.querySelectorAll('#stage [data-units-key] text').length,
+              loaded: !!(Stage.history && Stage.history.units),
+              err: document.body.innerText.includes('history_map:')})""")
+            b.close()
+    except Exception as exc:
+        if "Executable doesn't exist" in str(exc) or "playwright install" in str(exc):
+            pytest.skip("Playwright Chromium not installed")
+        raise
+    from khordegir.history.projection import MapFrame
+    s = _example()["slides"][1]
+    fr = MapFrame(s["map"])
+    py = U.plan(s, fr.width / fr.height)
+    assert got["loaded"] and not got["err"]
+    assert got["units"] == [[x["id"], len(x["blocks"])] for x in py]
+    assert got["symbols"] == len(py) and got["key"] == 2 + 2 + 1  # 2 sides, 2 strength lines, 1 note
+    visible = [x for x in got["layers"] if x != "units"]
+    assert got["layers"].index("units") == got["layers"].index("labels")  - 1 if "labels" in got["layers"] else True
+    assert set(visible) <= set(K.LAYERS) and "units" not in K.LAYERS  # the 2.1 layer stack is unchanged
+    assert [e for e in errors if "net::ERR" not in e and "Failed to load resource" not in e] == []
