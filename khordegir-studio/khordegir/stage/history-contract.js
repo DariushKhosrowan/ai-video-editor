@@ -1198,6 +1198,166 @@ window.HISTORY_CONTRACT = {
  },
  "engine_version": "1.6.0",
  "registry_version": "1.0.0",
+ "territories": {
+  "actions": [
+   "reveal_territory",
+   "transition_territory"
+  ],
+  "boundaries": [
+   "defined",
+   "approximate",
+   "conjectural"
+  ],
+  "changes": [
+   "expansion",
+   "loss",
+   "fragmentation",
+   "merge",
+   "replace"
+  ],
+  "chip": {
+   "gap": 14.0,
+   "pad_x": 18.0,
+   "pad_y": 10.0,
+   "size": 30.0,
+   "weight": 600
+  },
+  "colors": [
+   "atlasRust",
+   "atlasSea",
+   "atlasOlive",
+   "atlasGold",
+   "atlasInk",
+   "atlasInkSoft",
+   "atlasNight",
+   "atlasLine",
+   "atlasUncertain",
+   "atlasHighlight"
+  ],
+  "default_boundary": {
+   "disputed": "conjectural",
+   "high": "defined",
+   "low": "conjectural",
+   "medium": "approximate",
+   "unknown": "conjectural"
+  },
+  "default_hold_s": 1.2,
+  "default_mode": "crossfade",
+  "default_priority": "secondary",
+  "default_status": "controlled",
+  "draw": {
+   "claimed_dash": [
+    14.0,
+    5.0,
+    3.0,
+    5.0
+   ],
+   "claimed_width": 2.4,
+   "conjectural_band": 14.0,
+   "conjectural_band_opacity": 0.45,
+   "conjectural_dash": [
+    3.0,
+    6.0
+   ],
+   "conjectural_width": 2.0,
+   "defined_width": 2.6,
+   "feather": [
+    [
+     16.0,
+     0.1
+    ],
+    [
+     9.0,
+     0.18
+    ],
+    [
+     2.4,
+     0.85
+    ]
+   ],
+   "fill_opacity": 0.24,
+   "flash_color": "atlasHighlight",
+   "flash_width": 5.0,
+   "gain_color": "atlasHighlight",
+   "gain_opacity": 0.5,
+   "hatch_opacity": 0.7,
+   "hatch_spacing": 11.0,
+   "hatch_width": 2.2,
+   "loss_color": "atlasNight",
+   "loss_opacity": 0.3,
+   "morph_dash": [
+    8.0,
+    6.0
+   ],
+   "morph_width": 2.6,
+   "old_border_dash": [
+    6.0,
+    5.0
+   ]
+  },
+  "hatch_angles": [
+   35.0,
+   -35.0,
+   75.0,
+   -75.0,
+   10.0,
+   -10.0
+  ],
+  "highlight": {
+   "expansion": "gain",
+   "fragmentation": "new_border",
+   "loss": "loss",
+   "merge": "old_border",
+   "replace": null
+  },
+  "highlight_fade_s": 0.8,
+  "kinds": [
+   "empire",
+   "province"
+  ],
+  "legend_order": [
+   "claimed",
+   "approximate",
+   "conjectural",
+   "gain",
+   "loss",
+   "new_border",
+   "old_border",
+   "morph"
+  ],
+  "legend_text": {
+   "approximate": "Border approximate",
+   "claimed": "Claimed, not controlled",
+   "conjectural": "Border conjectural",
+   "gain": "Territory gained",
+   "loss": "Territory lost",
+   "morph": "Outline interpolated between dates",
+   "new_border": "New border",
+   "old_border": "Former border"
+  },
+  "max_hold_s": 10.0,
+  "modes": [
+   "crossfade",
+   "morph"
+  ],
+  "polity_colors": [
+   "atlasRust",
+   "atlasSea",
+   "atlasOlive",
+   "atlasGold",
+   "atlasNight",
+   "atlasInkSoft"
+  ],
+  "priorities": [
+   "primary",
+   "secondary",
+   "minor"
+  ],
+  "statuses": [
+   "controlled",
+   "claimed"
+  ]
+ },
  "timeline": {
   "certainty_note": {
    "disputed": "disputed",

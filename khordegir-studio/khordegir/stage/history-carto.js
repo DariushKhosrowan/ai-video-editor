@@ -773,7 +773,11 @@
     let camera = parse(slide.camera);
     let track = null, rest = null, cams;
     scene.events = parse(slide.events) || [];
+    scene.polities = parse(slide.polities) || [];
     const routes = RT.plan(scene, frame, frame.width, frame.height);   // Phase 2.2: animated routes
+    const TR = H.territories;   // Phase 2.3 (history-territories.js): territory states + transitions
+    if (!TR && (scene.features || []).some((f) => f && typeof f === "object" && f.polity != null)) throw new Error("Stage.history.territories is not loaded (stage/history-territories.js)");
+    const terr = TR && visible.indexOf("territories") >= 0 ? TR.plan(scene, frame, frame.width, frame.height) : null;
     const follow = RT.followSegments(scene, routes);
     if (follow.length && !CH.isChoreography(camera)) camera = C.legacyAsChoreography(camera);
     if (CH.isChoreography(camera)) {   // Phase 2.2: keyframes (+ follow segments); labels checked along the whole path
@@ -788,18 +792,26 @@
     syms.forEach((s) => { s.pts = cams.map((c) => H.toViewport(s.u, s.v, c, vp)); });
     const legend = parse(slide.legend) || {};
     const showLegend = visible.indexOf("legend") >= 0 && (legend.show === undefined ? true : legend.show) === true;
-    const rows = showLegend ? C.legendItems(scene, visible, !!spec.basemap) : [];
+    let rows = showLegend ? C.legendItems(scene, visible, !!spec.basemap) : [];
+    if (terr && showLegend) rows = TR.legendRows(rows, scene, terr, visible);
     const lbox = showLegend ? C.legendBox(rows, legend.title != null ? String(legend.title) : "Legend",
       legend.position != null ? String(legend.position) : "bottom_right", width, height) : null;
     const cbox = C.cartoucheBox(String(slide.title || ""), String(slide.period_label || ""));
     const obstacles = C.symbolBoxes(syms);
     if (cbox) obstacles.push(cams.map(() => cbox));
     if (lbox) obstacles.push(cams.map(() => lbox));
-    const reqs = C.labelRequests(scene, frame, visible);
+    const chip = terr ? TR.chipBox(terr, cbox) : null;
+    if (chip) obstacles.push(cams.map(() => chip));
+    let reqs = C.labelRequests(scene, frame, visible);
+    if (terr) {   // one label per polity instead of per state
+      const sids = {};
+      terr.states.forEach((x) => { sids[x.id] = true; });
+      reqs = reqs.filter((q) => !sids[q.id]).concat(TR.labelRequests(terr, scene, frame, frame.width, frame.height, visible));
+    }
     reqs.forEach((q) => { q.pts = cams.map((c) => H.toViewport(q.u, q.v, c, vp)); });
     const placed = C.place(reqs, width, height, obstacles, rest);
     return { frame: frame.describe(), stack, cameras: cams, symbols: syms, labels: placed,
-      legend: { rows, box: lbox }, cartouche: cbox, track, rest, routes, _frame: frame, _vp: vp, _requests: reqs };
+      legend: { rows, box: lbox }, cartouche: cbox, track, rest, routes, territories: terr, chip, _frame: frame, _vp: vp, _requests: reqs };
   };
 
   /* ------------------------------------------------------------------ basemaps (generated history-geodata.js) */

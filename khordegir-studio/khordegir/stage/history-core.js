@@ -159,5 +159,9 @@
     if (cs && cs.src && document.readyState === "loading" && !(S.history && S.history.units)) {
       document.write(`<script src="${new URL("history-units.js", cs.src).href}?v=${encodeURIComponent(HC.engine_version)}"><\/script>`);
     }
+    /* Phase 2.3: territory states + transitions (Stage.history.territories) in history-territories.js, the same way */
+    if (cs && cs.src && document.readyState === "loading" && !(S.history && S.history.territories)) {
+      document.write(`<script src="${new URL("history-territories.js", cs.src).href}?v=${encodeURIComponent(HC.engine_version)}"><\/script>`);
+    }
   } catch (_) { /* node / tests load history-carto.js themselves */ }
 })();

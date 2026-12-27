@@ -32,7 +32,8 @@ CERTAINTY = ("high", "medium", "low", "disputed", "unknown")
 ASSERTIVE_CERTAINTY = frozenset({"high", "medium"})
 
 VISUAL_ACTIONS = ("reveal", "draw", "place", "move", "fill", "shift", "highlight", "connect", "compare", "settle",
-                  "reveal_route", "follow_route")  # the last two: HSD 1.4 route animation (history/routes.py)
+                  "reveal_route", "follow_route",  # HSD 1.4 route animation (history/routes.py)
+                  "reveal_territory", "transition_territory")  # Phase 2.3 territory states (history/territories.py)
 # easing tokens AI / authors may use; each maps to an existing Stage ease name (stage/core.js S.ease)
 EASE_TOKENS = {
     "linear": "none",
@@ -97,7 +98,8 @@ SCENE_COLLECTIONS = {
     # map features (HSD 1.2, Phase 2.1): kind / geometry / label / style rules live in history/cartography.py
     "features": {"required": ("id", "kind", "geometry"),
                  "optional": ("label", "label_at", "priority", "certainty", "date", "date_label", "source_refs", "style",
-                              "segments", "waypoints"),  # HSD 1.4: per-stretch certainty + sites a route reveals (routes.py)
+                              "segments", "waypoints",  # HSD 1.4: per-stretch certainty + sites a route reveals (routes.py)
+                              "polity", "valid", "status", "boundary"),  # Phase 2.3: territory states (territories.py)
                  "factual": True},
     # timeline lanes (Phase 4.1, history_timeline): parallel tracks a chronology item names in `lane`; not a claim
     "lanes": {"required": ("id", "label"),
@@ -112,10 +114,17 @@ SCENE_COLLECTIONS = {
     "units": {"required": ("id", "side", "type", "anchor", "certainty"),
               "optional": ("label", "unit_pack", "formation", "facing", "strength", "placement", "source_refs"),
               "factual": True},
+    # territory polities (Phase 2.3, history/territories.py): who a territory state belongs to; colour, hatch angle and
+    # the one label per polity. A grouping, not a claim (each state is the claim)
+    "polities": {"required": ("id", "label"),
+                 "optional": ("color", "label_at", "priority"),
+                 "factual": False},
     "events": {"required": ("id", "action", "duration_s"),
                "optional": ("target", "cue", "fallback_s", "at_s", "at", "ease",
                             # HSD 1.4 route animation (reveal_route / follow_route; history/routes.py)
-                            "targets", "stagger_s", "route_style", "zoom", "offset", "smooth", "blend_s"),
+                            "targets", "stagger_s", "route_style", "zoom", "offset", "smooth", "blend_s",
+                            # Phase 2.3 territory events (reveal_territory / transition_territory; territories.py)
+                            "from", "to", "change", "mode", "hold_s", "date_label"),
                "factual": False},
 }
 SCENE_TOP_KEYS = ("id", "contract", "seed", "period_label", "period", "chronology_order", "coordinate_space",
@@ -147,6 +156,12 @@ ENUMS = {
     ("lanes", "color"): LANE_COLORS,
     ("sides", "color"): LANE_COLORS,
     ("units", "placement"): ("schematic", "approximate", "attested"),
+    ("polities", "color"): LANE_COLORS,
+    ("polities", "priority"): ("primary", "secondary", "minor"),
+    ("features", "status"): ("controlled", "claimed"),
+    ("features", "boundary"): ("defined", "approximate", "conjectural"),
+    ("events", "change"): ("expansion", "loss", "fragmentation", "merge", "replace"),
+    ("events", "mode"): ("crossfade", "morph"),
     ("events", "ease"): tuple(EASE_TOKENS),
 }
 # certainty ↔ sources (beyond "high/medium need a source"): a high-certainty claim should rest on more than an

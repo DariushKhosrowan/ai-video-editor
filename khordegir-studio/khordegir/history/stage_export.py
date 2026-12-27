@@ -19,6 +19,7 @@ from . import formations as F
 from . import labels as L
 from . import projection as P
 from . import stage_math as M
+from . import territories as TR
 from . import timeline_math as TM
 from . import units as U
 from .registry import BUILTIN_REGISTRY, load_registry_file
@@ -60,6 +61,21 @@ def stage_payload(registry_path: Path = BUILTIN_REGISTRY) -> Dict[str, Any]:
                      "lane_colors": list(C.LANE_COLORS)},
         # Phase 3.1 units (stage/history-units.js): formation presets + the built-in unit packs (validated, pinned)
         "units": units_payload(),
+        # Phase 2.3 territory states + transitions (stage/history-territories.js)
+        "territories": territories_payload(),
+    }
+
+
+def territories_payload() -> Dict[str, Any]:
+    """Territory tables the Stage twin (history-territories.js) shares with Python."""
+    return {
+        "kinds": list(TR.TERRITORY_KINDS), "statuses": list(TR.STATUSES), "default_status": TR.DEFAULT_STATUS,
+        "boundaries": list(TR.BOUNDARIES), "default_boundary": dict(TR.DEFAULT_BOUNDARY), "changes": list(TR.CHANGES),
+        "modes": list(TR.MODES), "default_mode": TR.DEFAULT_MODE, "actions": list(TR.ACTIONS),
+        "highlight": dict(TR.HIGHLIGHT), "colors": list(C.LANE_COLORS), "polity_colors": list(TR.POLITY_COLORS), "hatch_angles": list(TR.HATCH_ANGLES),
+        "default_hold_s": TR.DEFAULT_HOLD_S, "max_hold_s": TR.MAX_HOLD_S, "highlight_fade_s": TR.HIGHLIGHT_FADE_S,
+        "default_priority": TR.DEFAULT_PRIORITY, "priorities": list(K.PRIORITIES), "draw": TR.DRAW,
+        "legend_text": dict(TR.LEGEND_TEXT), "legend_order": list(TR.LEGEND_ORDER), "chip": dict(TR.CHIP),
     }
 
 
