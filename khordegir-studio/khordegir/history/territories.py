@@ -19,10 +19,11 @@ dates its outline is claimed to hold (``valid``, a §11.6 range). States change 
   fade out while the new ones fade in; no intermediate border is drawn or implied. ``morph`` moves the vertices of one
   outline onto another of identical structure (same polygon / ring / vertex counts) and draws the in-between shape
   with an "interpolated" outline and legend row — the only case where a border is shown that no source dates.
-* **Change kinds** decide the highlight, never the geometry: ``expansion`` shades the area gained (new outline minus
-  old, an SVG mask — no polygon clipping is computed), ``loss`` the area lost, ``fragmentation`` flashes the new
-  borders, ``merge`` the borders that disappear, ``replace`` nothing. Highlights rise with the transition, hold
-  ``hold_s`` and fade over ``HIGHLIGHT_FADE_S``.
+* **Change kinds** decide the highlight, never the geometry: ``expansion`` shades the area the polity of the new
+  state(s) gained (its new outline minus its old one, an SVG mask — no polygon clipping is computed; the states it
+  absorbs may be listed in ``from`` too), ``loss`` the area the polity of the first ``from`` state lost,
+  ``fragmentation`` flashes the new borders, ``merge`` the borders that disappear, ``replace`` nothing. Highlights rise
+  with the transition, hold ``hold_s`` and fade over ``HIGHLIGHT_FADE_S``.
 * **Competing claims**: a state with ``status: claimed`` is a claim, not control — no solid fill, hatched in its
   polity's colour at the polity's own hatch angle and outlined dash-dot. Two claims over one area cross-hatch, so the
   overlap reads without colour alone. Two *controlled* states of different polities overlapping at the same time
@@ -222,8 +223,13 @@ def plan(scene: Mapping[str, Any], frame: Any, mw: float, mh: float) -> Optional
             for x in to:
                 if by_id[x]["appear"] is None:
                     by_id[x]["appear"] = _win(t0 + d, 0.0, ease) if mode == "morph" else _win(t0, d, ease)
+            subj = by_id[to[0]]["polity"] if change == "expansion" and to else by_id[frm[0]]["polity"]
+            mine_from = [x for x in frm if by_id[x]["polity"] == subj]
+            mine_to = [x for x in to if by_id[x]["polity"] == subj]
+            shown, cut = (mine_to, mine_from) if change == "expansion" else (mine_from, mine_to) if change == "loss" else ([], [])
             transitions.append({"id": str(ev.get("id")), "change": change, "mode": mode, "t0": t0, "d": d,
-                                "ease": ease, "hold": hold, "from": frm, "to": to, "highlight": HIGHLIGHT[change]})
+                                "ease": ease, "hold": hold, "from": frm, "to": to, "highlight": HIGHLIGHT[change],
+                                "subject": subj, "shown": shown, "cut": cut})
         if isinstance(ev.get("date_label"), str) and ev["date_label"].strip():
             chip.append({"t0": t0, "d": d, "ease": ease, "text": ev["date_label"].strip(), "i": i})
     chip.sort(key=lambda c: (c["t0"], c["i"]))
@@ -644,13 +650,22 @@ def territory_issues(scene: Mapping[str, Any], frame: Any = None) -> List[Issue3
             out.append(("ERROR", p, f"{', '.join(sorted(both))} is in both from and to"))
         pf = {states[x][1].get("polity") for x in frm}
         pt = {states[x][1].get("polity") for x in to}
-        if change in ("expansion", "loss") and (len(pf | pt) > 1):
-            out.append(("ERROR", f"{p}.change", f"{change} changes one polity's outline; from / to name "
-                                                f"{', '.join(sorted(map(str, pf | pt)))} (use fragmentation, merge or replace)"))
-        if change == "fragmentation" and not (len(frm) == 1 and len(to) >= 2):
-            out.append(("ERROR", f"{p}.change", "fragmentation splits one state into two or more (from: 1, to: ≥ 2)"))
-        if change == "merge" and not (len(frm) >= 2 and len(to) == 1):
-            out.append(("ERROR", f"{p}.change", "merge joins two or more states into one (from: ≥ 2, to: 1)"))
+        if change == "expansion" and to:
+            if len(pt) > 1:
+                out.append(("ERROR", f"{p}.change", f"expansion grows one polity: to names {', '.join(sorted(map(str, pt)))} "
+                                                    "(use fragmentation or replace)"))
+            elif not (pt & pf):
+                out.append(("ERROR", f"{p}.change", f"expansion grows a polity already on the map: '{next(iter(pt))}' has "
+                                                    "no state in from (the states it absorbs may be listed there too)"))
+        if change == "loss" and frm:
+            lost = states[frm[0]][1].get("polity")
+            if any(states[x][1].get("polity") == lost for x in to) and len([x for x in to if states[x][1].get("polity") == lost]) > 1:
+                out.append(("WARN", f"{p}.change", f"loss leaves '{lost}' with several states; the highlight is their union"))
+        if change == "fragmentation" and not (len(to) >= 2 and len(to) >= len(frm)):
+            out.append(("ERROR", f"{p}.change", "fragmentation breaks states into more pieces (to: ≥ 2 and at least as many "
+                                                "states as from; the neighbours that take the pieces may be listed on both sides)"))
+        if change == "merge" and not (len(frm) >= 2 and 1 <= len(to) < len(frm)):
+            out.append(("ERROR", f"{p}.change", "merge joins states into fewer (from: ≥ 2, to: at least 1 and fewer than from)"))
         if mode == "morph":
             if not (len(frm) == 1 and len(to) == 1):
                 out.append(("ERROR", f"{p}.mode", "morph moves one outline onto one other (from: 1, to: 1); use crossfade"))

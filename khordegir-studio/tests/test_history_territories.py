@@ -130,9 +130,10 @@ _DEL = object()
     (_set("st.a1:boundary", "fuzzy"), "boundary"),
     (_set("ev.grow:change", _DEL), "needs change"),
     (_set("ev.grow:change", "growth"), "change"),
-    (_set("ev.grow:to", ["st.a2", "st.b1"]), "expansion changes one polity's outline"),
-    (_set("ev.grow:change", "fragmentation"), "fragmentation splits one state into two or more"),
-    (_set("ev.grow:change", "merge"), "merge joins two or more states into one"),
+    (_set("ev.grow:to", ["st.a2", "st.b1"]), "expansion grows one polity"),
+    (_set("ev.grow:from", ["st.b1"]), "expansion grows a polity already on the map"),
+    (_set("ev.grow:change", "fragmentation"), "fragmentation breaks states into more pieces"),
+    (_set("ev.grow:change", "merge"), "merge joins states into fewer"),
     (_set("ev.grow:to", []), "to may be empty only for change: loss"),
     (_set("ev.grow:from", _DEL), "needs from"),
     (_set("ev.grow:target", "st.a1"), "names its states in from / to"),
@@ -444,3 +445,17 @@ def test_stage_export_carries_the_territory_tables():
     assert p["changes"] == list(T.CHANGES) and p["draw"] == T.DRAW and p["highlight"] == T.HIGHLIGHT
     ok, msg = SE.is_current()
     assert ok, msg
+
+
+def test_a_conquest_highlights_only_the_conqueror_own_gain():
+    s = _scene()
+    g = _ev(s, "ev.grow")
+    g["from"] = ["st.a1", "st.b1"]        # pol.a absorbs pol.b's state while growing
+    assert _issues(s, "ERROR") == []
+    tr = _plan(s)["transitions"][0]
+    assert tr["subject"] == "pol.a" and tr["shown"] == ["st.a2"] and tr["cut"] == ["st.a1"]
+    s = _scene()
+    s["events"].append({"id": "ev.lose", "action": "transition_territory", "from": ["st.b1", "st.a3"], "to": ["st.a2"],
+                        "change": "loss", "at_s": 10, "duration_s": 1})
+    tr = _plan(s)["transitions"][-1]
+    assert tr["subject"] == "pol.b" and tr["shown"] == ["st.b1"] and tr["cut"] == []

@@ -104,7 +104,11 @@
         const hold = isNum(ev.hold_s) && +ev.hold_s >= 0 && +ev.hold_s <= TC.max_hold_s ? +ev.hold_s : TC.default_hold_s;
         frm.forEach((x) => { if (byId[x].vanish === null) byId[x].vanish = mode === "morph" ? win(t0, 0.0, ease) : win(t0, d, ease); });
         to.forEach((x) => { if (byId[x].appear === null) byId[x].appear = mode === "morph" ? win(t0 + d, 0.0, ease) : win(t0, d, ease); });
-        transitions.push({ id: String(ev.id), change, mode, t0, d, ease, hold, from: frm, to, highlight: TC.highlight[change] });
+        const subj = change === "expansion" && to.length ? byId[to[0]].polity : byId[frm[0]].polity;
+        const mineFrom = frm.filter((x) => byId[x].polity === subj), mineTo = to.filter((x) => byId[x].polity === subj);
+        const sc = change === "expansion" ? [mineTo, mineFrom] : change === "loss" ? [mineFrom, mineTo] : [[], []];
+        transitions.push({ id: String(ev.id), change, mode, t0, d, ease, hold, from: frm, to, highlight: TC.highlight[change],
+          subject: subj, shown: sc[0], cut: sc[1] });
       }
       if (typeof ev.date_label === "string" && ev.date_label.trim()) chip.push({ t0, d, ease, text: ev.date_label.trim(), i });
     });
@@ -296,7 +300,7 @@
     tp.transitions.forEach((tr) => {
       const hl = tr.highlight;
       if (hl === "gain" || hl === "loss") {
-        const shown = hl === "gain" ? tr.to : tr.from, cut = hl === "gain" ? tr.from : tr.to;
+        const shown = tr.shown, cut = tr.cut;   // the subject polity's own outlines (absorbed neighbours do not count)
         if (!shown.length) return;
         const wrap = svgEl("g", { "data-highlight": hl, "data-transition": tr.id }, g);
         if (ctx.clipLand) wrap.setAttribute("clip-path", "url(#hm-land)");
