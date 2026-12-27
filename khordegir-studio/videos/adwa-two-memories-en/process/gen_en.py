@@ -51,32 +51,17 @@ NOTES = ("**Honest notes:** the battle is shown through later Ethiopian painting
          "press illustration of 1899. `a-obelisk-truck` is a historic photograph whose 2020 uploader licenses it CC BY-SA 4.0 "
          "(authorship unverified — see FACT-AUDIT owner notes). No circles or callouts are used on any picture; no AI.")
 
+# Description sources, trimmed to keep the description under YouTube's 5,000-byte limit; the full list with every
+# link is in FACT-AUDIT.md ("Full source list").
 SOURCES = [
-    "R. Pankhurst, The Ethiopians: A History (Blackwell, 1998), quoted in: Battle of Adwa (forces, casualties, aftermath, significance, present-day celebrations): https://en.wikipedia.org/wiki/Battle_of_Adwa",
     "Proclamation No. 1334/2024 to Determine Public Holidays (art. 4 and 10: 2 March, Adwa Victory Day; cannon at 6 a.m.): https://www.metaappz.com/References/ethiopian_laws/federal/pr_1334_2024/en/txt",
     "U. Chelati Dirar, 'Le diverse memorie di Adua', Africa (Rivista), 24 March 2024: https://www.africarivista.it/le-diverse-memorie-di-adua/227867",
     "S. Palma, 'Il colonialismo italiano tra riabilitazioni e rimozioni', ISPI, 16 Sept 2019: https://www.ispionline.it/it/pubblicazione/il-colonialismo-italiano-tra-riabilitazioni-e-rimozioni-23929",
-    "Treaty of Wuchale (Article 17): https://en.wikipedia.org/wiki/Treaty_of_Wuchale ; Trattato di Uccialli: https://it.wikipedia.org/wiki/Trattato_di_Uccialli",
-    "Treaty of Addis Ababa (26 October 1896): https://en.wikipedia.org/wiki/Treaty_of_Addis_Ababa",
-    "Siege of Mekelle: https://en.wikipedia.org/wiki/Siege_of_Mekelle",
-    "Francesco Crispi (telegram of 25 Feb 1896; fall): https://en.wikipedia.org/wiki/Francesco_Crispi",
-    "Taytu Betul (Wuchale; Adwa; 'Queen Taitù' in Italy): https://en.wikipedia.org/wiki/Taytu_Betul",
-    "Adwa Victory Day (celebrations; controversies): https://en.wikipedia.org/wiki/Adwa_Victory_Day",
     "Ethiopian News Agency, 'PM Abiy, President Sahlework Inaugurate Adwa Victory Memorial', 11 Feb 2024: https://www.ena.et/web/eng/w/eng_4001475",
-    "St. George's Cathedral, Addis Ababa: https://en.wikipedia.org/wiki/St._George%27s_Cathedral,_Addis_Ababa",
-    "Second Italo-Ethiopian War (Adwa taken 6 Oct 1935; mustard gas; 1996 acknowledgement): https://en.wikipedia.org/wiki/Second_Italo-Ethiopian_War",
     "A. Alpozzi, 'Adua 1935. Chi realizzò l'enorme effige del Duce?' (L'Illustrazione italiana, 16 Feb 1936), Italia Coloniale, 2020: https://italiacoloniale.com/2020/05/27/adua-1935-chi-scolpi-nella-roccia-lenorme-effige/",
-    "Obelisk of Axum (1937 removal; 1947 agreement; 2005 return; 2008 re-erection): https://en.wikipedia.org/wiki/Obelisk_of_Axum",
-    "Ethiopian movement (Ethiopianism; Psalm 68:31; Mokone, 1892): https://en.wikipedia.org/wiki/Ethiopian_movement",
     "UNIA, Declaration of Rights of the Negro Peoples of the World (1920), resolution 40 and the Universal Ethiopian Anthem: https://www.unia-acl.org/archive/declare.html",
-    "Marcus Garvey (1935–36 criticism of Haile Selassie): https://en.wikipedia.org/wiki/Marcus_Garvey",
-    "Rastafari: https://en.wikipedia.org/wiki/Rastafari",
-    "Pan-African colours (Ghana, 1957): https://en.wikipedia.org/wiki/Pan-African_colours",
-    "Italiani brava gente (and A. Del Boca, Italiani, brava gente?, Neri Pozza): https://en.wikipedia.org/wiki/Italiani_brava_gente",
     "S. Francolini, 'Writing the History of Colonialism in Postwar Italy', Global History Dialogues, 2023 (Del Boca, Montanelli, 1996): https://globalhistorydialogues.org/stories/writing-the-history-of-colonialism-in-postwar-italy",
-    "Royal Corps of Eritrean Colonial Troops (askari at Adwa): https://en.wikipedia.org/wiki/Royal_Corps_of_Eritrean_Colonial_Troops",
-    "Alula Engida (his role at Adwa; his contested legacy): https://en.wikipedia.org/wiki/Alula_Engida",
-    "Mengesha Yohannes: https://en.wikipedia.org/wiki/Mengesha_Yohannes",
+    "Wikipedia: Battle of Adwa, Treaty of Wuchale, Trattato di Uccialli, Treaty of Addis Ababa, Siege of Mekelle, Francesco Crispi, Taytu Betul, Adwa Victory Day, St. George's Cathedral, Addis Ababa, Second Italo-Ethiopian War, Obelisk of Axum, Ethiopian movement, Marcus Garvey, Rastafari, Pan-African colours, Italiani brava gente, Royal Corps of Eritrean Colonial Troops, Alula Engida, Mengesha Yohannes (full list with links in FACT-AUDIT.md)",
 ]
 TAGS = ["battle of adwa", "adwa 1896", "adwa victory day", "menelik ii", "empress taytu", "treaty of wuchale",
         "first italo-ethiopian war", "italian colonialism", "pan-africanism", "obelisk of axum", "ethiopian history",

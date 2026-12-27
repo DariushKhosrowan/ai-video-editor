@@ -59,31 +59,7 @@ Sources
 - R. von Weizsäcker, speech in the Bundestag, 8 May 1985 (official English translation): https://www.bundespraesident.de/SharedDocs/Downloads/DE/Reden/2015/02/150202-RvW-Rede-8-Mai-1985-englisch.pdf?__blob=publicationFile
 - IFOP, 'La nation qui a le plus contribué à la défaite de l'Allemagne' (1945, 1994, 2004, 2014, 2015, 2024 series): https://www.ifop.com/wp-content/uploads/2024/06/120531_23-resultats.pdf
 - IFOP for Metronews, May 2015: https://www.ifop.com/article/la-nation-qui-a-le-plus-contribue-a-la-defaite-de-lallemagne
-- Victory in Europe Day (surrender in force 23:01 CET on 8 May = 00:01 on 9 May Moscow time): https://en.wikipedia.org/wiki/Victory_in_Europe_Day
-- Invasion of Poland (1 Sept 1939; Britain and France declare war 3 Sept): https://en.wikipedia.org/wiki/Invasion_of_Poland
-- Soviet invasion of Poland (17 Sept 1939): https://en.wikipedia.org/wiki/Soviet_invasion_of_Poland
-- Second Sino-Japanese War (names; the 'Fourteen Years' War' view since 2017): https://en.wikipedia.org/wiki/Second_Sino-Japanese_War
-- World War II casualties (60-75 million): https://en.wikipedia.org/wiki/World_War_II_casualties
-- Great Patriotic War (term; 22 June 1941 - 9 May 1945): https://en.wikipedia.org/wiki/Great_Patriotic_War_(term)
-- World War II casualties of the Soviet Union (about 27 million; 20 million official in the Soviet era): https://en.wikipedia.org/wiki/World_War_II_casualties_of_the_Soviet_Union
-- Siege of Leningrad (872 days): https://en.wikipedia.org/wiki/Siege_of_Leningrad
-- Immortal Regiment (Tomsk 2012; criticism): https://en.wikipedia.org/wiki/Immortal_Regiment
-- Molotov-Ribbentrop Pact (secret protocol; Soviet denial until December 1989): https://en.wikipedia.org/wiki/Molotov%E2%80%93Ribbentrop_Pact
-- T. Brokaw, The Greatest Generation (1998): https://en.wikipedia.org/wiki/The_Greatest_Generation
-- S. Terkel, "The Good War": An Oral History of World War II (1984): https://en.wikipedia.org/wiki/The_Good_War
-- W. Churchill, 'This was their finest hour', House of Commons, 18 June 1940: https://en.wikipedia.org/wiki/This_was_their_finest_hour
-- A. Calder, The Myth of the Blitz (1991): https://en.wikipedia.org/wiki/Angus_Calder
-- Hiroshima Peace Memorial (UNESCO 1996; Chinese and US reservations): https://en.wikipedia.org/wiki/Hiroshima_Peace_Memorial
-- Yasukuni Shrine (1978 enshrinement; protests since 1985): https://en.wikipedia.org/wiki/Yasukuni_Shrine
-- Nanjing Massacre (death-toll estimates): https://en.wikipedia.org/wiki/Nanjing_Massacre
-- Memorial Hall of the Victims in Nanjing Massacre (opened 1985): https://en.wikipedia.org/wiki/Nanjing_Massacre_Memorial_Hall
-- Ukraine, Day of Remembrance and Victory over Nazism (8 May, from 2023): https://en.wikipedia.org/wiki/Day_of_Remembrance_and_Victory_over_Nazism_in_World_War_II_1939%E2%80%931945
-- Katyn massacre (1940; Soviet admission 1990): https://en.wikipedia.org/wiki/Katyn_massacre
-- Vel' d'Hiv' Roundup (16-17 July 1942; Chirac 1995): https://en.wikipedia.org/wiki/Vel_d%27Hiv_Roundup
-- Enola Gay (the cancelled 1995 Smithsonian exhibit): https://en.wikipedia.org/wiki/Enola_Gay
-- Saburo Ienaga (textbook lawsuits 1965-1997): https://en.wikipedia.org/wiki/Saburo_Ienaga
-- Murayama Statement (15 August 1995): https://en.wikipedia.org/wiki/Murayama_Statement
-- British Indian Army (2.5 million in the Second World War): https://en.wikipedia.org/wiki/British_Indian_Army
+- Wikipedia: Victory in Europe Day, Invasion of Poland, Soviet invasion of Poland, Second Sino-Japanese War, World War II casualties, Great Patriotic War (term), World War II casualties of the Soviet Union, Siege of Leningrad, Immortal Regiment, Molotov–Ribbentrop Pact, The Greatest Generation, The Good War, This was their finest hour, Angus Calder, Hiroshima Peace Memorial, Yasukuni Shrine, Nanjing Massacre, Nanjing Massacre Memorial Hall, Day of Remembrance and Victory over Nazism in World War II 1939–1945, Katyn massacre, Vel d'Hiv Roundup, Enola Gay, Saburo Ienaga, Murayama Statement, British Indian Army (full list with links in FACT-AUDIT.md)
 
 Music: "Echoes of Time v2" by Kevin MacLeod (incompetech.com); "Desert City" by Kevin MacLeod (incompetech.com); "Lost Frontier" by Kevin MacLeod (incompetech.com) — licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
 
