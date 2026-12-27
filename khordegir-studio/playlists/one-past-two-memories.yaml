@@ -67,8 +67,9 @@ episodes:
   publish_at: '2027-01-15T20:00:00Z'
 - slug: genghis-khan-two-memories-en
   title: Why Do Mongolia and China Remember Genghis Khan So Differently?
-  status: planned
+  status: scripted
   url: ''
+  publish_at: '2027-01-17T20:00:00Z'
 - slug: partition-two-memories-en
   title: Why Do India and Pakistan Remember Partition So Differently?
   status: planned

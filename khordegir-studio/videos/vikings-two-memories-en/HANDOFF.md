@@ -54,8 +54,7 @@
    CC photo appears. `v-flatey` is a pre-1887 reproduction of a Flateyjarbók page.
 4. Record (documentary voice, ~145 wpm), finish with `--music documentary`, re-time the chapters from the take.
 5. `python3 -m khordegir publish videos/vikings-two-memories-en --dry-run`, then publish.
-6. Noticed, not changed: Ep 6's description is 5,535 characters (Ep 5's 5,001) — over YouTube's 5,000-byte limit, so its
-   `publish` pre-flight will fail; trim its sources in `adwa-two-memories-en/process/gen_en.py` and re-run it.
+6. ~~Ep 6's description over 5,000 bytes~~ — fixed on master (merge 6409fb9, "Fix: episode descriptions under YouTube's 5,000 limit": Eps 2, 3, 5 and 6 trimmed).
 7. Pre-existing, unrelated test failure (also on master): `tests/test_playlists_publish.py::test_channel_yaml_defaults_and_rules_in_sync_with_principles`. Not touched.
 
 Note: tool output in this environment may *display* ISO timestamps as local text ("Fri 2027-01-15 11:30 PM (UTC+03:30)");
