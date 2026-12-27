@@ -381,3 +381,220 @@ def test_route_plan_and_follow_parity(size):
             ph = R.point_at(r["geo"], R.progress(r["win"], t) * r["geo"]["total"])
             assert max(abs(a - b) for a, b in zip(h, ph)) <= 1e-9
     assert out["parts"] == [[R.partial(r["geo"], run, r["geo"]["total"] * 0.61) for run in r["runs"]] for r in plan["routes"]]
+
+
+# ------------------------------------------------------------------------------------------- legend (route styles)
+def test_legend_keys_uncertain_route_stretches_only_when_animated():
+    from khordegir.history import cartography as K
+    s = _route_slide()
+    p = MP.plan(s, 1920, 1080)
+    keys = [r["key"] for r in p["legend"]["rows"]]
+    assert "route_uncertain" in keys and "military_route" in keys       # certain style + uncertain-stretch style
+    assert keys.index("route_uncertain") > keys.index("military_route")
+    assert K.LEGEND_TEXT["route_uncertain"] == "Uncertain stretch of route"
+    still = _route_slide(follow=False)
+    still["events"] = [e for e in still["events"] if e["action"] != "reveal_route"]
+    assert "route_uncertain" not in [r["key"] for r in MP.plan(still, 1920, 1080)["legend"]["rows"]]  # static: no band
+    hidden = _route_slide()
+    hidden["layers"] = [x for x in hidden["layers"] if x not in ("routes", "roads")]
+    assert "route_uncertain" not in [r["key"] for r in MP.plan(hidden, 1920, 1080)["legend"]["rows"]]
+    assert set(K.ROUTE_KINDS_ANIMATED) == set(R.ROUTE_KINDS)
+    # the legacy map example (no route events) keeps its Phase 2.1 legend
+    assert "route_uncertain" not in [r["key"] for r in MP.plan(_layers_slide(), 1920, 1080)["legend"]["rows"]]
+
+
+# ------------------------------------------------------------------------------------------- validation (HSD 1.4)
+def _scene_issues(scene, contract=None):
+    from khordegir.history import validate as V
+    ctx = V.SceneContext(sources={"src.herodotus", "src.briant", "src.editorial.coords"}, contract=contract)
+    return [i for i in V.validate_scene(V.scene_of(scene), ctx, strict_keys=False)
+            if "asset_registry" not in i[2] and "registry" not in i[2]]
+
+
+def test_route_validation_accepts_the_route_slide():
+    s = _route_slide()
+    for f in s["features"]:
+        if f["id"] == "route.xerxes":
+            f["segments"][0]["note"] = "stretch debated"
+    assert [i for i in _scene_issues(s) if i[0] != "INFO"] == []
+
+
+def test_route_validation_errors():
+    s = _route_slide()
+    s["events"] += [
+        {"id": "ev.bad", "action": "reveal_route", "target": "site.athens", "at_s": 1, "duration_s": 1, "zoom": 3,
+         "route_style": {"head": 1, "x": True, "trail_px": 9999}},
+        {"id": "ev.bad2", "action": "follow_route", "targets": ["route.xerxes"], "at_s": 1, "duration_s": 1,
+         "offset": [0.9, 0], "smooth": 0.5, "zoom": 50},
+        {"id": "ev.twice", "action": "reveal_route", "targets": ["road.royal", "road.royal", "nope"], "at_s": 1, "duration_s": 1},
+        {"id": "ev.lone", "action": "place", "target": "site.athens", "at_s": 1, "duration_s": 1, "stagger_s": 1},
+    ]
+    x = [f for f in s["features"] if f["id"] == "route.xerxes"][0]
+    x["segments"] = [{"from": 2, "to": 4, "certainty": "disputed", "note": "n"}, {"from": 3, "to": 5, "certainty": "low", "note": "n"},
+                     {"from": 4, "to": 9, "certainty": "maybe", "foo": 1}, {"from": 1, "to": 2, "certainty": "high", "source_refs": ["src.nope"]}]
+    x["waypoints"] = ["site.athens", "nope", "site.susa", "site.athens"]
+    s["features"][0]["segments"] = [{"from": 0, "to": 1, "certainty": "low"}]
+    msgs = [f"{lv} {p} {m}" for lv, p, m in _scene_issues(s)]
+    want = [
+        "ERROR events[3].target 'site.athens' is a city point; reveal_route animates",
+        "ERROR events[3].route_style.head head must be true or false",
+        "ERROR events[3].route_style.x unknown route_style key",
+        "ERROR events[3].route_style.trail_px trail_px must be map px",
+        "ERROR events[3].zoom 'zoom' belongs on a follow_route event",
+        "ERROR events[4].targets follow_route follows one route: use target",
+        "ERROR events[4].offset offset must be",
+        "ERROR events[4].smooth smooth must be",
+        "ERROR events[4].zoom zoom must be in [1, 8]",
+        "ERROR events[5].targets targets lists a route twice",
+        "ERROR events[5].targets[1] route 'road.royal' is already revealed",
+        "ERROR events[5].targets[2] 'nope' is not a declared feature",
+        "ERROR events[6].stagger_s 'stagger_s' is only used by reveal_route / follow_route events",
+        "ERROR features[0].segments 'segments' belong to a road / trade_route / military_route line",
+        "ERROR features[14].segments[1] overlaps segments[0]",
+        "ERROR features[14].segments[2].foo unknown segment key",
+        "ERROR features[14].segments[2] to = 9 is past the last vertex (5)",
+        "ERROR features[14].segments[2].certainty invalid certainty 'maybe'",
+        "ERROR features[14].segments[3].source_refs 'src.nope' is not a declared source id",
+        "ERROR features[14].waypoints waypoints lists a site twice",
+        "ERROR features[14].waypoints[1] 'nope' is not a place or point feature",
+        "WARN features[14].waypoints[2] 'site.susa' is",
+    ]
+    for w in want:
+        assert any(m.startswith(w) for m in msgs), (w, msgs)
+
+
+def test_route_fields_need_contract_1_4():
+    from khordegir.history import contract as C
+    assert C.CONTRACT_VERSION == "1.4.0" and C.ENGINE_VERSION == "1.5.0"
+    for k in ("targets", "stagger_s", "route_style", "zoom", "offset", "smooth", "blend_s"):
+        assert C.FIELD_SINCE[("events", k)] == (1, 4) and k in C.SCENE_COLLECTIONS["events"]["optional"]
+    for k in ("segments", "waypoints"):
+        assert C.FIELD_SINCE[("features", k)] == (1, 4)
+    assert {"reveal_route", "follow_route"} <= set(C.VISUAL_ACTIONS)
+    msgs = [f"{lv} {p} {m}" for lv, p, m in _scene_issues(_route_slide(), contract=(1, 3, 0))]
+    assert any("events[1].action 'reveal_route' needs contract hsd/1.4.0" in m for m in msgs)
+    assert any(m.startswith("ERROR features[14].segments") and "1.4" in m for m in msgs)
+    assert any(m.startswith("ERROR events[1].targets") and "1.4" in m for m in msgs)
+
+
+def test_lint_gate_checks_route_timing_and_follow_with_a_single_move(tmp_path):
+    from khordegir.lint import lint_video
+    doc = yaml.safe_load((LAYERS / "video.yaml").read_text(encoding="utf-8"))
+    doc["history"]["contract"] = "hsd/1.4.0"
+    s = doc["slides"][0]
+    s["duration"] = 3.0
+    s["events"] = [{"id": "ev.march", "action": "reveal_route", "target": "route.xerxes", "at_s": 0.5, "duration_s": 4},
+                   {"id": "ev.follow", "action": "follow_route", "target": "route.xerxes", "at_s": 0.5, "duration_s": 2}]
+    s["camera"] = {"from": {"x": 0.5, "y": 0.5, "zoom": 1}, "to": {"x": 0.4, "y": 0.5, "zoom": 2}, "at_s": 1, "duration_s": 1}
+    (tmp_path / "p").mkdir()
+    (tmp_path / "p" / "video.yaml").write_text(yaml.safe_dump(doc, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    msgs = [m for _, lvl, m in lint_video(tmp_path / "p") if lvl == "ERROR"]
+    assert any("route 'route.xerxes' is still drawing at 4.5 s, past the end of the slide (3 s)" in m for m in msgs), msgs
+    assert any("must not overlap" in m for m in msgs), msgs   # the single move overlaps the follow segment
+
+
+def test_yaml_bare_on_key_gets_a_quoting_hint():
+    cam = yaml.safe_load("start: {x: 0.5}\nkeyframes:\n  - {id: k, to: {x: 0.4}, on: ev.reveal, duration_s: 1}\n")
+    s = _choreo_slide()
+    f, vp = _vp(s)
+    msgs = [m for _, m in CH.choreography_issues(cam, s, 6, f, vp)]
+    assert any("key 'on' was read as true" in m for m in msgs), msgs
+
+
+# ------------------------------------------------------------------------------------------- example + real stage
+ROUTE_EX = ROOT / "examples" / "history-route-campaign"
+
+
+def _route_example_slide():
+    return yaml.safe_load((ROUTE_EX / "video.yaml").read_text(encoding="utf-8"))["slides"][0]
+
+
+def test_route_example_lints_clean_and_is_sourced(tmp_path):
+    from khordegir.lint import lint_video
+    from khordegir.history import project_report
+    shutil.copytree(ROUTE_EX, tmp_path / "ex", ignore=shutil.ignore_patterns("script.md", "out"))
+    assert [i for i in lint_video(tmp_path / "ex") if i[1] != "INFO"] == []
+    rep = project_report(tmp_path / "ex")
+    cov = rep["source_coverage"]["summary"]
+    assert cov["invalid"] == 0 and cov["unsupported"] == 0 and cov["covered"] is True
+    doc = yaml.safe_load((ROUTE_EX / "video.yaml").read_text(encoding="utf-8"))
+    assert doc["history"]["contract"] == "hsd/1.4.0"
+    srcs = {x["id"]: x for x in doc["history"]["sources"]}
+    assert all(x.get("supports") for x in srcs.values() if x["type"] != "editorial_note")
+    assert all(x["url"].startswith("https://") for x in srcs.values() if x["type"] != "editorial_note")
+    s = _route_example_slide()
+    route = s["features"][0]
+    uncertain = [g for g in route["segments"] if g["certainty"] in ("low", "disputed", "unknown")]
+    assert len(uncertain) == 3 and all(g.get("note") for g in uncertain)
+    p = MP.plan(s, 1920, 1080)
+    r = p["routes"][0]
+    assert [x["uncertain"] for x in r["runs"]] == [False, True, False, True, False, True]
+    assert all(w["d"] <= R.WAYPOINT_MAX_PX for w in r["waypoints"])           # every stop lies on the line
+    assert [w["id"] for w in sorted(r["waypoints"], key=lambda w: w["t"])][0] == "site.pella"
+    assert all(x["placed"] for x in p["labels"])
+    assert "route_uncertain" in [x["key"] for x in p["legend"]["rows"]]
+
+
+def test_real_stage_draws_routes_and_camera_like_python():
+    pw = pytest.importorskip("playwright.sync_api")
+    import re as _re
+    from khordegir.project import load_project
+    from khordegir.render import _prepare_stage_slide
+    proj = load_project(ROUTE_EX, auto_lipsync=False, fps=30)
+    slide = _prepare_stage_slide(proj["slides"][0], "16:9", fps=30)
+    times = [0.0, 1.0, 1.6, 4.0, 9.3, 15.5, 19.6, 20.4, 23.9]
+    try:
+        with pw.sync_playwright() as p:
+            from khordegir.browser import launch_chromium
+            b = launch_chromium(p)
+            page = b.new_page(viewport={"width": 1920, "height": 1080})
+            errors = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+            page.route(_re.compile(r"^https?://"), lambda r: r.abort())
+            page.goto((STAGE / "stage.html").as_uri() + "?format=16:9", wait_until="load")
+            page.evaluate("async ([s, th]) => await Stage.load(s, {theme: th, format: '16:9', fps: 30})", [slide, proj["theme"]])
+            got = []
+            for t in times:
+                page.evaluate("t => Stage.seek(t)", t)
+                got.append(page.evaluate("""() => ({cam: Stage._historyCam, routes: Stage._historyRoutes,
+                  runs: Array.from(document.querySelectorAll('[data-route] path[data-part^=run]')).map(e => e.getAttribute('d') || ''),
+                  bands: document.querySelectorAll('[data-route] path[data-part=band]').length,
+                  chev: Array.from(document.querySelectorAll('[data-route-marks] > g:not([data-part])')).filter(g => +g.getAttribute('opacity') > 0).length,
+                  head: (document.querySelector('[data-part=head]') || {getAttribute: () => null}).getAttribute('opacity'),
+                  persepolis: getComputedStyle(document.querySelector('[data-label="site.persepolis"]')).opacity,
+                  pella: getComputedStyle(document.querySelector('[data-label="site.pella"]')).opacity,
+                  err: document.body.innerText.includes('history_map:')})"""))
+            b.close()
+    except Exception as exc:
+        if "Executable doesn't exist" in str(exc) or "playwright install" in str(exc):
+            pytest.skip("Playwright Chromium not installed")
+        raise
+    s = _route_example_slide()
+    plan = MP.plan(s, 1920, 1080)
+    f, vp = _vp(s)
+    r = plan["routes"][0]
+    wp = {w["id"]: w["t"] for w in r["waypoints"]}
+    for t, g in zip(times, got):
+        assert not g["err"]
+        pc = CH.camera_at_track(t, plan["track"], vp)
+        assert max(abs(g["cam"][k] - pc[k]) for k in ("x", "y", "zoom")) <= 1e-9, t
+        js = g["routes"][0]
+        assert abs(js["p"] - (R.progress(r["win"], t) if t >= r["win"]["t0"] else 0)) <= 1e-12
+        if t >= r["win"]["t0"]:
+            q = R.point_at(r["geo"], js["a"])
+            hx, hy = M.to_viewport(q[0] / vp["mw"], q[1] / vp["mh"], pc, vp)
+            assert abs(js["head"][0] - hx) < 1e-6 and abs(js["head"][1] - hy) < 1e-6
+        assert g["bands"] == 3 and len(g["runs"]) == 6
+        if t < r["win"]["t0"]:
+            assert all(d == "" for d in g["runs"]) and g["chev"] == 0 and g["head"] == "0"
+        if t >= r["end"] + 1:
+            assert all(d for d in g["runs"]) and g["chev"] == len(r["chevrons"]) and g["head"] == "0.0000"
+        # waypoints appear as the head passes them (0.5 s fade from the pass time)
+        if t < wp["site.persepolis"]:
+            assert float(g["persepolis"]) == 0.0
+        if t >= wp["site.persepolis"] + 1:
+            assert float(g["persepolis"]) == 1.0
+        if t >= wp["site.pella"] + 1:
+            assert float(g["pella"]) == 1.0
+    assert [e for e in errors if "net::ERR" not in e and "Failed to load resource" not in e] == []
