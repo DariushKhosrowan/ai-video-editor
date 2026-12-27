@@ -62,8 +62,9 @@ episodes:
   publish_at: '2027-01-13T20:00:00Z'
 - slug: vikings-two-memories-en
   title: Raiders or Settlers? How Britain and Scandinavia Remember the Vikings
-  status: planned
+  status: scripted
   url: ''
+  publish_at: '2027-01-15T20:00:00Z'
 - slug: genghis-khan-two-memories-en
   title: Why Do Mongolia and China Remember Genghis Khan So Differently?
   status: planned
