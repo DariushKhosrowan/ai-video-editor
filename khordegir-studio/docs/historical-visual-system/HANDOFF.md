@@ -7,6 +7,33 @@ Newest checkpoint first.
 
 ---
 
+## Checkpoint: Phase 2.2 — camera choreography and route animation (2026-12-27)
+
+Branch `feat/history-2.2-camera-routes` (from `feat/historical-visual-system-spec-v1` @ `ff0789e`). Not merged, no PR.
+Commits: `cb288da` camera math · `cf798d5` routes math · `0f4ea24` template rendering + route legend row ·
+`cfbc99d` validation + contract `hsd/1.4.0` / engine `1.5.0` · `0974a15` example `history-route-campaign` + 2 lint tweaks
+(bare YAML `on:` hint; a disputed stretch with one source is fine when its `note` explains the competing accounts) ·
+`2191c79` 8 tests incl. Playwright · `88c2441` reproducible animated-route frames · then docs (this commit; also removes
+the generated `examples/history-route-campaign/script.md`).
+
+**Verify** (in `khordegir-studio/`): `python3 -m khordegir index && python3 -m pytest -q tests/test_history_motion.py
+tests/test_history_map.py tests/test_history_stage.py tests/test_history_foundation.py` → 186 passed / 1 skipped
+(basemap rebuild needs `NATURAL_EARTH_DIR`); dates + timeline + news-kit 208 passed; `npm run lint`, catalog lock
+checks pass; all five history examples lint 0/0/0.
+**Renders**: `history-route-campaign` sha256 `a03519ecdd2e1a0e30ec04f886652aaac3663294de8b66f0e31b264bf4b50775`
+(two runs, identical framemd5; 720 frames, 24.000 s); `history-map-layers` `c18b47a4…`, `history-stage-smoke`
+`c6965d35…` unchanged.
+
+**Open items**: seek-vs-playback colour drift ≤ 9 levels near routes (editor scrubbing / sharded renders); title box
+hides labels under a follow (fade it during `follow_route`); diagonal label slots vs large symbols (from 2.1); example
+coordinates are rounded modern positions (editorial note says so); Gaugamela position from Livius only; battle day not
+stated (Britannica 31 Oct vs Livius 1 Oct); Persian Gates not plotted.
+**Merge with 3.1** (`feat/history-3.1-units`): expect conflicts in `stage/history-core.js`,
+`templates/history_map/template.js`, `history/validate.py`; 3.1's `sides` / `units` / `unit_pack` then need
+`FIELD_SINCE` at `hsd/1.5.0` and engine `1.6.0`.
+
+---
+
 ## Merge checkpoint: Phases 2.1 + 4.1 (2026-12-27)
 
 Phase 2.1 (`fd36bd5`, branch `feat/history-2.1-map`) and Phase 4.1 (`dd0483d`, branch `feat/history-4.1-timeline`) were

@@ -212,7 +212,7 @@ Warnings:
 
 Schema validation proves structure only; it does not prove that the facts are true or assets are licensed.
 
-## 11. Implemented contract — HSD 1.2.0 (Phases 1.1–1.3, 2.1)
+## 11. Implemented contract — HSD 1.4.0 (Phases 1.1–1.3, 2.1, 2.2, 4.1)
 
 Everything above is the design. This section states what the code enforces today. The single machine-readable
 source is `khordegir/history/contract.py`; the JSON Schemas in `schemas/` mirror it for external tools.
@@ -221,9 +221,9 @@ source is `khordegir/history/contract.py`; the JSON Schemas in `schemas/` mirror
 
 | Version | Value | Where | Rule |
 |---|---|---|---|
-| HSD contract | `1.2.0` (1.1 = dates, Phase 1.2; 1.2 = map frame / features / layers / legend, Phase 2.1) | `video.yaml → history.contract` (`hsd/1.2.0`, `hsd/1.2` or `1.2`; `1.0` / `1.1` still accepted) | same MAJOR, MINOR not newer than the Studio's; anything else is a blocking lint error, never reinterpreted. A field added in a later minor (`contract.FIELD_SINCE`) is an ERROR in data that declares an older minor |
+| HSD contract | `1.4.0` (1.1 = dates, Phase 1.2; 1.2 = map frame / features / layers / legend, Phase 2.1; 1.3 = timeline lanes + `timeline`, Phase 4.1; 1.4 = route animation events, `segments`, `waypoints`, Phase 2.2) | `video.yaml → history.contract` (`hsd/1.4.0`, `hsd/1.4` or `1.4`; `1.0`–`1.3` still accepted) | same MAJOR, MINOR not newer than the Studio's; anything else is a blocking lint error, never reinterpreted. A field added in a later minor (`contract.FIELD_SINCE`) is an ERROR in data that declares an older minor |
 | Asset registry format | `1.0.0` | `registry.json → registry_version` | same rule |
-| Engine | `1.3.0` (1.1.0 = Phase 1.1; 1.2.0 = Phase 1.3 Stage core; 1.3.0 = Phase 2.1 cartographic layers) | `contract.ENGINE_VERSION` | part of every fingerprint; bump on any behaviour change that can alter output |
+| Engine | `1.5.0` (1.1.0 = Phase 1.1; 1.2.0 = Phase 1.3 Stage core; 1.3.0 = Phase 2.1 cartographic layers; 1.4.0 = Phase 4.1 timeline; 1.5.0 = Phase 2.2 camera choreography + route animation) | `contract.ENGINE_VERSION` | part of every fingerprint; bump on any behaviour change that can alter output |
 | Theme | `mazda-living-atlas` `1.0.0` | `version:` in `Stage.defineTheme({...})` | bump on any token/type/motion change; the theme file's sha256 is part of the fingerprint |
 
 ### 11.2 Project block (`video.yaml`, schema `schemas/history-project.schema.json`)
@@ -435,7 +435,7 @@ disputed" when a historical feature is uncertain. Its box is computed from the s
 stack, camera samples, symbol positions, label placement and legend box; for natural_earth the whole plan is
 bit-identical (tests/test_history_map.py, node). The template draws one SVG (each layer a `<g>` in stack order, map
 layers under one camera matrix), no DOM measuring, no clock, no `Math.random` (paper grain via `Stage.history.rng`).
-Phases 2.2–2.4 add camera choreography / route animation, territory states and transitions, and map export tests.
+Phase 2.2 adds camera choreography and route animation (§11.11); Phases 2.3–2.4 add territory states and transitions and map export tests.
 
 ### 11.10 Timeline (HSD 1.3, engine 1.4.0, Phase 4.1, template `history_timeline`, `khordegir/history/timeline_math.py`)
 
@@ -497,3 +497,99 @@ Stage file changes); its constants (`layout`, `tick_steps`, `min_span_years`, `c
 It carries a twin of the `dates.py` parser. Parity (`tests/test_history_timeline.py`, node): date parsing (incl. the
 same rejections), display texts, geometry, ticks, frame and the whole layout are bit-identical; view and playhead
 ≤ 1e-12 relative (exp/log). `Stage._historyTimeline` exposes `{view, playhead, ticks}` per seek for tests/preview.
+
+### 11.11 Camera choreography and route animation (HSD 1.4, engine 1.5.0, Phase 2.2, `history_map` map mode)
+
+Code: `khordegir/history/choreo.py` (camera), `khordegir/history/routes.py` (routes), joined in `map_plan.plan`;
+Stage twins `Stage.history.carto.choreo` / `.routes` (`stage/history-carto.js`); drawing in
+`templates/history_map/template.js`. Everything is a pure function of the seek time; no clock, no randomness.
+
+**Camera choreography** (slide `camera:`; the Phase 1.3 single move `{from, to, at_s, duration_s, ease}` is unchanged
+and still accepted):
+
+```yaml
+camera:
+  start: {fit: [route.alexander], padding: 90}          # or {focus: <id>, zoom?} or {x, y, zoom}
+  keyframes:
+    - {id: kf.babylon, to: {focus: site.babylon, zoom: 3}, at_s: 1.0, duration_s: 2.0, ease: slow_in_out}
+    - {id: kf.pan, to: {x: 0.6}, "on": ev.reveal, on_edge: end, delay_s: 0.4, duration_s: 0.8}
+    - {id: kf.out, to: {fit: [a, b], padding: 120}, cue: "the empire", fallback_s: 4.2, duration_s: 1.2}
+```
+
+- Views: `{x, y, zoom}` (missing keys keep the previous view), `{focus: id, zoom?}` (centre of the item's bbox),
+  `{fit: [ids], padding? (px, default 96, ≤ 400), zoom?}` (bbox of all their points). Zoom is clamped to [1, 8] and
+  the view to the map (no blank paper).
+- Timing (exactly one): `at_s`; `cue` + `fallback_s` (deterministic without speech alignment); `"on": <event id>`
+  with `on_edge: start | end` and `delay_s`. **Quote `"on"` in YAML** — YAML 1.1 reads a bare `on:` as `true`
+  (lint says so). Between keyframes the camera holds; centre moves linearly and zoom geometrically under the ease.
+- Lint (ERROR unless noted): unknown keys, missing `to`, no / several timings, unknown `on` event or view ids,
+  `duration_s` ∉ (0, 30], non-contract ease, **overlapping segments** (keyframes and follow segments), segments past
+  the slide's `duration` (INFO when none), WARN for a zoom faster than 1.5 doublings/s or a pan faster than 1.5
+  viewport widths/s.
+- Labels are placed once for the whole track: samples at every keyframe (rest) and at eased progress 0.25/0.5/0.75 of
+  each move, 9 along each follow. A label must overlap nothing wherever it is visible, and lie inside the safe frame
+  where the camera rests; otherwise it is dropped (lint WARN). Fixed screen boxes (title cartouche, legend) count, so
+  a long follow that carries sites under the cartouche drops their labels — the route example therefore has no
+  cartouche and puts the period in the legend title.
+
+**Route animation** — a `road` / `trade_route` / `military_route` line or multiline animated by events:
+
+```yaml
+features:
+  - id: route.alexander
+    kind: military_route
+    certainty: medium
+    source_refs: [src.arrian, src.britannica]
+    geometry: {type: line, coordinates: [[22.52, 40.76], ...]}
+    segments:                         # per-stretch certainty over vertex spans [from, to) of the flattened line
+      - {from: 17, to: 18, certainty: disputed, source_refs: [src.arrian], note: "two ancient accounts"}
+    waypoints: [site.pella, battle.granicus, ...]   # places / point features revealed when the head passes them
+events:
+  - {id: ev.march, action: reveal_route, target: route.alexander, at_s: 1.6, duration_s: 18, ease: soft_in_out,
+     route_style: {head: true, chevrons: true, ghost: true, trail_px: 140}}
+  - {id: ev.more, action: reveal_route, targets: [route.a, route.b], stagger_s: 0.8, at_s: 8, duration_s: 3}
+  - {id: ev.follow, action: follow_route, target: route.alexander, at_s: 1.6, duration_s: 18, zoom: 1.6,
+     offset: [0.1, 0.2], smooth: 0.04, blend_s: 1.4}
+```
+
+- Progress p(t) = ease((t − at) / duration); the head is at arc length p × total, measured in projected map pixels
+  (straight between projected vertices; a multiline's parts are walked in order, the jump between parts is not drawn).
+- Drawing per certainty run: the line drawn up to the head (kind style; uncertain runs dashed `[3, 6]`) over a soft
+  `atlasUncertain` band 16 px wide at 0.30 opacity for uncertain runs (low / disputed / unknown); optional ghost (the
+  whole route faint and dotted once the reveal starts); a highlight trail over the last `trail_px` map px (≤ 600); direction
+  chevrons every 110 map px at fixed arc positions (they never slide), fading in over 30 px of arc after the head
+  passes; the head (ring + dot). Head and trail fade out 0.6 s after the route is complete. Stroke widths and dashes are
+  screen pixels at every zoom. Animated routes are drawn only by this path; static routes keep the Phase 2.1 drawing.
+- Reproducible frames (engine 1.5.0): route runs, bands, trail and ghost are one `<line>` per projected segment (only
+  the segment under the head moves), chevrons are `<line>`s, fades use `stroke-opacity` (never group opacity), and every
+  hidden mark is reset each frame, so the DOM is a pure function of t. The dynamic layers (from the first animated route
+  layer up) are drawn in a second `<svg>` on its own compositing layer with a sub-pixel per-time shift, so it is
+  re-rasterised whole each frame. Sequential exports are byte-identical; a seek straight to a frame can differ from
+  frame-by-frame playback by a few colour levels (≤ 9) near the route — fine for exports, visible only when scrubbing.
+- Waypoints and the route label appear (0.5 s) at their **pass time** — when the head first reaches the route point
+  nearest to them (fixed 40-step bisection of the ease); an explicit `place` event still wins.
+- `follow_route` adds a camera segment: centre = the head (smoothed: mean of 9 points within ± `smooth` × length,
+  default 0.03, ≤ 0.25), shifted so the head sits at `offset` (viewport fractions from the centre, |·| ≤ 0.45), at
+  `zoom` (default: the zoom it starts from); the first `blend_s` seconds (default 0.8, cut to the event) ease in from
+  the previous view. A route that is only followed is revealed by its follow event.
+- Legend: a visible layer with an animated route that has an uncertain run gets a row **"Uncertain stretch of route"**
+  (band + dashed line) after the route rows; the route kind row keys the certain (solid) style.
+
+Validation (`routes.route_issues`, from `validate.map_issues`; ERROR unless noted): the two actions need contract
+≥ 1.4; `target` xor `targets` (`follow_route`: one `target`); targets must be route-kind lines; a route revealed twice;
+a route followed twice (WARN); `stagger_s` ∈ [0, 30] (WARN without `targets`); `route_style` only on `reveal_route`,
+keys `head | chevrons | ghost` (booleans) and `trail_px` ∈ [0, 600]; `zoom` ∈ [1, 8], `offset`, `smooth`, `blend_s`
+only on `follow_route` (WARN when `blend_s` > `duration_s`); `segments` / `waypoints` only on route lines (WARN when
+the route is not animated); segment keys `from, to, certainty, source_refs, note`, `0 ≤ from < to ≤ last vertex`,
+valid certainty, no overlapping spans, declared sources, `high`/`medium` need sources on the stretch or its route,
+uncertain stretches without `note` WARN, a `disputed` stretch with one source and no `note` WARN; waypoints must be
+declared places / point features, listed once, WARN when > 30 map px from the line. Per slide: a route still drawing
+after the slide's `duration` is an ERROR, and follow segments join the choreography lint (also when the slide uses a
+single move, which is then checked for overlap with the follow).
+
+Contract 1.4 fields (`contract.FIELD_SINCE`): events `targets`, `stagger_s`, `route_style`, `zoom`, `offset`,
+`smooth`, `blend_s`; features `segments`, `waypoints`. Parity (`tests/test_history_motion.py`, node): plan, views,
+samples, arc lengths, runs, chevrons, waypoint arc lengths, labels and legend bit-identical; cameras and pass times
+≤ 1e-9 (libm). A Playwright test checks the real `stage.html` against Python (camera, head, runs, reveals).
+`Stage._historyRoutes` exposes `[{id, p, a, head}]` per seek for tests / preview. Example:
+`examples/history-route-campaign`.

@@ -19,9 +19,9 @@ import re
 from typing import Optional, Tuple
 
 CONTRACT_NAME = "hsd"
-CONTRACT_VERSION = "1.3.0"  # 1.1: historical dates & uncertainty (Phase 1.2); 1.2: map frame, features, layers, legend (Phase 2.1); 1.3: timeline lanes + timeline (Phase 4.1); additive
+CONTRACT_VERSION = "1.4.0"  # 1.1: historical dates & uncertainty (Phase 1.2); 1.2: map frame, features, layers, legend (Phase 2.1); 1.3: timeline lanes + timeline (Phase 4.1); 1.4: route animation events, segments, waypoints (Phase 2.2); additive
 REGISTRY_VERSION = "1.0.0"
-ENGINE_VERSION = "1.4.0"  # 1.2.0: Phase 1.3 Stage history core + history_map; 1.3.0: Phase 2.1 cartographic layers; 1.4.0: Phase 4.1 history_timeline. Bump on any behaviour change that can alter output
+ENGINE_VERSION = "1.5.0"  # 1.2.0: Phase 1.3 Stage history core + history_map; 1.3.0: Phase 2.1 cartographic layers; 1.4.0: Phase 4.1 history_timeline; 1.5.0: Phase 2.2 camera choreography + route animation. Bump on any behaviour change that can alter output
 
 # Stable identifiers: lowercase slug, dots / dashes / underscores allowed between segments.
 # Visible labels are never identifiers (SCENE-DATA-CONTRACT §3).
@@ -31,7 +31,8 @@ CERTAINTY = ("high", "medium", "low", "disputed", "unknown")
 # certainty levels that assert a fact and therefore need at least one source reference
 ASSERTIVE_CERTAINTY = frozenset({"high", "medium"})
 
-VISUAL_ACTIONS = ("reveal", "draw", "place", "move", "fill", "shift", "highlight", "connect", "compare", "settle")
+VISUAL_ACTIONS = ("reveal", "draw", "place", "move", "fill", "shift", "highlight", "connect", "compare", "settle",
+                  "reveal_route", "follow_route")  # the last two: HSD 1.4 route animation (history/routes.py)
 # easing tokens AI / authors may use; each maps to an existing Stage ease name (stage/core.js S.ease)
 EASE_TOKENS = {
     "linear": "none",
@@ -95,14 +96,17 @@ SCENE_COLLECTIONS = {
                    "factual": True},
     # map features (HSD 1.2, Phase 2.1): kind / geometry / label / style rules live in history/cartography.py
     "features": {"required": ("id", "kind", "geometry"),
-                 "optional": ("label", "label_at", "priority", "certainty", "date", "date_label", "source_refs", "style"),
+                 "optional": ("label", "label_at", "priority", "certainty", "date", "date_label", "source_refs", "style",
+                              "segments", "waypoints"),  # HSD 1.4: per-stretch certainty + sites a route reveals (routes.py)
                  "factual": True},
     # timeline lanes (Phase 4.1, history_timeline): parallel tracks a chronology item names in `lane`; not a claim
     "lanes": {"required": ("id", "label"),
               "optional": ("color", "kind"),
               "factual": False},
     "events": {"required": ("id", "action", "duration_s"),
-               "optional": ("target", "cue", "fallback_s", "at_s", "at", "ease"),
+               "optional": ("target", "cue", "fallback_s", "at_s", "at", "ease",
+                            # HSD 1.4 route animation (reveal_route / follow_route; history/routes.py)
+                            "targets", "stagger_s", "route_style", "zoom", "offset", "smooth", "blend_s"),
                "factual": False},
 }
 SCENE_TOP_KEYS = ("id", "contract", "seed", "period_label", "period", "chronology_order", "coordinate_space",
@@ -118,6 +122,9 @@ FIELD_SINCE = {
     ("territories", "date"): (1, 1),
     ("scene", "map"): (1, 2), ("scene", "features"): (1, 2), ("scene", "layers"): (1, 2), ("scene", "legend"): (1, 2),
     ("scene", "lanes"): (1, 3), ("scene", "timeline"): (1, 3),
+    ("features", "segments"): (1, 4), ("features", "waypoints"): (1, 4),
+    ("events", "targets"): (1, 4), ("events", "stagger_s"): (1, 4), ("events", "route_style"): (1, 4),
+    ("events", "zoom"): (1, 4), ("events", "offset"): (1, 4), ("events", "smooth"): (1, 4), ("events", "blend_s"): (1, 4),
 }
 ENUMS = {
     ("places", "kind"): ("city", "settlement", "port", "fort", "camp", "landmark", "region"),

@@ -371,11 +371,11 @@ def validate_scene(scene: Any, ctx: Optional[SceneContext] = None, strict_keys: 
                 _event_checks(it, p, targets, out)
     if scene.get("chronology_order") == "chronological":
         out.extend(chronology_issues(ordered))
-    out.extend(map_issues(scene, ctx))
+    out.extend(map_issues(scene, ctx, declared))
     return out
 
 
-def map_issues(scene: Dict[str, Any], ctx: SceneContext) -> List[Issue3]:
+def map_issues(scene: Dict[str, Any], ctx: SceneContext, declared: Optional[Tuple[int, int, int]] = None) -> List[Issue3]:
     """HSD 1.2 map mode (Phase 2.1): the `map` frame, `features`, `layers`, `legend` (history/cartography.py)."""
     from . import cartography as K
     from .projection import MapFrame, ProjectionError
@@ -414,6 +414,8 @@ def map_issues(scene: Dict[str, Any], ctx: SceneContext) -> List[Issue3]:
         out.extend(K.layer_issues(scene["layers"]))
     if scene.get("legend") is not None:
         out.extend(K.legend_issues(scene["legend"]))
+    from . import routes as R  # HSD 1.4 (Phase 2.2): reveal_route / follow_route, segments, waypoints
+    out.extend(R.route_issues(scene, frame, sorted(ctx.sources) if ctx.sources else None, declared or ctx.contract))
     return out
 
 
@@ -538,9 +540,17 @@ def slide_scene_issues(vdir: Path, doc: Dict[str, Any], slides: List[Any], schem
             if gone:
                 res.append((idx, "WARN", f"history scene: {len(gone)} label(s) have no free position at 16:9 and are not "
                                          f"drawn: {', '.join(gone)} (raise their priority, shorten them or zoom in)"))
-        if "camera" in s:  # history_map camera move (template field, Phase 1.3; stage_math.camera_issues)
-            from .stage_math import camera_issues
-            res.extend((idx, lvl, f"history scene: {msg}") for lvl, msg in camera_issues(s["camera"]))
+        follows = any(isinstance(e, dict) and e.get("action") == "follow_route" for e in (s.get("events") or [])
+                      if isinstance(s.get("events"), list))
+        if s.get("map") is not None and isinstance(s.get("events"), list):  # Phase 2.2: routes run inside the slide
+            res.extend((idx, lvl, f"history scene: {msg}") for lvl, msg in _route_timing_lint(s))
+        if "camera" in s or follows:  # history_map camera: Phase 1.3 single move, or Phase 2.2 choreography (choreo.py)
+            from . import choreo as CH
+            if CH.is_choreography(s.get("camera")) or follows:
+                res.extend((idx, lvl, f"history scene: {msg}") for lvl, msg in _choreography_lint(s, doc))
+            else:
+                from .stage_math import camera_issues
+                res.extend((idx, lvl, f"history scene: {msg}") for lvl, msg in camera_issues(s["camera"]))
         if aliases.get(str(s.get("template", "")).strip()) == "history_timeline":  # Phase 4.1 (timeline_math)
             from .timeline_math import timeline_issues
             dur = s.get("duration")
@@ -558,3 +568,61 @@ def slide_scene_issues(vdir: Path, doc: Dict[str, Any], slides: List[Any], schem
             else:
                 seen[sid] = idx
     return res
+
+
+def _slide_size(s: Dict[str, Any], doc: Dict[str, Any]) -> Tuple[int, int]:
+    fmt = str(s.get("format") or doc.get("format") or "16:9")
+    return {"9:16": (1080, 1920), "1:1": (1080, 1080)}.get(fmt, (1920, 1080))
+
+
+def _slide_duration(s: Dict[str, Any]) -> Optional[float]:
+    d = s.get("duration")
+    return float(d) if isinstance(d, (int, float)) and not isinstance(d, bool) and d > 0 else None
+
+
+def _choreography_lint(s: Dict[str, Any], doc: Dict[str, Any]) -> List[Tuple[str, str]]:
+    """Phase 2.2: camera keyframes (+ follow_route segments) resolved for the slide's frame and export size."""
+    from . import choreo as CH
+    from . import stage_math as M
+    from .projection import MapFrame, ProjectionError
+    scene = scene_of(s)
+    frame = vp = None
+    if isinstance(s.get("map"), dict):
+        try:
+            frame = MapFrame(s["map"])
+        except ProjectionError:
+            frame = None
+    if frame is None:
+        return [("ERROR", "camera keyframes need map mode (a valid map: frame)")]
+    w, h = _slide_size(s, doc)
+    vp = M.viewport(w, h, frame.width, frame.height, "cover")
+    dur = _slide_duration(s)
+    out = []
+    if dur is None:
+        out.append(("INFO", "no explicit duration — camera keyframes are not checked against the slide length"))
+    from . import map_plan as MP
+    from . import routes as R
+    camera = s.get("camera")
+    follow = None
+    try:  # follow_route events join the track as camera segments (overlaps with keyframes are errors)
+        follow = R.follow_segments(scene, R.plan_routes(scene, frame, frame.width, frame.height)) or None
+    except Exception:  # malformed route data is reported by route_issues
+        follow = None
+    if follow and not CH.is_choreography(camera):
+        from .stage_math import camera_issues
+        out.extend(camera_issues(camera) if camera is not None else [])
+        camera = MP.legacy_as_choreography(camera)
+    return out + CH.choreography_issues(camera, scene, dur, frame, vp, follow)
+
+
+def _route_timing_lint(s: Dict[str, Any]) -> List[Tuple[str, str]]:
+    from . import routes as R
+    from .projection import MapFrame, ProjectionError
+    try:
+        frame = MapFrame(s["map"]) if isinstance(s.get("map"), dict) else None
+    except ProjectionError:
+        frame = None
+    try:
+        return R.route_timing_issues(scene_of(s), frame, _slide_duration(s))
+    except Exception:  # malformed route data is reported by route_issues
+        return []

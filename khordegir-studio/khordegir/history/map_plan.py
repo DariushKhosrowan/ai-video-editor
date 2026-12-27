@@ -10,6 +10,8 @@ from __future__ import annotations
 from typing import Any, Dict, List, Mapping, Optional
 
 from . import cartography as K
+from . import choreo as CH
+from . import routes as R
 from . import labels as L
 from . import stage_math as M
 from .projection import MapFrame, ProjectionError
@@ -41,6 +43,17 @@ def camera_samples(camera: Any, vp: Mapping[str, float], n: int = L.LABEL_SAMPLE
     return out
 
 
+def legacy_as_choreography(camera: Any) -> Dict[str, Any]:
+    """A Phase 1.3 single move (or none) as a choreography, so follow_route segments can join it."""
+    raw = camera if isinstance(camera, Mapping) else {}
+    out: Dict[str, Any] = {"start": M.parse_camera(raw.get("from") or raw.get("to")), "keyframes": []}
+    d = raw.get("duration_s")
+    if raw.get("to") is not None and isinstance(d, (int, float)) and not isinstance(d, bool) and d > 0:
+        out["keyframes"].append({"id": "camera.move", "to": M.parse_camera(raw["to"]), "at_s": raw.get("at_s", 0),
+                                 "duration_s": d, "ease": raw.get("ease", M.DEFAULT_EASE)})
+    return out
+
+
 def plan(slide: Mapping[str, Any], width: float, height: float) -> Optional[Dict[str, Any]]:
     spec = _parse(slide.get("map"))
     if not isinstance(spec, Mapping):
@@ -53,7 +66,21 @@ def plan(slide: Mapping[str, Any], width: float, height: float) -> Optional[Dict
     stack = K.layer_stack(_parse(slide.get("layers")))
     visible = [x["id"] for x in stack if x["visible"]]
     vp = M.viewport(width, height, frame.width, frame.height, "cover")
-    cams = camera_samples(slide.get("camera"), vp)
+    camera = _parse(slide.get("camera"))
+    track = None
+    rest = None
+    scene["events"] = _parse(slide.get("events")) or []
+    routes = R.plan_routes(scene, frame, frame.width, frame.height)  # Phase 2.2: animated routes
+    follow = R.follow_segments(scene, routes)
+    if follow and not CH.is_choreography(camera):
+        camera = legacy_as_choreography(camera)
+    if CH.is_choreography(camera):  # Phase 2.2: keyframes (+ follow segments); labels checked along the whole path
+        track = CH.build_track(camera, scene, frame, vp, follow)
+        samples = CH.track_samples(track, vp)
+        cams = [c for c, _ in samples]
+        rest = [r for _, r in samples]
+    else:
+        cams = camera_samples(slide.get("camera"), vp)
     syms = K.symbol_items(scene, frame, visible)
     for s in syms:
         s["pts"] = [list(M.to_viewport(s["u"], s["v"], c, vp)) for c in cams]
@@ -71,9 +98,10 @@ def plan(slide: Mapping[str, Any], width: float, height: float) -> Optional[Dict
     reqs = K.label_requests(scene, frame, visible)
     for q in reqs:
         q["pts"] = [list(M.to_viewport(q["u"], q["v"], c, vp)) for c in cams]
-    placed = L.place(reqs, width, height, obstacles)
+    placed = L.place(reqs, width, height, obstacles, rest)
     return {"frame": frame.describe(), "stack": stack, "cameras": cams, "symbols": syms, "labels": placed,
-            "legend": {"rows": rows, "box": list(lbox) if lbox else None}, "cartouche": list(cbox) if cbox else None}
+            "legend": {"rows": rows, "box": list(lbox) if lbox else None}, "cartouche": list(cbox) if cbox else None,
+            "track": track, "rest": rest, "routes": routes}
 
 
 def dropped_labels(slide: Mapping[str, Any], width: float = 1920, height: float = 1080) -> List[str]:

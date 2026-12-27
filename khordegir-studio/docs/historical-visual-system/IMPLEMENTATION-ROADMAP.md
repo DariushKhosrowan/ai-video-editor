@@ -14,7 +14,7 @@ design input and is mapped in the last column.
 | **1.2** | Historical dates & uncertainty model (BCE/CE, approximate, ranges, calendars — no implicit conversion), date validation, timeline-consistency checks, source/claim coverage report | **Done** — merged into the feature branch (contract `hsd/1.1.0`) | Phase 2 (date parts) |
 | **1.3** | Stage-side foundation: `stage/history-core.js` loaded by stage.html (contract constants, seeded RNG via `Stage.fx`, normalised-coordinate → stage transform, easing tokens), Python/JS parity tests, one real preview+export smoke render through `render.py` | **Done** — merged into the feature branch (engine `1.2.0`) | Phase 1 |
 | **2.1** | Cartographic data model (points / lines / polygons / multipolygons, lon/lat or normalised, feature kinds, dates, certainty, sources, labels), projections (equirectangular, web_mercator, natural_earth) with explicit bounds and a deterministic lon/lat → normalised → viewport chain (Python + JS twins), ordered configurable layer stack styled from atlas tokens, collision-free deterministic labels, legend, Natural Earth 1:50m basemap in the registry; `history_map` map mode; example `history-map-layers` | **Done** — merged into the feature branch (contract `hsd/1.2.0`, engine `1.3.0`) | Phases 1, 3 |
-| 2.2 | Map camera choreography (focus, follow-a-route, multi-step moves, map-to-detail) and route animation (draw-on, direction, uncertainty bands) | Planned | Phase 3 |
+| **2.2** | Map camera choreography (`start` + keyframes: `{x,y,zoom}` / `focus` / `fit` views timed by `at_s`, `cue` + `fallback_s` or `"on"` an event, holds between moves, follow-a-route segments) and route animation (`reveal_route` / `follow_route` events: arc-length draw-on, per-stretch certainty `segments` drawn dashed over an uncertainty band, ghost, trail, fixed direction chevrons, head; `waypoints` + route label revealed at pass times; legend row for uncertain stretches); labels checked along the whole camera path; Python ↔ JS twins; lint; example `history-route-campaign` | **Done** on branch `feat/history-2.2-camera-routes` (contract `hsd/1.4.0`, engine `1.5.0`); not merged | Phase 3 |
 | 2.3 | Territory states and transitions (dated states, expansion / loss / fragmentation, competing claims, uncertain boundaries) | Planned | Phase 3 |
 | 2.4 | Map integration tests and export (multi-beat map projects, 9:16, preview ↔ export parity, performance on large layers) | Planned | Phases 3, 7 |
 | 3 | Military & battle engine (vector unit packs, formations, movements, phases) | Planned | Phase 4 |
@@ -108,6 +108,22 @@ design input and is mapped in the last column.
 - [ ] Not in 2.1: camera choreography / route draw-on (2.2), territory transitions (2.3), multi-beat / 9:16 map
       export checks (2.4); antimeridian-crossing frames; label placement along curved lines; non-Latin label metrics
       (measured with a fallback width).
+
+### Phase 2.2 acceptance (verified 2026-12-27, branch `feat/history-2.2-camera-routes`)
+
+- [x] Multi-step camera: `start` + keyframes (`{x,y,zoom}` / `focus` / `fit`), timed by `at_s`, `cue` + `fallback_s` or
+      `"on"` an event, holds between moves; labels checked along the whole camera path; Python ↔ JS bit-identical plan.
+- [x] Routes by arc length in projected map px, per-stretch certainty `segments` (uncertain = dashed over a band),
+      ghost, trail, fixed chevrons, head; `waypoints` + route label at pass times; `follow_route` camera segments.
+- [x] Legend row "Uncertain stretch of route" (Python + JS).
+- [x] Lint: `route_issues` + per-slide checks (routes finish inside the slide, `follow_route` overlap); YAML `on:` → `true` hint.
+- [x] Contract `hsd/1.4.0`, engine `1.5.0`, new fields in `FIELD_SINCE`, `history-contract.js` regenerated.
+- [x] Example `history-route-campaign` (Alexander, Pella → Persepolis, 334–330 BCE) lints 0/0/0; two renders
+      byte-identical (sha256 `a03519ec…50775`, 720 frames, 24.000 s, 1920×1080 30 fps); `history-map-layers` (`c18b47a4…`)
+      and `history-stage-smoke` (`c6965d35…`) unchanged.
+- [x] Tests: `test_history_motion.py` 25 (incl. node parity + real `stage.html` Playwright = Python); history suites 186 passed / 1 skipped.
+- [ ] Not in 2.2: title box fades during a follow (sites under it lose labels; the example uses the legend title
+      instead); diagonal label slots next to large capital/battle symbols; seek-vs-playback colour drift ≤ 9 levels.
 
 ### Phase 4.1 acceptance (verified 2026-12-27, branch `feat/history-4.1-timeline`)
 

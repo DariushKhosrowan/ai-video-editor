@@ -64,6 +64,14 @@ window.HISTORY_CONTRACT = {
    "river",
    "lake"
   ],
+  "choreo": {
+   "default_fit_padding": 96.0,
+   "sample_eases": [
+    0.25,
+    0.5,
+    0.75
+   ]
+  },
   "default_graticule_step": 5.0,
   "default_layer_order": [
    "water",
@@ -583,6 +591,7 @@ window.HISTORY_CONTRACT = {
    "province": "Province",
    "rivers": "River",
    "roads": "Road",
+   "route_uncertain": "Uncertain stretch of route",
    "terrain": "Mountains",
    "territories": "Territory",
    "trade_route": "Trade route",
@@ -1084,6 +1093,45 @@ window.HISTORY_CONTRACT = {
    "web_mercator",
    "natural_earth"
   ],
+  "routes": {
+   "actions": [
+    "reveal_route",
+    "follow_route"
+   ],
+   "blend_ease": "soft_in_out",
+   "chevron_spacing": 110.0,
+   "default_blend_s": 0.8,
+   "default_smooth": 0.03,
+   "draw": {
+    "band_opacity": 0.3,
+    "band_width_px": 16.0,
+    "chevron_fade_px": 30.0,
+    "ghost_opacity": 0.22,
+    "head_fade_s": 0.6,
+    "trail_opacity": 0.65
+   },
+   "follow_samples": 8,
+   "kinds": [
+    "road",
+    "trade_route",
+    "military_route"
+   ],
+   "max_trail_px": 600.0,
+   "pass_steps": 40,
+   "smooth_samples": 9,
+   "style_defaults": {
+    "chevrons": true,
+    "ghost": false,
+    "head": true,
+    "trail_px": 120.0
+   },
+   "style_keys": [
+    "head",
+    "chevrons",
+    "ghost",
+    "trail_px"
+   ]
+  },
   "symbol_kinds": [
    "capital",
    "city",
@@ -1112,7 +1160,7 @@ window.HISTORY_CONTRACT = {
   "uncertain_fill_factor": 0.6
  },
  "contract": "hsd",
- "contract_version": "1.3.0",
+ "contract_version": "1.4.0",
  "coordinate_spaces": [
   "map_viewbox"
  ],
@@ -1124,7 +1172,7 @@ window.HISTORY_CONTRACT = {
   "soft_in_out": "sine.inOut",
   "soft_out": "power2.out"
  },
- "engine_version": "1.4.0",
+ "engine_version": "1.5.0",
  "registry_version": "1.0.0",
  "timeline": {
   "certainty_note": {

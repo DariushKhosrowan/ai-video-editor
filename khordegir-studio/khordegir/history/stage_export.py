@@ -12,6 +12,8 @@ from pathlib import Path
 from typing import Any, Dict, Tuple
 
 from . import cartography as K
+from . import choreo as CH
+from . import routes as R
 from . import contract as C
 from . import labels as L
 from . import projection as P
@@ -79,6 +81,16 @@ def carto_payload() -> Dict[str, Any]:
                   "cartouche": {"left": L.CART_LEFT, "top": L.CART_TOP, "pad_x": L.CART_PAD_X, "pad_top": L.CART_PAD_TOP,
                                 "pad_bottom": L.CART_PAD_BOTTOM, "title": L.CART_TITLE, "period": L.CART_PERIOD,
                                 "period_ls": L.CART_PERIOD_LS}},
+        # Phase 2.2 camera choreography (history/choreo.py)
+        "choreo": {"default_fit_padding": CH.DEFAULT_FIT_PADDING, "sample_eases": list(CH.SAMPLE_EASES)},
+        "routes": {"kinds": list(R.ROUTE_KINDS), "actions": list(R.ROUTE_ACTIONS), "style_keys": list(R.ROUTE_STYLE_KEYS),
+                   "style_defaults": dict(R.ROUTE_STYLE_DEFAULTS), "chevron_spacing": R.CHEVRON_SPACING,
+                   "smooth_samples": R.FOLLOW_SMOOTH_SAMPLES, "default_smooth": R.DEFAULT_SMOOTH,
+                   "default_blend_s": R.DEFAULT_BLEND_S, "follow_samples": R.FOLLOW_SAMPLES, "pass_steps": R.PASS_STEPS,
+                   "blend_ease": R.FOLLOW_BLEND_EASE, "max_trail_px": R.MAX_TRAIL_PX,
+                   "draw": {"band_width_px": R.BAND_WIDTH_PX, "band_opacity": R.BAND_OPACITY,
+                            "ghost_opacity": R.GHOST_OPACITY, "trail_opacity": R.TRAIL_OPACITY,
+                            "head_fade_s": R.HEAD_FADE_S, "chevron_fade_px": R.CHEVRON_FADE_PX}},
         "metrics": {"upm": L.metrics()["upm"],
                     "weights": {w: {"fallback": v["fallback"], "advances": v["advances"]}
                                 for w, v in L.metrics()["weights"].items()}},

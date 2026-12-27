@@ -374,7 +374,8 @@ def test_basemap_build_tool_is_deterministic(tmp_path):
 
 # ------------------------------------------------------------------------------------------- example + versions
 def test_versions_bumped_for_phase_2_1():
-    assert C.CONTRACT_VERSION == "1.3.0" and C.ENGINE_VERSION == "1.4.0"
+    # 2.1 introduced hsd/1.2 + engine 1.3; later phases bump further (Phase 2.2: hsd/1.4.0, engine 1.5.0)
+    assert C.parse_version(C.CONTRACT_VERSION) >= (1, 2, 0) and C.parse_version(C.ENGINE_VERSION) >= (1, 3, 0)
     assert C.FIELD_SINCE[("scene", "map")] == (1, 2) and "features" in C.SCENE_COLLECTIONS
 
 
