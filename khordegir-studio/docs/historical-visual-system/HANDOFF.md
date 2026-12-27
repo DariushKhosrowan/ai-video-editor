@@ -22,8 +22,11 @@ Done so far:
    hash), strength certainty ↔ sources, uncertain figure shown as exact, pack era vs period, overlaps, outside the
    map) + `units.plan` + tests — commit `WIP: unit scene fields and validation`. **Not in `FIELD_SINCE` yet** (dated at merge).
 
-Next: JS twin `stage/history-units.js` + parity →
-history_map rendering → example `examples/history-units-formations` (Gaugamela 331 BCE) + render → docs.
+4. JS twin `stage/history-units.js` (`Stage.history.units`: parse/layout/corners/overlap, resolvePack/symbol, strengthLabel,
+   sideColors, plan), included by `history-core.js` like history-carto.js; `stage_export.units_payload` embeds the
+   formation tables + the pinned built-in packs in `history-contract.js`; node parity tests — commit `WIP: units JS twin`.
+
+Next: history_map rendering → example `examples/history-units-formations` (Gaugamela 331 BCE) + render → docs.
 
 Verify (in `khordegir-studio/`): `python3 -m pytest -q tests/test_history_units.py tests/test_history_foundation.py tests/test_history_stage.py tests/test_history_map.py`;
 `python3 docs/historical-visual-system/tools/build_unit_packs.py --check`; `python3 docs/historical-visual-system/tools/validate_examples.py` (needs jsonschema)

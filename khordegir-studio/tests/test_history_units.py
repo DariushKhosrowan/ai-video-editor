@@ -324,3 +324,153 @@ def test_scene_aspect_follows_the_map():
     spec = {"projection": "equirectangular", "bounds": [43.0, 36.3, 43.8, 36.8]}
     fr = MapFrame(spec)
     assert U.scene_aspect({"map": spec}, reg) == fr.width / fr.height
+
+
+# ------------------------------------------------------------------------------------------- Python ↔ JS parity
+import re  # noqa: E402
+import shutil  # noqa: E402
+
+STAGE = ROOT / "khordegir" / "stage"
+needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
+TOL = 1e-12  # cos/sin of non-right angles: libm may differ by an ulp between Python and V8
+
+
+def _node(js: str):
+    out = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=90)
+    assert out.returncode == 0, out.stderr[-3000:]
+    return json.loads(out.stdout)
+
+
+def _harness(body: str) -> str:
+    files = json.dumps([str(STAGE / "history-contract.js"), str(STAGE / "history-core.js"), str(STAGE / "history-units.js")])
+    return ("const vm=require('vm'),fs=require('fs');"
+            "const sb={console,Math,JSON,Object,Array,Number,String,Error,URL,Promise};sb.window=sb;"
+            "sb.Stage={fx:{rngFor:()=>()=>0}};vm.createContext(sb);"
+            f"for(const f of {files}) vm.runInContext(fs.readFileSync(f,'utf8'),sb,{{filename:f}});"
+            "const H=sb.Stage.history,UJ=H.units;" + body)
+
+
+def _close_tree(a, b, tol=TOL):
+    if isinstance(a, dict):
+        assert isinstance(b, dict) and sorted(a) == sorted(b), (a, b)
+        for k in a:
+            _close_tree(a[k], b[k], tol)
+    elif isinstance(a, list):
+        assert isinstance(b, list) and len(a) == len(b), (a, b)
+        for x, y in zip(a, b):
+            _close_tree(x, y, tol)
+    elif isinstance(a, float) or isinstance(b, float):
+        assert abs(float(a) - float(b)) <= tol, (a, b)
+    else:
+        assert a == b, (a, b)
+
+
+FORMATION_CASES = [(t, fa) for t in F.FORMATION_TYPES for fa in (0, 90, 180, 270, 33.5, -45, "southwest")] + [
+    ({"type": "line", "blocks": 5, "frontage": 0.1, "depth": 0.01, "spacing": 0.25}, 0),
+    ({"type": "phalanx", "blocks": 7, "ranks": 3, "spacing": 0.0}, 120),
+    ({"type": "wedge", "blocks": 10, "frontage": 0.06, "depth": 0.05}, 200),
+    ({"type": "crescent", "blocks": 9, "curve": 120}, 15),
+    ({"type": "square", "blocks": 12, "frontage": 0.05}, 45),
+    ({"type": "skirmish", "blocks": 5, "depth": 0.004}, 300),
+    ({"type": "column", "blocks": 1}, 90), (None, None)]
+
+
+@needs_node
+def test_formation_geometry_parity():
+    js = _harness(f"const cases={json.dumps(FORMATION_CASES)};"
+                  "console.log(JSON.stringify(cases.map(([f,fa])=>UJ.layout(f,fa))));")
+    out = _node(js)
+    for (f, fa), jb in zip(FORMATION_CASES, out):
+        pb = json.loads(json.dumps(F.layout(f, fa)))
+        right = fa is None or (isinstance(fa, (int, float)) and fa % 90 == 0)
+        if right and not (isinstance(f, str) and f == "crescent") and not (isinstance(f, dict) and f.get("type") == "crescent"):
+            assert jb == pb, (f, fa)  # exact at right angles (no libm)
+        else:
+            _close_tree(pb, jb)
+
+
+@needs_node
+def test_facing_formation_rejections_and_overlap_parity():
+    bad = ["blob", {"type": "line", "blocks": 0}, {"type": "line", "blocks": 2.5}, {"type": "square", "blocks": 6},
+           {"type": "phalanx", "blocks": 2, "ranks": 3}, {"type": "line", "width": 3}, {"type": "crescent", "curve": 200},
+           {"type": "single", "blocks": 2}, ["line"], {"type": "line", "blocks": True}]
+    facings = [0, 90, -90, 450, 359.5, "EAST", " north ", "up", True, None]
+    polys = [[F.corners(a), F.corners(b)] for a, b in itertools.combinations(F.layout("square", 30) + F.layout("wedge", 0), 2)]
+    js = _harness(f"const bad={json.dumps(bad)},fac={json.dumps(facings)},polys={json.dumps(polys)};"
+                  "const rej=bad.map(b=>{try{UJ.parse(b);return null}catch(e){return e instanceof UJ.FormationError}});"
+                  "const fa=fac.map(f=>{try{return UJ.parseFacing(f)}catch(e){return 'ERR'}});"
+                  "console.log(JSON.stringify({rej,fa,ov:polys.map(([p,q])=>UJ.polygonsOverlap(p,q))}));")
+    out = _node(js)
+    assert out["rej"] == [True] * len(bad)
+    for b in bad:
+        with pytest.raises(F.FormationError):
+            F.parse(b)
+    py = []
+    for f in facings:
+        try:
+            py.append(F.parse_facing(f))
+        except F.FormationError:
+            py.append("ERR")
+    assert out["fa"] == py
+    assert out["ov"] == [F.polygons_overlap([tuple(x) for x in p], [tuple(x) for x in q]) for p, q in polys]
+
+
+@needs_node
+@pytest.mark.parametrize("aspect", [16 / 9, 1.0, 2.37])
+def test_unit_plan_and_strength_label_parity(aspect):
+    sc = _scene()
+    sc["units"] += [
+        {"id": "u.a2", "side": "side.a", "type": "cavalry_heavy", "anchor": [0.2, 0.3], "certainty": "low",
+         "formation": {"type": "wedge", "blocks": 6}, "facing": 45, "unit_pack": "units.classical.achaemenid_greek",
+         "strength": {"certainty": "medium", "value": 1800, "source_refs": ["src.a"]}, "label": "Companions"},
+        {"id": "u.b2", "side": "side.b", "type": "elephants", "anchor": [0.8, 0.2], "certainty": "disputed",
+         "formation": "crescent", "facing": 200, "strength": {"certainty": "unknown"}, "placement": "approximate"},
+        {"id": "u.bad", "side": "nobody", "type": "archers", "anchor": [0.5, 0.5], "certainty": "low"},
+        {"id": "u.bad2", "side": "side.a", "type": "archers", "anchor": [0.5, 1.5], "certainty": "low"},
+        {"id": "u.bad3", "side": "side.a", "type": "archers", "anchor": [0.5, 0.5], "certainty": "low", "formation": "blob"},
+        {"id": "u.big", "side": "side.b", "type": "infantry_light", "anchor": [0.5, 0.9], "certainty": "low",
+         "strength": {"certainty": "high", "value": 1234567, "source_refs": ["src.a"]}}]
+    js = _harness(f"const sc={json.dumps(sc)};const a={aspect!r};"
+                  "console.log(JSON.stringify({p:UJ.plan(sc,a),s:UJ.plan(Object.assign({},sc,{units:JSON.stringify(sc.units),"
+                  "sides:JSON.stringify(sc.sides)}),a)}));")
+    out = _node(js)
+    py = json.loads(json.dumps(U.plan(sc, aspect)))
+    _close_tree(py, out["p"])
+    _close_tree(py, out["s"])  # slide fields arrive as JSON text from the editor
+    assert [x["strength_label"] for x in py] == [None, "10,000–30,000 (disputed)", "c. 1,800", "strength unknown", "1,234,567"]
+
+
+@needs_node
+def test_js_pack_resolution_is_exact_and_hash_checked():
+    js = _harness("console.log(JSON.stringify({ok:Object.keys(UJ.resolvePack('units.app6.neutral').pack.types).length,"
+                  "a:UJ.resolvePack('units.app6.nuetral'),b:UJ.resolvePack('geo.ne50m.east_med'),c:UJ.resolvePack(''),"
+                  "sym:UJ.symbol('units.classical.achaemenid_greek','elephants'),miss:UJ.symbol('units.app6.neutral','musketeers'),"
+                  "d:(()=>{sb.HISTORY_CONTRACT.units.packs['units.app6.neutral'].sha256='0';return UJ.resolvePack('units.app6.neutral')})()}));")
+    out = _node(js)
+    packs = U.builtin_packs()
+    assert out["ok"] == len(packs["units.app6.neutral"]["types"])
+    assert "unknown unit pack" in out["a"]["error"] and "did you mean 'units.app6.neutral'" in out["a"]["error"]
+    assert "unknown unit pack" in out["b"]["error"] and "non-empty" in out["c"]["error"]
+    assert out["sym"]["shapes"] == packs["units.classical.achaemenid_greek"]["types"]["elephants"]["shapes"]
+    assert out["sym"]["frame"] == packs["units.classical.achaemenid_greek"]["symbol"]["frame"]
+    assert "no symbol for 'musketeers'" in out["miss"]["error"] and "sha256" in out["d"]["error"]
+
+
+def test_stage_export_embeds_the_pinned_packs():
+    from khordegir.history import stage_export as X
+    p = X.stage_payload()["units"]
+    reg = load_registry_file(BUILTIN_REGISTRY)
+    assert sorted(p["packs"]) == sorted(PACK_IDS)
+    for pid in PACK_IDS:
+        assert p["packs"][pid]["sha256"] == reg.assets[pid].record["sha256"]
+    assert p["formation_fields"] == list(F.FORMATIONS["single"]) and p["unit_types"] == list(U.UNIT_TYPES)
+    ok, msg = X.is_current()
+    assert ok, msg
+
+
+def test_units_js_is_loaded_by_history_core_and_has_no_clock_randomness_or_network():
+    core = (STAGE / "history-core.js").read_text(encoding="utf-8")
+    assert 'new URL("history-units.js", cs.src)' in core
+    src = re.sub(r"/\*.*?\*/|//[^\n]*", "", (STAGE / "history-units.js").read_text(encoding="utf-8"), flags=re.S)
+    for bad in ("Math.random", "Date.now", "new Date", "performance.now", "fetch(", "XMLHttpRequest", "getBBox", "measureText"):
+        assert bad not in src, bad
