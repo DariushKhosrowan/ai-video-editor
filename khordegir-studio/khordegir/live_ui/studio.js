@@ -1042,7 +1042,10 @@
         if (!prefs.flags) setStatus(`Saved ${result.file} (${(result.bytes / 1e6).toFixed(1)} MB) + beat sidecar — Export → Finish last take → MP4`);
         else if (session && session.segments.length > 1) setStatus(`Saved part ${session.segments.length} of the session (${(result.bytes / 1e6).toFixed(1)} MB) — A flags the end as good · R retakes from the last ⚑ · Export → Finish session → MP4`);
         else setStatus(`Saved ${result.file} (${(result.bytes / 1e6).toFixed(1)} MB) + beat sidecar — A flags it as good up to the end · Export → Finish last take → MP4`);
-        if (result.picture && result.picture.verdict === "mismatch")
+        if (result.picture && result.picture.verdict === "mismatch" && result.picture.by === "recorder")
+          // the recorder failed (ffmpeg, a device…) — say THAT, never that the slides belong to another project
+          setStatus(`⚠ The recording did not start properly: ${result.picture.detail || "the recorder failed"} — nothing usable was recorded, press Record again`, true);
+        else if (result.picture && result.picture.verdict === "mismatch")
           setStatus(`⚠ This take's picture is NOT this project's slides (${result.picture.otherName || result.picture.detail || "another project"}) — Export re-renders the slides from ${meta.name || "this project"}`, true);
       }
       if (rec.seg != null && session && session.segments[rec.seg]) {
