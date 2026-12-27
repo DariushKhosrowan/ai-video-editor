@@ -558,9 +558,12 @@ def test_real_stage_draws_routes_and_camera_like_python():
             for t in times:
                 page.evaluate("t => Stage.seek(t)", t)
                 got.append(page.evaluate("""() => ({cam: Stage._historyCam, routes: Stage._historyRoutes,
-                  runs: Array.from(document.querySelectorAll('[data-route] path[data-part^=run]')).map(e => e.getAttribute('d') || ''),
-                  bands: document.querySelectorAll('[data-route] path[data-part=band]').length,
-                  chev: Array.from(document.querySelectorAll('[data-route-marks] > g:not([data-part])')).filter(g => +g.getAttribute('opacity') > 0).length,
+                  runs: Array.from(document.querySelectorAll('[data-route] g[data-part^=run]')).map(g => [
+                    Array.from(g.querySelectorAll('line')).filter(l => l.getAttribute('visibility') === 'visible').length,
+                    g.querySelectorAll('line').length]),
+                  bands: document.querySelectorAll('[data-route] g[data-part=band]').length,
+                  chev: Array.from(document.querySelectorAll('[data-route-marks] > g:not([data-part])')).filter(g => +g.getAttribute('stroke-opacity') > 0).length,
+                  layers: Array.from(document.querySelectorAll('#stage svg[data-svg=routes] g[data-layer]')).map(g => g.getAttribute('data-layer')),
                   head: (document.querySelector('[data-part=head]') || {getAttribute: () => null}).getAttribute('opacity'),
                   persepolis: getComputedStyle(document.querySelector('[data-label="site.persepolis"]')).opacity,
                   pella: getComputedStyle(document.querySelector('[data-label="site.pella"]')).opacity,
@@ -586,10 +589,12 @@ def test_real_stage_draws_routes_and_camera_like_python():
             hx, hy = M.to_viewport(q[0] / vp["mw"], q[1] / vp["mh"], pc, vp)
             assert abs(js["head"][0] - hx) < 1e-6 and abs(js["head"][1] - hy) < 1e-6
         assert g["bands"] == 3 and len(g["runs"]) == 6
+        assert [n for _, n in g["runs"]] == [x["b"] - x["a"] for x in r["runs"]]        # one <line> per segment
+        assert g["layers"] == ["routes", "symbols", "labels", "legend"]                 # the dynamic layers' own <svg>
         if t < r["win"]["t0"]:
-            assert all(d == "" for d in g["runs"]) and g["chev"] == 0 and g["head"] == "0"
+            assert all(v == 0 for v, _ in g["runs"]) and g["chev"] == 0 and g["head"] == "0"
         if t >= r["end"] + 1:
-            assert all(d for d in g["runs"]) and g["chev"] == len(r["chevrons"]) and g["head"] == "0.0000"
+            assert all(v == n for v, n in g["runs"]) and g["chev"] == len(r["chevrons"]) and g["head"] == "0.0000"
         # waypoints appear as the head passes them (0.5 s fade from the pass time)
         if t < wp["site.persepolis"]:
             assert float(g["persepolis"]) == 0.0

@@ -88,8 +88,22 @@
     const mapGroups = [];      // map-space groups (camera matrix)
     const strokeGroups = [];   // {g, width, dash}: screen-pixel stroke widths / dashes, rescaled every frame
     const layerG = {};
-    stack.forEach((l) => {
-      const g = svgEl("g", { "data-layer": l.id, opacity: l.opacity }, svg);
+    // Phase 2.2: with animated routes, the layers from the first animated route's layer up are drawn in a second <svg>
+    // on its own compositing layer. The base map then never re-rasterises because a route grew (only when the camera
+    // moves, and then whole), so a frame does not depend on which frames were rendered before it (Chromium rasterises
+    // a partly invalidated base map with history-dependent antialiasing). Scenes without animated routes: one <svg>.
+    const routeLayers = (plan.routes || []).map((r) => K.kinds[r.kind].layer);
+    const firstDyn = stack.findIndex((l) => routeLayers.indexOf(l.id) >= 0);
+    let svgTop = null;
+    if (firstDyn >= 0) {
+      svgTop = svgEl("svg", { width: W, height: Hh, viewBox: `0 0 ${W} ${Hh}`, "data-svg": "routes" });
+      Object.assign(svgTop.style, { position: "absolute", left: "0px", top: "0px", overflow: "hidden", willChange: "transform" });
+      svg.style.willChange = "transform";
+      box.appendChild(svgTop);
+      svgTop = svgEl("g", { "data-frame-wrap": "1" }, svgTop); // re-transformed every frame: see apply()
+    }
+    stack.forEach((l, i) => {
+      const g = svgEl("g", { "data-layer": l.id, opacity: l.opacity }, firstDyn >= 0 && i >= firstDyn ? svgTop : svg);
       layerG[l.id] = g;
     });
     const mapSpace = (lid) => {
@@ -208,19 +222,6 @@
     const RT = Cc.routes, RD = K.routes.draw;
     const itemById = {};
     items.forEach((it) => { itemById[String(it.id)] = it; });
-    const ptsD = (pts) => pts.map((q, i) => (i ? "L" : "M") + f2(q[0]) + " " + f2(q[1])).join("");
-    const fullD = (geo) => geo.pts.map((q, i) => (i === 0 || geo.gap[i - 1] ? "M" : "L") + f2(q[0]) + " " + f2(q[1])).join("");
-    const sliceD = (geo, s0, s1) => {   // the route between arc lengths s0 < s1 (part gaps → new subpath)
-      if (!(s1 > s0)) return "";
-      const a = RT.pointAt(geo, s0), b = RT.pointAt(geo, s1);
-      let d = "M" + f2(a[0]) + " " + f2(a[1]);
-      for (let k = 1; k < geo.pts.length; k++) {
-        if (geo.cum[k] <= s0) continue;
-        if (geo.cum[k] >= s1) break;
-        d += (geo.gap[k - 1] ? "M" : "L") + f2(geo.pts[k][0]) + " " + f2(geo.pts[k][1]);
-      }
-      return d + "L" + f2(b[0]) + " " + f2(b[1]);
-    };
     const scaled = [];   // {el, width, dash}: screen-px stroke widths / dashes of route paths, rescaled every frame
     const routeViews = (plan.routes || []).map((r) => {
       const it = itemById[r.id];
@@ -236,19 +237,47 @@
         return el;
       };
       const st = r.win.style;
-      const ghost = st.ghost ? path(g, { d: fullD(r.geo), stroke, opacity: RD.ghost_opacity, "data-part": "ghost" }, w * 0.6, [2, 7]) : null;
+
+      // one <line> per route segment (constant geometry once passed; only the segment under the head moves): a path
+      // whose `d` grows every frame rasterises with history-dependent antialiasing in Chromium, single lines do not
+      const segLines = (parent, j0, j1) => {
+        const out = [];
+        for (let j = j0; j < j1; j++) {
+          if (r.geo.gap[j] || !(r.geo.seg[j] > 0)) continue;
+          const p0 = r.geo.pts[j];
+          out.push({ j, el: svgEl("line", { x1: f2(p0[0]), y1: f2(p0[1]), x2: f2(p0[0]), y2: f2(p0[1]), visibility: "hidden" }, parent) });
+        }
+        return out;
+      };
+      const group = (attrs, width, dash) => {
+        const el = svgEl("g", Object.assign({ fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round" }, attrs), g);
+        scaled.push({ el, width, dash: dash || null });
+        return el;
+      };
+      let ghost = null;
+      if (st.ghost) {   // the whole route, faint and dotted (constant per-segment lines)
+        ghost = group({ stroke, "stroke-opacity": 0, "data-part": "ghost" }, w * 0.6, [2, 7]);
+        segLines(ghost, 0, r.geo.seg.length).forEach((x) => {
+          const p1 = r.geo.pts[x.j + 1];
+          x.el.setAttribute("x2", f2(p1[0])); x.el.setAttribute("y2", f2(p1[1])); x.el.setAttribute("visibility", "visible");
+        });
+      }
       const runs = r.runs.map((run) => {
         const rs = styleOf(Object.assign({}, it, { certainty: run.certainty }), lid);
-        const band = run.uncertain ? path(g, { stroke: col("atlasUncertain"), "stroke-opacity": RD.band_opacity, "data-part": "band" }, RD.band_width_px) : null;
-        const line = path(g, { stroke: rs.stroke ? col(rs.stroke) : stroke, "data-part": run.uncertain ? "run-uncertain" : "run" }, +rs.width || w, rs.dash);
-        return { run, band, line };
+        const bandG = run.uncertain ? group({ stroke: col("atlasUncertain"), "stroke-opacity": RD.band_opacity, "data-part": "band" }, RD.band_width_px) : null;
+        const lineG = group({ stroke: rs.stroke ? col(rs.stroke) : stroke, "data-part": run.uncertain ? "run-uncertain" : "run" }, +rs.width || w, rs.dash);
+        return { run, band: bandG ? segLines(bandG, run.a, run.b) : null, line: segLines(lineG, run.a, run.b) };
       });
-      const trail = st.trail_px > 0 ? path(g, { stroke: col("atlasHighlight"), "data-part": "trail" }, w + 3) : null;
+      const trailG = st.trail_px > 0 ? group({ stroke: col("atlasHighlight"), "data-part": "trail" }, w + 3) : null;
+      const trail = trailG ? { g: trailG, lines: segLines(trailG, 0, r.geo.seg.length) } : null;
       const vg = svgEl("g", { "data-route-marks": r.id }, layerG[lid]);
       const chev = st.chevrons ? r.chevrons.map((c) => {
-        const o = svgEl("g", { opacity: 0 }, vg);
-        svgEl("path", { d: "M-6 -7L4 0L-6 7", fill: "none", stroke: col("atlasPaperLight"), "stroke-width": 7, "stroke-linecap": "round", "stroke-linejoin": "round" }, o);
-        svgEl("path", { d: "M-6 -7L4 0L-6 7", fill: "none", stroke, "stroke-width": 3.5, "stroke-linecap": "round", "stroke-linejoin": "round" }, o);
+        const o = svgEl("g", { "stroke-opacity": 0 }, vg);
+        // two strokes as <line>s (round caps): Chromium caches the raster of small moving <path>s across frames
+        [[col("atlasPaperLight"), 7], [stroke, 3.5]].forEach(([c, sw]) => {
+          svgEl("line", { x1: -6, y1: -7, x2: 4, y2: 0, stroke: c, "stroke-width": sw, "stroke-linecap": "round" }, o);
+          svgEl("line", { x1: -6, y1: 7, x2: 4, y2: 0, stroke: c, "stroke-width": sw, "stroke-linecap": "round" }, o);
+        });
         return { c, o };
       }) : [];
       let head = null;
@@ -269,35 +298,48 @@
         const p = started ? RT.progress(r.win, t) : 0;
         const a = started ? p * geo.total : -1;
         const fade = t <= r.end ? 1 : Math.max(0, 1 - (t - r.end) / RD.head_fade_s);
-        if (v.ghost) v.ghost.setAttribute("opacity", started ? RD.ghost_opacity : 0);
+        // fades use stroke-opacity on the strokes, never group opacity (a group with opacity < 1 is composited
+        // offscreen, and Chromium's raster of it depends on earlier frames)
+        if (v.ghost) v.ghost.setAttribute("stroke-opacity", started ? RD.ghost_opacity : 0);
+        // segment j shown from its start up to min(its end, hi) and from max(its start, lo)
+        const showSeg = (x, lo, hi) => {
+          const j = x.j, c0 = geo.cum[j], c1 = geo.cum[j + 1];
+          const P = geo.pts, L = geo.seg[j];
+          if (!(hi > c0) || !(lo < c1) || !(hi > lo)) {   // hidden, collapsed to its start (no state from earlier seeks)
+            x.el.setAttribute("x1", f2(P[j][0])); x.el.setAttribute("y1", f2(P[j][1]));
+            x.el.setAttribute("x2", f2(P[j][0])); x.el.setAttribute("y2", f2(P[j][1]));
+            x.el.setAttribute("visibility", "hidden");
+            return;
+          }
+          const at = (q) => { const u = (q - c0) / L; return [P[j][0] + (P[j + 1][0] - P[j][0]) * u, P[j][1] + (P[j + 1][1] - P[j][1]) * u]; };
+          const p0 = lo > c0 ? at(lo) : P[j], p1 = hi < c1 ? at(hi) : P[j + 1];
+          x.el.setAttribute("x1", f2(p0[0])); x.el.setAttribute("y1", f2(p0[1]));
+          x.el.setAttribute("x2", f2(p1[0])); x.el.setAttribute("y2", f2(p1[1]));
+          x.el.setAttribute("visibility", "visible");
+        };
         v.runs.forEach((x) => {
-          const d = a > 0 ? ptsD(RT.partial(geo, x.run, a)) : "";
-          x.line.setAttribute("d", d);
-          if (x.band) x.band.setAttribute("d", d);
+          x.line.forEach((sl) => showSeg(sl, 0, a));
+          if (x.band) x.band.forEach((sl) => showSeg(sl, 0, a));
         });
         if (v.trail) {
-          v.trail.setAttribute("d", a > 0 && fade > 0 ? sliceD(geo, Math.max(0, a - v.trailPx), a) : "");
-          v.trail.setAttribute("opacity", (RD.trail_opacity * fade).toFixed(4));
+          const on = a > 0 && fade > 0;
+          v.trail.lines.forEach((sl) => showSeg(sl, on ? Math.max(0, a - v.trailPx) : 0, on ? a : -1));
+          v.trail.g.setAttribute("stroke-opacity", (RD.trail_opacity * fade).toFixed(4));
         }
         v.chev.forEach((x) => {
           const op = a < x.c[0] ? 0 : Math.min(1, (a - x.c[0]) / RD.chevron_fade_px);
-          x.o.setAttribute("opacity", op.toFixed(4));
-          if (op > 0) {
-            const u = (x.c[1] / mapW), vv = (x.c[2] / mapH);
-            const xy = H.toViewport(u, vv, cam, vp);
-            x.o.setAttribute("transform", `translate(${f2(xy[0])},${f2(xy[1])}) rotate(${(Math.atan2(x.c[4], x.c[3]) * 180 / Math.PI).toFixed(2)})`);
-          }
+          x.o.setAttribute("stroke-opacity", op.toFixed(4));
+          // set every frame, hidden or not: the DOM is a pure function of t (no state left from earlier seeks)
+          const xy = H.toViewport(x.c[1] / mapW, x.c[2] / mapH, cam, vp);
+          x.o.setAttribute("transform", `translate(${f2(xy[0])},${f2(xy[1])}) rotate(${(Math.atan2(x.c[4], x.c[3]) * 180 / Math.PI).toFixed(2)})`);
         });
-        let hxy = null;
-        if (a >= 0) {
-          const q = RT.pointAt(geo, a);
-          hxy = H.toViewport(q[0] / mapW, q[1] / mapH, cam, vp);
-          if (v.head) {
-            v.head.setAttribute("opacity", fade.toFixed(4));
-            v.head.setAttribute("transform", `translate(${f2(hxy[0])},${f2(hxy[1])})`);
-          }
-        } else if (v.head) v.head.setAttribute("opacity", 0);
-        routeState.push({ id: r.id, p, a, head: hxy });
+        const q = RT.pointAt(geo, a >= 0 ? a : 0);
+        const hxy = H.toViewport(q[0] / mapW, q[1] / mapH, cam, vp);
+        if (v.head) {
+          v.head.setAttribute("opacity", a >= 0 ? fade.toFixed(4) : "0");
+          v.head.setAttribute("transform", `translate(${f2(hxy[0])},${f2(hxy[1])})`);
+        }
+        routeState.push({ id: r.id, p, a, head: a >= 0 ? hxy : null });
       });
       scaled.forEach((sg) => {
         sg.el.setAttribute("stroke-width", (sg.width / m.scale).toFixed(4));
@@ -445,7 +487,7 @@
     const evAt = (e) => (e.at_s != null ? +e.at_s : e.fallback_s != null ? +e.fallback_s : 0);
     const reveal = evs.find((e) => e.action === "reveal");
     const rAt = reveal ? evAt(reveal) : 0, rDur = reveal ? +reveal.duration_s || 0.8 : 0.8;
-    Stage.tl.fromTo(svg, { opacity: 0 }, { opacity: 1, duration: rDur, ease: H.gsapEase((reveal && reveal.ease) || "soft_out"), immediateRender: true }, rAt);
+    Stage.tl.fromTo(svgTop ? [svg, svgTop.parentNode] : svg, { opacity: 0 }, { opacity: 1, duration: rDur, ease: H.gsapEase((reveal && reveal.ease) || "soft_out"), immediateRender: true }, rAt);
     let k = 0;
     const timing = (id) => {
       const ev = evs.find((e) => e.action === "place" && e.target === id);
@@ -490,6 +532,10 @@
         x.outer.setAttribute("transform", `translate(${f2(xy[0] + x.pl.dx)},${f2(xy[1] + x.pl.dy)})`);
       });
       if (routeViews.length) drawRoutes(t, cam, m);
+      // The route layer changes in part every frame; a partly invalidated layer is re-rasterised only inside the damaged
+      // rect, and Chromium's antialiasing there depends on earlier frames. A sub-pixel shift that differs for every
+      // time (< 1e-4 px, a pure function of t) invalidates the whole layer, so each frame is rasterised from scratch.
+      if (svgTop) svgTop.setAttribute("transform", `translate(${(((t * 1000) % 97) * 1e-6).toFixed(9)} 0)`);
       Stage._historyCam = cam;
       Stage._historyRoutes = routeState;
     };
