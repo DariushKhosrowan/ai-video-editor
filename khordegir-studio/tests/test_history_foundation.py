@@ -213,7 +213,7 @@ def test_project_registry_merges_but_never_overrides(tmp_path):
     assert any("defined in both" in m for _, m in reg.issues)
     p = _write_registry(tmp_path, [_asset(id="map.project.b")])
     reg = load_for_project(tmp_path, {"asset_registry": p.name})
-    assert reg.issues == [] and reg.ids() == ["map.project.b", "map.synthetic.open_valley"]
+    assert reg.issues == [] and reg.ids() == ["geo.ne50m.east_med", "map.project.b", "map.synthetic.open_valley"]
 
 
 # ------------------------------------------------------------------------------------------- scene validation

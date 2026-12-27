@@ -31,9 +31,10 @@ P = DT.parse_temporal
 
 # ------------------------------------------------------------------------------------------- contract
 def test_contract_is_an_additive_minor_bump():
-    assert C.CONTRACT_VERSION == "1.1.0"
+    assert C.parse_version(C.CONTRACT_VERSION) >= (1, 1, 0)  # 1.1 = dates; later minors stay additive
     assert C.compatibility("hsd/1.0.0")[0] and C.compatibility("hsd/1.1")[0]   # 1.0 projects still load
-    assert not C.compatibility("hsd/1.2")[0]
+    have = C.parse_version(C.CONTRACT_VERSION)
+    assert not C.compatibility(f"hsd/{have[0]}.{have[1] + 1}")[0]
     assert "chronology" in C.SCENE_COLLECTIONS and C.SCENE_COLLECTIONS["chronology"]["factual"]
     assert "date" in C.SCENE_COLLECTIONS["territories"]["optional"]
     assert {"period", "chronology_order"} <= set(C.SCENE_TOP_KEYS)
@@ -513,7 +514,7 @@ def test_history_cli_json_has_coverage_and_is_reproducible(tmp_path, scene_templ
     assert r1.returncode == 0, r1.stdout + r1.stderr
     assert r1.stdout == r2.stdout
     rep = json.loads(r1.stdout)
-    assert rep["contract"] == "hsd/1.1.0" and rep["source_coverage"]["summary"]["claims"] == 6
+    assert rep["contract"] == f"hsd/{C.CONTRACT_VERSION}" and rep["declared_contract"] == "hsd/1.1.0" and rep["source_coverage"]["summary"]["claims"] == 6
     txt = run()
     assert txt.returncode == 0 and "claims 6 · sourced 4 · uncertain 2" in txt.stdout and "unused sources src.unused" in txt.stdout
 

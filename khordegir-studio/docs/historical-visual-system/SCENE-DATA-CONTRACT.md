@@ -212,7 +212,7 @@ Warnings:
 
 Schema validation proves structure only; it does not prove that the facts are true or assets are licensed.
 
-## 11. Implemented contract — HSD 1.1.0 (Phases 1.1–1.2)
+## 11. Implemented contract — HSD 1.2.0 (Phases 1.1–1.3, 2.1)
 
 Everything above is the design. This section states what the code enforces today. The single machine-readable
 source is `khordegir/history/contract.py`; the JSON Schemas in `schemas/` mirror it for external tools.
@@ -221,9 +221,9 @@ source is `khordegir/history/contract.py`; the JSON Schemas in `schemas/` mirror
 
 | Version | Value | Where | Rule |
 |---|---|---|---|
-| HSD contract | `1.1.0` | `video.yaml → history.contract` (`hsd/1.1.0`, `hsd/1.1` or `1.1`; `1.0` still accepted) | same MAJOR, MINOR not newer than the Studio's; anything else is a blocking lint error, never reinterpreted. A field added in a later minor (`contract.FIELD_SINCE`) is an ERROR in data that declares an older minor |
+| HSD contract | `1.2.0` (1.1 = dates, Phase 1.2; 1.2 = map frame / features / layers / legend, Phase 2.1) | `video.yaml → history.contract` (`hsd/1.2.0`, `hsd/1.2` or `1.2`; `1.0` / `1.1` still accepted) | same MAJOR, MINOR not newer than the Studio's; anything else is a blocking lint error, never reinterpreted. A field added in a later minor (`contract.FIELD_SINCE`) is an ERROR in data that declares an older minor |
 | Asset registry format | `1.0.0` | `registry.json → registry_version` | same rule |
-| Engine | `1.2.0` (1.1.0 = Phase 1.1; 1.2.0 = Phase 1.3 Stage core) | `contract.ENGINE_VERSION` | part of every fingerprint; bump on any behaviour change that can alter output |
+| Engine | `1.3.0` (1.1.0 = Phase 1.1; 1.2.0 = Phase 1.3 Stage core; 1.3.0 = Phase 2.1 cartographic layers) | `contract.ENGINE_VERSION` | part of every fingerprint; bump on any behaviour change that can alter output |
 | Theme | `mazda-living-atlas` `1.0.0` | `version:` in `Stage.defineTheme({...})` | bump on any token/type/motion change; the theme file's sha256 is part of the fingerprint |
 
 ### 11.2 Project block (`video.yaml`, schema `schemas/history-project.schema.json`)
@@ -256,8 +256,8 @@ themes, source_url, license_url, historical_refs, dimensions, notes`).
 ### 11.4 Scene payload (validated now, rendered from Phase 2)
 
 `validate_scene` checks the keys `id, contract, seed, period_label, period, chronology_order, coordinate_space,
-map_asset, source_refs, asset_refs, places, routes, territories, edges, chronology, events` with the rules of §3–§5
-and §10 (dates: §11.6): slug ids unique per scene,
+map_asset, source_refs, asset_refs, map, layers, legend, places, routes, territories, edges, features, chronology, events`
+with the rules of §3–§5 and §10 (dates: §11.6, maps: §11.9): slug ids unique per scene,
 normalised `[0, 1]` coordinates, controlled enums, `certainty: high|medium` requires `source_refs` (or lower the
 certainty), every reference resolves (sources, places, event targets, assets), every event has explicit timing
 (`cue` + `fallback_s`, `at_s` or `at`; never both `at_s` and `at`), `0 < duration_s <= 30`, easing only from
@@ -346,3 +346,92 @@ the fingerprint (it is derived from the same data).
   duration_s, ease}`; `0 <= at_s, duration_s <= 30`; `ease` a contract token.
 - Project-local registries (`history.asset_registry: <path>`) are validated by lint but not yet exported to the
   Stage; `history_map` draws built-in registry assets only (Phase 2).
+
+### 11.9 Maps — cartographic data model, projections and layers (HSD 1.2, engine 1.3.0, Phase 2.1)
+
+`history_map` has two modes. **Image mode** (`map_asset`, Phase 1.3) is unchanged. **Map mode** (`map:`) draws
+every layer from data. `map` and `map_asset` are mutually exclusive; `features`, `layers` and `legend` need `map`.
+Python: `khordegir/history/{projection,cartography,labels,map_plan}.py`; Stage twin: `stage/history-carto.js`
+(`Stage.history.carto`, included by `history-core.js`). Tables (kinds, layers, styles, label classes, font metrics)
+are exported to the Stage in `history-contract.js` (`carto`), so they are written once.
+
+**Frame and projection chain** — `map: {projection, bounds: [west, south, east, north], center_lon?,
+standard_parallel?, basemap?, graticule_step?}`:
+
+| Projection | Kind | Formula (λ = lon − center_lon, φ = lat, radians) | Parity Python ↔ JS |
+|---|---|---|---|
+| `equirectangular` | plate carrée | x = λ·cos φ₁ (φ₁ = `standard_parallel`), y = φ | ≤ 1e-12 (one `cos`) |
+| `web_mercator` | conformal | x = λ, y = ln tan(π/4 + φ/2); \|lat\| ≤ 85.05112878 | ≤ 1e-12 (`log`, `tan`) |
+| `natural_earth` | compromise (Natural Earth I, Šavrič et al. 2011) | polynomials in φ | bit-identical (+ − × ÷ only) |
+
+Explicit defaults: `center_lon` = middle of the bounds, `standard_parallel` = middle latitude, `graticule_step` = 5°.
+Bounds must have west < east (no antimeridian crossing) and south < north. lon/lat → projected → normalised
+`map_viewbox` [0, 1]² over the **exact projected bounding box** of the bounds (origin top-left, north up) → map
+pixels (`MAP_WIDTH` 1600 × 1600·height/width) → viewport through the Phase 1.3 camera (`stage_math`, cover fit). Inverses:
+closed form, natural_earth by a fixed 12-step Newton iteration. Keep the bounds ≥ 1° inside a basemap's coverage:
+on curved meridians (natural_earth) the projected box shows a little beyond the bounds' corners.
+
+**Features** — `features: [{id, kind, geometry: {type, coordinates, space}, label?, label_at?, priority?, certainty?,
+date?, date_label?, source_refs?, style?}]` (one id namespace with the other collections; event `target` may name one):
+
+| Kind | Geometry | Layer | Historical claim (certainty required) | Label class |
+|---|---|---|---|---|
+| `land`, `water`, `lake` | point (label only) / polygon / multipolygon | land / water / lakes | no | area / water |
+| `coastline` | line / multiline | coastline | no | water |
+| `river` | point (label only) / line / multiline | rivers | no | water |
+| `mountain` | point (symbol) / line / polygon | terrain (hatched) | no | area (point: point) |
+| `forest`, `desert` | point (label only) / polygon | forest (dots) / desert (stipple) | no | area |
+| `border_modern` | line | borders_modern | no | area |
+| `border_historical` | line | borders_historical | **yes** | area |
+| `empire`, `province` | polygon / multipolygon | territories (clipped to the basemap's land) | **yes** | territory / territory_minor |
+| `city`, `capital`, `port`, `fortress`, `battle` | point (symbol) | symbols | **yes** | point / point_major / point_battle |
+| `road`, `trade_route`, `military_route` | line / multiline | roads / routes | **yes** | route |
+| `annotation` | point | labels | no | annotation |
+
+- `geometry.type`: `point | line | multiline | polygon | multipolygon` (GeoJSON nesting). `space`: `lonlat`
+  (default; needs the frame) or `normalized` ([0, 1]). lon ∈ [-180, 180], lat ∈ [-90, 90] (web_mercator ±85.05…).
+  A polygon ring needs ≥ 4 positions and must be **closed** (first = last); a line ≥ 2.
+- Historical kinds require `certainty`; `high | medium` require `source_refs`; low / disputed / unknown are drawn
+  **dashed** (outlines, lines, hollow dashed symbols) with lighter fills, and the legend explains the dash.
+  Physical kinds may carry certainty / sources but need not. `date` uses §11.6 (bad dates are ERRORs).
+- `style: {color: <atlas token>, line: solid|dashed|dotted, width: 0.5–12 px}` — raw colours are refused (the
+  theme's atlas tokens are the only palette). `priority: primary|secondary|minor` (default secondary).
+- Places (`places`, normalised) are drawn in map mode as symbols too (`kind` city/settlement/landmark/region → city,
+  port → port, fort/camp → fortress).
+- ERROR: unknown kind (with a "did you mean"), wrong geometry for the kind, bad coordinates, unclosed ring, lon/lat
+  without a frame, unknown fields. WARN: a lon/lat feature entirely outside the bounds.
+
+**Layer stack** — fixed vocabulary and default order (bottom → top): `water, land, terrain, desert, forest, lakes,
+rivers, coastline, graticule, territories, borders_modern, borders_historical, roads, routes, symbols, labels, legend`.
+`layers:` replaces it with an explicit ordered list of ids or `{id, visible, opacity}` — only listed layers are drawn,
+in that order (unknown / duplicate id = ERROR; `land` before `water` or anything after `labels` = WARN). Strokes and
+dashes are in screen pixels (constant while the camera zooms); fills, hatching and stipple are in map space. Styles:
+`cartography.LAYER_STYLES` / `KIND_STYLES` (atlas tokens only; a theme without them gets the §11.1 contract defaults).
+
+**Basemap** — `map.basemap`: a registry asset of kind `map_base` and format `geojson` whose features carry
+`properties.kind` in `land | coastline | river | lake`. Built-in: `geo.ne50m.east_med` — Natural Earth 1:50m
+(public domain, pinned commit and input hashes in the registry / file), clipped to lon 16–56°E, lat 20–46°N,
+simplified (Douglas–Peucker 0.02°, 3 decimals, 85 KB) by `tools/build_naturalearth_geodata.py`; modern canals and
+reservoirs removed. **Modern geography**: ancient shorelines differed; a scene must say so (the example does). The
+Stage reads the generated `stage/history-geodata.js` (on demand, by `<script>`, never the network); it refuses a
+basemap whose sha256 differs from the registry. Unlabelled: names are added as features.
+
+**Labels** — every feature/place with `label` whose layer and the `labels` layer are visible. Width = Σ advance
+widths of the bundled Inter 400/600 (`history/data/label-metrics.json`, from the font files by
+`tools/build_label_metrics.py`; unknown characters use the mean a–z advance) + letter-spacing + padding. Requests
+sorted by (priority rank + class rank, id); a point label tries E, W, NE, SE, NW, SW, N, S around its symbol, an
+area/water/route/annotation label its centre, then above / below. A slot is accepted only if, at **each of 5 camera
+samples** along the move, it lies inside the 24 px safe frame and overlaps no placed label, symbol, title cartouche or
+legend; otherwise the label is **dropped**, never overlapped (lint WARNs with the ids, at 16:9). Offsets stay
+constant in screen pixels while the camera moves. Anchors: `label_at`; a point; the middle vertex of the longest line
+part; the bounding-box centre of the largest polygon part.
+
+**Legend** — `legend: {show (default true), title (default "Legend"), position: bottom_right | bottom_left |
+top_right | top_left}`; rows in stack order for each visible layer / symbol kind present, plus "Dashed: uncertain /
+disputed" when a historical feature is uncertain. Its box is computed from the same font metrics (labels avoid it).
+
+**Parity and determinism** — `map_plan.plan(slide, W, H)` and `Stage.history.carto.plan` return the same frame,
+stack, camera samples, symbol positions, label placement and legend box; for natural_earth the whole plan is
+bit-identical (tests/test_history_map.py, node). The template draws one SVG (each layer a `<g>` in stack order, map
+layers under one camera matrix), no DOM measuring, no clock, no `Math.random` (paper grain via `Stage.history.rng`).
+Phases 2.2–2.4 add camera choreography / route animation, territory states and transitions, and map export tests.

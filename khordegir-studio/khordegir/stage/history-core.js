@@ -1,4 +1,4 @@
-/* Historical documentary visual system — Stage side (Phase 1.3). Loaded by stage.html after fx.js and
+/* Historical documentary visual system — Stage side (Phase 1.3; Phase 2.1 includes history-carto.js). Loaded by stage.html after fx.js and
    history-contract.js (generated from khordegir/history/contract.py + assets/history/registry.json).
 
    Stage.history gives historical templates the four things they may use, and nothing else:
@@ -146,4 +146,14 @@
     const c = (S.theme && (S.theme.colors || S.theme.tokens)) || {};
     return c[token] || HC.atlas_tokens[token] || null;
   };
+
+  /* Phase 2.1: the cartographic engine (Stage.history.carto) lives in history-carto.js next to this file. It is
+     included here, while the page is still parsing, so every Stage page that loads history-core.js (stage.html,
+     live_ui/stage.html, obs_stage/index.html) gets it without another <script> tag in those pages. */
+  try {
+    const cs = typeof document !== "undefined" && document.currentScript;
+    if (cs && cs.src && document.readyState === "loading" && !(S.history && S.history.carto)) {
+      document.write(`<script src="${new URL("history-carto.js", cs.src).href}?v=${encodeURIComponent(HC.engine_version)}"><\/script>`);
+    }
+  } catch (_) { /* node / tests load history-carto.js themselves */ }
 })();

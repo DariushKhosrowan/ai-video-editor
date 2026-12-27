@@ -19,9 +19,9 @@ import re
 from typing import Optional, Tuple
 
 CONTRACT_NAME = "hsd"
-CONTRACT_VERSION = "1.1.0"  # 1.1: historical dates & uncertainty (Phase 1.2, additive)
+CONTRACT_VERSION = "1.2.0"  # 1.1: historical dates & uncertainty (Phase 1.2); 1.2: map frame, features, layers, legend (Phase 2.1); additive
 REGISTRY_VERSION = "1.0.0"
-ENGINE_VERSION = "1.2.0"  # 1.2.0: Phase 1.3 Stage history core + history_map; bump on any behaviour change that can alter output
+ENGINE_VERSION = "1.3.0"  # 1.2.0: Phase 1.3 Stage history core + history_map; 1.3.0: Phase 2.1 cartographic layers. Bump on any behaviour change that can alter output
 
 # Stable identifiers: lowercase slug, dots / dashes / underscores allowed between segments.
 # Visible labels are never identifiers (SCENE-DATA-CONTRACT §3).
@@ -87,12 +87,16 @@ SCENE_COLLECTIONS = {
     "chronology": {"required": ("id", "label", "date", "certainty"),
                    "optional": ("date_label", "lane", "source_refs"),
                    "factual": True},
+    # map features (HSD 1.2, Phase 2.1): kind / geometry / label / style rules live in history/cartography.py
+    "features": {"required": ("id", "kind", "geometry"),
+                 "optional": ("label", "label_at", "priority", "certainty", "date", "date_label", "source_refs", "style"),
+                 "factual": True},
     "events": {"required": ("id", "action", "duration_s"),
                "optional": ("target", "cue", "fallback_s", "at_s", "at", "ease"),
                "factual": False},
 }
 SCENE_TOP_KEYS = ("id", "contract", "seed", "period_label", "period", "chronology_order", "coordinate_space",
-                  "map_asset", "source_refs", "asset_refs") + tuple(SCENE_COLLECTIONS)
+                  "map_asset", "source_refs", "asset_refs", "map", "layers", "legend") + tuple(SCENE_COLLECTIONS)
 # keys holding a machine date or range (khordegir/history/dates.py); `period` is the scene-level one
 DATE_FIELDS = ("date",)
 # chronology_order: "chronological" = the scene states its chronology items are listed in time order (checked);
@@ -102,6 +106,7 @@ CHRONOLOGY_ORDERS = ("chronological", "editorial")
 FIELD_SINCE = {
     ("scene", "period"): (1, 1), ("scene", "chronology_order"): (1, 1), ("scene", "chronology"): (1, 1),
     ("territories", "date"): (1, 1),
+    ("scene", "map"): (1, 2), ("scene", "features"): (1, 2), ("scene", "layers"): (1, 2), ("scene", "legend"): (1, 2),
 }
 ENUMS = {
     ("places", "kind"): ("city", "settlement", "port", "fort", "camp", "landmark", "region"),

@@ -1,7 +1,7 @@
 # Historical Visual System — Mazda Podcast / Khordegir Studio
 
 **Working name:** The Annotated Living Atlas.  
-**Status:** Optional theme shipped (PR #76). Phase 1.1 engine foundation implemented (`khordegir/history/`: contract versioning, asset registry, semantic validation in lint, fingerprint CLI). Map/battle/timeline renderers are not implemented yet — see [roadmap status](IMPLEMENTATION-ROADMAP.md) and [handoff](HANDOFF.md).
+**Status:** Optional theme shipped (PR #76). Phase 1 (foundation: contract, registry, validation, dates, Stage core) is complete; Phase 2.1 adds the cartographic data model, projections, map layers, labels and legend to `history_map` (map mode, Natural Earth basemap; `examples/history-map-layers`). Camera choreography, territory transitions, battle and timeline renderers are not implemented yet — see [roadmap status](IMPLEMENTATION-ROADMAP.md) and [handoff](HANDOFF.md).
 
 Three connected visual worlds:
 1. **The Atlas:** geography, historical borders, routes, trade, migration, campaign context and troop formations.

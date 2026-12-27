@@ -7,6 +7,100 @@ Newest checkpoint first.
 
 ---
 
+## Checkpoint: Phase 2.1 — Cartographic data model, projections and map layers (2026-12-27)
+
+Commit `feat(history): add cartographic data model, projections and map layers` on branch **`feat/history-2.1-map`**
+(from `feat/historical-visual-system-spec-v1` @ `9db0c5e`; `git log --oneline -- khordegir-studio/khordegir/history/cartography.py`).
+Not merged, no PR (owner's instruction). Phase **4.1 (timeline)** is built in parallel on its own branch by another
+session; both touch `contract.py` (versions), `validate.py`, `stage_export.py`, the roadmap table and this file → expect
+small textual conflicts at merge (see §6).
+
+### 1. Completed
+Phase 2 split into **2.1 / 2.2 / 2.3 / 2.4** (roadmap). **2.1** done: map data model, projections, static layers,
+labels and legend, rendered from data by the existing `history_map` template (map mode), with one real regional
+example through the real export.
+
+### 2. Implemented
+| File | What |
+|---|---|
+| `khordegir/history/projection.py` (new) | `equirectangular`, `web_mercator`, `natural_earth` (forward + inverse), `MapFrame` (explicit bounds + defaults, exact projected bbox → normalised `map_viewbox`, map pixel size, graticule), `frame_issues` |
+| `khordegir/history/cartography.py` (new) | 21 feature kinds (geometry types, layer, historical?, label class), geometry/feature/layer/legend validation, 17-layer stack + default order, atlas-token layer/kind styles, label classes, symbol radii, legend rows, basemap loader, label/symbol requests |
+| `khordegir/history/labels.py` (new) | font-metric text widths, deterministic collision-free placement (8 point / 3 area slots, 5 camera samples, dropped never overlapped), legend + cartouche boxes |
+| `khordegir/history/map_plan.py` (new) | `plan(slide, W, H)` — the whole map-mode plan (frame, stack, camera samples, symbols, labels, legend) as the Stage computes it; `dropped_labels` |
+| `khordegir/history/data/label-metrics.json` (new) | advance widths of bundled Inter 400/600 (from `tools/build_label_metrics.py`) |
+| `khordegir/history/contract.py` | `CONTRACT_VERSION` **1.2.0** (`map`, `features`, `layers`, `legend`; `FIELD_SINCE` 1.2), `ENGINE_VERSION` **1.3.0**, `features` collection |
+| `khordegir/history/validate.py` | `map_issues` (frame, map XOR map_asset, basemap asset kind/format, features, layers, legend, outside-bounds WARN); lint: history_map needs `map_asset` or `map`; WARN for labels dropped at 16:9 |
+| `khordegir/history/coverage.py` | physical features without certainty are not claims |
+| `khordegir/history/stage_export.py`, `khordegir/index.py` | `carto` tables in `history-contract.js`; generates `stage/history-geodata.js` (geojson basemaps); `is_current` checks both |
+| `khordegir/stage/history-carto.js` (new) | `Stage.history.carto` — JS twin of projection / cartography / labels / map_plan; on-demand basemap loading (`<script>`, sha256-checked against the registry) |
+| `khordegir/stage/history-core.js` | includes `history-carto.js` while the page parses (no new `<script>` tag in the locked `stage.html`) |
+| `khordegir/stage/history-contract.js`, `history-geodata.js` | GENERATED (`python3 -m khordegir index`) |
+| `khordegir/templates/history_map/template.js`, `schema.json` (v2) | map mode `buildMapMode()`: one SVG, a `<g>` per layer in stack order, map layers under the camera matrix with screen-pixel strokes/dashes, patterns (hatch/stipple/dots), territories clipped to land, symbols, SVG-text labels with halo, legend, cartouche, reveal/place timing, camera. **Image mode unchanged** |
+| `khordegir/assets/history/naturalearth/ne50m-east-med.geojson` + registry entry `geo.ne50m.east_med` | Natural Earth 1:50m land/coast/rivers/lakes, clipped lon 16–56 / lat 20–46, simplified, 85 KB, public domain, pinned commit + input hashes; modern canals/reservoirs removed |
+| `docs/historical-visual-system/tools/build_naturalearth_geodata.py`, `build_label_metrics.py` (new) | reproducible developer tools (not used at render time) |
+| `examples/history-map-layers/video.yaml` (new) | Eastern Mediterranean & Near East c. 600–450 BCE, illustrative: basemap, empire, mountains, desert, rivers/seas labels, Halys frontier, Royal Road, Xerxes' march, Phoenician lane, 13 sites + Marathon, annotation, legend; every historical feature has certainty + sources |
+| `tests/test_history_map.py` (new, 59) | projection math + reference values + round trips, frame→viewport chain, validation errors (bad coordinates, unknown kind, unclosed polygon, bad date, …), layer order/visibility, styles = atlas tokens, label non-overlap at every frame time, determinism + order independence, crowding/drops, lint WARN, basemap registry + generated file current + build tool reproducible, Python↔JS parity (projections, frames, graticule, stacks, text widths, placement, whole plan at 3 viewports), real Stage draws the plan |
+| `tests/test_history_stage.py`, `test_history_foundation.py`, `test_history_dates.py` | registry now has 2 assets; contract-version assertions no longer pinned to 1.1 |
+| docs | SCENE-DATA-CONTRACT §11 → HSD 1.2.0, engine 1.3.0, new **§11.9 Maps**; roadmap rows 2.1–2.4 + 2.1 acceptance; README status; this file |
+
+No AI images; no runtime network (basemap is a local registry file mirrored into a generated JS file); fonts bundled.
+
+### 3. Verification (run in `khordegir-studio/`, 2-CPU sandbox)
+- `python3 -m pytest -q tests/test_history_map.py tests/test_history_stage.py tests/test_history_foundation.py tests/test_history_dates.py tests/test_news_history_kit.py`
+  → **349 passed, 1 skipped** (the skip = basemap rebuild test; with `NATURAL_EARTH_DIR=<ne_50m inputs>` it passes: byte-identical asset)
+- `python3 -m pytest -q tests/test_schema_and_project.py tests/test_studio_motion_and_templates.py` → pass;
+  `tests/test_style_kit.py` needs `videos/` (not in this sparse checkout) — not run here.
+- `node --test tests/test_stage_render.mjs` → 20 pass / 18 fail — the same pre-existing 18 as Phase 1.3.
+- `npm run lint` (repo root) OK; `node --check` on the new/changed JS OK; `pyflakes khordegir/history/ tests/test_history_map.py` clean.
+- `python3 -m khordegir catalog --check` → `viral-v2: lock OK`; `--style viral-v1` → `viral-v1: lock OK` (no locked file touched).
+- `python3 docs/historical-visual-system/tools/validate_examples.py` → all checks pass.
+- `python3 -m khordegir lint examples/history-map-layers` → 0 errors, 0 warnings; `history-stage-smoke`, `history-foundation` → 0/0.
+- `python3 -m khordegir history examples/history-map-layers` → hsd/1.2.0, engine 1.3.0, asset `geo.ne50m.east_med`,
+  claims 18 · sourced 18 · invalid 0, fingerprint `a0a28362f6b6…` (stable).
+- **Export**: `python3 -m khordegir render examples/history-map-layers --fps 30 -o /tmp/h21-rN --no-frame-cache` ×2 (~40 s each).
+  `ffprobe`: h264 High, yuv420p, 1920×1080, r/avg_frame_rate 30/1, nb_frames 150 (counted 150), duration 5.000000 s, 1 stream.
+  Both mp4 sha256 `c18b47a4591cb2d36703bfdf0ef24632ca7820e66cbe37b313dee4960564c211`; `ffmpeg -f framemd5` identical
+  (150 frames, 138 distinct) → **byte-identical**.
+- **Smoke unchanged**: `examples/history-stage-smoke` re-rendered with this engine → sha256 `c6965d35…361b`, the same
+  file and per-frame md5 list as Phase 1.3 (image mode untouched; no re-fingerprint needed).
+- Real Stage: `test_real_stage_draws_the_example_plan` loads the example in the real `stage.html` (network blocked):
+  labels/slots, layer order and drawn labels equal the Python plan; basemap drawn; no console errors.
+
+### 4. Not completed (by design → 2.2–2.4)
+- Camera choreography (focus / follow route / multi-step), route draw-on and direction (2.2); territory states and
+  transitions (2.3); multi-beat, 9:16 and preview↔export map checks, large-layer performance (2.4).
+- Frames crossing the antimeridian; labels along curved lines; per-script metrics (non-Latin labels use a fallback
+  width); project-local geojson basemaps are validated but only built-in ones are exported to the Stage.
+- The editor's generic inspector shows `map` / `features` / `layers` as text (structured editor = Phase 7).
+
+### 5. Next assignment
+**Phase 2.2 — camera choreography and route animation.** First task: `camera.moves: [{to: {x, y, zoom} | focus:
+<feature id>, at_s, duration_s, ease}]` (keep the 1.3 single-move form), with `focus` resolved through the 2.1 frame
+(`label_anchor`) and the label placer's camera samples extended to all moves; then `draw` events for route/road
+features (stroke-dashoffset draw-on, direction arrows) — Python twin + node parity + render-twice framemd5.
+
+### 6. Known issues
+- Merge with 4.1: both bump `CONTRACT_VERSION`/`ENGINE_VERSION` and extend `SCENE_TOP_KEYS`/`SCENE_COLLECTIONS`,
+  `stage_export.stage_payload` and docs → resolve by keeping both additions, pick the next free versions, run
+  `python3 -m khordegir index` and all history tests.
+- `MapFrame` default `standard_parallel` / `center_lon` are the bounds' middles (explicit, documented); natural_earth
+  shows a sliver beyond the bounds near curved meridians — keep bounds ≥ 1° inside the basemap's coverage.
+- Label placement guarantees no overlap at 5 camera samples + is test-checked at 51 frame times for the example; a
+  very fast, very large zoom could still bring two labels together between samples (2.2 should sample all moves).
+- The basemap is modern geography; ancient coastlines differ (stated in the registry, the legend and the example).
+- `render` creates `.venv` at the worktree root and `lint` writes `script.md` / `out/` next to `video.yaml`; neither is committed.
+
+### 7. Instructions for the next session
+1. `git fetch origin`; check whether `feat/history-2.1-map` (and 4.1) were merged into `feat/historical-visual-system-spec-v1`.
+2. Read this file, the roadmap table, SCENE-DATA-CONTRACT §11 (esp. §11.8 stage, §11.9 maps).
+3. `python3 -m pytest -q tests/test_history_map.py tests/test_history_stage.py` (node + Playwright Chromium for parity / browser tests).
+4. Output-affecting change → bump `ENGINE_VERSION`, `python3 -m khordegir index`, render the example twice and compare `framemd5`;
+   check the smoke example still matches `c6965d35…361b` when image mode is untouched.
+5. New basemap: build it with `tools/build_naturalearth_geodata.py` (or an equivalent local tool), register it with sha256,
+   licence, source URL, then `khordegir index` (regenerates `history-geodata.js`).
+
+---
+
 ## Checkpoint: Phase 1.3 — Stage-side history foundation + smoke render (2026-12-27)
 
 > **Merge checkpoint (2026-12-27):** Phase 1.2 (`3094242`) and Phase 1.3 (`9866284`) were built in parallel on
