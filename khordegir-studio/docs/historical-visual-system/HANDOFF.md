@@ -13,7 +13,7 @@ Branch `feat/history-2.2-camera-routes` (from `feat/historical-visual-system-spe
 `/workspace/work/wt-hist-2-2` (sparse: no `videos/`, `src/assets/`, `khordegir/assets/music/`). WIP commits; no PR, no merge.
 
 **Done so far**
-1. `STEP1` — camera choreography math: `khordegir/history/choreo.py` (views `{x,y,zoom}` / `{focus}` / `{fit, padding}`,
+1. `cb288da` — camera choreography math: `khordegir/history/choreo.py` (views `{x,y,zoom}` / `{focus}` / `{fit, padding}`,
    keyframes timed by `at_s` / `cue`+`fallback_s` / `on: <event id>` (+`on_edge`, `delay_s`), holds between moves,
    `camera_at_track`, label samples at keyframes + eased-progress 0.25/0.5/0.75 with sqrt zooms, lint
    `choreography_issues`); `labels.place(..., rest)` travel rule (visible boxes only; rest samples inside the safe frame);
