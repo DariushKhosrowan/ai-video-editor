@@ -20,14 +20,14 @@ Branch `feat/history-2.2-camera-routes` (from `feat/historical-visual-system-spe
    `map_plan.plan` → `track`, `rest`; JS twin `Cc.choreo` in `stage/history-carto.js`; lint hook in `validate.py`;
    `tests/test_history_motion.py` (Python + node parity, bit-identical plan).
 
-2. `STEP2` — routes: `khordegir/history/routes.py` (arc length in projected map px with sqrt → bit-identical,
+2. `cf798d5` — routes: `khordegir/history/routes.py` (arc length in projected map px with sqrt → bit-identical,
    `point_at`, `nearest`, per-segment certainty `segments` → runs, `partial`, fixed chevrons every 110 map px,
    `reveal_route` windows incl. `targets` + `stagger_s`, `pass_time` for waypoints / route label, `follow_route`
    camera segments with smoothing, offset, zoom, blend) joined into `choreo.build_track`; `map_plan.plan` → `routes`;
    JS twin `Cc.routes`; tests in `tests/test_history_motion.py` (17, incl. node parity).
 
 **Next step**: template rendering in `templates/history_map/template.js` (camera track, animated route runs +
-uncertainty band + chevrons + head + trail + ghost, waypoint / label reveal at pass times). Then: template rendering → validation (events `reveal_route` / `follow_route`, `segments`, `waypoints`, contract 1.4.0,
+uncertainty band + chevrons + head + trail + ghost, waypoint / label reveal at pass times). Then: validation (events `reveal_route` / `follow_route`, `segments`, `waypoints`, contract 1.4.0,
 engine 1.5.0) → example `history-route-campaign` + renders → docs.
 
 **Verify**: `cd khordegir-studio && python3 -m khordegir index && python3 -m pytest -q tests/test_history_motion.py tests/test_history_map.py tests/test_history_stage.py`
