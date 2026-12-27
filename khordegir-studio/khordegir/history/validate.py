@@ -538,9 +538,13 @@ def slide_scene_issues(vdir: Path, doc: Dict[str, Any], slides: List[Any], schem
             if gone:
                 res.append((idx, "WARN", f"history scene: {len(gone)} label(s) have no free position at 16:9 and are not "
                                          f"drawn: {', '.join(gone)} (raise their priority, shorten them or zoom in)"))
-        if "camera" in s:  # history_map camera move (template field, Phase 1.3; stage_math.camera_issues)
-            from .stage_math import camera_issues
-            res.extend((idx, lvl, f"history scene: {msg}") for lvl, msg in camera_issues(s["camera"]))
+        if "camera" in s:  # history_map camera: Phase 1.3 single move, or Phase 2.2 choreography (choreo.py)
+            from . import choreo as CH
+            if CH.is_choreography(s["camera"]):
+                res.extend((idx, lvl, f"history scene: {msg}") for lvl, msg in _choreography_lint(s, doc))
+            else:
+                from .stage_math import camera_issues
+                res.extend((idx, lvl, f"history scene: {msg}") for lvl, msg in camera_issues(s["camera"]))
         if aliases.get(str(s.get("template", "")).strip()) == "history_timeline":  # Phase 4.1 (timeline_math)
             from .timeline_math import timeline_issues
             dur = s.get("duration")
@@ -558,3 +562,36 @@ def slide_scene_issues(vdir: Path, doc: Dict[str, Any], slides: List[Any], schem
             else:
                 seen[sid] = idx
     return res
+
+
+def _slide_size(s: Dict[str, Any], doc: Dict[str, Any]) -> Tuple[int, int]:
+    fmt = str(s.get("format") or doc.get("format") or "16:9")
+    return {"9:16": (1080, 1920), "1:1": (1080, 1080)}.get(fmt, (1920, 1080))
+
+
+def _slide_duration(s: Dict[str, Any]) -> Optional[float]:
+    d = s.get("duration")
+    return float(d) if isinstance(d, (int, float)) and not isinstance(d, bool) and d > 0 else None
+
+
+def _choreography_lint(s: Dict[str, Any], doc: Dict[str, Any]) -> List[Tuple[str, str]]:
+    """Phase 2.2: camera keyframes (+ follow_route segments) resolved for the slide's frame and export size."""
+    from . import choreo as CH
+    from . import stage_math as M
+    from .projection import MapFrame, ProjectionError
+    scene = scene_of(s)
+    frame = vp = None
+    if isinstance(s.get("map"), dict):
+        try:
+            frame = MapFrame(s["map"])
+        except ProjectionError:
+            frame = None
+    if frame is None:
+        return [("ERROR", "camera keyframes need map mode (a valid map: frame)")]
+    w, h = _slide_size(s, doc)
+    vp = M.viewport(w, h, frame.width, frame.height, "cover")
+    dur = _slide_duration(s)
+    out = []
+    if dur is None:
+        out.append(("INFO", "no explicit duration — camera keyframes are not checked against the slide length"))
+    return out + CH.choreography_issues(s["camera"], scene, dur, frame, vp)

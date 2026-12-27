@@ -113,12 +113,20 @@ def _hit(a: Sequence[float], b: Sequence[float]) -> bool:
 
 
 def place(requests: Sequence[Mapping[str, Any]], width: float, height: float,
-          obstacles: Sequence[Sequence[Sequence[float]]] = ()) -> List[Dict[str, Any]]:
+          obstacles: Sequence[Sequence[Sequence[float]]] = (), rest: Optional[Sequence[bool]] = None
+          ) -> List[Dict[str, Any]]:
     """requests: [{id, text, cls, rank, mode: point|area, r, pts: [[x, y] per camera sample]}] in viewport px.
     obstacles: one list of boxes [x, y, w, h] per obstacle, one box per camera sample (a fixed obstacle repeats its
     box). A slot is taken only when, at every camera sample, it lies inside the safe frame and overlaps nothing.
     → [{id, placed, slot, x, y, w, h, dx, dy}] sorted by (rank, id); x/y = the box at the first sample,
-    dx/dy = box origin − anchor (constant in screen pixels)."""
+    dx/dy = box origin − anchor (constant in screen pixels).
+
+    ``rest`` (Phase 2.2 camera choreography, one flag per sample): the camera travels far, so a label may leave the
+    frame. Then a sample only constrains a box that is visible (intersects the viewport): it must overlap nothing
+    there, and at a rest sample (where the camera holds) it must also lie inside the safe frame (never cut by the
+    edge while the view is still). ``rest=None`` keeps the Phase 2.1 rule (inside the safe frame at every sample)."""
+    if rest is not None:
+        return _place_travel(requests, width, height, obstacles, rest)
     order = sorted(requests, key=lambda q: (q["rank"], q["id"]))
     taken: List[Sequence[Sequence[float]]] = [list(o) for o in obstacles]
     out: List[Dict[str, Any]] = []
@@ -199,3 +207,43 @@ def cartouche_box(title: str, period_label: str) -> Optional[Tuple[float, float,
             w = pw
         h = h + 6 + CART_PERIOD * 1.2
     return (CART_LEFT, CART_TOP, w + 2 * CART_PAD_X + 8, h + 8)
+
+
+def _place_travel(requests: Sequence[Mapping[str, Any]], width: float, height: float,
+                  obstacles: Sequence[Sequence[Sequence[float]]], rest: Sequence[bool]) -> List[Dict[str, Any]]:
+    order = sorted(requests, key=lambda q: (q["rank"], q["id"]))
+    taken: List[Sequence[Sequence[float]]] = [list(o) for o in obstacles]
+    out: List[Dict[str, Any]] = []
+    for q in order:
+        w, h = label_box_size(q["text"], q["cls"])
+        slots = POINT_SLOTS if q["mode"] == "point" else AREA_SLOTS
+        pts = q["pts"]
+        hit = None
+        for s in slots:
+            ox, oy = _slot(s, 0.0, 0.0, w, h, q["r"])
+            boxes = []
+            ok = True
+            for k, (x, y) in enumerate(pts):
+                bx = x + ox
+                by = y + oy
+                box = (bx, by, w, h)
+                boxes.append(box)
+                if not (bx < width and by < height and bx + w > 0 and by + h > 0):
+                    continue  # off screen at this sample
+                if rest[k] and (bx < MARGIN or by < MARGIN or bx + w > width - MARGIN or by + h > height - MARGIN):
+                    ok = False
+                    break
+                if any(_hit(box, t[k]) for t in taken):
+                    ok = False
+                    break
+            if ok:
+                hit = (s, ox, oy, boxes)
+                break
+        if hit is None:
+            out.append({"id": q["id"], "placed": False, "slot": None, "x": 0.0, "y": 0.0, "w": w, "h": h, "dx": 0.0, "dy": 0.0})
+            continue
+        s, ox, oy, boxes = hit
+        taken.append(boxes)
+        out.append({"id": q["id"], "placed": True, "slot": s, "x": boxes[0][0], "y": boxes[0][1], "w": w, "h": h,
+                    "dx": ox, "dy": oy})
+    return out

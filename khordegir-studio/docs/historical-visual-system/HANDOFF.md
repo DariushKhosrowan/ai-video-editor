@@ -7,6 +7,31 @@ Newest checkpoint first.
 
 ---
 
+## Phase 2.2 in progress — Resume here
+
+Branch `feat/history-2.2-camera-routes` (from `feat/historical-visual-system-spec-v1` @ `ff0789e`), worktree
+`/workspace/work/wt-hist-2-2` (sparse: no `videos/`, `src/assets/`, `khordegir/assets/music/`). WIP commits; no PR, no merge.
+
+**Done so far**
+1. `STEP1` — camera choreography math: `khordegir/history/choreo.py` (views `{x,y,zoom}` / `{focus}` / `{fit, padding}`,
+   keyframes timed by `at_s` / `cue`+`fallback_s` / `on: <event id>` (+`on_edge`, `delay_s`), holds between moves,
+   `camera_at_track`, label samples at keyframes + eased-progress 0.25/0.5/0.75 with sqrt zooms, lint
+   `choreography_issues`); `labels.place(..., rest)` travel rule (visible boxes only; rest samples inside the safe frame);
+   `map_plan.plan` → `track`, `rest`; JS twin `Cc.choreo` in `stage/history-carto.js`; lint hook in `validate.py`;
+   `tests/test_history_motion.py` (Python + node parity, bit-identical plan).
+
+**Next step**: routes — `khordegir/history/routes.py` (arc length in projected map px, point_at, partial runs per
+segment certainty, chevrons, waypoints / label pass times, `follow_route` segments in the track) + JS twin + tests.
+Then: template rendering → validation (events `reveal_route` / `follow_route`, `segments`, `waypoints`, contract 1.4.0,
+engine 1.5.0) → example `history-route-campaign` + renders → docs.
+
+**Verify**: `cd khordegir-studio && python3 -m khordegir index && python3 -m pytest -q tests/test_history_motion.py tests/test_history_map.py tests/test_history_stage.py`
+
+**Open decisions**: camera rotation not planned (north-up; labels / legend are screen-aligned); the Phase 1.3
+single-move `camera` keeps its own path (existing examples byte-identical); versions not bumped yet (done with validation).
+
+---
+
 ## Merge checkpoint: Phases 2.1 + 4.1 (2026-12-27)
 
 Phase 2.1 (`fd36bd5`, branch `feat/history-2.1-map`) and Phase 4.1 (`dd0483d`, branch `feat/history-4.1-timeline`) were

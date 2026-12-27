@@ -64,6 +64,14 @@ window.HISTORY_CONTRACT = {
    "river",
    "lake"
   ],
+  "choreo": {
+   "default_fit_padding": 96.0,
+   "sample_eases": [
+    0.25,
+    0.5,
+    0.75
+   ]
+  },
   "default_graticule_step": 5.0,
   "default_layer_order": [
    "water",
