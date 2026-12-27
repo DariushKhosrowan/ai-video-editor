@@ -1,0 +1,140 @@
+# history-parallel-timeline — Phase 4.1 example of the historical documentary visual system (history_timeline).
+# Rome alongside Achaemenid, Parthian and Sasanian Iran, 600 BCE – 700 CE, on parallel lanes.
+# Real dates from well-established reference works (history.sources). Where the references give a traditional or
+# approximate date, or disagree, the data says so (circa ends, certainty low / disputed, an unknown end) instead of
+# inventing precision. No audio (silent 15 s clip); no images; no network at render time.
+#   python3 -m khordegir lint examples/history-parallel-timeline
+#   python3 -m khordegir render examples/history-parallel-timeline --fps 30 -o /tmp/hist-timeline
+title: "Rome and Iran, 600 BCE – 700 CE"
+theme: mazda-living-atlas
+seed: 11
+presenter: hidden
+history:
+  contract: hsd/1.3.0
+  asset_registry: builtin
+  sources:
+    - id: src.britannica.roman-republic
+      title: "Roman Republic"
+      author: "Encyclopaedia Britannica editors"
+      type: secondary_source
+      url: https://www.britannica.com/place/Roman-Republic
+      access_date: "2026-12-27"
+      note: "Republic 509–27 BCE; 509 BCE is the date accepted by the end of the republic (traditional); the early republic is the most poorly documented period of Roman history. Empire established 27 BCE."
+      supports: [ev.rome.republic, ev.rome.empire]
+    - id: src.britannica.romulus-augustulus
+      title: "Romulus Augustulus"
+      author: "Encyclopaedia Britannica editors"
+      type: secondary_source
+      url: https://www.britannica.com/biography/Romulus-Augustulus
+      access_date: "2026-12-27"
+      note: "Last of the Western Roman emperors (475–476); deposed by Odoacer in 476."
+      supports: [ev.rome.empire]
+    - id: src.britannica.achaemenid
+      title: "Achaemenid Empire"
+      author: "J. M. Munn-Rankin (Encyclopaedia Britannica)"
+      type: secondary_source
+      url: https://www.britannica.com/topic/Achaemenian-dynasty
+      access_date: "2026-12-27"
+      note: "Dates the empire 559–330 BCE (from the accession of Cyrus II); ends with the death of Darius III in 330 BCE."
+      supports: [ev.iran.achaemenid]
+    - id: src.met.achaemenid
+      title: "The Achaemenid Persian Empire (550–330 B.C.)"
+      author: "The Metropolitan Museum of Art, Heilbrunn Timeline of Art History"
+      type: museum_record
+      note: "Dates the empire 550–330 B.C. (from Cyrus's victory over the Medes) — a different start than 559, hence c. 550 here."
+      supports: [ev.iran.achaemenid]
+    - id: src.britannica.parthia
+      title: "Parthia"
+      author: "Encyclopaedia Britannica editors"
+      type: secondary_source
+      url: https://www.britannica.com/place/Parthia
+      access_date: "2026-12-27"
+      note: "Parthian empire 247 BCE–224 CE; Arsaces I founder 'according to tradition (somewhat disputed)', rule c. 250–c. 211 BCE; Ardashir I overthrew the Parthians (reigned 224–241)."
+      supports: [ev.iran.arsaces, ev.iran.parthian]
+    - id: src.iranica.arsacids
+      title: "Arsacids"
+      author: "Encyclopaedia Iranica, vol. II, fasc. 5, pp. 525–546"
+      type: scholarly_source
+      year: 1986
+      url: https://www.iranicaonline.org/articles/arsacids-index
+      access_date: "2026-12-27"
+      note: "Parthian dynasty which ruled Iran from about 250 BCE to about 226 CE — the end differs from Britannica's 224."
+      supports: [ev.iran.parthian]
+    - id: src.britannica.sasanian
+      title: "Sasanian dynasty"
+      author: "Encyclopaedia Britannica editors"
+      type: secondary_source
+      url: https://www.britannica.com/topic/Sasanian-dynasty
+      access_date: "2026-12-27"
+      note: "Ruled an empire 224–651 CE; destroyed by the Arabs during 637–651."
+      supports: [ev.iran.sasanian]
+    - id: src.met.sasanian
+      title: "The Sasanian Empire (224–651 A.D.)"
+      author: "The Metropolitan Museum of Art, Heilbrunn Timeline of Art History"
+      type: museum_record
+      url: https://www.metmuseum.org/essays/the-sasanian-empire-224-651-a-d
+      note: "Same dates, 224–651 A.D."
+      supports: [ev.iran.sasanian]
+    - id: src.britannica.carrhae
+      title: "Battle of Carrhae"
+      author: "Myles Hudson (Encyclopaedia Britannica)"
+      type: secondary_source
+      url: https://www.britannica.com/event/Battle-of-Carrhae
+      access_date: "2026-12-27"
+      note: "53 BCE, Roman Republic (Crassus) against the Parthian empire (Surenas), near Carrhae (Harran)."
+      supports: [ev.contact.carrhae]
+    - id: src.britannica.valerian
+      title: "Valerian"
+      author: "Encyclopaedia Britannica editors"
+      type: secondary_source
+      url: https://www.britannica.com/biography/Valerian-Roman-emperor
+      access_date: "2026-12-27"
+      note: "Emperor 253–260; captured by Shapur I in June 260 and died in captivity (date of death not stated)."
+      supports: [ev.contact.valerian]
+slides:
+  - template: history_timeline
+    say: "Rome and the empires of Iran shared a thousand years."
+    duration: 15
+    seed: 4
+    id: scene.rome-iran.parallel
+    title: "Rome and Iran"
+    period_label: "c. 550 BCE – 651 CE"
+    period: "c. 550 BCE/651"
+    chronology_order: chronological
+    lanes:
+      - {id: rome, label: "Rome", color: atlasRust, kind: state}
+      - {id: iran, label: "Iran", color: atlasSea, kind: empire}
+      - {id: contact, label: "Rome and Iran", color: atlasOlive, kind: war}
+    chronology:
+      - {id: ev.iran.achaemenid, label: "Achaemenid Empire", date: "c. 550 BCE/330 BCE", certainty: medium, lane: iran,
+         source_refs: [src.britannica.achaemenid, src.met.achaemenid]}
+      - {id: ev.rome.republic, label: "Roman Republic", date: "c. 509 BCE/27 BCE", certainty: medium, lane: rome,
+         source_refs: [src.britannica.roman-republic]}
+      - {id: ev.iran.arsaces, label: "Arsaces I", date: "c. 250 BCE/c. 211 BCE", certainty: low, lane: iran,
+         source_refs: [src.britannica.parthia]}
+      - {id: ev.iran.parthian, label: "Parthian (Arsacid) Empire", date: "c. 247 BCE/c. 224", certainty: disputed, lane: iran,
+         source_refs: [src.britannica.parthia, src.iranica.arsacids]}
+      - {id: ev.contact.carrhae, label: "Battle of Carrhae", date: "53 BCE", certainty: high, lane: contact,
+         source_refs: [src.britannica.carrhae]}
+      - {id: ev.rome.empire, label: "Roman Empire (West)", date: "27 BCE/476", certainty: high, lane: rome,
+         source_refs: [src.britannica.roman-republic, src.britannica.romulus-augustulus]}
+      - {id: ev.iran.sasanian, label: "Sasanian Empire", date: "224/651", certainty: high, lane: iran,
+         source_refs: [src.britannica.sasanian, src.met.sasanian]}
+      - {id: ev.contact.valerian, label: "Valerian captured, dies in captivity", date: "260-06/?", certainty: medium, lane: contact,
+         source_refs: [src.britannica.valerian]}
+    timeline:
+      range: {start: "600 BCE", end: "700"}
+      view: {from: {start: "600 BCE", end: "700"}, to: {start: "150 BCE", end: "300"}, at_s: 8.6, duration_s: 2.8, ease: slow_in_out}
+      playhead: {from: "600 BCE", to: "700", at_s: 1.2, duration_s: 7.0, ease: linear}
+    events:
+      - {id: cue.axis, action: reveal, at_s: 0.2, duration_s: 0.8, ease: soft_out}
+      - {id: cue.achaemenid, action: reveal, target: ev.iran.achaemenid, at_s: 1.5, duration_s: 1.0, ease: slow_in_out}
+      - {id: cue.republic, action: reveal, target: ev.rome.republic, at_s: 1.7, duration_s: 1.0, ease: slow_in_out}
+      - {id: cue.arsaces, action: reveal, target: ev.iran.arsaces, at_s: 3.0, duration_s: 0.8, ease: slow_in_out}
+      - {id: cue.parthian, action: reveal, target: ev.iran.parthian, at_s: 3.2, duration_s: 1.2, ease: slow_in_out}
+      - {id: cue.carrhae, action: place, target: ev.contact.carrhae, at_s: 4.1, duration_s: 0.6, ease: gentle_settle}
+      - {id: cue.empire, action: reveal, target: ev.rome.empire, at_s: 4.3, duration_s: 1.2, ease: slow_in_out}
+      - {id: cue.sasanian, action: reveal, target: ev.iran.sasanian, at_s: 5.6, duration_s: 1.0, ease: slow_in_out}
+      - {id: cue.valerian, action: reveal, target: ev.contact.valerian, at_s: 5.8, duration_s: 1.0, ease: slow_in_out}
+      - {id: cue.hl.carrhae, action: highlight, target: ev.contact.carrhae, at_s: 11.4, duration_s: 0.8, ease: soft_out}
+      - {id: cue.hl.parthian, action: highlight, target: ev.iran.parthian, at_s: 11.8, duration_s: 0.8, ease: soft_in_out}

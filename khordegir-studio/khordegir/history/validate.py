@@ -289,6 +289,7 @@ def validate_scene(scene: Any, ctx: Optional[SceneContext] = None, strict_keys: 
                 else:
                     ids[iid] = coll
     places = {i for i, c in ids.items() if c == "places"}
+    lanes = {i for i, c in ids.items() if c == "lanes"}
     targets = {i for i, c in ids.items() if c != "events"}
     ordered: List[Tuple[str, DT.Temporal]] = []
 
@@ -326,6 +327,10 @@ def validate_scene(scene: Any, ctx: Optional[SceneContext] = None, strict_keys: 
                     ordered.append((f"{p}.date", when))
             if "lane" in it and not C.is_id(it["lane"]):
                 out.append(("ERROR", f"{p}.lane", f"lane must be a slug id, got {it['lane']!r}"))
+            elif "lane" in it and lanes and it["lane"] not in lanes:
+                close = difflib.get_close_matches(it["lane"], sorted(lanes), n=1, cutoff=0.6)
+                out.append(("ERROR", f"{p}.lane", f"'{it['lane']}' is not a declared lane id" +
+                            (f" (did you mean '{close[0]}'?)" if close else "")))
             iid = it.get("id")
             if iid is not None and not C.is_id(iid):
                 out.append(("ERROR", f"{p}.id", f"invalid id '{iid}' (lowercase slug; never the visible label)"))
@@ -536,6 +541,16 @@ def slide_scene_issues(vdir: Path, doc: Dict[str, Any], slides: List[Any], schem
         if "camera" in s:  # history_map camera move (template field, Phase 1.3; stage_math.camera_issues)
             from .stage_math import camera_issues
             res.extend((idx, lvl, f"history scene: {msg}") for lvl, msg in camera_issues(s["camera"]))
+        if aliases.get(str(s.get("template", "")).strip()) == "history_timeline":  # Phase 4.1 (timeline_math)
+            from .timeline_math import timeline_issues
+            dur = s.get("duration")
+            dur = float(dur) if isinstance(dur, (int, float)) and not isinstance(dur, bool) and dur > 0 else None
+            if dur is None:
+                res.append((idx, "INFO", "history scene: no explicit duration — reveal / camera times are not checked "
+                                         "against the slide length (set duration: to check them)"))
+            fmt = str(s.get("format") or doc.get("format") or "16:9")
+            w, h = {"9:16": (1080, 1920), "1:1": (1080, 1080)}.get(fmt, (1920, 1080))
+            res.extend((idx, lvl, f"history scene: {msg}") for lvl, msg in timeline_issues(scene, dur, w, h))
         sid = s.get("id")
         if isinstance(sid, str):
             if sid in seen:

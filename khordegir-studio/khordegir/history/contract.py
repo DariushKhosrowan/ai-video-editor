@@ -19,9 +19,9 @@ import re
 from typing import Optional, Tuple
 
 CONTRACT_NAME = "hsd"
-CONTRACT_VERSION = "1.2.0"  # 1.1: historical dates & uncertainty (Phase 1.2); 1.2: map frame, features, layers, legend (Phase 2.1); additive
+CONTRACT_VERSION = "1.3.0"  # 1.1: historical dates & uncertainty (Phase 1.2); 1.2: map frame, features, layers, legend (Phase 2.1); 1.3: timeline lanes + timeline (Phase 4.1); additive
 REGISTRY_VERSION = "1.0.0"
-ENGINE_VERSION = "1.3.0"  # 1.2.0: Phase 1.3 Stage history core + history_map; 1.3.0: Phase 2.1 cartographic layers. Bump on any behaviour change that can alter output
+ENGINE_VERSION = "1.4.0"  # 1.2.0: Phase 1.3 Stage history core + history_map; 1.3.0: Phase 2.1 cartographic layers; 1.4.0: Phase 4.1 history_timeline. Bump on any behaviour change that can alter output
 
 # Stable identifiers: lowercase slug, dots / dashes / underscores allowed between segments.
 # Visible labels are never identifiers (SCENE-DATA-CONTRACT §3).
@@ -67,6 +67,12 @@ ATLAS_TOKENS = {
     "atlasLand": "#E9E1D2", "atlasHighlight": "#D4A52A",
 }
 
+# Timeline lanes (Phase 4.1): what a lane is, and the atlas colour token it is drawn in (never a raw colour).
+LANE_KINDS = ("civilization", "empire", "state", "dynasty", "ruler", "war", "politics", "economy", "culture",
+              "religion", "other")
+LANE_COLORS = ("atlasRust", "atlasSea", "atlasOlive", "atlasGold", "atlasInk", "atlasInkSoft", "atlasNight",
+               "atlasLine", "atlasUncertain", "atlasHighlight")
+
 # Scene payload collections: name → (required keys, optional keys, flags). Table-driven so later phases
 # extend the contract by data. "factual": the item is a historical claim (needs certainty + sources rule).
 # "point": keys holding one normalised [x, y]; "points": keys holding a list of them; "xy": separate x/y keys.
@@ -91,12 +97,16 @@ SCENE_COLLECTIONS = {
     "features": {"required": ("id", "kind", "geometry"),
                  "optional": ("label", "label_at", "priority", "certainty", "date", "date_label", "source_refs", "style"),
                  "factual": True},
+    # timeline lanes (Phase 4.1, history_timeline): parallel tracks a chronology item names in `lane`; not a claim
+    "lanes": {"required": ("id", "label"),
+              "optional": ("color", "kind"),
+              "factual": False},
     "events": {"required": ("id", "action", "duration_s"),
                "optional": ("target", "cue", "fallback_s", "at_s", "at", "ease"),
                "factual": False},
 }
 SCENE_TOP_KEYS = ("id", "contract", "seed", "period_label", "period", "chronology_order", "coordinate_space",
-                  "map_asset", "source_refs", "asset_refs", "map", "layers", "legend") + tuple(SCENE_COLLECTIONS)
+                  "map_asset", "source_refs", "asset_refs", "map", "layers", "legend", "timeline") + tuple(SCENE_COLLECTIONS)
 # keys holding a machine date or range (khordegir/history/dates.py); `period` is the scene-level one
 DATE_FIELDS = ("date",)
 # chronology_order: "chronological" = the scene states its chronology items are listed in time order (checked);
@@ -107,6 +117,7 @@ FIELD_SINCE = {
     ("scene", "period"): (1, 1), ("scene", "chronology_order"): (1, 1), ("scene", "chronology"): (1, 1),
     ("territories", "date"): (1, 1),
     ("scene", "map"): (1, 2), ("scene", "features"): (1, 2), ("scene", "layers"): (1, 2), ("scene", "legend"): (1, 2),
+    ("scene", "lanes"): (1, 3), ("scene", "timeline"): (1, 3),
 }
 ENUMS = {
     ("places", "kind"): ("city", "settlement", "port", "fort", "camp", "landmark", "region"),
@@ -115,6 +126,8 @@ ENUMS = {
     ("routes", "direction"): ("forward", "reverse", "both", "unknown"),
     ("edges", "style"): ("solid", "dashed", "dotted", "corridor"),
     ("events", "action"): VISUAL_ACTIONS,
+    ("lanes", "kind"): LANE_KINDS,
+    ("lanes", "color"): LANE_COLORS,
     ("events", "ease"): tuple(EASE_TOKENS),
 }
 # certainty ↔ sources (beyond "high/medium need a source"): a high-certainty claim should rest on more than an
