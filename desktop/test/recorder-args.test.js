@@ -170,3 +170,75 @@ test("ffmpeg: left-side mic → lossless 24-bit FLAC segment → MP4, no offset,
   assert.ok(Math.abs(rms - (20 * Math.log10(0.5 / Math.SQRT2))) < 0.2, `left side kept at full level (RMS ${rms} dBFS)`);
   fs.rmSync(d, { recursive: true, force: true });
 });
+
+// ---- an ffmpeg build that refuses an input tuning option must never stop a take ----
+const { TUNING_OPTIONS, inputOptionProbeArgs, isOptionError, startLadder } = require("../lib/ffargs");
+
+test("every input tuning option can be left out, and nothing else changes", () => {
+  const full = buildRecordArgs({ out: "o.mkv", encoder: "h264_nvenc", frame: { w: 1920, h: 1080 }, mic: "m", cam: { device: "/dev/video0", pos: "br", size: 22 } });
+  const bare = buildRecordArgs({ out: "o.mkv", encoder: "h264_nvenc", frame: { w: 1920, h: 1080 }, mic: "m", cam: { device: "/dev/video0", pos: "br", size: 22 }, drop: TUNING_OPTIONS });
+  for (const o of TUNING_OPTIONS) { assert.ok(full.includes(`-${o}`), o); assert.ok(!bare.includes(`-${o}`), o); }
+  const strip = (a) => { const r = []; for (let i = 0; i < a.length; i += 1) { if (TUNING_OPTIONS.includes(String(a[i]).slice(1))) { i += 1; continue; } r.push(a[i]); } return r; };
+  assert.deepEqual(strip(full), bare, "only the tuning options go");
+  const one = buildRecordArgs({ out: "o", frame: null, mic: "m", drop: ["thread_queue_size"] });
+  assert.ok(!one.includes("-thread_queue_size") && one.includes("-fragment_size"));
+  // every option that remains sits before an -i (an input option), never after the last input
+  const lastI = bare.lastIndexOf("-i");
+  assert.ok(bare.slice(lastI + 2).every((x) => !TUNING_OPTIONS.includes(String(x).slice(1))));
+});
+
+test("the exact error from the field is an option error; device errors are not", () => {
+  const field = "Option thread_queue_size (set the maximum number of queued packets per stream on the muxer) cannot be applied to input url alsa_input.pci-0000_05_00.6.analog-stereo -- you are trying to apply an input option to an output file or vice versa. Move this option before the file it belongs to. | Error parsing options for input file alsa_input.pci-0000_05_00.6.analog-stereo. | Error opening input files: Invalid argument";
+  assert.ok(isOptionError(field));
+  assert.ok(isOptionError("Unrecognized option 'fragment_size'."));
+  assert.ok(!isOptionError("alsa_input.x: No such process"));
+  assert.ok(!isOptionError("Device or resource busy"));
+});
+
+test("start ladder: known-good first, then no tuning options, then 16-bit", () => {
+  const l = startLadder("s24", []);
+  assert.deepEqual(l.map((s) => [s.micFormat, s.drop.length]), [["s24", 0], ["s24", TUNING_OPTIONS.length], ["s16", TUNING_OPTIONS.length]]);
+  assert.deepEqual(startLadder("s16", TUNING_OPTIONS).map((s) => s.micFormat), ["s16"]);
+  assert.deepEqual(inputOptionProbeArgs("thread_queue_size", 64).slice(3, 7), ["-thread_queue_size", "64", "-f", "lavfi"]);
+});
+
+test("recorder: a refused option is probed away and the take still starts (fake ffmpeg)", async () => {
+  const fs = require("fs"), os = require("os"), path = require("path");
+  const Module = require("module");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ffrefuse-"));
+  // a fake ffmpeg that behaves like the field build: any -thread_queue_size → the exact parse error, exit 234
+  const fake = path.join(dir, "ffmpeg");
+  fs.writeFileSync(fake, `#!/bin/sh
+for a in "$@"; do if [ "$a" = "-thread_queue_size" ]; then echo "Option thread_queue_size (set the maximum number of queued packets per stream on the muxer) cannot be applied to input url x -- you are trying to apply an input option to an output file or vice versa." >&2; echo "Error parsing options for input file x." >&2; exit 234; fi; done
+case "$*" in *-version*) echo "ffmpeg version fake"; exit 0;; esac
+case "$*" in *color=c=black*) case "$*" in *libx264*) exit 0;; *) exit 1;; esac;; esac
+case "$*" in *anullsrc*) exit 0;; esac
+echo "size=       0kB time=00:00:00.00" >&2
+trap 'exit 0' INT TERM
+while :; do sleep 0.05; done
+`); fs.chmodSync(fake, 0o755);
+  const orig = Module._load;
+  Module._load = function (req, ...rest) {
+    if (req === "electron") return { BrowserWindow: function () {} };
+    if (req === "./devices") return { resolveMic: async () => ({ source: "alsa_input.pci-0000_05_00.6.analog-stereo", description: "Built-in", matched: true }), resolveCam: () => null };
+    return orig.call(this, req, ...rest);
+  };
+  delete require.cache[require.resolve("../lib/recorder")];
+  const { NativeRecorder } = require("../lib/recorder");
+  Module._load = orig;
+  const logs = [];
+  const r = new NativeRecorder({ ffmpeg: fake, log: (m) => logs.push(m) });
+  const caps = await r.capabilities();
+  assert.ok(caps.ok, caps.error);
+  assert.deepEqual(caps.drop, ["thread_queue_size"], "the probe found the refused option");
+  const res = await r.start({ file: path.join(dir, "take.mkv"), stage: false, video: false, micLabel: "" });
+  assert.ok(res.ok, "the take started");
+  assert.ok(!logs.some((m) => /^ffmpeg .*-thread_queue_size/.test(m)), "never passed again");
+  await r._abort();
+  // even with no probe (caps.drop empty), the ladder recovers from the option error on its own
+  const r2 = new NativeRecorder({ ffmpeg: fake, log: () => {} });
+  r2.caps = Object.assign({}, caps, { drop: [] });
+  const res2 = await r2.start({ file: path.join(dir, "take2.mkv"), stage: false, video: false, micLabel: "" });
+  assert.ok(res2.ok && r2.drop.includes("thread_queue_size"));
+  await r2._abort();
+});
