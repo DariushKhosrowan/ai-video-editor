@@ -16,7 +16,6 @@ import yaml
 
 from khordegir.history import battle as B
 from khordegir.history import contract as C
-from khordegir.history import formations as F
 from khordegir.history import units as U
 
 ROOT = Path(__file__).resolve().parents[1]

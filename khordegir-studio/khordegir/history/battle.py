@@ -312,7 +312,7 @@ def unit_at(track: Mapping[str, Any], t: float, aspect: float) -> Dict[str, Any]
     else:
         m = active
         e = M.ease(m["ease"], (t - m["t0"]) / (m["t1"] - m["t0"]))
-        a, b = m["from"], m["to"]
+        a = m["from"]
         geo = m["geo"]
         if geo["total"] > 0:
             q = R.point_at(geo, e * geo["total"])
@@ -508,7 +508,7 @@ def _claim_issues(what: str, cid: str, target: Any, ev: Mapping[str, Any], ctx, 
 def battle_issues(scene: Mapping[str, Any], ctx) -> List[Issue3]:
     """Phase 3.2 checks beyond the table-driven ones in validate.validate_scene (ids, required / unknown fields,
     phase certainty ↔ sources, enums, generic event timing)."""
-    from .units import scene_aspect, side_colors, strength_issues, block_corners_uv
+    from .units import scene_aspect, side_colors, strength_issues
     out: List[Issue3] = []
     units = scene.get("units") if isinstance(scene.get("units"), list) else []
     uids = {u.get("id"): u for u in units if isinstance(u, Mapping) and isinstance(u.get("id"), str)}
