@@ -7,33 +7,30 @@ Newest checkpoint first.
 
 ---
 
-## Phase 2.2 in progress — Resume here
+## Checkpoint: Phase 2.2 — camera choreography and route animation (2026-12-27)
 
-Branch `feat/history-2.2-camera-routes` (from `feat/historical-visual-system-spec-v1` @ `ff0789e`), worktree
-`/workspace/work/wt-hist-2-2` (sparse: no `videos/`, `src/assets/`, `khordegir/assets/music/`). WIP commits; no PR, no merge.
+Branch `feat/history-2.2-camera-routes` (from `feat/historical-visual-system-spec-v1` @ `ff0789e`). Not merged, no PR.
+Commits: `cb288da` camera math · `cf798d5` routes math · `0f4ea24` template rendering + route legend row ·
+`cfbc99d` validation + contract `hsd/1.4.0` / engine `1.5.0` · `0974a15` example `history-route-campaign` + 2 lint tweaks
+(bare YAML `on:` hint; a disputed stretch with one source is fine when its `note` explains the competing accounts) ·
+`2191c79` 8 tests incl. Playwright · `88c2441` reproducible animated-route frames · then docs (this commit; also removes
+the generated `examples/history-route-campaign/script.md`).
 
-**Done so far**
-1. `cb288da` — camera choreography math: `khordegir/history/choreo.py` (views `{x,y,zoom}` / `{focus}` / `{fit, padding}`,
-   keyframes timed by `at_s` / `cue`+`fallback_s` / `on: <event id>` (+`on_edge`, `delay_s`), holds between moves,
-   `camera_at_track`, label samples at keyframes + eased-progress 0.25/0.5/0.75 with sqrt zooms, lint
-   `choreography_issues`); `labels.place(..., rest)` travel rule (visible boxes only; rest samples inside the safe frame);
-   `map_plan.plan` → `track`, `rest`; JS twin `Cc.choreo` in `stage/history-carto.js`; lint hook in `validate.py`;
-   `tests/test_history_motion.py` (Python + node parity, bit-identical plan).
+**Verify** (in `khordegir-studio/`): `python3 -m khordegir index && python3 -m pytest -q tests/test_history_motion.py
+tests/test_history_map.py tests/test_history_stage.py tests/test_history_foundation.py` → 186 passed / 1 skipped
+(basemap rebuild needs `NATURAL_EARTH_DIR`); dates + timeline + news-kit 208 passed; `npm run lint`, catalog lock
+checks pass; all five history examples lint 0/0/0.
+**Renders**: `history-route-campaign` sha256 `a03519ecdd2e1a0e30ec04f886652aaac3663294de8b66f0e31b264bf4b50775`
+(two runs, identical framemd5; 720 frames, 24.000 s); `history-map-layers` `c18b47a4…`, `history-stage-smoke`
+`c6965d35…` unchanged.
 
-2. `cf798d5` — routes: `khordegir/history/routes.py` (arc length in projected map px with sqrt → bit-identical,
-   `point_at`, `nearest`, per-segment certainty `segments` → runs, `partial`, fixed chevrons every 110 map px,
-   `reveal_route` windows incl. `targets` + `stagger_s`, `pass_time` for waypoints / route label, `follow_route`
-   camera segments with smoothing, offset, zoom, blend) joined into `choreo.build_track`; `map_plan.plan` → `routes`;
-   JS twin `Cc.routes`; tests in `tests/test_history_motion.py` (17, incl. node parity).
-
-**Next step**: template rendering in `templates/history_map/template.js` (camera track, animated route runs +
-uncertainty band + chevrons + head + trail + ghost, waypoint / label reveal at pass times). Then: validation (events `reveal_route` / `follow_route`, `segments`, `waypoints`, contract 1.4.0,
-engine 1.5.0) → example `history-route-campaign` + renders → docs.
-
-**Verify**: `cd khordegir-studio && python3 -m khordegir index && python3 -m pytest -q tests/test_history_motion.py tests/test_history_map.py tests/test_history_stage.py`
-
-**Open decisions**: camera rotation not planned (north-up; labels / legend are screen-aligned); the Phase 1.3
-single-move `camera` keeps its own path (existing examples byte-identical); versions not bumped yet (done with validation).
+**Open items**: seek-vs-playback colour drift ≤ 9 levels near routes (editor scrubbing / sharded renders); title box
+hides labels under a follow (fade it during `follow_route`); diagonal label slots vs large symbols (from 2.1); example
+coordinates are rounded modern positions (editorial note says so); Gaugamela position from Livius only; battle day not
+stated (Britannica 31 Oct vs Livius 1 Oct); Persian Gates not plotted.
+**Merge with 3.1** (`feat/history-3.1-units`): expect conflicts in `stage/history-core.js`,
+`templates/history_map/template.js`, `history/validate.py`; 3.1's `sides` / `units` / `unit_pack` then need
+`FIELD_SINCE` at `hsd/1.5.0` and engine `1.6.0`.
 
 ---
 
