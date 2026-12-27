@@ -130,7 +130,7 @@ generated from it — never edit it by hand; change ONE episode with
 | 3 | Why Does Every Country Tell a Different Story About World War II? | `ww2-two-memories-en` | **scripted** | 2027-01-06T20:00:00Z | — |
 | 4 | Why Do Greece and Turkey Remember the Fall of Constantinople So Differently? | `constantinople-two-memories-en` | **scripted** | 2027-01-08T20:00:00Z | — |
 | 5 | Victory, Defeat, Exile: Why the Vietnam War Has So Many Memories | `vietnam-war-two-memories-en` | **scripted** | 2027-01-10T20:00:00Z | — |
-| 6 | Why Do Ethiopia and Italy Remember the Battle of Adwa So Differently? | `adwa-two-memories-en` | **planned** | — | — |
+| 6 | Why Do Ethiopia and Italy Remember the Battle of Adwa So Differently? | `adwa-two-memories-en` | **scripted** | 2027-01-13T20:00:00Z | — |
 | 7 | Raiders or Settlers? How Britain and Scandinavia Remember the Vikings | `vikings-two-memories-en` | **planned** | — | — |
 | 8 | Why Do Mongolia and China Remember Genghis Khan So Differently? | `genghis-khan-two-memories-en` | **planned** | — | — |
 | 9 | Why Do India and Pakistan Remember Partition So Differently? | `partition-two-memories-en` | **planned** | — | — |
