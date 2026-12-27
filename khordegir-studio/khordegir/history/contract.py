@@ -19,9 +19,9 @@ import re
 from typing import Optional, Tuple
 
 CONTRACT_NAME = "hsd"
-CONTRACT_VERSION = "1.6.0"  # 1.1: historical dates & uncertainty (Phase 1.2); 1.2: map frame, features, layers, legend (Phase 2.1); 1.3: timeline lanes + timeline (Phase 4.1); 1.4: route animation events, segments, waypoints (Phase 2.2); 1.5: sides, units, unit_pack (Phase 3.1); 1.6: territory polities, states, territory events (Phase 2.3); additive
+CONTRACT_VERSION = "1.7.0"  # 1.1: historical dates & uncertainty (Phase 1.2); 1.2: map frame, features, layers, legend (Phase 2.1); 1.3: timeline lanes + timeline (Phase 4.1); 1.4: route animation events, segments, waypoints (Phase 2.2); 1.5: sides, units, unit_pack (Phase 3.1); 1.6: territory polities, states, territory events (Phase 2.3); 1.7: battle phases + move_unit / unit_state / unit_strength / engage events (Phase 3.2); additive
 REGISTRY_VERSION = "1.0.0"
-ENGINE_VERSION = "1.7.0"  # 1.2.0: Phase 1.3 Stage history core + history_map; 1.3.0: Phase 2.1 cartographic layers; 1.4.0: Phase 4.1 history_timeline; 1.5.0: Phase 2.2 camera choreography + route animation; 1.6.0: Phase 3.1 units drawn in history_map; 1.7.0: Phase 2.3 territory states + transitions. Bump on any behaviour change that can alter output
+ENGINE_VERSION = "1.8.0"  # 1.2.0: Phase 1.3 Stage history core + history_map; 1.3.0: Phase 2.1 cartographic layers; 1.4.0: Phase 4.1 history_timeline; 1.5.0: Phase 2.2 camera choreography + route animation; 1.6.0: Phase 3.1 units drawn in history_map; 1.7.0: Phase 2.3 territory states + transitions; 1.8.0: Phase 3.2 battle movements, states, engagements, phase card. Bump on any behaviour change that can alter output
 
 # Stable identifiers: lowercase slug, dots / dashes / underscores allowed between segments.
 # Visible labels are never identifiers (SCENE-DATA-CONTRACT §3).
@@ -33,7 +33,8 @@ ASSERTIVE_CERTAINTY = frozenset({"high", "medium"})
 
 VISUAL_ACTIONS = ("reveal", "draw", "place", "move", "fill", "shift", "highlight", "connect", "compare", "settle",
                   "reveal_route", "follow_route",  # HSD 1.4 route animation (history/routes.py)
-                  "reveal_territory", "transition_territory")  # Phase 2.3 territory states (history/territories.py)
+                  "reveal_territory", "transition_territory",  # Phase 2.3 territory states (history/territories.py)
+                  "move_unit", "unit_state", "unit_strength", "engage")  # Phase 3.2 battle events (history/battle.py)
 # easing tokens AI / authors may use; each maps to an existing Stage ease name (stage/core.js S.ease)
 EASE_TOKENS = {
     "linear": "none",
@@ -124,8 +125,17 @@ SCENE_COLLECTIONS = {
                             # HSD 1.4 route animation (reveal_route / follow_route; history/routes.py)
                             "targets", "stagger_s", "route_style", "zoom", "offset", "smooth", "blend_s",
                             # Phase 2.3 territory events (reveal_territory / transition_territory; territories.py)
-                            "from", "to", "change", "mode", "hold_s", "date_label"),
+                            "from", "to", "change", "mode", "hold_s", "date_label",
+                            # Phase 3.2 battle events (move_unit / unit_state / unit_strength / engage; history/battle.py;
+                            # `to` is shared with the 2.3 territory events above); state / engagement / strength claims carry their own certainty + sources (battle_issues)
+                            "path", "formation", "facing", "state", "strength", "casualties", "certainty",
+                            "source_refs", "note", "label", "against"),
                "factual": False},
+    # battle phases (Phase 3.2, history/battle.py): named time windows of a battle scene; a phase is a claim (this
+    # happened, in this order) — certainty + sources like any other claim
+    "phases": {"required": ("id", "label", "at_s", "duration_s", "certainty"),
+               "optional": ("caption", "source_refs"),
+               "factual": True},
 }
 SCENE_TOP_KEYS = ("id", "contract", "seed", "period_label", "period", "chronology_order", "coordinate_space",
                   "map_asset", "source_refs", "asset_refs", "map", "layers", "legend", "timeline", "unit_pack") + tuple(SCENE_COLLECTIONS)
@@ -148,7 +158,13 @@ FIELD_SINCE = {
     ("features", "polity"): (1, 6), ("features", "valid"): (1, 6), ("features", "status"): (1, 6), ("features", "boundary"): (1, 6),
     ("events", "from"): (1, 6), ("events", "to"): (1, 6), ("events", "change"): (1, 6), ("events", "mode"): (1, 6),
     ("events", "hold_s"): (1, 6), ("events", "date_label"): (1, 6),
+    # HSD 1.7 = Phase 3.2 battle (history/battle.py): phases + the battle event keys (`to` is 1.6, shared with 2.3)
+    ("scene", "phases"): (1, 7),
+    **{("events", k): (1, 7) for k in ("path", "formation", "facing", "state", "strength", "casualties",
+                                       "certainty", "source_refs", "note", "label", "against")},
 }
+# event actions added after 1.0 that validate_scene dates here (routes.py and territories.ACTIONS_SINCE date their own)
+ACTION_SINCE = {"move_unit": (1, 7), "unit_state": (1, 7), "unit_strength": (1, 7), "engage": (1, 7)}
 ENUMS = {
     ("places", "kind"): ("city", "settlement", "port", "fort", "camp", "landmark", "region"),
     ("places", "priority"): ("primary", "secondary", "minor"),

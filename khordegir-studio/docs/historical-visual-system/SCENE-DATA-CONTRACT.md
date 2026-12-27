@@ -212,7 +212,7 @@ Warnings:
 
 Schema validation proves structure only; it does not prove that the facts are true or assets are licensed.
 
-## 11. Implemented contract — HSD 1.6.0 (Phases 1.1–1.3, 2.1–2.3, 3.1, 4.1)
+## 11. Implemented contract — HSD 1.7.0 (Phases 1.1–1.3, 2.1–2.3, 3.1, 3.2, 4.1)
 
 Everything above is the design. This section states what the code enforces today. The single machine-readable
 source is `khordegir/history/contract.py`; the JSON Schemas in `schemas/` mirror it for external tools.
@@ -221,9 +221,9 @@ source is `khordegir/history/contract.py`; the JSON Schemas in `schemas/` mirror
 
 | Version | Value | Where | Rule |
 |---|---|---|---|
-| HSD contract | `1.6.0` (1.1 = dates, Phase 1.2; 1.2 = map frame / features / layers / legend, Phase 2.1; 1.3 = timeline lanes + `timeline`, Phase 4.1; 1.4 = route animation events, `segments`, `waypoints`, Phase 2.2; 1.5 = `sides`, `units`, `unit_pack`, Phase 3.1; 1.6 = `polities`, territory-state fields `polity` / `valid` / `status` / `boundary`, territory events and their fields, Phase 2.3) | `video.yaml → history.contract` (`hsd/1.6.0`, `hsd/1.6` or `1.6`; `1.0`–`1.5` still accepted) | same MAJOR, MINOR not newer than the Studio's; anything else is a blocking lint error, never reinterpreted. A field added in a later minor (`contract.FIELD_SINCE`) is an ERROR in data that declares an older minor |
+| HSD contract | `1.7.0` (1.1 = dates, Phase 1.2; 1.2 = map frame / features / layers / legend, Phase 2.1; 1.3 = timeline lanes + `timeline`, Phase 4.1; 1.4 = route animation events, `segments`, `waypoints`, Phase 2.2; 1.5 = `sides`, `units`, `unit_pack`, Phase 3.1; 1.6 = `polities`, territory-state fields `polity` / `valid` / `status` / `boundary`, territory events and their fields, Phase 2.3; 1.7 = battle `phases` + `move_unit` / `unit_state` / `unit_strength` / `engage` events and their fields, Phase 3.2) | `video.yaml → history.contract` (`hsd/1.7.0`, `hsd/1.7` or `1.7`; `1.0`–`1.6` still accepted) | same MAJOR, MINOR not newer than the Studio's; anything else is a blocking lint error, never reinterpreted. A field added in a later minor (`contract.FIELD_SINCE`) is an ERROR in data that declares an older minor |
 | Asset registry format | `1.0.0` | `registry.json → registry_version` | same rule |
-| Engine | `1.7.0` (1.1.0 = Phase 1.1; 1.2.0 = Phase 1.3 Stage core; 1.3.0 = Phase 2.1 cartographic layers; 1.4.0 = Phase 4.1 timeline; 1.5.0 = Phase 2.2 camera choreography + route animation; 1.6.0 = Phase 3.1 units drawn in `history_map`; 1.7.0 = Phase 2.3 territory states + transitions) | `contract.ENGINE_VERSION` | part of every fingerprint; bump on any behaviour change that can alter output |
+| Engine | `1.8.0` (1.1.0 = Phase 1.1; 1.2.0 = Phase 1.3 Stage core; 1.3.0 = Phase 2.1 cartographic layers; 1.4.0 = Phase 4.1 timeline; 1.5.0 = Phase 2.2 camera choreography + route animation; 1.6.0 = Phase 3.1 units drawn in `history_map`; 1.7.0 = Phase 2.3 territory states + transitions; 1.8.0 = Phase 3.2 battle movements, states, engagements, phase card) | `contract.ENGINE_VERSION` | part of every fingerprint; bump on any behaviour change that can alter output |
 | Theme | `mazda-living-atlas` `1.0.0` | `version:` in `Stage.defineTheme({...})` | bump on any token/type/motion change; the theme file's sha256 is part of the fingerprint |
 
 ### 11.2 Project block (`video.yaml`, schema `schemas/history-project.schema.json`)
@@ -257,7 +257,7 @@ themes, source_url, license_url, historical_refs, dimensions, notes`).
 
 `validate_scene` checks the keys `id, contract, seed, period_label, period, chronology_order, coordinate_space,
 map_asset, source_refs, asset_refs, map, layers, legend, timeline, unit_pack, places, routes, territories, edges, features, chronology,
-lanes, sides, units, polities, events`
+lanes, sides, units, polities, phases, events`
 with the rules of §3–§5 and §10 (dates: §11.6, maps: §11.9): slug ids unique per scene,
 normalised `[0, 1]` coordinates, controlled enums, `certainty: high|medium` requires `source_refs` (or lower the
 certainty), every reference resolves (sources, places, event targets, assets), every event has explicit timing
@@ -268,7 +268,8 @@ Lint runs it on every slide whose template `schema.json` declares `"history_scen
 (Phase 1.3), which also gets its `camera` move checked (§11.8), and `history_timeline` (Phase 4.1), which
 also gets its `timeline`, `lanes` and timing checked (§11.10). `sides`, `units` and `unit_pack` (Phase 3.1) are
 checked by `units.unit_issues` (§11.12); `polities`, territory states and territory events (Phase 2.3) by
-`territories.territory_issues` (§11.13).
+`territories.territory_issues` (§11.13); battle `phases` and the battle events (Phase 3.2) by
+`battle.battle_issues` (§11.14).
 
 ### 11.5 Determinism utilities
 
@@ -702,3 +703,76 @@ layer goes into the per-frame `<svg>` with the animated routes (§11.11) so fram
 Legend rows (only those used): claimed, approximate, conjectural, gained, lost, new border, former border,
 interpolated. Plan = `territories.plan` ↔ `Stage.history.territories.plan` (node parity); the real `stage.html`
 draws exactly the Python plan (Playwright test).
+### 11.14 Battle movements and phases (HSD 1.7, engine 1.8.0, Phase 3.2, `khordegir/history/battle.py`, `Stage.history.units.battle`)
+
+New fields, **HSD 1.7 / engine 1.8.0** (dated at the Phase 3.2 merge: `contract.FIELD_SINCE` and, for the actions,
+`contract.ACTION_SINCE`; data declaring `hsd/1.6` or older that uses them is a lint ERROR): scene collection `phases`;
+event actions `move_unit`, `unit_state`, `unit_strength`, `engage`; event keys `path, formation, facing, state,
+strength, casualties, certainty, source_refs, note, label, against` (and `to`, already dated 1.6 by the territory
+events of §11.13 — on `move_unit` it is a point `[x, y]`, on `transition_territory` a list of state ids).
+
+```yaml
+phases:   # named time windows (slide seconds); a phase is a claim: certainty + sources
+  - {id: ph.cavalry, label: "Cavalry fight on the flank", caption: "Arrian 3.13.2–6", at_s: 7, duration_s: 7.6,
+     certainty: low, source_refs: [src.arrian, src.livius]}
+events:
+  - {id: m1, action: move_unit, target: u.mac.companions, at_s: 15.2, duration_s: 3, ease: soft_in_out,
+     path: [[0.47, 0.76], [0.545, 0.69]], facing: 45, formation: wedge}        # or to: [x, y]; or neither (turn / re-form in place)
+  - {id: s1, action: unit_state, target: u.per.centre, state: routed, at_s: 20.2, duration_s: 0.8,
+     certainty: disputed, source_refs: [src.arrian, src.livius], note: "…"}      # routed | withdrawing | destroyed | active
+  - {id: c1, action: unit_strength, target: side.mac, at_s: 34, duration_s: 0.8,  # target: a unit or a side
+     casualties: {certainty: disputed, range: [100, 500], basis: ancient_source, label: "100–500 killed (…)", source_refs: [...]}}
+  - {id: e1, action: engage, target: u.mac.companions, against: u.per.centre, at_s: 18, duration_s: 3.4,
+     certainty: disputed, source_refs: [...], label: "Alexander's charge (Arrian)"}
+```
+
+- **Movement**: from where the unit is (its anchor, or the end of its previous move) along `path` (≤ 32 points) or
+  straight to `to`, by arc length measured on the map's aspect (the Phase 2.2 `routes.measure` / `routes.point_at`),
+  progress = ease(token, (t − at) / duration). `facing` turns the short way (`turn` ∈ (−180, 180]); a new
+  `formation` morphs block by block when the block count is the same (centres, sizes and block turns interpolated in
+  the local frame, then rotated by the current facing), else the old blocks fade out while the new ones fade in.
+  Outside a move the blocks are exactly the Phase 3.1 layout (`units.unit_blocks`) at the rest position. One move at
+  a time per unit (overlap = ERROR).
+- **States**: `unit_state` is a claim; the token gets a tag above it — `routed`, `routed?` (low / unknown),
+  `routed (disputed)` — and a lighter formation (fill × `STATE_FILL`: routed 0.45, withdrawing 0.8, destroyed 0.2;
+  destroyed also dims the symbol); `duration_s` is the cross-fade; `active` clears it.
+- **Strength over time**: `unit_strength` adds a version {strength, casualties} (each the Phase 3.1 strength model,
+  each its own claim, the label derived so uncertainty stays visible); the token's strength line and its
+  `losses: …` line (or the side's lines in the sides key, space reserved for every version) cross-fade over
+  `duration_s`.
+- **Engagements**: an attack arrow (viewport space, constant width, side colour over a paper halo) from the target to
+  the unit it engages, drawn over `min(0.8 s, 40 %)` of the event with `soft_out`, its ends kept 40 / 42 px off the
+  two tokens, a contact marker (ring + rays) at its tip once 70 % drawn, optional italic label at its middle; visible
+  for `duration_s`, then fading over 0.5 s; both ends follow moving units; uncertain (low / disputed / unknown) →
+  dashed arrow, dashed ring, label + `(?)`.
+- **Phases**: a card in the top right (fixed box sized for the widest phase: `battle.phase_box`): kicker
+  `PHASE 2 / 5` (+ `· ACCOUNT UNCERTAIN` / `ACCOUNTS DIFFER` / `SEQUENCE UNKNOWN` for low / disputed / unknown,
+  in rust), label, italic caption (cut at 620 px; lint WARN); fades in / out over 0.4 s at its window's edges.
+- **Camera (2.2 hooks)**: `focus` / `fit` may name units — resolved at the keyframe's **end** time from where the
+  units are then (`battle.positions_at`; `start` at t = 0); a keyframe may start `"on"` a phase id (its window; an
+  event with the same id wins). `choreo.build_track(…, pos_at, extra_windows)`, twin `Cc.choreo.buildTrack`.
+- **Labels (3.1 open item)**: every unit token (symbol, state tag, label, every strength / losses line;
+  `battle.token_box`) is an obstacle for map labels at each place the unit rests (anchor + every move end), and the
+  phase card is a fixed obstacle. Tokens in motion are not sampled.
+- **Drawing**: dynamic units keep a fixed pool of block paths / front lines (`max_blocks`), rewritten every frame;
+  opacities only on leaves. A scene with any battle motion (moves, states, strength versions, engagements, phases)
+  puts the unit layer and everything above it in the per-frame `<svg>` (as animated routes do) so frames do not
+  depend on earlier frames; static scenes are drawn exactly as in Phase 3.1. `Stage._historyBattle` exposes
+  `{units: {id: {u, v, facing, state, moving, xy}}, engagements: [{id, p, o, tip, contact}], phases: [opacity]}`.
+
+Validation (`battle.battle_issues`, ERROR unless noted): battle keys on other actions, or a key the action does
+not take; targets (`unit_strength`: unit or side; else a unit); `to` xor `path`, points in [0, 1], ≤ 32 path points,
+valid formation / facing; overlapping moves of one unit; `state` ∈ states; state / engagement certainty required,
+`high|medium` need sources, `disputed` with one source WARN, `supports` lists (event id or target) WARN, `high`
+citing only editorial notes WARN; `against` required, a unit, not the target (same side WARN); `unit_strength`
+needs `strength` and / or `casualties` (each checked with the 3.1 strength rules — an exact uncertain figure WARNs);
+phases: `at_s ≥ 0`, `duration_s > 0`, no overlaps, ≤ 12, caption too wide WARN. Motion lint (WARN, once per pair /
+unit): units overlapping (separating axis) at any move boundary or 8 samples inside each move, unless an engagement
+between them is active or one is destroyed; a unit leaving the map while moving; a move after `destroyed`. Per
+slide: battle events and phases must end inside the slide's `duration`. Source coverage (§11.7) now also lists
+unit / side strengths (`<id>.strength`), state and engagement events and `unit_strength` figures as claims.
+
+Parity (`tests/test_history_battle.py`, node): plan bit-identical; unit states, engagements, phases and positions
+over 21 times ≤ 1e-12; phase box, token boxes, map-plan labels and the camera track identical. Example:
+`examples/history-battle-phases`.
+

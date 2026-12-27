@@ -323,7 +323,7 @@ def test_random_theme_warns_about_preview_export_mismatch(tmp_path):
 
 @pytest.mark.parametrize("mutate,needle", [
     (lambda h: h.pop("contract"), "missing contract version"),
-    (lambda h: h.update(contract="hsd/1.7"), "newer than this Studio"),
+    (lambda h: h.update(contract=f"hsd/1.{C.parse_version(C.CONTRACT_VERSION)[1] + 1}"), "newer than this Studio"),  # next minor
     (lambda h: h.update(assets=["map.synthetic.missing"]), "unknown asset id"),
     (lambda h: h["sources"][0].pop("note"), "missing required field 'note'"),
     (lambda h: h["sources"][0].update(type="blog"), "invalid type 'blog'"),

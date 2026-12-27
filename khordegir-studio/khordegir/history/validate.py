@@ -377,6 +377,14 @@ def validate_scene(scene: Any, ctx: Optional[SceneContext] = None, strict_keys: 
     if any(k in scene for k in ("polities", "features", "events")):  # Phase 2.3: polities, territory states + events
         from .territories import territory_issues
         out.extend(territory_issues(scene, _map_frame(scene), declared or ctx.contract))
+    from .battle import battle_issues  # Phase 3.2: unit movements, states, strengths, engagements, phases
+    out.extend(battle_issues(scene, ctx))
+    if declared is not None:  # HSD 1.7: battle event actions in data that declares an older minor
+        for i, ev in enumerate(scene.get("events") if isinstance(scene.get("events"), list) else []):
+            need = C.ACTION_SINCE.get(ev.get("action")) if isinstance(ev, dict) else None
+            if need and declared[0] == need[0] and declared[:2] < need:
+                out.append(("ERROR", f"events[{i}].action", f"'{ev['action']}' needs contract {C.CONTRACT_NAME}/{need[0]}.{need[1]} "
+                                                            f"or newer; this data declares {C.CONTRACT_NAME}/{declared[0]}.{declared[1]}"))
     return out
 
 
@@ -562,6 +570,12 @@ def slide_scene_issues(vdir: Path, doc: Dict[str, Any], slides: List[Any], schem
             res.extend((idx, lvl, f"history scene: {msg}") for lvl, msg in _route_timing_lint(s))
             from .territories import timing_issues as _territory_timing  # Phase 2.3
             res.extend((idx, lvl, f"history scene: {msg}") for lvl, msg in _territory_timing(scene_of(s), _slide_duration(s)))
+        if s.get("phases") is not None or isinstance(s.get("events"), list):  # Phase 3.2: battle inside the slide
+            from .battle import timing_issues as battle_timing
+            try:
+                res.extend((idx, lvl, f"history scene: {msg}") for lvl, msg in battle_timing(scene, _slide_duration(s)))
+            except Exception:  # malformed battle data is reported by battle_issues
+                pass
         if "camera" in s or follows:  # history_map camera: Phase 1.3 single move, or Phase 2.2 choreography (choreo.py)
             from . import choreo as CH
             if CH.is_choreography(s.get("camera")) or follows:
@@ -630,7 +644,8 @@ def _choreography_lint(s: Dict[str, Any], doc: Dict[str, Any]) -> List[Tuple[str
         from .stage_math import camera_issues
         out.extend(camera_issues(camera) if camera is not None else [])
         camera = MP.legacy_as_choreography(camera)
-    return out + CH.choreography_issues(camera, scene, dur, frame, vp, follow)
+    hooks = MP.battle_hooks(MP.battle_plan(s, frame))  # Phase 3.2: focus / fit on units, keyframes "on" a phase
+    return out + CH.choreography_issues(camera, scene, dur, frame, vp, follow, **hooks)
 
 
 def _route_timing_lint(s: Dict[str, Any]) -> List[Tuple[str, str]]:

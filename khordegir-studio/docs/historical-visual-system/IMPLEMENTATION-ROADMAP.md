@@ -18,7 +18,7 @@ design input and is mapped in the last column.
 | **2.3** | Territory states and transitions: scene `polities`; `empire` / `province` features as dated states (`polity`, `valid` range, `status` controlled / claimed, `boundary` defined / approximate / conjectural); `reveal_territory` / `transition_territory` events (`expansion, loss, fragmentation, merge, replace`; `crossfade` or structure-checked `morph`) with gain / loss / border highlights; claims hatched per polity (overlaps cross-hatch); one label per polity, a date chip, legend rows; validation + per-slide timing lint; JS twin `stage/history-territories.js` with node parity; example `history-territories` (Persia 553–525 BCE; partition after Ipsus 301 BCE) | **Done** — merged into the feature branch (contract `hsd/1.6.0`: `polities`, state + territory-event fields in `FIELD_SINCE`, territory actions from 1.6; engine `1.7.0`) | Phase 3 |
 | 2.4 | Map integration tests and export (multi-beat map projects, 9:16, preview ↔ export parity, performance on large layers) | Planned | Phases 3, 7 |
 | **3.1** | Military unit packs, symbols and formations: unit pack format v1 (registry kind `unit_pack`, sha256-pinned, procedural vector shapes painted from atlas tokens), two synthetic MIT packs (APP-6-inspired neutral; Classical Achaemenid/Greek silhouettes), formation presets with facing (`formations.py`), scene `sides` / `units` / `unit_pack` with an honest strength model (its own certainty, sources, basis), validation, JS twin `stage/history-units.js` with node parity, units drawn in `history_map` map mode in their own `units` layer; example `history-units-formations` (Gaugamela 331 BCE) | **Done** — merged into the feature branch (contract `hsd/1.5.0`: `sides`, `units`, `unit_pack` in `FIELD_SINCE`; engine `1.6.0`) | Phase 4 |
-| 3.2 | Battle movements and phases (unit moves along paths, phase states, engagement arrows) on the 2.2 camera/routes | Planned — 2.2 + 3.1 merged, ready to start | Phase 4 |
+| **3.2** | Battle movements and phases: `move_unit` (path / `to` by arc length on the 2.2 route math, short-way facing turns, formation morph or cross-fade), `unit_state` (routed / withdrawing / destroyed, honest tags), `unit_strength` (strength + casualties over time, never exact when uncertain), `engage` (attack arrow + contact marker following moving units), named `phases` with a phase card; overlap / map-edge lint during movement; camera `focus` / `fit` on units and keyframes `"on"` a phase; unit tokens + phase card as label obstacles; `battle.py` ↔ `Stage.history.units.battle` parity; example `history-battle-phases` (Gaugamela, Arrian 3.13–15) | **Done** — merged into the feature branch after 2.3 (contract `hsd/1.7.0`: `phases` + battle event keys in `FIELD_SINCE`, actions in `ACTION_SINCE`; engine `1.8.0`) | Phase 4 |
 | **4.1** | Timeline engine: one template `history_timeline` rendering `chronology` on a BCE/CE axis — parallel `lanes`, period bars + point events, adaptive ticks (never a year 0), uncertain ends drawn honestly (circa feather, decade/century band, open chevron, unknown "?" stub), certainty styling, deterministic stacking, playhead, camera over time, explicit reveals; `timeline_math.py` ↔ JS twin parity; validation; real example | **Done** — merged into the feature branch (contract `hsd/1.3.0`, engine `1.4.0`) | Phase 2 |
 | 4.2 | Historical networks: trade and migration (routes, hubs, flows) on the Phase 2 map engine | Planned — needs Phase 2 maps | Phase 3 |
 | 5 | Documentary visual system: templates, transitions, annotations/evidence, five demo projects | Planned | Phase 5 |
@@ -146,6 +146,26 @@ design input and is mapped in the last column.
 - [x] Merged: contract `hsd/1.6.0` (fields in `FIELD_SINCE`, territory actions from 1.6), engine `1.7.0`.
 - [ ] Not in 2.3: polygon clipping for highlights is an SVG mask (no computed geometry); the example uses crossfade
       only (morph is covered by tests, not rendered); example outlines are schematic (not traced from an atlas).
+
+### Phase 3.2 acceptance (verified 2026-12-27, branch `feat/history-3.2-battle`)
+
+- [x] `khordegir/history/battle.py` (plan, `unit_at`, `engage_at`, `phase_at`, `positions_at`, `phase_box`,
+      `token_box`, `battle_issues`, `motion_issues`, `timing_issues`) and its twin `Stage.history.units.battle`
+      (`stage/history-units.js`); node parity: plan bit-identical, readings ≤ 1e-12.
+- [x] Unit moves along paths / to positions with eases, short-way facing, formation morph / cross-fade; at rest the
+      Phase 3.1 blocks exactly; states, strength / casualty versions, engagements, phases drawn in `history_map`
+      (DOM a pure function of t, checked by revisiting seeks in Playwright).
+- [x] Honest certainty: state / engagement / phase / figure claims carry certainty + sources; uncertain shown on
+      screen (`routed (disputed)`, dashed arrows, `ACCOUNTS DIFFER`, ranges); coverage report counts them.
+- [x] Lint: event / phase errors, overlap + map-edge during movement, timing inside the slide.
+- [x] Camera coordination with 2.2 (units in `focus` / `fit` at the keyframe's end; keyframes `"on"` phases).
+- [x] 3.1 open items: unit tokens are label obstacles; the sides key moves beside a tall legend instead of off-frame.
+- [x] Example `history-battle-phases` lints with only the generic pacing WARN; rendered twice byte-identically;
+      units / route / map-layers renders unchanged (see HANDOFF).
+- [x] Merged after 2.3: contract `hsd/1.7.0`, engine `1.8.0`; the shared event key `to` (territory transitions /
+      `move_unit`) no longer trips the other phase's lint; battle × territories × route on the real stage tested.
+- [ ] Not in 3.2: unit labels placed by the 2.1 placer (they stay under their symbol; map labels avoid them);
+      tokens in motion are not label obstacles; follow-a-unit camera segments; per-block casualties.
 
 ### Phase 4.1 acceptance (verified 2026-12-27, branch `feat/history-4.1-timeline`)
 

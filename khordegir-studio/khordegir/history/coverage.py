@@ -52,6 +52,35 @@ def claim_status(certainty: Any, refs: List[str], declared: set) -> str:
     return "unsupported" if certainty in C.ASSERTIVE_CERTAINTY else "uncertain"
 
 
+def nested_claims(scene: Dict[str, Any], sid: str, slide_no: int, declared: set) -> List[Dict[str, Any]]:
+    """Claims that live inside other items (Phase 3.2): a unit's or side's ``strength`` (``<id>.strength``), and the
+    battle events that assert something — ``unit_state`` / ``engage`` (the event id) and ``unit_strength``'s
+    ``strength`` / ``casualties`` figures (the event id, collection ``strength`` / ``casualties``)."""
+    from .battle import ENGAGE, STATE, STRENGTH
+    out: List[Dict[str, Any]] = []
+
+    def add(coll: str, cid: Any, cert: Any, refs: Any) -> None:
+        refs = [r for r in refs if isinstance(r, str)] if isinstance(refs, list) else []
+        out.append({"claim": f"{sid}/{cid}", "slide": slide_no, "scene": sid, "collection": coll, "id": cid,
+                    "certainty": cert if isinstance(cert, str) else None, "date": None,
+                    "source_refs": sorted(set(refs)), "status": claim_status(cert, refs, declared)})
+    for coll in ("sides", "units"):
+        for it in scene.get(coll) or [] if isinstance(scene.get(coll), list) else []:
+            if isinstance(it, dict) and isinstance(it.get("strength"), dict):
+                st = it["strength"]
+                add("strength", f"{it.get('id')}.strength", st.get("certainty"), st.get("source_refs"))
+    for ev in scene.get("events") or [] if isinstance(scene.get("events"), list) else []:
+        if not isinstance(ev, dict):
+            continue
+        if ev.get("action") in (STATE, ENGAGE):
+            add("events", ev.get("id"), ev.get("certainty"), ev.get("source_refs"))
+        elif ev.get("action") == STRENGTH:
+            for k in ("strength", "casualties"):
+                if isinstance(ev.get(k), dict):
+                    add(k, ev.get("id"), ev[k].get("certainty"), ev[k].get("source_refs"))
+    return out
+
+
 def source_coverage(doc: Dict[str, Any], scene_slides: List[Tuple[int, Dict[str, Any]]]) -> Dict[str, Any]:
     from .validate import scene_of, source_meta
 
@@ -83,6 +112,7 @@ def source_coverage(doc: Dict[str, Any], scene_slides: List[Tuple[int, Dict[str,
                     "source_refs": sorted(set(refs)),
                     "status": claim_status(cert, refs, declared),
                 })
+        claims.extend(nested_claims(scene, sid, slide_no, declared))  # Phase 3.1 / 3.2: figures, states, engagements
     claims.sort(key=lambda c: (c["slide"], c["scene"], c["collection"], str(c["id"])))
     sources = []
     for s in sorted(declared):

@@ -7,6 +7,108 @@ Newest checkpoint first.
 
 ---
 
+## Merge checkpoint: Phase 3.2 (2026-12-28)
+
+Phase 3.2 (`e9f3f35`, branch `feat/history-3.2-battle`, kept) merged into `feat/historical-visual-system-spec-v1`
+(PR #77) on top of the 2.3 merge `f1f8b39` (second of the round-two phases; 4.2 networks still open). Version
+reconciliation: **contract `hsd/1.7.0`** — scene collection `phases` and the battle event keys `path, formation,
+facing, state, strength, casualties, certainty, source_refs, note, label, against` dated `(1, 7)` in
+`contract.FIELD_SINCE` (`to` stays `(1, 6)`: 2.3's `transition_territory` introduced it); the new
+`contract.ACTION_SINCE` dates `move_unit` / `unit_state` / `unit_strength` / `engage` at 1.7 and `validate_scene`
+refuses them in data declaring `hsd/1.6` or older (2.2's route actions and 2.3's `territories.ACTIONS_SINCE` keep
+their own checks). **Engine `1.8.0`** (3.2 battle drawing). `examples/history-battle-phases` declares `hsd/1.7.0`.
+SCENE-DATA-CONTRACT: 3.2's section renumbered **§11.14** (2.3 holds §11.13; references in §11.4, `battle.py` and the
+3.2 checkpoint fixed — 4.2 networks takes §11.15); §11 heading and §11.1 version table updated; roadmap row 3.2
+marked merged. Conflicts resolved by hand, keeping both sides: `contract.py` (actions, event keys), `validate.py`
+(territory + battle issues and per-slide timing), `map_plan.py` / `history-carto.js` (date chip + phase card +
+unit-token obstacles; plan returns `territories`, `chip`, `battle`, `phase_box`), `history_map/template.js` (per-frame
+`<svg>` start: territories join `routeLayers`, battle motion moves the start down to the unit layer at the latest),
+`schema.json` (description, `polities` + `phases` fields, one events line with both action sets), the three docs;
+`_index.js` / `history-contract.js` regenerated (171 templates).
+
+**Merge fix (found by the combination check): the shared event key `to`.** 2.3's territory lint rejected `to` on
+any non-territory event ("only used by transition_territory events") and 3.2's battle lint rejected it on any
+non-battle event ("only used by battle events"), so after the merge *both* examples failed lint (territories: one
+ERROR per `transition_territory`; battle: one per `move_unit … to:`). Now `battle.SHARED_EVENT_FIELDS` exempts
+`transition_territory`'s `to`, and `territories.territory_issues` exempts `move_unit`'s `to`; `to` on an action that
+takes neither is still an ERROR. Regression tests: `test_battle_and_territory_events_share_to_without_errors` and
+`test_real_stage_draws_a_battle_with_an_animated_route_and_changing_territories` (Playwright: the route example + the
+territory example's polities / states / events + the Gaugamela battle; both lints clean of "only used by", no page
+error, all states and units drawn, route mid-draw at 14 s, engagement on at 19 s, order `territories < routes <
+units`, `units` directly under `labels`, DOM identical when 14 s / 19 s are revisited). The drawing itself needed
+no fix. Also: `test_history_block_errors_block_the_build` hard-coded `hsd/1.7` as "newer than this Studio"; it now
+uses the next minor after `CONTRACT_VERSION`. **For 4.2 networks:** `battle.battle_issues` rejects the battle keys
+(`label`, `note`, `certainty`, `source_refs`, …) on other actions — if network events use any of them, add the
+action to `battle.SHARED_EVENT_FIELDS`.
+
+**Verified after merge** (in `khordegir-studio/`, shared 2-CPU arm64 sandbox; Chromium's system libraries were
+missing in this sandbox and were reinstalled with apt from `playwright install-deps --dry-run chromium`):
+history tests **587 passed / 1 skipped** (battle 37, units 97, motion 25, territories 59, foundation + stage 103,
+map 58 + 1 skip = basemap rebuild needs `NATURAL_EARTH_DIR`, timeline + dates + news kit 208);
+`validate_examples.py` passes; `build_unit_packs.py --check` exit 0; `build_territory_example.py --check` current;
+`node --check` on all history JS; lint (copies) 0 errors on all nine history examples (battle: 1 generic pacing
+WARN; territories and units-formations: their 2 accepted WARNs + 1 INFO; news-history-kit 1 INFO; rest 0/0/0);
+`khordegir history examples/history-battle-phases` → hsd/1.7.0, engine 1.8.0, 36/36 claims sourced. `npm run lint`
+/ `catalog --check` not re-run (no `node_modules` here; no catalog files touched).
+**Renders**: run after the push — results in the next commit on this branch ("docs(history): 3.2 merge render check").
+
+**Open items:** the 3.2 open items below; the earlier "units + animated route + tall legend pushes the sides key off
+the top" item is addressed by 3.2 (the key moves beside a tall legend).
+
+**Next:** 4.2 networks merges on top (`hsd/1.8.0`, engine `1.9.0`, contract section §11.15), then 2.4.
+
+---
+
+## Checkpoint: Phase 3.2 — battle movements and phases (2026-12-28)
+
+Branch **`feat/history-3.2-battle`** (from `feat/historical-visual-system-spec-v1` @ `e7d60b2`). Commits: `7427f78`
+battle model (Python + JS twin, lint, camera hooks) · `ad72cbd` drawing in `history_map` + sides-key fix + nested
+claims in coverage + example `history-battle-phases` · `bbe83a6` tests + contract §11.13 + roadmap row · `97ca9b2`
+pyflakes clean-up · then this checkpoint.
+
+### 1. Completed
+`move_unit` / `unit_state` / `unit_strength` / `engage` events and named `phases` (phase card), drawn in
+`history_map` map mode as a pure function of t; overlap / map-edge / timing lint; camera `focus` / `fit` on units and
+keyframes `"on"` a phase; unit tokens + phase card as label obstacles (3.1 open item); the sides key moves beside a
+tall legend instead of off the top (merge open item); `battle.py` ↔ `Stage.history.units.battle` node parity;
+sourced example (Gaugamela, Arrian 3.13–15, Livius). Contract text: SCENE-DATA-CONTRACT §11.13 (renumbered **§11.14** at the merge: 2.3 merged first).
+
+### 2. Implemented
+| File | What |
+|---|---|
+| `khordegir/history/battle.py` (new) | plan, `unit_at`, `engage_at`, `phase_at`, `positions_at`, `phase_box`, `token_box`, `battle_issues`, `motion_issues`, `timing_issues` |
+| `khordegir/stage/history-units.js` | twin `Stage.history.units.battle` |
+| `khordegir/history/contract.py` | actions `move_unit, unit_state, unit_strength, engage`; event keys `to, path, formation, facing, state, strength, casualties, certainty, source_refs, note, label, against`; scene collection `phases` (factual) |
+| `khordegir/history/{validate,choreo,map_plan,coverage,stage_export}.py`, `stage/history-carto.js` | battle lint in `validate_scene` + per-slide timing; camera hooks (`pos_at`, `extra_windows`); label obstacles; nested claims (strength / casualties / states / engagements) in the coverage report; export payload |
+| `templates/history_map/{template.js,schema.json}`, `_index.js` | dynamic unit pool, states, strength versions, engagement arrows + contact markers, phase card; battle scenes draw units and above in the per-frame `<svg>` |
+| `examples/history-battle-phases/video.yaml` (new) | one 36 s beat, 5 phases (low / disputed / medium), moves, states, engagements, Arrian's casualty figures as disputed ranges; 6 sources |
+| `tests/test_history_battle.py` (new) | 34 tests incl. node parity and real `stage.html` (Playwright, seeks revisited) |
+
+**Fields to date at the merge** (`FIELD_SINCE`, next free minor): `("scene", "phases")` and `("events", k)` for every
+key above; `CONTRACT_VERSION` / `ENGINE_VERSION` untouched on the branch (`test_new_fields_are_in_the_contract_but_not_dated_yet`
+must flip at the merge). Networks (4.2) also wrote its contract text as §11.13 — the second to merge renumbers.
+
+### 3. Verification (in `khordegir-studio/`, 2-CPU arm64 sandbox; Playwright system libraries reinstalled this session)
+- history tests **525 passed / 1 skipped** (battle 34, units + motion 122, foundation + stage + map 161 + 1 skip,
+  timeline + dates + news kit 208)
+- `python3 -m khordegir lint examples/history-battle-phases` (copy) → 0 errors, 1 generic pacing WARN;
+  `khordegir history` → hsd/1.5.0, engine 1.6.0, claims 36 · sourced 36 · 0 unsupported
+- Renders (`render … --fps 30`, copies): `history-battle-phases` `slide-01.mp4` 1920×1080, 1146 frames, 38.200 s,
+  sha256 `e044a79d8dd042b50757dfc76589f4b24bf46f4ddee0a79581cf360124c01920`, rendered twice byte-identically;
+  frame at 19 s checked by eye (phase 3 card `ACCOUNTS DIFFER`, dashed disputed charge arrow, chariots `DESTROYED`,
+  Aretes' engagement with contact marker, sides key beside the legend). `history-units-formations` unchanged by 3.2: slide-01
+  `46b2e881…75ddfe06`, slide-02 `9def2c8c…b12fca92` (= the 3.1 / merge renders).
+
+### 4. Open items
+Unit labels outside the 2.1 placer (map labels avoid them); tokens in motion are not label obstacles; no
+follow-a-unit camera segment; casualties per side / unit, not per block; example positions schematic (stated on screen).
+Seen at 19 s of the example: the phase card covers the top of the Persian left block under it (Mazaeus' label just
+above the card) and the legend clips the left end of the `Menidas · Aristo · Aretes` unit label — both are the
+"unit labels / tokens outside the placer" item; a later pass should make the phase card and legend avoid tokens or
+re-frame the camera.
+
+---
+
 ## Merge checkpoint: Phase 2.3 (2026-12-28)
 
 Phase 2.3 (`b394be8`, branch `feat/history-2.3-territories`, kept) merged into `feat/historical-visual-system-spec-v1`

@@ -10579,7 +10579,7 @@ window.TEMPLATE_INDEX = [
    "order": 72,
    "version": 2,
    "history_scene": true,
-   "description": "نقشه‌ی تاریخی · Historical documentary map scene (HSD contract). Two modes. Map mode (Phase 2.1): `map: {projection, bounds, basemap}` projects lon/lat features (land, water, coastline, river, lake, mountain, forest, desert, borders, empire, province, city, capital, port, fortress, road, trade_route, military_route, battle, annotation) through equirectangular / web_mercator / natural_earth into an ordered, configurable layer stack styled from the theme's atlas tokens, with collision-free deterministic labels and an automatic legend; the basemap is a registry geojson (e.g. Natural Earth, public domain). Image mode (Phase 1.3): `map_asset` = a registry base image with normalised places. Timing from events (reveal / place); one deterministic camera move. Military units (Phase 3.1, map mode): `sides`, `units` drawn from a registry unit pack with formations, facing and honest strength labels. Camera choreography and route animation (Phase 2.2). Territory states (Phase 2.3, map mode): `polities` + empire/province features with `polity`, `valid` (date range), `status` (controlled|claimed), `boundary` (defined|approximate|conjectural), changed by reveal_territory / transition_territory events (expansion, loss, fragmentation, merge, replace; crossfade or morph), one label per polity and a date chip.",
+   "description": "نقشه‌ی تاریخی · Historical documentary map scene (HSD contract). Two modes. Map mode (Phase 2.1): `map: {projection, bounds, basemap}` projects lon/lat features (land, water, coastline, river, lake, mountain, forest, desert, borders, empire, province, city, capital, port, fortress, road, trade_route, military_route, battle, annotation) through equirectangular / web_mercator / natural_earth into an ordered, configurable layer stack styled from the theme's atlas tokens, with collision-free deterministic labels and an automatic legend; the basemap is a registry geojson (e.g. Natural Earth, public domain). Image mode (Phase 1.3): `map_asset` = a registry base image with normalised places. Timing from events (reveal / place); one deterministic camera move. Military units (Phase 3.1, map mode): `sides`, `units` drawn from a registry unit pack with formations, facing and honest strength labels. Camera choreography and route animation (Phase 2.2). Battle movements (Phase 3.2): move_unit / unit_state / unit_strength / engage events and named `phases`. Territory states (Phase 2.3, map mode): `polities` + empire/province features with `polity`, `valid` (date range), `status` (controlled|claimed), `boundary` (defined|approximate|conjectural), changed by reveal_territory / transition_territory events (expansion, loss, fragmentation, merge, replace; crossfade or morph), one label per polity and a date chip.",
    "fields": [
     {
      "key": "title",
@@ -10643,6 +10643,12 @@ window.TEMPLATE_INDEX = [
      "max_items": 12
     },
     {
+     "key": "phases",
+     "label": "Battle phases (Phase 3.2, map mode): [{id, label, at_s, duration_s, certainty, caption, source_refs}] — named time windows shown as a phase card (top right); no overlaps",
+     "type": "list",
+     "max_items": 12
+    },
+    {
      "key": "places",
      "label": "places [{id, label, x, y, certainty, kind, priority, source_refs}] — x/y normalised 0..1 (up to 40)",
      "type": "list",
@@ -10655,7 +10661,7 @@ window.TEMPLATE_INDEX = [
     },
     {
      "key": "events",
-     "label": "events [{id, action: reveal|place|reveal_route|follow_route|reveal_territory|transition_territory, target, at_s | cue+fallback_s, duration_s, ease; transition_territory: from, to, change, mode, hold_s, date_label}]",
+     "label": "events [{id, action: reveal|place|reveal_route|follow_route|reveal_territory|transition_territory|move_unit|unit_state|unit_strength|engage, target, at_s | cue+fallback_s, duration_s, ease; transition_territory: from, to, change, mode, hold_s, date_label}] — move_unit {to | path, formation, facing}; unit_state {state: routed|withdrawing|destroyed|active, certainty, source_refs}; unit_strength {strength, casualties}; engage {against, certainty, source_refs, label}",
      "type": "list"
     },
     {

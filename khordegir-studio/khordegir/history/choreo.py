@@ -186,15 +186,26 @@ def interp(a: Mapping[str, float], b: Mapping[str, float], e: float, vp: Mapping
     return M.clamp_camera({"x": a["x"] + (b["x"] - a["x"]) * e, "y": a["y"] + (b["y"] - a["y"]) * e, "zoom": z}, vp)
 
 
+def _positions(pos: Mapping[str, Any], pos_at: Any, t: float) -> Mapping[str, Any]:
+    if pos_at is None:
+        return pos
+    out = dict(pos)
+    out.update(pos_at(t))
+    return out
+
+
 def build_track(camera: Any, scene: Mapping[str, Any], frame: Any, vp: Mapping[str, float],
-                follow: Any = None) -> Dict[str, Any]:
+                follow: Any = None, pos_at: Any = None, extra_windows: Any = None) -> Dict[str, Any]:
     """Resolve a choreography into {start, segs}. segs: moves {kind: move, id, t0, t1, from, to, ease} and, when a
     ``follow`` hook is given (routes.follow_segments), follow segments; sorted by (t0, order); each starts from the
-    view the previous one ended on."""
+    view the previous one ended on. Phase 3.2 hooks: ``pos_at(t)`` → {id: points} of moving items (units), merged
+    over the static positions when a view is resolved (at t = 0 for start, at a keyframe's end for its `to`);
+    ``extra_windows`` {id: (start, end)} (battle phases) that keyframes may start "on" (events win a shared id)."""
     cam = camera if isinstance(camera, Mapping) else {}
     pos = item_positions(scene, frame)
-    windows = event_windows(scene.get("events"))
-    start = resolve_view(cam.get("start"), M.clamp_camera(M.default_camera(), vp), pos, vp)
+    windows = dict(extra_windows or {})
+    windows.update(event_windows(scene.get("events")))
+    start = resolve_view(cam.get("start"), M.clamp_camera(M.default_camera(), vp), _positions(pos, pos_at, 0.0), vp)
     pending: List[Tuple[float, int, Dict[str, Any]]] = []
     kfs = cam.get("keyframes") if isinstance(cam.get("keyframes"), list) else []
     for i, kf in enumerate(kfs):
@@ -216,7 +227,7 @@ def build_track(camera: Any, scene: Mapping[str, Any], frame: Any, vp: Mapping[s
         seg = dict(seg)
         seg["from"] = prev
         if seg["kind"] == "move":
-            seg["to"] = resolve_view(seg.pop("_to"), prev, pos, vp)
+            seg["to"] = resolve_view(seg.pop("_to"), prev, _positions(pos, pos_at, seg["t1"]), vp)
             prev = seg["to"]
         else:
             from . import routes as R
@@ -308,7 +319,8 @@ def _view_issues(v: Any, p: str, ids: Sequence[str]) -> List[Tuple[str, str]]:
 
 
 def choreography_issues(camera: Any, scene: Mapping[str, Any], duration: Optional[float],
-                        frame: Any = None, vp: Optional[Mapping[str, float]] = None, follow: Any = None) -> List[Tuple[str, str]]:
+                        frame: Any = None, vp: Optional[Mapping[str, float]] = None, follow: Any = None,
+                        pos_at: Any = None, extra_windows: Any = None) -> List[Tuple[str, str]]:
     """Lint a choreography: keys, view targets, timing (cue / event references, inside the slide), zoom limits,
     overlapping segments (ERROR) and fast large zooms / pans (WARN)."""
     out: List[Tuple[str, str]] = []
@@ -318,9 +330,9 @@ def choreography_issues(camera: Any, scene: Mapping[str, Any], duration: Optiona
         if k not in CAMERA_KEYS:
             out.append(("ERROR", f"camera: unknown key '{k}' (a choreography has {', '.join(CAMERA_KEYS)}; "
                                  "the single-move form is {from, to, at_s, duration_s, ease})"))
-    pos_ids = sorted(item_positions(scene, frame).keys())
+    pos_ids = sorted(set(item_positions(scene, frame)) | set(pos_at(0.0) if pos_at is not None else ()))
     evs = scene.get("events") if isinstance(scene.get("events"), list) else []
-    ev_ids = [e.get("id") for e in evs if isinstance(e, Mapping)]
+    ev_ids = [e.get("id") for e in evs if isinstance(e, Mapping)] + list(extra_windows or ())
     if "start" in camera:
         out.extend(_view_issues(camera["start"], "camera.start", pos_ids))
     kfs = camera.get("keyframes", [])
@@ -365,7 +377,7 @@ def choreography_issues(camera: Any, scene: Mapping[str, Any], duration: Optiona
     if any(lv == "ERROR" for lv, _ in out) or frame is None or vp is None:
         return out
     # resolved track: order, overlaps, slide bounds, speed
-    track = build_track(camera, scene, frame, vp, follow)
+    track = build_track(camera, scene, frame, vp, follow, pos_at, extra_windows)
     last = None
     for seg in track["segs"]:
         what = f"camera {seg['kind']} '{seg['id']}' ({seg['t0']:g}–{seg['t1']:g} s)"

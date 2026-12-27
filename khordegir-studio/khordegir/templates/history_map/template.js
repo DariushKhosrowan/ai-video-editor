@@ -44,10 +44,12 @@
   /* Phase 3.1 — the unit layer of map mode (see the call site in buildMapMode) */
   const UNIT_SYMBOL_PX = 46;          // pack symbol height on screen
   const UNIT_BLOCK_OPACITY = 0.55;    // formation block fill (uncertain units: × 0.5, dashed outline)
-  function buildUnits(s, plan, svg, layerG, mapGroups, strokeGroups, mapW, mapH, col, FONT, fail, viewH) {
+  function buildUnits(s, plan, svg, layerG, mapGroups, strokeGroups, mapW, mapH, col, FONT, fail, viewH, dynRoot) {
     const H = Stage.history, UJ = H.units, K = H.contract.carto, Cc = H.carto;
     const parse = (v) => { if (typeof v !== "string") return v; try { return JSON.parse(v); } catch (_) { return null; } };
-    const res = { items: [], key: null };
+    const res = { items: [], key: null, dyn: [], sideDyn: [], engage: [], update: null };
+    const bp = plan.battle || null;           // Phase 3.2 battle timeline (Stage.history.units.battle.plan)
+    const BT = H.contract.units.battle;
     const raw = parse(s.units);
     if (!Array.isArray(raw) || !raw.length) return res;
     if (!UJ) { fail("Stage.history.units is not loaded (stage/history-units.js)"); return res; }
@@ -55,9 +57,11 @@
     const before = layerG.labels || layerG.legend || null;
     // with animated routes (Phase 2.2) labels / legend live in the second, per-frame <svg> above the routes:
     // insert next to them in whichever <svg> holds them, so units sit above routes and below labels in both cases
-    if (before) before.parentNode.insertBefore(g, before); else svg.appendChild(g);
+    if (before) before.parentNode.insertBefore(g, before); else (dynRoot || svg).appendChild(g);
     const mapG = svgEl("g", { "data-space": "map" }, g);
     mapGroups.push(mapG);
+    // Phase 3.2: engagement arrows sit above the formation blocks and below the unit symbols / labels
+    const engG = bp && bp.engagements.length ? svgEl("g", { "data-engagements": "1" }, g) : null;
     const viewG = svgEl("g", {}, g);
     const ink = col("atlasInk"), paper = col("atlasPaperLight");
     const items = UJ.plan(s, mapW / mapH);
@@ -78,6 +82,13 @@
       if (sym.error) { fail(sym.error); return res; }
       const side = col(it.color);
       const unsure = K.uncertain.indexOf(it.certainty) >= 0;
+      const tr = bp && Object.prototype.hasOwnProperty.call(bp.units, it.id) ? bp.units[it.id] : null;
+      if (tr && (tr.moves.length || tr.states.length || tr.versions.length > 1)) {   // Phase 3.2: moves / states / strengths
+        const d = buildDynUnit(it, tr, sym, side, unsure, mapG, viewG, strokeGroups, col, FONT, shapeEl, ink, paper);
+        res.items.push(d.item);
+        res.dyn.push(d);
+        continue;
+      }
       // formation blocks (map pixels: u·mapW, v·mapH; sizes in map-width units → ·mapW)
       const bg = svgEl("g", { "data-unit": String(it.id), fill: side, "fill-opacity": unsure ? UNIT_BLOCK_OPACITY * 0.5 : UNIT_BLOCK_OPACITY,
         stroke: ink, "stroke-linejoin": "round" }, mapG);
@@ -115,35 +126,54 @@
     const colors = UJ.sideColors(sides);
     if (sides.length) {
       const rows = sides.map((x) => [colors[x.id], String(x.label || x.id),
-        x.strength && typeof x.strength === "object" ? UJ.strengthLabel(x.strength) : null]);
+        x.strength && typeof x.strength === "object" ? UJ.strengthLabel(x.strength) : null,
+        bp && bp.sides[x.id] && bp.sides[x.id].length > 1 ? bp.sides[x.id] : null]);   // Phase 3.2: strength / losses over time
       const note = items.some((x) => x.placement === "schematic") ? "Unit positions schematic" : null;
       const pad = 14, row = 30, sub = 22, sw = 22, ts = 20, ss = 16;
       let w = 0;
-      rows.forEach(([, t, st]) => {
+      const vLines = (v) => [v.strength, v.casualties ? "losses: " + v.casualties : null].filter(Boolean);
+      rows.forEach(([, t, st, vs]) => {
         const tw = Cc.textWidth(t, ts, 400); if (tw > w) w = tw;
-        if (st) { const sx = Cc.textWidth(st, ss, 400); if (sx > w) w = sx; }
+        if (vs) vs.forEach((v) => vLines(v).forEach((x) => { const sx = Cc.textWidth(x, ss, 400); if (sx > w) w = sx; }));
+        else if (st) { const sx = Cc.textWidth(st, ss, 400); if (sx > w) w = sx; }
       });
       if (note) { const tw = Cc.textWidth(note, ss, 400); if (tw > w + sw + 10) w = tw - sw - 10; }
       let bh = pad * 2 + (note ? 24 : 0);
-      rows.forEach(([, , st]) => { bh += row + (st ? sub : 0); });
+      const nSub = (st, vs) => (vs ? Math.max(...vs.map((v) => vLines(v).length)) : st ? 1 : 0);
+      rows.forEach(([, , st, vs]) => { bh += row + sub * nSub(st, vs); });
       const bw = pad * 2 + sw + 10 + w;
       const lb = plan.legend && plan.legend.box;
       // aligned with the legend's outer edge (right-hand legends: right edges), kept inside a 24 px safe frame
       const viewW = +svg.getAttribute("width");
       let x0 = lb ? (lb[0] + lb[2] / 2 > viewW / 2 ? lb[0] + lb[2] - bw : lb[0]) : 64;
       x0 = Math.max(24, Math.min(x0, viewW - 24 - bw));
-      const y0 = lb ? lb[1] - bh - 14 : viewH - 64 - bh;
+      let y0 = lb ? lb[1] - bh - 14 : viewH - 64 - bh;
+      if (lb && y0 < 24) {   // Phase 3.2 fix: a tall legend leaves no room above it → beside it, bottoms aligned
+        const right = lb[0] + lb[2] / 2 > viewW / 2;
+        x0 = right ? lb[0] - 14 - bw : lb[0] + lb[2] + 14;
+        x0 = Math.max(24, Math.min(x0, viewW - 24 - bw));
+        y0 = Math.max(24, lb[1] + lb[3] - bh);
+      }
       const kg = svgEl("g", { "data-units-key": "1", transform: `translate(${f2(x0)},${f2(y0)})` }, viewG);
       svgEl("rect", { x: 0, y: 0, width: f2(bw), height: f2(bh), fill: col(K.layer_styles.legend.fill), stroke: col(K.layer_styles.legend.stroke),
         "stroke-width": K.layer_styles.legend.width }, kg);
       let y = pad;
-      rows.forEach(([tok, t, st]) => {
+      rows.forEach(([tok, t, st, vs]) => {
         const cy = y + row / 2;
         svgEl("rect", { x: pad, y: f2(cy - 8), width: sw, height: 16, fill: col(tok), "fill-opacity": UNIT_BLOCK_OPACITY, stroke: ink, "stroke-width": 1.4 }, kg);
         const tt = svgEl("text", { x: pad + sw + 10, y: f2(cy), "dominant-baseline": "central", "font-family": FONT, "font-size": ts, fill: ink }, kg);
         tt.textContent = t;
         y += row;
-        if (st) {
+        if (vs) {   // one text set per version at the same place; opacities set every frame (versionWeights)
+          const sets = vs.map((v) => vLines(v).map((txt, j) => {
+            const e = svgEl("text", { x: pad + sw + 10, y: f2(y + sub * j + sub / 2 - 4), "dominant-baseline": "central", "font-family": FONT,
+              "font-size": ss, fill: col("atlasInkSoft"), opacity: 0 }, kg);
+            e.textContent = txt;
+            return e;
+          }));
+          res.sideDyn.push({ vs, sets });
+          y += sub * nSub(st, vs);
+        } else if (st) {
           const sx = svgEl("text", { x: pad + sw + 10, y: f2(y + sub / 2 - 4), "dominant-baseline": "central", "font-family": FONT, "font-size": ss, fill: col("atlasInkSoft") }, kg);
           sx.textContent = st;
           y += sub;
@@ -156,7 +186,196 @@
       }
       res.key = kg;
     }
+    if (engG) res.engage = bp.engagements.map((e) => buildEngagement(e, engG, col, FONT, items));
+    res.update = (t, cam, vp) => {   // Phase 3.2: everything below is a pure function of t
+      const BB = UJ.battle, st = {};
+      res.dyn.forEach((d) => { st[d.item.id] = d.update(t, cam, vp, mapW, mapH); });
+      const at = (id) => {
+        if (st[id]) return st[id];
+        const it = items.find((x) => x.id === id);
+        return it ? { u: it.u, v: it.v, state: "active" } : null;
+      };
+      res.sideDyn.forEach((x) => {
+        const wts = BB.versionWeights(x.vs, t);
+        x.sets.forEach((set, k) => set.forEach((e) => e.setAttribute("opacity", wts[k].toFixed(4))));
+      });
+      const eng = res.engage.map((v) => v.update(t, cam, vp, at(v.e.a), at(v.e.b)));
+      return { units: st, engagements: eng };
+    };
     return res;
+  }
+
+  /* Phase 3.2: a unit with moves / state changes / strength changes. Formation blocks are a fixed pool of paths +
+     front lines (the most blocks it ever shows), rewritten every frame from Stage.history.units.battle.unitAt; hidden
+     ones collapse to nothing. Opacities go on leaves (fill-/stroke-opacity, never a group's opacity). */
+  function buildDynUnit(it, tr, sym, side, unsure, mapG, viewG, strokeGroups, col, FONT, shapeEl, ink, paper) {
+    const H = Stage.history, UJ = H.units, BT = H.contract.units.battle, TK = BT.token;
+    const baseFill = unsure ? UNIT_BLOCK_OPACITY * 0.5 : UNIT_BLOCK_OPACITY;
+    const bg = svgEl("g", { "data-unit": String(it.id), fill: side, stroke: ink, "stroke-linejoin": "round" }, mapG);
+    strokeGroups.push({ g: bg, width: 1.6, dash: unsure ? H.contract.carto.uncertain_dash : null });
+    const front = svgEl("g", { fill: "none", stroke: side, "stroke-linecap": "round" }, mapG);
+    strokeGroups.push({ g: front, width: 4.5, dash: null });
+    const pool = [];
+    for (let i = 0; i < tr.max_blocks; i++) {
+      pool.push({ p: svgEl("path", { d: "M0 0Z", "fill-opacity": 0, "stroke-opacity": 0 }, bg),
+        l: svgEl("line", { x1: 0, y1: 0, x2: 0, y2: 0, "stroke-opacity": 0 }, front) });
+    }
+    const outer = svgEl("g", { "data-unit-symbol": String(it.id) }, viewG);
+    const inner = svgEl("g", {}, outer);
+    const vb = sym.viewbox, k = UNIT_SYMBOL_PX / vb[3];
+    const sg = svgEl("g", { transform: `scale(${k.toFixed(4)})` }, inner);
+    const shapes = [];
+    sym.frame.forEach((sh) => { const e = shapeEl(sh, side, sg); if (unsure) e.setAttribute("stroke-dasharray", "6 4"); shapes.push(e); });
+    sym.shapes.forEach((sh) => shapes.push(shapeEl(sh, side, sg)));
+    const text = (txt, y, w, size, extra) => {
+      const t = svgEl("text", Object.assign({ x: 0, y: f2(y + size * 0.8), "text-anchor": "middle", "font-family": FONT, "font-weight": w, "font-size": size,
+        fill: ink, stroke: paper, "stroke-width": 5, "stroke-linejoin": "round", "paint-order": "stroke" }, extra || {}), inner);
+      t.textContent = txt;
+      return t;
+    };
+    let y = (vb[1] + vb[3]) * k + TK.gap;
+    if (it.label) { text(String(it.label), y, 600, TK.label); y += TK.label * TK.line; }
+    // strength / losses: one text set per version (same place), cross-faded by versionWeights
+    const sets = tr.versions.map((v) => {
+      const out = [];
+      let yy = y;
+      if (v.strength) { out.push(text(String(v.strength), yy, 400, TK.strength, { opacity: 0 })); yy += TK.strength * TK.line; }
+      if (v.casualties) { out.push(text("losses: " + String(v.casualties), yy, 400, TK.strength, { opacity: 0, fill: col("atlasRust") })); }
+      return out;
+    });
+    // state tags above the symbol (one per state event; the current one fades in, the previous one out)
+    const ty = vb[1] * k - TK.tag_gap - TK.tag * TK.line;
+    const tags = tr.states.map((sv) => {
+      if (!sv.tag) return null;
+      return text(String(sv.tag).toUpperCase(), ty, 600, TK.tag, { opacity: 0, "letter-spacing": (0.06 * TK.tag).toFixed(2),
+        fill: sv.state === "destroyed" || sv.state === "routed" ? col("atlasRust") : ink });
+    });
+    const item = { id: it.id, u: it.u, v: it.v, outer, inner, blocks: [bg, front], dyn: true };
+    const update = (t, cam, vp, mapW, mapH) => {
+      const s = UJ.battle.unitAt(tr, t, mapW / mapH);
+      pool.forEach((x, i) => {
+        const b = s.blocks[i];
+        if (!b || !(b.o > 0)) {
+          x.p.setAttribute("d", "M0 0Z"); x.p.setAttribute("fill-opacity", "0"); x.p.setAttribute("stroke-opacity", "0");
+          x.l.setAttribute("x1", "0"); x.l.setAttribute("y1", "0"); x.l.setAttribute("x2", "0"); x.l.setAttribute("y2", "0");
+          x.l.setAttribute("stroke-opacity", "0");
+          return;
+        }
+        const cs = UJ.corners({ x: 0, y: 0, w: b.w, h: b.h, a: b.a }).map(([cx, cy]) => [b.u * mapW + cx * mapW, b.v * mapH + cy * mapW]);
+        x.p.setAttribute("d", "M" + cs.map((q) => f2(q[0]) + " " + f2(q[1])).join("L") + "Z");
+        x.p.setAttribute("fill-opacity", (baseFill * s.fill * b.o).toFixed(4));
+        x.p.setAttribute("stroke-opacity", b.o.toFixed(4));
+        x.l.setAttribute("x1", f2(cs[0][0])); x.l.setAttribute("y1", f2(cs[0][1]));
+        x.l.setAttribute("x2", f2(cs[1][0])); x.l.setAttribute("y2", f2(cs[1][1]));
+        x.l.setAttribute("stroke-opacity", (b.o * (s.fill < 1 ? 0.6 + 0.4 * s.fill : 1)).toFixed(4));
+      });
+      const xy = H.toViewport(s.u, s.v, cam, vp);
+      outer.setAttribute("transform", `translate(${f2(xy[0])},${f2(xy[1])})`);
+      shapes.forEach((e) => e.setAttribute("opacity", s.symbol.toFixed(4)));
+      sets.forEach((set, i) => set.forEach((e) => e.setAttribute("opacity", s.versions[i].toFixed(4))));
+      tags.forEach((e, i) => { if (e) e.setAttribute("opacity", s.tags[i].toFixed(4)); });
+      return { u: s.u, v: s.v, facing: s.facing, state: s.state, moving: s.moving, xy };
+    };
+    return { item, update };
+  }
+
+  /* Phase 3.2: an engagement — attack arrow from the target toward the unit it engages (viewport space, constant
+     width; drawn by engageAt.p), contact marker at its tip, optional label; uncertain → dashed. Leaves only. */
+  const ENG_START_PX = 40, ENG_END_PX = 42, ENG_HEAD_PX = 16;
+  function buildEngagement(e, viewG, col, FONT, items) {
+    const H = Stage.history, UJ = H.units;
+    const itA = items.find((x) => x.id === e.a);
+    const stroke = itA ? col(itA.color) : col("atlasInk");
+    const halo = col("atlasPaperLight"), rust = col("atlasRust");
+    const g = svgEl("g", { "data-engage": e.id }, viewG);
+    const dash = e.uncertain ? "10 8" : "none";
+    const ln = (c, w, d) => svgEl("line", { x1: 0, y1: 0, x2: 0, y2: 0, stroke: c, "stroke-width": w, "stroke-linecap": "round", "stroke-dasharray": d, "stroke-opacity": 0 }, g);
+    const shaft = [ln(halo, 11, dash), ln(stroke, 6, dash)];
+    const heads = [[ln(halo, 11, "none"), ln(halo, 11, "none")], [ln(stroke, 6, "none"), ln(stroke, 6, "none")]];
+    const mark = svgEl("g", {}, g);
+    const rays = [];
+    for (let i = 0; i < 8; i++) {
+      const a = i * Math.PI / 4;
+      const c = Math.cos(a), s2 = Math.sin(a);
+      rays.push(svgEl("line", { x1: f2(c * 9), y1: f2(s2 * 9), x2: f2(c * (i % 2 ? 15 : 20)), y2: f2(s2 * (i % 2 ? 15 : 20)), stroke: rust,
+        "stroke-width": 3.5, "stroke-linecap": "round", "stroke-opacity": 0 }, mark));
+    }
+    const ring = svgEl("circle", { r: 7, fill: halo, stroke: rust, "stroke-width": 3, "stroke-dasharray": e.uncertain ? "3 3" : "none", "fill-opacity": 0, "stroke-opacity": 0 }, mark);
+    let label = null;
+    if (e.label) {
+      label = svgEl("text", { x: 0, y: 0, "text-anchor": "middle", "dominant-baseline": "central", "font-family": FONT, "font-weight": 600, "font-size": 19,
+        "font-style": "italic", fill: col("atlasInk"), stroke: halo, "stroke-width": 5, "stroke-linejoin": "round", "paint-order": "stroke", opacity: 0 }, g);
+      label.textContent = String(e.label) + (e.uncertain ? " (?)" : "");
+    }
+    const setL = (el, x1, y1, x2, y2, op) => {
+      el.setAttribute("x1", f2(x1)); el.setAttribute("y1", f2(y1)); el.setAttribute("x2", f2(x2)); el.setAttribute("y2", f2(y2));
+      el.setAttribute("stroke-opacity", op.toFixed(4));
+    };
+    const update = (t, cam, vp, A, B) => {
+      const r = UJ.battle.engageAt(e, t);
+      let ax = 0, ay = 0, bx = 0, by = 0;
+      if (A && B) { [ax, ay] = H.toViewport(A.u, A.v, cam, vp); [bx, by] = H.toViewport(B.u, B.v, cam, vp); }
+      const dx = bx - ax, dy = by - ay, L = Math.sqrt(dx * dx + dy * dy);
+      const ux = L > 0 ? dx / L : 1, uy = L > 0 ? dy / L : 0;
+      const room = L - ENG_START_PX - ENG_END_PX;
+      const sx = room > 0 ? ax + ux * ENG_START_PX : (ax + bx) / 2, sy = room > 0 ? ay + uy * ENG_START_PX : (ay + by) / 2;
+      const ex = room > 0 ? bx - ux * ENG_END_PX : sx, ey = room > 0 ? by - uy * ENG_END_PX : sy;
+      const tx = sx + (ex - sx) * r.p, ty = sy + (ey - sy) * r.p;
+      const on = r.o > 0 && room > 0 ? r.o : 0;
+      shaft.forEach((el) => setL(el, sx, sy, tx, ty, on));
+      const hx = -ux * ENG_HEAD_PX, hy = -uy * ENG_HEAD_PX;
+      heads.forEach(([h1, h2]) => {
+        setL(h1, tx, ty, tx + hx * 0.9 - hy * 0.6, ty + hy * 0.9 + hx * 0.6, on * (r.p > 0.02 ? 1 : 0));
+        setL(h2, tx, ty, tx + hx * 0.9 + hy * 0.6, ty + hy * 0.9 - hx * 0.6, on * (r.p > 0.02 ? 1 : 0));
+      });
+      const m = r.o * Math.max(0, Math.min(1, (r.p - 0.7) / 0.3));
+      mark.setAttribute("transform", `translate(${f2(ex)},${f2(ey)})`);
+      rays.forEach((el) => el.setAttribute("stroke-opacity", m.toFixed(4)));
+      ring.setAttribute("fill-opacity", m.toFixed(4)); ring.setAttribute("stroke-opacity", m.toFixed(4));
+      if (label) {
+        label.setAttribute("x", f2((sx + ex) / 2 - uy * 22)); label.setAttribute("y", f2((sy + ey) / 2 + ux * 22));
+        label.setAttribute("opacity", (r.o * r.p).toFixed(4));
+      }
+      return { id: e.id, p: r.p, o: r.o, tip: [tx, ty], contact: [ex, ey] };
+    };
+    return { e, update };
+  }
+
+  function buildPhases(bp, box, parent, col, FONT) {
+    if (!bp || !bp.phases.length || !box) return null;
+    const H = Stage.history, PB = H.contract.units.battle.phase_box;
+    const g = svgEl("g", { "data-phases": "1", transform: `translate(${f2(box[0])},${f2(box[1])})` }, parent);
+    const rect = svgEl("rect", { x: 0, y: 0, width: f2(box[2]), height: f2(box[3]), fill: col("atlasPaperLight"), stroke: col("atlasInk"),
+      "stroke-width": 2, "fill-opacity": 0, "stroke-opacity": 0 }, g);
+    const bar = svgEl("rect", { x: 0, y: 0, width: 6, height: f2(box[3]), fill: col("atlasRust"), "fill-opacity": 0 }, g);
+    const clip = svgEl("clipPath", { id: "hm-phase-clip" }, g);
+    svgEl("rect", { x: 0, y: 0, width: f2(box[2] - PB.pad_x / 2), height: f2(box[3]) }, clip);
+    const sets = bp.phases.map((p) => {
+      const out = [];
+      let y = PB.pad_y;
+      const t = (txt, size, w, extra) => {
+        const e = svgEl("text", Object.assign({ x: f2(PB.pad_x), y: f2(y + size * 0.8), "font-family": FONT, "font-weight": w, "font-size": size,
+          fill: col("atlasInk"), opacity: 0, "clip-path": "url(#hm-phase-clip)" }, extra || {}), g);
+        e.textContent = txt;
+        out.push(e);
+      };
+      t(p.kicker, PB.kicker, 600, { fill: col(p.certainty && H.contract.units.battle.uncertain.indexOf(p.certainty) >= 0 ? "atlasRust" : "atlasInkSoft"),
+        "letter-spacing": (PB.kicker_ls * PB.kicker).toFixed(2) });
+      y += PB.kicker * 1.3 + PB.gap;
+      t(p.label, PB.title, 600);
+      y += PB.title * 1.2 + PB.gap;
+      if (p.caption) t(p.caption, PB.caption, 400, { "font-style": "italic", fill: col("atlasInkSoft") });
+      return out;
+    });
+    const update = (t) => {
+      const ops = H.units.battle.phaseAt(bp.phases, t);
+      let card = 0;
+      ops.forEach((o, i) => { sets[i].forEach((e) => e.setAttribute("opacity", o.toFixed(4))); card = o > card ? o : card; });
+      rect.setAttribute("fill-opacity", (0.94 * card).toFixed(4)); rect.setAttribute("stroke-opacity", card.toFixed(4));
+      bar.setAttribute("fill-opacity", card.toFixed(4));
+      return ops;
+    };
+    return { g, update };
   }
 
   function buildMapMode(s, A, fail) {
@@ -213,7 +432,18 @@
     const routeLayers = (plan.routes || []).map((r) => K.kinds[r.kind].layer);
     const terr = plan.territories;   // Phase 2.3: territory states (Stage.history.territories)
     if (terr && terr.dynamic) routeLayers.push("territories");   // changing states re-rasterise like routes
-    const firstDyn = stack.findIndex((l) => routeLayers.indexOf(l.id) >= 0);
+    let firstDyn = stack.findIndex((l) => routeLayers.indexOf(l.id) >= 0);
+    // Phase 3.2: moving units, changing states / strengths, engagements and phase cards change every frame too: the
+    // unit layer (inserted under labels) and everything above it go into the per-frame <svg> for the same reason
+    const bp = plan.battle || null;
+    const battleMotion = !!bp && (bp.engagements.length > 0 || bp.phases.length > 0 ||
+      bp.order.some((id) => bp.units[id].moves.length || bp.units[id].states.length || bp.units[id].versions.length > 1) ||
+      Object.keys(bp.sides).some((id) => bp.sides[id].length > 1));
+    if (battleMotion) {
+      const li = stack.findIndex((l) => l.id === "labels" || l.id === "legend");
+      const cand = li >= 0 ? li : stack.length;
+      firstDyn = firstDyn >= 0 && firstDyn < cand ? firstDyn : cand;
+    }
     let svgTop = null;
     if (firstDyn >= 0) {
       svgTop = svgEl("svg", { width: W, height: Hh, viewBox: `0 0 ${W} ${Hh}`, "data-svg": "routes" });
@@ -528,7 +758,7 @@
        unchanged), drawn above the map layers and below labels/legend. Formation blocks live in map space (they zoom
        with the camera); the pack symbol, its label and strength stay a constant size in viewport space.
        Geometry from Stage.history.units.plan (twin of khordegir/history/units.py plan); deterministic. */
-    const units = buildUnits(s, plan, svg, layerG, mapGroups, strokeGroups, mapW, mapH, col, FONT, fail, Hh);
+    const units = buildUnits(s, plan, svg, layerG, mapGroups, strokeGroups, mapW, mapH, col, FONT, fail, Hh, svgTop);
 
     /* labels (viewport space, placed once by Stage.history.carto.place; dropped labels are never drawn) */
     const reqById = {};
@@ -608,6 +838,10 @@
       });
     }
 
+    /* Phase 3.2: phase indicator (top right, the planner's fixed box so labels avoid it): one card frame, one text set
+       per phase (kicker "PHASE 2 / 5 · ACCOUNTS DIFFER", label, caption), opacities from Stage.history.units.battle.phaseAt */
+    const phaseView = buildPhases(bp, plan.phase_box, svgTop || svg, col, FONT);
+
     /* title cartouche (same look as image mode) */
     if (s.title || s.period_label) {
       const cart = A.el("div", "abs", A.root, {
@@ -666,6 +900,7 @@
       const end = Cc.choreo.trackEnd(track);
       if (end > 0) Stage.tl.to({ _cam: 0 }, { _cam: 1, duration: end, ease: "none" }, 0);
     } else if (move.duration_s > 0) Stage.tl.to({ _cam: 0 }, { _cam: 1, duration: move.duration_s, ease: "none" }, move.at_s);
+    if (battleMotion && bp.end > 0) Stage.tl.to({ _battle: 0 }, { _battle: 1, duration: bp.end, ease: "none" }, 0); // keeps the battle inside the clip
     const apply = (t) => {
       const cam = track ? Cc.choreo.cameraAt(t, track, vp) : H.cameraAt(t, move, vp);
       const m = H.mapMatrix(cam, vp);
@@ -680,9 +915,15 @@
         x.outer.setAttribute("transform", `translate(${f2(xy[0])},${f2(xy[1])})`);
       });
       units.items.forEach((x) => {
+        if (x.dyn) return;   // Phase 3.2 dynamic units are placed by units.update below
         const xy = H.toViewport(x.u, x.v, cam, vp);
         x.outer.setAttribute("transform", `translate(${f2(xy[0])},${f2(xy[1])})`);
       });
+      if (battleMotion) {
+        const bs = units.update ? units.update(t, cam, vp) : { units: {}, engagements: [] };
+        bs.phases = phaseView ? phaseView.update(t) : [];
+        Stage._historyBattle = bs;
+      }
       labels.forEach((x) => {
         const xy = H.toViewport(x.q.u, x.q.v, cam, vp);
         x.outer.setAttribute("transform", `translate(${f2(xy[0] + x.pl.dx)},${f2(xy[1] + x.pl.dy)})`);

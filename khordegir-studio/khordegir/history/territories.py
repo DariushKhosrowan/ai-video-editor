@@ -584,6 +584,8 @@ def territory_issues(scene: Mapping[str, Any], frame: Any = None, contract: Opti
         act = ev.get("action")
         if act not in ACTIONS:
             for k in TRANSITION_KEYS:
+                if k == "to" and act == "move_unit":  # 2.3 + 3.2 merge: move_unit's own `to` point (battle.py)
+                    continue
                 if k in ev:
                     out.append(("ERROR", f"{p}.{k}", f"'{k}' is only used by transition_territory events"))
             if "date_label" in ev:
