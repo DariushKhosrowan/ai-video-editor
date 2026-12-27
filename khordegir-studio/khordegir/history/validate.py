@@ -372,6 +372,8 @@ def validate_scene(scene: Any, ctx: Optional[SceneContext] = None, strict_keys: 
     if scene.get("chronology_order") == "chronological":
         out.extend(chronology_issues(ordered))
     out.extend(map_issues(scene, ctx))
+    from .units import unit_issues  # Phase 3.1: sides, units, unit packs, strengths, formations
+    out.extend(unit_issues(scene, ctx))
     return out
 
 

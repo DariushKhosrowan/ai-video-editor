@@ -17,9 +17,12 @@ Done so far:
 1. formation geometry, Python (`khordegir/history/formations.py`: 8 presets single/line/column/wedge/phalanx/crescent/square/skirmish, facing, corners, SAT overlap) + tests — `a755219`.
 2. unit pack format v1 + asset kind `unit_pack` + 2 synthetic MIT packs (`units.app6.neutral`, `units.classical.achaemenid_greek`, 14 types each) built by `tools/build_unit_packs.py` (byte-reproducible, `--check`), registered + sha256-pinned; loader/validator `khordegir/history/units.py` (`pack_issues`, `resolve_pack`, `builtin_packs`); `schemas/unit-pack.schema.json` rewritten to the implemented format; registry-count assertions in test_history_foundation/stage updated — commit `WIP: unit pack format, registry and packs`.
 
-Next step: contract fields (`sides`, `units`, scene `unit_pack`) + strength model + validation in `units.py` /
-`validate.py` (unknown side/type, pack missing/unpinned, strength certainty vs sources, overlaps, outside bounds).
-Then: JS twin `stage/history-units.js` + parity →
+3. contract fields `sides` / `units` (scene collections) + scene key `unit_pack`, strength model, `units.unit_issues`
+   wired into `validate.validate_scene` (unknown side/type/pack with did-you-mean, pack missing / refused (unpinned,
+   hash), strength certainty ↔ sources, uncertain figure shown as exact, pack era vs period, overlaps, outside the
+   map) + `units.plan` + tests — commit `WIP: unit scene fields and validation`. **Not in `FIELD_SINCE` yet** (dated at merge).
+
+Next: JS twin `stage/history-units.js` + parity →
 history_map rendering → example `examples/history-units-formations` (Gaugamela 331 BCE) + render → docs.
 
 Verify (in `khordegir-studio/`): `python3 -m pytest -q tests/test_history_units.py tests/test_history_foundation.py tests/test_history_stage.py tests/test_history_map.py`;

@@ -20,17 +20,32 @@ Pack file format (``pack_format`` 1.x)::
      "symbol": {"viewbox": [x, y, w, h], "anchor": [0, 0], "frame": [shape, …]},
      "types": {"<unit type>": {"label": "…", "shapes": [shape, …]}, …}}
 
-Scene data (sides, units, strengths) is validated by ``unit_issues`` (wired into ``validate.validate_scene``) and
-laid out by ``plan`` (twin: ``stage/history-units.js``).
+Scene data (HSD, Phase 3.1; SCENE-DATA-CONTRACT §11.11)
+------------------------------------------------------
+* ``sides``  ``[{id, label, color?, source_refs?}]`` — the belligerents; ``color`` is an atlas token (default: the
+  side's position in ``SIDE_COLORS``). A side is a grouping, not a claim.
+* ``unit_pack`` (scene) — the registry id of the pack every unit draws from unless the unit names its own.
+* ``units``  ``[{id, side, type, anchor: [x, y], certainty, label?, unit_pack?, formation?, facing?, placement?,
+  strength?, source_refs?}]`` — a unit is a claim (it was there, of that type); ``anchor`` is normalised map_viewbox;
+  ``formation`` / ``facing`` see ``formations.py``; ``placement`` says how the position is known:
+  ``schematic`` (default: an explanatory arrangement, not a position), ``approximate``, ``attested`` (needs sources).
+* ``strength`` ``{certainty, value | range: [lo, hi], label?, basis?, source_refs?, note?}`` — a troop figure is its
+  own claim: its own certainty and sources, never inherited from the unit. ``basis``: ``ancient_source`` (a figure
+  an ancient author gives), ``modern_estimate`` (a modern scholarly estimate), ``editorial``.
+
+Validated by ``unit_issues`` (wired into ``validate.validate_scene``); laid out by ``plan`` — the twin of
+``stage/history-units.js`` ``Stage.history.units.plan``.
 """
 from __future__ import annotations
 
+import difflib
 import json
 import re
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Tuple
 
 from . import contract as C
+from . import formations as F
 
 PACK_FORMAT = "1.0.0"
 PACK_KIND = "unit_pack"
@@ -209,4 +224,314 @@ def builtin_packs() -> Dict[str, Dict[str, Any]]:
         if doc is None or errs:
             raise ValueError("; ".join(errs) or f"unit pack {aid} failed to load")
         out[aid] = doc
+    return out
+
+
+
+# ------------------------------------------------------------------------------------------- scene data (sides, units)
+SIDE_COLORS = ("atlasRust", "atlasSea", "atlasOlive", "atlasGold", "atlasNight", "atlasInkSoft")  # default by position
+PLACEMENTS = ("schematic", "approximate", "attested")
+DEFAULT_PLACEMENT = "schematic"
+STRENGTH_REQUIRED = ("certainty",)
+STRENGTH_OPTIONAL = ("value", "range", "label", "basis", "source_refs", "note")
+STRENGTH_BASIS = ("ancient_source", "modern_estimate", "editorial")
+MAX_UNITS = 60
+DEFAULT_ASPECT = 16.0 / 9.0  # map width / height when the scene has neither a map frame nor a sized map_asset
+
+Issue3 = Tuple[str, str, str]
+
+
+def _int(v: Any) -> bool:
+    return isinstance(v, int) and not isinstance(v, bool)
+
+
+def _close(x: Any, options, cutoff: float = 0.6) -> str:
+    c = difflib.get_close_matches(str(x), sorted(options), n=1, cutoff=cutoff)
+    return f" (did you mean '{c[0]}'?)" if c else ""
+
+
+def side_colors(sides: Any) -> Dict[str, str]:
+    """side id → atlas token: its own `color`, else SIDE_COLORS by its position among the declared sides."""
+    out: Dict[str, str] = {}
+    for i, sd in enumerate(sides if isinstance(sides, list) else []):
+        if isinstance(sd, dict) and isinstance(sd.get("id"), str):
+            out[sd["id"]] = sd.get("color") if sd.get("color") in C.LANE_COLORS else SIDE_COLORS[i % len(SIDE_COLORS)]
+    return out
+
+
+def scene_aspect(scene: Mapping[str, Any], registry=None) -> float:
+    """Map width / height the unit geometry is laid out on: the map frame (map mode), the map_asset's dimensions
+    (image mode), else DEFAULT_ASPECT."""
+    spec = scene.get("map")
+    if isinstance(spec, Mapping):
+        from .projection import MapFrame, ProjectionError
+        try:
+            fr = MapFrame(spec)
+            return fr.width / fr.height
+        except (ProjectionError, Exception):
+            return DEFAULT_ASPECT
+    aid = scene.get("map_asset")
+    if registry is not None and isinstance(aid, str):
+        a, _ = registry.resolve(aid)
+        dims = a.record.get("dimensions") if a is not None else None
+        if isinstance(dims, list) and len(dims) == 2 and all(_num(d) and d > 0 for d in dims):
+            return float(dims[0]) / float(dims[1])
+    return DEFAULT_ASPECT
+
+
+def unit_blocks(unit: Mapping[str, Any], aspect: float) -> List[Dict[str, float]]:
+    """A unit's formation blocks in map_viewbox: u, v = centre (normalised), w, h = size in map-width units, a =
+    rotation in degrees. v offsets are scaled by the aspect so a block keeps its shape. Raises FormationError."""
+    ax, ay = float(unit["anchor"][0]), float(unit["anchor"][1])
+    out = []
+    for b in F.layout(unit.get("formation"), unit.get("facing")):
+        out.append({"u": ax + b["x"], "v": ay + b["y"] * aspect, "w": b["w"], "h": b["h"], "a": b["a"]})
+    return out
+
+
+def block_corners_uv(b: Mapping[str, float], aspect: float) -> List[Tuple[float, float]]:
+    """Corners of a map_viewbox block, normalised (u, v)."""
+    pts = F.corners({"x": 0.0, "y": 0.0, "w": b["w"], "h": b["h"], "a": b["a"]})
+    return [(b["u"] + x, b["v"] + y * aspect) for x, y in pts]
+
+
+def plan(scene: Mapping[str, Any], aspect: float) -> List[Dict[str, Any]]:
+    """Every drawable unit (valid side, anchor and formation), in data order:
+    {id, side, color, type, pack, label, facing, placement, certainty, strength_label, u, v, blocks}.
+    Pack resolution is by id only here (the scene's or the unit's); validation reports what does not resolve."""
+    def parse(v):
+        if isinstance(v, str):
+            try:
+                return json.loads(v)
+            except ValueError:
+                return None
+        return v
+    sides = parse(scene.get("sides")) or []
+    units = parse(scene.get("units")) or []
+    colors = side_colors(sides)
+    default_pack = scene.get("unit_pack")
+    out: List[Dict[str, Any]] = []
+    for u in units if isinstance(units, list) else []:
+        if not isinstance(u, dict) or u.get("side") not in colors:
+            continue
+        an = u.get("anchor")
+        if not (isinstance(an, list) and len(an) == 2 and all(C.is_unit(x) for x in an)):
+            continue
+        try:
+            blocks = unit_blocks(u, aspect)
+            facing = F.parse_facing(u.get("facing"))
+        except F.FormationError:
+            continue
+        st = u.get("strength") if isinstance(u.get("strength"), dict) else None
+        out.append({"id": u.get("id"), "side": u["side"], "color": colors[u["side"]], "type": u.get("type"),
+                    "pack": u.get("unit_pack") or default_pack, "label": u.get("label"), "facing": facing,
+                    "placement": u.get("placement") or DEFAULT_PLACEMENT, "certainty": u.get("certainty"),
+                    "strength_label": strength_label(st) if st else None,
+                    "u": float(an[0]), "v": float(an[1]), "blocks": blocks})
+    return out
+
+
+def _fmt_int(n: int) -> str:
+    return f"{n:,}"
+
+
+def strength_label(st: Mapping[str, Any]) -> Optional[str]:
+    """What is shown: the author's label, else a derived one that keeps the uncertainty visible
+    ('c. 40,000', '20,000–40,000', '? (disputed)'). Twin: history-units.js strengthLabel."""
+    if isinstance(st.get("label"), str) and st["label"].strip():
+        return st["label"].strip()
+    cert = st.get("certainty")
+    rng = st.get("range")
+    if isinstance(rng, list) and len(rng) == 2 and all(_int(x) for x in rng):
+        txt = f"{_fmt_int(rng[0])}–{_fmt_int(rng[1])}"
+    elif _int(st.get("value")):
+        txt = ("" if cert == "high" else "c. ") + _fmt_int(st["value"])
+    else:
+        return "strength unknown"
+    if cert in ("disputed", "low", "unknown"):
+        txt += f" ({cert})"
+    return txt
+
+
+def scene_pack(pack_id: Any, ctx, cache: Dict[str, Any], p: str, out: List[Issue3]) -> Optional[Dict[str, Any]]:
+    """Resolve a pack id once per scene (cache), reporting why it does not resolve (unknown + did-you-mean, wrong
+    kind, refused by the registry — e.g. unpinned or hash mismatch)."""
+    if pack_id in cache:
+        return cache[pack_id]
+    reg = getattr(ctx, "registry", None)
+    doc, iss = resolve_pack(pack_id, reg)
+    if doc is None and reg is not None and isinstance(pack_id, str):
+        refused = [m for lv, m in reg.issues if lv == "ERROR" and f"asset '{pack_id}'" in m]
+        if refused:
+            iss = [("ERROR", f"unit pack '{pack_id}' is in a registry but refused there: " + "; ".join(refused))]
+    for lv, m in iss:
+        out.append((lv, p, m))
+    cache[pack_id] = doc
+    return doc
+
+
+def strength_issues(uid: Any, st: Any, ctx, p: str, out: List[Issue3]) -> None:
+    if not isinstance(st, dict):
+        out.append(("ERROR", p, "strength must be a mapping {certainty, value | range, label, basis, source_refs, note}"))
+        return
+    for k in st:
+        if k not in STRENGTH_REQUIRED and k not in STRENGTH_OPTIONAL:
+            out.append(("ERROR", f"{p}.{k}", f"unknown strength field '{k}'" + _close(k, STRENGTH_REQUIRED + STRENGTH_OPTIONAL)))
+    cert = st.get("certainty")
+    if cert is None:
+        out.append(("ERROR", p, "a troop figure is its own claim: give strength.certainty (high, medium, low, disputed, unknown)"))
+    elif cert not in C.CERTAINTY:
+        out.append(("ERROR", f"{p}.certainty", f"invalid certainty '{cert}' (expected {', '.join(C.CERTAINTY)})"))
+    has_v, has_r = "value" in st, "range" in st
+    if has_v and has_r:
+        out.append(("ERROR", p, "give either value or range, not both"))
+    if has_v and not (_int(st["value"]) and st["value"] > 0):
+        out.append(("ERROR", f"{p}.value", f"value must be a whole number > 0, got {st['value']!r}"))
+    if has_r:
+        r = st["range"]
+        if not (isinstance(r, list) and len(r) == 2 and all(_int(x) and x > 0 for x in r)):
+            out.append(("ERROR", f"{p}.range", f"range must be [low, high] whole numbers > 0, got {r!r}"))
+        elif r[0] >= r[1]:
+            out.append(("ERROR", f"{p}.range", f"range low ({r[0]}) must be below high ({r[1]})"))
+    if not has_v and not has_r and cert not in (None, "unknown") and not (isinstance(st.get("label"), str) and st["label"].strip()):
+        out.append(("ERROR", p, "strength needs a value, a range or a label (or certainty: unknown)"))
+    if st.get("basis") is not None and st["basis"] not in STRENGTH_BASIS:
+        out.append(("ERROR", f"{p}.basis", f"invalid basis '{st['basis']}' (expected {', '.join(STRENGTH_BASIS)})"))
+    srcs = st.get("source_refs")
+    known: List[str] = []
+    if srcs is not None:
+        if not (isinstance(srcs, list) and all(isinstance(x, str) for x in srcs)):
+            out.append(("ERROR", f"{p}.source_refs", "must be a list of source ids"))
+            srcs = []
+        for x in srcs:
+            if x not in ctx.sources:
+                out.append(("ERROR", f"{p}.source_refs", f"unresolved source id '{x}'" + _close(x, ctx.sources)))
+            else:
+                known.append(x)
+    if cert in C.ASSERTIVE_CERTAINTY and not srcs:
+        out.append(("ERROR", p, f"the strength of '{uid}' asserts certainty '{cert}' without source_refs — cite the figure's "
+                                "source or mark it low, disputed or unknown"))
+    if cert == "high" and known and ctx.source_types and all(ctx.source_types.get(s) in C.EDITORIAL_SOURCE_TYPES for s in known):
+        out.append(("WARN", p, f"the strength of '{uid}' is 'high' but cites only editorial notes"))
+    if cert == "disputed" and 0 < len(set(known)) < C.DISPUTED_MIN_SOURCES:
+        out.append(("WARN", p, f"the strength of '{uid}' is disputed but cites a single source — cite the sources that disagree"))
+    claim = f"{uid}.strength"
+    for s in known:
+        sup = ctx.source_supports.get(s)
+        if sup is not None and claim not in sup and uid not in sup:
+            out.append(("WARN", f"{p}.source_refs", f"source '{s}' lists what it supports and neither '{claim}' nor '{uid}' is among them"))
+    if has_v and _int(st.get("value")) and cert in ("low", "disputed", "unknown", "medium"):
+        lab = st.get("label")
+        if not (isinstance(lab, str) and lab.strip()) or re.fullmatch(r"[\d,.\s]+", lab.strip()):
+            out.append(("WARN", p, f"uncertain troop figure shown as exact: {st['value']} with certainty '{cert}' — give a "
+                                   "range, or a label that shows the uncertainty (e.g. 'c. 47,000 (Arrian)')"))
+    if cert == "high" and st.get("basis") == "ancient_source":
+        out.append(("WARN", p, f"the strength of '{uid}' rests on an ancient author's figure but is marked 'high' — ancient "
+                               "troop figures are rarely certain; use medium/low/disputed or cite a modern assessment"))
+
+
+def unit_issues(scene: Mapping[str, Any], ctx) -> List[Issue3]:
+    """Phase 3.1 scene checks beyond the table-driven ones in validate.validate_scene (ids, required/unknown fields,
+    certainty ↔ sources of the unit claim, enums)."""
+    out: List[Issue3] = []
+    sides = scene.get("sides")
+    units = scene.get("units")
+    if units is None:
+        if scene.get("unit_pack") is not None:
+            out.append(("WARN", "unit_pack", "unit_pack is set but the scene has no units"))
+        if isinstance(sides, list) and sides:
+            out.append(("WARN", "sides", "sides are declared but the scene has no units"))
+        return out
+    if not isinstance(units, list):
+        return out  # reported by validate_scene
+    if len(units) > MAX_UNITS:
+        out.append(("ERROR", "units", f"{len(units)} units — at most {MAX_UNITS} per scene stay readable"))
+    side_ids = set(side_colors(sides))
+    if not side_ids:
+        out.append(("ERROR", "sides", "units need declared sides: [{id, label, color?}]"))
+    cache: Dict[str, Any] = {}
+    period = None
+    if scene.get("period") is not None:
+        from . import dates as DT
+        try:
+            period = DT.parse_temporal(scene["period"])
+        except DT.DateError:
+            period = None
+    if scene.get("unit_pack") is not None:
+        scene_pack(scene["unit_pack"], ctx, cache, "unit_pack", out)
+    aspect = scene_aspect(scene, getattr(ctx, "registry", None))
+    geo: List[Tuple[str, str, List[List[Tuple[float, float]]]]] = []
+    warned_era: set = set()
+    for i, u in enumerate(units):
+        p = f"units[{i}]"
+        if not isinstance(u, dict):
+            continue
+        uid = u.get("id")
+        sd = u.get("side")
+        if sd is not None and sd not in side_ids and side_ids:
+            out.append(("ERROR", f"{p}.side", f"'{sd}' is not a declared side id" + _close(sd, side_ids)))
+        t = u.get("type")
+        pid = u.get("unit_pack") or scene.get("unit_pack")
+        pack = None
+        if pid is None:
+            out.append(("ERROR", p, f"unit '{uid}' has no unit pack: set the scene's unit_pack or the unit's own"))
+        elif "unit_pack" in u:
+            pack = scene_pack(pid, ctx, cache, f"{p}.unit_pack", out)
+        else:
+            pack = cache.get(pid)
+        if t is not None:
+            if t not in UNIT_TYPES:
+                out.append(("ERROR", f"{p}.type", f"unknown unit type '{t}'" + _close(t, UNIT_TYPES) +
+                            f" (expected {', '.join(UNIT_TYPES)})"))
+            elif pack is not None and t not in pack.get("types", {}):
+                out.append(("ERROR", f"{p}.type", f"unit pack '{pid}' has no symbol for '{t}'" + _close(t, pack["types"])))
+        if pack is not None and period is not None and pid not in warned_era:
+            rng = (pack.get("era") or {}).get("range")
+            if rng is not None:
+                from . import dates as DT
+                try:
+                    era = DT.parse_temporal(rng)
+                    rel = {DT.order_relation(era, period), DT.order_relation(period, era)}
+                    if rel & {"reversed", "uncertain"}:  # circa ends make it "may be"
+                        warned_era.add(pid)
+                        how = "outside" if "reversed" in rel else "possibly outside"
+                        out.append(("WARN", f"{p}.unit_pack", f"unit pack '{pid}' is made for {pack['era']['label']} "
+                                    f"({DT.format_temporal(era)}), {how} the scene period '{DT.format_temporal(period)}'"))
+                except DT.DateError:
+                    pass
+        an = u.get("anchor")
+        anchor_ok = isinstance(an, list) and len(an) == 2 and all(C.is_unit(x) for x in an)
+        if an is not None and not anchor_ok:
+            out.append(("ERROR", f"{p}.anchor", f"anchor must be [x, y] with both in [0, 1] (normalised map_viewbox), got {an!r}"))
+        form_ok = True
+        try:
+            F.parse(u.get("formation"))
+        except F.FormationError as e:
+            form_ok = False
+            out.append(("ERROR", f"{p}.formation", str(e)))
+        try:
+            F.parse_facing(u.get("facing"))
+        except F.FormationError as e:
+            form_ok = False
+            out.append(("ERROR", f"{p}.facing", str(e)))
+        if u.get("placement") == "attested" and not u.get("source_refs"):
+            out.append(("ERROR", f"{p}.placement", f"'{uid}' says its position is attested but cites no source_refs — "
+                                                   "cite it or use placement: approximate / schematic"))
+        if "strength" in u:
+            strength_issues(uid, u["strength"], ctx, f"{p}.strength", out)
+        if anchor_ok and form_ok:
+            polys = [block_corners_uv(b, aspect) for b in unit_blocks(u, aspect)]
+            pts = [pt for poly in polys for pt in poly]
+            eps = 1e-9
+            if any(x < -eps or x > 1 + eps or y < -eps or y > 1 + eps for x, y in pts):
+                out.append(("WARN", f"{p}.anchor", f"unit '{uid}' extends outside the map (its formation crosses the "
+                                                   "map edge) — move it inward or make the formation smaller"))
+            geo.append((p, str(uid), polys))
+    for a in range(len(geo)):
+        for b in range(a + 1, len(geo)):
+            pa, ia, A = geo[a]
+            pb, ib, B = geo[b]
+            if any(F.polygons_overlap(x, y) for x in A for y in B):
+                out.append(("WARN", pb, f"unit '{ib}' overlaps unit '{ia}' ({pa}) — tokens drawn on top of each other "
+                                        "cannot be read; space them out or shrink the formations"))
     return out

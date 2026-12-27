@@ -101,12 +101,20 @@ SCENE_COLLECTIONS = {
     "lanes": {"required": ("id", "label"),
               "optional": ("color", "kind"),
               "factual": False},
+    # military sides and units (Phase 3.1, history/units.py): a side is a grouping, not a claim; a unit is a claim
+    # (it was there, of that type) and its `strength` is a separate claim with its own certainty and sources
+    "sides": {"required": ("id", "label"),
+              "optional": ("color", "source_refs"),
+              "factual": False},
+    "units": {"required": ("id", "side", "type", "anchor", "certainty"),
+              "optional": ("label", "unit_pack", "formation", "facing", "strength", "placement", "source_refs"),
+              "factual": True},
     "events": {"required": ("id", "action", "duration_s"),
                "optional": ("target", "cue", "fallback_s", "at_s", "at", "ease"),
                "factual": False},
 }
 SCENE_TOP_KEYS = ("id", "contract", "seed", "period_label", "period", "chronology_order", "coordinate_space",
-                  "map_asset", "source_refs", "asset_refs", "map", "layers", "legend", "timeline") + tuple(SCENE_COLLECTIONS)
+                  "map_asset", "source_refs", "asset_refs", "map", "layers", "legend", "timeline", "unit_pack") + tuple(SCENE_COLLECTIONS)
 # keys holding a machine date or range (khordegir/history/dates.py); `period` is the scene-level one
 DATE_FIELDS = ("date",)
 # chronology_order: "chronological" = the scene states its chronology items are listed in time order (checked);
@@ -118,6 +126,8 @@ FIELD_SINCE = {
     ("territories", "date"): (1, 1),
     ("scene", "map"): (1, 2), ("scene", "features"): (1, 2), ("scene", "layers"): (1, 2), ("scene", "legend"): (1, 2),
     ("scene", "lanes"): (1, 3), ("scene", "timeline"): (1, 3),
+    # Phase 3.1 (scene sides / units / unit_pack) is NOT dated here yet: the contract minor that introduces them is
+    # assigned when Phase 3.1 merges next to Phase 2.2 (which owns this round's CONTRACT_VERSION bump) — see HANDOFF.
 }
 ENUMS = {
     ("places", "kind"): ("city", "settlement", "port", "fort", "camp", "landmark", "region"),
@@ -128,6 +138,8 @@ ENUMS = {
     ("events", "action"): VISUAL_ACTIONS,
     ("lanes", "kind"): LANE_KINDS,
     ("lanes", "color"): LANE_COLORS,
+    ("sides", "color"): LANE_COLORS,
+    ("units", "placement"): ("schematic", "approximate", "attested"),
     ("events", "ease"): tuple(EASE_TOKENS),
 }
 # certainty ↔ sources (beyond "high/medium need a source"): a high-certainty claim should rest on more than an

@@ -180,3 +180,147 @@ def test_an_edited_pack_is_refused_by_its_pin(tmp_path):
         fh.write(" ")
     errs = [m for lv, m in load_registry_file(d / "registry.json").issues if lv == "ERROR"]
     assert any("sha256 mismatch" in m for m in errs)
+
+
+# ------------------------------------------------------------------------------------------- scene data: sides, units
+from khordegir.history import validate as V  # noqa: E402
+
+
+def _ctx(**kw):
+    base = dict(sources={"src.a", "src.b", "src.note"}, registry=load_registry_file(BUILTIN_REGISTRY),
+                source_types={"src.a": "primary_source", "src.b": "scholarly_source", "src.note": "editorial_note"})
+    base.update(kw)
+    return V.SceneContext(**base)
+
+
+def _scene(**over):
+    sc = {"id": "scene.units", "unit_pack": "units.app6.neutral",
+          "sides": [{"id": "side.a", "label": "A"}, {"id": "side.b", "label": "B", "color": "atlasSea"}],
+          "units": [
+              {"id": "u.a1", "side": "side.a", "type": "infantry_heavy", "anchor": [0.3, 0.5], "certainty": "medium",
+               "source_refs": ["src.a"], "formation": "phalanx", "facing": 90},
+              {"id": "u.b1", "side": "side.b", "type": "cavalry_light", "anchor": [0.7, 0.5], "certainty": "low",
+               "formation": "line", "facing": "west",
+               "strength": {"certainty": "disputed", "range": [10000, 30000], "source_refs": ["src.a", "src.b"]}},
+          ]}
+    sc.update(over)
+    return sc
+
+
+def _errs(issues, level="ERROR"):
+    return [f"{p}: {m}" for lv, p, m in issues if lv == level]
+
+
+def test_a_valid_unit_scene_is_clean():
+    iss = V.validate_scene(_scene(), _ctx())
+    assert _errs(iss) == [] and _errs(iss, "WARN") == []
+
+
+def test_units_and_sides_are_scene_collections_and_unit_pack_a_scene_key():
+    assert "sides" in C.SCENE_COLLECTIONS and "units" in C.SCENE_COLLECTIONS and "unit_pack" in C.SCENE_TOP_KEYS
+    assert C.SCENE_COLLECTIONS["units"]["factual"] is True and C.SCENE_COLLECTIONS["sides"]["factual"] is False
+    # not dated yet: the contract minor is assigned when Phase 3.1 merges (Phase 2.2 owns this round's bump)
+    assert not any(k[1] in ("sides", "units", "unit_pack") for k in C.FIELD_SINCE)
+
+
+@pytest.mark.parametrize("mutate,needle", [
+    (lambda s: s["units"][1].update(side="side.c"), "'side.c' is not a declared side id"),
+    (lambda s: s["units"][1].update(side="side.bb"), "did you mean 'side.b'"),
+    (lambda s: s["units"][0].update(type="infantry_hevy"), "did you mean 'infantry_heavy'"),
+    (lambda s: s["units"][0].update(type="musketeers"), "unknown unit type 'musketeers'"),
+    (lambda s: s.update(unit_pack="units.app6.nuetral"), "did you mean 'units.app6.neutral'"),
+    (lambda s: s.update(unit_pack="geo.ne50m.east_med"), "not a unit_pack"),
+    (lambda s: s.pop("unit_pack"), "has no unit pack"),
+    (lambda s: s["units"][0].update(anchor=[1.2, 0.5]), "anchor must be [x, y]"),
+    (lambda s: s["units"][0].update(formation="blob"), "unknown formation"),
+    (lambda s: s["units"][0].update(facing="up"), "facing must be"),
+    (lambda s: s["units"][0].update(certainty="high", source_refs=[]), "asserts certainty 'high'"),
+    (lambda s: s["units"][0].update(placement="attested", source_refs=None), "attested"),
+    (lambda s: s["units"][0].update(placement="exact"), "invalid placement"),
+    (lambda s: s["units"][0].update(colour="red"), "unknown field 'colour'"),
+    (lambda s: s["sides"][0].update(color="#ff0000"), "invalid color"),
+    (lambda s: s.update(sides=[]), "units need declared sides"),
+    (lambda s: s["units"][1]["strength"].pop("certainty"), "give strength.certainty"),
+    (lambda s: s["units"][1]["strength"].update(certainty="high", source_refs=[]), "asserts certainty 'high' without source_refs"),
+    (lambda s: s["units"][1]["strength"].update(range=[30000, 10000]), "must be below high"),
+    (lambda s: s["units"][1]["strength"].update(value=5), "either value or range"),
+    (lambda s: s["units"][1]["strength"].update(range=None, value=None) or s["units"][1]["strength"].pop("range")
+     or s["units"][1]["strength"].update(value=-3), "whole number > 0"),
+    (lambda s: s["units"][1]["strength"].update(basis="legend"), "invalid basis"),
+    (lambda s: s["units"][1]["strength"].update(source_refs=["src.zz"]), "unresolved source id 'src.zz'"),
+    (lambda s: s["units"][1].update(strength=[1, 2]), "strength must be a mapping"),
+])
+def test_unit_scene_errors(mutate, needle):
+    s = copy.deepcopy(_scene())
+    mutate(s)
+    errs = _errs(V.validate_scene(s, _ctx()))
+    assert any(needle in e for e in errs), errs
+
+
+@pytest.mark.parametrize("mutate,needle", [
+    (lambda s: s["units"][1].update(anchor=[0.305, 0.5]), "overlaps unit 'u.a1'"),
+    (lambda s: s["units"][0].update(anchor=[0.005, 0.5]), "extends outside the map"),
+    (lambda s: s["units"][1].update(strength={"certainty": "low", "value": 40000}), "shown as exact"),
+    (lambda s: s["units"][1].update(strength={"certainty": "disputed", "range": [1, 9], "source_refs": ["src.a"]}), "single source"),
+    (lambda s: s["units"][1].update(strength={"certainty": "high", "value": 9, "source_refs": ["src.note"]}), "only editorial"),
+    (lambda s: s["units"][1].update(strength={"certainty": "high", "value": 9, "basis": "ancient_source", "source_refs": ["src.a"]}), "ancient"),
+    (lambda s: s.update(period="1200 CE/1300 CE", unit_pack="units.classical.achaemenid_greek"), "outside the scene period"),
+])
+def test_unit_scene_warnings(mutate, needle):
+    s = copy.deepcopy(_scene())
+    mutate(s)
+    warns = _errs(V.validate_scene(s, _ctx()), "WARN")
+    assert any(needle in w for w in warns), warns
+
+
+def test_strength_supports_accepts_the_unit_or_its_strength_claim():
+    s = _scene()
+    ctx = _ctx(source_supports={"src.a": ("u.b1.strength", "u.a1"), "src.b": ("u.b1",)})
+    assert _errs(V.validate_scene(s, ctx), "WARN") == []
+    ctx = _ctx(source_supports={"src.a": ("u.a1",), "src.b": ("u.a1",)})
+    assert any("u.b1.strength" in w for w in _errs(V.validate_scene(s, ctx), "WARN"))
+
+
+def test_an_unpinned_pack_is_refused_with_its_reason(tmp_path):
+    import shutil
+    d = tmp_path / "reg"
+    (d / "units").mkdir(parents=True)
+    shutil.copy(ROOT / "khordegir/assets/history/units/app6-neutral.json", d / "units" / "app6-neutral.json")
+    rec = dict(load_registry_file(BUILTIN_REGISTRY).assets["units.app6.neutral"].record, id="units.local.neutral")
+    rec.pop("sha256")
+    (d / "registry.json").write_text(json.dumps({"registry_version": "1.0.0", "assets": [rec]}), encoding="utf-8")
+    s = _scene(unit_pack="units.local.neutral")
+    errs = _errs(V.validate_scene(s, _ctx(registry=load_registry_file(d / "registry.json"))))
+    assert any("refused there" in e and "sha256" in e for e in errs), errs
+
+
+def test_strength_labels_keep_the_uncertainty_visible():
+    assert U.strength_label({"certainty": "high", "value": 1200}) == "1,200"
+    assert U.strength_label({"certainty": "medium", "value": 40000}) == "c. 40,000"
+    assert U.strength_label({"certainty": "disputed", "range": [50000, 100000]}) == "50,000–100,000 (disputed)"
+    assert U.strength_label({"certainty": "unknown"}) == "strength unknown"
+    assert U.strength_label({"certainty": "low", "value": 3, "label": " Arrian: 40,000 "}) == "Arrian: 40,000"
+
+
+def test_plan_lays_units_out_in_map_viewbox_with_the_aspect():
+    p = U.plan(_scene(), 2.0)
+    assert [x["id"] for x in p] == ["u.a1", "u.b1"]
+    assert p[0]["color"] == "atlasRust" and p[1]["color"] == "atlasSea"  # default by position / declared token
+    assert p[1]["facing"] == 270.0 and p[0]["placement"] == "schematic" and p[1]["pack"] == "units.app6.neutral"
+    raw = F.layout("phalanx", 90)
+    for b, r in zip(p[0]["blocks"], raw):
+        assert b["u"] == 0.3 + r["x"] and b["v"] == 0.5 + r["y"] * 2.0 and (b["w"], b["h"], b["a"]) == (r["w"], r["h"], r["a"])
+    assert p[1]["strength_label"] == "10,000–30,000 (disputed)"
+    bad = _scene()
+    bad["units"][0]["side"] = "nobody"
+    assert [x["id"] for x in U.plan(bad, 2.0)] == ["u.b1"]  # undrawable units are skipped (lint reports them)
+
+
+def test_scene_aspect_follows_the_map():
+    reg = load_registry_file(BUILTIN_REGISTRY)
+    assert U.scene_aspect({}, reg) == U.DEFAULT_ASPECT
+    assert U.scene_aspect({"map_asset": "map.synthetic.open_valley"}, reg) == 1600 / 900
+    from khordegir.history.projection import MapFrame
+    spec = {"projection": "equirectangular", "bounds": [43.0, 36.3, 43.8, 36.8]}
+    fr = MapFrame(spec)
+    assert U.scene_aspect({"map": spec}, reg) == fr.width / fr.height
