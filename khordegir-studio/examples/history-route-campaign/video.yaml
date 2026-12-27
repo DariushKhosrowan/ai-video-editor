@@ -1,0 +1,124 @@
+# history-route-campaign — Phase 2.2 example of the historical documentary visual system: one history_map beat in map
+# mode with camera choreography and an animated route (reveal_route + follow_route), through the real pipeline
+# (project.py → stage.html → render.py → ffmpeg).
+#
+# Alexander III of Macedon's march from Macedonia to Persepolis, 334–330 BCE. The ORDER of the stops is taken from
+# the sources below (Arrian's Anabasis, Britannica, Livius); the LINES between stops are schematic straight joins,
+# not reconstructed roads. Three stretches are marked uncertain and drawn dashed over a soft band:
+#   - Siwa → Memphis (disputed): Arrian 3.4.5 reports two accounts — Aristobulus: back by the same route;
+#     Ptolemy son of Lagus: by another road straight to Memphis. The line shows Ptolemy's version.
+#   - Tyre → Thapsacus → Tigris → Gaugamela (low): Thapsacus is unlocated ("somewhere in the borderlands between
+#     Turkey and Syria", Livius); the way across northern Mesopotamia (Edessa, Nisibis, the Tigris near the Eski Mosul
+#     dam) follows Livius' reconstruction; the Gaugamela battlefield is placed ~75 km NW of Arbela (Livius) — approximate.
+#   - Susa → Persepolis (low): a schematic line over the Zagros; the Persian Gates pass is not plotted.
+# Base map: Natural Earth 1:50m (public domain) — MODERN coastlines and rivers, not ancient ones. Site coordinates are
+# rounded modern positions from general reference, NOT gazetteer-checked here (src.editorial.route).
+#   python3 -m khordegir lint examples/history-route-campaign
+#   python3 -m khordegir render examples/history-route-campaign --fps 30 -o /tmp/hist-route
+title: "Alexander's march, 334–330 BCE (schematic route)"
+theme: mazda-living-atlas
+seed: 23
+presenter: hidden
+history:
+  contract: hsd/1.4.0
+  asset_registry: builtin
+  assets: [geo.ne50m.east_med]
+  sources:
+    - id: src.arrian
+      title: "Arrian, The Anabasis of Alexander, tr. E. J. Chinnock (1884) — 1.11 (march to Sestus, crossing to Asia), 1.17 (Sardis surrenders), 3.4 (Siwa; the two accounts of the return)"
+      type: primary_source
+      author: Arrian (Lucius Flavius Arrianus)
+      url: https://en.wikisource.org/wiki/The_Anabasis_of_Alexander/Book_III/Chapter_IV
+      access_date: 2026-12-27
+      note: "Written in the 2nd century CE from the lost accounts of Ptolemy and Aristobulus. 1.11: from home past Amphipolis to Sestus in twenty days, then across the Hellespont (Book_I/Chapter_XI). 1.17: Sardis surrendered (Book_I/Chapter_XVII). 3.4.5: back from Ammon 'by the same route, according to … Aristobulus; but according to … Ptolemy … another road, leading straight to Memphis'."
+      supports: [route.alexander, site.pella, site.sardis, site.siwa, site.memphis]
+    - id: src.britannica
+      title: "Alexander the Great — Encyclopaedia Britannica (F. W. Walbank)"
+      type: secondary_source
+      author: Frank W. Walbank
+      url: https://www.britannica.com/biography/Alexander-the-Great
+      access_date: 2026-12-27
+      note: "Granicus (May/June 334); Miletus taken; Halicarnassus stormed; Perga; Gordium; Ancyra, Cilician Gates; Issus on the Pinarus (autumn 333); Tyre (seven-month siege); Gaza; Egypt (Nov 332), Memphis, Alexandria founded; along the coast to Paraetonium and inland to the oracle of Amon at Siwa; Thapsacus (July 331), across northern Mesopotamia to the Tigris; Gaugamela between Nineveh and Arbela; Babylon, Susa; the Persian Gates; Persepolis."
+      supports: [route.alexander, site.pella, battle.granicus, site.miletus, site.halicarnassus, site.gordium, battle.issus, site.tyre, site.gaza, site.memphis, site.alexandria, site.siwa, battle.gaugamela, site.babylon, site.susa, site.persepolis]
+    - id: src.livius.gaugamela
+      title: "Gaugamela (331 BCE) — Livius.org (Jona Lendering)"
+      type: secondary_source
+      author: Jona Lendering
+      url: https://www.livius.org/articles/battle/gaugamela-331-bce/
+      access_date: 2026-12-27
+      note: "Back from Egypt to Tyre; Thapsacus 'must lie somewhere in the borderlands between Turkey and Syria'; the detour north by Edessa, Harran and Nisibis; the Tigris reached 'somewhere close to what is now the Eski Mosul dam'; the battlefield 'seventy-five kilometres to the northwest' of Arbela (Irbil). The northern itinerary is the author's reconstruction."
+      supports: [route.alexander, battle.gaugamela, site.tyre]
+    - id: src.editorial.route
+      title: "Editorial note on the route geometry and site coordinates in this example"
+      type: editorial_note
+      note: "Stops in the sources' order joined by straight schematic lines (no roads reconstructed). Site coordinates rounded to 0.01° from general reference; not checked against a gazetteer (verify against Pleiades before production). Gaugamela is placed from Livius' distance to Arbela only."
+slides:
+  - template: history_map
+    say: "From Macedonia to Persepolis, with three stretches left unsure."
+    duration: 24
+    seed: 7
+    id: scene.alexander.march
+    # no title cartouche: it is a fixed screen obstacle, and the follow camera carries labels under it (they would be
+    # dropped); the legend title carries the period instead
+    period: 334 BCE/330 BCE
+    map:
+      projection: natural_earth
+      bounds: [19.0, 27.0, 56.0, 43.5]
+      basemap: geo.ne50m.east_med
+      graticule_step: 5
+    layers: [water, land, lakes, rivers, coastline, graticule, routes, symbols, labels, legend]
+    legend: {show: true, title: "Alexander, 334–330 BCE", position: top_right}
+    features:
+      - id: route.alexander
+        kind: military_route
+        label: "Alexander's march"
+        label_at: [29.0, 38.6]
+        priority: primary
+        certainty: medium
+        date: 334 BCE/330 BCE
+        date_label: "334–330 BCE"
+        source_refs: [src.arrian, src.britannica, src.livius.gaugamela, src.editorial.route]
+        geometry:
+          type: line
+          coordinates: [[22.52, 40.76], [23.85, 40.82], [26.40, 40.23], [27.25, 40.25], [28.04, 38.49], [27.28, 37.53],
+                        [27.42, 37.04], [30.85, 36.96], [31.99, 39.65], [32.86, 39.94], [34.90, 36.92], [36.20, 36.85],
+                        [35.20, 33.27], [34.46, 31.50], [31.25, 29.85], [29.92, 31.20], [27.24, 31.35], [25.52, 29.20],
+                        [31.25, 29.85], [35.20, 33.27], [38.00, 36.50], [38.79, 37.15], [41.22, 37.07], [42.85, 36.65],
+                        [43.45, 36.60], [44.01, 36.19], [44.42, 32.54], [48.25, 32.19], [52.89, 29.93]]
+        segments:
+          - {from: 17, to: 18, certainty: disputed, source_refs: [src.arrian],
+             note: "Return from Siwa: Aristobulus says by the same route (via Paraetonium), Ptolemy straight to Memphis (Arrian 3.4.5); the line shows Ptolemy's version"}
+          - {from: 19, to: 24, certainty: low, source_refs: [src.livius.gaugamela, src.britannica],
+             note: "Thapsacus is unlocated; the northern detour (Edessa, Nisibis, Tigris near Eski Mosul) and the battlefield position are reconstructions"}
+          - {from: 27, to: 28, certainty: low, source_refs: [src.britannica, src.editorial.route],
+             note: "Over the Zagros by the Persian Gates; the pass is not plotted and the line is schematic"}
+        waypoints: [site.pella, battle.granicus, site.sardis, site.miletus, site.halicarnassus, site.gordium, battle.issus,
+                    site.tyre, site.gaza, site.memphis, site.alexandria, site.siwa, battle.gaugamela, site.babylon,
+                    site.susa, site.persepolis]
+      - {id: site.pella, kind: city, label: "Pella", priority: primary, certainty: medium, source_refs: [src.britannica, src.arrian, src.editorial.route], geometry: {type: point, coordinates: [22.52, 40.76]}}
+      - {id: battle.granicus, kind: battle, label: "Granicus 334", certainty: medium, date: 334 BCE, source_refs: [src.britannica, src.editorial.route], geometry: {type: point, coordinates: [27.25, 40.25]}}
+      - {id: site.sardis, kind: city, label: "Sardis", certainty: medium, source_refs: [src.arrian, src.editorial.route], geometry: {type: point, coordinates: [28.04, 38.49]}}
+      - {id: site.miletus, kind: port, label: "Miletus", priority: minor, certainty: medium, source_refs: [src.britannica, src.editorial.route], geometry: {type: point, coordinates: [27.28, 37.53]}}
+      - {id: site.halicarnassus, kind: port, label: "Halicarnassus", priority: minor, certainty: medium, source_refs: [src.britannica, src.editorial.route], geometry: {type: point, coordinates: [27.42, 37.04]}}
+      - {id: site.gordium, kind: city, label: "Gordium", certainty: medium, source_refs: [src.britannica, src.editorial.route], geometry: {type: point, coordinates: [31.99, 39.65]}}
+      - {id: battle.issus, kind: battle, label: "Issus 333", priority: primary, certainty: medium, date: 333 BCE, source_refs: [src.britannica, src.editorial.route], geometry: {type: point, coordinates: [36.20, 36.85]}}
+      - {id: site.tyre, kind: port, label: "Tyre", certainty: medium, source_refs: [src.britannica, src.livius.gaugamela, src.editorial.route], geometry: {type: point, coordinates: [35.20, 33.27]}}
+      - {id: site.gaza, kind: city, label: "Gaza", priority: minor, certainty: medium, source_refs: [src.britannica, src.editorial.route], geometry: {type: point, coordinates: [34.46, 31.50]}}
+      - {id: site.memphis, kind: city, label: "Memphis", certainty: medium, source_refs: [src.britannica, src.arrian, src.editorial.route], geometry: {type: point, coordinates: [31.25, 29.85]}}
+      - {id: site.alexandria, kind: port, label: "Alexandria", certainty: medium, source_refs: [src.britannica, src.editorial.route], geometry: {type: point, coordinates: [29.92, 31.20]}}
+      - {id: site.siwa, kind: city, label: "Siwa (oracle of Amun)", certainty: medium, source_refs: [src.britannica, src.arrian, src.editorial.route], geometry: {type: point, coordinates: [25.52, 29.20]}}
+      - {id: battle.gaugamela, kind: battle, label: "Gaugamela 331", priority: primary, certainty: low, date: 331 BCE, source_refs: [src.livius.gaugamela, src.britannica, src.editorial.route], geometry: {type: point, coordinates: [43.45, 36.60]}}
+      - {id: site.babylon, kind: capital, label: "Babylon", priority: primary, certainty: medium, source_refs: [src.britannica, src.editorial.route], geometry: {type: point, coordinates: [44.42, 32.54]}}
+      - {id: site.susa, kind: capital, label: "Susa", certainty: medium, source_refs: [src.britannica, src.editorial.route], geometry: {type: point, coordinates: [48.25, 32.19]}}
+      - {id: site.persepolis, kind: capital, label: "Persepolis", priority: primary, certainty: medium, source_refs: [src.britannica, src.editorial.route], geometry: {type: point, coordinates: [52.89, 29.93]}}
+      - {id: note.coast, kind: annotation, label: "Modern coastlines (Natural Earth)", priority: minor, geometry: {type: point, coordinates: [47.0, 27.9]}}
+    camera:
+      start: {fit: [route.alexander], padding: 90}
+      keyframes:
+        - {id: kf.overview, to: {fit: [route.alexander], padding: 90}, "on": ev.follow, on_edge: end, delay_s: 0, duration_s: 2.0, ease: slow_in_out}
+    events:
+      - {id: ev.reveal, action: reveal, at_s: 0, duration_s: 0.8}
+      - {id: ev.march, action: reveal_route, target: route.alexander, at_s: 1.6, duration_s: 18, ease: soft_in_out,
+         route_style: {head: true, chevrons: true, ghost: true, trail_px: 140}}
+      - {id: ev.follow, action: follow_route, target: route.alexander, at_s: 1.6, duration_s: 18, zoom: 1.6, offset: [0.1, 0.2],
+         smooth: 0.04, blend_s: 1.4}

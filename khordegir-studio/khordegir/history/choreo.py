@@ -332,7 +332,9 @@ def choreography_issues(camera: Any, scene: Mapping[str, Any], duration: Optiona
             out.append(("ERROR", f"{p} must be a mapping"))
             continue
         for k in kf:
-            if k not in KEYFRAME_KEYS:
+            if k is True:  # YAML 1.1 reads a bare `on:` key as the boolean true
+                out.append(("ERROR", f"{p}: key 'on' was read as true — quote it in YAML: \"on\": <event id>"))
+            elif k not in KEYFRAME_KEYS:
                 out.append(("ERROR", f"{p}: unknown key '{k}' (expected {', '.join(KEYFRAME_KEYS)})"))
         if "to" not in kf:
             out.append(("ERROR", f"{p}: missing 'to' (the view to move to)"))

@@ -554,8 +554,10 @@ def route_issues(scene: Mapping[str, Any], frame: Any = None, sources: Optional[
                                 out.append(("ERROR", f"{q}.source_refs", f"'{x}' is not a declared source id"))
                 if cert in C.ASSERTIVE_CERTAINTY and not refs and not f.get("source_refs"):
                     out.append(("ERROR", q, f"stretch asserts certainty '{cert}' without source_refs on it or its route"))
-                if cert == "disputed" and isinstance(refs, list) and len(set(refs)) == 1:
-                    out.append(("WARN", q, "disputed stretch cites a single source — cite the sources that disagree"))
+                if cert == "disputed" and isinstance(refs, list) and len(set(refs)) == 1 and \
+                        not (isinstance(sg.get("note"), str) and sg["note"].strip()):
+                    out.append(("WARN", q, "disputed stretch cites a single source — cite the sources that disagree, "
+                                           "or say in note which accounts that source reports"))
             spans.sort()
             for (a0, b0, j0), (a1, b1, j1) in zip(spans, spans[1:]):
                 if a1 < b0:
