@@ -7,6 +7,56 @@ Newest checkpoint first.
 
 ---
 
+## Checkpoint: Phase 3.2 — battle movements and phases (2026-12-28)
+
+Branch **`feat/history-3.2-battle`** (from `feat/historical-visual-system-spec-v1` @ `e7d60b2`). Commits: `7427f78`
+battle model (Python + JS twin, lint, camera hooks) · `ad72cbd` drawing in `history_map` + sides-key fix + nested
+claims in coverage + example `history-battle-phases` · `bbe83a6` tests + contract §11.13 + roadmap row · `97ca9b2`
+pyflakes clean-up · then this checkpoint.
+
+### 1. Completed
+`move_unit` / `unit_state` / `unit_strength` / `engage` events and named `phases` (phase card), drawn in
+`history_map` map mode as a pure function of t; overlap / map-edge / timing lint; camera `focus` / `fit` on units and
+keyframes `"on"` a phase; unit tokens + phase card as label obstacles (3.1 open item); the sides key moves beside a
+tall legend instead of off the top (merge open item); `battle.py` ↔ `Stage.history.units.battle` node parity;
+sourced example (Gaugamela, Arrian 3.13–15, Livius). Contract text: SCENE-DATA-CONTRACT §11.13.
+
+### 2. Implemented
+| File | What |
+|---|---|
+| `khordegir/history/battle.py` (new) | plan, `unit_at`, `engage_at`, `phase_at`, `positions_at`, `phase_box`, `token_box`, `battle_issues`, `motion_issues`, `timing_issues` |
+| `khordegir/stage/history-units.js` | twin `Stage.history.units.battle` |
+| `khordegir/history/contract.py` | actions `move_unit, unit_state, unit_strength, engage`; event keys `to, path, formation, facing, state, strength, casualties, certainty, source_refs, note, label, against`; scene collection `phases` (factual) |
+| `khordegir/history/{validate,choreo,map_plan,coverage,stage_export}.py`, `stage/history-carto.js` | battle lint in `validate_scene` + per-slide timing; camera hooks (`pos_at`, `extra_windows`); label obstacles; nested claims (strength / casualties / states / engagements) in the coverage report; export payload |
+| `templates/history_map/{template.js,schema.json}`, `_index.js` | dynamic unit pool, states, strength versions, engagement arrows + contact markers, phase card; battle scenes draw units and above in the per-frame `<svg>` |
+| `examples/history-battle-phases/video.yaml` (new) | one 36 s beat, 5 phases (low / disputed / medium), moves, states, engagements, Arrian's casualty figures as disputed ranges; 6 sources |
+| `tests/test_history_battle.py` (new) | 34 tests incl. node parity and real `stage.html` (Playwright, seeks revisited) |
+
+**Fields to date at the merge** (`FIELD_SINCE`, next free minor): `("scene", "phases")` and `("events", k)` for every
+key above; `CONTRACT_VERSION` / `ENGINE_VERSION` untouched on the branch (`test_new_fields_are_in_the_contract_but_not_dated_yet`
+must flip at the merge). Networks (4.2) also wrote its contract text as §11.13 — the second to merge renumbers.
+
+### 3. Verification (in `khordegir-studio/`, 2-CPU arm64 sandbox; Playwright system libraries reinstalled this session)
+- history tests **525 passed / 1 skipped** (battle 34, units + motion 122, foundation + stage + map 161 + 1 skip,
+  timeline + dates + news kit 208)
+- `python3 -m khordegir lint examples/history-battle-phases` (copy) → 0 errors, 1 generic pacing WARN;
+  `khordegir history` → hsd/1.5.0, engine 1.6.0, claims 36 · sourced 36 · 0 unsupported
+- Renders (`render … --fps 30`, copies): `history-battle-phases` `slide-01.mp4` 1920×1080, 1146 frames, 38.200 s,
+  sha256 `e044a79d8dd042b50757dfc76589f4b24bf46f4ddee0a79581cf360124c01920`, rendered twice byte-identically;
+  frame at 19 s checked by eye (phase 3 card `ACCOUNTS DIFFER`, dashed disputed charge arrow, chariots `DESTROYED`,
+  Aretes' engagement with contact marker, sides key beside the legend). `history-units-formations` unchanged by 3.2: slide-01
+  `46b2e881…75ddfe06`, slide-02 `9def2c8c…b12fca92` (= the 3.1 / merge renders).
+
+### 4. Open items
+Unit labels outside the 2.1 placer (map labels avoid them); tokens in motion are not label obstacles; no
+follow-a-unit camera segment; casualties per side / unit, not per block; example positions schematic (stated on screen).
+Seen at 19 s of the example: the phase card covers the top of the Persian left block under it (Mazaeus' label just
+above the card) and the legend clips the left end of the `Menidas · Aristo · Aretes` unit label — both are the
+"unit labels / tokens outside the placer" item; a later pass should make the phase card and legend avoid tokens or
+re-frame the camera.
+
+---
+
 ## Merge checkpoint: Phases 2.2 + 3.1 (2026-12-27)
 
 Phase 2.2 (`7c3226f`, branch `feat/history-2.2-camera-routes`) and Phase 3.1 (`2a13ab3`, branch `feat/history-3.1-units`)
