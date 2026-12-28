@@ -1,0 +1,31 @@
+# Instructions for every developer and AI agent working in this repo
+
+## 1. Check known bugs first — before any other task
+
+Read **[KNOWN-BUGS.md](KNOWN-BUGS.md)** at the start of every session. It lists the bugs the desktop app reported by
+itself (crashes, uncaught errors, page and server error reports) that are still open, newest first, each linked to its
+GitHub issue with the full stack trace.
+
+- If your task touches code named in an open bug, fix that bug as part of the work (or say why not).
+- Live view (fresher than the file): `gh issue list --label auto-crash --state open`
+- When you fix one: add a test that fails without the fix, and put `Fixes #<issue>` in the commit / PR.
+
+## 2. How the reporting works (do not bypass it)
+
+- `desktop/lib/crashreport.js` files one GitHub issue per distinct bug (label `auto-crash`, deduplicated by
+  `crash-sig`), comments on repeats, and opens a linked "regression" issue if a closed bug comes back.
+- `.github/workflows/known-bugs.yml` + `scripts/known-bugs.mjs` regenerate `KNOWN-BUGS.md` whenever such an issue
+  changes, and daily. Never edit `KNOWN-BUGS.md` by hand.
+- On a user's machine the app sends reports with a token that has *Issues: read and write* on this repo, from
+  `KHORDEGIR_GITHUB_TOKEN`, `~/.config/Khordegir Studio/github-token`, or `gh auth token`. Without one, reports wait
+  in `~/.config/Khordegir Studio/crash-reports/pending/` and are sent on a later start. Opt out:
+  `KHORDEGIR_CRASH_REPORT=0`.
+
+## 3. Rules that keep known crash classes from coming back
+
+- **Terminal output in the Electron main process goes through `desktop/lib/safeio.js`** (`safeio.out` / `safeio.err`).
+  Never call `process.stdout.write`, `process.stderr.write` or `console.*` there: when the terminal that launched the
+  app goes away, those fail asynchronously with `write EIO` / `EPIPE` and crash the app. `desktop/test/no-raw-stdio.test.js`
+  fails the build if you do.
+- Any long-lived stream you create (log files, sockets, child-process pipes) gets an `'error'` listener.
+- Run `npm run desktop:test` before you push.

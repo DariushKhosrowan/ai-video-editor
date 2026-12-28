@@ -1,0 +1,44 @@
+name: known-bugs
+# Keeps KNOWN-BUGS.md in sync with the open "auto-crash" issues the desktop app files (desktop/lib/crashreport.js).
+on:
+  issues:
+    types: [opened, edited, closed, reopened, labeled, unlabeled, deleted]
+  issue_comment:
+    types: [created]
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: known-bugs
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: github.event_name != 'issues' && github.event_name != 'issue_comment' || contains(github.event.issue.labels.*.name, 'auto-crash') || github.event.label.name == 'auto-crash'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Make sure the labels exist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create auto-crash --color B60205 --description "Filed automatically by the app's crash reporter" 2>/dev/null || true
+          gh label create bug --color d73a4a 2>/dev/null || true
+      - name: Regenerate KNOWN-BUGS.md
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/known-bugs.mjs
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- KNOWN-BUGS.md && git ls-files --error-unmatch KNOWN-BUGS.md >/dev/null 2>&1; then echo "no change"; exit 0; fi
+          git config user.name "known-bugs bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add KNOWN-BUGS.md
+          git commit -m "chore: update KNOWN-BUGS.md [skip ci]"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
+          exit 1
