@@ -6,7 +6,7 @@
 report in the desktop app is filed automatically as a GitHub issue by `desktop/lib/crashreport.js`, one issue per
 distinct bug; repeats add a comment. This file mirrors the open ones and is refreshed whenever an issue changes.
 
-_Updated 2026-12-28T12:30:24Z · 0 open · 0 fixed in the last 30 days_
+_Updated 2026-12-28T12:32:14Z · 0 open · 1 fixed in the last 30 days_
 
 ## Open (unfixed)
 
@@ -14,8 +14,7 @@ None. 🎉
 
 ## Fixed in the last 30 days
 
-None.
-
+- [#78](https://github.com/DariushKhosrowan/ai-video-editor/issues/78) main-uncaught: Error: write EIO — closed 2026-12-28 (`2500a9e185da`)
 
 ## How to work a bug
 
