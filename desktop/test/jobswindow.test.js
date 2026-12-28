@@ -72,6 +72,19 @@ test("a new job opens the Jobs window (inactive) once; the inhibitor follows; th
   assert.strictEqual(w2.ok, false);
 });
 
+test("a view nobody confirms (server gone / hung) lets the shutdown lock go after staleMs", async () => {
+  let t = 0;
+  const reasons = [];
+  let base = "http://s";
+  const w = new JobsWatch({ getBase: () => base, fetchImpl: async () => { throw new Error("ECONNREFUSED"); }, now: () => t, staleMs: 20000,
+    inhibitor: { update: (r) => reasons.push(r), release: () => {} } });
+  w.apply({ jobs: [RUN] });
+  t += 5000; await w.poll();
+  assert.deepStrictEqual(reasons, ["Exporting ep3.mp4 — 45%"]);   // a short restart keeps it
+  base = ""; t += 20000; await w.poll();
+  assert.deepStrictEqual(reasons, ["Exporting ep3.mp4 — 45%", ""]);
+});
+
 test("the app stays alive without the Studio window while the Jobs window is open or a job runs", () => {
   assert.strictEqual(keepAlive({ jobsWinOpen: false, busy: false }), false);
   assert.strictEqual(keepAlive({ jobsWinOpen: true, busy: false }), true);
@@ -79,12 +92,14 @@ test("the app stays alive without the Studio window while the Jobs window is ope
   assert.strictEqual(keepAlive({ jobsWinOpen: true, busy: true, quitting: true }), false);
 });
 
-test("main.js wires it: own window + preload, close warning, session end refused, tray, menu, Ctrl+J", () => {
+test("main.js wires it: own window + preload, close warning, session end never refused, tray, menu, Ctrl+J", () => {
   const src = fs.readFileSync(path.join(__dirname, "..", "main.js"), "utf8");
   assert.match(src, /title: "Exports & Uploads — Khordegir Studio"/);
   assert.match(src, /preload-jobs\.js/);
   assert.match(src, /jobsWin\.on\("close"[\s\S]*?closeWarning\("close"\)/);
-  assert.match(src, /on\("query-session-end", \(e\) => \{ if \(jobsWatch\.busy\)/);
+  assert.doesNotMatch(src, /query-session-end[^\n]*preventDefault/);
+  assert.match(src, /attachSessionEnd\(jobsWin, sessionEndQuit/);
+  assert.match(src, /label: "Release shutdown block"/);
   assert.match(src, /if \(jobsWatch\.busy\) \{ closeWarning\("quit"\); return; \}/);
   assert.match(src, /accelerator: "CmdOrCtrl\+J"/);
   assert.match(src, /When all jobs finish/);

@@ -8,13 +8,19 @@ command's result) is kept in ``~/.khordegir/after-jobs.json`` so the next Studio
 
 The OS commands need no sudo: Linux ``systemctl poweroff|suspend|hibernate`` (logind, allowed for the active
 session's user), Windows ``shutdown /s /t 0`` · ``rundll32 powrprof.dll,SetSuspendState`` · ``shutdown /h``, macOS
-``osascript -e 'tell app "System Events" to shut down'`` · ``pmset sleepnow``. The desktop app releases its shutdown
-inhibitor before the countdown ends (it holds it only while a job runs)."""
+``osascript -e 'tell app "System Events" to shut down'`` · ``pmset sleepnow``. (Windows ``shutdown /s`` is a full power-off:
+no ``/hybrid``, so Fast Startup does not turn it into a hibernate; the 60-second countdown here is the cancel window.)
+
+Before the command runs, every shutdown / sleep lock the app holds is let go (``release_inhibitors``): the desktop app
+drops its own once no job is active, and on Linux any ``systemd-inhibit --who="Khordegir Studio"`` of this user still
+alive (a crashed earlier run, an old app version's ``--mode=block`` lock) is killed — otherwise ``systemctl poweroff``
+fails with "Operation inhibited by Khordegir Studio"."""
 from __future__ import annotations
 
 import json
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import threading
@@ -65,6 +71,66 @@ def command(action: str, platform: str = sys.platform, which: Callable[[str], Op
     return None
 
 
+INHIBIT_WHO = "Khordegir Studio"
+
+
+def _our_inhibitors(proc_root: str = "/proc", uid: Optional[int] = None) -> List[int]:
+    """PIDs of this user's ``systemd-inhibit --who="Khordegir Studio"`` processes (+ their ``sleep`` / watchdog child)."""
+    if uid is None:
+        uid = os.getuid() if hasattr(os, "getuid") else -1
+    procs = []
+    try:
+        names = os.listdir(proc_root)
+    except OSError:
+        return []
+    for n in names:
+        if not n.isdigit():
+            continue
+        try:
+            with open(os.path.join(proc_root, n, "cmdline"), "rb") as f:
+                argv = [a.decode("utf-8", "replace") for a in f.read().split(b"\0")]
+            if argv and argv[-1] == "":
+                argv.pop()
+            with open(os.path.join(proc_root, n, "status"), encoding="utf-8", errors="replace") as f:
+                st = f.read()
+        except OSError:
+            continue
+        u = pp = -1
+        for line in st.splitlines():
+            if line.startswith("Uid:"):
+                u = int(line.split()[1])
+            elif line.startswith("PPid:"):
+                pp = int(line.split()[1])
+        procs.append((int(n), argv, u, pp))
+    locks = {pid for pid, argv, u, _ in procs
+             if u == uid and argv and os.path.basename(argv[0]) == "systemd-inhibit" and f"--who={INHIBIT_WHO}" in argv}
+    helpers = {pid for pid, argv, u, pp in procs if u == uid and pp in locks}
+    return sorted(locks | helpers)
+
+
+def release_inhibitors(platform: str = sys.platform, proc_root: str = "/proc", kill: Callable[[int, int], None] = os.kill,
+                       sleep: Callable[[float], None] = time.sleep, uid: Optional[int] = None) -> List[int]:
+    """Let go of every shutdown / sleep lock of the app before powering off. Linux: SIGTERM, then SIGKILL after 1 s,
+    this user's Khordegir ``systemd-inhibit`` processes. Windows / macOS: the app releases its own (nothing held
+    with no job active), so nothing to do here. Returns the PIDs signalled."""
+    if not platform.startswith("linux"):
+        return []
+    pids = _our_inhibitors(proc_root, uid)
+    for pid in pids:
+        try:
+            kill(pid, signal.SIGTERM)
+        except OSError:
+            pass
+    if pids:
+        sleep(1.0)
+        for pid in _our_inhibitors(proc_root, uid):
+            try:
+                kill(pid, getattr(signal, "SIGKILL", signal.SIGTERM))
+            except OSError:
+                pass
+    return pids
+
+
 def available(platform: str = sys.platform, which: Callable[[str], Optional[str]] = shutil.which,
               run: Callable[..., Any] = subprocess.run) -> List[str]:
     """The choices this computer offers (Hibernate only where the OS can: logind CanHibernate, Windows always tried)."""
@@ -91,8 +157,10 @@ class AfterJobs:
     def __init__(self, active: Callable[[], List[Dict[str, Any]]], ended: Callable[[], List[Dict[str, Any]]] = lambda: [],
                  run: Callable[..., Any] = subprocess.run, clock: Callable[[], float] = time.time,
                  platform: str = sys.platform, which: Callable[[str], Optional[str]] = shutil.which,
-                 countdown: float = COUNTDOWN, log: Callable[[str], None] = lambda s: None) -> None:
+                 countdown: float = COUNTDOWN, log: Callable[[str], None] = lambda s: None,
+                 release: Optional[Callable[[], Any]] = None) -> None:
         self.active, self.ended, self.run, self.clock = active, ended, run, clock
+        self.release = release if release is not None else (lambda: release_inhibitors(platform))
         self.platform, self.which, self.countdown_s, self.log = platform, which, countdown, log
         self.lock = threading.RLock()
         saved = _read()
@@ -181,6 +249,13 @@ class AfterJobs:
         if not cmd:
             self._record("unavailable", f"{LABELS[a]} is not available on this computer", a, note)
             return "unavailable"
+        # every shutdown / sleep lock goes first: our own lock must never block our own power-off
+        try:
+            freed = self.release()
+            if freed:
+                self.log(f"after jobs: released {len(freed)} leftover shutdown lock process(es) before {LABELS[a]}")
+        except Exception as e:  # noqa: BLE001
+            self.log(f"after jobs: releasing the shutdown lock: {e}")
         try:
             r = self.run(cmd, capture_output=True, text=True, timeout=30)
             ok = getattr(r, "returncode", 1) == 0
