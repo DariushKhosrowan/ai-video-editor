@@ -6,12 +6,13 @@
 report in the desktop app is filed automatically as a GitHub issue by `desktop/lib/crashreport.js`, one issue per
 distinct bug; repeats add a comment. This file mirrors the open ones and is refreshed whenever an issue changes.
 
-_Updated 2026-12-28T19:11:13Z · 2 open · 1 fixed in the last 30 days_
+_Updated 2026-12-28T22:10:00Z · 3 open · 1 fixed in the last 30 days_
 
 ## Open (unfixed)
 
 | Issue | Bug | Kind | First seen | Last seen | Reports |
 |---|---|---|---|---|---|
+| [#82](https://github.com/DariushKhosrowan/ai-video-editor/issues/82) | studio-server-error: video: 76 MB · 0.7 Mbit/s average | `studio-server-error` | 2026-12-28 | 2026-12-28 | 1 |
 | [#81](https://github.com/DariushKhosrowan/ai-video-editor/issues/81) | studio-server-error: ⚠ network dropped at 1.38% — waiting 18 s, then resuming (attempt 5) | `studio-server-error` | 2026-12-28 | 2026-12-28 | 1 |
 | [#80](https://github.com/DariushKhosrowan/ai-video-editor/issues/80) | studio-server-error: job studio-eaf7fcb59311 (Finish → MP4 (slides re-rendered crisp from cuba-crisis-us-strike-en)) failed: ✗ Narration never mentions sleep: found: sleep | `studio-server-error` | 2026-12-28 | 2026-12-28 | 1 |
 
