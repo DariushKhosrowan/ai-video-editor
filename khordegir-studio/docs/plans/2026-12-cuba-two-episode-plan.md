@@ -4,8 +4,8 @@ _Written 2026-12-28 (Tehran). Kept up to date as each episode ships. Owner: Dari
 
 | # | Episode | Folder / branch | Role | Status |
 |---|---|---|---|---|
-| 1 | **What's Happening in Cuba? The Crisis Behind the U.S. Strike** | `videos/cuba-crisis-us-strike-en` · `video/cuba-crisis-us-strike-en` | Current affairs — ride the 28 Dec strike news now | In production |
-| 2 | **Why the U.S. Has Wanted Cuba for 200 Years** | `videos/why-us-wanted-cuba-en` · `video/why-us-wanted-cuba-en` | Evergreen history — keeps earning after the news fades | WIP, paused (research, maps, document renders and AI symbolic images committed; no `video.yaml` yet) |
+| 1 | **What's Happening in Cuba? The Crisis Behind the U.S. Strike** | `videos/cuba-crisis-us-strike-en` · `video/cuba-crisis-us-strike-en` | Current affairs — ride the 28 Dec strike news now | Script, edit plan, images, thumbnail, fact audit done; lint passes (105 beats, ~12:36). Next: record voice, refresh news lines |
+| 2 | **Why Cuba Has Mattered to America's Security for 200 Years** | `videos/why-us-wanted-cuba-en` · `video/why-us-wanted-cuba-en` | Evergreen history — keeps earning after the news fades | WIP, paused (research, maps, document renders and AI symbolic images committed; no `video.yaml` yet) |
 
 ## 1. Release order and why
 
@@ -62,9 +62,9 @@ This is a deliberate exception to the channel's calm default (see the playbook �
 - **Facts still to verify / refresh before recording:** casualty and damage figures from either government; whether Cuba sets a date for US diplomats to leave; any new US strikes or talks; CARICOM/Mexico follow-ups; Prisoners Defenders' December count (published ~mid-January); egg prices move weekly (quote "around 7,500 pesos in December").
 - **Status / TODOs:** script + `video.yaml` + package files in progress on `video/cuba-crisis-us-strike-en`; owner records the voice; refresh the news lines (see the episode's `package.md` TODO) right before recording.
 
-## 4. Episode 2 — Why the U.S. Has Wanted Cuba for 200 Years
+## 4. Episode 2 — Why Cuba Has Mattered to America's Security for 200 Years
 
-- **A/B:** A = *Why the U.S. Has Wanted Cuba for 200 Years* (owner's choice) · B = *America Tried to Buy Cuba. Why Didn't It Become a U.S. State?*
+- **A/B:** A = *Why Cuba Has Mattered to America's Security for 200 Years* (owner's choice, 28 Dec; teased at the end of episode 1) · B = *America Tried to Buy Cuba. Why Didn't It Become a U.S. State?*
 - **Promise:** the 200-year story of why Washington keeps reaching for an island 90-odd miles away — and why, despite wanting it, buying at it, invading and occupying it, the US never annexed it.
 - **Hook draft:** open on the Florida–Cuba map (94 miles, Key West to the nearest Cuban coast), then this week's strike and the broken ties, then the first open loop ("Why does a superpower care this much about an island this close?") and the central contradiction as the second loop ("America offered to buy it, wrote a memo about seizing it, fought a war there and occupied it — and never annexed it. Why?").
 - **Chapters (target, ~11–13 min):**
