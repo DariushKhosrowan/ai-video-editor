@@ -378,7 +378,7 @@ slides:
     from: [st.persia.539, st.egypt.553]
     to: [st.persia.525]
     change: expansion
-    at_s: 17.8
+    at_s: 17.4
     duration_s: 2.2
     ease: soft_in_out
     date_label: 525 BCE
@@ -669,6 +669,6 @@ slides:
         x: 0.5
         y: 0.5
         zoom: 1
-      at_s: 14.6
+      at_s: 13.8
       duration_s: 1.8
       ease: slow_in_out

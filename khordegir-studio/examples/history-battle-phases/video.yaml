@@ -112,7 +112,7 @@ slides:
       - {id: ph.cavalry, label: "Cavalry fight on the flank; the chariots fail", caption: "Arrian 3.13.2–6", at_s: 7.0, duration_s: 7.6, certainty: low, source_refs: [src.arrian_battle, src.livius]}
       - {id: ph.charge, label: "The gap and Alexander's charge", caption: "Arrian 3.14.1–3 · Darius' flight disputed", at_s: 14.6, duration_s: 7.6, certainty: disputed, source_refs: [src.arrian_battle, src.livius]}
       - {id: ph.camp, label: "Breakthrough to the baggage camp", caption: "Arrian 3.14.4–6 · Livius", at_s: 22.2, duration_s: 6.6, certainty: medium, source_refs: [src.arrian_battle, src.livius]}
-      - {id: ph.pursuit, label: "Alexander turns back; the rout", caption: "Arrian 3.15 · losses: ancient figures", at_s: 28.8, duration_s: 7.0, certainty: low, source_refs: [src.arrian_battle, src.livius]}
+      - {id: ph.pursuit, label: "Alexander turns back; the rout", caption: "Arrian 3.15 · losses: ancient figures", at_s: 28.8, duration_s: 4.8, certainty: low, source_refs: [src.arrian_battle, src.livius]}
     units:
       # Schematic frame (as in history-units-formations): Achaemenid line east facing west (Persian right = north);
       # Macedonians west facing east (Macedonian left = north, Parmenion; right = south, Alexander).
@@ -165,11 +165,11 @@ slides:
       - {id: ev.e.mazaeus, action: engage, target: u.per.right, against: u.mac.thessalian, at_s: 25.2, duration_s: 4.2, certainty: medium, source_refs: [src.arrian_battle], label: "Mazaeus presses Parmenion"}
       # 5 — Alexander turns back; the rout (3.15)
       - {id: ev.m.return, action: move_unit, target: u.mac.companions, at_s: 29.2, duration_s: 2.4, ease: soft_in_out, path: [[0.49, 0.52], [0.53, 0.43]], facing: north}
-      - {id: ev.e.return, action: engage, target: u.mac.companions, against: u.per.right, at_s: 31.4, duration_s: 2.6, certainty: medium, source_refs: [src.arrian_battle], label: "The hardest cavalry fight"}
-      - {id: ev.c.companions, action: unit_strength, target: u.mac.companions, at_s: 32.6, duration_s: 0.6, casualties: {certainty: medium, value: 60, basis: ancient_source, label: "c. 60 Companions fell (Arrian)", source_refs: [src.arrian_battle]}}
-      - {id: ev.s.mazaeus, action: unit_state, target: u.per.right, state: routed, at_s: 33.6, duration_s: 0.8, certainty: medium, source_refs: [src.arrian_battle]}
-      - {id: ev.c.mac, action: unit_strength, target: side.mac, at_s: 34.0, duration_s: 0.8, casualties: {certainty: disputed, range: [100, 500], basis: ancient_source, label: "100–500 killed (Arrian 100, Curtius <300, Diodorus 500)", source_refs: [src.arrian_battle, src.chinnock_note]}}
-      - {id: ev.c.per, action: unit_strength, target: side.per, at_s: 34.2, duration_s: 0.8, casualties: {certainty: disputed, range: [40000, 300000], basis: ancient_source, label: "40,000–300,000 killed in ancient accounts", source_refs: [src.arrian_battle, src.chinnock_note]}}
+      - {id: ev.e.return, action: engage, target: u.mac.companions, against: u.per.right, at_s: 31.0, duration_s: 2.1, certainty: medium, source_refs: [src.arrian_battle], label: "The hardest cavalry fight"}
+      - {id: ev.c.companions, action: unit_strength, target: u.mac.companions, at_s: 31.8, duration_s: 0.6, casualties: {certainty: medium, value: 60, basis: ancient_source, label: "c. 60 Companions fell (Arrian)", source_refs: [src.arrian_battle]}}
+      - {id: ev.s.mazaeus, action: unit_state, target: u.per.right, state: routed, at_s: 32.2, duration_s: 0.8, certainty: medium, source_refs: [src.arrian_battle]}
+      - {id: ev.c.mac, action: unit_strength, target: side.mac, at_s: 32.6, duration_s: 0.8, casualties: {certainty: disputed, range: [100, 500], basis: ancient_source, label: "100–500 killed (Arrian 100, Curtius <300, Diodorus 500)", source_refs: [src.arrian_battle, src.chinnock_note]}}
+      - {id: ev.c.per, action: unit_strength, target: side.per, at_s: 32.8, duration_s: 0.8, casualties: {certainty: disputed, range: [40000, 300000], basis: ancient_source, label: "40,000–300,000 killed in ancient accounts", source_refs: [src.arrian_battle, src.chinnock_note]}}
     camera:
       start: {x: 0.5, y: 0.55, zoom: 1}
       keyframes:

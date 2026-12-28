@@ -212,7 +212,7 @@ SLIDE1 = {
          "to": ["st.persia.539"], "change": "expansion", "at_s": 13.4, "duration_s": 2.2, "ease": "soft_in_out",
          "date_label": "539 BCE"},
         {"id": "ev.egypt", "action": "transition_territory", "from": ["st.persia.539", "st.egypt.553"],
-         "to": ["st.persia.525"], "change": "expansion", "at_s": 17.8, "duration_s": 2.2, "ease": "soft_in_out",
+         "to": ["st.persia.525"], "change": "expansion", "at_s": 17.4, "duration_s": 2.2, "ease": "soft_in_out",
          "date_label": "525 BCE"},
     ],
     "camera": {"start": {"x": 0.5, "y": 0.5, "zoom": 1},
@@ -282,7 +282,7 @@ SLIDE2 = {
                "keyframes": [
                    {"id": "kf.coele", "to": {"focus": "st.seleucus.claim", "zoom": 2.6}, "on": "ev.claim",
                     "on_edge": "start", "delay_s": 0, "duration_s": 1.8, "ease": "slow_in_out"},
-                   {"id": "kf.out", "to": {"x": 0.5, "y": 0.5, "zoom": 1}, "at_s": 14.6, "duration_s": 1.8,
+                   {"id": "kf.out", "to": {"x": 0.5, "y": 0.5, "zoom": 1}, "at_s": 13.8, "duration_s": 1.8,
                     "ease": "slow_in_out"}]},
 }
 
