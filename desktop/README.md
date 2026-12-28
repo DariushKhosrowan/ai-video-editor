@@ -110,9 +110,20 @@ Tests: `cd desktop && npm test` (command lines, mic/camera matching). End-to-end
   (`lib/jobswindow.js`, `preload-jobs.js`, page `/jobs`). Closing the Studio window while a job runs keeps the app
   running; closing the Jobs window / Quit while a job runs asks *Keep open · Hide to tray · Quit when finished · Pause
   job(s) and quit*. Exports and uploads themselves run in detached background workers and survive the app quitting.
-* While a job runs the computer does not sleep and shutdown is blocked (`lib/inhibit.js`): logind `systemd-inhibit`
-  lock on Linux, `query-session-end` refused on Windows (+ `ShutdownBlockReasonCreate` with `npm i koffi`), logout
-  cancelled on macOS. The OS can still force a shutdown; jobs resume afterwards.
+* While a job runs the computer does not idle-sleep, and **only** then (`lib/inhibit.js`, reference counted: every
+  hold is given back in a `finally`, on success, error or cancel). A shutdown / log-off is never refused:
+  * Linux: one logind **delay** lock (`systemd-inhibit --mode=delay`, never `block`), so `poweroff` waits a few seconds
+    (logind `InhibitDelayMaxSec`, 5 s by default) while the app saves and quits on `PrepareForShutdown`, then goes on.
+    The lock process is tied to the app's PID by a watchdog, killed SIGTERM → SIGKILL when the job ends, and any lock
+    an earlier crashed run left behind is killed when the app starts. A view the Studio server has not confirmed for
+    20 s never keeps a lock.
+  * Windows: `session-end` quits at once (no veto); `ShutdownBlockReasonCreate` (with `npm i koffi`) only labels a
+    running job. macOS: `powerMonitor` 'shutdown' quits without asking.
+  * Jobs are resumable: the background workers continue them on the next start.
+  * **App → Release shutdown block** (also in the tray menu) drops every lock at once, stale ones included, until the
+    running jobs end.
+  * Check what holds the computer awake: `systemd-inhibit --list` (Linux), `powercfg /requests` (Windows, admin),
+    `pmset -g assertions` (macOS). Clear a leftover Linux lock by hand: `pkill -u "$USER" -f -- '--who=Khordegir Studio'`.
 * **Pause / Resume**: Pause on every job and Pause all in the Jobs window, **Pause all (n)** / **Resume all (n paused)**
   in the tray menu. A paused job stops at a safe point, releases the shutdown / sleep block, is not counted by the
   close warning, and stays paused over an app restart, an update and a reboot until Resume (see

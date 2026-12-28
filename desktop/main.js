@@ -12,14 +12,15 @@ const gpu = require("./lib/gpu");
 
 const gpuEnv = gpu.applyGpuEnvironment(); // before Electron starts the GPU process
 
-const { app, BrowserWindow, Menu, Tray, Notification, dialog, ipcMain, shell, session, desktopCapturer, powerSaveBlocker, nativeTheme } = require("electron");
+const { app, BrowserWindow, Menu, Tray, Notification, dialog, ipcMain, shell, session, desktopCapturer, powerSaveBlocker, powerMonitor, nativeTheme } = require("electron");
 const { Servers } = require("./lib/servers");
 const { NativeRecorder } = require("./lib/recorder");
 const updater = require("./lib/update");
 const { QuitGuard } = require("./lib/quitguard");
 const { PowerMode } = require("./lib/powermode");
 const themeLib = require("./lib/theme");
-const { Inhibitor, windowsShutdownBlock } = require("./lib/inhibit");
+const { Inhibitor, cleanupStale, windowsShutdownBlock } = require("./lib/inhibit");
+const { makeSessionEnd, attachWindow: attachSessionEnd } = require("./lib/sessionend");
 const { JobsWatch, askClose, stopAll, pauseAll, resumeAll, keepAlive, active: activeJobs, paused: pausedJobs } = require("./lib/jobswindow");
 
 gpu.applyChromiumSwitches(app);
@@ -177,6 +178,8 @@ function trayMenu() {
     ...pauseMenu(),
     afterJobsMenu(),
     { type: "separator" },
+    { label: "Release shutdown block", click: releaseShutdownBlock },
+    { type: "separator" },
     { label: "Quit", click: () => app.quit() },
   ]);
 }
@@ -223,7 +226,33 @@ function showMain() {
 }
 
 // ---------------------------------------------------------------- Exports & Uploads (lib/jobswindow.js)
-const inhibitor = new Inhibitor({ blocker: powerSaveBlocker, log, winBlock: process.platform === "win32" ? windowsShutdownBlock(() => jobsWin || mainWin) : null });
+// held only while a job is active; never vetoes a shutdown (Linux: a logind DELAY lock, see lib/inhibit.js)
+const inhibitor = new Inhibitor({ blocker: powerSaveBlocker, log, winBlock: process.platform === "win32" ? windowsShutdownBlock(() => jobsWin || mainWin) : null,
+  onPrepareForShutdown: () => sessionEndQuit("logind PrepareForShutdown") });
+// last resort: whatever way the process ends, no inhibitor child is left behind (the watchdog covers kill -9)
+process.on("exit", () => { try { inhibitor.killAllNow(); } catch (_) {} });
+/** "Release shutdown block" (App menu, tray): drops every lock now, also ones an earlier run left behind. */
+function releaseShutdownBlock() {
+  const r = inhibitor.forceRelease();
+  log(`release shutdown block: done (${r.stale} stale)`);
+  if (Notification.isSupported()) { try { new Notification({ title: "Shutdown block released", body: "Khordegir Studio holds no shutdown or sleep lock now. Running jobs go on and resume after a restart.", icon: windowIcon() }).show(); } catch (_) {} }
+  return r;
+}
+/** The OS is shutting down / logging off (Windows session-end, logind PrepareForShutdown, macOS powerMonitor
+    'shutdown'): never veto, never ask. The jobs are resumable (their workers save as they go and continue on the next
+    start); stop the recorder and the Studio server (killing their children), let every lock go, and exit — within a
+    few seconds whatever happens. */
+const sessionEndQuit = makeSessionEnd({
+  log, exit: (c) => app.exit(c), deadlineMs: 4000,
+  onStart: () => { forceQuit = true; guardPassed = true; quitWhenIdle = false; quitting = true; },
+  steps: [
+    async () => powerMode.dispose(),
+    async () => jobsWatch.stop(),                        // releases the inhibitor
+    async () => { if (recorder) await recorder.shutdown(); },   // its ffmpeg
+    async () => { if (servers) await servers.stopAll(); },      // the Python Studio server (SIGTERM, then SIGKILL)
+    async () => inhibitor.killAllNow(),
+  ],
+});
 let lastPauseSig = "";
 const jobsWatch = new JobsWatch({
   getBase: () => (servers && servers.studio && servers.studio.alive() ? servers.studioUrl : ""),
@@ -281,7 +310,8 @@ function openJobsWindow(opts) {
     e.preventDefault();
     closeWarning("close");
   });
-  jobsWin.on("query-session-end", (e) => { if (jobsWatch.busy) { log("session end refused: a job runs"); e.preventDefault(); } });
+  // Windows log-off / shut down: never refused (no preventDefault) — the app saves and quits at once
+  attachSessionEnd(jobsWin, sessionEndQuit, log);
   jobsWin.on("closed", () => {
     jobsWin = null;
     if (!quitting && !keepAlive({ jobsWinOpen: false, busy: jobsWatch.busy }) && (!mainWin || mainWin.isDestroyed())) app.quit();
@@ -362,7 +392,7 @@ function createMainWindow() {
     e.preventDefault();
     guarded("quit", () => { guardPassed = true; app.quit(); });
   });
-  mainWin.on("query-session-end", (e) => { if (jobsWatch.busy) e.preventDefault(); });
+  attachSessionEnd(mainWin, sessionEndQuit, log);
   // also while the app runs (a crash or a kill still remembers the window), at most twice a second
   let boundsTimer = null;
   const saveSoon = () => { clearTimeout(boundsTimer); boundsTimer = setTimeout(saveBounds, 500); };
@@ -528,6 +558,7 @@ function buildMenu() {
       ...(quitGuard.pending ? [{ label: `Cancel “${({ quit: "Quit", restart: "Restart", server: "Restart the server" })[quitGuard.pending.action] || "Quit"} when finished”`,
         click: () => { quitGuard.cancelPending(); log("quit guard: queued action cancelled"); buildMenu(); } }] : []),
       { label: "Diagnostics", click: showDiagnostics },
+      { label: "Release shutdown block", click: releaseShutdownBlock },
       Object.assign(updater.menuItem(() => mainWin), { enabled: !IS_PACKAGED }),
       { type: "separator" },
       { role: "quit" },
@@ -641,6 +672,10 @@ if (!app.requestSingleInstanceLock()) {
     theme = themeLib.install({ nativeTheme, BrowserWindow, config, writeConfig });
     log(`start v${app.getVersion()} packaged=${IS_PACKAGED} nvidia=${gpuEnv.nvidia} appGpu=${gpuEnv.mode} (${gpuEnv.why}) studioRoot=${STUDIO_ROOT}`);
     crashReporter().flush().catch(() => {});  // reports kept from earlier runs (offline / no token then)
+    // a crashed / killed earlier run may have left its systemd-inhibit lock behind: let it go
+    if (process.platform === "linux") { try { cleanupStale({ log }); } catch (e) { log(`inhibit: cleanup: ${e.message}`); } }
+    // macOS: a logout / shutdown quits without the "a job runs" question (which would cancel it)
+    if (process.platform === "darwin") { try { powerMonitor.on("shutdown", () => sessionEndQuit("macOS shutdown")); } catch (_) {} }
     app.on("render-process-gone", (_e, wc, d) => {
       if (d && ["crashed", "oom", "launch-failed", "integrity-failure"].includes(d.reason)) reportBug("renderer-gone", new Error(`renderer ${d.reason} (exit ${d.exitCode})`), { url: String((wc && wc.getURL && wc.getURL()) || "").replace(/\?.*$/, "") });
     });
@@ -704,5 +739,7 @@ if (!app.requestSingleInstanceLock()) {
   app.on("window-all-closed", () => { if (keepAlive({ jobsWinOpen: false, busy: jobsWatch.busy }) && ensureTray()) return; app.quit(); });
   app.on("activate", () => { if (!mainWin) showMain(); });
   // a signal (Ctrl+C in the terminal, the session ending) never asks: the Studio server stops its jobs cleanly itself
-  for (const sig of ["SIGINT", "SIGTERM"]) process.on(sig, () => { forceQuit = true; app.quit(); });
+  // SIGTERM is also how systemd ends the session at poweroff: the same prompt exit as a session end
+  process.on("SIGINT", () => { forceQuit = true; app.quit(); });
+  process.on("SIGTERM", () => sessionEndQuit("SIGTERM"));
 }

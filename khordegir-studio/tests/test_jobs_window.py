@@ -135,6 +135,51 @@ def test_permanent_choice_waits_for_each_batch_and_a_refused_command_is_logged()
         aj.set("hibernate")  # not on macOS
 
 
+def test_power_after_releases_every_lock_before_the_shutdown_command():
+    jobs = [{"id": "u", "title": "Upload take", "state": "running"}]
+    order = []
+
+    class R(Runner):
+        def __call__(self, cmd, **kw):
+            order.append(("run", cmd))
+            return super().__call__(cmd, **kw)
+
+    run, clock = R(), Clock()
+    aj = pa.AfterJobs(active=lambda: [j for j in jobs if j["state"] in ("running", "queued")], ended=lambda: list(jobs),
+                      run=run, clock=clock, platform="linux", which=WHICH, countdown=60,
+                      release=lambda: order.append(("release",)) or [81079])
+    aj.set("shutdown")
+    aj.tick()
+    jobs[0]["state"] = "done"
+    assert aj.tick() == "countdown"
+    clock.t += 61
+    assert aj.tick() == "shutdown"
+    runs = [o for o in order if o[0] == "release" or (o[0] == "run" and o[1][:1] == ["systemctl"])]
+    assert runs == [("release",), ("run", ["systemctl", "poweroff"])]
+    # a release that fails never stops the shutdown
+    aj2 = pa.AfterJobs(active=lambda: [], run=Runner(), clock=Clock(), platform="linux", which=WHICH,
+                       release=lambda: (_ for _ in ()).throw(OSError("boom")))
+    assert aj2._do("shutdown", {"jobs": 1}) == "shutdown"
+
+
+def test_release_inhibitors_kills_only_this_users_khordegir_locks(tmp_path):
+    def mk(pid, argv, uid, ppid):
+        d = tmp_path / str(pid)
+        d.mkdir()
+        (d / "cmdline").write_bytes(("\0".join(argv) + "\0").encode())
+        (d / "status").write_text(f"Name:\tx\nPPid:\t{ppid}\nUid:\t{uid}\t{uid}\t{uid}\t{uid}\n")
+    mk(81079, ["systemd-inhibit", "--what=shutdown:sleep:idle", "--who=Khordegir Studio", "--why=Uploading x — 82%",
+               "--mode=block", "sleep", "infinity"], 1000, 1)
+    mk(81080, ["sleep", "infinity"], 1000, 81079)
+    mk(90000, ["systemd-inhibit", "--who=Khordegir Studio", "sleep", "infinity"], 1001, 1)
+    mk(90001, ["systemd-inhibit", "--who=GNOME Shell", "sleep", "infinity"], 1000, 1)
+    killed = []
+    out = pa.release_inhibitors("linux", str(tmp_path), kill=lambda p, s: killed.append((p, s)), sleep=lambda s: None, uid=1000)
+    assert out == [81079, 81080]
+    assert {p for p, _ in killed} == {81079, 81080}
+    assert pa.release_inhibitors("win32", str(tmp_path), kill=lambda p, s: killed.append(p)) == []
+
+
 def test_window_view_rows_counts_and_log_tail_only_for_expanded():
     jobs = Jobs()
     jobs.detach_exports = jobs.detach_uploads = False
