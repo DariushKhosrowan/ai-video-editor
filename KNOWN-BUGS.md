@@ -6,11 +6,13 @@
 report in the desktop app is filed automatically as a GitHub issue by `desktop/lib/crashreport.js`, one issue per
 distinct bug; repeats add a comment. This file mirrors the open ones and is refreshed whenever an issue changes.
 
-_Updated 2026-12-28T12:32:14Z · 0 open · 1 fixed in the last 30 days_
+_Updated 2026-12-28T19:07:29Z · 1 open · 1 fixed in the last 30 days_
 
 ## Open (unfixed)
 
-None. 🎉
+| Issue | Bug | Kind | First seen | Last seen | Reports |
+|---|---|---|---|---|---|
+| [#80](https://github.com/DariushKhosrowan/ai-video-editor/issues/80) | studio-server-error: job studio-eaf7fcb59311 (Finish → MP4 (slides re-rendered crisp from cuba-crisis-us-strike-en)) failed: ✗ Narration never mentions sleep: found: sleep | `studio-server-error` | 2026-12-28 | 2026-12-28 | 1 |
 
 ## Fixed in the last 30 days
 
