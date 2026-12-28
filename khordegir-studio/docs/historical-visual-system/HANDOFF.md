@@ -7,6 +7,68 @@ Newest checkpoint first.
 
 ---
 
+## Merge checkpoint: Phase 4.2 (2026-12-28)
+
+Phase 4.2 (`78c6c18`, branch `feat/history-4.2-networks`, kept) merged into `feat/historical-visual-system-spec-v1`
+(PR #77) on top of the 3.2 merge `b1d511e` (last of the round-two phases; first resolved on the 2.3 merge `f1f8b39`,
+then redone on top when 3.2 merged first). Version reconciliation: **contract `hsd/1.8.0`** — scene key `network`,
+collections `hubs`, `links` and the event key `order` dated `(1, 8)` in `contract.FIELD_SINCE`; the event key `path`
+stays `(1, 7)` (3.2's `move_unit` introduced it; `highlight_path` reuses it for hub ids); the actions `reveal_network`
+/ `highlight_path` are refused below 1.8 by `network.network_issues` (like 2.2's route actions and 2.3's
+`territories.ACTIONS_SINCE`; not added to `contract.ACTION_SINCE`, which would report them twice). **Engine `1.9.0`**
+(4.2 network drawing). `examples/history-trade-network` declares `hsd/1.8.0`. SCENE-DATA-CONTRACT: 4.2's section
+renumbered **§11.15** (2.3 holds §11.13, 3.2 §11.14; reference in §11.4 fixed), §11 heading and §11.1 version table
+updated; roadmap row 4.2 marked merged, acceptance re-dated. Conflicts resolved by hand, keeping both sides:
+`contract.py` (actions, event keys, `FIELD_SINCE`), `validate.py` (network per-slide timing inside the map block +
+battle timing), `map_plan.py` / `history-carto.js` (battle plan + network plan; plan returns `battle`, `phase_box`,
+`network`), `history_map/template.js` (per-frame `<svg>` start: battle motion moves it to the unit layer at the
+latest, a network to `symbols` at the latest — the lower wins), `schema.json` (description, `phases` + `network` /
+`hubs` / `links`, one events line with all action sets), the three docs; `_index.js` / `history-contract.js`
+regenerated with `python3 -m khordegir index` (171 templates).
+
+**Merge fix (found by the combination check): the shared event key `path`.** 3.2's battle lint rejected `path` on
+any non-battle event ("only used by battle events") and 4.2's network lint rejected it on any non-network event
+("only used by reveal_network / highlight_path events"), so after the merge the trade-network example's
+`highlight_path` failed lint (`test_toy_scene_validates_clean` caught it) and a battle `move_unit … path:` beside a
+network would have too. Now `battle.SHARED_EVENT_FIELDS` exempts `highlight_path`'s `path`, and
+`network.network_issues` exempts `move_unit`'s `path`; `path` on an action that takes neither, and the other battle
+keys (`label`, `note`, …) on network events, are still ERRORs. No network event uses any other battle key. Regression
+tests (`tests/test_history_network.py`): `test_network_and_battle_events_share_path_without_errors` and
+`test_real_stage_draws_network_with_a_battle_sharing_the_path_key` (Playwright: the trade-network slide + the
+Gaugamela units / sides / phases / battle events; both lints clean, no page error, order `network < symbols < units`,
+`units` directly under `labels`, the network follows the Python plan (drawn fraction + highlight alpha) at 6 / 16 /
+19 s, the moved units are in `Stage._historyBattle`, DOM identical when 16 s / 19 s are revisited). Also on the real
+stage: `test_real_stage_draws_network_with_units_and_an_animated_route` and
+`test_real_stage_draws_network_over_changing_territories_and_units` (2.2 + 3.1 and 2.3 combinations). The drawing
+itself needed no fix. Network tests 50 on the branch → **55** after the merge.
+
+**Verified after merge** (in `khordegir-studio/`, shared 2-CPU arm64 sandbox, Playwright chromium 1260): full test
+suite, file by file: **1638 passed / 35 skipped / 5 failed**; the 5 failures are the known pre-existing ones that also fail on
+`e7d60b2` (`test_export_errors_visible` ×2: `nice` permission in the sandbox; `test_playlists_publish`: PRINCIPLES sync;
+`test_podcast_sound`: room tone; `test_upload_only_mode`: timing). History: network 55, battle 37, territories 59,
+units 97, motion 25, foundation 88 + stage 15, map 58 + 1 skip (`NATURAL_EARTH_DIR`), timeline 20, dates 166, news kit 22.
+`validate_examples.py` passes; `build_unit_packs.py --check` exit 0; `build_territory_example.py --check` current;
+`catalog --check` viral-v2 + viral-v1 lock OK; `npm run lint` OK (only `node --check`, no `node_modules` needed);
+`node --check` on all history JS; lint (copies) 0 errors on all ten history examples (trade-network: its 2 accepted
+WARNs; battle 1 pacing WARN; territories / units-formations 2 WARNs + 1 INFO; news-history-kit 1 INFO; rest 0/0/0);
+`khordegir history` on the trade-network example: hsd/1.8.0, engine 1.9.0, 33/33 claims sourced.
+**Renders** (`render … --fps 30 --no-frame-cache`, one at a time, each from a copy named like its reference — the
+folder name seeds the paper grain; ffmpeg stderr drained by a watcher, see the `render.py` hang note in the 2.3 merge
+checkpoint): `history-battle-phases` `e044a79d…24c01920` **three runs out of three** (= the 3.2 branch render);
+`history-route-campaign` `a03519ec…4bf4b50775`; `history-map-layers` `c18b47a4…`; `history-units-formations`
+slide-01 `46b2e881…`, slide-02 `9def2c8c…b12fca92`; `history-territories` (copy `ht`) slide-01 `cf36a0e8…`, slide-02
+`1db46ce3…` — all byte-identical to their references. `history-trade-network` (copy `ex`, as on the branch) did
+**not** reproduce `2de7d248…` in three runs: `c35eed46…`, `d82b016e…`, `d82b016e…` — and the **unmerged branch tip
+`78c6c18`, rendered the same way in the same session, gave `c35eed46…` twice**. Every variant first differs at frame
+224 (13 px at (760–764, 908–912), ≤ 10 levels, a link end), which x264 carries to frame 499 (≤ 38 levels along the Red
+Sea links); `d82b016e…` is the branch's own run-2 hash. So the merged tree renders exactly what the branch renders
+here: the known Chromium history-dependent rasterisation flake (2.2 open item), not a merge change. Open item: the
+trade-network render is not stable across sessions at frame 224 (a link end grows over a partly invalidated layer).
+
+**Next:** 2.4 map integration / export.
+
+---
+
 ## Merge checkpoint: Phase 3.2 (2026-12-28)
 
 Phase 3.2 (`e9f3f35`, branch `feat/history-3.2-battle`, kept) merged into `feat/historical-visual-system-spec-v1`
@@ -50,7 +112,12 @@ map 58 + 1 skip = basemap rebuild needs `NATURAL_EARTH_DIR`, timeline + dates + 
 WARN; territories and units-formations: their 2 accepted WARNs + 1 INFO; news-history-kit 1 INFO; rest 0/0/0);
 `khordegir history examples/history-battle-phases` → hsd/1.7.0, engine 1.8.0, 36/36 claims sourced. `npm run lint`
 / `catalog --check` not re-run (no `node_modules` here; no catalog files touched).
-**Renders**: run after the push — results in the next commit on this branch ("docs(history): 3.2 merge render check").
+**Renders** (checked at the 4.2 merge, on the 3.2 merge tree + 4.2): `history-battle-phases` rendered three times
+from a copy named `history-battle-phases` → `e044a79d…24c01920` every time (= the pre-merge render). The post-merge
+`b1374527…` (71 frames differing from frame 179) came from a run made while other phases rendered on the 2 CPUs;
+the 3.2 session's own same-name render on the merged tree (`/tmp/r32/so-merged-battle`) was also `e044a79d…`: the
+known Chromium rasterisation flake, not a merge change. The same contended run gave `history-route-campaign`
+`7789f334…`; uncontended it is `a03519ec…`.
 
 **Open items:** the 3.2 open items below; the earlier "units + animated route + tall legend pushes the sides key off
 the top" item is addressed by 3.2 (the key moves beside a tall legend).
@@ -188,6 +255,35 @@ slide 2 at 13 s (Seleucus' claim hatched over Ptolemaic Coele Syria, "Claimed, n
 covered by tests, not rendered); example outlines are schematic unions of hand-drawn regions (the example's
 editorial source says so); with territories changing, the territories layer joins the animated routes' per-frame
 `<svg>` — check combined scenes (units / routes / battle / networks) at each merge.
+
+---
+
+## Checkpoint: Phase 4.2 — historical networks: trade and migration (2026-12-28)
+
+Branch `feat/history-4.2-networks` (from `feat/historical-visual-system-spec-v1` @ `e7d60b2`), built in parallel with
+2.3 territories and 3.2 battle. Commits: `cd70638` data model + plan (`history/network.py`) with JS twin
+`stage/history-network.js` · `fef99e8` networks drawn in `history_map` map mode + example `history-trade-network`
+(Red Sea and caravan trade of the Roman Near East) · `2cdc08e` 50 tests · `30bd642` SCENE-DATA-CONTRACT §11.13,
+roadmap row + acceptance · then this checkpoint.
+
+**Not dated yet (do at merge):** add to `contract.FIELD_SINCE` at the next free minor — scene key `network`, scene
+collections `hubs`, `links`, events `order`, `path`, actions `reveal_network`, `highlight_path` (wherever the merge
+dates actions) — bump `CONTRACT_VERSION` + `ENGINE_VERSION` one minor past the integration branch, set
+`examples/history-trade-network` `history.contract` to the new version, regenerate (`python3 -m khordegir index`),
+update §11.1 and the §11.13 "Not dated yet" paragraph. §11.13 collides with 3.2 battle: whoever merges second renumbers.
+
+**Verify** (in `khordegir-studio/`): `python3 -m khordegir index` (generated files unchanged) and
+`python3 -m pytest -q tests/test_history_network.py` → 50 passed (incl. node parity 16:9 + 9:16, real `stage.html`).
+**Render** (`render <copy named ex> --fps 30 --no-frame-cache` — the folder name seeds the paper grain, Playwright 1.66.1 / chromium 1260): `history-trade-network`
+slide-01 sha256 `2de7d248e18b4a60f51e9df78a5ebde918b8a02324cebeb0b1cee7afcf108f7c` (720 frames, 24 s; runs 1 and 3
+identical, framemd5 too). Run 2 (3 other phases rendering on the 2 CPUs) came out `d82b016e…`: first difference
+frame 224 (12 px, ≤ 10 levels near a link end), then x264 carries it to frame 499 (≤ 39 levels, along the Red Sea
+links) — the known Chromium history-dependent rasterisation flake (2.2 open item), not a data change.
+
+**Open items** (see the roadmap's "Not in 4.2"): networks in image mode; no rendered 9:16 layout check of the example;
+curved labels along links; time-varying networks (links that close); volumes as numbers (deliberately absent).
+Combination checks for the merge: a network together with units (both in the per-frame `<svg>`; units go under
+`labels`, the network under `symbols`) and with an animated route.
 
 ---
 

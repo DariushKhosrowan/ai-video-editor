@@ -1184,7 +1184,7 @@ window.HISTORY_CONTRACT = {
   "uncertain_fill_factor": 0.6
  },
  "contract": "hsd",
- "contract_version": "1.7.0",
+ "contract_version": "1.8.0",
  "coordinate_spaces": [
   "map_viewbox"
  ],
@@ -1196,7 +1196,112 @@ window.HISTORY_CONTRACT = {
   "soft_in_out": "sine.inOut",
   "soft_out": "power2.out"
  },
- "engine_version": "1.8.0",
+ "engine_version": "1.9.0",
+ "network": {
+  "actions": [
+   "reveal_network",
+   "highlight_path"
+  ],
+  "both_gap_px": 1.5,
+  "curve_steps": 16,
+  "default_draw_s": 1.0,
+  "default_ease": "soft_in_out",
+  "default_stagger_s": 0.35,
+  "dim_opacity": 0.3,
+  "directions": [
+   "forward",
+   "reverse",
+   "both",
+   "unknown"
+  ],
+  "flow_fade_px": 24.0,
+  "flow_speed": 56.0,
+  "highlight_extra_px": 8.0,
+  "highlight_fade_s": 0.5,
+  "highlight_opacity": 0.6,
+  "hub_fade_s": 0.5,
+  "hub_kinds": [
+   "port",
+   "market",
+   "caravan_city",
+   "capital",
+   "city",
+   "waystation",
+   "origin",
+   "destination",
+   "gateway"
+  ],
+  "hub_ring_px": {
+   "major": 21.0,
+   "minor": 12.0,
+   "secondary": 16.0
+  },
+  "importance": [
+   "major",
+   "secondary",
+   "minor"
+  ],
+  "legend_text": {
+   "net_flow": "Moving marks: direction of flow",
+   "net_hub": "Hub (ring size: importance)",
+   "net_migration": "Migration route",
+   "net_other": "Link",
+   "net_schematic": "Link lines schematic, not exact tracks",
+   "net_trade": "Trade link",
+   "net_uncertain": "Uncertain link",
+   "net_undirected": "Direction not known (no flow marks)",
+   "net_unknown": "Volume not known",
+   "net_width": "Line width: relative volume (qualitative)",
+   "net_width_editorial": "Line width: relative volume (editorial ranking)"
+  },
+  "link_colors": {
+   "migration": "atlasSea",
+   "other": "atlasInkSoft",
+   "trade": "atlasRust"
+  },
+  "link_kinds": [
+   "trade",
+   "migration",
+   "other"
+  ],
+  "mark_len_px": 9.0,
+  "network_kinds": [
+   "trade",
+   "migration",
+   "mixed"
+  ],
+  "path_modes": [
+   "schematic",
+   "approximate"
+  ],
+  "pulse_grow_px": 26.0,
+  "pulse_modes": [
+   "major",
+   "all",
+   "none"
+  ],
+  "pulse_opacity": 0.55,
+  "pulse_period_s": 2.4,
+  "ranks": [
+   "major",
+   "moderate",
+   "minor",
+   "unknown"
+  ],
+  "spacing": {
+   "major": 48.0,
+   "minor": 104.0,
+   "moderate": 72.0,
+   "unknown": 104.0
+  },
+  "unknown_opacity": 0.55,
+  "width_px": {
+   "major": 7.0,
+   "minor": 2.5,
+   "moderate": 4.5,
+   "unknown": 3.0
+  }
+ },
  "registry_version": "1.0.0",
  "territories": {
   "actions": [

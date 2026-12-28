@@ -19,9 +19,9 @@ import re
 from typing import Optional, Tuple
 
 CONTRACT_NAME = "hsd"
-CONTRACT_VERSION = "1.7.0"  # 1.1: historical dates & uncertainty (Phase 1.2); 1.2: map frame, features, layers, legend (Phase 2.1); 1.3: timeline lanes + timeline (Phase 4.1); 1.4: route animation events, segments, waypoints (Phase 2.2); 1.5: sides, units, unit_pack (Phase 3.1); 1.6: territory polities, states, territory events (Phase 2.3); 1.7: battle phases + move_unit / unit_state / unit_strength / engage events (Phase 3.2); additive
+CONTRACT_VERSION = "1.8.0"  # 1.1: historical dates & uncertainty (Phase 1.2); 1.2: map frame, features, layers, legend (Phase 2.1); 1.3: timeline lanes + timeline (Phase 4.1); 1.4: route animation events, segments, waypoints (Phase 2.2); 1.5: sides, units, unit_pack (Phase 3.1); 1.6: territory polities, states, territory events (Phase 2.3); 1.7: battle phases + move_unit / unit_state / unit_strength / engage events (Phase 3.2); 1.8: network, hubs, links, reveal_network / highlight_path (Phase 4.2); additive
 REGISTRY_VERSION = "1.0.0"
-ENGINE_VERSION = "1.8.0"  # 1.2.0: Phase 1.3 Stage history core + history_map; 1.3.0: Phase 2.1 cartographic layers; 1.4.0: Phase 4.1 history_timeline; 1.5.0: Phase 2.2 camera choreography + route animation; 1.6.0: Phase 3.1 units drawn in history_map; 1.7.0: Phase 2.3 territory states + transitions; 1.8.0: Phase 3.2 battle movements, states, engagements, phase card. Bump on any behaviour change that can alter output
+ENGINE_VERSION = "1.9.0"  # 1.2.0: Phase 1.3 Stage history core + history_map; 1.3.0: Phase 2.1 cartographic layers; 1.4.0: Phase 4.1 history_timeline; 1.5.0: Phase 2.2 camera choreography + route animation; 1.6.0: Phase 3.1 units drawn in history_map; 1.7.0: Phase 2.3 territory states + transitions; 1.8.0: Phase 3.2 battle movements, states, engagements, phase card; 1.9.0: Phase 4.2 networks drawn in history_map. Bump on any behaviour change that can alter output
 
 # Stable identifiers: lowercase slug, dots / dashes / underscores allowed between segments.
 # Visible labels are never identifiers (SCENE-DATA-CONTRACT §3).
@@ -34,7 +34,8 @@ ASSERTIVE_CERTAINTY = frozenset({"high", "medium"})
 VISUAL_ACTIONS = ("reveal", "draw", "place", "move", "fill", "shift", "highlight", "connect", "compare", "settle",
                   "reveal_route", "follow_route",  # HSD 1.4 route animation (history/routes.py)
                   "reveal_territory", "transition_territory",  # Phase 2.3 territory states (history/territories.py)
-                  "move_unit", "unit_state", "unit_strength", "engage")  # Phase 3.2 battle events (history/battle.py)
+                  "move_unit", "unit_state", "unit_strength", "engage",  # Phase 3.2 battle events (history/battle.py)
+                  "reveal_network", "highlight_path")  # HSD 1.8 networks (history/network.py; Phase 4.2)
 # easing tokens AI / authors may use; each maps to an existing Stage ease name (stage/core.js S.ease)
 EASE_TOKENS = {
     "linear": "none",
@@ -120,6 +121,16 @@ SCENE_COLLECTIONS = {
     "polities": {"required": ("id", "label"),
                  "optional": ("color", "label_at", "priority"),
                  "factual": False},
+    # historical networks (Phase 4.2, history/network.py): a hub is a site's role in a network (its importance is a
+    # claim); a link is a connection between two hubs (a claim), with goods / migrating groups, a direction and an
+    # ordinal volume that is a claim of its own (never an invented number)
+    "hubs": {"required": ("id", "site", "importance", "certainty"),
+             "optional": ("kind", "source_refs", "note"),
+             "factual": True},
+    "links": {"required": ("id", "from", "to", "certainty"),
+              "optional": ("kind", "direction", "goods", "groups", "volume", "via", "curve", "date", "date_label",
+                           "label", "source_refs", "note"),
+              "factual": True},
     "events": {"required": ("id", "action", "duration_s"),
                "optional": ("target", "cue", "fallback_s", "at_s", "at", "ease",
                             # HSD 1.4 route animation (reveal_route / follow_route; history/routes.py)
@@ -129,7 +140,10 @@ SCENE_COLLECTIONS = {
                             # Phase 3.2 battle events (move_unit / unit_state / unit_strength / engage; history/battle.py;
                             # `to` is shared with the 2.3 territory events above); state / engagement / strength claims carry their own certainty + sources (battle_issues)
                             "path", "formation", "facing", "state", "strength", "casualties", "certainty",
-                            "source_refs", "note", "label", "against"),
+                            "source_refs", "note", "label", "against",
+                            # Phase 4.2 networks (reveal_network / highlight_path; history/network.py; `path` is shared
+                            # with the 3.2 move_unit above: a list of hub ids in highlight_path)
+                            "order"),
                "factual": False},
     # battle phases (Phase 3.2, history/battle.py): named time windows of a battle scene; a phase is a claim (this
     # happened, in this order) — certainty + sources like any other claim
@@ -138,7 +152,8 @@ SCENE_COLLECTIONS = {
                "factual": True},
 }
 SCENE_TOP_KEYS = ("id", "contract", "seed", "period_label", "period", "chronology_order", "coordinate_space",
-                  "map_asset", "source_refs", "asset_refs", "map", "layers", "legend", "timeline", "unit_pack") + tuple(SCENE_COLLECTIONS)
+                  "map_asset", "source_refs", "asset_refs", "map", "layers", "legend", "timeline", "unit_pack",
+                  "network") + tuple(SCENE_COLLECTIONS)  # network: Phase 4.2 settings (history/network.py)
 # keys holding a machine date or range (khordegir/history/dates.py); `period` is the scene-level one
 DATE_FIELDS = ("date",)
 # chronology_order: "chronological" = the scene states its chronology items are listed in time order (checked);
@@ -162,6 +177,9 @@ FIELD_SINCE = {
     ("scene", "phases"): (1, 7),
     **{("events", k): (1, 7) for k in ("path", "formation", "facing", "state", "strength", "casualties",
                                        "certainty", "source_refs", "note", "label", "against")},
+    # HSD 1.8 = Phase 4.2 networks (history/network.py); events `path` is 1.7 (3.2 battle), reused by highlight_path
+    ("scene", "network"): (1, 8), ("scene", "hubs"): (1, 8), ("scene", "links"): (1, 8),
+    ("events", "order"): (1, 8),
 }
 # event actions added after 1.0 that validate_scene dates here (routes.py and territories.ACTIONS_SINCE date their own)
 ACTION_SINCE = {"move_unit": (1, 7), "unit_state": (1, 7), "unit_strength": (1, 7), "engage": (1, 7)}

@@ -58,7 +58,8 @@ EVENT_KEYS = {  # keys an event of each battle action may carry beyond the gener
 BATTLE_EVENT_FIELDS = ("to", "path", "formation", "facing", "state", "strength", "casualties", "certainty",
                        "source_refs", "note", "label", "against")
 # keys a battle event shares with another phase's events (2.3 + 3.2 merge): there they are that action's own key
-SHARED_EVENT_FIELDS = {"transition_territory": ("to",)}
+SHARED_EVENT_FIELDS = {"transition_territory": ("to",),  # Phase 2.3: a territory transition's own `to`
+                       "highlight_path": ("path",)}       # Phase 4.2: highlight_path's own `path` (hub ids)
 GENERIC_EVENT_KEYS = ("id", "action", "duration_s", "cue", "fallback_s", "at_s", "at", "ease")
 PHASE_FIELDS = ("id", "label", "at_s", "duration_s", "certainty", "caption", "source_refs")
 MAX_PATH_POINTS = 32

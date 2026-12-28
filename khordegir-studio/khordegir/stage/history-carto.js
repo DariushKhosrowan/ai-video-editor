@@ -770,6 +770,7 @@
     if (!spec || typeof spec !== "object") return null;
     const frame = C.frame(spec);
     const scene = { places: parse(slide.places) || [], features: parse(slide.features) || [] };
+    ["hubs", "links", "network"].forEach((k) => { if (slide[k] != null) scene[k] = parse(slide[k]); });   // Phase 4.2 networks
     const stack = C.layerStack(parse(slide.layers));
     const visible = stack.filter((x) => x.visible).map((x) => x.id);
     const vp = H.viewport(width, height, frame.width, frame.height, "cover");
@@ -783,6 +784,8 @@
     const terr = TR && visible.indexOf("territories") >= 0 ? TR.plan(scene, frame, frame.width, frame.height) : null;
     const follow = RT.followSegments(scene, routes);
     const bp = C.battlePlan(slide, frame);   // Phase 3.2: unit movements / phases (null without units or phases)
+    const NW = H.network;   // Phase 4.2 (history-network.js): hubs, links, flows; null without a network
+    const net = NW ? NW.plan(scene, frame, frame.width, frame.height) : null;
     if (follow.length && !CH.isChoreography(camera)) camera = C.legacyAsChoreography(camera);
     if (CH.isChoreography(camera)) {   // Phase 2.2: keyframes (+ follow segments); labels checked along the whole path
       const hk = C.battleHooks(bp);
@@ -799,6 +802,7 @@
     const showLegend = visible.indexOf("legend") >= 0 && (legend.show === undefined ? true : legend.show) === true;
     let rows = showLegend ? C.legendItems(scene, visible, !!spec.basemap) : [];
     if (terr && showLegend) rows = TR.legendRows(rows, scene, terr, visible);
+    if (showLegend && net !== null) rows = rows.concat(NW.legendRows(scene));
     const lbox = showLegend ? C.legendBox(rows, legend.title != null ? String(legend.title) : "Legend",
       legend.position != null ? String(legend.position) : "bottom_right", width, height) : null;
     const cbox = C.cartoucheBox(String(slide.title || ""), String(slide.period_label || ""));
@@ -819,10 +823,16 @@
       terr.states.forEach((x) => { sids[x.id] = true; });
       reqs = reqs.filter((q) => !sids[q.id]).concat(TR.labelRequests(terr, scene, frame, frame.width, frame.height, visible));
     }
+    reqs = reqs.concat(NW ? NW.labelRequests(net, visible) : []);   // Phase 4.2: link labels
     reqs.forEach((q) => { q.pts = cams.map((c) => H.toViewport(q.u, q.v, c, vp)); });
+    if (net !== null) {   // Phase 4.2: hub rings are obstacles; a hub site's label sits outside its ring
+      NW.ringBoxes(net, cams, vp).forEach((b) => obstacles.push(b));
+      NW.widenHubLabels(reqs, net);
+    }
     const placed = C.place(reqs, width, height, obstacles, rest);
     return { frame: frame.describe(), stack, cameras: cams, symbols: syms, labels: placed,
-      legend: { rows, box: lbox }, cartouche: cbox, track, rest, routes, territories: terr, chip, battle: bp, phase_box: pbox, _frame: frame, _vp: vp, _requests: reqs };
+      legend: { rows, box: lbox }, cartouche: cbox, track, rest, routes, territories: terr, chip, battle: bp, phase_box: pbox, network: net,
+      _frame: frame, _vp: vp, _requests: reqs };
   };
   /* Phase 3.2 (map_plan.py battle_plan / battle_hooks / unit_obstacles): the battle timeline lives in
      Stage.history.units.battle (history-units.js, loaded after this file; called at plan time only) */

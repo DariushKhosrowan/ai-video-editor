@@ -163,5 +163,9 @@
     if (cs && cs.src && document.readyState === "loading" && !(S.history && S.history.territories)) {
       document.write(`<script src="${new URL("history-territories.js", cs.src).href}?v=${encodeURIComponent(HC.engine_version)}"><\/script>`);
     }
+    /* Phase 4.2: the network engine (Stage.history.network) in history-network.js, included the same way */
+    if (cs && cs.src && document.readyState === "loading" && !(S.history && S.history.network)) {
+      document.write(`<script src="${new URL("history-network.js", cs.src).href}?v=${encodeURIComponent(HC.engine_version)}"><\/script>`);
+    }
   } catch (_) { /* node / tests load history-carto.js themselves */ }
 })();

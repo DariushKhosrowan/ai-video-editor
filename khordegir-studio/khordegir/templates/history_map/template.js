@@ -444,8 +444,16 @@
       const cand = li >= 0 ? li : stack.length;
       firstDyn = firstDyn >= 0 && firstDyn < cand ? firstDyn : cand;
     }
+    // Phase 4.2: a network changes every frame (flow marks, pulses), so it and the layers above it go to the per-frame
+    // <svg> too: its own <g data-layer="network"> sits below symbols / labels / legend (cartography.LAYERS unchanged)
+    const net = plan.network && H.network ? plan.network : null;
+    if (net) {
+      const i = stack.findIndex((l) => ["symbols", "labels", "legend"].indexOf(l.id) >= 0);
+      const j = i >= 0 ? i : stack.length;
+      firstDyn = firstDyn >= 0 && firstDyn < j ? firstDyn : j;
+    }
     let svgTop = null;
-    if (firstDyn >= 0) {
+    if (firstDyn >= 0 || net) {
       svgTop = svgEl("svg", { width: W, height: Hh, viewBox: `0 0 ${W} ${Hh}`, "data-svg": "routes" });
       Object.assign(svgTop.style, { position: "absolute", left: "0px", top: "0px", overflow: "hidden", willChange: "transform" });
       svg.style.willChange = "transform";
@@ -453,7 +461,7 @@
       svgTop = svgEl("g", { "data-frame-wrap": "1" }, svgTop); // re-transformed every frame: see apply()
     }
     stack.forEach((l, i) => {
-      const g = svgEl("g", { "data-layer": l.id, opacity: l.opacity }, firstDyn >= 0 && i >= firstDyn ? svgTop : svg);
+      const g = svgEl("g", { "data-layer": l.id, opacity: l.opacity }, svgTop && i >= firstDyn ? svgTop : svg);
       layerG[l.id] = g;
     });
     const mapSpace = (lid) => {
@@ -719,6 +727,115 @@
       if (r.label && !(r.id in passAt)) passAt[r.id] = r.label.t;
     });
 
+    /* historical network (Phase 4.2, Stage.history.network = history/network.py): links grow from → to by arc length
+       (map space, one <line> per segment like routes: band under uncertain links, highlight underlay, the line in its
+       rank width), flow marks at fixed arc positions (viewport space, short light dashes moving along the link),
+       hub rings + pulses at the hub sites, highlight_path emphasis. Every value is recomputed from the seek time. */
+    const NWJ = H.network, NK = H.contract.network;
+    const netScaled = [];   // {el, width, dash}: screen-px stroke widths / dashes, rescaled every frame
+    const netState = { links: [], hubs: [] };
+    let netView = null;
+    if (net) {
+      const ng = svgEl("g", { "data-layer": "network" }, null);
+      const before = layerG.symbols || layerG.labels || layerG.legend || null;
+      if (before && before.parentNode === svgTop) svgTop.insertBefore(ng, before); else svgTop.appendChild(ng);
+      const mapG = svgEl("g", { "data-space": "map" }, ng);
+      mapGroups.push(mapG);
+      const flowG = svgEl("g", { "data-part": "flow" }, ng);
+      const hubG = svgEl("g", { "data-part": "hubs" }, ng);
+      const segLinesN = (parent, geo) => {
+        const out = [];
+        for (let j = 0; j < geo.seg.length; j++) {
+          if (geo.gap[j] || !(geo.seg[j] > 0)) continue;
+          const p0 = geo.pts[j];
+          out.push({ j, el: svgEl("line", { x1: f2(p0[0]), y1: f2(p0[1]), x2: f2(p0[0]), y2: f2(p0[1]), visibility: "hidden" }, parent) });
+        }
+        return out;
+      };
+      const links = net.links.map((l) => {
+        const lg = svgEl("g", { "data-link": l.id }, mapG);
+        const grp = (attrs, width, dash) => {
+          const el = svgEl("g", Object.assign({ fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round" }, attrs), lg);
+          netScaled.push({ el, width, dash: dash || null });
+          return el;
+        };
+        const hl = grp({ stroke: col("atlasHighlight"), "stroke-opacity": 0, "data-part": "highlight" }, l.width + NK.highlight_extra_px);
+        const band = l.uncertain ? grp({ stroke: col("atlasUncertain"), "stroke-opacity": RD.band_opacity, "data-part": "band" }, RD.band_width_px) : null;
+        const line = grp({ stroke: col(l.color), "stroke-opacity": 1, "data-part": l.uncertain ? "link-uncertain" : "link" }, l.width,
+          l.uncertain ? K.uncertain_dash : null);
+        const marks = [];
+        const nm = l.flow ? l.n * (l.direction === "both" ? 2 : 1) : 0;
+        const mg = nm ? svgEl("g", { stroke: col("atlasPaperLight"), "stroke-width": f2(l.width * 0.55 + 1.5), "stroke-linecap": "round", "data-flow": l.id }, flowG) : null;
+        for (let k = 0; k < nm; k++) marks.push(svgEl("line", { x1: 0, y1: 0, x2: 0, y2: 0, "stroke-opacity": 0 }, mg));
+        return { l, hl: { g: hl, lines: segLinesN(hl, l.geo) }, band: band ? { g: band, lines: segLinesN(band, l.geo) } : null,
+          line: { g: line, lines: segLinesN(line, l.geo) }, marks, base: l.rank === "unknown" ? NK.unknown_opacity : 1 };
+      });
+      const hubs = net.hubs.map((h) => {
+        const o = svgEl("g", { "data-hub": h.id }, hubG);
+        const dash = h.uncertain || h.kind === "gateway" ? "5 4" : "none";
+        const pulse = svgEl("circle", { r: f2(h.r), fill: "none", stroke: col("atlasRust"), "stroke-width": 2, "stroke-opacity": 0 }, o);
+        const ring = svgEl("circle", { r: f2(h.r), fill: "none", stroke: col("atlasInk"), "stroke-width": 2.5, "stroke-dasharray": dash, "stroke-opacity": 0 }, o);
+        return { h, o, pulse, ring };
+      });
+      netView = { links, hubs };
+      const end = Math.max(net.end, ...net.highlights.map((x) => x.t1 + NK.highlight_fade_s), ...net.hubs.map((x) => x.t + NK.hub_fade_s));
+      if (end > 0) Stage.tl.to({ _net: 0 }, { _net: 1, duration: end, ease: "none" }, 0); // keeps the network inside the clip
+      // hub sites appear with their hub, link labels when the link has arrived (an explicit `place` event still wins)
+      net.hubs.forEach((h) => { if (!(h.site in passAt)) passAt[h.site] = h.t; });
+      net.links.forEach((l) => { if (l.label && !(l.id in passAt)) passAt[l.id] = l.label.t; });
+    }
+    const drawNetwork = (t, cam, m) => {
+      const em = NWJ.emphasis(net, t);
+      netState.links.length = 0; netState.hubs.length = 0;
+      // segment j shown between arc lengths lo and hi (hidden segments collapse to their start: no state from earlier seeks)
+      const show = (geo, x, lo, hi) => {
+        const j = x.j, c0 = geo.cum[j], c1 = geo.cum[j + 1], P = geo.pts, L = geo.seg[j];
+        if (!(hi > c0) || !(lo < c1) || !(hi > lo)) {
+          x.el.setAttribute("x1", f2(P[j][0])); x.el.setAttribute("y1", f2(P[j][1]));
+          x.el.setAttribute("x2", f2(P[j][0])); x.el.setAttribute("y2", f2(P[j][1]));
+          x.el.setAttribute("visibility", "hidden");
+          return;
+        }
+        const at = (q) => { const u = (q - c0) / L; return [P[j][0] + (P[j + 1][0] - P[j][0]) * u, P[j][1] + (P[j + 1][1] - P[j][1]) * u]; };
+        const p0 = lo > c0 ? at(lo) : P[j], p1 = hi < c1 ? at(hi) : P[j + 1];
+        x.el.setAttribute("x1", f2(p0[0])); x.el.setAttribute("y1", f2(p0[1]));
+        x.el.setAttribute("x2", f2(p1[0])); x.el.setAttribute("y2", f2(p1[1]));
+        x.el.setAttribute("visibility", "visible");
+      };
+      netView.links.forEach((v) => {
+        const l = v.l, a = NWJ.drawn(l, t), e = em.links[l.id];
+        [v.hl, v.band, v.line].forEach((p) => { if (p) p.lines.forEach((x) => show(l.geo, x, 0, a)); });
+        v.line.g.setAttribute("stroke-opacity", (v.base * e[1]).toFixed(4));
+        v.hl.g.setAttribute("stroke-opacity", (NK.highlight_opacity * e[0]).toFixed(4));
+        if (v.band) v.band.g.setAttribute("stroke-opacity", (RD.band_opacity * e[1]).toFixed(4));
+        if (v.marks.length) {
+          const off = l.direction === "both" ? l.width / 2 + NK.both_gap_px : 0, len = NK.mark_len_px + l.width;
+          NWJ.particles(l, t).forEach((q, k) => {
+            const el = v.marks[k];
+            const xy = H.toViewport(q[2] / mapW, q[3] / mapH, cam, vp);
+            const x = xy[0] - q[5] * off, y = xy[1] + q[4] * off;   // the stream's own side: normal (−uy, ux) of its direction
+            el.setAttribute("x1", f2(x - q[4] * len)); el.setAttribute("y1", f2(y - q[5] * len));
+            el.setAttribute("x2", f2(x)); el.setAttribute("y2", f2(y));
+            el.setAttribute("stroke-opacity", (q[6] * e[1]).toFixed(4));
+          });
+        }
+        netState.links.push({ id: l.id, a, hl: e[0], alpha: e[1] });
+      });
+      netView.hubs.forEach((v) => {
+        const hs = NWJ.hubState(v.h, t), al = em.hubs[v.h.id];
+        const xy = H.toViewport(v.h.u, v.h.v, cam, vp);
+        v.o.setAttribute("transform", `translate(${f2(xy[0])},${f2(xy[1])})`);
+        v.ring.setAttribute("stroke-opacity", (hs[0] * al).toFixed(4));
+        v.pulse.setAttribute("r", f2(hs[1]));
+        v.pulse.setAttribute("stroke-opacity", (hs[2] * al).toFixed(4));
+        netState.hubs.push({ id: v.h.id, ring: hs[0] * al, r: hs[1], pulse: hs[2] * al, xy });
+      });
+      netScaled.forEach((sg) => {
+        sg.el.setAttribute("stroke-width", (sg.width / m.scale).toFixed(4));
+        if (sg.dash) sg.el.setAttribute("stroke-dasharray", sg.dash.map((d) => (d / m.scale).toFixed(4)).join(" "));
+      });
+    };
+
     /* symbols (viewport space; constant size while the camera zooms) */
     const symG = layerG.symbols || layerG.terrain;
     const symbols = plan.symbols.map((sy) => {
@@ -827,6 +944,24 @@
           lineSw("atlasInk", 3, K.uncertain_dash);
         }
         else if (terrView && terrView.legendSwatch(k, sw, sx)) { /* Phase 2.3 territory rows */ }
+        else if (k.indexOf("net_") === 0) {   // Phase 4.2 network rows
+          const NKc = H.contract.network;
+          if (k === "net_trade" || k === "net_migration" || k === "net_other") lineSw(NKc.link_colors[k.slice(4)], NKc.width_px.moderate);
+          else if (k === "net_flow") {
+            lineSw(NKc.link_colors.trade, NKc.width_px.moderate);
+            svgEl("line", { x1: sx / 2 - 6, y1: 0, x2: sx / 2 + 6, y2: 0, stroke: col("atlasPaperLight"), "stroke-width": 4, "stroke-linecap": "round" }, sw);
+          } else if (k === "net_width") {
+            [["minor", 2, sx * 0.3], ["moderate", sx * 0.36, sx * 0.62], ["major", sx * 0.68, sx - 2]].forEach(([r, x1, x2]) =>
+              svgEl("line", { x1: f2(x1), y1: 0, x2: f2(x2), y2: 0, stroke: col(NKc.link_colors.trade), "stroke-width": NKc.width_px[r], "stroke-linecap": "butt" }, sw));
+          } else if (k === "net_unknown") lineSw("atlasInk", NKc.width_px.unknown).setAttribute("stroke-opacity", NKc.unknown_opacity);
+          else if (k === "net_uncertain") {
+            svgEl("line", { x1: 8, y1: 0, x2: sx - 8, y2: 0, stroke: col("atlasUncertain"), "stroke-width": K.routes.draw.band_width_px,
+              "stroke-opacity": K.routes.draw.band_opacity, "stroke-linecap": "round" }, sw);
+            lineSw("atlasInk", 3, K.uncertain_dash);
+          } else if (k === "net_undirected") lineSw("atlasInkSoft", 3);
+          else if (k === "net_hub") svgEl("circle", { cx: f2(sx / 2), cy: 0, r: 9, fill: "none", stroke: col("atlasInk"), "stroke-width": 2.5 }, sw);
+          else if (k === "net_schematic") lineSw("atlasInkSoft", 2, [2, 5]);
+        }
         else {
           const ss = symbols.find((x) => x.sy.kind === k);
           if (ss) { const c = ss.inner.cloneNode(true); c.setAttribute("transform", `translate(${f2(sx / 2)},0)`); sw.appendChild(c); }
@@ -930,12 +1065,14 @@
       });
       if (routeViews.length) drawRoutes(t, cam, m);
       if (terrView) { terrView.apply(t, m); Stage._historyTerritories = terrView.state; }
+      if (netView) drawNetwork(t, cam, m);
       // The route layer changes in part every frame; a partly invalidated layer is re-rasterised only inside the damaged
       // rect, and Chromium's antialiasing there depends on earlier frames. A sub-pixel shift that differs for every
       // time (< 1e-4 px, a pure function of t) invalidates the whole layer, so each frame is rasterised from scratch.
       if (svgTop) svgTop.setAttribute("transform", `translate(${(((t * 1000) % 97) * 1e-6).toFixed(9)} 0)`);
       Stage._historyCam = cam;
       Stage._historyRoutes = routeState;
+      if (netView) Stage._historyNetwork = netState;
     };
     apply(0);
     Stage.onSeek(apply);

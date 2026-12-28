@@ -14,6 +14,7 @@ from . import choreo as CH
 from . import routes as R
 from . import territories as T
 from . import labels as L
+from . import network as NW
 from . import stage_math as M
 from .projection import MapFrame, ProjectionError
 
@@ -64,6 +65,9 @@ def plan(slide: Mapping[str, Any], width: float, height: float) -> Optional[Dict
     except ProjectionError:
         return None
     scene = {"places": _parse(slide.get("places")) or [], "features": _parse(slide.get("features")) or []}
+    for k in ("hubs", "links", "network"):  # Phase 4.2 networks
+        if slide.get(k) is not None:
+            scene[k] = _parse(slide.get(k))
     stack = K.layer_stack(_parse(slide.get("layers")))
     visible = [x["id"] for x in stack if x["visible"]]
     vp = M.viewport(width, height, frame.width, frame.height, "cover")
@@ -76,6 +80,7 @@ def plan(slide: Mapping[str, Any], width: float, height: float) -> Optional[Dict
     terr = T.plan(scene, frame, frame.width, frame.height) if "territories" in visible else None  # Phase 2.3
     follow = R.follow_segments(scene, routes)
     bp = battle_plan(slide, frame)  # Phase 3.2: unit movements / phases (None without units or phases)
+    net = NW.plan(scene, frame, frame.width, frame.height)  # Phase 4.2: hubs, links, flows (None without a network)
     if follow and not CH.is_choreography(camera):
         camera = legacy_as_choreography(camera)
     if CH.is_choreography(camera):  # Phase 2.2: keyframes (+ follow segments); labels checked along the whole path
@@ -94,6 +99,8 @@ def plan(slide: Mapping[str, Any], width: float, height: float) -> Optional[Dict
     rows = K.legend_items(scene, visible, bool(spec.get("basemap"))) if show_legend else []
     if terr and show_legend:
         rows = T.legend_rows(rows, scene, terr, visible)
+    if show_legend and net is not None:
+        rows = rows + NW.legend_rows(scene)
     lbox = L.legend_box(rows, str(legend.get("title", "Legend")), str(legend.get("position", "bottom_right")),
                         width, height) if show_legend else None
     cbox = L.cartouche_box(str(slide.get("title") or ""), str(slide.get("period_label") or ""))
@@ -116,13 +123,18 @@ def plan(slide: Mapping[str, Any], width: float, height: float) -> Optional[Dict
     if terr:  # one label per polity instead of per state (a state's outline changes; its polity's label does not)
         sids = {x["id"] for x in terr["states"]}
         reqs = [q for q in reqs if q["id"] not in sids] + T.label_requests(terr, scene, frame, frame.width, frame.height, visible)
+    reqs = reqs + NW.label_requests(net, visible)  # Phase 4.2: link labels
     for q in reqs:
         q["pts"] = [list(M.to_viewport(q["u"], q["v"], c, vp)) for c in cams]
+    if net is not None:  # Phase 4.2: hub rings are obstacles; a hub site's label sits outside its ring
+        obstacles.extend(NW.ring_boxes(net, cams, vp))
+        NW.widen_hub_labels(reqs, net)
     placed = L.place(reqs, width, height, obstacles, rest)
     return {"frame": frame.describe(), "stack": stack, "cameras": cams, "symbols": syms, "labels": placed,
             "legend": {"rows": rows, "box": list(lbox) if lbox else None}, "cartouche": list(cbox) if cbox else None,
             "track": track, "rest": rest, "routes": routes, "territories": terr, "chip": list(chip) if chip else None,
-            "battle": bp, "phase_box": list(pbox) if pbox else None}
+            "battle": bp, "phase_box": list(pbox) if pbox else None,
+            "network": net}
 
 
 def battle_plan(slide: Mapping[str, Any], frame: Any) -> Optional[Dict[str, Any]]:
