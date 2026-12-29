@@ -10,8 +10,8 @@ Base: master `66102a1` (Presenter Studio PR #84, #85). Files: `khordegir-studio/
 
 ## Phases & progress
 
-- [ ] 0. This plan doc pushed
-- [ ] 1. Audit — code read end-to-end + headless Chromium runs with a fake camera; findings below
+- [x] 0. This plan doc pushed
+- [x] 1. Audit — code read end-to-end + headless Chromium runs with a fake camera; findings below
 - [ ] 2. Camera picker & source — picker in the Camera panel (synced with Preferences), per-device thumbnails,
       hot-plug, per-project + global memory, clear errors with fix hints, ONE shared MediaStream
 - [ ] 3. Full camera settings — capabilities-driven controls, software fallbacks (live + export), presets,
@@ -24,7 +24,30 @@ Base: master `66102a1` (Presenter Studio PR #84, #85). Files: `khordegir-studio/
 
 ## Audit findings (phase 1)
 
-_(filled in by phase 1)_
+Run: `/workspace/work/camaudit/audit.py` (not in the repo) — LiveApp + headless Chromium, `--use-fake-device-for-media-stream`
+(`device-count=3` for switching; `--use-file-for-fake-video-capture=wall.y4m`, a synthetic white wall + person, 1280×720),
+getUserMedia instrumented with an init script that logs every call and every track. **Confirmed** = reproduced in the run.
+
+| # | Finding | Evidence | Fix (phase) |
+|---|---|---|---|
+| A1 | **Camera 1080p toggle freezes the live cutout**: the panel stops its stream and opens a new one, but the stage layer keeps the dead one (`L.stream` tracks `ended`); `post({enabled:true})` is a no-op because `enabled` did not change | confirmed: layer video `["ended"]` after the toggle | layer subscribes to the shared camera's stream changes (2) |
+| A2 | **Preferences → Camera does not switch the camera** that the cutout / raw recording uses: the panel keeps its open stream on the old device until the Studio reloads | confirmed: panel device `ed1d0fbb`, wanted `180df5f2` | one camera source, Preferences and the Camera panel picker both call `select()` (2) |
+| A3 | **Unplugged / taken camera never recovers**: track `ended` → black cutout, no message, no retry | confirmed (`track.stop()` → layer `ended`, nothing live) | `ended` + `devicechange` → retry with back-off, re-open when the same camera (by label) is back, status + hint (2) |
+| A4 | **The desktop app's off-screen recording stage and any stand-alone /stage page open a SECOND camera — the system default, at 1280×720** — `L.prefs` is never set in presenter-layer.js, so `prefs.camDev` is ignored there; with a non-default camera chosen, the take films a different camera than the preview and the raw file | confirmed: stand-alone stage `getUserMedia({video:{width:1280,…}})` without deviceId; code: `L.prefs` undefined | the chosen camera + mode go into the live presenter state (`camera`), every stage page opens exactly that device (by id, then by label) and mode (2) |
+| A5 | Saved camera is an `exact` deviceId only: deviceIds are per origin (the Studio port) and change after clearing site data → `OverconstrainedError`, no camera at all | code (`deviceId: {exact}` everywhere) | id + label saved, label fallback, never a hard fail (2) |
+| A6 | Camera errors shown raw (`Could not start video source`), no hint for in-use / permission / not found | code | `KhCamera.explain()` → plain message + fix hint (2) |
+| A7 | No `devicechange` handling for cameras (mics/speakers have it) — a camera plugged in later is not listed until Preferences reopens | code | (2) |
+| A8 | Device labels are empty before camera permission → Preferences shows "videoinput 1" | code (`d.label \|\| kind + i`) | "Camera 1 (allow camera to see names)" + Allow button (2) |
+| A9 | Pan / tilt / zoom never requested (Chrome exposes PTZ only when getUserMedia asks `pan/tilt/zoom: true`) | fake camera caps: no pan/tilt/zoom without it | ask PTZ when available (3) |
+| A10 | Resolution / fps: only 720p / 1080p ideal, nothing shows what the camera really gave; the 30 fps ask is silently 20 on the fake camera; no 4K / 1440p / 480p / 24 / 25 / 50 / 60 | confirmed: asked 30, got `frameRate: 20` — no warning | real modes from capabilities + "camera gave W×H @ fps" (3) |
+| A11 | Lock exposure: locked state not remembered, lost when the stream re-opens; locks focus as a side effect; no exposure / WB / focus values | code | full hardware controls + re-applied on every open (3) |
+| A12 | Mirror: one flag mirrors preview AND export (the shader mirrors the camera before keying; `Look.mirror` mirrors export). No way to mirror only the preview | code | `mirrorPreview` (live only) vs `mirror` (picture/recording) (3) |
+| A13 | Raw camera file: codec / bitrate fixed (vp9, 0.4 bpp clamp 12–40 Mbps), can not be switched off, resolution = preview stream | code | recording options (3) |
+| A14 | The non-cutout webcam PiP path opens its own camera again (`studio.js` startRecording) — fine while the cutout is off, but it ignores the shared stream | code | uses the shared source when it is open (2) |
+| A15 | Status says "person model unavailable" while the model is still loading | confirmed: `model: "unavailable"` 4 s after enable | "loading" state (2) |
+| A16 | A/V sync of the camera file: offset = MediaRecorder `onstart` on the take clock — correct; the file is VFR webm, export resamples at 30 fps by timestamp (ffmpeg) — OK. Pause/resume of the take pauses the recorder — OK | code read | none (documented) |
+| A17 | Known: live dark-hair faint lighter rim; chair back next to the shoulder stays (cause: a big non-person object lowers the key/mask agreement below 0.6 and that switches the person-mask gate OFF for the whole frame); segTrust untuned | code read | (4) |
+
 
 ## Decisions
 
@@ -34,8 +57,9 @@ _(filled in as they are made)_
 
 | Phase | Commit |
 |---|---|
-| 0 plan | (this commit) |
+| 0 plan | 06a4581 |
+| 1 audit | (this commit) |
 
 ## Next steps
 
-Phase 1 audit.
+Phase 2.
