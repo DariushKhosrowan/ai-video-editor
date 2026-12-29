@@ -302,7 +302,7 @@ def test_twins_clamp_floor_free_rect_inset_bit_identical():
 
 @needs_node
 def test_twins_units_key_box_and_active_camera():
-    from khordegir.history.layout import units_key_box
+    from khordegir.history.layout import units_key_box, units_key_size
     cases = []
     for p in sorted(EXAMPLES.glob("history-*")):
         doc = yaml.safe_load((p / "video.yaml").read_text(encoding="utf-8")) or {}
@@ -315,12 +315,13 @@ def test_twins_units_key_box_and_active_camera():
         fr = MapFrame(s["map"])
         for w, h in ((1080, 1920), (1920, 1080), (1080, 1080)):
             p = MP.plan(s, w, h)
-            py.append({"key": list(units_key_box(s, p, w, h)), "cam": MP.active_camera(s, w, h), "fmt": MP.format_of(w, h)})
+            py.append({"key": list(units_key_box(s, p, w, h)), "size": list(units_key_size(s, p["battle"], fr.width / fr.height)),
+                       "cam": MP.active_camera(s, w, h), "fmt": MP.format_of(w, h)})
     js = _harness(
         f"const S={json.dumps(cases)};const C=H.carto;const out=[];"
         "for(const s of S){const fr=C.frame(s.map);for(const [w,h] of [[1080,1920],[1920,1080],[1080,1080]]){"
-        "const p=C.plan(s,w,h);out.push({key:C.unitsKeyBox(s,p.battle,p.legend.box,fr,w,h),cam:C.activeCamera(s,w,h)"
-        ",fmt:C.formatOf(w,h)});}}process.stdout.write(JSON.stringify(out));")
+        "const p=C.plan(s,w,h);out.push({key:C.unitsKeyBox(p),size:C.unitsKeySize(s,p.battle,fr.width/fr.height),"
+        "cam:C.activeCamera(s,w,h),fmt:C.formatOf(w,h)});}}process.stdout.write(JSON.stringify(out));")
     assert _node(js) == json.loads(json.dumps(py))
 
 

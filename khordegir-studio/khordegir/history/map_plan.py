@@ -172,19 +172,22 @@ def plan(slide: Mapping[str, Any], width: float, height: float) -> Optional[Dict
     portrait = height > width  # Phase 2.4: vertical layout of the fixed boxes (labels.PORTRAIT)
     layout: Dict[str, Any] = {"portrait": portrait, "title_lines": None, "period_lines": None, "legend_cols": 1,
                               "legend_col_w": None}
+    l_title, l_pos = str(legend.get("title", "Legend")), str(legend.get("position", "bottom_right"))
+    if l_pos not in K.LEGEND_POSITIONS:
+        l_pos = K.LEGEND_POSITIONS[0]
+    lfirst = None   # the default legend layout {cols, w, h, col_w}; placed with the sides key by layout.arrange_boxes
     if portrait:
-        lp = L.legend_portrait(rows, str(legend.get("title", "Legend")), str(legend.get("position", "bottom_right")),
-                               width, height) if show_legend else None
-        lbox = tuple(lp["box"]) if lp else None
+        lp = L.legend_portrait(rows, l_title, l_pos, width, height) if show_legend else None
         if lp:
-            layout["legend_cols"], layout["legend_col_w"] = lp["cols"], lp["col_w"]
+            lfirst = {"cols": lp["cols"], "w": lp["box"][2], "h": lp["box"][3], "col_w": lp["col_w"]}
         cp = L.cartouche_portrait(str(slide.get("title") or ""), str(slide.get("period_label") or ""), width)
         cbox = tuple(cp["box"]) if cp else None
         if cp:
             layout["title_lines"], layout["period_lines"] = cp["title_lines"], cp["period_lines"]
     else:
-        lbox = L.legend_box(rows, str(legend.get("title", "Legend")), str(legend.get("position", "bottom_right")),
-                            width, height) if show_legend else None
+        lb0 = L.legend_box(rows, l_title, l_pos, width, height) if show_legend else None
+        if lb0:
+            lfirst = {"cols": 1, "w": lb0[2], "h": lb0[3], "col_w": None}
         cbox = L.cartouche_box(str(slide.get("title") or ""), str(slide.get("period_label") or ""))
     chip = T.chip_box(terr, cbox) if terr else None
     if chip and portrait and not cbox:
@@ -197,11 +200,18 @@ def plan(slide: Mapping[str, Any], width: float, height: float) -> Optional[Dict
             below = max([L.PORTRAIT["top"] - L.PORTRAIT["gap"]] + [b[1] + b[3] for b in (cbox, chip) if b])
             pw = pbox[2] if pbox[2] < width - 2 * L.PORTRAIT["side"] else width - 2 * L.PORTRAIT["side"]
             pbox = (L.PORTRAIT["side"], below + L.PORTRAIT["gap"], pw, pbox[3])
+    # legend + sides key around the top boxes (polish round: collision-aware, camera-independent — layout.py)
+    from .layout import arrange_boxes, units_key_size
+    lspec = ({"position": l_pos, "variants": L.legend_variants(rows, l_title, lfirst, width, height)}
+             if lfirst else None)
+    ar = arrange_boxes(width, height, [b for b in (cbox, chip, pbox) if b], lspec,
+                       units_key_size(slide, bp, frame.width / frame.height))
+    lbox = ar["legend"]
+    kb = ar["key"]
+    if lbox:
+        layout["legend_cols"], layout["legend_col_w"] = ar["cols"], ar["col_w"]
     free = None
     if _uses_inset(camera):  # Phase 2.4: the free band between the fixed boxes (incl. the sides key)
-        from .layout import units_key_box
-        kb = units_key_box(slide, {"battle": bp, "frame": frame.describe(), "legend": {"box": list(lbox) if lbox else None}},
-                           width, height)
         free = free_rect([b for b in (cbox, chip, pbox, lbox, kb) if b], width, height)
     if follow and not CH.is_choreography(camera):
         camera = legacy_as_choreography(camera)
@@ -223,6 +233,8 @@ def plan(slide: Mapping[str, Any], width: float, height: float) -> Optional[Dict
         obstacles.append([lbox] * len(cams))
     if chip:
         obstacles.append([chip] * len(cams))
+    if kb:  # the sides key hides what is under it like the legend does
+        obstacles.append([kb] * len(cams))
     if bp is not None:  # Phase 3.2: the phase indicator and the unit tokens (where they rest) are fixed obstacles
         if pbox:
             obstacles.append([pbox] * len(cams))
@@ -241,12 +253,12 @@ def plan(slide: Mapping[str, Any], width: float, height: float) -> Optional[Dict
     placed = L.place(reqs, width, height, obstacles, rest)
     eng = None
     if bp is not None and any(e["label"] for e in bp["engagements"]):  # Phase 2.4: engagement labels avoid unit tokens
-        fixed = [b for b in (cbox, lbox, chip, pbox) if b]
+        fixed = [b for b in (cbox, lbox, chip, pbox, kb) if b]
         eng = engage_label_offsets(slide, frame, bp, track, vp, placed, reqs, fixed, width, height)
     return {"frame": frame.describe(), "stack": stack, "cameras": cams, "symbols": syms, "labels": placed,
             "legend": {"rows": rows, "box": list(lbox) if lbox else None}, "cartouche": list(cbox) if cbox else None,
             "track": track, "rest": rest, "routes": routes, "territories": terr, "chip": list(chip) if chip else None,
-            "battle": bp, "phase_box": list(pbox) if pbox else None,
+            "battle": bp, "phase_box": list(pbox) if pbox else None, "units_key": list(kb) if kb else None,
             "network": net, "engage_labels": eng, "layout": layout, "free": list(free) if free else None}
 
 

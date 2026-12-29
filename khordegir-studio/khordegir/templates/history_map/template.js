@@ -120,42 +120,22 @@
       });
       res.items.push({ id: it.id, u: it.u, v: it.v, outer, inner, blocks: [bg, front] });
     }
-    // sides key (viewport space): one swatch per side; says when positions are schematic. Above the legend box
-    // when there is one, else bottom-left. Widths from the bundled-font metrics (Cc.textWidth), no DOM measuring.
+    // sides key (viewport space): one swatch per side; says when positions are schematic. Placed by the planner with
+    // the legend (plan.units_key: layout.arrange_boxes / Stage.history.carto.arrangeBoxes — inside the safe frame, clear
+    // of the legend, cartouche, date chip and phase card; map labels avoid it). Fixed in viewport space: it never moves
+    // with the camera. Widths from the bundled-font metrics (Cc.textWidth), no DOM measuring.
     const sides = (parse(s.sides) || []).filter((x) => x && typeof x === "object");
     const colors = UJ.sideColors(sides);
-    if (sides.length) {
+    if (sides.length && plan.units_key) {
       const rows = sides.map((x) => [colors[x.id], String(x.label || x.id),
         x.strength && typeof x.strength === "object" ? UJ.strengthLabel(x.strength) : null,
         bp && bp.sides[x.id] && bp.sides[x.id].length > 1 ? bp.sides[x.id] : null]);   // Phase 3.2: strength / losses over time
       const note = items.some((x) => x.placement === "schematic") ? "Unit positions schematic" : null;
-      const pad = 14, row = 30, sub = 22, sw = 22, ts = 20, ss = 16;
-      let w = 0;
+      const KY = K.label.key;
+      const pad = KY.pad, row = KY.row, sub = KY.sub, sw = KY.sw, ts = KY.ts, ss = KY.ss;
       const vLines = (v) => [v.strength, v.casualties ? "losses: " + v.casualties : null].filter(Boolean);
-      rows.forEach(([, t, st, vs]) => {
-        const tw = Cc.textWidth(t, ts, 400); if (tw > w) w = tw;
-        if (vs) vs.forEach((v) => vLines(v).forEach((x) => { const sx = Cc.textWidth(x, ss, 400); if (sx > w) w = sx; }));
-        else if (st) { const sx = Cc.textWidth(st, ss, 400); if (sx > w) w = sx; }
-      });
-      if (note) { const tw = Cc.textWidth(note, ss, 400); if (tw > w + sw + 10) w = tw - sw - 10; }
-      let bh = pad * 2 + (note ? 24 : 0);
       const nSub = (st, vs) => (vs ? Math.max(...vs.map((v) => vLines(v).length)) : st ? 1 : 0);
-      rows.forEach(([, , st, vs]) => { bh += row + sub * nSub(st, vs); });
-      const bw = pad * 2 + sw + 10 + w;
-      const lb = plan.legend && plan.legend.box;
-      // aligned with the legend's outer edge (right-hand legends: right edges), kept inside a 24 px safe frame
-      const viewW = +svg.getAttribute("width");
-      let x0 = lb ? (lb[0] + lb[2] / 2 > viewW / 2 ? lb[0] + lb[2] - bw : lb[0]) : 64;
-      x0 = Math.max(24, Math.min(x0, viewW - 24 - bw));
-      const portraitKey = viewH > viewW;   // Phase 2.4: above the vertical frame's bottom inset (labels.PORTRAIT)
-      if (!lb && portraitKey) x0 = Math.max(24, Math.min(K.label.portrait.side, viewW - 24 - bw));
-      let y0 = lb ? lb[1] - bh - 14 : viewH - (portraitKey ? K.label.portrait.bottom : 64) - bh;
-      if (lb && y0 < 24) {   // Phase 3.2 fix: a tall legend leaves no room above it → beside it, bottoms aligned
-        const right = lb[0] + lb[2] / 2 > viewW / 2;
-        x0 = right ? lb[0] - 14 - bw : lb[0] + lb[2] + 14;
-        x0 = Math.max(24, Math.min(x0, viewW - 24 - bw));
-        y0 = Math.max(24, lb[1] + lb[3] - bh);
-      }
+      const [x0, y0, bw, bh] = plan.units_key;
       const kg = svgEl("g", { "data-units-key": "1", transform: `translate(${f2(x0)},${f2(y0)})` }, viewG);
       svgEl("rect", { x: 0, y: 0, width: f2(bw), height: f2(bh), fill: col(K.layer_styles.legend.fill), stroke: col(K.layer_styles.legend.stroke),
         "stroke-width": K.layer_styles.legend.width }, kg);

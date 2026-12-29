@@ -46,6 +46,15 @@ above). Constraint for every Phase 5 step: `evidence_doc`, `parallax_photo` and 
 templates are not edited — new behaviour goes into new `history_*` code, or a lock is re-frozen additively (as 2.4
 did for `stage/core.js`).
 
+### Polish: map overlay layout (2026-12-29, branch `fix/history-legend-layout`)
+- [x] Legend + sides key placed collision-aware around cartouche / date chip / phase card (`layout.arrange_boxes`,
+      twin `H.carto.arrangeBoxes`, bit-identical): key stacked below a top legend instead of off the top, beside it /
+      free corner otherwise, always inside the safe frame; legend moves under top boxes, shrinks to two columns or
+      changes corner only when needed; camera-independent (no jitter).
+- [x] Map labels and engagement labels avoid the sides key.
+- [x] Tests `tests/test_history_legend_layout.py` (plan math, twins, real stage across a zoom at 16:9 / 9:16);
+      example 16:9 layouts unchanged (render hashes kept).
+
 ### Phase 5.1 acceptance (verified 2026-12-29, branch `feat/history-5.1-evidence`)
 
 - [x] Scene collection `evidence` (kind, status, label, asset, date of the thing, holder / accession, basis, certainty,
