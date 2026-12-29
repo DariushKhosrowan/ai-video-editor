@@ -1,0 +1,21 @@
+0:00 · beat 1 · hook-mystery · Every year, the United States government writes a check to C
+0:06 · beat 3 · open-loop · And for more than sixty years, Cuba has refused to cash it.
+0:16 · beat 5 · hook-consequence · The island sits 94 miles from Key West.
+0:29 · beat 8 · contradiction · But this didn't start with Trump, or Castro, or even the Col
+0:42 · beat 10 · payoff-promise · Over those years, America tried to buy Cuba, wrote a plan to
+0:51 · beat 11 · contradiction · And it never annexed it.
+0:53 · beat 12 · open-loop · Why not?
+0:54 · beat 13 · open-loop · And what does that rent check have to do with it?
+0:58 · beat 14 · payoff-promise · By the end, you'll know. And you'll see every Cuba headline 
+2:34 · beat 33 · re-hook · So if waiting didn't work, could Cuba simply be bought?
+3:35 · beat 45 · re-hook · Money had failed, and so had raiders. But while Washington b
+4:48 · beat 60 · re-hook · Here's the part most people miss. Before it fired a shot, Co
+5:33 · beat 69 · callback · This is the answer to our first question.
+6:10 · beat 78 · callback · That's our rent check. Loop closed.
+6:47 · beat 86 · re-hook · Because the next man to promise Cubans freedom would turn Cu
+7:55 · beat 102 · re-hook · The missiles went home. The freeze didn't. Did it ever thaw?
+9:19 · beat 119 · callback · So, why didn't America ever annex Cuba?
+9:30 · beat 122 · callback · Somewhere in Havana, there's said to be a drawer full of unc
+9:48 · beat 125 · payoff · Instead, there's a line 94 miles long that neither side has 
+9:54 · beat 126 · next-episode-loop · If you want the crisis that put Cuba back in the headlines i
+10:01 · beat 127 · comment-question · And tell me in the comments: in the next ten years, does tha
