@@ -24,6 +24,8 @@ so **closing the Studio, a restart, a crash of the Studio and a self-update neve
   run at once when the computer is busy). While a take records the Studio sets ``settings.json`` ``nice`` = 10 too.
 * **GPU**: each ffmpeg command of a step picks its encoder when it starts (perf.py); a GPU encode that fails mid-stream
   prints ``perf.MARK`` and the step is re-queued (``classify`` → ``crash``) to resume on the CPU.
+* **Export when plugged in** (``plugged.py``): the chain's first step queued with ``wait_power`` on battery waits as
+  ``waiting_power`` and the worker starts it when the charger is connected; the steps after it never wait.
 * **Pinned code**: the snapshot copies the package (templates, gallery, live_ui included) and links the big
   ``assets/`` folder (symlink / Windows junction); under an AppImage, whose mount goes away when the app closes, the
   assets are copied once per content stamp into ``export-queue/data/``.
@@ -35,7 +37,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from . import bg_worker as bg
-from .bg_worker import ACTIVE, ENDED, PAUSED, PKG  # noqa: F401
+from .bg_worker import ACTIVE, ENDED, PAUSED, PKG, WAITING  # noqa: F401
 
 MAX_CRASHES = 4
 # the commands that take --resume / --restart / --only (live.RESUMABLE; a test keeps the two equal)
@@ -86,8 +88,10 @@ def job_env(args: List[str]) -> Dict[str, str]:
 
 
 def queue_step(chain: str, i: int, spec: Dict[str, Any], *, fresh: bool = False, retry_ended: bool = True,
-               mode: str = "resume", args: Optional[List[str]] = None, only: bool = False) -> Optional[Dict[str, Any]]:
-    """Queue chain step ``i`` (1-based) of ``spec`` in the right worker and start that worker. Returns its job."""
+               mode: str = "resume", args: Optional[List[str]] = None, only: bool = False,
+               wait_power: bool = False) -> Optional[Dict[str, Any]]:
+    """Queue chain step ``i`` (1-based) of ``spec`` in the right worker and start that worker. Returns its job.
+    ``wait_power`` (Export when plugged in): on battery the step waits for the charger (state ``waiting_power``)."""
     steps = spec.get("steps") or []
     if not (1 <= i <= len(steps)):
         return None
@@ -104,8 +108,9 @@ def queue_step(chain: str, i: int, spec: Dict[str, Any], *, fresh: bool = False,
         if j.get("state") in ACTIVE:
             uw.ensure_worker()
         return j
-    j = Q.enqueue(f"{chain}:c{i}", args, title=title, env=job_env(args), fresh=fresh, retry_ended=retry_ended, meta=meta)
-    if j.get("state") in ACTIVE:
+    j = Q.enqueue(f"{chain}:c{i}", args, title=title, env=job_env(args), fresh=fresh, retry_ended=retry_ended, meta=meta,
+                  wait_power=wait_power)
+    if j.get("state") in ACTIVE + (WAITING,):  # a waiting job needs the worker too: it starts it when the charger is in
         Q.ensure_worker()
     return j
 
@@ -128,7 +133,12 @@ def _after_end(q: bg.BgQueue, j: Dict[str, Any]) -> None:
 Q = bg.BgQueue("export-queue", "ex-", "export-worker", "export", classify=classify, max_attempts=1, crash_delay=2,
                max_crashes=MAX_CRASHES, idle_env="KHORDEGIR_EXPORT_WORKER_IDLE", idle_default=90,
                snapshot_skip=("__pycache__",), link_dirs=("assets",), reuse_acked_done=False, limit_max=8,
-               after_end=_after_end, default_nice=10, tune=lambda st: _tune(st))
+               after_end=_after_end, default_nice=10, tune=lambda st: _tune(st), power=lambda: _on_battery())
+
+
+def _on_battery() -> bool:
+    from . import plugged
+    return plugged.on_battery()
 
 
 def _tune(st: Dict[str, Any]) -> Dict[str, Any]:
@@ -148,6 +158,9 @@ pause = Q.pause
 resume = Q.resume
 pause_all = Q.pause_all
 resume_all = Q.resume_all
+start_now = Q.start_now
+release_waiting = Q.release_waiting
+waiting = Q.waiting
 pause_flag = Q.pause_flag
 retry = Q.retry
 ack = Q.ack

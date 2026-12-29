@@ -23,6 +23,12 @@ per user that runs its jobs. Each job is a normal ``python -m khordegir …`` co
   after ``PAUSE_GRACE`` seconds (the step it was in is redone on Resume). A paused job is neither active nor ended: the
   worker exits when only paused jobs are left (CPU / GPU / network released), it survives a Studio close, an app
   restart, an update and a reboot, and :meth:`BgQueue.resume` queues it again to continue from its checkpoint.
+* **Waiting for power** (Export when plugged in, ``plugged.py``): ``enqueue(wait_power=True)`` on battery puts the job
+  in the state ``waiting_power`` — on disk like any job, so it survives a Studio close, an app restart and a reboot.
+  It is neither active nor ended (it holds no shutdown / sleep inhibitor and no "when all jobs finish" batch); the
+  worker stays alive while one waits, looks at the power source every ``plugged.poll_s()`` seconds and queues every
+  waiting job once the charger is connected (:meth:`BgQueue.release_waiting`). :meth:`BgQueue.start_now` starts one
+  at once (Start now anyway). A job that has started is never stopped when the charger is pulled out — its log notes it.
 """
 from __future__ import annotations
 
@@ -44,6 +50,7 @@ PKG = Path(__file__).resolve().parent
 ACTIVE = ("queued", "running")
 ENDED = ("done", "failed", "cancelled")
 PAUSED = "paused"  # neither active nor ended: kept on disk with its progress until Resume (any time later)
+WAITING = "waiting_power"  # Export when plugged in, on battery: neither active nor ended; starts when the charger is in
 PAUSE_GRACE = {"export": 90.0, "upload": 180.0}  # seconds a command gets to reach its next safe point
 _POPENS: List[Any] = []  # workers this process started (reaped in a thread: no zombies)
 
@@ -272,7 +279,8 @@ class BgQueue:
                  snapshot_skip: Iterable[str] = ("__pycache__",), link_dirs: Iterable[str] = (),
                  reuse_acked_done: bool = True, limit_max: int = 4, default_nice: int = 0,
                  after_end: Optional[Callable[["BgQueue", Dict[str, Any]], None]] = None,
-                 tune: Optional[Callable[[Dict[str, Any]], Dict[str, Any]]] = None) -> None:
+                 tune: Optional[Callable[[Dict[str, Any]], Dict[str, Any]]] = None,
+                 power: Optional[Callable[[], bool]] = None) -> None:
         self.name, self.prefix, self.command, self.noun = name, prefix, command, noun
         self.classify = classify
         self.max_attempts, self.backoff_s, self.crash_delay, self.max_crashes = max_attempts, tuple(backoff), crash_delay, max_crashes
@@ -286,6 +294,9 @@ class BgQueue:
         # tune(settings) → settings: the worker's priority / parallelism adjusted each round (perf.tune_queue for
         # exports: never above the Performance decision's priority, fewer jobs at once when the computer is busy)
         self.tune = tune
+        # power() → True while the computer runs on battery (plugged.on_battery): a job queued with wait_power waits
+        # for the charger. None: this queue never waits (uploads).
+        self.power = power
 
     # ---------------------------------------------------------- files
     def idle_exit(self) -> float:
@@ -365,7 +376,7 @@ class BgQueue:
 
     def prune_snapshots(self, keep_days: float = 2) -> int:
         """Remove code snapshots no queued / running job (nor the running worker) needs, unused for ``keep_days``."""
-        need = {str(Path(j.get("code_dir") or "").resolve()) for j in self.list_jobs() if j.get("state") in ACTIVE + (PAUSED,)}
+        need = {str(Path(j.get("code_dir") or "").resolve()) for j in self.list_jobs() if j.get("state") in ACTIVE + (PAUSED, WAITING)}
         w = self.worker_info()
         if w.get("alive") and w.get("code_dir"):
             need.add(str(Path(w["code_dir"]).resolve()))
@@ -387,11 +398,13 @@ class BgQueue:
 
     def enqueue(self, key: str, args: List[str], *, title: str = "", meta: Optional[Dict[str, Any]] = None,
                 env: Optional[Dict[str, str]] = None, python: Optional[str] = None, retry_ended: bool = True,
-                fresh: bool = False, code_src: Path = PKG) -> Dict[str, Any]:
+                fresh: bool = False, code_src: Path = PKG, wait_power: bool = False) -> Dict[str, Any]:
         """Hand a command (``khordegir …`` args) to the worker. Idempotent per ``key``: a queued / running job is
         returned as it is (re-attach); a failed or cancelled one is queued again when ``retry_ended``; a finished one
         is returned (its result) — unless a Studio already took that result (``acked``) and this queue reruns acked
         jobs (``reuse_acked_done=False``: exports, whose commands resume cheaply) — or started again with ``fresh``.
+        ``wait_power`` (Export when plugged in): on battery a new job starts as ``waiting_power`` and the worker queues
+        it once the charger is connected; on AC power it is queued at once, as normal.
         The worker is NOT started here: call :meth:`ensure_worker`."""
         jid = self.job_id(key)
         code_dir = self.snapshot_code(code_src)
@@ -403,6 +416,8 @@ class BgQueue:
                 return j
             if j and j.get("state") == PAUSED and not fresh:
                 return j  # paused by the user: only Resume (or Start over) runs it again
+            if j and j.get("state") == WAITING and not fresh:
+                return j  # waits for the charger (or Start now anyway)
             if j and j.get("state") == "done" and not fresh and (self.reuse_acked_done or not j.get("acked")):
                 return j
             if j and j.get("state") in ("failed", "cancelled") and not retry_ended and not fresh:
@@ -414,11 +429,18 @@ class BgQueue:
                    "result": None, "progress": None, "snapshot": None, "session": (j or {}).get("session"),
                    "meta": dict(meta or {}), "acked": False, "runs": (j or {}).get("runs", 0), "pid": None,
                    "history": ((j or {}).get("history") or [])[-20:], "crashes": 0}
+            if wait_power:
+                new["when_plugged"] = True
+                if self.on_battery():
+                    new.update(state=WAITING, waiting_since=now)
             atomic_json(p, new)
             (self.queue_dir() / "cancel" / jid).unlink(missing_ok=True)
             self.pause_flag(jid).unlink(missing_ok=True)
         with open(self.log_path(jid), "a", encoding="utf-8") as f:
             f.write(f"\n— queued {time.strftime('%Y-%m-%d %H:%M:%S')} for the background {self.noun}er —\n")
+            if new["state"] == WAITING:
+                f.write("🔌 on battery — waiting for the charger: it starts by itself once the computer is plugged in "
+                        "(Jobs window: Start now anyway)\n")
         return new
 
     def get(self, jid: str) -> Optional[Dict[str, Any]]:
@@ -465,12 +487,12 @@ class BgQueue:
         """Pause: a queued job is ``paused`` now; a running one stops at its next safe point (the worker sees the flag
         and so does the command, through ``KHORDEGIR_PAUSE_FILE``). Its state, progress and checkpoints stay on disk."""
         j = self.get(jid)
-        if not j or j.get("state") not in ACTIVE:
+        if not j or j.get("state") not in ACTIVE + (WAITING,):
             return j
         self.pause_flag(jid).write_text(str(time.time()))
 
         def fn(x: Dict[str, Any]) -> None:
-            if x.get("state") == "queued":
+            if x.get("state") in ("queued", WAITING):
                 x.update(state=PAUSED, paused=time.time(), next_try=0, error="")
             elif x.get("state") == "running":
                 x["pausing"] = time.time()
@@ -496,6 +518,35 @@ class BgQueue:
             self.ensure_worker()
         return out
 
+    # ---------------------------------------------------------- waiting for power (Export when plugged in)
+    def on_battery(self) -> bool:
+        if self.power is None:
+            return False
+        try:
+            return bool(self.power())
+        except Exception:  # noqa: BLE001 — a sensor that fails never holds an export back
+            return False
+
+    def waiting(self) -> List[Dict[str, Any]]:
+        return [j for j in self.list_jobs() if j.get("state") == WAITING]
+
+    def start_now(self, jid: str, why: str = "started now anyway (on battery)") -> Optional[Dict[str, Any]]:
+        """A job waiting for power is queued now (Start now anyway; or the charger was connected). Others: unchanged.
+        The worker must be running: :meth:`ensure_worker`."""
+        def fn(x: Dict[str, Any]) -> None:
+            if x.get("state") == WAITING:
+                x.update(state="queued", next_try=0, error="", queued=time.time(), power_released=time.time(), power_why=why)
+        j = self.update(jid, fn)
+        if j and j.get("power_why") == why and j.get("state") == "queued":
+            with open(self.log_path(jid), "a", encoding="utf-8") as f:
+                f.write(f"🔌 {why} — {time.strftime('%Y-%m-%d %H:%M:%S')}\n")
+        return j
+
+    def release_waiting(self) -> List[str]:
+        """The charger is connected: every job waiting for power is queued (in the order they were added)."""
+        return [j["id"] for j in self.waiting()
+                if (self.start_now(j["id"], why="plugged in — starting") or {}).get("state") == "queued"]
+
     def cancel(self, jid: str) -> Optional[Dict[str, Any]]:
         """Cancel: a queued job ends now; a running one is stopped by the worker (its process group gets SIGTERM). Its
         resumable state stays on disk, so a later Retry continues where it stopped."""
@@ -504,7 +555,7 @@ class BgQueue:
         self.pause_flag(jid).unlink(missing_ok=True)
 
         def fn(j: Dict[str, Any]) -> None:
-            if j.get("state") in ("queued", PAUSED):
+            if j.get("state") in ("queued", PAUSED, WAITING):
                 j.update(state="cancelled", finished=time.time(), error="cancelled by you")
         return self.update(jid, fn)
 
@@ -581,7 +632,7 @@ class BgQueue:
         w = self.worker_info()
         if w.get("alive"):
             return w
-        if not any(j.get("state") in ACTIVE for j in self.list_jobs()):
+        if not any(j.get("state") in ACTIVE + (WAITING,) for j in self.list_jobs()):
             return w
         code_dir = self.snapshot_code(code_src)
         py = python or sys.executable
@@ -695,6 +746,7 @@ class BgQueue:
                 except (ValueError, OSError):
                     pass
         idle_since = time.time()
+        pw = {"checked": 0.0, "battery": None}  # waiting for power: when the power source was read last, and what it said
         try:
             # a worker that died left "running" jobs behind: they resume now. Its run may still be alive (it has its
             # own process group): stopped first, so two runs never write the same thing
@@ -764,6 +816,22 @@ class BgQueue:
                     nice_now["v"] = st["nice"]
                     for r in runs.values():
                         r.renice(st["nice"])
+                plugged_runs = [jid for jid, r in runs.items() if r.job.get("when_plugged")]
+                if self.power is not None and (any(j.get("state") == WAITING for j in jobs) or plugged_runs):
+                    from .plugged import poll_s
+                    if now - pw["checked"] >= poll_s():
+                        pw["checked"] = now
+                        bat = self.on_battery()
+                        if not bat and any(j.get("state") == WAITING for j in jobs):
+                            ids = self.release_waiting()
+                            if ids:
+                                log(f"plugged in — starting {', '.join(ids)}")
+                                jobs = self.list_jobs()
+                        if bat and pw["battery"] is False:  # unplugged mid-export: it keeps going (no work thrown away)
+                            for jid in plugged_runs:
+                                with open(self.log_path(jid), "a", encoding="utf-8") as f:
+                                    f.write("🔋 on battery now — the export keeps going (it was started on AC power)\n")
+                        pw["battery"] = bat
                 ready = [j for j in jobs if j.get("state") == "queued" and j["id"] not in runs and float(j.get("next_try") or 0) <= now
                          and not (self.queue_dir() / "cancel" / j["id"]).exists() and not self.pause_flag(j["id"]).exists()]
                 for j in ready[:max(0, st["limit"] - len(runs))]:
@@ -775,8 +843,8 @@ class BgQueue:
                     runs[j["id"]] = r
                     r.start()
                     log(f"{j['id']}: started {' '.join(j['args'][:2])}")
-                if runs or any(j.get("state") in ACTIVE for j in self.list_jobs()):
-                    idle_since = now
+                if runs or any(j.get("state") in ACTIVE + (WAITING,) for j in self.list_jobs()):
+                    idle_since = now  # (a job waiting for power keeps the worker: it starts it when the charger is in)
                 elif now - idle_since > idle_exit:
                     log(f"queue idle — {self.noun} worker exits")
                     return 0
@@ -797,6 +865,8 @@ class BgQueue:
         pr = j.get("progress") or {}
         pct = pr.get("pct") if pr.get("pct") is not None else pr.get("overall")
         bits = [j["id"], j.get("state", "?"), j.get("title", "")]
+        if j.get("state") == WAITING:
+            bits.append("waiting for the charger")
         if pct is not None and j.get("state") in ACTIVE + (PAUSED,):
             bits.append(f"{float(pct):.1f}%")
         if pr.get("note") and j.get("state") == "running":
@@ -820,7 +890,7 @@ class BgQueue:
             ids = self.pause_all() if a == "pause-all" else self.resume_all()
             print(f"✓ {a}: {len(ids)} job(s)" + (f" ({', '.join(ids)})" if ids else ""))
             return 0
-        if a in ("cancel", "retry", "dismiss", "pause", "resume"):
+        if a in ("cancel", "retry", "dismiss", "pause", "resume", "start-now"):
             if not jid:
                 print(f"{self.command} {a} needs a job id (see: khordegir {self.command} status)")
                 return 2
@@ -833,6 +903,9 @@ class BgQueue:
                 ok = (self.pause(jid) or {}).get("state") in (PAUSED, "running")
             elif a == "resume":
                 ok = (self.resume(jid) or {}).get("state") in ACTIVE
+                self.ensure_worker()
+            elif a == "start-now":
+                ok = (self.start_now(jid) or {}).get("state") in ACTIVE
                 self.ensure_worker()
             else:
                 ok = self.dismiss(jid)
