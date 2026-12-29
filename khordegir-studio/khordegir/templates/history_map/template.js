@@ -1165,6 +1165,14 @@
       // run cached at another frame's shift be reused, so a label could depend on earlier frames — history-trade-network
       // rendered twice differed in "… ships to India". A whole-pixel shift is not raster-exact either.)
       if (svgTop) { const host = svgTop.parentNode; host.removeChild(svgTop); host.appendChild(svgTop); }
+      // Polish round (trade-network render determinism): the whole map box is re-inserted too. Re-inserting only the
+      // per-frame <svg>'s wrapper left the base <svg>, the layers' compositing and the overlay to Chromium's incremental
+      // paint, whose raster of a frame still depended on the frames drawn before it (history-map-layers frame 15 gave
+      // three different PNGs after seeking 15, 14 → 15 or 0 … 15, with an identical DOM; history-trade-network frame 224
+      // and the battle / route "cold render" frames 179–249 varied the same way between sessions). A re-inserted box
+      // gets new layout objects, paint clients and compositing decisions every frame, so each frame is painted and
+      // rasterised from scratch — the same as a first (cold) frame — and the PNG is a pure function of the seek time.
+      { const host = box.parentNode, next = box.nextSibling; host.removeChild(box); host.insertBefore(box, next); }
       if (ovl) { const a = overlayAlpha(mt, t, +s.duration > 0 ? +s.duration : null, Stage.fps || 30); ovl.style.opacity = a.toFixed(4); Stage._historyOverlay = a; }
       Stage._historyCam = cam;
       Stage._historyRoutes = routeState;
