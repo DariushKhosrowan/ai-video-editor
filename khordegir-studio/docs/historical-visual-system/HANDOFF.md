@@ -7,6 +7,65 @@ Newest checkpoint first.
 
 ---
 
+## Phase 2.4 portrait framing (2026-12-29)
+
+Closes the 2.4 open item "9:16 framing of `history-map-sequence`". Branch `feat/history-2.4-export`, merged `--no-ff`
+into `feat/historical-visual-system-spec-v1` (PR #77) after this checkpoint. Contract **`hsd/1.11.0`**, engine
+**`1.12.0`**. Commits: `8a7ffd2` per-format camera, contain zoom, box-aware fit, framing lint (hsd/1.10.0, engine
+1.11.0) · `f4c5814` `label_formats` (hsd/1.11.0, engine 1.12.0) · this checkpoint.
+
+* **What** (SCENE-DATA-CONTRACT §11.17, §11.18): `camera_formats: {"9:16": <camera>}` (a camera per export format;
+  16:9 keeps `camera`); camera `min_zoom: contain` (zoom below cover: the map becomes an inset on a paper mat with a
+  neatline, map-space layers clipped to the frame); views `fit` / `focus` with `inset: boxes` (fitted inside the band
+  between the top boxes and the legend / sides key); Python ↔ JS twins; framing lint (key sites in shot at 16:9 must be
+  in shot at 9:16; unit tokens not under fixed boxes / cut by the edge); `build_sequence_example.py` writes the 9:16
+  cameras (carried start views resolved from the previous beat, so carry cuts stay continuous at 9:16) and the 9:16
+  `label_formats`; new `tests/test_history_framing.py` (16 tests, 3 of them for `label_formats`).
+* **Labels restored at 9:16** (`label_formats`, per-format label text / priority, applied to the placer's requests;
+  16:9 plans identical): beat 2 keeps **Granicus** ("Granicus", primary) and **Siwa** ("Siwa", primary). Still dropped
+  at 9:16: Miletus, Halicarnassus (minor ports, by design) and beat 4's link label "Royal Road: 111 stations" (see open
+  items).
+* **Side effects**: history-battle-phases gets one framing WARN at 16:9 (8 unit tokens under the phase card /
+  cartouche / sides key or cut at the edge during its zoom-ins; the battle test was relaxed to allow it). Its render is
+  unchanged.
+
+**Verified** (`khordegir-studio/`): history tests (`pytest tests -k history`) **709 passed / 1 skipped**
+(`NATURAL_EARTH_DIR`); `catalog --check` lock OK (viral-v1/v2: no locked file changed); `npm run lint` OK;
+`validate_examples.py` OK; `build_sequence_example.py --check` current; lint of `history-map-sequence`: 0 errors,
+3 WARN (16:9 `site.gordium`; 9:16 `site.halicarnassus`, `site.miletus`; 9:16 `link.royal_road`).
+
+**Render hashes** (`render <copy named history-map-sequence> --fps 30 --no-frame-cache`, serial, x264 threads 1):
+
+| Run | Format | 01 / 02 / 03 / 04 (sha256) | Durations | Notes |
+|---|---|---|---|---|
+| A, B (code `8a7ffd2`) | 16:9 | `3954409c…` / `ab96d025…` / `868b713e…` / `f2843c15…` | 12.0 / 14.4 / 13.0 / 13.0 s | = the 2.4 table: 16:9 unchanged |
+| A, B (code `8a7ffd2`) | 9:16 | `214c7b46…` / `6902c02e…` / `3082e44e…` / `5e2c7829…` | same | A = B byte-identical; new framing (was `ba786d73…` / …) |
+| C (code `f4c5814`) | 16:9 | `3954409c…` / `ab96d025…` / `868b713e…` / `f2843c15…` | same | `label_formats` leaves 16:9 unchanged |
+| C, D (code `f4c5814`) | 9:16 | `214c7b46…` / `80736ecf…` / `3082e44e…` / `5e2c7829…` | same | only beat 2 changed (Granicus, Siwa); C = D |
+
+Frames inspected (9:16, 2.5 / 7 / 11.5 s per beat; beat 2 again at 6 / 9.5 s after `label_formats`): beat 1 Egypt /
+Memphis, Sardis, Babylon, Pasargadae in shot; beat 2 the whole march Pella → Memphis → Siwa with Granicus and Siwa
+labelled; beat 3 Babylon, Susa, Ecbatana in shot, the Alexander and Darius tokens clear of the sides key and legend;
+beat 4 Sardis, Babylon, Susa, Ecbatana, Persepolis in shot. Nothing important under the legend / sides key.
+
+**Open items**
+* Beat 4's "Royal Road: 111 stations" at 9:16: the link's midpoint is off the left edge at t = 0 (the carried start
+  view is a rest sample), and the placer does not know a link label only appears when its link is revealed. Fix
+  candidates: reveal-aware label sampling (a behaviour change for every network; re-render history-trade-network), or
+  a per-format link `label_at`.
+* Beat 1 at 9:16: the "Egypt" polity label sits just under the inset's bottom neatline on the paper mat (labels draw
+  over the mat by design); a polity anchor inside the frame would be better.
+* Beat 4 at 9:16 (contain zoom): a thin sea-coloured wedge along the frame's east edge — the end of the
+  `geo.ne50m.east_med` land data inside the frame. Invisible at 16:9 (cover zoom).
+* history-battle-phases: 1 framing WARN at 16:9 (camera re-framing would change its render).
+* Carried over: `history.formats` only drives lint (render needs `-f 9:16`); labels along curved lines; antimeridian
+  frames; non-Latin label metrics.
+
+**Next:** Phase 5 documentary visual system, split into 5.1–5.5 (IMPLEMENTATION-ROADMAP.md); 5.1 on
+`feat/history-5.1-evidence`.
+
+---
+
 ## Phase 2.4 checkpoint — map integration & export (2026-12-29)
 
 Branch `feat/history-2.4-export` (based on PR #77 head `6cbd418`; master and the PR branch untouched, no PR opened).
