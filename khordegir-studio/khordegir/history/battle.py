@@ -68,6 +68,11 @@ ENGAGE_DRAW_S = 0.8          # the arrow is drawn over min(this, ENGAGE_DRAW_FRA
 ENGAGE_DRAW_FRAC = 0.4
 ENGAGE_FADE_S = 0.5          # arrow + marker fade out after the event
 ENGAGE_EASE = "soft_out"
+# Phase 2.4: engagement label slots (map_plan.engage_label_offsets ↔ history-carto.js C.engageOffsets): offsets along the
+# arrow's normal (px) × horizontal shifts (× label width), sampled moments, the label's font size / padding and the arrow's
+# end insets (template.js ENG_START_PX / ENG_END_PX)
+ENGAGE_LABEL = {"offsets": [22.0, -22.0, 44.0, -44.0, 66.0, -66.0], "shifts": [0.0, 0.5, -0.5], "samples": 8,
+                "size": 19.0, "pad": 4.0, "start_px": 40.0, "end_px": 42.0}
 PHASE_FADE_S = 0.4
 MOVE_LINT_SAMPLES = 8        # overlap lint: samples inside every move (plus every event boundary)
 # phase indicator box (viewport px; template.js reads these through HISTORY_CONTRACT.units.battle)

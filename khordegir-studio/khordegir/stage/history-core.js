@@ -68,19 +68,37 @@
     const base = fit === "cover" ? (sx > sy ? sx : sy) : (sx < sy ? sx : sy);
     return { w: +width, h: +height, mw: +mapW, mh: +mapH, base };
   };
+  /* Phase 2.4 (HSD 1.10, stage_math.clamp_camera): a viewport with zmin (camera min_zoom) zooms below the cover scale;
+     the camera centre only stays on the map (a frame edge may show) */
   H.clampCamera = function (cam, vp) {
     let z = cam && cam.zoom != null ? +cam.zoom : 1;
-    z = z < CAM.min_zoom ? CAM.min_zoom : z > CAM.max_zoom ? CAM.max_zoom : z;
+    const inset = vp.zmin != null;
+    const floor = inset ? vp.zmin : CAM.min_zoom;
+    z = z < floor ? floor : z > CAM.max_zoom ? CAM.max_zoom : z;
     const s = vp.base * z;
     const out = { zoom: z };
     [["x", vp.w, vp.mw], ["y", vp.h, vp.mh]].forEach(([axis, size, msize]) => {
       const half = size / (2 * s * msize);
       let c = cam && cam[axis] != null ? +cam[axis] : 0.5;
-      if (half >= 0.5) c = 0.5;
+      if (inset) c = c < 0.0 ? 0.0 : c > 1.0 ? 1.0 : c;   // framed inset: the camera centre stays on the map
+      else if (half >= 0.5) c = 0.5;
       else if (c < half) c = half;
       else if (c > 1 - half) c = 1 - half;
       out[axis] = c;
     });
+    return out;
+  };
+  H.containZoom = function (vp) {   // stage_math.contain_zoom
+    const sx = vp.w / vp.mw, sy = vp.h / vp.mh;
+    return (sx < sy ? sx : sy) / (sx > sy ? sx : sy);
+  };
+  H.viewportWithFloor = function (vp, minZoom) {   // stage_math.viewport_with_floor
+    const out = Object.assign({}, vp);
+    let z;
+    if (minZoom === "contain") z = H.containZoom(vp);
+    else if (typeof minZoom === "number" && Number.isFinite(minZoom) && minZoom >= CAM.min_zoom_floor && minZoom < 1) z = minZoom;
+    else return out;
+    if (z < CAM.min_zoom) out.zmin = z;
     return out;
   };
   H.mapMatrix = function (cam, vp) {

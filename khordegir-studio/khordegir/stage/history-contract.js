@@ -79,7 +79,8 @@ window.HISTORY_CONTRACT = {
    "contain"
   ],
   "max_zoom": 8.0,
-  "min_zoom": 1.0
+  "min_zoom": 1.0,
+  "min_zoom_floor": 0.1
  },
  "carto": {
   "basemap_kinds": [
@@ -380,6 +381,14 @@ window.HISTORY_CONTRACT = {
     "N",
     "S"
    ],
+   "portrait": {
+    "bottom": 240.0,
+    "gap": 14.0,
+    "legend_col_gap": 24.0,
+    "legend_max_h": 0.3,
+    "side": 64.0,
+    "top": 120.0
+   },
    "samples": 5
   },
   "label_classes": {
@@ -1172,6 +1181,28 @@ window.HISTORY_CONTRACT = {
    "mountain": 11.0,
    "port": 10.0
   },
+  "transitions": {
+   "base_layers": [
+    "water",
+    "land",
+    "terrain",
+    "desert",
+    "forest",
+    "lakes",
+    "rivers",
+    "coastline",
+    "graticule"
+   ],
+   "default_s": 0.8,
+   "in": [
+    "reveal",
+    "carry"
+   ],
+   "out": [
+    "hold",
+    "clear"
+   ]
+  },
   "uncertain": [
    "low",
    "disputed",
@@ -1184,7 +1215,7 @@ window.HISTORY_CONTRACT = {
   "uncertain_fill_factor": 0.6
  },
  "contract": "hsd",
- "contract_version": "1.8.0",
+ "contract_version": "1.11.0",
  "coordinate_spaces": [
   "map_viewbox"
  ],
@@ -1196,7 +1227,21 @@ window.HISTORY_CONTRACT = {
   "soft_in_out": "sine.inOut",
   "soft_out": "power2.out"
  },
- "engine_version": "1.9.0",
+ "engine_version": "1.12.0",
+ "formats": {
+  "16:9": [
+   1920,
+   1080
+  ],
+  "1:1": [
+   1080,
+   1080
+  ],
+  "9:16": [
+   1080,
+   1920
+  ]
+ },
  "network": {
   "actions": [
    "reveal_network",
@@ -1569,6 +1614,26 @@ window.HISTORY_CONTRACT = {
    "engage_draw_s": 0.8,
    "engage_ease": "soft_out",
    "engage_fade_s": 0.5,
+   "engage_label": {
+    "end_px": 42.0,
+    "offsets": [
+     22.0,
+     -22.0,
+     44.0,
+     -44.0,
+     66.0,
+     -66.0
+    ],
+    "pad": 4.0,
+    "samples": 8,
+    "shifts": [
+     0.0,
+     0.5,
+     -0.5
+    ],
+    "size": 19.0,
+    "start_px": 40.0
+   },
    "phase_box": {
     "caption": 20.0,
     "gap": 6.0,

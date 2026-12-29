@@ -489,6 +489,13 @@ def project_context(vdir: Path, doc: Dict[str, Any], verify_hash: bool = True) -
     ok, _ = C.compatibility(hist.get("contract"))
     ctx = SceneContext(sources=sids, registry=reg, source_types=types, source_supports=supports,
                        contract=C.parse_version(hist.get("contract")) if ok else None)
+    fmts = hist.get("formats")  # Phase 2.4 (HSD 1.9): the export formats lint checks each map layout at
+    if fmts is not None:
+        from .layout import FORMATS
+        if ctx.contract is not None and ctx.contract[:2] < C.FIELD_SINCE[("project", "formats")]:
+            out.append(("ERROR", "history.formats", f"needs contract {C.CONTRACT_NAME}/1.9.0 or newer"))
+        if not (isinstance(fmts, list) and fmts and all(f in FORMATS for f in fmts)):
+            out.append(("ERROR", "history.formats", f"must be a non-empty list of {', '.join(FORMATS)}"))
     assets = hist.get("assets")
     if assets is not None:
         if not isinstance(assets, list):
@@ -557,15 +564,33 @@ def slide_scene_issues(vdir: Path, doc: Dict[str, Any], slides: List[Any], schem
         if s.get("units") and s.get("map") is None and aliases.get(str(s.get("template", "")).strip()) == "history_map":
             res.append((idx, "WARN", "history scene: units are drawn in map mode only (map: frame); with map_asset they "
                                      "are validated but not drawn"))
-        if s.get("map") is not None:  # labels the placer cannot fit (16:9 export frame) are dropped, never overlapped
-            from .map_plan import dropped_labels
-            try:
-                gone = dropped_labels(s)
-            except Exception:  # invalid data is reported by validate_scene above
-                gone = []
-            if gone:
-                res.append((idx, "WARN", f"history scene: {len(gone)} label(s) have no free position at 16:9 and are not "
-                                         f"drawn: {', '.join(gone)} (raise their priority, shorten them or zoom in)"))
+        if aliases.get(str(s.get("template", "")).strip()) == "history_map" and s.get("map") is None \
+                and any(s.get(k) not in (None, [], {}) for k in ("network", "hubs", "links")):
+            # Phase 2.4: a network is planned on the map frame's projection (hub sites are places with lon/lat or frame
+            # coordinates, links are arc-length curves in map pixels); an image base map has no projection, so the
+            # image mode cannot draw it — an ERROR rather than a slide that silently shows no network
+            res.append((idx, "ERROR", "history scene: networks (network / hubs / links) are drawn in map mode only — "
+                                      "image mode (map_asset) has no projection to place hubs and links on; give a "
+                                      "map: frame (projection + bounds, optionally basemap) instead of map_asset"))
+        if s.get("map") is not None:  # Phase 2.4: at every export format the project is authored for — labels the
+            # placer cannot fit are dropped (never overlapped); fixed boxes that leave the frame or overlap are reported
+            from .layout import layout_issues, framing_issues
+            fmts = export_formats(doc, s)
+            ref = "16:9" if "16:9" in fmts else fmts[0]  # Phase 2.4 framing lint: what the reference format shows
+            for fmt in fmts:
+                try:
+                    res.extend((idx, lvl, f"history scene: {msg}") for lvl, msg in layout_issues(s, fmt))
+                except Exception:  # invalid data is reported by validate_scene above
+                    pass
+                res.extend((idx, lvl, f"history scene: {msg}") for lvl, msg in framing_issues(s, fmt, ref))
+        if s.get("map_transition") is not None:  # Phase 2.4: transitions between map beats (transitions.py)
+            from .transitions import field_issues as _mt_issues
+            res.extend((idx, lvl, f"history scene: {msg}") for lvl, msg in _mt_issues(s))
+        if aliases.get(str(s.get("template", "")).strip()) == "history_map":  # Phase 2.4: beats end a hold before the slide ends
+            from .timing import theme_hold, timing_issues as _clip_timing
+            hold = theme_hold(s.get("theme") or doc.get("theme"))
+            w, h = _slide_size(s, doc)
+            res.extend((idx, lvl, f"history scene: {msg}") for lvl, msg in _clip_timing(s, _slide_duration(s), hold, w, h))
         follows = any(isinstance(e, dict) and e.get("action") == "follow_route" for e in (s.get("events") or [])
                       if isinstance(s.get("events"), list))
         if s.get("map") is not None and isinstance(s.get("events"), list):  # Phase 2.2: routes run inside the slide
@@ -579,6 +604,10 @@ def slide_scene_issues(vdir: Path, doc: Dict[str, Any], slides: List[Any], schem
                 res.extend((idx, lvl, f"history scene: {msg}") for lvl, msg in battle_timing(scene, _slide_duration(s)))
             except Exception:  # malformed battle data is reported by battle_issues
                 pass
+        if s.get("camera_formats") is not None:  # Phase 2.4 (HSD 1.10): a camera per export format
+            res.extend((idx, lvl, f"history scene: {msg}") for lvl, msg in _camera_formats_lint(s, doc, follows))
+        if s.get("label_formats") is not None:  # Phase 2.4 (HSD 1.11): label text / priority per export format
+            res.extend((idx, lvl, f"history scene: {msg}") for lvl, msg in _label_formats_lint(s, doc))
         if "camera" in s or follows:  # history_map camera: Phase 1.3 single move, or Phase 2.2 choreography (choreo.py)
             from . import choreo as CH
             if CH.is_choreography(s.get("camera")) or follows:
@@ -602,7 +631,24 @@ def slide_scene_issues(vdir: Path, doc: Dict[str, Any], slides: List[Any], schem
                 res.append((idx, "ERROR", f"history scene: id '{sid}' is already used by slide {seen[sid]}"))
             else:
                 seen[sid] = idx
+    if any(isinstance(s, dict) and s.get("map_transition") is not None for _, s in flagged):
+        from .layout import FORMAT_SIZES
+        from .transitions import sequence_issues
+        sizes = [FORMAT_SIZES.get(f, FORMAT_SIZES["16:9"]) for f in export_formats(doc)]
+        numbered = [(i, s) for i, s in enumerate(slides, start=1) if isinstance(s, dict)]
+        res.extend((no, lvl, f"history scene: {msg}") for no, lvl, msg in sequence_issues(numbered, sizes))
     return res
+
+
+def export_formats(doc: Dict[str, Any], s: Optional[Dict[str, Any]] = None) -> List[str]:
+    """Formats a history slide is checked at: ``history.formats`` (HSD 1.9, Phase 2.4: the formats the project is
+    authored and exported for, e.g. [16:9, 9:16]), else the slide's / project's ``format`` (16:9 by default)."""
+    from .layout import FORMATS
+    h = doc.get("history") if isinstance(doc.get("history"), dict) else {}
+    fs = h.get("formats")
+    if isinstance(fs, list) and fs and all(f in FORMATS for f in fs):
+        return list(dict.fromkeys(fs))
+    return [str((s or {}).get("format") or doc.get("format") or "16:9")]
 
 
 def _slide_size(s: Dict[str, Any], doc: Dict[str, Any]) -> Tuple[int, int]:
@@ -615,8 +661,10 @@ def _slide_duration(s: Dict[str, Any]) -> Optional[float]:
     return float(d) if isinstance(d, (int, float)) and not isinstance(d, bool) and d > 0 else None
 
 
-def _choreography_lint(s: Dict[str, Any], doc: Dict[str, Any]) -> List[Tuple[str, str]]:
-    """Phase 2.2: camera keyframes (+ follow_route segments) resolved for the slide's frame and export size."""
+def _choreography_lint(s: Dict[str, Any], doc: Dict[str, Any], camera: Any = None,
+                       size: Optional[Tuple[int, int]] = None) -> List[Tuple[str, str]]:
+    """Phase 2.2: camera keyframes (+ follow_route segments) resolved for the slide's frame and export size.
+    Phase 2.4: ``camera`` / ``size`` lint a camera_formats entry at its own format (zoom floor, free band)."""
     from . import choreo as CH
     from . import stage_math as M
     from .projection import MapFrame, ProjectionError
@@ -629,15 +677,24 @@ def _choreography_lint(s: Dict[str, Any], doc: Dict[str, Any]) -> List[Tuple[str
             frame = None
     if frame is None:
         return [("ERROR", "camera keyframes need map mode (a valid map: frame)")]
-    w, h = _slide_size(s, doc)
-    vp = M.viewport(w, h, frame.width, frame.height, "cover")
+    w, h = size if size is not None else _slide_size(s, doc)
+    from . import map_plan as MP
+    if size is None:
+        camera = s.get("camera")
+    vp = MP.slide_viewport(camera, w, h, frame)
+    free = None
+    if MP._uses_inset(camera):
+        try:
+            one = {k: v for k, v in s.items() if k != "camera_formats"}
+            one["camera"] = camera
+            free = (MP.plan(one, w, h) or {}).get("free")
+        except Exception:  # noqa: BLE001 — malformed data is reported elsewhere
+            free = None
     dur = _slide_duration(s)
     out = []
     if dur is None:
         out.append(("INFO", "no explicit duration — camera keyframes are not checked against the slide length"))
-    from . import map_plan as MP
     from . import routes as R
-    camera = s.get("camera")
     follow = None
     try:  # follow_route events join the track as camera segments (overlaps with keyframes are errors)
         follow = R.follow_segments(scene, R.plan_routes(scene, frame, frame.width, frame.height)) or None
@@ -648,7 +705,81 @@ def _choreography_lint(s: Dict[str, Any], doc: Dict[str, Any]) -> List[Tuple[str
         out.extend(camera_issues(camera) if camera is not None else [])
         camera = MP.legacy_as_choreography(camera)
     hooks = MP.battle_hooks(MP.battle_plan(s, frame))  # Phase 3.2: focus / fit on units, keyframes "on" a phase
-    return out + CH.choreography_issues(camera, scene, dur, frame, vp, follow, **hooks)
+    return out + CH.choreography_issues(camera, scene, dur, frame, vp, follow, free=free, **hooks)
+
+
+def _camera_formats_lint(s: Dict[str, Any], doc: Dict[str, Any], follows: bool) -> List[Tuple[str, str]]:
+    """camera_formats: {<format>: <camera>} — known formats, map mode, each camera linted at its format's size."""
+    from . import choreo as CH
+    from .layout import FORMAT_SIZES
+    from .stage_math import camera_issues
+    cf = s.get("camera_formats")
+    if not isinstance(cf, dict):
+        return [("ERROR", "camera_formats must be a mapping {<format>: <camera>} (formats: " + ", ".join(FORMAT_SIZES) + ")")]
+    out: List[Tuple[str, str]] = []
+    if s.get("map") in (None, ""):
+        out.append(("ERROR", "camera_formats needs map mode (a map: frame); image mode has one camera"))
+        return out
+    fmts = export_formats(doc, s)
+    for k, cam in cf.items():
+        if k not in FORMAT_SIZES:
+            out.append(("ERROR", f"camera_formats: unknown format '{k}' (expected {', '.join(FORMAT_SIZES)})"))
+            continue
+        if k not in fmts:
+            out.append(("WARN", f"camera_formats.{k}: the project is not authored for {k} (history.formats: "
+                                f"{', '.join(fmts)}), so this camera is not checked"))
+        if not isinstance(cam, dict):
+            out.append(("ERROR", f"camera_formats.{k} must be a camera mapping (choreography or single move)"))
+            continue
+        if CH.is_choreography(cam) or follows:
+            out.extend((lvl, f"camera_formats.{k}: {msg}") for lvl, msg in
+                       _choreography_lint(s, doc, cam, FORMAT_SIZES[k]))
+        else:
+            out.extend((lvl, f"camera_formats.{k}: {msg}") for lvl, msg in camera_issues(cam))
+    return out
+
+
+def _label_formats_lint(s: Dict[str, Any], doc: Dict[str, Any]) -> List[Tuple[str, str]]:
+    """label_formats: {<format>: {<label id>: {label?, priority?}}} — known formats, ids that are labelled here
+    (features, places, polities, network links), a non-empty label and / or a known priority."""
+    from .cartography import PRIORITY_RANK
+    from .layout import FORMAT_SIZES
+    lf = s.get("label_formats")
+    if not isinstance(lf, dict):
+        return [("ERROR", "label_formats must be a mapping {<format>: {<label id>: {label, priority}}}")]
+    if s.get("map") in (None, ""):
+        return [("ERROR", "label_formats needs map mode (a map: frame)")]
+    ids = set()
+    for coll in ("features", "places", "polities", "links"):
+        for it in s.get(coll) or []:
+            if isinstance(it, dict) and it.get("id") is not None:
+                ids.add(str(it["id"]))
+    fmts = export_formats(doc, s)
+    out: List[Tuple[str, str]] = []
+    for k, over in lf.items():
+        if k not in FORMAT_SIZES:
+            out.append(("ERROR", f"label_formats: unknown format '{k}' (expected {', '.join(FORMAT_SIZES)})"))
+            continue
+        if k not in fmts:
+            out.append(("WARN", f"label_formats.{k}: the project is not authored for {k} (history.formats: {', '.join(fmts)})"))
+        if not isinstance(over, dict):
+            out.append(("ERROR", f"label_formats.{k} must be a mapping {{<label id>: {{label, priority}}}}"))
+            continue
+        for lid, o in over.items():
+            where = f"label_formats.{k}.{lid}"
+            if str(lid) not in ids:
+                out.append(("ERROR", f"{where}: no feature, place, polity or link with this id in the scene"))
+            if not isinstance(o, dict) or not ({"label", "priority"} & set(o)):
+                out.append(("ERROR", f"{where} must be a mapping with label and / or priority"))
+                continue
+            extra = set(o) - {"label", "priority"}
+            if extra:
+                out.append(("ERROR", f"{where}: unknown key(s) {', '.join(sorted(extra))} (label, priority)"))
+            if "label" in o and not (isinstance(o["label"], str) and o["label"].strip()):
+                out.append(("ERROR", f"{where}.label must be non-empty text"))
+            if "priority" in o and o["priority"] not in PRIORITY_RANK:
+                out.append(("ERROR", f"{where}.priority must be one of {', '.join(PRIORITY_RANK)}"))
+    return out
 
 
 def _route_timing_lint(s: Dict[str, Any]) -> List[Tuple[str, str]]:

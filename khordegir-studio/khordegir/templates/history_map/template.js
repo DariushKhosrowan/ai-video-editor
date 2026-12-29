@@ -147,7 +147,9 @@
       const viewW = +svg.getAttribute("width");
       let x0 = lb ? (lb[0] + lb[2] / 2 > viewW / 2 ? lb[0] + lb[2] - bw : lb[0]) : 64;
       x0 = Math.max(24, Math.min(x0, viewW - 24 - bw));
-      let y0 = lb ? lb[1] - bh - 14 : viewH - 64 - bh;
+      const portraitKey = viewH > viewW;   // Phase 2.4: above the vertical frame's bottom inset (labels.PORTRAIT)
+      if (!lb && portraitKey) x0 = Math.max(24, Math.min(K.label.portrait.side, viewW - 24 - bw));
+      let y0 = lb ? lb[1] - bh - 14 : viewH - (portraitKey ? K.label.portrait.bottom : 64) - bh;
       if (lb && y0 < 24) {   // Phase 3.2 fix: a tall legend leaves no room above it → beside it, bottoms aligned
         const right = lb[0] + lb[2] / 2 > viewW / 2;
         x0 = right ? lb[0] - 14 - bw : lb[0] + lb[2] + 14;
@@ -186,7 +188,8 @@
       }
       res.key = kg;
     }
-    if (engG) res.engage = bp.engagements.map((e) => buildEngagement(e, engG, col, FONT, items));
+    if (engG) res.engage = bp.engagements.map((e) => buildEngagement(e, engG, col, FONT, items,
+      plan.engage_labels && plan.engage_labels[e.id] ? plan.engage_labels[e.id] : [22, 0]));
     res.update = (t, cam, vp) => {   // Phase 3.2: everything below is a pure function of t
       const BB = UJ.battle, st = {};
       res.dyn.forEach((d) => { st[d.item.id] = d.update(t, cam, vp, mapW, mapH); });
@@ -282,7 +285,7 @@
   /* Phase 3.2: an engagement — attack arrow from the target toward the unit it engages (viewport space, constant
      width; drawn by engageAt.p), contact marker at its tip, optional label; uncertain → dashed. Leaves only. */
   const ENG_START_PX = 40, ENG_END_PX = 42, ENG_HEAD_PX = 16;
-  function buildEngagement(e, viewG, col, FONT, items) {
+  function buildEngagement(e, viewG, col, FONT, items, slot) {   // slot: [normal offset, x shift] (Phase 2.4 placer)
     const H = Stage.history, UJ = H.units;
     const itA = items.find((x) => x.id === e.a);
     const stroke = itA ? col(itA.color) : col("atlasInk");
@@ -333,7 +336,7 @@
       rays.forEach((el) => el.setAttribute("stroke-opacity", m.toFixed(4)));
       ring.setAttribute("fill-opacity", m.toFixed(4)); ring.setAttribute("stroke-opacity", m.toFixed(4));
       if (label) {
-        label.setAttribute("x", f2((sx + ex) / 2 - uy * 22)); label.setAttribute("y", f2((sy + ey) / 2 + ux * 22));
+        label.setAttribute("x", f2((sx + ex) / 2 - uy * slot[0] + slot[1])); label.setAttribute("y", f2((sy + ey) / 2 + ux * slot[0]));
         label.setAttribute("opacity", (r.o * r.p).toFixed(4));
       }
       return { id: e.id, p: r.p, o: r.o, tip: [tx, ty], contact: [ex, ey] };
@@ -378,6 +381,36 @@
     return { g, update };
   }
 
+  /* Phase 2.4 map_transition (twin of history/transitions.py spec / overlay_alpha) */
+  function mapTransition(s) {
+    let raw = s.map_transition;
+    if (typeof raw === "string") { try { raw = JSON.parse(raw); } catch (_) { raw = null; } }
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+    const TT = Stage.history.contract.carto.transitions;
+    const d = typeof raw.duration_s === "number" && raw.duration_s > 0 ? raw.duration_s : TT.default_s;
+    return { in: TT.in.indexOf(raw.in) >= 0 ? raw.in : "reveal", out: TT.out.indexOf(raw.out) >= 0 ? raw.out : "hold", duration_s: d };
+  }
+  function overlayAlpha(sp, t, duration, fps) {
+    if (!sp) return 1.0;
+    let a = 1.0;
+    const d = sp.duration_s;
+    if (sp.in === "carry") { let u = t / d; u = u < 0 ? 0.0 : u > 1 ? 1.0 : u; a = u * u * (3 - 2 * u); }
+    if (sp.out === "clear" && duration !== null) {
+      const end = duration - (fps ? 1 / fps : 0); // reaches 0 on the clip's last frame
+      let u = (end - t) / d; u = u < 0 ? 0.0 : u > 1 ? 1.0 : u;
+      const b = u * u * (3 - 2 * u);
+      a = a < b ? a : b;
+    }
+    return a;
+  }
+
+  /* canonical JSON (sorted keys; twin of transitions.canonical_map_key) */
+  function canonJSON(v) {
+    if (Array.isArray(v)) return "[" + v.map(canonJSON).join(",") + "]";
+    if (v && typeof v === "object") return "{" + Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + canonJSON(v[k])).join(",") + "}";
+    return JSON.stringify(v);
+  }
+
   function buildMapMode(s, A, fail) {
     const H = Stage.history, Cc = H.carto, K = H.contract.carto;
     const W = A.W, Hh = A.H;
@@ -391,7 +424,7 @@
     const frame = plan._frame, vp = plan._vp;
     const mapW = frame.width, mapH = frame.height;
     const spec = parse(s.map);
-    const camRaw = parse(s.camera) || {};
+    const camRaw = Cc.activeCamera(s, W, Hh) || {};   // Phase 2.4: camera_formats[format] or camera
     const move = {
       from: H.parseCamera(camRaw.from || camRaw.to), to: H.parseCamera(camRaw.to || camRaw.from),
       at_s: +camRaw.at_s || 0, duration_s: +camRaw.duration_s || 0, ease: camRaw.ease || H.contract.default_ease,
@@ -452,20 +485,53 @@
       const j = i >= 0 ? i : stack.length;
       firstDyn = firstDyn >= 0 && firstDyn < j ? firstDyn : j;
     }
-    let svgTop = null;
+    // Phase 2.4: map_transition (history/transitions.py) — the data layers (from the first non-base layer up) go to the
+    // per-frame <svg>, inside their own HTML layer whose CSS opacity overlayAlpha(t) sets: they fade in after a carry
+    // cut and out before the slide ends, the base map below stays (no SVG group opacity, no history-dependent raster)
+    const mt = mapTransition(s);
+    if (mt) {
+      const bi = stack.findIndex((l) => K.transitions.base_layers.indexOf(l.id) < 0);
+      const j = bi >= 0 ? bi : stack.length;
+      firstDyn = firstDyn >= 0 && firstDyn < j ? firstDyn : j;
+    }
+    let svgTop = null, ovl = null;
     if (firstDyn >= 0 || net) {
       svgTop = svgEl("svg", { width: W, height: Hh, viewBox: `0 0 ${W} ${Hh}`, "data-svg": "routes" });
       Object.assign(svgTop.style, { position: "absolute", left: "0px", top: "0px", overflow: "hidden", willChange: "transform" });
       svg.style.willChange = "transform";
-      box.appendChild(svgTop);
+      if (mt) {
+        ovl = A.el("div", "abs", box, { left: 0, top: 0, width: W, height: Hh, willChange: "opacity" });
+        ovl.setAttribute("data-map-overlay", "1");
+        ovl.appendChild(svgTop);
+      } else box.appendChild(svgTop);
       svgTop = svgEl("g", { "data-frame-wrap": "1" }, svgTop); // re-inserted every frame: see apply()
     }
     stack.forEach((l, i) => {
       const g = svgEl("g", { "data-layer": l.id, opacity: l.opacity }, svgTop && i >= firstDyn ? svgTop : svg);
       layerG[l.id] = g;
     });
+    // Phase 2.4 (HSD 1.10): a camera with min_zoom may zoom out below the cover scale, so the viewport can show beyond
+    // the map frame (a wide frame fitted into 9:16). The map is then an inset: a paper mat with a neatline covers
+    // everything outside the frame's rectangle, right above the base layers (the data layers draw over it). Screen
+    // space, one path per frame from the camera matrix; absent without min_zoom (older scenes draw exactly as before).
+    let mat = null;
+    if (vp.zmin != null) {
+      let lastBase = null;
+      stack.forEach((l) => { if (K.transitions.base_layers.indexOf(l.id) >= 0 && layerG[l.id] && layerG[l.id].parentNode === svg) lastBase = layerG[l.id]; });
+      const mg = svgEl("g", { "data-map-mat": "1" }, null);
+      svg.insertBefore(mg, lastBase ? lastBase.nextSibling : svg.firstChild.nextSibling);
+      mat = {
+        paper: svgEl("path", { fill: col("atlasPaper"), "fill-rule": "evenodd", stroke: "none" }, mg),
+        line: svgEl("rect", { fill: "none", stroke: col(K.layer_styles.legend.stroke), "stroke-width": 2 }, mg),
+        key: null,
+      };
+      // every map-space layer is clipped to the frame (no territory, route or road drawn on the mat)
+      const fc = svgEl("clipPath", { id: "hm-frame", clipPathUnits: "userSpaceOnUse" }, defs);
+      svgEl("rect", { x: 0, y: 0, width: f2(mapW), height: f2(mapH) }, fc);
+    }
     const mapSpace = (lid) => {
       const g = svgEl("g", { "data-space": "map" }, layerG[lid]);
+      if (mat) g.setAttribute("clip-path", "url(#hm-frame)");
       mapGroups.push(g);
       return g;
     };
@@ -534,7 +600,13 @@
     }
     // seeded paper grain over the land (map space): the same specks for the same project / slide / seed
     if (layerG.land) {
-      const r = H.rng(s, "paper");
+      // Phase 2.4: with a map_transition every beat on the same frame draws the SAME specks (seeded from the project + the
+      // map frame, not the slide), so a carry cut does not swap the grain under the viewer's eye
+      let r;
+      if (mt) {
+        const m = /^(.*):(-?\d+):(\d+)$/.exec(String(s._seed || ""));
+        r = Stage.fx.rngFor(`${m ? m[1] : ""}:map:${canonJSON(parse(s.map))}:paper`);
+      } else r = H.rng(s, "paper");
       const gg = svgEl("g", { fill: col("atlasInkSoft") }, mapSpace("land"));
       for (let i = 0; i < 140; i++) {
         svgEl("circle", { cx: (r() * mapW).toFixed(2), cy: (r() * mapH).toFixed(2), r: (0.6 + r() * 1.5).toFixed(2),
@@ -915,9 +987,15 @@
         tt.textContent = title;
         y += L.title_size * 1.6;
       }
-      plan.legend.rows.forEach((row) => {
+      // Phase 2.4: a vertical frame may split a tall legend into two columns (plan.layout, labels.legend_portrait)
+      const lay = plan.layout || { legend_cols: 1 };
+      const half = lay.legend_cols === 2 ? Math.floor((plan.legend.rows.length + 1) / 2) : plan.legend.rows.length;
+      const y0 = y;
+      plan.legend.rows.forEach((row, ri) => {
+        let xo = 0;
+        if (ri >= half) { xo = lay.legend_col_w + K.label.portrait.legend_col_gap; if (ri === half) y = y0; }
         const cy = y + L.row / 2;
-        const sw = svgEl("g", { transform: `translate(${f2(L.pad)},${f2(cy)})` }, legendG);
+        const sw = svgEl("g", { transform: `translate(${f2(L.pad + xo)},${f2(cy)})` }, legendG);
         const k = row.key, sx = L.swatch;
         const lineSw = (stroke, width, dash) => svgEl("line", { x1: 2, y1: 0, x2: sx - 2, y2: 0, stroke: col(stroke), "stroke-width": width,
           "stroke-dasharray": dash ? dash.join(" ") : "none", "stroke-linecap": "round" }, sw);
@@ -966,7 +1044,7 @@
           const ss = symbols.find((x) => x.sy.kind === k);
           if (ss) { const c = ss.inner.cloneNode(true); c.setAttribute("transform", `translate(${f2(sx / 2)},0)`); sw.appendChild(c); }
         }
-        const tx = svgEl("text", { x: f2(L.pad + sx + 12), y: f2(cy), "dominant-baseline": "central", "font-family": FONT, "font-weight": 400,
+        const tx = svgEl("text", { x: f2(L.pad + sx + 12 + xo), y: f2(cy), "dominant-baseline": "central", "font-family": FONT, "font-weight": 400,
           "font-size": L.text_size, fill: col(K.layer_styles.legend.color) }, legendG);
         tx.textContent = row.text;
         y += L.row;
@@ -977,9 +1055,30 @@
        per phase (kicker "PHASE 2 / 5 · ACCOUNTS DIFFER", label, caption), opacities from Stage.history.units.battle.phaseAt */
     const phaseView = buildPhases(bp, plan.phase_box, svgTop || svg, col, FONT);
 
-    /* title cartouche (same look as image mode) */
-    if (s.title || s.period_label) {
-      const cart = A.el("div", "abs", A.root, {
+    /* title cartouche (same look as image mode). Phase 2.4: in a vertical frame, at the planner's box with the planner's
+       line breaks (plan.layout, labels.cartouche_portrait), one nowrap line per div */
+    const lay = plan.layout || {};
+    const cartRoot = ovl || A.root;   // Phase 2.4: with a map_transition the cartouche fades with the data layers
+    if ((s.title || s.period_label) && lay.portrait && plan.cartouche) {
+      const CB = K.label.cartouche;
+      const cart = A.el("div", "abs", cartRoot, {
+        left: plan.cartouche[0], top: plan.cartouche[1], padding: "18px 28px 20px", background: col("atlasPaperLight"), direction: "ltr", textAlign: "left",
+        border: `2px solid ${col("atlasInk")}`, boxShadow: `6px 6px 0 ${col("atlasPaperDeep")}`,
+      });
+      (lay.title_lines || []).forEach((ln, i) => {
+        const t = A.el("div", "", cart, { fontFamily: FONT, fontWeight: 600, fontSize: CB.title + "px", lineHeight: 1.1, color: col("atlasInk"), whiteSpace: "nowrap" });
+        t.textContent = ln;
+        if (i === 0) A.field("title", t);
+      });
+      (lay.period_lines || []).forEach((ln, i) => {
+        const pl = A.el("div", "", cart, { marginTop: i === 0 ? "6px" : "0px", fontFamily: FONT, fontWeight: 400, fontSize: CB.period + "px", lineHeight: 1.2,
+          letterSpacing: "0.06em", color: col("atlasInkSoft"), whiteSpace: "nowrap" });
+        pl.textContent = ln;   // already upper-cased by the planner
+        if (i === 0) A.field("period_label", pl);
+      });
+      Stage.tl.fromTo(cart, { opacity: 0 }, { opacity: 1, duration: 0.6, ease: H.gsapEase("soft_out"), immediateRender: true }, 0.2);
+    } else if (s.title || s.period_label) {
+      const cart = A.el("div", "abs", cartRoot, {
         left: 64, top: 56, padding: "18px 28px 20px", background: col("atlasPaperLight"), direction: "ltr", textAlign: "left",
         border: `2px solid ${col("atlasInk")}`, boxShadow: `6px 6px 0 ${col("atlasPaperDeep")}`, maxWidth: (W * 0.55) + "px",
       });
@@ -1001,7 +1100,9 @@
     const evAt = (e) => (e.at_s != null ? +e.at_s : e.fallback_s != null ? +e.fallback_s : 0);
     const reveal = evs.find((e) => e.action === "reveal");
     const rAt = reveal ? evAt(reveal) : 0, rDur = reveal ? +reveal.duration_s || 0.8 : 0.8;
-    Stage.tl.fromTo(svgTop ? [svg, svgTop.parentNode] : svg, { opacity: 0 }, { opacity: 1, duration: rDur, ease: H.gsapEase((reveal && reveal.ease) || "soft_out"), immediateRender: true }, rAt);
+    if (mt && mt.in === "carry") Stage._noClipFade = true;   // the base map is the previous clip's last frame: no clip fade
+    const revealed = mt && mt.in === "carry" ? (svgTop ? svgTop.parentNode : null) : (svgTop ? [svg, svgTop.parentNode] : svg);
+    if (revealed) Stage.tl.fromTo(revealed, { opacity: 0 }, { opacity: 1, duration: rDur, ease: H.gsapEase((reveal && reveal.ease) || "soft_out"), immediateRender: true }, rAt);
     let k = 0;
     const timing = (id) => {
       const ev = evs.find((e) => e.action === "place" && e.target === id);
@@ -1041,6 +1142,17 @@
       const m = H.mapMatrix(cam, vp);
       const tr = `matrix(${m.scale},0,0,${m.scale},${m.tx},${m.ty})`;
       mapGroups.forEach((g) => g.setAttribute("transform", tr));
+      if (mat) {   // the map frame's screen rectangle; the mat covers the rest of the viewport
+        const x0 = f2(m.tx), y0 = f2(m.ty), x1 = f2(m.tx + mapW * m.scale), y1 = f2(m.ty + mapH * m.scale);
+        const key = [x0, y0, x1, y1].join(",");
+        if (key !== mat.key) {
+          mat.key = key;
+          mat.paper.setAttribute("d", `M-4 -4H${W + 4}V${Hh + 4}H-4Z M${x0} ${y0}H${x1}V${y1}H${x0}Z`);
+          // the neatline sits just outside the frame (stroke over [edge − 2, edge]): at a frame edge on the screen edge it is off-screen
+          mat.line.setAttribute("x", f2(+x0 - 1)); mat.line.setAttribute("y", f2(+y0 - 1));
+          mat.line.setAttribute("width", f2(+x1 - +x0 + 2)); mat.line.setAttribute("height", f2(+y1 - +y0 + 2));
+        }
+      }
       strokeGroups.forEach((sg) => {
         sg.g.setAttribute("stroke-width", (sg.width / m.scale).toFixed(4));
         if (sg.dash) sg.g.setAttribute("stroke-dasharray", sg.dash.map((d) => (d / m.scale).toFixed(4)).join(" "));
@@ -1073,10 +1185,12 @@
       // run cached at another frame's shift be reused, so a label could depend on earlier frames — history-trade-network
       // rendered twice differed in "… ships to India". A whole-pixel shift is not raster-exact either.)
       if (svgTop) { const host = svgTop.parentNode; host.removeChild(svgTop); host.appendChild(svgTop); }
+      if (ovl) { const a = overlayAlpha(mt, t, +s.duration > 0 ? +s.duration : null, Stage.fps || 30); ovl.style.opacity = a.toFixed(4); Stage._historyOverlay = a; }
       Stage._historyCam = cam;
       Stage._historyRoutes = routeState;
       if (netView) Stage._historyNetwork = netState;
     };
+    if (mat) mapGroups.forEach((g) => g.setAttribute("clip-path", "url(#hm-frame)"));   // groups made without mapSpace
     apply(0);
     Stage.onSeek(apply);
     Stage._historyPlan = plan; // read by tests / the preview check

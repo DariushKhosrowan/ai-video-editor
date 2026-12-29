@@ -212,7 +212,7 @@ Warnings:
 
 Schema validation proves structure only; it does not prove that the facts are true or assets are licensed.
 
-## 11. Implemented contract — HSD 1.8.0 (Phases 1.1–1.3, 2.1–2.3, 3.1, 3.2, 4.1, 4.2)
+## 11. Implemented contract — HSD 1.11.0 (Phases 1.1–1.3, 2.1–2.4, 3.1, 3.2, 4.1, 4.2)
 
 Everything above is the design. This section states what the code enforces today. The single machine-readable
 source is `khordegir/history/contract.py`; the JSON Schemas in `schemas/` mirror it for external tools.
@@ -221,9 +221,9 @@ source is `khordegir/history/contract.py`; the JSON Schemas in `schemas/` mirror
 
 | Version | Value | Where | Rule |
 |---|---|---|---|
-| HSD contract | `1.8.0` (1.1 = dates, Phase 1.2; 1.2 = map frame / features / layers / legend, Phase 2.1; 1.3 = timeline lanes + `timeline`, Phase 4.1; 1.4 = route animation events, `segments`, `waypoints`, Phase 2.2; 1.5 = `sides`, `units`, `unit_pack`, Phase 3.1; 1.6 = `polities`, territory-state fields `polity` / `valid` / `status` / `boundary`, territory events and their fields, Phase 2.3; 1.7 = battle `phases` + `move_unit` / `unit_state` / `unit_strength` / `engage` events and their fields, Phase 3.2; 1.8 = `network`, `hubs`, `links`, event `order`, actions `reveal_network` / `highlight_path` (the event key `path` is 1.7, shared with `move_unit`), Phase 4.2) | `video.yaml → history.contract` (`hsd/1.8.0`, `hsd/1.8` or `1.8`; `1.0`–`1.7` still accepted) | same MAJOR, MINOR not newer than the Studio's; anything else is a blocking lint error, never reinterpreted. A field added in a later minor (`contract.FIELD_SINCE`) is an ERROR in data that declares an older minor |
+| HSD contract | `1.11.0` (1.1 = dates, Phase 1.2; 1.2 = map frame / features / layers / legend, Phase 2.1; 1.3 = timeline lanes + `timeline`, Phase 4.1; 1.4 = route animation events, `segments`, `waypoints`, Phase 2.2; 1.5 = `sides`, `units`, `unit_pack`, Phase 3.1; 1.6 = `polities`, territory-state fields `polity` / `valid` / `status` / `boundary`, territory events and their fields, Phase 2.3; 1.7 = battle `phases` + `move_unit` / `unit_state` / `unit_strength` / `engage` events and their fields, Phase 3.2; 1.8 = `network`, `hubs`, `links`, event `order`, actions `reveal_network` / `highlight_path` (the event key `path` is 1.7, shared with `move_unit`), Phase 4.2; 1.9 = slide key `map_transition` + project key `history.formats`, Phase 2.4; 1.10 = slide key `camera_formats`, Phase 2.4 9:16 framing; 1.11 = slide key `label_formats`, Phase 2.4 9:16 labels) | `video.yaml → history.contract` (`hsd/1.11.0`, `hsd/1.11` or `1.11`; `1.0`–`1.10` still accepted) | same MAJOR, MINOR not newer than the Studio's; anything else is a blocking lint error, never reinterpreted. A field added in a later minor (`contract.FIELD_SINCE`) is an ERROR in data that declares an older minor |
 | Asset registry format | `1.0.0` | `registry.json → registry_version` | same rule |
-| Engine | `1.9.0` (1.1.0 = Phase 1.1; 1.2.0 = Phase 1.3 Stage core; 1.3.0 = Phase 2.1 cartographic layers; 1.4.0 = Phase 4.1 timeline; 1.5.0 = Phase 2.2 camera choreography + route animation; 1.6.0 = Phase 3.1 units drawn in `history_map`; 1.7.0 = Phase 2.3 territory states + transitions; 1.8.0 = Phase 3.2 battle movements, states, engagements, phase card; 1.9.0 = Phase 4.2 networks drawn in `history_map`) | `contract.ENGINE_VERSION` | part of every fingerprint; bump on any behaviour change that can alter output |
+| Engine | `1.11.0` (1.1.0 = Phase 1.1; 1.2.0 = Phase 1.3 Stage core; 1.3.0 = Phase 2.1 cartographic layers; 1.4.0 = Phase 4.1 timeline; 1.5.0 = Phase 2.2 camera choreography + route animation; 1.6.0 = Phase 3.1 units drawn in `history_map`; 1.7.0 = Phase 2.3 territory states + transitions; 1.8.0 = Phase 3.2 battle movements, states, engagements, phase card; 1.9.0 = Phase 4.2 networks drawn in `history_map`; 1.10.0 = Phase 2.4 vertical layouts, engagement-label placer, map transitions, pinned x264 threads; 1.11.0 = Phase 2.4 per-format cameras, camera `min_zoom` (inset map + paper mat), `inset: boxes` views, framing lint; 1.12.0 = Phase 2.4 per-format labels `label_formats`) | `contract.ENGINE_VERSION` | part of every fingerprint; bump on any behaviour change that can alter output |
 | Theme | `mazda-living-atlas` `1.0.0` | `version:` in `Stage.defineTheme({...})` | bump on any token/type/motion change; the theme file's sha256 is part of the fingerprint |
 
 ### 11.2 Project block (`video.yaml`, schema `schemas/history-project.schema.json`)
@@ -867,4 +867,194 @@ still drawing or a highlight still running after the slide's `duration` is an ER
 Parity (`tests/test_history_network.py`, node): the whole map plan with the network, flow marks, emphasis, pulses and
 drawn arcs bit-identical at 16:9 and 9:16; date keys (a copy of the timeline twin of `dates.py`) identical; a
 Playwright test checks the real `stage.html` against Python. Example: `examples/history-trade-network`.
+
+### 11.16 Map integration and export — multi-beat maps, 9:16, export (HSD 1.9, engine 1.10.0, Phase 2.4, `khordegir/history/{transitions,layout,timing}.py`)
+
+New keys, **HSD 1.9 / engine 1.10.0** (`contract.FIELD_SINCE` `("scene", "map_transition")` and `("project", "formats")`
+= 1.9; either in data declaring `hsd/1.8` or older is an ERROR). Both are additive: a project without them renders
+exactly as before.
+
+**`history.formats`** (project block, §11.2) — the formats the project is authored and exported for:
+
+```yaml
+history:
+  contract: hsd/1.9.0
+  formats: ['16:9', '9:16']          # any of 16:9, 9:16, 1:1; default: the slide's / project's format (16:9)
+```
+
+Every per-format check runs at each listed format (`validate.export_formats`): label drops, the fixed-box layout lint
+and the carry-cut camera check below. It does not render anything by itself; `khordegir render … -f 9:16` does.
+
+**Vertical layout** (`labels.PORTRAIT` = top 120, bottom 240, side 64, gap 14 px, legend at most 0.3 of the height,
+legend column gap 24 px; `map_plan.plan` → `plan.layout`, twin `H.carto.plan`). In a frame taller than wide the title
+cartouche, date chip, phase card, legend and sides key are re-laid for the frame: the cartouche wraps its title /
+period onto planned lines (`labels.cartouche_portrait`), the chip sits under it, the phase card spans the frame width
+under the top inset, a tall legend splits into two columns (`labels.legend_portrait`), the legend and the sides key
+sit above the bottom inset (240 px, clear of platform UI). Whole-plan parity Python ↔ JS at 1080×1920 and 1920×1080 on
+every example: `tests/test_history_vertical.py`.
+
+Layout lint (`layout.layout_issues`, per format of `history.formats`): WARN when the cartouche, chip, phase card,
+legend or sides key (`layout.units_key_box`, measured as `template.js` draws it) leaves the safe frame or two of them
+overlap, when a phase label / kicker is wider than the vertical phase card (cut), and when labels have no free
+position at that format (not drawn).
+
+**`map_transition`** (slide key, `history_map` map mode; `transitions.py`, twin `template.js` `mapTransition` /
+`overlayAlpha`) — a documentary map sequence is several `history_map` slides on ONE base map, one beat per slide
+(territories, then a route, then units, then a network):
+
+```yaml
+map_transition: {in: carry, out: clear, duration_s: 0.8}   # in: reveal | carry; out: hold | clear; 0 < duration_s ≤ 2.4
+```
+
+* `out: clear` — over the slide's last `duration_s`, ending on its last frame (`duration − 1/fps`), every data layer
+  (the stack from the first non-base layer up: territories, borders, roads, routes, symbols, network, units, labels
+  with the date chip, legend, sides key, phase card) and the title cartouche fade to 0: the clip ends on the bare base map at the camera's
+  final view.
+* `in: carry` — no clip fade (`Stage._noClipFade`); the base map (`water, land, terrain, desert, forest, lakes, rivers,
+  coastline, graticule`) is on screen at full opacity from t = 0 and the data layers fade in over `duration_s`.
+* The data layers sit in their own HTML layer (`[data-map-overlay]`) whose CSS opacity is a pure function of t
+  (smoothstep; `Stage._historyOverlay`), never an SVG group opacity. Not on `Stage.tl`: the fade does not lengthen
+  the clip.
+* With a `map_transition` the paper grain is seeded from the project + the map frame (`transitions.canonical_map_key`,
+  sorted-key JSON) instead of the slide, so every beat on the frame draws the same specks. Without it the grain stays
+  seeded per slide (`H.rng(s, "paper")`) and older renders are unchanged.
+
+Result: the last frame of beat k and the first frame of beat k+1 are the same picture. Measured on
+`examples/history-map-sequence` (`tests/test_history_multibeat.py`, and a cut-diff tool): max difference **0 levels**
+at 16:9 and 9:16 on all three cuts (before the grain fix: up to 27 levels in ~750 grain pixels per cut).
+
+Lint (`transitions.field_issues`, `transitions.sequence_issues`, from `validate.slide_scene_issues`). ERROR: not a
+mapping, unknown key, bad `in` / `out`, `duration_s` outside (0, 2.4], a transition in image mode, `out: clear`
+without the slide's `duration`, `in: carry` on the first slide or after a slide that is not a map-mode `history_map`,
+or with a different `map:` frame (projection, bounds, basemap). WARN: the base layers' visibility / opacity differ
+from the previous slide's; the previous slide does not `clear` (hard cut of the data layers) or has no `duration`; the
+camera jumps at the cut at any format of `history.formats` (the previous camera at its `duration` ≠ this camera at 0,
+tolerance 1e-6) — start each beat's camera where the previous one ends; a `clear` fade that starts before the slide's
+last animation ends.
+
+**Clip timing** (`timing.py`): `Stage.load` makes a clip `max(duration, timeline end + theme clip.hold)`;
+`timing.timeline_end` mirrors the `history_map` timeline in Python and lint WARNs when a beat plus the theme's hold
+(2.4 s in `mazda-living-atlas`) overruns the slide's `duration` (the clip would render longer than declared). Equal to
+`Stage.tl.duration()` on every example (`tests/test_history_export.py`).
+
+**Export.** x264 runs single-threaded for history renders (`contract.X264_THREADS = 1`; env `KHORDEGIR_X264_THREADS`,
+`0` = let the encoder decide) so the same frames give the same MP4 bytes; the render manifest records it. A network
+(`network`, `hubs`, `links`) in image mode is a lint ERROR. Engagement labels (§11.14) are placed by the label placer
+along the arrow normal, avoiding unit tokens, labels and fixed boxes (Python ↔ JS twin).
+
+**Preview ↔ export.** The Studio preview (stage.html in the editor's iframe, editor bridge `load` / `seek`, not
+capture mode) and a png-seq export give identical frames at sampled times of every beat, inside the transition fades
+too (`tests/test_history_parity.py`, tolerance 0). The editor's `_seed` formula equals `project.py`'s (guarded).
+
+**Performance** (`tests/test_history_perf.py`, stress scene with 112 labels, 36 units, 51 links, 7 routes over
+changing territories and battle phases; 2-CPU arm64, Chromium): Python plan 33 ms; `Stage.load` ~0.3 s; per-frame
+`Stage.seek` median ~18 ms (p95 ≤ 31 ms); seek + PNG screenshot ~0.3 s per frame. Budgets ~4× those.
+
+Example: `examples/history-map-sequence` — four sourced beats on one natural_earth frame (Persia 539 → 525 BCE;
+Alexander's march to Gaugamela; after Gaugamela, Arrian 3.16; the Achaemenid roads), authored for 16:9 and 9:16,
+generated by `tools/build_sequence_example.py` (`--check` in CI).
+
+### 11.17 Framing each beat for every format — per-format cameras (HSD 1.10, engine 1.11.0, Phase 2.4 close-out, `khordegir/history/{map_plan,choreo,stage_math,layout}.py`)
+
+A landscape map frame at zoom ≥ 1 (cover) shows only a central vertical strip of itself in a 9:16 frame: the 16:9
+views of `history-map-sequence` lost Egypt, Sardis, Susa and Persepolis at 9:16, and beat 3's Alexander token sat
+under the sides key. Three additive pieces fix it; a slide without them renders exactly as before (16:9 render hashes
+of every example unchanged).
+
+**`camera_formats`** (slide key, `history_map` map mode; `contract.FIELD_SINCE ("scene", "camera_formats")` = 1.10,
+an ERROR in data declaring `hsd/1.9` or older):
+
+```yaml
+camera: {start: {x: 0.5, y: 0.5, zoom: 1}, keyframes: []}            # 16:9 (and every format not listed below)
+camera_formats:
+  '9:16':                                                            # a format of history.formats: 16:9 | 9:16 | 1:1
+    min_zoom: contain
+    start: {fit: [cap.memphis, cap.sardis, cap.pasargadae, cap.babylon], inset: boxes, padding: 72}
+    keyframes: []
+```
+
+The Stage uses `camera_formats[<format>]` when its viewport's aspect equals that format exactly
+(`map_plan.format_of` / `active_camera`, twin `H.carto.formatOf` / `activeCamera`), else `camera`. A 9:16 camera
+therefore never changes the 16:9 plan (`tests/test_history_framing.py` checks the 16:9 plan is identical with and
+without it). Every consumer reads the active camera: the planner, the template's legacy single move, the clip-timing
+lint, the carry-cut camera check (`transitions._end_camera`) and the camera lint (each entry linted at its format's
+size, messages prefixed `camera_formats.<fmt>:`). ERROR: not a mapping, unknown format, image mode (one camera there),
+an entry that is not a camera mapping; WARN: an entry for a format the project is not authored for.
+
+**Camera `min_zoom`** (choreography or single move): `"contain"` (the zoom at which the whole frame fits the viewport:
+contain scale / cover scale, `stage_math.contain_zoom`) or a number in [0.1, 1]. The viewport gets a floor
+`vp.zmin` (`stage_math.viewport_with_floor`, twin `H.viewportWithFloor`): zoom is clamped to [zmin, 8] and the camera
+centre only has to stay on the map (x, y in [0, 1]) — the map becomes a **framed inset**. The template then draws a
+paper mat (`atlasPaper`, `[data-map-mat]`) over everything outside the frame's screen rectangle, right above the base
+layers, with a 2 px neatline just outside the frame (off-screen when a frame edge is on the screen edge), and clips
+every map-space layer to the frame (`#hm-frame`: no territory, route or road on the mat). Labels, symbols, units and
+the fixed boxes draw over the mat. The rule is box-independent, so two beats with the same `min_zoom` clamp a carried
+view alike. Without `min_zoom` the clamp is the old one (zoom ≥ 1, centred when the map is smaller). With `min_zoom`
+explicit view / keyframe zooms may go down to the floor (lint range [floor, 8]).
+
+**View `inset: boxes`** (with `fit` or `focus`; `choreo._resolve_inset`, twin `H.carto.choreo.resolveInset`): the
+targets are fitted to (fit) and centred in the frame's **free band** (`map_plan.free_rect`, twin `H.carto.freeRect`):
+the full width between the lowest bottom of the fixed boxes in the upper half (title cartouche, date chip, phase card)
+and the highest top of those in the lower half (legend, sides key — `H.carto.unitsKeyBox` is the JS twin of
+`layout.units_key_box`). `padding` is kept on all four sides of the band; the fit's zoom is clamped to [zmin, 8]; the
+camera is then clamped like every view (a map edge can still shift it). The fixed boxes are camera-independent, so
+the planner computes them before the camera (`plan.free` = the band, or null when no view uses `inset`). Moving units
+are fitted where they are when the view is resolved (`pos_at`, §11.14).
+
+**Carry cuts at every format.** A beat that carries in starts on the previous beat's END view at each format. For a
+9:16 sequence the carried start views are written as explicit `{x, y, zoom}` resolved from the previous beat (the
+example's build tool does it, `portrait_views()`); `transitions.sequence_issues` checks every format of
+`history.formats` (tolerance 1e-6). Cut frames: max difference **0 levels** at 16:9 and at 9:16
+(`tests/test_history_multibeat.py`, both formats).
+
+**Framing lint** (`layout.framing_issues`, every map slide, every format of `history.formats`; reference format = 16:9
+when listed, else the first) — closes the 2.4 gap "unit tokens under fixed boxes are not checked":
+
+* **Key sites** — the drawn point symbols (places, point features, hub sites) whose priority is not `minor`. WARN at a
+  format when a key site is in shot (inside the 24 px safe frame and under no fixed box) at some camera rest of the
+  reference format but at none of this format's rests (t = 0 and the end of every camera segment): the 9:16 frame crops
+  out what 16:9 shows. The message names each site and why (outside the frame / under the legend …).
+* **Unit tokens** — WARN when a token on screen (`battle.token_box` at the unit's position at that time) overlaps a
+  fixed box (cartouche, date chip, phase card, legend, sides key) or is cut by the frame edge, at the camera rests and
+  at the end of each of the unit's moves, from the end of the map reveal on. A token wholly off screen is the
+  camera's framing, not a flaw. One WARN per slide and format listing every unit.
+
+The lint flags the pre-fix sequence (beats 1, 2, 4: sites; beat 3: `u.mac` under the sides key) and passes the fixed
+one; on `history-battle-phases` (16:9) it reports 8 tokens under the phase card / cartouche / sides key or cut at the
+edge during the camera's zoom-ins (an open item: re-framing that camera changes its render).
+
+Python ↔ JS parity (`tests/test_history_framing.py`): clamp with and without a floor, `viewport_with_floor`,
+`free_rect`, inset views, `units_key_box`, `format_of` / `active_camera` bit-identical; the whole-plan parity at
+1080×1920 / 1920×1080 (`tests/test_history_vertical.py`) covers the example's per-format cameras; the real stage at 9:16
+draws the mat at the planned frame rectangle and the planned camera (≤ 1e-12), not at 16:9, and Egypt (Memphis),
+Sardis, Babylon, Susa, Persepolis are in shot.
+
+### 11.18 Labels per format (HSD 1.11, engine 1.12.0, Phase 2.4 close-out, `map_plan.apply_label_formats`)
+
+A 9:16 frame fitted to a beat (§11.17) has less room than the 16:9 one, so the placer drops labels there that 16:9
+draws (beat 2 of `history-map-sequence`: Granicus, Siwa, Halicarnassus, Miletus). **`label_formats`** (slide key,
+`history_map` map mode; `contract.FIELD_SINCE ("scene", "label_formats")` = 1.11) changes a label's text and / or
+priority at one export format only:
+
+```yaml
+label_formats:
+  '9:16':                                   # a format of history.formats
+    battle.granicus: {label: Granicus, priority: primary}      # was "Granicus 334", secondary
+    site.siwa: {label: Siwa, priority: primary}                # was "Siwa (oracle of Amun)"
+```
+
+The keys are label ids: features, `places`, `polities` (one label per polity) and network `links`. The override is
+applied to the placer's requests before placement (`map_plan.apply_label_formats`, twin `H.carto.applyLabelFormats`),
+when the viewport's aspect equals the format exactly (`format_of`, §11.17): the text replaces the drawn text (and so
+the measured box); the rank becomes `PRIORITY_RANK[priority] + LABEL_CLASSES[cls].rank`. Every other format keeps the
+authored labels, so 16:9 plans and renders are unchanged. Lint (ERROR): not a mapping, image mode, unknown format,
+an id that is not labelled in the scene, an entry without `label` / `priority`, an unknown key, empty text, an unknown
+priority; WARN: a format the project is not authored for. A shortened label is the same name, not a different claim:
+the full label (and its date or note) stays in the 16:9 cut and the sources.
+
+Result on `history-map-sequence` at 9:16: Granicus and Siwa placed (the minor ports Miletus and Halicarnassus still
+give way). Not solved by it: beat 4's link label "Royal Road: 111 stations" — at t = 0 (the carried start view, a rest
+sample) the link's midpoint is off the left edge, and the placer does not know a link label only appears when its link
+is revealed (open item). Tests: `tests/test_history_framing.py` (9:16 placed, 16:9 / 1:1 plan identical, Python ↔ JS
+labels bit-identical at three sizes, lint errors).
 

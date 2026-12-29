@@ -384,6 +384,13 @@ def render_project(
         shard=shard,
     )
 
+    # Phase 2.4 (history/contract.X264_THREADS): a project with a history: block encodes with a pinned libx264 thread
+    # count on the CPU, so its MP4 bytes do not depend on the machine's cores or load (recorded in the manifest)
+    x264_pin: Optional[int] = None
+    if isinstance(proj.get("raw"), dict) and "history" in proj["raw"]:
+        from .history.contract import x264_threads
+        x264_pin = x264_threads()
+
     manifest_summary = {
         "schema": "khordegir-render-manifest",
         "version": 1,
@@ -393,6 +400,7 @@ def render_project(
         "output_format": output_format,
         "transparent": bool(transparent),
         "shard": shard,
+        "encoder": {"x264_threads": x264_pin, "pinned": x264_pin is not None},
         "jobs": [
             {
                 "index": j["index"],
@@ -567,7 +575,7 @@ def render_project(
                         srt_burnin_path=srt_for_ff,
                     )
                     from . import perf as _perf
-                    ff, ff_dec = _perf.popen_stream(ff_cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+                    ff, ff_dec = _perf.popen_stream(ff_cmd, pin_threads=x264_pin, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
                     assert ff.stdin is not None
                     ff_err = StderrDrain(ff.stderr)  # read while frames are written: a full stderr pipe would hang ffmpeg
                     last_png = None

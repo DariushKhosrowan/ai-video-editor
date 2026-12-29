@@ -44,7 +44,7 @@ def test_parse_version(text, want):
 def test_compatibility_rules():
     assert C.compatibility("hsd/1.0.0")[0]
     assert C.compatibility("hsd/1.0.9")[0]  # patch differences are compatible
-    ok, msg = C.compatibility("hsd/1.9")
+    ok, msg = C.compatibility("hsd/1.99")   # a minor newer than this engine knows (1.9 is current since Phase 2.4)
     assert not ok and "newer" in msg
     ok, msg = C.compatibility("hsd/2.0")
     assert not ok and "major" in msg

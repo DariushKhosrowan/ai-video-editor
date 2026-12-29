@@ -4,7 +4,7 @@
 its highlight), a battle phase card, an event or a camera keyframe ending later than ``duration - hold`` stretches the
 rendered clip past the slide's declared duration — the first renders of history-territories (24.4 s / 18.8 s for
 24 / 18 s slides) and history-battle-phases (38.2 s for 36 s) did exactly that. Python-side estimate of the timeline
-end (lint does not check this yet)."""
+end; since Phase 2.4 lint checks it too (history/timing.py, exact: tests/test_history_export.py)."""
 from __future__ import annotations
 
 import re

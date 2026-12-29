@@ -1947,6 +1947,7 @@
   S.load = async function (slide, opts = {}) {
     S._loadSeq = (S._loadSeq || 0) + 1;
     const loadSeq = S._loadSeq;
+    S._noClipFade = false; // set by a template whose clip opens on the previous clip's last frame (history_map map_transition in: carry)
     if (S.stop) S.stop(false);
     const reqTheme = opts.theme || (slide && slide.theme);
     if (reqTheme) S.useTheme(reqTheme);
@@ -2250,7 +2251,7 @@
     }
     // Transition in (default "soft-fade" matches classic .fadein); calm cinema beats get their own (stage/calm.js)
     const isCalm = Boolean(S.calm && S.calm.isOn(slide)) && !isTrans;
-    if (!isTrans && !isCalm) {
+    if (!isTrans && !isCalm && !S._noClipFade) {
       if (S.fx && S.fx.transitionIn) {
         S.fx.transitionIn(stage, slide, th);
       } else {

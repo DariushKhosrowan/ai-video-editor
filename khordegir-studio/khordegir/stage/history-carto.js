@@ -363,6 +363,51 @@
     return [T.left, T.top, w + 2 * T.pad_x + 8, h + 8];
   };
 
+  /* Phase 2.4 vertical layout (labels.py PORTRAIT, wrap_lines / cartouche_portrait / legend_portrait) */
+  C.wrapLines = function (text, size, weight, ls, maxW) {
+    const words = String(text).split(" ").filter((w) => w !== "");
+    const lines = [];
+    let cur = "";
+    words.forEach((w) => {
+      const cand = cur === "" ? w : cur + " " + w;
+      if (cur !== "" && C.textWidth(cand, size, weight, ls) > maxW) { lines.push(cur); cur = w; } else cur = cand;
+    });
+    if (cur !== "") lines.push(cur);
+    return lines;
+  };
+  C.cartouchePortrait = function (title, periodLabel, width) {
+    const T = LB.cartouche, P = LB.portrait;
+    if (!title && !periodLabel) return null;
+    const maxW = width - 2 * P.side - 2 * T.pad_x - 8;
+    const tl = title ? C.wrapLines(title, T.title, 600, 0.0, maxW) : [];
+    const pl = periodLabel ? C.wrapLines(periodLabel.toUpperCase(), T.period, 400, T.period_ls, maxW) : [];
+    let w = 0.0, h = T.pad_top + T.pad_bottom;
+    tl.forEach((ln) => { const x = C.textWidth(ln, T.title, 600); w = x > w ? x : w; });
+    h = h + T.title * 1.1 * tl.length;
+    pl.forEach((ln) => { const x = C.textWidth(ln, T.period, 400, T.period_ls); w = x > w ? x : w; });
+    if (pl.length) h = h + 6 + T.period * 1.2 * pl.length;
+    return { box: [P.side, P.top, w + 2 * T.pad_x + 8, h + 8], title_lines: tl, period_lines: pl };
+  };
+  C.legendPortrait = function (rows, title, position, width, height) {
+    if (!rows.length) return null;
+    const L = LB.legend, P = LB.portrait;
+    if (K.legend_positions.indexOf(position) < 0) position = K.legend_positions[0];
+    let tw = 0.0;
+    rows.forEach((r) => { const x = C.textWidth(r.text, L.text_size, 400); tw = x > tw ? x : tw; });
+    const th = title ? C.textWidth(title, L.title_size, 600, 0.08) : 0.0;
+    const head = title ? L.title_size * 1.6 : 0.0;
+    const col = L.swatch + 12 + tw;
+    let cols = 1, w = L.pad * 2 + col, h = L.pad * 2 + rows.length * L.row + head;
+    const w2 = L.pad * 2 + 2 * col + P.legend_col_gap;
+    if (h > P.legend_max_h * height && rows.length > 1 && w2 <= width - 2 * P.side) {
+      cols = 2; w = w2; h = L.pad * 2 + Math.floor((rows.length + 1) / 2) * L.row + head;
+    }
+    if (th + L.pad * 2 > w) w = th + L.pad * 2;
+    const x = /right$/.test(position) ? width - P.side - w : P.side;
+    const y = /^bottom/.test(position) ? height - P.bottom - h : P.top;
+    return { box: [x, y, w, h], cols, col_w: col };
+  };
+
   /* ------------------------------------------------------------------ camera choreography (choreo.py, Phase 2.2) */
   const CHO = K.choreo;
   const isObj = (v) => v != null && typeof v === "object" && !Array.isArray(v);
@@ -401,9 +446,37 @@
     pts.forEach(([u, v]) => { if (u < x0) x0 = u; if (u > x1) x1 = u; if (v < y0) y0 = v; if (v > y1) y1 = v; });
     return [x0, y0, x1, y1];
   };
-  CH.resolveView = function (view, prev, pos, vp) {
+  /* Phase 2.4 (choreo.py _resolve_inset): fit / focus inside the free rect [x0, y0, x1, y1] (the viewport minus the
+     fixed boxes), the targets' centre at the rect's centre */
+  CH.resolveInset = function (v, prev, pos, vp, free) {
+    let x = prev.x, y = prev.y, z = prev.zoom;
+    const pts = [];
+    if (v.fit != null) (Array.isArray(v.fit) ? v.fit : []).forEach((i) => { (pos[String(i)] || []).forEach((q) => pts.push(q)); });
+    else (pos[String(v.focus)] || []).forEach((q) => pts.push(q));
+    const b = CH.bbox(pts);
+    if (!b) return H.clampCamera({ x, y, zoom: z }, vp);
+    const rw = free[2] - free[0], rh = free[3] - free[1];
+    if (v.fit != null) {
+      const pad = isNum(v.padding) ? +v.padding : CHO.default_fit_padding;
+      const bw = (b[2] - b[0]) * vp.mw * vp.base, bh = (b[3] - b[1]) * vp.mh * vp.base;
+      const zx = bw > 0 ? (rw - 2 * pad) / bw : null, zy = bh > 0 ? (rh - 2 * pad) / bh : null;
+      if (zx !== null && zy !== null) z = zx < zy ? zx : zy;
+      else if (zx !== null) z = zx;
+      else if (zy !== null) z = zy;
+    }
+    if (isNum(v.zoom)) z = +v.zoom;
+    const floor = vp.zmin != null ? vp.zmin : HC.camera.min_zoom;
+    z = z < floor ? floor : z > HC.camera.max_zoom ? HC.camera.max_zoom : z;
+    const s = vp.base * z;
+    const cx = (free[0] + free[2]) / 2, cy = (free[1] + free[3]) / 2;
+    x = (b[0] + b[2]) / 2 - (cx - vp.w / 2) / (vp.mw * s);
+    y = (b[1] + b[3]) / 2 - (cy - vp.h / 2) / (vp.mh * s);
+    return H.clampCamera({ x, y, zoom: z }, vp);
+  };
+  CH.resolveView = function (view, prev, pos, vp, free) {
     const v = isObj(view) ? view : {};
     let x = prev.x, y = prev.y, z = prev.zoom;
+    if (v.inset === "boxes" && (v.fit != null || v.focus != null)) return CH.resolveInset(v, prev, pos, vp, free || [0, 0, vp.w, vp.h]);
     if (v.fit != null) {
       const pts = [];
       (Array.isArray(v.fit) ? v.fit : []).forEach((i) => { (pos[String(i)] || []).forEach((q) => pts.push(q)); });
@@ -463,11 +536,11 @@
   /* Phase 3.2 hooks (choreo.py build_track): posAt(t) → {id: points} of moving units merged over the static positions;
      extraWindows {id: [start, end]} (battle phases) a keyframe may start "on" (events win a shared id) */
   const posMerged = (pos, posAt, t) => (posAt ? Object.assign({}, pos, posAt(t)) : pos);
-  CH.buildTrack = function (camera, scene, frame, vp, follow, posAt, extraWindows) {
+  CH.buildTrack = function (camera, scene, frame, vp, follow, posAt, extraWindows, free) {
     const cam = isObj(camera) ? camera : {};
     const pos = CH.itemPositions(scene, frame);
     const windows = Object.assign({}, extraWindows || {}, CH.eventWindows(scene.events));
-    const start = CH.resolveView(cam.start, H.clampCamera({ x: 0.5, y: 0.5, zoom: 1.0 }, vp), posMerged(pos, posAt, 0.0), vp);
+    const start = CH.resolveView(cam.start, H.clampCamera({ x: 0.5, y: 0.5, zoom: 1.0 }, vp), posMerged(pos, posAt, 0.0), vp, free);
     const pending = [];
     (Array.isArray(cam.keyframes) ? cam.keyframes : []).forEach((kf, i) => {
       if (!isObj(kf)) return;
@@ -484,7 +557,7 @@
     pending.forEach(([, , s0]) => {
       const seg = Object.assign({}, s0);
       seg.from = prev;
-      if (seg.kind === "move") { seg.to = CH.resolveView(seg._to, prev, posMerged(pos, posAt, seg.t1), vp); delete seg._to; prev = seg.to; }
+      if (seg.kind === "move") { seg.to = CH.resolveView(seg._to, prev, posMerged(pos, posAt, seg.t1), vp, free); delete seg._to; prev = seg.to; }
       else prev = RT.finishFollow(seg, prev, vp).end_view;
       segs.push(seg);
     });
@@ -753,6 +826,55 @@
 
   /* ------------------------------------------------------------------ the whole plan (map_plan.py) */
   const parse = (v) => { if (typeof v !== "string") return v; try { return JSON.parse(v); } catch (_) { return null; } };
+  /* Phase 2.4 (HSD 1.10, map_plan.py): per-format cameras, zoom floor, the free band for `inset: boxes` views */
+  C.formatOf = function (width, height) {
+    const F = HC.formats;
+    for (const k of Object.keys(F)) { if (F[k][0] * height === F[k][1] * width) return k; }
+    return null;
+  };
+  C.activeCamera = function (slide, width, height) {
+    const cf = parse(slide.camera_formats);
+    if (isObj(cf)) {
+      const fmt = C.formatOf(width, height);
+      if (fmt !== null && Object.prototype.hasOwnProperty.call(cf, fmt)) return parse(cf[fmt]);
+    }
+    return parse(slide.camera);
+  };
+  /* Phase 2.4 (HSD 1.11, map_plan.py apply_label_formats): label_formats[format][id] = {label, priority} */
+  C.applyLabelFormats = function (reqs, slide, width, height) {
+    const lf = parse(slide.label_formats);
+    if (!isObj(lf)) return;
+    const fmt = C.formatOf(width, height);
+    const over = fmt !== null && Object.prototype.hasOwnProperty.call(lf, fmt) ? parse(lf[fmt]) : null;
+    if (!isObj(over)) return;
+    reqs.forEach((q) => {
+      const o = Object.prototype.hasOwnProperty.call(over, q.id) ? over[q.id] : null;
+      if (!isObj(o)) return;
+      if (typeof o.label === "string" && o.label.trim()) q.text = o.label;
+      if (typeof o.priority === "string" && Object.prototype.hasOwnProperty.call(K.priority_rank, o.priority)) {
+        q.rank = K.priority_rank[o.priority] + K.label_classes[q.cls].rank;
+      }
+    });
+  };
+  C.slideViewport = function (camera, width, height, frame) {
+    let vp = H.viewport(width, height, frame.width, frame.height, "cover");
+    if (isObj(camera) && "min_zoom" in camera) vp = H.viewportWithFloor(vp, camera.min_zoom);
+    return vp;
+  };
+  C.freeRect = function (boxes, width, height) {
+    let top = 0.0, bottom = +height;
+    boxes.forEach((b) => {
+      if (b[1] + b[3] / 2 < height / 2) { const e = b[1] + b[3]; if (e > top) top = e; }
+      else if (b[1] < bottom) bottom = b[1];
+    });
+    if (bottom < top) bottom = top;
+    return [0.0, top, +width, bottom];
+  };
+  C.usesInset = function (camera) {
+    if (!CH.isChoreography(camera)) return false;
+    const views = [camera.start].concat((Array.isArray(camera.keyframes) ? camera.keyframes : []).filter(isObj).map((k) => k.to));
+    return views.some((v) => isObj(v) && v.inset != null);
+  };
   C.cameraSamples = function (camera, vp, n = LB.samples) {
     let raw = parse(camera) || {};
     if (typeof raw !== "object" || Array.isArray(raw)) raw = {};
@@ -773,8 +895,8 @@
     ["hubs", "links", "network"].forEach((k) => { if (slide[k] != null) scene[k] = parse(slide[k]); });   // Phase 4.2 networks
     const stack = C.layerStack(parse(slide.layers));
     const visible = stack.filter((x) => x.visible).map((x) => x.id);
-    const vp = H.viewport(width, height, frame.width, frame.height, "cover");
-    let camera = parse(slide.camera);
+    let camera = C.activeCamera(slide, width, height);   // Phase 2.4: camera_formats[format] or camera
+    const vp = C.slideViewport(camera, width, height, frame);
     let track = null, rest = null, cams;
     scene.events = parse(slide.events) || [];
     scene.polities = parse(slide.polities) || [];
@@ -786,34 +908,62 @@
     const bp = C.battlePlan(slide, frame);   // Phase 3.2: unit movements / phases (null without units or phases)
     const NW = H.network;   // Phase 4.2 (history-network.js): hubs, links, flows; null without a network
     const net = NW ? NW.plan(scene, frame, frame.width, frame.height) : null;
-    if (follow.length && !CH.isChoreography(camera)) camera = C.legacyAsChoreography(camera);
-    if (CH.isChoreography(camera)) {   // Phase 2.2: keyframes (+ follow segments); labels checked along the whole path
-      const hk = C.battleHooks(bp);
-      track = CH.buildTrack(camera, scene, frame, vp, follow, hk.posAt, hk.extraWindows);
-      const smp = CH.samples(track, vp);
-      cams = smp.map((r) => r[0]);
-      rest = smp.map((r) => r[1]);
-    } else {
-      cams = C.cameraSamples(slide.camera, vp);
-    }
-    const syms = C.symbolItems(scene, frame, visible);
-    syms.forEach((s) => { s.pts = cams.map((c) => H.toViewport(s.u, s.v, c, vp)); });
+    // fixed boxes (camera-independent; Phase 2.4: computed before the camera so `inset: boxes` views can avoid them)
     const legend = parse(slide.legend) || {};
     const showLegend = visible.indexOf("legend") >= 0 && (legend.show === undefined ? true : legend.show) === true;
     let rows = showLegend ? C.legendItems(scene, visible, !!spec.basemap) : [];
     if (terr && showLegend) rows = TR.legendRows(rows, scene, terr, visible);
     if (showLegend && net !== null) rows = rows.concat(NW.legendRows(scene));
-    const lbox = showLegend ? C.legendBox(rows, legend.title != null ? String(legend.title) : "Legend",
-      legend.position != null ? String(legend.position) : "bottom_right", width, height) : null;
-    const cbox = C.cartoucheBox(String(slide.title || ""), String(slide.period_label || ""));
+    const portrait = height > width;   // Phase 2.4: vertical layout of the fixed boxes (labels.py PORTRAIT)
+    const layout = { portrait, title_lines: null, period_lines: null, legend_cols: 1, legend_col_w: null };
+    const lTitle = legend.title != null ? String(legend.title) : "Legend", lPos = legend.position != null ? String(legend.position) : "bottom_right";
+    let lbox, cbox;
+    if (portrait) {
+      const lp = showLegend ? C.legendPortrait(rows, lTitle, lPos, width, height) : null;
+      lbox = lp ? lp.box : null;
+      if (lp) { layout.legend_cols = lp.cols; layout.legend_col_w = lp.col_w; }
+      const cp = C.cartouchePortrait(String(slide.title || ""), String(slide.period_label || ""), width);
+      cbox = cp ? cp.box : null;
+      if (cp) { layout.title_lines = cp.title_lines; layout.period_lines = cp.period_lines; }
+    } else {
+      lbox = showLegend ? C.legendBox(rows, lTitle, lPos, width, height) : null;
+      cbox = C.cartoucheBox(String(slide.title || ""), String(slide.period_label || ""));
+    }
+    let chip = terr ? TR.chipBox(terr, cbox) : null;
+    if (chip && portrait && !cbox) chip = [chip[0], LB.portrait.top, chip[2], chip[3]];
+    let pbox = null;
+    if (bp) {   // Phase 3.2: the phase indicator
+      pbox = H.units.battle.phaseBox(bp.phases, width);
+      if (pbox && portrait) {   // under the cartouche / date chip, left-aligned, at most the frame's inner width
+        const P = LB.portrait;
+        let below = P.top - P.gap;
+        [cbox, chip].forEach((b) => { if (b && b[1] + b[3] > below) below = b[1] + b[3]; });
+        const pw = pbox[2] < width - 2 * P.side ? pbox[2] : width - 2 * P.side;
+        pbox = [P.side, below + P.gap, pw, pbox[3]];
+      }
+    }
+    let free = null;
+    if (C.usesInset(camera)) {   // Phase 2.4: the free band between the fixed boxes (incl. the sides key)
+      const kb = C.unitsKeyBox(slide, bp, lbox, frame, width, height);
+      free = C.freeRect([cbox, chip, pbox, lbox, kb].filter(Boolean), width, height);
+    }
+    if (follow.length && !CH.isChoreography(camera)) camera = C.legacyAsChoreography(camera);
+    if (CH.isChoreography(camera)) {   // Phase 2.2: keyframes (+ follow segments); labels checked along the whole path
+      const hk = C.battleHooks(bp);
+      track = CH.buildTrack(camera, scene, frame, vp, follow, hk.posAt, hk.extraWindows, free);
+      const smp = CH.samples(track, vp);
+      cams = smp.map((r) => r[0]);
+      rest = smp.map((r) => r[1]);
+    } else {
+      cams = C.cameraSamples(camera, vp);
+    }
+    const syms = C.symbolItems(scene, frame, visible);
+    syms.forEach((s) => { s.pts = cams.map((c) => H.toViewport(s.u, s.v, c, vp)); });
     const obstacles = C.symbolBoxes(syms);
     if (cbox) obstacles.push(cams.map(() => cbox));
     if (lbox) obstacles.push(cams.map(() => lbox));
-    const chip = terr ? TR.chipBox(terr, cbox) : null;
     if (chip) obstacles.push(cams.map(() => chip));
-    let pbox = null;
     if (bp) {   // Phase 3.2: the phase indicator and the unit tokens (where they rest) are fixed obstacles
-      pbox = H.units.battle.phaseBox(bp.phases, width);
       if (pbox) obstacles.push(cams.map(() => pbox));
       C.unitObstacles(slide, frame, bp, cams, vp).forEach((o) => obstacles.push(o));
     }
@@ -824,15 +974,105 @@
       reqs = reqs.filter((q) => !sids[q.id]).concat(TR.labelRequests(terr, scene, frame, frame.width, frame.height, visible));
     }
     reqs = reqs.concat(NW ? NW.labelRequests(net, visible) : []);   // Phase 4.2: link labels
+    C.applyLabelFormats(reqs, slide, width, height);   // Phase 2.4 (HSD 1.11): per-format label text / priority
     reqs.forEach((q) => { q.pts = cams.map((c) => H.toViewport(q.u, q.v, c, vp)); });
     if (net !== null) {   // Phase 4.2: hub rings are obstacles; a hub site's label sits outside its ring
       NW.ringBoxes(net, cams, vp).forEach((b) => obstacles.push(b));
       NW.widenHubLabels(reqs, net);
     }
     const placed = C.place(reqs, width, height, obstacles, rest);
+    let eng = null;
+    if (bp && bp.engagements.some((e) => e.label)) {   // Phase 2.4: engagement labels avoid unit tokens
+      eng = C.engageOffsets(slide, frame, bp, track, vp, placed, reqs, [cbox, lbox, chip, pbox].filter(Boolean), width, height);
+    }
     return { frame: frame.describe(), stack, cameras: cams, symbols: syms, labels: placed,
       legend: { rows, box: lbox }, cartouche: cbox, track, rest, routes, territories: terr, chip, battle: bp, phase_box: pbox, network: net,
-      _frame: frame, _vp: vp, _requests: reqs };
+      engage_labels: eng, layout, free, _frame: frame, _vp: vp, _requests: reqs };
+  };
+  /* Phase 2.4 (map_plan.py engage_label_offsets): engagement id → [offset along the arrow's normal, horizontal shift] —
+     the first slot whose label box overlaps no unit token / map label / fixed box / earlier engagement label and stays
+     inside the safe frame at every sampled moment it shows; else the slot with the fewest hits (ties: the earlier) */
+  C.cameraFn = function (slide, track, vp) {
+    if (track) return (t) => CH.cameraAt(t, track, vp);
+    let raw = C.activeCamera(slide, vp.w, vp.h) || {};
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) raw = {};
+    const move = { from: H.parseCamera(raw.from || raw.to), to: H.parseCamera(raw.to || raw.from), at_s: +raw.at_s || 0,
+      duration_s: +raw.duration_s || 0, ease: raw.ease || HC.default_ease };
+    return (t) => H.cameraAt(t, move, vp);
+  };
+  C.engageOffsets = function (slide, frame, bp, track, vp, placed, reqs, fixed, width, height) {
+    const BB = H.units.battle, EL = HC.units.battle.engage_label, FADE = HC.units.battle.engage_fade_s;
+    const camAt = C.cameraFn(slide, track, vp), aspect = bp.aspect;
+    const items = {};
+    H.units.plan(slide, frame.width / frame.height).forEach((it) => { items[it.id] = it; });
+    const toks = [];
+    bp.order.forEach((uid) => {
+      const it = items[uid], tr = bp.units[uid];
+      const box = it ? BB.tokenBox(it, tr.versions, tr.states.length > 0) : null;
+      if (box) toks.push([uid, box]);
+    });
+    const req = {};
+    reqs.forEach((q) => { req[q.id] = q; });
+    const labs = placed.filter((x) => x.placed).map((x) => [req[x.id], x]);
+    const done = [], out = {};
+    const geom = (e, t, cam) => {
+      const r = BB.engageAt(e, t);
+      if (!(r.o * r.p > 0)) return null;
+      const a = BB.unitAt(bp.units[e.a], t, aspect), b = BB.unitAt(bp.units[e.b], t, aspect);
+      const [ax, ay] = H.toViewport(a.u, a.v, cam, vp), [bx, by] = H.toViewport(b.u, b.v, cam, vp);
+      const dx = bx - ax, dy = by - ay, ln = Math.sqrt(dx * dx + dy * dy);
+      const ux = ln > 0 ? dx / ln : 1.0, uy = ln > 0 ? dy / ln : 0.0;
+      let sx, sy, ex, ey;
+      if (ln - EL.start_px - EL.end_px > 0) {
+        sx = ax + ux * EL.start_px; sy = ay + uy * EL.start_px; ex = bx - ux * EL.end_px; ey = by - uy * EL.end_px;
+      } else {
+        sx = (ax + bx) / 2; sy = (ay + by) / 2; ex = sx; ey = sy;
+      }
+      return [(sx + ex) / 2, (sy + ey) / 2, ux, uy];
+    };
+    const boxAt = (g, sl, w) => {
+      const h = EL.size * LB.line_height + 2 * EL.pad;
+      return [g[0] - g[3] * sl[0] + sl[1] - w / 2, g[1] + g[2] * sl[0] - h / 2, w, h];
+    };
+    bp.engagements.forEach((e) => {
+      if (!e.label) return;
+      const text = String(e.label) + (e.uncertain ? " (?)" : "");
+      const w = C.textWidth(text, EL.size, 600) + 2 * EL.pad;
+      const tEnd = e.t1 + FADE;
+      const frames = [];
+      for (let k = 0; k < EL.samples; k++) {
+        const t = e.t0 + (tEnd - e.t0) * k / (EL.samples - 1);
+        const cam = camAt(t);
+        const g = geom(e, t, cam);
+        if (!g) continue;
+        const obs = fixed.slice();
+        toks.forEach(([uid, tb]) => {
+          const st = BB.unitAt(bp.units[uid], t, aspect);
+          const [x, y] = H.toViewport(st.u, st.v, cam, vp);
+          obs.push([x + tb[0], y + tb[1], tb[2], tb[3]]);
+        });
+        labs.forEach(([q, pl]) => { const [x, y] = H.toViewport(q.u, q.v, cam, vp); obs.push([x + pl.dx, y + pl.dy, pl.w, pl.h]); });
+        done.forEach(([pe, poff, pw]) => { const pg = geom(pe, t, cam); if (pg) obs.push(boxAt(pg, poff, pw)); });
+        frames.push([g, obs]);
+      }
+      let best = [EL.offsets[0], 0.0], bestN = null;
+      outer: for (const off of EL.offsets) {
+        for (const sh of EL.shifts) {
+          const sl = [off, sh * w];
+          let n = 0;
+          frames.forEach(([g, obs]) => {
+            const bx = boxAt(g, sl, w);
+            if (bx[0] < LB.margin || bx[1] < LB.margin || bx[0] + bx[2] > width - LB.margin || bx[1] + bx[3] > height - LB.margin) n += 1;
+            obs.forEach((o) => { if (hit(bx, o)) n += 1; });
+          });
+          if (bestN === null || n < bestN) { best = sl; bestN = n; }
+          if (n === 0) break outer;
+        }
+      }
+      out[e.id] = best;
+      done.push([e, best, w]);
+    });
+    return out;
   };
   /* Phase 3.2 (map_plan.py battle_plan / battle_hooks / unit_obstacles): the battle timeline lives in
      Stage.history.units.battle (history-units.js, loaded after this file; called at plan time only) */
@@ -864,6 +1104,46 @@
       });
     });
     return out;
+  };
+  /* Phase 2.4 (layout.py units_key_box): the sides key box [x, y, w, h] as template.js buildUnits places it (null
+     without sides + units); bundled-font metrics, the template's paddings */
+  const KEY = { pad: 14, row: 30, sub: 22, sw: 22, ts: 20, ss: 16, gap: 14, note: 24 };
+  C.unitsKeyBox = function (slide, bp, lb, frame, width, height) {
+    const UJ = H.units;
+    const sides = (parse(slide.sides) || []).filter(isObj);
+    const units = parse(slide.units);
+    if (!sides.length || !(Array.isArray(units) && units.length) || !UJ) return null;
+    const items = UJ.plan(slide, frame.width / frame.height);
+    const note = items.some((x) => x.placement === "schematic") ? "Unit positions schematic" : null;
+    let w = 0.0;
+    let bh = KEY.pad * 2 + (note ? KEY.note : 0.0);
+    const vLines = (v) => [v.strength, v.casualties ? "losses: " + v.casualties : null].filter(Boolean);
+    sides.forEach((x) => {
+      const t = String(x.label || x.id);
+      const st = isObj(x.strength) ? UJ.strengthLabel(x.strength) : null;
+      const vs = bp && (bp.sides[x.id] || []).length > 1 ? bp.sides[x.id] : null;
+      const tw = C.textWidth(t, KEY.ts, 400); if (tw > w) w = tw;
+      let nSub = 0;
+      if (vs) {
+        vs.forEach((v) => vLines(v).forEach((ln) => { const sx = C.textWidth(ln, KEY.ss, 400); if (sx > w) w = sx; }));
+        nSub = Math.max(...vs.map((v) => vLines(v).length));
+      } else if (st) { const sx = C.textWidth(st, KEY.ss, 400); if (sx > w) w = sx; nSub = 1; }
+      bh = bh + KEY.row + KEY.sub * nSub;
+    });
+    if (note) { const tw = C.textWidth(note, KEY.ss, 400); if (tw > w + KEY.sw + 10) w = tw - KEY.sw - 10; }
+    const bw = KEY.pad * 2 + KEY.sw + 10 + w;
+    const portrait = height > width;
+    let x0 = lb ? (lb[0] + lb[2] / 2 > width / 2 ? lb[0] + lb[2] - bw : lb[0]) : 64.0;
+    x0 = Math.max(24.0, Math.min(x0, width - 24 - bw));
+    if (!lb && portrait) x0 = Math.max(24.0, Math.min(LB.portrait.side, width - 24 - bw));
+    let y0 = lb ? lb[1] - bh - KEY.gap : height - (portrait ? LB.portrait.bottom : 64.0) - bh;
+    if (lb && y0 < 24) {
+      const right = lb[0] + lb[2] / 2 > width / 2;
+      x0 = right ? lb[0] - KEY.gap - bw : lb[0] + lb[2] + KEY.gap;
+      x0 = Math.max(24.0, Math.min(x0, width - 24 - bw));
+      y0 = Math.max(24.0, lb[1] + lb[3] - bh);
+    }
+    return [x0, y0, bw, bh];
   };
 
   /* ------------------------------------------------------------------ basemaps (generated history-geodata.js) */

@@ -17,9 +17,11 @@ from . import routes as R
 from . import contract as C
 from . import formations as F
 from . import labels as L
+from . import map_plan as MP
 from . import projection as P
 from . import stage_math as M
 from . import territories as TR
+from . import transitions as TRN
 from . import timeline_math as TM
 from . import units as U
 from . import network as NW
@@ -52,7 +54,9 @@ def stage_payload(registry_path: Path = BUILTIN_REGISTRY) -> Dict[str, Any]:
         "ease_tokens": dict(C.EASE_TOKENS),
         "default_ease": M.DEFAULT_EASE,
         "atlas_tokens": dict(C.ATLAS_TOKENS),
-        "camera": {"min_zoom": M.MIN_ZOOM, "max_zoom": M.MAX_ZOOM, "fits": list(M.FITS)},
+        "camera": {"min_zoom": M.MIN_ZOOM, "max_zoom": M.MAX_ZOOM, "fits": list(M.FITS),
+                   "min_zoom_floor": M.MIN_ZOOM_FLOOR},  # min_zoom_floor: HSD 1.10 camera min_zoom (Phase 2.4)
+        "formats": {k: list(v) for k, v in MP.FORMAT_SIZES.items()},  # Phase 2.4: camera_formats keys
         "assets": assets,
         "carto": carto_payload(),
         # Phase 4.1 timeline engine (history_timeline): layout constants, tick steps, display vocab
@@ -125,6 +129,7 @@ def battle_payload() -> Dict[str, Any]:
         "unit_states": list(B.UNIT_STATES), "state_fill": dict(B.STATE_FILL), "state_symbol": dict(B.STATE_SYMBOL),
         "uncertain": list(B.UNCERTAIN), "phase_tags": dict(B.PHASE_TAGS), "engage_draw_s": B.ENGAGE_DRAW_S,
         "engage_draw_frac": B.ENGAGE_DRAW_FRAC, "engage_fade_s": B.ENGAGE_FADE_S, "engage_ease": B.ENGAGE_EASE,
+        "engage_label": {k: (list(v) if isinstance(v, list) else v) for k, v in B.ENGAGE_LABEL.items()},
         "phase_fade_s": B.PHASE_FADE_S, "phase_box": dict(B.PHASE_BOX), "token": dict(B.TOKEN),
         "eases": list(M.EASES), "default_ease": M.DEFAULT_EASE,
     }
@@ -151,7 +156,11 @@ def carto_payload() -> Dict[str, Any]:
                              "text_size": L.LEGEND_TEXT_SIZE, "title_size": L.LEGEND_TITLE_SIZE, "margin": L.LEGEND_MARGIN},
                   "cartouche": {"left": L.CART_LEFT, "top": L.CART_TOP, "pad_x": L.CART_PAD_X, "pad_top": L.CART_PAD_TOP,
                                 "pad_bottom": L.CART_PAD_BOTTOM, "title": L.CART_TITLE, "period": L.CART_PERIOD,
-                                "period_ls": L.CART_PERIOD_LS}},
+                                "period_ls": L.CART_PERIOD_LS},
+                  "portrait": dict(L.PORTRAIT)},
+        # Phase 2.4 transitions between map beats (history/transitions.py)
+        "transitions": {"in": list(TRN.IN_MODES), "out": list(TRN.OUT_MODES), "default_s": TRN.DEFAULT_S,
+                        "base_layers": list(TRN.BASE_LAYERS)},
         # Phase 2.2 camera choreography (history/choreo.py)
         "choreo": {"default_fit_padding": CH.DEFAULT_FIT_PADDING, "sample_eases": list(CH.SAMPLE_EASES)},
         "routes": {"kinds": list(R.ROUTE_KINDS), "actions": list(R.ROUTE_ACTIONS), "style_keys": list(R.ROUTE_STYLE_KEYS),
