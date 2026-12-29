@@ -174,7 +174,7 @@ static subject, export ≥ live.
 | 5b Recording (server) | ✅ `Recorder.camera_start/stop` + `/live/rec/camera/start|stop`: `<take>.camera.webm|mp4` streamed through `/live/rec/append` with its own id, `<take>.presenter.json` (offset, settings, sorted layout timeline); recordings list ignores the camera file; an empty camera is dropped; `tests/test_presenter_recording.py` | c8f7ea3 |
 | 6 Export job | ✅ Finish step `presenter` ("Cut out the presenter (high quality)") after `visuals`, before `mux`, only for single takes re-rendered crisp that have `<take>.presenter.json` + a camera file (cutout not switched off); resumable 10 s chunks in the step's checkpoint dir, cached on the sidecar + camera + slide content; progress through the jobs system; model missing → key matte, model error → retried with the live-quality matte, reason logged and in the result (`presenter.fallback`); `tests/test_presenter_export.py` | 5e0cc9a |
 | 7a Browser tests | ✅ `tests/test_presenter_browser.py` (headless Chromium, SwiftShader WebGL2): live cutout on synthetic white-wall frames (IoU ≥ 0.95, white-shirt recall ≥ 0.9, < 1 % wall left), still-subject edge flicker < 0.01; Studio hotkeys Alt+1..4 layouts, Alt+5 cycles looks, Alt+0 toggles the cutout → server presenter state → stage layer. `desktop/` not touched, so no Node tests needed | 1b4d287 |
-| 7 Docs & shots | 🟡 docs ✅ STUDIO-FEATURES.md "Camera & cutout — Presenter Studio" (features, hotkeys, menu, yaml keys, white-wall lighting tips) (this commit); stills next | |
+| 7 Docs & shots | ✅ STUDIO-FEATURES.md "Camera & cutout — Presenter Studio" (1ad67ed); before/after stills of all 7 looks + Camera panel screenshot in `shots/` (export compositor + MODNet on the licence-clean test frame `shots/src/`), edge fixes found on them + `tests/test_presenter_edges.py` | (this commit) |
 | 8 PR & merge | ☐ | |
 
 ### Decisions & why
@@ -197,6 +197,15 @@ static subject, export ≥ live.
 * Export uses the HQ cutout only when the slides are re-rendered crisp (the as-recorded picture already contains the live
   cutout filmed with the stage). Sessions (multi-part takes) keep the live cutout for now — each part has its own camera
   file; joining them is future work.
+* **Edge fixes from the real-footage stills (phase 7):** (1) the export path un-mixed the wall twice (Matter.foreground
+  and again in grade_person) → a black ring on dark hair / sweater edges on the Black set; now once, in
+  `matting.unmix_edges`, which also takes the person's interior colour (pushed outward) where the un-mix leaves the colour
+  range, α < ~0.5, or the pixel still looks like the wall (no white fringe). (2) Auto exposure brightened the face by
+  +0.6 stop because a navy sweater pulled the mean down → capped so the brightest 1 % stays ≤ 0.9. (3) `place()` crashed
+  (negative PIL box) on a fractional rect edge — hit by Calm study / Library / Modern studio framing.
+* Still to do (live GPU engine): port the same edge-colour rule and highlight cap to `cutout-gl.js` (the live preview
+  can still show a faint dark line on dark hair); the Camera panel's chips used undefined theme variables (dark text on
+  dark chips in the light theme) — fixed to `--k-surface` / `--k-line-strong`.
 * Next: browser tests → docs → stills → full tests, PR, merge.
 
 * Phase 4 (live, WebGL2 in headless Chromium/SwiftShader): synthetic frames IoU 0.998, white-shirt recall 1.0, edge MAE

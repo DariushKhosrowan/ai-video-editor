@@ -261,14 +261,40 @@ class Matter:
         return a.astype(F32)
 
     def foreground(self, frame: np.ndarray, alpha: np.ndarray) -> np.ndarray:
-        """De-halo: un-mix the wall colour from the edge pixels: F = (I − (1−α)·wall) / α."""
+        """De-halo: un-mix the wall colour from the edge pixels: F = (I − (1−α)·wall) / α (see :func:`unmix_edges`)."""
         f = frame.astype(F32)
         plate = self.plate if self.plate is not None else wall_model(f)
-        a = alpha[..., None]
-        un = np.clip((f - (1 - a) * plate) / np.maximum(a, 0.08), 0, 1)
-        edge = ((alpha > 0.002) & (alpha < 0.985))[..., None]
-        k = self.params.despill
-        return np.where(edge, f * (1 - k) + un * k, f).astype(F32)
+        return unmix_edges(f, alpha, plate, self.params.despill)
+
+
+def unmix_edges(f: np.ndarray, alpha: np.ndarray, plate: np.ndarray, k: float = 1.0) -> np.ndarray:
+    """Edge colours with the wall taken out. Where the un-mix leaves the colour range (the matte edge sits a little inside
+    dark hair → a black ring; a little outside → a white fringe) or α is too small to divide by, the colour comes from
+    the person's own confident interior pushed outward instead (a blurred, normalised fg colour estimate)."""
+    a = np.clip(alpha, 0, 1).astype(F32)
+    A = a[..., None]
+    raw = (f - (1 - A) * plate) / np.maximum(A, 0.08)
+    edge = ((a > 0.002) & (a < 0.985))
+    if not edge.any():
+        return f
+    excess = np.maximum(np.maximum(-raw, raw - 1), 0).max(-1)
+    h, w = a.shape
+    sw, sh = max(8, w // 4), max(8, h // 4)
+    core = resize((a > 0.9).astype(F32), sw, sh)
+    sig = max(1.5, sw / 160)
+    fs = resize(f, sw, sh) * core[..., None]
+    num, den = gauss(fs, sig), gauss(core, sig)[..., None]
+    num2, den2 = gauss(fs, sig * 5), gauss(core, sig * 5)[..., None]  # far from the core: a wider neighbourhood
+    glob = (fs.reshape(-1, 3).sum(0) / max(1.0, float(core.sum()))) if core.any() else np.full(3, 0.4, F32)
+    est = np.where(den > 2e-2, num / np.maximum(den, 1e-6), np.where(den2 > 1e-3, num2 / np.maximum(den2, 1e-6), glob))
+    est = resize(est.astype(F32), w, h)
+    # a soft edge pixel that still looks exactly like the wall: un-mixing returns the wall itself (a white fringe), so it
+    # takes the person's colour from inside instead (on a white shirt that colour is white anyway)
+    d2 = ((f - plate) ** 2).sum(-1)
+    like_wall = np.exp(-d2 / (2 * 0.07 ** 2))
+    wt = np.maximum.reduce([np.clip(excess * 4, 0, 1), np.clip(1.2 - a / 0.5, 0, 1), like_wall])[..., None]
+    un = np.clip(raw, 0, 1) * (1 - wt) + est * wt
+    return np.where(edge[..., None], f * (1 - k) + un * k, f).astype(F32)
 
 
 # ---------------------------------------------------------------------------------------------------- metrics

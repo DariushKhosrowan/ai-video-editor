@@ -180,14 +180,14 @@
     const st = document.createElement("style"); st.id = "camPanelCss";
     st.textContent = `
     #camPanel { position: fixed; right: 16px; top: 56px; width: 340px; max-height: calc(100vh - 80px); overflow: auto; z-index: 900;
-      background: var(--k-panel, #16181d); color: var(--k-text, #eee); border: 1px solid var(--k-border, #333); border-radius: 12px;
+      background: var(--k-panel, #16181d); color: var(--k-text, #eee); border: 1px solid var(--k-line-strong, #333); border-radius: 12px;
       box-shadow: 0 18px 50px rgba(0,0,0,.45); font: 13px/1.35 Inter, system-ui, sans-serif; }
-    #camPanel header { display: flex; align-items: center; gap: 8px; padding: 10px 12px; cursor: move; border-bottom: 1px solid var(--k-border, #333); font-weight: 600; }
+    #camPanel header { display: flex; align-items: center; gap: 8px; padding: 10px 12px; cursor: move; border-bottom: 1px solid var(--k-line-strong, #333); font-weight: 600; }
     #camPanel header .x { margin-left: auto; background: none; border: 0; color: inherit; font-size: 18px; cursor: pointer; }
-    #camPanel section { padding: 8px 12px; border-bottom: 1px solid var(--k-border, #2a2d33); }
+    #camPanel section { padding: 8px 12px; border-bottom: 1px solid var(--k-line-strong, #2a2d33); }
     #camPanel h4 { margin: 0 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; opacity: .7; }
     #camPanel .row { display: flex; flex-wrap: wrap; gap: 6px; }
-    #camPanel button.chip { border: 1px solid var(--k-border, #3a3d44); background: var(--k-chip, #1f2228); color: inherit; border-radius: 8px; padding: 5px 9px; cursor: pointer; font: inherit; }
+    #camPanel button.chip { border: 1px solid var(--k-line-strong, #3a3d44); background: var(--k-surface, #1f2228); color: inherit; border-radius: 8px; padding: 5px 9px; cursor: pointer; font: inherit; }
     #camPanel button.chip.on { background: var(--k-accent, #ffcc4d); color: #111; border-color: transparent; }
     #camPanel button.look { display: flex; flex-direction: column; align-items: stretch; width: calc(50% - 3px); padding: 4px; }
     #camPanel button.look img, #camPanel button.look span.sw { width: 100%; height: 66px; object-fit: cover; border-radius: 6px; display: block; }

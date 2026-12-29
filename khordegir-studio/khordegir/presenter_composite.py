@@ -197,6 +197,11 @@ class Grader:
             fg = (small_f * fw).reshape(-1, 3).sum(0) / fw.sum()
             y = 0.299 * fg[0] + 0.587 * fg[1] + 0.114 * fg[2]
             want = float(np.clip(math.log2(max(0.02, look.subject) / max(0.02, y)), -1, 1)) * look.auto
+            # dark clothes pull the person's mean down: never brighten the highlights (the face) past ~0.9 (the brightest 1 %: face, collar)
+            ys = mt.luma(small_f)[small_a > 0.5]
+            if ys.size > 8:
+                hi = float(np.percentile(ys, 99))
+                want = min(want, math.log2(0.9 / max(0.05, hi)))
             self.exp = want if self.n == 0 else self.exp + (want - self.exp) * 0.25
         self.n += 1
 
@@ -205,10 +210,8 @@ def grade_person(frame: np.ndarray, alpha: np.ndarray, plate: np.ndarray, look: 
     """(premultiplied rgb, alpha) of the person at camera resolution, with the look applied."""
     a = np.clip(alpha, 0, 1).astype(F32)
     c = frame.astype(F32)
-    # de-halo
-    edge = (a > 0.002) & (a < 0.985)
-    un = np.clip((c - (1 - a[..., None]) * plate) / np.maximum(a, 0.08)[..., None], 0, 1)
-    c = np.where(edge[..., None], c * (1 - look.key.despill) + un * look.key.despill, c)
+    # ``frame`` is already de-haloed (Matter.foreground / matting.unmix_edges): un-mixing it a second time pushed dark
+    # hair edges to black (a dark ring on the Black set) and bright edges to white; ``plate`` is kept for the API
     # grade
     c = c * gr.wb[None, None, :] * (2.0 ** (look.exposure + gr.exp))
     c = c * np.array([1 + look.warmth * 0.5, 1 + look.tint * 0.5, 1 - look.warmth * 0.5], F32)
@@ -251,7 +254,8 @@ def place(prgb: np.ndarray, a: np.ndarray, rect: Dict[str, float], ow: int = OUT
     if vx1 <= vx0 or vy1 <= vy0:
         return out_p, out_a
     sx, sy = cw / rw, ch / rh
-    box = ((vx0 - rx) * sx, (vy0 - ry) * sy, (vx1 - rx) * sx, (vy1 - ry) * sy)
+    # a fractional rect edge: floor() reaches a hair outside the picture, which PIL refuses (negative box offset)
+    box = (max(0.0, (vx0 - rx) * sx), max(0.0, (vy0 - ry) * sy), min(float(cw), (vx1 - rx) * sx), min(float(ch), (vy1 - ry) * sy))
     size = (vx1 - vx0, vy1 - vy0)
     chans = [prgb[..., i] for i in range(3)] + [a]
     if mirror:
