@@ -70,8 +70,10 @@ def read_hint(max_age: float = HINT_MAX_AGE) -> Optional[Dict[str, Any]]:
     return h
 
 
-def state(root: Path = Path("/sys/class/power_supply"), platform: Optional[str] = None) -> Dict[str, Any]:
-    """``{"state": "ac" | "battery" | "unknown", "source": …, "battery": % | None}``."""
+def state(root: Optional[Path] = None, platform: Optional[str] = None) -> Dict[str, Any]:
+    """``{"state": "ac" | "battery" | "unknown", "source": …, "battery": % | None}``. ``root``: the sysfs folder
+    (``KHORDEGIR_POWER_SUPPLY_DIR``, else ``/sys/class/power_supply``)."""
+    root = Path(root or os.environ.get("KHORDEGIR_POWER_SUPPLY_DIR") or "/sys/class/power_supply")
     env = (os.environ.get("KHORDEGIR_POWER") or "").strip().lower()
     if env in ("ac", "battery", "unknown"):
         return {"state": env, "source": "env", "battery": None}
