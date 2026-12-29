@@ -217,3 +217,22 @@ def test_export_renderer_cuts_a_dark_room_take(room):
     a = rend.matter.prev_alpha
     assert mt.iou(a, f["alpha"]) > 0.8   # no person model in this test: the black hoodie on the black sofa is lost (MODNet keeps it)
     assert float((a[f["alpha"] < 0.01] > 0.5).mean()) < 0.01
+
+
+def test_the_person_is_coloured_from_the_denoised_picture_in_a_dark_room(room):
+    s, plate, pf = room
+    m = mt.Matter(plate=plate, noise=mt.plate_noise(pf, plate))
+    st = DarkRoomSynth(motion=0.0)
+    for i in range(10):
+        f = st.frame(i / 30.0)
+        m.alpha(f["image"], f["seg"])
+    truth = DarkRoomSynth(motion=0.0, noise=0.0).frame(9 / 30.0)["image"]      # the same frame without sensor noise
+    body = f["alpha"] > 0.99
+    err_raw = float(np.sqrt(np.mean((f["image"] - truth)[body] ** 2)))
+    err_pic = float(np.sqrt(np.mean((m.person_picture(f["image"]) - truth)[body] ** 2)))
+    assert err_pic < err_raw * 0.7, (err_raw, err_pic)   # (the synthetic auto exposure keeps drifting, too)
+    w = Synth()
+    mw = mt.Matter(plate=w.plate())
+    fw = w.frame(0)
+    mw.alpha(fw["image"], fw["seg"])
+    assert mw.person_picture(fw["image"]) is fw["image"]          # the white-wall path is untouched

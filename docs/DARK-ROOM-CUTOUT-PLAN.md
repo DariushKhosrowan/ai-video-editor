@@ -45,23 +45,35 @@ UI (Camera panel → Room): mode selector, **Calibrate room** with a 3-2-1 count
 
 Export (`presenter_composite.py`): the same room key + MODNet on the enhanced frame, noise plate loaded with the plate.
 
+## Next steps / left open
+
+* Tune on a real recording of the owner in his dark room (real webcam noise is spatially correlated and compressed;
+  the 3×3 averaging factor 2.4 and k_lo/k_hi 2.5/5 are from synthetic noise). The Room read-out shows the measured
+  noise and exposure to make that easy.
+* Multi-part sessions still keep the live cutout on export (unchanged from Presenter Studio).
+
 ## Phases & progress
 
 - [x] P0 — this plan
 - [x] P1 — numpy engine: `matting.py` room statistics, gain tracking, temporal denoise, noise-normalised key, dark
       fusion, auto mode; `presenter_synth.DarkRoomSynth` (dark wall + shelves + dim lamp, monitor-lit person, dark
       hoodie + hair, ISO noise, auto-exposure drift) + tests vs the old key
-- [ ] P2 — live engine: cutout-gl.js (noise texture, denoise pass, gains, room key, dark fusion, plate learning),
+- [x] P2 — live engine: cutout-gl.js (noise texture, denoise pass, gains, room key, dark fusion, plate learning),
       segmenter low-light enhancement (worker + main thread), browser tests on dark synthetic footage
-- [ ] P3 — Studio: Camera panel Room section (mode, Calibrate room with countdown + noise plate upload, sensitivity,
+- [x] P3 — Studio: Camera panel Room section (mode, Calibrate room with countdown + noise plate upload, sensitivity,
       hints), server endpoints (`/live/presenter/plate-noise`), presenter.json sidecar keys
-- [ ] P4 — export path: room key + noise plate + enhanced MODNet input in `presenter_composite.py` + tests
-- [ ] P5 — docs (STUDIO-FEATURES.md), full presenter test batch, merge into master
+- [x] P4 — export path: room key + noise plate + enhanced MODNet input in `presenter_composite.py` + tests
+- [x] P5 — docs (STUDIO-FEATURES.md), full presenter test batch, merge into master
 
 ## Commits
 
 | Phase | Commit | What |
 |---|---|---|
+| P0 | de30845 | plan |
+| P1 | 2516353 | numpy engine + DarkRoomSynth + tests |
+| P2+P3 | 5755fd7 | live GPU engine, low-light lift, Calibrate room noise map, Camera panel Room section, browser tests (merged to master as a safe milestone) |
+| P4 | 47801d9 | export path, van Herk min/max filter |
+| P5 | (this commit) | person coloured from the denoised picture (live + export), docs, merge |
 
 ## Results
 
@@ -77,7 +89,19 @@ P1 (numpy, 640×360 `DarkRoomSynth`, 14–16 frames, last frames):
 Exposure / white-balance drift tracked within 6 %; plate noise σ measured within ±25 %; temporal denoise halves the
 noise of the still room; a lamp switched on after calibration is learned into the plate with no false + left.
 
+Live GPU (headless Chromium, SwiftShader, same footage): white-wall key IoU 0.77 / room kept 9.7 % → dark room
+calibrated **0.985 / 0.2 %**, uncalibrated 0.97 / 0.7 %, auto mode picks it by itself; gains tracked within 8 %.
+Export dark path 0.56 s a frame at 1280×720 (numpy, one core).
+
 ## Decisions made on the way
+
+* GPU: a faint key haze (an unsure key on an unlearned plate) blocked the room learning and the gain / noise stats
+  (they required alpha < 0.02) → thresholds 0.1 / 0.12 and a 1 px despeckle in the refine pass; the person mask gates
+  from the first dark frame.
+* The person is coloured from the temporally denoised picture (+ clipped fine detail from the camera): ISO noise on
+  the face was the most visible "cheap webcam in the dark" tell left after the matte was clean.
+* Calibrate room is posted noise-map first, then the plate: the plate's save makes every stage reload the plate, and it
+  looks for `plate-noise.png` beside it.
 
 * **Camouflage, not "small difference", decides when the mask wins.** A pixel that matches the room is room — unless
   the person's own nearby colour would ALSO match the room there (black hoodie on a black sofa). The first version

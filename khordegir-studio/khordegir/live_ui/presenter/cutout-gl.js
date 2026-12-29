@@ -130,7 +130,7 @@
     o = vec4(a, y, 0.0, 1.0);
   }`;
   const FS_COMP = HEAD + `
-  uniform sampler2D u_cam, u_alpha, u_plate, u_bg; uniform vec2 u_px, u_out; uniform vec4 u_rect;
+  uniform sampler2D u_cam, u_alpha, u_plate, u_bg, u_dnc; uniform vec2 u_px, u_out; uniform vec4 u_rect; uniform float u_dnMix;
   uniform int u_view, u_mirror, u_hasBg; uniform float u_despill, u_exposure, u_warmth, u_tint, u_contrast, u_sat;
   uniform vec3 u_wb, u_lightColor, u_rimColor, u_bgColor, u_ambient, u_plateGain; uniform vec2 u_lightDir, u_shadowOff; uniform vec4 u_box;
   uniform float u_lightStrength, u_rim, u_wrap, u_shadow, u_grain, u_frame, u_opacity, u_gamma;
@@ -145,6 +145,15 @@
     vec3 c = texture(u_cam, q).rgb;
     float a = texture(u_alpha, uv).r;
     if (u_view == 1) { o = vec4(c, 1.0) * u_opacity; return; }
+    // dark room: the person, too, from the temporally denoised picture (still parts lose the ISO noise); the fine
+    // detail the processing size cannot hold comes back from the camera, its noise clipped away
+    if (u_dnMix > 0.0) {
+      vec3 dn = texture(u_dnc, q).rgb;
+      vec3 lp = (texture(u_cam, q + vec2(u_px.x, 0.0)).rgb + texture(u_cam, q - vec2(u_px.x, 0.0)).rgb +
+                 texture(u_cam, q + vec2(0.0, u_px.y)).rgb + texture(u_cam, q - vec2(0.0, u_px.y)).rgb) * 0.25;
+      vec3 det = clamp(c - lp, -0.02, 0.02);
+      c = mix(c, dn + det * 0.6, u_dnMix);
+    }
     // the matte edge as soft as the camera picture (a webcam image is never razor sharp); the inside stays solid
     if (u_soften > 0.0 && a < 0.999) {
       vec2 s = u_px * u_soften;
@@ -405,7 +414,7 @@
     shadowOff: [0.012, 0.018], grain: 0.02, mirror: false, subjectLuma: 0.46, alphaGamma: 1,
     extend: 0, soften: 0, falloff: 0, ambientK: 0, ambient: [0.5, 0.5, 0.5], ao: 0, contact: 0, frameGrain: 0, vignette: 0,
     breathe: 0, breathePeriod: 26, drawBg: false,
-    room: "auto", sensitivity: 1, kLo: 2.5, kHi: 5, denoise: 0.8, learn: 0.03 };
+    room: "auto", sensitivity: 1, kLo: 2.5, kHi: 5, denoise: 0.8, learn: 0.03, personDenoise: 0.7 };
 
   class KhCutout {
     constructor(canvas, opts) {
@@ -744,6 +753,7 @@
       gl.useProgram(P.p);
       this._bind(P, "u_cam", this.tCam, 0); this._bind(P, "u_alpha", this.cur.t, 1); this._bind(P, "u_plate", this.dark ? this.plCur.t : this.tPlate, 2); this._bind(P, "u_bg", this.tBg, 3);
       gl.uniform3fv(P.u.u_plateGain, this.dark ? this.gains : [1, 1, 1]);
+      this._bind(P, "u_dnc", this.dnCur.t, 4); gl.uniform1f(P.u.u_dnMix, this.dark && this.dk.init ? Math.max(0, Math.min(1, p.personDenoise != null ? p.personDenoise : 0.7)) : 0);
       const sc = cw / 1920, r = this.rect || { x: 0, y: 0, w: 1920, h: 1080 };
       gl.uniform4fv(P.u.u_rect, [r.x * sc, r.y * sc, r.w * sc, r.h * sc]); gl.uniform2fv(P.u.u_out, [cw, ch]);
       gl.uniform2fv(P.u.u_px, [1 / this.pw, 1 / this.ph]);

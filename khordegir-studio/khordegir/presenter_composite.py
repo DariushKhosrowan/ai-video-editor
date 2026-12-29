@@ -544,7 +544,7 @@ class Renderer:
                 self.last_seg = self.model(mt.lift_low_light(cam, getattr(lk, "lowlight", "auto"))[0])
             seg = self.last_seg
         a = self.matter.alpha(cam, seg, model=self.model is not None)
-        fgc = self.matter.foreground(cam, a)
+        fgc = self.matter.foreground(self.matter.person_picture(cam, float(self.params.get("personDenoise", 0.7))), a)
         self.grader.update(cam, a, lk)
         prgb, pa = grade_person(fgc, a, self.matter.lit_plate(), lk, self.grader, self.rng, raw=cam)
         # framing (same rules as live), eased across a layout change

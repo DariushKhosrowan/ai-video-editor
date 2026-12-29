@@ -577,7 +577,16 @@ class Matter:
             self.plate = np.where(far[..., None], plate + (dg - plate) * p.learn, plate).astype(F32)
         self.prev_alpha, self.prev_luma = a.astype(F32), y
         self.last_dn = dn
+        self.last_denoised = fd
         return a.astype(F32)
+
+    def person_picture(self, frame: np.ndarray, mix: float = 0.7) -> np.ndarray:
+        """The picture the person is coloured from: in a dark room mostly the temporally denoised frame (the ISO noise
+        on a still face is gone; anything that moved is the new frame anyway), elsewhere the frame itself."""
+        dn = getattr(self, "last_denoised", None)
+        if self.mode != "dark" or dn is None or dn.shape != frame.shape or mix <= 0:
+            return frame
+        return (frame * (1 - mix) + dn * mix).astype(F32)
 
     def lit_plate(self) -> Optional[np.ndarray]:
         """The room as the camera sees it NOW (dark room: the plate re-lit with the tracked exposure / white balance)."""
