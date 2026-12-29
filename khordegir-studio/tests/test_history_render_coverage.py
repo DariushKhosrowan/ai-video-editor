@@ -260,3 +260,15 @@ def test_existing_example_label_plans_are_unchanged_by_time_aware_obstacles():
                 finally:
                     MP.unit_obstacles = old
                 assert a["labels"] == b["labels"], (path.parent.name, w, h)
+
+
+def test_showcase_key_sites_are_never_under_a_fixed_box_where_the_camera_rests():
+    """Render inspection (merge with the legend/key layout round): at the wide opening view of beat 2 the Rhodes hub
+    ring sat half under the title cartouche (map north edge 37.6; now 38.1). framing_issues only reports key sites across
+    formats (a site under a box in the reference format is not reported), so check them here directly."""
+    from khordegir.history.layout import framing_state
+    for i, s in enumerate(_doc()["slides"]):
+        for fmt in ("16:9", "9:16"):
+            st = framing_state(s, fmt)
+            for sid, whys in st["sites"].items():
+                assert not any(w and w.startswith("under") for w in whys), (i, fmt, sid, whys)

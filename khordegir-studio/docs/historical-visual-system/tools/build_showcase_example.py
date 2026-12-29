@@ -40,7 +40,9 @@ ACCESS = "2026-12-29"
 BASE = ["water", "land", "lakes", "rivers", "coastline", "graticule"]
 MAP1 = {"projection": "natural_earth", "bounds": [19.5, 33.0, 40.5, 43.8], "basemap": "geo.ne50m.east_med",
         "graticule_step": 5}
-MAP2 = {"projection": "natural_earth", "bounds": [27.4, 32.2, 37.4, 37.6], "basemap": "geo.ne50m.east_med",
+# north edge 38.1 (was 37.6): at the wide opening view Rhodes sat in the top-left corner and its hub ring was half under
+# the title cartouche (16:9 frame 180); 0.5° more sea above puts it clear in 16:9 and 9:16 with no label dropped
+MAP2 = {"projection": "natural_earth", "bounds": [27.4, 32.2, 37.4, 38.1], "basemap": "geo.ne50m.east_med",
         "graticule_step": 2}
 
 

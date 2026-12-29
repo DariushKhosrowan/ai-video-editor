@@ -726,7 +726,7 @@ slides:
     - 27.4
     - 32.2
     - 37.4
-    - 37.6
+    - 38.1
     basemap: geo.ne50m.east_med
     graticule_step: 2
   layers:
@@ -996,7 +996,7 @@ slides:
     label: Right wing (Alexander)
     anchor:
     - 0.7516
-    - 0.7478
+    - 0.7691
     facing: south
     formation: &id021
       type: line
@@ -1011,7 +1011,7 @@ slides:
     label: Left wing (Craterus)
     anchor:
     - 0.7766
-    - 0.7598
+    - 0.7811
     facing: south
     formation: *id021
     certainty: high
@@ -1022,7 +1022,7 @@ slides:
     label: Tyrian triremes
     anchor:
     - 0.769
-    - 0.8076
+    - 0.8243
     facing: north
     formation:
       type: line
@@ -1037,7 +1037,7 @@ slides:
     label: Three outer triremes
     anchor:
     - 0.757
-    - 0.7896
+    - 0.8063
     facing: north
     formation:
       type: single
@@ -1121,7 +1121,7 @@ slides:
     ease: soft_in_out
     to:
     - 0.729
-    - 0.7796
+    - 0.7963
   - id: ev.m.left
     action: move_unit
     target: u.fleet.left
@@ -1130,7 +1130,7 @@ slides:
     ease: soft_in_out
     to:
     - 0.763
-    - 0.7676
+    - 0.7843
   - id: ev.e.sink
     action: engage
     target: u.fleet.right
@@ -1158,7 +1158,7 @@ slides:
     - id: kf.coast
       to:
         x: 0.749
-        y: 0.7747
+        y: 0.7937
         zoom: 6.0
       at_s: 9.4
       duration_s: 2.4
