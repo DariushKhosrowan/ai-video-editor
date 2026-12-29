@@ -51,7 +51,7 @@ for the full layout, that reads as a real dimly lit room the presenter is sittin
 - [x] P1 — plate builder (`presenter_plates.py`): HDRI fetch, reprojection, lens blur, grade → 3 sets baked + licence log
 - [x] P2 — integration functions (numpy) + export compositor wiring + presets (3 looks, default for full)
 - [x] P3 — live path: cutout-gl.js (edge extension, falloff relight, AO, grain), presenter-core / camera panel / layer
-- [ ] P4 — tests (asset loading, relight / grain / shadow, edge residue on dark bg < 0.01, no regressions)
+- [x] P4 — tests (asset loading, relight / grain / shadow, edge residue on dark bg < 0.01, no regressions)
 - [ ] P5 — shots before/after for each look, honest comparison vs Black, iterate
 - [ ] P6 — docs (STUDIO-FEATURES.md Camera & cutout), PR → master, merge
 
@@ -61,6 +61,7 @@ for the full layout, that reads as a real dimly lit room the presenter is sittin
 |---|---|---|
 | P0 | 71f5d08 | plan |
 | P1 | 2821f10 | plate builder + 3 baked plates + licence log |
+| P3 | b0289aa | live path (cutout-gl.js engine-drawn room, edge guard, falloff) + layer + Camera panel |
 | P2 | d0ed518 | integration (numpy) + export wiring + 3 looks, default for full; shipped missing set depth PNGs |
 
 ## Next steps / notes

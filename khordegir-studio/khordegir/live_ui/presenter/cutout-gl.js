@@ -177,7 +177,7 @@
     // much darker at low alpha = the un-mix clip (the faint dark line on dark hair) → the inner colour
     if (wi > 0.2 && nearEdge) {   // on the hard live key the wall-mixed camera pixels often sit at alpha 1, just inside
       float yc = Y(c), yi = Y(ci);
-      float wgt = max(clamp((yc - yi - 0.015) * 10.0, 0.0, 1.0), clamp((yi * 0.6 - yc) * 12.0, 0.0, 1.0) * step(a, 0.7));
+      float wgt = max(clamp((yc - yi - 0.01) / 0.02, 0.0, 1.0), clamp((yi * 0.6 - yc) / max(yi * 0.1, 0.005), 0.0, 1.0) * step(a, 0.7));
       wgt = max(wgt, clamp((0.6 - a) / 0.5, 0.0, 1.0) * u_extend);
       c = mix(c, ci, clamp(wgt, 0.0, 1.0));
     }

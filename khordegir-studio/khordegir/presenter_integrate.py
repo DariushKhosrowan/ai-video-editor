@@ -42,7 +42,7 @@ def edge_ring(a: np.ndarray, px: float) -> np.ndarray:
     soft = ((a > 0.003) & (a < 0.985)).astype(F32)
     inside = (a >= 0.985).astype(F32)
     near = mt.grey_dilate(soft, r) * inside
-    return np.clip(soft + near * 0.7, 0, 1).astype(F32)
+    return np.clip(soft + near, 0, 1).astype(F32)
 
 
 def edge_extend(c: np.ndarray, a: np.ndarray, strength: float = 1.0, px: Optional[float] = None,
@@ -58,8 +58,8 @@ def edge_extend(c: np.ndarray, a: np.ndarray, strength: float = 1.0, px: Optiona
     est = inner_colour(c, a) if est is None else est
     ring = edge_ring(a, px)
     yc, ye = mt.luma(c), mt.luma(est)
-    brighter = np.clip((yc - ye - 0.015) * 10, 0, 1)                 # wall residue: pale fringe, white rim
-    darker = np.clip((ye * 0.6 - yc) * 12, 0, 1) * (a < 0.7)          # un-mix clip: a black line on dark hair
+    brighter = np.clip((yc - ye - 0.01) / 0.02, 0, 1)                 # wall residue: pale fringe, white rim
+    darker = np.clip((ye * 0.6 - yc) / np.maximum(ye * 0.1, 0.005), 0, 1) * (a < 0.7)  # un-mix clip: black line on dark hair
     thin = np.clip((0.6 - a) / 0.5, 0, 1)                            # the outermost soft alpha: mostly wall light
     wgt = np.clip(np.maximum.reduce([brighter, darker, thin]) * ring * strength, 0, 1)[..., None]
     return (c * (1 - wgt) + est * wgt).astype(F32)
