@@ -1,0 +1,68 @@
+# Dark-room cutout — plan & progress
+
+Branch: `feature/dark-room-cutout` (from master 8964ef5). Merged into master at the end (and at safe milestones).
+
+**Owner's ask (2026-12-30):** "Sometimes I wanna turn off the lamp of my phone and cut out the dark stuff in the room
+perfectly — make the camera background cutout a really advanced option, the best the Studio has."
+
+## Why the current cutout fails in a dark room
+
+The key (`matting.wall_key`, `cutout-gl.js FS_KEY`) is a **white-wall key**: a pixel much darker than the wall is
+"the person", a pixel a little darker is "a shadow on the wall". In a dark room that logic inverts:
+
+* the room itself is dark (wall, shelves, sofa, a monitor's black frame) → it is "much darker than the wall" → kept;
+* with a plate, every comparison is drowned in **sensor noise**: at ISO 3200 a black wall is luma 0.04 ± 0.03, so a
+  ratio test (`frame / plate`) swings from 0.3 to 2 on the empty room → speckle, boiling edges;
+* the camera's **auto exposure / auto white balance** drifts the moment you sit down (your face fills the frame) →
+  the whole room no longer matches the plate → the key keeps it all;
+* the person model (MediaPipe selfie, trained on normally lit faces) gets a nearly black 256×144 frame → it misses
+  shoulders and dark hair;
+* dark hair / a dark hoodie on a dark room differ by a few code values — colour (chroma) is meaningless that dark.
+
+## The dark-room engine (same steps in numpy and WebGL2)
+
+1. **Room calibration with noise statistics** — Calibrate room stores the empty room's mean **and its per-pixel
+   noise σ** (`presenter/plate.png` + `presenter/plate-noise.png`). Without calibration σ comes from a sensor-noise
+   model fitted to the picture (σ(y) = σ0 · (0.35 + √y)).
+2. **Exposure / white-balance tracking** — per-channel gains between the current frame and the plate, measured only
+   on pixels that are surely room (far outside the person), smoothed; the plate is re-lit with them every frame.
+3. **Low-light denoise** — motion-adaptive temporal denoise of the camera before the key (still room pixels average
+   over ~6 frames → noise /2.4), and the difference is averaged over a 3×3 neighbourhood (noise /3).
+4. **Noise-normalised key** — the difference to the re-lit plate is measured in units of that pixel's noise
+   (a statistical background test): 2.5σ starts, 5σ is surely the person. Chroma only counts where there is light.
+   Shadow logic of the white-wall key is off in dark mode (there is no lit wall to cast on).
+5. **Person model on an enhanced frame** — the 256×144 copy for MediaPipe gets auto levels + gamma (a dark frame is
+   lifted to a normal exposure) so the model sees shoulders and hair again.
+6. **Dark fusion** — where the key cannot decide (|diff| < 3σ: dark hair on a dark shelf) the model decides, snapped
+   to the picture's edges by a guided filter on a *log-luma* guide (edges in the shadows are visible to it).
+7. **Plate learning** — surely-room pixels slowly update the plate (a lamp switched on/off, the screen glow), never
+   pixels near the person.
+8. **Auto room mode** — Room: Auto · White wall · Dark room. Auto picks Dark room when the plate / the picture is
+   dim (mean luma < 0.22) or noisy.
+
+UI (Camera panel → Room): mode selector, **Calibrate room** with a 3-2-1 countdown and noise read-out, sensitivity,
+"too dark" hints (gain needed, noise level), live matte quality.
+
+Export (`presenter_composite.py`): the same room key + MODNet on the enhanced frame, noise plate loaded with the plate.
+
+## Phases & progress
+
+- [ ] P0 — this plan
+- [ ] P1 — numpy engine: `matting.py` room statistics, gain tracking, temporal denoise, noise-normalised key, dark
+      fusion, auto mode; `presenter_synth.DarkRoomSynth` (dark wall + shelves + dim lamp, monitor-lit person, dark
+      hoodie + hair, ISO noise, auto-exposure drift) + tests vs the old key
+- [ ] P2 — live engine: cutout-gl.js (noise texture, denoise pass, gains, room key, dark fusion, plate learning),
+      segmenter low-light enhancement (worker + main thread), browser tests on dark synthetic footage
+- [ ] P3 — Studio: Camera panel Room section (mode, Calibrate room with countdown + noise plate upload, sensitivity,
+      hints), server endpoints (`/live/presenter/plate-noise`), presenter.json sidecar keys
+- [ ] P4 — export path: room key + noise plate + enhanced MODNet input in `presenter_composite.py` + tests
+- [ ] P5 — docs (STUDIO-FEATURES.md), full presenter test batch, merge into master
+
+## Commits
+
+| Phase | Commit | What |
+|---|---|---|
+
+## Results
+
+(filled in per phase)
