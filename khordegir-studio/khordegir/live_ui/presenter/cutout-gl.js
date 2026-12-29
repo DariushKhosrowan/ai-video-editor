@@ -62,7 +62,8 @@
       float kg = key * gate;
       a = max(kg, core); fm = clamp(core - kg, 0.0, 1.0);
     }
-    o = vec4(a, fm, yf, key);
+    float strong = (r < 0.45 || dc > u_chroma * 3.0) ? 1.0 : 0.0; // clearly not the wall
+    o = vec4(a, fm, yf, strong);
   }`;
   const FS_REFINE = HEAD + `
   uniform sampler2D u_key; uniform vec2 u_px; uniform float u_choke;
@@ -116,13 +117,14 @@
   uniform sampler2D u_cam, u_alpha, u_plate, u_bg; uniform vec2 u_px, u_out; uniform vec4 u_rect;
   uniform int u_view, u_mirror, u_hasBg; uniform float u_despill, u_exposure, u_warmth, u_tint, u_contrast, u_sat;
   uniform vec3 u_wb, u_lightColor, u_rimColor, u_bgColor; uniform vec2 u_lightDir, u_shadowOff; uniform vec4 u_box;
-  uniform float u_lightStrength, u_rim, u_wrap, u_shadow, u_grain, u_frame, u_opacity;
+  uniform float u_lightStrength, u_rim, u_wrap, u_shadow, u_grain, u_frame, u_opacity, u_gamma;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233)) + u_frame * 0.618) * 43758.5453); }
   void main() {
     vec2 q = u_mirror == 1 ? vec2(1.0 - uv.x, uv.y) : uv;
     vec3 c = texture(u_cam, q).rgb;
     float a = texture(u_alpha, uv).r;
     if (u_view == 1) { o = vec4(c, 1.0) * u_opacity; return; }
+    a = pow(a, u_gamma); // > 1 on dark backdrops: the thin semi-transparent rim (where white-wall residue lives) gets thinner
     if (u_view == 2) { o = vec4(vec3(a), 1.0) * u_opacity; return; }
     // de-halo: take the wall's colour out of the semi-transparent edge pixels
     if (a > 0.002 && a < 0.985) {
@@ -171,7 +173,7 @@
   const DEF = { chroma: 0.05, luma: 0.30, shadow: 0.62, softness: 0.06, choke: 0.04, feather: 1.2, temporal: 0.55, despill: 0.85,
     segTrust: 0.85, exposure: 0, warmth: 0, tint: 0, contrast: 1, saturation: 1, autoMatch: 0.7, lightDir: [-0.6, -0.3],
     lightColor: [1, 0.95, 0.88], lightStrength: 0.1, rim: 0.1, rimColor: [1, 0.92, 0.8], wrap: 0.35, shadowAmt: 0.3,
-    shadowOff: [0.012, 0.018], grain: 0.02, mirror: false, subjectLuma: 0.46 };
+    shadowOff: [0.012, 0.018], grain: 0.02, mirror: false, subjectLuma: 0.46, alphaGamma: 1 };
 
   class KhCutout {
     constructor(canvas, opts) {
@@ -280,8 +282,8 @@
       gl.uniform1i(P.u.u_mirror, this.p.mirror ? 1 : 0);
       gl.uniform1i(P.u.u_part, 1); this._draw(P, this.T.stats);
       const km = new Uint8Array(32 * 18 * 4); gl.readPixels(0, 0, 32, 18, gl.RGBA, gl.UNSIGNED_BYTE, km);
-      // the person model gates the key only when it agrees with it: a model that finds just a head (a cartoon, a
-      // turned back, a hand) must not cut the rest away — then the mask only fills holes
+      // the person model gates the key only when it covers most of what is clearly not the wall: a model that finds
+      // just a head (a cartoon, a turned back) must not cut the rest away — then the mask only fills holes
       if (this.hasMask) {
         let kc = 0, mc = 0, both = 0;
         for (let i = 0; i < km.length; i += 4) { const k = km[i] > 127, m = km[i + 1] > 90; kc += k; mc += m; both += k && m; }
@@ -331,7 +333,7 @@
       gl.uniform3fv(P.u.u_wb, this.wb); gl.uniform3fv(P.u.u_lightColor, p.lightColor); gl.uniform3fv(P.u.u_rimColor, p.rimColor); gl.uniform3fv(P.u.u_bgColor, this.bgColor);
       gl.uniform2fv(P.u.u_lightDir, p.lightDir); gl.uniform2fv(P.u.u_shadowOff, p.shadowOff); gl.uniform4fv(P.u.u_box, this.box);
       gl.uniform1f(P.u.u_lightStrength, p.lightStrength); gl.uniform1f(P.u.u_rim, p.rim); gl.uniform1f(P.u.u_wrap, p.wrap);
-      gl.uniform1f(P.u.u_shadow, p.shadowAmt); gl.uniform1f(P.u.u_grain, p.grain); gl.uniform1f(P.u.u_frame, this.frame % 997); gl.uniform1f(P.u.u_opacity, this.opacity);
+      gl.uniform1f(P.u.u_shadow, p.shadowAmt); gl.uniform1f(P.u.u_grain, p.grain); gl.uniform1f(P.u.u_frame, this.frame % 997); gl.uniform1f(P.u.u_opacity, this.opacity); gl.uniform1f(P.u.u_gamma, p.alphaGamma || 1);
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       this._draw(P, null, true);
       gl.disable(gl.BLEND);
@@ -354,12 +356,12 @@
     const dir = l.dir || [-0.6, -0.3], n = Math.hypot(dir[0], dir[1]) || 1;
     const meanY = setMeta && setMeta.mean ? 0.299 * setMeta.mean[0] + 0.587 * setMeta.mean[1] + 0.114 * setMeta.mean[2] : 0.32;
     return { chroma: k.chroma, luma: k.luma, shadow: k.shadow, softness: k.softness, choke: k.choke, feather: k.feather, temporal: k.temporal,
-      despill: k.despill, segTrust: k.segTrust, exposure: g.exposure || 0, warmth: g.warmth || 0, tint: g.tint || 0, contrast: g.contrast || 1,
+      despill: k.despill, segTrust: k.segTrust, alphaGamma: k.alphaGamma || 1, exposure: g.exposure || 0, warmth: g.warmth || 0, tint: g.tint || 0, contrast: g.contrast || 1,
       saturation: g.saturation || 1, autoMatch: g.autoMatch != null ? g.autoMatch : 0.7, lightDir: [dir[0] / n, dir[1] / n], lightColor: l.color || [1, 1, 1],
       lightStrength: l.strength || 0, rim: l.rim || 0, rimColor: l.rimColor || [1, 1, 1], wrap: l.wrap || 0,
       shadowAmt: (s.contact || 0) + (s.drop || 0), shadowOff: [-(dir[0] / n) * 0.02, Math.abs(dir[1] / n) * 0.02 + 0.01], grain: look.grain || 0,
       // the subject sits a little brighter than the room's average, never as bright as a white wall
-      subjectLuma: Math.max(0.34, Math.min(0.52, 0.30 + meanY * 0.55)) };
+      subjectLuma: look.subjectLuma || Math.max(0.34, Math.min(0.52, 0.30 + meanY * 0.55)) };
   };
   if (typeof module !== "undefined" && module.exports) module.exports = KhCutout;
   else root.KhCutout = KhCutout;

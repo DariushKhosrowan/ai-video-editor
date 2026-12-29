@@ -15,7 +15,7 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const S = () => root.studio || {};
-  const LOOKS = [["calm-study", "Calm study"], ["library-window", "Library by window"], ["modern-studio", "Modern studio"], ["slide", "In front of the slide"], ["corner-bubble", "Corner bubble"]];
+  const LOOKS = [["neutral", "Neutral"], ["black", "Black"], ["calm-study", "Calm study"], ["library-window", "Library by window"], ["modern-studio", "Modern studio"], ["slide", "In front of the slide"], ["corner-bubble", "Corner bubble"]];
   const LAYOUTS = [["off", "Off", "Alt+1"], ["corner", "Corner", "Alt+2"], ["side", "Side", "Alt+3"], ["full", "Full", "Alt+4"]];
   const SLIDERS = [
     // [key, label, min, max, step, tip]
@@ -209,7 +209,7 @@
     el.id = "camPanel"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Camera and cutout"); el.hidden = true;
     el.dataset.feature = "record.camera_panel";
     const looks = LOOKS.map(([id, name], i) => {
-      const thumb = ["calm-study", "library-window", "modern-studio"].includes(id) ? `<img alt="" src="/assets/presenter/sets/${id}/thumb.jpg">`
+      const thumb = ["neutral", "black", "calm-study", "library-window", "modern-studio"].includes(id) ? `<img alt="" src="/assets/presenter/sets/${id}/thumb.jpg">`
         : `<span class="sw" style="background:${id === "slide" ? "linear-gradient(135deg,#334,#556 60%,#223)" : "linear-gradient(135deg,#2b3240,#1a1d24)"}"></span>`;
       return `<button type="button" class="chip look" data-look="${id}" data-i="${i}">${thumb}<b>${esc(name)}</b></button>`;
     }).join("");
@@ -222,7 +222,7 @@
         <div class="row" id="cpPos" style="margin-top:6px"></div>
         <label class="sl" id="cpSizeRow"><span>Bubble size</span><input type="range" id="cpSize" min="0.14" max="0.40" step="0.01"><output id="cpSizeV"></output></label></section>
       <section><h4>Background</h4><select id="cpBg" style="width:100%">
-          <option value="">The look's own</option><option value="stage">The slide (sharp)</option><option value="stage-blur">The slide, depth-blurred</option>
+          <option value="">The look's own</option><option value="neutral">Neutral — warm-grey paper backdrop</option><option value="black">Black — clean deep black</option><option value="stage">The slide (sharp)</option><option value="stage-blur">The slide, depth-blurred</option>
           <option value="set:calm-study">Set: Calm study</option><option value="set:library-window">Set: Library by window</option><option value="set:modern-studio">Set: Modern studio</option>
           <option value="#101418">Plain dark</option><option value="#f2efe8">Plain light</option><option value="custom">Image / video from the project…</option></select>
         <input type="text" id="cpBgFile" placeholder="img/room.jpg or loops/fire.mp4 (in the project folder)" hidden style="width:100%;margin-top:6px"></section>

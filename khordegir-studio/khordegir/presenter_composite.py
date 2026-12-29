@@ -1,0 +1,626 @@
+"""Presenter Studio — the export pass: redo the cutout at full quality from the raw camera and composite it at
+1920×1080 (docs/PRESENTER-STUDIO-PLAN.md §4.3).
+
+    khordegir presenter composite <take> [--visuals visuals.mp4] [--out out.mp4] [--quality hq|fast] [--no-model]
+
+Per frame: MODNet portrait matting (ONNX, Apache-2.0, downloaded once to ~/.khordegir/models, SHA-256 pinned) fused
+with the white-wall key (matting.py) → guided refine → temporal → the same look as live: de-halo, white balance from the
+wall, exposure match, relight + rim, light wrap, shadow, alpha gamma (no white rim on Black / Neutral), grain; placed by
+the same framing rules; over the beat's background (crisp stage frame, a set, an image, a colour, a blurred stage).
+No model / no onnxruntime → the key + guided filter alone ("live-quality matte"), logged.
+
+Inside Finish (finish.py) it is the ``presenter`` step after ``visuals``: chunked in 10-second segments in the step's
+checkpoint folder, so a crash resumes where it stopped.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import os
+import shutil
+import subprocess
+import urllib.request
+from pathlib import Path
+from typing import Any, Callable, Dict, Iterator, List, Optional, Tuple
+
+import numpy as np
+
+from . import matting as mt
+from . import presenter_studio as ps
+
+F32 = np.float32
+OUT_W, OUT_H = 1920, 1080
+MODEL_URL = os.environ.get("KHORDEGIR_MODNET_URL", "https://huggingface.co/Xenova/modnet/resolve/main/onnx/model.onnx")
+MODEL_SHA256 = "07c308cf0fc7e6e8b2065a12ed7fc07e1de8febb7dc7839d7b7f15dd66584df9"
+CHUNK_S = 10.0
+
+
+def sidecar_path(take: Path) -> Path:
+    return take.with_name(take.stem + ".presenter.json")
+
+
+def camera_path(take: Path, side: Optional[Dict[str, Any]] = None) -> Optional[Path]:
+    side = side if side is not None else load_sidecar(take)
+    name = (side or {}).get("camera")
+    cands = ([take.with_name(name)] if name else []) + [take.with_name(take.stem + ".camera.webm"), take.with_name(take.stem + ".camera.mp4")]
+    for c in cands:
+        if c.is_file() and c.stat().st_size > 0:
+            return c
+    return None
+
+
+def load_sidecar(take: Path) -> Dict[str, Any]:
+    p = sidecar_path(take)
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+# ---------------------------------------------------------------------------------------------------- the model
+def models_dir() -> Path:
+    base = os.environ.get("KHORDEGIR_MODELS_DIR") or str(Path.home() / ".khordegir" / "models")
+    return Path(base)
+
+
+def _sha256(p: Path) -> str:
+    h = hashlib.sha256()
+    with p.open("rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def fetch_model(log: Callable[[str], None] = lambda m: None, allow_download: bool = True) -> Optional[Path]:
+    """MODNet ONNX in the models folder (downloaded once, checked against its SHA-256). None when unavailable."""
+    p = models_dir() / "modnet.onnx"
+    if p.is_file() and (os.environ.get("KHORDEGIR_MODNET_NOCHECK") == "1" or _sha256(p) == MODEL_SHA256):
+        return p
+    if not allow_download or os.environ.get("KHORDEGIR_NO_MODEL_DOWNLOAD") == "1":
+        return None
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_suffix(".part")
+    try:
+        log("presenter: downloading the MODNet matting model (26 MB, once)…")
+        with urllib.request.urlopen(MODEL_URL, timeout=60) as r, tmp.open("wb") as f:
+            shutil.copyfileobj(r, f)
+        if _sha256(tmp) != MODEL_SHA256:
+            tmp.unlink(missing_ok=True)
+            log("presenter: the downloaded model did not match its checksum — using the live-quality matte")
+            return None
+        os.replace(tmp, p)
+        return p
+    except Exception as e:  # offline, blocked…
+        tmp.unlink(missing_ok=True)
+        log(f"presenter: model download failed ({e}) — using the live-quality matte")
+        return None
+
+
+class Modnet:
+    """MODNet portrait matting: a soft alpha for the whole frame (hair included)."""
+
+    def __init__(self, path: Path, ref: int = 512) -> None:
+        import onnxruntime as ort  # optional dependency
+        prov = [p for p in ("CUDAExecutionProvider", "DmlExecutionProvider", "CoreMLExecutionProvider") if p in ort.get_available_providers()]
+        so = ort.SessionOptions()
+        so.intra_op_num_threads = max(1, (os.cpu_count() or 2) - 1)
+        self.sess = ort.InferenceSession(str(path), so, providers=prov + ["CPUExecutionProvider"])
+        self.ref = ref
+        self.provider = self.sess.get_providers()[0]
+
+    def __call__(self, frame: np.ndarray) -> np.ndarray:
+        h, w = frame.shape[:2]
+        s = self.ref / max(h, w)
+        rh, rw = max(32, int(round(h * s / 32)) * 32), max(32, int(round(w * s / 32)) * 32)
+        x = mt.resize(frame, rw, rh)
+        x = ((x - 0.5) / 0.5).transpose(2, 0, 1)[None].astype(F32)
+        out = self.sess.run(None, {"input": x})[0][0, 0]
+        return mt.resize(np.clip(out, 0, 1).astype(F32), w, h)
+
+
+def load_model(use_model: bool, log: Callable[[str], None]) -> Optional[Modnet]:
+    if not use_model:
+        return None
+    try:
+        import onnxruntime  # noqa: F401
+    except ImportError:
+        log("presenter: onnxruntime not installed (pip install onnxruntime) — using the live-quality matte")
+        return None
+    p = fetch_model(log)
+    if not p:
+        return None
+    try:
+        m = Modnet(p)
+        log(f"presenter: MODNet matting on {m.provider}")
+        return m
+    except Exception as e:
+        log(f"presenter: the model could not be loaded ({e}) — using the live-quality matte")
+        return None
+
+
+# ---------------------------------------------------------------------------------------------------- the look
+class Look:
+    """Everything the compositor needs for one look, numpy-side (mirror of KhCutout.paramsFromLook)."""
+
+    def __init__(self, look_id: str, set_meta: Optional[Dict[str, Any]] = None, overrides: Optional[Dict[str, Any]] = None) -> None:
+        L = ps.resolve_look(look_id)
+        self.raw = L
+        k, g, li, sh = L.get("key", {}), L.get("grade", {}), L.get("light", {}), L.get("shadow", {})
+        o = dict(overrides or {})
+        d = li.get("dir") or [-0.6, -0.3]
+        n = math.hypot(d[0], d[1]) or 1.0
+        self.dir = np.array([d[0] / n, d[1] / n], F32)
+        self.key = mt.KeyParams.from_look(L)
+        for a, b in (("chroma", "chroma"), ("shadow", "shadow"), ("feather", "feather"), ("choke", "choke"), ("temporal", "temporal"),
+                     ("despill", "despill"), ("segTrust", "seg_trust")):
+            if o.get(a) is not None:
+                setattr(self.key, b, float(o[a]))
+        self.exposure = float(g.get("exposure", 0)) + float(o.get("exposure") or 0)
+        self.warmth = float(g.get("warmth", 0)) + float(o.get("warmth") or 0)
+        self.tint = float(g.get("tint", 0))
+        self.contrast = float(g.get("contrast", 1))
+        self.sat = float(g.get("saturation", 1))
+        self.auto = float(o.get("autoMatch", g.get("autoMatch", 0.7)))
+        self.light_color = np.array(li.get("color", [1, 1, 1]), F32)
+        self.strength = float(o.get("lightStrength", li.get("strength", 0)))
+        self.rim = float(o.get("rim", li.get("rim", 0)))
+        self.rim_color = np.array(li.get("rimColor", [1, 1, 1]), F32)
+        self.wrap = float(o.get("wrap", li.get("wrap", 0)))
+        self.shadow = float(sh.get("contact", 0)) + float(sh.get("drop", 0))
+        self.grain = float(o.get("grain", L.get("grain", 0)))
+        self.gamma = float(k.get("alphaGamma", 1) or 1)
+        mean = (set_meta or {}).get("mean")
+        my = 0.299 * mean[0] + 0.587 * mean[1] + 0.114 * mean[2] if mean else 0.32
+        self.subject = float(L.get("subjectLuma") or max(0.34, min(0.52, 0.30 + my * 0.55)))
+        self.mirror = bool(o.get("mirror", False))
+
+
+class Grader:
+    """Temporal state of the colour match (white balance from the wall, exposure toward the look's subject level)."""
+
+    def __init__(self) -> None:
+        self.wb = np.ones(3, F32)
+        self.exp = 0.0
+        self.n = 0
+
+    def update(self, frame: np.ndarray, alpha: np.ndarray, look: Look) -> None:
+        small_f, small_a = mt.resize(frame, 64, 36), mt.resize(alpha, 64, 36)
+        wall_w = (1 - small_a)[..., None]
+        if wall_w.sum() > 20:
+            wall = (small_f * wall_w).reshape(-1, 3).sum(0) / wall_w.sum()
+            g = np.clip(wall.mean() / np.maximum(wall, 1e-3), 0.7, 1.4)
+            want = 1 + (g - 1) * look.auto
+            self.wb = want if self.n == 0 else self.wb + (want - self.wb) * 0.3
+        fw = small_a[..., None]
+        if fw.sum() > 4:
+            fg = (small_f * fw).reshape(-1, 3).sum(0) / fw.sum()
+            y = 0.299 * fg[0] + 0.587 * fg[1] + 0.114 * fg[2]
+            want = float(np.clip(math.log2(max(0.02, look.subject) / max(0.02, y)), -1, 1)) * look.auto
+            self.exp = want if self.n == 0 else self.exp + (want - self.exp) * 0.25
+        self.n += 1
+
+
+def grade_person(frame: np.ndarray, alpha: np.ndarray, plate: np.ndarray, look: Look, gr: Grader, rng: np.random.Generator) -> Tuple[np.ndarray, np.ndarray]:
+    """(premultiplied rgb, alpha) of the person at camera resolution, with the look applied."""
+    a = np.clip(alpha, 0, 1).astype(F32)
+    c = frame.astype(F32)
+    # de-halo
+    edge = (a > 0.002) & (a < 0.985)
+    un = np.clip((c - (1 - a[..., None]) * plate) / np.maximum(a, 0.08)[..., None], 0, 1)
+    c = np.where(edge[..., None], c * (1 - look.key.despill) + un * look.key.despill, c)
+    # grade
+    c = c * gr.wb[None, None, :] * (2.0 ** (look.exposure + gr.exp))
+    c = c * np.array([1 + look.warmth * 0.5, 1 + look.tint * 0.5, 1 - look.warmth * 0.5], F32)
+    c = (c - 0.5) * look.contrast + 0.5
+    y = mt.luma(c)[..., None]
+    c = y + (c - y) * look.sat
+    # relight across the person's box + rim on the edges facing the light
+    h, w = a.shape
+    x0, y0, x1, y1 = ps.bbox_from_alpha(mt.resize(a, 64, 36))
+    yy, xx = np.mgrid[0:h, 0:w].astype(F32)
+    pcx = (xx / w - (x0 + x1) / 2) / max(0.05, x1 - x0)
+    pcy = (yy / h - (y0 + y1) / 2) / max(0.05, y1 - y0)
+    lf = 1 + look.strength * np.clip((pcx * look.dir[0] + pcy * look.dir[1]) * 1.4, -1, 1)
+    tint = 1 + (look.light_color - 1) * min(1.0, look.strength * 2)
+    c = c * tint[None, None, :] * lf[..., None]
+    if look.rim > 0:
+        r = max(1.0, w / 640 * 3)
+        ab = mt.gauss(a, r)
+        gy, gx = np.gradient(ab)
+        gn = np.sqrt(gx * gx + gy * gy) + 1e-6
+        facing = np.clip((-gx / gn) * look.dir[0] + (-gy / gn) * look.dir[1], 0, 1) * 1.2 + 0.15
+        rim_edge = np.clip(a * (1 - mt.grey_erode(a, int(r))) * 1.6, 0, 1)
+        c = c + look.rim_color * (look.rim * rim_edge * np.clip(facing, 0, 1))[..., None]
+    if look.grain > 0:
+        c = c + rng.normal(0, 1, a.shape).astype(F32)[..., None] * 0.29 * look.grain * (0.3 + 0.7 * c)
+    c = np.clip(c, 0, 1)
+    a = a ** look.gamma if look.gamma != 1 else a
+    return (c * a[..., None]).astype(F32), a.astype(F32)
+
+
+def place(prgb: np.ndarray, a: np.ndarray, rect: Dict[str, float], ow: int = OUT_W, oh: int = OUT_H, mirror: bool = False) -> Tuple[np.ndarray, np.ndarray]:
+    """Resample the camera picture into its rect on the output frame (only the visible part is resampled)."""
+    from PIL import Image
+    ch, cw = a.shape
+    out_p = np.zeros((oh, ow, 3), F32)
+    out_a = np.zeros((oh, ow), F32)
+    rx, ry, rw, rh = rect["x"], rect["y"], rect["w"], rect["h"]
+    vx0, vy0 = max(0, int(math.floor(rx))), max(0, int(math.floor(ry)))
+    vx1, vy1 = min(ow, int(math.ceil(rx + rw))), min(oh, int(math.ceil(ry + rh)))
+    if vx1 <= vx0 or vy1 <= vy0:
+        return out_p, out_a
+    sx, sy = cw / rw, ch / rh
+    box = ((vx0 - rx) * sx, (vy0 - ry) * sy, (vx1 - rx) * sx, (vy1 - ry) * sy)
+    size = (vx1 - vx0, vy1 - vy0)
+    chans = [prgb[..., i] for i in range(3)] + [a]
+    if mirror:
+        chans = [np.ascontiguousarray(c[:, ::-1]) for c in chans]
+    res = [np.asarray(Image.fromarray(c.astype(F32), "F").resize(size, Image.BICUBIC, box=box), F32) for c in chans]
+    out_p[vy0:vy1, vx0:vx1] = np.clip(np.stack(res[:3], -1), 0, 1)
+    out_a[vy0:vy1, vx0:vx1] = np.clip(res[3], 0, 1)
+    return out_p, out_a
+
+
+# ---------------------------------------------------------------------------------------------------- backgrounds
+class Backgrounds:
+    """The beat's background at 1920×1080: sets (cached), images, colours, the stage frame (sharp / blurred / card)."""
+
+    def __init__(self, project: Optional[Path] = None) -> None:
+        self.project = project
+        self.cache: Dict[str, Any] = {}
+
+    def set_layers(self, ref: str) -> Dict[str, Any]:
+        key = "set:" + ref
+        if key not in self.cache:
+            from . import presenter_sets as sets
+            L = sets.load_set(ref)
+            bg = L["bg"]
+            if bg.shape[:2] != (OUT_H, OUT_W):
+                bg = mt.resize(bg, OUT_W, OUT_H)
+            L["bg"] = bg
+            L["blur"] = mt.resize(mt.gauss(mt.resize(bg, 240, 135), 3.0), OUT_W, OUT_H)
+            self.cache[key] = L
+        return self.cache[key]
+
+    def image(self, ref: str) -> np.ndarray:
+        key = "img:" + ref
+        if key not in self.cache:
+            from PIL import Image
+            p = Path(ref)
+            if not p.is_absolute() and self.project:
+                p = self.project / ref
+            im = Image.open(p).convert("RGB")
+            # cover-fit
+            s = max(OUT_W / im.width, OUT_H / im.height)
+            im = im.resize((int(im.width * s + 0.5), int(im.height * s + 0.5)), Image.LANCZOS)
+            l, t = (im.width - OUT_W) // 2, (im.height - OUT_H) // 2
+            self.cache[key] = np.asarray(im.crop((l, t, l + OUT_W, t + OUT_H)), F32) / 255
+        return self.cache[key]
+
+    @staticmethod
+    def blur_small(img: np.ndarray, sigma_small: float = 3.0) -> np.ndarray:
+        return mt.resize(mt.gauss(mt.resize(img, 240, 135), sigma_small), OUT_W, OUT_H)
+
+    def compose(self, state: Dict[str, Any], stage: Optional[np.ndarray]) -> Tuple[np.ndarray, Optional[Tuple[np.ndarray, np.ndarray]], np.ndarray, Optional[Dict[str, Any]]]:
+        """(background under the person, foreground layer or None, blurred background for light wrap, set meta)."""
+        lay = state.get("layout", "off")
+        bg = ps.parse_bg(state.get("bg")) or {"kind": "none"}
+        st = stage if stage is not None else np.full((OUT_H, OUT_W, 3), 0.06, F32)
+        meta, fg = None, None
+        room = None
+        if bg["kind"] == "set":
+            L = self.set_layers(bg["ref"])
+            meta = L["meta"]
+            room = L["bg"]
+            if L.get("mid") is not None:
+                rgb, a = L["mid"]
+                room = room * (1 - a[..., None]) + rgb * a[..., None]
+            fg = L.get("fg")
+        elif bg["kind"] == "image":
+            room = self.image(bg["ref"])
+        elif bg["kind"] == "color":
+            room = np.broadcast_to(np.array(_hex(bg["ref"]), F32), (OUT_H, OUT_W, 3)).copy()
+        if lay == "full":
+            if room is not None:
+                out = room.copy()
+            elif bg["kind"] == "stage-blur":
+                out = self.blur_small(st, 3.0) * 0.82
+            else:
+                out = st.copy()
+        elif lay == "side":
+            back = room.copy() if room is not None else _gradient()
+            x, y, w, h = ps.stage_rect("side", state.get("pos") or "right")
+            from PIL import Image
+            card = np.asarray(Image.fromarray((np.clip(st, 0, 1) * 255).astype(np.uint8)).resize((int(w), int(h)), Image.LANCZOS), F32) / 255
+            xi, yi = int(round(x)), int(round(y))
+            # the card's soft shadow on the set
+            sh = np.zeros((OUT_H, OUT_W), F32)
+            sh[yi + 30:yi + 30 + card.shape[0], xi:xi + card.shape[1]] = 1
+            sh = self.blur_small(np.dstack([sh] * 3), 4.0)[..., 0] * 0.45
+            back = back * (1 - sh[..., None])
+            back[yi:yi + card.shape[0], xi:xi + card.shape[1]] = card
+            out = back
+        else:  # corner / off: the stage as it is
+            out = st.copy()
+        blur = self.blur_small(out, 3.0)
+        return out, fg if lay in ("full", "side") else None, blur, meta
+
+
+def _hex(h: str) -> List[float]:
+    m = str(h or "").lstrip("#")
+    if len(m) == 3:
+        m = "".join(c * 2 for c in m)
+    try:
+        return [int(m[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    except ValueError:
+        return [0.1, 0.1, 0.1]
+
+
+def _gradient() -> np.ndarray:
+    yy, xx = np.mgrid[0:OUT_H, 0:OUT_W].astype(F32)
+    t = (xx / OUT_W + yy / OUT_H) / 2
+    a, b = np.array([0.114, 0.141, 0.188], F32), np.array([0.051, 0.067, 0.090], F32)
+    return a * (1 - t[..., None]) + b * t[..., None]
+
+
+def composite(bg: np.ndarray, blur: np.ndarray, prgb: np.ndarray, a: np.ndarray, look: Look, fg: Optional[Tuple[np.ndarray, np.ndarray]] = None,
+              opacity: float = 1.0, shadow_off: Optional[Tuple[float, float]] = None) -> np.ndarray:
+    """The person (already placed, premultiplied) over the background, with shadow, light wrap and the foreground."""
+    a = a * opacity
+    p = prgb * opacity
+    out = bg
+    if look.shadow > 0:
+        dx = int(round((shadow_off or (-look.dir[0] * 0.02, 0.0))[0] * OUT_W * 0.5))
+        dy = int(round((shadow_off or (0.0, abs(look.dir[1]) * 0.02 + 0.01))[1] * OUT_H * 0.5))
+        sh = np.roll(np.roll(a, dy, 0), dx, 1)
+        sh = mt.resize(mt.gauss(mt.resize(sh, 480, 270), 3.0), OUT_W, OUT_H) * look.shadow
+        out = out * (1 - (sh * (1 - a))[..., None])
+    if look.wrap > 0:
+        ab = mt.resize(mt.gauss(mt.resize(a, 480, 270), 1.2), OUT_W, OUT_H)
+        edge = np.clip(4 * a * (1 - ab), 0, 1) * look.wrap * 0.6
+        f = p / np.maximum(a, 1e-3)[..., None]
+        p = p + (a * edge)[..., None] * (blur - f)
+    out = out * (1 - a[..., None]) + p
+    if fg is not None:
+        rgb, fa = fg
+        out = out * (1 - fa[..., None]) + rgb * fa[..., None]
+    return np.clip(out, 0, 1).astype(F32)
+
+
+# ---------------------------------------------------------------------------------------------------- video io
+def probe(path: Path) -> Dict[str, Any]:
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height,r_frame_rate:format=duration",
+                        "-of", "json", str(path)], capture_output=True, text=True)
+    d = json.loads(r.stdout or "{}")
+    st = (d.get("streams") or [{}])[0]
+    num, _, den = str(st.get("r_frame_rate") or "30/1").partition("/")
+    fps = float(num) / float(den or 1) if float(num or 0) else 30.0
+    dur = float((d.get("format") or {}).get("duration") or 0) or None
+    return {"w": int(st.get("width") or 0), "h": int(st.get("height") or 0), "fps": fps if 1 < fps < 121 else 30.0, "duration": dur}
+
+
+def frames(path: Path, w: int, h: int, fps: float, start: float = 0.0, dur: Optional[float] = None) -> Iterator[np.ndarray]:
+    args = ["ffmpeg", "-v", "error", "-ss", f"{max(0.0, start):.3f}", "-i", str(path)]
+    if dur:
+        args += ["-t", f"{dur:.3f}"]
+    args += ["-vf", f"fps={fps},scale={w}:{h}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
+    p = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    n = w * h * 3
+    try:
+        while True:
+            b = p.stdout.read(n)
+            if len(b) < n:
+                break
+            yield np.frombuffer(b, np.uint8).reshape(h, w, 3).astype(F32) / 255
+    finally:
+        p.stdout.close()
+        p.kill()
+        p.wait()
+
+
+class Writer:
+    def __init__(self, out: Path, fps: float, crf: int = 16) -> None:
+        self.p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{OUT_W}x{OUT_H}", "-r", f"{fps}",
+                                   "-i", "-", "-an", "-c:v", "libx264", "-preset", "medium", "-crf", str(crf), "-pix_fmt", "yuv420p", str(out)],
+                                  stdin=subprocess.PIPE, stderr=subprocess.DEVNULL)
+
+    def write(self, img: np.ndarray) -> None:
+        self.p.stdin.write(mt.to_u8(img).tobytes())
+
+    def close(self) -> None:
+        self.p.stdin.close()
+        if self.p.wait() != 0:
+            raise RuntimeError("ffmpeg could not encode the presenter composite")
+
+
+# ---------------------------------------------------------------------------------------------------- the render
+class Renderer:
+    """One take's presenter composite, frame by frame (stateful: temporal matte, reframer, colour match)."""
+
+    def __init__(self, data: Dict[str, Any], side: Dict[str, Any], plate: Optional[np.ndarray], model: Optional[Modnet], project: Optional[Path],
+                 cam_size: Tuple[int, int], fps: float, quality: str = "hq") -> None:
+        self.data, self.side, self.model, self.fps, self.quality = data, side, model, fps, quality
+        self.cw, self.ch = cam_size
+        self.bgs = Backgrounds(project)
+        self.params = dict(side.get("params") or {})
+        self.matter = mt.Matter(plate=plate)
+        self.grader = Grader()
+        self.rng = np.random.default_rng(1234)
+        self.looks: Dict[str, Look] = {}
+        fr = ps.resolve_look("neutral").get("framing", {})
+        calm = ps.is_calm(data)
+        self.reframer = ps.Reframer(fr.get("tauCalm", 3.0) if calm else fr.get("tau", 1.2), fr.get("deadzone", 0.03))
+        self.auto_frame = side.get("autoFrame", True) is not False
+        self.prev_state: Optional[Dict[str, Any]] = None
+        self.trans: Optional[Dict[str, Any]] = None
+        self.trans_s = ps.transition_seconds(data)
+        self.last_seg: Optional[np.ndarray] = None
+        self.n = 0
+        self.matte_kind = "modnet" if model else "key"
+
+    def look(self, look_id: str, meta: Optional[Dict[str, Any]]) -> Look:
+        k = f"{look_id}|{(meta or {}).get('id', '')}"
+        if k not in self.looks:
+            self.looks[k] = Look(look_id, meta, self.params)
+        return self.looks[k]
+
+    def frame(self, cam: np.ndarray, state: Dict[str, Any], stage: Optional[np.ndarray], t: float) -> np.ndarray:
+        lay = state.get("layout", "off")
+        bg, fg, blur, meta = self.bgs.compose(state, stage)
+        lk = self.look(state.get("look") or "corner-bubble", meta)
+        self.matter.params = lk.key
+        # the matte: the model every frame (hq) or every 2nd frame (fast), fused with the white-wall key
+        seg = None
+        if self.model is not None:
+            if self.quality == "hq" or self.n % 2 == 0 or self.last_seg is None:
+                self.last_seg = self.model(cam)
+            seg = self.last_seg
+        a = self.matter.alpha(cam, seg, model=self.model is not None)
+        fgc = self.matter.foreground(cam, a)
+        self.grader.update(cam, a, lk)
+        prgb, pa = grade_person(fgc, a, self.matter.plate, lk, self.grader, self.rng)
+        # framing (same rules as live), eased across a layout change
+        sk = {k: state.get(k) for k in ("look", "layout", "bg", "pos", "size")}
+        bbox = ps.bbox_from_alpha(mt.resize(a, 64, 36)) if self.auto_frame else (0.3, 0.12, 0.7, 1.0)
+        eff = dict(state, layout=lay if lay != "off" else (self.prev_state or {}).get("layout", "corner"))
+        target = ps.frame_target(bbox, self.cw, self.ch, eff, lk.raw)
+        if self.prev_state is not None and sk != self.prev_state:
+            self.trans = {"t0": t, "from": dict(self.reframer.cur or target), "off": lay == "off", "on": self.prev_state.get("layout") == "off"}
+        self.prev_state = sk
+        rect = self.reframer.update(target, 1.0 / self.fps)
+        opacity = 1.0
+        if self.trans:
+            k = min(1.0, (t - self.trans["t0"]) / max(1e-3, self.trans_s))
+            e = k * k * (3 - 2 * k)
+            rect = {kk: self.trans["from"][kk] + (target[kk] - self.trans["from"][kk]) * e for kk in ("x", "y", "w", "h")}
+            if self.trans["off"]:
+                opacity = 1 - e
+            elif self.trans["on"]:
+                opacity = e
+            if k >= 1:
+                self.trans = None
+                self.reframer.cur = dict(target); self.reframer.goal = dict(target)
+        elif lay == "off":
+            opacity = 0.0
+        self.n += 1
+        if opacity <= 0.001:
+            return stage if stage is not None else bg
+        P, A = place(prgb, pa, rect, mirror=lk.mirror)
+        return composite(bg, blur, P, A, lk, fg, opacity)
+
+
+def render_take(take: Path, out: Path, *, data: Dict[str, Any], visuals: Optional[Path] = None, quality: str = "hq", use_model: bool = True,
+                checkpoint: Optional[Path] = None, log: Callable[[str], None] = lambda m: None,
+                progress: Optional[Callable[..., None]] = None, project: Optional[Path] = None) -> Dict[str, Any]:
+    """Render the presenter composite for a take → ``out`` (video only, 1920×1080). ``visuals``: the crisp stage
+    (re-rendered slides) on the take clock; without it the stage behind is a dark frame (set layouts are unaffected).
+    Resumable: 10-second chunks in ``checkpoint``."""
+    from PIL import Image
+    side = load_sidecar(take)
+    cam = camera_path(take, side)
+    if not cam:
+        raise FileNotFoundError(f"no raw camera next to {take.name} (expected {take.stem}.camera.webm)")
+    beats = {}
+    try:
+        beats = json.loads(take.with_name(take.stem + ".beats.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        pass
+    info = probe(cam)
+    fps = 30.0
+    dur = float(side.get("duration") or beats.get("duration") or 0) or ((info["duration"] or 0) + float(side.get("offset") or 0))
+    overrides = [e for e in side.get("events") or [] if isinstance(e, dict) and any(k in e for k in ("look", "layout", "bg", "pos", "size"))]
+    segs = ps.timeline(data, beats.get("events") or [{"t": 0, "beat": 1}], overrides, dur)
+    if side.get("enabled") is False:
+        segs = [dict(s, layout="off") for s in segs]
+    cw, ch = (info["w"] or 1280), (info["h"] or 720)
+    if quality == "hq" and ch > 1080:
+        cw, ch = int(cw * 1080 / ch), 1080
+    plate = None
+    pp = (project / str(side.get("plate") or "presenter/plate.png")) if project else None
+    if pp and pp.is_file():
+        plate = mt.resize(np.asarray(Image.open(pp).convert("RGB"), F32) / 255, cw, ch)
+    model = load_model(use_model, log)
+    offset = float(side.get("offset") or 0)
+    ck = Path(checkpoint) if checkpoint else out.with_name(out.stem + ".presenter-parts")
+    ck.mkdir(parents=True, exist_ok=True)
+    n_chunks = max(1, int(math.ceil(dur / CHUNK_S)))
+    parts: List[Path] = []
+    done_frames = 0
+    total_frames = int(round(dur * fps))
+    for ci in range(n_chunks):
+        part = ck / f"part-{ci:04d}.mp4"
+        parts.append(part)
+        t0, t1 = ci * CHUNK_S, min(dur, (ci + 1) * CHUNK_S)
+        nfr = int(round((t1 - t0) * fps))
+        if part.is_file() and part.stat().st_size > 0 and (ck / f"part-{ci:04d}.ok").is_file():
+            done_frames += nfr
+            continue
+        # each chunk starts its temporal state a second early (warm-up frames are not written) → seamless joins
+        warm = min(t0, 1.0)
+        rend = Renderer(data, side, plate, model, project, (cw, ch), fps, quality)
+        w = Writer(part, fps)
+        cam_it = frames(cam, cw, ch, fps, start=t0 - warm - offset if t0 - warm - offset > 0 else 0.0)
+        lead = max(0, int(round((offset - (t0 - warm)) * fps)))  # camera started after this point: no picture yet
+        vis_it = frames(visuals, OUT_W, OUT_H, fps, start=t0 - warm) if visuals and Path(visuals).is_file() else None
+        blank = np.zeros((ch, cw, 3), F32)
+        for i in range(int(round(warm * fps)) + nfr):
+            t = t0 - warm + i / fps
+            c = blank if i < lead else next(cam_it, None)
+            if c is None:
+                c = blank
+            st = next(vis_it, None) if vis_it else None
+            img = rend.frame(c, ps.state_at(segs, t), st, t)
+            if t >= t0 - 1e-6:
+                w.write(img)
+                done_frames += 1
+                if progress and done_frames % 15 == 0:
+                    progress(done_frames, total_frames, "frames")
+        w.close()
+        (ck / f"part-{ci:04d}.ok").write_text("ok", encoding="utf-8")
+        log(f"presenter: {min(t1, dur):.0f} / {dur:.0f} s")
+    lst = ck / "parts.txt"
+    lst.write_text("".join(f"file '{p.name}'\n" for p in parts), encoding="utf-8")
+    tmp = out.with_name(out.stem + ".tmp" + out.suffix)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(tmp)], check=True)
+    os.replace(tmp, out)
+    return {"out": str(out), "frames": total_frames, "matte": "modnet" if model else "key (live quality)", "timeline": ps.describe(segs),
+            "camera": cam.name}
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    import argparse
+    from .project import load_project
+    ap = argparse.ArgumentParser(prog="khordegir presenter", description="Presenter Studio: sets, high-quality cutout composite")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    c = sub.add_parser("composite", help="redo the cutout of a take at full quality and composite it at 1920×1080")
+    c.add_argument("take"); c.add_argument("--visuals"); c.add_argument("--out"); c.add_argument("--project")
+    c.add_argument("--quality", choices=("hq", "fast"), default="hq"); c.add_argument("--no-model", action="store_true")
+    sub.add_parser("sets", help="re-paint the virtual sets (assets/presenter/sets)")
+    sub.add_parser("model", help="download the MODNet matting model now (26 MB)")
+    a = ap.parse_args(argv)
+    if a.cmd == "sets":
+        from . import presenter_sets
+        for p in presenter_sets.render_all():
+            print(p)
+        return 0
+    if a.cmd == "model":
+        p = fetch_model(print)
+        print(p or "model unavailable")
+        return 0 if p else 1
+    take = Path(a.take).resolve()
+    pdir = Path(a.project).resolve() if a.project else take.parent.parent
+    data = {}
+    try:
+        data = load_project(pdir, auto_lipsync=False).get("raw") or {}
+    except Exception:
+        pass
+    out = Path(a.out) if a.out else take.with_name(take.stem + ".presenter.mp4")
+    r = render_take(take, out, data=data, visuals=Path(a.visuals) if a.visuals else None, quality=a.quality, use_model=not a.no_model,
+                    log=print, project=pdir, progress=lambda d, t, u: print(f"PROGRESS {d}/{t} {u}", flush=True))
+    print(json.dumps(r, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":  # pragma: no cover
+    raise SystemExit(main())

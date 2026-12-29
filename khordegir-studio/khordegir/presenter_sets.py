@@ -391,7 +391,43 @@ def modern_studio(w: int, h: int) -> Dict[str, object]:
                      "deskY": 0.925, "grain": 0.015, "flicker": 0.0, "mood": "clean modern studio, soft panels"}}
 
 
+def _backdrop(cv: Canvas, centre, edge, cx: float, cy: float, rx: float, ry: float, grain: float, floor: Optional[Tuple[float, float]] = None) -> np.ndarray:
+    """A seamless studio backdrop: one smooth radial falloff from a lifted centre to darker edges, no props, no glow."""
+    c, e = np.asarray(centre, F32), np.asarray(edge, F32)
+    d = np.clip(np.sqrt(((cv.x - cx) / rx) ** 2 + ((cv.y - cy) / ry) ** 2), 0, 1.6)
+    t = np.clip(d / 1.25, 0, 1) ** 1.6
+    img = c[None, None, :] * (1 - t[..., None]) + e[None, None, :] * t[..., None]
+    if floor:  # the paper sweep: the floor part a touch darker, blending in without a line
+        y0, k = floor
+        img = img * (1 - k * np.clip((cv.y - y0) / (1 - y0), 0, 1) ** 1.5)[..., None]
+    # very light paper texture + fine grain (dithered: no banding in a smooth gradient)
+    tex = cv.noise(0.08, 0.08, 3) - 0.5
+    img = img * (1 + 0.012 * tex[..., None])
+    g = np.random.default_rng(int(cv.rng.integers(1 << 30))).normal(0, grain, img.shape[:2]).astype(F32)
+    return np.clip(img + g[..., None], 0, 1)
+
+
+def black(w: int, h: int) -> Dict[str, object]:
+    """Black: a clean deep near-black (never a crushed #000) with a very soft vignette — the presenter alone."""
+    cv = Canvas(w, h, 4404)
+    bg = _backdrop(cv, (0.052, 0.050, 0.050), (0.018, 0.017, 0.018), 0.5, 0.42, 0.75, 0.95, 0.004)
+    z = np.zeros((h, w), F32)
+    return {"bg": bg, "mid": None, "fg": None,
+            "meta": {"name": "Black", "light": {"dir": [-0.55, -0.4], "color": [1.0, 0.97, 0.93]}, "pos": "center",
+                     "deskY": 1.0, "grain": 0.008, "flicker": 0.0, "mood": "clean deep black, natural light", "_z": z.shape}}
+
+
+def neutral(w: int, h: int) -> Dict[str, object]:
+    """Neutral: a warm-grey / charcoal portrait-studio paper backdrop, lighter behind the head, soft floor sweep."""
+    cv = Canvas(w, h, 5505)
+    bg = _backdrop(cv, (0.335, 0.318, 0.298), (0.135, 0.128, 0.122), 0.5, 0.38, 0.62, 0.85, 0.006, floor=(0.78, 0.18))
+    return {"bg": bg, "mid": None, "fg": None,
+            "meta": {"name": "Neutral", "light": {"dir": [-0.55, -0.4], "color": [1.0, 0.97, 0.93]}, "pos": "center",
+                     "deskY": 1.0, "grain": 0.012, "flicker": 0.0, "mood": "warm grey paper backdrop, portrait studio"}}
+
+
 SETS: Dict[str, Callable[[int, int], Dict[str, object]]] = {
+    "black": black, "neutral": neutral,
     "calm-study": calm_study, "library-window": library_window, "modern-studio": modern_studio}
 
 
@@ -410,14 +446,17 @@ def render(set_id: str, out_dir: Path = OUT_DIR, w: int = 1920, h: int = 1080) -
     d = out_dir / set_id
     d.mkdir(parents=True, exist_ok=True)
     u8 = lambda x: (np.clip(x, 0, 1) * 255 + 0.5).astype(np.uint8)  # noqa: E731
-    Image.fromarray(u8(L["bg"])).save(d / "bg.jpg", quality=92, subsampling=0, optimize=True)
+    Image.fromarray(u8(L["bg"])).save(d / "bg.jpg", quality=95 if L.get("mid") is None else 92, subsampling=0, optimize=True)
     for k in ("mid", "fg"):
+        if not L.get(k):
+            (d / f"{k}.png").unlink(missing_ok=True)
+            continue
         rgb, a = L[k]
         Image.fromarray(np.dstack([u8(rgb), u8(a)]), "RGBA").save(d / f"{k}.png", optimize=True)
     full = compose(L)
     Image.fromarray(u8(full)).resize((480, 270), Image.LANCZOS).save(d / "thumb.jpg", quality=88)
-    meta = dict(L["meta"])
-    meta.update(id=set_id, size=[w, h], layers={"bg": "bg.jpg", "mid": "mid.png", "fg": "fg.png"},
+    meta = {k: v for k, v in L["meta"].items() if not k.startswith("_")}
+    meta.update(id=set_id, size=[w, h], layers={k: f for k, f in (("bg", "bg.jpg"), ("mid", "mid.png"), ("fg", "fg.png")) if k == "bg" or L.get(k)},
                 mean=[round(float(v), 4) for v in full.reshape(-1, 3).mean(0)],
                 licence="Original procedural artwork (khordegir/presenter_sets.py), MIT — no third-party images")
     (d / "set.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")

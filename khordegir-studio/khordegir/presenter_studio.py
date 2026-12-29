@@ -68,7 +68,8 @@ def find_preset(v: Any) -> Optional[Dict[str, Any]]:
     k = _slug(v)
     if not k:
         return None
-    aliases = {"study": "calm-study", "candle": "calm-study", "scriptorium": "calm-study", "library": "library-window",
+    aliases = {"dark": "black", "noir": "black", "grey": "neutral", "gray": "neutral", "paper": "neutral",
+               "charcoal": "neutral", "backdrop": "neutral", "study": "calm-study", "candle": "calm-study", "scriptorium": "calm-study", "library": "library-window",
                "window": "library-window", "studio": "modern-studio", "modern": "modern-studio",
                "in-front-of-the-slide": "slide", "stage": "slide", "slide-behind": "slide", "bubble": "corner-bubble",
                "corner": "corner-bubble"}
@@ -128,13 +129,15 @@ def parse_bg(v: Any) -> Optional[Dict[str, str]]:
         return {"kind": "stage-blur"}
     if low in ("none", "off", "transparent"):
         return {"kind": "none"}
+    if low in ("black", "neutral", "grey", "gray", "charcoal", "paper", "backdrop"):  # the simple, natural backdrops
+        return {"kind": "set", "ref": "black" if low == "black" else "neutral"}
     if re.fullmatch(r"#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?", s):
         return {"kind": "color", "ref": s}
     m = re.match(r"(set|image|video|color|img|clip|loop)\s*:\s*(.+)$", s, re.I)
     if m:
         kind = {"img": "image", "clip": "video", "loop": "video"}.get(m.group(1).lower(), m.group(1).lower())
         return {"kind": kind, "ref": m.group(2).strip()}
-    if (SETS_DIR / _slug(s)).is_dir() or _slug(s) in ("calm-study", "library-window", "modern-studio"):
+    if (SETS_DIR / _slug(s)).is_dir() or _slug(s) in ("calm-study", "library-window", "modern-studio", "black", "neutral"):
         return {"kind": "set", "ref": _slug(s)}
     if re.search(r"\.(mp4|webm|mov|mkv)$", low):
         return {"kind": "video", "ref": s}
@@ -202,6 +205,9 @@ def apply_spec(state: Dict[str, Any], spec: Dict[str, Any]) -> Dict[str, Any]:
     for k in ("layout", "bg", "pos", "size"):
         if spec.get(k) is not None:
             st[k] = spec[k]
+    # going full screen from a look with no backdrop of its own (the corner bubble): the Neutral backdrop by default
+    if st.get("layout") == "full" and not spec.get("bg") and st.get("bg") in (None, "", "none"):
+        st["bg"] = "set:" + str(_presets_doc()["channelDefaults"].get("full", "neutral"))
     if st.get("layout") == "corner" and st.get("pos") not in CORNER_POS:
         st["pos"] = "br"
     if st.get("layout") in ("full", "side") and st.get("pos") not in FULL_POS:

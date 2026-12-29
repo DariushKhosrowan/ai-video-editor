@@ -11,7 +11,7 @@
     side: "side", "side-presenter": "side", split: "side",
     full: "full", front: "full", "in-front": "full", fullscreen: "full", "full-screen": "full", presenter: "full",
   };
-  const ALIASES = { study: "calm-study", candle: "calm-study", scriptorium: "calm-study", library: "library-window",
+  const ALIASES = { dark: "black", noir: "black", grey: "neutral", gray: "neutral", paper: "neutral", charcoal: "neutral", backdrop: "neutral", study: "calm-study", candle: "calm-study", scriptorium: "calm-study", library: "library-window",
     window: "library-window", studio: "modern-studio", modern: "modern-studio", "in-front-of-the-slide": "slide",
     stage: "slide", "slide-behind": "slide", bubble: "corner-bubble", corner: "corner-bubble" };
   const CORNER_POS = ["tl", "tr", "bl", "br"], FULL_POS = ["left", "right", "center"];
@@ -55,10 +55,11 @@
     if (low === "stage" || low === "slide") return { kind: "stage" };
     if (["stage-blur", "blur", "slide-blur", "blurred-stage", "stage_blur"].includes(low)) return { kind: "stage-blur" };
     if (["none", "off", "transparent"].includes(low)) return { kind: "none" };
+    if (["black", "neutral", "grey", "gray", "charcoal", "paper", "backdrop"].includes(low)) return { kind: "set", ref: low === "black" ? "black" : "neutral" };
     if (/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(s)) return { kind: "color", ref: s };
     const m = s.match(/^(set|image|video|color|img|clip|loop)\s*:\s*(.+)$/i);
     if (m) { const kind = ({ img: "image", clip: "video", loop: "video" })[m[1].toLowerCase()] || m[1].toLowerCase(); return { kind, ref: m[2].trim() }; }
-    if (["calm-study", "library-window", "modern-studio"].includes(slug(s))) return { kind: "set", ref: slug(s) };
+    if (["calm-study", "library-window", "modern-studio", "black", "neutral"].includes(slug(s))) return { kind: "set", ref: slug(s) };
     if (/\.(mp4|webm|mov|mkv)$/i.test(low)) return { kind: "video", ref: s };
     if (/\.(png|jpe?g|webp|avif)$/i.test(low)) return { kind: "image", ref: s };
     return null;
@@ -95,6 +96,8 @@
       Object.assign(st, { look: p.id || spec.look, layout: p.layout || st.layout || "corner", bg: p.bg || "none", pos: p.pos || null, size: p.size || st.size || 0.24 });
     }
     ["layout", "bg", "pos", "size"].forEach((k) => { if (spec[k] !== undefined && spec[k] !== null) st[k] = spec[k]; });
+    // going full screen from a look with no backdrop of its own (the corner bubble): the Neutral backdrop by default
+    if (st.layout === "full" && !spec.bg && (!st.bg || st.bg === "none")) st.bg = "set:" + ((DOC && DOC.channelDefaults.full) || "neutral");
     if (st.layout === "corner" && !CORNER_POS.includes(st.pos)) st.pos = "br";
     if ((st.layout === "full" || st.layout === "side") && !FULL_POS.includes(st.pos)) st.pos = "right";
     return st;

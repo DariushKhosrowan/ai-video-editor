@@ -36,11 +36,12 @@ class KeyParams:
     seg_trust: float = 0.85  # how much the person mask may fill holes (white shirt)
     guided_radius: int = 0   # 0 = auto (≈ 1/160 of the width)
     guided_eps: float = 2e-3
+    alpha_gamma: float = 1.0  # > 1 thins the semi-transparent rim (Black / Neutral: no white-wall residue on a dark backdrop)
 
     @classmethod
     def from_look(cls, look: Optional[Dict[str, Any]]) -> "KeyParams":
         k = dict((look or {}).get("key") or {})
-        ren = {"segTrust": "seg_trust"}
+        ren = {"segTrust": "seg_trust", "alphaGamma": "alpha_gamma"}
         kw = {ren.get(a, a): float(v) for a, v in k.items() if ren.get(a, a) in cls.__dataclass_fields__}
         return cls(**kw)
 
@@ -155,7 +156,7 @@ def clean_plate(frames) -> np.ndarray:
     return np.median(st, axis=0).astype(F32)
 
 
-def wall_key(frame: np.ndarray, plate: np.ndarray, p: KeyParams) -> np.ndarray:
+def wall_key(frame: np.ndarray, plate: np.ndarray, p: KeyParams, strong_out: Optional[list] = None) -> np.ndarray:
     yf, yp = luma(frame), np.maximum(luma(plate), 0.02)
     cn = _chroma_n(frame, yf) - _chroma_n(plate, yp)
     dc = np.sqrt((cn ** 2).sum(-1)) * yp * np.clip(yf / 0.25, 0, 1)  # chroma means little in near-black pixels
@@ -163,6 +164,8 @@ def wall_key(frame: np.ndarray, plate: np.ndarray, p: KeyParams) -> np.ndarray:
     s_chroma = smoothstep(p.chroma * 0.6, p.chroma * 1.6, dc)
     s_dark = 1.0 - smoothstep(p.shadow - p.softness, p.shadow + p.softness, ratio)
     s_bright = smoothstep(1.0 + p.luma * 0.25, 1.0 + p.luma * 0.6, ratio)
+    if strong_out is not None:  # clearly not the wall: much darker than any shadow, or strongly coloured
+        strong_out.append((ratio < 0.45) | (dc > p.chroma * 3.0))
     return np.maximum(np.maximum(s_chroma, s_dark), s_bright).astype(F32)
 
 
@@ -171,8 +174,9 @@ def fuse(key: np.ndarray, seg: Optional[np.ndarray], p: KeyParams) -> np.ndarray
     return fuse_parts(key, seg, p)[0]
 
 
-def fuse_parts(key: np.ndarray, seg: Optional[np.ndarray], p: KeyParams) -> Tuple[np.ndarray, np.ndarray]:
-    """(fused alpha, where the alpha came from the mask rather than the key — 0..1)."""
+def fuse_parts(key: np.ndarray, seg: Optional[np.ndarray], p: KeyParams, strong: Optional[np.ndarray] = None) -> Tuple[np.ndarray, np.ndarray]:
+    """(fused alpha, where the alpha came from the mask rather than the key — 0..1). ``strong``: the pixels that are
+    clearly not the wall (wall_key's strong_out) — the mask may gate only when it covers most of them."""
     if seg is None:
         return key, np.zeros_like(key)
     h, w = key.shape
@@ -181,7 +185,7 @@ def fuse_parts(key: np.ndarray, seg: Optional[np.ndarray], p: KeyParams) -> Tupl
     gate = smoothstep(0.04, 0.30, grey_dilate(s, rr * 3))             # nothing survives far from the person
     # …but only when the mask agrees with the key: a model that found just a head (a cartoon, a turned back) must
     # not cut the rest away — then it only fills holes (same rule as cutout-gl.js)
-    kc = key > 0.5
+    kc = strong if strong is not None else key > 0.5
     agree = float((kc & (s > 0.35)).sum() / kc.sum()) if kc.sum() > 50 else 1.0
     if agree < 0.6:
         gate = np.ones_like(gate)
@@ -189,6 +193,18 @@ def fuse_parts(key: np.ndarray, seg: Optional[np.ndarray], p: KeyParams) -> Tupl
     core = smoothstep(0.92 - 0.40 * t, 1.0 - 0.12 * t, grey_erode(s, rr))  # a little inside the mask's soft edge
     kg = key * gate
     return np.maximum(kg, core).astype(F32), np.clip(core - kg, 0.0, 1.0).astype(F32)
+
+
+def fuse_model(key: np.ndarray, mat: np.ndarray, p: KeyParams, has_plate: bool) -> Tuple[np.ndarray, np.ndarray]:
+    """Export: a full-resolution soft matte from a matting model (MODNet) is the base — it already knows hair, a white
+    shirt and shadows. With a calibrated wall the key, which is pixel-exact on a white wall, sharpens the edge band."""
+    h, w = key.shape
+    m = resize(mat, w, h) if mat.shape != key.shape else mat.astype(F32)
+    band = grey_dilate(((m > 0.04) & (m < 0.96)).astype(F32), max(1, w // 320))
+    wk = (0.55 if has_plate else 0.0) * band
+    gate = smoothstep(0.02, 0.30, grey_dilate(m, max(1, w // 160)))
+    a = m * (1 - wk) + (key * gate) * wk
+    return np.clip(a, 0, 1).astype(F32), (band * 0.5).astype(F32)
 
 
 # ---------------------------------------------------------------------------------------------------- engine
@@ -203,7 +219,8 @@ class Matter:
     def reset(self) -> None:
         self.prev_alpha = self.prev_luma = None
 
-    def alpha(self, frame: np.ndarray, seg: Optional[np.ndarray] = None) -> np.ndarray:
+    def alpha(self, frame: np.ndarray, seg: Optional[np.ndarray] = None, model: bool = False) -> np.ndarray:
+        """``seg``: a person mask (live model, low-res) or, with ``model=True``, a full-resolution matte (MODNet)."""
         p = self.params
         f = frame.astype(F32)
         h, w = f.shape[:2]
@@ -211,7 +228,19 @@ class Matter:
         if plate is None:
             plate = wall_model(f)
             self.plate = plate
-        a, from_mask = fuse_parts(wall_key(f, plate, p), seg, p)
+            self.auto_plate = True
+        if getattr(self, "auto_plate", False) and seg is not None:
+            # no Calibrate wall: the wall teaches itself — every pixel the person mask is sure is wall updates the plate
+            sm = resize(seg, w, h) if seg.shape != (h, w) else seg
+            sure = (grey_dilate(sm, max(2, w // 80)) < 0.05)[..., None]
+            k = 0.5 if self.prev_alpha is None else 0.08
+            self.plate = plate = np.where(sure, plate + (f - plate) * k, plate).astype(F32)
+        strong: list = []
+        key = wall_key(f, plate, p, strong)
+        if model and seg is not None:
+            a, from_mask = fuse_model(key, seg, p, not getattr(self, "auto_plate", False))
+        else:
+            a, from_mask = fuse_parts(key, seg, p, strong[0])
         # refine: where the alpha came from the (blurry, low-res) mask, snap it to the picture's edges with a guided
         # filter; where the key decided, its edge already follows the picture and stays as it is
         y = luma(f)
