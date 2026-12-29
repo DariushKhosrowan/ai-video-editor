@@ -171,8 +171,8 @@ static subject, export ≥ live.
 | 3 Sets | ✅ done — `presenter_sets.py`, `assets/presenter/sets/{calm-study,library-window,modern-studio}` (bg/mid/fg/set.json/thumb, ~270 KB each), LICENSES §15, `tests/test_presenter_sets.py` | 3f9defd |
 | 4 Live engine | ✅ engine + stage layer + Camera panel + hotkeys working in headless Chromium; browser tests in phase 8a | 230ea1f |
 | 5 Backdrops + export compositor | ✅ done — Black and Neutral backdrops (`sets/black`, `sets/neutral`; **Neutral is the default for the full layout**), dark-background edge tuning, `presenter_composite.py` (MODNet + wall key, resumable 10 s chunks), wall auto-learn fixes, `tests/test_presenter_backdrops.py` | bdd6ae6 |
-| 5b Recording (server) | ✅ `Recorder.camera_start/stop` + `/live/rec/camera/start|stop`: `<take>.camera.webm|mp4` streamed through `/live/rec/append` with its own id, `<take>.presenter.json` (offset, settings, sorted layout timeline); recordings list ignores the camera file; an empty camera is dropped; `tests/test_presenter_recording.py` | (this commit) |
-| 6 Export job | ☐ wire `presenter_composite` into Export as a resumable job after slides; live-matte fallback | |
+| 5b Recording (server) | ✅ `Recorder.camera_start/stop` + `/live/rec/camera/start|stop`: `<take>.camera.webm|mp4` streamed through `/live/rec/append` with its own id, `<take>.presenter.json` (offset, settings, sorted layout timeline); recordings list ignores the camera file; an empty camera is dropped; `tests/test_presenter_recording.py` | c8f7ea3 |
+| 6 Export job | ✅ Finish step `presenter` ("Cut out the presenter (high quality)") after `visuals`, before `mux`, only for single takes re-rendered crisp that have `<take>.presenter.json` + a camera file (cutout not switched off); resumable 10 s chunks in the step's checkpoint dir, cached on the sidecar + camera + slide content; progress through the jobs system; model missing → key matte, model error → retried with the live-quality matte, reason logged and in the result (`presenter.fallback`); `tests/test_presenter_export.py` | (this commit) |
 | 7a Browser tests | ☐ live cutout path + Alt+0..5 layout switching (playwright) | |
 | 7 Docs & shots | ☐ | |
 | 8 PR & merge | ☐ | |
@@ -194,7 +194,10 @@ static subject, export ≥ live.
   default background whenever the layout is `full` and no look/bg is given; Black is one click away in the Camera panel.
   Dark backgrounds show any leftover white wall at the edge as a bright halo, so the de-halo/choke is stronger on dark
   sets (set.json `edge` tuning).
-* Next: 5b server endpoints for raw camera recording → 6 Export job → browser tests → docs → stills → full tests, PR, merge.
+* Export uses the HQ cutout only when the slides are re-rendered crisp (the as-recorded picture already contains the live
+  cutout filmed with the stage). Sessions (multi-part takes) keep the live cutout for now — each part has its own camera
+  file; joining them is future work.
+* Next: browser tests → docs → stills → full tests, PR, merge.
 
 * Phase 4 (live, WebGL2 in headless Chromium/SwiftShader): synthetic frames IoU 0.998, white-shirt recall 1.0, edge MAE
   0.045 — same quality as the numpy path. The person model runs in a **classic Web Worker** (MediaPipe's wasm loader

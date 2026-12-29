@@ -250,6 +250,45 @@ def _accepts(fn: Callable[..., Any], name: str) -> bool:
     return name in ps and not any(p.kind == p.VAR_KEYWORD for p in ps.values() if p.name == name)
 
 
+def presenter_inputs(rec: Path) -> Optional[Tuple[Path, Path]]:
+    """(<take>.presenter.json, <take>.camera.*) when the take was recorded with the cutout on, else None."""
+    from . import presenter_composite as pc
+    side = pc.sidecar_path(rec)
+    if not side.is_file():
+        return None
+    data = pc.load_sidecar(rec)
+    if data.get("enabled") is False:
+        return None
+    cam = pc.camera_path(rec, data)
+    return (side, cam) if cam else None
+
+
+def render_presenter(rec: Path, pdir: Optional[Path], visuals: Path, out: Path, *, checkpoint: Optional[Path] = None,
+                     progress: Optional[Callable[..., None]] = None, log: Callable[[str], None] = lambda m: None) -> Dict[str, Any]:
+    """The export's high-quality cutout over the crisp slides (resumable 10 s chunks in ``checkpoint``). Falls back to the
+    live-quality matte (wall key + guided filter) when the matting model cannot be loaded or fails; the reason is
+    logged and returned, never silent."""
+    from . import presenter_composite as pc
+    data: Dict[str, Any] = {}
+    if pdir:
+        try:
+            from .project import load_project
+            data = load_project(pdir, auto_lipsync=False).get("raw") or {}
+        except Exception as e:  # the slides were just rendered from it; a yaml hiccup only loses per-beat looks
+            log(f"presenter: project settings not read ({e}); using the recorded layout")
+    kw = dict(data=data, visuals=visuals, project=pdir, log=log,
+              progress=(lambda d, t, u: progress(d, t, u)) if progress else None)
+    try:
+        r = pc.render_take(rec, out, use_model=True, checkpoint=checkpoint, **kw)
+    except Exception as e:
+        log(f"presenter: high-quality matte failed ({e}) — falling back to the live-quality matte")
+        ck = (Path(checkpoint) / "live") if checkpoint else None
+        r = pc.render_take(rec, out, use_model=False, checkpoint=ck, **kw)
+        r["fallback"] = str(e)
+    log(f"presenter: matte = {r.get('matte')}")
+    return r
+
+
 def mux_visuals(video: Path, rec: Path, out: Path, crf: int = 18, watermark: Optional[Dict[str, Any]] = None,
                 audio: Optional[Path] = None, progress: Optional[Callable[..., None]] = None, upload: Any = False) -> Path:
     """Crisp visuals + the take's sound (or ``audio``), logo burned in when given. ``upload``: the Upload quality level
@@ -642,15 +681,27 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
                              outputs={"video": "visuals.mp4"}, inputs=side_in,
                              options={"content": prov.visuals_hash(pdir) if pdir else "", "crf": vis_crf, **_q(vis_up)}, version=2, weight=20))
 
+                # ---- Presenter Studio: the raw camera beside the take → the cutout redone at full quality on the
+                # crisp slides (MODNet + wall key; key-only "live-quality" matte when the model is unavailable)
+                pres = presenter_inputs(rec) if not session else None
+                if pres:
+                    def do_presenter(ctx, pres=pres):
+                        return render_presenter(rec, pdir, ctx.output("visuals", "video"), ctx.out("video"),
+                                                checkpoint=ctx.checkpoint_dir(), progress=prog(ctx), log=say)
+                    job.add(Step("presenter", do_presenter, label="Cut out the presenter (high quality)", deps=["visuals"],
+                                 outputs={"video": "presenter.mp4"}, inputs=list(pres),
+                                 options={"content": prov.visuals_hash(pdir) if pdir else ""}, version=1, weight=30))
+                pic_step = "presenter" if pres else "visuals"
+
                 def do_mux(ctx):
-                    mux_visuals(ctx.output("visuals", "video"), take_src(), ctx.out("out"), crf, watermark,
+                    mux_visuals(ctx.output(pic_step, "video"), take_src(), ctx.out("out"), crf, watermark,
                                 ctx.output("voice", "wav") if has_voice else None, prog(ctx), upload=upload)
                     v = ctx.result("visuals") or {}
                     return {"visuals": v.get("visuals"), "beats": v.get("beats"), "note": v.get("note"), "project": v.get("project"),
                             "picture": {"verdict": "rendered", "by": "rerender",
                                         "detail": f"slides rendered from {Path(v.get('project') or (pdir or '')).name}"}}
                 job.add(Step("mux", do_mux, label="Combine slides + voice" + (" + logo" if watermark else ""),
-                             deps=(["voice"] if has_voice else []) + ["visuals"] + ([src_step] if src_step else []),
+                             deps=(["voice"] if has_voice else []) + ["visuals"] + (["presenter"] if pres else []) + ([src_step] if src_step else []),
                              outputs={"out": body_out}, final=() if music else ("out",), inputs=[] if session else [rec],
                              options={"crf": crf, "wm": _wm_opts(watermark), **_q(upload)}, weight=3))
                 last = "mux"
@@ -801,6 +852,9 @@ def run_finish_job(fj: "_FinishJob", *, resume: bool = True, only: Optional[str]
         res["voice_file" if job.steps["voice"].outputs.get("wav") == "voice-file.wav" else "voice"] = r["voice"]
     if "music" in job.steps:
         res["music"] = r["music"]
+    if "presenter" in job.steps:
+        pr = r.get("presenter") or {}
+        res["presenter"] = {k: pr.get(k) for k in ("matte", "camera", "timeline", "fallback") if pr.get(k) is not None}
     res.update(project=str(fj.pdir) if fj.pdir else "", provenance=str(job.output_path(job.steps["provenance"], "json")),
                picture=(r.get("provenance") or {}).get("picture"), job=job.id, manifest=str(job.path))
     if fj.crisp and "picture" not in res:
