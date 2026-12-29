@@ -10,8 +10,9 @@ design input and is mapped in the last column.
 **Standing rule (owner, 2026-12-29): merge first, then move on.** Every finished phase or sub-phase branch
 (`feat/history-<n>`) is merged `--no-ff` into `feat/historical-visual-system-spec-v1` (PR #77) and pushed — after its
 tests pass and its HANDOFF checkpoint is committed — *before* the next phase starts, so no development is ever left
-stranded on a side branch. Each next phase branches from the updated PR #77 head. `master` still needs the owner's
-explicit approval.
+stranded on a side branch. Each next phase branches from the updated PR #77 head. With the owner's approval, PR #77 (phases 1.1–5.1)
+was merged into `master` as `cc7d7cf` (2026-12-29); polish/fix work since then branches off `origin/master`
+(`fix/history-<topic>`) and is merged back into `master` once tested.
 
 | Phase | Scope | Status | Older plan (§3) |
 |---|---|---|---|
