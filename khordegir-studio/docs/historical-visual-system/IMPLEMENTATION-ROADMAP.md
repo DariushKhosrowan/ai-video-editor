@@ -10,13 +10,17 @@ design input and is mapped in the last column.
 **Standing rule (owner, 2026-12-29): merge first, then move on.** Every finished phase or sub-phase branch
 (`feat/history-<n>`) is merged `--no-ff` into `feat/historical-visual-system-spec-v1` (PR #77) and pushed — after its
 tests pass and its HANDOFF checkpoint is committed — *before* the next phase starts, so no development is ever left
-stranded on a side branch. Each next phase branches from the updated PR #77 head. `master` still needs the owner's
-explicit approval.
+stranded on a side branch. Each next phase branches from the updated PR #77 head.
 
 **Owner rule (2026-12-29): never wait for the owner's approval between phases.** When a phase or sub-phase is done
 (tests green, HANDOFF checkpoint committed), always merge it `--no-ff` into `feat/historical-visual-system-spec-v1`
 (PR #77), push, and immediately start the next phase from the updated head. Roadmap rows never say "for review; not
-merged": a finished row says where it was merged. Merging into `master` still needs the owner's explicit approval.
+merged": a finished row says where it was merged.
+
+**Owner rule (2026-12-29): master merges are automatic.** After each finished phase is merged into `feat/historical-visual-system-spec-v1` (PR #77) and pushed, merge that
+branch `--no-ff` into `master` and push `master` too, automatically — after the full test suite passes on the merge
+result (`KHORDEGIR_SKIP_BROWSER=1` for the general suite, plus the history tests with browser; the known pre-existing
+failure `test_channel_yaml_defaults_and_rules_in_sync_with_principles` may be ignored). Then start the next phase.
 
 **Owner rule (2026-12-29): never leave anything unpushed locally.** Commit and push the working branch after every
 meaningful step (at minimum every commit is pushed right away); before any session ends nothing may be uncommitted or
