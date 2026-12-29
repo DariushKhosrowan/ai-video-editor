@@ -624,3 +624,53 @@ def test_real_stage_draws_a_battle_with_an_animated_route_and_changing_territori
     assert "territories" in o and "routes" in o and "units" in o and "labels" in o
     assert o.index("territories") < o.index("routes") < o.index("units") == o.index("labels") - 1
     assert [e for e in errors if "net::ERR" not in e and "Failed to load resource" not in e] == []
+
+
+# ------------------------------------------------------------------------------------------- Phase 2.4: engagement labels
+@needs_node
+def test_engagement_label_slots_parity():
+    from khordegir.history import map_plan as MP
+    ex = yaml.safe_load((EXAMPLE / "video.yaml").read_text(encoding="utf-8"))["slides"][0]
+    slides = [ex, _map_slide()]
+    sizes = [(1920, 1080), (1080, 1920)]
+    js = _harness(f"const S={json.dumps(slides)},Z={json.dumps(sizes)};"
+                  "console.log(JSON.stringify(S.map(s=>Z.map(([w,h])=>H.carto.plan(s,w,h).engage_labels))));")
+    out = _node(js)
+    for s, got in zip(slides, out):
+        for (w, h), g in zip(sizes, got):
+            assert json.loads(json.dumps(MP.plan(s, w, h)["engage_labels"])) == g, (w, h)
+
+
+def test_engagement_labels_avoid_unit_tokens_in_the_battle_example():
+    """Round 2 open item: "The hardest cavalry fight" sat on the "Mazaeus" token (~31–33 s)."""
+    from khordegir.history import map_plan as MP
+    ex = yaml.safe_load((EXAMPLE / "video.yaml").read_text(encoding="utf-8"))["slides"][0]
+    p = MP.plan(ex, 1920, 1080)
+    slots = p["engage_labels"]
+    assert set(slots) == {e["id"] for e in p["battle"]["engagements"] if e["label"]}
+    assert slots["ev.e.return"] != [22.0, 0.0]
+    assert slots["ev.e.charge"] == [22.0, 0.0]   # a label that was free keeps the 3.2 place
+
+
+def test_real_stage_engagement_label_clears_the_mazaeus_token():
+    pw = pytest.importorskip("playwright.sync_api")
+    from khordegir.project import load_project
+    from khordegir.render import _prepare_stage_slide
+    from khordegir.browser import launch_chromium
+    proj = load_project(EXAMPLE, auto_lipsync=False, fps=30)
+    slide = _prepare_stage_slide(proj["slides"][0], "16:9", fps=30)
+    with pw.sync_playwright() as p:
+        b = launch_chromium(p)
+        page = b.new_page(viewport={"width": 1920, "height": 1080})
+        _load_stage(page, slide, proj["theme"])
+        for t in (31.6, 32.0, 32.6, 33.0):
+            page.evaluate("t => Stage.seek(t)", t)
+            r = page.evaluate("""() => {
+              const box = (e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
+              const lab = Array.from(document.querySelectorAll('[data-engage="ev.e.return"] text'))[0];
+              const tok = document.querySelector('[data-unit-symbol="u.per.right"]');
+              return {lab: box(lab), tok: box(tok), o: +lab.getAttribute('opacity')}; }""")
+            la, tk = r["lab"], r["tok"]
+            assert r["o"] > 0.5
+            assert la[0] >= tk[2] or la[2] <= tk[0] or la[1] >= tk[3] or la[3] <= tk[1], (t, la, tk)
+        b.close()

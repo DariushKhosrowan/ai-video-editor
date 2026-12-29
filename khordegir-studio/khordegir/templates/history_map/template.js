@@ -186,7 +186,8 @@
       }
       res.key = kg;
     }
-    if (engG) res.engage = bp.engagements.map((e) => buildEngagement(e, engG, col, FONT, items));
+    if (engG) res.engage = bp.engagements.map((e) => buildEngagement(e, engG, col, FONT, items,
+      plan.engage_labels && plan.engage_labels[e.id] ? plan.engage_labels[e.id] : [22, 0]));
     res.update = (t, cam, vp) => {   // Phase 3.2: everything below is a pure function of t
       const BB = UJ.battle, st = {};
       res.dyn.forEach((d) => { st[d.item.id] = d.update(t, cam, vp, mapW, mapH); });
@@ -282,7 +283,7 @@
   /* Phase 3.2: an engagement — attack arrow from the target toward the unit it engages (viewport space, constant
      width; drawn by engageAt.p), contact marker at its tip, optional label; uncertain → dashed. Leaves only. */
   const ENG_START_PX = 40, ENG_END_PX = 42, ENG_HEAD_PX = 16;
-  function buildEngagement(e, viewG, col, FONT, items) {
+  function buildEngagement(e, viewG, col, FONT, items, slot) {   // slot: [normal offset, x shift] (Phase 2.4 placer)
     const H = Stage.history, UJ = H.units;
     const itA = items.find((x) => x.id === e.a);
     const stroke = itA ? col(itA.color) : col("atlasInk");
@@ -333,7 +334,7 @@
       rays.forEach((el) => el.setAttribute("stroke-opacity", m.toFixed(4)));
       ring.setAttribute("fill-opacity", m.toFixed(4)); ring.setAttribute("stroke-opacity", m.toFixed(4));
       if (label) {
-        label.setAttribute("x", f2((sx + ex) / 2 - uy * 22)); label.setAttribute("y", f2((sy + ey) / 2 + ux * 22));
+        label.setAttribute("x", f2((sx + ex) / 2 - uy * slot[0] + slot[1])); label.setAttribute("y", f2((sy + ey) / 2 + ux * slot[0]));
         label.setAttribute("opacity", (r.o * r.p).toFixed(4));
       }
       return { id: e.id, p: r.p, o: r.o, tip: [tx, ty], contact: [ex, ey] };

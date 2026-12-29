@@ -1569,6 +1569,26 @@ window.HISTORY_CONTRACT = {
    "engage_draw_s": 0.8,
    "engage_ease": "soft_out",
    "engage_fade_s": 0.5,
+   "engage_label": {
+    "end_px": 42.0,
+    "offsets": [
+     22.0,
+     -22.0,
+     44.0,
+     -44.0,
+     66.0,
+     -66.0
+    ],
+    "pad": 4.0,
+    "samples": 8,
+    "shifts": [
+     0.0,
+     0.5,
+     -0.5
+    ],
+    "size": 19.0,
+    "start_px": 40.0
+   },
    "phase_box": {
     "caption": 20.0,
     "gap": 6.0,

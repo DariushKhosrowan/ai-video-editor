@@ -830,9 +830,98 @@
       NW.widenHubLabels(reqs, net);
     }
     const placed = C.place(reqs, width, height, obstacles, rest);
+    let eng = null;
+    if (bp && bp.engagements.some((e) => e.label)) {   // Phase 2.4: engagement labels avoid unit tokens
+      eng = C.engageOffsets(slide, frame, bp, track, vp, placed, reqs, [cbox, lbox, chip, pbox].filter(Boolean), width, height);
+    }
     return { frame: frame.describe(), stack, cameras: cams, symbols: syms, labels: placed,
       legend: { rows, box: lbox }, cartouche: cbox, track, rest, routes, territories: terr, chip, battle: bp, phase_box: pbox, network: net,
-      _frame: frame, _vp: vp, _requests: reqs };
+      engage_labels: eng, _frame: frame, _vp: vp, _requests: reqs };
+  };
+  /* Phase 2.4 (map_plan.py engage_label_offsets): engagement id → [offset along the arrow's normal, horizontal shift] —
+     the first slot whose label box overlaps no unit token / map label / fixed box / earlier engagement label and stays
+     inside the safe frame at every sampled moment it shows; else the slot with the fewest hits (ties: the earlier) */
+  C.cameraFn = function (slide, track, vp) {
+    if (track) return (t) => CH.cameraAt(t, track, vp);
+    let raw = parse(slide.camera) || {};
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) raw = {};
+    const move = { from: H.parseCamera(raw.from || raw.to), to: H.parseCamera(raw.to || raw.from), at_s: +raw.at_s || 0,
+      duration_s: +raw.duration_s || 0, ease: raw.ease || HC.default_ease };
+    return (t) => H.cameraAt(t, move, vp);
+  };
+  C.engageOffsets = function (slide, frame, bp, track, vp, placed, reqs, fixed, width, height) {
+    const BB = H.units.battle, EL = HC.units.battle.engage_label, FADE = HC.units.battle.engage_fade_s;
+    const camAt = C.cameraFn(slide, track, vp), aspect = bp.aspect;
+    const items = {};
+    H.units.plan(slide, frame.width / frame.height).forEach((it) => { items[it.id] = it; });
+    const toks = [];
+    bp.order.forEach((uid) => {
+      const it = items[uid], tr = bp.units[uid];
+      const box = it ? BB.tokenBox(it, tr.versions, tr.states.length > 0) : null;
+      if (box) toks.push([uid, box]);
+    });
+    const req = {};
+    reqs.forEach((q) => { req[q.id] = q; });
+    const labs = placed.filter((x) => x.placed).map((x) => [req[x.id], x]);
+    const done = [], out = {};
+    const geom = (e, t, cam) => {
+      const r = BB.engageAt(e, t);
+      if (!(r.o * r.p > 0)) return null;
+      const a = BB.unitAt(bp.units[e.a], t, aspect), b = BB.unitAt(bp.units[e.b], t, aspect);
+      const [ax, ay] = H.toViewport(a.u, a.v, cam, vp), [bx, by] = H.toViewport(b.u, b.v, cam, vp);
+      const dx = bx - ax, dy = by - ay, ln = Math.sqrt(dx * dx + dy * dy);
+      const ux = ln > 0 ? dx / ln : 1.0, uy = ln > 0 ? dy / ln : 0.0;
+      let sx, sy, ex, ey;
+      if (ln - EL.start_px - EL.end_px > 0) {
+        sx = ax + ux * EL.start_px; sy = ay + uy * EL.start_px; ex = bx - ux * EL.end_px; ey = by - uy * EL.end_px;
+      } else {
+        sx = (ax + bx) / 2; sy = (ay + by) / 2; ex = sx; ey = sy;
+      }
+      return [(sx + ex) / 2, (sy + ey) / 2, ux, uy];
+    };
+    const boxAt = (g, sl, w) => {
+      const h = EL.size * LB.line_height + 2 * EL.pad;
+      return [g[0] - g[3] * sl[0] + sl[1] - w / 2, g[1] + g[2] * sl[0] - h / 2, w, h];
+    };
+    bp.engagements.forEach((e) => {
+      if (!e.label) return;
+      const text = String(e.label) + (e.uncertain ? " (?)" : "");
+      const w = C.textWidth(text, EL.size, 600) + 2 * EL.pad;
+      const tEnd = e.t1 + FADE;
+      const frames = [];
+      for (let k = 0; k < EL.samples; k++) {
+        const t = e.t0 + (tEnd - e.t0) * k / (EL.samples - 1);
+        const cam = camAt(t);
+        const g = geom(e, t, cam);
+        if (!g) continue;
+        const obs = fixed.slice();
+        toks.forEach(([uid, tb]) => {
+          const st = BB.unitAt(bp.units[uid], t, aspect);
+          const [x, y] = H.toViewport(st.u, st.v, cam, vp);
+          obs.push([x + tb[0], y + tb[1], tb[2], tb[3]]);
+        });
+        labs.forEach(([q, pl]) => { const [x, y] = H.toViewport(q.u, q.v, cam, vp); obs.push([x + pl.dx, y + pl.dy, pl.w, pl.h]); });
+        done.forEach(([pe, poff, pw]) => { const pg = geom(pe, t, cam); if (pg) obs.push(boxAt(pg, poff, pw)); });
+        frames.push([g, obs]);
+      }
+      let best = [EL.offsets[0], 0.0], bestN = null;
+      outer: for (const off of EL.offsets) {
+        for (const sh of EL.shifts) {
+          const sl = [off, sh * w];
+          let n = 0;
+          frames.forEach(([g, obs]) => {
+            const bx = boxAt(g, sl, w);
+            if (bx[0] < LB.margin || bx[1] < LB.margin || bx[0] + bx[2] > width - LB.margin || bx[1] + bx[3] > height - LB.margin) n += 1;
+            obs.forEach((o) => { if (hit(bx, o)) n += 1; });
+          });
+          if (bestN === null || n < bestN) { best = sl; bestN = n; }
+          if (n === 0) break outer;
+        }
+      }
+      out[e.id] = best;
+      done.push([e, best, w]);
+    });
+    return out;
   };
   /* Phase 3.2 (map_plan.py battle_plan / battle_hooks / unit_obstacles): the battle timeline lives in
      Stage.history.units.battle (history-units.js, loaded after this file; called at plan time only) */

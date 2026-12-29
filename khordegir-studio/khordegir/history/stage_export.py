@@ -125,6 +125,7 @@ def battle_payload() -> Dict[str, Any]:
         "unit_states": list(B.UNIT_STATES), "state_fill": dict(B.STATE_FILL), "state_symbol": dict(B.STATE_SYMBOL),
         "uncertain": list(B.UNCERTAIN), "phase_tags": dict(B.PHASE_TAGS), "engage_draw_s": B.ENGAGE_DRAW_S,
         "engage_draw_frac": B.ENGAGE_DRAW_FRAC, "engage_fade_s": B.ENGAGE_FADE_S, "engage_ease": B.ENGAGE_EASE,
+        "engage_label": {k: (list(v) if isinstance(v, list) else v) for k, v in B.ENGAGE_LABEL.items()},
         "phase_fade_s": B.PHASE_FADE_S, "phase_box": dict(B.PHASE_BOX), "token": dict(B.TOKEN),
         "eases": list(M.EASES), "default_ease": M.DEFAULT_EASE,
     }

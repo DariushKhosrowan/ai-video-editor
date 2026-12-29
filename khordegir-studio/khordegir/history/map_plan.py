@@ -7,7 +7,8 @@ involved) and lint reports dropped labels from this Python side.
 """
 from __future__ import annotations
 
-from typing import Any, Dict, List, Mapping, Optional, Tuple
+import math
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from . import cartography as K
 from . import choreo as CH
@@ -130,11 +131,125 @@ def plan(slide: Mapping[str, Any], width: float, height: float) -> Optional[Dict
         obstacles.extend(NW.ring_boxes(net, cams, vp))
         NW.widen_hub_labels(reqs, net)
     placed = L.place(reqs, width, height, obstacles, rest)
+    eng = None
+    if bp is not None and any(e["label"] for e in bp["engagements"]):  # Phase 2.4: engagement labels avoid unit tokens
+        fixed = [b for b in (cbox, lbox, chip, pbox) if b]
+        eng = engage_label_offsets(slide, frame, bp, track, vp, placed, reqs, fixed, width, height)
     return {"frame": frame.describe(), "stack": stack, "cameras": cams, "symbols": syms, "labels": placed,
             "legend": {"rows": rows, "box": list(lbox) if lbox else None}, "cartouche": list(cbox) if cbox else None,
             "track": track, "rest": rest, "routes": routes, "territories": terr, "chip": list(chip) if chip else None,
             "battle": bp, "phase_box": list(pbox) if pbox else None,
-            "network": net}
+            "network": net, "engage_labels": eng}
+
+
+# Phase 2.4 — engagement labels in the placer. template.js draws an engagement's label at the middle of its arrow,
+# pushed off the arrow along its normal; before 2.4 always centred 22 px off, so "The hardest cavalry fight" sat on
+# the "Mazaeus" token (history-battle-phases, ~31–33 s). Now a slot [normal offset, horizontal shift]: the label
+# centred on that point (shift 0), or starting / ending there (shift ±w/2). The first slot whose box, at every
+# sampled moment the label shows, overlaps no unit token (where the units are at that moment), no placed map label,
+# no fixed box (cartouche, legend, date chip, phase card), no earlier engagement label and stays inside the safe frame;
+# when none is free, the one with the fewest hits (ties: the earlier slot). [22, 0] first: a free label stays put.
+
+def _camera_fn(slide: Mapping[str, Any], track: Optional[Mapping[str, Any]], vp: Mapping[str, float]):
+    if track:
+        return lambda t: CH.camera_at_track(t, track, vp)
+    raw = _parse(slide.get("camera")) or {}
+    raw = raw if isinstance(raw, Mapping) else {}
+    move = {"from": M.parse_camera(raw.get("from") or raw.get("to")), "to": M.parse_camera(raw.get("to") or raw.get("from")),
+            "at_s": float(raw.get("at_s") or 0), "duration_s": float(raw.get("duration_s") or 0),
+            "ease": raw.get("ease") or M.DEFAULT_EASE}
+    return lambda t: M.camera_at(t, move, vp)
+
+
+def engage_label_offsets(slide: Mapping[str, Any], frame: Any, bp: Mapping[str, Any], track: Optional[Mapping[str, Any]],
+                         vp: Mapping[str, float], placed: List[Dict[str, Any]], reqs: List[Dict[str, Any]],
+                         fixed: List[Sequence[float]], width: float, height: float) -> Dict[str, List[float]]:
+    """engagement id → [offset along the arrow's normal, horizontal shift] (px); twin of history-carto.js
+    C.engageOffsets."""
+    from . import battle as B
+    from . import units as UN
+    EL = B.ENGAGE_LABEL
+    cam_at = _camera_fn(slide, track, vp)
+    aspect = bp["aspect"]
+    items = {it["id"]: it for it in UN.plan(slide, frame.width / frame.height)}
+    toks = []
+    for uid in bp["order"]:
+        it = items.get(uid)
+        tr = bp["units"][uid]
+        box = B.token_box(it, tr["versions"], bool(tr["states"])) if it is not None else None
+        if box is not None:
+            toks.append((uid, box))
+    req = {q["id"]: q for q in reqs}
+    labs = [(req[x["id"]], x) for x in placed if x["placed"]]
+    done: List[Tuple[Dict[str, Any], List[float], float]] = []   # (engagement, slot, label width)
+    out: Dict[str, List[float]] = {}
+
+    def geom(e: Mapping[str, Any], t: float, cam: Mapping[str, float]) -> Optional[Tuple[float, float, float, float]]:
+        r = B.engage_at(e, t)
+        if not (r["o"] * r["p"] > 0):
+            return None
+        a = B.unit_at(bp["units"][e["a"]], t, aspect)
+        b = B.unit_at(bp["units"][e["b"]], t, aspect)
+        ax, ay = M.to_viewport(a["u"], a["v"], cam, vp)
+        bx, by = M.to_viewport(b["u"], b["v"], cam, vp)
+        dx, dy = bx - ax, by - ay
+        ln = math.sqrt(dx * dx + dy * dy)
+        ux, uy = (dx / ln, dy / ln) if ln > 0 else (1.0, 0.0)
+        if ln - EL["start_px"] - EL["end_px"] > 0:
+            sx, sy = ax + ux * EL["start_px"], ay + uy * EL["start_px"]
+            ex, ey = bx - ux * EL["end_px"], by - uy * EL["end_px"]
+        else:
+            sx, sy = (ax + bx) / 2, (ay + by) / 2
+            ex, ey = sx, sy
+        return (sx + ex) / 2, (sy + ey) / 2, ux, uy
+
+    def box_at(g, slot: List[float], w: float) -> Tuple[float, float, float, float]:
+        mx, my, ux, uy = g
+        h = EL["size"] * L.LINE_HEIGHT + 2 * EL["pad"]
+        return (mx - uy * slot[0] + slot[1] - w / 2, my + ux * slot[0] - h / 2, w, h)
+
+    for e in bp["engagements"]:
+        if not e["label"]:
+            continue
+        text = str(e["label"]) + (" (?)" if e["uncertain"] else "")
+        w = L.text_width(text, EL["size"], 600) + 2 * EL["pad"]
+        t_end = e["t1"] + B.ENGAGE_FADE_S
+        times = [e["t0"] + (t_end - e["t0"]) * k / (EL["samples"] - 1) for k in range(EL["samples"])]
+        frames = []
+        for t in times:
+            cam = cam_at(t)
+            g = geom(e, t, cam)
+            if g is None:
+                continue
+            obs: List[Sequence[float]] = list(fixed)
+            for uid, tb in toks:
+                st = B.unit_at(bp["units"][uid], t, aspect)
+                x, y = M.to_viewport(st["u"], st["v"], cam, vp)
+                obs.append((x + tb[0], y + tb[1], tb[2], tb[3]))
+            for q, pl in labs:
+                x, y = M.to_viewport(q["u"], q["v"], cam, vp)
+                obs.append((x + pl["dx"], y + pl["dy"], pl["w"], pl["h"]))
+            for pe, poff, pw in done:
+                pg = geom(pe, t, cam)
+                if pg is not None:
+                    obs.append(box_at(pg, poff, pw))
+            frames.append((g, obs))
+        best, best_n = [EL["offsets"][0], 0.0], None
+        slots = [[off, sh * w] for off in EL["offsets"] for sh in EL["shifts"]]
+        for off in slots:
+            n = 0
+            for g, obs in frames:
+                bx = box_at(g, off, w)
+                if bx[0] < L.MARGIN or bx[1] < L.MARGIN or bx[0] + bx[2] > width - L.MARGIN or bx[1] + bx[3] > height - L.MARGIN:
+                    n += 1
+                n += sum(1 for o in obs if L._hit(bx, o))
+            if best_n is None or n < best_n:
+                best, best_n = off, n
+            if n == 0:
+                break
+        out[e["id"]] = best
+        done.append((e, best, w))
+    return out
 
 
 def battle_plan(slide: Mapping[str, Any], frame: Any) -> Optional[Dict[str, Any]]:
