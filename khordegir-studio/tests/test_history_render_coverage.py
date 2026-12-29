@@ -239,3 +239,24 @@ def test_real_stage_morph_highlight_follows_the_moving_outline_and_fill_eases():
     assert got[2]["morphVis"] == "hidden" and got[2]["gain"] != got[1]["gain"]
     for k in ("pol.macedon", "pol.achaemenid", "battle.issus", "battle.granicus", "route.alexander"):
         assert k in got[0]["labels"]
+
+
+def test_existing_example_label_plans_are_unchanged_by_time_aware_obstacles():
+    """No other example places a unit after the camera has left a view, so their map plans (and renders) are the
+    same with and without sample windows."""
+    old = MP.unit_obstacles
+    for path in sorted((ROOT / "examples").glob("history-*/video.yaml")):
+        if path.parent.name == "history-showcase":
+            continue
+        doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+        for s in doc["slides"]:
+            if s.get("template") != "history_map" or not s.get("map") or not s.get("units"):
+                continue
+            for w, h in ((1920, 1080), (1080, 1920)):
+                a = MP.plan(s, w, h)
+                try:
+                    MP.unit_obstacles = lambda slide, frame, bp, cams, vp, windows=None: old(slide, frame, bp, cams, vp, None)
+                    b = MP.plan(s, w, h)
+                finally:
+                    MP.unit_obstacles = old
+                assert a["labels"] == b["labels"], (path.parent.name, w, h)
