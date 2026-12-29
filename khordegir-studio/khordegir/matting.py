@@ -112,13 +112,22 @@ def gauss(img: np.ndarray, sigma: float) -> np.ndarray:
 
 
 def grey_erode(a: np.ndarray, r: int) -> np.ndarray:
+    """Square min filter of radius r (separable; van Herk / Gil-Werman: 3 comparisons a pixel whatever the radius)."""
     if r <= 0:
         return a
-    out = a.copy()
+    out = np.asarray(a, F32)
+    k = 2 * r + 1
     for ax in (0, 1):
-        p = np.pad(out, [(r, r) if i == ax else (0, 0) for i in range(2)], mode="edge")
-        out = np.min(np.stack([np.take(p, range(i, i + a.shape[ax]), axis=ax) for i in range(2 * r + 1)]), axis=0)
-    return out
+        x = np.moveaxis(out, ax, 0)
+        n = x.shape[0]
+        m = -(-(n + 2 * r) // k) * k                               # padded length, a multiple of the window
+        p = np.pad(x, [(r, m - n - r)] + [(0, 0)] * (x.ndim - 1), mode="edge")
+        blk = p.reshape((m // k, k) + x.shape[1:])
+        g = np.minimum.accumulate(blk, axis=1).reshape(p.shape)                  # prefix min inside each block
+        h = np.minimum.accumulate(blk[:, ::-1], axis=1)[:, ::-1].reshape(p.shape)  # suffix min inside each block
+        res = np.minimum(h[:n], g[k - 1:k - 1 + n])
+        out = np.moveaxis(res, 0, ax)
+    return np.ascontiguousarray(out, dtype=F32)
 
 
 def grey_dilate(a: np.ndarray, r: int) -> np.ndarray:
@@ -327,6 +336,23 @@ def room_key(frame: np.ndarray, plate: np.ndarray, sigma: np.ndarray, gains: np.
     sens = max(0.2, float(p.sensitivity))
     key = smoothstep(p.k_lo / sens, p.k_hi / sens, dn)
     return key.astype(F32), dn.astype(F32)
+
+
+def lift_low_light(img: np.ndarray, mode: str = "auto") -> Tuple[np.ndarray, Dict[str, Any]]:
+    """The person model's copy of a dark frame, lifted to a normal exposure: auto levels (1st → 99.5th percentile of
+    luma) and a gamma that brings the median near 0.42 — mirror of live_ui/presenter/lowlight.js. A normally lit frame
+    (median > 0.30) is returned as it is in ``auto``."""
+    if mode == "off":
+        return img, {"lifted": False}
+    y = luma(img)
+    lo, hi, med = (float(v) for v in np.percentile(y, [1.0, 99.5, 50.0]))
+    if mode != "on" and med > 0.30:
+        return img, {"lifted": False, "median": med}
+    hi = max(hi, lo + 8 / 255)
+    mn = float(np.clip((med - lo) / (hi - lo), 0.02, 0.98))
+    gamma = float(np.clip(np.log(0.42) / np.log(mn), 0.35, 1.0))
+    out = np.power(np.clip((img - lo) / (hi - lo), 0, 1), gamma) * 0.96
+    return out.astype(F32), {"lifted": True, "gamma": gamma, "median": med}
 
 
 def log_guide(y: np.ndarray) -> np.ndarray:

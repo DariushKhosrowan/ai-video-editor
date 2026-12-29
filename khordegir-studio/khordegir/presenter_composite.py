@@ -121,6 +121,21 @@ class Modnet:
         return mt.resize(np.clip(out, 0, 1).astype(F32), w, h)
 
 
+def load_noise(path: Path, cw: int, ch: int) -> Optional[np.ndarray]:
+    """Calibrate room's noise map (grey PNG, value = σ × 4, measured at 640×360) at the export's camera size. A
+    full-resolution pixel is noisier than the 640×360 average it was measured on: σ scales with √(pixels per sample)."""
+    if not path.is_file():
+        return None
+    try:
+        from PIL import Image
+        g = np.asarray(Image.open(path).convert("L"), F32) / 255.0 / 4.0
+    except (OSError, ValueError):
+        return None
+    h0, w0 = g.shape
+    scale = math.sqrt(max(1.0, (cw * ch) / float(w0 * h0)))
+    return np.maximum(mt.resize(g, cw, ch) * scale, mt.NOISE_FLOOR).astype(F32)
+
+
 def load_model(use_model: bool, log: Callable[[str], None]) -> Optional[Modnet]:
     if not use_model:
         return None
@@ -155,9 +170,12 @@ class Look:
         self.dir = np.array([d[0] / n, d[1] / n], F32)
         self.key = mt.KeyParams.from_look(L)
         for a, b in (("chroma", "chroma"), ("shadow", "shadow"), ("feather", "feather"), ("choke", "choke"), ("temporal", "temporal"),
-                     ("despill", "despill"), ("segTrust", "seg_trust")):
+                     ("despill", "despill"), ("segTrust", "seg_trust"), ("sensitivity", "sensitivity"), ("denoise", "denoise")):
             if o.get(a) is not None:
                 setattr(self.key, b, float(o[a]))
+        if o.get("room") in ("auto", "wall", "dark"):       # Camera panel → Room, as recorded in the sidecar
+            self.key.room = str(o["room"])
+        self.lowlight = str(o.get("lowlight") or "auto")
         self.exposure = float(g.get("exposure", 0)) + float(o.get("exposure") or 0)
         self.warmth = float(g.get("warmth", 0)) + float(o.get("warmth") or 0)
         self.tint = float(g.get("tint", 0))
@@ -486,12 +504,12 @@ class Renderer:
     """One take's presenter composite, frame by frame (stateful: temporal matte, reframer, colour match)."""
 
     def __init__(self, data: Dict[str, Any], side: Dict[str, Any], plate: Optional[np.ndarray], model: Optional[Modnet], project: Optional[Path],
-                 cam_size: Tuple[int, int], fps: float, quality: str = "hq") -> None:
+                 cam_size: Tuple[int, int], fps: float, quality: str = "hq", noise: Optional[np.ndarray] = None) -> None:
         self.data, self.side, self.model, self.fps, self.quality = data, side, model, fps, quality
         self.cw, self.ch = cam_size
         self.bgs = Backgrounds(project)
         self.params = dict(side.get("params") or {})
-        self.matter = mt.Matter(plate=plate)
+        self.matter = mt.Matter(plate=plate, noise=noise)
         self.grader = Grader()
         self.rng = np.random.default_rng(1234)
         self.looks: Dict[str, Look] = {}
@@ -522,7 +540,8 @@ class Renderer:
         seg = None
         if self.model is not None:
             if self.quality == "hq" or self.n % 2 == 0 or self.last_seg is None:
-                self.last_seg = self.model(cam)
+                # a dark frame (the phone lamp off) is lifted to a normal exposure for the model only
+                self.last_seg = self.model(mt.lift_low_light(cam, getattr(lk, "lowlight", "auto"))[0])
             seg = self.last_seg
         a = self.matter.alpha(cam, seg, model=self.model is not None)
         fgc = self.matter.foreground(cam, a)
@@ -588,8 +607,10 @@ def render_take(take: Path, out: Path, *, data: Dict[str, Any], visuals: Optiona
         cw, ch = int(cw * 1080 / ch), 1080
     plate = None
     pp = (project / str(side.get("plate") or "presenter/plate.png")) if project else None
+    noise = None
     if pp and pp.is_file():
         plate = mt.resize(np.asarray(Image.open(pp).convert("RGB"), F32) / 255, cw, ch)
+        noise = load_noise(pp.with_name(pp.stem + "-noise.png"), cw, ch)
     model = load_model(use_model, log)
     offset = float(side.get("offset") or 0)
     ck = Path(checkpoint) if checkpoint else out.with_name(out.stem + ".presenter-parts")
@@ -608,7 +629,7 @@ def render_take(take: Path, out: Path, *, data: Dict[str, Any], visuals: Optiona
             continue
         # each chunk starts its temporal state a second early (warm-up frames are not written) → seamless joins
         warm = min(t0, 1.0)
-        rend = Renderer(data, side, plate, model, project, (cw, ch), fps, quality)
+        rend = Renderer(data, side, plate, model, project, (cw, ch), fps, quality, noise)
         w = Writer(part, fps)
         cam_it = frames(cam, cw, ch, fps, start=t0 - warm - offset if t0 - warm - offset > 0 else 0.0)
         lead = max(0, int(round((offset - (t0 - warm)) * fps)))  # camera started after this point: no picture yet

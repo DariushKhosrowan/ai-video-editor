@@ -176,7 +176,7 @@
       version: 1, camera: raw.file.split(/[\\/]/).pop(), offset: +(raw.startedAt != null ? raw.startedAt : raw.t0).toFixed(3),
       note: "offset = seconds on the take's clock when the camera file starts; events t on the take clock",
       settings: raw.settings, look: st.state || null, params: P.state.params, enabled: P.state.enabled, autoFrame: P.state.autoFrame,
-      plate: (st.plate && prefs().presenter.plateFile) || "presenter/plate.png", events: raw.log, failed: raw.failed,
+      plate: (st.plate && prefs().presenter.plateFile) || "presenter/plate.png", room: st.room || null, events: raw.log, failed: raw.failed,
     }, extra || {});
     try {
       const r = await (await fetch(`/live/rec/camera/stop?id=${raw.id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ presenter: doc }) })).json();

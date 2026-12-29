@@ -172,3 +172,48 @@ def test_log_guide_spreads_the_shadows():
     g = mt.log_guide(y)
     assert np.all(np.diff(g[0]) > 0)
     assert g[0, 2] - g[0, 0] > 0.1                           # 0.01 → 0.04 is a real edge for the guided filter
+
+
+# ---------------------------------------------------------------------------------------------------- export path
+def test_lift_low_light_mirrors_the_live_lift(room):
+    s, plate, pf = room
+    f = s.frame(0)["image"]
+    out, info = mt.lift_low_light(f)
+    assert info["lifted"] and float(np.median(mt.luma(f))) < 0.15
+    assert 0.3 < float(np.median(mt.luma(out))) < 0.6
+    bright = np.full((8, 8, 3), 0.6, np.float32)
+    assert mt.lift_low_light(bright)[1]["lifted"] is False
+    assert mt.lift_low_light(f, "off")[0] is f
+
+
+def test_export_reads_the_room_setting_and_the_noise_map(tmp_path, room):
+    from PIL import Image
+    from khordegir import presenter_composite as pc
+    lk = pc.Look("dark-studio", None, {"room": "dark", "sensitivity": 1.3, "denoise": 0.6, "lowlight": "on"})
+    assert lk.key.room == "dark" and lk.key.sensitivity == 1.3 and lk.key.denoise == 0.6 and lk.lowlight == "on"
+    assert pc.Look("dark-studio").key.room == "auto"
+    s, plate, pf = room
+    sig = mt.plate_noise(pf, plate)
+    Image.fromarray(np.clip(sig * 4 * 255 + 0.5, 0, 255).astype(np.uint8)).save(tmp_path / "plate-noise.png")
+    same = pc.load_noise(tmp_path / "plate-noise.png", 640, 360)
+    assert abs(float(np.median(same)) - float(np.median(sig))) < 0.003
+    big = pc.load_noise(tmp_path / "plate-noise.png", 1280, 720)
+    assert abs(float(np.median(big)) / float(np.median(same)) - 2.0) < 0.15   # a full-res pixel is noisier than the 640×360 average
+    assert pc.load_noise(tmp_path / "missing.png", 640, 360) is None
+
+
+def test_export_renderer_cuts_a_dark_room_take(room):
+    from khordegir import presenter_composite as pc
+    from khordegir import presenter_studio as ps
+    s, plate, pf = room
+    rend = pc.Renderer({}, {"autoFrame": True, "params": {"room": "auto"}}, plate, None, None, (640, 360), 30.0, "hq",
+                       mt.plate_noise(pf, plate))
+    st = ps.apply_spec(ps.initial_state({}), {"look": "dark-studio", "layout": "full"})
+    for i in range(8):
+        f = s.frame(i / 30.0)
+        img = rend.frame(f["image"], st, None, i / 30.0)
+    assert img.shape == (1080, 1920, 3) and np.isfinite(img).all()
+    assert rend.matter.mode == "dark"
+    a = rend.matter.prev_alpha
+    assert mt.iou(a, f["alpha"]) > 0.8   # no person model in this test: the black hoodie on the black sofa is lost (MODNet keeps it)
+    assert float((a[f["alpha"] < 0.01] > 0.5).mean()) < 0.01
