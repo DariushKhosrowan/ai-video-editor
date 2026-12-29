@@ -1,0 +1,33 @@
+{
+ "name": "Black",
+ "light": {
+  "dir": [
+   -0.55,
+   -0.4
+  ],
+  "color": [
+   1.0,
+   0.97,
+   0.93
+  ]
+ },
+ "pos": "center",
+ "deskY": 1.0,
+ "grain": 0.008,
+ "flicker": 0.0,
+ "mood": "clean deep black, natural light",
+ "id": "black",
+ "size": [
+  1920,
+  1080
+ ],
+ "layers": {
+  "bg": "bg.jpg"
+ },
+ "mean": [
+  0.0445,
+  0.0428,
+  0.043
+ ],
+ "licence": "Original procedural artwork (khordegir/presenter_sets.py), MIT \u2014 no third-party images"
+}

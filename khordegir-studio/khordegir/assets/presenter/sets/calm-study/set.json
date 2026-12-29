@@ -1,0 +1,35 @@
+{
+ "name": "Calm study",
+ "light": {
+  "dir": [
+   -0.85,
+   -0.25
+  ],
+  "color": [
+   1.0,
+   0.76,
+   0.5
+  ]
+ },
+ "pos": "right",
+ "deskY": 0.905,
+ "grain": 0.035,
+ "flicker": 0.05,
+ "mood": "warm candlelit study, night",
+ "id": "calm-study",
+ "size": [
+  1920,
+  1080
+ ],
+ "layers": {
+  "bg": "bg.jpg",
+  "mid": "mid.png",
+  "fg": "fg.png"
+ },
+ "mean": [
+  0.2585,
+  0.1616,
+  0.0828
+ ],
+ "licence": "Original procedural artwork (khordegir/presenter_sets.py), MIT \u2014 no third-party images"
+}

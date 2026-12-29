@@ -1,0 +1,177 @@
+/* Presenter Studio — shared rules for the live engine: looks, layouts, video.yaml keys, framing, calm reframing.
+   Mirror of khordegir/presenter_studio.py (tests/test_presenter_live.py checks both give the same answers).
+   Browser: window.PresenterCore · Node: module.exports. */
+(function (root) {
+  "use strict";
+  const W = 1920, H = 1080;
+  const TRANSITION_S = { normal: 0.6, calm: 1.6 };
+  const LAYOUT_WORDS = {
+    off: "off", hidden: "off", hide: "off", none: "off", no: "off", false: "off", voice: "off", "voice-only": "off",
+    corner: "corner", pip: "corner", bubble: "corner", "picture-in-picture": "corner", "corner-bubble": "corner",
+    side: "side", "side-presenter": "side", split: "side",
+    full: "full", front: "full", "in-front": "full", fullscreen: "full", "full-screen": "full", presenter: "full",
+  };
+  const ALIASES = { dark: "black", noir: "black", grey: "neutral", gray: "neutral", paper: "neutral", charcoal: "neutral", backdrop: "neutral", study: "calm-study", candle: "calm-study", scriptorium: "calm-study", library: "library-window",
+    window: "library-window", studio: "modern-studio", modern: "modern-studio", "in-front-of-the-slide": "slide",
+    stage: "slide", "slide-behind": "slide", bubble: "corner-bubble", corner: "corner-bubble" };
+  const CORNER_POS = ["tl", "tr", "bl", "br"], FULL_POS = ["left", "right", "center"];
+  let DOC = null;
+
+  const slug = (v) => String(v == null ? "" : v).trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  function merge(a, b) {
+    const out = clone(a || {});
+    Object.keys(b || {}).forEach((k) => {
+      const v = b[k];
+      out[k] = v && typeof v === "object" && !Array.isArray(v) && out[k] && typeof out[k] === "object" && !Array.isArray(out[k]) ? merge(out[k], v) : clone(v);
+    });
+    return out;
+  }
+  function setPresets(doc) { DOC = doc; return DOC; }
+  async function loadPresets(url) {
+    const r = await fetch(url || "/assets/presenter/presets.json", { cache: "no-store" });
+    return setPresets(await r.json());
+  }
+  function findPreset(v) {
+    if (!DOC) return null;
+    let k = slug(v); if (!k) return null;
+    k = ALIASES[k] || k;
+    const p = DOC.presets.find((x) => x.id === k || slug(x.name) === k);
+    return p ? clone(p) : null;
+  }
+  function resolveLook(look) {
+    const p = findPreset(look) || findPreset(DOC.channelDefaults.default);
+    return merge(DOC.defaults, p);
+  }
+  function normalizeLayout(v) {
+    if (v === undefined || v === null || v === "") return null;
+    if (typeof v === "boolean") return v ? null : "off";
+    if (typeof v === "object") return normalizeLayout(v.layout || v.mode);
+    return LAYOUT_WORDS[slug(v)] || LAYOUT_WORDS[String(v).trim().toLowerCase()] || null;
+  }
+  function parseBg(v) {
+    if (v === undefined || v === null || v === "") return null;
+    const s = String(v).trim(), low = s.toLowerCase();
+    if (low === "stage" || low === "slide") return { kind: "stage" };
+    if (["stage-blur", "blur", "slide-blur", "blurred-stage", "stage_blur"].includes(low)) return { kind: "stage-blur" };
+    if (["none", "off", "transparent"].includes(low)) return { kind: "none" };
+    if (["black", "neutral", "grey", "gray", "charcoal", "paper", "backdrop"].includes(low)) return { kind: "set", ref: low === "black" ? "black" : "neutral" };
+    if (/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(s)) return { kind: "color", ref: s };
+    const m = s.match(/^(set|image|video|color|img|clip|loop)\s*:\s*(.+)$/i);
+    if (m) { const kind = ({ img: "image", clip: "video", loop: "video" })[m[1].toLowerCase()] || m[1].toLowerCase(); return { kind, ref: m[2].trim() }; }
+    if (["calm-study", "library-window", "modern-studio", "black", "neutral"].includes(slug(s))) return { kind: "set", ref: slug(s) };
+    if (/\.(mp4|webm|mov|mkv)$/i.test(low)) return { kind: "video", ref: s };
+    if (/\.(png|jpe?g|webp|avif)$/i.test(low)) return { kind: "image", ref: s };
+    return null;
+  }
+  function normalizePos(v, layout) {
+    if (v === undefined || v === null || v === "") return null;
+    let k = slug(v);
+    k = ({ "top-left": "tl", "top-right": "tr", "bottom-left": "bl", "bottom-right": "br", l: "left", r: "right", middle: "center", centre: "center", c: "center" })[k] || k;
+    if (layout === "corner") return CORNER_POS.includes(k) ? k : (({ left: "bl", right: "br" })[k] || null);
+    if (FULL_POS.includes(k)) return k;
+    return ({ tl: "left", bl: "left", tr: "right", br: "right" })[k] || null;
+  }
+  // the presenter keys a beat sets explicitly (slide payload: presenter_layout / presenter_look / presenter_bg / ...)
+  function beatSpec(raw) {
+    const out = {};
+    if (!raw || typeof raw !== "object") return out;
+    let lay = normalizeLayout(raw.presenter);
+    if (raw.presenter_layout != null) lay = normalizeLayout(raw.presenter_layout) || lay;
+    const look = raw.presenter_look ? findPreset(raw.presenter_look) : null;
+    if (look) out.look = look.id;
+    if (lay) out.layout = lay;
+    const bg = parseBg(raw.presenter_bg);
+    if (bg) out.bg = bg.kind + (bg.ref ? ":" + bg.ref : "");
+    if (bg && bg.kind === "color") out.bg = bg.ref;
+    const pos = normalizePos(raw.presenter_pos, lay || (look && look.layout) || "full");
+    if (pos) out.pos = pos;
+    if (raw.presenter_size != null && raw.presenter_size !== "" && isFinite(+raw.presenter_size)) out.size = Math.max(0.14, Math.min(0.40, +raw.presenter_size));
+    return out;
+  }
+  function applySpec(state, spec) {
+    const st = Object.assign({}, state);
+    if (spec.look) {
+      const p = findPreset(spec.look) || {};
+      Object.assign(st, { look: p.id || spec.look, layout: p.layout || st.layout || "corner", bg: p.bg || "none", pos: p.pos || null, size: p.size || st.size || 0.24 });
+    }
+    ["layout", "bg", "pos", "size"].forEach((k) => { if (spec[k] !== undefined && spec[k] !== null) st[k] = spec[k]; });
+    // going full screen from a look with no backdrop of its own (the corner bubble): the Neutral backdrop by default
+    if (st.layout === "full" && !spec.bg && (!st.bg || st.bg === "none")) st.bg = "set:" + ((DOC && DOC.channelDefaults.full) || "neutral");
+    if (st.layout === "corner" && !CORNER_POS.includes(st.pos)) st.pos = "br";
+    if ((st.layout === "full" || st.layout === "side") && !FULL_POS.includes(st.pos)) st.pos = "right";
+    return st;
+  }
+  function defaultLook(data) {
+    data = data || {};
+    if (data.presenter_look && findPreset(data.presenter_look)) return findPreset(data.presenter_look).id;
+    return DOC.channelDefaults[String(data.edit_style || "").trim().toLowerCase() === "calm" ? "calm" : "default"];
+  }
+  function initialState(data) {
+    let st = applySpec({ layout: "corner", size: 0.24 }, { look: defaultLook(data) });
+    const sp = beatSpec(data || {}); delete sp.look;
+    return applySpec(st, sp);
+  }
+  const transitionSeconds = (calm) => TRANSITION_S[calm ? "calm" : "normal"];
+
+  // ---------------------------------------------------------------- framing (same maths as presenter_studio.py)
+  function cornerBox(pos, size) {
+    const w = W * size, h = w, m = 36;
+    return [pos === "tr" || pos === "br" ? W - w - m : m, pos === "bl" || pos === "br" ? H - h : m, w, h];
+  }
+  function sidePanel(pos, frac) { frac = frac || 0.38; const pw = W * frac; return [pos !== "left" ? W - pw : 0, 0, pw, H]; }
+  function stageRect(layout, pos, frac) {
+    frac = frac || 0.38;
+    if (layout !== "side") return [0, 0, W, H];
+    const sw = W * (1 - frac) - 48, sh = sw * 9 / 16;
+    return [pos !== "left" ? 24 : W * frac + 24, (H - sh) / 2, sw, sh];
+  }
+  function frameTarget(bbox, camW, camH, state, look) {
+    look = look || resolveLook(state.look);
+    const fr = look.framing || {}, headroom = fr.headroom != null ? +fr.headroom : 0.09;
+    let [x0, y0, x1, y1] = bbox.map(Number);
+    [x0, x1] = [Math.max(0, Math.min(x0, x1)), Math.min(1, Math.max(x0, x1))];
+    [y0, y1] = [Math.max(0, Math.min(y0, y1)), Math.min(1, Math.max(y0, y1))];
+    if (x1 - x0 < 0.02 || y1 - y0 < 0.02) [x0, y0, x1, y1] = [0.3, 0.15, 0.7, 1.0];
+    const aspect = camW / (camH || 1), layout = state.layout || "full", pos = state.pos || "right";
+    const k = +(look.scale || 1), cut = y1 > 0.97;
+    if (layout === "corner") {
+      const [bx, by, bw, bh] = cornerBox(CORNER_POS.includes(pos) ? pos : "br", +(state.size || look.size || 0.24));
+      const visH = Math.min(y1, y0 + (x1 - x0) * 1.15) - y0;
+      const ch = bh * 0.94 / Math.max(0.08, visH), cw = ch * aspect, cx = (x0 + x1) / 2;
+      return { x: bx + bw / 2 - cx * cw, y: by + bh * 0.06 - y0 * ch, w: cw, h: ch };
+    }
+    let tx;
+    if (layout === "side") { const [px, , pw] = sidePanel(pos); tx = px + pw / 2; }
+    else tx = ({ left: W / 3, right: W * 2 / 3, center: W / 2 })[pos] || W * 2 / 3;
+    let ch = cut ? (H * (1 - headroom)) / Math.max(0.15, 1 - y0) * k : (H * 0.85) / Math.max(0.15, y1 - y0) * k;
+    ch = Math.max(H * 0.8, Math.min(H * 2.4, ch));
+    const cw = ch * aspect, cx = (x0 + x1) / 2;
+    return { x: tx - cx * cw, y: cut ? H * headroom - y0 * ch : H * 0.97 - y1 * ch, w: cw, h: ch };
+  }
+  class Reframer {
+    constructor(tau, deadzone) { this.tau = Math.max(0.05, +tau || 1.2); this.deadzone = deadzone == null ? 0.03 : +deadzone; this.cur = null; this.goal = null; this.vel = { x: 0, y: 0, w: 0, h: 0 }; }
+    jump(t) { this.cur = Object.assign({}, t); this.goal = Object.assign({}, t); this.vel = { x: 0, y: 0, w: 0, h: 0 }; return Object.assign({}, t); }
+    update(target, dt) {
+      if (!this.cur) return this.jump(target);
+      const g = this.goal || target;
+      const far = Math.abs(target.x - g.x) > this.deadzone * W || Math.abs(target.y - g.y) > this.deadzone * H || Math.abs(target.h - g.h) > this.deadzone * 2 * g.h;
+      if (far) this.goal = Object.assign({}, target);
+      const omega = 2 / this.tau;
+      for (const k of ["x", "y", "w", "h"]) {
+        const x = this.cur[k], v = this.vel[k], xt = this.goal[k], e = Math.exp(-omega * dt), d = x - xt, tmp = (v + omega * d) * dt;
+        this.vel[k] = (v - omega * tmp) * e;
+        this.cur[k] = xt + (d + tmp) * e;
+      }
+      return Object.assign({}, this.cur);
+    }
+  }
+  const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const lerpRect = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, w: a.w + (b.w - a.w) * t, h: a.h + (b.h - a.h) * t });
+
+  const api = { W, H, TRANSITION_S, setPresets, loadPresets, findPreset, resolveLook, normalizeLayout, parseBg, normalizePos, beatSpec,
+    applySpec, defaultLook, initialState, transitionSeconds, cornerBox, sidePanel, stageRect, frameTarget, Reframer, easeInOut, lerpRect,
+    presets: () => (DOC ? DOC.presets.map(clone) : []) };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.PresenterCore = api;
+})(typeof window !== "undefined" ? window : globalThis);
