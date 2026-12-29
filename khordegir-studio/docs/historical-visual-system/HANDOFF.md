@@ -16,6 +16,10 @@ explicit approval.
 (PR #77), push, and immediately start the next phase from the updated head. Roadmap rows never say "for review; not
 merged": a finished row says where it was merged. Merging into `master` still needs the owner's explicit approval.
 
+**Owner rule (2026-12-29): never leave anything unpushed locally.** Commit and push the working branch after every
+meaningful step (at minimum every commit is pushed right away); before any session ends nothing may be uncommitted or
+unpushed.
+
 ---
 
 ## Phase 5.1 checkpoint — evidence and reconstruction provenance (2026-12-29)
