@@ -52,8 +52,8 @@ for the full layout, that reads as a real dimly lit room the presenter is sittin
 - [x] P2 — integration functions (numpy) + export compositor wiring + presets (3 looks, default for full)
 - [x] P3 — live path: cutout-gl.js (edge extension, falloff relight, AO, grain), presenter-core / camera panel / layer
 - [x] P4 — tests (asset loading, relight / grain / shadow, edge residue on dark bg < 0.01, no regressions)
-- [ ] P5 — shots before/after for each look, honest comparison vs Black, iterate
-- [ ] P6 — docs (STUDIO-FEATURES.md Camera & cutout), PR → master, merge
+- [x] P5 — shots before/after for each look, honest comparison vs Black, iterate
+- [x] P6 — docs (STUDIO-FEATURES.md Camera & cutout), PR → master, merge
 
 ## Commits
 
@@ -62,8 +62,33 @@ for the full layout, that reads as a real dimly lit room the presenter is sittin
 | P0 | 71f5d08 | plan |
 | P1 | 2821f10 | plate builder + 3 baked plates + licence log |
 | P3 | b0289aa | live path (cutout-gl.js engine-drawn room, edge guard, falloff) + layer + Camera panel |
+| P4 | 5da50ea | tests: tests/test_presenter_dark_studio.py (18) |
+| P5–P6 | (docs commit) | shots reviewed (outside the repo), STUDIO-FEATURES.md, PR |
 | P2 | d0ed518 | integration (numpy) + export wiring + 3 looks, default for full; shipped missing set depth PNGs |
 
-## Next steps / notes
+## Results
 
-- (filled in as phases land)
+* White-wall rim residue on the dark set (real test frame, export path, `presenter_integrate.rim_residue`):
+  Black (current) 0.0050 → Dark studio 0.0004, warm 0.0003, cool 0.0004. Synthetic worst case (matte tail spilled
+  3 px onto the wall): naive 0.27 → < 0.01 (test).
+* Shots (not committed): `/workspace/work/dark-studio/shots/` — `<look>-before-after.jpg`, `<look>-after.jpg`,
+  `<look>-live.jpg`, `<look>-export-vs-live.jpg`, `compare-black-vs-dark-studio.jpg`.
+
+## Decisions made on the way
+
+* Occlusion only low on the body: a darkening round the head read as a dark aura (a cut-out tell), so it is gated to
+  below ~40 % of the person's height.
+* Wall choke uses the *local* wall colour next to the edge (the global wall fit was 0.15 off near the head).
+* The live key's edge is hard (alpha 1 → 0 within one processing pixel), so the edge guard also works a thin band
+  *inside* alpha 1, and the live edge softening is 1.2 processing px.
+* Fixed on the way: the procedural sets' `mid.png` / `fg.png` depth layers were never committed (`*.png` in
+  .gitignore) — Calm study / Library / Modern studio shipped without their props. Now shipped (gitignore exception).
+
+## Next steps / left open
+
+* Live: a chair back beside the shoulder is kept by the live key in the test harness (the key sees "not wall" and the
+  mask fed there was MODNet's); the same on Black, i.e. pre-existing live behaviour, not new.
+* The faint lighter rim on the outermost dark-hair pixels in the live preview is reduced, not gone (Export is clean).
+* Dark studio main view keeps a muted magenta chair / beige sofa at the frame edges (real room); could be cropped by a
+  different yaw if it distracts.
+
