@@ -18,6 +18,7 @@ const { NativeRecorder } = require("./lib/recorder");
 const updater = require("./lib/update");
 const { QuitGuard } = require("./lib/quitguard");
 const { PowerMode } = require("./lib/powermode");
+const { AcPower } = require("./lib/acpower");
 const themeLib = require("./lib/theme");
 const { Inhibitor, cleanupStale, windowsShutdownBlock } = require("./lib/inhibit");
 const { makeSessionEnd, attachWindow: attachSessionEnd } = require("./lib/sessionend");
@@ -263,7 +264,8 @@ const jobsWatch = new JobsWatch({
     const r = a.find((j) => j.state === "running") || a[0];
     jobText = r ? `${r.kind === "upload" ? "Uploading" : "Exporting"} ${r.out || r.title} — ${r.state === "running" ? Math.floor(r.pct || 0) + "%" : "queued"}${a.length > 1 ? ` (+${a.length - 1})` : ""}` : "";
     if (a.length) ensureTray();
-    if (tray) { try { tray.setToolTip("Khordegir Studio — " + (jobText || "idle")); } catch (_) {} }
+    const nWait = (v.jobs || []).filter((j) => j.state === "waiting").length;  // Export when plugged in, on battery
+    if (tray) { try { tray.setToolTip("Khordegir Studio — " + (jobText || "idle") + (nWait ? ` · ${nWait} waiting for power` : "")); } catch (_) {} }
     const aj = v.afterJobs && v.afterJobs.action;
     if (aj !== lastAfter) { lastAfter = aj; if (tray) tray.setContextMenu(trayMenu()); buildMenu(); }
     const ps = `${a.length}/${pausedJobs(v.jobs).length}`;  // Pause all / Resume all follow the jobs
@@ -441,6 +443,7 @@ async function openProject(dir, opts) {
   if (mainWin) mainWin.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(splashHtml("Opening " + path.basename(dir) + "…"))}`);
   try {
     const base = await servers.startStudio(dir);
+    if (acPower) acPower.send(acPower.read());  // Export when plugged in: the new server knows the power source at once
     log(`studio at ${base} for ${dir}`);
     if (jobsWin && !jobsWin.isDestroyed()) jobsWin.loadURL(`${base}/jobs`).catch(() => {});
     await mainWin.loadURL(`${base}/studio`);
@@ -580,6 +583,19 @@ const powerMode = new PowerMode({
   log,
 });
 
+// ---------------------------------------------------------------- Export when plugged in (lib/acpower.js)
+// powerMonitor on-ac / on-battery → POST /live/power: an export waiting for the charger starts the moment it is in
+let acPower = null;
+function startAcPower() {
+  if (acPower) return;
+  acPower = new AcPower({
+    monitor: powerMonitor,
+    getBase: () => (servers && servers.studio && servers.studio.alive() ? servers.studioUrl : ""),
+    post: async (url, body) => { const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); return r.json(); },
+    log,
+  }).start();
+}
+
 // ---------------------------------------------------------------- IPC (window.khordegirDesktop)
 const fromStudio = (e) => !!(servers && e.senderFrame && e.senderFrame.url.startsWith(servers.studioUrl));
 function guard(fn) {
@@ -688,6 +704,7 @@ if (!app.requestSingleInstanceLock()) {
     servers = new Servers({ studioRoot: STUDIO_ROOT, repoRoot: REPO_ROOT, log, lan: config.lan !== false, onError: (name, text) => reportBug(`${name}-server-error`, text.replace(/^\[studio error\] ?/gm, "")) });
     recorder = new NativeRecorder({ ffmpeg: process.env.KHORDEGIR_FFMPEG || config.ffmpeg || "ffmpeg", log, forceEncoder: process.env.KHORDEGIR_ENCODER || config.encoder || "" });
     recorder.capabilities().catch(() => {});
+    startAcPower();  // sends nothing until the Studio server answers; refreshed every minute
 
     // mic / camera for our own pages only; the share picker is replaced by the native recorder
     const ses = session.defaultSession;
