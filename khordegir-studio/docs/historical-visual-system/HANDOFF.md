@@ -5,11 +5,17 @@ Branch: `feat/historical-visual-system-spec-v1` · target `master` (never merge 
 Phase plan and status table: [IMPLEMENTATION-ROADMAP.md](IMPLEMENTATION-ROADMAP.md) (top section).
 Newest checkpoint first.
 
+**Standing rule (owner, 2026-12-29): merge first, then move on.** Every finished phase or sub-phase branch
+(`feat/history-<n>`) is merged `--no-ff` into `feat/historical-visual-system-spec-v1` (PR #77) and pushed — after its
+tests pass and its HANDOFF checkpoint is committed — *before* the next phase starts, so no development is ever left
+stranded on a side branch. Each next phase branches from the updated PR #77 head. `master` still needs the owner's
+explicit approval.
+
 ---
 
 ## Phase 5.1 checkpoint — evidence and reconstruction provenance (2026-12-29)
 
-Branch `feat/history-5.1-evidence` (off PR #77 head `71f8a2a`; not merged — awaiting review). Contract `hsd/1.12.0`,
+Branch `feat/history-5.1-evidence` (off PR #77 head `71f8a2a`; merged `--no-ff` into the feature branch). Contract `hsd/1.12.0`,
 engine `1.13.0`; SCENE-DATA-CONTRACT §11.19; roadmap row 5.1 + acceptance.
 
 * **Evidence records**: a scene lists what each image is — original, replica, restoration, reconstruction,
