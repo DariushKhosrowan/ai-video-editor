@@ -13,6 +13,51 @@ explicit approval.
 
 ---
 
+## Polish round — map overlay layout (2026-12-29)
+
+Branch `fix/history-legend-layout` (off master `cc7d7cf`). Contract / engine versions unchanged (layout behaviour only).
+
+* **Root cause.** The sides key was positioned in `template.js` (`buildUnits`) by one rule — stacked above the legend,
+  aligned to its outer edge — mirrored in `layout.units_key_box` for lint only. Above a tall **top-right** legend that
+  rule put the key above y = 0, i.e. off the top of the frame (seen during camera zooms of the units + route +
+  territories scene); 3.2's fallback then put it *beside* the legend, bottoms aligned — in the middle of the map, over
+  units and labels. At 9:16 the fallback clamp pushed the key onto the legend (`x = −154 → 24`), and a top-corner
+  legend could cover the date chip / phase card / cartouche. Map labels never avoided the key (it was not an obstacle),
+  so labels could sit under it.
+* **Fix.** One collision-aware placement of the viewport-fixed boxes in the planner: `layout.arrange_boxes` /
+  `place_key` / `legend_at` + `labels.legend_variants`, JS twin `Stage.history.carto.arrangeBoxes` / `placeKey` /
+  `legendAt` / `legendVariants` (bit-identical in node). Top boxes (cartouche, chip, phase card) stay; the legend keeps
+  its corner (moved under a top box it covers), shrinks to two columns or changes corner only when needed; the key is
+  stacked on the legend's inner side (above a bottom legend — the old place — or **below a top legend**), else beside
+  it, else a free corner; every candidate is clamped into the 24 px safe frame. The plan carries `units_key` (template
+  draws it there; `K.label.key` = `labels.KEY` exported to the Stage) and legend columns at any format. Map labels and
+  engagement labels treat the key as an obstacle. Everything is camera-independent → no jitter across a zoom.
+  SCENE-DATA-CONTRACT "Overlay layout" (§11.16 layout text) documents the order.
+* **Effect on examples.** Every example's legend / key box is unchanged at 16:9 and 9:16 (their layouts were already
+  clean), so 16:9 plans and render hashes are unchanged. The only plan change in the examples: history-battle-phases at
+  **9:16** — engagement labels now also avoid the sides key (`engage_labels` offsets differ; no 9:16 reference hash
+  is recorded for it). The combined scene (route-campaign + territories + units): key moves from mid-map
+  (1053, 635) to below the legend (1422, 805) at 16:9; at 9:16 the legend moves under the date chip (y 120 → 190) and
+  the key below it (was on top of the legend).
+* **Tests**: new `tests/test_history_legend_layout.py` (14): example layouts pinned, every example + 8 combined-scene
+  variants clean and inside the safe frame at 16:9 / 9:16 / 1:1, key below a top legend, top-left legend under the
+  cartouche + chip, two-column and corner fallbacks, no-clean-layout fallback stays in frame, labels never under the
+  key, camera independence; twins (300 random arrangements, whole plans of the variants); real stage at 16:9 and 9:16
+  across the zoom-ins (8 seeks incl. a revisit): drawn key = plan box, identical pixel box every frame, inside the safe
+  frame, clear of legend / chip / cartouche and every drawn map label. `test_history_framing` twin test updated to the
+  new API (`C.unitsKeyBox(plan)`, `C.unitsKeySize`).
+
+RESULTS_PLACEHOLDER
+
+**Open items**
+* Top boxes among themselves are not arranged: at 1:1 history-battle-phases' cartouche and phase card overlap (lint
+  WARNs; phase card placement is 3.2's). The 16:9 cartouche estimate (`labels.cartouche_box`) ignores the template's
+  `max-width: 55%` wrap, so a very long title is estimated wider than drawn.
+* Unit tokens / unit labels are still not obstacles for the legend / key placement (the key avoids fixed boxes only;
+  framing lint reports tokens under it).
+
+---
+
 ## Phase 5.1 checkpoint — evidence and reconstruction provenance (2026-12-29)
 
 Branch `feat/history-5.1-evidence` (off PR #77 head `71f8a2a`; merged `--no-ff` into the feature branch). Contract `hsd/1.12.0`,
