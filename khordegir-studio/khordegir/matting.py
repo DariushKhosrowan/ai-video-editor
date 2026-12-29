@@ -179,6 +179,12 @@ def fuse_parts(key: np.ndarray, seg: Optional[np.ndarray], p: KeyParams) -> Tupl
     s = resize(seg, w, h) if seg.shape != key.shape else seg.astype(F32)
     rr = max(1, w // 160)
     gate = smoothstep(0.04, 0.30, grey_dilate(s, rr * 3))             # nothing survives far from the person
+    # …but only when the mask agrees with the key: a model that found just a head (a cartoon, a turned back) must
+    # not cut the rest away — then it only fills holes (same rule as cutout-gl.js)
+    kc = key > 0.5
+    agree = float((kc & (s > 0.35)).sum() / kc.sum()) if kc.sum() > 50 else 1.0
+    if agree < 0.6:
+        gate = np.ones_like(gate)
     t = float(np.clip(p.seg_trust, 0.0, 1.0))                         # more trust = the mask fills holes sooner
     core = smoothstep(0.92 - 0.40 * t, 1.0 - 0.12 * t, grey_erode(s, rr))  # a little inside the mask's soft edge
     kg = key * gate

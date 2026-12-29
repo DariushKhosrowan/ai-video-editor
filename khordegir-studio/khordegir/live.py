@@ -73,6 +73,10 @@ class LiveState:
         # the open project: every page that renders slides (the stage window, the desktop app's off-screen recording
         # stage, the studio) compares it with the beats it loaded and reloads them when the project was switched
         self.project = str(project or "")
+        # Presenter Studio: the live switch (Camera panel / Alt+1…5) — every stage page applies it (presenter-layer.js)
+        # (its own feed, /live/presenter/wait: a switch must never re-render the prompter or count as a beat event)
+        self.presenter: Dict[str, Any] = {"seq": 0}
+        self._presenter_cv = threading.Condition()
         self._lock = threading.Lock()
         self._subs: List[queue.Queue] = []
 
@@ -118,6 +122,35 @@ class LiveState:
             except queue.Full:
                 pass
         return snap
+
+    def set_presenter(self, change: Dict[str, Any]) -> Dict[str, Any]:
+        """Presenter Studio live switch: ``{spec: {look|layout|bg|pos|size}, enabled, view, params, plate}`` (only the
+        keys given change). Published to every live page at once."""
+        allowed = ("spec", "enabled", "view", "params", "plate", "autoFrame", "reset")
+        with self._lock:
+            cur = dict(self.presenter)
+            for k in allowed:
+                if k in change:
+                    cur[k] = change[k]
+            if change.get("reset"):
+                cur.pop("spec", None)
+            cur["seq"] = int(cur.get("seq") or 0) + 1
+            cur.pop("reset", None)
+            self.presenter = cur
+        with self._presenter_cv:
+            self._presenter_cv.notify_all()
+        return dict(self.presenter)
+
+    def wait_presenter(self, since: int, timeout: float = 20.0) -> Dict[str, Any]:
+        """Long poll: the presenter state as soon as its seq is past ``since`` (or after ``timeout``)."""
+        end = time.time() + max(0.0, timeout)
+        with self._presenter_cv:
+            while int(self.presenter.get("seq") or 0) <= since:
+                left = end - time.time()
+                if left <= 0:
+                    break
+                self._presenter_cv.wait(left)
+            return dict(self.presenter)
 
     def publish(self) -> Dict[str, Any]:
         """Push the current state to every live page (e.g. after a project switch: it names the new project)."""
@@ -1959,7 +1992,10 @@ class LiveApp:
         write_script(self.pdir)  # PRINCIPLES #24: script.md always matches video.yaml
         self.extra: Dict[str, Path] = {}
         self.beats = build_beats(self.proj, self.extra)
+        old_state = getattr(self, "state", None)
         self.state = LiveState(len(self.beats), str(self.pdir))
+        if old_state is not None:  # File → Open project keeps the Camera panel's live presenter state (and its seq)
+            self.state.presenter = dict(old_state.presenter)
         ltr = "english" in str(self.proj.get("theme") or "").lower() or str(self.proj.get("lang") or "").lower().startswith("en")
         self.meta = {
             "title": self.proj.get("title") or self.pdir.name,
@@ -1972,6 +2008,14 @@ class LiveApp:
             "name": self.pdir.name,
             "lan": lan_ip(),
         }
+        try:  # Presenter Studio: the project's default look / layout, and calm timing (presenter_studio.py)
+            from . import presenter_studio as _ps
+            raw = self.proj.get("raw") or {}
+            self.meta["presenter"] = {"initial": _ps.initial_state(raw), "calm": _ps.is_calm(raw),
+                                      "hidden": self.proj.get("presenter") == "hidden",
+                                      "plate": "/project/presenter/plate.png" if (self.pdir / "presenter" / "plate.png").is_file() else ""}
+        except Exception as e:  # never block the Studio on it
+            self.meta["presenter"] = {"error": str(e)}
         self.recorder = Recorder(self.pdir / "recordings", self.pdir)
         pf = str(self.prefs().get("folder") or "")
         if pf:
@@ -2781,6 +2825,34 @@ class LiveApp:
     def music_file(self, track: str) -> Path:
         return Path(music_lib.resolve(track, self.pdir)["path"])
 
+    # ---- Presenter Studio (presenter_studio.py, live_ui/presenter/*)
+    def save_plate(self, data: bytes) -> Dict[str, Any]:
+        """Calibrate wall: the clean plate (PNG of the empty wall) for this project → <project>/presenter/plate.png."""
+        if not data.startswith(b"\x89PNG") or len(data) > 20 << 20:
+            raise ValueError("expected a PNG image of the empty wall")
+        d = self.pdir / "presenter"
+        d.mkdir(parents=True, exist_ok=True)
+        from .steps import atomic_write_bytes
+        atomic_write_bytes(d / "plate.png", data)
+        url = "/project/presenter/plate.png?v=%d" % int(time.time())
+        if isinstance(self.meta.get("presenter"), dict):
+            self.meta["presenter"]["plate"] = url
+        self.state.set_presenter({"plate": url})
+        return {"plate": url, "file": str(d / "plate.png")}
+
+    def presenter_info(self) -> Dict[str, Any]:
+        from . import presenter_studio as _ps
+        sets = []
+        for sj in sorted(_ps.SETS_DIR.glob("*/set.json")):
+            try:
+                m = json.loads(sj.read_text(encoding="utf-8"))
+                sets.append({"id": m.get("id") or sj.parent.name, "name": m.get("name") or sj.parent.name,
+                             "thumb": f"/assets/presenter/sets/{sj.parent.name}/thumb.jpg"})
+            except (OSError, ValueError):
+                continue
+        return {"looks": _ps.presets_for_ui(), "sets": sets, "state": dict(self.state.presenter),
+                "meta": self.meta.get("presenter") or {}}
+
     def save_music(self, name: str, data: bytes) -> Dict[str, Any]:
         """Store an uploaded track in ``<project>/music/`` — it shows up in the picker as project:<file>."""
         fn = re.sub(r"[^\w.\- ]+", "_", Path(name or "").name).strip() or "track"
@@ -3243,6 +3315,16 @@ class LiveApp:
                     return self._json(_perf.summary())
                 if p == "/live/meta":
                     return self._json(app.meta)
+                if p == "/live/presenter":
+                    return self._json({"ok": True, **app.presenter_info()})
+                if p == "/live/presenter/wait":
+                    q = parse_qs(url.query)
+                    try:
+                        since = int((q.get("since") or ["-1"])[0])
+                        tmo = min(25.0, float((q.get("timeout") or ["20"])[0]))
+                    except ValueError:
+                        since, tmo = -1, 20.0
+                    return self._json({"ok": True, "presenter": app.state.wait_presenter(since, tmo)})
                 if p == "/live/beats":
                     return self._json({"meta": app.meta, "beats": app.beats})
                 if p == "/live/events":
@@ -3513,6 +3595,19 @@ class LiveApp:
                         return self._json({"ok": True, **app.save_voice_file(unquote(qs.get("recording", "")), unquote(qs.get("name", "")), self.rfile, n)})
                     except (ValueError, OSError) as e:
                         self.close_connection = True  # the body may be unread
+                        return self._json({"ok": False, "error": str(e)}, 400)
+                if url.path == "/live/presenter/plate":
+                    try:
+                        return self._json({"ok": True, **app.save_plate(self.rfile.read(n) if n else b"")})
+                    except (ValueError, OSError) as e:
+                        return self._json({"ok": False, "error": str(e)}, 400)
+                if url.path == "/live/presenter/set":
+                    try:
+                        body = json.loads(self.rfile.read(n) or b"{}")
+                        if not isinstance(body, dict):
+                            raise ValueError("expected a JSON object")
+                        return self._json({"ok": True, "presenter": app.state.set_presenter(body)})
+                    except ValueError as e:
                         return self._json({"ok": False, "error": str(e)}, 400)
                 if url.path == "/live/music/upload":
                     try:

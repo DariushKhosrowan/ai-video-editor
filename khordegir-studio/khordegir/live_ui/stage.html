@@ -22,6 +22,11 @@
 <script src="/templates/_index.js?v=20261215a"></script>
 <script>Stage.writeIncludes();</script>
 <script src="/live_ui/live-sync.js?v=20261215a"></script>
+<!-- Presenter Studio: the camera cutout lives in the stage, so every recording of the stage films it (docs/PRESENTER-STUDIO-PLAN.md) -->
+<script src="/live_ui/presenter/presenter-core.js?v=20261229a"></script>
+<script src="/live_ui/presenter/cutout-gl.js?v=20261229a"></script>
+<script src="/live_ui/presenter/segmenter.js?v=20261229a"></script>
+<script src="/live_ui/presenter/presenter-layer.js?v=20261229a"></script>
 <style>
   html, body { margin: 0; background: #000; overflow: hidden; }
   #blank { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .35s ease; z-index: 99999; }
@@ -39,6 +44,8 @@
   if (q.get("labels") === "1" && window.Stage) Stage._presentationLabels = true; // Studio → View → Presentation labels
   const offset = parseInt(q.get("offset") || "0", 10) || 0; // 1 = show the NEXT beat
   let beats = null, meta = null, shown = null, loadSeq = 0;
+  // the prompter's next-beat thumbnail never runs the camera; every other stage page does (when the cutout is on)
+  let presenterOn = !thumb && !!window.KhPresenterLayer && q.get("presenter") !== "0";
   window.liveStage = { beat: 0, blank: false, ready: false };
 
   async function show(state) {
@@ -57,6 +64,7 @@
       if (thumb) Stage.seek(Math.max(0, (Stage._dur || 3) - 0.05));
       else Stage.play(0, { liveLoop: true });
     } catch (e) { console.error("live stage render error", e); }
+    if (presenterOn) { try { KhPresenterLayer.onBeat(n, slide); } catch (e) { console.error("presenter", e); } }
     window.liveStage.beat = n;
     window.liveStage.ready = true;
     document.title = `stage ${n}/${state.total}`;
@@ -69,6 +77,7 @@
   async function loadBeats() {
     const data = await (await fetch("/live/beats", { cache: "no-store" })).json();
     beats = data.beats; meta = data.meta; shown = null;
+    if (presenterOn) { try { await PresenterCore.loadPresets(); KhPresenterLayer.init(meta); } catch (e) { console.error("presenter", e); presenterOn = false; } }
     window.liveStage.project = meta.project || "";
     Stage.useTheme(meta.theme);
     if (meta.format) Stage.setFormat(meta.format);
@@ -94,6 +103,7 @@
         const d = e.data || {};
         if (d.cmd !== "previewConfig" || e.source !== window.parent) return;
         if (d.lite !== undefined && q.get("lite") !== "1") { const st = document.getElementById("stage"); if (st) st.classList.toggle("lite-glass", !!d.lite); }
+        if (d.lite !== undefined && presenterOn) KhPresenterLayer.setLow(!!d.lite); // Low-power preview: lighter cutout too
       });
     }
     // thumbnails and the studio (unless Preferences → "play stage sound effects") stay silent: SFX would bleed into the mic

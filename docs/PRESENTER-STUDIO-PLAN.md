@@ -168,8 +168,8 @@ static subject, export ≥ live.
 | 0 Plan | ✅ done | 6814138 |
 | 1 Core config | ✅ done — `presenter_studio.py`, `assets/presenter/presets.json`, `tests/test_presenter_studio.py` (21 tests) | 098e00b |
 | 2 Matte engine | ✅ done — `matting.py` (key, fusion, guided refine, temporal, de-halo, metrics), `presenter_synth.py`, `tests/test_presenter_matting.py` | c0f515b |
-| 3 Sets | ✅ done — `presenter_sets.py`, `assets/presenter/sets/{calm-study,library-window,modern-studio}` (bg/mid/fg/set.json/thumb, ~270 KB each), LICENSES §15, `tests/test_presenter_sets.py` | (this commit) |
-| 4 Live engine | ⏳ next | |
+| 3 Sets | ✅ done — `presenter_sets.py`, `assets/presenter/sets/{calm-study,library-window,modern-studio}` (bg/mid/fg/set.json/thumb, ~270 KB each), LICENSES §15, `tests/test_presenter_sets.py` | 3f9defd |
+| 4 Live engine | 🟡 engine + layer + panel working in headless Chromium (WIP commit); browser tests next | (this commit) |
 | 5 Recording | ☐ | |
 | 6 Export | ☐ | |
 | 7 Docs & shots | ☐ | |
@@ -186,6 +186,16 @@ static subject, export ≥ live.
 * **Procedural sets** instead of downloaded photos: no licence risk, deterministic, any resolution, real depth layers.
 
 ### Known issues / next steps
+
+* Phase 4 (live, WebGL2 in headless Chromium/SwiftShader): synthetic frames IoU 0.998, white-shirt recall 1.0, edge MAE
+  0.045 — same quality as the numpy path. The person model runs in a **classic Web Worker** (MediaPipe's wasm loader
+  needs importScripts, missing in module workers) so the stage animation never waits for it; main-thread fallback.
+* The model only *gates* the key when it agrees with it (≥ 60 % of the keyed area): a model that finds only a head (the
+  synthetic cartoon figure!) would otherwise cut the body away. It still fills holes. Tried gating always first — failed
+  on synthetic footage, so a real person recording is needed to tune `segTrust` (owner).
+* The person canvas fades with the GPU loop, not a CSS transition (a busy page delayed CSS transitions indefinitely).
+* Presenter switches use their own long-poll feed (`/live/presenter/wait`), not the beat feed: putting them on the beat
+  feed re-rendered the prompter and reset its scroll (tried first, reverted).
 
 * Phase 2 numbers (640×360 synthetic, numpy): key+mask IoU 0.998, white-shirt recall 1.0 (key alone 0.0), edge MAE
   0.039, still-subject edge flicker 0.0014 (0.0037 without temporal), moving IoU ≥ 0.997, ~70 ms/frame on one CPU core.

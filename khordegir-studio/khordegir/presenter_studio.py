@@ -146,7 +146,9 @@ def parse_bg(v: Any) -> Optional[Dict[str, str]]:
 def bg_string(bg: Optional[Dict[str, str]]) -> str:
     if not bg:
         return ""
-    return bg["kind"] + (":" + bg["ref"] if bg.get("ref") and bg["kind"] != "color" else (bg.get("ref") or "") if bg["kind"] == "color" else "")
+    if bg["kind"] == "color":
+        return bg.get("ref") or ""
+    return bg["kind"] + (":" + bg["ref"] if bg.get("ref") else "")
 
 
 def normalize_pos(v: Any, layout: str) -> Optional[str]:
