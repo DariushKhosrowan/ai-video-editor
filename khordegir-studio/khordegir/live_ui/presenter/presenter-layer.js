@@ -38,6 +38,12 @@
       .pl-guides { position: absolute; inset: 0; opacity: 0; transition: opacity .3s; }
       .pl-guides.on { opacity: 1; }
       .pl-guides i { position: absolute; background: rgba(255,255,255,.35); }
+      .pl-err { position: absolute; right: 64px; bottom: 64px; width: 620px; padding: 26px 30px; border-radius: 18px; display: none;
+        background: rgba(20,22,28,.92); color: #fff; font: 500 26px/1.35 system-ui, sans-serif; box-shadow: 0 20px 60px rgba(0,0,0,.5);
+        border: 2px solid rgba(255,120,90,.85); }
+      .pl-err.on { display: block; }
+      .pl-err b { display: block; font-size: 32px; margin-bottom: 8px; color: #ffb4a0; }
+      .pl-err small { display: block; margin-top: 10px; font-size: 21px; opacity: .75; }
     `;
     document.head.appendChild(st);
   }
@@ -53,6 +59,7 @@
       bg: mk("img", "pl-fill", front), bgVideo: mk("video", "pl-fill", front), color: mk("div", "pl-fill", front),
       mid: mk("img", "pl-fill", front), blur: mk("div", "pl-blur", front),
       person: mk("canvas", "", front, "plPerson"), fg: mk("img", "pl-fill", front), guides: mk("div", "pl-guides", front),
+      err: mk("div", "pl-err", front, "plErr"),
     };
     els.bgVideo.muted = true; els.bgVideo.loop = true; els.bgVideo.playsInline = true;
     // framing guides: rule of thirds, headroom line, eye line (Camera panel → Guides; never while capture=1 records)
@@ -67,6 +74,28 @@
   }
   function fade(el, on, dur) { el.style.transition = `opacity ${dur}s ease-in-out`; el.style.opacity = on ? "1" : "0"; }
   const durNow = () => PC().transitionSeconds(L.calm);
+  // a camera / graphics failure is shown ON the stage preview (never a silent, empty stage). Not on the desktop app's
+  // recording stage (capture=1): that picture is the take, and the Studio's Camera panel shows the same error.
+  function showError(info) {
+    L.camError = info ? { code: info.code, title: info.title, message: info.message } : null;
+    L.error = info ? info.title + ": " + info.message : "";
+    if (!els) return;
+    const on = !!info && !capture && L.enabled && L.state && L.state.layout !== "off";
+    els.err.classList.toggle("on", on);
+    if (on) els.err.innerHTML = "";
+    if (on) {
+      const b = document.createElement("b"); b.textContent = "📷 " + info.title;
+      const t = document.createElement("div"); t.textContent = info.message;
+      const sm = document.createElement("small"); sm.textContent = "Studio → Record → Camera & cutout → Test camera (Alt+9)";
+      els.err.append(b, t, sm);
+    }
+  }
+  function clearError() { if (L.camError || L.error) showError(null); }
+  let retryTimer = 0;
+  function retrySoon() {   // a camera that was busy / unplugged / not yet allowed: try again while the presenter is wanted
+    clearTimeout(retryTimer);
+    retryTimer = setTimeout(() => { if (L.enabled && L.state && L.state.layout !== "off" && !L.running) applyState(false); }, 3000);
+  }
   const assetUrl = (ref) => (/^(https?:|\/|data:|blob:)/.test(ref) ? ref : "/project/" + ref.replace(/^\.?\//, ""));
 
   async function loadSet(id) {
@@ -84,7 +113,7 @@
       const c = els.person;
       c.width = capture ? 1920 : 1280; c.height = capture ? 1080 : 720;
       try { L.engine = new root.KhCutout(c, { procW: L.low ? 480 : 640, procH: L.low ? 270 : 360 }); L.engine.setOpacity(0); }
-      catch (e) { L.error = "WebGL2 unavailable: " + e.message; return false; }
+      catch (e) { showError(PC().cameraErrorInfo({ name: "WebGL", message: "WebGL2 unavailable: " + e.message })); return false; }
       if (L.plate) setPlateUrl(L.plate);
     }
     if (!L.segTried && root.KhSegmenter && L.params.model !== false) {
@@ -93,24 +122,36 @@
     }
     return true;
   }
+  async function openOwn(dev) {
+    const v = { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } };
+    if (dev) v.deviceId = { exact: dev };
+    return navigator.mediaDevices.getUserMedia({ video: v });
+  }
   async function ensureCamera() {
     if (L.stream && L.stream.getVideoTracks().some((t) => t.readyState === "live")) return L.stream;
-    let s = null;
+    let s = null, err = null;
     // the Studio's embedded stage borrows the Camera panel's stream (one camera open, shared with the raw recording)
-    try { if (root.parent && root.parent !== root && root.parent.KhPresenterPanel) s = await root.parent.KhPresenterPanel.ensureStream(); } catch (_) { s = null; }
+    try { if (root.parent && root.parent !== root && root.parent.KhPresenterPanel) s = await root.parent.KhPresenterPanel.ensureStream(); } catch (e) { s = null; err = e; }
     if (!s && root.khPresenterTestStream) s = root.khPresenterTestStream;
-    if (!s && navigator.mediaDevices) {
+    if (!s && !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) err = err || { name: "NotSupportedError", message: "navigator.mediaDevices is not available (insecure page?)" };
+    else if (!s) {
       const dev = (L.prefs && L.prefs.camDev) || "";
-      try {
-        s = await navigator.mediaDevices.getUserMedia({ video: { deviceId: dev ? { exact: dev } : undefined, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } } });
-        L.ownStream = true;
-      } catch (e) { L.error = "camera: " + e.message; return null; }
+      try { s = await openOwn(dev); L.ownStream = true; }
+      catch (e) {
+        err = e;
+        // the camera chosen before is gone (unplugged, new id): any camera rather than none
+        if (dev && /overconstrained|notfound/i.test(e.name || "")) { try { s = await openOwn(""); L.ownStream = true; err = null; } catch (e2) { err = e2; } }
+      }
     }
-    if (!s) return null;
+    if (!s) { showError(PC().cameraErrorInfo(err || { name: "NotFoundError", message: "no camera" })); return null; }
+    if (!s.getVideoTracks().length) { showError(PC().cameraErrorInfo({ name: "NotFoundError", message: "the stream has no video track" })); return null; }
     L.stream = s;
+    // the camera unplugged / taken by the system mid-show: say so and try again
+    s.getVideoTracks().forEach((t) => { t.onended = () => { if (L.stream === s) { L.stream = null; showError(PC().cameraErrorInfo({ name: "NotReadableError", message: "the camera stopped (unplugged or taken by another app)" })); L.running && stop(true); retrySoon(); } }; });
     if (!L.video) { L.video = document.createElement("video"); L.video.muted = true; L.video.playsInline = true; }
     if (L.video.srcObject !== s) { L.video.srcObject = s; await L.video.play().catch(() => {}); }
     L.engine.setSource(L.video);
+    clearError();
     return s;
   }
   function setPlateUrl(url) {
@@ -196,21 +237,23 @@
       const fr = (L.look && L.look.framing) || {};
       L.reframer = new (PC().Reframer)(L.calm ? fr.tauCalm || 3 : fr.tau || 1.2, fr.deadzone == null ? 0.03 : fr.deadzone);
       const cam = await ensureCamera();
-      if (!cam) { fade(els.person, false, 0); return; }
+      if (!cam) { fade(els.person, false, 0); retrySoon(); return; }
       L.from = L.rect ? Object.assign({}, L.rect) : null; L.tStart = performance.now(); L.tDur = dur * 1000;
       els.person.style.opacity = "1"; L.fadeTo = 1; L.fadeDur = dur;
       start();
     } else {
       L.fadeTo = 0; L.fadeDur = dur;  // the loop fades him out on the GPU, then stops itself
       if (!L.running) els.person.style.opacity = "0";
+      clearTimeout(retryTimer); if (els) els.err.classList.remove("on");
     }
   }
   const hex = (h) => { const m = String(h || "").replace("#", ""); const v = m.length === 3 ? m.split("").map((c) => c + c).join("") : m; return [0, 2, 4].map((i) => parseInt(v.substr(i, 2), 16) / 255 || 0); };
 
   // ---------------------------------------------------------------- loop
   function start() { if (L.running) return; L.running = true; L.last = 0; L.raf = requestAnimationFrame(tick); }
-  function stop() {
+  function stop(keepStream) {
     L.running = false; cancelAnimationFrame(L.raf);
+    if (keepStream === true) return;
     if (L.ownStream && L.stream && !L.enabled) { L.stream.getTracks().forEach((t) => t.stop()); L.stream = null; L.ownStream = false; }
   }
   function tick(now) {
@@ -317,6 +360,13 @@
     setLow,
     guides(on) { build(); els.guides.classList.toggle("on", !!on && !capture); },
     setPlate: setPlateUrl,
+    // Test camera picked another camera (or Retry): drop the current stream and open the camera again
+    async restartCamera() {
+      if (L.ownStream && L.stream) L.stream.getTracks().forEach((t) => t.stop());
+      L.stream = null; L.ownStream = false; clearError();
+      if (L.running) stop(true);
+      return applyState(false);
+    },
     // Calibrate wall: average ~20 frames of the empty wall at the processing size → PNG data URL
     async calibrate(frames) {
       if (!(await ensureEngine()) || !(await ensureCamera())) throw new Error(L.error || "no camera");
@@ -339,9 +389,20 @@
       return { enabled: L.enabled, state: L.state ? Object.assign({}, L.state) : null, running: L.running, view: L.view, low: L.low,
         model: L.seg ? "on" : L.segTried ? "unavailable" : "not loaded", plate: !!L.plate, fps: Math.round(L.stats.fps),
         ms: +L.stats.ms.toFixed(1), segMs: +(L.stats.segMs || 0).toFixed(1), rect: L.rect, error: L.error || "", calm: L.calm,
-        bbox: L.engine && L.engine.stats() ? L.engine.stats().bbox : null };
+        bbox: L.engine && L.engine.stats() ? L.engine.stats().bbox : null, cameraError: L.camError || null,
+        visible: L.rect ? +PC().visibleFraction(L.rect).toFixed(3) : 0, opacity: L.engine ? +L.engine.opacity.toFixed(2) : 0 };
     },
     _L: L,
   };
   root.KhPresenterLayer = API;
+  // the stage page initialises the layer once the slides are loaded. If that never happens (the beats request failed,
+  // the stage page broke on a slide), the camera must still follow the Camera panel: initialise on our own.
+  if (q.get("thumb") !== "1" && q.get("presenter") !== "0") {
+    const selfInit = () => setTimeout(async () => {
+      if (L.state) return;
+      try { if (!PC().presets().length) await PC().loadPresets(); if (!L.state) API.init({}); }
+      catch (e) { showError(PC().cameraErrorInfo({ name: "PresetsError", message: "the presenter looks did not load: " + e.message })); }
+    }, 6000);
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", selfInit, { once: true }); else selfInit();
+  }
 })(window);
