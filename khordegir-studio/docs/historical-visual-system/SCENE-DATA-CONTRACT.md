@@ -679,9 +679,13 @@ New fields, **HSD 1.6 / engine 1.7.0** (dated at the Phase 2.3 merge in `contrac
   `mode`: `crossfade` (default; old states fade out while new ones fade in, no in-between border is drawn) |
   `morph` (from 1 → to 1, same polity, outlines of identical structure — same polygon / ring / vertex counts; the
   in-between shape is drawn dashed with the legend row "Outline interpolated between dates", the only case where a
-  border no source dates is shown).
+  border no source dates is shown). The moving fill eases from the old state's fill opacity to the new one's (a
+  claim has none), and a morph's gain / loss highlight follows the moving outline (gained so far = moving shape minus
+  the old outline; lost so far = old outline minus the moving shape) — never the end state ahead of the border
+  (render-coverage round, engine drawing only).
 - Date chip: the `date_label` of the latest reveal / transition, in a fixed box under the title cartouche (an
-  obstacle for the label placer). Lint WARNs when a `date_label` disagrees with the `valid` start of the states it
+  obstacle for the label placer). The old date fades out just before the middle of the next event and the new one
+  in just after it, each over half the event, at most 1.3 s (`territories.CHIP_FADE_MAX_S`). Lint WARNs when a `date_label` disagrees with the `valid` start of the states it
   shows, or shows an uncertain date as exact.
 
 Validation (`territories.territory_issues` from `validate_scene`, `territories.timing_issues` per slide). ERROR:
@@ -753,7 +757,9 @@ events:
   event with the same id wins). `choreo.build_track(…, pos_at, extra_windows)`, twin `Cc.choreo.buildTrack`.
 - **Labels (3.1 open item)**: every unit token (symbol, state tag, label, every strength / losses line;
   `battle.token_box`) is an obstacle for map labels at each place the unit rests (anchor + every move end), and the
-  phase card is a fixed obstacle. Tokens in motion are not sampled.
+  phase card is a fixed obstacle. Tokens in motion are not sampled. A unit with a `place` event is no obstacle at a
+  camera sample whose whole time span ends before that event (`choreo.track_sample_windows`; camera choreography
+  only — a static camera keeps every sample).
 - **Drawing**: dynamic units keep a fixed pool of block paths / front lines (`max_blocks`), rewritten every frame;
   opacities only on leaves. A scene with any battle motion (moves, states, strength versions, engagements, phases)
   puts the unit layer and everything above it in the per-frame `<svg>` (as animated routes do) so frames do not
