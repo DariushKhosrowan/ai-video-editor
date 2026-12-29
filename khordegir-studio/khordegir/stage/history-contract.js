@@ -1291,6 +1291,7 @@ window.HISTORY_CONTRACT = {
    "coin"
   ],
   "layout": {
+   "border": 2.0,
    "cap_credit": 16.0,
    "cap_line": 1.3,
    "cap_max_w": 1100.0,

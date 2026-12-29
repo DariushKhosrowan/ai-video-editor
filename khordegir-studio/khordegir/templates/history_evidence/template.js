@@ -82,11 +82,12 @@
     const lines = showCap ? E.captionLines(ev, asset) : [];
     const capMax = Math.min(width - 2 * m, L.cap_max_w * k);
     const pad = L.cap_pad * k;
+    const bd = L.border * k;   // the card's and the tag's border (inside their border-box)
     const outLines = [];
     let capH = 0.0, capW = 0.0;
     lines.forEach((ln) => {
       const sw = sizeOf(ln.role), size = sw[0], weight = sw[1];
-      const t = E.fitText(ln.text, size * k, weight, capMax - 2 * pad);
+      const t = E.fitText(ln.text, size * k, weight, capMax - 2 * pad - 2 * bd);
       const w = tw(t, size * k, weight);
       const h = size * k * L.cap_line;
       outLines.push({ role: ln.role, text: t, size: size * k, weight, w, h });
@@ -94,7 +95,7 @@
       if (w > capW) capW = w;
     });
     let capBox = null;
-    if (outLines.length) { capW = capW + 2 * pad; capH = capH + 2 * pad; }
+    if (outLines.length) { capW = capW + 2 * pad + 2 * bd; capH = capH + 2 * pad + 2 * bd; }
     const availH = height - top - m - (outLines.length ? (capH + gap) : 0.0);
     const availW = width - 2 * m;
     let s = availW / iw;
@@ -114,8 +115,8 @@
       const ww = tw(word, ts, 600, L.tag_ls);
       const nw = note ? tw(note, ns, 400) : 0.0;
       const px = L.tag_pad_x * k, py = L.tag_pad_y * k;
-      const tW = (ww > nw ? ww : nw) + 2 * px;
-      const tH = ts * 1.2 + (note ? ns * 1.25 : 0.0) + 2 * py;
+      const tW = (ww > nw ? ww : nw) + 2 * px + 2 * bd;
+      const tH = ts * 1.2 + (note ? ns * 1.25 : 0.0) + 2 * py + 2 * bd;
       const ins = L.tag_inset * k;
       tagBox = [x + ins, y + ins, tW, tH];
       tag = { word, note, size: ts, note_size: ns, ls: L.tag_ls,
@@ -184,14 +185,14 @@ Stage.template({
       const [tx, ty, tW, tH] = p.tag_box;
       const t = p.tag;
       const tagEl = A.el("div", "abs", group, { left: px(tx), top: px(ty), width: px(tW), height: px(tH), boxSizing: "border-box",
-        padding: `${px(9 * k)} ${px(14 * k)}`, background: col("atlasPaperLight"), direction: "ltr", textAlign: "left",
-        border: `${px(2 * k)} ${t.dashed ? "dashed" : "solid"} ${col(t.color)}`, whiteSpace: "nowrap" });
+        padding: `${px(H.contract.evidence.layout.tag_pad_y * k)} ${px(H.contract.evidence.layout.tag_pad_x * k)}`, background: col("atlasPaperLight"), direction: "ltr", textAlign: "left",
+        border: `${px(H.contract.evidence.layout.border * k)} ${t.dashed ? "dashed" : "solid"} ${col(t.color)}`, whiteSpace: "nowrap" });
       tagEl.setAttribute("data-provenance", String(p.status));
       const w1 = A.el("div", "", tagEl, { fontFamily: FONT, fontWeight: 600, fontSize: px(t.size), lineHeight: 1.2,
         letterSpacing: (t.ls * t.size).toFixed(2) + "px", color: col(t.color) });
       w1.textContent = t.word;
       if (t.note) {
-        const w2 = A.el("div", "", tagEl, { fontFamily: FONT, fontWeight: 400, fontStyle: "italic", fontSize: px(t.note_size), lineHeight: 1.25, color: col("atlasInkSoft") });
+        const w2 = A.el("div", "", tagEl, { fontFamily: FONT, fontWeight: 400, fontSize: px(t.note_size), lineHeight: 1.25, color: col("atlasInkSoft") });
         w2.textContent = t.note;
       }
     }
@@ -201,12 +202,12 @@ Stage.template({
     if (p.caption_box) {
       const [cx, cy, cw, ch] = p.caption_box;
       cap = A.el("div", "abs", A.root, { left: px(cx), top: px(cy), width: px(cw), height: px(ch), boxSizing: "border-box",
-        padding: px(22 * k), background: col("atlasPaperLight"), border: `${px(2 * k)} solid ${col("atlasInk")}`,
+        padding: px(H.contract.evidence.layout.cap_pad * k), background: col("atlasPaperLight"), border: `${px(H.contract.evidence.layout.border * k)} solid ${col("atlasInk")}`,
         direction: "ltr", textAlign: "left", opacity: 0, whiteSpace: "nowrap" });
       cap.setAttribute("data-evidence-caption", String(p.id));
       p.lines.forEach((ln) => {
         const el = A.el("div", "", cap, { fontFamily: FONT, fontWeight: ln.weight, fontSize: px(ln.size), lineHeight: 1.3,
-          color: col(ln.role === "title" ? "atlasInk" : "atlasInkSoft"), fontStyle: ln.role === "credit" ? "italic" : "normal" });
+          color: col(ln.role === "title" ? "atlasInk" : "atlasInkSoft") });   // upright: the measured metrics are upright
         el.textContent = ln.text;
       });
     }

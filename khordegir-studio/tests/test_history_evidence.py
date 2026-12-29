@@ -235,7 +235,10 @@ PROBE = """() => {
   const r = (e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height]; };
   return {group: g ? +g.style.opacity : null, tag: t ? t.textContent : null, tagIn: !!(t && t.parentElement === g),
           img: img ? r(img) : null, tagBox: t ? r(t) : null, cap: cap ? +cap.style.opacity : null,
-          ok: img ? img.complete && img.naturalWidth > 0 : false, st: Stage._historyEvidence};
+          ok: img ? img.complete && img.naturalWidth > 0 : false, st: Stage._historyEvidence,
+          // nothing wraps or overflows: every line is one line high, the card and the tag hold their text
+          fits: [cap, t].filter(Boolean).every((e) => e.scrollHeight <= e.clientHeight + 1 && e.scrollWidth <= e.clientWidth + 1)
+                && [...(cap ? cap.children : [])].every((l) => l.getBoundingClientRect().height < parseFloat(l.style.fontSize) * 1.3 + 1)};
 }"""
 
 
@@ -268,7 +271,7 @@ def test_stage_draws_image_with_its_tag_in_one_group_at_16_9_and_9_16():
         w, h = (1920, 1080) if fmt == "16:9" else (1080, 1920)
         p = EV.plan(s, _asset(ev["asset_ref"]), w, h)
         for sh in shots:
-            assert sh["tagIn"] and sh["ok"]
+            assert sh["tagIn"] and sh["ok"] and sh["fits"]
             assert sh["tag"].startswith(p["tag"]["word"])
             assert all(abs(a - b) < 0.6 for a, b in zip(sh["img"], p["image"]))
             assert all(abs(a - b) < 0.6 for a, b in zip(sh["tagBox"], p["tag_box"]))

@@ -75,7 +75,7 @@ LAYOUT = {
     "margin": 64.0, "top": 64.0, "gap": 28.0,
     "tag_size": 22.0, "tag_ls": 0.1, "tag_note_size": 18.0, "tag_pad_x": 14.0, "tag_pad_y": 9.0, "tag_inset": 18.0,
     "cap_title": 34.0, "cap_meta": 20.0, "cap_credit": 16.0, "cap_pad": 22.0, "cap_line": 1.3, "cap_max_w": 1100.0,
-    "fade_s": 0.6,
+    "border": 2.0, "fade_s": 0.6,
 }
 
 
@@ -163,12 +163,13 @@ def plan(slide: Mapping[str, Any], asset: Optional[Mapping[str, Any]], width: fl
     lines = caption_lines(ev, asset) if show_cap else []
     cap_max = min(width - 2 * m, L["cap_max_w"] * k)
     pad = L["cap_pad"] * k
+    bd = L["border"] * k  # the card's and the tag's border (inside their border-box)
     out_lines = []
     cap_h = 0.0
     cap_w = 0.0
     for ln in lines:
         size, weight = _size(ln["role"])
-        t = _fit_text(ln["text"], size * k, weight, cap_max - 2 * pad)
+        t = _fit_text(ln["text"], size * k, weight, cap_max - 2 * pad - 2 * bd)
         w = text_width(t, size * k, weight)
         h = size * k * L["cap_line"]
         out_lines.append({"role": ln["role"], "text": t, "size": size * k, "weight": weight, "w": w, "h": h})
@@ -177,8 +178,8 @@ def plan(slide: Mapping[str, Any], asset: Optional[Mapping[str, Any]], width: fl
             cap_w = w
     cap_box = None
     if out_lines:
-        cap_w = cap_w + 2 * pad
-        cap_h = cap_h + 2 * pad
+        cap_w = cap_w + 2 * pad + 2 * bd
+        cap_h = cap_h + 2 * pad + 2 * bd
     avail_h = height - top - m - ((cap_h + gap) if out_lines else 0.0)
     avail_w = width - 2 * m
     s = avail_w / iw
@@ -200,8 +201,8 @@ def plan(slide: Mapping[str, Any], asset: Optional[Mapping[str, Any]], width: fl
         ww = text_width(word, ts, 600, L["tag_ls"])
         nw = text_width(note, ns, 400) if note else 0.0
         px, py = L["tag_pad_x"] * k, L["tag_pad_y"] * k
-        tw = (ww if ww > nw else nw) + 2 * px
-        th = ts * 1.2 + (ns * 1.25 if note else 0.0) + 2 * py
+        tw = (ww if ww > nw else nw) + 2 * px + 2 * bd
+        th = ts * 1.2 + (ns * 1.25 if note else 0.0) + 2 * py + 2 * bd
         ins = L["tag_inset"] * k
         tag_box = [x + ins, y + ins, tw, th]
         tag = {"word": word, "note": note, "size": ts, "note_size": ns, "ls": L["tag_ls"],
