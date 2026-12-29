@@ -198,6 +198,8 @@
       background: var(--k-panel, #16181d); color: var(--k-text, #eee); border: 1px solid var(--k-line-strong, #333); border-radius: 12px;
       box-shadow: 0 18px 50px rgba(0,0,0,.45); font: 13px/1.35 Inter, system-ui, sans-serif; }
     #camPanel header { display: flex; align-items: center; gap: 8px; padding: 10px 12px; cursor: move; border-bottom: 1px solid var(--k-line-strong, #333); font-weight: 600; }
+    #camPanel header .chip { padding: 3px 8px; font-size: 12px; font-weight: 500; white-space: nowrap; margin-left: auto; }
+    #camPanel header .chip + .x { margin-left: 4px; }
     #camPanel header .x { margin-left: auto; background: none; border: 0; color: inherit; font-size: 18px; cursor: pointer; }
     #camPanel section { padding: 8px 12px; border-bottom: 1px solid var(--k-line-strong, #2a2d33); }
     #camPanel h4 { margin: 0 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; opacity: .7; }
