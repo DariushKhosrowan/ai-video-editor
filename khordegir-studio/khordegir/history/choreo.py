@@ -325,6 +325,25 @@ def track_samples(track: Mapping[str, Any], vp: Mapping[str, float]) -> List[Tup
     return out
 
 
+def track_sample_windows(track: Mapping[str, Any], vp: Mapping[str, float]) -> List[Tuple[float, float]]:
+    """The time span [t_a, t_b] each sample of ``track_samples`` stands for (same order): the start view until the first
+    segment, a sample inside a segment its whole segment, a segment's resting end until the next segment (inf after the
+    last). Lets the label placer ignore an obstacle that is not on the map while the camera is there (render-coverage
+    round: unit tokens placed late)."""
+    segs = list(track["segs"])
+    starts = [s["t0"] for s in segs] + [math.inf]
+    out: List[Tuple[float, float]] = [(0.0, starts[0])]
+    for i, seg in enumerate(segs):
+        if seg["kind"] == "move":
+            n = len(SAMPLE_EASES) + 1
+        else:
+            from . import routes as R
+            n = len(R.follow_samples(seg, vp))
+        out.extend([(seg["t0"], seg["t1"])] * (n - 1))
+        out.append((seg["t1"], starts[i + 1] if starts[i + 1] > seg["t1"] else seg["t1"]))
+    return out
+
+
 def track_end(track: Mapping[str, Any]) -> float:
     return max([0.0] + [s["t1"] for s in track["segs"]])
 
