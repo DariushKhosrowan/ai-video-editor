@@ -186,6 +186,9 @@ def test_render_and_reel_stream_through_ffstream():
     from khordegir import reel
     rsrc = inspect.getsource(reel)
     assert "FfmpegStream(" in rsrc and "stderr=subprocess.DEVNULL" not in rsrc and ".stdin.write(" not in rsrc
+    from khordegir import presenter_composite as pc
+    wsrc = inspect.getsource(pc.Writer)
+    assert "FfmpegStream(" in wsrc and "stderr=subprocess.DEVNULL" not in wsrc
     cmd = R.build_ffmpeg_command("ffmpeg", Path("/tmp/x.mp4"), fps=30)
     assert cmd[:4] == ["ffmpeg", "-y", "-hide_banner", "-nostats"]   # no progress lines on stderr at all
 

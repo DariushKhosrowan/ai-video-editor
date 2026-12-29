@@ -33,6 +33,8 @@ streaming encodes robust end to end:
 - `reel.py` encoders had `stderr=DEVNULL` (no hang, but failures said only "ffmpeg failed"): now piped + drained, with
   the encoder's error text. `steps.run_ffmpeg`: `timeout` now bounds the whole run (the stdout loop could block on a
   wedged ffmpeg before `wait(timeout)` ran) and an exception kills + reaps ffmpeg.
+- `presenter_composite.Writer` (Presenter Studio, from master #84): same treatment — drained stderr with the error
+  text, stall/finish bounds, and the encoder is killed if a chunk fails part-way.
 - `lib/stageRenderer.js` (Node editor): Chromium's and ffmpeg's stderr were accumulated without bound (Chromium's for
   the whole session, rescanned with a regex on every chunk) → bounded 16 KiB tails; an ffmpeg that exits early no longer
   throws an unhandled stdin `EPIPE` nor leaves the frame writer awaiting a `drain` that never comes; `-nostats`.

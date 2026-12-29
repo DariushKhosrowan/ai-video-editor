@@ -28,6 +28,7 @@ import numpy as np
 
 from . import matting as mt
 from . import presenter_studio as ps
+from .ffstream import FfmpegStream
 
 F32 = np.float32
 OUT_W, OUT_H = 1920, 1080
@@ -427,15 +428,19 @@ class Writer:
     def __init__(self, out: Path, fps: float, crf: int = 16) -> None:
         self.p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{OUT_W}x{OUT_H}", "-r", f"{fps}",
                                    "-i", "-", "-an", "-c:v", "libx264", "-preset", "medium", "-crf", str(crf), "-pix_fmt", "yuv420p", str(out)],
-                                  stdin=subprocess.PIPE, stderr=subprocess.DEVNULL)
+                                  stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        # stderr drained (error text kept), stalled encoder killed, bounded wait at close (khordegir/ffstream.py)
+        self.fs = FfmpegStream(self.p, label=f"ffmpeg (presenter composite {out.name})")
 
     def write(self, img: np.ndarray) -> None:
-        self.p.stdin.write(mt.to_u8(img).tobytes())
+        self.fs.write(mt.to_u8(img).tobytes())
 
     def close(self) -> None:
-        self.p.stdin.close()
-        if self.p.wait() != 0:
-            raise RuntimeError("ffmpeg could not encode the presenter composite")
+        self.fs.finish()  # FfmpegError (a RuntimeError) with ffmpeg's own words on failure
+
+    def abort(self) -> None:
+        """Kill and reap the encoder (the render failed part-way)."""
+        self.fs.abort()
 
 
 # ---------------------------------------------------------------------------------------------------- the render
@@ -568,19 +573,23 @@ def render_take(take: Path, out: Path, *, data: Dict[str, Any], visuals: Optiona
         lead = max(0, int(round((offset - (t0 - warm)) * fps)))  # camera started after this point: no picture yet
         vis_it = frames(visuals, OUT_W, OUT_H, fps, start=t0 - warm) if visuals and Path(visuals).is_file() else None
         blank = np.zeros((ch, cw, 3), F32)
-        for i in range(int(round(warm * fps)) + nfr):
-            t = t0 - warm + i / fps
-            c = blank if i < lead else next(cam_it, None)
-            if c is None:
-                c = blank
-            st = next(vis_it, None) if vis_it else None
-            img = rend.frame(c, ps.state_at(segs, t), st, t)
-            if t >= t0 - 1e-6:
-                w.write(img)
-                done_frames += 1
-                if progress and done_frames % 15 == 0:
-                    progress(done_frames, total_frames, "frames")
-        w.close()
+        try:
+            for i in range(int(round(warm * fps)) + nfr):
+                t = t0 - warm + i / fps
+                c = blank if i < lead else next(cam_it, None)
+                if c is None:
+                    c = blank
+                st = next(vis_it, None) if vis_it else None
+                img = rend.frame(c, ps.state_at(segs, t), st, t)
+                if t >= t0 - 1e-6:
+                    w.write(img)
+                    done_frames += 1
+                    if progress and done_frames % 15 == 0:
+                        progress(done_frames, total_frames, "frames")
+            w.close()
+        except BaseException:
+            w.abort()  # never leave an encoder running on a half-written part
+            raise
         (ck / f"part-{ci:04d}.ok").write_text("ok", encoding="utf-8")
         log(f"presenter: {min(t1, dur):.0f} / {dur:.0f} s")
     lst = ck / "parts.txt"
