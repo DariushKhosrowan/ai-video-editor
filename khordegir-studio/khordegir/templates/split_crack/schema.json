@@ -1,0 +1,30 @@
+{
+ "name": "split_crack",
+ "label": "Cracked split-compare (two photos, a crack tears down the seam)",
+ "aliases": ["split-crack", "cracked_split", "crack_compare"],
+ "category": "compare",
+ "order": 35,
+ "version": 1,
+ "description": "Two photos side by side; on `crack_at` a jagged glowing crack tears down the seam, the halves jolt apart and each side's label lands. For two powers, institutions or ideas in conflict (the Capitol vs the White House, Commander vs Declarer). Use real photos of places, not faces.",
+ "fields": [
+  {"key": "a_image", "label": "side A photo (reading-start side)", "type": "image", "required": true},
+  {"key": "b_image", "label": "side B photo", "type": "image", "required": true},
+  {"key": "a_label", "label": "side A label", "type": "text", "required": true, "editable": true, "max_len": 24},
+  {"key": "b_label", "label": "side B label", "type": "text", "required": true, "editable": true, "max_len": 24},
+  {"key": "a_sub", "label": "side A sub line", "type": "text", "editable": true, "max_len": 50},
+  {"key": "b_sub", "label": "side B sub line", "type": "text", "editable": true, "max_len": 50},
+  {"key": "title", "label": "title chip (top centre)", "type": "text", "editable": true, "max_len": 40},
+  {"key": "crack_at", "label": "word of say for the crack", "type": "text"},
+  {"key": "gap", "label": "how far the halves move apart (px)", "type": "number", "min": 0, "max": 80},
+  {"key": "color", "label": "crack glow", "type": "select", "options": [["danger", "danger"], ["accent", "accent"]], "default": "danger"},
+  {"key": "source", "label": "source", "type": "text", "editable": true}
+ ],
+ "example": {
+  "template": "split_crack",
+  "say": "One branch holds the sword. The other decides when to draw it. And that line has been cracking for decades.",
+  "title": "Who decides *war*?",
+  "a_label": "Congress", "a_sub": "Declares war · controls the money",
+  "b_label": "The President", "b_sub": "Commander in chief",
+  "crack_at": "cracking"
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "name": "cause_chain",
+ "label": "Cause → effect chain (a spark runs along the path and lights each step on its word)",
+ "aliases": ["chain_reaction", "cause_effect", "domino", "زنجیره"],
+ "category": "diagram",
+ "order": 69,
+ "version": 1,
+ "description": "زنجیرهٔ علت و معلول · Steps sit on a path in reading order (one row up to 4, a two-row snake for 5–6); a glowing spark runs along the connector and ignites each step on the word that names it (pop + glow, its text rises). The last step is the consequence (danger red by default). The 'one thing led to another' explainer device.",
+ "fields": [
+  {"key": "steps", "label": "steps [{text, icon (emoji/short), sub, at}]", "type": "list", "required": true, "max_items": 6},
+  {"key": "title", "label": "title", "type": "text", "editable": true, "max_len": 50},
+  {"key": "final", "label": "colour of the last step", "type": "select", "options": [["danger", "danger"], ["accent", "accent"]], "default": "danger"}
+ ],
+ "example": {
+  "template": "cause_chain",
+  "say": "یک بله کوچک، فردا یک کار اضافه می‌شود. کار اضافه یعنی خستگی. خستگی یعنی دلخوری. و دلخوری، آخرش رابطه را خراب می‌کند.",
+  "title": "چطور یک «بله» کوچک بزرگ می‌شود",
+  "steps": [
+   {"icon": "👍", "text": "یک «بله» کوچک", "at": "بله"},
+   {"icon": "📋", "text": "کار اضافه", "at": "کار"},
+   {"icon": "😮‍💨", "text": "خستگی", "at": "خستگی"},
+   {"icon": "😤", "text": "دلخوری", "at": "دلخوری"},
+   {"icon": "💔", "text": "رابطهٔ آسیب‌دیده", "at": "رابطه"}
+  ]
+ }
+}

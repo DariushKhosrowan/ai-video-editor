@@ -1,0 +1,23 @@
+{
+ "video": "cuba-crisis-us-strike-en",
+ "title": "What's Happening in Cuba? The Crisis Behind the U.S. Strike",
+ "done": [
+  "topic",
+  "research",
+  "script",
+  "video.yaml",
+  "images",
+  "thumbnail",
+  "fact-audit",
+  "originality-audit",
+  "package",
+  "lint"
+ ],
+ "todo": [
+  "refresh news lines",
+  "record voice",
+  "music licence",
+  "render",
+  "publish"
+ ]
+}

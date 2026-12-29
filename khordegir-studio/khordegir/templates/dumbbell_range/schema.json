@@ -1,0 +1,28 @@
+{
+  "name": "dumbbell_range",
+  "aliases": ["dumbbell", "نمودار-دمبلی", "شکاف-دو-مقدار"],
+  "order": 71,
+  "category": "داده و نمودار (Data & Charts)",
+  "label": "نمودار دمبلی / شکاف دو مقدار (Dumbbell Range)",
+  "description": "نمایش فاصله و شکاف عددی بین دو گروه در چند ردیف RTL با خط رابط و برچسب اختلاف (Δ)",
+  "fields": [
+    { "key": "eyebrow", "label": "برچسب بالا (Eyebrow)", "type": "text", "editable": true },
+    { "key": "title", "label": "عنوان شکاف (Title)", "type": "text", "required": true, "editable": true },
+    { "key": "label_a", "label": "نام گروه اول (دایره پایه)", "type": "text", "required": true, "editable": true },
+    { "key": "label_b", "label": "نام گروه دوم (دایره هدف)", "type": "text", "required": true, "editable": true },
+    { "key": "rows", "label": "ردیف‌ها (برچسب | مقدار اول | مقدار دوم)", "type": "list", "required": true, "editable": true },
+    { "key": "unit", "label": "واحد", "type": "text", "editable": true }
+  ],
+  "example": {
+    "eyebrow": "تحلیل شکاف عملکرد",
+    "title": "فاصله *توقع کاربران* تا واقعیت پشتیبانی آنلاین",
+    "label_a": "وضعیت فعلی",
+    "label_b": "انتظار کاربران",
+    "unit": "٪",
+    "rows": [
+      { "label": "پاسخ‌گویی زیر ۵ دقیقه", "a": 34, "b": 86 },
+      { "label": "حل مشکل در تماس اول", "a": 48, "b": 79 },
+      { "label": "شفافیت پیگیری سفارش", "a": 52, "b": 91 }
+    ]
+  }
+}

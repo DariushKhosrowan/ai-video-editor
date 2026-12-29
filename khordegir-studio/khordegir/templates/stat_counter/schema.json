@@ -1,0 +1,38 @@
+{
+ "name": "stat_counter",
+ "label": "Stat counter (odometer digits, punch + glow, optional comparison bars)",
+ "aliases": ["odometer", "stat-counter", "big_stat", "شمارنده"],
+ "category": "number",
+ "order": 21,
+ "version": 2,
+ "description": "شمارندهٔ آمار · The big number rolls in like an odometer (each digit a spinning reel), punches and glows on landing; label + context settle; optional two-bar comparison grows to scale.",
+ "fields": [
+  {"key": "value", "label": "the number", "type": "text", "required": true, "editable": true},
+  {"key": "label", "label": "what it counts (one line)", "type": "text", "required": true, "editable": true, "max_len": 70},
+  {"key": "prefix", "label": "prefix ($, +, ≈)", "type": "text"},
+  {"key": "suffix", "label": "suffix (%, ×, M)", "type": "text"},
+  {"key": "decimals", "label": "decimals", "type": "number", "min": 0, "max": 3},
+  {"key": "eyebrow", "label": "eyebrow", "type": "text", "editable": true},
+  {"key": "context", "label": "context line", "type": "textarea", "editable": true, "max_len": 110},
+  {"key": "compare_value", "label": "comparison value", "type": "text"},
+  {"key": "compare_label", "label": "comparison label", "type": "text"},
+  {"key": "value_label", "label": "label of the main bar", "type": "text"},
+  {"key": "color", "label": "color", "type": "select", "options": [["accent", "accent"], ["danger", "danger"], ["good", "good"]], "default": "accent"},
+  {"key": "image", "label": "dim background photo", "type": "image"},
+  {"key": "count_at", "label": "word of say that starts the count", "type": "text"},
+  {"key": "source", "label": "source", "type": "text"}
+ ],
+ "example": {
+  "template": "stat_counter",
+  "say": "مردم فکر می‌کردند باید از هفت نفر بپرسند. در واقع فقط دو و سه دهم نفر کافی بود.",
+  "eyebrow": "حدس در برابر واقعیت",
+  "value": "2.3",
+  "label": "نفر کافی بود تا یک «بله» بگیرند",
+  "context": "شرکت‌کنندگان حدس زده بودند باید از *۷٫۲* نفر بپرسند.",
+  "compare_value": "7.2",
+  "value_label": "واقعیت",
+  "compare_label": "حدس مردم",
+  "count_at": "واقع",
+  "source": "Flynn & Lake (2008), JPSP"
+ }
+}

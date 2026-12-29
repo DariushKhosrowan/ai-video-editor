@@ -1,0 +1,25 @@
+{
+  "name": "percentage_ring",
+  "aliases": ["percent-ring", "حلقه-درصد", "درصد-دایره‌ای"],
+  "order": 68,
+  "category": "داده و آمار (Data & Metrics)",
+  "label": "حلقه درصدی تکی یا دوتایی (Percentage Ring)",
+  "description": "نمایش فوری سهم درصدی با کمان انیمیشنی ساعتگرد، شمارنده ارقام هم‌عرض (tabular-nums) و کارت توضیح",
+  "fields": [
+    { "key": "eyebrow", "label": "برچسب بالا (Eyebrow)", "type": "text", "editable": true },
+    { "key": "title", "label": "عنوان شاخص (Title)", "type": "text", "required": true, "editable": true },
+    { "key": "rings", "label": "حلقه‌ها (JSON یا هر خط: عنوان | درصد)", "type": "list", "required": true, "editable": true },
+    { "key": "note", "label": "یادداشت تحلیلی پایین", "type": "text", "editable": true },
+    { "key": "source", "label": "منبع آمار", "type": "text", "editable": true }
+  ],
+  "example": {
+    "eyebrow": "رفتار مصرف‌کننده",
+    "title": "سهم خریدهای *هیجانی* در فروشگاه‌های آنلاین",
+    "rings": [
+      { "label": "خرید بدون برنامه‌ریزی قبلی", "percent": 78, "color": "accent" },
+      { "label": "پشیمانی پس از ۴۸ ساعت", "percent": 41, "color": "danger" }
+    ],
+    "note": "طراحی تایمرهای تخفیف ساختگی نرخ خرید هیجانی را نزدیک به دو برابر افزایش می‌دهد.",
+    "source": "پیمایش رفتار خرید دیجیتال ۱۴۰۳"
+  }
+}

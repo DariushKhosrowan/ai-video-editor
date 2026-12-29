@@ -1,0 +1,108 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><title>Teleprompter</title>
+<style>
+@font-face{font-family:V;src:url("fonts/Vazirmatn-Bold.ttf")}
+html,body{margin:0;background:#000;color:#fff;font-family:V,Vazirmatn,Tahoma,sans-serif;overflow:hidden;height:100%}
+#bar{position:fixed;top:0;left:0;right:0;background:#111;color:#FFD600;font-size:22px;padding:8px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:2}
+#bar-end{display:flex;align-items:center;gap:12px}
+#next{color:#9E9E9E}
+#focusBtn{background:#222;color:#FFD600;border:1px solid rgba(255,214,0,.45);border-radius:6px;padding:4px 10px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
+#focusBtn:hover{background:#333}
+#wrap{position:absolute;top:50px;bottom:122px;left:0;right:0;overflow:hidden;cursor:pointer}
+#txt{padding:30px 6%;font-size:var(--fs,46px);line-height:1.75;text-align:left;white-space:pre-wrap;word-break:break-word}
+#txt .cur{color:#fff}
+#guide{position:fixed;top:32%;left:0;right:0;height:3px;background:rgba(255,214,0,.35);z-index:1;pointer-events:none}
+body.mirror #wrap{transform:scaleX(-1)}
+#help{position:fixed;bottom:2px;left:10px;font-size:13px;color:#555}
+#tl{position:fixed;bottom:22px;left:10px;right:10px;height:64px;display:flex;gap:6px;z-index:3;direction:ltr}
+.act{position:relative;background:#222;border-radius:8px;overflow:hidden;color:#bbb;font-size:15px;padding:6px 8px;box-sizing:border-box}
+.act.done{background:#1B5E20;color:#fff}.act.rec{background:#B71C1C;color:#fff;animation:p 1s infinite}
+.act.here{outline:3px solid #FFD600}
+@keyframes p{50%{background:#E53935}}
+.act b{display:block;font-size:16px}
+#tot{position:fixed;bottom:92px;left:14px;font-size:16px;color:#9E9E9E;z-index:3}
+#recdot{position:fixed;top:60px;left:16px;font-size:22px;color:#E53935;z-index:3;display:none}
+body.focus-mode #bar,body.focus-mode #guide,body.focus-mode #help,body.focus-mode #recdot,body.focus-mode #tot,body.focus-mode #tl{display:none!important}
+body.focus-mode #wrap{position:fixed;inset:0;top:0;bottom:0;left:0;right:0;display:flex;flex-direction:column;justify-content:center;align-items:stretch;overflow:hidden;cursor:pointer}
+body.focus-mode #txt{padding:4vh 5vw;box-sizing:border-box;width:100%;font-size:var(--fs,46px);line-height:1.5;text-align:left;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+#txt{direction:ltr;font-family:Inter,'Segoe UI',Arial,sans-serif}</style></head><body>
+<div id="bar"><span id="where"></span><span id="bar-end"><span id="next"></span><button id="focusBtn" type="button" aria-pressed="false" title="Focus mode / max text (F)">Focus (F)</button></span></div><div id="guide"></div>
+<div id="wrap"><div id="txt"></div></div>
+<div id="help">←/→ or click: step · Space: auto-scroll · ↑/↓ speed · +/- size · M mirror · F focus</div>
+<script>window.TOTAL_HINT="10:44";
+const S=[{"n": 1, "act": 1, "lay": "full-frame slide", "slide": 1, "time": "", "text": "Welcome. Come in, and close the door behind you. [pause 2s] The latch lifts, the wooden door swings inward, and you step into a long, dim room. There is a smell of woodsmoke and straw, and from the yard outside, the soft sound of a cow shifting its feet."}, {"n": 2, "act": 1, "lay": "full-frame slide", "slide": 2, "time": "", "text": "From the lane, this house looks small and plain. [pause 1s] So what was it really like to live here, some six or seven hundred years ago? How was it built, what stood inside it, and who shared it with the family? [pause 2s] Tonight, we will look, slowly, room by room."}, {"n": 3, "act": 1, "lay": "full-frame slide", "slide": 3, "time": "", "text": "Much of what we know comes not from paintings, but from the ground. Archaeologists have uncovered the floors and foundations of hundreds of village houses, and studied the small things left behind: a key, a broken pot, a spindle whorl. [pause 1s] Where the evidence is thin, I will gently say so."}, {"n": 4, "act": 1, "lay": "full-frame slide", "slide": 4, "time": "", "text": "One of the best known is Wharram Percy, in the chalk hills of Yorkshire. It flourished from the eleven hundreds into the early thirteen hundreds, and slowly emptied, until by the early fifteen hundreds it was almost deserted. [pause 1s] Today, only the ruined church still stands, among the grassy outlines of about forty peasant houses."}, {"n": 5, "act": 1, "lay": "full-frame slide", "slide": 5, "time": "", "text": "Each house stood in its own plot, called a toft, marked off by ditches and banks, and hedges, fences or walls. [pause 1s] Behind it there was often a croft: a small field or garden of the family's own."}, {"n": 6, "act": 1, "lay": "full-frame slide", "slide": 6, "time": "", "text": "Those boundaries mattered. Locks and keys turn up quite often on village sites. [pause 2s] This was a community, with its green, its church and its shared fields. But each family also had a strong sense of its own small piece of the world."}, {"n": 7, "act": 2, "lay": "full-frame slide", "slide": 7, "time": "", "text": "A typical house of the later Middle Ages was about fifteen metres long and six metres wide: a long, low building, one room deep. [pause 1s] Some were smaller, and some, belonging to better-off families, were larger."}, {"n": 8, "act": 2, "lay": "full-frame slide", "slide": 8, "time": "", "text": "From around the middle of the twelve hundreds, many villages saw a great rebuilding. Houses were set on proper foundations of local stone, or on pad stones, with a strong frame of timber above. [pause 1s] They were built to last."}, {"n": 9, "act": 2, "lay": "full-frame slide", "slide": 9, "time": "", "text": "In the west, many houses stood on crucks: pairs of great curved timbers, leaning together like the two halves of an arch, to carry the roof. [pause 1s] Elsewhere, carpenters built box frames, with upright posts and beams. The joints are so skilful that they must have been made by specialist carpenters."}, {"n": 10, "act": 2, "lay": "full-frame slide", "slide": 10, "time": "", "text": "Timber was the great cost. One ordinary house of three bays, built at Mapledurham in Oxfordshire in thirteen thirty five, used the wood of a hundred and eleven trees. [pause 2s] A house like that was not thrown up in a week. It was meant for a lifetime, and longer."}, {"n": 11, "act": 2, "lay": "full-frame slide", "slide": 11, "time": "", "text": "Between the timbers, the walls were filled with wattle and daub: a weave of thin rods, pressed over with daub, a sticky mix of clay, often with straw or dung to bind it. [pause 1s] In places with little timber, the walls were built of cob, a thick earth wall that lasts a long time, as long as it is kept dry."}, {"n": 12, "act": 2, "lay": "full-frame slide", "slide": 12, "time": "", "text": "Above it all is the thatch, of straw or reed, thick and steep, so the rain runs off. [pause 1s] Underneath, smoke from the fire has darkened the old thatch over the years. Some of that smoke-blackened thatch survives today, with seeds and straw from the medieval fields still caught in it."}, {"n": 13, "act": 3, "lay": "full-frame slide", "slide": 13, "time": "", "text": "Inside, the main room is the hall, open all the way up to the roof. Here the family eat, and work, and talk, and here the hearth is lit, on the floor in the middle of the room. [pause 2s] Most houses had a single storey, and a single open hearth."}, {"n": 14, "act": 3, "lay": "full-frame slide", "slide": 14, "time": "", "text": "There is no chimney. The smoke rises slowly, and finds its way out through a hole in the roof. [pause 1s] Around that hole, tiles or slates were set into the thatch, to keep the sparks away."}, {"n": 15, "act": 3, "lay": "full-frame slide", "slide": 15, "time": "", "text": "At one end of the hall, there is often an inner room, the chamber. It was a quieter, more private space than the busy hall. [pause 1s] At the other end, in some houses, a store room, or a place for the animals."}, {"n": 16, "act": 3, "lay": "full-frame slide", "slide": 16, "time": "", "text": "The door may hang on iron hinges, with an iron latch, and a lock. But in many houses, the door simply turned on a stone with a socket cut into it, so no iron was needed at all. [pause 2s] Ironwork had to be bought, and every penny counted."}, {"n": 17, "act": 3, "lay": "full-frame slide", "slide": 17, "time": "", "text": "By the fire stands the most important thing the family owns: a pot of brass, for the pottage. Almost every household had one. [pause 1s] If it cracked, it was not thrown away. It went back to be melted and cast again."}, {"n": 18, "act": 3, "lay": "full-frame slide", "slide": 18, "time": "", "text": "On the shelf, there are pottery bowls and cooking pots, and perhaps a glazed jug. At Wharram Percy, most of the pottery came from kilns at Staxton, only fifteen miles away. [pause 1s] It was plain and useful ware, the kind a family could replace at the next market."}, {"n": 19, "act": 3, "lay": "full-frame slide", "slide": 19, "time": "", "text": "Nothing was wasted. Clay pots with holes were mended with little patches of metal. [pause 1s] And in the pond at Wharram Percy, archaeologists found a child's shoe of goat skin, probably bought in the market town, which had been patched, carefully, four separate times."}, {"n": 20, "act": 4, "lay": "full-frame slide", "slide": 20, "time": "", "text": "Outside, the yard is busy. A family might keep a cow, a pig, a few sheep, and hens and geese pecking around the door. [pause 1s] In some places the animals had byres and sheep houses of their own. In parts of the Midlands, it seems, the cattle simply stayed out in the yard at night."}, {"n": 21, "act": 4, "lay": "full-frame slide", "slide": 21, "time": "", "text": "In the hills of the south-west, some families went further, and kept their cattle at the lower end of the house itself, in a long house shared by people and animals. [pause 2s] Their warmth, and their quiet breathing, came with them."}, {"n": 22, "act": 4, "lay": "full-frame slide", "slide": 22, "time": "", "text": "The animals were small, much smaller than ours. From their bones, one historian worked out that a Yorkshire sheep's back would have come up to his knees, and a cow's back to the middle of his chest. [pause 1s] The hens were no bigger than a bantam."}, {"n": 23, "act": 4, "lay": "full-frame slide", "slide": 23, "time": "", "text": "Near the house, there is a dung heap, where the straw from the stalls, the animal dung and the kitchen waste are piled together. [pause 1s] It is not pretty, but it is precious. Spread on the fields, it would help the next crop to grow."}, {"n": 24, "act": 4, "lay": "full-frame slide", "slide": 24, "time": "", "text": "And there is a barn, for the harvest. A barn of two or three bays could hold enough grain in the straw to keep a family's whole crop safe and dry under one roof. [pause 2s] In the garden, cabbages, apples, and the flax and hemp that would one day become linen and rope."}, {"n": 25, "act": 5, "lay": "full-frame slide", "slide": 25, "time": "", "text": "As the light goes, the family comes in, and the door is shut against the cold. [pause 1s] Someone stirs the fire. The pot is set to simmer. And the work of the hands goes on a little longer."}, {"n": 26, "act": 5, "lay": "full-frame slide", "slide": 26, "time": "", "text": "Spinning goes on everywhere. On village sites, archaeologists keep finding spindle whorls: the little round weights that kept a spindle turning. [pause 1s] Many were made at home, from stone, from fired clay, or from a piece of broken pot."}, {"n": 27, "act": 5, "lay": "full-frame slide", "slide": 27, "time": "", "text": "There is time to play, too. In the ground of these villages lie the traces of small pleasures: nine men's morris boards cut into stones, dice made of bone, little pipes and whistles carved from bone, and metal jew's harps. [pause 2s]"}, {"n": 28, "act": 5, "lay": "full-frame slide", "slide": 28, "time": "", "text": "And there are buzz bones: small bones from a pig's foot, with a string threaded through. [pause 1s] Twist the string, then pull, and the bone spins, and hums. You can almost hear a child laughing at it, beside the fire."}, {"n": 29, "act": 5, "lay": "full-frame slide", "slide": 29, "time": "", "text": "Life in a house like this was not easy. The bones of the people of Wharram Percy show years of hard work in the fields. [pause 1s] But their homes were sturdy, and their own. And in the countryside, at least, their health was spared the smoky air of the towns."}, {"n": 30, "act": 5, "lay": "full-frame slide", "slide": 30, "time": "", "text": "So the evening settles over the village. The door is latched. The fire is banked. The cow shifts in the yard, and the thatch holds the warmth in. [pause 2s] A small house, built to last, full of the everyday things of a family's life."}, {"n": 31, "act": 5, "lay": "full-frame slide", "slide": 31, "time": "", "text": "Thank you for stepping inside with me, into a village of long ago. [pause 1s] If you enjoyed it, you are welcome to subscribe, and join me for another quiet story from the medieval world soon. [pause 2s] Until then, keep warm, and be well."}];
+const FOCUS_KEY='khordegir_prompter_focus_v1';
+let i=0,auto=false,speed=1.2,fs=58,y=0,lastStep=-1,focus=false,fitRaf=0;
+const q=new URLSearchParams(location.search);
+if(q.get('s'))i=Math.max(0,Math.min(S.length-1,parseInt(q.get('s'))-1));
+if(q.get('fs'))fs=parseInt(q.get('fs'));
+if(q.get('mirror'))document.body.classList.add('mirror');
+if(q.get('auto'))auto=true;
+try{focus=localStorage.getItem(FOCUS_KEY)==='1'}catch{}
+if(q.has('focus')){const fv=q.get('focus');focus=(fv==='1'||fv==='true')}
+const fa=n=>String(n);
+function fitFocus(){
+ const w=document.getElementById('wrap'),t=document.getElementById('txt');
+ if(!w||!t||w.clientHeight<=0||w.clientWidth<=0)return;
+ let lo=12,hi=Math.max(72,Math.min(320,Math.floor(w.clientHeight*0.75))),best=lo;
+ while(lo<=hi){
+  const mid=(lo+hi)>>1;
+  t.style.setProperty('--fs',mid+'px');
+  if(t.scrollHeight<=w.clientHeight&&t.scrollWidth<=w.clientWidth){best=mid;lo=mid+1}
+  else{hi=mid-1}
+ }
+ t.style.setProperty('--fs',best+'px');
+}
+function scheduleFit(){if(!focus)return;if(fitRaf)cancelAnimationFrame(fitRaf);fitRaf=requestAnimationFrame(()=>{fitRaf=0;if(focus)fitFocus()})}
+function setFocus(on){
+ focus=!!on;
+ document.body.classList.toggle('focus-mode',focus);
+ const fb=document.getElementById('focusBtn');
+ if(fb){fb.setAttribute('aria-pressed',focus?'true':'false');fb.textContent=focus?'Exit focus (F)':'Focus (F)'}
+ try{localStorage.setItem(FOCUS_KEY,focus?'1':'0')}catch{}
+ show();
+ scheduleFit();
+}
+function show(){
+ const t=document.getElementById('txt'),w=document.getElementById('wrap');
+ if(!S.length){document.getElementById('where').textContent='No steps';document.getElementById('next').textContent='';t.textContent='';return}
+ const s=S[i],nx=S[i+1];
+ document.getElementById('where').textContent='Act '+fa(s.act)+' · step '+fa(s.n)+' of '+fa(S.length)+' · '+s.lay+(s.slide?' · slide '+fa(s.slide):'')+(s.time?' · '+s.time:'');
+ document.getElementById('next').textContent=nx?('Next: '+nx.lay+(nx.slide?' '+fa(nx.slide):'')+(nx.act!=s.act?' — end of act, stop recording':'')):'End';
+ t.textContent=s.text;y=0;t.style.transform='translateY(0)';
+ if(focus){fitFocus();return}
+ let f=fs;t.style.setProperty('--fs',f+'px');while(f>28&&t.scrollHeight>w.clientHeight){f-=2;t.style.setProperty('--fs',f+'px')}
+}
+function tick(){if(auto){y-=speed;document.getElementById('txt').style.transform='translateY('+y+'px)';}requestAnimationFrame(tick)}
+document.getElementById('focusBtn').addEventListener('click',()=>setFocus(!focus));
+document.getElementById('wrap').addEventListener('click',()=>{if(i<S.length-1){i++;show()}});
+window.addEventListener('resize',scheduleFit);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(scheduleFit);
+document.addEventListener('keydown',e=>{
+ if(e.key=='ArrowLeft'||e.key=='PageDown'){if(i<S.length-1)i++;show()}
+ else if(e.key=='ArrowRight'||e.key=='PageUp'){if(i>0)i--;show()}
+ else if(e.key==' '){auto=!auto;e.preventDefault()}
+ else if(e.key=='ArrowUp'){speed=Math.max(.2,speed-.2)}
+ else if(e.key=='ArrowDown'){speed+=.2}
+ else if(e.key=='+'||e.key=='='){fs+=4;show()}
+ else if(e.key=='-'){fs=Math.max(20,fs-4);show()}
+ else if(e.key=='m'||e.key=='M'){document.body.classList.toggle('mirror')}
+ else if(e.key=='f'||e.key=='F'){e.preventDefault();setFocus(!focus)}
+ else if(e.key=='Escape'&&focus){e.preventDefault();setFocus(false)}
+});
+setFocus(focus);tick();
+</script><div id="recdot">● REC <span id="rt"></span></div><div id="tot"></div><div id="tl"></div>
+<script>
+const ACTS={};S.forEach(x=>{ACTS[x.act]=(ACTS[x.act]||0)+1});
+const mmss=s=>{s=Math.max(0,Math.round(s));return fa(String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'))};
+function render(){const st=window.HS_STATE;if(st&&st.step-1!==lastStep){lastStep=st.step-1;if(lastStep!==i&&lastStep>=0&&lastStep<S.length){i=lastStep;show()}}const tl=document.getElementById('tl');tl.innerHTML='';let tot=0;
+ Object.keys(ACTS).forEach(a=>{a=+a;const d=document.createElement('div');d.className='act';d.style.flex=ACTS[a];
+  const tk=st?st.takes.filter(t=>t.act==a):[];const last=tk[tk.length-1];let info='not recorded';
+  if(last){d.classList.add('done');const dur=last.stop-last.start;tot+=dur;info='take '+fa(tk.length)+' · '+mmss(dur)}
+  if(st&&st.recording&&st.rec_act==a){d.classList.remove('done');d.classList.add('rec');info='recording · '+mmss(Date.now()/1000-st.rec_start)}
+  if(S[i]&&S[i].act==a)d.classList.add('here');
+  d.innerHTML='<b>Act '+fa(a)+'</b>'+info;tl.appendChild(d)});
+ document.getElementById('tot').textContent='Recorded: '+mmss(tot)+' of about '+(window.TOTAL_HINT||'')+'';
+ const rd=document.getElementById('recdot');if(st&&st.recording){rd.style.display='block';document.getElementById('rt').textContent=mmss(Date.now()/1000-st.rec_start)}else rd.style.display='none';}
+function poll(){const sc=document.createElement('script');sc.src='state.js?t='+Date.now();sc.onload=sc.onerror=()=>{sc.remove();render()};document.body.appendChild(sc)}
+setInterval(poll,1000);poll();
+</script></body></html>

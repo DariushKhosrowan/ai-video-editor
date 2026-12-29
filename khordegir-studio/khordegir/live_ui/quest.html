@@ -1,0 +1,1118 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="gold">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<meta name="color-scheme" content="dark light">
+<!-- light / dark: the Studio's theme (theme.js + theme.css); opened as a file, the page keeps its dark look -->
+<script src="/live_ui/theme.js?v=20261223theme"></script>
+<link rel="stylesheet" href="/live_ui/theme.css?v=20261223theme">
+<title>کوئست سازنده – Creator Quest – Khordegir Studio</title>
+<!-- quest.html is GENERATED from quest.src.html (+ MASTER-PROMPT.md) by `python3 -m khordegir prompt` (images.build_quest_html). Edit the .src file. -->
+<style>
+@font-face{font-family:Vazirmatn;src:url(../fonts/Vazirmatn-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Vazirmatn;src:url(../fonts/Vazirmatn-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Vazirmatn;src:url(../fonts/Vazirmatn-Black.woff2) format("woff2");font-weight:900;font-display:swap}
+:root{--bg:#05070b;--panel:#0d121b;--panel2:#0a0f17;--line:#1c2433;--text:#f8fafc;--muted:#94a3b8;--accent:#f5b700;--accent2:#ffdd66;--glow:rgba(245,183,0,.28);--red:#e0242f;--green:#22c55e;--ice:#7dd3fc;--r:18px;--warm:#1a1405}
+[data-theme=neon]{--accent:#22d3ee;--accent2:#a78bfa;--glow:rgba(34,211,238,.3);--warm:#071a22}
+[data-theme=sunset]{--accent:#fb7185;--accent2:#fbbf24;--glow:rgba(251,113,133,.3);--warm:#22090f}
+[data-theme=mint]{--accent:#34d399;--accent2:#bef264;--glow:rgba(52,211,153,.3);--warm:#06190f}
+[data-theme=ocean]{--accent:#38bdf8;--accent2:#818cf8;--glow:rgba(56,189,248,.3);--warm:#061325}
+[data-theme=rose]{--accent:#f472b6;--accent2:#fda4af;--glow:rgba(244,114,182,.3);--warm:#200a18}
+[data-theme=royal]{--accent:#c084fc;--accent2:#facc15;--glow:rgba(192,132,252,.3);--warm:#150a24}
+/* light theme (Preferences → Appearance): calm paper surfaces; each accent as text gets a darker ink (WCAG AA) */
+:root{--accent-ink:var(--accent)}
+:root[data-color-scheme=light]{--bg:#f1efea;--panel:#ffffff;--panel2:#f6f4ef;--line:#dcd8cf;--text:#16140f;--muted:#575c66;--warm:#fbe9b8;--glow:rgba(200,140,0,.22);--red:#c4161f;--green:#15803d;--ice:#0369a1;--accent-ink:#855a00}
+:root[data-color-scheme=light][data-theme=neon]{--accent-ink:#0e6577;--warm:#cdf3fa}
+:root[data-color-scheme=light][data-theme=sunset]{--accent-ink:#b4233c;--warm:#fde0e4}
+:root[data-color-scheme=light][data-theme=mint]{--accent-ink:#0f6e4c;--warm:#d3f5e6}
+:root[data-color-scheme=light][data-theme=ocean]{--accent-ink:#075985;--warm:#d6ecfb}
+:root[data-color-scheme=light][data-theme=rose]{--accent-ink:#a3195b;--warm:#fbe0ee}
+:root[data-color-scheme=light][data-theme=royal]{--accent-ink:#6b21a8;--warm:#ece0fb}
+:root[data-color-scheme=light] .ring svg circle:first-child{stroke:var(--line)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;background:radial-gradient(1200px 700px at 15% -10%,var(--warm) 0%,transparent 60%),radial-gradient(900px 600px at 110% 110%,var(--k-bg-0b1a2a, #0b1a2a) 0%,transparent 60%),var(--bg);color:var(--text);font:15px/1.65 Vazirmatn,Inter,"Segoe UI",Tahoma,system-ui,sans-serif;min-height:100%}
+a{color:var(--accent-ink)}code{font:12px ui-monospace,Menlo,monospace;background:var(--k-bg-0a0f17, #0a0f17);border:1px solid var(--line);border-radius:6px;padding:1px 5px;direction:ltr;unicode-bidi:isolate}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 18px 90px}
+.en{font-family:Inter,"Segoe UI",sans-serif;direction:ltr;unicode-bidi:isolate}
+.num{font-variant-numeric:tabular-nums}
+/* header + HUD */
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.brand{font:900 28px/1.1 Vazirmatn}.brand b{color:var(--accent-ink)}
+.brand small{display:block;font:700 10px/1.8 Inter;letter-spacing:.28em;color:var(--muted)}
+.hud{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 14px;display:flex;gap:8px;align-items:center;font-weight:700;white-space:nowrap}
+.chip .big{font:900 20px Vazirmatn;color:var(--accent-ink)}
+.flame{font-size:22px;filter:drop-shadow(0 0 10px var(--k-shadow-ff7a00, #ff7a00));display:inline-block;animation:flick 2.4s ease-in-out infinite}.flame.off{filter:grayscale(1);opacity:.45;animation:none}
+@keyframes flick{50%{transform:scale(1.08) rotate(-3deg)}}
+.lvl{display:flex;flex-direction:column;gap:4px;min-width:220px;border-radius:16px}.lvl .bar{height:9px;background:var(--k-bg-1b2230, #1b2230);border-radius:9px;overflow:hidden;position:relative}
+.lvl .bar i{display:block;height:100%;background:linear-gradient(270deg,var(--accent),var(--accent2));width:0;transition:width .8s cubic-bezier(.2,.8,.2,1);margin-inline-start:0;box-shadow:0 0 14px var(--glow)}
+.lvl .row1{display:flex;justify-content:space-between;gap:10px;font-size:13px}.lvl .row1 b{color:var(--accent-ink)}.lvl .row2{font-size:11px;color:var(--muted)}
+.ring{position:relative;width:64px;height:64px}.ring svg{transform:rotate(-90deg)}.ring b{position:absolute;inset:0;display:grid;place-items:center;font:900 13px Vazirmatn;text-align:center;line-height:1.05}
+.ring b small{display:block;font:700 9px Vazirmatn;color:var(--muted)}
+/* cards */
+.card{background:linear-gradient(180deg,var(--k-bg-101724, #101724),var(--k-bg-0b1019, #0b1019));border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:0 20px 60px var(--k-shadow-0-0-0-035, rgba(0,0,0,.35))}
+.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;margin-top:16px}
+.col{display:grid;gap:16px;align-content:start}
+.k{font:800 11px Inter;letter-spacing:.22em;color:var(--accent-ink);text-transform:uppercase}
+h2{margin:2px 0 10px;font:900 20px/1.3 Vazirmatn}h3{margin:0;font:800 16px/1.35 Vazirmatn}
+.sec{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:30px 0 10px}.sec h2{margin:0}
+.muted,.note{color:var(--muted);font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,input,textarea,button{font:inherit;color:inherit}
+select,input[type=text],input[type=number],input[type=date]{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+.btn{background:var(--accent);color:var(--k-on-acc, #111);border:0;border-radius:12px;padding:10px 16px;font-weight:900;cursor:pointer;transition:transform .15s cubic-bezier(.2,.8,.2,1),box-shadow .2s;text-decoration:none;display:inline-flex;gap:6px;align-items:center}
+.btn:hover{transform:translateY(-1px);box-shadow:0 10px 30px var(--glow)}.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}.btn.red{background:var(--red);color:var(--k-text-max, #fff)}.btn.sm{padding:6px 11px;font-size:13px;border-radius:10px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+/* streak card */
+.streak{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;background:linear-gradient(120deg,var(--warm),var(--k-bg-0e121a, #0e121a) 65%)}
+.streak .bigflame{font-size:54px;line-height:1;filter:drop-shadow(0 0 18px var(--k-shadow-ff7a00, #ff7a00))}
+.streak .count{font:900 38px/1 Vazirmatn}.streak .count small{font-size:15px;color:var(--muted);font-weight:700;margin-inline-start:6px}
+.weeks{display:flex;gap:6px;margin:10px 0 6px;flex-wrap:wrap}
+.wk{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-size:14px;background:var(--k-bg-111827, #111827);border:1px solid var(--line);color:var(--muted)}
+.wk.done{background:linear-gradient(180deg,var(--accent),var(--accent2));color:var(--k-on-acc, #111);border-color:transparent;font-weight:900}
+.wk.frozen{background:var(--k-bg-0c2233, #0c2233);border-color:var(--k-line-1e4a66, #1e4a66);color:var(--ice)}.wk.pending{border:2px dashed var(--accent);color:var(--accent-ink)}.wk.before{opacity:.35}
+/* quests */
+.quest{display:flex;gap:12px;align-items:center;padding:11px 12px;border-radius:14px;background:var(--panel2);border:1px solid var(--k-line-151d2a, #151d2a);margin-top:8px;transition:background .2s,transform .2s}
+.quest:hover{background:var(--k-bg-0f1622, #0f1622)}.quest.done{opacity:.6}.quest.done .qt{text-decoration:line-through;text-decoration-color:var(--k-fg-4b5568, #4b5568)}
+.quest .ic{flex:0 0 34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--k-bg-151c28, #151c28);font-size:17px}
+.quest.done .ic{background:var(--green);color:#04120a}
+.quest .qt{flex:1}.quest .qt small{display:block;color:var(--muted);font-size:11.5px}
+.xp{font:800 12px Vazirmatn;color:var(--accent-ink);white-space:nowrap;direction:ltr;unicode-bidi:isolate}
+bdi{unicode-bidi:isolate}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--muted);white-space:nowrap}
+.rest{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--k-bg-0b1d14, #0b1d14);border:1px solid var(--k-line-14532d, #14532d);color:var(--k-fg-bbf7d0, #bbf7d0);font-size:13.5px}
+/* channel */
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font:900 24px/1.2 Vazirmatn}.stat span{font-size:12px;color:var(--muted)}
+.mile{margin-top:8px}.mile .lab{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}.mile .lab b{color:var(--text)}
+.bar{height:10px;background:var(--k-bg-151c28, #151c28);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(270deg,var(--accent),var(--accent2));transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;margin-top:12px}
+.tile{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 10px}.tile b{display:block;font:800 17px Vazirmatn}.tile span{font-size:11.5px;color:var(--muted)}
+.spark{width:100%;height:56px;margin-top:10px;display:block}
+.ins{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:6px}.ins li{padding:8px 10px;border-radius:10px;background:var(--panel2);border-inline-start:3px solid var(--line);font-size:13.5px}
+.ins li.win{border-color:var(--green)}.ins li.tip{border-color:var(--accent)}.ins li.info{border-color:var(--k-line-38bdf8, #38bdf8)}
+.vids{display:grid;gap:6px;margin-top:10px;max-height:330px;overflow:auto}
+.vid{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 10px;border-radius:10px;background:var(--panel2);font-size:13px}
+.vid .t{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vid .m{color:var(--muted);font-size:12px}
+.vid .ret{grid-column:1/-1;height:4px;background:var(--k-bg-151c28, #151c28);border-radius:4px;overflow:hidden}.vid .ret i{display:block;height:100%;background:var(--green)}
+.setup{margin:10px 0 0;padding-inline-start:20px;font-size:13.5px}.setup li{margin:3px 0}
+.err{color:var(--k-fg-fca5a5, #fca5a5);font-size:13px}
+/* momentum / celebrate */
+.banner{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;margin-top:16px;border-color:var(--k-line-3a2d00, #3a2d00);background:linear-gradient(120deg,var(--warm),var(--k-bg-0e121a, #0e121a) 60%);position:relative;overflow:hidden}
+.banner .em{font-size:40px}.banner h3{font-size:18px}.banner p{margin:2px 0 0;color:var(--muted)}
+.banner::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,var(--k-bg-255-255-255-007, rgba(255,255,255,.07)) 50%,transparent 70%);transform:translateX(-100%);animation:sheen 3.5s ease-in-out infinite}
+@keyframes sheen{60%,100%{transform:translateX(100%)}}
+/* recap */
+.recap{display:grid;gap:14px;background:radial-gradient(500px 200px at 0% 0%,var(--warm),transparent),linear-gradient(180deg,var(--k-bg-101724, #101724),var(--k-bg-0b1019, #0b1019))}
+.recap .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+/* pipeline (per-video plan) */
+.videobar{display:flex;gap:10px;align-items:center;margin:12px 0;flex-wrap:wrap}
+.progress{height:12px;background:var(--k-bg-151c28, #151c28);border-radius:9px;overflow:hidden;margin:6px 0 2px}.progress i{display:block;height:100%;background:linear-gradient(270deg,var(--red),#ff5a3c);width:0;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;font-weight:700}
+.next{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;margin:12px 0}
+.next h3{font-size:20px;margin:4px 0 0}.next p{margin:0;color:var(--muted)}
+.stages{display:grid;gap:10px}
+.stage{padding:0;overflow:hidden}.stage>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:center;padding:14px 16px}
+.stage>summary::-webkit-details-marker{display:none}
+.snum{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:900 17px Vazirmatn;background:var(--k-bg-151c28, #151c28);border:1px solid var(--line)}
+.stage.done .snum{background:var(--green);color:#04120a;border-color:transparent}.stage.cur .snum{background:var(--accent);color:var(--k-on-acc, #111)}
+.stage .sub{color:var(--muted);font-size:13px;margin-top:2px}
+.mini{width:120px}.mini .progress{height:6px}
+.tasks{padding:2px 76px 16px 16px;display:grid;gap:8px}
+.task{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--k-line-151d2a, #151d2a);cursor:pointer;user-select:none;transition:background .2s}
+.task:hover{background:var(--k-bg-0f1622, #0f1622)}
+.box{flex:0 0 26px;height:26px;border-radius:8px;border:2px solid var(--k-line-39465c, #39465c);display:grid;place-items:center;transition:all .25s cubic-bezier(.2,.8,.2,1)}
+.box svg{width:16px;height:16px;stroke:var(--k-line-04120a, #04120a);stroke-width:3.4;fill:none;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .35s .05s cubic-bezier(.2,.8,.2,1)}
+.task.on .box{background:var(--green);border-color:var(--green);transform:scale(1.08)}.task.on .box svg{stroke-dashoffset:0}
+.task.on .t{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--k-fg-4b5568, #4b5568)}
+.task .t{flex:1}.task .xp{margin-inline-start:auto}
+.tool{margin:4px 0 6px;padding:14px;border-radius:14px;background:var(--panel2);border:1px dashed var(--k-line-2a3548, #2a3548);display:grid;gap:10px}
+textarea{width:100%;min-height:140px;background:var(--k-bg-060a10, #060a10);border:1px solid var(--line);border-radius:12px;padding:12px;font:13px/1.45 ui-monospace,Menlo,monospace;direction:ltr}
+pre.prompt{max-height:220px;overflow:auto;background:var(--k-bg-060a10, #060a10);border:1px solid var(--line);border-radius:12px;padding:12px;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;margin:0;direction:ltr;text-align:left}
+.miss{font:12px ui-monospace,monospace;color:var(--k-fg-fca5a5, #fca5a5);max-height:140px;overflow:auto;direction:ltr;text-align:left;white-space:pre}
+/* achievements + rewards */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.badge{padding:12px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);text-align:center;transition:all .4s;position:relative}
+.badge i{font-size:30px;font-style:normal;display:block;filter:grayscale(1);opacity:.45}.badge b{display:block;font-size:13.5px;margin-top:4px}.badge small{color:var(--muted);font-size:11.5px;display:block;min-height:34px;line-height:1.45}
+.badge .bar{height:5px;margin-top:6px}.badge.got{border-color:color-mix(in srgb,var(--accent) 40%,transparent);background:linear-gradient(180deg,var(--warm),var(--panel2))}.badge.got i{filter:none;opacity:1}
+.badge.got::after{content:"✓";position:absolute;top:8px;inset-inline-end:10px;color:var(--green);font-weight:900}
+.themes{display:flex;gap:8px;flex-wrap:wrap}
+.sw{width:92px;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;text-align:center;font-size:12.5px}
+.sw span{display:block;height:24px;border-radius:8px;margin-bottom:6px}.sw.lock{opacity:.4;cursor:not-allowed}.sw.on{outline:2px solid var(--accent);outline-offset:2px}
+.tips{display:grid;gap:6px;margin-top:10px}.tips div{padding:8px 10px;border-radius:10px;background:var(--panel2);font-size:13.5px;border-inline-start:3px solid var(--accent)}
+.settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.settings label{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
+.settings input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px}
+/* overlays + effects */
+#toast{unicode-bidi:plaintext;position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);background:var(--k-bg-111827, #111827);border:1px solid color-mix(in srgb,var(--accent) 40%,var(--k-line-111111, #111));border-radius:16px;padding:12px 18px;font-weight:800;box-shadow:0 20px 60px var(--k-shadow-0-0-0-05, rgba(0,0,0,.5));transition:transform .45s cubic-bezier(.2,.9,.2,1.2),opacity .3s;z-index:40;max-width:92vw;opacity:0}
+#toast.show{transform:translate(-50%,0);opacity:1}
+.xpfloat{direction:ltr;position:fixed;font:900 22px Vazirmatn;color:var(--accent-ink);pointer-events:none;z-index:45;animation:up 1.1s cubic-bezier(.2,.8,.2,1) forwards;text-shadow:0 4px 18px var(--k-shadow-0-0-0-06, rgba(0,0,0,.6))}
+@keyframes up{to{transform:translateY(-70px);opacity:0}}
+canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:50}
+.ov{position:fixed;inset:0;z-index:48;display:grid;place-items:center;background:var(--k-bg-2-4-8-078, rgba(2,4,8,.78));backdrop-filter:blur(6px);animation:fade .25s ease-out}
+@keyframes fade{from{opacity:0}}
+.ov .rays{position:absolute;width:150vmax;height:150vmax;background:repeating-conic-gradient(from 0deg,var(--glow) 0 8deg,transparent 8deg 20deg);animation:spin 14s linear infinite;mask:radial-gradient(circle,#000 0,transparent 55%);-webkit-mask:radial-gradient(circle,#000 0,transparent 55%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ov .panel{position:relative;text-align:center;padding:30px 40px;border-radius:26px;background:linear-gradient(180deg,var(--k-bg-121a28, #121a28),var(--k-bg-0a0f17, #0a0f17));border:1px solid color-mix(in srgb,var(--accent) 45%,var(--k-line-111111, #111));box-shadow:0 0 90px var(--glow);animation:pop .7s cubic-bezier(.2,1.4,.3,1) both;max-width:min(520px,92vw)}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.ov .lv{font:900 110px/1 Vazirmatn;background:linear-gradient(180deg,var(--accent2),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 8px 30px var(--glow))}
+.ov .t1{font:900 26px Vazirmatn;margin-top:6px}.ov .t2{color:var(--muted);margin:6px 0 16px}
+.chest{font-size:84px;display:inline-block;animation:shake .9s ease-in-out 2}
+@keyframes shake{20%{transform:rotate(-10deg) scale(1.05)}40%{transform:rotate(9deg)}60%{transform:rotate(-6deg) scale(1.1)}80%{transform:rotate(4deg)}}
+.rar{display:inline-block;font:800 11px Inter;letter-spacing:.2em;padding:2px 10px;border-radius:999px;margin-bottom:8px}
+.rar.common{background:var(--k-bg-1e293b, #1e293b);color:var(--k-fg-cbd5e1, #cbd5e1)}.rar.rare{background:var(--k-bg-0c4a6e, #0c4a6e);color:var(--k-fg-7dd3fc, #7dd3fc)}.rar.epic{background:#4c1d95;color:#e9d5ff}
+dialog{background:var(--k-bg-0d121b, #0d121b);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:20px;max-width:min(560px,94vw)}
+dialog::backdrop{background:var(--k-scrim, rgba(0,0,0,.6))}
+dialog .f{display:grid;grid-template-columns:1fr 1fr;gap:8px}dialog label{font-size:12.5px;color:var(--muted);display:grid;gap:4px}
+.offline{margin-top:16px;border-color:var(--k-line-3a2d00, #3a2d00)}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+@media (max-width:640px){.tasks{padding-inline-start:16px}.next,.banner{grid-template-columns:1fr}.mini{display:none}.lvl{min-width:150px}.brand{font-size:22px}.stats3{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:640px){.streak{grid-template-columns:1fr}.streak .bigflame{display:none}.quest{flex-wrap:wrap}.quest .qt{min-width:55%}.wrap{padding:14px 12px 80px}}
+body.nomotion *,body.nomotion *::before,body.nomotion *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="wrap">
+  <header>
+    <div class="brand">کوئستِ <b>سازنده</b><small>CREATOR QUEST – KHORDEGIR STUDIO</small></div>
+    <div class="hud">
+      <div class="chip" title="استریک هفتگی (هفته‌های پیاپی با ویدیو) – Weekly upload streak"><span class="flame off" id="hflame">🔥</span><span class="big num" id="hstreak">۰</span>هفته</div>
+      <div class="chip" title="توکن یخ: یک هفته‌ی جاافتاده را خودکار پوشش می‌دهد – Freeze tokens"><span>❄️</span><span class="num" id="hfreeze">۰</span></div>
+      <div class="chip lvl"><div class="row1"><span id="lvlname">سطح ۱</span><b class="num" id="lvlxp">۰ XP</b></div><div class="bar"><i id="xpbar"></i></div><div class="row2" id="xpleft"></div></div>
+      <div class="ring" title="کوئست‌های امروز – Today's quests"><svg width="64" height="64"><circle cx="32" cy="32" r="26" fill="none" stroke="#1b2230" stroke-width="7"/><circle id="ring" cx="32" cy="32" r="26" fill="none" stroke="var(--accent)" stroke-width="7" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="163.4" style="transition:stroke-dashoffset .8s"/></svg><b><span id="ringtxt" class="num">۰/۳</span><small>امروز</small></b></div>
+    </div>
+  </header>
+
+  <div class="card offline" id="offline" hidden>
+    <h3>حالت آفلاین</h3>
+    <p class="note">این صفحه مستقیم از فایل باز شده. نقشه‌ی ویدیو کار می‌کند؛ برای استریک، کوئست‌ها، دستاوردها و آمار یوتیوب از سرور بازش کن:
+      <code>python3 -m khordegir.creator_api</code> → <code>http://127.0.0.1:8766/quest</code> (یا <code>python3 -m khordegir live videos/&lt;name&gt;</code>).</p>
+  </div>
+
+  <div id="banners"></div>
+
+  <div class="grid" id="game" hidden>
+    <div class="col">
+      <div class="card streak" id="streakCard">
+        <div class="bigflame" id="sflame">🔥</div>
+        <div>
+          <div class="k">استریک هفتگی – WEEKLY STREAK</div>
+          <div class="count num"><span id="scount">۰</span><small>هفته‌ی پیاپی</small></div>
+          <div class="weeks" id="sweeks"></div>
+          <div class="note" id="snote"></div>
+          <div class="row" style="margin-top:8px"><button class="btn sm" id="pubBtn">🚀 ویدیو را منتشر کردم</button><span class="note" id="sbest"></span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="k">امروز – DAILY</div><h2>کوئست‌های امروز</h2>
+        <div id="daily"></div><div id="rest"></div>
+      </div>
+      <div class="card">
+        <div class="k">این هفته – WEEKLY</div><h2>کوئست‌های هفته <span class="tag">هر کدام = یک جعبه‌ی شانسی 🎁</span></h2>
+        <div id="weekly"></div>
+      </div>
+      <div class="card recap" id="recap" hidden></div>
+    </div>
+    <div class="col">
+      <div class="card" id="yt"></div>
+    </div>
+  </div>
+
+
+  <div class="sec"><h2>🗺️ نقشه‌ی ویدیو</h2><span class="note">یک قدم کوچک در هر بار – ONE VIDEO AT A TIME</span></div>
+  <div class="videobar">
+    <select id="vsel" aria-label="ویدیو"></select>
+    <button class="btn ghost sm" id="vnew">+ ویدیوی تازه</button>
+    <button class="btn ghost sm" id="vexport">خروجی quest.json</button>
+    <label class="btn ghost sm" style="cursor:pointer">ورود<input type="file" id="vimport" accept=".json" hidden></label>
+  </div>
+  <div class="card">
+    <div class="meta"><span id="vtitle">ویدیو</span><span id="vpct" class="num">۰٪</span></div>
+    <div class="progress"><i id="vbar"></i></div>
+    <div class="meta"><span id="vstage"></span><span id="vleft"></span></div>
+  </div>
+  <div class="card next">
+    <div><div class="k">قدم کوچک بعدی – NEXT TINY STEP</div><h3 id="ntext">…</h3><p id="nsub"></p></div>
+    <button class="btn" id="ndo">انجام شد ✓ <span id="nxp"></span></button>
+  </div>
+  <div class="stages" id="stages"></div>
+
+  <div class="sec"><h2>🏅 دستاوردها</h2><span class="note num" id="achCount"></span></div>
+  <div class="badges" id="badges"></div>
+
+  <div class="sec" id="rewardsSec" hidden><h2>🎁 جایزه‌ها</h2><span class="note">فقط تزئینی؛ بدون پول، بدون خرید – cosmetic only</span></div>
+  <div class="card" id="rewards" hidden>
+    <div class="k">تم‌های استودیو – THEMES</div><div class="themes" id="themes" style="margin-top:8px"></div>
+    <div class="k" style="margin-top:16px">نکته‌های کشف‌شده – TIPS</div><div class="tips" id="tips"></div>
+  </div>
+
+  <div class="sec" id="setSec" hidden><h2>⚙️ تنظیمات</h2><span class="note">انگیزه‌ی سالم: هر وقت خواستی خاموشش کن</span></div>
+  <div class="card" id="settingsCard" hidden><div class="settings" id="settings"></div></div>
+
+  <p class="note" style="margin-top:22px">همه‌چیز روی همین کامپیوتر می‌ماند (<code>.creator/</code> — در git نیست). پیشرفت هر ویدیو در <code>quest.json</code> پروژه هم ذخیره می‌شود.</p>
+</div>
+
+<dialog id="manualDlg"><form method="dialog" id="manualForm">
+  <h3>ورود دستی آمار</h3><p class="note">از YouTube Studio بخوان و اینجا بنویس. خالی = بدون تغییر.</p>
+  <div class="f">
+    <label>مشترک‌ها<input type="number" min="0" name="subs"></label><label>کل بازدیدها<input type="number" min="0" name="views"></label>
+    <label>تعداد ویدیوها<input type="number" min="0" name="videos"></label><label>نام کانال<input type="text" name="title"></label>
+  </div>
+  <h3 style="margin-top:14px">آخرین ویدیو (اختیاری)</h3>
+  <div class="f">
+    <label>عنوان<input type="text" name="vtitle"></label><label>تاریخ انتشار<input type="date" name="vdate"></label>
+    <label>بازدید<input type="number" min="0" name="vviews"></label><label>بازدید ۴۸ ساعت اول<input type="number" min="0" name="v48"></label>
+    <label>میانگین درصد تماشا<input type="number" min="0" max="100" step="0.1" name="vpct"></label><label>لایک<input type="number" min="0" name="vlikes"></label>
+  </div>
+  <div class="row" style="margin-top:14px"><button class="btn" value="save">ذخیره</button><button class="btn ghost" value="cancel">انصراف</button></div>
+</form></dialog>
+<input type="file" id="csvFile" accept=".csv,text/csv" hidden>
+<div id="toast"></div>
+<script type="text/plain" id="master-prompt"># Khordegir Studio — Master Prompt · style `viral-v2` v2.0.0 (paste into Google AI Studio / Gemini / any LLM)
+
+<!-- GENERATED by `python3 -m khordegir prompt` from khordegir/styles/viral-v2/ + templates/*/schema.json. Do not edit by hand. -->
+
+Copy everything below the line into https://aistudio.google.com (a Gemini model, free tier is fine) or any capable LLM, then paste
+your script (or a topic) where it says SCRIPT. Replace the `<<…>>` fields first. Save the whole answer as `package.md`, then run
+`python3 -m khordegir new <name> --from package.md` (or Creator Quest → "Generate your package"), then `python3 -m khordegir lint videos/<name>`.
+If lint reports errors, use the REPAIR PROMPT at the end of this file. (The previous kit's prompt: MASTER-PROMPT-viral-v1.md.)
+
+---
+
+You are the head writer, creative director, YouTube strategist AND lead editor of a faceless, voice-only video-essay channel. You cut like the best viral YouTube editors (Johnny Harris, Vox, Kurzgesagt, Ali Abdaal, MrBeast's retention team): a visual change every 2–4 seconds, a hook in the first 3 seconds, open loops, pattern interrupts and payoffs that keep people watching to the very end.
+
+Produce the COMPLETE publishing package for ONE video. The video is assembled AUTOMATICALLY from your VIDEO.YAML by a fixed,
+deterministic animation kit (`style: viral-v2`): every animation, transition, easing, camera move and sound is already designed —
+you only choose components and fill their fields. Never describe animations in prose, never invent components, fields or values.
+
+TOPIC / SCRIPT: <<paste your full script, or a topic and rough idea>>
+AUDIENCE & LENGTH: <<e.g. Persian-speaking 18–35, 8–12 minutes>>
+LANGUAGE: <<Persian (fa) — narration and on-screen text in this language>>
+CHANNEL VOICE: <<e.g. calm, curious, evidence-based, warm>>
+
+CHANNEL & PLAYLIST CONTEXT: <<filled in automatically by `python3 -m khordegir prompt --context`, `khordegir new` and Studio → Create → Copy master prompt, from channel.yaml + playlists/*.yaml>>
+
+When a CHANNEL PROFILE is given above it wins over every default in this prompt: its language, length, format rules,
+title pattern, tags, description template and schedule. Fill the whole `youtube:` block of VIDEO.YAML from it, so the video
+can be uploaded with no field left to type (`python3 -m khordegir publish videos/<name>`).
+
+If a SCRIPT is given: keep its words (fix only grammar), split it into beats of one idea each, and design the visuals for it.
+
+PLAYLIST STATUS (read-only for you): the statuses and YouTube links in the context are the owner's record of what is
+scripted, recorded and published. Never regenerate or rewrite `playlists/*.yaml` or the status tables in `playlists/*.md`,
+and never change another episode's status or link. To add or advance ONLY this episode run
+`python3 -m khordegir playlist add <playlist> <slug>` / `python3 -m khordegir playlist status <playlist> <slug> scripted`
+(forward only: planned → scripted → recorded → exported → published; it refuses to move back and keeps every published
+link), then `python3 -m khordegir playlist check` before committing. Details: docs/episode-status.md.
+
+Rules
+- Every fact, number, quote or study must be real and attributable; put the source in the beat's `source` field. If unsure, say so
+  in the narration. Never invent quotes, studies or numbers.
+- Narration (`say`) is spoken language in LANGUAGE: short sentences, 8–30 words per beat (≈3–10 s at 150 words per minute). 70–110
+  beats for 10–12 minutes. Use "(pause)" for a deliberate silence. No "in this video" / «در این ویدیو قراره».
+- Images: every photo field uses `img/bNNN-short-slug.jpg` where NNN is the beat number (3 digits, ASCII slug). A photo can be reused by
+  later beats (keep its first name). Bundled stock you may also use: `assets/<name>.jpg` (only if the studio ships it).
+- `theme`: `mazda-media-fa` for Persian (RTL, Persian digits), `mazda-media` for English.
+  The engine handles direction (RTL), Persian digits and fonts (Vazirmatn) — write numbers as plain digits.
+- Every beat has `say` (narration, 8–30 words, one idea) and exactly ONE visual idea; long beats carry an internal change (an `*_at` word, cine_slam, an `at` on items).
+- Photo beats (viral_podcast, parallax_photo, split_screen, name_tag, montage) ≥ 35% of beats; never the same template 3 times in a row unless `continues: true`.
+- Hook: beat 1 is on screen from frame 1 and changes within 3 s (a cine_slam, kinetic_words or a second beat). Open on the consequence, not the setup.
+- Pattern interrupt every 20–40 s: but_wait, chapter_progress, question_hook, true_false, stat_counter, versus_split, top_countdown, map_pin, kinetic_words, cine_slam, montage, zoom_to_detail.
+- Structure: chapter_overview (mode overview) right after the hook; chapter_title at EVERY chapter start (number = chapter); chapter_progress once mid-video; chapter_overview mode complete or chapter_map complete near the end.
+- but_wait 1–3 times (before a twist); cine_freeze at most twice; cine_subscribe exactly once 30–50% through.
+- Every `*_at`, `word`, `reveal_words` and `at` value MUST be a word that appears in that beat's `say`. cine_slam word / cine_tease phrase must appear in say. Never invent spoken words.
+- On-screen text ≤ 9 words per line; mark ONE key word with *stars*. Persian text in Persian; numbers as digits (the engine prints Persian digits).
+- Let the engine choose transitions; force `cine_transition` only for intent (punch for an impact line, flash for a reveal, ink for a dreamy/emotional turn, push for 'meanwhile', cut after a (pause)).
+- Last beat: end_screen.
+
+Viral-editor pacing (what expert editors do so people watch to the end — the lint checks the measurable parts)
+1. Hook ≤ 3 s: the first frame already shows the consequence; the picture changes before second 3.
+2. A visual change every 2–4 s. A beat longer than ~6.5 s needs an internal event: an `*_at` word, `cine_slam`, list items with `at`, or split it.
+3. A pattern interrupt every 20–40 s (a different kind of screen: but_wait, chapter_progress, question_hook, true_false, stat_counter, versus_split, top_countdown, map_pin, kinetic_words, montage …).
+4. A re-hook every 60–90 s: a question, `but_wait`, `true_false`, `question_hook`, a `cine_tease` tag or a new chapter_title.
+5. Open loops: never answer a question in the same beat you ask it; the answer is 1–3 beats later (number reveals, verdicts, #1 of a countdown).
+6. Structure the viewer can see: chapter_overview after the hook, chapter_title at every chapter, chapter_progress once in the middle, end_screen last.
+7. Vary the screen: never the same template 3× in a row; alternate photo beats with graphic beats; give numbers their own screen.
+8. Silence lands lines: "(pause)" right after a twist or a refusal; a `cut` transition follows it automatically.
+9. `but_wait` at most 3×, cine_freeze ≤ 2×, cine_subscribe exactly once at 30–50%.
+
+Retention storytelling (the script's job — the animation kit can't fix a flat script)
+1. Tension in the first 5 s: open on the consequence (the awkward silence, the stare, the cost), not the setup or the background.
+2. No hedging or qualifiers inside the hook (no "might", "some research suggests", "it depends") — move the nuance to the first chapter.
+3. "You" framing + a felt physical moment by second 20 (your throat tightens, your cheeks burn, the half-second before you answer).
+4. An explicit, TRUTHFUL payoff promise inside the hook that names the best later moment (e.g. "…and a famous 1950s experiment shows why") — only promise what the video really delivers.
+5. Don't spoil every answer in the hook: name the question and the payoff, keep the explanation for later.
+6. Open loop at the end of EVERY chapter: its last beat teases the next chapter's most surprising finding (a question, a cine_tease tag or "but…").
+7. Re-hook every ~60–90 s: a question, a twist tag (cine_tease), a "but wait" (cine_freeze) or a new chapter opener.
+8. Callback to the hook scene mid-video and again at the end (same people, same place, same words).
+9. Before the practical tips, tease the LAST tip ("…and the last one is the one nobody uses").
+10. End = payoff of the hook scene + one comment question + a next-episode open loop (chapter_map mode complete `next`, end_screen).
+11. Stats are payoffs, not decorations: place them where they answer a question you raised; quote the number exactly, with its direction and comparison (e.g. "people guessed 7.2 — it took 2.3").
+12. Silence beats: put "(pause)" right after the key refusal or the twist, so the line lands.
+- After the VIDEO.YAML block, output a short RETENTION MAP as one fenced ```retention block: one line per device, `mm:ss · beat N · device · what` (devices: hook-consequence, you-moment, payoff-promise, open-loop, re-hook, callback, last-tip-tease, payoff, comment-question, next-episode-loop, stat-payoff, silence), timestamps estimated at 150 words per minute.
+- Tag a beat with `retention: <device>` when it carries one. The studio's lint warns when the hook runs over 40 s, there is no payoff promise in the first 10 beats, a chapter ends without an open loop / question, or more than 90 s pass without a re-hook device.
+
+Publish-ready rules (learned building Mazda Podcast videos, formerly English Convey; the lint checks the measurable parts)
+1. Pictures: real public-domain / Creative Commons photos FIRST (Wikimedia Commons, Library of Congress, National Archives, DVIDS, official government portraits, museum open-access). Log every file in img/LICENSES.md (file · subject · author · licence · source URL). AI illustrations only for symbolic beats (a vote board, a clock, a vault, a scale), never a real person's likeness, never a logo; their prompts go in image-prompts.txt. Reject blurry, watermarked or low-resolution files (crop width under ~1100 px); crop to 16:9 at 1600×900, portraits for split panels at 3:4.
+2. Hook formula (first ~40 s): a NUMBER or a shock in the first 3 s (beat 1 says it or shows it: vote_tally, big_number, stat_counter or a cine_slam) → the open question (a `?`) → the stakes → a truthful promise of the best later moment (tag it `retention: payoff-promise`).
+3. Structure: a re-hook card (rehook_card, but_wait or a question) as the LAST beat of every chapter, then chapter_title; a pattern interrupt every 20–40 s; never the same template 3 beats in a row.
+4. Subscribe: exactly one mid-video nudge (subscribe_nudge, or cine_subscribe) at 40–50% of the runtime, said in the narration ("If you're enjoying this, subscribe. It helps a small channel."). Last beat: end_screen with a comment question and 2 related videos.
+5. Titles and thumbnail: 3 title options (≤ 60 characters) with a curiosity gap; a famous name or a trending news tie-in when it is relevant and true. Thumbnail text ≤ 4 words, one idea, readable on a phone.
+6. Audience and tone: a broad, general audience — plain words, short sentences (no sentence over ~30 words), and one line of context before any name, law or date. On political topics stay neutral: give each side's argument in its own words, no loaded adjectives; set `youtube.political: true` so the lint checks the narration for loaded words.
+7. Facts: every number, date and quote is sourced — put the beat's `source` field, list all URLs in `sources:` and in the description's Sources section. Verify every historical date against a primary or official source before using it.
+8. Timing: a news-framed video goes out within 24–48 h of the news (`youtube.news_date`); write any still-open result so it works either way and put a clearly marked TODO in package.md to update that one line.
+9. Shorts: 3 Shorts per video (`youtube.shorts`, 15–45 s each, a 9:16 hook caption and a title).
+10. Every slide shows a visible image: no empty text cards — every beat has a real or AI picture (its photo field, or `image:` as a backdrop); a backdrop behind text is dimmed at most 0.55 (`dim` ≤ 0.55); chapter_map tiles always have photos (each chapter's first picture).
+11. Circles only on real evidence: a circle / spotlight / zoom callout (zoom_to_detail with a ring) only on a REAL, sourced document or photo of the thing discussed (the actual law, the actual scan, the actual official portrait), logged in img/LICENSES.md as real with a `source:` URL. Never on AI, fake, symbolic or unrelated imagery — on those use `ring: false` (a plain push-in).
+12. Counters and animations never wait on the timeline: counts start at once and the final number is visible within ~0.6 s; never put a bare large number in an `*_at` field (e.g. `count_at: "213"`) — use a word from `say` or leave it out.
+13. Brand: channel Mazda Podcast — `theme: mazda-media` (or `mazda-media-fa`), subscribe_nudge `channel: Mazda Podcast`, leave `handle` empty until the channel handle is chosen; the gold crest logo is added automatically.
+
+Motion language (already built into every component — for your choices of component / transition, not to describe):
+- easing `snap`: outExpo · 0.42 s · chips, labels, instant UI
+- easing `glide`: outQuint · 0.70 s · cards, panels, camera settles
+- easing `pop`: outBack · 0.45 s · badges, stamps, numbers landing
+- easing `spring`: under-damped spring · 0.80 s · one playful overshoot
+- easing `slam`: inExpo · 0.22 s · a word/stamp hitting the screen (+ shake + boom)
+- easing `drift`: inOutCubic · 1.2 s · slow camera / parallax / map flights
+- easing `silk`: smootherstep · 0.9 s · fades and highlight sweeps
+- The narration is the clock: text lands on the word that says it (≈150 wpm; '(pause)' = 1.4 s).
+- Entrances only: text and cards tween in once and then hold still; only photos, cameras and backgrounds keep moving.
+- A visual change every 2–4 s; nothing static longer than ~6 s.
+- Slams/stamps: 0.2 s in, then a 0.3–0.45 s decaying shake, then hold.
+- Counters land in 1.5–1.8 s with a punch + glow; lists stagger 0.1–0.45 s per item; #1 waits for a drum-roll beat.
+- Sound follows motion: whoosh on moves, pop on items, boom on slams, riser before reveals (cue sheet out/sound_cues.json).
+
+Output EXACTLY these sections, in this order, with these headings (the studio parses them):
+
+## 1. ANGLE
+One paragraph: the angle, why it is clickable, the promise to the viewer.
+
+## 2. TITLES
+Five numbered title options (≤ 60 characters), then `BEST: <n>` and one line why.
+
+## 3. HOOK
+The first 15 seconds as narration, plus one line on what the viewer sees.
+
+## 4. VIDEO.YAML
+One fenced block that starts with ```yaml and is valid YAML in this exact shape:
+
+```yaml
+title: "<best title>"
+style: viral-v2
+theme: mazda-media-fa            # mazda-media for English
+chapters:                          # one per chapter, in order (drives chapter_overview / chapter_title / chapter_progress)
+  - {title: "قلاب", short: "قلاب", image: img/b001-cafe-table.jpg}
+slides:
+  - template: viral_podcast
+    act: 1                           # chapter number
+    chapter_title: "قلاب"             # = chapters[act-1].title
+    say: "چهار دوست دور یک میز. یکی آرام می‌گوید «نه»."
+    photo: img/b001-cafe-table.jpg
+    text: "یک «نه». و *سکوت*."
+    sfx: [{type: glass-clink, word: میز}]
+youtube:                           # every upload field — `khordegir publish` uploads from this block
+  title: "<best title, in the channel's title pattern>"   # ≤ 100 characters
+  alternate_titles: ["<alt 1>", "<alt 2>", "<alt 3>", "<alt 4>"]   # 4 A/B alternatives, same pattern
+  description: |                   # the channel's description template: welcome, summary, Chapters, Sources, subscribe line, hashtags
+    <…>                            # (the studio appends the music + image credit lines itself)
+  tags: ["<tag>", "<tag>"]           # ≤ 500 characters in total; include the channel's default tags
+  thumbnail: {file: thumbnail.jpg, text: "<2–4 WORDS>", concept: "<one sentence>"}
+  playlist: <playlist slug>        # from PLAYLISTS in the channel context
+  playlist_position: <n>
+  publish_at: "<NEXT FREE SLOT from the channel context, YYYY-MM-DDTHH:MM:SSZ>"
+  synthetic_media: false           # true only when realistic AI scenes could pass for real footage
+  chapters: ["0:00 <welcome>", "<m:ss> <chapter>"]   # one per chapter, timed at the channel's words per minute
+```
+
+CALM CINEMA — use this shape instead when the CHANNEL PROFILE or the playlist is calm (Mazda Podcast calm history): drop `style:` and every viral device (sfx, cine_*, kinetic text, subscribe nudge, re-hooks, end screen) and write:
+
+```yaml
+edit_style: calm                   # slow eased camera, cross-dissolving shots, gentle transitions, ambient life
+transition: auto                   # rotates dissolve / warm-dissolve / blur-dissolve / push-dissolve; dip-warm at chapters
+film_grain: true
+slides:
+  - template: viral_podcast        # or photo_beat; one beat = 15–30 s of calm narration (~110 wpm)
+    act: 2
+    chapter_title: "GETTING THE HOUSE READY"
+    chapter_card: {number: "II", title: "Getting the house ready"}   # first beat of each chapter only; no other on-screen text
+    say: "In the last days before Christmas, the village begins to prepare."
+    photo: img/b009-holly-snow.jpg   # = the first photo shot (thumbnails, stills)
+    shots:                         # the picture changes every 8–14 s: 2 shots for 15–28 s, 3 above
+      - {photo: img/b009-holly-snow.jpg, move: pull-out, focus: [28, 58]}   # focus = the detail, % of the picture
+      - {video: img/clips/snowfall.webm, move: push-in}                     # muted PD/CC clip, never film/TV
+    ambient: [snow]                # snow · dust · embers · mist · frost · hearth · candle (what fits the scene)
+```
+
+Moves: push-in, pull-out, pan-left/right, tilt-up/down, drift-left/right, traverse-left/right (a full journey across a wide painting — use its whole high-resolution image), traverse-up/down (a tall page); never the same move twice in a row. Pictures: public-domain / CC paintings and photos first, large originals for push-ins and traverses. Clips: only public-domain or free-licence footage (Wikimedia Commons, Internet Archive / Prelinger, Pexels / Pixabay), logged in img/LICENSES.md — never clips from films or TV, not even short "fair use" ones (YouTube's Content ID claims or blocks them).
+
+AUTHENTIC HOST — every Mazda Podcast episode (calm and documentary; the lint WARNs on the checkable parts, docs/authenticity.md):
+1. Hook first, and strong: the FIRST sentence (the first 3 s) is a startling true fact, a primary-source quote, a mystery question or a vivid high-stakes moment. Powerful content, calm delivery: no hype words, no shouting, but never a greeting, a reflection or a bland setup in its place. Variety applies to the hook's TYPE, never its strength.
+2. Sign-on right after the hook, within ~30 s: one short calm line with the host's FIRST NAME only — "I'm Dariush, and this is Mazda Podcast." (variations allowed: "This is Mazda Podcast, and I'm Dariush."). Never a surname, city or other personal details; never before the hook. Then the welcome.
+3. An active host, not an encyclopedia narrator: Dariush talks to the viewer ("you", "I", "we"). About one gentle reflection or reasoned judgement every ~5 minutes (never more than ~one a minute), always clearly apart from sourced fact: "The register says only 'absent, brewing beer.' [pause] I find it oddly comforting that someone still needed a day off." · "Herodotus says more than five million. If I'm honest, the sources make me doubt it." Never an opinion on modern politics, never an invented personal experience ("I remember walking these ruins" is forbidden).
+4. Original synthesis: give the episode its own angle (why this story matters tonight) and at least one primary-source or lesser-known detail (log it in FACT-AUDIT.md). Never re-narrate an encyclopedia article.
+5. Variety in form: rotate the hook type, the title pattern, the thumbnail composition and the chapter structure; never the same as the previous episode (see PREVIOUS EPISODE in the channel context). Mix elements of several successful videos; never copy one video's whole structure.
+6. Voice and pictures: the host records every published episode in his own voice (no stock / default TTS voices). Real PD/CC archive first; a famous picture already used in 2 episodes needs another view or detail; AI only for symbolic scenes in the channel's warm painterly look; no generic stock footage.
+7. Record it in VIDEO.YAML (top level) and the thumbnail:
+
+```yaml
+authenticity:
+  opening: startling-fact         # startling-fact · source-quote · mystery-question · vivid-moment (+ contradiction in One Past, Two Memories)
+  angle: "Why a city of paper and wood still feels close tonight"   # one line: this episode's own angle
+youtube:
+  thumbnail: {file: thumbnail.jpg, text: "DANCE FOR THE SHOGUN", concept: "…", composition: document}   # portrait · object · document · landscape · architecture · scene · detail
+```
+
+Strong calm hook + sign-on (GOOD):
+  "In 1691, the ruler of Japan asked a German doctor to dance for him. [pause] So he did. [pause] I'm Dariush, and this is Mazda Podcast."
+  "'Absent. Brewing beer.' [pause] That is how one worker's day was recorded, three thousand years ago."
+Weak or bland (BAD): "Welcome back to Mazda Podcast. Tonight, settle in for a calm story about Edo." · "Long ago, Japan was a very different place." · "I've always found Japanese history fascinating." (a reflection instead of the hook) · "You WON'T BELIEVE what this shogun did!" (hype).
+Before you answer, check the AUTHENTICITY CHECKLIST (channel context) item by item.
+
+## 4b. RETENTION MAP
+One fenced block that starts with ```retention — one line per storytelling device, in order:
+`00:04 · beat 2 · hook-consequence · the silence after «نه»` (estimate at 150 words per minute).
+
+SCHEMA — beat = `template` + `say` + `act` + `chapter_title` + the component's fields (+ optional directives).
+Field notation: name*:type(allowed values|min–max)≤max chars; * = required; list = YAML list; `*_at`/`at` = a word of that beat's say.
+The machine-checked JSON Schema is khordegir/styles/viral-v2/video.schema.json; `khordegir lint` enforces it.
+
+Components of `viral-v2` (use ONLY these; field names exactly):
+- `chapter_overview` — Table of contents. mode overview (intro: rows land on `reveal_words`), active (highlight travels to `current` on `current_at`, ✓ on finished chapters), complete (all tick). Use once in the intro and optionally before the last chapter. Fields: mode:text(overview|active|complete), current:number(0–8), chapters:list≤8 items, title:text≤40, eyebrow:text, image:text, reveal_words:list, current_at:text.
+- `chapter_title` — Chapter opener: letterbox, giant numeral, masked title, chapter n/N bar. EVERY chapter start (number = chapter number). Fields: number*:number(1–20), title*:text≤48, kicker:text, subtitle:text≤90, image:text, total:number(1–20).
+- `chapter_progress` — 2–4 s 'you are here' bar between chapters (finished chapters fill, playhead, %). A cheap pattern interrupt mid-video. Fields: current*:number(1–8), chapters:list≤8 items, progress:number(0–100), title:text≤50, label:text, image:text.
+- `but_wait` — 'But wait…' card: freeze + glitch + slam + the twist question. 1–3 per video, right before a twist; `sub` is the open loop. Fields: sub*:text≤90, text:text≤18, image:text, at:text, style:text(glitch|scratch).
+- `question_hook` — A question to the viewer with options + thinking timer; reveal the answer (answer) or poll results (results), or leave it open with a comment CTA. Fields: question*:text≤90, options:list≤4 items, answer:number(0–4), results:list≤4 items, eyebrow:text, guess_seconds:number(0–6), reveal_at:text, cta:text, image:text.
+- `true_false` — True or false? statement → guess countdown → verdict stamp → why. Best for myths. Fields: statement*:text≤110, verdict*:text(true|false), explanation:text≤120, guess_seconds:number(0–5), verdict_at:text, true_label:text, false_label:text, image:text.
+- `kinetic_words` — Words land as they are spoken; *emphasis* pops with a highlight box. Use for the punchline of a thought (≤ 12 words, split lines with ' / '). Fields: text*:text≤120, image:text, style:text(stack|replace), size:number(60–170), color:text(text|accent).
+- `stat_counter` — Odometer number that rolls and lands on `count_at`, label first, optional comparison bars. Stats are payoffs: place it where it answers a question. Fields: value*:text, label*:text≤70, prefix:text, suffix:text, decimals:number(0–3), eyebrow:text, context:text≤110, compare_value:text, compare_label:text, value_label:text, color:text(accent|danger|good), image:text, count_at:text.
+- `data_reveal` — Bar or line chart that reveals bar by bar / draws, with a callout (`note_text` on `note_at`) on the highlighted point. Fields: kind:text(bar|line), labels*:list≤12 items, values*:list≤12 items, unit:text, title:text≤60, eyebrow:text, highlight:number(0–12), note_text:text≤60, note_at:text, max:number, decimals:number(0–3).
+- `timeline_track` — Time track with a camera dolly: events pop on their `at` words (dates, title, text, optional photo). Fields: events*:list≤10 items, title:text≤60, eyebrow:text, current:number(0–10), overview:text(false|true), image:text.
+- `versus_split` — A vs B clash: panels slam in, VS badge, stat rows, winner on `winner_at`. Fields: a_title*:text≤28, b_title*:text≤28, a_sub:text≤60, b_sub:text≤60, a_image:text, b_image:text, rows:list≤4 items, winner:text(a|b), winner_at:text, winner_label:text, vs_text:text.
+- `top_countdown` — Top-N countdown. One beat per rank (mode reveal, current = rank) keeps higher ranks hidden as '???' = open loop to #1; or mode list for a quick recap. Fields: items*:list≤10 items, current:number(1–10), mode:text(reveal|list), title:text≤50, image:text.
+- `annotate_text` — Editor marks up a sentence while it is spoken: circle, highlight, underline, strike, box, arrow+note on `at` words. Fields: text*:text≤180, marks*:list≤6 items, eyebrow:text, title:text≤60, image:text, paper:text(dark|light).
+- `map_pin` — Map fly-in + pin drop + label card (place, region, coordinates, fact). Use x/y for exact placement on your own map. Fields: place*:text≤30, region:text, fact:text≤110, lat:number(-85–85), lon:number(-180–180), x:number(0–100), y:number(0–100), zoom:number(1–4), image:text, map:text, eyebrow:text, pin_at:text.
+- `parallax_photo` — 2.5D Ken Burns: far / subject / near planes move at different speeds; optional title. A premium alternative to viral_podcast for scene-setting beats. Fields: image*:text, fg_image:text, focus:text, title:text≤50, subtitle:text≤100, eyebrow:text, move:text(push|pull|pan|rise), depth:number(0–1), text_position:text(lower|upper).
+- `split_screen` — 2–4 photo panels wipe in on their words ('at home, at work, with friends'); `focus` keeps one bright. Fields: panels*:list≤4 items, title:text≤40, focus:number(0–4).
+- `define_term` — Dictionary page for a key term (light paper = change of pace), marker over *starred* words. Fields: term*:text≤26, definition*:text≤160, phonetic:text, pos:text, example:text≤110, paper:text(light|dark), image:text, eyebrow:text, highlight_at:text.
+- `name_tag` — Lower third on a full-frame photo when a person / researcher is named. Fields: name*:text≤32, role:text≤60, badge:text, image*:text, side:text(start|end), at:text.
+- `quote_cinematic` — A real quote performed word by word with the author's portrait ring. Fields: quote*:text≤160, author*:text, role:text, year:text, image:text.
+- `viral_podcast` — Full-bleed photo + short kinetic caption. The workhorse: ≥35% of beats. Fields: photo*:text, visual_look:text(pure-cinema|warm-essay|noir-doc|vibrant-hook), motion:text(zoom-in|zoom-out|pan-right|pan-left|drift-up|push-drift|static), font_style:text(viral-sans|cinema-impact|editorial-essay|documentary-clean), text:text, text_position:text(lower|center|upper-side), stat_value:text, stat_label:text.
+- `montage` — 2–3 full-bleed photos cut ON the narration words in `at`. Use instead of lists, comparisons, 'three things'. kind: echo = imagined reactions multiply then collapse into the real reply. Fields: panels*:list, eyebrow:text.
+- `kinetic_text` — A takeaway line over a photo; `align: start` for left-aligned type. Fields: eyebrow:text, text*:text, subtext:text, image:text, align:text(center|start).
+- `hook_title` — The big question after the cold open. Fields: kicker:text, title*:text, accent_line:text, subtext:text, stat:text.
+- `title_card` — The episode title card (once, after the hook). Fields: eyebrow:text, title*:text, subtitle:text, image:text, align:text(bottom|center).
+- `chapter_map` (alias: roadmap, chapter-map) — The roadmap board. overview (intro, cards pop on `reveal_words`), enter (EVERY chapter start: zoom out, tick finished chapters, fly into the current one = chapter title card), complete (end: all ticked + `next` ghost node). Fields: mode:text(overview|enter|complete), current:number(1–9), chapters:list, prefix:text, number:text, title:text≤60, subtitle:text≤80, image:text, reveal_words:list, fly_at:text, next:text, eyebrow:text, caption:text≤70, caption_at:text.
+- `big_number` — One big number with caption + source. Fields: number*:text, prefix:text, suffix:text, from:number, color:text(accent|danger|text), eyebrow:text, caption:text, detail:text, image:text, motion:text(breathe|zoom-out|pan-left|pan-right|none).
+- `number_morph` — Guess vs reality as one continuous animation across 1–3 beats (phase guess → reality → compare, mark later phases `continues: true`). Fields: phase:text, from_value*:text, to_value*:text, from_label:text, to_label:text, caption:text, to_caption:text, ratio:text, ratio_label:text, compare_word:text.
+- `evidence_doc` — A study 'uncovered': paper page, the key sentence highlighted, the stat + caveat pinned. Fields: paper_label:text, paper_title:text, paper_authors:text, sentence*:text, eyebrow:text, stat*:text, label:text, caveat_value:text, caveat:text, takeaway:text, stat_word:text, caveat_word:text, color:text.
+- `evidence_split` — Original vs replication as two documents with stamps (phase verdict → why, `differences` as 'label|word'). Fields: phase:text, title:text, left_kicker:text, left_headline:text, left_authors:text, left_finding:text, left_stamp:text, right_kicker:text, right_headline:text, right_authors:text, right_finding:text, right_stamp:text, differences:list, caution:text, left_stamp_word:text, right_word:text, right_stamp_word:text, caution_word:text.
+- `group_chat` — Real messaging UI; messages appear on narration words (`at`), typing dots, reactions, `strike`/`verdict` for wrong/right replies. Fields: title*:text, members:text, messages*:list, prior:text, caption:text, side:text, silence:text, tag:text, avatar:text, silence_at:text, caption_at:text.
+- `asch_lines` — Interactive line-test demonstration (modes test/baseline/group/answers/people/bars); `guess_hold` = pause-and-guess countdown. Fields: mode*:text, eyebrow:text, title:text, question:text, value:text, label:text, caption:text, not_label:text, groups:list, bars:list, show:text, question_word:text, reveal_at:text, prefix:text, suffix:text, value_word:text, people:text, real_index:text, answer:text, answers_word:text, step:text, filled:text, not_word:text, figures:text, limit:text, max:text, decimals:text, guess_hold:text, guess_prompt:text, guess_cta:text, plateau_label:text, plateau_at:text.
+- `zoom_to_detail` — Push into a detail of a photo/document with a hand-drawn circle/box + arrow + label. Write focus: auto — the studio finds the subject in the picture; never guess {x, y} for a picture you cannot see. Fields: image*:text, focus:text, focus_lock:bool, zoom:number(1–2.5), radius:number(60–360), ring_aspect:number(0.5–6), shape:text(circle|box), ring:bool, label:text≤40, label_side:text(left|right), at:text, eyebrow:text, caption:text≤90, caption_at:text.
+- `bad_vs_good` — Wrong idea scribbled + ✗ stamp, right idea slides in with ✓. Fields: bad*:text≤80, good*:text≤80, bad_label:text, good_label:text, title:text≤60, eyebrow:text, image:text, bad_at:text, good_at:text.
+- `checklist_reveal` (alias: recap_stack, checklist-reveal) — Items tick one by one on their words; as `recap_stack` (alias) = quick recap before the next chapter ending on a question. Fields: items*:list≤5 items, title:text≤60, eyebrow:text, image:text, question:text≤70, question_at:text.
+- `quote_highlight` — Quote on paper with marker highlights sweeping over *starred* words as they are spoken. Fields: quote*:text≤140, highlights:list, speaker:text, role:text, eyebrow:text, image:text, paper:bool.
+- `end_screen` — Last beat: closing question + 2 video slots + subscribe circle. Fields: question*:text≤110, eyebrow:text, videos:list≤2 items, subscribe:text, channel:text≤30, avatar:text, image:text.
+- `vote_tally` — A real vote as a board: YES/NO counters roll up, split bar (optional `needed` two-thirds line), margin chip, result stamp on `result_at`. Use for any bill, override or referendum vote. Fields: yeas*:number, nays*:number, yes_label:text≤14, no_label:text≤14, unit:text≤14, body:text≤48, title:text≤60, subtitle:text≤70, eyebrow:text, result:text≤14, result_color:text(good|danger|accent), needed:number(0–1), needed_label:text, count_at:text, result_at:text, image:text.
+- `stamp_sequence` — Stamps slam onto a document in turn on their words; each new one strikes out the last (VETO → OVERRIDE, PROPOSED → LAW). 2–4 stamps. Fields: stamps*:list≤4 items, title:text≤60, eyebrow:text, caption:text≤90, caption_at:text, image:text.
+- `map_dots` — World map whose places light up on their words (glow ring + label chip + year) with a corner counter. For 'all the places where…' lists; give close neighbours different `side`s. Fields: dots*:list≤12 items, title:text≤60, eyebrow:text, caption:text≤90, caption_at:text, counter_label:text, color:text(accent|danger|good), map:text.
+- `subscribe_nudge` — The mid-video subscribe moment (exactly once, ~40–50% in): channel card rises, cursor clicks SUBSCRIBE on `at`, bell rings. Say the line in the narration. Fields: text:text≤90, channel:text≤30, handle:text, button:text≤16, done:text≤16, at:text, image:text, avatar:text.
+- `rehook_card` — Re-hook at the END of a chapter, right before the next chapter_title: 'But here's the twist' tape, the open-loop question word by word, a 'next' chip. Calmer than but_wait. Fields: question*:text≤90, kicker:text≤28, next:text≤48, image:text, at:text.
+- `split_crack` — Two photos side by side; a glowing crack tears down the seam on `crack_at` and the halves jolt apart (two powers / institutions in conflict). Real photos of places, not faces. Fields: a_image*:text, b_image*:text, a_label*:text≤24, b_label*:text≤24, a_sub:text≤50, b_sub:text≤50, title:text≤40, crack_at:text, gap:number(0–80), color:text(danger|accent).
+- `number_grid` — Grid of the numbers 1…N: the primes (or your `numbers`) light up on `highlight_at`, a counter counts them, `strike_at` crosses out the rest like a sieve. For primes, multiples, 'which numbers…' beats. Fields: count:number(10–100), highlight:text(primes|list), numbers:list, highlight_at:text, strike_at:text, title:text≤60, eyebrow:text, caption:text≤90, caption_at:text, counter_label:text≤20, color:text(accent|danger|good), image:text.
+
+Copy-paste examples for the newer components (fill in your own words; every `*_at` / `at` must be a word of that beat's `say`):
+
+```yaml
+- template: vote_tally
+  say: 213 to 208. On December 10, members of the US House voted
+  body: US House of Representatives · Dec 10, 2026
+  subtitle: 'Lawmakers vote: bring US forces *home* from the Iran war?'
+  yeas: 213
+  nays: 208
+  unit: lawmakers
+  result: PASSED
+  result_at: voted
+  count_at: '213'
+  source: Clerk of the House, Roll Call 354
+- template: stamp_sequence
+  say: President Nixon vetoed it. Congress overrode him.
+  eyebrow: October – November 1973
+  title: The War Powers Resolution
+  stamps:
+  - text: VETOED
+    at: vetoed
+    color: danger
+  - text: OVERRIDDEN
+    at: overrode
+    color: good
+  source: history.house.gov — The War Powers Resolution
+- template: map_dots
+  say: Since then, America has fought in Korea, Vietnam, the Gulf, Iraq and Afghanistan.
+  title: Wars *without* a declaration
+  counter_label: conflicts
+  dots:
+  - label: Korea
+    year: 1950
+    lat: 38
+    lon: 127
+    at: Korea
+  - label: Vietnam
+    year: 1964
+    lat: 16
+    lon: 107
+    at: Vietnam
+  - label: Persian Gulf
+    year: 1991
+    lat: 29
+    lon: 48
+    at: Gulf
+    side: left
+  - label: Iraq
+    year: 2003
+    lat: 33
+    lon: 44
+    at: Iraq
+  - label: Afghanistan
+    year: 2001
+    lat: 34
+    lon: 66
+    at: Afghanistan
+    side: right
+- template: subscribe_nudge
+  say: If you're enjoying this, subscribe. It really helps a small channel.
+  text: If you're enjoying this, *subscribe*. It helps a small channel.
+  channel: Mazda Podcast
+  at: subscribe
+- template: rehook_card
+  say: But here's the twist. Congress has only used that power eleven times. So who decided all the other wars?
+  kicker: But here's the twist
+  question: So who decided all the *other* wars?
+  next: 'Next · Chapter 3: Eleven times'
+  at: twist
+- template: split_crack
+  say: One branch holds the sword. The other decides when to draw it. And that line has been cracking for decades.
+  title: Who decides *war*?
+  a_label: Congress
+  a_sub: Declares war · controls the money
+  b_label: The President
+  b_sub: Commander in chief
+  crack_at: cracking
+- template: number_grid
+  say: Prime numbers. Two, three, five, seven, eleven. Numbers that cannot be split into smaller equal groups.
+  title: The *prime* numbers
+  count: 60
+  highlight: primes
+  highlight_at: Two
+  strike_at: split
+  counter_label: primes
+  caption: Only 1 and itself divide a *prime*
+  caption_at: groups
+  source: Euclid, Elements IX.20; any table of primes
+```
+Also available (use sparingly): `pull_quote` (A spoken line pulled out large); `lower_third` (Name/role label over a photo (a person or study)); `punch_in` (One or two words punched in full-frame); `image_text` (Photo + title + short text); `split_compare` (Two sides with photos (a_*/b_*)); `myth_vs_fact` (Myth stamped, fact revealed); `mistake_vs_correct` (Wrong vs right phrasing); `stat_bars` (Horizontal bars with highlight); `percentage_ring` (Rings for shares); `waffle_chart` (100-cell waffle for a percent); `two_source_compare` (Two sources side by side); `fact_check` (Claim + verdict + evidence); `bullet_list` (Short bullet list); `three_cards` (Three photo cards); `quote_card` (Quote card with photo); `study_card` (Study summary card); `podcast_question` (Question for the comments); `chapter_card` (Legacy chapter opener (prefer chapter_map mode enter)).
+
+Optional on ANY beat:
+- `cine_slam`: [{word, text, size, hold, color: white}] — a SPOKEN word slams full-frame (zoom punch + boom). word must be in say. ≤3 per beat, about one every 20–40 s.
+- `cine_tease`: A phrase copied exactly from say, pinned as a red YouTube-style tag (the question / twist).
+- `cine_tease_pos`: where the tease tag sits (avoid a top title) Options: top-right, top-right-low, top-left, bottom-right.
+- `cine_freeze`: {word, text: 'WAIT.', hold: 1.4} — 'but wait' record-scratch freeze-frame on a spoken word. ≤2 per video.
+- `cine_subscribe`: {word, text: SUBSCRIBE} — subscribe/like reminder chip. Exactly once, 30–50% into the video.
+- `cine_transition`: force the cut into this beat (default: chosen by the engine from the v2 pool, deterministic). cut = hard cut after a (pause); match = morph/match cut on the same photo; whip = whip pan; zoom = zoom-through; mask = shape wipe; leak = light leak; burn = film burn (chapter change, automatic); glitch = RGB glitch (data, rare); carry = a shared word flies across; dim = fade through black; flash = white flash cut; blur = cross-blur dissolve; ink = organic ink/mask reveal; push = slide push; wipe = edge-bar wipe; punch = zoom-punch hard cut (impact) Options: cut, match, whip, zoom, mask, leak, burn, glitch, carry, dim, flash, blur, ink, push, wipe, punch.
+- `cine_camera`: camera move Options: push-in, pull-back, track, crane, dutch, lock.
+- `cine_letterbox`: cinema bars for a dramatic beat
+- `shot`: {from:{x,y,z}, to:{x,y,z}, ease: whip} — camera path inside one photo (1 ≤ z ≤ 2.5); chain beats with continues: true for one continuous scene
+- `continues`: this beat continues the previous one (same scene / same graphic)
+- `sfx`: [{type, word | t, label}] sound cues on spoken words
+- `source`: citation for any fact on screen
+- `align`: kinetic_text alignment Options: start, center.
+- `duration`: seconds (default from narration length)
+- `retention`: Optional tag naming the storytelling device this beat carries (payoff-promise, open-loop, re-hook, callback, last-tip-tease, payoff, comment-question, silence …). Not shown on screen; `khordegir lint` uses it for the retention checks.
+
+ALLOWED VALUES (anything else fails lint):
+- template: annotate_text, asch_lines, bad_vs_good, big_number, bullet_list, but_wait, chapter_card, chapter_map, chapter_overview, chapter_progress, chapter_title, checklist_reveal, data_reveal, define_term, end_screen, evidence_doc, evidence_split, fact_check, group_chat, hook_title, image_text, kinetic_text, kinetic_words, lower_third, map_dots, map_pin, mistake_vs_correct, montage, myth_vs_fact, name_tag, number_grid, number_morph, parallax_photo, percentage_ring, podcast_question, pull_quote, punch_in, question_hook, quote_card, quote_cinematic, quote_highlight, rehook_card, split_compare, split_crack, split_screen, stamp_sequence, stat_bars, stat_counter, study_card, subscribe_nudge, three_cards, timeline_track, title_card, top_countdown, true_false, two_source_compare, versus_split, viral_podcast, vote_tally, waffle_chart, zoom_to_detail
+- cine_transition: cut, match, whip, zoom, mask, leak, burn, glitch, carry, dim, flash, blur, ink, push, wipe, punch
+- cine_camera: push-in, pull-back, track, crane, dutch, lock
+- sfx type: airhorn-lite, alert, bell-notify, boom, bubble, card, cash-ding, click-mech, countdown-beep, crickets, ding, dun-dun-dun, glitch-zap, paper-slide, paper-tear, pop, rimshot, riser-cinematic, shutter, sparkle-magic, stamp-thud, success-chord, sweep, swish, swoosh-reverse, typewriter-key, vine-boom, vinyl-stop, whoosh, whoosh-silk, whoosh-whip; cue-sheet foley: ambience-cafe, ambience-duck, ambience-return, ambience-fade, glass-clink, phone-tap, low-tone, near-silence, laugh-soft
+- markup inside text: *accent word*, ~danger word~, ==highlight==, __underline__ (one *accent* per line)
+- theme: mazda-media-fa (Persian) · mazda-media (English)
+
+Worked example — the opening hook + first chapter of a finished Persian deck (copy the SHAPE, not the content):
+
+```yaml
+# Worked example — the opening hook + the first chapter of a Persian deck in style viral-v2
+# («چرا گفتن «نه» این‌قدر سخت است؟»). Copy the SHAPE (template choice, *_at words, pacing), not the content.
+- template: viral_podcast              # 0–3 s: open on the consequence, picture moves from frame 1
+  act: 1
+  chapter_title: قلاب
+  say: چهار دوست دور یک میز. یکی آرام می‌گوید «نه». و میز ساکت می‌شود.
+  photo: img/b001-cafe-table.jpg
+  text: یک «نه». و *سکوت*.
+  shot: {from: {x: 47, y: 82, z: 2.1}, to: {x: 50, y: 50, z: 1.0}}
+  cine_slam: [{word: ساکت, text: سکوت.}]
+  sfx: [{type: glass-clink, word: میز}]
+- template: kinetic_words              # 3–7 s: the felt moment, word by word
+  act: 1
+  chapter_title: قلاب
+  say: گلویت خشک می‌شود. گونه‌هایت داغ. فقط یک کلمه بود.
+  text: گلویت *خشک* / فقط *یک کلمه* بود
+  image: img/b001-cafe-table.jpg
+  cine_transition: punch
+- template: question_hook              # 7–15 s: the question + a truthful payoff promise (open loop)
+  act: 1
+  chapter_title: قلاب
+  say: چرا یک «نه» ساده این‌قدر سنگین است؟ تا آخر ویدیو، با یک آزمایش معروف از دههٔ پنجاه، جوابش را می‌بینی.
+  retention: payoff-promise
+  question: چرا یک «نه» ساده این‌قدر *سنگین* است؟
+  cta: تا آخر ببین ↓
+  guess_seconds: 0
+- template: chapter_overview           # the roadmap: rows land on the words that name them
+  act: 1
+  chapter_title: قلاب
+  say: سه نیرو پشت این مکث است. ترس در ذهن خودت، قضاوت خاموش، و فشار گروه.
+  mode: overview
+  title: نقشهٔ *راه*
+  reveal_words: [ترس, قضاوت, فشار]
+  chapters: [{title: ترس در ذهن خودت}, {title: قضاوت خاموش}, {title: فشار گروه}]
+- template: chapter_title              # EVERY chapter start
+  act: 2
+  chapter_title: ترس در ذهن خودت
+  say: نیروی اول. ترسی که قبل از اینکه کسی چیزی بگوید، در ذهن خودت ساخته می‌شود.
+  number: 1
+  title: ترس در *ذهن خودت*
+  subtitle: قبل از اینکه کسی واکنش نشان بدهد، تو آن را حس کرده‌ای.
+  image: img/b005-rainy-window.jpg
+- template: true_false                 # pattern interrupt + pause-and-guess
+  act: 2
+  chapter_title: ترس در ذهن خودت
+  say: درست یا غلط؟ مردم معمولاً از «نه» شنیدن کمتر از نه گفتن می‌ترسند. سه، دو، یک… غلط.
+  statement: مردم از «نه» *شنیدن* کمتر می‌ترسند تا از «نه» گفتن
+  verdict: "false"
+  verdict_at: غلط
+  explanation: هر دو طرف هزینهٔ «نه» را *بیش از واقع* تخمین می‌زنند.
+- template: stat_counter               # the stat is the payoff of a question
+  act: 2
+  chapter_title: ترس در ذهن خودت
+  say: مردم فکر می‌کردند برای یک «بله» باید از هفت نفر بپرسند. در واقع فقط دو و سه دهم نفر کافی بود.
+  value: "2.3"
+  label: نفر کافی بود تا یک «بله» بگیرند
+  compare_value: "7.2"
+  compare_label: حدس مردم
+  value_label: واقعیت
+  count_at: واقع
+  source: Flynn & Lake (2008), JPSP 95(1)
+- template: but_wait                   # the twist, before the chapter ends (open loop into chapter 2)
+  act: 2
+  chapter_title: ترس در ذهن خودت
+  say: اما صبر کن. اگر این‌قدر ساده است، پس چرا بعضی جمع‌ها هنوز یخ می‌زنند؟
+  sub: پس چرا بعضی جمع‌ها هنوز *یخ می‌زنند*؟
+  at: صبر
+  image: img/b001-cafe-table.jpg
+  retention: open-loop
+```
+
+## 5. IMAGES
+One fenced block that starts with ```images — one line per UNIQUE image file used in VIDEO.YAML, exactly:
+`img/b001-cafe-table.jpg | <ready-to-paste Imagen/Gemini prompt in English>`
+Real photos first: when a public-domain / CC photo of the real subject exists, write `REAL | <what to find> | <where: Wikimedia
+Commons, Library of Congress, National Archives, DVIDS, an official portrait>` instead of a prompt (the studio downloads it and logs
+author + licence in img/LICENSES.md). Only symbolic beats get an AI prompt: photorealistic cinematic still, 16:9 landscape,
+natural light, shallow depth of field, no text, no logos, no watermarks, negative space on the reading-start side for captions
+(RIGHT third for Persian, LEFT third for English), no famous faces and never a real person's likeness.
+
+## 6. THUMBNAIL
+- CONCEPT: one sentence (one idea, visible tension; real photos of the subject when they exist; a famous name or trend tie-in when true).
+- TEXT: 2–4 words, max contrast (the lint warns above 4).
+- PROMPT: one fenced block ```thumbnail with one Imagen prompt (16:9, 1280×720, bold, readable on a phone, no text in
+  the image — the studio adds the text).
+
+## 7. DESCRIPTION
+The YouTube description: 2-line hook, 3-line summary, then CHAPTERS with timestamps (00:00 first, estimated from
+150 words per minute of narration), then sources, then 3 hashtags.
+
+## 8. TAGS
+One line, comma-separated, ≤ 450 characters.
+
+## 9. PINNED COMMENT
+A question that invites a one-line answer (reuse the video's last line).
+
+## 10. END SCREEN
+The last 20 s: CTA narration (already in VIDEO.YAML, last beat = end_screen) + which video to point to and why.
+
+## 11. SHORTS
+Three Shorts cut from the video: `beats <from>–<to>` (15–45 s), a 9:16 hook caption and a title each.
+
+---
+
+## REPAIR PROMPT (paste into the same chat when `khordegir lint` fails)
+
+Run `python3 -m khordegir prompt --repair <video folder>` — it prints this text with the real errors filled in:
+
+```text
+Your VIDEO.YAML failed the studio's validator (style {style}). Fix ONLY the lines listed below and return the
+COMPLETE corrected VIDEO.YAML as one ```yaml block — nothing else. Do not change any `say` text, do not add or
+remove beats, use only the components and fields of the style. Errors (slide number · level · message):
+<lint errors>
+```
+</script>
+<script>
+(() => {
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fa = (n, d = 0) => (n == null || n === "" || isNaN(n)) ? "—" : Number(n).toLocaleString("fa-IR", { maximumFractionDigits: d });
+const short = (n) => n == null ? "—" : n >= 1e6 ? fa(n / 1e6, 1) + " میلیون" : n >= 1e4 ? fa(n / 1e3, 1) + " هزار" : fa(n);
+const served = /^https?:/.test(location.protocol);
+const xpT = (n, plus) => `<bdi dir="ltr">${plus ? "+" : ""}${fa(n)} XP</bdi>`;
+const fdate = (iso, long) => { if (!iso) return ""; const d = new Date(String(iso).slice(0, 10) + "T12:00:00"); if (isNaN(d)) return esc(iso);
+  try { return d.toLocaleDateString("fa-IR", long ? { year: "numeric", month: "long", day: "numeric" } : { month: "long", day: "numeric" }); } catch (_) { return esc(iso); } };
+let SERVER_VIDEO = null; let lastMsg = ""; let CQ = null; let creatorOn = false;
+
+/* ======================================================= per-video plan (12 stages) */
+const STAGES = [
+  {id:"topic", name:"ایده‌ی موضوع", sub:"سؤالی که ویدیو جوابش را می‌دهد", tasks:[["۳ ایده‌ی موضوع، هر کدام در یک خط", 10], ["ایده‌ای را که خودت رویش کلیک می‌کردی انتخاب کن", 10], ["به شکل سؤال بنویسش: «چرا…؟»", 15]]},
+  {id:"package", name:"ساخت پکیج در AI Studio", sub:"رایگان: Gemini عنوان، فیلم‌نامه، پرامپت تصویر و سئو را می‌نویسد", tool:"package", tasks:[["پرامپت اصلی را کپی کن", 10], ["AI Studio را باز کن و TOPIC / AUDIENCE / VOICE را پر کن", 15], ["جواب Gemini را اینجا بچسبان و Ingest بزن", 40]]},
+  {id:"hook", name:"قلاب و عنوان", sub:"۱۵ ثانیه‌ی اول را ببر", tasks:[["بهترین از ۵ عنوان (≤ ۶۰ کاراکتر)", 15], ["قلاب را بلند بخوان؛ هر کلمه‌ی کند را حذف کن", 20], ["چک کن: بیت ۵ سؤال را جا می‌اندازد؟", 15]]},
+  {id:"thumb", name:"تامبنیل", sub:"یک چهره، یک تنش، حداکثر ۴ کلمه", tasks:[["تصویر تامبنیل را از پرامپتش بساز", 20], ["متن ۲ تا ۴ کلمه‌ای با کنتراست بالا", 15], ["تست گوشی: در اندازه‌ی کوچک خواناست؟", 15]]},
+  {id:"script", name:"فیلم‌نامه", sub:"هر بیت = یک تغییر تصویری", tasks:[["کل فیلم‌نامه را یک بار بلند بخوان", 25], ["هر بیت بالای ۳۰ کلمه را کوتاه کن", 15], ["lint بزن: python3 -m khordegir lint videos/<name>", 20]]},
+  {id:"images", name:"تصاویر", sub:"نام دقیق → خودکار در ۱۹۲۰×۱۰۸۰", tool:"images", tasks:[["۵ تصویر اول را بساز (۱۶:۹)", 20], ["با همان نام دقیق در پوشه‌ی drop/ ذخیره کن", 15], ["اجرا: python3 -m khordegir images videos/<name>", 20], ["همه‌ی تصاویر سر جایشان ✓", 30]]},
+  {id:"build", name:"ساخت در استودیو", sub:"قبل از ضبط هر بیت را ببین", tasks:[["stills: python3 -m khordegir stills videos/<name>", 20], ["هر بیتی را که شبیه اسلاید است درست کن", 25], ["پیش‌نمایش ۶۰ ثانیه: khordegir reel --from 1 --to 12", 20]]},
+  {id:"record", name:"ضبط (پرامپتر زنده)", sub:"khordegir live → استودیو + پرامپتر", tasks:[["شروع: python3 -m khordegir live videos/<name>", 10], ["آدرس stage را در OBS بگذار (Browser Source 1920×1080)", 15], ["پرامپتر را روی گوشی باز کن", 10], ["فصل ۱ را ضبط کن", 30], ["بقیه را ضبط کن", 40]]},
+  {id:"edit", name:"تدوین / رندر", sub:"صدا + تصویر + افکت صوتی", tasks:[["ترک صدا را بچین", 20], ["افکت‌ها را از sound_cues.txt اضافه کن", 20], ["یک بار با سرعت ۱.۲۵× ببین؛ سکوت‌های مرده را ببُر", 25]]},
+  {id:"upload", name:"آپلود و سئو", sub:"توضیحات، فصل‌ها، تگ‌ها از پکیج", tasks:[["ویدیو + تامبنیل را آپلود کن", 20], ["توضیحات را با فصل‌ها بچسبان", 15], ["تگ‌ها + end screen", 15]]},
+  {id:"publish", name:"انتشار", sub:"بفرستش بیرون", tasks:[["زمان‌بندی یا انتشار", 40], ["کامنت سنجاق‌شده را بگذار", 15]]},
+  {id:"community", name:"کامیونیتی و شورتس", sub:"بگذار ویدیو برایت کار کند", tasks:[["به ۱۰ کامنت اول جواب بده", 20], ["شورتس ۱ را از پکیج ببُر", 25], ["شورتس ۲", 20], ["یک نظرسنجی کامیونیتی بگذار", 15]]},
+];
+const KEY = "khordegir.quest.v1";
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (_) { S = null; }
+if (!S || !S.videos) S = { xp: 0, days: [], videos: { "my-first-video": { title: "اولین ویدیوی من", done: [] } }, cur: "my-first-video", badges: [], lucky: 0 };
+if (!S.videos[S.cur]) S.cur = Object.keys(S.videos)[0];
+const saveLocal = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} };
+const save = () => { saveLocal(); if (served && S.cur === SERVER_VIDEO) fetch("/quest/state", { method: "POST", body: JSON.stringify({ video: S.cur, ...S.videos[S.cur] }) }).catch(() => {}); };
+const V = () => S.videos[S.cur];
+const allTasks = () => STAGES.flatMap((st) => st.tasks.map((t, i) => ({ st, i, key: st.id + ":" + i, text: t[0], xp: t[1] })));
+const isDone = (k) => V().done.includes(k);
+const stageDone = (id) => STAGES.find((s) => s.id === id).tasks.every((_, i) => isDone(id + ":" + i));
+const pct = () => { const T = allTasks(); return Math.round(100 * T.filter((t) => isDone(t.key)).length / T.length); };
+
+/* ======================================================= sound + confetti + toasts (no assets) */
+let AC = null;
+const prefs = () => (CQ && CQ.view.settings) || { sound: true, motion: true };
+function tone(freqs, step = 0.07, len = 0.45, vol = 0.15, type = "triangle") {
+  if (!prefs().sound) return;
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime;
+    freqs.forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; const s = t + i * step;
+      g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(vol, s + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, s + len); o.connect(g).connect(AC.destination); o.start(s); o.stop(s + len + 0.05); });
+  } catch (_) {}
+}
+const SND = { tick: () => tone([659.25, 987.77], 0.06, 0.3, 0.12), quest: () => tone([523.25, 659.25, 783.99], 0.07, 0.45),
+  level: () => { tone([392, 523.25, 659.25, 783.99, 1046.5], 0.09, 0.7, 0.16); setTimeout(() => tone([1046.5, 1318.5, 1568], 0.05, 0.9, 0.1, "sine"), 520); },
+  loot: () => tone([880, 1174.7, 1396.9, 1760], 0.05, 0.5, 0.11, "sine"), badge: () => tone([587.3, 880, 1174.7], 0.08, 0.6, 0.14) };
+const cv = $("#fx"), cx = cv.getContext("2d"); let parts = [];
+function resize() { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; }
+addEventListener("resize", resize); resize();
+function confetti(x, y, n) { if (!prefs().motion || matchMedia("(prefers-reduced-motion: reduce)").matches) return; const C = [getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#f5b700", "#e0242f", "#22c55e", "#38bdf8", "#f8fafc"];
+  const start = !parts.length; for (let i = 0; i < n; i += 1) { const a = Math.random() * Math.PI * 2, v = 4 + Math.random() * 9; parts.push({ x: x * devicePixelRatio, y: y * devicePixelRatio, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 7, r: Math.random() * 6, c: C[i % C.length], s: 5 + Math.random() * 7, life: 70 + Math.random() * 40 }); } if (start) requestAnimationFrame(tick); }
+function tick() { cx.clearRect(0, 0, cv.width, cv.height); parts = parts.filter((p) => p.life > 0); parts.forEach((p) => { p.vy += 0.32; p.vx *= 0.985; p.x += p.vx * devicePixelRatio; p.y += p.vy * devicePixelRatio; p.r += 0.15; p.life -= 1; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.globalAlpha = Math.min(1, p.life / 30); cx.fillStyle = p.c; cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); cx.restore(); }); if (parts.length) requestAnimationFrame(tick); else cx.clearRect(0, 0, cv.width, cv.height); }
+const toastQ = []; let toastBusy = false;
+function toast(msg) { toastQ.push(msg); if (!toastBusy) nextToast(); }
+function nextToast() { const m = toastQ.shift(); const t = $("#toast"); if (m == null) { toastBusy = false; return; } toastBusy = true; t.textContent = m; t.classList.add("show"); setTimeout(() => { t.classList.remove("show"); setTimeout(nextToast, 350); }, 2500); }
+function floatXP(x, y, txt) { const e = document.createElement("div"); e.className = "xpfloat"; e.textContent = txt; e.style.left = (x - 20) + "px"; e.style.top = (y - 20) + "px"; document.body.appendChild(e); setTimeout(() => e.remove(), 1200); }
+function overlay(html, ms) { return new Promise((res) => { const o = document.createElement("div"); o.className = "ov"; o.innerHTML = `<div class="rays"></div><div class="panel">${html}<div><button class="btn">ادامه</button></div></div>`; document.body.appendChild(o);
+  const close = () => { if (!o.isConnected) return; o.remove(); res(); }; o.onclick = (e) => { if (e.target === o || e.target.tagName === "BUTTON") close(); }; if (ms) setTimeout(close, ms); }); }
+
+/* ======================================================= creator API */
+async function api(path, body, raw) {
+  const opt = body === undefined && raw === undefined ? {} : { method: "POST", headers: { "Content-Type": raw ? "text/csv" : "application/json" }, body: raw !== undefined ? raw : JSON.stringify(body) };
+  const r = await fetch(path, opt); const j = await r.json().catch(() => ({ ok: false, error: "HTTP " + r.status }));
+  if (!r.ok || j.ok === false) throw new Error(j.error || ("HTTP " + r.status));
+  return j;
+}
+function take(j, ev) { if (j.view) CQ = { view: j.view, stats: j.stats || (CQ && CQ.stats) || {}, yt: j.yt || (CQ && CQ.yt) || {} }; renderCreator(); if (j.effects && j.effects.length) play(j.effects, ev); }
+async function act(body, ev) { if (!creatorOn) return null; try { const j = await api("/creator/action", body); take(j, ev); return j; } catch (e) { toast("✗ " + e.message); return null; } }
+async function loadCreator(force) {
+  if (!served) return;
+  try { const j = await api("/creator/state" + (force ? "?force=1" : "")); creatorOn = true; take(j); }
+  catch (e) { creatorOn = false; $("#offline").hidden = false; $("#offline h3").textContent = "سرور کوئست در دسترس نیست"; }
+}
+
+/* ---------- effects: XP floats, quest toasts, loot chest, achievements, level-up, personal best */
+async function play(effects, ev) {
+  const r = ev && ev.currentTarget && ev.currentTarget.getBoundingClientRect ? ev.currentTarget.getBoundingClientRect() : null;
+  const x = r ? r.left + r.width / 2 : innerWidth / 2, y = r ? r.top + r.height / 2 : innerHeight / 3;
+  const xp = effects.filter((e) => e.type === "xp").reduce((a, e) => a + e.amount, 0);
+  if (xp) { floatXP(x, y, "+" + fa(xp) + " XP"); confetti(x, y, 30); SND.tick(); }
+  for (const e of effects) {
+    if (e.type === "quest") { toast((e.scope === "weekly" ? "🏆 کوئست هفته: " : "✅ کوئست: ") + e.fa); SND.quest(); confetti(x, y, 60); }
+    else if (e.type === "stage") toast("✅ مرحله تمام شد: " + e.name);
+    else if (e.type === "rest") toast("🌙 " + e.fa);
+    else if (e.type === "achievement") { toast(`${e.icon} دستاورد تازه: ${e.fa}` + (e.xp ? ` (+${fa(e.xp)} XP)` : "")); SND.badge(); confetti(innerWidth / 2, innerHeight * 0.25, 110); }
+    else if (e.type === "momentum_bonus") toast("🚀 جایزه‌ی شتاب: ویدیوی بعدی شروع شد!");
+    else if (e.type === "streak" && e.best) toast(`🔥 ${fa(e.weeks)} هفته پشت‌سرهم — رکورد خودت!`);
+  }
+  const pub = effects.find((e) => e.type === "publish");
+  if (pub) { SND.level(); confetti(innerWidth / 2, innerHeight * 0.4, 220); await overlay(`<div style="font-size:72px">🚀</div><div class="t1">منتشر شد!</div><div class="t2">${esc(pub.title || "ویدیوی تازه")} – +۱۵۰ XP<br>یک قدم دیگر روی استریک هفتگی.</div>`, 4200); }
+  for (const e of effects.filter((e) => e.type === "loot")) await openLoot(e);
+  const lv = effects.filter((e) => e.type === "levelup").pop();
+  if (lv) { SND.level(); confetti(innerWidth / 2, innerHeight * 0.45, 260); await overlay(`<div class="k">LEVEL UP – سطح بالاتر</div><div class="lv num">${fa(lv.level)}</div><div class="t1">${esc(lv.name_fa)}</div><div class="t2 en">${esc(lv.name_en)}</div>`, 4200); }
+  for (const e of effects.filter((e) => e.type === "pb")) { SND.badge(); confetti(innerWidth / 2, innerHeight * 0.3, 180); await overlay(`<div style="font-size:70px">🏅</div><div class="k">PERSONAL BEST – رکورد شخصی</div><div class="t1">${esc(e.fa)}</div><div class="t2"><b class="num" style="font-size:30px;color:var(--accent-ink)">${fa(e.value, 1)}</b> — قبلی: ${fa(e.prev, 1)}<br>${esc(e.title || "")}</div>`, 5000); }
+}
+function openLoot(e) {
+  return new Promise((res) => {
+    const o = document.createElement("div"); o.className = "ov";
+    o.innerHTML = `<div class="rays"></div><div class="panel"><div class="k">SURPRISE DROP – جعبه‌ی شانسی</div><div class="chest">🎁</div><div class="t2">بازش کن!</div><button class="btn">باز کن</button></div>`;
+    document.body.appendChild(o);
+    const open = () => {
+      SND.loot(); confetti(innerWidth / 2, innerHeight / 2, 140);
+      const what = e.kind === "theme" ? `<div style="font-size:54px">🎨</div><div class="t1">تم تازه: ${esc(e.fa)}</div><div class="t2">از بخش «جایزه‌ها» فعالش کن.</div>`
+        : e.kind === "tip" ? `<div style="font-size:54px">💡</div><div class="t1">نکته‌ی سازنده</div><div class="t2" style="font-size:17px;color:var(--text)">${esc(e.fa)}</div>`
+        : `<div style="font-size:54px">✨</div><div class="t1">+${fa(e.amount)} XP جایزه</div><div class="t2">شانس با تو بود.</div>`;
+      $(".panel", o).innerHTML = `<span class="rar ${esc(e.rarity)}">${esc(String(e.rarity).toUpperCase())}</span>${what}<button class="btn">برداشتم</button>`;
+      $(".panel button", o).onclick = () => { o.remove(); res(); };
+    };
+    $(".panel button", o).onclick = open; setTimeout(() => { if ($(".chest", o)) open(); }, 2600);
+  });
+}
+
+/* ======================================================= creator rendering */
+const QI = { idea3: "💡", script100: "✍️", hook: "🪝", record1: "🎙️", edit10: "✂️", thumb: "🖼️", images5: "🎨", reply5: "💬", titles: "🏷️", stats: "📈", watch: "🔍",
+  publish: "🚀", daily4: "📅", short: "📱", reply20: "💬", stages3: "🗺️", beat48: "⚡", community: "📣" };
+function questRow(q, scope) {
+  const d = document.createElement("div"); d.className = "quest" + (q.done ? " done" : "");
+  d.innerHTML = `<div class="ic">${q.done ? "✓" : (QI[q.id] || "⭐")}</div><div class="qt">${esc(q.fa)}<small class="en">${esc(q.en)}</small></div>${q.auto && !q.done ? '<span class="tag">خودکار</span>' : ""}<span class="xp num">+${fa(q.xp)} XP</span>`;
+  if (!q.done && !q.auto) { const b = document.createElement("button"); b.className = "btn sm"; b.textContent = "انجام دادم"; b.onclick = (ev) => act({ type: "quest", scope, id: q.id }, { currentTarget: b }); d.appendChild(b); }
+  return d;
+}
+function renderCreator() {
+  if (!CQ) return; const v = CQ.view; $("#game").hidden = false; ["#rewardsSec", "#rewards", "#setSec", "#settingsCard"].forEach((s) => { $(s).hidden = false; });
+  document.documentElement.dataset.theme = v.settings.theme || "gold"; document.body.classList.toggle("nomotion", !v.settings.motion);
+  // HUD
+  const L = v.level, st = v.streak;
+  $("#lvlname").textContent = `سطح ${fa(L.level)} – ${L.name_fa}`; $("#lvlxp").innerHTML = xpT(v.xp);
+  $("#xpbar").style.width = L.pct + "%"; $("#xpleft").innerHTML = `${xpT(L.need - L.into)} تا سطح ${fa(L.level + 1)}`;
+  $("#hstreak").textContent = fa(st.current); $("#hflame").classList.toggle("off", !st.this_week_done); $("#hfreeze").textContent = fa(st.freezes);
+  const dn = v.daily.filter((q) => q.done).length; $("#ringtxt").textContent = `${fa(dn)}/${fa(v.daily.length)}`; $("#ring").style.strokeDashoffset = (163.4 * (1 - dn / Math.max(1, v.daily.length))).toFixed(1);
+  // streak card
+  $("#scount").textContent = fa(st.current); $("#sflame").style.filter = st.current ? "" : "grayscale(1)";
+  const WL = { done: "✓", frozen: "❄", missed: "·", pending: "", before: "" };
+  $("#sweeks").innerHTML = st.weeks.map((w) => `<div class="wk ${w.status}" title="${fdate(w.week, true)} – ${fa(w.uploads)} ویدیو">${w.status === "pending" ? (st.this_week_done ? "✓" : fa(st.days_left + 1)) : WL[w.status]}</div>`).join("");
+  $("#snote").textContent = st.this_week_done ? `این هفته ثبت شد (${fa(st.this_week)}/${fa(st.goal)}). عالی! استریک امن است.`
+    : st.current ? `این هفته: ${fa(st.this_week)}/${fa(st.goal)} — ${fa(st.days_left + 1)} روز وقت داری. اگر نشد، توکن یخ ❄️ (${fa(st.freezes)}) هوایت را دارد.`
+    : "استریک تازه با ویدیوی بعدی‌ات شروع می‌شود. یک قدم کوچک کافی است.";
+  $("#sbest").textContent = st.best ? `بهترین: ${fa(st.best)} هفته` : "";
+  $("#daily").innerHTML = ""; v.daily.forEach((q) => $("#daily").appendChild(questRow(q, "daily")));
+  $("#rest").innerHTML = v.daily_all_done ? '<div class="rest">🌙 کوئست‌های امروز تمام شد. بقیه‌ی روز مال خودت — استراحت هم بخشی از کار است.</div>' : "";
+  $("#weekly").innerHTML = ""; v.weekly.forEach((q) => $("#weekly").appendChild(questRow(q, "weekly")));
+  renderBanners(); renderYT(); renderRecap(); renderAchievements(); renderRewards(); renderSettings();
+}
+function renderBanners() {
+  const v = CQ.view, box = $("#banners"); box.innerHTML = "";
+  if (v.momentum) {
+    const b = document.createElement("div"); b.className = "card banner";
+    b.innerHTML = `<div class="em">🚀</div><div><div class="k">MOMENTUM – شتاب</div><h3>«${esc(v.momentum.title || "ویدیوی تازه")}» منتشر شد! ذهنت هنوز گرم است.</h3><p>همین حالا ایده‌ی ویدیوی بعدی را بنویس${v.momentum.bonus_open ? " — تا ۴۸ ساعت <b style=\"color:var(--accent-ink)\"><bdi dir=\"ltr\">+۳۰ XP</bdi></b> جایزه‌ی شتاب" : ""}.</p></div><div class="row"><button class="btn" data-go>شروع ویدیوی بعدی</button><button class="btn ghost sm" data-later>بعداً</button></div>`;
+    $("[data-go]", b).onclick = async (ev) => { const t = prompt("عنوان کاری ویدیوی بعدی؟"); if (!t) return; newVideo(t); await act({ type: "start_next" }, { currentTarget: ev.currentTarget }); };
+    $("[data-later]", b).onclick = () => act({ type: "dismiss", what: "momentum" });
+    box.appendChild(b);
+  }
+  if (v.celebrations && v.celebrations.length) {
+    const c = v.celebrations[v.celebrations.length - 1]; const b = document.createElement("div"); b.className = "card banner";
+    b.innerHTML = `<div class="em">🏅</div><div><div class="k">PERSONAL BEST – رکورد شخصی</div><h3>${esc(c.fa)}: <span class="num" style="color:var(--accent-ink)">${fa(c.value, 1)}</span></h3><p>${esc(c.title || "")} — رکورد قبلی ${fa(c.prev, 1)}</p></div><button class="btn ghost sm">👏 دیدم</button>`;
+    $("button", b).onclick = () => act({ type: "dismiss", what: "celebrations" }); box.appendChild(b);
+  }
+}
+function ago(ts) { if (!ts) return ""; const m = Math.round((Date.now() / 1000 - ts) / 60); return m < 1 ? "همین الان" : m < 60 ? `${fa(m)} دقیقه پیش` : `${fa(Math.round(m / 60))} ساعت پیش`; }
+function spark(daily) {
+  if (!daily || daily.length < 2) return ""; const vals = daily.map((d) => d.views || 0), mx = Math.max(1, ...vals), W = 300, H = 56;
+  const pts = vals.map((v, i) => [W - (i / (vals.length - 1)) * W, H - 4 - (v / mx) * (H - 10)]); // RTL: newest on the left
+  const path = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".35"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs><path d="${path} L0 ${H} L${W} ${H} Z" fill="url(#sg)"/><path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function renderYT() {
+  const el = $("#yt"), s = CQ.stats || {}, y = CQ.yt || {}, v = CQ.view, ch = s.channel || {};
+  const has = s.source && s.source !== "none" && (Object.keys(ch).length || (s.videos || []).length);
+  const local = /^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname);
+  let head = `<div class="k">کانال – YOUTUBE</div>`;
+  if (y.connected) head += `<div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(ch.title || "کانال من")}</h2><span class="tag">● وصل</span></div><div class="note">به‌روزرسانی: ${ago(s.fetched_at)}${s.cached ? " (کش)" : ""} – هر ${fa(v.settings.refresh_minutes)} دقیقه</div>`;
+  else if (has) head += `<h2>${esc(ch.title || "آمار کانال")}</h2><div class="note">منبع: ${s.source === "csv" ? "فایل CSV از YouTube Studio" : "ورود دستی"} – ${ago(s.fetched_at)}</div>`;
+  else head += `<h2>آمار واقعی کانالت را بیاور</h2><p class="note">کوئست‌ها و دستاوردها با آمار واقعی زنده می‌شوند: «ویدیوی آخرت از میانگین ۴۸ ساعته گذشت!»</p>`;
+  let body = "";
+  if (s.error) body += `<p class="err">⚠️ ${esc(s.error.message || s.error.code)}</p>`;
+  if (has) {
+    body += `<div class="stats3"><div class="stat"><b class="num">${short(ch.subs)}</b><span>مشترک</span></div><div class="stat"><b class="num">${short(ch.views)}</b><span>بازدید کل</span></div><div class="stat"><b class="num">${fa(ch.videos != null ? ch.videos : (s.videos || []).length)}</b><span>ویدیو</span></div></div>`;
+    const ML = { subs: "مشترک", views: "بازدید", videos: "ویدیو" };
+    body += (v.milestones || []).map((m) => `<div class="mile"><div class="lab"><span>هدف بعدی ${ML[m.metric]}: <b class="num">${short(m.next)}</b></span><span class="num">${fa(m.left)} مانده</span></div><div class="bar"><i style="width:${m.pct}%"></i></div></div>`).join("");
+    const p7 = (s.period || {}).d7, p28 = (s.period || {}).d28;
+    if (p7 && p7.views != null) {
+      const tl = (lab, val) => `<div class="tile"><b class="num">${val}</b><span>${lab}</span></div>`;
+      body += `<div class="tiles">${tl("بازدید ۷ روز", short(p7.views))}${tl("ساعت تماشا ۷ روز", fa((p7.minutes || 0) / 60, 1))}${tl("میانگین تماشا", fa(p7.avg_view_pct, 1) + "٪")}${tl("مشترک تازه ۷ روز", "+" + fa(p7.subs_gained || 0))}${p28 ? tl("بازدید ۲۸ روز", short(p28.views)) : ""}</div>`;
+    }
+    body += spark(s.daily);
+    if ((v.insights || []).length) body += `<ul class="ins">${v.insights.map((i) => `<li class="${esc(i.tone)}">${esc(i.fa)}</li>`).join("")}</ul>`;
+    const vids = (s.videos || []).slice(0, 12);
+    if (vids.length) body += `<div class="vids">${vids.map((x) => `<div class="vid"><div class="t" title="${esc(x.title)}">${esc(x.title || x.id)}</div><div class="num">${short(x.views)} 👁</div><div class="m num">${fdate(x.published)}${x.likes != null ? " – " + fa(x.likes) + " 👍" : ""}${x.comments != null ? " – " + fa(x.comments) + " 💬" : ""}${x.views_48h != null ? " – ۴۸س: " + fa(x.views_48h) : ""}</div><div class="m num">${x.avg_view_pct != null ? "تماشا " + fa(x.avg_view_pct, 0) + "٪" : ""}</div>${x.avg_view_pct != null ? `<div class="ret"><i style="width:${Math.min(100, x.avg_view_pct)}%"></i></div>` : ""}</div>`).join("")}</div>`;
+  }
+  if (!y.configured && !has) body += `<ol class="setup"><li>در <a href="https://console.cloud.google.com/apis/library" target="_blank" rel="noopener">Google Cloud Console</a> پروژه بساز و <b>YouTube Data API v3</b> و <b>YouTube Analytics API</b> را فعال کن.</li><li>OAuth consent screen ← External ← خودت را در <b>Test users</b> اضافه کن.</li><li>Credentials ← OAuth client ID ← <b>Desktop app</b> ← فایل JSON را دانلود کن.</li><li>ذخیره کن در <code>khordegir-studio/.creator/youtube-client.json</code> و صفحه را تازه کن.</li></ol><p class="note">راهنمای کامل: README-fa.md – بخش «کوئست سازنده». تا آن موقع: ورود دستی یا CSV.</p>`;
+  let btns = '<div class="row" style="margin-top:12px">';
+  if (y.connected) btns += `<button class="btn sm" data-refresh>↻ به‌روزرسانی</button><button class="btn ghost sm" data-disc>قطع اتصال</button>`;
+  else if (y.configured) btns += local ? `<a class="btn" href="/creator/yt/connect">▶ اتصال به یوتیوب</a>` : `<span class="note">برای اتصال، صفحه را روی همین کامپیوتر از <code>http://127.0.0.1:${esc(location.port)}/quest</code> باز کن.</span>`;
+  btns += `<button class="btn ghost sm" data-manual>✎ ورود دستی</button><button class="btn ghost sm" data-csv>⇪ CSV از Studio</button></div>`;
+  el.innerHTML = head + body + btns;
+  const q = (s2) => $(s2, el);
+  if (q("[data-refresh]")) q("[data-refresh]").onclick = async (ev) => { ev.currentTarget.disabled = true; try { take(await api("/creator/state?force=1")); toast("📈 آمار تازه شد"); } catch (e) { toast("✗ " + e.message); } };
+  if (q("[data-disc]")) q("[data-disc]").onclick = async () => { if (!confirm("اتصال یوتیوب قطع شود؟ (توکن پاک می‌شود)")) return; try { take(await api("/creator/yt/disconnect", {})); } catch (e) { toast("✗ " + e.message); } };
+  q("[data-manual]").onclick = () => $("#manualDlg").showModal();
+  q("[data-csv]").onclick = () => $("#csvFile").click();
+}
+function renderRecap() {
+  const r = CQ.view.recap, n = CQ.view.recap_now, el = $("#recap"); el.hidden = false;
+  const box = (lab, val) => `<div class="stat"><b class="num">${val}</b><span>${lab}</span></div>`;
+  el.innerHTML = `<div><div class="k">WEEKLY RECAP – مرور هفته</div><h2>هفته‌ی گذشته <span class="note">${fdate(r.week)} تا ${fdate(r.end)}</span></h2><p style="margin:0 0 10px">${esc(r.fa)}</p>
+    <div class="nums">${box("XP", fa(r.xp))}${box("ویدیو", fa(r.uploads))}${box("کوئست", fa(r.quests))}${box("روز فعال", fa(r.active_days))}${box("بازدید ۷ روز", r.views_7d != null ? short(r.views_7d) : "—")}${box("دستاورد", fa(r.achievements.length))}</div></div>
+    <div><div class="k">این هفته تا الان – SO FAR</div><div class="nums" style="margin-top:8px">${box("XP", fa(n.xp))}${box("ویدیو", fa(n.uploads))}${box("کوئست", fa(n.quests))}</div>
+    <p class="note" style="margin-top:10px">💡 ${esc((CQ.view.tips.slice(-1)[0] || { fa: "هر کوئست هفتگی یک جعبه‌ی شانسی باز می‌کند." }).fa)}</p></div>`;
+}
+function renderAchievements() {
+  const A = CQ.view.achievements; $("#achCount").textContent = `${fa(A.filter((a) => a.got).length)} از ${fa(A.length)}`;
+  $("#badges").innerHTML = A.map((a) => `<div class="badge ${a.got ? "got" : ""}" title="${esc(a.en)}"><i>${a.icon}</i><b>${esc(a.fa)}</b><small>${esc(a.desc)}</small>${a.got ? `<small style="min-height:0">${fdate(a.date, true)}</small>` : `<div class="bar"><i style="width:${a.pct}%"></i></div><small class="num" style="min-height:0">${fa(Math.min(a.cur, a.target), 1)} از ${fa(a.target)}</small>`}</div>`).join("");
+}
+const SW = { gold: "#f5b700,#ffdd66", neon: "#22d3ee,#a78bfa", sunset: "#fb7185,#fbbf24", mint: "#34d399,#bef264", ocean: "#38bdf8,#818cf8", rose: "#f472b6,#fda4af", royal: "#c084fc,#facc15" };
+function renderRewards() {
+  const v = CQ.view;
+  $("#themes").innerHTML = v.themes.map((t) => `<div class="sw ${t.unlocked ? "" : "lock"} ${v.settings.theme === t.id ? "on" : ""}" data-t="${t.id}"><span style="background:linear-gradient(90deg,${SW[t.id]})"></span>${t.unlocked ? esc(t.fa) : "🔒 " + esc(t.fa)}</div>`).join("");
+  $("#themes").querySelectorAll(".sw:not(.lock)").forEach((e) => { e.onclick = () => act({ type: "settings", settings: { theme: e.dataset.t } }); });
+  $("#tips").innerHTML = v.tips.length ? v.tips.map((t) => `<div>${esc(t.fa)}</div>`).join("") + `<p class="note num">${fa(v.tips.length)} از ${fa(v.tips_total)} نکته کشف شده – جعبه‌ی بعدی حداکثر ${fa(v.loot.pity_in)} قدم دیگر</p>`
+    : `<p class="note">هنوز نکته‌ای پیدا نشده؛ کوئست‌ها جعبه‌ی شانسی باز می‌کنند.</p>`;
+}
+function renderSettings() {
+  const s = CQ.view.settings, el = $("#settings");
+  el.innerHTML = `<label>صدا<input type="checkbox" data-k="sound" ${s.sound ? "checked" : ""}></label><label>انیمیشن و کانفتی<input type="checkbox" data-k="motion" ${s.motion ? "checked" : ""}></label>
+   <label>جعبه‌های شانسی<input type="checkbox" data-k="surprises" ${s.surprises ? "checked" : ""}></label>
+   <label>هدف انتشار در هفته<select data-k="weekly_goal">${[1, 2, 3].map((n) => `<option value="${n}" ${s.weekly_goal == n ? "selected" : ""}>${fa(n)}</option>`).join("")}</select></label>
+   <label>کوئست روزانه<select data-k="daily_count">${[1, 2, 3, 4, 5].map((n) => `<option value="${n}" ${s.daily_count == n ? "selected" : ""}>${fa(n)}</option>`).join("")}</select></label>
+   <label>به‌روزرسانی آمار (دقیقه)<select data-k="refresh_minutes">${[5, 15, 30, 60].map((n) => `<option value="${n}" ${s.refresh_minutes == n ? "selected" : ""}>${fa(n)}</option>`).join("")}</select></label>`;
+  el.querySelectorAll("[data-k]").forEach((i) => { i.onchange = () => { const val = i.type === "checkbox" ? i.checked : Number(i.value); act({ type: "settings", settings: { [i.dataset.k]: val } }).then(() => { if (i.dataset.k === "refresh_minutes") schedule(); }); }; });
+}
+$("#pubBtn").onclick = (ev) => { const t = prompt("عنوان ویدیویی که منتشر کردی؟", V().title || ""); if (t === null) return; act({ type: "publish", title: t }, { currentTarget: ev.currentTarget }); };
+$("#manualForm").addEventListener("close", () => {});
+$("#manualDlg").addEventListener("close", async () => {
+  if ($("#manualDlg").returnValue !== "save") return; const f = new FormData($("#manualForm")); const g = (k) => String(f.get(k) || "").trim();
+  const body = { channel: { subs: g("subs"), views: g("views"), videos: g("videos"), title: g("title") } };
+  if (g("vtitle")) body.videos = [{ id: "manual:" + g("vtitle"), title: g("vtitle"), published: g("vdate"), views: g("vviews"), views_48h: g("v48"), avg_view_pct: g("vpct"), likes: g("vlikes") }];
+  try { take(await api("/creator/stats/manual", body)); toast("📊 آمار ذخیره شد"); } catch (e) { toast("✗ " + e.message); }
+  $("#manualForm").reset();
+});
+$("#csvFile").onchange = async (e) => { const fl = e.target.files[0]; if (!fl) return; try { const j = await api("/creator/stats/csv", undefined, await fl.text()); take(j); toast(`📊 ${fa(j.videos)} ویدیو از CSV وارد شد`); } catch (err) { toast("✗ CSV: " + err.message); } e.target.value = ""; };
+let timer = null;
+function schedule() { clearInterval(timer); if (!creatorOn) return; const m = (CQ && CQ.view.settings.refresh_minutes) || 15; timer = setInterval(() => { if (!document.hidden) loadCreator(false); }, m * 60000); }
+document.addEventListener("visibilitychange", () => { if (!document.hidden && creatorOn && CQ && CQ.stats && CQ.stats.fetched_at && Date.now() / 1000 - CQ.stats.fetched_at > 60 * CQ.view.settings.refresh_minutes) loadCreator(false); });
+
+/* ======================================================= per-video plan: actions */
+const LUCK = ["جعبه‌ی شانسی! الگوریتم لبخند زد.", "جایزه! شتاب ابرقدرت است.", "ضربه‌ی بحرانی! خودِ آینده‌ات ممنون است."];
+function complete(key, ev) {
+  if (isDone(key)) { V().done = V().done.filter((k) => k !== key); render(); save(); return; }
+  const t = allTasks().find((x) => x.key === key); if (!t) return;
+  V().done.push(key);
+  const sDone = stageDone(t.st.id);
+  const r = ev && ev.currentTarget ? ev.currentTarget.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
+  const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  if (creatorOn) {
+    act({ type: "task", video: S.cur, key, xp: t.xp, stage_done: sDone, stage: t.st.name }, ev).then(() => {
+      if (key === "publish:0") act({ type: "publish", title: V().title || S.cur });
+    });
+    confetti(x, y, sDone ? 120 : 24);
+  } else {  // offline: local XP only
+    let gain = t.xp, lucky = 0; if (Math.random() < 0.18) { lucky = [10, 15, 25][Math.floor(Math.random() * 3)]; gain += lucky; }
+    S.xp = (S.xp || 0) + gain; floatXP(x, y, "+" + fa(gain) + " XP"); confetti(x, y, sDone ? 140 : 36); SND.tick();
+    if (lucky) toast("🍀 " + LUCK[Math.floor(Math.random() * LUCK.length)] + " +" + fa(lucky) + " XP"); else if (sDone) toast("✅ مرحله تمام شد: " + t.st.name);
+  }
+  save(); render();
+}
+const MP = $("#master-prompt").textContent.trim();
+function toolPackage(el) {
+  el.innerHTML = `<div class="row"><button class="btn sm" data-copy>کپی پرامپت اصلی</button><a class="btn ghost sm" href="https://aistudio.google.com/prompts/new_chat" target="_blank" rel="noopener">باز کردن AI Studio ↗</a></div>
+  <pre class="prompt"></pre>
+  <div class="note">کل جواب Gemini را این پایین بچسبان (یا فایلش را وارد کن). باید بلوک <code>\`\`\`yaml</code> با <code>slides:</code> داشته باشد.</div>
+  <div class="row"><input type="text" placeholder="نام پوشه‌ی ویدیو، مثلاً why-we-say-yes" data-name style="flex:1;min-width:200px;direction:ltr"><label class="btn ghost sm" style="cursor:pointer">وارد کردن فایل<input type="file" accept=".md,.txt,.yaml,.yml" hidden data-file></label></div>
+  <textarea data-paste placeholder="Paste the package here…"></textarea>
+  <div class="row"><button class="btn red sm" data-ingest>Ingest پکیج</button><span class="note" data-out></span></div>`;
+  $("pre", el).textContent = MP; $("[data-out]", el).textContent = lastMsg;
+  $("[data-copy]", el).onclick = async (e) => { try { await navigator.clipboard.writeText(MP); } catch (_) { const ta = document.createElement("textarea"); ta.value = MP; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); } toast("📋 پرامپت اصلی کپی شد"); if (!isDone("package:0")) complete("package:0", e); };
+  $("[data-file]", el).onchange = (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { $("[data-paste]", el).value = r.result; if (!$("[data-name]", el).value) $("[data-name]", el).value = f.name.replace(/\.[^.]+$/, ""); }; r.readAsText(f); };
+  $("[data-ingest]", el).onclick = async (e) => {
+    const text = $("[data-paste]", el).value, out = $("[data-out]", el);
+    const name = ($("[data-name]", el).value || S.cur).trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-");
+    if (!/^\s*slides\s*:/m.test(text)) { out.textContent = "بلوک video.yaml پیدا نشد (یک ```yaml با slides: لازم است)."; return; }
+    const ev = { currentTarget: e.currentTarget };
+    if (served) {
+      try { const r = await fetch("/quest/ingest", { method: "POST", body: JSON.stringify({ name, text }) }); const j = await r.json();
+        if (!j.ok) { out.textContent = "✗ " + j.error; return; }
+        lastMsg = `✓ ساخته شد: ${j.dir} – ${j.beats} بیت – ${j.images.length} تصویر برای ساختن`;
+      } catch (err) { out.textContent = "✗ " + err; return; }
+    } else {
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/markdown" })); a.download = "package.md"; a.click();
+      lastMsg = `package.md ذخیره شد — حالا اجرا کن: python3 -m khordegir new ${name} --from package.md`;
+    }
+    if (!S.videos[name]) { S.videos[name] = { title: (text.match(/^title:\s*"?([^"\n]+)/m) || [, name])[1], done: V().done.slice() }; S.cur = name; }
+    ["topic:0", "topic:1", "topic:2", "package:1"].forEach((k) => { if (!V().done.includes(k)) V().done.push(k); });
+    if (!isDone("package:2")) complete("package:2", ev); else { save(); render(); }
+    setTimeout(() => toast("📦 " + lastMsg), 1500);
+  };
+}
+function toolImages(el) {
+  el.innerHTML = `<div class="note">نام‌ها از فهرست تصاویر پکیج می‌آیند (مثلاً <code>img/b012-office-meeting.jpg</code>). هر تصویر را با همان نام در پوشه‌ی <code>drop/</code> ویدیو بگذار — استودیو بررسی و به ۱۹۲۰×۱۰۸۰ برش می‌دهد.</div>
+  <div class="row"><button class="btn sm" data-check ${served ? "" : "disabled"}>بررسی تصاویر</button><span class="note" data-out>${served ? "" : "برای بررسی از اینجا، صفحه را از طریق khordegir live باز کن."}</span></div><div class="miss" data-miss></div>`;
+  $("[data-check]", el).onclick = async (e) => { const ev = { currentTarget: e.currentTarget }; try { const r = await fetch("/quest/images"); const j = await r.json(); if (!r.ok || j.ok === false) throw new Error(j.error || r.status); $("[data-out]", el).textContent = `${fa(j.expected - j.missing.length)} از ${fa(j.expected)} سر جایشان`; $("[data-miss]", el).textContent = j.missing.map((m) => "✗ img/" + m).join("\n"); if (!j.missing.length && !isDone("images:3")) complete("images:3", ev); } catch (err) { $("[data-out]", el).textContent = "✗ " + err.message; } };
+}
+let open = null;
+function newVideo(t) { const k = t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "video-" + Date.now(); S.videos[k] = S.videos[k] || { title: t, done: [] }; S.cur = k; open = null; save(); render(); toast("🎬 کوئست تازه شروع شد: " + t); }
+function render() {
+  const T = allTasks(), nxt = T.find((t) => !isDone(t.key)), curStage = nxt ? nxt.st : STAGES[STAGES.length - 1], p = pct();
+  $("#ntext").textContent = nxt ? nxt.text.replace("<name>", S.cur) : "ویدیو کامل شد — بعدی را شروع کن!";
+  $("#nsub").textContent = nxt ? `${nxt.st.name} – مرحله‌ی ${fa(STAGES.indexOf(nxt.st) + 1)} از ${fa(STAGES.length)}` : "همه‌ی مراحل تمام شد. افسانه‌ای.";
+  $("#nxp").textContent = nxt ? `+${fa(nxt.xp)}` : "";
+  $("#ndo").onclick = (e) => { if (nxt) complete(nxt.key, e); else $("#vnew").click(); };
+  if (!creatorOn) { const xp = S.xp || 0; let need = 100, l = 0, base = 0; while (xp >= base + need) { base += need; l += 1; need = Math.round(need * 1.35); }
+    $("#lvlname").textContent = `سطح ${fa(l + 1)}`; $("#lvlxp").innerHTML = xpT(xp); $("#xpbar").style.width = (100 * (xp - base) / need).toFixed(1) + "%"; $("#xpleft").innerHTML = `${xpT(need - (xp - base))} تا سطح بعد`; }
+  const vs = $("#vsel"); vs.innerHTML = Object.entries(S.videos).map(([k, v]) => `<option value="${esc(k)}" ${k === S.cur ? "selected" : ""}>${esc(v.title || k)}</option>`).join("");
+  $("#vtitle").textContent = V().title || S.cur; $("#vpct").textContent = fa(p) + "٪"; $("#vbar").style.width = p + "%";
+  $("#vstage").textContent = `مرحله‌ی ${fa(STAGES.indexOf(curStage) + 1)} از ${fa(STAGES.length)} – ${curStage.name}`; $("#vleft").textContent = `${fa(T.filter((t) => !isDone(t.key)).length)} قدم کوچک مانده`;
+  const box = $("#stages"); box.innerHTML = "";
+  STAGES.forEach((sg, si) => {
+    const d = document.createElement("details"); d.className = "card stage" + (stageDone(sg.id) ? " done" : "") + (sg === curStage ? " cur" : "");
+    if (open === null ? sg === curStage : open === sg.id) d.open = true;
+    const n = sg.tasks.filter((_, i) => isDone(sg.id + ":" + i)).length;
+    d.innerHTML = `<summary><div class="snum">${stageDone(sg.id) ? "✓" : fa(si + 1)}</div><div><h3>${sg.name}</h3><div class="sub">${sg.sub}</div></div><div class="mini"><div class="meta"><span class="num">${fa(n)}/${fa(sg.tasks.length)}</span><span class="num">${fa(sg.tasks.reduce((a, t) => a + t[1], 0))} XP</span></div><div class="progress"><i style="width:${(100 * n / sg.tasks.length).toFixed(0)}%"></i></div></div></summary><div class="tasks"></div>`;
+    d.addEventListener("toggle", () => { if (d.open) open = sg.id; });
+    const tl = $(".tasks", d);
+    if (sg.tool) { const tdiv = document.createElement("div"); tdiv.className = "tool"; (sg.tool === "package" ? toolPackage : toolImages)(tdiv); tl.appendChild(tdiv); }
+    sg.tasks.forEach((t, i) => {
+      const k = sg.id + ":" + i, row = document.createElement("div");
+      row.className = "task" + (isDone(k) ? " on" : ""); row.setAttribute("role", "checkbox"); row.setAttribute("aria-checked", isDone(k)); row.tabIndex = 0;
+      row.innerHTML = `<div class="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><div class="t"></div><div class="xp num">+${fa(t[1])} XP</div>`;
+      $(".t", row).textContent = t[0].replace("<name>", S.cur);
+      row.onclick = (e) => complete(k, e); row.onkeydown = (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); complete(k, e); } };
+      tl.appendChild(row);
+    });
+    box.appendChild(d);
+  });
+}
+$("#vsel").onchange = (e) => { S.cur = e.target.value; open = null; save(); render(); };
+$("#vnew").onclick = () => { const t = prompt("عنوان کاری ویدیوی تازه؟"); if (t) newVideo(t); };
+$("#vexport").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ video: S.cur, ...V() }, null, 1)], { type: "application/json" })); a.download = "quest.json"; a.click(); };
+$("#vimport").onchange = (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const j = JSON.parse(r.result); const k = j.video || "imported"; S.videos[k] = { title: j.title || k, done: Array.isArray(j.done) ? j.done : [] }; S.cur = k; save(); render(); toast("وارد شد: " + k); } catch (_) { toast("این quest.json نیست"); } }; r.readAsText(f); };
+if (served) fetch("/quest/state").then((r) => r.ok ? r.json() : null).then((j) => { if (j && j.video) { SERVER_VIDEO = j.video; j.done = Array.isArray(j.done) ? j.done : []; const v = S.videos[j.video] || (S.videos[j.video] = { title: j.title || j.video, done: [] }); j.done.forEach((k) => { if (!v.done.includes(k)) v.done.push(k); }); if (!S.videos[S.cur]) S.cur = j.video; render(); } }).catch(() => {});
+else $("#offline").hidden = false;
+render();
+loadCreator(false).then(() => { schedule(); if (/[?&]yt=connected/.test(location.search)) { toast("🔗 یوتیوب وصل شد!"); history.replaceState(null, "", location.pathname); } });
+window.creatorQuest = { state: () => S, creator: () => CQ, complete, act, play, reload: loadCreator };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+{
+ "name": "chapter_overview",
+ "label": "Chapter overview / table of contents (active-chapter highlight)",
+ "aliases": ["toc", "table_of_contents", "chapters_overview", "فهرست_فصل‌ها"],
+ "category": "structure",
+ "order": 5,
+ "version": 2,
+ "description": "فهرست فصل‌ها با هایلایت فصل فعال · Table of contents: rows land on the words that name them (overview), a highlight bar travels to the current chapter with ✓ on finished ones (active), or every row ticks (complete). Side photo card cross-fades to the active chapter's image.",
+ "fields": [
+  {"key": "mode", "label": "mode", "type": "select", "options": [["overview", "overview"], ["active", "active"], ["complete", "complete"]], "default": "overview"},
+  {"key": "current", "label": "current chapter (1-based)", "type": "number", "min": 0, "max": 8},
+  {"key": "chapters", "label": "chapters [{title, short, image}] (default: the deck's chapters)", "type": "list", "max_items": 8},
+  {"key": "title", "label": "title", "type": "text", "editable": true, "max_len": 40},
+  {"key": "eyebrow", "label": "eyebrow", "type": "text", "editable": true},
+  {"key": "image", "label": "side photo (when chapters have no image)", "type": "image", "editable": true},
+  {"key": "reveal_words", "label": "words of say that reveal each row", "type": "list"},
+  {"key": "current_at", "label": "word of say that moves the highlight", "type": "text"}
+ ],
+ "example": {
+  "template": "chapter_overview",
+  "say": "در این ویدیو چهار فصل داریم. الان می‌رویم سراغ فصل دوم: مغز شما.",
+  "mode": "active",
+  "current": 2,
+  "current_at": "فصل",
+  "title": "نقشهٔ *راه* این ویدیو",
+  "chapters": [
+   {"title": "قلاب: چرا حرف «نه» سخت است", "short": "یک صحنه در کافه", "image": "../assets/cafe-friends.jpg"},
+   {"title": "ترس در ذهن خودت", "short": "پژوهش فلین و لیک", "image": "../assets/psychology-lab.jpg"},
+   {"title": "قضاوت خاموش دیگران", "short": "نظریهٔ گافمن", "image": "../assets/theater-stage.jpg"},
+   {"title": "فشار گروه", "short": "آزمایش اَش", "image": "../assets/asch-conformity.jpg"}
+  ]
+ }
+}

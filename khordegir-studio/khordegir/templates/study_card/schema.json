@@ -1,0 +1,30 @@
+{
+  "name": "study_card",
+  "aliases": ["study-card", "research-card", "paper-card", "کارت-پژوهش"],
+  "order": 87,
+  "category": "داده، نمودار و آمار (Data & Charts)",
+  "label": "کارت پژوهش علمی (Study Card)",
+  "description": "نمایش استودیویی یک مقاله یا پژوهش علمی شامل نام پژوهشگران، ژورنال، جامعهٔ آماری، یافتهٔ کلیدی و کارت‌های عددی شمارنده",
+  "fields": [
+    { "key": "eyebrow", "label": "برچسب سال/مطالعه (Eyebrow)", "type": "text", "editable": true },
+    { "key": "sample", "label": "جامعه آماری (Sample Badge)", "type": "text", "editable": true },
+    { "key": "authors", "label": "پژوهشگران (Authors)", "type": "text", "required": true, "editable": true },
+    { "key": "journal", "label": "نام ژورنال / کتاب (Journal)", "type": "text", "editable": true },
+    { "key": "finding", "label": "یافته یا آزمایش اصلی (Finding)", "type": "textarea", "required": true, "editable": true },
+    { "key": "stats", "label": "آمارها (هر خط: عنوان: مقدار | accent/danger/muted)", "type": "textarea", "editable": true },
+    { "key": "caveat", "label": "توضیح یا محدودیت مطالعه (Caveat)", "type": "text", "editable": true },
+    { "key": "image", "label": "عکس همراه مطالعه (اختیاری)", "type": "image", "editable": true },
+    { "key": "image_caption", "label": "زیرنویس عکس (اختیاری)", "type": "text", "editable": true }
+  ],
+  "example": {
+    "eyebrow": "STUDY · 2008",
+    "sample": "Columbia students",
+    "authors": "Flynn & Lake (2008)",
+    "journal": "Journal of Personality and Social Psychology",
+    "finding": "Find *one* stranger who will walk you to the gym. How many people will you have to ask?",
+    "stats": "Predicted asks: 7.2 | danger\nActual asks: 2.3 | accent",
+    "caveat": "Study 2 · averages per participant",
+    "source": "Flynn & Lake (2008), JPSP 95(1), 128–143",
+    "layout": "SCAM"
+  }
+}

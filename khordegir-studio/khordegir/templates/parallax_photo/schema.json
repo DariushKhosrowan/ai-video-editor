@@ -1,0 +1,29 @@
+{
+ "name": "parallax_photo",
+ "label": "Parallax photo (2.5D Ken Burns with depth planes)",
+ "aliases": ["parallax", "ken_burns", "photo_2_5d", "عکس_پارالاکس"],
+ "category": "photo",
+ "order": 15,
+ "version": 2,
+ "description": "عکس با عمق ۲٫۵ بعدی · Ken Burns with real depth: the far plane (blurred photo), the subject plane (a cut-out PNG or a feathered crop around `focus`) and a near plane of dust move at different speeds; the title sits between them.",
+ "fields": [
+  {"key": "image", "label": "photo", "type": "image", "required": true},
+  {"key": "fg_image", "label": "subject cut-out PNG (optional)", "type": "image"},
+  {"key": "focus", "label": "subject centre {x, y} in % of the photo", "type": "text"},
+  {"key": "title", "label": "title", "type": "text", "editable": true, "max_len": 50},
+  {"key": "subtitle", "label": "subtitle", "type": "textarea", "editable": true, "max_len": 100},
+  {"key": "eyebrow", "label": "eyebrow", "type": "text"},
+  {"key": "move", "label": "camera move", "type": "select", "options": [["push", "push in"], ["pull", "pull back"], ["pan", "pan"], ["rise", "rise"]], "default": "push"},
+  {"key": "depth", "label": "depth strength 0–1", "type": "number", "min": 0, "max": 1, "default": 0.6},
+  {"key": "text_position", "label": "text position", "type": "select", "options": [["lower", "lower"], ["upper", "upper"]], "default": "lower"}
+ ],
+ "example": {
+  "template": "parallax_photo",
+  "say": "شب بود. تنها روی نیمکت پارک نشسته بود و به حرفی فکر می‌کرد که نزده بود.",
+  "image": "../assets/solitary-park-bench.jpg",
+  "focus": {"x": 50, "y": 55},
+  "eyebrow": "شبِ همان روز",
+  "title": "حرفی که *نزد*",
+  "move": "push"
+ }
+}

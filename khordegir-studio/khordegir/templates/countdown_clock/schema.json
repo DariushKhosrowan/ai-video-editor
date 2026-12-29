@@ -1,0 +1,28 @@
+{
+ "name": "countdown_clock",
+ "label": "Countdown clock (timer drains a ring, last 3 s red + shake, 'time's up' stamp)",
+ "aliases": ["timer", "countdown_timer", "time_pressure", "تایمر"],
+ "category": "number",
+ "order": 75,
+ "version": 1,
+ "description": "شمارش معکوس · Time pressure: a big digital (or analog) timer counts down inside a draining ring, each second ticks with a pulse, the last 3 seconds go red and shake, and at zero the `end_text` stamp slams. Starts on `start_at`; `run` compresses the countdown into the beat (60 s shown in 5 s). 'You have 10 seconds to decide…'",
+ "fields": [
+  {"key": "seconds", "label": "seconds on the clock", "type": "number", "required": true, "min": 1},
+  {"key": "label", "label": "line under the clock", "type": "text", "editable": true},
+  {"key": "title", "label": "title", "type": "text", "editable": true},
+  {"key": "start_at", "label": "word of say that starts the countdown", "type": "text"},
+  {"key": "run", "label": "screen seconds the countdown takes (default: rest of the narration)", "type": "number"},
+  {"key": "end_text", "label": "stamp at zero", "type": "text"},
+  {"key": "style", "label": "style", "type": "select", "options": [["digital", "digital"], ["analog", "analog hand"]], "default": "digital"},
+  {"key": "image", "label": "backdrop photo", "type": "image"}
+ ],
+ "example": {
+  "template": "countdown_clock",
+  "say": "دوستت می‌پرسد فردا کمکش می‌کنی؟ ده ثانیه وقت داری جواب بدهی. ده، نه، هشت… و تو باز می‌گویی باشه.",
+  "title": "۱۰ ثانیه برای *نه* گفتن",
+  "seconds": 10,
+  "start_at": "ثانیه",
+  "label": "و هنوز داری دنبال بهانه می‌گردی",
+  "end_text": "گفتی «باشه»"
+ }
+}

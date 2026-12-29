@@ -1,0 +1,29 @@
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+wt/
+*.mp4
+*.png
+!assets/fonts/
+.pytest_cache/
+recordings/
+*.webm
+desktop/node_modules/
+desktop/dist/
+!desktop/build/icon.png
+.parts/
+node_modules/
+!khordegir-studio/khordegir/assets/logos/*.png
+# Project pictures are part of the project: never drop them (any format, PNG included).
+# Render outputs stay ignored (out/ above, and the stills/exports folders).
+!khordegir-studio/videos/**/img/**
+!khordegir-studio/videos/*/thumbnail.*
+khordegir-studio/videos/**/out/
+.khordegir-cache/
+# the Studio's per-episode list of finished videos (khordegir/exports.py) — machine-local
+khordegir-studio/videos/*/.khordegir-exports.json
+# The app-level Google sign-in setup (YouTube Connect): machine/distribution-specific, never committed.
+# Put it at khordegir-studio/config/google_oauth_client.json (docs/youtube-publish.md §1).
+khordegir-studio/config/google_oauth_client.json
+config/google_oauth_client.json

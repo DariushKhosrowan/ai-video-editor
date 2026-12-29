@@ -1,0 +1,108 @@
+{
+ "slug": "galileo-saw-neptune",
+ "style": "viral-v2",
+ "theme": "mazda-media",
+ "beats": 70,
+ "title": "Galileo Saw Neptune 234 Years Early (And Missed It)",
+ "alternate_titles": [
+  "The Planet Galileo Drew Without Knowing",
+  "Galileo's Biggest Discovery Was an Accident",
+  "How Galileo Missed a Whole Planet"
+ ],
+ "ab_test": {
+  "A": "Galileo Saw Neptune 234 Years Early (And Missed It)",
+  "B": "The Planet Galileo Drew Without Knowing"
+ },
+ "thumbnail": {
+  "file": "thumbnail.jpg",
+  "text": "234 YEARS EARLY",
+  "concept": "Real NASA Voyager 2 photo of Neptune on the right, Sustermans portrait of Galileo on the left, big white text 234 YEARS EARLY with 234 in gold (1280×720)."
+ },
+ "hook_15s": "234 years. Galileo saw Neptune that far too early. It was 28 December 1612. He drew it in his notebook, a faint dot, and labelled it a fixed star. But that dot was a whole planet. So how do you discover a planet, and never notice?",
+ "description": "234 years before Neptune was officially discovered, Galileo drew it in his notebook, and called it a fixed star. This is the story of the planet he saw, drew, and never recognised.\n\nWe follow Galileo's telescope, the faint dot beside Jupiter in December 1612 and January 1613, the wobbling planet Uranus, the mathematicians Adams and Le Verrier, the night in Berlin in 1846 when a student cried \"That star is not on the map!\", and the astronomer who found Galileo's lost sighting in 1980.\n\nChapters\n0:00 The hook\n0:32 The Telescope\n1:21 The Moving Star\n2:49 The Wobble\n4:39 The Detective\n5:28 The What-If\n\nSources\nhttps://www.nature.com/articles/287311a0 (Kowal & Drake, \"Galileo's observations of Neptune\", Nature 287, 311–313, 1980)\nhttps://ntrs.nasa.gov/citations/19800067078 (NASA Technical Reports Server record of Kowal & Drake 1980)\nhttps://www.scientificamerican.com/article/galileos-sighting-of-neptune (Drake & Kowal, Scientific American, Dec 1980)\nhttp://www.dioi.org/vols/wf0.pdf (Charles Kowal, \"Galileo's Observations of Neptune\", DIO 15)\nhttp://www.ph.unimelb.edu.au/~dnj/AP-June-2009-Galileo-Neptune.pdf (D. Jamieson, Australian Physics 46(3), 2009)\nhttps://science.nasa.gov/neptune/facts/ (NASA Science, Neptune Facts)\nhttps://en.wikipedia.org/wiki/Discovery_of_Neptune (Discovery of Neptune, 1846 events)\nhttps://arxiv.org/pdf/2207.06097 (Bacchini & Mircea, accuracy of Galileo's observations)\nhttps://commons.wikimedia.org/ and https://images.nasa.gov/ (image sources)\n\nPhotos: public-domain and Creative Commons images from NASA/JPL, Wikimedia Commons, the Wellcome Collection and the Museo Galileo (credits in the video's licence file). Symbolic illustrations (a candle-lit notebook, a window telescope, a star map, a letter, an eyepiece and others) are AI-generated; no AI images of real people.\n\n(Chapter times are estimated at 150 words per minute; adjust after the voice-over is cut.)\n\n#history #galileo #neptune #space",
+ "chapters": [
+  "0:00 The hook",
+  "0:32 The Telescope",
+  "1:21 The Moving Star",
+  "2:49 The Wobble",
+  "4:39 The Detective",
+  "5:28 The What-If"
+ ],
+ "tags": [
+  "galileo",
+  "neptune",
+  "galileo neptune",
+  "galileo saw neptune",
+  "history of astronomy",
+  "discovery of neptune",
+  "le verrier",
+  "john couch adams",
+  "uranus",
+  "space history",
+  "science history",
+  "jupiter moons",
+  "kowal galileo neptune",
+  "mazda media"
+ ],
+ "pinned_comment": "Which famous discovery do you think was hiding in plain sight the longest?",
+ "shorts": [
+  {
+   "beats": [
+    1,
+    7
+   ],
+   "seconds": 28,
+   "hook_caption": "GALILEO SAW NEPTUNE FIRST",
+   "title": "Galileo drew a planet and called it a star"
+  },
+  {
+   "beats": [
+    27,
+    30
+   ],
+   "seconds": 27,
+   "hook_caption": "THE DOT THAT MOVED",
+   "title": "The night Galileo saw Neptune move"
+  },
+  {
+   "beats": [
+    44,
+    48
+   ],
+   "seconds": 27,
+   "hook_caption": "THAT STAR IS NOT ON THE MAP",
+   "title": "How Neptune was found in under an hour"
+  },
+  {
+   "beats": [
+    56,
+    60
+   ],
+   "seconds": 35,
+   "hook_caption": "THE DETECTIVE OF 1980",
+   "title": "How we learned Galileo saw Neptune"
+  }
+ ],
+ "estimated_runtime": "6:30",
+ "narration_words": 976,
+ "sources": [
+  "https://www.nature.com/articles/287311a0 (Kowal & Drake, \"Galileo's observations of Neptune\", Nature 287, 311–313, 1980)",
+  "https://ntrs.nasa.gov/citations/19800067078 (NASA Technical Reports Server record of Kowal & Drake 1980)",
+  "https://www.scientificamerican.com/article/galileos-sighting-of-neptune (Drake & Kowal, Scientific American, Dec 1980)",
+  "http://www.dioi.org/vols/wf0.pdf (Charles Kowal, \"Galileo's Observations of Neptune\", DIO 15)",
+  "http://www.ph.unimelb.edu.au/~dnj/AP-June-2009-Galileo-Neptune.pdf (D. Jamieson, Australian Physics 46(3), 2009)",
+  "https://science.nasa.gov/neptune/facts/ (NASA Science, Neptune Facts)",
+  "https://en.wikipedia.org/wiki/Discovery_of_Neptune (Discovery of Neptune, 1846 events)",
+  "https://arxiv.org/pdf/2207.06097 (Bacchini & Mircea, accuracy of Galileo's observations)",
+  "https://commons.wikimedia.org/ and https://images.nasa.gov/ (image sources)"
+ ],
+ "images": {
+  "distinct_files": 46,
+  "real_photos": 34,
+  "channel_thumbnails": 2,
+  "ai_illustrations": 10,
+  "license_log": "img/LICENSES.md"
+ },
+ "end_screen": "Last beat (end_screen): comment question plus two channel videos (Countries That Banned Christmas; AI Solved a 167-Year-Old Math Mystery) and the subscribe circle.",
+ "publish_note": "Evergreen history/science story pegged to the anniversary: Galileo's first recorded sighting of Neptune was on 28 December 1612 (414 years ago today, 28 Dec 2026). Publish within a day or two of 28 Dec for the anniversary peg."
+}

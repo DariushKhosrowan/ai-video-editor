@@ -1,0 +1,19 @@
+{
+  "name": "lower_third",
+  "aliases": ["lower-third", "citation-bar", "زیرنویس-معرفی"],
+  "order": 90,
+  "category": "پادکست و استودیو (Podcast & Studio)",
+  "label": "کارت معرفی و استناد (Lower Third)",
+  "description": "نوار معرفی و استناد پژوهشگر، مهمان یا مفهوم کلیدی با برچسب بالا، نام اصلی و توضیح تکمیلی؛ سازگار با قاب دوربین SCAM",
+  "fields": [
+    { "key": "tag", "label": "برچسب کوتاه (Tag)", "type": "text", "editable": true },
+    { "key": "name", "label": "نام یا عنوان اصلی (Name)", "type": "text", "required": true, "editable": true },
+    { "key": "role", "label": "توضیح / سمت / منبع (Role)", "type": "textarea", "editable": true }
+  ],
+  "example": {
+    "tag": "MORAL REBELS",
+    "name": "Monin, Sawyer & Marquez (2008)",
+    "role": "4 studies · US undergraduates · \"The Rejection of Moral Rebels\"",
+    "layout": "SCAM"
+  }
+}

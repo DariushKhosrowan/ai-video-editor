@@ -1,0 +1,362 @@
+{
+ "banting-best": {
+  "title": "Banting and Best.jpg",
+  "author": "",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Banting_and_Best.jpg",
+  "orig": [
+   1078,
+   1559
+  ],
+  "mode": "contain",
+  "note": "Charles Best and Frederick Banting with a dog on the roof of the University of Toronto Medical Building, 1921"
+ },
+ "thompson": {
+  "title": "Leonard Thomson patient Insulin P10046 0001.jpg",
+  "author": "unknown c 1930",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Leonard_Thomson_patient_Insulin_P10046_0001.jpg",
+  "orig": [
+   4776,
+   5700
+  ],
+  "mode": "contain",
+  "note": "Leonard Thompson, the first person treated with insulin (Toronto, 1922)"
+ },
+ "banting": {
+  "title": "F. G. Banting 1923.jpg",
+  "author": "Louis Schmidt",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:F._G._Banting_1923.jpg",
+  "orig": [
+   586,
+   876
+  ],
+  "mode": "contain",
+  "note": "Frederick Banting, 1923"
+ },
+ "banting-polya": {
+  "title": "Portrait of Dr. Frederick Grant Banting by Tibor Polya, 1925.jpg",
+  "author": "Tibor Pólya",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Portrait_of_Dr._Frederick_Grant_Banting_by_Tibor_Polya%2C_1925.jpg",
+  "orig": [
+   177,
+   240
+  ],
+  "mode": "contain",
+  "note": "portrait of Frederick Banting by Tibor Polya, 1925"
+ },
+ "best-banting-24": {
+  "title": "C. H. Best and F. G. Banting ca. 1924 Insulin P10103 0001.jpg",
+  "author": "Unknown author",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:C._H._Best_and_F._G._Banting_ca._1924_Insulin_P10103_0001.jpg",
+  "orig": [
+   5198,
+   4025
+  ],
+  "mode": "contain",
+  "note": "Charles Best and Frederick Banting, c. 1924"
+ },
+ "best": {
+  "title": "Dr. Charles H. Best (cropped).jpg",
+  "author": "Gar Lunney",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Dr._Charles_H._Best_%28cropped%29.jpg",
+  "orig": [
+   1255,
+   1644
+  ],
+  "mode": "contain",
+  "note": "Charles H. Best"
+ },
+ "collip": {
+  "title": "Dr. J. B. Collip by M. Lyonde, Literary Digest (1923-12-08), p21.jpg",
+  "author": "Credited in title",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Dr._J._B._Collip_by_M._Lyonde%2C_Literary_Digest_%281923-12-08%29%2C_p21.jpg",
+  "orig": [
+   594,
+   996
+  ],
+  "mode": "contain",
+  "note": "James Bertram Collip, Literary Digest, 8 Dec 1923"
+ },
+ "collip-lab": {
+  "title": "Photograph of J. B. Collip in a laboratory ca. 1927 (12309172716).jpg",
+  "author": "Thomas Fisher Rare Book Library",
+  "license": "CC BY 2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Photograph_of_J._B._Collip_in_a_laboratory_ca._1927_%2812309172716%29.jpg",
+  "orig": [
+   1000,
+   1433
+  ],
+  "mode": "contain",
+  "note": "James Collip in a laboratory, c. 1927"
+ },
+ "macleod": {
+  "title": "J.J.R. Macleod ca. 1928.png",
+  "author": "Unknown authorUnknown author",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:J.J.R._Macleod_ca._1928.png",
+  "orig": [
+   816,
+   957
+  ],
+  "mode": "contain",
+  "note": "J. J. R. Macleod, c. 1928"
+ },
+ "tgh": {
+  "title": "Btorontogeneralh00torouoft 0009.jpg",
+  "author": "Unknown authorUnknown author",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Btorontogeneralh00torouoft_0009.jpg",
+  "orig": [
+   491,
+   309
+  ],
+  "mode": "contain",
+  "note": "Toronto General Hospital, early 20th century"
+ },
+ "ryder": {
+  "title": "Teddy Ryder 1922.jpg",
+  "author": "Unknown authorUnknown author",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Teddy_Ryder_1922.jpg",
+  "orig": [
+   548,
+   1051
+  ],
+  "mode": "contain",
+  "note": "Teddy Ryder, one of the first children treated with insulin, 1922"
+ },
+ "hughes": {
+  "title": "Elizabeth Hughes Gossett (cut).jpg",
+  "author": "Unknown authorUnknown author",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Elizabeth_Hughes_Gossett_%28cut%29.jpg",
+  "orig": [
+   2502,
+   3094
+  ],
+  "mode": "contain",
+  "note": "Elizabeth Hughes (later Gossett)"
+ },
+ "hughes-chart": {
+  "title": "Chart for Elizabeth Hughes (12308739143).jpg",
+  "author": "Thomas Fisher Rare Book Library",
+  "license": "CC BY 2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Chart_for_Elizabeth_Hughes_%2812308739143%29.jpg",
+  "orig": [
+   1000,
+   789
+  ],
+  "mode": "contain",
+  "note": "Elizabeth Hughes's patient chart, 1922 (University of Toronto)"
+ },
+ "ce-hughes": {
+  "title": "Charles Evans Hughes cph.3b15401 (cropped).jpg",
+  "author": "Underwood &amp; Underwood",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Charles_Evans_Hughes_cph.3b15401_%28cropped%29.jpg",
+  "orig": [
+   920,
+   1180
+  ],
+  "mode": "contain",
+  "note": "Charles Evans Hughes, US Secretary of State"
+ },
+ "time-1923": {
+  "title": "TIMEMagazine27Aug1923.jpg",
+  "author": "TIME Magazine",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:TIMEMagazine27Aug1923.jpg",
+  "orig": [
+   400,
+   527
+  ],
+  "mode": "contain",
+  "note": "TIME magazine cover, 27 Aug 1923 (Banting)"
+ },
+ "nobel-testamur": {
+  "title": "Banting & Macleod-(1923 Nobel Prize in Physiology or Medicine)-(Testamur).tif",
+  "author": "Unknown authorUnknown author",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Banting_%26_Macleod-%281923_Nobel_Prize_in_Physiology_or_Medicine%29-%28Testamur%29.tif",
+  "orig": [
+   674,
+   909
+  ],
+  "mode": "contain",
+  "note": "the 1923 Nobel Prize diploma for Banting and Macleod"
+ },
+ "nobel-medal": {
+  "title": "Nobel prize medal for medicine, Sweden, 1945, to Sir Alexander Fleming (1881-1955) who discovered Penicillin. On display at the National Museum of Scotland.jpg",
+  "author": "Osama Shukir Muhammed Amin FRCP(Glasg)",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Nobel_prize_medal_for_medicine%2C_Sweden%2C_1945%2C_to_Sir_Alexander_Fleming_%281881-1955%29_who_discovered_Penicillin._On_display_at_the_National_Museum_of_Scotland.jpg",
+  "orig": [
+   3936,
+   2624
+  ],
+  "mode": "contain",
+  "note": "a Nobel Prize medal for Physiology or Medicine (Fleming's, 1945), shown as an example medal"
+ },
+ "minkowski": {
+  "title": "Minkowski.JPG",
+  "author": "AnonymousUnknown author",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Minkowski.JPG",
+  "orig": [
+   494,
+   704
+  ],
+  "mode": "contain",
+  "note": "Oskar Minkowski"
+ },
+ "mering": {
+  "title": "Josef von Mering 2.jpg",
+  "author": "Unknown authorUnknown author",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Josef_von_Mering_2.jpg",
+  "orig": [
+   999,
+   1395
+  ],
+  "mode": "contain",
+  "note": "Joseph von Mering"
+ },
+ "islet": {
+  "title": "Langerhanssche Insel.jpg",
+  "author": "User:Polarlys",
+  "license": "CC BY 2.5",
+  "source": "https://commons.wikimedia.org/wiki/File:Langerhanssche_Insel.jpg",
+  "orig": [
+   596,
+   518
+  ],
+  "mode": "contain",
+  "note": "an islet of Langerhans in pancreas tissue (micrograph)"
+ },
+ "pancreas": {
+  "title": "Gray1102.png",
+  "author": "Henry Vandyke Carter",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Gray1102.png",
+  "orig": [
+   400,
+   305
+  ],
+  "mode": "contain",
+  "note": "the pancreas, Gray's Anatomy plate 1102"
+ },
+ "lilly-hq": {
+  "title": "Eli Lilly and Company Headquarters ca1919 b1007511 003 tif zs25x9459.png",
+  "author": "Unknown artistUnknown artist",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Eli_Lilly_and_Company_Headquarters_ca1919_b1007511_003_tif_zs25x9459.png",
+  "orig": [
+   4850,
+   3112
+  ],
+  "mode": "cover",
+  "note": "Eli Lilly and Company headquarters, Indianapolis, c. 1919"
+ },
+ "insulin-vial": {
+  "title": "Inzulín.jpg",
+  "author": "Mr Hyde at Czech Wikipedia\n\n(Original text: moje foto)",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Inzul%C3%ADn.jpg",
+  "orig": [
+   1000,
+   606
+  ],
+  "mode": "cover",
+  "note": "modern insulin vial"
+ },
+ "insulin-pen": {
+  "title": "Insulin pen.JPG",
+  "author": "No machine-readable author provided. PerPlex assumed (based on copyright claims).",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Insulin_pen.JPG",
+  "orig": [
+   2272,
+   1704
+  ],
+  "mode": "cover",
+  "note": "modern insulin pen"
+ },
+ "insulin-inject": {
+  "title": "Insulin Application.jpg",
+  "author": "Mr Hyde at Czech Wikipedia\n\n(Original text: moje foto)",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Insulin_Application.jpg",
+  "orig": [
+   752,
+   800
+  ],
+  "mode": "contain",
+  "note": "a person injecting insulin today"
+ },
+ "insulin-pump": {
+  "title": "Insulin pump with infusion set.jpg",
+  "author": "Mbbradford at English Wikipedia",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Insulin_pump_with_infusion_set.jpg",
+  "orig": [
+   436,
+   420
+  ],
+  "mode": "contain",
+  "note": "modern insulin pump"
+ },
+ "insulin-struct": {
+  "title": "Insulin struct.png",
+  "author": "User:AtikaAtikawa",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Insulin_struct.png",
+  "orig": [
+   2400,
+   2400
+  ],
+  "mode": "contain",
+  "note": "structure of the insulin molecule"
+ },
+ "paulescu": {
+  "title": "Nicolae Paulescu.jpg",
+  "author": "Unknown authorUnknown author",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Nicolae_Paulescu.jpg",
+  "orig": [
+   330,
+   438
+  ],
+  "mode": "contain",
+  "note": "Nicolae Paulescu, Romanian physiologist"
+ },
+ "willis": {
+  "title": "Thomas Willis ODNB.jpg",
+  "author": "David Loggan",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Thomas_Willis_ODNB.jpg",
+  "orig": [
+   300,
+   352
+  ],
+  "mode": "contain",
+  "note": "Thomas Willis (1621-1675)"
+ },
+ "banting-young": {
+  "title": "Frederick and Thompson Banting c. 1900.jpg",
+  "author": "Unknown authorUnknown author",
+  "license": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Frederick_and_Thompson_Banting_c._1900.jpg",
+  "orig": [
+   1341,
+   933
+  ],
+  "mode": "contain",
+  "note": "Frederick Banting as a boy with his brother Thompson, c. 1900"
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "name": "quote_cinematic",
+ "label": "Cinematic quote (performed words, portrait ring)",
+ "aliases": ["quote_v2", "big_quote", "نقل_قول"],
+ "category": "people",
+ "order": 72,
+ "version": 2,
+ "description": "نقل‌قول سینمایی · Giant quotation marks pop, the quote's words rise in sync with the narration (*starred* words in the accent), the author's round portrait pops with a drawing ring, name + role settle under an accent rule.",
+ "fields": [
+  {"key": "quote", "label": "the quote (real, attributable)", "type": "textarea", "required": true, "editable": true, "max_len": 160},
+  {"key": "author", "label": "author", "type": "text", "required": true, "editable": true},
+  {"key": "role", "label": "role", "type": "text", "editable": true},
+  {"key": "year", "label": "year", "type": "text"},
+  {"key": "image", "label": "portrait photo", "type": "image"},
+  {"key": "source", "label": "source", "type": "text"}
+ ],
+ "example": {
+  "template": "quote_cinematic",
+  "say": "گافمن نوشت: همهٔ دنیا صحنهٔ نمایش نیست، اما پیدا کردن جاهایی که نیست کار ساده‌ای نیست.",
+  "quote": "همهٔ دنیا *صحنهٔ نمایش* نیست، اما پیدا کردن جاهایی که نیست کار ساده‌ای نیست.",
+  "author": "اروینگ گافمن",
+  "role": "جامعه‌شناس",
+  "year": "1959",
+  "image": "../assets/vintage-manuscript-desk.jpg",
+  "source": "Goffman, The Presentation of Self in Everyday Life (1959)"
+ }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "radar_spider",
+  "aliases": ["radar", "spider-chart", "نمودار-راداری", "نمودار-عنکبوتی"],
+  "order": 74,
+  "category": "داده و نمودار (Data & Charts)",
+  "label": "نمودار راداری / عنکبوتی (Radar Spider)",
+  "description": "مقایسه چندبعدی یک یا دو الگو روی ۵ تا ۸ محور شعاعی با رشد قطعی چندضلعی از مرکز",
+  "fields": [
+    { "key": "eyebrow", "label": "برچسب بالا (Eyebrow)", "type": "text", "editable": true },
+    { "key": "title", "label": "عنوان مقایسه (Title)", "type": "text", "required": true, "editable": true },
+    { "key": "series_a_name", "label": "نام سری اول (طلایی)", "type": "text", "required": true, "editable": true },
+    { "key": "series_b_name", "label": "نام سری دوم (آبی - اختیاری)", "type": "text", "editable": true },
+    { "key": "axes", "label": "محورها (برچسب | مقدار اول | مقدار دوم)", "type": "list", "required": true, "editable": true },
+    { "key": "note", "label": "نکته کلیدی", "type": "text", "editable": true }
+  ],
+  "example": {
+    "eyebrow": "ارزیابی چندبعدی",
+    "title": "تفاوت *تصمیم‌گیری شهودی* و تحلیلی در ۵ بُعد",
+    "series_a_name": "سیستم سریع (شهودی)",
+    "series_b_name": "سیستم کند (تحلیلی)",
+    "axes": [
+      { "label": "سرعت واکنش", "a": 95, "b": 38 },
+      { "label": "دقت آماری", "a": 42, "b": 92 },
+      { "label": "صرفه‌جویی انرژی", "a": 90, "b": 30 },
+      { "label": "مقاومت در برابر سوگیری", "a": 28, "b": 84 },
+      { "label": "پایداری در بحران", "a": 54, "b": 88 }
+    ],
+    "note": "مغز برای سرعت بالا و مصرف کم انرژی به سیستم شهودی پناه می‌برد، اما هزینه آن خطای شناختی است."
+  }
+}

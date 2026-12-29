@@ -1,0 +1,108 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><title>Teleprompter</title>
+<style>
+@font-face{font-family:V;src:url("fonts/Vazirmatn-Bold.ttf")}
+html,body{margin:0;background:#000;color:#fff;font-family:V,Vazirmatn,Tahoma,sans-serif;overflow:hidden;height:100%}
+#bar{position:fixed;top:0;left:0;right:0;background:#111;color:#FFD600;font-size:22px;padding:8px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:2}
+#bar-end{display:flex;align-items:center;gap:12px}
+#next{color:#9E9E9E}
+#focusBtn{background:#222;color:#FFD600;border:1px solid rgba(255,214,0,.45);border-radius:6px;padding:4px 10px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
+#focusBtn:hover{background:#333}
+#wrap{position:absolute;top:50px;bottom:122px;left:0;right:0;overflow:hidden;cursor:pointer}
+#txt{padding:30px 6%;font-size:var(--fs,46px);line-height:1.75;text-align:left;white-space:pre-wrap;word-break:break-word}
+#txt .cur{color:#fff}
+#guide{position:fixed;top:32%;left:0;right:0;height:3px;background:rgba(255,214,0,.35);z-index:1;pointer-events:none}
+body.mirror #wrap{transform:scaleX(-1)}
+#help{position:fixed;bottom:2px;left:10px;font-size:13px;color:#555}
+#tl{position:fixed;bottom:22px;left:10px;right:10px;height:64px;display:flex;gap:6px;z-index:3;direction:ltr}
+.act{position:relative;background:#222;border-radius:8px;overflow:hidden;color:#bbb;font-size:15px;padding:6px 8px;box-sizing:border-box}
+.act.done{background:#1B5E20;color:#fff}.act.rec{background:#B71C1C;color:#fff;animation:p 1s infinite}
+.act.here{outline:3px solid #FFD600}
+@keyframes p{50%{background:#E53935}}
+.act b{display:block;font-size:16px}
+#tot{position:fixed;bottom:92px;left:14px;font-size:16px;color:#9E9E9E;z-index:3}
+#recdot{position:fixed;top:60px;left:16px;font-size:22px;color:#E53935;z-index:3;display:none}
+body.focus-mode #bar,body.focus-mode #guide,body.focus-mode #help,body.focus-mode #recdot,body.focus-mode #tot,body.focus-mode #tl{display:none!important}
+body.focus-mode #wrap{position:fixed;inset:0;top:0;bottom:0;left:0;right:0;display:flex;flex-direction:column;justify-content:center;align-items:stretch;overflow:hidden;cursor:pointer}
+body.focus-mode #txt{padding:4vh 5vw;box-sizing:border-box;width:100%;font-size:var(--fs,46px);line-height:1.5;text-align:left;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+#txt{direction:ltr;font-family:Inter,'Segoe UI',Arial,sans-serif}</style></head><body>
+<div id="bar"><span id="where"></span><span id="bar-end"><span id="next"></span><button id="focusBtn" type="button" aria-pressed="false" title="Focus mode / max text (F)">Focus (F)</button></span></div><div id="guide"></div>
+<div id="wrap"><div id="txt"></div></div>
+<div id="help">←/→ or click: step · Space: auto-scroll · ↑/↓ speed · +/- size · M mirror · F focus</div>
+<script>window.TOTAL_HINT="13:00";
+const S=[{"n": 1, "act": 1, "lay": "full-frame slide", "slide": 1, "time": "", "text": "In the centre of New Delhi stands a stone canopy, built for a king. [pause 1s] For years, a marble statue of George the Fifth, King-Emperor of India, stood beneath it. Then the king was taken away, and for decades, the canopy stood empty."}, {"n": 2, "act": 1, "lay": "full-frame slide", "slide": 2, "time": "", "text": "In 2022 a new figure was placed there: Subhas Chandra Bose, who sought help from Germany and Japan to end British rule. Behind him rises India Gate, raised by the empire to remember Indian soldiers who died in its wars. [pause 1s] One small piece of ground, holding two completely different memories of the same two hundred years."}, {"n": 3, "act": 1, "lay": "full-frame slide", "slide": 3, "time": "", "text": "Even the name of a single year is contested. Was 1857 a mutiny, or a war of independence? Was the empire a great modernising project, or a long extraction? And why do the answers depend so much on who is doing the remembering?"}, {"n": 4, "act": 2, "lay": "full-frame slide", "slide": 4, "time": "", "text": "Start with what happened. It began as a business. On the last day of 1600, Queen Elizabeth the First chartered the East India Company, a trading venture in spices and cloth. For a century and a half it was one trader among many, at the edge of the Mughal world."}, {"n": 5, "act": 2, "lay": "full-frame slide", "slide": 5, "time": "", "text": "Then, on the twenty-third of June 1757, at Plassey in Bengal, the Company's army under Robert Clive defeated the Nawab of Bengal, helped by the defection of his commander, Mir Jafar. Mir Jafar was made Nawab, and the Company became the real power in one of the richest provinces in Asia."}, {"n": 6, "act": 2, "lay": "full-frame slide", "slide": 6, "time": "", "text": "A company now ruled. Over the next century it expanded across much of the subcontinent. In 1857, a rebellion that began among the Company's own Indian soldiers spread across northern India. It was crushed, with great violence on both sides."}, {"n": 7, "act": 2, "lay": "full-frame slide", "slide": 7, "time": "", "text": "Its aftermath reshaped everything. By the Government of India Act of 1858, the Company's power passed to the British Crown. In 1877, Queen Victoria was proclaimed Empress of India at a great durbar in Delhi. In 1947, nearly ninety years after the Crown took over, the Raj ended in independence, and in Partition, which is a story for another episode."}, {"n": 8, "act": 2, "lay": "full-frame slide", "slide": 8, "time": "", "text": "On the first of November 1858, Queen Victoria issued a proclamation to the people of India, promising religious toleration and equal protection of the law. [pause 1s] In one telling, a new and gentler era began that day. In another, the same document simply announced who the new masters were."}, {"n": 9, "act": 3, "lay": "full-frame slide", "slide": 9, "time": "", "text": "The first memory was written by the empire's own officials, and it told a story of improvement. In 1835, Thomas Babington Macaulay wrote a famous minute on education. He wrote that he had never met an expert on Eastern learning who could deny that a single shelf of a good European library was worth the whole native literature of India and Arabia."}, {"n": 10, "act": 3, "lay": "full-frame slide", "slide": 10, "time": "", "text": "His aim, he wrote, was to form a class of persons, Indian in blood and colour, but English in tastes, in opinions, in morals and in intellect. [pause 1s] Railways, telegraphs, courts, universities and the English language became the proof that rule was progress."}, {"n": 11, "act": 3, "lay": "full-frame slide", "slide": 11, "time": "", "text": "That story still has serious defenders. In 2003 the historian Niall Ferguson cast the empire as one of the world's great modernising forces, spreading steam power, telegraphs and global trade. Even he wrote that its record was far from unblemished, and that it often failed its own ideal of liberty."}, {"n": 12, "act": 3, "lay": "full-frame slide", "slide": 12, "time": "", "text": "Other historians answered sharply. Bernard Porter, reviewing the book, called it a panegyric to British colonialism. [pause 1s] The argument over whether the empire did more good than harm is not a quarrel between two countries. It runs straight through British universities themselves."}, {"n": 13, "act": 3, "lay": "full-frame slide", "slide": 13, "time": "", "text": "But the imperial memory was never one voice. In 1788, Edmund Burke opened the impeachment of Warren Hastings, the first governor-general of Bengal, in Westminster Hall. For seven years, Britain argued with itself about how India was being ruled. Hastings was acquitted."}, {"n": 14, "act": 3, "lay": "full-frame slide", "slide": 14, "time": "", "text": "And modern memory is not fixed either. In a 2014 YouGov poll, fifty-nine per cent of British adults said the empire was more something to be proud of than ashamed of. When the question was asked again in 2019, with a third option, neither, the figure for pride fell to thirty-two per cent."}, {"n": 15, "act": 4, "lay": "full-frame slide", "slide": 15, "time": "", "text": "But there is another side to this story. [pause 1s] In 1901, Dadabhai Naoroji, a Parsi merchant and scholar who had already sat in the British Parliament, published Poverty and Un-British Rule in India. His argument became known as the drain: that wealth was flowing steadily out of India, to Britain."}, {"n": 16, "act": 4, "lay": "full-frame slide", "slide": 16, "time": "", "text": "Naoroji's title is the key. He was not rejecting British ideals. He was saying British rule in India betrayed them. For the nationalist writers who followed him, the railways and courts were not the point. The point was who paid for them, and who decided."}, {"n": 17, "act": 4, "lay": "full-frame slide", "slide": 17, "time": "", "text": "Their memory has its own dates. On the thirteenth of April 1919, at Jallianwala Bagh in Amritsar, troops under General Dyer fired on an unarmed crowd in a walled garden. The official count of the dead was three hundred and seventy-nine. The Indian leader Madan Mohan Malaviya estimated about a thousand."}, {"n": 18, "act": 4, "lay": "full-frame slide", "slide": 18, "time": "", "text": "Historians have kept working on that number. After going through municipal and police records, the Indian historian V. N. Datta concluded that about seven hundred people died that day. [pause 1s] Even in 1919, a statement in the Viceroy's Council expressed the deep regret of the Government of India, and called the force used excessive."}, {"n": 19, "act": 4, "lay": "full-frame slide", "slide": 19, "time": "", "text": "And in 1943, in the middle of the Second World War, famine struck Bengal. Estimates of the dead run from about eight hundred thousand to three point eight million. Historians still argue about the weight of war, of natural disaster, and of decisions in Delhi and London."}, {"n": 20, "act": 4, "lay": "full-frame slide", "slide": 20, "time": "", "text": "Aid from Churchill's war cabinet was limited, officially because of a wartime shortage of shipping. For many writers in India, that choice sits at the centre of the story. Others give more weight to the cyclone, the crop disease and the war with Japan. The evidence still supports a debate, not a slogan."}, {"n": 21, "act": 4, "lay": "full-frame slide", "slide": 21, "time": "", "text": "In this memory, the empire was not a school. It was a long night that ended in 1947. When the politician and writer Shashi Tharoor argued at the Oxford Union in 2015 that Britain owed reparations, the speech travelled around the world, and became a book: Inglorious Empire."}, {"n": 22, "act": 5, "lay": "full-frame slide", "slide": 22, "time": "", "text": "So how did two such different memories form? Start with the words. In British histories it was long called the Indian Mutiny: a military disobedience, a crime against order. In 1909, the young nationalist V. D. Savarkar called his book about it The Indian War of Independence."}, {"n": 23, "act": 5, "lay": "full-frame slide", "slide": 23, "time": "", "text": "Mutiny, or war of independence. Choose the word, and you have already chosen the story. [pause 1s] One makes the rebels soldiers who broke their oath. The other makes them the first generation of a nation."}, {"n": 24, "act": 5, "lay": "full-frame slide", "slide": 24, "time": "", "text": "In Britain, a long-running argument among historians asks how much the empire even touched ordinary people at home. Bernard Porter called them absent-minded imperialists. John MacKenzie argued that empire dominated popular culture. The debate itself shows how unsettled that memory is."}, {"n": 25, "act": 5, "lay": "full-frame slide", "slide": 25, "time": "", "text": "Polls are part of memory too, and they depend on the question. The drop from fifty-nine to thirty-two per cent came partly from a new answer on the menu: neither proud nor ashamed. The largest group of British adults now choose it."}, {"n": 26, "act": 5, "lay": "full-frame slide", "slide": 26, "time": "", "text": "In India, independence turned memory into public space. In the 1960s, the statue of George the Fifth was moved from the canopy to Coronation Park, the old durbar ground on the edge of Delhi, where other imperial statues now stand in a quiet field."}, {"n": 27, "act": 5, "lay": "full-frame slide", "slide": 27, "time": "", "text": "In 2022 the ceremonial avenue once called Kingsway, and then Rajpath, was renamed Kartavya Path, the path of duty, a change presented as leaving the colonial past behind. And the statue of Bose was installed under the empty canopy."}, {"n": 28, "act": 5, "lay": "full-frame slide", "slide": 28, "time": "", "text": "Even within India, the names are argued over. Around the centenary of the revolt, the Indian historian R. C. Majumdar argued that it was neither the first, nor national, nor a war of independence, but many risings with different aims. There is no single Indian memory, any more than a single British one."}, {"n": 29, "act": 6, "lay": "full-frame slide", "slide": 29, "time": "", "text": "The historical record is more complicated than either story. [pause 1s] Look again at India Gate. It honours Indian soldiers who died fighting in the empire's wars. In the First World War, more than a million Indian troops served overseas, and more than sixty thousand died."}, {"n": 30, "act": 6, "lay": "full-frame slide", "slide": 30, "time": "", "text": "In the Second World War, some two and a half million served, the largest volunteer army in history to that point. They fought in Burma, North Africa and Italy, while at home the independence movement was demanding that the British leave. [pause 1s] Both things were true at the same time."}, {"n": 31, "act": 6, "lay": "full-frame slide", "slide": 31, "time": "", "text": "The empire also relied on Indian partners: princes, bankers, clerks and soldiers. The statue of George the Fifth itself was paid for by an appeal among India's princely rulers, organised by the Maharaja of Kapurthala. Collaboration and resistance lived side by side."}, {"n": 32, "act": 6, "lay": "full-frame slide", "slide": 32, "time": "", "text": "And the British memory has never been only pride. In 2013, David Cameron, on the first visit by a serving British prime minister to Jallianwala Bagh, called it a deeply shameful event in British history. In 2019, Theresa May called it a shameful scar. Neither offered a formal apology."}, {"n": 33, "act": 6, "lay": "full-frame slide", "slide": 33, "time": "", "text": "In Kolkata, the Victoria Memorial, built to honour the queen-empress and opened in 1921, is today a museum run by the Indian government, with millions of visitors a year. [pause 1s] The building is imperial. What it means now is decided by the people who walk through it."}, {"n": 34, "act": 7, "lay": "full-frame slide", "slide": 34, "time": "", "text": "So which empire is real? [pause 1s] The evidence holds both: railways, and famine. Universities, and Amritsar. Soldiers who volunteered for the empire, and leaders who spent their lives ending it."}, {"n": 35, "act": 7, "lay": "full-frame slide", "slide": 35, "time": "", "text": "Imperial officials remembered the part that made rule look like progress. Nationalist writers remembered the part that made independence look inevitable. Each memory was built for a purpose, and each leaves something out."}, {"n": 36, "act": 7, "lay": "full-frame slide", "slide": 36, "time": "", "text": "That is why the same railway station can be a symbol of engineering for one family, and of who paid for it for another. Memory is not a mistake to be corrected. It is history chosen, carried and handed on, and it says as much about the people remembering as about the past itself."}, {"n": 37, "act": 7, "lay": "full-frame slide", "slide": 37, "time": "", "text": "Think of that canopy in Delhi. The stone is the same. The figure beneath it changed. [pause 1s] The past happened once. Its meaning did not."}, {"n": 38, "act": 7, "lay": "full-frame slide", "slide": 38, "time": "", "text": "Next time: the Second World War, and why almost every country tells a different story about it. Tell me in the comments: how was the British Empire taught where you went to school?"}];
+const FOCUS_KEY='khordegir_prompter_focus_v1';
+let i=0,auto=false,speed=1.2,fs=58,y=0,lastStep=-1,focus=false,fitRaf=0;
+const q=new URLSearchParams(location.search);
+if(q.get('s'))i=Math.max(0,Math.min(S.length-1,parseInt(q.get('s'))-1));
+if(q.get('fs'))fs=parseInt(q.get('fs'));
+if(q.get('mirror'))document.body.classList.add('mirror');
+if(q.get('auto'))auto=true;
+try{focus=localStorage.getItem(FOCUS_KEY)==='1'}catch{}
+if(q.has('focus')){const fv=q.get('focus');focus=(fv==='1'||fv==='true')}
+const fa=n=>String(n);
+function fitFocus(){
+ const w=document.getElementById('wrap'),t=document.getElementById('txt');
+ if(!w||!t||w.clientHeight<=0||w.clientWidth<=0)return;
+ let lo=12,hi=Math.max(72,Math.min(320,Math.floor(w.clientHeight*0.75))),best=lo;
+ while(lo<=hi){
+  const mid=(lo+hi)>>1;
+  t.style.setProperty('--fs',mid+'px');
+  if(t.scrollHeight<=w.clientHeight&&t.scrollWidth<=w.clientWidth){best=mid;lo=mid+1}
+  else{hi=mid-1}
+ }
+ t.style.setProperty('--fs',best+'px');
+}
+function scheduleFit(){if(!focus)return;if(fitRaf)cancelAnimationFrame(fitRaf);fitRaf=requestAnimationFrame(()=>{fitRaf=0;if(focus)fitFocus()})}
+function setFocus(on){
+ focus=!!on;
+ document.body.classList.toggle('focus-mode',focus);
+ const fb=document.getElementById('focusBtn');
+ if(fb){fb.setAttribute('aria-pressed',focus?'true':'false');fb.textContent=focus?'Exit focus (F)':'Focus (F)'}
+ try{localStorage.setItem(FOCUS_KEY,focus?'1':'0')}catch{}
+ show();
+ scheduleFit();
+}
+function show(){
+ const t=document.getElementById('txt'),w=document.getElementById('wrap');
+ if(!S.length){document.getElementById('where').textContent='No steps';document.getElementById('next').textContent='';t.textContent='';return}
+ const s=S[i],nx=S[i+1];
+ document.getElementById('where').textContent='Act '+fa(s.act)+' · step '+fa(s.n)+' of '+fa(S.length)+' · '+s.lay+(s.slide?' · slide '+fa(s.slide):'')+(s.time?' · '+s.time:'');
+ document.getElementById('next').textContent=nx?('Next: '+nx.lay+(nx.slide?' '+fa(nx.slide):'')+(nx.act!=s.act?' — end of act, stop recording':'')):'End';
+ t.textContent=s.text;y=0;t.style.transform='translateY(0)';
+ if(focus){fitFocus();return}
+ let f=fs;t.style.setProperty('--fs',f+'px');while(f>28&&t.scrollHeight>w.clientHeight){f-=2;t.style.setProperty('--fs',f+'px')}
+}
+function tick(){if(auto){y-=speed;document.getElementById('txt').style.transform='translateY('+y+'px)';}requestAnimationFrame(tick)}
+document.getElementById('focusBtn').addEventListener('click',()=>setFocus(!focus));
+document.getElementById('wrap').addEventListener('click',()=>{if(i<S.length-1){i++;show()}});
+window.addEventListener('resize',scheduleFit);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(scheduleFit);
+document.addEventListener('keydown',e=>{
+ if(e.key=='ArrowLeft'||e.key=='PageDown'){if(i<S.length-1)i++;show()}
+ else if(e.key=='ArrowRight'||e.key=='PageUp'){if(i>0)i--;show()}
+ else if(e.key==' '){auto=!auto;e.preventDefault()}
+ else if(e.key=='ArrowUp'){speed=Math.max(.2,speed-.2)}
+ else if(e.key=='ArrowDown'){speed+=.2}
+ else if(e.key=='+'||e.key=='='){fs+=4;show()}
+ else if(e.key=='-'){fs=Math.max(20,fs-4);show()}
+ else if(e.key=='m'||e.key=='M'){document.body.classList.toggle('mirror')}
+ else if(e.key=='f'||e.key=='F'){e.preventDefault();setFocus(!focus)}
+ else if(e.key=='Escape'&&focus){e.preventDefault();setFocus(false)}
+});
+setFocus(focus);tick();
+</script><div id="recdot">● REC <span id="rt"></span></div><div id="tot"></div><div id="tl"></div>
+<script>
+const ACTS={};S.forEach(x=>{ACTS[x.act]=(ACTS[x.act]||0)+1});
+const mmss=s=>{s=Math.max(0,Math.round(s));return fa(String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'))};
+function render(){const st=window.HS_STATE;if(st&&st.step-1!==lastStep){lastStep=st.step-1;if(lastStep!==i&&lastStep>=0&&lastStep<S.length){i=lastStep;show()}}const tl=document.getElementById('tl');tl.innerHTML='';let tot=0;
+ Object.keys(ACTS).forEach(a=>{a=+a;const d=document.createElement('div');d.className='act';d.style.flex=ACTS[a];
+  const tk=st?st.takes.filter(t=>t.act==a):[];const last=tk[tk.length-1];let info='not recorded';
+  if(last){d.classList.add('done');const dur=last.stop-last.start;tot+=dur;info='take '+fa(tk.length)+' · '+mmss(dur)}
+  if(st&&st.recording&&st.rec_act==a){d.classList.remove('done');d.classList.add('rec');info='recording · '+mmss(Date.now()/1000-st.rec_start)}
+  if(S[i]&&S[i].act==a)d.classList.add('here');
+  d.innerHTML='<b>Act '+fa(a)+'</b>'+info;tl.appendChild(d)});
+ document.getElementById('tot').textContent='Recorded: '+mmss(tot)+' of about '+(window.TOTAL_HINT||'')+'';
+ const rd=document.getElementById('recdot');if(st&&st.recording){rd.style.display='block';document.getElementById('rt').textContent=mmss(Date.now()/1000-st.rec_start)}else rd.style.display='none';}
+function poll(){const sc=document.createElement('script');sc.src='state.js?t='+Date.now();sc.onload=sc.onerror=()=>{sc.remove();render()};document.body.appendChild(sc)}
+setInterval(poll,1000);poll();
+</script></body></html>

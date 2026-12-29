@@ -1,0 +1,2051 @@
+{
+ "schema": 1,
+ "steps": {
+  "lic-rv-girtin": {
+   "status": "done",
+   "started": 1797836346.2099395,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "6933dd4f8827e165d033",
+   "outputs": {
+    "json": {
+     "size": 826,
+     "hash": "950ac43cd2c6bd0fc59f"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/4/4a/Thomas_Girtin_-_Rievaulx_Abbey%2C_Yorkshire_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1797836346.9661152,
+   "seconds": 0.75,
+   "cached": false,
+   "sig": "dd7aac0a1b93c2cfbdf3"
+  },
+  "lic-rv-ruins-sky": {
+   "status": "done",
+   "started": 1797836346.2143664,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "6bec4916177cb0c2ab62",
+   "outputs": {
+    "json": {
+     "size": 677,
+     "hash": "afd046cd8c42312d8d95"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 3.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/7/77/Rievaulx_Abbey%2C_Studley_Park.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1797836346.9344668,
+   "seconds": 0.72,
+   "cached": false,
+   "sig": "104d4fe2d1793a79b90b"
+  },
+  "lic-ms-citeaux-r": {
+   "status": "done",
+   "started": 1797836346.225498,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "35ba7cecc8694819dc91",
+   "outputs": {
+    "json": {
+     "size": 763,
+     "hash": "de2bebe26d446a3da089"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/57/Frontispice%2C_grande_lettrine_R%2C_Ms.168%2C_fol.4_V.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1797836346.9614632,
+   "seconds": 0.74,
+   "cached": false,
+   "sig": "1397747a8b35dda1f7df"
+  },
+  "lic-rv-terrace": {
+   "status": "done",
+   "started": 1797836346.23394,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "55014b461ad3d49a727a",
+   "outputs": {
+    "json": {
+     "size": 735,
+     "hash": "718ea94c908fb75aee49"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 2.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/e/e7/Rievaulx_Terrace_from_Flickr_15.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1797836346.9716678,
+   "seconds": 0.73,
+   "cached": false,
+   "sig": "89125b7794cb6ea6db00"
+  },
+  "img-rv-ruins-sky": {
+   "status": "done",
+   "started": 1797836346.9398434,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "dda8d014662cd2998998",
+   "outputs": {
+    "img": {
+     "size": 479381,
+     "hash": "4979577fe2379c69d0f4"
+    }
+   },
+   "result": {
+    "source_size": [
+     3592,
+     2495
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1797836349.248929,
+   "seconds": 2.31,
+   "cached": false,
+   "sig": "0aa38e61bec0739fb3a5"
+  },
+  "img-ms-citeaux-r": {
+   "status": "done",
+   "started": 1797836346.9758687,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "2430e660e8821479c7db",
+   "outputs": {
+    "img": {
+     "size": 258200,
+     "hash": "93f19d848ef3f1b634cf"
+    }
+   },
+   "result": {
+    "source_size": [
+     2128,
+     2805
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1797836349.2711878,
+   "seconds": 2.3,
+   "cached": false,
+   "sig": "305da9a095e5c097a05e"
+  },
+  "img-rv-girtin": {
+   "status": "done",
+   "started": 1797836346.981684,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "7605016eb3bad0fec2ce",
+   "outputs": {
+    "img": {
+     "size": 386182,
+     "hash": "b186fbb6309084063a76"
+    }
+   },
+   "result": {
+    "source_size": [
+     3567,
+     2692
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1797836349.2208855,
+   "seconds": 2.24,
+   "cached": false,
+   "sig": "ee113bf50a32532c1777"
+  },
+  "img-rv-terrace": {
+   "status": "done",
+   "started": 1797836346.9893363,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "fc1cdd155b1354d3de9b",
+   "outputs": {
+    "img": {
+     "size": 491575,
+     "hash": "71e28a9987bd7b98794e"
+    }
+   },
+   "result": {
+    "source_size": [
+     3264,
+     2176
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1797836349.152388,
+   "seconds": 2.16,
+   "cached": false,
+   "sig": "d6fafd75b07588de6852"
+  },
+  "lic-rv-turner": {
+   "status": "done",
+   "started": 1797836349.181889,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "bdd5f18fee42eca041e9",
+   "outputs": {
+    "json": {
+     "size": 985,
+     "hash": "4d2b652e8626b76f62d0"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/0a/Rivaux_Abbey%2C_Yorkshire_%28Liber_Studiorum%2C_part_X%2C_plate_51%29_MET_DP821489.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1797836349.8873823,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "60f117cdf374e1048344"
+  },
+  "lic-fa-arch-sky": {
+   "status": "done",
+   "started": 1797836349.234896,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "0a773e45e2e190cdc3fd",
+   "outputs": {
+    "json": {
+     "size": 713,
+     "hash": "faf5af04b28d071e94f5"
+    }
+   },
+   "result": {
+    "licence": "CC BY 2.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/56/Fountains_Abbey_-_9444791119.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1797836349.9145157,
+   "seconds": 0.68,
+   "cached": false,
+   "sig": "f25f7352289a62c96d48"
+  },
+  "lic-rv-greater-1908": {
+   "status": "done",
+   "started": 1797836349.2578619,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "608672edff009dcd6fa5",
+   "outputs": {
+    "json": {
+     "size": 953,
+     "hash": "4f94d8e9db3c76053a39"
+    }
+   },
+   "result": {
+    "licence": "No restrictions",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/f/f7/The_greater_abbeys_of_England_%281908%29_%2814598412010%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1797836349.9567943,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "a73ba26d8cd81f6eaa74"
+  },
+  "lic-hx-night-stair": {
+   "status": "done",
+   "started": 1797836349.2777991,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "e710a86fb8da6f6a8f12",
+   "outputs": {
+    "json": {
+     "size": 828,
+     "hash": "29a6f17015672a56e65f"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 2.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/7/74/Night_Stairs_C13th%2C_Hexham_Abbey_-_geograph.org.uk_-_7566126.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1797836349.9616811,
+   "seconds": 0.68,
+   "cached": false,
+   "sig": "9de1d5debef4c753d54b"
+  },
+  "img-rv-turner": {
+   "status": "done",
+   "started": 1797837091.3179972,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": false,
+   "version": 1,
+   "fingerprint": "f18d8ab64d752f60da10",
+   "outputs": {
+    "img": {
+     "size": 657752,
+     "hash": "959fcaf2abc6aff8b90f"
+    }
+   },
+   "result": {
+    "source_size": [
+     2160,
+     1215
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1797837091.5178497,
+   "seconds": 0.2,
+   "cached": false,
+   "sig": "5f01b05a9bd97b3bd351"
+  },
+  "img-fa-arch-sky": {
+   "status": "done",
+   "started": 1797836349.9201062,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "00ce7c684d3b6774bcc5",
+   "outputs": {
+    "img": {
+     "size": 196896,
+     "hash": "69eb6a7b617bc5f16691"
+    }
+   },
+   "result": {
+    "source_size": [
+     2048,
+     1362
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1797836351.091084,
+   "seconds": 1.17,
+   "cached": false,
+   "sig": "ccb5226b10bd6d5ab8c1"
+  },
+  "img-rv-greater-1908": {
+   "status": "done",
+   "started": 1797836349.9667144,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "4d6a33f6b157d9c4d98e",
+   "outputs": {
+    "img": {
+     "size": 409404,
+     "hash": "a24e7c678722ae68d022"
+    }
+   },
+   "result": {
+    "source_size": [
+     2608,
+     2004
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1797836351.3816855,
+   "seconds": 1.41,
+   "cached": false,
+   "sig": "133669e3026c4b66fee8"
+  },
+  "img-hx-night-stair": {
+   "status": "done",
+   "started": 1797836349.9721446,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "490bd447cd004bf0d123",
+   "outputs": {
+    "img": {
+     "size": 380126,
+     "hash": "519fc430c9fdf1c28afc"
+    }
+   },
+   "result": {
+    "source_size": [
+     2000,
+     1334
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1797836351.7348843,
+   "seconds": 1.76,
+   "cached": false,
+   "sig": "2b3bdb6abf9add54d60d"
+  },
+  "lic-hx-quire": {
+   "status": "done",
+   "started": 1797836351.0969045,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "fd7edc211729e02e89eb",
+   "outputs": {
+    "json": {
+     "size": 685,
+     "hash": "39026ed5ff807bfd109d"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Hexham_Abbey_%28quire%29.jpg/3840px-Hexham_Abbey_%28quire%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1797836351.8037899,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "e9e4cb34444adf225b13"
+  },
+  "lic-ms-eadwine-psalter": {
+   "status": "done",
+   "started": 1797836351.3916368,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "f27d3774215f2e4955ad",
+   "outputs": {
+    "json": {
+     "size": 797,
+     "hash": "9721475300c53417ebbf"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/3/34/Eadwine_Psalter_f.10r_%28full_page%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1797836352.0821028,
+   "seconds": 0.69,
+   "cached": false,
+   "sig": "c8c4ee3978822ecfc708"
+  },
+  "lic-rv-presbytery": {
+   "status": "done",
+   "started": 1797836351.592936,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "6c7276203237db968f73",
+   "outputs": {
+    "json": {
+     "size": 927,
+     "hash": "bc87716059bafd9199b5"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/1175724_Rievaulx_Abbey%2C_Church%2C_Presbytery_Rievaulx_20240522_0019_DxO.jpg/3840px-1175724_Rievaulx_Abbey%2C_Church%2C_Presbytery_Rievaulx_20240522_0019_DxO.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1797836352.2743204,
+   "seconds": 0.68,
+   "cached": false,
+   "sig": "0b1e7b28956fa99f2260"
+  },
+  "lic-rv-arches": {
+   "status": "done",
+   "started": 1797836351.7405763,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "4654416877179561463f",
+   "outputs": {
+    "json": {
+     "size": 927,
+     "hash": "cc9d980148cf56f0b061"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/1175724_Rievaulx_Abbey%2C_Church%2C_Presbytery_Rievaulx_20240522_0006_DxO.jpg/3840px-1175724_Rievaulx_Abbey%2C_Church%2C_Presbytery_Rievaulx_20240522_0006_DxO.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1797836352.4244947,
+   "seconds": 0.68,
+   "cached": false,
+   "sig": "e9e23095fb51a84ac1d2"
+  },
+  "img-hx-quire": {
+   "status": "done",
+   "started": 1797836351.8093526,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "62db9264d6c94665d406",
+   "outputs": {
+    "img": {
+     "size": 410622,
+     "hash": "ea1a631c26ef411779c4"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     2880
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1797836353.5667815,
+   "seconds": 1.76,
+   "cached": false,
+   "sig": "78cb084967d0cc79d30e"
+  },
+  "img-ms-eadwine-psalter": {
+   "status": "done",
+   "started": 1797836352.08773,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "31a0405089ac780989fd",
+   "outputs": {
+    "img": {
+     "size": 333274,
+     "hash": "33aaefa03f70f1415d2f"
+    }
+   },
+   "result": {
+    "source_size": [
+     2733,
+     3890
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1797836356.8438725,
+   "seconds": 4.76,
+   "cached": false,
+   "sig": "6ed39e2a7542a039f48d"
+  },
+  "img-rv-presbytery": {
+   "status": "done",
+   "started": 1797836352.2804189,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "fcc5a8b9367e19bea6b2",
+   "outputs": {
+    "img": {
+     "size": 682866,
+     "hash": "83b6af7c6fb82b9686e9"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     2560
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1797836353.9271214,
+   "seconds": 1.65,
+   "cached": false,
+   "sig": "3ec7a1338899426e9246"
+  },
+  "img-rv-arches": {
+   "status": "done",
+   "started": 1797836352.4305527,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "fceae8ab4cd6f185f010",
+   "outputs": {
+    "img": {
+     "size": 612011,
+     "hash": "b3b4e74e58842e2d1291"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     2560
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1797836354.3523407,
+   "seconds": 1.92,
+   "cached": false,
+   "sig": "275ec2785f0c630f2b32"
+  },
+  "lic-rv-chapter-1": {
+   "status": "done",
+   "started": 1797836353.572163,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "e2204c8f7b91fc081f0a",
+   "outputs": {
+    "json": {
+     "size": 891,
+     "hash": "44b5c32191f9b988502f"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/1175724_Rievaulx_Abbey%2C_Chapterhouse_Rievaulx_20240522_0096_DxO.jpg/3840px-1175724_Rievaulx_Abbey%2C_Chapterhouse_Rievaulx_20240522_0096_DxO.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1797836354.248145,
+   "seconds": 0.68,
+   "cached": false,
+   "sig": "a35e3dc8284be0341480"
+  },
+  "lic-fa-chapter-arcade": {
+   "status": "done",
+   "started": 1797836353.9334464,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "a049666b0b8966b01889",
+   "outputs": {
+    "json": {
+     "size": 793,
+     "hash": "a2658262c9a7036357be"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Fountains_Abbey_-_North_Yorkshire%2C_England_-_DSC00646.jpg/3840px-Fountains_Abbey_-_North_Yorkshire%2C_England_-_DSC00646.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1797836354.6469288,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "182adb6ee0329d5bf359"
+  },
+  "img-rv-chapter-1": {
+   "status": "done",
+   "started": 1797836354.255272,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "4819b3825aa15eef883c",
+   "outputs": {
+    "img": {
+     "size": 737960,
+     "hash": "a1f4feeb579abffe8cf9"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     2560
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1797836356.2108934,
+   "seconds": 1.96,
+   "cached": false,
+   "sig": "60313caf04f649b45ffb"
+  },
+  "lic-rv-chapter-2": {
+   "status": "done",
+   "started": 1797836354.3588328,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "86578c8ed8c82f7cd900",
+   "outputs": {
+    "json": {
+     "size": 891,
+     "hash": "31ef28e7f314b702721e"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/1175724_Rievaulx_Abbey%2C_Chapterhouse_Rievaulx_20240522_0097_DxO.jpg/3840px-1175724_Rievaulx_Abbey%2C_Chapterhouse_Rievaulx_20240522_0097_DxO.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1797836355.0650353,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "e1dc517986142c5bc225"
+  },
+  "img-fa-chapter-arcade": {
+   "status": "done",
+   "started": 1797836354.6527689,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "fd561e59efbfda2e4920",
+   "outputs": {
+    "img": {
+     "size": 767157,
+     "hash": "680146081fcdbe7d03e1"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     2560
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1797836361.3242657,
+   "seconds": 6.67,
+   "cached": false,
+   "sig": "e7a4d59b3108d1ca154e"
+  },
+  "img-rv-chapter-2": {
+   "status": "done",
+   "started": 1797836355.0715992,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "1905b8a74eef8e682fd8",
+   "outputs": {
+    "img": {
+     "size": 748391,
+     "hash": "2edf91bf75fed26f942d"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     2560
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1797836357.1286137,
+   "seconds": 2.06,
+   "cached": false,
+   "sig": "8960bf5ec00bfefccfdb"
+  },
+  "lic-gl-cloister": {
+   "status": "done",
+   "started": 1797836356.2182174,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "4090fd6609d000bddabb",
+   "outputs": {
+    "json": {
+     "size": 1116,
+     "hash": "6c24c9860ebcaecabd8d"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Cathedral_Church_of_St_Peter_and_the_Holy_and_Indivisible_Trinity%2C_Cloister_Gloucester_1245952_20230819_0205.jpg/3840px-Cathedral_Church_of_St_Peter_and_the_Holy_and_Indivisible_Trinity%2C_Cloister_Gloucester_1245952_20230819_0205.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1797836356.9154634,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "9ef9a32350c3d9c4938a"
+  },
+  "lic-ms-moralia-page": {
+   "status": "done",
+   "started": 1797836356.864304,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "463dd8d62ce2b8ccfd04",
+   "outputs": {
+    "json": {
+     "size": 1138,
+     "hash": "f5a00e8adf5bff459854"
+    }
+   },
+   "result": {
+    "licence": "CC0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/00/Saint_Gr%C3%A9goire_le_Grand%2C_Morales_sur_Job_%28Moralia_in_Job%29%2C_livres_XVII-XXV%2C_ms_173%2C_fol._111V.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1797836357.5621507,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "42ca786f973a2cfd1045"
+  },
+  "img-gl-cloister": {
+   "status": "done",
+   "started": 1797836356.9286861,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "bc8ef9482bcfef59c246",
+   "outputs": {
+    "img": {
+     "size": 695521,
+     "hash": "8a850095310e074acd3d"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     2560
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1797836362.0330696,
+   "seconds": 5.1,
+   "cached": false,
+   "sig": "430c5e961607badb845b"
+  },
+  "lic-ms-moralia-170": {
+   "status": "done",
+   "started": 1797836357.1368885,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "54bc87adab06bb28e501",
+   "outputs": {
+    "json": {
+     "size": 1134,
+     "hash": "eb3aacdac3ed0d2ebf4b"
+    }
+   },
+   "result": {
+    "licence": "CC0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/d/d2/Saint_Gr%C3%A9goire_le_Grand%2C_Morales_sur_Job_%28Moralia_in_Job%29%2C_livres_XIII-XVI%2C_ms_170%2C_fol._20R.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1797836357.8195581,
+   "seconds": 0.68,
+   "cached": false,
+   "sig": "4daa7413b86c6ecf195f"
+  },
+  "img-ms-moralia-page": {
+   "status": "done",
+   "started": 1797836357.5684357,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "263d419adb5c0d44eecd",
+   "outputs": {
+    "img": {
+     "size": 257619,
+     "hash": "6c1c67644c491ca7f045"
+    }
+   },
+   "result": {
+    "source_size": [
+     2880,
+     3696
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1797836359.4634428,
+   "seconds": 1.89,
+   "cached": false,
+   "sig": "d779dcc8880f702b3298"
+  },
+  "img-ms-moralia-170": {
+   "status": "done",
+   "started": 1797836357.8257,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "a26aef6fb132e9e82a2a",
+   "outputs": {
+    "img": {
+     "size": 224915,
+     "hash": "741c3d8576e1b940f758"
+    }
+   },
+   "result": {
+    "source_size": [
+     2048,
+     2821
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1797836359.4534414,
+   "seconds": 1.63,
+   "cached": false,
+   "sig": "1374b256d3732d663c5e"
+  },
+  "lic-ms-citeaux-work": {
+   "status": "done",
+   "started": 1797836359.4737515,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "94c9e8826929c244a152",
+   "outputs": {
+    "json": {
+     "size": 661,
+     "hash": "33b866d30bc26745c15b"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 4.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/d/de/Abbaye_de_C%C3%AEteaux_236.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1797836360.1716998,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "d7c4a5e36a236504ec61"
+  },
+  "lic-ms-eadwine-scribe": {
+   "status": "done",
+   "started": 1797836359.479368,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "22ff7dd5f95656792004",
+   "outputs": {
+    "json": {
+     "size": 948,
+     "hash": "7e028b621914a4e9a6aa"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/4/48/Unknown-artist-eadwine-the-scribe-at-work-eadwine-psalter-christ-church-canterbury-england-uk-circa-1160-70.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1797836360.1660774,
+   "seconds": 0.69,
+   "cached": false,
+   "sig": "edeb07c5e6ea9cb3569c"
+  },
+  "img-ms-eadwine-scribe": {
+   "status": "done",
+   "started": 1797836360.176982,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "b64055c0ee654a25c126",
+   "outputs": {
+    "img": {
+     "size": 392338,
+     "hash": "b0af490e2a052cb0650c"
+    }
+   },
+   "result": {
+    "source_size": [
+     1200,
+     1680
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1797836361.6733968,
+   "seconds": 1.5,
+   "cached": false,
+   "sig": "b9fd7b03e7e48fcfb51e"
+  },
+  "img-ms-citeaux-work": {
+   "status": "done",
+   "started": 1797836360.183434,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "4998533f5faa7d6541db",
+   "outputs": {
+    "img": {
+     "size": 364872,
+     "hash": "5b35ee741ce0c3123926"
+    }
+   },
+   "result": {
+    "source_size": [
+     2048,
+     1536
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1797836361.8628025,
+   "seconds": 1.68,
+   "cached": false,
+   "sig": "ac040d6368678186adeb"
+  },
+  "lic-lt-threshing": {
+   "status": "done",
+   "started": 1797836361.3309648,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "654166d455d24113ba39",
+   "outputs": {
+    "json": {
+     "size": 1080,
+     "hash": "bd4d9edaf00f2ed6e08f"
+    }
+   },
+   "result": {
+    "licence": "CC0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/e/e3/Two_men_threshing_sheaf_-_Luttrell_Psalter_%28c.1325-1335%29%2C_f.74v_-_BL_Add_MS_42130.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1797836362.005161,
+   "seconds": 0.67,
+   "cached": false,
+   "sig": "a1a1e1fdad0cacc1a684"
+  },
+  "lic-rv-fields": {
+   "status": "done",
+   "started": 1797836361.6795459,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "b91813635ebee37b0b9b",
+   "outputs": {
+    "json": {
+     "size": 748,
+     "hash": "2ece92284a63dc3c3034"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Rievaulx_Terrace_6_June_2021_%2838%29.JPG/3840px-Rievaulx_Terrace_6_June_2021_%2838%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1797836362.3926644,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "69b582de69c0b89b2e55"
+  },
+  "lic-se-calefactory": {
+   "status": "done",
+   "started": 1797836361.8703487,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "1f0f65c5d0648ddcb1ec",
+   "outputs": {
+    "json": {
+     "size": 749,
+     "hash": "1f1a58d1c127adf178a7"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Abbaye_de_S%C3%A9nanque%2C_calefactory.jpg/3840px-Abbaye_de_S%C3%A9nanque%2C_calefactory.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1797836362.5582738,
+   "seconds": 0.69,
+   "cached": false,
+   "sig": "14b9650c05aec43ec0a1"
+  },
+  "img-lt-threshing": {
+   "status": "done",
+   "started": 1797836362.0117369,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "341b4385133a9691e0a9",
+   "outputs": {
+    "img": {
+     "size": 635175,
+     "hash": "a97cf7b36ff4e31ddce4"
+    }
+   },
+   "result": {
+    "source_size": [
+     1679,
+     857
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1797836363.548949,
+   "seconds": 1.54,
+   "cached": false,
+   "sig": "f87cf8dcf010628b48ab"
+  },
+  "lic-fa-ruins": {
+   "status": "done",
+   "started": 1797836362.0389824,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "80da1ddff351f28de3e7",
+   "outputs": {
+    "json": {
+     "size": 713,
+     "hash": "2bc0dae165ea79213138"
+    }
+   },
+   "result": {
+    "licence": "CC BY 2.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Fountains_Abbey_-_9447422222.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1797836362.751134,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "b0a53be74bb19f970162"
+  },
+  "img-rv-fields": {
+   "status": "done",
+   "started": 1797836362.3994048,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "99ff4fe3fcba83b96d3f",
+   "outputs": {
+    "img": {
+     "size": 483643,
+     "hash": "6df326de5fcc4a57103c"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     2880
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1797836364.3303473,
+   "seconds": 1.93,
+   "cached": false,
+   "sig": "d3e55562abf98faa3759"
+  },
+  "img-se-calefactory": {
+   "status": "done",
+   "started": 1797837076.8463945,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "194717b969bf554ca662",
+   "outputs": {
+    "img": {
+     "size": 323743,
+     "hash": "1ba6e18aed9d3d60cb2d"
+    }
+   },
+   "result": {
+    "source_size": [
+     2690,
+     1513
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1797837077.1119819,
+   "seconds": 0.27,
+   "cached": false,
+   "sig": "8f9ab0a0e192074c5fea"
+  },
+  "img-fa-ruins": {
+   "status": "done",
+   "started": 1797836362.7575867,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "30300b7723954a4a38ca",
+   "outputs": {
+    "img": {
+     "size": 479415,
+     "hash": "6075b13eebd3598bb653"
+    }
+   },
+   "result": {
+    "source_size": [
+     2048,
+     1362
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1797836364.2946537,
+   "seconds": 1.54,
+   "cached": false,
+   "sig": "f05e7b736da90c8eb645"
+  },
+  "lic-rv-refectory": {
+   "status": "done",
+   "started": 1797836363.554999,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "02d107c6185014b4626c",
+   "outputs": {
+    "json": {
+     "size": 876,
+     "hash": "97f0768fcb4099d8cd24"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/1175724_Rievaulx_Abbey%2C_Refectory_Rievaulx_20240522_0091_DxO.jpg/3840px-1175724_Rievaulx_Abbey%2C_Refectory_Rievaulx_20240522_0091_DxO.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1797836364.2365644,
+   "seconds": 0.68,
+   "cached": false,
+   "sig": "f30d15bbc1a0c672d72c"
+  },
+  "img-rv-refectory": {
+   "status": "done",
+   "started": 1797836364.2431376,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "5be1748adc82aff59bd3",
+   "outputs": {
+    "img": {
+     "size": 502413,
+     "hash": "7bdd9365102409d7123a"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     2560
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1797836366.1093745,
+   "seconds": 1.87,
+   "cached": false,
+   "sig": "a1ea8027a6aaf2a9ede6"
+  },
+  "lic-gl-lavatorium": {
+   "status": "done",
+   "started": 1797836364.3018694,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "dcf7bc4bee2cf7b97f94",
+   "outputs": {
+    "json": {
+     "size": 671,
+     "hash": "9882d19e44d2b174e84e"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 3.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Gloucester_Cathedral_lavatory.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1797836364.9866693,
+   "seconds": 0.68,
+   "cached": false,
+   "sig": "e8f520d5928125567478"
+  },
+  "lic-lt-table": {
+   "status": "done",
+   "started": 1797836364.35224,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "8261912dbfdfc4ff0877",
+   "outputs": {
+    "json": {
+     "size": 671,
+     "hash": "8ef5f58a7f5773b944ea"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/53/Dining_room_scene_from_the_Luttrell_Psalter.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1797836365.0318398,
+   "seconds": 0.68,
+   "cached": false,
+   "sig": "f1a88347277373721236"
+  },
+  "lic-ch-pulpit": {
+   "status": "done",
+   "started": 1797836364.4076796,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "beff6b64b4829df3ffb6",
+   "outputs": {
+    "json": {
+     "size": 727,
+     "hash": "c11e7c31766b90c55b7e"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 3.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Chester_Cathedral_-_Refektorium_2_Kanzel.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1797836365.0802665,
+   "seconds": 0.67,
+   "cached": false,
+   "sig": "52ea81b38322dc32ebb4"
+  },
+  "img-gl-lavatorium": {
+   "status": "done",
+   "started": 1797836364.9929464,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "96785e47347b5526aaed",
+   "outputs": {
+    "img": {
+     "size": 281868,
+     "hash": "ed164b6ebeb81c0b7648"
+    }
+   },
+   "result": {
+    "source_size": [
+     3648,
+     2736
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1797836366.8992517,
+   "seconds": 1.91,
+   "cached": false,
+   "sig": "f3d911d3dbce54d52208"
+  },
+  "img-lt-table": {
+   "status": "done",
+   "started": 1797836365.0381525,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "f16589efbab5d1ba7a88",
+   "outputs": {
+    "img": {
+     "size": 547340,
+     "hash": "fd9ea5a384d15b9f08e4"
+    }
+   },
+   "result": {
+    "source_size": [
+     1890,
+     1080
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1797836366.4930408,
+   "seconds": 1.45,
+   "cached": false,
+   "sig": "f6c974396e01306ddfbb"
+  },
+  "img-ch-pulpit": {
+   "status": "done",
+   "started": 1797836365.0862136,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "5a1129d8233f2f4fdfa0",
+   "outputs": {
+    "img": {
+     "size": 401158,
+     "hash": "6437a6eedfc8a0025cbe"
+    }
+   },
+   "result": {
+    "source_size": [
+     2560,
+     1712
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1797836366.8334394,
+   "seconds": 1.75,
+   "cached": false,
+   "sig": "f561505d4f5ead766613"
+  },
+  "lic-ms-tiberius": {
+   "status": "done",
+   "started": 1797836366.11605,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "1385480d468246e14c80",
+   "outputs": {
+    "json": {
+     "size": 713,
+     "hash": "9b6b346e5f8c8e20c6e0"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/61/Edgar_in_Regularis_Concordia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1797836366.840157,
+   "seconds": 0.72,
+   "cached": false,
+   "sig": "aee545823f25aed733e2"
+  },
+  "lic-rv-warren": {
+   "status": "done",
+   "started": 1797836366.5005043,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "7fd199a0c6c29de9ae87",
+   "outputs": {
+    "json": {
+     "size": 744,
+     "hash": "00c3937c94c3a90ec7f9"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/06/Warren_Rievaulx_Abbey_Yorkshire_2006.419.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1797836367.1777284,
+   "seconds": 0.68,
+   "cached": false,
+   "sig": "92f5e0ee5dd5ac685229"
+  },
+  "lic-sv-room": {
+   "status": "done",
+   "started": 1797836366.8468027,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "9bd548b41258a705e5e0",
+   "outputs": {
+    "json": {
+     "size": 649,
+     "hash": "3d4fcc11e2518e15812a"
+    }
+   },
+   "result": {
+    "licence": "Copyrighted free use",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/F10_44_Silvacane.0189.JPG/3840px-F10_44_Silvacane.0189.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1797836367.528095,
+   "seconds": 0.68,
+   "cached": false,
+   "sig": "be3fea93dcdc587a9b1d"
+  },
+  "img-ms-tiberius": {
+   "status": "done",
+   "started": 1797836366.8562508,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "e874336c1deb6f40d41e",
+   "outputs": {
+    "img": {
+     "size": 246083,
+     "hash": "39c11fa56ad865c39957"
+    }
+   },
+   "result": {
+    "source_size": [
+     1764,
+     2398
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1797836368.5495276,
+   "seconds": 1.69,
+   "cached": false,
+   "sig": "96cda16e27ef2221e735"
+  },
+  "lic-pm-rievaulx": {
+   "status": "done",
+   "started": 1797836366.908285,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "92581f00936a09d6f965",
+   "outputs": {
+    "json": {
+     "size": 749,
+     "hash": "3880b561cb204934af64"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Penny_Magazine_1836_241_The_Abbey_of_Rievaulx.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1797836367.6226234,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "f519db78504aa9748fbd"
+  },
+  "img-rv-warren": {
+   "status": "done",
+   "started": 1797836367.1844454,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "4cdab8788d9a18232f89",
+   "outputs": {
+    "img": {
+     "size": 420909,
+     "hash": "61342779e3d5636a2d77"
+    }
+   },
+   "result": {
+    "source_size": [
+     2000,
+     1416
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1797836368.577821,
+   "seconds": 1.39,
+   "cached": false,
+   "sig": "95507ba25099eff5bd51"
+  },
+  "img-sv-room": {
+   "status": "done",
+   "started": 1797836367.5352004,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "39f9c34e220ee20c9ee0",
+   "outputs": {
+    "img": {
+     "size": 641112,
+     "hash": "8011fdf5eeb33fd170d4"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     2571
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1797836369.3535428,
+   "seconds": 1.76,
+   "cached": false,
+   "sig": "2295201fe3d0143cb8d2"
+  },
+  "img-pm-rievaulx": {
+   "status": "done",
+   "started": 1797836367.6287243,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "223e13468dcab5c8dd50",
+   "outputs": {
+    "img": {
+     "size": 545592,
+     "hash": "aa7b2d624b7fda88076b"
+    }
+   },
+   "result": {
+    "source_size": [
+     1864,
+     1605
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1797836369.4231908,
+   "seconds": 1.79,
+   "cached": false,
+   "sig": "1f4079fd5052fd25331f"
+  },
+  "lic-rv-winter": {
+   "status": "done",
+   "started": 1797836368.5629141,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "0ac66b72fa51219acbd5",
+   "outputs": {
+    "json": {
+     "size": 807,
+     "hash": "26f4fabc3d91552d49de"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 2.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/f/f3/Winter_afternoon_at_Rievaulx_-_geograph.org.uk_-_5630154.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1797836369.239623,
+   "seconds": 0.68,
+   "cached": false,
+   "sig": "b3a9d6415aa899d5bd3f"
+  },
+  "lic-rv-south": {
+   "status": "done",
+   "started": 1797836368.5849195,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "fbb873f82f39c39db229",
+   "outputs": {
+    "json": {
+     "size": 1038,
+     "hash": "62d53e8235dabc93f70e"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/1175724_Rievaulx_Abbey%2C_Church%2C_Presbytery%2C_seen_from_the_south_Rievaulx_20240522_0050_DxO.jpg/3840px-1175724_Rievaulx_Abbey%2C_Church%2C_Presbytery%2C_seen_from_the_south_Rievaulx_20240522_0050_DxO.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1797836369.3594797,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "9a387802c2445414e423"
+  },
+  "img-rv-winter": {
+   "status": "done",
+   "started": 1797836369.3673182,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "774ae8ef9fa4ac8d8cfe",
+   "outputs": {
+    "img": {
+     "size": 533605,
+     "hash": "0e771ad409427aa251e2"
+    }
+   },
+   "result": {
+    "source_size": [
+     2000,
+     1499
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1797836370.8599694,
+   "seconds": 1.49,
+   "cached": false,
+   "sig": "50ba4c62666ecc335115"
+  },
+  "img-rv-south": {
+   "status": "done",
+   "started": 1797836369.3761427,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "97aea9fc79273f2ae9aa",
+   "outputs": {
+    "img": {
+     "size": 730883,
+     "hash": "2291ea5bc4f69cc27141"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     2560
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1797836373.8310466,
+   "seconds": 4.45,
+   "cached": false,
+   "sig": "3cc60cd462803392e6ab"
+  },
+  "licences": {
+   "status": "done",
+   "started": 1797837091.524989,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": false,
+   "version": 1,
+   "fingerprint": "419a5bba975dbf5ace40",
+   "outputs": {
+    "md": {
+     "size": 8042,
+     "hash": "47d1e57854525ba8da71"
+    }
+   },
+   "result": {
+    "rows": 34,
+    "missing": []
+   },
+   "finished": 1797837091.5400681,
+   "seconds": 0.02,
+   "cached": false,
+   "sig": "9bdfd3c5f6e21c736238"
+  },
+  "lint": {
+   "status": "done",
+   "started": 1797837091.5459192,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": false,
+   "version": 1,
+   "fingerprint": "6d1307b4d4f0472f711b",
+   "outputs": {
+    "report": {
+     "size": 47,
+     "hash": "a95d6c4e3afb24ca76db"
+    }
+   },
+   "result": {
+    "errors": 0,
+    "warnings": 0
+   },
+   "finished": 1797837091.630806,
+   "seconds": 0.08,
+   "cached": false,
+   "sig": "ac566395a24483166dde"
+  }
+ },
+ "created": 1797836346.1992402,
+ "status": "done",
+ "id": "generate-medieval-monastery-day-en",
+ "kind": "generate",
+ "title": "Generate · medieval-monastery-day-en",
+ "argv": [
+  "generate",
+  "/workspace/work/ai-video-editor/khordegir-studio/videos/medieval-monastery-day-en",
+  "--build",
+  "none"
+ ],
+ "meta": {
+  "project": "/workspace/work/ai-video-editor/khordegir-studio/videos/medieval-monastery-day-en"
+ },
+ "updated": 1797837091.6361115,
+ "order": [
+  "lic-rv-girtin",
+  "img-rv-girtin",
+  "lic-rv-ruins-sky",
+  "img-rv-ruins-sky",
+  "lic-ms-citeaux-r",
+  "img-ms-citeaux-r",
+  "lic-rv-terrace",
+  "img-rv-terrace",
+  "lic-rv-turner",
+  "img-rv-turner",
+  "lic-fa-arch-sky",
+  "img-fa-arch-sky",
+  "lic-rv-greater-1908",
+  "img-rv-greater-1908",
+  "lic-hx-night-stair",
+  "img-hx-night-stair",
+  "lic-hx-quire",
+  "img-hx-quire",
+  "lic-ms-eadwine-psalter",
+  "img-ms-eadwine-psalter",
+  "lic-rv-presbytery",
+  "img-rv-presbytery",
+  "lic-rv-arches",
+  "img-rv-arches",
+  "lic-rv-chapter-1",
+  "img-rv-chapter-1",
+  "lic-fa-chapter-arcade",
+  "img-fa-chapter-arcade",
+  "lic-rv-chapter-2",
+  "img-rv-chapter-2",
+  "lic-gl-cloister",
+  "img-gl-cloister",
+  "lic-ms-moralia-page",
+  "img-ms-moralia-page",
+  "lic-ms-moralia-170",
+  "img-ms-moralia-170",
+  "lic-ms-citeaux-work",
+  "img-ms-citeaux-work",
+  "lic-ms-eadwine-scribe",
+  "img-ms-eadwine-scribe",
+  "lic-lt-threshing",
+  "img-lt-threshing",
+  "lic-rv-fields",
+  "img-rv-fields",
+  "lic-se-calefactory",
+  "img-se-calefactory",
+  "lic-fa-ruins",
+  "img-fa-ruins",
+  "lic-rv-refectory",
+  "img-rv-refectory",
+  "lic-gl-lavatorium",
+  "img-gl-lavatorium",
+  "lic-lt-table",
+  "img-lt-table",
+  "lic-ch-pulpit",
+  "img-ch-pulpit",
+  "lic-ms-tiberius",
+  "img-ms-tiberius",
+  "lic-rv-warren",
+  "img-rv-warren",
+  "lic-sv-room",
+  "img-sv-room",
+  "lic-pm-rievaulx",
+  "img-pm-rievaulx",
+  "lic-rv-winter",
+  "img-rv-winter",
+  "lic-rv-south",
+  "img-rv-south",
+  "licences",
+  "lint"
+ ],
+ "labels": {
+  "lic-rv-girtin": "Licence rv-girtin.jpg · beat 1",
+  "img-rv-girtin": "Picture rv-girtin.jpg · beat 1",
+  "lic-rv-ruins-sky": "Licence rv-ruins-sky.jpg · beat 2",
+  "img-rv-ruins-sky": "Picture rv-ruins-sky.jpg · beat 2",
+  "lic-ms-citeaux-r": "Licence ms-citeaux-r.jpg · beat 3",
+  "img-ms-citeaux-r": "Picture ms-citeaux-r.jpg · beat 3",
+  "lic-rv-terrace": "Licence rv-terrace.jpg · beat 4",
+  "img-rv-terrace": "Picture rv-terrace.jpg · beat 4",
+  "lic-rv-turner": "Licence rv-turner.jpg · beat 5",
+  "img-rv-turner": "Picture rv-turner.jpg · beat 5",
+  "lic-fa-arch-sky": "Licence fa-arch-sky.jpg · beat 6",
+  "img-fa-arch-sky": "Picture fa-arch-sky.jpg · beat 6",
+  "lic-rv-greater-1908": "Licence rv-greater-1908.jpg · beat 7",
+  "img-rv-greater-1908": "Picture rv-greater-1908.jpg · beat 7",
+  "lic-hx-night-stair": "Licence hx-night-stair.jpg · beat 8",
+  "img-hx-night-stair": "Picture hx-night-stair.jpg · beat 8",
+  "lic-hx-quire": "Licence hx-quire.jpg · beat 9",
+  "img-hx-quire": "Picture hx-quire.jpg · beat 9",
+  "lic-ms-eadwine-psalter": "Licence ms-eadwine-psalter.jpg · beat 10",
+  "img-ms-eadwine-psalter": "Picture ms-eadwine-psalter.jpg · beat 10",
+  "lic-rv-presbytery": "Licence rv-presbytery.jpg · beat 11",
+  "img-rv-presbytery": "Picture rv-presbytery.jpg · beat 11",
+  "lic-rv-arches": "Licence rv-arches.jpg · beat 12",
+  "img-rv-arches": "Picture rv-arches.jpg · beat 12",
+  "lic-rv-chapter-1": "Licence rv-chapter-1.jpg · beat 13",
+  "img-rv-chapter-1": "Picture rv-chapter-1.jpg · beat 13",
+  "lic-fa-chapter-arcade": "Licence fa-chapter-arcade.jpg · beat 14",
+  "img-fa-chapter-arcade": "Picture fa-chapter-arcade.jpg · beat 14",
+  "lic-rv-chapter-2": "Licence rv-chapter-2.jpg · beat 15",
+  "img-rv-chapter-2": "Picture rv-chapter-2.jpg · beat 15",
+  "lic-gl-cloister": "Licence gl-cloister.jpg · beat 16",
+  "img-gl-cloister": "Picture gl-cloister.jpg · beat 16",
+  "lic-ms-moralia-page": "Licence ms-moralia-page.jpg · beat 17",
+  "img-ms-moralia-page": "Picture ms-moralia-page.jpg · beat 17",
+  "lic-ms-moralia-170": "Licence ms-moralia-170.jpg · beat 18",
+  "img-ms-moralia-170": "Picture ms-moralia-170.jpg · beat 18",
+  "lic-ms-citeaux-work": "Licence ms-citeaux-work.jpg · beat 19",
+  "img-ms-citeaux-work": "Picture ms-citeaux-work.jpg · beat 19",
+  "lic-ms-eadwine-scribe": "Licence ms-eadwine-scribe.jpg · beat 20",
+  "img-ms-eadwine-scribe": "Picture ms-eadwine-scribe.jpg · beat 20",
+  "lic-lt-threshing": "Licence lt-threshing.jpg · beat 21",
+  "img-lt-threshing": "Picture lt-threshing.jpg · beat 21",
+  "lic-rv-fields": "Licence rv-fields.jpg · beat 22",
+  "img-rv-fields": "Picture rv-fields.jpg · beat 22",
+  "lic-se-calefactory": "Licence se-calefactory.jpg · beat 23",
+  "img-se-calefactory": "Picture se-calefactory.jpg · beat 23",
+  "lic-fa-ruins": "Licence fa-ruins.jpg · beat 24",
+  "img-fa-ruins": "Picture fa-ruins.jpg · beat 24",
+  "lic-rv-refectory": "Licence rv-refectory.jpg · beat 25",
+  "img-rv-refectory": "Picture rv-refectory.jpg · beat 25",
+  "lic-gl-lavatorium": "Licence gl-lavatorium.jpg · beat 26",
+  "img-gl-lavatorium": "Picture gl-lavatorium.jpg · beat 26",
+  "lic-lt-table": "Licence lt-table.jpg · beat 27",
+  "img-lt-table": "Picture lt-table.jpg · beat 27",
+  "lic-ch-pulpit": "Licence ch-pulpit.jpg · beat 28",
+  "img-ch-pulpit": "Picture ch-pulpit.jpg · beat 28",
+  "lic-ms-tiberius": "Licence ms-tiberius.jpg · beat 29",
+  "img-ms-tiberius": "Picture ms-tiberius.jpg · beat 29",
+  "lic-rv-warren": "Licence rv-warren.jpg · beat 30",
+  "img-rv-warren": "Picture rv-warren.jpg · beat 30",
+  "lic-sv-room": "Licence sv-room.jpg · beat 31",
+  "img-sv-room": "Picture sv-room.jpg · beat 31",
+  "lic-pm-rievaulx": "Licence pm-rievaulx.jpg · beat 32",
+  "img-pm-rievaulx": "Picture pm-rievaulx.jpg · beat 32",
+  "lic-rv-winter": "Licence rv-winter.jpg · beat 33",
+  "img-rv-winter": "Picture rv-winter.jpg · beat 33",
+  "lic-rv-south": "Licence rv-south.jpg · beat 34",
+  "img-rv-south": "Picture rv-south.jpg · beat 34",
+  "licences": "Licences (img/LICENSES.md)",
+  "lint": "Check the project (lint)"
+ },
+ "finished": 1797837091.6361098
+}

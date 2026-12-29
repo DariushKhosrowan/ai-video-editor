@@ -1,0 +1,14 @@
+# FUTURE EXTENSION ONLY: current timeline template does not yet support lanes/scale/mode.
+mode: parallel
+scale: editorial
+date_system: "Illustrative labels; no calendar conversion implied"
+lanes:
+  - id: region_a
+    label: "Region A"
+    events:
+      - {id: a1, date_label: "Period 1", text: "Settlement expands", certainty: approximate}
+      - {id: a2, date_label: "Period 2", text: "Trade network grows", certainty: approximate}
+  - id: region_b
+    label: "Region B"
+    events:
+      - {id: b1, date_label: "Period 1–2", text: "Craft production develops", certainty: range}

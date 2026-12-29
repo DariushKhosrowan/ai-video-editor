@@ -1,0 +1,37 @@
+{
+  "name": "split_compare",
+  "aliases": ["split-compare", "vs-card", "مقایسه-دوطرفه"],
+  "order": 88,
+  "category": "مقایسه و دوگانه (Comparison)",
+  "label": "مقایسه دوگانه با نشان VS (Split Compare)",
+  "description": "مقایسهٔ دوطرفهٔ سینمایی با آیکون، عنوان، رنگ لحن مستقل، نشان وسط VS و خط جمع‌بندی اختیاری در پایین",
+  "fields": [
+    { "key": "eyebrow", "label": "برچسب بالا (Eyebrow)", "type": "text", "editable": true },
+    { "key": "title", "label": "تیتر مقایسه (Title)", "type": "text", "required": true, "editable": true },
+    { "key": "a_icon", "label": "آیکون کارت اول", "type": "text", "editable": true },
+    { "key": "a_image", "label": "عکس کارت اول (اختیاری)", "type": "image", "editable": true },
+    { "key": "a_title", "label": "عنوان کارت اول", "type": "text", "required": true, "editable": true },
+    { "key": "a_body", "label": "متن کارت اول (هر خط یک نکته)", "type": "textarea", "editable": true },
+    { "key": "a_tone", "label": "لحن کارت اول", "type": "select", "options": [["accent", "طلایی / کلیدی"], ["danger", "قرمز / هشدار"], ["muted", "خنثی"]], "default": "muted" },
+    { "key": "b_icon", "label": "آیکون کارت دوم", "type": "text", "editable": true },
+    { "key": "b_image", "label": "عکس کارت دوم (اختیاری)", "type": "image", "editable": true },
+    { "key": "b_title", "label": "عنوان کارت دوم", "type": "text", "required": true, "editable": true },
+    { "key": "b_body", "label": "متن کارت دوم (هر خط یک نکته)", "type": "textarea", "editable": true },
+    { "key": "b_tone", "label": "لحن کارت دوم", "type": "select", "options": [["accent", "طلایی / کلیدی"], ["danger", "قرمز / هشدار"], ["muted", "خنثی"]], "default": "accent" },
+    { "key": "verdict", "label": "جمع‌بندی پایین (اختیاری)", "type": "text", "editable": true }
+  ],
+  "example": {
+    "eyebrow": "THE MIND GAP",
+    "title": "What decliners *expect* vs what inviters *report*",
+    "a_icon": "🔴",
+    "a_title": "You expect",
+    "a_body": "They focus on the bare \"NO\"\nThey'll be upset\nFewer invites later",
+    "a_tone": "danger",
+    "b_icon": "💭",
+    "b_title": "Inviters report",
+    "b_body": "They think about the thoughts behind your decision\nLess upset than you fear",
+    "b_tone": "accent",
+    "verdict": "Everyday invitations · scenario studies + one couples study",
+    "layout": "SCAM"
+  }
+}

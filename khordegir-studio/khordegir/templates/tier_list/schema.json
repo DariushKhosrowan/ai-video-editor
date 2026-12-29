@@ -1,0 +1,26 @@
+{
+ "name": "tier_list",
+ "label": "Tier list (S/A/B/C/D rows, items fly into their tier on their words)",
+ "aliases": ["tierlist", "tiers", "ranking_tiers", "رده‌بندی"],
+ "category": "list",
+ "order": 67,
+ "version": 1,
+ "description": "تیرلیست · The S/A/B/C/D tier list: rows build in, then every item flies from below into its tier on the word that names it (arc + spring + pop). Photo tiles with captions or text chips. Great for ranking habits, products, strategies ('this one goes straight to S').",
+ "fields": [
+  {"key": "items", "label": "items [{text, tier, image, at}]", "type": "list", "required": true, "max_items": 14},
+  {"key": "tiers", "label": "tier letters (default S A B C D)", "type": "text", "default": "S A B C D"},
+  {"key": "title", "label": "title", "type": "text", "editable": true, "max_len": 50}
+ ],
+ "example": {
+  "template": "tier_list",
+  "say": "راه‌های نه گفتن را رتبه‌بندی کنیم. بهانهٔ دروغ؟ دی. سکوت؟ سی. نه با توضیح کوتاه؟ آ. و نه با یک پیشنهاد جایگزین؟ مستقیم اس.",
+  "title": "راه‌های *نه* گفتن، رتبه‌بندی‌شده",
+  "items": [
+   {"text": "بهانهٔ دروغ", "tier": "D", "at": "دروغ"},
+   {"text": "سکوت", "tier": "C", "at": "سکوت"},
+   {"text": "پیام نخوانده", "tier": "D", "at": "دی"},
+   {"text": "نه + توضیح کوتاه", "tier": "A", "at": "توضیح"},
+   {"text": "نه + پیشنهاد جایگزین", "tier": "S", "image": "../assets/calm-coffee.jpg", "at": "پیشنهاد"}
+  ]
+ }
+}

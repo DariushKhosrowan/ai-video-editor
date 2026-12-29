@@ -1,0 +1,29 @@
+{
+ "name": "ec_end_card",
+ "label": "English Convey · phrase-of-the-video end card (CTA + next video)",
+ "aliases": ["phrase_end_card", "convey_end_card", "عبارت_ویدیو"],
+ "category": "english-convey",
+ "order": 68,
+ "version": 2,
+ "description": "کارت پایانی عبارت ویدیو · A ribbon drops, the phrase lands huge with a glow and a light sweep, the IPA and Persian meaning settle, then the comment CTA pulses on the reading-start side and the next-video card slides in on the other side (end-screen slot).",
+ "fields": [
+  {"key": "phrase", "label": "the phrase of the video (English)", "type": "text", "required": true, "editable": true, "max_len": 36},
+  {"key": "meaning_fa", "label": "its meaning (Persian)", "type": "textarea", "required": true, "editable": true, "max_len": 80},
+  {"key": "ipa", "label": "IPA", "type": "text", "editable": true},
+  {"key": "cta", "label": "comment call to action", "type": "text", "editable": true, "max_len": 70},
+  {"key": "next_title", "label": "next video title", "type": "text", "editable": true, "max_len": 60},
+  {"key": "next_image", "label": "next video thumbnail", "type": "image", "editable": true},
+  {"key": "eyebrow", "label": "ribbon text (default: عبارت این ویدیو / Phrase of the video)", "type": "text", "editable": true},
+  {"key": "image", "label": "dim background photo", "type": "image", "editable": true}
+ ],
+ "example": {
+  "template": "ec_end_card",
+  "say": "عبارت این ویدیو: break the ice. حالا نوبت توست: با آن یک جمله بساز و کامنت کن. ویدیوی بعدی را از دست نده.",
+  "phrase": "Break the ice",
+  "ipa": "/ˌbreɪk ði ˈaɪs/",
+  "meaning_fa": "سکوتِ اولِ آشنایی را شکستن و جمع را راحت کردن",
+  "cta": "با break the ice یک جمله بساز و کامنت کن ↓",
+  "next_title": "۱۰ جملهٔ طبیعی برای تمام کردن یک گفتگو",
+  "next_image": "../assets/evening-sidewalk-cafe.jpg"
+ }
+}

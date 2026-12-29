@@ -1,0 +1,26 @@
+{
+  "name": "gauge_meter",
+  "aliases": ["gauge", "عقربه-سنج", "گیج-شاخص"],
+  "order": 73,
+  "category": "داده و آمار (Data & Metrics)",
+  "label": "عقربه‌سنج / گیج شاخص (Gauge Meter)",
+  "description": "نمایشگر نیم‌دایره‌ای ریسک یا وضعیت با نواحی رنگی، حرکت قطعی عقربه تا امتیاز هدف و نشان وضعیت فنری",
+  "fields": [
+    { "key": "eyebrow", "label": "برچسب بالا (Eyebrow)", "type": "text", "editable": true },
+    { "key": "title", "label": "عنوان شاخص (Title)", "type": "text", "required": true, "editable": true },
+    { "key": "value", "label": "مقدار شاخص", "type": "number", "required": true, "editable": true },
+    { "key": "min_val", "label": "حداقل مقیاس", "type": "number", "editable": true },
+    { "key": "max_val", "label": "حداکثر مقیاس", "type": "number", "editable": true },
+    { "key": "status_label", "label": "برچسب وضعیت (مثلاً منطقه هشدار)", "type": "text", "required": true, "editable": true },
+    { "key": "note", "label": "توضیح پایین", "type": "text", "editable": true }
+  ],
+  "example": {
+    "eyebrow": "شاخص آمادگی",
+    "title": "فشار روانی تصمیم‌گیری در خریدهای *لحظه‌ای*",
+    "value": 78,
+    "min_val": 0,
+    "max_val": 100,
+    "status_label": "ناحیه پرریسک (بالا)",
+    "note": "امتیاز بالای ۷۵ نشان‌دهنده غلبه هیجان کوتاه‌مدت بر ارزیابی منطقی است."
+  }
+}

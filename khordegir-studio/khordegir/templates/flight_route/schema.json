@@ -1,0 +1,26 @@
+{
+ "name": "flight_route",
+ "label": "Flight route (dotted map, plane flies the great-circle arc stop to stop, km odometer)",
+ "aliases": ["route_map", "travel_route", "flight_path", "مسیر_پرواز"],
+ "category": "map",
+ "order": 71,
+ "version": 1,
+ "description": "مسیر سفر · A journey on a dotted world map: the camera frames the route, a plane (or car/ship) flies the great-circle arc stop to stop — each leg starts on the word that names its destination — a dashed trail draws behind it, each stop drops a pin + label and a distance odometer counts the kilometres. Stops by known city name (Tehran / تهران, Istanbul, London …) or lat/lon.",
+ "fields": [
+  {"key": "stops", "label": "stops [{place, lat, lon, label, at}] (2–5)", "type": "list", "required": true, "max_items": 5},
+  {"key": "title", "label": "title", "type": "text", "editable": true, "max_len": 50},
+  {"key": "mode", "label": "vehicle", "type": "select", "options": [["plane", "plane"], ["car", "car"], ["ship", "ship"]], "default": "plane"},
+  {"key": "unit", "label": "unit", "type": "select", "options": [["km", "km"], ["mi", "miles"]], "default": "km"},
+  {"key": "show_distance", "label": "distance odometer", "type": "select", "options": [["true", "show"], ["false", "hide"]], "default": "true"}
+ ],
+ "example": {
+  "template": "flight_route",
+  "say": "پژوهشگرها از تهران شروع کردند، به استانبول رفتند و آخر سر در لندن همان آزمایش را تکرار کردند.",
+  "title": "یک آزمایش، *سه* شهر",
+  "stops": [
+   {"place": "تهران", "label": "تهران"},
+   {"place": "استانبول", "label": "استانبول", "at": "استانبول"},
+   {"place": "لندن", "label": "لندن", "at": "لندن"}
+  ]
+ }
+}

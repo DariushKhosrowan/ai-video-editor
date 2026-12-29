@@ -1,0 +1,131 @@
+{
+ "name": "zoom_to_detail",
+ "label": "Zoom to detail (photo/document callout)",
+ "aliases": [
+  "callout",
+  "photo_callout",
+  "zoom-to-detail"
+ ],
+ "category": "media",
+ "description": "Full photo or document, then on the narration word the camera pushes into a detail; a hand-drawn circle (or box) draws around it, an arrow + label points at it, the rest darkens. focus: auto finds the subject in the picture; a typed focus that circles an empty area is moved to the subject or the ring is dropped (push-in only). Circles only on REAL evidence (PRINCIPLES #22): the image must be a real document / article / photo logged in img/LICENSES.md (not AI), the ring sits on the actual words or thing named, and the beat carries `source:`.",
+ "fields": [
+  {
+   "key": "image",
+   "label": "photo or document scan",
+   "type": "image",
+   "editable": true,
+   "required": true
+  },
+  {
+   "key": "focus",
+   "label": "auto (find the subject in the picture) or {x, y} in % of the image",
+   "type": "text",
+   "editable": true,
+   "default": "auto"
+  },
+  {
+   "key": "focus_lock",
+   "label": "keep the typed focus exactly (skip the subject check)",
+   "type": "boolean",
+   "default": false
+  },
+  {
+   "key": "zoom",
+   "label": "1–2.5",
+   "type": "number",
+   "editable": true,
+   "default": 1.8,
+   "min": 1,
+   "max": 2.5
+  },
+  {
+   "key": "radius",
+   "label": "circle radius px",
+   "type": "number",
+   "editable": true,
+   "default": 150,
+   "min": 60,
+   "max": 360
+  },
+  {
+   "key": "ring_aspect",
+   "label": "ring width ÷ height (≈3–4 hugs one line of text on a document; default circle 1.18, box 1.5)",
+   "type": "number",
+   "min": 0.5,
+   "max": 6
+  },
+  {
+   "key": "shape",
+   "label": "circle | box",
+   "type": "select",
+   "editable": true,
+   "options": [
+    "circle",
+    "box"
+   ],
+   "default": "circle"
+  },
+  {
+   "key": "ring",
+   "label": "draw the ring + arrow (false = plain push-in; required for any picture that is not a real, logged document/photo)",
+   "type": "boolean",
+   "default": true
+  },
+  {
+   "key": "label",
+   "label": "callout text next to the arrow",
+   "type": "text",
+   "editable": true,
+   "max_len": 40
+  },
+  {
+   "key": "label_side",
+   "label": "label_side",
+   "type": "select",
+   "editable": true,
+   "options": [
+    "left",
+    "right"
+   ]
+  },
+  {
+   "key": "at",
+   "label": "narration word that triggers the zoom",
+   "type": "text",
+   "editable": true
+  },
+  {
+   "key": "eyebrow",
+   "label": "eyebrow",
+   "type": "text",
+   "editable": true
+  },
+  {
+   "key": "caption",
+   "label": "caption",
+   "type": "textarea",
+   "editable": true,
+   "max_len": 90
+  },
+  {
+   "key": "caption_at",
+   "label": "caption_at",
+   "type": "text",
+   "editable": true
+  },
+  {
+   "key": "source",
+   "label": "source",
+   "type": "text",
+   "editable": true
+  }
+ ],
+ "example": {
+  "template": "zoom_to_detail",
+  "image": "asch-line-cards.jpg",
+  "focus": "auto",
+  "zoom": 1.7,
+  "label": "Which line *matches*?",
+  "at": "cards"
+ }
+}

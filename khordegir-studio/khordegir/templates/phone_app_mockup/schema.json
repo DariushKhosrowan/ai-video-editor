@@ -1,0 +1,24 @@
+{
+  "name": "phone_app_mockup",
+  "aliases": ["mobile-app", "نمایش-اپلیکیشن", "ماک‌آپ-گوشی"],
+  "order": 84,
+  "category": "متن، مقاله و آموزش (Passages & Reading)",
+  "label": "ماک‌آپ گوشی موبایل (Phone Mockup)",
+  "description": "قاب موبایل با رابط کاربری داخلی و برچسب‌های توضیحی ویژگی‌های اپلیکیشن",
+  "fields": [
+    { "key": "eyebrow", "label": "برچسب بالا (Eyebrow)", "type": "text", "editable": true },
+    { "key": "title", "label": "عنوان معرفی (Title)", "type": "text", "required": true, "editable": true },
+    { "key": "app_name", "label": "نام اپلیکیشن", "type": "text", "required": true, "editable": true },
+    { "key": "features", "label": "ویژگی‌ها (هر خط یک مورد)", "type": "list", "required": true, "editable": true }
+  ],
+  "example": {
+    "eyebrow": "معرفی اپلیکیشن",
+    "title": "مدیریت مالی هوشمند با *کیف پول نو*",
+    "app_name": "کیف پول نو",
+    "features": [
+      "دسته‌بندی خودکار تراکنش‌ها",
+      "گزارش‌های نموداری پیشرفته",
+      "پیش‌بینی هزینه‌های ماه آینده"
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+{
+ "name": "ec_xp_recap",
+ "label": "English Convey · level-up XP recap",
+ "aliases": ["xp_recap", "level_up", "جمع_بندی_درس"],
+ "category": "english-convey",
+ "order": 67,
+ "version": 2,
+ "description": "جمع‌بندی و لول‌آپ · Each phrase learned ticks in on a checklist (check draws, a \"+XP\" chip pops), the XP bar fills and the counter rolls up; when it tops out the level badge bursts: LEVEL UP, the ring completes, confetti, the new level lands.",
+ "fields": [
+  {"key": "items", "label": "phrases learned [{text, fa, at}] or \"text | fa\" (≤ 6)", "type": "list", "required": true, "max_items": 6},
+  {"key": "xp", "label": "total XP of the lesson", "type": "number", "min": 1, "max": 9999, "default": 150},
+  {"key": "level", "label": "new level, e.g. 3 or سطح ۳", "type": "text", "editable": true},
+  {"key": "level_from", "label": "level before (default: level − 1)", "type": "text", "editable": true},
+  {"key": "title", "label": "headline (default: امروز یاد گرفتی / Today you learned)", "type": "text", "editable": true, "max_len": 40},
+  {"key": "eyebrow", "label": "lesson tag", "type": "text", "editable": true},
+  {"key": "image", "label": "dim background photo", "type": "image", "editable": true}
+ ],
+ "example": {
+  "template": "ec_xp_recap",
+  "say": "امروز پنج چیز یاد گرفتی: break the ice، hit it off، how's it going، strike up a conversation و looking forward to. رفتی سطح سه!",
+  "items": ["break the ice | یخ جمع را شکستن", "hit it off | زود جور شدن", "How's it going? | سلام خودمانی", "strike up a conversation | سر صحبت را باز کردن", "looking forward to + ing | مشتاق بودن"],
+  "xp": 150,
+  "level": "3"
+ }
+}

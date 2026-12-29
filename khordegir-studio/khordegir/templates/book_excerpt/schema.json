@@ -1,0 +1,20 @@
+{
+  "name": "book_excerpt",
+  "aliases": ["book-quote", "گزیده-کتاب", "متن-منتخب-کتاب"],
+  "order": 83,
+  "category": "متن، مقاله و آموزش (Passages & Reading)",
+  "label": "گزیده کتاب و مقاله (Book Excerpt)",
+  "description": "نمایش متن منتخب کتاب با نقل‌قول بزرگ تحریریه، نام کتاب و نویسنده",
+  "fields": [
+    { "key": "eyebrow", "label": "برچسب بالا (Eyebrow)", "type": "text", "editable": true },
+    { "key": "quote", "label": "متن گزیده (Quote)", "type": "textarea", "required": true, "editable": true },
+    { "key": "book_title", "label": "نام کتاب", "type": "text", "required": true, "editable": true },
+    { "key": "author", "label": "نویسنده", "type": "text", "editable": true }
+  ],
+  "example": {
+    "eyebrow": "گزیده کتاب",
+    "quote": "بیشتر شکست‌های ما در زندگی ناشی از عمل بدون فکر نیست، بلکه نتیجه عدم تمرکز روی مهم‌ترین مسئله است.",
+    "book_title": "تفکر، سریع و کند",
+    "author": "دنیل کانمن"
+  }
+}

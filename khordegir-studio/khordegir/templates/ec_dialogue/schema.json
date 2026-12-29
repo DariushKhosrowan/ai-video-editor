@@ -1,0 +1,28 @@
+{
+ "name": "ec_dialogue",
+ "label": "English Convey · dialogue scene (chat bubbles + Persian under each line)",
+ "aliases": ["english_dialogue", "dialogue_bubbles", "مکالمه_انگلیسی"],
+ "category": "english-convey",
+ "order": 65,
+ "version": 2,
+ "description": "مکالمه با حباب‌های چت · Over a dim photo of the scene, two speakers (A left, B right) exchange lines: a typing indicator, then the bubble pops with the English line and its Persian translation under a hairline; *accent* marks the phrase being taught; the column scrolls when it needs room. Each message lands on its `at` word, else on a reading rhythm.",
+ "fields": [
+  {"key": "messages", "label": "messages [{who: A|B, text (English), fa, at}] (≤ 6)", "type": "list", "required": true, "max_items": 6},
+  {"key": "names", "label": "speaker names: Sara | Ali", "type": "text", "editable": true},
+  {"key": "title", "label": "scene chip, e.g. At a party · در مهمانی", "type": "text", "editable": true, "max_len": 40},
+  {"key": "eyebrow", "label": "lesson tag", "type": "text", "editable": true},
+  {"key": "image", "label": "scene photo (dimmed)", "type": "image", "editable": true}
+ ],
+ "example": {
+  "template": "ec_dialogue",
+  "say": "ببین در یک مهمانی چطور شروع می‌شود. Hi, I don't think we've met. Nice to meet you. So, how do you know the host?",
+  "names": "Sara | Ali",
+  "title": "در یک مهمانی · At a party",
+  "messages": [
+   {"who": "A", "text": "Hi! *I don't think we've met.* I'm Sara.", "fa": "سلام! فکر نکنم همدیگر را دیده باشیم. من سارا هستم.", "at": "hi"},
+   {"who": "B", "text": "*Nice to meet you*, Sara. I'm Ali.", "fa": "از آشنایی‌ات خوشحالم سارا. من علی هستم.", "at": "nice"},
+   {"who": "A", "text": "So, *how do you know* the host?", "fa": "خب، میزبان را از کجا می‌شناسی؟", "at": "so"}
+  ],
+  "image": "../assets/dinner-party-wine.jpg"
+ }
+}

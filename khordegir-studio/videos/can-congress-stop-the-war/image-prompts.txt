@@ -1,0 +1,78 @@
+# Can Congress Stop Trump's War? — image sources
+# Real photos (Wikimedia Commons) are listed with their source page; AI illustrations with the exact prompt used (Hark image generator).
+
+img/b002-capitol-night.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:US_Capitol_Building_at_night_Jan_2006.jpg · Public domain
+img/b003-house-chamber.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:View_of_the_House_Chamber_in_the_United_States_Capitol_as_President_Gerald_R._Ford_Addresses_a_Joint_Session_of_Congress_-_NARA_-_12082587.jpg · Public domain
+img/b004-white-house-north.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:White_House_DC.JPG · CC BY-SA 3.0
+img/b005-capitol-dusk.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:Capitol_at_Dusk_2.jpg · CC BY-SA 3.0
+img/b006-constitution-article-1-sec-8.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:Constitution_of_the_United_States,_page_2.jpg · Public domain
+img/b007-war-of-1812-constitution-guerriere.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:Thomas_Birch_-_Engagement_Between_the_%22Constitution%22_and_the_%22Guerri%C3%A8re%22.jpg · Public domain
+img/b007-wwi-168th-infantry.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:168th_Infantry_-_French_and_American_raiding_party,_Badonviller,_France,_March_17,_1918.jpg · Public domain
+img/b007-vietnam-1966-helicopters.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:UH-1D_helicopters_in_Vietnam_1966.jpg · Public domain
+img/b008-capitol-west-front.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:United_States_Capitol_west_front_edit2.jpg · Public domain
+img/b008-white-house-south.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:WhiteHouseSouthFacade.JPG · CC BY-SA 3.0
+img/b011-house-floor-joint-session.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:Obama_Jobs_Speech_to_Joint_Session_of_Congress.jpg · Public domain
+img/b012-thomas-massie-official.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:Thomas_Massie_official_portrait.jpg · GFDL
+img/b013-ro-khanna-official.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:Ro_Khanna,_official_portrait,_115th_Congress.jpg · Public domain
+img/b015-capitol-dome.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:US_Capitol_dome_Jan_2006.jpg · CC BY 2.5
+img/b017-senate-in-session.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:Senate_in_session.jpg · Public domain
+img/b018-capitol-senate-wing.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:Capitol-Senate.JPG · Public domain
+img/b019-independence-hall-night.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:Independence_Hall_at_Night.jpg · CC BY-SA 4.0
+img/b020-independence-hall.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:Independence_Hall.jpg · CC BY-SA 2.5
+img/b021-assembly-room-1787.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:Assembly_Room,_Independence_Hall,_Philadelphia.jpg · CC BY 2.0
+img/b023-signing-of-the-constitution.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:Scene_at_the_Signing_of_the_Constitution_of_the_United_States.jpg · Public domain
+img/b023-senate-chamber-1873.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:US_Senate_Chamber_c1873.jpg · Public domain
+img/b028-federal-hall-1789.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:Federal_Hall,_N.Y._1789_ppmsca.15703.jpg · Public domain
+img/b029-fisher-ames.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:Gilbert_Stuart_-_Fisher_Ames_-_NPG.79.215_-_National_Portrait_Gallery.jpg · Public domain
+img/b030-federal-hall-today.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:Federal_Hall_NYC.jpg · Public domain
+img/b033-charles-sumner-portrait.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:Charles_Sumner_Brady-Handy.jpg · Public domain
+img/b033-preston-brooks-portrait.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:Portrait_of_politician_Preston_Brooks_LCCN2017658955_(cropped).jpg · Public domain
+img/b036-fort-sumter-1861.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:Bombardment_of_Fort_Sumter,_Charleston_Harbor.jpg · Public domain
+img/b037-capitol-1861-unfinished-dome.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:LincolnInauguration1861a.jpg · Public domain
+img/b038-abraham-lincoln.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:Abraham_Lincoln_O-77_matte_collodion_print.jpg · Public domain
+img/b040-andrew-johnson.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:Andrew_Johnson_photo_portrait_head_and_shoulders,_c1870-1880-Edit1.jpg · Public domain
+img/b041-civil-rights-bill-1866.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:Flickr_-_USCapitol_-_Civil_Rights_Bill_Passes,_1866.jpg · Public domain
+img/b042-impeachment-tickets-1868.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:Two_admission_cards_to_the_U.S._Senate_impeachment_proceedings_(for_President_Andrew_Johnson),_May_16,_1868.jpg · Public domain
+img/b043-senate-class-photo.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:111th_US_Senate_class_photo.jpg · Public domain
+img/b045-constitution-page-1.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:Constitution_of_the_United_States_-_DPLA_-_9ca804144bd5965e992ae3528bc3c6a3_(page_1).jpg · Public domain
+img/b046-battle-of-lake-erie-1813.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:Battle_of_Lake_Erie.jpg · Public domain
+img/b048-uss-maine-1898.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:USS_Maine_entering_Havana_harbor_HD-SN-99-01929.JPEG · Public domain
+img/b050-wilson-asks-congress-1917.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:President_Woodrow_Wilson_asking_Congress_to_declare_war_on_Germany,_2_April_1917.jpg · Public domain
+img/b051-pearl-harbor-1941.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:The_USS_Arizona_(BB-39)_burning_after_the_Japanese_attack_on_Pearl_Harbor_-_NARA_195617_-_Edit.jpg · Public domain
+img/b052-fdr-signs-declaration-1941.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:Franklin_Roosevelt_signing_declaration_of_war_against_Japan.jpg · Public domain
+img/b054-korea-1950-24th-infantry.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:24th_Infantry_in_Korea.jpg · Public domain
+img/b055-korea-1950-task-force-smith.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:Task_Force_Smith.jpg · Public domain
+img/b056-harry-truman.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:Harry_S_Truman_-_NARA_-_530677_(2).jpg · Public domain
+img/b058-uss-maddox.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:USS_Maddox_(DD-731)_underway_at_sea,_circa_the_early_1960s_(NH_97900).jpg · Public domain
+img/b060-lbj-signs-tonkin-resolution.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:President_Lyndon_B._Johnson_signs_Gulf_of_Tonkin_resolution_-_NARA_-_192484.jpg · Public domain
+img/b063-vietnam-protest-dc-1971.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:Vietnam_War_protest_in_Washington_DC_April_1971.jpg · CC BY-SA 3.0
+img/b065-richard-nixon.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:Richard_Nixon_presidential_portrait.jpg · Public domain
+img/b067-donald-trump-official-portrait.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:Donald_Trump_official_portrait.jpg · Public domain
+img/b067-thomas-massie-official-portrait.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:Thomas_Massie_official_portrait.jpg · GFDL
+img/b072-treasury-building.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:United_States_Treasury_Building.JPG · CC BY-SA 3.0
+img/b075-march-on-the-pentagon-1967.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:Vietnam_War_protestors_at_the_March_on_the_Pentagon.jpg · Public domain
+img/b077-treasury-gallatin-statue.jpg | REAL PHOTO · https://commons.wikimedia.org/wiki/File:U.S._Treasury_Building_and_Albert_Gallatin_Statue.jpg · CC BY-SA 4.0
+img/b001-vote-board.jpg | A large dark electronic vote tally board on the wall of a grand legislative chamber, rows of tiny green and red indicator lights glowing, blurred ornate ceiling, cinematic documentary still, 16:9 wide landscape, moody low-key lighting, deep navy and warm amber palette, shallow depth of field, no people's faces, no text, no logos, no watermark
+img/b010-committee-folders.jpg | A stack of manila government folders, one tied with red string going into a deep filing drawer, a rubber stamp and ink pad, cinematic documentary still, 16:9 wide landscape, moody low-key lighting, deep navy and warm amber palette, shallow depth of field, no people's faces, no text, no logos, no watermark
+img/b014-nameplates.jpg | Four blank polished brass nameplates in a row on a dark wooden legislative desk, each lit by its own small spotlight, cinematic documentary still, 16:9 wide landscape, moody low-key lighting, deep navy and warm amber palette, shallow depth of field, no people's faces, no text, no logos, no watermark
+img/b016-statement.jpg | A single typed official statement sheet on a dark desk under a cold blue desk lamp, text unreadable, a fountain pen across it, cinematic documentary still, 16:9 wide landscape, moody low-key lighting, deep navy and warm amber palette, shallow depth of field, no people's faces, no text, no logos, no watermark
+img/b022-crown-dissolve.jpg | An ornate 18th-century royal crown on a velvet cushion dissolving into golden dust and smoke, cinematic documentary still, 16:9 wide landscape, moody low-key lighting, deep navy and warm amber palette, shallow depth of field, no people's faces, no text, no logos, no watermark
+img/b024-quill-candle.jpg | A feather quill writing on aged parchment by candlelight on an 18th-century wooden desk, ink pot, wax seal, cinematic documentary still, 16:9 wide landscape, moody low-key lighting, deep navy and warm amber palette, shallow depth of field, no people's faces, no text, no logos, no watermark
+img/b026-sword-quill.jpg | A steel sword and a feather quill crossed on aged parchment, lit by a single candle, cinematic documentary still, 16:9 wide landscape, moody low-key lighting, deep navy and warm amber palette, shallow depth of field, no people's faces, no text, no logos, no watermark
+img/b032-broken-cane.jpg | A broken wooden walking cane beside an empty 19th-century mahogany desk in a grand old legislative chamber, an overturned inkwell, no people, no violence shown, cinematic documentary still, 16:9 wide landscape, moody low-key lighting, deep navy and warm amber palette, shallow depth of field, no people's faces, no text, no logos, no watermark
+img/b035-gavel.jpg | A wooden gavel resting on its sound block on a dark legislative desk, a single beam of light, cinematic documentary still, 16:9 wide landscape, moody low-key lighting, deep navy and warm amber palette, shallow depth of field, no people's faces, no text, no logos, no watermark
+img/b059-radar.jpg | A vintage 1960s naval radar scope glowing green in a dark warship control room at night, cinematic documentary still, 16:9 wide landscape, moody low-key lighting, deep navy and warm amber palette, shallow depth of field, no people's faces, no text, no logos, no watermark
+img/b064-hourglass.jpg | An hourglass with golden sand running on a dark desk beside a military field map, cinematic documentary still, 16:9 wide landscape, moody low-key lighting, deep navy and warm amber palette, shallow depth of field, no people's faces, no text, no logos, no watermark
+img/b066-clock-1159.jpg | An antique brass wall clock reading 11:59 in a dim marble government corridor at night, a single warm lamp, cinematic documentary still, 16:9 wide landscape, moody low-key lighting, deep navy and warm amber palette, shallow depth of field, no people's faces, no text, no logos, no watermark
+img/b068-two-thirds.jpg | A grand semicircular legislative chamber seen from above, empty seats, two thirds of the seats glowing gold, cinematic documentary still, 16:9 wide landscape, moody low-key lighting, deep navy and warm amber palette, shallow depth of field, no people's faces, no text, no logos, no watermark
+img/b069-clock-spin.jpg | A vintage brass wall clock with its hands blurred spinning fast in a dark wood-paneled hallway, cinematic documentary still, 16:9 wide landscape, moody low-key lighting, deep navy and warm amber palette, shallow depth of field, no people's faces, no text, no logos, no watermark
+img/b073-vault.jpg | A massive round steel bank vault door standing open, stacks of banded cash on metal shelves, cinematic documentary still, 16:9 wide landscape, moody low-key lighting, deep navy and warm amber palette, shallow depth of field, no people's faces, no text, no logos, no watermark
+img/b074-ledger.jpg | A heavy old ledger book open on a desk beside a brass inkwell and stacks of silver coins, an 18th-century treasury office, candlelight, cinematic documentary still, 16:9 wide landscape, moody low-key lighting, deep navy and warm amber palette, shallow depth of field, no people's faces, no text, no logos, no watermark
+img/b078-scale.jpg | Antique brass scales tipping on a dark marble table, gold coins in one pan and a battered steel army helmet in the other, cinematic documentary still, 16:9 wide landscape, moody low-key lighting, deep navy and warm amber palette, shallow depth of field, no people's faces, no text, no logos, no watermark
+img/b081-jan3.jpg | A desk calendar on a dark wooden desk in a government office showing a large number 3 and the word JANUARY, snow through the window, cinematic documentary still, 16:9 wide landscape, moody low-key lighting, deep navy and warm amber palette, shallow depth of field, no people's faces, no text, no logos, no watermark
+img/b083-veto-desk.jpg | A heavy red rubber stamp poised above an official document on a dark wooden desk under a green banker's lamp at night, a fountain pen beside it, cinematic documentary still, 16:9 wide landscape, moody low-key lighting, deep navy and warm amber palette, shallow depth of field, no people's faces, no text, no logos, no watermark
+img/b083-paths.jpg | Two paths diverging in a misty winter field at dawn, a lone bare tree at the fork, cinematic documentary still, 16:9 wide landscape, moody low-key lighting, deep navy and warm amber palette, shallow depth of field, no people's faces, no text, no logos, no watermark
+img/b085-parchment-dark.jpg | Aged parchment in near darkness, a candle just extinguished beside it with a thin curl of smoke, cinematic documentary still, 16:9 wide landscape, moody low-key lighting, deep navy and warm amber palette, shallow depth of field, no people's faces, no text, no logos, no watermark
+img/b086-ai-chip.jpg | A glowing computer microchip on a polished marble surface in front of blurred classical columns, cinematic documentary still, 16:9 wide landscape, moody low-key lighting, deep navy and warm amber palette, shallow depth of field, no people's faces, no text, no logos, no watermark
+
+thumbnail.jpg | composed in the browser from two real photos (Capitol at night + White House north facade), drawn red-white crack, Montserrat 900 text WHO DECIDES WAR?

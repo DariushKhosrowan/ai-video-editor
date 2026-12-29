@@ -1,0 +1,47 @@
+/* Word Levels (wordlevels.js) — builds on wordplay.css (.wp-*); theme tokens only (theme.css), light + dark.
+   Cheap on purpose: no canvas, no blur; only transform + opacity animate. */
+dialog.wl { width: min(820px, 95vw); }
+.wl-map, .wl-worldview, .wl-study { display: flex; flex-direction: column; gap: 12px; }
+.wl-nextbtn { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 12px 16px; border-radius: 12px;
+  border: 1px solid var(--k-acc-line); background: var(--k-acc-fill); color: var(--k-on-acc); cursor: pointer; font-size: 16px; line-height: 1.35; }
+.wl-nextbtn small { opacity: .8; }
+.wl-nextbtn kbd { margin-left: auto; }
+.wl-nexticon { font-size: 34px; }
+.wl-overall { display: flex; flex-direction: column; gap: 6px; color: var(--k-text-dim); font-size: 13px; }
+.wl-meter { display: block; height: 6px; border-radius: 6px; background: var(--k-control); overflow: hidden; width: 100%; }
+.wl-meter i { display: block; height: 100%; background: var(--k-acc-fill); transform-origin: left; transform: scaleX(0); transition: transform .3s ease; }
+.wl-worlds { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+.wl-world { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px 12px; border-radius: 12px; cursor: pointer;
+  background: var(--k-control); border: 1px solid var(--k-line-strong); color: var(--k-text); text-align: left; touch-action: manipulation; }
+.wl-world:hover { background: var(--k-hover); }
+.wl-world small { color: var(--k-text-dim); }
+.wl-world.done { border-color: var(--k-ok); }
+.wl-ico { font-size: 26px; line-height: 1; }
+.wl-wname { font-weight: 700; color: var(--k-text-strong); }
+.wl-feed { font-size: 13px; color: var(--k-text-dim); }
+.wl-head { display: flex; align-items: center; gap: 10px; }
+.wl-back { background: none; border: 1px solid var(--k-line-strong); border-radius: 8px; padding: 5px 10px; cursor: pointer; color: var(--k-text); white-space: nowrap; }
+.wl-back:hover { background: var(--k-hover); }
+.wl-band { display: flex; flex-direction: column; gap: 6px; }
+.wl-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; }
+.wl-tile { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: 10px; cursor: pointer; min-height: 56px;
+  background: var(--k-control); border: 1px solid var(--k-line-strong); color: var(--k-text); touch-action: manipulation; }
+.wl-tile b { font-size: 17px; }
+.wl-tile:hover:not(:disabled) { background: var(--k-hover); }
+.wl-tile:disabled { opacity: .45; cursor: default; }
+.wl-tile.passed .wl-stars { color: var(--k-acc); }
+.wl-tile.cur { border-color: var(--k-acc-line); box-shadow: 0 0 0 1px var(--k-acc-line) inset; }
+.wl-stars { font-size: 12px; letter-spacing: 1px; color: var(--k-text-dim); }
+.wl-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 8px; max-height: 52vh; overflow: auto; padding-right: 2px; }
+.wl-card { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 10px; background: var(--k-control); border: 1px solid var(--k-line); }
+.wl-card b { font-size: 17px; color: var(--k-text-strong); }
+.wl-emo { width: 40px; height: 40px; flex: none; }
+.wl-mean { font-size: 14px; color: var(--k-text); line-height: 1.4; margin-top: 2px; }
+.wl-mean i { color: var(--k-text-dim); }
+.wl-bigstars { display: flex; justify-content: center; gap: 8px; font-size: 46px; color: var(--k-line-strong); }
+.wl-bigstars span.on { color: var(--k-acc); animation: wl-star .45s ease-out both; animation-delay: var(--d); }
+@keyframes wl-star { from { transform: scale(.3); opacity: 0; } 70% { transform: scale(1.2); opacity: 1; } to { transform: scale(1); } }
+@media (max-width: 560px) { .wl-cards { grid-template-columns: 1fr; } .wl-worlds { grid-template-columns: 1fr 1fr; } }
+@media (prefers-reduced-motion: reduce) { .wl-bigstars span.on { animation: none; } .wl-meter i { transition: none; } }
+body.recording dialog.wl { display: none; }
+.wl-end .wp-burst { top: 120px; }

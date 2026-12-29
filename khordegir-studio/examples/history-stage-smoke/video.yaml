@@ -1,0 +1,42 @@
+# history-stage-smoke — Phase 1.3 smoke project of the historical documentary visual system.
+# One history_map beat through the real pipeline (project.py → stage.html → render.py → ffmpeg):
+# the registry's synthetic base map, one place marker + label from the data, one deterministic camera move.
+# Synthetic placeholders only: no real place, date or historical claim. No audio (silent 5 s clip).
+#   python3 -m khordegir lint examples/history-stage-smoke
+#   python3 -m khordegir render examples/history-stage-smoke --fps 30 -o /tmp/hist-smoke
+title: "Historical stage smoke (synthetic)"
+theme: mazda-living-atlas
+seed: 7
+presenter: hidden
+history:
+  contract: hsd/1.0.0
+  asset_registry: builtin
+  assets: [map.synthetic.open_valley]
+  sources:
+    - id: src.synthetic.fixture
+      title: "Synthetic fixture note"
+      type: editorial_note
+      note: "Placeholder data for engine tests; supports no historical claim."
+slides:
+  - template: history_map
+    say: "A small settlement grew where the river leaves the hills."
+    duration: 5
+    seed: 3
+    id: scene.synthetic.ford
+    title: "Synthetic valley"
+    period_label: "Synthetic period (no real date)"
+    coordinate_space: map_viewbox
+    map_asset: map.synthetic.open_valley
+    places:
+      - id: place.synthetic.ford
+        label: "Ford settlement"
+        x: 0.4
+        y: 0.62
+        certainty: medium
+        kind: settlement
+        priority: primary
+        source_refs: [src.synthetic.fixture]
+    events:
+      - {id: ev.reveal, action: reveal, at_s: 0, duration_s: 0.8, ease: soft_out}
+      - {id: ev.ford, action: place, target: place.synthetic.ford, at_s: 0.9, duration_s: 0.6, ease: gentle_settle}
+    camera: {from: {x: 0.5, y: 0.5, zoom: 1}, to: {x: 0.42, y: 0.6, zoom: 1.6}, at_s: 0.3, duration_s: 2.2, ease: slow_in_out}

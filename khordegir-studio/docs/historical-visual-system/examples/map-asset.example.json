@@ -1,0 +1,35 @@
+{
+  "id": "map.demo.open_valley",
+  "file": "assets/demo/maps/open-valley.svg",
+  "license": "SYNTHETIC DEVELOPMENT PLACEHOLDER — no production rights asserted",
+  "rights_verified": false,
+  "period": "Generic synthetic demo",
+  "region": "No real region",
+  "coordinate_system": {
+    "source_space": "svg_viewbox",
+    "render_space": "map_viewbox",
+    "projection": "svg_viewbox",
+    "calibration": {
+      "method": "native_viewbox",
+      "notes": "Synthetic diagram coordinate space; not georeferenced."
+    }
+  },
+  "layers": [
+    {
+      "id": "terrain",
+      "kind": "terrain",
+      "z": 10,
+      "file": "assets/demo/maps/layers/terrain.svg",
+      "period": "Synthetic"
+    },
+    {
+      "id": "river",
+      "kind": "river",
+      "z": 20,
+      "file": "assets/demo/maps/layers/river.svg",
+      "period": "Synthetic"
+    }
+  ],
+  "source_refs": [],
+  "notes": "Not a real historical battlefield."
+}

@@ -1,0 +1,99 @@
+{
+  "name": "number_morph",
+  "label": "عدد که به عدد دیگر تبدیل می‌شود (Number Morph)",
+  "description": "Guess vs reality as ONE continuous data animation across beats: a number counts in with people figures, then collapses into the real number, then the ratio. phase: guess | reality | compare.",
+  "aliases": [
+    "number-morph",
+    "guess-vs-reality"
+  ],
+  "category": "عدد",
+  "fields": [
+    {
+      "key": "phase",
+      "label": "phase (guess|reality|compare)",
+      "type": "text",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "from_value",
+      "label": "first number",
+      "type": "text",
+      "required": true,
+      "editable": true
+    },
+    {
+      "key": "to_value",
+      "label": "second number",
+      "type": "text",
+      "required": true,
+      "editable": true
+    },
+    {
+      "key": "from_label",
+      "label": "label of first",
+      "type": "text",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "to_label",
+      "label": "label of second",
+      "type": "text",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "caption",
+      "label": "caption under first",
+      "type": "textarea",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "to_caption",
+      "label": "caption under second",
+      "type": "textarea",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "ratio",
+      "label": "ratio hero (e.g. ≈3×)",
+      "type": "text",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "ratio_label",
+      "label": "ratio caption",
+      "type": "text",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "source",
+      "label": "source",
+      "type": "text",
+      "required": false,
+      "editable": false
+    },
+    {
+      "key": "compare_word",
+      "label": "compare_word",
+      "type": "text",
+      "required": false,
+      "editable": false
+    }
+  ],
+  "example": {
+    "phase": "reality",
+    "from_value": "7.2",
+    "to_value": "2.3",
+    "from_label": "THEIR GUESS",
+    "to_label": "REALITY",
+    "caption": "people they expected to ask",
+    "to_caption": "people they actually needed",
+    "say": "They guessed 7.2 people. In reality they needed 2.3."
+  }
+}

@@ -1,0 +1,108 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><title>Teleprompter</title>
+<style>
+@font-face{font-family:V;src:url("fonts/Vazirmatn-Bold.ttf")}
+html,body{margin:0;background:#000;color:#fff;font-family:V,Vazirmatn,Tahoma,sans-serif;overflow:hidden;height:100%}
+#bar{position:fixed;top:0;left:0;right:0;background:#111;color:#FFD600;font-size:22px;padding:8px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:2}
+#bar-end{display:flex;align-items:center;gap:12px}
+#next{color:#9E9E9E}
+#focusBtn{background:#222;color:#FFD600;border:1px solid rgba(255,214,0,.45);border-radius:6px;padding:4px 10px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
+#focusBtn:hover{background:#333}
+#wrap{position:absolute;top:50px;bottom:122px;left:0;right:0;overflow:hidden;cursor:pointer}
+#txt{padding:30px 6%;font-size:var(--fs,46px);line-height:1.75;text-align:left;white-space:pre-wrap;word-break:break-word}
+#txt .cur{color:#fff}
+#guide{position:fixed;top:32%;left:0;right:0;height:3px;background:rgba(255,214,0,.35);z-index:1;pointer-events:none}
+body.mirror #wrap{transform:scaleX(-1)}
+#help{position:fixed;bottom:2px;left:10px;font-size:13px;color:#555}
+#tl{position:fixed;bottom:22px;left:10px;right:10px;height:64px;display:flex;gap:6px;z-index:3;direction:ltr}
+.act{position:relative;background:#222;border-radius:8px;overflow:hidden;color:#bbb;font-size:15px;padding:6px 8px;box-sizing:border-box}
+.act.done{background:#1B5E20;color:#fff}.act.rec{background:#B71C1C;color:#fff;animation:p 1s infinite}
+.act.here{outline:3px solid #FFD600}
+@keyframes p{50%{background:#E53935}}
+.act b{display:block;font-size:16px}
+#tot{position:fixed;bottom:92px;left:14px;font-size:16px;color:#9E9E9E;z-index:3}
+#recdot{position:fixed;top:60px;left:16px;font-size:22px;color:#E53935;z-index:3;display:none}
+body.focus-mode #bar,body.focus-mode #guide,body.focus-mode #help,body.focus-mode #recdot,body.focus-mode #tot,body.focus-mode #tl{display:none!important}
+body.focus-mode #wrap{position:fixed;inset:0;top:0;bottom:0;left:0;right:0;display:flex;flex-direction:column;justify-content:center;align-items:stretch;overflow:hidden;cursor:pointer}
+body.focus-mode #txt{padding:4vh 5vw;box-sizing:border-box;width:100%;font-size:var(--fs,46px);line-height:1.5;text-align:left;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+#txt{direction:ltr;font-family:Inter,'Segoe UI',Arial,sans-serif}</style></head><body>
+<div id="bar"><span id="where"></span><span id="bar-end"><span id="next"></span><button id="focusBtn" type="button" aria-pressed="false" title="Focus mode / max text (F)">Focus (F)</button></span></div><div id="guide"></div>
+<div id="wrap"><div id="txt"></div></div>
+<div id="help">←/→ or click: step · Space: auto-scroll · ↑/↓ speed · +/- size · M mirror · F focus</div>
+<script>window.TOTAL_HINT="12:47";
+const S=[{"n": 1, "act": 1, "lay": "full-frame slide", "slide": 1, "time": "", "text": "In London and Paris, the Second World War in Europe ended on the eighth of May, 1945. [pause 1s] In Moscow, it ended on the ninth. Same surrender, same signatures, a different day. And that is only the last day."}, {"n": 2, "act": 1, "lay": "full-frame slide", "slide": 2, "time": "", "text": "Ask when the war began, and the answers multiply. The first of September 1939, in Polish and British memory. The twenty-second of June 1941, in the official Soviet and Russian story. December 1941, for many Americans. And since 2017, China's official history says 1931."}, {"n": 3, "act": 1, "lay": "full-frame slide", "slide": 3, "time": "", "text": "One war, at least four beginnings. [pause 1s] So why does almost every country that fought it tell a different story? And what does each story need to leave out to make sense?"}, {"n": 4, "act": 2, "lay": "full-frame slide", "slide": 4, "time": "", "text": "Start with the record. The German surrender, signed in Berlin, came into force at one minute past eleven at night on the eighth of May, Central European time. In Moscow it was already one minute past midnight, on the ninth. The calendar split before anyone argued about it."}, {"n": 5, "act": 2, "lay": "full-frame slide", "slide": 5, "time": "", "text": "The war itself had begun long before. In 1931, Japan seized Manchuria; in 1937, full war spread across China. On the first of September 1939, Germany invaded Poland. Two days later, Britain and France declared war. On the seventeenth of September, the Soviet Union invaded Poland from the east."}, {"n": 6, "act": 2, "lay": "full-frame slide", "slide": 6, "time": "", "text": "In June 1941, Germany turned on the Soviet Union. In December, Japan attacked Pearl Harbor, and the United States entered the war. Across occupied Europe, around six million Jews were murdered in the Holocaust."}, {"n": 7, "act": 2, "lay": "full-frame slide", "slide": 7, "time": "", "text": "In August 1945, atomic bombs destroyed Hiroshima and Nagasaki, and Japan surrendered. Historians estimate that sixty to seventy-five million people died in the war, from fighting, murder, famine and disease. Those are the events. The memories begin with what each country lived through."}, {"n": 8, "act": 3, "lay": "full-frame slide", "slide": 8, "time": "", "text": "The first memory is told in Russia, and was told in the Soviet Union before it, as the Great Patriotic War. The name dates it from the twenty-second of June 1941 to the ninth of May 1945. It is a war of defence, of the homeland against an invader."}, {"n": 9, "act": 3, "lay": "full-frame slide", "slide": 9, "time": "", "text": "And its cost was immense. The Soviet Union lost about twenty-seven million people, soldiers and civilians, though the exact figure is disputed. In the Soviet era, the official number was twenty million. Almost every family lost someone."}, {"n": 10, "act": 3, "lay": "full-frame slide", "slide": 10, "time": "", "text": "Leningrad was besieged for eight hundred and seventy-two days. Estimates of the dead there alone run to about one and a half million, most of them from hunger. These are the memories grandparents passed down at kitchen tables, long before any state organised them."}, {"n": 11, "act": 3, "lay": "full-frame slide", "slide": 11, "time": "", "text": "In 2012, in the Siberian city of Tomsk, families began marching on Victory Day carrying portraits of relatives who had fought. They called it the Immortal Regiment. By 2015 it had national status, and the president himself joined the march. [pause 1s] Critics, among them one of its founders, say the state has turned private grief into a political parade."}, {"n": 12, "act": 3, "lay": "full-frame slide", "slide": 12, "time": "", "text": "But there is another side to this story. A war that begins in 1941 leaves out 1939. In August that year, the Soviet Union and Nazi Germany signed a pact of non-aggression, with a secret protocol dividing Eastern Europe between them."}, {"n": 13, "act": 3, "lay": "full-frame slide", "slide": 13, "time": "", "text": "For fifty years, Soviet officials denied the protocol existed. Only in December 1989 did the Congress of People's Deputies confirm it, and condemn it. [pause 1s] In Warsaw, Vilnius or Riga, that pact is not a footnote. It is where their war begins."}, {"n": 14, "act": 4, "lay": "full-frame slide", "slide": 14, "time": "", "text": "The second memory is the one many of us grew up with in English. In 1998 the American broadcaster Tom Brokaw called the generation who fought it the greatest generation. The phrase stuck."}, {"n": 15, "act": 4, "lay": "full-frame slide", "slide": 15, "time": "", "text": "In this telling, a peaceful democracy was attacked, rose to the challenge, liberated Europe from the beaches of Normandy, and came home to build the modern world. [pause 1s] A clear villain, a just cause, and a victory that seemed to prove both."}, {"n": 16, "act": 4, "lay": "full-frame slide", "slide": 16, "time": "", "text": "Not everyone told it so simply. In 1984 the oral historian Studs Terkel published interviews with people who had lived through it. He called the book The Good War, and he printed those words inside quotation marks."}, {"n": 17, "act": 4, "lay": "full-frame slide", "slide": 17, "time": "", "text": "In Britain, the memory has its own shape: standing alone in 1940. On the eighteenth of June that year, Winston Churchill told the House of Commons that if the empire lasted a thousand years, men would still say: this was their finest hour."}, {"n": 18, "act": 4, "lay": "full-frame slide", "slide": 18, "time": "", "text": "That memory has been examined too. In 1991, the historian Angus Calder published The Myth of the Blitz, questioning the legend of a country perfectly united under the bombs. It revisited his own earlier, admiring history of what he had called the People's War."}, {"n": 19, "act": 4, "lay": "full-frame slide", "slide": 19, "time": "", "text": "Memories also travel. In May 1945, the French polling institute IFOP asked which nation had done most to defeat Germany. Fifty-seven per cent said the Soviet Union; twenty per cent, the United States. In 2015, the same question gave the opposite answer: fifty-four per cent for the United States, twenty-three for the Soviet Union."}, {"n": 20, "act": 4, "lay": "full-frame slide", "slide": 20, "time": "", "text": "Nothing new had been discovered about the Eastern Front. [pause 1s] What had changed was seventy years of films, schoolbooks and a Cold War, deciding which part of the story people heard."}, {"n": 21, "act": 5, "lay": "full-frame slide", "slide": 21, "time": "", "text": "And this is where the accounts diverge most sharply: among the countries that lost. In West Germany, for decades, the eighth of May was remembered by many as a day of defeat and collapse."}, {"n": 22, "act": 5, "lay": "full-frame slide", "slide": 22, "time": "", "text": "On the eighth of May 1985, President Richard von Weizsäcker began a speech to the Bundestag with a simple observation. Many nations were commemorating that day, he said, and every nation was doing so with different feelings, depending on its fate."}, {"n": 23, "act": 5, "lay": "full-frame slide", "slide": 23, "time": "", "text": "Then he said what many in his audience had avoided. The eighth of May was a day of liberation, including for Germans, from the inhumanity and tyranny of the National Socialist regime. There was no reason, he added, to take part in victory celebrations."}, {"n": 24, "act": 5, "lay": "full-frame slide", "slide": 24, "time": "", "text": "In Japan, the memory took a different path. In Hiroshima, the ruined dome above the river became a memorial to peace, and in 1996, a UNESCO World Heritage Site. [pause 1s] Delegates from China and the United States had reservations, and the United States dissociated itself from the decision."}, {"n": 25, "act": 5, "lay": "full-frame slide", "slide": 25, "time": "", "text": "China's delegates worried the dome could be used to play down the far larger losses of the countries Japan had invaded. The American delegation said a war site needed its historical context. One ruin; three governments; three readings."}, {"n": 26, "act": 5, "lay": "full-frame slide", "slide": 26, "time": "", "text": "In Tokyo, Yasukuni Shrine honours Japan's war dead. In 1978 its head priest secretly enshrined fourteen men convicted, or accused, of the most serious war crimes at the Tokyo tribunal. Visits by Japanese politicians have drawn protests from China and South Korea ever since."}, {"n": 27, "act": 5, "lay": "full-frame slide", "slide": 27, "time": "", "text": "In China, the deepest wound has a name and a date. Between December 1937 and March 1938, after taking Nanjing, then the capital, Japanese troops killed prisoners and civilians on a massive scale, and raped many thousands of women. [pause 1s] For decades it was argued over in Japan, and taught very differently on either side of the sea."}, {"n": 28, "act": 5, "lay": "full-frame slide", "slide": 28, "time": "", "text": "Memory built its own monuments. The Memorial Hall in Nanjing opened in 1985 and commemorates, in its words, more than three hundred thousand victims. Historians' estimates range more widely, from about forty thousand to over three hundred thousand; many recent studies put it between one and two hundred thousand. And in 2017, the official start of the war moved back to 1931, giving China the longest war of all."}, {"n": 29, "act": 5, "lay": "full-frame slide", "slide": 29, "time": "", "text": "Memory keeps moving. In 2023, Ukraine moved its day of remembrance and victory from the ninth of May to the eighth, the date most of Europe keeps. A date on a calendar became a statement about which story a country belongs to."}, {"n": 30, "act": 6, "lay": "full-frame slide", "slide": 30, "time": "", "text": "The historical record is more complicated than any of these memories. [pause 1s] In the spring of 1940, the Soviet secret police shot nearly twenty-two thousand Polish officers, police and intellectuals, at Katyn and elsewhere. For decades Moscow blamed Germany. In 1990, Mikhail Gorbachev admitted the truth."}, {"n": 31, "act": 6, "lay": "full-frame slide", "slide": 31, "time": "", "text": "In July 1942, French police in occupied Paris rounded up more than thirteen thousand Jews for deportation, in the Vel d'Hiv roundup. For decades French presidents were silent; François Mitterrand said Vichy was not the Republic. In 1995, Jacques Chirac acknowledged the role of French police and officials."}, {"n": 32, "act": 6, "lay": "full-frame slide", "slide": 32, "time": "", "text": "In Washington, the Smithsonian planned to show the Enola Gay, the bomber that destroyed Hiroshima, for the fiftieth anniversary in 1995. Veterans' groups said the script dwelt on Japanese casualties. The planned exhibition was cancelled, and the museum's director resigned."}, {"n": 33, "act": 6, "lay": "full-frame slide", "slide": 33, "time": "", "text": "In Japan, the historian Saburo Ienaga spent more than thirty years suing his own government, after the education ministry cut passages on Japanese war crimes from his school textbook. And on the fiftieth anniversary, Prime Minister Tomiichi Murayama expressed deep remorse, and a heartfelt apology, for Japan's aggression."}, {"n": 34, "act": 6, "lay": "full-frame slide", "slide": 34, "time": "", "text": "And some armies are hardly remembered by anyone. The British Indian Army, some two and a half million strong, was the largest volunteer army in history to that point. It fought in Burma, North Africa and Italy, and is still easy to leave out of the stories told in Britain and in India."}, {"n": 35, "act": 6, "lay": "full-frame slide", "slide": 35, "time": "", "text": "Every victor's memory has a page it would rather turn quickly. Every defeated nation has its own victims. [pause 1s] None of that makes the memories equal. It makes them human."}, {"n": 36, "act": 7, "lay": "full-frame slide", "slide": 36, "time": "", "text": "So why does every country tell a different story? Because each remembers the war it lived through. Invasion and occupation. Siege and hunger. Bombing. Victory far from home. Defeat and guilt."}, {"n": 37, "act": 7, "lay": "full-frame slide", "slide": 37, "time": "", "text": "Each memory is built from real suffering and real courage. And each is shaped later, by states, schools, films and families, into a story that says who we are. That is why a calendar date can still start an argument."}, {"n": 38, "act": 7, "lay": "full-frame slide", "slide": 38, "time": "", "text": "That is the history behind the two last days of the war. [pause 1s] The eighth of May and the ninth are not a mistake to be corrected. They are two places, two clocks, and two memories of the same night."}, {"n": 39, "act": 7, "lay": "full-frame slide", "slide": 39, "time": "", "text": "Forty years later, a German president put it in one sentence: every nation remembers with different feelings, depending on its fate. [pause 1s] The past happened once. Its meaning did not."}, {"n": 40, "act": 7, "lay": "full-frame slide", "slide": 40, "time": "", "text": "Next time: the fall of Constantinople in 1453, and why it is remembered so differently in Greece and in Turkey. Tell me in the comments: on what date does your country remember the end of the war, and what was it called at your school?"}];
+const FOCUS_KEY='khordegir_prompter_focus_v1';
+let i=0,auto=false,speed=1.2,fs=58,y=0,lastStep=-1,focus=false,fitRaf=0;
+const q=new URLSearchParams(location.search);
+if(q.get('s'))i=Math.max(0,Math.min(S.length-1,parseInt(q.get('s'))-1));
+if(q.get('fs'))fs=parseInt(q.get('fs'));
+if(q.get('mirror'))document.body.classList.add('mirror');
+if(q.get('auto'))auto=true;
+try{focus=localStorage.getItem(FOCUS_KEY)==='1'}catch{}
+if(q.has('focus')){const fv=q.get('focus');focus=(fv==='1'||fv==='true')}
+const fa=n=>String(n);
+function fitFocus(){
+ const w=document.getElementById('wrap'),t=document.getElementById('txt');
+ if(!w||!t||w.clientHeight<=0||w.clientWidth<=0)return;
+ let lo=12,hi=Math.max(72,Math.min(320,Math.floor(w.clientHeight*0.75))),best=lo;
+ while(lo<=hi){
+  const mid=(lo+hi)>>1;
+  t.style.setProperty('--fs',mid+'px');
+  if(t.scrollHeight<=w.clientHeight&&t.scrollWidth<=w.clientWidth){best=mid;lo=mid+1}
+  else{hi=mid-1}
+ }
+ t.style.setProperty('--fs',best+'px');
+}
+function scheduleFit(){if(!focus)return;if(fitRaf)cancelAnimationFrame(fitRaf);fitRaf=requestAnimationFrame(()=>{fitRaf=0;if(focus)fitFocus()})}
+function setFocus(on){
+ focus=!!on;
+ document.body.classList.toggle('focus-mode',focus);
+ const fb=document.getElementById('focusBtn');
+ if(fb){fb.setAttribute('aria-pressed',focus?'true':'false');fb.textContent=focus?'Exit focus (F)':'Focus (F)'}
+ try{localStorage.setItem(FOCUS_KEY,focus?'1':'0')}catch{}
+ show();
+ scheduleFit();
+}
+function show(){
+ const t=document.getElementById('txt'),w=document.getElementById('wrap');
+ if(!S.length){document.getElementById('where').textContent='No steps';document.getElementById('next').textContent='';t.textContent='';return}
+ const s=S[i],nx=S[i+1];
+ document.getElementById('where').textContent='Act '+fa(s.act)+' · step '+fa(s.n)+' of '+fa(S.length)+' · '+s.lay+(s.slide?' · slide '+fa(s.slide):'')+(s.time?' · '+s.time:'');
+ document.getElementById('next').textContent=nx?('Next: '+nx.lay+(nx.slide?' '+fa(nx.slide):'')+(nx.act!=s.act?' — end of act, stop recording':'')):'End';
+ t.textContent=s.text;y=0;t.style.transform='translateY(0)';
+ if(focus){fitFocus();return}
+ let f=fs;t.style.setProperty('--fs',f+'px');while(f>28&&t.scrollHeight>w.clientHeight){f-=2;t.style.setProperty('--fs',f+'px')}
+}
+function tick(){if(auto){y-=speed;document.getElementById('txt').style.transform='translateY('+y+'px)';}requestAnimationFrame(tick)}
+document.getElementById('focusBtn').addEventListener('click',()=>setFocus(!focus));
+document.getElementById('wrap').addEventListener('click',()=>{if(i<S.length-1){i++;show()}});
+window.addEventListener('resize',scheduleFit);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(scheduleFit);
+document.addEventListener('keydown',e=>{
+ if(e.key=='ArrowLeft'||e.key=='PageDown'){if(i<S.length-1)i++;show()}
+ else if(e.key=='ArrowRight'||e.key=='PageUp'){if(i>0)i--;show()}
+ else if(e.key==' '){auto=!auto;e.preventDefault()}
+ else if(e.key=='ArrowUp'){speed=Math.max(.2,speed-.2)}
+ else if(e.key=='ArrowDown'){speed+=.2}
+ else if(e.key=='+'||e.key=='='){fs+=4;show()}
+ else if(e.key=='-'){fs=Math.max(20,fs-4);show()}
+ else if(e.key=='m'||e.key=='M'){document.body.classList.toggle('mirror')}
+ else if(e.key=='f'||e.key=='F'){e.preventDefault();setFocus(!focus)}
+ else if(e.key=='Escape'&&focus){e.preventDefault();setFocus(false)}
+});
+setFocus(focus);tick();
+</script><div id="recdot">● REC <span id="rt"></span></div><div id="tot"></div><div id="tl"></div>
+<script>
+const ACTS={};S.forEach(x=>{ACTS[x.act]=(ACTS[x.act]||0)+1});
+const mmss=s=>{s=Math.max(0,Math.round(s));return fa(String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'))};
+function render(){const st=window.HS_STATE;if(st&&st.step-1!==lastStep){lastStep=st.step-1;if(lastStep!==i&&lastStep>=0&&lastStep<S.length){i=lastStep;show()}}const tl=document.getElementById('tl');tl.innerHTML='';let tot=0;
+ Object.keys(ACTS).forEach(a=>{a=+a;const d=document.createElement('div');d.className='act';d.style.flex=ACTS[a];
+  const tk=st?st.takes.filter(t=>t.act==a):[];const last=tk[tk.length-1];let info='not recorded';
+  if(last){d.classList.add('done');const dur=last.stop-last.start;tot+=dur;info='take '+fa(tk.length)+' · '+mmss(dur)}
+  if(st&&st.recording&&st.rec_act==a){d.classList.remove('done');d.classList.add('rec');info='recording · '+mmss(Date.now()/1000-st.rec_start)}
+  if(S[i]&&S[i].act==a)d.classList.add('here');
+  d.innerHTML='<b>Act '+fa(a)+'</b>'+info;tl.appendChild(d)});
+ document.getElementById('tot').textContent='Recorded: '+mmss(tot)+' of about '+(window.TOTAL_HINT||'')+'';
+ const rd=document.getElementById('recdot');if(st&&st.recording){rd.style.display='block';document.getElementById('rt').textContent=mmss(Date.now()/1000-st.rec_start)}else rd.style.display='none';}
+function poll(){const sc=document.createElement('script');sc.src='state.js?t='+Date.now();sc.onload=sc.onerror=()=>{sc.remove();render()};document.body.appendChild(sc)}
+setInterval(poll,1000);poll();
+</script></body></html>

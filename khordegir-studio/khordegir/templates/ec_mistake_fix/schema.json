@@ -1,0 +1,27 @@
+{
+ "name": "ec_mistake_fix",
+ "label": "English Convey · common mistake (red ✗ → green ✓)",
+ "aliases": ["mistake_fix", "common_mistake", "اشتباه_رایج"],
+ "category": "english-convey",
+ "order": 58,
+ "version": 2,
+ "description": "اشتباه رایج → شکل درست · The wrong sentence lands with its ~wrong part~ in red and a red ✗ slams with a shake; on fix_at the wrong line lifts away struck through, the card turns green, the right sentence rises with its *fixed part* glowing, the ✗ becomes a ✓ with confetti and a Persian \"why\" settles underneath.",
+ "fields": [
+  {"key": "wrong", "label": "the learner sentence, ~wrong part~ in tildes", "type": "text", "required": true, "editable": true, "max_len": 60},
+  {"key": "right", "label": "the correct sentence, *fixed part* in stars", "type": "text", "required": true, "editable": true, "max_len": 60},
+  {"key": "explain_fa", "label": "why (Persian, one sentence)", "type": "textarea", "editable": true, "max_len": 90},
+  {"key": "label", "label": "label chip (default: اشتباه رایج / COMMON MISTAKE)", "type": "text", "editable": true},
+  {"key": "label_fixed", "label": "label after the fix (default: شکل درست / NATIVE VERSION)", "type": "text", "editable": true},
+  {"key": "eyebrow", "label": "lesson tag", "type": "text", "editable": true},
+  {"key": "fix_at", "label": "word of say that triggers the fix", "type": "text"},
+  {"key": "image", "label": "dim background photo", "type": "image", "editable": true}
+ ],
+ "example": {
+  "template": "ec_mistake_fix",
+  "say": "این جمله را زیاد می‌شنوم: I'm agree with you. اما درستش این است: I agree with you. چون agree خودش فعل است.",
+  "wrong": "~I'm agree~ with you.",
+  "right": "*I agree* with you.",
+  "explain_fa": "agree خودش فعل است؛ am لازم ندارد.",
+  "fix_at": "درستش"
+ }
+}

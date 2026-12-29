@@ -1,0 +1,64 @@
+{
+  "name": "podcast_reel",
+  "aliases": [
+    "podcast-reel",
+    "sliding-images",
+    "sliding_images",
+    "broll_reel",
+    "broll-reel",
+    "photo_reel",
+    "تصاویر لغزنده",
+    "ریل پادکست"
+  ],
+  "order": 58,
+  "category": "تصویر و داستان‌سرایی بصری (Images & Visuals)",
+  "label": "تصاویر لغزنده پادکستی (Podcast Sliding Reel)",
+  "description": "نمایش پیوسته و سینمایی ۲ تا ۶ تصویر با لغزش نرم و همگام با زمان گفتار پادکستر (فیلم‌استریپ، دو ستونه، دسته کارت و کراس‌فید کن‌برنز).",
+  "fields": [
+    { "key": "eyebrow", "label": "برچسب بالا (Eyebrow)", "type": "text", "editable": true },
+    { "key": "title", "label": "عنوان اصلی (Title)", "type": "text", "editable": true },
+    {
+      "key": "reel_style",
+      "label": "سبک حرکت تصاویر",
+      "type": "select",
+      "options": ["filmstrip-slide", "split-evidence", "card-deck", "crossfade-kenburns"],
+      "editable": true
+    },
+    {
+      "key": "shot_text_mode",
+      "label": "حالت نمایش متن روی تصاویر (Text Overlay Mode)",
+      "type": "select",
+      "options": [
+        ["selective", "متن کوتاه انتخابی روی برخی تصاویر (Selective Per-Photo)"],
+        ["constant", "عنوان ثابت در کل اسلاید (Constant Slide Title)"],
+        ["clean", "فقط تصویر بدون متن (Pure Photography)"]
+      ]
+    },
+    { "key": "photo1", "label": "تصویر ۱", "type": "image", "editable": true },
+    { "key": "shot_text1", "label": "متن کوتاه روی تصویر ۱ (خالی = بدون متن)", "type": "text", "editable": true },
+    { "key": "photo2", "label": "تصویر ۲", "type": "image", "editable": true },
+    { "key": "shot_text2", "label": "متن کوتاه روی تصویر ۲ (خالی = بدون متن)", "type": "text", "editable": true },
+    { "key": "photo3", "label": "تصویر ۳ (اختیاری)", "type": "image", "editable": true },
+    { "key": "shot_text3", "label": "متن کوتاه روی تصویر ۳ (خالی = بدون متن)", "type": "text", "editable": true },
+    { "key": "photo4", "label": "تصویر ۴ (اختیاری)", "type": "image", "editable": true },
+    { "key": "shot_text4", "label": "متن کوتاه روی تصویر ۴ (خالی = بدون متن)", "type": "text", "editable": true },
+    { "key": "photo5", "label": "تصویر ۵ (اختیاری)", "type": "image", "editable": true },
+    { "key": "shot_text5", "label": "متن کوتاه روی تصویر ۵ (خالی = بدون متن)", "type": "text", "editable": true },
+    { "key": "photo6", "label": "تصویر ۶ (اختیاری)", "type": "image", "editable": true },
+    { "key": "shot_text6", "label": "متن کوتاه روی تصویر ۶ (خالی = بدون متن)", "type": "text", "editable": true },
+    { "key": "source", "label": "منبع / اعتبار (اختیاری)", "type": "text", "editable": true }
+  ],
+  "example": {
+    "eyebrow": "PODCAST VISUAL REEL",
+    "title": "Four Friends, One *Quiet* Refusal",
+    "reel_style": "filmstrip-slide",
+    "photo1": "/assets/cafe-friends.jpg",
+    "caption1": "Four friends gathered around a warm café table",
+    "photo2": "/assets/couple-dinner.jpg",
+    "caption2": "An everyday invitation we hesitate to decline",
+    "photo3": "/assets/theater-stage.jpg",
+    "caption3": "Stepping off the unspoken social script",
+    "photo4": "/assets/calm-coffee.jpg",
+    "caption4": "Holding a calm boundary without apology"
+  }
+}

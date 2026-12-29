@@ -1,0 +1,24 @@
+{
+  "name": "mind_map_tree",
+  "aliases": ["mindmap-tree", "درخت-اندیشه", "شاخه‌های-فکری"],
+  "order": 80,
+  "category": "مستند و پادکست",
+  "label": "نقشه ذهنی ساختار درختی (Mind Map)",
+  "description": "گره مرکزی با شاخه‌های انشعابی و کارت‌های ایده‌های فرعی مرتبط",
+  "fields": [
+    { "key": "eyebrow", "label": "برچسب بالا (Eyebrow)", "type": "text", "editable": true },
+    { "key": "center_title", "label": "موضوع مرکزی (Center Topic)", "type": "text", "required": true, "editable": true },
+    { "key": "branches", "label": "شاخه‌های فرعی (هر خط یک ایده)", "type": "list", "required": true, "editable": true }
+  ],
+  "example": {
+    "eyebrow": "ایده‌پردازی کلیدی",
+    "title": "نقشه ذهنی ساختار *محتوای ویدیویی*",
+    "center_title": "محتوای وایرال",
+    "branches": [
+      "قلاب ۳ ثانیه اول (Hook)",
+      "روایت داستان‌محور (Storytelling)",
+      "ارزش آموزشی صریح (Value)",
+      "دعوت به اقدام تمیز (CTA)"
+    ]
+  }
+}

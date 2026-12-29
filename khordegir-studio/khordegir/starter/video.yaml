@@ -1,0 +1,7 @@
+title: ویدیوی جدید
+theme: khordegir-dark
+slides:
+  - template: title_card
+    title: عنوان ویدیو
+    subtitle: زیرعنوان کوتاه
+    say: سلام! امروز دربارهٔ یک موضوع مهم صحبت می‌کنیم.

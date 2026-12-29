@@ -1,0 +1,74 @@
+{
+ "name": "checklist_reveal",
+ "label": "Checklist reveal / recap stack",
+ "aliases": [
+  "recap_stack",
+  "checklist-reveal",
+  "recap"
+ ],
+ "category": "list",
+ "description": "Items tick one by one on the narration (✓ yes, ✗ no, → todo); earlier items dim. Also the recap_stack device: a quick 'so far' of previous points before the next chapter, ending on a question taken from the narration.",
+ "fields": [
+  {
+   "key": "items",
+   "label": "[{text, at, tone yes|no|todo}] or 'text|word' (2–5 items)",
+   "type": "list",
+   "editable": true,
+   "required": true,
+   "max_items": 5
+  },
+  {
+   "key": "title",
+   "label": "title",
+   "type": "text",
+   "editable": true,
+   "max_len": 60
+  },
+  {
+   "key": "eyebrow",
+   "label": "eyebrow",
+   "type": "text",
+   "editable": true
+  },
+  {
+   "key": "image",
+   "label": "image",
+   "type": "image",
+   "editable": true
+  },
+  {
+   "key": "question",
+   "label": "closing line — a phrase of the narration",
+   "type": "text",
+   "editable": true,
+   "max_len": 70
+  },
+  {
+   "key": "question_at",
+   "label": "question_at",
+   "type": "text",
+   "editable": true
+  },
+  {
+   "key": "source",
+   "label": "source",
+   "type": "text",
+   "editable": true
+  }
+ ],
+ "example": {
+  "template": "recap_stack",
+  "eyebrow": "So far",
+  "items": [
+   {
+    "text": "Askers *underestimate* how hard refusing feels",
+    "tone": "yes"
+   },
+   {
+    "text": "Decliners *overestimate* the backlash",
+    "tone": "yes"
+   }
+  ],
+  "question": "So why do some rooms still *freeze*?"
+ }
+}

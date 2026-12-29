@@ -1,0 +1,19 @@
+out/
+**/out/
+node_modules/
+__pycache__/
+*.pyc
+*.part.mp4
+.build-cache.json
+.khordegir-jobs/
+# khordegir generate: the spoken guide is regenerated (content-cached), never committed
+videos/*/audio/guide/
+videos/*/audio/guide-track.wav
+.khordegir-drafts/
+# Creator Quest private files: quest state, YouTube OAuth client + refresh token, stats cache
+.creator/
+**/youtube-client.json
+**/youtube-token.json
+# the upload receipt `khordegir publish` writes (video id, link, schedule): machine-local, never committed, and kept out
+# of `git stash -u` / `git clean` so a Studio update can never take it away (docs/episode-status.md)
+videos/*/youtube-upload.json

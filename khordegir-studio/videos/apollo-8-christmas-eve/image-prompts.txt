@@ -1,0 +1,11 @@
+# AI image prompts — Apollo 8 (only symbolic beats; no real person's likeness, no logos).
+# Generated with Hark's image generator, saved as drop-ins (drop/<file>), cropped to 1920x1080 by `khordegir generate`.
+
+b006-ai-calendar.jpg | Photorealistic cinematic still, 16:9. A 1960s office wall calendar with plain blank pages curling and tearing away, warm desk-lamp light, dust, shallow depth of field, amber/teal grade. No readable text, numbers, logos or people.
+b007-ai-dossier.jpg | Photorealistic cinematic still, 16:9. A plain manila folder with a blank red stamp rectangle on a 1960s government desk, brass lamp, smoke haze, Cold War mood. No readable text, logos, flags or people.
+b014-ai-clock.jpg | Photorealistic cinematic still, 16:9. An old brass and enamel clock on a desk, hands near midnight, dramatic side light, dark background. No numerals, text, logos or people.
+b034-ai-radio.jpg | Photorealistic cinematic still, 16:9. A 1960s radio console in a dark room, analog dial, green oscilloscope with a flat line, headphones on the desk, cold blue light. No readable text, logos or people.
+b047-ai-film.jpg | Photorealistic cinematic still, 16:9. A 1960s medium-format film magazine and a roll of colour film floating against black space, faint blue glow of a planet. No text, brand names, logos or people.
+b054-ai-tv-living.jpg | Photorealistic cinematic still, 16:9. A 1968 living room on Christmas Eve: a wooden-cabinet black-and-white TV glowing with a grey image of the Moon, a decorated Christmas tree, empty armchair. No people, text or logos.
+b063-ai-newspapers.jpg | Photorealistic cinematic still, 16:9. A stack of old yellowed 1960s newspapers on a table, headlines blurred and illegible, grey winter light, melancholic. No readable text, logos or faces.
+b072-ai-telegram.jpg | Photorealistic cinematic still, 16:9. A vintage 1960s telegram form on a desk beside an envelope and reading glasses, typed strips blurred and illegible, warm morning light. No logos or people.

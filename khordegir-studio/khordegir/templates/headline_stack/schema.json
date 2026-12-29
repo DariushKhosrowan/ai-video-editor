@@ -1,0 +1,29 @@
+{
+ "name": "headline_stack",
+ "label": "Headline stack (newspaper clippings pile up on their words, marker on the key words)",
+ "aliases": ["headlines", "newspaper_stack", "clippings", "تیترها"],
+ "category": "document",
+ "order": 60,
+ "version": 1,
+ "description": "تیترهای روزنامه روی هم · Newspaper clippings drop onto the desk one by one on the words that name them (seeded tilt, paper hit, the older ones sink and dim); the *starred* words of each headline get a marker sweep; an optional red banner slams in as the takeaway. Johnny Harris / Vox 'the headlines were everywhere' device.",
+ "fields": [
+  {"key": "items", "label": "clippings [{outlet, date, headline (*key words*), sub, image, at}]", "type": "list", "required": true, "max_items": 5},
+  {"key": "eyebrow", "label": "eyebrow", "type": "text", "editable": true},
+  {"key": "title", "label": "closing banner (optional)", "type": "text", "editable": true, "max_len": 60},
+  {"key": "title_at", "label": "word of say that slams the banner", "type": "text"},
+  {"key": "image", "label": "desk / background photo", "type": "image"}
+ ],
+ "example": {
+  "template": "headline_stack",
+  "say": "اول یک روزنامه نوشت. بعد دومی. و تا آخر هفته، همه داشتند از تنهایی حرف می‌زدند.",
+  "eyebrow": "یک هفته در سال ۲۰۲۳",
+  "image": "../assets/archive-newspaper.jpg",
+  "items": [
+   {"outlet": "همشهری", "date": "۱۲ اردیبهشت ۱۴۰۲", "headline": "تنهایی، *اپیدمی خاموش* شهرهای بزرگ", "at": "اول"},
+   {"outlet": "The Guardian", "date": "May 3, 2023", "headline": "Loneliness as deadly as *15 cigarettes a day*", "at": "دومی"},
+   {"outlet": "شرق", "date": "۱۸ اردیبهشت ۱۴۰۲", "headline": "چرا نسل جوان *تنهاتر* از همیشه است؟", "sub": "گزارشی از کافه‌های پر و دل‌های خالی", "at": "هفته"}
+  ],
+  "title": "همه از *تنهایی* حرف می‌زدند",
+  "title_at": "تنهایی"
+ }
+}

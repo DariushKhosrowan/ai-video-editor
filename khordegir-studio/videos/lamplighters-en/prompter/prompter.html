@@ -1,0 +1,108 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><title>Teleprompter</title>
+<style>
+@font-face{font-family:V;src:url("fonts/Vazirmatn-Bold.ttf")}
+html,body{margin:0;background:#000;color:#fff;font-family:V,Vazirmatn,Tahoma,sans-serif;overflow:hidden;height:100%}
+#bar{position:fixed;top:0;left:0;right:0;background:#111;color:#FFD600;font-size:22px;padding:8px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:2}
+#bar-end{display:flex;align-items:center;gap:12px}
+#next{color:#9E9E9E}
+#focusBtn{background:#222;color:#FFD600;border:1px solid rgba(255,214,0,.45);border-radius:6px;padding:4px 10px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
+#focusBtn:hover{background:#333}
+#wrap{position:absolute;top:50px;bottom:122px;left:0;right:0;overflow:hidden;cursor:pointer}
+#txt{padding:30px 6%;font-size:var(--fs,46px);line-height:1.75;text-align:left;white-space:pre-wrap;word-break:break-word}
+#txt .cur{color:#fff}
+#guide{position:fixed;top:32%;left:0;right:0;height:3px;background:rgba(255,214,0,.35);z-index:1;pointer-events:none}
+body.mirror #wrap{transform:scaleX(-1)}
+#help{position:fixed;bottom:2px;left:10px;font-size:13px;color:#555}
+#tl{position:fixed;bottom:22px;left:10px;right:10px;height:64px;display:flex;gap:6px;z-index:3;direction:ltr}
+.act{position:relative;background:#222;border-radius:8px;overflow:hidden;color:#bbb;font-size:15px;padding:6px 8px;box-sizing:border-box}
+.act.done{background:#1B5E20;color:#fff}.act.rec{background:#B71C1C;color:#fff;animation:p 1s infinite}
+.act.here{outline:3px solid #FFD600}
+@keyframes p{50%{background:#E53935}}
+.act b{display:block;font-size:16px}
+#tot{position:fixed;bottom:92px;left:14px;font-size:16px;color:#9E9E9E;z-index:3}
+#recdot{position:fixed;top:60px;left:16px;font-size:22px;color:#E53935;z-index:3;display:none}
+body.focus-mode #bar,body.focus-mode #guide,body.focus-mode #help,body.focus-mode #recdot,body.focus-mode #tot,body.focus-mode #tl{display:none!important}
+body.focus-mode #wrap{position:fixed;inset:0;top:0;bottom:0;left:0;right:0;display:flex;flex-direction:column;justify-content:center;align-items:stretch;overflow:hidden;cursor:pointer}
+body.focus-mode #txt{padding:4vh 5vw;box-sizing:border-box;width:100%;font-size:var(--fs,46px);line-height:1.5;text-align:left;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+#txt{direction:ltr;font-family:Inter,'Segoe UI',Arial,sans-serif}</style></head><body>
+<div id="bar"><span id="where"></span><span id="bar-end"><span id="next"></span><button id="focusBtn" type="button" aria-pressed="false" title="Focus mode / max text (F)">Focus (F)</button></span></div><div id="guide"></div>
+<div id="wrap"><div id="txt"></div></div>
+<div id="help">←/→ or click: step · Space: auto-scroll · ↑/↓ speed · +/- size · M mirror · F focus</div>
+<script>window.TOTAL_HINT="11:31";
+const S=[{"n": 1, "act": 1, "lay": "full-frame slide", "slide": 1, "time": "", "text": "Welcome. Come in, find somewhere warm, and let the evening settle. [pause 2s] Tonight we walk out into the streets of an old city, at the hour when the daylight fades. We will follow the people who kept those streets lit, and the quiet story of how cities learned to light the night."}, {"n": 2, "act": 1, "lay": "full-frame slide", "slide": 2, "time": "", "text": "It is the shortest part of the year, and the evenings come early. [pause 1s] Tonight a street can feel like a friendly place, with its soft glow. For most of history, it was not like that at all. Imagine the same street, long ago, with no lamps."}, {"n": 3, "act": 1, "lay": "full-frame slide", "slide": 3, "time": "", "text": "In many towns, once the sun went down, the streets simply went dark. [pause 1s] Shutters were closed, for warmth and for privacy. Candles and oil lamps were kept indoors, and used with care. [pause 2s] Outside, the moon and the stars did most of the work."}, {"n": 4, "act": 1, "lay": "full-frame slide", "slide": 4, "time": "", "text": "People did find ways to carry a little light with them. For a small fee, you could hire a boy called a link boy, who walked ahead of you with a flaming torch. [pause 1s] In some of the grand squares, there was even a little holder beside the door, where he could put the torch out."}, {"n": 5, "act": 1, "lay": "full-frame slide", "slide": 5, "time": "", "text": "Slowly, towns began to ask for more. In 1417, the Lord Mayor of London asked that lanterns be hung out on winter evenings, from the autumn feast of Hallowtide until the feast of Candlemas, early in February. [pause 1s] Paris, early in the sixteenth century, asked its people to keep lights burning in their front windows."}, {"n": 6, "act": 1, "lay": "full-frame slide", "slide": 6, "time": "", "text": "By 1716, the rule in London was clear. Householders whose houses faced the street had to hang out a light on every dark night, to burn from six o'clock until eleven. [pause 1s] A household that forgot could be fined a shilling."}, {"n": 7, "act": 1, "lay": "full-frame slide", "slide": 7, "time": "", "text": "Later, towns paid for oil lamps along the streets themselves. In London, much of the oil came from whales, and ships that hunted them were based on the Thames. [pause 1s] Keeping them filled and trimmed was costly, so the best lit streets belonged to the wealthier districts."}, {"n": 8, "act": 1, "lay": "full-frame slide", "slide": 8, "time": "", "text": "So a walk at night, in those days, was a walk from one small pool of light to the next. [pause 2s] And someone had to light each one, every evening, as the sun went down."}, {"n": 9, "act": 2, "lay": "full-frame slide", "slide": 9, "time": "", "text": "Let us follow one of those people. We will imagine a lamplighter, put together from what we know of the work. [pause 1s] It is late afternoon. The light is going gold, and then grey. His work is about to begin."}, {"n": 10, "act": 2, "lay": "full-frame slide", "slide": 10, "time": "", "text": "He carries a ladder over his shoulder, and a long pole with a small flame at its tip. [pause 1s] At each lamp, he rests the ladder on the little crossbar, climbs, opens the glass, and lights the wick. Then down he comes, and on to the next."}, {"n": 11, "act": 2, "lay": "full-frame slide", "slide": 11, "time": "", "text": "At dawn, he goes round again. This time he carries a small hook on his pole, and he puts each lamp out, one after the other. [pause 2s] The street is left to the morning."}, {"n": 12, "act": 2, "lay": "full-frame slide", "slide": 12, "time": "", "text": "It was a respected job. Often it passed from father to son, and sometimes the work was done by women. [pause 1s] On winter nights, the work was cold."}, {"n": 13, "act": 2, "lay": "full-frame slide", "slide": 13, "time": "", "text": "Picture the street as he leaves it, the last lamp lit. [pause 1s] A few windows glow. A carriage passes slowly. [pause 2s] And along the road, one small light after another, like beads on a string."}, {"n": 14, "act": 3, "lay": "full-frame slide", "slide": 14, "time": "", "text": "Now the story turns to a different sort of light. One that did not come from oil or wax at all. It came from coal. [pause 1s] People had long known that heating coal in a closed vessel gives off a gas, and that this gas will burn."}, {"n": 15, "act": 3, "lay": "full-frame slide", "slide": 15, "time": "", "text": "In 1733, an English landowner, Sir James Lowther, collected some of this gas from a coal pit, in an animal bladder. [pause 1s] He found that it would burn at a candle flame, for as long as the bladder was gently pressed. It was a curiosity."}, {"n": 16, "act": 3, "lay": "full-frame slide", "slide": 16, "time": "", "text": "Then came a Scottish engineer named William Murdoch, who worked for the famous engine makers, Boulton and Watt. He was living in Redruth, in Cornwall. [pause 1s] He heated coal in a closed vessel, collected the gas, cleaned it, and sent it along pipes."}, {"n": 17, "act": 3, "lay": "full-frame slide", "slide": 17, "time": "", "text": "In 1792, the date usually given, he lit his own house this way. [pause 1s] He made small holes in the pipes, and lit the gas where it came out. The light was brighter and steadier than candles. Some historians think the true date may have been a little later, but the idea was the same."}, {"n": 18, "act": 3, "lay": "full-frame slide", "slide": 18, "time": "", "text": "There is a charming story that he carried gas in a bladder, like a lantern, to light his way home through the Cornish lanes. [pause 1s] It is told in several places. It is a lovely picture, but we should hold it lightly, as a story. [pause 2s]"}, {"n": 19, "act": 3, "lay": "full-frame slide", "slide": 19, "time": "", "text": "Murdoch never patented his idea, and he made little money from it. [pause 1s] But the work went on. In 1802, at the Soho works near Birmingham, gas lights outside the factory were shown to the public, and the local people were astonished."}, {"n": 20, "act": 3, "lay": "full-frame slide", "slide": 20, "time": "", "text": "In London, a German-born businessman, Frederick Winsor, had become fascinated. He gave lectures and demonstrations, and he gathered subscribers who believed in his idea. [pause 1s] For his big show, he chose one of the best-known streets in the city: Pall Mall."}, {"n": 21, "act": 4, "lay": "full-frame slide", "slide": 21, "time": "", "text": "The date was the fourth of June, 1807. It was the birthday of King George the Third. [pause 1s] With the permission of the Prince of Wales, Winsor planned a small public display, on the garden wall between Carlton House and St James's Park."}, {"n": 22, "act": 4, "lay": "full-frame slide", "slide": 22, "time": "", "text": "In his house on Pall Mall, he had iron furnaces, where coal was heated. From there, iron pipes carried the gas across to the wall. [pause 1s] The London Museum says that some of those pipes were made from old musket barrels."}, {"n": 23, "act": 4, "lay": "full-frame slide", "slide": 23, "time": "", "text": "As evening fell, the lamps were lit. [pause 2s] A whole row of small flames glowed along the wall, steady and bright, far from any furnace. For many in the crowd, it was a new sight."}, {"n": 24, "act": 4, "lay": "full-frame slide", "slide": 24, "time": "", "text": "The park filled with people who had come to look. They stayed, and watched, until midnight. [pause 2s] It must have been a soft, strange sight on a June night: a long line of flames, all at once."}, {"n": 25, "act": 4, "lay": "full-frame slide", "slide": 25, "time": "", "text": "Not everyone was sure about it. The gas smelled, and Winsor's methods were still rough. [pause 1s] Some people laughed, and cartoonists, including Thomas Rowlandson, enjoyed the new craze. One of his prints shows a crowd gathered around the lamps, talking and pointing."}, {"n": 26, "act": 4, "lay": "full-frame slide", "slide": 26, "time": "", "text": "By the end of that year, thirteen lamps stood along the south side of Pall Mall. Early in 1808, both sides of the street were lit, though the lighting went on and off for some years. [pause 1s] A street, at last, that glowed in the evening."}, {"n": 27, "act": 4, "lay": "full-frame slide", "slide": 27, "time": "", "text": "Winsor himself did not grow rich. He had money troubles, and in 1815 he moved to France, where he spent the rest of his life. [pause 1s] But a green plaque on Pall Mall now remembers that first June evening, and the man who arranged it."}, {"n": 28, "act": 5, "lay": "full-frame slide", "slide": 28, "time": "", "text": "Meanwhile, gas was growing up. A gas company was formed, and an engineer named Samuel Clegg, who had worked for Boulton and Watt, improved the way the gas was cleaned. [pause 1s] At the very end of 1813, Westminster Bridge was lit by gas. Imagine that long line of lamps, reflected in the river."}, {"n": 29, "act": 5, "lay": "full-frame slide", "slide": 29, "time": "", "text": "The pipes spread. By 1819, almost three hundred miles of gas pipe lay beneath London. [pause 1s] Baltimore lit its first gas street lamp in 1817, and Paris began to use gas for its streets in 1820."}, {"n": 30, "act": 5, "lay": "full-frame slide", "slide": 30, "time": "", "text": "Gas was cheaper than oil or candles, by up to three quarters, by some accounts. By about 1850, towns and cities across Britain had it. [pause 1s] People could read for longer, by a brighter light. It also meant longer shifts in some factories, and not everyone welcomed that."}, {"n": 31, "act": 5, "lay": "full-frame slide", "slide": 31, "time": "", "text": "In the nineteen-thirties, small clockwork controllers were invented, which switched the lamps on and off by themselves. The lamplighter's round slowly came to an end. [pause 1s] By the 1950s, most gas street lamps had been replaced by electric ones."}, {"n": 32, "act": 5, "lay": "full-frame slide", "slide": 32, "time": "", "text": "And yet, the story has not quite ended. [pause 1s] In London, well over a thousand gas lamps still glow, around the royal parks, and in old corners like the Temple. A small team of lamp attendants looks after them."}, {"n": 33, "act": 5, "lay": "full-frame slide", "slide": 33, "time": "", "text": "In Prague, during Advent and Christmas, a lamplighter in a historic uniform tends the lanterns on the Charles Bridge by hand. [pause 1s] In Wrocław, in Poland, and in Zagreb, in Croatia, lamplighters still go out at dusk, as part of the city's tradition."}, {"n": 34, "act": 5, "lay": "full-frame slide", "slide": 34, "time": "", "text": "So the next time you pass a street lamp, in the soft blue hour after sunset, think of the long line of people who made that glow possible. [pause 1s] The link boys, the lamplighters, the engineers, and the dreamers. [pause 2s] Each of them left the street with a little more light than they found."}, {"n": 35, "act": 5, "lay": "full-frame slide", "slide": 35, "time": "", "text": "Thank you for spending this evening with me. If you enjoyed it, you are welcome to subscribe, and join me for another quiet story soon. [pause 2s] Until then, keep warm, and be well."}];
+const FOCUS_KEY='khordegir_prompter_focus_v1';
+let i=0,auto=false,speed=1.2,fs=58,y=0,lastStep=-1,focus=false,fitRaf=0;
+const q=new URLSearchParams(location.search);
+if(q.get('s'))i=Math.max(0,Math.min(S.length-1,parseInt(q.get('s'))-1));
+if(q.get('fs'))fs=parseInt(q.get('fs'));
+if(q.get('mirror'))document.body.classList.add('mirror');
+if(q.get('auto'))auto=true;
+try{focus=localStorage.getItem(FOCUS_KEY)==='1'}catch{}
+if(q.has('focus')){const fv=q.get('focus');focus=(fv==='1'||fv==='true')}
+const fa=n=>String(n);
+function fitFocus(){
+ const w=document.getElementById('wrap'),t=document.getElementById('txt');
+ if(!w||!t||w.clientHeight<=0||w.clientWidth<=0)return;
+ let lo=12,hi=Math.max(72,Math.min(320,Math.floor(w.clientHeight*0.75))),best=lo;
+ while(lo<=hi){
+  const mid=(lo+hi)>>1;
+  t.style.setProperty('--fs',mid+'px');
+  if(t.scrollHeight<=w.clientHeight&&t.scrollWidth<=w.clientWidth){best=mid;lo=mid+1}
+  else{hi=mid-1}
+ }
+ t.style.setProperty('--fs',best+'px');
+}
+function scheduleFit(){if(!focus)return;if(fitRaf)cancelAnimationFrame(fitRaf);fitRaf=requestAnimationFrame(()=>{fitRaf=0;if(focus)fitFocus()})}
+function setFocus(on){
+ focus=!!on;
+ document.body.classList.toggle('focus-mode',focus);
+ const fb=document.getElementById('focusBtn');
+ if(fb){fb.setAttribute('aria-pressed',focus?'true':'false');fb.textContent=focus?'Exit focus (F)':'Focus (F)'}
+ try{localStorage.setItem(FOCUS_KEY,focus?'1':'0')}catch{}
+ show();
+ scheduleFit();
+}
+function show(){
+ const t=document.getElementById('txt'),w=document.getElementById('wrap');
+ if(!S.length){document.getElementById('where').textContent='No steps';document.getElementById('next').textContent='';t.textContent='';return}
+ const s=S[i],nx=S[i+1];
+ document.getElementById('where').textContent='Act '+fa(s.act)+' · step '+fa(s.n)+' of '+fa(S.length)+' · '+s.lay+(s.slide?' · slide '+fa(s.slide):'')+(s.time?' · '+s.time:'');
+ document.getElementById('next').textContent=nx?('Next: '+nx.lay+(nx.slide?' '+fa(nx.slide):'')+(nx.act!=s.act?' — end of act, stop recording':'')):'End';
+ t.textContent=s.text;y=0;t.style.transform='translateY(0)';
+ if(focus){fitFocus();return}
+ let f=fs;t.style.setProperty('--fs',f+'px');while(f>28&&t.scrollHeight>w.clientHeight){f-=2;t.style.setProperty('--fs',f+'px')}
+}
+function tick(){if(auto){y-=speed;document.getElementById('txt').style.transform='translateY('+y+'px)';}requestAnimationFrame(tick)}
+document.getElementById('focusBtn').addEventListener('click',()=>setFocus(!focus));
+document.getElementById('wrap').addEventListener('click',()=>{if(i<S.length-1){i++;show()}});
+window.addEventListener('resize',scheduleFit);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(scheduleFit);
+document.addEventListener('keydown',e=>{
+ if(e.key=='ArrowLeft'||e.key=='PageDown'){if(i<S.length-1)i++;show()}
+ else if(e.key=='ArrowRight'||e.key=='PageUp'){if(i>0)i--;show()}
+ else if(e.key==' '){auto=!auto;e.preventDefault()}
+ else if(e.key=='ArrowUp'){speed=Math.max(.2,speed-.2)}
+ else if(e.key=='ArrowDown'){speed+=.2}
+ else if(e.key=='+'||e.key=='='){fs+=4;show()}
+ else if(e.key=='-'){fs=Math.max(20,fs-4);show()}
+ else if(e.key=='m'||e.key=='M'){document.body.classList.toggle('mirror')}
+ else if(e.key=='f'||e.key=='F'){e.preventDefault();setFocus(!focus)}
+ else if(e.key=='Escape'&&focus){e.preventDefault();setFocus(false)}
+});
+setFocus(focus);tick();
+</script><div id="recdot">● REC <span id="rt"></span></div><div id="tot"></div><div id="tl"></div>
+<script>
+const ACTS={};S.forEach(x=>{ACTS[x.act]=(ACTS[x.act]||0)+1});
+const mmss=s=>{s=Math.max(0,Math.round(s));return fa(String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'))};
+function render(){const st=window.HS_STATE;if(st&&st.step-1!==lastStep){lastStep=st.step-1;if(lastStep!==i&&lastStep>=0&&lastStep<S.length){i=lastStep;show()}}const tl=document.getElementById('tl');tl.innerHTML='';let tot=0;
+ Object.keys(ACTS).forEach(a=>{a=+a;const d=document.createElement('div');d.className='act';d.style.flex=ACTS[a];
+  const tk=st?st.takes.filter(t=>t.act==a):[];const last=tk[tk.length-1];let info='not recorded';
+  if(last){d.classList.add('done');const dur=last.stop-last.start;tot+=dur;info='take '+fa(tk.length)+' · '+mmss(dur)}
+  if(st&&st.recording&&st.rec_act==a){d.classList.remove('done');d.classList.add('rec');info='recording · '+mmss(Date.now()/1000-st.rec_start)}
+  if(S[i]&&S[i].act==a)d.classList.add('here');
+  d.innerHTML='<b>Act '+fa(a)+'</b>'+info;tl.appendChild(d)});
+ document.getElementById('tot').textContent='Recorded: '+mmss(tot)+' of about '+(window.TOTAL_HINT||'')+'';
+ const rd=document.getElementById('recdot');if(st&&st.recording){rd.style.display='block';document.getElementById('rt').textContent=mmss(Date.now()/1000-st.rec_start)}else rd.style.display='none';}
+function poll(){const sc=document.createElement('script');sc.src='state.js?t='+Date.now();sc.onload=sc.onerror=()=>{sc.remove();render()};document.body.appendChild(sc)}
+setInterval(poll,1000);poll();
+</script></body></html>

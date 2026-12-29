@@ -1,0 +1,22 @@
+{
+  "name": "corkboard_evidence",
+  "aliases": ["investigation-board", "تخته-تحقیقات", "مدارک-جرم"],
+  "order": 85,
+  "category": "مستند و پادکست",
+  "label": "تخته شواهد کارآگاهی (Evidence Board)",
+  "description": "تخته یادداشت و مدارک با یادداشت‌های چسبان، تصاویر پلوراید و خطوط اتصال قرمز کارآگاهی",
+  "fields": [
+    { "key": "eyebrow", "label": "برچسب بالا (Eyebrow)", "type": "text", "editable": true },
+    { "key": "title", "label": "عنوان پرونده (Title)", "type": "text", "required": true, "editable": true },
+    { "key": "clues", "label": "مدارک و سرنخ‌ها (هر خط یک مورد)", "type": "list", "required": true, "editable": true }
+  ],
+  "example": {
+    "eyebrow": "پرونده ویژه تحلیلی",
+    "title": "ردیابی عوامل پنهان در *شکست پروژه‌ها*",
+    "clues": [
+      "عدم توافق دقیق روی اهداف در گام صفر",
+      "تغییر مکرر نیازمندی‌ها بدون تعدیل زمان",
+      "فقدان ارتباط شفاف میان تیم فنی و محصول"
+    ]
+  }
+}

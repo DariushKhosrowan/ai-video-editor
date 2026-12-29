@@ -1,0 +1,231 @@
+{
+ "title": "A Secret Room Hidden in a Pyramid",
+ "template": "feature",
+ "palette": "ember",
+ "typography": "engineered-display",
+ "brand": {
+  "name": "English Convey",
+  "site": "@EnglishConvey"
+ },
+ "slides": [
+  {
+   "layout": "title",
+   "title": "The Secret Room",
+   "eyebrow": "English Convey",
+   "subtitle": "A pyramid hid its real tomb for 4,500 years",
+   "notes": "HOOK (0:00–0:15): For 189 years, experts stood inside this pyramid and said: this is the king's tomb. They were wrong. The real tomb was right behind the wall, buried in rubble, with an 80-ton stone hanging over it. And when they finally got in… someone had got there first. Sources: Euronews 13 Dec 2026; Khaled, Journal of Egyptian Archaeology, 30 Nov 2026 (doi 10.1177/03075133261496303)."
+  },
+  {
+   "layout": "image",
+   "title": "A forgotten pyramid",
+   "body": "Not Giza. Abusir, a short drive south, where King Sahure built his tomb.",
+   "image": "s02-pyramid.png",
+   "placement": "bleed",
+   "image_prompt": "Wide cinematic painting of a weathered, crumbling stepped pyramid of rubble in the desert at dusk, a distant hazy city skyline on the horizon, deep orange and charcoal sky, lots of empty sky on the left for text, no people, no text",
+   "notes": "Everyone knows the pyramids of Giza. Fewer people know that a short drive south, on the same strip of desert outside Cairo, there's a whole field of other pyramids. One of them belonged to a king called Sahure. Today it looks like a big pile of rubble about 47 metres tall. Sources: Euronews 13 Dec 2026; Wikipedia 'Pyramid of Sahure' (height 47–48 m)."
+  },
+  {
+   "layout": "image",
+   "title": "The king who sailed",
+   "body": "Sahure sent the first known expedition to Punt and came home with myrrh trees.",
+   "image": "s03-ships.png",
+   "placement": "right",
+   "image_prompt": "Painterly reconstruction of ancient Egyptian wooden sailing ships with large square sails on a calm sea at golden hour, carrying potted myrrh trees, no recognisable people, figures tiny and in silhouette, warm cinematic light, no text",
+   "items": [
+    {
+     "heading": "When",
+     "body": "About 4,500 years ago. Reigned 12 or 13 years"
+    },
+    {
+     "heading": "Known for",
+     "body": "Ships, trade and walls of painted carvings"
+    }
+   ],
+   "notes": "Sahure ruled around 2458–2446 BC (the Met's dates; others differ). By his time kings built smaller pyramids and spent more on temples: about 370 metres of carved walls at his temple vs about 100 at the Great Pyramid's. Carvings show sea-going ships; he sent the earliest known expedition to Punt, probably in north-east Africa, which brought back myrrh and precious metals. One carving shows him tending a myrrh tree in his palace garden. Sources: Met Museum 'Egypt in the Old Kingdom'; Wikipedia 'Sahure'; Wikipedia 'Pyramid of Sahure'; Czech Institute of Egyptology (12–13 years)."
+  },
+  {
+   "layout": "statement",
+   "title": "For 189 years everyone stood in the wrong room.",
+   "body": "The real tomb was behind the wall the whole time.",
+   "notes": "So: a rich, outward-looking king who built the first royal pyramid at Abusir. And inside that pile, for 4,500 years, there was a room nobody had seen. 189 = 2026 minus 1837, the year Perring entered (per Khaled's paper; Wikipedia gives 1838)."
+  },
+  {
+   "layout": "section",
+   "eyebrow": "01",
+   "title": "The first explorer",
+   "body": "1837. A young engineer crawls into a collapsing pyramid.",
+   "notes": "Our story really starts in 1837, with a young British engineer called John Perring, surveying pyramids along the Nile for a big book (Vyse & Perring, Operations… vol. III, 1842)."
+  },
+  {
+   "layout": "image",
+   "title": "Palm trunks and falling stone",
+   "body": "Perring propped up loose blocks with palm trunks and crawled in.",
+   "image": "s05-perring.png",
+   "placement": "left",
+   "image_prompt": "Moody painting of a narrow, rubble-choked stone tunnel inside a pyramid, propped up with rough palm tree trunks as supports, a single oil lantern glowing on the floor, small falling dust, an unidentifiable 19th-century figure seen only from behind in deep shadow, warm orange light, no faces, no text",
+   "notes": "The tunnel inside was full of stones, and more kept falling from a hole in the ceiling while he worked. He brought palm trunks from a nearby village to prop up loose blocks. About ten days later he reached a room near the middle of the pyramid, full of broken stone. Source: Al-Ahram Weekly, 30 Sep 2023 (Khaled interview)."
+  },
+  {
+   "layout": "triptych",
+   "title": "What he found",
+   "image": "s06-basalt.png",
+   "image_prompt": "Tall close-up painting of jagged pieces of polished black basalt stone half-buried in pale limestone rubble, lit by a warm torch from one side, dramatic shadows, no people, no text",
+   "items": [
+    {
+     "heading": "Black stone",
+     "body": "Pieces of basalt. The stone of royal coffins"
+    },
+    {
+     "heading": "His verdict",
+     "body": "This must be the king's tomb"
+    },
+    {
+     "heading": "Two loose ends",
+     "body": "A crooked far wall and a blocked tunnel marked C"
+    }
+   ],
+   "notes": "In the rubble he found pieces of black basalt, the stone of royal coffins, and concluded: this is the burial chamber. But his drawing shows the western wall as a crooked line (he never reached it), and he noted a low blocked tunnel in the opposite wall, labelled C, which he guessed led to storerooms. Sources: Khaled, JEA 2026; Al-Ahram Weekly 2023."
+  },
+  {
+   "layout": "image",
+   "title": "The tunnel nobody believed",
+   "body": "Later experts copied newer pyramids and dropped tunnel C from the map.",
+   "image": "s07-tunnel.png",
+   "placement": "right",
+   "image_prompt": "Painting of a small, low dark opening at the base of a massive ancient stone wall, half-blocked by rubble, a faint chalk-like letter C scratched beside it, cool shadow with one warm rim of light, no people, no other text",
+   "notes": "In 1907 Ludwig Borchardt agreed the middle room was the tomb, drew the inside by copying pyramids built after Sahure's, and left tunnel C out. In the 1960s two Italian researchers (Maragioglio and Rinaldi) backed him. A guess became a fact because each expert trusted the one before. In 2006 Egypt's antiquities council tried to make the tunnels safe and stopped because blocks might fall. Sources: Khaled, JEA 2026; Al-Ahram Weekly 2023."
+  },
+  {
+   "layout": "section",
+   "eyebrow": "02",
+   "title": "Behind the wall",
+   "body": "2019. A new team starts by keeping the pyramid standing.",
+   "notes": "In 2019 an Egyptian-German team led by Mohamed Ismail Khaled of the University of Würzburg began a project to stop the inside from collapsing. Funded by ARCE's Antiquities Endowment Fund. Sources: Euronews; Ahram Online 11 Dec 2026."
+  },
+  {
+   "layout": "hero-proof",
+   "title": "They dug under a hanging 80 tonne stone",
+   "image": "s09-beam.png",
+   "image_prompt": "Dramatic painting inside a ruined pyramid chamber: a gigantic cracked limestone beam hanging at an angle overhead, held up by a newly built tall stone support wall and steel props, piles of rubble, warm work lights, tiny anonymous figures in hard hats seen from far away, no faces, no text",
+   "items": [
+    {
+     "heading": "Waiting room",
+     "body": "The middle room was only an antechamber"
+    },
+    {
+     "heading": "Tunnel C was real",
+     "body": "2023: it led to eight storerooms"
+    },
+    {
+     "heading": "A hanging beam",
+     "body": "About 9 m long and 80 tonnes. Held up by a 7 m wall"
+    }
+   ],
+   "notes": "The floor of the middle room showed it was an antechamber, a waiting room in front of the main room. In 2023 they cleared tunnel C: it led to a corridor and eight storerooms. Then west: more than five metres of fallen stone, and a 9 m, ~80-tonne limestone beam hanging over one corner (about a dozen elephants). They built a ~7 m support wall under it and steel props for other beams. Sources: Khaled, JEA 2026; Euronews; Al-Ahram Weekly 2023."
+  },
+  {
+   "layout": "image",
+   "title": "The real tomb",
+   "body": "Through a doorway in the west wall. Hidden for 4,500 years.",
+   "image": "s10-chamber.png",
+   "placement": "bleed",
+   "image_prompt": "Wide cinematic reconstruction painting of a long rectangular burial chamber of fine white limestone with a gabled stone ceiling, seen from its doorway, deep shadows, warm torchlight from the left, broken black stone pieces on the floor at the far end, empty foreground space, no people, no text",
+   "notes": "What they found was the real burial chamber, right behind the wall. The far end survived well: original back wall, almost six metres of a side wall in fine white limestone, the original floor, four ceiling beams in place. Sources: Khaled, JEA 2026; Ahram Online 11 Dec 2026."
+  },
+  {
+   "layout": "metrics",
+   "title": "The biggest of its era",
+   "items": [
+    {
+     "value": "8.85 m",
+     "heading": "Long"
+    },
+    {
+     "value": "3.65 m",
+     "heading": "Wide"
+    },
+    {
+     "value": "32 m²",
+     "heading": "Floor",
+     "body": "Largest confirmed royal burial room of its pyramid age"
+    }
+   ],
+   "notes": "About 8.85 by 3.65 metres, ~32 square metres: the largest securely documented royal burial chamber among Fifth and Sixth Dynasty pyramids (comparable chambers: about 7.3–7.9 by 3.1 m). They also found a square pit for the chest that held the king's organs, and two big basalt pieces: part of the coffin box and part of the lid. Sources: Khaled, JEA 2026; Euronews."
+  },
+  {
+   "layout": "section",
+   "eyebrow": "03",
+   "title": "Someone got here first",
+   "body": "The tomb was not untouched. It was a crime scene.",
+   "notes": "But this was no untouched tomb. It was a crime scene."
+  },
+  {
+   "layout": "gallery",
+   "title": "The crime scene",
+   "items": [
+    {
+     "heading": "Smashed coffin",
+     "body": "Broken and tipped over",
+     "image": "s13-coffin.png",
+     "image_prompt": "Painting of a massive black basalt stone coffin box broken and tipped on its side among limestone rubble, torchlight, dark tomb, no people, no text"
+    },
+    {
+     "heading": "Old rope",
+     "body": "Under the lid. Still to be dated",
+     "image": "s13-rope.png",
+     "image_prompt": "Close-up painting of frayed ancient rope fibres lying under the edge of a heavy black stone slab on a dusty limestone floor, warm low light, no people, no text"
+    },
+    {
+     "heading": "A hole",
+     "body": "Dug where the coffin stood",
+     "image": "s13-hole.png",
+     "image_prompt": "Painting of a jagged hole broken into a pale limestone floor with small black stone fragments inside it, chisel marks on nearby stone, torchlight from above, dark surroundings, no people, no text"
+    }
+   ],
+   "notes": "The coffin had been smashed and tipped over. The big lid piece lay upside down near the door with old rope under it (date not yet known). Chisel marks show deliberate attacks on the walls. Under where the coffin stood: a hole in the floor with coffin pieces inside, likely made by tomb robbers breaking the coffin or digging for hidden treasure. Who and when: unknown; the paper calls this provisional. Sources: Khaled, JEA 2026; Euronews."
+  },
+  {
+   "layout": "image",
+   "title": "Why everyone was fooled",
+   "body": "Robbers broke the coffin. Pieces ended up in the room next door.",
+   "image": "s14-moved.png",
+   "placement": "left",
+   "image_prompt": "Symbolic cutaway illustration of two adjoining stone rooms inside a pyramid, seen from above at an angle, a faint trail of small black stone pieces leading from the far room through a doorway into the nearer room, warm torchlight, dark cinematic palette, no people, no text or labels",
+   "notes": "While clearing the first room, the team found about ten basalt pieces that may be the same ones Perring saw in 1837. The clue that fooled everyone had moved. Perring found coffin pieces in the wrong room and reached the right-sounding conclusion. Sources: Euronews; Khaled, JEA 2026."
+  },
+  {
+   "layout": "timeline",
+   "title": "189 years in five steps",
+   "items": [
+    {
+     "heading": "1837",
+     "body": "Perring calls the middle room the tomb"
+    },
+    {
+     "heading": "1907",
+     "body": "Borchardt agrees and drops tunnel C"
+    },
+    {
+     "heading": "2019",
+     "body": "New team starts saving the pyramid"
+    },
+    {
+     "heading": "2023",
+     "body": "Tunnel C leads to eight storerooms"
+    },
+    {
+     "heading": "2026",
+     "body": "Study out 30 Nov. Egypt announces 11 Dec"
+    }
+   ],
+   "notes": "Recap timeline. Sources: Khaled, JEA 2026 (published online 30 Nov 2026); Euronews (announcement Friday 11 Dec 2026); Al-Ahram Weekly 2023."
+  },
+  {
+   "layout": "closing",
+   "eyebrow": "The big idea",
+   "title": "Clues can travel",
+   "body": "Who robbed the king? Tell us in the comments and subscribe for more.",
+   "notes": "Evidence can travel. A clue tells you where something ended up, not always where it started. And when experts copy each other, one reasonable guess can harden into a fact for almost two centuries. The man who made the mistake also left the clue that fixed it: a crooked line on a drawing and a tunnel marked C. Egypt announced the find on 11 December 2026. Subscribe, and tell me: who do you think robbed the king? Sources: Euronews; Anadolu 11 Dec 2026."
+  }
+ ]
+}

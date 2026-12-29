@@ -1,0 +1,31 @@
+{
+ "name": "ec_idiom",
+ "label": "English Convey · idiom card (literal vs real meaning + illustration)",
+ "aliases": ["idiom_card", "english_idiom", "اصطلاح_انگلیسی"],
+ "category": "english-convey",
+ "order": 59,
+ "version": 2,
+ "description": "کارت اصطلاح · The illustration drops in as a tilted print (or a drawn placeholder), the idiom wipes in, the word-for-word Persian translation appears with a \"?\" badge — on meaning_at it is struck and dimmed and the real meaning stamps in green with a ✓. Optional example (EN + FA).",
+ "fields": [
+  {"key": "idiom", "label": "the idiom (English)", "type": "text", "required": true, "editable": true, "max_len": 36},
+  {"key": "literal_fa", "label": "word-for-word translation (Persian)", "type": "text", "required": true, "editable": true, "max_len": 60},
+  {"key": "meaning_fa", "label": "what it really means (Persian)", "type": "textarea", "required": true, "editable": true, "max_len": 80},
+  {"key": "image", "label": "illustration (photo or drawing)", "type": "image", "editable": true},
+  {"key": "caption", "label": "caption under the illustration (default: the idiom)", "type": "text", "editable": true},
+  {"key": "example_en", "label": "example sentence (English)", "type": "text", "editable": true, "max_len": 70},
+  {"key": "example_fa", "label": "its Persian translation", "type": "text", "editable": true, "max_len": 70},
+  {"key": "eyebrow", "label": "lesson tag", "type": "text", "editable": true},
+  {"key": "meaning_at", "label": "word of say that reveals the real meaning", "type": "text"}
+ ],
+ "example": {
+  "template": "ec_idiom",
+  "say": "اگر بگویند we hit it off، یعنی به چیزی ضربه زدیم؟ نه! یعنی از همان اول با هم جور شدیم.",
+  "idiom": "hit it off",
+  "literal_fa": "به آن ضربه زدن",
+  "meaning_fa": "از همان اول با هم *جور شدن* و صمیمی شدن",
+  "image": "../assets/couple-dinner.jpg",
+  "example_en": "We met at a party and hit it off right away.",
+  "example_fa": "در یک مهمانی آشنا شدیم و همان اول با هم جور شدیم.",
+  "meaning_at": "نه"
+ }
+}

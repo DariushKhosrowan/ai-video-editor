@@ -1,0 +1,120 @@
+{
+ "name": "chapter_map",
+ "label": "Chapter map / roadmap board",
+ "aliases": [
+  "roadmap",
+  "chapter-map",
+  "big_picture",
+  "big-picture"
+ ],
+ "category": "structure",
+ "description": "The video's roadmap as one board of chapter cards on a path. mode overview: the board builds (intro). mode enter: zoom out to the board, finished chapters get a check and dim, camera flies into the current chapter which becomes the full-frame chapter title card with a CHAPTER n/N scrubber (use at every chapter start, instead of chapter_card). mode complete: pull back, every chapter ticks done, optional `next` ghost node (end of video). chapters default to the deck's chapter_title list.",
+ "fields": [
+  {
+   "key": "mode",
+   "label": "overview | enter | complete",
+   "type": "select",
+   "editable": true,
+   "options": [
+    "overview",
+    "enter",
+    "complete"
+   ],
+   "default": "enter"
+  },
+  {
+   "key": "current",
+   "label": "chapter number to enter (1-based)",
+   "type": "number",
+   "editable": true,
+   "min": 1,
+   "max": 9
+  },
+  {
+   "key": "chapters",
+   "label": "[{title, short, image, subtitle}] — default: the deck's chapter_title values in order",
+   "type": "list",
+   "editable": true
+  },
+  {
+   "key": "prefix",
+   "label": "label before the number (CHAPTER / FORCE / PART)",
+   "type": "text",
+   "editable": true,
+   "default": "CHAPTER"
+  },
+  {
+   "key": "number",
+   "label": "number shown on the title card (default = current)",
+   "type": "text",
+   "editable": true
+  },
+  {
+   "key": "title",
+   "label": "entered chapter title (default chapters[current].title)",
+   "type": "text",
+   "editable": true,
+   "max_len": 60
+  },
+  {
+   "key": "subtitle",
+   "label": "one short line under the title",
+   "type": "textarea",
+   "editable": true,
+   "max_len": 80
+  },
+  {
+   "key": "image",
+   "label": "background photo of the entered title card",
+   "type": "image",
+   "editable": true
+  },
+  {
+   "key": "reveal_words",
+   "label": "overview: one narration word per chapter that pops its node",
+   "type": "list",
+   "editable": true
+  },
+  {
+   "key": "fly_at",
+   "label": "word (or seconds) when the camera flies into the chapter",
+   "type": "text",
+   "editable": true
+  },
+  {
+   "key": "next",
+   "label": "complete: title of the next episode (ghost node)",
+   "type": "text",
+   "editable": true
+  },
+  {
+   "key": "eyebrow",
+   "label": "eyebrow",
+   "type": "text",
+   "editable": true
+  },
+  {
+   "key": "caption",
+   "label": "caption",
+   "type": "textarea",
+   "editable": true,
+   "max_len": 70
+  },
+  {
+   "key": "caption_at",
+   "label": "caption_at",
+   "type": "text",
+   "editable": true
+  }
+ ],
+ "example": {
+  "template": "chapter_map",
+  "mode": "enter",
+  "current": 2,
+  "prefix": "FORCE",
+  "number": "1",
+  "title": "Fear *Inside* Your Own Head",
+  "subtitle": "Before anyone reacts, you feel it first.",
+  "image": "wm-woman-portrait-dusk.jpg"
+ }
+}

@@ -1,0 +1,34 @@
+{
+ "name": "ec_phrase_hero",
+ "label": "English Convey · phrase hero (IPA + stress dots + syllable bounce)",
+ "aliases": ["phrase_hero", "english_phrase_hero", "عبارت_انگلیسی"],
+ "category": "english-convey",
+ "order": 55,
+ "version": 2,
+ "description": "کارت قهرمان عبارت انگلیسی · The English phrase pops in word by word on the narration, the IPA line types in, the syllables land as chips with stress dots (big accent dot = stressed), a ball bounces across them on stress_at (the stressed syllable jumps and rings) and the natural Persian meaning wipes in right-to-left on meaning_at.",
+ "fields": [
+  {"key": "phrase", "label": "the English phrase (*accent* a word)", "type": "text", "required": true, "editable": true, "max_len": 40},
+  {"key": "ipa", "label": "IPA, e.g. /ˌbreɪk ðə ˈaɪs/ (ˈ = primary stress)", "type": "text", "editable": true},
+  {"key": "syllables", "label": "syllables, stressed in CAPS: break · the · ICE", "type": "text", "editable": true},
+  {"key": "meaning_fa", "label": "natural meaning (Persian)", "type": "textarea", "editable": true, "max_len": 90},
+  {"key": "pos", "label": "part of speech chip, e.g. idiom · اصطلاح", "type": "text", "editable": true},
+  {"key": "level", "label": "CEFR level chip (A1–C2)", "type": "text", "editable": true},
+  {"key": "eyebrow", "label": "lesson tag", "type": "text", "editable": true},
+  {"key": "stress_at", "label": "word of say that starts the syllable bounce", "type": "text"},
+  {"key": "meaning_at", "label": "word of say that reveals the meaning", "type": "text"},
+  {"key": "image", "label": "dim background photo", "type": "image", "editable": true}
+ ],
+ "example": {
+  "template": "ec_phrase_hero",
+  "say": "عبارت امروز: break the ice. تکیه روی آخرین بخش است، ice. یعنی شکستن سکوت اول آشنایی.",
+  "phrase": "break the *ice*",
+  "ipa": "/ˌbreɪk ði ˈaɪs/",
+  "syllables": "break · the · ICE",
+  "meaning_fa": "شکستنِ سکوتِ اولِ آشنایی؛ «یخِ جمع را آب کردن»",
+  "pos": "idiom · اصطلاح",
+  "level": "B1",
+  "stress_at": "تکیه",
+  "meaning_at": "یعنی",
+  "image": "../assets/cafe-friends.jpg"
+ }
+}

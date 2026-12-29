@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://khordegir.local/schemas/unit-pack-v1.json",
+  "title": "Unit pack (pack_format 1.x, Phase 3.1) — procedural vector unit symbols registered as a unit_pack asset",
+  "description": "Mirrors khordegir/history/units.py (pack_issues). Semantic checks (registry id/licence/rights agreement, sha256 pin, era date) run in `python3 -m khordegir lint`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["pack_format", "id", "name", "version", "style", "license", "creator", "rights_status", "reconstruction", "culture", "era", "region", "basis", "symbol", "types"],
+  "$defs": {
+    "paint": {"enum": ["ink", "paper", "side", "side_soft", "none"]},
+    "num": {"type": "number"},
+    "style": {
+      "fill": {"$ref": "#/$defs/paint"}, "stroke": {"$ref": "#/$defs/paint"},
+      "stroke_width": {"type": "number", "minimum": 0, "maximum": 12}
+    },
+    "shape": {
+      "type": "object",
+      "required": ["el", "fill", "stroke", "stroke_width"],
+      "properties": {
+        "el": {"enum": ["path", "circle", "ellipse", "rect", "line", "polyline", "polygon"]},
+        "fill": {"$ref": "#/$defs/paint"}, "stroke": {"$ref": "#/$defs/paint"},
+        "stroke_width": {"type": "number", "minimum": 0, "maximum": 12},
+        "d": {"type": "string", "pattern": "^[MmLlHhVvCcSsQqTtAaZz0-9eE.,\\s+-]+$"},
+        "points": {"type": "string", "pattern": "^[0-9eE.,\\s+-]+$"},
+        "cx": {"type": "number"}, "cy": {"type": "number"}, "r": {"type": "number"}, "rx": {"type": "number"}, "ry": {"type": "number"},
+        "x": {"type": "number"}, "y": {"type": "number"}, "width": {"type": "number"}, "height": {"type": "number"},
+        "x1": {"type": "number"}, "y1": {"type": "number"}, "x2": {"type": "number"}, "y2": {"type": "number"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "pack_format": {"type": "string", "pattern": "^1\\.\\d+(\\.\\d+)?$"},
+    "id": {"type": "string", "pattern": "^[a-z0-9](?:[a-z0-9_.-]{0,94}[a-z0-9])?$"},
+    "name": {"type": "string"}, "version": {"type": "string"},
+    "style": {"enum": ["symbology", "silhouette"]},
+    "license": {"type": "string", "minLength": 1}, "creator": {"type": "string", "minLength": 1},
+    "rights_status": {"enum": ["verified", "synthetic", "pending", "rejected"]},
+    "reconstruction": {"enum": ["replica", "reconstruction", "illustrative", "synthetic"]},
+    "culture": {"type": "string"}, "region": {"type": "string"}, "basis": {"type": "string"}, "notes": {"type": "string"},
+    "era": {"type": "object", "additionalProperties": false, "required": ["label", "range"],
+            "properties": {"label": {"type": "string"}, "range": {"type": ["string", "null"]}}},
+    "symbol": {"type": "object", "additionalProperties": false, "required": ["viewbox", "anchor", "frame"],
+               "properties": {"viewbox": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4},
+                              "anchor": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+                              "frame": {"type": "array", "items": {"$ref": "#/$defs/shape"}}}},
+    "types": {
+      "type": "object", "minProperties": 1,
+      "propertyNames": {"enum": ["infantry_heavy", "infantry_light", "archers", "slingers", "cavalry_heavy", "cavalry_light", "horse_archers", "chariots", "elephants", "siege", "ships", "commander", "camp", "baggage"]},
+      "additionalProperties": {"type": "object", "additionalProperties": false, "required": ["label", "shapes"],
+                               "properties": {"label": {"type": "string"}, "shapes": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/shape"}}}}
+    }
+  }
+}

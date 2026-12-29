@@ -1,0 +1,121 @@
+{
+  "name": "evidence_doc",
+  "label": "سند پژوهشی با هایلایت (Evidence Document)",
+  "description": "A study sheet slides in, a highlighter sweeps a plain-language summary, the number rises from it, and the caveat (sample size, pilot) is pinned as large as the number.",
+  "aliases": [
+    "evidence-doc",
+    "research-sheet"
+  ],
+  "category": "داده و پژوهش",
+  "fields": [
+    {
+      "key": "paper_label",
+      "label": "journal line",
+      "type": "text",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "paper_title",
+      "label": "paper title",
+      "type": "text",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "paper_authors",
+      "label": "authors",
+      "type": "text",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "sentence",
+      "label": "highlighted summary (*bold*)",
+      "type": "textarea",
+      "required": true,
+      "editable": true
+    },
+    {
+      "key": "eyebrow",
+      "label": "eyebrow",
+      "type": "text",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "stat",
+      "label": "stat (e.g. 77%)",
+      "type": "text",
+      "required": true,
+      "editable": true
+    },
+    {
+      "key": "label",
+      "label": "stat label",
+      "type": "textarea",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "caveat_value",
+      "label": "caveat number (e.g. 51)",
+      "type": "text",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "caveat",
+      "label": "caveat text",
+      "type": "textarea",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "takeaway",
+      "label": "takeaway",
+      "type": "textarea",
+      "required": false,
+      "editable": true
+    },
+    {
+      "key": "source",
+      "label": "source",
+      "type": "text",
+      "required": false,
+      "editable": false
+    },
+    {
+      "key": "stat_word",
+      "label": "stat_word",
+      "type": "text",
+      "required": false,
+      "editable": false
+    },
+    {
+      "key": "caveat_word",
+      "label": "caveat_word",
+      "type": "text",
+      "required": false,
+      "editable": false
+    },
+    {
+      "key": "color",
+      "label": "color",
+      "type": "text",
+      "required": false,
+      "editable": false
+    }
+  ],
+  "example": {
+    "paper_label": "JPSP · 2024",
+    "paper_title": "Saying no",
+    "paper_authors": "Givi & Kirk",
+    "sentence": "Most respondents had accepted an *unwanted* invitation",
+    "stat": "77%",
+    "label": "had accepted an unwanted invitation",
+    "caveat_value": "51",
+    "caveat": "people · a small *pilot*",
+    "say": "In a small pilot survey of 51 people, 77 percent said yes."
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "_comment": "Copy to google_oauth_client.json (same folder; git-ignored) to make YouTube Connect one click. Either paste Google's downloaded Desktop-app JSON as it is ({\"installed\": {...}}), or fill in the two values below. See docs/youtube-publish.md §1.",
+  "client_id": "1234567890-abc.apps.googleusercontent.com",
+  "client_secret": "GOCSPX-your-secret"
+}
