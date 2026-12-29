@@ -58,7 +58,7 @@
     music: false, musicTracks: "dark-secret", musicLevel: -14, musicDuck: 9, musicFadeIn: 1.5, musicFadeOut: 4,
     musicAuto: true, musicStrength: "balanced", // Smart mix (khordegir/smart_mix.py): Auto level + ducking + carve; Manual = level / duck
     exSecOpen: {}, // Export… sections folded / unfolded by hand (section id → true / false); unset = open while switched on
-    exportSource: "auto", exportVideo: "recorded", exportQuality: "smallest", exportQualityV: 2, exportExtras: "", exportOpen: false, exportPublish: false, exportPubWhen: "slot",
+    exportSource: "auto", exportVideo: "recorded", exportQuality: "smallest", exportQualityV: 2, exportExtras: "", exportOpen: false, exportWhenPlugged: false, exportPublish: false, exportPubWhen: "slot",
     perfMode: "auto", perfAppGpu: "auto", // Preferences → Performance (perf.py: exports; desktop/lib/gpu.js: the app's own GPU)
     jobAutoClose: true, // job-autoclose.js: a job window / Export… closes itself a few seconds after its job ends well
     theme: "system", prompterAlwaysDark: false, // theme.js: Preferences → Appearance (System / Light / Dark; the prompter follows the theme unless "Prompter always dark")

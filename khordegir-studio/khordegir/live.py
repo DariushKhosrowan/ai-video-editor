@@ -654,6 +654,7 @@ class Jobs:
                     raise StepFailedHint(f"{st['label']}: not started — the job was stopped", STOPPED_HINT)
                 job["step"], job["label"] = i, st["label"]
                 job["inner"], job["progress"] = None, None
+                self._wait_for_power(job, i, st, add_out)
                 lane = lane_of(st["args"])
                 if lane == "upload" and self.detach_uploads:
                     lane = ""  # the background uploader keeps its own queue (one at a time, or "Upload simultaneously")
@@ -896,6 +897,59 @@ class Jobs:
             time.sleep(0.05)
         return ids
 
+    # ---- Export when plugged in (plugged.py): on battery the export waits for the charger
+    @staticmethod
+    def _wants_power(job: Dict[str, Any], i: int) -> bool:
+        """Chain step ``i`` waits for the charger on battery: only the FIRST step of an export chain chosen with Export
+        when plugged in (a chain that has started keeps going when the charger is pulled out)."""
+        return i == 1 and bool((job.get("export") or {}).get("whenPlugged"))
+
+    def _wait_for_power(self, job: Dict[str, Any], i: int, st: Dict[str, Any], add_out: Callable[[str], None]) -> None:
+        """An export that runs INSIDE the Studio (``KHORDEGIR_EXPORT_WORKER=0``) waits here for the charger — the
+        background exporter waits in its own queue instead (on disk: it survives a restart; this one does not)."""
+        if not self._wants_power(job, i) or self._exports_detached(job, st["args"]) or job.get("powerOverride"):
+            return
+        from . import plugged
+        if not plugged.on_battery():
+            return
+        job["waitingPower"] = {"since": time.time()}
+        add_out("🔌 on battery — waiting for the charger: the export starts by itself once the computer is plugged in "
+                "(Start now anyway starts it at once)\n")
+        try:
+            while not job.get("stopping") and not job.get("powerOverride") and plugged.on_battery():
+                time.sleep(plugged.poll_s())
+        finally:
+            job.pop("waitingPower", None)
+        if job.get("stopping"):
+            raise StepFailedHint(f"{st['label']}: cancelled while waiting for power", STOPPED_HINT)
+        add_out("🔌 " + ("started now anyway (on battery)" if job.get("powerOverride") else "plugged in — starting") + "\n")
+
+    def start_now_power(self, jid: str) -> bool:
+        """Start now anyway: an export waiting for the charger starts at once (on battery). False: it was not waiting."""
+        from . import export_worker as ew
+        hit = False
+        job = self.jobs.get(jid)
+        if job and job.get("waitingPower"):
+            job["powerOverride"] = True
+            hit = True
+        for q, wj in self._worker_jobs_of(jid):
+            if wj.get("state") == ew.WAITING:
+                q.start_now(wj["id"])
+                q.ensure_worker()
+                hit = True
+        return hit
+
+    def power_changed(self, on_battery: Optional[bool]) -> List[str]:
+        """The desktop app (or the page) says the charger was connected: start every export waiting for it now (the
+        worker would see it within a few seconds anyway)."""
+        if on_battery:
+            return []
+        from . import export_worker as ew
+        ids = ew.release_waiting()
+        if ids:
+            ew.ensure_worker()
+        return ids
+
     # ---- the background uploader (upload_worker.py)
     def _exports_detached(self, job: Dict[str, Any], args: List[str]) -> bool:
         """This step of an Export… chain runs in the background exporter (not an upload; not a Studio-only job)."""
@@ -912,7 +966,8 @@ class Jobs:
         spec = job.get("spec") or {}
         if export:
             w = ew.Q
-            wj = ew.queue_step(jid, i, spec, args=args, fresh=fresh, retry_ended=not job.get("reattach"), only=only)
+            wj = ew.queue_step(jid, i, spec, args=args, fresh=fresh, retry_ended=not job.get("reattach"), only=only,
+                               wait_power=self._wants_power(job, i))
             where = "background exporter"
         else:
             w = uw.Q
@@ -923,7 +978,7 @@ class Jobs:
             where = "background uploader"
         wid = wj["id"]
         job["detached"] = {"worker": wid, "kind": w.noun}
-        if wj.get("state") in uw.ACTIVE:
+        if wj.get("state") in uw.ACTIVE + (ew.WAITING,):
             w.ensure_worker()
             add_out(f"↗ handed to the {where} ({wid}): it keeps going when the Studio is closed, restarted or "
                     "updated — reopening the Studio shows it again\n")
@@ -960,7 +1015,7 @@ class Jobs:
                     add_out(f"\n✗ {wj.get('error') or 'the ' + w.noun + ' failed'}\n")
                     return 1
                 if job.get("stopping") and job.get("pause_req"):  # Pause: the worker stops it at a safe point
-                    if not wj.get("pausing") and st in uw.ACTIVE and not w.pause_flag(wid).exists():
+                    if not wj.get("pausing") and st in uw.ACTIVE + (ew.WAITING,) and not w.pause_flag(wid).exists():
                         w.pause(wid)
                 elif job.get("stopping"):
                     if job.get("detaching"):
@@ -968,7 +1023,7 @@ class Jobs:
                         return DETACHED_CODE
                     w.cancel(wid)
                     end = time.time() + 15
-                    while (w.get(wid) or {}).get("state") in uw.ACTIVE and time.time() < end:
+                    while (w.get(wid) or {}).get("state") in uw.ACTIVE + (ew.WAITING,) and time.time() < end:
                         time.sleep(0.1)
                     return STOPPED_CODE
                 if time.time() - last_check > 5:  # the worker died (killed, reboot): start another, it resumes
@@ -992,8 +1047,8 @@ class Jobs:
             if not on:
                 continue
             qj = q.list_jobs()
-            if any(j.get("state") in uw.ACTIVE for j in qj):
-                q.ensure_worker()
+            if any(j.get("state") in uw.ACTIVE + (ew.WAITING,) for j in qj):
+                q.ensure_worker()  # a job waiting for power needs it too: the worker starts it when the charger is in
             jobs += qj
         for wj in jobs:
             meta = wj.get("meta") or {}
@@ -1118,6 +1173,8 @@ class Jobs:
             b.update(background=True, blocksQuit=False, workerId=wk.get("id") or j["detached"].get("worker"),
                      workerKind=j["detached"].get("kind") or "upload",
                      workerState=wk.get("state") or "", workerError=wk.get("error") or "")
+            if wk.get("state") == "waiting_power":
+                b.update(waitingPower=True, eta=None, step=WAITING_POWER_STEP)
             if wk.get("state") == "queued":
                 pos = wk.get("position") or 0
                 retry_in = max(0, int((wk.get("next_try") or 0) - time.time()))
@@ -1125,6 +1182,9 @@ class Jobs:
                 b.update(queued=True, lane="export" if j["detached"].get("kind") == "export" else "upload", position=pos, eta=None,
                          step=(f"Retrying in {retry_in} s — {wk.get('error')}" if retry_in and wk.get("error")
                                else f"Queued — #{pos} in the {wname}" if pos else f"Waiting for the {wname}"))
+        if j.get("waitingPower") and j.get("status") == "running":  # an in-Studio export waiting for the charger
+            b.update(waitingPower=True, queued=False, eta=None, step=WAITING_POWER_STEP)
+        b["whenPlugged"] = bool(ex.get("whenPlugged"))
         b.update(project=ex.get("projectName") or j.get("project") or "", projectTitle=ex.get("projectTitle") or "",
                  out=ex.get("outName") or "", started=j.get("started"), finished=j.get("finished"), stopped=bool(j.get("stopped")),
                  cancelled=bool(j.get("cancelled")), now=j["id"] in self.lanes.now)
@@ -1158,6 +1218,8 @@ class Jobs:
             st = "queued" if b.get("queued") else j.get("status", "running")
             if st == "running" and wj.get("state") == "paused":
                 st = "paused"
+            if st == "running" and b.get("waitingPower"):
+                st = "waiting"  # Export when plugged in, on battery: not active (no inhibitor, no close warning)
             if st == "failed" and (j.get("stopped") or b.get("stopped")):
                 st = "cancelled" if j.get("cancelled") else "stopped"
             pr = j.get("progress") or {}
@@ -1177,7 +1239,8 @@ class Jobs:
                        attempts=wj.get("attempts") or 0, error=wk.get("error") or "",
                        results=list(j.get("results") or []), elapsed=round(((j.get("finished") or time.time()) - (j.get("started") or time.time())), 1),
                        pausing=bool(st == "running" and (j.get("pause_req") or wj.get("pausing"))),
-                       paused=wj.get("paused") if st == "paused" else None)
+                       paused=wj.get("paused") if st == "paused" else None,
+                       waitingSince=(wj.get("waiting_since") or (j.get("waitingPower") or {}).get("since")) if st == "waiting" else None)
             if st == "paused" and row.get("pct") is None and isinstance(pr.get("overall"), (int, float)):
                 row["pct"] = pr["overall"]
             if b["id"] in detail:
@@ -1195,8 +1258,9 @@ class Jobs:
                     continue
                 pr = wj.get("progress") or {}
                 sess = wj.get("session") or {}
+                wst = "waiting" if wj.get("state") == "waiting_power" else wj.get("state")
                 row = {"id": wj["id"], "worker": True, "queueKind": kind, "kind": kind, "title": wj.get("title") or kind,
-                       "state": wj.get("state"), "status": wj.get("state"), "step": (wj.get("meta") or {}).get("label") or " ".join(wj.get("args", [])[:1]),
+                       "state": wst, "status": wst, "step": (wj.get("meta") or {}).get("label") or " ".join(wj.get("args", [])[:1]),
                        "pct": pr.get("overall") if pr.get("overall") is not None else pr.get("pct"), "eta": pr.get("eta"),
                        "stepNo": 1, "stepsTotal": 1, "background": True, "blocksQuit": False,
                        "project": (wj.get("meta") or {}).get("project") or "", "started": wj.get("started"), "finished": wj.get("finished"),
@@ -1206,17 +1270,21 @@ class Jobs:
                        "bytes": {"sent": sess.get("offset"), "size": sess.get("size")} if sess.get("size") else None,
                        "history": wj.get("history") or [], "attempts": wj.get("attempts") or 0, "error": wj.get("error") or "",
                        "url": (wj.get("result") or {}).get("url") or "", "outPath": "", "folder": "",
-                       "pausing": bool(wj.get("state") == "running" and wj.get("pausing")), "paused": wj.get("paused")}
+                       "pausing": bool(wj.get("state") == "running" and wj.get("pausing")), "paused": wj.get("paused"),
+                       "waitingSince": wj.get("waiting_since") if wst == "waiting" else None}
+                if wst == "waiting":
+                    row["step"] = WAITING_POWER_STEP
                 if wj["id"] in detail:
                     row["log"] = "\n".join(q.read_log(wj["id"])[0].rstrip().splitlines()[-log_lines:])
                 rows.append(row)
-        counts = {k: 0 for k in ("running", "queued", "paused", "done", "failed")}
+        counts = {k: 0 for k in ("running", "queued", "waiting", "paused", "done", "failed")}
         for r in rows:
             k = r["state"] if r["state"] in counts else "failed" if r["state"] in ("stopped", "cancelled") else "done"
             counts[k] += 1
         etas = [r.get("eta") for r in rows if r["state"] == "running" and isinstance(r.get("eta"), (int, float))]
+        from . import plugged
         return {"jobs": rows, "counts": counts, "active": counts["running"] + counts["queued"],
-                "eta": round(sum(etas), 1) if etas else None, "now": time.time()}
+                "eta": round(sum(etas), 1) if etas else None, "now": time.time(), "power": plugged.state()}
 
     def bg_action(self, body: Dict[str, Any]) -> Dict[str, Any]:
         """cancel · retry · dismiss a background worker job that no Studio chain follows."""
@@ -1230,6 +1298,9 @@ class Jobs:
             q.cancel(wid)
         elif a == "pause":
             q.pause(wid)
+        elif a == "start-now":  # Start now anyway: a job waiting for the charger starts on battery
+            q.start_now(wid)
+            q.ensure_worker()
         elif a in ("retry", "resume"):
             (q.resume if a == "resume" else q.retry)(wid)
             q.ensure_worker()
@@ -1237,12 +1308,12 @@ class Jobs:
             if not q.dismiss(wid):
                 raise ValueError("a queued or running job cannot be dismissed — cancel it first")
         elif a == "remove":  # whatever its state: cancelled first when it is queued / running / paused
-            if (q.get(wid) or {}).get("state") in ("queued", "running", "paused"):
+            if (q.get(wid) or {}).get("state") in ("queued", "running", "paused", "waiting_power"):
                 q.cancel(wid)
             q.update(wid, lambda w: w.update(removed=True) and None)
             q.dismiss(wid)
         else:
-            raise ValueError(f"unknown action {a!r} (pause | resume | cancel | retry | dismiss | remove)")
+            raise ValueError(f"unknown action {a!r} (pause | resume | start-now | cancel | retry | dismiss | remove)")
         return {"ok": True}
 
     def remove_job(self, jid: str, wait: float = 3.0) -> Dict[str, Any]:
@@ -1260,7 +1331,7 @@ class Jobs:
                 raise KeyError(jid)
             stp.forget(jid)
             for q, wj in self._worker_jobs_of(jid):
-                if wj.get("state") in ("queued", "running", "paused"):
+                if wj.get("state") in ("queued", "running", "paused", "waiting_power"):
                     q.cancel(wj["id"])
                 q.update(wj["id"], lambda w: w.update(removed=True) and None)
                 q.dismiss(wj["id"])
@@ -1269,7 +1340,7 @@ class Jobs:
         if j.get("status") in ("running", "paused"):
             j["cancelled"] = True
             for q, wj in self._worker_jobs_of(jid):
-                if wj.get("state") in ("queued", "running", "paused"):
+                if wj.get("state") in ("queued", "running", "paused", "waiting_power"):
                     q.cancel(wj["id"])
             if j.get("status") == "paused":
                 j.update(status="failed", cancelled=True, stopped=True)
@@ -1297,7 +1368,13 @@ class Jobs:
         elif a == "now":
             if jid not in self.jobs:
                 raise KeyError(jid)
-            self.lanes.start_now(jid)
+            if not self.start_now_power(jid):
+                self.lanes.start_now(jid)
+        elif a == "start-now":  # Start now anyway: an export waiting for the charger starts on battery
+            if jid not in self.jobs and not self._worker_jobs_of(jid):
+                raise KeyError(jid)
+            if not self.start_now_power(jid):
+                raise ValueError("this job is not waiting for power")
         elif a == "pause":
             j = self.jobs.get(jid)
             if not j:
@@ -1402,6 +1479,7 @@ PAUSED_CHAIN_CODE = -1002  # the step's background job was paused by you: the ch
 PAUSED_HINT = ("you paused it — press Resume (any time later, also after closing the Studio or a reboot) to continue "
                "from where it stopped; nothing finished is done again")
 ENDED_W = ("done", "failed", "cancelled")  # a background worker job that ended
+WAITING_POWER_STEP = "Waiting for power — starts by itself when the charger is connected"
 DETACHED_CODE = -1001  # the Studio closed while the background uploader runs the step: it goes on there
 DETACHED_HINT = ("the upload continues in the background uploader — reopening the Studio shows it again; "
                  "`python3 -m khordegir upload-worker status` shows it in a terminal")
@@ -2366,9 +2444,12 @@ class LiveApp:
                 "profile": prof.get("badge", ""), "profileId": prof.get("id", ""),
                 "voiceFile": vf.name if vf else "", **prov.identity(tproj),
                 "music": bool(music_lib.from_prefs(prefs, tproj)), "extras": [s["label"] for s in steps[1:]],
-                "publish": pub["publish"] if pub else None}
+                "publish": pub["publish"] if pub else None,
+                # Export when plugged in (the button, or the setting exportWhenPlugged): on battery it waits for the charger
+                "whenPlugged": bool(body.get("whenPlugged") if body.get("whenPlugged") is not None else prefs.get("exportWhenPlugged"))}
         jid = self.jobs.start_chain(steps, PKG_DIR.parent, {"export": info})
-        return {"job": jid, **info}
+        from . import plugged
+        return {"job": jid, **info, "power": plugged.state()}
 
     def _export_publish_step(self, body: Dict[str, Any], tproj: Path, out: Path,
                              rec: Optional[Path] = None) -> Optional[Dict[str, Any]]:
@@ -2953,6 +3034,9 @@ class LiveApp:
                     return self._json(dict(app.jobs.window_view(det), afterJobs=app.after_jobs.info()))
                 if p == "/live/after-jobs":
                     return self._json(app.after_jobs.info())
+                if p == "/live/power":  # Export when plugged in: {state: ac | battery | unknown, source, battery}
+                    from . import plugged
+                    return self._json(plugged.state())
                 if p in ("/stage", "/prompter", "/quest", "/studio"):
                     return self._file(LIVE_DIR / f"{p[1:]}.html")
                 if p == "/record":
@@ -3391,6 +3475,17 @@ class LiveApp:
                             return self._json(app.after_jobs.info())
                         return self._json(app.after_jobs.set(str(body.get("action") or "none"), bool(body.get("permanent"))))
                     except (ValueError, TypeError) as e:
+                        return self._fail(url.path, e, 400, locals().get("body"))
+                if url.path == "/live/power":  # {onBattery, source: desktop | browser, battery}: the app's / page's reading
+                    try:
+                        from . import plugged
+                        body = json.loads(self.rfile.read(n) or b"{}") or {}
+                        ob = body.get("onBattery")
+                        plugged.write_hint(None if ob is None else bool(ob), str(body.get("source") or "desktop"), body.get("battery"))
+                        st = plugged.state()
+                        started = app.jobs.power_changed(st["state"] == "battery")
+                        return self._json(dict(st, started=started))
+                    except (ValueError, TypeError, OSError) as e:
                         return self._fail(url.path, e, 400, locals().get("body"))
                 if url.path == "/live/bg":  # a background worker job no chain follows: {queue, action, id}
                     try:

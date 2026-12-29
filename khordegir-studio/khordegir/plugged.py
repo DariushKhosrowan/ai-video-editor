@@ -90,17 +90,30 @@ def state(root: Path = Path("/sys/class/power_supply"), platform: Optional[str] 
     if hint and hint.get("source") == "desktop":
         return {"state": "battery" if hint["on_battery"] else "ac", "source": "desktop", "battery": hint.get("battery")}
     if not platform.startswith("linux"):
-        try:
-            from .gpu import power
-            p = power()
-            if p in ("ac", "battery"):
-                return {"state": p, "source": "os", "battery": None}
-        except Exception:  # noqa: BLE001
-            pass
+        p = _os_power()
+        if p in ("ac", "battery"):
+            return {"state": p, "source": "os", "battery": None}
     if hint:
         return {"state": "battery" if hint["on_battery"] else "ac", "source": hint.get("source") or "browser",
                 "battery": hint.get("battery")}
     return {"state": "unknown", "source": "", "battery": None}
+
+
+_OS_CACHE: Dict[str, Any] = {"at": 0.0, "v": None}
+
+
+def _os_power(ttl: float = 10.0) -> Optional[str]:
+    """Windows / macOS reading (gpu.power: a ctypes call / ``pmset``), cached for a few seconds — the Jobs window
+    polls every second."""
+    if time.time() - _OS_CACHE["at"] < ttl:
+        return _OS_CACHE["v"]
+    try:
+        from .gpu import power
+        v = power()
+    except Exception:  # noqa: BLE001
+        v = None
+    _OS_CACHE.update(at=time.time(), v=v)
+    return v
 
 
 def on_battery() -> bool:

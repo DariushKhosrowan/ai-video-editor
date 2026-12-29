@@ -51,7 +51,8 @@ def server_defaults() -> Dict[str, Any]:
     d.update(music.VIBE_DEFAULTS)  # Vibe music while recording: the Studio's own setting, kept with the rest
     # Preferences → Performance (perf.py reads perfMode; the desktop app reads perfAppGpu before it starts)
     d.update({"perfMode": "auto", "perfAppGpu": "auto"})
-    d.update({"exportSource": "auto", "exportVideo": "recorded", "exportQuality": "smallest", "exportExtras": "", "exportOpen": False})
+    d.update({"exportSource": "auto", "exportVideo": "recorded", "exportQuality": "smallest", "exportExtras": "", "exportOpen": False,
+              "exportWhenPlugged": False})
     return d
 
 
