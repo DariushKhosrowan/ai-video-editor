@@ -48,6 +48,13 @@ CART_TITLE = 46.0
 CART_PERIOD = 22.0
 CART_PERIOD_LS = 0.06
 
+# Phase 2.4 — vertical (9:16, any height > width) layout of the fixed boxes. Same boxes as 16:9, re-stacked for a tall,
+# narrow frame: title cartouche wrapped to the frame width (explicit lines, measured with the bundled metrics, so
+# Python, the Stage and the drawn box agree) below a top inset that keeps clear of a phone app's top bar; date chip
+# and phase card stacked under it; legend above a bottom inset (captions / app controls), in two columns when one
+# would be taller than legend_max_h × height. 16:9 layouts are unchanged.
+PORTRAIT = {"top": 120.0, "bottom": 240.0, "side": 64.0, "gap": 14.0, "legend_max_h": 0.3, "legend_col_gap": 24.0}
+
 _METRICS: Optional[Dict[str, Any]] = None
 
 
@@ -207,6 +214,74 @@ def cartouche_box(title: str, period_label: str) -> Optional[Tuple[float, float,
             w = pw
         h = h + 6 + CART_PERIOD * 1.2
     return (CART_LEFT, CART_TOP, w + 2 * CART_PAD_X + 8, h + 8)
+
+
+def wrap_lines(text: str, size: float, weight: int, ls: float, max_w: float) -> List[str]:
+    """Greedy word wrap on spaces with the bundled metrics (a word longer than max_w stays on its own line)."""
+    words = [w for w in str(text).split(" ") if w != ""]
+    lines: List[str] = []
+    cur = ""
+    for w in words:
+        cand = w if cur == "" else cur + " " + w
+        if cur != "" and text_width(cand, size, weight, ls) > max_w:
+            lines.append(cur)
+            cur = w
+        else:
+            cur = cand
+    if cur != "":
+        lines.append(cur)
+    return lines
+
+
+def cartouche_portrait(title: str, period_label: str, width: float) -> Optional[Dict[str, Any]]:
+    """The vertical-frame title cartouche: {box, title_lines, period_lines} (None without a title or period)."""
+    if not title and not period_label:
+        return None
+    side = PORTRAIT["side"]
+    max_w = width - 2 * side - 2 * CART_PAD_X - 8
+    tl = wrap_lines(title, CART_TITLE, 600, 0.0, max_w) if title else []
+    pl = wrap_lines(period_label.upper(), CART_PERIOD, 400, CART_PERIOD_LS, max_w) if period_label else []
+    w = 0.0
+    h = CART_PAD_TOP + CART_PAD_BOTTOM
+    for ln in tl:
+        x = text_width(ln, CART_TITLE, 600)
+        w = x if x > w else w
+    h = h + CART_TITLE * 1.1 * len(tl)
+    for ln in pl:
+        x = text_width(ln, CART_PERIOD, 400, CART_PERIOD_LS)
+        w = x if x > w else w
+    if pl:
+        h = h + 6 + CART_PERIOD * 1.2 * len(pl)
+    return {"box": [side, PORTRAIT["top"], w + 2 * CART_PAD_X + 8, h + 8], "title_lines": tl, "period_lines": pl}
+
+
+def legend_portrait(rows: Sequence[Mapping[str, Any]], title: str, position: str, width: float, height: float
+                    ) -> Optional[Dict[str, Any]]:
+    """The vertical-frame legend: {box, cols} — above the bottom inset, two columns when one is too tall and two fit."""
+    if not rows:
+        return None
+    if position not in LEGEND_POSITIONS:
+        position = LEGEND_POSITIONS[0]
+    tw = 0.0
+    for r in rows:
+        x = text_width(r["text"], LEGEND_TEXT_SIZE, 400)
+        tw = x if x > tw else tw
+    th = text_width(title, LEGEND_TITLE_SIZE, 600, 0.08) if title else 0.0
+    head = LEGEND_TITLE_SIZE * 1.6 if title else 0.0
+    col = LEGEND_SWATCH + 12 + tw
+    cols = 1
+    w = LEGEND_PAD * 2 + col
+    h = LEGEND_PAD * 2 + len(rows) * LEGEND_ROW + head
+    w2 = LEGEND_PAD * 2 + 2 * col + PORTRAIT["legend_col_gap"]
+    if h > PORTRAIT["legend_max_h"] * height and len(rows) > 1 and w2 <= width - 2 * PORTRAIT["side"]:
+        cols = 2
+        w = w2
+        h = LEGEND_PAD * 2 + ((len(rows) + 1) // 2) * LEGEND_ROW + head
+    if th + LEGEND_PAD * 2 > w:
+        w = th + LEGEND_PAD * 2
+    x = width - PORTRAIT["side"] - w if position.endswith("right") else PORTRAIT["side"]
+    y = height - PORTRAIT["bottom"] - h if position.startswith("bottom") else PORTRAIT["top"]
+    return {"box": [x, y, w, h], "cols": cols, "col_w": col}
 
 
 def _place_travel(requests: Sequence[Mapping[str, Any]], width: float, height: float,

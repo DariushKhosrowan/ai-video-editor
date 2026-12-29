@@ -147,7 +147,9 @@
       const viewW = +svg.getAttribute("width");
       let x0 = lb ? (lb[0] + lb[2] / 2 > viewW / 2 ? lb[0] + lb[2] - bw : lb[0]) : 64;
       x0 = Math.max(24, Math.min(x0, viewW - 24 - bw));
-      let y0 = lb ? lb[1] - bh - 14 : viewH - 64 - bh;
+      const portraitKey = viewH > viewW;   // Phase 2.4: above the vertical frame's bottom inset (labels.PORTRAIT)
+      if (!lb && portraitKey) x0 = Math.max(24, Math.min(K.label.portrait.side, viewW - 24 - bw));
+      let y0 = lb ? lb[1] - bh - 14 : viewH - (portraitKey ? K.label.portrait.bottom : 64) - bh;
       if (lb && y0 < 24) {   // Phase 3.2 fix: a tall legend leaves no room above it → beside it, bottoms aligned
         const right = lb[0] + lb[2] / 2 > viewW / 2;
         x0 = right ? lb[0] - 14 - bw : lb[0] + lb[2] + 14;
@@ -916,9 +918,15 @@
         tt.textContent = title;
         y += L.title_size * 1.6;
       }
-      plan.legend.rows.forEach((row) => {
+      // Phase 2.4: a vertical frame may split a tall legend into two columns (plan.layout, labels.legend_portrait)
+      const lay = plan.layout || { legend_cols: 1 };
+      const half = lay.legend_cols === 2 ? Math.floor((plan.legend.rows.length + 1) / 2) : plan.legend.rows.length;
+      const y0 = y;
+      plan.legend.rows.forEach((row, ri) => {
+        let xo = 0;
+        if (ri >= half) { xo = lay.legend_col_w + K.label.portrait.legend_col_gap; if (ri === half) y = y0; }
         const cy = y + L.row / 2;
-        const sw = svgEl("g", { transform: `translate(${f2(L.pad)},${f2(cy)})` }, legendG);
+        const sw = svgEl("g", { transform: `translate(${f2(L.pad + xo)},${f2(cy)})` }, legendG);
         const k = row.key, sx = L.swatch;
         const lineSw = (stroke, width, dash) => svgEl("line", { x1: 2, y1: 0, x2: sx - 2, y2: 0, stroke: col(stroke), "stroke-width": width,
           "stroke-dasharray": dash ? dash.join(" ") : "none", "stroke-linecap": "round" }, sw);
@@ -967,7 +975,7 @@
           const ss = symbols.find((x) => x.sy.kind === k);
           if (ss) { const c = ss.inner.cloneNode(true); c.setAttribute("transform", `translate(${f2(sx / 2)},0)`); sw.appendChild(c); }
         }
-        const tx = svgEl("text", { x: f2(L.pad + sx + 12), y: f2(cy), "dominant-baseline": "central", "font-family": FONT, "font-weight": 400,
+        const tx = svgEl("text", { x: f2(L.pad + sx + 12 + xo), y: f2(cy), "dominant-baseline": "central", "font-family": FONT, "font-weight": 400,
           "font-size": L.text_size, fill: col(K.layer_styles.legend.color) }, legendG);
         tx.textContent = row.text;
         y += L.row;
@@ -978,8 +986,28 @@
        per phase (kicker "PHASE 2 / 5 · ACCOUNTS DIFFER", label, caption), opacities from Stage.history.units.battle.phaseAt */
     const phaseView = buildPhases(bp, plan.phase_box, svgTop || svg, col, FONT);
 
-    /* title cartouche (same look as image mode) */
-    if (s.title || s.period_label) {
+    /* title cartouche (same look as image mode). Phase 2.4: in a vertical frame, at the planner's box with the planner's
+       line breaks (plan.layout, labels.cartouche_portrait), one nowrap line per div */
+    const lay = plan.layout || {};
+    if ((s.title || s.period_label) && lay.portrait && plan.cartouche) {
+      const CB = K.label.cartouche;
+      const cart = A.el("div", "abs", A.root, {
+        left: plan.cartouche[0], top: plan.cartouche[1], padding: "18px 28px 20px", background: col("atlasPaperLight"), direction: "ltr", textAlign: "left",
+        border: `2px solid ${col("atlasInk")}`, boxShadow: `6px 6px 0 ${col("atlasPaperDeep")}`,
+      });
+      (lay.title_lines || []).forEach((ln, i) => {
+        const t = A.el("div", "", cart, { fontFamily: FONT, fontWeight: 600, fontSize: CB.title + "px", lineHeight: 1.1, color: col("atlasInk"), whiteSpace: "nowrap" });
+        t.textContent = ln;
+        if (i === 0) A.field("title", t);
+      });
+      (lay.period_lines || []).forEach((ln, i) => {
+        const pl = A.el("div", "", cart, { marginTop: i === 0 ? "6px" : "0px", fontFamily: FONT, fontWeight: 400, fontSize: CB.period + "px", lineHeight: 1.2,
+          letterSpacing: "0.06em", color: col("atlasInkSoft"), whiteSpace: "nowrap" });
+        pl.textContent = ln;   // already upper-cased by the planner
+        if (i === 0) A.field("period_label", pl);
+      });
+      Stage.tl.fromTo(cart, { opacity: 0 }, { opacity: 1, duration: 0.6, ease: H.gsapEase("soft_out"), immediateRender: true }, 0.2);
+    } else if (s.title || s.period_label) {
       const cart = A.el("div", "abs", A.root, {
         left: 64, top: 56, padding: "18px 28px 20px", background: col("atlasPaperLight"), direction: "ltr", textAlign: "left",
         border: `2px solid ${col("atlasInk")}`, boxShadow: `6px 6px 0 ${col("atlasPaperDeep")}`, maxWidth: (W * 0.55) + "px",

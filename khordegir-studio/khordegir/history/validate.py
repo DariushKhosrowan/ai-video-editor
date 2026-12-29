@@ -489,6 +489,13 @@ def project_context(vdir: Path, doc: Dict[str, Any], verify_hash: bool = True) -
     ok, _ = C.compatibility(hist.get("contract"))
     ctx = SceneContext(sources=sids, registry=reg, source_types=types, source_supports=supports,
                        contract=C.parse_version(hist.get("contract")) if ok else None)
+    fmts = hist.get("formats")  # Phase 2.4 (HSD 1.9): the export formats lint checks each map layout at
+    if fmts is not None:
+        from .layout import FORMATS
+        if ctx.contract is not None and ctx.contract[:2] < C.FIELD_SINCE[("project", "formats")]:
+            out.append(("ERROR", "history.formats", f"needs contract {C.CONTRACT_NAME}/1.9.0 or newer"))
+        if not (isinstance(fmts, list) and fmts and all(f in FORMATS for f in fmts)):
+            out.append(("ERROR", "history.formats", f"must be a non-empty list of {', '.join(FORMATS)}"))
     assets = hist.get("assets")
     if assets is not None:
         if not isinstance(assets, list):
@@ -565,15 +572,14 @@ def slide_scene_issues(vdir: Path, doc: Dict[str, Any], slides: List[Any], schem
             res.append((idx, "ERROR", "history scene: networks (network / hubs / links) are drawn in map mode only — "
                                       "image mode (map_asset) has no projection to place hubs and links on; give a "
                                       "map: frame (projection + bounds, optionally basemap) instead of map_asset"))
-        if s.get("map") is not None:  # labels the placer cannot fit (16:9 export frame) are dropped, never overlapped
-            from .map_plan import dropped_labels
-            try:
-                gone = dropped_labels(s)
-            except Exception:  # invalid data is reported by validate_scene above
-                gone = []
-            if gone:
-                res.append((idx, "WARN", f"history scene: {len(gone)} label(s) have no free position at 16:9 and are not "
-                                         f"drawn: {', '.join(gone)} (raise their priority, shorten them or zoom in)"))
+        if s.get("map") is not None:  # Phase 2.4: at every export format the project is authored for — labels the
+            # placer cannot fit are dropped (never overlapped); fixed boxes that leave the frame or overlap are reported
+            from .layout import layout_issues
+            for fmt in export_formats(doc, s):
+                try:
+                    res.extend((idx, lvl, f"history scene: {msg}") for lvl, msg in layout_issues(s, fmt))
+                except Exception:  # invalid data is reported by validate_scene above
+                    pass
         if aliases.get(str(s.get("template", "")).strip()) == "history_map":  # Phase 2.4: beats end a hold before the slide ends
             from .timing import theme_hold, timing_issues as _clip_timing
             hold = theme_hold(s.get("theme") or doc.get("theme"))
@@ -616,6 +622,17 @@ def slide_scene_issues(vdir: Path, doc: Dict[str, Any], slides: List[Any], schem
             else:
                 seen[sid] = idx
     return res
+
+
+def export_formats(doc: Dict[str, Any], s: Optional[Dict[str, Any]] = None) -> List[str]:
+    """Formats a history slide is checked at: ``history.formats`` (HSD 1.9, Phase 2.4: the formats the project is
+    authored and exported for, e.g. [16:9, 9:16]), else the slide's / project's ``format`` (16:9 by default)."""
+    from .layout import FORMATS
+    h = doc.get("history") if isinstance(doc.get("history"), dict) else {}
+    fs = h.get("formats")
+    if isinstance(fs, list) and fs and all(f in FORMATS for f in fs):
+        return list(dict.fromkeys(fs))
+    return [str((s or {}).get("format") or doc.get("format") or "16:9")]
 
 
 def _slide_size(s: Dict[str, Any], doc: Dict[str, Any]) -> Tuple[int, int]:

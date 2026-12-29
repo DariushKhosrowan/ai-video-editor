@@ -102,21 +102,41 @@ def plan(slide: Mapping[str, Any], width: float, height: float) -> Optional[Dict
         rows = T.legend_rows(rows, scene, terr, visible)
     if show_legend and net is not None:
         rows = rows + NW.legend_rows(scene)
-    lbox = L.legend_box(rows, str(legend.get("title", "Legend")), str(legend.get("position", "bottom_right")),
-                        width, height) if show_legend else None
-    cbox = L.cartouche_box(str(slide.get("title") or ""), str(slide.get("period_label") or ""))
+    portrait = height > width  # Phase 2.4: vertical layout of the fixed boxes (labels.PORTRAIT)
+    layout: Dict[str, Any] = {"portrait": portrait, "title_lines": None, "period_lines": None, "legend_cols": 1,
+                              "legend_col_w": None}
+    if portrait:
+        lp = L.legend_portrait(rows, str(legend.get("title", "Legend")), str(legend.get("position", "bottom_right")),
+                               width, height) if show_legend else None
+        lbox = tuple(lp["box"]) if lp else None
+        if lp:
+            layout["legend_cols"], layout["legend_col_w"] = lp["cols"], lp["col_w"]
+        cp = L.cartouche_portrait(str(slide.get("title") or ""), str(slide.get("period_label") or ""), width)
+        cbox = tuple(cp["box"]) if cp else None
+        if cp:
+            layout["title_lines"], layout["period_lines"] = cp["title_lines"], cp["period_lines"]
+    else:
+        lbox = L.legend_box(rows, str(legend.get("title", "Legend")), str(legend.get("position", "bottom_right")),
+                            width, height) if show_legend else None
+        cbox = L.cartouche_box(str(slide.get("title") or ""), str(slide.get("period_label") or ""))
     obstacles: List[Any] = L.symbol_boxes(syms)
     if cbox:
         obstacles.append([cbox] * len(cams))
     if lbox:
         obstacles.append([lbox] * len(cams))
     chip = T.chip_box(terr, cbox) if terr else None
+    if chip and portrait and not cbox:
+        chip = (chip[0], L.PORTRAIT["top"], chip[2], chip[3])
     if chip:
         obstacles.append([chip] * len(cams))
     pbox = None
     if bp is not None:  # Phase 3.2: the phase indicator and the unit tokens (where they rest) are fixed obstacles
         from . import battle as B
         pbox = B.phase_box(bp["phases"], width)
+        if pbox and portrait:  # under the cartouche / date chip, left-aligned, at most the frame's inner width
+            below = max([L.PORTRAIT["top"] - L.PORTRAIT["gap"]] + [b[1] + b[3] for b in (cbox, chip) if b])
+            pw = pbox[2] if pbox[2] < width - 2 * L.PORTRAIT["side"] else width - 2 * L.PORTRAIT["side"]
+            pbox = (L.PORTRAIT["side"], below + L.PORTRAIT["gap"], pw, pbox[3])
         if pbox:
             obstacles.append([pbox] * len(cams))
         obstacles.extend(unit_obstacles(slide, frame, bp, cams, vp))
@@ -139,7 +159,7 @@ def plan(slide: Mapping[str, Any], width: float, height: float) -> Optional[Dict
             "legend": {"rows": rows, "box": list(lbox) if lbox else None}, "cartouche": list(cbox) if cbox else None,
             "track": track, "rest": rest, "routes": routes, "territories": terr, "chip": list(chip) if chip else None,
             "battle": bp, "phase_box": list(pbox) if pbox else None,
-            "network": net, "engage_labels": eng}
+            "network": net, "engage_labels": eng, "layout": layout}
 
 
 # Phase 2.4 — engagement labels in the placer. template.js draws an engagement's label at the middle of its arrow,

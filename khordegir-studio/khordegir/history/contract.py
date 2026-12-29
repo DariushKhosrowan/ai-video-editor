@@ -19,9 +19,9 @@ import re
 from typing import Optional, Tuple
 
 CONTRACT_NAME = "hsd"
-CONTRACT_VERSION = "1.8.0"  # 1.1: historical dates & uncertainty (Phase 1.2); 1.2: map frame, features, layers, legend (Phase 2.1); 1.3: timeline lanes + timeline (Phase 4.1); 1.4: route animation events, segments, waypoints (Phase 2.2); 1.5: sides, units, unit_pack (Phase 3.1); 1.6: territory polities, states, territory events (Phase 2.3); 1.7: battle phases + move_unit / unit_state / unit_strength / engage events (Phase 3.2); 1.8: network, hubs, links, reveal_network / highlight_path (Phase 4.2); additive
+CONTRACT_VERSION = "1.9.0"  # 1.1: historical dates & uncertainty (Phase 1.2); 1.2: map frame, features, layers, legend (Phase 2.1); 1.3: timeline lanes + timeline (Phase 4.1); 1.4: route animation events, segments, waypoints (Phase 2.2); 1.5: sides, units, unit_pack (Phase 3.1); 1.6: territory polities, states, territory events (Phase 2.3); 1.7: battle phases + move_unit / unit_state / unit_strength / engage events (Phase 3.2); 1.8: network, hubs, links, reveal_network / highlight_path (Phase 4.2); 1.9: map_transition + history.formats (Phase 2.4); additive
 REGISTRY_VERSION = "1.0.0"
-ENGINE_VERSION = "1.9.0"  # 1.2.0: Phase 1.3 Stage history core + history_map; 1.3.0: Phase 2.1 cartographic layers; 1.4.0: Phase 4.1 history_timeline; 1.5.0: Phase 2.2 camera choreography + route animation; 1.6.0: Phase 3.1 units drawn in history_map; 1.7.0: Phase 2.3 territory states + transitions; 1.8.0: Phase 3.2 battle movements, states, engagements, phase card; 1.9.0: Phase 4.2 networks drawn in history_map. Bump on any behaviour change that can alter output
+ENGINE_VERSION = "1.10.0"  # 1.2.0: Phase 1.3 Stage history core + history_map; 1.3.0: Phase 2.1 cartographic layers; 1.4.0: Phase 4.1 history_timeline; 1.5.0: Phase 2.2 camera choreography + route animation; 1.6.0: Phase 3.1 units drawn in history_map; 1.7.0: Phase 2.3 territory states + transitions; 1.8.0: Phase 3.2 battle movements, states, engagements, phase card; 1.9.0: Phase 4.2 networks drawn in history_map; 1.10.0: Phase 2.4 vertical layouts, engagement-label placer, map transitions, pinned x264 threads. Bump on any behaviour change that can alter output
 
 # Phase 2.4: libx264's output bytes depend on its thread count (and perf.decide picks it from the core count and the
 # current load), so history renders pin it: same frames → same MP4 on every machine. 1 = what every reference hash
@@ -175,7 +175,7 @@ SCENE_COLLECTIONS = {
 }
 SCENE_TOP_KEYS = ("id", "contract", "seed", "period_label", "period", "chronology_order", "coordinate_space",
                   "map_asset", "source_refs", "asset_refs", "map", "layers", "legend", "timeline", "unit_pack",
-                  "network") + tuple(SCENE_COLLECTIONS)  # network: Phase 4.2 settings (history/network.py)
+                  "network", "map_transition") + tuple(SCENE_COLLECTIONS)  # network: Phase 4.2 settings (history/network.py)
 # keys holding a machine date or range (khordegir/history/dates.py); `period` is the scene-level one
 DATE_FIELDS = ("date",)
 # chronology_order: "chronological" = the scene states its chronology items are listed in time order (checked);
@@ -202,6 +202,9 @@ FIELD_SINCE = {
     # HSD 1.8 = Phase 4.2 networks (history/network.py); events `path` is 1.7 (3.2 battle), reused by highlight_path
     ("scene", "network"): (1, 8), ("scene", "hubs"): (1, 8), ("scene", "links"): (1, 8),
     ("events", "order"): (1, 8),
+    # HSD 1.9 = Phase 2.4 map integration & export: slide-level map_transition (history_map beats that hand over to the
+    # next map slide; history/transitions.py) and the project's history.formats (export formats lint checks the layout at)
+    ("scene", "map_transition"): (1, 9), ("project", "formats"): (1, 9),
 }
 # event actions added after 1.0 that validate_scene dates here (routes.py and territories.ACTIONS_SINCE date their own)
 ACTION_SINCE = {"move_unit": (1, 7), "unit_state": (1, 7), "unit_strength": (1, 7), "engage": (1, 7)}
@@ -231,7 +234,7 @@ DISPUTED_MIN_SOURCES = 2
 COORDINATE_SPACES = ("map_viewbox",)
 
 # video.yaml → history: (project block)
-PROJECT_KEYS = ("contract", "asset_registry", "sources", "assets", "notes")
+PROJECT_KEYS = ("contract", "asset_registry", "sources", "assets", "notes", "formats")  # formats: HSD 1.9 (Phase 2.4)
 SOURCE_KEYS_REQUIRED = ("id", "title", "type", "note")
 SOURCE_KEYS_OPTIONAL = ("author", "year", "page", "url", "access_date", "supports")
 

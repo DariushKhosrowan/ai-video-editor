@@ -152,7 +152,8 @@ def carto_payload() -> Dict[str, Any]:
                              "text_size": L.LEGEND_TEXT_SIZE, "title_size": L.LEGEND_TITLE_SIZE, "margin": L.LEGEND_MARGIN},
                   "cartouche": {"left": L.CART_LEFT, "top": L.CART_TOP, "pad_x": L.CART_PAD_X, "pad_top": L.CART_PAD_TOP,
                                 "pad_bottom": L.CART_PAD_BOTTOM, "title": L.CART_TITLE, "period": L.CART_PERIOD,
-                                "period_ls": L.CART_PERIOD_LS}},
+                                "period_ls": L.CART_PERIOD_LS},
+                  "portrait": dict(L.PORTRAIT)},
         # Phase 2.2 camera choreography (history/choreo.py)
         "choreo": {"default_fit_padding": CH.DEFAULT_FIT_PADDING, "sample_eases": list(CH.SAMPLE_EASES)},
         "routes": {"kinds": list(R.ROUTE_KINDS), "actions": list(R.ROUTE_ACTIONS), "style_keys": list(R.ROUTE_STYLE_KEYS),

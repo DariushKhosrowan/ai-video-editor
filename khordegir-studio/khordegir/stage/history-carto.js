@@ -363,6 +363,51 @@
     return [T.left, T.top, w + 2 * T.pad_x + 8, h + 8];
   };
 
+  /* Phase 2.4 vertical layout (labels.py PORTRAIT, wrap_lines / cartouche_portrait / legend_portrait) */
+  C.wrapLines = function (text, size, weight, ls, maxW) {
+    const words = String(text).split(" ").filter((w) => w !== "");
+    const lines = [];
+    let cur = "";
+    words.forEach((w) => {
+      const cand = cur === "" ? w : cur + " " + w;
+      if (cur !== "" && C.textWidth(cand, size, weight, ls) > maxW) { lines.push(cur); cur = w; } else cur = cand;
+    });
+    if (cur !== "") lines.push(cur);
+    return lines;
+  };
+  C.cartouchePortrait = function (title, periodLabel, width) {
+    const T = LB.cartouche, P = LB.portrait;
+    if (!title && !periodLabel) return null;
+    const maxW = width - 2 * P.side - 2 * T.pad_x - 8;
+    const tl = title ? C.wrapLines(title, T.title, 600, 0.0, maxW) : [];
+    const pl = periodLabel ? C.wrapLines(periodLabel.toUpperCase(), T.period, 400, T.period_ls, maxW) : [];
+    let w = 0.0, h = T.pad_top + T.pad_bottom;
+    tl.forEach((ln) => { const x = C.textWidth(ln, T.title, 600); w = x > w ? x : w; });
+    h = h + T.title * 1.1 * tl.length;
+    pl.forEach((ln) => { const x = C.textWidth(ln, T.period, 400, T.period_ls); w = x > w ? x : w; });
+    if (pl.length) h = h + 6 + T.period * 1.2 * pl.length;
+    return { box: [P.side, P.top, w + 2 * T.pad_x + 8, h + 8], title_lines: tl, period_lines: pl };
+  };
+  C.legendPortrait = function (rows, title, position, width, height) {
+    if (!rows.length) return null;
+    const L = LB.legend, P = LB.portrait;
+    if (K.legend_positions.indexOf(position) < 0) position = K.legend_positions[0];
+    let tw = 0.0;
+    rows.forEach((r) => { const x = C.textWidth(r.text, L.text_size, 400); tw = x > tw ? x : tw; });
+    const th = title ? C.textWidth(title, L.title_size, 600, 0.08) : 0.0;
+    const head = title ? L.title_size * 1.6 : 0.0;
+    const col = L.swatch + 12 + tw;
+    let cols = 1, w = L.pad * 2 + col, h = L.pad * 2 + rows.length * L.row + head;
+    const w2 = L.pad * 2 + 2 * col + P.legend_col_gap;
+    if (h > P.legend_max_h * height && rows.length > 1 && w2 <= width - 2 * P.side) {
+      cols = 2; w = w2; h = L.pad * 2 + Math.floor((rows.length + 1) / 2) * L.row + head;
+    }
+    if (th + L.pad * 2 > w) w = th + L.pad * 2;
+    const x = /right$/.test(position) ? width - P.side - w : P.side;
+    const y = /^bottom/.test(position) ? height - P.bottom - h : P.top;
+    return { box: [x, y, w, h], cols, col_w: col };
+  };
+
   /* ------------------------------------------------------------------ camera choreography (choreo.py, Phase 2.2) */
   const CHO = K.choreo;
   const isObj = (v) => v != null && typeof v === "object" && !Array.isArray(v);
@@ -803,17 +848,37 @@
     let rows = showLegend ? C.legendItems(scene, visible, !!spec.basemap) : [];
     if (terr && showLegend) rows = TR.legendRows(rows, scene, terr, visible);
     if (showLegend && net !== null) rows = rows.concat(NW.legendRows(scene));
-    const lbox = showLegend ? C.legendBox(rows, legend.title != null ? String(legend.title) : "Legend",
-      legend.position != null ? String(legend.position) : "bottom_right", width, height) : null;
-    const cbox = C.cartoucheBox(String(slide.title || ""), String(slide.period_label || ""));
+    const portrait = height > width;   // Phase 2.4: vertical layout of the fixed boxes (labels.py PORTRAIT)
+    const layout = { portrait, title_lines: null, period_lines: null, legend_cols: 1, legend_col_w: null };
+    const lTitle = legend.title != null ? String(legend.title) : "Legend", lPos = legend.position != null ? String(legend.position) : "bottom_right";
+    let lbox, cbox;
+    if (portrait) {
+      const lp = showLegend ? C.legendPortrait(rows, lTitle, lPos, width, height) : null;
+      lbox = lp ? lp.box : null;
+      if (lp) { layout.legend_cols = lp.cols; layout.legend_col_w = lp.col_w; }
+      const cp = C.cartouchePortrait(String(slide.title || ""), String(slide.period_label || ""), width);
+      cbox = cp ? cp.box : null;
+      if (cp) { layout.title_lines = cp.title_lines; layout.period_lines = cp.period_lines; }
+    } else {
+      lbox = showLegend ? C.legendBox(rows, lTitle, lPos, width, height) : null;
+      cbox = C.cartoucheBox(String(slide.title || ""), String(slide.period_label || ""));
+    }
     const obstacles = C.symbolBoxes(syms);
     if (cbox) obstacles.push(cams.map(() => cbox));
     if (lbox) obstacles.push(cams.map(() => lbox));
-    const chip = terr ? TR.chipBox(terr, cbox) : null;
+    let chip = terr ? TR.chipBox(terr, cbox) : null;
+    if (chip && portrait && !cbox) chip = [chip[0], LB.portrait.top, chip[2], chip[3]];
     if (chip) obstacles.push(cams.map(() => chip));
     let pbox = null;
     if (bp) {   // Phase 3.2: the phase indicator and the unit tokens (where they rest) are fixed obstacles
       pbox = H.units.battle.phaseBox(bp.phases, width);
+      if (pbox && portrait) {   // under the cartouche / date chip, left-aligned, at most the frame's inner width
+        const P = LB.portrait;
+        let below = P.top - P.gap;
+        [cbox, chip].forEach((b) => { if (b && b[1] + b[3] > below) below = b[1] + b[3]; });
+        const pw = pbox[2] < width - 2 * P.side ? pbox[2] : width - 2 * P.side;
+        pbox = [P.side, below + P.gap, pw, pbox[3]];
+      }
       if (pbox) obstacles.push(cams.map(() => pbox));
       C.unitObstacles(slide, frame, bp, cams, vp).forEach((o) => obstacles.push(o));
     }
@@ -836,7 +901,7 @@
     }
     return { frame: frame.describe(), stack, cameras: cams, symbols: syms, labels: placed,
       legend: { rows, box: lbox }, cartouche: cbox, track, rest, routes, territories: terr, chip, battle: bp, phase_box: pbox, network: net,
-      engage_labels: eng, _frame: frame, _vp: vp, _requests: reqs };
+      engage_labels: eng, layout, _frame: frame, _vp: vp, _requests: reqs };
   };
   /* Phase 2.4 (map_plan.py engage_label_offsets): engagement id → [offset along the arrow's normal, horizontal shift] —
      the first slot whose label box overlaps no unit token / map label / fixed box / earlier engagement label and stays

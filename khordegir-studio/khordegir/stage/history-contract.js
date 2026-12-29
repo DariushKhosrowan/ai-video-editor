@@ -380,6 +380,14 @@ window.HISTORY_CONTRACT = {
     "N",
     "S"
    ],
+   "portrait": {
+    "bottom": 240.0,
+    "gap": 14.0,
+    "legend_col_gap": 24.0,
+    "legend_max_h": 0.3,
+    "side": 64.0,
+    "top": 120.0
+   },
    "samples": 5
   },
   "label_classes": {
@@ -1184,7 +1192,7 @@ window.HISTORY_CONTRACT = {
   "uncertain_fill_factor": 0.6
  },
  "contract": "hsd",
- "contract_version": "1.8.0",
+ "contract_version": "1.9.0",
  "coordinate_spaces": [
   "map_viewbox"
  ],
@@ -1196,7 +1204,7 @@ window.HISTORY_CONTRACT = {
   "soft_in_out": "sine.inOut",
   "soft_out": "power2.out"
  },
- "engine_version": "1.9.0",
+ "engine_version": "1.10.0",
  "network": {
   "actions": [
    "reveal_network",
