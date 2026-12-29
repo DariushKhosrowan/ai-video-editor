@@ -264,6 +264,8 @@ arm64 sandbox, Playwright 1.66.1 / chromium-headless-shell 1260, branch tree = m
 | history-showcase | 02 (Tyre, 26 s, 780 frames) | `ad81dad14bcb8f20…` | 2 / 2 identical |
 
 (Clip 02 before the Rhodes framing fix: `f7eac357…`, 1 run.)
+history-territories (copy named `history-territories`, same tree) renders `1041f1d0…` / `ca99d5d9…` — the
+"render determinism" references: the morph / chip-fade fixes leave it unchanged.
 
 ---
 
