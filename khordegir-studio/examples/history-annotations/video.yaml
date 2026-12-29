@@ -100,6 +100,7 @@ slides:
         box: [0.125, 0.2863, 0.6164, 0.0354]
         label: "Line 2: the goods received"
         reading: observation
+        callout: paper
         transcription: "Reçu dix ballots de soie grège"
         translation: "Received ten bales of raw silk"
         credit: "Editorial transcription and translation of the fixture's own text"
@@ -111,6 +112,7 @@ slides:
         box: [0.79, 0.3, 0.135, 0.06]
         label: "Added in a second ink"
         reading: interpretation
+        callout: paper
         certainty: medium
         source_refs: [src.editorial.annotations]
       - id: an.seal

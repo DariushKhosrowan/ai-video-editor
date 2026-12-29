@@ -222,6 +222,8 @@ def test_lint_geometry_outside_the_image(tmp_path):
     assert any("zoom must be in" in m for m in e)
     e = errs(lambda d: _an(d, 0).update({"shape": "arrow"}))
     assert any("invalid shape 'arrow'" in m for m in e)
+    e = errs(lambda d: _an(d, 0).update({"callout": "far"}))
+    assert any("invalid callout 'far'" in m for m in e)
 
 
 def test_lint_annotation_needs_an_evidence_record_and_a_citation(tmp_path):

@@ -17,6 +17,8 @@ width / height), so the same data fits every export format.
         translation: "Received ten bales of raw silk"
         credit: "editorial translation"
         zoom: 2.0                         # detail only (1.25 … 4)
+        callout: near                     # near (default): paper beside the image only with a short leader; paper:
+                                          # always prefer the paper around the image (long leaders allowed)
         certainty: high
         source_refs: [src.editorial.letter]
     events:
@@ -445,7 +447,7 @@ def plan(slide: Mapping[str, Any], asset: Optional[Mapping[str, Any]], width: fl
             if any(_hit(b, t) for t, ts2 in obst if _meet(sp, ts2)):
                 continue
             seg = _leader(mk, b)
-            if name[0] == "P" and _len(seg) > L["paper_max_leader"] * k:
+            if name[0] == "P" and a.get("callout") != "paper" and _len(seg) > L["paper_max_leader"] * k:
                 continue   # the paper beside the image only when the leader stays short
             if any(_seg_hits(seg, t) for t, ts2 in texts if _meet(sp, ts2)) or \
                     any(_seg_hits(s2, b) for s2, ts2 in leads if _meet(sp, ts2)):

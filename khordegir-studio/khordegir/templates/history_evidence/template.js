@@ -403,7 +403,7 @@
         if (!inside(b, width, height, m)) continue;
         if (obst.some(([t, s2]) => meet(sp, s2) && hit(b, t))) continue;
         const seg = A.leader(mk, b);
-        if (name[0] === "P" && segLen(seg) > L.paper_max_leader * k) continue;
+        if (name[0] === "P" && a.callout !== "paper" && segLen(seg) > L.paper_max_leader * k) continue;
         if (texts.some(([t, s2]) => meet(sp, s2) && segHits(seg, t)) || leads.some(([l2, s2]) => meet(sp, s2) && segHits(l2, b))) continue;
         found = [name, b];
         break;
@@ -587,6 +587,11 @@ Stage.template({
         parts.push({ o, g, shape, fillEl, lead, labEl, insEl, stripEl });
       });
       annApply = (time) => {
+        // re-insert the layer every frame so it (and the image under it) is re-rasterised whole: a partial raster of
+        // a fading label over the image differed between runs (same cure as history_map's data-frame-wrap, 2.2)
+        const parent = layer.parentNode, next = layer.nextSibling;
+        parent.removeChild(layer);
+        parent.insertBefore(layer, next);
         const st = {};
         parts.forEach((q) => {
           const pr = AN.progress(q.o.window, time);

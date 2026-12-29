@@ -184,7 +184,7 @@ SCENE_COLLECTIONS = {
     # is normalised to the image and checked by annotations.annotation_issues
     "evidence_annotations": {"required": ("id", "record", "shape", "label", "certainty"),
                     "optional": ("point", "r", "box", "points", "zoom", "reading", "transcription", "translation",
-                                 "credit", "source_refs"),
+                                 "credit", "callout", "source_refs"),
                     "factual": True},
 }
 SCENE_TOP_KEYS = ("id", "contract", "seed", "period_label", "period", "chronology_order", "coordinate_space",
@@ -234,6 +234,7 @@ ACTION_SINCE = {"move_unit": (1, 7), "unit_state": (1, 7), "unit_strength": (1, 
 ENUMS = {
     ("evidence_annotations", "shape"): ("point", "circle", "box", "polygon", "underline", "detail"),
     ("evidence_annotations", "reading"): ("observation", "interpretation"),
+    ("evidence_annotations", "callout"): ("near", "paper"),
     ("evidence", "kind"): ("object", "document", "inscription", "manuscript", "photograph", "map", "site", "artwork", "coin"),
     ("evidence", "status"): ("authentic", "replica", "restoration", "reconstruction", "illustrative", "synthetic"),
     ("places", "kind"): ("city", "settlement", "port", "fort", "camp", "landmark", "region"),
