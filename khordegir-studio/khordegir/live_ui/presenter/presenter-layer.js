@@ -133,6 +133,11 @@
     if (o.autoMatch != null) p.autoMatch = +o.autoMatch;
     if (o.mirror != null) p.mirror = !!o.mirror;
     if (L.seg === null && o.model === false) p.segTrust = 0;
+    // integrated looks draw the room in the engine (occlusion, vignette, one grain) — only full screen over a set;
+    // the room breathes only in calm episodes
+    const bgk = PC().parseBg(L.state && L.state.bg) || {};
+    p.drawBg = !!(p.drawBg && L.state && L.state.layout === "full" && bgk.kind === "set");
+    if (!L.calm) p.breathe = 0;
     return p;
   }
   async function applyState(animate) {
@@ -151,8 +156,11 @@
     if (setInfo) {
       const want = setInfo.base + "bg.jpg";
       [els.bg, els.backBg].forEach((e) => { if (e.getAttribute("src") !== want) e.src = want; });
-      if (els.mid.getAttribute("src") !== setInfo.base + "mid.png") els.mid.src = setInfo.base + "mid.png";
-      if (els.fg.getAttribute("src") !== setInfo.base + "fg.png") els.fg.src = setInfo.base + "fg.png";
+      const lay = (setInfo.meta && setInfo.meta.layers) || { mid: 1, fg: 1 };  // a photographic plate has no depth layers
+      if (lay.mid && els.mid.getAttribute("src") !== setInfo.base + "mid.png") els.mid.src = setInfo.base + "mid.png";
+      if (lay.fg && els.fg.getAttribute("src") !== setInfo.base + "fg.png") els.fg.src = setInfo.base + "fg.png";
+      if (!lay.mid) els.mid.removeAttribute("src");
+      if (!lay.fg) els.fg.removeAttribute("src");
     } else if (bg.kind === "image") {
       const u = assetUrl(bg.ref); [els.bg, els.backBg].forEach((e) => { if (e.getAttribute("src") !== u) e.src = u; });
     }
@@ -162,8 +170,9 @@
     fade(els.bg, coverBg && (bg.kind === "set" || bg.kind === "image"), dur);
     fade(els.bgVideo, coverBg && bg.kind === "video", dur);
     fade(els.color, coverBg && bg.kind === "color", dur);
-    fade(els.mid, front && !!setInfo, dur);
-    fade(els.fg, (front || side) && !!setInfo, dur);
+    const layers = (setInfo && setInfo.meta && setInfo.meta.layers) || {};
+    fade(els.mid, front && !!setInfo && !!layers.mid, dur);
+    fade(els.fg, (front || side) && !!setInfo && !!layers.fg, dur);
     fade(els.blur, front && bg.kind === "stage-blur", dur);
     fade(els.backBg, side && (bg.kind === "set" || bg.kind === "image"), dur);
     els.backColor.style.background = side && bg.kind !== "set" && bg.kind !== "image" ? (bg.kind === "color" ? bg.ref : "linear-gradient(135deg,#1d2430,#0d1117)") : els.backColor.style.background;

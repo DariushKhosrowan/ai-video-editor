@@ -116,21 +116,70 @@
   const FS_COMP = HEAD + `
   uniform sampler2D u_cam, u_alpha, u_plate, u_bg; uniform vec2 u_px, u_out; uniform vec4 u_rect;
   uniform int u_view, u_mirror, u_hasBg; uniform float u_despill, u_exposure, u_warmth, u_tint, u_contrast, u_sat;
-  uniform vec3 u_wb, u_lightColor, u_rimColor, u_bgColor; uniform vec2 u_lightDir, u_shadowOff; uniform vec4 u_box;
+  uniform vec3 u_wb, u_lightColor, u_rimColor, u_bgColor, u_ambient; uniform vec2 u_lightDir, u_shadowOff; uniform vec4 u_box;
   uniform float u_lightStrength, u_rim, u_wrap, u_shadow, u_grain, u_frame, u_opacity, u_gamma;
+  uniform float u_extend, u_soften, u_falloff, u_ambientK, u_frameGrain, u_vignette;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233)) + u_frame * 0.618) * 43758.5453); }
+  float vig(vec2 fc) { vec2 s = vec2(fc.x / u_out.x, 1.0 - fc.y / u_out.y);
+    float d = length(vec2((s.x - 0.5) / 0.72, (s.y - 0.46) / 0.72 * (u_out.y / u_out.x) * 1.6));
+    return 1.0 - u_vignette * pow(clamp(d, 0.0, 1.25), 2.2) / pow(1.25, 2.2); }
+  vec2 camOff(vec2 d) { return u_mirror == 1 ? vec2(-d.x, d.y) : d; }   // a uv-space offset in camera (q) space
   void main() {
     vec2 q = u_mirror == 1 ? vec2(1.0 - uv.x, uv.y) : uv;
     vec3 c = texture(u_cam, q).rgb;
     float a = texture(u_alpha, uv).r;
     if (u_view == 1) { o = vec4(c, 1.0) * u_opacity; return; }
+    // the matte edge as soft as the camera picture (a webcam image is never razor sharp); the inside stays solid
+    if (u_soften > 0.0 && a < 0.999) {
+      vec2 s = u_px * u_soften;
+      float b = (texture(u_alpha, uv + vec2(s.x, 0.0)).r + texture(u_alpha, uv - vec2(s.x, 0.0)).r +
+                 texture(u_alpha, uv + vec2(0.0, s.y)).r + texture(u_alpha, uv - vec2(0.0, s.y)).r) * 0.25;
+      a = mix(a, b, 0.6);
+    }
+    // edge measure + outward normal from the matte; the person's own colour just inside, the wall's just outside
+    float inner = 1.0; vec2 g = vec2(0.0);
+    for (int i = 0; i < 8; i++) {
+      float an = float(i) * 0.785398; vec2 d = vec2(cos(an), sin(an));
+      float s = texture(u_alpha, uv + d * u_px * 3.0).r;
+      inner = min(inner, s); g += d * s;
+    }
+    vec2 nout = length(g) > 1e-4 ? -normalize(g) : vec2(0.0);
+    vec3 ci = vec3(0.0), wo = vec3(0.0); float wi = 0.0, ww = 0.0;
+    bool nearEdge = a > 0.003 && (a < 0.999 || inner < 0.985) && length(g) > 1e-4;  // the edge + a thin band inside it
+    if (nearEdge) {
+      for (int k = 2; k <= 6; k += 2) {
+        vec2 d = nout * u_px * float(k);
+        float ai = texture(u_alpha, uv - d * 1.5).r, ao = texture(u_alpha, uv + d * 1.5).r;
+        float w1 = smoothstep(0.93, 0.99, ai), w2 = 1.0 - smoothstep(0.01, 0.04, ao);
+        ci += texture(u_cam, q - camOff(d * 1.5)).rgb * w1; wi += w1;
+        wo += texture(u_cam, q + camOff(d * 1.5)).rgb * w2; ww += w2;
+      }
+      ci /= max(wi, 1e-4); wo /= max(ww, 1e-4);
+      // wall choke: a soft tail on pixels that look just like the wall beside them is wall light, not him (a glow /
+      // pale halo on a dark set). Hair over the wall is darker than the wall, so it keeps its alpha.
+      if (u_extend > 0.0 && ww > 0.2 && a < 0.999) {
+        vec3 dd = c - wo;
+        float like = max(exp(-dot(dd, dd) / (2.0 * 0.05 * 0.05)), clamp((Y(c) - 0.94 * Y(wo)) / 0.04, 0.0, 1.0) * step(0.45, Y(wo)));
+        float keep = clamp((a - 0.6) / 0.35, 0.0, 1.0);
+        a *= 1.0 - like * (1.0 - keep) * u_extend;
+      }
+    }
     a = pow(a, u_gamma); // > 1 on dark backdrops: the thin semi-transparent rim (where white-wall residue lives) gets thinner
     if (u_view == 2) { o = vec4(vec3(a), 1.0) * u_opacity; return; }
     // de-halo: take the wall's colour out of the semi-transparent edge pixels
     if (a > 0.002 && a < 0.985) {
       vec3 pl = texture(u_plate, q).rgb;
+      if (ww > 0.2) pl = wo;   // the wall right beside this pixel beats a global plate guess
       vec3 f = clamp((c - (1.0 - a) * pl) / max(a, 0.08), 0.0, 1.0);
       c = mix(c, f, u_despill);
+    }
+    // guard on the un-mix, every look: brighter than the person just inside = wall residue (the pale fringe at the ear),
+    // much darker at low alpha = the un-mix clip (the faint dark line on dark hair) → the inner colour
+    if (wi > 0.2 && nearEdge) {   // on the hard live key the wall-mixed camera pixels often sit at alpha 1, just inside
+      float yc = Y(c), yi = Y(ci);
+      float wgt = max(clamp((yc - yi - 0.015) * 10.0, 0.0, 1.0), clamp((yi * 0.6 - yc) * 12.0, 0.0, 1.0) * step(a, 0.7));
+      wgt = max(wgt, clamp((0.6 - a) / 0.5, 0.0, 1.0) * u_extend);
+      c = mix(c, ci, clamp(wgt, 0.0, 1.0));
     }
     // grade: the wall is the white reference, then the look's exposure / warmth / tint / contrast / saturation
     c *= u_wb;
@@ -138,29 +187,59 @@
     c *= vec3(1.0 + u_warmth * 0.5, 1.0 + u_tint * 0.5, 1.0 - u_warmth * 0.5);
     c = (c - 0.5) * u_contrast + 0.5;
     c = mix(vec3(Y(c)), c, u_sat);
-    // edge measure + outward normal from the matte
-    float inner = 1.0; vec2 g = vec2(0.0);
-    for (int i = 0; i < 8; i++) {
-      float an = float(i) * 0.785398; vec2 d = vec2(cos(an), sin(an));
-      float s = texture(u_alpha, uv + d * u_px * 3.0).r;
-      inner = min(inner, s); g += d * s;
-    }
     float edge = clamp(a * (1.0 - inner) * 1.6, 0.0, 1.0);
-    vec2 nout = length(g) > 1e-4 ? -normalize(g) : vec2(0.0);
     // relight across the person's box toward the key light, rim on the edges that face it
     vec2 pc = (uv - (u_box.xy + u_box.zw * 0.5)) / max(u_box.zw, vec2(0.05));
-    float lf = 1.0 + u_lightStrength * clamp(dot(pc, u_lightDir) * 1.4, -1.0, 1.0);
-    c *= mix(vec3(1.0), u_lightColor, clamp(u_lightStrength * 2.0, 0.0, 1.0)) * lf;
+    float dl = clamp(dot(pc, u_lightDir) * 1.4, -1.0, 1.0);
+    if (u_falloff > 0.0 || u_ambientK > 0.0) {  // integrated looks: lamp side tinted, the far side falls off into the room
+      float lit = max(dl, 0.0), away = max(-dl, 0.0);
+      c *= 1.0 + (u_lightColor - 1.0) * clamp(u_lightStrength * 2.0, 0.0, 1.0) * (0.5 + 0.5 * lit);
+      c *= clamp(1.0 + u_lightStrength * lit - (u_lightStrength * 0.6 + u_falloff) * away * (2.0 - away) * 0.5, 0.3, 2.0);
+      vec3 amb = u_ambient / max(1e-3, (u_ambient.r + u_ambient.g + u_ambient.b) / 3.0);
+      c *= 1.0 + (amb - 1.0) * u_ambientK * (0.4 + 0.6 * away);
+    } else {
+      float lf = 1.0 + u_lightStrength * dl;
+      c *= mix(vec3(1.0), u_lightColor, clamp(u_lightStrength * 2.0, 0.0, 1.0)) * lf;
+    }
     c += u_rimColor * u_rim * edge * clamp(dot(nout, u_lightDir) * 1.2 + 0.15, 0.0, 1.0);
     // light wrap: the background's light bleeds onto the edges (a heavily mipped = blurred sample of the background)
     vec2 so = (u_rect.xy + uv * u_rect.zw) / u_out;
     vec3 bgc = u_hasBg == 1 ? textureLod(u_bg, so, 5.0).rgb : u_bgColor;
     c = mix(c, bgc, u_wrap * edge * 0.6);
     c += (hash(gl_FragCoord.xy) - 0.5) * u_grain * (0.3 + 0.7 * c);
+    if (u_vignette > 0.0) c *= vig(gl_FragCoord.xy);
+    if (u_frameGrain > 0.0) { float yy = Y(clamp(c, 0.0, 1.0)); c += (hash(gl_FragCoord.xy) - 0.5) * 3.4 * u_frameGrain * (0.35 + 0.65 * sqrt(yy)) * (1.15 - 0.5 * yy); }
     c = clamp(c, 0.0, 1.0);
     float sh = u_shadow > 0.0 ? textureLod(u_alpha, uv - u_shadowOff, 3.0).r * u_shadow : 0.0;
     float oa = a + sh * (1.0 - a);
     o = vec4(c * a, oa) * u_opacity;
+  }`;
+  // the room behind him, drawn by the engine itself for integrated looks: its occlusion near his body, the slow
+  // breathing, one vignette and the same grain as on him (one sensor, one noise) — mirror of presenter_composite.py
+  const FS_BG = HEAD + `
+  uniform sampler2D u_bg, u_alpha; uniform vec2 u_out, u_shadowOff, u_lightDir; uniform vec4 u_rect, u_box;
+  uniform float u_ao, u_contact, u_breathe, u_time, u_breathePeriod, u_frameGrain, u_vignette, u_frame, u_opacity;
+  float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233)) + u_frame * 0.618) * 43758.5453); }
+  float vig(vec2 fc) { vec2 s = vec2(fc.x / u_out.x, 1.0 - fc.y / u_out.y);
+    float d = length(vec2((s.x - 0.5) / 0.72, (s.y - 0.46) / 0.72 * (u_out.y / u_out.x) * 1.6));
+    return 1.0 - u_vignette * pow(clamp(d, 0.0, 1.25), 2.2) / pow(1.25, 2.2); }
+  void main() {
+    vec2 s = vec2(uv.x, 1.0 - uv.y);                       // output 0..1, top-down
+    float ph = 6.2831853 * u_time / max(4.0, u_breathePeriod);
+    float sc = 1.0 + u_breathe * (0.5 + 0.5 * sin(ph));
+    vec2 bs = 0.5 + (s - 0.5) / sc + vec2(u_breathe * 0.25 * sin(ph / 1.7), 0.0);
+    vec3 col = texture(u_bg, bs).rgb;
+    vec2 cuv = (s * u_out - u_rect.xy) / u_rect.zw;      // this pixel in the camera picture
+    if (cuv.x > -0.2 && cuv.x < 1.2 && cuv.y > -0.2 && cuv.y < 1.2) {
+      float top = u_box.y, hgt = max(u_box.w, 0.1);
+      float gate = clamp((cuv.y - (top + 0.42 * hgt)) / (0.4 * hgt), 0.0, 1.0);   // low on the body only, never a head aura
+      float occ = textureLod(u_alpha, clamp(cuv, 0.0, 1.0), 5.0).r * u_ao * gate;
+      occ += textureLod(u_alpha, clamp(cuv - u_shadowOff, 0.0, 1.0), 3.0).r * u_contact;
+      col *= 1.0 - clamp(occ, 0.0, 0.85);
+    }
+    if (u_vignette > 0.0) col *= vig(gl_FragCoord.xy);
+    if (u_frameGrain > 0.0) { float yy = Y(col); col += (hash(gl_FragCoord.xy) - 0.5) * 3.4 * u_frameGrain * (0.35 + 0.65 * sqrt(yy)) * (1.15 - 0.5 * yy); }
+    o = vec4(clamp(col, 0.0, 1.0), 1.0) * u_opacity;
   }`;
   const FS_STATS = HEAD + `
   uniform sampler2D u_cam, u_alpha, u_key, u_mask; uniform int u_mirror, u_part;
@@ -173,7 +252,9 @@
   const DEF = { chroma: 0.05, luma: 0.30, shadow: 0.62, softness: 0.06, choke: 0.04, feather: 1.2, temporal: 0.55, despill: 0.85,
     segTrust: 0.85, exposure: 0, warmth: 0, tint: 0, contrast: 1, saturation: 1, autoMatch: 0.7, lightDir: [-0.6, -0.3],
     lightColor: [1, 0.95, 0.88], lightStrength: 0.1, rim: 0.1, rimColor: [1, 0.92, 0.8], wrap: 0.35, shadowAmt: 0.3,
-    shadowOff: [0.012, 0.018], grain: 0.02, mirror: false, subjectLuma: 0.46, alphaGamma: 1 };
+    shadowOff: [0.012, 0.018], grain: 0.02, mirror: false, subjectLuma: 0.46, alphaGamma: 1,
+    extend: 0, soften: 0, falloff: 0, ambientK: 0, ambient: [0.5, 0.5, 0.5], ao: 0, contact: 0, frameGrain: 0, vignette: 0,
+    breathe: 0, breathePeriod: 26, drawBg: false };
 
   class KhCutout {
     constructor(canvas, opts) {
@@ -202,7 +283,7 @@
       return { p, u }; }
     _buildPrograms() {
       const gl = this.gl;
-      this.P = { key: this._prog(FS_KEY), refine: this._prog(FS_REFINE), blur: this._prog(FS_BLUR), temporal: this._prog(FS_TEMPORAL), comp: this._prog(FS_COMP), stats: this._prog(FS_STATS) };
+      this.P = { key: this._prog(FS_KEY), refine: this._prog(FS_REFINE), blur: this._prog(FS_BLUR), temporal: this._prog(FS_TEMPORAL), comp: this._prog(FS_COMP), bg: this._prog(FS_BG), stats: this._prog(FS_STATS) };
       this.vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
       this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -334,9 +415,25 @@
       gl.uniform2fv(P.u.u_lightDir, p.lightDir); gl.uniform2fv(P.u.u_shadowOff, p.shadowOff); gl.uniform4fv(P.u.u_box, this.box);
       gl.uniform1f(P.u.u_lightStrength, p.lightStrength); gl.uniform1f(P.u.u_rim, p.rim); gl.uniform1f(P.u.u_wrap, p.wrap);
       gl.uniform1f(P.u.u_shadow, p.shadowAmt); gl.uniform1f(P.u.u_grain, p.grain); gl.uniform1f(P.u.u_frame, this.frame % 997); gl.uniform1f(P.u.u_opacity, this.opacity); gl.uniform1f(P.u.u_gamma, p.alphaGamma || 1);
+      gl.uniform1f(P.u.u_extend, p.extend || 0); gl.uniform1f(P.u.u_soften, p.soften || 0); gl.uniform1f(P.u.u_falloff, p.falloff || 0);
+      gl.uniform1f(P.u.u_ambientK, p.ambientK || 0); gl.uniform3fv(P.u.u_ambient, p.ambient || [0.5, 0.5, 0.5]);
+      const room = !!(p.drawBg && this.hasBg && this.view === 0);
+      gl.uniform1f(P.u.u_frameGrain, room ? p.frameGrain || 0 : 0); gl.uniform1f(P.u.u_vignette, room ? p.vignette || 0 : 0);
+      if (room) this._room(r, sc, cw, ch);
+      gl.useProgram(P.p);
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       this._draw(P, null, true);
       gl.disable(gl.BLEND);
+    }
+    _room(r, sc, cw, ch) {   // the set itself, full frame, under the person (integrated looks)
+      const gl = this.gl, p = this.p, B = this.P.bg; gl.useProgram(B.p);
+      this._bind(B, "u_bg", this.tBg, 3); this._bind(B, "u_alpha", this.cur.t, 1);
+      gl.uniform2fv(B.u.u_out, [cw, ch]); gl.uniform4fv(B.u.u_rect, [r.x * sc, r.y * sc, r.w * sc, r.h * sc]); gl.uniform4fv(B.u.u_box, this.box);
+      gl.uniform2fv(B.u.u_shadowOff, p.shadowOff); if (B.u.u_lightDir) gl.uniform2fv(B.u.u_lightDir, p.lightDir);
+      gl.uniform1f(B.u.u_ao, p.ao || 0); gl.uniform1f(B.u.u_contact, p.contact || 0); gl.uniform1f(B.u.u_breathe, p.breathe || 0);
+      gl.uniform1f(B.u.u_time, (typeof performance !== "undefined" ? performance.now() : Date.now()) / 1000); gl.uniform1f(B.u.u_breathePeriod, p.breathePeriod || 26);
+      gl.uniform1f(B.u.u_frameGrain, p.frameGrain || 0); gl.uniform1f(B.u.u_vignette, p.vignette || 0); gl.uniform1f(B.u.u_frame, this.frame % 997); gl.uniform1f(B.u.u_opacity, this.opacity);
+      this._draw(B, null, false);
     }
     render() { const ok = this.process(); if (ok) this.composite(); return ok; }
     readAlpha() {
@@ -352,7 +449,7 @@
   KhCutout.DEFAULTS = DEF;
   // look (presets.json, resolved by PresenterCore.resolveLook) → engine params
   KhCutout.paramsFromLook = function (look, setMeta) {
-    const k = look.key || {}, g = look.grade || {}, l = look.light || {}, s = look.shadow || {};
+    const k = look.key || {}, g = look.grade || {}, l = look.light || {}, s = look.shadow || {}, it = look.integrate || {};
     const dir = l.dir || [-0.6, -0.3], n = Math.hypot(dir[0], dir[1]) || 1;
     const meanY = setMeta && setMeta.mean ? 0.299 * setMeta.mean[0] + 0.587 * setMeta.mean[1] + 0.114 * setMeta.mean[2] : 0.32;
     return { chroma: k.chroma, luma: k.luma, shadow: k.shadow, softness: k.softness, choke: k.choke, feather: k.feather, temporal: k.temporal,
@@ -361,7 +458,12 @@
       lightStrength: l.strength || 0, rim: l.rim || 0, rimColor: l.rimColor || [1, 1, 1], wrap: l.wrap || 0,
       shadowAmt: (s.contact || 0) + (s.drop || 0), shadowOff: [-(dir[0] / n) * 0.02, Math.abs(dir[1] / n) * 0.02 + 0.01], grain: look.grain || 0,
       // the subject sits a little brighter than the room's average, never as bright as a white wall
-      subjectLuma: look.subjectLuma || Math.max(0.34, Math.min(0.52, 0.30 + meanY * 0.55)) };
+      subjectLuma: look.subjectLuma || Math.max(0.34, Math.min(0.52, 0.30 + meanY * 0.55)),
+      // "into the room" integration (Dark studio looks) — same names as presenter_integrate.py
+      extend: it.edgeExtend || 0, soften: (it.edgeSoften || 0) * 1.5, falloff: it.falloff || 0, ambientK: it.ambient || 0,
+      ambient: setMeta && setMeta.mean ? setMeta.mean : [0.5, 0.5, 0.5], ao: it.ao || 0, contact: it.contact || 0,
+      frameGrain: it.frameGrain || 0, vignette: it.vignette || 0, breathe: it.breathe || 0, breathePeriod: it.breathePeriod || 26,
+      drawBg: !!look.integrate };
   };
   if (typeof module !== "undefined" && module.exports) module.exports = KhCutout;
   else root.KhCutout = KhCutout;
