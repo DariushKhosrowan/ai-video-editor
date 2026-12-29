@@ -5,7 +5,8 @@
    Every change goes to POST /live/presenter/set, so every stage page (the preview, the desktop app's recording stage)
    follows at once; the settings are kept in the Studio prefs (prefs.presenter).
 
-   Hotkeys (also while recording): Alt+1 off · Alt+2 corner · Alt+3 side · Alt+4 full · Alt+5 next look · Alt+0 cutout on/off.
+   Hotkeys (also while recording): Alt+1 off · Alt+2 corner · Alt+3 side · Alt+4 full · Alt+5 next look · Alt+0 cutout on/off
+   · Alt+9 Test camera (the raw feed, the camera picker, resolution / fps, and a plain message when the camera fails).
    While recording, the raw camera is recorded beside the take (<take>.camera.webm) with the switch timeline
    (<take>.presenter.json), so Export can redo the cutout at full quality (khordegir presenter composite).
 
@@ -55,18 +56,31 @@
   }
 
   // ---------------------------------------------------------------- camera
+  const errInfo = (e) => (root.PresenterCore && root.PresenterCore.cameraErrorInfo ? root.PresenterCore.cameraErrorInfo(e) : { code: "unknown", title: "Camera error", message: String((e && e.message) || e) });
+  function gum(dev, hd) {
+    const v = { width: { ideal: hd ? 1920 : 1280 }, height: { ideal: hd ? 1080 : 720 }, frameRate: { ideal: 30 } };
+    if (dev) v.deviceId = { exact: dev };
+    return navigator.mediaDevices.getUserMedia({ audio: false, video: v });
+  }
   async function ensureStream() {
     if (P.stream && P.stream.getVideoTracks().some((t) => t.readyState === "live")) return P.stream;
     if (P.opening) return P.opening;
-    const p = prefs(), hd = p.presenter.quality === "1080p";
-    P.opening = navigator.mediaDevices.getUserMedia({ audio: false, video: {
-      deviceId: p.camDev ? { exact: p.camDev } : undefined, width: { ideal: hd ? 1920 : 1280 }, height: { ideal: hd ? 1080 : 720 }, frameRate: { ideal: 30 } } })
-      .then((s) => { P.stream = s; P.opening = null; return s; })
-      .catch((e) => { P.opening = null; say("Camera: " + e.message, true); throw e; });
+    const p = prefs(), hd = p.presenter.quality === "1080p", dev = p.camDev || "";
+    P.opening = (async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw Object.assign(new Error("navigator.mediaDevices is not available (insecure page?)"), { name: "NotSupportedError" });
+      try { return await gum(dev, hd); }
+      catch (e) {
+        // the camera picked before is gone (unplugged, its id changed): any camera rather than none
+        if (dev && /overconstrained|notfound/i.test(e.name || "")) return gum("", hd);
+        throw e;
+      }
+    })()
+      .then((s) => { P.stream = s; P.opening = null; P.camError = null; render(); return s; })
+      .catch((e) => { P.opening = null; P.camError = errInfo(e); say("Camera: " + P.camError.title + " — " + P.camError.message, true); render(); if (P.el && P.state.enabled) open(); throw e; });
     return P.opening;
   }
   function releaseStream() {
-    if (P.raw) return; // never while the raw camera is recording
+    if (P.raw || P.test) return; // never while the raw camera is recording or Test camera shows it
     if (P.stream) P.stream.getTracks().forEach((t) => t.stop());
     P.stream = null;
   }
@@ -112,6 +126,7 @@
       switchTo(Object.assign({}, P.spec, { layout: map[k] }), "Presenter: " + map[k]);
     } else if (k === "5") { ev.preventDefault(); if (!P.state.enabled) setEnabled(true); nextLook(); }
     else if (k === "0") { ev.preventDefault(); setEnabled(!P.state.enabled); say(P.state.enabled ? "Cutout on" : "Cutout off"); }
+    else if (k === "9") { ev.preventDefault(); openTest(); }
   }
 
   // ---------------------------------------------------------------- raw camera beside the take
@@ -183,6 +198,8 @@
       background: var(--k-panel, #16181d); color: var(--k-text, #eee); border: 1px solid var(--k-line-strong, #333); border-radius: 12px;
       box-shadow: 0 18px 50px rgba(0,0,0,.45); font: 13px/1.35 Inter, system-ui, sans-serif; }
     #camPanel header { display: flex; align-items: center; gap: 8px; padding: 10px 12px; cursor: move; border-bottom: 1px solid var(--k-line-strong, #333); font-weight: 600; }
+    #camPanel header .chip { padding: 3px 8px; font-size: 12px; font-weight: 500; white-space: nowrap; margin-left: auto; }
+    #camPanel header .chip + .x { margin-left: 4px; }
     #camPanel header .x { margin-left: auto; background: none; border: 0; color: inherit; font-size: 18px; cursor: pointer; }
     #camPanel section { padding: 8px 12px; border-bottom: 1px solid var(--k-line-strong, #2a2d33); }
     #camPanel h4 { margin: 0 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; opacity: .7; }
@@ -198,7 +215,14 @@
     #camPanel .stat { font-size: 11.5px; opacity: .8; }
     #camPanel .toggle { display: flex; gap: 8px; align-items: center; font-weight: 600; }
     #camPanel details summary { cursor: pointer; opacity: .85; }
-    #camPanel kbd { font-size: 10px; opacity: .65; margin-left: 3px; }`;
+    #camPanel kbd { font-size: 10px; opacity: .65; margin-left: 3px; }
+    #camPanel .cp-err { margin: 8px 12px 0; padding: 8px 10px; border-radius: 8px; background: rgba(255,90,60,.14); border: 1px solid rgba(255,110,80,.7); }
+    #camPanel .cp-err b { display: block; margin-bottom: 2px; }
+    #camPanel .cp-err button { margin-top: 6px; }
+    #camPanel #cpTest video { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 8px; display: block; object-fit: contain; }
+    #camPanel #cpTest select { width: 100%; margin: 6px 0; }
+    #camPanel #cpTestMsg.bad { color: var(--k-danger-text, #ff8a75); font-weight: 600; }
+    #camPanel #cpTestMsg.ok { color: var(--k-ok, #7ddc8a); }`;
     document.head.appendChild(st);
   }
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -214,7 +238,14 @@
       return `<button type="button" class="chip look" data-look="${id}" data-i="${i}">${thumb}<b>${esc(name)}</b></button>`;
     }).join("");
     el.innerHTML = `
-      <header data-drag>🎥 Camera &amp; cutout <button type="button" class="x" data-close aria-label="Close">×</button></header>
+      <header data-drag>🎥 Camera &amp; cutout <button type="button" class="chip" id="cpTestBtn" title="See the raw camera, pick a camera, check resolution / fps">Test camera<kbd>Alt+9</kbd></button><button type="button" class="x" data-close aria-label="Close">×</button></header>
+      <div class="cp-err" id="cpErr" role="alert" hidden><b id="cpErrT"></b><span id="cpErrM"></span><div class="row"><button type="button" class="chip" id="cpRetry">Retry</button><button type="button" class="chip" id="cpErrTest">Test camera</button></div></div>
+      <section id="cpTest" hidden><h4>Test camera — the raw feed</h4>
+        <video id="cpTestVideo" muted playsinline autoplay></video>
+        <select id="cpTestDev" aria-label="Camera"></select>
+        <div class="stat" id="cpTestInfo">—</div>
+        <div class="stat" id="cpTestMsg" role="status"></div>
+        <div class="row" style="margin-top:6px"><button type="button" class="chip" id="cpTestRetry">Retry</button><button type="button" class="chip" id="cpTestClose">Close test</button></div></section>
       <section><label class="toggle"><input type="checkbox" id="cpOn"> Show me — live cutout (no green screen)<kbd>Alt+0</kbd></label>
         <div class="stat" id="cpStat">Off — nothing runs while it is off.</div></section>
       <section><h4>Look</h4><div class="row" id="cpLooks">${looks}</div><kbd>Alt+5 next look</kbd></section>
@@ -259,6 +290,12 @@
     $("cpHd").onchange = () => { prefs().presenter.quality = $("cpHd").checked ? "1080p" : "720p"; persist(); if (!P.raw) { releaseStream(); if (P.state.enabled) ensureStream().then(() => post({ enabled: true, reset: false })); } };
     $("cpReset").onclick = () => { P.state.params = {}; persist(); post({ params: {} }); render(); };
     $("cpCal").onclick = calibrate;
+    $("cpTestBtn").onclick = () => (P.test ? closeTest() : openTest());
+    $("cpErrTest").onclick = () => openTest();
+    $("cpTestClose").onclick = () => closeTest();
+    $("cpTestRetry").onclick = () => runTest();
+    $("cpRetry").onclick = () => retryCamera();
+    $("cpTestDev").onchange = () => pickCamera($("cpTestDev").value);
     $("cpLock").onclick = async () => { P.locked = !P.locked; $("cpCalStat").textContent = await lockExposure(P.locked); render(); };
     // drag by the header
     const hd = el.querySelector("[data-drag]");
@@ -304,12 +341,111 @@
       el.querySelector(`[data-o="${k}"]`).textContent = v != null ? (+v).toFixed(2) : "look";
     });
     $("cpMirror").checked = !!P.state.params.mirror; $("cpHd").checked = prefs().presenter.quality === "1080p";
-    const stat = $("cpStat");
-    if (!P.state.enabled) stat.textContent = "Off — nothing runs while it is off.";
+    const stat = $("cpStat"), prob = problem(l, ls);
+    $("cpErr").hidden = !prob;
+    if (prob) { $("cpErrT").textContent = prob.title; $("cpErrM").textContent = prob.message; $("cpRetry").hidden = !prob.retry; }
+    if (P.state.enabled && !ls) stat.textContent = prob ? "⚠ " + prob.title : "Waiting for the stage preview…";
+    else if (!P.state.enabled) stat.textContent = "Off — nothing runs while it is off.";
     else if (ls) stat.textContent = (ls.error ? "⚠ " + ls.error + " · " : "") + `${lay} · ${ls.fps || 0} fps · ${ls.ms} ms a frame · person model ${ls.model}${ls.segMs ? " " + ls.segMs + " ms" : ""}${ls.plate ? " · wall calibrated" : " · wall not calibrated"}${ls.low ? " · low power" : ""}${P.raw ? " · ● recording raw camera" : ""}`;
   }
+  // why the presenter cannot be seen right now (null = nothing wrong): the camera failed, or the stage preview — where the
+  // cutout is drawn — is not running. Shown as a red box at the top of the panel, never a silent blank stage.
+  function problem(l, ls) {
+    if (!P.state.enabled) return P.test && P.camError ? P.camError : null;
+    if (P.camError) return Object.assign({ retry: true }, P.camError);
+    if (ls && ls.cameraError) return Object.assign({ retry: true }, ls.cameraError);
+    if (!l) {
+      const f = $("stageFrame"), src = (f && f.getAttribute("src")) || "";
+      const p = prefs();
+      if (p.visualsOff) return { title: "The stage preview is off", message: "Visuals are off (Preferences → Visuals off), so there is no stage to put you in. Turn visuals back on to see the cutout." };
+      if (!src || src === "about:blank") return { title: "The stage preview is not running", message: "Upload-only mode (or visuals off) unloads the stage, and the cutout is drawn inside it. Resume the app to see yourself." };
+      P.waitSince = P.waitSince || Date.now();
+      if (Date.now() - P.waitSince > 8000) return { title: "The stage preview did not start", message: "The stage page has not loaded, so the cutout cannot be drawn. Reload the Studio (F5). Test camera still shows the raw camera.", retry: false };
+      return null;
+    }
+    P.waitSince = 0;
+    if (ls && ls.error && !ls.cameraError) return { title: "Presenter problem", message: ls.error, retry: true };
+    return null;
+  }
+  async function retryCamera() {
+    P.camError = null; render();
+    try { await ensureStream(); } catch (_) { return; }
+    const l = layer(); if (l && l.restartCamera) await l.restartCamera().catch(() => {});
+    if (P.state.enabled) post({ enabled: true, params: P.state.params, view: P.state.view, autoFrame: P.state.autoFrame });
+    render();
+  }
+
+  // ---------------------------------------------------------------- Test camera (Alt+9)
+  function fmtInfo(s, measured, label) {
+    const parts = [];
+    if (label) parts.push(label);
+    if (s.width && s.height) parts.push(`${s.width}×${s.height}`);
+    if (s.frameRate) parts.push(`${Math.round(s.frameRate)} fps asked`);
+    if (measured != null) parts.push(`${measured} fps measured`);
+    return parts.join(" · ") || "—";
+  }
+  async function listCameras() {
+    let devs = [];
+    try { devs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "videoinput"); } catch (_) { devs = []; }
+    return devs;
+  }
+  async function fillPicker(cur) {
+    const devs = await listCameras(), sel = $("cpTestDev");
+    sel.innerHTML = devs.length ? devs.map((d, i) => `<option value="${esc(d.deviceId)}">${esc(d.label || "Camera " + (i + 1))}</option>`).join("") : `<option value="">No camera found</option>`;
+    sel.disabled = !devs.length;
+    if (cur && devs.some((d) => d.deviceId === cur)) sel.value = cur;
+    return devs;
+  }
+  function testMsg(t, cls) { const m = $("cpTestMsg"); m.textContent = t; m.className = "stat" + (cls ? " " + cls : ""); }
+  async function runTest() {
+    const v = $("cpTestVideo"), myRun = (P.testRun = (P.testRun || 0) + 1);
+    testMsg("Opening the camera…"); $("cpTestInfo").textContent = "—";
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { P.camError = errInfo({ name: "NotSupportedError", message: "no mediaDevices" }); testMsg(P.camError.title + " — " + P.camError.message, "bad"); render(); return; }
+    const before = await listCameras();
+    if (!before.length) { P.camError = errInfo({ name: "NotFoundError", message: "no camera" }); testMsg(P.camError.title + " — " + P.camError.message, "bad"); await fillPicker(""); render(); return; }
+    let s;
+    try { s = await ensureStream(); }
+    catch (e) { const i = errInfo(e); testMsg(i.title + " — " + i.message, "bad"); await fillPicker(prefs().camDev || ""); render(); return; }
+    if (myRun !== P.testRun || !P.test) return;
+    const t = s.getVideoTracks()[0], st = (t && t.getSettings()) || {};
+    await fillPicker(st.deviceId || prefs().camDev || "");
+    v.srcObject = s; await v.play().catch(() => {});
+    $("cpTestInfo").textContent = fmtInfo(st, null, t && t.label);
+    testMsg("✓ Camera works — this is exactly what the cutout gets.", "ok");
+    // the frame rate actually delivered, over about a second
+    let n = 0; const t0 = performance.now();
+    const count = () => { if (!P.test || myRun !== P.testRun) return; n += 1; if (performance.now() - t0 < 1100) (v.requestVideoFrameCallback ? v.requestVideoFrameCallback(count) : requestAnimationFrame(count)); else done(); };
+    const done = () => {
+      const fps = Math.round(n / ((performance.now() - t0) / 1000));
+      $("cpTestInfo").textContent = fmtInfo(Object.assign({}, st, { width: v.videoWidth || st.width, height: v.videoHeight || st.height }), fps, t && t.label);
+      if (!v.videoWidth) testMsg("The camera opened but sends no picture — it may be covered, switched off, or held by another app. Press Retry.", "bad");
+    };
+    if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(count); else requestAnimationFrame(count);
+    render();
+  }
+  async function pickCamera(id) {
+    const p = prefs(); p.camDev = id || ""; if (S().savePrefs) S().savePrefs();
+    if (P.raw) { testMsg("Recording — the camera changes after this take.", "bad"); return; }
+    if (P.stream) P.stream.getTracks().forEach((t) => t.stop());
+    P.stream = null; P.camError = null;
+    await runTest();
+    const l = layer(); if (l && l.restartCamera && P.state.enabled) await l.restartCamera().catch(() => {});
+  }
+  function openTest() {
+    open(); P.test = true; $("cpTest").hidden = false; $("cpTestBtn").classList.add("on");
+    $("cpTest").scrollIntoView && $("cpTest").scrollIntoView({ block: "nearest" });
+    return runTest();
+  }
+  function closeTest() {
+    P.test = false; P.testRun = (P.testRun || 0) + 1;
+    if (!P.el) return;
+    $("cpTest").hidden = true; $("cpTestBtn").classList.remove("on");
+    const v = $("cpTestVideo"); v.srcObject = null;
+    if (!P.state.enabled) setTimeout(() => { if (!P.test && !P.state.enabled) releaseStream(); }, 500);
+    render();
+  }
   function open() { build().hidden = false; render(); clearInterval(P.tick); P.tick = setInterval(render, 1000); }
-  function close() { if (P.el) P.el.hidden = true; clearInterval(P.tick); }
+  function close() { if (P.test) closeTest(); if (P.el) P.el.hidden = true; clearInterval(P.tick); }
   function toggle() { if (P.el && !P.el.hidden) close(); else open(); }
 
   function boot() {
@@ -320,5 +456,5 @@
   }
   root.addEventListener("keydown", onKey, true);
   root.KhPresenterPanel = { open, close, toggle, on: () => P.state.enabled, ensureStream, stream: () => P.stream, switchTo, setEnabled, rawStart, rawStop, rawPause,
-    recording: () => !!P.raw, boot, _P: P };
+    recording: () => !!P.raw, boot, openTest, closeTest, retryCamera, problem: () => problem(layer(), layer() ? layer().status() : null), _P: P };
 })(window);
