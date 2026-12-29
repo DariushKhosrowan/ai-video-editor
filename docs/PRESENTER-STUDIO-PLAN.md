@@ -165,9 +165,9 @@ static subject, export ≥ live.
 
 | Phase | Status | Commit |
 |---|---|---|
-| 0 Plan | ✅ done | (this commit) |
-| 1 Core config | ⏳ next | |
-| 2 Matte engine | ☐ | |
+| 0 Plan | ✅ done | 6814138 |
+| 1 Core config | ✅ done — `presenter_studio.py`, `assets/presenter/presets.json`, `tests/test_presenter_studio.py` (21 tests) | (this commit) |
+| 2 Matte engine | ⏳ next | |
 | 3 Sets | ☐ | |
 | 4 Live engine | ☐ | |
 | 5 Recording | ☐ | |
@@ -187,4 +187,7 @@ static subject, export ≥ live.
 
 ### Known issues / next steps
 
-* (filled in as phases land)
+* Pushing: smart-HTTP `git push` from the sandbox breaks ("unexpected disconnect"), so commits are mirrored with the
+  GitHub git-data API with identical SHAs (helper kept outside the repo). A normal `git push` works from any real machine.
+* Hotkey rule (decided): a live switch holds until a later beat that sets its own presenter keys (beats without keys
+  inherit), so one Alt+4 at the start of a part keeps him in front for the whole part.
