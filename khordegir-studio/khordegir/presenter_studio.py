@@ -13,6 +13,10 @@ video.yaml keys (project level = default, per beat = from this beat on, until a 
 * ``presenter_bg``: ``stage`` | ``stage-blur`` | ``set:<id>`` | ``image:<file>`` | ``video:<file>`` | ``color:#hex`` | ``none``
 * ``presenter_pos``: ``left`` | ``right`` | ``center`` (full / side) · ``tl`` | ``tr`` | ``bl`` | ``br`` (corner)
 * ``presenter_size``: corner bubble size, 0.14–0.40 of the frame width
+* ``presenter_capture`` (project level): how the owner is filmed — ``white-wall`` (a plain white wall, the default
+  keying), ``dark-room`` (no wall: lit by one lamp in a dim room; the person model + the lamp light remove the room) or
+  ``auto`` (the Studio tells them apart from the picture). The Camera panel's Mode overrides it live.
+* ``presenter_bg: room`` keeps the natural dark room behind him (darkened / blurred, Camera panel → Room) instead of a set
 
 A hotkey switch while recording (Studio Alt+1…5) holds until a later beat that sets its own presenter keys.
 """
@@ -133,6 +137,8 @@ def parse_bg(v: Any) -> Optional[Dict[str, str]]:
     if low in ("none", "off", "transparent"):
         return {"kind": "none"}
     ds = _slug(s)
+    if ds in ("room", "natural-room", "keep-room", "real-room", "camera-room", "my-room"):  # dark-room capture: his own room, dimmed
+        return {"kind": "room"}
     if ds in ("dark-studio", "studio-dark", "dark-room", "darkstudio"):  # the photographic dark rooms
         return {"kind": "set", "ref": "dark-studio"}
     if ds in ("dark-studio-warm", "dark-studio-warm-lamp", "warm-lamp", "dark-warm", "warm-studio"):
@@ -233,6 +239,19 @@ def initial_state(data: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     if normalize_layout(data.get("presenter")) is None and str(data.get("presenter") or "").strip().lower() in ("", "visible", "show", "on"):
         pass
     return st
+
+
+CAPTURE_MODES = ("white-wall", "dark-room", "auto")
+_CAPTURE_WORDS = {"white-wall": "white-wall", "wall": "white-wall", "white": "white-wall", "whitewall": "white-wall",
+                  "dark-room": "dark-room", "dark": "dark-room", "lamp": "dark-room", "dark-room-lamp": "dark-room",
+                  "dark-room-and-lamp": "dark-room", "no-wall": "dark-room", "darkroom": "dark-room", "auto": "auto",
+                  "auto-detect": "auto", "detect": "auto", "automatic": "auto"}
+
+
+def capture_mode(data: Optional[Dict[str, Any]], default: str = "") -> str:
+    """video.yaml ``presenter_capture`` → ``white-wall`` | ``dark-room`` | ``auto`` ("" when not set)."""
+    v = _slug((data or {}).get("presenter_capture") if isinstance(data, dict) else data)
+    return _CAPTURE_WORDS.get(v, default)
 
 
 def is_calm(data: Optional[Dict[str, Any]]) -> bool:

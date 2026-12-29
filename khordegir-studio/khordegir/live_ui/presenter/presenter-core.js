@@ -57,6 +57,7 @@
     if (["stage-blur", "blur", "slide-blur", "blurred-stage", "stage_blur"].includes(low)) return { kind: "stage-blur" };
     if (["none", "off", "transparent"].includes(low)) return { kind: "none" };
     const ds = slug(s);
+    if (["room", "natural-room", "keep-room", "real-room", "camera-room", "my-room"].includes(ds)) return { kind: "room" };
     if (["dark-studio", "studio-dark", "dark-room", "darkstudio"].includes(ds)) return { kind: "set", ref: "dark-studio" };
     if (["dark-studio-warm", "dark-studio-warm-lamp", "warm-lamp", "dark-warm", "warm-studio"].includes(ds)) return { kind: "set", ref: "dark-studio-warm" };
     if (["dark-studio-cool", "dark-cool", "cool-studio"].includes(ds)) return { kind: "set", ref: "dark-studio-cool" };
@@ -117,6 +118,9 @@
     const sp = beatSpec(data || {}); delete sp.look;
     return applySpec(st, sp);
   }
+  const CAPTURE_WORDS = { "white-wall": "white-wall", wall: "white-wall", white: "white-wall", whitewall: "white-wall", "dark-room": "dark-room", dark: "dark-room",
+    lamp: "dark-room", "dark-room-lamp": "dark-room", "dark-room-and-lamp": "dark-room", "no-wall": "dark-room", darkroom: "dark-room", auto: "auto", "auto-detect": "auto", detect: "auto", automatic: "auto" };
+  function captureMode(v, dflt) { const k = slug(v && typeof v === "object" ? v.presenter_capture : v); return CAPTURE_WORDS[k] || (dflt == null ? "" : dflt); }
   const transitionSeconds = (calm) => TRANSITION_S[calm ? "calm" : "normal"];
 
   // ---------------------------------------------------------------- framing (same maths as presenter_studio.py)
@@ -175,7 +179,7 @@
   const lerpRect = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, w: a.w + (b.w - a.w) * t, h: a.h + (b.h - a.h) * t });
 
   const api = { W, H, TRANSITION_S, setPresets, loadPresets, findPreset, resolveLook, normalizeLayout, parseBg, normalizePos, beatSpec,
-    applySpec, defaultLook, initialState, transitionSeconds, cornerBox, sidePanel, stageRect, frameTarget, Reframer, easeInOut, lerpRect,
+    applySpec, defaultLook, initialState, transitionSeconds, captureMode, cornerBox, sidePanel, stageRect, frameTarget, Reframer, easeInOut, lerpRect,
     presets: () => (DOC ? DOC.presets.map(clone) : []) };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PresenterCore = api;

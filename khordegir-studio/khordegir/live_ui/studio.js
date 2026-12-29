@@ -779,8 +779,17 @@
         } else if (camOn() && !nativeRec()) {
           // a picture-in-picture only needs a small frame; full frame only when the camera is the whole picture
           const [qw, qh, qf] = quality(), pip = src === "tab" || src === "window";
-          cam = await navigator.mediaDevices.getUserMedia({ video: { deviceId: prefs.camDev ? { exact: prefs.camDev } : undefined,
-            width: { ideal: pip ? 960 : qw }, height: { ideal: pip ? 540 : qh }, frameRate: { ideal: Math.min(qf, 30) } } });
+          const shared = window.KhPresenterPanel && KhPresenterPanel.stream && KhPresenterPanel.stream();
+          if (shared) {  // the camera is already open (Camera panel): a clone of it, never a second open of the same camera
+            const tr = shared.getVideoTracks()[0].clone();
+            await tr.applyConstraints({ width: { ideal: pip ? 960 : qw }, height: { ideal: pip ? 540 : qh }, resizeMode: "crop-and-scale" }).catch(() => {});
+            cam = new MediaStream([tr]);
+          } else {
+            const cc = window.KhPresenterPanel && KhPresenterPanel.cameraConfig ? KhPresenterPanel.cameraConfig() : { deviceId: prefs.camDev, label: prefs.camLabel };
+            const dv = window.KhCamera ? KhCamera.matchDevice(await navigator.mediaDevices.enumerateDevices(), cc) : null;
+            cam = await navigator.mediaDevices.getUserMedia({ video: { deviceId: dv ? { exact: dv.deviceId } : prefs.camDev ? { ideal: prefs.camDev } : undefined,
+              width: { ideal: pip ? 960 : qw }, height: { ideal: pip ? 540 : qh }, frameRate: { ideal: Math.min(qf, 30) } } });
+          }
           cleanup.push(cam);
         }
         if (!nativeRec() && (src === "tab" || src === "window")) {
@@ -1100,7 +1109,7 @@
           if (!take) throw new Error("the Studio server is not reachable");
           let camLabel = "";
           if (camOn() && prefs.camDev && navigator.mediaDevices) {
-            try { const d = (await navigator.mediaDevices.enumerateDevices()).find((x) => x.deviceId === prefs.camDev); camLabel = d ? d.label : ""; } catch (_) {}
+            try { const d = (await navigator.mediaDevices.enumerateDevices()).find((x) => x.deviceId === prefs.camDev); camLabel = d ? d.label : prefs.camLabel || ""; } catch (_) { camLabel = prefs.camLabel || ""; }
           }
           // project: the desktop app makes sure its off-screen recording stage shows THIS project's slides
           const r = await desk.recorder.start({ file: take.file, project: meta.project || "", video: o.hasVideo, stage: o.stage, micLabel: micLabelOf(o.mic), micChannel: prefs.micChannel || "auto",
@@ -1611,10 +1620,18 @@
     if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
     const ds = await navigator.mediaDevices.enumerateDevices();
     const fill = (sel, kind, cur) => {
-      sel.innerHTML = '<option value="">System default</option>' + ds.filter((d) => d.kind === kind).map((d, i) => `<option value="${esc(d.deviceId)}">${esc(d.label || kind + " " + (i + 1))}</option>`).join("");
+      // labels are empty until the camera / mic was allowed once: say so instead of "videoinput 1"
+      const nm = kind === "videoinput" ? "Camera" : "Microphone";
+      sel.innerHTML = '<option value="">System default</option>' + ds.filter((d) => d.kind === kind).map((d, i) => `<option value="${esc(d.deviceId)}">${esc(d.label || nm + " " + (i + 1) + " (allow it once to see its name)")}</option>`).join("");
       sel.value = cur || "";
+      if (cur && sel.value !== cur && kind === "videoinput" && window.KhCamera) {  // the id changed (another port, cleared site data): find it by name
+        const m = KhCamera.matchDevice(ds, { deviceId: cur, label: prefs.camLabel || "" }); if (m) sel.value = m.deviceId;
+      }
     };
     fill($("pMic"), "audioinput", prefs.mic); fill($("pCamDev"), "videoinput", prefs.camDev);
+  }
+  if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {  // a camera / mic plugged in while Preferences is open
+    let t = 0; navigator.mediaDevices.addEventListener("devicechange", () => { clearTimeout(t); t = setTimeout(() => { if ($("dlgPrefs") && $("dlgPrefs").open) fillDevices().catch(() => {}); }, 600); });
   }
 
   // ---------------------------------------------------------------- dialogs
@@ -1947,6 +1964,7 @@
   $("prefsSave").onclick = (ev) => {
     ev.preventDefault();
     const n = (id, d) => (Number.isFinite(parseFloat($(id).value)) ? parseFloat($(id).value) : d);
+    const camBefore = prefs.camDev;
     Object.assign(prefs, {
       readVoice: $("pReadVoice").value, readRate: Math.max(0.5, Math.min(2, n("pReadRate", 0.9))), readGap: Math.max(0, Math.min(5, n("pReadGap", 0.6))), readStop: $("pReadStop").checked, dictFa: $("pDictFa").checked,
       dictSpeak: $("pDictSpeak").checked, dictFirst: $("pDictFirst").value === "wordnet" ? "wordnet" : "simple", dictPics: $("pDictPics").checked, dictPronSource: $("pDictPron").value === "online" ? "online" : "offline",
@@ -1964,6 +1982,9 @@
     });
     if (logoDraft && logoDraft.logoBust) prefs.logoBust = logoDraft.logoBust;
     if (!prefs.keepLive && devs && !rec) releaseDevices(true);
+    // Preferences → Camera and the Camera panel's picker are one choice: the open camera (cutout, preview, raw file) follows
+    { const o = $("pCamDev").selectedOptions && $("pCamDev").selectedOptions[0]; const lbl = o && o.value && !/allow it once/.test(o.textContent) ? o.textContent : "";
+      if (prefs.camDev !== camBefore || (lbl && lbl !== prefs.camLabel)) { prefs.camLabel = lbl; if (window.KhPresenterPanel && KhPresenterPanel.useDevice) KhPresenterPanel.useDevice(prefs.camDev, lbl); } }
     save(); $("dlgPrefs").close(); setStatus("Preferences saved");
   };
   // Appearance: applies (and is saved) the moment you pick it — no Save needed, Cancel does not undo it

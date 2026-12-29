@@ -36,7 +36,7 @@
   ];
   const P = {
     stream: null, opening: null, el: null, state: { enabled: false, params: {}, view: "cutout", autoFrame: true, guides: false, lookIdx: 0 },
-    spec: {}, raw: null, sendTimer: 0, status: null,
+    spec: {}, raw: null, sendTimer: 0, status: null, cam: null, streamSubs: [], projCam: null,
   };
 
   function prefs() { const p = S().prefs ? S().prefs() : {}; p.presenter = Object.assign({ enabled: false, params: {}, view: "cutout", autoFrame: true, quality: "720p" }, p.presenter || {}); return p; }
@@ -54,21 +54,102 @@
     P.sendTimer = setTimeout(() => { const c = P.pending; P.pending = null; post(c); }, ms == null ? 120 : ms);
   }
 
-  // ---------------------------------------------------------------- camera
+  // ---------------------------------------------------------------- camera (camera-source.js: ONE stream for everything)
+  // prefs.presenter.camera = {deviceId, label, width, height, fps, aspect, hw, sw, mirrorPreview, rec, presets} (global);
+  // <project>/presenter/camera.json (Camera panel → "Remember for this project") wins over it when it exists.
+  const CAM_DEF = { deviceId: "", label: "", width: 1280, height: 720, fps: 30, aspect: "native", hw: {}, sw: {}, antiFlicker: "50", mirrorPreview: true,
+    rec: { raw: true, codec: "auto", mbps: 0, res: "same" } };
+  function camCfg() {
+    const p = prefs(), pc = p.presenter;
+    if (!pc.camera) {  // first start after the update: the old Preferences camera + the old 1080p switch
+      pc.camera = Object.assign({}, CAM_DEF, { deviceId: p.camDev || "", label: p.camLabel || "" }, pc.quality === "1080p" ? { width: 1920, height: 1080 } : {});
+    }
+    const c = Object.assign({}, CAM_DEF, pc.camera, P.projCam || {});
+    c.hw = Object.assign({}, c.hw || {}); c.sw = Object.assign({}, c.sw || {}); c.rec = Object.assign({}, CAM_DEF.rec, c.rec || {});
+    return c;
+  }
+  function saveCam(change) {
+    const p = prefs();
+    p.presenter.camera = Object.assign({}, camCfg(), change || {});
+    if (P.projCam) P.projCam = Object.assign({}, P.projCam, change || {});
+    if (change && "deviceId" in change) { p.camDev = change.deviceId || ""; p.camLabel = change.label || ""; }
+    if (S().savePrefs) S().savePrefs();
+    clearTimeout(P.projTimer);
+    if (P.projCam) P.projTimer = setTimeout(() => fetch("/live/presenter/camera", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ camera: P.projCam }) }).catch(() => {}), 400);
+  }
+  // what every stage page needs to open the same camera (the desktop app's off-screen recording stage)
+  const pubCam = (c) => ({ deviceId: c.deviceId, label: c.label, width: c.width, height: c.height, fps: c.fps, aspect: c.aspect, hw: c.hw });
+  function cam() {
+    if (P.cam) return P.cam;
+    if (!root.KhCamera) throw new Error("camera-source.js not loaded");
+    P.cam = root.KhCamera.create({ config: pubCam(camCfg()), onStatus: (t, bad) => { P.camStatus = { t, bad }; if (t && bad) say(t, bad); renderCam(); } });
+    P.cam.subscribe((stream, info, err, why) => {
+      if (why === "devices") { fillCams(); return; }
+      if (info && !P.cam.warn && info.deviceId && (info.deviceId !== camCfg().deviceId || info.label !== camCfg().label)) saveCam({ deviceId: info.deviceId, label: info.label });
+      if (stream) post({ camera: pubCam(Object.assign(camCfg(), { deviceId: info ? info.deviceId : camCfg().deviceId, label: info ? info.label : camCfg().label })) });
+      P.streamSubs.forEach((fn) => { try { fn(stream, info, err); } catch (e) { console.error(e); } });
+      if (P.raw && stream && P.raw.stream !== stream) { P.raw.log.push({ t: +P.raw.clock().toFixed(3), camera: "reopened" }); }
+      renderCam(); fillCams();
+    });
+    return P.cam;
+  }
   async function ensureStream() {
-    if (P.stream && P.stream.getVideoTracks().some((t) => t.readyState === "live")) return P.stream;
-    if (P.opening) return P.opening;
-    const p = prefs(), hd = p.presenter.quality === "1080p";
-    P.opening = navigator.mediaDevices.getUserMedia({ audio: false, video: {
-      deviceId: p.camDev ? { exact: p.camDev } : undefined, width: { ideal: hd ? 1920 : 1280 }, height: { ideal: hd ? 1080 : 720 }, frameRate: { ideal: 30 } } })
-      .then((s) => { P.stream = s; P.opening = null; return s; })
-      .catch((e) => { P.opening = null; say("Camera: " + e.message, true); throw e; });
-    return P.opening;
+    const c = cam();
+    if (c.live()) return c.stream;
+    return c.open(pubCam(camCfg()));
   }
   function releaseStream() {
     if (P.raw) return; // never while the raw camera is recording
-    if (P.stream) P.stream.getTracks().forEach((t) => t.stop());
-    P.stream = null;
+    if (P.cam) P.cam.release();
+  }
+  /** Pick a camera (the Camera panel's list, or Preferences → Recording → Camera). */
+  async function useDevice(deviceId, label) {
+    if (P.raw) { say("Stop the recording first — the camera can not change during a take", "warn"); renderCam(); return false; }
+    if (!label && deviceId && P.cam) { const d = (await P.cam.devices()).find((x) => x.deviceId === deviceId); label = d && d.named ? d.label : ""; }
+    saveCam({ deviceId: deviceId || "", label: label || "", hw: {} });
+    if (P.cam && (P.cam.live() || P.state.enabled || P.cam.error)) { try { await P.cam.select(deviceId, label); } catch (_) {} }
+    else if (P.cam) Object.assign(P.cam.config, { deviceId: deviceId || "", label: label || "" });
+    renderCam(); return true;
+  }
+  async function setMode(mode) {
+    if (P.raw) { say("Stop the recording first — the camera mode can not change during a take", "warn"); return false; }
+    saveCam(mode);
+    if (P.cam && (P.cam.live() || P.state.enabled)) { try { await P.cam.setMode(pubCam(camCfg())); } catch (_) {} }
+    renderCam(); return true;
+  }
+  async function fillCams() {
+    const sel = $("cpCam"); if (!sel || !root.KhCamera) return;
+    const ds = await cam().devices(), cfg = camCfg(), cur = (P.cam.info && P.cam.info.deviceId) || cfg.deviceId;
+    const match = root.KhCamera.matchDevice(ds.filter((d) => d.named || d.deviceId), cfg);
+    sel.innerHTML = '<option value="">System default camera</option>' + ds.map((d) => `<option value="${esc(d.deviceId)}">${esc(d.label)}${d.named ? "" : " (allow the camera to see its name)"}</option>`).join("") +
+      (cfg.deviceId && !match ? `<option value="${esc(cfg.deviceId)}" disabled>${esc(cfg.label || "Saved camera")} — not connected</option>` : "");
+    sel.value = match ? match.deviceId : (ds.some((d) => d.deviceId === cur) ? cur : "");
+    sel.disabled = !!P.raw;
+    sel.title = P.raw ? "Stop the recording first" : "The camera for the cutout, the preview and the raw camera recording (same as Preferences → Recording → Camera)";
+    $("cpCamAllow").hidden = !ds.length || ds.every((d) => d.named);
+    $("cpCamNone").hidden = !!ds.length;
+  }
+  async function showThumbs() {
+    const box = $("cpCamThumbs"); box.hidden = false; box.innerHTML = '<span class="stat">Opening each camera for a moment…</span>';
+    const ds = await cam().devices(), out = [];
+    for (const d of ds) {
+      const r = await P.cam.thumbnail(d.deviceId);
+      out.push(`<button type="button" class="chip camthumb${d.current ? " on" : ""}" data-dev="${esc(d.deviceId)}" data-label="${esc(d.named ? d.label : "")}">` +
+        (r.url ? `<img alt="" src="${r.url}">` : `<span class="sw" title="${esc(r.error ? r.error.hint : "")}">${esc(r.error ? r.error.title : "no picture")}</span>`) + `<b>${esc(d.label)}</b></button>`);
+      box.innerHTML = out.join("");
+    }
+    if (!ds.length) box.innerHTML = '<span class="stat">No camera found.</span>';
+    box.querySelectorAll("[data-dev]").forEach((b) => (b.onclick = () => useDevice(b.dataset.dev, b.dataset.label).then(() => { box.querySelectorAll("[data-dev]").forEach((x) => x.classList.toggle("on", x === b)); })));
+  }
+  function renderCam() {
+    if (!P.el) return;
+    const c = P.cam, info = c && c.info, err = c && c.error, st = $("cpCamInfo"), eb = $("cpCamErr");
+    st.textContent = info ? `${info.label || "Camera"} · ${info.width}×${info.height} @ ${info.fps} fps${info.short ? ` — asked ${info.asked.width}×${info.asked.height} @ ${info.asked.fps}, the camera gave less` : ""}`
+      : P.state.enabled ? "Opening the camera…" : "The camera opens when you turn the cutout on (or press Test camera).";
+    if (c && c.warn) st.textContent = "⚠ " + c.warn;
+    eb.hidden = !err;
+    if (err) { $("cpCamErrT").textContent = err.title; $("cpCamErrH").textContent = err.hint; eb.dataset.code = err.code; }
+    $("cpCamProj").checked = !!P.projCam;
   }
   async function lockExposure(on) {
     const s = await ensureStream().catch(() => null), t = s && s.getVideoTracks()[0];
@@ -76,10 +157,10 @@
     const caps = t.getCapabilities(), adv = {};
     if (caps.exposureMode && caps.exposureMode.includes(on ? "manual" : "continuous")) adv.exposureMode = on ? "manual" : "continuous";
     if (caps.whiteBalanceMode && caps.whiteBalanceMode.includes(on ? "manual" : "continuous")) adv.whiteBalanceMode = on ? "manual" : "continuous";
-    if (caps.focusMode && caps.focusMode.includes(on ? "manual" : "continuous")) adv.focusMode = on ? "manual" : "continuous";
     if (!Object.keys(adv).length) return "this camera / browser cannot lock exposure — set it in the camera's own app";
-    try { await t.applyConstraints({ advanced: [adv] }); return on ? "exposure, white balance and focus locked" : "camera back on automatic"; }
-    catch (e) { return "could not lock: " + e.message; }
+    const rep = await P.cam.applyHardware(adv);
+    saveCam({ hw: Object.assign({}, camCfg().hw, rep.applied) });
+    return Object.keys(rep.failed).length ? "could not lock: " + Object.values(rep.failed)[0] : on ? "exposure and white balance locked (kept for the next start)" : "camera back on automatic";
   }
 
   // ---------------------------------------------------------------- switching (also the hotkeys)
@@ -121,6 +202,7 @@
   }
   async function rawStart(take, clock) {
     if (!P.state.enabled || !take || !take.id || !root.MediaRecorder) return null;
+    if (camCfg().rec.raw === false) return null; // Camera panel → Recording → "Record the raw camera" off
     const s = await ensureStream().catch(() => null); if (!s) return null;
     const mime = pickMime(), ext = /mp4/.test(mime) ? "mp4" : "webm";
     let side = null;
@@ -132,7 +214,7 @@
     // high bitrate: this file is the source of the export's high-quality cutout
     const bps = Math.round(Math.min(40e6, Math.max(12e6, (st.width || 1280) * (st.height || 720) * (st.frameRate || 30) * 0.4)));
     const mr = new MediaRecorder(s, Object.assign({ videoBitsPerSecond: bps }, mime ? { mimeType: mime } : {}));
-    const raw = { id: side.id, file: side.file, mr, sent: 0, chain: Promise.resolve(), clock, t0: clock(), log: [], failed: false,
+    const raw = { stream: s, id: side.id, file: side.file, mr, sent: 0, chain: Promise.resolve(), clock, t0: clock(), log: [], failed: false,
       settings: { width: st.width, height: st.height, fps: st.frameRate, mime: mr.mimeType || mime, bitrate: bps } };
     raw.log.push(Object.assign({ t: +raw.t0.toFixed(3), enabled: true }, P.spec));
     mr.ondataavailable = (ev) => {
@@ -198,7 +280,12 @@
     #camPanel .stat { font-size: 11.5px; opacity: .8; }
     #camPanel .toggle { display: flex; gap: 8px; align-items: center; font-weight: 600; }
     #camPanel details summary { cursor: pointer; opacity: .85; }
-    #camPanel kbd { font-size: 10px; opacity: .65; margin-left: 3px; }`;
+    #camPanel kbd { font-size: 10px; opacity: .65; margin-left: 3px; }
+    #camPanel button.camthumb { display: flex; flex-direction: column; width: calc(50% - 3px); padding: 4px; }
+    #camPanel button.camthumb img, #camPanel button.camthumb span.sw { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 6px; display: block; background: #000; font-size: 10.5px; }
+    #camPanel button.camthumb b { font-size: 11px; margin-top: 3px; font-weight: 600; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #camPanel .camerr { margin-top: 6px; padding: 8px; border-radius: 8px; background: rgba(255,80,80,.12); border: 1px solid rgba(255,90,90,.45); font-size: 12px; }
+    #camPanel .camerr div { margin: 3px 0 6px; opacity: .9; }`;
     document.head.appendChild(st);
   }
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -217,6 +304,17 @@
       <header data-drag>🎥 Camera &amp; cutout <button type="button" class="x" data-close aria-label="Close">×</button></header>
       <section><label class="toggle"><input type="checkbox" id="cpOn"> Show me — live cutout (no green screen)<kbd>Alt+0</kbd></label>
         <div class="stat" id="cpStat">Off — nothing runs while it is off.</div></section>
+      <section id="cpCamSec" data-feature="record.camera_picker"><h4>Camera</h4>
+        <div class="row" style="flex-wrap:nowrap"><select id="cpCam" style="flex:1;min-width:0"></select>
+          <button type="button" class="chip" id="cpCamRefresh" title="Look for cameras again (also happens by itself when one is plugged in)">↻</button>
+          <button type="button" class="chip" id="cpCamPrev" title="A still from every camera, to see which is which">Previews</button></div>
+        <div class="row" id="cpCamThumbs" hidden style="margin-top:6px"></div>
+        <div class="stat" id="cpCamInfo"></div>
+        <div class="row" style="margin-top:4px"><button type="button" class="chip" id="cpCamTest">Test camera</button>
+          <button type="button" class="chip" id="cpCamAllow" hidden title="The browser shows camera names only after you allow the camera once">Allow camera (show names)</button>
+          <label class="toggle" style="font-weight:400" title="Keep this camera and its settings for this project only (presenter/camera.json); other projects keep the global choice"><input type="checkbox" id="cpCamProj"> Remember for this project</label></div>
+        <div class="stat" id="cpCamNone" hidden>No camera found — plug one in; it appears here by itself.</div>
+        <div class="camerr" id="cpCamErr" hidden role="alert"><b id="cpCamErrT"></b><div id="cpCamErrH"></div><button type="button" class="chip" id="cpCamRetry">Retry</button></div></section>
       <section><h4>Look</h4><div class="row" id="cpLooks">${looks}</div><kbd>Alt+5 next look</kbd></section>
       <section><h4>Layout</h4><div class="row" id="cpLayouts">${LAYOUTS.map(([v, n, k]) => `<button type="button" class="chip" data-layout="${v}">${n}<kbd>${k}</kbd></button>`).join("")}</div>
         <div class="row" id="cpPos" style="margin-top:6px"></div>
@@ -256,9 +354,20 @@
       persist(); sendSoon({ params: P.state.params });
     }));
     $("cpMirror").onchange = () => { P.state.params.mirror = $("cpMirror").checked; persist(); post({ params: P.state.params }); };
-    $("cpHd").onchange = () => { prefs().presenter.quality = $("cpHd").checked ? "1080p" : "720p"; persist(); if (!P.raw) { releaseStream(); if (P.state.enabled) ensureStream().then(() => post({ enabled: true, reset: false })); } };
+    $("cpHd").onchange = () => { prefs().presenter.quality = $("cpHd").checked ? "1080p" : "720p"; persist(); setMode($("cpHd").checked ? { width: 1920, height: 1080 } : { width: 1280, height: 720 }); };
     $("cpReset").onclick = () => { P.state.params = {}; persist(); post({ params: {} }); render(); };
     $("cpCal").onclick = calibrate;
+    $("cpCam").onchange = () => { const o = $("cpCam").selectedOptions[0]; useDevice($("cpCam").value, o && !/allow the camera/.test(o.textContent) ? o.textContent : ""); };
+    $("cpCamRefresh").onclick = () => { fillCams(); if (P.cam && !P.cam.live() && (P.state.enabled || P.cam.error)) ensureStream().catch(() => {}); };
+    $("cpCamPrev").onclick = showThumbs;
+    $("cpCamTest").onclick = () => ensureStream().then(() => { renderCam(); fillCams(); }).catch(() => renderCam());
+    $("cpCamAllow").onclick = () => ensureStream().then(() => fillCams()).catch(() => renderCam());
+    $("cpCamRetry").onclick = () => { if (P.cam) { P.cam.retry = 0; P.cam.openKey = ""; } ensureStream().catch(() => {}); };
+    $("cpCamProj").onchange = () => {
+      if ($("cpCamProj").checked) { P.projCam = camCfg(); saveCam({}); say("This camera and its settings are kept for this project"); }
+      else { P.projCam = null; fetch("/live/presenter/camera", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ forget: true }) }).catch(() => {}); say("This project uses the global camera again"); }
+      if (P.cam) P.cam.open(pubCam(camCfg())).catch(() => {});
+    };
     $("cpLock").onclick = async () => { P.locked = !P.locked; $("cpCalStat").textContent = await lockExposure(P.locked); render(); };
     // drag by the header
     const hd = el.querySelector("[data-drag]");
@@ -303,22 +412,29 @@
       if (v != null) r.value = v;
       el.querySelector(`[data-o="${k}"]`).textContent = v != null ? (+v).toFixed(2) : "look";
     });
-    $("cpMirror").checked = !!P.state.params.mirror; $("cpHd").checked = prefs().presenter.quality === "1080p";
+    $("cpMirror").checked = !!P.state.params.mirror; $("cpHd").checked = camCfg().height >= 1080;
     const stat = $("cpStat");
     if (!P.state.enabled) stat.textContent = "Off — nothing runs while it is off.";
     else if (ls) stat.textContent = (ls.error ? "⚠ " + ls.error + " · " : "") + `${lay} · ${ls.fps || 0} fps · ${ls.ms} ms a frame · person model ${ls.model}${ls.segMs ? " " + ls.segMs + " ms" : ""}${ls.plate ? " · wall calibrated" : " · wall not calibrated"}${ls.low ? " · low power" : ""}${P.raw ? " · ● recording raw camera" : ""}`;
   }
-  function open() { build().hidden = false; render(); clearInterval(P.tick); P.tick = setInterval(render, 1000); }
+  function open() { build().hidden = false; render(); renderCam(); fillCams(); clearInterval(P.tick); P.tick = setInterval(render, 1000); }
   function close() { if (P.el) P.el.hidden = true; clearInterval(P.tick); }
   function toggle() { if (P.el && !P.el.hidden) close(); else open(); }
 
-  function boot() {
+  async function loadProjectCamera() {
+    try { const r = await (await fetch("/live/presenter/camera", { cache: "no-store" })).json(); P.projCam = r && r.camera ? r.camera : null; } catch (_) { P.projCam = null; }
+    if (P.cam) Object.assign(P.cam.config, pubCam(camCfg()));
+  }
+  async function boot() {
+    await loadProjectCamera();
     const p = prefs().presenter;
     P.state.enabled = !!p.enabled; P.state.params = Object.assign({}, p.params || {}); P.state.view = p.view || "cutout"; P.state.autoFrame = p.autoFrame !== false;
     if (P.state.enabled) ensureStream().then(() => post({ enabled: true, params: P.state.params, view: P.state.view, autoFrame: P.state.autoFrame })).catch(() => {});
     else post({ enabled: false, params: P.state.params, view: P.state.view });
   }
   root.addEventListener("keydown", onKey, true);
-  root.KhPresenterPanel = { open, close, toggle, on: () => P.state.enabled, ensureStream, stream: () => P.stream, switchTo, setEnabled, rawStart, rawStop, rawPause,
+  root.KhPresenterPanel = { open, close, toggle, on: () => P.state.enabled, ensureStream, stream: () => (P.cam && P.cam.live() ? P.cam.stream : null), switchTo,
+    camera: () => P.cam, cameraConfig: camCfg, saveCamera: saveCam, useDevice, setMode, releaseStream, loadProjectCamera,
+    onStream(fn) { P.streamSubs.push(fn); return () => { P.streamSubs = P.streamSubs.filter((x) => x !== fn); }; }, setEnabled, rawStart, rawStop, rawPause,
     recording: () => !!P.raw, boot, _P: P };
 })(window);

@@ -89,27 +89,42 @@
     }
     if (!L.segTried && root.KhSegmenter && L.params.model !== false) {
       L.segTried = true;
-      root.KhSegmenter.create({ base: "/vendor/mediapipe" }).then((s) => { L.seg = s; });
+      root.KhSegmenter.create({ base: "/vendor/mediapipe" }).then((s) => { L.seg = s; L.segDone = true; }, () => { L.segDone = true; });
     }
     return true;
+  }
+  // ONE camera: the Studio's embedded stage borrows the Camera panel's stream (and follows it when the camera, its mode or
+  // a re-open after an unplug replaces it); a stand-alone stage page (the desktop app's off-screen recording stage, a
+  // /stage tab) opens exactly the camera + mode the Studio chose — the live presenter state's `camera` — never the
+  // system default at a fixed 1280×720 (docs/CAMERA-SETTINGS-PLAN.md A1, A4)
+  function panel() { try { return root.parent && root.parent !== root && root.parent.KhPresenterPanel ? root.parent.KhPresenterPanel : null; } catch (_) { return null; } }
+  function useStream(s) {
+    if (!s) return;
+    L.stream = s; L.error = "";
+    if (!L.video) { L.video = document.createElement("video"); L.video.muted = true; L.video.playsInline = true; }
+    if (L.video.srcObject !== s) { L.video.srcObject = s; L.video.play().catch(() => {}); }
+    if (L.engine) { L.engine.setSource(L.video); L.engine.reset && L.engine.reset(); }
   }
   async function ensureCamera() {
     if (L.stream && L.stream.getVideoTracks().some((t) => t.readyState === "live")) return L.stream;
     let s = null;
-    // the Studio's embedded stage borrows the Camera panel's stream (one camera open, shared with the raw recording)
-    try { if (root.parent && root.parent !== root && root.parent.KhPresenterPanel) s = await root.parent.KhPresenterPanel.ensureStream(); } catch (_) { s = null; }
+    const pn = panel();
+    if (pn) {
+      if (!L.unsub && pn.onStream) L.unsub = pn.onStream((st, info, err) => { if (st) useStream(st); else if (err) L.error = "camera: " + err.title; });
+      try { s = await pn.ensureStream(); } catch (e) { L.error = "camera: " + ((root.KhCamera && root.KhCamera.explain(e).title) || e.message); return null; }
+    }
     if (!s && root.khPresenterTestStream) s = root.khPresenterTestStream;
-    if (!s && navigator.mediaDevices) {
-      const dev = (L.prefs && L.prefs.camDev) || "";
-      try {
-        s = await navigator.mediaDevices.getUserMedia({ video: { deviceId: dev ? { exact: dev } : undefined, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } } });
-        L.ownStream = true;
-      } catch (e) { L.error = "camera: " + e.message; return null; }
+    if (!s && root.KhCamera) {
+      if (!L.cam) {
+        L.cam = root.KhCamera.create({ config: L.camCfg || {}, onStatus: (t, bad) => { if (bad) L.error = "camera: " + t; } });
+        L.cam.subscribe((st) => { if (st) useStream(st); });
+      }
+      try { s = await L.cam.open(L.camCfg || undefined); L.ownStream = true; }
+      catch (e) { L.error = "camera: " + root.KhCamera.explain(e).title; return null; }
     }
     if (!s) return null;
-    L.stream = s;
-    if (!L.video) { L.video = document.createElement("video"); L.video.muted = true; L.video.playsInline = true; }
-    if (L.video.srcObject !== s) { L.video.srcObject = s; await L.video.play().catch(() => {}); }
+    useStream(s);
+    if (L.video.readyState < 2) await L.video.play().catch(() => {});
     L.engine.setSource(L.video);
     return s;
   }
@@ -211,7 +226,7 @@
   function start() { if (L.running) return; L.running = true; L.last = 0; L.raf = requestAnimationFrame(tick); }
   function stop() {
     L.running = false; cancelAnimationFrame(L.raf);
-    if (L.ownStream && L.stream && !L.enabled) { L.stream.getTracks().forEach((t) => t.stop()); L.stream = null; L.ownStream = false; }
+    if (L.ownStream && L.stream && !L.enabled) { if (L.cam) L.cam.release(); else L.stream.getTracks().forEach((t) => t.stop()); L.stream = null; L.ownStream = false; }
   }
   function tick(now) {
     if (!L.running) return;
@@ -304,6 +319,10 @@
       if (p.params && JSON.stringify(p.params) !== JSON.stringify(L.params)) { L.params = Object.assign({}, p.params); changed = true; }
       if (p.view && p.view !== L.view) { L.view = p.view; if (L.engine) L.engine.setView(L.view); }
       if (p.autoFrame !== undefined) L.autoFrame = !!p.autoFrame;
+      if (p.camera && typeof p.camera === "object" && JSON.stringify(p.camera) !== JSON.stringify(L.camCfg)) {
+        L.camCfg = Object.assign({}, p.camera);
+        if (L.cam && L.cam.live()) L.cam.open(L.camCfg).catch(() => {}); // a stand-alone stage follows the Studio's camera
+      }
       if (p.plate !== undefined && p.plate !== L.plate) setPlateUrl(p.plate);
       if (p.spec && JSON.stringify(p.spec) !== JSON.stringify(L.override)) {
         L.override = p.spec; L.state = PC().applySpec(L.state || PC().initialState({}), p.spec); changed = true;
@@ -337,9 +356,10 @@
     },
     status() {
       return { enabled: L.enabled, state: L.state ? Object.assign({}, L.state) : null, running: L.running, view: L.view, low: L.low,
-        model: L.seg ? "on" : L.segTried ? "unavailable" : "not loaded", plate: !!L.plate, fps: Math.round(L.stats.fps),
+        model: L.seg ? "on" : L.segDone ? "unavailable" : L.segTried ? "loading" : "not loaded", plate: !!L.plate, fps: Math.round(L.stats.fps),
         ms: +L.stats.ms.toFixed(1), segMs: +(L.stats.segMs || 0).toFixed(1), rect: L.rect, error: L.error || "", calm: L.calm,
-        bbox: L.engine && L.engine.stats() ? L.engine.stats().bbox : null };
+        bbox: L.engine && L.engine.stats() ? L.engine.stats().bbox : null,
+        camera: L.stream && L.stream.getVideoTracks()[0] ? Object.assign({ label: L.stream.getVideoTracks()[0].label, state: L.stream.getVideoTracks()[0].readyState }, L.stream.getVideoTracks()[0].getSettings()) : null };
     },
     _L: L,
   };

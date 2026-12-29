@@ -125,8 +125,10 @@ class LiveState:
 
     def set_presenter(self, change: Dict[str, Any]) -> Dict[str, Any]:
         """Presenter Studio live switch: ``{spec: {look|layout|bg|pos|size}, enabled, view, params, plate}`` (only the
-        keys given change). Published to every live page at once."""
-        allowed = ("spec", "enabled", "view", "params", "plate", "autoFrame", "reset")
+        keys given change). Published to every live page at once. ``camera``: the chosen camera + mode
+        ({deviceId, label, width, height, fps, aspect, hw}) so a stand-alone stage page (the desktop app's off-screen
+        recording stage) opens exactly the camera the Studio shows (docs/CAMERA-SETTINGS-PLAN.md)."""
+        allowed = ("spec", "enabled", "view", "params", "plate", "autoFrame", "reset", "camera")
         with self._lock:
             cur = dict(self.presenter)
             for k in allowed:
@@ -2058,7 +2060,8 @@ class LiveApp:
             raw = self.proj.get("raw") or {}
             self.meta["presenter"] = {"initial": _ps.initial_state(raw), "calm": _ps.is_calm(raw),
                                       "hidden": self.proj.get("presenter") == "hidden",
-                                      "plate": "/project/presenter/plate.png" if (self.pdir / "presenter" / "plate.png").is_file() else ""}
+                                      "plate": "/project/presenter/plate.png" if (self.pdir / "presenter" / "plate.png").is_file() else "",
+                                      "capture": _ps.capture_mode(raw)}
         except Exception as e:  # never block the Studio on it
             self.meta["presenter"] = {"error": str(e)}
         self.recorder = Recorder(self.pdir / "recordings", self.pdir)
@@ -2886,6 +2889,31 @@ class LiveApp:
         self.state.set_presenter({"plate": url})
         return {"plate": url, "file": str(d / "plate.png")}
 
+    def camera_settings(self, doc: Optional[Dict[str, Any]] = None, forget: bool = False) -> Dict[str, Any]:
+        """The camera remembered for THIS project (Camera panel → Camera): <project>/presenter/camera.json —
+        {deviceId, label, width, height, fps, aspect, hw, sw, capture, …}. ``doc`` saves it, ``forget`` removes it."""
+        f = self.pdir / "presenter" / "camera.json"
+        if forget:
+            try:
+                f.unlink()
+            except OSError:
+                pass
+            return {"camera": None}
+        if doc is not None:
+            if not isinstance(doc, dict):
+                raise ValueError("expected a JSON object")
+            body = json.dumps(doc, ensure_ascii=False, indent=1).encode("utf-8")
+            if len(body) > 256 << 10:
+                raise ValueError("camera settings too large")
+            f.parent.mkdir(parents=True, exist_ok=True)
+            from .steps import atomic_write_bytes
+            atomic_write_bytes(f, body)
+            return {"camera": doc, "file": str(f)}
+        try:
+            return {"camera": json.loads(f.read_text(encoding="utf-8"))}
+        except (OSError, ValueError):
+            return {"camera": None}
+
     def presenter_info(self) -> Dict[str, Any]:
         from . import presenter_studio as _ps
         sets = []
@@ -3363,6 +3391,8 @@ class LiveApp:
                     return self._json(app.meta)
                 if p == "/live/presenter":
                     return self._json({"ok": True, **app.presenter_info()})
+                if p == "/live/presenter/camera":
+                    return self._json({"ok": True, **app.camera_settings()})
                 if p == "/live/presenter/wait":
                     q = parse_qs(url.query)
                     try:
@@ -3645,6 +3675,14 @@ class LiveApp:
                 if url.path == "/live/presenter/plate":
                     try:
                         return self._json({"ok": True, **app.save_plate(self.rfile.read(n) if n else b"")})
+                    except (ValueError, OSError) as e:
+                        return self._json({"ok": False, "error": str(e)}, 400)
+                if url.path == "/live/presenter/camera":
+                    try:
+                        body = json.loads(self.rfile.read(n) or b"{}")
+                        if not isinstance(body, dict):
+                            raise ValueError("expected a JSON object")
+                        return self._json({"ok": True, **app.camera_settings(body.get("camera"), forget=bool(body.get("forget")))})
                     except (ValueError, OSError) as e:
                         return self._json({"ok": False, "error": str(e)}, 400)
                 if url.path == "/live/presenter/set":
