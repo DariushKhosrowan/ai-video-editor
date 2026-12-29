@@ -171,7 +171,7 @@ static subject, export ≥ live.
 | 3 Sets | ✅ done — `presenter_sets.py`, `assets/presenter/sets/{calm-study,library-window,modern-studio}` (bg/mid/fg/set.json/thumb, ~270 KB each), LICENSES §15, `tests/test_presenter_sets.py` | 3f9defd |
 | 4 Live engine | ✅ engine + stage layer + Camera panel + hotkeys working in headless Chromium; browser tests in phase 8a | 230ea1f |
 | 5 Backdrops + export compositor | ✅ done — Black and Neutral backdrops (`sets/black`, `sets/neutral`; **Neutral is the default for the full layout**), dark-background edge tuning, `presenter_composite.py` (MODNet + wall key, resumable 10 s chunks), wall auto-learn fixes, `tests/test_presenter_backdrops.py` | bdd6ae6 |
-| 5b Recording (server) | ☐ `/live/rec/camera/start|stop` (Studio client already calls them) | |
+| 5b Recording (server) | ✅ `Recorder.camera_start/stop` + `/live/rec/camera/start|stop`: `<take>.camera.webm|mp4` streamed through `/live/rec/append` with its own id, `<take>.presenter.json` (offset, settings, sorted layout timeline); recordings list ignores the camera file; an empty camera is dropped; `tests/test_presenter_recording.py` | (this commit) |
 | 6 Export job | ☐ wire `presenter_composite` into Export as a resumable job after slides; live-matte fallback | |
 | 7a Browser tests | ☐ live cutout path + Alt+0..5 layout switching (playwright) | |
 | 7 Docs & shots | ☐ | |

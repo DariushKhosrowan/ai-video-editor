@@ -1567,6 +1567,7 @@ class Recorder:
         self.project = Path(project or folder.parent).resolve()
         self.open: Dict[str, Path] = {}
         self.open_project: Dict[str, Path] = {}  # rid -> the project the take was started for
+        self.cameras: Dict[str, Path] = {}  # camera rid -> its take (Presenter Studio: raw camera beside the take)
         self._lock = threading.Lock()
 
     def start(self, ext: str = "webm", name: str = "", folder: str = "", project: str = "") -> Dict[str, Any]:
@@ -1669,6 +1670,50 @@ class Recorder:
         self.journal_path(path).unlink(missing_ok=True)
         return {"file": str(path), "bytes": path.stat().st_size, "sidecar": str(side), "project": str(owner),
                 "picture": sidecar.get("picture") or {}}
+
+    # ---- Presenter Studio: the raw camera beside the take (<take>.camera.webm|mp4) + <take>.presenter.json (settings,
+    # camera offset on the take clock, layout timeline). Chunks go through append() with the camera's own id.
+    @staticmethod
+    def camera_file(take: Path, ext: str = "webm") -> Path:
+        return take.with_name(f"{take.stem}.camera.{'mp4' if str(ext).lower() == 'mp4' else 'webm'}")
+
+    def camera_start(self, take_rid: str, ext: str = "webm") -> Dict[str, Any]:
+        try:
+            take = self._resolve(str(take_rid or ""))
+        except KeyError:
+            raise KeyError("unknown take id (start the take first)") from None
+        cam = self.camera_file(take, ext)
+        cam.write_bytes(b"")  # a restarted camera for the same take starts the file again
+        rid = "cam" + uuid.uuid4().hex[:9]
+        with self._lock:
+            self.open[rid] = cam
+            self.open_project[rid] = self.open_project.get(take_rid, self.project)
+            self.cameras[rid] = take
+        return {"id": rid, "file": str(cam), "name": cam.name, "take": take.name}
+
+    def camera_stop(self, rid: str, presenter: Dict[str, Any]) -> Dict[str, Any]:
+        with self._lock:
+            take = self.cameras.pop(rid, None)
+            cam = self.open.pop(rid, None)
+            self.open_project.pop(rid, None)
+        if take is None or cam is None:
+            raise KeyError("unknown camera id")
+        doc = dict(presenter) if isinstance(presenter, dict) else {}
+        events = doc.get("events")
+        doc["events"] = sorted((e for e in events if isinstance(e, dict)), key=lambda e: float(e.get("t") or 0)) \
+            if isinstance(events, list) else []
+        doc.setdefault("version", 1)
+        doc["camera"] = cam.name
+        doc["take"] = take.name
+        doc["bytes"] = cam.stat().st_size if cam.is_file() else 0
+        doc["savedAt"] = time.time()
+        if not doc["bytes"]:  # nothing arrived: no empty camera file to trip the export over
+            cam.unlink(missing_ok=True)
+            doc["camera"] = None
+        from .steps import atomic_write_text
+        side = take.with_name(take.stem + ".presenter.json")
+        atomic_write_text(side, json.dumps(doc, ensure_ascii=False, indent=1))
+        return {"file": str(cam) if doc["camera"] else None, "bytes": doc["bytes"], "sidecar": str(side), "events": len(doc["events"])}
 
     def orphans(self) -> List[Dict[str, Any]]:
         """Takes interrupted by a crash / closed tab / power loss (a journal, not open in this server): offered as
@@ -2263,7 +2308,8 @@ class LiveApp:
                                                          for x in sess.get("segments") or [] if (d / Path(str(x.get("name") or "")).name).is_file()),
                             "session": True, "parts": len(sess.get("segments") or []), "flags": len(sess.get("flags") or []),
                             "sidecar": True, "mp4": (d / f"{base}-final.mp4").is_file()})
-            elif f.suffix in (".webm", ".mp4") and not f.name.endswith((".visuals.mp4", "-final.mp4", ".stitched.mp4")) and not VOICE_OUT.search(f.name):
+            elif f.suffix in (".webm", ".mp4") and not f.name.endswith((".visuals.mp4", "-final.mp4", ".stitched.mp4", ".camera.webm", ".camera.mp4")) \
+                    and not VOICE_OUT.search(f.name):
                 out.append({"name": f.name, "bytes": f.stat().st_size, "sidecar": f.with_name(f.stem + ".beats.json").is_file(),
                             "mp4": f.with_suffix(".mp4").is_file(), "voice": f.with_name(f.stem + "-voice" + f.suffix).is_file(),
                             "ab": f.with_name(f.stem + ".voice-ab.mp3").is_file()})
@@ -3642,6 +3688,18 @@ class LiveApp:
                         out = app.profiles_action(body if isinstance(body, dict) else {})
                         return self._json({"ok": True, **out, **app.profiles_info()})
                     except (ValueError, OSError, KeyError) as e:
+                        return self._json({"ok": False, "error": str(e)}, 400)
+                if url.path in ("/live/rec/camera/start", "/live/rec/camera/stop"):
+                    try:
+                        body = json.loads(self.rfile.read(n) or b"{}")
+                        if not isinstance(body, dict):
+                            raise ValueError("expected a JSON object")
+                        if url.path.endswith("/start"):
+                            return self._json({"ok": True, **app.recorder.camera_start(str(body.get("take") or ""), str(body.get("ext") or "webm"))})
+                        return self._json({"ok": True, **app.recorder.camera_stop(qs.get("id", ""), body.get("presenter") or {})})
+                    except KeyError as e:
+                        return self._json({"ok": False, "error": str(e).strip("'\"")}, 404)
+                    except (ValueError, OSError) as e:
                         return self._json({"ok": False, "error": str(e)}, 400)
                 if url.path == "/live/rec/journal":
                     try:
