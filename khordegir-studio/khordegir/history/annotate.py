@@ -5,7 +5,7 @@ point with a callout, a highlight box or polygon, a circle, an underline under a
 inset, and optionally a transcription / translation strip. Coordinates are normalised to the image (0..1 of its
 width / height), so the same data fits every export format.
 
-    annotations:
+    evidence_annotations:
       - id: an.line2
         record: ev.letter                     # the evidence record it is drawn on (never an asset without one)
         shape: underline                  # point | circle | box | polygon | underline | detail
@@ -68,9 +68,9 @@ RASTER_MAX_MAG = 2.0  # a raster scan magnified more than this (screen px per so
 # px at 1080 p (× k = min(W, H) / 1080)
 LAYOUT = {
     "label_size": 24.0, "label_pad": 6.0, "label_border": 1.5, "label_max_w": 520.0, "label_line": 1.2,
-    "leader": 44.0, "ring2": 2.4, "marker_r": 9.0, "stroke": 3.0, "region_pad": 4.0, "underline_gap": 6.0,
+    "leader": 44.0, "ring2": 2.4, "paper_rows": 3, "paper_max_leader": 360.0, "marker_r": 9.0, "stroke": 3.0, "region_pad": 4.0, "underline_gap": 6.0,
     "fill_alpha": 0.14, "dash": 9.0, "dash_gap": 6.0, "min_leader": 2.0, "margin": MARGIN,
-    "inset_max": 0.42, "inset_gap": 28.0, "inset_in": 18.0, "inset_border": 3.0, "inset_text": 18.0, "inset_pad": 6.0,
+    "inset_max_w": 0.85, "inset_max_h": 0.25, "zoom_steps": 4, "zoom_shrink": 0.8, "inset_gap": 28.0, "inset_in": 18.0, "inset_border": 3.0, "inset_text": 18.0, "inset_pad": 6.0,
     "zoom": 2.0, "min_zoom": 1.25, "max_zoom": 4.0,
     "strip_in": 18.0, "strip_pad": 12.0, "strip_tr": 26.0, "strip_tl": 22.0, "strip_credit": 16.0, "strip_line": 1.3,
     "strip_border": 2.0, "reveal_mark": 0.6, "reveal_label0": 0.4,
@@ -82,7 +82,7 @@ def _num(v: Any) -> bool:
 
 
 def items(slide: Mapping[str, Any]) -> List[Dict[str, Any]]:
-    a = slide.get("annotations")
+    a = slide.get("evidence_annotations")
     return [dict(x) for x in a if isinstance(x, Mapping)] if isinstance(a, list) else []
 
 
@@ -195,6 +195,37 @@ def _leader(mark: Mapping[str, Any], target: Sequence[float]) -> Optional[List[f
     return [sx, sy, ex, ey]
 
 
+def _seg_hits(s: Optional[Sequence[float]], b: Sequence[float]) -> bool:
+    """The segment passes through the inside of box b (Liang–Barsky; touching an edge does not count)."""
+    if s is None:
+        return False
+    x0, y0 = s[0], s[1]
+    dx, dy = s[2] - s[0], s[3] - s[1]
+    t0, t1 = 0.0, 1.0
+    for p, q in ((-dx, x0 - b[0]), (dx, b[0] + b[2] - x0), (-dy, y0 - b[1]), (dy, b[1] + b[3] - y0)):
+        if p == 0:
+            if q <= 0:
+                return False
+        else:
+            r = q / p
+            if p < 0:
+                if r >= t1:
+                    return False
+                if r > t0:
+                    t0 = r
+            else:
+                if r <= t0:
+                    return False
+                if r < t1:
+                    t1 = r
+    return t0 < t1
+
+
+def _meet(a: Sequence[float], b: Sequence[float]) -> bool:
+    """Two on-screen time spans overlap."""
+    return a[0] < b[1] and b[0] < a[1]
+
+
 def _len(seg: Optional[Sequence[float]]) -> float:
     if seg is None:
         return 0.0
@@ -268,11 +299,18 @@ def plan(slide: Mapping[str, Any], asset: Optional[Mapping[str, Any]], width: fl
     m = L["margin"] * k
     shown = ep["id"]
     win = schedule(slide)
-    obst: List[List[float]] = []
+    # every obstacle carries the time span it is on screen: annotations shown at different times never block each
+    # other (the provenance tag and the caption are there all the time)
+    ALL = (0.0, float("inf"))
+    obst: List[Tuple[List[float], Tuple[float, float]]] = []
+    texts: List[Tuple[List[float], Tuple[float, float]]] = []   # boxes holding text: a leader never crosses one
+    leads: List[Tuple[List[float], Tuple[float, float]]] = []   # leaders drawn: a later label / inset never sits on one
     if ep["tag_box"]:
-        obst.append(list(ep["tag_box"]))
+        obst.append((list(ep["tag_box"]), ALL))
+        texts.append((list(ep["tag_box"]), ALL))
     if ep["caption_box"]:
-        obst.append(list(ep["caption_box"]))
+        obst.append((list(ep["caption_box"]), ALL))
+        texts.append((list(ep["caption_box"]), ALL))
     ans = [a for a in items(slide) if a.get("record") == shown]
     out: List[Dict[str, Any]] = []
     for a in ans:
@@ -283,7 +321,7 @@ def plan(slide: Mapping[str, Any], asset: Optional[Mapping[str, Any]], width: fl
                     "label": None, "leader": None, "leader_len": 0.0, "inset": None, "strip": None,
                     "window": win.get(str(a.get("id")), {"reveal": None, "hide": None})})
         if mk is not None:
-            obst.append(_pad(mk["bbox"], L["region_pad"] * k))
+            obst.append((_pad(mk["bbox"], L["region_pad"] * k), window_span(out[-1]["window"])))
     # strips: inside the image's bottom edge
     for a, o in zip(ans, out):
         if not (a.get("transcription") or a.get("translation")):
@@ -309,52 +347,74 @@ def plan(slide: Mapping[str, Any], asset: Optional[Mapping[str, Any]], width: fl
             sh += ln["h"]
         sh = sh + 2 * pad + 2 * bd
         o["strip"] = {"box": [ix + sin, iy + ih - sin - sh, sw, sh], "lines": lines}
-        obst.append(list(o["strip"]["box"]))
+        sp = window_span(o["window"])
+        obst.append((list(o["strip"]["box"]), sp))
+        texts.append((list(o["strip"]["box"]), sp))
     # detail insets
     for a, o in zip(ans, out):
         mk = o["mark"]
         if a.get("shape") != "detail" or mk is None:
             continue
-        z = float(a["zoom"]) if _num(a.get("zoom")) else L["zoom"]
+        sp = window_span(o["window"])
+        z0 = float(a["zoom"]) if _num(a.get("zoom")) else L["zoom"]
         rw, rh = mk["w"], mk["h"]
-        cap = L["inset_max"] * min(width, height)
-        if rw * z > cap:
-            z = cap / rw
-        if rh * z > cap:
-            z = cap / rh
+        cap_w = (width - 2 * m) * L["inset_max_w"]
+        cap_h = height * L["inset_max_h"]
         ts, tp = L["inset_text"] * k, L["inset_pad"] * k
         q = o["qualifier"]
         band = ts * 1.25 * (2 if q else 1) + 2 * tp   # label · ×zoom, then the qualifier on its own line
+        g, ins = L["inset_gap"] * k, L["inset_in"] * k
+        box = None
+        z = z0
+        if rw * z > cap_w:
+            z = cap_w / rw
+        if rh * z > cap_h:
+            z = cap_h / rh
         w, h = rw * z, rh * z + band
+        for step in range(L["zoom_steps"]):   # the zoom shrinks (× zoom_shrink) until the inset fits somewhere
+            if step > 0:
+                z = z * L["zoom_shrink"]
+                if z < L["min_zoom"]:
+                    break
+            w, h = rw * z, rh * z + band
+            cands = [(ix + iw + g, iy), (ix - g - w, iy), (ix + iw + g, iy + ih - h), (ix - g - w, iy + ih - h),
+                     (ix + iw - w, iy - g - h), (ix + iw / 2 - w / 2, iy - g - h), (ix, iy - g - h),
+                     (ix + iw - w, iy + ih + g),
+                     (ix + iw - ins - w, iy + ins), (ix + iw - ins - w, iy + ih - ins - h), (ix + ins, iy + ih - ins - h)]
+            for cx, cy in cands:
+                b = [cx, cy, w, h]
+                if not _inside(b, width, height, m):
+                    continue
+                if any(_hit(b, t) for t, ts2 in obst if _meet(sp, ts2)):
+                    continue
+                seg = _leader(mk, b)
+                if any(_seg_hits(seg, t) for t, ts2 in texts if _meet(sp, ts2)) or \
+                        any(_seg_hits(s2, b) for s2, ts2 in leads if _meet(sp, ts2)):
+                    continue
+                box = b
+                break
+            if box is not None:
+                break
         tail = " · " + zoom_text(z)
         lab, cut = _fit(str(a.get("label") or ""), ts, 400, w - 2 * tp - text_width(tail, ts, 400))
         note, cut2 = _fit(q, ts, 400, w - 2 * tp) if q else ("", False)
         cut = cut or cut2
-        g, ins = L["inset_gap"] * k, L["inset_in"] * k
-        cands = [(ix + iw + g, iy), (ix - g - w, iy), (ix + iw + g, iy + ih - h), (ix - g - w, iy + ih - h),
-                 (ix + iw - w, iy - g - h), (ix + iw - w, iy + ih + g),
-                 (ix + iw - ins - w, iy + ins), (ix + iw - ins - w, iy + ih - ins - h), (ix + ins, iy + ih - ins - h)]
-        box = None
-        for cx, cy in cands:
-            b = [cx, cy, w, h]
-            if not _inside(b, width, height, m):
-                continue
-            if any(_hit(b, t) for t in obst):
-                continue
-            box = b
-            break
         o["inset"] = {"placed": box is not None, "box": box, "zoom": z, "zoom_text": zoom_text(z),
                       "src": [mk["x"], mk["y"], rw, rh], "band": band, "text": lab + tail, "note": note, "cut": cut,
                       "text_size": ts}
         if box is not None:
-            obst.append(box)
+            obst.append((box, sp))
+            texts.append((box, sp))
             o["leader"] = _leader(mk, box)
             o["leader_len"] = _len(o["leader"])
+            if o["leader"] is not None:
+                leads.append((o["leader"], sp))
     # callout labels (every shape but detail, whose text sits in its inset)
     for a, o in zip(ans, out):
         mk = o["mark"]
         if a.get("shape") == "detail" or mk is None:
             continue
+        sp = window_span(o["window"])
         size, pad = L["label_size"] * k, L["label_pad"] * k
         q = o["qualifier"]
         tail = (" · " + q) if q else ""
@@ -363,27 +423,45 @@ def plan(slide: Mapping[str, Any], asset: Optional[Mapping[str, Any]], width: fl
         w = text_width(text, size, 400) + 2 * pad
         h = size * L["label_line"] + 2 * pad
         base = _pad(mk["bbox"], L["region_pad"] * k)
-        hit = None
-        for ring in (1.0, L["ring2"]):
+        g = L["leader"] * k
+        ring: List[Tuple[str, List[float]]] = []
+        for rk in (1.0, L["ring2"]):
             for s in SLOTS:
-                x, y = _slot(s, base, w, h, L["leader"] * k * ring)
-                b = [x, y, w, h]
-                if not _inside(b, width, height, m):
-                    continue
-                if any(_hit(b, t) for t in obst):
-                    continue
-                hit = (s if ring == 1.0 else s + "2", b)
-                break
-            if hit is not None:
-                break
+                x, y = _slot(s, base, w, h, g * rk)
+                ring.append((s if rk == 1.0 else s + "2", [x, y, w, h]))
+        cx, cy = base[0] + base[2] / 2, base[1] + base[3] / 2
+        px = min(max(cx - w / 2, m), width - m - w)
+        paper = [("PE", [ix + iw + g, cy - h / 2, w, h]), ("PW", [ix - g - w, cy - h / 2, w, h])]
+        for j in range(L["paper_rows"]):   # rows of the paper band above / below the image
+            paper.append(("PN" + str(j), [px, iy - g - h - j * (h + g / 2), w, h]))
+            paper.append(("PS" + str(j), [px, iy + ih + g + j * (h + g / 2), w, h]))
+        # on the paper first (a slot of the two rings off the image, then the paper beside / above / below the
+        # image), on the image last — a callout covers the evidence only when nothing else is free
+        cands = [c for c in ring if not _hit(c[1], img)] + paper + [c for c in ring if _hit(c[1], img)]
+        hit = None
+        for name, b in cands:
+            if not _inside(b, width, height, m):
+                continue
+            if any(_hit(b, t) for t, ts2 in obst if _meet(sp, ts2)):
+                continue
+            seg = _leader(mk, b)
+            if name[0] == "P" and _len(seg) > L["paper_max_leader"] * k:
+                continue   # the paper beside the image only when the leader stays short
+            if any(_seg_hits(seg, t) for t, ts2 in texts if _meet(sp, ts2)) or \
+                    any(_seg_hits(s2, b) for s2, ts2 in leads if _meet(sp, ts2)):
+                continue
+            hit = (name, b)
+            break
         o["label"] = {"text": text, "label": lab, "tail": tail, "cut": cut, "size": size, "pad": pad,
                       "placed": hit is not None, "slot": hit[0] if hit else None, "box": hit[1] if hit else None}
         if hit is not None:
-            obst.append(hit[1])
+            obst.append((hit[1], sp))
+            texts.append((hit[1], sp))
             seg = _leader(mk, hit[1])
             if seg is not None and _len(seg) >= L["min_leader"] * k:
                 o["leader"] = seg
                 o["leader_len"] = _len(seg)
+                leads.append((seg, sp))
     return {"id": shown, "k": k, "image": img, "tag_box": ep["tag_box"], "caption_box": ep["caption_box"],
             "annotations": out}
 
@@ -397,7 +475,7 @@ def annotation_issues(scene: Mapping[str, Any], registry: Any = None) -> List[Tu
     """Scene-level rules (ERROR unless noted): an annotation is drawn on an evidence record, inside the image, with
     the geometry its shape needs, and every claim it makes is cited."""
     out: List[Tuple[str, str, str]] = []
-    anns = scene.get("annotations")
+    anns = scene.get("evidence_annotations")
     ev_ids: Dict[str, Mapping[str, Any]] = {}
     for e in scene.get("evidence") if isinstance(scene.get("evidence"), list) else []:
         if isinstance(e, Mapping) and isinstance(e.get("id"), str):
@@ -407,7 +485,7 @@ def annotation_issues(scene: Mapping[str, Any], registry: Any = None) -> List[Tu
         for i, a in enumerate(anns):
             if not isinstance(a, Mapping):
                 continue
-            p = f"annotations[{i}]"
+            p = f"evidence_annotations[{i}]"
             ids.add(a.get("id"))
             on = a.get("record")
             if on not in ev_ids:

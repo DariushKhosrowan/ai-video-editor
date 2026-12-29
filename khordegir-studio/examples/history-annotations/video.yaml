@@ -41,7 +41,7 @@ slides:
         certainty: low
         source_refs: [src.editorial.annotations]
     evidence_view: {show: ev.courtyard}
-    annotations:
+    evidence_annotations:
       - id: an.iwan
         record: ev.courtyard
         shape: box
@@ -93,7 +93,7 @@ slides:
         certainty: unknown
         source_refs: [src.editorial.annotations]
     evidence_view: {show: ev.letter}
-    annotations:
+    evidence_annotations:
       - id: an.line2
         record: ev.letter
         shape: underline
@@ -125,7 +125,7 @@ slides:
       - id: an.payment
         record: ev.letter
         shape: detail
-        box: [0.12, 0.44, 0.44, 0.05]
+        box: [0.12, 0.435, 0.42, 0.06]
         zoom: 2
         label: "The payment"
         reading: observation
@@ -136,4 +136,5 @@ slides:
       - {id: e.note, action: reveal_annotation, target: an.note, at_s: 2.8, duration_s: 1.0}
       - {id: e.line2.off, action: hide_annotation, target: an.line2, at_s: 4.2, duration_s: 0.6}
       - {id: e.seal, action: reveal_annotation, target: an.seal, at_s: 5.0, duration_s: 1.0}
+      - {id: e.note.off, action: hide_annotation, target: an.note, at_s: 6.0, duration_s: 0.4}
       - {id: e.payment, action: reveal_annotation, target: an.payment, at_s: 6.4, duration_s: 1.4}

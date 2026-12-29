@@ -17,7 +17,8 @@ window.HISTORY_CONTRACT = {
    "inset_border": 3.0,
    "inset_gap": 28.0,
    "inset_in": 18.0,
-   "inset_max": 0.42,
+   "inset_max_h": 0.25,
+   "inset_max_w": 0.85,
    "inset_pad": 6.0,
    "inset_text": 18.0,
    "label_border": 1.5,
@@ -31,6 +32,8 @@ window.HISTORY_CONTRACT = {
    "max_zoom": 4.0,
    "min_leader": 2.0,
    "min_zoom": 1.25,
+   "paper_max_leader": 360.0,
+   "paper_rows": 3,
    "region_pad": 4.0,
    "reveal_label0": 0.4,
    "reveal_mark": 0.6,
@@ -44,7 +47,9 @@ window.HISTORY_CONTRACT = {
    "strip_tr": 26.0,
    "stroke": 3.0,
    "underline_gap": 6.0,
-   "zoom": 2.0
+   "zoom": 2.0,
+   "zoom_shrink": 0.8,
+   "zoom_steps": 4
   },
   "qualifier": {
    "interpretation|disputed": "interpretation, disputed",
@@ -113,7 +118,7 @@ window.HISTORY_CONTRACT = {
    ]
   },
   {
-   "attribution": "Own synthetic document; the text was written for this fixture",
+   "attribution": "Own synthetic document, text written for it",
    "creator": "Khordegir Studio contributors (generated vector geometry)",
    "dimensions": [
     1200,
@@ -123,7 +128,7 @@ window.HISTORY_CONTRACT = {
    "format": "svg",
    "id": "illus.synthetic.letter",
    "kind": "illustration",
-   "license": "MIT (repository LICENSE); synthetic fixture, no third-party content (Inter outlines: SIL OFL, khordegir/fonts/OFL.txt)",
+   "license": "MIT (repository LICENSE); glyphs: Inter, SIL OFL",
    "reconstruction": "synthetic",
    "rights_status": "synthetic",
    "sha256": "12a916d6453930063ca19802a77102bde5f2dc9a7479af2a72bf3bf832136caa",

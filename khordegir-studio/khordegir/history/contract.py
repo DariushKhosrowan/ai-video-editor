@@ -182,7 +182,7 @@ SCENE_COLLECTIONS = {
     # annotations (Phase 5.2, history/annotate.py): a sourced claim drawn in image space on an evidence record —
     # point / circle / box / polygon / underline / detail inset, optional transcription / translation strip; geometry
     # is normalised to the image and checked by annotations.annotation_issues
-    "annotations": {"required": ("id", "record", "shape", "label", "certainty"),
+    "evidence_annotations": {"required": ("id", "record", "shape", "label", "certainty"),
                     "optional": ("point", "r", "box", "points", "zoom", "reading", "transcription", "translation",
                                  "credit", "source_refs"),
                     "factual": True},
@@ -226,14 +226,14 @@ FIELD_SINCE = {
     # HSD 1.12 = Phase 5.1 evidence / reconstruction provenance (history/evidence.py, template history_evidence)
     ("scene", "evidence"): (1, 12), ("scene", "evidence_view"): (1, 12),
     # HSD 1.13 = Phase 5.2 annotations on images and documents (history/annotate.py)
-    ("scene", "annotations"): (1, 13),
+    ("scene", "evidence_annotations"): (1, 13),
 }
 # event actions added after 1.0 that validate_scene dates here (routes.py and territories.ACTIONS_SINCE date their own)
 ACTION_SINCE = {"move_unit": (1, 7), "unit_state": (1, 7), "unit_strength": (1, 7), "engage": (1, 7),
                 "reveal_annotation": (1, 13), "hide_annotation": (1, 13)}
 ENUMS = {
-    ("annotations", "shape"): ("point", "circle", "box", "polygon", "underline", "detail"),
-    ("annotations", "reading"): ("observation", "interpretation"),
+    ("evidence_annotations", "shape"): ("point", "circle", "box", "polygon", "underline", "detail"),
+    ("evidence_annotations", "reading"): ("observation", "interpretation"),
     ("evidence", "kind"): ("object", "document", "inscription", "manuscript", "photograph", "map", "site", "artwork", "coin"),
     ("evidence", "status"): ("authentic", "replica", "restoration", "reconstruction", "illustrative", "synthetic"),
     ("places", "kind"): ("city", "settlement", "port", "fort", "camp", "landmark", "region"),

@@ -149,7 +149,7 @@
   const hit = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
   const A = {};
 
-  A.items = function (slide) { const a = parse(slide.annotations); return Array.isArray(a) ? a.filter(isObj) : []; };
+  A.items = function (slide) { const a = parse(slide.evidence_annotations); return Array.isArray(a) ? a.filter(isObj) : []; };
   A.qualifier = function (an) {
     const key = (an.reading || "observation") + "|" + an.certainty;
     if (Object.prototype.hasOwnProperty.call(AC.qualifier, key)) return AC.qualifier[key];
@@ -229,6 +229,19 @@
     const ey = Math.min(Math.max(sy, target[1]), target[1] + target[3]);
     return [sx, sy, ex, ey];
   };
+  const segHits = function (s, b) {
+    if (s === null) return false;
+    const x0 = s[0], y0 = s[1], dx = s[2] - s[0], dy = s[3] - s[1];
+    let t0 = 0.0, t1 = 1.0;
+    for (const [p, q] of [[-dx, x0 - b[0]], [dx, b[0] + b[2] - x0], [-dy, y0 - b[1]], [dy, b[1] + b[3] - y0]]) {
+      if (p === 0) { if (q <= 0) return false; } else {
+        const r = q / p;
+        if (p < 0) { if (r >= t1) return false; if (r > t0) t0 = r; } else { if (r <= t0) return false; if (r < t1) t1 = r; }
+      }
+    }
+    return t0 < t1;
+  };
+  A.segHits = segHits;
   const segLen = (s) => { if (s === null) return 0.0; const dx = s[2] - s[0], dy = s[3] - s[1]; return Math.sqrt(dx * dx + dy * dy); };
   const start = (ev, dur) => num(ev.at_s) ? +ev.at_s : num(ev.fallback_s) ? +ev.fallback_s : num(ev.at) ? +ev.at * dur : 0.0;
   A.schedule = function (slide) {
@@ -264,6 +277,12 @@
     }
     return { mark, label: lab, hide };
   };
+  A.span = function (win) {   // annotate.window_span
+    const s = win.reveal ? win.reveal[0] : 0.0;
+    const e = win.hide ? win.hide[0] + win.hide[1] : Infinity;
+    return [s, e];
+  };
+  const meet = (a, b) => a[0] < b[1] && b[0] < a[1];
   A.plan = function (slide, asset, width, height) {
     const ep = E.plan(slide, asset, width, height);
     const k = ep.k, img = ep.image;
@@ -271,9 +290,10 @@
     const m = L.margin * k;
     const shown = ep.id;
     const win = A.schedule(slide);
-    const obst = [];
-    if (ep.tag_box) obst.push(ep.tag_box.slice());
-    if (ep.caption_box) obst.push(ep.caption_box.slice());
+    const ALL = [0.0, Infinity];
+    const obst = [], texts = [], leads = [];   // [geometry, on-screen span]
+    if (ep.tag_box) { obst.push([ep.tag_box.slice(), ALL]); texts.push([ep.tag_box.slice(), ALL]); }
+    if (ep.caption_box) { obst.push([ep.caption_box.slice(), ALL]); texts.push([ep.caption_box.slice(), ALL]); }
     const ans = A.items(slide).filter((a) => a.record === shown);
     const out = [];
     ans.forEach((a) => {
@@ -283,7 +303,7 @@
         color: Object.prototype.hasOwnProperty.call(AC.color, rd) ? AC.color[rd] : "atlasRust", dashed: rd === "interpretation",
         mark: mk, label: null, leader: null, leader_len: 0.0, inset: null, strip: null,
         window: Object.prototype.hasOwnProperty.call(win, String(a.id)) ? win[String(a.id)] : { reveal: null, hide: null } });
-      if (mk !== null) obst.push(pad(mk.bbox, L.region_pad * k));
+      if (mk !== null) obst.push([pad(mk.bbox, L.region_pad * k), A.span(out[out.length - 1].window)]);
     });
     ans.forEach((a, i) => {
       const o = out[i];
@@ -304,42 +324,56 @@
       for (const ln of lines) sh += ln.h;
       sh = sh + 2 * p + 2 * bd;
       o.strip = { box: [ix + sin, iy + ih - sin - sh, sw, sh], lines };
-      obst.push(o.strip.box.slice());
+      const sp = A.span(o.window);
+      obst.push([o.strip.box.slice(), sp]);
+      texts.push([o.strip.box.slice(), sp]);
     });
     ans.forEach((a, i) => {
       const o = out[i], mk = o.mark;
       if (a.shape !== "detail" || mk === null) return;
-      let z = num(a.zoom) ? +a.zoom : L.zoom;
+      const sp = A.span(o.window);
+      const z0 = num(a.zoom) ? +a.zoom : L.zoom;
       const rw = mk.w, rh = mk.h;
-      const cap = L.inset_max * Math.min(width, height);
-      if (rw * z > cap) z = cap / rw;
-      if (rh * z > cap) z = cap / rh;
+      const capW = (width - 2 * m) * L.inset_max_w;
+      const capH = height * L.inset_max_h;
       const ts = L.inset_text * k, tp = L.inset_pad * k;
       const q = o.qualifier;
       const band = ts * 1.25 * (q ? 2 : 1) + 2 * tp;
-      const w = rw * z, h = rh * z + band;
+      const g = L.inset_gap * k, ins = L.inset_in * k;
+      let box = null;
+      let z = z0;
+      if (rw * z > capW) z = capW / rw;
+      if (rh * z > capH) z = capH / rh;
+      let w = rw * z, h = rh * z + band;
+      for (let step = 0; step < L.zoom_steps; step++) {
+        if (step > 0) { z = z * L.zoom_shrink; if (z < L.min_zoom) break; }
+        w = rw * z; h = rh * z + band;
+        const cands = [[ix + iw + g, iy], [ix - g - w, iy], [ix + iw + g, iy + ih - h], [ix - g - w, iy + ih - h],
+          [ix + iw - w, iy - g - h], [ix + iw / 2 - w / 2, iy - g - h], [ix, iy - g - h],
+          [ix + iw - w, iy + ih + g],
+          [ix + iw - ins - w, iy + ins], [ix + iw - ins - w, iy + ih - ins - h], [ix + ins, iy + ih - ins - h]];
+        for (const [cx, cy] of cands) {
+          const b = [cx, cy, w, h];
+          if (!inside(b, width, height, m)) continue;
+          if (obst.some(([t, s2]) => meet(sp, s2) && hit(b, t))) continue;
+          const seg = A.leader(mk, b);
+          if (texts.some(([t, s2]) => meet(sp, s2) && segHits(seg, t)) || leads.some(([l2, s2]) => meet(sp, s2) && segHits(l2, b))) continue;
+          box = b; break;
+        }
+        if (box !== null) break;
+      }
       const tail = " · " + A.zoomText(z);
       const [lab, cut1] = fit(String(a.label || ""), ts, 400, w - 2 * tp - tw(tail, ts, 400));
       const [note, cut2] = q ? fit(q, ts, 400, w - 2 * tp) : ["", false];
       const cut = cut1 || cut2;
-      const g = L.inset_gap * k, ins = L.inset_in * k;
-      const cands = [[ix + iw + g, iy], [ix - g - w, iy], [ix + iw + g, iy + ih - h], [ix - g - w, iy + ih - h],
-        [ix + iw - w, iy - g - h], [ix + iw - w, iy + ih + g],
-        [ix + iw - ins - w, iy + ins], [ix + iw - ins - w, iy + ih - ins - h], [ix + ins, iy + ih - ins - h]];
-      let box = null;
-      for (const [cx, cy] of cands) {
-        const b = [cx, cy, w, h];
-        if (!inside(b, width, height, m)) continue;
-        if (obst.some((t) => hit(b, t))) continue;
-        box = b; break;
-      }
       o.inset = { placed: box !== null, box, zoom: z, zoom_text: A.zoomText(z), src: [mk.x, mk.y, rw, rh], band,
         text: lab + tail, note, cut, text_size: ts };
-      if (box !== null) { obst.push(box); o.leader = A.leader(mk, box); o.leader_len = segLen(o.leader); }
+      if (box !== null) { obst.push([box, sp]); texts.push([box, sp]); o.leader = A.leader(mk, box); o.leader_len = segLen(o.leader); if (o.leader !== null) leads.push([o.leader, sp]); }
     });
     ans.forEach((a, i) => {
       const o = out[i], mk = o.mark;
       if (a.shape === "detail" || mk === null) return;
+      const sp = A.span(o.window);
       const size = L.label_size * k, p = L.label_pad * k;
       const q = o.qualifier;
       const tail = q ? " · " + q : "";
@@ -348,24 +382,39 @@
       const w = tw(text, size, 400) + 2 * p;
       const h = size * L.label_line + 2 * p;
       const base = pad(mk.bbox, L.region_pad * k);
-      let found = null;
-      for (const ring of [1.0, L.ring2]) {
+      const g = L.leader * k;
+      const ring = [];
+      for (const rk of [1.0, L.ring2]) {
         for (const s of AC.slots) {
-          const [x, y] = slot(s, base, w, h, L.leader * k * ring);
-          const b = [x, y, w, h];
-          if (!inside(b, width, height, m)) continue;
-          if (obst.some((t) => hit(b, t))) continue;
-          found = [ring === 1.0 ? s : s + "2", b];
-          break;
+          const [x, y] = slot(s, base, w, h, g * rk);
+          ring.push([rk === 1.0 ? s : s + "2", [x, y, w, h]]);
         }
-        if (found !== null) break;
+      }
+      const cx = base[0] + base[2] / 2, cy = base[1] + base[3] / 2;
+      const px0 = Math.min(Math.max(cx - w / 2, m), width - m - w);
+      const paper = [["PE", [ix + iw + g, cy - h / 2, w, h]], ["PW", [ix - g - w, cy - h / 2, w, h]]];
+      for (let j = 0; j < L.paper_rows; j++) {
+        paper.push(["PN" + String(j), [px0, iy - g - h - j * (h + g / 2), w, h]]);
+        paper.push(["PS" + String(j), [px0, iy + ih + g + j * (h + g / 2), w, h]]);
+      }
+      const cands = ring.filter((c) => !hit(c[1], img)).concat(paper, ring.filter((c) => hit(c[1], img)));
+      let found = null;
+      for (const [name, b] of cands) {
+        if (!inside(b, width, height, m)) continue;
+        if (obst.some(([t, s2]) => meet(sp, s2) && hit(b, t))) continue;
+        const seg = A.leader(mk, b);
+        if (name[0] === "P" && segLen(seg) > L.paper_max_leader * k) continue;
+        if (texts.some(([t, s2]) => meet(sp, s2) && segHits(seg, t)) || leads.some(([l2, s2]) => meet(sp, s2) && segHits(l2, b))) continue;
+        found = [name, b];
+        break;
       }
       o.label = { text, label: lab, tail, cut, size, pad: p, placed: found !== null, slot: found ? found[0] : null,
         box: found ? found[1] : null };
       if (found !== null) {
-        obst.push(found[1]);
+        obst.push([found[1], sp]);
+        texts.push([found[1], sp]);
         const seg = A.leader(mk, found[1]);
-        if (seg !== null && segLen(seg) >= L.min_leader * k) { o.leader = seg; o.leader_len = segLen(seg); }
+        if (seg !== null && segLen(seg) >= L.min_leader * k) { o.leader = seg; o.leader_len = segLen(seg); leads.push([seg, sp]); }
       }
     });
     return { id: shown, k, image: img, tag_box: ep.tag_box, caption_box: ep.caption_box, annotations: out };

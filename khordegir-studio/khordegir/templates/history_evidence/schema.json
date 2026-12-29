@@ -10,7 +10,7 @@
  "order": 74,
  "version": 1,
  "history_scene": true,
- "description": "سند تاریخی · Historical documentary evidence still (HSD 1.12, Phase 5.1). Shows ONE evidence record from the scene's `evidence` list (evidence_view.show): the registry image fitted on the atlas paper, a provenance tag in its top-left corner that says what it is — ORIGINAL / ARCHIVAL PHOTOGRAPH / RESTORED ORIGINAL / REPLICA / RECONSTRUCTION / ILLUSTRATION / SYNTHETIC FIXTURE with a plain qualifier — and a caption card (label · date of the thing, where it is held or what a reconstruction is based on, the asset credit). The tag fades in and out with the image, so a reconstruction is never on screen unlabelled; lint refuses an image shown as more authentic than its registry record, a reconstruction passed off as a photograph, an accession number without a museum / archive record, and a hidden tag on anything but an original. Phase 5.2 (HSD 1.13): `annotations` draw sourced marks in image space on the shown record — point callouts, circles, highlight boxes / polygons, underlines with a transcription / translation strip, zoom-to-detail insets — revealed by reveal_annotation / hide_annotation events; an interpretation is dashed and says so on its label; lint refuses a mark outside the image, on an image without an evidence record, an uncited claim, and a mark over the provenance tag.",
+ "description": "سند تاریخی · Historical documentary evidence still (HSD 1.12, Phase 5.1). Shows ONE evidence record from the scene's `evidence` list (evidence_view.show): the registry image fitted on the atlas paper, a provenance tag in its top-left corner that says what it is — ORIGINAL / ARCHIVAL PHOTOGRAPH / RESTORED ORIGINAL / REPLICA / RECONSTRUCTION / ILLUSTRATION / SYNTHETIC FIXTURE with a plain qualifier — and a caption card (label · date of the thing, where it is held or what a reconstruction is based on, the asset credit). The tag fades in and out with the image, so a reconstruction is never on screen unlabelled; lint refuses an image shown as more authentic than its registry record, a reconstruction passed off as a photograph, an accession number without a museum / archive record, and a hidden tag on anything but an original. Phase 5.2 (HSD 1.13): `evidence_annotations` draw sourced marks in image space on the shown record — point callouts, circles, highlight boxes / polygons, underlines with a transcription / translation strip, zoom-to-detail insets — revealed by reveal_annotation / hide_annotation events; an interpretation is dashed and says so on its label; lint refuses a mark outside the image, on an image without an evidence record, an uncited claim, and a mark over the provenance tag.",
  "fields": [
   {
    "key": "evidence",
@@ -24,7 +24,7 @@
    "type": "text"
   },
   {
-   "key": "annotations",
+   "key": "evidence_annotations",
    "label": "annotations [{id, record, shape: point|circle|box|polygon|underline|detail, point / r / box / points (image fractions 0..1), label, reading: observation|interpretation, transcription, translation, credit, zoom, certainty, source_refs}] — sourced marks on the shown image (HSD 1.13)",
    "type": "list",
    "max_items": 24
