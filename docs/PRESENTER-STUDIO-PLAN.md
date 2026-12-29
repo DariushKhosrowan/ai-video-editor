@@ -169,9 +169,11 @@ static subject, export ≥ live.
 | 1 Core config | ✅ done — `presenter_studio.py`, `assets/presenter/presets.json`, `tests/test_presenter_studio.py` (21 tests) | 098e00b |
 | 2 Matte engine | ✅ done — `matting.py` (key, fusion, guided refine, temporal, de-halo, metrics), `presenter_synth.py`, `tests/test_presenter_matting.py` | c0f515b |
 | 3 Sets | ✅ done — `presenter_sets.py`, `assets/presenter/sets/{calm-study,library-window,modern-studio}` (bg/mid/fg/set.json/thumb, ~270 KB each), LICENSES §15, `tests/test_presenter_sets.py` | 3f9defd |
-| 4 Live engine | 🟡 engine + layer + panel working in headless Chromium (WIP commit); browser tests next | (this commit) |
-| 5 Recording | ☐ | |
-| 6 Export | ☐ | |
+| 4 Live engine | ✅ engine + stage layer + Camera panel + hotkeys working in headless Chromium; browser tests in phase 8a | 230ea1f |
+| 5 Backdrops + export compositor | ✅ done — Black and Neutral backdrops (`sets/black`, `sets/neutral`; **Neutral is the default for the full layout**), dark-background edge tuning, `presenter_composite.py` (MODNet + wall key, resumable 10 s chunks), wall auto-learn fixes, `tests/test_presenter_backdrops.py` | bdd6ae6 |
+| 5b Recording (server) | ☐ `/live/rec/camera/start|stop` (Studio client already calls them) | |
+| 6 Export job | ☐ wire `presenter_composite` into Export as a resumable job after slides; live-matte fallback | |
+| 7a Browser tests | ☐ live cutout path + Alt+0..5 layout switching (playwright) | |
 | 7 Docs & shots | ☐ | |
 | 8 PR & merge | ☐ | |
 
@@ -186,6 +188,13 @@ static subject, export ≥ live.
 * **Procedural sets** instead of downloaded photos: no licence risk, deterministic, any resolution, real depth layers.
 
 ### Known issues / next steps
+
+* **Owner request (phase 5): "a neutral or black background, simple and natural."** Added two plain looks: `black`
+  (near-black, very soft falloff, no props) and `neutral` (warm mid-grey seamless with a gentle vignette). Neutral is the
+  default background whenever the layout is `full` and no look/bg is given; Black is one click away in the Camera panel.
+  Dark backgrounds show any leftover white wall at the edge as a bright halo, so the de-halo/choke is stronger on dark
+  sets (set.json `edge` tuning).
+* Next: 5b server endpoints for raw camera recording → 6 Export job → browser tests → docs → stills → full tests, PR, merge.
 
 * Phase 4 (live, WebGL2 in headless Chromium/SwiftShader): synthetic frames IoU 0.998, white-shirt recall 1.0, edge MAE
   0.045 — same quality as the numpy path. The person model runs in a **classic Web Worker** (MediaPipe's wasm loader
