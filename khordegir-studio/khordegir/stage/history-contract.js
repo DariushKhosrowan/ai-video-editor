@@ -1180,6 +1180,28 @@ window.HISTORY_CONTRACT = {
    "mountain": 11.0,
    "port": 10.0
   },
+  "transitions": {
+   "base_layers": [
+    "water",
+    "land",
+    "terrain",
+    "desert",
+    "forest",
+    "lakes",
+    "rivers",
+    "coastline",
+    "graticule"
+   ],
+   "default_s": 0.8,
+   "in": [
+    "reveal",
+    "carry"
+   ],
+   "out": [
+    "hold",
+    "clear"
+   ]
+  },
   "uncertain": [
    "low",
    "disputed",

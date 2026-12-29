@@ -381,6 +381,36 @@
     return { g, update };
   }
 
+  /* Phase 2.4 map_transition (twin of history/transitions.py spec / overlay_alpha) */
+  function mapTransition(s) {
+    let raw = s.map_transition;
+    if (typeof raw === "string") { try { raw = JSON.parse(raw); } catch (_) { raw = null; } }
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+    const TT = Stage.history.contract.carto.transitions;
+    const d = typeof raw.duration_s === "number" && raw.duration_s > 0 ? raw.duration_s : TT.default_s;
+    return { in: TT.in.indexOf(raw.in) >= 0 ? raw.in : "reveal", out: TT.out.indexOf(raw.out) >= 0 ? raw.out : "hold", duration_s: d };
+  }
+  function overlayAlpha(sp, t, duration, fps) {
+    if (!sp) return 1.0;
+    let a = 1.0;
+    const d = sp.duration_s;
+    if (sp.in === "carry") { let u = t / d; u = u < 0 ? 0.0 : u > 1 ? 1.0 : u; a = u * u * (3 - 2 * u); }
+    if (sp.out === "clear" && duration !== null) {
+      const end = duration - (fps ? 1 / fps : 0); // reaches 0 on the clip's last frame
+      let u = (end - t) / d; u = u < 0 ? 0.0 : u > 1 ? 1.0 : u;
+      const b = u * u * (3 - 2 * u);
+      a = a < b ? a : b;
+    }
+    return a;
+  }
+
+  /* canonical JSON (sorted keys; twin of transitions.canonical_map_key) */
+  function canonJSON(v) {
+    if (Array.isArray(v)) return "[" + v.map(canonJSON).join(",") + "]";
+    if (v && typeof v === "object") return "{" + Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + canonJSON(v[k])).join(",") + "}";
+    return JSON.stringify(v);
+  }
+
   function buildMapMode(s, A, fail) {
     const H = Stage.history, Cc = H.carto, K = H.contract.carto;
     const W = A.W, Hh = A.H;
@@ -455,12 +485,25 @@
       const j = i >= 0 ? i : stack.length;
       firstDyn = firstDyn >= 0 && firstDyn < j ? firstDyn : j;
     }
-    let svgTop = null;
+    // Phase 2.4: map_transition (history/transitions.py) — the data layers (from the first non-base layer up) go to the
+    // per-frame <svg>, inside their own HTML layer whose CSS opacity overlayAlpha(t) sets: they fade in after a carry
+    // cut and out before the slide ends, the base map below stays (no SVG group opacity, no history-dependent raster)
+    const mt = mapTransition(s);
+    if (mt) {
+      const bi = stack.findIndex((l) => K.transitions.base_layers.indexOf(l.id) < 0);
+      const j = bi >= 0 ? bi : stack.length;
+      firstDyn = firstDyn >= 0 && firstDyn < j ? firstDyn : j;
+    }
+    let svgTop = null, ovl = null;
     if (firstDyn >= 0 || net) {
       svgTop = svgEl("svg", { width: W, height: Hh, viewBox: `0 0 ${W} ${Hh}`, "data-svg": "routes" });
       Object.assign(svgTop.style, { position: "absolute", left: "0px", top: "0px", overflow: "hidden", willChange: "transform" });
       svg.style.willChange = "transform";
-      box.appendChild(svgTop);
+      if (mt) {
+        ovl = A.el("div", "abs", box, { left: 0, top: 0, width: W, height: Hh, willChange: "opacity" });
+        ovl.setAttribute("data-map-overlay", "1");
+        ovl.appendChild(svgTop);
+      } else box.appendChild(svgTop);
       svgTop = svgEl("g", { "data-frame-wrap": "1" }, svgTop); // re-inserted every frame: see apply()
     }
     stack.forEach((l, i) => {
@@ -537,7 +580,13 @@
     }
     // seeded paper grain over the land (map space): the same specks for the same project / slide / seed
     if (layerG.land) {
-      const r = H.rng(s, "paper");
+      // Phase 2.4: with a map_transition every beat on the same frame draws the SAME specks (seeded from the project + the
+      // map frame, not the slide), so a carry cut does not swap the grain under the viewer's eye
+      let r;
+      if (mt) {
+        const m = /^(.*):(-?\d+):(\d+)$/.exec(String(s._seed || ""));
+        r = Stage.fx.rngFor(`${m ? m[1] : ""}:map:${canonJSON(parse(s.map))}:paper`);
+      } else r = H.rng(s, "paper");
       const gg = svgEl("g", { fill: col("atlasInkSoft") }, mapSpace("land"));
       for (let i = 0; i < 140; i++) {
         svgEl("circle", { cx: (r() * mapW).toFixed(2), cy: (r() * mapH).toFixed(2), r: (0.6 + r() * 1.5).toFixed(2),
@@ -989,9 +1038,10 @@
     /* title cartouche (same look as image mode). Phase 2.4: in a vertical frame, at the planner's box with the planner's
        line breaks (plan.layout, labels.cartouche_portrait), one nowrap line per div */
     const lay = plan.layout || {};
+    const cartRoot = ovl || A.root;   // Phase 2.4: with a map_transition the cartouche fades with the data layers
     if ((s.title || s.period_label) && lay.portrait && plan.cartouche) {
       const CB = K.label.cartouche;
-      const cart = A.el("div", "abs", A.root, {
+      const cart = A.el("div", "abs", cartRoot, {
         left: plan.cartouche[0], top: plan.cartouche[1], padding: "18px 28px 20px", background: col("atlasPaperLight"), direction: "ltr", textAlign: "left",
         border: `2px solid ${col("atlasInk")}`, boxShadow: `6px 6px 0 ${col("atlasPaperDeep")}`,
       });
@@ -1008,7 +1058,7 @@
       });
       Stage.tl.fromTo(cart, { opacity: 0 }, { opacity: 1, duration: 0.6, ease: H.gsapEase("soft_out"), immediateRender: true }, 0.2);
     } else if (s.title || s.period_label) {
-      const cart = A.el("div", "abs", A.root, {
+      const cart = A.el("div", "abs", cartRoot, {
         left: 64, top: 56, padding: "18px 28px 20px", background: col("atlasPaperLight"), direction: "ltr", textAlign: "left",
         border: `2px solid ${col("atlasInk")}`, boxShadow: `6px 6px 0 ${col("atlasPaperDeep")}`, maxWidth: (W * 0.55) + "px",
       });
@@ -1030,7 +1080,9 @@
     const evAt = (e) => (e.at_s != null ? +e.at_s : e.fallback_s != null ? +e.fallback_s : 0);
     const reveal = evs.find((e) => e.action === "reveal");
     const rAt = reveal ? evAt(reveal) : 0, rDur = reveal ? +reveal.duration_s || 0.8 : 0.8;
-    Stage.tl.fromTo(svgTop ? [svg, svgTop.parentNode] : svg, { opacity: 0 }, { opacity: 1, duration: rDur, ease: H.gsapEase((reveal && reveal.ease) || "soft_out"), immediateRender: true }, rAt);
+    if (mt && mt.in === "carry") Stage._noClipFade = true;   // the base map is the previous clip's last frame: no clip fade
+    const revealed = mt && mt.in === "carry" ? (svgTop ? svgTop.parentNode : null) : (svgTop ? [svg, svgTop.parentNode] : svg);
+    if (revealed) Stage.tl.fromTo(revealed, { opacity: 0 }, { opacity: 1, duration: rDur, ease: H.gsapEase((reveal && reveal.ease) || "soft_out"), immediateRender: true }, rAt);
     let k = 0;
     const timing = (id) => {
       const ev = evs.find((e) => e.action === "place" && e.target === id);
@@ -1102,6 +1154,7 @@
       // run cached at another frame's shift be reused, so a label could depend on earlier frames — history-trade-network
       // rendered twice differed in "… ships to India". A whole-pixel shift is not raster-exact either.)
       if (svgTop) { const host = svgTop.parentNode; host.removeChild(svgTop); host.appendChild(svgTop); }
+      if (ovl) { const a = overlayAlpha(mt, t, +s.duration > 0 ? +s.duration : null, Stage.fps || 30); ovl.style.opacity = a.toFixed(4); Stage._historyOverlay = a; }
       Stage._historyCam = cam;
       Stage._historyRoutes = routeState;
       if (netView) Stage._historyNetwork = netState;

@@ -20,6 +20,7 @@ from . import labels as L
 from . import projection as P
 from . import stage_math as M
 from . import territories as TR
+from . import transitions as TRN
 from . import timeline_math as TM
 from . import units as U
 from . import network as NW
@@ -154,6 +155,9 @@ def carto_payload() -> Dict[str, Any]:
                                 "pad_bottom": L.CART_PAD_BOTTOM, "title": L.CART_TITLE, "period": L.CART_PERIOD,
                                 "period_ls": L.CART_PERIOD_LS},
                   "portrait": dict(L.PORTRAIT)},
+        # Phase 2.4 transitions between map beats (history/transitions.py)
+        "transitions": {"in": list(TRN.IN_MODES), "out": list(TRN.OUT_MODES), "default_s": TRN.DEFAULT_S,
+                        "base_layers": list(TRN.BASE_LAYERS)},
         # Phase 2.2 camera choreography (history/choreo.py)
         "choreo": {"default_fit_padding": CH.DEFAULT_FIT_PADDING, "sample_eases": list(CH.SAMPLE_EASES)},
         "routes": {"kinds": list(R.ROUTE_KINDS), "actions": list(R.ROUTE_ACTIONS), "style_keys": list(R.ROUTE_STYLE_KEYS),
