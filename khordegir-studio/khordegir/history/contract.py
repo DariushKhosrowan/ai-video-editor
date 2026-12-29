@@ -19,9 +19,9 @@ import re
 from typing import Optional, Tuple
 
 CONTRACT_NAME = "hsd"
-CONTRACT_VERSION = "1.12.0"  # 1.1: historical dates & uncertainty (Phase 1.2); 1.2: map frame, features, layers, legend (Phase 2.1); 1.3: timeline lanes + timeline (Phase 4.1); 1.4: route animation events, segments, waypoints (Phase 2.2); 1.5: sides, units, unit_pack (Phase 3.1); 1.6: territory polities, states, territory events (Phase 2.3); 1.7: battle phases + move_unit / unit_state / unit_strength / engage events (Phase 3.2); 1.8: network, hubs, links, reveal_network / highlight_path (Phase 4.2); 1.9: map_transition + history.formats (Phase 2.4); 1.10: camera_formats (per-format cameras, Phase 2.4 9:16 framing); 1.11: label_formats (per-format label text / priority, Phase 2.4); 1.12: evidence records + evidence_view (Phase 5.1); additive
+CONTRACT_VERSION = "1.13.0"  # 1.1: historical dates & uncertainty (Phase 1.2); 1.2: map frame, features, layers, legend (Phase 2.1); 1.3: timeline lanes + timeline (Phase 4.1); 1.4: route animation events, segments, waypoints (Phase 2.2); 1.5: sides, units, unit_pack (Phase 3.1); 1.6: territory polities, states, territory events (Phase 2.3); 1.7: battle phases + move_unit / unit_state / unit_strength / engage events (Phase 3.2); 1.8: network, hubs, links, reveal_network / highlight_path (Phase 4.2); 1.9: map_transition + history.formats (Phase 2.4); 1.10: camera_formats (per-format cameras, Phase 2.4 9:16 framing); 1.11: label_formats (per-format label text / priority, Phase 2.4); 1.12: evidence records + evidence_view (Phase 5.1); 1.13: annotations + reveal_annotation / hide_annotation (Phase 5.2); additive
 REGISTRY_VERSION = "1.0.0"
-ENGINE_VERSION = "1.13.0"  # 1.2.0: Phase 1.3 Stage history core + history_map; 1.3.0: Phase 2.1 cartographic layers; 1.4.0: Phase 4.1 history_timeline; 1.5.0: Phase 2.2 camera choreography + route animation; 1.6.0: Phase 3.1 units drawn in history_map; 1.7.0: Phase 2.3 territory states + transitions; 1.8.0: Phase 3.2 battle movements, states, engagements, phase card; 1.9.0: Phase 4.2 networks drawn in history_map; 1.10.0: Phase 2.4 vertical layouts, engagement-label placer, map transitions, pinned x264 threads; 1.11.0: Phase 2.4 per-format cameras, camera min_zoom (inset map + paper mat), inset: boxes views; 1.12.0: Phase 2.4 per-format labels (label_formats); 1.13.0: Phase 5.1 history_evidence template (evidence stills + provenance tag). Bump on any behaviour change that can alter output
+ENGINE_VERSION = "1.14.0"  # 1.2.0: Phase 1.3 Stage history core + history_map; 1.3.0: Phase 2.1 cartographic layers; 1.4.0: Phase 4.1 history_timeline; 1.5.0: Phase 2.2 camera choreography + route animation; 1.6.0: Phase 3.1 units drawn in history_map; 1.7.0: Phase 2.3 territory states + transitions; 1.8.0: Phase 3.2 battle movements, states, engagements, phase card; 1.9.0: Phase 4.2 networks drawn in history_map; 1.10.0: Phase 2.4 vertical layouts, engagement-label placer, map transitions, pinned x264 threads; 1.11.0: Phase 2.4 per-format cameras, camera min_zoom (inset map + paper mat), inset: boxes views; 1.12.0: Phase 2.4 per-format labels (label_formats); 1.13.0: Phase 5.1 history_evidence template (evidence stills + provenance tag); 1.14.0: Phase 5.2 annotations drawn on history_evidence stills. Bump on any behaviour change that can alter output
 
 # Phase 2.4: libx264's output bytes depend on its thread count (and perf.decide picks it from the core count and the
 # current load), so history renders pin it: same frames → same MP4 on every machine. 1 = what every reference hash
@@ -57,7 +57,8 @@ VISUAL_ACTIONS = ("reveal", "draw", "place", "move", "fill", "shift", "highlight
                   "reveal_route", "follow_route",  # HSD 1.4 route animation (history/routes.py)
                   "reveal_territory", "transition_territory",  # Phase 2.3 territory states (history/territories.py)
                   "move_unit", "unit_state", "unit_strength", "engage",  # Phase 3.2 battle events (history/battle.py)
-                  "reveal_network", "highlight_path")  # HSD 1.8 networks (history/network.py; Phase 4.2)
+                  "reveal_network", "highlight_path",  # HSD 1.8 networks (history/network.py; Phase 4.2)
+                  "reveal_annotation", "hide_annotation")  # HSD 1.13 annotations (history/annotate.py; Phase 5.2)
 # easing tokens AI / authors may use; each maps to an existing Stage ease name (stage/core.js S.ease)
 EASE_TOKENS = {
     "linear": "none",
@@ -178,6 +179,13 @@ SCENE_COLLECTIONS = {
     "evidence": {"required": ("id", "kind", "status", "label", "asset_ref", "certainty"),
                  "optional": ("date", "date_label", "holder", "accession", "basis", "source_refs"),
                  "factual": True},
+    # annotations (Phase 5.2, history/annotate.py): a sourced claim drawn in image space on an evidence record —
+    # point / circle / box / polygon / underline / detail inset, optional transcription / translation strip; geometry
+    # is normalised to the image and checked by annotations.annotation_issues
+    "annotations": {"required": ("id", "on", "shape", "label", "certainty"),
+                    "optional": ("point", "r", "box", "points", "zoom", "reading", "transcription", "translation",
+                                 "credit", "source_refs"),
+                    "factual": True},
 }
 SCENE_TOP_KEYS = ("id", "contract", "seed", "period_label", "period", "chronology_order", "coordinate_space",
                   "map_asset", "source_refs", "asset_refs", "map", "layers", "legend", "timeline", "unit_pack",
@@ -217,10 +225,15 @@ FIELD_SINCE = {
     ("scene", "label_formats"): (1, 11),
     # HSD 1.12 = Phase 5.1 evidence / reconstruction provenance (history/evidence.py, template history_evidence)
     ("scene", "evidence"): (1, 12), ("scene", "evidence_view"): (1, 12),
+    # HSD 1.13 = Phase 5.2 annotations on images and documents (history/annotate.py)
+    ("scene", "annotations"): (1, 13),
 }
 # event actions added after 1.0 that validate_scene dates here (routes.py and territories.ACTIONS_SINCE date their own)
-ACTION_SINCE = {"move_unit": (1, 7), "unit_state": (1, 7), "unit_strength": (1, 7), "engage": (1, 7)}
+ACTION_SINCE = {"move_unit": (1, 7), "unit_state": (1, 7), "unit_strength": (1, 7), "engage": (1, 7),
+                "reveal_annotation": (1, 13), "hide_annotation": (1, 13)}
 ENUMS = {
+    ("annotations", "shape"): ("point", "circle", "box", "polygon", "underline", "detail"),
+    ("annotations", "reading"): ("observation", "interpretation"),
     ("evidence", "kind"): ("object", "document", "inscription", "manuscript", "photograph", "map", "site", "artwork", "coin"),
     ("evidence", "status"): ("authentic", "replica", "restoration", "reconstruction", "illustrative", "synthetic"),
     ("places", "kind"): ("city", "settlement", "port", "fort", "camp", "landmark", "region"),
