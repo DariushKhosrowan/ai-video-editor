@@ -1,0 +1,190 @@
+# Presenter Studio — plan & running notes
+
+Branch: `feature/presenter-studio` · owner: Dariush Khosrowan · started 2026-12-29
+
+> The owner has no green screen and no decorated room — only a plain white wall and a webcam. Goal: put him into
+> his videos the way a professional video designer would: a clean, natural cutout, sitting *inside* a set that
+> matches the episode (not pasted on top), switchable per part of the video, previewed live while recording and
+> redone at full quality on export.
+
+This file is the hand-off document: **anyone (human or agent) can continue from the branch by reading the
+"Progress" section at the bottom.** It is updated and pushed after every phase.
+
+---
+
+## 1. Goals
+
+1. **A cutout that looks natural** in front of a plain white / off-white wall: clean hair and shoulder edges, no
+   white halo, no flicker, shadows on the wall removed, a white shirt not punched out.
+2. **Live in the Studio** while recording (preview + what the browser/desktop recorder films), GPU (WebGL2),
+   cheap on the CPU, honouring Low-power preview.
+3. **High quality on export**: the raw camera is always recorded beside the take; Export redoes the matte with an
+   offline matting model + the wall key, at full resolution, as a resumable background job.
+4. **Virtual sets** that give him a room he does not have: per channel look, layered depth, licence-clean.
+5. **Matched, not pasted**: white balance / exposure match, light wrap, contact shadow, gentle relight, matching
+   grain, depth of field, composed framing with slow auto-reframing.
+6. **Layouts per part of the video**: off · corner bubble · side presenter · full "in front of the screen" —
+   from a hotkey while recording and per beat in `video.yaml`; calm transitions for `edit_style: calm`.
+
+Non-goals (this branch): body tracking / gestures, 3D sets, multi-camera, lip-sync to the mascot.
+
+## 2. Looks (named presets)
+
+Each preset = layout + background (set or stage) + grade/light + framing. Same JSON drives the live engine and
+the export compositor: `khordegir/assets/presenter/presets.json`.
+
+| Preset id | Name | Layout | Background | Light / grade | For |
+|---|---|---|---|---|---|
+| `calm-study` | Calm study | full, presenter right third | procedural candlelit study (dark wood, shelves, candle bokeh, warm haze; desk-edge foreground) | warm key from the candle side (left), 3200 K tint, soft contrast, film grain 0.035, set DoF strong | Mazda Media / calm history |
+| `library-window` | Library by window | full, presenter left third | procedural library: tall window light on the right, shelves, dust motes; foreground shelf edge | cool-daylight key from the window (right), warm fill, grain 0.03 | calm history (daytime chapters) |
+| `modern-studio` | Modern studio | full or side | procedural clean studio: soft gradient wall, light panels, LED strip, plant silhouette | neutral 5000 K, crisp, grain 0.015 | English Convey |
+| `slide` | In front of the slide | full, presenter right | the current slide/stage, depth-blurred (`stage-blur`) or sharp (`stage`) | match to the slide's mean colour, rim light, grain 0.02 | any explainer part |
+| `corner-bubble` | Corner bubble | corner (PiP) | none (the stage stays fully visible) | soft drop shadow, subtle rim, round-rect or circle mask | default while presenting slides |
+
+Backgrounds also accept `image:<file>` (still), `video:<file>` (loop), `color:#hex`, `set:<id>`.
+
+## 3. Layouts
+
+| Layout | What | Geometry (1920×1080 units) |
+|---|---|---|
+| `off` | no presenter (same as today's `presenter: hidden` for that beat) | — |
+| `corner` | cutout or rounded-box bubble in a corner over the stage | `pos` tl/tr/bl/br, `size` 14–40 % of width, margin 36 px, optional shadow |
+| `side` | presenter on the left/right ~38 % of the frame, stage scaled into the rest | stage box shrinks with an eased move; presenter on a set or a soft gradient panel |
+| `full` | presenter stands in front of a chosen background (set / slide / image / video / blur) | framed on the rule of thirds, headroom ~9 %, eye line on the upper third |
+
+Switching: Studio hotkeys while recording (`Alt+1` off · `Alt+2` corner · `Alt+3` side · `Alt+4` full · `Alt+5` cycle
+looks), Camera panel buttons, and per beat in `video.yaml`:
+
+```yaml
+presenter_look: calm-study        # project default look (optional)
+slides:
+  - say: ...
+    presenter: corner             # off | corner | side | full  (old visible/hidden still work)
+  - say: ...
+    presenter: full
+    presenter_look: library-window
+    presenter_bg: stage-blur      # stage | stage-blur | set:<id> | image:<f> | video:<f> | color:#hex
+    presenter_pos: left           # left | right | center (full/side) · tl/tr/bl/br (corner)
+```
+
+Transitions: normal 0.6 s ease-in-out; `edit_style: calm` 1.6 s gentle ease (cross-dissolve of the background,
+slow glide of the presenter, no scale pops, no whip moves). Auto-reframe in calm: time constant 3 s, dead-zone 4 %.
+
+## 4. Pipeline
+
+### 4.1 Live (browser / Electron, WebGL2)
+
+```
+camera (720p/1080p) ──► [segmenter: MediaPipe selfie (vendored, Apache-2.0), 256×144, CPU wasm, every frame or ½ in low power]
+        │                                  │ low-res mask
+        ▼                                  ▼
+  [pass 1 KEY]  YCbCr distance to the calibrated clean plate (or a fitted wall model), shadow-aware
+        ▼
+  [pass 2 FUSE] alpha = max(key · gate(seg dilated), seg core)  → keeps white shirts, kills shadows / wall junk
+        ▼
+  [pass 3 REFINE] guided-filter-like edge snap at ½ res + choke/feather, upsampled
+        ▼
+  [pass 4 TEMPORAL] motion-adaptive EMA with the previous alpha (ping-pong FBO) → no edge flicker, no ghosting
+        ▼
+  [pass 5 COMPOSITE] unmix the wall colour out of edge pixels (de-halo/despill), WB/exposure match (wall = white
+      reference), relight gradient + warmth, light wrap from the set, grain → premultiplied RGBA canvas
+```
+
+The person canvas sits inside the stage page (`live_ui/stage.html`) in a `#presenterLayer` above `#stage`, with
+the set's background/mid layers below it and the foreground layer above it. Because it is inside the stage, the
+tab capture (crop to `#stageBox`) and the desktop off-screen stage film it with no extra compositing; the Studio
+canvas no longer draws a rectangular PiP when the cutout is on. "Stage blur" uses a GPU `backdrop-filter`.
+
+Views: **Cutout** · **Before** (raw camera) · **Matte** (black/white alpha). One-click **Calibrate wall**: step out
+of frame, the engine averages 20 frames into a clean plate (saved per project: `presenter/plate.png`).
+
+Efficiency: nothing runs when the layout is `off`; segmentation at 256×144, refine at ½ res; Low-power preview →
+segmentation every 2nd frame, 24 fps; stats readback (8×8 / 32×32) every 15 frames only.
+
+### 4.2 Recording
+
+Beside every take with the camera on: `<take>.camera.webm` (or `.mp4`) — the raw camera, high bitrate (VP9/H.264
+~16–25 Mb/s at the camera's native size), and `<take>.presenter.json` — settings snapshot, plate reference, the
+camera's start offset on the take clock, and the layout timeline `[{t, look, layout, bg, pos}]` (hotkey switches;
+per-beat yaml layouts are re-derived from the beats sidecar at export).
+
+### 4.3 Export (offline, numpy + onnxruntime)
+
+`khordegir presenter composite <take>` and a Finish step `presenter` (after `visuals`, before `mux`) when slides
+are re-rendered crisp:
+
+1. decode the raw camera (ffmpeg pipe), align to the take clock;
+2. matte per frame = MODNet portrait matting (ONNX, Apache-2.0, downloaded once to `~/.khordegir/models/`, sha256
+   pinned) fused with the same white-wall key → guided filter at full res → temporal smoothing;
+3. composite at 1920×1080 on the beat's background (crisp stage frame / set layers / image / video), same grade,
+   light wrap, shadow, grain, framing as live;
+4. chunked (10 s segments into the step's checkpoint dir) → resumable; progress through the jobs system;
+5. no model / onnxruntime missing → falls back to key + guided filter ("live-quality matte"), logged.
+
+## 5. Sets (virtual rooms)
+
+Procedurally painted in numpy by `khordegir/presenter_sets.py` (deterministic seed, no third-party images →
+licence-clean, original MIT work, logged in `LICENSES`). Each set has layers `bg.jpg` (far, pre-blurred for depth
+of field), `mid.png` (props, alpha), optional `fg.png` (near foreground element, alpha, blurred), and `set.json`
+(mean colour, key-light direction/colour, floor line, recommended presenter position, grain).
+
+## 6. Phases
+
+| # | Phase | Deliverable |
+|---|---|---|
+| 0 | Plan | this doc |
+| 1 | Core config | `presenter_studio.py` (presets, layouts, per-beat timeline, yaml keys, calm timing, framing maths) + tests |
+| 2 | Matte engine (Python) | `matting.py` (wall key, fusion, guided filter, temporal, de-halo) + synthetic footage generator + quality tests |
+| 3 | Sets | `presenter_sets.py` + generated assets + LICENSES |
+| 4 | Live engine | `live_ui/presenter/*.js` WebGL2 + vendored MediaPipe + stage layer + Camera panel + hotkeys + browser tests |
+| 5 | Recording | raw camera + presenter sidecar (Studio + server endpoints; desktop native recorder) + tests |
+| 6 | Export | HQ matting (MODNet ONNX), compositor, resumable Finish step + CLI + tests |
+| 7 | Docs & shots | STUDIO-FEATURES "Camera & cutout", tips, screenshots/stills of every preset |
+| 8 | PR & merge | PR into master, merge |
+
+## 7. Test plan
+
+* Synthetic footage (`khordegir/presenter_synth.py`): a person-like figure (head, hair fringe with fine strands,
+  shoulders, a **white shirt** region, skin, dark jacket) moving slowly in front of an off-white wall with a
+  vignette, sensor noise, and a **soft cast shadow** on the wall; exact ground-truth alpha per frame.
+* Live path (headless Chromium, WebGL2 via SwiftShader): feed frames to the engine, read back alpha → IoU vs truth,
+  mean abs error on edges, temporal flicker (mean |Δα| on a static subject).
+* Export path (numpy): same metrics, plus the fused path with a simulated imperfect segmentation mask.
+* Layout switching: `video.yaml` per-beat keys → timeline; calm vs normal transition times; old `presenter:
+  hidden/visible` unchanged.
+* Recording: `/live/rec/camera/*` writes `<take>.camera.webm` + `<take>.presenter.json`; recordings list ignores it.
+* Finish: presenter step present only with a presenter sidecar; resumable; fallback without the model.
+* Desktop: node tests if `desktop/` is touched (`npm run desktop:test`).
+
+Targets: IoU ≥ 0.95 (key + fusion), white-shirt region recall ≥ 0.9 with fusion, edge flicker < 0.01 mean |Δα| on a
+static subject, export ≥ live.
+
+---
+
+## Progress (running notes — update + push every phase)
+
+| Phase | Status | Commit |
+|---|---|---|
+| 0 Plan | ✅ done | (this commit) |
+| 1 Core config | ⏳ next | |
+| 2 Matte engine | ☐ | |
+| 3 Sets | ☐ | |
+| 4 Live engine | ☐ | |
+| 5 Recording | ☐ | |
+| 6 Export | ☐ | |
+| 7 Docs & shots | ☐ | |
+| 8 PR & merge | ☐ | |
+
+### Decisions & why
+
+* **Cutout layer inside the stage page**, not the Studio canvas: the tab capture and the desktop off-screen stage
+  both film the stage, so the presenter is in the take with zero extra copies; the preview is exactly the take.
+* **MediaPipe selfie segmenter (Apache-2.0) live, MODNet (Apache-2.0) on export.** Robust Video Matting was
+  rejected: GPL-3.0 weights in an MIT repo. MediaPipe wasm + the 250 KB model are vendored so it works offline.
+* **The white wall is the white-balance reference**: the calibrated plate tells us the camera's colour cast, so the
+  presenter is neutralised before the set's own light colour is applied.
+* **Procedural sets** instead of downloaded photos: no licence risk, deterministic, any resolution, real depth layers.
+
+### Known issues / next steps
+
+* (filled in as phases land)
