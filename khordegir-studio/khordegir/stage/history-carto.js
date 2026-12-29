@@ -592,6 +592,17 @@
     });
     return out;
   };
+  /* choreo.py track_sample_windows: the time span [ta, tb] each sample of CH.samples stands for (same order) */
+  CH.sampleWindows = function (track, vp) {
+    const starts = track.segs.map((s) => s.t0).concat([Infinity]);
+    const out = [[0.0, starts[0]]];
+    track.segs.forEach((seg, i) => {
+      const n = seg.kind === "move" ? CHO.sample_eases.length + 1 : RT.followSamples(seg, vp).length;
+      for (let k = 0; k < n - 1; k++) out.push([seg.t0, seg.t1]);
+      out.push([seg.t1, starts[i + 1] > seg.t1 ? starts[i + 1] : seg.t1]);
+    });
+    return out;
+  };
   CH.trackEnd = (track) => track.segs.reduce((m, s) => (s.t1 > m ? s.t1 : m), 0.0);
 
   /* ------------------------------------------------------------------ route animation (routes.py, Phase 2.2) */
@@ -897,7 +908,7 @@
     const visible = stack.filter((x) => x.visible).map((x) => x.id);
     let camera = C.activeCamera(slide, width, height);   // Phase 2.4: camera_formats[format] or camera
     const vp = C.slideViewport(camera, width, height, frame);
-    let track = null, rest = null, cams;
+    let track = null, rest = null, cams, windows = null;
     scene.events = parse(slide.events) || [];
     scene.polities = parse(slide.polities) || [];
     const routes = RT.plan(scene, frame, frame.width, frame.height);   // Phase 2.2: animated routes
@@ -954,6 +965,7 @@
       const smp = CH.samples(track, vp);
       cams = smp.map((r) => r[0]);
       rest = smp.map((r) => r[1]);
+      windows = CH.sampleWindows(track, vp);
     } else {
       cams = C.cameraSamples(camera, vp);
     }
@@ -965,7 +977,7 @@
     if (chip) obstacles.push(cams.map(() => chip));
     if (bp) {   // Phase 3.2: the phase indicator and the unit tokens (where they rest) are fixed obstacles
       if (pbox) obstacles.push(cams.map(() => pbox));
-      C.unitObstacles(slide, frame, bp, cams, vp).forEach((o) => obstacles.push(o));
+      C.unitObstacles(slide, frame, bp, cams, vp, windows).forEach((o) => obstacles.push(o));
     }
     let reqs = C.labelRequests(scene, frame, visible);
     if (terr) {   // one label per polity instead of per state
@@ -1090,17 +1102,29 @@
     bp.phases.forEach((p) => { ew[p.id] = [p.t0, p.t1]; });
     return { posAt: bp.order.length ? ((t) => H.units.battle.positionsAt(bp, t)) : null, extraWindows: ew };
   };
-  C.unitObstacles = function (slide, frame, bp, cams, vp) {
+  /* windows (render-coverage round): a unit with a `place` event is no obstacle at a sample whose whole span ends
+     before that event starts (map_plan.py unit_obstacles) */
+  const OFF_BOX = [-1e9, -1e9, 0.0, 0.0];
+  C.unitObstacles = function (slide, frame, bp, cams, vp, windows) {
     const UJ = H.units, out = [];
     const items = {};
     UJ.plan(slide, frame.width / frame.height).forEach((it) => { items[it.id] = it; });
+    const placeAt = {};
+    const evs = parse(slide.events);
+    (Array.isArray(evs) ? evs : []).forEach((ev) => {
+      if (ev && typeof ev === "object" && ev.action === "place" && typeof ev.target === "string" && !Object.prototype.hasOwnProperty.call(placeAt, ev.target)) placeAt[ev.target] = CH.eventStart(ev);
+    });
     bp.order.forEach((id) => {
       const it = items[id], tr = bp.units[id];
       if (!it) return;
       const box = UJ.battle.tokenBox(it, tr.versions, tr.states.length > 0);
       if (!box) return;
+      const on = Object.prototype.hasOwnProperty.call(placeAt, id) ? placeAt[id] : 0.0;
       [tr.rest0].concat(tr.moves.map((m) => m.to)).forEach((r) => {
-        out.push(cams.map((c) => { const xy = H.toViewport(r.u, r.v, c, vp); return [xy[0] + box[0], xy[1] + box[1], box[2], box[3]]; }));
+        out.push(cams.map((c, k) => {
+          if (windows && windows[k][1] <= on) return OFF_BOX;
+          const xy = H.toViewport(r.u, r.v, c, vp); return [xy[0] + box[0], xy[1] + box[1], box[2], box[3]];
+        }));
       });
     });
     return out;

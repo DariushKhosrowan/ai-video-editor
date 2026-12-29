@@ -93,7 +93,8 @@ SOURCES = [
              "sailed from Sidon towards Tyre, himself on the right wing which stretched out seaward, Craterus "
              "commanding the left; the Tyrians did not put out but blocked the mouths of their harbours with triremes; "
              "the Phoenicians fell upon the three triremes moored furthest out and sank them.",
-     "supports": ["hub.aradus", "hub.byblos", "hub.sidon", "hub.cyprus", "hub.rhodes", "hub.soli", "hub.lycia",
+     "supports": ["site.byblos", "site.aradus", "site.salamis", "site.rhodes", "site.soli", "site.patara",
+                  "hub.aradus", "hub.byblos", "hub.sidon", "hub.cyprus", "hub.rhodes", "hub.soli", "hub.lycia",
                   "link.aradus", "link.byblos", "link.cyprus", "link.rhodes", "link.soli", "link.lycia",
                   "site.tyre", "site.sidon", "u.fleet.right", "u.fleet.left", "u.tyre.harbour", "u.tyre.outer",
                   "ph.sail", "ph.block", "ph.sink", "ev.e.sink", "ev.s.sunk"]},
@@ -158,7 +159,7 @@ def slide1() -> dict:
         {"id": "st.per.333", "kind": "empire", "polity": "pol.achaemenid", "valid": "333 BCE/332 BCE", "status": "controlled",
          "boundary": "conjectural", "certainty": "low", "source_refs": ["src.arrian.march"] + src_m,
          "geometry": {"type": "polygon", "coordinates": [per333]}},
-        {"id": "route.alexander", "kind": "military_route", "label": "Alexander's march", "label_at": [29.6, 37.6],
+        {"id": "route.alexander", "kind": "military_route", "label": "Alexander's march", "label_at": [30.6, 38.4],
          "priority": "primary", "certainty": "medium", "date": "334 BCE/333 BCE", "date_label": "334–333 BCE",
          "source_refs": ["src.arrian.march", "src.britannica.alexander", "src.editorial.showcase"],
          "geometry": {"type": "line", "coordinates": route},
@@ -179,11 +180,11 @@ def slide1() -> dict:
     units = [
         # schematic: Alexander's line south of the Pinarus facing north, Darius' north of it facing south (Arrian 2.8)
         {"id": "u.mac.issus", "side": "side.mac", "type": "infantry_heavy", "label": "Alexander",
-         "anchor": [round(issus[0] - 0.012, 4), round(issus[1] + 0.05, 4)], "facing": "north",
+         "anchor": [round(issus[0] + 0.02, 4), round(issus[1] + 0.085, 4)], "facing": "north",
          "formation": {"type": "phalanx", "blocks": 4, "ranks": 1, "frontage": 0.034, "depth": 0.012},
          "certainty": "high", "source_refs": ["src.arrian.issus"]},
         {"id": "u.per.issus", "side": "side.per", "type": "infantry_heavy", "label": "Darius III",
-         "anchor": [round(issus[0] + 0.004, 4), round(issus[1] - 0.05, 4)], "facing": "south",
+         "anchor": [round(issus[0] + 0.02, 4), round(issus[1] - 0.085, 4)], "facing": "south",
          "formation": {"type": "phalanx", "blocks": 6, "ranks": 2, "frontage": 0.044, "depth": 0.018},
          "certainty": "high", "source_refs": ["src.arrian.issus"]},
     ]
@@ -191,12 +192,13 @@ def slide1() -> dict:
         "template": "history_map",
         "say": "In two campaigning seasons Alexander took western Asia Minor, and met Darius at Issus.",
         "duration": 22, "seed": 3, "id": "scene.showcase.issus",
-        "title": "From the Hellespont to Issus", "period_label": "334–333 BCE · outlines schematic",
+        # no title cartouche: the camera move onto Issus carries the western labels (Granicus) through the top-left
+        # corner, where a cartouche would hide them; the legend title carries the period instead
         "period": "334 BCE/333 BCE",
         "map": m, "layers": BASE + ["territories", "routes", "symbols", "labels", "legend"],
-        "legend": {"show": True, "title": "Legend", "position": "bottom_right"},
+        "legend": {"show": True, "title": "Alexander, 334–333 BCE (schematic)", "position": "bottom_left"},
         "polities": [
-            {"id": "pol.macedon", "label": "Alexander's kingdom", "color": "atlasRust", "label_at": [24.8, 41.2],
+            {"id": "pol.macedon", "label": "Alexander's kingdom", "color": "atlasRust", "label_at": [22.0, 39.6],
              "priority": "primary"},
             {"id": "pol.achaemenid", "label": "Achaemenid Empire", "color": "atlasSea", "label_at": [38.6, 39.6],
              "priority": "primary"},
@@ -235,7 +237,8 @@ def slide2() -> dict:
     m = MAP2
     ar = ["src.arrian.tyre"]
     feats = [
-        _pt("site.tyre", "port", "Tyre", 35.20, 33.27, ["src.coords"] + ar, priority="primary"),
+        # label inland, east of the marker: the fleet and harbour tokens take the water around Tyre
+        _pt("site.tyre", "port", "Tyre", 35.20, 33.27, ["src.coords"] + ar, priority="primary", label_at=[35.42, 33.27]),
         _pt("site.sidon", "port", "Sidon", 35.38, 33.56, ["src.coords"] + ar, priority="primary"),
         _pt("site.byblos", "port", "Byblos", 35.65, 34.12, ["src.coords"] + ar),
         _pt("site.aradus", "port", "Aradus", 35.86, 34.86, ["src.coords"] + ar),
@@ -258,7 +261,7 @@ def slide2() -> dict:
         {"id": "hub.soli", "site": "site.soli", "importance": "minor", "kind": "origin", "certainty": "medium",
          "source_refs": ar},
         {"id": "hub.lycia", "site": "site.patara", "importance": "minor", "kind": "origin", "certainty": "low",
-         "source_refs": ar},
+         "note": "Arrian names only 'Lycia'; Patara, a Lycian port, stands in for the region", "source_refs": ar},
     ]
 
     def link(lid, frm, rank, label, cert="high", **kw):
@@ -270,34 +273,34 @@ def slide2() -> dict:
         return d
 
     links = [
-        link("link.aradus", "hub.aradus", "moderate", "Aradus, Byblos, Sidon: c. 80 ships (Arrian)"),
-        link("link.byblos", "hub.byblos", "moderate", "with Aradus"),
-        link("link.cyprus", "hub.cyprus", "major", "c. 120 ships (Arrian)", curve=-0.12),
-        link("link.soli", "hub.soli", "minor", "3 ships (Arrian)", cert="medium", curve=0.1),
-        link("link.lycia", "hub.lycia", "minor", "10 ships (Arrian)", cert="medium", curve=0.08),
-        link("link.rhodes", "hub.rhodes", "minor", "10 triremes (Arrian)", curve=0.06),
+        link("link.aradus", "hub.aradus", "moderate", "Arrian: c. 80 ships with Byblos and Sidon"),
+        link("link.byblos", "hub.byblos", "moderate", "Arrian: counted with Aradus"),
+        link("link.cyprus", "hub.cyprus", "major", "Arrian: c. 120 ships", curve=-0.12),
+        link("link.soli", "hub.soli", "minor", "Arrian: 3 ships", cert="medium", curve=0.1),
+        link("link.lycia", "hub.lycia", "minor", "Arrian: 10 ships", cert="medium", curve=0.08),
+        link("link.rhodes", "hub.rhodes", "minor", "Arrian: 10 triremes", curve=0.06),
     ]
     sidon, tyre = _uv(m, 35.38, 33.56), _uv(m, 35.20, 33.27)
 
     def off(p, dx, dy):
         return [round(p[0] + dx, 4), round(p[1] + dy, 4)]
 
-    ships = {"type": "line", "blocks": 3, "frontage": 0.022, "depth": 0.008}
+    ships = {"type": "line", "blocks": 3, "frontage": 0.009, "depth": 0.003}
     units = [
         {"id": "u.fleet.right", "side": "side.alex", "type": "ships", "label": "Right wing (Alexander)",
-         "anchor": off(sidon, -0.035, 0.0), "facing": "south", "formation": ships, "certainty": "high",
+         "anchor": off(sidon, -0.04, 0.006), "facing": "south", "formation": ships, "certainty": "high",
          "source_refs": ar},
         {"id": "u.fleet.left", "side": "side.alex", "type": "ships", "label": "Left wing (Craterus)",
-         "anchor": off(sidon, -0.008, 0.012), "facing": "south", "formation": ships, "certainty": "high",
+         "anchor": off(sidon, -0.016, 0.016), "facing": "south", "formation": ships, "certainty": "high",
          "source_refs": ar},
         {"id": "u.tyre.harbour", "side": "side.tyre", "type": "ships", "label": "Tyrian triremes",
-         "anchor": off(tyre, 0.004, -0.012), "facing": "north",
-         "formation": {"type": "line", "blocks": 2, "frontage": 0.012, "depth": 0.006}, "certainty": "high",
+         "anchor": off(tyre, -0.008, 0.0), "facing": "north",
+         "formation": {"type": "line", "blocks": 2, "frontage": 0.005, "depth": 0.0025}, "certainty": "high",
          "source_refs": ar},
         {"id": "u.tyre.outer", "side": "side.tyre", "type": "ships", "label": "Three outer triremes",
-         "anchor": off(tyre, -0.006, -0.03), "facing": "north",
-         "formation": {"type": "single", "frontage": 0.008, "depth": 0.006}, "certainty": "high",
-         "strength": {"certainty": "high", "value": 3, "basis": "ancient_source", "label": "3 (Arrian)",
+         "anchor": off(tyre, -0.017, -0.009), "facing": "north",
+         "formation": {"type": "single", "frontage": 0.003, "depth": 0.0025}, "certainty": "high",
+         "strength": {"certainty": "medium", "value": 3, "basis": "ancient_source", "label": "Arrian: 3",
                       "source_refs": ar},
          "source_refs": ar},
     ]
@@ -319,8 +322,8 @@ def slide2() -> dict:
         ],
         "units": units,
         "phases": [
-            {"id": "ph.sail", "label": "The fleet sails from Sidon", "caption": "Arrian 2.20.6–7", "at_s": 12.0,
-             "duration_s": 4.6, "certainty": "high", "source_refs": ar},
+            {"id": "ph.sail", "label": "The fleet sails from Sidon", "caption": "Arrian 2.20.6–7", "at_s": 12.4,
+             "duration_s": 4.2, "certainty": "high", "source_refs": ar},
             {"id": "ph.block", "label": "Tyre blocks its harbours", "caption": "Arrian 2.20.8", "at_s": 16.6,
              "duration_s": 2.6, "certainty": "high", "source_refs": ar},
             {"id": "ph.sink", "label": "Three triremes sunk", "caption": "Arrian 2.20.9", "at_s": 19.2,
@@ -330,28 +333,28 @@ def slide2() -> dict:
             {"id": "ev.reveal", "action": "reveal", "at_s": 0, "duration_s": 0.8},
             {"id": "ev.net", "action": "reveal_network", "at_s": 1.0, "duration_s": 1.4, "stagger_s": 0.6},
             {"id": "ev.path", "action": "highlight_path", "targets": ["link.cyprus"], "at_s": 6.8, "duration_s": 2.4},
-            {"id": "ev.p.right", "action": "place", "target": "u.fleet.right", "at_s": 10.8, "duration_s": 0.6,
+            {"id": "ev.p.right", "action": "place", "target": "u.fleet.right", "at_s": 11.9, "duration_s": 0.6,
              "ease": "gentle_settle"},
-            {"id": "ev.p.left", "action": "place", "target": "u.fleet.left", "at_s": 11.0, "duration_s": 0.6,
+            {"id": "ev.p.left", "action": "place", "target": "u.fleet.left", "at_s": 12.0, "duration_s": 0.6,
              "ease": "gentle_settle"},
-            {"id": "ev.p.harbour", "action": "place", "target": "u.tyre.harbour", "at_s": 11.2, "duration_s": 0.6,
+            {"id": "ev.p.harbour", "action": "place", "target": "u.tyre.harbour", "at_s": 12.1, "duration_s": 0.6,
              "ease": "gentle_settle"},
-            {"id": "ev.p.outer", "action": "place", "target": "u.tyre.outer", "at_s": 11.4, "duration_s": 0.6,
+            {"id": "ev.p.outer", "action": "place", "target": "u.tyre.outer", "at_s": 12.2, "duration_s": 0.6,
              "ease": "gentle_settle"},
-            {"id": "ev.m.right", "action": "move_unit", "target": "u.fleet.right", "at_s": 12.4, "duration_s": 4.0,
-             "ease": "soft_in_out", "to": off(tyre, -0.03, -0.075)},
-            {"id": "ev.m.left", "action": "move_unit", "target": "u.fleet.left", "at_s": 12.6, "duration_s": 4.0,
-             "ease": "soft_in_out", "to": off(tyre, 0.002, -0.07)},
+            {"id": "ev.m.right", "action": "move_unit", "target": "u.fleet.right", "at_s": 12.8, "duration_s": 4.0,
+             "ease": "soft_in_out", "to": off(tyre, -0.04, -0.016)},
+            {"id": "ev.m.left", "action": "move_unit", "target": "u.fleet.left", "at_s": 13.0, "duration_s": 4.0,
+             "ease": "soft_in_out", "to": off(tyre, -0.014, -0.03)},
             {"id": "ev.m.outer", "action": "move_unit", "target": "u.tyre.outer", "at_s": 16.8, "duration_s": 1.6,
-             "ease": "soft_in_out", "to": off(tyre, -0.006, -0.03)},
+             "ease": "soft_in_out", "to": off(tyre, -0.02, -0.014)},
             {"id": "ev.e.sink", "action": "engage", "target": "u.fleet.right", "against": "u.tyre.outer", "at_s": 19.4,
              "duration_s": 2.4, "certainty": "high", "source_refs": ar, "label": "Phoenician ships attack"},
             {"id": "ev.s.sunk", "action": "unit_state", "target": "u.tyre.outer", "state": "destroyed", "at_s": 21.4,
              "duration_s": 0.8, "certainty": "high", "source_refs": ar, "note": "sunk; the crews swam ashore (2.20.9)"},
         ],
         "camera": {"start": {"x": 0.5, "y": 0.5, "zoom": 1},
-                   "keyframes": [{"id": "kf.coast", "to": {"fit": ["site.sidon", "site.tyre"], "padding": 180,
-                                                           "zoom": 5.0},
+                   "keyframes": [{"id": "kf.coast", "to": {"fit": ["site.sidon", "site.tyre", "u.fleet.right", "u.tyre.outer"],
+                                                           "inset": "boxes", "padding": 70},
                                   "at_s": 9.4, "duration_s": 2.4, "ease": "slow_in_out"}]},
     }
 

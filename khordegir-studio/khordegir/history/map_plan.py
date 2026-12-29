@@ -154,6 +154,7 @@ def plan(slide: Mapping[str, Any], width: float, height: float) -> Optional[Dict
     vp = slide_viewport(camera, width, height, frame)
     track = None
     rest = None
+    windows = None   # the time span each camera sample stands for (choreography only)
     scene["events"] = _parse(slide.get("events")) or []
     scene["polities"] = _parse(slide.get("polities")) or []
     routes = R.plan_routes(scene, frame, frame.width, frame.height)  # Phase 2.2: animated routes
@@ -211,6 +212,7 @@ def plan(slide: Mapping[str, Any], width: float, height: float) -> Optional[Dict
         samples = CH.track_samples(track, vp)
         cams = [c for c, _ in samples]
         rest = [r for _, r in samples]
+        windows = CH.track_sample_windows(track, vp)
     else:
         cams = camera_samples(camera, vp)
     syms = K.symbol_items(scene, frame, visible)
@@ -226,7 +228,7 @@ def plan(slide: Mapping[str, Any], width: float, height: float) -> Optional[Dict
     if bp is not None:  # Phase 3.2: the phase indicator and the unit tokens (where they rest) are fixed obstacles
         if pbox:
             obstacles.append([pbox] * len(cams))
-        obstacles.extend(unit_obstacles(slide, frame, bp, cams, vp))
+        obstacles.extend(unit_obstacles(slide, frame, bp, cams, vp, windows))
     reqs = K.label_requests(scene, frame, visible)
     if terr:  # one label per polity instead of per state (a state's outline changes; its polity's label does not)
         sids = {x["id"] for x in terr["states"]}
@@ -380,16 +382,30 @@ def battle_hooks(bp: Optional[Mapping[str, Any]]) -> Dict[str, Any]:
             "extra_windows": {p["id"]: (p["t0"], p["t1"]) for p in bp["phases"]}}
 
 
+OFF_BOX = (-1e9, -1e9, 0.0, 0.0)   # an obstacle that is not there at this sample (hits nothing)
+
+
 def unit_obstacles(slide: Mapping[str, Any], frame: Any, bp: Mapping[str, Any], cams: List[Dict[str, float]],
-                   vp: Mapping[str, float]) -> List[List[Tuple[float, float, float, float]]]:
+                   vp: Mapping[str, float], windows: Optional[Sequence[Tuple[float, float]]] = None
+                   ) -> List[List[Tuple[float, float, float, float]]]:
     """Phase 3.2 (fixes the 3.1 open item "unit labels are outside the label placer"): every unit token (symbol, state
     tag, label, strength / losses lines; battle.token_box) is an obstacle for map labels at each place the unit rests
     (its anchor and the end of each move), at every camera sample. Conservative: a map label never covers a unit
-    token where it stands still; tokens in motion are not sampled."""
+    token where it stands still; tokens in motion are not sampled.
+
+    ``windows`` (render-coverage round; one [t_a, t_b] per camera sample, choreo.track_sample_windows): a unit with a
+    ``place`` event is not on the map before that event starts, so it is no obstacle at a sample whose whole span ends
+    before it (history-showcase: the Tyre label was dropped at the wide opening view for fleet tokens that are only
+    placed after the camera has moved in). Without windows every sample counts (unchanged)."""
     from . import battle as B
     from . import units as UN
     out: List[List[Tuple[float, float, float, float]]] = []
     items = {it["id"]: it for it in UN.plan(slide, frame.width / frame.height)}
+    place_at: Dict[str, float] = {}   # first `place` event of each unit (as template.js times it)
+    for ev in _parse(slide.get("events")) or []:
+        if isinstance(ev, Mapping) and ev.get("action") == "place" and isinstance(ev.get("target"), str) \
+                and ev["target"] not in place_at:
+            place_at[ev["target"]] = CH.event_start(ev)
     for uid in bp["order"]:
         it = items.get(uid)
         tr = bp["units"][uid]
@@ -399,9 +415,13 @@ def unit_obstacles(slide: Mapping[str, Any], frame: Any, bp: Mapping[str, Any], 
         if box is None:
             continue
         rests = [tr["rest0"]] + [m["to"] for m in tr["moves"]]
+        on = place_at.get(uid, 0.0)
         for r in rests:
             boxes = []
-            for c in cams:
+            for k, c in enumerate(cams):
+                if windows is not None and windows[k][1] <= on:
+                    boxes.append(OFF_BOX)
+                    continue
                 x, y = M.to_viewport(r["u"], r["v"], c, vp)
                 boxes.append((x + box[0], y + box[1], box[2], box[3]))
             out.append(boxes)

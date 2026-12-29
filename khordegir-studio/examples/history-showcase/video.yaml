@@ -86,6 +86,12 @@ history:
       but blocked the mouths of their harbours with triremes; the Phoenicians fell upon the three triremes moored furthest
       out and sank them.
     supports:
+    - site.byblos
+    - site.aradus
+    - site.salamis
+    - site.rhodes
+    - site.soli
+    - site.patara
     - hub.aradus
     - hub.byblos
     - hub.sidon
@@ -150,8 +156,6 @@ slides:
   duration: 22
   seed: 3
   id: scene.showcase.issus
-  title: From the Hellespont to Issus
-  period_label: 334–333 BCE · outlines schematic
   period: 334 BCE/333 BCE
   map:
     projection: natural_earth
@@ -176,15 +180,15 @@ slides:
   - legend
   legend:
     show: true
-    title: Legend
-    position: bottom_right
+    title: Alexander, 334–333 BCE (schematic)
+    position: bottom_left
   polities:
   - id: pol.macedon
     label: Alexander's kingdom
     color: atlasRust
     label_at:
-    - 24.8
-    - 41.2
+    - 22.0
+    - 39.6
     priority: primary
   - id: pol.achaemenid
     label: Achaemenid Empire
@@ -454,8 +458,8 @@ slides:
     kind: military_route
     label: Alexander's march
     label_at:
-    - 29.6
-    - 37.6
+    - 30.6
+    - 38.4
     priority: primary
     certainty: medium
     date: 334 BCE/333 BCE
@@ -603,8 +607,8 @@ slides:
     type: infantry_heavy
     label: Alexander
     anchor:
-    - 0.7772
-    - 0.6918
+    - 0.8092
+    - 0.7268
     facing: north
     formation:
       type: phalanx
@@ -620,8 +624,8 @@ slides:
     type: infantry_heavy
     label: Darius III
     anchor:
-    - 0.7932
-    - 0.5918
+    - 0.8092
+    - 0.5568
     facing: south
     formation:
       type: phalanx
@@ -744,6 +748,9 @@ slides:
     kind: port
     label: Tyre
     priority: primary
+    label_at:
+    - 35.42
+    - 33.27
     certainty: medium
     source_refs:
     - src.coords
@@ -886,6 +893,7 @@ slides:
     importance: minor
     kind: origin
     certainty: low
+    note: Arrian names only 'Lycia'; Patara, a Lycian port, stands in for the region
     source_refs: *id020
   links:
   - id: link.aradus
@@ -898,7 +906,7 @@ slides:
       rank: moderate
       certainty: medium
       basis: ancient_source
-      label: 'Aradus, Byblos, Sidon: c. 80 ships (Arrian)'
+      label: 'Arrian: c. 80 ships with Byblos and Sidon'
       source_refs: *id020
     date: 332 BCE
     source_refs: *id020
@@ -912,7 +920,7 @@ slides:
       rank: moderate
       certainty: medium
       basis: ancient_source
-      label: with Aradus
+      label: 'Arrian: counted with Aradus'
       source_refs: *id020
     date: 332 BCE
     source_refs: *id020
@@ -926,7 +934,7 @@ slides:
       rank: major
       certainty: medium
       basis: ancient_source
-      label: c. 120 ships (Arrian)
+      label: 'Arrian: c. 120 ships'
       source_refs: *id020
     date: 332 BCE
     source_refs: *id020
@@ -941,7 +949,7 @@ slides:
       rank: minor
       certainty: medium
       basis: ancient_source
-      label: 3 ships (Arrian)
+      label: 'Arrian: 3 ships'
       source_refs: *id020
     date: 332 BCE
     source_refs: *id020
@@ -956,7 +964,7 @@ slides:
       rank: minor
       certainty: medium
       basis: ancient_source
-      label: 10 ships (Arrian)
+      label: 'Arrian: 10 ships'
       source_refs: *id020
     date: 332 BCE
     source_refs: *id020
@@ -971,7 +979,7 @@ slides:
       rank: minor
       certainty: medium
       basis: ancient_source
-      label: 10 triremes (Arrian)
+      label: 'Arrian: 10 triremes'
       source_refs: *id020
     date: 332 BCE
     source_refs: *id020
@@ -990,14 +998,14 @@ slides:
     type: ships
     label: Right wing (Alexander)
     anchor:
-    - 0.7616
-    - 0.7478
+    - 0.7566
+    - 0.7538
     facing: south
     formation: &id021
       type: line
       blocks: 3
-      frontage: 0.022
-      depth: 0.008
+      frontage: 0.009
+      depth: 0.003
     certainty: high
     source_refs: *id020
   - id: u.fleet.left
@@ -1005,8 +1013,8 @@ slides:
     type: ships
     label: Left wing (Craterus)
     anchor:
-    - 0.7886
-    - 0.7598
+    - 0.7806
+    - 0.7638
     facing: south
     formation: *id021
     certainty: high
@@ -1016,14 +1024,14 @@ slides:
     type: ships
     label: Tyrian triremes
     anchor:
-    - 0.783
-    - 0.7896
+    - 0.771
+    - 0.8016
     facing: north
     formation:
       type: line
       blocks: 2
-      frontage: 0.012
-      depth: 0.006
+      frontage: 0.005
+      depth: 0.0025
     certainty: high
     source_refs: *id020
   - id: u.tyre.outer
@@ -1031,27 +1039,27 @@ slides:
     type: ships
     label: Three outer triremes
     anchor:
-    - 0.773
-    - 0.7716
+    - 0.762
+    - 0.7926
     facing: north
     formation:
       type: single
-      frontage: 0.008
-      depth: 0.006
+      frontage: 0.003
+      depth: 0.0025
     certainty: high
     strength:
-      certainty: high
+      certainty: medium
       value: 3
       basis: ancient_source
-      label: 3 (Arrian)
+      label: 'Arrian: 3'
       source_refs: *id020
     source_refs: *id020
   phases:
   - id: ph.sail
     label: The fleet sails from Sidon
     caption: Arrian 2.20.6–7
-    at_s: 12.0
-    duration_s: 4.6
+    at_s: 12.4
+    duration_s: 4.2
     certainty: high
     source_refs: *id020
   - id: ph.block
@@ -1087,45 +1095,45 @@ slides:
   - id: ev.p.right
     action: place
     target: u.fleet.right
-    at_s: 10.8
+    at_s: 11.9
     duration_s: 0.6
     ease: gentle_settle
   - id: ev.p.left
     action: place
     target: u.fleet.left
-    at_s: 11.0
+    at_s: 12.0
     duration_s: 0.6
     ease: gentle_settle
   - id: ev.p.harbour
     action: place
     target: u.tyre.harbour
-    at_s: 11.2
+    at_s: 12.1
     duration_s: 0.6
     ease: gentle_settle
   - id: ev.p.outer
     action: place
     target: u.tyre.outer
-    at_s: 11.4
+    at_s: 12.2
     duration_s: 0.6
     ease: gentle_settle
   - id: ev.m.right
     action: move_unit
     target: u.fleet.right
-    at_s: 12.4
+    at_s: 12.8
     duration_s: 4.0
     ease: soft_in_out
     to:
-    - 0.749
-    - 0.7266
+    - 0.739
+    - 0.7856
   - id: ev.m.left
     action: move_unit
     target: u.fleet.left
-    at_s: 12.6
+    at_s: 13.0
     duration_s: 4.0
     ease: soft_in_out
     to:
-    - 0.781
-    - 0.7316
+    - 0.765
+    - 0.7716
   - id: ev.m.outer
     action: move_unit
     target: u.tyre.outer
@@ -1133,8 +1141,8 @@ slides:
     duration_s: 1.6
     ease: soft_in_out
     to:
-    - 0.773
-    - 0.7716
+    - 0.759
+    - 0.7876
   - id: ev.e.sink
     action: engage
     target: u.fleet.right
@@ -1164,8 +1172,10 @@ slides:
         fit:
         - site.sidon
         - site.tyre
-        padding: 180
-        zoom: 5.0
+        - u.fleet.right
+        - u.tyre.outer
+        inset: boxes
+        padding: 70
       at_s: 9.4
       duration_s: 2.4
       ease: slow_in_out
