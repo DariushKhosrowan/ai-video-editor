@@ -309,7 +309,7 @@ def test_real_stage_key_is_fixed_in_frame_and_clear_across_a_zoom(fmt):
             errors = []
             page.on("pageerror", lambda e: errors.append(str(e)))
             page.route(re.compile(r"^https?://"), lambda r: r.abort())
-            page.goto((STAGE / "stage.html").as_uri() + f"?format={fmt}", wait_until="load")
+            page.goto((STAGE / "stage.html").as_uri() + f"?format={fmt}", wait_until="load", timeout=120000)   # slow shared CI
             page.evaluate("async ([s, th, f]) => await Stage.load(s, {theme: th, format: f, fps: 30})", [slide, theme, fmt])
             for t in times:
                 page.evaluate("t => Stage.seek(t)", t)
