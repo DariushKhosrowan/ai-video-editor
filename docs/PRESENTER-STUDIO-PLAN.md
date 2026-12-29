@@ -174,8 +174,8 @@ static subject, export ≥ live.
 | 5b Recording (server) | ✅ `Recorder.camera_start/stop` + `/live/rec/camera/start|stop`: `<take>.camera.webm|mp4` streamed through `/live/rec/append` with its own id, `<take>.presenter.json` (offset, settings, sorted layout timeline); recordings list ignores the camera file; an empty camera is dropped; `tests/test_presenter_recording.py` | c8f7ea3 |
 | 6 Export job | ✅ Finish step `presenter` ("Cut out the presenter (high quality)") after `visuals`, before `mux`, only for single takes re-rendered crisp that have `<take>.presenter.json` + a camera file (cutout not switched off); resumable 10 s chunks in the step's checkpoint dir, cached on the sidecar + camera + slide content; progress through the jobs system; model missing → key matte, model error → retried with the live-quality matte, reason logged and in the result (`presenter.fallback`); `tests/test_presenter_export.py` | 5e0cc9a |
 | 7a Browser tests | ✅ `tests/test_presenter_browser.py` (headless Chromium, SwiftShader WebGL2): live cutout on synthetic white-wall frames (IoU ≥ 0.95, white-shirt recall ≥ 0.9, < 1 % wall left), still-subject edge flicker < 0.01; Studio hotkeys Alt+1..4 layouts, Alt+5 cycles looks, Alt+0 toggles the cutout → server presenter state → stage layer. `desktop/` not touched, so no Node tests needed | 1b4d287 |
-| 7 Docs & shots | ✅ STUDIO-FEATURES.md "Camera & cutout — Presenter Studio" (1ad67ed); before/after stills of all 7 looks + Camera panel screenshot in `shots/` (export compositor + MODNet on the licence-clean test frame `shots/src/`), edge fixes found on them + `tests/test_presenter_edges.py` | (this commit) |
-| 8 PR & merge | ☐ | |
+| 7 Docs & shots | ✅ STUDIO-FEATURES.md "Camera & cutout — Presenter Studio" (1ad67ed); before/after stills of all 7 looks + Camera panel screenshot in `shots/` (export compositor + MODNet on the licence-clean test frame `shots/src/`), edge fixes found on them + `tests/test_presenter_edges.py` | aa5af99 |
+| 8 PR & merge | ✅ full suite in batches (see below), PR #84 → master | (merge commit in the PR) |
 
 ### Decisions & why
 
@@ -206,7 +206,16 @@ static subject, export ≥ live.
 * Still to do (live GPU engine): port the same edge-colour rule and highlight cap to `cutout-gl.js` (the live preview
   can still show a faint dark line on dark hair); the Camera panel's chips used undefined theme variables (dark text on
   dark chips in the light theme) — fixed to `--k-surface` / `--k-line-strong`.
-* Next: browser tests → docs → stills → full tests, PR, merge.
+* **Full test suite (2026-12-29, branch at aa5af99):** 1 121 tests in batches — everything passes except 7 failures that fail
+  identically on current master (pre-existing, unrelated): `test_export_errors_visible` ×3 (sandbox `nice` permission,
+  desktop main.js check, dialog), `test_playlists_publish::test_channel_yaml_defaults_and_rules_in_sync_with_principles`,
+  `test_podcast_sound::test_room_tone_profile_lowers_the_noise_and_keeps_sync`,
+  `test_publish_rules::test_congress_video_ships_with_zero_publish_warnings` (video dir not in the repo),
+  `test_upload_only_mode` (timing). `test_voice_normalize::test_studio_normalize_preview_in_prefs_and_export` timed out
+  once in the big batch and passed on re-run (flaky under load). The served 83-beat zero-console-error sweep passes on its own (182 s). The one-shot run was OOM-killed in the served deck sweep
+  (stale `/tmp/pytest-of-*` filled the RAM-backed disk); batches after cleaning ran fine.
+* Open follow-ups: port the edge-colour rule + highlight cap to the live GPU engine; HQ cutout for multi-part sessions;
+  tune `segTrust` on a real recording of the owner.
 
 * Phase 4 (live, WebGL2 in headless Chromium/SwiftShader): synthetic frames IoU 0.998, white-shirt recall 1.0, edge MAE
   0.045 — same quality as the numpy path. The person model runs in a **classic Web Worker** (MediaPipe's wasm loader
