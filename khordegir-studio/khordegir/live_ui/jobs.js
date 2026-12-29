@@ -17,9 +17,10 @@
     export: '<svg viewBox="0 0 16 16"><rect x="1.5" y="3" width="13" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 6v4l3.5-2z" fill="currentColor"/></svg>',
     upload: '<svg viewBox="0 0 16 16"><path d="M4.5 12.5h7.2a3 3 0 0 0 .3-6 4 4 0 0 0-7.7-1A3.3 3.3 0 0 0 4.5 12.5z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 11V7.2M6.3 8.7L8 7l1.7 1.7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
   };
-  const STATE = { running: "running", queued: "queued", paused: "paused", done: "done", failed: "failed", stopped: "stopped", cancelled: "cancelled" };
+  const STATE = { running: "running", queued: "queued", waiting: "waiting", paused: "paused", done: "done", failed: "failed", stopped: "stopped", cancelled: "cancelled" };
   const FILTERS = ["all", "running", "queued", "paused", "done", "failed"];
-  const group = (s) => (s === "stopped" || s === "cancelled" ? "failed" : s);
+  // a job waiting for the charger (Export when plugged in) is listed under Queued
+  const group = (s) => (s === "stopped" || s === "cancelled" ? "failed" : s === "waiting" ? "queued" : s);
 
   // ---------------------------------------------------------------- formatting
   function fmtDur(sec) {
@@ -73,14 +74,19 @@
     last = d;
     const jobs = d.jobs || [];
     const c = d.counts || {};
-    for (const k of ["running", "queued", "paused", "done", "failed"]) setText($(`#summary [data-k="${k}"] b`), String(c[k] || 0));
+    for (const k of ["running", "queued", "waiting", "paused", "done", "failed"]) setText($(`#summary [data-k="${k}"] b`), String(c[k] || 0));
     $('#summary [data-k="paused"]').hidden = !(c.paused > 0);
+    $('#summary [data-k="waiting"]').hidden = !(c.waiting > 0);
+    const pw = d.power || {};
+    setText($("#power"), pw.state === "battery" ? `🔋 On battery${pw.battery != null ? " " + pw.battery + "%" : ""}` : pw.state === "ac" ? "🔌 Plugged in" : "");
+    $("#power").hidden = !(pw.state === "battery" || (pw.state === "ac" && c.waiting > 0));
     $("#pauseAll").hidden = !d.active;
     $("#resumeAll").hidden = !(c.paused > 0);
     setText($("#totalEta"), d.eta ? `≈ ${fmtDur(d.eta)} left` : (d.active ? "working…" : "idle"));
-    const counts = { all: jobs.length, running: c.running || 0, queued: c.queued || 0, paused: c.paused || 0, done: c.done || 0, failed: c.failed || 0 };
+    const counts = { all: jobs.length, running: c.running || 0, queued: (c.queued || 0) + (c.waiting || 0), paused: c.paused || 0, done: c.done || 0, failed: c.failed || 0 };
     for (const b of $$("#tabs button")) setText($("i", b), String(counts[b.dataset.f] || 0));
     setText($("#sub"), d.active ? `${d.active} job${d.active > 1 ? "s" : ""} in progress — safe to close the Studio window; exports and uploads run in the background workers`
+      : c.waiting ? `${c.waiting} waiting for power — ${c.waiting > 1 ? "they start" : "it starts"} by itself when the charger is connected (also after closing the app)`
       : c.paused ? `${c.paused} paused — press Resume any time (also after a restart): it continues from where it stopped`
       : jobs.length ? "Nothing running. Finished jobs stay here until you dismiss them." : "Nothing running.");
     document.title = d.active ? `${headline(jobs)} — Exports & Uploads` : "Exports & Uploads — Khordegir Studio";
@@ -117,6 +123,8 @@
     $(".q-retry", el).addEventListener("click", () => act(rows.get(j.id).data, "retry"));
     $(".q-pause", el).addEventListener("click", () => act(rows.get(j.id).data, "pause"));
     $(".q-resume", el).addEventListener("click", () => act(rows.get(j.id).data, "resume"));
+    $(".q-now", el).addEventListener("click", () => act(rows.get(j.id).data, "start-now"));
+    $(".q-cancel", el).addEventListener("click", () => act(rows.get(j.id).data, "cancel"));
     if (expanded.has(j.id)) el.setAttribute("aria-expanded", "true");
     return el;
   }
@@ -132,7 +140,7 @@
     const meta = [j.out && j.title ? j.title : "", j.projectTitle || j.project, j.started ? `started ${when(j.started)}` : ""].filter(Boolean).join(" · ");
     setText($(".meta", el), meta);
     setAttr(el, "data-pausing", j.pausing ? "1" : "0");
-    const step = j.state === "paused" ? `Paused${j.stepsTotal > 1 ? ` at ${j.stepNo}/${j.stepsTotal}` : ""}${j.step ? " · " + j.step : ""}`
+    const step = j.state === "waiting" ? "Waiting for power — starts when the charger is connected" : j.state === "paused" ? `Paused${j.stepsTotal > 1 ? ` at ${j.stepNo}/${j.stepsTotal}` : ""}${j.step ? " · " + j.step : ""}`
       : j.state === "queued" ? (j.step || "Waiting in the queue")
       : `${j.stepsTotal > 1 ? `${j.stepNo}/${j.stepsTotal} · ` : ""}${j.step || (j.state === "done" ? "Finished" : "")}`;
     setText($(".step", el), step);
@@ -145,14 +153,17 @@
     setText($(".eta", el), j.state === "running" && j.eta != null ? fmtDur(j.eta) + " left" : j.state === "done" && j.elapsed ? fmtDur(j.elapsed) : "");
     setText($(".speed", el), j.state === "running" ? fmtSpeed(j.speed) : "");
     const chip = $(".chip", el);
-    setText(chip, j.pausing ? "pausing" : j.state === "queued" && j.position ? `queued #${j.position}` : state);
+    setText(chip, j.pausing ? "pausing" : j.state === "queued" && j.position ? `queued #${j.position}` : j.state === "waiting" ? "waiting for power" : state);
     chip.classList.toggle("bg", !!j.background && (j.state === "running" || j.state === "queued"));
     chip.title = j.background ? "Runs in the background worker: closing, restarting or updating the Studio does not stop it" : "Runs inside the Studio server";
     const live = j.state === "running" || j.state === "queued";
+    const waiting = j.state === "waiting";
+    $(".q-now", el).hidden = !waiting;
+    $(".q-cancel", el).hidden = !waiting;
     $(".q-pause", el).hidden = !live || !!j.pausing;
     $(".q-resume", el).hidden = j.state !== "paused" && !j.pausing;
     $(".q-stop", el).hidden = !live;
-    $(".q-retry", el).hidden = live || j.state === "done" || j.state === "paused";
+    $(".q-retry", el).hidden = live || waiting || j.state === "done" || j.state === "paused";
     setAttr(el, "aria-label", `${j.kind === "upload" ? "Upload" : "Export"} ${j.out || j.title}: ${state}${live ? `, ${Math.floor(pct)} percent` : ""}`);
     // second line (Detailed): the steps as segments + the note of the current step
     const steps = (j.inner && j.inner.length ? j.inner : j.chain) || [];
@@ -162,7 +173,8 @@
       s.segs = segSig;
     }
     const cur = steps.find((x) => x.status === "running");
-    setText($(".note", el), j.pausing ? "Pausing — finishing the current beat / chunk, then it stops (nothing is lost)"
+    setText($(".note", el), waiting ? `On battery${j.waitingSince ? " since " + when(j.waitingSince) : ""} — it starts by itself when you plug in the charger; Start now anyway exports on battery`
+      : j.pausing ? "Pausing — finishing the current beat / chunk, then it stops (nothing is lost)"
       : j.state === "paused" ? `Paused${j.paused ? " since " + when(j.paused) : ""}${j.bytes && j.bytes.size ? ` · ${fmtBytes(j.bytes.sent)} of ${fmtBytes(j.bytes.size)} kept` : ""} — Resume continues from here`
       : j.error ? j.error : cur && cur.note ? cur.note : j.bytes && j.bytes.size ? `${fmtBytes(j.bytes.sent)} of ${fmtBytes(j.bytes.size)}` : "");
     if (el.getAttribute("aria-expanded") === "true") updateMore(r, j);
@@ -222,10 +234,11 @@
     if (j.state === "paused" || j.pausing) a.push(["resume", "Resume", "Continues from where it paused", "primary"]);
     if (live) a.push(["stop", "Stop", "Stops cleanly; Resume continues from this step"], ["cancel", "Cancel", ""]);
     if (j.state === "paused") a.push(["cancel", "Cancel", "Ends the paused job"]);
-    if (!live && j.state !== "done" && j.state !== "paused") a.push(["retry", "Resume from failed step", "", "primary"]);
+    if (j.state === "waiting") a.push(["start-now", "Start now anyway", "Export now, on battery", "primary"], ["cancel", "Cancel", "Do not export it"]);
+    if (!live && !waiting && j.state !== "done" && j.state !== "paused") a.push(["retry", "Resume from failed step", "", "primary"]);
     if (j.outPath && (j.state === "done" || j.kind === "upload")) a.push(["open", "Open file", ""], ["folder", "Show in folder", ""]);
     if (j.url) a.push(["youtube", "Open on YouTube", ""]);
-    a.push(["remove", "✕ Remove", live || j.state === "paused" ? "Cancel this job and remove it from the list (asks first)" : "Remove it from the list (its files stay)", "remove"]);
+    a.push(["remove", "✕ Remove", live || waiting || j.state === "paused" ? "Cancel this job and remove it from the list (asks first)" : "Remove it from the list (its files stay)", "remove"]);
     const aSig = a.map((x) => x[0]).join(",") + (j.pausing ? ":p" : "");
     if (s.act !== aSig) {
       const box = $(".actions", el);
@@ -243,13 +256,14 @@
   // ---------------------------------------------------------------- actions
   async function act(j, what) {
     if (!j) return;
-    if (what === "remove" && (j.state === "running" || j.state === "queued" || j.state === "paused")
+    if (what === "remove" && (j.state === "running" || j.state === "queued" || j.state === "paused" || j.state === "waiting")
         && !confirm(`Remove “${j.title || j.out || "this job"}”? It is cancelled first. What it already finished stays on disk.`)) return;
     try {
       if (j.worker) {  // a background job no Studio chain follows
-        const m = { stop: "cancel", cancel: "cancel", retry: "retry", restart: "retry", dismiss: "dismiss", remove: "remove", pause: "pause", resume: "resume" }[what];
+        const m = { stop: "cancel", cancel: "cancel", retry: "retry", restart: "retry", dismiss: "dismiss", remove: "remove", pause: "pause", resume: "resume", "start-now": "start-now" }[what];
         if (m) await api("/live/bg", { queue: j.queueKind, action: m, id: j.id });
-      } else if (what === "pause") await api("/live/queue", { action: "pause", id: j.id });
+      } else if (what === "start-now") await api("/live/queue", { action: "start-now", id: j.id });
+      else if (what === "pause") await api("/live/queue", { action: "pause", id: j.id });
       else if (what === "resume") await api("/live/queue", { action: "resume", id: j.id });
       else if (what === "stop") await api("/live/queue", { action: "stop", id: j.id });
       else if (what === "cancel") await api("/live/queue", { action: "cancel", id: j.id });

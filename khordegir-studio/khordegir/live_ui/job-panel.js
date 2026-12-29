@@ -58,7 +58,8 @@
     const idx = cur ? steps.indexOf(cur) + 1 : steps.filter((s) => s.status === "done" || s.status === "kept").length;
     let line = "";
     const q = job.queue || {};
-    if (job.status === "running" && (job.waiting || q.queued)) line = q.position ? `Queued — #${q.position} for the ${(job.waiting || q).lane === "upload" ? "YouTube upload" : "export"} queue` : "Queued";
+    if (job.status === "running" && q.waitingPower) line = "🔌 Waiting for power — starts by itself when the charger is connected";
+    else if (job.status === "running" && (job.waiting || q.queued)) line = q.position ? `Queued — #${q.position} for the ${(job.waiting || q).lane === "upload" ? "YouTube upload" : "export"} queue` : "Queued";
     else if (job.status === "done") line = "✓ Done";
     else if (job.status === "paused") line = `⏸ Paused${cur ? ` at step ${idx}/${steps.length}: ${cur.label}` : ""} — Resume continues from here (any time, also after a restart)`;
     else if (job.status === "running" && job.pause_req) line = `Pausing${cur ? ` · ${cur.label}` : ""} — finishing the current beat / chunk…`;
@@ -123,6 +124,9 @@
         <button type="button" class="btn primary jp-resume" data-mode="resume" title="Continue from where it paused">Resume</button>
         <button type="button" class="btn jp-restart" data-mode="restart">Start over</button>
         <button type="button" class="btn jp-remove" data-mode="remove" title="Cancel it and remove it from the job list (its files stay)">✕ Remove</button></div>`
+      : m.status === "running" && (job.queue || {}).waitingPower ? `<div class="jp-actions">
+        <button type="button" class="btn primary jp-powernow" data-mode="power-now" title="Start this export now, on battery">Start now anyway</button>
+        <button type="button" class="btn jp-cancel" data-mode="cancel" title="Do not export it">Cancel</button></div>`
       : m.status === "running" && !job.pause_req && (job.spec || job.queue || job.chain) ? `<div class="jp-actions">
         <button type="button" class="btn jp-pause" data-mode="pause" title="Stop at the next safe point (a finished beat or upload chunk), release the CPU / GPU; Resume continues from there any time later">Pause</button></div>` : "";
     const html = `<div class="jp-card ${esc(m.status)}" role="group" aria-label="${esc(m.title)}">
@@ -159,6 +163,11 @@
       tracked.delete(job.id); closedFor.add(job.id);
       loadUnfinished();
       return { ok: true, removed: job.id };
+    }
+    if (mode === "power-now" || mode === "cancel") {  // Export when plugged in: Start now anyway · Cancel
+      try { await fetch("/live/queue", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: mode === "cancel" ? "cancel" : "start-now", id: job.id }) }); } catch (_) {}
+      track(job.id);
+      return { ok: true, job: job.id };
     }
     if (mode === "pause") {
       try { await fetch("/live/queue", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "pause", id: job.id }) }); } catch (_) {}

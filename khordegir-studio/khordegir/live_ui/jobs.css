@@ -274,3 +274,8 @@ body[data-density="detailed"] .job-line2 { display: flex; }
 }
 .sum[hidden] { display: none; }
 button.remove { margin-left: auto; }
+
+/* Export when plugged in: on battery a job waits for the charger (state "waiting") */
+.sum.waiting b { color: var(--jw-warn); }
+.job[data-state="waiting"] { --c: var(--jw-warn); --tint: var(--jw-tint-warn); }
+.job[data-state="waiting"] .bar i { opacity: .35; }

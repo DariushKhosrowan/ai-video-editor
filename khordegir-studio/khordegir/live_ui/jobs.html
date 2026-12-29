@@ -22,9 +22,11 @@
   <div class="jw-summary" id="summary" aria-live="polite">
     <span class="sum running" data-k="running"><b>0</b> running</span>
     <span class="sum queued" data-k="queued"><b>0</b> queued</span>
+    <span class="sum waiting" data-k="waiting" hidden title="Export when plugged in: on battery these wait for the charger"><b>0</b> waiting for power</span>
     <span class="sum paused" data-k="paused"><b>0</b> paused</span>
     <span class="sum done" data-k="done"><b>0</b> done</span>
     <span class="sum failed" data-k="failed"><b>0</b> failed</span>
+    <span class="sum power" id="power" hidden title="This computer's power source (Export when plugged in)"></span>
     <span class="sum eta" id="totalEta" title="Time left for the running jobs">—</span>
   </div>
 </header>
@@ -94,7 +96,7 @@
       <span class="eta num"></span>
       <span class="speed num"></span>
       <span class="chip"></span>
-      <span class="quick"><button class="q-pause" title="Pause at the next safe point — P. Resume continues from there, any time later">Pause</button><button class="q-resume" title="Resume from where it paused — U">Resume</button><button class="q-stop" title="Stop (resumable) — S">Stop</button><button class="q-retry" title="Resume from the failed step — R">Retry</button></span>
+      <span class="quick"><button class="q-now" title="Start now anyway, on battery" hidden>Start now</button><button class="q-cancel" title="Cancel this export" hidden>Cancel</button><button class="q-pause" title="Pause at the next safe point — P. Resume continues from there, any time later">Pause</button><button class="q-resume" title="Resume from where it paused — U">Resume</button><button class="q-stop" title="Stop (resumable) — S">Stop</button><button class="q-retry" title="Resume from the failed step — R">Retry</button></span>
       <button class="chev" aria-label="Expand" tabindex="-1"><svg viewBox="0 0 16 16"><path d="M5 6l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     </div>
     <div class="job-line2"><div class="segs"></div><span class="note"></span></div>

@@ -724,6 +724,7 @@
       <label>File name <span class="ex-pick"><input type="text" id="exName" title="Name of the finished MP4 (saved in the recordings folder). Empty = Finish's default name" spellcheck="false" aria-label="Output file name"><i>.mp4</i></span></label>
       <label>Folder <span class="ex-pick"><input type="text" id="exFolder" readonly aria-label="Output folder"><button type="button" class="btn" id="exOpenFolder">Open folder</button></span></label>
       <label class="check"><input type="checkbox" id="exOpenAfter" title="Open the recordings folder in your file manager when the export finishes"> Open the folder when the export is done</label>
+      <label class="check" id="exWhenPluggedRow" title="On battery, Export waits in Exports &amp; Uploads as “Waiting for power” and starts by itself once the charger is connected (also after closing the app). On AC power it starts at once."><input type="checkbox" id="exWhenPlugged"> Wait for the charger before exporting on battery</label>
     </fieldset>
   </div>
   <div class="ex-progress" id="exProgress" hidden aria-live="polite">
@@ -739,6 +740,7 @@
     <button type="button" id="exLoadDefault" hidden>Use my default</button>
     <span class="grow"></span>
     <span class="why" id="exGoWhy" aria-live="polite"></span>
+    <button type="button" id="exGoPlugged" class="big" title="On AC power it starts now. On battery it waits in Exports &amp; Uploads (“Waiting for power”) and starts by itself when the charger is connected — Start now anyway / Cancel there">🔌 Export when plugged in</button>
     <button type="button" id="exGo" class="primary big">Export</button>
   </menu>
 </form></dialog>

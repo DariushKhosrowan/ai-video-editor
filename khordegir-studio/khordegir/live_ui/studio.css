@@ -888,3 +888,7 @@ fieldset.sound-out { margin: 8px 0; }
 .read-speed { display: inline-flex; align-items: center; gap: 2px; }
 .read-speed .ctl { min-width: 28px; padding-left: 6px; padding-right: 6px; }
 .read-speed output { min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; cursor: pointer; color: var(--dim); font-size: 13px; }
+
+/* Export when plugged in: the option is off where the power source cannot be read */
+#exWhenPluggedRow.off { opacity: .55; }
+#exGoPlugged { margin-right: 8px; }

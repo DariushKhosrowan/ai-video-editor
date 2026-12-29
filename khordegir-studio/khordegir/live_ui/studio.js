@@ -2181,6 +2181,7 @@
     // only the take that is being recorded right now cannot be exported yet
     const busy = exRecBusy(rname);
     $("exGo").disabled = !rname || busy || !!blocked;
+    exPowerShow();
     $("exGo").title = busy ? "This take is being recorded — stop it first" : !rname ? "Record a take first" : blocked ? "This take's recorded picture is another project's slides" : ex.job ? "Another export is running — this one joins the queue" : "";
     $("exGoWhy").textContent = busy ? "This take is being recorded — stop it first" : !rname ? "Nothing to export yet — record a take (R)" : ex.job ? "Exporting — you can start another (it queues)"
       : blocked ? (pv.conflict ? pv.error : "The recorded picture shows another project — re-render the slides from this project") : "";
@@ -2242,6 +2243,8 @@
     const extras = String(p.exportExtras || "").split(",");
     ["exStills", "exCues", "exBuild", "exGolden"].forEach((id) => { $(id).checked = extras.includes($(id).value); });
     $("exOpenAfter").checked = !!p.exportOpen;
+    $("exWhenPlugged").checked = !!p.exportWhenPlugged;
+    exPower();
     $("exPublish").checked = !!p.exportPublish; $("exPubWhen").value = p.exportPubWhen === "custom" ? "custom" : "slot";
     $("exPubAtRow").hidden = $("exPubWhen").value !== "custom";
     ["exPubWhen", "exPubAt", "exPubForce"].forEach((id) => { $(id).disabled = !p.exportPublish; });
@@ -2495,6 +2498,41 @@
   };
   ["exStills", "exCues", "exBuild", "exGolden"].forEach((id) => $(id).addEventListener("change", () => exSet({ exportExtras: exExtras().join(",") }, true)));
   $("exOpenAfter").onchange = () => exSet({ exportOpen: $("exOpenAfter").checked }, true);
+  $("exWhenPlugged").onchange = () => { exSet({ exportWhenPlugged: $("exWhenPlugged").checked }, true); exPowerShow(); };
+  // ---- Export when plugged in (plugged.py): the server reads this computer's power source (sysfs / the desktop app /
+  // the OS); a plain browser that the server cannot read for adds navigator.getBattery(); nothing knows → disabled
+  var exPw = { state: "unknown", battery: null, hooked: false };  // var: exAvailability (above) may run before this line
+  async function exPower() {
+    try { Object.assign(exPw, await (await fetch("/live/power")).json()); } catch (_) {}
+    if (exPw.state === "unknown" && navigator.getBattery && !exPw.hooked) {
+      try {
+        const b = await navigator.getBattery();
+        exPw.hooked = true;
+        const send = async () => {
+          try {
+            Object.assign(exPw, await (await fetch("/live/power", { method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ onBattery: !b.charging, source: "browser", battery: Math.round((b.level || 0) * 100) }) })).json());
+          } catch (_) {}
+          exPowerShow();
+        };
+        b.addEventListener("chargingchange", send);
+        await send();
+      } catch (_) {}
+    }
+    exPowerShow();
+  }
+  function exPowerShow() {
+    if (!exPw) return;
+    const unknown = exPw.state === "unknown";
+    const tip = "This computer's power source cannot be read here (no battery information from the system or the browser) — exports start at once";
+    $("exGoPlugged").disabled = unknown || $("exGo").disabled;
+    $("exGoPlugged").title = unknown ? tip : $("exGoPlugged").dataset.tip || ($("exGoPlugged").dataset.tip = $("exGoPlugged").title);
+    $("exWhenPlugged").disabled = unknown;
+    $("exWhenPluggedRow").classList.toggle("off", unknown);
+    if (unknown) $("exWhenPluggedRow").title = tip;
+    $("exGo").textContent = !unknown && exPw.state === "battery" && $("exWhenPlugged").checked ? "Export (waits for the charger)" : "Export";
+  }
+  window.studio.exPower = { refresh: exPower, state: () => Object.assign({}, exPw) };  // tests
   $("exPublish").onchange = () => { exSet({ exportPublish: $("exPublish").checked }, true); exUpShow(); };
   // the upload fields (title, description, tags, playlist, AI content) right here when Upload is ticked; edits are saved
   const exUp = window.KhUploadFields ? KhUploadFields.make($("exUpFields"), {}) : null;
@@ -2638,7 +2676,12 @@
     try { await exGo((b) => { body = b; }); }
     catch (e) { exFailed(window.KhError ? KhError.fromException(e, "Export dialog (exGo)", body) : { message: String(e && e.message || e) }); }
   };
-  async function exGo(keep) {
+  $("exGoPlugged").onclick = async () => {  // Export when plugged in: this once, whatever the setting says
+    let body = null;
+    try { await exGo((b) => { body = b; }, { plugged: true }); }
+    catch (e) { exFailed(window.KhError ? KhError.fromException(e, "Export dialog (exGoPlugged)", body) : { message: String(e && e.message || e) }); }
+  };
+  async function exGo(keep, opt) {
     const recording = exRecording();
     if (exRecBusy(recording)) { setStatus("This take is being recorded — stop it first (another take can be exported now)", true); return; }
     if (!recording) { setStatus("No recording yet — press R to record a take first", true); return; }
@@ -2646,7 +2689,8 @@
     const name = $("exName").value.trim();
     const body = { prefs, recording, crisp: $("exVidCrisp").checked && !$("exVidCrisp").disabled, quality: $("exQuality").value,
       name: name.replace(/\.mp4$/i, "") === ex.autoName ? "" : name, extras: exExtras(),
-      voiceFile: exUseVoiceFile(), voiceFileLufs: prefs.voiceFileLufs !== false ? -16 : "off" };
+      voiceFile: exUseVoiceFile(), voiceFileLufs: prefs.voiceFileLufs !== false ? -16 : "off",
+      whenPlugged: !!((opt && opt.plugged) || $("exWhenPlugged").checked) };
     keep(body);
     try { body.publish = exPublishBody(); } catch (e) { setStatus("Upload after export: " + e.message, true); $("exPubAt").focus(); return; }
     if (body.publish && exUp) {  // your last edit is saved before the export starts; a field YouTube would refuse stops it now
@@ -2668,6 +2712,8 @@
       return;
     }
     exWatch(r, body);
+    if (body.whenPlugged && r.power && r.power.state === "battery")
+      setStatus("On battery — the export waits for the charger and starts by itself when you plug in (Exports & Uploads: Start now anyway · Cancel)");
   }
   function exReset() {
     $("exStep").hidden = true; $("exStep").classList.remove("ex-err");
