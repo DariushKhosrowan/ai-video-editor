@@ -464,7 +464,7 @@ def render_project(
         if "browser" not in pw_state:
             pw_state["pw"] = sync_playwright().start()
             pw = pw_state["pw"]
-            pw_state["browser"] = launch_chromium(pw, deterministic=True)  # frames: pure functions of the DOM (browser.py)
+            pw_state["browser"] = launch_chromium(pw)
         return pw_state["browser"]
 
     def media_inputs(obj: Any) -> List[Path]:
