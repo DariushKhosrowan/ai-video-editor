@@ -41,7 +41,7 @@ unpushed.
 | **4.1** | Timeline engine: one template `history_timeline` rendering `chronology` on a BCE/CE axis — parallel `lanes`, period bars + point events, adaptive ticks (never a year 0), uncertain ends drawn honestly (circa feather, decade/century band, open chevron, unknown "?" stub), certainty styling, deterministic stacking, playhead, camera over time, explicit reveals; `timeline_math.py` ↔ JS twin parity; validation; real example | **Done** — merged into the feature branch (contract `hsd/1.3.0`, engine `1.4.0`) | Phase 2 |
 | **4.2** | Historical networks: trade and migration — scene `network` settings, `hubs` at sites (importance, kind), `links` between hubs (goods / migrating groups, direction, ordinal volume claim with its own certainty — never an invented number; via / curve geometry on the 2.2 arc-length code), `reveal_network` (listed / date order, stagger) and `highlight_path` events, deterministic flow marks, hub pulses, legend rows; JS twin `stage/history-network.js` with node parity; drawn in `history_map` map mode; example `history-trade-network` (Red Sea and caravan trade of the Roman Near East) | **Done** — merged into the feature branch after 2.3 and 3.2 (contract `hsd/1.8.0`: `network`, `hubs`, `links`, event `order` in `FIELD_SINCE`, event `path` shared with 3.2 at 1.7; engine `1.9.0`; SCENE-DATA-CONTRACT §11.15) | Phase 3 |
 | **5.1** | Evidence / reconstruction provenance + on-screen labels: a scene's `evidence` records (what each still / document / object is — authentic, replica, restoration, reconstruction, illustrative, synthetic — its asset, sources, the date of the thing (not of the image), where it is held or what it is based on), an honest on-screen provenance label drawn by a new `history_evidence` template (never by the frozen `evidence_doc` / `parallax_photo`), lint that no reconstruction is presented as evidence | **Done** — branch `feat/history-5.1-evidence`, merged into the feature branch (86a4fd1): contract `hsd/1.12.0` (`evidence`, `evidence_view` in `FIELD_SINCE`), engine `1.13.0`, template `history_evidence`, SCENE-DATA-CONTRACT §11.19, example `history-evidence` | Phase 5 |
-| **5.2** | Annotations on images and documents: points, boxes, underlines and callouts in image space on a `history_evidence` still, sourced, timed by events, collision-checked | Planned | Phase 5 |
+| **5.2** | Annotations on images and documents: points, boxes, underlines and callouts in image space on a `history_evidence` still, sourced, timed by events, collision-checked | **Done** — branch `feat/history-5.2-annotations`, merged into the feature branch: contract `hsd/1.13.0` (`evidence_annotations`, actions `reveal_annotation` / `hide_annotation`), engine `1.14.0`, `khordegir/history/annotate.py` + JS twin in `history_evidence`, SCENE-DATA-CONTRACT §11.20, example `history-annotations` | Phase 5 |
 | **5.3** | Documentary scene transitions: map ↔ evidence ↔ timeline hand-overs (match cut on a place, push into a document, carry the paper), lint for continuity | Planned | Phase 5 |
 | **5.4** | Living-scene template reuse: everyday-life beats from the existing layers / parallax / photo templates through additive `history_*` wrappers (no edits to viral-v1/v2-locked templates), with reconstruction labels | Planned | Phase 5 |
 | **5.5** | Five demo projects mixing maps, timeline, evidence, reconstruction and living scenes, each sourced, linted and rendered twice | Planned | Phase 5 |
@@ -58,6 +58,25 @@ checkpoint" and "Phase 2.4 portrait framing"). Next: **5** documentary visual sy
 above). Constraint for every Phase 5 step: `evidence_doc`, `parallax_photo` and the other viral-v1/v2-locked
 templates are not edited — new behaviour goes into new `history_*` code, or a lock is re-frozen additively (as 2.4
 did for `stage/core.js`).
+
+### Phase 5.2 acceptance (verified 2026-12-29, branch `feat/history-5.2-annotations`)
+
+- [x] Scene collection `evidence_annotations` (shape point / circle / box / polygon / underline / detail in image
+      fractions, label, reading observation / interpretation, transcription / translation / credit strip, zoom,
+      callout, certainty, sources) and events `reveal_annotation` / `hide_annotation`; contract `hsd/1.13.0`,
+      engine `1.14.0`.
+- [x] Drawn by `history_evidence` (no viral-v1/v2-locked file edited; `catalog --check` lock OK): marks, leaders,
+      callout labels, detail insets (crop of the same image, zoom shrinks to fit), strips, all in the image group
+      and under the provenance tag; interpretations dashed and labelled "interpretation" (+ uncertain / disputed).
+- [x] Placement reuses the label placer's measuring, safe frame and collision rule; time-span aware; leaders never
+      cross a text box; a callout with no free place is dropped with its mark (WARN).
+- [x] Lint: geometry outside the image; annotation on an image without an evidence record; uncited claim (label,
+      transcription, translation); a mark over the provenance tag; event targets / duplicates / order / slide end;
+      strips together, marks under a strip, raster over-magnification, cut text (WARN).
+- [x] Python ↔ JS plan and progress bit-identical (3 sizes, 4 variants, every shape); real stage draws the planned
+      boxes at 16:9 and 9:16, nothing wraps; the 5.1 example renders the same bytes as before.
+- [x] Example `history-annotations` lints clean and renders the same bytes twice per format (HANDOFF "Phase 5.2").
+- [ ] Not yet: content-aware callout placement (a label may cover image content when no paper is free — 9:16).
 
 ### Phase 5.1 acceptance (verified 2026-12-29, branch `feat/history-5.1-evidence`)
 

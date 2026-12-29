@@ -1131,6 +1131,7 @@ evidence_annotations:                       # scene collection (not `annotations
     translation: "Received ten bales of raw silk"
     credit: "Editorial transcription and translation of the fixture's own text"
     # zoom: 2                               # detail only, 1.25 … 4 (shrinks to fit, see below)
+    # callout: near                         # near (default) | paper: always prefer the paper around the image
     certainty: medium
     source_refs: [src.editorial.annotations]
 events:
@@ -1145,7 +1146,9 @@ with a leader line from the mark's edge; its text is the label, plus — in rust
 image, never a different picture) with a band "label · ×zoom" and the qualifier on a second line. A transcription /
 translation strip sits inside the image's bottom edge: "“transcription”", "Translation: …", the credit. Everything is
 a child of the image group (it fades with the image) and is inserted **before the provenance tag**, so the tag is
-always drawn on top. A slide without annotations builds exactly the 5.1 DOM.
+always drawn on top. A slide without annotations builds exactly the 5.1 DOM. The annotation layer is removed and re-inserted every frame so it and the image
+under it are re-rasterised whole (a partial raster of a fading label over the image differed between two renders —
+the same cure as `history_map`'s `data-frame-wrap`, Round 2).
 
 **Timing.** An annotation no event targets is shown with the image. `reveal_annotation` draws the mark over the first
 60 % of `duration_s` (solid strokes draw on along their perimeter; dashed ones fade) and the leader + label / inset /
@@ -1159,8 +1162,8 @@ each other (the tag and caption always). Order: strips; detail insets (first fre
 below it, then inside its corners; the zoom is capped to 85 % of the frame width / 25 % of its height and shrinks ×0.8
 up to three times until it fits); callout labels (the label placer's measuring `labels.text_width`, safe frame
 `labels.MARGIN`, collision rule `labels._hit` and list order as rank: first the two rings of 8 slots around the mark
-that are off the image, then the paper beside / above / below the image (only with a leader ≤ 360 px), then the ring
-slots on the image). A candidate is refused when it overlaps the tag, the caption, a mark, a strip, an inset or a
+that are off the image, then the paper beside / above / below the image (three rows; only with a leader ≤ 360 px
+unless `callout: paper`), then the ring slots on the image). A candidate is refused when it overlaps the tag, the caption, a mark, a strip, an inset or a
 label, when its leader would cross a text box (tag, caption, strip, label, inset — Liang–Barsky), or when an earlier
 leader crosses it. A callout or inset with no free place is **dropped with its mark** (never an unexplained mark).
 
