@@ -27,6 +27,7 @@ from typing import Any, Callable, Dict, Iterator, List, Optional, Tuple
 import numpy as np
 
 from . import matting as mt
+from . import presenter_integrate as pi
 from . import presenter_studio as ps
 
 F32 = np.float32
@@ -174,6 +175,21 @@ class Look:
         my = 0.299 * mean[0] + 0.587 * mean[1] + 0.114 * mean[2] if mean else 0.32
         self.subject = float(L.get("subjectLuma") or max(0.34, min(0.52, 0.30 + my * 0.55)))
         self.mirror = bool(o.get("mirror", False))
+        # "into the room" integration (Dark studio looks): presenter_integrate.py
+        it = L.get("integrate") or {}
+        self.integrate = bool(it)
+        self.edge_extend = float(it.get("edgeExtend", 0))
+        self.edge_soften = float(it.get("edgeSoften", 0))
+        self.falloff = float(o.get("falloff", it.get("falloff", 0)))
+        self.ambient_k = float(it.get("ambient", 0))
+        self.ambient = np.array(mean if mean else [0.5, 0.5, 0.5], F32)
+        self.ao = float(o.get("ao", it.get("ao", 0)))
+        self.ao_radius = float(it.get("aoRadius", 0.05))
+        self.contact = float(it.get("contact", 0))
+        self.frame_grain = float(o.get("frameGrain", it.get("frameGrain", 0)))
+        self.vignette = float(it.get("vignette", 0))
+        self.breathe = float(it.get("breathe", 0))
+        self.breathe_period = float(it.get("breathePeriod", 26))
 
 
 class Grader:
@@ -206,12 +222,20 @@ class Grader:
         self.n += 1
 
 
-def grade_person(frame: np.ndarray, alpha: np.ndarray, plate: np.ndarray, look: Look, gr: Grader, rng: np.random.Generator) -> Tuple[np.ndarray, np.ndarray]:
+def grade_person(frame: np.ndarray, alpha: np.ndarray, plate: np.ndarray, look: Look, gr: Grader, rng: np.random.Generator,
+                 raw: Optional[np.ndarray] = None) -> Tuple[np.ndarray, np.ndarray]:
     """(premultiplied rgb, alpha) of the person at camera resolution, with the look applied."""
     a = np.clip(alpha, 0, 1).astype(F32)
     c = frame.astype(F32)
     # ``frame`` is already de-haloed (Matter.foreground / matting.unmix_edges): un-mixing it a second time pushed dark
     # hair edges to black (a dark ring on the Black set) and bright edges to white; ``plate`` is kept for the API
+    h, w = a.shape
+    if look.edge_extend > 0:  # the matte tail over plain wall is not him (a glow / pale halo on a dark set)
+        a = pi.wall_choke(a, (raw if raw is not None else frame).astype(F32), plate if raw is not None else None)
+    if look.edge_soften > 0:  # the matte edge as soft as the camera picture (before the colour fix: it widens the edge)
+        a = pi.soften_alpha(a, look.edge_soften * w / 1280)
+    if look.edge_extend > 0:  # wall residue / un-mix clip on the edge → the person's own colour from just inside
+        c = pi.edge_extend(c, a, look.edge_extend)
     # grade
     c = c * gr.wb[None, None, :] * (2.0 ** (look.exposure + gr.exp))
     c = c * np.array([1 + look.warmth * 0.5, 1 + look.tint * 0.5, 1 - look.warmth * 0.5], F32)
@@ -219,8 +243,15 @@ def grade_person(frame: np.ndarray, alpha: np.ndarray, plate: np.ndarray, look: 
     y = mt.luma(c)[..., None]
     c = y + (c - y) * look.sat
     # relight across the person's box + rim on the edges facing the light
-    h, w = a.shape
     x0, y0, x1, y1 = ps.bbox_from_alpha(mt.resize(a, 64, 36))
+    if look.integrate:
+        c = pi.relight(c, a, (x0, y0, x1, y1), look.dir, look.light_color, look.strength, look.falloff, look.ambient, look.ambient_k)
+        c = pi.rim_light(c, a, look.dir, look.rim_color, look.rim)
+        c = np.clip(c, 0, 1)
+        if look.grain > 0:
+            c = np.clip(c + rng.normal(0, 1, a.shape).astype(F32)[..., None] * 0.29 * look.grain * (0.3 + 0.7 * c), 0, 1)
+        a = a ** look.gamma if look.gamma != 1 else a
+        return (c * a[..., None]).astype(F32), a.astype(F32)
     yy, xx = np.mgrid[0:h, 0:w].astype(F32)
     pcx = (xx / w - (x0 + x1) / 2) / max(0.05, x1 - x0)
     pcy = (yy / h - (y0 + y1) / 2) / max(0.05, y1 - y0)
@@ -369,11 +400,14 @@ def _gradient() -> np.ndarray:
 
 
 def composite(bg: np.ndarray, blur: np.ndarray, prgb: np.ndarray, a: np.ndarray, look: Look, fg: Optional[Tuple[np.ndarray, np.ndarray]] = None,
-              opacity: float = 1.0, shadow_off: Optional[Tuple[float, float]] = None) -> np.ndarray:
-    """The person (already placed, premultiplied) over the background, with shadow, light wrap and the foreground."""
+              opacity: float = 1.0, shadow_off: Optional[Tuple[float, float]] = None, rng: Optional[np.random.Generator] = None) -> np.ndarray:
+    """The person (already placed, premultiplied) over the background, with shadow, light wrap and the foreground.
+    Integrated looks also get the room's occlusion around him, then one vignette and one grain over the whole frame."""
     a = a * opacity
     p = prgb * opacity
     out = bg
+    if look.ao > 0 or look.contact > 0:
+        out = out * (1 - pi.occlusion(a, look.ao, look.ao_radius, look.contact, look.dir)[..., None])
     if look.shadow > 0:
         dx = int(round((shadow_off or (-look.dir[0] * 0.02, 0.0))[0] * OUT_W * 0.5))
         dy = int(round((shadow_off or (0.0, abs(look.dir[1]) * 0.02 + 0.01))[1] * OUT_H * 0.5))
@@ -389,6 +423,10 @@ def composite(bg: np.ndarray, blur: np.ndarray, prgb: np.ndarray, a: np.ndarray,
     if fg is not None:
         rgb, fa = fg
         out = out * (1 - fa[..., None]) + rgb * fa[..., None]
+    if look.vignette > 0:
+        out = out * pi.vignette_mul(out.shape[1], out.shape[0], look.vignette)[..., None]
+    if look.frame_grain > 0:
+        out = pi.frame_grain(out, look.frame_grain, rng if rng is not None else np.random.default_rng(7))
     return np.clip(out, 0, 1).astype(F32)
 
 
@@ -454,6 +492,7 @@ class Renderer:
         self.looks: Dict[str, Look] = {}
         fr = ps.resolve_look("neutral").get("framing", {})
         calm = ps.is_calm(data)
+        self.calm = calm
         self.reframer = ps.Reframer(fr.get("tauCalm", 3.0) if calm else fr.get("tau", 1.2), fr.get("deadzone", 0.03))
         self.auto_frame = side.get("autoFrame", True) is not False
         self.prev_state: Optional[Dict[str, Any]] = None
@@ -483,7 +522,7 @@ class Renderer:
         a = self.matter.alpha(cam, seg, model=self.model is not None)
         fgc = self.matter.foreground(cam, a)
         self.grader.update(cam, a, lk)
-        prgb, pa = grade_person(fgc, a, self.matter.plate, lk, self.grader, self.rng)
+        prgb, pa = grade_person(fgc, a, self.matter.plate, lk, self.grader, self.rng, raw=cam)
         # framing (same rules as live), eased across a layout change
         sk = {k: state.get(k) for k in ("look", "layout", "bg", "pos", "size")}
         bbox = ps.bbox_from_alpha(mt.resize(a, 64, 36)) if self.auto_frame else (0.3, 0.12, 0.7, 1.0)
@@ -511,7 +550,9 @@ class Renderer:
         if opacity <= 0.001:
             return stage if stage is not None else bg
         P, A = place(prgb, pa, rect, mirror=lk.mirror)
-        return composite(bg, blur, P, A, lk, fg, opacity)
+        if lk.breathe > 0 and self.calm and lay == "full":  # calm episodes only: the room breathes, very slowly
+            bg = pi.breathe(bg, t, lk.breathe, lk.breathe_period)
+        return composite(bg, blur, P, A, lk, fg, opacity, rng=self.rng)
 
 
 def render_take(take: Path, out: Path, *, data: Dict[str, Any], visuals: Optional[Path] = None, quality: str = "hq", use_model: bool = True,

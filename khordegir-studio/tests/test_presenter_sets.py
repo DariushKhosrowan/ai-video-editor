@@ -67,10 +67,11 @@ def test_black_and_neutral_backdrops_are_simple_and_natural():
 def test_black_neutral_keys_and_full_default():
     assert ps.parse_bg("black") == {"kind": "set", "ref": "black"} and ps.parse_bg("neutral") == {"kind": "set", "ref": "neutral"}
     assert ps.find_preset("Black")["id"] == "black" and ps.find_preset("grey")["id"] == "neutral"
-    assert [p["id"] for p in ps.presets()][:2] == ["black", "neutral"]
-    # Alt+4 / presenter: full from the corner bubble (no backdrop of its own) lands on Neutral
+    ids = [p["id"] for p in ps.presets()]
+    assert ids[:5] == ["dark-studio", "dark-studio-warm", "dark-studio-cool", "black", "neutral"]
+    # Alt+4 / presenter: full from the corner bubble (no backdrop of its own) lands on the Dark studio (the default)
     st = ps.apply_spec({"layout": "corner", "bg": "none", "look": "corner-bubble"}, {"layout": "full"})
-    assert st["layout"] == "full" and st["bg"] == "set:neutral"
+    assert st["layout"] == "full" and st["bg"] == "set:dark-studio"
     st = ps.apply_spec(st, {"bg": "black"})
     assert st["bg"] == "black" and ps.parse_bg(st["bg"])["ref"] == "black"
     # a beat can ask for it in video.yaml
