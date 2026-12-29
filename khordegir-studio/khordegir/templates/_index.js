@@ -11351,6 +11351,76 @@ window.TEMPLATE_INDEX = [
   }
  },
  {
+  "name": "history_evidence",
+  "js": "../templates/history_evidence/template.js",
+  "schema": {
+   "name": "history_evidence",
+   "label": "History evidence still (original, replica, reconstruction or illustration — always labelled)",
+   "aliases": [
+    "historical_evidence",
+    "evidence_still",
+    "سند_تاریخی"
+   ],
+   "category": "history",
+   "order": 74,
+   "version": 1,
+   "history_scene": true,
+   "description": "سند تاریخی · Historical documentary evidence still (HSD 1.12, Phase 5.1). Shows ONE evidence record from the scene's `evidence` list (evidence_view.show): the registry image fitted on the atlas paper, a provenance tag in its top-left corner that says what it is — ORIGINAL / ARCHIVAL PHOTOGRAPH / RESTORED ORIGINAL / REPLICA / RECONSTRUCTION / ILLUSTRATION / SYNTHETIC FIXTURE with a plain qualifier — and a caption card (label · date of the thing, where it is held or what a reconstruction is based on, the asset credit). The tag fades in and out with the image, so a reconstruction is never on screen unlabelled; lint refuses an image shown as more authentic than its registry record, a reconstruction passed off as a photograph, an accession number without a museum / archive record, and a hidden tag on anything but an original.",
+   "fields": [
+    {
+     "key": "evidence",
+     "label": "evidence [{id, kind, status, label, asset_ref, certainty, date, date_label, holder, accession, basis, source_refs}] — what each still IS",
+     "type": "list",
+     "max_items": 12
+    },
+    {
+     "key": "evidence_view",
+     "label": "evidence_view {show: <evidence id>, provenance: shown | hidden (originals only), caption: shown | hidden}",
+     "type": "text"
+    },
+    {
+     "key": "id",
+     "label": "Scene id (stable slug)",
+     "type": "text"
+    },
+    {
+     "key": "contract",
+     "label": "Scene contract (optional; else the project's history.contract)",
+     "type": "text"
+    },
+    {
+     "key": "source_refs",
+     "label": "Scene sources",
+     "type": "list"
+    }
+   ],
+   "example": {
+    "template": "history_evidence",
+    "say": "No one photographed a caravanserai in use in the 1600s; this is a drawing.",
+    "duration": 6,
+    "id": "scene.example.caravanserai",
+    "seed": 1,
+    "evidence": [
+     {
+      "id": "ev.example.courtyard",
+      "kind": "site",
+      "status": "illustrative",
+      "label": "A caravanserai courtyard",
+      "asset_ref": "illus.synthetic.caravanserai",
+      "basis": "a generic four-iwan courtyard drawn for this example, not a specific building",
+      "certainty": "low",
+      "source_refs": [
+       "src.example.note"
+      ]
+     }
+    ],
+    "evidence_view": {
+     "show": "ev.example.courtyard"
+    }
+   }
+  }
+ },
+ {
   "name": "radar_spider",
   "js": "../templates/radar_spider/template.js",
   "schema": {

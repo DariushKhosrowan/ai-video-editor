@@ -372,6 +372,9 @@ def validate_scene(scene: Any, ctx: Optional[SceneContext] = None, strict_keys: 
     if scene.get("chronology_order") == "chronological":
         out.extend(chronology_issues(ordered))
     out.extend(map_issues(scene, ctx, declared))
+    if scene.get("evidence") is not None or scene.get("evidence_view") is not None:  # Phase 5.1 provenance
+        from . import evidence as EV
+        out.extend(EV.evidence_issues(scene, ctx.registry, ctx.source_types, bool(ctx.source_types)))
     from .units import unit_issues  # Phase 3.1: sides, units, unit packs, strengths, formations
     out.extend(unit_issues(scene, ctx))
     if any(k in scene for k in ("polities", "features", "events")):  # Phase 2.3: polities, territory states + events
@@ -583,6 +586,11 @@ def slide_scene_issues(vdir: Path, doc: Dict[str, Any], slides: List[Any], schem
                 except Exception:  # invalid data is reported by validate_scene above
                     pass
                 res.extend((idx, lvl, f"history scene: {msg}") for lvl, msg in framing_issues(s, fmt, ref))
+        if aliases.get(str(s.get("template", "")).strip()) == "history_evidence":  # Phase 5.1: one record on screen
+            from . import evidence as EV
+            res.extend((idx, lvl, f"history scene: {msg}") for lvl, msg in EV.slide_issues(s))
+        elif s.get("evidence_view") is not None:
+            res.append((idx, "WARN", "history scene: evidence_view is drawn by the history_evidence template only"))
         if s.get("map_transition") is not None:  # Phase 2.4: transitions between map beats (transitions.py)
             from .transitions import field_issues as _mt_issues
             res.extend((idx, lvl, f"history scene: {msg}") for lvl, msg in _mt_issues(s))

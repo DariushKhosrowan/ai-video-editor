@@ -78,6 +78,44 @@
       "category": "unit_symbols",
       "themes": ["mazda-living-atlas"],
       "notes": "Generic role silhouettes, deliberately simplified; not a depiction of any specific army's equipment, never evidence. 14 unit types."
+    },
+    {
+      "id": "illus.synthetic.caravanserai",
+      "name": "Synthetic caravanserai courtyard (development illustration)",
+      "kind": "illustration",
+      "file": "synthetic/caravanserai-courtyard.svg",
+      "sha256": "36564fa43951d7e0874cabdda936ff037eb19ce0a1a3ae20a7e9e6ae1b323b5a",
+      "attribution": "Own schematic drawing; not a specific building",
+      "reconstruction": "illustrative",
+      "period": "none (generic, schematic)",
+      "region": "none (generic)",
+      "category": "illustration",
+      "dimensions": [1600, 1000],
+      "notes": "Generic four-iwan courtyard with arcades, pool, pack animals and bales; drawn for Phase 5.1 tests and the history-evidence example. Never present as a record of a real place.",
+      "license": "MIT (repository LICENSE); synthetic fixture, no third-party content",
+      "creator": "Khordegir Studio contributors (hand-written vector geometry)",
+      "rights_status": "synthetic",
+      "themes": ["mazda-living-atlas"],
+      "format": "svg"
+    },
+    {
+      "id": "illus.synthetic.tablet",
+      "name": "Synthetic clay tablet (development fixture)",
+      "kind": "illustration",
+      "file": "synthetic/clay-tablet.svg",
+      "sha256": "44f7b610c839ccadf33c1de21a313558cd65e598ed4d890106dcbfaf5bb49ac9",
+      "attribution": "Own synthetic drawing; the marks are random and mean nothing",
+      "reconstruction": "synthetic",
+      "period": "none (synthetic)",
+      "region": "none (synthetic)",
+      "category": "illustration",
+      "dimensions": [1200, 1200],
+      "notes": "Random wedge-like marks on a tablet shape, seeded; a fixture for provenance tests. Not writing, not an object.",
+      "license": "MIT (repository LICENSE); synthetic fixture, no third-party content",
+      "creator": "Khordegir Studio contributors (hand-written vector geometry)",
+      "rights_status": "synthetic",
+      "themes": ["mazda-living-atlas"],
+      "format": "svg"
     }
   ]
 }
