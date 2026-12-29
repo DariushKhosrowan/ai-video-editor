@@ -191,6 +191,7 @@
     if (window.KhordegirLive && KhordegirLive.setBindings) KhordegirLive.setBindings(Object.keys(custom).length ? custom : null);
     const sf = $("stageFrame");
     document.body.classList.toggle("visuals-off", !!prefs.visualsOff); $("mVisualsOff").checked = !!prefs.visualsOff; voChip();
+    if ($("pVisualsOff")) $("pVisualsOff").checked = !!prefs.visualsOff;
     if (typeof vibeApply === "function") vibeApply();
     if (prefs.visualsOff) { $("nextThumb").hidden = true; if ($("thNext").getAttribute("src")) $("thNext").removeAttribute("src"); }
     // Upload-only mode unloads the stage page: no WebGL / canvas / animation loop runs at all until Resume app
@@ -4334,6 +4335,16 @@ function _bytesRate(r) {
   }
   window.studio.setVisualsOff = setVisualsOff;
   $("mVisualsOff").onchange = () => setVisualsOff($("mVisualsOff").checked);
+  // the same switch in Preferences → Prompter (where people look for it first); applies at once, like the View menu
+  if ($("pVisualsOff")) $("pVisualsOff").onchange = () => { setVisualsOff($("pVisualsOff").checked); $("pVisualsOff").checked = !!prefs.visualsOff; };
+  // Camera & cutout panel's one-click fixes (presenter/camera-panel.js): reload the stage page, show the stage again
+  window.studio.stageLoads = 0;
+  window.studio.restartStage = () => {
+    const sf = $("stageFrame"); window.studio.stageLoads += 1;
+    sf.setAttribute("src", "about:blank"); applyPrefs();
+  };
+  window.studio.setLayout = (l) => { prefs.layout = l; save(); };
+  window.studio.projView = () => projOn;
   $("bBatteryOn").onclick = () => setVisualsOff(true, "on battery");
   $("bBatteryNo").onclick = () => { $("batteryOffer").hidden = true; batteryDismissed = true; };
 

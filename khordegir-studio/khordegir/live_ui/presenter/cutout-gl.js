@@ -9,6 +9,7 @@
    All matting runs at a reduced "processing" size (default 640×360, 480×270 in low power); the composite samples the
    camera at full size and the matte with bilinear upsampling. A 32×18 stats pass (every ~10 frames) gives the
    person's box (auto-framing), the person's and the wall's mean colour (auto colour match / white balance).
+   Without a calibrated plate the wall is learned from the picture (64×36 cells, every 6 frames — see _autoPlate).
 
    new KhCutout(canvas, {procW, procH}) · .setSource(video|canvas|img) · .setPlate(source|null) · .setMask(Uint8Array, w, h)
    .setParams({...}) · .setView("cutout"|"before"|"matte") · .setRect({x,y,w,h}) · .setBackground(img|canvas|null, [r,g,b])
@@ -33,7 +34,7 @@
   float ss(float a, float b, float x) { return smoothstep(a, b, x); }`;
   const FS_KEY = HEAD + `
   uniform sampler2D u_cam, u_plate, u_mask; uniform vec2 u_px, u_mpx; uniform float u_chroma, u_shadow, u_soft, u_luma, u_trust;
-  uniform int u_hasMask, u_mirror; uniform float u_gate;
+  uniform int u_hasMask, u_mirror; uniform float u_gate, u_auto;
   vec2 cn(vec3 c, float y) { return vec2((c.b - y) * 0.564, (c.r - y) * 0.713) / max(y, 0.06); }
   void main() {
     vec2 q = u_mirror == 1 ? vec2(1.0 - uv.x, uv.y) : uv;
@@ -42,7 +43,7 @@
     float dc = length(cn(c, yf) - cn(pl, yp)) * yp * clamp(yf / 0.25, 0.0, 1.0);
     float r = yf / yp;
     float key = max(max(ss(u_chroma * 0.6, u_chroma * 1.6, dc), 1.0 - ss(u_shadow - u_soft, u_shadow + u_soft, r)),
-                    ss(1.0 + u_luma * 0.25, 1.0 + u_luma * 0.6, r));
+                    ss(1.0 + u_luma * (0.25 + 1.2 * u_auto), 1.0 + u_luma * (0.6 + 2.0 * u_auto), r));
     float a = key, fm = 0.0;
     if (u_hasMask == 1) {
       // grey dilate (gate) / erode (core) of the low-res mask, radius in processing pixels like matting.py
@@ -249,6 +250,18 @@
       c += texture(u_cam, q + d).rgb; a += texture(u_alpha, uv + d).r; k += texture(u_key, uv + d).a; m += texture(u_mask, q + d).r; }
     o = u_part == 0 ? vec4(c / 16.0, a / 16.0) : vec4(k / 16.0, m / 16.0, 0.0, 1.0); }`;
 
+  // the wall estimate (no calibrated plate): 64×36 cells of the camera (camera orientation) — part 0: mean colour;
+  // part 1: the person mask (dilated) and the matte at that cell (the matte is stored mirrored when u_mirror)
+  const FS_AUTOPLATE = HEAD + `
+  uniform sampler2D u_cam, u_alpha, u_mask, u_key; uniform int u_mirror, u_part, u_hasMask;
+  void main() { vec2 qa = u_mirror == 1 ? vec2(1.0 - uv.x, uv.y) : uv;
+    vec3 c = vec3(0.0); float a = 0.0, m = 0.0, st = 0.0;
+    for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) { vec2 d = (vec2(i, j) - 1.5) / vec2(256.0, 144.0);
+      c += texture(u_cam, uv + d).rgb; a = max(a, texture(u_alpha, qa + d).r); st += texture(u_key, qa + d).a; }
+    if (u_hasMask == 1) for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) m = max(m, texture(u_mask, uv + vec2(i, j) / vec2(64.0, 36.0)).r);
+    o = u_part == 0 ? vec4(c / 16.0, 1.0) : vec4(m, a, st / 16.0, 1.0); }`;
+  const AP_W = 64, AP_H = 36;
+
   const DEF = { chroma: 0.05, luma: 0.30, shadow: 0.62, softness: 0.06, choke: 0.04, feather: 1.2, temporal: 0.55, despill: 0.85,
     segTrust: 0.85, exposure: 0, warmth: 0, tint: 0, contrast: 1, saturation: 1, autoMatch: 0.7, lightDir: [-0.6, -0.3],
     lightColor: [1, 0.95, 0.88], lightStrength: 0.1, rim: 0.1, rimColor: [1, 0.92, 0.8], wrap: 0.35, shadowAmt: 0.3,
@@ -273,6 +286,9 @@
       this._fill(this.tPlate, [236, 233, 226, 255]); this._fill(this.tMask, [0, 0, 0, 255]);
       this.hasMask = false; this.hasPlate = false; this.hasBg = false; this.bgColor = [0.5, 0.5, 0.5];
       this.hasPrev = false; this.src = null; this.gate = 0; // the model earns the right to gate (see _stats)
+      // no calibrated wall: the wall is learned from the picture itself (_autoPlate) — opts.autoPlate === false keeps
+      // the fixed off-white plate of old
+      this.autoOn = opts.autoPlate !== false; this.ap = null;
     }
     _sh(type, src) { const gl = this.gl, s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
       if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
@@ -283,7 +299,7 @@
       return { p, u }; }
     _buildPrograms() {
       const gl = this.gl;
-      this.P = { key: this._prog(FS_KEY), refine: this._prog(FS_REFINE), blur: this._prog(FS_BLUR), temporal: this._prog(FS_TEMPORAL), comp: this._prog(FS_COMP), bg: this._prog(FS_BG), stats: this._prog(FS_STATS) };
+      this.P = { key: this._prog(FS_KEY), refine: this._prog(FS_REFINE), blur: this._prog(FS_BLUR), temporal: this._prog(FS_TEMPORAL), comp: this._prog(FS_COMP), bg: this._prog(FS_BG), stats: this._prog(FS_STATS), ap: this._prog(FS_AUTOPLATE) };
       this.vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
       this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -299,7 +315,7 @@
     _buildTargets() {
       const { pw, ph } = this;
       this.T = { key: this._target(pw, ph), ref: this._target(pw, ph), bh: this._target(pw, ph), bv: this._target(pw, ph),
-        tA: this._target(pw, ph, true), tB: this._target(pw, ph, true), stats: this._target(32, 18) };
+        tA: this._target(pw, ph, true), tB: this._target(pw, ph, true), stats: this._target(32, 18), ap: this._target(AP_W, AP_H) };
       this.cur = this.T.tA; this.prev = this.T.tB;
     }
     resizeProc(pw, ph) { if (pw === this.pw && ph === this.ph) return; this.pw = pw; this.ph = ph; this._buildTargets(); this.hasPrev = false; }
@@ -310,7 +326,7 @@
     setOpacity(a) { this.opacity = Math.max(0, Math.min(1, +a)); }
     _upload(t, src) { const gl = this.gl; gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); }
-    setPlate(src) { if (!src) { this.hasPlate = false; this._fill(this.tPlate, [236, 233, 226, 255]); return; } this._upload(this.tPlate, src); this.hasPlate = true; this.hasPrev = false; }
+    setPlate(src) { this.ap = null; if (!src) { this.hasPlate = false; this._fill(this.tPlate, [236, 233, 226, 255]); return; } this._upload(this.tPlate, src); this.hasPlate = true; this.hasPrev = false; }
     setMask(data, w, h) {
       const gl = this.gl;
       if (!data) { this.hasMask = false; return; }
@@ -339,7 +355,7 @@
       let P = this.P.key; gl.useProgram(P.p);
       this._bind(P, "u_cam", this.tCam, 0); this._bind(P, "u_plate", this.tPlate, 1); this._bind(P, "u_mask", this.tMask, 2);
       gl.uniform2fv(P.u.u_px, px); gl.uniform1f(P.u.u_chroma, p.chroma); gl.uniform1f(P.u.u_shadow, p.shadow); gl.uniform1f(P.u.u_soft, p.softness);
-      gl.uniform1f(P.u.u_luma, p.luma); gl.uniform1f(P.u.u_trust, p.segTrust); gl.uniform1f(P.u.u_gate, this.gate); gl.uniform1i(P.u.u_hasMask, this.hasMask ? 1 : 0); gl.uniform1i(P.u.u_mirror, p.mirror ? 1 : 0);
+      gl.uniform1f(P.u.u_luma, p.luma); gl.uniform1f(P.u.u_trust, p.segTrust); gl.uniform1f(P.u.u_gate, this.gate); gl.uniform1f(P.u.u_auto, this.autoPlateActive() ? 1 : 0); gl.uniform1i(P.u.u_hasMask, this.hasMask ? 1 : 0); gl.uniform1i(P.u.u_mirror, p.mirror ? 1 : 0);
       this._draw(P, this.T.key);
       P = this.P.refine; gl.useProgram(P.p); this._bind(P, "u_key", this.T.key.t, 0); gl.uniform2fv(P.u.u_px, px); gl.uniform1f(P.u.u_choke, p.choke);
       this._draw(P, this.T.ref);
@@ -355,6 +371,7 @@
       gl.bindTexture(gl.TEXTURE_2D, out.t); gl.generateMipmap(gl.TEXTURE_2D);
       this.prev = prev; this.cur = out; this.hasPrev = true; this.frame += 1;
       if (this.frame % 10 === 1) this._stats();
+      if (this.autoOn && !this.hasPlate && this.frame % 6 === 2) this._autoPlate();
       return true;
     }
     _stats() {
@@ -396,6 +413,59 @@
       }
       this.lastStats = st;
       return st;
+    }
+    autoPlateActive() { return !!(this.autoOn && !this.hasPlate && this.ap && this.ap.known > 0); }
+    // The wall without Calibrate wall: a dim room, a lamp, a grey wall are nothing like the fixed off-white plate, so
+    // the key kept half the room. Cells that are surely the wall — away from the person mask, or (no mask) already
+    // keyed out — are learned (running average, follows auto-exposure); the cells behind the person are filled from
+    // their neighbours. The key then compares each pixel with ITS wall: shadow-aware ratio + colour, as with a plate.
+    _autoPlate() {
+      const gl = this.gl, P = this.P.ap, n = AP_W * AP_H;
+      gl.useProgram(P.p);
+      this._bind(P, "u_cam", this.tCam, 0); this._bind(P, "u_alpha", this.cur.t, 1); this._bind(P, "u_mask", this.tMask, 2); this._bind(P, "u_key", this.T.key.t, 3);
+      gl.uniform1i(P.u.u_mirror, this.p.mirror ? 1 : 0); gl.uniform1i(P.u.u_hasMask, this.hasMask ? 1 : 0);
+      gl.uniform1i(P.u.u_part, 0); this._draw(P, this.T.ap);
+      const cam = new Uint8Array(n * 4); gl.readPixels(0, 0, AP_W, AP_H, gl.RGBA, gl.UNSIGNED_BYTE, cam);
+      gl.uniform1i(P.u.u_part, 1); this._draw(P, this.T.ap);
+      const ma = new Uint8Array(n * 4); gl.readPixels(0, 0, AP_W, AP_H, gl.RGBA, gl.UNSIGNED_BYTE, ma);
+      const ap = this.ap || (this.ap = { wall: new Float32Array(n * 3), conf: new Float32Array(n), known: 0, out: new Uint8Array(n * 4) });
+      const useMask = this.hasMask; // a mask that has arrived is the surest guide
+      let known = 0;
+      for (let i = 0; i < n; i++) {
+        const m = ma[i * 4] / 255, a = ma[i * 4 + 1] / 255, strong = ma[i * 4 + 2] / 255;
+        // never learn what is clearly not a wall (much darker than the wall estimate, or another colour): a person
+        // the model misses (turned away, a cartoon) must not fade into the plate
+        const wallCell = strong < 0.3 && (useMask ? m < 0.12 : a < 0.25);
+        if (wallCell) {
+          const k = ap.conf[i] > 0 ? 0.3 : 1;
+          for (let c = 0; c < 3; c++) ap.wall[i * 3 + c] += (cam[i * 4 + c] / 255 - ap.wall[i * 3 + c]) * k;
+          ap.conf[i] = 1;
+        }
+        if (ap.conf[i] > 0) known += 1;
+      }
+      ap.known = known;
+      if (known < n * 0.04) return; // too little wall seen yet: keep the plate as it is
+      // fill the unknown cells (behind the person) from the known ones: a few rounds of neighbour averaging
+      const fill = Float32Array.from(ap.wall), have = Uint8Array.from(ap.conf, (v) => (v > 0 ? 1 : 0));
+      for (let it = 0; it < 64; it++) {
+        let missing = 0;
+        const nf = Float32Array.from(fill), nh = Uint8Array.from(have);
+        for (let y = 0; y < AP_H; y++) for (let x = 0; x < AP_W; x++) {
+          const i = y * AP_W + x; if (have[i]) continue;
+          let s0 = 0, s1 = 0, s2 = 0, cnt = 0;
+          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+            const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= AP_W || yy >= AP_H) continue;
+            const j = yy * AP_W + xx; if (!have[j]) continue;
+            s0 += fill[j * 3]; s1 += fill[j * 3 + 1]; s2 += fill[j * 3 + 2]; cnt += 1;
+          }
+          if (cnt) { nf[i * 3] = s0 / cnt; nf[i * 3 + 1] = s1 / cnt; nf[i * 3 + 2] = s2 / cnt; nh[i] = 1; } else missing += 1;
+        }
+        fill.set(nf); have.set(nh);
+        if (!missing) break;
+      }
+      for (let i = 0; i < n; i++) for (let c = 0; c < 4; c++) ap.out[i * 4 + c] = c === 3 ? 255 : Math.round(Math.min(1, fill[i * 3 + c]) * 255);
+      gl.bindTexture(gl.TEXTURE_2D, this.tPlate); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, AP_W, AP_H, 0, gl.RGBA, gl.UNSIGNED_BYTE, ap.out);
     }
     stats() { return this.lastStats; }
     composite() {
@@ -444,7 +514,7 @@
       for (let i = 0; i < a.length; i++) a[i] = px[i * 4]; // processing targets are stored top row first
       return a;
     }
-    reset() { this.hasPrev = false; this.autoExp = 0; this.wb = [1, 1, 1]; }
+    reset() { this.hasPrev = false; this.autoExp = 0; this.wb = [1, 1, 1]; if (!this.hasPlate) { this.ap = null; this._fill(this.tPlate, [236, 233, 226, 255]); } }
   }
   KhCutout.DEFAULTS = DEF;
   // look (presets.json, resolved by PresenterCore.resolveLook) → engine params

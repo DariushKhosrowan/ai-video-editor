@@ -101,7 +101,7 @@
     P.spec = Object.assign({}, spec);
     if (P.raw) P.raw.log.push(Object.assign({ t: +P.raw.clock().toFixed(3) }, spec));
     post({ spec: P.spec, enabled: P.state.enabled });
-    render();
+    render(); previewRefresh();
     if (why) say(why);
   }
   function setEnabled(on) {
@@ -219,7 +219,10 @@
     #camPanel .cp-err { margin: 8px 12px 0; padding: 8px 10px; border-radius: 8px; background: rgba(255,90,60,.14); border: 1px solid rgba(255,110,80,.7); }
     #camPanel .cp-err b { display: block; margin-bottom: 2px; }
     #camPanel .cp-err button { margin-top: 6px; }
+    #camPanel .cp-err button.fix { background: var(--k-accent, #ffcc4d); color: #111; border-color: transparent; font-weight: 600; }
     #camPanel #cpTest video { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 8px; display: block; object-fit: contain; }
+    #camPanel .cp-tv { position: relative; }
+    #camPanel #cpTestCut { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 8px; background: #1a1d24 center / cover no-repeat; }
     #camPanel #cpTest select { width: 100%; margin: 6px 0; }
     #camPanel #cpTestMsg.bad { color: var(--k-danger-text, #ff8a75); font-weight: 600; }
     #camPanel #cpTestMsg.ok { color: var(--k-ok, #7ddc8a); }`;
@@ -239,9 +242,11 @@
     }).join("");
     el.innerHTML = `
       <header data-drag>🎥 Camera &amp; cutout <button type="button" class="chip" id="cpTestBtn" title="See the raw camera, pick a camera, check resolution / fps">Test camera<kbd>Alt+9</kbd></button><button type="button" class="x" data-close aria-label="Close">×</button></header>
-      <div class="cp-err" id="cpErr" role="alert" hidden><b id="cpErrT"></b><span id="cpErrM"></span><div class="row"><button type="button" class="chip" id="cpRetry">Retry</button><button type="button" class="chip" id="cpErrTest">Test camera</button></div></div>
+      <div class="cp-err" id="cpErr" role="alert" hidden><b id="cpErrT"></b><span id="cpErrM"></span><div class="row"><button type="button" class="chip fix" id="cpFix" hidden></button><button type="button" class="chip" id="cpRetry">Retry</button><button type="button" class="chip" id="cpErrTest">Test camera</button></div></div>
       <section id="cpTest" hidden><h4>Test camera — the raw feed</h4>
-        <video id="cpTestVideo" muted playsinline autoplay></video>
+        <div class="row" id="cpTestViews" style="margin-bottom:6px"><button type="button" class="chip on" data-tv="raw" title="Exactly what the camera sends">Raw feed</button><button type="button" class="chip" data-tv="cutout" title="You cut out of the wall, over the look's background — judged right here, no stage needed">Cutout</button><button type="button" class="chip" data-tv="matte" title="White = kept, black = removed: holes in you or wall left over show at once">Matte</button></div>
+        <div class="cp-tv"><video id="cpTestVideo" muted playsinline autoplay></video><canvas id="cpTestCut" width="640" height="360" hidden></canvas></div>
+        <div class="stat" id="cpTestCutInfo" hidden></div>
         <select id="cpTestDev" aria-label="Camera"></select>
         <div class="stat" id="cpTestInfo">—</div>
         <div class="stat" id="cpTestMsg" role="status"></div>
@@ -284,17 +289,19 @@
     $("cpSize").oninput = () => { $("cpSizeV").textContent = Math.round($("cpSize").value * 100) + "%"; sendSoon({ spec: Object.assign(P.spec, { size: +$("cpSize").value }) }); };
     el.querySelectorAll("[data-p]").forEach((r) => (r.oninput = () => {
       P.state.params[r.dataset.p] = +r.value; el.querySelector(`[data-o="${r.dataset.p}"]`).textContent = (+r.value).toFixed(2);
-      persist(); sendSoon({ params: P.state.params });
+      persist(); sendSoon({ params: P.state.params }); previewRefresh();
     }));
-    $("cpMirror").onchange = () => { P.state.params.mirror = $("cpMirror").checked; persist(); post({ params: P.state.params }); };
+    $("cpMirror").onchange = () => { P.state.params.mirror = $("cpMirror").checked; persist(); post({ params: P.state.params }); previewRefresh(); };
     $("cpHd").onchange = () => { prefs().presenter.quality = $("cpHd").checked ? "1080p" : "720p"; persist(); if (!P.raw) { releaseStream(); if (P.state.enabled) ensureStream().then(() => post({ enabled: true, reset: false })); } };
-    $("cpReset").onclick = () => { P.state.params = {}; persist(); post({ params: {} }); render(); };
+    $("cpReset").onclick = () => { P.state.params = {}; persist(); post({ params: {} }); render(); previewRefresh(); };
     $("cpCal").onclick = calibrate;
     $("cpTestBtn").onclick = () => (P.test ? closeTest() : openTest());
     $("cpErrTest").onclick = () => openTest();
     $("cpTestClose").onclick = () => closeTest();
     $("cpTestRetry").onclick = () => runTest();
     $("cpRetry").onclick = () => retryCamera();
+    $("cpFix").onclick = () => runFix($("cpFix").dataset.act);
+    el.querySelectorAll("[data-tv]").forEach((b) => (b.onclick = () => previewMode(b.dataset.tv)));
     $("cpTestDev").onchange = () => pickCamera($("cpTestDev").value);
     $("cpLock").onclick = async () => { P.locked = !P.locked; $("cpCalStat").textContent = await lockExposure(P.locked); render(); };
     // drag by the header
@@ -343,29 +350,81 @@
     $("cpMirror").checked = !!P.state.params.mirror; $("cpHd").checked = prefs().presenter.quality === "1080p";
     const stat = $("cpStat"), prob = problem(l, ls);
     $("cpErr").hidden = !prob;
-    if (prob) { $("cpErrT").textContent = prob.title; $("cpErrM").textContent = prob.message; $("cpRetry").hidden = !prob.retry; }
+    if (prob) {
+      $("cpErrT").textContent = prob.title; $("cpErrM").textContent = prob.message; $("cpRetry").hidden = !prob.retry;
+      const fx = $("cpFix"); fx.hidden = !prob.fix; el.dataset.cause = prob.cause || prob.code || "";
+      if (prob.fix) { fx.textContent = prob.fix.label; fx.dataset.act = prob.fix.act; fx.disabled = !!prob.fix.disabled; }
+    } else el.dataset.cause = "";
+    $("cpErrTest").hidden = !!P.test;
     if (P.state.enabled && !ls) stat.textContent = prob ? "⚠ " + prob.title : "Waiting for the stage preview…";
     else if (!P.state.enabled) stat.textContent = "Off — nothing runs while it is off.";
-    else if (ls) stat.textContent = (ls.error ? "⚠ " + ls.error + " · " : "") + `${lay} · ${ls.fps || 0} fps · ${ls.ms} ms a frame · person model ${ls.model}${ls.segMs ? " " + ls.segMs + " ms" : ""}${ls.plate ? " · wall calibrated" : " · wall not calibrated"}${ls.low ? " · low power" : ""}${P.raw ? " · ● recording raw camera" : ""}`;
+    else if (ls) stat.textContent = (ls.error ? "⚠ " + ls.error + " · " : "") + `${lay} · ${ls.fps || 0} fps · ${ls.ms} ms a frame · person model ${ls.model}${ls.segMs ? " " + ls.segMs + " ms" : ""}${ls.plate ? " · wall calibrated" : " · wall learned from the picture"}${ls.low ? " · low power" : ""}${P.raw ? " · ● recording raw camera" : ""}`;
   }
   // why the presenter cannot be seen right now (null = nothing wrong): the camera failed, or the stage preview — where the
-  // cutout is drawn — is not running. Shown as a red box at the top of the panel, never a silent blank stage.
-  function problem(l, ls) {
-    if (!P.state.enabled) return P.test && P.camError ? P.camError : null;
-    if (P.camError) return Object.assign({ retry: true }, P.camError);
-    if (ls && ls.cameraError) return Object.assign({ retry: true }, ls.cameraError);
-    if (!l) {
-      const f = $("stageFrame"), src = (f && f.getAttribute("src")) || "";
-      const p = prefs();
-      if (p.visualsOff) return { title: "The stage preview is off", message: "Visuals are off (Preferences → Visuals off), so there is no stage to put you in. Turn visuals back on to see the cutout." };
-      if (!src || src === "about:blank") return { title: "The stage preview is not running", message: "Upload-only mode (or visuals off) unloads the stage, and the cutout is drawn inside it. Resume the app to see yourself." };
-      P.waitSince = P.waitSince || Date.now();
-      if (Date.now() - P.waitSince > 8000) return { title: "The stage preview did not start", message: "The stage page has not loaded, so the cutout cannot be drawn. Reload the Studio (F5). Test camera still shows the raw camera.", retry: false };
-      return null;
+  // cutout is drawn — is not running / not on screen. Shown as a red box at the top of the panel, never a silent blank
+  // stage; `fix` is a one-click button in that box that does the fix itself (Turn visuals on, Resume app, …).
+  // The stage is checked in the order the Studio unloads it: Upload-only mode, View → Visuals off, an unloaded frame,
+  // a frame still loading (8 s from when ITS current page started loading — never from an earlier, unloaded page).
+  function stageCause() {
+    const p = prefs(), f = $("stageFrame"), src = (f && f.getAttribute("src")) || "";
+    if (root.KhPower && root.KhPower.on) return "paused";
+    if (p.visualsOff) return "visuals-off";
+    if (!f || !src || src === "about:blank") return "unloaded";
+    if (layer()) return p.layout === "prompter" ? "hidden" : "ok";
+    return "loading";
+  }
+  function frameLoaded() {
+    try { const d = $("stageFrame").contentDocument; return !!d && d.readyState === "complete" && d.location.href !== "about:blank"; } catch (_) { return false; }
+  }
+  function stageProblem() {
+    const cause = stageCause(), rec = !!(S().rec || S().countingDown);
+    if (cause !== "loading") { P.waitSince = 0; P.waitSrc = ""; }
+    if (cause === "paused") return { cause, title: "The Studio is paused (Upload-only mode)", message: "Upload-only mode unloads the stage, and your cutout is drawn inside it. Resume the app to see yourself.", fix: { act: "resume", label: "Resume app" } };
+    if (cause === "visuals-off") {
+      const proj = S().projView && S().projView() ? " for this project" : "";
+      return { cause, title: "Visuals are off", message: `View → Visuals off (save battery) is ticked${proj} — it is also in Preferences → Prompter. With visuals off the stage is not drawn, so there is nowhere to put you.` + (rec ? " Stop the recording first, then turn visuals on." : " One click turns them back on:"),
+        fix: { act: "visualsOn", label: "Turn visuals on", disabled: rec } };
     }
-    P.waitSince = 0;
+    if (cause === "unloaded") return { cause, title: "The stage preview is not running", message: "The stage page is not loaded, and your cutout is drawn inside it.", fix: { act: "restartStage", label: "Start stage preview" } };
+    if (cause === "hidden") return { cause, title: "The stage is hidden", message: "View → Prompter only hides the stage, so your cutout is drawn where you cannot see it.", fix: { act: "showStage", label: "Show the stage" } };
+    if (cause === "loading") {
+      const src = $("stageFrame").getAttribute("src") + "#" + (S().stageLoads || 0);
+      if (P.waitSrc !== src) { P.waitSrc = src; P.waitSince = Date.now(); }
+      if (Date.now() - P.waitSince > 8000) {
+        return frameLoaded()
+          ? { cause: "no-layer", title: "The stage loaded without the presenter", message: "The stage page is up, but its presenter part did not start (a script failed to load). Reload the stage preview.", fix: { act: "restartStage", label: "Reload stage preview" } }
+          : { cause: "slow", title: "The stage preview did not start", message: "The stage page has not finished loading after 8 seconds, so the cutout cannot be drawn yet. Test camera → Cutout shows the cutout here meanwhile.", fix: { act: "restartStage", label: "Reload stage preview" } };
+      }
+    }
+    return null;
+  }
+  function problem(l, ls) {
+    if (P.camError && (P.state.enabled || P.test)) return P.state.enabled ? Object.assign({ retry: true }, P.camError) : P.camError;
+    if (!P.state.enabled) return P.test ? stageProblem() : null;
+    if (ls && ls.cameraError) return Object.assign({ retry: true }, ls.cameraError);
+    const sp = stageProblem();
+    if (sp) return sp;
     if (ls && ls.error && !ls.cameraError) return { title: "Presenter problem", message: ls.error, retry: true };
     return null;
+  }
+  // the red box's one-click fix; then wait for the stage's presenter and hand it the current state (look, layout, view)
+  async function runFix(act) {
+    const s = S();
+    if (act === "resume") { if (root.KhPower) root.KhPower.exit(); }
+    else if (act === "visualsOn") { if (s.setVisualsOff) s.setVisualsOff(false); }
+    else if (act === "restartStage") { if (s.restartStage) s.restartStage(); }
+    else if (act === "showStage") { if (s.setLayout) s.setLayout("side"); }
+    P.waitSince = 0; P.waitSrc = "";
+    render();
+    if (stageCause() === "visuals-off" || stageCause() === "paused") return false; // refused (recording)
+    if (!P.state.enabled) setEnabled(true);
+    const t0 = Date.now();
+    while (!layer() && Date.now() - t0 < 30000) await new Promise((r) => setTimeout(r, 250));
+    if (!layer()) { render(); return false; }
+    await ensureStream().catch(() => null);
+    await post({ enabled: true, params: P.state.params, view: P.state.view, autoFrame: P.state.autoFrame, spec: P.spec });
+    render();
+    return true;
   }
   async function retryCamera() {
     P.camError = null; render();
@@ -440,9 +499,107 @@
     P.test = false; P.testRun = (P.testRun || 0) + 1;
     if (!P.el) return;
     $("cpTest").hidden = true; $("cpTestBtn").classList.remove("on");
+    if (PV.mode !== "raw") previewMode("raw");
     const v = $("cpTestVideo"); v.srcObject = null;
     if (!P.state.enabled) setTimeout(() => { if (!P.test && !P.state.enabled) releaseStream(); }, 500);
     render();
+  }
+  // ---------------------------------------------------------------- Test camera → Cutout / Matte preview
+  // The same GPU cutout as the stage (cutout-gl.js, the selected look's key + grade, your slider offsets, the calibrated
+  // wall, the person model when it loads), run on the Test camera feed inside the panel — so the cut can be judged even
+  // with visuals off or the stage still loading. Runs only while this preview is shown; Raw feed stops it.
+  const PV = { mode: "raw", eng: null, raf: 0, seg: null, segTried: false, key: "", setMeta: {}, plate: "", busy: false, last: 0, frames: 0 };
+  const SCRIPTS = {};
+  function loadScript(src) {
+    if (!SCRIPTS[src]) SCRIPTS[src] = new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => { delete SCRIPTS[src]; rej(new Error("could not load " + src)); }; document.head.appendChild(s); });
+    return SCRIPTS[src];
+  }
+  function currentLookId() {
+    const l = layer(), st = l && l.status().state;
+    return (P.spec && P.spec.look) || (st && st.look) || null;
+  }
+  async function previewLook() {
+    const PC = root.PresenterCore;
+    if (!PC.presets().length) await PC.loadPresets();
+    const look = PC.resolveLook(currentLookId());
+    const l = layer(), st = (l && l.status().state) || {};
+    const bg = PC.parseBg((P.spec && P.spec.bg) || st.bg || look.bg) || { kind: "none" };
+    let meta = null;
+    if (bg.kind === "set") {
+      if (!(bg.ref in PV.setMeta)) { try { PV.setMeta[bg.ref] = await (await fetch(`/assets/presenter/sets/${bg.ref}/set.json`, { cache: "no-store" })).json(); } catch (_) { PV.setMeta[bg.ref] = null; } }
+      meta = PV.setMeta[bg.ref];
+    }
+    const p = root.KhCutout.paramsFromLook(look, meta), o = P.state.params || {};
+    ["chroma", "shadow", "feather", "choke", "temporal", "despill", "segTrust", "wrap", "grain", "lightStrength", "rim", "exposure", "warmth"].forEach((k) => {
+      if (o[k] != null && isFinite(o[k])) p[k] = k === "exposure" || k === "warmth" ? (p[k] || 0) + +o[k] : +o[k];
+    });
+    if (o.autoMatch != null) p.autoMatch = +o.autoMatch;
+    if (o.mirror != null) p.mirror = !!o.mirror;
+    p.drawBg = false; p.breathe = 0;  // the room is the canvas's own CSS background here
+    const c = $("cpTestCut");
+    c.style.backgroundImage = bg.kind === "set" ? `url(/assets/presenter/sets/${bg.ref}/bg.jpg)` : bg.kind === "image" ? `url(${/^(https?:|\/|data:|blob:)/.test(bg.ref) ? bg.ref : "/project/" + bg.ref.replace(/^\.?\//, "")})` : "";
+    c.style.backgroundColor = bg.kind === "color" ? bg.ref : "#1a1d24";
+    return { p, name: look.name || look.id || "look", mean: meta && meta.mean };
+  }
+  async function previewPlate() {
+    try {
+      const j = await (await fetch("/live/presenter", { cache: "no-store" })).json();
+      const url = (j.state && j.state.plate) || (j.meta && j.meta.plate) || "";
+      if (url === PV.plate) return;
+      PV.plate = url;
+      if (!url) { PV.eng.setPlate(null); return; }
+      const im = new Image(); im.onload = () => PV.eng && PV.eng.setPlate(im); im.src = url;
+    } catch (_) {}
+  }
+  async function previewMode(m) {
+    PV.mode = m;
+    P.el.querySelectorAll("[data-tv]").forEach((b) => b.classList.toggle("on", b.dataset.tv === m));
+    const c = $("cpTestCut"), info = $("cpTestCutInfo");
+    if (m === "raw") { previewStop(); c.hidden = true; info.hidden = true; return true; }
+    info.hidden = false; info.textContent = "Starting the cutout preview…";
+    try {
+      await loadScript("/live_ui/presenter/cutout-gl.js?v=20261229a");
+      if (!PV.eng) PV.eng = new root.KhCutout(c, { procW: 640, procH: 360 });
+      PV.eng.setOpacity(1); PV.eng.reset();
+      PV.eng.setSource($("cpTestVideo"));
+      PV.eng.setRect({ x: 0, y: 0, w: 1920, h: 1080 });
+      await previewPlate();
+      PV.look = await previewLook();
+      PV.eng.setParams(PV.look.p); PV.eng.setBackground(null, PV.look.mean || [0.22, 0.22, 0.26]);
+    } catch (e) { info.textContent = "The cutout preview cannot run here: " + e.message; PV.mode = "raw"; return false; }
+    if (PV.mode !== m) return false;
+    PV.eng.setView(m === "matte" ? "matte" : "cutout");
+    c.hidden = false;
+    if (!PV.segTried) {   // the person model (fills a white shirt): optional — the key alone works without it
+      PV.segTried = true;
+      loadScript("/live_ui/presenter/segmenter.js?v=20261229a").then(() => root.KhSegmenter.create({ base: "/vendor/mediapipe" })).then((sg) => { PV.seg = sg; }).catch(() => {});
+    }
+    previewStart();
+    return true;
+  }
+  function previewStart() {
+    cancelAnimationFrame(PV.raf); PV.frames = 0;
+    const tick = (now) => {
+      if (PV.mode === "raw" || !P.test || !P.el || P.el.hidden) { PV.raf = 0; return; }
+      PV.raf = requestAnimationFrame(tick);
+      if (PV.last && now - PV.last < 40) return;  // ~25 fps is plenty for a preview
+      PV.last = now;
+      const v = $("cpTestVideo"); if (!v.videoWidth) return;
+      if (PV.seg) { const mk = PV.seg.run(v, now); if (mk) PV.eng.setMask(mk.data, mk.w, mk.h); }
+      if (PV.eng.process()) { PV.eng.composite(); PV.frames += 1; }
+      if (PV.frames % 30 === 1) {
+        const st = PV.eng.stats() || {};
+        $("cpTestCutInfo").textContent = `${PV.mode === "matte" ? "Matte" : "Cutout"} preview · ${PV.look.name} · person model ${PV.seg ? "on" : "loading / off"} · ${PV.plate ? "wall calibrated" : "wall learned from the picture (Calibrate wall is cleaner still)"}` +
+          (st.coverage != null ? ` · you fill ${Math.round(st.coverage * 100)}% of the picture` : "");
+      }
+    };
+    PV.raf = requestAnimationFrame(tick);
+  }
+  function previewStop() { cancelAnimationFrame(PV.raf); PV.raf = 0; }
+  // a look / slider change while the preview runs: follow it
+  function previewRefresh() {
+    if (PV.mode === "raw" || !PV.eng) return;
+    previewLook().then((lk) => { PV.look = lk; PV.eng.setParams(lk.p); }).catch(() => {});
   }
   function open() { build().hidden = false; render(); clearInterval(P.tick); P.tick = setInterval(render, 1000); }
   function close() { if (P.test) closeTest(); if (P.el) P.el.hidden = true; clearInterval(P.tick); }
@@ -456,5 +613,5 @@
   }
   root.addEventListener("keydown", onKey, true);
   root.KhPresenterPanel = { open, close, toggle, on: () => P.state.enabled, ensureStream, stream: () => P.stream, switchTo, setEnabled, rawStart, rawStop, rawPause,
-    recording: () => !!P.raw, boot, openTest, closeTest, retryCamera, problem: () => problem(layer(), layer() ? layer().status() : null), _P: P };
+    recording: () => !!P.raw, boot, openTest, closeTest, retryCamera, problem: () => problem(layer(), layer() ? layer().status() : null), stageCause, runFix, previewMode, _P: P, _PV: () => PV };
 })(window);
