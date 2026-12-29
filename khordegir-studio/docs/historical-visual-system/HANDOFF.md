@@ -28,8 +28,9 @@ streaming encodes robust end to end:
   GPU fallback `perf.stream_failed` now runs in that case too); any exception (page error, Ctrl+C) kills and reaps the
   encoder, so a retried step never races a stale ffmpeg writing the same file. Stalls carry a Resume hint.
 - `build_ffmpeg_command` (and reel's encoders) add `-hide_banner -nostats`: no progress lines on stderr at all.
-  Logging options only — renders are byte-identical (route-campaign / units-formations re-rendered, see the merge
-  report).
+  Logging options only — renders are byte-identical: `history-route-campaign` `5041c8a9…bfa058df5e` (= the same copy
+  rendered with the unchanged master code, and the current reference in the 2.4 table), `history-units-formations`
+  slide-01 `46b2e881…75ddfe06` / slide-02 `9def2c8c…b12fca92` (= reference).
 - `reel.py` encoders had `stderr=DEVNULL` (no hang, but failures said only "ffmpeg failed"): now piped + drained, with
   the encoder's error text. `steps.run_ffmpeg`: `timeout` now bounds the whole run (the stdout loop could block on a
   wedged ffmpeg before `wait(timeout)` ran) and an exception kills + reaps ffmpeg.
@@ -42,6 +43,9 @@ streaming encodes robust end to end:
   `bg_worker.py` / `autosetup.py` (stderr merged into a stdout that is read line by line), `smart_mix.py` (stderr to
   temp files), `vibe_server.py` (DEVNULL), Playwright's own Chromium (driver drains it), desktop `recorder.js` /
   `servers.js` (bounded tails, stdin error handlers).
+- Verified: history tests 717 passed / 1 skipped (NATURAL_EARTH_DIR; one Page.goto timeout under load passed on
+  rerun); `npm run lint`, `validate_examples.py`, build tools `--check`, `catalog --check` v1/v2 OK.
+  `test_presenter_export` is OOM-killed in this shared sandbox with or without this change (unverified here).
 - Regression tests `tests/test_render_stderr_drain.py` (13): a fake encoder writing ~600 KB of stderr before, during and
   after its frames hangs the old write → close → `wait()` sequence (guarded) and finishes through `FfmpegStream`;
   encoder dying mid-stream / non-zero exit / stalled / never exiting / exception in the block; `run_ffmpeg` timeout;
