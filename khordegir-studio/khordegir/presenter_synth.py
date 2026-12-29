@@ -172,6 +172,7 @@ class DarkRoomSynth(Synth):
     shadow: float = 0.06          # the monitor is in front: hardly any cast shadow
     exposure_drift: float = 0.18  # ± auto exposure swing over the clip (fraction)
     wb_drift: float = 0.06        # ± auto white balance swing (red vs blue)
+    noise_corr: float = 0.0       # > 0: spatially correlated noise like a real webcam (demosaic + denoise + compression), px
     WALL = np.array([0.085, 0.080, 0.078], F32)
     SHIRT = np.array([0.20, 0.20, 0.215], F32)     # a dark grey tee under the hoodie
     JACKET = np.array([0.055, 0.058, 0.066], F32)  # black hoodie — almost the shelf's colour
@@ -203,6 +204,15 @@ class DarkRoomSynth(Synth):
         room = room + glow * np.array([0.30, 0.20, 0.10], F32)
         self.wall = np.clip(room, 0, 1).astype(F32)
 
+    def _noise(self, r: np.random.Generator, shape) -> np.ndarray:
+        """Unit-σ sensor noise; with ``noise_corr`` blurred (then renormalised) — neighbouring pixels share their noise."""
+        n = r.normal(0, 1, shape).astype(F32)
+        if self.noise_corr > 0:
+            from .matting import gauss
+            n = gauss(n, self.noise_corr)
+            n = n / max(1e-6, float(n.std()))
+        return n
+
     def _cam(self, t: float) -> np.ndarray:
         """Auto exposure + white balance at time t: per-channel gains (the drift starts once he is in the picture)."""
         e = 1.0 + self.exposure_drift * math.sin(t * 0.8)
@@ -220,7 +230,7 @@ class DarkRoomSynth(Synth):
         r = rng or self.rng
         y = img.mean(-1, keepdims=True)
         sig = self.noise * (0.35 + np.sqrt(np.clip(y, 0, 1)))          # shot noise: √signal, plus a read-noise floor
-        img = img + r.normal(0, 1, img.shape[:2] + (1,)).astype(F32) * sig + r.normal(0, 1, img.shape).astype(F32) * sig * 0.6
+        img = img + self._noise(r, img.shape[:2] + (1,)) * sig + self._noise(r, img.shape) * sig * 0.6
         L["image"] = np.clip(img, 0, 1).astype(F32)
         L["seg"] = self.fake_segmentation(L["alpha"], t, dark=True)
         return L
@@ -237,7 +247,7 @@ class DarkRoomSynth(Synth):
             img = self.wall * cam
             y = img.mean(-1, keepdims=True)
             sig = self.noise * (0.35 + np.sqrt(np.clip(y, 0, 1)))
-            img = img + r.normal(0, 1, img.shape[:2] + (1,)).astype(F32) * sig + r.normal(0, 1, img.shape).astype(F32) * sig * 0.6
+            img = img + self._noise(r, img.shape[:2] + (1,)) * sig + self._noise(r, img.shape) * sig * 0.6
             out.append(np.clip(img, 0, 1).astype(F32))
         from .matting import clean_plate
         return clean_plate(out), out

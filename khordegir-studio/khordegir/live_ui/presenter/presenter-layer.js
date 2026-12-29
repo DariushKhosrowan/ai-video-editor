@@ -402,8 +402,16 @@
       g.putImageData(out, 0, 0);
       // noise σ per pixel: residual of each frame against the mean, after matching that frame's overall brightness
       const mAll = means.reduce((a, b) => a + b, 0) / n, sq = new Float32Array(w * h);
-      for (let i = 0; i < n; i++) { const gn = means[i] > 1e-4 ? mAll / means[i] : 1, y = lum[i]; for (let q = 0; q < w * h; q++) { const e = y[q] * gn - ym[q]; sq[q] += e * e; } }
-      const sd = new Float32Array(w * h); for (let q = 0; q < w * h; q++) sd[q] = Math.sqrt(sq[q] / Math.max(1, n - 1));
+      // the key compares 3×3 means, so the noise of a 3×3 mean is what is measured (a webcam's noise is spatially
+      // correlated: its 3×3 mean is far noisier than σ/3), stored white-noise-equivalent (× 3) like matting.plate_noise
+      const res = new Float32Array(w * h), r1 = new Float32Array(w * h);
+      for (let i = 0; i < n; i++) {
+        const gn = means[i] > 1e-4 ? mAll / means[i] : 1, y = lum[i];
+        for (let q = 0; q < w * h; q++) res[q] = y[q] * gn - ym[q];
+        for (let yy = 0; yy < h; yy++) for (let x = 0; x < w; x++) { const q = yy * w + x; r1[q] = (res[q - (x > 0 ? 1 : 0)] + res[q] + res[q + (x < w - 1 ? 1 : 0)]) / 3; }
+        for (let yy = 0; yy < h; yy++) for (let x = 0; x < w; x++) { const q = yy * w + x; const e = (r1[q - (yy > 0 ? w : 0)] + r1[q] + r1[q + (yy < h - 1 ? w : 0)]) / 3; sq[q] += e * e; }
+      }
+      const sd = new Float32Array(w * h); for (let q = 0; q < w * h; q++) sd[q] = 3 * Math.sqrt(sq[q] / Math.max(1, n - 1));
       const sm = new Float32Array(w * h), R = 2;   // 5×5 box (separable) so one lucky pixel is never a hole in the key
       const tmp = new Float32Array(w * h);
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s = 0, cnt = 0; for (let dx = -R; dx <= R; dx++) { const xx = x + dx; if (xx >= 0 && xx < w) { s += sd[y * w + xx]; cnt++; } } tmp[y * w + x] = s / cnt; }

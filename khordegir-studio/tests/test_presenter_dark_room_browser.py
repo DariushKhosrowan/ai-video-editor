@@ -134,3 +134,15 @@ def test_low_light_lift_brings_a_dark_frame_to_a_normal_exposure(browser, footag
     assert r["before"] < 0.15 and r["info"]["lifted"]
     assert 0.3 < r["after"] < 0.6
     assert r["keep"] is False and r["off"] is False
+
+
+def test_live_engine_measures_webcam_like_correlated_noise(browser):
+    s = DarkRoomSynth(noise_corr=1.2)
+    plate, pf = s.plate_frames()
+    fr = [s.frame(i / 30.0) for i in range(N)]
+    gt = fr[-1]["alpha"]
+    a, _ = _engine(browser, fr, plate, mt.plate_noise(pf, plate), {"room": "dark"})
+    assert mt.iou(a, gt) >= 0.975 and _fp(a, gt) < 0.005
+    a2, room = _engine(browser, fr, None, None, {"room": "dark"})      # no calibration: σ measured live on the room
+    assert mt.iou(a2, gt) >= 0.95 and _fp(a2, gt) < 0.012
+    assert room["s0"] > 0.04

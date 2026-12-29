@@ -389,9 +389,16 @@
     o = vec4(clamp(a, 0.0, 1.0), fm, lg(Y(c)), dn > u_khi * 2.0 ? 1.0 : 0.0);
   }`;
   // 32×18 cells (camera orientation): part 0 room colour of the frame (×4), weight · part 1 room colour of the plate
-  // (×4), RMS raw-vs-denoised difference (×4) · part 2 the raw frame's mean luma, the plate's mean luma
+  // (×4), RMS 3×3-mean raw-vs-plate difference (×4) · part 2 the raw frame's mean luma, the plate's mean luma
   const FS_GSTAT = HEAD + `
-  uniform sampler2D u_cam, u_dn, u_plate, u_alpha, u_mask; uniform int u_mirror, u_part, u_hasMask, u_hasPrev, u_calib;
+  uniform sampler2D u_cam, u_dn, u_plate, u_alpha, u_mask; uniform int u_mirror, u_part, u_hasMask, u_hasPrev, u_calib; uniform vec2 u_px;
+  uniform vec3 u_gains;
+  // the 3×3-mean difference of the RAW frame to the (re-lit) plate on the room: the sensor noise exactly as the key
+  // sees it (a webcam's correlated noise included). Never against the denoised frame: a too-small σ makes the denoiser
+  // take noise for motion, which shrinks raw − denoised, which shrinks σ… (it collapsed to a third in the test)
+  float e3(vec2 q) { float e = 0.0;
+    for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 o2 = vec2(i, j) * u_px; e += Y(texture(u_cam, q + o2).rgb) - Y(texture(u_plate, q + o2).rgb * u_gains); }
+    return e / 9.0; }
   void main() {
     vec3 cs = vec3(0.0), ps = vec3(0.0); float w = 0.0, dq = 0.0, yr = 0.0, yp = 0.0;
     for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) {
@@ -401,7 +408,7 @@
       float am = u_hasPrev == 1 ? textureLod(u_alpha, qa, 3.0).r : 0.0, mm = u_hasMask == 1 ? textureLod(u_mask, q, 1.0).r : 0.0;
       float wi = (am < 0.12 && mm < 0.05 && (u_calib == 1 || pl.a > 0.5)) ? 1.0 : 0.0;
       cs += dn * wi; ps += pl.rgb * wi; w += wi;
-      float e = Y(raw) - Y(dn); dq += e * e * wi; yr += Y(raw); yp += Y(pl.rgb);
+      float e = u_part == 1 && wi > 0.0 ? e3(q) : 0.0; dq += e * e * wi; yr += Y(raw); yp += Y(pl.rgb);
     }
     if (u_part == 0) o = vec4(clamp(cs / 16.0 * 4.0, 0.0, 1.0), w / 16.0);
     else if (u_part == 1) o = vec4(clamp(ps / 16.0 * 4.0, 0.0, 1.0), clamp(sqrt(dq / max(w, 1.0)) * 4.0, 0.0, 1.0));
@@ -437,7 +444,7 @@
       // the fixed off-white plate of old
       this.autoOn = opts.autoPlate !== false; this.ap = null;
       // dark room: the active mode (wall | dark), tracked gains, measured noise, calibrated noise map
-      this.dark = false; this.gains = [1, 1, 1]; this.s0 = 0.02; this.dk = { init: false, n: 0, plateDirty: true, hasPrev: false };
+      this.dark = false; this.gains = [1, 1, 1]; this.s0 = 0.02; this.dk = { init: false, n: 0, plateDirty: true, hasPrev: false, s0n: 0 };
       this.tNoise = this._tex(true); this._fill(this.tNoise, [8, 8, 8, 255]); this.hasNoise = false;
       this.roomInfo = { mode: "wall", reason: "", luma: null, noise: null, gains: [1, 1, 1] };
       this._modeVotes = 0;
@@ -611,6 +618,7 @@
       this._bind(P, "u_alpha", this.cur.t, 3); this._bind(P, "u_mask", this.tMask, 4);
       gl.uniform1i(P.u.u_mirror, this.p.mirror ? 1 : 0); gl.uniform1i(P.u.u_hasMask, this.hasMask ? 1 : 0);
       gl.uniform1i(P.u.u_hasPrev, this.hasPrev ? 1 : 0); gl.uniform1i(P.u.u_calib, (!this.dark || this.dk.calib) ? 1 : 0);
+      gl.uniform2fv(P.u.u_px, [1 / this.pw, 1 / this.ph]); gl.uniform3fv(P.u.u_gains, this.gains);
       gl.uniform1i(P.u.u_part, part); this._draw(P, this.T.gst);
       const px = new Uint8Array(32 * 18 * 4); gl.readPixels(0, 0, 32, 18, gl.RGBA, gl.UNSIGNED_BYTE, px); return px;
     }
@@ -633,10 +641,10 @@
         this.gains = this.gains.map((v, i) => v + (gc[i] - v) * k);
       }
       if (wq > 10 && this.dk.n > 3) {
-        const kk = 1 - Math.max(0, Math.min(0.95, this.p.denoise));   // raw − denoised is (1−k)·√(1+k/(2−k)) of σ
-        const sd = Math.sqrt(sq / wq) / Math.max(0.3, (1 - kk) * Math.sqrt(1 + kk / (2 - kk)));
+        // raw − plate: the plate's own leftover noise adds a little (calibrated: a 24-frame mean; learned: ~a 6-frame one)
+        const sd = 3 * Math.sqrt(sq / wq) / (this.dk.calib ? 1.02 : 1.08);   // σ-equivalent (× 3)
         const s0 = sd / (0.35 + Math.sqrt(Math.max(1e-4, yr)));
-        if (isFinite(s0) && s0 > 0) this.s0 += (Math.max(0.004, Math.min(0.12, s0)) - this.s0) * 0.3;
+        if (isFinite(s0) && s0 > 0) this.s0 += (Math.max(0.004, Math.min(0.2, s0)) - this.s0) * (this.dk.s0n++ < 3 ? 0.6 : 0.3);
       }
       this.roomInfo.cells = wq;
       this.roomInfo.luma = +yr.toFixed(3); this.roomInfo.noise = +this.s0.toFixed(4); this.roomInfo.gains = this.gains.map((v) => +v.toFixed(3));

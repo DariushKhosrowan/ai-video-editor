@@ -245,7 +245,7 @@ NOISE_FLOOR = 0.004   # compression / quantisation: no pixel is ever quieter tha
 
 
 def plate_noise(frames, plate: Optional[np.ndarray] = None) -> np.ndarray:
-    """Calibrate room: the per-pixel luma noise σ of the empty room (H×W), from the calibration frames. Each frame's
+    """Calibrate room: the luma noise σ of the empty room (H×W, white-noise-equivalent, see below), from the calibration frames. Each frame's
     global brightness is matched to the plate first (auto exposure can breathe during the 2 s), and σ is smoothed over
     a small neighbourhood so one lucky pixel does not become a hole in the key."""
     fr = [np.asarray(f, F32) for f in frames]
@@ -255,9 +255,12 @@ def plate_noise(frames, plate: Optional[np.ndarray] = None) -> np.ndarray:
     for f in fr:
         yf = luma(f)
         g = float(np.median(yf) / max(1e-4, float(np.median(yp))))
-        res.append(yf - yp * g)
-    sd = np.sqrt(np.mean(np.square(np.stack(res)), axis=0)) * np.sqrt(len(fr) / max(1, len(fr) - 1))
-    return np.maximum(box(sd, 2), NOISE_FLOOR).astype(F32)
+        res.append(box(yf - yp * g, 1))
+    # what the key actually compares is a 3×3 mean, so its noise is measured directly: a real webcam's noise is
+    # spatially correlated (demosaic, in-camera denoise, compression) and a 3×3 mean of it is far noisier than σ/3.
+    # Stored as the per-pixel σ that white noise would need for the same 3×3 noise (× 3), so every formula keeps σ units
+    sd3 = np.sqrt(np.mean(np.square(np.stack(res)), axis=0)) * np.sqrt(len(fr) / max(1, len(fr) - 1))
+    return np.maximum(box(sd3 * 3.0, 2), NOISE_FLOOR).astype(F32)
 
 
 def noise_model(img: np.ndarray) -> np.ndarray:
@@ -490,6 +493,9 @@ class Matter:
                 sigma = self._sigma_fit = noise_model(self.plate if calibrated else f)
         if getattr(self, "_dn", None) is None:
             self._dn = TemporalDenoiser(p.denoise)
+        fd_prev = self._dn.prev
+        if self.noise is None or self.noise.shape != (h, w):
+            sigma = sigma * float(getattr(self, "_sig_scale", 1.0))
         fd = self._dn(f, sigma)
         # where he surely is not: far from the last matte and from the person mask
         rr = max(2, w // 60)
@@ -525,6 +531,18 @@ class Matter:
             plate = self.plate
         if known is None:
             plate = self.plate
+        # no noise map: the fitted σ only sees the finest detail, so a webcam's spatially correlated noise is measured
+        # live — the 3×3-mean change of the still room against the denoised past, in σ-equivalent units (× 3)
+        if (self.noise is None or self.noise.shape != (h, w)) and fd_prev is not None and fd_prev.shape == f.shape:
+            room = far & ((known > 0.9) if known is not None else True)
+            if room.sum() > 500:
+                e3 = box(luma(f) - luma(fd_prev), 1)[room]
+                kk = 1.0 - max(0.0, min(0.95, p.denoise))
+                s3 = float(np.sqrt(np.mean(e3 * e3))) / np.sqrt(1.0 + kk / (2.0 - kk))
+                base = float(np.median(getattr(self, "_sigma_fit")[room]))
+                want = float(np.clip(3.0 * s3 / max(base, 1e-4), 0.5, 4.0))
+                cur = float(getattr(self, "_sig_scale", 1.0))
+                self._sig_scale = cur + (want - cur) * (0.5 if self.prev_alpha is None or cur == 1.0 else 0.2)
         # exposure / white balance tracking on the surely-room pixels
         g_prev = getattr(self, "_gains", None)
         sure = far & ((known > 0.9) if known is not None else True)

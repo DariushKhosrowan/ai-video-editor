@@ -236,3 +236,19 @@ def test_the_person_is_coloured_from_the_denoised_picture_in_a_dark_room(room):
     fw = w.frame(0)
     mw.alpha(fw["image"], fw["seg"])
     assert mw.person_picture(fw["image"]) is fw["image"]          # the white-wall path is untouched
+
+
+@pytest.mark.parametrize("corr", [0.8, 1.2])
+def test_webcam_like_correlated_noise_is_measured_not_assumed(corr):
+    """A real webcam's noise is spatially correlated (demosaic, in-camera denoise, compression): its 3×3 mean is far
+    noisier than σ/3. Calibrate room measures the 3×3-mean noise itself, and without calibration it is measured live."""
+    s = DarkRoomSynth(noise_corr=corr)
+    plate, pf = s.plate_frames()
+    m = mt.Matter(plate=plate, noise=mt.plate_noise(pf, plate))
+    a, f = _run(m, s)[-1]
+    assert mt.iou(a, f["alpha"]) >= 0.975 and _bg_fp(a, f) < 0.004
+    m2 = mt.Matter()
+    m2.params.room = "dark"
+    a2, f2 = _run(m2, s)[-1]
+    assert mt.iou(a2, f2["alpha"]) >= 0.92 and _bg_fp(a2, f2) < 0.03
+    assert getattr(m2, "_sig_scale", 1.0) > 1.2                # the live measurement found the extra (correlated) noise

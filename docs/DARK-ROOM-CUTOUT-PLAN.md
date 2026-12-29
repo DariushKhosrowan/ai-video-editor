@@ -45,6 +45,28 @@ UI (Camera panel → Room): mode selector, **Calibrate room** with a 3-2-1 count
 
 Export (`presenter_composite.py`): the same room key + MODNet on the enhanced frame, noise plate loaded with the plate.
 
+## P6 — real webcams: correlated noise
+
+A real webcam's noise is spatially correlated (demosaic, in-camera denoise, compression): a 3×3 mean of it is far
+noisier than σ/3, which the key had assumed (÷2.4). On `DarkRoomSynth(noise_corr=1.2)` that dropped IoU to 0.905
+(calibrated) / 0.85 (not). Now:
+
+* Calibrate room measures the noise **of the 3×3 mean itself** and stores it white-noise-equivalent (× 3), so every
+  formula keeps its units (numpy `plate_noise`, JS `calibrate`);
+* without calibration it is measured live: numpy — the 3×3-mean change of the still room against the denoised past;
+  GPU — the 3×3-mean raw-vs-plate difference on the room. (A first GPU version measured raw − *denoised*: a too-small
+  σ made the denoiser treat noise as motion, which shrank the difference, which shrank σ — it collapsed to a third.)
+
+| correlated noise 1.2 px | before P6 | P6 |
+|---|---|---|
+| numpy, calibrated | 0.905 | **0.981** |
+| numpy, not calibrated | 0.852 | 0.929 |
+| GPU, calibrated | — | **0.982** |
+| GPU, not calibrated | 0.86 | 0.97 |
+| GPU, auto + plate, no noise map | 0.81 | 0.968 |
+
+White noise is unchanged (0.985).
+
 ## Next steps / left open
 
 * Tune on a real recording of the owner in his dark room (real webcam noise is spatially correlated and compressed;
@@ -73,7 +95,8 @@ Export (`presenter_composite.py`): the same room key + MODNet on the enhanced fr
 | P1 | 2516353 | numpy engine + DarkRoomSynth + tests |
 | P2+P3 | 5755fd7 | live GPU engine, low-light lift, Calibrate room noise map, Camera panel Room section, browser tests (merged to master as a safe milestone) |
 | P4 | 47801d9 | export path, van Herk min/max filter |
-| P5 | (this commit) | person coloured from the denoised picture (live + export), docs, merge |
+| P5 | 763b058 | person coloured from the denoised picture (live + export), docs, merged |
+| P6 | (this commit) | webcam-like correlated noise measured, not assumed (Calibrate room + live), merged |
 
 ## Results
 
