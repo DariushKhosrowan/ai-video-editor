@@ -3,7 +3,6 @@
   template: flight_route
   duration: 13
   say: "The journey connected a chain of markets across the region."
-  theme: mazda-living-atlas
   seed: 17
   title: "An overland trading route"
   stops:

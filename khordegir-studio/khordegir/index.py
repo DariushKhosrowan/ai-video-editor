@@ -84,4 +84,14 @@ def rebuild_index(pkg_dir: Path = STUDIO_PKG_DIR) -> Dict[str, Any]:
     th_js = f"window.THEME_FILES = {json.dumps(themes, ensure_ascii=False)};\n"
     th_path.write_text(th_js, encoding="utf-8")
 
+    # historical scenes: the Stage's copy of the HSD contract + built-in asset registry (khordegir/history/stage_export.py)
+    reg = pkg_dir / "assets" / "history" / "registry.json"
+    if reg.is_file() and (pkg_dir / "stage").is_dir():
+        from .history import stage_export
+        (pkg_dir / "stage" / "history-contract.js").write_text(stage_export.render_js(stage_export.stage_payload(reg)),
+                                                                encoding="utf-8")
+        # geojson basemaps (Phase 2.1), loaded on demand by stage/history-carto.js
+        (pkg_dir / "stage" / "history-geodata.js").write_text(
+            stage_export.render_geodata_js(stage_export.geodata_payload(reg)), encoding="utf-8")
+
     return {"templates": [e["name"] for e in entries], "themes": themes}

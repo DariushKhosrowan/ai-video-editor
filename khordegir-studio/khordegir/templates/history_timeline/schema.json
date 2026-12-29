@@ -1,0 +1,46 @@
+{
+ "name": "history_timeline",
+ "label": "History timeline (parallel lanes, BCE/CE axis, uncertain dates drawn honestly)",
+ "aliases": ["historical_timeline", "parallel_timeline", "گاه‌شمار_تاریخی"],
+ "category": "timeline",
+ "order": 73,
+ "version": 1,
+ "history_scene": true,
+ "description": "گاه‌شمار تاریخی · Historical documentary timeline scene (HSD contract). Draws the scene's `chronology` (dated claims with certainty and sources) on a proportional BCE/CE axis: one or more parallel `lanes` (civilizations, empires, dynasties, rulers, wars), period bars for date ranges and dots for single dates. Ticks never show a year 0 and adapt to the zoom. Uncertainty is drawn, never hidden: circa = feathered edge + 'c.', decade/century = an edge that fades across the stated interval, open end = chevron to the axis edge, unknown end = dashed '?' stub; certainty low/disputed/unknown get their own fill and a note under the label. Overlapping or simultaneous items stack into rows deterministically. `timeline.range` states the axis; `timeline.view` moves the camera over time (zoom/pan); `timeline.playhead` sweeps a year cursor; `events` reveal / place / highlight items at explicit times.",
+ "fields": [
+  {"key": "title", "label": "Scene title (optional cartouche)", "type": "text", "editable": true},
+  {"key": "period_label", "label": "Period label shown under the title (never a machine date)", "type": "text", "editable": true},
+  {"key": "lanes", "label": "lanes [{id, label, color (atlas token), kind}] — 1–6 parallel tracks", "type": "list", "max_items": 6},
+  {"key": "chronology", "label": "chronology [{id, label, date, certainty, lane, date_label, source_refs}] — date: '53 BCE', 'c. 550 BCE/330 BCE', '260-06/?', '5th century BCE' (1–40)", "type": "list", "required": true, "max_items": 40},
+  {"key": "timeline", "label": "timeline {range: {start, end}, view: {from: {start, end}, to: {start, end}, at_s, duration_s, ease}, playhead: {from, to, at_s, duration_s, ease}}", "type": "text", "required": true},
+  {"key": "events", "label": "events [{id, action: reveal|place|highlight, target, at_s | cue+fallback_s, duration_s, ease}] — reveal without target = axis + lanes", "type": "list"},
+  {"key": "id", "label": "Stable scene id (slug)", "type": "text"},
+  {"key": "contract", "label": "HSD contract of the scene (default: the project's)", "type": "text"},
+  {"key": "period", "label": "Machine date/range of the scene (optional)", "type": "text"},
+  {"key": "chronology_order", "label": "chronological | editorial (optional ordering claim)", "type": "text"},
+  {"key": "source_refs", "label": "Scene-level source ids", "type": "list"}
+ ],
+ "example": {
+  "template": "history_timeline",
+  "say": "Two powers met at the edge of their worlds.",
+  "duration": 8,
+  "title": "Rome and Parthia",
+  "period_label": "1st century BCE",
+  "id": "scene.example.rome-parthia",
+  "seed": 1,
+  "lanes": [
+   {"id": "rome", "label": "Rome", "color": "atlasRust", "kind": "state"},
+   {"id": "iran", "label": "Iran", "color": "atlasSea", "kind": "empire"}
+  ],
+  "chronology": [
+   {"id": "ev.example.carrhae", "label": "Battle of Carrhae", "date": "53 BCE", "certainty": "low", "lane": "rome"},
+   {"id": "ev.example.parthia", "label": "Parthian Empire", "date": "c. 247 BCE/c. 224", "certainty": "low", "lane": "iran"}
+  ],
+  "timeline": {"range": {"start": "300 BCE", "end": "300"}},
+  "events": [
+   {"id": "cue.axis", "action": "reveal", "at_s": 0, "duration_s": 0.8, "ease": "soft_out"},
+   {"id": "cue.parthia", "action": "reveal", "target": "ev.example.parthia", "at_s": 1.0, "duration_s": 1.2, "ease": "slow_in_out"},
+   {"id": "cue.carrhae", "action": "place", "target": "ev.example.carrhae", "at_s": 2.4, "duration_s": 0.6, "ease": "gentle_settle"}
+  ]
+ }
+}

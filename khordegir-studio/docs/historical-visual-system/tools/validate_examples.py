@@ -13,6 +13,7 @@ import jsonschema
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
+STUDIO = ROOT.parents[1]  # khordegir-studio/
 SCHEMAS = ROOT / "schemas"
 EXAMPLES = ROOT / "examples"
 
@@ -70,8 +71,32 @@ def main() -> None:
         jsonschema.validate(read_json(EXAMPLES / fixture_name), schemas[schema_name])
         print("DATA OK", fixture_name)
 
+    # Real engine data (Phase 1.1): the built-in registry and the fixture project's history: block.
+    jsonschema.validate(read_json(STUDIO / "khordegir" / "assets" / "history" / "registry.json"),
+                        schemas["asset-registry.schema.json"])
+    print("DATA OK khordegir/assets/history/registry.json (built-in asset registry)")
+    # Phase 3.1: the built-in unit packs follow the implemented unit-pack format
+    for pack in sorted((STUDIO / "khordegir" / "assets" / "history" / "units").glob("*.json")):
+        jsonschema.validate(read_json(pack), schemas["unit-pack.schema.json"])
+        print("DATA OK khordegir/assets/history/units/" + pack.name + " (built-in unit pack)")
+    fixture = read_yaml(STUDIO / "examples" / "history-foundation" / "video.yaml")
+    jsonschema.validate(fixture["history"], schemas["history-project.schema.json"])
+    print("DATA OK examples/history-foundation/video.yaml history: block")
+
+    # Phase 1.2: the canonical data form of khordegir/history/dates.py matches historical-date.schema.json.
+    import sys
+    sys.path.insert(0, str(STUDIO))
+    from khordegir.history import dates as DT
+    samples = ["480 BCE", "c. 480 BCE", "480s BCE", "5th century BCE", "331 BCE-10-01", "1066-10-14 [julian]",
+               "480 BCE/479 BCE", "../479 BCE", "c. 480 BCE/?", {"century": 5, "era": "BCE"}]
+    for sample in samples:
+        jsonschema.validate(sample, schemas["historical-date.schema.json"])
+        jsonschema.validate(DT.to_data(DT.parse_temporal(sample)), schemas["historical-date.schema.json"])
+    print(f"DATA OK historical-date.schema.json ({len(samples)} samples, text and canonical data form)")
+
     print("\nAll schema and example structure checks passed.")
-    print("Not tested: historical accuracy, rights clearance, local file existence, projection quality,")
+    print("Semantic checks (file existence, sha256, licences, references) run in `python3 -m khordegir lint`.")
+    print("Not tested here: historical accuracy, rights clearance, local file existence, projection quality,")
     print("Studio template registration, or preview/export parity.")
 
 

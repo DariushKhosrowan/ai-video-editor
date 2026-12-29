@@ -13,6 +13,7 @@ import hashlib
 import json
 import shutil
 import subprocess
+import threading
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
@@ -61,6 +62,41 @@ def compute_frame_range(
         s_hi = s_lo + base + (1 if k <= rem else 0)
         return (s_lo, s_hi)
     return (lo, hi)
+
+
+class StderrDrain:
+    """Reads a child's stderr pipe on a daemon thread while frames are streamed to its stdin.
+
+    ffmpeg writes progress and warnings to stderr; nobody reading a ``stderr=PIPE`` means that once the OS pipe buffer
+    (64 KiB on Linux) is full, ffmpeg blocks on its write, stops reading stdin, and the render blocks on
+    ``stdin.write`` for ever. Only the last ``limit`` bytes are kept (enough for the error message)."""
+
+    def __init__(self, stream: Any, limit: int = 65536) -> None:
+        self._stream = stream
+        self._limit = int(limit)
+        self._buf = bytearray()
+        self._thread: Optional[threading.Thread] = None
+        if stream is not None:
+            self._thread = threading.Thread(target=self._run, name="ffmpeg-stderr", daemon=True)
+            self._thread.start()
+
+    def _run(self) -> None:
+        try:
+            while True:
+                chunk = self._stream.read1(65536) if hasattr(self._stream, "read1") else self._stream.read(65536)
+                if not chunk:
+                    break
+                self._buf += chunk
+                if len(self._buf) > self._limit:
+                    del self._buf[: len(self._buf) - self._limit]
+        except (OSError, ValueError):
+            pass
+
+    def text(self, timeout: float = 10.0) -> str:
+        """What the child wrote (its last ``limit`` bytes), after it closed stderr (or ``timeout`` s)."""
+        if self._thread is not None:
+            self._thread.join(timeout)
+        return bytes(self._buf).decode("utf-8", errors="replace")
 
 
 class FrameRenderCache:
@@ -348,6 +384,13 @@ def render_project(
         shard=shard,
     )
 
+    # Phase 2.4 (history/contract.X264_THREADS): a project with a history: block encodes with a pinned libx264 thread
+    # count on the CPU, so its MP4 bytes do not depend on the machine's cores or load (recorded in the manifest)
+    x264_pin: Optional[int] = None
+    if isinstance(proj.get("raw"), dict) and "history" in proj["raw"]:
+        from .history.contract import x264_threads
+        x264_pin = x264_threads()
+
     manifest_summary = {
         "schema": "khordegir-render-manifest",
         "version": 1,
@@ -357,6 +400,7 @@ def render_project(
         "output_format": output_format,
         "transparent": bool(transparent),
         "shard": shard,
+        "encoder": {"x264_threads": x264_pin, "pinned": x264_pin is not None},
         "jobs": [
             {
                 "index": j["index"],
@@ -531,8 +575,9 @@ def render_project(
                         srt_burnin_path=srt_for_ff,
                     )
                     from . import perf as _perf
-                    ff, ff_dec = _perf.popen_stream(ff_cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+                    ff, ff_dec = _perf.popen_stream(ff_cmd, pin_threads=x264_pin, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
                     assert ff.stdin is not None
+                    ff_err = StderrDrain(ff.stderr)  # read while frames are written: a full stderr pipe would hang ffmpeg
                     last_png = None
                     for f_idx in range(f_lo, f_hi):
                         t_sec = f_idx / float(job_fps)
@@ -554,7 +599,7 @@ def render_project(
                     ff.stdin.close()
                     rc = ff.wait()
                     if rc != 0:
-                        err = ff.stderr.read().decode("utf-8", errors="replace") if ff.stderr else ""
+                        err = ff_err.text()
                         _perf.stream_failed(ff_dec, ff_cmd, err)  # a GPU encode: remembered, the step is retried on the CPU
                         raise RuntimeError(f"ffmpeg failed rendering {out_path.name}: {err}")
                     rendered.append(str(target_out / job["output_name"]))

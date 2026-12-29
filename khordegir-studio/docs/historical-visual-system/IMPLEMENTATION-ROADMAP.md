@@ -1,10 +1,274 @@
 # Historical Visual System — Implementation Roadmap
 
+## Status — phased delivery (master implementation brief, 2026-12-26)
+
+The owner's master brief defines **eight phases**, delivered one phase or numbered sub-phase per session on branch
+`feat/historical-visual-system-spec-v1`, each tested, documented, committed, pushed and handed off
+(`HANDOFF.md` in this folder). Its numbering is authoritative; the older "Phase 0–7" plan in §3 below is kept as
+design input and is mapped in the last column.
+
+**Standing rule (owner, 2026-12-29): merge first, then move on.** Every finished phase or sub-phase branch
+(`feat/history-<n>`) is merged `--no-ff` into `feat/historical-visual-system-spec-v1` (PR #77) and pushed — after its
+tests pass and its HANDOFF checkpoint is committed — *before* the next phase starts, so no development is ever left
+stranded on a side branch. Each next phase branches from the updated PR #77 head. `master` still needs the owner's
+explicit approval.
+
+| Phase | Scope | Status | Older plan (§3) |
+|---|---|---|---|
+| 0 (spec) | Theme `mazda-living-atlas`, spec, contract draft, proposal schemas, examples | **Done** — PR #76, merged into master (ee6cc52) | Phase 0 (theme part) |
+| **1.1** | Deterministic scene foundation: HSD contract versioning, asset registry (local, sha256-pinned, licensed), semantic validation in the real lint gate, theme registration check, fx.js-identical seeded RNG, fingerprint CLI, tests | **Done** — this checkpoint | — |
+| **1.2** | Historical dates & uncertainty model (BCE/CE, approximate, ranges, calendars — no implicit conversion), date validation, timeline-consistency checks, source/claim coverage report | **Done** — merged into the feature branch (contract `hsd/1.1.0`) | Phase 2 (date parts) |
+| **1.3** | Stage-side foundation: `stage/history-core.js` loaded by stage.html (contract constants, seeded RNG via `Stage.fx`, normalised-coordinate → stage transform, easing tokens), Python/JS parity tests, one real preview+export smoke render through `render.py` | **Done** — merged into the feature branch (engine `1.2.0`) | Phase 1 |
+| **2.1** | Cartographic data model (points / lines / polygons / multipolygons, lon/lat or normalised, feature kinds, dates, certainty, sources, labels), projections (equirectangular, web_mercator, natural_earth) with explicit bounds and a deterministic lon/lat → normalised → viewport chain (Python + JS twins), ordered configurable layer stack styled from atlas tokens, collision-free deterministic labels, legend, Natural Earth 1:50m basemap in the registry; `history_map` map mode; example `history-map-layers` | **Done** — merged into the feature branch (contract `hsd/1.2.0`, engine `1.3.0`) | Phases 1, 3 |
+| **2.2** | Map camera choreography (`start` + keyframes: `{x,y,zoom}` / `focus` / `fit` views timed by `at_s`, `cue` + `fallback_s` or `"on"` an event, holds between moves, follow-a-route segments) and route animation (`reveal_route` / `follow_route` events: arc-length draw-on, per-stretch certainty `segments` drawn dashed over an uncertainty band, ghost, trail, fixed direction chevrons, head; `waypoints` + route label revealed at pass times; legend row for uncertain stretches); labels checked along the whole camera path; Python ↔ JS twins; lint; example `history-route-campaign` | **Done** — merged into the feature branch (contract `hsd/1.4.0`, engine `1.5.0`) | Phase 3 |
+| **2.3** | Territory states and transitions: scene `polities`; `empire` / `province` features as dated states (`polity`, `valid` range, `status` controlled / claimed, `boundary` defined / approximate / conjectural); `reveal_territory` / `transition_territory` events (`expansion, loss, fragmentation, merge, replace`; `crossfade` or structure-checked `morph`) with gain / loss / border highlights; claims hatched per polity (overlaps cross-hatch); one label per polity, a date chip, legend rows; validation + per-slide timing lint; JS twin `stage/history-territories.js` with node parity; example `history-territories` (Persia 553–525 BCE; partition after Ipsus 301 BCE) | **Done** — merged into the feature branch (contract `hsd/1.6.0`: `polities`, state + territory-event fields in `FIELD_SINCE`, territory actions from 1.6; engine `1.7.0`) | Phase 3 |
+| **2.4** | Map integration and export: multi-beat map projects (`map_transition`: carry the base map across beats, clear the data layers; grain seeded per map frame — carry cuts pixel-identical; cross-slide carry lint incl. camera continuity at every export format), `history.formats` + vertical 9:16 layouts of cartouche / chip / phase card / legend / sides key with a layout lint, engagement-label placer, clip-timing lint, networks-in-image-mode lint error, pinned x264 threads; tests for multi-beat cuts, 9:16 plan parity, preview ↔ export parity (identical) and a performance budget on a stress scene; example `history-map-sequence` (4 sourced beats, 16:9 + 9:16) ; **9:16 framing close-out**: per-format cameras (`camera_formats`), camera `min_zoom: contain` (inset map on a paper mat), `fit` / `focus` with `inset: boxes`, framing lint (key sites shown at 16:9 in shot at 9:16; unit tokens not under fixed boxes / cut by the edge), per-format labels (`label_formats`) | **Done** — merged into the feature branch from `feat/history-2.4-export` (contract `hsd/1.11.0`: `map_transition`, `history.formats` (1.9), `camera_formats` (1.10), `label_formats` (1.11) in `FIELD_SINCE`; engine `1.12.0`; SCENE-DATA-CONTRACT §11.16–§11.18) | Phases 3, 7 |
+| **3.1** | Military unit packs, symbols and formations: unit pack format v1 (registry kind `unit_pack`, sha256-pinned, procedural vector shapes painted from atlas tokens), two synthetic MIT packs (APP-6-inspired neutral; Classical Achaemenid/Greek silhouettes), formation presets with facing (`formations.py`), scene `sides` / `units` / `unit_pack` with an honest strength model (its own certainty, sources, basis), validation, JS twin `stage/history-units.js` with node parity, units drawn in `history_map` map mode in their own `units` layer; example `history-units-formations` (Gaugamela 331 BCE) | **Done** — merged into the feature branch (contract `hsd/1.5.0`: `sides`, `units`, `unit_pack` in `FIELD_SINCE`; engine `1.6.0`) | Phase 4 |
+| **3.2** | Battle movements and phases: `move_unit` (path / `to` by arc length on the 2.2 route math, short-way facing turns, formation morph or cross-fade), `unit_state` (routed / withdrawing / destroyed, honest tags), `unit_strength` (strength + casualties over time, never exact when uncertain), `engage` (attack arrow + contact marker following moving units), named `phases` with a phase card; overlap / map-edge lint during movement; camera `focus` / `fit` on units and keyframes `"on"` a phase; unit tokens + phase card as label obstacles; `battle.py` ↔ `Stage.history.units.battle` parity; example `history-battle-phases` (Gaugamela, Arrian 3.13–15) | **Done** — merged into the feature branch after 2.3 (contract `hsd/1.7.0`: `phases` + battle event keys in `FIELD_SINCE`, actions in `ACTION_SINCE`; engine `1.8.0`) | Phase 4 |
+| **4.1** | Timeline engine: one template `history_timeline` rendering `chronology` on a BCE/CE axis — parallel `lanes`, period bars + point events, adaptive ticks (never a year 0), uncertain ends drawn honestly (circa feather, decade/century band, open chevron, unknown "?" stub), certainty styling, deterministic stacking, playhead, camera over time, explicit reveals; `timeline_math.py` ↔ JS twin parity; validation; real example | **Done** — merged into the feature branch (contract `hsd/1.3.0`, engine `1.4.0`) | Phase 2 |
+| **4.2** | Historical networks: trade and migration — scene `network` settings, `hubs` at sites (importance, kind), `links` between hubs (goods / migrating groups, direction, ordinal volume claim with its own certainty — never an invented number; via / curve geometry on the 2.2 arc-length code), `reveal_network` (listed / date order, stagger) and `highlight_path` events, deterministic flow marks, hub pulses, legend rows; JS twin `stage/history-network.js` with node parity; drawn in `history_map` map mode; example `history-trade-network` (Red Sea and caravan trade of the Roman Near East) | **Done** — merged into the feature branch after 2.3 and 3.2 (contract `hsd/1.8.0`: `network`, `hubs`, `links`, event `order` in `FIELD_SINCE`, event `path` shared with 3.2 at 1.7; engine `1.9.0`; SCENE-DATA-CONTRACT §11.15) | Phase 3 |
+| **5.1** | Evidence / reconstruction provenance + on-screen labels: a scene's `evidence` records (what each still / document / object is — authentic, replica, restoration, reconstruction, illustrative, synthetic — its asset, sources, the date of the thing (not of the image), where it is held or what it is based on), an honest on-screen provenance label drawn by a new `history_evidence` template (never by the frozen `evidence_doc` / `parallax_photo`), lint that no reconstruction is presented as evidence | **Done** — branch `feat/history-5.1-evidence`, merged into the feature branch (86a4fd1): contract `hsd/1.12.0` (`evidence`, `evidence_view` in `FIELD_SINCE`), engine `1.13.0`, template `history_evidence`, SCENE-DATA-CONTRACT §11.19, example `history-evidence` | Phase 5 |
+| **5.2** | Annotations on images and documents: points, boxes, underlines and callouts in image space on a `history_evidence` still, sourced, timed by events, collision-checked | Planned | Phase 5 |
+| **5.3** | Documentary scene transitions: map ↔ evidence ↔ timeline hand-overs (match cut on a place, push into a document, carry the paper), lint for continuity | Planned | Phase 5 |
+| **5.4** | Living-scene template reuse: everyday-life beats from the existing layers / parallax / photo templates through additive `history_*` wrappers (no edits to viral-v1/v2-locked templates), with reconstruction labels | Planned | Phase 5 |
+| **5.5** | Five demo projects mixing maps, timeline, evidence, reconstruction and living scenes, each sourced, linted and rendered twice | Planned | Phase 5 |
+| 6 | AI scene authoring (structured data only, never images) | Planned | Phase 6 |
+| 7 | Studio integration (editor panels, asset browser, validation feedback, preview/export) | Planned | Phase 6 |
+| 8 | Production verification (all tests, determinism, preview/export parity, real video exports) | Planned | Phase 7 |
+
+**Round 2 closeout (2026-12-29)** — round two (2.2, 2.3, 3.1, 3.2, 4.1, 4.2) is merged and closed: example clips end
+at their declared durations; the history-trade-network render flake is fixed (the per-frame `<svg>` is re-rasterised
+by re-inserting its wrapper instead of a sub-pixel shift that made glyphs depend on earlier frames); `render.py`
+drains ffmpeg's stderr while streaming; every history example renders the same bytes twice. Details, render hashes
+and open items: HANDOFF.md "Round 2 closeout". **2.4** map integration & export is done (HANDOFF.md "Phase 2.4
+checkpoint" and "Phase 2.4 portrait framing"). Next: **5** documentary visual system, split into 5.1–5.5 (rows
+above). Constraint for every Phase 5 step: `evidence_doc`, `parallax_photo` and the other viral-v1/v2-locked
+templates are not edited — new behaviour goes into new `history_*` code, or a lock is re-frozen additively (as 2.4
+did for `stage/core.js`).
+
+### Phase 5.1 acceptance (verified 2026-12-29, branch `feat/history-5.1-evidence`)
+
+- [x] Scene collection `evidence` (kind, status, label, asset, date of the thing, holder / accession, basis, certainty,
+      sources) and slide key `evidence_view`; contract `hsd/1.12.0`, engine `1.13.0`.
+- [x] New template `history_evidence` (no viral-v1/v2-locked file or template edited: `evidence_doc`,
+      `parallax_photo` untouched; `catalog --check` lock OK): image + provenance tag in one group (the tag fades with
+      the image) + caption card; 16:9 and 9:16.
+- [x] Lint: no image shown as more authentic than its registry record; reconstruction never a photograph; holder +
+      sources for originals; accession only with a museum / archive record; basis + sources for reconstructions; tag
+      hidden only on originals.
+- [x] Python ↔ JS plan bit-identical (3 sizes, 9 variants incl. every status); real stage draws the planned boxes.
+- [x] Example `history-evidence` lints clean and renders the same bytes twice per format (HANDOFF "Phase 5.1").
+- [ ] Not yet: an authentic original from a verified-rights asset (needs a rights-cleared image; 5.5 demos).
+
+### Phase 2.4 acceptance (verified 2026-12-29, branch `feat/history-2.4-export`)
+
+- [x] Multi-beat map projects: `map_transition` carry / clear; carry cuts pixel-identical (raster max 0) at 16:9 and 9:16.
+- [x] `history.formats`; 9:16 layouts of the fixed boxes; layout lint; clip-timing lint; engagement-label placer.
+- [x] Per-format cameras (`camera_formats`), `min_zoom: contain` (inset + paper mat, map layers clipped), `inset: boxes`
+      views; Python ↔ JS twins bit-identical; 16:9 plans identical with and without them.
+- [x] Framing lint: key sites in shot at every format; unit tokens not under fixed boxes / cut by the edge.
+- [x] Per-format labels (`label_formats`): 9:16 keeps Granicus and Siwa in `history-map-sequence` beat 2.
+- [x] `history-map-sequence` renders the same bytes twice at 16:9 and 9:16; 16:9 hashes unchanged by the framing work;
+      frames inspected: Egypt / Memphis, Sardis, Babylon, Susa, Persepolis in shot at 9:16, nothing under the legend /
+      sides key.
+- [ ] Open: beat 4's "Royal Road: 111 stations" link label at 9:16; `history-battle-phases` framing WARNs (HANDOFF).
+
+### Phase 1.1 acceptance (verified 2026-12-27)
+
+- [x] `khordegir/history/` package: `contract.py`, `determinism.py`, `registry.py`, `themes.py`, `validate.py`.
+- [x] Contract `hsd/1.0.0`, registry format `1.0.0`, engine `1.1.0`, theme `mazda-living-atlas` `1.0.0`; version
+      compatibility rule enforced (SCENE-DATA-CONTRACT §11).
+- [x] Built-in asset registry `khordegir/assets/history/registry.json` with one synthetic hand-written SVG base map,
+      sha256-pinned; registry rejects URLs, absolute/`..` paths, missing files, hash mismatches, unknown licences,
+      rejected rights, mislabelled synthetic assets; never overrides or substitutes ids.
+- [x] Semantic validation inside `lint.lint_video` (the gate `build`/`render` run and the Studio "Lint deck" tool):
+      theme registration for every project, `history:` block, scene payloads of templates flagged `history_scene`.
+- [x] `python3 -m khordegir history <project>` — validation + reproducibility fingerprint (`--expect` check).
+- [x] Seeded RNG bit-identical to `stage/fx.js` (tested by running fx.js in node).
+- [x] Fixture `examples/history-foundation` lints 0 errors / 0 warnings; 88 new tests pass; doc schema tool passes.
+- [ ] Not in 1.1 (by design): dates/calendars (1.2), any Stage/JS rendering of historical data (1.3+).
+
+### Phase 1.2 acceptance (verified 2026-12-27)
+
+- [x] `khordegir/history/dates.py`: `HistDate` (year ≥ 1 + era BCE/CE, month/day when known, precision
+      `day|month|year|circa|decade|century`, calendar `unspecified|julian|gregorian|proleptic_gregorian`), `DateRange`
+      (ends: date, `open`, `unknown`), astronomical sort key (1 BCE = 0), parse/format of YAML strings, numbers,
+      mappings and PyYAML dates; canonical text and data forms round-trip; no calendar conversion anywhere.
+- [x] Contract `hsd/1.1.0` (additive minor; 1.0 projects unchanged): `chronology` collection (dated historical
+      events, separate from animation `events`), scene `period` + `chronology_order`, optional `territories[].date`;
+      a 1.0-declaring scene/project using a 1.1 field is an ERROR. `ENGINE_VERSION` unchanged (owned by 1.3).
+- [x] `validate.py`: invalid dates / year 0 / negative years / end-before-start ranges = ERROR; chronology listed
+      out of order when `chronology_order: chronological` = ERROR (WARN when circa dates or mixed calendars make it
+      undecidable); date label vs machine date ("uncertain fact shown as exact") and dates outside the scene period
+      = WARN; certainty ↔ sources: `high` backed only by editorial notes, `disputed` with a single source, a source
+      whose `supports` list omits the claim = WARN; `sources[].year` must be a valid date.
+- [x] `python3 -m khordegir history <project> [--json]` adds `source_coverage` (per-claim status, per-source
+      citations, unused sources, `supports` ids nobody cites).
+- [x] `schemas/historical-date.schema.json`; `tools/validate_examples.py` checks it against the Python data form.
+- [x] `tests/test_history_dates.py` (166 tests) + `tests/test_history_foundation.py` (88) pass.
+- [ ] Not in 1.2: rendering dates (Phase 4 timeline engine), non-Julian/Gregorian calendars (e.g. Solar Hijri,
+      Islamic) — they need their own era vocabulary and are rejected today rather than misread.
+
+### Phase 1.3 acceptance (verified 2026-12-27, branch `feat/history-1.3-stage`)
+
+- [x] `stage/history-core.js` (`Stage.history`) loaded by `stage/stage.html` (export + editor preview iframe), `live_ui/stage.html`
+      and `obs_stage/index.html`, after `fx.js` and the generated `stage/history-contract.js`.
+- [x] Contract constants + built-in asset registry exported to JS by `python3 -m khordegir index`
+      (`history/stage_export.py`); a test fails when the generated file is stale.
+- [x] Easing tokens, normalised `map_viewbox` ↔ viewport transform, camera `{x, y, zoom}` (clamp, geometric zoom) and
+      seeded keys implemented twice (`history/stage_math.py` / `history-core.js`) and compared in node: bit-identical for
+      + − × ÷ paths, ≤ 1e-12 where libm (`cos`, `exp`, `log`) is involved; each token also equals its GSAP ease.
+- [x] One template `history_map` (`"history_scene": true`): registry base map, place markers + labels from data, one
+      deterministic camera move; camera move linted (`stage_math.camera_issues`).
+- [x] `examples/history-stage-smoke` rendered by `python3 -m khordegir render`: 1920×1080, 30 fps, 150 frames, 5.000 s;
+      two renders byte-identical (file sha256 and per-frame `framemd5`). Editor preview (real `server.js` → editor →
+      stage iframe) loads it with no history errors and the same camera values.
+- [x] Engine `1.2.0`; `viral-v1` / `viral-v2` locks re-frozen for the `stage.html` script tags only (frames of 8 locked
+      templates byte-identical before/after).
+
+### Phase 2.1 acceptance (verified 2026-12-27, branch `feat/history-2.1-map`)
+
+- [x] Phase 2 split into 2.1 (data model, projections, static layers), 2.2 (camera choreography + route animation),
+      2.3 (territory states + transitions), 2.4 (map integration tests + export).
+- [x] Map feature data model in the contract (`features`, HSD **1.2.0**, additive; 1.0 / 1.1 data unchanged, 1.2 fields
+      refused in data declaring an older minor): point / line / multiline / polygon / multipolygon, `space: lonlat |
+      normalized`, 21 kinds (land … annotation), `date` + `certainty` (§11.6 rules), `source_refs`, `label`, `label_at`,
+      `priority`, `style` (atlas tokens only). Validation errors: bad coordinates, unknown kind (did-you-mean), wrong
+      geometry for a kind, unclosed / short polygon ring, lon/lat without a frame, historical kind without certainty,
+      bad date, raw colours, unknown / duplicate layers, bad legend; `map` XOR `map_asset`.
+- [x] Projections `equirectangular`, `web_mercator`, `natural_earth` with explicit bounds and explicit defaults;
+      exact projected bounding box → normalised `map_viewbox` → viewport (Phase 1.3 camera); inverses; Python
+      (`projection.py`) and JS (`history-carto.js`) twins — natural_earth bit-identical, libm projections ≤ 1e-12.
+- [x] Ordered, independently configurable layer stack (17 layers, default order, explicit `layers:` with
+      `visible` / `opacity`), styles from atlas tokens; terrain hatching, desert stipple, forest dots; territories
+      clipped to the basemap's land; uncertain claims dashed; symbols for capital / city / port / fortress / battle /
+      mountain; collision-free deterministic labels (font-metric widths, 8 / 3 slots, checked at 5 camera samples,
+      dropped never overlapped, lint WARN); automatic legend. Whole map plan Python ↔ JS bit-identical (node).
+- [x] Natural Earth 1:50m basemap `geo.ne50m.east_med` (public domain; 85 KB; sha256, licence, source URL at a
+      pinned commit, input hashes; modern canals / reservoirs removed) + build tool; generated `stage/history-geodata.js`
+      loaded on demand (no network at runtime).
+- [x] `history_map` grown (no new template): image mode unchanged (smoke frames identical to Phase 1.3), map mode added.
+- [x] Example `examples/history-map-layers` (Eastern Mediterranean & Near East, c. 600–450 BCE, illustrative; every
+      historical feature has certainty + sources) lints 0/0; rendered twice through `python3 -m khordegir render`
+      (ffprobe + per-frame framemd5 identical).
+- [x] `tests/test_history_map.py` (projection math, layer order, validation errors, label determinism, Python ↔ JS
+      parity, basemap registry, real Stage draw); engine **1.3.0**; `python3 -m khordegir index` regenerated.
+- [ ] Not in 2.1: camera choreography / route draw-on (2.2), territory transitions (2.3), multi-beat / 9:16 map
+      export checks (2.4); antimeridian-crossing frames; label placement along curved lines; non-Latin label metrics
+      (measured with a fallback width).
+
+### Phase 2.2 acceptance (verified 2026-12-27, branch `feat/history-2.2-camera-routes`)
+
+- [x] Multi-step camera: `start` + keyframes (`{x,y,zoom}` / `focus` / `fit`), timed by `at_s`, `cue` + `fallback_s` or
+      `"on"` an event, holds between moves; labels checked along the whole camera path; Python ↔ JS bit-identical plan.
+- [x] Routes by arc length in projected map px, per-stretch certainty `segments` (uncertain = dashed over a band),
+      ghost, trail, fixed chevrons, head; `waypoints` + route label at pass times; `follow_route` camera segments.
+- [x] Legend row "Uncertain stretch of route" (Python + JS).
+- [x] Lint: `route_issues` + per-slide checks (routes finish inside the slide, `follow_route` overlap); YAML `on:` → `true` hint.
+- [x] Contract `hsd/1.4.0`, engine `1.5.0`, new fields in `FIELD_SINCE`, `history-contract.js` regenerated.
+- [x] Example `history-route-campaign` (Alexander, Pella → Persepolis, 334–330 BCE) lints 0/0/0; two renders
+      byte-identical (sha256 `a03519ec…50775`, 720 frames, 24.000 s, 1920×1080 30 fps); `history-map-layers` (`c18b47a4…`)
+      and `history-stage-smoke` (`c6965d35…`) unchanged.
+- [x] Tests: `test_history_motion.py` 25 (incl. node parity + real `stage.html` Playwright = Python); history suites 186 passed / 1 skipped.
+- [ ] Not in 2.2: title box fades during a follow (sites under it lose labels; the example uses the legend title
+      instead); diagonal label slots next to large capital/battle symbols; seek-vs-playback colour drift ≤ 9 levels.
+
+### Phase 2.3 acceptance (verified 2026-12-28, branch `feat/history-2.3-territories`)
+
+- [x] Dated territory states: `empire` / `province` features with `polity` + `valid` (a §11.6 range, open end allowed),
+      one polity label per polity (2.1 placer), date chip under the cartouche.
+- [x] Expansion / loss / fragmentation (+ merge, replace) as `transition_territory` change kinds that decide the
+      highlight only (gained / lost area masks, new / former border flashes); crossfade by default, `morph` only
+      between outlines of identical structure, drawn and legended as interpolated.
+- [x] Competing claims: `status: claimed` hatched at the polity's own angle (overlapping claims cross-hatch), dash-dot
+      outline; overlapping *controlled* states of two polities at the same time = lint WARN.
+- [x] Uncertain boundaries: `defined` / `approximate` (feathered) / `conjectural` (hatched band + dashes), default
+      from certainty; a crisp border on an uncertain state = WARN.
+- [x] Validation in the lint gate (`territory_issues`, per-slide `timing_issues`), contract enums, export payload
+      `HISTORY_CONTRACT.territories`, Python ↔ JS plan parity (node) and real `stage.html` = Python plan (Playwright).
+- [x] Example `history-territories` (2 beats, 7 sources, 25/25 claims sourced; outlines schematic unions built by
+      `tools/build_territory_example.py`, `--check` reproducible) lints 0 errors (2 accepted pacing WARNs, 1 INFO).
+- [x] Tests: `test_history_territories.py` 57 on the branch (incl. node parity, Playwright, build-tool reproducibility);
+      59 after the merge (+ hsd/1.5 refusal, + territories × animated route × units on the real stage).
+- [x] Merged: contract `hsd/1.6.0` (fields in `FIELD_SINCE`, territory actions from 1.6), engine `1.7.0`.
+- [ ] Not in 2.3: polygon clipping for highlights is an SVG mask (no computed geometry); the example uses crossfade
+      only (morph is covered by tests, not rendered); example outlines are schematic (not traced from an atlas).
+### Phase 4.2 acceptance (verified 2026-12-27, branch `feat/history-4.2-networks`)
+
+- [x] Network data model in the contract (additive; dated `hsd/1.8.0` at the merge, engine `1.9.0`): scene key `network {kind, paths, pulse, flow}`,
+      collections `hubs {id, site, importance, certainty, kind?, source_refs?, note?}` and `links {id, from, to, certainty,
+      kind?, direction?, goods?, groups?, volume?, via? | curve?, date?, date_label?, label?, source_refs?, note?}`; volume =
+      `{rank: major|moderate|minor|unknown, certainty, basis?, source_refs?, note?, label?}` — ordinal only, a figure only as
+      sourced text; events `reveal_network` (`targets`, `stagger_s`, `order: listed|date`) and `highlight_path` (`path` | `targets`).
+- [x] Link geometry through via points or a flattened quadratic curve, measured with the Phase 2.2 route arc-length code.
+- [x] Deterministic rendering in `history_map` map mode (own `network` group in the per-frame `<svg>`): links growing
+      from → to, rank widths, faint "volume not known", uncertain links banded + dashed, flow marks at fixed arc positions
+      (two streams for `both`, none for `unknown`), hub rings + pulses, highlight underlay + dimming; legend rows.
+- [x] Lint: `network.network_issues` (in `validate.map_issues`) + per-slide timing; route checks accept `targets` /
+      `stagger_s` on network events.
+- [x] Python ↔ JS twin (`stage/history-network.js`): whole plan, flow marks, emphasis, pulses bit-identical (node, 16:9 + 9:16).
+- [x] Example `history-trade-network` lints 0 errors (accepted WARNs: opening pacing, two sea-name labels dropped); two renders
+      byte-identical; existing renders unchanged (route, map-layers, units slide-02).
+- [x] Tests: `tests/test_history_network.py` 50 (incl. node parity + real `stage.html`); 55 after the merge (+ hsd/1.8 dating, + shared `path` with 3.2,
+      + network × units × animated route, network × changing territories × units, network × battle in the real `stage.html`).
+- [x] Merged after 2.3 and 3.2: contract `hsd/1.8.0`, engine `1.9.0`, SCENE-DATA-CONTRACT §11.15 (written as §11.13 on the
+      branch); the event key `path` (3.2 `move_unit` points, 4.2 `highlight_path` hub ids) stays dated 1.7.
+- [ ] Not in 4.2: networks in image mode; a 9:16 layout check of the example (the plan is computed and parity-tested at 9:16,
+      not rendered); curved labels along links; time-varying networks (links that close, e.g. after 227 CE) — would need
+      link `until`/state changes; volumes as numbers (deliberately absent).
+
+### Phase 3.2 acceptance (verified 2026-12-27, branch `feat/history-3.2-battle`)
+
+- [x] `khordegir/history/battle.py` (plan, `unit_at`, `engage_at`, `phase_at`, `positions_at`, `phase_box`,
+      `token_box`, `battle_issues`, `motion_issues`, `timing_issues`) and its twin `Stage.history.units.battle`
+      (`stage/history-units.js`); node parity: plan bit-identical, readings ≤ 1e-12.
+- [x] Unit moves along paths / to positions with eases, short-way facing, formation morph / cross-fade; at rest the
+      Phase 3.1 blocks exactly; states, strength / casualty versions, engagements, phases drawn in `history_map`
+      (DOM a pure function of t, checked by revisiting seeks in Playwright).
+- [x] Honest certainty: state / engagement / phase / figure claims carry certainty + sources; uncertain shown on
+      screen (`routed (disputed)`, dashed arrows, `ACCOUNTS DIFFER`, ranges); coverage report counts them.
+- [x] Lint: event / phase errors, overlap + map-edge during movement, timing inside the slide.
+- [x] Camera coordination with 2.2 (units in `focus` / `fit` at the keyframe's end; keyframes `"on"` phases).
+- [x] 3.1 open items: unit tokens are label obstacles; the sides key moves beside a tall legend instead of off-frame.
+- [x] Example `history-battle-phases` lints with only the generic pacing WARN; rendered twice byte-identically;
+      units / route / map-layers renders unchanged (see HANDOFF).
+- [x] Merged after 2.3: contract `hsd/1.7.0`, engine `1.8.0`; the shared event key `to` (territory transitions /
+      `move_unit`) no longer trips the other phase's lint; battle × territories × route on the real stage tested.
+- [ ] Not in 3.2: unit labels placed by the 2.1 placer (they stay under their symbol; map labels avoid them);
+      tokens in motion are not label obstacles; follow-a-unit camera segments; per-block casualties.
+
+### Phase 4.1 acceptance (verified 2026-12-27, branch `feat/history-4.1-timeline`)
+
+- [x] One new template `history_timeline` (`"history_scene": true`) — no template per mode — rendering a scene's
+      `chronology` through the real Stage (export and editor preview alike).
+- [x] Parallel lanes `lanes: [{id, label, color (atlas token), kind}]` (≤ 6); every item names a declared lane; items
+      without lanes go to one implicit lane.
+- [x] Period bars for ranges, dots for single dates, proportional BCE/CE axis; ticks at round historical years with
+      the step adapting to the zoom, the era boundary shown as `1 CE`, **never a year 0**.
+- [x] Uncertainty drawn, never hidden: circa = feathered edge + "c.", decade/century = edge fading across the stated
+      interval, open = chevron to the axis edge, unknown = dashed "?" stub; certainty `low` / `disputed` / `unknown` get
+      their own fill and a note under the label; no fake exact point.
+- [x] Overlapping and simultaneous items stack into rows by first fit at the widest view, sorted by (start, end, id):
+      deterministic for any input order, no mark/label overlap at any zoom the camera reaches (labels clipped to the
+      estimate the stacking reserved; core's text fit is opted out for the timeline layers).
+- [x] `timeline.view` (camera over time: centre linear, span geometric), `timeline.playhead`, `events`
+      `reveal` / `place` / `highlight` with explicit times; period highlight = band across all lanes.
+- [x] `khordegir/history/timeline_math.py` ↔ `Stage.history.timeline` (in `templates/history_timeline/template.js`,
+      constants from `HISTORY_CONTRACT.timeline`): date parsing, texts, ticks, geometry, layout bit-identical in node;
+      camera/playhead ≤ 1e-12 relative (exp/log).
+- [x] Validation in the lint gate: lane references, axis range covering every item, view/playhead inside the range,
+      event actions/targets, every reveal / camera / playhead inside the slide duration, rows fitting the frame.
+- [x] Contract: scene collection `lanes`, scene key `timeline` (no version bump in this sub-phase — see HANDOFF).
+- [x] `examples/history-parallel-timeline` — Rome alongside Achaemenid, Parthian and Sasanian Iran, real dates with
+      certainty and reference-work sources; lint 0/0/0; rendered twice through `khordegir render`, byte-identical.
+- [ ] Not in 4.1: trade/migration networks (4.2, needs Phase 2), a structured timeline editor panel (Phase 7),
+      non-proportional ("editorial") spacing, label wrapping.
+
 ## 0. Goal and current scope
 
 Goal: make reusable historical maps, timelines, formations, trade networks, evidence scenes and everyday-life explainers available through Khordegir's normal theme/template workflow. AI should create new episodes by filling structured slide data; it should not write per-video rendering code.
 
-This documentation/theme PR includes the optional Mazda theme, generated theme-list entry, specification, scene-data contract, future schemas, fixtures and AI implementation brief. It does **not** implement new map/battle templates.
+PR #76 (merged) included the optional Mazda theme, generated theme-list entry, specification, scene-data contract, future schemas, fixtures and AI implementation brief. It does **not** implement new map/battle templates.
 
 Not the goal: rebuild Khordegir, add a second project format, create an independent animation renderer, make twelve new template folders, copy another channel's signature art or simulate battles as a game.
 
