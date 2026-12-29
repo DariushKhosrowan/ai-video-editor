@@ -748,9 +748,6 @@ slides:
     kind: port
     label: Tyre
     priority: primary
-    label_at:
-    - 35.42
-    - 33.27
     certainty: medium
     source_refs:
     - src.coords
@@ -998,8 +995,8 @@ slides:
     type: ships
     label: Right wing (Alexander)
     anchor:
-    - 0.7566
-    - 0.7538
+    - 0.7516
+    - 0.7478
     facing: south
     formation: &id021
       type: line
@@ -1013,8 +1010,8 @@ slides:
     type: ships
     label: Left wing (Craterus)
     anchor:
-    - 0.7806
-    - 0.7638
+    - 0.7766
+    - 0.7598
     facing: south
     formation: *id021
     certainty: high
@@ -1024,8 +1021,8 @@ slides:
     type: ships
     label: Tyrian triremes
     anchor:
-    - 0.771
-    - 0.8016
+    - 0.769
+    - 0.8076
     facing: north
     formation:
       type: line
@@ -1039,8 +1036,8 @@ slides:
     type: ships
     label: Three outer triremes
     anchor:
-    - 0.762
-    - 0.7926
+    - 0.757
+    - 0.7896
     facing: north
     formation:
       type: single
@@ -1123,8 +1120,8 @@ slides:
     duration_s: 4.0
     ease: soft_in_out
     to:
-    - 0.739
-    - 0.7856
+    - 0.729
+    - 0.7796
   - id: ev.m.left
     action: move_unit
     target: u.fleet.left
@@ -1132,17 +1129,8 @@ slides:
     duration_s: 4.0
     ease: soft_in_out
     to:
-    - 0.765
-    - 0.7716
-  - id: ev.m.outer
-    action: move_unit
-    target: u.tyre.outer
-    at_s: 16.8
-    duration_s: 1.6
-    ease: soft_in_out
-    to:
-    - 0.759
-    - 0.7876
+    - 0.763
+    - 0.7676
   - id: ev.e.sink
     action: engage
     target: u.fleet.right
@@ -1169,13 +1157,9 @@ slides:
     keyframes:
     - id: kf.coast
       to:
-        fit:
-        - site.sidon
-        - site.tyre
-        - u.fleet.right
-        - u.tyre.outer
-        inset: boxes
-        padding: 70
+        x: 0.749
+        y: 0.7747
+        zoom: 6.0
       at_s: 9.4
       duration_s: 2.4
       ease: slow_in_out

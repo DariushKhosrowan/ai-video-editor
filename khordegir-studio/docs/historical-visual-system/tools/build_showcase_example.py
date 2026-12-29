@@ -237,8 +237,7 @@ def slide2() -> dict:
     m = MAP2
     ar = ["src.arrian.tyre"]
     feats = [
-        # label inland, east of the marker: the fleet and harbour tokens take the water around Tyre
-        _pt("site.tyre", "port", "Tyre", 35.20, 33.27, ["src.coords"] + ar, priority="primary", label_at=[35.42, 33.27]),
+        _pt("site.tyre", "port", "Tyre", 35.20, 33.27, ["src.coords"] + ar, priority="primary"),
         _pt("site.sidon", "port", "Sidon", 35.38, 33.56, ["src.coords"] + ar, priority="primary"),
         _pt("site.byblos", "port", "Byblos", 35.65, 34.12, ["src.coords"] + ar),
         _pt("site.aradus", "port", "Aradus", 35.86, 34.86, ["src.coords"] + ar),
@@ -288,17 +287,17 @@ def slide2() -> dict:
     ships = {"type": "line", "blocks": 3, "frontage": 0.009, "depth": 0.003}
     units = [
         {"id": "u.fleet.right", "side": "side.alex", "type": "ships", "label": "Right wing (Alexander)",
-         "anchor": off(sidon, -0.04, 0.006), "facing": "south", "formation": ships, "certainty": "high",
+         "anchor": off(sidon, -0.045, 0.0), "facing": "south", "formation": ships, "certainty": "high",
          "source_refs": ar},
         {"id": "u.fleet.left", "side": "side.alex", "type": "ships", "label": "Left wing (Craterus)",
-         "anchor": off(sidon, -0.016, 0.016), "facing": "south", "formation": ships, "certainty": "high",
+         "anchor": off(sidon, -0.02, 0.012), "facing": "south", "formation": ships, "certainty": "high",
          "source_refs": ar},
         {"id": "u.tyre.harbour", "side": "side.tyre", "type": "ships", "label": "Tyrian triremes",
-         "anchor": off(tyre, -0.008, 0.0), "facing": "north",
+         "anchor": off(tyre, -0.01, 0.006), "facing": "north",
          "formation": {"type": "line", "blocks": 2, "frontage": 0.005, "depth": 0.0025}, "certainty": "high",
          "source_refs": ar},
         {"id": "u.tyre.outer", "side": "side.tyre", "type": "ships", "label": "Three outer triremes",
-         "anchor": off(tyre, -0.017, -0.009), "facing": "north",
+         "anchor": off(tyre, -0.022, -0.012), "facing": "north",
          "formation": {"type": "single", "frontage": 0.003, "depth": 0.0025}, "certainty": "high",
          "strength": {"certainty": "medium", "value": 3, "basis": "ancient_source", "label": "Arrian: 3",
                       "source_refs": ar},
@@ -342,19 +341,17 @@ def slide2() -> dict:
             {"id": "ev.p.outer", "action": "place", "target": "u.tyre.outer", "at_s": 12.2, "duration_s": 0.6,
              "ease": "gentle_settle"},
             {"id": "ev.m.right", "action": "move_unit", "target": "u.fleet.right", "at_s": 12.8, "duration_s": 4.0,
-             "ease": "soft_in_out", "to": off(tyre, -0.04, -0.016)},
+             "ease": "soft_in_out", "to": off(tyre, -0.05, -0.022)},
             {"id": "ev.m.left", "action": "move_unit", "target": "u.fleet.left", "at_s": 13.0, "duration_s": 4.0,
-             "ease": "soft_in_out", "to": off(tyre, -0.014, -0.03)},
-            {"id": "ev.m.outer", "action": "move_unit", "target": "u.tyre.outer", "at_s": 16.8, "duration_s": 1.6,
-             "ease": "soft_in_out", "to": off(tyre, -0.02, -0.014)},
+             "ease": "soft_in_out", "to": off(tyre, -0.016, -0.034)},
             {"id": "ev.e.sink", "action": "engage", "target": "u.fleet.right", "against": "u.tyre.outer", "at_s": 19.4,
              "duration_s": 2.4, "certainty": "high", "source_refs": ar, "label": "Phoenician ships attack"},
             {"id": "ev.s.sunk", "action": "unit_state", "target": "u.tyre.outer", "state": "destroyed", "at_s": 21.4,
              "duration_s": 0.8, "certainty": "high", "source_refs": ar, "note": "sunk; the crews swam ashore (2.20.9)"},
         ],
         "camera": {"start": {"x": 0.5, "y": 0.5, "zoom": 1},
-                   "keyframes": [{"id": "kf.coast", "to": {"fit": ["site.sidon", "site.tyre", "u.fleet.right", "u.tyre.outer"],
-                                                           "inset": "boxes", "padding": 70},
+                   "keyframes": [{"id": "kf.coast", "to": {"x": round(tyre[0] - 0.03, 4),
+                                                           "y": round((sidon[1] + tyre[1]) / 2, 4), "zoom": 6.0},
                                   "at_s": 9.4, "duration_s": 2.4, "ease": "slow_in_out"}]},
     }
 
