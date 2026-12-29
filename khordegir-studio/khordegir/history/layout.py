@@ -1,8 +1,9 @@
 """Fixed boxes of a history_map frame and their lint at each export format (Phase 2.4).
 
 The title cartouche, date chip, phase card and legend come from ``map_plan.plan`` (16:9 or the vertical layout of
-``labels.PORTRAIT``); the sides key is drawn by ``templates/history_map/template.js`` (``buildUnits``) and measured
-here the same way (bundled-font metrics, same paddings) — ``tests/test_history_vertical.py`` compares it with the drawn
+``labels.PORTRAIT``); the sides key is sized here as ``templates/history_map/template.js`` (``buildUnits``) draws it (bundled-font metrics,
+same paddings) and placed with the legend by ``arrange_boxes`` (collision-aware, camera-independent); the template
+draws it at the plan's ``units_key`` — ``tests/test_history_vertical.py`` compares it with the drawn
 DOM box. ``layout_issues`` warns when a box leaves the frame or two boxes overlap: what does not fit a 9:16 frame
 is reported before a render, never drawn off-screen silently.
 """
@@ -14,8 +15,7 @@ from . import labels as L
 
 FORMAT_SIZES = {"16:9": (1920, 1080), "9:16": (1080, 1920), "1:1": (1080, 1080)}
 FORMATS = tuple(FORMAT_SIZES)
-# sides key (template.js buildUnits)
-KEY = {"pad": 14.0, "row": 30.0, "sub": 22.0, "sw": 22.0, "ts": 20.0, "ss": 16.0, "gap": 14.0, "note": 24.0}
+KEY = L.KEY   # sides key metrics (template.js buildUnits)
 
 
 def _parse(v: Any) -> Any:
@@ -28,17 +28,16 @@ def _parse(v: Any) -> Any:
     return v
 
 
-def units_key_box(slide: Mapping[str, Any], plan: Mapping[str, Any], width: float, height: float
-                  ) -> Optional[Tuple[float, float, float, float]]:
-    """The sides key's box [x, y, w, h] as template.js places it (None without sides)."""
+def units_key_size(slide: Mapping[str, Any], bp: Optional[Mapping[str, Any]], aspect: float
+                   ) -> Optional[Tuple[float, float]]:
+    """The sides key's size (w, h) as template.js draws it (None without sides + units): bundled-font metrics, the
+    template's paddings; space reserved for every strength / losses version of a side."""
     from . import units as UN
     sides = [x for x in (_parse(slide.get("sides")) or []) if isinstance(x, Mapping)]
     units = _parse(slide.get("units"))
     if not sides or not (isinstance(units, list) and units):
         return None
-    bp = plan.get("battle")
-    fr = plan["frame"]
-    items = UN.plan(slide, fr["size"][0] / fr["size"][1])
+    items = UN.plan(slide, aspect)
     note = "Unit positions schematic" if any(x.get("placement") == "schematic" for x in items) else None
     w = 0.0
     bh = KEY["pad"] * 2 + (KEY["note"] if note else 0.0)
@@ -68,20 +67,148 @@ def units_key_box(slide: Mapping[str, Any], plan: Mapping[str, Any], width: floa
         tw = L.text_width(note, KEY["ss"], 400)
         if tw > w + KEY["sw"] + 10:
             w = tw - KEY["sw"] - 10
-    bw = KEY["pad"] * 2 + KEY["sw"] + 10 + w
-    lb = plan["legend"]["box"]
+    return (KEY["pad"] * 2 + KEY["sw"] + 10 + w, bh)
+
+
+# Collision-aware placement of the viewport-fixed boxes (polish round, "legend layout"). The title cartouche, date chip
+# and phase card ("top boxes") keep their places; the legend and the sides key are placed around them, once per slide
+# and format (camera-independent: nothing moves between frames, so nothing jitters during a zoom):
+# * the legend starts at its legend.position corner; a top-corner legend that would cover a top box moves down under
+#   it. If it then leaves the safe frame or covers a top box, it is tried in two columns, then at the other corners
+#   (vertical flip, horizontal flip, diagonal), each in one then two columns; the first clean layout wins;
+# * the sides key: stacked on the legend's inner side (above a bottom legend — the pre-polish place — or below a top
+#   legend), else beside it towards the middle, else the free corners (bottom-left, bottom-right, top-right, top-left;
+#   top corners under the top boxes). Every candidate is clamped into the MARGIN safe frame, so the key never leaves
+#   the frame (the pre-polish key went off the top above a top-right legend); the first that covers no other box wins,
+#   else the one covering the least area;
+# * a layout is clean when legend and key are inside the safe frame and overlap no other fixed box. With no clean
+#   layout the least-overlap one is kept and layout_issues WARNs.
+# Map labels then treat the key as an obstacle like the legend (map_plan). Python ↔ JS twin: Stage.history.carto
+# arrangeBoxes / legendAt / placeKey (history-carto.js), bit-identical in node.
+def _overlap(a: Sequence[float], b: Sequence[float]) -> float:
+    dx = min(a[0] + a[2], b[0] + b[2]) - max(a[0], b[0])
+    dy = min(a[1] + a[3], b[1] + b[3]) - max(a[1], b[1])
+    return dx * dy if dx > 0 and dy > 0 else 0.0
+
+
+def _outside(b: Sequence[float], width: float, height: float) -> float:
+    """How far (px, summed over the four sides) box b reaches outside the MARGIN safe frame."""
+    m = L.MARGIN
+    return (max(0.0, m - b[0]) + max(0.0, m - b[1]) + max(0.0, b[0] + b[2] - (width - m))
+            + max(0.0, b[1] + b[3] - (height - m)))
+
+
+def _clamp(v: float, lo: float, hi: float) -> float:
+    return lo if v < lo or hi < lo else (hi if v > hi else v)
+
+
+def _under(box: Tuple[float, float, float, float], obstacles: Sequence[Sequence[float]]
+           ) -> Tuple[float, float, float, float]:
+    """A top-anchored box moved down just under every obstacle it covers (repeated: under a chip under a cartouche)."""
+    x, y, w, h = box
+    for _ in range(len(obstacles) + 1):
+        low = None
+        for b in obstacles:
+            if L._hit((x, y, w, h), b):
+                e = b[1] + b[3]
+                low = e if low is None or e > low else low
+        if low is None:
+            break
+        y = low + KEY["gap"]
+    return (x, y, w, h)
+
+
+def legend_at(w: float, h: float, position: str, width: float, height: float) -> Tuple[float, float, float, float]:
+    """The legend box of size w×h at a corner (labels.legend_box / legend_portrait insets)."""
+    if height > width:
+        P = L.PORTRAIT
+        x = width - P["side"] - w if position.endswith("right") else P["side"]
+        y = height - P["bottom"] - h if position.startswith("bottom") else P["top"]
+    else:
+        x = width - L.LEGEND_MARGIN - w if position.endswith("right") else L.LEGEND_MARGIN
+        y = height - L.LEGEND_MARGIN - h if position.startswith("bottom") else L.LEGEND_MARGIN
+    return (x, y, w, h)
+
+
+def place_key(size: Tuple[float, float], lb: Optional[Sequence[float]], tops: Sequence[Sequence[float]],
+              width: float, height: float) -> Tuple[Tuple[float, float, float, float], float]:
+    """The sides key box (x, y, w, h) and the area it covers of the other fixed boxes (0 = free); see above."""
+    bw, bh = size
     portrait = height > width
-    x0 = (lb[0] + lb[2] - bw if lb[0] + lb[2] / 2 > width / 2 else lb[0]) if lb else 64.0
-    x0 = max(24.0, min(x0, width - 24 - bw))
-    if not lb and portrait:
-        x0 = max(24.0, min(L.PORTRAIT["side"], width - 24 - bw))
-    y0 = lb[1] - bh - KEY["gap"] if lb else height - (L.PORTRAIT["bottom"] if portrait else 64.0) - bh
-    if lb and y0 < 24:
+    g = KEY["gap"]
+    m = L.MARGIN
+    obst = list(tops) + ([lb] if lb else [])
+    cands: List[Tuple[float, float, bool]] = []   # (x, y, top-anchored)
+    if lb:
         right = lb[0] + lb[2] / 2 > width / 2
-        x0 = lb[0] - KEY["gap"] - bw if right else lb[0] + lb[2] + KEY["gap"]
-        x0 = max(24.0, min(x0, width - 24 - bw))
-        y0 = max(24.0, lb[1] + lb[3] - bh)
-    return (x0, y0, bw, bh)
+        low = lb[1] + lb[3] / 2 > height / 2
+        xa = lb[0] + lb[2] - bw if right else lb[0]
+        cands.append((xa, lb[1] - bh - g if low else lb[1] + lb[3] + g, False))
+        cands.append((lb[0] - g - bw if right else lb[0] + lb[2] + g, lb[1] + lb[3] - bh if low else lb[1], False))
+    side = L.PORTRAIT["side"] if portrait else 64.0
+    yb = height - (L.PORTRAIT["bottom"] if portrait else 64.0) - bh
+    yt = L.PORTRAIT["top"] if portrait else 64.0
+    xr = width - side - bw
+    cands.extend([(side, yb, False), (xr, yb, False), (xr, yt, True), (side, yt, True)])
+    best: Optional[Tuple[float, Tuple[float, float, float, float]]] = None
+    for cx, cy, top in cands:
+        x = _clamp(cx, m, width - m - bw)
+        box = (x, cy, bw, bh)
+        if top:
+            box = _under(box, obst)
+        box = (x, _clamp(box[1], m, height - m - bh), bw, bh)
+        cost = 0.0
+        for b in obst:
+            cost = cost + _overlap(box, b)
+        if cost == 0:
+            return box, 0.0
+        if best is None or cost < best[0]:
+            best = (cost, box)
+    assert best is not None
+    return best[1], best[0]
+
+
+def arrange_boxes(width: float, height: float, tops: Sequence[Sequence[float]],
+                  legend: Optional[Mapping[str, Any]], key_size: Optional[Tuple[float, float]]) -> Dict[str, Any]:
+    """Place the legend and the sides key around the top boxes. legend: {position, variants: [{cols, w, h, col_w}]}
+    (the default layout first, a two-column one after it when it exists) or None. → {legend: box | None, cols, col_w,
+    key: box | None, cost} (cost 0 = a clean layout)."""
+    if legend is None or not legend.get("variants"):
+        if key_size is None:
+            return {"legend": None, "cols": 1, "col_w": None, "key": None, "cost": 0.0}
+        kb, kc = place_key(key_size, None, tops, width, height)
+        return {"legend": None, "cols": 1, "col_w": None, "key": kb, "cost": kc}
+    pos = str(legend["position"])
+    vert = ("top" if pos.startswith("bottom") else "bottom") + pos[pos.index("_"):]
+    horiz = pos[:pos.index("_")] + ("_left" if pos.endswith("right") else "_right")
+    diag = vert[:vert.index("_")] + horiz[horiz.index("_"):]
+    best: Optional[Tuple[float, Dict[str, Any]]] = None
+    for p in (pos, vert, horiz, diag):
+        for v in legend["variants"]:
+            lb = legend_at(v["w"], v["h"], p, width, height)
+            if p.startswith("top"):
+                lb = _under(lb, tops)
+            cost = _outside(lb, width, height) * 1000.0
+            for b in tops:
+                cost = cost + _overlap(lb, b)
+            kb = None
+            if key_size is not None:
+                kb, kc = place_key(key_size, lb, tops, width, height)
+                cost = cost + kc
+            out = {"legend": lb, "cols": v["cols"], "col_w": v["col_w"], "key": kb, "cost": cost}
+            if cost == 0:
+                return out
+            if best is None or cost < best[0]:
+                best = (cost, out)
+    assert best is not None
+    return best[1]
+
+
+def units_key_box(slide: Mapping[str, Any], plan: Mapping[str, Any], width: float, height: float
+                  ) -> Optional[Tuple[float, float, float, float]]:
+    """The sides key's box [x, y, w, h] as template.js draws it (None without sides): the plan's ``units_key``."""
+    kb = plan.get("units_key")
+    return tuple(kb) if kb else None
 
 
 def fixed_boxes(slide: Mapping[str, Any], plan: Mapping[str, Any], width: float, height: float

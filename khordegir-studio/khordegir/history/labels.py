@@ -54,6 +54,9 @@ CART_PERIOD_LS = 0.06
 # and phase card stacked under it; legend above a bottom inset (captions / app controls), in two columns when one
 # would be taller than legend_max_h × height. 16:9 layouts are unchanged.
 PORTRAIT = {"top": 120.0, "bottom": 240.0, "side": 64.0, "gap": 14.0, "legend_max_h": 0.3, "legend_col_gap": 24.0}
+# sides key (template.js buildUnits draws it with these; layout.units_key_size measures it): padding, row and
+# sub-row heights, swatch width, title / sub text sizes, gap to the boxes it is stacked on, "schematic" note height
+KEY = {"pad": 14.0, "row": 30.0, "sub": 22.0, "sw": 22.0, "ts": 20.0, "ss": 16.0, "gap": 14.0, "note": 24.0}
 
 _METRICS: Optional[Dict[str, Any]] = None
 
@@ -282,6 +285,31 @@ def legend_portrait(rows: Sequence[Mapping[str, Any]], title: str, position: str
     x = width - PORTRAIT["side"] - w if position.endswith("right") else PORTRAIT["side"]
     y = height - PORTRAIT["bottom"] - h if position.startswith("bottom") else PORTRAIT["top"]
     return {"box": [x, y, w, h], "cols": cols, "col_w": col}
+
+
+def legend_variants(rows: Sequence[Mapping[str, Any]], title: str, first: Mapping[str, Any], width: float,
+                    height: float) -> List[Dict[str, Any]]:
+    """The legend layouts layout.arrange_boxes may use: ``first`` (the default one: {cols, w, h, col_w}), then the
+    two-column one when the default has one column, more than one row and two columns fit inside the frame's side
+    insets (columns as legend_portrait splits them)."""
+    out: List[Dict[str, Any]] = [dict(first)]
+    if first["cols"] != 1 or len(rows) < 2:
+        return out
+    tw = 0.0
+    for r in rows:
+        x = text_width(r["text"], LEGEND_TEXT_SIZE, 400)
+        tw = x if x > tw else tw
+    th = text_width(title, LEGEND_TITLE_SIZE, 600, 0.08) if title else 0.0
+    head = LEGEND_TITLE_SIZE * 1.6 if title else 0.0
+    col = LEGEND_SWATCH + 12 + tw
+    w = LEGEND_PAD * 2 + 2 * col + PORTRAIT["legend_col_gap"]
+    h = LEGEND_PAD * 2 + ((len(rows) + 1) // 2) * LEGEND_ROW + head
+    if th + LEGEND_PAD * 2 > w:
+        w = th + LEGEND_PAD * 2
+    side = PORTRAIT["side"] if height > width else LEGEND_MARGIN
+    if w <= width - 2 * side:
+        out.append({"cols": 2, "w": w, "h": h, "col_w": col})
+    return out
 
 
 def _place_travel(requests: Sequence[Mapping[str, Any]], width: float, height: float,
