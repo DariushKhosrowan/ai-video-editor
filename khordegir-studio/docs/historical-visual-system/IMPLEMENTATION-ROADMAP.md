@@ -36,6 +36,11 @@ explicit approval.
 | 7 | Studio integration (editor panels, asset browser, validation feedback, preview/export) | Planned | Phase 6 |
 | 8 | Production verification (all tests, determinism, preview/export parity, real video exports) | Planned | Phase 7 |
 
+**Polish — render determinism (2026-12-29):** `history_map` re-inserts its whole map box every frame, so each frame is
+rasterised from scratch and its PNG no longer depends on the frames drawn before it (map-layers frame 15 had three
+variants); most history reference hashes changed once (trade-network stays `d949956d…`). HANDOFF.md "Polish: render
+determinism".
+
 **Round 2 closeout (2026-12-29)** — round two (2.2, 2.3, 3.1, 3.2, 4.1, 4.2) is merged and closed: example clips end
 at their declared durations; the history-trade-network render flake is fixed (the per-frame `<svg>` is re-rasterised
 by re-inserting its wrapper instead of a sub-pixel shift that made glyphs depend on earlier frames); `render.py`

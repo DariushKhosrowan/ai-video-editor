@@ -13,6 +13,75 @@ explicit approval.
 
 ---
 
+## Polish: render determinism (trade-network / battle) — `fix/history-network-determinism` (2026-12-29)
+
+**Question.** history-trade-network rendered `c35eed46…` / `d82b016e…` / `2de7d248…` across sessions (Phase 4.2 merge
+checkpoint), every variant first differing at frame 224 (~13 px, ≤ 10 levels, where a flow mark of `link.myos_india`
+tucks under the "Berenike" label halo), carried by x264 to frame 499; history-battle-phases / -route-campaign had a
+"cold render" flake (frames 179–249).
+
+**Findings.**
+- Those three trade-network hashes predate the Round 2 closeout fix (per-frame `<svg>` wrapper re-inserted) and were
+  rendered from a copy named `ex` (the folder name seeds the paper grain). From a copy named `history-trade-network`
+  this session's master renders the current reference `d949956d…` every time (3 / 3 before this change); from `ex` it
+  renders `9a88cfdb…` every time (6 / 6: mp4, two png-seq renders re-encoded, frame-by-frame). Frame 224 was the same
+  bytes whatever came before it (0…224, 222…224, 224 first, shuffled), under 3 parallel renders, on one CPU
+  (`taskset`), with 4 raster threads, GPU raster, with or without partial raster.
+- The DOM at a frame is a pure function of its time: identical `body.innerHTML` for frames 0–239 with V8 in its default
+  tiers, `--jitless` and `--always-turbofan`, and whatever the seek history.
+- **The raster still depended on the frames painted before it — in scenes Round 2 did not cover.** history-map-layers
+  (one `<svg>`, no per-frame layer) frame 15 gave **three different PNGs** with an identical DOM: seek 15 (or 0 → 15)
+  `27674814…`, 14 → 15 `9d3bdbd7…`, 0 … 15 in order `2ab5e692…` (what render.py writes). Round 2 re-inserted only the
+  per-frame `<svg>`'s wrapper; the base `<svg>`, the layers' compositing and the overlay were still painted and
+  rasterised incrementally by Chromium. This is the "history-dependent rasterisation" flake class: which variant a frame
+  gets depends on what the compositor did before (in this session consistently; under other timing / memory it need not
+  be — hence session-to-session and cold-run differences).
+- Chromium switches do not fix it (tried, measured, dropped): `--disable-partial-raster`,
+  `--run-all-compositor-stages-before-draw`, `--num-raster-threads=1`, `--disable-skia-runtime-opts`,
+  `--force-color-profile=srgb`. With all of them map-layers frame 15 still came out three ways
+  (`27674814…` / `9d3bdbd7…` / `688be10c…`), and `--disable-partial-raster` alone changed the sequential frame 15 —
+  i.e. changed references without removing the dependence.
+
+**Fix** (`templates/history_map/template.js`, `apply()`): the whole map box (the `<div>` holding the base `<svg>`, the
+per-frame `<svg>` and the transition overlay) is removed and re-inserted at the same place on every seek, after the
+per-frame wrapper's re-insertion (kept). Every frame then gets new layout objects, paint clients and compositing
+decisions, i.e. it is painted and rasterised like a first, cold frame: map-layers frame 15 is `27674814…` after any
+history. Nothing moves; DOM, plan and timeline are unchanged. Cost: trade-network png-seq 145 → 172 s in this (loaded)
+sandbox; `test_history_perf` budgets still pass.
+
+**Regression tests** `tests/test_history_render_determinism.py` (4): map-layers frame 15 identical after seeking 15,
+14 → 15, 0 … 15 and 40 → 15 (fails on the old template: 3 different PNGs); trade-network frames 220–228 identical
+warm-in-order vs cold-shuffled, and frame 224 rendered first; battle frames 179 / 201 / 215 / 233 / 249 identical cold
+(reversed, sparse) vs warm (171 … 249 in order); the template re-inserts its box.
+
+**Renders** (`render <copy named like the example> --fps 30 --no-frame-cache`, png-seq then the exact render.py x264
+command — same bytes as an mp4 render, checked: `9a88cfdb…` both ways — one at a time, 2-CPU arm64 sandbox shared with
+other agents, Playwright 1.66.1 / chromium-headless-shell 1260):
+
+| Example | Clip(s) | sha256 now | Runs | Before (2.4 table / this session, old template) |
+|---|---|---|---|---|
+| history-trade-network | 01 | `d949956d…` | 3 / 3 (2 mp4 + 1 png-seq frame-identical) | `d949956d…` — **unchanged: the new reference stays `d949956d…`** (copy named `ex`: `9a88cfdb…`, 6 / 6 old template) |
+| history-map-layers | 01 | `08c4d72a…` | 2 / 2 | `c18b47a4…` (frame 15 is now its "cold" raster) |
+| history-battle-phases | 01 | `b00c352f…` | 2 / 2 | `782d9a14…` |
+| history-route-campaign | 01 | `f6d21014…` | 2 / 2 | `5041c8a9…` |
+| history-units-formations | 01 / 02 | `42c9abb7…` / `bd9016b9…` | 1 | `46b2e881…` / `9def2c8c…` |
+| history-territories | 01 / 02 | `1041f1d0…` / `ca99d5d9…` | 1 | `fe69e6bc…` / `a20dcefd…` |
+| history-map-sequence 16:9 | 01–04 | `3954409c…` / `5157df41…` / `86896748…` / `e2c366cf…` | 1 | `3954409c…` / `ab96d025…` / `868b713e…` / `f2843c15…` |
+| history-stage-smoke | 01 | `c6965d35…` | 1 | `c6965d35…` unchanged |
+
+Every changed clip changes only because each frame is now rasterised from scratch (DOM identical); these are the new
+references. Rendering them again from copies named like the examples must give the same bytes.
+
+**Battle cold-render flake (frames 179–249):** not reproduced in this session (old template: every battle render here — mine and another agent's — gave
+`782d9a14…`); it belongs to the same class (incremental raster of a frame over what earlier frames left), which the box
+re-insertion removes. With the fix battle's frames 179–249 are identical cold (reversed, sparse) and warm (test above)
+and two full renders give one hash.
+
+**Open:** cross-*session* reproducibility can only be shown by rendering again in a new session — the next session
+should render trade-network / map-layers / battle from copies named like the examples and compare with the table.
+
+---
+
 ## Phase 5.1 checkpoint — evidence and reconstruction provenance (2026-12-29)
 
 Branch `feat/history-5.1-evidence` (off PR #77 head `71f8a2a`; merged `--no-ff` into the feature branch). Contract `hsd/1.12.0`,
